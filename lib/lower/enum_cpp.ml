@@ -51,7 +51,7 @@ let rec lower_enum src (en : enum_) : C.decl list =
     "    return values[static_cast<int>(c)];";
     "}";
     "";
-    Printf.sprintf "// %s(value): the member's position, -1 for none (then the caller faults: ValueError)" en.ename;
+    Printf.sprintf "// %s(value): the member's position, -1 for none (then the caller raises ValueError)" en.ename;
     Printf.sprintf "inline int enum_index_(%s, %s value)" n (if is_str then "const snakehead::str&" else "snakehead::Int");
     "{";
     Printf.sprintf "    for (%s c : enum_members_(%s{}))" n n;
@@ -60,7 +60,7 @@ let rec lower_enum src (en : enum_) : C.decl list =
     "    return -1;";
     "}";
     "";
-    "// the fault's message (not inlined: the fault is then reported at the caller's line; the";
+    "// the error's message (not inlined: the error is then reported at the caller's line; the";
     "// caller's line number, unused, keeps two calls from being merged)";
     Printf.sprintf "[[gnu::noinline]] inline const char* enum_missing_(%s, %s value, int)" n (if is_str then "const snakehead::str&" else "snakehead::Int");
     "{";
@@ -69,7 +69,7 @@ let rec lower_enum src (en : enum_) : C.decl list =
     "    return message.c_str();";
     "}";
     "";
-    Printf.sprintf "// %s[name]: the member's position, -1 for none (then the caller faults: KeyError)" en.ename;
+    Printf.sprintf "// %s[name]: the member's position, -1 for none (then the caller raises KeyError)" en.ename;
     Printf.sprintf "inline int enum_name_index_(%s, const snakehead::str& name)" n;
     "{";
     Printf.sprintf "    for (%s c : enum_members_(%s{}))" n n;
@@ -164,15 +164,15 @@ and lower_flag src (en : enum_) : C.decl list =
     "    return snakehead::str(name);";
     "}";
     "";
-    (if int_flag then Printf.sprintf "// %s(value): any value of no negative bits, -1 for a negative one (then the caller faults: ValueError)" en.ename
-     else Printf.sprintf "// %s(value): the value when its bits are members', -1 otherwise (then the caller faults: ValueError)" en.ename);
+    (if int_flag then Printf.sprintf "// %s(value): any value of no negative bits, -1 for a negative one (then the caller raises ValueError)" en.ename
+     else Printf.sprintf "// %s(value): the value when its bits are members', -1 otherwise (then the caller raises ValueError)" en.ename);
     Printf.sprintf "inline std::int64_t enum_index_(%s, snakehead::Int value)" n;
     "{";
     (if int_flag then "    return value.value() >= 0 ? value.value() : -1;"
      else Printf.sprintf "    return (value.value() & ~std::int64_t{%Ld}) == 0 ? value.value() : -1;" mask);
     "}";
     "";
-    "// the fault's message (not inlined: the fault is then reported at the caller's line; the";
+    "// the error's message (not inlined: the error is then reported at the caller's line; the";
     "// caller's line number, unused, keeps two calls from being merged)";
     Printf.sprintf "[[gnu::noinline]] inline const char* enum_missing_(%s, snakehead::Int value, int)" n;
     "{";
@@ -181,7 +181,7 @@ and lower_flag src (en : enum_) : C.decl list =
     "    return message.c_str();";
     "}";
     "";
-    Printf.sprintf "// %s[name]: the member's value, -1 for none (then the caller faults: KeyError)" en.ename;
+    Printf.sprintf "// %s[name]: the member's value, -1 for none (then the caller raises KeyError)" en.ename;
     Printf.sprintf "inline std::int64_t enum_name_index_(%s, const snakehead::str& name)" n;
     "{" ]
     @ List.concat_map (fun (m, k) ->

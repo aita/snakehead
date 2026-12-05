@@ -13,6 +13,7 @@ module;
 #include <array>
 #include <cstdint>
 #include <string>
+#include "snakehead/check.hpp"
 
 module enums;
 
@@ -127,6 +128,8 @@ snakehead::str describe(State s, Mode m)
 // L108: def main() -> None:
 void main()
 {
+    static constexpr snakehead::Function fn_{"main", "enums.py", 108};
+    SNK_FRAME(void);
     snakehead::stack<Unit> unit_obj;
     snakehead::stack<Order> order_obj;
     State s;
@@ -189,16 +192,13 @@ void main()
     Dir d = Dir::WEST;
     // L135: print(d.turned(), d.opposite(), d.label(), Dir.NORTH.label("go"), d.turned().label(prefix="back"))
     Dir Dir_turned_1 = ::enums::Dir_turned(d);
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(135);
     Dir Dir_opposite_1 = ::enums::Dir_opposite(d);
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(135);
     snakehead::str Dir_label_1 = ::enums::Dir_label(d, "to");
     snakehead::str Dir_label_2 = ::enums::Dir_label(Dir::NORTH, "go");
     Dir Dir_turned_2 = ::enums::Dir_turned(d);
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(135);
     snakehead::print(Dir_turned_1, Dir_opposite_1, Dir_label_1, Dir_label_2,
                      ::enums::Dir_label(Dir_turned_2, "back"));
     snakehead::str name = snakehead::len(snakehead::sys::argv) > 0 ? snakehead::str("SOUTH") : snakehead::str("NORTH");
@@ -261,10 +261,11 @@ Dir Dir_turned(Dir self)
 // L53: def opposite(self) -> "Dir":
 Dir Dir_opposite(Dir self)
 {
+    static constexpr snakehead::Function fn_{"Dir_opposite", "enums.py", 53};
+    SNK_FRAME(Dir);
     // L54: return self.turned().turned()
     Dir Dir_turned_1 = ::enums::Dir_turned(self);
-    if (snakehead::raised())
-        return {};
+    SNK_CHECK(54);
     return ::enums::Dir_turned(Dir_turned_1);
 }
 

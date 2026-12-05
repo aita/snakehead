@@ -27,4 +27,4 @@ def contains[T](a: list[T], b: T) -> bool: realtime
 def countOf[T](a: list[T], b: T) -> int: realtime
 def indexOf[T](a: list[T], b: T) -> int: may raise ValueError; realtime
 def getitem[T](a: list[T], b: int) -> T: may raise IndexError; realtime
-cpp-interface 956d1122aed6942562c36c482dd9c6b9
+cpp-interface e71de2c62414498e3245d80213081b3d

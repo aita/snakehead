@@ -11,6 +11,7 @@
 module;
 
 #include <cstdint>
+#include "snakehead/check.hpp"
 
 export module generator_nested;
 
@@ -35,7 +36,7 @@ struct each_gen final : snakehead::Generator<snakehead::Int, snakehead::NoneType
              snakehead::Int extra);
 
     // The next value into `out`, or false when the generator is finished.
-    // It is marked finished while it runs: a fault leaves it so.
+    // It is marked finished while it runs: an error leaves it so.
     bool next(snakehead::Int& out) override;
 
     void trace_fields(snakehead::Tracer& t) const;
@@ -59,11 +60,11 @@ struct walk_gen final : snakehead::Generator<snakehead::str, snakehead::NoneType
     // L22: try (finally): the body, to its next yield (false when it ends)
     bool body_1(snakehead::str& out);
 
-    // L22: finally: (when a fault unwinds the try)
+    // L22: finally: (when a jump unwinds the try)
     void finally_1();
 
     // The next value into `out`, or false when the generator is finished.
-    // It is marked finished while it runs: a fault leaves it so.
+    // It is marked finished while it runs: an error leaves it so.
     bool next(snakehead::str& out) override;
 
     void trace_fields(snakehead::Tracer& t) const;
@@ -81,7 +82,7 @@ struct count_gen final : snakehead::Generator<snakehead::Int, snakehead::NoneTyp
     count_gen(snakehead::Int start, snakehead::Int n);
 
     // The next value into `out`, or false when the generator is finished.
-    // It is marked finished while it runs: a fault leaves it so.
+    // It is marked finished while it runs: an error leaves it so.
     bool next(snakehead::Int& out) override;
 
     void trace_fields(snakehead::Tracer& t) const;
@@ -101,7 +102,7 @@ struct inner_gen final : snakehead::Generator<snakehead::str, snakehead::NoneTyp
     inner_gen(snakehead::list<snakehead::str> names, snakehead::str prefix);
 
     // The next value into `out`, or false when the generator is finished.
-    // It is marked finished while it runs: a fault leaves it so.
+    // It is marked finished while it runs: an error leaves it so.
     bool next(snakehead::str& out) override;
 
     void trace_fields(snakehead::Tracer& t) const;
@@ -120,7 +121,7 @@ struct avg_gen final : snakehead::Generator<double, double, snakehead::NoneType>
     explicit avg_gen(double scale);
 
     // The next value into `out`, or false when the generator is finished.
-    // It is marked finished while it runs: a fault leaves it so.
+    // It is marked finished while it runs: an error leaves it so.
     bool next(double& out) override;
 
     void trace_fields(snakehead::Tracer& t) const;

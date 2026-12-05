@@ -4,4 +4,4 @@ imports pc pc.a pc.b
 def main() -> None: may raise ImportError, AttributeError; realtime
 def $init() -> None: may raise AttributeError, ImportError; realtime
 def $start() -> None: may raise AttributeError, ImportError; realtime
-cpp-interface 52cac6bc5e7265c51580da4202ecbc25
+cpp-interface e343f263e0f58db52c84ffeb3667745d

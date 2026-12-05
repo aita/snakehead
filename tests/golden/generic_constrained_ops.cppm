@@ -10,6 +10,7 @@ module;
 
 #include <cstdint>
 #include <utility>
+#include "snakehead/check.hpp"
 
 export module generic_constrained_ops;
 

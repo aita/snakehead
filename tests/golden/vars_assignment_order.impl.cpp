@@ -19,6 +19,7 @@ module;
 #include <cstdint>
 #include <utility>
 #include <variant>
+#include "snakehead/check.hpp"
 
 module vars_assignment_order;
 
@@ -29,10 +30,11 @@ namespace vars_assignment_order {
 // L13: def __init__(self) -> None:
 void Base::init_()
 {
+    static constexpr snakehead::Function fn_{"__init__", "vars_assignment_order.py", 13};
+    SNK_FRAME(void);
     first = 1;
     hook();
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(15);
 }
 
 // L17: def hook(self) -> None:
@@ -55,10 +57,11 @@ const snakehead::Descriptor Base::descriptor{"Base", nullptr, &Base::gc_type, "_
 // L22: def __init__(self) -> None:
 void Child::init_()
 {
+    static constexpr snakehead::Function fn_{"__init__", "vars_assignment_order.py", 22};
+    SNK_FRAME(void);
     this->fields_order_.mark_each({0});
     Base::init_();
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(23);
     snakehead::set_field(this, &Child::late, &Child::fields_set_, 0, &Child::fields_order_, 1) = 2;
     snakehead::set_field(this, &Child::after, &Child::fields_set_, 1, &Child::fields_order_, 2) = 3;
 }
@@ -66,14 +69,15 @@ void Child::init_()
 // L27: def hook(self) -> None:
 void Child::hook()
 {
+    static constexpr snakehead::Function fn_{"hook", "vars_assignment_order.py", 27};
+    SNK_FRAME(void);
     snakehead::set_field(this, &Child::after, &Child::fields_set_, 1, &Child::fields_order_,
                          2) = 30;
     snakehead::list<snakehead::str> names;
     // L30: for k, v in vars(self).items():
     //          names.append(k)
     snakehead::dict<snakehead::str, snakehead::Any> tmp_1 = snakehead::reflect::vars(this);
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(30);
     for (auto [k, v] : tmp_1.items()) {
         names.append(k);
     }
@@ -261,6 +265,8 @@ const snakehead::Descriptor Leaf::descriptor{"Leaf", &Mid::descriptor, &Leaf::gc
 // L85: def names(o: Base | Point | Root) -> list[str]:
 snakehead::list<snakehead::str> names(std::variant<Base*, Point*, Root*> o)
 {
+    static constexpr snakehead::Function fn_{"names", "vars_assignment_order.py", 85};
+    SNK_FRAME(snakehead::list<snakehead::str>);
     snakehead::list<snakehead::str> out_;
     snakehead::str k;
     snakehead::Any v;
@@ -268,8 +274,7 @@ snakehead::list<snakehead::str> names(std::variant<Base*, Point*, Root*> o)
         // L88: for k, v in vars(o).items():
         //          out.append(k)
         snakehead::dict<snakehead::str, snakehead::Any> tmp_1 = snakehead::reflect::vars(*std::get_if<0>(&o));
-        if (snakehead::raised())
-            return {};
+        SNK_CHECK(88);
         for (std::pair<snakehead::str, snakehead::Any> __snk_item88_12 : tmp_1.items()) {
             // L88: for k, v in vars(o).items():
             auto values_1 = __snk_item88_12;
@@ -281,8 +286,7 @@ snakehead::list<snakehead::str> names(std::variant<Base*, Point*, Root*> o)
         // L91: for k, v in vars(o).items():
         //          out.append(k)
         snakehead::dict<snakehead::str, snakehead::Any> tmp_2 = snakehead::reflect::vars(*std::get_if<1>(&o));
-        if (snakehead::raised())
-            return {};
+        SNK_CHECK(91);
         for (std::pair<snakehead::str, snakehead::Any> __snk_item91_12 : tmp_2.items()) {
             // L91: for k, v in vars(o).items():
             auto values_2 = __snk_item91_12;
@@ -294,8 +298,7 @@ snakehead::list<snakehead::str> names(std::variant<Base*, Point*, Root*> o)
         // L94: for k, v in vars(o).items():
         //          out.append(k)
         snakehead::dict<snakehead::str, snakehead::Any> tmp_3 = snakehead::reflect::vars(*std::get_if<2>(&o));
-        if (snakehead::raised())
-            return {};
+        SNK_CHECK(94);
         for (std::pair<snakehead::str, snakehead::Any> __snk_item94_12 : tmp_3.items()) {
             // L94: for k, v in vars(o).items():
             auto values_3 = __snk_item94_12;
@@ -310,81 +313,69 @@ snakehead::list<snakehead::str> names(std::variant<Base*, Point*, Root*> o)
 // L99: def show(name: str, o: Base | Point | Root) -> None:
 void show(snakehead::str name, std::variant<Base*, Point*, Root*> o)
 {
+    static constexpr snakehead::Function fn_{"show", "vars_assignment_order.py", 99};
+    SNK_FRAME(void);
     // L100: print(name, names(o))
     snakehead::list<snakehead::str> names_1 = ::vars_assignment_order::names(o);
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(100);
     snakehead::print(name, names_1);
 }
 
 // L103: def main() -> None:
 void main()
 {
+    static constexpr snakehead::Function fn_{"main", "vars_assignment_order.py", 103};
+    SNK_FRAME(void);
     // L104: show("Child", Child())
     Child* child_1 = snakehead::init(snakehead::make<Child>());
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(104);
     ::vars_assignment_order::show("Child", std::variant<Base*, Point*,
                                   Root*>{std::in_place_index<0>, child_1});
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(104);
     ::vars_assignment_order::show("Lazy", std::variant<Base*, Point*,
                                   Root*>{std::in_place_index<1>, snakehead::init(snakehead::make<Lazy>(), true)});
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(105);
     Lazy* b = snakehead::init(snakehead::make<Lazy>(), false);
     ::vars_assignment_order::show("Lazy", std::variant<Base*, Point*,
                                   Root*>{std::in_place_index<1>, b});
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(107);
     snakehead::set_field(b, &Point::y, &Point::fields_set_, 2, &Point::fields_order_, 2) = 7;
     snakehead::set_field(b, &Point::label, &Point::fields_set_, 1, &Point::fields_order_,
                          1) = snakehead::shaded("late");
     ::vars_assignment_order::show("Lazy", std::variant<Base*, Point*,
                                   Root*>{std::in_place_index<1>, b});
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(110);
     snakehead::reflect::setattr(b, snakehead::list<snakehead::str>{"x"}[0],
                                 snakehead::box(snakehead::Int(3)));
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(111);
     ::vars_assignment_order::show("Lazy", std::variant<Base*, Point*,
                                   Root*>{std::in_place_index<1>, b});
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(112);
     snakehead::set_field(b, &Point::y, &Point::fields_set_, 2, &Point::fields_order_, 2) = 8;
     ::vars_assignment_order::show("Lazy", std::variant<Base*, Point*,
                                   Root*>{std::in_place_index<1>, b});
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(114);
     ::vars_assignment_order::show("Twice", std::variant<Base*, Point*,
                                   Root*>{std::in_place_index<1>, snakehead::init(snakehead::make<Twice>(), 0)});
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(115);
     ::vars_assignment_order::show("Twice", std::variant<Base*, Point*,
                                   Root*>{std::in_place_index<1>, snakehead::init(snakehead::make<Twice>(), 1)});
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(116);
     ::vars_assignment_order::show("Early", std::variant<Base*, Point*,
                                   Root*>{std::in_place_index<1>, snakehead::init(snakehead::make<Early>())});
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(117);
     ::vars_assignment_order::show("Point", std::variant<Base*, Point*,
                                   Root*>{std::in_place_index<1>, snakehead::init(snakehead::make<Point>(), 4)});
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(118);
     ::vars_assignment_order::show("Leaf", std::variant<Base*, Point*,
                                   Root*>{std::in_place_index<2>, snakehead::init(snakehead::make<Leaf>(), true)});
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(119);
     ::vars_assignment_order::show("Leaf", std::variant<Base*, Point*,
                                   Root*>{std::in_place_index<2>, snakehead::init(snakehead::make<Leaf>(), false)});
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(120);
     ::vars_assignment_order::show("Mid", std::variant<Base*, Point*,
                                   Root*>{std::in_place_index<2>, snakehead::init(snakehead::make<Mid>())});
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(121);
 }
 
 }  // namespace vars_assignment_order

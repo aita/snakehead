@@ -9,6 +9,7 @@
 module;
 
 #include <cstdint>
+#include "snakehead/check.hpp"
 
 module init_names_later;
 
@@ -70,7 +71,7 @@ const snakehead::Descriptor Tag::descriptor{"Tag", nullptr, &Tag::gc_type, "__ma
 numbers::numbers(snakehead::Int n, snakehead::Int step) : n(n), step(step) {}
 
 // The next value into `out`, or false when the generator is finished.
-// It is marked finished while it runs: a fault leaves it so.
+// It is marked finished while it runs: an error leaves it so.
 bool numbers::next(snakehead::Int& out)
 {
     const int __snk_resume = state;
@@ -123,30 +124,27 @@ snakehead::Int Bag::take()
 // L31: def main() -> None:
 void main()
 {
+    static constexpr snakehead::Function fn_{"main", "init_names_later.py", 31};
+    SNK_FRAME(void);
     snakehead::stack<Shelf> shelf_obj;
     Bag* b = snakehead::init(snakehead::make<Bag>(), 3, 10);
     // L33: print(b.take(), b.take(), b.tag.name)
     snakehead::Int take_1 = b->take();
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(33);
     snakehead::Int take_2 = b->take();
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(33);
     snakehead::print(take_1, take_2, b->tag->name);
     Bag* c = snakehead::init(snakehead::make<Bag>(), 2, 7);
     // L35: print(c.take(), c.take())
     snakehead::Int take_3 = c->take();
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(35);
     snakehead::Int take_4 = c->take();
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(35);
     snakehead::print(take_3, take_4);
     Shelf* s = snakehead::init(shelf_obj.make());
     // L37: print(s.bag.take(), s.count)
     snakehead::Int take_5 = s->bag->take();
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(37);
     snakehead::print(take_5, s->count);
 }
 

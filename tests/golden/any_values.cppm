@@ -6,6 +6,10 @@
 //
 // Explicit Any (specification 3.2): mixed values in list[Any] and dict[str, Any], fields,
 // parameters and results of type Any, each narrowed with isinstance before it is used.
+module;
+
+#include "snakehead/check.hpp"
+
 export module any_values;
 
 import snakehead;

@@ -9,6 +9,10 @@
 // that does not raise (made in two phases too, as its base is), an ordinary class calling such
 // a dataclass's __init__ through super(); and frozen dataclasses (value structs) whose
 // __init__ takes the fields in another order (keyword-only) or leaves one out (init=False).
+module;
+
+#include "snakehead/check.hpp"
+
 module dataclass_phases;
 
 import snakehead;
@@ -61,10 +65,11 @@ snakehead::str Meter::str_()
 // L21: def __post_init__(self) -> None:
 void Meter::post_init_()
 {
+    static constexpr snakehead::Function fn_{"__post_init__", "dataclass_phases.py", 21};
+    SNK_FRAME(void);
     if (value < 0) {
         // L23: raise BadValue(self.name + " is negative")
-        snakehead::raise(snakehead::init(snakehead::make<BadValue>(), name + " is negative"));
-        return;
+        SNK_RAISE(snakehead::init(snakehead::make<BadValue>(), name + " is negative"), 23);
     }
     history.append(value);
 }
@@ -220,12 +225,13 @@ const snakehead::Descriptor Spot::descriptor{"Spot", nullptr, nullptr, "__main__
 // L61: def make(name: str, value: float) -> None:
 void make(snakehead::str name, double value)
 {
+    static constexpr snakehead::Function fn_{"make", "dataclass_phases.py", 61};
     snakehead::stack<Gauge> gauge_obj;
     snakehead::try_(
         [&] {
+            SNK_FRAME(void);
             Gauge* g = snakehead::init(gauge_obj.make(), name, value, "V");
-            if (snakehead::raised())
-                return;
+            SNK_CHECK(63);
             snakehead::print(g->str_(), g->history);
         },
         snakehead::except<BadValue>([&](BadValue* e) {
@@ -237,6 +243,7 @@ void make(snakehead::str name, double value)
 // L69: def main() -> None:
 void main()
 {
+    static constexpr snakehead::Function fn_{"main", "dataclass_phases.py", 69};
     snakehead::stack<Dial> dial_obj;
     snakehead::stack<Panel> panel_obj;
     snakehead::stack<Panel> panel_obj_1;
@@ -246,13 +253,12 @@ void main()
     snakehead::print(d->str_(), d->history);
     snakehead::try_(
         [&] {
+            SNK_FRAME(void);
             Panel* p = snakehead::init(panel_obj.make(), "p", 2.0);
-            if (snakehead::raised())
-                return;
+            SNK_CHECK(75);
             snakehead::print(p->str_(), p->label, p->history);
             snakehead::init(panel_obj_1.make(), "q", -2.0);
-            if (snakehead::raised())
-                return;
+            SNK_CHECK(77);
         },
         snakehead::except<BadValue>([&](BadValue* e) {
             snakehead::print("error:", e->what);

@@ -13,6 +13,7 @@ module;
 
 #include <cstdint>
 #include <utility>
+#include "snakehead/check.hpp"
 
 module closure_cells;
 
@@ -223,13 +224,14 @@ snakehead::list<snakehead::Int> late_binding()
 
 snakehead::Int fact_closure_45_4::operator()(snakehead::Int k)
 {
+    static constexpr snakehead::Function fn_{"fact", "closure_cells.py", 45};
+    SNK_FRAME(snakehead::Int);
     if (k <= 1) {
         return 1;
     }
     // L48: return k * fact(k - 1)
     snakehead::Int result_1 = fact->value(k - 1);
-    if (snakehead::raised())
-        return 0;
+    SNK_CHECK(48);
     return k * result_1;
 }
 
@@ -241,17 +243,20 @@ void fact_closure_45_4::trace_fields(snakehead::Tracer& t) const
 // L44: def factorial(n: int) -> int:
 snakehead::Int factorial(snakehead::Int n)
 {
+    static constexpr snakehead::Function fn_{"factorial", "closure_cells.py", 44};
+    SNK_FRAME(snakehead::Int);
     snakehead::Cell<snakehead::fn<snakehead::Int(snakehead::Int)>>* fact = snakehead::make<snakehead::Cell<snakehead::fn<snakehead::Int(snakehead::Int)>>>();
     fact->value = snakehead::shaded(fact_closure_45_4{fact});
     // L49: return fact(n)
     snakehead::Int result_1 = fact->value(n);
-    if (snakehead::raised())
-        return 0;
+    SNK_CHECK(49);
     return result_1;
 }
 
 snakehead::Int fib_closure_55_4::operator()(snakehead::Int k)
 {
+    static constexpr snakehead::Function fn_{"fib", "closure_cells.py", 55};
+    SNK_FRAME(snakehead::Int);
     if (k < 2) {
         return k;
     }
@@ -260,11 +265,9 @@ snakehead::Int fib_closure_55_4::operator()(snakehead::Int k)
     }
     // L60: r = fib(k - 1) + fib(k - 2)
     snakehead::Int result_1 = fib->value(k - 1);
-    if (snakehead::raised())
-        return 0;
+    SNK_CHECK(60);
     snakehead::Int result_2 = fib->value(k - 2);
-    if (snakehead::raised())
-        return 0;
+    SNK_CHECK(60);
     snakehead::Int r = result_1 + result_2;
     memo.set(k, r);
     return r;
@@ -279,13 +282,14 @@ void fib_closure_55_4::trace_fields(snakehead::Tracer& t) const
 // L52: def fib_memo(n: int) -> int:
 snakehead::Int fib_memo(snakehead::Int n)
 {
+    static constexpr snakehead::Function fn_{"fib_memo", "closure_cells.py", 52};
+    SNK_FRAME(snakehead::Int);
     snakehead::Cell<snakehead::fn<snakehead::Int(snakehead::Int)>>* fib = snakehead::make<snakehead::Cell<snakehead::fn<snakehead::Int(snakehead::Int)>>>();
     snakehead::dict<snakehead::Int, snakehead::Int> memo;
     fib->value = snakehead::shaded(fib_closure_55_4{memo, fib});
     // L63: return fib(n)
     snakehead::Int result_1 = fib->value(n);
-    if (snakehead::raised())
-        return 0;
+    SNK_CHECK(63);
     return result_1;
 }
 
@@ -315,13 +319,13 @@ snakehead::list<snakehead::str> greet_all(snakehead::list<snakehead::str> names)
 // L117: def apply_twice(f: Callable[[int], int], x: int) -> int:
 snakehead::Int apply_twice(snakehead::fn<snakehead::Int(snakehead::Int)> f, snakehead::Int x)
 {
+    static constexpr snakehead::Function fn_{"apply_twice", "closure_cells.py", 117};
+    SNK_FRAME(snakehead::Int);
     f(x);
-    if (snakehead::raised())
-        return 0;
+    SNK_CHECK(118);
     // L119: return f(x)
     snakehead::Int result_1 = f(x);
-    if (snakehead::raised())
-        return 0;
+    SNK_CHECK(119);
     return result_1;
 }
 
@@ -351,6 +355,8 @@ void add_seen_closure_154_4::trace_fields(snakehead::Tracer& t) const
 // L122: def main() -> None:
 void main()
 {
+    static constexpr snakehead::Function fn_{"main", "closure_cells.py", 122};
+    SNK_FRAME(void);
     snakehead::Cell<snakehead::Int>* total = snakehead::make<snakehead::Cell<snakehead::Int>>();
     auto [bump, peek] = ::closure_cells::make_counter(10);
     // L124: print(bump(), bump(), peek())
@@ -371,11 +377,9 @@ void main()
     // L131: print(late_binding(), factorial(10), fib_memo(30))
     snakehead::list<snakehead::Int> late_binding_1 = ::closure_cells::late_binding();
     snakehead::Int factorial_1 = ::closure_cells::factorial(10);
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(131);
     snakehead::Int fib_memo_1 = ::closure_cells::fib_memo(30);
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(131);
     snakehead::print(late_binding_1, factorial_1, fib_memo_1);
     snakehead::print(::closure_cells::greet_all(snakehead::list<snakehead::str>{"ann"}));
     Button* b = snakehead::init(snakehead::make<Button>(), "ok");
@@ -392,19 +396,16 @@ void main()
                                                                                &Account::deposit);
     // L141: print(dep(5), apply_twice(acct.deposit, 10), acct.balance)
     snakehead::Int result_1 = dep(snakehead::Int(5));
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(141);
     snakehead::Int apply_twice_1 = ::closure_cells::apply_twice(snakehead::bind_method(acct, &Account::deposit),
                                                                 10);
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(141);
     snakehead::print(result_1, apply_twice_1, acct->balance);
     Account* sav = snakehead::init(snakehead::make<Savings>(), "bob");
     // L143: print(apply_twice(sav.deposit, 1))
     snakehead::Int apply_twice_2 = ::closure_cells::apply_twice(snakehead::bind_method(sav, &Account::deposit),
                                                                 1);
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(143);
     snakehead::print(apply_twice_2);
     snakehead::fn<double(Vec)> dot_v = snakehead::bind_method(v, &Vec::dot);
     snakehead::print(dot_v(Vec{3.0, 4.0}));

@@ -11,6 +11,7 @@ module;
 
 #include <utility>
 #include <variant>
+#include "snakehead/check.hpp"
 
 module any_features;
 
@@ -76,7 +77,7 @@ const snakehead::Descriptor Node::descriptor{"Node", nullptr, &Node::gc_type, "_
 values::values() {}
 
 // The next value into `out`, or false when the generator is finished.
-// It is marked finished while it runs: a fault leaves it so.
+// It is marked finished while it runs: an error leaves it so.
 bool values::next(snakehead::Any& out)
 {
     const int __snk_resume = state;
@@ -201,6 +202,8 @@ void note_closure_109_4::trace_fields(snakehead::Tracer& t) const
 // L84: def main() -> None:
 void main()
 {
+    static constexpr snakehead::Function fn_{"main", "any_features.py", 84};
+    SNK_FRAME(void);
     snakehead::stack<Event> event_obj;
     snakehead::stack<Event> event_obj_1;
     snakehead::stack<Node> node_obj;
@@ -211,28 +214,24 @@ void main()
     if (snakehead::any_is_int(e->payload)) {
         // L88: print("payload", e.payload * 7)
         snakehead::Int tmp_1 = snakehead::unbox_int(e->payload);
-        if (snakehead::raised())
-            return;
+        SNK_CHECK(88);
         snakehead::print("payload", tmp_1 * 7);
     }
     Node* n = snakehead::init(node_obj.make(), "root");
     // L91: print(n.data_or(-1))
     snakehead::Int data_or_1 = n->data_or(-1);
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(91);
     snakehead::print(data_or_1);
     n->take(snakehead::box(snakehead::Int(41)));
     // L93: print(n.data_or(-1))
     snakehead::Int data_or_2 = n->data_or(-1);
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(93);
     snakehead::print(data_or_2);
     n->take(snakehead::box(snakehead::init(snakehead::make<Node>(), "child")));
     if (snakehead::any_is_object<Node>(n->data)) {
         // L96: print("child", n.data.label)
         Node* tmp_2 = snakehead::unbox_object<Node>(n->data);
-        if (snakehead::raised())
-            return;
+        SNK_CHECK(96);
         snakehead::print("child", tmp_2->label);
     }
     std::pair<snakehead::str, snakehead::Any> pair = std::pair<snakehead::str, snakehead::Any>{"answer",
@@ -241,8 +240,7 @@ void main()
     if (snakehead::any_is_int(value)) {
         // L101: print(name, value)
         snakehead::Int tmp_3 = snakehead::unbox_int(value);
-        if (snakehead::raised())
-            return;
+        SNK_CHECK(101);
         snakehead::print(name, tmp_3);
     }
     snakehead::fn<snakehead::str(snakehead::Any)> f = ::any_features::kind_of;
@@ -267,8 +265,7 @@ void main()
     if (snakehead::any_is_int(k)) {
         // L118: print("kept", k)
         snakehead::Int tmp_9 = snakehead::unbox_int(k);
-        if (snakehead::raised())
-            return;
+        SNK_CHECK(118);
         snakehead::print("kept", tmp_9);
     }
     Holder<snakehead::Any>* h = snakehead::init(holder_obj.make(),
@@ -277,8 +274,7 @@ void main()
     if (snakehead::any_is_str(held)) {
         // L122: print(held)
         snakehead::str tmp_10 = snakehead::unbox_str(held);
-        if (snakehead::raised())
-            return;
+        SNK_CHECK(122);
         snakehead::print(tmp_10);
     }
     snakehead::print(::any_features::kind_of(::any_features::tag(5)),
@@ -299,8 +295,7 @@ void main()
         } else if (snakehead::any_is_int(x)) {
             // L135: ints += x + 1
             snakehead::Int tmp_11 = snakehead::unbox_int(x);
-            if (snakehead::raised())
-                return;
+            SNK_CHECK(135);
             ints += tmp_11 + 1;
         }
     }
@@ -311,8 +306,7 @@ void main()
     snakehead::Any c = m.setdefault("c", snakehead::box(snakehead::str("x")));
     snakehead::print(::any_features::kind_of(c), snakehead::len(m), m.contains("n"));
     snakehead::Any p = m.pop("n");
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(143);
     snakehead::print(::any_features::kind_of(p), snakehead::len(m));
     snakehead::list<snakehead::Any> mixed{snakehead::box(snakehead::Int(3)),
                                           snakehead::box(snakehead::str("a")), snakehead::box(4.0),
@@ -322,8 +316,7 @@ void main()
         if (snakehead::any_is_int(__snk_v_x_149_12) && !snakehead::any_is_bool(__snk_v_x_149_12)) {
             // L149: [x * 2 for x in mixed if isinstance(x, int) and not isinstance(x, bool)]
             snakehead::Int tmp_12 = snakehead::unbox_int(__snk_v_x_149_12);
-            if (snakehead::raised())
-                return;
+            SNK_CHECK(149);
             __snk_comp_149_12.append(tmp_12 * 2);
         }
     }

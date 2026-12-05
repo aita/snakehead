@@ -55,7 +55,7 @@ let self_member fx n =
 
 (* A field of an object, to read or to write ([write]). A field that may be read before it is
    set (cls.maybe_unset, Semantic.Unset) goes through the runtime: snakehead::get_field checks that
-   it is set (CPython's AttributeError as a fault), snakehead::set_field records that it is. *)
+   it is set (CPython's AttributeError), snakehead::set_field records that it is. *)
 let field_cpp ?(write = false) ?(update = false) fx (obj : C.expr) (objh : expr) (f : field) =
   let write = if write then `Write else if update then `Update else `Read in
   let n = Semantic.Names.cpp f.fname in
@@ -149,11 +149,6 @@ let exact_cmp (x : expr) k (other : expr) (c : C.expr) =
 
 (* A lowered operand made only of temporaries and literals under pure
    operators: its effects have all been evaluated already. *)
-(* The Python lines of the statement being lowered (first and last; 0 outside one), and the
-   last line an operand of it was lowered on: lexpr_k gives an operation on a later line of its
-   own place in the source map. *)
-let stmt_lines = ref (0, 0)
-let cur_line = ref 0
 
 let rec residual_done fx (c : C.expr) =
   match c with
@@ -166,7 +161,7 @@ let rec residual_done fx (c : C.expr) =
   | _ -> false
 
 (* d[m] of a dict with a u64 read as an int (Check.u64_as_int): the u64, which
-   snakehead::getitem_u64 looks up by its value (a KeyError fault above 2**63 - 1, as CPython) *)
+   snakehead::getitem_u64 looks up by its value (a KeyError above 2**63 - 1, as CPython) *)
 let u64_key (l : expr) (i : expr) =
   match (l.ty, i.e) with TDict _, Widen ({ ty = TFixed U64; _ } as m) when i.ty = TInt -> Some m | _ -> None
 
@@ -222,7 +217,7 @@ let host_args (params : param list) (args : expr list) (kargs : (C.expr * ik) li
 
 let host_call (f : func) (x : extern) (args : expr list) (kargs : (C.expr * ik) list) =
   let cargs = host_args f.fsig.params args kargs in
-  (* through snakehead::host_call: a fault in script code the host function calls must not
+  (* through snakehead::host_call: an error in script code the host function calls must not
      jump over the host's frames, which unwind() checks (specification 4.3) *)
   let via = if x.reenters || x.allocates then "snakehead::host_call_allocating" else "snakehead::host_call" in
   let call = C.Call (C.Id via, C.Id x.cpp :: cargs) in
@@ -234,7 +229,7 @@ let host_call (f : func) (x : extern) (args : expr list) (kargs : (C.expr * ik) 
    call is counted, as a host function's are. A non-virtual one goes through host_call, as a
    host function does (counted, checked for allocations, str as std::string_view both ways).
    A virtual one may land in a script override, whose C++ signature is the host's: its
-   arguments pass as they are, through snakehead::host_method_virtual, which only raises a fault
+   arguments pass as they are, through snakehead::host_method_virtual, which only raises an error
    the host reported. (Not a pointer to the member: clang 18 crashes on one of a class of
    another module.) *)
 let host_method_call (m : meth) (x : extern) recv (args : expr list) (kargs : (C.expr * ik) list) =
@@ -339,7 +334,7 @@ let builtin_call (e : expr) (b : builtin) (args : expr list) (cargs : C.expr lis
   (* an Enum's helpers take the enum type: Color{} picks the overload *)
   | CForm, EnumName -> C.Call (C.Id "snakehead::str", [ C.Call (C.Id "enum_name_", cargs) ])
   | CForm, AssertFail ->
-    (* the text from a helper that is not inlined, so the fault is reported at this line *)
+    (* the text from a helper that is not inlined, so the error is reported at this line *)
     let line = C.Id (string_of_int e.loc.line) in
     let text = match cargs with
       | [ m ] -> C.Call (C.Id "snakehead::assertion_text", [ C.Call (C.Id "snakehead::str", [ m ]); line ])
@@ -410,18 +405,18 @@ let var_id (v : var) = match v.vglobal with Some md -> module_var_cpp md v.cname
 let rec lexpr_k fx sx ?text (e : expr) : C.stmt list * C.expr * ik =
   let first, last = !stmt_lines in
   let l = e.loc.line in
-  (* an operation that faults in this function's own frame (a call of the program's own
-     function faults in its callee's, whose line the traceback's innermost entry gives) *)
+  (* an operation that fails in this function's own frame, or a call that may raise (the
+     callee's frame gives the innermost entry; this frame's entry gives the call's line) *)
   let operation = match e.e with
     | Index _ | Field _ -> true
     | Arith ((Syntax.Ast.Div | Syntax.Ast.FloorDiv | Syntax.Ast.Mod), _, b) -> (
-      (* a division by a constant other than zero cannot fault *)
+      (* a division by a constant other than zero cannot fail *)
       match (b.e, Semantic.Check.const_value b) with
       | Float (f, _), _ -> f = 0.0
       | _, Some v -> v = 0L
       | _ -> true)
     | Arith (Syntax.Ast.Pow, a, b) ->
-      (* only zero to a negative power faults *)
+      (* only zero to a negative power fails *)
       let rec const (x : expr) = match (x.e, Semantic.Check.const_value x) with
         | Float (f, _), _ -> Some f
         | ToFloat y, _ -> const y
@@ -429,11 +424,14 @@ let rec lexpr_k fx sx ?text (e : expr) : C.stmt list * C.expr * ik =
         | _, Some v -> Some (Int64.to_float v)
         | _ -> None in
       (match (const a, const b) with Some x, _ when x <> 0.0 -> false | _, Some y -> y < 0.0 | _ -> true)
-    | Call (Builtin { info = { bfaults; _ }; _ }, _, _) -> bfaults
+    | Call (Builtin { info = { bfails; _ }; _ }, _, _) -> bfails
+    | Call (c, _, _) ->
+      (* a call that may raise: the caller's traceback entry gives the call's line *)
+      Semantic.Effects.callee_raises c <> [] || Semantic.Effects.callee_fails c
     | _ -> false in
   if operation && first > 0 && l > !cur_line && l > first && l <= last then begin
     (* an operation on a later line of its statement (a continuation line): its C++ gets that
-       line in the source map, as CPython reports a fault at the line of the failing operation
+       line in the source map, as CPython reports an error at the line of the failing operation
        (SPEC.md 4.8); the operations after it on that line go with it *)
     cur_line := l;
     let id = fresh_id () in
@@ -511,7 +509,7 @@ and lexpr_shape fx sx ?(text = false) (e : expr) : C.stmt list * C.expr * ik =
     let pre, o = lexpr fx sx obj in
     (pre, field_cpp fx o obj f, int_k e)
   | Call (Builtin { bk = (EnumOf en | EnumNamed en) as b; _ }, [ x ], _) ->
-    (* Color(value), Color[name]: the fault is raised here, so that it is reported at this line *)
+    (* Color(value), Color[name]: the error is raised here, so that it is reported at this line *)
     let by_name = (match b with EnumNamed _ -> true | _ -> false) in
     let px, cx = lexpr fx sx x in
     let n = enum_cpp en in
@@ -521,16 +519,16 @@ and lexpr_shape fx sx ?(text = false) (e : expr) : C.stmt list * C.expr * ik =
         let v = fresh_temp fx "value" in
         ([ C.s (C.Decl (cty x.ty, v, C.Eq cx)) ], C.Id v) in
     let at = fresh_temp fx "member" in
-    (* enum_missing_ is not inlined, so the fault's return address lies on this line; the
-       line number argument keeps the C++ compiler from merging the fault calls of two lines *)
-    let fault = [ C.s (C.ExprS (C.Call (C.Id "snakehead::fault",
+    (* enum_missing_ is not inlined, so the error's return address lies on this line; the
+       line number argument keeps the C++ compiler from merging the error calls of two lines *)
+    let error = [ C.s (C.ExprS (C.Call (C.Id "snakehead::fault",
                                         [ C.Id (if by_name then "snakehead::FaultKind::KeyError" else "snakehead::FaultKind::ValueError");
                                           C.Call (C.Id (if by_name then "enum_missing_name_" else "enum_missing_"),
                                                   [ C.Id (n ^ "{}"); cv; C.Id (string_of_int e.loc.line) ]) ]))) ] in
     (* a Flag's helpers give the value itself (-1 for none), others the member's position *)
     let at_ty = if is_flag en then (need "cstdint"; "std::int64_t") else "int" in
     (px @ pv @ [ C.s (C.Decl (at_ty, at, C.Eq (C.Call (C.Id (if by_name then "enum_name_index_" else "enum_index_"), [ C.Id (n ^ "{}"); cv ]))));
-                 C.s (C.If (C.Bin ("<", C.Id at, C.Id "0"), fault, [])) ],
+                 C.s (C.If (C.Bin ("<", C.Id at, C.Id "0"), error, [])) ],
      C.Call (C.Id ("static_cast<" ^ n ^ ">"), [ C.Id at ]), KNone)
   | Call (Builtin { bk = StoreFixed k; _ }, [ x ], _) -> lstore_fixed fx sx k x
   | Call (Builtin { bk = WrapFixed k; _ }, [ x ], _) when Semantic.Check.const_value x <> None ->
@@ -627,7 +625,7 @@ and lexpr_shape fx sx ?(text = false) (e : expr) : C.stmt list * C.expr * ik =
   | Arith (Syntax.Ast.BitAnd, a, b) when masked_shift e a b <> None ->
     (* (x << n) & mask, the mask a constant that is not negative (Python's way to keep 32 bits
        of a shift): the mask's bits are below any overflow of x << n, so the shift is not
-       checked; a negative count still faults. The mask has no effects: x and n keep their order. *)
+       checked; a negative count still fails. The mask has no effects: x and n keep their order. *)
     let x, n, mask = Option.get (masked_shift e a b) in
     let pre, xs = seq_k fx sx [ (x, "", false); (n, "", false) ] in
     let (cx, kx), (cn, kn) = match xs with [ x; y ] -> (x, y) | _ -> assert false in
@@ -670,7 +668,7 @@ and lexpr_shape fx sx ?(text = false) (e : expr) : C.stmt list * C.expr * ik =
       (* a constrained type parameter of int and float: the overload of either *)
       (pre, C.Call (C.Id (match op with Div -> "snakehead::param_truediv" | Mod -> "snakehead::mod" | _ -> "snakehead::floordiv"), [ ca; cb ]), KNone)
     else if op = Div && a.ty = TInt then
-      (* int / int: the exact quotient rounded, as CPython does; zero faults *)
+      (* int / int: the exact quotient rounded, as CPython does; zero fails *)
       (pre, C.Call (C.Id "snakehead::truediv", [ ca; cb ]), KNone)
     else if op = Div && not (Semantic.Effects.nonzero b) then
       (* a float division whose divisor may be zero: checked (ZeroDivisionError) *)
@@ -949,7 +947,7 @@ and lint64 fx sx (x : expr) =
   need "cstdint";
   (pre, if k = KInt then C.Call (C.Dot (c, "value"), []) else c)
 
-(* f32(x) rounds to the nearest float, checked where it is, so that a fault is reported at
+(* f32(x) rounds to the nearest float, checked where it is, so that an error is reported at
    this line (CPython raises OverflowError for a finite value beyond its range); f64(x) is x.
    The integer types wrap (WrapFixed). *)
 and lstore_fixed fx sx k (x : expr) =
@@ -960,8 +958,8 @@ and lstore_fixed fx sx k (x : expr) =
     | _ ->
       let v = fresh_temp fx base in
       ([ C.s (C.Decl (ty, v, C.Eq c)) ], C.Id v) in
-  (* fixed_overflow_ is not inlined, so the fault's return address lies on this line; the
-     line number argument keeps the C++ compiler from merging the fault calls of two lines *)
+  (* fixed_overflow_ is not inlined, so the error's return address lies on this line; the
+     line number argument keeps the C++ compiler from merging the error calls of two lines *)
   let overflow v =
     fixed_helper := true;
     [ C.s (C.ExprS (C.Call (C.Id "snakehead::fault", [ C.Id "snakehead::FaultKind::OverflowError";
@@ -1000,17 +998,17 @@ and seq_k fx sx (items : (expr * string * bool) list) : C.stmt list * (C.expr * 
   let level i = if is_temp i then An.Pure else let x, _, _ = arr.(i) in An.expr_level x in
   let stable i = let x, _, _ = arr.(i) in is_temp i || An.stable x in
   let others i p = let r = ref false in for j = 0 to n - 1 do if j <> i && p j then r := true done; !r in
-  (* an operand that can fault is ordered against operands with effects (a fault
-     must come after the effects Python performs first), not against other faults *)
-  let faults i = let x, _, _ = arr.(i) in (not (is_temp i)) && Semantic.Effects.expr_faults x in
+  (* an operand that can fail is ordered against operands with effects (an error
+     must come after the effects Python performs first), not against other fails *)
+  let fails i = let x, _, _ = arr.(i) in (not (is_temp i)) && Semantic.Effects.expr_fails x in
   (* two reads through a set bit (item 6) are ordered against each
-     other: the AttributeError names the field CPython names. Other faults are not (COMPILER.md,
+     other: the AttributeError names the field CPython names. Other fails are not (COMPILER.md,
      Evaluation order). *)
   let checked i = let x, _, _ = arr.(i) in Semantic.Effects.has_checked_read x in
   let checked_after i = let r = ref false in for j = i + 1 to n - 1 do if checked j then r := true done; !r in
   let hoist = Array.init n (fun i ->
-      (level i <> An.Pure && others i (fun j -> level j <> An.Pure || faults j))
-      || (faults i && others i (fun j -> level j <> An.Pure))
+      (level i <> An.Pure && others i (fun j -> level j <> An.Pure || fails j))
+      || (fails i && others i (fun j -> level j <> An.Pure))
       || (level i = An.Heap && others i (fun j -> not (stable j)))
       || ((not (is_temp i)) && checked i && checked_after i)) in
   let later = ref false in

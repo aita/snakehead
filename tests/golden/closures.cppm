@@ -8,6 +8,10 @@
 // functions as values; Callable parameters, results, locals, list elements and fields; a
 // closure made inside a closure. The last call indexes past the end of a captured list
 // (IndexError).
+module;
+
+#include "snakehead/check.hpp"
+
 export module closures;
 
 import snakehead;

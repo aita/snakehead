@@ -14,6 +14,7 @@ module;
 
 #include <cstdint>
 #include <utility>
+#include "snakehead/check.hpp"
 
 export module init_raises_midway;
 

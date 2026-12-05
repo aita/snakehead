@@ -13,6 +13,7 @@ module;
 #include <string>
 #include <type_traits>
 #include <variant>
+#include "snakehead/check.hpp"
 
 module union_operations;
 
@@ -154,6 +155,8 @@ snakehead::str describe(std::variant<snakehead::Int, snakehead::str, std::monost
 // L65: def main() -> None:
 void main()
 {
+    static constexpr snakehead::Function fn_{"main", "union_operations.py", 65};
+    SNK_FRAME(void);
     snakehead::print(::union_operations::same(std::variant<snakehead::Int, snakehead::str>{std::in_place_index<0>, 1}, std::variant<snakehead::Int, snakehead::str>{std::in_place_index<0>, 1}),
                      ::union_operations::same(std::variant<snakehead::Int, snakehead::str>{std::in_place_index<0>, 1}, std::variant<snakehead::Int, snakehead::str>{std::in_place_index<1>, "1"}),
                      ::union_operations::same(std::variant<snakehead::Int, snakehead::str>{std::in_place_index<1>, "a"}, std::variant<snakehead::Int, snakehead::str>{std::in_place_index<1>, "a"}),
@@ -197,37 +200,29 @@ void main()
                      flag != std::variant<bool, snakehead::str>{std::in_place_index<1>, "x"});
     Counter* c = snakehead::init(snakehead::make<Counter>());
     c->bump();
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(74);
     c->bump();
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(75);
     snakehead::print(union_text_(c->count));
     c->relabel();
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(77);
     snakehead::print(union_text_(c->label));
     c->label = snakehead::shaded(std::variant<snakehead::Int,
                                  snakehead::str>{std::in_place_index<1>, "x"});
     c->relabel();
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(80);
     c->relabel();
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(81);
     snakehead::print(snakehead::narrowed_member<1>(c->label));
     c->head = snakehead::init(snakehead::make<Node>(), "a",
                               snakehead::init(snakehead::make<Node>(), "b", nullptr));
     // L84: print(c.drop_first(), c.drop_first(), c.drop_first())
     snakehead::str drop_first_1 = c->drop_first();
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(84);
     snakehead::str drop_first_2 = c->drop_first();
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(84);
     snakehead::str drop_first_3 = c->drop_first();
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(84);
     snakehead::print(drop_first_1, drop_first_2, drop_first_3);
     Tagged* a = snakehead::init(snakehead::make<Tagged>(), std::variant<snakehead::Int,
                                 snakehead::str, std::monostate>{std::in_place_index<0>, 1},

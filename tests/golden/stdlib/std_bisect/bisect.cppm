@@ -18,6 +18,7 @@
 module;
 
 #include <variant>
+#include "snakehead/check.hpp"
 
 export module bisect;
 
@@ -32,10 +33,11 @@ template <class T> snakehead::Int bisect_right(snakehead::list<T> a, T x, snakeh
                                                std::monostate> hi = std::variant<snakehead::Int,
                                                std::monostate>{std::in_place_index<1>})
 {
+    SNK_LIB_FRAME(snakehead::Int);
     if (lo < 0) {
         // L22: raise ValueError("lo must be non-negative")
-        snakehead::raise(snakehead::exception_with<snakehead::ValueError>(snakehead::box(snakehead::str("lo must be non-negative"))));
-        return 0;
+        SNK_RAISE(snakehead::exception_with<snakehead::ValueError>(snakehead::box(snakehead::str("lo must be non-negative"))),
+                  22);
     }
     snakehead::Int end = hi.index() == 1 ||
                          *std::get_if<0>(&hi) == -1 ? snakehead::len(a) : *std::get_if<0>(&hi);
@@ -57,10 +59,11 @@ template <class T> snakehead::Int bisect_left(snakehead::list<T> a, T x, snakehe
                                               std::monostate> hi = std::variant<snakehead::Int,
                                               std::monostate>{std::in_place_index<1>})
 {
+    SNK_LIB_FRAME(snakehead::Int);
     if (lo < 0) {
         // L36: raise ValueError("lo must be non-negative")
-        snakehead::raise(snakehead::exception_with<snakehead::ValueError>(snakehead::box(snakehead::str("lo must be non-negative"))));
-        return 0;
+        SNK_RAISE(snakehead::exception_with<snakehead::ValueError>(snakehead::box(snakehead::str("lo must be non-negative"))),
+                  36);
     }
     snakehead::Int end = hi.index() == 1 ||
                          *std::get_if<0>(&hi) == -1 ? snakehead::len(a) : *std::get_if<0>(&hi);
@@ -82,10 +85,10 @@ template <class T> void insort_right(snakehead::list<T> a, T x, snakehead::Int l
                                      std::monostate> hi = std::variant<snakehead::Int,
                                      std::monostate>{std::in_place_index<1>})
 {
+    SNK_LIB_FRAME(void);
     // L49: a.insert(bisect_right(a, x, lo, hi), x)
     snakehead::Int bisect_right_1 = ::bisect::bisect_right<T>(a, x, lo, hi);
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(49);
     a.insert(bisect_right_1, x);
 }
 
@@ -96,10 +99,10 @@ template <class T> void insort_left(snakehead::list<T> a, T x, snakehead::Int lo
                                     std::monostate> hi = std::variant<snakehead::Int,
                                     std::monostate>{std::in_place_index<1>})
 {
+    SNK_LIB_FRAME(void);
     // L54: a.insert(bisect_left(a, x, lo, hi), x)
     snakehead::Int bisect_left_1 = ::bisect::bisect_left<T>(a, x, lo, hi);
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(54);
     a.insert(bisect_left_1, x);
 }
 
@@ -120,9 +123,9 @@ template <class T> void insort(snakehead::list<T> a, T x, snakehead::Int lo = 0,
                                std::monostate> hi = std::variant<snakehead::Int,
                                std::monostate>{std::in_place_index<1>})
 {
+    SNK_LIB_FRAME(void);
     ::bisect::insort_right<T>(a, x, lo, hi);
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(64);
 }
 
 }  // namespace bisect

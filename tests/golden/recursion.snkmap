@@ -1,40 +1,40 @@
 snakehead-sourcemap 1
 file recursion.cppm recursion.py
-18 5 class Tree:
+22 5 class Tree:
 file recursion.impl.cpp recursion.py
-16 6 def __init__(self, depth: int) -> None:
-18 7 self.depth = depth
-19 8 self.left: Tree | None = None
-20 9 self.right: Tree | None = None
-24 11 def size(self) -> int:
-27 12 n = 1
-28 13 left = self.left
-29 14 if left is not None:
-31 15 n += left.size()
-36 16 right = self.right
-37 17 if right is not None:
-39 18 n += right.size()
-44 19 return n
-62 22 def build(depth: int) -> Tree:
-65 23 t = Tree(depth)
-66 24 if depth > 0:
-68 25 t.left = build(depth - 1)
-73 26 t.right = build(depth - 1)
-78 27 return t
-82 30 def fib(n: int) -> int:
-85 31 if n < 2:
-86 32 return n
-89 33 return fib(n - 1) + fib(n - 2)
-99 36 def is_even(n: int) -> bool:
-102 37 if n == 0:
-103 38 return True
-105 39 return is_odd(n - 1)
-109 42 def is_odd(n: int) -> bool:
-112 43 if n == 0:
-113 44 return False
-115 45 return is_even(n - 1)
-119 48 def square(n: int) -> int:
-121 49 return n * n
-125 52 def main() -> None:
-128 53 print(fib(20), is_even(10), is_odd(7), square(9))
-139 54 print(build(6).size())
+20 6 def __init__(self, depth: int) -> None:
+22 7 self.depth = depth
+23 8 self.left: Tree | None = None
+24 9 self.right: Tree | None = None
+28 11 def size(self) -> int:
+33 12 n = 1
+34 13 left = self.left
+35 14 if left is not None:
+37 15 n += left.size()
+41 16 right = self.right
+42 17 if right is not None:
+44 18 n += right.size()
+48 19 return n
+66 22 def build(depth: int) -> Tree:
+71 23 t = Tree(depth)
+72 24 if depth > 0:
+74 25 t.left = build(depth - 1)
+78 26 t.right = build(depth - 1)
+82 27 return t
+86 30 def fib(n: int) -> int:
+91 31 if n < 2:
+92 32 return n
+95 33 return fib(n - 1) + fib(n - 2)
+103 36 def is_even(n: int) -> bool:
+106 37 if n == 0:
+107 38 return True
+109 39 return is_odd(n - 1)
+113 42 def is_odd(n: int) -> bool:
+116 43 if n == 0:
+117 44 return False
+119 45 return is_even(n - 1)
+123 48 def square(n: int) -> int:
+125 49 return n * n
+129 52 def main() -> None:
+134 53 print(fib(20), is_even(10), is_odd(7), square(9))
+142 54 print(build(6).size())

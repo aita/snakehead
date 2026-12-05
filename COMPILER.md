@@ -447,13 +447,13 @@ supported module is Snakehead source shipped with the compiler in `stdlib/` (`St
   host stubs) and a body of `...` (mypy's `empty-body` is disabled in such a module):
 
   ```python
-  @cpp("snakehead::math::erf", faults=False, pure=True)
+  @cpp("snakehead::math::erf", raises=False, pure=True)
   def erf(x: float, /) -> float: ...
   ```
 
   Its signature is checked as any function's; a call of it is the C++ function's call itself,
   with the arguments in parameter order (a `Builtin Runtime` with the facts the decorator gives:
-  `faults`, default True; `pure`, default False, otherwise its calls keep their order among
+  `raises`, default True: whether it may raise; `pure`, default False, otherwise its calls keep their order among
   themselves, as the clocks' do), and the function as a value is a function whose body is that
   call. It is neither generic, a generator nor async, and takes no `*args`. A runtime function
   that can fault is inline (`SNAKEHEAD_INLINE`, in `runtime/include/snakehead/modules.hpp`), so
@@ -4114,10 +4114,34 @@ yield (Effects does not count it); the net also follows a loop over a generator.
 hashed (`hash()`, a dict key, a set or frozenset element, alone or in a tuple) raises ValueError,
 and so does a tuple holding a nan compared by `sorted`, `list.sort`, `min` or `max` (CPython
 tells a nan by its object, which compiled code cannot). `sum()` of floats without a float start is a
-compile error that says `sum(xs, 0.0)` (SPEC.md 4.3 row 6), so its empty case raises nothing. Left for part 3, with
-the runtime's fault machinery it names: "fault" renamed out of the compiler (`faults`, `bfaults`,
-`@cpp(faults=...)`), the `SNK_` macros, `SNK_ENTER` in every function in place of `recursion_guard`, and README.md's
-and SPEC.md 4.7's examples. Transitional: an int's overflow (64 bits until C9) stays a fault that no except clause
+compile error that says `sum(xs, 0.0)` (SPEC.md 4.3 row 6), so its empty case raises nothing. **Part 3:** "fault" is
+out of the compiler: the flag that an operation can fail (one of its raise set's classes, or an
+int's overflow) is `fails` (`mfails`, `bfails`, `expr_fails`, ...), a standard module's
+`@cpp(faults=...)` is `@cpp(raises=...)`, and the compiler's comments and the C++ comments it
+writes say "error" (a "jump" in a generator's regions, where the runtime still longjmps); the
+runtime's own names (`snakehead::fault`, `FaultKind`, `cleanup_on_fault`, `refault`) wait for the
+conversion and C3. Every test is a macro of question 7 on a line of its own: `SNK_CHECK(line)`
+after a call or an operation the flag reports, `SNK_RAISE(object, line)` for `raise X`, `SNK_PASS`
+after a guard and after a bare `raise`; a user function, method, closure and module top with a
+test has `static constexpr snakehead::Function fn_{name, file, def line}` (`"<module>"`,
+`"<lambda>"`) and `SNK_FRAME(T)`, each guard's lambda with a test `SNK_FRAME(void)`, and a
+standard module's code `SNK_LIB_FRAME` without `fn_`; a module with a test includes
+`snakehead/check.hpp` in its global module fragment (the header form: its header). A
+`with` gives `with_` the frame and its line (`snk_fn_`, for `__enter__` or `__exit__` raising); a
+loop that closes its generator tests next() inside its guard, at the `for`'s line; a call that
+may raise on a continuation line takes that line; `$start`, which the compiler makes, has
+`SNK_LIB_FRAME`. So an
+exception passing a frame's test gets the frame's traceback entry (question 3; nothing prints
+them before E3). `SNK_FRAME` and `SNK_LIB_FRAME` take `...` (a type's template arguments hold
+commas), and the lowering puts an object with a comma outside brackets in parentheses for
+`SNK_RAISE`. The names the macros declare are escaped in a program (`fn_`, `snk_ret_`,
+`snk_fn_`, `depth_`, the macros' own). A generator's machines (`next()`, `body_k`, `finally_k`)
+keep `if (snakehead::raised())`, whose exit also marks the generator finished, until C3 rewrites
+them. Left for part 4: `SNK_ENTER()` in every function and every generator's `next()` in place of
+`recursion_guard` (which still jumps), with `RecursionError` in every user call's raise set:
+the runtime calls user methods (`__eq__`, `__hash__`, `__repr__`, a `key=`) without testing after
+them until Q1, so a pending `RecursionError` there would be carried on unseen, and the count in
+every function needs (d) of question 4 to cost what question 1 measured. Transitional: an int's overflow (64 bits until C9) stays a fault that no except clause
 catches, since CPython's int does not overflow: `fault_to_pending` leaves it one, the cleanups
 run on its way out (a raise or a fault in a finally or `__exit__` there replaces it, as CPython's
 would, with it as the `__context__`), a job's keeps it for `result()`, and it is not in the raise

@@ -1,39 +1,39 @@
 snakehead-sourcemap 1
 file ints.cppm ints.py
 file ints.impl.cpp ints.py
-26 16 def triangle(n: int) -> int:
-28 17 total = 0
-29 18 for i in range(n):
-30 19 total += i
-32 20 return total
-36 23 def mixed(n: int) -> float:
-38 24 acc = 0.0
-39 25 for i in range(1, n, 2):
-40 26 acc += i / n + float(i * STEP)
-43 27 return acc
-47 30 def floors() -> None:
-49 31 for a in [-7, -1, 0, 1, 7]:
-50 32 print(a // 2, a % 3, -a // 3, a % -4)
-56 35 def weighted(xs: list[int]) -> int:
-58 36 s = 0
-59 37 for i in range(len(xs)):
-60 38 s += (i + 1) * xs[i]
-62 39 return s
-66 42 def last_index(xs: list[int], target: int) -> int:
-68 43 found = -1
-69 44 for i in range(len(xs)):
-70 45 if xs[i] == target:
-71 46 found = i
-74 47 return found
-78 50 def countdown(n: int) -> int:
-80 51 steps = 0
-81 52 for k in range(n, 0, -1):
-82 53 steps += k % STEP
-84 54 return steps
-88 57 def main() -> None:
-91 58 print(triangle(LIMIT), mixed(5), weighted([3, 1, 4, 1, 5]))
-99 59 floors()
-101 60 print(last_index([2, 7, 2, 9], 2), countdown(10), LIMIT * 2)
+27 16 def triangle(n: int) -> int:
+29 17 total = 0
+30 18 for i in range(n):
+31 19 total += i
+33 20 return total
+37 23 def mixed(n: int) -> float:
+39 24 acc = 0.0
+40 25 for i in range(1, n, 2):
+41 26 acc += i / n + float(i * STEP)
+44 27 return acc
+48 30 def floors() -> None:
+50 31 for a in [-7, -1, 0, 1, 7]:
+51 32 print(a // 2, a % 3, -a // 3, a % -4)
+57 35 def weighted(xs: list[int]) -> int:
+59 36 s = 0
+60 37 for i in range(len(xs)):
+61 38 s += (i + 1) * xs[i]
+63 39 return s
+67 42 def last_index(xs: list[int], target: int) -> int:
+69 43 found = -1
+70 44 for i in range(len(xs)):
+71 45 if xs[i] == target:
+72 46 found = i
+75 47 return found
+79 50 def countdown(n: int) -> int:
+81 51 steps = 0
+82 52 for k in range(n, 0, -1):
+83 53 steps += k % STEP
+85 54 return steps
+89 57 def main() -> None:
+94 58 print(triangle(LIMIT), mixed(5), weighted([3, 1, 4, 1, 5]))
+100 59 floors()
+102 60 print(last_index([2, 7, 2, 9], 2), countdown(10), LIMIT * 2)
 106 61 k = -7
 107 62 for i in range(-2, 3):
 108 63 print(abs(i), abs(k * i), abs(-LIMIT))

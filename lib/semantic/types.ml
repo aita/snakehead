@@ -147,7 +147,7 @@ let rec compared_by_eq = function
   | _ -> false
 
 (* Whether comparing it may call a class's own __eq__, which may do anything (have effects,
-   fault): the runtime call comparing it is then ordered as a call and may fault. *)
+   error): the runtime call comparing it is then ordered as a call and may fail. *)
 let rec own_eq = function
   | TClass k -> find_method k "__eq__" <> None
   | TTuple ts | TUnion ts -> List.exists own_eq ts
@@ -184,7 +184,7 @@ let union_eq_ok ts =
   List.length numeric <= 1 && List.length text <= 1
 
 (* What can be a dict key or a set element yet: values whose CPython equality is what the
-   runtime compares (a float nan, which CPython finds only as the same object, faults); a
+   runtime compares (a float nan, which CPython finds only as the same object, fails); a
    tuple of them too, nested or not; an object by its own __hash__ (and __eq__); a union of
    members no value of one compares equal to a value of another (an IntEnum member equals its
    int, as 1 == 1.0). *)
@@ -905,7 +905,7 @@ let rec const_value (e : expr) : int64 option =
 
 (* `(x << n) & mask` or `mask & (x << n)` on ints, the mask a constant that is not negative and
    the shift not a constant itself: x, n and the mask. Lexpr lowers it unchecked
-   (snakehead::lshift_masked), and Effects knows it faults only on a negative count. *)
+   (snakehead::lshift_masked), and Effects knows it fails only on a negative count. *)
 let masked_shift (e : expr) (a : expr) (b : expr) =
   let shift (s : expr) (m : expr) =
     match (s.e, const_value m) with

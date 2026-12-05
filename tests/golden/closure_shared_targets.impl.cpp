@@ -10,6 +10,7 @@ module;
 
 #include <cstdint>
 #include <utility>
+#include "snakehead/check.hpp"
 
 module closure_shared_targets;
 
@@ -274,8 +275,10 @@ snakehead::fn<snakehead::str()> with_targets()
 // L86: def fail(code: int) -> None:
 void fail(snakehead::Int code)
 {
+    static constexpr snakehead::Function fn_{"fail", "closure_shared_targets.py", 86};
+    SNK_FRAME(void);
     // L87: raise Oops(code)
-    snakehead::raise(snakehead::init(snakehead::make<Oops>(), code));
+    SNK_RAISE(snakehead::init(snakehead::make<Oops>(), code), 87);
 }
 
 snakehead::Int lambda_closure_96_38::operator()()
@@ -291,14 +294,15 @@ void lambda_closure_96_38::trace_fields(snakehead::Tracer& t) const
 // L90: def except_targets() -> list[int]:
 snakehead::list<snakehead::Int> except_targets()
 {
+    static constexpr snakehead::Function fn_{"except_targets", "closure_shared_targets.py", 90};
     snakehead::Cell<Oops*>* e = snakehead::make<snakehead::Cell<Oops*>>();
     snakehead::list<snakehead::Int> got;
     for (std::int64_t k = 0; k < 2; k++) {
         snakehead::try_(
             [&] {
+                SNK_FRAME(void);
                 ::closure_shared_targets::fail(snakehead::Int(k) + 7);
-                if (snakehead::raised())
-                    return;
+                SNK_CHECK(94);
             },
             snakehead::except<Oops>([&](Oops* e_value) {
                 e->value = snakehead::shaded(e_value);

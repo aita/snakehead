@@ -15,6 +15,7 @@ module;
 #include <string>
 #include <type_traits>
 #include <variant>
+#include "snakehead/check.hpp"
 
 export module enum_features;
 
@@ -52,13 +53,13 @@ inline std::variant<snakehead::str, std::monostate> enum_name_or_none_(Perm c)
     return snakehead::str(name);
 }
 
-// Perm(value): the value when its bits are members', -1 otherwise (then the caller faults: ValueError)
+// Perm(value): the value when its bits are members', -1 otherwise (then the caller raises ValueError)
 inline std::int64_t enum_index_(Perm, snakehead::Int value)
 {
     return (value.value() & ~std::int64_t{7}) == 0 ? value.value() : -1;
 }
 
-// the fault's message (not inlined: the fault is then reported at the caller's line; the
+// the error's message (not inlined: the error is then reported at the caller's line; the
 // caller's line number, unused, keeps two calls from being merged)
 [[gnu::noinline]] inline const char* enum_missing_(Perm, snakehead::Int value, int)
 {
@@ -67,7 +68,7 @@ inline std::int64_t enum_index_(Perm, snakehead::Int value)
     return message.c_str();
 }
 
-// Perm[name]: the member's value, -1 for none (then the caller faults: KeyError)
+// Perm[name]: the member's value, -1 for none (then the caller raises KeyError)
 inline std::int64_t enum_name_index_(Perm, const snakehead::str& name)
 {
     if (name == "R")
@@ -159,13 +160,13 @@ inline std::variant<snakehead::str, std::monostate> enum_name_or_none_(Mode c)
     return snakehead::str(name);
 }
 
-// Mode(value): any value of no negative bits, -1 for a negative one (then the caller faults: ValueError)
+// Mode(value): any value of no negative bits, -1 for a negative one (then the caller raises ValueError)
 inline std::int64_t enum_index_(Mode, snakehead::Int value)
 {
     return value.value() >= 0 ? value.value() : -1;
 }
 
-// the fault's message (not inlined: the fault is then reported at the caller's line; the
+// the error's message (not inlined: the error is then reported at the caller's line; the
 // caller's line number, unused, keeps two calls from being merged)
 [[gnu::noinline]] inline const char* enum_missing_(Mode, snakehead::Int value, int)
 {
@@ -174,7 +175,7 @@ inline std::int64_t enum_index_(Mode, snakehead::Int value)
     return message.c_str();
 }
 
-// Mode[name]: the member's value, -1 for none (then the caller faults: KeyError)
+// Mode[name]: the member's value, -1 for none (then the caller raises KeyError)
 inline std::int64_t enum_name_index_(Mode, const snakehead::str& name)
 {
     if (name == "A")
@@ -258,7 +259,7 @@ inline snakehead::Int enum_value_(Color c)
     return values[static_cast<int>(c)];
 }
 
-// Color(value): the member's position, -1 for none (then the caller faults: ValueError)
+// Color(value): the member's position, -1 for none (then the caller raises ValueError)
 inline int enum_index_(Color, snakehead::Int value)
 {
     for (Color c : enum_members_(Color{}))
@@ -267,7 +268,7 @@ inline int enum_index_(Color, snakehead::Int value)
     return -1;
 }
 
-// the fault's message (not inlined: the fault is then reported at the caller's line; the
+// the error's message (not inlined: the error is then reported at the caller's line; the
 // caller's line number, unused, keeps two calls from being merged)
 [[gnu::noinline]] inline const char* enum_missing_(Color, snakehead::Int value, int)
 {
@@ -276,7 +277,7 @@ inline int enum_index_(Color, snakehead::Int value)
     return message.c_str();
 }
 
-// Color[name]: the member's position, -1 for none (then the caller faults: KeyError)
+// Color[name]: the member's position, -1 for none (then the caller raises KeyError)
 inline int enum_name_index_(Color, const snakehead::str& name)
 {
     for (Color c : enum_members_(Color{}))
@@ -329,7 +330,7 @@ inline snakehead::str enum_value_(Suit c)
     return values[static_cast<int>(c)];
 }
 
-// Suit(value): the member's position, -1 for none (then the caller faults: ValueError)
+// Suit(value): the member's position, -1 for none (then the caller raises ValueError)
 inline int enum_index_(Suit, const snakehead::str& value)
 {
     for (Suit c : enum_members_(Suit{}))
@@ -338,7 +339,7 @@ inline int enum_index_(Suit, const snakehead::str& value)
     return -1;
 }
 
-// the fault's message (not inlined: the fault is then reported at the caller's line; the
+// the error's message (not inlined: the error is then reported at the caller's line; the
 // caller's line number, unused, keeps two calls from being merged)
 [[gnu::noinline]] inline const char* enum_missing_(Suit, const snakehead::str& value, int)
 {
@@ -347,7 +348,7 @@ inline int enum_index_(Suit, const snakehead::str& value)
     return message.c_str();
 }
 
-// Suit[name]: the member's position, -1 for none (then the caller faults: KeyError)
+// Suit[name]: the member's position, -1 for none (then the caller raises KeyError)
 inline int enum_name_index_(Suit, const snakehead::str& name)
 {
     for (Suit c : enum_members_(Suit{}))

@@ -18,6 +18,10 @@
 // this repository). Changes: type annotations; min()/max() without default=, and dedent's margin
 // loop as a while loop; indent's two loops as one; no TypeError for a value other than a str (the
 // checker refuses one).
+module;
+
+#include "snakehead/check.hpp"
+
 module textwrap;
 
 import snakehead;
@@ -29,9 +33,9 @@ namespace textwrap {
 // lines of whitespace alone become empty.
 snakehead::str dedent(snakehead::str text)
 {
+    SNK_LIB_FRAME(snakehead::str);
     snakehead::list<snakehead::str> lines = text.split("\n");
-    if (snakehead::raised())
-        return {};
+    SNK_CHECK(25);
     snakehead::list<snakehead::str> __snk_comp_28_22;
     for (snakehead::str __snk_v_ln_28_22 : lines) {
         if (snakehead::len(__snk_v_ln_28_22) != 0 && !__snk_v_ln_28_22.isspace_()) {
@@ -43,8 +47,7 @@ snakehead::str dedent(snakehead::str text)
     snakehead::str value_1;
     if (snakehead::len(non_blank_lines) != 0) {
         snakehead::str tmp_1 = snakehead::list_min(non_blank_lines);
-        if (snakehead::raised())
-            return {};
+        SNK_CHECK(29);
         value_1 = tmp_1;
     } else {
         value_1 = "";
@@ -54,8 +57,7 @@ snakehead::str dedent(snakehead::str text)
     snakehead::str value_2;
     if (snakehead::len(non_blank_lines) != 0) {
         snakehead::str tmp_2 = snakehead::list_max(non_blank_lines);
-        if (snakehead::raised())
-            return {};
+        SNK_CHECK(30);
         value_2 = tmp_2;
     } else {
         value_2 = "";

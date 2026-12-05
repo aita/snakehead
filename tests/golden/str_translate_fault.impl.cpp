@@ -6,6 +6,10 @@
 //
 // A translate table mapping to a code point beyond range(0x110000): the ValueError CPython
 // raises, at the translate.
+module;
+
+#include "snakehead/check.hpp"
+
 module str_translate_fault;
 
 import snakehead;
@@ -15,37 +19,34 @@ namespace str_translate_fault {
 // L5: def table(n: int) -> dict[int, int]:
 snakehead::dict<snakehead::Int, snakehead::Int> table(snakehead::Int n)
 {
+    static constexpr snakehead::Function fn_{"table", "str_translate_fault.py", 5};
+    SNK_FRAME(snakehead::dict<snakehead::Int, snakehead::Int>);
     // L6: return {ord("a"): ord("b"), ord("z"): n}
     snakehead::Int tmp_1 = snakehead::ord("a");
-    if (snakehead::raised())
-        return {};
+    SNK_CHECK(6);
     snakehead::Int tmp_2 = snakehead::ord("b");
-    if (snakehead::raised())
-        return {};
+    SNK_CHECK(6);
     snakehead::Int tmp_3 = snakehead::ord("z");
-    if (snakehead::raised())
-        return {};
+    SNK_CHECK(6);
     return snakehead::dict<snakehead::Int, snakehead::Int>{{tmp_1, tmp_2}, {tmp_3, n}};
 }
 
 // L9: def main() -> None:
 void main()
 {
+    static constexpr snakehead::Function fn_{"main", "str_translate_fault.py", 9};
+    SNK_FRAME(void);
     // L10: print("abc".translate(table(0x110000)))
     snakehead::dict<snakehead::Int, snakehead::Int> table_1 = ::str_translate_fault::table(1114112);
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(10);
     snakehead::str tmp_1 = snakehead::str_translate("abc", table_1);
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(10);
     snakehead::print(tmp_1);
     // L11: print("xyz".translate(table(0x110000)))
     snakehead::dict<snakehead::Int, snakehead::Int> table_2 = ::str_translate_fault::table(1114112);
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(11);
     snakehead::str tmp_2 = snakehead::str_translate("xyz", table_2);
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(11);
     snakehead::print(tmp_2);
 }
 

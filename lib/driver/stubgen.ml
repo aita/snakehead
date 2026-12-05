@@ -675,7 +675,7 @@ let render (spec : P.stubspec) (decls : decl list) : string * string option =
         if optional && not (String.contains (strip f.ret) '*') then
           failwith (Printf.sprintf "%s: %s: optional=True: the result is not a pointer to a class of this API" spec.spfile f.qname);
         if reenters && strip f.ret <> "bool" then
-          skipped := Printf.sprintf "%s (a re-entering host call must return bool: true when the script code it called faulted)" f.qname :: !skipped
+          skipped := Printf.sprintf "%s (a re-entering host call must return bool: true when the script code it called failed)" f.qname :: !skipped
         else
           match signature ~defaults:f.defaults ~optional ~self:false f.params (if reenters then "void" else f.ret) with
           | Ok _ when not f.noexcept ->

@@ -11,6 +11,7 @@
 module;
 
 #include <cstdint>
+#include "snakehead/check.hpp"
 
 module class_features;
 
@@ -194,6 +195,8 @@ const snakehead::Descriptor Money::descriptor{"Money", nullptr, nullptr, "__main
 // L66: def main() -> None:
 void main()
 {
+    static constexpr snakehead::Function fn_{"main", "class_features.py", 66};
+    SNK_FRAME(void);
     snakehead::stack<Bag> bag_obj;
     snakehead::stack<Bag> bag_obj_1;
     snakehead::stack<Bag> bag_obj_2;
@@ -231,14 +234,12 @@ void main()
     // L78: print(items.index(Item("apple", ["green"])), items.count(b), items.count(Item("x", [])))
     snakehead::Int tmp_1 = snakehead::py_index(items,
                                                snakehead::init(snakehead::make<Item>(), "apple", snakehead::list<snakehead::str>{"green"}, 1));
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(78);
     snakehead::print(tmp_1, snakehead::py_count(items, b),
                      snakehead::py_count(items, snakehead::init(snakehead::make<Item>(), "x", snakehead::list<snakehead::str>(), 1)));
     snakehead::py_remove(items,
                          snakehead::init(snakehead::make<Item>(), "apple", snakehead::list<snakehead::str>{"red"}, 1));
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(79);
     snakehead::print(items);
     Key* k1 = snakehead::init(snakehead::make<Key>(), 1, "a");
     snakehead::print(k1->eq_(snakehead::init(key_obj.make(), 1, "a")),
@@ -261,8 +262,7 @@ void main()
                      snakehead::format(m.str_()), snakehead::list<Money>{m, Money{5}});
     snakehead::py_remove(items,
                          snakehead::init(snakehead::make<Item>(), "pear", snakehead::list<snakehead::str>(), 1));
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(91);
 }
 
 }  // namespace class_features

@@ -10,6 +10,7 @@
 module;
 
 #include <cstdint>
+#include "snakehead/check.hpp"
 
 module lists;
 
@@ -20,29 +21,27 @@ namespace lists {
 // L7: def main() -> None:
 void main()
 {
+    static constexpr snakehead::Function fn_{"main", "lists.py", 7};
+    SNK_FRAME(void);
     snakehead::list<snakehead::Int> xs{5, 3, 8, 1};
     xs.append(9);
     // L10: print(xs.pop(), xs.pop(0), xs)
     snakehead::Int tmp_1 = xs.pop();
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(10);
     snakehead::Int tmp_2 = xs.pop(0);
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(10);
     snakehead::print(tmp_1, tmp_2, xs);
     xs.insert(1, 7);
     xs.insert(-100, 0);
     xs.insert(100, 4);
     // L14: print(xs, xs.index(8), xs.count(3))
     snakehead::Int tmp_3 = xs.index(8);
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(14);
     snakehead::print(xs, tmp_3, xs.count(3));
     xs.extend(snakehead::list<snakehead::Int>{2, 2});
     xs.extend(xs);
     xs.remove(2);
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(17);
     snakehead::print(xs, snakehead::len(xs));
     snakehead::list<snakehead::Int> ys = xs.copy();
     ys.sort(false);
@@ -53,34 +52,27 @@ void main()
     ys.reverse();
     snakehead::print(ys, snakehead::sorted(xs, false), snakehead::sorted(xs, true));
     ys.erase(0);
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(24);
     ys.erase(-1);
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(25);
     snakehead::print(ys);
     snakehead::list<snakehead::str> words{"pear", "fig", "apple", "fig"};
     words.sort(false);
     // L29: print(words, min(words), max(words), words.index("fig"))
     snakehead::str tmp_4 = snakehead::list_min(words);
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(29);
     snakehead::str tmp_5 = snakehead::list_max(words);
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(29);
     snakehead::Int tmp_6 = words.index("fig");
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(29);
     snakehead::print(words, tmp_4, tmp_5, tmp_6);
     snakehead::list<double> fs{2.5, -1.0, 0.0, -0.0, 3.25};
     fs.sort(true);
     // L32: print(fs, min(fs), max(fs), min(3, 1, 2), max(1.5, 2.5), min("b", "a"))
     double tmp_7 = snakehead::list_min(fs);
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(32);
     double tmp_8 = snakehead::list_max(fs);
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(32);
     snakehead::print(fs, tmp_7, tmp_8,
                      snakehead::min_of<snakehead::Int>(snakehead::min_of<snakehead::Int>(3, 1), 2),
                      snakehead::max_of<double>(1.5, 2.5),
@@ -106,8 +98,7 @@ void main()
     if (snakehead::len(snakehead::sys::argv) > 0) {
         // L47: print(zs.pop())
         snakehead::Int tmp_9 = zs.pop();
-        if (snakehead::raised())
-            return;
+        SNK_CHECK(47);
         snakehead::print(tmp_9);
     }
 }

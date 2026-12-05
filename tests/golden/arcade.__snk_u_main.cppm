@@ -6,6 +6,10 @@
 //
 // The package's entry point. The last line reads past the board's end: an IndexError
 // fault in board.py.
+module;
+
+#include "snakehead/check.hpp"
+
 export module arcade.__snk_u_main;
 
 import snakehead;

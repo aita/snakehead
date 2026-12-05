@@ -12,7 +12,7 @@
      header, with its comments blanked: they carry Python lines, not code.
 
    The effects are whole-program facts: a subclass in an importing module that overrides a
-   method makes it virtual and may make it fault, which changes the summary (and the C++) of
+   method makes it virtual and may make it error, which changes the summary (and the C++) of
    the module defining it, so that module and every module depending on it are redone. *)
 
 open Hir
@@ -21,7 +21,7 @@ open Hir
 
 let realtime unsafe = match unsafe with None -> "realtime" | Some _ -> "not realtime"
 
-let effects raises _faults unsafe =
+let effects raises _fails unsafe =
   String.concat "; "
     ((if raises = [] then [] else [ "may raise " ^ String.concat ", " (List.map exc_type_name raises) ])
      @ [ realtime unsafe ])
@@ -41,7 +41,7 @@ let func_line (f : func) =
     (match f.fast.type_params with [] -> "" | tps -> "[" ^ String.concat ", " (List.map (fun (t : Syntax.Ast.type_param) -> t.tname) tps) ^ "]")
     (params f.fsig.params) (ty_name f.fsig.ret)
     (if f.generator <> None then "generator; " else "")
-    (effects f.raises f.faults f.unsafe)
+    (effects f.raises f.fails f.unsafe)
     (escapes (func_key f) (List.map (fun p -> p.pname) f.fsig.params))
 
 (* A default value as importers' calls pass it (a dataclass's __init__ is called with every
@@ -87,7 +87,7 @@ let class_lines (c : cls) =
   @ List.map (fun (m : meth) ->
       Printf.sprintf "  def %s(%s) -> %s: %s%s%s%s" m.mname (params m.msig.params) (ty_name m.msig.ret)
         (if m.mvirtual then "virtual; " else "")
-        (effects m.mraises m.mfaults m.munsafe)
+        (effects m.mraises m.mfails m.munsafe)
         (escapes (meth_key m) ("self" :: List.map (fun p -> p.pname) m.msig.params))
         (match m.moverrides with
          | [] -> ""

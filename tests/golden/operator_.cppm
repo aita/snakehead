@@ -12,6 +12,10 @@
 // and methodcaller (their results' types depend on the arguments' values), pow (an int to a
 // negative int is a float), the functions of other types (concat, is_, is_not, not_, truth, the
 // sequence functions of other sequences, setitem, delitem) and the in-place forms.
+module;
+
+#include "snakehead/check.hpp"
+
 export module operator_;
 
 import snakehead;
@@ -185,6 +189,7 @@ template <class T> snakehead::Int countOf(snakehead::list<T> a, T b)
 // The index of the first item of a equal to b (CPython also counts b itself: a nan, here not).
 template <class T> snakehead::Int indexOf(snakehead::list<T> a, T b)
 {
+    SNK_LIB_FRAME(snakehead::Int);
     snakehead::Int i = 0;
     for (T x : a) {
         if (x == b) {
@@ -193,8 +198,8 @@ template <class T> snakehead::Int indexOf(snakehead::list<T> a, T b)
         i += 1;
     }
     // L152: raise ValueError("sequence.index(x): x not in sequence")
-    snakehead::raise(snakehead::exception_with<snakehead::ValueError>(snakehead::box(snakehead::str("sequence.index(x): x not in sequence"))));
-    return 0;
+    SNK_RAISE(snakehead::exception_with<snakehead::ValueError>(snakehead::box(snakehead::str("sequence.index(x): x not in sequence"))),
+              152);
 }
 
 // L155: def getitem[T](a: list[T], b: int, /) -> T:

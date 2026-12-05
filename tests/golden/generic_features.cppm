@@ -12,6 +12,7 @@ module;
 
 #include <cstdint>
 #include <utility>
+#include "snakehead/check.hpp"
 
 export module generic_features;
 
@@ -160,10 +161,11 @@ template <class T> T first(snakehead::list<T> xs)
 // L74: def apply[T, U](f: Callable[[T], U], x: T) -> U:
 template <class T, class U> U apply(snakehead::fn<U(T)> f, T x)
 {
+    static constexpr snakehead::Function fn_{"apply", "generic_features.py", 74};
+    SNK_FRAME(U);
     // L75: return f(x)
     U result_1 = f(x);
-    if (snakehead::raised())
-        return {};
+    SNK_CHECK(75);
     return result_1;
 }
 
@@ -204,10 +206,11 @@ struct lambda_closure_87_33 {
 
 template <class T> T lambda_closure_87_33<T>::operator()(T v)
 {
+    static constexpr snakehead::Function fn_{"<lambda>", "generic_features.py", 87};
+    SNK_FRAME(T);
     // L87: f(v)
     T result_1 = f(v);
-    if (snakehead::raised())
-        return {};
+    SNK_CHECK(87);
     return result_1;
 }
 
@@ -220,6 +223,8 @@ template <class T> void lambda_closure_87_33<T>::trace_fields(snakehead::Tracer&
 template <class T> snakehead::list<T> map_with(snakehead::list<T> xs, snakehead::fn<T(T)> f,
                                                snakehead::Int times)
 {
+    static constexpr snakehead::Function fn_{"map_with", "generic_features.py", 84};
+    SNK_FRAME(snakehead::list<T>);
     snakehead::list<T> out_;
     for (T x : xs) {
         snakehead::fn<T(T)> step = lambda_closure_87_33<T>{f};
@@ -227,8 +232,7 @@ template <class T> snakehead::list<T> map_with(snakehead::list<T> xs, snakehead:
         for (std::int64_t _ = 0; _ < times; _++) {
             // L90: y = step(y)
             T result_1 = step(y);
-            if (snakehead::raised())
-                return {};
+            SNK_CHECK(90);
             y = result_1;
         }
         out_.append(y);

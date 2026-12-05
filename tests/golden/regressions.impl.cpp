@@ -12,6 +12,7 @@ module;
 #include <cstdint>
 #include <string>
 #include <string_view>
+#include "snakehead/check.hpp"
 
 module regressions;
 
@@ -190,6 +191,8 @@ const snakehead::Descriptor Runner::descriptor{"Runner", nullptr, &Runner::gc_ty
 // L212: def __init__(self, cb: Callable[[int], int], v: int) -> None:
 void Relay::init_(snakehead::fn<snakehead::Int(snakehead::Int)> cb, snakehead::Int v)
 {
+    static constexpr snakehead::Function fn_{"__init__", "regressions.py", 212};
+    SNK_FRAME(void);
     this->cb = snakehead::shaded(cb);
     // L215: self.y = cb(int(f32(v)))
     double value_1 = snakehead::to_float(v);
@@ -198,8 +201,7 @@ void Relay::init_(snakehead::fn<snakehead::Int(snakehead::Int)> cb, snakehead::I
         snakehead::fault(snakehead::FaultKind::OverflowError, fixed_overflow_(value_1, "f32", 215));
     }
     snakehead::Int tmp_1 = snakehead::to_int(static_cast<double>(rounded_1));
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(215);
     y = cb(tmp_1);
     z = this->cb(snakehead::Int(3));
 }
@@ -228,7 +230,7 @@ snakehead::Int Grabber::grab(Runner* r)
 generator_with_check::generator_with_check(snakehead::Int n) : n(n) {}
 
 // The next value into `out`, or false when the generator is finished.
-// It is marked finished while it runs: a fault leaves it so.
+// It is marked finished while it runs: an error leaves it so.
 bool generator_with_check::next(snakehead::Int& out)
 {
     const int __snk_resume = state;
@@ -286,10 +288,11 @@ snakehead::Int trace(snakehead::str label, snakehead::Int v)
 // L40: def comment_ends_in_backslash(n: int) -> int:
 snakehead::Int comment_ends_in_backslash(snakehead::Int n)
 {
+    static constexpr snakehead::Function fn_{"comment_ends_in_backslash", "regressions.py", 40};
+    SNK_FRAME(snakehead::Int);
     if (n > 0) {
         // L42: raise Stop()  # a comment ending in a backslash: C:\notes\ (end of line)
-        snakehead::raise(snakehead::make<Stop>());
-        return 0;
+        SNK_RAISE(snakehead::make<Stop>(), 42);
     }
     return n;
 }
@@ -435,6 +438,8 @@ void lambda_closure_165_18::trace_fields(snakehead::Tracer&) const {}
 // L144: def main() -> None:
 void main()
 {
+    static constexpr snakehead::Function fn_{"main", "regressions.py", 144};
+    SNK_FRAME(void);
     snakehead::stack<B> b_obj;
     snakehead::stack<B> b_obj_1;
     snakehead::stack<Link> link_obj;
@@ -452,9 +457,9 @@ void main()
                      ::regressions::field_or_local(chain, false));
     snakehead::try_(
         [&] {
+            SNK_FRAME(void);
             ::regressions::comment_ends_in_backslash(1);
-            if (snakehead::raised())
-                return;
+            SNK_CHECK(150);
         },
         snakehead::except<Stop>([&](Stop*) {
             snakehead::print("caught");
@@ -465,8 +470,7 @@ void main()
     ::regressions::nested_same_counter();
     snakehead::print(::regressions::chain_order());
     ::regressions::aug_target_once(snakehead::list<snakehead::Int>{3, 9, 27});
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(157);
     snakehead::print(::regressions::range_bounds());
     snakehead::Int g;
     ::regressions::generator_with_check* generator_with_check_1 = snakehead::make<::regressions::generator_with_check>(3);
@@ -479,8 +483,7 @@ void main()
     ::regressions::checked_once();
     snakehead::print(grabber_obj.make()->grab(snakehead::make<Runner>()));
     Relay* relay = snakehead::init(relay_obj.make(), lambda_closure_165_18{}, 4);
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(165);
     snakehead::print(relay->y, relay->z);
 }
 

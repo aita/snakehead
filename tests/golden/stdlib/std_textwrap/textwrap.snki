@@ -3,4 +3,4 @@ module textwrap (../../stdlib/textwrap.py)
 imports 
 def dedent(text: str) -> str: may raise ValueError, IndexError; not realtime
 def indent(text: str, prefix: str, predicate: Callable[[str], bool] | None) -> str: not realtime; escapes prefix
-cpp-interface 86c58f6e07b9edf234d350c01feb2a67
+cpp-interface a6f45599a7dcc383c50b72981e4b5c91

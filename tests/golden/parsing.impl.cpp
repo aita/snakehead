@@ -7,6 +7,10 @@
 // int() and float() of strs with Python's syntax: whitespace, signs, underscores between
 // digits; `x is None or ...` narrowing x in the later operand. The last line parses a str that
 // is not an int literal (ValueError).
+module;
+
+#include "snakehead/check.hpp"
+
 module parsing;
 
 import snakehead;
@@ -55,6 +59,8 @@ snakehead::str describe(Box* b)
 // L26: def main() -> None:
 void main()
 {
+    static constexpr snakehead::Function fn_{"main", "parsing.py", 26};
+    SNK_FRAME(void);
     snakehead::stack<Box> box_obj;
     snakehead::str s;
     for (snakehead::str s_item_1 : snakehead::list<snakehead::str>{"42", " -7 ", "+3", "1_000", "0",
@@ -66,8 +72,7 @@ void main()
         // L28: print(repr(s), int(s))
         snakehead::str tmp_1 = snakehead::repr(s);
         snakehead::Int tmp_2 = snakehead::parse_int(s);
-        if (snakehead::raised())
-            return;
+        SNK_CHECK(28);
         snakehead::print(tmp_1, tmp_2);
     }
     for (snakehead::str s_item_2 : snakehead::list<snakehead::str>{"1.5", " -2e3 ", "1_0.2_5",
@@ -77,8 +82,7 @@ void main()
         // L30: print(repr(s), float(s))
         snakehead::str tmp_3 = snakehead::repr(s);
         double tmp_4 = snakehead::parse_float(s);
-        if (snakehead::raised())
-            return;
+        SNK_CHECK(30);
         snakehead::print(tmp_3, tmp_4);
     }
     Box* b = ::parsing::biggest(snakehead::list<Box*>{snakehead::init(snakehead::make<Box>(), 3),
@@ -89,14 +93,11 @@ void main()
     snakehead::list<snakehead::str> words{"12", "x", "34"};
     // L34: print(int(words[0]) + int(words[2]), int(words[len(sys.argv)]))
     snakehead::Int tmp_5 = snakehead::parse_int(words[0]);
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(34);
     snakehead::Int tmp_6 = snakehead::parse_int(words[2]);
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(34);
     snakehead::Int tmp_7 = snakehead::parse_int(words[snakehead::len(snakehead::sys::argv)]);
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(34);
     snakehead::print(tmp_5 + tmp_6, tmp_7);
 }
 

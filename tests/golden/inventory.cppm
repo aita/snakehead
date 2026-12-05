@@ -11,6 +11,7 @@ module;
 #include <array>
 #include <cstdint>
 #include <string>
+#include "snakehead/check.hpp"
 
 export module inventory;
 
@@ -41,7 +42,7 @@ inline snakehead::Int enum_value_(Kind c)
     return values[static_cast<int>(c)];
 }
 
-// Kind(value): the member's position, -1 for none (then the caller faults: ValueError)
+// Kind(value): the member's position, -1 for none (then the caller raises ValueError)
 inline int enum_index_(Kind, snakehead::Int value)
 {
     for (Kind c : enum_members_(Kind{}))
@@ -50,7 +51,7 @@ inline int enum_index_(Kind, snakehead::Int value)
     return -1;
 }
 
-// the fault's message (not inlined: the fault is then reported at the caller's line; the
+// the error's message (not inlined: the error is then reported at the caller's line; the
 // caller's line number, unused, keeps two calls from being merged)
 [[gnu::noinline]] inline const char* enum_missing_(Kind, snakehead::Int value, int)
 {
@@ -59,7 +60,7 @@ inline int enum_index_(Kind, snakehead::Int value)
     return message.c_str();
 }
 
-// Kind[name]: the member's position, -1 for none (then the caller faults: KeyError)
+// Kind[name]: the member's position, -1 for none (then the caller raises KeyError)
 inline int enum_name_index_(Kind, const snakehead::str& name)
 {
     for (Kind c : enum_members_(Kind{}))
@@ -108,7 +109,7 @@ inline snakehead::Int enum_value_(Priority c)
     return values[static_cast<int>(c)];
 }
 
-// Priority(value): the member's position, -1 for none (then the caller faults: ValueError)
+// Priority(value): the member's position, -1 for none (then the caller raises ValueError)
 inline int enum_index_(Priority, snakehead::Int value)
 {
     for (Priority c : enum_members_(Priority{}))
@@ -117,7 +118,7 @@ inline int enum_index_(Priority, snakehead::Int value)
     return -1;
 }
 
-// the fault's message (not inlined: the fault is then reported at the caller's line; the
+// the error's message (not inlined: the error is then reported at the caller's line; the
 // caller's line number, unused, keeps two calls from being merged)
 [[gnu::noinline]] inline const char* enum_missing_(Priority, snakehead::Int value, int)
 {
@@ -126,7 +127,7 @@ inline int enum_index_(Priority, snakehead::Int value)
     return message.c_str();
 }
 
-// Priority[name]: the member's position, -1 for none (then the caller faults: KeyError)
+// Priority[name]: the member's position, -1 for none (then the caller raises KeyError)
 inline int enum_name_index_(Priority, const snakehead::str& name)
 {
     for (Priority c : enum_members_(Priority{}))
@@ -192,7 +193,7 @@ struct counts final : snakehead::Generator<snakehead::Int, snakehead::NoneType, 
     explicit counts(snakehead::list<Stock*> stocks);
 
     // The next value into `out`, or false when the generator is finished.
-    // It is marked finished while it runs: a fault leaves it so.
+    // It is marked finished while it runs: an error leaves it so.
     bool next(snakehead::Int& out) override;
 
     void trace_fields(snakehead::Tracer& t) const;
@@ -216,11 +217,11 @@ struct guarded final : snakehead::Generator<snakehead::Int, snakehead::NoneType,
     // L48: try (finally): the body, to its next yield (false when it ends)
     bool body_1(snakehead::Int& out);
 
-    // L48: finally: (when a fault unwinds the try)
+    // L48: finally: (when a jump unwinds the try)
     void finally_1();
 
     // The next value into `out`, or false when the generator is finished.
-    // It is marked finished while it runs: a fault leaves it so.
+    // It is marked finished while it runs: an error leaves it so.
     bool next(snakehead::Int& out) override;
 
     void trace_fields(snakehead::Tracer& t) const;

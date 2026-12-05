@@ -8,6 +8,10 @@
 // defined below may be named unquoted in parameter, return, variable and field annotations, as
 // a quoted one may. Snakehead reads annotations lazily either way (PEP 649, CPython 3.14), so
 // the import changes nothing else.
+module;
+
+#include "snakehead/check.hpp"
+
 export module future_annotations;
 
 import snakehead;
@@ -67,7 +71,7 @@ struct Node_walk final : snakehead::Generator<Node*, snakehead::NoneType, snakeh
     explicit Node_walk(Node* self);
 
     // The next value into `out`, or false when the generator is finished.
-    // It is marked finished while it runs: a fault leaves it so.
+    // It is marked finished while it runs: an error leaves it so.
     bool next(Node*& out) override;
 
     void trace_fields(snakehead::Tracer& t) const;

@@ -15,6 +15,7 @@ module;
 #include <string>
 #include <type_traits>
 #include <variant>
+#include "snakehead/check.hpp"
 
 module enum_features;
 
@@ -38,6 +39,8 @@ snakehead::str describe(Perm p)
 // L70: def main() -> None:
 void main()
 {
+    static constexpr snakehead::Function fn_{"main", "enum_features.py", 70};
+    SNK_FRAME(void);
     Perm rw = Perm::R | Perm::W;
     snakehead::print(rw, snakehead::str(repr_text(rw)), union_text_(enum_name_or_none_(rw)),
                      enum_value_(rw), rw == Perm::RW);
@@ -115,16 +118,14 @@ void main()
     snakehead::print(crimson, tmp_12, tmp_13, static_cast<Color>(member_5), Color::RED, 3, colors);
     // L91: print(Color.parse("blue"), Color.first(), Color.count(), Color.RED.warm, Color.BLUE.warm)
     Color Color_parse_1 = ::enum_features::Color_parse("blue");
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(91);
     snakehead::print(Color_parse_1, ::enum_features::Color_first(), ::enum_features::Color_count(),
                      ::enum_features::Color_warm(Color::RED),
                      ::enum_features::Color_warm(Color::BLUE));
     // L92: print(Color.RED.mix(Color.LIME), Color.GREEN.parse("red"))
     snakehead::str Color_mix_1 = ::enum_features::Color_mix(Color::RED, Color::GREEN);
     Color Color_parse_2 = ::enum_features::Color_parse("red");
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(92);
     snakehead::print(Color_mix_1, Color_parse_2);
     snakehead::print(::enum_features::Suit_str_(Suit::HEARTS),
                      snakehead::str(repr_text(Suit::SPADES)),

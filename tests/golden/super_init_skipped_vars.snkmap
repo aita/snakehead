@@ -1,40 +1,40 @@
 snakehead-sourcemap 1
 file super_init_skipped_vars.cppm super_init_skipped_vars.py
-31 8 class Base:
-63 14 class Lazy(Base):
-94 21 class Patch(Base):
-125 28 class Top(Lazy):
+32 8 class Base:
+64 14 class Lazy(Base):
+95 21 class Patch(Base):
+126 28 class Top(Lazy):
 file super_init_skipped_vars.impl.cpp super_init_skipped_vars.py
-24 9 def __init__(self, n: int) -> None:
-26 10 self.n = n
-27 11 self.label = "b"
-47 15 def __init__(self, ready: bool) -> None:
-49 16 self.ready = ready
-50 17 if ready:
-51 18 super().__init__(4)
-70 22 def __init__(self, k: int) -> None:
-72 23 self.k = k
-73 24 if k == 1:
-74 25 self.n = 8
-93 29 def __init__(self) -> None:
-95 30 super().__init__(False)
-96 31 self.top = True
-114 34 def show(o: Base) -> None:
-116 35 names: list[str] = []
-119 36 for k, v in vars(o).items():
-123 37 names.append(k)
-125 38 print(type(o).__name__, names)
-129 41 def main() -> None:
-131 42 a = Lazy(True)
-132 43 b = Lazy(False)
-133 44 show(a)
-136 45 show(b)
-139 46 setattr(b, "n", 9)
-140 47 show(b)
-143 48 c = Lazy(False)
-144 49 c.label = "direct"
-146 50 show(c)
+25 9 def __init__(self, n: int) -> None:
+27 10 self.n = n
+28 11 self.label = "b"
+48 15 def __init__(self, ready: bool) -> None:
+50 16 self.ready = ready
+51 17 if ready:
+52 18 super().__init__(4)
+71 22 def __init__(self, k: int) -> None:
+73 23 self.k = k
+74 24 if k == 1:
+75 25 self.n = 8
+94 29 def __init__(self) -> None:
+96 30 super().__init__(False)
+97 31 self.top = True
+115 34 def show(o: Base) -> None:
+119 35 names: list[str] = []
+122 36 for k, v in vars(o).items():
+125 37 names.append(k)
+127 38 print(type(o).__name__, names)
+131 41 def main() -> None:
+135 42 a = Lazy(True)
+136 43 b = Lazy(False)
+137 44 show(a)
+139 45 show(b)
+141 46 setattr(b, "n", 9)
+142 47 show(b)
+144 48 c = Lazy(False)
+145 49 c.label = "direct"
+147 50 show(c)
 149 51 show(Patch(1))
-152 52 show(Patch(0))
-155 53 show(Top())
-158 54 show(Base(2))
+151 52 show(Patch(0))
+153 53 show(Top())
+155 54 show(Base(2))

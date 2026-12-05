@@ -11,7 +11,7 @@ let usage =
   build FILE         compile to an executable (in DIR/<toolchain>-<profile>/, -o DIR, default build)
   run FILE [-- ARGS] build, then run with ARGS
   symbolize PROG.js [REPORT]
-                     a fault report of a WebAssembly build (REPORT, default stdin) with each
+                     an error report of a WebAssembly build (REPORT, default stdin) with each
                      wasm offset turned into the Python and C++ lines, as `snakehead run` shows it
   parse --dump FILE  print the normalised syntax tree (the parser's differential test)
   fmt FILE...        format each file in place as ruff format does; --check lists the files
@@ -32,7 +32,7 @@ options:
                      optimisation (-O0, /Od), linked by lld where it is found (MSVC: link.exe
                      /INCREMENTAL). Each profile builds in its own directory
   --dev              build, run: the dev profile, when snakehead.build says release=True
-  --no-debug         build without debug information (fault reports then lack the Python line)
+  --no-debug         build without debug information (error reports then lack the Python line)
   --no-modules       cpp, build, run: each module as a header and a source (m.hpp, m.cpp) instead of
                      a C++20 module (m.cppm); also build(modules=False) in snakehead.build
   --no-ast-compare   check without comparing with CPython's ast
@@ -40,7 +40,7 @@ options:
                      check, cpp, build, run: the warnings of code that differs from CPython
                      (default: warn); --no-cpython-may-diff-warnings and
                      --cpython-may-diff-warnings=... the same for code that may differ
-  --effects          check: print each function's effects (raises, faults, realtime)
+  --effects          check: print each function's effects (raises, realtime)
   --escapes          check: print each object made, and whether it lives in its function's frame
   --checks           check: print each list index that keeps its bounds check, and why (the others
                      are proven in range and compile unchecked)

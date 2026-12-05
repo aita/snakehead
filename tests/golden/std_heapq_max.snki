@@ -2,4 +2,4 @@ snakehead-interface 1
 module std_heapq_max (std_heapq_max.py)
 imports heapq
 def main() -> None: may raise OverflowError, IndexError, KeyError, ValueError; not realtime
-cpp-interface 5fc89315309fe53ada7dce9eb7362f84
+cpp-interface 9a51c5823299bd98b3d219f7637637b1

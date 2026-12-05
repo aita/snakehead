@@ -19,6 +19,7 @@ module;
 #include <string>
 #include <type_traits>
 #include <variant>
+#include "snakehead/check.hpp"
 
 module initorder;
 
@@ -115,9 +116,10 @@ snakehead::Int no_later()
 // L78: def load() -> int:
 snakehead::Int load()
 {
+    static constexpr snakehead::Function fn_{"load", "initorder.py", 78};
+    SNK_FRAME(snakehead::Int);
     ::flaky::__snk_init();
-    if (snakehead::raised())
-        return 0;
+    SNK_CHECK(79);
     return ::flaky::VALUE;
 }
 
@@ -131,6 +133,8 @@ snakehead::Int log(snakehead::str what)
 // L89: def main() -> None:
 void main()
 {
+    static constexpr snakehead::Function fn_{"main", "initorder.py", 89};
+    SNK_FRAME(void);
     snakehead::stack<Box> box_obj;
     Box* box = snakehead::init(box_obj.make(), "field");
     snakehead::print(box->show(), box->count());
@@ -147,9 +151,9 @@ void main()
                      ::initorder::NO_LATER);
     snakehead::try_(
         [&] {
+            SNK_FRAME(void);
             ::initorder::load();
-            if (snakehead::raised())
-                return;
+            SNK_CHECK(96);
         },
         snakehead::except<::state_::Flaky>([&](::state_::Flaky*) {
             snakehead::print("the first import failed");
@@ -157,11 +161,9 @@ void main()
     snakehead::onward_if_raised();
     // L99: print(load(), load())
     snakehead::Int load_1 = ::initorder::load();
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(99);
     snakehead::Int load_2 = ::initorder::load();
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(99);
     snakehead::print(load_1, load_2);
 }
 
@@ -189,6 +191,8 @@ void lambda_closure_58_37::trace_fields(snakehead::Tracer&) const {}
 // initorder.py's top, which the initialisation runs.
 void __snk_top()
 {
+    static constexpr snakehead::Function fn_{"<module>", "initorder.py", 1};
+    SNK_FRAME(void);
     ::sizes::__snk_init();
     ::state_::__snk_init();
     ::initorder::name = snakehead::shaded("module");
@@ -203,11 +207,9 @@ void __snk_top()
     // L25: KINDS: frozenset[str] = frozenset(["a", "b"])
     snakehead::frozenset<snakehead::str> tmp_1 = snakehead::frozenset_of(snakehead::list<snakehead::str>{"a",
                                                                                                          "b"});
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(25);
     ::initorder::KINDS = snakehead::shaded(tmp_1);
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(25);
     ::initorder::HANDLERS = snakehead::shaded(snakehead::dict<snakehead::str,
                                               snakehead::fn<snakehead::Int()>>{{"a", lambda_closure_54_47{}}});
     ::initorder::CALLBACKS = snakehead::shaded(snakehead::list<snakehead::fn<snakehead::Int()>>{::initorder::helper});
@@ -219,11 +221,9 @@ void __snk_top()
                                                             ::initorder::ONE};
     snakehead::fn<snakehead::Int(Point*)> tmp_3 = lambda_closure_58_37{};
     snakehead::list<Point*> tmp_4 = snakehead::sorted_by(tmp_2, tmp_3, false);
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(58);
     ::initorder::SORTED = snakehead::shaded(tmp_4);
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(58);
     ::initorder::STATE = snakehead::shaded(snakehead::list<snakehead::Int>{1, 2});
     ::initorder::LATE = snakehead::shaded(snakehead::list<snakehead::Int>{3, 4, 5});
     ::initorder::ORIGIN = snakehead::shaded(snakehead::list<snakehead::Int>{0});
@@ -231,8 +231,7 @@ void __snk_top()
     ::initorder::FROM_CALLBACK = ::initorder::CALLBACKS[0]();
     ::initorder::NO_LATER = ::initorder::no_later();
     ::initorder::main();
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(102);
     ::initorder::AFTER = ::initorder::log("after the main guard");
 }
 
@@ -258,9 +257,9 @@ void __snk_init()
 // L89: def main() -> None:
 void __snk_start()
 {
+    SNK_LIB_FRAME(void);
     ::initorder::__snk_init();
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(89);
 }
 
 }  // namespace initorder

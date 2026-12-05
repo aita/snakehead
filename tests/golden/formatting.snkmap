@@ -1,47 +1,47 @@
 snakehead-sourcemap 1
 file formatting.cppm formatting.py
 file formatting.impl.cpp formatting.py
-25 10 def noisy(x: int) -> int:
-27 11 print("noisy", x)
-28 12 return x
-32 15 def main() -> None:
-34 16 n = 1234
-35 17 f = 1234.5
-36 18 w = 12
-37 19 p = 2
-38 20 print(f"[{n:08,}] [{n:09,}] [{n:010,}] [{-n:010,}] [{n:07,}] [{n:06,}] [{n:05,}] [{n:010_}] [{n:010_x}] [{255:010_b}]")
-48 21 print(f"[{1234567:012,d}] [{f:012,.1f}] [{f:011,.1f}] [{f:010,.1f}] [{-f:012,.2f}] [{0:05,}] [{12:0=8,}] [{12:x=8,}] [{f:012,}]")
-57 22 print(f"[{f:012,e}] [{1e20:030,f}] [{12345:+010,}] [{12345: 010,}]")
-61 23 print(f"[{-0.0:z.1f}] [{-0.04:z.1f}] [{-0.06:z.1f}] [{-0.0:z}] [{-1e-9:z.3e}] [{-0.0:z%}] [{-0.0001:z.2%}] [{-0.0:+z.1f}]")
-70 24 print(f"[{-0.0:zg}] [{-1e-20:z.3g}] [{float('nan'):z}] [{-0.0:z,.1f}] [{-0.0:z08.1f}] [{-0.0:z.0E}]")
-80 25 print(f"[{1.0:#}] [{1e16:#}] [{1.5:#g}] [{100.0:#g}] [{1e-5:#g}] [{3.0:#.0f}] [{3.0:#.0e}] [{3.0:#.0%}] [{0.0:#g}]")
-90 26 print(f"[{123456789.0:#g}] [{1.0:#.3}] [{1e16:#.3}] [{12.0:#.2}] [{1.5:#.0}] [{float('inf'):#g}] [{2.5:#G}] [{1e-5:#.2G}]")
-102 27 print(f"[{1.0:#n}] [{1234.5:#,.0f}] [{12.0:.2}] [{123.0:.3}] [{1.0:.3}] [{0.5:.0}] [{9.99:.2}] [{n:#.2f}]")
-111 28 print(f"[{n:{w}}] [{f:{w}.{p}f}] [{'ab':>{w}}] [{'ab':{'^'}{w}}] [{n:{w},}] [{f:{''}}] [{True:{w}}] [{True:{''}}] [{n:{'x'}}]")
-142 29 print(f"[{f:{w - 4}.{p + 1}e}] [{-0.0:{'z'}.{p}f}] [{n!r:>{w}}] [{'q'!r:{w}}]")
-156 30 print("%d|%5d|%-5d|%05d|%+d|% d|%x|%#x|%#X|%o|%#o" % (42, -42, 42, -42, 5, 5, 255, 255, 255, 8, 8))
-167 31 print("%f|%.2f|%10.3f|%-10.3f|%e|%g|%G" % (3.14159, 2.675, -3.14159, 3.0, 12345.678, 1e-5, 1e20))
-175 32 print("%s|%10s|%-10s|%.1s|%r|%5r|%c|%%|%d%%" % ("hi", "hi", "hi", "hi", "hi", "a", 65, 50))
-187 33 print("%s|%s|%d|%d|%d|%i|%u|%05f|%05s|%+s|%#s" % (1.5, True, True, 3.99, -3.99, 7, 7, float("inf"), "ab", "ab", "a"))
-207 34 print("%.0f|%.0f|%#.0f|%f|%05.1f|%x|%5.3s|%-+6d|%0-6d|%#5x|%#05x|%r" % (0.5, 1.5, 1.0, 3, -2.25, -255, "abcdef", 3, 3, 10, 10, 1.5))
-218 35 print("%s and %s" % ([1, 2], (3, "x")), "%d items" % n, "%5.1f%%" % 99.5, "%s" % "one", "100%%" % ())
-222 36 s = "héllo wörld, héllo"
-223 37 print(s.find("llo", 3), s.find("llo", 3, 8), s.find("llo", -5), s.rfind("héllo", 0, 10), s.find("", 18), s.find("", 19))
-226 38 print(s.count("l", 3), s.count("l", 3, 5), s.count("", 2, 5), s.count("", 20), s.index("wör", 2), s.rindex("l", 0, -3))
-237 39 print(s.startswith("llo", 2), s.startswith("llo", 2, 4), s.endswith("wör", 0, 9), s.startswith("", 18), s.startswith("", 19))
-239 40 print(s.startswith(("x", "hé")), s.endswith(("lo", "zz")), "abc".startswith(("b", "c")))
-242 41 print(repr("a\tbc\td\n\tx\r1234\t5".expandtabs()), repr("a\tb".expandtabs(4)), repr("\tx".expandtabs(0)), repr("ab\tc".expandtabs(-1)))
-246 42 print("prefix-body".removeprefix("prefix-"), "body.py".removesuffix(".py"), "x".removesuffix(""), "x".removeprefix("y"))
-250 43 print(s.partition(", "), s.partition("#"), s.rpartition("héllo"), s.rpartition("#"))
-263 44 print("a-b-c-d".replace("-", "+", 2), "ab".replace("", "-", 2), "ab".replace("", "-", 5), "aaa".replace("a", "b", 0), "ab".replace("", "-", -1))
-269 45 print("a,b,c,d".split(",", 2), "a,b,c,d".rsplit(",", 2), "a,,b".rsplit(","), "  a b  c  ".split(None, 1), "  a b  c  ".rsplit(None, 1))
-282 46 print("  a b  c  ".rsplit(), "a b c".split(maxsplit=1), "a b c".rsplit(maxsplit=0), "x--y--z".split(sep="--", maxsplit=1), "".rsplit(","))
-292 47 print("one\ntwo\r\nthree\rfour\x0bfive\x85six seven\n".splitlines(), "a\n\nb\r\n".splitlines(True), "".splitlines(), "x".splitlines(keepends=True))
-295 48 print("a\tb".expandtabs(tabsize=2), "a b".replace("a", "c", count=1) if len(s) > 100 else "skip")
-297 49 print("{} and {}".format(n, "x"), "{1}{0}{1}".format("a", "b"), "{x}-{y}".format(x=1, y=2.5), "{{literal}} {}".format(n))
-300 50 print("{:>8}|{:<6.2f}|{:^7}|{!r}|{:,}".format("r", 3.14159, "mid", "q", 1234567), "{0:{1}}|{0:>{1}}".format(n, 6))
-313 51 print("{:{}.{}f}".format(2.71828, 8, 3), "{n:#x} {n:08b}".format(n=255), "{}".format([1, 2]))
-323 52 print("{} {} {}".format(noisy(1), noisy(2), noisy(3)), "{1} {0}".format(noisy(4), noisy(5)), "{a}{b}".format(b=noisy(6), a=noisy(7)))
-338 53 print("%s=%d" % ("k", 7), "{0}{0}".format(noisy(8)))
-342 54 code = "q" if len(sys.argv) > 0 else "d"
-344 55 print(f"{n:{code}}")
+26 10 def noisy(x: int) -> int:
+28 11 print("noisy", x)
+29 12 return x
+33 15 def main() -> None:
+37 16 n = 1234
+38 17 f = 1234.5
+39 18 w = 12
+40 19 p = 2
+41 20 print(f"[{n:08,}] [{n:09,}] [{n:010,}] [{-n:010,}] [{n:07,}] [{n:06,}] [{n:05,}] [{n:010_}] [{n:010_x}] [{255:010_b}]")
+51 21 print(f"[{1234567:012,d}] [{f:012,.1f}] [{f:011,.1f}] [{f:010,.1f}] [{-f:012,.2f}] [{0:05,}] [{12:0=8,}] [{12:x=8,}] [{f:012,}]")
+60 22 print(f"[{f:012,e}] [{1e20:030,f}] [{12345:+010,}] [{12345: 010,}]")
+64 23 print(f"[{-0.0:z.1f}] [{-0.04:z.1f}] [{-0.06:z.1f}] [{-0.0:z}] [{-1e-9:z.3e}] [{-0.0:z%}] [{-0.0001:z.2%}] [{-0.0:+z.1f}]")
+73 24 print(f"[{-0.0:zg}] [{-1e-20:z.3g}] [{float('nan'):z}] [{-0.0:z,.1f}] [{-0.0:z08.1f}] [{-0.0:z.0E}]")
+82 25 print(f"[{1.0:#}] [{1e16:#}] [{1.5:#g}] [{100.0:#g}] [{1e-5:#g}] [{3.0:#.0f}] [{3.0:#.0e}] [{3.0:#.0%}] [{0.0:#g}]")
+92 26 print(f"[{123456789.0:#g}] [{1.0:#.3}] [{1e16:#.3}] [{12.0:#.2}] [{1.5:#.0}] [{float('inf'):#g}] [{2.5:#G}] [{1e-5:#.2G}]")
+103 27 print(f"[{1.0:#n}] [{1234.5:#,.0f}] [{12.0:.2}] [{123.0:.3}] [{1.0:.3}] [{0.5:.0}] [{9.99:.2}] [{n:#.2f}]")
+112 28 print(f"[{n:{w}}] [{f:{w}.{p}f}] [{'ab':>{w}}] [{'ab':{'^'}{w}}] [{n:{w},}] [{f:{''}}] [{True:{w}}] [{True:{''}}] [{n:{'x'}}]")
+134 29 print(f"[{f:{w - 4}.{p + 1}e}] [{-0.0:{'z'}.{p}f}] [{n!r:>{w}}] [{'q'!r:{w}}]")
+144 30 print("%d|%5d|%-5d|%05d|%+d|% d|%x|%#x|%#X|%o|%#o" % (42, -42, 42, -42, 5, 5, 255, 255, 255, 8, 8))
+155 31 print("%f|%.2f|%10.3f|%-10.3f|%e|%g|%G" % (3.14159, 2.675, -3.14159, 3.0, 12345.678, 1e-5, 1e20))
+163 32 print("%s|%10s|%-10s|%.1s|%r|%5r|%c|%%|%d%%" % ("hi", "hi", "hi", "hi", "hi", "a", 65, 50))
+174 33 print("%s|%s|%d|%d|%d|%i|%u|%05f|%05s|%+s|%#s" % (1.5, True, True, 3.99, -3.99, 7, 7, float("inf"), "ab", "ab", "a"))
+191 34 print("%.0f|%.0f|%#.0f|%f|%05.1f|%x|%5.3s|%-+6d|%0-6d|%#5x|%#05x|%r" % (0.5, 1.5, 1.0, 3, -2.25, -255, "abcdef", 3, 3, 10, 10, 1.5))
+202 35 print("%s and %s" % ([1, 2], (3, "x")), "%d items" % n, "%5.1f%%" % 99.5, "%s" % "one", "100%%" % ())
+206 36 s = "héllo wörld, héllo"
+207 37 print(s.find("llo", 3), s.find("llo", 3, 8), s.find("llo", -5), s.rfind("héllo", 0, 10), s.find("", 18), s.find("", 19))
+210 38 print(s.count("l", 3), s.count("l", 3, 5), s.count("", 2, 5), s.count("", 20), s.index("wör", 2), s.rindex("l", 0, -3))
+219 39 print(s.startswith("llo", 2), s.startswith("llo", 2, 4), s.endswith("wör", 0, 9), s.startswith("", 18), s.startswith("", 19))
+221 40 print(s.startswith(("x", "hé")), s.endswith(("lo", "zz")), "abc".startswith(("b", "c")))
+224 41 print(repr("a\tbc\td\n\tx\r1234\t5".expandtabs()), repr("a\tb".expandtabs(4)), repr("\tx".expandtabs(0)), repr("ab\tc".expandtabs(-1)))
+228 42 print("prefix-body".removeprefix("prefix-"), "body.py".removesuffix(".py"), "x".removesuffix(""), "x".removeprefix("y"))
+232 43 print(s.partition(", "), s.partition("#"), s.rpartition("héllo"), s.rpartition("#"))
+241 44 print("a-b-c-d".replace("-", "+", 2), "ab".replace("", "-", 2), "ab".replace("", "-", 5), "aaa".replace("a", "b", 0), "ab".replace("", "-", -1))
+247 45 print("a,b,c,d".split(",", 2), "a,b,c,d".rsplit(",", 2), "a,,b".rsplit(","), "  a b  c  ".split(None, 1), "  a b  c  ".rsplit(None, 1))
+257 46 print("  a b  c  ".rsplit(), "a b c".split(maxsplit=1), "a b c".rsplit(maxsplit=0), "x--y--z".split(sep="--", maxsplit=1), "".rsplit(","))
+265 47 print("one\ntwo\r\nthree\rfour\x0bfive\x85six seven\n".splitlines(), "a\n\nb\r\n".splitlines(True), "".splitlines(), "x".splitlines(keepends=True))
+268 48 print("a\tb".expandtabs(tabsize=2), "a b".replace("a", "c", count=1) if len(s) > 100 else "skip")
+270 49 print("{} and {}".format(n, "x"), "{1}{0}{1}".format("a", "b"), "{x}-{y}".format(x=1, y=2.5), "{{literal}} {}".format(n))
+273 50 print("{:>8}|{:<6.2f}|{:^7}|{!r}|{:,}".format("r", 3.14159, "mid", "q", 1234567), "{0:{1}}|{0:>{1}}".format(n, 6))
+284 51 print("{:{}.{}f}".format(2.71828, 8, 3), "{n:#x} {n:08b}".format(n=255), "{}".format([1, 2]))
+293 52 print("{} {} {}".format(noisy(1), noisy(2), noisy(3)), "{1} {0}".format(noisy(4), noisy(5)), "{a}{b}".format(b=noisy(6), a=noisy(7)))
+308 53 print("%s=%d" % ("k", 7), "{0}{0}".format(noisy(8)))
+312 54 code = "q" if len(sys.argv) > 0 else "d"
+314 55 print(f"{n:{code}}")

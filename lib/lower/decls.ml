@@ -62,7 +62,7 @@ let make_fctx ?(captured = []) (m : module_) src ~ret ~self_cls ~(params : param
   in
   let fx = { m; src; ret; self_cls; names; shadow; temps = Hashtbl.create 8; place; gen; is_exit;
              need_result = false; need_returning = false; result_name = "result"; returning_name = "returning";
-             tail_guard; self_via = None; frames = Hashtbl.create 4; frame_decls = ref [] } in
+             tail_guard; self_via = None; frames = Hashtbl.create 4; frame_decls = ref []; framed = gen = None } in
   let fx = { fx with result_name = fresh_plain fx "result" } in
   let fx = { fx with returning_name = fresh_plain fx "returning" } in
   (* the cells of its locals a closure shares, made first: one per call, as CPython's *)
@@ -105,7 +105,7 @@ let const_fctx () =
     shadow = Hashtbl.create 1; temps = Hashtbl.create 1;
     place = { An.decisions = Hashtbl.create 1; raw_loops = Hashtbl.create 1 }; gen = None; is_exit = false;
     need_result = false; need_returning = false; result_name = ""; returning_name = ""; tail_guard = None;
-    self_via = None; frames = Hashtbl.create 1; frame_decls = ref [] }
+    self_via = None; frames = Hashtbl.create 1; frame_decls = ref []; framed = false }
 
 let default_text (p : param) =
   match p.pdefault with
@@ -128,13 +128,81 @@ let param_decls ?(q = "") ?(by_value = []) ?(defaults = true) (ps : param list) 
   let trailing i = let r = ref true in Array.iteri (fun j (p : param) -> if j >= i && p.pdefault = None then r := false) arr; !r in
   List.mapi (fun i p -> param_decl ~q ~by_value ~defaults:(defaults && trailing i) p) ps
 
+(* -- frames (COMPILER.md "Exceptions", question 7) ------------------------------------- *)
+
+(* A test directly in [b], not in a guard's lambda (which has a frame of its own). *)
+let rec direct_test (b : C.stmt list) =
+  List.exists (fun (x : C.stmt) ->
+      match x.st with
+      | C.Test _ -> true
+      | C.Check (_, y) -> direct_test [ y ]
+      | C.If (_, a, d) -> direct_test a || direct_test d
+      | C.While (_, a) | C.For (_, a) | C.ForEach (_, _, _, a) | C.Block a | C.Switch (_, a) -> direct_test a
+      | C.WithGuard (_, _, _, _, after, l) -> l > 0 || direct_test after
+      | _ -> false) b
+
+(* A test anywhere in [b], its guards' lambdas included. *)
+let rec any_test (b : C.stmt list) =
+  List.exists (fun (x : C.stmt) ->
+      match x.st with
+      | C.Test _ -> true
+      | C.Check (_, y) -> any_test [ y ]
+      | C.If (_, a, d) -> any_test a || any_test d
+      | C.While (_, a) | C.For (_, a) | C.ForEach (_, _, _, a) | C.Block a | C.Switch (_, a) -> any_test a
+      | C.WithGuard (_, _, _, a, after, l) -> l > 0 || any_test a || any_test after
+      | C.TryGuard (a, hs, o, f) ->
+        any_test a || List.exists (fun (_, _, h) -> any_test h) hs || any_test (Option.value o ~default:[])
+        || any_test (Option.value f ~default:[])
+      | _ -> false) b
+
+(* SNK_FRAME(T), or SNK_LIB_FRAME(T) in a standard module's code, which has no fn_ and adds no
+   traceback entries (4.8). *)
+let frame_line ~lib ret = C.s (C.ExprS (C.Call (C.Id (if lib then "SNK_LIB_FRAME" else "SNK_FRAME"), [ C.Id ret ])))
+
+(* Each guard's lambda that has a test gets its frame, which returns void. *)
+let rec frame_lambdas ~lib (b : C.stmt list) : C.stmt list =
+  let sub = frame_lambdas ~lib in
+  let lam a = let a = sub a in if direct_test a then frame_line ~lib "void" :: a else a in
+  List.map (fun (x : C.stmt) ->
+      let st = match x.st with
+        | C.TryGuard (a, hs, o, f) -> C.TryGuard (lam a, List.map (fun (t, v, h) -> (t, v, lam h)) hs, Option.map lam o, Option.map lam f)
+        | C.WithGuard (m, t, v, a, after, l) -> C.WithGuard (m, t, v, lam a, sub after, l)
+        | C.If (c, a, d) -> C.If (c, sub a, sub d)
+        | C.While (c, a) -> C.While (c, sub a)
+        | C.For (h, a) -> C.For (h, sub a)
+        | C.ForEach (t, n, r, a) -> C.ForEach (t, n, r, sub a)
+        | C.Block a -> C.Block (sub a)
+        | C.Switch (c, a) -> C.Switch (c, sub a)
+        | st -> st in
+      { x with st }) b
+
+(* A body with tests under its frame: the function's constant for its traceback entries
+   (`static constexpr snakehead::Function fn_{name, file, line}`, [fn]: the Python name, file and
+   def line; none in a standard module) and SNK_FRAME([ret]) where the body itself tests. *)
+(* Whether the module being lowered has a frame: it then includes snakehead/check.hpp, whose
+   macros do not cross a module boundary (in the global module fragment; the header form's header). *)
+let uses_tests = ref false
+
+let with_frame ?(hidden = false) (m : module_) ~name ~line ~ret (body : C.stmt list) =
+  if not (any_test body) then body
+  else
+    let () = uses_tests := true in
+    (* a function the compiler made ($start, which runs the initialisation and main) has no
+       frame of its own in a traceback either *)
+    let lib = hidden || Semantic.Stdmods.is_std_module m.mod_name in
+    let body = frame_lambdas ~lib body in
+    let fn = if lib then []
+      else [ C.s (C.Decl ("static constexpr snakehead::Function", "fn_",
+                          C.Brace [ C.Id (c_string name); C.Id (c_string m.file); C.Id (string_of_int line) ])) ] in
+    fn @ (if direct_test body then [ frame_line ~lib ret ] else []) @ body
+
 let assigned_params (ps : param list) (body : stmt list) =
   List.filter_map (fun p -> if An.assigns_var body p.pvar then Some p.pvar.vid else None) ps
 
 (* -- functions -------------------------------------------------------------------- *)
 
 (* The first statement of a function on a recursive cycle: it counts the depth and
-   faults with RecursionError past the limit (specification 4.3). *)
+   fails with RecursionError past the limit (specification 4.3). *)
 let depth_guard fx = C.s (C.Decl ("snakehead::recursion_guard", fresh_plain fx "depth", C.NoInit))
 
 (* `template <class T, class U> ` before a generic function *)
@@ -153,6 +221,9 @@ let template_prefix (f : func) = template_head f.fast.type_params
 let lower_func (m : module_) src (f : func) : C.decl =
   let fx = make_fctx m src ~ret:f.fsig.ret ~self_cls:None ~params:f.fsig.params ~body:f.body ~gen:None ~is_exit:false in
   let body = finish_body fx (lblock fx top_sx f.body) in
+  let name, line = if !Lctx.init_of <> None then ("<module>", 1) else (f.name, f.floc_.line) in
+  let hidden = !Lctx.init_of = None && Semantic.Names.is_hidden f.name in
+  let body = with_frame ~hidden m ~name ~line ~ret:(cty f.fsig.ret) body in
   let body = if Semantic.Effects.is_recursive_func f then depth_guard fx :: body else body in
   C.DFunc { comment = header_comment src ~decorators:(Option.to_list f.realtime) f.floc_ @ doc_comment f.fdoc; ret = cty f.fsig.ret;
             name = func_decl_cpp f; params = param_decls ~by_value:(assigned_params f.fsig.params f.body) f.fsig.params;
@@ -169,7 +240,7 @@ let lower_mono (m : module_) src (f : func) : C.decl list =
     | C.DFunc d -> C.DText (d.prefix ^ Cppgen.Emit.signature { d with body = [] } ^ ";")
     | d -> d in
   let specs = List.map (fun (tys, (g : func)) ->
-      g.raises <- f.raises; g.faults <- f.faults; g.unsafe <- f.unsafe;
+      g.raises <- f.raises; g.fails <- f.fails; g.unsafe <- f.unsafe;
       match lower_func m src g with
       | C.DFunc d ->
         let body = if Semantic.Effects.is_recursive_func f && not (Semantic.Effects.is_recursive_func g) then depth_guard_of d.body else d.body in
@@ -200,6 +271,7 @@ let lower_closure ?(out_of_line = false) (m : module_) src (f : func) : C.decl *
   (* in a method: self is the field self_ *)
   let fx = if f.captures_self <> None then { fx with self_via = Some "self_" } else fx in
   let body = finish_body fx (lblock fx top_sx f.body) in
+  let body = with_frame m ~name:(if f.name = "lambda" then "<lambda>" else f.name) ~line:f.floc_.line ~ret:(cty f.fsig.ret) body in
   let name = closure_struct f in
   (* in a generic function: a template of its type parameters *)
   let struct_name = template_prefix f ^ name in
@@ -301,7 +373,7 @@ let lower_generator ?(deferred = false) (m : module_) src (f : func) : C.decl li
   let ctor = { C.comment = []; ret = ""; name = gname; params = param_decls f.fsig.params;
                qual = ""; inits = List.map (fun (p : param) -> (p.pvar.cname_, C.Id p.pvar.cname_)) f.fsig.params;
                body = []; fsrc = None; prefix = (if List.length f.fsig.params = 1 then "explicit " else "") } in
-  (* a generator is finished while it runs: a fault leaves it so, and close() then does
+  (* a generator is finished while it runs: an error leaves it so, and close() then does
      nothing; a generator on a cycle of calls counts its depth (its next() calls the inner
      one's) *)
   (* where next() resumes: hidden, as a local of the generator (a member) may be named resume *)
@@ -311,7 +383,7 @@ let lower_generator ?(deferred = false) (m : module_) src (f : func) : C.decl li
     @ [ C.s (C.Decl ("const int", resume, C.Eq (C.Id "state")));
         C.s (C.ExprS (C.Bin ("=", C.Id "state", C.Id "-1"))) ] in
   let next = { C.comment = [ "The next value into `out`, or false when the generator is finished.";
-                             "It is marked finished while it runs: a fault leaves it so." ];
+                             "It is marked finished while it runs: an error leaves it so." ];
                ret = "bool"; name = "next"; params = [ targ elt ^ "& out" ]; qual = " override"; inits = [];
                body = start @ [ C.s (C.Switch (C.Id resume, C.s (C.Case "case 0:") :: body));
                                 C.s (C.ExprS (C.Bin ("=", C.Id "state", C.Id "-1")));
@@ -396,6 +468,7 @@ let lower_method ?(out_of_line = false) (m : module_) src (c : cls) (me : meth) 
     else param_decls ~by_value:(assigned_params me.msig.params me.mbody) ~defaults:false me.msig.params in
   let body =
     if is_exit && me.msig.ret = TNone then body @ [ C.s (C.Return (Some (C.Id "false"))) ] else body in
+  let body = with_frame m ~name:me.mname ~line:me.mloc.line ~ret body in
   let f = { C.comment = header_comment src ~decorators:(Option.to_list me.mrealtime) me.mloc @ doc_comment me.mdoc; ret; name = method_cpp_name me;
              params; qual = (if c.value then " const" else if overrides_host c me then " override" else ""); inits = []; body;
              fsrc = Some (def_id m me.mloc);
@@ -484,7 +557,7 @@ let require_set (c : cls) obj (f : field) =
 
 (* The tests of the fields [fs] of [obj] that may be unset, in order, as statements: before a
    generated method reads them all at once, so the first unset one CPython reads is the one the
-   fault names. *)
+   error names. *)
 let require_all (c : cls) obj fs = List.filter_map (fun f -> Option.map (fun t -> C.s (C.ExprS t)) (require_set c obj f)) fs
 
 (* The __init__ a dataclass generates, as init_ (made in two phases, as every class with an
@@ -670,7 +743,7 @@ let classvar_member (k : const) : C.member =
 (* The methods CPython generates or inherits from object (a dataclass's __repr__, __eq__ and
    ordering, object's __str__ and __format__): no line of the program is theirs, so CPython's
    traceback through them ends at their caller. Their C++ is marked in the source map (a `g`
-   record, source_map), and a fault reported at the caller (snakehead::detail::unset_fault_in_caller)
+   record, source_map), and an error reported at the caller (snakehead::detail::unset_fault_in_caller)
    passes their frames. *)
 let generated_srcs : (int, unit) Hashtbl.t = Hashtbl.create 16
 
@@ -870,7 +943,7 @@ and lower_class_ ?(out_of_line = false) (m : module_) src (c : cls) : C.decl lis
            | xs, t -> Printf.sprintf ", %d, snakehead::ancestors<%s>%s" (List.length xs) (String.concat ", " xs) (match t with Some t -> ", " ^ t | None -> "") in
          (* its kind and flags, and where its Object part sits: `host` when it derives
             from a host class; `closed` and `complete` are not computed yet (unset: reflection
-            faults rather than answer wrongly) *)
+            fails rather than answer wrongly) *)
          let flags =
            match (if List.exists (fun (a : cls) -> a.chost <> None) (strict_ancestors c) then [ "snakehead::DescFlags::host" ] else [])
                  @ Reflect_tables.desc_flags c with
@@ -995,6 +1068,7 @@ let split_cpp_name s =
    without it, the module's `main`; with build(main=...) no main is generated. *)
 let lower_module ?entry ?runner ?(program_file = "") ?(hand_written_main = false) (m : module_) : output =
   Hashtbl.reset includes;
+  uses_tests := false;
   Hashtbl.reset used_modules;
   enter_mod m.mod_name;
   fixed_helper := false;
@@ -1094,8 +1168,8 @@ let lower_module ?entry ?runner ?(program_file = "") ?(hand_written_main = false
   let fwd = List.map (fun (c : cls) -> (not (List.mem c.cname m.private_names),
                                         C.DText (Printf.sprintf "%sstruct %s;" (template_head c.tparams) (cls_name c)))) forward in
   let pre = fwd @ protos in
-  (* the message of an OverflowError fault of i32(x) and the like; not inlined, so that the
-     fault is reported at the caller's line (whose number, unused, keeps two calls from being
+  (* the message of an OverflowError of i32(x) and the like; not inlined, so that the
+     error is reported at the caller's line (whose number, unused, keeps two calls from being
      merged) *)
   let pre =
     if not !fixed_helper then pre
@@ -1171,7 +1245,8 @@ let lower_module ?entry ?runner ?(program_file = "") ?(hand_written_main = false
   let host_modules = List.filter_map (function HostModule n -> Some n | HostHeader _ -> None) m.host_imports in
   (* the program's modules it imports, and those whose names it uses through them *)
   let user_modules = List.sort_uniq compare (m.imports @ Hashtbl.fold (fun k () acc -> k :: acc) used_modules []) in
-  let cppm = { C.header; pragma_once = false; includes = incs; local_includes = host_headers; module_name = Some m.mod_name;
+  let local_includes = (if !uses_tests then [ "snakehead/check.hpp" ] else []) @ host_headers in
+  let cppm = { C.header; pragma_once = false; includes = incs; local_includes; module_name = Some m.mod_name;
                imports = ("snakehead" :: host_modules) @ user_modules; decls } in
   let entry = match (entry, m.main) with
     | Some e, _ -> Some e
@@ -1222,7 +1297,7 @@ let source_map (m : module_) ~cpp_name (records : (int * int) list) =
   List.iter (fun (cpp_line, id) ->
       if Hashtbl.mem generated_srcs id then begin
         (* a generated method from here (generated_method): the runtime's record reads as the
-           one before it, and a fault reported at the caller passes it *)
+           one before it, and an error reported at the caller passes it *)
         Buffer.add_string b (Printf.sprintf "g %d
 " cpp_line);
         last := -1

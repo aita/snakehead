@@ -10,6 +10,10 @@
 // names, answered statically or from the descriptor. Dataclasses deriving across modules
 // (their repr names the object's own class, without its module; == compares classes first), a
 // ClassVar as an attribute, and a NamedTuple's type.
+module;
+
+#include "snakehead/check.hpp"
+
 module kinds;
 
 import snakehead;
@@ -177,6 +181,8 @@ void tags()
 // L71: def main() -> None:
 void main()
 {
+    static constexpr snakehead::Function fn_{"main", "kinds.py", 71};
+    SNK_FRAME(void);
     snakehead::list<::creatures::Animal*> zoo{snakehead::init(snakehead::make<::creatures::Dog>(), "rex", 3),
                                               snakehead::init(snakehead::make<::creatures::Puppy>(), "bit"),
                                               snakehead::init(snakehead::make<Cat>(), "tom", 7),
@@ -193,16 +199,14 @@ void main()
                          snakehead::type_of(a) == &Cat::descriptor,
                          snakehead::is<::creatures::Dog>(a));
         ::kinds::attributes(a);
-        if (snakehead::raised())
-            return;
+        SNK_CHECK(76);
         snakehead::print(a->name);
     }
     ::creatures::Animal* leo = zoo[3];
     snakehead::print(snakehead::attr_as<Lion, ::creatures::Animal>(leo, "mane")->mane);
     snakehead::print("creatures", "__main__", "Lion");
     ::kinds::tags();
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(81);
 }
 
 }  // namespace kinds

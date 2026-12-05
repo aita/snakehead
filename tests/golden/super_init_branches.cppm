@@ -15,6 +15,7 @@
 module;
 
 #include <cstdint>
+#include "snakehead/check.hpp"
 
 export module super_init_branches;
 
@@ -132,11 +133,12 @@ struct Holder : Base {
 // L79: def __init__(self, item: T, ready: bool) -> None:
 template <class T> void Holder<T>::init_(T item, bool ready)
 {
+    static constexpr snakehead::Function fn_{"__init__", "super_init_branches.py", 79};
+    SNK_FRAME(void);
     items = snakehead::shaded(snakehead::list<T>{item});
     if (ready) {
         Base::init_(snakehead::len(items));
-        if (snakehead::raised())
-            return;
+        SNK_CHECK(82);
     }
 }
 

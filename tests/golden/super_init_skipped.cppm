@@ -12,6 +12,7 @@
 module;
 
 #include <cstdint>
+#include "snakehead/check.hpp"
 
 export module super_init_skipped;
 

@@ -6,6 +6,10 @@
 //
 // A module whose top raises the first time it runs (tests/modules/initorder): CPython does not
 // keep it, so the next import runs its top again.
+module;
+
+#include "snakehead/check.hpp"
+
 module flaky;
 
 import snakehead;
@@ -16,11 +20,12 @@ namespace flaky {
 // L6: def check() -> int:
 snakehead::Int check()
 {
+    static constexpr snakehead::Function fn_{"check", "flaky.py", 6};
+    SNK_FRAME(snakehead::Int);
     ::state_::TRIES.append(1);
     if (snakehead::len(::state_::TRIES) == 1) {
         // L9: raise state.Flaky()
-        snakehead::raise(snakehead::make<::state_::Flaky>());
-        return 0;
+        SNK_RAISE(snakehead::make<::state_::Flaky>(), 9);
     }
     return snakehead::len(::state_::TRIES);
 }
@@ -28,14 +33,14 @@ snakehead::Int check()
 // flaky.py's top, which the initialisation runs.
 void __snk_top()
 {
+    static constexpr snakehead::Function fn_{"<module>", "flaky.py", 1};
+    SNK_FRAME(void);
     ::state_::__snk_init();
     // L13: VALUE = check()
     snakehead::Int check_1 = ::flaky::check();
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(13);
     ::flaky::VALUE = check_1;
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(13);
 }
 
 // The module's initialisation (flaky.py's top): it runs once, at the first import of the module (again after one that raised).

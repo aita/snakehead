@@ -7,6 +7,10 @@
 // Module variables assigned on some paths of the top, read by functions where every path that
 // ran assigned them (the flag set), beside ones every path assigns (no flag): a loop's target, a
 // branch, a try's handler, a with's target, and a main guard that assigns before calling main.
+module;
+
+#include "snakehead/check.hpp"
+
 export module module_var_paths;
 
 import snakehead;

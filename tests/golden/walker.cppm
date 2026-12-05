@@ -7,6 +7,10 @@
 // The imported half of tests/modules/cycles: a base class whose method cycles.py overrides
 // to call back into walk() here (a cycle across the two modules, through a virtual call), a
 // self-recursive function that raises, and functions on no cycle.
+module;
+
+#include "snakehead/check.hpp"
+
 export module walker;
 
 import snakehead;

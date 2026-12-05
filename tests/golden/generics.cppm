@@ -12,6 +12,7 @@ module;
 
 #include <cstdint>
 #include <utility>
+#include "snakehead/check.hpp"
 
 export module generics;
 
@@ -97,13 +98,13 @@ template <class T> snakehead::list<T> repeat(T x, snakehead::Int n)
 // L57: def ends[T](xs: list[T]) -> list[T]:
 template <class T> snakehead::list<T> ends(snakehead::list<T> xs)
 {
+    static constexpr snakehead::Function fn_{"ends", "generics.py", 57};
+    SNK_FRAME(snakehead::list<T>);
     // L58: return [first(xs), last(xs)]
     T first_1 = ::generics::first<T>(xs);
-    if (snakehead::raised())
-        return {};
+    SNK_CHECK(58);
     T last_1 = ::generics::last<T>(xs);
-    if (snakehead::raised())
-        return {};
+    SNK_CHECK(58);
     return snakehead::list<T>{first_1, last_1};
 }
 

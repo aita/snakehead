@@ -19,4 +19,4 @@ class Chain: heap
   def __init__(n: int) -> None: may raise RecursionError; not realtime; escapes n
   def length() -> int: may raise RecursionError; realtime
 def main() -> None: may raise RecursionError, Other, walker.Bad; not realtime
-cpp-interface 9d0c4ccf6b1235eea00143014b6d5f95
+cpp-interface 1af17cc1b45c0694d66ee34dd4aaad37

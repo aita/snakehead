@@ -6,6 +6,10 @@
 //
 // math.fma (new in CPython 3.13) from snakehead's standard modules, against CPython's:
 // corpus_test skips it under an older CPython (the oracle's 3.12).
+module;
+
+#include "snakehead/check.hpp"
+
 module std_math_fma;
 
 import snakehead;
@@ -16,48 +20,42 @@ namespace std_math_fma {
 // L8: def main() -> None:
 void main()
 {
+    static constexpr snakehead::Function fn_{"main", "std_math_fma.py", 8};
+    SNK_FRAME(void);
     // L9: print(math.fma(2.0, 3.0, 4.0), math.fma(0.1, 10.0, -1.0), math.fma(-0.0, 1.0, 0.0), math.fma(1.0, 1.0, -1.0))
     double tmp_1 = snakehead::math::fma(2.0, 3.0, 4.0);
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(9);
     double tmp_2 = snakehead::math::fma(0.1, 10.0, -1.0);
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(9);
     double tmp_3 = snakehead::math::fma(-0.0, 1.0, 0.0);
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(9);
     double tmp_4 = snakehead::math::fma(1.0, 1.0, -1.0);
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(9);
     snakehead::print(tmp_1, tmp_2, tmp_3, tmp_4);
     // L10: print(math.fma(1e308, 10.0, -math.inf), math.fma(math.inf, 2.0, 1.0), math.isnan(math.fma(math.nan, 0.0, 1.0)))
     double tmp_5 = snakehead::math::fma(1e308, 10.0, -::math::inf);
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(10);
     double tmp_6 = snakehead::math::fma(::math::inf, 2.0, 1.0);
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(10);
     double tmp_7 = snakehead::math::fma(::math::nan, 0.0, 1.0);
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(10);
     snakehead::print(tmp_5, tmp_6, snakehead::math::isnan(tmp_7));
     // L11: print(math.fma(2, 3, 4), math.fma(1.0 + 2.0**-52, 1.0 - 2.0**-52, -1.0))
     double tmp_8 = snakehead::math::fma(2.0, 3.0, 4.0);
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(11);
     double tmp_9 = snakehead::math::fma(1.0 + snakehead::fpow(2.0, static_cast<double>(-52)),
                                         1.0 - snakehead::fpow(2.0, static_cast<double>(-52)), -1.0);
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(11);
     snakehead::print(tmp_8, tmp_9);
 }
 
 // std_math_fma.py's top, which the initialisation runs.
 void __snk_top()
 {
+    static constexpr snakehead::Function fn_{"<module>", "std_math_fma.py", 1};
+    SNK_FRAME(void);
     ::math::__snk_init();
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(5);
 }
 
 // The module's initialisation (std_math_fma.py's top): it runs once, at the first import of the module (again after one that raised).
@@ -77,12 +75,11 @@ void __snk_init()
 // L8: def main() -> None:
 void __snk_start()
 {
+    SNK_LIB_FRAME(void);
     ::std_math_fma::__snk_init();
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(8);
     ::std_math_fma::main();
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(8);
 }
 
 }  // namespace std_math_fma

@@ -9,6 +9,10 @@
 // Compiled, the text of the THIRD-PARTY-NOTICES.txt that snakehead build writes beside the
 // program; under CPython, the copy beside the snakehead package. A program without hosts has
 // the same text both ways.
+module;
+
+#include "snakehead/check.hpp"
+
 export module notices;
 
 import snakehead;

@@ -1,52 +1,52 @@
 snakehead-sourcemap 1
 file generic_class_bounds.cppm generic_class_bounds.py
-16 5 class Shape:
-31 13 class Rect(Shape):
-47 23 class Gallery[S: Shape]:
-72 24 def __init__(self, first: S) -> None:
-74 25 self.items: list[S] = [first]
-78 27 def add(self, s: S) -> None:
-80 28 self.items.append(s)
-84 30 def total(self) -> float:
-86 31 t = 0.0
-87 32 for s in self.items:
-88 33 t += s.area()
-90 34 return t
-94 36 def names(self) -> str:
-97 37 return ", ".join([s.name for s in self.items])
-105 39 def biggest(self) -> S:
-107 40 best = self.items[0]
-108 41 for s in self.items:
-111 42 if s.area() > best.area():
-114 43 best = s
-117 44 return best
-137 47 class Tally[N: (int, float)]:
-156 48 def __init__(self, start: N) -> None:
-158 49 self.total: N = start
-162 51 def add(self, n: N) -> None:
-164 52 self.total = self.total + n
-168 54 def over(self, limit: N) -> bool:
-170 55 return self.total > limit
+20 5 class Shape:
+35 13 class Rect(Shape):
+51 23 class Gallery[S: Shape]:
+76 24 def __init__(self, first: S) -> None:
+78 25 self.items: list[S] = [first]
+82 27 def add(self, s: S) -> None:
+84 28 self.items.append(s)
+88 30 def total(self) -> float:
+90 31 t = 0.0
+91 32 for s in self.items:
+92 33 t += s.area()
+94 34 return t
+98 36 def names(self) -> str:
+101 37 return ", ".join([s.name for s in self.items])
+109 39 def biggest(self) -> S:
+111 40 best = self.items[0]
+112 41 for s in self.items:
+115 42 if s.area() > best.area():
+118 43 best = s
+121 44 return best
+141 47 class Tally[N: (int, float)]:
+160 48 def __init__(self, start: N) -> None:
+162 49 self.total: N = start
+166 51 def add(self, n: N) -> None:
+168 52 self.total = self.total + n
+172 54 def over(self, limit: N) -> bool:
+174 55 return self.total > limit
 file generic_class_bounds.impl.cpp generic_class_bounds.py
-16 6 def __init__(self, name: str) -> None:
-18 7 self.name = name
-22 9 def area(self) -> float:
-24 10 return 0.0
-40 14 def __init__(self, w: float, h: float) -> None:
-42 15 super().__init__("rect")
-43 16 self.w = w
-44 17 self.h = h
-48 19 def area(self) -> float:
-50 20 return self.w * self.h
-69 58 def main() -> None:
-75 59 g = Gallery(Rect(1.0, 2.0))
-77 60 g.add(Rect(3.0, 1.5))
-79 61 print(g.total(), g.names(), g.biggest().w)
-86 62 shapes: Gallery[Shape] = Gallery(Shape("dot"))
-88 63 shapes.add(Rect(2.0, 2.0))
-90 64 print(shapes.total(), shapes.names(), shapes.biggest().name)
-97 65 ints = Tally(3)
-98 66 ints.add(4)
-99 67 floats: Tally[float] = Tally(0.5)
-100 68 floats.add(0.25)
-101 69 print(ints.total, ints.over(5), floats.total, floats.over(1.0))
+20 6 def __init__(self, name: str) -> None:
+22 7 self.name = name
+26 9 def area(self) -> float:
+28 10 return 0.0
+44 14 def __init__(self, w: float, h: float) -> None:
+46 15 super().__init__("rect")
+47 16 self.w = w
+48 17 self.h = h
+52 19 def area(self) -> float:
+54 20 return self.w * self.h
+73 58 def main() -> None:
+81 59 g = Gallery(Rect(1.0, 2.0))
+83 60 g.add(Rect(3.0, 1.5))
+85 61 print(g.total(), g.names(), g.biggest().w)
+91 62 shapes: Gallery[Shape] = Gallery(Shape("dot"))
+93 63 shapes.add(Rect(2.0, 2.0))
+95 64 print(shapes.total(), shapes.names(), shapes.biggest().name)
+101 65 ints = Tally(3)
+102 66 ints.add(4)
+103 67 floats: Tally[float] = Tally(0.5)
+104 68 floats.add(0.25)
+105 69 print(ints.total, ints.over(5), floats.total, floats.over(1.0))

@@ -32,6 +32,7 @@
 module;
 
 #include <variant>
+#include "snakehead/check.hpp"
 
 export module itertools;
 
@@ -73,7 +74,7 @@ struct accumulate final : snakehead::Generator<T, snakehead::NoneType, snakehead
     bool body_1(T& out);
 
     // The next value into `out`, or false when the generator is finished.
-    // It is marked finished while it runs: a fault leaves it so.
+    // It is marked finished while it runs: an error leaves it so.
     bool next(T& out) override;
 
     void trace_fields(snakehead::Tracer& t) const;
@@ -115,7 +116,7 @@ template <class T> bool accumulate<T>::body_1(T& out)
 }
 
 // The next value into `out`, or false when the generator is finished.
-// It is marked finished while it runs: a fault leaves it so.
+// It is marked finished while it runs: an error leaves it so.
 template <class T> bool accumulate<T>::next(T& out)
 {
     const int __snk_resume = state;
@@ -193,6 +194,7 @@ namespace itertools {
 // L287: def _take[T](it: Iterator[T]) -> list[T]:
 template <class T> snakehead::list<T> _take(snakehead::Iterator<T>* it)
 {
+    SNK_LIB_FRAME(snakehead::list<T>);
     T x;
     // L288: for x in it:
     //           return [x]
@@ -200,8 +202,7 @@ template <class T> snakehead::list<T> _take(snakehead::Iterator<T>* it)
     while (generator_1->next(x)) {
         return snakehead::list<T>{x};
     }
-    if (snakehead::raised())
-        return {};
+    SNK_CHECK(288);
     return snakehead::list<T>();
 }
 

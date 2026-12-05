@@ -1,33 +1,33 @@
 snakehead-sourcemap 1
 file identity.cppm identity.py
-17 6 class Node:
-33 16 class Leaf(Node):
+21 6 class Node:
+37 16 class Leaf(Node):
 file identity.impl.cpp identity.py
-17 7 def __init__(self, name: str) -> None:
-19 8 self.name = name
-20 9 self.parent: Node | None = None
-24 11 def __eq__(self, other: object) -> bool:
-26 12 print("eq called")
-27 13 return isinstance(other, Node) and other.name == self.name
-57 20 def root_of(n: Node) -> Node:
-59 21 while n.parent is not None:
-60 22 n = n.parent
-62 23 return n
-66 26 def main() -> None:
-70 27 a = Node("a")
-71 28 b = Node("a")
-72 29 leaf = Leaf("x")
-73 30 leaf.parent = a
-74 31 print(a is b, a is not b, a == b)
-76 32 print(a is a, root_of(leaf) is a, root_of(a) is a)
-85 33 base: Node = leaf
-86 34 print(base is leaf, leaf is base, leaf is not a)
-88 35 print(leaf.parent is a, a.parent is leaf, b.parent is a)
-90 36 seen: list[Node] = [a, b]
-92 37 print([n.name for n in seen if n is b])
-99 38 same = seen[0] is a
-100 39 print(same)
-101 41 p = Node("p")
-102 42 q = p
-103 43 r = Leaf("r")
-104 44 print(p is q, p is r, r is not q)
+21 7 def __init__(self, name: str) -> None:
+23 8 self.name = name
+24 9 self.parent: Node | None = None
+28 11 def __eq__(self, other: object) -> bool:
+30 12 print("eq called")
+31 13 return isinstance(other, Node) and other.name == self.name
+61 20 def root_of(n: Node) -> Node:
+63 21 while n.parent is not None:
+64 22 n = n.parent
+66 23 return n
+70 26 def main() -> None:
+76 27 a = Node("a")
+77 28 b = Node("a")
+78 29 leaf = Leaf("x")
+79 30 leaf.parent = a
+80 31 print(a is b, a is not b, a == b)
+82 32 print(a is a, root_of(leaf) is a, root_of(a) is a)
+89 33 base: Node = leaf
+90 34 print(base is leaf, leaf is base, leaf is not a)
+92 35 print(leaf.parent is a, a.parent is leaf, b.parent is a)
+94 36 seen: list[Node] = [a, b]
+96 37 print([n.name for n in seen if n is b])
+103 38 same = seen[0] is a
+104 39 print(same)
+105 41 p = Node("p")
+106 42 q = p
+107 43 r = Leaf("r")
+108 44 print(p is q, p is r, r is not q)

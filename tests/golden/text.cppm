@@ -8,6 +8,10 @@
 // center, ljust, rjust), rfind and index, iterating a str by code points, and f-string format
 // specs ([[fill]align][sign][#][0][width][,|_][.precision][type]) for ints, floats, strs and
 // bools. The last line indexes past the end of a str (IndexError).
+module;
+
+#include "snakehead/check.hpp"
+
 export module text;
 
 import snakehead;

@@ -4,4 +4,4 @@ imports math
 def main() -> None: may raise ValueError, OverflowError, ZeroDivisionError; realtime
 def $init() -> None: may raise ValueError; realtime
 def $start() -> None: may raise ValueError, OverflowError, ZeroDivisionError; realtime
-cpp-interface cae9e463a8abb0bc50b0e7da173d8c39
+cpp-interface 66f573c6668a5d27b02f3d67e05de6df

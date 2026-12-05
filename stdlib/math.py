@@ -8,7 +8,7 @@ too large, as mathmodule.c raises them. hypot() and dist() are CPython's vector_
 its exact sum (Shewchuk's partials, then its rounding correction).
 
 The int functions (factorial, gcd, lcm, isqrt, comb, perm) are written here, with CPython's
-argument checks. Snakehead's ints are 64-bit: a result past that is an OverflowError fault where
+argument checks. Snakehead's ints are 64-bit: a result past that is an OverflowError that no except clause catches, where
 CPython gives a larger int (COMPILER.md, Standard modules). An int passed where a float is
 taken is converted, as CPython converts it. Not yet: prod() and sumprod() (a result whose type
 depends on the arguments': int or float).
@@ -156,7 +156,7 @@ def atan(x: float, /) -> float:
     ...
 
 
-@cpp("snakehead::math::atan2", faults=False, pure=True)
+@cpp("snakehead::math::atan2", raises=False, pure=True)
 def atan2(y: float, x: float, /) -> float:
     """The arc tangent of y / x, in radians, in the quadrant of the point (x, y)."""
     ...
@@ -245,20 +245,20 @@ def dist(p: Iterable[float], q: Iterable[float], /) -> float:
     return _vector_norm(vec, biggest, found_nan)
 
 
-@cpp("snakehead::math::vector_norm", faults=False, pure=True)
+@cpp("snakehead::math::vector_norm", raises=False, pure=True)
 def _vector_norm(vec: list[float], biggest: float, found_nan: bool, /) -> float: ...
 
 
 # -- special functions ---------------------------------------------------------------------
 
 
-@cpp("snakehead::math::erf", faults=False, pure=True)
+@cpp("snakehead::math::erf", raises=False, pure=True)
 def erf(x: float, /) -> float:
     """The error function at x."""
     ...
 
 
-@cpp("snakehead::math::erfc", faults=False, pure=True)
+@cpp("snakehead::math::erfc", raises=False, pure=True)
 def erfc(x: float, /) -> float:
     """The complementary error function at x."""
     ...
@@ -328,13 +328,13 @@ def trunc(x: int | float, /) -> int:
     return _trunc(x)
 
 
-@cpp("snakehead::math::fabs", faults=False, pure=True)
+@cpp("snakehead::math::fabs", raises=False, pure=True)
 def fabs(x: float, /) -> float:
     """The absolute value of x, a float."""
     ...
 
 
-@cpp("snakehead::math::copysign", faults=False, pure=True)
+@cpp("snakehead::math::copysign", raises=False, pure=True)
 def copysign(x: float, y: float, /) -> float:
     """The magnitude of x with the sign of y."""
     ...
@@ -364,11 +364,11 @@ def ldexp(x: float, i: int, /) -> float:
     ...
 
 
-@cpp("snakehead::math::frexp_mantissa", faults=False, pure=True)
+@cpp("snakehead::math::frexp_mantissa", raises=False, pure=True)
 def _frexp_mantissa(x: float, /) -> float: ...
 
 
-@cpp("snakehead::math::frexp_exponent", faults=False, pure=True)
+@cpp("snakehead::math::frexp_exponent", raises=False, pure=True)
 def _frexp_exponent(x: float, /) -> int: ...
 
 
@@ -377,11 +377,11 @@ def frexp(x: float, /) -> tuple[float, int]:
     return (_frexp_mantissa(x), _frexp_exponent(x))
 
 
-@cpp("snakehead::math::modf_fraction", faults=False, pure=True)
+@cpp("snakehead::math::modf_fraction", raises=False, pure=True)
 def _modf_fraction(x: float, /) -> float: ...
 
 
-@cpp("snakehead::math::modf_integer", faults=False, pure=True)
+@cpp("snakehead::math::modf_integer", raises=False, pure=True)
 def _modf_integer(x: float, /) -> float: ...
 
 
@@ -390,7 +390,7 @@ def modf(x: float, /) -> tuple[float, float]:
     return (_modf_fraction(x), _modf_integer(x))
 
 
-@cpp("snakehead::math::nextafter", faults=False, pure=True)
+@cpp("snakehead::math::nextafter", raises=False, pure=True)
 def _nextafter(x: float, y: float, /) -> float: ...
 
 
@@ -405,25 +405,25 @@ def nextafter(x: float, y: float, /, *, steps: int | None = None) -> float:
     return _nextafter_steps(x, y, steps)
 
 
-@cpp("snakehead::math::ulp", faults=False, pure=True)
+@cpp("snakehead::math::ulp", raises=False, pure=True)
 def ulp(x: float, /) -> float:
     """The value of the least significant bit of x."""
     ...
 
 
-@cpp("snakehead::math::isnan", faults=False, pure=True)
+@cpp("snakehead::math::isnan", raises=False, pure=True)
 def isnan(x: float, /) -> bool:
     """Whether x is a nan."""
     ...
 
 
-@cpp("snakehead::math::isinf", faults=False, pure=True)
+@cpp("snakehead::math::isinf", raises=False, pure=True)
 def isinf(x: float, /) -> bool:
     """Whether x is an infinity."""
     ...
 
 
-@cpp("snakehead::math::isfinite", faults=False, pure=True)
+@cpp("snakehead::math::isfinite", raises=False, pure=True)
 def isfinite(x: float, /) -> bool:
     """Whether x is neither an infinity nor a nan."""
     ...

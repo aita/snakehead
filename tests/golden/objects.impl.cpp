@@ -12,6 +12,7 @@ module;
 
 #include <tuple>
 #include <utility>
+#include "snakehead/check.hpp"
 
 module objects;
 
@@ -249,6 +250,8 @@ const snakehead::Descriptor Vec::descriptor{"Vec", nullptr, nullptr, "__main__",
 // L67: def main() -> None:
 void main()
 {
+    static constexpr snakehead::Function fn_{"main", "objects.py", 67};
+    SNK_FRAME(void);
     snakehead::stack<Square> square_obj;
     snakehead::stack<Point> point_obj;
     snakehead::stack<Segment> segment_obj;
@@ -275,13 +278,11 @@ void main()
                      seg->str_(), snakehead::str(repr_text(seg)), snakehead::list<Segment*>{seg});
     // L77: nan_seg = Segment(p, q, float("nan"))
     double tmp_1 = snakehead::parse_float("nan");
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(77);
     Segment* nan_seg = snakehead::init(segment_obj_2.make(), p, q, tmp_1);
     // L78: print(nan_seg == nan_seg, nan_seg == Segment(p, q, float("nan")))
     double tmp_2 = snakehead::parse_float("nan");
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(78);
     snakehead::print(nan_seg->eq_(nan_seg),
                      nan_seg->eq_(snakehead::init(segment_obj_3.make(), p, q, tmp_2)));
     std::tuple<snakehead::Int, snakehead::str, double> t = std::tuple<snakehead::Int, snakehead::str, double>{1,

@@ -6,6 +6,10 @@
 //
 // A translate table mapping to a code point beyond range(0x110000): the ValueError CPython
 // raises, at the translate.
+module;
+
+#include "snakehead/check.hpp"
+
 export module str_translate_fault;
 
 import snakehead;

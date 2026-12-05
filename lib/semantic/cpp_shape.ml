@@ -1,7 +1,7 @@
 (* How the lowering will write a checked program's C++, where a restriction depends on it:
    decided here on the HIR, read by the restrictions (Restrictions.program rejects what the
    lowering cannot write) and by the lowering itself, so that the two cannot disagree. The
-   analyses must have run (Passes.analyse): the shapes read what may raise or fault, the
+   analyses must have run (Passes.analyse): the shapes read what may raise or error, the
    side-effect levels, the overrides and the classes made in two phases.
 
    - Evaluation order: which expressions are stable, and whether an expression's C++ needs
@@ -52,19 +52,19 @@ let rec has_raising_call (e : expr) =
    temporary counts as pure there; here none is, which gives the same answer to whether there
    are statements before the operands: an operand with statements of its own already makes
    some, and one without is a temporary only when it is made of literals, which are pure,
-   stable and cannot fault anyway. *)
+   stable and cannot fail anyway. *)
 let rec seq_needs_pre (xs : expr list) =
   List.exists needs_pre xs
   || begin
     let arr = Array.of_list xs in
     let n = Array.length arr in
-    let level i = Levels.expr_level arr.(i) and stable_ i = stable arr.(i) and faults i = Effects.expr_faults arr.(i) in
+    let level i = Levels.expr_level arr.(i) and stable_ i = stable arr.(i) and fails i = Effects.expr_fails arr.(i) in
     let others i p = let r = ref false in for j = 0 to n - 1 do if j <> i && p j then r := true done; !r in
     let checked i = Effects.has_checked_read arr.(i) in
     let checked_after i = let r = ref false in for j = i + 1 to n - 1 do if checked j then r := true done; !r in
     let hoist = Array.init n (fun i ->
-        (level i <> Pure && others i (fun j -> level j <> Pure || faults j))
-        || (faults i && others i (fun j -> level j <> Pure))
+        (level i <> Pure && others i (fun j -> level j <> Pure || fails j))
+        || (fails i && others i (fun j -> level j <> Pure))
         || (level i = Heap && others i (fun j -> not (stable_ j)))
         || (checked i && checked_after i)) in
     let later = ref false in
@@ -78,7 +78,7 @@ let rec seq_needs_pre (xs : expr list) =
   end
 
 (* A method's receiver read through a check, before arguments that read through one too: a
-   temporary, so its fault comes first (the lowering's Lexpr.lcall_args). *)
+   temporary, so its error comes first (the lowering's Lexpr.lcall_args). *)
 and recv_ordered (r : expr) (rest : expr list) =
   (not (stable r)) && Effects.has_checked_read r && List.exists Effects.has_checked_read rest
 

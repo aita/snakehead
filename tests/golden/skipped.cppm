@@ -9,6 +9,10 @@
 // both modules (parts.show reads them through the base type), and the override of the method the
 // base's __init__ calls runs when it does. The last line reads a field the base's
 // __init__ never set (AttributeError).
+module;
+
+#include "snakehead/check.hpp"
+
 export module skipped;
 
 import snakehead;

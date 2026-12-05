@@ -11,6 +11,7 @@
 module;
 
 #include <utility>
+#include "snakehead/check.hpp"
 
 module any_structural;
 
@@ -175,66 +176,57 @@ const snakehead::Descriptor Oops::descriptor{"Oops", &snakehead::Exception::desc
 // L49: def classify(v: Any) -> str:
 snakehead::str classify(snakehead::Any v)
 {
+    static constexpr snakehead::Function fn_{"classify", "any_structural.py", 49};
+    SNK_FRAME(snakehead::str);
     if (snakehead::any_is_object<Square>(v)) {
         // L52: return f"Square({v.sides})"
         Square* tmp_1 = snakehead::unbox_object<Square>(v);
-        if (snakehead::raised())
-            return {};
+        SNK_CHECK(52);
         return snakehead::format("Square(", tmp_1->sides, ")");
     }
     if (snakehead::any_is_object<Polygon>(v)) {
         // L54: return f"Polygon({v.name}, {v.sides})"
         Polygon* tmp_2 = snakehead::unbox_object<Polygon>(v);
-        if (snakehead::raised())
-            return {};
+        SNK_CHECK(54);
         snakehead::str tmp_3 = tmp_2->name;
         Polygon* tmp_4 = snakehead::unbox_object<Polygon>(v);
-        if (snakehead::raised())
-            return {};
+        SNK_CHECK(54);
         return snakehead::format("Polygon(", tmp_3, ", ", tmp_4->sides, ")");
     }
     if (snakehead::any_is_object<Shape>(v)) {
         // L56: return f"Shape({v.name})"
         Shape* tmp_5 = snakehead::unbox_object<Shape>(v);
-        if (snakehead::raised())
-            return {};
+        SNK_CHECK(56);
         return snakehead::format("Shape(", tmp_5->name, ")");
     }
     if (snakehead::any_is_object<Release>(v)) {
         // L58: return f"Release({v.title}, {v.major}.{v.minor})"
         Release* tmp_6 = snakehead::unbox_object<Release>(v);
-        if (snakehead::raised())
-            return {};
+        SNK_CHECK(58);
         snakehead::str tmp_7 = tmp_6->title;
         Release* tmp_8 = snakehead::unbox_object<Release>(v);
-        if (snakehead::raised())
-            return {};
+        SNK_CHECK(58);
         snakehead::Int tmp_9 = tmp_8->major;
         Release* tmp_10 = snakehead::unbox_object<Release>(v);
-        if (snakehead::raised())
-            return {};
+        SNK_CHECK(58);
         return snakehead::format("Release(", tmp_7, ", ", tmp_9, ".", tmp_10->minor, ")");
     }
     if (snakehead::any_is_object<Version>(v)) {
         // L60: return f"Version({v.major}.{v.minor})"
         Version* tmp_11 = snakehead::unbox_object<Version>(v);
-        if (snakehead::raised())
-            return {};
+        SNK_CHECK(60);
         snakehead::Int tmp_12 = tmp_11->major;
         Version* tmp_13 = snakehead::unbox_object<Version>(v);
-        if (snakehead::raised())
-            return {};
+        SNK_CHECK(60);
         return snakehead::format("Version(", tmp_12, ".", tmp_13->minor, ")");
     }
     if (snakehead::any_is_object<Span>(v)) {
         // L62: return f"Span({v.label}, {len(v.parts)})"
         Span* tmp_14 = snakehead::unbox_object<Span>(v);
-        if (snakehead::raised())
-            return {};
+        SNK_CHECK(62);
         snakehead::str tmp_15 = tmp_14->label;
         Span* tmp_16 = snakehead::unbox_object<Span>(v);
-        if (snakehead::raised())
-            return {};
+        SNK_CHECK(62);
         return snakehead::format("Span(", tmp_15, ", ", snakehead::len(tmp_16->parts), ")");
     }
     if (snakehead::any_is_object<Oops>(v)) {
@@ -243,8 +235,7 @@ snakehead::str classify(snakehead::Any v)
     if (snakehead::any_is_str(v)) {
         // L66: return "str " + v
         snakehead::str tmp_17 = snakehead::unbox_str(v);
-        if (snakehead::raised())
-            return {};
+        SNK_CHECK(66);
         return "str " + tmp_17;
     }
     return "other";
@@ -253,15 +244,15 @@ snakehead::str classify(snakehead::Any v)
 // L70: def shape_name(v: Any) -> str:
 snakehead::str shape_name(snakehead::Any v)
 {
+    static constexpr snakehead::Function fn_{"shape_name", "any_structural.py", 70};
+    SNK_FRAME(snakehead::str);
     if (snakehead::any_is_object<Shape>(v)) {
         // L72: return type(v).__name__ + " " + v.name
         Shape* tmp_1 = snakehead::unbox_object<Shape>(v);
-        if (snakehead::raised())
-            return {};
+        SNK_CHECK(72);
         snakehead::str tmp_2 = snakehead::type_attr_name(snakehead::type_of(tmp_1)) + " ";
         Shape* tmp_3 = snakehead::unbox_object<Shape>(v);
-        if (snakehead::raised())
-            return {};
+        SNK_CHECK(72);
         return tmp_2 + tmp_3->name;
     }
     return "-";
@@ -270,11 +261,12 @@ snakehead::str shape_name(snakehead::Any v)
 // L80: def parse(text: str, as_int: bool) -> Any:
 snakehead::Any parse(snakehead::str text, bool as_int)
 {
+    static constexpr snakehead::Function fn_{"parse", "any_structural.py", 80};
+    SNK_FRAME(snakehead::Any);
     if (as_int) {
         // L82: return int(text)
         snakehead::Int tmp_1 = snakehead::parse_int(text);
-        if (snakehead::raised())
-            return {};
+        SNK_CHECK(82);
         return snakehead::box(tmp_1);
     }
     return snakehead::box(text);
@@ -289,6 +281,8 @@ snakehead::Any mode_of(snakehead::str m)
 // L90: def main() -> None:
 void main()
 {
+    static constexpr snakehead::Function fn_{"main", "any_structural.py", 90};
+    SNK_FRAME(void);
     snakehead::stack<Release> release_obj;
     snakehead::stack<Release> release_obj_1;
     snakehead::list<snakehead::Any> things{snakehead::box(snakehead::init(snakehead::make<Square>())),
@@ -303,51 +297,42 @@ void main()
     for (snakehead::Any t : things) {
         // L94: print(classify(t))
         snakehead::str classify_1 = ::any_structural::classify(t);
-        if (snakehead::raised())
-            return;
+        SNK_CHECK(94);
         snakehead::print(classify_1);
     }
     // L95: print(shape_name(things[0]), shape_name(things[1]), shape_name(things[3]))
     snakehead::str shape_name_1 = ::any_structural::shape_name(things[0]);
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(95);
     snakehead::str shape_name_2 = ::any_structural::shape_name(things[1]);
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(95);
     snakehead::str shape_name_3 = ::any_structural::shape_name(things[3]);
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(95);
     snakehead::print(shape_name_1, shape_name_2, shape_name_3);
     snakehead::Any keep = snakehead::Any();
     snakehead::Any first = things[0];
     if (snakehead::any_is_object<Polygon>(first)) {
         // L100: print("a polygon of", first.sides)
         Polygon* tmp_1 = snakehead::unbox_object<Polygon>(first);
-        if (snakehead::raised())
-            return;
+        SNK_CHECK(100);
         snakehead::print("a polygon of", tmp_1->sides);
         keep = first;
     }
     // L102: print(classify(keep))
     snakehead::str classify_2 = ::any_structural::classify(keep);
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(102);
     snakehead::print(classify_2);
     snakehead::Any v = snakehead::box(snakehead::init(release_obj.make(), 3, 1,
                                                       snakehead::list<snakehead::str>(), ""));
     if (snakehead::any_is_object<Version>(v)) {
         // L106: print(v.major, v.tags, v == Release(3, 1))
         Version* tmp_2 = snakehead::unbox_object<Version>(v);
-        if (snakehead::raised())
-            return;
+        SNK_CHECK(106);
         snakehead::Int tmp_3 = tmp_2->major;
         Version* tmp_4 = snakehead::unbox_object<Version>(v);
-        if (snakehead::raised())
-            return;
+        SNK_CHECK(106);
         snakehead::list<snakehead::str> tmp_5 = tmp_4->tags;
         Version* tmp_6 = snakehead::unbox_object<Version>(v);
-        if (snakehead::raised())
-            return;
+        SNK_CHECK(106);
         snakehead::print(tmp_3, tmp_5,
                          tmp_6->eq_(snakehead::init(release_obj_1.make(), 3, 1, snakehead::list<snakehead::str>(), "")));
     }
@@ -355,24 +340,19 @@ void main()
     if (snakehead::any_is_str(m)) {
         // L110: print("mode", m)
         snakehead::str tmp_7 = snakehead::unbox_str(m);
-        if (snakehead::raised())
-            return;
+        SNK_CHECK(110);
         snakehead::print("mode", tmp_7);
     }
     // L112: n = parse("41", True)
     snakehead::Any parse_1 = ::any_structural::parse("41", true);
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(112);
     snakehead::Int n = snakehead::unbox_int(parse_1);
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(112);
     // L113: s = parse("41", False)
     snakehead::Any parse_2 = ::any_structural::parse("41", false);
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(113);
     snakehead::str s = snakehead::unbox_str(parse_2);
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(113);
     snakehead::print(n + 1, s + "!");
 }
 

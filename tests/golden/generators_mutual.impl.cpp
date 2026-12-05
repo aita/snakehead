@@ -8,6 +8,10 @@
 // and a walk over a tree of two kinds of nodes where each kind's generator loops over the
 // other's, with a finally around its yields (a region, whose member functions are defined after
 // the generators too).
+module;
+
+#include "snakehead/check.hpp"
+
 module generators_mutual;
 
 import snakehead;
@@ -65,7 +69,7 @@ const snakehead::Descriptor pong::descriptor{"pong", nullptr, &pong::gc_type, nu
 ping::ping(snakehead::Int n) : n(n) {}
 
 // The next value into `out`, or false when the generator is finished.
-// It is marked finished while it runs: a fault leaves it so.
+// It is marked finished while it runs: an error leaves it so.
 bool ping::next(snakehead::Int& out)
 {
     snakehead::recursion_guard depth;
@@ -152,7 +156,7 @@ bool walk_group::body_1(snakehead::str& out)
     return false;
 }
 
-// L31: finally: (when a fault unwinds the try)
+// L31: finally: (when a jump unwinds the try)
 void walk_group::finally_1()
 {
     snakehead::print("left group", g->name);
@@ -184,7 +188,7 @@ bool walk_group::body_2(snakehead::str& out)
 }
 
 // The next value into `out`, or false when the generator is finished.
-// It is marked finished while it runs: a fault leaves it so.
+// It is marked finished while it runs: an error leaves it so.
 bool walk_group::next(snakehead::str& out)
 {
     snakehead::recursion_guard depth_1;
@@ -232,7 +236,7 @@ const snakehead::Descriptor walk_group::descriptor{"walk_group", nullptr, &walk_
                                                    snakehead::object_offset_of<walk_group>};
 
 // The next value into `out`, or false when the generator is finished.
-// It is marked finished while it runs: a fault leaves it so.
+// It is marked finished while it runs: an error leaves it so.
 bool pong::next(snakehead::Int& out)
 {
     snakehead::recursion_guard depth;
@@ -273,7 +277,7 @@ void pong::trace_fields(snakehead::Tracer& t) const
 }
 
 // The next value into `out`, or false when the generator is finished.
-// It is marked finished while it runs: a fault leaves it so.
+// It is marked finished while it runs: an error leaves it so.
 bool walk_item::next(snakehead::str& out)
 {
     snakehead::recursion_guard depth_1;
@@ -326,13 +330,14 @@ void walk_item::trace_fields(snakehead::Tracer& t) const
 // L46: def main() -> None:
 void main()
 {
+    static constexpr snakehead::Function fn_{"main", "generators_mutual.py", 46};
+    SNK_FRAME(void);
     snakehead::Int x;
     ::generators_mutual::ping* ping_1 = snakehead::make<::generators_mutual::ping>(3);
     while (ping_1->next(x)) {
         snakehead::print(x);
     }
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(47);
     Group* leaf = snakehead::init(snakehead::make<Group>(), "leaf",
                                   snakehead::list<Item*>{snakehead::init(snakehead::make<Item>(), "a", snakehead::list<Group*>()), snakehead::init(snakehead::make<Item>(), "b", snakehead::list<Group*>())});
     Group* root = snakehead::init(snakehead::make<Group>(), "root",
@@ -342,29 +347,31 @@ void main()
                                                                                                      0);
     snakehead::try_(
         [&] {
+            SNK_FRAME(void);
             while (walk_group_1->next(line)) {
                 snakehead::print(line);
             }
+            SNK_CHECK(51);
         },
         snakehead::finally([&] {
             snakehead::close_generator(walk_group_1);
         }));
-    if (snakehead::raised())
-        return;
+    SNK_PASS
     ::generators_mutual::walk_group* walk_group_2 = snakehead::make<::generators_mutual::walk_group>(root,
                                                                                                      0);
     snakehead::try_(
         [&] {
+            SNK_FRAME(void);
             while (walk_group_2->next(line)) {
                 snakehead::print("first only:", line);
                 break;
             }
+            SNK_CHECK(53);
         },
         snakehead::finally([&] {
             snakehead::close_generator(walk_group_2);
         }));
-    if (snakehead::raised())
-        return;
+    SNK_PASS
 }
 
 }  // namespace generators_mutual

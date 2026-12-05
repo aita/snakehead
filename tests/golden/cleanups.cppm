@@ -7,6 +7,10 @@
 // A fault in a cleanup on the way out of another fault: the second replaces the first, which
 // the report names as its context ("During handling of the above exception"), as CPython does.
 // Cleanups that do not fault run as usual first.
+module;
+
+#include "snakehead/check.hpp"
+
 export module cleanups;
 
 import snakehead;

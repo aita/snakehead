@@ -7,6 +7,10 @@
 // A fault in the body of a loop over a generator suspended in nested regions: the loop
 // lets go of the generator, whose close() runs its finally clauses and __exit__ calls (and
 // those of a generator it iterates) before the fault goes on outward.
+module;
+
+#include "snakehead/check.hpp"
+
 export module generator_fault_outside;
 
 import snakehead;
@@ -44,11 +48,11 @@ struct leaf final : snakehead::Generator<snakehead::Int, snakehead::NoneType, sn
     // L22: try (finally): the body, to its next yield (false when it ends)
     bool body_1(snakehead::Int& out);
 
-    // L22: finally: (when a fault unwinds the try)
+    // L22: finally: (when a jump unwinds the try)
     void finally_1();
 
     // The next value into `out`, or false when the generator is finished.
-    // It is marked finished while it runs: a fault leaves it so.
+    // It is marked finished while it runs: an error leaves it so.
     bool next(snakehead::Int& out) override;
 
     void trace_fields(snakehead::Tracer& t) const;
@@ -74,7 +78,7 @@ struct stack final : snakehead::Generator<snakehead::Int, snakehead::NoneType, s
     // L30: try (finally): the body, to its next yield (false when it ends)
     bool body_1(snakehead::Int& out);
 
-    // L30: finally: (when a fault unwinds the try)
+    // L30: finally: (when a jump unwinds the try)
     void finally_1();
 
     // L31: try (except): the body, to its next yield (false when it ends)
@@ -87,7 +91,7 @@ struct stack final : snakehead::Generator<snakehead::Int, snakehead::NoneType, s
     bool body_4(snakehead::Int& out);
 
     // The next value into `out`, or false when the generator is finished.
-    // It is marked finished while it runs: a fault leaves it so.
+    // It is marked finished while it runs: an error leaves it so.
     bool next(snakehead::Int& out) override;
 
     void trace_fields(snakehead::Tracer& t) const;

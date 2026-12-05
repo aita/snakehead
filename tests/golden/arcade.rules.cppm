@@ -10,6 +10,7 @@ module;
 #include <array>
 #include <cstdint>
 #include <string>
+#include "snakehead/check.hpp"
 
 export module arcade.rules;
 
@@ -42,7 +43,7 @@ inline snakehead::Int enum_value_(Move c)
     return values[static_cast<int>(c)];
 }
 
-// Move(value): the member's position, -1 for none (then the caller faults: ValueError)
+// Move(value): the member's position, -1 for none (then the caller raises ValueError)
 inline int enum_index_(Move, snakehead::Int value)
 {
     for (Move c : enum_members_(Move{}))
@@ -51,7 +52,7 @@ inline int enum_index_(Move, snakehead::Int value)
     return -1;
 }
 
-// the fault's message (not inlined: the fault is then reported at the caller's line; the
+// the error's message (not inlined: the error is then reported at the caller's line; the
 // caller's line number, unused, keeps two calls from being merged)
 [[gnu::noinline]] inline const char* enum_missing_(Move, snakehead::Int value, int)
 {
@@ -60,7 +61,7 @@ inline int enum_index_(Move, snakehead::Int value)
     return message.c_str();
 }
 
-// Move[name]: the member's position, -1 for none (then the caller faults: KeyError)
+// Move[name]: the member's position, -1 for none (then the caller raises KeyError)
 inline int enum_name_index_(Move, const snakehead::str& name)
 {
     for (Move c : enum_members_(Move{}))

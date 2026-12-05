@@ -7,4 +7,4 @@ class Part: heap
   def __init__(n: int) -> None: may raise AttributeError; not realtime; escapes n
   def describe() -> str: virtual; may raise AttributeError; not realtime; overridden in skipped.Maybe
 def show(p: Part) -> str: may raise AttributeError; not realtime
-cpp-interface a8bddc39601a873fbee472a0fb33adb5
+cpp-interface 59ca554fd05fa29bdc296957c7263e8c

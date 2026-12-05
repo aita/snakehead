@@ -11,6 +11,7 @@ module;
 
 #include <cstdint>
 #include <utility>
+#include "snakehead/check.hpp"
 
 module toplevel;
 
@@ -38,6 +39,8 @@ void main()
 // toplevel.py's top, which the initialisation runs.
 void __snk_top()
 {
+    static constexpr snakehead::Function fn_{"<module>", "toplevel.py", 1};
+    SNK_FRAME(void);
     ::counts::__snk_init();
     ::guarded::__snk_init();
     ::stage::__snk_init();
@@ -76,25 +79,22 @@ void __snk_top()
     }
     snakehead::try_(
         [&] {
+            SNK_FRAME(void);
             // L28: VAL = int("12")
             snakehead::Int tmp_1 = snakehead::parse_int("12");
-            if (snakehead::raised())
-                return;
+            SNK_CHECK(28);
             ::toplevel::VAL = tmp_1;
-            if (snakehead::raised())
-                return;
+            SNK_CHECK(28);
         },
         snakehead::finally([&] {
             snakehead::print("finally");
         }));
-    if (snakehead::raised())
-        return;
+    SNK_PASS
     ::counts::COUNTS.append(::toplevel::TOTAL);
     ::toplevel::C.append(1);
     if (!(::toplevel::TOTAL == 6)) {
         snakehead::fault(snakehead::FaultKind::AssertionError, snakehead::assertion_text(33));
-        if (snakehead::raised())
-            return;
+        SNK_CHECK(33);
     }
     snakehead::print("guard");
     ::toplevel::main();
@@ -122,9 +122,9 @@ void __snk_init()
 // L4: import counts import guarded import stage.lights from counts import COUNTS print("top starts") TOTAL = 0 for i in range(4):
 void __snk_start()
 {
+    SNK_LIB_FRAME(void);
     ::toplevel::__snk_init();
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(4);
 }
 
 }  // namespace toplevel

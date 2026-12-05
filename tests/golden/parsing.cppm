@@ -7,6 +7,10 @@
 // int() and float() of strs with Python's syntax: whitespace, signs, underscores between
 // digits; `x is None or ...` narrowing x in the later operand. The last line parses a str that
 // is not an int literal (ValueError).
+module;
+
+#include "snakehead/check.hpp"
+
 export module parsing;
 
 import snakehead;

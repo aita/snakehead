@@ -18,6 +18,7 @@ module;
 #include <cstddef>
 #include <cstdint>
 #include <utility>
+#include "snakehead/check.hpp"
 
 export module fixed_wrap;
 

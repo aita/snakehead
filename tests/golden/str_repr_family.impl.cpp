@@ -13,6 +13,7 @@ module;
 #include <string>
 #include <type_traits>
 #include <variant>
+#include "snakehead/check.hpp"
 
 module str_repr_family;
 
@@ -241,14 +242,15 @@ const snakehead::Descriptor Money::descriptor{"Money", nullptr, &Money::gc_type,
 // L86: def __format__(self, spec: str) -> str:
 snakehead::str Euros::format_(snakehead::str spec)
 {
+    static constexpr snakehead::Function fn_{"__format__", "str_repr_family.py", 86};
+    SNK_FRAME(snakehead::str);
     if (spec == "") {
         return str_();
     }
     // L89: return f"EUR {self.cents / 100:{spec}}"
     snakehead::str tmp_1 = snakehead::format_float(snakehead::truediv(cents, 100),
                                                    snakehead::format(spec));
-    if (snakehead::raised())
-        return {};
+    SNK_CHECK(89);
     return snakehead::format("EUR ", tmp_1);
 }
 
@@ -380,18 +382,17 @@ void show_root(Root* x)
 // L95: def money_text(x: Money) -> str:
 snakehead::str money_text(Money* x)
 {
+    static constexpr snakehead::Function fn_{"money_text", "str_repr_family.py", 95};
+    SNK_FRAME(snakehead::str);
     // L96: return f"{x}|" + format(x) + "|" + format(x, "") + "|" + str(x)
     snakehead::str __format___1 = x->format_("");
-    if (snakehead::raised())
-        return {};
+    SNK_CHECK(96);
     snakehead::str tmp_1 = snakehead::format(__format___1, "|");
     snakehead::str __format___2 = x->format_("");
-    if (snakehead::raised())
-        return {};
+    SNK_CHECK(96);
     snakehead::str tmp_2 = snakehead::format(__format___2);
     snakehead::str __format___3 = x->format_("");
-    if (snakehead::raised())
-        return {};
+    SNK_CHECK(96);
     snakehead::str tmp_3 = tmp_1 + tmp_2 + "|" + snakehead::format(__format___3) + "|";
     snakehead::str __str___1 = x->str_();
     return tmp_3 + __str___1;
@@ -400,28 +401,24 @@ snakehead::str money_text(Money* x)
 // L99: def euros_text(x: Euros, spec: str) -> str:
 snakehead::str euros_text(Euros* x, snakehead::str spec)
 {
+    static constexpr snakehead::Function fn_{"euros_text", "str_repr_family.py", 99};
+    SNK_FRAME(snakehead::str);
     // L100: return f"{x:.2f}|{x:>10.1f}|" + format(x, ".3f") + "|" + format(x, spec) + f"|{x:{spec}}|{x}"
     snakehead::str __format___1 = x->format_(".2f");
-    if (snakehead::raised())
-        return {};
+    SNK_CHECK(100);
     snakehead::str __format___2 = x->format_(">10.1f");
-    if (snakehead::raised())
-        return {};
+    SNK_CHECK(100);
     snakehead::str tmp_1 = snakehead::format(__format___1, "|", __format___2, "|");
     snakehead::str __format___3 = x->format_(".3f");
-    if (snakehead::raised())
-        return {};
+    SNK_CHECK(100);
     snakehead::str tmp_2 = tmp_1 + snakehead::format(__format___3) + "|";
     snakehead::str __format___4 = x->format_(snakehead::format(spec));
-    if (snakehead::raised())
-        return {};
+    SNK_CHECK(100);
     snakehead::str tmp_3 = tmp_2 + snakehead::format(__format___4);
     snakehead::str __format___5 = x->format_(snakehead::format(spec));
-    if (snakehead::raised())
-        return {};
+    SNK_CHECK(100);
     snakehead::str __format___6 = x->format_("");
-    if (snakehead::raised())
-        return {};
+    SNK_CHECK(100);
     return tmp_3 + snakehead::format("|", __format___5, "|", __format___6);
 }
 
@@ -460,6 +457,8 @@ void either(std::variant<Root*, snakehead::Int> x)
 // L151: def main() -> None:
 void main()
 {
+    static constexpr snakehead::Function fn_{"main", "str_repr_family.py", 151};
+    SNK_FRAME(void);
     snakehead::stack<Three> three_obj;
     snakehead::stack<Shown> shown_obj;
     snakehead::stack<Shown> shown_obj_1;
@@ -513,18 +512,15 @@ void main()
     Euros* e = snakehead::init(snakehead::make<Euros>(), 1999);
     // L169: print(money_text(m))
     snakehead::str money_text_1 = ::str_repr_family::money_text(m);
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(169);
     snakehead::print(money_text_1);
     // L170: print(money_text(e))
     snakehead::str money_text_2 = ::str_repr_family::money_text(e);
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(170);
     snakehead::print(money_text_2);
     // L171: print(euros_text(e, "8.1f"))
     snakehead::str euros_text_1 = ::str_repr_family::euros_text(e, "8.1f");
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(171);
     snakehead::print(euros_text_1);
     snakehead::print(e->str_(), snakehead::list<Euros*>{e});
     Point* p = snakehead::init(snakehead::make<Point>(), 1, 2);

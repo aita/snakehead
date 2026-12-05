@@ -11,6 +11,7 @@
 module;
 
 #include <cstdint>
+#include "snakehead/check.hpp"
 
 module shelf;
 
@@ -51,16 +52,15 @@ double lazy_area(double w, double h)
 // L34: def lazy_root(x: float) -> float:
 double lazy_root(double x)
 {
+    static constexpr snakehead::Function fn_{"lazy_root", "shelf.py", 34};
+    SNK_FRAME(double);
     ::math::__snk_init();
-    if (snakehead::raised())
-        return 0.0;
+    SNK_CHECK(35);
     // L37: return math.sqrt(x) + m.sqrt(x + 9.0)
     double tmp_1 = snakehead::math::sqrt(x);
-    if (snakehead::raised())
-        return 0.0;
+    SNK_CHECK(37);
     double tmp_2 = snakehead::math::sqrt(x + 9.0);
-    if (snakehead::raised())
-        return 0.0;
+    SNK_CHECK(37);
     return tmp_1 + tmp_2;
 }
 
@@ -90,6 +90,8 @@ snakehead::Int nested(snakehead::Int n)
 // L55: def main() -> None:
 void main()
 {
+    static constexpr snakehead::Function fn_{"main", "shelf.py", 55};
+    SNK_FRAME(void);
     snakehead::stack<::tools::Counter> counter_obj;
     snakehead::print(::colors::RED, ::colors::GREEN, ::colors::mix(::colors::RED, ::colors::GREEN),
                      ::colors::Shade::DARK, enum_value_(::colors::Shade::LIGHT));
@@ -104,8 +106,7 @@ void main()
     snakehead::Int shadowed_1 = ::shelf::shadowed();
     double lazy_area_1 = ::shelf::lazy_area(2.0, 3.5);
     double lazy_root_1 = ::shelf::lazy_root(16.0);
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(58);
     snakehead::Int lazy_module_1 = ::shelf::lazy_module(21);
     snakehead::Int nested_1 = ::shelf::nested(4);
     snakehead::print(count_items_1, shadowed_1, lazy_area_1, lazy_root_1, lazy_module_1, nested_1);
@@ -121,16 +122,16 @@ void main()
     snakehead::print(__snk_comp_59_10, __snk_comp_59_45);
     snakehead::print(::measures::UNIT, ::measures::area(1.0, 2.0), ::measures::Box{2.0}.volume());
     ::tools::lookup("missing");
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(61);
 }
 
 // shelf.py's top, which the initialisation runs.
 void __snk_top()
 {
+    static constexpr snakehead::Function fn_{"<module>", "shelf.py", 1};
+    SNK_FRAME(void);
     ::math::__snk_init();
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(5);
 }
 
 // The module's initialisation (shelf.py's top): it runs once, at the first import of the module (again after one that raised).
@@ -150,12 +151,11 @@ void __snk_init()
 // L55: def main() -> None:
 void __snk_start()
 {
+    SNK_LIB_FRAME(void);
     ::shelf::__snk_init();
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(55);
     ::shelf::main();
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(55);
 }
 
 }  // namespace shelf

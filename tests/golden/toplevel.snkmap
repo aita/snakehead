@@ -5,28 +5,28 @@ file counts.impl.cpp counts.py
 16 2 print("counts", len(COUNTS))
 20 1 COUNTS: list[int] = [0]
 file guarded.cppm guarded.py
-13 4 class Oops(Exception):
-25 10 class Box:
+17 4 class Oops(Exception):
+29 10 class Box:
 file guarded.impl.cpp guarded.py
-13 5 def __init__(self, why: str) -> None:
-15 7 self.why = why
-34 11 def __init__(self, tag: str) -> None:
-36 12 self.tag = tag
-40 14 def __enter__(self) -> "Box":
-42 15 print("enter", self.tag)
-43 16 return self
-47 18 def __exit__(self, exc_type: type[BaseException] | None, exc: BaseException | None,
-49 20 print("exit", self.tag)
-66 23 with Box("b") as OPENED:
-70 24 print("inside", OPENED.tag)
-71 25 TAG = OPENED.tag
-73 23 with Box("b") as OPENED:
-74 26 try:
-77 27 raise Oops("bad")
-80 29 print("caught", err.why)
-82 26 try:
-83 30 LAST = OPENED.tag + "!"
-87 23 with Box("b") as OPENED:
+17 5 def __init__(self, why: str) -> None:
+19 7 self.why = why
+38 11 def __init__(self, tag: str) -> None:
+40 12 self.tag = tag
+44 14 def __enter__(self) -> "Box":
+46 15 print("enter", self.tag)
+47 16 return self
+51 18 def __exit__(self, exc_type: type[BaseException] | None, exc: BaseException | None,
+53 20 print("exit", self.tag)
+70 23 with Box("b") as OPENED:
+75 24 print("inside", OPENED.tag)
+76 25 TAG = OPENED.tag
+78 23 with Box("b") as OPENED:
+79 26 try:
+83 27 raise Oops("bad")
+86 29 print("caught", err.why)
+88 26 try:
+89 30 LAST = OPENED.tag + "!"
+93 23 with Box("b") as OPENED:
 file stage.cppm stage/__init__.py
 file stage.impl.cpp stage/__init__.py
 15 2 print("stage")
@@ -40,38 +40,38 @@ file stage.lights.impl.cpp stage/lights.py
 22 1 import stage
 file toplevel.cppm toplevel.py
 file toplevel.impl.cpp toplevel.py
-26 36 def main() -> None:
-28 37 print(TOTAL, NAMES, A, B, C, D, WORDS, k, MODE, VAL, i, w)
-33 38 print(counts.COUNTS, COUNTS)
-34 39 print(guarded.LAST, guarded.TAG)
-35 40 print(stage.OPENED_AT, stage.lights.BRIGHT)
-39 4 import counts
-42 5 import guarded
-43 6 import stage.lights
-45 9 print("top starts")
-46 10 TOTAL = 0
-47 11 for i in range(4):
-50 12 TOTAL += i
-52 13 NAMES: list[str] = []
-53 14 for w in ["a", "bb", "ccc"]:
-56 15 NAMES.append(w)
-59 16 A, B = 1, "two"
-62 17 C = D = [0]
-65 18 WORDS = "x"
-66 19 WORDS += "yz"
-68 20 k = 0
-69 21 while k < 3:
-70 22 k += 1
-72 23 if TOTAL > 3:
-73 24 MODE = "big"
-75 26 MODE = "small"
-77 27 try:
-80 28 VAL = int("12")
-88 30 print("finally")
-90 27 try:
-92 31 COUNTS.append(TOTAL)
-93 32 C.append(1)
-94 33 assert TOTAL == 6
+27 36 def main() -> None:
+29 37 print(TOTAL, NAMES, A, B, C, D, WORDS, k, MODE, VAL, i, w)
+34 38 print(counts.COUNTS, COUNTS)
+35 39 print(guarded.LAST, guarded.TAG)
+36 40 print(stage.OPENED_AT, stage.lights.BRIGHT)
+40 4 import counts
+45 5 import guarded
+46 6 import stage.lights
+48 9 print("top starts")
+49 10 TOTAL = 0
+50 11 for i in range(4):
+53 12 TOTAL += i
+55 13 NAMES: list[str] = []
+56 14 for w in ["a", "bb", "ccc"]:
+59 15 NAMES.append(w)
+62 16 A, B = 1, "two"
+65 17 C = D = [0]
+68 18 WORDS = "x"
+69 19 WORDS += "yz"
+71 20 k = 0
+72 21 while k < 3:
+73 22 k += 1
+75 23 if TOTAL > 3:
+76 24 MODE = "big"
+78 26 MODE = "small"
+80 27 try:
+84 28 VAL = int("12")
+90 30 print("finally")
+92 27 try:
+93 31 COUNTS.append(TOTAL)
+94 32 C.append(1)
+95 33 assert TOTAL == 6
 99 44 print("guard")
 100 45 main()
 104 4 import counts

@@ -73,4 +73,4 @@ def isqrt(n: int) -> int: may raise ValueError, OverflowError, ZeroDivisionError
 def comb(n: int, k: int) -> int: may raise ValueError, ZeroDivisionError; not realtime; escapes k
 def perm(n: int, k: int | None) -> int: may raise ValueError; realtime
 def $init() -> None: may raise ValueError; realtime
-cpp-interface 92fd5e9470b8d13dcf25fc938d7e5ed7
+cpp-interface 500e9f963f9cee044c233c142aeffe71

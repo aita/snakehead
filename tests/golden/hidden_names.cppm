@@ -13,6 +13,7 @@ module;
 
 #include <cstdint>
 #include <utility>
+#include "snakehead/check.hpp"
 
 export module hidden_names;
 
@@ -51,7 +52,7 @@ struct two final : snakehead::Generator<std::pair<snakehead::Int, snakehead::Int
     explicit two(snakehead::Int n);
 
     // The next value into `out`, or false when the generator is finished.
-    // It is marked finished while it runs: a fault leaves it so.
+    // It is marked finished while it runs: an error leaves it so.
     bool next(std::pair<snakehead::Int, snakehead::Int>& out) override;
 
     void trace_fields(snakehead::Tracer& t) const;
@@ -66,7 +67,7 @@ struct inner final : snakehead::Generator<snakehead::Int, snakehead::NoneType, s
     inner();
 
     // The next value into `out`, or false when the generator is finished.
-    // It is marked finished while it runs: a fault leaves it so.
+    // It is marked finished while it runs: an error leaves it so.
     bool next(snakehead::Int& out) override;
 
     void trace_fields(snakehead::Tracer& t) const;
@@ -84,7 +85,7 @@ struct outer final : snakehead::Generator<snakehead::Int, snakehead::NoneType, s
     outer();
 
     // The next value into `out`, or false when the generator is finished.
-    // It is marked finished while it runs: a fault leaves it so.
+    // It is marked finished while it runs: an error leaves it so.
     bool next(snakehead::Int& out) override;
 
     void trace_fields(snakehead::Tracer& t) const;

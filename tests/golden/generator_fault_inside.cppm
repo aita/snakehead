@@ -10,6 +10,7 @@
 module;
 
 #include <cstdint>
+#include "snakehead/check.hpp"
 
 export module generator_fault_inside;
 
@@ -54,7 +55,7 @@ struct inner final : snakehead::Generator<snakehead::Int, snakehead::NoneType, s
     // L22: try (finally): the body, to its next yield (false when it ends)
     bool body_1(snakehead::Int& out);
 
-    // L22: finally: (when a fault unwinds the try)
+    // L22: finally: (when a jump unwinds the try)
     void finally_1();
 
     // L23: with: the body, to its next yield (false when it ends)
@@ -63,11 +64,11 @@ struct inner final : snakehead::Generator<snakehead::Int, snakehead::NoneType, s
     // L25: try (finally): the body, to its next yield (false when it ends)
     bool body_3(snakehead::Int& out);
 
-    // L25: finally: (when a fault unwinds the try)
+    // L25: finally: (when a jump unwinds the try)
     void finally_3();
 
     // The next value into `out`, or false when the generator is finished.
-    // It is marked finished while it runs: a fault leaves it so.
+    // It is marked finished while it runs: an error leaves it so.
     bool next(snakehead::Int& out) override;
 
     void trace_fields(snakehead::Tracer& t) const;
@@ -92,7 +93,7 @@ struct middle final : snakehead::Generator<snakehead::Int, snakehead::NoneType, 
     // L34: try (finally): the body, to its next yield (false when it ends)
     bool body_1(snakehead::Int& out);
 
-    // L34: finally: (when a fault unwinds the try)
+    // L34: finally: (when a jump unwinds the try)
     void finally_1();
 
     // L35: for: the body, to its next yield (false when it ends)
@@ -102,7 +103,7 @@ struct middle final : snakehead::Generator<snakehead::Int, snakehead::NoneType, 
     bool body_3(snakehead::Int& out);
 
     // The next value into `out`, or false when the generator is finished.
-    // It is marked finished while it runs: a fault leaves it so.
+    // It is marked finished while it runs: an error leaves it so.
     bool next(snakehead::Int& out) override;
 
     void trace_fields(snakehead::Tracer& t) const;

@@ -11,6 +11,7 @@
 module;
 
 #include <cstdint>
+#include "snakehead/check.hpp"
 
 module jobs_ordered;
 
@@ -53,11 +54,12 @@ snakehead::list<snakehead::Int> count(snakehead::str name, snakehead::Int n)
 // L24: def check(n: int) -> int:
 snakehead::Int check(snakehead::Int n)
 {
+    static constexpr snakehead::Function fn_{"check", "jobs_ordered.py", 24};
+    SNK_FRAME(snakehead::Int);
     snakehead::print("check", n);
     if (n % 2 == 1) {
         // L27: raise Odd(n)
-        snakehead::raise(snakehead::init(snakehead::make<Odd>(), n));
-        return 0;
+        SNK_RAISE(snakehead::init(snakehead::make<Odd>(), n), 27);
     }
     return snakehead::floordiv(n, snakehead::Int(2));
 }
@@ -65,6 +67,8 @@ snakehead::Int check(snakehead::Int n)
 // L31: def main() -> None:
 void main()
 {
+    static constexpr snakehead::Function fn_{"main", "jobs_ordered.py", 31};
+    SNK_FRAME(void);
     snakehead::print_with(" ", ": ", "main");
     snakehead::Job<snakehead::list<snakehead::Int>>* a = snakehead::submit_job(+[](snakehead::str a0, snakehead::Int a1) -> snakehead::list<snakehead::Int> { return ::jobs_ordered::count(a0, a1); },
                                                                                "a", 3);
@@ -93,31 +97,27 @@ void main()
     while (generator_1->next(c)) {
         snakehead::try_(
             [&] {
+                SNK_FRAME(void);
                 // L40: print("half", c.result())
                 snakehead::Int tmp_1 = c->result();
-                if (snakehead::raised())
-                    return;
+                SNK_CHECK(40);
                 snakehead::print("half", tmp_1);
             },
             snakehead::except<Odd>([&](Odd* err) {
                 snakehead::print("odd", err->n);
             }));
-        if (snakehead::raised())
-            return;
+        SNK_PASS
     }
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(38);
     for (snakehead::Job<snakehead::list<snakehead::Int>>* b : bs) {
         // L44: print(sum(b.result()))
         snakehead::list<snakehead::Int> tmp_2 = b->result();
-        if (snakehead::raised())
-            return;
+        SNK_CHECK(44);
         snakehead::print(snakehead::list_sum(tmp_2));
     }
     // L45: print(a.result())
     snakehead::list<snakehead::Int> tmp_3 = a->result();
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(45);
     snakehead::print(tmp_3);
 }
 

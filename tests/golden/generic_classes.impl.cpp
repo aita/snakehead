@@ -11,6 +11,7 @@
 module;
 
 #include <utility>
+#include "snakehead/check.hpp"
 
 module generic_classes;
 
@@ -76,6 +77,8 @@ void lambda_closure_70_12::trace_fields(snakehead::Tracer&) const {}
 // L67: def main() -> None:
 void main()
 {
+    static constexpr snakehead::Function fn_{"main", "generic_classes.py", 67};
+    SNK_FRAME(void);
     snakehead::stack<Box<snakehead::Int>> box_obj;
     snakehead::stack<Box<snakehead::str>> box_obj_1;
     snakehead::stack<Box<Unit*>> box_obj_2;
@@ -104,15 +107,13 @@ void main()
     // L83: print(st.size(), st.pop(), st.size())
     snakehead::Int size_1 = st->size();
     double pop_1 = st->pop();
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(83);
     snakehead::print(size_1, pop_1, st->size());
     Stack<snakehead::Int>* ints = ::generic_classes::fill<snakehead::Int>(snakehead::init(snakehead::make<Stack<snakehead::Int>>()),
                                                                           snakehead::list<snakehead::Int>{1, 2, 3});
     // L85: print(ints.pop(), ints.items)
     snakehead::Int pop_2 = ints->pop();
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(85);
     snakehead::print(pop_2, ints->items);
     Pair<snakehead::str, snakehead::Int>* p = snakehead::init(pair_obj.make(), "a", 1, 0);
     Pair<snakehead::str, snakehead::list<snakehead::Int>>* q = snakehead::init(pair_obj_1.make(),
@@ -127,8 +128,7 @@ void main()
     Stack<snakehead::str>* empty = snakehead::init(stack_obj_1.make());
     // L94: print(empty.pop())
     snakehead::str pop_3 = empty->pop();
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(94);
     snakehead::print(pop_3);
 }
 

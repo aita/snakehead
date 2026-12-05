@@ -13,6 +13,7 @@ module;
 
 #include <cstdint>
 #include <utility>
+#include "snakehead/check.hpp"
 
 module generator_generic;
 
@@ -53,7 +54,7 @@ const snakehead::Descriptor Point::descriptor{"Point", nullptr, &Point::gc_type,
 again::again(snakehead::list<snakehead::Int> xs) : xs(xs) {}
 
 // The next value into `out`, or false when the generator is finished.
-// It is marked finished while it runs: a fault leaves it so.
+// It is marked finished while it runs: an error leaves it so.
 bool again::next(snakehead::Int& out)
 {
     const int __snk_resume = state;
@@ -104,6 +105,8 @@ const snakehead::Descriptor again::descriptor{"again", nullptr, &again::gc_type,
 // L60: def main() -> None:
 void main()
 {
+    static constexpr snakehead::Function fn_{"main", "generator_generic.py", 60};
+    SNK_FRAME(void);
     snakehead::Int n;
     ::generator_generic::each<snakehead::Int>* each_1 = snakehead::make<::generator_generic::each<snakehead::Int>>(snakehead::list<snakehead::Int>{1,
                                                                                                                                                    2,
@@ -132,8 +135,7 @@ void main()
     while (again_1->next(v)) {
         snakehead::print("again", v);
     }
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(67);
     snakehead::Int t;
     ::generator_generic::tagged<snakehead::Int>* tagged_1 = snakehead::make<::generator_generic::tagged<snakehead::Int>>(snakehead::list<snakehead::Int>{7,
                                                                                                                                                          8,
@@ -158,8 +160,7 @@ void main()
         auto [k, v2] = __snk_item73_8;
         snakehead::print(k, v2);
     }
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(73);
     snakehead::str w;
     // L75: for w in Bag(["p", "q"]).twice(2):
     //          print("bag", w)
@@ -174,34 +175,27 @@ void main()
         snakehead::finally([&] {
             snakehead::close_generator(generator_1);
         }));
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(75);
     Bag<snakehead::Int>* bag = snakehead::init(snakehead::make<Bag<snakehead::Int>>(),
                                                snakehead::list<snakehead::Int>{1, 2});
     snakehead::Iterator<snakehead::Int>* it = bag->each();
     // L79: print("bag next", next(it), next(it), next(it, 0))
     snakehead::Int tmp_1 = snakehead::next_or_stop(it);
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(79);
     snakehead::Int tmp_2 = snakehead::next_or_stop(it);
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(79);
     snakehead::Int tmp_3 = snakehead::next_or(it, 0);
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(79);
     snakehead::print("bag next", tmp_1, tmp_2, tmp_3);
     snakehead::Iterator<snakehead::Int>* g = snakehead::make<::generator_generic::each<snakehead::Int>>(snakehead::list<snakehead::Int>{10,
                                                                                                                                         20});
     // L81: print(next(g), next(g), next(g, -1))
     snakehead::Int tmp_4 = snakehead::next_or_stop(g);
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(81);
     snakehead::Int tmp_5 = snakehead::next_or_stop(g);
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(81);
     snakehead::Int tmp_6 = snakehead::next_or(g, -1);
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(81);
     snakehead::print(tmp_4, tmp_5, tmp_6);
 }
 

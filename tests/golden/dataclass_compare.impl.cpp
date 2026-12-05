@@ -14,6 +14,7 @@ module;
 #include <cstdint>
 #include <string>
 #include <variant>
+#include "snakehead/check.hpp"
 
 module dataclass_compare;
 
@@ -409,6 +410,8 @@ const snakehead::Descriptor Group::descriptor{"Group", nullptr, &Group::gc_type,
 // L71: def main() -> None:
 void main()
 {
+    static constexpr snakehead::Function fn_{"main", "dataclass_compare.py", 71};
+    SNK_FRAME(void);
     snakehead::stack<Tag> tag_obj;
     snakehead::stack<Tag> tag_obj_1;
     snakehead::stack<Tag> tag_obj_2;
@@ -462,8 +465,7 @@ void main()
                      r1->le_(r1));
     Stamp s1{1, 0.5};
     double nan = snakehead::parse_float("nan");
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(95);
     snakehead::print(s1.lt_(Stamp{1, 0.75}), s1.ge_(Stamp{0, 9.0}), Stamp{1, nan}.lt_(s1),
                      Stamp{1, nan}.gt_(s1), Stamp{1, nan}.le_(s1));
     Handle* h1 = snakehead::init(snakehead::make<Handle>(), 1);

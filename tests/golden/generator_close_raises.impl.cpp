@@ -7,6 +7,10 @@
 // A generator whose finally raises while a loop that let go of it closes it: CPython
 // reports the exception as ignored and goes on, and so does snakehead; an exception leaving the
 // loop stays the one that propagates.
+module;
+
+#include "snakehead/check.hpp"
+
 module generator_close_raises;
 
 import snakehead;
@@ -67,7 +71,7 @@ bool fragile::body_1(snakehead::Int& out)
     return false;
 }
 
-// L16: finally: (when a fault unwinds the try)
+// L16: finally: (when a jump unwinds the try)
 void fragile::finally_1()
 {
     snakehead::print("fragile finally");
@@ -77,7 +81,7 @@ void fragile::finally_1()
 }
 
 // The next value into `out`, or false when the generator is finished.
-// It is marked finished while it runs: a fault leaves it so.
+// It is marked finished while it runs: an error leaves it so.
 bool fragile::next(snakehead::Int& out)
 {
     const int __snk_resume = state;
@@ -117,44 +121,47 @@ const snakehead::Descriptor fragile::descriptor{"fragile", nullptr, &fragile::gc
 // L24: def main() -> None:
 void main()
 {
+    static constexpr snakehead::Function fn_{"main", "generator_close_raises.py", 24};
+    SNK_FRAME(void);
     snakehead::Int n;
     ::generator_close_raises::fragile* fragile_1 = snakehead::make<::generator_close_raises::fragile>();
     snakehead::try_(
         [&] {
+            SNK_FRAME(void);
             while (fragile_1->next(n)) {
                 snakehead::print(n);
                 break;
             }
+            SNK_CHECK(25);
         },
         snakehead::finally([&] {
             snakehead::close_generator(fragile_1);
         }));
-    if (snakehead::raised())
-        return;
+    SNK_PASS
     snakehead::print("went on");
     snakehead::try_(
         [&] {
+            SNK_FRAME(void);
             ::generator_close_raises::fragile* fragile_2 = snakehead::make<::generator_close_raises::fragile>();
             snakehead::try_(
                 [&] {
+                    SNK_FRAME(void);
                     while (fragile_2->next(n)) {
                         snakehead::print(n);
                         // L32: raise Stop()
-                        snakehead::raise(snakehead::make<Stop>());
-                        return;
+                        SNK_RAISE(snakehead::make<Stop>(), 32);
                     }
+                    SNK_CHECK(30);
                 },
                 snakehead::finally([&] {
                     snakehead::close_generator(fragile_2);
                 }));
-            if (snakehead::raised())
-                return;
+            SNK_PASS
         },
         snakehead::except<Stop>([&](Stop*) {
             snakehead::print("stop, not oops");
         }));
-    if (snakehead::raised())
-        return;
+    SNK_PASS
 }
 
 }  // namespace generator_close_raises

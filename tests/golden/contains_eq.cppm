@@ -6,6 +6,10 @@
 //
 // `in`, index(), count() and remove() on a list of objects call each element's __eq__ in
 // order, as CPython does: the element's own first, the same object without a call.
+module;
+
+#include "snakehead/check.hpp"
+
 export module contains_eq;
 
 import snakehead;

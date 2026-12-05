@@ -10,6 +10,7 @@ module;
 
 #include <cstdint>
 #include <variant>
+#include "snakehead/check.hpp"
 
 module std_time;
 
@@ -21,16 +22,16 @@ namespace std_time {
 // L8: def main() -> None:
 void main()
 {
+    static constexpr snakehead::Function fn_{"main", "std_time.py", 8};
+    SNK_FRAME(void);
     double a = snakehead::time::perf_counter();
     snakehead::Int b = snakehead::time::perf_counter_ns();
     double m = snakehead::time::perf_counter();
     snakehead::Int n = snakehead::time::perf_counter_ns();
     snakehead::time::sleep(std::variant<double, snakehead::Int>{std::in_place_index<0>, 0.02});
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(13);
     snakehead::time::sleep(std::variant<double, snakehead::Int>{std::in_place_index<1>, 0});
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(14);
     // L15: print(perf_counter() - a >= 0.015, time.perf_counter_ns() - b >= 15_000_000)
     bool tmp_1 = snakehead::time::perf_counter() - a >= 0.015;
     bool tmp_2 = snakehead::time::perf_counter_ns() - b >= 15000000;

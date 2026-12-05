@@ -25,7 +25,7 @@ let raises_call (x : expr) = match x.e with Call (c, _, _) -> An.callee_raises c
 
 (* Python reads the target before it evaluates the value: read it first where
    the value could change it (it writes the heap) or where reading the target can
-   fault after the value has had effects. *)
+   error after the value has had effects. *)
 let aug_reorder (target_h : expr) (x : expr) =
   let level = An.expr_level x in
   (level = An.Heap && not (An.stable target_h))
@@ -300,11 +300,16 @@ and lstmt_ fx sx (s : stmt) : C.stmt list =
       split pre ([ decl; w ] @ after)
     end else begin
       (* CPython closes a generator when the loop lets go of it (break, return,
-         an exception, a fault): a generator suspended inside a try then runs its
+         an exception, a jump): a generator suspended inside a try then runs its
          finally. The loop runs in a guard whose finally closes it (a no-op once
          the generator has finished). *)
       let inner = { in_lambda = true; crossed = false; loop = Some lp; guard_depth = sx.guard_depth + 1; in_tail = false } in
+      (* next() raising ends the loop: the test in the guard adds this frame's entry at the
+         for's line; SNK_PASS after the guard passes on what the body raised *)
       let w = loop inner in
+      let w_test = if fn.raises = [] then []
+        else if fx.framed then [ C.s (C.Test (C.TCheck s.sloc.line)) ]
+        else [ when_ raised (exit_stmt fx inner) ] in
       let has_return, _, _ = escapes b ~in_loop:true in
       let after =
         after_guard fx sx s
@@ -312,7 +317,7 @@ and lstmt_ fx sx (s : stmt) : C.stmt list =
       in
       split pre
         ([ decl;
-           C.s ~src:s.id (C.TryGuard ([ w ], [], None, Some [ C.s (C.ExprS (C.Call (C.Id "snakehead::close_generator", [ C.Id gv ]))) ])) ]
+           C.s ~src:s.id (C.TryGuard (w :: w_test, [], None, Some [ C.s (C.ExprS (C.Call (C.Id "snakehead::close_generator", [ C.Id gv ]))) ])) ]
          @ after)
     end
   | Return x -> lreturn fx sx s x split
@@ -334,17 +339,24 @@ and lstmt_ fx sx (s : stmt) : C.stmt list =
       | None, Some v -> ([], C.Id (var_id v))
       | None, None -> assert false
     in
-    comment () :: mark (pre @ (C.s (C.ExprS (C.Call (C.Id "snakehead::raise", [ ce ])))) :: exit_stmt fx sx)
+    (* raise X: SNK_RAISE, which adds this frame's traceback entry; a bare raise (x = None)
+       re-raises what the clause took, whose traceback has this frame's entry already: SNK_PASS *)
+    let raise_ = C.s (C.ExprS (C.Call (C.Id "snakehead::raise", [ ce ]))) in
+    let exit = match x with
+      | _ when not fx.framed -> raise_ :: exit_stmt fx sx
+      | Some _ -> [ C.s (C.Test (C.TRaise (ce, s.sloc.line))) ]
+      | None -> [ raise_; C.s (C.Test C.TPass) ] in
+    comment () :: mark (pre @ exit)
   | Yield (x, v) -> (
     let pre, cx = if x.ty = TNone then ([], C.Id "snakehead::NoneType{}") else lexpr fx sx x in
     match fx.gen with
     | None ->
-      (* a finally with a yield run by a fault's cleanup (finally_k): it goes on to its
-         end without suspending, since a fault cannot be held at a yield *)
+      (* a finally with a yield run by a jump's cleanup (finally_k): it goes on to its
+         end without suspending, since a jump cannot be held at a yield *)
       let keep = match x.e with
         | Local _ | Int _ | Float _ | Bool _ | Str _ | None_ | Const _ -> []
         | _ -> [ C.s (C.ExprS (C.Call (C.Id "static_cast<void>", [ cx ]))) ] in
-      C.s (C.Comment (stmt_comment fx.src s.sloc @ [ "(a fault is unwinding: not suspended here)" ])) :: mark (pre @ keep)
+      C.s (C.Comment (stmt_comment fx.src s.sloc @ [ "(a jump is unwinding: not suspended here)" ])) :: mark (pre @ keep)
     | Some g ->
       g.next_state <- g.next_state + 1;
       let k = g.next_state in
@@ -363,7 +375,7 @@ and lstmt_ fx sx (s : stmt) : C.stmt list =
     (* a host awaitable: suspended on it (the task's wait) until it is ready, then its error
        raised or its result read *)
     match fx.gen with
-    | None -> fault_stop fx sx s x
+    | None -> unwind_stop fx sx s x
     | Some g ->
     let pre, cx = lexpr fx sx x in
     let w = fresh fx "awaiting" in
@@ -473,7 +485,7 @@ and lfor_range fx sx (s : stmt) v start stop step b =
   let cmp = if step > 0L then "<" else ">" in
   (* a step other than 1 or -1 could carry the counter past the 64-bit range when
      the stop is near it: plain `i += step` where the stop is known to be far from
-     it (a constant, a length), a checked step (an overflow fault, as for any int)
+     it (a constant, a length), a checked step (an overflow error, as for any int)
      elsewhere *)
   let far =
     match (stop.e, Semantic.Check.const_value stop) with
@@ -611,7 +623,9 @@ and lguard fx sx (s : stmt) =
       let body = into_global @ body_of b in
       (* __exit__ suppressing what a finally raised cancels the jump the finally interrupted *)
       let suppressed = if exit_.msig.ret = TBool && not is_tail then cancel_jumps fx sx b else [] in
-      (C.s ~src:s.id (C.WithGuard (cm, t, name, body, suppressed)), pre)
+      (* the frame's entry, at the with's line, for an exception __enter__ or __exit__ raises *)
+      let at = if fx.framed && Semantic.Effects.stmt_raises s <> [] then s.sloc.line else 0 in
+      (C.s ~src:s.id (C.WithGuard (cm, t, name, body, suppressed, at)), pre)
     | _ -> assert false
   in
   let after = ref (after_guard fx sx s) in

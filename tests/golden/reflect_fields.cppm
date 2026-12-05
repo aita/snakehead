@@ -14,6 +14,7 @@ module;
 #include <cstdint>
 #include <string>
 #include <variant>
+#include "snakehead/check.hpp"
 
 export module reflect_fields;
 
@@ -44,7 +45,7 @@ inline snakehead::Int enum_value_(Team c)
     return values[static_cast<int>(c)];
 }
 
-// Team(value): the member's position, -1 for none (then the caller faults: ValueError)
+// Team(value): the member's position, -1 for none (then the caller raises ValueError)
 inline int enum_index_(Team, snakehead::Int value)
 {
     for (Team c : enum_members_(Team{}))
@@ -53,7 +54,7 @@ inline int enum_index_(Team, snakehead::Int value)
     return -1;
 }
 
-// the fault's message (not inlined: the fault is then reported at the caller's line; the
+// the error's message (not inlined: the error is then reported at the caller's line; the
 // caller's line number, unused, keeps two calls from being merged)
 [[gnu::noinline]] inline const char* enum_missing_(Team, snakehead::Int value, int)
 {
@@ -62,7 +63,7 @@ inline int enum_index_(Team, snakehead::Int value)
     return message.c_str();
 }
 
-// Team[name]: the member's position, -1 for none (then the caller faults: KeyError)
+// Team[name]: the member's position, -1 for none (then the caller raises KeyError)
 inline int enum_name_index_(Team, const snakehead::str& name)
 {
     for (Team c : enum_members_(Team{}))

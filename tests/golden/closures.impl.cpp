@@ -8,6 +8,10 @@
 // functions as values; Callable parameters, results, locals, list elements and fields; a
 // closure made inside a closure. The last call indexes past the end of a captured list
 // (IndexError).
+module;
+
+#include "snakehead/check.hpp"
+
 module closures;
 
 import snakehead;
@@ -162,12 +166,13 @@ snakehead::Int double_(snakehead::Int x)
 snakehead::list<snakehead::Int> apply_all(snakehead::list<snakehead::fn<snakehead::Int(snakehead::Int)>> fs,
                                           snakehead::Int x)
 {
+    static constexpr snakehead::Function fn_{"apply_all", "closures.py", 20};
+    SNK_FRAME(snakehead::list<snakehead::Int>);
     snakehead::list<snakehead::Int> out_;
     for (snakehead::fn<snakehead::Int(snakehead::Int)> f : fs) {
         // L23: out.append(f(x))
         snakehead::Int result_1 = f(x);
-        if (snakehead::raised())
-            return {};
+        SNK_CHECK(23);
         out_.append(result_1);
     }
     return out_;
@@ -208,13 +213,13 @@ snakehead::fn<double(double)> make_scaler(double k)
 
 snakehead::Int lambda_closure_38_11::operator()(snakehead::Int x)
 {
+    static constexpr snakehead::Function fn_{"<lambda>", "closures.py", 38};
+    SNK_FRAME(snakehead::Int);
     // L38: g(f(x))
     snakehead::Int result_1 = f(x);
-    if (snakehead::raised())
-        return 0;
+    SNK_CHECK(38);
     snakehead::Int result_2 = g(result_1);
-    if (snakehead::raised())
-        return 0;
+    SNK_CHECK(38);
     return result_2;
 }
 
@@ -256,11 +261,12 @@ void inner_closure_53_8::trace_fields(snakehead::Tracer& t) const
 
 snakehead::str text_closure_52_4::operator()(snakehead::Int i)
 {
+    static constexpr snakehead::Function fn_{"text", "closures.py", 52};
+    SNK_FRAME(snakehead::str);
     snakehead::fn<snakehead::str(snakehead::Int)> inner = inner_closure_53_8{sep, prefix};
     // L55: return inner(i * 10)
     snakehead::str result_1 = inner(i * 10);
-    if (snakehead::raised())
-        return {};
+    SNK_CHECK(55);
     return result_1;
 }
 
@@ -344,24 +350,23 @@ void lambda_closure_119_30::trace_fields(snakehead::Tracer&) const {}
 // L101: def main() -> None:
 void main()
 {
+    static constexpr snakehead::Function fn_{"main", "closures.py", 101};
+    SNK_FRAME(void);
     snakehead::stack<Button> button_obj;
     snakehead::stack<Button> button_obj_1;
     snakehead::fn<snakehead::Int(snakehead::Int)> add5 = ::closures::make_adder(5);
     // L103: print(add5(1), make_adder(-2)(10))
     snakehead::Int result_1 = add5(snakehead::Int(1));
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(103);
     snakehead::Int result_2 = ::closures::make_adder(-2)(snakehead::Int(10));
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(103);
     snakehead::print(result_1, result_2);
     // L104: print(apply_all([double, add5, lambda x: x - 1], 7))
     snakehead::fn<snakehead::Int(snakehead::Int)> tmp_1 = ::closures::double_;
     snakehead::fn<snakehead::Int(snakehead::Int)> tmp_2 = lambda_closure_104_35{};
     snakehead::list<snakehead::Int> apply_all_1 = ::closures::apply_all(snakehead::list<snakehead::fn<snakehead::Int(snakehead::Int)>>{tmp_1, add5, tmp_2},
                                                                         7);
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(104);
     snakehead::print(apply_all_1);
     snakehead::fn<double(double)> half = ::closures::make_scaler(0.5);
     snakehead::print(half(3.0));
@@ -369,11 +374,9 @@ void main()
                                                                              add5);
     // L108: print(both(4), compose(add5, double)(4))
     snakehead::Int result_3 = both(snakehead::Int(4));
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(108);
     snakehead::Int result_4 = ::closures::compose(add5, ::closures::double_)(snakehead::Int(4));
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(108);
     snakehead::print(result_3, result_4);
     snakehead::list<Item*> items{snakehead::init(snakehead::make<Item>(), "apple", 120),
                                  snakehead::init(snakehead::make<Item>(), "pear", 80),
@@ -386,8 +389,7 @@ void main()
     snakehead::fn<snakehead::str(snakehead::Int)> t = ::closures::make_counter_text("row");
     // L113: print(t(3))
     snakehead::str result_5 = t(snakehead::Int(3));
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(113);
     snakehead::print(result_5);
     Button* b = snakehead::init(button_obj.make(), "ok", ::closures::say_hello);
     b->click();
@@ -397,22 +399,19 @@ void main()
     snakehead::fn<snakehead::Int(snakehead::Int)> f = lambda_closure_119_30{};
     // L120: print(f(9))
     snakehead::Int result_6 = f(snakehead::Int(9));
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(120);
     snakehead::print(result_6);
     Counter* c = snakehead::init(snakehead::make<Counter>(), 3);
     snakehead::fn<snakehead::Int(snakehead::Int)> add = c->adder();
     // L123: print(add(2))
     snakehead::Int result_7 = add(snakehead::Int(2));
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(123);
     snakehead::print(result_7);
     c->bump_all(snakehead::list<snakehead::Int>{1, 2});
     // L125: print(c.total, add(2), c.label()("n"))
     snakehead::Int tmp_3 = c->total;
     snakehead::Int result_8 = add(snakehead::Int(2));
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(125);
     snakehead::str tmp_4 = c->label()("n");
     snakehead::print(tmp_3, result_8, tmp_4);
     snakehead::fn<snakehead::Int(snakehead::Int)> get = ::closures::pick(snakehead::list<snakehead::Int>{1,
@@ -420,11 +419,9 @@ void main()
                                                                                                          3});
     // L127: print(get(0), get(len(sys.argv) + 5))
     snakehead::Int result_9 = get(snakehead::Int(0));
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(127);
     snakehead::Int result_10 = get(snakehead::len(snakehead::sys::argv) + 5);
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(127);
     snakehead::print(result_9, result_10);
 }
 

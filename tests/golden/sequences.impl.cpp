@@ -12,6 +12,7 @@ module;
 
 #include <cstdint>
 #include <utility>
+#include "snakehead/check.hpp"
 
 module sequences;
 
@@ -158,112 +159,86 @@ void lambda_closure_74_16::trace_fields(snakehead::Tracer& t) const
 // L25: def main() -> None:
 void main()
 {
+    static constexpr snakehead::Function fn_{"main", "sequences.py", 25};
+    SNK_FRAME(void);
     snakehead::list<snakehead::Int> xs{0, 1, 2, 3, 4, 5, 6, 7, 8, 9};
     // L27: print(xs[::2], xs[1::3], xs[::-1], xs[8:2:-2], xs[-3::-1], xs[:-3:-1], xs[100:0:-3])
     snakehead::list<snakehead::Int> tmp_1 = xs.slice(nullptr, nullptr, 2);
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(27);
     snakehead::list<snakehead::Int> tmp_2 = xs.slice(1, nullptr, 3);
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(27);
     snakehead::list<snakehead::Int> tmp_3 = xs.slice(nullptr, nullptr, -1);
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(27);
     snakehead::list<snakehead::Int> tmp_4 = xs.slice(8, 2, -2);
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(27);
     snakehead::list<snakehead::Int> tmp_5 = xs.slice(-3, nullptr, -1);
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(27);
     snakehead::list<snakehead::Int> tmp_6 = xs.slice(nullptr, -3, -1);
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(27);
     snakehead::list<snakehead::Int> tmp_7 = xs.slice(100, 0, -3);
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(27);
     snakehead::print(tmp_1, tmp_2, tmp_3, tmp_4, tmp_5, tmp_6, tmp_7);
     snakehead::Int n = -2;
     // L29: print(xs[::n], xs[2:8:n], xs[8:2:n])
     snakehead::list<snakehead::Int> tmp_8 = xs.slice(nullptr, nullptr, n);
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(29);
     snakehead::list<snakehead::Int> tmp_9 = xs.slice(2, 8, n);
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(29);
     snakehead::list<snakehead::Int> tmp_10 = xs.slice(8, 2, n);
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(29);
     snakehead::print(tmp_8, tmp_9, tmp_10);
     snakehead::str s = "héllo wörld";
     // L31: print(s[::2], s[::-1], s[1:9:3], "abcdef"[::-2], s[3:5:1], ""[::-1])
     snakehead::str tmp_11 = s.slice(nullptr, nullptr, 2);
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(31);
     snakehead::str tmp_12 = s.slice(nullptr, nullptr, -1);
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(31);
     snakehead::str tmp_13 = s.slice(1, 9, 3);
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(31);
     snakehead::str tmp_14 = snakehead::str("abcdef").slice(nullptr, nullptr, -2);
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(31);
     snakehead::str tmp_15 = s.slice(3, 5, 1);
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(31);
     snakehead::str tmp_16 = snakehead::str("").slice(nullptr, nullptr, -1);
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(31);
     snakehead::print(tmp_11, tmp_12, tmp_13, tmp_14, tmp_15, tmp_16);
     snakehead::list<snakehead::Int> ys = xs.copy();
     ys.set_slice(2, 5, snakehead::list<snakehead::Int>{20, 30});
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(33);
     snakehead::print(ys);
     ys.set_slice(nullptr, nullptr, 3, snakehead::list<snakehead::Int>{-1, -2, -3});
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(35);
     snakehead::print(ys);
     ys.set_slice(1, 1, snakehead::list<snakehead::Int>{7, 7, 7});
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(37);
     snakehead::print(ys);
     ys.set_slice(nullptr, nullptr, ys);
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(39);
     ys.set_slice(5, 2, snakehead::list<snakehead::Int>{0});
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(40);
     snakehead::print(ys);
     ys.erase_slice(nullptr, nullptr, 2);
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(42);
     snakehead::print(ys);
     ys.erase_slice(1, 3);
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(44);
     ys.erase_slice(nullptr, nullptr, -3);
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(45);
     snakehead::print(ys);
     snakehead::list<snakehead::str> words{"pear", "fig", "banana", "kiwi", "apple"};
     words.sort_by(lambda_closure_48_19{}, false);
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(48);
     snakehead::print(words);
     words.sort_by(lambda_closure_50_19{}, true);
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(50);
     snakehead::print(words);
     // L52: print(sorted(words, key=by_len), sorted(words, reverse=True, key=lambda w: (len(w), w)), words)
     snakehead::list<snakehead::str> tmp_17 = snakehead::sorted_by(words, ::sequences::by_len,
                                                                   false);
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(52);
     snakehead::list<snakehead::str> tmp_18 = snakehead::sorted_by(words, lambda_closure_52_69{},
                                                                   true);
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(52);
     snakehead::print(tmp_17, tmp_18, words);
     snakehead::list<Unit*> units{snakehead::init(snakehead::make<Unit>(), "a", 5, 1.5),
                                  snakehead::init(snakehead::make<Unit>(), "b", 3, 2.5),
@@ -273,8 +248,7 @@ void main()
     snakehead::list<snakehead::str> __snk_comp_54_10;
     // L54: [u.name for u in sorted(units, key=lambda u: u.hp)])
     snakehead::list<Unit*> tmp_19 = snakehead::sorted_by(units, lambda_closure_54_45{}, false);
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(54);
     for (Unit* __snk_v_u_54_10 : tmp_19) {
         __snk_comp_54_10.append(__snk_v_u_54_10->name);
     }
@@ -283,59 +257,48 @@ void main()
     snakehead::list<snakehead::str> __snk_comp_55_10;
     // L55: [u.name for u in sorted(units, key=lambda u: u.speed, reverse=True)])
     snakehead::list<Unit*> tmp_20 = snakehead::sorted_by(units, lambda_closure_55_45{}, true);
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(55);
     for (Unit* __snk_v_u_55_10 : tmp_20) {
         __snk_comp_55_10.append(__snk_v_u_55_10->name);
     }
     snakehead::print(__snk_comp_55_10);
     // L56: print(max(units, key=score).name, min(units, key=lambda u: u.speed).name)
     Unit* tmp_21 = snakehead::list_max_by(units, ::sequences::score);
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(56);
     snakehead::str tmp_22 = tmp_21->name;
     Unit* tmp_23 = snakehead::list_min_by(units, lambda_closure_56_53{});
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(56);
     snakehead::str tmp_24 = tmp_23->name;
     snakehead::print(tmp_22, tmp_24);
     // L57: print(max(units, key=lambda u: u.hp).name, min(units, key=lambda u: u.hp).name)
     Unit* tmp_25 = snakehead::list_max_by(units, lambda_closure_57_25{});
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(57);
     snakehead::str tmp_26 = tmp_25->name;
     Unit* tmp_27 = snakehead::list_min_by(units, lambda_closure_57_62{});
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(57);
     snakehead::str tmp_28 = tmp_27->name;
     snakehead::print(tmp_26, tmp_28);
     snakehead::list<Unit*> empty;
     snakehead::list<snakehead::Int> noints;
     Unit* best = snakehead::list_max_by(empty, lambda_closure_60_26{}, nullptr);
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(60);
     // L61: print(best is None, max(empty, default=units[0], key=score).name)
     Unit* tmp_29 = snakehead::list_max_by(empty, ::sequences::score, units[0]);
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(61);
     snakehead::print(best == nullptr, tmp_29->name);
     // L62: print(min([3, 1, 2], default=0), max(noints, default=7), min(words, key=len), max("ab", "c", "de", key=len))
     snakehead::Int tmp_30 = snakehead::list_min_or(snakehead::list<snakehead::Int>{3, 1, 2}, 0);
     snakehead::Int tmp_31 = snakehead::list_max_or(noints, 7);
     snakehead::str tmp_32 = snakehead::list_min_by(words, lambda_closure_62_76{});
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(62);
     snakehead::str tmp_33 = snakehead::max_by(lambda_closure_62_107{}, "ab", "c", "de");
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(62);
     snakehead::print(tmp_30, tmp_31, tmp_32, tmp_33);
     // L63: print(max(3, 1, 2, key=lambda x: -x), min(2.5, 1.5, key=lambda v: v * v))
     snakehead::Int tmp_34 = snakehead::max_by(lambda_closure_63_27{}, 3, 1, 2);
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(63);
     double tmp_35 = snakehead::min_by(lambda_closure_63_60{}, 2.5, 1.5);
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(63);
     snakehead::print(tmp_34, tmp_35);
     snakehead::list<double> fs = snakehead::list<double>{0.1} * 10;
     snakehead::print(snakehead::list_fsum(fs, 0.0),
@@ -346,15 +309,12 @@ void main()
                      snakehead::list_fsum(snakehead::list<double>{-0.0}, -0.0));
     // L66: print(sum([1.5, float("inf"), 2.0], 0.0), sum([float("inf"), float("-inf")], 0.0), sum((x / 3 for x in range(10)), 0.0), sum([1, 2], 10))
     double tmp_36 = snakehead::parse_float("inf");
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(66);
     double tmp_37 = snakehead::list_fsum(snakehead::list<double>{1.5, tmp_36, 2.0}, 0.0);
     double tmp_38 = snakehead::parse_float("inf");
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(66);
     double tmp_39 = snakehead::parse_float("-inf");
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(66);
     double tmp_40 = snakehead::list_fsum(snakehead::list<double>{tmp_38, tmp_39}, 0.0);
     snakehead::list<double> __snk_comp_66_91;
     for (std::int64_t __snk_v_x_66_91 = 0; __snk_v_x_66_91 < 10; __snk_v_x_66_91++) {
@@ -378,13 +338,11 @@ void main()
     }
     snakehead::list<snakehead::Int> zs{5, 3};
     zs.sort_by(lambda_closure_74_16{zs}, false);
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(74);
     snakehead::print(zs);
     if (snakehead::len(snakehead::sys::argv) > 0) {
         zs.set_slice(nullptr, nullptr, 2, snakehead::list<snakehead::Int>{1, 2});
-        if (snakehead::raised())
-            return;
+        SNK_CHECK(77);
     }
 }
 

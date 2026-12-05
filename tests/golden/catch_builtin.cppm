@@ -8,6 +8,10 @@
 // `except KeyError`, a tuple of classes, a bare except, `except Exception` around code whose
 // operations raise, the built-in classes raised with arguments, and a fault's exception through a
 // finally and a with.
+module;
+
+#include "snakehead/check.hpp"
+
 export module catch_builtin;
 
 import snakehead;

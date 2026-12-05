@@ -8,6 +8,10 @@
 // `except KeyError`, a tuple of classes, a bare except, `except Exception` around code whose
 // operations raise, the built-in classes raised with arguments, and a fault's exception through a
 // finally and a with.
+module;
+
+#include "snakehead/check.hpp"
+
 module catch_builtin;
 
 import snakehead;
@@ -84,13 +88,14 @@ snakehead::Int element(snakehead::list<snakehead::Int> xs, snakehead::Int i)
 // L38: def nested(xs: list[int], i: int) -> int:
 snakehead::Int nested(snakehead::list<snakehead::Int> xs, snakehead::Int i)
 {
+    static constexpr snakehead::Function fn_{"nested", "catch_builtin.py", 38};
     snakehead::Int result = 0;
     snakehead::try_(
         [&] {
+            SNK_FRAME(void);
             // L41: return element(xs, i) * 2
             snakehead::Int element_1 = ::catch_builtin::element(xs, i);
-            if (snakehead::raised())
-                return;
+            SNK_CHECK(41);
             result = element_1 * 2;
         },
         snakehead::except<snakehead::IndexError>([&](snakehead::IndexError*) {
@@ -155,13 +160,14 @@ snakehead::str anything(snakehead::list<snakehead::Int> xs)
 // L70: def broad(s: str) -> int:
 snakehead::Int broad(snakehead::str s)
 {
+    static constexpr snakehead::Function fn_{"broad", "catch_builtin.py", 70};
     snakehead::Int result = 0;
     snakehead::try_(
         [&] {
+            SNK_FRAME(void);
             // L72: return int(s)
             snakehead::Int tmp_1 = snakehead::parse_int(s);
-            if (snakehead::raised())
-                return;
+            SNK_CHECK(72);
             result = tmp_1;
         },
         snakehead::except<snakehead::Exception>([&](snakehead::Exception*) {
@@ -174,16 +180,16 @@ snakehead::Int broad(snakehead::str s)
 // L77: def check(n: int) -> int:
 snakehead::Int check(snakehead::Int n)
 {
+    static constexpr snakehead::Function fn_{"check", "catch_builtin.py", 77};
+    SNK_FRAME(snakehead::Int);
     if (n < 0) {
         // L79: raise ValueError("negative", n)
-        snakehead::raise(snakehead::exception_with<snakehead::ValueError>(snakehead::box(snakehead::str("negative")),
-                                                                          snakehead::box(n)));
-        return 0;
+        SNK_RAISE(snakehead::exception_with<snakehead::ValueError>(snakehead::box(snakehead::str("negative")), snakehead::box(n)),
+                  79);
     }
     if (n == 0) {
         // L81: raise Codes()
-        snakehead::raise(snakehead::make<Codes>());
-        return 0;
+        SNK_RAISE(snakehead::make<Codes>(), 81);
     }
     return n;
 }
@@ -191,13 +197,14 @@ snakehead::Int check(snakehead::Int n)
 // L85: def checked(n: int) -> str:
 snakehead::str checked(snakehead::Int n)
 {
+    static constexpr snakehead::Function fn_{"checked", "catch_builtin.py", 85};
     snakehead::str result = {};
     snakehead::try_(
         [&] {
+            SNK_FRAME(void);
             // L87: return str(check(n))
             snakehead::Int check_1 = ::catch_builtin::check(n);
-            if (snakehead::raised())
-                return;
+            SNK_CHECK(87);
             result = snakehead::to_str(check_1);
         },
         snakehead::except<Codes>([&](Codes*) {
@@ -213,10 +220,12 @@ snakehead::str checked(snakehead::Int n)
 // L94: def cleanup(xs: list[int]) -> int:
 snakehead::Int cleanup(snakehead::list<snakehead::Int> xs)
 {
+    static constexpr snakehead::Function fn_{"cleanup", "catch_builtin.py", 94};
     snakehead::Int result = 0;
     bool returning = false;
     snakehead::try_(
         [&] {
+            SNK_FRAME(void);
             snakehead::try_(
                 [&] {
                     result = xs[5];
@@ -225,8 +234,7 @@ snakehead::Int cleanup(snakehead::list<snakehead::Int> xs)
                 snakehead::finally([&] {
                     snakehead::print("finally ran");
                 }));
-            if (snakehead::raised())
-                return;
+            SNK_PASS
             if (returning)
                 return;
         },
@@ -240,20 +248,21 @@ snakehead::Int cleanup(snakehead::list<snakehead::Int> xs)
 // L104: def managed(xs: list[int], swallow: bool) -> int:
 snakehead::Int managed(snakehead::list<snakehead::Int> xs, bool swallow)
 {
+    static constexpr snakehead::Function fn_{"managed", "catch_builtin.py", 104};
     snakehead::Int result = 0;
     bool returning = false;
     snakehead::try_(
         [&] {
-            if (snakehead::with_(snakehead::init(snakehead::make<Manager>(), "m",
-                                                 swallow), [&](Manager*) {
+            SNK_FRAME(void);
+            if (snakehead::with_(snk_fn_, 106, snakehead::init(snakehead::make<Manager>(), "m",
+                                                               swallow), [&](Manager*) {
                 snakehead::print("inside");
                 result = xs[7];
                 returning = true;
             })) {
                 returning = false;
             }
-            if (snakehead::raised())
-                return;
+            SNK_PASS
             if (returning)
                 return;
         },
@@ -271,10 +280,12 @@ snakehead::Int managed(snakehead::list<snakehead::Int> xs, bool swallow)
 // L114: def outer_catches(d: dict[str, int]) -> int:
 snakehead::Int outer_catches(snakehead::dict<snakehead::str, snakehead::Int> d)
 {
+    static constexpr snakehead::Function fn_{"outer_catches", "catch_builtin.py", 114};
     snakehead::Int result = 0;
     bool returning = false;
     snakehead::try_(
         [&] {
+            SNK_FRAME(void);
             snakehead::try_(
                 [&] {
                     result = d["missing"];
@@ -285,8 +296,7 @@ snakehead::Int outer_catches(snakehead::dict<snakehead::str, snakehead::Int> d)
                     result = -7;
                     returning = true;
                 }));
-            if (snakehead::raised())
-                return;
+            SNK_PASS
             if (returning)
                 return;
         },
@@ -300,14 +310,15 @@ snakehead::Int outer_catches(snakehead::dict<snakehead::str, snakehead::Int> d)
 // L124: def asserts(n: int) -> str:
 snakehead::str asserts(snakehead::Int n)
 {
+    static constexpr snakehead::Function fn_{"asserts", "catch_builtin.py", 124};
     snakehead::str result = {};
     snakehead::try_(
         [&] {
+            SNK_FRAME(void);
             if (!(n > 0)) {
                 snakehead::fault(snakehead::FaultKind::AssertionError,
                                  snakehead::assertion_text(snakehead::str("must be positive"), 126));
-                if (snakehead::raised())
-                    return;
+                SNK_CHECK(126);
             }
             result = "ok";
         },
@@ -321,6 +332,7 @@ snakehead::str asserts(snakehead::Int n)
 // L132: def main() -> None:
 void main()
 {
+    static constexpr snakehead::Function fn_{"main", "catch_builtin.py", 132};
     snakehead::dict<snakehead::str, snakehead::Int> d = snakehead::dict<snakehead::str, snakehead::Int>{{"a",
                                                                                                          1}};
     snakehead::list<snakehead::Int> xs{1, 2, 3};
@@ -361,8 +373,10 @@ void main()
     snakehead::print(asserts_1, asserts_2);
     snakehead::try_(
         [&] {
+            SNK_FRAME(void);
             // L148: raise KeyError("k")
-            snakehead::raise(snakehead::exception_with<snakehead::KeyError>(snakehead::box(snakehead::str("k"))));
+            SNK_RAISE(snakehead::exception_with<snakehead::KeyError>(snakehead::box(snakehead::str("k"))),
+                      148);
         },
         snakehead::except<snakehead::KeyError>([&](snakehead::KeyError*) {
             snakehead::print("raised KeyError caught");
@@ -370,8 +384,9 @@ void main()
     snakehead::onward_if_raised();
     snakehead::try_(
         [&] {
+            SNK_FRAME(void);
             // L152: raise RuntimeError
-            snakehead::raise(snakehead::exception_with<snakehead::RuntimeError>());
+            SNK_RAISE(snakehead::exception_with<snakehead::RuntimeError>(), 152);
         },
         snakehead::except<snakehead::RuntimeError>([&](snakehead::RuntimeError*) {
             snakehead::print("raised RuntimeError caught");

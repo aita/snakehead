@@ -12,6 +12,10 @@
 // - `x op= f()` where f writes x: the target is read first;
 // - a comparison chain evaluates its middle operand once;
 // - calls that can raise become a temporary and a check, also under `and`.
+module;
+
+#include "snakehead/check.hpp"
+
 module order;
 
 import snakehead;
@@ -71,10 +75,11 @@ snakehead::Int pair(snakehead::Int first, snakehead::Int second)
 // L34: def must(v: int) -> int:
 snakehead::Int must(snakehead::Int v)
 {
+    static constexpr snakehead::Function fn_{"must", "order.py", 34};
+    SNK_FRAME(snakehead::Int);
     if (v == 0) {
         // L36: raise Empty()
-        snakehead::raise(snakehead::make<Empty>());
-        return 0;
+        SNK_RAISE(snakehead::make<Empty>(), 36);
     }
     return v;
 }
@@ -82,6 +87,7 @@ snakehead::Int must(snakehead::Int v)
 // L40: def main() -> None:
 void main()
 {
+    static constexpr snakehead::Function fn_{"main", "order.py", 40};
     snakehead::stack<Counter> counter_obj;
     // L41: print(pair(trace("a", 1), trace("b", 2)))
     snakehead::Int first = ::order::trace("a", 1);
@@ -106,12 +112,12 @@ void main()
     snakehead::print(0 < tmp_1 && tmp_1 < 20, c->n);
     snakehead::try_(
         [&] {
+            SNK_FRAME(void);
             // L49: ok = trace("h", 1) > 0 and must(trace("i", 0)) > 0
             bool and_1 = ::order::trace("h", 1) > 0;
             if (and_1) {
                 snakehead::Int must_1 = ::order::must(::order::trace("i", 0));
-                if (snakehead::raised())
-                    return;
+                SNK_CHECK(49);
                 and_1 = must_1 > 0;
             }
             bool ok = and_1;

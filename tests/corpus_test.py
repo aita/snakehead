@@ -89,6 +89,9 @@ PROGRAMS = [
     # a freed object read through a pointer kept against the collector's contract: a build with
     # debug information poisons freed cells (tests/hosts/poison:)
     ("poison", "tests/hosts/poison/run.py", "tests/hosts/poison/poison.py", []),
+    # each exception's traceback entries, read by the driver and compared with CPython's
+    # traceback module (tests/hosts/tracebacks)
+    ("tracebacks", "tests/hosts/tracebacks/run.py", "tests/hosts/tracebacks/tracebacks.py", []),
 ]
 
 # the feature programs of the golden C++ (tests/cases), run without arguments

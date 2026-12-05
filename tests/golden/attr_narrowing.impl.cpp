@@ -14,6 +14,7 @@ module;
 #include <cstdint>
 #include <string>
 #include <variant>
+#include "snakehead/check.hpp"
 
 module attr_narrowing;
 
@@ -188,6 +189,8 @@ snakehead::Int Top::tag_length()
 // L75: def speed(self) -> int:
 snakehead::Int Top::speed()
 {
+    static constexpr snakehead::Function fn_{"speed", "attr_narrowing.py", 75};
+    SNK_FRAME(snakehead::Int);
     if (mode == "walk") {
         return ::attr_narrowing::walk_speed(mode);
     } else if (mode == "run") {
@@ -197,8 +200,7 @@ snakehead::Int Top::speed()
     } else {
         snakehead::fault(snakehead::FaultKind::AssertionError,
                          snakehead::assertion_text(snakehead::str("Expected code to be unreachable"), 83));
-        if (snakehead::raised())
-            return 0;
+        SNK_CHECK(83);
     }
 }
 
@@ -386,11 +388,12 @@ snakehead::Int one_constant(Top* t)
 // L185: def leaving_branch_runs_code(t: Top) -> str:
 snakehead::str leaving_branch_runs_code(Top* t)
 {
+    static constexpr snakehead::Function fn_{"leaving_branch_runs_code", "attr_narrowing.py", 185};
+    SNK_FRAME(snakehead::str);
     if (t->mode == "swim") {
         // L188: print("swimming", t.leaf_value())
         snakehead::Int leaf_value_1 = t->leaf_value();
-        if (snakehead::raised())
-            return {};
+        SNK_CHECK(188);
         snakehead::print("swimming", leaf_value_1);
         return "s";
     }
@@ -413,31 +416,27 @@ snakehead::Int elif_after_call(Top* t)
 // L204: def show(t: Top) -> None:
 void show(Top* t)
 {
+    static constexpr snakehead::Function fn_{"show", "attr_narrowing.py", 204};
+    SNK_FRAME(void);
     // L205: print(t.leaf_value(), t.leaf_or_zero(), t.radius(), t.tag_length())
     snakehead::Int leaf_value_1 = t->leaf_value();
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(205);
     snakehead::Int leaf_or_zero_1 = t->leaf_or_zero();
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(205);
     double radius_1 = t->radius();
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(205);
     snakehead::Int tag_length_1 = t->tag_length();
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(205);
     snakehead::print(leaf_value_1, leaf_or_zero_1, radius_1, tag_length_1);
     // L206: print(t.speed(), t.deep_speed(), t.gear_name(), t.not_swimming(), early(t), chained(t))
     snakehead::Int speed_1 = t->speed();
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(206);
     snakehead::Int deep_speed_1 = t->deep_speed();
     snakehead::str gear_name_1 = t->gear_name();
     snakehead::str not_swimming_1 = t->not_swimming();
     snakehead::str early_1 = ::attr_narrowing::early(t);
     snakehead::Int chained_1 = ::attr_narrowing::chained(t);
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(206);
     snakehead::print(speed_1, deep_speed_1, gear_name_1, not_swimming_1, early_1, chained_1);
     if (t->mid->leaf != nullptr) {
         snakehead::print("leaf", snakehead::not_none(t->mid->leaf)->v + 1);
@@ -447,57 +446,52 @@ void show(Top* t)
     snakehead::str gear_name_2 = t->gear_name();
     snakehead::Int through_union_1 = ::attr_narrowing::through_union(std::variant<Mid*,
                                                                      snakehead::Int>{std::in_place_index<0>, t->mid});
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(210);
     snakehead::Int through_union_2 = ::attr_narrowing::through_union(std::variant<Mid*,
                                                                      snakehead::Int>{std::in_place_index<1>, 5});
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(210);
     snakehead::print(gear_name_2, through_union_1, through_union_2);
 }
 
 // L213: def more(t: Top) -> None:
 void more(Top* t)
 {
+    static constexpr snakehead::Function fn_{"more", "attr_narrowing.py", 213};
+    SNK_FRAME(void);
     // L214: print(leaf_else(t), survives_plain_code(t, [1, 2]), one_constant(t))
     snakehead::Int leaf_else_1 = ::attr_narrowing::leaf_else(t);
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(214);
     snakehead::print(leaf_else_1,
                      ::attr_narrowing::survives_plain_code(t, snakehead::list<snakehead::Int>{1, 2}),
                      ::attr_narrowing::one_constant(t));
     // L215: print(leaving_branch_runs_code(t), elif_after_call(t), assigned_path(t))
     snakehead::str leaving_branch_runs_code_1 = ::attr_narrowing::leaving_branch_runs_code(t);
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(215);
     snakehead::Int elif_after_call_1 = ::attr_narrowing::elif_after_call(t);
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(215);
     snakehead::Int assigned_path_1 = ::attr_narrowing::assigned_path(t);
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(215);
     snakehead::print(leaving_branch_runs_code_1, elif_after_call_1, assigned_path_1);
 }
 
 // L218: def main() -> None:
 void main()
 {
+    static constexpr snakehead::Function fn_{"main", "attr_narrowing.py", 218};
+    SNK_FRAME(void);
     snakehead::stack<Cursor> cursor_obj;
     for (Top* t : snakehead::list<Top*>{snakehead::init(snakehead::make<Top>(), snakehead::init(snakehead::make<Leaf>(), 3), "walk"),
                                         snakehead::init(snakehead::make<Top>(), nullptr, "run"),
                                         snakehead::init(snakehead::make<Top>(), snakehead::init(snakehead::make<Leaf>(), 7), "swim")}) {
         ::attr_narrowing::show(t);
-        if (snakehead::raised())
-            return;
+        SNK_CHECK(220);
         ::attr_narrowing::more(t);
-        if (snakehead::raised())
-            return;
+        SNK_CHECK(221);
     }
     // L222: print(Cursor(Node(1, Node(2, Node(3, None)))).walk_to_end())
     snakehead::Int walk_to_end_1 = snakehead::init(cursor_obj.make(),
                                                    snakehead::init(snakehead::make<Node>(), 1, snakehead::init(snakehead::make<Node>(), 2, snakehead::init(snakehead::make<Node>(), 3, nullptr))))->walk_to_end();
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(222);
     snakehead::print(walk_to_end_1);
 }
 

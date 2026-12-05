@@ -16,6 +16,7 @@ module;
 
 #include <cstddef>
 #include <cstdint>
+#include "snakehead/check.hpp"
 
 export module super_init_skipped_class_default;
 

@@ -11,6 +11,7 @@
 module;
 
 #include <cstdint>
+#include "snakehead/check.hpp"
 
 export module super_calls;
 
@@ -90,7 +91,7 @@ struct Entity_parts final : snakehead::Generator<snakehead::str, snakehead::None
     explicit Entity_parts(Entity* self);
 
     // The next value into `out`, or false when the generator is finished.
-    // It is marked finished while it runs: a fault leaves it so.
+    // It is marked finished while it runs: an error leaves it so.
     bool next(snakehead::str& out) override;
 
     void trace_fields(snakehead::Tracer& t) const;
@@ -107,7 +108,7 @@ struct Mover_parts final : snakehead::Generator<snakehead::str, snakehead::NoneT
     explicit Mover_parts(Mover* self);
 
     // The next value into `out`, or false when the generator is finished.
-    // It is marked finished while it runs: a fault leaves it so.
+    // It is marked finished while it runs: an error leaves it so.
     bool next(snakehead::str& out) override;
 
     void trace_fields(snakehead::Tracer& t) const;

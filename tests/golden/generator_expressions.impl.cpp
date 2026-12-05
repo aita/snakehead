@@ -12,6 +12,7 @@
 module;
 
 #include <cstdint>
+#include "snakehead/check.hpp"
 
 module generator_expressions;
 
@@ -97,7 +98,7 @@ const snakehead::Descriptor Manager::descriptor{"Manager", nullptr, &Manager::gc
 summer::summer(Box* box) : box(box) {}
 
 // The next value into `out`, or false when the generator is finished.
-// It is marked finished while it runs: a fault leaves it so.
+// It is marked finished while it runs: an error leaves it so.
 bool summer::next(snakehead::Int& out)
 {
     const int __snk_resume = state;
@@ -317,7 +318,7 @@ const snakehead::Descriptor summer::descriptor{"summer", nullptr, &summer::gc_ty
 inner::inner(snakehead::Int n) : n(n) {}
 
 // The next value into `out`, or false when the generator is finished.
-// It is marked finished while it runs: a fault leaves it so.
+// It is marked finished while it runs: an error leaves it so.
 bool inner::next(snakehead::Int& out)
 {
     const int __snk_resume = state;
@@ -360,7 +361,7 @@ const snakehead::Descriptor inner::descriptor{"inner", nullptr, &inner::gc_type,
 outer::outer() {}
 
 // The next value into `out`, or false when the generator is finished.
-// It is marked finished while it runs: a fault leaves it so.
+// It is marked finished while it runs: an error leaves it so.
 bool outer::next(snakehead::Int& out)
 {
     const int __snk_resume = state;
@@ -452,7 +453,7 @@ bool with_raise::body_1(snakehead::str& out)
 }
 
 // The next value into `out`, or false when the generator is finished.
-// It is marked finished while it runs: a fault leaves it so.
+// It is marked finished while it runs: an error leaves it so.
 bool with_raise::next(snakehead::str& out)
 {
     const int __snk_resume = state;
@@ -514,7 +515,7 @@ const snakehead::Descriptor with_raise::descriptor{"with_raise", nullptr, &with_
 calls::calls(Box* box) : box(box) {}
 
 // The next value into `out`, or false when the generator is finished.
-// It is marked finished while it runs: a fault leaves it so.
+// It is marked finished while it runs: an error leaves it so.
 bool calls::next(snakehead::Int& out)
 {
     const int __snk_resume = state;
@@ -588,167 +589,144 @@ snakehead::str show(snakehead::Int a, snakehead::Int b, snakehead::Int c)
 // L102: def main() -> None:
 void main()
 {
+    static constexpr snakehead::Function fn_{"main", "generator_expressions.py", 102};
+    SNK_FRAME(void);
     Box* box = snakehead::init(snakehead::make<Box>());
     box->items.append(100);
     snakehead::Generator<snakehead::Int, snakehead::Int, snakehead::Int>* g = snakehead::make<::generator_expressions::summer>(box);
     // L106: print(next(g))
     snakehead::Int tmp_1 = snakehead::next_or_stop(g);
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(106);
     snakehead::print(tmp_1);
     // L107: print(g.send(4))
     snakehead::Int tmp_2 = snakehead::send(g, 4);
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(107);
     snakehead::print(tmp_2);
     box->n = 1;
     // L109: print(g.send(50))
     snakehead::Int tmp_3 = snakehead::send(g, 50);
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(109);
     snakehead::print(tmp_3);
     box->n = 2;
     // L111: print(g.send(60))
     snakehead::Int tmp_4 = snakehead::send(g, 60);
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(111);
     snakehead::print(tmp_4);
     box->n = 3;
     // L113: print(g.send(70))
     snakehead::Int tmp_5 = snakehead::send(g, 70);
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(113);
     snakehead::print(tmp_5);
     // L114: print(g.send(80))
     snakehead::Int tmp_6 = snakehead::send(g, 80);
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(114);
     snakehead::print(tmp_6);
     box->n = 40;
     // L116: print(g.send(5))
     snakehead::Int tmp_7 = snakehead::send(g, 5);
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(116);
     snakehead::print(tmp_7);
     box->n = 1000;
     // L118: print(g.send(3))
     snakehead::Int tmp_8 = snakehead::send(g, 3);
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(118);
     snakehead::print(tmp_8);
     box->items.store(0) = 500;
     // L120: print(g.send(9))
     snakehead::Int tmp_9 = snakehead::send(g, 9);
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(120);
     snakehead::print(tmp_9);
     // L121: print(g.send(7))
     snakehead::Int tmp_10 = snakehead::send(g, 7);
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(121);
     snakehead::print(tmp_10);
     // L122: print(g.send(2))
     snakehead::Int tmp_11 = snakehead::send(g, 2);
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(122);
     snakehead::print(tmp_11);
     // L123: print(g.send(1))
     snakehead::Int tmp_12 = snakehead::send(g, 1);
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(123);
     snakehead::print(tmp_12);
     // L124: print(g.send(0))
     snakehead::Int tmp_13 = snakehead::send(g, 0);
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(124);
     snakehead::print(tmp_13);
     // L125: print(g.send(3))
     snakehead::Int tmp_14 = snakehead::send(g, 3);
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(125);
     snakehead::print(tmp_14);
     snakehead::try_(
         [&] {
+            SNK_FRAME(void);
             snakehead::send(g, 1);
-            if (snakehead::raised())
-                return;
+            SNK_CHECK(127);
         },
         snakehead::except<snakehead::StopIteration>([&](snakehead::StopIteration*) {
             snakehead::print("done");
         }));
-    if (snakehead::raised())
-        return;
+    SNK_PASS
     snakehead::Generator<snakehead::Int, snakehead::Int, snakehead::str>* o = snakehead::make<::generator_expressions::outer>();
     // L132: print(next(o))
     snakehead::Int tmp_15 = snakehead::next_or_stop(o);
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(132);
     snakehead::print(tmp_15);
     // L133: print(o.send(3))
     snakehead::Int tmp_16 = snakehead::send(o, 3);
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(133);
     snakehead::print(tmp_16);
     snakehead::try_(
         [&] {
+            SNK_FRAME(void);
             snakehead::send(o, 4);
-            if (snakehead::raised())
-                return;
+            SNK_CHECK(135);
         },
         snakehead::except<snakehead::StopIteration>([&](snakehead::StopIteration*) {
             snakehead::print("outer done");
         }));
-    if (snakehead::raised())
-        return;
+    SNK_PASS
     snakehead::Generator<snakehead::str, snakehead::str, snakehead::NoneType>* w = snakehead::make<::generator_expressions::with_raise>();
     // L140: print(next(w))
     snakehead::str tmp_17 = snakehead::next_or_stop(w);
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(140);
     snakehead::print(tmp_17);
     // L141: print(w.send("cm"))
     snakehead::str tmp_18 = snakehead::send(w, "cm");
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(141);
     snakehead::print(tmp_18);
     snakehead::try_(
         [&] {
+            SNK_FRAME(void);
             snakehead::send(w, "loud");
-            if (snakehead::raised())
-                return;
+            SNK_CHECK(143);
         },
         snakehead::except<snakehead::StopIteration>([&](snakehead::StopIteration*) {
             snakehead::print("with done");
         }));
-    if (snakehead::raised())
-        return;
+    SNK_PASS
     snakehead::Generator<snakehead::Int, snakehead::Int, snakehead::NoneType>* c = snakehead::make<::generator_expressions::calls>(snakehead::init(snakehead::make<Box>()));
     // L148: print(next(c))
     snakehead::Int tmp_19 = snakehead::next_or_stop(c);
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(148);
     snakehead::print(tmp_19);
     // L149: print(c.send(5))
     snakehead::Int tmp_20 = snakehead::send(c, 5);
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(149);
     snakehead::print(tmp_20);
     // L150: print(c.send(6))
     snakehead::Int tmp_21 = snakehead::send(c, 6);
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(150);
     snakehead::print(tmp_21);
     snakehead::try_(
         [&] {
+            SNK_FRAME(void);
             snakehead::send(c, 7);
-            if (snakehead::raised())
-                return;
+            SNK_CHECK(152);
         },
         snakehead::except<snakehead::StopIteration>([&](snakehead::StopIteration*) {
             snakehead::print("calls done");
         }));
-    if (snakehead::raised())
-        return;
+    SNK_PASS
 }
 
 }  // namespace generator_expressions

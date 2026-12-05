@@ -8,6 +8,10 @@
 // and a walk over a tree of two kinds of nodes where each kind's generator loops over the
 // other's, with a finally around its yields (a region, whose member functions are defined after
 // the generators too).
+module;
+
+#include "snakehead/check.hpp"
+
 export module generators_mutual;
 
 import snakehead;
@@ -70,7 +74,7 @@ struct ping final : snakehead::Generator<snakehead::Int, snakehead::NoneType, sn
     explicit ping(snakehead::Int n);
 
     // The next value into `out`, or false when the generator is finished.
-    // It is marked finished while it runs: a fault leaves it so.
+    // It is marked finished while it runs: an error leaves it so.
     bool next(snakehead::Int& out) override;
 
     void trace_fields(snakehead::Tracer& t) const;
@@ -115,14 +119,14 @@ struct walk_group final : snakehead::Generator<snakehead::str, snakehead::NoneTy
     // L31: try (finally): the body, to its next yield (false when it ends)
     bool body_1(snakehead::str& out);
 
-    // L31: finally: (when a fault unwinds the try)
+    // L31: finally: (when a jump unwinds the try)
     void finally_1();
 
     // L34: for: the body, to its next yield (false when it ends)
     bool body_2(snakehead::str& out);
 
     // The next value into `out`, or false when the generator is finished.
-    // It is marked finished while it runs: a fault leaves it so.
+    // It is marked finished while it runs: an error leaves it so.
     bool next(snakehead::str& out) override;
 
     void trace_fields(snakehead::Tracer& t) const;

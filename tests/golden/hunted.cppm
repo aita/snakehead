@@ -14,6 +14,7 @@ module;
 #include <string>
 #include <type_traits>
 #include <variant>
+#include "snakehead/check.hpp"
 
 export module hunted;
 
@@ -51,13 +52,13 @@ inline std::variant<snakehead::str, std::monostate> enum_name_or_none_(Perm c)
     return snakehead::str(name);
 }
 
-// Perm(value): the value when its bits are members', -1 otherwise (then the caller faults: ValueError)
+// Perm(value): the value when its bits are members', -1 otherwise (then the caller raises ValueError)
 inline std::int64_t enum_index_(Perm, snakehead::Int value)
 {
     return (value.value() & ~std::int64_t{7}) == 0 ? value.value() : -1;
 }
 
-// the fault's message (not inlined: the fault is then reported at the caller's line; the
+// the error's message (not inlined: the error is then reported at the caller's line; the
 // caller's line number, unused, keeps two calls from being merged)
 [[gnu::noinline]] inline const char* enum_missing_(Perm, snakehead::Int value, int)
 {
@@ -66,7 +67,7 @@ inline std::int64_t enum_index_(Perm, snakehead::Int value)
     return message.c_str();
 }
 
-// Perm[name]: the member's value, -1 for none (then the caller faults: KeyError)
+// Perm[name]: the member's value, -1 for none (then the caller raises KeyError)
 inline std::int64_t enum_name_index_(Perm, const snakehead::str& name)
 {
     if (name == "R")
@@ -156,13 +157,13 @@ inline std::variant<snakehead::str, std::monostate> enum_name_or_none_(Bits c)
     return snakehead::str(name);
 }
 
-// Bits(value): any value of no negative bits, -1 for a negative one (then the caller faults: ValueError)
+// Bits(value): any value of no negative bits, -1 for a negative one (then the caller raises ValueError)
 inline std::int64_t enum_index_(Bits, snakehead::Int value)
 {
     return value.value() >= 0 ? value.value() : -1;
 }
 
-// the fault's message (not inlined: the fault is then reported at the caller's line; the
+// the error's message (not inlined: the error is then reported at the caller's line; the
 // caller's line number, unused, keeps two calls from being merged)
 [[gnu::noinline]] inline const char* enum_missing_(Bits, snakehead::Int value, int)
 {
@@ -171,7 +172,7 @@ inline std::int64_t enum_index_(Bits, snakehead::Int value)
     return message.c_str();
 }
 
-// Bits[name]: the member's value, -1 for none (then the caller faults: KeyError)
+// Bits[name]: the member's value, -1 for none (then the caller raises KeyError)
 inline std::int64_t enum_name_index_(Bits, const snakehead::str& name)
 {
     if (name == "ONE")
@@ -388,7 +389,7 @@ struct accumulate final : snakehead::Generator<snakehead::Int, std::variant<snak
     accumulate();
 
     // The next value into `out`, or false when the generator is finished.
-    // It is marked finished while it runs: a fault leaves it so.
+    // It is marked finished while it runs: an error leaves it so.
     bool next(snakehead::Int& out) override;
 
     void trace_fields(snakehead::Tracer& t) const;
@@ -404,7 +405,7 @@ struct accumulate_twice final : snakehead::Generator<snakehead::Int, std::varian
     accumulate_twice();
 
     // The next value into `out`, or false when the generator is finished.
-    // It is marked finished while it runs: a fault leaves it so.
+    // It is marked finished while it runs: an error leaves it so.
     bool next(snakehead::Int& out) override;
 
     void trace_fields(snakehead::Tracer& t) const;

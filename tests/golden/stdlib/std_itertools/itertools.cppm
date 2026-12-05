@@ -34,6 +34,7 @@ module;
 #include <cstdint>
 #include <utility>
 #include <variant>
+#include "snakehead/check.hpp"
 
 export module itertools;
 
@@ -157,7 +158,7 @@ struct count final : snakehead::Generator<snakehead::Int, snakehead::NoneType, s
     count(snakehead::Int start = 0, snakehead::Int step = 1);
 
     // The next value into `out`, or false when the generator is finished.
-    // It is marked finished while it runs: a fault leaves it so.
+    // It is marked finished while it runs: an error leaves it so.
     bool next(snakehead::Int& out) override;
 
     void trace_fields(snakehead::Tracer& t) const;
@@ -187,7 +188,7 @@ struct cycle final : snakehead::Generator<T, snakehead::NoneType, snakehead::Non
     bool body_1(T& out);
 
     // The next value into `out`, or false when the generator is finished.
-    // It is marked finished while it runs: a fault leaves it so.
+    // It is marked finished while it runs: an error leaves it so.
     bool next(T& out) override;
 
     void trace_fields(snakehead::Tracer& t) const;
@@ -222,7 +223,7 @@ template <class T> bool cycle<T>::body_1(T& out)
 }
 
 // The next value into `out`, or false when the generator is finished.
-// It is marked finished while it runs: a fault leaves it so.
+// It is marked finished while it runs: an error leaves it so.
 template <class T> bool cycle<T>::next(T& out)
 {
     const int __snk_resume = state;
@@ -303,7 +304,7 @@ struct repeat final : snakehead::Generator<T, snakehead::NoneType, snakehead::No
            std::monostate>{std::in_place_index<1>});
 
     // The next value into `out`, or false when the generator is finished.
-    // It is marked finished while it runs: a fault leaves it so.
+    // It is marked finished while it runs: an error leaves it so.
     bool next(T& out) override;
 
     void trace_fields(snakehead::Tracer& t) const;
@@ -316,7 +317,7 @@ template <class T> repeat<T>::repeat(T object, std::variant<snakehead::Int, std:
 }
 
 // The next value into `out`, or false when the generator is finished.
-// It is marked finished while it runs: a fault leaves it so.
+// It is marked finished while it runs: an error leaves it so.
 template <class T> bool repeat<T>::next(T& out)
 {
     const int __snk_resume = state;
@@ -398,7 +399,7 @@ struct accumulate final : snakehead::Generator<T, snakehead::NoneType, snakehead
     bool body_1(T& out);
 
     // The next value into `out`, or false when the generator is finished.
-    // It is marked finished while it runs: a fault leaves it so.
+    // It is marked finished while it runs: an error leaves it so.
     bool next(T& out) override;
 
     void trace_fields(snakehead::Tracer& t) const;
@@ -440,7 +441,7 @@ template <class T> bool accumulate<T>::body_1(T& out)
 }
 
 // The next value into `out`, or false when the generator is finished.
-// It is marked finished while it runs: a fault leaves it so.
+// It is marked finished while it runs: an error leaves it so.
 template <class T> bool accumulate<T>::next(T& out)
 {
     const int __snk_resume = state;
@@ -538,7 +539,7 @@ struct _batched final : snakehead::Generator<snakehead::tuple_of<T>, snakehead::
     bool body_1(snakehead::tuple_of<T>& out);
 
     // The next value into `out`, or false when the generator is finished.
-    // It is marked finished while it runs: a fault leaves it so.
+    // It is marked finished while it runs: an error leaves it so.
     bool next(snakehead::tuple_of<T>& out) override;
 
     void trace_fields(snakehead::Tracer& t) const;
@@ -581,7 +582,7 @@ template <class T> bool _batched<T>::body_1(snakehead::tuple_of<T>& out)
 }
 
 // The next value into `out`, or false when the generator is finished.
-// It is marked finished while it runs: a fault leaves it so.
+// It is marked finished while it runs: an error leaves it so.
 template <class T> bool _batched<T>::next(snakehead::tuple_of<T>& out)
 {
     const int __snk_resume = state;
@@ -672,7 +673,7 @@ struct chain final : snakehead::Generator<T, snakehead::NoneType, snakehead::Non
     bool body_1(T& out);
 
     // The next value into `out`, or false when the generator is finished.
-    // It is marked finished while it runs: a fault leaves it so.
+    // It is marked finished while it runs: an error leaves it so.
     bool next(T& out) override;
 
     void trace_fields(snakehead::Tracer& t) const;
@@ -709,7 +710,7 @@ template <class T> bool chain<T>::body_1(T& out)
 }
 
 // The next value into `out`, or false when the generator is finished.
-// It is marked finished while it runs: a fault leaves it so.
+// It is marked finished while it runs: an error leaves it so.
 template <class T> bool chain<T>::next(T& out)
 {
     const int __snk_resume = state;
@@ -784,7 +785,7 @@ struct compress final : snakehead::Generator<T, snakehead::NoneType, snakehead::
     bool body_1(T& out);
 
     // The next value into `out`, or false when the generator is finished.
-    // It is marked finished while it runs: a fault leaves it so.
+    // It is marked finished while it runs: an error leaves it so.
     bool next(T& out) override;
 
     void trace_fields(snakehead::Tracer& t) const;
@@ -836,7 +837,7 @@ template <class T> bool compress<T>::body_1(T& out)
 }
 
 // The next value into `out`, or false when the generator is finished.
-// It is marked finished while it runs: a fault leaves it so.
+// It is marked finished while it runs: an error leaves it so.
 template <class T> bool compress<T>::next(T& out)
 {
     snakehead::recursion_guard depth;
@@ -916,7 +917,7 @@ struct dropwhile final : snakehead::Generator<T, snakehead::NoneType, snakehead:
     bool body_2(T& out);
 
     // The next value into `out`, or false when the generator is finished.
-    // It is marked finished while it runs: a fault leaves it so.
+    // It is marked finished while it runs: an error leaves it so.
     bool next(T& out) override;
 
     void trace_fields(snakehead::Tracer& t) const;
@@ -983,7 +984,7 @@ template <class T> bool dropwhile<T>::body_2(T& out)
 }
 
 // The next value into `out`, or false when the generator is finished.
-// It is marked finished while it runs: a fault leaves it so.
+// It is marked finished while it runs: an error leaves it so.
 template <class T> bool dropwhile<T>::next(T& out)
 {
     const int __snk_resume = state;
@@ -1063,7 +1064,7 @@ struct filterfalse final : snakehead::Generator<T, snakehead::NoneType, snakehea
     bool body_1(T& out);
 
     // The next value into `out`, or false when the generator is finished.
-    // It is marked finished while it runs: a fault leaves it so.
+    // It is marked finished while it runs: an error leaves it so.
     bool next(T& out) override;
 
     void trace_fields(snakehead::Tracer& t) const;
@@ -1104,7 +1105,7 @@ template <class T> bool filterfalse<T>::body_1(T& out)
 }
 
 // The next value into `out`, or false when the generator is finished.
-// It is marked finished while it runs: a fault leaves it so.
+// It is marked finished while it runs: an error leaves it so.
 template <class T> bool filterfalse<T>::next(T& out)
 {
     const int __snk_resume = state;
@@ -1173,7 +1174,7 @@ struct zip_longest final : snakehead::Generator<std::pair<std::variant<T, std::m
                 std::monostate>{std::in_place_index<1>});
 
     // The next value into `out`, or false when the generator is finished.
-    // It is marked finished while it runs: a fault leaves it so.
+    // It is marked finished while it runs: an error leaves it so.
     bool next(std::pair<std::variant<T, std::monostate>, std::variant<T,
               std::monostate>>& out) override;
 
@@ -1189,7 +1190,7 @@ template <class T> zip_longest<T>::zip_longest(snakehead::Iterator<T>* a, snakeh
 }
 
 // The next value into `out`, or false when the generator is finished.
-// It is marked finished while it runs: a fault leaves it so.
+// It is marked finished while it runs: an error leaves it so.
 template <class T> bool zip_longest<T>::next(std::pair<std::variant<T, std::monostate>,
                                              std::variant<T, std::monostate>>& out)
 {
@@ -1299,7 +1300,7 @@ struct _islice final : snakehead::Generator<T, snakehead::NoneType, snakehead::N
             snakehead::Int step);
 
     // The next value into `out`, or false when the generator is finished.
-    // It is marked finished while it runs: a fault leaves it so.
+    // It is marked finished while it runs: an error leaves it so.
     bool next(T& out) override;
 
     void trace_fields(snakehead::Tracer& t) const;
@@ -1315,7 +1316,7 @@ template <class T> _islice<T>::_islice(snakehead::Iterator<T>* it, snakehead::In
 }
 
 // The next value into `out`, or false when the generator is finished.
-// It is marked finished while it runs: a fault leaves it so.
+// It is marked finished while it runs: an error leaves it so.
 template <class T> bool _islice<T>::next(T& out)
 {
     const int __snk_resume = state;
@@ -1422,7 +1423,7 @@ struct pairwise final : snakehead::Generator<std::pair<T, T>, snakehead::NoneTyp
     bool body_1(std::pair<T, T>& out);
 
     // The next value into `out`, or false when the generator is finished.
-    // It is marked finished while it runs: a fault leaves it so.
+    // It is marked finished while it runs: an error leaves it so.
     bool next(std::pair<T, T>& out) override;
 
     void trace_fields(snakehead::Tracer& t) const;
@@ -1457,7 +1458,7 @@ template <class T> bool pairwise<T>::body_1(std::pair<T, T>& out)
 }
 
 // The next value into `out`, or false when the generator is finished.
-// It is marked finished while it runs: a fault leaves it so.
+// It is marked finished while it runs: an error leaves it so.
 template <class T> bool pairwise<T>::next(std::pair<T, T>& out)
 {
     const int __snk_resume = state;
@@ -1535,7 +1536,7 @@ struct takewhile final : snakehead::Generator<T, snakehead::NoneType, snakehead:
     bool body_1(T& out);
 
     // The next value into `out`, or false when the generator is finished.
-    // It is marked finished while it runs: a fault leaves it so.
+    // It is marked finished while it runs: an error leaves it so.
     bool next(T& out) override;
 
     void trace_fields(snakehead::Tracer& t) const;
@@ -1578,7 +1579,7 @@ template <class T> bool takewhile<T>::body_1(T& out)
 }
 
 // The next value into `out`, or false when the generator is finished.
-// It is marked finished while it runs: a fault leaves it so.
+// It is marked finished while it runs: an error leaves it so.
 template <class T> bool takewhile<T>::next(T& out)
 {
     const int __snk_resume = state;
@@ -1659,7 +1660,7 @@ struct _product final : snakehead::Generator<snakehead::tuple_of<T>, snakehead::
     _product(snakehead::list<snakehead::list<T>> given, snakehead::Int repeat);
 
     // The next value into `out`, or false when the generator is finished.
-    // It is marked finished while it runs: a fault leaves it so.
+    // It is marked finished while it runs: an error leaves it so.
     bool next(snakehead::tuple_of<T>& out) override;
 
     void trace_fields(snakehead::Tracer& t) const;
@@ -1673,7 +1674,7 @@ template <class T> _product<T>::_product(snakehead::list<snakehead::list<T>> giv
 }
 
 // The next value into `out`, or false when the generator is finished.
-// It is marked finished while it runs: a fault leaves it so.
+// It is marked finished while it runs: an error leaves it so.
 template <class T> bool _product<T>::next(snakehead::tuple_of<T>& out)
 {
     const int __snk_resume = state;
@@ -1801,7 +1802,7 @@ struct _permutations final : snakehead::Generator<snakehead::tuple_of<T>, snakeh
     _permutations(snakehead::list<T> pool, snakehead::Int r);
 
     // The next value into `out`, or false when the generator is finished.
-    // It is marked finished while it runs: a fault leaves it so.
+    // It is marked finished while it runs: an error leaves it so.
     bool next(snakehead::tuple_of<T>& out) override;
 
     void trace_fields(snakehead::Tracer& t) const;
@@ -1814,7 +1815,7 @@ template <class T> _permutations<T>::_permutations(snakehead::list<T> pool, snak
 }
 
 // The next value into `out`, or false when the generator is finished.
-// It is marked finished while it runs: a fault leaves it so.
+// It is marked finished while it runs: an error leaves it so.
 template <class T> bool _permutations<T>::next(snakehead::tuple_of<T>& out)
 {
     const int __snk_resume = state;
@@ -1981,7 +1982,7 @@ struct _combinations final : snakehead::Generator<snakehead::tuple_of<T>, snakeh
     _combinations(snakehead::list<T> pool, snakehead::Int r);
 
     // The next value into `out`, or false when the generator is finished.
-    // It is marked finished while it runs: a fault leaves it so.
+    // It is marked finished while it runs: an error leaves it so.
     bool next(snakehead::tuple_of<T>& out) override;
 
     void trace_fields(snakehead::Tracer& t) const;
@@ -1994,7 +1995,7 @@ template <class T> _combinations<T>::_combinations(snakehead::list<T> pool, snak
 }
 
 // The next value into `out`, or false when the generator is finished.
-// It is marked finished while it runs: a fault leaves it so.
+// It is marked finished while it runs: an error leaves it so.
 template <class T> bool _combinations<T>::next(snakehead::tuple_of<T>& out)
 {
     const int __snk_resume = state;
@@ -2143,7 +2144,7 @@ struct _combinations_with_replacement final : snakehead::Generator<snakehead::tu
     _combinations_with_replacement(snakehead::list<T> pool, snakehead::Int r);
 
     // The next value into `out`, or false when the generator is finished.
-    // It is marked finished while it runs: a fault leaves it so.
+    // It is marked finished while it runs: an error leaves it so.
     bool next(snakehead::tuple_of<T>& out) override;
 
     void trace_fields(snakehead::Tracer& t) const;
@@ -2157,7 +2158,7 @@ template <class T> _combinations_with_replacement<T>::_combinations_with_replace
 }
 
 // The next value into `out`, or false when the generator is finished.
-// It is marked finished while it runs: a fault leaves it so.
+// It is marked finished while it runs: an error leaves it so.
 template <class T> bool _combinations_with_replacement<T>::next(snakehead::tuple_of<T>& out)
 {
     const int __snk_resume = state;
@@ -2301,7 +2302,7 @@ struct GroupBy__groups final : snakehead::Generator<std::pair<T, snakehead::Iter
     explicit GroupBy__groups(GroupBy_<T>* self);
 
     // The next value into `out`, or false when the generator is finished.
-    // It is marked finished while it runs: a fault leaves it so.
+    // It is marked finished while it runs: an error leaves it so.
     bool next(std::pair<T, snakehead::Iterator<T>*>& out) override;
 
     void trace_fields(snakehead::Tracer& t) const;
@@ -2310,7 +2311,7 @@ struct GroupBy__groups final : snakehead::Generator<std::pair<T, snakehead::Iter
 template <class T> GroupBy__groups<T>::GroupBy__groups(GroupBy_<T>* self) : self(self) {}
 
 // The next value into `out`, or false when the generator is finished.
-// It is marked finished while it runs: a fault leaves it so.
+// It is marked finished while it runs: an error leaves it so.
 template <class T> bool GroupBy__groups<T>::next(std::pair<T, snakehead::Iterator<T>*>& out)
 {
     const int __snk_resume = state;
@@ -2413,7 +2414,7 @@ struct GroupBy__grouper final : snakehead::Generator<T, snakehead::NoneType, sna
     GroupBy__grouper(GroupBy_<T>* self, snakehead::Int id);
 
     // The next value into `out`, or false when the generator is finished.
-    // It is marked finished while it runs: a fault leaves it so.
+    // It is marked finished while it runs: an error leaves it so.
     bool next(T& out) override;
 
     void trace_fields(snakehead::Tracer& t) const;
@@ -2426,7 +2427,7 @@ template <class T> GroupBy__grouper<T>::GroupBy__grouper(GroupBy_<T>* self, snak
 }
 
 // The next value into `out`, or false when the generator is finished.
-// It is marked finished while it runs: a fault leaves it so.
+// It is marked finished while it runs: an error leaves it so.
 template <class T> bool GroupBy__grouper<T>::next(T& out)
 {
     const int __snk_resume = state;
@@ -2516,7 +2517,7 @@ struct TeeData__reader final : snakehead::Generator<T, snakehead::NoneType, snak
     explicit TeeData__reader(TeeData_<T>* self);
 
     // The next value into `out`, or false when the generator is finished.
-    // It is marked finished while it runs: a fault leaves it so.
+    // It is marked finished while it runs: an error leaves it so.
     bool next(T& out) override;
 
     void trace_fields(snakehead::Tracer& t) const;
@@ -2525,7 +2526,7 @@ struct TeeData__reader final : snakehead::Generator<T, snakehead::NoneType, snak
 template <class T> TeeData__reader<T>::TeeData__reader(TeeData_<T>* self) : self(self) {}
 
 // The next value into `out`, or false when the generator is finished.
-// It is marked finished while it runs: a fault leaves it so.
+// It is marked finished while it runs: an error leaves it so.
 template <class T> bool TeeData__reader<T>::next(T& out)
 {
     const int __snk_resume = state;
@@ -2599,9 +2600,9 @@ template <class T> void GroupBy_<T>::init_(snakehead::Iterator<T>* it, snakehead
 // L178: def advance(self) -> bool:
 template <class T> bool GroupBy_<T>::advance()
 {
+    SNK_LIB_FRAME(bool);
     snakehead::list<T> got = ::itertools::_take<T>(it);
-    if (snakehead::raised())
-        return false;
+    SNK_CHECK(179);
     if (snakehead::len(got) == 0) {
         return false;
     }
@@ -2643,10 +2644,10 @@ template <class T> void TeeData_<T>::init_(snakehead::Iterator<T>* it)
 // L334: def fill(self, i: int) -> bool:
 template <class T> bool TeeData_<T>::fill(snakehead::Int i)
 {
+    SNK_LIB_FRAME(bool);
     while (snakehead::len(values) <= i && !done) {
         snakehead::list<T> got = ::itertools::_take<T>(it);
-        if (snakehead::raised())
-            return false;
+        SNK_CHECK(336);
         if (snakehead::len(got) == 0) {
             done = true;
         } else {
@@ -2678,10 +2679,11 @@ template <class T> snakehead::Iterator<snakehead::tuple_of<T>>* batched(snakehea
                                                                         snakehead::Int n,
                                                                         bool strict = false)
 {
+    SNK_LIB_FRAME(snakehead::Iterator<snakehead::tuple_of<T>>*);
     if (n < 1) {
         // L102: raise ValueError("n must be at least one")
-        snakehead::raise(snakehead::exception_with<snakehead::ValueError>(snakehead::box(snakehead::str("n must be at least one"))));
-        return {};
+        SNK_RAISE(snakehead::exception_with<snakehead::ValueError>(snakehead::box(snakehead::str("n must be at least one"))),
+                  102);
     }
     return snakehead::make<::itertools::_batched<T>>(iterable, n, strict);
 }
@@ -2709,26 +2711,27 @@ template <class T> snakehead::Iterator<T>* islice(snakehead::Iterator<T>* iterab
                                                   std::monostate> step = std::variant<snakehead::Int,
                                                   std::monostate>{std::in_place_index<1>})
 {
+    SNK_LIB_FRAME(snakehead::Iterator<T>*);
     if (stop == std::variant<snakehead::Int, std::monostate>{std::in_place_index<0>, MISSING_}) {
         stop = start;
         start = std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>};
     }
     if (stop.index() != 1 && *std::get_if<0>(&stop) < 0) {
         // L248: raise ValueError("Stop argument for islice() must be None or an integer: 0 <= x <= sys.maxsize.")
-        snakehead::raise(snakehead::exception_with<snakehead::ValueError>(snakehead::box(snakehead::str("Stop argument for islice() must be None or an integer: 0 <= x <= sys.maxsize."))));
-        return {};
+        SNK_RAISE(snakehead::exception_with<snakehead::ValueError>(snakehead::box(snakehead::str("Stop argument for islice() must be None or an integer: 0 <= x <= sys.maxsize."))),
+                  248);
     }
     snakehead::Int first = start.index() == 1 ? snakehead::Int(0) : *std::get_if<0>(&start);
     snakehead::Int by = step.index() == 1 ? snakehead::Int(1) : *std::get_if<0>(&step);
     if (first < 0) {
         // L252: raise ValueError("Indices for islice() must be None or an integer: 0 <= x <= sys.maxsize.")
-        snakehead::raise(snakehead::exception_with<snakehead::ValueError>(snakehead::box(snakehead::str("Indices for islice() must be None or an integer: 0 <= x <= sys.maxsize."))));
-        return {};
+        SNK_RAISE(snakehead::exception_with<snakehead::ValueError>(snakehead::box(snakehead::str("Indices for islice() must be None or an integer: 0 <= x <= sys.maxsize."))),
+                  252);
     }
     if (by < 1) {
         // L254: raise ValueError("Step for islice() must be a positive integer or None.")
-        snakehead::raise(snakehead::exception_with<snakehead::ValueError>(snakehead::box(snakehead::str("Step for islice() must be a positive integer or None."))));
-        return {};
+        SNK_RAISE(snakehead::exception_with<snakehead::ValueError>(snakehead::box(snakehead::str("Step for islice() must be a positive integer or None."))),
+                  254);
     }
     return snakehead::make<::itertools::_islice<T>>(iterable, first,
                                                     stop.index() == 1 ? snakehead::Int(-1) : *std::get_if<0>(&stop),
@@ -2742,6 +2745,7 @@ namespace itertools {
 // L281: def _advance[T](it: Iterator[T]) -> bool:
 template <class T> bool _advance(snakehead::Iterator<T>* it)
 {
+    SNK_LIB_FRAME(bool);
     T _;
     // L282: for _ in it:
     //           return True
@@ -2749,14 +2753,14 @@ template <class T> bool _advance(snakehead::Iterator<T>* it)
     while (generator_1->next(_)) {
         return true;
     }
-    if (snakehead::raised())
-        return false;
+    SNK_CHECK(282);
     return false;
 }
 
 // L287: def _take[T](it: Iterator[T]) -> list[T]:
 template <class T> snakehead::list<T> _take(snakehead::Iterator<T>* it)
 {
+    SNK_LIB_FRAME(snakehead::list<T>);
     T x;
     // L288: for x in it:
     //           return [x]
@@ -2764,8 +2768,7 @@ template <class T> snakehead::list<T> _take(snakehead::Iterator<T>* it)
     while (generator_1->next(x)) {
         return snakehead::list<T>{x};
     }
-    if (snakehead::raised())
-        return {};
+    SNK_CHECK(288);
     return snakehead::list<T>();
 }
 
@@ -2778,10 +2781,11 @@ export namespace itertools {
 template <class T> snakehead::tuple_of<snakehead::Iterator<T>*> tee(snakehead::Iterator<T>* iterable,
                                                                     snakehead::Int n = 2)
 {
+    SNK_LIB_FRAME(snakehead::tuple_of<snakehead::Iterator<T>*>);
     if (n < 0) {
         // L317: raise ValueError("n must be >= 0")
-        snakehead::raise(snakehead::exception_with<snakehead::ValueError>(snakehead::box(snakehead::str("n must be >= 0"))));
-        return {};
+        SNK_RAISE(snakehead::exception_with<snakehead::ValueError>(snakehead::box(snakehead::str("n must be >= 0"))),
+                  317);
     }
     TeeData_<T>* shared = snakehead::init(snakehead::make<TeeData_<T>>(), iterable);
     snakehead::list<snakehead::Iterator<T>*> its;
@@ -2796,10 +2800,11 @@ template <class T> snakehead::tuple_of<snakehead::Iterator<T>*> tee(snakehead::I
 template <class T> snakehead::Iterator<snakehead::tuple_of<T>>* product(snakehead::tuple_of<snakehead::Iterator<T>*> iterables,
                                                                         snakehead::Int repeat = 1)
 {
+    SNK_LIB_FRAME(snakehead::Iterator<snakehead::tuple_of<T>>*);
     if (repeat < 0) {
         // L356: raise ValueError("repeat argument cannot be negative")
-        snakehead::raise(snakehead::exception_with<snakehead::ValueError>(snakehead::box(snakehead::str("repeat argument cannot be negative"))));
-        return {};
+        SNK_RAISE(snakehead::exception_with<snakehead::ValueError>(snakehead::box(snakehead::str("repeat argument cannot be negative"))),
+                  356);
     }
     snakehead::list<snakehead::list<T>> pools;
     for (snakehead::Iterator<T>* it : iterables) {
@@ -2811,8 +2816,7 @@ template <class T> snakehead::Iterator<snakehead::tuple_of<T>>* product(snakehea
         while (generator_1->next(__snk_v_x_359_21)) {
             __snk_comp_359_21.append(__snk_v_x_359_21);
         }
-        if (snakehead::raised())
-            return {};
+        SNK_CHECK(359);
         pools.append(__snk_comp_359_21);
     }
     return snakehead::make<::itertools::_product<T>>(pools, repeat);
@@ -2825,6 +2829,7 @@ template <class T> snakehead::Iterator<snakehead::tuple_of<T>>* permutations(sna
                                                                              std::monostate> r = std::variant<snakehead::Int,
                                                                              std::monostate>{std::in_place_index<1>})
 {
+    SNK_LIB_FRAME(snakehead::Iterator<snakehead::tuple_of<T>>*);
     snakehead::list<T> __snk_comp_381_11;
     T __snk_v_x_381_11;
     // L381: [x for x in iterable]
@@ -2832,15 +2837,14 @@ template <class T> snakehead::Iterator<snakehead::tuple_of<T>>* permutations(sna
     while (generator_1->next(__snk_v_x_381_11)) {
         __snk_comp_381_11.append(__snk_v_x_381_11);
     }
-    if (snakehead::raised())
-        return {};
+    SNK_CHECK(381);
     snakehead::list<T> pool = __snk_comp_381_11;
     snakehead::Int n = snakehead::len(pool);
     snakehead::Int k = r.index() == 1 ? n : *std::get_if<0>(&r);
     if (k < 0) {
         // L385: raise ValueError("r must be non-negative")
-        snakehead::raise(snakehead::exception_with<snakehead::ValueError>(snakehead::box(snakehead::str("r must be non-negative"))));
-        return {};
+        SNK_RAISE(snakehead::exception_with<snakehead::ValueError>(snakehead::box(snakehead::str("r must be non-negative"))),
+                  385);
     }
     return snakehead::make<::itertools::_permutations<T>>(pool, k);
 }
@@ -2850,10 +2854,11 @@ template <class T> snakehead::Iterator<snakehead::tuple_of<T>>* permutations(sna
 template <class T> snakehead::Iterator<snakehead::tuple_of<T>>* combinations(snakehead::Iterator<T>* iterable,
                                                                              snakehead::Int r)
 {
+    SNK_LIB_FRAME(snakehead::Iterator<snakehead::tuple_of<T>>*);
     if (r < 0) {
         // L422: raise ValueError("r must be non-negative")
-        snakehead::raise(snakehead::exception_with<snakehead::ValueError>(snakehead::box(snakehead::str("r must be non-negative"))));
-        return {};
+        SNK_RAISE(snakehead::exception_with<snakehead::ValueError>(snakehead::box(snakehead::str("r must be non-negative"))),
+                  422);
     }
     // L423: return _combinations([x for x in iterable], r)
     snakehead::list<T> __snk_comp_423_25;
@@ -2863,8 +2868,7 @@ template <class T> snakehead::Iterator<snakehead::tuple_of<T>>* combinations(sna
     while (generator_1->next(__snk_v_x_423_25)) {
         __snk_comp_423_25.append(__snk_v_x_423_25);
     }
-    if (snakehead::raised())
-        return {};
+    SNK_CHECK(423);
     return snakehead::make<::itertools::_combinations<T>>(__snk_comp_423_25, r);
 }
 
@@ -2873,10 +2877,11 @@ template <class T> snakehead::Iterator<snakehead::tuple_of<T>>* combinations(sna
 template <class T> snakehead::Iterator<snakehead::tuple_of<T>>* combinations_with_replacement(snakehead::Iterator<T>* iterable,
                                                                                               snakehead::Int r)
 {
+    SNK_LIB_FRAME(snakehead::Iterator<snakehead::tuple_of<T>>*);
     if (r < 0) {
         // L449: raise ValueError("r must be non-negative")
-        snakehead::raise(snakehead::exception_with<snakehead::ValueError>(snakehead::box(snakehead::str("r must be non-negative"))));
-        return {};
+        SNK_RAISE(snakehead::exception_with<snakehead::ValueError>(snakehead::box(snakehead::str("r must be non-negative"))),
+                  449);
     }
     // L450: return _combinations_with_replacement([x for x in iterable], r)
     snakehead::list<T> __snk_comp_450_42;
@@ -2886,8 +2891,7 @@ template <class T> snakehead::Iterator<snakehead::tuple_of<T>>* combinations_wit
     while (generator_1->next(__snk_v_x_450_42)) {
         __snk_comp_450_42.append(__snk_v_x_450_42);
     }
-    if (snakehead::raised())
-        return {};
+    SNK_CHECK(450);
     return snakehead::make<::itertools::_combinations_with_replacement<T>>(__snk_comp_450_42, r);
 }
 

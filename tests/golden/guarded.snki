@@ -10,4 +10,4 @@ class Box: heap
   def __enter__() -> Box: realtime; escapes self
   def __exit__(exc_type: type[BaseException] | None, exc: BaseException | None, tb: TracebackType | None) -> None: realtime
 def $init() -> None: not realtime
-cpp-interface bb25ef64d2964dbd36de248707365277
+cpp-interface 285da46273fab7b4d24d1bd761625a11

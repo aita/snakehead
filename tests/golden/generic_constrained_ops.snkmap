@@ -1,24 +1,24 @@
 snakehead-sourcemap 1
 file generic_constrained_ops.cppm generic_constrained_ops.py
-23 5 def ratio[N: (int, float)](a: N, b: N) -> float:
-25 6 return a / b
-29 9 def split[N: (int, float)](a: N, b: N) -> tuple[N, N]:
-31 10 return (a // b, a % b)
-35 13 def negated[N: (int, float)](a: N) -> N:
-37 14 return -a
-41 17 def mean[N: (int, float)](xs: list[N]) -> float:
-43 18 total = xs[0] - xs[0]
-44 19 for x in xs:
-45 20 total = total + x
-47 21 return sum_ratio(total, xs)
-51 24 def sum_ratio[N: (int, float)](total: N, xs: list[N]) -> float:
-53 25 count = xs[0] // xs[0]
-54 26 for _ in xs[1:]:
-55 27 count = count + xs[0] // xs[0]
-57 28 return total / count
+24 5 def ratio[N: (int, float)](a: N, b: N) -> float:
+26 6 return a / b
+30 9 def split[N: (int, float)](a: N, b: N) -> tuple[N, N]:
+32 10 return (a // b, a % b)
+36 13 def negated[N: (int, float)](a: N) -> N:
+38 14 return -a
+42 17 def mean[N: (int, float)](xs: list[N]) -> float:
+44 18 total = xs[0] - xs[0]
+45 19 for x in xs:
+46 20 total = total + x
+48 21 return sum_ratio(total, xs)
+52 24 def sum_ratio[N: (int, float)](total: N, xs: list[N]) -> float:
+54 25 count = xs[0] // xs[0]
+55 26 for _ in xs[1:]:
+56 27 count = count + xs[0] // xs[0]
+58 28 return total / count
 file generic_constrained_ops.impl.cpp generic_constrained_ops.py
-21 31 def main() -> None:
-24 32 print(ratio(7, 2), ratio(7.5, 2.5), ratio(-7, 2))
+22 31 def main() -> None:
+27 32 print(ratio(7, 2), ratio(7.5, 2.5), ratio(-7, 2))
 35 33 print(split(7, 2), split(-7, 2), split(7.5, 2.0), split(-7.5, 2.0))
-50 34 print(negated(3), negated(-2.5))
-53 35 print(mean([1, 2, 4]), mean([0.5, 1.5]))
+46 34 print(negated(3), negated(-2.5))
+49 35 print(mean([1, 2, 4]), mean([0.5, 1.5]))

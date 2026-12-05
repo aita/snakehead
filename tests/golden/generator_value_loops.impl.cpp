@@ -10,6 +10,7 @@
 module;
 
 #include <cstdint>
+#include "snakehead/check.hpp"
 
 module generator_value_loops;
 
@@ -42,7 +43,7 @@ const snakehead::Descriptor Square::descriptor{"Square", &Shape::descriptor, &Sq
 count::count(snakehead::Int n) : n(n) {}
 
 // The next value into `out`, or false when the generator is finished.
-// It is marked finished while it runs: a fault leaves it so.
+// It is marked finished while it runs: an error leaves it so.
 bool count::next(snakehead::Int& out)
 {
     const int __snk_resume = state;
@@ -109,7 +110,7 @@ bool doubled::body_1(snakehead::Int& out)
 }
 
 // The next value into `out`, or false when the generator is finished.
-// It is marked finished while it runs: a fault leaves it so.
+// It is marked finished while it runs: an error leaves it so.
 bool doubled::next(snakehead::Int& out)
 {
     const int __snk_resume = state;
@@ -187,7 +188,7 @@ bool all_corners::body_1(snakehead::Int& out)
 }
 
 // The next value into `out`, or false when the generator is finished.
-// It is marked finished while it runs: a fault leaves it so.
+// It is marked finished while it runs: an error leaves it so.
 bool all_corners::next(snakehead::Int& out)
 {
     const int __snk_resume = state;
@@ -258,14 +259,14 @@ bool Shape_corners::body_1(snakehead::Int& out)
     return false;
 }
 
-// L9: finally: (when a fault unwinds the try)
+// L9: finally: (when a jump unwinds the try)
 void Shape_corners::finally_1()
 {
     snakehead::print("shape done");
 }
 
 // The next value into `out`, or false when the generator is finished.
-// It is marked finished while it runs: a fault leaves it so.
+// It is marked finished while it runs: an error leaves it so.
 bool Shape_corners::next(snakehead::Int& out)
 {
     const int __snk_resume = state;
@@ -328,14 +329,14 @@ bool Square_corners::body_1(snakehead::Int& out)
     return false;
 }
 
-// L17: finally: (when a fault unwinds the try)
+// L17: finally: (when a jump unwinds the try)
 void Square_corners::finally_1()
 {
     snakehead::print("square done");
 }
 
 // The next value into `out`, or false when the generator is finished.
-// It is marked finished while it runs: a fault leaves it so.
+// It is marked finished while it runs: an error leaves it so.
 bool Square_corners::next(snakehead::Int& out)
 {
     const int __snk_resume = state;
@@ -391,6 +392,8 @@ snakehead::Iterator<snakehead::Int>* Square::corners()
 // L45: def main() -> None:
 void main()
 {
+    static constexpr snakehead::Function fn_{"main", "generator_value_loops.py", 45};
+    SNK_FRAME(void);
     snakehead::Generator<snakehead::Int, snakehead::NoneType, snakehead::NoneType>* src = snakehead::make<::generator_value_loops::count>(4);
     snakehead::Int v;
     ::generator_value_loops::doubled* doubled_1 = snakehead::make<::generator_value_loops::doubled>(src);
@@ -406,8 +409,7 @@ void main()
     snakehead::onward_if_raised();
     // L49: print("left", next(src))
     snakehead::Int tmp_1 = snakehead::next_or_stop(src);
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(49);
     snakehead::print("left", tmp_1);
     snakehead::list<Shape*> shapes{snakehead::make<Shape>(), snakehead::make<Square>()};
     snakehead::Int c;

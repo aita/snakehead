@@ -10,6 +10,7 @@
 module;
 
 #include <cstdint>
+#include "snakehead/check.hpp"
 
 module generator_fault_inside;
 
@@ -74,7 +75,7 @@ bool inner::body_1(snakehead::Int& out)
     return false;
 }
 
-// L22: finally: (when a fault unwinds the try)
+// L22: finally: (when a jump unwinds the try)
 void inner::finally_1()
 {
     snakehead::print("inner finally");
@@ -123,14 +124,14 @@ bool inner::body_3(snakehead::Int& out)
     return false;
 }
 
-// L25: finally: (when a fault unwinds the try)
+// L25: finally: (when a jump unwinds the try)
 void inner::finally_3()
 {
     snakehead::print("inner step", i);
 }
 
 // The next value into `out`, or false when the generator is finished.
-// It is marked finished while it runs: a fault leaves it so.
+// It is marked finished while it runs: an error leaves it so.
 bool inner::next(snakehead::Int& out)
 {
     const int __snk_resume = state;
@@ -198,7 +199,7 @@ bool middle::body_1(snakehead::Int& out)
     return false;
 }
 
-// L34: finally: (when a fault unwinds the try)
+// L34: finally: (when a jump unwinds the try)
 void middle::finally_1()
 {
     snakehead::print("middle finally");
@@ -253,7 +254,7 @@ bool middle::body_3(snakehead::Int& out)
 }
 
 // The next value into `out`, or false when the generator is finished.
-// It is marked finished while it runs: a fault leaves it so.
+// It is marked finished while it runs: an error leaves it so.
 bool middle::next(snakehead::Int& out)
 {
     const int __snk_resume = state;
@@ -299,28 +300,31 @@ const snakehead::Descriptor middle::descriptor{"middle", nullptr, &middle::gc_ty
 // L42: def main() -> None:
 void main()
 {
+    static constexpr snakehead::Function fn_{"main", "generator_fault_inside.py", 42};
+    SNK_FRAME(void);
     snakehead::try_(
         [&] {
+            SNK_FRAME(void);
             snakehead::Int m;
             ::generator_fault_inside::middle* middle_1 = snakehead::make<::generator_fault_inside::middle>(snakehead::list<snakehead::Int>{1,
                                                                                                                                            2});
             snakehead::try_(
                 [&] {
+                    SNK_FRAME(void);
                     while (middle_1->next(m)) {
                         snakehead::print("got", m);
                     }
+                    SNK_CHECK(44);
                 },
                 snakehead::finally([&] {
                     snakehead::close_generator(middle_1);
                 }));
-            if (snakehead::raised())
-                return;
+            SNK_PASS
         },
         snakehead::finally([&] {
             snakehead::print("main finally");
         }));
-    if (snakehead::raised())
-        return;
+    SNK_PASS
 }
 
 }  // namespace generator_fault_inside

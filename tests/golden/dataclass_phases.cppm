@@ -9,6 +9,10 @@
 // that does not raise (made in two phases too, as its base is), an ordinary class calling such
 // a dataclass's __init__ through super(); and frozen dataclasses (value structs) whose
 // __init__ takes the fields in another order (keyword-only) or leaves one out (init=False).
+module;
+
+#include "snakehead/check.hpp"
+
 export module dataclass_phases;
 
 import snakehead;

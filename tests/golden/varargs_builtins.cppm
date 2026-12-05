@@ -6,6 +6,10 @@
 //
 // *args (a tuple[T, ...]) through the builtins that take a sequence (specification 3.4): len,
 // sorted, reversed, iter, map, filter, frozenset, as CPython gives them.
+module;
+
+#include "snakehead/check.hpp"
+
 export module varargs_builtins;
 
 import snakehead;

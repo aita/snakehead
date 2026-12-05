@@ -14,6 +14,7 @@ module;
 #include <string>
 #include <type_traits>
 #include <variant>
+#include "snakehead/check.hpp"
 
 module generator_kinds;
 
@@ -67,7 +68,7 @@ const snakehead::Descriptor Dog::descriptor{"Dog", &Animal::descriptor, &Dog::gc
 count::count(snakehead::Int n) : n(n) {}
 
 // The next value into `out`, or false when the generator is finished.
-// It is marked finished while it runs: a fault leaves it so.
+// It is marked finished while it runs: an error leaves it so.
 bool count::next(snakehead::Int& out)
 {
     const int __snk_resume = state;
@@ -106,7 +107,7 @@ const snakehead::Descriptor count::descriptor{"count", nullptr, &count::gc_type,
 words::words() {}
 
 // The next value into `out`, or false when the generator is finished.
-// It is marked finished while it runs: a fault leaves it so.
+// It is marked finished while it runs: an error leaves it so.
 bool words::next(snakehead::str& out)
 {
     const int __snk_resume = state;
@@ -141,7 +142,7 @@ const snakehead::Descriptor words::descriptor{"words", nullptr, &words::gc_type,
 dogs::dogs() {}
 
 // The next value into `out`, or false when the generator is finished.
-// It is marked finished while it runs: a fault leaves it so.
+// It is marked finished while it runs: an error leaves it so.
 bool dogs::next(Dog*& out)
 {
     const int __snk_resume = state;
@@ -189,7 +190,7 @@ const snakehead::Descriptor dogs::descriptor{"dogs", nullptr, &dogs::gc_type, nu
 animals::animals() {}
 
 // The next value into `out`, or false when the generator is finished.
-// It is marked finished while it runs: a fault leaves it so.
+// It is marked finished while it runs: an error leaves it so.
 bool animals::next(Animal*& out)
 {
     const int __snk_resume = state;
@@ -239,7 +240,7 @@ const snakehead::Descriptor animals::descriptor{"animals", nullptr, &animals::gc
 mixed::mixed() {}
 
 // The next value into `out`, or false when the generator is finished.
-// It is marked finished while it runs: a fault leaves it so.
+// It is marked finished while it runs: an error leaves it so.
 bool mixed::next(std::variant<snakehead::Int, snakehead::str>& out)
 {
     const int __snk_resume = state;
@@ -298,7 +299,7 @@ const snakehead::Descriptor mixed::descriptor{"mixed", nullptr, &mixed::gc_type,
 maybe::maybe() {}
 
 // The next value into `out`, or false when the generator is finished.
-// It is marked finished while it runs: a fault leaves it so.
+// It is marked finished while it runs: an error leaves it so.
 bool maybe::next(std::variant<snakehead::Int, snakehead::str, std::monostate>& out)
 {
     const int __snk_resume = state;
@@ -372,14 +373,14 @@ bool stubborn::body_1(Dog*& out)
     return false;
 }
 
-// L54: finally: (when a fault unwinds the try)
+// L54: finally: (when a jump unwinds the try)
 void stubborn::finally_1()
 {
     snakehead::print("stubborn closed");
 }
 
 // The next value into `out`, or false when the generator is finished.
-// It is marked finished while it runs: a fault leaves it so.
+// It is marked finished while it runs: an error leaves it so.
 bool stubborn::next(Dog*& out)
 {
     const int __snk_resume = state;
@@ -419,7 +420,7 @@ const snakehead::Descriptor stubborn::descriptor{"stubborn", nullptr, &stubborn:
 wrapper::wrapper() {}
 
 // The next value into `out`, or false when the generator is finished.
-// It is marked finished while it runs: a fault leaves it so.
+// It is marked finished while it runs: an error leaves it so.
 bool wrapper::next(Animal*& out)
 {
     const int __snk_resume = state;
@@ -457,7 +458,7 @@ const snakehead::Descriptor wrapper::descriptor{"wrapper", nullptr, &wrapper::gc
 greeter::greeter() {}
 
 // The next value into `out`, or false when the generator is finished.
-// It is marked finished while it runs: a fault leaves it so.
+// It is marked finished while it runs: an error leaves it so.
 bool greeter::next(snakehead::str& out)
 {
     const int __snk_resume = state;
@@ -512,7 +513,7 @@ const snakehead::Descriptor greeter::descriptor{"greeter", nullptr, &greeter::gc
 dog_greeter::dog_greeter() {}
 
 // The next value into `out`, or false when the generator is finished.
-// It is marked finished while it runs: a fault leaves it so.
+// It is marked finished while it runs: an error leaves it so.
 bool dog_greeter::next(snakehead::str& out)
 {
     const int __snk_resume = state;
@@ -553,6 +554,8 @@ const snakehead::Descriptor dog_greeter::descriptor{"dog_greeter", nullptr, &dog
 // L76: def main() -> None:
 void main()
 {
+    static constexpr snakehead::Function fn_{"main", "generator_kinds.py", 76};
+    SNK_FRAME(void);
     snakehead::Iterator<snakehead::Int>* g = snakehead::make<::generator_kinds::count>(2);
     std::variant<snakehead::Int, std::monostate> a = snakehead::next_or(g,
                                                                         std::variant<snakehead::Int,
@@ -603,28 +606,23 @@ void main()
     snakehead::Generator<snakehead::str, Dog*, snakehead::NoneType>* dg = snakehead::make<::generator_kinds::dog_greeter>();
     // L95: print(next(dg))
     snakehead::str tmp_4 = snakehead::next_or_stop(dg);
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(95);
     snakehead::print(tmp_4);
     // L96: print(dg.send(Dog("rex")))
     snakehead::str tmp_5 = snakehead::send(dg, snakehead::init(snakehead::make<Dog>(), "rex"));
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(96);
     snakehead::print(tmp_5);
     // L97: print(dg.send(Dog("max")))
     snakehead::str tmp_6 = snakehead::send(dg, snakehead::init(snakehead::make<Dog>(), "max"));
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(97);
     snakehead::print(tmp_6);
     snakehead::Generator<Animal*, snakehead::NoneType, snakehead::NoneType>* wr = snakehead::make<::generator_kinds::wrapper>();
     // L99: print(next(wr).name)
     Animal* tmp_7 = snakehead::next_or_stop(wr);
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(99);
     snakehead::print(tmp_7->name);
     snakehead::close_by_hand(wr);
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(100);
     snakehead::print("closed");
 }
 

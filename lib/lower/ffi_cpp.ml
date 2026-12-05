@@ -21,7 +21,7 @@
 
    A call reaches a wrapper through snakehead::host_call, as a host function's. The wrapper
    converts as cffi does (an int that does not fit the C type is an OverflowError) and reports a
-   fault as host code does, so the caller raises it at the line of the call. *)
+   error as host code does, so the caller raises it at the line of the call. *)
 
 module C = Cppgen.Cpp
 module F = Semantic.Ffi

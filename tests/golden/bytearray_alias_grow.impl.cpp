@@ -11,6 +11,7 @@ module;
 
 #include <cstdint>
 #include <string_view>
+#include "snakehead/check.hpp"
 
 module bytearray_alias_grow;
 
@@ -37,12 +38,13 @@ snakehead::Int grow(snakehead::bytearray ba)
 // L17: def main() -> None:
 void main()
 {
+    static constexpr snakehead::Function fn_{"main", "bytearray_alias_grow.py", 17};
+    SNK_FRAME(void);
     snakehead::bytearray ba = snakehead::bytearray::of_view(snakehead::bytes(std::string_view("abc",
                                                                                               3)));
     // L19: print(grow(ba), ba, len(ba))
     snakehead::Int grow_1 = ::bytearray_alias_grow::grow(ba);
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(19);
     snakehead::print(grow_1, ba, snakehead::len(ba));
     snakehead::bytearray other = ba;
     // L21: for _ in range(len(ba)):
@@ -52,15 +54,13 @@ void main()
     for (std::int64_t _ = 0; _ < __stop_1; _++) {
         other *= 1;
         other.append(33);
-        if (snakehead::raised())
-            return;
+        SNK_CHECK(23);
     }
     snakehead::print(ba);
     ::bytearray_alias_grow::BUFFER.extend(snakehead::bytes(std::string_view("zz", 2)));
     // L26: print(grow(BUFFER), len(BUFFER), BUFFER)
     snakehead::Int grow_2 = ::bytearray_alias_grow::grow(::bytearray_alias_grow::BUFFER);
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(26);
     snakehead::print(grow_2, snakehead::len(::bytearray_alias_grow::BUFFER),
                      ::bytearray_alias_grow::BUFFER);
 }
@@ -68,13 +68,13 @@ void main()
 // bytearray_alias_grow.py's top, which the initialisation runs.
 void __snk_top()
 {
+    static constexpr snakehead::Function fn_{"<module>", "bytearray_alias_grow.py", 1};
+    SNK_FRAME(void);
     // L5: BUFFER = bytearray(2)
     snakehead::bytearray tmp_1 = snakehead::bytearray::of_count(2);
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(5);
     ::bytearray_alias_grow::BUFFER = snakehead::shaded(tmp_1);
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(5);
 }
 
 // The module's initialisation (bytearray_alias_grow.py's top): it runs once, at the first import of the module (again after one that raised).
@@ -99,12 +99,11 @@ void __snk_init()
 // L17: def main() -> None:
 void __snk_start()
 {
+    SNK_LIB_FRAME(void);
     ::bytearray_alias_grow::__snk_init();
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(17);
     ::bytearray_alias_grow::main();
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(17);
 }
 
 }  // namespace bytearray_alias_grow

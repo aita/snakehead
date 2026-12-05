@@ -10,6 +10,7 @@
 module;
 
 #include <cstdint>
+#include "snakehead/check.hpp"
 
 module loop_else_print;
 
@@ -55,13 +56,13 @@ snakehead::Int first_square_above(snakehead::Int n)
 // L28: def main() -> None:
 void main()
 {
+    static constexpr snakehead::Function fn_{"main", "loop_else_print.py", 28};
+    SNK_FRAME(void);
     // L29: print(find([3, 1, 4], 4), find([3, 1, 4], 9))
     snakehead::Int find_1 = ::loop_else_print::find(snakehead::list<snakehead::Int>{3, 1, 4}, 4);
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(29);
     snakehead::Int find_2 = ::loop_else_print::find(snakehead::list<snakehead::Int>{3, 1, 4}, 9);
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(29);
     snakehead::print(find_1, find_2);
     snakehead::print(::loop_else_print::first_square_above(10));
     for (snakehead::list<snakehead::Int> row : snakehead::list<snakehead::list<snakehead::Int>>{snakehead::list<snakehead::Int>{1, 2},

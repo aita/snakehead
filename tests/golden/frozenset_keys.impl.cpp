@@ -10,6 +10,7 @@ module;
 
 #include <cstdint>
 #include <utility>
+#include "snakehead/check.hpp"
 
 module frozenset_keys;
 
@@ -20,16 +21,16 @@ namespace frozenset_keys {
 // L6: def main() -> None:
 void main()
 {
+    static constexpr snakehead::Function fn_{"main", "frozenset_keys.py", 6};
+    SNK_FRAME(void);
     snakehead::frozenset<std::pair<std::pair<snakehead::Int, snakehead::Int>, snakehead::Int>> a = snakehead::frozenset_of(snakehead::list<std::pair<std::pair<snakehead::Int,
                                                                                                                            snakehead::Int>,
                                                                                                                            snakehead::Int>>{std::pair<std::pair<snakehead::Int, snakehead::Int>, snakehead::Int>{std::pair<snakehead::Int, snakehead::Int>{1, 2}, 3}, std::pair<std::pair<snakehead::Int, snakehead::Int>, snakehead::Int>{std::pair<snakehead::Int, snakehead::Int>{0, 1}, 2}});
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(7);
     snakehead::frozenset<std::pair<std::pair<snakehead::Int, snakehead::Int>, snakehead::Int>> b = snakehead::frozenset_of(snakehead::list<std::pair<std::pair<snakehead::Int,
                                                                                                                            snakehead::Int>,
                                                                                                                            snakehead::Int>>{std::pair<std::pair<snakehead::Int, snakehead::Int>, snakehead::Int>{std::pair<snakehead::Int, snakehead::Int>{0, 1}, 2}, std::pair<std::pair<snakehead::Int, snakehead::Int>, snakehead::Int>{std::pair<snakehead::Int, snakehead::Int>{1, 2}, 3}});
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(8);
     snakehead::print(a == b,
                      snakehead::py_eq(snakehead::list<snakehead::frozenset<std::pair<std::pair<snakehead::Int, snakehead::Int>, snakehead::Int>>>{a}, snakehead::list<snakehead::frozenset<std::pair<std::pair<snakehead::Int, snakehead::Int>, snakehead::Int>>>{b}),
                      snakehead::py_eq(snakehead::dict<snakehead::frozenset<std::pair<std::pair<snakehead::Int, snakehead::Int>, snakehead::Int>>, snakehead::Int>{{a, 1}}, snakehead::dict<snakehead::frozenset<std::pair<std::pair<snakehead::Int, snakehead::Int>, snakehead::Int>>, snakehead::Int>{{b, 1}}),
@@ -39,11 +40,9 @@ void main()
     // L11: print(keys, keys[i32(3)], frozenset([i32(1)]) == frozenset([i32(1)]))
     snakehead::str tmp_1 = keys[static_cast<std::int32_t>(3)];
     snakehead::frozenset<std::int32_t> tmp_2 = snakehead::frozenset_of(snakehead::list<std::int32_t>{static_cast<std::int32_t>(1)});
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(11);
     snakehead::frozenset<std::int32_t> tmp_3 = snakehead::frozenset_of(snakehead::list<std::int32_t>{static_cast<std::int32_t>(1)});
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(11);
     snakehead::print(keys, tmp_1, tmp_2 == tmp_3);
 }
 

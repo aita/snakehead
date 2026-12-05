@@ -12,6 +12,7 @@ module;
 
 #include <tuple>
 #include <utility>
+#include "snakehead/check.hpp"
 
 export module enumerate_zip;
 
@@ -44,7 +45,7 @@ struct countdown final : snakehead::Generator<snakehead::Int, snakehead::NoneTyp
     explicit countdown(snakehead::Int n);
 
     // The next value into `out`, or false when the generator is finished.
-    // It is marked finished while it runs: a fault leaves it so.
+    // It is marked finished while it runs: an error leaves it so.
     bool next(snakehead::Int& out) override;
 
     void trace_fields(snakehead::Tracer& t) const;
@@ -66,11 +67,11 @@ struct guarded final : snakehead::Generator<snakehead::Int, snakehead::NoneType,
     // L28: try (finally): the body, to its next yield (false when it ends)
     bool body_1(snakehead::Int& out);
 
-    // L28: finally: (when a fault unwinds the try)
+    // L28: finally: (when a jump unwinds the try)
     void finally_1();
 
     // The next value into `out`, or false when the generator is finished.
-    // It is marked finished while it runs: a fault leaves it so.
+    // It is marked finished while it runs: an error leaves it so.
     bool next(snakehead::Int& out) override;
 
     void trace_fields(snakehead::Tracer& t) const;

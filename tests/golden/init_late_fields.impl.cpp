@@ -18,6 +18,7 @@
 module;
 
 #include <cstdint>
+#include "snakehead/check.hpp"
 
 module init_late_fields;
 
@@ -40,13 +41,14 @@ const snakehead::Descriptor Refused::descriptor{"Refused", &snakehead::Exception
 // L19: def __init__(self, seen: list["Base"], fail: bool) -> None:
 void Base::init_(snakehead::list<Base*> seen, bool fail)
 {
+    static constexpr snakehead::Function fn_{"__init__", "init_late_fields.py", 19};
+    SNK_FRAME(void);
     name = snakehead::shaded("base");
     seen.append(this);
     describe();
     if (fail) {
         // L24: raise Refused()
-        snakehead::raise(snakehead::make<Refused>());
-        return;
+        SNK_RAISE(snakehead::make<Refused>(), 24);
     }
 }
 
@@ -71,10 +73,11 @@ const snakehead::Descriptor Base::descriptor{"Base", nullptr, &Base::gc_type, "_
 // L31: def __init__(self, seen: list[Base], fail: bool) -> None:
 void Child::init_(snakehead::list<Base*> seen, bool fail)
 {
+    static constexpr snakehead::Function fn_{"__init__", "init_late_fields.py", 31};
+    SNK_FRAME(void);
     early = 1;
     Base::init_(seen, fail);
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(33);
     snakehead::set_field(this, &Child::late, &Child::fields_set_, 0) = 10;
     snakehead::set_field(this, &Child::items, &Child::fields_set_,
                          1) = snakehead::shaded(snakehead::list<snakehead::Int>{snakehead::get_field(this, &Child::late, &Child::fields_set_, 0, "late")});
@@ -114,9 +117,10 @@ const snakehead::Descriptor Child::descriptor{"Child", &Base::descriptor, &Child
 // L47: def __init__(self, seen: list[Base], short: bool) -> None:
 void Shortened::init_(snakehead::list<Base*> seen, bool short_)
 {
+    static constexpr snakehead::Function fn_{"__init__", "init_late_fields.py", 47};
+    SNK_FRAME(void);
     Base::init_(seen, false);
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(48);
     if (short_) {
         return;
     }
@@ -148,9 +152,10 @@ const snakehead::Descriptor Shortened::descriptor{"Shortened", &Base::descriptor
 // L58: def __init__(self, seen: list[Base]) -> None:
 void Grand::init_(snakehead::list<Base*> seen)
 {
+    static constexpr snakehead::Function fn_{"__init__", "init_late_fields.py", 58};
+    SNK_FRAME(void);
     Child::init_(seen, false);
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(59);
     snakehead::set_field(this, &Grand::depth, &Grand::fields_set_, 0) = 3;
 }
 
@@ -177,10 +182,11 @@ const snakehead::Descriptor Grand::descriptor{"Grand", &Child::descriptor, &Gran
 // L66: def main() -> None:
 void main()
 {
+    static constexpr snakehead::Function fn_{"main", "init_late_fields.py", 66};
+    SNK_FRAME(void);
     snakehead::list<Base*> seen;
     Child* c = snakehead::init(snakehead::make<Child>(), seen, false);
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(68);
     // L69: print(c.late, c.items, c.early)
     snakehead::Int tmp_1 = snakehead::get_field(c, &Child::late, &Child::fields_set_, 0, "late");
     snakehead::print(tmp_1, snakehead::get_field(c, &Child::items, &Child::fields_set_, 1, "items"),
@@ -189,15 +195,14 @@ void main()
     snakehead::print(snakehead::get_field(c, &Child::late, &Child::fields_set_, 0, "late"));
     snakehead::try_(
         [&] {
+            SNK_FRAME(void);
             snakehead::init(snakehead::make<Child>(), seen, true);
-            if (snakehead::raised())
-                return;
+            SNK_CHECK(73);
         },
         snakehead::except<Refused>([&](Refused*) {
             snakehead::print("refused");
         }));
-    if (snakehead::raised())
-        return;
+    SNK_PASS
     Base* p = seen[1];
     snakehead::print(p->name);
     if (snakehead::is<Child>(p)) {
@@ -216,15 +221,14 @@ void main()
     }
     snakehead::try_(
         [&] {
+            SNK_FRAME(void);
             snakehead::init(snakehead::make<Child>(), seen, true);
-            if (snakehead::raised())
-                return;
+            SNK_CHECK(85);
         },
         snakehead::except<Refused>([&](Refused*) {
             snakehead::print("refused again");
         }));
-    if (snakehead::raised())
-        return;
+    SNK_PASS
     Base* q = seen[2];
     if (snakehead::is<Child>(q)) {
         snakehead::set_field(static_cast<Child*>(q), &Child::items, &Child::fields_set_,
@@ -233,19 +237,16 @@ void main()
                                               &Child::fields_set_, 1, "items"));
     }
     Shortened* o = snakehead::init(snakehead::make<Shortened>(), seen, false);
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(92);
     snakehead::print(snakehead::get_field(o, &Shortened::extra, &Shortened::fields_set_, 0,
                                           "extra"));
     Shortened* s = snakehead::init(snakehead::make<Shortened>(), seen, true);
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(94);
     snakehead::set_field(s, &Shortened::extra, &Shortened::fields_set_, 0) = 9;
     snakehead::print(snakehead::get_field(s, &Shortened::extra, &Shortened::fields_set_, 0,
                                           "extra"));
     Grand* g = snakehead::init(snakehead::make<Grand>(), seen);
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(97);
     // L98: print(g.early, g.late, g.depth, len(seen))
     snakehead::Int tmp_3 = g->early;
     snakehead::Int tmp_4 = snakehead::get_field(g, &Child::late, &Child::fields_set_, 0, "late");

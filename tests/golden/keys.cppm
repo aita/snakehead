@@ -13,6 +13,7 @@ module;
 #include <string>
 #include <tuple>
 #include <utility>
+#include "snakehead/check.hpp"
 
 export module keys;
 
@@ -43,7 +44,7 @@ inline snakehead::Int enum_value_(Side c)
     return values[static_cast<int>(c)];
 }
 
-// Side(value): the member's position, -1 for none (then the caller faults: ValueError)
+// Side(value): the member's position, -1 for none (then the caller raises ValueError)
 inline int enum_index_(Side, snakehead::Int value)
 {
     for (Side c : enum_members_(Side{}))
@@ -52,7 +53,7 @@ inline int enum_index_(Side, snakehead::Int value)
     return -1;
 }
 
-// the fault's message (not inlined: the fault is then reported at the caller's line; the
+// the error's message (not inlined: the error is then reported at the caller's line; the
 // caller's line number, unused, keeps two calls from being merged)
 [[gnu::noinline]] inline const char* enum_missing_(Side, snakehead::Int value, int)
 {
@@ -61,7 +62,7 @@ inline int enum_index_(Side, snakehead::Int value)
     return message.c_str();
 }
 
-// Side[name]: the member's position, -1 for none (then the caller faults: KeyError)
+// Side[name]: the member's position, -1 for none (then the caller raises KeyError)
 inline int enum_name_index_(Side, const snakehead::str& name)
 {
     for (Side c : enum_members_(Side{}))

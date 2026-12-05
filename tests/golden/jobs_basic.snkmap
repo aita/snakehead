@@ -1,59 +1,59 @@
 snakehead-sourcemap 1
 file jobs_basic.cppm jobs_basic.py
-26 14 class Tally:
-40 20 class Overflow(Exception):
+27 14 class Tally:
+41 20 class Overflow(Exception):
 file jobs_basic.impl.cpp jobs_basic.py
-45 21 def __init__(self, limit: int) -> None:
-47 23 self.limit = limit
-66 26 def squares(n: int) -> list[int]:
-68 27 return [i * i for i in range(n)]
-76 30 def tally(name: str, n: int, step: int) -> Tally:
-78 31 parts = [i * step for i in range(n)]
-83 32 return Tally(name.upper(), sum(parts), parts)
-88 35 def collatz(start: int, limit: int) -> int:
-90 36 steps = 0
-91 37 n = start
-92 38 while n != 1:
-93 39 n = n // 2 if n % 2 == 0 else 3 * n + 1
-94 40 steps += 1
-95 41 if steps > limit:
-97 42 raise Overflow(limit)
-101 43 return steps
-105 46 def label(pair: tuple[str, int], scale: float) -> str:
-107 47 return f"{pair[0]}={pair[1] * scale:.1f}"
-112 50 def weigh(xs: tuple[float, ...], words: tuple[tuple[str, int], ...]) -> str:
-116 51 total = sum(xs, 0.0) + sum(n for _, n in words)
-123 52 return f"{len(xs)} {len(words)} {total:.1f} {words[-1][0]} {LIMIT}"
-128 55 def nothing(n: int) -> None:
-130 56 xs = [str(i) for i in range(n)]
-135 57 xs.clear()
-139 60 def main() -> None:
-141 61 a = jobs.submit(squares, 10)
-143 62 b = jobs.submit(tally, "sum", 5, 3)
-145 63 cs = [jobs.submit(collatz, s, LIMIT) for s in [6, 7, 27, 97]]
-151 64 d = jobs.submit(label, ("x", 4), 2.5)
-154 65 e = jobs.submit(nothing, 100)
-157 66 print(a.result())
-161 67 t = b.result()
-164 68 print(t.name, t.total, t.parts)
-165 69 t.parts.append(99)
-167 70 print(len(t.parts), b.result().parts[-1])
-173 71 for c in cs:
-174 72 try:
-177 73 print("steps", c.result())
-183 75 print("overflow", err.limit)
-185 72 try:
+46 21 def __init__(self, limit: int) -> None:
+48 23 self.limit = limit
+67 26 def squares(n: int) -> list[int]:
+69 27 return [i * i for i in range(n)]
+77 30 def tally(name: str, n: int, step: int) -> Tally:
+79 31 parts = [i * step for i in range(n)]
+84 32 return Tally(name.upper(), sum(parts), parts)
+89 35 def collatz(start: int, limit: int) -> int:
+93 36 steps = 0
+94 37 n = start
+95 38 while n != 1:
+96 39 n = n // 2 if n % 2 == 0 else 3 * n + 1
+97 40 steps += 1
+98 41 if steps > limit:
+100 42 raise Overflow(limit)
+103 43 return steps
+107 46 def label(pair: tuple[str, int], scale: float) -> str:
+109 47 return f"{pair[0]}={pair[1] * scale:.1f}"
+114 50 def weigh(xs: tuple[float, ...], words: tuple[tuple[str, int], ...]) -> str:
+118 51 total = sum(xs, 0.0) + sum(n for _, n in words)
+125 52 return f"{len(xs)} {len(words)} {total:.1f} {words[-1][0]} {LIMIT}"
+130 55 def nothing(n: int) -> None:
+132 56 xs = [str(i) for i in range(n)]
+137 57 xs.clear()
+141 60 def main() -> None:
+145 61 a = jobs.submit(squares, 10)
+147 62 b = jobs.submit(tally, "sum", 5, 3)
+149 63 cs = [jobs.submit(collatz, s, LIMIT) for s in [6, 7, 27, 97]]
+155 64 d = jobs.submit(label, ("x", 4), 2.5)
+158 65 e = jobs.submit(nothing, 100)
+161 66 print(a.result())
+164 67 t = b.result()
+166 68 print(t.name, t.total, t.parts)
+167 69 t.parts.append(99)
+169 70 print(len(t.parts), b.result().parts[-1])
+174 71 for c in cs:
+175 72 try:
+179 73 print("steps", c.result())
+184 75 print("overflow", err.limit)
+186 72 try:
 189 76 print(d.result())
-193 77 xs: tuple[float, ...] = (1.5, 2.5)
-194 78 words: tuple[tuple[str, int], ...] = (("x", 1), ("y", 2), ("z", 3))
-200 79 w = jobs.submit(weigh, xs, words)
-203 80 print(w.result())
-207 81 e.result()
-210 82 print("nothing", e.done())
-212 83 print(a.done(), b.done())
-215 84 f = jobs.submit(collatz, 27, 10)
-217 85 for _ in range(2):
-218 86 try:
-220 87 f.result()
-225 89 print("again", err.limit)
-227 86 try:
+192 77 xs: tuple[float, ...] = (1.5, 2.5)
+193 78 words: tuple[tuple[str, int], ...] = (("x", 1), ("y", 2), ("z", 3))
+199 79 w = jobs.submit(weigh, xs, words)
+202 80 print(w.result())
+205 81 e.result()
+207 82 print("nothing", e.done())
+209 83 print(a.done(), b.done())
+212 84 f = jobs.submit(collatz, 27, 10)
+214 85 for _ in range(2):
+215 86 try:
+218 87 f.result()
+222 89 print("again", err.limit)
+224 86 try:

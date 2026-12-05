@@ -10,6 +10,10 @@
 // function self is passed to, a closure capturing self, an implicit dunder call (str()), from a
 // dataclass's __post_init__, and down a chain whose middle class calls super().__init__ late.
 // Also the super().__init__ arguments and initial values the one-phase constructor rejected.
+module;
+
+#include "snakehead/check.hpp"
+
 module init_dispatch;
 
 import snakehead;
@@ -439,6 +443,8 @@ snakehead::Int grow_list(snakehead::list<snakehead::Int> xs)
 // L142: def main() -> None:
 void main()
 {
+    static constexpr snakehead::Function fn_{"main", "init_dispatch.py", 142};
+    SNK_FRAME(void);
     snakehead::stack<Derived> derived_obj;
     snakehead::stack<Base> base_obj;
     snakehead::stack<Special> special_obj;
@@ -475,13 +481,11 @@ void main()
     snakehead::print(tmp_8, tmp_9, tmp_10);
     // L150: print(Box([1, 2]).n, FromOrder([1, 2]).n, FromComprehension([1, 2]).n)
     Box* box_1 = snakehead::init(box_obj.make(), snakehead::list<snakehead::Int>{1, 2});
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(150);
     snakehead::Int tmp_11 = box_1->n;
     FromOrder* fromorder_1 = snakehead::init(fromorder_obj.make(),
                                              snakehead::list<snakehead::Int>{1, 2});
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(150);
     snakehead::Int tmp_12 = fromorder_1->n;
     snakehead::Int tmp_13 = snakehead::init(fromcomprehension_obj.make(),
                                             snakehead::list<snakehead::Int>{1, 2})->n;

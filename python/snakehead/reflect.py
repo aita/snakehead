@@ -1,7 +1,7 @@
 """snakehead.reflect: fields by name, typed (step 1; specification 3.6).
 
 Under CPython these are ordinary Python. They check what compiled code checks, and raise the
-exception the compiled form reports as a fault (P3), so a program stops the same way on
+exception the compiled form raises (P3), so a program stops the same way on
 both sides:
 
 - `fields(x)`: the annotated fields of a class, or of an object's class, as `FieldInfo`s (the
@@ -15,7 +15,7 @@ both sides:
 - `Kind`: what kind of value a field holds, one member per `snakehead::Kind`.
 
 Fields reflection reads by name from step 2 on (a `list[int]`, a union, a value struct...) are
-listed by `fields()`, and `get`/`set` of one raise `TypeError` here as compiled code faults.
+listed by `fields()`, and `get`/`set` of one raise `TypeError` here as compiled code does.
 """
 from __future__ import annotations
 

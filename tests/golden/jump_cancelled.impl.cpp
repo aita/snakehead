@@ -11,6 +11,7 @@
 module;
 
 #include <cstdint>
+#include "snakehead/check.hpp"
 
 module jump_cancelled;
 
@@ -99,7 +100,7 @@ bool gen::body_2(snakehead::Int& out)
     return false;
 }
 
-// L20: finally: (when a fault unwinds the try)
+// L20: finally: (when a jump unwinds the try)
 void gen::finally_2()
 {
     ::jump_cancelled::fail();
@@ -108,7 +109,7 @@ void gen::finally_2()
 }
 
 // The next value into `out`, or false when the generator is finished.
-// It is marked finished while it runs: a fault leaves it so.
+// It is marked finished while it runs: an error leaves it so.
 bool gen::next(snakehead::Int& out)
 {
     const int __snk_resume = state;
@@ -218,7 +219,7 @@ bool gen_continue::body_2(snakehead::Int& out)
     return false;
 }
 
-// L33: finally: (when a fault unwinds the try)
+// L33: finally: (when a jump unwinds the try)
 void gen_continue::finally_2()
 {
     ::jump_cancelled::fail();
@@ -227,7 +228,7 @@ void gen_continue::finally_2()
 }
 
 // The next value into `out`, or false when the generator is finished.
-// It is marked finished while it runs: a fault leaves it so.
+// It is marked finished while it runs: an error leaves it so.
 bool gen_continue::next(snakehead::Int& out)
 {
     const int __snk_resume = state;
@@ -338,7 +339,7 @@ bool gen_with::body_2(snakehead::Int& out)
     return false;
 }
 
-// L110: finally: (when a fault unwinds the try)
+// L110: finally: (when a jump unwinds the try)
 void gen_with::finally_2()
 {
     ::jump_cancelled::fail();
@@ -347,7 +348,7 @@ void gen_with::finally_2()
 }
 
 // The next value into `out`, or false when the generator is finished.
-// It is marked finished while it runs: a fault leaves it so.
+// It is marked finished while it runs: an error leaves it so.
 bool gen_with::next(snakehead::Int& out)
 {
     const int __snk_resume = state;
@@ -459,7 +460,7 @@ bool gen_with_continue::body_2(snakehead::Int& out)
     return false;
 }
 
-// L123: finally: (when a fault unwinds the try)
+// L123: finally: (when a jump unwinds the try)
 void gen_with_continue::finally_2()
 {
     ::jump_cancelled::fail();
@@ -468,7 +469,7 @@ void gen_with_continue::finally_2()
 }
 
 // The next value into `out`, or false when the generator is finished.
-// It is marked finished while it runs: a fault leaves it so.
+// It is marked finished while it runs: an error leaves it so.
 bool gen_with_continue::next(snakehead::Int& out)
 {
     const int __snk_resume = state;
@@ -534,18 +535,22 @@ const snakehead::Descriptor gen_with_continue::descriptor{"gen_with_continue", n
 // L13: def fail() -> None:
 void fail()
 {
+    static constexpr snakehead::Function fn_{"fail", "jump_cancelled.py", 13};
+    SNK_FRAME(void);
     // L14: raise Stop()
-    snakehead::raise(snakehead::make<Stop>());
+    SNK_RAISE(snakehead::make<Stop>(), 14);
 }
 
 // L44: def plain() -> int:
 snakehead::Int plain()
 {
+    static constexpr snakehead::Function fn_{"plain", "jump_cancelled.py", 44};
     snakehead::Int result = 0;
     bool returning = false;
     for (std::int64_t i = 0; i < 2; i++) {
         snakehead::try_(
             [&] {
+                SNK_FRAME(void);
                 snakehead::try_(
                     [&] {
                         if (i < 5) {
@@ -555,12 +560,11 @@ snakehead::Int plain()
                         }
                     },
                     snakehead::finally([&] {
+                        SNK_FRAME(void);
                         ::jump_cancelled::fail();
-                        if (snakehead::raised())
-                            return;
+                        SNK_CHECK(51);
                     }));
-                if (snakehead::raised())
-                    return;
+                SNK_PASS
                 if (returning)
                     return;
             },
@@ -578,11 +582,13 @@ snakehead::Int plain()
 // L57: def loop_break() -> int:
 snakehead::Int loop_break()
 {
+    static constexpr snakehead::Function fn_{"loop_break", "jump_cancelled.py", 57};
     snakehead::Int n = 0;
     for (std::int64_t i = 0; i < 3; i++) {
         bool breaking = false;
         snakehead::try_(
             [&] {
+                SNK_FRAME(void);
                 snakehead::try_(
                     [&] {
                         n += 1;
@@ -592,12 +598,11 @@ snakehead::Int loop_break()
                         }
                     },
                     snakehead::finally([&] {
+                        SNK_FRAME(void);
                         ::jump_cancelled::fail();
-                        if (snakehead::raised())
-                            return;
+                        SNK_CHECK(66);
                     }));
-                if (snakehead::raised())
-                    return;
+                SNK_PASS
                 if (breaking)
                     return;
             },
@@ -615,11 +620,14 @@ snakehead::Int loop_break()
 // L82: def with_return() -> int:
 snakehead::Int with_return()
 {
+    static constexpr snakehead::Function fn_{"with_return", "jump_cancelled.py", 82};
+    SNK_FRAME(snakehead::Int);
     snakehead::stack<Swallow> swallow_obj;
     snakehead::Int result = 0;
     bool returning = false;
     for (std::int64_t i = 0; i < 2; i++) {
-        if (snakehead::with_(swallow_obj.make(), [&](void) {
+        if (snakehead::with_(snk_fn_, 84, swallow_obj.make(), [&](void) {
+            SNK_FRAME(void);
             snakehead::try_(
                 [&] {
                     if (i < 5) {
@@ -629,19 +637,17 @@ snakehead::Int with_return()
                     }
                 },
                 snakehead::finally([&] {
+                    SNK_FRAME(void);
                     ::jump_cancelled::fail();
-                    if (snakehead::raised())
-                        return;
+                    SNK_CHECK(89);
                 }));
-            if (snakehead::raised())
-                return;
+            SNK_PASS
             if (returning)
                 return;
         })) {
             returning = false;
         }
-        if (snakehead::raised())
-            return 0;
+        SNK_PASS
         if (returning)
             return result;
         snakehead::print("after with", i);
@@ -652,11 +658,14 @@ snakehead::Int with_return()
 // L94: def with_break() -> int:
 snakehead::Int with_break()
 {
+    static constexpr snakehead::Function fn_{"with_break", "jump_cancelled.py", 94};
+    SNK_FRAME(snakehead::Int);
     snakehead::stack<Swallow> swallow_obj;
     snakehead::Int n = 0;
     for (std::int64_t i = 0; i < 3; i++) {
         bool breaking = false;
-        if (snakehead::with_(swallow_obj.make(), [&](void) {
+        if (snakehead::with_(snk_fn_, 97, swallow_obj.make(), [&](void) {
+            SNK_FRAME(void);
             snakehead::try_(
                 [&] {
                     n += 1;
@@ -666,19 +675,17 @@ snakehead::Int with_break()
                     }
                 },
                 snakehead::finally([&] {
+                    SNK_FRAME(void);
                     ::jump_cancelled::fail();
-                    if (snakehead::raised())
-                        return;
+                    SNK_CHECK(103);
                 }));
-            if (snakehead::raised())
-                return;
+            SNK_PASS
             if (breaking)
                 return;
         })) {
             breaking = false;
         }
-        if (snakehead::raised())
-            return 0;
+        SNK_PASS
         if (breaking)
             break;
     }
@@ -688,6 +695,8 @@ snakehead::Int with_break()
 // L131: def main() -> None:
 void main()
 {
+    static constexpr snakehead::Function fn_{"main", "jump_cancelled.py", 131};
+    SNK_FRAME(void);
     snakehead::Int g;
     ::jump_cancelled::gen* gen_1 = snakehead::make<::jump_cancelled::gen>();
     snakehead::try_(
@@ -715,38 +724,38 @@ void main()
     snakehead::print("loop_break", ::jump_cancelled::loop_break());
     // L138: print("with_return", with_return())
     snakehead::Int with_return_1 = ::jump_cancelled::with_return();
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(138);
     snakehead::print("with_return", with_return_1);
     // L139: print("with_break", with_break())
     snakehead::Int with_break_1 = ::jump_cancelled::with_break();
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(139);
     snakehead::print("with_break", with_break_1);
     ::jump_cancelled::gen_with* gen_with_1 = snakehead::make<::jump_cancelled::gen_with>();
     snakehead::try_(
         [&] {
+            SNK_FRAME(void);
             while (gen_with_1->next(g)) {
                 snakehead::print("gen_with", g);
             }
+            SNK_CHECK(140);
         },
         snakehead::finally([&] {
             snakehead::close_generator(gen_with_1);
         }));
-    if (snakehead::raised())
-        return;
+    SNK_PASS
     ::jump_cancelled::gen_with_continue* gen_with_continue_1 = snakehead::make<::jump_cancelled::gen_with_continue>();
     snakehead::try_(
         [&] {
+            SNK_FRAME(void);
             while (gen_with_continue_1->next(g)) {
                 snakehead::print("gen_with_continue", g);
             }
+            SNK_CHECK(142);
         },
         snakehead::finally([&] {
             snakehead::close_generator(gen_with_continue_1);
         }));
-    if (snakehead::raised())
-        return;
+    SNK_PASS
 }
 
 }  // namespace jump_cancelled

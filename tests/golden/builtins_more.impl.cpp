@@ -18,6 +18,7 @@ module;
 #include <string>
 #include <tuple>
 #include <utility>
+#include "snakehead/check.hpp"
 
 module builtins_more;
 
@@ -56,6 +57,8 @@ void Feed::init_(snakehead::Iterator<snakehead::Int>* items)
 // L55: def drain(self) -> list[int]:
 snakehead::list<snakehead::Int> Feed::drain()
 {
+    static constexpr snakehead::Function fn_{"drain", "builtins_more.py", 55};
+    SNK_FRAME(snakehead::list<snakehead::Int>);
     // L56: return sorted(self.items)
     snakehead::list<snakehead::Int> __snk_comp_56_22;
     snakehead::Int __snk_elt_56_22;
@@ -64,8 +67,7 @@ snakehead::list<snakehead::Int> Feed::drain()
     while (generator_1->next(__snk_elt_56_22)) {
         __snk_comp_56_22.append(__snk_elt_56_22);
     }
-    if (snakehead::raised())
-        return {};
+    SNK_CHECK(56);
     return snakehead::sorted(__snk_comp_56_22, false);
 }
 
@@ -104,14 +106,14 @@ bool numbers::body_1(snakehead::Int& out)
     return false;
 }
 
-// L44: finally: (when a fault unwinds the try)
+// L44: finally: (when a jump unwinds the try)
 void numbers::finally_1()
 {
     snakehead::print("numbers closed");
 }
 
 // The next value into `out`, or false when the generator is finished.
-// It is marked finished while it runs: a fault leaves it so.
+// It is marked finished while it runs: an error leaves it so.
 bool numbers::next(snakehead::Int& out)
 {
     const int __snk_resume = state;
@@ -179,6 +181,8 @@ void lambda_closure_65_95::trace_fields(snakehead::Tracer&) const {}
 // L59: def generator_values() -> None:
 void generator_values()
 {
+    static constexpr snakehead::Function fn_{"generator_values", "builtins_more.py", 59};
+    SNK_FRAME(void);
     snakehead::Iterator<snakehead::Int>* g = snakehead::make<::builtins_more::numbers>(4);
     // L62: print(list(g), list(g))
     snakehead::list<snakehead::Int> __snk_comp_62_15;
@@ -188,8 +192,7 @@ void generator_values()
     while (generator_1->next(__snk_elt_62_15)) {
         __snk_comp_62_15.append(__snk_elt_62_15);
     }
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(62);
     snakehead::list<snakehead::Int> __snk_comp_62_24;
     snakehead::Int __snk_elt_62_24;
     // L62: g))
@@ -197,14 +200,12 @@ void generator_values()
     while (generator_2->next(__snk_elt_62_24)) {
         __snk_comp_62_24.append(__snk_elt_62_24);
     }
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(62);
     snakehead::print(__snk_comp_62_15, __snk_comp_62_24);
     snakehead::Iterator<snakehead::Int>* h = snakehead::make<::builtins_more::numbers>(5);
     // L64: print(next(h), sorted(h, reverse=True))
     snakehead::Int tmp_1 = snakehead::next_or_stop(h);
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(64);
     snakehead::list<snakehead::Int> __snk_comp_64_26;
     snakehead::Int __snk_elt_64_26;
     // L64: h, reverse=True))
@@ -212,8 +213,7 @@ void generator_values()
     while (generator_3->next(__snk_elt_64_26)) {
         __snk_comp_64_26.append(__snk_elt_64_26);
     }
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(64);
     snakehead::print(tmp_1, snakehead::sorted(__snk_comp_64_26, true));
     // L65: print(sum(numbers(5)), max(numbers(3)), min(numbers(3)), sorted(set(numbers(3))), list(map(str, numbers(2))))
     snakehead::list<snakehead::Int> __snk_comp_65_14;
@@ -244,8 +244,7 @@ void generator_values()
         }));
     snakehead::onward_if_raised();
     snakehead::Int tmp_3 = snakehead::list_max(__snk_comp_65_31);
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(65);
     snakehead::list<snakehead::Int> __snk_comp_65_48;
     snakehead::Int __snk_elt_65_48;
     ::builtins_more::numbers* numbers_3 = snakehead::make<::builtins_more::numbers>(3);
@@ -260,8 +259,7 @@ void generator_values()
         }));
     snakehead::onward_if_raised();
     snakehead::Int tmp_4 = snakehead::list_min(__snk_comp_65_48);
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(65);
     snakehead::set<snakehead::Int> __snk_comp_65_68;
     snakehead::Int __snk_elt_65_68;
     ::builtins_more::numbers* numbers_4 = snakehead::make<::builtins_more::numbers>(3);
@@ -291,8 +289,7 @@ void generator_values()
         snakehead::finally([&] {
             snakehead::close_generator(generator_4);
         }));
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(65);
     snakehead::print(tmp_2, tmp_3, tmp_4, tmp_5, __snk_comp_65_91);
     Feed* feed = snakehead::init(snakehead::make<Feed>(),
                                  snakehead::make<::builtins_more::numbers>(3));
@@ -305,8 +302,7 @@ void generator_values()
     while (generator_5->next(__snk_elt_67_29)) {
         __snk_comp_67_29.append(__snk_elt_67_29);
     }
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(67);
     snakehead::print(drain_1, __snk_comp_67_29);
     Feed* other = snakehead::init(snakehead::make<Feed>(),
                                   snakehead::make<::builtins_more::numbers>(2));
@@ -318,73 +314,56 @@ void generator_values()
     while (generator_6->next(__snk_elt_69_15)) {
         __snk_comp_69_15.append(__snk_elt_69_15);
     }
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(69);
     snakehead::print(__snk_comp_69_15);
 }
 
 // L72: def rounding() -> None:
 void rounding()
 {
+    static constexpr snakehead::Function fn_{"rounding", "builtins_more.py", 72};
+    SNK_FRAME(void);
     // L73: print(round(0.5), round(1.5), round(2.5), round(-0.5), round(-1.5), round(2.675, 2), round(1.005, 2))
     snakehead::Int tmp_1 = snakehead::round_float(0.5);
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(73);
     snakehead::Int tmp_2 = snakehead::round_float(1.5);
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(73);
     snakehead::Int tmp_3 = snakehead::round_float(2.5);
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(73);
     snakehead::Int tmp_4 = snakehead::round_float(-0.5);
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(73);
     snakehead::Int tmp_5 = snakehead::round_float(-1.5);
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(73);
     double tmp_6 = snakehead::round_float_digits(2.675, 2);
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(73);
     double tmp_7 = snakehead::round_float_digits(1.005, 2);
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(73);
     snakehead::print(tmp_1, tmp_2, tmp_3, tmp_4, tmp_5, tmp_6, tmp_7);
     // L74: print(round(0.125, 2), round(0.375, 2), round(12345.678, -2), round(15.0, -1), round(25.0, -1), round(-25.0, -1))
     double tmp_8 = snakehead::round_float_digits(0.125, 2);
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(74);
     double tmp_9 = snakehead::round_float_digits(0.375, 2);
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(74);
     double tmp_10 = snakehead::round_float_digits(12345.678, -2);
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(74);
     double tmp_11 = snakehead::round_float_digits(15.0, -1);
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(74);
     double tmp_12 = snakehead::round_float_digits(25.0, -1);
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(74);
     double tmp_13 = snakehead::round_float_digits(-25.0, -1);
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(74);
     snakehead::print(tmp_8, tmp_9, tmp_10, tmp_11, tmp_12, tmp_13);
     // L75: print(round(1e300, -301), round(5e-324, 400), round(-0.0, 1), round(1.23456789, 5), round(123456789.123456789, 3))
     double tmp_14 = snakehead::round_float_digits(1e300, -301);
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(75);
     double tmp_15 = snakehead::round_float_digits(5e-324, 400);
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(75);
     double tmp_16 = snakehead::round_float_digits(-0.0, 1);
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(75);
     double tmp_17 = snakehead::round_float_digits(1.23456789, 5);
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(75);
     double tmp_18 = snakehead::round_float_digits(123456789.123456789, 3);
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(75);
     snakehead::print(tmp_14, tmp_15, tmp_16, tmp_17, tmp_18);
     snakehead::print(7, snakehead::round_int_digits(7, 2), snakehead::round_int_digits(15, -1),
                      snakehead::round_int_digits(25, -1), snakehead::round_int_digits(-25, -1),
@@ -395,122 +374,97 @@ void rounding()
     snakehead::Int tmp_20 = snakehead::round_int_digits(std::int64_t{4999999999999999999}, -19);
     snakehead::Int tmp_21 = enum_value_(Level::HIGH);
     snakehead::Int tmp_22 = snakehead::round_float(2.5);
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(77);
     snakehead::print(tmp_19, tmp_20, tmp_21, tmp_22);
     // L78: print(round(0.1 + 0.2, 15), round(1 / 3, 10), round(2.0 ** 60 + 0.5), round(-7.5), round(1e15 + 0.5))
     double tmp_23 = snakehead::round_float_digits(0.1 + 0.2, 15);
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(78);
     double tmp_24 = snakehead::round_float_digits(snakehead::truediv(1, 3), 10);
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(78);
     snakehead::Int tmp_25 = snakehead::round_float(snakehead::fpow(2.0, 60.0) + 0.5);
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(78);
     snakehead::Int tmp_26 = snakehead::round_float(-7.5);
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(78);
     snakehead::Int tmp_27 = snakehead::round_float(1e15 + 0.5);
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(78);
     snakehead::print(tmp_23, tmp_24, tmp_25, tmp_26, tmp_27);
 }
 
 // L81: def arithmetic() -> None:
 void arithmetic()
 {
+    static constexpr snakehead::Function fn_{"arithmetic", "builtins_more.py", 81};
+    SNK_FRAME(void);
     // L82: print(divmod(7, 2), divmod(-7, 2), divmod(7, -2), divmod(-7, -2), divmod(0, 5))
     std::pair<snakehead::Int, snakehead::Int> tmp_1 = snakehead::divmod_int(7, 2);
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(82);
     std::pair<snakehead::Int, snakehead::Int> tmp_2 = snakehead::divmod_int(-7, 2);
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(82);
     std::pair<snakehead::Int, snakehead::Int> tmp_3 = snakehead::divmod_int(7, -2);
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(82);
     std::pair<snakehead::Int, snakehead::Int> tmp_4 = snakehead::divmod_int(-7, -2);
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(82);
     std::pair<snakehead::Int, snakehead::Int> tmp_5 = snakehead::divmod_int(0, 5);
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(82);
     snakehead::print(tmp_1, tmp_2, tmp_3, tmp_4, tmp_5);
     // L83: print(divmod(7.5, 2), divmod(-7.5, 2), divmod(7, 2.5), divmod(-0.0, 1.0), divmod(1e300, 1e-300))
     std::pair<double, double> tmp_6 = snakehead::divmod_float(7.5, 2.0);
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(83);
     std::pair<double, double> tmp_7 = snakehead::divmod_float(-7.5, 2.0);
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(83);
     std::pair<double, double> tmp_8 = snakehead::divmod_float(7.0, 2.5);
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(83);
     std::pair<double, double> tmp_9 = snakehead::divmod_float(-0.0, 1.0);
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(83);
     std::pair<double, double> tmp_10 = snakehead::divmod_float(1e300, 1e-300);
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(83);
     snakehead::print(tmp_6, tmp_7, tmp_8, tmp_9, tmp_10);
     // L84: q, r = divmod(noisy(17), noisy(5))
     snakehead::Int noisy_1 = ::builtins_more::noisy(17);
     snakehead::Int noisy_2 = ::builtins_more::noisy(5);
     auto [q, r] = snakehead::divmod_int(noisy_1, noisy_2);
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(84);
     snakehead::print(q, r);
     // L86: print(pow(2, 10), pow(2.0, -1), pow(3, 4, 5), pow(-3, 3, 7), pow(3, 3, -7), pow(2, 0, 1), pow(5, 0, 3))
     snakehead::Int tmp_11 = snakehead::pow_mod(3, 4, 5);
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(86);
     snakehead::Int tmp_12 = snakehead::pow_mod(-3, 3, 7);
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(86);
     snakehead::Int tmp_13 = snakehead::pow_mod(3, 3, -7);
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(86);
     snakehead::Int tmp_14 = snakehead::pow_mod(2, 0, 1);
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(86);
     snakehead::Int tmp_15 = snakehead::pow_mod(5, 0, 3);
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(86);
     snakehead::print(1024, snakehead::fpow(2.0, static_cast<double>(-1)), tmp_11, tmp_12, tmp_13,
                      tmp_14, tmp_15);
     // L87: print(pow(3, -1, 7), pow(38, -1, 97), pow(2, -3, 9), pow(123456789, 987654321, 1000000007), pow(7, 2, -1))
     snakehead::Int tmp_16 = snakehead::pow_mod(3, -1, 7);
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(87);
     snakehead::Int tmp_17 = snakehead::pow_mod(38, -1, 97);
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(87);
     snakehead::Int tmp_18 = snakehead::pow_mod(2, -3, 9);
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(87);
     snakehead::Int tmp_19 = snakehead::pow_mod(123456789, 987654321, 1000000007);
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(87);
     snakehead::Int tmp_20 = snakehead::pow_mod(7, 2, -1);
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(87);
     snakehead::print(tmp_16, tmp_17, tmp_18, tmp_19, tmp_20);
     // L88: print(pow(9223372036854775807, 9223372036854775807, 9223372036854775806), pow(-1, -1, 5))
     snakehead::Int tmp_21 = snakehead::pow_mod(std::int64_t{9223372036854775807},
                                                std::int64_t{9223372036854775807},
                                                std::int64_t{9223372036854775806});
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(88);
     snakehead::Int tmp_22 = snakehead::pow_mod(-1, -1, 5);
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(88);
     snakehead::print(tmp_21, tmp_22);
 }
 
 // L91: def text() -> None:
 void text()
 {
+    static constexpr snakehead::Function fn_{"text", "builtins_more.py", 91};
+    SNK_FRAME(void);
     snakehead::print(snakehead::format(snakehead::format_int(255, "#x")),
                      snakehead::format(snakehead::format_int(-255, "#x")),
                      snakehead::format(snakehead::format_int(0, "#x")),
@@ -529,8 +483,7 @@ void text()
                                                                                  "#x"))) > 0 ? snakehead::str(">6") : snakehead::str("");
     // L95: print(format(12, spec) + "|", format(1.5, ""), format(True, ""))
     snakehead::str tmp_1 = snakehead::format_int(12, snakehead::format(spec));
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(95);
     snakehead::print(snakehead::format(tmp_1) + "|", snakehead::format(1.5),
                      snakehead::format(true));
 }
@@ -538,6 +491,8 @@ void text()
 // L98: def hashing() -> None:
 void hashing()
 {
+    static constexpr snakehead::Function fn_{"hashing", "builtins_more.py", 98};
+    SNK_FRAME(void);
     snakehead::print(snakehead::hash_int(0), snakehead::hash_int(1), snakehead::hash_int(-1),
                      snakehead::hash_int(-2),
                      snakehead::hash_int(std::int64_t{2305843009213693951}),
@@ -549,46 +504,33 @@ void hashing()
     snakehead::Int tmp_2 = snakehead::hash_bool(true);
     snakehead::Int tmp_3 = snakehead::hash_bool(false);
     snakehead::Int tmp_4 = snakehead::hash_float(1.0);
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(100);
     snakehead::Int tmp_5 = snakehead::hash_float(1.5);
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(100);
     snakehead::Int tmp_6 = snakehead::hash_float(-1.5);
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(100);
     snakehead::Int tmp_7 = snakehead::hash_float(0.1);
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(100);
     snakehead::Int tmp_8 = snakehead::hash_float(-0.0);
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(100);
     snakehead::print(tmp_1, tmp_2, tmp_3, tmp_4, tmp_5, tmp_6, tmp_7, tmp_8);
     // L101: print(hash(1e300), hash(float("inf")), hash(float("-inf")), hash(2.0 ** 70), hash(5e-324), hash(123456.789))
     snakehead::Int tmp_9 = snakehead::hash_float(1e300);
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(101);
     double tmp_10 = snakehead::parse_float("inf");
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(101);
     snakehead::Int tmp_11 = snakehead::hash_float(tmp_10);
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(101);
     double tmp_12 = snakehead::parse_float("-inf");
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(101);
     snakehead::Int tmp_13 = snakehead::hash_float(tmp_12);
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(101);
     snakehead::Int tmp_14 = snakehead::hash_float(snakehead::fpow(2.0, 70.0));
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(101);
     snakehead::Int tmp_15 = snakehead::hash_float(5e-324);
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(101);
     snakehead::Int tmp_16 = snakehead::hash_float(123456.789);
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(101);
     snakehead::print(tmp_9, tmp_11, tmp_13, tmp_14, tmp_15, tmp_16);
     // L102: print(hash((1, 2)), hash((1, 2, 3)), hash(()), hash((1.5, "")), hash(((1, 2), 3)), hash((True, False)))
     snakehead::Int tmp_17 = snakehead::hash_tuple(std::pair<snakehead::Int, snakehead::Int>{1, 2});
@@ -596,8 +538,7 @@ void hashing()
                                                   snakehead::Int>{1, 2, 3});
     snakehead::Int tmp_19 = snakehead::hash_tuple(std::tuple<>{});
     snakehead::Int tmp_20 = snakehead::hash_tuple(std::pair<double, snakehead::str>{1.5, ""});
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(102);
     snakehead::print(tmp_17, tmp_18, tmp_19, tmp_20,
                      snakehead::hash_tuple(std::pair<std::pair<snakehead::Int, snakehead::Int>, snakehead::Int>{std::pair<snakehead::Int, snakehead::Int>{1, 2}, 3}),
                      snakehead::hash_tuple(std::pair<bool, bool>{true, false}));
@@ -609,29 +550,23 @@ void hashing()
     snakehead::frozenset<snakehead::Int> tmp_21 = snakehead::frozenset_of(snakehead::list<snakehead::Int>{1,
                                                                                                           2,
                                                                                                           3});
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(104);
     snakehead::Int tmp_22 = snakehead::hash_frozenset(tmp_21);
     snakehead::frozenset<snakehead::Int> tmp_23 = snakehead::frozenset_of(snakehead::list<snakehead::Int>{3,
                                                                                                           2,
                                                                                                           1});
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(104);
     snakehead::Int tmp_24 = snakehead::hash_frozenset(tmp_23);
     snakehead::frozenset<double> tmp_25 = snakehead::frozenset_of(snakehead::list<double>{1.5});
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(104);
     snakehead::Int tmp_26 = snakehead::hash_frozenset(tmp_25);
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(104);
     snakehead::frozenset<snakehead::str> tmp_27 = snakehead::frozenset_of(snakehead::list<snakehead::str>{"a",
                                                                                                           "b"});
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(104);
     snakehead::print(tmp_22, tmp_24, tmp_26, snakehead::hash_frozenset(tmp_27));
     snakehead::frozenset<snakehead::Int> empty = snakehead::frozenset_of(snakehead::set<snakehead::Int>());
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(105);
     // L106: print(hash(empty), hash(Color.RED), hash(Level.HIGH), hash(1) == hash(1.0) == hash(True))
     snakehead::Int tmp_28 = snakehead::hash_frozenset(empty);
     snakehead::Int tmp_29 = snakehead::hash_str(snakehead::str(enum_name_(Color::RED)));
@@ -639,8 +574,7 @@ void hashing()
     snakehead::Int tmp_31 = snakehead::hash_int(1);
     bool chain_1 = false;
     snakehead::Int tmp_32 = snakehead::hash_float(1.0);
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(106);
     snakehead::Int tmp_33 = tmp_32;
     chain_1 = tmp_31 == tmp_33;
     if (chain_1) {
@@ -714,6 +648,8 @@ void lambda_closure_138_20::trace_fields(snakehead::Tracer&) const {}
 // L113: def iterators() -> None:
 void iterators()
 {
+    static constexpr snakehead::Function fn_{"iterators", "builtins_more.py", 113};
+    SNK_FRAME(void);
     snakehead::list<snakehead::Int> xs{3, 1, 4, 1, 5, 9, 2, 6};
     snakehead::list<snakehead::Int> seen;
     snakehead::Int x;
@@ -723,32 +659,28 @@ void iterators()
     while (generator_1->next(x)) {
         seen.append(x);
     }
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(116);
     snakehead::print(seen);
     seen = snakehead::list<snakehead::Int>();
     std::int64_t i;
     // L120: for i in reversed(range(5)):
     //           seen.append(i)
     snakehead::Int tmp_1 = snakehead::range_last(0, 5, 1);
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(120);
     for (std::int64_t i = tmp_1.value(); i > 0 - 1; i--) {
         seen.append(i);
     }
     // L122: for i in reversed(range(2, 11, 3)):
     //           seen.append(i)
     snakehead::Int tmp_2 = snakehead::range_last(2, 11, 3);
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(122);
     for (std::int64_t i = tmp_2.value(); i > 2 - 3; i -= 3) {
         seen.append(i);
     }
     // L124: for i in reversed(range(10, 0, -3)):
     //           seen.append(i)
     snakehead::Int tmp_3 = snakehead::range_last(10, 0, -3);
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(124);
     for (std::int64_t i = tmp_3.value(); i < 10 - -3; i += 3) {
         seen.append(i);
     }
@@ -756,8 +688,7 @@ void iterators()
     // L126: for i in reversed(range(noisy(4), 1)):
     //           print("never", i)
     snakehead::Int tmp_4 = snakehead::range_last(__snk_start126_22, 1, 1);
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(126);
     for (std::int64_t i = tmp_4.value(); i > __snk_start126_22 - 1; i--) {
         snakehead::print("never", i);
     }
@@ -765,8 +696,7 @@ void iterators()
     // L128: for i in reversed(range(len(xs) - 6, noisy(4))):
     //           seen.append(i)
     snakehead::Int tmp_5 = snakehead::range_last(__snk_start128_22, ::builtins_more::noisy(4), 1);
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(128);
     for (std::int64_t i = tmp_5.value(); i > __snk_start128_22 - 1; i--) {
         seen.append(i);
     }
@@ -774,8 +704,7 @@ void iterators()
     snakehead::list<snakehead::Int> __snk_comp_130_16;
     // L130: [i * i for i in reversed(range(4))])
     snakehead::Int tmp_6 = snakehead::range_last(0, 4, 1);
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(130);
     for (std::int64_t __snk_v_i_130_16 = tmp_6.value(); __snk_v_i_130_16 > 0 - 1; __snk_v_i_130_16--) {
         __snk_comp_130_16.append(snakehead::Int(__snk_v_i_130_16) * snakehead::Int(__snk_v_i_130_16));
     }
@@ -788,8 +717,7 @@ void iterators()
     while (generator_2->next(__snk_elt_131_15)) {
         __snk_comp_131_15.append(__snk_elt_131_15);
     }
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(131);
     snakehead::list<snakehead::str> __snk_comp_131_35;
     snakehead::str __snk_elt_131_35;
     // L131: reversed("héllo")), [c for c in reversed("abc")], sorted(reversed(xs)))
@@ -797,8 +725,7 @@ void iterators()
     while (generator_3->next(__snk_elt_131_35)) {
         __snk_comp_131_35.append(__snk_elt_131_35);
     }
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(131);
     snakehead::list<snakehead::str> __snk_comp_131_56;
     snakehead::str __snk_v_c_131_56;
     // L131: [c for c in reversed("abc")], sorted(reversed(xs)))
@@ -806,8 +733,7 @@ void iterators()
     while (generator_4->next(__snk_v_c_131_56)) {
         __snk_comp_131_56.append(__snk_v_c_131_56);
     }
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(131);
     snakehead::list<snakehead::Int> __snk_comp_131_93;
     snakehead::Int __snk_elt_131_93;
     // L131: reversed(xs)))
@@ -815,8 +741,7 @@ void iterators()
     while (generator_5->next(__snk_elt_131_93)) {
         __snk_comp_131_93.append(__snk_elt_131_93);
     }
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(131);
     snakehead::print(__snk_comp_131_15, __snk_comp_131_35, __snk_comp_131_56,
                      snakehead::sorted(__snk_comp_131_93, false));
     // L132: print(list(map(double, xs)), list(map(str, xs)), sum(map(double, xs)), list(map(lambda a, b: a * b, xs, [1, 2, 3])))
@@ -828,8 +753,7 @@ void iterators()
     while (generator_6->next(__snk_elt_132_15)) {
         __snk_comp_132_15.append(__snk_elt_132_15);
     }
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(132);
     snakehead::list<snakehead::str> __snk_comp_132_38;
     snakehead::str __snk_elt_132_38;
     // L132: map(str, xs)), sum(map(double, xs)), list(map(lambda a, b: a * b, xs, [1, 2, 3])))
@@ -839,8 +763,7 @@ void iterators()
     while (generator_7->next(__snk_elt_132_38)) {
         __snk_comp_132_38.append(__snk_elt_132_38);
     }
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(132);
     snakehead::list<snakehead::Int> __snk_comp_132_57;
     snakehead::Int __snk_elt_132_57;
     // L132: map(double, xs)), list(map(lambda a, b: a * b, xs, [1, 2, 3])))
@@ -849,8 +772,7 @@ void iterators()
     while (generator_8->next(__snk_elt_132_57)) {
         __snk_comp_132_57.append(__snk_elt_132_57);
     }
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(132);
     snakehead::Int tmp_8 = snakehead::list_sum(__snk_comp_132_57);
     snakehead::list<snakehead::Int> __snk_comp_132_80;
     snakehead::Int __snk_elt_132_80;
@@ -862,8 +784,7 @@ void iterators()
     while (generator_9->next(__snk_elt_132_80)) {
         __snk_comp_132_80.append(__snk_elt_132_80);
     }
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(132);
     snakehead::print(__snk_comp_132_15, __snk_comp_132_38, tmp_8, __snk_comp_132_80);
     // L133: print(list(filter(is_even, xs)), list(filter(None, [0, 1, 2, 0, 3])), list(filter(lambda s: s, ["", "a", "", "b"])))
     snakehead::list<snakehead::Int> __snk_comp_133_15;
@@ -874,8 +795,7 @@ void iterators()
     while (generator_10->next(__snk_elt_133_15)) {
         __snk_comp_133_15.append(__snk_elt_133_15);
     }
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(133);
     snakehead::list<snakehead::Int> __snk_comp_133_42;
     snakehead::Int __snk_elt_133_42;
     // L133: filter(None, [0, 1, 2, 0, 3])), list(filter(lambda s: s, ["", "a", "", "b"])))
@@ -887,8 +807,7 @@ void iterators()
     while (generator_11->next(__snk_elt_133_42)) {
         __snk_comp_133_42.append(__snk_elt_133_42);
     }
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(133);
     snakehead::list<snakehead::str> __snk_comp_133_79;
     snakehead::str __snk_elt_133_79;
     // L133: filter(lambda s: s, ["", "a", "", "b"])))
@@ -898,8 +817,7 @@ void iterators()
     while (generator_12->next(__snk_elt_133_79)) {
         __snk_comp_133_79.append(__snk_elt_133_79);
     }
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(133);
     snakehead::print(__snk_comp_133_15, __snk_comp_133_42, __snk_comp_133_79);
     // L134: print(max(map(abs, [-7, 3, -2])), min(filter(is_even, xs)), any(map(is_even, xs)), all(map(is_even, xs)))
     snakehead::list<snakehead::Int> __snk_comp_134_14;
@@ -911,11 +829,9 @@ void iterators()
     while (generator_13->next(__snk_elt_134_14)) {
         __snk_comp_134_14.append(__snk_elt_134_14);
     }
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(134);
     snakehead::Int tmp_12 = snakehead::list_max(__snk_comp_134_14);
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(134);
     snakehead::list<snakehead::Int> __snk_comp_134_42;
     snakehead::Int __snk_elt_134_42;
     // L134: filter(is_even, xs)), any(map(is_even, xs)), all(map(is_even, xs)))
@@ -924,11 +840,9 @@ void iterators()
     while (generator_14->next(__snk_elt_134_42)) {
         __snk_comp_134_42.append(__snk_elt_134_42);
     }
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(134);
     snakehead::Int tmp_13 = snakehead::list_min(__snk_comp_134_42);
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(134);
     bool __snk_comp_134_64 = false;
     bool __snk_elt_134_64;
     // L134: any(map(is_even, xs)), all(map(is_even, xs)))
@@ -940,8 +854,7 @@ void iterators()
             break;
         }
     }
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(134);
     bool __snk_comp_134_87 = true;
     bool __snk_elt_134_87;
     // L134: all(map(is_even, xs)))
@@ -953,8 +866,7 @@ void iterators()
             break;
         }
     }
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(134);
     snakehead::print(tmp_12, tmp_13, __snk_comp_134_64, __snk_comp_134_87);
     // L135: print(", ".join(map(str, xs)), sorted(set(map(double, [1, 1, 2]))), sorted(map(str.upper, ["b", "a"])))
     snakehead::list<snakehead::str> __snk_comp_135_20;
@@ -966,8 +878,7 @@ void iterators()
     while (generator_17->next(__snk_elt_135_20)) {
         __snk_comp_135_20.append(__snk_elt_135_20);
     }
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(135);
     snakehead::str tmp_15 = snakehead::str(", ").join(__snk_comp_135_20);
     snakehead::set<snakehead::Int> __snk_comp_135_42;
     snakehead::Int __snk_elt_135_42;
@@ -977,8 +888,7 @@ void iterators()
     while (generator_18->next(__snk_elt_135_42)) {
         __snk_comp_135_42.add(__snk_elt_135_42);
     }
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(135);
     snakehead::list<snakehead::Int> tmp_16 = __snk_comp_135_42.sorted();
     snakehead::list<snakehead::str> __snk_comp_135_79;
     snakehead::str __snk_elt_135_79;
@@ -989,8 +899,7 @@ void iterators()
     while (generator_19->next(__snk_elt_135_79)) {
         __snk_comp_135_79.append(__snk_elt_135_79);
     }
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(135);
     snakehead::list<snakehead::str> tmp_18 = snakehead::sorted(__snk_comp_135_79, false);
     snakehead::print(tmp_15, tmp_16, tmp_18);
     // L136: print([y for y in map(double, filter(is_even, xs))], list(map(len, ["a", "bb", "ccc"])))
@@ -1004,8 +913,7 @@ void iterators()
     while (generator_20->next(__snk_v_y_136_10)) {
         __snk_comp_136_10.append(__snk_v_y_136_10);
     }
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(136);
     snakehead::list<snakehead::Int> __snk_comp_136_62;
     snakehead::Int __snk_elt_136_62;
     // L136: map(len, ["a", "bb", "ccc"])))
@@ -1015,8 +923,7 @@ void iterators()
     while (generator_21->next(__snk_elt_136_62)) {
         __snk_comp_136_62.append(__snk_elt_136_62);
     }
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(136);
     snakehead::print(__snk_comp_136_10, __snk_comp_136_62);
     snakehead::list<snakehead::str> words;
     snakehead::str word;
@@ -1028,8 +935,7 @@ void iterators()
     while (generator_22->next(word)) {
         words.append(word);
     }
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(138);
     snakehead::Int n;
     // L140: for n in filter(is_even, xs):
     //           words.append(str(n))
@@ -1038,8 +944,7 @@ void iterators()
     while (generator_23->next(n)) {
         words.append(snakehead::to_str(n));
     }
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(140);
     for (snakehead::Int x_item_1 : xs) {
         x = x_item_1;
         words.append(snakehead::to_str(x));
@@ -1050,11 +955,9 @@ void iterators()
                                                                                                    30});
     // L146: print(next(it), next(it), list(it), list(it))
     snakehead::Int tmp_23 = snakehead::next_or_stop(it);
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(146);
     snakehead::Int tmp_24 = snakehead::next_or_stop(it);
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(146);
     snakehead::list<snakehead::Int> __snk_comp_146_35;
     snakehead::Int __snk_elt_146_35;
     // L146: it), list(it))
@@ -1062,8 +965,7 @@ void iterators()
     while (generator_24->next(__snk_elt_146_35)) {
         __snk_comp_146_35.append(__snk_elt_146_35);
     }
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(146);
     snakehead::list<snakehead::Int> __snk_comp_146_45;
     snakehead::Int __snk_elt_146_45;
     // L146: it))
@@ -1071,8 +973,7 @@ void iterators()
     while (generator_25->next(__snk_elt_146_45)) {
         __snk_comp_146_45.append(__snk_elt_146_45);
     }
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(146);
     snakehead::print(tmp_23, tmp_24, __snk_comp_146_35, __snk_comp_146_45);
     // L147: m = map(double, numbers(4))
     snakehead::fn<snakehead::Int(snakehead::Int)> tmp_25 = ::builtins_more::double_;
@@ -1080,11 +981,9 @@ void iterators()
     snakehead::Iterator<snakehead::Int>* m = snakehead::map_iter(tmp_25, numbers_1);
     // L148: print(next(m), next(m))
     snakehead::Int tmp_26 = snakehead::next_or_stop(m);
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(148);
     snakehead::Int tmp_27 = snakehead::next_or_stop(m);
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(148);
     snakehead::print(tmp_26, tmp_27);
     snakehead::Int v;
     // L149: for v in m:
@@ -1093,8 +992,7 @@ void iterators()
     while (generator_26->next(v)) {
         snakehead::print("rest", v);
     }
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(149);
     // L151: for v in map(double, numbers(5)):
     //           if v > 2:
     //               break
@@ -1114,8 +1012,7 @@ void iterators()
         snakehead::finally([&] {
             snakehead::close_generator(generator_27);
         }));
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(151);
     snakehead::Iterator<snakehead::Int>* g = snakehead::make<::builtins_more::numbers>(3);
     // L156: for v in map(double, g):
     //           print("borrowed", v)
@@ -1126,12 +1023,10 @@ void iterators()
         snakehead::print("borrowed", v);
         break;
     }
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(156);
     // L159: print("still", next(g), list(g))
     snakehead::Int tmp_29 = snakehead::next_or_stop(g);
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(159);
     snakehead::list<snakehead::Int> __snk_comp_159_33;
     snakehead::Int __snk_elt_159_33;
     // L159: g))
@@ -1139,16 +1034,13 @@ void iterators()
     while (generator_29->next(__snk_elt_159_33)) {
         __snk_comp_159_33.append(__snk_elt_159_33);
     }
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(159);
     snakehead::print("still", tmp_29, __snk_comp_159_33);
     snakehead::Iterator<snakehead::Int>* rs = snakehead::reversed_list(xs);
     xs.pop();
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(161);
     xs.pop();
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(162);
     // L163: print(list(rs))
     snakehead::list<snakehead::Int> __snk_comp_163_15;
     snakehead::Int __snk_elt_163_15;
@@ -1157,8 +1049,7 @@ void iterators()
     while (generator_30->next(__snk_elt_163_15)) {
         __snk_comp_163_15.append(__snk_elt_163_15);
     }
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(163);
     snakehead::print(__snk_comp_163_15);
     snakehead::list<snakehead::Int> grow{1, 2};
     for (snakehead::Int v_item_1 : grow) {
@@ -1176,40 +1067,36 @@ void iterators()
     while (generator_31->next(__snk_elt_168_21)) {
         __snk_comp_168_21.append(__snk_elt_168_21);
     }
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(168);
     snakehead::print(grow, __snk_comp_168_21);
 }
 
 // L171: def frozensets() -> None:
 void frozensets()
 {
+    static constexpr snakehead::Function fn_{"frozensets", "builtins_more.py", 171};
+    SNK_FRAME(void);
     snakehead::frozenset<snakehead::Int> a = snakehead::frozenset_of(snakehead::list<snakehead::Int>{1,
                                                                                                      2,
                                                                                                      3});
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(172);
     snakehead::frozenset<snakehead::Int> b = snakehead::frozenset_of(snakehead::set<snakehead::Int>{3,
                                                                                                     4});
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(173);
     snakehead::print(snakehead::len(a), a.contains(2), !a.contains(5), (a | b).sorted(),
                      (a & b).sorted(), (a - b).sorted(), (a ^ b).sorted());
     // L175: print(a == frozenset([3, 2, 1]), a != b, frozenset([1]) <= a, a < a, a >= frozenset([1, 2]), a.isdisjoint(b))
     snakehead::frozenset<snakehead::Int> tmp_1 = snakehead::frozenset_of(snakehead::list<snakehead::Int>{3,
                                                                                                          2,
                                                                                                          1});
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(175);
     bool tmp_2 = a == tmp_1;
     snakehead::frozenset<snakehead::Int> tmp_3 = snakehead::frozenset_of(snakehead::list<snakehead::Int>{1});
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(175);
     bool tmp_4 = tmp_3 <= a;
     snakehead::frozenset<snakehead::Int> tmp_5 = snakehead::frozenset_of(snakehead::list<snakehead::Int>{1,
                                                                                                          2});
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(175);
     snakehead::print(tmp_2, a != b, tmp_4, a < a, a >= tmp_5,
                      snakehead::frozenset_isdisjoint(a, b));
     snakehead::print((a | b).sorted(), (a & b).sorted(), (a - b).sorted(), a <= (a | b), a >= b);
@@ -1219,26 +1106,22 @@ void frozensets()
     snakehead::frozenset<snakehead::Int> tmp_6 = snakehead::frozenset_of(snakehead::list<snakehead::Int>{3,
                                                                                                          1,
                                                                                                          2});
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(178);
     snakehead::str tmp_7 = d[tmp_6];
     snakehead::frozenset<snakehead::Int> tmp_8 = snakehead::frozenset_of(snakehead::list<snakehead::Int>{4,
                                                                                                          3});
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(178);
     snakehead::print(tmp_7, d.contains(tmp_8), snakehead::len(d));
     snakehead::set<snakehead::frozenset<snakehead::str>> s;
     // L180: s.add(frozenset(["x", "y"]))
     snakehead::frozenset<snakehead::str> tmp_9 = snakehead::frozenset_of(snakehead::list<snakehead::str>{"x",
                                                                                                          "y"});
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(180);
     s.add(tmp_9);
     // L181: s.add(frozenset(["y", "x"]))
     snakehead::frozenset<snakehead::str> tmp_10 = snakehead::frozenset_of(snakehead::list<snakehead::str>{"y",
                                                                                                           "x"});
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(181);
     s.add(tmp_10);
     // L182: print(len(s), frozenset(c for c in "hello") == frozenset("leho"), sorted(frozenset(map(double, [1, 2, 1]))))
     snakehead::Int tmp_11 = snakehead::len(s);
@@ -1247,11 +1130,9 @@ void frozensets()
         __snk_comp_182_27.append(__snk_v_c_182_27);
     }
     snakehead::frozenset<snakehead::str> tmp_12 = snakehead::frozenset_of(__snk_comp_182_27);
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(182);
     snakehead::frozenset<snakehead::str> tmp_13 = snakehead::frozenset_of(snakehead::str("leho").chars());
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(182);
     snakehead::list<snakehead::Int> __snk_comp_182_87;
     snakehead::Int __snk_elt_182_87;
     // L182: map(double, [1, 2, 1]))))
@@ -1260,11 +1141,9 @@ void frozensets()
     while (generator_1->next(__snk_elt_182_87)) {
         __snk_comp_182_87.append(__snk_elt_182_87);
     }
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(182);
     snakehead::frozenset<snakehead::Int> tmp_14 = snakehead::frozenset_of(__snk_comp_182_87);
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(182);
     snakehead::list<snakehead::Int> tmp_15 = tmp_14.sorted();
     snakehead::print(tmp_11, tmp_12 == tmp_13, tmp_15);
     // L183: if frozenset(x for x in [1] if x > 1):
@@ -1276,8 +1155,7 @@ void frozensets()
         }
     }
     snakehead::frozenset<snakehead::Int> tmp_16 = snakehead::frozenset_of(__snk_comp_183_16);
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(183);
     if (snakehead::len(tmp_16) != 0) {
         snakehead::print("never");
     }
@@ -1287,32 +1165,26 @@ void frozensets()
 // L188: def main() -> None:
 void main()
 {
+    static constexpr snakehead::Function fn_{"main", "builtins_more.py", 188};
+    SNK_FRAME(void);
     ::builtins_more::rounding();
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(189);
     ::builtins_more::arithmetic();
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(190);
     ::builtins_more::text();
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(191);
     ::builtins_more::hashing();
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(192);
     ::builtins_more::classes();
     ::builtins_more::iterators();
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(194);
     ::builtins_more::generator_values();
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(195);
     ::builtins_more::frozensets();
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(196);
     // L197: print(pow(4, -1, 8))
     snakehead::Int tmp_1 = snakehead::pow_mod(4, -1, 8);
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(197);
     snakehead::print(tmp_1);
 }
 

@@ -115,7 +115,7 @@ let template_arguments head =
 (* A generic class's member functions move out of it too, but stay beside it (in the header,
    or the interface), since an importer instantiates them: `template <class T> R C<T>::f(...)`
    after the class. Defined in their class they are implicitly inline, and MSVC's dev build
-   (/Od /Ob1) inlines them without writing an inline-frame record, so a fault in one was
+   (/Od /Ob1) inlines them without writing an inline-frame record, so an error in one was
    reported at the line of its call (a generic generator's `raise` in its `finally` at
    its `try:`). *)
 let split_template_struct (comment, name, base, members, src) : decl list * decl list =

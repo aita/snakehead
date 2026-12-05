@@ -11,6 +11,7 @@
 module;
 
 #include <cstdint>
+#include "snakehead/check.hpp"
 
 module generator_nested;
 
@@ -28,7 +29,7 @@ each_gen::each_gen(snakehead::list<snakehead::Int> xs, snakehead::Int offset, sn
 }
 
 // The next value into `out`, or false when the generator is finished.
-// It is marked finished while it runs: a fault leaves it so.
+// It is marked finished while it runs: an error leaves it so.
 bool each_gen::next(snakehead::Int& out)
 {
     const int __snk_resume = state;
@@ -102,14 +103,14 @@ bool walk_gen::body_1(snakehead::str& out)
     return false;
 }
 
-// L22: finally: (when a fault unwinds the try)
+// L22: finally: (when a jump unwinds the try)
 void walk_gen::finally_1()
 {
     snakehead::print("walk closed");
 }
 
 // The next value into `out`, or false when the generator is finished.
-// It is marked finished while it runs: a fault leaves it so.
+// It is marked finished while it runs: an error leaves it so.
 bool walk_gen::next(snakehead::str& out)
 {
     const int __snk_resume = state;
@@ -154,7 +155,7 @@ const snakehead::Descriptor walk_gen::descriptor{"walk_gen", nullptr, &walk_gen:
 count_gen::count_gen(snakehead::Int start, snakehead::Int n) : start(start), n(n) {}
 
 // The next value into `out`, or false when the generator is finished.
-// It is marked finished while it runs: a fault leaves it so.
+// It is marked finished while it runs: an error leaves it so.
 bool count_gen::next(snakehead::Int& out)
 {
     const int __snk_resume = state;
@@ -198,7 +199,7 @@ inner_gen::inner_gen(snakehead::list<snakehead::str> names, snakehead::str prefi
 }
 
 // The next value into `out`, or false when the generator is finished.
-// It is marked finished while it runs: a fault leaves it so.
+// It is marked finished while it runs: an error leaves it so.
 bool inner_gen::next(snakehead::str& out)
 {
     const int __snk_resume = state;
@@ -244,7 +245,7 @@ const snakehead::Descriptor inner_gen::descriptor{"inner_gen", nullptr, &inner_g
 avg_gen::avg_gen(double scale) : scale(scale) {}
 
 // The next value into `out`, or false when the generator is finished.
-// It is marked finished while it runs: a fault leaves it so.
+// It is marked finished while it runs: an error leaves it so.
 bool avg_gen::next(double& out)
 {
     const int __snk_resume = state;
@@ -307,6 +308,8 @@ void each_closure_11_4::trace_fields(snakehead::Tracer& t) const
 // L8: def scaled(xs: list[int], k: int) -> list[int]:
 snakehead::list<snakehead::Int> scaled(snakehead::list<snakehead::Int> xs, snakehead::Int k)
 {
+    static constexpr snakehead::Function fn_{"scaled", "generator_nested.py", 8};
+    SNK_FRAME(snakehead::list<snakehead::Int>);
     snakehead::Int offset = k * 100;
     snakehead::fn<snakehead::Iterator<snakehead::Int>*(snakehead::Int)> each = each_closure_11_4{xs,
                                                                                                  offset,
@@ -324,8 +327,7 @@ snakehead::list<snakehead::Int> scaled(snakehead::list<snakehead::Int> xs, snake
         snakehead::finally([&] {
             snakehead::close_generator(generator_1);
         }));
-    if (snakehead::raised())
-        return {};
+    SNK_CHECK(15);
     return __snk_comp_15_11;
 }
 
@@ -343,6 +345,8 @@ void walk_closure_21_4::trace_fields(snakehead::Tracer& t) const
 // L18: def first_two(xs: list[str]) -> None:
 void first_two(snakehead::list<snakehead::str> xs)
 {
+    static constexpr snakehead::Function fn_{"first_two", "generator_nested.py", 18};
+    SNK_FRAME(void);
     snakehead::str label = "item";
     snakehead::fn<snakehead::Iterator<snakehead::str>*()> walk = walk_closure_21_4{xs, label};
     snakehead::Int n = 0;
@@ -366,8 +370,7 @@ void first_two(snakehead::list<snakehead::str> xs)
         snakehead::finally([&] {
             snakehead::close_generator(generator_1);
         }));
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(29);
 }
 
 snakehead::Iterator<snakehead::Int>* count_closure_37_4::operator()(snakehead::Int n)
@@ -400,6 +403,8 @@ void inner_closure_48_8::trace_fields(snakehead::Tracer& t) const
 
 void middle_closure_47_4::operator()()
 {
+    static constexpr snakehead::Function fn_{"middle", "generator_nested.py", 47};
+    SNK_FRAME(void);
     snakehead::fn<snakehead::Iterator<snakehead::str>*()> inner = inner_closure_48_8{names, prefix};
     snakehead::str s;
     // L52: for s in inner():
@@ -414,8 +419,7 @@ void middle_closure_47_4::operator()()
         snakehead::finally([&] {
             snakehead::close_generator(generator_1);
         }));
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(52);
 }
 
 void middle_closure_47_4::trace_fields(snakehead::Tracer& t) const
@@ -427,11 +431,12 @@ void middle_closure_47_4::trace_fields(snakehead::Tracer& t) const
 // L44: def outer(names: list[str]) -> None:
 void outer(snakehead::list<snakehead::str> names)
 {
+    static constexpr snakehead::Function fn_{"outer", "generator_nested.py", 44};
+    SNK_FRAME(void);
     snakehead::str prefix = ">";
     snakehead::fn<void()> middle = middle_closure_47_4{names, prefix};
     middle();
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(55);
 }
 
 snakehead::Generator<double, double, snakehead::NoneType>* avg_closure_61_4::operator()()
@@ -447,38 +452,37 @@ void avg_closure_61_4::trace_fields(snakehead::Tracer& t) const
 // L58: def averages() -> None:
 void averages()
 {
+    static constexpr snakehead::Function fn_{"averages", "generator_nested.py", 58};
+    SNK_FRAME(void);
     double scale = 2.0;
     snakehead::fn<snakehead::Generator<double, double, snakehead::NoneType>*()> avg = avg_closure_61_4{scale};
     snakehead::Generator<double, double, snakehead::NoneType>* g = avg();
     // L70: print(next(g))
     double tmp_1 = snakehead::next_or_stop(g);
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(70);
     snakehead::print(tmp_1);
     // L71: print(g.send(1.0))
     double tmp_2 = snakehead::send(g, 1.0);
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(71);
     snakehead::print(tmp_2);
     // L72: print(g.send(3.0))
     double tmp_3 = snakehead::send(g, 3.0);
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(72);
     snakehead::print(tmp_3);
 }
 
 // L75: def main() -> None:
 void main()
 {
+    static constexpr snakehead::Function fn_{"main", "generator_nested.py", 75};
+    SNK_FRAME(void);
     // L76: print(scaled([1, 2, 3], 2))
     snakehead::list<snakehead::Int> scaled_1 = ::generator_nested::scaled(snakehead::list<snakehead::Int>{1, 2, 3},
                                                                           2);
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(76);
     snakehead::print(scaled_1);
     ::generator_nested::first_two(snakehead::list<snakehead::str>{"a", "b", "c"});
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(77);
     snakehead::fn<snakehead::Iterator<snakehead::Int>*(snakehead::Int)> c = ::generator_nested::make_counter(10);
     snakehead::Int v;
     // L79: for v in c(3):
@@ -493,14 +497,11 @@ void main()
         snakehead::finally([&] {
             snakehead::close_generator(generator_1);
         }));
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(79);
     ::generator_nested::outer(snakehead::list<snakehead::str>{"x", "y"});
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(81);
     ::generator_nested::averages();
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(82);
 }
 
 }  // namespace generator_nested

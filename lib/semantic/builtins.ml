@@ -84,7 +84,7 @@ let builtin_const k ty loc v =
   mk (Const { kname = name; kty = ty; kvalue = v; kint = None; kmod = ""; kruntime = Some k; kcls = None }) ty loc
 
 (* What a key function may give: values compared with < as CPython compares them. A tuple
-   holding a float compares as CPython's while it holds no nan; one with a nan faults
+   holding a float compares as CPython's while it holds no nan; one with a nan fails
    (snakehead::detail::check_tuple_nan: CPython compares tuples with == first, which takes the same
    nan object as equal to itself). A type parameter bound by snakehead.Ordered stands for one of
    those (or a fixed-width number). *)
@@ -101,7 +101,7 @@ let key_comparable =
    numbers. *)
 let sortable = function TFixed _ -> true | t -> key_comparable t
 
-(* Sorting such elements may fault: a tuple holding a nan (runtime detail::check_tuple_nan, the
+(* Sorting such elements may fail: a tuple holding a nan (runtime detail::check_tuple_nan, the
    interim gap until SPEC.md 4.3 row 8 compares them by value). A type parameter bound by
    snakehead.Ordered may stand for a float, or for a tuple holding one, alone or as a tuple's
    item. *)
@@ -257,7 +257,7 @@ let rec mark_compared (t : ty) =
 
 (* The methods of dict, set and str Snakehead supports: by receiver, name and number of
    arguments, their parameter types, result, whether they write the receiver and
-   whether they can fault. *)
+   whether they can fail. *)
 let container_method t name nargs =
   match (t, name, nargs) with
   | TList t, "pop", 0 -> Some ([], t, true, true)
@@ -322,7 +322,7 @@ let container_arg_read t name nargs i =
 
 (* The facts of a container method container_method accepts: what it allocates, and its C++
    name (str.isdigit() is isdigit_: the C library may define the names as macros). *)
-let container_method_info t name ~ret ~writes ~faults =
+let container_method_info t name ~ret ~writes ~fails =
   let allocates = match (t, name) with
     | TDict _, "setdefault" -> Some "can insert into a dict, which can allocate"
     | TSet _, "add" -> Some "adds to a set, which can allocate"
@@ -331,7 +331,7 @@ let container_method_info t name ~ret ~writes ~faults =
     | TStr, _ -> str_or_list ret
     | _ -> None in
   let cpp = if t = TStr && String.length name > 2 && String.sub name 0 2 = "is" then name ^ "_" else name in
-  method_fact ?allocates ~writes ~faults cpp
+  method_fact ?allocates ~writes ~fails cpp
 
 let base_exception menv = match Hashtbl.find menv.globals "BaseException" with GClass c -> c | _ -> assert false
 
@@ -361,7 +361,7 @@ let float_of loc (x : expr) =
 let abs_of loc (x : expr) =
   match x.ty with
   | TFloat -> call_builtin Abs TFloat loc [ x ]
-  | TInt -> call_rt (runtime ~faults:true (CFunc "snakehead::abs_int")) TInt loc [ x ]
+  | TInt -> call_rt (runtime ~fails:true (CFunc "snakehead::abs_int")) TInt loc [ x ]
   | _ -> error loc "abs() of %s is not supported yet" (ty_name x.ty)
 
 (* str(x): through an Enum's own __str__, otherwise as str_of *)
@@ -483,7 +483,7 @@ let int_binop loc op (a : expr) (b : expr) =
     | Some _ -> mk (Arith (A.Pow, to_float a, to_float b)) TFloat loc
     | None ->
       (* known only when it runs: an int, and a negative exponent (a float in CPython) is a
-         ValueError fault *)
+         ValueError *)
       mk (Arith (A.Pow, a, b)) TInt loc)
   | A.LShift | A.RShift ->
     (match const_int b with Some n when Int64.compare n 0L < 0 -> error loc "negative shift count" | _ -> ());

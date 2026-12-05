@@ -15,6 +15,7 @@ module;
 
 #include <cstdint>
 #include <utility>
+#include "snakehead/check.hpp"
 
 module locals;
 
@@ -121,10 +122,11 @@ snakehead::Int first_value(Node* node)
 // L70: def main() -> None:
 void main()
 {
+    static constexpr snakehead::Function fn_{"main", "locals.py", 70};
+    SNK_FRAME(void);
     snakehead::print(::locals::sign(-3), ::locals::sign(0), ::locals::sign(8));
     auto [lo, hi] = ::locals::bounds(snakehead::list<snakehead::Int>{4, -2, 9, 0});
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(72);
     snakehead::print(lo, hi, ::locals::last_even(snakehead::list<snakehead::Int>{1, 3, 4, 5}));
     // L74: print(total(chain(5)), total(None), first_value(None), first_value(chain(2)))
     snakehead::Int total_1 = ::locals::total(::locals::chain(5));

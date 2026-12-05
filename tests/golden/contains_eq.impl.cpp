@@ -6,6 +6,10 @@
 //
 // `in`, index(), count() and remove() on a list of objects call each element's __eq__ in
 // order, as CPython does: the element's own first, the same object without a call.
+module;
+
+#include "snakehead/check.hpp"
+
 module contains_eq;
 
 import snakehead;
@@ -45,6 +49,8 @@ const snakehead::Descriptor Tag::descriptor{"Tag", nullptr, &Tag::gc_type, "__ma
 // L18: def main() -> None:
 void main()
 {
+    static constexpr snakehead::Function fn_{"main", "contains_eq.py", 18};
+    SNK_FRAME(void);
     snakehead::list<snakehead::str> log;
     Tag* a = snakehead::init(snakehead::make<Tag>(), "a", log);
     Tag* b = snakehead::init(snakehead::make<Tag>(), "b", log);
@@ -61,15 +67,13 @@ void main()
     // L30: print(tags.index(Tag("C", log)), tags.count(Tag("A", log)), log)
     snakehead::Int tmp_1 = snakehead::py_index(tags,
                                                snakehead::init(snakehead::make<Tag>(), "C", log));
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(30);
     snakehead::print(tmp_1,
                      snakehead::py_count(tags, snakehead::init(snakehead::make<Tag>(), "A", log)),
                      log);
     log.clear();
     snakehead::py_remove(tags, snakehead::init(snakehead::make<Tag>(), "B", log));
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(32);
     // L33: print([t.name for t in tags], log)
     snakehead::list<snakehead::str> __snk_comp_33_10;
     for (Tag* __snk_v_t_33_10 : tags) {

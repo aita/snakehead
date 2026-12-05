@@ -7,6 +7,10 @@
 // `is` and `is not` between objects: the same object, not equal ones (__eq__ is not
 // called), through a base class's type, with None on either side of an optional, in a
 // condition and as a value.
+module;
+
+#include "snakehead/check.hpp"
+
 export module identity;
 
 import snakehead;

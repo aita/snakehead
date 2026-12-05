@@ -10,6 +10,7 @@
 module;
 
 #include <cstdint>
+#include "snakehead/check.hpp"
 
 module frames;
 
@@ -112,6 +113,8 @@ double dist2(double ax, double ay, double bx, double by)
 snakehead::Int depth(snakehead::Int n)
 {
     snakehead::recursion_guard depth_2;
+    static constexpr snakehead::Function fn_{"depth", "frames.py", 46};
+    SNK_FRAME(snakehead::Int);
     snakehead::stack<Vec> vec_obj;
     Vec* v = snakehead::init(vec_obj.make(), snakehead::to_float(n), 1.0);
     if (n == 0) {
@@ -119,17 +122,17 @@ snakehead::Int depth(snakehead::Int n)
     }
     // L50: return depth(n - 1) + int(v.y)
     snakehead::Int depth_1 = ::frames::depth(n - 1);
-    if (snakehead::raised())
-        return 0;
+    SNK_CHECK(50);
     snakehead::Int tmp_1 = snakehead::to_int(v->y);
-    if (snakehead::raised())
-        return 0;
+    SNK_CHECK(50);
     return depth_1 + tmp_1;
 }
 
 // L53: def main() -> None:
 void main()
 {
+    static constexpr snakehead::Function fn_{"main", "frames.py", 53};
+    SNK_FRAME(void);
     snakehead::stack<Vec> vec_obj;
     snakehead::stack<Vec> vec_obj_1;
     snakehead::stack<Shape> shape_obj;
@@ -158,16 +161,14 @@ void main()
     // L71: print(shapes, dist2(0.0, 0.0, 3.0, 4.0), depth(5))
     double dist2_1 = ::frames::dist2(0.0, 0.0, 3.0, 4.0);
     snakehead::Int depth_1 = ::frames::depth(5);
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(71);
     snakehead::print(shapes, dist2_1, depth_1);
     snakehead::list<snakehead::Int> xs{1, 2, 3};
     Vec* w = snakehead::init(vec_obj_2.make(), 7.0, 8.0);
     snakehead::print(w->x, w->length2());
     // L75: print(xs[int(w.y)])
     snakehead::Int tmp_1 = snakehead::to_int(w->y);
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(75);
     snakehead::print(xs[tmp_1]);
 }
 

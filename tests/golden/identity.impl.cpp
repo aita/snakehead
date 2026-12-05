@@ -7,6 +7,10 @@
 // `is` and `is not` between objects: the same object, not equal ones (__eq__ is not
 // called), through a base class's type, with None on either side of an optional, in a
 // condition and as a value.
+module;
+
+#include "snakehead/check.hpp"
+
 module identity;
 
 import snakehead;
@@ -65,6 +69,8 @@ Node* root_of(Node* n)
 // L26: def main() -> None:
 void main()
 {
+    static constexpr snakehead::Function fn_{"main", "identity.py", 26};
+    SNK_FRAME(void);
     snakehead::stack<Node> node_obj;
     snakehead::stack<Leaf> leaf_obj;
     Node* a = snakehead::init(snakehead::make<Node>(), "a");
@@ -75,12 +81,10 @@ void main()
     // L32: print(a is a, root_of(leaf) is a, root_of(a) is a)
     bool tmp_1 = snakehead::same_object(a, a);
     Node* root_of_1 = ::identity::root_of(leaf);
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(32);
     bool tmp_2 = snakehead::same_object(root_of_1, a);
     Node* root_of_2 = ::identity::root_of(a);
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(32);
     snakehead::print(tmp_1, tmp_2, snakehead::same_object(root_of_2, a));
     Node* base = leaf;
     snakehead::print(snakehead::same_object(base, leaf), snakehead::same_object(leaf, base),

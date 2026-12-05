@@ -6,6 +6,10 @@
 //
 // A subclass's __init__ setting a field of its base after super().__init__(); an uncaught
 // user exception, re-raised by a bare raise through a finally: reported at its first raise.
+module;
+
+#include "snakehead/check.hpp"
+
 export module uncaught;
 
 import snakehead;

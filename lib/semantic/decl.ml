@@ -696,7 +696,7 @@ let declare_method menv ~const cls (s : A.stmt) (f : A.funcdef) =
      if not (same_signature bm.msig msig) then error s.sloc "%s overrides %s.%s with a different signature" f.fname bm.mcls.cname f.fname
    | _ -> ());
   let m = { mname = f.fname; mcls = cls; msig; mbody = []; mloc = s.sloc; mdoc;
-            mast = f; mraises = []; mfaults = false; mvirtual = false; moverrides = [];
+            mast = f; mraises = []; mfails = false; mvirtual = false; moverrides = [];
             mrealtime; munsafe = None; mhost = None } in
   cls.methods <- cls.methods @ [ m ];
   !gen
@@ -715,7 +715,7 @@ let base_ctor (b : cls) =
    in two phases as every class with an __init__ is (two_phase_classes): the call is a call of
    its init_ on self, where it is. Where the base's __init__ may not run, the base and the
    classes above it are init_skipped: their fields are default-initialised and a read of one
-   not set yet is CPython's AttributeError as a fault. *)
+   not set yet is CPython's AttributeError. *)
 let base_init_shape cls =
   match cls.base with
   | Some b when b.chost = None && not b.cbuiltin -> (
@@ -920,7 +920,7 @@ let dc_init_meth (cls : cls) =
   let no_args = { A.posonlyargs = []; args = []; vararg = None; kwonlyargs = []; kw_defaults = []; kwarg = None; defaults = [] } in
   { mname = "__init__"; mcls = cls; msig = { params = dc_init_params cls; ret = TNone }; mbody = []; mloc = cls.cloc; mdoc = None;
     mast = { A.fname = "__init__"; fargs = no_args; body = []; decorators = []; returns = None; type_params = []; is_async = false };
-    mraises = []; mfaults = false; mvirtual = false; moverrides = []; mrealtime = None; munsafe = None; mhost = None }
+    mraises = []; mfails = false; mvirtual = false; moverrides = []; mrealtime = None; munsafe = None; mhost = None }
 
 (* The default __str__ and __format__ of [cls] (Hir.cls.dstr, dfmt), as object's: __str__ and
    __repr__ (and __format__) are one family of virtual methods on the class that first defines
@@ -944,7 +944,7 @@ let text_defaults (cls : cls) =
       let no_args = { A.posonlyargs = []; args = []; vararg = None; kwonlyargs = []; kw_defaults = []; kwarg = None; defaults = [] } in
       { mname = name; mcls = cls; msig = { params; ret = TStr }; mbody = []; mloc = cls.cloc; mdoc = None;
         mast = { A.fname = name; fargs = no_args; body = []; decorators = []; returns = None; type_params = []; is_async = false };
-        mraises = []; mfaults = false; mvirtual = false; moverrides = []; mrealtime = None; munsafe = None; mhost = None } in
+        mraises = []; mfails = false; mvirtual = false; moverrides = []; mrealtime = None; munsafe = None; mhost = None } in
     if repr_text cls && (not (own "__str__")) && not (List.exists (fun k -> repr_text k || find_method k "__str__" <> None) ups) then
       cls.dstr <- Some (made "__str__" []);
     if text cls && (not (own "__format__")) && not (List.exists text ups) then
@@ -1291,7 +1291,7 @@ let declare_overloads menv ~const (body : A.stmt list) =
                                           || (match sg.ret with TUnion us -> List.for_all (fun u -> List.exists (equal_ty u) ts) us | _ -> false)
                            | TOptional t -> equal_ty t sg.ret
                            (* an implementation giving Any: its box read as the overload's type,
-                              its tag checked (a TypeError fault if it holds another) *)
+                              its tag checked (a TypeError if it holds another) *)
                            | TAny -> any_reads_as sg.ret
                            | _ -> false) in
           if not ok_ret && fn.fsig.ret = TAny then

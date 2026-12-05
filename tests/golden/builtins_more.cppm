@@ -18,6 +18,7 @@ module;
 #include <string>
 #include <tuple>
 #include <utility>
+#include "snakehead/check.hpp"
 
 export module builtins_more;
 
@@ -48,7 +49,7 @@ inline snakehead::Int enum_value_(Color c)
     return values[static_cast<int>(c)];
 }
 
-// Color(value): the member's position, -1 for none (then the caller faults: ValueError)
+// Color(value): the member's position, -1 for none (then the caller raises ValueError)
 inline int enum_index_(Color, snakehead::Int value)
 {
     for (Color c : enum_members_(Color{}))
@@ -57,7 +58,7 @@ inline int enum_index_(Color, snakehead::Int value)
     return -1;
 }
 
-// the fault's message (not inlined: the fault is then reported at the caller's line; the
+// the error's message (not inlined: the error is then reported at the caller's line; the
 // caller's line number, unused, keeps two calls from being merged)
 [[gnu::noinline]] inline const char* enum_missing_(Color, snakehead::Int value, int)
 {
@@ -66,7 +67,7 @@ inline int enum_index_(Color, snakehead::Int value)
     return message.c_str();
 }
 
-// Color[name]: the member's position, -1 for none (then the caller faults: KeyError)
+// Color[name]: the member's position, -1 for none (then the caller raises KeyError)
 inline int enum_name_index_(Color, const snakehead::str& name)
 {
     for (Color c : enum_members_(Color{}))
@@ -115,7 +116,7 @@ inline snakehead::Int enum_value_(Level c)
     return values[static_cast<int>(c)];
 }
 
-// Level(value): the member's position, -1 for none (then the caller faults: ValueError)
+// Level(value): the member's position, -1 for none (then the caller raises ValueError)
 inline int enum_index_(Level, snakehead::Int value)
 {
     for (Level c : enum_members_(Level{}))
@@ -124,7 +125,7 @@ inline int enum_index_(Level, snakehead::Int value)
     return -1;
 }
 
-// the fault's message (not inlined: the fault is then reported at the caller's line; the
+// the error's message (not inlined: the error is then reported at the caller's line; the
 // caller's line number, unused, keeps two calls from being merged)
 [[gnu::noinline]] inline const char* enum_missing_(Level, snakehead::Int value, int)
 {
@@ -133,7 +134,7 @@ inline int enum_index_(Level, snakehead::Int value)
     return message.c_str();
 }
 
-// Level[name]: the member's position, -1 for none (then the caller faults: KeyError)
+// Level[name]: the member's position, -1 for none (then the caller raises KeyError)
 inline int enum_name_index_(Level, const snakehead::str& name)
 {
     for (Level c : enum_members_(Level{}))
@@ -205,11 +206,11 @@ struct numbers final : snakehead::Generator<snakehead::Int, snakehead::NoneType,
     // L44: try (finally): the body, to its next yield (false when it ends)
     bool body_1(snakehead::Int& out);
 
-    // L44: finally: (when a fault unwinds the try)
+    // L44: finally: (when a jump unwinds the try)
     void finally_1();
 
     // The next value into `out`, or false when the generator is finished.
-    // It is marked finished while it runs: a fault leaves it so.
+    // It is marked finished while it runs: an error leaves it so.
     bool next(snakehead::Int& out) override;
 
     void trace_fields(snakehead::Tracer& t) const;

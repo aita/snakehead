@@ -11,6 +11,7 @@
 module;
 
 #include <cstdint>
+#include "snakehead/check.hpp"
 
 module masked_shift;
 
@@ -83,6 +84,8 @@ snakehead::list<snakehead::Int> lowest(snakehead::Int a, snakehead::Int b)
 // L46: def main() -> None:
 void main()
 {
+    static constexpr snakehead::Function fn_{"main", "masked_shift.py", 46};
+    SNK_FRAME(void);
     snakehead::stack<Rng> rng_obj;
     snakehead::stack<Rng> rng_obj_1;
     for (snakehead::Int x : snakehead::list<snakehead::Int>{0, 1, -1, 12345, -12345,
@@ -93,8 +96,7 @@ void main()
                                                                 70, 200}) {
             // L49: print(x, n, masked(x, n))
             snakehead::list<snakehead::Int> masked_1 = ::masked_shift::masked(x, n);
-            if (snakehead::raised())
-                return;
+            SNK_CHECK(49);
             snakehead::print(x, n, masked_1);
         }
     }
@@ -135,8 +137,7 @@ void main()
             b = b_item_1;
             // L66: print(a, b, mods(a, b))
             snakehead::list<snakehead::Int> mods_1 = ::masked_shift::mods(a, b);
-            if (snakehead::raised())
-                return;
+            SNK_CHECK(66);
             snakehead::print(a, b, mods_1);
         }
     }
@@ -144,11 +145,9 @@ void main()
         b = b_item_2;
         // L68: print(b, lowest(LOW, b), lowest(b, LOW))
         snakehead::list<snakehead::Int> lowest_1 = ::masked_shift::lowest(LOW, b);
-        if (snakehead::raised())
-            return;
+        SNK_CHECK(68);
         snakehead::list<snakehead::Int> lowest_2 = ::masked_shift::lowest(b, LOW);
-        if (snakehead::raised())
-            return;
+        SNK_CHECK(68);
         snakehead::print(b, lowest_1, lowest_2);
     }
 }

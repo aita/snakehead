@@ -13,6 +13,7 @@ module;
 
 #include <cstddef>
 #include <cstdint>
+#include "snakehead/check.hpp"
 
 module super_init_skipped_vars;
 
@@ -113,12 +114,13 @@ const snakehead::Descriptor Top::descriptor{"Top", &Lazy::descriptor, &Top::gc_t
 // L34: def show(o: Base) -> None:
 void show(Base* o)
 {
+    static constexpr snakehead::Function fn_{"show", "super_init_skipped_vars.py", 34};
+    SNK_FRAME(void);
     snakehead::list<snakehead::str> names;
     // L36: for k, v in vars(o).items():
     //          names.append(k)
     snakehead::dict<snakehead::str, snakehead::Any> tmp_1 = snakehead::reflect::vars(o);
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(36);
     for (auto [k, v] : tmp_1.items()) {
         names.append(k);
     }
@@ -128,36 +130,30 @@ void show(Base* o)
 // L41: def main() -> None:
 void main()
 {
+    static constexpr snakehead::Function fn_{"main", "super_init_skipped_vars.py", 41};
+    SNK_FRAME(void);
     Lazy* a = snakehead::init(snakehead::make<Lazy>(), true);
     Lazy* b = snakehead::init(snakehead::make<Lazy>(), false);
     ::super_init_skipped_vars::show(a);
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(44);
     ::super_init_skipped_vars::show(b);
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(45);
     snakehead::set_field(b, &Base::n, &Base::fields_set_, 0, &Base::fields_order_, 0) = 9;
     ::super_init_skipped_vars::show(b);
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(47);
     Lazy* c = snakehead::init(snakehead::make<Lazy>(), false);
     snakehead::set_field(c, &Base::label, &Base::fields_set_, 1, &Base::fields_order_,
                          1) = snakehead::shaded("direct");
     ::super_init_skipped_vars::show(c);
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(50);
     ::super_init_skipped_vars::show(snakehead::init(snakehead::make<Patch>(), 1));
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(51);
     ::super_init_skipped_vars::show(snakehead::init(snakehead::make<Patch>(), 0));
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(52);
     ::super_init_skipped_vars::show(snakehead::init(snakehead::make<Top>()));
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(53);
     ::super_init_skipped_vars::show(snakehead::init(snakehead::make<Base>(), 2));
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(54);
 }
 
 }  // namespace super_init_skipped_vars

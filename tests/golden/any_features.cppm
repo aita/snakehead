@@ -11,6 +11,7 @@ module;
 
 #include <utility>
 #include <variant>
+#include "snakehead/check.hpp"
 
 export module any_features;
 
@@ -104,7 +105,7 @@ struct values final : snakehead::Generator<snakehead::Any, snakehead::NoneType, 
     values();
 
     // The next value into `out`, or false when the generator is finished.
-    // It is marked finished while it runs: a fault leaves it so.
+    // It is marked finished while it runs: an error leaves it so.
     bool next(snakehead::Any& out) override;
 
     void trace_fields(snakehead::Tracer& t) const;

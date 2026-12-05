@@ -9,6 +9,7 @@
 module;
 
 #include <cstdint>
+#include "snakehead/check.hpp"
 
 export module init_names_later;
 
@@ -69,7 +70,7 @@ struct numbers final : snakehead::Generator<snakehead::Int, snakehead::NoneType,
     numbers(snakehead::Int n, snakehead::Int step);
 
     // The next value into `out`, or false when the generator is finished.
-    // It is marked finished while it runs: a fault leaves it so.
+    // It is marked finished while it runs: an error leaves it so.
     bool next(snakehead::Int& out) override;
 
     void trace_fields(snakehead::Tracer& t) const;

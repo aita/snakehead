@@ -1,16 +1,16 @@
 snakehead-sourcemap 1
 file fault_continuation_line.cppm fault_continuation_line.py
 file fault_continuation_line.impl.cpp fault_continuation_line.py
-13 6 def pick(xs: list[int], i: int) -> int:
-15 7 return (xs[0] +
-16 8 xs[1] +
-17 9 xs[i])
-21 12 def main() -> None:
-23 13 xs = [1, 2, 3]
-24 14 a = 1
-25 15 b = 2
-26 16 print("start",
-27 17 xs[2],
-28 18 a // b)
-31 19 print(pick(xs,
-36 21 print(pick(xs, 7))
+17 6 def pick(xs: list[int], i: int) -> int:
+19 7 return (xs[0] +
+20 8 xs[1] +
+21 9 xs[i])
+25 12 def main() -> None:
+29 13 xs = [1, 2, 3]
+30 14 a = 1
+31 15 b = 2
+32 16 print("start",
+33 17 xs[2],
+34 18 a // b)
+37 19 print(pick(xs,
+41 21 print(pick(xs, 7))

@@ -8,6 +8,7 @@
 module;
 
 #include <cstdint>
+#include "snakehead/check.hpp"
 #include "counter.hpp"
 
 export module tally;

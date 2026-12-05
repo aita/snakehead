@@ -11,6 +11,7 @@ module;
 
 #include <cstdint>
 #include <utility>
+#include "snakehead/check.hpp"
 
 module match_classes;
 
@@ -186,6 +187,8 @@ double area(Shape* s)
 // L62: def describe(x: Any) -> str:
 snakehead::str describe(snakehead::Any x)
 {
+    static constexpr snakehead::Function fn_{"describe", "match_classes.py", 62};
+    SNK_FRAME(snakehead::str);
     bool __snk_matched_63_4 = false;
     if (x.is_none()) {
         return "nothing";
@@ -194,23 +197,20 @@ snakehead::str describe(snakehead::Any x)
         bool and_1 = snakehead::any_is_bool(x);
         if (and_1) {
             bool tmp_1 = snakehead::unbox_bool(x);
-            if (snakehead::raised())
-                return {};
+            SNK_CHECK(66);
             and_1 = tmp_1;
         }
         if (and_1) {
             return "yes";
         } else if (snakehead::any_is_bool(x)) {
             bool b = snakehead::unbox_bool(x);
-            if (snakehead::raised())
-                return {};
+            SNK_CHECK(68);
             return snakehead::format("bool ", b);
         } else {
             snakehead::Int n;
             if (snakehead::any_is_int(x)) {
                 n = snakehead::unbox_int(x);
-                if (snakehead::raised())
-                    return {};
+                SNK_CHECK(70);
                 if (n < 0) {
                     __snk_matched_63_4 = true;
                     return snakehead::format("negative ", n);
@@ -219,41 +219,34 @@ snakehead::str describe(snakehead::Any x)
             if (!__snk_matched_63_4) {
                 if (snakehead::any_is_int(x)) {
                     n = snakehead::unbox_int(x);
-                    if (snakehead::raised())
-                        return {};
+                    SNK_CHECK(72);
                     return snakehead::format("int ", n + 1);
                 } else if (snakehead::any_is_float(x)) {
                     double v = snakehead::unbox_float(x);
-                    if (snakehead::raised())
-                        return {};
+                    SNK_CHECK(74);
                     return snakehead::format("float ", v * 2.0);
                 } else if (snakehead::any_is_str(x)) {
                     snakehead::str t = snakehead::unbox_str(x);
-                    if (snakehead::raised())
-                        return {};
+                    SNK_CHECK(76);
                     return snakehead::format("str ", t.upper());
                 } else if (snakehead::any_is_list(x)) {
                     snakehead::list<snakehead::Any> xs = snakehead::unbox_list(x);
-                    if (snakehead::raised())
-                        return {};
+                    SNK_CHECK(78);
                     return snakehead::format("list of ", snakehead::len(xs));
                 } else if (snakehead::any_is_dict(x)) {
                     snakehead::dict<snakehead::str, snakehead::Any> d = snakehead::unbox_dict(x);
-                    if (snakehead::raised())
-                        return {};
+                    SNK_CHECK(80);
                     return snakehead::format("dict of ", snakehead::len(d));
                 } else if (snakehead::any_is_object<Circle>(x)) {
                     // L82: r):
                     Circle* tmp_2 = snakehead::unbox_object<Circle>(x);
-                    if (snakehead::raised())
-                        return {};
+                    SNK_CHECK(82);
                     double r = tmp_2->r;
                     return snakehead::format("circle ", r);
                 } else if (snakehead::any_is_object<Shape>(x)) {
                     // L84: nm):
                     Shape* tmp_3 = snakehead::unbox_object<Shape>(x);
-                    if (snakehead::raised())
-                        return {};
+                    SNK_CHECK(84);
                     snakehead::str nm = tmp_3->name;
                     return snakehead::format("shape ", nm);
                 } else {
@@ -268,6 +261,8 @@ snakehead::str describe(snakehead::Any x)
 // L90: def main() -> None:
 void main()
 {
+    static constexpr snakehead::Function fn_{"main", "match_classes.py", 90};
+    SNK_FRAME(void);
     // L91: shapes: list[Shape] = [Circle(1.0), Rect("rect", 2.0, 3.0), Square(4.0), Rect("wide", 200.0, 1.0), Shape("blob")]
     Circle* circle_1 = snakehead::init(snakehead::make<Circle>(), 1.0);
     Rect* rect_1 = snakehead::init(snakehead::make<Rect>(), "rect", 2.0, 3.0);
@@ -298,8 +293,7 @@ void main()
     for (snakehead::Any v : values) {
         // L96: print(describe(v))
         snakehead::str describe_1 = ::match_classes::describe(v);
-        if (snakehead::raised())
-            return;
+        SNK_CHECK(96);
         snakehead::print(describe_1);
     }
     for (Pair* p : snakehead::list<Pair*>{snakehead::init(snakehead::make<Pair>(), 0, "a"),

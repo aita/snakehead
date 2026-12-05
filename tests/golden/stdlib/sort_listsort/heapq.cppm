@@ -23,6 +23,7 @@ module;
 
 #include <cstdint>
 #include <utility>
+#include "snakehead/check.hpp"
 
 export module heapq;
 
@@ -49,6 +50,7 @@ export namespace heapq {
 // then the orders; so a nan among them is placed as CPython places it.
 template <class T> snakehead::list<T> nsmallest(snakehead::Int n, snakehead::Iterator<T>* iterable)
 {
+    SNK_LIB_FRAME(snakehead::list<T>);
     if (n <= 0) {
         return snakehead::list<T>();
     }
@@ -59,16 +61,14 @@ template <class T> snakehead::list<T> nsmallest(snakehead::Int n, snakehead::Ite
     while (generator_1->next(__snk_v_x_77_12)) {
         __snk_comp_77_12.append(__snk_v_x_77_12);
     }
-    if (snakehead::raised())
-        return {};
+    SNK_CHECK(77);
     snakehead::list<T> items = __snk_comp_77_12;
     if (n == 1) {
         // L79: return [min(items)] if items else []
         snakehead::list<T> value_1;
         if (snakehead::len(items) != 0) {
             T tmp_1 = snakehead::list_min(items);
-            if (snakehead::raised())
-                return {};
+            SNK_CHECK(79);
             value_1 = snakehead::list<T>{tmp_1};
         } else {
             value_1 = snakehead::list<T>();
@@ -78,8 +78,7 @@ template <class T> snakehead::list<T> nsmallest(snakehead::Int n, snakehead::Ite
     if (n >= snakehead::len(items)) {
         // L81: return sorted(items)[:n]
         snakehead::list<T> tmp_2 = snakehead::sorted(items, false);
-        if (snakehead::raised())
-            return {};
+        SNK_CHECK(81);
         return tmp_2.slice(0, n);
     }
     snakehead::list<T> values = items.slice(0, n);
@@ -96,12 +95,10 @@ template <class T> snakehead::list<T> nsmallest(snakehead::Int n, snakehead::Ite
     // L85: for i in reversed(range(n // 2)):
     //          _merge_siftup(h, i, values, orders, True)
     snakehead::Int tmp_3 = snakehead::range_last(0, snakehead::floordiv(n, snakehead::Int(2)), 1);
-    if (snakehead::raised())
-        return {};
+    SNK_CHECK(85);
     for (std::int64_t i = tmp_3.value(); i > 0 - 1; i--) {
         ::heapq::_merge_siftup<T>(h, i, values, orders, true);
-        if (snakehead::raised())
-            return {};
+        SNK_CHECK(86);
     }
     T top = values[h[0]];
     snakehead::Int order = n;
@@ -110,8 +107,7 @@ template <class T> snakehead::list<T> nsmallest(snakehead::Int n, snakehead::Ite
             values.store(h[0]) = snakehead::shaded(elem);
             orders.store(h[0]) = order;
             ::heapq::_merge_siftup<T>(h, 0, values, orders, true);
-            if (snakehead::raised())
-                return {};
+            SNK_CHECK(93);
             top = values[h[0]];
             order += 1;
         }
@@ -126,6 +122,7 @@ template <class T> snakehead::list<T> nsmallest(snakehead::Int n, snakehead::Ite
 // nsmallest.
 template <class T> snakehead::list<T> nlargest(snakehead::Int n, snakehead::Iterator<T>* iterable)
 {
+    SNK_LIB_FRAME(snakehead::list<T>);
     if (n <= 0) {
         return snakehead::list<T>();
     }
@@ -136,16 +133,14 @@ template <class T> snakehead::list<T> nlargest(snakehead::Int n, snakehead::Iter
     while (generator_1->next(__snk_v_x_106_12)) {
         __snk_comp_106_12.append(__snk_v_x_106_12);
     }
-    if (snakehead::raised())
-        return {};
+    SNK_CHECK(106);
     snakehead::list<T> items = __snk_comp_106_12;
     if (n == 1) {
         // L108: return [max(items)] if items else []
         snakehead::list<T> value_1;
         if (snakehead::len(items) != 0) {
             T tmp_1 = snakehead::list_max(items);
-            if (snakehead::raised())
-                return {};
+            SNK_CHECK(108);
             value_1 = snakehead::list<T>{tmp_1};
         } else {
             value_1 = snakehead::list<T>();
@@ -155,8 +150,7 @@ template <class T> snakehead::list<T> nlargest(snakehead::Int n, snakehead::Iter
     if (n >= snakehead::len(items)) {
         // L110: return sorted(items, reverse=True)[:n]
         snakehead::list<T> tmp_2 = snakehead::sorted(items, true);
-        if (snakehead::raised())
-            return {};
+        SNK_CHECK(110);
         return tmp_2.slice(0, n);
     }
     snakehead::list<T> values = items.slice(0, n);
@@ -173,12 +167,10 @@ template <class T> snakehead::list<T> nlargest(snakehead::Int n, snakehead::Iter
     // L114: for i in reversed(range(n // 2)):
     //           _merge_siftup(h, i, values, orders, False)
     snakehead::Int tmp_3 = snakehead::range_last(0, snakehead::floordiv(n, snakehead::Int(2)), 1);
-    if (snakehead::raised())
-        return {};
+    SNK_CHECK(114);
     for (std::int64_t i = tmp_3.value(); i > 0 - 1; i--) {
         ::heapq::_merge_siftup<T>(h, i, values, orders, false);
-        if (snakehead::raised())
-            return {};
+        SNK_CHECK(115);
     }
     T top = values[h[0]];
     snakehead::Int order = -n;
@@ -187,8 +179,7 @@ template <class T> snakehead::list<T> nlargest(snakehead::Int n, snakehead::Iter
             values.store(h[0]) = snakehead::shaded(elem);
             orders.store(h[0]) = order;
             ::heapq::_merge_siftup<T>(h, 0, values, orders, false);
-            if (snakehead::raised())
-                return {};
+            SNK_CHECK(122);
             top = values[h[0]];
             order -= 1;
         }
@@ -251,6 +242,7 @@ template <class T> snakehead::list<T> _sorted_entries(snakehead::list<snakehead:
                                                       snakehead::list<snakehead::Int> orders,
                                                       bool reverse)
 {
+    SNK_LIB_FRAME(snakehead::list<T>);
     // L134: ranked = sorted([e for e in h if values[e] == values[e]], key=lambda e: (values[e], orders[e]))
     snakehead::list<snakehead::Int> __snk_comp_134_20;
     for (snakehead::Int __snk_v_e_134_20 : h) {
@@ -261,14 +253,12 @@ template <class T> snakehead::list<T> _sorted_entries(snakehead::list<snakehead:
     snakehead::list<snakehead::Int> ranked = snakehead::sorted_by(__snk_comp_134_20,
                                                                   lambda_closure_134_66<T>{values, orders},
                                                                   false);
-    if (snakehead::raised())
-        return {};
+    SNK_CHECK(134);
     snakehead::list<double> __snk_comp_135_11;
     for (T __snk_v___135_11 : values) {
         // L135: [float("nan") for _ in values]
         double tmp_1 = snakehead::parse_float("nan");
-        if (snakehead::raised())
-            return {};
+        SNK_CHECK(135);
         __snk_comp_135_11.append(tmp_1);
     }
     snakehead::list<double> rank = __snk_comp_135_11;
@@ -281,8 +271,7 @@ template <class T> snakehead::list<T> _sorted_entries(snakehead::list<snakehead:
     }
     snakehead::list<snakehead::Int> entries = __snk_comp_138_14;
     entries.sort_by(lambda_closure_139_21<T>{rank}, reverse);
-    if (snakehead::raised())
-        return {};
+    SNK_CHECK(139);
     snakehead::list<T> __snk_comp_140_11;
     for (snakehead::Int __snk_v_e_140_11 : entries) {
         __snk_comp_140_11.append(values[__snk_v_e_140_11]);
@@ -308,6 +297,7 @@ template <class T> void _merge_siftdown(snakehead::list<snakehead::Int> h, snake
                                         snakehead::Int pos, snakehead::list<T> values,
                                         snakehead::list<snakehead::Int> orders, bool reverse)
 {
+    SNK_LIB_FRAME(void);
     snakehead::Int newitem = h[pos];
     while (pos > startpos) {
         snakehead::Int parentpos = snakehead::rshift(pos - 1, snakehead::Int(1));
@@ -317,8 +307,7 @@ template <class T> void _merge_siftdown(snakehead::list<snakehead::Int> h, snake
         //           pos = parentpos
         //           continue
         bool _merge_before_1 = ::heapq::_merge_before<T>(values, orders, newitem, parent, reverse);
-        if (snakehead::raised())
-            return;
+        SNK_CHECK(308);
         if (_merge_before_1) {
             h.store(pos) = parent;
             pos = parentpos;
@@ -334,6 +323,7 @@ template <class T> void _merge_siftup(snakehead::list<snakehead::Int> h, snakehe
                                       snakehead::list<T> values,
                                       snakehead::list<snakehead::Int> orders, bool reverse)
 {
+    SNK_LIB_FRAME(void);
     snakehead::Int endpos = snakehead::len(h);
     snakehead::Int startpos = pos;
     snakehead::Int newitem = h[pos];
@@ -346,8 +336,7 @@ template <class T> void _merge_siftup(snakehead::list<snakehead::Int> h, snakehe
         if (and_1) {
             bool _merge_before_1 = ::heapq::_merge_before<T>(values, orders, h[childpos],
                                                              h[rightpos], reverse);
-            if (snakehead::raised())
-                return;
+            SNK_CHECK(323);
             and_1 = !_merge_before_1;
         }
         if (and_1) {
@@ -359,8 +348,7 @@ template <class T> void _merge_siftup(snakehead::list<snakehead::Int> h, snakehe
     }
     h.store(pos) = newitem;
     ::heapq::_merge_siftdown<T>(h, startpos, pos, values, orders, reverse);
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(329);
 }
 
 }  // namespace heapq

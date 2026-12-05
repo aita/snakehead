@@ -4,4 +4,4 @@ imports counts guarded stage stage.lights
 def main() -> None: realtime
 def $init() -> None: may raise ValueError, AssertionError; not realtime
 def $start() -> None: may raise ValueError, AssertionError; not realtime
-cpp-interface 35578ad792a46ca154d38c50ed5e0290
+cpp-interface e9b9338ff7da0072248f3c07d9926d27

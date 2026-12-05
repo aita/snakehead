@@ -9,6 +9,7 @@
 module;
 
 #include <cstdint>
+#include "snakehead/check.hpp"
 
 module errors;
 
@@ -89,15 +90,15 @@ const snakehead::Descriptor Scope::descriptor{"Scope", nullptr, &Scope::gc_type,
 // L31: def check(n: int) -> int:
 snakehead::Int check(snakehead::Int n)
 {
+    static constexpr snakehead::Function fn_{"check", "errors.py", 31};
+    SNK_FRAME(snakehead::Int);
     if (n % 3 == 0) {
         // L33: raise Oops(n)
-        snakehead::raise(snakehead::init(snakehead::make<Oops>(), n));
-        return 0;
+        SNK_RAISE(snakehead::init(snakehead::make<Oops>(), n), 33);
     }
     if (n % 5 == 0) {
         // L35: raise Worse(n)
-        snakehead::raise(snakehead::init(snakehead::make<Worse>(), n));
-        return 0;
+        SNK_RAISE(snakehead::init(snakehead::make<Worse>(), n), 35);
     }
     return n * 2;
 }
@@ -105,16 +106,17 @@ snakehead::Int check(snakehead::Int n)
 // L39: def total(limit: int) -> int:
 snakehead::Int total(snakehead::Int limit)
 {
+    static constexpr snakehead::Function fn_{"total", "errors.py", 39};
     snakehead::Int s = 0;
     for (std::int64_t i = 0; i < limit; i++) {
         bool breaking = false;
         bool continuing = false;
         snakehead::try_(
             [&] {
+                SNK_FRAME(void);
                 // L43: s += check(i)
                 snakehead::Int check_1 = ::errors::check(i);
-                if (snakehead::raised())
-                    return;
+                SNK_CHECK(43);
                 s += check_1;
             },
             snakehead::except<Worse>([&](Worse* e) {
@@ -166,38 +168,41 @@ snakehead::Int first_big(snakehead::list<snakehead::Int> xs, snakehead::Int boun
 // L66: def relay(n: int) -> int:
 snakehead::Int relay(snakehead::Int n)
 {
+    static constexpr snakehead::Function fn_{"relay", "errors.py", 66};
+    SNK_FRAME(snakehead::Int);
     snakehead::Int result = 0;
     snakehead::try_(
         [&] {
+            SNK_FRAME(void);
             // L68: return check(n) + check(n + 1)
             snakehead::Int check_1 = ::errors::check(n);
-            if (snakehead::raised())
-                return;
+            SNK_CHECK(68);
             snakehead::Int check_2 = ::errors::check(n + 1);
-            if (snakehead::raised())
-                return;
+            SNK_CHECK(68);
             result = check_1 + check_2;
         },
         snakehead::except<Oops>([&](Oops* e) {
+            SNK_FRAME(void);
             snakehead::print("relay caught", e->code);
             // L71: raise
             snakehead::raise(e);
+            SNK_PASS
         }));
-    if (snakehead::raised())
-        return 0;
+    SNK_PASS
     return result;
 }
 
 // L74: def outer(n: int) -> int:
 snakehead::Int outer(snakehead::Int n)
 {
+    static constexpr snakehead::Function fn_{"outer", "errors.py", 74};
     snakehead::Int result = 0;
     snakehead::try_(
         [&] {
+            SNK_FRAME(void);
             // L76: return relay(n)
             snakehead::Int relay_1 = ::errors::relay(n);
-            if (snakehead::raised())
-                return;
+            SNK_CHECK(76);
             result = relay_1;
         },
         snakehead::except<Worse>([&](Worse*) {
@@ -213,14 +218,15 @@ snakehead::Int outer(snakehead::Int n)
 // L83: def count_down(n: int) -> int:
 snakehead::Int count_down(snakehead::Int n)
 {
+    static constexpr snakehead::Function fn_{"count_down", "errors.py", 83};
     snakehead::Int steps = 0;
     while (n > 0) {
         snakehead::try_(
             [&] {
+                SNK_FRAME(void);
                 // L87: n = n - check(n) // 2 - 1
                 snakehead::Int check_1 = ::errors::check(n);
-                if (snakehead::raised())
-                    return;
+                SNK_CHECK(87);
                 n = n - snakehead::floordiv(check_1, snakehead::Int(2)) - 1;
             },
             snakehead::except<Oops>([&](Oops*) {
@@ -235,6 +241,7 @@ snakehead::Int count_down(snakehead::Int n)
 // L94: def main() -> None:
 void main()
 {
+    static constexpr snakehead::Function fn_{"main", "errors.py", 94};
     snakehead::print("total", ::errors::total(20));
     snakehead::print("first_big",
                      ::errors::first_big(snakehead::list<snakehead::Int>{1, 5, 9, 12}, 8));
@@ -245,14 +252,15 @@ void main()
     snakehead::print("count_down", ::errors::count_down(17));
     snakehead::try_(
         [&] {
-            snakehead::with_(snakehead::init(snakehead::make<Scope>(), "fails"), [&](Scope*) {
+            SNK_FRAME(void);
+            snakehead::with_(snk_fn_, 102, snakehead::init(snakehead::make<Scope>(),
+                                                           "fails"), [&](Scope*) {
+                SNK_FRAME(void);
                 ::errors::check(3);
-                if (snakehead::raised())
-                    return;
+                SNK_CHECK(103);
                 snakehead::print("not reached");
             });
-            if (snakehead::raised())
-                return;
+            SNK_PASS
         },
         snakehead::except<Oops>([&](Oops* e) {
             snakehead::print("after with", e->code);

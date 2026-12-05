@@ -53,7 +53,7 @@ and lit = LInt of int64 | LStr of string | LBool of bool | LEnum of int
 (* The fixed-width types (specification 3.3). The integers keep their type through arithmetic
    and wrap modulo their width; a u64 holds 0 to 2**64 - 1. Read as an int
    (Widen) where an int is needed, a u64 above 2**63 - 1 does not fit today's 64-bit int: an
-   OverflowError fault there. *)
+   OverflowError there. *)
 and fixed = I8 | I16 | I32 | I64 | U8 | U16 | U32 | U64 | F32 | F64
 
 (* An Enum: its members in definition order, with their values (all ints or all strs). *)
@@ -109,7 +109,7 @@ and cls = {
       (** its own fields that may be read before they are set (Unset.classes), in field order: one
           assigned after super().__init__() where the base's __init__ lets `self` be seen, or
           after a `return`. Each has a bit in the class's fields_set_, which a write sets and a
-          read checks (CPython's AttributeError as a fault) *)
+          read checks (CPython's AttributeError) *)
   mutable tparams : Syntax.Ast.type_param list;  (** a generic class's type parameters (class Box[T]) *)
   mutable targs : ty list;  (** an instance of a generic class (Box[int]): its type arguments *)
   mutable origin : cls option;
@@ -203,7 +203,7 @@ and meth = {
   mdoc : string option;
   mast : Syntax.Ast.funcdef;
   mutable mraises : cls list;
-  mutable mfaults : bool;
+  mutable mfails : bool;
   mutable mvirtual : bool;  (** virtual: a host class's, or overridden by a subclass *)
   mutable moverrides : meth list;  (** the methods of subclasses that override it *)
   mrealtime : loc option;  (** claimed @realtime *)
@@ -253,7 +253,7 @@ and func = {
   fast : Syntax.Ast.funcdef;
   generator : ty option;  (** the element type of a generator *)
   mutable raises : cls list;
-  mutable faults : bool;
+  mutable fails : bool;
   extern : extern option;  (** a host function *)
   realtime : loc option;  (** claimed @realtime *)
   mutable unsafe : unsafe option;  (** why it is not realtime *)
@@ -316,16 +316,16 @@ and edesc =
   | InstanceOf of expr * cls
       (** isinstance(x, C) of an object (or None): x is not None and its type is C or derives from it *)
   | NarrowedAs of expr * cls * string option
-      (** a field narrowed by isinstance() to a subclass, read again as it: a TypeError fault if it
+      (** a field narrowed by isinstance() to a subclass, read again as it: a TypeError if it
           holds another object by now; with an attribute's name, an object read for an attribute
-          only that subclass has (getattr): CPython's AttributeError as a fault otherwise *)
+          only that subclass has (getattr): CPython's AttributeError otherwise *)
   | TypeOf of expr  (** type(x) *)
   | TypeRef of ty  (** a class (or a built-in type) named as a value: int, Shape *)
   | Closure of func  (** a nested def or a lambda, with the outer locals it reads (captures) *)
   | FuncRef of func  (** a module function as a value *)
   | GenericRef of func * ty list  (** a generic function as a value, with its type arguments *)
   | BoundMethod of expr * meth  (** obj.method as a value: the object is read now *)
-  | NotNone of expr  (** a field narrowed by `is not None`, read again: an AttributeError fault if None by now *)
+  | NotNone of expr  (** a field narrowed by `is not None`, read again: an AttributeError if None by now *)
   | HasField of expr * field * bool
       (** hasattr(x, "f") of a field of x's class (item 6): whether it is set, which only a
           field that may be read before it is set (checked_field) can be not; with true, x may be
@@ -396,14 +396,14 @@ and bkind =
   | StrSlice  (** s, start, stop *)
   | EnumName  (** e.name *)
   | EnumValue  (** e.value *)
-  | EnumOf of enum_  (** Color(value): a ValueError fault when no member has it *)
-  | EnumNamed of enum_  (** Color[name]: a KeyError fault when no member has the name *)
+  | EnumOf of enum_  (** Color(value): a ValueError when no member has it *)
+  | EnumNamed of enum_  (** Color[name]: a KeyError when no member has the name *)
   | EnumAll of enum_  (** the members, only as what `for c in Color` iterates *)
   | Runtime
       (** any other function or method of the runtime's (or a helper generated next to an Enum):
           all there is to it is in its info *)
-  | AssertFail  (** a failed assert: an AssertionError fault, with the message if there is one *)
-  | StoreFixed of fixed  (** f32(x), f64(x): f32 rounds (an OverflowError fault beyond its range) *)
+  | AssertFail  (** a failed assert: an AssertionError, with the message if there is one *)
+  | StoreFixed of fixed  (** f32(x), f64(x): f32 rounds (an OverflowError beyond its range) *)
   | WrapFixed of fixed  (** i32(x), wrap_i32(x): x modulo the width *)
   | GenOp of string
       (** a generator value's operation, the generator first: "next" (next(g)), "next_or"
@@ -424,7 +424,7 @@ and bkind =
   | AnyBox  (** a value stored as Any (a snakehead::Any): no allocation, the box is a value *)
   | AnyIs of ty  (** isinstance(x, T) of an Any x (T an int, float, bool, str, list[Any], dict[str, Any] or a class) *)
   | AnyGet of ty
-      (** an Any narrowed to T, read as a T: checked again (a TypeError fault where it holds
+      (** an Any narrowed to T, read as a T: checked again (a TypeError where it holds
           another type: a bool narrowed to int, a field changed since the test) *)
   | JobSubmit
       (** snakehead.jobs.submit(f, *args) (jobs.hpp): the function (a FuncRef of a module
@@ -438,7 +438,7 @@ and bkind =
 (* What a built-in is and does, for every pass after the checker. *)
 and builtin_info = {
   bcall : bcpp;  (** how C++ calls it *)
-  bfaults : bool;  (** can fault *)
+  bfails : bool;  (** its own operation can fail (Effects.builtin_raises: the classes) *)
   balloc : string option;  (** what it allocates, as realtime reports it ("allocates a list") *)
   level : level;  (** its side effects, for the evaluation order *)
   writes_receiver : bool;  (** writes its first argument (a container) *)
@@ -1030,7 +1030,7 @@ let protocol_of (t : ty) =
   | TVar n -> Hashtbl.find_opt protocol_tvars n
   | _ -> None
 
-(* A read of field [name] of [o] that may find it not set: CPython's AttributeError, a fault. *)
+(* A read of field [name] of [o] that may find it not set: CPython's AttributeError, an error. *)
 let checked_read (o : expr) name =
   match (protocol_of o.ty, o.ty) with
   | Some p, _ -> proto_checked_attr p name

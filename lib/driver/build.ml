@@ -592,7 +592,7 @@ let build (t : Toolchain.t) ?(project = Semantic.Project.empty) ?runtime ?(expla
   else begin
     if Sys.file_exists inputs_file then Sys.remove inputs_file;
     (* a dev build splits them in every toolchain, generic classes' too: MSVC's /Od /Ob1 inlines
-       a member defined in its class and writes no inline-frame record for it, so a fault in it
+       a member defined in its class and writes no inline-frame record for it, so an error in it
        was reported at the line of its call (COMPILER.md "Build profiles") *)
     let g = generate ~project ~modules ~split_members:(t.profile = Toolchain.Dev || Toolchain.lto t) file in
     let module_files, main_cpp, _, _ = Syntax.Timing.phase "write" (fun () -> write_generated ~summaries:true ~prune:true dir g) in

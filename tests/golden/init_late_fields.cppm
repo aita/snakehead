@@ -18,6 +18,7 @@
 module;
 
 #include <cstdint>
+#include "snakehead/check.hpp"
 
 export module init_late_fields;
 

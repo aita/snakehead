@@ -13,6 +13,7 @@ module;
 #include <string>
 #include <type_traits>
 #include <variant>
+#include "snakehead/check.hpp"
 
 export module value_optional_fields;
 

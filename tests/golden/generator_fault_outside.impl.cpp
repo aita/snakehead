@@ -7,6 +7,10 @@
 // A fault in the body of a loop over a generator suspended in nested regions: the loop
 // lets go of the generator, whose close() runs its finally clauses and __exit__ calls (and
 // those of a generator it iterates) before the fault goes on outward.
+module;
+
+#include "snakehead/check.hpp"
+
 module generator_fault_outside;
 
 import snakehead;
@@ -75,14 +79,14 @@ bool leaf::body_1(snakehead::Int& out)
     return false;
 }
 
-// L22: finally: (when a fault unwinds the try)
+// L22: finally: (when a jump unwinds the try)
 void leaf::finally_1()
 {
     snakehead::print("leaf finally");
 }
 
 // The next value into `out`, or false when the generator is finished.
-// It is marked finished while it runs: a fault leaves it so.
+// It is marked finished while it runs: an error leaves it so.
 bool leaf::next(snakehead::Int& out)
 {
     const int __snk_resume = state;
@@ -149,7 +153,7 @@ bool stack::body_1(snakehead::Int& out)
     return false;
 }
 
-// L30: finally: (when a fault unwinds the try)
+// L30: finally: (when a jump unwinds the try)
 void stack::finally_1()
 {
     snakehead::print("stack finally");
@@ -221,7 +225,7 @@ bool stack::body_4(snakehead::Int& out)
 }
 
 // The next value into `out`, or false when the generator is finished.
-// It is marked finished while it runs: a fault leaves it so.
+// It is marked finished while it runs: an error leaves it so.
 bool stack::next(snakehead::Int& out)
 {
     const int __snk_resume = state;
@@ -268,22 +272,25 @@ const snakehead::Descriptor stack::descriptor{"stack", nullptr, &stack::gc_type,
 // L42: def main() -> None:
 void main()
 {
+    static constexpr snakehead::Function fn_{"main", "generator_fault_outside.py", 42};
+    SNK_FRAME(void);
     snakehead::list<snakehead::Int> xs{10};
     snakehead::Int k = 0;
     snakehead::Int s;
     ::generator_fault_outside::stack* stack_1 = snakehead::make<::generator_fault_outside::stack>();
     snakehead::try_(
         [&] {
+            SNK_FRAME(void);
             while (stack_1->next(s)) {
                 snakehead::print("got", s, xs[k]);
                 k += 1;
             }
+            SNK_CHECK(45);
         },
         snakehead::finally([&] {
             snakehead::close_generator(stack_1);
         }));
-    if (snakehead::raised())
-        return;
+    SNK_PASS
 }
 
 }  // namespace generator_fault_outside

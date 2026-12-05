@@ -1,68 +1,68 @@
 snakehead-sourcemap 1
 file enumerate_zip.cppm enumerate_zip.py
-23 15 class Grid:
-39 8 def countdown(n: int) -> Iterator[int]:
-55 27 def guarded() -> Iterator[int]:
-86 54 def bump() -> list[int]:
+24 15 class Grid:
+40 8 def countdown(n: int) -> Iterator[int]:
+56 27 def guarded() -> Iterator[int]:
+87 54 def bump() -> list[int]:
 file enumerate_zip.impl.cpp enumerate_zip.py
-23 16 def __init__(self) -> None:
-25 17 self.rows = [[1, 2], [3, 4], [5, 6]]
-31 19 def total(self) -> int:
-33 20 t = 0
-34 21 for y, row in enumerate(self.rows):
-39 22 for x, v in enumerate(row, 1):
-44 23 t += x * y * v
-47 24 return t
-72 9 while n > 0:
-73 10 print("yield", n)
-75 11 yield n
-83 12 n -= 1
-109 29 for v in [1, 2, 3]:
-115 30 yield v
-132 32 print("gen closed")
-145 28 try:
-177 35 def plus(a: int, b: int) -> int:
-179 36 return a + b
-183 39 def closing() -> None:
-188 41 for p in zip(guarded(), [10, 20]):
-194 42 print(p)
-200 41 for p in zip(guarded(), [10, 20]):
-202 43 print("after zip")
-206 44 for q in zip([10, 20], guarded()):
-214 45 print(q)
-220 44 for q in zip([10, 20], guarded()):
-222 46 print("after zip, reversed")
-224 47 print(list(map(plus, guarded(), [10])))
+24 16 def __init__(self) -> None:
+26 17 self.rows = [[1, 2], [3, 4], [5, 6]]
+32 19 def total(self) -> int:
+34 20 t = 0
+35 21 for y, row in enumerate(self.rows):
+40 22 for x, v in enumerate(row, 1):
+45 23 t += x * y * v
+48 24 return t
+73 9 while n > 0:
+74 10 print("yield", n)
+76 11 yield n
+84 12 n -= 1
+110 29 for v in [1, 2, 3]:
+116 30 yield v
+133 32 print("gen closed")
+146 28 try:
+178 35 def plus(a: int, b: int) -> int:
+180 36 return a + b
+184 39 def closing() -> None:
+191 41 for p in zip(guarded(), [10, 20]):
+197 42 print(p)
+203 41 for p in zip(guarded(), [10, 20]):
+204 43 print("after zip")
+208 44 for q in zip([10, 20], guarded()):
+216 45 print(q)
+222 44 for q in zip([10, 20], guarded()):
+223 46 print("after zip, reversed")
+225 47 print(list(map(plus, guarded(), [10])))
 243 48 print("after map")
 246 54 def bump() -> list[int]:
 248 56 n = 100
 249 57 return [7, 8]
 258 51 def start_cell() -> None:
-261 52 n = 10
-262 54 def bump() -> list[int]:
-266 60 for i, v in enumerate(bump(), n):
-271 61 print(i, v)
-273 60 for i, v in enumerate(bump(), n):
-278 64 def main() -> None:
-281 65 names = ["ann", "bob", "cy"]
-282 66 scores = [3.5, 1.0, 2.25, 9.0]
-283 67 for i, name in enumerate(names):
-293 68 print(i, name)
-295 69 for i, name in enumerate(names, start=10):
-303 70 if i == 11:
-304 71 continue
-306 72 print(i, name)
-308 73 for pair in enumerate("ab"):
-313 74 print(pair)
-318 75 for name, score in zip(names, scores):
-325 76 print(name, score)
-327 75 for name, score in zip(names, scores):
-332 77 for a, b, c in zip(names, scores, "xyzw"):
-337 78 print(a, b, c)
-339 77 for a, b, c in zip(names, scores, "xyzw"):
-341 79 for k, ns in enumerate(zip(names, scores)):
-351 80 print(k, ns[0], ns[1])
-353 79 for k, ns in enumerate(zip(names, scores)):
+263 52 n = 10
+264 54 def bump() -> list[int]:
+268 60 for i, v in enumerate(bump(), n):
+273 61 print(i, v)
+275 60 for i, v in enumerate(bump(), n):
+279 64 def main() -> None:
+284 65 names = ["ann", "bob", "cy"]
+285 66 scores = [3.5, 1.0, 2.25, 9.0]
+286 67 for i, name in enumerate(names):
+296 68 print(i, name)
+298 69 for i, name in enumerate(names, start=10):
+306 70 if i == 11:
+307 71 continue
+309 72 print(i, name)
+311 73 for pair in enumerate("ab"):
+316 74 print(pair)
+321 75 for name, score in zip(names, scores):
+328 76 print(name, score)
+330 75 for name, score in zip(names, scores):
+334 77 for a, b, c in zip(names, scores, "xyzw"):
+339 78 print(a, b, c)
+341 77 for a, b, c in zip(names, scores, "xyzw"):
+342 79 for k, ns in enumerate(zip(names, scores)):
+352 80 print(k, ns[0], ns[1])
+354 79 for k, ns in enumerate(zip(names, scores)):
 355 81 d = {"x": 1, "y": 2}
 357 82 for i, key in enumerate(d):
 365 83 print(i, key)
@@ -74,26 +74,26 @@ file enumerate_zip.impl.cpp enumerate_zip.py
 394 90 for n, name in zip(countdown(5), names):
 404 91 print(n, name)
 410 90 for n, name in zip(countdown(5), names):
-413 92 print([i * s for i, s in enumerate(scores)])
-423 93 print({name: i for i, name in enumerate(names)})
-433 94 print(list(zip(names, scores)))
-445 95 print(list(enumerate(names, 1)))
-455 96 print(dict(zip(names, scores)))
-468 97 print(dict(enumerate(names)))
-478 98 print(sorted(set(zip([2, 1, 2], [0, 0, 0]))))
-490 99 print(sum(a * b for a, b in zip([1, 2, 3], [4, 5, 6])))
-502 100 it = zip(names, scores)
-505 101 print(next(it), next(it))
-515 102 for rest in it:
-517 103 print("rest", rest)
-519 102 for rest in it:
-521 104 e = enumerate(names)
-524 105 print(next(e))
-529 106 print(list(e))
-540 107 print(list(zip(names)))
-550 108 print(Grid().total())
-551 109 pairs = [(1, "a"), (2, "b")]
-556 110 nums, letters = [n for n, _ in pairs], [s for _, s in pairs]
-567 111 print(list(zip(nums, letters, nums)))
-579 112 closing()
-580 113 start_cell()
+412 92 print([i * s for i, s in enumerate(scores)])
+422 93 print({name: i for i, name in enumerate(names)})
+432 94 print(list(zip(names, scores)))
+443 95 print(list(enumerate(names, 1)))
+453 96 print(dict(zip(names, scores)))
+465 97 print(dict(enumerate(names)))
+475 98 print(sorted(set(zip([2, 1, 2], [0, 0, 0]))))
+486 99 print(sum(a * b for a, b in zip([1, 2, 3], [4, 5, 6])))
+497 100 it = zip(names, scores)
+500 101 print(next(it), next(it))
+508 102 for rest in it:
+510 103 print("rest", rest)
+512 102 for rest in it:
+513 104 e = enumerate(names)
+516 105 print(next(e))
+520 106 print(list(e))
+530 107 print(list(zip(names)))
+539 108 print(Grid().total())
+540 109 pairs = [(1, "a"), (2, "b")]
+545 110 nums, letters = [n for n, _ in pairs], [s for _, s in pairs]
+556 111 print(list(zip(nums, letters, nums)))
+567 112 closing()
+568 113 start_cell()

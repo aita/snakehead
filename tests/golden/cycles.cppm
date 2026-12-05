@@ -10,6 +10,10 @@
 // (ping, pong: each may raise what the other raises, in the order found), a method calling
 // itself (Counter.down), a constructor on a cycle (Chain.__init__), and callers of recursive
 // functions that are on no cycle themselves (caller, twice).
+module;
+
+#include "snakehead/check.hpp"
+
 export module cycles;
 
 import snakehead;

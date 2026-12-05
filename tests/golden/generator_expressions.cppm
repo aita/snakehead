@@ -12,6 +12,7 @@
 module;
 
 #include <cstdint>
+#include "snakehead/check.hpp"
 
 export module generator_expressions;
 
@@ -97,7 +98,7 @@ struct summer final : snakehead::Generator<snakehead::Int, snakehead::Int, snake
     explicit summer(Box* box);
 
     // The next value into `out`, or false when the generator is finished.
-    // It is marked finished while it runs: a fault leaves it so.
+    // It is marked finished while it runs: an error leaves it so.
     bool next(snakehead::Int& out) override;
 
     void trace_fields(snakehead::Tracer& t) const;
@@ -114,7 +115,7 @@ struct inner final : snakehead::Generator<snakehead::Int, snakehead::Int, snakeh
     explicit inner(snakehead::Int n);
 
     // The next value into `out`, or false when the generator is finished.
-    // It is marked finished while it runs: a fault leaves it so.
+    // It is marked finished while it runs: an error leaves it so.
     bool next(snakehead::Int& out) override;
 
     void trace_fields(snakehead::Tracer& t) const;
@@ -135,7 +136,7 @@ struct outer final : snakehead::Generator<snakehead::Int, snakehead::Int, snakeh
     outer();
 
     // The next value into `out`, or false when the generator is finished.
-    // It is marked finished while it runs: a fault leaves it so.
+    // It is marked finished while it runs: an error leaves it so.
     bool next(snakehead::Int& out) override;
 
     void trace_fields(snakehead::Tracer& t) const;
@@ -158,7 +159,7 @@ struct with_raise final : snakehead::Generator<snakehead::str, snakehead::str, s
     bool body_1(snakehead::str& out);
 
     // The next value into `out`, or false when the generator is finished.
-    // It is marked finished while it runs: a fault leaves it so.
+    // It is marked finished while it runs: an error leaves it so.
     bool next(snakehead::str& out) override;
 
     void trace_fields(snakehead::Tracer& t) const;
@@ -178,7 +179,7 @@ struct calls final : snakehead::Generator<snakehead::Int, snakehead::Int, snakeh
     explicit calls(Box* box);
 
     // The next value into `out`, or false when the generator is finished.
-    // It is marked finished while it runs: a fault leaves it so.
+    // It is marked finished while it runs: an error leaves it so.
     bool next(snakehead::Int& out) override;
 
     void trace_fields(snakehead::Tracer& t) const;

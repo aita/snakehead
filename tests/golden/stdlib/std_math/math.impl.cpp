@@ -13,7 +13,7 @@
 // its exact sum (Shewchuk's partials, then its rounding correction).
 //
 // The int functions (factorial, gcd, lcm, isqrt, comb, perm) are written here, with CPython's
-// argument checks. Snakehead's ints are 64-bit: a result past that is an OverflowError fault where
+// argument checks. Snakehead's ints are 64-bit: a result past that is an OverflowError that no except clause catches, where
 // CPython gives a larger int (COMPILER.md, Standard modules). An int passed where a float is
 // taken is converted, as CPython converts it. Not yet: prod() and sumprod() (a result whose type
 // depends on the arguments': int or float).
@@ -32,6 +32,7 @@ module;
 #include <cstdint>
 #include <utility>
 #include <variant>
+#include "snakehead/check.hpp"
 
 module math;
 
@@ -92,16 +93,15 @@ namespace math {
 // The natural logarithm of x, or the logarithm of x to the base.
 double log(double x, std::variant<double, std::monostate> base)
 {
+    SNK_LIB_FRAME(double);
     if (base.index() == 1) {
         return snakehead::math::log(x);
     }
     // L93: return _log(x) / _log(base)
     double tmp_1 = snakehead::math::log(x);
-    if (snakehead::raised())
-        return 0.0;
+    SNK_CHECK(93);
     double tmp_2 = snakehead::math::log(*std::get_if<0>(&base));
-    if (snakehead::raised())
-        return 0.0;
+    SNK_CHECK(93);
     return snakehead::div(tmp_1, tmp_2);
 }
 
@@ -260,6 +260,7 @@ double hypot(snakehead::tuple_of<double> coordinates)
 // The Euclidean distance between the points p and q, of one dimension each.
 double dist(snakehead::Iterator<double>* p, snakehead::Iterator<double>* q)
 {
+    SNK_LIB_FRAME(double);
     // L232: ps = list(p)
     snakehead::list<double> __snk_comp_232_14;
     double __snk_elt_232_14;
@@ -268,8 +269,7 @@ double dist(snakehead::Iterator<double>* p, snakehead::Iterator<double>* q)
     while (generator_1->next(__snk_elt_232_14)) {
         __snk_comp_232_14.append(__snk_elt_232_14);
     }
-    if (snakehead::raised())
-        return 0.0;
+    SNK_CHECK(232);
     snakehead::list<double> ps = __snk_comp_232_14;
     // L233: qs = list(q)
     snakehead::list<double> __snk_comp_233_14;
@@ -279,13 +279,12 @@ double dist(snakehead::Iterator<double>* p, snakehead::Iterator<double>* q)
     while (generator_2->next(__snk_elt_233_14)) {
         __snk_comp_233_14.append(__snk_elt_233_14);
     }
-    if (snakehead::raised())
-        return 0.0;
+    SNK_CHECK(233);
     snakehead::list<double> qs = __snk_comp_233_14;
     if (snakehead::len(ps) != snakehead::len(qs)) {
         // L235: raise ValueError("both points must have the same number of dimensions")
-        snakehead::raise(snakehead::exception_with<snakehead::ValueError>(snakehead::box(snakehead::str("both points must have the same number of dimensions"))));
-        return 0.0;
+        SNK_RAISE(snakehead::exception_with<snakehead::ValueError>(snakehead::box(snakehead::str("both points must have the same number of dimensions"))),
+                  235);
     }
     snakehead::list<double> vec;
     double biggest = 0.0;
@@ -557,10 +556,11 @@ bool isfinite(double x)
 // Whether a and b are close: within rel_tol of the larger, or within abs_tol.
 bool isclose(double a, double b, double rel_tol, double abs_tol)
 {
+    SNK_LIB_FRAME(bool);
     if (rel_tol < 0.0 || abs_tol < 0.0) {
         // L435: raise ValueError("tolerances must be non-negative")
-        snakehead::raise(snakehead::exception_with<snakehead::ValueError>(snakehead::box(snakehead::str("tolerances must be non-negative"))));
-        return false;
+        SNK_RAISE(snakehead::exception_with<snakehead::ValueError>(snakehead::box(snakehead::str("tolerances must be non-negative"))),
+                  435);
     }
     if (a == b) {
         return true;
@@ -578,6 +578,7 @@ bool isclose(double a, double b, double rel_tol, double abs_tol)
 // The sum of the floats, exact until its one rounding (CPython's math_fsum).
 double fsum(snakehead::Iterator<double>* seq)
 {
+    SNK_LIB_FRAME(double);
     snakehead::list<double> partials;
     double special_sum = 0.0;
     double inf_sum = 0.0;
@@ -647,8 +648,8 @@ double fsum(snakehead::Iterator<double>* seq)
             if (!snakehead::math::isfinite(x)) {
                 if (snakehead::math::isfinite(xsave)) {
                     // L469: raise OverflowError("intermediate overflow in fsum")
-                    snakehead::raise(snakehead::exception_with<snakehead::OverflowError>(snakehead::box(snakehead::str("intermediate overflow in fsum"))));
-                    return 0.0;
+                    SNK_RAISE(snakehead::exception_with<snakehead::OverflowError>(snakehead::box(snakehead::str("intermediate overflow in fsum"))),
+                              469);
                 }
                 if (snakehead::math::isinf(xsave)) {
                     inf_sum += xsave;
@@ -665,16 +666,14 @@ double fsum(snakehead::Iterator<double>* seq)
             }
         }
         partials.erase_slice(n, nullptr);
-        if (snakehead::raised())
-            return 0.0;
+        SNK_CHECK(480);
     }
-    if (snakehead::raised())
-        return 0.0;
+    SNK_CHECK(449);
     if (special_sum != 0.0) {
         if (snakehead::math::isnan(inf_sum)) {
             // L483: raise ValueError("-inf + inf in fsum")
-            snakehead::raise(snakehead::exception_with<snakehead::ValueError>(snakehead::box(snakehead::str("-inf + inf in fsum"))));
-            return 0.0;
+            SNK_RAISE(snakehead::exception_with<snakehead::ValueError>(snakehead::box(snakehead::str("-inf + inf in fsum"))),
+                      483);
         }
         return special_sum;
     }
@@ -711,10 +710,11 @@ double fsum(snakehead::Iterator<double>* seq)
 // n!: 1 * 2 * ... * n.
 snakehead::Int factorial(snakehead::Int n)
 {
+    SNK_LIB_FRAME(snakehead::Int);
     if (n < 0) {
         // L517: raise ValueError("factorial() not defined for negative values")
-        snakehead::raise(snakehead::exception_with<snakehead::ValueError>(snakehead::box(snakehead::str("factorial() not defined for negative values"))));
-        return 0;
+        SNK_RAISE(snakehead::exception_with<snakehead::ValueError>(snakehead::box(snakehead::str("factorial() not defined for negative values"))),
+                  517);
     }
     snakehead::Int r = 1;
     for (std::int64_t i = 2; i < n + 1; i++) {
@@ -743,6 +743,7 @@ snakehead::Int gcd(snakehead::tuple_of<snakehead::Int> integers)
 // The least common multiple of the integers (1 for none, 0 if one is zero).
 snakehead::Int lcm(snakehead::tuple_of<snakehead::Int> integers)
 {
+    SNK_LIB_FRAME(snakehead::Int);
     snakehead::Int a;
     for (snakehead::Int a_item_1 : integers) {
         a = a_item_1;
@@ -755,8 +756,7 @@ snakehead::Int lcm(snakehead::tuple_of<snakehead::Int> integers)
         a = a_item_2;
         // L543: r = abs(r // gcd(r, a) * a)
         snakehead::Int gcd_1 = ::math::gcd(snakehead::tuple_of<snakehead::Int>{r, a});
-        if (snakehead::raised())
-            return 0;
+        SNK_CHECK(543);
         r = snakehead::abs_int(snakehead::floordiv(r, gcd_1) * a);
     }
     return r;
@@ -786,10 +786,11 @@ namespace math {
 // The integer square root of n: the largest a with a * a <= n.
 snakehead::Int isqrt(snakehead::Int n)
 {
+    SNK_LIB_FRAME(snakehead::Int);
     if (n < 0) {
         // L559: raise ValueError("isqrt() argument must be nonnegative")
-        snakehead::raise(snakehead::exception_with<snakehead::ValueError>(snakehead::box(snakehead::str("isqrt() argument must be nonnegative"))));
-        return 0;
+        SNK_RAISE(snakehead::exception_with<snakehead::ValueError>(snakehead::box(snakehead::str("isqrt() argument must be nonnegative"))),
+                  559);
     }
     if (n == 0) {
         return 0;
@@ -802,8 +803,7 @@ snakehead::Int isqrt(snakehead::Int n)
     //           d = c >> s
     //           a = (a << d - prev - 1) + (n >> 2 * c - prev - d + 1) // a
     snakehead::Int tmp_1 = snakehead::range_last(0, ::math::_bit_length(c), 1);
-    if (snakehead::raised())
-        return 0;
+    SNK_CHECK(565);
     for (std::int64_t s = tmp_1.value(); s > 0 - 1; s--) {
         snakehead::Int prev = d;
         d = snakehead::rshift(c, snakehead::Int(s));
@@ -817,15 +817,16 @@ snakehead::Int isqrt(snakehead::Int n)
 // The number of ways to choose k items of n, without order: n! / (k! * (n - k)!).
 snakehead::Int comb(snakehead::Int n, snakehead::Int k)
 {
+    SNK_LIB_FRAME(snakehead::Int);
     if (n < 0) {
         // L576: raise ValueError("n must be a non-negative integer")
-        snakehead::raise(snakehead::exception_with<snakehead::ValueError>(snakehead::box(snakehead::str("n must be a non-negative integer"))));
-        return 0;
+        SNK_RAISE(snakehead::exception_with<snakehead::ValueError>(snakehead::box(snakehead::str("n must be a non-negative integer"))),
+                  576);
     }
     if (k < 0) {
         // L578: raise ValueError("k must be a non-negative integer")
-        snakehead::raise(snakehead::exception_with<snakehead::ValueError>(snakehead::box(snakehead::str("k must be a non-negative integer"))));
-        return 0;
+        SNK_RAISE(snakehead::exception_with<snakehead::ValueError>(snakehead::box(snakehead::str("k must be a non-negative integer"))),
+                  578);
     }
     if (k > n) {
         return 0;
@@ -834,8 +835,7 @@ snakehead::Int comb(snakehead::Int n, snakehead::Int k)
     snakehead::Int r = 1;
     for (std::int64_t i = 1; i < k + 1; i++) {
         snakehead::Int g = ::math::gcd(snakehead::tuple_of<snakehead::Int>{r, i});
-        if (snakehead::raised())
-            return 0;
+        SNK_CHECK(585);
         r = snakehead::floordiv(r,
                                 g) * snakehead::floordiv(n - k + i, snakehead::floordiv(snakehead::Int(i), g));
     }
@@ -846,18 +846,19 @@ snakehead::Int comb(snakehead::Int n, snakehead::Int k)
 // The number of ways to choose k items of n, in order: n! / (n - k)! (n! without k).
 snakehead::Int perm(snakehead::Int n, std::variant<snakehead::Int, std::monostate> k)
 {
+    SNK_LIB_FRAME(snakehead::Int);
     if (k.index() == 1) {
         return ::math::factorial(n);
     }
     if (n < 0) {
         // L595: raise ValueError("n must be a non-negative integer")
-        snakehead::raise(snakehead::exception_with<snakehead::ValueError>(snakehead::box(snakehead::str("n must be a non-negative integer"))));
-        return 0;
+        SNK_RAISE(snakehead::exception_with<snakehead::ValueError>(snakehead::box(snakehead::str("n must be a non-negative integer"))),
+                  595);
     }
     if (*std::get_if<0>(&k) < 0) {
         // L597: raise ValueError("k must be a non-negative integer")
-        snakehead::raise(snakehead::exception_with<snakehead::ValueError>(snakehead::box(snakehead::str("k must be a non-negative integer"))));
-        return 0;
+        SNK_RAISE(snakehead::exception_with<snakehead::ValueError>(snakehead::box(snakehead::str("k must be a non-negative integer"))),
+                  597);
     }
     if (*std::get_if<0>(&k) > n) {
         return 0;
@@ -872,20 +873,17 @@ snakehead::Int perm(snakehead::Int n, std::variant<snakehead::Int, std::monostat
 // ../../stdlib/math.py's top, which the initialisation runs.
 void __snk_top()
 {
+    SNK_LIB_FRAME(void);
     // L44: inf: Final = float("inf")
     double tmp_1 = snakehead::parse_float("inf");
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(44);
     ::math::inf = tmp_1;
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(44);
     // L45: nan: Final = float("nan")
     double tmp_2 = snakehead::parse_float("nan");
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(45);
     ::math::nan = tmp_2;
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(45);
 }
 
 // The module's initialisation (../../stdlib/math.py's top): it runs once, at the first import of the module (again after one that raised).

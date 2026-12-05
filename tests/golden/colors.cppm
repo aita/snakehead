@@ -40,7 +40,7 @@ inline snakehead::Int enum_value_(Shade c)
     return values[static_cast<int>(c)];
 }
 
-// Shade(value): the member's position, -1 for none (then the caller faults: ValueError)
+// Shade(value): the member's position, -1 for none (then the caller raises ValueError)
 inline int enum_index_(Shade, snakehead::Int value)
 {
     for (Shade c : enum_members_(Shade{}))
@@ -49,7 +49,7 @@ inline int enum_index_(Shade, snakehead::Int value)
     return -1;
 }
 
-// the fault's message (not inlined: the fault is then reported at the caller's line; the
+// the error's message (not inlined: the error is then reported at the caller's line; the
 // caller's line number, unused, keeps two calls from being merged)
 [[gnu::noinline]] inline const char* enum_missing_(Shade, snakehead::Int value, int)
 {
@@ -58,7 +58,7 @@ inline int enum_index_(Shade, snakehead::Int value)
     return message.c_str();
 }
 
-// Shade[name]: the member's position, -1 for none (then the caller faults: KeyError)
+// Shade[name]: the member's position, -1 for none (then the caller raises KeyError)
 inline int enum_name_index_(Shade, const snakehead::str& name)
 {
     for (Shade c : enum_members_(Shade{}))

@@ -13,8 +13,8 @@
 
    Such a field is in its class's maybe_unset. In C++ it has a bit in the class's fields_set_: a
    write sets it (snakehead::set_field), a read checks it (snakehead::get_field: CPython's
-   AttributeError, `'Child' object has no attribute 'x'`, as a fault at the read), and the
-   effects count the read as a possible fault. Reflection treats the field as possibly unset
+   AttributeError, `'Child' object has no attribute 'x'`, as an error at the read), and the
+   effects count the read as a possible error. Reflection treats the field as possibly unset
    (4.4). Every other field is read and written directly, as before.
 
    item 6 adds the classes whose __init__ a subclass's may not call (init_skipped,

@@ -6,6 +6,10 @@
 //
 // *args (a tuple[T, ...]) through the builtins that take a sequence (specification 3.4): len,
 // sorted, reversed, iter, map, filter, frozenset, as CPython gives them.
+module;
+
+#include "snakehead/check.hpp"
+
 module varargs_builtins;
 
 import snakehead;
@@ -29,6 +33,8 @@ void lambda_closure_9_41::trace_fields(snakehead::Tracer&) const {}
 // L5: def describe(*xs: int) -> None:
 void describe(snakehead::tuple_of<snakehead::Int> xs)
 {
+    static constexpr snakehead::Function fn_{"describe", "varargs_builtins.py", 5};
+    SNK_FRAME(void);
     // L6: print(len(xs), sorted(xs), list(reversed(xs)))
     snakehead::Int tmp_1 = snakehead::len(xs);
     snakehead::list<snakehead::Int> tmp_2 = snakehead::sorted(xs, false);
@@ -39,17 +45,14 @@ void describe(snakehead::tuple_of<snakehead::Int> xs)
     while (generator_1->next(__snk_elt_6_36)) {
         __snk_comp_6_36.append(__snk_elt_6_36);
     }
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(6);
     snakehead::print(tmp_1, tmp_2, __snk_comp_6_36);
     snakehead::Iterator<snakehead::Int>* it = snakehead::iter_list(xs);
     // L8: print(next(it), next(it))
     snakehead::Int tmp_3 = snakehead::next_or_stop(it);
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(8);
     snakehead::Int tmp_4 = snakehead::next_or_stop(it);
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(8);
     snakehead::print(tmp_3, tmp_4);
     // L9: print(sum(map(abs, xs)), list(filter(lambda v: v > 0, xs)))
     snakehead::list<snakehead::Int> __snk_comp_9_14;
@@ -61,8 +64,7 @@ void describe(snakehead::tuple_of<snakehead::Int> xs)
     while (generator_2->next(__snk_elt_9_14)) {
         __snk_comp_9_14.append(__snk_elt_9_14);
     }
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(9);
     snakehead::Int tmp_6 = snakehead::list_sum(__snk_comp_9_14);
     snakehead::list<snakehead::Int> __snk_comp_9_34;
     snakehead::Int __snk_elt_9_34;
@@ -73,32 +75,28 @@ void describe(snakehead::tuple_of<snakehead::Int> xs)
     while (generator_3->next(__snk_elt_9_34)) {
         __snk_comp_9_34.append(__snk_elt_9_34);
     }
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(9);
     snakehead::print(tmp_6, __snk_comp_9_34);
     // L10: print(frozenset(xs) == frozenset(sorted(xs)), sorted(frozenset(xs)))
     snakehead::frozenset<snakehead::Int> tmp_8 = snakehead::frozenset_of(xs);
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(10);
     snakehead::frozenset<snakehead::Int> tmp_9 = snakehead::frozenset_of(snakehead::sorted(xs,
                                                                                            false));
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(10);
     snakehead::frozenset<snakehead::Int> tmp_10 = snakehead::frozenset_of(xs);
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(10);
     snakehead::print(tmp_8 == tmp_9, tmp_10.sorted());
 }
 
 // L13: def main() -> None:
 void main()
 {
+    static constexpr snakehead::Function fn_{"main", "varargs_builtins.py", 13};
+    SNK_FRAME(void);
     ::varargs_builtins::describe(snakehead::tuple_of<snakehead::Int>{3, -1, 2, 3});
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(14);
     ::varargs_builtins::describe(snakehead::tuple_of<snakehead::Int>{5, 4});
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(15);
 }
 
 }  // namespace varargs_builtins

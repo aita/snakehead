@@ -9,4 +9,4 @@ def pick(d: dict[str, int], k: str) -> int: may raise KeyError; realtime
 def main() -> None: may raise ValueError, OverflowError, RuntimeError, KeyError, IndexError; not realtime
 def $init() -> None: may raise ValueError; realtime
 def $start() -> None: may raise ValueError, OverflowError, RuntimeError, KeyError, IndexError; not realtime
-cpp-interface f25c822e83425b29b617381b6cbb1f48
+cpp-interface 5643f7e7f7167b72a9d879b2575be90e

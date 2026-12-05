@@ -16,6 +16,7 @@ module;
 #include <string>
 #include <type_traits>
 #include <variant>
+#include "snakehead/check.hpp"
 
 module union_features;
 
@@ -152,21 +153,20 @@ snakehead::str first_word(Node* n)
 // L66: def main() -> None:
 void main()
 {
+    static constexpr snakehead::Function fn_{"main", "union_features.py", 66};
+    SNK_FRAME(void);
     Node* a = snakehead::init(snakehead::make<Node>(), "a");
     Node* b = snakehead::init(snakehead::make<Node>(), "b");
     // L69: print(a.describe(), b.describe())
     snakehead::str describe_1 = a->describe();
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(69);
     snakehead::str describe_2 = b->describe();
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(69);
     snakehead::print(describe_1, describe_2);
     a->next = b;
     // L71: print(a.describe())
     snakehead::str describe_3 = a->describe();
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(71);
     snakehead::print(describe_3);
     a->value = snakehead::shaded(std::variant<snakehead::Int, snakehead::str,
                                  std::monostate>{std::in_place_index<0>, 41});
@@ -174,14 +174,11 @@ void main()
                                  std::monostate>{std::in_place_index<1>, "hi"});
     // L74: print(a.value_text(), b.value_text(), Node("c").value_text())
     snakehead::str value_text_1 = a->value_text();
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(74);
     snakehead::str value_text_2 = b->value_text();
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(74);
     snakehead::str value_text_3 = snakehead::init(snakehead::make<Node>(), "c")->value_text();
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(74);
     snakehead::print(value_text_1, value_text_2, value_text_3);
     if (a->next != nullptr && snakehead::not_none(a->next)->value.index() != 2) {
         snakehead::print("next has", union_text_(snakehead::not_none(a->next)->value));

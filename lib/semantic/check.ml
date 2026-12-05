@@ -348,7 +348,7 @@ and check_subscript fs loc (v : A.expr) (i : A.expr) =
     let st' = check_expr fs st in
     if st'.ty <> TInt then error st.loc "a slice step must be an int";
     let what = if v.ty = TStr then "allocates a str" else "allocates a list" in
-    call_rt_ (runtime ~faults:true ~allocates:what (CMethod "slice")) v.ty loc [ v; slice_bound fs lo; slice_bound fs hi; st' ] [ 0; 1; 2; 3 ]
+    call_rt_ (runtime ~fails:true ~allocates:what (CMethod "slice")) v.ty loc [ v; slice_bound fs lo; slice_bound fs hi; st' ] [ 0; 1; 2; 3 ]
   | TClass c, _ when is_typeddict c -> td_read loc v c (td_key c i)
   | TClass c, _ when is_namedtuple c -> (
     (* p[0]: the field at a constant index *)
@@ -394,7 +394,7 @@ and check_subscript fs loc (v : A.expr) (i : A.expr) =
       (* an index known only when it runs: the items must be of one type *)
       match ts with
       | t :: rest when List.for_all (equal_ty t) rest ->
-        call_rt (runtime ~faults:true ~escape:ArgsPrinted (CFunc "snakehead::tuple_index")) t loc [ v; i' ]
+        call_rt (runtime ~fails:true ~escape:ArgsPrinted (CFunc "snakehead::tuple_index")) t loc [ v; i' ]
       | _ -> error i.loc "a tuple of items of different types is indexed only by a constant here"))
   | _ -> error loc "indexing a %s is not supported yet" (ty_name v.ty)
 
@@ -803,7 +803,7 @@ and fixed_binop loc op (a : expr) (b : expr) =
     let u64 (x : expr) = fixed_int_of x = Some U64 in
     let operand (x : expr) = if u64 x then unwiden x else widen x in
     let f = match (u64 a, u64 b) with true, true -> "snakehead::truediv_u64" | true, false -> "snakehead::truediv_u64_int" | _ -> "snakehead::truediv_int_u64" in
-    Some (call_rt (runtime ~faults:true (CFunc f)) TFloat loc [ operand a; operand b ])
+    Some (call_rt (runtime ~fails:true (CFunc f)) TFloat loc [ operand a; operand b ])
   | _ when not (List.mem op [ A.Add; A.Sub; A.Mult; A.FloorDiv; A.Mod; A.BitAnd; A.BitOr; A.BitXor ]) -> None
   | _ when not (int_like a && int_like b) -> None
   | Some k, Some k' when k <> k' ->
@@ -950,7 +950,7 @@ and check_in fs loc op (a : A.expr) (c : A.expr) =
     if not (eq_comparable elt) then error c.loc "`in` on a %s is not supported yet: an element's field cannot be compared as CPython does" (ty_name c'.ty);
     mark_compared elt;
     let has =
-      if own_eq elt then call_rt_ (runtime ~faults:true ~level:Heap (CFunc "snakehead::py_contains")) TBool loc [ c'; x ] [ 1; 0 ]
+      if own_eq elt then call_rt_ (runtime ~fails:true ~level:Heap (CFunc "snakehead::py_contains")) TBool loc [ c'; x ] [ 1; 0 ]
       else call_rt_ (runtime (CFunc "snakehead::py_contains")) TBool loc [ c'; x ] [ 1; 0 ] in
     raise (Flag_in (if op = A.NotIn then mk (Not has) TBool loc else has))
   end;
@@ -1325,7 +1325,7 @@ and check_call fs ?expected loc (f : A.expr) args kws : expr =
     | _ -> error loc "this call is not supported")
 
 (* assert_never(x) where x has no value left (every value of its Literal or Enum was tested
-   before): a statement that cannot run, an AssertionError fault if it did. *)
+   before): a statement that cannot run, an AssertionError if it did. *)
 and assert_never fs loc args kws =
   if kws <> [] then error loc "assert_never() takes no keyword arguments";
   let x = match args with [ a ] -> check_expr fs a | _ -> error loc "assert_never() takes one argument" in
@@ -1516,7 +1516,7 @@ and call_builtin_fn fs loc n args kws =
     Bytes_check.construct (fun ?expected a -> check_expr fs ?expected a) loc t (List.map source args) kws
   | "list" when kws = [] && List.length args = 1 -> (
     match as_seq (check_expr fs (List.hd args)) with
-    | { ty = TList _; _ } as x -> call_rt (container_method_info x.ty "copy" ~ret:x.ty ~writes:false ~faults:false) x.ty loc [ x ]
+    | { ty = TList _; _ } as x -> call_rt (container_method_info x.ty "copy" ~ret:x.ty ~writes:false ~fails:false) x.ty loc [ x ]
     | { ty = TBytes | TByteArray; _ } as x -> Bytes_check.to_list loc x
     | x -> error loc "list() of a %s is not supported yet" (ty_name x.ty))
   | "range" -> error loc "range() is supported only in a for loop"
@@ -1749,7 +1749,7 @@ and iter_source (x : expr) : expr * ty =
   match x.ty with
   | TList t -> (call_builtin (IterOp "iter") (TIter t) x.loc [ x ], t)
   | TStr ->
-    let chars = call_rt_ (method_fact ~allocates:"allocates a list" ~writes:false ~faults:false "chars") (TList TStr) x.loc [ x ] [ 0 ] in
+    let chars = call_rt_ (method_fact ~allocates:"allocates a list" ~writes:false ~fails:false "chars") (TList TStr) x.loc [ x ] [ 0 ] in
     (call_builtin (IterOp "iter") (TIter TStr) x.loc [ chars ], TStr)
   | TIter t | TGen (t, _, _) -> (
     match x.e with
@@ -1775,7 +1775,7 @@ and builtin_reversed fs loc args kws =
   match List.map as_seq (simple_args fs loc "reversed" args kws 1) with
   | [ ({ ty = TList t; _ } as x) ] -> call_builtin (IterOp "reversed") (TIter t) loc [ x ]
   | [ ({ ty = TStr; _ } as x) ] ->
-    let chars = call_rt_ (method_fact ~allocates:"allocates a list" ~writes:false ~faults:false "chars") (TList TStr) x.loc [ x ] [ 0 ] in
+    let chars = call_rt_ (method_fact ~allocates:"allocates a list" ~writes:false ~fails:false "chars") (TList TStr) x.loc [ x ] [ 0 ] in
     call_builtin (IterOp "reversed") (TIter TStr) loc [ chars ]
   | [ { ty = TIter _ | TGen _; _ } ] -> error loc "reversed() of an iterator: it has no end to start from (CPython: TypeError)"
   | [ x ] -> error loc "reversed() of a %s is not supported yet (of a list or a str it is)" (ty_name x.ty)
@@ -1884,7 +1884,7 @@ and builtin_frozenset fs ?expected loc args kws =
     match x.ty with
     | TFrozenSet _ -> x   (* CPython gives the frozenset itself *)
     | TStr ->   (* its code points *)
-      let chars = call_rt_ (method_fact ~allocates:"allocates a list" ~writes:false ~faults:false "chars") (TList TStr) x.loc [ x ] [ 0 ] in
+      let chars = call_rt_ (method_fact ~allocates:"allocates a list" ~writes:false ~fails:false "chars") (TList TStr) x.loc [ x ] [ 0 ] in
       call_builtin FrozenSetOf (TFrozenSet TStr) loc [ chars ]
     | TList t | TSet t ->
       require_hashable `Elt a.loc t;
@@ -1920,9 +1920,9 @@ and builtin_sorted fs loc args kws =
     call_builtin Sorted (TList t) loc [ x ]
   | [ ({ ty = TList t; _ } as x) ] when List.exists (fun (k : A.keyword) -> k.arg = Some "key") kws ->
     let key, reverse, order = sort_kws fs loc t kws in
-    call_rt_ (runtime ~faults:true ~allocates:"allocates a list" (CFunc "snakehead::sorted_by")) (TList t) loc [ x; Option.get key; reverse ] (0 :: order)
+    call_rt_ (runtime ~fails:true ~allocates:"allocates a list" (CFunc "snakehead::sorted_by")) (TList t) loc [ x; Option.get key; reverse ] (0 :: order)
   | [ ({ ty = TList t; _ } as x) ] when sortable t ->
-    call_rt (runtime ~faults:(tuple_with_float t) ~allocates:"allocates a list" (CFunc "snakehead::sorted")) (TList t) loc [ x; sort_reverse fs loc kws ]
+    call_rt (runtime ~fails:(tuple_with_float t) ~allocates:"allocates a list" (CFunc "snakehead::sorted")) (TList t) loc [ x; sort_reverse fs loc kws ]
   | [ x ] -> error loc "sorted() of a %s is not supported yet" (ty_name x.ty)
   | _ -> assert false
 
@@ -1932,7 +1932,7 @@ and builtin_min_max fs loc which args =
   List.iter (fun x -> no_any x (Printf.sprintf "passing it to %s()" which)) xs;
   match xs with
   | [ ({ ty = TList t; _ } as x) ] when sortable t ->
-    call_rt (runtime ~faults:true (CFunc ("snakehead::list_" ^ which))) t loc [ x ]
+    call_rt (runtime ~fails:true (CFunc ("snakehead::list_" ^ which))) t loc [ x ]
   | [ x ] -> error loc "%s() of a %s is not supported yet" which (ty_name x.ty)
   | [] -> error loc "%s() needs arguments" which
   | first :: _ when List.exists (fun x -> fixed_int_of x <> None) xs ->
@@ -1957,8 +1957,8 @@ and builtin_sum fs loc args (kws : A.keyword list) =
     | _, [] -> args
     | _ -> error loc "sum() takes only start=... as a keyword" in
   match List.map (fun a -> as_seq (check_expr fs a)) (match args with a :: rest -> as_list_arg fs a :: rest | [] -> []) with
-  | [ ({ ty = TList TInt; _ } as x) ] -> call_rt (runtime ~faults:true (CFunc "snakehead::list_sum")) TInt loc [ x ]
-  | [ ({ ty = TList TInt; _ } as x); ({ ty = TInt; _ } as s) ] -> call_rt (runtime ~faults:true (CFunc "snakehead::list_sum")) TInt loc [ x; s ]
+  | [ ({ ty = TList TInt; _ } as x) ] -> call_rt (runtime ~fails:true (CFunc "snakehead::list_sum")) TInt loc [ x ]
+  | [ ({ ty = TList TInt; _ } as x); ({ ty = TInt; _ } as s) ] -> call_rt (runtime ~fails:true (CFunc "snakehead::list_sum")) TInt loc [ x; s ]
   | [ ({ ty = TList TFloat; _ } as x); ({ ty = TFloat; _ } as s) ] ->
     call_rt (runtime (CFunc "snakehead::list_fsum")) TFloat loc [ x; s ]
   | [ { ty = TList TFloat; _ } ] | [ { ty = TList TFloat; _ }; _ ] ->
@@ -2067,7 +2067,7 @@ and type_of fs loc (a : A.expr) =
    not supported, SPEC.md 3.4). An attribute x's class has is answered when compiling (x.a);
    one only some of its subclasses have, from x's descriptor: isinstance(x, (S1, S2...)) of
    those subclasses, which narrows x where it holds, and x read as the one subclass for
-   getattr (CPython's AttributeError as a fault when it is none, without a default). *)
+   getattr (CPython's AttributeError when it is none, without a default). *)
 and attr_builtin fs loc n (args : A.expr list) (kws : A.keyword list) =
   if kws <> [] then error loc "%s() takes no keyword arguments" n;
   try attr_builtin_const fs loc n args
@@ -2140,7 +2140,7 @@ and attr_builtin_const fs loc n (args : A.expr list) =
   end
 
 (* setattr(x, "a", v), a statement: x.a = v, through x read as the one subclass with the
-   attribute when x's class has none (an AttributeError fault when x is not one). *)
+   attribute when x's class has none (an AttributeError when x is not one). *)
 and setattr_stmt fs loc (o : A.expr) attr (v : A.expr) =
   let x = as_bound (check_expr fs o) in
   if not (plain_read x) then error o.loc "setattr() is supported on a name or a field yet";
@@ -2627,7 +2627,7 @@ and call_attribute fs loc (f : A.expr) (base : A.expr) attr args kws =
 and str_maketrans fs loc (args : A.expr list) (kws : A.keyword list) =
   if kws <> [] then error loc "str.maketrans() takes no keyword arguments";
   let xs = List.map (fun a -> check_expr fs a) args in
-  let rt = runtime ~faults:true ~allocates:"allocates a dict" (CFunc "snakehead::str_maketrans") in
+  let rt = runtime ~fails:true ~allocates:"allocates a dict" (CFunc "snakehead::str_maketrans") in
   let points s = String.fold_left (fun n c -> if Char.code c land 0xC0 = 0x80 then n else n + 1) 0 s in
   (match xs with
    | { e = Str a; _ } :: { e = Str b; _ } :: _ when points a <> points b ->
@@ -2709,13 +2709,13 @@ and method_call fs loc (f : A.expr) (b : expr) attr args kws =
   | TList t when attr = "sort" && List.exists (fun (k : A.keyword) -> k.arg = Some "key") kws ->
     if args <> [] then error loc "sort() takes no positional arguments";
     let key, reverse, order = sort_kws fs loc t kws in
-    call_rt_ (method_fact ~allocates:"sorts a list by a key, which allocates the keys" ~writes:true ~faults:true "sort_by") TNone loc
+    call_rt_ (method_fact ~allocates:"sorts a list by a key, which allocates the keys" ~writes:true ~fails:true "sort_by") TNone loc
       [ b; Option.get key; reverse ] (0 :: order)
   | TList t when attr = "sort" ->
     if args <> [] then error loc "sort() takes no positional arguments";
     if not (sortable t) then error loc "sorting a list[%s] is not supported" (ty_name t);
     let reverse = sort_reverse fs loc kws in
-    call_rt (method_fact ~allocates:"sorts a list, which can allocate (the merge area)" ~writes:true ~faults:(tuple_with_float t) "sort") TNone loc
+    call_rt (method_fact ~allocates:"sorts a list, which can allocate (the merge area)" ~writes:true ~fails:(tuple_with_float t) "sort") TNone loc
       [ b; reverse ]
   | TStr when (attr = "startswith" || attr = "endswith") && kws = []
               && (match args with [ { desc = A.Tuple _; _ } ] -> true | _ -> false) ->
@@ -2724,7 +2724,7 @@ and method_call fs loc (f : A.expr) (b : expr) attr args kws =
     (match tup.ty with
      | TTuple ts when List.for_all (fun t -> t = TStr) ts -> ()
      | t -> error tup.loc "%s() of a %s is not supported (a tuple of strs is)" attr (ty_name t));
-    call_rt (method_fact ~writes:false ~faults:false (attr ^ "_any")) TBool loc [ b; tup ]
+    call_rt (method_fact ~writes:false ~fails:false (attr ^ "_any")) TBool loc [ b; tup ]
   | TStr when (attr = "split" || attr = "rsplit")
               && (match str_kw_args loc attr args kws with
                   | { A.desc = A.Constant A.None_; _ } :: _ | [] -> kws <> [] || args <> []
@@ -2735,7 +2735,7 @@ and method_call fs loc (f : A.expr) (b : expr) attr args kws =
       | [ _; n ] -> expect_ty n.loc ~target:TInt (check_expr fs n)
       | [ _ ] | [] -> mk (Int (-1L)) TInt loc
       | _ -> error loc "%s() takes at most two arguments" attr in
-    call_rt (method_fact ~allocates:"allocates a list" ~writes:false ~faults:false "split_whitespace") (TList TStr) loc
+    call_rt (method_fact ~allocates:"allocates a list" ~writes:false ~fails:false "split_whitespace") (TList TStr) loc
       [ b; maxsplit; mk (Bool (attr = "rsplit")) TBool loc ])
   | TStr when attr = "translate" -> (
     if kws <> [] then error loc "str.translate() takes no keyword arguments";
@@ -2745,7 +2745,7 @@ and method_call fs loc (f : A.expr) (b : expr) attr args kws =
       (match t.ty with
        | TDict (TInt, v) when translate_value v -> ()
        | ty -> error a.loc "str.translate() takes a dict[int, ...] of int, str or None values here, not a %s" (ty_name ty));
-      call_rt (runtime ~faults:true ~allocates:"allocates a str" ~escape:ArgsPrinted (CFunc "snakehead::str_translate")) TStr loc [ b; t ]
+      call_rt (runtime ~fails:true ~allocates:"allocates a str" ~escape:ArgsPrinted (CFunc "snakehead::str_translate")) TStr loc [ b; t ]
     | _ -> error loc "str.translate() takes exactly one argument")
   | TStr when attr = "encode" -> Bytes_check.str_encode (fun ?expected a -> check_expr fs ?expected a) loc b args kws
   | (TBytes | TByteArray) as t -> Bytes_check.method_call (fun ?expected a -> check_expr fs ?expected a) loc b t attr args kws
@@ -2826,7 +2826,7 @@ and object_method_call fs loc (f : A.expr) (b : expr) (c : cls) attr args kws =
 
 (* The facts of the runtime's TypedDict helpers (snakehead::key_check...): they read the object (or
    write its keys) and keep nothing. *)
-and td_fact ?(faults = false) ?(writes = false) ~level name = runtime ~faults ~writes ~level ~escape:ArgsPrinted (CFunc name)
+and td_fact ?(fails = false) ?(writes = false) ~level name = runtime ~fails ~writes ~level ~escape:ArgsPrinted (CFunc name)
 
 (* A key as CPython's KeyError shows it *)
 and key_repr n = "'" ^ n ^ "'"
@@ -2848,10 +2848,10 @@ and td_simple (d : expr) what =
   | _ -> error d.loc "%s on a TypedDict is supported on a name or a field yet" what
 
 (* d["k"]: its field; for a key not required, once d is known to have it (snakehead::key_check, a
-   KeyError fault otherwise) *)
+   KeyError otherwise) *)
 and td_read loc (d : expr) (c : cls) ((f : field), i) =
   let obj = if td_required c f.fname then d
-    else call_rt (td_fact ~faults:true ~level:Pure "snakehead::key_check") d.ty loc
+    else call_rt (td_fact ~fails:true ~level:Pure "snakehead::key_check") d.ty loc
         [ d; mk (Int (Int64.of_int i)) TInt loc; mk (Str (key_repr f.fname)) TStr loc ] in
   mk (Field (obj, c, f)) (member_ty c f.fty) loc
 
@@ -2936,17 +2936,17 @@ and container_method_call fs loc (b : expr) (t : ty) attr args (kws : A.keyword 
   | None -> error loc "%s.%s() with %d argument(s) is not supported yet" (ty_name t) attr (List.length xs)
   | Some _ when t = TList TAny && List.mem attr [ "remove"; "index"; "count" ] ->
     error loc "%s.%s() is not supported: it compares the elements, and Any values must be narrowed before they are compared" (ty_name t) attr
-  | Some (ptys, ret, writes, faults) when (match t with TList e -> compared_by_eq e | _ -> false) && List.mem attr [ "remove"; "index"; "count" ] ->
+  | Some (ptys, ret, writes, fails) when (match t with TList e -> compared_by_eq e | _ -> false) && List.mem attr [ "remove"; "index"; "count" ] ->
     (* elements compared by __eq__, as CPython does *)
     let e = match t with TList e -> e | _ -> assert false in
     if not (eq_comparable e) then error loc "%s.%s() is not supported yet: an element's field cannot be compared as CPython does" (ty_name t) attr;
     mark_compared e;
     let xs' = List.map2 (fun (a : A.expr) pt -> let x = check_expr fs ~expected:pt a in expect_ty a.loc ~target:pt x) xs ptys in
     (* remove() writes the list: Heap, so that the evaluation order keeps reads of it around it *)
-    (* a class's own __eq__ may have effects and fault: ordered as a call *)
+    (* a class's own __eq__ may have effects and error: ordered as a call *)
     let own = own_eq e in
-    call_rt (runtime ~faults:(faults || own) ~writes ~level:(if writes || own then Heap else Pure) (CFunc ("snakehead::py_" ^ attr))) ret loc (b :: xs')
-  | Some (ptys, ret, writes, faults) ->
+    call_rt (runtime ~fails:(fails || own) ~writes ~level:(if writes || own then Heap else Pure) (CFunc ("snakehead::py_" ^ attr))) ret loc (b :: xs')
+  | Some (ptys, ret, writes, fails) ->
     let xs' = List.mapi (fun i ((a : A.expr), pt) ->
         let x = check_expr fs ~expected:pt a in
         if container_arg_read t attr (List.length xs) i then expect_read a.loc ~target:pt x else expect_ty a.loc ~target:pt x)
@@ -2957,9 +2957,9 @@ and container_method_call fs loc (b : expr) (t : ty) attr args (kws : A.keyword 
     (match xs' with
      | x :: rest when compared && u64_as_int x ->
        (* xs.count(m), d.get(m, v)...: a u64 compared by its value, as `in` does *)
-       call_rt (runtime ~faults ~writes ~level:(if writes then Heap else Pure) (CFunc ("snakehead::" ^ attr ^ "_u64"))) ret loc
+       call_rt (runtime ~fails ~writes ~level:(if writes then Heap else Pure) (CFunc ("snakehead::" ^ attr ^ "_u64"))) ret loc
          (b :: unwiden x :: rest)
-     | _ -> call_rt (container_method_info t attr ~ret ~writes ~faults) ret loc (b :: xs'))
+     | _ -> call_rt (container_method_info t attr ~ret ~writes ~fails) ret loc (b :: xs'))
 
 (* g.send(x), g.throw(e), g.close() of a generator *)
 and generator_method_call fs loc (b : expr) (y : ty) (t : ty) attr (args : A.expr list) kws =
@@ -3035,8 +3035,8 @@ and overload_call fs loc (fn : func) (args : A.expr list) kws =
     | TUnion ts, TUnion _ -> mk (UnionCast call) sg.ret loc
     | TUnion ts, r ->
       let k = Option.get (List.find_index (equal_ty r) ts) in
-      call_rt (runtime ~faults:true (CFunc (Printf.sprintf "snakehead::overload_member<%d>" k))) r loc [ call ]
-    | TOptional _, r -> call_rt (runtime ~faults:true (CFunc "snakehead::overload_not_none")) r loc [ call ]
+      call_rt (runtime ~fails:true (CFunc (Printf.sprintf "snakehead::overload_member<%d>" k))) r loc [ call ]
+    | TOptional _, r -> call_rt (runtime ~fails:true (CFunc "snakehead::overload_not_none")) r loc [ call ]
     | TAny, r -> any_get call r   (* the box read as the overload's type, its tag checked *)
     | _ -> assert false
 
@@ -3366,7 +3366,7 @@ and format_field (loc : A.loc) (v' : expr) conv spec : fpart =
     (* the value first, then the spec's fields, as CPython evaluates them; an invalid spec is
        CPython's ValueError *)
     let fn = fn () in
-    FValue (call_rt_ (runtime ~faults:true ~allocates:"allocates a str" (CFunc fn)) TStr v'.loc [ as_u64 v'; mk (Format parts) TStr v'.loc ] [ 0; 1 ])
+    FValue (call_rt_ (runtime ~fails:true ~allocates:"allocates a str" (CFunc fn)) TStr v'.loc [ as_u64 v'; mk (Format parts) TStr v'.loc ] [ 0; 1 ])
 
 (* The keyword arguments of a str method as positional ones (split(maxsplit=1) is
    split(None, 1)); a skipped sep of split is None. *)
@@ -3463,7 +3463,7 @@ and tuple_item loc (x : expr) k =
   | TTuple ts -> call_rt (runtime ~escape:ArgsPrinted (CFunc (Printf.sprintf "std::get<%d>" k))) (List.nth ts k) loc [ x ]
   | _ -> assert false
 
-(* "...".format_map(d): the template's named fields are d's items (a KeyError fault where d has
+(* "...".format_map(d): the template's named fields are d's items (a KeyError where d has
    none); d is evaluated once, first. *)
 and str_format_map fs loc (tmpl : string) (args : A.expr list) (kws : A.keyword list) =
   if kws <> [] then error loc "format_map() takes no keyword arguments";
@@ -4488,7 +4488,7 @@ and comp_append fs (cs : comp_state) loc =
   let target = mk (Local res) res.vty loc in
   let stmt = match (res.vty, xs) with
     | TList t, [ x ] -> ExprStmt (call_builtin Append TNone loc [ target; expect_ty x.loc ~target:t x ])
-    | TSet t, [ x ] -> ExprStmt (call_rt_ (container_method_info res.vty "add" ~ret:TNone ~writes:true ~faults:false) TNone loc [ target; expect_ty x.loc ~target:t x ] [ 0; 1 ])
+    | TSet t, [ x ] -> ExprStmt (call_rt_ (container_method_info res.vty "add" ~ret:TNone ~writes:true ~fails:false) TNone loc [ target; expect_ty x.loc ~target:t x ] [ 0; 1 ])
     | TDict (kt, vt), [ k; v ] ->
       (* the key, then the value, as CPython evaluates them *)
       ExprStmt (call_builtin_ DictSet TNone loc [ target; expect_ty k.loc ~target:kt k; expect_ty v.loc ~target:vt v ] [ 0; 1; 2 ])
@@ -4916,7 +4916,7 @@ and for_iterate (iter : A.expr) loop (it : expr) =
   | TDict (k, _) -> loop k (fun var b -> ForList (var, it, b))   (* a dict iterates its keys *)
   | TBytes | TByteArray -> loop TInt (fun var b -> ForList (var, it, b))   (* each byte as an int *)
   | TStr ->   (* each code point as a str *)
-    let chars = call_rt_ (method_fact ~allocates:"allocates a list" ~writes:false ~faults:false "chars") (TList TStr) iter.loc [ it ] [ 0 ] in
+    let chars = call_rt_ (method_fact ~allocates:"allocates a list" ~writes:false ~fails:false "chars") (TList TStr) iter.loc [ it ] [ 0 ] in
     loop TStr (fun var b -> ForList (var, chars, b))
   | TSet _ | TFrozenSet _ -> error iter.loc "a set is iterated through sorted(s): its own order is CPython's hash order"
   | TEnum en when is_flag en ->
@@ -5084,7 +5084,7 @@ and check_with fs loc (items : A.withitem list) (body : A.stmt list) =
   in
   nest items
 
-(* assert: a failed one is a fault (AssertionError); the message is made only then *)
+(* assert: a failed one is an error (AssertionError); the message is made only then *)
 (* -- match statements (PEP 634) ---------------------------------------------------- *)
 
 (* A match statement, checked as the if statements it is: the subject evaluated once (into a
@@ -5579,7 +5579,7 @@ and check_match fs loc (subject : A.expr) (cases : A.match_case list) =
 
 and check_assert fs loc (test : A.expr) (msg : A.expr option) =
   let one s = [ mk_stmt s loc ] in
-  (* a failed assert is a fault (AssertionError); the message is made only then *)
+  (* a failed assert is an error (AssertionError); the message is made only then *)
   let c = check_cond fs test in
   let m = Option.map (fun (m : A.expr) ->
       let x = check_expr fs m in
@@ -5597,12 +5597,12 @@ and del_slice fs loc (v : A.expr) lo hi st =
     let lo = slice_bound fs lo and hi = slice_bound fs hi in
     let st = Option.map (fun (s : A.expr) -> let x = check_expr fs s in if x.ty <> TInt then error s.loc "a slice step must be an int"; x) st in
     let args = [ l; lo; hi ] @ Option.to_list st in
-    one (ExprStmt (call_rt_ (method_fact ~writes:true ~faults:true "erase_slice") TNone loc args (List.init (List.length args) Fun.id)))
+    one (ExprStmt (call_rt_ (method_fact ~writes:true ~fails:true "erase_slice") TNone loc args (List.init (List.length args) Fun.id)))
   | TByteArray ->
     let lo = slice_bound fs lo and hi = slice_bound fs hi in
     let st = Option.map (fun (s : A.expr) -> let x = check_expr fs s in if x.ty <> TInt then error s.loc "a slice step must be an int"; x) st in
     let args = [ l; lo; hi ] @ Option.to_list st in
-    one (ExprStmt (call_rt_ (method_fact ~writes:true ~faults:true "erase_slice") TNone loc args (List.init (List.length args) Fun.id)))
+    one (ExprStmt (call_rt_ (method_fact ~writes:true ~fails:true "erase_slice") TNone loc args (List.init (List.length args) Fun.id)))
   | t -> error loc "del of a slice of a %s is not supported" (ty_name t)
 
 (* del d[k] and del xs[i] *)
@@ -5614,13 +5614,13 @@ and del_item fs loc (t : A.expr) =
     let c = match d.ty with TClass c -> c | _ -> assert false in
     let f, i = td_key c kx in
     if td_required c f.fname then error kx.loc "the key \"%s\" of %s is required: it cannot be deleted" f.fname c.cname;
-    one (ExprStmt (call_rt (td_fact ~faults:true ~level:Heap ~writes:true "snakehead::del_key") TNone loc
+    one (ExprStmt (call_rt (td_fact ~fails:true ~level:Heap ~writes:true "snakehead::del_key") TNone loc
                      [ d; mk (Int (Int64.of_int i)) TInt loc; mk (Str (key_repr f.fname)) TStr loc ]))
   | _ ->
   match (check_expr_ fs t).e with
   | Index (({ ty = TDict _; _ } as d'), k') when u64_as_int k' ->
-    (* del d[m]: by its value, a KeyError fault above 2**63 - 1 *)
-    one (ExprStmt (call_rt (runtime ~faults:true ~writes:true ~level:Heap (CFunc "snakehead::delitem_u64")) TNone loc [ d'; unwiden k' ]))
+    (* del d[m]: by its value, a KeyError above 2**63 - 1 *)
+    one (ExprStmt (call_rt (runtime ~fails:true ~writes:true ~level:Heap (CFunc "snakehead::delitem_u64")) TNone loc [ d'; unwiden k' ]))
   | Index (d', k') when (match d'.ty with TDict _ | TList _ | TByteArray -> true | _ -> false) ->
     one (ExprStmt (call_builtin_ DelItem TNone loc [ d'; k' ] [ 0; 1 ]))
   | _ -> error loc "del is supported only as del d[k] or del xs[i] yet"
@@ -6083,14 +6083,14 @@ and assign_slice fs loc (v : A.expr) lo hi st (value : A.expr) =
     let x = expect_ty value.loc ~target:l.ty (check_expr fs ~expected:l.ty value) in
     let args = [ l; lo; hi ] @ Option.to_list st @ [ x ] in
     let n = List.length args in
-    one (ExprStmt (call_rt_ (method_fact ~allocates:"replaces part of a list, which can allocate" ~writes:true ~faults:true "set_slice") TNone loc args ((n - 1) :: List.init (n - 1) Fun.id)))
+    one (ExprStmt (call_rt_ (method_fact ~allocates:"replaces part of a list, which can allocate" ~writes:true ~fails:true "set_slice") TNone loc args ((n - 1) :: List.init (n - 1) Fun.id)))
   | TByteArray ->
     let lo = slice_bound fs lo and hi = slice_bound fs hi in
     let st = Option.map (fun (s : A.expr) -> let x = check_expr fs s in if x.ty <> TInt then error s.loc "a slice step must be an int"; x) st in
     let x = Bytes_check.byte_like (fun ?expected a -> check_expr fs ?expected a) "assigning to a slice of a bytearray" value in
     let args = [ l; lo; hi ] @ Option.to_list st @ [ x ] in
     let n = List.length args in
-    one (ExprStmt (call_rt_ (method_fact ~allocates:"replaces part of a bytearray, which can allocate" ~writes:true ~faults:true "set_slice") TNone loc args ((n - 1) :: List.init (n - 1) Fun.id)))
+    one (ExprStmt (call_rt_ (method_fact ~allocates:"replaces part of a bytearray, which can allocate" ~writes:true ~fails:true "set_slice") TNone loc args ((n - 1) :: List.init (n - 1) Fun.id)))
   | TStr -> error loc "str is immutable"
   | TBytes -> error loc "a bytes cannot be changed (CPython: TypeError); a bytearray can"
   | t -> error loc "assigning to a slice of a %s is not supported" (ty_name t)
@@ -6429,7 +6429,7 @@ let import_cffi menv mod_name modname (names : A.alias list) =
         let fsig = signature ~const:const_expr ~loc:A.no_loc menv fd ~is_method:false in
         let ext = { cpp = Ffi.wrapper_cpp m f; reenters = false; allocates = false } in
         Hashtbl.replace cffi_funcs (modname, f.name)
-          (make_func ~faults:true ~extern:ext ~fmod:mod_name ~name:f.name ~fsig ~floc:A.no_loc fd)) m.fns;
+          (make_func ~fails:true ~extern:ext ~fmod:mod_name ~name:f.name ~fsig ~floc:A.no_loc fd)) m.fns;
   List.iter (fun (a : A.alias) ->
       Hashtbl.replace menv.globals (Option.value a.asname ~default:a.aname) (GModule (MCffi (modname, a.aname = "lib")))) names
 

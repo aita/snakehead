@@ -12,6 +12,7 @@ module;
 #include <tuple>
 #include <utility>
 #include <variant>
+#include "snakehead/check.hpp"
 
 module str_tables;
 
@@ -58,105 +59,90 @@ std::pair<snakehead::Int, snakehead::str> pair(snakehead::Int a)
 // L23: def translating() -> None:
 void translating()
 {
+    static constexpr snakehead::Function fn_{"translating", "str_tables.py", 23};
+    SNK_FRAME(void);
     snakehead::dict<snakehead::Int, snakehead::Int> t = snakehead::str_maketrans("abc", "xyz");
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(24);
     // L25: print("aabbcc-d".translate(t))
     snakehead::str tmp_1 = snakehead::str_translate("aabbcc-d", t);
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(25);
     snakehead::print(tmp_1);
     snakehead::print(t);
     snakehead::dict<snakehead::Int, std::variant<snakehead::Int, std::monostate>> drop = snakehead::str_maketrans("ab",
                                                                                                                   "AB",
                                                                                                                   "c ");
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(27);
     // L28: print("a b c abc".translate(drop))
     snakehead::str tmp_2 = snakehead::str_translate("a b c abc", drop);
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(28);
     snakehead::print(tmp_2);
     // L29: print(len(drop), drop[ord("c")] is None)
     snakehead::Int tmp_3 = snakehead::len(drop);
     snakehead::Int tmp_4 = snakehead::ord("c");
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(29);
     snakehead::print(tmp_3, drop[tmp_4].index() == 1);
     snakehead::dict<snakehead::str, snakehead::str> words = snakehead::dict<snakehead::str, snakehead::str>{{"é", "e"},
                                                                                                             {"ß", "ss"},
                                                                                                             {"x", ""}};
     snakehead::dict<snakehead::Int, snakehead::str> w = snakehead::str_maketrans(words);
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(31);
     // L32: print("ßéxé!".translate(w))
     snakehead::str tmp_5 = snakehead::str_translate("ßéxé!", w);
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(32);
     snakehead::print(tmp_5);
     // L33: codes: dict[int, int | None] = {ord("1"): ord("一"), ord("2"): None}
     snakehead::Int tmp_6 = snakehead::ord("1");
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(33);
     snakehead::Int tmp_7 = snakehead::ord("一");
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(33);
     std::variant<snakehead::Int, std::monostate> tmp_8 = std::variant<snakehead::Int, std::monostate>{std::in_place_index<0>,
                                                                                                       tmp_7};
     snakehead::Int tmp_9 = snakehead::ord("2");
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(33);
     snakehead::dict<snakehead::Int, std::variant<snakehead::Int, std::monostate>> codes = snakehead::dict<snakehead::Int, std::variant<snakehead::Int, std::monostate>>{{tmp_6, tmp_8},
                                                                                                                                                                         {tmp_9, std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>}}};
     // L34: print("1212-3".translate(codes))
     snakehead::str tmp_10 = snakehead::str_translate("1212-3", codes);
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(34);
     snakehead::print(tmp_10);
     snakehead::dict<snakehead::Int, snakehead::str> shout = snakehead::dict<snakehead::Int, snakehead::str>{{32, "_"},
                                                                                                             {33, "!!"}};
     // L36: print("hi there!".translate(shout))
     snakehead::str tmp_11 = snakehead::str_translate("hi there!", shout);
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(36);
     snakehead::print(tmp_11);
     // L37: mixed: dict[int, int | str | None] = {ord("a"): "AA", ord("b"): 66, ord("c"): None}
     snakehead::Int tmp_12 = snakehead::ord("a");
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(37);
     snakehead::Int tmp_13 = snakehead::ord("b");
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(37);
     snakehead::Int tmp_14 = snakehead::ord("c");
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(37);
     snakehead::dict<snakehead::Int, std::variant<snakehead::Int, snakehead::str, std::monostate>> mixed = snakehead::dict<snakehead::Int, std::variant<snakehead::Int, snakehead::str, std::monostate>>{{tmp_12, std::variant<snakehead::Int, snakehead::str, std::monostate>{std::in_place_index<1>, "AA"}},
                                                                                                                                                                                                         {tmp_13, std::variant<snakehead::Int, snakehead::str, std::monostate>{std::in_place_index<0>, 66}},
                                                                                                                                                                                                         {tmp_14, std::variant<snakehead::Int, snakehead::str, std::monostate>{std::in_place_index<2>}}};
     // L38: print("abcabc".translate(mixed))
     snakehead::str tmp_15 = snakehead::str_translate("abcabc", mixed);
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(38);
     snakehead::print(tmp_15);
     // L39: print("cab".translate(str.maketrans(mixed)))
     snakehead::dict<snakehead::Int, std::variant<snakehead::Int, snakehead::str, std::monostate>> tmp_16 = snakehead::str_maketrans(mixed);
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(39);
     snakehead::str tmp_17 = snakehead::str_translate("cab", tmp_16);
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(39);
     snakehead::print(tmp_17);
     snakehead::dict<snakehead::Int, snakehead::str> empty;
     // L41: print("unchanged".translate(empty))
     snakehead::str tmp_18 = snakehead::str_translate("unchanged", empty);
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(41);
     snakehead::print(tmp_18);
 }
 
 // L44: def mapping() -> None:
 void mapping()
 {
+    static constexpr snakehead::Function fn_{"mapping", "str_tables.py", 44};
+    SNK_FRAME(void);
     snakehead::dict<snakehead::str, snakehead::Int> d = snakehead::dict<snakehead::str, snakehead::Int>{{"a", 1},
                                                                                                         {"b", 22}};
     snakehead::print(snakehead::format(d["a"], "+", d["b"], "=",
@@ -173,16 +159,13 @@ void mapping()
     // L53: print(f"[{7:{'>':^1}{w}}]")
     snakehead::str tmp_1 = snakehead::format_int(7,
                                                  snakehead::format(snakehead::format_str(">", "^1"), w));
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(53);
     snakehead::print(snakehead::format("[", tmp_1, "]"));
     // L54: print(f"[{'ab':{'^':{1}}{w * 2}}]")
     snakehead::str tmp_2 = snakehead::format_str("^", snakehead::format(1));
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(54);
     snakehead::str tmp_3 = snakehead::format_str("ab", snakehead::format(tmp_2, w * 2));
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(54);
     snakehead::print(snakehead::format("[", tmp_3, "]"));
 }
 
@@ -211,6 +194,8 @@ void lookups()
 // L70: def percent() -> None:
 void percent()
 {
+    static constexpr snakehead::Function fn_{"percent", "str_tables.py", 70};
+    SNK_FRAME(void);
     snakehead::dict<snakehead::str, double> d = snakehead::dict<snakehead::str, double>{{"w", 2.5},
                                                                                         {"h", 10.0}};
     snakehead::print(snakehead::format(snakehead::to_str(d["w"]), " x ",
@@ -223,16 +208,13 @@ void percent()
     // L74: "%*d|%-*d|%0*d|" % (5, 3, 4, 7, 6, -42))
     snakehead::str tmp_1 = snakehead::format_int(3,
                                                  snakehead::format(snakehead::percent_spec("", "d", "d", 5, false, 0)));
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(74);
     snakehead::str tmp_2 = snakehead::format_int(7,
                                                  snakehead::format(snakehead::percent_spec("-", "d", "d", 4, false, 0)));
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(74);
     snakehead::str tmp_3 = snakehead::format_int(__snk_arg6_74_10,
                                                  snakehead::format(snakehead::percent_spec("0", "d", "d", 6, false, 0)));
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(74);
     snakehead::str __snk_formatted_74_10 = snakehead::format(tmp_1, "|", tmp_2, "|", tmp_3, "|");
     snakehead::print(__snk_formatted_74_10);
     // L75: print("%*d|" % (-5, 3))
@@ -240,42 +222,35 @@ void percent()
     // L75: "%*d|" % (-5, 3))
     snakehead::str tmp_4 = snakehead::format_int(3,
                                                  snakehead::format(snakehead::percent_spec("", "d", "d", __snk_arg1_75_10, false, 0)));
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(75);
     snakehead::str __snk_formatted_75_10 = snakehead::format(tmp_4, "|");
     snakehead::print(__snk_formatted_75_10);
     // L76: print("%.*f|%*.*f|" % (2, 3.14159, 8, 3, 2.71828))
     snakehead::str tmp_5 = snakehead::format_float(3.14159,
                                                    snakehead::format(snakehead::percent_spec("", "f", "f", 0, true, 2)));
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(76);
     snakehead::str tmp_6 = snakehead::format_float(2.71828,
                                                    snakehead::format(snakehead::percent_spec("", "f", "f", 8, true, 3)));
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(76);
     snakehead::print(snakehead::format(tmp_5, "|", tmp_6, "|"));
     // L77: print("%.*f|" % (-1, 1.5))
     snakehead::Int __snk_arg1_77_10 = -1;
     // L77: "%.*f|" % (-1, 1.5))
     snakehead::str tmp_7 = snakehead::format_float(1.5,
                                                    snakehead::format(snakehead::percent_spec("", "f", "f", 0, true, __snk_arg1_77_10)));
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(77);
     snakehead::str __snk_formatted_77_10 = snakehead::format(tmp_7, "|");
     snakehead::print(__snk_formatted_77_10);
     // L78: print("%*s|%.*s|%-*s|" % (6, "ab", 2, "abcdef", 4, "x"))
     snakehead::str tmp_8 = snakehead::format_str("ab",
                                                  snakehead::format(snakehead::percent_spec("", "s", "", 6, false, 0)));
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(78);
     snakehead::str tmp_9 = snakehead::format_str("abcdef",
                                                  snakehead::format(snakehead::percent_spec("", "s", "", 0, true, 2)));
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(78);
     snakehead::str tmp_10 = snakehead::format_str("x",
                                                   snakehead::format(snakehead::percent_spec("-", "s", "", 4, false, 0)));
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(78);
     snakehead::print(snakehead::format(tmp_8, "|", tmp_9, "|", tmp_10, "|"));
     snakehead::Int width = 7;
     // L80: print("[%*s]" % (width, label(1)))
@@ -283,8 +258,7 @@ void percent()
     // L80: "[%*s]" % (width, label(1)))
     snakehead::str tmp_11 = snakehead::format_str(__snk_arg2_80_10,
                                                   snakehead::format(snakehead::percent_spec("", "s", "", width, false, 0)));
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(80);
     snakehead::str __snk_formatted_80_10 = snakehead::format("[", tmp_11, "]");
     snakehead::print(__snk_formatted_80_10);
     std::pair<snakehead::Int, double> t = std::pair<snakehead::Int, double>{1, 2.5};
@@ -327,6 +301,8 @@ void lambda_closure_100_23::trace_fields(snakehead::Tracer&) const {}
 // L88: def indexing() -> None:
 void indexing()
 {
+    static constexpr snakehead::Function fn_{"indexing", "str_tables.py", 88};
+    SNK_FRAME(void);
     std::tuple<snakehead::Int, snakehead::str, double> t = std::tuple<snakehead::Int, snakehead::str, double>{1,
                                                                                                               "a",
                                                                                                               2.5};
@@ -338,8 +314,7 @@ void indexing()
     for (std::int64_t i = -3; i < 3; i++) {
         // L93: print(i, u[i])
         snakehead::Int tmp_1 = snakehead::tuple_index(u, i);
-        if (snakehead::raised())
-            return;
+        SNK_CHECK(93);
         snakehead::print(i, tmp_1);
     }
     snakehead::list<std::pair<double, snakehead::Int>> ps{std::pair<double, snakehead::Int>{1.5, 2},
@@ -347,67 +322,55 @@ void indexing()
                                                           std::pair<double,
                                                           snakehead::Int>{1.5, 1}};
     ps.sort_by(lambda_closure_95_16{}, false);
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(95);
     snakehead::print(ps);
     // L97: print(sorted(ps, key=lambda q: -q[1]))
     snakehead::list<std::pair<double, snakehead::Int>> tmp_2 = snakehead::sorted_by(ps,
                                                                                     lambda_closure_97_25{},
                                                                                     false);
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(97);
     snakehead::print(tmp_2);
     // L98: print(sorted(ps), min(ps), max(ps))
     snakehead::list<std::pair<double, snakehead::Int>> tmp_3 = snakehead::sorted(ps, false);
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(98);
     std::pair<double, snakehead::Int> tmp_4 = snakehead::list_min(ps);
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(98);
     std::pair<double, snakehead::Int> tmp_5 = snakehead::list_max(ps);
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(98);
     snakehead::print(tmp_3, tmp_4, tmp_5);
     // L99: print(sorted([(-0.0, "b"), (0.0, "a"), (-1.5, "z")]))
     snakehead::list<std::pair<double, snakehead::str>> tmp_6 = snakehead::sorted(snakehead::list<std::pair<double,
                                                                                  snakehead::str>>{std::pair<double, snakehead::str>{-0.0, "b"}, std::pair<double, snakehead::str>{0.0, "a"}, std::pair<double, snakehead::str>{-1.5, "z"}},
                                                                                  false);
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(99);
     snakehead::print(tmp_6);
     std::pair<double, snakehead::Int> best = snakehead::list_max_by(ps, lambda_closure_100_23{});
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(100);
     snakehead::print(std::get<0>(best) + snakehead::to_float(std::get<1>(best)));
     snakehead::Int k = 2;
     // L103: print(u[k] + u[k - 3])
     snakehead::Int tmp_7 = snakehead::tuple_index(u, k);
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(103);
     snakehead::Int tmp_8 = snakehead::tuple_index(u, k - 3);
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(103);
     snakehead::print(tmp_7 + tmp_8);
 }
 
 // L106: def main() -> None:
 void main()
 {
+    static constexpr snakehead::Function fn_{"main", "str_tables.py", 106};
+    SNK_FRAME(void);
     ::str_tables::translating();
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(107);
     ::str_tables::mapping();
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(108);
     ::str_tables::lookups();
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(109);
     ::str_tables::percent();
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(110);
     ::str_tables::indexing();
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(111);
 }
 
 }  // namespace str_tables

@@ -13,6 +13,7 @@ module;
 
 #include <cstdint>
 #include <utility>
+#include "snakehead/check.hpp"
 
 export module generator_generic;
 
@@ -87,7 +88,7 @@ struct each final : snakehead::Generator<T, snakehead::NoneType, snakehead::None
     explicit each(snakehead::list<T> xs);
 
     // The next value into `out`, or false when the generator is finished.
-    // It is marked finished while it runs: a fault leaves it so.
+    // It is marked finished while it runs: an error leaves it so.
     bool next(T& out) override;
 
     void trace_fields(snakehead::Tracer& t) const;
@@ -96,7 +97,7 @@ struct each final : snakehead::Generator<T, snakehead::NoneType, snakehead::None
 template <class T> each<T>::each(snakehead::list<T> xs) : xs(xs) {}
 
 // The next value into `out`, or false when the generator is finished.
-// It is marked finished while it runs: a fault leaves it so.
+// It is marked finished while it runs: an error leaves it so.
 template <class T> bool each<T>::next(T& out)
 {
     const int __snk_resume = state;
@@ -157,7 +158,7 @@ struct last_of final : snakehead::Generator<T, snakehead::NoneType, T> {
     explicit last_of(snakehead::list<T> xs);
 
     // The next value into `out`, or false when the generator is finished.
-    // It is marked finished while it runs: a fault leaves it so.
+    // It is marked finished while it runs: an error leaves it so.
     bool next(T& out) override;
 
     void trace_fields(snakehead::Tracer& t) const;
@@ -166,7 +167,7 @@ struct last_of final : snakehead::Generator<T, snakehead::NoneType, T> {
 template <class T> last_of<T>::last_of(snakehead::list<T> xs) : xs(xs) {}
 
 // The next value into `out`, or false when the generator is finished.
-// It is marked finished while it runs: a fault leaves it so.
+// It is marked finished while it runs: an error leaves it so.
 template <class T> bool last_of<T>::next(T& out)
 {
     const int __snk_resume = state;
@@ -236,11 +237,11 @@ struct tagged final : snakehead::Generator<T, snakehead::NoneType, snakehead::No
     // L29: try (finally): the body, to its next yield (false when it ends)
     bool body_1(T& out);
 
-    // L29: finally: (when a fault unwinds the try)
+    // L29: finally: (when a jump unwinds the try)
     void finally_1();
 
     // The next value into `out`, or false when the generator is finished.
-    // It is marked finished while it runs: a fault leaves it so.
+    // It is marked finished while it runs: an error leaves it so.
     bool next(T& out) override;
 
     void trace_fields(snakehead::Tracer& t) const;
@@ -273,14 +274,14 @@ template <class T> bool tagged<T>::body_1(T& out)
     return false;
 }
 
-// L29: finally: (when a fault unwinds the try)
+// L29: finally: (when a jump unwinds the try)
 template <class T> void tagged<T>::finally_1()
 {
     snakehead::print("tagged closed");
 }
 
 // The next value into `out`, or false when the generator is finished.
-// It is marked finished while it runs: a fault leaves it so.
+// It is marked finished while it runs: an error leaves it so.
 template <class T> bool tagged<T>::next(T& out)
 {
     const int __snk_resume = state;
@@ -341,7 +342,7 @@ struct pairs final : snakehead::Generator<std::pair<K, V>, snakehead::NoneType, 
     pairs(snakehead::list<K> ks, snakehead::list<V> vs);
 
     // The next value into `out`, or false when the generator is finished.
-    // It is marked finished while it runs: a fault leaves it so.
+    // It is marked finished while it runs: an error leaves it so.
     bool next(std::pair<K, V>& out) override;
 
     void trace_fields(snakehead::Tracer& t) const;
@@ -354,7 +355,7 @@ template <class K, class V> pairs<K, V>::pairs(snakehead::list<K> ks, snakehead:
 }
 
 // The next value into `out`, or false when the generator is finished.
-// It is marked finished while it runs: a fault leaves it so.
+// It is marked finished while it runs: an error leaves it so.
 template <class K, class V> bool pairs<K, V>::next(std::pair<K, V>& out)
 {
     const int __snk_resume = state;
@@ -414,7 +415,7 @@ struct again final : snakehead::Generator<snakehead::Int, snakehead::NoneType, s
     explicit again(snakehead::list<snakehead::Int> xs);
 
     // The next value into `out`, or false when the generator is finished.
-    // It is marked finished while it runs: a fault leaves it so.
+    // It is marked finished while it runs: an error leaves it so.
     bool next(snakehead::Int& out) override;
 
     void trace_fields(snakehead::Tracer& t) const;
@@ -437,7 +438,7 @@ struct Bag_each final : snakehead::Generator<T, snakehead::NoneType, snakehead::
     explicit Bag_each(Bag<T>* self);
 
     // The next value into `out`, or false when the generator is finished.
-    // It is marked finished while it runs: a fault leaves it so.
+    // It is marked finished while it runs: an error leaves it so.
     bool next(T& out) override;
 
     void trace_fields(snakehead::Tracer& t) const;
@@ -446,7 +447,7 @@ struct Bag_each final : snakehead::Generator<T, snakehead::NoneType, snakehead::
 template <class T> Bag_each<T>::Bag_each(Bag<T>* self) : self(self) {}
 
 // The next value into `out`, or false when the generator is finished.
-// It is marked finished while it runs: a fault leaves it so.
+// It is marked finished while it runs: an error leaves it so.
 template <class T> bool Bag_each<T>::next(T& out)
 {
     const int __snk_resume = state;
@@ -509,7 +510,7 @@ struct Bag_twice final : snakehead::Generator<T, snakehead::NoneType, snakehead:
     Bag_twice(Bag<T>* self, snakehead::Int n);
 
     // The next value into `out`, or false when the generator is finished.
-    // It is marked finished while it runs: a fault leaves it so.
+    // It is marked finished while it runs: an error leaves it so.
     bool next(T& out) override;
 
     void trace_fields(snakehead::Tracer& t) const;
@@ -518,7 +519,7 @@ struct Bag_twice final : snakehead::Generator<T, snakehead::NoneType, snakehead:
 template <class T> Bag_twice<T>::Bag_twice(Bag<T>* self, snakehead::Int n) : self(self), n(n) {}
 
 // The next value into `out`, or false when the generator is finished.
-// It is marked finished while it runs: a fault leaves it so.
+// It is marked finished while it runs: an error leaves it so.
 template <class T> bool Bag_twice<T>::next(T& out)
 {
     const int __snk_resume = state;

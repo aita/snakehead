@@ -15,4 +15,4 @@ class Medal(creatures.Badge): heap dataclass
   dataclass eq repr; init(label: str, level: int = 1, metal: str = "gold")
 def tags() -> None: may raise TypeError, AttributeError; not realtime
 def main() -> None: may raise TypeError, AttributeError, IndexError; not realtime
-cpp-interface 919648426bfa33ad31ca202460f153cf
+cpp-interface 8b32f768df4b71165e70b5e8404125da

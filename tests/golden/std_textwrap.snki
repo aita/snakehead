@@ -2,4 +2,4 @@ snakehead-interface 1
 module std_textwrap (std_textwrap.py)
 imports textwrap
 def main() -> None: may raise ValueError, IndexError; not realtime
-cpp-interface 3c4ecd0eebd024fd91565372513f535f
+cpp-interface 1a5be24b658c511016de1e8e372e844f

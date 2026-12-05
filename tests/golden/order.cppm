@@ -12,6 +12,10 @@
 // - `x op= f()` where f writes x: the target is read first;
 // - a comparison chain evaluates its middle operand once;
 // - calls that can raise become a temporary and a check, also under `and`.
+module;
+
+#include "snakehead/check.hpp"
+
 export module order;
 
 import snakehead;

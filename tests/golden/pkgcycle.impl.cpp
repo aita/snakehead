@@ -8,6 +8,10 @@
 // function whose `from pc.a import LIMIT` runs while pc.a is still at its import of pc.b, and one
 // reading a.LIMIT; each catches CPython's error (ImportError, AttributeError) and goes on. Once
 // pc.a has run, the same calls read LIMIT.
+module;
+
+#include "snakehead/check.hpp"
+
 module pkgcycle;
 
 import snakehead;
@@ -20,25 +24,25 @@ namespace pkgcycle {
 // L9: def main() -> None:
 void main()
 {
+    static constexpr snakehead::Function fn_{"main", "pkgcycle.py", 9};
+    SNK_FRAME(void);
     // L10: print("main", pc.a.LIMIT, b.load(), b.read())
     snakehead::Int load_1 = ::pc::b::load();
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(10);
     snakehead::Int read_1 = ::pc::b::read();
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(10);
     snakehead::print("main", ::pc::a::LIMIT, load_1, read_1);
 }
 
 // pkgcycle.py's top, which the initialisation runs.
 void __snk_top()
 {
+    static constexpr snakehead::Function fn_{"<module>", "pkgcycle.py", 1};
+    SNK_FRAME(void);
     ::pc::a::__snk_init();
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(5);
     ::pc::b::__snk_init();
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(6);
 }
 
 // The module's initialisation (pkgcycle.py's top): it runs once, at the first import of the module (again after one that raised).
@@ -58,12 +62,11 @@ void __snk_init()
 // L9: def main() -> None:
 void __snk_start()
 {
+    SNK_LIB_FRAME(void);
     ::pkgcycle::__snk_init();
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(9);
     ::pkgcycle::main();
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(9);
 }
 
 }  // namespace pkgcycle

@@ -6,6 +6,10 @@
 //
 // Generic classes with bounded and constrained type parameters: a value of the parameter is
 // used as its bound (methods, fields, an int's operators).
+module;
+
+#include "snakehead/check.hpp"
+
 export module generic_class_bounds;
 
 import snakehead;

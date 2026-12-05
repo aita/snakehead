@@ -6,6 +6,10 @@
 //
 // Constrained generics checked once per constraint (D4): operators with constants,
 // methods and built-ins of each constraint's type, the template specialised for each.
+module;
+
+#include "snakehead/check.hpp"
+
 module generic_constrained_mono;
 
 import snakehead;
@@ -15,6 +19,8 @@ namespace generic_constrained_mono {
 // L40: def main() -> None:
 void main()
 {
+    static constexpr snakehead::Function fn_{"main", "generic_constrained_mono.py", 40};
+    SNK_FRAME(void);
     snakehead::print(::generic_constrained_mono::double_<snakehead::Int>(21),
                      ::generic_constrained_mono::double_<double>(1.25));
     snakehead::print(::generic_constrained_mono::halve<snakehead::Int>(7),
@@ -25,11 +31,9 @@ void main()
     snakehead::Int total_1 = ::generic_constrained_mono::total<snakehead::Int>(snakehead::list<snakehead::Int>{1,
                                                                                                                2,
                                                                                                                3});
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(44);
     double total_2 = ::generic_constrained_mono::total<double>(snakehead::list<double>{0.5, 0.25});
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(44);
     snakehead::print(total_1, total_2);
     snakehead::print(::generic_constrained_mono::scaled<snakehead::Int, snakehead::Int>(2, 3),
                      ::generic_constrained_mono::scaled<double, snakehead::Int>(2.5, 2),
@@ -37,11 +41,9 @@ void main()
                      ::generic_constrained_mono::scaled<double, double>(0.5, 0.5));
     // L46: print(countdown(3), countdown(2.5))
     snakehead::Int countdown_1 = ::generic_constrained_mono::countdown<snakehead::Int>(3);
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(46);
     snakehead::Int countdown_2 = ::generic_constrained_mono::countdown<double>(2.5);
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(46);
     snakehead::print(countdown_1, countdown_2);
     snakehead::print(::generic_constrained_mono::rem3<snakehead::Int>(10),
                      ::generic_constrained_mono::rem3<double>(-7.5));

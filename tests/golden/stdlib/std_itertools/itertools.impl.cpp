@@ -34,6 +34,7 @@ module;
 #include <cstdint>
 #include <utility>
 #include <variant>
+#include "snakehead/check.hpp"
 
 module itertools;
 
@@ -44,7 +45,7 @@ namespace itertools {
 count::count(snakehead::Int start, snakehead::Int step) : start(start), step(step) {}
 
 // The next value into `out`, or false when the generator is finished.
-// It is marked finished while it runs: a fault leaves it so.
+// It is marked finished while it runs: an error leaves it so.
 bool count::next(snakehead::Int& out)
 {
     const int __snk_resume = state;

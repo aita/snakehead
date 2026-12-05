@@ -14,6 +14,7 @@ module;
 #include <array>
 #include <cstdint>
 #include <string>
+#include "snakehead/check.hpp"
 
 module rtti;
 
@@ -337,6 +338,8 @@ void attributes(Shape* s)
 // L135: def main() -> None:
 void main()
 {
+    static constexpr snakehead::Function fn_{"main", "rtti.py", 135};
+    SNK_FRAME(void);
     snakehead::stack<Holder> holder_obj;
     snakehead::stack<Holder> holder_obj_1;
     snakehead::stack<Holder> holder_obj_2;
@@ -348,8 +351,7 @@ void main()
     for (Shape* s : shapes) {
         snakehead::print(::rtti::describe(s), "|", ::rtti::exact(s), "|", ::rtti::either(s));
         ::rtti::attributes(s);
-        if (snakehead::raised())
-            return;
+        SNK_CHECK(139);
         snakehead::print(snakehead::type_repr(snakehead::type_of(s)),
                          snakehead::type_attr_name(snakehead::type_of(s)),
                          snakehead::type_attr_name(snakehead::type_of(s)),
@@ -367,19 +369,15 @@ void main()
     // L145: print(held(Holder(Square(7.0))), held(Holder(Circle(2.5))), held(Holder(Circle(0.5))), held(Holder(None)))
     double held_1 = ::rtti::held(snakehead::init(holder_obj.make(),
                                                  snakehead::init(snakehead::make<Square>(), 7.0)));
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(145);
     double held_2 = ::rtti::held(snakehead::init(holder_obj_1.make(),
                                                  snakehead::init(snakehead::make<Circle>(), 2.5)));
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(145);
     double held_3 = ::rtti::held(snakehead::init(holder_obj_2.make(),
                                                  snakehead::init(snakehead::make<Circle>(), 0.5)));
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(145);
     double held_4 = ::rtti::held(snakehead::init(holder_obj_3.make(), nullptr));
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(145);
     snakehead::print(held_1, held_2, held_3, held_4);
     snakehead::print(true, snakehead::is<Square>(shapes[2]));
     Point p{1, 2};
@@ -403,8 +401,7 @@ void main()
                      &snakehead::int_type == &snakehead::int_type);
     snakehead::print("Shape", "Cube", "__main__");
     ::rtti::structural();
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(157);
 }
 
 }  // namespace rtti

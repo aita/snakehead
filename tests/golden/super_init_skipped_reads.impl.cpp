@@ -17,6 +17,7 @@ module;
 
 #include <cstddef>
 #include <cstdint>
+#include "snakehead/check.hpp"
 
 module super_init_skipped_reads;
 
@@ -97,6 +98,8 @@ const snakehead::Descriptor Late::descriptor{"Late", &Base::descriptor, &Late::g
 // L33: def main() -> None:
 void main()
 {
+    static constexpr snakehead::Function fn_{"main", "super_init_skipped_reads.py", 33};
+    SNK_FRAME(void);
     snakehead::stack<Lazy> lazy_obj;
     snakehead::stack<Lazy> lazy_obj_1;
     snakehead::stack<Late> late_obj;
@@ -133,44 +136,37 @@ void main()
     snakehead::str name = snakehead::str("la") + snakehead::str("bel");
     Base* ok = snakehead::init(snakehead::make<Base>(), 1);
     snakehead::Any v = snakehead::reflect::getattr(ok, name);
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(46);
     if (snakehead::any_is_str(v)) {
         // L48: print(v)
         snakehead::str tmp_6 = snakehead::unbox_str(v);
-        if (snakehead::raised())
-            return;
+        SNK_CHECK(48);
         snakehead::print(tmp_6);
     }
     // L49: for k, w in vars(ok).items():
     //          print(k)
     snakehead::dict<snakehead::str, snakehead::Any> tmp_7 = snakehead::reflect::vars(ok);
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(49);
     for (auto [k, w] : tmp_7.items()) {
         snakehead::print(k);
     }
     Lazy* c = snakehead::init(snakehead::make<Lazy>(), false);
     snakehead::Any u = snakehead::reflect::getattr_or(c, snakehead::str("n") + snakehead::str(""),
                                                       snakehead::box(snakehead::Int(-1)));
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(52);
     if (snakehead::any_is_int(u)) {
         // L54: print(hasattr(c, name), u)
         bool tmp_8 = snakehead::reflect::hasattr(c, name);
-        if (snakehead::raised())
-            return;
+        SNK_CHECK(54);
         snakehead::Int tmp_9 = snakehead::unbox_int(u);
-        if (snakehead::raised())
-            return;
+        SNK_CHECK(54);
         snakehead::print(tmp_8, tmp_9);
     }
     snakehead::set_field(c, &Base::n, &Base::fields_set_, 0, &Base::fields_order_, 0) = 9;
     snakehead::print(snakehead::get_field(c, &Base::n, &Base::fields_set_, 0, "n"),
                      snakehead::field_is_set(c, &Base::fields_set_, 0));
     snakehead::reflect::setattr(c, name, snakehead::box(snakehead::str("dyn")));
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(57);
     snakehead::print(snakehead::get_field(c, &Base::label, &Base::fields_set_, 1, "label"),
                      snakehead::field_is_set(c, &Base::fields_set_, 1));
 }

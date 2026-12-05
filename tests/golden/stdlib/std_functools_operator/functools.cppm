@@ -20,6 +20,7 @@
 module;
 
 #include <variant>
+#include "snakehead/check.hpp"
 
 export module functools;
 
@@ -40,16 +41,16 @@ template <class T> T reduce(snakehead::fn<T(T, T)> function, snakehead::Iterator
                             std::variant<T, std::monostate> initial = std::variant<T,
                             std::monostate>{std::in_place_index<1>})
 {
+    SNK_LIB_FRAME(T);
     snakehead::Iterator<T>* it = iterable;
     T value;
     if (initial.index() == 1) {
         snakehead::list<T> first = ::functools::_take<T>(it);
-        if (snakehead::raised())
-            return {};
+        SNK_CHECK(26);
         if (snakehead::len(first) == 0) {
             // L28: raise TypeError("reduce() of empty iterable with no initial value")
-            snakehead::raise(snakehead::exception_with<snakehead::TypeError>(snakehead::box(snakehead::str("reduce() of empty iterable with no initial value"))));
-            return {};
+            SNK_RAISE(snakehead::exception_with<snakehead::TypeError>(snakehead::box(snakehead::str("reduce() of empty iterable with no initial value"))),
+                      28);
         }
         value = first[0];
     } else {
@@ -62,8 +63,7 @@ template <class T> T reduce(snakehead::fn<T(T, T)> function, snakehead::Iterator
     while (generator_1->next(element)) {
         value = function(value, element);
     }
-    if (snakehead::raised())
-        return {};
+    SNK_CHECK(32);
     return value;
 }
 
@@ -74,6 +74,7 @@ namespace functools {
 // L37: def _take[T](it: Iterable[T]) -> list[T]:
 template <class T> snakehead::list<T> _take(snakehead::Iterator<T>* it)
 {
+    SNK_LIB_FRAME(snakehead::list<T>);
     T x;
     // L38: for x in it:
     //          return [x]
@@ -81,8 +82,7 @@ template <class T> snakehead::list<T> _take(snakehead::Iterator<T>* it)
     while (generator_1->next(x)) {
         return snakehead::list<T>{x};
     }
-    if (snakehead::raised())
-        return {};
+    SNK_CHECK(38);
     return snakehead::list<T>();
 }
 

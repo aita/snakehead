@@ -1,8 +1,8 @@
 snakehead-sourcemap 1
 file mixed.hpp mixed.py
-24 14 class Item:
-44 20 class Node:
-58 64 def evens(n: int) -> Iterator[int]:
+25 14 class Item:
+45 20 class Node:
+59 64 def evens(n: int) -> Iterator[int]:
 file mixed.cpp mixed.py
 g 23
 g 29
@@ -43,35 +43,35 @@ g 29
 158 60 hi = x
 161 61 return lo, hi
 165 72 def main() -> None:
-167 73 a = make(3)
-168 74 b = make(4, tag=9)
-169 75 c = make(5, weight=0.25)
-170 76 print(a, b, c)
-172 77 print(tick("ab", 2) + tick("cde", 3) * tick("f", 1))
-177 78 print(length(chain(5)), length(None))
-179 79 lo, hi = minmax([5, -3, 9, 0, 9, -7])
-182 80 print("minmax", lo, hi)
-183 81 for x in [-7, -1, 0, 1, 7]:
-184 82 print(x // 2, x % 3, -x // 3, x % -4)
-188 83 for v in evens(7):
-190 84 print("even", v)
-192 83 for v in evens(7):
-193 85 y = 2.0
-194 86 print(1 < y < 3, 0 < y < 1, f"{y * SCALE:.2f}", LIMIT)
-196 87 random.seed(7)
-197 88 first = random.random()
-198 89 second = random.random()
-199 90 print(first < 1.0, second < 1.0, first != second)
-200 91 items: list[Item] = []
-201 92 for i in range(LIMIT):
-202 93 if i % 4 == 1:
-203 94 continue
-205 95 items.append(Item(i, float(i) * SCALE))
-207 96 if len(items) > 6:
-208 97 break
-211 98 s = 0.0
-212 99 for it in items:
-213 100 s += it.weight
-215 101 print("items", len(items), s, items[-1])
-216 102 flag = len(items) > 3 and s > 1.0 or len(items) == 0
-217 103 print("flag", flag, not flag)
+169 73 a = make(3)
+170 74 b = make(4, tag=9)
+171 75 c = make(5, weight=0.25)
+172 76 print(a, b, c)
+174 77 print(tick("ab", 2) + tick("cde", 3) * tick("f", 1))
+179 78 print(length(chain(5)), length(None))
+181 79 lo, hi = minmax([5, -3, 9, 0, 9, -7])
+183 80 print("minmax", lo, hi)
+184 81 for x in [-7, -1, 0, 1, 7]:
+185 82 print(x // 2, x % 3, -x // 3, x % -4)
+189 83 for v in evens(7):
+191 84 print("even", v)
+193 83 for v in evens(7):
+194 85 y = 2.0
+195 86 print(1 < y < 3, 0 < y < 1, f"{y * SCALE:.2f}", LIMIT)
+197 87 random.seed(7)
+198 88 first = random.random()
+199 89 second = random.random()
+200 90 print(first < 1.0, second < 1.0, first != second)
+201 91 items: list[Item] = []
+202 92 for i in range(LIMIT):
+203 93 if i % 4 == 1:
+204 94 continue
+206 95 items.append(Item(i, float(i) * SCALE))
+208 96 if len(items) > 6:
+209 97 break
+212 98 s = 0.0
+213 99 for it in items:
+214 100 s += it.weight
+216 101 print("items", len(items), s, items[-1])
+217 102 flag = len(items) > 3 and s > 1.0 or len(items) == 0
+218 103 print("flag", flag, not flag)

@@ -13,6 +13,7 @@
 #include <utility>
 
 #include "snakehead/snakehead.hpp"
+#include "snakehead/check.hpp"
 
 namespace mixed {
 
@@ -64,7 +65,7 @@ struct evens final : snakehead::Generator<snakehead::Int, snakehead::NoneType, s
     explicit evens(snakehead::Int n);
 
     // The next value into `out`, or false when the generator is finished.
-    // It is marked finished while it runs: a fault leaves it so.
+    // It is marked finished while it runs: an error leaves it so.
     bool next(snakehead::Int& out) override;
 
     void trace_fields(snakehead::Tracer& t) const;

@@ -16,7 +16,7 @@
    - finds what the program reaches from its roots across modules: only that is checked and
      compiled, as in a program of one module;
    - checks the modules with the imported ones first (a cycle's modules together, phase by
-     phase: Check.check_cycle), then runs the effects (raises, faults,
+     phase: Check.check_cycle), then runs the effects (raises, fails,
      realtime, escapes) over the whole program, since a subclass in an importing module can
      override a method of the imported one. *)
 

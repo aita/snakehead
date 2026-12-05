@@ -8,6 +8,10 @@
 // through its type from the closures, functions and bound methods made of that type; the
 // exception is caught around the call, passed through functions taking the value, and leaves
 // main uncaught at the end (Stop).
+module;
+
+#include "snakehead/check.hpp"
+
 module raising_values;
 
 import snakehead;
@@ -56,10 +60,11 @@ void Gate::init_(snakehead::Int limit)
 // L58: def pass_(self, x: int) -> int:
 snakehead::Int Gate::pass_(snakehead::Int x)
 {
+    static constexpr snakehead::Function fn_{"pass_", "raising_values.py", 58};
+    SNK_FRAME(snakehead::Int);
     if (x > limit) {
         // L60: raise Stop("over the limit")
-        snakehead::raise(snakehead::init(snakehead::make<Stop>(), "over the limit"));
-        return 0;
+        SNK_RAISE(snakehead::init(snakehead::make<Stop>(), "over the limit"), 60);
     }
     return x;
 }
@@ -79,11 +84,12 @@ const snakehead::Descriptor Gate::descriptor{"Gate", nullptr, &Gate::gc_type, "_
 // L18: def check_positive(x: int) -> int:
 snakehead::Int check_positive(snakehead::Int x)
 {
+    static constexpr snakehead::Function fn_{"check_positive", "raising_values.py", 18};
+    SNK_FRAME(snakehead::Int);
     if (x <= 0) {
         // L20: raise Stop("not positive: " + str(x))
-        snakehead::raise(snakehead::init(snakehead::make<Stop>(),
-                                         "not positive: " + snakehead::to_str(x)));
-        return 0;
+        SNK_RAISE(snakehead::init(snakehead::make<Stop>(), "not positive: " + snakehead::to_str(x)),
+                  20);
     }
     return x * 2;
 }
@@ -91,10 +97,11 @@ snakehead::Int check_positive(snakehead::Int x)
 // L24: def apply(f: Callable[[int], int], x: int) -> int:
 snakehead::Int apply(snakehead::fn<snakehead::Int(snakehead::Int)> f, snakehead::Int x)
 {
+    static constexpr snakehead::Function fn_{"apply", "raising_values.py", 24};
+    SNK_FRAME(snakehead::Int);
     // L25: return f(x) + 1
     snakehead::Int result_1 = f(x);
-    if (snakehead::raised())
-        return 0;
+    SNK_CHECK(25);
     return result_1 + 1;
 }
 
@@ -102,14 +109,15 @@ snakehead::Int apply(snakehead::fn<snakehead::Int(snakehead::Int)> f, snakehead:
 snakehead::list<snakehead::Int> apply_all(snakehead::list<snakehead::fn<snakehead::Int(snakehead::Int)>> fs,
                                           snakehead::Int x)
 {
+    static constexpr snakehead::Function fn_{"apply_all", "raising_values.py", 28};
     snakehead::list<snakehead::Int> out_;
     for (snakehead::fn<snakehead::Int(snakehead::Int)> f : fs) {
         snakehead::try_(
             [&] {
+                SNK_FRAME(void);
                 // L32: out.append(f(x))
                 snakehead::Int result_1 = f(x);
-                if (snakehead::raised())
-                    return;
+                SNK_CHECK(32);
                 out_.append(result_1);
             },
             snakehead::except<Stop>([&](Stop* e) {
@@ -124,12 +132,13 @@ snakehead::list<snakehead::Int> apply_all(snakehead::list<snakehead::fn<snakehea
 // L39: def run(action: Callable[[], None]) -> str:
 snakehead::str run(snakehead::fn<void()> action)
 {
+    static constexpr snakehead::Function fn_{"run", "raising_values.py", 39};
     snakehead::str result = {};
     snakehead::try_(
         [&] {
+            SNK_FRAME(void);
             action();
-            if (snakehead::raised())
-                return;
+            SNK_CHECK(41);
             result = "ok";
         },
         snakehead::except<Retry>([&](Retry*) {
@@ -141,10 +150,11 @@ snakehead::str run(snakehead::fn<void()> action)
 
 snakehead::Int capped_closure_72_4::operator()(snakehead::Int x)
 {
+    static constexpr snakehead::Function fn_{"capped", "raising_values.py", 72};
+    SNK_FRAME(snakehead::Int);
     if (x > limit) {
         // L74: raise Stop("too big")
-        snakehead::raise(snakehead::init(snakehead::make<Stop>(), "too big"));
-        return 0;
+        SNK_RAISE(snakehead::init(snakehead::make<Stop>(), "too big"), 74);
     }
     return x;
 }
@@ -163,11 +173,12 @@ void lambda_closure_76_45::trace_fields(snakehead::Tracer&) const {}
 
 void flaky_closure_80_4::operator()()
 {
+    static constexpr snakehead::Function fn_{"flaky", "raising_values.py", 80};
+    SNK_FRAME(void);
     attempts->value += 1;
     if (attempts->value < 2) {
         // L84: raise Retry()
-        snakehead::raise(snakehead::make<Retry>());
-        return;
+        SNK_RAISE(snakehead::make<Retry>(), 84);
     }
 }
 
@@ -193,18 +204,19 @@ void lambda_closure_94_31::trace_fields(snakehead::Tracer&) const {}
 // L64: def main() -> None:
 void main()
 {
+    static constexpr snakehead::Function fn_{"main", "raising_values.py", 64};
+    SNK_FRAME(void);
     snakehead::Cell<snakehead::Int>* attempts = snakehead::make<snakehead::Cell<snakehead::Int>>();
     // L65: print(apply(check_positive, 3))
     snakehead::Int apply_1 = ::raising_values::apply(::raising_values::check_positive, 3);
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(65);
     snakehead::print(apply_1);
     snakehead::try_(
         [&] {
+            SNK_FRAME(void);
             // L67: print(apply(check_positive, -1))
             snakehead::Int apply_2 = ::raising_values::apply(::raising_values::check_positive, -1);
-            if (snakehead::raised())
-                return;
+            SNK_CHECK(67);
             snakehead::print(apply_2);
         },
         snakehead::except<Stop>([&](Stop* e) {
@@ -230,17 +242,15 @@ void main()
     snakehead::fn<snakehead::Int(snakehead::Int)> check = snakehead::bind_method(g, &Gate::pass_);
     // L88: print(check(4), apply(g.pass_, 5))
     snakehead::Int result_1 = check(snakehead::Int(4));
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(88);
     snakehead::Int apply_3 = ::raising_values::apply(snakehead::bind_method(g, &Gate::pass_), 5);
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(88);
     snakehead::print(result_1, apply_3);
     snakehead::try_(
         [&] {
+            SNK_FRAME(void);
             check(snakehead::Int(6));
-            if (snakehead::raised())
-                return;
+            SNK_CHECK(90);
         },
         snakehead::except<Stop>([&](Stop* e) {
             snakehead::print("gate:", e->why);
@@ -250,15 +260,13 @@ void main()
     snakehead::list<snakehead::Int> xs = snakehead::list<snakehead::Int>{1, 5, 9};
     snakehead::fn<bool(snakehead::Int)> test = lambda_closure_93_30{};
     snakehead::Int first_of_1 = ::raising_values::first_of<snakehead::Int>(xs, test);
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(93);
     snakehead::print(first_of_1);
     // L94: print(first_of(["a", "b"], lambda s: s == "z"))
     snakehead::list<snakehead::str> xs_1 = snakehead::list<snakehead::str>{"a", "b"};
     snakehead::fn<bool(snakehead::str)> test_1 = lambda_closure_94_31{};
     snakehead::str first_of_2 = ::raising_values::first_of<snakehead::str>(xs_1, test_1);
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(94);
     snakehead::print(first_of_2);
 }
 

@@ -15,7 +15,7 @@
      super().__init__()), as CPython's __dict__ has them.
 
    Every table lists its own class's members (fields, InitVars, ClassVars, methods; dunder
-   names are left out, since every reflective operation faults on one: R12); lookup walks the
+   names are left out, since every reflective operation fails on one: R12); lookup walks the
    bases. Names, str tags and metadata keys are offsets into the module's string pool (N6).
    Field offsets are from the object's snakehead::Object part, so they hold in every subclass. *)
 

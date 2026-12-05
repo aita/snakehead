@@ -10,6 +10,10 @@
 // the object (type erasure); an attribute of a Protocol is read and written through it. A
 // Protocol value passed on to a template, a Protocol conforming to another, an implementation
 // that raises (caught through the Protocol), and a subclass's override run through one.
+module;
+
+#include "snakehead/check.hpp"
+
 module protocols;
 
 import snakehead;
@@ -126,9 +130,10 @@ void Fragile::init_()
 // L60: def area(self) -> float:
 double Fragile::area()
 {
+    static constexpr snakehead::Function fn_{"area", "protocols.py", 60};
+    SNK_FRAME(double);
     // L61: raise TooBig()
-    snakehead::raise(snakehead::make<TooBig>());
-    return 0.0;
+    SNK_RAISE(snakehead::make<TooBig>(), 61);
 }
 
 // L63: def scale(self, k: float) -> None:
@@ -175,12 +180,13 @@ const snakehead::Descriptor Scene::descriptor{"Scene", nullptr, &Scene::gc_type,
 // L90: def total(shapes: list[Shape]) -> float:
 double total(snakehead::list<Shape*> shapes)
 {
+    static constexpr snakehead::Function fn_{"total", "protocols.py", 90};
+    SNK_FRAME(double);
     double t = 0.0;
     for (Shape* s : shapes) {
         // L93: t += s.area()
         double area_1 = s->area();
-        if (snakehead::raised())
-            return 0.0;
+        SNK_CHECK(93);
         t += area_1;
     }
     return t;
@@ -189,17 +195,17 @@ double total(snakehead::list<Shape*> shapes)
 // L104: def main() -> None:
 void main()
 {
+    static constexpr snakehead::Function fn_{"main", "protocols.py", 104};
+    SNK_FRAME(void);
     snakehead::stack<Scene> scene_obj;
     snakehead::stack<Fragile> fragile_obj;
     Square* sq = snakehead::init(snakehead::make<Square>(), 2.0);
     Circle* c = snakehead::init(snakehead::make<Circle>(), "circle", 1.0);
     // L107: print(describe(sq), describe(c), label(sq), label(c))
     snakehead::str describe_1 = ::protocols::describe<Square*>(sq);
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(107);
     snakehead::str describe_2 = ::protocols::describe<Circle*>(c);
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(107);
     snakehead::print(describe_1, describe_2, ::protocols::label<Square*>(sq),
                      ::protocols::label<Circle*>(c));
     Scene* scene = snakehead::init(scene_obj.make(), snakehead::make<Shape_of<Square*>>(sq));
@@ -207,11 +213,9 @@ void main()
     scene->add(snakehead::make<Shape_of<Ring*>>(snakehead::init(snakehead::make<Ring>(), 5.0)));
     // L111: print(total(scene.all), describe(scene.main))
     double total_1 = ::protocols::total(scene->all);
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(111);
     snakehead::str describe_3 = ::protocols::describe<Shape*>(scene->main);
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(111);
     snakehead::print(total_1, describe_3);
     Shape* g = ::protocols::grow<Circle*>(c);
     // L113: print(g.name, c.name, c.r, g.area())
@@ -219,15 +223,13 @@ void main()
     snakehead::str tmp_2 = c->name;
     double tmp_3 = c->r;
     double area_1 = g->area();
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(113);
     snakehead::print(tmp_1, tmp_2, tmp_3, area_1);
     Shape* first = scene->all[0];
     // L115: print(label(first), describe(first))
     snakehead::str label_1 = ::protocols::label<Shape*>(first);
     snakehead::str describe_4 = ::protocols::describe<Shape*>(first);
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(115);
     snakehead::print(label_1, describe_4);
     // L116: print(safe_area(Fragile()), safe_area(sq))
     double safe_area_1 = ::protocols::safe_area<Fragile*>(snakehead::init(fragile_obj.make()));

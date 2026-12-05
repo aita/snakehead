@@ -14,6 +14,7 @@ module;
 #include <string>
 #include <type_traits>
 #include <variant>
+#include "snakehead/check.hpp"
 
 module typed_dicts;
 
@@ -159,12 +160,13 @@ const snakehead::Descriptor Shelf::descriptor{"Shelf", nullptr, &Shelf::gc_type,
 // L25: def describe(m: Movie) -> str:
 snakehead::str describe(Movie* m)
 {
+    static constexpr snakehead::Function fn_{"describe", "typed_dicts.py", 25};
+    SNK_FRAME(snakehead::str);
     if (snakehead::has_key(m, 1)) {
         // L27: return m["title"] + " (" + str(m["year"]) + ")"
         snakehead::str tmp_1 = m->title + " (";
         Movie* tmp_2 = snakehead::key_check(m, 1, "'year'");
-        if (snakehead::raised())
-            return {};
+        SNK_CHECK(27);
         return tmp_1 + snakehead::to_str(tmp_2->year) + ")";
     }
     return m->title;
@@ -179,6 +181,8 @@ Movie* make(snakehead::str title)
 // L35: def main() -> None:
 void main()
 {
+    static constexpr snakehead::Function fn_{"main", "typed_dicts.py", 35};
+    SNK_FRAME(void);
     snakehead::stack<Movie> movie_obj;
     snakehead::stack<Movie> movie_obj_1;
     snakehead::stack<Options> options_obj;
@@ -186,14 +190,12 @@ void main()
     Movie* m = snakehead::make<Movie>(snakehead::KeyOrder<2>{0, 1}, "Alien", 1979);
     // L37: print(m, describe(m), len(m))
     snakehead::str describe_1 = ::typed_dicts::describe(m);
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(37);
     snakehead::print(m, describe_1, snakehead::key_count(m));
     Movie* n = ::typed_dicts::make("Heat");
     // L39: print(n, describe(n), "year" in n, "year" not in n, n.get("year"), n.get("year", 0))
     snakehead::str describe_2 = ::typed_dicts::describe(n);
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(39);
     snakehead::print(n, describe_2, snakehead::has_key(n, 1), !snakehead::has_key(n, 1),
                      union_text_(snakehead::has_key(n, 1) ? std::variant<snakehead::Int, std::monostate>{std::in_place_index<0>, n->year} : std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>}),
                      snakehead::has_key(n, 1) ? n->year : snakehead::Int(0));
@@ -202,12 +204,10 @@ void main()
     std::variant<snakehead::Int, std::monostate> tmp_1 = snakehead::has_key(n,
                                                                             1) ? std::variant<snakehead::Int, std::monostate>{std::in_place_index<0>, n->year} : std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>};
     Movie* tmp_2 = snakehead::key_check(n, 1, "'year'");
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(41);
     snakehead::print(n, union_text_(tmp_1), tmp_2->year + 1);
     snakehead::del_key(n, 1, "'year'");
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(42);
     snakehead::print(n, snakehead::key_count(n));
     Movie* late = movie_obj.make(snakehead::KeyOrder<2>{1, 0}, "Late", 2001);
     snakehead::print(late, late->eq_(movie_obj_1.make(snakehead::KeyOrder<2>{0, 1}, "Late", 2001)),
@@ -225,8 +225,7 @@ void main()
     snakehead::print(shelf, snakehead::len(shelf->movies));
     // L56: print(n["year"])
     Movie* tmp_3 = snakehead::key_check(n, 1, "'year'");
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(56);
     snakehead::print(tmp_3->year);
 }
 

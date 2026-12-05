@@ -14,6 +14,7 @@ module;
 #include <string>
 #include <tuple>
 #include <utility>
+#include "snakehead/check.hpp"
 
 export module dataclass_fields;
 
@@ -44,7 +45,7 @@ inline snakehead::Int enum_value_(Kind c)
     return values[static_cast<int>(c)];
 }
 
-// Kind(value): the member's position, -1 for none (then the caller faults: ValueError)
+// Kind(value): the member's position, -1 for none (then the caller raises ValueError)
 inline int enum_index_(Kind, snakehead::Int value)
 {
     for (Kind c : enum_members_(Kind{}))
@@ -53,7 +54,7 @@ inline int enum_index_(Kind, snakehead::Int value)
     return -1;
 }
 
-// the fault's message (not inlined: the fault is then reported at the caller's line; the
+// the error's message (not inlined: the error is then reported at the caller's line; the
 // caller's line number, unused, keeps two calls from being merged)
 [[gnu::noinline]] inline const char* enum_missing_(Kind, snakehead::Int value, int)
 {
@@ -62,7 +63,7 @@ inline int enum_index_(Kind, snakehead::Int value)
     return message.c_str();
 }
 
-// Kind[name]: the member's position, -1 for none (then the caller faults: KeyError)
+// Kind[name]: the member's position, -1 for none (then the caller raises KeyError)
 inline int enum_name_index_(Kind, const snakehead::str& name)
 {
     for (Kind c : enum_members_(Kind{}))

@@ -19,18 +19,18 @@ type profile = Dev | Release
 
 let profile_name = function Dev -> "dev" | Release -> "release"
 
-(* Emscripten: em++, with WebAssembly's own setjmp/longjmp (the fault recovery)
+(* Emscripten: em++, with WebAssembly's own setjmp/longjmp (the error recovery)
    builds; the program is a .js beside its .wasm, run by node (the runtime writes its output
    with node's fs.writeSync: Emscripten's stdout would end a line at a NUL byte). *)
 let emscripten_flags = [ "-sSUPPORT_LONGJMP=wasm" ]
 
-(* With debug information a fault is reported at the line of its call: clang's tail merging
-   would make the fault calls of several lines in one function share one call instruction
-   (the fault calls are cold and [[noreturn]]), and so one return address and one line. *)
+(* With debug information an error is reported at the line of its call: clang's tail merging
+   would make the error calls of several lines in one function share one call instruction
+   (the error calls are cold and [[noreturn]]), and so one return address and one line. *)
 let no_tail_merge = [ "-mllvm"; "-enable-tail-merge=false" ]
 
 (* GCC with debug information: its tail merging (of GIMPLE, then cross-jumping of RTL), as
-   clang's, would merge the fault calls of several lines into one. *)
+   clang's, would merge the error calls of several lines into one. *)
 let gcc_no_tail_merge = [ "-fno-tree-tail-merge"; "-fno-crossjumping" ]
 
 let emscripten_link =
@@ -63,8 +63,8 @@ let wants_lld t =
 
 let opt_flags t =
   match (t.kind, t.profile) with
-  (* /Ob1: /Od alone ignores __forceinline, and the runtime's checks a fault is located by
-     (SNAKEHEAD_INLINE) must be inlined into the caller for the fault to be reported at its line *)
+  (* /Ob1: /Od alone ignores __forceinline, and the runtime's checks an error is located by
+     (SNAKEHEAD_INLINE) must be inlined into the caller for the error to be reported at its line *)
   | Msvc _, Dev -> [ "/Od"; "/Ob1" ]
   | Msvc _, Release -> [ "/O2"; "/GL" ]
   | (Clang _ | Gcc _ | Emscripten _), Dev -> [ "-O0" ]
@@ -317,7 +317,7 @@ let compile_steps t ~include_dir ?(extra_includes = []) ?(defines = []) ?deps ~b
   match t.kind with
   | Clang exe ->
     (* -gcodeview: the PDB-style debug information DbgHelp reads on Windows; on Linux it would
-       replace DWARF with nothing, and the fault report would lose its line *)
+       replace DWARF with nothing, and the error report would lose its line *)
     let debug = if t.debug then ("-g" :: "-DSNAKEHEAD_DEBUG" :: (if Sys.win32 then [ "-gcodeview" ] else [])) @ no_tail_merge else [] in
     let flags = clang_flags @ opt_flags t @ extra_clang_flags () @ debug @ clang_modules () in
     if two_phase t ~interface ~modules then
@@ -331,7 +331,7 @@ let compile_steps t ~include_dir ?(extra_includes = []) ?(defines = []) ?deps ~b
     let debug = if t.debug then "-g" :: "-DSNAKEHEAD_DEBUG" :: gcc_no_tail_merge else [] in
     [ step exe (clang_flags @ opt_flags t @ extra_clang_flags () @ debug @ clang_modules () @ includes @ dep_args @ [ "-c"; src; "-o"; obj ]) ]
   | Emscripten exe ->
-    (* -g: DWARF, which emsymbolizer reads to turn a fault's wasm offset into a line *)
+    (* -g: DWARF, which emsymbolizer reads to turn an error's wasm offset into a line *)
     let debug = if t.debug then "-g" :: "-DSNAKEHEAD_DEBUG" :: no_tail_merge else [] in
     [ step exe (clang_flags @ opt_flags t @ emscripten_flags @ debug @ clang_modules () @ includes @ dep_args @ [ "-c"; src; "-o"; obj ]) ]
   | Msvc { cl; env } ->

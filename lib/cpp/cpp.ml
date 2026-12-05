@@ -26,7 +26,10 @@ and sdesc =
   | ExprS of expr
   | Return of expr option
   | If of expr * stmt list * stmt list
-  | Check of expr * stmt  (** if (c) one statement, without braces: the raised checks *)
+  | Check of expr * stmt  (** if (c) one statement, without braces *)
+  | Test of test
+      (** a test of the pending exception, one macro line of snakehead/check.hpp (COMPILER.md
+          "Exceptions", question 7): the frame's SNK_FRAME says what a failed test returns *)
   | While of expr * stmt list
   | For of for_head * stmt list
   | ForEach of string * string * expr * stmt list
@@ -38,9 +41,16 @@ and sdesc =
   | TryGuard of stmt list * (string list * string option * stmt list) list * stmt list option * stmt list option
       (** body, except clauses (the classes: [T], or the `as` name's class then a tuple's, [C; A; B]; the name; the
           body), else, finally *)
-  | WithGuard of expr * string * string option * stmt list * stmt list
+  | WithGuard of expr * string * string option * stmt list * stmt list * int
       (** manager, value type, value name, body, what to do when __exit__ suppressed an exception *)
   | Blank
+
+(* The tests (snakehead/check.hpp), each with the Python line of its traceback entry. *)
+and test =
+  | TCheck of int  (** SNK_CHECK(line): after a call, or an operation only the flag reports *)
+  | TRequire of expr * int  (** SNK_REQUIRE(ok, line): after an operation whose result says it failed *)
+  | TPass  (** SNK_PASS: after a guard, or a bare raise; no entry *)
+  | TRaise of expr * int  (** SNK_RAISE(object, line): raise X *)
 
 (* for (type var = start; cond; step): the type is absent when the variable exists already. *)
 and for_head = { ftype : string option; fvar : string; fstart : expr; fcond : expr; fstep : expr }

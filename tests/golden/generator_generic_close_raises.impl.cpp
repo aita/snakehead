@@ -8,6 +8,10 @@
 // reports the exception as ignored, at the line of the raise, and goes on. A generic class's
 // member functions are defined after it, so MSVC's dev build does not inline the finally into
 // next() and report the raise at the line of the call, the try:.
+module;
+
+#include "snakehead/check.hpp"
+
 module generator_generic_close_raises;
 
 import snakehead;
@@ -29,34 +33,38 @@ const snakehead::Descriptor Oops::descriptor{"Oops", &snakehead::Exception::desc
 // L21: def main() -> None:
 void main()
 {
+    static constexpr snakehead::Function fn_{"main", "generator_generic_close_raises.py", 21};
+    SNK_FRAME(void);
     snakehead::Int n;
     ::generator_generic_close_raises::fragile<snakehead::Int>* fragile_1 = snakehead::make<::generator_generic_close_raises::fragile<snakehead::Int>>(3);
     snakehead::try_(
         [&] {
+            SNK_FRAME(void);
             while (fragile_1->next(n)) {
                 snakehead::print(n);
                 break;
             }
+            SNK_CHECK(22);
         },
         snakehead::finally([&] {
             snakehead::close_generator(fragile_1);
         }));
-    if (snakehead::raised())
-        return;
+    SNK_PASS
     snakehead::str s;
     ::generator_generic_close_raises::fragile<snakehead::str>* fragile_2 = snakehead::make<::generator_generic_close_raises::fragile<snakehead::str>>("a");
     snakehead::try_(
         [&] {
+            SNK_FRAME(void);
             while (fragile_2->next(s)) {
                 snakehead::print(s);
                 break;
             }
+            SNK_CHECK(25);
         },
         snakehead::finally([&] {
             snakehead::close_generator(fragile_2);
         }));
-    if (snakehead::raised())
-        return;
+    SNK_PASS
     snakehead::print("went on");
 }
 

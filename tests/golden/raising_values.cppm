@@ -8,6 +8,10 @@
 // through its type from the closures, functions and bound methods made of that type; the
 // exception is caught around the call, passed through functions taking the value, and leaves
 // main uncaught at the end (Stop).
+module;
+
+#include "snakehead/check.hpp"
+
 export module raising_values;
 
 import snakehead;
@@ -65,14 +69,15 @@ snakehead::str run(snakehead::fn<void()> action);
 // L47: def first_of[T](xs: list[T], test: Callable[[T], bool]) -> T:
 template <class T> T first_of(snakehead::list<T> xs, snakehead::fn<bool(T)> test)
 {
+    static constexpr snakehead::Function fn_{"first_of", "raising_values.py", 47};
+    SNK_FRAME(T);
     for (T x : xs) {
         if (test(x)) {
             return x;
         }
     }
     // L51: raise Stop("none matched")
-    snakehead::raise(snakehead::init(snakehead::make<Stop>(), "none matched"));
-    return {};
+    SNK_RAISE(snakehead::init(snakehead::make<Stop>(), "none matched"), 51);
 }
 
 // L72: def capped(x: int) -> int:

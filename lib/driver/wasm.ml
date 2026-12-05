@@ -1,5 +1,5 @@
 (* Running a WebAssembly build (specification 4.4): node runs the .js beside its .wasm. A
-   fault there has no return address; the runtime reports the generated function and its
+   error there has no return address; the runtime reports the generated function and its
    wasm offset from the JavaScript stack, which this turns into the C++ line (Emscripten's
    emsymbolizer reads the DWARF of the -g build) and the Python line (the source map
    beside the program), so the report reads as on the native toolchains. *)
@@ -62,7 +62,7 @@ let symbolize em wasm offset =
         | _ -> None) (String.split_on_char '\n' out)
 
 (* The report with each "  in f (wasm offset 0x..)" replaced by the Python and C++ lines (a
-   fault in a cleanup has two tracebacks: its context's, then its own). [frames] gives an
+   error in a cleanup has two tracebacks: its context's, then its own). [frames] gives an
    offset's frames, innermost first (emsymbolizer's; a test passes its own); a frame in no
    generated file, or a program without a source map, leaves the line as it was. *)
 let rec rewrite_with ?(from = 0) ~frames ~smap report =
@@ -78,7 +78,7 @@ let rec rewrite_with ?(from = 0) ~frames ~smap report =
         let in_generated (f, line) =
           List.find_map (fun ((cpp, py), records) ->
               if Filename.basename f = cpp then Some (cpp, py, records, line) else None) sections in
-        (* several offsets (a fault reported at the caller of a method CPython generates): the
+        (* several offsets (an error reported at the caller of a method CPython generates): the
            first frame, inline frames included, in the program's own code; otherwise, and for
            one offset, the innermost frame in a generated file (inlined runtime frames first) *)
         let offsets = String.split_on_char ',' offset in
@@ -113,7 +113,7 @@ let rewrite_report ~em ~exe report =
   let wasm, smap = program_files exe in
   rewrite_with ~frames:(symbolize em wasm) ~smap:(read_smap smap) report
 
-(* Run the program under node; a fault report on stderr is rewritten line by line as it
+(* Run the program under node; an error report on stderr is rewritten line by line as it
    passes (each "  in f (wasm offset ..)" is one line), so a long-running program's report
    is not held back until it exits. *)
 let run ~em exe args =

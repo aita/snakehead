@@ -14,6 +14,7 @@ module;
 #include <string>
 #include <type_traits>
 #include <variant>
+#include "snakehead/check.hpp"
 
 export module generator_kinds;
 
@@ -86,7 +87,7 @@ struct count final : snakehead::Generator<snakehead::Int, snakehead::NoneType, s
     explicit count(snakehead::Int n);
 
     // The next value into `out`, or false when the generator is finished.
-    // It is marked finished while it runs: a fault leaves it so.
+    // It is marked finished while it runs: an error leaves it so.
     bool next(snakehead::Int& out) override;
 
     void trace_fields(snakehead::Tracer& t) const;
@@ -101,7 +102,7 @@ struct words final : snakehead::Generator<snakehead::str, snakehead::NoneType, s
     words();
 
     // The next value into `out`, or false when the generator is finished.
-    // It is marked finished while it runs: a fault leaves it so.
+    // It is marked finished while it runs: an error leaves it so.
     bool next(snakehead::str& out) override;
 
     void trace_fields(snakehead::Tracer& t) const;
@@ -116,7 +117,7 @@ struct dogs final : snakehead::Generator<Dog*, snakehead::NoneType, snakehead::I
     dogs();
 
     // The next value into `out`, or false when the generator is finished.
-    // It is marked finished while it runs: a fault leaves it so.
+    // It is marked finished while it runs: an error leaves it so.
     bool next(Dog*& out) override;
 
     void trace_fields(snakehead::Tracer& t) const;
@@ -133,7 +134,7 @@ struct animals final : snakehead::Generator<Animal*, snakehead::NoneType, snakeh
     animals();
 
     // The next value into `out`, or false when the generator is finished.
-    // It is marked finished while it runs: a fault leaves it so.
+    // It is marked finished while it runs: an error leaves it so.
     bool next(Animal*& out) override;
 
     void trace_fields(snakehead::Tracer& t) const;
@@ -150,7 +151,7 @@ struct mixed final : snakehead::Generator<std::variant<snakehead::Int, snakehead
     mixed();
 
     // The next value into `out`, or false when the generator is finished.
-    // It is marked finished while it runs: a fault leaves it so.
+    // It is marked finished while it runs: an error leaves it so.
     bool next(std::variant<snakehead::Int, snakehead::str>& out) override;
 
     void trace_fields(snakehead::Tracer& t) const;
@@ -166,7 +167,7 @@ struct maybe final : snakehead::Generator<std::variant<snakehead::Int, snakehead
     maybe();
 
     // The next value into `out`, or false when the generator is finished.
-    // It is marked finished while it runs: a fault leaves it so.
+    // It is marked finished while it runs: an error leaves it so.
     bool next(std::variant<snakehead::Int, snakehead::str, std::monostate>& out) override;
 
     void trace_fields(snakehead::Tracer& t) const;
@@ -185,11 +186,11 @@ struct stubborn final : snakehead::Generator<Dog*, snakehead::NoneType, snakehea
     // L54: try (finally): the body, to its next yield (false when it ends)
     bool body_1(Dog*& out);
 
-    // L54: finally: (when a fault unwinds the try)
+    // L54: finally: (when a jump unwinds the try)
     void finally_1();
 
     // The next value into `out`, or false when the generator is finished.
-    // It is marked finished while it runs: a fault leaves it so.
+    // It is marked finished while it runs: an error leaves it so.
     bool next(Dog*& out) override;
 
     void trace_fields(snakehead::Tracer& t) const;
@@ -205,7 +206,7 @@ struct wrapper final : snakehead::Generator<Animal*, snakehead::NoneType, snakeh
     wrapper();
 
     // The next value into `out`, or false when the generator is finished.
-    // It is marked finished while it runs: a fault leaves it so.
+    // It is marked finished while it runs: an error leaves it so.
     bool next(Animal*& out) override;
 
     void trace_fields(snakehead::Tracer& t) const;
@@ -223,7 +224,7 @@ struct greeter final : snakehead::Generator<snakehead::str, Animal*, snakehead::
     greeter();
 
     // The next value into `out`, or false when the generator is finished.
-    // It is marked finished while it runs: a fault leaves it so.
+    // It is marked finished while it runs: an error leaves it so.
     bool next(snakehead::str& out) override;
 
     void trace_fields(snakehead::Tracer& t) const;
@@ -239,7 +240,7 @@ struct dog_greeter final : snakehead::Generator<snakehead::str, Dog*, snakehead:
     dog_greeter();
 
     // The next value into `out`, or false when the generator is finished.
-    // It is marked finished while it runs: a fault leaves it so.
+    // It is marked finished while it runs: an error leaves it so.
     bool next(snakehead::str& out) override;
 
     void trace_fields(snakehead::Tracer& t) const;

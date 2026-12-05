@@ -15,6 +15,7 @@ module;
 
 #include <cstdint>
 #include <type_traits>
+#include "snakehead/check.hpp"
 
 export module super_init_skipped_protocol;
 

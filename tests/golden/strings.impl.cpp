@@ -9,6 +9,7 @@
 module;
 
 #include <utility>
+#include "snakehead/check.hpp"
 
 module strings;
 
@@ -57,6 +58,8 @@ const snakehead::Descriptor Named::descriptor{"Named", nullptr, &Named::gc_type,
 // L12: def main() -> None:
 void main()
 {
+    static constexpr snakehead::Function fn_{"main", "strings.py", 12};
+    SNK_FRAME(void);
     snakehead::stack<Named> named_obj;
     snakehead::str s = "héllo, world";
     snakehead::print(snakehead::len(s), s[0], s[1], s[-1], s.slice(0, 5),
@@ -70,8 +73,7 @@ void main()
                      snakehead::str("--x--").strip("-"), snakehead::str(" a ").lstrip(),
                      snakehead::str(" a ").rstrip());
     snakehead::list<snakehead::str> parts = snakehead::str("a,b,,c").split(",");
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(18);
     snakehead::print(parts, snakehead::str("a b  c").split(), snakehead::str("-").join(parts),
                      snakehead::len(parts));
     // L20: print(str(42), str(2.5), str(True), float("1.25") * 2.0, ord("A"), chr(66), repr("it's"))
@@ -79,14 +81,11 @@ void main()
     snakehead::str tmp_2 = snakehead::to_str(2.5);
     snakehead::str tmp_3 = snakehead::to_str(true);
     double tmp_4 = snakehead::parse_float("1.25");
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(20);
     snakehead::Int tmp_5 = snakehead::ord("A");
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(20);
     snakehead::str tmp_6 = snakehead::chr(66);
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(20);
     snakehead::print(tmp_1, tmp_2, tmp_3, tmp_4 * 2.0, tmp_5, tmp_6, snakehead::repr("it's"));
     snakehead::print(snakehead::format(snakehead::repr(s), " ", s, " ",
                                        snakehead::init(named_obj.make(), "box", 3)->format_("")));
@@ -110,8 +109,7 @@ void main()
                      snakehead::str(snakehead::repr_text(std::pair<snakehead::Int, snakehead::str>{1, "b"})));
     // L33: print("x".split(""))
     snakehead::list<snakehead::str> tmp_7 = snakehead::str("x").split("");
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(33);
     snakehead::print(tmp_7);
 }
 

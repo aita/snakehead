@@ -9,6 +9,10 @@
 // Compiled, the text of the THIRD-PARTY-NOTICES.txt that snakehead build writes beside the
 // program; under CPython, the copy beside the snakehead package. A program without hosts has
 // the same text both ways.
+module;
+
+#include "snakehead/check.hpp"
+
 module notices;
 
 import snakehead;
@@ -18,10 +22,11 @@ namespace notices {
 // L11: def main() -> None:
 void main()
 {
+    static constexpr snakehead::Function fn_{"main", "notices.py", 11};
+    SNK_FRAME(void);
     snakehead::str text = snakehead::third_party_notices();
     snakehead::list<snakehead::str> lines = text.split("\n");
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(13);
     snakehead::print(lines[0]);
     snakehead::print(text.contains("Copyright (c) 2001 Python Software Foundation; All Rights Reserved."));
     snakehead::print(text.contains("UNICODE LICENSE V3"));

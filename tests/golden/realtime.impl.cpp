@@ -10,6 +10,7 @@
 module;
 
 #include <cstdint>
+#include "snakehead/check.hpp"
 
 module realtime;
 
@@ -97,16 +98,16 @@ snakehead::Int total(snakehead::list<snakehead::Int> xs, snakehead::Int n)
 snakehead::Int fib(snakehead::Int n)
 {
     snakehead::recursion_guard depth;
+    static constexpr snakehead::Function fn_{"fib", "realtime.py", 51};
+    SNK_FRAME(snakehead::Int);
     if (n < 2) {
         return n;
     }
     // L54: return fib(n - 1) + fib(n - 2)
     snakehead::Int fib_1 = ::realtime::fib(n - 1);
-    if (snakehead::raised())
-        return 0;
+    SNK_CHECK(54);
     snakehead::Int fib_2 = ::realtime::fib(n - 2);
-    if (snakehead::raised())
-        return 0;
+    SNK_CHECK(54);
     return fib_1 + fib_2;
 }
 
@@ -127,6 +128,8 @@ snakehead::Int count_in(snakehead::dict<snakehead::str, snakehead::Int> d,
 // L66: def main() -> None:
 void main()
 {
+    static constexpr snakehead::Function fn_{"main", "realtime.py", 66};
+    SNK_FRAME(void);
     snakehead::stack<Body> body_obj;
     Body* b = snakehead::init(body_obj.make(), Vec{0.0, 0.0}, Vec{1.5, -0.5});
     for (std::int64_t _ = 0; _ < 4; _++) {
@@ -137,26 +140,22 @@ void main()
                      ::realtime::clamp(0.25, 0.0, 1.0));
     // L72: print(fib(20))
     snakehead::Int fib_1 = ::realtime::fib(20);
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(72);
     snakehead::print(fib_1);
     // L73: print(count_in({"a": 1, "b": 2}, ["a", "c", "b", "b"]))
     snakehead::Int count_in_1 = ::realtime::count_in(snakehead::dict<snakehead::str,
                                                      snakehead::Int>{{"a", 1}, {"b", 2}},
                                                      snakehead::list<snakehead::str>{"a", "c", "b", "b"});
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(73);
     snakehead::print(count_in_1);
     snakehead::list<snakehead::Int> xs{1, 2, 3};
     // L75: print(total(xs, 3))
     snakehead::Int total_1 = ::realtime::total(xs, 3);
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(75);
     snakehead::print(total_1);
     // L76: print(total(xs, 4))
     snakehead::Int total_2 = ::realtime::total(xs, 4);
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(76);
     snakehead::print(total_2);
 }
 

@@ -191,7 +191,7 @@ let plain_line o indent text =
         o.line <- o.line + 1) (wrap ~indent:(indent * 4) text)
 
 (* A line, broken before each Lined operand's mark: the operand starts a C++ line of its own,
-   two levels in, recorded for its Python line, so that a fault in it is reported there (a
+   two levels in, recorded for its Python line, so that an error in it is reported there (a
    compiler gives an operation the line where it starts). *)
 let line o indent text =
   match String.index_opt text mark_start with
@@ -228,7 +228,30 @@ let comment_line l =
   else if l.[String.length l - 1] = '\\' then "// " ^ l ^ " (end of line)"
   else "// " ^ l
 
+(* An argument of a test macro: in parentheses where a comma outside brackets (a template's
+   arguments, `make<Pair<A, B>>()`) would split it into two of the preprocessor's. *)
+let macro_arg text =
+  let n = String.length text in
+  let rec top_comma i depth quote =
+    if i >= n then false
+    else
+      let c = text.[i] in
+      if quote then if c = '\\' then top_comma (i + 2) depth true else top_comma (i + 1) depth (c <> '"')
+      else
+        match c with
+        | '"' -> top_comma (i + 1) depth true
+        | '(' | '[' | '{' -> top_comma (i + 1) (depth + 1) false
+        | ')' | ']' | '}' -> top_comma (i + 1) (depth - 1) false
+        | ',' when depth = 0 -> true
+        | _ -> top_comma (i + 1) depth false
+  in
+  if top_comma 0 0 false then "(" ^ text ^ ")" else text
+
 (* -- statements ------------------------------------------------------------------- *)
+
+(* The frame and line a with_ gives its runtime for an entry (snk_fn_: this frame's, null in a
+   library frame); none at line 0. *)
+let with_at l = if l > 0 then Printf.sprintf "snk_fn_, %d, " l else ""
 
 let rec stmt o ind (x : stmt) =
   (match x.st with Comment _ | Blank -> () | _ -> record o x.src);
@@ -244,6 +267,10 @@ let rec stmt o ind (x : stmt) =
   | Check (c, body) ->
     line o ind ("if (" ^ expr c ^ ")");
     stmt o (ind + 1) body
+  | Test (TCheck l) -> line o ind (Printf.sprintf "SNK_CHECK(%d);" l)
+  | Test (TRequire (ok, l)) -> line o ind (Printf.sprintf "SNK_REQUIRE(%s, %d);" (macro_arg (expr ok)) l)
+  | Test TPass -> line o ind "SNK_PASS"
+  | Test (TRaise (x, l)) -> line o ind (Printf.sprintf "SNK_RAISE(%s, %d);" (macro_arg (expr x)) l)
   | If (c, b, e) ->
     line o ind ("if (" ^ expr c ^ ") {");
     block o (ind + 1) b;
@@ -290,14 +317,14 @@ let rec stmt o ind (x : stmt) =
         line o (ind + 1) head;
         block o (ind + 2) b;
         line o (ind + 1) (tail ^ if i = n - 1 then ");" else ",")) clauses
-  | WithGuard (m, t, v, body, []) ->
+  | WithGuard (m, t, v, body, [], l) ->
     let param = t ^ (match v with Some v -> " " ^ v | None -> "") in
-    line o ind (Printf.sprintf "snakehead::with_(%s, [&](%s) {" (expr m) param);
+    line o ind (Printf.sprintf "snakehead::with_(%s%s, [&](%s) {" (with_at l) (expr m) param);
     block o (ind + 1) body;
     line o ind "});"
-  | WithGuard (m, t, v, body, suppressed) ->
+  | WithGuard (m, t, v, body, suppressed, l) ->
     let param = t ^ (match v with Some v -> " " ^ v | None -> "") in
-    line o ind (Printf.sprintf "if (snakehead::with_(%s, [&](%s) {" (expr m) param);
+    line o ind (Printf.sprintf "if (snakehead::with_(%s%s, [&](%s) {" (with_at l) (expr m) param);
     block o (ind + 1) body;
     line o ind "})) {";
     block o (ind + 1) suppressed;

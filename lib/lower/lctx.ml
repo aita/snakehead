@@ -53,6 +53,10 @@ type fctx = {
   self_via : string option;  (** in a closure in a method: the field holding the captured self *)
   frames : (int, string) Hashtbl.t;  (** an object in the frame: its site (Hir.Ctor) -> its storage *)
   frame_decls : Cppgen.Cpp.stmt list ref;  (** the storage, declared first in the body *)
+  framed : bool;
+      (** its tests are snakehead/check.hpp's macros under a frame (Decls.with_frame): a function, a
+          method, a closure, a module's top; not a generator's machines, whose failed test also
+          sets the state (C3 rewrites them) *)
 }
 
 type sctx = {
@@ -87,6 +91,12 @@ let fresh_plain fx base =
 
 let raised = C.Call (C.Id "snakehead::raised", [])
 
+(* The Python lines of the statement being lowered (first and last; 0 outside one), and the
+   last line an operand of it was lowered on: lexpr_k gives an operation on a later line of its
+   own place in the source map, and a test there takes that line for its traceback entry. *)
+let stmt_lines = ref (0, 0)
+let cur_line = ref 0
+
 (* What to do after a call that raised, in this context. *)
 let exit_stmt fx sx : C.stmt list =
   if sx.in_lambda then [ C.s (C.Return None) ]
@@ -110,19 +120,29 @@ let when_ c (stmts : C.stmt list) : C.stmt =
   | [ one ] -> C.s (C.Check (c, one))
   | many -> C.s (C.If (c, many, []))
 
-let check_stmt fx sx : C.stmt = when_ raised (exit_stmt fx sx)
+(* The test after a call, or an operation only the flag reports: SNK_CHECK at the line being
+   lowered, which adds this frame's traceback entry (COMPILER.md "Exceptions", questions 3 and 7). *)
+let check_stmt fx sx : C.stmt =
+  if fx.framed then C.s (C.Test (C.TCheck !cur_line)) else when_ raised (exit_stmt fx sx)
 
-(* After a try, a with or a generator loop: the check when Effects finds an exception may escape
-   the statement; otherwise the runtime's safety net, which sends on as a fault one that escaped
-   all the same (a class missing from Effects' tables), as no code after it checks. In a
-   generator's body the net leaves pending the GeneratorExit that close() delivers at a yield,
-   which Effects does not count (onward_unless_closing). *)
+(* The test after a guard, whose body added the entry where the exception passed it: SNK_PASS. *)
+let pass_stmt fx sx : C.stmt =
+  if fx.framed then C.s (C.Test C.TPass) else when_ raised (exit_stmt fx sx)
+
+(* After a try, a with or a generator loop: the test when Effects finds an exception may escape
+   the statement; otherwise the runtime's safety net, which sends one that escaped all the same
+   (a class missing from Effects' tables) on outward as the error it was, as no code after it
+   tests. In a generator's body the net leaves pending the GeneratorExit that close() delivers at
+   a yield, which Effects does not count (onward_unless_closing). *)
 let safety_net fx : C.stmt =
   C.s (C.ExprS (C.Call (C.Id (if fx.gen <> None then "snakehead::onward_unless_closing" else "snakehead::onward_if_raised"), [])))
 
+(* After a loop over a generator, which calls its next(): SNK_CHECK at the loop's line. *)
 let after_raising fx sx (raises : _ list) : C.stmt list = if raises <> [] then [ check_stmt fx sx ] else [ safety_net fx ]
 
-let after_guard fx sx (s : stmt) : C.stmt list = after_raising fx sx (Semantic.Effects.stmt_raises s)
+(* After a guard: SNK_PASS. *)
+let after_guard fx sx (s : stmt) : C.stmt list =
+  if Semantic.Effects.stmt_raises s <> [] then [ pass_stmt fx sx ] else [ safety_net fx ]
 
 (* Does a statement list contain a return, or a break/continue leaving it? *)
 let rec escapes (body : stmt list) ~in_loop =

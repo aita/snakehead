@@ -1,23 +1,23 @@
 snakehead-sourcemap 1
 file typed_dicts.cppm typed_dicts.py
-53 9 class Movie(TypedDict):
-73 14 class Options(TypedDict, total=False):
-92 20 class Shelf(TypedDict):
+54 9 class Movie(TypedDict):
+74 14 class Options(TypedDict, total=False):
+93 20 class Shelf(TypedDict):
 file typed_dicts.impl.cpp typed_dicts.py
-160 25 def describe(m: Movie) -> str:
-162 26 if "year" in m:
-164 27 return m["title"] + " (" + str(m["year"]) + ")"
-170 28 return m["title"]
-174 31 def make(title: str) -> Movie:
-176 32 return {"title": title}
-180 35 def main() -> None:
-186 36 m: Movie = {"title": "Alien", "year": 1979}
-188 37 print(m, describe(m), len(m))
-192 38 n = make("Heat")
-194 39 print(n, describe(n), "year" in n, "year" not in n, n.get("year"), n.get("year", 0))
-200 40 n["year"] = 1995
-202 41 print(n, n.get("year"), n["year"] + 1)
-208 42 del n["year"]
+161 25 def describe(m: Movie) -> str:
+165 26 if "year" in m:
+167 27 return m["title"] + " (" + str(m["year"]) + ")"
+172 28 return m["title"]
+176 31 def make(title: str) -> Movie:
+178 32 return {"title": title}
+182 35 def main() -> None:
+190 36 m: Movie = {"title": "Alien", "year": 1979}
+192 37 print(m, describe(m), len(m))
+195 38 n = make("Heat")
+197 39 print(n, describe(n), "year" in n, "year" not in n, n.get("year"), n.get("year", 0))
+202 40 n["year"] = 1995
+204 41 print(n, n.get("year"), n["year"] + 1)
+209 42 del n["year"]
 211 43 print(n, len(n))
 212 44 late: Movie = {"year": 2001, "title": "Late"}
 213 45 print(late, late == {"title": "Late", "year": 2001}, late == m)

@@ -10,4 +10,4 @@ def walk(node: Node, depth: int) -> int: may raise RecursionError; realtime; esc
 def countdown(n: int) -> int: may raise walker.Bad, RecursionError; realtime
 def leaf(n: int) -> int: realtime
 def twice(n: int) -> int: realtime
-cpp-interface ee8275c137ea69bad2af23b3589dbe8c
+cpp-interface 2f8a71a6be12ad32ca25ae63f6cffbdd

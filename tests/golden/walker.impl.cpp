@@ -7,6 +7,10 @@
 // The imported half of tests/modules/cycles: a base class whose method cycles.py overrides
 // to call back into walk() here (a cycle across the two modules, through a virtual call), a
 // self-recursive function that raises, and functions on no cycle.
+module;
+
+#include "snakehead/check.hpp"
+
 module walker;
 
 import snakehead;
@@ -63,10 +67,11 @@ snakehead::Int walk(Node* node, snakehead::Int depth)
 snakehead::Int countdown(snakehead::Int n)
 {
     snakehead::recursion_guard depth;
+    static constexpr snakehead::Function fn_{"countdown", "walker.py", 24};
+    SNK_FRAME(snakehead::Int);
     if (n < 0) {
         // L26: raise Bad()
-        snakehead::raise(snakehead::make<Bad>());
-        return 0;
+        SNK_RAISE(snakehead::make<Bad>(), 26);
     }
     if (n == 0) {
         return 0;

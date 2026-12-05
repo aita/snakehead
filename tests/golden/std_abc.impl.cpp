@@ -5,6 +5,10 @@
 // does not read like the Python.
 //
 // abc from snakehead's standard modules (stdlib/abc.py), against CPython's.
+module;
+
+#include "snakehead/check.hpp"
+
 module std_abc;
 
 import snakehead;
@@ -15,32 +19,34 @@ namespace std_abc {
 // L10: def area(self) -> float:
 double Shape::area()
 {
+    static constexpr snakehead::Function fn_{"area", "std_abc.py", 10};
+    SNK_FRAME(double);
     // L10: def area(self) -> float: ...
-    snakehead::raise(snakehead::exception_with<snakehead::NotImplementedError>());
-    return 0.0;
+    SNK_RAISE(snakehead::exception_with<snakehead::NotImplementedError>(), 10);
 }
 
 // L13: def name(self) -> str:
 // The shape's name.
 snakehead::str Shape::name()
 {
+    static constexpr snakehead::Function fn_{"name", "std_abc.py", 13};
+    SNK_FRAME(snakehead::str);
     // L13: def name(self) -> str:
     //          """The shape's name."""
     //          raise NotImplementedError
-    snakehead::raise(snakehead::exception_with<snakehead::NotImplementedError>());
-    return {};
+    SNK_RAISE(snakehead::exception_with<snakehead::NotImplementedError>(), 13);
 }
 
 // L17: def describe(self) -> str:
 snakehead::str Shape::describe()
 {
+    static constexpr snakehead::Function fn_{"describe", "std_abc.py", 17};
+    SNK_FRAME(snakehead::str);
     // L18: return f"{self.name()} of area {self.area():.2f}"
     snakehead::str name_1 = name();
-    if (snakehead::raised())
-        return {};
+    SNK_CHECK(18);
     double area_1 = area();
-    if (snakehead::raised())
-        return {};
+    SNK_CHECK(18);
     return snakehead::format(name_1, " of area ", snakehead::fixed(area_1, 2));
 }
 
@@ -124,9 +130,10 @@ const snakehead::Descriptor Circle::descriptor{"Circle", &Shape::descriptor, &Ci
 // L45: def label(self) -> str:
 snakehead::str Named::label()
 {
+    static constexpr snakehead::Function fn_{"label", "std_abc.py", 45};
+    SNK_FRAME(snakehead::str);
     // L45: def label(self) -> str: ...
-    snakehead::raise(snakehead::exception_with<snakehead::NotImplementedError>());
-    return {};
+    SNK_RAISE(snakehead::exception_with<snakehead::NotImplementedError>(), 45);
 }
 
 void Named::trace_fields(snakehead::Tracer& t) const
@@ -164,14 +171,15 @@ const snakehead::Descriptor Tag::descriptor{"Tag", &Named::descriptor, &Tag::gc_
 // L53: def main() -> None:
 void main()
 {
+    static constexpr snakehead::Function fn_{"main", "std_abc.py", 53};
+    SNK_FRAME(void);
     snakehead::stack<Tag> tag_obj;
     snakehead::list<Shape*> shapes{snakehead::init(snakehead::make<Square>(), 2.0),
                                    snakehead::init(snakehead::make<Circle>(), 1.0)};
     for (Shape* s : shapes) {
         // L56: print(s.describe())
         snakehead::str describe_1 = s->describe();
-        if (snakehead::raised())
-            return;
+        SNK_CHECK(56);
         snakehead::print(describe_1);
     }
     snakehead::print(tag_obj.make()->label());

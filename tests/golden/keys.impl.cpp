@@ -13,6 +13,7 @@ module;
 #include <string>
 #include <tuple>
 #include <utility>
+#include "snakehead/check.hpp"
 
 module keys;
 
@@ -23,6 +24,8 @@ namespace keys {
 // L11: def main() -> None:
 void main()
 {
+    static constexpr snakehead::Function fn_{"main", "keys.py", 11};
+    SNK_FRAME(void);
     snakehead::dict<double, snakehead::str> d;
     d.set(0.5, "half");
     d.set(0.0, "zero");
@@ -32,12 +35,10 @@ void main()
     snakehead::print(d, snakehead::len(d), d.contains(0.5), d.contains(-0.0), d.get(3.0, "none"),
                      d[0.0]);
     d.erase(0.5);
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(19);
     // L20: print(d, d.pop(2.5), d)
     snakehead::str tmp_1 = d.pop(2.5);
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(20);
     snakehead::print(d, tmp_1, d);
     snakehead::dict<std::pair<snakehead::Int, snakehead::Int>, snakehead::str> grid = snakehead::dict<std::pair<snakehead::Int, snakehead::Int>, snakehead::str>{{std::pair<snakehead::Int, snakehead::Int>{0, 0}, "origin"},
                                                                                                                                                                  {std::pair<snakehead::Int, snakehead::Int>{1, 2}, "a"}};

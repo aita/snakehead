@@ -50,7 +50,7 @@ let in_std_module () = is_std_module !Hir.cur_mod
 
    Its signature is checked as any function's; a call of it is a call of the C++ function with
    the arguments in parameter order (Builtin Runtime), and the function as a value is a function
-   whose body is that call. `faults` (default True): whether it may fault; `pure` (default
+   whose body is that call. `fails` (default True): whether it may fail; `pure` (default
    False): its result depends on its arguments alone, so calls need no order among themselves
    (Hir.level Pure; otherwise Ordered: it reads or writes the runtime's state, as a clock does).
    Only a standard module may declare one; user code meets C++ through host APIs (stubs). *)
@@ -74,9 +74,9 @@ let cpp_info (d : A.expr) : Hir.builtin_info =
       | Some kw -> Syntax.Diag.error kw.kloc "@cpp's %s takes True or False" k in
     List.iter (fun (kw : A.keyword) ->
         match kw.arg with
-        | Some ("faults" | "pure") -> ()
-        | _ -> Syntax.Diag.error kw.kloc "@cpp of a standard module's function takes faults= and pure= only") kws;
-    { Hir.bcall = Hir.CFunc name; bfaults = flag "faults" true; balloc = None;
+        | Some ("raises" | "pure") -> ()
+        | _ -> Syntax.Diag.error kw.kloc "@cpp of a standard module's function takes raises= and pure= only") kws;
+    { Hir.bcall = Hir.CFunc name; bfails = flag "raises" true; balloc = None;
       level = (if flag "pure" false then Hir.Pure else Hir.Ordered); writes_receiver = false; args_escape = Hir.ArgsPrinted }
   | _ -> Syntax.Diag.error d.loc "@cpp takes the C++ name, a str"
 
@@ -122,7 +122,7 @@ let check_instantiable loc (c : Hir.cls) =
         (String.concat ", " (List.map (fun m -> "'" ^ m ^ "'") ms))
 
 (* An abstract method's body that only says it is abstract: docstring, `...`, pass or raise
-   NotImplementedError[(message)]. Gives the message the fault reports when it runs. *)
+   NotImplementedError[(message)]. Gives the message the error reports when it runs. *)
 let trivial_abstract_body (body : A.stmt list) =
   let msg = ref "" in
   let ok = List.for_all (fun (s : A.stmt) ->

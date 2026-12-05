@@ -10,6 +10,7 @@ module;
 #include <array>
 #include <cstdint>
 #include <string>
+#include "snakehead/check.hpp"
 
 module arcade.rules;
 
@@ -22,6 +23,8 @@ namespace arcade::rules {
 // L14: def walk(b: Board, moves: list[Move]) -> int:
 snakehead::Int walk(::arcade::board::Board* b, snakehead::list<Move> moves)
 {
+    static constexpr snakehead::Function fn_{"walk", "arcade/rules.py", 14};
+    SNK_FRAME(snakehead::Int);
     snakehead::Int row = 0;
     snakehead::Int col = 0;
     snakehead::Int step = 1;
@@ -32,8 +35,7 @@ snakehead::Int walk(::arcade::board::Board* b, snakehead::list<Move> moves)
             row += 1;
         }
         b->put(row % ::arcade::SIZE, col % ::arcade::SIZE, step);
-        if (snakehead::raised())
-            return 0;
+        SNK_CHECK(23);
         step += 1;
     }
     return b->score();

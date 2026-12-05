@@ -8,6 +8,10 @@
 // reports the exception as ignored, at the line of the raise, and goes on. A generic class's
 // member functions are defined after it, so MSVC's dev build does not inline the finally into
 // next() and report the raise at the line of the call, the try:.
+module;
+
+#include "snakehead/check.hpp"
+
 export module generator_generic_close_raises;
 
 import snakehead;
@@ -40,11 +44,11 @@ struct fragile final : snakehead::Generator<T, snakehead::NoneType, snakehead::N
     // L13: try (finally): the body, to its next yield (false when it ends)
     bool body_1(T& out);
 
-    // L13: finally: (when a fault unwinds the try)
+    // L13: finally: (when a jump unwinds the try)
     void finally_1();
 
     // The next value into `out`, or false when the generator is finished.
-    // It is marked finished while it runs: a fault leaves it so.
+    // It is marked finished while it runs: an error leaves it so.
     bool next(T& out) override;
 
     void trace_fields(snakehead::Tracer& t) const;
@@ -80,7 +84,7 @@ template <class T> bool fragile<T>::body_1(T& out)
     return false;
 }
 
-// L13: finally: (when a fault unwinds the try)
+// L13: finally: (when a jump unwinds the try)
 template <class T> void fragile<T>::finally_1()
 {
     snakehead::print("fragile finally");
@@ -90,7 +94,7 @@ template <class T> void fragile<T>::finally_1()
 }
 
 // The next value into `out`, or false when the generator is finished.
-// It is marked finished while it runs: a fault leaves it so.
+// It is marked finished while it runs: an error leaves it so.
 template <class T> bool fragile<T>::next(T& out)
 {
     const int __snk_resume = state;

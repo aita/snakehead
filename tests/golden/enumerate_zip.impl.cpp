@@ -12,6 +12,7 @@ module;
 
 #include <tuple>
 #include <utility>
+#include "snakehead/check.hpp"
 
 module enumerate_zip;
 
@@ -62,7 +63,7 @@ const snakehead::Descriptor Grid::descriptor{"Grid", nullptr, &Grid::gc_type, "_
 countdown::countdown(snakehead::Int n) : n(n) {}
 
 // The next value into `out`, or false when the generator is finished.
-// It is marked finished while it runs: a fault leaves it so.
+// It is marked finished while it runs: an error leaves it so.
 bool countdown::next(snakehead::Int& out)
 {
     const int __snk_resume = state;
@@ -126,14 +127,14 @@ bool guarded::body_1(snakehead::Int& out)
     return false;
 }
 
-// L28: finally: (when a fault unwinds the try)
+// L28: finally: (when a jump unwinds the try)
 void guarded::finally_1()
 {
     snakehead::print("gen closed");
 }
 
 // The next value into `out`, or false when the generator is finished.
-// It is marked finished while it runs: a fault leaves it so.
+// It is marked finished while it runs: an error leaves it so.
 bool guarded::next(snakehead::Int& out)
 {
     const int __snk_resume = state;
@@ -182,6 +183,8 @@ snakehead::Int plus(snakehead::Int a, snakehead::Int b)
 // L39: def closing() -> None:
 void closing()
 {
+    static constexpr snakehead::Function fn_{"closing", "enumerate_zip.py", 39};
+    SNK_FRAME(void);
     std::pair<snakehead::Int, snakehead::Int> p;
     // L41: for p in zip(guarded(), [10, 20]):
     //          print(p)
@@ -197,8 +200,7 @@ void closing()
         snakehead::finally([&] {
             snakehead::close_generator(generator_1);
         }));
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(41);
     snakehead::print("after zip");
     std::pair<snakehead::Int, snakehead::Int> q;
     // L44: for q in zip([10, 20], guarded()):
@@ -217,8 +219,7 @@ void closing()
         snakehead::finally([&] {
             snakehead::close_generator(generator_2);
         }));
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(44);
     snakehead::print("after zip, reversed");
     // L47: print(list(map(plus, guarded(), [10])))
     snakehead::list<snakehead::Int> __snk_comp_47_15;
@@ -237,8 +238,7 @@ void closing()
         snakehead::finally([&] {
             snakehead::close_generator(generator_3);
         }));
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(47);
     snakehead::print(__snk_comp_47_15);
     snakehead::print("after map");
 }
@@ -257,6 +257,8 @@ void bump_closure_54_4::trace_fields(snakehead::Tracer& t) const
 // L51: def start_cell() -> None:
 void start_cell()
 {
+    static constexpr snakehead::Function fn_{"start_cell", "enumerate_zip.py", 51};
+    SNK_FRAME(void);
     snakehead::Cell<snakehead::Int>* n = snakehead::make<snakehead::Cell<snakehead::Int>>();
     n->value = 10;
     snakehead::fn<snakehead::list<snakehead::Int>()> bump = bump_closure_54_4{n};
@@ -270,13 +272,14 @@ void start_cell()
         auto [i, v] = __snk_item60_8;
         snakehead::print(i, v);
     }
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(60);
 }
 
 // L64: def main() -> None:
 void main()
 {
+    static constexpr snakehead::Function fn_{"main", "enumerate_zip.py", 64};
+    SNK_FRAME(void);
     snakehead::stack<Grid> grid_obj;
     snakehead::list<snakehead::str> names{"ann", "bob", "cy"};
     snakehead::list<double> scores{3.5, 1.0, 2.25, 9.0};
@@ -324,8 +327,7 @@ void main()
         double score = values_3.second;
         snakehead::print(name, score);
     }
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(75);
     std::tuple<snakehead::str, double, snakehead::str> __snk_item77_8;
     // L77: for a, b, c in zip(names, scores, "xyzw"):
     //          print(a, b, c)
@@ -336,8 +338,7 @@ void main()
         auto [a, b, c] = __snk_item77_8;
         snakehead::print(a, b, c);
     }
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(77);
     snakehead::Int __snk_count79_17 = 0;
     std::pair<snakehead::str, double> __snk_counted79_17;
     // L79: for k, ns in enumerate(zip(names, scores)):
@@ -350,8 +351,7 @@ void main()
         __snk_count79_17 += 1;
         snakehead::print(k, std::get<0>(ns), std::get<1>(ns));
     }
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(79);
     snakehead::dict<snakehead::str, snakehead::Int> d = snakehead::dict<snakehead::str, snakehead::Int>{{"x", 1},
                                                                                                         {"y", 2}};
     snakehead::Int __snk_count82_18 = 0;
@@ -407,8 +407,7 @@ void main()
         snakehead::finally([&] {
             snakehead::close_generator(generator_4);
         }));
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(90);
     // L92: print([i * s for i, s in enumerate(scores)])
     snakehead::list<double> __snk_comp_92_10;
     snakehead::Int __snk_count92_29_92_10 = 0;
@@ -438,8 +437,7 @@ void main()
     while (generator_5->next(__snk_elt_94_15)) {
         __snk_comp_94_15.append(__snk_elt_94_15);
     }
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(94);
     snakehead::print(__snk_comp_94_15);
     // L95: print(list(enumerate(names, 1)))
     snakehead::list<std::pair<snakehead::Int, snakehead::str>> __snk_comp_95_15;
@@ -461,8 +459,7 @@ void main()
         auto [__snk_key_of_96_10, __snk_value_of_96_10] = __snk_item96_15_96_10;
         __snk_comp_96_10.set(__snk_key_of_96_10, __snk_value_of_96_10);
     }
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(96);
     snakehead::print(__snk_comp_96_10);
     // L97: print(dict(enumerate(names)))
     snakehead::dict<snakehead::Int, snakehead::str> __snk_comp_97_10;
@@ -483,8 +480,7 @@ void main()
     while (generator_7->next(__snk_elt_98_17)) {
         __snk_comp_98_17.add(__snk_elt_98_17);
     }
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(98);
     snakehead::print(__snk_comp_98_17.sorted());
     // L99: print(sum(a * b for a, b in zip([1, 2, 3], [4, 5, 6])))
     snakehead::list<snakehead::Int> __snk_comp_99_13;
@@ -496,18 +492,15 @@ void main()
         auto [__snk_v_a_99_13, __snk_v_b_99_13] = __snk_item99_24_99_13;
         __snk_comp_99_13.append(__snk_v_a_99_13 * __snk_v_b_99_13);
     }
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(99);
     snakehead::print(snakehead::list_sum(__snk_comp_99_13));
     snakehead::Iterator<std::pair<snakehead::str, double>>* it = snakehead::zip_iter(snakehead::iter_list(names),
                                                                                      snakehead::iter_list(scores));
     // L101: print(next(it), next(it))
     std::pair<snakehead::str, double> tmp_1 = snakehead::next_or_stop(it);
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(101);
     std::pair<snakehead::str, double> tmp_2 = snakehead::next_or_stop(it);
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(101);
     snakehead::print(tmp_1, tmp_2);
     std::pair<snakehead::str, double> rest;
     // L102: for rest in it:
@@ -516,14 +509,12 @@ void main()
     while (generator_9->next(rest)) {
         snakehead::print("rest", rest);
     }
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(102);
     snakehead::Iterator<std::pair<snakehead::Int, snakehead::str>>* e = snakehead::enumerate_iter(snakehead::iter_list(names),
                                                                                                   0);
     // L105: print(next(e))
     std::pair<snakehead::Int, snakehead::str> tmp_3 = snakehead::next_or_stop(e);
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(105);
     snakehead::print(tmp_3);
     // L106: print(list(e))
     snakehead::list<std::pair<snakehead::Int, snakehead::str>> __snk_comp_106_15;
@@ -533,8 +524,7 @@ void main()
     while (generator_10->next(__snk_elt_106_15)) {
         __snk_comp_106_15.append(__snk_elt_106_15);
     }
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(106);
     snakehead::print(__snk_comp_106_15);
     // L107: print(list(zip(names)))
     snakehead::list<std::tuple<snakehead::str>> __snk_comp_107_15;
@@ -544,8 +534,7 @@ void main()
     while (generator_11->next(__snk_elt_107_15)) {
         __snk_comp_107_15.append(__snk_elt_107_15);
     }
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(107);
     snakehead::print(__snk_comp_107_15);
     snakehead::print(snakehead::init(grid_obj.make())->total());
     snakehead::list<std::pair<snakehead::Int, snakehead::str>> pairs{std::pair<snakehead::Int,
@@ -573,8 +562,7 @@ void main()
     while (generator_12->next(__snk_elt_111_15)) {
         __snk_comp_111_15.append(__snk_elt_111_15);
     }
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(111);
     snakehead::print(__snk_comp_111_15);
     ::enumerate_zip::closing();
     ::enumerate_zip::start_cell();

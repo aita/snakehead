@@ -12,6 +12,7 @@
 module;
 
 #include <cstdint>
+#include "snakehead/check.hpp"
 
 module number_sweeps;
 
@@ -49,13 +50,14 @@ void compare(snakehead::Int a, double x)
 // L35: def main() -> None:
 void main()
 {
+    static constexpr snakehead::Function fn_{"main", "number_sweeps.py", 35};
+    SNK_FRAME(void);
     snakehead::Int a;
     for (snakehead::Int a_item_1 : ::number_sweeps::INTS) {
         a = a_item_1;
         for (snakehead::Int b : ::number_sweeps::DIVISORS) {
             ::number_sweeps::quotient(a, b);
-            if (snakehead::raised())
-                return;
+            SNK_CHECK(38);
         }
     }
     double x;
@@ -63,8 +65,7 @@ void main()
         x = x_item_1;
         for (double y : ::number_sweeps::FLOATS) {
             ::number_sweeps::float_quotient(x, y);
-            if (snakehead::raised())
-                return;
+            SNK_CHECK(41);
         }
     }
     for (snakehead::Int a_item_2 : ::number_sweeps::INTS) {
@@ -86,6 +87,8 @@ void main()
 // number_sweeps.py's top, which the initialisation runs.
 void __snk_top()
 {
+    static constexpr snakehead::Function fn_{"<module>", "number_sweeps.py", 1};
+    SNK_FRAME(void);
     ::number_sweeps::TOP = std::int64_t{9223372036854775807};
     ::number_sweeps::BOTTOM = -::number_sweeps::TOP - 1;
     ::number_sweeps::INTS = snakehead::shaded(snakehead::list<snakehead::Int>{0, 1, -1, 2, 3, -3, 7,
@@ -115,18 +118,14 @@ void __snk_top()
                                                                                   -123456789});
     // L12: INF = float("inf")
     double tmp_1 = snakehead::parse_float("inf");
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(12);
     ::number_sweeps::INF = tmp_1;
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(12);
     // L13: NAN = float("nan")
     double tmp_2 = snakehead::parse_float("nan");
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(13);
     ::number_sweeps::NAN_ = tmp_2;
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(13);
     ::number_sweeps::FLOATS = snakehead::shaded(snakehead::list<double>{0.0, -0.0, 1.5, -2.5, 1e300,
                                                                         -1e-300,
                                                                         ::number_sweeps::INF,
@@ -157,12 +156,11 @@ void __snk_init()
 // L35: def main() -> None:
 void __snk_start()
 {
+    SNK_LIB_FRAME(void);
     ::number_sweeps::__snk_init();
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(35);
     ::number_sweeps::main();
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(35);
 }
 
 }  // namespace number_sweeps

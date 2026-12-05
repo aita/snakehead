@@ -13,6 +13,7 @@ module;
 #include <array>
 #include <cstdint>
 #include <string>
+#include "snakehead/check.hpp"
 
 export module enums;
 
@@ -44,7 +45,7 @@ inline snakehead::Int enum_value_(State c)
     return values[static_cast<int>(c)];
 }
 
-// State(value): the member's position, -1 for none (then the caller faults: ValueError)
+// State(value): the member's position, -1 for none (then the caller raises ValueError)
 inline int enum_index_(State, snakehead::Int value)
 {
     for (State c : enum_members_(State{}))
@@ -53,7 +54,7 @@ inline int enum_index_(State, snakehead::Int value)
     return -1;
 }
 
-// the fault's message (not inlined: the fault is then reported at the caller's line; the
+// the error's message (not inlined: the error is then reported at the caller's line; the
 // caller's line number, unused, keeps two calls from being merged)
 [[gnu::noinline]] inline const char* enum_missing_(State, snakehead::Int value, int)
 {
@@ -62,7 +63,7 @@ inline int enum_index_(State, snakehead::Int value)
     return message.c_str();
 }
 
-// State[name]: the member's position, -1 for none (then the caller faults: KeyError)
+// State[name]: the member's position, -1 for none (then the caller raises KeyError)
 inline int enum_name_index_(State, const snakehead::str& name)
 {
     for (State c : enum_members_(State{}))
@@ -111,7 +112,7 @@ inline snakehead::str enum_value_(Mode c)
     return values[static_cast<int>(c)];
 }
 
-// Mode(value): the member's position, -1 for none (then the caller faults: ValueError)
+// Mode(value): the member's position, -1 for none (then the caller raises ValueError)
 inline int enum_index_(Mode, const snakehead::str& value)
 {
     for (Mode c : enum_members_(Mode{}))
@@ -120,7 +121,7 @@ inline int enum_index_(Mode, const snakehead::str& value)
     return -1;
 }
 
-// the fault's message (not inlined: the fault is then reported at the caller's line; the
+// the error's message (not inlined: the error is then reported at the caller's line; the
 // caller's line number, unused, keeps two calls from being merged)
 [[gnu::noinline]] inline const char* enum_missing_(Mode, const snakehead::str& value, int)
 {
@@ -129,7 +130,7 @@ inline int enum_index_(Mode, const snakehead::str& value)
     return message.c_str();
 }
 
-// Mode[name]: the member's position, -1 for none (then the caller faults: KeyError)
+// Mode[name]: the member's position, -1 for none (then the caller raises KeyError)
 inline int enum_name_index_(Mode, const snakehead::str& name)
 {
     for (Mode c : enum_members_(Mode{}))
@@ -179,7 +180,7 @@ inline snakehead::Int enum_value_(Level c)
     return values[static_cast<int>(c)];
 }
 
-// Level(value): the member's position, -1 for none (then the caller faults: ValueError)
+// Level(value): the member's position, -1 for none (then the caller raises ValueError)
 inline int enum_index_(Level, snakehead::Int value)
 {
     for (Level c : enum_members_(Level{}))
@@ -188,7 +189,7 @@ inline int enum_index_(Level, snakehead::Int value)
     return -1;
 }
 
-// the fault's message (not inlined: the fault is then reported at the caller's line; the
+// the error's message (not inlined: the error is then reported at the caller's line; the
 // caller's line number, unused, keeps two calls from being merged)
 [[gnu::noinline]] inline const char* enum_missing_(Level, snakehead::Int value, int)
 {
@@ -197,7 +198,7 @@ inline int enum_index_(Level, snakehead::Int value)
     return message.c_str();
 }
 
-// Level[name]: the member's position, -1 for none (then the caller faults: KeyError)
+// Level[name]: the member's position, -1 for none (then the caller raises KeyError)
 inline int enum_name_index_(Level, const snakehead::str& name)
 {
     for (Level c : enum_members_(Level{}))
@@ -246,7 +247,7 @@ inline snakehead::str enum_value_(Color c)
     return values[static_cast<int>(c)];
 }
 
-// Color(value): the member's position, -1 for none (then the caller faults: ValueError)
+// Color(value): the member's position, -1 for none (then the caller raises ValueError)
 inline int enum_index_(Color, const snakehead::str& value)
 {
     for (Color c : enum_members_(Color{}))
@@ -255,7 +256,7 @@ inline int enum_index_(Color, const snakehead::str& value)
     return -1;
 }
 
-// the fault's message (not inlined: the fault is then reported at the caller's line; the
+// the error's message (not inlined: the error is then reported at the caller's line; the
 // caller's line number, unused, keeps two calls from being merged)
 [[gnu::noinline]] inline const char* enum_missing_(Color, const snakehead::str& value, int)
 {
@@ -264,7 +265,7 @@ inline int enum_index_(Color, const snakehead::str& value)
     return message.c_str();
 }
 
-// Color[name]: the member's position, -1 for none (then the caller faults: KeyError)
+// Color[name]: the member's position, -1 for none (then the caller raises KeyError)
 inline int enum_name_index_(Color, const snakehead::str& name)
 {
     for (Color c : enum_members_(Color{}))
@@ -314,7 +315,7 @@ inline snakehead::Int enum_value_(Dir c)
     return values[static_cast<int>(c)];
 }
 
-// Dir(value): the member's position, -1 for none (then the caller faults: ValueError)
+// Dir(value): the member's position, -1 for none (then the caller raises ValueError)
 inline int enum_index_(Dir, snakehead::Int value)
 {
     for (Dir c : enum_members_(Dir{}))
@@ -323,7 +324,7 @@ inline int enum_index_(Dir, snakehead::Int value)
     return -1;
 }
 
-// the fault's message (not inlined: the fault is then reported at the caller's line; the
+// the error's message (not inlined: the error is then reported at the caller's line; the
 // caller's line number, unused, keeps two calls from being merged)
 [[gnu::noinline]] inline const char* enum_missing_(Dir, snakehead::Int value, int)
 {
@@ -332,7 +333,7 @@ inline int enum_index_(Dir, snakehead::Int value)
     return message.c_str();
 }
 
-// Dir[name]: the member's position, -1 for none (then the caller faults: KeyError)
+// Dir[name]: the member's position, -1 for none (then the caller raises KeyError)
 inline int enum_name_index_(Dir, const snakehead::str& name)
 {
     for (Dir c : enum_members_(Dir{}))

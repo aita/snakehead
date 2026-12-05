@@ -14,4 +14,4 @@ def counted() -> int: not realtime
 def main() -> None: may raise IndexError; not realtime
 def $init() -> None: not realtime
 def $start() -> None: may raise IndexError; not realtime
-cpp-interface 9c30e4a0b9d6b05da92ce044c880156e
+cpp-interface 4c5589cecd55091e7393ccc86b30e32c

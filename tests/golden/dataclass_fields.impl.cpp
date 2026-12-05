@@ -14,6 +14,7 @@ module;
 #include <string>
 #include <tuple>
 #include <utility>
+#include "snakehead/check.hpp"
 
 module dataclass_fields;
 
@@ -229,11 +230,12 @@ bool Account::eq_(const Account* __snk_other) const
 // L74: def __post_init__(self, rate: float, bonus: int) -> None:
 void Account::post_init_(double rate, snakehead::Int bonus)
 {
+    static constexpr snakehead::Function fn_{"__post_init__", "dataclass_fields.py", 74};
+    SNK_FRAME(void);
     // L75: self.cents = self.cents + int(self.cents * rate) + bonus
     snakehead::Int tmp_1 = cents;
     snakehead::Int tmp_2 = snakehead::to_int(snakehead::to_float(cents) * rate);
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(75);
     cents = tmp_1 + tmp_2 + bonus;
 }
 
@@ -367,6 +369,8 @@ snakehead::list<Item*> starter_items()
 // L109: def main() -> None:
 void main()
 {
+    static constexpr snakehead::Function fn_{"main", "dataclass_fields.py", 109};
+    SNK_FRAME(void);
     snakehead::stack<Inventory> inventory_obj;
     snakehead::stack<Inventory> inventory_obj_1;
     snakehead::stack<Inventory> inventory_obj_2;
@@ -422,22 +426,18 @@ void main()
     Window* w = snakehead::init(window_obj.make(), "w", 3, 0, false);
     snakehead::print(w->str_(), snakehead::init(window_obj_1.make(), "v", 0, 7, true)->str_());
     Account* acc = snakehead::init(account_obj.make(), "ann", 1000, "pw", 0.5, 7);
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(133);
     snakehead::print(acc->str_(), acc->cents);
     // L135: print(Account("bob", 200), Account("bob", 200, bonus=1))
     Account* account_1 = snakehead::init(account_obj_1.make(), "bob", 200, "", 0.0, 0);
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(135);
     snakehead::str __str___1 = account_1->str_();
     Account* account_2 = snakehead::init(account_obj_2.make(), "bob", 200, "", 0.0, 1);
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(135);
     snakehead::print(__str___1, account_2->str_());
     // L136: print(acc == Account("ann", 1507, "other"))
     Account* account_3 = snakehead::init(account_obj_3.make(), "ann", 1507, "other", 0.0, 0);
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(136);
     snakehead::print(acc->eq_(account_3));
     Size* s = snakehead::init(size_obj.make(), 3, 4, "px");
     snakehead::print(s->scaled(), Size::SCALE, s->str_());
@@ -445,8 +445,7 @@ void main()
     snakehead::print(t->str_(), s->str_(),
                      snakehead::init(size_obj_2.make(), 1, t->h, "em")->str_());
     Account* acc2 = snakehead::init(account_obj_4.make(), acc->owner, 5, acc->secret, 0.0, 2);
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(142);
     snakehead::print(acc2->str_(), acc2->secret);
     Point p{1, 2, 9};
     Point q{p.x, 5, p.label};

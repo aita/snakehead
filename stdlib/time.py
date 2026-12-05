@@ -13,37 +13,37 @@ from snakehead import cpp
 __all__ = ["monotonic", "monotonic_ns", "perf_counter", "perf_counter_ns", "sleep", "time", "time_ns"]
 
 
-@cpp("snakehead::time::perf_counter", faults=False)
+@cpp("snakehead::time::perf_counter", raises=False)
 def perf_counter() -> float:
     """The monotonic clock, in seconds: for measuring intervals."""
     ...
 
 
-@cpp("snakehead::time::perf_counter_ns", faults=False)
+@cpp("snakehead::time::perf_counter_ns", raises=False)
 def perf_counter_ns() -> int:
     """perf_counter() in nanoseconds."""
     ...
 
 
-@cpp("snakehead::time::perf_counter", faults=False)
+@cpp("snakehead::time::perf_counter", raises=False)
 def monotonic() -> float:
     """The monotonic clock, in seconds (perf_counter's)."""
     ...
 
 
-@cpp("snakehead::time::perf_counter_ns", faults=False)
+@cpp("snakehead::time::perf_counter_ns", raises=False)
 def monotonic_ns() -> int:
     """monotonic() in nanoseconds."""
     ...
 
 
-@cpp("snakehead::time::time", faults=False)
+@cpp("snakehead::time::time", raises=False)
 def time() -> float:
     """The system clock: seconds since the epoch."""
     ...
 
 
-@cpp("snakehead::time::time_ns", faults=False)
+@cpp("snakehead::time::time_ns", raises=False)
 def time_ns() -> int:
     """time() in nanoseconds."""
     ...

@@ -374,21 +374,32 @@ All are catchable exceptions with the reference CPython's class, `args` and mess
 - **[Decided]** **Across the host:** an exception crosses host frames as the same object, with its traceback and chain: never by a `longjmp` over a host frame, and never as a C++ exception (5.2 I3, B4). A host function can raise any exception class.
 - A generator's `finally` that yields while an exception passes through it suspends there, as in CPython (7.4).
 
+A test of the pending exception is one line, a macro of `snakehead/check.hpp`: the frame says once what a failed test returns, and a test adds the frame's traceback entry at its Python line (COMPILER.md, "Exceptions", question 7). `try_cast` of `app.py`:
+
 ```cpp
-snakehead::try_(
-    [&] {
-        pay(cost);                       // may raise NotEnoughMana
-        if (snakehead::raised())
-            return;                      // leave the body; the clauses decide
-        casts += 1;
-        result = true;
-    },
-    snakehead::except<NotEnoughMana>([&](NotEnoughMana* e) {
-        snakehead::print("  short by", e->need - e->have);
-    }),
-    snakehead::finally([&] {
-        snakehead::print("  mana left", mana);
-    }));
+// L53: def try_cast(self, cost: int) -> bool:
+bool Mage::try_cast(snakehead::Int cost)
+{
+    static constexpr snakehead::Function fn_{"try_cast", "app.py", 53};
+    bool result = false;
+    snakehead::try_(
+        [&] {
+            SNK_FRAME(void);             // a failed test in this lambda returns void
+            pay(cost);                   // may raise NotEnoughMana
+            SNK_CHECK(55);               // leave the body; the clauses decide
+            casts += 1;
+            result = true;
+        },
+        snakehead::except<NotEnoughMana>([&](NotEnoughMana* e) {
+            snakehead::print("  short by", e->need - e->have);
+            result = false;
+        }),
+        snakehead::finally([&] {
+            snakehead::print("  mana left", mana);
+        }));
+    snakehead::onward_if_raised();       // nothing escapes; the safety net
+    return result;
+}
 ```
 
 ```mermaid

@@ -14,6 +14,7 @@
 #include <utility>
 
 #include "snakehead/snakehead.hpp"
+#include "snakehead/check.hpp"
 #include "lazy.hpp"
 #include "registry.hpp"
 #include "rules.hpp"

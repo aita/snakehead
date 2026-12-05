@@ -12,6 +12,7 @@
 module;
 
 #include <cstdint>
+#include "snakehead/check.hpp"
 
 module super_init_skipped;
 
@@ -22,12 +23,13 @@ namespace super_init_skipped {
 // L9: def __init__(self, n: int) -> None:
 void Base::init_(snakehead::Int n)
 {
+    static constexpr snakehead::Function fn_{"__init__", "super_init_skipped.py", 9};
+    SNK_FRAME(void);
     snakehead::set_field(this, &Base::n, &Base::fields_set_, 0) = n;
     snakehead::set_field(this, &Base::label, &Base::fields_set_, 1) = snakehead::shaded("");
     // L12: self.label = self.describe()
     snakehead::str describe_1 = describe();
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(12);
     snakehead::set_field(this, &Base::label, &Base::fields_set_, 1) = snakehead::shaded(describe_1);
 }
 
@@ -54,11 +56,12 @@ const snakehead::Descriptor Base::descriptor{"Base", nullptr, &Base::gc_type, "_
 // L19: def __init__(self, n: int, ready: bool) -> None:
 void Maybe::init_(snakehead::Int n, bool ready)
 {
+    static constexpr snakehead::Function fn_{"__init__", "super_init_skipped.py", 19};
+    SNK_FRAME(void);
     this->ready = ready;
     if (ready) {
         Base::init_(n);
-        if (snakehead::raised())
-            return;
+        SNK_CHECK(22);
     }
 }
 
@@ -86,11 +89,12 @@ const snakehead::Descriptor Maybe::descriptor{"Maybe", &Base::descriptor, &Maybe
 // L29: def __init__(self, tries: int) -> None:
 void Retry::init_(snakehead::Int tries)
 {
+    static constexpr snakehead::Function fn_{"__init__", "super_init_skipped.py", 29};
+    SNK_FRAME(void);
     this->tries = tries;
     for (std::int64_t i = 0; i < tries; i++) {
         Base::init_(snakehead::Int(i) * 10);
-        if (snakehead::raised())
-            return;
+        SNK_CHECK(32);
     }
 }
 
@@ -166,6 +170,8 @@ snakehead::str show(Base* b)
 // L52: def main() -> None:
 void main()
 {
+    static constexpr snakehead::Function fn_{"main", "super_init_skipped.py", 52};
+    SNK_FRAME(void);
     snakehead::stack<Maybe> maybe_obj;
     snakehead::stack<Maybe> maybe_obj_1;
     snakehead::stack<Retry> retry_obj;
@@ -173,41 +179,33 @@ void main()
     snakehead::stack<Bare> bare_obj;
     snakehead::stack<Never> never_obj;
     Maybe* m = snakehead::init(maybe_obj.make(), 3, true);
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(53);
     // L54: print(show(m), m.ready)
     snakehead::str show_1 = ::super_init_skipped::show(m);
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(54);
     snakehead::print(show_1, m->ready);
     // L55: print(Maybe(4, False).ready)
     Maybe* maybe_1 = snakehead::init(maybe_obj_1.make(), 4, false);
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(55);
     snakehead::print(maybe_1->ready);
     Retry* r = snakehead::init(retry_obj.make(), 3);
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(56);
     // L57: print(show(r), r.tries)
     snakehead::str show_2 = ::super_init_skipped::show(r);
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(57);
     snakehead::print(show_2, r->tries);
     // L58: print(show(Base(5)))
     Base* base_1 = snakehead::init(base_obj.make(), 5);
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(58);
     snakehead::str show_3 = ::super_init_skipped::show(base_1);
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(58);
     snakehead::print(show_3);
     Bare* b = snakehead::init(bare_obj.make());
     snakehead::print(snakehead::get_field(b, &Base::n, &Base::fields_set_, 0, "n"));
     snakehead::set_field(b, &Base::label, &Base::fields_set_, 1) = snakehead::shaded("set later");
     // L62: print(show(b))
     snakehead::str show_4 = ::super_init_skipped::show(b);
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(62);
     snakehead::print(show_4);
     Never* nv = snakehead::init(never_obj.make());
     snakehead::print(nv->extra);

@@ -26,11 +26,11 @@ let signature = { params = []; ret = TNone }
 
 let meth =
   { mname = "m"; mcls = cls; msig = signature; mbody = []; mloc = loc; mdoc = None; mast = funcdef; mraises = [];
-    mfaults = false; mvirtual = false; moverrides = []; mrealtime = None; munsafe = None; mhost = None }
+    mfails = false; mvirtual = false; moverrides = []; mrealtime = None; munsafe = None; mhost = None }
 
 let func =
   { name = "f"; fsig = signature; body = []; floc_ = loc; fdoc = None; fast = funcdef; generator = None;
-    raises = []; faults = false; extern = None; realtime = None; unsafe = None; captures = []; captures_self = None; fmod = "m"; fcname = None; mono = [] }
+    raises = []; fails = false; extern = None; realtime = None; unsafe = None; captures = []; captures_self = None; fmod = "m"; fcname = None; mono = [] }
 
 let enum =
   { ename = "E"; eloc = loc; members = [ ("A", EInt 1L) ]; edoc = None; ekind = EPlain; emod = "m"; emethods = [];

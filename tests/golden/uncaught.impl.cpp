@@ -6,6 +6,10 @@
 //
 // A subclass's __init__ setting a field of its base after super().__init__(); an uncaught
 // user exception, re-raised by a bare raise through a finally: reported at its first raise.
+module;
+
+#include "snakehead/check.hpp"
+
 module uncaught;
 
 import snakehead;
@@ -79,10 +83,11 @@ const snakehead::Descriptor Boom::descriptor{"Boom", &snakehead::Exception::desc
 // L25: def inner(n: int) -> int:
 snakehead::Int inner(snakehead::Int n)
 {
+    static constexpr snakehead::Function fn_{"inner", "uncaught.py", 25};
+    SNK_FRAME(snakehead::Int);
     if (n > 2) {
         // L27: raise Boom(n)
-        snakehead::raise(snakehead::init(snakehead::make<Boom>(), n));
-        return 0;
+        SNK_RAISE(snakehead::init(snakehead::make<Boom>(), n), 27);
     }
     return n;
 }
@@ -90,49 +95,52 @@ snakehead::Int inner(snakehead::Int n)
 // L31: def middle(n: int) -> int:
 snakehead::Int middle(snakehead::Int n)
 {
+    static constexpr snakehead::Function fn_{"middle", "uncaught.py", 31};
+    SNK_FRAME(snakehead::Int);
     snakehead::Int result = 0;
     snakehead::try_(
         [&] {
+            SNK_FRAME(void);
             // L33: return inner(n)
             snakehead::Int inner_1 = ::uncaught::inner(n);
-            if (snakehead::raised())
-                return;
+            SNK_CHECK(33);
             result = inner_1;
         },
         snakehead::except<Boom>([&](Boom* b) {
+            SNK_FRAME(void);
             snakehead::print("seen", b->code);
             // L36: raise
             snakehead::raise(b);
+            SNK_PASS
         }));
-    if (snakehead::raised())
-        return 0;
+    SNK_PASS
     return result;
 }
 
 // L39: def main() -> None:
 void main()
 {
+    static constexpr snakehead::Function fn_{"main", "uncaught.py", 39};
+    SNK_FRAME(void);
     snakehead::stack<Square> square_obj;
     Square* s = snakehead::init(square_obj.make(), 3);
     snakehead::print(s->name, s->sides, s->size);
     snakehead::try_(
         [&] {
+            SNK_FRAME(void);
             // L43: print(middle(1))
             snakehead::Int middle_1 = ::uncaught::middle(1);
-            if (snakehead::raised())
-                return;
+            SNK_CHECK(43);
             snakehead::print(middle_1);
             // L44: print(middle(5))
             snakehead::Int middle_2 = ::uncaught::middle(5);
-            if (snakehead::raised())
-                return;
+            SNK_CHECK(44);
             snakehead::print(middle_2);
         },
         snakehead::finally([&] {
             snakehead::print("cleanup");
         }));
-    if (snakehead::raised())
-        return;
+    SNK_PASS
 }
 
 }  // namespace uncaught

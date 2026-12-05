@@ -15,6 +15,7 @@ module;
 
 #include <cstddef>
 #include <cstdint>
+#include "snakehead/check.hpp"
 
 module reflect_late_field_vars;
 
@@ -25,19 +26,21 @@ namespace reflect_late_field_vars {
 // L11: def __init__(self) -> None:
 void Base::init_()
 {
+    static constexpr snakehead::Function fn_{"__init__", "reflect_late_field_vars.py", 11};
+    SNK_FRAME(void);
     ready = true;
     announce();
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(13);
 }
 
 // L15: def announce(self) -> None:
 void Base::announce()
 {
+    static constexpr snakehead::Function fn_{"announce", "reflect_late_field_vars.py", 15};
+    SNK_FRAME(void);
     // L16: print("ready", hasattr(self, ["ready"][0]))
     bool tmp_1 = snakehead::reflect::hasattr(this, snakehead::list<snakehead::str>{"ready"}[0]);
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(16);
     snakehead::print("ready", tmp_1);
 }
 
@@ -58,26 +61,27 @@ const snakehead::Descriptor Base::descriptor{"Base", nullptr, &Base::gc_type, "_
 // L20: def __init__(self) -> None:
 void Child::init_()
 {
+    static constexpr snakehead::Function fn_{"__init__", "reflect_late_field_vars.py", 20};
+    SNK_FRAME(void);
     this->fields_order_.mark_each({0});
     Base::init_();
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(21);
     snakehead::set_field(this, &Child::late, &Child::fields_set_, 0, &Child::fields_order_, 1) = 1;
 }
 
 // L24: def announce(self) -> None:
 void Child::announce()
 {
+    static constexpr snakehead::Function fn_{"announce", "reflect_late_field_vars.py", 24};
+    SNK_FRAME(void);
     // L25: print("late", hasattr(self, ["late"][0]))
     bool tmp_1 = snakehead::reflect::hasattr(this, snakehead::list<snakehead::str>{"late"}[0]);
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(25);
     snakehead::print("late", tmp_1);
     // L26: for k, v in vars(self).items():
     //          print(k)
     snakehead::dict<snakehead::str, snakehead::Any> tmp_2 = snakehead::reflect::vars(this);
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(26);
     for (auto [k, v] : tmp_2.items()) {
         snakehead::print(k);
     }
@@ -100,17 +104,16 @@ const snakehead::Descriptor Child::descriptor{"Child", &Base::descriptor, &Child
 // L30: def main() -> None:
 void main()
 {
+    static constexpr snakehead::Function fn_{"main", "reflect_late_field_vars.py", 30};
+    SNK_FRAME(void);
     snakehead::init(snakehead::make<Base>());
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(31);
     Child* c = snakehead::init(snakehead::make<Child>());
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(32);
     // L33: for k, v in vars(c).items():
     //          print(k)
     snakehead::dict<snakehead::str, snakehead::Any> tmp_1 = snakehead::reflect::vars(c);
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(33);
     for (auto [k, v] : tmp_1.items()) {
         snakehead::print(k);
     }

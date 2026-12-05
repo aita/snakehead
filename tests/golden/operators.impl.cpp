@@ -11,6 +11,7 @@
 module;
 
 #include <cstdint>
+#include "snakehead/check.hpp"
 
 module operators;
 
@@ -55,6 +56,8 @@ snakehead::list<snakehead::Int> flags(snakehead::Int bits)
 // L21: def main() -> None:
 void main()
 {
+    static constexpr snakehead::Function fn_{"main", "operators.py", 21};
+    SNK_FRAME(void);
     snakehead::print(1024, -27, 1, snakehead::fpow(2.0, static_cast<double>(-2)),
                      snakehead::fpow(2.0, 0.5), snakehead::fpow(9.0, 0.5),
                      snakehead::fpow(-8.0, 3.0));
@@ -83,8 +86,7 @@ void main()
                                                                                                        4,
                                                                                                        6});
     snakehead::list<snakehead::Int> flags_1 = ::operators::flags(177);
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(37);
     snakehead::print(squares_1, evens_of_1, flags_1);
     snakehead::list<snakehead::str> words{"apple", "fig", "banana"};
     snakehead::list<snakehead::Int> __snk_comp_39_14;
@@ -153,19 +155,16 @@ void main()
     if (!(snakehead::len(words) == 3)) {
         snakehead::fault(snakehead::FaultKind::AssertionError,
                          snakehead::assertion_text(snakehead::str("three words"), 51));
-        if (snakehead::raised())
-            return;
+        SNK_CHECK(51);
     }
     if (!(x > 0)) {
         snakehead::fault(snakehead::FaultKind::AssertionError, snakehead::assertion_text(52));
-        if (snakehead::raised())
-            return;
+        SNK_CHECK(52);
     }
     if (!(snakehead::len(snakehead::sys::argv) > 5)) {
         snakehead::fault(snakehead::FaultKind::AssertionError,
                          snakehead::assertion_text(snakehead::str("needs " + snakehead::to_str(snakehead::Int(5)) + " arguments"), 53));
-        if (snakehead::raised())
-            return;
+        SNK_CHECK(53);
     }
 }
 

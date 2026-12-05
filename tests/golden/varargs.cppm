@@ -16,6 +16,7 @@ module;
 #include <cstdint>
 #include <tuple>
 #include <utility>
+#include "snakehead/check.hpp"
 
 export module varargs;
 
@@ -88,7 +89,7 @@ struct squares final : snakehead::Generator<snakehead::Int, snakehead::NoneType,
     explicit squares(snakehead::tuple_of<snakehead::Int> ns);
 
     // The next value into `out`, or false when the generator is finished.
-    // It is marked finished while it runs: a fault leaves it so.
+    // It is marked finished while it runs: an error leaves it so.
     bool next(snakehead::Int& out) override;
 
     void trace_fields(snakehead::Tracer& t) const;
@@ -108,7 +109,7 @@ struct Logger_numbers final : snakehead::Generator<snakehead::str, snakehead::No
     Logger_numbers(Logger* self, snakehead::tuple_of<snakehead::Int> ns);
 
     // The next value into `out`, or false when the generator is finished.
-    // It is marked finished while it runs: a fault leaves it so.
+    // It is marked finished while it runs: an error leaves it so.
     bool next(snakehead::str& out) override;
 
     void trace_fields(snakehead::Tracer& t) const;

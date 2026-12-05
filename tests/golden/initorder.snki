@@ -19,4 +19,4 @@ def log(what: str) -> int: realtime
 def main() -> None: may raise KeyError, state.Flaky; not realtime
 def $init() -> None: may raise ValueError, KeyError, IndexError, state.Flaky; not realtime
 def $start() -> None: may raise ValueError, KeyError, IndexError, state.Flaky; not realtime
-cpp-interface 223de307b05b6314a0a3eb5e57e00cda
+cpp-interface ce49c9a82d03bd963758a7e9734a10b2

@@ -12,6 +12,7 @@ module;
 
 #include <cstdint>
 #include <utility>
+#include "snakehead/check.hpp"
 
 module generators;
 
@@ -75,7 +76,7 @@ const snakehead::Descriptor Scope::descriptor{"Scope", nullptr, &Scope::gc_type,
 squares::squares(snakehead::Int n) : n(n) {}
 
 // The next value into `out`, or false when the generator is finished.
-// It is marked finished while it runs: a fault leaves it so.
+// It is marked finished while it runs: an error leaves it so.
 bool squares::next(snakehead::Int& out)
 {
     const int __snk_resume = state;
@@ -114,7 +115,7 @@ const snakehead::Descriptor squares::descriptor{"squares", nullptr, &squares::gc
 collatz::collatz(snakehead::Int n) : n(n) {}
 
 // The next value into `out`, or false when the generator is finished.
-// It is marked finished while it runs: a fault leaves it so.
+// It is marked finished while it runs: an error leaves it so.
 bool collatz::next(snakehead::Int& out)
 {
     const int __snk_resume = state;
@@ -166,7 +167,7 @@ const snakehead::Descriptor collatz::descriptor{"collatz", nullptr, &collatz::gc
 framed::framed(snakehead::Int n) : n(n) {}
 
 // The next value into `out`, or false when the generator is finished.
-// It is marked finished while it runs: a fault leaves it so.
+// It is marked finished while it runs: an error leaves it so.
 bool framed::next(snakehead::Int& out)
 {
     const int __snk_resume = state;
@@ -226,7 +227,7 @@ const snakehead::Descriptor framed::descriptor{"framed", nullptr, &framed::gc_ty
 loud::loud(snakehead::list<snakehead::str> words) : words(words) {}
 
 // The next value into `out`, or false when the generator is finished.
-// It is marked finished while it runs: a fault leaves it so.
+// It is marked finished while it runs: an error leaves it so.
 bool loud::next(snakehead::str& out)
 {
     const int __snk_resume = state;
@@ -278,7 +279,7 @@ const snakehead::Descriptor loud::descriptor{"loud", nullptr, &loud::gc_type, nu
 values::values(snakehead::dict<snakehead::str, snakehead::Int> d) : d(d) {}
 
 // The next value into `out`, or false when the generator is finished.
-// It is marked finished while it runs: a fault leaves it so.
+// It is marked finished while it runs: an error leaves it so.
 bool values::next(snakehead::Int& out)
 {
     const int __snk_resume = state;
@@ -347,7 +348,7 @@ const snakehead::Descriptor values::descriptor{"values", nullptr, &values::gc_ty
 shifted::shifted(snakehead::Int n) : n(n) {}
 
 // The next value into `out`, or false when the generator is finished.
-// It is marked finished while it runs: a fault leaves it so.
+// It is marked finished while it runs: an error leaves it so.
 bool shifted::next(snakehead::Int& out)
 {
     const int __snk_resume = state;
@@ -389,7 +390,7 @@ const snakehead::Descriptor shifted::descriptor{"shifted", nullptr, &shifted::gc
 positives::positives(snakehead::list<snakehead::Int> xs) : xs(xs) {}
 
 // The next value into `out`, or false when the generator is finished.
-// It is marked finished while it runs: a fault leaves it so.
+// It is marked finished while it runs: an error leaves it so.
 bool positives::next(snakehead::Int& out)
 {
     const int __snk_resume = state;
@@ -454,7 +455,7 @@ const snakehead::Descriptor positives::descriptor{"positives", nullptr, &positiv
 until_zero::until_zero(snakehead::list<snakehead::Int> xs) : xs(xs) {}
 
 // The next value into `out`, or false when the generator is finished.
-// It is marked finished while it runs: a fault leaves it so.
+// It is marked finished while it runs: an error leaves it so.
 bool until_zero::next(snakehead::Int& out)
 {
     const int __snk_resume = state;
@@ -558,7 +559,7 @@ bool guarded::body_1(snakehead::Int& out)
     return false;
 }
 
-// L106: finally: (when a fault unwinds the try)
+// L106: finally: (when a jump unwinds the try)
 void guarded::finally_1()
 {
     snakehead::print("finally");
@@ -595,7 +596,7 @@ bool guarded::body_2(snakehead::Int& out)
 }
 
 // The next value into `out`, or false when the generator is finished.
-// It is marked finished while it runs: a fault leaves it so.
+// It is marked finished while it runs: an error leaves it so.
 bool guarded::next(snakehead::Int& out)
 {
     const int __snk_resume = state;
@@ -690,7 +691,7 @@ bool caught::body_1(snakehead::Int& out)
 }
 
 // The next value into `out`, or false when the generator is finished.
-// It is marked finished while it runs: a fault leaves it so.
+// It is marked finished while it runs: an error leaves it so.
 bool caught::next(snakehead::Int& out)
 {
     const int __snk_resume = state;
@@ -746,7 +747,7 @@ const snakehead::Descriptor caught::descriptor{"caught", nullptr, &caught::gc_ty
 scoped::scoped(snakehead::Int n) : n(n) {}
 
 // The next value into `out`, or false when the generator is finished.
-// It is marked finished while it runs: a fault leaves it so.
+// It is marked finished while it runs: an error leaves it so.
 bool scoped::next(snakehead::Int& out)
 {
     const int __snk_resume = state;
@@ -792,7 +793,7 @@ const snakehead::Descriptor scoped::descriptor{"scoped", nullptr, &scoped::gc_ty
 indexed::indexed(snakehead::list<snakehead::Int> xs) : xs(xs) {}
 
 // The next value into `out`, or false when the generator is finished.
-// It is marked finished while it runs: a fault leaves it so.
+// It is marked finished while it runs: an error leaves it so.
 bool indexed::next(snakehead::Int& out)
 {
     const int __snk_resume = state;
@@ -864,7 +865,7 @@ const snakehead::Descriptor indexed::descriptor{"indexed", nullptr, &indexed::gc
 leaky::leaky(snakehead::list<snakehead::Int> xs) : xs(xs) {}
 
 // The next value into `out`, or false when the generator is finished.
-// It is marked finished while it runs: a fault leaves it so.
+// It is marked finished while it runs: an error leaves it so.
 bool leaky::next(snakehead::Int& out)
 {
     const int __snk_resume = state;
@@ -915,10 +916,11 @@ const snakehead::Descriptor leaky::descriptor{"leaky", nullptr, &leaky::gc_type,
 // L74: def check(x: int) -> int:
 snakehead::Int check(snakehead::Int x)
 {
+    static constexpr snakehead::Function fn_{"check", "generators.py", 74};
+    SNK_FRAME(snakehead::Int);
     if (x < 0) {
         // L76: raise Stop(x)
-        snakehead::raise(snakehead::init(snakehead::make<Stop>(), x));
-        return 0;
+        SNK_RAISE(snakehead::init(snakehead::make<Stop>(), x), 76);
     }
     return x * 2;
 }
@@ -926,6 +928,8 @@ snakehead::Int check(snakehead::Int x)
 // L154: def main() -> None:
 void main()
 {
+    static constexpr snakehead::Function fn_{"main", "generators.py", 154};
+    SNK_FRAME(void);
     snakehead::Int total = 0;
     snakehead::Int s;
     ::generators::squares* squares_1 = snakehead::make<::generators::squares>(5);
@@ -1047,18 +1051,17 @@ void main()
     while (indexed_1->next(k)) {
         snakehead::print("indexed", k);
     }
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(188);
     snakehead::try_(
         [&] {
+            SNK_FRAME(void);
             ::generators::leaky* leaky_1 = snakehead::make<::generators::leaky>(snakehead::list<snakehead::Int>{1,
                                                                                                                 -5,
                                                                                                                 2});
             while (leaky_1->next(k)) {
                 snakehead::print("leaky", k);
             }
-            if (snakehead::raised())
-                return;
+            SNK_CHECK(191);
         },
         snakehead::except<Stop>([&](Stop* e) {
             snakehead::print("leaked", e->code);

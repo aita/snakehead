@@ -16,6 +16,7 @@ module;
 
 #include <cstddef>
 #include <cstdint>
+#include "snakehead/check.hpp"
 
 module super_init_skipped_dataclass;
 
@@ -96,12 +97,13 @@ const snakehead::Descriptor Maybe::descriptor{"Maybe", &Pair::descriptor, &Maybe
 // L26: def names(p: Pair) -> list[str]:
 snakehead::list<snakehead::str> names(Pair* p)
 {
+    static constexpr snakehead::Function fn_{"names", "super_init_skipped_dataclass.py", 26};
+    SNK_FRAME(snakehead::list<snakehead::str>);
     snakehead::list<snakehead::str> out_;
     // L28: for k, v in vars(p).items():
     //          out.append(k)
     snakehead::dict<snakehead::str, snakehead::Any> tmp_1 = snakehead::reflect::vars(p);
-    if (snakehead::raised())
-        return {};
+    SNK_CHECK(28);
     for (auto [k, v] : tmp_1.items()) {
         out_.append(k);
     }
@@ -111,6 +113,8 @@ snakehead::list<snakehead::str> names(Pair* p)
 // L33: def main() -> None:
 void main()
 {
+    static constexpr snakehead::Function fn_{"main", "super_init_skipped_dataclass.py", 33};
+    SNK_FRAME(void);
     snakehead::stack<Pair> pair_obj;
     snakehead::stack<Maybe> maybe_obj;
     Pair* p = snakehead::init(snakehead::make<Pair>(), 3, "c");
@@ -118,24 +122,21 @@ void main()
     snakehead::str __str___1 = p->str_();
     bool tmp_1 = p->eq_(snakehead::init(pair_obj.make(), 3, "c"));
     snakehead::list<snakehead::str> names_1 = ::super_init_skipped_dataclass::names(p);
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(35);
     snakehead::print(__str___1, tmp_1, names_1);
     Pair* a = snakehead::init(snakehead::make<Maybe>(), true);
     Pair* b = snakehead::init(maybe_obj.make(), true);
     // L38: print(a, a == b, names(a))
     snakehead::str __str___2 = a->str_();
     snakehead::list<snakehead::str> names_2 = ::super_init_skipped_dataclass::names(a);
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(38);
     snakehead::print(__str___2, a->eq_(b), names_2);
     Pair* c = snakehead::init(snakehead::make<Maybe>(), false);
     // L40: print(hasattr(c, "x"), hasattr(c, "y"), names(c))
     bool tmp_2 = snakehead::field_is_set(c, &Pair::fields_set_, 0);
     bool tmp_3 = snakehead::field_is_set(c, &Pair::fields_set_, 1);
     snakehead::list<snakehead::str> names_3 = ::super_init_skipped_dataclass::names(c);
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(40);
     snakehead::print(tmp_2, tmp_3, names_3);
     snakehead::set_field(c, &Pair::y, &Pair::fields_set_, 1, &Pair::fields_order_,
                          1) = snakehead::shaded("b");
@@ -143,16 +144,14 @@ void main()
     // L43: print(c, c == a, names(c))
     snakehead::str __str___3 = c->str_();
     snakehead::list<snakehead::str> names_4 = ::super_init_skipped_dataclass::names(c);
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(43);
     snakehead::print(__str___3, c->eq_(a), names_4);
     Pair* d = snakehead::init(snakehead::make<Maybe>(), false);
     snakehead::set_field(d, &Pair::y, &Pair::fields_set_, 1, &Pair::fields_order_,
                          1) = snakehead::shaded("z");
     // L46: print(names(d))
     snakehead::list<snakehead::str> names_5 = ::super_init_skipped_dataclass::names(d);
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(46);
     snakehead::print(names_5);
     snakehead::print(snakehead::str(repr_text(d)));
 }

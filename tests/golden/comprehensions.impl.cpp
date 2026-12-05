@@ -10,6 +10,7 @@
 module;
 
 #include <cstdint>
+#include "snakehead/check.hpp"
 
 module comprehensions;
 
@@ -100,7 +101,7 @@ const snakehead::Descriptor Box::descriptor{"Box", nullptr, &Box::gc_type, "__ma
 gen::gen(snakehead::list<snakehead::Int> xs) : xs(xs) {}
 
 // The next value into `out`, or false when the generator is finished.
-// It is marked finished while it runs: a fault leaves it so.
+// It is marked finished while it runs: an error leaves it so.
 bool gen::next(snakehead::Int& out)
 {
     const int __snk_resume = state;
@@ -187,10 +188,11 @@ snakehead::Int noisy(snakehead::Int x)
 // L22: def check(x: int) -> int:
 snakehead::Int check(snakehead::Int x)
 {
+    static constexpr snakehead::Function fn_{"check", "comprehensions.py", 22};
+    SNK_FRAME(snakehead::Int);
     if (x > 4) {
         // L24: raise Bad()
-        snakehead::raise(snakehead::make<Bad>());
-        return 0;
+        SNK_RAISE(snakehead::make<Bad>(), 24);
     }
     return x;
 }
@@ -215,6 +217,8 @@ void lambda_closure_79_36::trace_fields(snakehead::Tracer& t) const
 // L45: def main() -> None:
 void main()
 {
+    static constexpr snakehead::Function fn_{"main", "comprehensions.py", 45};
+    SNK_FRAME(void);
     snakehead::stack<Box> box_obj;
     snakehead::list<snakehead::Int> xs{3, 1, 4, 1, 5, 9, 2, 6};
     // L47: print(len([x for x in xs if x > 2]), [x * 2 for x in xs][1:3])
@@ -242,15 +246,13 @@ void main()
         __snk_comp_48_37.append(__snk_v_x_48_37 % 5);
     }
     snakehead::Int tmp_4 = snakehead::list_max(__snk_comp_48_37);
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(48);
     snakehead::list<snakehead::Int> __snk_comp_48_61;
     for (snakehead::Int __snk_v_x_48_61 : xs) {
         __snk_comp_48_61.append(-__snk_v_x_48_61);
     }
     snakehead::Int tmp_5 = snakehead::list_min(__snk_comp_48_61);
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(48);
     snakehead::print(tmp_3, tmp_4, tmp_5);
     // L49: print(sorted(x % 4 for x in xs), sorted({x % 3 for x in xs}))
     snakehead::list<snakehead::Int> __snk_comp_49_16;
@@ -454,13 +456,13 @@ void main()
     snakehead::list<snakehead::Int> ws{3, 1, 4, 1, 5};
     snakehead::try_(
         [&] {
+            SNK_FRAME(void);
             // L72: print(len([check(x) for x in ws]))
             snakehead::list<snakehead::Int> __snk_comp_72_18;
             for (snakehead::Int __snk_v_x_72_18 : ws) {
                 // L72: [check(x) for x in ws]))
                 snakehead::Int check_1 = ::comprehensions::check(__snk_v_x_72_18);
-                if (snakehead::raised())
-                    return;
+                SNK_CHECK(72);
                 __snk_comp_72_18.append(check_1);
             }
             snakehead::print(snakehead::len(__snk_comp_72_18));
@@ -471,13 +473,13 @@ void main()
     snakehead::onward_if_raised();
     snakehead::try_(
         [&] {
+            SNK_FRAME(void);
             // L76: print(any(check(x) > 3 for x in ws))
             bool __snk_comp_76_14 = false;
             for (snakehead::Int __snk_v_x_76_14 : ws) {
                 // L76: any(check(x) > 3 for x in ws))
                 snakehead::Int check_2 = ::comprehensions::check(__snk_v_x_76_14);
-                if (snakehead::raised())
-                    return;
+                SNK_CHECK(76);
                 if (check_2 > 3) {
                     __snk_comp_76_14 = true;
                     break;

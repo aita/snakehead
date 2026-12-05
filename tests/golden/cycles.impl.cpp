@@ -10,6 +10,10 @@
 // (ping, pong: each may raise what the other raises, in the order found), a method calling
 // itself (Counter.down), a constructor on a cycle (Chain.__init__), and callers of recursive
 // functions that are on no cycle themselves (caller, twice).
+module;
+
+#include "snakehead/check.hpp"
+
 module cycles;
 
 import snakehead;
@@ -80,6 +84,8 @@ void Counter::init_()
 // L46: def down(self, n: int) -> int:
 snakehead::Int Counter::down(snakehead::Int n)
 {
+    static constexpr snakehead::Function fn_{"down", "cycles.py", 46};
+    SNK_FRAME(snakehead::Int);
     snakehead::recursion_guard depth;
     calls += 1;
     if (n == 0) {
@@ -87,8 +93,7 @@ snakehead::Int Counter::down(snakehead::Int n)
     }
     // L50: return self.down(n - 1) + 1
     snakehead::Int down_1 = down(n - 1);
-    if (snakehead::raised())
-        return 0;
+    SNK_CHECK(50);
     return down_1 + 1;
 }
 
@@ -107,14 +112,15 @@ const snakehead::Descriptor Counter::descriptor{"Counter", nullptr, &Counter::gc
 // L54: def __init__(self, n: int) -> None:
 void Chain::init_(snakehead::Int n)
 {
+    static constexpr snakehead::Function fn_{"__init__", "cycles.py", 54};
+    SNK_FRAME(void);
     snakehead::recursion_guard depth;
     this->n = n;
     next = nullptr;
     if (n > 0) {
         // L58: self.next = Chain(n - 1)
         Chain* chain_1 = snakehead::init(snakehead::make<Chain>(), n - 1);
-        if (snakehead::raised())
-            return;
+        SNK_CHECK(58);
         next = chain_1;
     }
 }
@@ -122,6 +128,8 @@ void Chain::init_(snakehead::Int n)
 // L60: def length(self) -> int:
 snakehead::Int Chain::length()
 {
+    static constexpr snakehead::Function fn_{"length", "cycles.py", 60};
+    SNK_FRAME(snakehead::Int);
     snakehead::recursion_guard depth;
     Chain* nxt = next;
     // L62: return 1 if nxt is None else 1 + nxt.length()
@@ -130,8 +138,7 @@ snakehead::Int Chain::length()
         value_1 = snakehead::Int(1);
     } else {
         snakehead::Int length_1 = nxt->length();
-        if (snakehead::raised())
-            return 0;
+        SNK_CHECK(62);
         value_1 = 1 + length_1;
     }
     return value_1;
@@ -154,10 +161,11 @@ const snakehead::Descriptor Chain::descriptor{"Chain", nullptr, &Chain::gc_type,
 snakehead::Int ping(snakehead::Int n)
 {
     snakehead::recursion_guard depth;
+    static constexpr snakehead::Function fn_{"ping", "cycles.py", 24};
+    SNK_FRAME(snakehead::Int);
     if (n == 1) {
         // L26: raise Other()
-        snakehead::raise(snakehead::make<Other>());
-        return 0;
+        SNK_RAISE(snakehead::make<Other>(), 26);
     }
     if (n <= 0) {
         return 0;
@@ -169,34 +177,36 @@ snakehead::Int ping(snakehead::Int n)
 snakehead::Int pong(snakehead::Int n)
 {
     snakehead::recursion_guard depth;
+    static constexpr snakehead::Function fn_{"pong", "cycles.py", 32};
+    SNK_FRAME(snakehead::Int);
     if (n == 7) {
         // L34: raise Bad()
-        snakehead::raise(snakehead::make<::walker::Bad>());
-        return 0;
+        SNK_RAISE(snakehead::make<::walker::Bad>(), 34);
     }
     // L35: return ping(n - 1) + countdown(n)
     snakehead::Int ping_1 = ::cycles::ping(n - 1);
-    if (snakehead::raised())
-        return 0;
+    SNK_CHECK(35);
     snakehead::Int countdown_1 = ::walker::countdown(n);
-    if (snakehead::raised())
-        return 0;
+    SNK_CHECK(35);
     return ping_1 + countdown_1;
 }
 
 // L38: def caller(n: int) -> int:
 snakehead::Int caller(snakehead::Int n)
 {
+    static constexpr snakehead::Function fn_{"caller", "cycles.py", 38};
+    SNK_FRAME(snakehead::Int);
     // L39: return ping(n) + twice(n)
     snakehead::Int ping_1 = ::cycles::ping(n);
-    if (snakehead::raised())
-        return 0;
+    SNK_CHECK(39);
     return ping_1 + ::walker::twice(n);
 }
 
 // L65: def main() -> None:
 void main()
 {
+    static constexpr snakehead::Function fn_{"main", "cycles.py", 65};
+    SNK_FRAME(void);
     snakehead::stack<Deep> deep_obj;
     snakehead::stack<Shallow> shallow_obj;
     snakehead::stack<::walker::Node> node_obj;
@@ -204,30 +214,25 @@ void main()
     snakehead::stack<Chain> chain_obj;
     // L66: print(walk(Deep(1), 0), walk(Shallow(2), 0), walk(Node(3), 0))
     snakehead::Int walk_1 = ::walker::walk(snakehead::init(deep_obj.make(), 1), 0);
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(66);
     snakehead::Int walk_2 = ::walker::walk(snakehead::init(shallow_obj.make(), 2), 0);
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(66);
     snakehead::Int walk_3 = ::walker::walk(snakehead::init(node_obj.make(), 3), 0);
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(66);
     snakehead::print(walk_1, walk_2, walk_3);
     // L67: print(caller(4))
     snakehead::Int caller_1 = ::cycles::caller(4);
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(67);
     snakehead::print(caller_1);
     for (snakehead::Int n : snakehead::list<snakehead::Int>{1, 8, -1}) {
         snakehead::try_(
             [&] {
+                SNK_FRAME(void);
                 // L70: print(ping(n), countdown(n))
                 snakehead::Int ping_1 = ::cycles::ping(n);
-                if (snakehead::raised())
-                    return;
+                SNK_CHECK(70);
                 snakehead::Int countdown_1 = ::walker::countdown(n);
-                if (snakehead::raised())
-                    return;
+                SNK_CHECK(70);
                 snakehead::print(ping_1, countdown_1);
             },
             snakehead::except<Other>([&](Other*) {
@@ -236,22 +241,18 @@ void main()
             snakehead::except<::walker::Bad>([&](::walker::Bad*) {
                 snakehead::print("bad", n);
             }));
-        if (snakehead::raised())
-            return;
+        SNK_PASS
     }
     Counter* c = snakehead::init(counter_obj.make());
     // L76: print(c.down(5), c.calls)
     snakehead::Int down_1 = c->down(5);
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(76);
     snakehead::print(down_1, c->calls);
     // L77: print(Chain(4).length())
     Chain* chain_1 = snakehead::init(chain_obj.make(), 4);
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(77);
     snakehead::Int length_1 = chain_1->length();
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(77);
     snakehead::print(length_1);
 }
 

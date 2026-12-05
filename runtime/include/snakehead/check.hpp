@@ -26,14 +26,15 @@
     } while (0)
 
 // Once at the top of a user function's body (or of a guard's lambda in one) that has a test,
-// after its fn_; T is what a failed test returns (void for a lambda).
-#define SNK_FRAME(T)                                                                               \
-    using snk_ret_ = T;                                                                            \
+// after its fn_; the argument is what a failed test returns (void for a lambda): a type, whose
+// template arguments may hold commas, hence `...`.
+#define SNK_FRAME(...)                                                                             \
+    using snk_ret_ = __VA_ARGS__;                                                                  \
     [[maybe_unused]] static constexpr const snakehead::Function* snk_fn_ = &fn_
 
 // The same in a module of stdlib/ and in runtime code, which have no fn_ and add no entries.
-#define SNK_LIB_FRAME(T)                                                                           \
-    using snk_ret_ = T;                                                                            \
+#define SNK_LIB_FRAME(...)                                                                         \
+    using snk_ret_ = __VA_ARGS__;                                                                  \
     [[maybe_unused]] static constexpr const snakehead::Function* snk_fn_ = nullptr
 
 // Right under SNK_FRAME in a function that counts its depth.
@@ -62,7 +63,8 @@
     if (snakehead::raised()) [[unlikely]]                                                          \
         return snk_ret_();
 
-// raise X, raise X from Y: after the object is made.
+// raise X, raise X from Y: after the object is made. The lowering puts an object whose text has a
+// comma outside brackets (a template's arguments) in parentheses.
 #define SNK_RAISE(object, line)                                                                    \
     do {                                                                                           \
         snakehead::raise(object);                                                                  \

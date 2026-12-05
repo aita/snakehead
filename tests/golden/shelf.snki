@@ -10,4 +10,4 @@ def nested(n: int) -> int: not realtime; escapes n
 def main() -> None: may raise ValueError, OverflowError, KeyError; not realtime
 def $init() -> None: may raise ValueError; realtime
 def $start() -> None: may raise ValueError, OverflowError, KeyError; not realtime
-cpp-interface 3e413ba523c52176ae9f292859fb6e55
+cpp-interface 31a632ea4bcee1b2b48291600f244edb

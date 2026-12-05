@@ -10,6 +10,10 @@
 // names, answered statically or from the descriptor. Dataclasses deriving across modules
 // (their repr names the object's own class, without its module; == compares classes first), a
 // ClassVar as an attribute, and a NamedTuple's type.
+module;
+
+#include "snakehead/check.hpp"
+
 export module kinds;
 
 import snakehead;

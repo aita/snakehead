@@ -10,6 +10,7 @@
 module;
 
 #include <cstdint>
+#include "snakehead/check.hpp"
 
 module fixed_u64;
 
@@ -64,6 +65,8 @@ void bump(Counter* c, snakehead::Int n)
 // L23: def main() -> None:
 void main()
 {
+    static constexpr snakehead::Function fn_{"main", "fixed_u64.py", 23};
+    SNK_FRAME(void);
     snakehead::stack<Counter> counter_obj;
     Counter* c = snakehead::init(counter_obj.make(), static_cast<std::uint64_t>(5),
                                  static_cast<std::uint64_t>(0));
@@ -73,8 +76,7 @@ void main()
     std::uint64_t tmp_1 = c->hits;
     std::uint64_t tmp_2 = c->misses;
     snakehead::Int total_1 = ::fixed_u64::total(c);
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(27);
     snakehead::print(tmp_1, tmp_2, total_1, c->str_());
     std::uint64_t big = static_cast<std::uint64_t>(9223372036854775807);
     snakehead::print(big, snakehead::fixed_sub<std::uint64_t>(big, static_cast<std::uint64_t>(1)));

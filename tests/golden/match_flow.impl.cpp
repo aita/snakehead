@@ -119,7 +119,7 @@ const snakehead::Descriptor Machine::descriptor{"Machine", nullptr, &Machine::gc
 tokens::tokens(snakehead::list<snakehead::str> words) : words(words) {}
 
 // The next value into `out`, or false when the generator is finished.
-// It is marked finished while it runs: a fault leaves it so.
+// It is marked finished while it runs: an error leaves it so.
 bool tokens::next(snakehead::str& out)
 {
     const int __snk_resume = state;

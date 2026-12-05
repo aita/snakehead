@@ -9,6 +9,10 @@
 // a try or its clauses, and loops over a generator whose try/finally has a yield, inside
 // another generator. Each is left normally, by an exception caught around it, by a loop
 // leaving it early (which closes it), and by an exception raised inside.
+module;
+
+#include "snakehead/check.hpp"
+
 module generator_regions;
 
 import snakehead;
@@ -124,7 +128,7 @@ bool nested::body_1(snakehead::Int& out)
     return false;
 }
 
-// L42: finally: (when a fault unwinds the try)
+// L42: finally: (when a jump unwinds the try)
 void nested::finally_1()
 {
     snakehead::print("outer finally");
@@ -160,14 +164,14 @@ bool nested::body_2(snakehead::Int& out)
     return false;
 }
 
-// L44: finally: (when a fault unwinds the try)
+// L44: finally: (when a jump unwinds the try)
 void nested::finally_2()
 {
     snakehead::print("inner finally");
 }
 
 // The next value into `out`, or false when the generator is finished.
-// It is marked finished while it runs: a fault leaves it so.
+// It is marked finished while it runs: an error leaves it so.
 bool nested::next(snakehead::Int& out)
 {
     const int __snk_resume = state;
@@ -236,7 +240,7 @@ bool nested_except::body_1(snakehead::Int& out)
     return false;
 }
 
-// L55: finally: (when a fault unwinds the try)
+// L55: finally: (when a jump unwinds the try)
 void nested_except::finally_1()
 {
     snakehead::print("finally");
@@ -303,7 +307,7 @@ bool nested_except::body_3(snakehead::Int& out)
 }
 
 // The next value into `out`, or false when the generator is finished.
-// It is marked finished while it runs: a fault leaves it so.
+// It is marked finished while it runs: an error leaves it so.
 bool nested_except::next(snakehead::Int& out)
 {
     const int __snk_resume = state;
@@ -425,7 +429,7 @@ bool scoped::body_2(snakehead::Int& out)
 }
 
 // The next value into `out`, or false when the generator is finished.
-// It is marked finished while it runs: a fault leaves it so.
+// It is marked finished while it runs: an error leaves it so.
 bool scoped::next(snakehead::Int& out)
 {
     const int __snk_resume = state;
@@ -526,11 +530,11 @@ bool in_clauses::body_1(snakehead::str& out)
     return false;
 }
 
-// L81: finally: (when a fault unwinds the try, without suspending at its yields)
+// L81: finally: (when a jump unwinds the try, without suspending at its yields)
 void in_clauses::finally_1()
 {
     // L89: yield "finally"
-    // (a fault is unwinding: not suspended here)
+    // (a jump is unwinding: not suspended here)
     snakehead::print("finally done");
 }
 
@@ -550,7 +554,7 @@ bool in_clauses::body_2(snakehead::str& out)
 }
 
 // The next value into `out`, or false when the generator is finished.
-// It is marked finished while it runs: a fault leaves it so.
+// It is marked finished while it runs: an error leaves it so.
 bool in_clauses::next(snakehead::str& out)
 {
     const int __snk_resume = state;
@@ -636,16 +640,16 @@ bool raising_finally::body_1(snakehead::Int& out)
     return false;
 }
 
-// L95: finally: (when a fault unwinds the try, without suspending at its yields)
+// L95: finally: (when a jump unwinds the try, without suspending at its yields)
 void raising_finally::finally_1()
 {
     // L98: yield 50
-    // (a fault is unwinding: not suspended here)
+    // (a jump is unwinding: not suspended here)
     snakehead::print("finally after yield");
 }
 
 // The next value into `out`, or false when the generator is finished.
-// It is marked finished while it runs: a fault leaves it so.
+// It is marked finished while it runs: an error leaves it so.
 bool raising_finally::next(snakehead::Int& out)
 {
     const int __snk_resume = state;
@@ -727,7 +731,7 @@ bool broad::body_1(snakehead::Int& out)
 }
 
 // The next value into `out`, or false when the generator is finished.
-// It is marked finished while it runs: a fault leaves it so.
+// It is marked finished while it runs: an error leaves it so.
 bool broad::next(snakehead::Int& out)
 {
     const int __snk_resume = state;
@@ -807,14 +811,14 @@ bool jumps::body_1(snakehead::Int& out)
     return false;
 }
 
-// L114: finally: (when a fault unwinds the try)
+// L114: finally: (when a jump unwinds the try)
 void jumps::finally_1()
 {
     snakehead::print("leaving", x);
 }
 
 // The next value into `out`, or false when the generator is finished.
-// It is marked finished while it runs: a fault leaves it so.
+// It is marked finished while it runs: an error leaves it so.
 bool jumps::next(snakehead::Int& out)
 {
     const int __snk_resume = state;
@@ -910,7 +914,7 @@ bool clause_jumps::body_1(snakehead::Int& out)
 }
 
 // The next value into `out`, or false when the generator is finished.
-// It is marked finished while it runs: a fault leaves it so.
+// It is marked finished while it runs: an error leaves it so.
 bool clause_jumps::next(snakehead::Int& out)
 {
     const int __snk_resume = state;
@@ -1021,7 +1025,7 @@ bool with_jumps::body_1(snakehead::Int& out)
 }
 
 // The next value into `out`, or false when the generator is finished.
-// It is marked finished while it runs: a fault leaves it so.
+// It is marked finished while it runs: an error leaves it so.
 bool with_jumps::next(snakehead::Int& out)
 {
     const int __snk_resume = state;
@@ -1126,14 +1130,14 @@ bool inner::body_1(snakehead::Int& out)
     return false;
 }
 
-// L155: finally: (when a fault unwinds the try)
+// L155: finally: (when a jump unwinds the try)
 void inner::finally_1()
 {
     snakehead::print("close", name);
 }
 
 // The next value into `out`, or false when the generator is finished.
-// It is marked finished while it runs: a fault leaves it so.
+// It is marked finished while it runs: an error leaves it so.
 bool inner::next(snakehead::Int& out)
 {
     const int __snk_resume = state;
@@ -1218,7 +1222,7 @@ bool outer::body_2(snakehead::Int& out)
     return false;
 }
 
-// L168: finally: (when a fault unwinds the try)
+// L168: finally: (when a jump unwinds the try)
 void outer::finally_2()
 {
     snakehead::print("outer finally");
@@ -1247,7 +1251,7 @@ bool outer::body_3(snakehead::Int& out)
 }
 
 // The next value into `out`, or false when the generator is finished.
-// It is marked finished while it runs: a fault leaves it so.
+// It is marked finished while it runs: an error leaves it so.
 bool outer::next(snakehead::Int& out)
 {
     const int __snk_resume = state;
@@ -1303,7 +1307,7 @@ const snakehead::Descriptor outer::descriptor{"outer", nullptr, &outer::gc_type,
 drain::drain() {}
 
 // The next value into `out`, or false when the generator is finished.
-// It is marked finished while it runs: a fault leaves it so.
+// It is marked finished while it runs: an error leaves it so.
 bool drain::next(snakehead::Int& out)
 {
     const int __snk_resume = state;
@@ -1407,7 +1411,7 @@ bool deep::body_1(snakehead::Int& out)
 }
 
 // The next value into `out`, or false when the generator is finished.
-// It is marked finished while it runs: a fault leaves it so.
+// It is marked finished while it runs: an error leaves it so.
 bool deep::next(snakehead::Int& out)
 {
     const int __snk_resume = state;
@@ -1446,10 +1450,11 @@ const snakehead::Descriptor deep::descriptor{"deep", nullptr, &deep::gc_type, nu
 // L35: def check(x: int) -> int:
 snakehead::Int check(snakehead::Int x)
 {
+    static constexpr snakehead::Function fn_{"check", "generator_regions.py", 35};
+    SNK_FRAME(snakehead::Int);
     if (x < 0) {
         // L37: raise Stop(x)
-        snakehead::raise(snakehead::init(snakehead::make<Stop>(), x));
-        return 0;
+        SNK_RAISE(snakehead::init(snakehead::make<Stop>(), x), 37);
     }
     return x;
 }
@@ -1457,52 +1462,58 @@ snakehead::Int check(snakehead::Int x)
 // L193: def main() -> None:
 void main()
 {
+    static constexpr snakehead::Function fn_{"main", "generator_regions.py", 193};
+    SNK_FRAME(void);
     snakehead::Int n;
     ::generator_regions::nested* nested_1 = snakehead::make<::generator_regions::nested>(snakehead::list<snakehead::Int>{5,
                                                                                                                          6});
     snakehead::try_(
         [&] {
+            SNK_FRAME(void);
             while (nested_1->next(n)) {
                 snakehead::print("nested", n);
             }
+            SNK_CHECK(194);
         },
         snakehead::finally([&] {
             snakehead::close_generator(nested_1);
         }));
-    if (snakehead::raised())
-        return;
+    SNK_PASS
     ::generator_regions::nested* nested_2 = snakehead::make<::generator_regions::nested>(snakehead::list<snakehead::Int>{5,
                                                                                                                          6});
     snakehead::try_(
         [&] {
+            SNK_FRAME(void);
             while (nested_2->next(n)) {
                 snakehead::print("nested", n);
                 if (n == 5) {
                     break;
                 }
             }
+            SNK_CHECK(196);
         },
         snakehead::finally([&] {
             snakehead::close_generator(nested_2);
         }));
-    if (snakehead::raised())
-        return;
+    SNK_PASS
     snakehead::try_(
         [&] {
+            SNK_FRAME(void);
             ::generator_regions::nested* nested_3 = snakehead::make<::generator_regions::nested>(snakehead::list<snakehead::Int>{7,
                                                                                                                                  -1,
                                                                                                                                  8});
             snakehead::try_(
                 [&] {
+                    SNK_FRAME(void);
                     while (nested_3->next(n)) {
                         snakehead::print("nested", n);
                     }
+                    SNK_CHECK(201);
                 },
                 snakehead::finally([&] {
                     snakehead::close_generator(nested_3);
                 }));
-            if (snakehead::raised())
-                return;
+            SNK_PASS
         },
         snakehead::except<Stop>([&](Stop* e) {
             snakehead::print("stopped", e->code);
@@ -1551,43 +1562,47 @@ void main()
                                                                                          false);
     snakehead::try_(
         [&] {
+            SNK_FRAME(void);
             while (scoped_1->next(n)) {
                 snakehead::print("scoped", n);
             }
+            SNK_CHECK(214);
         },
         snakehead::finally([&] {
             snakehead::close_generator(scoped_1);
         }));
-    if (snakehead::raised())
-        return;
+    SNK_PASS
     ::generator_regions::scoped* scoped_2 = snakehead::make<::generator_regions::scoped>(snakehead::list<snakehead::Int>{1, -3, 2},
                                                                                          true);
     snakehead::try_(
         [&] {
+            SNK_FRAME(void);
             while (scoped_2->next(n)) {
                 snakehead::print("scoped", n);
             }
+            SNK_CHECK(216);
         },
         snakehead::finally([&] {
             snakehead::close_generator(scoped_2);
         }));
-    if (snakehead::raised())
-        return;
+    SNK_PASS
     snakehead::try_(
         [&] {
+            SNK_FRAME(void);
             ::generator_regions::scoped* scoped_3 = snakehead::make<::generator_regions::scoped>(snakehead::list<snakehead::Int>{1, -4},
                                                                                                  false);
             snakehead::try_(
                 [&] {
+                    SNK_FRAME(void);
                     while (scoped_3->next(n)) {
                         snakehead::print("scoped", n);
                     }
+                    SNK_CHECK(219);
                 },
                 snakehead::finally([&] {
                     snakehead::close_generator(scoped_3);
                 }));
-            if (snakehead::raised())
-                return;
+            SNK_PASS
         },
         snakehead::except<Stop>([&](Stop* e) {
             snakehead::print("scoped stopped", e->code);
@@ -1597,32 +1612,34 @@ void main()
                                                                                          false);
     snakehead::try_(
         [&] {
+            SNK_FRAME(void);
             while (scoped_4->next(n)) {
                 snakehead::print("scoped", n);
                 if (n == 100) {
                     break;
                 }
             }
+            SNK_CHECK(223);
         },
         snakehead::finally([&] {
             snakehead::close_generator(scoped_4);
         }));
-    if (snakehead::raised())
-        return;
+    SNK_PASS
     ::generator_regions::scoped* scoped_5 = snakehead::make<::generator_regions::scoped>(snakehead::list<snakehead::Int>{1, 2},
                                                                                          false);
     snakehead::try_(
         [&] {
+            SNK_FRAME(void);
             while (scoped_5->next(n)) {
                 snakehead::print("scoped", n);
                 break;
             }
+            SNK_CHECK(227);
         },
         snakehead::finally([&] {
             snakehead::close_generator(scoped_5);
         }));
-    if (snakehead::raised())
-        return;
+    SNK_PASS
     snakehead::str s;
     ::generator_regions::in_clauses* in_clauses_1 = snakehead::make<::generator_regions::in_clauses>(4);
     snakehead::try_(
@@ -1676,19 +1693,21 @@ void main()
     snakehead::onward_if_raised();
     snakehead::try_(
         [&] {
+            SNK_FRAME(void);
             snakehead::Int r;
             ::generator_regions::raising_finally* raising_finally_1 = snakehead::make<::generator_regions::raising_finally>(-6);
             snakehead::try_(
                 [&] {
+                    SNK_FRAME(void);
                     while (raising_finally_1->next(r)) {
                         snakehead::print("raising_finally", r);
                     }
+                    SNK_CHECK(245);
                 },
                 snakehead::finally([&] {
                     snakehead::close_generator(raising_finally_1);
                 }));
-            if (snakehead::raised())
-                return;
+            SNK_PASS
         },
         snakehead::except<Stop>([&](Stop* e) {
             snakehead::print("raising_finally stopped", e->code);
@@ -1698,28 +1717,30 @@ void main()
     ::generator_regions::broad* broad_1 = snakehead::make<::generator_regions::broad>();
     snakehead::try_(
         [&] {
+            SNK_FRAME(void);
             while (broad_1->next(b)) {
                 snakehead::print("broad", b);
             }
+            SNK_CHECK(250);
         },
         snakehead::finally([&] {
             snakehead::close_generator(broad_1);
         }));
-    if (snakehead::raised())
-        return;
+    SNK_PASS
     ::generator_regions::broad* broad_2 = snakehead::make<::generator_regions::broad>();
     snakehead::try_(
         [&] {
+            SNK_FRAME(void);
             while (broad_2->next(b)) {
                 snakehead::print("broad", b);
                 break;
             }
+            SNK_CHECK(252);
         },
         snakehead::finally([&] {
             snakehead::close_generator(broad_2);
         }));
-    if (snakehead::raised())
-        return;
+    SNK_PASS
     snakehead::Int j;
     ::generator_regions::jumps* jumps_1 = snakehead::make<::generator_regions::jumps>(snakehead::list<snakehead::Int>{1,
                                                                                                                       0,

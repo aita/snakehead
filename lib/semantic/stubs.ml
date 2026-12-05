@@ -125,7 +125,7 @@ let read ~(signature : loc:A.loc -> menv -> A.funcdef -> is_method:bool -> signa
                   bad st "%s.%s: a host property's setter is not virtual and does not re-enter script code" c.cname n;
                 let cpp = cpp_name st.sloc f.decorators in
                 let setter = { mname = last_part cpp; mcls = cls; msig; mbody = []; mloc = st.sloc; mdoc = None; mast = f;
-                               mraises = []; mfaults = true; mvirtual = false; moverrides = []; mrealtime = None;
+                               mraises = []; mfails = true; mvirtual = false; moverrides = []; mrealtime = None;
                                munsafe = None;
                                mhost = Some { cpp; reenters = false; allocates = has_decorator "allocates" f.decorators } } in
                 let gcpp = (Option.get getter.mhost).cpp in
@@ -159,7 +159,7 @@ let read ~(signature : loc:A.loc -> menv -> A.funcdef -> is_method:bool -> signa
                       Hashtbl.replace host_no_override (Option.get cls.chost ^ "::" ^ f.fname) why
                     | _ -> ()) f.decorators;
                 cls.methods <- cls.methods @ [ { mname = f.fname; mcls = cls; msig; mbody = []; mloc = st.sloc; mdoc = None;
-                                                 mast = f; mraises = []; mfaults = true;
+                                                 mast = f; mraises = []; mfails = true;
                                                  mvirtual = has_decorator "virtual" f.decorators; moverrides = [];
                                                  mrealtime = None; munsafe = None; mhost } ])
             | A.AnnAssign ({ desc = A.Name n; _ }, ann, None, _) -> (
@@ -182,7 +182,7 @@ let read ~(signature : loc:A.loc -> menv -> A.funcdef -> is_method:bool -> signa
           let ext = { cpp = cpp_name s.sloc f.decorators; reenters = has_decorator "reenters" f.decorators;
                       allocates = has_decorator "allocates" f.decorators } in
           Hashtbl.replace globals f.fname
-            (GFunc (make_func ~faults:true ~extern:ext ~fmod:"" ~name:f.fname ~fsig ~floc:s.sloc f)))
+            (GFunc (make_func ~fails:true ~extern:ext ~fmod:"" ~name:f.fname ~fsig ~floc:s.sloc f)))
       | A.AnnAssign ({ desc = A.Name n; _ }, ann, None, _) when annotated_cpp ann <> None -> (
         (* a module variable of the host (`keyboard: Annotated[Keyboard, cpp("ns::keyboard")]`):
            the C++ variable itself wherever a script names it *)

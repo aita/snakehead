@@ -13,6 +13,7 @@ module;
 #include <type_traits>
 #include <utility>
 #include <variant>
+#include "snakehead/check.hpp"
 
 module decided;
 
@@ -106,22 +107,23 @@ snakehead::Int Box::refill()
 // L54: def guarded(self, fail: bool) -> int:
 snakehead::Int Box::guarded(bool fail)
 {
+    static constexpr snakehead::Function fn_{"guarded", "decided.py", 54};
+    SNK_FRAME(snakehead::Int);
     snakehead::Int n;
     snakehead::try_(
         [&] {
+            SNK_FRAME(void);
             leaf = snakehead::init(snakehead::make<Leaf>(), 4);
             // L57: n = self.leaf.v + step(fail)
             snakehead::Int tmp_1 = snakehead::not_none(leaf)->v;
             snakehead::Int step_1 = ::decided::step(fail);
-            if (snakehead::raised())
-                return;
+            SNK_CHECK(57);
             n = tmp_1 + step_1;
         },
         snakehead::except<Oops>([&](Oops*) {
             n = -1;
         }));
-    if (snakehead::raised())
-        return 0;
+    SNK_PASS
     return n;
 }
 
@@ -272,10 +274,11 @@ const snakehead::Descriptor Holder::descriptor{"Holder", nullptr, &Holder::gc_ty
 // L15: def step(fail: bool) -> int:
 snakehead::Int step(bool fail)
 {
+    static constexpr snakehead::Function fn_{"step", "decided.py", 15};
+    SNK_FRAME(snakehead::Int);
     if (fail) {
         // L17: raise Oops()
-        snakehead::raise(snakehead::make<Oops>());
-        return 0;
+        SNK_RAISE(snakehead::make<Oops>(), 17);
     }
     return 1;
 }
@@ -307,41 +310,34 @@ snakehead::str tested_again(Box* b, std::variant<snakehead::Int, std::monostate>
 // L82: def assigned_fields() -> None:
 void assigned_fields()
 {
+    static constexpr snakehead::Function fn_{"assigned_fields", "decided.py", 82};
+    SNK_FRAME(void);
     Box* b = snakehead::init(snakehead::make<Box>());
     // L84: print(b.fill(3), b.fill(2), b.kids)
     snakehead::Int fill_1 = b->fill(3);
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(84);
     snakehead::Int fill_2 = b->fill(2);
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(84);
     snakehead::print(fill_1, fill_2, union_text_(b->kids));
     // L85: print(b.pick(True), b.pick(False), b.val)
     snakehead::str pick_1 = b->pick(true);
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(85);
     snakehead::str pick_2 = b->pick(false);
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(85);
     snakehead::print(pick_1, pick_2, union_text_(b->val));
     // L86: print(b.refill(), b.guarded(False), b.guarded(True))
     snakehead::Int refill_1 = b->refill();
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(86);
     snakehead::Int guarded_1 = b->guarded(false);
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(86);
     snakehead::Int guarded_2 = b->guarded(true);
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(86);
     snakehead::print(refill_1, guarded_1, guarded_2);
     // L87: print(link(b, Box()), link(b, b))
     snakehead::Int link_1 = ::decided::link(b, snakehead::init(snakehead::make<Box>()));
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(87);
     snakehead::Int link_2 = ::decided::link(b, b);
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(87);
     snakehead::print(link_1, link_2);
     // L88: print(tested_again(b, 1, 2), tested_again(b, None, "x"))
     snakehead::str tested_again_1 = ::decided::tested_again(b, std::variant<snakehead::Int,
@@ -368,6 +364,8 @@ void lambda_closure_104_53::trace_fields(snakehead::Tracer&) const {}
 // L91: def sorted_without_key() -> None:
 void sorted_without_key()
 {
+    static constexpr snakehead::Function fn_{"sorted_without_key", "decided.py", 91};
+    SNK_FRAME(void);
     snakehead::list<std::pair<snakehead::Int, snakehead::str>> xs{std::pair<snakehead::Int,
                                                                   snakehead::str>{3, "c"},
                                                                   std::pair<snakehead::Int,
@@ -384,11 +382,9 @@ void sorted_without_key()
     snakehead::print(snakehead::sorted(xs, true));
     // L96: print(min(xs), max(xs))
     std::pair<snakehead::Int, snakehead::str> tmp_1 = snakehead::list_min(xs);
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(96);
     std::pair<snakehead::Int, snakehead::str> tmp_2 = snakehead::list_max(xs);
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(96);
     snakehead::print(tmp_1, tmp_2);
     xs.sort(false);
     snakehead::print(xs);
@@ -416,8 +412,7 @@ void sorted_without_key()
     snakehead::list<std::pair<snakehead::Int, snakehead::Int>> tmp_3 = snakehead::sorted_by(__snk_comp_104_17,
                                                                                             lambda_closure_104_53{},
                                                                                             false);
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(104);
     snakehead::list<std::pair<snakehead::Int, snakehead::Int>> __snk_comp_104_74;
     for (std::int64_t __snk_v_n_104_74 = 0; __snk_v_n_104_74 < 7; __snk_v_n_104_74++) {
         __snk_comp_104_74.append(std::pair<snakehead::Int,
@@ -428,8 +423,7 @@ void sorted_without_key()
     snakehead::list<bool> tmp_4 = snakehead::sorted(snakehead::list<bool>{true, false, true},
                                                     false);
     bool tmp_5 = snakehead::list_min(snakehead::list<bool>{true, false});
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(105);
     snakehead::print(tmp_4, tmp_5);
     snakehead::list<std::pair<snakehead::Int, snakehead::str>> empty;
     snakehead::print(snakehead::sorted(empty, false),
@@ -503,15 +497,14 @@ void empty_branches()
 // L181: def main() -> None:
 void main()
 {
+    static constexpr snakehead::Function fn_{"main", "decided.py", 181};
+    SNK_FRAME(void);
     ::decided::assigned_fields();
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(182);
     ::decided::sorted_without_key();
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(183);
     ::decided::optional_fields_printed();
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(184);
     ::decided::empty_branches();
 }
 

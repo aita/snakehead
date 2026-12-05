@@ -10,6 +10,10 @@
 // the object (type erasure); an attribute of a Protocol is read and written through it. A
 // Protocol value passed on to a template, a Protocol conforming to another, an implementation
 // that raises (caught through the Protocol), and a subclass's override run through one.
+module;
+
+#include "snakehead/check.hpp"
+
 export module protocols;
 
 import snakehead;
@@ -213,11 +217,12 @@ struct Scene : snakehead::Object {
 // L76: def describe(s: Shape) -> str:
 template <Shape_protocol Shape_s> snakehead::str describe(Shape_s s)
 {
+    static constexpr snakehead::Function fn_{"describe", "protocols.py", 76};
+    SNK_FRAME(snakehead::str);
     // L77: return s.name + " " + str(s.area())
     snakehead::str tmp_1 = s->name + " ";
     double area_1 = s->area();
-    if (snakehead::raised())
-        return {};
+    SNK_CHECK(77);
     snakehead::str tmp_2 = snakehead::to_str(area_1);
     return tmp_1 + tmp_2;
 }
@@ -242,13 +247,14 @@ double total(snakehead::list<Shape*> shapes);
 // L97: def safe_area(s: Shape) -> float:
 template <Shape_protocol Shape_s> double safe_area(Shape_s s)
 {
+    static constexpr snakehead::Function fn_{"safe_area", "protocols.py", 97};
     double result = 0.0;
     snakehead::try_(
         [&] {
+            SNK_FRAME(void);
             // L99: return s.area()
             double area_1 = s->area();
-            if (snakehead::raised())
-                return;
+            SNK_CHECK(99);
             result = area_1;
         },
         snakehead::except<TooBig>([&](TooBig*) {

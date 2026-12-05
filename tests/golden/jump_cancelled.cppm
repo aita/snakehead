@@ -11,6 +11,7 @@
 module;
 
 #include <cstdint>
+#include "snakehead/check.hpp"
 
 export module jump_cancelled;
 
@@ -61,11 +62,11 @@ struct gen final : snakehead::Generator<snakehead::Int, snakehead::NoneType, sna
     // L20: try (finally): the body, to its next yield (false when it ends)
     bool body_2(snakehead::Int& out);
 
-    // L20: finally: (when a fault unwinds the try)
+    // L20: finally: (when a jump unwinds the try)
     void finally_2();
 
     // The next value into `out`, or false when the generator is finished.
-    // It is marked finished while it runs: a fault leaves it so.
+    // It is marked finished while it runs: an error leaves it so.
     bool next(snakehead::Int& out) override;
 
     void trace_fields(snakehead::Tracer& t) const;
@@ -90,11 +91,11 @@ struct gen_continue final : snakehead::Generator<snakehead::Int, snakehead::None
     // L33: try (finally): the body, to its next yield (false when it ends)
     bool body_2(snakehead::Int& out);
 
-    // L33: finally: (when a fault unwinds the try)
+    // L33: finally: (when a jump unwinds the try)
     void finally_2();
 
     // The next value into `out`, or false when the generator is finished.
-    // It is marked finished while it runs: a fault leaves it so.
+    // It is marked finished while it runs: an error leaves it so.
     bool next(snakehead::Int& out) override;
 
     void trace_fields(snakehead::Tracer& t) const;
@@ -121,11 +122,11 @@ struct gen_with final : snakehead::Generator<snakehead::Int, snakehead::NoneType
     // L110: try (finally): the body, to its next yield (false when it ends)
     bool body_2(snakehead::Int& out);
 
-    // L110: finally: (when a fault unwinds the try)
+    // L110: finally: (when a jump unwinds the try)
     void finally_2();
 
     // The next value into `out`, or false when the generator is finished.
-    // It is marked finished while it runs: a fault leaves it so.
+    // It is marked finished while it runs: an error leaves it so.
     bool next(snakehead::Int& out) override;
 
     void trace_fields(snakehead::Tracer& t) const;
@@ -152,11 +153,11 @@ struct gen_with_continue final : snakehead::Generator<snakehead::Int, snakehead:
     // L123: try (finally): the body, to its next yield (false when it ends)
     bool body_2(snakehead::Int& out);
 
-    // L123: finally: (when a fault unwinds the try)
+    // L123: finally: (when a jump unwinds the try)
     void finally_2();
 
     // The next value into `out`, or false when the generator is finished.
-    // It is marked finished while it runs: a fault leaves it so.
+    // It is marked finished while it runs: an error leaves it so.
     bool next(snakehead::Int& out) override;
 
     void trace_fields(snakehead::Tracer& t) const;

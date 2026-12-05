@@ -6,6 +6,10 @@
 //
 // Recursion: functions and methods on a cycle of the call graph count their
 // depth (snakehead::recursion_guard), others pay nothing.
+module;
+
+#include "snakehead/check.hpp"
+
 export module recursion;
 
 import snakehead;

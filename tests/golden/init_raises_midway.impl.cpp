@@ -14,6 +14,7 @@ module;
 
 #include <cstdint>
 #include <utility>
+#include "snakehead/check.hpp"
 
 module init_raises_midway;
 
@@ -45,6 +46,8 @@ const snakehead::Descriptor Refused::descriptor{"Refused", &snakehead::Exception
 // L16: def __init__(self, name: str, size: int, seen: list["Part"]) -> None:
 void Part::init_(snakehead::str name, snakehead::Int size, snakehead::list<Part*> seen)
 {
+    static constexpr snakehead::Function fn_{"__init__", "init_raises_midway.py", 16};
+    SNK_FRAME(void);
     this->name = snakehead::shaded(name);
     this->size = 0;
     parts = snakehead::shaded(snakehead::list<snakehead::Int>());
@@ -52,8 +55,7 @@ void Part::init_(snakehead::str name, snakehead::Int size, snakehead::list<Part*
     parts.append(size);
     // L22: self.size = self.check(size)
     snakehead::Int check_1 = check(size);
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(22);
     this->size = check_1;
     this->name = snakehead::shaded(name + "!");
 }
@@ -61,10 +63,11 @@ void Part::init_(snakehead::str name, snakehead::Int size, snakehead::list<Part*
 // L25: def check(self, size: int) -> int:
 snakehead::Int Part::check(snakehead::Int size)
 {
+    static constexpr snakehead::Function fn_{"check", "init_raises_midway.py", 25};
+    SNK_FRAME(snakehead::Int);
     if (size < 0) {
         // L27: raise Refused("negative " + self.name)
-        snakehead::raise(snakehead::init(snakehead::make<Refused>(), "negative " + name));
-        return 0;
+        SNK_RAISE(snakehead::init(snakehead::make<Refused>(), "negative " + name), 27);
     }
     return size;
 }
@@ -86,20 +89,22 @@ const snakehead::Descriptor Part::descriptor{"Part", nullptr, &Part::gc_type, "_
 // L32: def __init__(self, name: str, size: int, seen: list["Part"]) -> None:
 void Strict::init_(snakehead::str name, snakehead::Int size, snakehead::list<Part*> seen)
 {
+    static constexpr snakehead::Function fn_{"__init__", "init_raises_midway.py", 32};
+    SNK_FRAME(void);
     limit = 10;
     Part::init_(name, size, seen);
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(34);
     limit = 20;
 }
 
 // L37: def check(self, size: int) -> int:
 snakehead::Int Strict::check(snakehead::Int size)
 {
+    static constexpr snakehead::Function fn_{"check", "init_raises_midway.py", 37};
+    SNK_FRAME(snakehead::Int);
     if (size > limit) {
         // L39: raise Refused("too big " + self.name)
-        snakehead::raise(snakehead::init(snakehead::make<Refused>(), "too big " + name));
-        return 0;
+        SNK_RAISE(snakehead::init(snakehead::make<Refused>(), "too big " + name), 39);
     }
     return size * 2;
 }
@@ -130,15 +135,17 @@ Part* build(snakehead::str name, snakehead::Int size, snakehead::list<Part*> see
 // L49: def main() -> None:
 void main()
 {
+    static constexpr snakehead::Function fn_{"main", "init_raises_midway.py", 49};
+    SNK_FRAME(void);
     snakehead::list<Part*> seen;
     Part* p;
     for (auto [name, size] : snakehead::list<std::pair<snakehead::str,
          snakehead::Int>>{std::pair<snakehead::str, snakehead::Int>{"a", 1}, std::pair<snakehead::str, snakehead::Int>{"b", -1}, std::pair<snakehead::str, snakehead::Int>{"s1", 3}, std::pair<snakehead::str, snakehead::Int>{"s2", 30}, std::pair<snakehead::str, snakehead::Int>{"c", 2}}) {
         snakehead::try_(
             [&] {
+                SNK_FRAME(void);
                 p = ::init_raises_midway::build(name, size, seen);
-                if (snakehead::raised())
-                    return;
+                SNK_CHECK(53);
                 snakehead::print("made", p->name, p->size, p->parts);
             },
             snakehead::except<Refused>([&](Refused* e) {
@@ -168,10 +175,10 @@ void main()
     for (std::int64_t i = 0; i < 20000; i++) {
         snakehead::try_(
             [&] {
+                SNK_FRAME(void);
                 ::init_raises_midway::build("s" + snakehead::to_str(snakehead::Int(i)),
                                             snakehead::Int(i) % 40, seen);
-                if (snakehead::raised())
-                    return;
+                SNK_CHECK(65);
             },
             snakehead::except<Refused>([&](Refused*) {
                 refused += 1;
@@ -179,8 +186,7 @@ void main()
         snakehead::onward_if_raised();
         if (snakehead::Int(i) % 100 != 0) {
             seen.pop();
-            if (snakehead::raised())
-                return;
+            SNK_CHECK(69);
         }
     }
     // L70: print(len(seen), refused, sum(p.size for p in seen), sum(len(p.parts) for p in seen))

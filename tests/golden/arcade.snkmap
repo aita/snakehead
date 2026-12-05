@@ -16,21 +16,21 @@ file arcade.board.impl.cpp arcade/board.py
 43 18 return sum(self.cells)
 file arcade.rules.cppm arcade/rules.py
 file arcade.rules.impl.cpp arcade/rules.py
-23 14 def walk(b: Board, moves: list[Move]) -> int:
-25 15 row = 0
-26 16 col = 0
-27 17 step = 1
-28 18 for m in moves:
-29 19 if m == Move.RIGHT:
-30 20 col += 1
-32 22 row += 1
-34 23 b.put(row % arcade.SIZE, col % arcade.SIZE, step)
-37 24 step += 1
-39 25 return b.score()
+24 14 def walk(b: Board, moves: list[Move]) -> int:
+28 15 row = 0
+29 16 col = 0
+30 17 step = 1
+31 18 for m in moves:
+32 19 if m == Move.RIGHT:
+33 20 col += 1
+35 22 row += 1
+37 23 b.put(row % arcade.SIZE, col % arcade.SIZE, step)
+39 24 step += 1
+41 25 return b.score()
 file arcade.__snk_u_main.cppm arcade/__main__.py
 file arcade.__snk_u_main.impl.cpp arcade/__main__.py
-19 9 def main() -> None:
-22 10 b = Board()
-24 11 print(rules.walk(b, [Move.RIGHT, Move.DOWN, Move.DOWN, rules.Move.RIGHT]))
-30 12 print(b.get(0, 1), b.get(2, 2), b.score())
-38 13 print(b.get(4, 0))
+23 9 def main() -> None:
+28 10 b = Board()
+30 11 print(rules.walk(b, [Move.RIGHT, Move.DOWN, Move.DOWN, rules.Move.RIGHT]))
+35 12 print(b.get(0, 1), b.get(2, 2), b.score())
+41 13 print(b.get(4, 0))

@@ -3,4 +3,4 @@ module functools (../../stdlib/functools.py)
 imports 
 def reduce[T](function: Callable[[T, T], T], iterable: Iterator[T], initial: T | None) -> T: may raise TypeError, IndexError; not realtime; escapes initial
 def _take[T](it: Iterator[T]) -> list[T]: may raise IndexError; not realtime
-cpp-interface a1ccd118790f66a3cd15d6182a4350c7
+cpp-interface 41f0688dfb3664d3efe6510ac7310cbf

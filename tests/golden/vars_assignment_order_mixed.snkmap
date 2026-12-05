@@ -1,47 +1,47 @@
 snakehead-sourcemap 1
 file vars_assignment_order_mixed.cppm vars_assignment_order_mixed.py
-87 15 class Root:
-125 24 class Mid(Root):
-156 31 class Leaf(Mid):
-190 52 class Slot:
-230 57 class Skips(Slot):
-254 40 def retag(h: HasTag, t: str) -> None:
-256 41 h.tag = t
+88 15 class Root:
+126 24 class Mid(Root):
+157 31 class Leaf(Mid):
+191 52 class Slot:
+231 57 class Skips(Slot):
+255 40 def retag(h: HasTag, t: str) -> None:
+257 41 h.tag = t
 file vars_assignment_order_mixed.impl.cpp vars_assignment_order_mixed.py
-28 16 def __init__(self) -> None:
-30 17 self.tag = "r"
-32 18 self.ping()
-36 20 def ping(self) -> None:
-53 25 def __init__(self, go: bool) -> None:
-55 26 self.mid = 1
-56 27 if go:
-57 28 super().__init__()
-76 32 def __init__(self, go: bool) -> None:
-78 33 super().__init__(go)
-79 34 self.late = 2
-83 36 def ping(self) -> None:
-85 37 self.late = 20
-g 111
-g 119
-143 58 def __init__(self, go: bool) -> None:
-145 59 if go:
-146 60 super().__init__(1, 2)
-164 44 def names(o: Root) -> list[str]:
-166 45 out: list[str] = []
-169 46 for k, v in vars(o).items():
-173 47 out.append(k)
-175 48 return out
-179 63 def main() -> None:
-184 64 a = Leaf(True)
-185 65 b = Leaf(False)
-187 66 print(names(a), names(b), names(Root()))
-197 67 retag(b, "p")
-199 68 print(names(b), b.tag)
+29 16 def __init__(self) -> None:
+31 17 self.tag = "r"
+33 18 self.ping()
+37 20 def ping(self) -> None:
+54 25 def __init__(self, go: bool) -> None:
+56 26 self.mid = 1
+57 27 if go:
+58 28 super().__init__()
+77 32 def __init__(self, go: bool) -> None:
+79 33 super().__init__(go)
+80 34 self.late = 2
+84 36 def ping(self) -> None:
+86 37 self.late = 20
+g 112
+g 120
+144 58 def __init__(self, go: bool) -> None:
+146 59 if go:
+147 60 super().__init__(1, 2)
+165 44 def names(o: Root) -> list[str]:
+169 45 out: list[str] = []
+172 46 for k, v in vars(o).items():
+175 47 out.append(k)
+177 48 return out
+181 63 def main() -> None:
+188 64 a = Leaf(True)
+189 65 b = Leaf(False)
+191 66 print(names(a), names(b), names(Root()))
+198 67 retag(b, "p")
+200 68 print(names(b), b.tag)
 203 69 retag(a, "q")
 205 70 print(names(a), a.tag)
-209 71 s: Slot = Skips(True)
-210 72 t: Slot = Skips(False)
-212 73 print(repr(s), s == Skips(True), hasattr(t, "a"))
-215 74 t.b = 2
-216 75 t.a = 1
-217 76 print(repr(t), s == t)
+208 71 s: Slot = Skips(True)
+209 72 t: Slot = Skips(False)
+211 73 print(repr(s), s == Skips(True), hasattr(t, "a"))
+214 74 t.b = 2
+215 75 t.a = 1
+216 76 print(repr(t), s == t)

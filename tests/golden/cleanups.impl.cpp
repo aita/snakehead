@@ -7,6 +7,10 @@
 // A fault in a cleanup on the way out of another fault: the second replaces the first, which
 // the report names as its context ("During handling of the above exception"), as CPython does.
 // Cleanups that do not fault run as usual first.
+module;
+
+#include "snakehead/check.hpp"
+
 module cleanups;
 
 import snakehead;
@@ -16,22 +20,25 @@ namespace cleanups {
 // L6: def outer(xs: list[int], zero: int) -> None:
 void outer(snakehead::list<snakehead::Int> xs, snakehead::Int zero)
 {
+    static constexpr snakehead::Function fn_{"outer", "cleanups.py", 6};
+    SNK_FRAME(void);
     snakehead::try_(
         [&] {
+            SNK_FRAME(void);
             ::cleanups::inner(xs);
-            if (snakehead::raised())
-                return;
+            SNK_CHECK(8);
         },
         snakehead::finally([&] {
             snakehead::print("outer cleanup", snakehead::floordiv(snakehead::Int(10), zero));
         }));
-    if (snakehead::raised())
-        return;
+    SNK_PASS
 }
 
 // L13: def inner(xs: list[int]) -> None:
 void inner(snakehead::list<snakehead::Int> xs)
 {
+    static constexpr snakehead::Function fn_{"inner", "cleanups.py", 13};
+    SNK_FRAME(void);
     snakehead::try_(
         [&] {
             snakehead::print(xs[5]);
@@ -39,13 +46,14 @@ void inner(snakehead::list<snakehead::Int> xs)
         snakehead::finally([&] {
             snakehead::print("inner cleanup", snakehead::len(xs));
         }));
-    if (snakehead::raised())
-        return;
+    SNK_PASS
 }
 
 // L20: def main() -> None:
 void main()
 {
+    static constexpr snakehead::Function fn_{"main", "cleanups.py", 20};
+    SNK_FRAME(void);
     snakehead::try_(
         [&] {
             snakehead::print("calm", 7);
@@ -55,8 +63,7 @@ void main()
         }));
     snakehead::onward_if_raised();
     ::cleanups::outer(snakehead::list<snakehead::Int>{1, 2}, 0);
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(25);
 }
 
 }  // namespace cleanups

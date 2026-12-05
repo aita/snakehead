@@ -10,6 +10,7 @@ module;
 
 #include <cstdint>
 #include <utility>
+#include "snakehead/check.hpp"
 
 module generic_constrained_ops;
 
@@ -20,32 +21,27 @@ namespace generic_constrained_ops {
 // L31: def main() -> None:
 void main()
 {
+    static constexpr snakehead::Function fn_{"main", "generic_constrained_ops.py", 31};
+    SNK_FRAME(void);
     // L32: print(ratio(7, 2), ratio(7.5, 2.5), ratio(-7, 2))
     double ratio_1 = ::generic_constrained_ops::ratio<snakehead::Int>(7, 2);
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(32);
     double ratio_2 = ::generic_constrained_ops::ratio<double>(7.5, 2.5);
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(32);
     double ratio_3 = ::generic_constrained_ops::ratio<snakehead::Int>(-7, 2);
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(32);
     snakehead::print(ratio_1, ratio_2, ratio_3);
     // L33: print(split(7, 2), split(-7, 2), split(7.5, 2.0), split(-7.5, 2.0))
     std::pair<snakehead::Int, snakehead::Int> split_1 = ::generic_constrained_ops::split<snakehead::Int>(7,
                                                                                                          2);
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(33);
     std::pair<snakehead::Int, snakehead::Int> split_2 = ::generic_constrained_ops::split<snakehead::Int>(-7,
                                                                                                          2);
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(33);
     std::pair<double, double> split_3 = ::generic_constrained_ops::split<double>(7.5, 2.0);
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(33);
     std::pair<double, double> split_4 = ::generic_constrained_ops::split<double>(-7.5, 2.0);
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(33);
     snakehead::print(split_1, split_2, split_3, split_4);
     snakehead::print(::generic_constrained_ops::negated<snakehead::Int>(3),
                      ::generic_constrained_ops::negated<double>(-2.5));
@@ -53,11 +49,9 @@ void main()
     double mean_1 = ::generic_constrained_ops::mean<snakehead::Int>(snakehead::list<snakehead::Int>{1,
                                                                                                     2,
                                                                                                     4});
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(35);
     double mean_2 = ::generic_constrained_ops::mean<double>(snakehead::list<double>{0.5, 1.5});
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(35);
     snakehead::print(mean_1, mean_2);
 }
 

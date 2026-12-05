@@ -10,6 +10,10 @@
 // function self is passed to, a closure capturing self, an implicit dunder call (str()), from a
 // dataclass's __post_init__, and down a chain whose middle class calls super().__init__ late.
 // Also the super().__init__ arguments and initial values the one-phase constructor rejected.
+module;
+
+#include "snakehead/check.hpp"
+
 export module init_dispatch;
 
 import snakehead;

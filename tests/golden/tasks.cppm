@@ -19,6 +19,7 @@
 module;
 
 #include <cstdint>
+#include "snakehead/check.hpp"
 
 export module tasks;
 
@@ -111,7 +112,7 @@ struct nap final : snakehead::Generator<snakehead::Awaitable*, snakehead::NoneTy
     explicit nap(snakehead::Int n);
 
     // The next value into `out`, or false when the generator is finished.
-    // It is marked finished while it runs: a fault leaves it so.
+    // It is marked finished while it runs: an error leaves it so.
     bool next(snakehead::Awaitable*& out) override;
 
     void trace_fields(snakehead::Tracer& t) const;
@@ -134,7 +135,7 @@ struct load_all final : snakehead::Generator<snakehead::Awaitable*, snakehead::N
     explicit load_all(snakehead::list<snakehead::str> names);
 
     // The next value into `out`, or false when the generator is finished.
-    // It is marked finished while it runs: a fault leaves it so.
+    // It is marked finished while it runs: an error leaves it so.
     bool next(snakehead::Awaitable*& out) override;
 
     void trace_fields(snakehead::Tracer& t) const;
@@ -154,7 +155,7 @@ struct child final : snakehead::Generator<snakehead::Awaitable*, snakehead::None
     explicit child(snakehead::str label);
 
     // The next value into `out`, or false when the generator is finished.
-    // It is marked finished while it runs: a fault leaves it so.
+    // It is marked finished while it runs: an error leaves it so.
     bool next(snakehead::Awaitable*& out) override;
 
     void trace_fields(snakehead::Tracer& t) const;
@@ -175,7 +176,7 @@ struct Counter_tick final : snakehead::Generator<snakehead::Awaitable*, snakehea
     Counter_tick(Counter* self, snakehead::Int n);
 
     // The next value into `out`, or false when the generator is finished.
-    // It is marked finished while it runs: a fault leaves it so.
+    // It is marked finished while it runs: an error leaves it so.
     bool next(snakehead::Awaitable*& out) override;
 
     void trace_fields(snakehead::Tracer& t) const;
@@ -208,7 +209,7 @@ struct walker final : snakehead::Generator<snakehead::Awaitable*, snakehead::Non
     bool body_1(snakehead::Awaitable*& out);
 
     // The next value into `out`, or false when the generator is finished.
-    // It is marked finished while it runs: a fault leaves it so.
+    // It is marked finished while it runs: an error leaves it so.
     bool next(snakehead::Awaitable*& out) override;
 
     void trace_fields(snakehead::Tracer& t) const;
@@ -226,7 +227,7 @@ struct failing final : snakehead::Generator<snakehead::Awaitable*, snakehead::No
     explicit failing(snakehead::Int code);
 
     // The next value into `out`, or false when the generator is finished.
-    // It is marked finished while it runs: a fault leaves it so.
+    // It is marked finished while it runs: an error leaves it so.
     bool next(snakehead::Awaitable*& out) override;
 
     void trace_fields(snakehead::Tracer& t) const;
@@ -248,11 +249,11 @@ struct faulting final : snakehead::Generator<snakehead::Awaitable*, snakehead::N
     // L87: try (finally): the body, to its next yield (false when it ends)
     bool body_1(snakehead::Awaitable*& out);
 
-    // L87: finally: (when a fault unwinds the try)
+    // L87: finally: (when a jump unwinds the try)
     void finally_1();
 
     // The next value into `out`, or false when the generator is finished.
-    // It is marked finished while it runs: a fault leaves it so.
+    // It is marked finished while it runs: an error leaves it so.
     bool next(snakehead::Awaitable*& out) override;
 
     void trace_fields(snakehead::Tracer& t) const;
@@ -280,7 +281,7 @@ struct waiter final : snakehead::Generator<snakehead::Awaitable*, snakehead::Non
     bool body_1(snakehead::Awaitable*& out);
 
     // The next value into `out`, or false when the generator is finished.
-    // It is marked finished while it runs: a fault leaves it so.
+    // It is marked finished while it runs: an error leaves it so.
     bool next(snakehead::Awaitable*& out) override;
 
     void trace_fields(snakehead::Tracer& t) const;
@@ -302,11 +303,11 @@ struct sleeper final : snakehead::Generator<snakehead::Awaitable*, snakehead::No
     // L107: try (finally): the body, to its next yield (false when it ends)
     bool body_1(snakehead::Awaitable*& out);
 
-    // L107: finally: (when a fault unwinds the try)
+    // L107: finally: (when a jump unwinds the try)
     void finally_1();
 
     // The next value into `out`, or false when the generator is finished.
-    // It is marked finished while it runs: a fault leaves it so.
+    // It is marked finished while it runs: an error leaves it so.
     bool next(snakehead::Awaitable*& out) override;
 
     void trace_fields(snakehead::Tracer& t) const;
@@ -329,7 +330,7 @@ struct canceller final : snakehead::Generator<snakehead::Awaitable*, snakehead::
     canceller(mockcore::Task* t, snakehead::Int after);
 
     // The next value into `out`, or false when the generator is finished.
-    // It is marked finished while it runs: a fault leaves it so.
+    // It is marked finished while it runs: an error leaves it so.
     bool next(snakehead::Awaitable*& out) override;
 
     void trace_fields(snakehead::Tracer& t) const;
@@ -354,7 +355,7 @@ struct stubborn final : snakehead::Generator<snakehead::Awaitable*, snakehead::N
     bool body_1(snakehead::Awaitable*& out);
 
     // The next value into `out`, or false when the generator is finished.
-    // It is marked finished while it runs: a fault leaves it so.
+    // It is marked finished while it runs: an error leaves it so.
     bool next(snakehead::Awaitable*& out) override;
 
     void trace_fields(snakehead::Tracer& t) const;
@@ -377,7 +378,7 @@ struct bad_fetch final : snakehead::Generator<snakehead::Awaitable*, snakehead::
     bool body_1(snakehead::Awaitable*& out);
 
     // The next value into `out`, or false when the generator is finished.
-    // It is marked finished while it runs: a fault leaves it so.
+    // It is marked finished while it runs: an error leaves it so.
     bool next(snakehead::Awaitable*& out) override;
 
     void trace_fields(snakehead::Tracer& t) const;
@@ -394,7 +395,7 @@ struct quick final : snakehead::Generator<snakehead::Awaitable*, snakehead::None
     explicit quick(snakehead::str label);
 
     // The next value into `out`, or false when the generator is finished.
-    // It is marked finished while it runs: a fault leaves it so.
+    // It is marked finished while it runs: an error leaves it so.
     bool next(snakehead::Awaitable*& out) override;
 
     void trace_fields(snakehead::Tracer& t) const;
@@ -413,7 +414,7 @@ struct spawner final : snakehead::Generator<snakehead::Awaitable*, snakehead::No
     spawner();
 
     // The next value into `out`, or false when the generator is finished.
-    // It is marked finished while it runs: a fault leaves it so.
+    // It is marked finished while it runs: an error leaves it so.
     bool next(snakehead::Awaitable*& out) override;
 
     void trace_fields(snakehead::Tracer& t) const;
@@ -435,7 +436,7 @@ struct twice final : snakehead::Generator<snakehead::Awaitable*, snakehead::None
     explicit twice(T x);
 
     // The next value into `out`, or false when the generator is finished.
-    // It is marked finished while it runs: a fault leaves it so.
+    // It is marked finished while it runs: an error leaves it so.
     bool next(snakehead::Awaitable*& out) override;
 
     void trace_fields(snakehead::Tracer& t) const;
@@ -444,7 +445,7 @@ struct twice final : snakehead::Generator<snakehead::Awaitable*, snakehead::None
 template <class T> twice<T>::twice(T x) : x(x) {}
 
 // The next value into `out`, or false when the generator is finished.
-// It is marked finished while it runs: a fault leaves it so.
+// It is marked finished while it runs: an error leaves it so.
 template <class T> bool twice<T>::next(snakehead::Awaitable*& out)
 {
     const int __snk_resume = state;
@@ -551,14 +552,14 @@ struct scorer final : snakehead::Generator<snakehead::Awaitable*, snakehead::Non
     // L176: try (finally): the body, to its next yield (false when it ends)
     bool body_1(snakehead::Awaitable*& out);
 
-    // L176: finally: (when a fault unwinds the try, without suspending at its yields)
+    // L176: finally: (when a jump unwinds the try, without suspending at its yields)
     void finally_1();
 
     // L176: try (except): the body, to its next yield (false when it ends)
     bool body_2(snakehead::Awaitable*& out);
 
     // The next value into `out`, or false when the generator is finished.
-    // It is marked finished while it runs: a fault leaves it so.
+    // It is marked finished while it runs: an error leaves it so.
     bool next(snakehead::Awaitable*& out) override;
 
     void trace_fields(snakehead::Tracer& t) const;
@@ -577,7 +578,7 @@ struct meddler final : snakehead::Generator<snakehead::Awaitable*, snakehead::No
     explicit meddler(Score* sc);
 
     // The next value into `out`, or false when the generator is finished.
-    // It is marked finished while it runs: a fault leaves it so.
+    // It is marked finished while it runs: an error leaves it so.
     bool next(snakehead::Awaitable*& out) override;
 
     void trace_fields(snakehead::Tracer& t) const;

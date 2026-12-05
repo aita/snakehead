@@ -14,6 +14,7 @@
 module;
 
 #include <variant>
+#include "snakehead/check.hpp"
 
 module __snk_u_time;
 
@@ -67,9 +68,9 @@ snakehead::Int time_ns()
 // Block for secs seconds.
 void sleep(std::variant<double, snakehead::Int> secs)
 {
+    SNK_LIB_FRAME(void);
     snakehead::time::sleep(secs);
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(53);
 }
 
 }  // namespace __snk_u_time

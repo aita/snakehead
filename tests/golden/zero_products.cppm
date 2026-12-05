@@ -6,6 +6,10 @@
 //
 // Products with the literal 0 (a null pointer constant in C++, which also converts to a str or a
 // list handle): of a list element, a local, a field, on either side.
+module;
+
+#include "snakehead/check.hpp"
+
 export module zero_products;
 
 import snakehead;

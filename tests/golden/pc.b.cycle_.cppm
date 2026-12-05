@@ -6,6 +6,7 @@
 module;
 
 #include <cstdint>
+#include "snakehead/check.hpp"
 
 export module pc.b.cycle_;
 

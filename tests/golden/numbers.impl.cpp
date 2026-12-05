@@ -10,6 +10,7 @@
 module;
 
 #include <cstdint>
+#include "snakehead/check.hpp"
 
 module numbers;
 
@@ -26,18 +27,17 @@ double ratio(snakehead::Int a, snakehead::Int b)
 // L13: def main() -> None:
 void main()
 {
+    static constexpr snakehead::Function fn_{"main", "numbers.py", 13};
+    SNK_FRAME(void);
     snakehead::Int big = std::int64_t{9007199254740993};
     // L15: print(ratio(big, 3), ratio(18014398509481983, 9007199254740991), ratio(1, 3))
     double ratio_1 = ::numbers::ratio(big, 3);
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(15);
     double ratio_2 = ::numbers::ratio(std::int64_t{18014398509481983},
                                       std::int64_t{9007199254740991});
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(15);
     double ratio_3 = ::numbers::ratio(1, 3);
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(15);
     snakehead::print(ratio_1, ratio_2, ratio_3);
     snakehead::print(big == 9007199254740992.0, big > 9007199254740992.0, 3 < 3.5, 2 == 2.0);
     double x = 1.0;

@@ -8,6 +8,10 @@
 // allocated, then its __init__ runs; the caller sees the exception), a subclass whose
 // super().__init__ comes after other statements or takes arguments that use self, a dataclass
 // whose __post_init__ may raise. The last line indexes past the cells of a grid (IndexError).
+module;
+
+#include "snakehead/check.hpp"
+
 export module two_phase;
 
 import snakehead;

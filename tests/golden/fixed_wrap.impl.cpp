@@ -18,6 +18,7 @@ module;
 #include <cstddef>
 #include <cstdint>
 #include <utility>
+#include "snakehead/check.hpp"
 
 module fixed_wrap;
 
@@ -146,12 +147,13 @@ snakehead::Int lsb(std::uint64_t bb)
 // L65: def squares(bb: u64) -> list[int]:
 snakehead::list<snakehead::Int> squares(std::uint64_t bb)
 {
+    static constexpr snakehead::Function fn_{"squares", "fixed_wrap.py", 65};
+    SNK_FRAME(snakehead::list<snakehead::Int>);
     snakehead::list<snakehead::Int> out_;
     while (snakehead::cmp_ne(bb, 0)) {
         // L68: out.append(lsb(bb))
         snakehead::Int lsb_1 = ::fixed_wrap::lsb(bb);
-        if (snakehead::raised())
-            return {};
+        SNK_CHECK(68);
         out_.append(lsb_1);
         bb = snakehead::fixed_and<std::uint64_t>(bb,
                                                  snakehead::fixed_sub<std::uint64_t>(bb, static_cast<std::uint64_t>(1)));
@@ -180,6 +182,8 @@ std::uint8_t pick(bool c)
 // L84: def kept() -> None:
 void kept()
 {
+    static constexpr snakehead::Function fn_{"kept", "fixed_wrap.py", 84};
+    SNK_FRAME(void);
     std::pair<std::uint8_t, std::uint8_t> t = std::pair<std::uint8_t, std::uint8_t>{static_cast<std::uint8_t>(255),
                                                                                     static_cast<std::uint8_t>(1)};
     auto [p, q] = std::pair<std::uint8_t, std::uint8_t>{static_cast<std::uint8_t>(255),
@@ -201,23 +205,17 @@ void kept()
     std::uint64_t k = std::uint64_t{18446744073709551607ULL};
     // L93: print(m / 3, k / 7, k / m, 7 / m, -7 / k, m / -3, float(m), m * 1.5, hash(m), hash(k), max(m, k), min(k, u64(0)))
     double tmp_1 = snakehead::truediv_u64_int(m, 3);
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(93);
     double tmp_2 = snakehead::truediv_u64_int(k, 7);
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(93);
     double tmp_3 = snakehead::truediv_u64(k, m);
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(93);
     double tmp_4 = snakehead::truediv_int_u64(7, m);
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(93);
     double tmp_5 = snakehead::truediv_int_u64(-7, k);
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(93);
     double tmp_6 = snakehead::truediv_u64_int(m, -3);
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(93);
     snakehead::print(tmp_1, tmp_2, tmp_3, tmp_4, tmp_5, tmp_6, static_cast<double>(m),
                      static_cast<double>(m) * 1.5, snakehead::hash_u64(m), snakehead::hash_u64(k),
                      snakehead::max_of(m, k), snakehead::min_of(k, static_cast<std::uint64_t>(0)));
@@ -228,12 +226,10 @@ void kept()
     xs.insert(static_cast<std::int64_t>(n), 9);
     // L98: print(xs.pop(n), n in xs, xs.index(n), xs.count(n), d.get(n, 0), d[n], n in d, "ab".zfill(n + 2))
     snakehead::Int tmp_7 = xs.pop(static_cast<std::int64_t>(n));
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(98);
     bool tmp_8 = xs.contains(static_cast<std::int64_t>(n));
     snakehead::Int tmp_9 = xs.index(static_cast<std::int64_t>(n));
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(98);
     snakehead::print(tmp_7, tmp_8, tmp_9, xs.count(static_cast<std::int64_t>(n)),
                      d.get(static_cast<std::int64_t>(n), 0), d[static_cast<std::int64_t>(n)],
                      d.contains(static_cast<std::int64_t>(n)),
@@ -258,8 +254,7 @@ void kept()
     snakehead::getitem_u64(dd, k3) *= 2;
     snakehead::print(dd, snakehead::getitem_u64(dd, k3));
     snakehead::delitem_u64(dd, k3);
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(107);
     snakehead::print(dd);
     snakehead::Int r = static_cast<std::int64_t>(static_cast<std::uint8_t>(250));
     // L110: print(r + 10, round(m >> 2) + 1, "%d %x %d" % (u8(250), u8(3), i64(-5)), "%*d|" % (u8(4), u8(7)))
@@ -273,8 +268,7 @@ void kept()
     // L110: "%*d|" % (u8(4), u8(7)))
     snakehead::str tmp_20 = snakehead::format_int(static_cast<std::int64_t>(__snk_arg2_110_77),
                                                   snakehead::format(snakehead::percent_spec("", "d", "d", static_cast<std::int64_t>(__snk_arg1_110_77), false, 0)));
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(110);
     snakehead::str __snk_formatted_110_77 = snakehead::format(tmp_20, "|");
     snakehead::print(r + 10,
                      snakehead::Int(snakehead::widen_u64(snakehead::fixed_rshift<std::uint64_t>(m, 2))) + 1,
@@ -284,6 +278,8 @@ void kept()
 // L113: def main() -> None:
 void main()
 {
+    static constexpr snakehead::Function fn_{"main", "fixed_wrap.py", 113};
+    SNK_FRAME(void);
     snakehead::stack<Board> board_obj;
     snakehead::print(FILE_A, FILE_H, RANK_8, ALL);
     snakehead::print(snakehead::cmp_eq(ALL, std::uint64_t{18446744073709551615ULL}),
@@ -298,39 +294,29 @@ void main()
     // L120: print(b, popcount(occ), popcount(~occ), lsb(b.black), squares(RANK_8)[-1])
     snakehead::str __str___1 = b->str_();
     snakehead::Int popcount_1 = ::fixed_wrap::popcount(occ);
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(120);
     snakehead::Int popcount_2 = ::fixed_wrap::popcount(snakehead::fixed_xor<std::uint64_t>(occ,
                                                                                            static_cast<std::uint64_t>(std::uint64_t{18446744073709551615ULL})));
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(120);
     snakehead::Int lsb_1 = ::fixed_wrap::lsb(b->black);
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(120);
     snakehead::list<snakehead::Int> squares_1 = ::fixed_wrap::squares(RANK_8);
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(120);
     snakehead::Int tmp_1 = squares_1[-1];
     snakehead::print(__str___1, popcount_1, popcount_2, lsb_1, tmp_1);
     // L121: print(squares(king_moves(0)), squares(king_moves(63)), popcount(king_moves(27)))
     std::uint64_t king_moves_1 = ::fixed_wrap::king_moves(0);
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(121);
     snakehead::list<snakehead::Int> squares_2 = ::fixed_wrap::squares(king_moves_1);
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(121);
     std::uint64_t king_moves_2 = ::fixed_wrap::king_moves(63);
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(121);
     snakehead::list<snakehead::Int> squares_3 = ::fixed_wrap::squares(king_moves_2);
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(121);
     std::uint64_t king_moves_3 = ::fixed_wrap::king_moves(27);
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(121);
     snakehead::Int popcount_3 = ::fixed_wrap::popcount(king_moves_3);
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(121);
     snakehead::print(squares_2, squares_3, popcount_3);
     std::uint64_t x = static_cast<std::uint64_t>(5);
     x = snakehead::fixed_sub<std::uint64_t>(x, static_cast<std::uint64_t>(7));
@@ -376,12 +362,10 @@ void main()
     Drone* d = snakehead::init(snakehead::make<Drone>(), static_cast<std::int32_t>(5));
     snakehead::reflect::set(d, "armour",
                             snakehead::box(snakehead::Int(std::int64_t{1099511627783})));
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(139);
     snakehead::print(static_cast<std::int64_t>(d->armour), d->str_());
     ::fixed_wrap::kept();
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(141);
 }
 
 }  // namespace fixed_wrap

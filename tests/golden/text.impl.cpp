@@ -8,6 +8,10 @@
 // center, ljust, rjust), rfind and index, iterating a str by code points, and f-string format
 // specs ([[fill]align][sign][#][0][width][,|_][.precision][type]) for ints, floats, strs and
 // bools. The last line indexes past the end of a str (IndexError).
+module;
+
+#include "snakehead/check.hpp"
+
 module text;
 
 import snakehead;
@@ -17,6 +21,8 @@ namespace text {
 // L8: def main() -> None:
 void main()
 {
+    static constexpr snakehead::Function fn_{"main", "text.py", 8};
+    SNK_FRAME(void);
     snakehead::str s = "Hello, World 42";
     snakehead::print(s.upper(), s.lower(), s.swapcase(), snakehead::str("hello wORLD").capitalize(),
                      snakehead::str("the quick-brown fox").title());
@@ -35,26 +41,22 @@ void main()
     snakehead::str tmp_3 = snakehead::str("abc").zfill(2);
     snakehead::str tmp_4 = snakehead::repr(snakehead::str("ab").center(7));
     snakehead::str tmp_5 = snakehead::str("ab").center(6, "*");
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(14);
     snakehead::print(tmp_1, tmp_2, tmp_3, tmp_4, snakehead::repr(tmp_5));
     // L15: print(repr("ab".center(5)), repr("abc".center(6)), repr("x".ljust(4, "-")), repr("x".rjust(3)))
     snakehead::str tmp_6 = snakehead::repr(snakehead::str("ab").center(5));
     snakehead::str tmp_7 = snakehead::repr(snakehead::str("abc").center(6));
     snakehead::str tmp_8 = snakehead::str("x").ljust(4, "-");
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(15);
     snakehead::print(tmp_6, tmp_7, snakehead::repr(tmp_8),
                      snakehead::repr(snakehead::str("x").rjust(3)));
     // L16: print("banana".rfind("an"), "banana".rfind("z"), "banana".index("na"), "banana".rindex("a"))
     snakehead::Int tmp_9 = snakehead::str("banana").rfind("an");
     snakehead::Int tmp_10 = snakehead::str("banana").rfind("z");
     snakehead::Int tmp_11 = snakehead::str("banana").index("na");
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(16);
     snakehead::Int tmp_12 = snakehead::str("banana").rindex("a");
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(16);
     snakehead::print(tmp_9, tmp_10, tmp_11, tmp_12);
     snakehead::list<snakehead::str> letters;
     for (snakehead::str ch : snakehead::str("añb").chars()) {
@@ -96,8 +98,7 @@ void main()
     snakehead::str tmp_16 = snakehead::format_float(0.5, "%");
     snakehead::str tmp_17 = snakehead::format_float(1234567.891, ",.2f");
     double tmp_18 = snakehead::parse_float("inf");
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(26);
     snakehead::print(snakehead::format("[", x, "] [", tmp_13, "] [", tmp_14, "] [", tmp_15, "] [",
                                        tmp_16, "] [", tmp_17, "] [", snakehead::fixed(-0.0, 1),
                                        "] [", snakehead::format_float(tmp_18, "F"), "]"));

@@ -25,6 +25,7 @@ module;
 
 #include <cstdint>
 #include <variant>
+#include "snakehead/check.hpp"
 
 module super_init_skipped_pattern;
 
@@ -117,10 +118,11 @@ const snakehead::Descriptor Child::descriptor{"Child", &Base::descriptor, &Child
 // L83: def __init__(self) -> None:
 void Shown::init_()
 {
+    static constexpr snakehead::Function fn_{"__init__", "super_init_skipped_pattern.py", 83};
+    SNK_FRAME(void);
     ready = true;
     show();
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(85);
 }
 
 // L87: def show(self) -> None:
@@ -144,9 +146,10 @@ const snakehead::Descriptor Shown::descriptor{"Shown", nullptr, &Shown::gc_type,
 // L92: def __init__(self) -> None:
 void Later::init_()
 {
+    static constexpr snakehead::Function fn_{"__init__", "super_init_skipped_pattern.py", 92};
+    SNK_FRAME(void);
     Shown::init_();
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(93);
     snakehead::set_field(this, &Later::late, &Later::fields_set_, 0) = 3;
 }
 
@@ -222,11 +225,12 @@ snakehead::str again(Say* v)
 // L62: def of_any(v: Any) -> str:
 snakehead::str of_any(snakehead::Any v)
 {
+    static constexpr snakehead::Function fn_{"of_any", "super_init_skipped_pattern.py", 62};
+    SNK_FRAME(snakehead::str);
     bool __snk_matched_63_4 = false;
     if (snakehead::any_is_object<Say>(v)) {
         Say* __snk_part_object_64_13 = snakehead::unbox_object<Say>(v);
-        if (snakehead::raised())
-            return {};
+        SNK_CHECK(64);
         if (snakehead::field_is_set(__snk_part_object_64_13, &Say::fields_set_, 0)) {
             snakehead::Int m = snakehead::get_field(__snk_part_object_64_13, &Say::n,
                                                     &Say::fields_set_, 0, "n");
@@ -243,6 +247,8 @@ snakehead::str of_any(snakehead::Any v)
 // L106: def main() -> None:
 void main()
 {
+    static constexpr snakehead::Function fn_{"main", "super_init_skipped_pattern.py", 106};
+    SNK_FRAME(void);
     snakehead::stack<Quiet> quiet_obj;
     snakehead::stack<Child> child_obj;
     snakehead::stack<Later> later_obj;
@@ -257,8 +263,7 @@ void main()
     for (std::variant<Say*, snakehead::Int> v : vs) {
         // L109: print(first(v))
         snakehead::str first_1 = ::super_init_skipped_pattern::first(v);
-        if (snakehead::raised())
-            return;
+        SNK_CHECK(109);
         snakehead::print(first_1);
     }
     snakehead::list<Say*> ws{snakehead::init(snakehead::make<Say>(), 0),
@@ -267,8 +272,7 @@ void main()
     for (Say* w : ws) {
         // L112: print(last(w))
         snakehead::str last_1 = ::super_init_skipped_pattern::last(w);
-        if (snakehead::raised())
-            return;
+        SNK_CHECK(112);
         snakehead::print(last_1);
     }
     for (Say* x : snakehead::list<Say*>{snakehead::init(snakehead::make<Say>(), 0),
@@ -277,8 +281,7 @@ void main()
                                         snakehead::init(snakehead::make<Quiet>(), 0)}) {
         // L114: print(again(x))
         snakehead::str again_1 = ::super_init_skipped_pattern::again(x);
-        if (snakehead::raised())
-            return;
+        SNK_CHECK(114);
         snakehead::print(again_1);
     }
     Quiet* __snk_subject_115_4 = snakehead::init(quiet_obj.make(), 0);
@@ -310,19 +313,16 @@ void main()
         }
     }
     Later* o = snakehead::init(later_obj.make());
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(129);
     o->show();
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(130);
     snakehead::list<snakehead::Any> anys{snakehead::box(snakehead::init(snakehead::make<Say>(), 1)),
                                          snakehead::box(snakehead::init(snakehead::make<Quiet>(), 0)),
                                          snakehead::box(snakehead::Int(3))};
     for (snakehead::Any y : anys) {
         // L133: print(of_any(y))
         snakehead::str of_any_1 = ::super_init_skipped_pattern::of_any(y);
-        if (snakehead::raised())
-            return;
+        SNK_CHECK(133);
         snakehead::print(of_any_1);
     }
 }

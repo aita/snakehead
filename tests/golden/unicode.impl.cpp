@@ -14,6 +14,7 @@
 module;
 
 #include <cstdint>
+#include "snakehead/check.hpp"
 
 module unicode;
 
@@ -24,11 +25,12 @@ namespace unicode {
 // L14: def mix(h: int, s: str) -> int:
 snakehead::Int mix(snakehead::Int h, snakehead::str s)
 {
+    static constexpr snakehead::Function fn_{"mix", "unicode.py", 14};
+    SNK_FRAME(snakehead::Int);
     for (snakehead::str ch : s.chars()) {
         // L16: h = (h * 131 + ord(ch)) % MODULUS
         snakehead::Int tmp_1 = snakehead::ord(ch);
-        if (snakehead::raised())
-            return 0;
+        SNK_CHECK(16);
         h = (h * 131 + tmp_1) % MODULUS;
     }
     return (h * 131 + 1) % MODULUS;
@@ -50,31 +52,26 @@ snakehead::Int flags(snakehead::str s)
 // L29: def block(start: int, stop: int) -> int:
 snakehead::Int block(snakehead::Int start, snakehead::Int stop)
 {
+    static constexpr snakehead::Function fn_{"block", "unicode.py", 29};
+    SNK_FRAME(snakehead::Int);
     snakehead::Int h = 0;
     for (std::int64_t c = start.value(); c < stop; c++) {
         snakehead::str ch = snakehead::chr(c);
-        if (snakehead::raised())
-            return 0;
+        SNK_CHECK(32);
         for (snakehead::str s : snakehead::list<snakehead::str>{ch, "A" + ch, ch + "Σ", "AΣ" + ch,
                                                                 "a" + ch + "b"}) {
             h = ::unicode::mix(h, s.upper());
-            if (snakehead::raised())
-                return 0;
+            SNK_CHECK(34);
             h = ::unicode::mix(h, s.lower());
-            if (snakehead::raised())
-                return 0;
+            SNK_CHECK(35);
             h = ::unicode::mix(h, s.title());
-            if (snakehead::raised())
-                return 0;
+            SNK_CHECK(36);
             h = ::unicode::mix(h, s.capitalize());
-            if (snakehead::raised())
-                return 0;
+            SNK_CHECK(37);
             h = ::unicode::mix(h, s.swapcase());
-            if (snakehead::raised())
-                return 0;
+            SNK_CHECK(38);
             h = ::unicode::mix(h, s.casefold());
-            if (snakehead::raised())
-                return 0;
+            SNK_CHECK(39);
             h = (h * 8191 + ::unicode::flags(s)) % MODULUS;
         }
     }
@@ -84,6 +81,8 @@ snakehead::Int block(snakehead::Int start, snakehead::Int stop)
 // L44: def main() -> None:
 void main()
 {
+    static constexpr snakehead::Function fn_{"main", "unicode.py", 44};
+    SNK_FRAME(void);
     snakehead::list<snakehead::str> words{"straße", "ﬃ ﬂ ﬅ", "ŉ ǰ ΐ ΰ", "İstanbul",
                                           "ı i İ I", "ǅemal ǈ ǋ ǲ", "ǆ Ǆ ǉ Ǉ",
                                           "ὈΔΥΣΣΕΎΣ", "ᾳ ᾼ ῳ ῼ ᾀ ᾈ ᾷ",
@@ -140,8 +139,7 @@ void main()
         // L78: print(starts[k], block(starts[k], stops[k]))
         snakehead::Int tmp_1 = starts[k];
         snakehead::Int block_1 = ::unicode::block(starts[k], stops[k]);
-        if (snakehead::raised())
-            return;
+        SNK_CHECK(78);
         snakehead::print(tmp_1, block_1);
     }
 }

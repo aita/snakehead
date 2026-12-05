@@ -11,6 +11,7 @@ module;
 #include <type_traits>
 #include <utility>
 #include <variant>
+#include "snakehead/check.hpp"
 
 module type_aliases;
 
@@ -88,6 +89,8 @@ snakehead::str mode_name(snakehead::str m)
 // L62: def main() -> None:
 void main()
 {
+    static constexpr snakehead::Function fn_{"main", "type_aliases.py", 62};
+    SNK_FRAME(void);
     snakehead::print(::type_aliases::add(std::pair<double, double>{1.0, 2.0}, std::pair<double,
                                          double>{0.5, 0.25}));
     snakehead::print(::type_aliases::length(snakehead::list<std::pair<double,
@@ -100,12 +103,10 @@ void main()
     // L68: print(describe(first([Ship("a"), Ship("b")])), describe(first([])))
     Ship* first_1 = ::type_aliases::first(snakehead::list<Ship*>{snakehead::init(snakehead::make<Ship>(), "a"),
                                                                  snakehead::init(snakehead::make<Ship>(), "b")});
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(68);
     snakehead::str describe_1 = ::type_aliases::describe(first_1);
     Ship* first_2 = ::type_aliases::first(snakehead::list<Ship*>());
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(68);
     snakehead::print(describe_1, ::type_aliases::describe(first_2));
     snakehead::print(::type_aliases::show(std::variant<snakehead::Int, snakehead::str>{std::in_place_index<0>, 3}),
                      ::type_aliases::show(std::variant<snakehead::Int, snakehead::str>{std::in_place_index<1>, "x"}));
@@ -129,8 +130,7 @@ void main()
     // L79: print(w is None, k + 1, describe(first([Ship("z")])))
     Ship* first_3 = ::type_aliases::first(snakehead::list<Ship*>{snakehead::init(snakehead::make<Ship>(),
                                                                                  "z")});
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(79);
     snakehead::print(w == nullptr, k + 1, ::type_aliases::describe(first_3));
 }
 

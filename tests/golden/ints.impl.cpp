@@ -15,6 +15,7 @@
 module;
 
 #include <cstdint>
+#include "snakehead/check.hpp"
 
 module ints;
 
@@ -87,21 +88,20 @@ snakehead::Int countdown(snakehead::Int n)
 // L57: def main() -> None:
 void main()
 {
+    static constexpr snakehead::Function fn_{"main", "ints.py", 57};
+    SNK_FRAME(void);
     // L58: print(triangle(LIMIT), mixed(5), weighted([3, 1, 4, 1, 5]))
     snakehead::Int triangle_1 = ::ints::triangle(LIMIT);
     double mixed_1 = ::ints::mixed(5);
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(58);
     snakehead::Int weighted_1 = ::ints::weighted(snakehead::list<snakehead::Int>{3, 1, 4, 1, 5});
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(58);
     snakehead::print(triangle_1, mixed_1, weighted_1);
     ::ints::floors();
     // L60: print(last_index([2, 7, 2, 9], 2), countdown(10), LIMIT * 2)
     snakehead::Int last_index_1 = ::ints::last_index(snakehead::list<snakehead::Int>{2, 7, 2, 9},
                                                      2);
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(60);
     snakehead::print(last_index_1, ::ints::countdown(10), LIMIT * 2);
     snakehead::Int k = -7;
     for (std::int64_t i = -2; i < 3; i++) {

@@ -13,7 +13,7 @@
 // its exact sum (Shewchuk's partials, then its rounding correction).
 //
 // The int functions (factorial, gcd, lcm, isqrt, comb, perm) are written here, with CPython's
-// argument checks. Snakehead's ints are 64-bit: a result past that is an OverflowError fault where
+// argument checks. Snakehead's ints are 64-bit: a result past that is an OverflowError that no except clause catches, where
 // CPython gives a larger int (COMPILER.md, Standard modules). An int passed where a float is
 // taken is converted, as CPython converts it. Not yet: prod() and sumprod() (a result whose type
 // depends on the arguments': int or float).
@@ -27,6 +27,10 @@
 // (typed Python) instead of C; fsum's partials in a list and its special values summed as
 // CPython does; isqrt's loop over 64-bit ints, its last test without squaring; the int functions on
 // 64-bit ints (factorial, comb and perm by plain products).
+module;
+
+#include "snakehead/check.hpp"
+
 module math;
 
 import snakehead;
@@ -43,20 +47,17 @@ double sqrt(double x)
 // ../../../stdlib/math.py's top, which the initialisation runs.
 void __snk_top()
 {
+    SNK_LIB_FRAME(void);
     // L44: inf: Final = float("inf")
     double tmp_1 = snakehead::parse_float("inf");
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(44);
     ::math::inf = tmp_1;
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(44);
     // L45: nan: Final = float("nan")
     double tmp_2 = snakehead::parse_float("nan");
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(45);
     ::math::nan = tmp_2;
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(45);
 }
 
 // The module's initialisation (../../../stdlib/math.py's top): it runs once, at the first import of the module (again after one that raised).

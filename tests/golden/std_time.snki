@@ -2,4 +2,4 @@ snakehead-interface 1
 module std_time (std_time.py)
 imports __snk_u_time
 def main() -> None: may raise ValueError, OverflowError; not realtime
-cpp-interface 5fcf9ee6478097876493ef0472221057
+cpp-interface 0111cab07e454e38b34d1fb3036c82e5

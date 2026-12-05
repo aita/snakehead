@@ -1,48 +1,48 @@
 snakehead-sourcemap 1
 file realtime.cppm realtime.py
-22 10 class Vec:
-37 21 class Body:
+23 10 class Vec:
+38 21 class Body:
 file realtime.impl.cpp realtime.py
-21 14 def __add__(self, other: "Vec") -> "Vec":
-23 15 return Vec(self.x + other.x, self.y + other.y)
-27 17 def scaled(self, k: float) -> "Vec":
-29 18 return Vec(self.x * k, self.y * k)
-42 22 def __init__(self, pos: Vec, vel: Vec) -> None:
-44 23 self.pos = pos
-45 24 self.vel = vel
-46 25 self.steps = 0
-51 28 def step(self, dt: float) -> None:
-53 29 self.pos = self.pos + self.vel.scaled(dt)
-54 30 self.steps += 1
-73 34 def clamp(v: float, lo: float, hi: float) -> float:
-75 35 if v < lo:
-76 36 return lo
-78 37 if v > hi:
-79 38 return hi
-81 39 return v
-86 43 def total(xs: list[int], n: int) -> int:
-88 44 s = 0
-89 45 for i in range(n):
-90 46 s += xs[i]
-92 47 return s
-97 51 def fib(n: int) -> int:
-100 52 if n < 2:
-101 53 return n
-104 54 return fib(n - 1) + fib(n - 2)
-115 58 def count_in(d: dict[str, int], keys: list[str]) -> int:
-118 59 found = 0
-119 60 for k in keys:
-120 61 if k in d:
-121 62 found += d[k]
-124 63 return found
-128 66 def main() -> None:
-131 67 b = Body(Vec(0.0, 0.0), Vec(1.5, -0.5))
-132 68 for _ in range(4):
-133 69 b.step(0.25)
-135 70 print(b.pos.x, b.pos.y, b.steps)
-136 71 print(clamp(3.5, 0.0, 1.0), clamp(-2.0, 0.0, 1.0), clamp(0.25, 0.0, 1.0))
-139 72 print(fib(20))
-144 73 print(count_in({"a": 1, "b": 2}, ["a", "c", "b", "b"]))
-150 74 xs = [1, 2, 3]
-152 75 print(total(xs, 3))
+22 14 def __add__(self, other: "Vec") -> "Vec":
+24 15 return Vec(self.x + other.x, self.y + other.y)
+28 17 def scaled(self, k: float) -> "Vec":
+30 18 return Vec(self.x * k, self.y * k)
+43 22 def __init__(self, pos: Vec, vel: Vec) -> None:
+45 23 self.pos = pos
+46 24 self.vel = vel
+47 25 self.steps = 0
+52 28 def step(self, dt: float) -> None:
+54 29 self.pos = self.pos + self.vel.scaled(dt)
+55 30 self.steps += 1
+74 34 def clamp(v: float, lo: float, hi: float) -> float:
+76 35 if v < lo:
+77 36 return lo
+79 37 if v > hi:
+80 38 return hi
+82 39 return v
+87 43 def total(xs: list[int], n: int) -> int:
+89 44 s = 0
+90 45 for i in range(n):
+91 46 s += xs[i]
+93 47 return s
+98 51 def fib(n: int) -> int:
+103 52 if n < 2:
+104 53 return n
+107 54 return fib(n - 1) + fib(n - 2)
+116 58 def count_in(d: dict[str, int], keys: list[str]) -> int:
+119 59 found = 0
+120 60 for k in keys:
+121 61 if k in d:
+122 62 found += d[k]
+125 63 return found
+129 66 def main() -> None:
+134 67 b = Body(Vec(0.0, 0.0), Vec(1.5, -0.5))
+135 68 for _ in range(4):
+136 69 b.step(0.25)
+138 70 print(b.pos.x, b.pos.y, b.steps)
+139 71 print(clamp(3.5, 0.0, 1.0), clamp(-2.0, 0.0, 1.0), clamp(0.25, 0.0, 1.0))
+142 72 print(fib(20))
+146 73 print(count_in({"a": 1, "b": 2}, ["a", "c", "b", "b"]))
+151 74 xs = [1, 2, 3]
+153 75 print(total(xs, 3))
 157 76 print(total(xs, 4))

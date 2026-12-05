@@ -36,6 +36,8 @@ let rec map_stmt f (x : C.stmt) : C.stmt =
     | C.Return x -> C.Return (Option.map e x)
     | C.If (c, a, d) -> C.If (e c, b a, b d)
     | C.Check (c, s) -> C.Check (e c, map_stmt f s)
+    | C.Test (C.TRequire (ok, l)) -> C.Test (C.TRequire (e ok, l))
+    | C.Test (C.TRaise (x, l)) -> C.Test (C.TRaise (e x, l))
     | C.While (c, a) -> C.While (e c, b a)
     | C.For (h, a) -> C.For ({ h with fvar = f h.fvar; fstart = e h.fstart; fcond = e h.fcond; fstep = e h.fstep }, b a)
     | C.ForEach (t, n, r, a) -> C.ForEach (t, n, e r, b a)
@@ -43,7 +45,7 @@ let rec map_stmt f (x : C.stmt) : C.stmt =
     | C.Switch (c, a) -> C.Switch (e c, b a)
     | C.TryGuard (a, hs, o, fin) ->
       C.TryGuard (b a, List.map (fun (t, v, h) -> (t, v, b h)) hs, Option.map b o, Option.map b fin)
-    | C.WithGuard (m, t, v, a, c) -> C.WithGuard (e m, t, v, b a, b c)
+    | C.WithGuard (m, t, v, a, c, l) -> C.WithGuard (e m, t, v, b a, b c, l)
     | s -> s
   in
   { x with st }
@@ -59,7 +61,7 @@ let rec decl_names acc (xs : C.stmt list) =
         let acc = List.fold_left (fun acc (_, _, h) -> decl_names acc h) acc hs in
         let acc = match o with Some o -> decl_names acc o | None -> acc in
         (match fin with Some f -> decl_names acc f | None -> acc)
-      | C.WithGuard (_, _, _, a, c) -> decl_names (decl_names acc a) c
+      | C.WithGuard (_, _, _, a, c, _) -> decl_names (decl_names acc a) c
       | _ -> acc) acc xs
 
 let renumber_temps fx (body : C.stmt list) =

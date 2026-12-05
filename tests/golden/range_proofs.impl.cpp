@@ -21,6 +21,7 @@
 module;
 
 #include <cstdint>
+#include "snakehead/check.hpp"
 
 module range_proofs;
 
@@ -75,29 +76,28 @@ snakehead::Int backwards(snakehead::list<snakehead::Int> xs)
 // L51: def reversed_ranges(xs: list[int]) -> int:
 snakehead::Int reversed_ranges(snakehead::list<snakehead::Int> xs)
 {
+    static constexpr snakehead::Function fn_{"reversed_ranges", "range_proofs.py", 51};
+    SNK_FRAME(snakehead::Int);
     snakehead::Int total = 0;
     snakehead::Int n = snakehead::len(xs);
     // L54: for i in reversed(range(n)):
     //          total = total * 10 + xs[i]
     snakehead::Int tmp_1 = snakehead::range_last(0, n, 1);
-    if (snakehead::raised())
-        return 0;
+    SNK_CHECK(54);
     for (std::int64_t i = tmp_1.value(); i > 0 - 1; i--) {
         total = total * 10 + xs.unchecked(i);
     }
     // L56: for k in reversed(range(1, n)):
     //          total = total * 10 + xs[k - 1]
     snakehead::Int tmp_2 = snakehead::range_last(1, n, 1);
-    if (snakehead::raised())
-        return 0;
+    SNK_CHECK(56);
     for (std::int64_t k = tmp_2.value(); k > 1 - 1; k--) {
         total = total * 10 + xs.unchecked((snakehead::Int(k) - 1).value());
     }
     // L58: for m in reversed(range(len(xs) - 1)):
     //          total = total * 10 + xs[m + 1]
     snakehead::Int tmp_3 = snakehead::range_last(0, snakehead::len(xs) - 1, 1);
-    if (snakehead::raised())
-        return 0;
+    SNK_CHECK(58);
     for (std::int64_t m = tmp_3.value(); m > 0 - 1; m--) {
         total = total * 10 + xs.unchecked((snakehead::Int(m) + 1).value());
     }
@@ -223,109 +223,87 @@ snakehead::Int first(snakehead::list<snakehead::Int> xs)
 // L150: def main() -> None:
 void main()
 {
+    static constexpr snakehead::Function fn_{"main", "range_proofs.py", 150};
+    SNK_FRAME(void);
     // L151: print(pairs([1.0, 2.0, 3.0, 4.0]), pairs([]), pairs([5.0]))
     double pairs_1 = ::range_proofs::pairs(snakehead::list<double>{1.0, 2.0, 3.0, 4.0});
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(151);
     double pairs_2 = ::range_proofs::pairs(snakehead::list<double>());
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(151);
     double pairs_3 = ::range_proofs::pairs(snakehead::list<double>{5.0});
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(151);
     snakehead::print(pairs_1, pairs_2, pairs_3);
     // L152: print(steps([1, 4, 9, 16]), steps([]), steps([7]))
     snakehead::Int steps_1 = ::range_proofs::steps(snakehead::list<snakehead::Int>{1, 4, 9, 16});
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(152);
     snakehead::Int steps_2 = ::range_proofs::steps(snakehead::list<snakehead::Int>());
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(152);
     snakehead::Int steps_3 = ::range_proofs::steps(snakehead::list<snakehead::Int>{7});
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(152);
     snakehead::print(steps_1, steps_2, steps_3);
     // L153: print(from_one([1, 2, 3]), from_one([]), backwards([1, 2, 3]), backwards([]))
     snakehead::Int from_one_1 = ::range_proofs::from_one(snakehead::list<snakehead::Int>{1, 2, 3});
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(153);
     snakehead::Int from_one_2 = ::range_proofs::from_one(snakehead::list<snakehead::Int>());
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(153);
     snakehead::Int backwards_1 = ::range_proofs::backwards(snakehead::list<snakehead::Int>{1, 2,
                                                                                            3});
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(153);
     snakehead::Int backwards_2 = ::range_proofs::backwards(snakehead::list<snakehead::Int>());
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(153);
     snakehead::print(from_one_1, from_one_2, backwards_1, backwards_2);
     // L154: print(reversed_ranges([1, 2, 3]), reversed_ranges([]), prefix_pairs([3, 1, 2, 5]))
     snakehead::Int reversed_ranges_1 = ::range_proofs::reversed_ranges(snakehead::list<snakehead::Int>{1,
                                                                                                        2,
                                                                                                        3});
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(154);
     snakehead::Int reversed_ranges_2 = ::range_proofs::reversed_ranges(snakehead::list<snakehead::Int>());
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(154);
     snakehead::Int prefix_pairs_1 = ::range_proofs::prefix_pairs(snakehead::list<snakehead::Int>{3,
                                                                                                  1,
                                                                                                  2,
                                                                                                  5});
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(154);
     snakehead::print(reversed_ranges_1, reversed_ranges_2, prefix_pairs_1);
     snakehead::list<snakehead::Int> ys{1, 2, 3};
     ::range_proofs::smooth(ys);
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(156);
     // L157: print(ys, rounds([1, 2, 3]), rounds([]))
     snakehead::Int rounds_1 = ::range_proofs::rounds(snakehead::list<snakehead::Int>{1, 2, 3});
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(157);
     snakehead::Int rounds_2 = ::range_proofs::rounds(snakehead::list<snakehead::Int>());
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(157);
     snakehead::print(ys, rounds_1, rounds_2);
     // L158: print(negative_start([1, 2, 3]), other_list([1, 2], [5, 6, 7]), append_in_loop([1, 2]))
     snakehead::Int negative_start_1 = ::range_proofs::negative_start(snakehead::list<snakehead::Int>{1,
                                                                                                      2,
                                                                                                      3});
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(158);
     snakehead::Int other_list_1 = ::range_proofs::other_list(snakehead::list<snakehead::Int>{1, 2},
                                                              snakehead::list<snakehead::Int>{5, 6, 7});
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(158);
     snakehead::Int append_in_loop_1 = ::range_proofs::append_in_loop(snakehead::list<snakehead::Int>{1,
                                                                                                      2});
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(158);
     snakehead::print(negative_start_1, other_list_1, append_in_loop_1);
     // L159: print(alias_reassigned([1, 2, 3], False), alias_reassigned([1, 2, 3], True), wide_step([1, 2, 3, 4, 5]))
     snakehead::Int alias_reassigned_1 = ::range_proofs::alias_reassigned(snakehead::list<snakehead::Int>{1, 2, 3},
                                                                          false);
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(159);
     snakehead::Int alias_reassigned_2 = ::range_proofs::alias_reassigned(snakehead::list<snakehead::Int>{1, 2, 3},
                                                                          true);
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(159);
     snakehead::Int wide_step_1 = ::range_proofs::wide_step(snakehead::list<snakehead::Int>{1, 2, 3,
                                                                                            4, 5});
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(159);
     snakehead::print(alias_reassigned_1, alias_reassigned_2, wide_step_1);
     // L160: print(first([4, 5, 6]), doubled_then_summed([1, 2, 3]))
     snakehead::Int first_1 = ::range_proofs::first(snakehead::list<snakehead::Int>{4, 5, 6});
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(160);
     snakehead::Int doubled_then_summed_1 = ::range_proofs::doubled_then_summed(snakehead::list<snakehead::Int>{1,
                                                                                                                2,
                                                                                                                3});
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(160);
     snakehead::print(first_1, doubled_then_summed_1);
 }
 

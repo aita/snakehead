@@ -15,6 +15,7 @@ module;
 #include <tuple>
 #include <utility>
 #include <variant>
+#include "snakehead/check.hpp"
 
 module container_rest;
 
@@ -80,11 +81,12 @@ const snakehead::Descriptor Oops::descriptor{"Oops", &snakehead::Exception::desc
 // L45: def middle(n: int) -> int:
 snakehead::Int middle(snakehead::Int n)
 {
+    static constexpr snakehead::Function fn_{"middle", "container_rest.py", 45};
+    SNK_FRAME(snakehead::Int);
     snakehead::print("middle", n);
     if (n < 0) {
         // L48: raise Oops()
-        snakehead::raise(snakehead::make<Oops>());
-        return 0;
+        SNK_RAISE(snakehead::make<Oops>(), 48);
     }
     return n;
 }
@@ -186,17 +188,17 @@ void fixed()
 // L100: def no_key() -> None:
 void no_key()
 {
+    static constexpr snakehead::Function fn_{"no_key", "container_rest.py", 100};
+    SNK_FRAME(void);
     snakehead::list<snakehead::Int> xs{3, 1, 2};
     xs.sort(false);
     // L103: print(xs, sorted([5, 4], key=None, reverse=True), min(xs, key=None), max([1, 9], key=None))
     snakehead::list<snakehead::Int> tmp_1 = snakehead::sorted(snakehead::list<snakehead::Int>{5, 4},
                                                               true);
     snakehead::Int tmp_2 = snakehead::list_min(xs);
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(103);
     snakehead::Int tmp_3 = snakehead::list_max(snakehead::list<snakehead::Int>{1, 9});
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(103);
     snakehead::print(xs, tmp_1, tmp_2, tmp_3);
 }
 
@@ -216,6 +218,8 @@ void lambda_closure_121_56::trace_fields(snakehead::Tracer&) const {}
 // L110: def chains() -> None:
 void chains()
 {
+    static constexpr snakehead::Function fn_{"chains", "container_rest.py", 110};
+    SNK_FRAME(void);
     snakehead::Int n = 2;
     // L112: print(0 < len([c for c in "abc"]) <= 3, 0 < n < len([c for c in "ab"]))
     bool chain_1 = false;
@@ -285,11 +289,11 @@ void chains()
     for (snakehead::Int k : snakehead::list<snakehead::Int>{2, -1, 5}) {
         snakehead::try_(
             [&] {
+                SNK_FRAME(void);
                 // L117: print(1 < middle(k) < 3, 9 < k < middle(k))
                 bool chain_6 = false;
                 snakehead::Int middle_1 = ::container_rest::middle(k);
-                if (snakehead::raised())
-                    return;
+                SNK_CHECK(117);
                 snakehead::Int tmp_12 = middle_1;
                 chain_6 = 1 < tmp_12;
                 if (chain_6) {
@@ -299,8 +303,7 @@ void chains()
                 chain_7 = 9 < k;
                 if (chain_7) {
                     snakehead::Int middle_2 = ::container_rest::middle(k);
-                    if (snakehead::raised())
-                        return;
+                    SNK_CHECK(117);
                     chain_7 = k < middle_2;
                 }
                 snakehead::print(chain_6, chain_7);
@@ -319,8 +322,7 @@ void chains()
         chain_8 = tmp_13 <= "ab";
         if (chain_8) {
             snakehead::str tmp_14 = snakehead::list_max_by(words, lambda_closure_121_56{});
-            if (snakehead::raised())
-                return;
+            SNK_CHECK(121);
             chain_8 = "ab" < tmp_14;
         }
     }
@@ -367,25 +369,21 @@ void flags()
 // L134: def main() -> None:
 void main()
 {
+    static constexpr snakehead::Function fn_{"main", "container_rest.py", 134};
+    SNK_FRAME(void);
     ::container_rest::equality();
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(135);
     ::container_rest::keys();
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(136);
     ::container_rest::fixed();
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(137);
     ::container_rest::no_key();
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(138);
     ::container_rest::empty();
     ::container_rest::chains();
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(140);
     ::container_rest::flags();
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(141);
 }
 
 }  // namespace container_rest

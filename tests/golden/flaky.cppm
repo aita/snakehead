@@ -6,6 +6,10 @@
 //
 // A module whose top raises the first time it runs (tests/modules/initorder): CPython does not
 // keep it, so the next import runs its top again.
+module;
+
+#include "snakehead/check.hpp"
+
 export module flaky;
 
 import snakehead;

@@ -320,15 +320,6 @@ SNAKEHEAD_INLINE Int ord(const str& c)
 
 str chr_unchecked(std::int64_t code);
 
-// `raise ValueError(message)` (and the other built-in exceptions that are faults) in a standard
-// module (snakehead/stdlib): the fault of that kind with the message, as a built-in operation's.
-template <FaultKind K>
-[[noreturn]] SNAKEHEAD_INLINE void raise_fault(const str& message)
-{
-    const std::string_view text = message.view();
-    fault_message(K, text.data(), text.size());
-}
-
 // f"{x:spec}": Python's format-spec mini-language, for a spec the compiler has checked
 // ([[fill]align][sign][z][#][0][width][,|_][.precision][type]).
 str format_int(Int v, const char* spec);

@@ -161,17 +161,17 @@ bool held::body_2(snakehead::Int& out)
     return false;
 }
 
-// L46: finally: (when a fault unwinds the try, without suspending at its yields)
+// L46: finally: (when a jump unwinds the try, without suspending at its yields)
 void held::finally_2()
 {
     // L49: yield 1
-    // (a fault is unwinding: not suspended here)
+    // (a jump is unwinding: not suspended here)
     // L50: yield 2
-    // (a fault is unwinding: not suspended here)
+    // (a jump is unwinding: not suspended here)
 }
 
 // The next value into `out`, or false when the generator is finished.
-// It is marked finished while it runs: a fault leaves it so.
+// It is marked finished while it runs: an error leaves it so.
 bool held::next(snakehead::Int& out)
 {
     const int __snk_resume = state;
@@ -246,7 +246,7 @@ bool scoped::body_1(snakehead::Int& out)
 }
 
 // The next value into `out`, or false when the generator is finished.
-// It is marked finished while it runs: a fault leaves it so.
+// It is marked finished while it runs: an error leaves it so.
 bool scoped::next(snakehead::Int& out)
 {
     const int __snk_resume = state;
@@ -323,14 +323,14 @@ bool inner::body_1(snakehead::Int& out)
     return false;
 }
 
-// L66: finally: (when a fault unwinds the try)
+// L66: finally: (when a jump unwinds the try)
 void inner::finally_1()
 {
     snakehead::print("inner finally", p->name, p->total());
 }
 
 // The next value into `out`, or false when the generator is finished.
-// It is marked finished while it runs: a fault leaves it so.
+// It is marked finished while it runs: an error leaves it so.
 bool inner::next(snakehead::Int& out)
 {
     const int __snk_resume = state;
@@ -395,7 +395,7 @@ bool outer::body_1(snakehead::Int& out)
     return false;
 }
 
-// L76: finally: (when a fault unwinds the try)
+// L76: finally: (when a jump unwinds the try)
 void outer::finally_1()
 {
     snakehead::print("outer finally");
@@ -427,7 +427,7 @@ bool outer::body_2(snakehead::Int& out)
 }
 
 // The next value into `out`, or false when the generator is finished.
-// It is marked finished while it runs: a fault leaves it so.
+// It is marked finished while it runs: an error leaves it so.
 bool outer::next(snakehead::Int& out)
 {
     const int __snk_resume = state;

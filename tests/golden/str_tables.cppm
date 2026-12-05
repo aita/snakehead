@@ -12,6 +12,7 @@ module;
 #include <tuple>
 #include <utility>
 #include <variant>
+#include "snakehead/check.hpp"
 
 export module str_tables;
 

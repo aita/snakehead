@@ -25,6 +25,7 @@ module;
 
 #include <cstdint>
 #include <variant>
+#include "snakehead/check.hpp"
 
 export module super_init_skipped_pattern;
 

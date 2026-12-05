@@ -12,6 +12,10 @@
 // and methodcaller (their results' types depend on the arguments' values), pow (an int to a
 // negative int is a float), the functions of other types (concat, is_, is_not, not_, truth, the
 // sequence functions of other sequences, setitem, delitem) and the in-place forms.
+module;
+
+#include "snakehead/check.hpp"
+
 module operator_;
 
 import snakehead;

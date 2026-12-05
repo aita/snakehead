@@ -32,6 +32,7 @@
 module;
 
 #include <variant>
+#include "snakehead/check.hpp"
 
 module itertools;
 

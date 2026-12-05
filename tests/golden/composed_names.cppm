@@ -42,7 +42,7 @@ inline snakehead::Int enum_value_(Suit c)
     return values[static_cast<int>(c)];
 }
 
-// Suit(value): the member's position, -1 for none (then the caller faults: ValueError)
+// Suit(value): the member's position, -1 for none (then the caller raises ValueError)
 inline int enum_index_(Suit, snakehead::Int value)
 {
     for (Suit c : enum_members_(Suit{}))
@@ -51,7 +51,7 @@ inline int enum_index_(Suit, snakehead::Int value)
     return -1;
 }
 
-// the fault's message (not inlined: the fault is then reported at the caller's line; the
+// the error's message (not inlined: the error is then reported at the caller's line; the
 // caller's line number, unused, keeps two calls from being merged)
 [[gnu::noinline]] inline const char* enum_missing_(Suit, snakehead::Int value, int)
 {
@@ -60,7 +60,7 @@ inline int enum_index_(Suit, snakehead::Int value)
     return message.c_str();
 }
 
-// Suit[name]: the member's position, -1 for none (then the caller faults: KeyError)
+// Suit[name]: the member's position, -1 for none (then the caller raises KeyError)
 inline int enum_name_index_(Suit, const snakehead::str& name)
 {
     for (Suit c : enum_members_(Suit{}))
@@ -109,7 +109,7 @@ struct Foo_gen final : snakehead::Generator<snakehead::Int, snakehead::NoneType,
     explicit Foo_gen(Foo* self);
 
     // The next value into `out`, or false when the generator is finished.
-    // It is marked finished while it runs: a fault leaves it so.
+    // It is marked finished while it runs: an error leaves it so.
     bool next(snakehead::Int& out) override;
 
     void trace_fields(snakehead::Tracer& t) const;

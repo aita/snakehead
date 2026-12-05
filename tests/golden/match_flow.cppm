@@ -45,7 +45,7 @@ inline snakehead::Int enum_value_(Level c)
     return values[static_cast<int>(c)];
 }
 
-// Level(value): the member's position, -1 for none (then the caller faults: ValueError)
+// Level(value): the member's position, -1 for none (then the caller raises ValueError)
 inline int enum_index_(Level, snakehead::Int value)
 {
     for (Level c : enum_members_(Level{}))
@@ -54,7 +54,7 @@ inline int enum_index_(Level, snakehead::Int value)
     return -1;
 }
 
-// the fault's message (not inlined: the fault is then reported at the caller's line; the
+// the error's message (not inlined: the error is then reported at the caller's line; the
 // caller's line number, unused, keeps two calls from being merged)
 [[gnu::noinline]] inline const char* enum_missing_(Level, snakehead::Int value, int)
 {
@@ -63,7 +63,7 @@ inline int enum_index_(Level, snakehead::Int value)
     return message.c_str();
 }
 
-// Level[name]: the member's position, -1 for none (then the caller faults: KeyError)
+// Level[name]: the member's position, -1 for none (then the caller raises KeyError)
 inline int enum_name_index_(Level, const snakehead::str& name)
 {
     for (Level c : enum_members_(Level{}))
@@ -112,7 +112,7 @@ inline snakehead::Int enum_value_(State c)
     return values[static_cast<int>(c)];
 }
 
-// State(value): the member's position, -1 for none (then the caller faults: ValueError)
+// State(value): the member's position, -1 for none (then the caller raises ValueError)
 inline int enum_index_(State, snakehead::Int value)
 {
     for (State c : enum_members_(State{}))
@@ -121,7 +121,7 @@ inline int enum_index_(State, snakehead::Int value)
     return -1;
 }
 
-// the fault's message (not inlined: the fault is then reported at the caller's line; the
+// the error's message (not inlined: the error is then reported at the caller's line; the
 // caller's line number, unused, keeps two calls from being merged)
 [[gnu::noinline]] inline const char* enum_missing_(State, snakehead::Int value, int)
 {
@@ -130,7 +130,7 @@ inline int enum_index_(State, snakehead::Int value)
     return message.c_str();
 }
 
-// State[name]: the member's position, -1 for none (then the caller faults: KeyError)
+// State[name]: the member's position, -1 for none (then the caller raises KeyError)
 inline int enum_name_index_(State, const snakehead::str& name)
 {
     for (State c : enum_members_(State{}))
@@ -225,7 +225,7 @@ struct tokens final : snakehead::Generator<snakehead::str, snakehead::NoneType, 
     explicit tokens(snakehead::list<snakehead::str> words);
 
     // The next value into `out`, or false when the generator is finished.
-    // It is marked finished while it runs: a fault leaves it so.
+    // It is marked finished while it runs: an error leaves it so.
     bool next(snakehead::str& out) override;
 
     void trace_fields(snakehead::Tracer& t) const;

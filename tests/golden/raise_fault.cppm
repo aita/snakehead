@@ -8,6 +8,10 @@
 // program does not take: argument checks, a function whose last statement is the raise, and a
 // try whose handler names a user exception (it could not catch the fault under CPython either).
 // tests/expect/raise covers the stops themselves.
+module;
+
+#include "snakehead/check.hpp"
+
 export module raise_fault;
 
 import snakehead;

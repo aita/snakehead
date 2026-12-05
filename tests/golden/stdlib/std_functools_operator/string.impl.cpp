@@ -8,6 +8,7 @@
 module;
 
 #include <variant>
+#include "snakehead/check.hpp"
 
 module string;
 
@@ -20,14 +21,14 @@ namespace string {
 // sep (a space when it is None or empty).
 snakehead::str capwords(snakehead::str s, std::variant<snakehead::str, std::monostate> sep)
 {
+    SNK_LIB_FRAME(snakehead::str);
     // L19: words = s.split() if sep is None else s.split(sep)
     snakehead::list<snakehead::str> value_1;
     if (sep.index() == 1) {
         value_1 = s.split();
     } else {
         snakehead::list<snakehead::str> tmp_1 = s.split(*std::get_if<0>(&sep));
-        if (snakehead::raised())
-            return {};
+        SNK_CHECK(19);
         value_1 = tmp_1;
     }
     snakehead::list<snakehead::str> words = value_1;

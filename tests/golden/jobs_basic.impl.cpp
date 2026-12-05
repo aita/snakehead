@@ -12,6 +12,7 @@ module;
 
 #include <cstdint>
 #include <utility>
+#include "snakehead/check.hpp"
 
 module jobs_basic;
 
@@ -87,6 +88,8 @@ Tally* tally(snakehead::str name, snakehead::Int n, snakehead::Int step)
 // L35: def collatz(start: int, limit: int) -> int:
 snakehead::Int collatz(snakehead::Int start, snakehead::Int limit)
 {
+    static constexpr snakehead::Function fn_{"collatz", "jobs_basic.py", 35};
+    SNK_FRAME(snakehead::Int);
     snakehead::Int steps = 0;
     snakehead::Int n = start;
     while (n != 1) {
@@ -94,8 +97,7 @@ snakehead::Int collatz(snakehead::Int start, snakehead::Int limit)
         steps += 1;
         if (steps > limit) {
             // L42: raise Overflow(limit)
-            snakehead::raise(snakehead::init(snakehead::make<Overflow>(), limit));
-            return 0;
+            SNK_RAISE(snakehead::init(snakehead::make<Overflow>(), limit), 42);
         }
     }
     return steps;
@@ -138,6 +140,8 @@ void nothing(snakehead::Int n)
 // L60: def main() -> None:
 void main()
 {
+    static constexpr snakehead::Function fn_{"main", "jobs_basic.py", 60};
+    SNK_FRAME(void);
     snakehead::Job<snakehead::list<snakehead::Int>>* a = snakehead::submit_job(+[](snakehead::Int a0) -> snakehead::list<snakehead::Int> { return ::jobs_basic::squares(a0); },
                                                                                10);
     snakehead::Job<Tally*>* b = snakehead::submit_job(+[](snakehead::str a0, snakehead::Int a1, snakehead::Int a2) -> Tally* { return ::jobs_basic::tally(a0, a1, a2); },
@@ -155,40 +159,35 @@ void main()
                                                                    100);
     // L66: print(a.result())
     snakehead::list<snakehead::Int> tmp_1 = a->result();
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(66);
     snakehead::print(tmp_1);
     Tally* t = b->result();
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(67);
     snakehead::print(t->name, t->total, t->parts);
     t->parts.append(99);
     // L70: print(len(t.parts), b.result().parts[-1])
     snakehead::Int tmp_2 = snakehead::len(t->parts);
     Tally* tmp_3 = b->result();
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(70);
     snakehead::Int tmp_4 = tmp_3->parts[-1];
     snakehead::print(tmp_2, tmp_4);
     for (snakehead::Job<snakehead::Int>* c : cs) {
         snakehead::try_(
             [&] {
+                SNK_FRAME(void);
                 // L73: print("steps", c.result())
                 snakehead::Int tmp_5 = c->result();
-                if (snakehead::raised())
-                    return;
+                SNK_CHECK(73);
                 snakehead::print("steps", tmp_5);
             },
             snakehead::except<Overflow>([&](Overflow* err) {
                 snakehead::print("overflow", err->limit);
             }));
-        if (snakehead::raised())
-            return;
+        SNK_PASS
     }
     // L76: print(d.result())
     snakehead::str tmp_6 = d->result();
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(76);
     snakehead::print(tmp_6);
     snakehead::tuple_of<double> xs = snakehead::tuple_of<double>{1.5, 2.5};
     snakehead::tuple_of<std::pair<snakehead::str, snakehead::Int>> words = snakehead::tuple_of<std::pair<snakehead::str, snakehead::Int>>{std::pair<snakehead::str,
@@ -201,12 +200,10 @@ void main()
                                                               xs, words);
     // L80: print(w.result())
     snakehead::str tmp_7 = w->result();
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(80);
     snakehead::print(tmp_7);
     e->result();
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(81);
     snakehead::print("nothing", e->done());
     // L83: print(a.done(), b.done())
     bool tmp_8 = a->done();
@@ -217,15 +214,14 @@ void main()
     for (std::int64_t _ = 0; _ < 2; _++) {
         snakehead::try_(
             [&] {
+                SNK_FRAME(void);
                 f->result();
-                if (snakehead::raised())
-                    return;
+                SNK_CHECK(87);
             },
             snakehead::except<Overflow>([&](Overflow* err) {
                 snakehead::print("again", err->limit);
             }));
-        if (snakehead::raised())
-            return;
+        SNK_PASS
     }
 }
 

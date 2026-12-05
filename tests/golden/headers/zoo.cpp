@@ -73,7 +73,7 @@ bool guarded::body_1(snakehead::Int& out)
 }
 
 // The next value into `out`, or false when the generator is finished.
-// It is marked finished while it runs: a fault leaves it so.
+// It is marked finished while it runs: an error leaves it so.
 bool guarded::next(snakehead::Int& out)
 {
     const int __snk_resume = state;
@@ -120,13 +120,14 @@ snakehead::Int capped(snakehead::Int n)
 // L34: def take_all(stocks: list[Stock], n: int) -> int:
 snakehead::Int take_all(snakehead::list<::inventory::Stock*> stocks, snakehead::Int n)
 {
+    static constexpr snakehead::Function fn_{"take_all", "zoo.py", 34};
     snakehead::Int failures = 0;
     for (::inventory::Stock* s : stocks) {
         snakehead::try_(
             [&] {
+                SNK_FRAME(void);
                 s->take(n);
-                if (snakehead::raised())
-                    return;
+                SNK_CHECK(38);
             },
             snakehead::except<::inventory::StockError>([&](::inventory::StockError*) {
                 failures += 1;
@@ -139,6 +140,8 @@ snakehead::Int take_all(snakehead::list<::inventory::Stock*> stocks, snakehead::
 // L44: def main() -> None:
 void main()
 {
+    static constexpr snakehead::Function fn_{"main", "zoo.py", 44};
+    SNK_FRAME(void);
     snakehead::stack<::inventory::Stock> stock_obj;
     ::geometry::vec::Vec a{1.0, 2.0};
     ::geometry::vec::Vec b = ::geometry::unit_x() + a.scaled(2.0);
@@ -178,12 +181,10 @@ void main()
     // L56: print(inventory.pick([10, 20, 30], 4), inventory.pick(["a", "b"], 3), LIMIT, inventory.LIMIT)
     snakehead::Int pick_1 = ::inventory::pick<snakehead::Int>(snakehead::list<snakehead::Int>{10, 20, 30},
                                                               4);
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(56);
     snakehead::str pick_2 = ::inventory::pick<snakehead::str>(snakehead::list<snakehead::str>{"a", "b"},
                                                               3);
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(56);
     snakehead::print(pick_1, pick_2, ::inventory::LIMIT, ::inventory::LIMIT);
     snakehead::print(::zoo::capped(9), ::zoo::capped(2));
     snakehead::Int c;
@@ -227,8 +228,7 @@ void main()
         }));
     snakehead::onward_if_raised();
     snakehead::init(stock_obj.make(), ::inventory::Kind::TOY, 0)->take(1);
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(66);
 }
 
 }  // namespace zoo

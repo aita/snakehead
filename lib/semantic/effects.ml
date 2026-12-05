@@ -2,14 +2,14 @@
    class (those of its raise statements and those of the runtime's operations it performs: an
    IndexError of xs[i], a KeyError of d[k], ...), and whether it is realtime, as fixed points
    over the call graph. The raise set decides where the error lowering checks after a call and
-   after a guard; realtime checks the @realtime claims. The fault flag (a runtime operation's
-   error, which still jumps, step 2 of COMPILER.md "Exceptions" question 1) is kept for the
-   lowering's evaluation order and lines; its classes are in the raise set. *)
+   after a guard; realtime checks the @realtime claims. The fail flag (an operation's
+   error: one of the raise set's classes, or an int's overflow, which no except clause catches
+   until C9) is kept for the lowering's evaluation order and lines. *)
 
 open Hir
 
 (* Functions and methods on a cycle of the call graph, by Hir.func_key and Hir.meth_key: they
-   count their depth (snakehead::recursion_guard) and can fault with RecursionError. *)
+   count their depth (snakehead::recursion_guard) and can fail with RecursionError. *)
 let recursive : (string, unit) Hashtbl.t = Hashtbl.create 8
 
 
@@ -152,7 +152,7 @@ let fn_raises : (ty * cls list) list ref = ref []
 let value_raises (t : ty) = List.fold_left (fun acc (t', rs) -> if ty_match t t' then union acc rs else acc) [] !fn_raises
 
 (* The classes the runtime's own functions raise, by their C++ name (Hir.builtin_info.bcall), as
-   CPython's do (C1 part 2). An int's overflow is none of them: it stays a fault until C9.
+   CPython's do (C1 part 2). An int's overflow is none of them: it stays uncatchable until C9.
    What runs the program's code (a key function, __eq__) raises what that code does
    (runtime_calls_raises). *)
 let runtime_raises (call : bcpp) =
@@ -195,12 +195,12 @@ let runtime_raises (call : bcpp) =
   | _ when suffix "_u64" -> [ value_error; key_error ]
   | _ -> [ exc ]
 
-(* What a built-in's own error raises (its facts' bfaults): CPython's class (runtime_raises for
+(* What a built-in's own error raises (its facts' bfails): CPython's class (runtime_raises for
    the runtime's functions); Exception, which only `except Exception` (or BaseException, or a
    bare except) is taken to catch, for one not listed. A generator's operations, jobs and the
    calls of function values raise what the code they run raises (callee_raises, value_raises). *)
 let rec builtin_raises (b : builtin) =
-  if not b.info.bfaults then []
+  if not b.info.bfails then []
   else
     let open Exceptions in
     match b.bk with
@@ -249,12 +249,12 @@ let note_runtime_text (c : cls) ~formatted loc =
   if not (List.exists (fun (k, f, l, _) -> k == c && f = formatted && l = loc) !runtime_text) then
     runtime_text := (c, formatted, loc, !cur_mod) :: !runtime_text
 
-let callee_faults = function
-  | Builtin b -> b.info.bfaults
-  | Func f | Generic (f, _) -> f.faults || f.extern <> None
-  | Method m -> m.mfaults || List.exists (fun o -> o.mfaults) m.moverrides
-  | GenericMethod (m, _) | Super m -> m.mfaults
-  | Ctor (c, _) -> ( match ctor_meth c with Some m -> m.mfaults | None -> false)
+let callee_fails = function
+  | Builtin b -> b.info.bfails
+  | Func f | Generic (f, _) -> f.fails || f.extern <> None
+  | Method m -> m.mfails || List.exists (fun o -> o.mfails) m.moverrides
+  | GenericMethod (m, _) | Super m -> m.mfails
+  | Ctor (c, _) -> ( match ctor_meth c with Some m -> m.mfails | None -> false)
 
 (* A divisor known not to be zero (a constant). *)
 let rec nonzero (e : expr) =
@@ -265,7 +265,7 @@ let rec nonzero (e : expr) =
   | Neg x | ToFloat x | Widen x -> nonzero x
   | _ -> false
 
-(* Iterating a dict faults (RuntimeError) when the dict gains or loses a key meanwhile. The
+(* Iterating a dict fails (RuntimeError) when the dict gains or loses a key meanwhile. The
    loop body may do that when it writes a dict or calls user code, which may write one. *)
 let iterates_dict (x : expr) =
   match (x.ty, x.e) with
@@ -292,7 +292,7 @@ let checked (o : expr) (f : field) = checked_read o f.fname
 
 (* What the arithmetic [op] on operands of type [t] raises of itself (x op y, x op= y): a zero
    divisor, a negative shift count, a float power out of range. An int's overflow is not among
-   them: CPython's int does not overflow, so the fault stays one, which no except clause catches,
+   them: CPython's int does not overflow, so it stays an error no except clause catches,
    until arbitrary precision (C9). [b]: the right operand, where a constant tells. *)
 let arith_raises (op : Syntax.Ast.binop) (t : ty) (b : expr option) =
   let open Exceptions in
@@ -441,58 +441,58 @@ let rec has_checked_read (e : expr) =
   | Comp (b, _) -> List.exists has_checked_read (block_exprs b)
   | _ -> List.exists has_checked_read (children e)
 
-let rec expr_faults (e : expr) =
-  let any = List.exists expr_faults in
+let rec expr_fails (e : expr) =
+  let any = List.exists expr_fails in
   match e.e with
   | (Neg _ | Arith _) when e.ty = TInt && Types.const_value e <> None -> false   (* -1, 2 * 3: folded, proven to fit *)
   | Arith (Syntax.Ast.BitAnd, a, b) when Types.masked_shift e a b <> None ->
-    (* (x << n) & mask, unchecked (Types.masked_shift): only a negative count faults *)
+    (* (x << n) & mask, unchecked (Types.masked_shift): only a negative count fails *)
     let x, n, _ = Option.get (Types.masked_shift e a b) in
-    expr_faults x || expr_faults n || (match Types.const_value n with Some c -> Int64.compare c 0L < 0 | None -> true)
+    expr_fails x || expr_fails n || (match Types.const_value n with Some c -> Int64.compare c 0L < 0 | None -> true)
   | Arith (Syntax.Ast.RShift, a, n) when a.ty = TInt && (match Types.const_value n with Some c -> Int64.compare c 0L >= 0 | None -> false) ->
-    (* x >> 17: never overflows; only a negative count faults *)
-    expr_faults a || expr_faults n
-  | Call (c, xs, _) -> callee_faults c || any xs
+    (* x >> 17: never overflows; only a negative count fails *)
+    expr_fails a || expr_fails n
+  | Call (c, xs, _) -> callee_fails c || any xs
   | Index _ -> true
   | Arith ((Syntax.Ast.Add | Sub | Mult | FloorDiv | Mod | Pow | LShift | RShift), a, _) when a.ty = TInt -> true
   | Arith (_, { ty = TVar _; _ }, _) -> true   (* a constrained type parameter's: as an int, it can overflow *)
   | Arith ((Syntax.Ast.LShift | RShift), ({ ty = TFixed _; _ } as a), n) ->
     (* a fixed width wraps; a negative count is a ValueError *)
-    expr_faults a || expr_faults n || (match Types.const_value n with Some c -> Int64.compare c 0L < 0 | None -> true)
-  | Arith ((Syntax.Ast.Div | Mod | FloorDiv), a, b) -> expr_faults a || not (nonzero b)   (* by zero: a fault *)
+    expr_fails a || expr_fails n || (match Types.const_value n with Some c -> Int64.compare c 0L < 0 | None -> true)
+  | Arith ((Syntax.Ast.Div | Mod | FloorDiv), a, b) -> expr_fails a || not (nonzero b)   (* by zero: an error *)
   | Arith (Syntax.Ast.Pow, _, _) -> true   (* overflow, zero to a negative power *)
-  | Neg x -> x.ty = TInt || expr_faults x
+  | Neg x -> x.ty = TInt || expr_fails x
   | UnionGet ({ e = Field _; _ }, _) -> true   (* a field holding another member again: TypeError *)
   | Widen { ty = TFixed U64; _ } -> true   (* above 2**63 - 1: OverflowError *)
-  | Operator (_, _, m, a, b) -> m.mfaults || any [ a; b ]
-  | CallValue _ -> true   (* whatever function it holds may fault *)
+  | Operator (_, _, m, a, b) -> m.mfails || any [ a; b ]
+  | CallValue _ -> true   (* whatever function it holds may fail *)
   | NotNone _ -> true   (* None again: AttributeError *)
   | Field (o, _, f) when checked o f -> true   (* not set yet: AttributeError *)
   | HasField _ -> false   (* a test of a set bit; its object is a name, or narrowed where an isinstance() test before it holds *)
   | NarrowedAs _ -> true   (* another object again: TypeError; no such attribute: AttributeError *)
-  | Comp (b, _) -> block_faults b
+  | Comp (b, _) -> block_fails b
   | _ -> any (children e)
 
-and block_faults body = List.exists stmt_faults body
+and block_fails body = List.exists stmt_fails body
 
-and stmt_faults (s : stmt) =
-  List.exists expr_faults (stmt_exprs s)
+and stmt_fails (s : stmt) =
+  List.exists expr_fails (stmt_exprs s)
   ||
   match s.s with
-  | ForList (_, x, b) when iterates_dict x -> block_faults b || may_write_dict b
-  | ForIter (_, g, b) -> block_faults b || (match g.e with Call (Func f, _, _) -> f.faults | _ -> true)
-  | YieldFrom (g, _) | Await (g, _) -> (match g.e with Call (Func f, _, _) -> f.faults | _ -> true)
-  | With (_, _, enter, exit, body) -> enter.mfaults || exit.mfaults || block_faults body
-  | BaseInit (m, _, _) -> (match base_init_runs m with Some r -> r.mfaults | None -> false)
+  | ForList (_, x, b) when iterates_dict x -> block_fails b || may_write_dict b
+  | ForIter (_, g, b) -> block_fails b || (match g.e with Call (Func f, _, _) -> f.fails | _ -> true)
+  | YieldFrom (g, _) | Await (g, _) -> (match g.e with Call (Func f, _, _) -> f.fails | _ -> true)
+  | With (_, _, enter, exit, body) -> enter.mfails || exit.mfails || block_fails body
+  | BaseInit (m, _, _) -> (match base_init_runs m with Some r -> r.mfails | None -> false)
   | AugField (o, _, f, _, _) when checked o f -> true
-  | _ -> List.exists block_faults (stmt_blocks s)
+  | _ -> List.exists block_fails (stmt_blocks s)
 
 (* -- realtime (specification 4.3, 5, 7.2) ------------------------------------------- *)
 
 (* Realtime code does not allocate (so it triggers no collector work), raises no
    user exception (that allocates the exception) and calls no host function that
-   can re-enter script code. Faulting is allowed: a fault does not unwind. Each
-   function's first site that breaks this, in source order, with what it does. *)
+   can re-enter script code. An operation that can fail is allowed: a path that raises does
+   not count (SPEC.md 4.5). Each function's first site that breaks this, in source order, with what it does. *)
 
 let first a b = match a with Some _ -> a | None -> Lazy.force b
 
@@ -727,8 +727,8 @@ let calls_of ~(value : ty -> Callgraph.node) body =
   List.iter st body;
   !acc
 
-(* What the effects of a body (block_raises, block_faults, block_unsafe) read of other
-   functions and methods: every one whose raise set, fault flag or unsafe site they may
+(* What the effects of a body (block_raises, block_fails, block_unsafe) read of other
+   functions and methods: every one whose raise set, fail flag or unsafe site they may
    look at, a method with its overrides (as a virtual call: Callgraph.dispatch; a superset is
    safe, it only evaluates a body again); and
    whether they read the program's shared sets, any_generator_raises and fn_raises (resuming
@@ -773,7 +773,7 @@ let reads_of body =
 (* What the program's functions and methods may raise (the errors of their operations among
    them, by class), which are recursive, and which classes are made in two phases. Before the escape analysis, which reads
    the recursive ones. *)
-let raises_and_faults (p : program) =
+let raises_and_fails (p : program) =
   let funcs = program_funcs p and meths = program_meths p in
   Hashtbl.reset overrides_cache;
   Hashtbl.reset generated_nodes;
@@ -870,7 +870,7 @@ let raises_and_faults (p : program) =
         else match List.find_opt (fun (t', _) -> equal_ty t t') acc with
           | Some (_, old) -> (t, union old rs) :: List.filter (fun (t', _) -> not (equal_ty t t')) acc
           | None -> (t, rs) :: acc) [] !value_sites in
-  (* A fixed point over the raise sets and fault flags, the program's generators' raise set
+  (* A fixed point over the raise sets and fail flags, the program's generators' raise set
      and the function values' (any_generator_raises, fn_raises). It gives what rounds over
      every function, in the order of [roots], would (Callgraph.Worklist): each round first
      makes the two shared sets again, then evaluates the functions whose inputs changed. A
@@ -921,14 +921,14 @@ let raises_and_faults (p : program) =
     match deps.nodes.(i) with
     | F f ->
       enter_mod f.fmod;
-      let r = block_raises f.body and fl = block_faults f.body || rec_.(i) in
+      let r = block_raises f.body and fl = block_fails f.body || rec_.(i) in
       let r = if rec_.(i) then union r [ Exceptions.recursion_error ] else r in
-      if List.length r <> List.length f.raises || fl <> f.faults then (f.raises <- r; f.faults <- fl; changed i)
+      if List.length r <> List.length f.raises || fl <> f.fails then (f.raises <- r; f.fails <- fl; changed i)
     | M me ->
       enter_mod me.mcls.cmod;
-      let r = block_raises me.mbody and fl = block_faults me.mbody || rec_.(i) in
+      let r = block_raises me.mbody and fl = block_fails me.mbody || rec_.(i) in
       let r = if rec_.(i) then union r [ Exceptions.recursion_error ] else r in
-      if List.length r <> List.length me.mraises || fl <> me.mfaults then (me.mraises <- r; me.mfaults <- fl; changed i)
+      if List.length r <> List.length me.mraises || fl <> me.mfails then (me.mraises <- r; me.mfails <- fl; changed i)
     | V _ | S _ -> () in
   fn_raises := [];
   any_generator_raises := [];
@@ -947,7 +947,7 @@ let realtime_and_rules (p : program) =
   (* realtime: a fixed point too (a site only ever appears), evaluating again only the
      functions that read one that changed, as rounds over every function would
      (reads_of looks at no method's overrides: with_overrides, and its cache, are for
-     raises_and_faults) *)
+     raises_and_fails) *)
   let roots = List.map (fun f -> Callgraph.F f) funcs @ List.map (fun m -> Callgraph.M m) meths in
   let deps = Callgraph.dispatch roots (fun _ n -> fst (reads_of (body_of n))) in
   let readers = Callgraph.readers deps in
@@ -1020,7 +1020,7 @@ let realtime_and_rules (p : program) =
 
 (* The effects report (snakehead check --effects): one line per function and method. *)
 let report (m : module_) =
-  let line name raises _faults unsafe =
+  let line name raises _fails unsafe =
     let parts =
       (if raises = [] then [] else [ "may raise " ^ String.concat ", " (List.map (fun c -> c.cname) raises) ])
       @ [ (match unsafe with
@@ -1030,10 +1030,10 @@ let report (m : module_) =
     Printf.sprintf "%s: %s" name (String.concat "; " parts)
   in
   List.concat_map (function
-      | IFunc f -> [ line f.name f.raises f.faults (match f.generator with
+      | IFunc f -> [ line f.name f.raises f.fails (match f.generator with
           | Some _ -> Some (site f.floc_ "is a generator, whose call allocates its frame")
           | None -> f.unsafe) ]
-      | IClass c -> List.map (fun (me : meth) -> line (meth_name me) me.mraises me.mfaults me.munsafe) c.methods
+      | IClass c -> List.map (fun (me : meth) -> line (meth_name me) me.mraises me.mfails me.munsafe) c.methods
       | IConst _ | IEnum _ -> []) m.items
-  @ List.map (fun ((c : func), _) -> line (Printf.sprintf "%s (line %d)" c.name c.floc_.line) c.raises c.faults c.unsafe) m.closures
-  @ List.map (fun ((c : func), _) -> line (Printf.sprintf "%s (line %d)" c.name c.floc_.line) c.raises c.faults c.unsafe) m.method_closures
+  @ List.map (fun ((c : func), _) -> line (Printf.sprintf "%s (line %d)" c.name c.floc_.line) c.raises c.fails c.unsafe) m.closures
+  @ List.map (fun ((c : func), _) -> line (Printf.sprintf "%s (line %d)" c.name c.floc_.line) c.raises c.fails c.unsafe) m.method_closures

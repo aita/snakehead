@@ -1,73 +1,73 @@
 snakehead-sourcemap 1
 file walker.cppm walker.py
-17 6 class Bad(Exception):
-25 10 class Node:
+21 6 class Bad(Exception):
+29 10 class Node:
 file walker.impl.cpp walker.py
-29 11 def __init__(self, n: int) -> None:
-31 12 self.n = n
-35 14 def visit(self, depth: int) -> int:
-37 15 return depth + self.n
-53 18 def walk(node: Node, depth: int) -> int:
-56 19 if depth > 3:
-57 20 return depth
-59 21 return node.visit(depth + 1)
-63 24 def countdown(n: int) -> int:
-66 25 if n < 0:
-68 26 raise Bad()
-71 27 if n == 0:
-72 28 return 0
-74 29 return countdown(n - 1)
-78 32 def leaf(n: int) -> int:
-80 33 return n + 1
-84 36 def twice(n: int) -> int:
-86 37 return leaf(leaf(n))
+33 11 def __init__(self, n: int) -> None:
+35 12 self.n = n
+39 14 def visit(self, depth: int) -> int:
+41 15 return depth + self.n
+57 18 def walk(node: Node, depth: int) -> int:
+60 19 if depth > 3:
+61 20 return depth
+63 21 return node.visit(depth + 1)
+67 24 def countdown(n: int) -> int:
+72 25 if n < 0:
+74 26 raise Bad()
+76 27 if n == 0:
+77 28 return 0
+79 29 return countdown(n - 1)
+83 32 def leaf(n: int) -> int:
+85 33 return n + 1
+89 36 def twice(n: int) -> int:
+91 37 return leaf(leaf(n))
 file cycles.cppm cycles.py
-23 10 class Other(Exception):
-31 14 class Deep(Node):
-42 19 class Shallow(Node):
-53 42 class Counter:
-68 53 class Chain:
+27 10 class Other(Exception):
+35 14 class Deep(Node):
+46 19 class Shallow(Node):
+57 42 class Counter:
+72 53 class Chain:
 file cycles.impl.cpp cycles.py
-33 15 def visit(self, depth: int) -> int:
-36 16 return walk(self, depth)
-54 20 def visit(self, depth: int) -> int:
-56 21 return leaf(depth)
-75 43 def __init__(self) -> None:
-77 44 self.calls = 0
-81 46 def down(self, n: int) -> int:
-84 47 self.calls += 1
-85 48 if n == 0:
-86 49 return 0
-89 50 return self.down(n - 1) + 1
-108 54 def __init__(self, n: int) -> None:
-111 55 self.n = n
-112 56 self.next: Chain | None = None
-113 57 if n > 0:
-115 58 self.next = Chain(n - 1)
-123 60 def length(self) -> int:
-126 61 nxt = self.next
-128 62 return 1 if nxt is None else 1 + nxt.length()
-154 24 def ping(n: int) -> int:
-157 25 if n == 1:
-159 26 raise Other()
-162 27 if n <= 0:
-163 28 return 0
-165 29 return pong(n - 1)
-169 32 def pong(n: int) -> int:
-172 33 if n == 7:
-174 34 raise Bad()
-178 35 return ping(n - 1) + countdown(n)
-188 38 def caller(n: int) -> int:
-191 39 return ping(n) + twice(n)
-198 65 def main() -> None:
-206 66 print(walk(Deep(1), 0), walk(Shallow(2), 0), walk(Node(3), 0))
-217 67 print(caller(4))
-221 68 for n in [1, 8, -1]:
-222 69 try:
-225 70 print(ping(n), countdown(n))
-234 72 print("other", n)
-237 74 print("bad", n)
-239 69 try:
-242 75 c = Counter()
-244 76 print(c.down(5), c.calls)
-249 77 print(Chain(4).length())
+37 15 def visit(self, depth: int) -> int:
+40 16 return walk(self, depth)
+58 20 def visit(self, depth: int) -> int:
+60 21 return leaf(depth)
+79 43 def __init__(self) -> None:
+81 44 self.calls = 0
+85 46 def down(self, n: int) -> int:
+90 47 self.calls += 1
+91 48 if n == 0:
+92 49 return 0
+95 50 return self.down(n - 1) + 1
+113 54 def __init__(self, n: int) -> None:
+118 55 self.n = n
+119 56 self.next: Chain | None = None
+120 57 if n > 0:
+122 58 self.next = Chain(n - 1)
+129 60 def length(self) -> int:
+134 61 nxt = self.next
+136 62 return 1 if nxt is None else 1 + nxt.length()
+161 24 def ping(n: int) -> int:
+166 25 if n == 1:
+168 26 raise Other()
+170 27 if n <= 0:
+171 28 return 0
+173 29 return pong(n - 1)
+177 32 def pong(n: int) -> int:
+182 33 if n == 7:
+184 34 raise Bad()
+187 35 return ping(n - 1) + countdown(n)
+195 38 def caller(n: int) -> int:
+200 39 return ping(n) + twice(n)
+206 65 def main() -> None:
+216 66 print(walk(Deep(1), 0), walk(Shallow(2), 0), walk(Node(3), 0))
+224 67 print(caller(4))
+227 68 for n in [1, 8, -1]:
+228 69 try:
+232 70 print(ping(n), countdown(n))
+239 72 print("other", n)
+242 74 print("bad", n)
+244 69 try:
+246 75 c = Counter()
+248 76 print(c.down(5), c.calls)
+252 77 print(Chain(4).length())

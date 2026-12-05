@@ -68,7 +68,7 @@ const snakehead::Descriptor Node::descriptor{"Node", nullptr, &Node::gc_type, "_
 evens::evens(snakehead::Int n) : n(n) {}
 
 // The next value into `out`, or false when the generator is finished.
-// It is marked finished while it runs: a fault leaves it so.
+// It is marked finished while it runs: an error leaves it so.
 bool evens::next(snakehead::Int& out)
 {
     const int __snk_resume = state;
@@ -164,6 +164,8 @@ std::pair<snakehead::Int, snakehead::Int> minmax(snakehead::list<snakehead::Int>
 // L72: def main() -> None:
 void main()
 {
+    static constexpr snakehead::Function fn_{"main", "mixed.py", 72};
+    SNK_FRAME(void);
     Item* a = ::mixed::make(3, 2.5, 7);
     Item* b = ::mixed::make(4, 2.5, 9);
     Item* c = ::mixed::make(5, 0.25, 7);
@@ -177,8 +179,7 @@ void main()
     snakehead::Int length_1 = ::mixed::length(::mixed::chain(5));
     snakehead::print(length_1, ::mixed::length(nullptr));
     auto [lo, hi] = ::mixed::minmax(snakehead::list<snakehead::Int>{5, -3, 9, 0, 9, -7});
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(79);
     snakehead::print("minmax", lo, hi);
     for (snakehead::Int x : snakehead::list<snakehead::Int>{-7, -1, 0, 1, 7}) {
         snakehead::print(snakehead::floordiv(x, snakehead::Int(2)), x % 3,

@@ -13,6 +13,7 @@ module;
 #include <string>
 #include <type_traits>
 #include <variant>
+#include "snakehead/check.hpp"
 
 export module union_operations;
 
@@ -43,7 +44,7 @@ inline snakehead::Int enum_value_(Color c)
     return values[static_cast<int>(c)];
 }
 
-// Color(value): the member's position, -1 for none (then the caller faults: ValueError)
+// Color(value): the member's position, -1 for none (then the caller raises ValueError)
 inline int enum_index_(Color, snakehead::Int value)
 {
     for (Color c : enum_members_(Color{}))
@@ -52,7 +53,7 @@ inline int enum_index_(Color, snakehead::Int value)
     return -1;
 }
 
-// the fault's message (not inlined: the fault is then reported at the caller's line; the
+// the error's message (not inlined: the error is then reported at the caller's line; the
 // caller's line number, unused, keeps two calls from being merged)
 [[gnu::noinline]] inline const char* enum_missing_(Color, snakehead::Int value, int)
 {
@@ -61,7 +62,7 @@ inline int enum_index_(Color, snakehead::Int value)
     return message.c_str();
 }
 
-// Color[name]: the member's position, -1 for none (then the caller faults: KeyError)
+// Color[name]: the member's position, -1 for none (then the caller raises KeyError)
 inline int enum_name_index_(Color, const snakehead::str& name)
 {
     for (Color c : enum_members_(Color{}))

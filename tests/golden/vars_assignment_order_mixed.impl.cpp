@@ -14,6 +14,7 @@ module;
 #include <cstddef>
 #include <cstdint>
 #include <type_traits>
+#include "snakehead/check.hpp"
 
 module vars_assignment_order_mixed;
 
@@ -163,12 +164,13 @@ const snakehead::Descriptor Skips::descriptor{"Skips", &Slot::descriptor, &Skips
 // L44: def names(o: Root) -> list[str]:
 snakehead::list<snakehead::str> names(Root* o)
 {
+    static constexpr snakehead::Function fn_{"names", "vars_assignment_order_mixed.py", 44};
+    SNK_FRAME(snakehead::list<snakehead::str>);
     snakehead::list<snakehead::str> out_;
     // L46: for k, v in vars(o).items():
     //          out.append(k)
     snakehead::dict<snakehead::str, snakehead::Any> tmp_1 = snakehead::reflect::vars(o);
-    if (snakehead::raised())
-        return {};
+    SNK_CHECK(46);
     for (auto [k, v] : tmp_1.items()) {
         out_.append(k);
     }
@@ -178,6 +180,8 @@ snakehead::list<snakehead::str> names(Root* o)
 // L63: def main() -> None:
 void main()
 {
+    static constexpr snakehead::Function fn_{"main", "vars_assignment_order_mixed.py", 63};
+    SNK_FRAME(void);
     snakehead::stack<Skips> skips_obj;
     snakehead::stack<Skips> skips_obj_1;
     snakehead::stack<Skips> skips_obj_2;
@@ -185,26 +189,21 @@ void main()
     Leaf* b = snakehead::init(snakehead::make<Leaf>(), false);
     // L66: print(names(a), names(b), names(Root()))
     snakehead::list<snakehead::str> names_1 = ::vars_assignment_order_mixed::names(a);
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(66);
     snakehead::list<snakehead::str> names_2 = ::vars_assignment_order_mixed::names(b);
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(66);
     snakehead::list<snakehead::str> names_3 = ::vars_assignment_order_mixed::names(snakehead::init(snakehead::make<Root>()));
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(66);
     snakehead::print(names_1, names_2, names_3);
     ::vars_assignment_order_mixed::retag<Leaf*>(b, "p");
     // L68: print(names(b), b.tag)
     snakehead::list<snakehead::str> names_4 = ::vars_assignment_order_mixed::names(b);
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(68);
     snakehead::print(names_4, snakehead::get_field(b, &Root::tag, &Root::fields_set_, 0, "tag"));
     ::vars_assignment_order_mixed::retag<Leaf*>(a, "q");
     // L70: print(names(a), a.tag)
     snakehead::list<snakehead::str> names_5 = ::vars_assignment_order_mixed::names(a);
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(70);
     snakehead::print(names_5, snakehead::get_field(a, &Root::tag, &Root::fields_set_, 0, "tag"));
     Slot* s = snakehead::init(skips_obj.make(), true);
     Slot* t = snakehead::init(skips_obj_1.make(), false);

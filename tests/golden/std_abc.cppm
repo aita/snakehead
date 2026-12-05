@@ -5,6 +5,10 @@
 // does not read like the Python.
 //
 // abc from snakehead's standard modules (stdlib/abc.py), against CPython's.
+module;
+
+#include "snakehead/check.hpp"
+
 export module std_abc;
 
 import snakehead;

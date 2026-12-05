@@ -8,6 +8,10 @@
 // function whose `from pc.a import LIMIT` runs while pc.a is still at its import of pc.b, and one
 // reading a.LIMIT; each catches CPython's error (ImportError, AttributeError) and goes on. Once
 // pc.a has run, the same calls read LIMIT.
+module;
+
+#include "snakehead/check.hpp"
+
 export module pkgcycle;
 
 import snakehead;

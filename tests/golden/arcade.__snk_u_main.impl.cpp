@@ -6,6 +6,10 @@
 //
 // The package's entry point. The last line reads past the board's end: an IndexError
 // fault in board.py.
+module;
+
+#include "snakehead/check.hpp"
+
 module arcade.__snk_u_main;
 
 import snakehead;
@@ -18,26 +22,24 @@ namespace arcade::__snk_u_main {
 // L9: def main() -> None:
 void main()
 {
+    static constexpr snakehead::Function fn_{"main", "arcade/__main__.py", 9};
+    SNK_FRAME(void);
     snakehead::stack<::arcade::board::Board> board_obj;
     ::arcade::board::Board* b = snakehead::init(board_obj.make());
     // L11: print(rules.walk(b, [Move.RIGHT, Move.DOWN, Move.DOWN, rules.Move.RIGHT]))
     snakehead::Int walk_1 = ::arcade::rules::walk(b,
                                                   snakehead::list<::arcade::rules::Move>{::arcade::rules::Move::RIGHT, ::arcade::rules::Move::DOWN, ::arcade::rules::Move::DOWN, ::arcade::rules::Move::RIGHT});
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(11);
     snakehead::print(walk_1);
     // L12: print(b.get(0, 1), b.get(2, 2), b.score())
     snakehead::Int get_1 = b->get(0, 1);
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(12);
     snakehead::Int get_2 = b->get(2, 2);
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(12);
     snakehead::print(get_1, get_2, b->score());
     // L13: print(b.get(4, 0))
     snakehead::Int get_3 = b->get(4, 0);
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(13);
     snakehead::print(get_3);
 }
 

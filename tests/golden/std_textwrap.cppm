@@ -5,6 +5,10 @@
 // does not read like the Python.
 //
 // textwrap's dedent and indent from snakehead's standard modules (stdlib/), against CPython's.
+module;
+
+#include "snakehead/check.hpp"
+
 export module std_textwrap;
 
 import snakehead;

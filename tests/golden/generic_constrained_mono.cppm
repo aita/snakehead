@@ -6,6 +6,10 @@
 //
 // Constrained generics checked once per constraint (D4): operators with constants,
 // methods and built-ins of each constraint's type, the template specialised for each.
+module;
+
+#include "snakehead/check.hpp"
+
 export module generic_constrained_mono;
 
 import snakehead;
@@ -97,26 +101,28 @@ template <class T> snakehead::Int countdown(T x);
 template <> inline snakehead::Int countdown<snakehead::Int>(snakehead::Int x)
 {
     snakehead::recursion_guard depth;
+    static constexpr snakehead::Function fn_{"countdown", "generic_constrained_mono.py", 34};
+    SNK_FRAME(snakehead::Int);
     if (x <= 0) {
         return 0;
     }
     // L37: return 1 + countdown(x - 1)
     snakehead::Int countdown_1 = ::generic_constrained_mono::countdown<snakehead::Int>(x - 1);
-    if (snakehead::raised())
-        return 0;
+    SNK_CHECK(37);
     return 1 + countdown_1;
 }
 
 template <> inline snakehead::Int countdown<double>(double x)
 {
     snakehead::recursion_guard depth;
+    static constexpr snakehead::Function fn_{"countdown", "generic_constrained_mono.py", 34};
+    SNK_FRAME(snakehead::Int);
     if (x <= 0) {
         return 0;
     }
     // L37: return 1 + countdown(x - 1)
     snakehead::Int countdown_1 = ::generic_constrained_mono::countdown<double>(x - 1.0);
-    if (snakehead::raised())
-        return 0;
+    SNK_CHECK(37);
     return 1 + countdown_1;
 }
 

@@ -9,6 +9,10 @@
 // both modules (parts.show reads them through the base type), and the override of the method the
 // base's __init__ calls runs when it does. The last line reads a field the base's
 // __init__ never set (AttributeError).
+module;
+
+#include "snakehead/check.hpp"
+
 module skipped;
 
 import snakehead;
@@ -19,11 +23,12 @@ namespace skipped {
 // L10: def __init__(self, n: int, ready: bool) -> None:
 void Maybe::init_(snakehead::Int n, bool ready)
 {
+    static constexpr snakehead::Function fn_{"__init__", "skipped.py", 10};
+    SNK_FRAME(void);
     this->ready = ready;
     if (ready) {
         ::parts::Part::init_(n);
-        if (snakehead::raised())
-            return;
+        SNK_CHECK(13);
     }
 }
 
@@ -71,43 +76,38 @@ const snakehead::Descriptor Own::descriptor{"Own", &::parts::Part::descriptor, &
 // L24: def main() -> None:
 void main()
 {
+    static constexpr snakehead::Function fn_{"main", "skipped.py", 24};
+    SNK_FRAME(void);
     snakehead::stack<Maybe> maybe_obj;
     snakehead::stack<::parts::Part> part_obj;
     snakehead::stack<Maybe> maybe_obj_1;
     snakehead::stack<Own> own_obj;
     // L25: print(show(Maybe(2, True)), show(Part(1)))
     Maybe* maybe_1 = snakehead::init(maybe_obj.make(), 2, true);
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(25);
     snakehead::str show_1 = ::parts::show(maybe_1);
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(25);
     ::parts::Part* part_1 = snakehead::init(part_obj.make(), 1);
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(25);
     snakehead::str show_2 = ::parts::show(part_1);
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(25);
     snakehead::print(show_1, show_2);
     Maybe* m = snakehead::init(maybe_obj_1.make(), 5, false);
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(26);
     snakehead::print(m->ready);
     snakehead::set_field(m, &::parts::Part::label, &::parts::Part::fields_set_,
                          1) = snakehead::shaded("set later");
     snakehead::set_field(m, &::parts::Part::n, &::parts::Part::fields_set_, 0) = 6;
     // L30: print(show(m))
     snakehead::str show_3 = ::parts::show(m);
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(30);
     snakehead::print(show_3);
     Own* o = snakehead::init(own_obj.make());
     snakehead::print(snakehead::get_field(o, &::parts::Part::n, &::parts::Part::fields_set_, 0,
                                           "n"));
     // L33: print(show(o))
     snakehead::str show_4 = ::parts::show(o);
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(33);
     snakehead::print(show_4);
 }
 

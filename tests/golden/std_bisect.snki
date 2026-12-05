@@ -3,4 +3,4 @@ module std_bisect (std_bisect.py)
 imports bisect
 def grade(score: int) -> str: may raise ValueError, IndexError; not realtime
 def main() -> None: may raise ValueError, IndexError; not realtime
-cpp-interface 8582f8bd640874195cb545310c8942cb
+cpp-interface 51f6144b16b98098a74802c552a17c84

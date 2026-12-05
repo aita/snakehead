@@ -11,6 +11,7 @@ module;
 #include <array>
 #include <cstdint>
 #include <string>
+#include "snakehead/check.hpp"
 
 module inventory;
 
@@ -42,10 +43,11 @@ void Stock::init_(Kind kind, snakehead::Int count)
 // L34: def take(self, n: int) -> int:
 snakehead::Int Stock::take(snakehead::Int n)
 {
+    static constexpr snakehead::Function fn_{"take", "inventory.py", 34};
+    SNK_FRAME(snakehead::Int);
     if (n > count) {
         // L36: raise StockError()
-        snakehead::raise(snakehead::make<StockError>());
-        return 0;
+        SNK_RAISE(snakehead::make<StockError>(), 36);
     }
     count -= n;
     return count;
@@ -67,7 +69,7 @@ const snakehead::Descriptor Stock::descriptor{"inventory.Stock", nullptr, &Stock
 counts::counts(snakehead::list<Stock*> stocks) : stocks(stocks) {}
 
 // The next value into `out`, or false when the generator is finished.
-// It is marked finished while it runs: a fault leaves it so.
+// It is marked finished while it runs: an error leaves it so.
 bool counts::next(snakehead::Int& out)
 {
     const int __snk_resume = state;
@@ -136,14 +138,14 @@ bool guarded::body_1(snakehead::Int& out)
     return false;
 }
 
-// L48: finally: (when a fault unwinds the try)
+// L48: finally: (when a jump unwinds the try)
 void guarded::finally_1()
 {
     snakehead::print("guarded done");
 }
 
 // The next value into `out`, or false when the generator is finished.
-// It is marked finished while it runs: a fault leaves it so.
+// It is marked finished while it runs: an error leaves it so.
 bool guarded::next(snakehead::Int& out)
 {
     const int __snk_resume = state;

@@ -31,7 +31,7 @@ const snakehead::Descriptor Foo::descriptor{"Foo", nullptr, &Foo::gc_type, "__ma
 Foo_gen::Foo_gen(Foo* self) : self(self) {}
 
 // The next value into `out`, or false when the generator is finished.
-// It is marked finished while it runs: a fault leaves it so.
+// It is marked finished while it runs: an error leaves it so.
 bool Foo_gen::next(snakehead::Int& out)
 {
     const int __snk_resume = state;

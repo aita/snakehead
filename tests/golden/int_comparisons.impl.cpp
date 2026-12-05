@@ -10,6 +10,7 @@
 module;
 
 #include <cstdint>
+#include "snakehead/check.hpp"
 
 module int_comparisons;
 
@@ -143,6 +144,8 @@ void fixed(snakehead::Int top)
 // L80: def main() -> None:
 void main()
 {
+    static constexpr snakehead::Function fn_{"main", "int_comparisons.py", 80};
+    SNK_FRAME(void);
     snakehead::Int n = std::int64_t{9007199254740992};
     snakehead::print(::int_comparisons::same(n), ::int_comparisons::same(n + 1),
                      ::int_comparisons::count_below(n - 2, n + 4, n + 1),
@@ -157,11 +160,9 @@ void main()
     ::int_comparisons::constants(n);
     ::int_comparisons::constants(n + 1);
     ::int_comparisons::floats(n, n + 1);
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(92);
     ::int_comparisons::fixed(top);
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(93);
 }
 
 }  // namespace int_comparisons

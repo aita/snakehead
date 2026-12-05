@@ -14,6 +14,7 @@ module;
 #include <string>
 #include <type_traits>
 #include <variant>
+#include "snakehead/check.hpp"
 
 module hunted;
 
@@ -207,7 +208,7 @@ const snakehead::Descriptor Twig::descriptor{"Twig", nullptr, &Twig::gc_type, "_
 accumulate::accumulate() {}
 
 // The next value into `out`, or false when the generator is finished.
-// It is marked finished while it runs: a fault leaves it so.
+// It is marked finished while it runs: an error leaves it so.
 bool accumulate::next(snakehead::Int& out)
 {
     const int __snk_resume = state;
@@ -255,7 +256,7 @@ const snakehead::Descriptor accumulate::descriptor{"accumulate", nullptr, &accum
 accumulate_twice::accumulate_twice() {}
 
 // The next value into `out`, or false when the generator is finished.
-// It is marked finished while it runs: a fault leaves it so.
+// It is marked finished while it runs: an error leaves it so.
 bool accumulate_twice::next(snakehead::Int& out)
 {
     const int __snk_resume = state;
@@ -337,15 +338,18 @@ void narrowed_updates()
 // L54: def drop(xs: list[Item], x: Item) -> int:
 snakehead::Int drop(snakehead::list<Item*> xs, Item* x)
 {
+    static constexpr snakehead::Function fn_{"drop", "hunted.py", 54};
+    SNK_FRAME(snakehead::Int);
     snakehead::py_remove(xs, x);
-    if (snakehead::raised())
-        return 0;
+    SNK_CHECK(55);
     return snakehead::len(xs);
 }
 
 // L59: def removed_between_reads() -> None:
 void removed_between_reads()
 {
+    static constexpr snakehead::Function fn_{"removed_between_reads", "hunted.py", 59};
+    SNK_FRAME(void);
     snakehead::list<Item*> xs{snakehead::init(snakehead::make<Item>(), 1),
                               snakehead::init(snakehead::make<Item>(), 2),
                               snakehead::init(snakehead::make<Item>(), 3),
@@ -353,19 +357,16 @@ void removed_between_reads()
     // L64: print(len(xs), drop(xs, Item(2)), len(xs))
     snakehead::Int tmp_1 = snakehead::len(xs);
     snakehead::Int drop_1 = ::hunted::drop(xs, snakehead::init(snakehead::make<Item>(), 2));
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(64);
     snakehead::print(tmp_1, drop_1, snakehead::len(xs));
     // L65: t = xs[-1].v + drop(xs, Item(4)) * 100 + xs[-1].v * 10000
     snakehead::Int tmp_2 = xs[-1]->v;
     snakehead::Int drop_2 = ::hunted::drop(xs, snakehead::init(snakehead::make<Item>(), 4));
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(65);
     snakehead::Int t = tmp_2 + drop_2 * 100 + xs[-1]->v * 10000;
     // L66: print(t, xs.index(Item(3)), xs.count(Item(1)))
     snakehead::Int tmp_3 = snakehead::py_index(xs, snakehead::init(snakehead::make<Item>(), 3));
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(66);
     snakehead::print(t, tmp_3,
                      snakehead::py_count(xs, snakehead::init(snakehead::make<Item>(), 1)));
 }
@@ -385,6 +386,8 @@ void repeated_text()
 // L78: def zero_padding() -> None:
 void zero_padding()
 {
+    static constexpr snakehead::Function fn_{"zero_padding", "hunted.py", 78};
+    SNK_FRAME(void);
     snakehead::str s = "é";
     snakehead::Int n = -5;
     double x = 2.5;
@@ -398,14 +401,11 @@ void zero_padding()
     for (snakehead::str w : snakehead::list<snakehead::str>{"0", "05", ">05", "x<05"}) {
         // L87: print(f"[{s:{w}}] [{n:{w}}] [{x:{w}}]")
         snakehead::str tmp_1 = snakehead::format_str(s, snakehead::format(w));
-        if (snakehead::raised())
-            return;
+        SNK_CHECK(87);
         snakehead::str tmp_2 = snakehead::format_int(n, snakehead::format(w));
-        if (snakehead::raised())
-            return;
+        SNK_CHECK(87);
         snakehead::str tmp_3 = snakehead::format_float(x, snakehead::format(w));
-        if (snakehead::raised())
-            return;
+        SNK_CHECK(87);
         snakehead::print(snakehead::format("[", tmp_1, "] [", tmp_2, "] [", tmp_3, "]"));
     }
 }
@@ -425,6 +425,8 @@ void smallest_int()
 // L106: def flag_updates() -> None:
 void flag_updates()
 {
+    static constexpr snakehead::Function fn_{"flag_updates", "hunted.py", 106};
+    SNK_FRAME(void);
     snakehead::stack<Perms> perms_obj;
     Perm x = Perm::R;
     x = x | Perm::X;
@@ -443,8 +445,7 @@ void flag_updates()
         snakehead::fault(snakehead::FaultKind::ValueError, enum_missing_(Bits{}, 4, 118));
     }
     Bits tmp_1 = static_cast<Bits>(member_1);
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(118);
     g = g | tmp_1;
     snakehead::print(x, o->p, o->all, g, enum_value_(g));
 }
@@ -512,6 +513,8 @@ void literal_chains()
 // L178: def empty_strs() -> None:
 void empty_strs()
 {
+    static constexpr snakehead::Function fn_{"empty_strs", "hunted.py", 178};
+    SNK_FRAME(void);
     snakehead::str s = "héllo";
     snakehead::list<snakehead::str> parts;
     // L184: print(repr(s[10:]), repr(s[3:1]), repr("".join(parts)), repr(s[::-1][5:]), len(s[2:2] + ""))
@@ -519,8 +522,7 @@ void empty_strs()
     snakehead::str tmp_2 = snakehead::repr(s.slice(3, 1));
     snakehead::str tmp_3 = snakehead::repr(snakehead::str("").join(parts));
     snakehead::str tmp_4 = s.slice(nullptr, nullptr, -1);
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(184);
     snakehead::print(tmp_1, tmp_2, tmp_3,
                      snakehead::repr(tmp_4.slice(5, std::int64_t{9223372036854775807})),
                      snakehead::len(s.slice(2, 2) + ""));
@@ -542,32 +544,32 @@ void empty_into_unions()
 // L208: def unicode_decimals() -> None:
 void unicode_decimals()
 {
+    static constexpr snakehead::Function fn_{"unicode_decimals", "hunted.py", 208};
+    SNK_FRAME(void);
     for (snakehead::str s : snakehead::list<snakehead::str>{"٣٤", " -۱۲ ", "１２３",
                                                             "𝟘𝟙𝟚", "1٢3", "٣_٤",
                                                             " ٧　"}) {
         // L212: print(repr(s), int(s), float(s))
         snakehead::str tmp_1 = snakehead::repr(s);
         snakehead::Int tmp_2 = snakehead::parse_int(s);
-        if (snakehead::raised())
-            return;
+        SNK_CHECK(212);
         double tmp_3 = snakehead::parse_float(s);
-        if (snakehead::raised())
-            return;
+        SNK_CHECK(212);
         snakehead::print(tmp_1, tmp_2, tmp_3);
     }
     // L213: print(float("٣.٥"), float("-١e٢"))
     double tmp_4 = snakehead::parse_float("٣.٥");
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(213);
     double tmp_5 = snakehead::parse_float("-١e٢");
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(213);
     snakehead::print(tmp_4, tmp_5);
 }
 
 // L216: def converted_with_spec() -> None:
 void converted_with_spec()
 {
+    static constexpr snakehead::Function fn_{"converted_with_spec", "hunted.py", 216};
+    SNK_FRAME(void);
     bool t = true;
     snakehead::Int n = 5;
     double x = 2.5;
@@ -579,8 +581,7 @@ void converted_with_spec()
     snakehead::str tmp_4 = snakehead::format_str(snakehead::to_str(n), ">4");
     snakehead::str tmp_5 = snakehead::format_str(snakehead::to_str(x), "<6");
     snakehead::str tmp_6 = snakehead::format_str(snakehead::to_str(x), snakehead::format(">", w));
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(223);
     snakehead::print(snakehead::format("[", tmp_1, "] [", tmp_2, "] [", tmp_3, "] [", tmp_4, "] [",
                                        tmp_5, "] [", tmp_6, "] [",
                                        snakehead::format_str(snakehead::str(to_text(Perm::W)), ">8"),
@@ -606,37 +607,31 @@ void self_holding_dataclass()
 // L256: def none_sent() -> None:
 void none_sent()
 {
+    static constexpr snakehead::Function fn_{"none_sent", "hunted.py", 256};
+    SNK_FRAME(void);
     snakehead::Generator<snakehead::Int, std::variant<snakehead::Int, std::monostate>, snakehead::NoneType>* g = snakehead::make<::hunted::accumulate>();
     snakehead::Generator<snakehead::Int, std::variant<snakehead::Int, std::monostate>, snakehead::NoneType>* h = snakehead::make<::hunted::accumulate_twice>();
     // L261: print(next(g), g.send(5), g.send(None), g.send(3), next(g), next(h), h.send(4), next(h))
     snakehead::Int tmp_1 = snakehead::next_or_stop(g);
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(261);
     snakehead::Int tmp_2 = snakehead::send(g, std::variant<snakehead::Int,
                                            std::monostate>{std::in_place_index<0>, 5});
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(261);
     snakehead::Int tmp_3 = snakehead::send(g, std::variant<snakehead::Int,
                                            std::monostate>{std::in_place_index<1>});
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(261);
     snakehead::Int tmp_4 = snakehead::send(g, std::variant<snakehead::Int,
                                            std::monostate>{std::in_place_index<0>, 3});
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(261);
     snakehead::Int tmp_5 = snakehead::next_or_stop(g);
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(261);
     snakehead::Int tmp_6 = snakehead::next_or_stop(h);
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(261);
     snakehead::Int tmp_7 = snakehead::send(h, std::variant<snakehead::Int,
                                            std::monostate>{std::in_place_index<0>, 4});
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(261);
     snakehead::Int tmp_8 = snakehead::next_or_stop(h);
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(261);
     snakehead::print(tmp_1, tmp_2, tmp_3, tmp_4, tmp_5, tmp_6, tmp_7, tmp_8);
 }
 
@@ -661,18 +656,17 @@ snakehead::list<snakehead::list<snakehead::Int>> triangle(snakehead::Int n)
 // L272: def negative_literal_index() -> None:
 void negative_literal_index()
 {
+    static constexpr snakehead::Function fn_{"negative_literal_index", "hunted.py", 272};
+    SNK_FRAME(void);
     // L277: print(triangle(6)[-1], triangle(60)[-1][30], triangle(3)[-2][-1])
     snakehead::list<snakehead::list<snakehead::Int>> triangle_1 = ::hunted::triangle(6);
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(277);
     snakehead::list<snakehead::Int> tmp_1 = triangle_1[-1];
     snakehead::list<snakehead::list<snakehead::Int>> triangle_2 = ::hunted::triangle(60);
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(277);
     snakehead::Int tmp_2 = triangle_2[-1][30];
     snakehead::list<snakehead::list<snakehead::Int>> triangle_3 = ::hunted::triangle(3);
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(277);
     snakehead::Int tmp_3 = triangle_3[-2][-1];
     snakehead::print(tmp_1, tmp_2, tmp_3);
 }
@@ -680,18 +674,17 @@ void negative_literal_index()
 // L280: def constant_indexes() -> None:
 void constant_indexes()
 {
+    static constexpr snakehead::Function fn_{"constant_indexes", "hunted.py", 280};
+    SNK_FRAME(void);
     // L282: print(triangle(5)[1 + 1], triangle(5)[0 - 1][2 * 2 - 5], triangle(4)[7 // 2][-(1)])
     snakehead::list<snakehead::list<snakehead::Int>> triangle_1 = ::hunted::triangle(5);
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(282);
     snakehead::list<snakehead::Int> tmp_1 = triangle_1[1 + 1];
     snakehead::list<snakehead::list<snakehead::Int>> triangle_2 = ::hunted::triangle(5);
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(282);
     snakehead::Int tmp_2 = triangle_2[0 - 1][2 * 2 - 5];
     snakehead::list<snakehead::list<snakehead::Int>> triangle_3 = ::hunted::triangle(4);
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(282);
     snakehead::Int tmp_3 = triangle_3[3][-1];
     snakehead::print(tmp_1, tmp_2, tmp_3);
 }
@@ -699,47 +692,37 @@ void constant_indexes()
 // L285: def main() -> None:
 void main()
 {
+    static constexpr snakehead::Function fn_{"main", "hunted.py", 285};
+    SNK_FRAME(void);
     ::hunted::narrowed_updates();
     ::hunted::removed_between_reads();
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(287);
     ::hunted::repeated_text();
     ::hunted::zero_padding();
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(289);
     ::hunted::smallest_int();
     ::hunted::flag_updates();
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(291);
     ::hunted::narrowed_in_values();
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(292);
     ::hunted::subclass_branches();
     ::hunted::literal_chains();
     ::hunted::empty_strs();
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(295);
     ::hunted::empty_into_unions();
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(296);
     ::hunted::unicode_decimals();
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(297);
     ::hunted::converted_with_spec();
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(298);
     ::hunted::self_holding_dataclass();
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(299);
     ::hunted::none_sent();
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(300);
     ::hunted::negative_literal_index();
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(301);
     ::hunted::constant_indexes();
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(302);
 }
 
 }  // namespace hunted

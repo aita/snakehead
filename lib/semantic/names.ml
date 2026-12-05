@@ -16,6 +16,8 @@ let cpp_keywords =
     "unsigned"; "using"; "virtual"; "void"; "volatile"; "wchar_t"; "while"; "xor"; "xor_eq";
     (* names the generated code itself uses *)
     "snakehead"; "std"; "state"; "out"; "descriptor"; "type";
+    (* the test macros (snakehead/check.hpp) *)
+    "SNK_FRAME"; "SNK_LIB_FRAME"; "SNK_ENTER"; "SNK_CHECK"; "SNK_REQUIRE"; "SNK_PASS"; "SNK_RAISE";
     (* members every class struct has *)
     "gc_type"; "trace_fields";
     (* macros of the C and C++ standard headers *)
@@ -59,7 +61,9 @@ let keyword_name stem = List.mem stem cpp_keywords && not (List.mem stem python_
    Lexpr.method_cpp_name. *)
 let member_stems =
   [ "init"; "repr"; "str"; "format"; "eq"; "hash"; "lt"; "le"; "gt"; "ge"; "enter"; "exit";
-    "post_init"; "keys"; "self" ]
+    "post_init"; "keys"; "self";
+    (* the locals a frame of the test macros declares: fn_, snk_ret_, snk_fn_, depth_ *)
+    "fn"; "snk_ret"; "snk_fn"; "depth" ]
 
 (* The C++ name of a Python name, one to one. Most names keep their spelling; a keyword
    takes a trailing underscore (type -> type_); a reserved name moves its leading underscores

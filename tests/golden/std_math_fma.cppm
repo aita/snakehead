@@ -6,6 +6,10 @@
 //
 // math.fma (new in CPython 3.13) from snakehead's standard modules, against CPython's:
 // corpus_test skips it under an older CPython (the oracle's 3.12).
+module;
+
+#include "snakehead/check.hpp"
+
 export module std_math_fma;
 
 import snakehead;

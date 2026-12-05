@@ -11,6 +11,7 @@
 module;
 
 #include <cstdint>
+#include "snakehead/check.hpp"
 
 module super_calls;
 
@@ -68,6 +69,8 @@ snakehead::str Player::describe()
 // L59: def lines(self) -> list[str]:
 snakehead::list<snakehead::str> Player::lines()
 {
+    static constexpr snakehead::Function fn_{"lines", "super_calls.py", 59};
+    SNK_FRAME(snakehead::list<snakehead::str>);
     snakehead::list<snakehead::str> __snk_comp_62_12;
     for (std::int64_t __snk_v_i_62_12 = 0; __snk_v_i_62_12 < 2; __snk_v_i_62_12++) {
         __snk_comp_62_12.append(Entity::describe() + snakehead::to_str(snakehead::Int(__snk_v_i_62_12)));
@@ -87,8 +90,7 @@ snakehead::list<snakehead::str> Player::lines()
         snakehead::finally([&] {
             snakehead::close_generator(generator_1);
         }));
-    if (snakehead::raised())
-        return {};
+    SNK_CHECK(63);
     snakehead::list<snakehead::str> b = snakehead::sorted(__snk_comp_63_18, false);
     return a + b;
 }
@@ -109,7 +111,7 @@ const snakehead::Descriptor Player::descriptor{"Player", &Mover::descriptor, &Pl
 Entity_parts::Entity_parts(Entity* self) : self(self) {}
 
 // The next value into `out`, or false when the generator is finished.
-// It is marked finished while it runs: a fault leaves it so.
+// It is marked finished while it runs: an error leaves it so.
 bool Entity_parts::next(snakehead::str& out)
 {
     const int __snk_resume = state;
@@ -147,7 +149,7 @@ const snakehead::Descriptor Entity_parts::descriptor{"Entity_parts", nullptr,
 Mover_parts::Mover_parts(Mover* self) : self(self) {}
 
 // The next value into `out`, or false when the generator is finished.
-// It is marked finished while it runs: a fault leaves it so.
+// It is marked finished while it runs: an error leaves it so.
 bool Mover_parts::next(snakehead::str& out)
 {
     const int __snk_resume = state;

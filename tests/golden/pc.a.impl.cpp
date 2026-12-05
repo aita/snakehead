@@ -8,6 +8,7 @@
 module;
 
 #include <cstdint>
+#include "snakehead/check.hpp"
 
 module pc.b.cycle_;
 
@@ -19,20 +20,19 @@ namespace pc::a {
 // pc/a.py's top, which the initialisation runs.
 void __snk_top()
 {
+    static constexpr snakehead::Function fn_{"<module>", "pc/a.py", 1};
+    SNK_FRAME(void);
     ::pc::a::__snk_at = 2;
     ::pc::b::__snk_init();
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(2);
     ::pc::a::__snk_at = 4;
     ::pc::a::LIMIT = 7;
     ::pc::a::__snk_at = 5;
     // L5: print("a: end", b.load(), b.read())
     snakehead::Int load_1 = ::pc::b::load();
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(5);
     snakehead::Int read_1 = ::pc::b::read();
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(5);
     snakehead::print("a: end", load_1, read_1);
     ::pc::a::__snk_at = 2147483647;
 }

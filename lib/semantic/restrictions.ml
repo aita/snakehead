@@ -5,7 +5,7 @@
    - [check], at the end of each module's check: what needs only the module (constants C++
      cannot make, value classes that contain each other);
    - [program], the last of the passes after the checker (Passes.analyse): what depends on how
-     the lowering writes C++, which reads what the analyses found (what may raise or fault, the
+     the lowering writes C++, which reads what the analyses found (what may raise or fail, the
      side-effect levels, the overrides, the classes made in two phases). These read the
      decisions the lowering itself takes from Cpp_shape: the order of a module's definitions,
      whether an expression's C++ needs statements before it, where a local is declared, a
@@ -43,7 +43,7 @@ let check (m : module_) =
 (* -- statements and expressions as the lowering writes them ------------------------ *)
 
 (* Where a statement is lowered (the lowering's function and statement contexts): in a
-   generator's state machine [gen] (not a finally clause run without suspending, when a fault
+   generator's state machine [gen] (not a finally clause run without suspending, when a jump
    unwinds a try), inside a guard's lambda [in_lambda] (the body of a try or a with, a loop
    over a generator that closes); [decisions]: where the function's locals are declared. *)
 type ctx = { gen : bool; in_lambda : bool; decisions : (int, Cpp_shape.decision) Hashtbl.t }
@@ -111,7 +111,7 @@ and stmt ctx (s : stmt) =
   | Raise (x, _) -> Option.iter v x
   | Yield (x, _) -> if x.ty <> TNone then v x
   | YieldFrom (x, _) | Await (({ ty = TCoro _; _ } as x), _) ->
-    (* in a finally a fault's cleanup runs (finally_k), it stops there: inside a guard's
+    (* in a finally a jump's cleanup runs (finally_k), it stops there: inside a guard's
        lambda (a try or a with in the finally) it cannot *)
     if (not ctx.gen) && ctx.in_lambda then
       error s.sloc "yield from or await inside a try or a with in a finally clause is not supported yet";
@@ -127,7 +127,7 @@ and stmt ctx (s : stmt) =
     if f = [] then (block region b; excepts ctx)
     else begin
       if hs = [] && o = [] then block region b else stmt region { s with s = Try (b, hs, o, []) };
-      (* the finally: run without suspending when a fault unwinds the try, and by the machine *)
+      (* the finally: run without suspending when a jump unwinds the try, and by the machine *)
       block { region with gen = false } f;
       if Cpp_shape.has_yield f then block ctx f
     end

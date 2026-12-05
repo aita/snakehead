@@ -9,6 +9,7 @@
 module;
 
 #include <cstdint>
+#include "snakehead/check.hpp"
 
 module parts;
 
@@ -19,12 +20,13 @@ namespace parts {
 // L6: def __init__(self, n: int) -> None:
 void Part::init_(snakehead::Int n)
 {
+    static constexpr snakehead::Function fn_{"__init__", "parts.py", 6};
+    SNK_FRAME(void);
     snakehead::set_field(this, &Part::n, &Part::fields_set_, 0) = n;
     snakehead::set_field(this, &Part::label, &Part::fields_set_, 1) = snakehead::shaded("");
     // L9: self.label = self.describe()
     snakehead::str describe_1 = describe();
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(9);
     snakehead::set_field(this, &Part::label, &Part::fields_set_, 1) = snakehead::shaded(describe_1);
 }
 

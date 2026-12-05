@@ -8,4 +8,4 @@ def monotonic_ns() -> int: realtime
 def time() -> float: realtime
 def time_ns() -> int: realtime
 def sleep(secs: float | int) -> None: may raise ValueError, OverflowError; realtime
-cpp-interface 33fb4a191aec1a047975eeb27195e2b5
+cpp-interface fd8e9fed9929c6aa2d3229b6f4b28609

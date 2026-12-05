@@ -7,6 +7,10 @@
 // Module variables assigned on some paths of the top, read by functions where every path that
 // ran assigned them (the flag set), beside ones every path assigns (no flag): a loop's target, a
 // branch, a try's handler, a with's target, and a main guard that assigns before calling main.
+module;
+
+#include "snakehead/check.hpp"
+
 module module_var_paths;
 
 import snakehead;
@@ -28,10 +32,11 @@ const snakehead::Descriptor Skip::descriptor{"Skip", &snakehead::Exception::desc
 // L11: def parse(s: str) -> int:
 snakehead::Int parse(snakehead::str s)
 {
+    static constexpr snakehead::Function fn_{"parse", "module_var_paths.py", 11};
+    SNK_FRAME(snakehead::Int);
     if (s == "x") {
         // L13: raise Skip()
-        snakehead::raise(snakehead::make<Skip>());
-        return 0;
+        SNK_RAISE(snakehead::make<Skip>(), 13);
     }
     return snakehead::len(s);
 }
@@ -54,6 +59,7 @@ void main()
 // module_var_paths.py's top, which the initialisation runs.
 void __snk_top()
 {
+    static constexpr snakehead::Function fn_{"<module>", "module_var_paths.py", 1};
     if (snakehead::len(snakehead::sys::argv) < 100) {
         ::module_var_paths::MODE = snakehead::shaded("short");
         ::module_var_paths::__snk_set_MODE = true;
@@ -67,13 +73,12 @@ void __snk_top()
     }
     snakehead::try_(
         [&] {
+            SNK_FRAME(void);
             // L24: VALUE: int = parse("x")
             snakehead::Int parse_1 = ::module_var_paths::parse("x");
-            if (snakehead::raised())
-                return;
+            SNK_CHECK(24);
             ::module_var_paths::VALUE = parse_1;
-            if (snakehead::raised())
-                return;
+            SNK_CHECK(24);
         },
         snakehead::except<Skip>([&](Skip*) {
             ::module_var_paths::VALUE = -1;

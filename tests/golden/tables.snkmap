@@ -34,27 +34,27 @@ file lazy.impl.cpp lazy.py
 26 10 calls = made()
 30 2 import registry
 file tables.cppm tables.py
-27 15 class Vec:
-36 29 class Walker:
+28 15 class Vec:
+37 29 class Walker:
 file tables.impl.cpp tables.py
-47 30 def __init__(self) -> None:
-49 31 self.at = ORIGIN
-53 33 def where(self) -> str:
-55 34 return f"{self.at.x},{self.at.y} {NAMES[0]} {SCALE}"
-59 37 def area() -> int:
-61 38 return SIZES[0] * SIZES[1] + _hidden[0]
-65 41 def counted() -> int:
-67 42 import lazy
-68 43 lazy.calls.append(len(lazy.calls))
-69 44 return len(lazy.calls)
-73 47 def main() -> None:
-76 48 print(registry.EVENTS)
-77 49 registry.items.append(3)
-78 50 bump()
-81 51 print(registry.items, len(registry.items), LEVELS)
-83 52 print(Walker().where(), HERO.name, Player("z").name, len(registry.REGISTRY))
-89 53 NAMES.append("c")
-91 54 print(NAMES, LOOKUP, area(), START)
+48 30 def __init__(self) -> None:
+50 31 self.at = ORIGIN
+54 33 def where(self) -> str:
+56 34 return f"{self.at.x},{self.at.y} {NAMES[0]} {SCALE}"
+60 37 def area() -> int:
+62 38 return SIZES[0] * SIZES[1] + _hidden[0]
+66 41 def counted() -> int:
+68 42 import lazy
+69 43 lazy.calls.append(len(lazy.calls))
+70 44 return len(lazy.calls)
+74 47 def main() -> None:
+79 48 print(registry.EVENTS)
+80 49 registry.items.append(3)
+81 50 bump()
+83 51 print(registry.items, len(registry.items), LEVELS)
+85 52 print(Walker().where(), HERO.name, Player("z").name, len(registry.REGISTRY))
+90 53 NAMES.append("c")
+92 54 print(NAMES, LOOKUP, area(), START)
 95 55 print(RULES, rule_count())
 97 56 print(counted(), counted())
 100 57 print(registry.EVENTS)

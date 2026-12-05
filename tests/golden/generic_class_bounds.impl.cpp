@@ -6,6 +6,10 @@
 //
 // Generic classes with bounded and constrained type parameters: a value of the parameter is
 // used as its bound (methods, fields, an int's operators).
+module;
+
+#include "snakehead/check.hpp"
+
 module generic_class_bounds;
 
 import snakehead;
@@ -68,6 +72,8 @@ const snakehead::Descriptor Rect::descriptor{"Rect", &Shape::descriptor, &Rect::
 // L58: def main() -> None:
 void main()
 {
+    static constexpr snakehead::Function fn_{"main", "generic_class_bounds.py", 58};
+    SNK_FRAME(void);
     snakehead::stack<Gallery<Rect*>> gallery_obj;
     snakehead::stack<Gallery<Shape*>> gallery_obj_1;
     snakehead::stack<Tally<snakehead::Int>> tally_obj;
@@ -79,8 +85,7 @@ void main()
     double total_1 = g->total();
     snakehead::str names_1 = g->names();
     Rect* biggest_1 = g->biggest();
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(61);
     double tmp_1 = biggest_1->w;
     snakehead::print(total_1, names_1, tmp_1);
     Gallery<Shape*>* shapes = snakehead::init(gallery_obj_1.make(),
@@ -90,8 +95,7 @@ void main()
     double total_2 = shapes->total();
     snakehead::str names_2 = shapes->names();
     Shape* biggest_2 = shapes->biggest();
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(64);
     snakehead::str tmp_2 = biggest_2->name;
     snakehead::print(total_2, names_2, tmp_2);
     Tally<snakehead::Int>* ints = snakehead::init(tally_obj.make(), 3);

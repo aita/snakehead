@@ -12,6 +12,7 @@ module;
 #include <array>
 #include <cstdint>
 #include <string>
+#include "snakehead/check.hpp"
 
 module literals;
 
@@ -55,6 +56,8 @@ const snakehead::Descriptor Job::descriptor{"Job", nullptr, &Job::gc_type, "__ma
 // L20: def speed(m: Literal["fast", "slow"]) -> int:
 snakehead::Int speed(snakehead::str m)
 {
+    static constexpr snakehead::Function fn_{"speed", "literals.py", 20};
+    SNK_FRAME(snakehead::Int);
     if (m == "fast") {
         return 10;
     } else if (m == "slow") {
@@ -62,8 +65,7 @@ snakehead::Int speed(snakehead::str m)
     } else {
         snakehead::fault(snakehead::FaultKind::AssertionError,
                          snakehead::assertion_text(snakehead::str("Expected code to be unreachable"), 26));
-        if (snakehead::raised())
-            return 0;
+        SNK_CHECK(26);
     }
 }
 
@@ -79,6 +81,8 @@ snakehead::str pick(snakehead::Int n)
 // L35: def shade(c: Color) -> str:
 snakehead::str shade(Color c)
 {
+    static constexpr snakehead::Function fn_{"shade", "literals.py", 35};
+    SNK_FRAME(snakehead::str);
     if (c == Color::RED) {
         return "warm";
     } else if (c == Color::GREEN) {
@@ -88,8 +92,7 @@ snakehead::str shade(Color c)
     } else {
         snakehead::fault(snakehead::FaultKind::AssertionError,
                          snakehead::assertion_text(snakehead::str("Expected code to be unreachable"), 43));
-        if (snakehead::raised())
-            return {};
+        SNK_CHECK(43);
     }
 }
 
@@ -127,28 +130,26 @@ snakehead::str first_word(snakehead::str w)
 // L73: def main() -> None:
 void main()
 {
+    static constexpr snakehead::Function fn_{"main", "literals.py", 73};
+    SNK_FRAME(void);
     snakehead::str m = "fast";
     // L75: print(m, speed(m), speed("slow"))
     snakehead::Int speed_1 = ::literals::speed(m);
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(75);
     snakehead::Int speed_2 = ::literals::speed("slow");
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(75);
     snakehead::print(m, speed_1, speed_2);
     snakehead::str x = ::literals::pick(5);
     // L77: print(x, speed(x))
     snakehead::Int speed_3 = ::literals::speed(x);
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(77);
     snakehead::print(x, speed_3);
     x = ::literals::pick(1);
     snakehead::print(x, snakehead::len(x), x.upper());
     for (Color c : enum_members_(Color{})) {
         // L81: print(shade(c))
         snakehead::str shade_1 = ::literals::shade(c);
-        if (snakehead::raised())
-            return;
+        SNK_CHECK(81);
         snakehead::print(shade_1);
     }
     for (snakehead::Int d : snakehead::list<snakehead::Int>{1, 4}) {
@@ -163,8 +164,7 @@ void main()
     // L89: print(j.mode, speed(j.mode))
     snakehead::str tmp_1 = j->mode;
     snakehead::Int speed_4 = ::literals::speed(j->mode);
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(89);
     snakehead::print(tmp_1, speed_4);
     snakehead::list<snakehead::str> modes{"fast", "slow"};
     modes.append("fast");
@@ -173,8 +173,7 @@ void main()
     for (snakehead::str __snk_v_k_92_17 : modes) {
         // L92: [speed(k) for k in modes])
         snakehead::Int speed_5 = ::literals::speed(__snk_v_k_92_17);
-        if (snakehead::raised())
-            return;
+        SNK_CHECK(92);
         __snk_comp_92_17.append(speed_5);
     }
     snakehead::print(modes, __snk_comp_92_17);

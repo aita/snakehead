@@ -1,35 +1,35 @@
 snakehead-sourcemap 1
 file overloads.cppm overloads.py
-54 11 class Box:
+55 11 class Box:
 file overloads.impl.cpp overloads.py
-g 31
-g 37
-55 19 def double(x: int | str) -> int | str:
-57 20 if isinstance(x, int):
-58 21 return x * 2
-61 22 return x + x
-66 29 def find(name: str, missing_ok: bool = False) -> Box | None:
-68 30 if name == "" and missing_ok:
-69 31 return None
-71 32 return Box(name.upper())
-75 39 def scale(x: int | float, by: int = 3) -> int | float:
-78 40 if isinstance(x, int):
-79 41 return x * by
-82 42 return x * by
-87 49 def parse(text: str | int, as_int: bool = True) -> int | str | float:
-90 50 if isinstance(text, int):
-91 51 return text
-94 52 if as_int:
-96 53 return int(text)
-101 54 return text
-106 57 def main() -> None:
-108 58 n = double(21)
-112 59 s = double("ab")
-116 60 print(n + 1, s.upper())
-117 61 b = find("key")
-120 62 print(b.label)
-121 63 maybe = find("", True)
-122 64 print(maybe is None, find("x", missing_ok=False))
-124 65 print(scale(2), scale(1.5), scale(2, by=10), scale(x=0.5, by=4))
-146 66 v = parse("12", True)
-153 67 print(v, parse(7) + 1, parse(text="ab", as_int=False))
+g 32
+g 38
+56 19 def double(x: int | str) -> int | str:
+58 20 if isinstance(x, int):
+59 21 return x * 2
+62 22 return x + x
+67 29 def find(name: str, missing_ok: bool = False) -> Box | None:
+69 30 if name == "" and missing_ok:
+70 31 return None
+72 32 return Box(name.upper())
+76 39 def scale(x: int | float, by: int = 3) -> int | float:
+79 40 if isinstance(x, int):
+80 41 return x * by
+83 42 return x * by
+88 49 def parse(text: str | int, as_int: bool = True) -> int | str | float:
+93 50 if isinstance(text, int):
+94 51 return text
+97 52 if as_int:
+99 53 return int(text)
+103 54 return text
+108 57 def main() -> None:
+112 58 n = double(21)
+115 59 s = double("ab")
+118 60 print(n + 1, s.upper())
+119 61 b = find("key")
+121 62 print(b.label)
+122 63 maybe = find("", True)
+123 64 print(maybe is None, find("x", missing_ok=False))
+125 65 print(scale(2), scale(1.5), scale(2, by=10), scale(x=0.5, by=4))
+143 66 v = parse("12", True)
+149 67 print(v, parse(7) + 1, parse(text="ab", as_int=False))

@@ -20,4 +20,4 @@ class Named(abc.ABC): heap
 class Tag(Named): heap
   def label() -> str: realtime
 def main() -> None: may raise NotImplementedError; not realtime
-cpp-interface 773a92524f76980579fd04b40e113793
+cpp-interface a899e9dee01fc165bf099ef3c6374398

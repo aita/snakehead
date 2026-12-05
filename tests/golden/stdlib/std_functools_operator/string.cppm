@@ -8,6 +8,7 @@
 module;
 
 #include <variant>
+#include "snakehead/check.hpp"
 
 export module string;
 

@@ -12,6 +12,7 @@ module;
 
 #include <cstdint>
 #include <utility>
+#include "snakehead/check.hpp"
 
 export module generators;
 
@@ -62,7 +63,7 @@ struct squares final : snakehead::Generator<snakehead::Int, snakehead::NoneType,
     explicit squares(snakehead::Int n);
 
     // The next value into `out`, or false when the generator is finished.
-    // It is marked finished while it runs: a fault leaves it so.
+    // It is marked finished while it runs: an error leaves it so.
     bool next(snakehead::Int& out) override;
 
     void trace_fields(snakehead::Tracer& t) const;
@@ -78,7 +79,7 @@ struct collatz final : snakehead::Generator<snakehead::Int, snakehead::NoneType,
     explicit collatz(snakehead::Int n);
 
     // The next value into `out`, or false when the generator is finished.
-    // It is marked finished while it runs: a fault leaves it so.
+    // It is marked finished while it runs: an error leaves it so.
     bool next(snakehead::Int& out) override;
 
     void trace_fields(snakehead::Tracer& t) const;
@@ -95,7 +96,7 @@ struct framed final : snakehead::Generator<snakehead::Int, snakehead::NoneType, 
     explicit framed(snakehead::Int n);
 
     // The next value into `out`, or false when the generator is finished.
-    // It is marked finished while it runs: a fault leaves it so.
+    // It is marked finished while it runs: an error leaves it so.
     bool next(snakehead::Int& out) override;
 
     void trace_fields(snakehead::Tracer& t) const;
@@ -114,7 +115,7 @@ struct loud final : snakehead::Generator<snakehead::str, snakehead::NoneType, sn
     explicit loud(snakehead::list<snakehead::str> words);
 
     // The next value into `out`, or false when the generator is finished.
-    // It is marked finished while it runs: a fault leaves it so.
+    // It is marked finished while it runs: an error leaves it so.
     bool next(snakehead::str& out) override;
 
     void trace_fields(snakehead::Tracer& t) const;
@@ -138,7 +139,7 @@ struct values final : snakehead::Generator<snakehead::Int, snakehead::NoneType, 
     explicit values(snakehead::dict<snakehead::str, snakehead::Int> d);
 
     // The next value into `out`, or false when the generator is finished.
-    // It is marked finished while it runs: a fault leaves it so.
+    // It is marked finished while it runs: an error leaves it so.
     bool next(snakehead::Int& out) override;
 
     void trace_fields(snakehead::Tracer& t) const;
@@ -156,7 +157,7 @@ struct shifted final : snakehead::Generator<snakehead::Int, snakehead::NoneType,
     explicit shifted(snakehead::Int n);
 
     // The next value into `out`, or false when the generator is finished.
-    // It is marked finished while it runs: a fault leaves it so.
+    // It is marked finished while it runs: an error leaves it so.
     bool next(snakehead::Int& out) override;
 
     void trace_fields(snakehead::Tracer& t) const;
@@ -178,7 +179,7 @@ struct positives final : snakehead::Generator<snakehead::Int, snakehead::NoneTyp
     explicit positives(snakehead::list<snakehead::Int> xs);
 
     // The next value into `out`, or false when the generator is finished.
-    // It is marked finished while it runs: a fault leaves it so.
+    // It is marked finished while it runs: an error leaves it so.
     bool next(snakehead::Int& out) override;
 
     void trace_fields(snakehead::Tracer& t) const;
@@ -199,7 +200,7 @@ struct until_zero final : snakehead::Generator<snakehead::Int, snakehead::NoneTy
     explicit until_zero(snakehead::list<snakehead::Int> xs);
 
     // The next value into `out`, or false when the generator is finished.
-    // It is marked finished while it runs: a fault leaves it so.
+    // It is marked finished while it runs: an error leaves it so.
     bool next(snakehead::Int& out) override;
 
     void trace_fields(snakehead::Tracer& t) const;
@@ -225,14 +226,14 @@ struct guarded final : snakehead::Generator<snakehead::Int, snakehead::NoneType,
     // L106: try (finally): the body, to its next yield (false when it ends)
     bool body_1(snakehead::Int& out);
 
-    // L106: finally: (when a fault unwinds the try)
+    // L106: finally: (when a jump unwinds the try)
     void finally_1();
 
     // L106: try (except): the body, to its next yield (false when it ends)
     bool body_2(snakehead::Int& out);
 
     // The next value into `out`, or false when the generator is finished.
-    // It is marked finished while it runs: a fault leaves it so.
+    // It is marked finished while it runs: an error leaves it so.
     bool next(snakehead::Int& out) override;
 
     void trace_fields(snakehead::Tracer& t) const;
@@ -256,7 +257,7 @@ struct caught final : snakehead::Generator<snakehead::Int, snakehead::NoneType, 
     bool body_1(snakehead::Int& out);
 
     // The next value into `out`, or false when the generator is finished.
-    // It is marked finished while it runs: a fault leaves it so.
+    // It is marked finished while it runs: an error leaves it so.
     bool next(snakehead::Int& out) override;
 
     void trace_fields(snakehead::Tracer& t) const;
@@ -275,7 +276,7 @@ struct scoped final : snakehead::Generator<snakehead::Int, snakehead::NoneType, 
     explicit scoped(snakehead::Int n);
 
     // The next value into `out`, or false when the generator is finished.
-    // It is marked finished while it runs: a fault leaves it so.
+    // It is marked finished while it runs: an error leaves it so.
     bool next(snakehead::Int& out) override;
 
     void trace_fields(snakehead::Tracer& t) const;
@@ -296,7 +297,7 @@ struct indexed final : snakehead::Generator<snakehead::Int, snakehead::NoneType,
     explicit indexed(snakehead::list<snakehead::Int> xs);
 
     // The next value into `out`, or false when the generator is finished.
-    // It is marked finished while it runs: a fault leaves it so.
+    // It is marked finished while it runs: an error leaves it so.
     bool next(snakehead::Int& out) override;
 
     void trace_fields(snakehead::Tracer& t) const;
@@ -316,7 +317,7 @@ struct leaky final : snakehead::Generator<snakehead::Int, snakehead::NoneType, s
     explicit leaky(snakehead::list<snakehead::Int> xs);
 
     // The next value into `out`, or false when the generator is finished.
-    // It is marked finished while it runs: a fault leaves it so.
+    // It is marked finished while it runs: an error leaves it so.
     bool next(snakehead::Int& out) override;
 
     void trace_fields(snakehead::Tracer& t) const;

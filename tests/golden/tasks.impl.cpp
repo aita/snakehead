@@ -19,6 +19,7 @@
 module;
 
 #include <cstdint>
+#include "snakehead/check.hpp"
 
 module tasks;
 
@@ -57,22 +58,24 @@ void Span::init_(snakehead::str name)
 // L28: def __enter__(self) -> None:
 void Span::enter_()
 {
+    static constexpr snakehead::Function fn_{"__enter__", "tasks.py", 28};
+    SNK_FRAME(void);
     // L29: print("enter", self.name, frame())
     snakehead::str tmp_1 = name;
     std::int64_t frame_1 = snakehead::host_call(mockcore::frame);
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(29);
     snakehead::print("enter", tmp_1, frame_1);
 }
 
 // L31: def __exit__(self, exc_type: type[BaseException] | None, exc: BaseException | None, tb: TracebackType | None) -> None:
 bool Span::exit_(snakehead::BaseException* exc)
 {
+    static constexpr snakehead::Function fn_{"__exit__", "tasks.py", 31};
+    SNK_FRAME(bool);
     // L33: print("exit", self.name, frame(), exc is not None)
     snakehead::str tmp_1 = name;
     std::int64_t frame_1 = snakehead::host_call(mockcore::frame);
-    if (snakehead::raised())
-        return false;
+    SNK_CHECK(33);
     snakehead::print("exit", tmp_1, frame_1, exc != nullptr);
     return false;
 }
@@ -147,7 +150,7 @@ const snakehead::Descriptor Lost::descriptor{"Lost", &mockcore::TaskFailed::desc
 nap::nap(snakehead::Int n) : n(n) {}
 
 // The next value into `out`, or false when the generator is finished.
-// It is marked finished while it runs: a fault leaves it so.
+// It is marked finished while it runs: an error leaves it so.
 bool nap::next(snakehead::Awaitable*& out)
 {
     const int __snk_resume = state;
@@ -203,7 +206,7 @@ const snakehead::Descriptor nap::descriptor{"nap", nullptr, &nap::gc_type, nullp
 load_all::load_all(snakehead::list<snakehead::str> names) : names(names) {}
 
 // The next value into `out`, or false when the generator is finished.
-// It is marked finished while it runs: a fault leaves it so.
+// It is marked finished while it runs: an error leaves it so.
 bool load_all::next(snakehead::Awaitable*& out)
 {
     const int __snk_resume = state;
@@ -271,7 +274,7 @@ const snakehead::Descriptor load_all::descriptor{"load_all", nullptr, &load_all:
 child::child(snakehead::str label) : label(label) {}
 
 // The next value into `out`, or false when the generator is finished.
-// It is marked finished while it runs: a fault leaves it so.
+// It is marked finished while it runs: an error leaves it so.
 bool child::next(snakehead::Awaitable*& out)
 {
     const int __snk_resume = state;
@@ -337,7 +340,7 @@ const snakehead::Descriptor child::descriptor{"child", nullptr, &child::gc_type,
 Counter_tick::Counter_tick(Counter* self, snakehead::Int n) : self(self), n(n) {}
 
 // The next value into `out`, or false when the generator is finished.
-// It is marked finished while it runs: a fault leaves it so.
+// It is marked finished while it runs: an error leaves it so.
 bool Counter_tick::next(snakehead::Awaitable*& out)
 {
     const int __snk_resume = state;
@@ -431,7 +434,7 @@ bool walker::body_1(snakehead::Awaitable*& out)
 }
 
 // The next value into `out`, or false when the generator is finished.
-// It is marked finished while it runs: a fault leaves it so.
+// It is marked finished while it runs: an error leaves it so.
 bool walker::next(snakehead::Awaitable*& out)
 {
     const int __snk_resume = state;
@@ -560,7 +563,7 @@ const snakehead::Descriptor walker::descriptor{"walker", nullptr, &walker::gc_ty
 failing::failing(snakehead::Int code) : code(code) {}
 
 // The next value into `out`, or false when the generator is finished.
-// It is marked finished while it runs: a fault leaves it so.
+// It is marked finished while it runs: an error leaves it so.
 bool failing::next(snakehead::Awaitable*& out)
 {
     const int __snk_resume = state;
@@ -645,7 +648,7 @@ bool faulting::body_1(snakehead::Awaitable*& out)
     return false;
 }
 
-// L87: finally: (when a fault unwinds the try)
+// L87: finally: (when a jump unwinds the try)
 void faulting::finally_1()
 {
     // L91: print("faulting cleanup", frame())
@@ -656,7 +659,7 @@ void faulting::finally_1()
 }
 
 // The next value into `out`, or false when the generator is finished.
-// It is marked finished while it runs: a fault leaves it so.
+// It is marked finished while it runs: an error leaves it so.
 bool faulting::next(snakehead::Awaitable*& out)
 {
     const int __snk_resume = state;
@@ -732,7 +735,7 @@ bool waiter::body_1(snakehead::Awaitable*& out)
 }
 
 // The next value into `out`, or false when the generator is finished.
-// It is marked finished while it runs: a fault leaves it so.
+// It is marked finished while it runs: an error leaves it so.
 bool waiter::next(snakehead::Awaitable*& out)
 {
     const int __snk_resume = state;
@@ -848,7 +851,7 @@ bool sleeper::body_1(snakehead::Awaitable*& out)
     return false;
 }
 
-// L107: finally: (when a fault unwinds the try)
+// L107: finally: (when a jump unwinds the try)
 void sleeper::finally_1()
 {
     // L112: print("sleeper cleanup", frame())
@@ -859,7 +862,7 @@ void sleeper::finally_1()
 }
 
 // The next value into `out`, or false when the generator is finished.
-// It is marked finished while it runs: a fault leaves it so.
+// It is marked finished while it runs: an error leaves it so.
 bool sleeper::next(snakehead::Awaitable*& out)
 {
     const int __snk_resume = state;
@@ -902,7 +905,7 @@ const snakehead::Descriptor sleeper::descriptor{"sleeper", nullptr, &sleeper::gc
 canceller::canceller(mockcore::Task* t, snakehead::Int after) : t(t), after(after) {}
 
 // The next value into `out`, or false when the generator is finished.
-// It is marked finished while it runs: a fault leaves it so.
+// It is marked finished while it runs: an error leaves it so.
 bool canceller::next(snakehead::Awaitable*& out)
 {
     const int __snk_resume = state;
@@ -1019,7 +1022,7 @@ bool stubborn::body_1(snakehead::Awaitable*& out)
 }
 
 // The next value into `out`, or false when the generator is finished.
-// It is marked finished while it runs: a fault leaves it so.
+// It is marked finished while it runs: an error leaves it so.
 bool stubborn::next(snakehead::Awaitable*& out)
 {
     const int __snk_resume = state;
@@ -1133,7 +1136,7 @@ bool bad_fetch::body_1(snakehead::Awaitable*& out)
 }
 
 // The next value into `out`, or false when the generator is finished.
-// It is marked finished while it runs: a fault leaves it so.
+// It is marked finished while it runs: an error leaves it so.
 bool bad_fetch::next(snakehead::Awaitable*& out)
 {
     const int __snk_resume = state;
@@ -1184,7 +1187,7 @@ const snakehead::Descriptor bad_fetch::descriptor{"bad_fetch", nullptr, &bad_fet
 quick::quick(snakehead::str label) : label(label) {}
 
 // The next value into `out`, or false when the generator is finished.
-// It is marked finished while it runs: a fault leaves it so.
+// It is marked finished while it runs: an error leaves it so.
 bool quick::next(snakehead::Awaitable*& out)
 {
     const int __snk_resume = state;
@@ -1219,7 +1222,7 @@ const snakehead::Descriptor quick::descriptor{"quick", nullptr, &quick::gc_type,
 spawner::spawner() {}
 
 // The next value into `out`, or false when the generator is finished.
-// It is marked finished while it runs: a fault leaves it so.
+// It is marked finished while it runs: an error leaves it so.
 bool spawner::next(snakehead::Awaitable*& out)
 {
     const int __snk_resume = state;
@@ -1323,11 +1326,11 @@ bool scorer::body_1(snakehead::Awaitable*& out)
     return false;
 }
 
-// L176: finally: (when a fault unwinds the try, without suspending at its yields)
+// L176: finally: (when a jump unwinds the try, without suspending at its yields)
 void scorer::finally_1()
 {
     // L182: w = await sleep(1)
-    // (a fault is unwinding: the finally ends here, where it would suspend)
+    // (a jump is unwinding: the finally ends here, where it would suspend)
     mockcore::Sleep* sleep_3 = snakehead::host_call_allocating(mockcore::sleep, 1);
     if (snakehead::raised())
         return;
@@ -1357,7 +1360,7 @@ bool scorer::body_2(snakehead::Awaitable*& out)
 }
 
 // The next value into `out`, or false when the generator is finished.
-// It is marked finished while it runs: a fault leaves it so.
+// It is marked finished while it runs: an error leaves it so.
 bool scorer::next(snakehead::Awaitable*& out)
 {
     const int __snk_resume = state;
@@ -1649,7 +1652,7 @@ const snakehead::Descriptor scorer::descriptor{"scorer", nullptr, &scorer::gc_ty
 meddler::meddler(Score* sc) : sc(sc) {}
 
 // The next value into `out`, or false when the generator is finished.
-// It is marked finished while it runs: a fault leaves it so.
+// It is marked finished while it runs: an error leaves it so.
 bool meddler::next(snakehead::Awaitable*& out)
 {
     const int __snk_resume = state;
@@ -1722,10 +1725,12 @@ snakehead::Coroutine<snakehead::Int>* Counter::tick(snakehead::Int n)
 // the host's class, isinstance and type(e).__name__.
 void host_exceptions()
 {
+    static constexpr snakehead::Function fn_{"host_exceptions", "tasks.py", 201};
     snakehead::try_(
         [&] {
+            SNK_FRAME(void);
             // L205: raise Lost(3)
-            snakehead::raise(snakehead::init(snakehead::make<Lost>(), 3));
+            SNK_RAISE(snakehead::init(snakehead::make<Lost>(), 3), 205);
         },
         snakehead::except<mockcore::TaskFailed>([&](mockcore::TaskFailed* e) {
             snakehead::print("caught", snakehead::type_attr_name(snakehead::type_of(e)),
@@ -1737,8 +1742,9 @@ void host_exceptions()
     snakehead::onward_if_raised();
     snakehead::try_(
         [&] {
+            SNK_FRAME(void);
             // L211: raise TaskCancelled()
-            snakehead::raise(snakehead::make<mockcore::TaskCancelled>());
+            SNK_RAISE(snakehead::make<mockcore::TaskCancelled>(), 211);
         },
         snakehead::except<snakehead::Exception>([&](snakehead::Exception* e) {
             snakehead::print("caught", snakehead::type_attr_name(snakehead::type_of(e)),
@@ -1751,67 +1757,52 @@ void host_exceptions()
 // L216: def setup() -> None:
 void setup()
 {
+    static constexpr snakehead::Function fn_{"setup", "tasks.py", 216};
+    SNK_FRAME(void);
     ::tasks::host_exceptions();
     snakehead::host_call_allocating(mockcore::spawn, snakehead::make<::tasks::walker>());
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(218);
     mockcore::Task* f = snakehead::host_call_allocating(mockcore::spawn,
                                                         snakehead::make<::tasks::failing>(7));
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(219);
     snakehead::host_call_allocating(mockcore::spawn, snakehead::make<::tasks::waiter>("w-fail", f));
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(220);
     mockcore::Task* g = snakehead::host_call_allocating(mockcore::spawn,
                                                         snakehead::make<::tasks::faulting>(snakehead::list<snakehead::Int>{1, 2}));
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(221);
     snakehead::host_call_allocating(mockcore::spawn,
                                     snakehead::make<::tasks::waiter>("w-fault", g));
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(222);
     mockcore::Task* s = snakehead::host_call_allocating(mockcore::spawn,
                                                         snakehead::make<::tasks::sleeper>());
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(223);
     snakehead::host_call_allocating(mockcore::spawn,
                                     snakehead::make<::tasks::waiter>("w-cancel", s));
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(224);
     snakehead::host_call_allocating(mockcore::spawn, snakehead::make<::tasks::canceller>(s, 2));
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(225);
     mockcore::Task* st = snakehead::host_call_allocating(mockcore::spawn,
                                                          snakehead::make<::tasks::stubborn>());
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(226);
     snakehead::host_call_allocating(mockcore::spawn, snakehead::make<::tasks::canceller>(st, 1));
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(227);
     snakehead::host_call_allocating(mockcore::spawn, snakehead::make<::tasks::bad_fetch>());
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(228);
     mockcore::Task* q = snakehead::host_call_allocating(mockcore::spawn,
                                                         snakehead::make<::tasks::quick>("first"));
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(229);
     snakehead::host_call([](const auto& o, auto... a) { return o->cancel(a...); }, q);
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(230);
     snakehead::host_call_allocating(mockcore::spawn,
                                     snakehead::make<::tasks::waiter>("w-quick", q));
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(231);
     snakehead::host_call_allocating(mockcore::spawn, snakehead::make<::tasks::spawner>());
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(232);
     Score* sc = snakehead::init(snakehead::make<Score>());
     snakehead::host_call_allocating(mockcore::spawn, snakehead::make<::tasks::scorer>(sc));
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(234);
     snakehead::host_call_allocating(mockcore::spawn, snakehead::make<::tasks::meddler>(sc));
-    if (snakehead::raised())
-        return;
+    SNK_CHECK(235);
 }
 
 // L238: def churn(r: int) -> int:
