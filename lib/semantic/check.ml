@@ -724,9 +724,16 @@ and field_of_implicit_init (c : cls) attr =
         List.concat_map (fun (s : A.stmt) ->
             let own = match s.s with
               | A.Assign (ts, v) ->
-                List.filter_map (fun (t : A.expr) -> match t.desc with
-                    | A.Attribute ({ desc = A.Name n; _ }, f) when n = self.name && f = attr -> Some (Some v)
-                    | _ -> None) ts
+                (* self.f = v, or a tuple target (self.a, self.b = a, b): the value at its place *)
+                let rec of_target (t : A.expr) (v : A.expr option) = match t.desc with
+                  | A.Attribute ({ desc = A.Name n; _ }, f) when n = self.name && f = attr -> [ v ]
+                  | A.Tuple xs | A.List xs -> (
+                    match Option.map (fun (v : A.expr) -> v.desc) v with
+                    | Some (A.Tuple vs | A.List vs) when List.length vs = List.length xs ->
+                      List.concat (List.map2 (fun x v -> of_target x (Some v)) xs vs)
+                    | _ -> List.concat_map (fun x -> of_target x None) xs)
+                  | _ -> [] in
+                List.concat_map (fun t -> of_target t (Some v)) ts
               | A.AnnAssign ({ desc = A.Attribute ({ desc = A.Name n; _ }, f); _ }, _, v, _) when n = self.name && f = attr -> [ v ]
               | _ -> [] in
             own @ List.concat_map values (W.blocks s)) body in

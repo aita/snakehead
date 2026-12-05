@@ -244,6 +244,8 @@ KNOWN_GAPS: dict[str, str] = {
     "tests/cases/generic_features.py::apply": BY_DESIGN_ONE_INSTANCE,
     "tests/cases/generic_features.py::counter_of": GENERIC_CLASSES,
     "tests/cases/generic_features.py::map_with": GENERIC_CLASSES,
+    "tests/cases/fault_raise_end_of_if.py::Pair.__init__": GENERIC_CLASSES,
+    "tests/cases/fault_raise_end_of_if.py::Pair.first": GENERIC_CLASSES,
     "tests/cases/generic_features.py::Labeler.tag": LINKED_POSITIONS,
     "tests/cases/generic_features.py::main:empty": PARTIAL_TYPES,
     "tests/cases/generic_optional_param.py::Box.__init__": GENERIC_CLASSES,

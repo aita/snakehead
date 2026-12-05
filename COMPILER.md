@@ -71,10 +71,12 @@ the optimised build, the one to ship and to time:
 | Emscripten | `-O0` | `-O2`, and `-O2` in the link (wasm-opt; no link-time optimisation) |
 
 - **A Windows executable reserves 8 MiB of stack** in both profiles and with every toolchain
-  (`/STACK:8388608`; `-Wl,/STACK:8388608` with clang), Linux's default, instead of the linkers'
-  1 MiB: 4.3's depth limit of 1000 activations needs more than 1 KiB each in an MSVC dev
-  build through a runtime call such as `sorted(key=f)`. The reserve is address space; pages are
-  committed as the stack grows. The link options are part of the executable's cache key, so one
+  (`/STACK:8388608`; `-Wl,/STACK:8388608` with clang; `-Wl,--stack,8388608` with MinGW's GCC),
+  Linux's default, instead of the linkers' 1 MiB: 4.3's depth limit of 1000 activations
+  needs more than 1 KiB each in an MSVC dev build through a runtime call such as
+  `sorted(key=f)`. The reserve is address space; pages are committed as the stack grows. A thread
+  created with a stack size of 0 (`std::thread`, `CreateThread(..., 0, ...)`) takes the same
+  8 MiB reserve, from the executable's header. The link options are part of the executable's cache key, so one
   linked without them is linked again.
 - Debug information is a separate choice, `--no-debug`, in both profiles: `-g -DSNAKEHEAD_DEBUG`
   (and on Windows `-gcodeview`) by default, as before.
@@ -676,9 +678,9 @@ Modules stay the default. `Cppgen.Split` makes the two files from the module's C
   a `Cpp.Lined` operand, which the emitter starts on a C++ line of its own with a record of its
   line, so the fault is reported at the line CPython gives. That reads the operand's own
   line from the debug information: DWARF does (Linux, WebAssembly); CodeView (Windows: MSVC,
-  and clang there) gives the statement's first line, as before. This is a run-time difference
-  from CPython on Windows only, which `tests/corpus_test.py` records as a known line difference
-  of `fault_continuation_line` until the line table gets the operand's own line.
+  and clang there) gives the statement's first line. This is an accepted run-time difference
+  from CPython on Windows: `tests/corpus_test.py` records it as the known line of
+  `fault_continuation_line`.
 - **The build cache:** a module's object is keyed by its header and source and the headers
   (comments blanked) of the modules it includes, directly or not; a summary's C++ interface is
   then the header too. It holds every line an includer compiles and no body only the source

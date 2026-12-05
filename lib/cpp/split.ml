@@ -121,6 +121,16 @@ let template_arguments head =
 let split_template_struct (comment, name, base, members, src) : decl list * decl list =
   let k = String.index name '>' in
   let head = String.sub name 0 (k + 1) in
+  (* the head is read back from the class's name: parameters of a class, a pack or a concept
+     without arguments only. A default argument, a concept with arguments or a requires clause
+     is never emitted; were one emitted, the split must not misread it. *)
+  let inner = String.sub head 0 (String.length head - 1) in
+  let after = String.sub name (k + 1) (String.length name - k - 1) in
+  let first_word s = match words (String.trim s) with w :: _ -> w | [] -> "" in
+  if String.contains inner '=' || String.contains inner '(' || String.contains inner '>'
+     || String.index_from_opt inner (String.index inner '<' + 1) '<' <> None
+     || first_word after = "requires" then
+    failwith ("internal error: a template head split cannot read: " ^ name);
   let cls = match words (String.trim (String.sub name (k + 1) (String.length name - k - 1))) with
     | n :: _ -> n | [] -> name in
   let cls = cls ^ "<" ^ template_arguments head ^ ">" in

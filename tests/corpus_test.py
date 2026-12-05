@@ -9,8 +9,9 @@ its builds run by node) and checks
 that its stdout, exit status and the type of an uncaught exception equal
 CPython's for the same arguments, and that the uncaught exception is reported at
 CPython's line (the innermost one in the program's own files, where Snakehead builds the files
-CPython runs; on Windows, WINDOWS_STATEMENT_LINES lists the known differences of CodeView). Programs of several modules are in tests/modules: a file, or a package
-directory, which CPython runs as `python -m package` from its parent.
+CPython runs; WINDOWS_STATEMENT_LINES lists CodeView's known differences on Windows).
+Programs of several modules are in tests/modules: a file, or a package directory, which
+CPython runs as `python -m package` from its parent.
 
 CPython 3.14 is the oracle (oracle.py): the test stops, saying so, under any other version.
 A program whose first line is `# python: >= 3.14` uses a newer CPython's API (heapq's max-heap

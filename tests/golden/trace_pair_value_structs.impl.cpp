@@ -6,7 +6,7 @@
 //
 // Fields that hold pairs and tuples of value structs (a frozen dataclass of ints: no base
 // class in snakehead's namespace) inside a union or another tuple (tuple[Reg, Reg] | None,
-// tuple[tuple[Reg, Reg], int]): the collector's trace of the variant and of the outer tuple
+// tuple[tuple[Reg, Reg], int], tuple[tuple[Reg, Reg], int, int]): the collector's trace of the variant and of the outer tuple
 // must find the pair's and the tuple's overloads, declared after them.
 module;
 
@@ -43,9 +43,12 @@ void Move::init_()
     nested = std::pair<std::pair<Reg, Reg>, snakehead::Int>{std::pair<Reg,
                                                             Reg>{Reg{0, 0}, Reg{1, 1}}, 0};
     triple = std::variant<std::tuple<Reg, Reg, Reg>, std::monostate>{std::in_place_index<1>};
+    wide = std::tuple<std::pair<Reg, Reg>, snakehead::Int, snakehead::Int>{std::pair<Reg,
+                                                                           Reg>{Reg{0, 0}, Reg{0, 1}},
+                                                                           0, 0};
 }
 
-// L20: def assign(self, src: Reg, dst: Reg) -> None:
+// L22: def assign(self, src: Reg, dst: Reg) -> None:
 void Move::assign(const Reg& src, const Reg& dst)
 {
     pair = std::variant<std::pair<Reg, Reg>, std::monostate>{std::in_place_index<0>, std::pair<Reg,
@@ -55,6 +58,10 @@ void Move::assign(const Reg& src, const Reg& dst)
     triple = std::variant<std::tuple<Reg, Reg, Reg>, std::monostate>{std::in_place_index<0>,
                                                                      std::tuple<Reg, Reg,
                                                                      Reg>{src, dst, src}};
+    wide = std::tuple<std::pair<Reg, Reg>, snakehead::Int, snakehead::Int>{std::pair<Reg,
+                                                                           Reg>{src, dst},
+                                                                           std::get<1>(wide) + 1,
+                                                                           src.index};
 }
 
 void Move::trace_fields(snakehead::Tracer& t) const
@@ -62,6 +69,7 @@ void Move::trace_fields(snakehead::Tracer& t) const
     snakehead::trace(t, this->pair);
     snakehead::trace(t, this->nested);
     snakehead::trace(t, this->triple);
+    snakehead::trace(t, this->wide);
 }
 
 const snakehead::GcType Move::gc_type{sizeof(Move), &snakehead::trace_object<Move>, nullptr, false,
@@ -71,7 +79,7 @@ const snakehead::Descriptor Move::descriptor{"Move", nullptr, &Move::gc_type, "_
                                              snakehead::Kind::Class, 0,
                                              snakehead::object_offset_of<Move>};
 
-// L26: def main() -> None:
+// L29: def main() -> None:
 void main()
 {
     snakehead::list<Move*> moves;
@@ -92,6 +100,8 @@ void main()
             std::get<1>(*std::get_if<0>(&p)).index;
         }
         total += std::get<1>(std::get<0>(m->nested)).index + std::get<1>(m->nested);
+        total += std::get<0>(std::get<0>(m->wide)).kind + std::get<1>(m->wide) +
+        std::get<2>(m->wide);
         std::variant<std::tuple<Reg, Reg, Reg>, std::monostate> t = m->triple;
         if (t.index() != 1) {
             total += std::get<2>(*std::get_if<0>(&t)).kind;

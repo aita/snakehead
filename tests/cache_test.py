@@ -249,6 +249,20 @@ def main() -> int:
             print(f"FAIL two builds at once, the one {what}: exit status {proc.returncode}, output {got!r}\n{stderr}")
     step("after two builds at once (with and without debug information)", None, sp_env, sp_py_env)
     step("no change after them", set(), sp_env, sp_py_env)
+    # the executable's link key (its link options, the objects' keys, the libraries): an
+    # executable linked under another key (an older Snakehead's link options, as before the
+    # stack reserve) is linked again, compiling nothing, and then left alone. Another
+    # Snakehead also misses the build's record of its inputs (<program>.inputs, which names
+    # the compiler's digest), so the record goes too and the front end runs.
+    compiled, linked, exe, _ = build(args.snakehead, args.cc, src, out, sp_env, form)
+    Path(exe + ".key").write_text("an older link key", encoding="utf-8")
+    (Path(exe).parent / (Path(exe).stem + ".inputs")).unlink()
+    compiled, linked, exe, elapsed = build(args.snakehead, args.cc, src, out, sp_env, form)
+    if compiled or not linked:
+        failed += 1
+        print(f"FAIL another link key: compiled {sorted(compiled)}, linked {linked} (expected nothing, linked)")
+    rows.append(f"| another link key (the executable's .key) | {', '.join(sorted(compiled)) or 'nothing'} | {'yes' if linked else 'no'} | {elapsed:.2f} |")
+    step("no change after the relink", set(), sp_env, sp_py_env)
     # snakehead build --timings: the stages on stderr, and in <program>.timings.json the
     # stages, the jobs and each function's digest (its C++, comment lines dropped); an edit of one
     # method's body changes that function's digest alone

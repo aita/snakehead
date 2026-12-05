@@ -6,7 +6,7 @@
 //
 // Fields that hold pairs and tuples of value structs (a frozen dataclass of ints: no base
 // class in snakehead's namespace) inside a union or another tuple (tuple[Reg, Reg] | None,
-// tuple[tuple[Reg, Reg], int]): the collector's trace of the variant and of the outer tuple
+// tuple[tuple[Reg, Reg], int], tuple[tuple[Reg, Reg], int, int]): the collector's trace of the variant and of the outer tuple
 // must find the pair's and the tuple's overloads, declared after them.
 module;
 
@@ -41,17 +41,18 @@ struct Move : snakehead::Object {
     std::variant<std::pair<Reg, Reg>, std::monostate> pair{};
     std::pair<std::pair<Reg, Reg>, snakehead::Int> nested{};
     std::variant<std::tuple<Reg, Reg, Reg>, std::monostate> triple{};
+    std::tuple<std::pair<Reg, Reg>, snakehead::Int, snakehead::Int> wide{};
 
     // L15: def __init__(self) -> None:
     void init_();
 
-    // L20: def assign(self, src: Reg, dst: Reg) -> None:
+    // L22: def assign(self, src: Reg, dst: Reg) -> None:
     void assign(const Reg& src, const Reg& dst);
 
     void trace_fields(snakehead::Tracer& t) const;
 };
 
-// L26: def main() -> None:
+// L29: def main() -> None:
 void main();
 
 }  // namespace trace_pair_value_structs
