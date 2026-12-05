@@ -47,19 +47,6 @@
 
 namespace snakehead {
 
-const GcType BaseException::gc_type = heap_type<BaseException>();
-const Descriptor BaseException::descriptor = describe<BaseException>("BaseException", "builtins", 0);
-const GcType Exception::gc_type = heap_type<Exception>();
-const Descriptor Exception::descriptor = describe<Exception, BaseException>("Exception", "builtins", 0);
-const GcType GeneratorExit::gc_type = heap_type<GeneratorExit>();
-const Descriptor GeneratorExit::descriptor = describe<GeneratorExit, BaseException>("GeneratorExit", "builtins", 0);
-const GcType StopIteration::gc_type = heap_type<StopIteration>();
-const Descriptor StopIteration::descriptor = describe<StopIteration, BaseException, Exception>("StopIteration", "builtins", 0);
-const GcType TaskFailed::gc_type = heap_type<TaskFailed>();
-const Descriptor TaskFailed::descriptor = describe<TaskFailed, BaseException, Exception>("TaskFailed", "engine", 0);
-const GcType TaskCancelled::gc_type = heap_type<TaskCancelled>();
-const Descriptor TaskCancelled::descriptor = describe<TaskCancelled, BaseException, Exception>("TaskCancelled", "engine", 0);
-
 // the built-in types without a heap class of their own (type(3), type(None)...)
 namespace {
 constexpr Descriptor builtin_type(const char* name, Kind kind)
@@ -78,20 +65,21 @@ const Descriptor tuple_type = builtin_type("tuple", Kind::Tuple);
 
 void detail::descriptor_without_display(const Descriptor* d)
 {
-    std::fprintf(stderr, "fatal: the descriptor of %s names a base but has no display (write it with snakehead::describe<T, Ancestors...>)\n",
-                 d->name);
-    std::abort();
+    char text[240];
+    std::snprintf(text, sizeof text, "the descriptor of %s names a base but has no display (write it with snakehead::describe<T, Ancestors...>)",
+                  d->name);
+    fatal(Fatal::host_contract, text);
 }
 
 void detail::unseen_type(const snakehead::gc::Type* t)
 {
     if (t->extension == nullptr)
-        std::fprintf(stderr, "fatal: script code received an object of a type it cannot see (its snakehead::gc::Type has no "
-                             "extension pointer)\n");
-    else
-        std::fprintf(stderr, "fatal: the descriptor of %s names another snakehead::gc::Type than its objects have\n",
-                     static_cast<const Descriptor*>(t->extension)->name);
-    std::abort();
+        fatal(Fatal::host_contract, "script code received an object of a type it cannot see (its snakehead::gc::Type has no "
+                                    "extension pointer)");
+    char text[240];
+    std::snprintf(text, sizeof text, "the descriptor of %s names another snakehead::gc::Type than its objects have",
+                  static_cast<const Descriptor*>(t->extension)->name);
+    fatal(Fatal::host_contract, text);
 }
 
 

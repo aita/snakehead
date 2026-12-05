@@ -23,6 +23,12 @@
 
 SNAKEHEAD_EXPORT namespace snakehead {
 
+// A KeyError's args for key: the tuple (key,) as its heap object, or null where Any cannot box the
+// key (then the args are the message). Defined at the end of any.hpp, which this header includes
+// at its end, so that every translation unit that faults on a key has it.
+template <class K>
+Object* key_args(const K& key);
+
 namespace detail {
 
 struct NoValue {
@@ -124,7 +130,12 @@ private:
 template <class K>
 [[noreturn]] SNAKEHEAD_INLINE void fault_key(const K& key)
 {
-    fault_built(FaultKind::KeyError, [&] { return repr_text(key); });
+    {   // the report's message, destroyed before the fault's longjmp (5.2 I1)
+        const auto message = repr_text(key);
+        fault_stage(message.data(), message.size());
+    }
+    // the KeyError's args: (key,), the key itself (any.hpp; a key Any cannot box gives the text)
+    fault_staged_args(FaultKind::KeyError, key_args(key));
 }
 
 }  // namespace detail
@@ -836,3 +847,5 @@ SNAKEHEAD_INLINE V pop_u64(const dict<K, V>& d, std::uint64_t m, std::type_ident
 }
 
 }  // namespace snakehead
+
+#include "any.hpp"   // (key_args)

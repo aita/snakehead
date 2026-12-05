@@ -1,4 +1,4 @@
-// Snakehead runtime, core: faults, snakehead::Int, objects, user exceptions, and the
+// Snakehead runtime, core: faults, snakehead::Int, objects, exceptions (exceptions.hpp), and the
 // guards that hide setjmp (try_finally, with_, guarded_call, guarded_loop).
 //
 // The heap and the collector are snakehead::gc's (snakehead/gc/gc.hpp): this runtime adds what
@@ -60,8 +60,8 @@
 // The runtime's core is split by concern: errors.hpp (faults, the recovery stack, the guards),
 // int.hpp (snakehead::Int and its arithmetic) and generators.hpp (generators and coroutines).
 // Everything stays in namespace snakehead, and including core.hpp gives all of it. The order
-// matters: errors.hpp first, int.hpp after it (it faults), generators.hpp last (it raises the
-// exception classes below).
+// matters: errors.hpp first, int.hpp after it (it faults), exceptions.hpp after the objects, and
+// generators.hpp last (it raises the exception classes).
 #include "snakehead/errors.hpp"
 #include "snakehead/int.hpp"
 
@@ -446,9 +446,13 @@ void trace(Tracer& t, const std::pair<A, B>& v)
 }
 
 // A descriptor's trace and finalize functions.
+// An exception's own fields (exceptions.hpp) are traced here for every subclass: a script class's
+// trace_fields does not call its built-in base's.
 template <class T>
 void trace_object(snakehead::gc::Object* o, Tracer& t) noexcept
 {
+    if constexpr (std::is_base_of_v<BaseException, T>)
+        static_cast<T*>(o)->trace_exception(t);
     static_cast<T*>(o)->trace_fields(t);
 }
 template <class T>
@@ -1478,52 +1482,7 @@ constexpr Descriptor describe(const char* name, const char* module = nullptr, st
                       Kind::Class, flags, object_offset_of<T>, depth, display};
 }
 
-// -- user exceptions ---------------------------------------------------------------------
-
-struct BaseException : Object {
-    static const GcType gc_type;
-    static const Descriptor descriptor;
-    // where it was first raised, for the report if it is never caught: the return address
-    // of raise() (on WebAssembly, the generated function and wasm offset instead)
-    void* raised_at = nullptr;
-#if defined(__EMSCRIPTEN__)
-    char raised_in[96] = {};
-    char raised_offset[24] = {};
-#endif
-};
-
-struct Exception : BaseException {
-    static const GcType gc_type;
-    static const Descriptor descriptor;
-};
-
-// Raised into a generator where it is suspended when it is closed (close_generator): it
-// runs the generator's finally clauses and __exit__ calls, and only `except BaseException`
-// catches it.
-struct GeneratorExit : BaseException {
-    static const GcType gc_type;
-    static const Descriptor descriptor;
-};
-
-// next(g) and g.send(v) of a generator that has finished.
-struct StopIteration : Exception {
-    static const GcType gc_type;
-    static const Descriptor descriptor;
-};
-
-// What a waiter gets at its suspension when the task it waits on faulted (SPEC.md 9.4 C6,
-// decision D6), and when it was cancelled. Offered to scripts as the engine's
-// (`from engine import TaskFailed`, their __module__); the host raises them through
-// Awaitable::error. They stay defined in the runtime until the engine's binding can.
-struct TaskFailed : Exception {
-    static const GcType gc_type;
-    static const Descriptor descriptor;
-};
-struct TaskCancelled : Exception {
-    static const GcType gc_type;
-    static const Descriptor descriptor;
-};
-
 }  // namespace snakehead
 
+#include "snakehead/exceptions.hpp"
 #include "snakehead/generators.hpp"

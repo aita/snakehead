@@ -1,0 +1,71 @@
+// Snakehead runtime: the test macros of generated code (COMPILER.md "Exceptions (planned)",
+// question 7, decided the return form, the prefix SNK_, a test on a line of its own).
+// Macros only, so a generated module includes this header in its global module fragment (a macro
+// does not cross a module boundary) and the header form includes it directly. The lowering
+// writes these and nothing else for a test (C1); the runtime defines them (E1).
+//
+//     snakehead::Int area(const snakehead::list<snakehead::Int>& xs, snakehead::Int i, snakehead::Int d)
+//     {
+//         static constexpr snakehead::Function fn_{"area", "shapes.py", 11};
+//         SNK_FRAME(snakehead::Int);
+//         SNK_ENTER();                                        // the depth (question 4)
+//         const snakehead::Int* t1 = xs.at(i);
+//         SNK_REQUIRE(t1 != nullptr, 13);                     // IndexError is pending
+//         snakehead::Int y = scale(*t1);
+//         SNK_CHECK(14);
+//         return y;
+//     }
+#pragma once
+
+// The traceback entry of this frame, at a Python line: none in a library frame (snk_fn_ null),
+// decided per function at compile time (the address of a static object is a constant, never null).
+#define SNK_HERE_(line)                                                                            \
+    do {                                                                                           \
+        if constexpr (snk_fn_ != nullptr)                                                          \
+            snakehead::tb_here(snk_fn_, (line));                                                   \
+    } while (0)
+
+// Once at the top of a user function's body (or of a guard's lambda in one) that has a test,
+// after its fn_; T is what a failed test returns (void for a lambda).
+#define SNK_FRAME(T)                                                                               \
+    using snk_ret_ = T;                                                                            \
+    [[maybe_unused]] static constexpr const snakehead::Function* snk_fn_ = &fn_
+
+// The same in a module of stdlib/ and in runtime code, which have no fn_ and add no entries.
+#define SNK_LIB_FRAME(T)                                                                           \
+    using snk_ret_ = T;                                                                            \
+    [[maybe_unused]] static constexpr const snakehead::Function* snk_fn_ = nullptr
+
+// Right under SNK_FRAME in a function that counts its depth.
+#define SNK_ENTER()                                                                                \
+    if (!snakehead::enter()) [[unlikely]]                                                          \
+        return snk_ret_();                                                                         \
+    snakehead::activation depth_
+
+// After a call, and after an operation whose failure only the flag shows.
+#define SNK_CHECK(line)                                                                            \
+    if (snakehead::raised()) [[unlikely]] {                                                        \
+        SNK_HERE_(line);                                                                           \
+        return snk_ret_();                                                                         \
+    }
+
+// After an operation whose own result says it failed (a null place, a false status).
+#define SNK_REQUIRE(ok, line)                                                                      \
+    if (!(ok)) [[unlikely]] {                                                                      \
+        SNK_HERE_(line);                                                                           \
+        return snk_ret_();                                                                         \
+    }
+
+// Where no entry is added: after a guard for an exception already pending inside it, after a
+// bare raise.
+#define SNK_PASS                                                                                   \
+    if (snakehead::raised()) [[unlikely]]                                                          \
+        return snk_ret_();
+
+// raise X, raise X from Y: after the object is made.
+#define SNK_RAISE(object, line)                                                                    \
+    do {                                                                                           \
+        snakehead::raise(object);                                                                  \
+        SNK_HERE_(line);                                                                           \
+        return snk_ret_();                                                                         \
+    } while (0)

@@ -28,11 +28,26 @@ namespace snakehead::ffi {
 
 namespace {
 
-[[noreturn]] void cannot_load(const char* path, const char* key, const std::string& why)
+// A library the program was built against and cannot find is the host's side of the contract
+// (SPEC 4.4): host_contract (status 1 stand-alone). fatal() may jump to a host entry, past the
+// frames under it, so no std::string may be alive there: open() keeps the path and the reason in
+// fixed buffers of its own (try_open's strings have ended).
+[[noreturn]] void cannot_load(const char* path, const char* key, const char* why)
 {
-    std::fprintf(stderr, "fatal: snakehead.ffi: the library '%s' (%s) could not be loaded: %s\n", key, path, why.c_str());
-    std::fflush(stderr);
-    std::exit(1);
+    char text[4096 + 512];
+    std::snprintf(text, sizeof text, "snakehead.ffi: the library '%s' (%s) could not be loaded: %s", key, path, why);
+    fatal(Fatal::host_contract, text);
+}
+
+// Where try_open writes the path it tried and why it failed.
+struct LoadError {
+    char path[4096];
+    char why[256];
+};
+void keep_error(LoadError& e, const std::string& path, const char* why)
+{
+    std::snprintf(e.path, sizeof e.path, "%s", path.c_str());
+    std::snprintf(e.why, sizeof e.why, "%s", why);
 }
 
 // The directory of the executable, with a separator at its end ("" when it is not known).
@@ -67,7 +82,9 @@ std::string executable_dir()
 
 }  // namespace
 
-void* open(const char* name, const char* key, bool beside)
+namespace {
+
+void* try_open(const char* name, bool beside, LoadError& error)
 {
     const std::string full = full_path(name, beside);
     const char* path = full.c_str();
@@ -87,8 +104,19 @@ void* open(const char* name, const char* key, bool beside)
     HMODULE h = LoadLibraryExW(w.c_str(), nullptr,
                                is_path ? (LOAD_LIBRARY_SEARCH_DEFAULT_DIRS | LOAD_LIBRARY_SEARCH_DLL_LOAD_DIR) : LOAD_LIBRARY_SEARCH_DEFAULT_DIRS);
     if (h == nullptr)
-        cannot_load(path, key, "Windows error " + std::to_string(GetLastError()));
+        keep_error(error, full, ("Windows error " + std::to_string(GetLastError())).c_str());
     return reinterpret_cast<void*>(h);
+}
+
+}  // namespace
+
+void* open(const char* name, const char* key, bool beside)
+{
+    LoadError error;
+    void* h = try_open(name, beside, error);
+    if (h == nullptr)
+        cannot_load(error.path, key, error.why);
+    return h;
 }
 
 void* symbol(void* library, const char* name)
@@ -142,15 +170,27 @@ std::string executable_dir()
 
 }  // namespace
 
-void* open(const char* name, const char* key, bool beside)
+namespace {
+
+void* try_open(const char* name, bool beside, LoadError& error)
 {
     const std::string full = full_path(name, beside);
-    const char* path = full.c_str();
-    void* h = dlopen(path, RTLD_NOW | RTLD_LOCAL);
+    void* h = dlopen(full.c_str(), RTLD_NOW | RTLD_LOCAL);
     if (h == nullptr) {
         const char* why = dlerror();
-        cannot_load(path, key, why != nullptr ? why : "dlopen failed");
+        keep_error(error, full, why != nullptr ? why : "dlopen failed");
     }
+    return h;
+}
+
+}  // namespace
+
+void* open(const char* name, const char* key, bool beside)
+{
+    LoadError error;
+    void* h = try_open(name, beside, error);
+    if (h == nullptr)
+        cannot_load(error.path, key, error.why);
     return h;
 }
 

@@ -3880,7 +3880,32 @@ python tools/unicode_tables.py --check              # the Unicode tables are wha
 
 ## Exceptions (planned)
 
-A design note, not a description of what is built: nothing of it is implemented. It is task P1,
+**What is built (E1, step 1 of question 1).** The runtime part: `exceptions.hpp` has
+`Function`, `Traceback`, `BaseException` with question 2's fields and CPython 3.14's built-in
+classes (no groups); `fault()` and its family make the object of their kind's class
+(`args = (message,)`, a `KeyError`'s `(key,)`) and still jump; cleanup records go on outward as
+before, a host entry returns the object (`Outcome`, `enter`, `enter_each`; `guarded_call` and
+`guarded_loop` stay, on top of them); the guards match by class (`except<A, B>`), set and put
+back `handling`, and pass `__exit__` `(type, value, traceback)` where its `exit_` takes three;
+`raise()` sets `__context__`; the returning raise family, `tb_here`, `enter()` / `activation`
+and `snakehead/check.hpp`'s macros exist for C1; `fatal()` replaces the runtime's `abort` and
+`exit` calls (status 1 for every kind, as an uncaught exception: the decision of
+under a host the entry returns "stopped"; `restart()`). The
+compiler is unchanged, so nothing a program does differs but the exit status of a fatal error.
+Where E1 differs from the text below: a class's own attributes (`StopIteration.value`,
+`SystemExit.code`, `OSError`'s) wait for C2, since `Any` is defined after the classes; `args`
+and `notes` are kept as their heap objects (`args_`, `notes_`); a `MemoryError` fault has no
+object (making one would allocate; M1 makes exhaustion fatal); the exception's own fields are
+traced by `trace_object` for every subclass, since a class the compiler writes does not call its
+built-in base's `trace_fields`; a fatal error on a pool worker ends the process (v5 step 5
+decides what a waiter gets), and one in a job run on the caller's thread stops the caller's host
+entry; script code run inside the caller's state (a job on the caller's thread, a host entry
+entered from a cleanup while a fault unwinds) has the caller's fault, its object, the handled
+exception and, for a job, the depth kept aside and put back (`save_outer`); `Job::result()`
+raises the job's fault with its own object (a `KeyError` keeps its key); `host.h` gains `snakehead_stopped()` and `snakehead_restart()`, and
+`snakehead_host_raise` is left for H1.
+
+The rest is a design note, not a description of what is built. It is task P1,
 for the decisions as SPEC.md sections 3.1, 4, 5.2, 7.4, 7.5 and 8.1 have them in
 (read at 68cfb0b9: no row of 4.3's table stops the program any more except rows 17 and 18
 and the nan sort until Q1, since resolved: CPython's sort, `listsort.hpp`; generators alive at a normal program end are closed; `dict`, `set`,
@@ -3902,7 +3927,7 @@ The choices, one line each:
 | 2 | The exception object | A heap object with `args`, cause, context, notes and traceback as fields; made by ordinary code at the failure, since nothing jumps there |
 | 3 | The frames of a traceback | An entry added as the exception passes each frame's test, from constants the compiler writes (function, file, line). No shadow stack, no return address |
 | 4 | The depth count | A counter in the runtime context, counted at every user function's entry and exit, and left out by the compiler where it proves the nesting ((d) below); it shares no record, there being none |
-| 5 | Fatal errors | One `[[noreturn]] snakehead::fatal(kind, text)`; a `longjmp` only here, to the host entry; statuses 121 to 124 |
+| 5 | Fatal errors | One `[[noreturn]] snakehead::fatal(kind, text)`; a `longjmp` only here, to the host entry; status 1 |
 | 6 | The order of checks | Every operation that can raise is a C++ statement of its own, followed by its test, in Python's order; nothing is left for the C++ compiler to order |
 | 7 | The spelling of a test (after the reviews) | One macro line a test (`SNK_CHECK(line)`, `SNK_REQUIRE(ok, line)`), and one `SNK_FRAME(T)` line a function that says what a failed test returns (`SNK_ENTER()` under it where the frame counts its depth); no `goto` |
 
@@ -4493,8 +4518,9 @@ What it does, in order:
    the same script state), and no generator is closed (5.2 A8).
 2. Flushes stdout and writes the report (4.8): `Fatal error: <the kind's sentence>`, the text,
    and the Python lines of the native stack as far as the build can name them (below).
-3. **Stand-alone** (under `run_main`, no host function under way): `std::_Exit(120 + kind)`,
-   so 121 memory, 122 native stack, 123 host contract, 124 value. No `finally`, no `__exit__`,
+3. **Stand-alone** (under `run_main`, no host function under way): `std::_Exit(1)` for every
+   kind, the status of an uncaught exception (the decision, in
+   place of 120 + kind: the report tells the two apart). No `finally`, no `__exit__`,
    no close of a generator, no static destructor, no `atexit` function runs; stderr is flushed
    first.
 4. **Under a host:** `longjmp` to the innermost host entry's record, which puts back the depth

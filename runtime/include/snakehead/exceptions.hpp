@@ -1,0 +1,210 @@
+// Snakehead runtime, exceptions: the exception object (E1, COMPILER.md "Exceptions (
+// planned)", question 2), its traceback entries and CPython's built-in hierarchy as classes.
+// Included by core.hpp after the objects and their descriptors (make, describe), before
+// generators.hpp, which raises GeneratorExit and StopIteration; not on its own.
+//
+// The fields that would need types defined after core.hpp (a tuple of Any, a list of str) are
+// kept as their heap objects: `args_` is a ListObject<Any> (the tuple; null for ()), `notes_` a
+// ListObject<str> (null until add_note()). A class's own attributes (StopIteration.value,
+// SystemExit.code, OSError's) are left for the task that gives scripts the objects (C2).
+#pragma once
+
+SNAKEHEAD_EXPORT namespace snakehead {
+
+// -- the traceback --------------------------------------------------------------------------
+
+// A constant the compiler writes, one per user function (question 3): what a traceback entry
+// names. A library frame has none.
+struct Function {
+    const char* name;      // "area", "<module>", "<lambda>", "<genexpr>"
+    const char* file;      // the Python file, as the program was built
+    std::int32_t line;     // of the def
+};
+
+// One entry of a traceback (CPython's tb_next and tb_lineno; no tb_frame, 4.2): added in front
+// of the exception's chain as it passes a frame's test (tb_here).
+struct Traceback : Object {
+    static const GcType gc_type;
+    static const Descriptor descriptor;
+    Traceback* next = nullptr;
+    const Function* function = nullptr;
+    std::int32_t line = 0;
+
+    inline void trace_fields(Tracer& t) const { t.mark(next); }
+};
+
+// -- the exception object -------------------------------------------------------------------
+
+// Every exception, the runtime's and the script's. Its fields are CPython's attributes:
+// __cause__, __context__, __traceback__, __notes__ and __suppress_context__; `args` is the tuple
+// of the constructor's arguments. str(e) and repr(e) are computed from args when asked for: no
+// text is kept. The collector traces these fields for every subclass, whatever the subclass's own
+// trace_fields does (trace_object: a script class's trace_fields does not call its built-in
+// base's).
+struct BaseException : Object {
+    static const GcType gc_type;
+    static const Descriptor descriptor;
+    Object* args_ = nullptr;                // a ListObject<Any>: the tuple of args; null for ()
+    BaseException* cause = nullptr;         // __cause__
+    BaseException* context = nullptr;       // __context__
+    Traceback* traceback = nullptr;         // __traceback__: the outermost entry, or null
+    Object* notes_ = nullptr;               // a ListObject<str>: __notes__, null until add_note()
+    bool suppress_context = false;          // __suppress_context__, set by `raise ... from`
+    // where it was first raised, for today's report if it is never caught: the return address
+    // of raise() (on WebAssembly, the generated function and wasm offset instead). Goes with E3.
+    void* raised_at = nullptr;
+#if defined(__EMSCRIPTEN__)
+    char raised_in[96] = {};
+    char raised_offset[24] = {};
+#endif
+
+    // the fields above, for trace_object (each subclass's trace_fields traces its own)
+    inline void trace_exception(Tracer& t) const
+    {
+        t.mark(args_);
+        t.mark(cause);
+        t.mark(context);
+        t.mark(traceback);
+        t.mark(notes_);
+    }
+    inline void trace_fields(Tracer&) const {}
+};
+
+// CPython's built-in exceptions (3.14's hierarchy, without the groups, which 4.2 leaves for
+// later): each a class with its descriptor, so that `except LookupError` is is_instance.
+#define SNAKEHEAD_EXCEPTION_CLASS(Name, Base)                                                       \
+    struct Name : Base {                                                                           \
+        static const GcType gc_type;                                                               \
+        static const Descriptor descriptor;                                                        \
+    };
+
+SNAKEHEAD_EXCEPTION_CLASS(Exception, BaseException)
+SNAKEHEAD_EXCEPTION_CLASS(GeneratorExit, BaseException)
+SNAKEHEAD_EXCEPTION_CLASS(KeyboardInterrupt, BaseException)
+SNAKEHEAD_EXCEPTION_CLASS(SystemExit, BaseException)
+SNAKEHEAD_EXCEPTION_CLASS(ArithmeticError, Exception)
+SNAKEHEAD_EXCEPTION_CLASS(FloatingPointError, ArithmeticError)
+SNAKEHEAD_EXCEPTION_CLASS(OverflowError, ArithmeticError)
+SNAKEHEAD_EXCEPTION_CLASS(ZeroDivisionError, ArithmeticError)
+SNAKEHEAD_EXCEPTION_CLASS(AssertionError, Exception)
+SNAKEHEAD_EXCEPTION_CLASS(AttributeError, Exception)
+SNAKEHEAD_EXCEPTION_CLASS(BufferError, Exception)
+SNAKEHEAD_EXCEPTION_CLASS(EOFError, Exception)
+SNAKEHEAD_EXCEPTION_CLASS(ImportError, Exception)
+SNAKEHEAD_EXCEPTION_CLASS(ModuleNotFoundError, ImportError)
+SNAKEHEAD_EXCEPTION_CLASS(LookupError, Exception)
+SNAKEHEAD_EXCEPTION_CLASS(IndexError, LookupError)
+SNAKEHEAD_EXCEPTION_CLASS(KeyError, LookupError)
+SNAKEHEAD_EXCEPTION_CLASS(MemoryError, Exception)
+SNAKEHEAD_EXCEPTION_CLASS(NameError, Exception)
+SNAKEHEAD_EXCEPTION_CLASS(UnboundLocalError, NameError)
+SNAKEHEAD_EXCEPTION_CLASS(OSError, Exception)
+SNAKEHEAD_EXCEPTION_CLASS(BlockingIOError, OSError)
+SNAKEHEAD_EXCEPTION_CLASS(ChildProcessError, OSError)
+SNAKEHEAD_EXCEPTION_CLASS(ConnectionError, OSError)
+SNAKEHEAD_EXCEPTION_CLASS(BrokenPipeError, ConnectionError)
+SNAKEHEAD_EXCEPTION_CLASS(ConnectionAbortedError, ConnectionError)
+SNAKEHEAD_EXCEPTION_CLASS(ConnectionRefusedError, ConnectionError)
+SNAKEHEAD_EXCEPTION_CLASS(ConnectionResetError, ConnectionError)
+SNAKEHEAD_EXCEPTION_CLASS(FileExistsError, OSError)
+SNAKEHEAD_EXCEPTION_CLASS(FileNotFoundError, OSError)
+SNAKEHEAD_EXCEPTION_CLASS(InterruptedError, OSError)
+SNAKEHEAD_EXCEPTION_CLASS(IsADirectoryError, OSError)
+SNAKEHEAD_EXCEPTION_CLASS(NotADirectoryError, OSError)
+SNAKEHEAD_EXCEPTION_CLASS(PermissionError, OSError)
+SNAKEHEAD_EXCEPTION_CLASS(ProcessLookupError, OSError)
+SNAKEHEAD_EXCEPTION_CLASS(TimeoutError, OSError)
+SNAKEHEAD_EXCEPTION_CLASS(ReferenceError, Exception)
+SNAKEHEAD_EXCEPTION_CLASS(RuntimeError, Exception)
+SNAKEHEAD_EXCEPTION_CLASS(NotImplementedError, RuntimeError)
+SNAKEHEAD_EXCEPTION_CLASS(PythonFinalizationError, RuntimeError)
+SNAKEHEAD_EXCEPTION_CLASS(RecursionError, RuntimeError)
+SNAKEHEAD_EXCEPTION_CLASS(StopAsyncIteration, Exception)
+SNAKEHEAD_EXCEPTION_CLASS(StopIteration, Exception)
+SNAKEHEAD_EXCEPTION_CLASS(SyntaxError, Exception)
+SNAKEHEAD_EXCEPTION_CLASS(IndentationError, SyntaxError)
+SNAKEHEAD_EXCEPTION_CLASS(TabError, IndentationError)
+SNAKEHEAD_EXCEPTION_CLASS(SystemError, Exception)
+SNAKEHEAD_EXCEPTION_CLASS(TypeError, Exception)
+SNAKEHEAD_EXCEPTION_CLASS(ValueError, Exception)
+SNAKEHEAD_EXCEPTION_CLASS(UnicodeError, ValueError)
+SNAKEHEAD_EXCEPTION_CLASS(UnicodeDecodeError, UnicodeError)
+SNAKEHEAD_EXCEPTION_CLASS(UnicodeEncodeError, UnicodeError)
+SNAKEHEAD_EXCEPTION_CLASS(UnicodeTranslateError, UnicodeError)
+SNAKEHEAD_EXCEPTION_CLASS(Warning, Exception)
+SNAKEHEAD_EXCEPTION_CLASS(BytesWarning, Warning)
+SNAKEHEAD_EXCEPTION_CLASS(DeprecationWarning, Warning)
+SNAKEHEAD_EXCEPTION_CLASS(EncodingWarning, Warning)
+SNAKEHEAD_EXCEPTION_CLASS(FutureWarning, Warning)
+SNAKEHEAD_EXCEPTION_CLASS(ImportWarning, Warning)
+SNAKEHEAD_EXCEPTION_CLASS(PendingDeprecationWarning, Warning)
+SNAKEHEAD_EXCEPTION_CLASS(ResourceWarning, Warning)
+SNAKEHEAD_EXCEPTION_CLASS(RuntimeWarning, Warning)
+SNAKEHEAD_EXCEPTION_CLASS(SyntaxWarning, Warning)
+SNAKEHEAD_EXCEPTION_CLASS(UnicodeWarning, Warning)
+SNAKEHEAD_EXCEPTION_CLASS(UserWarning, Warning)
+
+// What a waiter gets at its suspension when the task it waits on faulted (SPEC.md 9.4 C6,
+// decision D6), and when it was cancelled. Offered to scripts as the engine's
+// (`from engine import TaskFailed`, their __module__); the host raises them through
+// Awaitable::error. They stay defined in the runtime until the engine's binding can. (C4
+// moves TaskCancelled under BaseException and removes TaskFailed.)
+SNAKEHEAD_EXCEPTION_CLASS(TaskFailed, Exception)
+SNAKEHEAD_EXCEPTION_CLASS(TaskCancelled, Exception)
+
+#undef SNAKEHEAD_EXCEPTION_CLASS
+
+// The class of a fault's kind (FaultKind::Uncaught has none: it is a script's own exception).
+const Descriptor* fault_class(FaultKind kind);
+
+// -- making and raising them ----------------------------------------------------------------
+//
+// The returning raise family (question 1): each makes the exception, leaves it pending and
+// returns; the caller tests (snakehead::raised(), or its own result). They do not jump. A
+// runtime function that can raise says so with SNAKEHEAD_RAISES (rule 3 of "a test left out").
+
+// e.args = (text,), or () for an empty text: what a built-in exception made from a message has.
+void set_text_args(BaseException* e, const char* text, std::size_t size);
+// e.add_note(text)
+void add_note(BaseException* e, const char* text, std::size_t size);
+
+// A new exception of a built-in class made from a message (args as set_text_args).
+template <class E>
+E* exception_of(const char* text, std::size_t size)
+{
+    E* e = make<E>();
+    set_text_args(e, text, size);
+    return e;
+}
+
+// raise E(text)
+template <class E>
+SNAKEHEAD_RAISES SNAKEHEAD_COLD void raise_text(const char* text, std::size_t size)
+{
+    raise(exception_of<E>(text, size));
+}
+template <class E>
+SNAKEHEAD_RAISES SNAKEHEAD_COLD void raise_text(const char* text)
+{
+    raise_text<E>(text, std::strlen(text));
+}
+
+// The runtime's own raises in the returning form (errors.cpp), CPython's messages.
+SNAKEHEAD_RAISES SNAKEHEAD_COLD void raise_index_error();          // list index out of range
+SNAKEHEAD_RAISES SNAKEHEAD_COLD void raise_zero_division();        // division by zero
+SNAKEHEAD_RAISES SNAKEHEAD_COLD void raise_recursion();            // maximum recursion depth exceeded
+SNAKEHEAD_RAISES SNAKEHEAD_COLD void raise_kind(FaultKind kind, const char* text);   // fault_class(kind)(text)
+// KeyError(key): args = (key,), the key itself (any.hpp boxes it: raise_key_error(box(k)))
+SNAKEHEAD_RAISES SNAKEHEAD_COLD void raise_key_error(const Any& key);
+
+// The traceback entry of a frame the pending exception passes (question 3): a new Traceback in
+// front of its chain, as CPython's PyTraceBack_Here. f is the frame's constant (a library frame
+// has none and adds no entry).
+SNAKEHEAD_COLD void tb_here(const Function* f, std::int32_t line);
+
+// The object of the last fault or fatal stop a host entry caught on this thread (null if the
+// last entry ended normally): the entry's Outcome, for hosts still on guarded_call. Rooted until
+// the next host entry starts or restart().
+BaseException* fault_exception();
+
+}  // namespace snakehead

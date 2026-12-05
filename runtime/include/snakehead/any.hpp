@@ -185,4 +185,17 @@ SNAKEHEAD_INLINE T* unbox_object(const Any& a)
     return static_cast<T*>(a.object());
 }
 
+// dict.hpp's key_args: a KeyError's (key,), boxed.
+template <class K>
+Object* key_args(const K& key)
+{
+    if constexpr (requires { box(key); }) {
+        tuple_of<Any> args;
+        args.append(box(key));
+        return args.object();
+    } else {
+        return nullptr;
+    }
+}
+
 }  // namespace snakehead

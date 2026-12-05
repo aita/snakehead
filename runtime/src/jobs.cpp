@@ -39,86 +39,96 @@ void trace_job_roots(Tracer& t, void* data) noexcept
     const auto* s = static_cast<const JobState*>(data);
     s->trace_roots(t);
     trace(t, s->raised);
+    trace(t, s->fault_object);
 }
 
 // Set on the pool's workers (on_job_worker()).
 thread_local bool job_worker = false;
 
-// The job, on a worker (or on the caller's thread: own_thread false): its call under a host entry
-// of its own, with its heap current; then its heap collected and sealed for the adoption.
-void run_job_here(JobState* s, bool own_thread)
+// How a job run on the caller's thread ended, for what the caller does once its own bookkeeping
+// of the job is done (finish_here): a fatal error that stopped the job, or the collector's
+// failure to seal its heap.
+struct RunEnd {
+    Fatal stop = Fatal::none;
+    snakehead::gc::Status seal = snakehead::gc::Status::ok;
+};
+
+// The job, on a worker (own_thread) or on the caller's thread: its call under a host entry of its
+// own, with its heap current; then its heap collected and sealed for the adoption. Nothing jumps
+// out of here on the caller's thread (a fatal error or a fault would skip the heap's scope): what
+// stops the job is returned. On a worker a fatal error ends the process (with no threads to hand
+// it to: the report written).
+RunEnd run_job_here(JobState* s, bool own_thread)
 {
+    RunEnd end;
     {
         snakehead::gc::Heap::Scope in_job(s->heap);
-        if (snakehead::gc::add_root_tracer(&trace_job_roots, s) != snakehead::gc::Status::ok) [[unlikely]]
-            std::abort();
-        const bool faulted = guarded_call([s] {
-            s->call();
-            if (raised())
-                s->raised = take_raised();
-        });
-        // (a line print(end=...) began and the job never ended, given to the sink at the job's
-        // end; on the caller's thread the line is the caller's, and goes on as it would on the
-        // stream)
-        if (own_thread)
-            flush_partial_lines();
-        if (faulted) {
-            s->faulted = true;
-            s->fault_kind = ctx().fault.kind;
-            s->fault_message = ctx().fault.message != nullptr ? ctx().fault.message : "";
+        if (snakehead::gc::add_root_tracer(&trace_job_roots, s) != snakehead::gc::Status::ok) [[unlikely]] {
+            detail::fatal_report(Fatal::memory, "no memory for a job heap's root record");
+            end.stop = Fatal::memory;
+        } else {
+            const bool faulted = guarded_call([s] {
+                s->call();
+                if (raised())
+                    s->raised = take_raised();
+            });
+            // (a line print(end=...) began and the job never ended, given to the sink at the job's
+            // end; on the caller's thread the line is the caller's, and goes on as it would on the
+            // stream)
+            if (own_thread)
+                flush_partial_lines();
+            end.stop = stopped();
+            if (faulted && end.stop == Fatal::none) {
+                s->faulted = true;
+                s->fault_kind = ctx().fault.kind;
+                s->fault_message = ctx().fault.message != nullptr ? ctx().fault.message : "";
+                s->fault_object = ctx().fault_object;   // (of the job's heap: adopted with it)
+            }
+            ctx().fault_object = nullptr;
+            if (end.stop == Fatal::none)
+                end.seal = snakehead::gc::seal_heap();
+            snakehead::gc::remove_root_tracer(&trace_job_roots, s);
         }
-        const snakehead::gc::Status st = snakehead::gc::seal_heap();
-        snakehead::gc::remove_root_tracer(&trace_job_roots, s);
-        if (st != snakehead::gc::Status::ok) [[unlikely]]
-            gc_failed(st);
+    }
+    if (end.stop != Fatal::none) {
+        // the job's waiter, if it gets to result() (after restart()), sees a RuntimeError
+        s->faulted = true;
+        s->fault_kind = FaultKind::RuntimeError;
+        s->fault_message = "the job was stopped by a fatal error";
+        s->fault_object = nullptr;
     }
     s->finished.store(1, std::memory_order_release);
     s->finished.notify_all();
+    if (own_thread) {
+        if (end.stop != Fatal::none) [[unlikely]]
+            fatal_exit(end.stop);
+        if (end.seal != snakehead::gc::Status::ok) [[unlikely]]
+            gc_failed(end.seal);   // (no entry on a worker: it ends the process)
+    }
+    return end;
 }
 
-// The caller's fault (and pending exception) a job run on its thread must leave as they were: a
-// result() in a cleanup (`try: xs[99] finally: j.result()`) runs while the caller's fault is
-// unwinding, and refault() after it must carry that fault, not the job's. The fault's message
-// may be in the runtime's per-thread buffer, which the job's own fault overwrites: it is kept
-// here and the fault points at the copy.
-thread_local std::string kept_fault_text;
-
-void run_job(JobState* s, bool own_thread)
+// A job on the caller's thread: the caller's fault, pending and handled exceptions and depth are
+// kept aside while it runs (save_outer): a result() in a cleanup (`try: xs[99] finally:
+// j.result()`) runs while the caller's fault is unwinding, and refault() after it must carry that
+// fault, not the job's; and nothing of the job's heap may stay in the caller's state.
+RunEnd run_job(JobState* s)
 {
-    if (own_thread) {
-        run_job_here(s, true);
-        return;
-    }
-    Context& c = ctx();
-    const FaultInfo fault = c.fault;
-    std::string message = fault.message != nullptr ? fault.message : "";
-    const std::string context = context_text;
-    BaseException* const pending = c.raised;
-    const bool host_fault = c.host_fault;
-    const FaultKind host_fault_kind = c.host_fault_kind;
-#if defined(__EMSCRIPTEN__)
-    const std::string file = wasm_file, offset = wasm_offset, context_file = context_wasm_file,
-                      context_offset = context_wasm_offset;
-#endif
-    c.fault.pending = false;   // (the job's faults are its own, not in the caller's cleanup)
-    c.raised = nullptr;
-    c.host_fault = false;
-    run_job_here(s, false);
-    c.fault = fault;
-    if (fault.message != nullptr) {
-        kept_fault_text = std::move(message);
-        c.fault.message = kept_fault_text.c_str();
-    }
-    context_text = context;
-    c.raised = pending;
-    c.host_fault = host_fault;
-    c.host_fault_kind = host_fault_kind;
-#if defined(__EMSCRIPTEN__)
-    wasm_file = file;
-    wasm_offset = offset;
-    context_wasm_file = context_file;
-    context_wasm_offset = context_offset;
-#endif
+    const std::uint32_t outer = save_outer(true);
+    const RunEnd end = run_job_here(s, false);
+    restore_outer(outer);
+    return end;
+}
+
+// After a job run on the caller's thread and the caller's bookkeeping of it: a fatal error that
+// stopped the job stops the caller's code too (its innermost host entry returns "stopped"), and a
+// heap the collector could not seal fails here.
+void finish_here(const RunEnd& end)
+{
+    if (end.stop != Fatal::none) [[unlikely]]
+        stop_again(end.stop);
+    if (end.seal != snakehead::gc::Status::ok) [[unlikely]]
+        gc_failed(end.seal);
 }
 
 // -- the pool's size ------------------------------------------------------------------------
@@ -209,7 +219,7 @@ void worker(Pool* p)
         JobState* s = p->head;
         unlink(*p, s);
         hold.unlock();
-        run_job(s, true);
+        run_job_here(s, true);
         release_job(s);
         hold.lock();
         if (--p->unfinished == 0)
@@ -243,12 +253,14 @@ void stop_pool()
 void start_job(JobState* s)
 {
 #if defined(__EMSCRIPTEN__)
-    run_job(s, false);
+    const RunEnd end = run_job(s);
     release_job(s);
+    finish_here(end);
 #else
     if (job_threads() == 0) {
-        run_job(s, false);
+        const RunEnd end = run_job(s);
         release_job(s);
+        finish_here(end);
         return;
     }
     Pool& p = the_pool();
@@ -274,8 +286,9 @@ void start_job(JobState* s)
         }
     }
     // (submitted after the program began to exit, from an exit handler: run here)
-    run_job(s, false);
+    const RunEnd end = run_job(s);
     release_job(s);
+    finish_here(end);
 #endif
 }
 
@@ -294,8 +307,9 @@ void wait_job(JobState* s)
         }
     }
     if (mine) {   // no worker took it yet: it runs here
-        run_job(s, false);
+        const RunEnd end = run_job(s);
         job_ended(p, s);
+        finish_here(end);
         return;
     }
 #endif

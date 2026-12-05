@@ -423,8 +423,11 @@ int run_host(void (*body)(), int argc, char** argv)
 int run_main(void (*body)(), int argc, char** argv)
 {
     init_argv(argc, argv);
-    const bool faulted = guarded_call([&] { body(); });
+    auto run = [&] { body(); };
+    const bool faulted = !detail::enter_as(RecoveryRole::main, run);
     std::fflush(stdout);
+    if (stopped() != Fatal::none)   // a host entry inside the program (a driver) was stopped
+        return 1;   // (status 1 for every kind, as an uncaught exception)
     if (faulted) {
         std::fputs(fault_report_text().c_str(), stderr);
         return 1;

@@ -112,9 +112,10 @@ struct JobState {
     JobState* next = nullptr;
     bool queued = false;
     BaseException* raised = nullptr;      // in the job's heap: the user exception that left the job
-    bool faulted = false;                 // a fault left the job: its kind and message
+    bool faulted = false;                 // a fault left the job: its kind, message and object
     FaultKind fault_kind = FaultKind::RuntimeError;
     std::string fault_message;
+    BaseException* fault_object = nullptr;   // in the job's heap (null: it has none)
 
     JobState() = default;
     JobState(const JobState&) = delete;
@@ -166,6 +167,7 @@ struct Job final : Object {
     detail::JobOutcome<R>* state = nullptr;
     std::optional<R> value;
     BaseException* error = nullptr;
+    BaseException* fault_error = nullptr;   // the job's fault's object, adopted
     bool taken = false;
 
     void trace_fields(Tracer& t) const
@@ -173,6 +175,7 @@ struct Job final : Object {
         if (value)
             trace(t, *value);
         trace(t, error);
+        trace(t, fault_error);
     }
     static void finalize(Object* o) noexcept
     {
@@ -193,10 +196,11 @@ struct Job final : Object {
             if (value)
                 shaded(*value);
             error = shaded(state->raised);
+            fault_error = shaded(state->fault_object);
             taken = true;
         }
-        if (state->faulted) [[unlikely]]
-            fault_message(state->fault_kind, state->fault_message.data(), state->fault_message.size());
+        if (state->faulted) [[unlikely]]   // the same object again (a KeyError keeps its key)
+            fault_again(state->fault_kind, state->fault_message.data(), state->fault_message.size(), fault_error);
         if (error != nullptr) [[unlikely]]
             raise(error);   // (what the job's function returned with it pending, as generated code does)
         return *value;
