@@ -1,0 +1,3 @@
+R.__init__: realtime
+total: not realtime: line 16 allocates a list
+main: may fault; not realtime: line 22 calls total, which allocates a list (line 16)

@@ -1,0 +1,29 @@
+snakehead-sourcemap 1
+file for_tuple_items.cppm for_tuple_items.py
+50 5 class R:
+62 10 class S(R):
+file for_tuple_items.impl.cpp for_tuple_items.py
+22 6 def __init__(self, n: int) -> None:
+24 7 self.n = n
+52 14 def total(a: int, b: int, c: int) -> int:
+54 15 t = 0
+55 16 for x in (a, b, c):
+56 17 t += x
+58 18 return t
+62 21 def main() -> None:
+64 22 print(total(1, 2, 3))
+65 23 for s in ("a", "b"):
+66 24 print(s)
+68 25 r = R(1)
+69 26 for o in (r, S(2), None):
+70 27 print(o is None)
+72 28 for i in (1, None, 3):
+75 29 print(i)
+77 30 for x in (r, S(5)):
+78 31 print(x.n)
+80 32 for f in (1.5, 2.5):
+81 33 print(f)
+83 34 n = 0
+84 35 for _ in (n, n + 1):
+85 36 n += 1
+87 37 print(n)

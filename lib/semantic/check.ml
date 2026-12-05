@@ -4803,6 +4803,28 @@ and check_for_ fs loc (target : A.expr) (iter : A.expr) (source_body : A.stmt li
       let it = call_builtin_ (DictView view) (TList elt) iter.loc [ d' ] [ 0 ] in
       loop elt (fun var b -> ForList (var, it, b))
     | _ -> for_iterate iter loop (method_call fs iter.loc callee d' view [] []))
+  | A.Tuple ((_ :: _) as elts) when not (List.exists (fun (x : A.expr) -> match x.desc with A.Starred _ -> true | _ -> false) elts) ->
+    (* for x in (a, b, c): the items, checked once each, as the list [a, b, c] of the one type
+       they share (or join to, as the branches of an if-expression do): the loop runs over it *)
+    let xs = List.map (fun (x : A.expr) -> unwiden (check_expr fs x)) elts in
+    let tys = List.map (fun (x : expr) -> x.ty) xs in
+    let all_assign c = List.for_all (fun u -> assignable ~target:c u) tys in
+    let t =
+      match List.find_opt all_assign tys with
+      | Some t -> t
+      | None -> (
+        (* `T` and None: a T | None *)
+        let some = List.filter (fun u -> u <> TNone) tys in
+        match List.find_opt (fun c -> List.for_all (fun u -> assignable ~target:c u) some) some with
+        | Some c when List.mem TNone tys ->
+          if is_reference c then TOptional c else union_ty iter.loc [ (iter.loc, c); (iter.loc, TNone) ]
+        | _ ->
+          error iter.loc
+            "iterating a tuple whose items have no one type (%s): the loop variable needs one; write the items as a list of a declared type (CPython would run it)"
+            (String.concat ", " (List.map ty_name tys))) in
+    if t = TNone then error iter.loc "iterating a tuple of None is not supported";
+    let es = List.map (fun (x : expr) -> expect_ty x.loc ~target:t x) xs in
+    loop t (fun var b -> ForList (var, mk (ListLit es) (TList t) iter.loc, b))
   | _ -> for_iterate iter loop (check_expr fs iter)
 
 (* A loop's target: a name, or (`for a, b in ...`) a hidden loop variable unpacked at the top
