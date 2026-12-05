@@ -578,13 +578,19 @@ let raises_and_faults (p : program) =
       | S k ->
         let t = Hashtbl.find value_types k in
         List.filter_map (fun (t', n) -> if ty_match t t' then Some n else None) (List.rev !value_calls)) in
+  (* a module's initialisation runs once (__snk_done is set before its top runs): the call an
+     import's marker makes is no recursion, though the modules of an import cycle call
+     each other's *)
+  let inits = Hashtbl.fold (fun _ (f : func) acc -> f :: acc) Context.mod_inits [] in
+  let is_init i = match calls.nodes.(i) with Callgraph.F f -> List.memq f inits | _ -> false in
+  let rsucc = Array.map (fun s -> Array.of_list (List.filter (fun j -> not (is_init j)) (Array.to_list s))) calls.succ in
   Hashtbl.reset recursive;
-  let cyc = Callgraph.on_cycle calls in
+  let cyc = Callgraph.on_cycle_of rsucc in
   for i = 0 to calls.roots - 1 do
     if cyc.(i) then Hashtbl.replace recursive (Callgraph.key_string calls.nodes.(i)) ()
   done;
   Hashtbl.reset script_recursive;
-  let script_succ = Array.mapi (fun i s -> match calls.nodes.(i) with Callgraph.S k when k = host_reentry -> [||] | _ -> s) calls.succ in
+  let script_succ = Array.mapi (fun i s -> match calls.nodes.(i) with Callgraph.S k when k = host_reentry -> [||] | _ -> s) rsucc in
   let scyc = Callgraph.on_cycle_of script_succ in
   for i = 0 to calls.roots - 1 do
     if scyc.(i) then Hashtbl.replace script_recursive (Callgraph.key_string calls.nodes.(i)) ()

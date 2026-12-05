@@ -303,7 +303,7 @@ let rec ann_ty menv (e : A.expr) : ty =
       (* a class of a module the program reads but this one does not import (a host stub's) *)
       match List.find_opt (fun (c : cls) -> c.cname = n && c.chost <> None) !all_classes with
       | Some c when py_module_of c <> "" -> error e.loc "unknown type %s: import it (from %s import %s)" n (py_module_of c) n
-      | _ -> error e.loc "unknown type %s" n))
+      | _ -> cycle_not_ready e.loc n; error e.loc "unknown type %s" n))
   | A.Subscript ({ desc = A.Name "Literal"; _ }, args) when Hashtbl.find_opt menv.globals "Literal" = Some (GTyping "Literal") ->
     literal_ann menv e.loc (match args.desc with A.Tuple ts -> ts | _ -> [ args ])
   | A.Subscript ({ desc = A.Name "list"; _ }, t) -> TList (ann_ty menv t)

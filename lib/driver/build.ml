@@ -29,6 +29,30 @@ let check_no_module_hosts (project : Semantic.Project.t) (p : Hir.program) =
         m.host_imports) p.modules;
   List.iter (fun src -> if is_module_interface src then fail ("the host source " ^ src)) project.sources
 
+(* The import cycles: `snakehead check` accepts them, but their C++ (one unit per cycle)
+   comes with a later step, so cpp and build reject a program that has one, at the import that
+   closed the cycle (Front.closing). *)
+let check_no_cycles (p : Hir.program) =
+  let mods = Array.of_list p.modules in
+  let index = Hashtbl.create 16 in
+  Array.iteri (fun i (m : Hir.module_) -> Hashtbl.replace index m.mod_name i) mods;
+  let succ = Array.map (fun (m : Hir.module_) -> Array.of_list (List.filter_map (Hashtbl.find_opt index) m.imports)) mods in
+  List.iter (fun comp ->
+      match List.sort compare comp with
+      | [ i ] when not (Array.mem i succ.(i)) -> ()
+      | first :: _ as comp ->
+        let files = List.map (fun i -> mods.(i).file) comp in
+        Hir.enter_mod mods.(first).mod_name;
+        (* at the import that closed it, where the loader met one *)
+        let pys = List.map (fun i -> let m = mods.(i).mod_name in Option.value (Hashtbl.find_opt Hir.mod_pynames m) ~default:m) comp in
+        let loc = match List.find_opt (fun (a, b, _, _) -> List.mem a pys && List.mem b pys) !Semantic.Front.closing with
+          | Some (_, _, display, loc) -> Syntax.Diag.file := display; loc
+          | None -> Syntax.Ast.no_loc in
+        Syntax.Diag.error loc
+          "an import cycle (%s): snakehead check accepts it, but its C++ (one unit for the modules of a cycle) comes with a later step (4b); cpp and build cannot compile it yet"
+          (String.concat ", " files)
+      | [] -> ()) (Semantic.Callgraph.sccs_of succ)
+
 (* The file of module [name]'s implementation unit (the module form). Its name cannot be another
    generated file's: a module's interface is `<module>.cppm`, the entry point `<program>_main.cpp`. *)
 let impl_file name = name ^ ".impl.cpp"
@@ -48,6 +72,7 @@ let closure_headers ~order ~imports name =
    (COMPILER.md "Build speed", S2, B4b). *)
 let generate ?(project = Semantic.Project.empty) ?(modules = true) ?(split_members = true) file : generated =
   let p = Semantic.Front.load_program ~project file in
+  check_no_cycles p;
   if not modules then check_no_module_hosts project p;
   let names = List.map (fun (m : Hir.module_) -> m.mod_name) p.modules in
   if not modules && List.mem (p.name ^ "_main") names then

@@ -55,6 +55,9 @@ def main() -> int:
         (may, ["--no-cpython-diff-warnings"], 0, lambda err: "[cpython-may-diff]" in err),
         (may, ["--cpython-may-diff-warnings=error"], 1,
          lambda err: ": warning:" not in err and "error: may differ from CPython: fact is on a cycle" in err),
+        # an import cycle's modules run each other's initialisation once: no recursion
+        ("tests/cycles/plain/plain.py", [], 0, lambda err: "cycle of calls" not in err),
+        ("tests/cycles/selfimp/selfimp.py", [], 0, lambda err: "cycle of calls" not in err),
     ]
     for case, argv, code, ok in options:
         total += 1

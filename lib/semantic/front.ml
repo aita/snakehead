@@ -3,17 +3,20 @@
 
    A program is its first module (the file given, or a package's __main__.py) and the
    modules it imports from beside it, as CPython finds them with the first module's
-   directory first on sys.path. Each becomes its own C++ module, so the modules must not
-   import each other in a cycle (C++ modules cannot). The loader:
+   directory first on sys.path. Each becomes its own C++ module. Modules may import each
+   other in a cycle: `snakehead check` accepts it, the C++ of a cycle comes later
+   (Build.check_no_cycles). The loader:
 
-   - finds and parses each module, depth first, rejecting a cycle at the import that closes
-     it;
+   - finds and parses each module, depth first; an import of a module still being loaded
+     closes a cycle, and a name of it that is not bound yet is resolved once the cycle is
+     loaded (Defer, settle);
    - resolves `from m import x` to the definition it names (through re-exports), and
      rewrites `m.x` (after `import m`, `import pkg.m`, `from pkg import m`) into the name
      "m.x", which the checker sees bound to the definition;
    - finds what the program reaches from its roots across modules: only that is checked and
      compiled, as in a program of one module;
-   - checks the modules with the imported ones first, then runs the effects (raises, faults,
+   - checks the modules with the imported ones first (a cycle's modules together, phase by
+     phase: Check.check_cycle), then runs the effects (raises, faults,
      realtime, escapes) over the whole program, since a subclass in an importing module can
      override a method of the imported one. *)
 
@@ -97,6 +100,9 @@ type unit_ = {
       (** the names its top binds by a def or a class (false) or an import of one of the program's
           modules (true): the line of the first statement that binds each (W.top_uses) *)
   foreign : (string, unit) Hashtbl.t;  (** names its imports bind to other modules' variables (W.module_foreign) *)
+  mutable parsed : A.module_;  (** the module as parsed (without its __future__ imports), for a second pass *)
+  defs0 : (string, A.stmt) Hashtbl.t;  (** [defs] before its imports are walked, for a second pass *)
+  mutable stack_at : string list;  (** the modules being loaded when it was, itself first (a second pass sees the same) *)
 }
 
 (* Modules Snakehead knows itself, and the first parts of their names. *)
@@ -105,7 +111,17 @@ let builtin_modules = [ "random"; "sys"; "typing"; "dataclasses"; "collections";
 type state = { root_dir : string; root_py : string  (** the first module's Python name *); dirs : string list;
                stubs : Project.stubspec list; units : (string, unit_) Hashtbl.t;
                mutable order : unit_ list; mutable stack : string list;
-               mutable hoisted : A.stmt list  (** imports of built-in modules made inside functions *) }
+               mutable hoisted : A.stmt list  (** imports of built-in modules made inside functions *);
+               provisional : (string, unit) Hashtbl.t;
+                   (** modules whose names may still be incomplete: being loaded (an import cycle can
+                       reach them half way), or loaded with a name of such a module left unresolved *)
+               incomplete : (string, unit) Hashtbl.t;  (** modules loaded with a name left unresolved (Defer) *)
+               mutable strict : bool  (** the last pass: a name that does not resolve is an error *) }
+
+(* A name of a provisional module that does not resolve (yet): its module may bind it later,
+   once the import cycle is loaded. The loader leaves it out and loads the module again
+   (settle). *)
+exception Defer
 
 let is_builtin st n =
   List.mem (List.hd (String.split_on_char '.' n)) builtin_modules
@@ -154,7 +170,20 @@ let relative_to dir file =
 
 let new_unit ~pyname ~cname ~path ~display ~rel ~package ast =
   { pyname; cname; path; display; rel; package; ast; defs = Hashtbl.create 16; names = Hashtbl.create 16;
-    aliases = Hashtbl.create 8; exported = Hashtbl.create 4; deps = []; top_lines = Hashtbl.create 16; foreign = Hashtbl.create 4 }
+    aliases = Hashtbl.create 8; exported = Hashtbl.create 4; deps = []; top_lines = Hashtbl.create 16; foreign = Hashtbl.create 4;
+    parsed = ast; defs0 = Hashtbl.create 16; stack_at = [] }
+
+(* The imports that closed an import cycle, in the order the loader met them: the importing
+   module's and the imported module's Python names, the importing file and the import's
+   place. Build.check_no_cycles names the first of a cycle's. *)
+let closing : (string * string * string * A.loc) list ref = ref []
+
+(* A name of [v] that does not resolve: deferred while [v] may be incomplete (Defer). *)
+let miss st (v : unit_) = if (not st.strict) && Hashtbl.mem st.provisional v.pyname then raise Defer
+
+(* [f ()], or [none] when it defers: [u] is then loaded again once the cycle is (settle). *)
+let deferring st (u : unit_) ~none f =
+  try f () with Defer -> Hashtbl.replace st.incomplete u.pyname (); none
 
 (* -- scopes ----------------------------------------------------------------------- *)
 
@@ -324,8 +353,9 @@ let top_use (u : unit_) n =
   | _ -> ()
 
 (* The unit [u] needs module [n]: load it (depth first) unless it is loaded; a module still
-   being loaded is a cycle, rejected at [loc] in [u]'s file. A package's __init__.py naming
-   itself (`from . import sub`, a submodule) is no cycle: [u] is what it finds. *)
+   being loaded closes an import cycle, and is given as it is (partly loaded). A package's
+   __init__.py naming itself (`from . import sub`, a submodule) is no cycle: [u] is what it
+   finds. *)
 (* Whether module [m] is still being loaded by a module that [u]'s loading started (a package
    whose __init__.py imports the submodule [u]): not [u] itself. *)
 let still_loading st (u : unit_) m = m <> u.pyname && List.mem m st.stack
@@ -338,17 +368,22 @@ let submodules_of_loading st (u : unit_) absolute (names : A.alias list) =
   && List.for_all (fun (a : A.alias) -> a.aname <> "*" && find_file st (absolute ^ "." ^ a.aname) <> None) names
 
 let rec require st (u : unit_) (n : string) (loc : A.loc) : unit_ =
-  if not (List.mem n u.deps) && n <> u.pyname then u.deps <- u.deps @ [ n ];
+  let package_self = n = u.pyname && u.package = Some u.pyname in
+  if not (List.mem n u.deps) && not package_self then u.deps <- u.deps @ [ n ];
   match Hashtbl.find_opt st.units n with
-  | Some v when n = u.pyname && u.package = Some u.pyname -> v
-  | Some _ when List.mem n st.stack ->
-    (* the stack holds the modules being loaded, innermost first: n ... u *)
-    let rec upto acc = function [] -> acc | x :: rest -> if x = n then x :: acc else upto (x :: acc) rest in
-    let chain = upto [] st.stack @ [ n ] in
+  | Some v when package_self -> v
+  | Some _ when n = st.root_py ->
+    (* D7 (provisional): CPython runs the first module as __main__, and an import of it
+       by its name runs it again, as another module *)
     Syntax.Diag.file := u.display;
-    error loc "circular import: %s; C++ modules cannot import each other, so move what they share into a module both import"
-      (String.concat " imports " chain)
-  | Some v -> v
+    error loc "%s imports %s, the program's first module, by its name: CPython would run that module a second time, as the module %s besides __main__; not supported (a compile-time difference): move what other modules import from it into a module of its own"
+      u.pyname n n
+  | Some v ->
+    (* a module still being loaded (on the stack) is an import cycle: CPython finds it partly
+       initialised in sys.modules; its names are resolved once the cycle is loaded (Defer) *)
+    if List.mem n st.stack && not (List.exists (fun (a, b, _, _) -> a = u.pyname && b = n) !closing) then
+      closing := !closing @ [ (u.pyname, n, u.display, loc) ];
+    v
   | None ->
     let path, is_pkg = match find_file st n with
       | Some f -> f
@@ -381,6 +416,8 @@ and from_module (u : unit_) (s : A.stmt) modname level =
    definitions and what its own imports bind), as targets; and its imports of built-in
    modules and host APIs that bind such names, as statements to repeat. *)
 and star_names st (u : unit_) (v : unit_) loc : (string * target) list * A.stmt list =
+  (* a module still being loaded (an import cycle): what it binds is known once it is *)
+  miss st v;
   let all = all_names v.ast.body in
   let wanted n =
     (match all with Some names -> List.mem n names | None -> n <> "" && n.[0] <> '_' && not (String.contains n '.'))
@@ -409,29 +446,51 @@ and star_names st (u : unit_) (v : unit_) loc : (string * target) list * A.stmt 
       | _ -> None) v.ast.body in
   (targets, stmts)
 
-(* Parse [u], load what it imports, resolve and rewrite its uses of them. *)
-and load st (u : unit_) =
+(* Parse [u], load what it imports, resolve and rewrite its uses of them. [again]: a second
+   pass over a module loaded already, whose names an import cycle left unresolved (settle):
+   from its parsed tree, with the modules it needs all loaded. *)
+and load ?(again = false) st (u : unit_) =
   let saved_hoisted = st.hoisted in
   st.hoisted <- [];
-  Hashtbl.replace st.units u.pyname u;
-  st.stack <- u.pyname :: st.stack;
   Syntax.Diag.file := u.display;
-  let ast = Syntax.Suspend.module_ (Syntax.Parse.module_ (Syntax.Parse.read_file u.path)) in
-  let ast = { A.body = strip_future ast.body } in
-  (* the modules of snakehead.ffi it imports (Ffi): the checker sees their lib as a module of
-     host functions *)
-  Ffi.scan ~cname:u.cname ast.body;
+  let ast =
+    if again then begin
+      st.stack <- u.stack_at;
+      Hashtbl.reset u.defs;
+      Hashtbl.iter (Hashtbl.replace u.defs) u.defs0;
+      Hashtbl.filter_map_inplace (fun (c, _, _) uses -> if c = u.cname then None else Some uses) W.top_uses;
+      u.ast <- u.parsed;
+      u.parsed
+    end
+    else begin
+      Hashtbl.replace st.units u.pyname u;
+      st.stack <- u.pyname :: st.stack;
+      u.stack_at <- st.stack;
+      Hashtbl.replace st.provisional u.pyname ();
+      let ast = Syntax.Suspend.module_ (Syntax.Parse.module_ (Syntax.Parse.read_file u.path)) in
+      let ast = { A.body = strip_future ast.body } in
+      (* the modules of snakehead.ffi it imports (Ffi): the checker sees their lib as a module of
+         host functions *)
+      Ffi.scan ~cname:u.cname ast.body;
+      (* as parsed: a module of an import cycle may be read (its __all__, its `global`s) before
+         it is loaded *)
+      u.parsed <- ast;
+      u.ast <- ast;
+      ast
+    end in
 
-  List.iter (fun (s : A.stmt) -> match W.def_name s with Some n -> Hashtbl.replace u.defs n s | None -> ()) ast.body;
   let bound_at (s : A.stmt) import n = if not (Hashtbl.mem u.top_lines n) then Hashtbl.replace u.top_lines n (s.sloc.line, import) in
-  W.with_module_body ast.body (fun () ->
-      List.iter (fun (s : A.stmt) -> match s.s with
-          | A.FunctionDef f -> bound_at s false f.fname
-          | A.ClassDef c -> bound_at s false c.cname
-          | A.AnnAssign ({ desc = A.Name n; _ }, _, Some _, _) when W.is_module_constant s -> bound_at s false n
-          | _ -> ()) ast.body);
-
-  statement_defs u ast.body;
+  if not again then begin
+    List.iter (fun (s : A.stmt) -> match W.def_name s with Some n -> Hashtbl.replace u.defs n s | None -> ()) ast.body;
+    W.with_module_body ast.body (fun () ->
+        List.iter (fun (s : A.stmt) -> match s.s with
+            | A.FunctionDef f -> bound_at s false f.fname
+            | A.ClassDef c -> bound_at s false c.cname
+            | A.AnnAssign ({ desc = A.Name n; _ }, _, Some _, _) when W.is_module_constant s -> bound_at s false n
+            | _ -> ()) ast.body);
+    statement_defs u ast.body;
+    Hashtbl.iter (Hashtbl.replace u.defs0) u.defs
+  end;
   let body = List.concat_map (fun (s : A.stmt) ->
       match s.s with
       | A.Import aliases ->
@@ -493,7 +552,7 @@ and load st (u : unit_) =
             match src with
             | None -> error alias_loc "from %s import *: %s is a namespace package, which defines nothing" absolute absolute
             | Some v ->
-              let targets, stmts = star_names st u v alias_loc in
+              let targets, stmts = deferring st u ~none:([], []) (fun () -> star_names st u v alias_loc) in
               List.iter (fun (n, t) ->
                   (match Hashtbl.find_opt u.defs n with
                    | Some d ->
@@ -511,8 +570,9 @@ and load st (u : unit_) =
                 let local = Option.value a.asname ~default:a.aname in
                 if a.asname = Some a.aname then Hashtbl.replace u.exported local ();
                 bound_at s true local;
-                match import_target st u absolute src a with
-                | Def (m, x) as t when rebound st m x ->
+                match deferring st u ~none:None (fun () -> Some (import_target st u absolute src a)) with
+                | None -> None
+                | Some (Def (m, x) as t) when rebound st m x ->
                   (* a variable a function of m rebinds (`global x`): the import copies its value
                      at import time, as CPython's does, into a variable of this module *)
                   let key = bind_key u (m ^ "." ^ x) t a.alias_loc in
@@ -521,8 +581,8 @@ and load st (u : unit_) =
                   Hashtbl.remove u.aliases local;
                   Hashtbl.replace u.defs local copy;
                   Some copy
-                | Def _ as t -> Hashtbl.remove u.aliases local; Hashtbl.replace u.names local (t, a.alias_loc); None
-                | Mod m -> Hashtbl.remove u.names local; Hashtbl.replace u.aliases local m; None) names in
+                | Some (Def _ as t) -> Hashtbl.remove u.aliases local; Hashtbl.replace u.names local (t, a.alias_loc); None
+                | Some (Mod m) -> Hashtbl.remove u.names local; Hashtbl.replace u.aliases local m; None) names in
             subs () @ copies
         end
       | _ -> [ s ]) ast.body in
@@ -600,8 +660,12 @@ and load st (u : unit_) =
   statement_defs ~again:true u u.ast.body;
   u.ast <- { body = u.ast.body @ st.hoisted };
   st.hoisted <- saved_hoisted;
-  st.stack <- List.tl st.stack;
-  st.order <- st.order @ [ u ]
+  if again then st.stack <- []
+  else begin
+    st.stack <- List.tl st.stack;
+    st.order <- st.order @ [ u ]
+  end;
+  if not (Hashtbl.mem st.incomplete u.pyname) then Hashtbl.remove st.provisional u.pyname
 
 (* The names a module statement of the top binds (a for loop's target, a with's `as`, a tuple
    assignment's names), not defined otherwise: each is a module variable, its definition the
@@ -634,8 +698,20 @@ and import_target st (u : unit_) absolute (src : unit_ option) (a : A.alias) : t
   | Some t -> t
   | None when find_file st sub <> None -> ignore (require st u sub a.alias_loc); Mod sub
   | None when is_namespace st sub -> Mod sub
-  | None when (match src with Some v -> hidden v a.aname | None -> false) -> not_reexported a.alias_loc absolute a.aname
-  | None -> error a.alias_loc "module %s has no name %s" absolute a.aname
+  | None ->
+    Option.iter (miss st) src;
+    if (match src with Some v -> hidden v a.aname | None -> false) then not_reexported a.alias_loc absolute a.aname
+    else if (match src with Some v -> Hashtbl.mem st.incomplete v.pyname && imports_name v a.aname | None -> false) then
+      (* the modules of an import cycle re-export it from each other, and none defines it *)
+      error a.alias_loc "cannot import name %s from %s: the modules of an import cycle import it from each other, and none of them defines it" a.aname absolute
+    else error a.alias_loc "module %s has no name %s" absolute a.aname
+
+(* Whether [v]'s top binds [x] by a from-import (one a cycle may have left unresolved). *)
+and imports_name (v : unit_) x =
+  List.exists (fun (s : A.stmt) ->
+      match s.s with
+      | A.ImportFrom (_, names, _) -> List.exists (fun (n : A.alias) -> n.aname = "*" || Option.value n.asname ~default:n.aname = x) names
+      | _ -> false) v.parsed.body
 
 (* What name [x] of module [v] stands for, as seen from [u] (which needs [v] loaded): its own
    definition, or a name its imports bind that it re-exports. *)
@@ -707,14 +783,15 @@ and function_import st (u : unit_) fname (s : A.stmt) : (string * entry) list =
     if find_file st absolute = None && not (is_namespace st absolute) then
       error s.sloc "no module %s beside the program (%s)" absolute (rel_path absolute false);
     let src = if find_file st absolute <> None && not (submodules_of_loading st u absolute names) then Some (require st u absolute s.sloc) else None in
-    List.map (fun (a : A.alias) ->
+    List.concat_map (fun (a : A.alias) ->
         let local = Option.value a.asname ~default:a.aname in
-        match import_target st u absolute src a with
-        | Def (m, x) when rebound st m x ->
+        match deferring st u ~none:None (fun () -> Some (import_target st u absolute src a)) with
+        | None -> []
+        | Some (Def (m, x)) when rebound st m x ->
           error a.alias_loc "from %s import %s inside a function: some function of %s rebinds %s (global %s), and CPython's import copies the value it has when the import runs; not supported (a compile-time difference): read %s.%s, or import it at the module's top"
             absolute a.aname absolute x x absolute x
-        | Def (m, x) as t -> (local, { bind = BKey (bind_key u (m ^ "." ^ x) t a.alias_loc); since; top = false })
-        | Mod m -> (local, { bind = BMod m; since; top = false })) names
+        | Some (Def (m, x) as t) -> [ (local, { bind = BKey (bind_key u (m ^ "." ^ x) t a.alias_loc); since; top = false }) ]
+        | Some (Mod m) -> [ (local, { bind = BMod m; since; top = false }) ]) names
   | _ -> []
 
 (* A dotted chain a.b.c... naming another module's definition: Some (the name "a.b", the
@@ -739,8 +816,10 @@ and module_ref st (u : unit_) (env : env) ~quiet (parts : string list) loc =
           match module_of env here with
           | Some m' -> walk m' here tail
           | None when quiet -> None
-          | None when (match find_file st m with Some _ -> hidden (require st u m loc) x | None -> false) -> not_reexported loc m x
-          | None -> error loc "module %s has no name %s" m x)
+          | None ->
+            (match find_file st m with Some _ -> miss st (require st u m loc) | None -> ());
+            if (match find_file st m with Some _ -> hidden (require st u m loc) x | None -> false) then not_reexported loc m x
+            else error loc "module %s has no name %s" m x)
     in
     walk (Option.get (module_of env first)) first rest
   | _ -> None
@@ -790,7 +869,7 @@ and rewrite_expr st u (env : env) (e : A.expr) : A.expr =
     (match W.dotted_parts e with
      | Some (p :: _) when (match lookup env p with Some { top = true; _ } -> true | _ -> false) -> top_use u p
      | _ -> ());
-    match module_ref st u env ~quiet:false (Option.get (W.dotted_parts e)) e.loc with
+    match deferring st u ~none:None (fun () -> module_ref st u env ~quiet:false (Option.get (W.dotted_parts e)) e.loc) with
     | Some (name, tail) ->
       List.fold_left (fun (acc : A.expr) x -> { A.desc = A.Attribute (acc, x); loc = e.loc }) { A.desc = A.Name name; loc = e.loc } tail
     | None -> e)
@@ -963,6 +1042,45 @@ and rewrite_stmt st u (env : env) ~(fn_env : env) (s : A.stmt) : A.stmt =
   in
   { s with s = d }
 
+(* -- import cycles ---------------------------------------------------------------- *)
+
+(* After the first module is loaded: the modules an import cycle left with names unresolved
+   (a name of a module that was still being loaded, or of one left so), loaded again in a
+   second pass, with every module's names now bound, until none is left; a pass that resolves
+   nothing more is the last, where a name that does not resolve is an error (a name the
+   cycle's modules import from each other, none defining it, or a missing one). *)
+let rec settle st =
+  let todo = List.filter (fun (u : unit_) -> Hashtbl.mem st.incomplete u.pyname) st.order in
+  if todo <> [] then begin
+    let size () = Hashtbl.fold (fun _ (u : unit_) n -> n + Hashtbl.length u.names + Hashtbl.length u.aliases) st.units 0 in
+    let before = size () in
+    Hashtbl.reset st.provisional;
+    List.iter (fun (u : unit_) -> Hashtbl.replace st.provisional u.pyname ()) todo;
+    Hashtbl.reset st.incomplete;
+    List.iter (fun (u : unit_) -> load ~again:true st u) todo;
+    let left = List.filter (fun (u : unit_) -> Hashtbl.mem st.incomplete u.pyname) st.order in
+    if left <> [] && size () = before && List.length left = List.length todo then begin
+      st.strict <- true;
+      List.iter (fun (u : unit_) -> load ~again:true st u) left
+    end
+    else settle st
+  end
+
+(* The import cycles: the strongly connected components of the modules' imports (at their top
+   and inside functions, Front.require's [deps]) that hold more than one module or a module
+   importing itself, each in the modules' order of loading (CPython's order of finishing their
+   tops). *)
+let cycles (order : unit_ list) : unit_ list list =
+  let index = Hashtbl.create 16 in
+  List.iteri (fun i (u : unit_) -> Hashtbl.replace index u.pyname i) order;
+  let units = Array.of_list order in
+  let succ = Array.map (fun (u : unit_) -> Array.of_list (List.filter_map (Hashtbl.find_opt index) u.deps)) units in
+  List.filter_map (fun comp ->
+      let comp = List.sort compare comp in
+      match comp with
+      | [ i ] when not (Array.mem i succ.(i)) -> None
+      | _ -> Some (List.map (fun i -> units.(i)) comp)) (Callgraph.sccs_of succ)
+
 (* -- reachability across modules -------------------------------------------------- *)
 
 let is_private_in (u : unit_) n =
@@ -1049,6 +1167,7 @@ let search_dirs ~(project : Project.t) source =
 
 let load_program ?(project : Project.t = Project.empty) source : program =
   Hashtbl.reset mod_files;
+  closing := [];
   Hashtbl.reset mod_private;
   Hashtbl.reset rebound_vars;
   Hashtbl.reset mod_pynames;
@@ -1080,11 +1199,12 @@ let load_program ?(project : Project.t = Project.empty) source : program =
   program_reflects := false;
   let path, root_dir, pyname, package, prog_name, rel = root_of source in
   let st = { root_dir; root_py = pyname; dirs = search_dirs ~project source; stubs = project.stubs; units = Hashtbl.create 8;
-             order = []; stack = []; hoisted = [] } in
+             order = []; stack = []; hoisted = []; provisional = Hashtbl.create 8; incomplete = Hashtbl.create 8; strict = false } in
   let cname = if package = None then top_level (module_name source) else cpp_module_name pyname in
   let root = new_unit ~pyname ~cname ~path ~display:path ~rel ~package (A.{ body = [] }) in
   (* parsing every module and resolving the imports (snakehead build --timings: "parse") *)
-  Syntax.Timing.phase "parse" (fun () -> load st root);
+  Syntax.Timing.phase "parse" (fun () -> load st root; settle st);
+  let cycles = cycles st.order in
   (* a package's name and its submodule's would be one C++ namespace *)
   List.iter (fun (u : unit_) ->
       match String.rindex_opt u.pyname '.' with
@@ -1140,21 +1260,45 @@ let load_program ?(project : Project.t = Project.empty) source : program =
     reset_check ();
     Syntax.Diag.reset_warnings ();
     List.iter2 (fun (u : unit_) ast -> u.ast <- ast) st.order asts;
-    let modules = List.map (fun (u : unit_) ->
-        Syntax.Diag.file := u.display;
-        let bindings = Hashtbl.fold (fun local (t, _) acc ->
-            match t with
-            | Def (m, x) -> (
-              match Hashtbl.find_opt Context.pctx.module_globals (cname_of m) with
-              | Some g -> (match Hashtbl.find_opt g x with Some gl -> (local, gl) :: acc | None -> acc)
-              | None -> acc)
-            | Mod _ -> acc) u.names [] in
-        let reachable = List.filter (fun n -> not (List.mem (u.pyname ^ "." ^ n) dropped)) (reached u) in
-        let m = Check.check_module ~mod_name:u.cname ~file:u.rel ~source:(source_of u) ~stubs:project.stubs
-            ~bindings ~reachable ~root:(u == root) ~imports:(List.map cname_of u.deps)
-            ~imported:(Hashtbl.fold (fun k _ acc -> k :: acc) u.names [] @ Hashtbl.fold (fun k _ acc -> k :: acc) u.aliases []) u.ast in
-        Hashtbl.replace mod_private u.cname m.private_names;
-        m) st.order in
+    let reachable (u : unit_) = List.filter (fun n -> not (List.mem (u.pyname ^ "." ^ n) dropped)) (reached u) in
+    let imported (u : unit_) = Hashtbl.fold (fun k _ acc -> k :: acc) u.names [] @ Hashtbl.fold (fun k _ acc -> k :: acc) u.aliases [] in
+    let checked : (string, module_) Hashtbl.t = Hashtbl.create 8 in
+    List.iter (fun (u : unit_) ->
+        match List.find_opt (List.memq u) cycles with
+        | None ->
+          Syntax.Diag.file := u.display;
+          let bindings = Hashtbl.fold (fun local (t, _) acc ->
+              match t with
+              | Def (m, x) -> (
+                match Hashtbl.find_opt Context.pctx.module_globals (cname_of m) with
+                | Some g -> (match Hashtbl.find_opt g x with Some gl -> (local, gl) :: acc | None -> acc)
+                | None -> acc)
+              | Mod _ -> acc) u.names [] in
+          let m = Check.check_module ~mod_name:u.cname ~file:u.rel ~source:(source_of u) ~stubs:project.stubs
+              ~bindings ~reachable:(reachable u) ~root:(u == root) ~imports:(List.map cname_of u.deps) ~imported:(imported u) u.ast in
+          Hashtbl.replace mod_private u.cname m.private_names;
+          Hashtbl.replace checked u.pyname m
+        | Some members when List.memq u members && u == List.nth members (List.length members - 1) ->
+          (* an import cycle, once its last module is loaded (every module it imports from
+             outside the cycle is checked by then): its modules' phases together *)
+          let member (v : unit_) =
+            { Check.cm_mod = v.cname; cm_py = v.pyname; cm_file = v.rel; cm_display = v.display; cm_source = source_of v;
+              cm_imports_of = Hashtbl.fold (fun local (t, _) acc ->
+                  match t with
+                  | Def (m, x) ->
+                    let final = match Hashtbl.find_opt (Hashtbl.find st.units m).defs x with
+                      | Some { s = A.AnnAssign (_, { desc = A.Name "Final"; _ }, _, _); _ } -> true
+                      | _ -> false in
+                    (local, (cname_of m, m, x, final)) :: acc
+                  | Mod _ -> acc) v.names [];
+              cm_foreign = Hashtbl.fold (fun k () acc -> k :: acc) v.foreign []; cm_reachable = reachable v; cm_root = v == root;
+              cm_imports = List.map cname_of v.deps; cm_imported = imported v; cm_ast = v.ast } in
+          let ms = Check.check_cycle ~stubs:project.stubs (List.map member members) in
+          List.iter2 (fun (v : unit_) (m : module_) ->
+              Hashtbl.replace mod_private v.cname m.private_names;
+              Hashtbl.replace checked v.pyname m) members ms
+        | Some _ -> ()) st.order;
+    let modules = List.map (fun (u : unit_) -> Hashtbl.find checked u.pyname) st.order in
     Check.recheck_attributes ();
     Check.check_type_ids ();
     modules in

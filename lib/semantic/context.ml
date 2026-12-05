@@ -265,6 +265,23 @@ let mod_inits : (string, func) Hashtbl.t = Hashtbl.create 8
    initialisation is checked (no annotation): a read before that asks for one. *)
 let pending_vars : (string, unit) Hashtbl.t = Hashtbl.create 8
 
+(* In a module of an import cycle, the names its imports bind to another member's
+   definitions that the checker has not declared yet (the member is checked after this one, or
+   declares the name in a later phase): the local name, and the member's Python name and its
+   name, and whether it is a bare `Final`. Filled before each phase of the cycle's check (Check.check_cycle). *)
+let cycle_pending : (string, string * string * bool) Hashtbl.t = Hashtbl.create 4
+
+(* A name the checker does not know, at [loc]: if it is such a name, an error that says why.
+   D9: an unannotated variable typed from a member's variable that is not typed yet
+   asks for a hint. *)
+let cycle_not_ready (loc : Syntax.Ast.loc) n =
+  match Hashtbl.find_opt cycle_pending n with
+  | Some (m, x, final) ->
+    Syntax.Diag.error loc
+      "%s is not known yet here: module %s and this one import each other (an import cycle), and %s's %s is typed only after this use is checked (from its value, in the modules' order of initialisation); annotate it in %s (%s: %s = ...), or annotate what reads it here"
+      n m m x m x (if final then "Final[T]" else "T")
+  | None -> ()
+
 let new_var name ty =
   pctx.var_count <- pctx.var_count + 1;
   { vname = name; vty = ty; vid = pctx.var_count; raw = false; boxed = false; cname_ = Names.cpp name; vglobal = None; vmaybe = false }

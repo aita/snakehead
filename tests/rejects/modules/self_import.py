@@ -1,5 +1,6 @@
-# error: 3:8: circular import: self_import imports self_import
-# a module importing itself: only a package's __init__.py may name itself (from . import sub)
+# error: 4:8: self_import imports self_import, the program's first module, by its name: CPython would run that module a second time
+# the first module importing itself: CPython would run it again as a module of that name (an
+# imported module importing itself is a cycle of one, accepted: tests/cycles/selfimp)
 import self_import
 
 

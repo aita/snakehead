@@ -1,4 +1,4 @@
-# error: 2:8: circular import: cycle_a imports cycle_b imports cycle_a
+# error: 2:8: cycle_b imports cycle_a, the program's first module, by its name: CPython would run that module a second time
 import cycle_b
 
 

@@ -1,0 +1,3 @@
+tests/cycles/infer/ib.py:5: def add(a: int, b: int) -> int
+tests/cycles/infer/ib.py:9: def quad(n: int) -> int
+tests/cycles/infer/ia.py:5: def double(n: int) -> int

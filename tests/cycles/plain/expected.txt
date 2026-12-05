@@ -1,0 +1,7 @@
+shapes_a: start
+shapes_b: start
+shapes_b: end
+shapes_a: end
+shape #1 of area 9
+shape #2 of area 4
+13

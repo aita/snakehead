@@ -180,8 +180,11 @@ constants, Enums, exceptions, generators and generic functions, as in one module
   in the run module too, since the constant would no longer be the module's; `from m import
   __name__` is rejected (module m has no name `__name__`; write `m.__name__`), and so is a
   built-in module's (`math.__name__`). A package's `__init__.py` may import its own
-  submodules (`from . import board`): the package naming itself is no cycle. Any other
-  module importing itself (`import prog` in prog.py) is a circular import. A submodule may
+  submodules (`from . import board`): the package naming itself is no cycle. Another module
+  importing itself is a cycle of one (below). The program's first module imported by its
+  name (`import prog` in prog.py, or in a module prog.py imports) is rejected: CPython would
+  run it a second time, as the module `prog` besides `__main__` (D7 of the plan,
+  provisional). A submodule may
   import a sibling while its package's `__init__.py` is still loading it (`from . import
   b` or `import pkg.b` in pkg/a.py, which pkg/__init__.py imports), as CPython does: the
   loader loads pkg.b and needs nothing else of the package; reaching the package's own
@@ -278,12 +281,30 @@ constants, Enums, exceptions, generators and generic functions, as in one module
     - The order check counts what the functions a statement of the top calls assign through `global`: a variable such a call assigns is assigned from that statement on, on some paths, so a later read from a function is checked at run time (its flag, which the function sets too; `tests/cases/global_set_by_call.py`). A read in the top itself before the top's own assignment is rejected, saying that such a call is not followed (`tests/rejects/global_set_early.py`; CPython reads the function's value there).
     - A method that reads or assigns a module variable is defined out of line (`Module_order`).
   - `tests/modules/tables` covers these: a diamond, reads during another module's initialisation, a module imported only inside a function, a value class, `Final` tables, a private variable. `tests/modules/initorder` covers a class whose members have the variables' names, a top that raised imported again, a `Final` of a variable and of another module's, a variable holding a function, tables of functions called after the variables they read, keys and a sort whose `__eq__` reads a later variable, a union starting as None, a frozenset, a local annotation naming a later class, and statements after the main guard. `tests/modules/toplevel` covers the statements: loops, tuple and augmented assignments, `if`, `try`/`finally`, `with` and `except` in another module, a main guard with more than a call, and a package's `__init__.py` run before its submodule. `tests/rejects/module_var_*.py`, `module_def_later.py`, `module_class_later.py`, `module_class_isinstance.py`, `module_enum_later.py`, `module_guard_def_later.py`, `module_statement.py`, `module_default_later_const.py`, `module_default_enum_later.py`, `module_decorator_later.py`, `module_class_own_default.py`, `module_stdlib_later.py` and `tests/rejects/modules/var_before_import.py`, `default_before_import.py`, `field_before_import.py`, `final_before_import.py`, `import_assign_top.py`, `import_assign_top_later.py`, `use_before_import.py`, `use_through_import.py`, `assign_other_module.py`, `aug_other_module.py` and `del_other_module.py` cover the rejects.
-- **No cycles yet.** C++ modules cannot import each other, so modules that import each other in a
-  cycle are rejected at the import that closes the cycle (the maintainer decided,, that they are to be accepted
-  in CPython's order, SPEC.md 3.4; one way is to compile a cycle's modules into one C++ module) ("circular
-  import: a imports b imports a"); what they share goes into a module both import. A package
-  whose `__init__.py` defines a name that is also one of its submodules is rejected too (one
-  C++ namespace would hold both).
+- **Import cycles: checked, not compiled yet** (PR 4a; the maintainer decided
+  that they are accepted in CPython's order, SPEC.md 3.4). The loader accepts an import of a
+  module still being loaded (CPython finds it partly initialised in `sys.modules`). A name
+  of such a module that does not resolve yet (a re-export its top binds after the import that
+  closed the cycle) is left out (`Front.Defer`), and every module so left is loaded again once
+  the first module is, until nothing is left (`Front.settle`); a pass that resolves nothing
+  more is the last, where such a name is an error ("cannot import name x from m" when the
+  cycle's modules import it from each other). The cycles are the strongly connected
+  components of the imports, at the top and inside functions (`Front.cycles`). A module alone
+  is checked as before; a cycle's modules are checked together once its last module is loaded,
+  phase by phase (`Check.check_cycle`, `Check.module_phases`): Enums and class names, then
+  bases, aliases and constants, then members, then the class checks, then signatures and
+  variables, then every member's initialisation, then every member's fields (from the
+  `__init__`s), then the bodies, then the per-module checks.
+  Each member's checker state is saved between its phases. Before each phase a member sees
+  the names the others have declared since; one used before its member declares it (an
+  unannotated variable typed by a member checked later, in the order of initialisation) asks
+  for an annotation (`Context.cycle_not_ready`; D9 of the plan, provisional). Every member of
+  a cycle gets an initialisation function, even an empty one, which the others' imports run.
+  `snakehead check` accepts cycles; `cpp` and `build` reject them (`Build.check_no_cycles`)
+  until 4b gives a cycle one C++ unit. `tests/cycles` (cycles_test.py) and
+  `tests/rejects/modules/reexport_loop.py`, `cycle_var_type.py`, `cycle_a.py` and
+  `self_import.py` cover them. A package whose `__init__.py` defines a name that is also one
+  of its submodules is rejected (one C++ namespace would hold both).
 - **What is compiled.** The loader rewrites `m.x` into a name the checker sees bound to `x` of
   module `m`, then follows the names the roots use across modules: only what the program
   reaches is checked and compiled, as for one module. Another module's main guard does not run.
@@ -3782,7 +3803,7 @@ python tools/unicode_tables.py --check              # the Unicode tables are wha
   (with "generators nested in functions" under Generators).
 - Modules beyond the supported part:
   - Waiting on later steps:
-    - circular imports (to be accepted, SPEC.md 3.4);
+    - compiling import cycles (4b: one C++ unit per cycle) and reads of a partly initialised module at run time (4c); `snakehead check` accepts cycles (4a);
     - assigning or deleting another module's name (`m.X = v`, `m.X += 1`, `del m.X`): rejected when compiling, the error naming the form (`Front.no_module_store`); a store into what it holds (`m.X.f = v`, `m.X[i] = v`) is supported;
     - a module variable read where a `def` or `class` statement runs (a parameter's default, a field's default): rejected when compiling (CPython reads it when the statement runs); a `Final` constant works;
     - `from m import x` inside a function, of a variable a function of `m` rebinds: it reads `m`'s variable, not a copy taken at the import;

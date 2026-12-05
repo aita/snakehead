@@ -627,7 +627,7 @@ and check_name fs loc n =
             error loc "module variable %s read where the def or class statement runs (%s): not supported yet: make %s a Final constant, or %s" n where n read_later)
         | _ when Hashtbl.mem pending_vars n ->
           error loc "module variable %s is read here before its type is known (it is inferred from the module's initialisation): annotate it (%s: T = ...)" n n
-        | _ -> error loc "unknown name %s" n)
+        | _ -> cycle_not_ready loc n; error loc "unknown name %s" n)
     end
 
 and check_attribute fs loc (base : A.expr) attr =
@@ -1542,7 +1542,7 @@ and call_builtin_fn fs loc n args kws =
     else if List.mem n python_builtin_functions then error loc "%s() is not supported yet" n
     else if List.mem n python_builtin_exceptions then
       error loc "creating the built-in exception %s is not supported: define an exception class of your own (class E(Exception))" n
-    else error loc "unknown function %s" n
+    else (cycle_not_ready loc n; error loc "unknown function %s" n)
 
 and builtin_print fs loc args (kws : A.keyword list) =
   let stderr = ref false in
@@ -2491,8 +2491,8 @@ and type_value fs (e : A.expr) =
       let t = match n with
         | "int" -> TInt | "float" -> TFloat | "bool" -> TBool | "str" -> TStr
         | "list" -> TList TInt | "dict" -> TDict (TInt, TInt) | "set" -> TSet TInt | "tuple" -> TTuple []
-        | _ -> error loc "unknown type %s" n in
-      if not (builtin_name fs n) then error loc "unknown type %s" n;
+        | _ -> cycle_not_ready loc n; error loc "unknown type %s" n in
+      if not (builtin_name fs n) then (cycle_not_ready loc n; error loc "unknown type %s" n);
       mk (TypeRef t) (TType t) loc))
   | _ ->
     let x = check_expr fs e in
@@ -2598,6 +2598,7 @@ and call_global fs ?expected loc n args kws =
     if c.cbuiltin then error loc "creating a built-in exception is not supported yet: define a subclass";
     construct fs loc c args kws
   | Some (GAlias t) -> error loc "%s is a type alias: it can only be used in annotations (call %s itself)" n (ty_name t)
+  | None -> cycle_not_ready loc n; error loc "%s is not callable" n
   | _ -> error loc "%s is not callable" n
 
 (* A call of base.attr: a module's function, an Enum's static method, str.format(), a
@@ -6467,9 +6468,9 @@ let dc_factories classes =
 (* The bodies: the __init__s first (they define the fields), then the other methods, then the
    functions. Gives the closures of the functions (with the function each is in) and of the
    methods (with their class). *)
-let check_bodies ?(init = fun () -> ()) menv classes funcs ~class_methods =
+let check_bodies ?(init = fun () -> ()) ?(reset = true) menv classes funcs ~class_methods =
   let dummy = make_scope menv ~self_cls:None ~ret:TNone ~in_init:false ~gen_elt:None [] [] in
-  mctx.method_closures <- [];
+  if reset then mctx.method_closures <- [];
   (* the module's initialisation first: it types the variables the bodies read (an __init__
      too); a class it makes has its fields found then (ensure_fields) *)
   init ();
@@ -6594,7 +6595,23 @@ let declare_module_vars menv mod_name (stmts : A.stmt list) =
    module's). None when there is nothing to run: no variables and no import of a module
    with an initialisation. Gives it and the closures in it. The variables become the module's
    (Hir.var.vglobal), read as such by its functions and by other modules. *)
-let module_init menv mod_name ~(loc : A.loc) (stmts : A.stmt list) =
+(* Where the initialisation's function is: its first statement. *)
+let init_loc (stmts : A.stmt list) = match stmts with s :: _ -> s.sloc | [] -> A.no_loc
+
+(* The initialisation's function, its body checked later (module_init ~keep): in an import
+   cycle a member's import of this module runs it, and may be checked before it. *)
+let module_init_shell mod_name ~(loc : A.loc) =
+  match Hashtbl.find_opt mod_inits mod_name with
+  | Some fn -> fn
+  | None ->
+    let name = Names.hidden "init" in
+    let args = { A.posonlyargs = []; args = []; vararg = None; kwonlyargs = []; kw_defaults = []; kwarg = None; defaults = [] } in
+    let fast = { A.fname = name; fargs = args; body = []; decorators = []; returns = None; type_params = []; is_async = false } in
+    let fn = make_func ~fmod:mod_name ~name ~fsig:{ params = []; ret = TNone } ~floc:loc ~body:[] fast in
+    Hashtbl.replace mod_inits mod_name fn;
+    fn
+
+let module_init ?(keep = false) menv mod_name ~(loc : A.loc) (stmts : A.stmt list) =
   (* the module variables: every name the top assigns (a loop's variable, a with target, a
      name unpacked...), not a definition's *)
   let names = Hashtbl.fold (fun n () acc -> if Hashtbl.mem menv.globals n && not (is_gvar menv n) then acc else n :: acc)
@@ -6618,7 +6635,13 @@ let module_init menv mod_name ~(loc : A.loc) (stmts : A.stmt list) =
   List.iter (fun (v : var) -> v.vglobal <- Some mod_name; Hashtbl.replace menv.globals v.vname (GVar v)) vars;
   (* a lambda of the initialisation reads a module variable where it is, as functions do *)
   List.iter (fun (c : func) -> c.captures <- List.filter (fun (v : var) -> v.vglobal = None) c.captures) closures;
-  if body = [] then (None, vars, closures)
+  if keep then begin
+    (* a member of an import cycle: its shell, even with nothing to run *)
+    let fn = module_init_shell mod_name ~loc in
+    fn.body <- body;
+    (Some fn, vars, closures)
+  end
+  else if body = [] then (None, vars, closures)
   else begin
     let name = Names.hidden "init" in
     let args = { A.posonlyargs = []; args = []; vararg = None; kwonlyargs = []; kw_defaults = []; kwarg = None; defaults = [] } in
@@ -6975,116 +6998,266 @@ let () = ensure_fields_hook := fun c ->
       ensure_fields { globals = Hashtbl.create 1 } c ~reader:(make_scope { globals = Hashtbl.create 1 } ~self_cls:None ~ret:TNone ~in_init:false ~gen_elt:None [] [])
 
 
-let check_module ~mod_name ~file ~source ?(stubs : Project.stubspec list = []) ?(bindings = []) ~reachable ~root ?(imports = [])
-    ?(imported = []) (m : A.module_) : module_ =
-  reset_module ();
-  enter_mod mod_name;
-  W.module_body := m.body;
-  (* a Final whose value names another module's variable is a variable *)
-  let foreign = Hashtbl.create 8 in
-  List.iter (fun (n, g) -> match g with GVar _ -> Hashtbl.replace foreign n () | _ -> ()) bindings;
-  W.module_foreign := foreign;
-  Option.iter (fun pyname -> Stdmods.check_module_name ~pyname) (Hashtbl.find_opt mod_pynames mod_name);
-  let menv = module_env mod_name bindings in
-  let doc = W.docstring m.body in
-  let host_imports, all, main, defs = module_top menv ~mod_name ~stubs ~root m.body in
-  (* nothing may run at import time that the compiled program would skip *)
-  module_shape m.body;
-  (* public names: __all__, or those not starting with _ *)
-  let public n = match all with Some names -> List.mem n names | None -> not (W.is_private n) in
-  (match all with
-   | Some names ->
-     let loc_of n = match W.dunder_all m.body with
-       | Some xs -> (match List.find_opt (fun (x : A.expr) -> x.desc = A.Constant (A.Str n)) xs with Some x -> x.loc | None -> A.no_loc)
-       | None -> A.no_loc in
-     List.iter (fun n -> if not (Hashtbl.mem defs n || List.mem n imported) then error (loc_of n) "__all__ names %s, which is not defined" n) names
-   | None -> ());
-  (match main with
-   | Some (name, loc) when not (Hashtbl.mem defs name) -> error loc "entry %s is not defined" name
-   | _ -> ());
-  let reached = Hashtbl.create 32 in
-  List.iter (fun n -> if Hashtbl.mem defs n then Hashtbl.replace reached n ()) reachable;
-  let ordered = List.filter (fun (s : A.stmt) ->
-      match W.def_name s with Some n -> Hashtbl.mem reached n && Hashtbl.find defs n == s | None -> false) m.body in
+(* What the checker keeps of the module it is checking between two of its phases (Context's
+   per-module tables, the walkers' module): saved when a cycle's check moves on to another
+   member, put back when it returns to this one (check_cycle). *)
+type module_state = {
+  ms_mod : string;
+  ms_body : A.stmt list;
+  ms_foreign : (string, unit) Hashtbl.t;
+  ms_closures : func list;
+  ms_method_closures : (func * cls) list;
+  ms_lifted : func list;
+  ms_in_progress : (string, unit) Hashtbl.t;
+  ms_cffi : (string * string, func) Hashtbl.t;
+  ms_pending : (string, unit) Hashtbl.t;
+}
+
+let save_state () =
+  { ms_mod = !cur_mod; ms_body = !W.module_body; ms_foreign = !W.module_foreign; ms_closures = mctx.closures;
+    ms_method_closures = mctx.method_closures; ms_lifted = mctx.lifted; ms_in_progress = Hashtbl.copy mctx.in_progress;
+    ms_cffi = Hashtbl.copy cffi_funcs; ms_pending = Hashtbl.copy pending_vars }
+
+let restore_state s =
+  let refill dst src = Hashtbl.reset dst; Hashtbl.iter (Hashtbl.replace dst) src in
+  enter_mod s.ms_mod;
+  W.module_body := s.ms_body;
+  W.module_foreign := s.ms_foreign;
+  mctx.closures <- s.ms_closures;
+  mctx.method_closures <- s.ms_method_closures;
+  mctx.lifted <- s.ms_lifted;
+  refill mctx.in_progress s.ms_in_progress;
+  refill cffi_funcs s.ms_cffi;
+  refill pending_vars s.ms_pending
+
+(* A module's check as phases (check_module runs them back to back): the declarations of
+   each kind before the next kind, then the initialisation, the bodies and what needs the
+   whole module. A module of an import cycle runs each phase after the members before it in
+   the cycle have run that phase (check_cycle), so its annotations, bases and calls can name
+   theirs and theirs its own. [refresh]: before each phase, the names its imports bind that
+   the members have declared since (its [bindings] are those declared before it starts);
+   [foreign]: names its imports bind to another module's variables, besides the [bindings]
+   that are (a member's not declared yet); [cyclic]: every member gets an initialisation (a
+   member's import of another runs the other's, whichever has statements). *)
+let module_phases ~mod_name ~file ~source ?(stubs : Project.stubspec list = []) ?(bindings = []) ?(refresh = fun () -> [])
+    ?(foreign = []) ?(cyclic = false) ~reachable ~root ?(imports = []) ?(imported = []) (m : A.module_) =
+  let menv_ = ref None in
+  let menv () = Option.get !menv_ in
+  let top = ref None and classes = ref [] and enum_methods = ref [] and ordered = ref [] and gen_methods = ref [] in
+  let funcs = ref [] and init_stmts = ref [] and guard_in_init = ref None and enum_funcs = ref [] and class_methods = ref [] in
+  let gen_method_funcs = ref [] and init_result = ref (None, [], []) and bodies = ref ([], []) in
+  let refresh_bindings () =
+    let menv = menv () in
+    List.iter (fun (n, g) -> if not (Hashtbl.mem menv.globals n) then Hashtbl.replace menv.globals n g) (refresh ()) in
+  let p0 () =
+    reset_module ();
+    enter_mod mod_name;
+    W.module_body := m.body;
+    (* a Final whose value names another module's variable is a variable *)
+    let fg = Hashtbl.create 8 in
+    List.iter (fun (n, g) -> match g with GVar _ -> Hashtbl.replace fg n () | _ -> ()) bindings;
+    List.iter (fun n -> Hashtbl.replace fg n ()) foreign;
+    W.module_foreign := fg;
+    Option.iter (fun pyname -> Stdmods.check_module_name ~pyname) (Hashtbl.find_opt mod_pynames mod_name);
+    menv_ := Some (module_env mod_name bindings);
+    let menv = menv () in
+    let host_imports, all, main, defs = module_top menv ~mod_name ~stubs ~root m.body in
+    top := Some (host_imports, all, main, defs);
+    (* nothing may run at import time that the compiled program would skip *)
+    module_shape m.body;
+    (* public names: __all__, or those not starting with _ *)
+    (match all with
+     | Some names ->
+       let loc_of n = match W.dunder_all m.body with
+         | Some xs -> (match List.find_opt (fun (x : A.expr) -> x.desc = A.Constant (A.Str n)) xs with Some x -> x.loc | None -> A.no_loc)
+         | None -> A.no_loc in
+       List.iter (fun n -> if not (Hashtbl.mem defs n || List.mem n imported) then error (loc_of n) "__all__ names %s, which is not defined" n) names
+     | None -> ());
+    (match main with
+     | Some (name, loc) when not (Hashtbl.mem defs name) -> error loc "entry %s is not defined" name
+     | _ -> ());
+    let reached = Hashtbl.create 32 in
+    List.iter (fun n -> if Hashtbl.mem defs n then Hashtbl.replace reached n ()) reachable;
+    ordered := List.filter (fun (s : A.stmt) ->
+        match W.def_name s with Some n -> Hashtbl.mem reached n && Hashtbl.find defs n == s | None -> false) m.body in
   (* Enums, then classes, so that annotations can name them *)
-  let check_value v = check_expr (make_scope menv ~self_cls:None ~ret:TNone ~in_init:false ~gen_elt:None [] []) v in
-  let enum_methods = declare_enums menv ~check_value ordered in
-  let classes = declare_classes menv mod_name ordered in
-  declare_aliases menv ~ordered m.body;
-  List.iter (class_header menv) classes;
-  declare_constants menv ~const:const_expr mod_name ordered;
-  early_value_structs menv classes;
-  (* again, now that the value structs are known: `OptReg: TypeAlias = Reg | None` of a value
-     struct Reg is a union, not a pointer *)
-  declare_aliases menv ~ordered m.body;
-  let gen_methods = List.concat_map (class_members menv ~const:const_expr) classes in
-  check_bases classes;
-  overrides classes;
-  value_structs classes;
-  two_phase_classes classes;
-  resolve_tags menv classes;
-  let funcs = declare_functions menv ~const:const_expr mod_name ordered in
-  let init_stmts = init_statements ~root m.body in
-  (* the first module's main guard with statements of the initialisation after it: its call
-     runs where the guard is, inside the initialisation, as in CPython (those statements run
-     after it) *)
-  let guard_in_init = match W.main_guard m.body with
-    | Some (name, gloc) when root && List.exists (fun (s : A.stmt) -> s.sloc.line > gloc.line) init_stmts ->
-      Some (name, gloc)
-    | _ -> None in
-  let init_stmts = match guard_in_init with
-    | None -> init_stmts
-    | Some (name, gloc) ->
-      let call = { A.s = A.Expr { desc = A.Call ({ desc = A.Name name; loc = gloc }, [], []); loc = gloc }; sloc = gloc } in
-      let before, after = List.partition (fun (s : A.stmt) -> s.sloc.line < gloc.line) init_stmts in
-      before @ (call :: after) in
-  declare_module_vars menv mod_name init_stmts;
-  declare_overloads menv ~const:const_expr m.body;
-  let enum_funcs, class_methods = enum_functions menv ~const:const_expr mod_name enum_methods in
-  let gen_method_funcs = generator_method_functions menv ~const:const_expr mod_name gen_methods in
-  let init_result = ref (None, [], []) in
-  let init_loc = match init_stmts with s :: _ -> s.sloc | [] -> A.no_loc in
-  let init () = init_result := module_init menv mod_name ~loc:init_loc init_stmts in
-  let closures, method_closures = check_bodies ~init menv classes (funcs @ enum_funcs @ gen_method_funcs) ~class_methods in
-  let init_fn, init_vars, init_closures = !init_result in
-  let defs_at = Hashtbl.create 16 in
-  List.iter (fun (s : A.stmt) ->
-      match s.s with
-      | A.FunctionDef f -> Hashtbl.replace defs_at f.fname s.sloc.line
-      | A.ClassDef c -> Hashtbl.replace defs_at c.cname s.sloc.line
-      | _ -> ()) m.body;
-  (* the main guard's call, where it runs after the initialisation: what it calls runs before
-     the definitions after the guard *)
-  let guard_call = match (W.main_guard m.body, main_function menv main) with
-    | Some (_, gloc), Some mf when root && guard_in_init = None ->
-      [ mk_stmt (ExprStmt (mk (Call (Func mf, [], [])) TNone gloc)) gloc ]
-    | _ -> [] in
-  let order_stmts = (match init_fn with Some i -> i.body | None -> []) @ guard_call in
-  if order_stmts <> [] then check_init_order ~defs_at ~tops:(List.map (fun (s : A.stmt) -> s.sloc) m.body) ~mod_name ?init:init_fn order_stmts init_vars;
-  Option.iter (fun (i : func) -> if List.exists (fun (v : var) -> v.vmaybe) init_vars then i.body <- set_flags i.body) init_fn;
-  (* a function that rebinds such a variable (`global x`) sets its flag too *)
-  let flag_functions = List.exists (fun (v : var) -> v.vmaybe && is_rebound v) init_vars in
-  check_def_time ~mod_name m.body;
-  let closures = List.map (fun c -> (c, Option.get init_fn)) init_closures @ closures in
-  List.iter (fun (cls, _, _) -> if public cls.cname then cls.host_export <- true) classes;
-  let main = main_function menv main in
-  let start = match init_fn with
-    | Some i when root ->
-      Some (module_start mod_name ~loc:(match main with Some mf -> mf.floc_ | None -> i.floc_) i (if guard_in_init = None then main else None))
-    | _ -> None in
-  let items = module_items menv ordered enum_methods gen_method_funcs @ List.map (fun f -> IFunc f) mctx.lifted
-              @ List.map (fun f -> IFunc f) (Option.to_list init_fn @ Option.to_list start) in
-  let private_names = List.filter (fun n -> not (public n)) (List.filter_map W.def_name ordered)
-                      @ List.map (fun (f : func) -> f.name) mctx.lifted in
-  if flag_functions then begin
-    List.iter (function
-        | IFunc f when not (match init_fn with Some i -> i == f | None -> false) -> f.body <- set_flags f.body
-        | IClass c -> List.iter (fun (mt : meth) -> mt.mbody <- set_flags mt.mbody) c.methods
-        | _ -> ()) items;
-    List.iter (fun ((f : func), _) -> f.body <- set_flags f.body) closures;
-    List.iter (fun ((f : func), _) -> f.body <- set_flags f.body) method_closures
-  end;
-  let m = { mod_name; file; source; doc; items; main; host_imports; private_names;
-    stmt_locs = pctx.stmt_ids; closures; method_closures; imports } in
-  Restrictions.check m;
-  m
+  let p1 () =
+    let menv = menv () in
+    let check_value v = check_expr (make_scope menv ~self_cls:None ~ret:TNone ~in_init:false ~gen_elt:None [] []) v in
+    enum_methods := declare_enums menv ~check_value !ordered;
+    classes := declare_classes menv mod_name !ordered in
+  let p2 () =
+    let menv = menv () in
+    declare_aliases menv ~ordered:!ordered m.body;
+    List.iter (class_header menv) !classes;
+    declare_constants menv ~const:const_expr mod_name !ordered;
+    early_value_structs menv !classes in
+  let p3 () =
+    let menv = menv () in
+    (* again, now that the value structs are known: `OptReg: TypeAlias = Reg | None` of a value
+       struct Reg is a union, not a pointer *)
+    declare_aliases menv ~ordered:!ordered m.body;
+    gen_methods := List.concat_map (class_members menv ~const:const_expr) !classes in
+  let p3b () =
+    let menv = menv () in
+    check_bases !classes;
+    overrides !classes;
+    value_structs !classes;
+    two_phase_classes !classes;
+    resolve_tags menv !classes in
+  let p4 () =
+    let menv = menv () in
+    funcs := declare_functions menv ~const:const_expr mod_name !ordered;
+    let stmts = init_statements ~root m.body in
+    (* the first module's main guard with statements of the initialisation after it: its call
+       runs where the guard is, inside the initialisation, as in CPython (those statements run
+       after it) *)
+    guard_in_init := (match W.main_guard m.body with
+      | Some (name, gloc) when root && List.exists (fun (s : A.stmt) -> s.sloc.line > gloc.line) stmts ->
+        Some (name, gloc)
+      | _ -> None);
+    init_stmts := (match !guard_in_init with
+      | None -> stmts
+      | Some (name, gloc) ->
+        let call = { A.s = A.Expr { desc = A.Call ({ desc = A.Name name; loc = gloc }, [], []); loc = gloc }; sloc = gloc } in
+        let before, after = List.partition (fun (s : A.stmt) -> s.sloc.line < gloc.line) stmts in
+        before @ (call :: after));
+    declare_module_vars menv mod_name !init_stmts;
+    declare_overloads menv ~const:const_expr m.body;
+    let ef, cm = enum_functions menv ~const:const_expr mod_name !enum_methods in
+    enum_funcs := ef;
+    class_methods := cm;
+    gen_method_funcs := generator_method_functions menv ~const:const_expr mod_name !gen_methods;
+    (* in a cycle, the initialisation's function exists before any member's is checked: a
+       member's import of this one runs it *)
+    if cyclic then ignore (module_init_shell mod_name ~loc:(init_loc !init_stmts)) in
+  let init () =
+    init_result := module_init (menv ()) mod_name ~loc:(init_loc !init_stmts) ~keep:cyclic !init_stmts in
+  (* the initialisation, then the bodies: one phase in a module alone (check_bodies runs the
+     initialisation first), two in a cycle, where every member's initialisation types its
+     variables before any member's bodies read them *)
+  let p5 () = bodies := check_bodies ~init (menv ()) !classes (!funcs @ !enum_funcs @ !gen_method_funcs) ~class_methods:!class_methods in
+  let p5a () = mctx.method_closures <- []; init () in
+  (* every member's classes have their fields (from their __init__) before any member's bodies
+     read them: a subclass in one member reads its base's, in another *)
+  let p5e () =
+    let menv = menv () in
+    let dummy = make_scope menv ~self_cls:None ~ret:TNone ~in_init:false ~gen_elt:None [] [] in
+    List.iter (fun (cls, _, _) -> ensure_fields menv cls ~reader:dummy) !classes in
+  let p5b () =
+    bodies := check_bodies ~reset:false (menv ()) !classes (!funcs @ !enum_funcs @ !gen_method_funcs) ~class_methods:!class_methods in
+  let finish () =
+    let menv = menv () in
+    let host_imports, all, main, _ = Option.get !top in
+    let public n = match all with Some names -> List.mem n names | None -> not (W.is_private n) in
+    let doc = W.docstring m.body in
+    let closures, method_closures = !bodies in
+    let init_fn, init_vars, init_closures = !init_result in
+    let defs_at = Hashtbl.create 16 in
+    List.iter (fun (s : A.stmt) ->
+        match s.s with
+        | A.FunctionDef f -> Hashtbl.replace defs_at f.fname s.sloc.line
+        | A.ClassDef c -> Hashtbl.replace defs_at c.cname s.sloc.line
+        | _ -> ()) m.body;
+    (* the main guard's call, where it runs after the initialisation: what it calls runs before
+       the definitions after the guard *)
+    let guard_call = match (W.main_guard m.body, main_function menv main) with
+      | Some (_, gloc), Some mf when root && !guard_in_init = None ->
+        [ mk_stmt (ExprStmt (mk (Call (Func mf, [], [])) TNone gloc)) gloc ]
+      | _ -> [] in
+    let order_stmts = (match init_fn with Some i -> i.body | None -> []) @ guard_call in
+    if order_stmts <> [] then check_init_order ~defs_at ~tops:(List.map (fun (s : A.stmt) -> s.sloc) m.body) ~mod_name ?init:init_fn order_stmts init_vars;
+    Option.iter (fun (i : func) -> if List.exists (fun (v : var) -> v.vmaybe) init_vars then i.body <- set_flags i.body) init_fn;
+    (* a function that rebinds such a variable (`global x`) sets its flag too *)
+    let flag_functions = List.exists (fun (v : var) -> v.vmaybe && is_rebound v) init_vars in
+    check_def_time ~mod_name m.body;
+    let closures = List.map (fun c -> (c, Option.get init_fn)) init_closures @ closures in
+    List.iter (fun (cls, _, _) -> if public cls.cname then cls.host_export <- true) !classes;
+    let main = main_function menv main in
+    let start = match init_fn with
+      | Some i when root ->
+        Some (module_start mod_name ~loc:(match main with Some mf -> mf.floc_ | None -> i.floc_) i (if !guard_in_init = None then main else None))
+      | _ -> None in
+    let items = module_items menv !ordered !enum_methods !gen_method_funcs @ List.map (fun f -> IFunc f) mctx.lifted
+                @ List.map (fun f -> IFunc f) (Option.to_list init_fn @ Option.to_list start) in
+    let private_names = List.filter (fun n -> not (public n)) (List.filter_map W.def_name !ordered)
+                        @ List.map (fun (f : func) -> f.name) mctx.lifted in
+    if flag_functions then begin
+      List.iter (function
+          | IFunc f when not (match init_fn with Some i -> i == f | None -> false) -> f.body <- set_flags f.body
+          | IClass c -> List.iter (fun (mt : meth) -> mt.mbody <- set_flags mt.mbody) c.methods
+          | _ -> ()) items;
+      List.iter (fun ((f : func), _) -> f.body <- set_flags f.body) closures;
+      List.iter (fun ((f : func), _) -> f.body <- set_flags f.body) method_closures
+    end;
+    let m = { mod_name; file; source; doc; items; main; host_imports; private_names;
+              stmt_locs = pctx.stmt_ids; closures; method_closures; imports } in
+    Restrictions.check m;
+    m in
+  let refreshed f () = refresh_bindings (); f () in
+  if cyclic then
+    ([ p0; refreshed p1; refreshed p2; refreshed p3; refreshed p3b; refreshed p4; refreshed p5a; refreshed p5e; refreshed p5b ], refreshed finish)
+  else ([ p0; p1; p2; p3; p3b; p4; p5 ], finish)
+
+let check_module ~mod_name ~file ~source ?stubs ?bindings ~reachable ~root ?imports ?imported (m : A.module_) : module_ =
+  let steps, finish = module_phases ~mod_name ~file ~source ?stubs ?bindings ~reachable ~root ?imports ?imported m in
+  List.iter (fun f -> f ()) steps;
+  finish ()
+
+(* A module of an import cycle, as check_cycle takes it: module_phases's arguments, and how to
+   find what its imports bind (the local name, the member's C++ and Python names, its name,
+   and whether it is a bare `Final`). *)
+type cycle_member = {
+  cm_mod : string;
+  cm_py : string;
+  cm_file : string;
+  cm_display : string;
+  cm_source : string;
+  cm_imports_of : (string * (string * string * string * bool)) list;
+  cm_foreign : string list;
+  cm_reachable : string list;
+  cm_root : bool;
+  cm_imports : string list;
+  cm_imported : string list;
+  cm_ast : A.module_;
+}
+
+(* The modules of an import cycle, in their order of initialisation (CPython's: the
+   first to finish its top first): each phase of module_phases over every member before the
+   next phase, so that each member's declarations of a kind are there when the others need
+   them. Each member's checker state is saved between its phases. Gives the members' HIR. *)
+let check_cycle ~stubs (members : cycle_member list) : module_ list =
+  let bound (cm : cycle_member) =
+    List.filter_map (fun (local, (c, _, x, _)) ->
+        match Hashtbl.find_opt pctx.module_globals c with
+        | Some g -> Option.map (fun gl -> (local, gl)) (Hashtbl.find_opt g x)
+        | None -> None) cm.cm_imports_of in
+  let pending (cm : cycle_member) =
+    Hashtbl.reset cycle_pending;
+    List.iter (fun (local, (c, py, x, final)) ->
+        let known = match Hashtbl.find_opt pctx.module_globals c with Some g -> Hashtbl.mem g x | None -> false in
+        if not known then Hashtbl.replace cycle_pending local (py, x, final)) cm.cm_imports_of in
+  let runs = List.map (fun (cm : cycle_member) ->
+      Syntax.Diag.file := cm.cm_display;
+      let steps, finish =
+        module_phases ~mod_name:cm.cm_mod ~file:cm.cm_file ~source:cm.cm_source ~stubs ~bindings:(bound cm)
+          ~refresh:(fun () -> bound cm) ~foreign:cm.cm_foreign ~cyclic:true ~reachable:cm.cm_reachable ~root:cm.cm_root
+          ~imports:cm.cm_imports ~imported:cm.cm_imported cm.cm_ast in
+      (cm, ref steps, finish, ref None)) members in
+  let in_member (cm, _, _, state) f =
+    (match !state with Some s -> restore_state s | None -> Hashtbl.reset pending_vars);
+    Syntax.Diag.file := cm.cm_display;
+    pending cm;
+    let r = Fun.protect ~finally:(fun () -> Hashtbl.reset cycle_pending) f in
+    state := Some (save_state ());
+    r in
+  let rec phases () =
+    if List.exists (fun (_, steps, _, _) -> !steps <> []) runs then begin
+      List.iter (fun ((_, steps, _, _) as run) ->
+          match !steps with
+          | f :: rest -> steps := rest; in_member run f
+          | [] -> ()) runs;
+      phases ()
+    end in
+  phases ();
+  List.map (fun ((_, _, finish, _) as run) -> in_member run finish) runs
