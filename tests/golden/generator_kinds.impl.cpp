@@ -721,16 +721,12 @@ bool greeter::__snk_step(snakehead::str& out)
             state = -1;
             return snakehead::raised_out(this);
         }
-        a = snakehead::slot_as<decltype(a)>(sent);
-        sent = snakehead::none_value<decltype(sent)>();
+        if (!snakehead::take_sent<false>(a, sent, "Animal")) {
+            state = -1;
+            return snakehead::raised_out(this);
+        }
         while (true) {
-            if (a == nullptr) {
-                // L69: raise TypeError("sent nothing")
-                snakehead::raise(snakehead::exception_with<snakehead::TypeError>(snakehead::box(snakehead::str("sent nothing"))));
-                state = -1;
-                return snakehead::raised_out(this);
-            }
-            // L70: a = yield a.name + " says " + a.sound()
+            // L68: a = yield a.name + " says " + a.sound()
             tmp_1 = a->name + " says ";
             sound_1 = a->sound();
             if (snakehead::raised()) {
@@ -745,8 +741,10 @@ bool greeter::__snk_step(snakehead::str& out)
                 state = -1;
                 return snakehead::raised_out(this);
             }
-            a = snakehead::slot_as<decltype(a)>(sent);
-            sent = snakehead::none_value<decltype(sent)>();
+            if (!snakehead::take_sent<false>(a, sent, "Animal")) {
+                state = -1;
+                return snakehead::raised_out(this);
+            }
         }
     }
     state = -1;
@@ -801,7 +799,7 @@ bool dog_greeter::__snk_step(snakehead::str& out)
     case snakehead::running_state:
         return snakehead::detail::already_running();
     case 0:
-        // L75: yield from greeter()
+        // L73: yield from greeter()
         inner_1 = snakehead::make<::generator_kinds::greeter>();
     case 1:;
         inner_1->sent = snakehead::as_element<decltype(inner_1->sent)>(sent);
@@ -855,25 +853,25 @@ const snakehead::Descriptor dog_greeter::descriptor{"dog_greeter", nullptr, &dog
                                                     nullptr, 0, snakehead::Kind::Class, 0,
                                                     snakehead::object_offset_of<dog_greeter>};
 
-// L78: def main() -> None:
+// L76: def main() -> None:
 void main()
 {
-    static constexpr snakehead::Function fn_{"main", "generator_kinds.py", 78};
+    static constexpr snakehead::Function fn_{"main", "generator_kinds.py", 76};
     SNK_FRAME(void);
     SNK_ENTER();
     snakehead::Iterator<snakehead::Int>* g = snakehead::make<::generator_kinds::count>(2);
     std::variant<snakehead::Int, std::monostate> a = snakehead::next_or(g,
                                                                         std::variant<snakehead::Int,
                                                                         std::monostate>{std::in_place_index<1>});
-    SNK_CHECK(80);
+    SNK_CHECK(78);
     std::variant<snakehead::Int, std::monostate> b = snakehead::next_or(g,
                                                                         std::variant<snakehead::Int,
                                                                         std::monostate>{std::in_place_index<1>});
-    SNK_CHECK(81);
+    SNK_CHECK(79);
     std::variant<snakehead::Int, std::monostate> c = snakehead::next_or(g,
                                                                         std::variant<snakehead::Int,
                                                                         std::monostate>{std::in_place_index<1>});
-    SNK_CHECK(82);
+    SNK_CHECK(80);
     snakehead::print(union_text_(a), union_text_(b), union_text_(c));
     if (a.index() != 1) {
         snakehead::print("first", *std::get_if<0>(&a) + 1);
@@ -882,62 +880,62 @@ void main()
         snakehead::print("finished");
     }
     snakehead::Iterator<snakehead::str>* w = snakehead::make<::generator_kinds::words>();
-    // L89: print(next(w, 0), next(w, 0))
+    // L87: print(next(w, 0), next(w, 0))
     std::variant<snakehead::Int, snakehead::str> tmp_1 = snakehead::next_or(w,
                                                                             std::variant<snakehead::Int,
                                                                             snakehead::str>{std::in_place_index<0>, 0});
-    SNK_CHECK(89);
+    SNK_CHECK(87);
     std::variant<snakehead::Int, snakehead::str> tmp_2 = snakehead::next_or(w,
                                                                             std::variant<snakehead::Int,
                                                                             snakehead::str>{std::in_place_index<0>, 0});
-    SNK_CHECK(89);
+    SNK_CHECK(87);
     snakehead::print(union_text_(tmp_1), union_text_(tmp_2));
     Animal* an;
     ::generator_kinds::animals* animals_1 = snakehead::make<::generator_kinds::animals>();
     while (animals_1->__snk_next(an)) {
-        // L91: print(an.name, an.sound())
+        // L89: print(an.name, an.sound())
         snakehead::str tmp_3 = an->name;
         snakehead::str sound_1 = an->sound();
-        SNK_CHECK(91);
+        SNK_CHECK(89);
         snakehead::print(tmp_3, sound_1);
     }
-    SNK_CHECK(90);
+    SNK_CHECK(88);
     std::variant<snakehead::Int, snakehead::str> m;
     ::generator_kinds::mixed* mixed_1 = snakehead::make<::generator_kinds::mixed>();
     while (mixed_1->__snk_next(m)) {
         snakehead::print("mixed", union_text_(m));
     }
-    SNK_CHECK(92);
+    SNK_CHECK(90);
     std::variant<snakehead::Int, snakehead::str, std::monostate> v;
     ::generator_kinds::maybe* maybe_1 = snakehead::make<::generator_kinds::maybe>();
     while (maybe_1->__snk_next(v)) {
         snakehead::print("maybe", union_text_(v));
     }
-    SNK_CHECK(94);
+    SNK_CHECK(92);
     snakehead::Generator<snakehead::str, Dog*, snakehead::NoneType>* dg = snakehead::make<::generator_kinds::dog_greeter>();
-    // L97: print(next(dg))
+    // L95: print(next(dg))
     snakehead::str tmp_4 = snakehead::next_or_stop(dg);
-    SNK_CHECK(97);
+    SNK_CHECK(95);
     snakehead::print(tmp_4);
-    // L98: print(dg.send(Dog("rex")))
+    // L96: print(dg.send(Dog("rex")))
     Dog* dog_1 = snakehead::init(snakehead::make<Dog>(), "rex");
-    SNK_CHECK(98);
+    SNK_CHECK(96);
     snakehead::str tmp_5 = snakehead::send(dg, dog_1);
-    SNK_CHECK(98);
+    SNK_CHECK(96);
     snakehead::print(tmp_5);
-    // L99: print(dg.send(Dog("max")))
+    // L97: print(dg.send(Dog("max")))
     Dog* dog_2 = snakehead::init(snakehead::make<Dog>(), "max");
-    SNK_CHECK(99);
+    SNK_CHECK(97);
     snakehead::str tmp_6 = snakehead::send(dg, dog_2);
-    SNK_CHECK(99);
+    SNK_CHECK(97);
     snakehead::print(tmp_6);
     snakehead::Generator<Animal*, snakehead::NoneType, snakehead::NoneType>* wr = snakehead::make<::generator_kinds::wrapper>();
-    // L101: print(next(wr).name)
+    // L99: print(next(wr).name)
     Animal* tmp_7 = snakehead::next_or_stop(wr);
-    SNK_CHECK(101);
+    SNK_CHECK(99);
     snakehead::print(tmp_7->name);
     snakehead::close_by_hand(wr);
-    SNK_CHECK(102);
+    SNK_CHECK(100);
     snakehead::print("closed");
 }
 

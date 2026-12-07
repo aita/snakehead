@@ -304,7 +304,7 @@ struct greeter final : snakehead::Generator<snakehead::str, Animal*, snakehead::
     void trace_fields(snakehead::Tracer& t) const;
 };
 
-// L73: def dog_greeter() -> Generator[str, Dog, None]:
+// L71: def dog_greeter() -> Generator[str, Dog, None]:
 // A generator: a state machine on the heap; `state` says where next() resumes.
 struct dog_greeter final : snakehead::Generator<snakehead::str, Dog*, snakehead::NoneType> {
     static const snakehead::GcType gc_type;
@@ -327,7 +327,7 @@ struct dog_greeter final : snakehead::Generator<snakehead::str, Dog*, snakehead:
     void trace_fields(snakehead::Tracer& t) const;
 };
 
-// L78: def main() -> None:
+// L76: def main() -> None:
 void main();
 
 }  // namespace generator_kinds

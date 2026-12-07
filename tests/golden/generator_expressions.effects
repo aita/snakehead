@@ -1,14 +1,12 @@
-Box.__init__: not realtime: line 15 allocates a list
+Box.__init__: not realtime: line 13 allocates a list
 Shout.__init__: realtime
 Manager.__init__: realtime
 Manager.__enter__: realtime
 Manager.__exit__: realtime
-val: may raise TypeError; realtime
-text: may raise TypeError; realtime
-show: not realtime: line 51 allocates a str
-summer: may raise TypeError, IndexError; not realtime: line 54 is a generator, whose call allocates its frame
-inner: may raise TypeError; not realtime: line 87 is a generator, whose call allocates its frame
-outer: may raise TypeError; not realtime: line 92 is a generator, whose call allocates its frame
-with_raise: may raise TypeError; not realtime: line 100 is a generator, whose call allocates its frame
-calls: may raise TypeError; not realtime: line 109 is a generator, whose call allocates its frame
-main: may raise StopIteration, ValueError, TypeError, IndexError; not realtime: line 117 allocates a Box object (it escapes: passed to summer, which keeps it at line 119)
+show: not realtime: line 37 allocates a str
+summer: may raise TypeError, IndexError; not realtime: line 40 is a generator, whose call allocates its frame
+inner: may raise TypeError; not realtime: line 73 is a generator, whose call allocates its frame
+outer: may raise TypeError; not realtime: line 78 is a generator, whose call allocates its frame
+with_raise: may raise TypeError; not realtime: line 86 is a generator, whose call allocates its frame
+calls: may raise TypeError; not realtime: line 95 is a generator, whose call allocates its frame
+main: may raise StopIteration, ValueError, TypeError, IndexError; not realtime: line 103 allocates a Box object (it escapes: passed to summer, which keeps it at line 105)

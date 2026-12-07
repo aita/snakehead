@@ -373,12 +373,18 @@ and lstmt_ fx sx (s : stmt) : C.stmt list =
                    C.s (C.Return (Some (C.Id "true"))) ] in
       (* throw() and close() resume the generator with an exception pending *)
       let pending = [ { (check_stmt fx sx) with C.src = Some s.id } ] in
-      (* what send() passed: the yield's value, an S | None, taken (a later next() sends None) *)
+      (* what send() passed: the yield's value, an S, taken (the slot None again); where the
+         target cannot hold None and next() or send(None) resumed it, TypeError (take_sent) *)
       let take = if not g.shared.sends then []
-        else (match v with
-            | Some v -> [ C.s (C.ExprS (C.Bin ("=", C.Id (var_id v), C.Call (C.Id ("snakehead::slot_as<decltype(" ^ var_id v ^ ")>"), [ C.Id "sent" ])))) ]
-            | None -> [])
-             @ [ C.s (C.ExprS (C.Bin ("=", C.Id "sent", C.Call (C.Id "snakehead::none_value<decltype(sent)>", [])))) ] in
+        else match v with
+          | Some v ->
+            let holds = holds_none v.vty in
+            let call = C.Call (C.Id (Printf.sprintf "snakehead::take_sent<%b>" holds),
+                               [ C.Id (var_id v); C.Id "sent"; C.Id (c_string (ty_name v.vty)) ]) in
+            if holds then [ C.s (C.ExprS call) ]
+            else if fx.framed then [ C.s (C.Test (C.TRequire (call, s.sloc.line))) ]
+            else [ when_ (C.Un ("!", call)) (exit_stmt fx sx) ]
+          | None -> [ C.s (C.ExprS (C.Bin ("=", C.Id "sent", C.Call (C.Id "snakehead::none_value<decltype(sent)>", [])))) ] in
       comment () :: mark (pre @ body) @ [ C.s (C.Case (Printf.sprintf "case %d:;" k)) ] @ pending @ mark take)
   | YieldFrom (x, v) -> ldelegate fx sx s x v ~what:"inner"
   | Await (x, v) when (match x.ty with TCoro _ -> true | _ -> false) -> ldelegate fx sx s x v ~what:"awaited"

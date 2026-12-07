@@ -78,8 +78,15 @@ T none_value()
         return T{std::in_place_type<std::monostate>};
 }
 
+namespace detail {
+template <class T>
+inline constexpr bool holds_none_v = false;
+template <class... Ts>
+inline constexpr bool holds_none_v<std::variant<Ts...>> = (std::is_same_v<Ts, std::monostate> || ...);
+}  // namespace detail
+
 // A value of one of those types as another: what send() passed (an S) into the slot, the slot
-// into a local of the compiler's `S | None` (the same type but for a generic generator's).
+// into the yield's target (take_sent; the same type but for a generic generator's).
 template <class To, class From>
 To slot_as(const From& v)
 {
@@ -88,10 +95,14 @@ To slot_as(const From& v)
     } else if constexpr (detail::is_variant_v<From>) {
         return std::visit([](const auto& x) -> To {
             using X = std::decay_t<decltype(x)>;
-            if constexpr (std::is_same_v<X, std::monostate>)
-                return none_value<To>();
-            else
+            if constexpr (std::is_same_v<X, std::monostate>) {
+                if constexpr (std::is_same_v<To, NoneType> || std::is_pointer_v<To> || detail::holds_none_v<To>)
+                    return none_value<To>();
+                else
+                    return To{};   // (an S that cannot hold None: take_sent tested it first)
+            } else {
                 return slot_as<To>(x);
+            }
         }, v);
     } else if constexpr (std::is_pointer_v<From> && detail::is_variant_v<To>) {
         if (v == nullptr)
@@ -387,11 +398,6 @@ std::conditional_t<detail::is_variant_v<D> && !std::is_same_v<D, Y>, D, Y> next_
 namespace detail {
 
 template <class T>
-inline constexpr bool holds_none_v = false;
-template <class... Ts>
-inline constexpr bool holds_none_v<std::variant<Ts...>> = (std::is_same_v<Ts, std::monostate> || ...);
-
-template <class T>
 bool is_none_value(const T& v)
 {
     if constexpr (std::is_same_v<T, NoneType>)
@@ -404,7 +410,29 @@ bool is_none_value(const T& v)
         return false;
 }
 
+// The TypeError of a yield whose value must be an S that cannot hold None, resumed with None.
+SNAKEHEAD_RAISES SNAKEHEAD_COLD void sent_none(const char* type_name);
+
 }  // namespace detail
+
+// `x = yield v` where the generator resumes: x takes what send() passed, and the slot is None
+// again. The yield's type is the send type S (as mypy and ty type it); where S cannot hold None
+// (HoldsNone, the compiler's) and next(), a for loop or send(None) resumed it, this raises
+// TypeError and is false: here, at the resumption, where CPython fails later, at the first
+// operation the None does not support (SPEC.md 7.4).
+template <bool HoldsNone, class To, class Slot>
+SNAKEHEAD_INLINE bool take_sent(To& x, Slot& sent, [[maybe_unused]] const char* type_name)
+{
+    if constexpr (!HoldsNone) {
+        if (detail::is_none_value(sent)) [[unlikely]] {
+            detail::sent_none(type_name);
+            return false;
+        }
+    }
+    x = slot_as<To>(sent);
+    sent = none_value<Slot>();
+    return true;
+}
 
 // g.send(v): v becomes the value of the yield the generator is suspended at, and it runs to
 // its next yield. A generator that has not started takes only None (CPython's TypeError); a

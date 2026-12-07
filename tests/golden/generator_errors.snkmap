@@ -1,126 +1,124 @@
 snakehead-sourcemap 1
 file generator_errors.cppm generator_errors.py
 61 9 class Point:
-73 48 class Holder:
+73 45 class Holder:
 88 14 def echo() -> Generator[int, int, None]:
 111 20 def words() -> Generator[str, str, None]:
-134 34 def points() -> Generator[int, Point, None]:
-157 41 def either() -> Generator[int, int | str, None]:
-180 56 def selfish() -> Generator[int, int, None]:
-204 85 def stubborn() -> Generator[int, None, None]:
+134 31 def points() -> Generator[int, Point, None]:
+157 38 def either() -> Generator[int, int | str, None]:
+180 53 def selfish() -> Generator[int, int, None]:
+204 82 def stubborn() -> Generator[int, None, None]:
 file generator_errors.impl.cpp generator_errors.py
 26 10 def __init__(self, x: int) -> None:
 31 11 self.x = x
-47 49 def __init__(self) -> None:
-52 50 self.g: Generator[int, int, None] | None = None
+47 46 def __init__(self) -> None:
+52 47 self.g: Generator[int, int, None] | None = None
 78 15 while True:
 80 16 x = yield 1
-90 17 print("echo got", x)
-144 21 w = yield "first"
-154 22 print("words got", w)
-156 23 w = yield "second"
-166 24 print("words got", w)
-219 35 p = yield 0
-229 36 show(p)
-235 37 p = yield 1
-245 38 show(p)
-302 42 v = yield 0
-312 43 print("either got", v)
-314 44 v = yield 1
-324 45 print("either got", v)
-376 57 g = holder.g
-377 58 if g is not None:
-378 59 try:
-380 60 next(g)
-385 62 print("next:", e)
-388 64 print("next: stopped")
-390 59 try:
-394 65 try:
-396 66 g.send(1)
-401 68 print("send:", e)
-404 70 print("send: stopped")
-406 65 try:
-410 71 try:
-412 72 g.throw(KeyError("k"))
-418 74 print("throw:", e)
-421 76 print("throw: other")
-423 71 try:
-427 77 try:
-429 78 g.close()
-434 80 print("close:", e)
-436 77 try:
-442 81 yield 1
-452 82 yield 2
-510 89 yield n
-532 86 n = 0
-533 87 while n < 3:
-536 88 try:
-544 91 print("ignoring GeneratorExit")
-546 88 try:
-550 92 n += 1
-604 27 def show(p: Point | None) -> None:
-609 28 if p is None:
-610 29 print("points got None")
-612 31 print("points got", p.x)
-617 95 def main() -> None:
-622 96 g = echo()
-623 97 try:
-626 98 g.send(5)
-630 100 print("TypeError:", e)
-632 97 try:
-633 101 g2 = echo()
-635 102 print(next(g2))
-639 103 print(next(g2))
-643 104 print(g2.send(7))
-646 105 g2.close()
-648 107 w = words()
-650 108 print(next(w))
-654 109 print(next(w))
-657 110 try:
-660 111 w.send("third")
-664 113 print("words done")
-666 110 try:
-667 115 p = points()
-669 116 print(next(p))
-673 117 print(next(p))
-676 118 try:
-680 119 p.send(Point(5))
-686 121 print("points done")
-688 118 try:
-689 123 ei = either()
-691 124 print(next(ei))
-695 125 print(next(ei))
-698 126 try:
-701 127 ei.send("s")
-706 129 print("either done")
-708 126 try:
-709 131 s = selfish()
-710 132 holder.g = s
-712 133 print(next(s))
-716 134 print(next(s))
-719 135 try:
-722 136 next(s)
-726 138 print("selfish done")
-728 135 try:
-729 140 st = stubborn()
-731 141 print(next(st))
-734 142 try:
-737 143 st.close()
-741 145 print("RuntimeError:", err)
-743 142 try:
-745 146 print("still running:", next(st))
-748 147 try:
-751 148 next(st)
-755 150 print("stubborn done")
-757 147 try:
-758 152 fresh = echo()
-759 153 try:
-762 154 fresh.throw(KeyError("thrown"))
-767 156 print("KeyError:", k)
-769 153 try:
-770 157 try:
-773 158 next(fresh)
-777 160 print("fresh done")
-779 157 try:
-783 53 holder = Holder()
-815 95 def main() -> None:
+92 17 print("echo got", x)
+146 21 w = yield "first"
+158 22 print("words got", w)
+160 23 w = yield "second"
+172 24 print("words got", w)
+225 32 p = yield 0
+237 33 show(p)
+243 34 p = yield 1
+255 35 show(p)
+312 39 v = yield 0
+324 40 print("either got", v)
+326 41 v = yield 1
+338 42 print("either got", v)
+390 54 g = holder.g
+391 55 if g is not None:
+392 56 try:
+394 57 next(g)
+399 59 print("next:", e)
+402 61 print("next: stopped")
+404 56 try:
+408 62 try:
+410 63 g.send(1)
+415 65 print("send:", e)
+418 67 print("send: stopped")
+420 62 try:
+424 68 try:
+426 69 g.throw(KeyError("k"))
+432 71 print("throw:", e)
+435 73 print("throw: other")
+437 68 try:
+441 74 try:
+443 75 g.close()
+448 77 print("close:", e)
+450 74 try:
+456 78 yield 1
+466 79 yield 2
+524 86 yield n
+546 83 n = 0
+547 84 while n < 3:
+550 85 try:
+558 88 print("ignoring GeneratorExit")
+560 85 try:
+564 89 n += 1
+618 27 def show(p: Point) -> None:
+623 28 print("points got", p.x)
+627 92 def main() -> None:
+632 93 g = echo()
+633 94 try:
+636 95 g.send(5)
+640 97 print("TypeError:", e)
+642 94 try:
+643 98 g2 = echo()
+645 99 print(next(g2))
+649 100 print(g2.send(6))
+653 101 print(g2.send(7))
+656 102 g2.close()
+658 104 w = words()
+660 105 print(next(w))
+664 106 print(w.send("one"))
+667 107 try:
+670 108 w.send("third")
+674 110 print("words done")
+676 107 try:
+677 112 p = points()
+679 113 print(next(p))
+683 114 print(p.send(Point(4)))
+688 115 try:
+692 116 p.send(Point(5))
+698 118 print("points done")
+700 115 try:
+701 120 ei = either()
+703 121 print(next(ei))
+707 122 print(ei.send(3))
+711 123 try:
+714 124 ei.send("s")
+719 126 print("either done")
+721 123 try:
+722 128 s = selfish()
+723 129 holder.g = s
+725 130 print(next(s))
+729 131 print(next(s))
+732 132 try:
+735 133 next(s)
+739 135 print("selfish done")
+741 132 try:
+742 137 st = stubborn()
+744 138 print(next(st))
+747 139 try:
+750 140 st.close()
+754 142 print("RuntimeError:", err)
+756 139 try:
+758 143 print("still running:", next(st))
+761 144 try:
+764 145 next(st)
+768 147 print("stubborn done")
+770 144 try:
+771 149 fresh = echo()
+772 150 try:
+775 151 fresh.throw(KeyError("thrown"))
+780 153 print("KeyError:", k)
+782 150 try:
+783 154 try:
+786 155 next(fresh)
+790 157 print("fresh done")
+792 154 try:
+796 50 holder = Holder()
+828 92 def main() -> None:

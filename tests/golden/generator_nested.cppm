@@ -11,7 +11,6 @@
 module;
 
 #include <cstdint>
-#include <variant>
 #include "snakehead/check.hpp"
 
 export module generator_nested;
@@ -152,7 +151,7 @@ struct avg_gen final : snakehead::Generator<double, double, snakehead::NoneType>
     double scale;
     double total;
     snakehead::Int n;
-    std::variant<double, std::monostate> x;
+    double x;
 
     explicit avg_gen(double scale);
 
@@ -240,7 +239,7 @@ struct avg_closure_61_4 {
 // L58: def averages() -> None:
 void averages();
 
-// L77: def main() -> None:
+// L75: def main() -> None:
 void main();
 
 }  // namespace generator_nested

@@ -5931,15 +5931,14 @@ and check_suspend fs loc (v : A.expr) (target : (A.loc * string * ty option) opt
         | None when t = TNone -> mk None_ TNone v.loc
         | None -> error v.loc "a bare yield in a generator of %s: yield a value" (ty_name t)
         | Some y -> expect_ty y.loc ~target:t (check_expr fs ~expected:t y) in
+      (* the send type S, as mypy and ty type the yield: None for an
+         Iterator[Y] or Iterable[Y], whose send() is not reachable; a resumption with None where
+         S cannot hold it is a TypeError at run time (snakehead::take_sent, SPEC.md 7.4) *)
       let sent = match fs.ret with TGen (_, s, _) -> s | _ -> TNone in
       if target <> None && sent = TNone then
-        error v.loc "this yield's value is what send() passes: annotate the generator Generator[Y, S, R]";
-      (* what send() passed, or None where next() resumed it (SPEC.md 7.4): S | None, narrowed
-         before use *)
-      let got = if target = None then sent else match sent with
-        | TFixed _ -> error v.loc "x = yield v in a generator sent a fixed-width type is not supported yet (its value may be None, and a fixed-width type | None is not supported yet)"
-        | _ -> union_ty v.loc [ (v.loc, sent); (v.loc, TNone) ] in
-      one (Yield (x, bind got)))
+        error v.loc "this yield's value is None (the send type of %s, as mypy and ty type it), and a local that holds only None is not supported: annotate the generator Generator[Y, S, R] to be sent values, or yield as a statement"
+          (match fs.ret with TGen _ -> "Generator[Y, None, R]" | _ -> "an Iterator[Y]");
+      one (Yield (x, bind sent)))
   | A.YieldFrom g -> (
     if coroutine then error v.loc "yield from in an async def is not supported: await the coroutine";
     match fs.gen_elt with

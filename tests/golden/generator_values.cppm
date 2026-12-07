@@ -14,7 +14,6 @@ module;
 
 #include <cstdint>
 #include <utility>
-#include <variant>
 #include "snakehead/check.hpp"
 
 export module generator_values;
@@ -109,7 +108,7 @@ struct averager final : snakehead::Generator<double, double, snakehead::Int> {
     double total;
     snakehead::Int n;
     double avg;
-    std::variant<double, std::monostate> x;
+    double x;
 
     averager();
 

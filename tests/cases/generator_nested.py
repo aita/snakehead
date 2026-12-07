@@ -63,8 +63,6 @@ def averages() -> None:
         n = 0
         while True:
             x = yield total / n * scale if n > 0 else 0.0
-            if x is None:
-                raise TypeError("sent nothing")
             total += x
             n += 1
 

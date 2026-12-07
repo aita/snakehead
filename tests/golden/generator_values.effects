@@ -1,9 +1,9 @@
 Stop.__init__: realtime
 count: not realtime: line 16 is a generator, whose call allocates its frame
-averager: may raise ZeroDivisionError; not realtime: line 21 is a generator, whose call allocates its frame
+averager: may raise TypeError, ZeroDivisionError; not realtime: line 21 is a generator, whose call allocates its frame
 guarded: not realtime: line 35 is a generator, whose call allocates its frame
 stubborn: may raise GeneratorExit; not realtime: line 46 is a generator, whose call allocates its frame
-delegating: may raise ZeroDivisionError; not realtime: line 55 is a generator, whose call allocates its frame
+delegating: may raise TypeError, ZeroDivisionError; not realtime: line 55 is a generator, whose call allocates its frame
 inner_catch: not realtime: line 61 is a generator, whose call allocates its frame
 outer_catch: not realtime: line 69 is a generator, whose call allocates its frame
 outer_close: may raise GeneratorExit; not realtime: line 74 is a generator, whose call allocates its frame
@@ -17,8 +17,8 @@ Shape.corners: not realtime: line 120 creates a generator, which allocates its f
 Square.corners: not realtime: line 125 creates a generator, which allocates its frame
 fib: not realtime: line 130 is a generator, whose call allocates its frame
 squares: not realtime: line 138 is a generator, whose call allocates its frame
-main: may raise ZeroDivisionError, GeneratorExit, ValueError, StopIteration, TypeError, Stop, RuntimeError; not realtime: line 145 creates a generator, which allocates its frame
-Tree_walk: may raise ZeroDivisionError, GeneratorExit, ValueError; not realtime: line 107 is a generator, whose call allocates its frame
-Tree_lines: may raise ZeroDivisionError, GeneratorExit, ValueError; not realtime: line 112 is a generator, whose call allocates its frame
+main: may raise TypeError, ZeroDivisionError, GeneratorExit, ValueError, StopIteration, Stop, RuntimeError; not realtime: line 145 creates a generator, which allocates its frame
+Tree_walk: may raise TypeError, ZeroDivisionError, GeneratorExit, ValueError; not realtime: line 107 is a generator, whose call allocates its frame
+Tree_lines: may raise TypeError, ZeroDivisionError, GeneratorExit, ValueError; not realtime: line 112 is a generator, whose call allocates its frame
 Shape_corners: not realtime: line 120 is a generator, whose call allocates its frame
 Square_corners: not realtime: line 125 is a generator, whose call allocates its frame

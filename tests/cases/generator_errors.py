@@ -1,8 +1,8 @@
 """The errors of a generator's operations are exceptions (SPEC.md 4.3, 7.4): send() of a value
 to a generator that has not started (TypeError), resuming one that is running by next(),
 send(), throw() or close() (ValueError), a close() answered by a yield (RuntimeError, the
-generator still suspended at that yield, as in CPython), throw() into one that has not started;
-and what `x = yield v` gives when next() resumed it: None, whatever the send type."""
+generator still suspended at that yield, as in CPython), throw() into one that has not started.
+What a yield gives when next() resumed it: generator_send_type.py."""
 from collections.abc import Generator
 
 
@@ -24,11 +24,8 @@ def words() -> Generator[str, str, None]:
     print("words got", w)
 
 
-def show(p: Point | None) -> None:
-    if p is None:
-        print("points got None")
-    else:
-        print("points got", p.x)
+def show(p: Point) -> None:
+    print("points got", p.x)
 
 
 def points() -> Generator[int, Point, None]:
@@ -100,13 +97,13 @@ def main() -> None:
         print("TypeError:", e)
     g2 = echo()
     print(next(g2))
-    print(next(g2))
+    print(g2.send(6))
     print(g2.send(7))
     g2.close()
 
     w = words()
     print(next(w))
-    print(next(w))
+    print(w.send("one"))
     try:
         w.send("third")
     except StopIteration:
@@ -114,7 +111,7 @@ def main() -> None:
 
     p = points()
     print(next(p))
-    print(next(p))
+    print(p.send(Point(4)))
     try:
         p.send(Point(5))
     except StopIteration:
@@ -122,7 +119,7 @@ def main() -> None:
 
     ei = either()
     print(next(ei))
-    print(next(ei))
+    print(ei.send(3))
     try:
         ei.send("s")
     except StopIteration:

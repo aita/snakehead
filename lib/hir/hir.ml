@@ -694,6 +694,13 @@ let attr_subclasses ~own (c : cls) a =
    one program (the names hold the parameter's, so they never meet). *)
 let protocol_tvars : (string, cls) Hashtbl.t = Hashtbl.create 8
 
+(* A type None is a value of (a type parameter or Any may be None too): `x = yield v` whose x
+   cannot hold None raises TypeError where next() or send(None) resumed it (SPEC.md 7.4). *)
+let holds_none = function
+  | TNone | TOptional _ | TAny | TVar _ -> true
+  | TUnion ts -> List.mem TNone ts
+  | _ -> false
+
 let rec ty_name = function
   | TInt -> "int"
   | TFloat -> "float"

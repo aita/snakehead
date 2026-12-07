@@ -3502,10 +3502,11 @@ handling of the above exception, another exception occurred:", then the second (
 - The report of an exception ignored while a loop closes a generator (CPython's
   "Exception ignored while closing generator") gives no address, and for a generator that
   ignored GeneratorExit no line (`tests/expect/generators/ignored_generator_exit.py`).
-- `x = yield v` (and a yield inside a larger expression) gives an `S | None`, which is narrowed
-  before an `S` is needed: where CPython would go on with the None and fail later (`total +=
-  (yield 1) * 2` resumed by `next()`), the program is rejected at compile time
-  (`tests/rejects/generator_sent_may_be_none.py`; C3).
+- A yield's value is the send type `S` (as mypy and ty): resumed with
+  None where `S` cannot hold it (`next()`, a for loop, `send(None)`), it raises TypeError where
+  the generator resumes ("a yield whose value is a int (the generator's send type) was resumed
+  with None, ..."), where CPython goes on with the None and fails at the first operation that
+  does not support it (SPEC.md 8.1 item 17; `tests/cases/generator_send_type.py`).
 - Reflection (section 6; Reflection): where the member table cannot prove CPython's
   answer, a computed name faults (a class that is not closed, a field that may not be set yet, a
   method's bound method, an InitVar's class default, a dunder name, `setattr` of an unknown name
@@ -3598,10 +3599,12 @@ left running, which no one can see, and `close_generator` skips it.
   `close()` answered by a yield RuntimeError("generator ignored GeneratorExit"), the generator
   left suspended at that yield (a later `next()` resumes it), as in CPython.
 - **`x = yield v`** takes what `send()` passed (`sent`, then set to None, so a later `next()`
-  sends None): `x` is an `S | None` (`snakehead::sent_slot_t<S>`, the compiler's spelling of
-  the union; SPEC.md 7.4), narrowed before an `S` is needed; `x: S = yield v` is rejected. A
-  generator sent a fixed-width type rejects `x = yield v` (a fixed-width type | None is not
-  supported yet). A bare `yield` in a generator of None.
+  sends None): `x` is an `S` (SPEC.md 7.4, as mypy and ty), taken by
+  `snakehead::take_sent<holds_none>(x, sent, "S")`: where `x`'s type cannot hold None
+  (`Hir.holds_none`) and the slot (`sent_slot_t<S>`, an `S | None`) is None, it raises
+  TypeError and the machine leaves with it (Effects puts TypeError in the raise set). In an
+  `Iterator[Y]` the value is None, and a local that holds only None is rejected. A bare `yield`
+  in a generator of None.
 - **A suspension inside a larger expression** (`total += yield n`, `f(self.a, await g())`,
   `if (yield 1) > 5:`) is rewritten right after parsing (`lib/syntax/suspend.ml`) into a
   statement before it, `sent_1 = yield n` (`returned_k` for yield from, `awaited_k` for
@@ -4334,8 +4337,10 @@ is narrowed), and OSError's `[Errno n]` text.
   generator's raise set. The compile error is kept only where the body shows the escape (a
   `next()` or `send()` of its own outside every try that catches it). The `StopIteration` object
   is still made only where code can observe it (rule 2 of "Tasks, jobs and asyncio").
-- *Values.* `x = yield v` is an `S | None` and the field `sent` too (`sent_slot_t<S>`), None
-  until `send()` sets it and after the yield takes it; `NothingSent<S>` is gone. `send()`'s
+- *Values.* The field `sent` is an `S | None` (`sent_slot_t<S>`), None until `send()` sets it
+  and after the yield takes it; `NothingSent<S>` is gone. (`x = yield v` was an `S | None`
+  here; since the decision it is an `S`, `take_sent` raising TypeError for a
+  None the target cannot hold.) `send()`'s
   TypeError, the ValueError of a running generator and `close()`'s RuntimeError are raised in
   the returning form, not faults.
 - Not done: a user class's `__next__` (and `__iter__`) is not called by `next()` or `for` yet

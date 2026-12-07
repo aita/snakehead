@@ -7,8 +7,8 @@
 // The errors of a generator's operations are exceptions (SPEC.md 4.3, 7.4): send() of a value
 // to a generator that has not started (TypeError), resuming one that is running by next(),
 // send(), throw() or close() (ValueError), a close() answered by a yield (RuntimeError, the
-// generator still suspended at that yield, as in CPython), throw() into one that has not started;
-// and what `x = yield v` gives when next() resumed it: None, whatever the send type.
+// generator still suspended at that yield, as in CPython), throw() into one that has not started.
+// What a yield gives when next() resumed it: generator_send_type.py.
 module;
 
 #include <string>
@@ -69,13 +69,13 @@ struct Point : snakehead::Object {
     void trace_fields(snakehead::Tracer& t) const;
 };
 
-// L48: class Holder:
+// L45: class Holder:
 struct Holder : snakehead::Object {
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
     snakehead::Generator<snakehead::Int, snakehead::Int, snakehead::NoneType>* g{};
 
-    // L49: def __init__(self) -> None:
+    // L46: def __init__(self) -> None:
     void init_();
 
     void trace_fields(snakehead::Tracer& t) const;
@@ -90,7 +90,7 @@ struct echo final : snakehead::Generator<snakehead::Int, snakehead::Int, snakehe
     static const snakehead::Descriptor descriptor;
     static constexpr bool handles_exc = false;
     static constexpr bool holds_exc = false;
-    std::variant<snakehead::Int, std::monostate> x;
+    snakehead::Int x;
 
     echo();
 
@@ -113,7 +113,7 @@ struct words final : snakehead::Generator<snakehead::str, snakehead::str, snakeh
     static const snakehead::Descriptor descriptor;
     static constexpr bool handles_exc = false;
     static constexpr bool holds_exc = false;
-    std::variant<snakehead::str, std::monostate> w;
+    snakehead::str w;
 
     words();
 
@@ -129,7 +129,7 @@ struct words final : snakehead::Generator<snakehead::str, snakehead::str, snakeh
     void trace_fields(snakehead::Tracer& t) const;
 };
 
-// L34: def points() -> Generator[int, Point, None]:
+// L31: def points() -> Generator[int, Point, None]:
 // A generator: a state machine on the heap; `state` says where next() resumes.
 struct points final : snakehead::Generator<snakehead::Int, Point*, snakehead::NoneType> {
     static const snakehead::GcType gc_type;
@@ -152,14 +152,14 @@ struct points final : snakehead::Generator<snakehead::Int, Point*, snakehead::No
     void trace_fields(snakehead::Tracer& t) const;
 };
 
-// L41: def either() -> Generator[int, int | str, None]:
+// L38: def either() -> Generator[int, int | str, None]:
 // A generator: a state machine on the heap; `state` says where next() resumes.
 struct either final : snakehead::Generator<snakehead::Int, std::variant<snakehead::Int, snakehead::str>, snakehead::NoneType> {
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
     static constexpr bool handles_exc = false;
     static constexpr bool holds_exc = false;
-    std::variant<snakehead::Int, snakehead::str, std::monostate> v;
+    std::variant<snakehead::Int, snakehead::str> v;
 
     either();
 
@@ -175,7 +175,7 @@ struct either final : snakehead::Generator<snakehead::Int, std::variant<snakehea
     void trace_fields(snakehead::Tracer& t) const;
 };
 
-// L56: def selfish() -> Generator[int, int, None]:
+// L53: def selfish() -> Generator[int, int, None]:
 // A generator: a state machine on the heap; `state` says where next() resumes.
 struct selfish final : snakehead::Generator<snakehead::Int, snakehead::Int, snakehead::NoneType> {
     static const snakehead::GcType gc_type;
@@ -199,7 +199,7 @@ struct selfish final : snakehead::Generator<snakehead::Int, snakehead::Int, snak
     void trace_fields(snakehead::Tracer& t) const;
 };
 
-// L85: def stubborn() -> Generator[int, None, None]:
+// L82: def stubborn() -> Generator[int, None, None]:
 // A generator: a state machine on the heap; `state` says where next() resumes.
 struct stubborn final : snakehead::Generator<snakehead::Int, snakehead::NoneType, snakehead::NoneType> {
     static const snakehead::GcType gc_type;
@@ -213,7 +213,7 @@ struct stubborn final : snakehead::Generator<snakehead::Int, snakehead::NoneType
 
     stubborn();
 
-    // L88: try (except): the body, to its next yield (false when it ends)
+    // L85: try (except): the body, to its next yield (false when it ends)
     bool body_1(snakehead::Int& out);
 
     // The machine: runs to the next yield (true) or to the end (false).
@@ -231,10 +231,10 @@ struct stubborn final : snakehead::Generator<snakehead::Int, snakehead::NoneType
     void trace_fields(snakehead::Tracer& t) const;
 };
 
-// L27: def show(p: Point | None) -> None:
+// L27: def show(p: Point) -> None:
 void show(Point* p);
 
-// L95: def main() -> None:
+// L92: def main() -> None:
 void main();
 
 // The module variables that hold references: roots of the collector.
@@ -249,7 +249,7 @@ void __snk_top();
 // The module's initialisation (generator_errors.py's top): it runs once, at the first import of the module (again after one that raised).
 void __snk_init();
 
-// L95: def main() -> None:
+// L92: def main() -> None:
 void __snk_start();
 
 }  // namespace generator_errors

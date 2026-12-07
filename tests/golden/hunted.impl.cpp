@@ -242,8 +242,7 @@ bool accumulate::__snk_step(snakehead::Int& out)
                 state = -1;
                 return snakehead::raised_out(this);
             }
-            x = snakehead::slot_as<decltype(x)>(sent);
-            sent = snakehead::none_value<decltype(sent)>();
+            snakehead::take_sent<true>(x, sent, "int | None");
             if (x.index() == 1) {
                 total = 0;
             } else {

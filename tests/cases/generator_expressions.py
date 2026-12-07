@@ -2,9 +2,7 @@
 list or a dict, in an f-string, an augmented assignment to a local, a field and an item (the
 target read before the generator suspends), a field assignment, a return, an if and a while
 condition, a for loop's iterable, a with item, a raise; and what Python evaluates before the
-suspension (a field another caller changes while the generator waits) read before it. What a
-yield gives is an `S | None` (None when next() resumes it): val() and text() narrow it where an
-`S` is needed."""
+suspension (a field another caller changes while the generator waits) read before it."""
 from collections.abc import Generator
 from types import TracebackType
 
@@ -35,18 +33,6 @@ class Manager:
         print("exit", self.name)
 
 
-def val(x: int | None) -> int:
-    if x is None:
-        raise TypeError("sent nothing")
-    return x
-
-
-def text(x: str | None) -> str:
-    if x is None:
-        raise TypeError("sent nothing")
-    return x
-
-
 def show(a: int, b: int, c: int) -> str:
     return f"show({a}, {b}, {c})"
 
@@ -54,24 +40,24 @@ def show(a: int, b: int, c: int) -> str:
 def summer(box: Box) -> Generator[int, int, int]:
     total = 0
     # an operand and an augmented assignment to a local
-    total += val((yield 1)) * 2
+    total += (yield 1) * 2
     print("total", total)
     # the field is read before the yield: the caller changes it while it waits
-    s = show(box.n, val((yield 2)), box.n)
+    s = show(box.n, (yield 2), box.n)
     print(s)
     # a list, a dict and an f-string
-    xs = [box.n, val((yield 3)), 10]
-    d = {"a": val((yield 4)), "b": box.n}
+    xs = [box.n, (yield 3), 10]
+    d = {"a": (yield 4), "b": box.n}
     print(xs, d, f"got {(yield 5)} with {box.label}")
     # an augmented assignment to a field and to an item: read before the yield
-    box.n += val((yield 6))
-    box.items[0] += val((yield 7))
+    box.n += yield 6
+    box.items[0] += yield 7
     print("box", box.n, box.items)
     # an assignment to a field
     box.label = f"label{(yield 8)}"
     print(box.label)
     # a condition
-    if val((yield 9)) > 5:
+    if (yield 9) > 5:
         print("big")
     else:
         print("small")
@@ -79,14 +65,14 @@ def summer(box: Box) -> Generator[int, int, int]:
     while (yield 10) != 0:
         print("again")
     # a for loop's iterable
-    for v in range(val((yield 11))):
+    for v in range((yield 11)):
         print("v", v)
-    return total + val((yield 12))
+    return total + (yield 12)
 
 
 def inner(n: int) -> Generator[int, int, int]:
     got = yield n
-    return val(got) * 10
+    return got * 10
 
 
 def outer() -> Generator[int, int, str]:
@@ -98,17 +84,17 @@ def outer() -> Generator[int, int, str]:
 
 
 def with_raise() -> Generator[str, str, None]:
-    with Manager(text((yield "name"))) as m:
+    with Manager((yield "name")) as m:
         print("in", m)
     try:
-        raise Shout(text((yield "text")))
+        raise Shout((yield "text"))
     except Shout as e:
         print("caught", e.text)
 
 
 def calls(box: Box) -> Generator[int, int, None]:
     # a method of a field: the receiver read before the yield
-    box.items.append(val((yield 1)))
+    box.items.append((yield 1))
     print(box.items)
     print(len([(yield 2), (yield 3)]))
 

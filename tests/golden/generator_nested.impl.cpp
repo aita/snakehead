@@ -11,7 +11,6 @@
 module;
 
 #include <cstdint>
-#include <variant>
 #include "snakehead/check.hpp"
 
 module generator_nested;
@@ -376,15 +375,11 @@ bool avg_gen::__snk_step(double& out)
                 state = -1;
                 return snakehead::raised_out(this);
             }
-            x = snakehead::slot_as<decltype(x)>(sent);
-            sent = snakehead::none_value<decltype(sent)>();
-            if (x.index() == 1) {
-                // L67: raise TypeError("sent nothing")
-                snakehead::raise(snakehead::exception_with<snakehead::TypeError>(snakehead::box(snakehead::str("sent nothing"))));
+            if (!snakehead::take_sent<false>(x, sent, "float")) {
                 state = -1;
                 return snakehead::raised_out(this);
             }
-            total += *std::get_if<0>(&x);
+            total += x;
             n += 1;
         }
     }
@@ -626,44 +621,44 @@ void averages()
     SNK_ENTER();
     double scale = 2.0;
     snakehead::fn<snakehead::Generator<double, double, snakehead::NoneType>*()> avg = avg_closure_61_4{scale};
-    // L71: g = avg()
+    // L69: g = avg()
     snakehead::Generator<double, double, snakehead::NoneType>* result_1 = avg();
-    SNK_CHECK(71);
+    SNK_CHECK(69);
     snakehead::Generator<double, double, snakehead::NoneType>* g = result_1;
-    // L72: print(next(g))
+    // L70: print(next(g))
     double tmp_1 = snakehead::next_or_stop(g);
-    SNK_CHECK(72);
+    SNK_CHECK(70);
     snakehead::print(tmp_1);
-    // L73: print(g.send(1.0))
+    // L71: print(g.send(1.0))
     double tmp_2 = snakehead::send(g, 1.0);
-    SNK_CHECK(73);
+    SNK_CHECK(71);
     snakehead::print(tmp_2);
-    // L74: print(g.send(3.0))
+    // L72: print(g.send(3.0))
     double tmp_3 = snakehead::send(g, 3.0);
-    SNK_CHECK(74);
+    SNK_CHECK(72);
     snakehead::print(tmp_3);
 }
 
-// L77: def main() -> None:
+// L75: def main() -> None:
 void main()
 {
-    static constexpr snakehead::Function fn_{"main", "generator_nested.py", 77};
+    static constexpr snakehead::Function fn_{"main", "generator_nested.py", 75};
     SNK_FRAME(void);
     SNK_ENTER();
-    // L78: print(scaled([1, 2, 3], 2))
+    // L76: print(scaled([1, 2, 3], 2))
     snakehead::list<snakehead::Int> scaled_1 = ::generator_nested::scaled(snakehead::list<snakehead::Int>{1, 2, 3},
                                                                           2);
-    SNK_CHECK(78);
+    SNK_CHECK(76);
     snakehead::print(scaled_1);
     ::generator_nested::first_two(snakehead::list<snakehead::str>{"a", "b", "c"});
-    SNK_CHECK(79);
+    SNK_CHECK(77);
     snakehead::fn<snakehead::Iterator<snakehead::Int>*(snakehead::Int)> c = ::generator_nested::make_counter(10);
-    SNK_CHECK(80);
+    SNK_CHECK(78);
     snakehead::Int v;
-    // L81: for v in c(3):
+    // L79: for v in c(3):
     //          print("count", v)
     snakehead::Iterator<snakehead::Int>* result_1 = c(snakehead::Int(3));
-    SNK_CHECK(81);
+    SNK_CHECK(79);
     snakehead::Iterator<snakehead::Int>* generator_1 = result_1;
     snakehead::try_(
         [&] {
@@ -674,11 +669,11 @@ void main()
         snakehead::finally([&] {
             snakehead::close_generator(generator_1);
         }));
-    SNK_CHECK(81);
+    SNK_CHECK(79);
     ::generator_nested::outer(snakehead::list<snakehead::str>{"x", "y"});
-    SNK_CHECK(83);
+    SNK_CHECK(81);
     ::generator_nested::averages();
-    SNK_CHECK(84);
+    SNK_CHECK(82);
 }
 
 }  // namespace generator_nested

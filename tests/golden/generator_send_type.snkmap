@@ -1,0 +1,51 @@
+snakehead-sourcemap 1
+file generator_send_type.cppm generator_send_type.py
+24 8 def running_total() -> Generator[int, int, None]:
+48 15 def adder() -> Generator[int, int, None]:
+72 21 def maybe() -> Generator[str, str | None, None]:
+95 30 def plain() -> Iterator[int]:
+file generator_send_type.impl.cpp generator_send_type.py
+33 9 total = 0
+34 10 while True:
+36 11 x = yield total
+48 12 total += x
+104 16 t = 0
+105 17 while True:
+107 18 t += yield t
+173 22 while True:
+175 23 x = yield "ready"
+184 24 if x is None:
+185 25 print("got None")
+187 27 print("got", x)
+242 31 yield 1
+251 32 yield 2
+299 35 def main() -> None:
+304 36 g = running_total()
+306 37 print(next(g))
+310 38 print(g.send(3), g.send(4))
+315 39 try:
+318 40 next(g)
+322 42 print("TypeError from next()")
+324 39 try:
+325 44 a = adder()
+327 45 print(next(a))
+331 46 print(a.send(5), a.send(6))
+336 47 try:
+339 48 next(a)
+343 50 print("TypeError from next() in t += yield t")
+345 47 try:
+347 52 try:
+350 53 for v in running_total():
+352 54 print("loop", v)
+354 53 for v in running_total():
+357 56 print("TypeError from a for loop")
+359 52 try:
+360 58 m = maybe()
+362 59 print(next(m))
+366 60 print(m.send("a"))
+371 61 print(next(m))
+375 62 print(m.send(None))
+379 64 for v in plain():
+381 65 print("value", v)
+383 64 for v in plain():
+387 68 main()

@@ -654,6 +654,15 @@ void raise_recursion() { raise_kind(FaultKind::RecursionError, "maximum recursio
 // (generators.hpp)
 void detail::already_executing() { raise_text<ValueError>("generator already executing"); }
 
+void detail::sent_none(const char* type_name)
+{
+    char text[200];
+    std::snprintf(text, sizeof text,
+                  "a yield whose value is a %s (the generator's send type) was resumed with None, by next(), a for loop or send(None)",
+                  type_name);
+    raise_text<TypeError>(text);
+}
+
 void detail::stop_iteration_left(bool coroutine)
 {
     Context& c = ctx();

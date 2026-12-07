@@ -14,7 +14,6 @@ module;
 
 #include <cstdint>
 #include <utility>
-#include <variant>
 #include "snakehead/check.hpp"
 
 module generator_values;
@@ -170,12 +169,14 @@ bool averager::__snk_step(double& out)
                 state = -1;
                 return snakehead::raised_out(this);
             }
-            x = snakehead::slot_as<decltype(x)>(sent);
-            sent = snakehead::none_value<decltype(sent)>();
-            if (x.index() == 1 || *std::get_if<0>(&x) < 0) {
+            if (!snakehead::take_sent<false>(x, sent, "float")) {
+                state = -1;
+                return snakehead::raised_out(this);
+            }
+            if (x < 0) {
                 break;
             }
-            total += *std::get_if<0>(&x);
+            total += x;
             n += 1;
             avg = snakehead::div(total, snakehead::to_float(n));
         }

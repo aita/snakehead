@@ -447,6 +447,7 @@ and stmt_raises (s : stmt) =
   | Raise (None, None) -> [ Exceptions.base_exc ]   (* the exception being handled, or RuntimeError *)
   | ForIter (_, g, b) -> union own (union (resumed_raises g) (block_raises b))
   | YieldFrom (g, _) -> union own (resumed_raises g)
+  | Yield (_, Some v) when not (holds_none v.vty) -> union own [ Exceptions.type_error ]   (* resumed with None *)
   | Await (w, _) -> (
     match w.ty with
     | TCoro _ -> union own (resumed_raises w)
@@ -510,6 +511,7 @@ and stmt_fails (s : stmt) =
   | ForList (_, x, b) when iterates_dict x -> block_fails b || may_write_dict b
   | ForIter (_, g, b) -> block_fails b || (match g.e with Call (Func f, _, _) -> f.fails | _ -> true)
   | YieldFrom (g, _) | Await (g, _) -> (match g.e with Call (Func f, _, _) -> f.fails | _ -> true)
+  | Yield (_, Some v) -> not (holds_none v.vty)
   | With (_, _, enter, exit, body) -> enter.mfails || exit.mfails || block_fails body
   | BaseInit (m, _, _) -> (match base_init_runs m with Some r -> r.mfails | None -> false)
   | AugField (o, _, f, _, _) when checked o f -> true

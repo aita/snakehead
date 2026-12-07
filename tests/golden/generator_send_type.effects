@@ -1,0 +1,7 @@
+running_total: may raise TypeError; not realtime: line 8 is a generator, whose call allocates its frame
+adder: may raise TypeError; not realtime: line 15 is a generator, whose call allocates its frame
+maybe: not realtime: line 21 is a generator, whose call allocates its frame
+plain: not realtime: line 30 is a generator, whose call allocates its frame
+main: may raise StopIteration, ValueError, TypeError; not realtime: line 36 creates a generator, which allocates its frame
+$init: may raise StopIteration, ValueError, TypeError; not realtime: line 68 calls main, which creates a generator, which allocates its frame (line 36)
+$start: may raise StopIteration, ValueError, TypeError; not realtime: line 68 calls $init, which calls main, which creates a generator, which allocates its frame (line 36)
