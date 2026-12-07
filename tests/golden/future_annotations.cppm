@@ -64,14 +64,21 @@ struct Tree : snakehead::Object {
 struct Node_walk final : snakehead::Generator<Node*, snakehead::NoneType, snakehead::NoneType> {
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
+    static constexpr bool handles_exc = false;
+    static constexpr bool holds_exc = false;
     Node* self = nullptr;
     snakehead::list<Node*> todo;
     Node* n = nullptr;
 
     explicit Node_walk(Node* self);
 
+    // The machine: runs to the next yield (true) or to the end (false).
+    bool __snk_step(Node*& out);
+
+    // next() without the running link: for a loop over the generator call, which nothing else holds.
+    SNK_ALWAYS_INLINE bool __snk_next(Node*& out);
+
     // The next value into `out`, or false when the generator is finished.
-    // It is marked finished while it runs: an error leaves it so.
     bool next(Node*& out) override;
 
     void trace_fields(snakehead::Tracer& t) const;

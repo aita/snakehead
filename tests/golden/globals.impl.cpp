@@ -48,7 +48,7 @@ void main()
     snakehead::list<snakehead::Int> __snk_comp_21_15;
     snakehead::Int __snk_elt_21_15;
     ::score::ticker* ticker_1 = snakehead::make<::score::ticker>(3);
-    while (ticker_1->next(__snk_elt_21_15)) {
+    while (ticker_1->__snk_next(__snk_elt_21_15)) {
         __snk_comp_21_15.append(__snk_elt_21_15);
     }
     SNK_CHECK(21);

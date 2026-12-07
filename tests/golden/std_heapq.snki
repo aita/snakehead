@@ -4,4 +4,4 @@ imports heapq
 def drain(h: list[int]) -> list[int]: may raise IndexError, KeyError, ValueError, RecursionError; not realtime
 def main() -> None: may raise IndexError, KeyError, ValueError, RecursionError, OverflowError; not realtime
 def sevens(n: int) -> Iterator[int]: generator; may raise RecursionError; realtime; escapes n
-cpp-interface 6afa4fa1a8fdc12ae3119ed91fcd9c9c
+cpp-interface ac2cec1aedc746091c5662f5058bd6c0

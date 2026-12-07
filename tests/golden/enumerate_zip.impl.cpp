@@ -68,18 +68,14 @@ const snakehead::Descriptor Grid::descriptor{"Grid", nullptr, &Grid::gc_type, "_
 
 countdown::countdown(snakehead::Int n) : n(n) {}
 
-// The next value into `out`, or false when the generator is finished.
-// It is marked finished while it runs: an error leaves it so.
-bool countdown::next(snakehead::Int& out)
+// The machine: runs to the next yield (true) or to the end (false).
+bool countdown::__snk_step(snakehead::Int& out)
 {
-    if (!snakehead::resume()) {
-        state = -1;
-        return false;
-    }
-    snakehead::activation depth_;
     const int __snk_resume = state;
-    state = -1;
+    state = snakehead::running_state;
     switch (__snk_resume) {
+    case snakehead::running_state:
+        return snakehead::detail::already_running();
     case 0:
         while (n > 0) {
             snakehead::print("yield", n);
@@ -90,13 +86,36 @@ bool countdown::next(snakehead::Int& out)
         case 1:;
             if (snakehead::raised()) {
                 state = -1;
-                return false;
+                return snakehead::raised_out(this);
             }
             n -= 1;
         }
     }
     state = -1;
     return false;
+}
+
+// next() without the running link: for a loop over the generator call, which nothing else holds.
+SNK_ALWAYS_INLINE bool countdown::__snk_next(snakehead::Int& out)
+{
+    if (!snakehead::resume()) {
+        if (state != snakehead::running_state)
+            state = -1;
+        return false;
+    }
+    snakehead::activation depth_;
+    snakehead::resuming(this);
+    return snakehead::suspending(this, __snk_step(out));
+}
+
+// The next value into `out`, or false when the generator is finished.
+bool countdown::next(snakehead::Int& out)
+{
+    snakehead::RunningLink running_;
+    snakehead::link_running(this, running_);
+    const bool yielded_ = __snk_next(out);
+    snakehead::unlink_running(running_);
+    return yielded_;
 }
 
 void countdown::trace_fields(snakehead::Tracer& t) const
@@ -138,40 +157,71 @@ bool guarded::body_1(snakehead::Int& out)
     return false;
 }
 
-// L28: finally: (when a jump unwinds the try)
+// L28: finally: (when an error that stays a fault unwinds the try)
 void guarded::finally_1()
 {
     snakehead::print("gen closed");
 }
 
-// The next value into `out`, or false when the generator is finished.
-// It is marked finished while it runs: an error leaves it so.
-bool guarded::next(snakehead::Int& out)
+// The machine: runs to the next yield (true) or to the end (false).
+bool guarded::__snk_step(snakehead::Int& out)
 {
-    if (!snakehead::resume()) {
-        state = -1;
-        return false;
-    }
-    snakehead::activation depth_;
     const int __snk_resume = state;
-    state = -1;
+    state = snakehead::running_state;
     switch (__snk_resume) {
+    case snakehead::running_state:
+        return snakehead::detail::already_running();
     case 0:
         // L28: try:
     case 1:;
-        if (snakehead::cleanup_on_fault([&] { return body_1(out); }, [&] { finally_1(); })) {
+        if (snakehead::region_step(this, tstate_1, hexc_1, [&] { return body_1(out); },
+                                   [&] { finally_1(); })) {
             state = 1;
             return true;
         }
         held_1 = snakehead::take_raised();
+        snakehead::generator_handle(this, held_1, fprev_1);
         finally_1();
+        snakehead::generator_unhandle(this, fprev_1);
         if (snakehead::after_finally(held_1)) {
             state = -1;
-            return false;
+            return snakehead::raised_out(this);
         }
     }
     state = -1;
     return false;
+}
+
+// next() without the running link: for a loop over the generator call, which nothing else holds.
+SNK_ALWAYS_INLINE bool guarded::__snk_next(snakehead::Int& out)
+{
+    if (!snakehead::resume()) {
+        if (state != snakehead::running_state)
+            state = -1;
+        return false;
+    }
+    snakehead::activation depth_;
+    snakehead::resuming(this);
+    return snakehead::suspending(this, __snk_step(out));
+}
+
+// The next value into `out`, or false when the generator is finished.
+bool guarded::next(snakehead::Int& out)
+{
+    snakehead::RunningLink running_;
+    snakehead::link_running(this, running_);
+    const bool yielded_ = __snk_next(out);
+    snakehead::unlink_running(running_);
+    return yielded_;
+}
+
+// Lets go of the exceptions it kept, when it has finished.
+void guarded::__snk_release()
+{
+    this->exc_ = nullptr;
+    hexc_1 = nullptr;
+    held_1 = nullptr;
+    fprev_1 = nullptr;
 }
 
 void guarded::trace_fields(snakehead::Tracer& t) const
@@ -181,7 +231,9 @@ void guarded::trace_fields(snakehead::Tracer& t) const
     snakehead::trace(t, this->v_seq_1);
     snakehead::trace(t, this->v_it_1);
     snakehead::trace(t, this->tstate_1);
+    snakehead::trace(t, this->hexc_1);
     snakehead::trace(t, this->held_1);
+    snakehead::trace(t, this->fprev_1);
 }
 
 const snakehead::GcType guarded::gc_type{sizeof(guarded), &snakehead::trace_object<guarded>,
@@ -405,7 +457,7 @@ void main()
     snakehead::Int __snk_counted86_16;
     snakehead::Int n;
     ::enumerate_zip::countdown* countdown_1 = snakehead::make<::enumerate_zip::countdown>(3);
-    while (countdown_1->next(__snk_counted86_16)) {
+    while (countdown_1->__snk_next(__snk_counted86_16)) {
         // L86: for i, n in enumerate(countdown(3)):
         auto values_6 = std::pair<snakehead::Int, snakehead::Int>{__snk_count86_16,
                                                                   __snk_counted86_16};

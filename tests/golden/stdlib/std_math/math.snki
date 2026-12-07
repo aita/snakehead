@@ -64,7 +64,7 @@ def isnan(x: float) -> bool: realtime
 def isinf(x: float) -> bool: realtime
 def isfinite(x: float) -> bool: realtime
 def isclose(a: float, b: float, rel_tol: float, abs_tol: float) -> bool: may raise ValueError; realtime
-def fsum(seq: Iterator[float]) -> float: may raise IndexError, OverflowError, ValueError; not realtime
+def fsum(seq: Iterator[float]) -> float: may raise ValueError, IndexError, OverflowError; not realtime
 def factorial(n: int) -> int: may raise ValueError; realtime
 def gcd(integers: tuple[int, ...]) -> int: may raise ZeroDivisionError; realtime
 def lcm(integers: tuple[int, ...]) -> int: may raise ZeroDivisionError; not realtime

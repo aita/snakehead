@@ -383,13 +383,20 @@ struct Twig : snakehead::Object {
 struct accumulate final : snakehead::Generator<snakehead::Int, std::variant<snakehead::Int, std::monostate>, snakehead::NoneType> {
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
+    static constexpr bool handles_exc = false;
+    static constexpr bool holds_exc = false;
     snakehead::Int total;
     std::variant<snakehead::Int, std::monostate> x;
 
     accumulate();
 
+    // The machine: runs to the next yield (true) or to the end (false).
+    bool __snk_step(snakehead::Int& out);
+
+    // next() without the running link: for a loop over the generator call, which nothing else holds.
+    SNK_ALWAYS_INLINE bool __snk_next(snakehead::Int& out);
+
     // The next value into `out`, or false when the generator is finished.
-    // It is marked finished while it runs: an error leaves it so.
     bool next(snakehead::Int& out) override;
 
     void trace_fields(snakehead::Tracer& t) const;
@@ -400,12 +407,19 @@ struct accumulate final : snakehead::Generator<snakehead::Int, std::variant<snak
 struct accumulate_twice final : snakehead::Generator<snakehead::Int, std::variant<snakehead::Int, std::monostate>, snakehead::NoneType> {
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
+    static constexpr bool handles_exc = false;
+    static constexpr bool holds_exc = false;
     ::hunted::accumulate* inner_1 = nullptr;
 
     accumulate_twice();
 
+    // The machine: runs to the next yield (true) or to the end (false).
+    bool __snk_step(snakehead::Int& out);
+
+    // next() without the running link: for a loop over the generator call, which nothing else holds.
+    SNK_ALWAYS_INLINE bool __snk_next(snakehead::Int& out);
+
     // The next value into `out`, or false when the generator is finished.
-    // It is marked finished while it runs: an error leaves it so.
     bool next(snakehead::Int& out) override;
 
     void trace_fields(snakehead::Tracer& t) const;

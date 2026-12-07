@@ -8,4 +8,4 @@ def counter() -> int: may raise RecursionError; not realtime
 class Board: heap
   def reset() -> None: may raise RecursionError; not realtime
 def $init() -> None: may raise RecursionError; not realtime
-cpp-interface 0670afad4e21e422f50ce78c1eccc043
+cpp-interface 8601ee2eb373c6058edd675b5fbb7275

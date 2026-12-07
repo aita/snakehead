@@ -1,6 +1,6 @@
 Foo.gen: not realtime: line 17 creates a generator, which allocates its frame
 enum_case: not realtime: line 24 calls Suit_str_, which allocates a str (line 13)
-generator_case: not realtime: line 30 allocates a Foo object (it escapes: passed to Foo.gen, which keeps it at line 30)
-main: not realtime: line 36 calls enum_case, which allocates a str (line 24)
+generator_case: may raise ValueError; not realtime: line 30 allocates a Foo object (it escapes: passed to Foo.gen, which keeps it at line 30)
+main: may raise ValueError; not realtime: line 36 calls enum_case, which allocates a str (line 24)
 Suit_str_: not realtime: line 13 allocates a str
 Foo_gen: not realtime: line 17 is a generator, whose call allocates its frame

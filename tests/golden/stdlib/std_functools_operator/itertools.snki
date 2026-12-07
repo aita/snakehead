@@ -1,6 +1,6 @@
 snakehead-interface 1
 module itertools (../../stdlib/itertools.py)
 imports 
-def accumulate[T](iterable: Iterator[T], func: Callable[[T, T], T] | None, initial: T | None) -> Iterator[T]: generator; may raise IndexError, RecursionError; not realtime; escapes iterable, func, initial
-def _take[T](it: Iterator[T]) -> list[T]: may raise IndexError, RecursionError; not realtime
-cpp-interface 3b90ef3e0fec4cb51cbfdf17f87857d1
+def accumulate[T](iterable: Iterator[T], func: Callable[[T, T], T] | None, initial: T | None) -> Iterator[T]: generator; may raise ValueError, IndexError, RecursionError; not realtime; escapes iterable, func, initial
+def _take[T](it: Iterator[T]) -> list[T]: may raise ValueError, IndexError, RecursionError; not realtime
+cpp-interface 08802074b7804b9e7b370c51f0d84e2b

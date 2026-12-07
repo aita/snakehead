@@ -79,18 +79,14 @@ const snakehead::Descriptor Tag::descriptor{"Tag", nullptr, &Tag::gc_type, "__ma
 
 numbers::numbers(snakehead::Int n, snakehead::Int step) : n(n), step(step) {}
 
-// The next value into `out`, or false when the generator is finished.
-// It is marked finished while it runs: an error leaves it so.
-bool numbers::next(snakehead::Int& out)
+// The machine: runs to the next yield (true) or to the end (false).
+bool numbers::__snk_step(snakehead::Int& out)
 {
-    if (!snakehead::resume()) {
-        state = -1;
-        return false;
-    }
-    snakehead::activation depth_;
     const int __snk_resume = state;
-    state = -1;
+    state = snakehead::running_state;
     switch (__snk_resume) {
+    case snakehead::running_state:
+        return snakehead::detail::already_running();
     case 0:
         for (i = 0; i < n; i++) {
             // L23: yield i * step
@@ -100,12 +96,35 @@ bool numbers::next(snakehead::Int& out)
         case 1:;
             if (snakehead::raised()) {
                 state = -1;
-                return false;
+                return snakehead::raised_out(this);
             }
         }
     }
     state = -1;
     return false;
+}
+
+// next() without the running link: for a loop over the generator call, which nothing else holds.
+SNK_ALWAYS_INLINE bool numbers::__snk_next(snakehead::Int& out)
+{
+    if (!snakehead::resume()) {
+        if (state != snakehead::running_state)
+            state = -1;
+        return false;
+    }
+    snakehead::activation depth_;
+    snakehead::resuming(this);
+    return snakehead::suspending(this, __snk_step(out));
+}
+
+// The next value into `out`, or false when the generator is finished.
+bool numbers::next(snakehead::Int& out)
+{
+    snakehead::RunningLink running_;
+    snakehead::link_running(this, running_);
+    const bool yielded_ = __snk_next(out);
+    snakehead::unlink_running(running_);
+    return yielded_;
 }
 
 void numbers::trace_fields(snakehead::Tracer& t) const

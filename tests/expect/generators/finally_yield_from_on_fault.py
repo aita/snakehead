@@ -1,10 +1,9 @@
-# expect: IndexError
-# expect-not: ZeroDivisionError
-"""A fault runs a generator's finally, which stops at a yield from: a fault cannot be held
-where the generator would suspend, and what follows would need the inner generator's
-result. What the yield from is given is evaluated (the inner generator is made, not run);
-what comes after it (here a second fault) does not run. CPython would hand the inner
-generator's values to the loop first, so this is not a case compared with CPython."""
+# expect: ZeroDivisionError
+"""An operation's error passes a generator's finally that has a yield from: the finally runs it
+with the error held, handing the inner generator's values to the loop, and goes on after it, as
+in CPython (C3): what comes after it (here a second error) runs, and is reported with the
+first as its context. Not compared with CPython: the report's lines inside a generator wait for
+E3."""
 from collections.abc import Generator, Iterator
 
 

@@ -41,22 +41,29 @@ struct Scope : snakehead::Object {
 struct inner final : snakehead::Generator<snakehead::Int, snakehead::NoneType, snakehead::NoneType> {
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
+    static constexpr bool handles_exc = true;
+    static constexpr bool holds_exc = true;
     snakehead::list<snakehead::Int> xs;
     std::int64_t i = 0;
     Scope* scope_1 = nullptr;
     int tstate_1 = 0;
+    snakehead::BaseException* hexc_1 = nullptr;
     snakehead::BaseException* held_1 = nullptr;
+    snakehead::BaseException* fprev_1 = nullptr;
     Scope* with_2 = nullptr;
     int tstate_2 = 0;
+    snakehead::BaseException* hexc_2 = nullptr;
     int tstate_3 = 0;
+    snakehead::BaseException* hexc_3 = nullptr;
     snakehead::BaseException* held_3 = nullptr;
+    snakehead::BaseException* fprev_3 = nullptr;
 
     explicit inner(snakehead::list<snakehead::Int> xs);
 
     // L22: try (finally): the body, to its next yield (false when it ends)
     bool body_1(snakehead::Int& out);
 
-    // L22: finally: (when a jump unwinds the try)
+    // L22: finally: (when an error that stays a fault unwinds the try)
     void finally_1();
 
     // L23: with: the body, to its next yield (false when it ends)
@@ -65,12 +72,20 @@ struct inner final : snakehead::Generator<snakehead::Int, snakehead::NoneType, s
     // L25: try (finally): the body, to its next yield (false when it ends)
     bool body_3(snakehead::Int& out);
 
-    // L25: finally: (when a jump unwinds the try)
+    // L25: finally: (when an error that stays a fault unwinds the try)
     void finally_3();
 
+    // The machine: runs to the next yield (true) or to the end (false).
+    bool __snk_step(snakehead::Int& out);
+
+    // next() without the running link: for a loop over the generator call, which nothing else holds.
+    SNK_ALWAYS_INLINE bool __snk_next(snakehead::Int& out);
+
     // The next value into `out`, or false when the generator is finished.
-    // It is marked finished while it runs: an error leaves it so.
     bool next(snakehead::Int& out) override;
+
+    // Lets go of the exceptions it kept, when it has finished.
+    void __snk_release();
 
     void trace_fields(snakehead::Tracer& t) const;
 };
@@ -80,22 +95,28 @@ struct inner final : snakehead::Generator<snakehead::Int, snakehead::NoneType, s
 struct middle final : snakehead::Generator<snakehead::Int, snakehead::NoneType, snakehead::NoneType> {
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
+    static constexpr bool handles_exc = true;
+    static constexpr bool holds_exc = true;
     snakehead::list<snakehead::Int> xs;
     snakehead::Int v;
     Scope* scope_1 = nullptr;
     int tstate_1 = 0;
+    snakehead::BaseException* hexc_1 = nullptr;
     snakehead::BaseException* held_1 = nullptr;
+    snakehead::BaseException* fprev_1 = nullptr;
     ::generator_fault_inside::inner* inner_1 = nullptr;
     int tstate_2 = 0;
+    snakehead::BaseException* hexc_2 = nullptr;
     Scope* with_3 = nullptr;
     int tstate_3 = 0;
+    snakehead::BaseException* hexc_3 = nullptr;
 
     explicit middle(snakehead::list<snakehead::Int> xs);
 
     // L34: try (finally): the body, to its next yield (false when it ends)
     bool body_1(snakehead::Int& out);
 
-    // L34: finally: (when a jump unwinds the try)
+    // L34: finally: (when an error that stays a fault unwinds the try)
     void finally_1();
 
     // L35: for: the body, to its next yield (false when it ends)
@@ -104,9 +125,17 @@ struct middle final : snakehead::Generator<snakehead::Int, snakehead::NoneType, 
     // L36: with: the body, to its next yield (false when it ends)
     bool body_3(snakehead::Int& out);
 
+    // The machine: runs to the next yield (true) or to the end (false).
+    bool __snk_step(snakehead::Int& out);
+
+    // next() without the running link: for a loop over the generator call, which nothing else holds.
+    SNK_ALWAYS_INLINE bool __snk_next(snakehead::Int& out);
+
     // The next value into `out`, or false when the generator is finished.
-    // It is marked finished while it runs: an error leaves it so.
     bool next(snakehead::Int& out) override;
+
+    // Lets go of the exceptions it kept, when it has finished.
+    void __snk_release();
 
     void trace_fields(snakehead::Tracer& t) const;
 };

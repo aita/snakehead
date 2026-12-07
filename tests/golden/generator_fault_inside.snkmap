@@ -2,7 +2,7 @@ snakehead-sourcemap 1
 file generator_fault_inside.cppm generator_fault_inside.py
 22 8 class Scope:
 41 21 def inner(xs: list[int]) -> Iterator[int]:
-80 33 def middle(xs: list[int]) -> Iterator[int]:
+95 33 def middle(xs: list[int]) -> Iterator[int]:
 file generator_fault_inside.impl.cpp generator_fault_inside.py
 22 9 def __init__(self, name: str) -> None:
 27 10 self.name = name
@@ -15,18 +15,18 @@ file generator_fault_inside.impl.cpp generator_fault_inside.py
 99 30 print("inner finally")
 107 24 for i in range(4):
 110 25 try:
-132 26 yield xs[i]
-148 28 print("inner step", i)
-166 22 try:
-209 35 for v in inner(xs):
-229 39 print("middle finally")
-239 36 with Scope("middle"):
-276 37 yield v * 10
-304 34 try:
-340 42 def main() -> None:
-345 43 try:
-349 44 for m in middle([1, 2]):
-355 45 print("got", m)
-362 44 for m in middle([1, 2]):
-365 47 print("main finally")
-367 43 try:
+135 26 yield xs[i]
+151 28 print("inner step", i)
+165 22 try:
+252 35 for v in inner(xs):
+272 39 print("middle finally")
+282 36 with Scope("middle"):
+319 37 yield v * 10
+343 34 try:
+420 42 def main() -> None:
+425 43 try:
+429 44 for m in middle([1, 2]):
+435 45 print("got", m)
+442 44 for m in middle([1, 2]):
+445 47 print("main finally")
+447 43 try:

@@ -151,14 +151,21 @@ export namespace itertools {
 struct count final : snakehead::Generator<snakehead::Int, snakehead::NoneType, snakehead::NoneType> {
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
+    static constexpr bool handles_exc = false;
+    static constexpr bool holds_exc = false;
     snakehead::Int start;
     snakehead::Int step;
     snakehead::Int n;
 
     count(snakehead::Int start = 0, snakehead::Int step = 1);
 
+    // The machine: runs to the next yield (true) or to the end (false).
+    bool __snk_step(snakehead::Int& out);
+
+    // next() without the running link: for a loop over the generator call, which nothing else holds.
+    SNK_ALWAYS_INLINE bool __snk_next(snakehead::Int& out);
+
     // The next value into `out`, or false when the generator is finished.
-    // It is marked finished while it runs: an error leaves it so.
     bool next(snakehead::Int& out) override;
 
     void trace_fields(snakehead::Tracer& t) const;
@@ -171,6 +178,8 @@ template <class T>
 struct cycle final : snakehead::Generator<T, snakehead::NoneType, snakehead::NoneType> {
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
+    static constexpr bool handles_exc = false;
+    static constexpr bool holds_exc = true;
     using snakehead::Generator<T, snakehead::NoneType, snakehead::NoneType>::state;
     using snakehead::Generator<T, snakehead::NoneType, snakehead::NoneType>::sent;
     using snakehead::Generator<T, snakehead::NoneType, snakehead::NoneType>::returned;
@@ -181,15 +190,24 @@ struct cycle final : snakehead::Generator<T, snakehead::NoneType, snakehead::Non
     snakehead::iterator_of<snakehead::list<T>> element_it_1;
     snakehead::Iterator<T>* generator_1 = nullptr;
     int tstate_1 = 0;
+    snakehead::BaseException* hexc_1 = nullptr;
 
     explicit cycle(snakehead::Iterator<T>* iterable);
 
     // L61: for: the body, to its next yield (false when it ends)
     bool body_1(T& out);
 
+    // The machine: runs to the next yield (true) or to the end (false).
+    bool __snk_step(T& out);
+
+    // next() without the running link: for a loop over the generator call, which nothing else holds.
+    SNK_ALWAYS_INLINE bool __snk_next(T& out);
+
     // The next value into `out`, or false when the generator is finished.
-    // It is marked finished while it runs: an error leaves it so.
     bool next(T& out) override;
+
+    // Lets go of the exceptions it kept, when it has finished.
+    void __snk_release();
 
     void trace_fields(snakehead::Tracer& t) const;
 };
@@ -222,25 +240,26 @@ template <class T> bool cycle<T>::body_1(T& out)
     return false;
 }
 
-// The next value into `out`, or false when the generator is finished.
-// It is marked finished while it runs: an error leaves it so.
-template <class T> bool cycle<T>::next(T& out)
+// The machine: runs to the next yield (true) or to the end (false).
+template <class T> bool cycle<T>::__snk_step(T& out)
 {
     const int __snk_resume = state;
-    state = -1;
+    state = snakehead::running_state;
     switch (__snk_resume) {
+    case snakehead::running_state:
+        return snakehead::detail::already_running();
     case 0:
         saved = snakehead::list<T>();
         // L61: for element in iterable:
         generator_1 = iterable;
     case 1:;
-        if (body_1(out)) {
+        if (snakehead::region_step(this, tstate_1, hexc_1, [&] { return body_1(out); }, [] {})) {
             state = 1;
             return true;
         }
         if (snakehead::raised()) {
             state = -1;
-            return false;
+            return snakehead::raised_out(this);
         }
         while (snakehead::len(saved) != 0) {
             element_seq_1 = saved;
@@ -255,13 +274,37 @@ template <class T> bool cycle<T>::next(T& out)
             case 2:;
                 if (snakehead::raised()) {
                     state = -1;
-                    return false;
+                    return snakehead::raised_out(this);
                 }
             }
         }
     }
     state = -1;
     return false;
+}
+
+// next() without the running link: for a loop over the generator call, which nothing else holds.
+template <class T> SNK_ALWAYS_INLINE bool cycle<T>::__snk_next(T& out)
+{
+    snakehead::resuming(this);
+    return snakehead::suspending(this, __snk_step(out));
+}
+
+// The next value into `out`, or false when the generator is finished.
+template <class T> bool cycle<T>::next(T& out)
+{
+    snakehead::RunningLink running_;
+    snakehead::link_running(this, running_);
+    const bool yielded_ = __snk_next(out);
+    snakehead::unlink_running(running_);
+    return yielded_;
+}
+
+// Lets go of the exceptions it kept, when it has finished.
+template <class T> void cycle<T>::__snk_release()
+{
+    this->exc_ = nullptr;
+    hexc_1 = nullptr;
 }
 
 template <class T> void cycle<T>::trace_fields(snakehead::Tracer& t) const
@@ -274,6 +317,7 @@ template <class T> void cycle<T>::trace_fields(snakehead::Tracer& t) const
     snakehead::trace(t, this->element_it_1);
     snakehead::trace(t, this->generator_1);
     snakehead::trace(t, this->tstate_1);
+    snakehead::trace(t, this->hexc_1);
 }
 
 template <class T> const snakehead::GcType cycle<T>::gc_type{sizeof(cycle<T>),
@@ -292,6 +336,8 @@ template <class T>
 struct repeat final : snakehead::Generator<T, snakehead::NoneType, snakehead::NoneType> {
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
+    static constexpr bool handles_exc = false;
+    static constexpr bool holds_exc = false;
     using snakehead::Generator<T, snakehead::NoneType, snakehead::NoneType>::state;
     using snakehead::Generator<T, snakehead::NoneType, snakehead::NoneType>::sent;
     using snakehead::Generator<T, snakehead::NoneType, snakehead::NoneType>::returned;
@@ -303,8 +349,13 @@ struct repeat final : snakehead::Generator<T, snakehead::NoneType, snakehead::No
            std::monostate> times = std::variant<snakehead::Int,
            std::monostate>{std::in_place_index<1>});
 
+    // The machine: runs to the next yield (true) or to the end (false).
+    bool __snk_step(T& out);
+
+    // next() without the running link: for a loop over the generator call, which nothing else holds.
+    SNK_ALWAYS_INLINE bool __snk_next(T& out);
+
     // The next value into `out`, or false when the generator is finished.
-    // It is marked finished while it runs: an error leaves it so.
     bool next(T& out) override;
 
     void trace_fields(snakehead::Tracer& t) const;
@@ -316,13 +367,14 @@ template <class T> repeat<T>::repeat(T object, std::variant<snakehead::Int, std:
 {
 }
 
-// The next value into `out`, or false when the generator is finished.
-// It is marked finished while it runs: an error leaves it so.
-template <class T> bool repeat<T>::next(T& out)
+// The machine: runs to the next yield (true) or to the end (false).
+template <class T> bool repeat<T>::__snk_step(T& out)
 {
     const int __snk_resume = state;
-    state = -1;
+    state = snakehead::running_state;
     switch (__snk_resume) {
+    case snakehead::running_state:
+        return snakehead::detail::already_running();
     case 0:
         if (times.index() == 1) {
             while (true) {
@@ -333,7 +385,7 @@ template <class T> bool repeat<T>::next(T& out)
             case 1:;
                 if (snakehead::raised()) {
                     state = -1;
-                    return false;
+                    return snakehead::raised_out(this);
                 }
             }
         } else {
@@ -345,13 +397,30 @@ template <class T> bool repeat<T>::next(T& out)
             case 2:;
                 if (snakehead::raised()) {
                     state = -1;
-                    return false;
+                    return snakehead::raised_out(this);
                 }
             }
         }
     }
     state = -1;
     return false;
+}
+
+// next() without the running link: for a loop over the generator call, which nothing else holds.
+template <class T> SNK_ALWAYS_INLINE bool repeat<T>::__snk_next(T& out)
+{
+    snakehead::resuming(this);
+    return snakehead::suspending(this, __snk_step(out));
+}
+
+// The next value into `out`, or false when the generator is finished.
+template <class T> bool repeat<T>::next(T& out)
+{
+    snakehead::RunningLink running_;
+    snakehead::link_running(this, running_);
+    const bool yielded_ = __snk_next(out);
+    snakehead::unlink_running(running_);
+    return yielded_;
 }
 
 template <class T> void repeat<T>::trace_fields(snakehead::Tracer& t) const
@@ -378,6 +447,8 @@ template <class T>
 struct accumulate final : snakehead::Generator<T, snakehead::NoneType, snakehead::NoneType> {
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
+    static constexpr bool handles_exc = false;
+    static constexpr bool holds_exc = true;
     using snakehead::Generator<T, snakehead::NoneType, snakehead::NoneType>::state;
     using snakehead::Generator<T, snakehead::NoneType, snakehead::NoneType>::sent;
     using snakehead::Generator<T, snakehead::NoneType, snakehead::NoneType>::returned;
@@ -392,6 +463,7 @@ struct accumulate final : snakehead::Generator<T, snakehead::NoneType, snakehead
     T result_1;
     snakehead::Iterator<T>* generator_1 = nullptr;
     int tstate_1 = 0;
+    snakehead::BaseException* hexc_1 = nullptr;
 
     accumulate(snakehead::Iterator<T>* iterable, snakehead::fn<T(T, T)> func = nullptr,
                std::variant<T, std::monostate> initial = std::variant<T,
@@ -400,9 +472,17 @@ struct accumulate final : snakehead::Generator<T, snakehead::NoneType, snakehead
     // L94: for: the body, to its next yield (false when it ends)
     bool body_1(T& out);
 
+    // The machine: runs to the next yield (true) or to the end (false).
+    bool __snk_step(T& out);
+
+    // next() without the running link: for a loop over the generator call, which nothing else holds.
+    SNK_ALWAYS_INLINE bool __snk_next(T& out);
+
     // The next value into `out`, or false when the generator is finished.
-    // It is marked finished while it runs: an error leaves it so.
     bool next(T& out) override;
+
+    // Lets go of the exceptions it kept, when it has finished.
+    void __snk_release();
 
     void trace_fields(snakehead::Tracer& t) const;
 };
@@ -453,13 +533,14 @@ template <class T> bool accumulate<T>::body_1(T& out)
     return false;
 }
 
-// The next value into `out`, or false when the generator is finished.
-// It is marked finished while it runs: an error leaves it so.
-template <class T> bool accumulate<T>::next(T& out)
+// The machine: runs to the next yield (true) or to the end (false).
+template <class T> bool accumulate<T>::__snk_step(T& out)
 {
     const int __snk_resume = state;
-    state = -1;
+    state = snakehead::running_state;
     switch (__snk_resume) {
+    case snakehead::running_state:
+        return snakehead::detail::already_running();
     case 0:
         it = iterable;
         if (initial.index() != 1) {
@@ -468,7 +549,7 @@ template <class T> bool accumulate<T>::next(T& out)
             first = ::itertools::_take<T>(it);
             if (snakehead::raised()) {
                 state = -1;
-                return false;
+                return snakehead::raised_out(this);
             }
             if (snakehead::len(first) == 0) {
                 state = -1;
@@ -483,22 +564,46 @@ template <class T> bool accumulate<T>::next(T& out)
     case 1:;
         if (snakehead::raised()) {
             state = -1;
-            return false;
+            return snakehead::raised_out(this);
         }
         // L94: for element in it:
         generator_1 = it;
     case 2:;
-        if (body_1(out)) {
+        if (snakehead::region_step(this, tstate_1, hexc_1, [&] { return body_1(out); }, [] {})) {
             state = 2;
             return true;
         }
         if (snakehead::raised()) {
             state = -1;
-            return false;
+            return snakehead::raised_out(this);
         }
     }
     state = -1;
     return false;
+}
+
+// next() without the running link: for a loop over the generator call, which nothing else holds.
+template <class T> SNK_ALWAYS_INLINE bool accumulate<T>::__snk_next(T& out)
+{
+    snakehead::resuming(this);
+    return snakehead::suspending(this, __snk_step(out));
+}
+
+// The next value into `out`, or false when the generator is finished.
+template <class T> bool accumulate<T>::next(T& out)
+{
+    snakehead::RunningLink running_;
+    snakehead::link_running(this, running_);
+    const bool yielded_ = __snk_next(out);
+    snakehead::unlink_running(running_);
+    return yielded_;
+}
+
+// Lets go of the exceptions it kept, when it has finished.
+template <class T> void accumulate<T>::__snk_release()
+{
+    this->exc_ = nullptr;
+    hexc_1 = nullptr;
 }
 
 template <class T> void accumulate<T>::trace_fields(snakehead::Tracer& t) const
@@ -515,6 +620,7 @@ template <class T> void accumulate<T>::trace_fields(snakehead::Tracer& t) const
     snakehead::trace(t, this->result_1);
     snakehead::trace(t, this->generator_1);
     snakehead::trace(t, this->tstate_1);
+    snakehead::trace(t, this->hexc_1);
 }
 
 template <class T> const snakehead::GcType accumulate<T>::gc_type{sizeof(accumulate<T>),
@@ -537,6 +643,8 @@ template <class T>
 struct _batched final : snakehead::Generator<snakehead::tuple_of<T>, snakehead::NoneType, snakehead::NoneType> {
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
+    static constexpr bool handles_exc = false;
+    static constexpr bool holds_exc = true;
     using snakehead::Generator<snakehead::tuple_of<T>, snakehead::NoneType, snakehead::NoneType>::state;
     using snakehead::Generator<snakehead::tuple_of<T>, snakehead::NoneType, snakehead::NoneType>::sent;
     using snakehead::Generator<snakehead::tuple_of<T>, snakehead::NoneType, snakehead::NoneType>::returned;
@@ -547,15 +655,24 @@ struct _batched final : snakehead::Generator<snakehead::tuple_of<T>, snakehead::
     T element;
     snakehead::Iterator<T>* generator_1 = nullptr;
     int tstate_1 = 0;
+    snakehead::BaseException* hexc_1 = nullptr;
 
     _batched(snakehead::Iterator<T>* it, snakehead::Int n, bool strict);
 
     // L108: for: the body, to its next yield (false when it ends)
     bool body_1(snakehead::tuple_of<T>& out);
 
+    // The machine: runs to the next yield (true) or to the end (false).
+    bool __snk_step(snakehead::tuple_of<T>& out);
+
+    // next() without the running link: for a loop over the generator call, which nothing else holds.
+    SNK_ALWAYS_INLINE bool __snk_next(snakehead::tuple_of<T>& out);
+
     // The next value into `out`, or false when the generator is finished.
-    // It is marked finished while it runs: an error leaves it so.
     bool next(snakehead::tuple_of<T>& out) override;
+
+    // Lets go of the exceptions it kept, when it has finished.
+    void __snk_release();
 
     void trace_fields(snakehead::Tracer& t) const;
 };
@@ -596,32 +713,33 @@ template <class T> bool _batched<T>::body_1(snakehead::tuple_of<T>& out)
     return false;
 }
 
-// The next value into `out`, or false when the generator is finished.
-// It is marked finished while it runs: an error leaves it so.
-template <class T> bool _batched<T>::next(snakehead::tuple_of<T>& out)
+// The machine: runs to the next yield (true) or to the end (false).
+template <class T> bool _batched<T>::__snk_step(snakehead::tuple_of<T>& out)
 {
     const int __snk_resume = state;
-    state = -1;
+    state = snakehead::running_state;
     switch (__snk_resume) {
+    case snakehead::running_state:
+        return snakehead::detail::already_running();
     case 0:
         batch = snakehead::list<T>();
         // L108: for element in it:
         generator_1 = it;
     case 1:;
-        if (body_1(out)) {
+        if (snakehead::region_step(this, tstate_1, hexc_1, [&] { return body_1(out); }, [] {})) {
             state = 1;
             return true;
         }
         if (snakehead::raised()) {
             state = -1;
-            return false;
+            return snakehead::raised_out(this);
         }
         if (snakehead::len(batch) != 0) {
             if (strict) {
                 // L115: raise ValueError("batched(): incomplete batch")
                 snakehead::raise(snakehead::exception_with<snakehead::ValueError>(snakehead::box(snakehead::str("batched(): incomplete batch"))));
                 state = -1;
-                return false;
+                return snakehead::raised_out(this);
             }
             // L116: yield _as_tuple(*batch)
             out = ::itertools::_as_tuple<T>(snakehead::tuple_of<T>::of(snakehead::spread(batch)));
@@ -630,12 +748,36 @@ template <class T> bool _batched<T>::next(snakehead::tuple_of<T>& out)
         case 2:;
             if (snakehead::raised()) {
                 state = -1;
-                return false;
+                return snakehead::raised_out(this);
             }
         }
     }
     state = -1;
     return false;
+}
+
+// next() without the running link: for a loop over the generator call, which nothing else holds.
+template <class T> SNK_ALWAYS_INLINE bool _batched<T>::__snk_next(snakehead::tuple_of<T>& out)
+{
+    snakehead::resuming(this);
+    return snakehead::suspending(this, __snk_step(out));
+}
+
+// The next value into `out`, or false when the generator is finished.
+template <class T> bool _batched<T>::next(snakehead::tuple_of<T>& out)
+{
+    snakehead::RunningLink running_;
+    snakehead::link_running(this, running_);
+    const bool yielded_ = __snk_next(out);
+    snakehead::unlink_running(running_);
+    return yielded_;
+}
+
+// Lets go of the exceptions it kept, when it has finished.
+template <class T> void _batched<T>::__snk_release()
+{
+    this->exc_ = nullptr;
+    hexc_1 = nullptr;
 }
 
 template <class T> void _batched<T>::trace_fields(snakehead::Tracer& t) const
@@ -648,6 +790,7 @@ template <class T> void _batched<T>::trace_fields(snakehead::Tracer& t) const
     snakehead::trace(t, this->element);
     snakehead::trace(t, this->generator_1);
     snakehead::trace(t, this->tstate_1);
+    snakehead::trace(t, this->hexc_1);
 }
 
 template <class T> const snakehead::GcType _batched<T>::gc_type{sizeof(_batched<T>),
@@ -671,6 +814,8 @@ template <class T>
 struct chain final : snakehead::Generator<T, snakehead::NoneType, snakehead::NoneType> {
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
+    static constexpr bool handles_exc = false;
+    static constexpr bool holds_exc = true;
     using snakehead::Generator<T, snakehead::NoneType, snakehead::NoneType>::state;
     using snakehead::Generator<T, snakehead::NoneType, snakehead::NoneType>::sent;
     using snakehead::Generator<T, snakehead::NoneType, snakehead::NoneType>::returned;
@@ -681,15 +826,24 @@ struct chain final : snakehead::Generator<T, snakehead::NoneType, snakehead::Non
     snakehead::iterator_of<snakehead::list<snakehead::Iterator<T>*>> it_it_1;
     snakehead::Iterator<T>* generator_1 = nullptr;
     int tstate_1 = 0;
+    snakehead::BaseException* hexc_1 = nullptr;
 
     explicit chain(snakehead::tuple_of<snakehead::Iterator<T>*> iterables);
 
     // L122: for: the body, to its next yield (false when it ends)
     bool body_1(T& out);
 
+    // The machine: runs to the next yield (true) or to the end (false).
+    bool __snk_step(T& out);
+
+    // next() without the running link: for a loop over the generator call, which nothing else holds.
+    SNK_ALWAYS_INLINE bool __snk_next(T& out);
+
     // The next value into `out`, or false when the generator is finished.
-    // It is marked finished while it runs: an error leaves it so.
     bool next(T& out) override;
+
+    // Lets go of the exceptions it kept, when it has finished.
+    void __snk_release();
 
     void trace_fields(snakehead::Tracer& t) const;
 };
@@ -724,13 +878,14 @@ template <class T> bool chain<T>::body_1(T& out)
     return false;
 }
 
-// The next value into `out`, or false when the generator is finished.
-// It is marked finished while it runs: an error leaves it so.
-template <class T> bool chain<T>::next(T& out)
+// The machine: runs to the next yield (true) or to the end (false).
+template <class T> bool chain<T>::__snk_step(T& out)
 {
     const int __snk_resume = state;
-    state = -1;
+    state = snakehead::running_state;
     switch (__snk_resume) {
+    case snakehead::running_state:
+        return snakehead::detail::already_running();
     case 0:
         it_seq_1 = iterables;
         it_it_1 = it_seq_1.begin();
@@ -740,18 +895,43 @@ template <class T> bool chain<T>::next(T& out)
             // L122: for element in it:
             generator_1 = it;
         case 1:;
-            if (body_1(out)) {
+            if (snakehead::region_step(this, tstate_1, hexc_1, [&] { return body_1(out); },
+                                       [] {})) {
                 state = 1;
                 return true;
             }
             if (snakehead::raised()) {
                 state = -1;
-                return false;
+                return snakehead::raised_out(this);
             }
         }
     }
     state = -1;
     return false;
+}
+
+// next() without the running link: for a loop over the generator call, which nothing else holds.
+template <class T> SNK_ALWAYS_INLINE bool chain<T>::__snk_next(T& out)
+{
+    snakehead::resuming(this);
+    return snakehead::suspending(this, __snk_step(out));
+}
+
+// The next value into `out`, or false when the generator is finished.
+template <class T> bool chain<T>::next(T& out)
+{
+    snakehead::RunningLink running_;
+    snakehead::link_running(this, running_);
+    const bool yielded_ = __snk_next(out);
+    snakehead::unlink_running(running_);
+    return yielded_;
+}
+
+// Lets go of the exceptions it kept, when it has finished.
+template <class T> void chain<T>::__snk_release()
+{
+    this->exc_ = nullptr;
+    hexc_1 = nullptr;
 }
 
 template <class T> void chain<T>::trace_fields(snakehead::Tracer& t) const
@@ -764,6 +944,7 @@ template <class T> void chain<T>::trace_fields(snakehead::Tracer& t) const
     snakehead::trace(t, this->it_it_1);
     snakehead::trace(t, this->generator_1);
     snakehead::trace(t, this->tstate_1);
+    snakehead::trace(t, this->hexc_1);
 }
 
 template <class T> const snakehead::GcType chain<T>::gc_type{sizeof(chain<T>),
@@ -782,6 +963,8 @@ template <class T>
 struct compress final : snakehead::Generator<T, snakehead::NoneType, snakehead::NoneType> {
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
+    static constexpr bool handles_exc = false;
+    static constexpr bool holds_exc = true;
     using snakehead::Generator<T, snakehead::NoneType, snakehead::NoneType>::state;
     using snakehead::Generator<T, snakehead::NoneType, snakehead::NoneType>::sent;
     using snakehead::Generator<T, snakehead::NoneType, snakehead::NoneType>::returned;
@@ -793,15 +976,24 @@ struct compress final : snakehead::Generator<T, snakehead::NoneType, snakehead::
     bool returning = false;
     snakehead::Iterator<T>* generator_1 = nullptr;
     int tstate_1 = 0;
+    snakehead::BaseException* hexc_1 = nullptr;
 
     compress(snakehead::Iterator<T>* data, snakehead::Iterator<bool>* selectors);
 
     // L129: for: the body, to its next yield (false when it ends)
     bool body_1(T& out);
 
+    // The machine: runs to the next yield (true) or to the end (false).
+    bool __snk_step(T& out);
+
+    // next() without the running link: for a loop over the generator call, which nothing else holds.
+    SNK_ALWAYS_INLINE bool __snk_next(T& out);
+
     // The next value into `out`, or false when the generator is finished.
-    // It is marked finished while it runs: an error leaves it so.
     bool next(T& out) override;
+
+    // Lets go of the exceptions it kept, when it has finished.
+    void __snk_release();
 
     void trace_fields(snakehead::Tracer& t) const;
 };
@@ -851,30 +1043,26 @@ template <class T> bool compress<T>::body_1(T& out)
     return false;
 }
 
-// The next value into `out`, or false when the generator is finished.
-// It is marked finished while it runs: an error leaves it so.
-template <class T> bool compress<T>::next(T& out)
+// The machine: runs to the next yield (true) or to the end (false).
+template <class T> bool compress<T>::__snk_step(T& out)
 {
-    if (!snakehead::resume()) {
-        state = -1;
-        return false;
-    }
-    snakehead::activation depth_;
     const int __snk_resume = state;
-    state = -1;
+    state = snakehead::running_state;
     switch (__snk_resume) {
+    case snakehead::running_state:
+        return snakehead::detail::already_running();
     case 0:
         flags = selectors;
         // L129: for d in data:
         generator_1 = data;
     case 1:;
-        if (body_1(out)) {
+        if (snakehead::region_step(this, tstate_1, hexc_1, [&] { return body_1(out); }, [] {})) {
             state = 1;
             return true;
         }
         if (snakehead::raised()) {
             state = -1;
-            return false;
+            return snakehead::raised_out(this);
         }
         if (returning) {
             state = -1;
@@ -883,6 +1071,36 @@ template <class T> bool compress<T>::next(T& out)
     }
     state = -1;
     return false;
+}
+
+// next() without the running link: for a loop over the generator call, which nothing else holds.
+template <class T> SNK_ALWAYS_INLINE bool compress<T>::__snk_next(T& out)
+{
+    if (!snakehead::resume()) {
+        if (state != snakehead::running_state)
+            state = -1;
+        return false;
+    }
+    snakehead::activation depth_;
+    snakehead::resuming(this);
+    return snakehead::suspending(this, __snk_step(out));
+}
+
+// The next value into `out`, or false when the generator is finished.
+template <class T> bool compress<T>::next(T& out)
+{
+    snakehead::RunningLink running_;
+    snakehead::link_running(this, running_);
+    const bool yielded_ = __snk_next(out);
+    snakehead::unlink_running(running_);
+    return yielded_;
+}
+
+// Lets go of the exceptions it kept, when it has finished.
+template <class T> void compress<T>::__snk_release()
+{
+    this->exc_ = nullptr;
+    hexc_1 = nullptr;
 }
 
 template <class T> void compress<T>::trace_fields(snakehead::Tracer& t) const
@@ -896,6 +1114,7 @@ template <class T> void compress<T>::trace_fields(snakehead::Tracer& t) const
     snakehead::trace(t, this->returning);
     snakehead::trace(t, this->generator_1);
     snakehead::trace(t, this->tstate_1);
+    snakehead::trace(t, this->hexc_1);
 }
 
 template <class T> const snakehead::GcType compress<T>::gc_type{sizeof(compress<T>),
@@ -915,6 +1134,8 @@ template <class T>
 struct dropwhile final : snakehead::Generator<T, snakehead::NoneType, snakehead::NoneType> {
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
+    static constexpr bool handles_exc = false;
+    static constexpr bool holds_exc = true;
     using snakehead::Generator<T, snakehead::NoneType, snakehead::NoneType>::state;
     using snakehead::Generator<T, snakehead::NoneType, snakehead::NoneType>::sent;
     using snakehead::Generator<T, snakehead::NoneType, snakehead::NoneType>::returned;
@@ -925,8 +1146,10 @@ struct dropwhile final : snakehead::Generator<T, snakehead::NoneType, snakehead:
     bool result_1;
     snakehead::Iterator<T>* generator_1 = nullptr;
     int tstate_1 = 0;
+    snakehead::BaseException* hexc_1 = nullptr;
     snakehead::Iterator<T>* generator_2 = nullptr;
     int tstate_2 = 0;
+    snakehead::BaseException* hexc_2 = nullptr;
 
     dropwhile(snakehead::fn<bool(T)> predicate, snakehead::Iterator<T>* iterable);
 
@@ -936,9 +1159,17 @@ struct dropwhile final : snakehead::Generator<T, snakehead::NoneType, snakehead:
     // L144: for: the body, to its next yield (false when it ends)
     bool body_2(T& out);
 
+    // The machine: runs to the next yield (true) or to the end (false).
+    bool __snk_step(T& out);
+
+    // next() without the running link: for a loop over the generator call, which nothing else holds.
+    SNK_ALWAYS_INLINE bool __snk_next(T& out);
+
     // The next value into `out`, or false when the generator is finished.
-    // It is marked finished while it runs: an error leaves it so.
     bool next(T& out) override;
+
+    // Lets go of the exceptions it kept, when it has finished.
+    void __snk_release();
 
     void trace_fields(snakehead::Tracer& t) const;
 };
@@ -1011,40 +1242,66 @@ template <class T> bool dropwhile<T>::body_2(T& out)
     return false;
 }
 
-// The next value into `out`, or false when the generator is finished.
-// It is marked finished while it runs: an error leaves it so.
-template <class T> bool dropwhile<T>::next(T& out)
+// The machine: runs to the next yield (true) or to the end (false).
+template <class T> bool dropwhile<T>::__snk_step(T& out)
 {
     const int __snk_resume = state;
-    state = -1;
+    state = snakehead::running_state;
     switch (__snk_resume) {
+    case snakehead::running_state:
+        return snakehead::detail::already_running();
     case 0:
         it = iterable;
         // L140: for x in it:
         generator_1 = it;
     case 1:;
-        if (body_1(out)) {
+        if (snakehead::region_step(this, tstate_1, hexc_1, [&] { return body_1(out); }, [] {})) {
             state = 1;
             return true;
         }
         if (snakehead::raised()) {
             state = -1;
-            return false;
+            return snakehead::raised_out(this);
         }
         // L144: for x in it:
         generator_2 = it;
     case 2:;
-        if (body_2(out)) {
+        if (snakehead::region_step(this, tstate_2, hexc_2, [&] { return body_2(out); }, [] {})) {
             state = 2;
             return true;
         }
         if (snakehead::raised()) {
             state = -1;
-            return false;
+            return snakehead::raised_out(this);
         }
     }
     state = -1;
     return false;
+}
+
+// next() without the running link: for a loop over the generator call, which nothing else holds.
+template <class T> SNK_ALWAYS_INLINE bool dropwhile<T>::__snk_next(T& out)
+{
+    snakehead::resuming(this);
+    return snakehead::suspending(this, __snk_step(out));
+}
+
+// The next value into `out`, or false when the generator is finished.
+template <class T> bool dropwhile<T>::next(T& out)
+{
+    snakehead::RunningLink running_;
+    snakehead::link_running(this, running_);
+    const bool yielded_ = __snk_next(out);
+    snakehead::unlink_running(running_);
+    return yielded_;
+}
+
+// Lets go of the exceptions it kept, when it has finished.
+template <class T> void dropwhile<T>::__snk_release()
+{
+    this->exc_ = nullptr;
+    hexc_1 = nullptr;
+    hexc_2 = nullptr;
 }
 
 template <class T> void dropwhile<T>::trace_fields(snakehead::Tracer& t) const
@@ -1057,8 +1314,10 @@ template <class T> void dropwhile<T>::trace_fields(snakehead::Tracer& t) const
     snakehead::trace(t, this->result_1);
     snakehead::trace(t, this->generator_1);
     snakehead::trace(t, this->tstate_1);
+    snakehead::trace(t, this->hexc_1);
     snakehead::trace(t, this->generator_2);
     snakehead::trace(t, this->tstate_2);
+    snakehead::trace(t, this->hexc_2);
 }
 
 template <class T> const snakehead::GcType dropwhile<T>::gc_type{sizeof(dropwhile<T>),
@@ -1078,6 +1337,8 @@ template <class T>
 struct filterfalse final : snakehead::Generator<T, snakehead::NoneType, snakehead::NoneType> {
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
+    static constexpr bool handles_exc = false;
+    static constexpr bool holds_exc = true;
     using snakehead::Generator<T, snakehead::NoneType, snakehead::NoneType>::state;
     using snakehead::Generator<T, snakehead::NoneType, snakehead::NoneType>::sent;
     using snakehead::Generator<T, snakehead::NoneType, snakehead::NoneType>::returned;
@@ -1087,15 +1348,24 @@ struct filterfalse final : snakehead::Generator<T, snakehead::NoneType, snakehea
     bool result_1;
     snakehead::Iterator<T>* generator_1 = nullptr;
     int tstate_1 = 0;
+    snakehead::BaseException* hexc_1 = nullptr;
 
     filterfalse(snakehead::fn<bool(T)> predicate, snakehead::Iterator<T>* iterable);
 
     // L150: for: the body, to its next yield (false when it ends)
     bool body_1(T& out);
 
+    // The machine: runs to the next yield (true) or to the end (false).
+    bool __snk_step(T& out);
+
+    // next() without the running link: for a loop over the generator call, which nothing else holds.
+    SNK_ALWAYS_INLINE bool __snk_next(T& out);
+
     // The next value into `out`, or false when the generator is finished.
-    // It is marked finished while it runs: an error leaves it so.
     bool next(T& out) override;
+
+    // Lets go of the exceptions it kept, when it has finished.
+    void __snk_release();
 
     void trace_fields(snakehead::Tracer& t) const;
 };
@@ -1141,28 +1411,53 @@ template <class T> bool filterfalse<T>::body_1(T& out)
     return false;
 }
 
-// The next value into `out`, or false when the generator is finished.
-// It is marked finished while it runs: an error leaves it so.
-template <class T> bool filterfalse<T>::next(T& out)
+// The machine: runs to the next yield (true) or to the end (false).
+template <class T> bool filterfalse<T>::__snk_step(T& out)
 {
     const int __snk_resume = state;
-    state = -1;
+    state = snakehead::running_state;
     switch (__snk_resume) {
+    case snakehead::running_state:
+        return snakehead::detail::already_running();
     case 0:
         // L150: for x in iterable:
         generator_1 = iterable;
     case 1:;
-        if (body_1(out)) {
+        if (snakehead::region_step(this, tstate_1, hexc_1, [&] { return body_1(out); }, [] {})) {
             state = 1;
             return true;
         }
         if (snakehead::raised()) {
             state = -1;
-            return false;
+            return snakehead::raised_out(this);
         }
     }
     state = -1;
     return false;
+}
+
+// next() without the running link: for a loop over the generator call, which nothing else holds.
+template <class T> SNK_ALWAYS_INLINE bool filterfalse<T>::__snk_next(T& out)
+{
+    snakehead::resuming(this);
+    return snakehead::suspending(this, __snk_step(out));
+}
+
+// The next value into `out`, or false when the generator is finished.
+template <class T> bool filterfalse<T>::next(T& out)
+{
+    snakehead::RunningLink running_;
+    snakehead::link_running(this, running_);
+    const bool yielded_ = __snk_next(out);
+    snakehead::unlink_running(running_);
+    return yielded_;
+}
+
+// Lets go of the exceptions it kept, when it has finished.
+template <class T> void filterfalse<T>::__snk_release()
+{
+    this->exc_ = nullptr;
+    hexc_1 = nullptr;
 }
 
 template <class T> void filterfalse<T>::trace_fields(snakehead::Tracer& t) const
@@ -1174,6 +1469,7 @@ template <class T> void filterfalse<T>::trace_fields(snakehead::Tracer& t) const
     snakehead::trace(t, this->result_1);
     snakehead::trace(t, this->generator_1);
     snakehead::trace(t, this->tstate_1);
+    snakehead::trace(t, this->hexc_1);
 }
 
 template <class T> const snakehead::GcType filterfalse<T>::gc_type{sizeof(filterfalse<T>),
@@ -1193,6 +1489,8 @@ template <class T>
 struct zip_longest final : snakehead::Generator<std::pair<std::variant<T, std::monostate>, std::variant<T, std::monostate>>, snakehead::NoneType, snakehead::NoneType> {
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
+    static constexpr bool handles_exc = false;
+    static constexpr bool holds_exc = false;
     using snakehead::Generator<std::pair<std::variant<T, std::monostate>, std::variant<T, std::monostate>>, snakehead::NoneType, snakehead::NoneType>::state;
     using snakehead::Generator<std::pair<std::variant<T, std::monostate>, std::variant<T, std::monostate>>, snakehead::NoneType, snakehead::NoneType>::sent;
     using snakehead::Generator<std::pair<std::variant<T, std::monostate>, std::variant<T, std::monostate>>, snakehead::NoneType, snakehead::NoneType>::returned;
@@ -1211,8 +1509,15 @@ struct zip_longest final : snakehead::Generator<std::pair<std::variant<T, std::m
                 std::monostate> fillvalue = std::variant<T,
                 std::monostate>{std::in_place_index<1>});
 
+    // The machine: runs to the next yield (true) or to the end (false).
+    bool __snk_step(std::pair<std::variant<T, std::monostate>, std::variant<T,
+                    std::monostate>>& out);
+
+    // next() without the running link: for a loop over the generator call, which nothing else holds.
+    SNK_ALWAYS_INLINE bool __snk_next(std::pair<std::variant<T, std::monostate>, std::variant<T,
+                                      std::monostate>>& out);
+
     // The next value into `out`, or false when the generator is finished.
-    // It is marked finished while it runs: an error leaves it so.
     bool next(std::pair<std::variant<T, std::monostate>, std::variant<T,
               std::monostate>>& out) override;
 
@@ -1227,14 +1532,15 @@ template <class T> zip_longest<T>::zip_longest(snakehead::Iterator<T>* a, snakeh
 {
 }
 
-// The next value into `out`, or false when the generator is finished.
-// It is marked finished while it runs: an error leaves it so.
-template <class T> bool zip_longest<T>::next(std::pair<std::variant<T, std::monostate>,
-                                             std::variant<T, std::monostate>>& out)
+// The machine: runs to the next yield (true) or to the end (false).
+template <class T> bool zip_longest<T>::__snk_step(std::pair<std::variant<T, std::monostate>,
+                                                   std::variant<T, std::monostate>>& out)
 {
     const int __snk_resume = state;
-    state = -1;
+    state = snakehead::running_state;
     switch (__snk_resume) {
+    case snakehead::running_state:
+        return snakehead::detail::already_running();
     case 0:
         ia = a;
         ib = b;
@@ -1247,7 +1553,7 @@ template <class T> bool zip_longest<T>::next(std::pair<std::variant<T, std::mono
                 got = ::itertools::_take<T>(ia);
                 if (snakehead::raised()) {
                     state = -1;
-                    return false;
+                    return snakehead::raised_out(this);
                 }
                 if (snakehead::len(got) == 0) {
                     adone = true;
@@ -1259,7 +1565,7 @@ template <class T> bool zip_longest<T>::next(std::pair<std::variant<T, std::mono
                 got = ::itertools::_take<T>(ib);
                 if (snakehead::raised()) {
                     state = -1;
-                    return false;
+                    return snakehead::raised_out(this);
                 }
                 if (snakehead::len(got) == 0) {
                     bdone = true;
@@ -1278,12 +1584,33 @@ template <class T> bool zip_longest<T>::next(std::pair<std::variant<T, std::mono
         case 1:;
             if (snakehead::raised()) {
                 state = -1;
-                return false;
+                return snakehead::raised_out(this);
             }
         }
     }
     state = -1;
     return false;
+}
+
+// next() without the running link: for a loop over the generator call, which nothing else holds.
+template <class T> SNK_ALWAYS_INLINE bool zip_longest<T>::__snk_next(std::pair<std::variant<T,
+                                                                     std::monostate>,
+                                                                     std::variant<T,
+                                                                     std::monostate>>& out)
+{
+    snakehead::resuming(this);
+    return snakehead::suspending(this, __snk_step(out));
+}
+
+// The next value into `out`, or false when the generator is finished.
+template <class T> bool zip_longest<T>::next(std::pair<std::variant<T, std::monostate>,
+                                             std::variant<T, std::monostate>>& out)
+{
+    snakehead::RunningLink running_;
+    snakehead::link_running(this, running_);
+    const bool yielded_ = __snk_next(out);
+    snakehead::unlink_running(running_);
+    return yielded_;
 }
 
 template <class T> void zip_longest<T>::trace_fields(snakehead::Tracer& t) const
@@ -1321,6 +1648,8 @@ template <class T>
 struct _islice final : snakehead::Generator<T, snakehead::NoneType, snakehead::NoneType> {
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
+    static constexpr bool handles_exc = false;
+    static constexpr bool holds_exc = false;
     using snakehead::Generator<T, snakehead::NoneType, snakehead::NoneType>::state;
     using snakehead::Generator<T, snakehead::NoneType, snakehead::NoneType>::sent;
     using snakehead::Generator<T, snakehead::NoneType, snakehead::NoneType>::returned;
@@ -1337,8 +1666,13 @@ struct _islice final : snakehead::Generator<T, snakehead::NoneType, snakehead::N
     _islice(snakehead::Iterator<T>* it, snakehead::Int start, snakehead::Int stop,
             snakehead::Int step);
 
+    // The machine: runs to the next yield (true) or to the end (false).
+    bool __snk_step(T& out);
+
+    // next() without the running link: for a loop over the generator call, which nothing else holds.
+    SNK_ALWAYS_INLINE bool __snk_next(T& out);
+
     // The next value into `out`, or false when the generator is finished.
-    // It is marked finished while it runs: an error leaves it so.
     bool next(T& out) override;
 
     void trace_fields(snakehead::Tracer& t) const;
@@ -1353,13 +1687,14 @@ template <class T> _islice<T>::_islice(snakehead::Iterator<T>* it, snakehead::In
 {
 }
 
-// The next value into `out`, or false when the generator is finished.
-// It is marked finished while it runs: an error leaves it so.
-template <class T> bool _islice<T>::next(T& out)
+// The machine: runs to the next yield (true) or to the end (false).
+template <class T> bool _islice<T>::__snk_step(T& out)
 {
     const int __snk_resume = state;
-    state = -1;
+    state = snakehead::running_state;
     switch (__snk_resume) {
+    case snakehead::running_state:
+        return snakehead::detail::already_running();
     case 0:
         taken = 0;
         at = start;
@@ -1368,7 +1703,7 @@ template <class T> bool _islice<T>::next(T& out)
                 skipped = ::itertools::_advance<T>(it);
                 if (snakehead::raised()) {
                     state = -1;
-                    return false;
+                    return snakehead::raised_out(this);
                 }
                 if (!skipped) {
                     state = -1;
@@ -1383,7 +1718,7 @@ template <class T> bool _islice<T>::next(T& out)
             found = ::itertools::_take<T>(it);
             if (snakehead::raised()) {
                 state = -1;
-                return false;
+                return snakehead::raised_out(this);
             }
             if (snakehead::len(found) == 0) {
                 state = -1;
@@ -1402,12 +1737,29 @@ template <class T> bool _islice<T>::next(T& out)
         case 1:;
             if (snakehead::raised()) {
                 state = -1;
-                return false;
+                return snakehead::raised_out(this);
             }
         }
     }
     state = -1;
     return false;
+}
+
+// next() without the running link: for a loop over the generator call, which nothing else holds.
+template <class T> SNK_ALWAYS_INLINE bool _islice<T>::__snk_next(T& out)
+{
+    snakehead::resuming(this);
+    return snakehead::suspending(this, __snk_step(out));
+}
+
+// The next value into `out`, or false when the generator is finished.
+template <class T> bool _islice<T>::next(T& out)
+{
+    snakehead::RunningLink running_;
+    snakehead::link_running(this, running_);
+    const bool yielded_ = __snk_next(out);
+    snakehead::unlink_running(running_);
+    return yielded_;
 }
 
 template <class T> void _islice<T>::trace_fields(snakehead::Tracer& t) const
@@ -1444,6 +1796,8 @@ template <class T>
 struct pairwise final : snakehead::Generator<std::pair<T, T>, snakehead::NoneType, snakehead::NoneType> {
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
+    static constexpr bool handles_exc = false;
+    static constexpr bool holds_exc = true;
     using snakehead::Generator<std::pair<T, T>, snakehead::NoneType, snakehead::NoneType>::state;
     using snakehead::Generator<std::pair<T, T>, snakehead::NoneType, snakehead::NoneType>::sent;
     using snakehead::Generator<std::pair<T, T>, snakehead::NoneType, snakehead::NoneType>::returned;
@@ -1454,15 +1808,24 @@ struct pairwise final : snakehead::Generator<std::pair<T, T>, snakehead::NoneTyp
     T b;
     snakehead::Iterator<T>* generator_1 = nullptr;
     int tstate_1 = 0;
+    snakehead::BaseException* hexc_1 = nullptr;
 
     explicit pairwise(snakehead::Iterator<T>* iterable);
 
     // L300: for: the body, to its next yield (false when it ends)
     bool body_1(std::pair<T, T>& out);
 
+    // The machine: runs to the next yield (true) or to the end (false).
+    bool __snk_step(std::pair<T, T>& out);
+
+    // next() without the running link: for a loop over the generator call, which nothing else holds.
+    SNK_ALWAYS_INLINE bool __snk_next(std::pair<T, T>& out);
+
     // The next value into `out`, or false when the generator is finished.
-    // It is marked finished while it runs: an error leaves it so.
     bool next(std::pair<T, T>& out) override;
+
+    // Lets go of the exceptions it kept, when it has finished.
+    void __snk_release();
 
     void trace_fields(snakehead::Tracer& t) const;
 };
@@ -1495,19 +1858,20 @@ template <class T> bool pairwise<T>::body_1(std::pair<T, T>& out)
     return false;
 }
 
-// The next value into `out`, or false when the generator is finished.
-// It is marked finished while it runs: an error leaves it so.
-template <class T> bool pairwise<T>::next(std::pair<T, T>& out)
+// The machine: runs to the next yield (true) or to the end (false).
+template <class T> bool pairwise<T>::__snk_step(std::pair<T, T>& out)
 {
     const int __snk_resume = state;
-    state = -1;
+    state = snakehead::running_state;
     switch (__snk_resume) {
+    case snakehead::running_state:
+        return snakehead::detail::already_running();
     case 0:
         it = iterable;
         first = ::itertools::_take<T>(it);
         if (snakehead::raised()) {
             state = -1;
-            return false;
+            return snakehead::raised_out(this);
         }
         if (snakehead::len(first) == 0) {
             state = -1;
@@ -1517,17 +1881,41 @@ template <class T> bool pairwise<T>::next(std::pair<T, T>& out)
         // L300: for b in it:
         generator_1 = it;
     case 1:;
-        if (body_1(out)) {
+        if (snakehead::region_step(this, tstate_1, hexc_1, [&] { return body_1(out); }, [] {})) {
             state = 1;
             return true;
         }
         if (snakehead::raised()) {
             state = -1;
-            return false;
+            return snakehead::raised_out(this);
         }
     }
     state = -1;
     return false;
+}
+
+// next() without the running link: for a loop over the generator call, which nothing else holds.
+template <class T> SNK_ALWAYS_INLINE bool pairwise<T>::__snk_next(std::pair<T, T>& out)
+{
+    snakehead::resuming(this);
+    return snakehead::suspending(this, __snk_step(out));
+}
+
+// The next value into `out`, or false when the generator is finished.
+template <class T> bool pairwise<T>::next(std::pair<T, T>& out)
+{
+    snakehead::RunningLink running_;
+    snakehead::link_running(this, running_);
+    const bool yielded_ = __snk_next(out);
+    snakehead::unlink_running(running_);
+    return yielded_;
+}
+
+// Lets go of the exceptions it kept, when it has finished.
+template <class T> void pairwise<T>::__snk_release()
+{
+    this->exc_ = nullptr;
+    hexc_1 = nullptr;
 }
 
 template <class T> void pairwise<T>::trace_fields(snakehead::Tracer& t) const
@@ -1540,6 +1928,7 @@ template <class T> void pairwise<T>::trace_fields(snakehead::Tracer& t) const
     snakehead::trace(t, this->b);
     snakehead::trace(t, this->generator_1);
     snakehead::trace(t, this->tstate_1);
+    snakehead::trace(t, this->hexc_1);
 }
 
 template <class T> const snakehead::GcType pairwise<T>::gc_type{sizeof(pairwise<T>),
@@ -1559,6 +1948,8 @@ template <class T>
 struct takewhile final : snakehead::Generator<T, snakehead::NoneType, snakehead::NoneType> {
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
+    static constexpr bool handles_exc = false;
+    static constexpr bool holds_exc = true;
     using snakehead::Generator<T, snakehead::NoneType, snakehead::NoneType>::state;
     using snakehead::Generator<T, snakehead::NoneType, snakehead::NoneType>::sent;
     using snakehead::Generator<T, snakehead::NoneType, snakehead::NoneType>::returned;
@@ -1568,15 +1959,24 @@ struct takewhile final : snakehead::Generator<T, snakehead::NoneType, snakehead:
     bool result_1;
     snakehead::Iterator<T>* generator_1 = nullptr;
     int tstate_1 = 0;
+    snakehead::BaseException* hexc_1 = nullptr;
 
     takewhile(snakehead::fn<bool(T)> predicate, snakehead::Iterator<T>* iterable);
 
     // L307: for: the body, to its next yield (false when it ends)
     bool body_1(T& out);
 
+    // The machine: runs to the next yield (true) or to the end (false).
+    bool __snk_step(T& out);
+
+    // next() without the running link: for a loop over the generator call, which nothing else holds.
+    SNK_ALWAYS_INLINE bool __snk_next(T& out);
+
     // The next value into `out`, or false when the generator is finished.
-    // It is marked finished while it runs: an error leaves it so.
     bool next(T& out) override;
+
+    // Lets go of the exceptions it kept, when it has finished.
+    void __snk_release();
 
     void trace_fields(snakehead::Tracer& t) const;
 };
@@ -1626,28 +2026,53 @@ template <class T> bool takewhile<T>::body_1(T& out)
     return false;
 }
 
-// The next value into `out`, or false when the generator is finished.
-// It is marked finished while it runs: an error leaves it so.
-template <class T> bool takewhile<T>::next(T& out)
+// The machine: runs to the next yield (true) or to the end (false).
+template <class T> bool takewhile<T>::__snk_step(T& out)
 {
     const int __snk_resume = state;
-    state = -1;
+    state = snakehead::running_state;
     switch (__snk_resume) {
+    case snakehead::running_state:
+        return snakehead::detail::already_running();
     case 0:
         // L307: for x in iterable:
         generator_1 = iterable;
     case 1:;
-        if (body_1(out)) {
+        if (snakehead::region_step(this, tstate_1, hexc_1, [&] { return body_1(out); }, [] {})) {
             state = 1;
             return true;
         }
         if (snakehead::raised()) {
             state = -1;
-            return false;
+            return snakehead::raised_out(this);
         }
     }
     state = -1;
     return false;
+}
+
+// next() without the running link: for a loop over the generator call, which nothing else holds.
+template <class T> SNK_ALWAYS_INLINE bool takewhile<T>::__snk_next(T& out)
+{
+    snakehead::resuming(this);
+    return snakehead::suspending(this, __snk_step(out));
+}
+
+// The next value into `out`, or false when the generator is finished.
+template <class T> bool takewhile<T>::next(T& out)
+{
+    snakehead::RunningLink running_;
+    snakehead::link_running(this, running_);
+    const bool yielded_ = __snk_next(out);
+    snakehead::unlink_running(running_);
+    return yielded_;
+}
+
+// Lets go of the exceptions it kept, when it has finished.
+template <class T> void takewhile<T>::__snk_release()
+{
+    this->exc_ = nullptr;
+    hexc_1 = nullptr;
 }
 
 template <class T> void takewhile<T>::trace_fields(snakehead::Tracer& t) const
@@ -1659,6 +2084,7 @@ template <class T> void takewhile<T>::trace_fields(snakehead::Tracer& t) const
     snakehead::trace(t, this->result_1);
     snakehead::trace(t, this->generator_1);
     snakehead::trace(t, this->tstate_1);
+    snakehead::trace(t, this->hexc_1);
 }
 
 template <class T> const snakehead::GcType takewhile<T>::gc_type{sizeof(takewhile<T>),
@@ -1681,6 +2107,8 @@ template <class T>
 struct _product final : snakehead::Generator<snakehead::tuple_of<T>, snakehead::NoneType, snakehead::NoneType> {
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
+    static constexpr bool handles_exc = false;
+    static constexpr bool holds_exc = false;
     using snakehead::Generator<snakehead::tuple_of<T>, snakehead::NoneType, snakehead::NoneType>::state;
     using snakehead::Generator<snakehead::tuple_of<T>, snakehead::NoneType, snakehead::NoneType>::sent;
     using snakehead::Generator<snakehead::tuple_of<T>, snakehead::NoneType, snakehead::NoneType>::returned;
@@ -1708,8 +2136,13 @@ struct _product final : snakehead::Generator<snakehead::tuple_of<T>, snakehead::
 
     _product(snakehead::list<snakehead::list<T>> given, snakehead::Int repeat);
 
+    // The machine: runs to the next yield (true) or to the end (false).
+    bool __snk_step(snakehead::tuple_of<T>& out);
+
+    // next() without the running link: for a loop over the generator call, which nothing else holds.
+    SNK_ALWAYS_INLINE bool __snk_next(snakehead::tuple_of<T>& out);
+
     // The next value into `out`, or false when the generator is finished.
-    // It is marked finished while it runs: an error leaves it so.
     bool next(snakehead::tuple_of<T>& out) override;
 
     void trace_fields(snakehead::Tracer& t) const;
@@ -1722,13 +2155,14 @@ template <class T> _product<T>::_product(snakehead::list<snakehead::list<T>> giv
 {
 }
 
-// The next value into `out`, or false when the generator is finished.
-// It is marked finished while it runs: an error leaves it so.
-template <class T> bool _product<T>::next(snakehead::tuple_of<T>& out)
+// The machine: runs to the next yield (true) or to the end (false).
+template <class T> bool _product<T>::__snk_step(snakehead::tuple_of<T>& out)
 {
     const int __snk_resume = state;
-    state = -1;
+    state = snakehead::running_state;
     switch (__snk_resume) {
+    case snakehead::running_state:
+        return snakehead::detail::already_running();
     case 0:
         pools = snakehead::list<snakehead::list<T>>();
         for (_ = 0; _ < repeat; _++) {
@@ -1774,12 +2208,29 @@ template <class T> bool _product<T>::next(snakehead::tuple_of<T>& out)
         case 1:;
             if (snakehead::raised()) {
                 state = -1;
-                return false;
+                return snakehead::raised_out(this);
             }
         }
     }
     state = -1;
     return false;
+}
+
+// next() without the running link: for a loop over the generator call, which nothing else holds.
+template <class T> SNK_ALWAYS_INLINE bool _product<T>::__snk_next(snakehead::tuple_of<T>& out)
+{
+    snakehead::resuming(this);
+    return snakehead::suspending(this, __snk_step(out));
+}
+
+// The next value into `out`, or false when the generator is finished.
+template <class T> bool _product<T>::next(snakehead::tuple_of<T>& out)
+{
+    snakehead::RunningLink running_;
+    snakehead::link_running(this, running_);
+    const bool yielded_ = __snk_next(out);
+    snakehead::unlink_running(running_);
+    return yielded_;
 }
 
 template <class T> void _product<T>::trace_fields(snakehead::Tracer& t) const
@@ -1824,6 +2275,8 @@ template <class T>
 struct _permutations final : snakehead::Generator<snakehead::tuple_of<T>, snakehead::NoneType, snakehead::NoneType> {
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
+    static constexpr bool handles_exc = false;
+    static constexpr bool holds_exc = false;
     using snakehead::Generator<snakehead::tuple_of<T>, snakehead::NoneType, snakehead::NoneType>::state;
     using snakehead::Generator<snakehead::tuple_of<T>, snakehead::NoneType, snakehead::NoneType>::sent;
     using snakehead::Generator<snakehead::tuple_of<T>, snakehead::NoneType, snakehead::NoneType>::returned;
@@ -1850,8 +2303,13 @@ struct _permutations final : snakehead::Generator<snakehead::tuple_of<T>, snakeh
 
     _permutations(snakehead::list<T> pool, snakehead::Int r);
 
+    // The machine: runs to the next yield (true) or to the end (false).
+    bool __snk_step(snakehead::tuple_of<T>& out);
+
+    // next() without the running link: for a loop over the generator call, which nothing else holds.
+    SNK_ALWAYS_INLINE bool __snk_next(snakehead::tuple_of<T>& out);
+
     // The next value into `out`, or false when the generator is finished.
-    // It is marked finished while it runs: an error leaves it so.
     bool next(snakehead::tuple_of<T>& out) override;
 
     void trace_fields(snakehead::Tracer& t) const;
@@ -1863,13 +2321,14 @@ template <class T> _permutations<T>::_permutations(snakehead::list<T> pool, snak
 {
 }
 
-// The next value into `out`, or false when the generator is finished.
-// It is marked finished while it runs: an error leaves it so.
-template <class T> bool _permutations<T>::next(snakehead::tuple_of<T>& out)
+// The machine: runs to the next yield (true) or to the end (false).
+template <class T> bool _permutations<T>::__snk_step(snakehead::tuple_of<T>& out)
 {
     const int __snk_resume = state;
-    state = -1;
+    state = snakehead::running_state;
     switch (__snk_resume) {
+    case snakehead::running_state:
+        return snakehead::detail::already_running();
     case 0:
         n = snakehead::len(pool);
         if (r > n) {
@@ -1897,7 +2356,7 @@ template <class T> bool _permutations<T>::next(snakehead::tuple_of<T>& out)
     case 1:;
         if (snakehead::raised()) {
             state = -1;
-            return false;
+            return snakehead::raised_out(this);
         }
         while (n != 0) {
             found = false;
@@ -1920,7 +2379,7 @@ template <class T> bool _permutations<T>::next(snakehead::tuple_of<T>& out)
             tmp_1 = snakehead::range_last(0, r, 1);
             if (snakehead::raised()) {
                 state = -1;
-                return false;
+                return snakehead::raised_out(this);
             }
             for (i = tmp_1.value(); i > 0 - 1; i--) {
                 cycles[i] -= 1;
@@ -1947,7 +2406,7 @@ template <class T> bool _permutations<T>::next(snakehead::tuple_of<T>& out)
                 case 2:;
                     if (snakehead::raised()) {
                         state = -1;
-                        return false;
+                        return snakehead::raised_out(this);
                     }
                     found = true;
                     break;
@@ -1961,6 +2420,23 @@ template <class T> bool _permutations<T>::next(snakehead::tuple_of<T>& out)
     }
     state = -1;
     return false;
+}
+
+// next() without the running link: for a loop over the generator call, which nothing else holds.
+template <class T> SNK_ALWAYS_INLINE bool _permutations<T>::__snk_next(snakehead::tuple_of<T>& out)
+{
+    snakehead::resuming(this);
+    return snakehead::suspending(this, __snk_step(out));
+}
+
+// The next value into `out`, or false when the generator is finished.
+template <class T> bool _permutations<T>::next(snakehead::tuple_of<T>& out)
+{
+    snakehead::RunningLink running_;
+    snakehead::link_running(this, running_);
+    const bool yielded_ = __snk_next(out);
+    snakehead::unlink_running(running_);
+    return yielded_;
 }
 
 template <class T> void _permutations<T>::trace_fields(snakehead::Tracer& t) const
@@ -2006,6 +2482,8 @@ template <class T>
 struct _combinations final : snakehead::Generator<snakehead::tuple_of<T>, snakehead::NoneType, snakehead::NoneType> {
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
+    static constexpr bool handles_exc = false;
+    static constexpr bool holds_exc = false;
     using snakehead::Generator<snakehead::tuple_of<T>, snakehead::NoneType, snakehead::NoneType>::state;
     using snakehead::Generator<snakehead::tuple_of<T>, snakehead::NoneType, snakehead::NoneType>::sent;
     using snakehead::Generator<snakehead::tuple_of<T>, snakehead::NoneType, snakehead::NoneType>::returned;
@@ -2030,8 +2508,13 @@ struct _combinations final : snakehead::Generator<snakehead::tuple_of<T>, snakeh
 
     _combinations(snakehead::list<T> pool, snakehead::Int r);
 
+    // The machine: runs to the next yield (true) or to the end (false).
+    bool __snk_step(snakehead::tuple_of<T>& out);
+
+    // next() without the running link: for a loop over the generator call, which nothing else holds.
+    SNK_ALWAYS_INLINE bool __snk_next(snakehead::tuple_of<T>& out);
+
     // The next value into `out`, or false when the generator is finished.
-    // It is marked finished while it runs: an error leaves it so.
     bool next(snakehead::tuple_of<T>& out) override;
 
     void trace_fields(snakehead::Tracer& t) const;
@@ -2043,13 +2526,14 @@ template <class T> _combinations<T>::_combinations(snakehead::list<T> pool, snak
 {
 }
 
-// The next value into `out`, or false when the generator is finished.
-// It is marked finished while it runs: an error leaves it so.
-template <class T> bool _combinations<T>::next(snakehead::tuple_of<T>& out)
+// The machine: runs to the next yield (true) or to the end (false).
+template <class T> bool _combinations<T>::__snk_step(snakehead::tuple_of<T>& out)
 {
     const int __snk_resume = state;
-    state = -1;
+    state = snakehead::running_state;
     switch (__snk_resume) {
+    case snakehead::running_state:
+        return snakehead::detail::already_running();
     case 0:
         n = snakehead::len(pool);
         if (r > n) {
@@ -2076,7 +2560,7 @@ template <class T> bool _combinations<T>::next(snakehead::tuple_of<T>& out)
     case 1:;
         if (snakehead::raised()) {
             state = -1;
-            return false;
+            return snakehead::raised_out(this);
         }
         while (true) {
             found = -1;
@@ -2087,7 +2571,7 @@ template <class T> bool _combinations<T>::next(snakehead::tuple_of<T>& out)
             tmp_1 = snakehead::range_last(0, r, 1);
             if (snakehead::raised()) {
                 state = -1;
-                return false;
+                return snakehead::raised_out(this);
             }
             for (i = tmp_1.value(); i > 0 - 1; i--) {
                 if (indices[i] != i + n - r) {
@@ -2118,12 +2602,29 @@ template <class T> bool _combinations<T>::next(snakehead::tuple_of<T>& out)
         case 2:;
             if (snakehead::raised()) {
                 state = -1;
-                return false;
+                return snakehead::raised_out(this);
             }
         }
     }
     state = -1;
     return false;
+}
+
+// next() without the running link: for a loop over the generator call, which nothing else holds.
+template <class T> SNK_ALWAYS_INLINE bool _combinations<T>::__snk_next(snakehead::tuple_of<T>& out)
+{
+    snakehead::resuming(this);
+    return snakehead::suspending(this, __snk_step(out));
+}
+
+// The next value into `out`, or false when the generator is finished.
+template <class T> bool _combinations<T>::next(snakehead::tuple_of<T>& out)
+{
+    snakehead::RunningLink running_;
+    snakehead::link_running(this, running_);
+    const bool yielded_ = __snk_next(out);
+    snakehead::unlink_running(running_);
+    return yielded_;
 }
 
 template <class T> void _combinations<T>::trace_fields(snakehead::Tracer& t) const
@@ -2167,6 +2668,8 @@ template <class T>
 struct _combinations_with_replacement final : snakehead::Generator<snakehead::tuple_of<T>, snakehead::NoneType, snakehead::NoneType> {
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
+    static constexpr bool handles_exc = false;
+    static constexpr bool holds_exc = false;
     using snakehead::Generator<snakehead::tuple_of<T>, snakehead::NoneType, snakehead::NoneType>::state;
     using snakehead::Generator<snakehead::tuple_of<T>, snakehead::NoneType, snakehead::NoneType>::sent;
     using snakehead::Generator<snakehead::tuple_of<T>, snakehead::NoneType, snakehead::NoneType>::returned;
@@ -2192,8 +2695,13 @@ struct _combinations_with_replacement final : snakehead::Generator<snakehead::tu
 
     _combinations_with_replacement(snakehead::list<T> pool, snakehead::Int r);
 
+    // The machine: runs to the next yield (true) or to the end (false).
+    bool __snk_step(snakehead::tuple_of<T>& out);
+
+    // next() without the running link: for a loop over the generator call, which nothing else holds.
+    SNK_ALWAYS_INLINE bool __snk_next(snakehead::tuple_of<T>& out);
+
     // The next value into `out`, or false when the generator is finished.
-    // It is marked finished while it runs: an error leaves it so.
     bool next(snakehead::tuple_of<T>& out) override;
 
     void trace_fields(snakehead::Tracer& t) const;
@@ -2206,13 +2714,14 @@ template <class T> _combinations_with_replacement<T>::_combinations_with_replace
 {
 }
 
-// The next value into `out`, or false when the generator is finished.
-// It is marked finished while it runs: an error leaves it so.
-template <class T> bool _combinations_with_replacement<T>::next(snakehead::tuple_of<T>& out)
+// The machine: runs to the next yield (true) or to the end (false).
+template <class T> bool _combinations_with_replacement<T>::__snk_step(snakehead::tuple_of<T>& out)
 {
     const int __snk_resume = state;
-    state = -1;
+    state = snakehead::running_state;
     switch (__snk_resume) {
+    case snakehead::running_state:
+        return snakehead::detail::already_running();
     case 0:
         n = snakehead::len(pool);
         if (n == 0 && r > 0) {
@@ -2239,7 +2748,7 @@ template <class T> bool _combinations_with_replacement<T>::next(snakehead::tuple
     case 1:;
         if (snakehead::raised()) {
             state = -1;
-            return false;
+            return snakehead::raised_out(this);
         }
         while (true) {
             found = -1;
@@ -2250,7 +2759,7 @@ template <class T> bool _combinations_with_replacement<T>::next(snakehead::tuple
             tmp_1 = snakehead::range_last(0, r, 1);
             if (snakehead::raised()) {
                 state = -1;
-                return false;
+                return snakehead::raised_out(this);
             }
             for (i = tmp_1.value(); i > 0 - 1; i--) {
                 if (indices[i] != n - 1) {
@@ -2281,12 +2790,29 @@ template <class T> bool _combinations_with_replacement<T>::next(snakehead::tuple
         case 2:;
             if (snakehead::raised()) {
                 state = -1;
-                return false;
+                return snakehead::raised_out(this);
             }
         }
     }
     state = -1;
     return false;
+}
+
+// next() without the running link: for a loop over the generator call, which nothing else holds.
+template <class T> SNK_ALWAYS_INLINE bool _combinations_with_replacement<T>::__snk_next(snakehead::tuple_of<T>& out)
+{
+    snakehead::resuming(this);
+    return snakehead::suspending(this, __snk_step(out));
+}
+
+// The next value into `out`, or false when the generator is finished.
+template <class T> bool _combinations_with_replacement<T>::next(snakehead::tuple_of<T>& out)
+{
+    snakehead::RunningLink running_;
+    snakehead::link_running(this, running_);
+    const bool yielded_ = __snk_next(out);
+    snakehead::unlink_running(running_);
+    return yielded_;
 }
 
 template <class T> void _combinations_with_replacement<T>::trace_fields(snakehead::Tracer& t) const
@@ -2337,6 +2863,8 @@ template <class T>
 struct GroupBy__groups final : snakehead::Generator<std::pair<T, snakehead::Iterator<T>*>, snakehead::NoneType, snakehead::NoneType> {
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
+    static constexpr bool handles_exc = false;
+    static constexpr bool holds_exc = false;
     using snakehead::Generator<std::pair<T, snakehead::Iterator<T>*>, snakehead::NoneType, snakehead::NoneType>::state;
     using snakehead::Generator<std::pair<T, snakehead::Iterator<T>*>, snakehead::NoneType, snakehead::NoneType>::sent;
     using snakehead::Generator<std::pair<T, snakehead::Iterator<T>*>, snakehead::NoneType, snakehead::NoneType>::returned;
@@ -2350,8 +2878,13 @@ struct GroupBy__groups final : snakehead::Generator<std::pair<T, snakehead::Iter
 
     explicit GroupBy__groups(GroupBy_<T>* self);
 
+    // The machine: runs to the next yield (true) or to the end (false).
+    bool __snk_step(std::pair<T, snakehead::Iterator<T>*>& out);
+
+    // next() without the running link: for a loop over the generator call, which nothing else holds.
+    SNK_ALWAYS_INLINE bool __snk_next(std::pair<T, snakehead::Iterator<T>*>& out);
+
     // The next value into `out`, or false when the generator is finished.
-    // It is marked finished while it runs: an error leaves it so.
     bool next(std::pair<T, snakehead::Iterator<T>*>& out) override;
 
     void trace_fields(snakehead::Tracer& t) const;
@@ -2359,13 +2892,14 @@ struct GroupBy__groups final : snakehead::Generator<std::pair<T, snakehead::Iter
 
 template <class T> GroupBy__groups<T>::GroupBy__groups(GroupBy_<T>* self) : self(self) {}
 
-// The next value into `out`, or false when the generator is finished.
-// It is marked finished while it runs: an error leaves it so.
-template <class T> bool GroupBy__groups<T>::next(std::pair<T, snakehead::Iterator<T>*>& out)
+// The machine: runs to the next yield (true) or to the end (false).
+template <class T> bool GroupBy__groups<T>::__snk_step(std::pair<T, snakehead::Iterator<T>*>& out)
 {
     const int __snk_resume = state;
-    state = -1;
+    state = snakehead::running_state;
     switch (__snk_resume) {
+    case snakehead::running_state:
+        return snakehead::detail::already_running();
     case 0:
         while (true) {
             self->id += 1;
@@ -2380,7 +2914,7 @@ template <class T> bool GroupBy__groups<T>::next(std::pair<T, snakehead::Iterato
                         same_key_1 = self->same_key();
                         if (snakehead::raised()) {
                             state = -1;
-                            return false;
+                            return snakehead::raised_out(this);
                         }
                         and_1 = same_key_1;
                     }
@@ -2393,7 +2927,7 @@ template <class T> bool GroupBy__groups<T>::next(std::pair<T, snakehead::Iterato
                 advance_1 = self->advance();
                 if (snakehead::raised()) {
                     state = -1;
-                    return false;
+                    return snakehead::raised_out(this);
                 }
                 if (!advance_1) {
                     state = -1;
@@ -2411,12 +2945,30 @@ template <class T> bool GroupBy__groups<T>::next(std::pair<T, snakehead::Iterato
         case 1:;
             if (snakehead::raised()) {
                 state = -1;
-                return false;
+                return snakehead::raised_out(this);
             }
         }
     }
     state = -1;
     return false;
+}
+
+// next() without the running link: for a loop over the generator call, which nothing else holds.
+template <class T> SNK_ALWAYS_INLINE bool GroupBy__groups<T>::__snk_next(std::pair<T,
+                                                                         snakehead::Iterator<T>*>& out)
+{
+    snakehead::resuming(this);
+    return snakehead::suspending(this, __snk_step(out));
+}
+
+// The next value into `out`, or false when the generator is finished.
+template <class T> bool GroupBy__groups<T>::next(std::pair<T, snakehead::Iterator<T>*>& out)
+{
+    snakehead::RunningLink running_;
+    snakehead::link_running(this, running_);
+    const bool yielded_ = __snk_next(out);
+    snakehead::unlink_running(running_);
+    return yielded_;
 }
 
 template <class T> void GroupBy__groups<T>::trace_fields(snakehead::Tracer& t) const
@@ -2450,6 +3002,8 @@ template <class T>
 struct GroupBy__grouper final : snakehead::Generator<T, snakehead::NoneType, snakehead::NoneType> {
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
+    static constexpr bool handles_exc = false;
+    static constexpr bool holds_exc = false;
     using snakehead::Generator<T, snakehead::NoneType, snakehead::NoneType>::state;
     using snakehead::Generator<T, snakehead::NoneType, snakehead::NoneType>::sent;
     using snakehead::Generator<T, snakehead::NoneType, snakehead::NoneType>::returned;
@@ -2462,8 +3016,13 @@ struct GroupBy__grouper final : snakehead::Generator<T, snakehead::NoneType, sna
 
     GroupBy__grouper(GroupBy_<T>* self, snakehead::Int id);
 
+    // The machine: runs to the next yield (true) or to the end (false).
+    bool __snk_step(T& out);
+
+    // next() without the running link: for a loop over the generator call, which nothing else holds.
+    SNK_ALWAYS_INLINE bool __snk_next(T& out);
+
     // The next value into `out`, or false when the generator is finished.
-    // It is marked finished while it runs: an error leaves it so.
     bool next(T& out) override;
 
     void trace_fields(snakehead::Tracer& t) const;
@@ -2475,13 +3034,14 @@ template <class T> GroupBy__grouper<T>::GroupBy__grouper(GroupBy_<T>* self, snak
 {
 }
 
-// The next value into `out`, or false when the generator is finished.
-// It is marked finished while it runs: an error leaves it so.
-template <class T> bool GroupBy__grouper<T>::next(T& out)
+// The machine: runs to the next yield (true) or to the end (false).
+template <class T> bool GroupBy__grouper<T>::__snk_step(T& out)
 {
     const int __snk_resume = state;
-    state = -1;
+    state = snakehead::running_state;
     switch (__snk_resume) {
+    case snakehead::running_state:
+        return snakehead::detail::already_running();
     case 0:
         while (self->id == id) {
             // L206: if len(self.value) == 0 and not self.advance():
@@ -2491,7 +3051,7 @@ template <class T> bool GroupBy__grouper<T>::next(T& out)
                 advance_1 = self->advance();
                 if (snakehead::raised()) {
                     state = -1;
-                    return false;
+                    return snakehead::raised_out(this);
                 }
                 and_1 = !advance_1;
             }
@@ -2504,7 +3064,7 @@ template <class T> bool GroupBy__grouper<T>::next(T& out)
             same_key_1 = self->same_key();
             if (snakehead::raised()) {
                 state = -1;
-                return false;
+                return snakehead::raised_out(this);
             }
             if (!same_key_1) {
                 state = -1;
@@ -2519,12 +3079,29 @@ template <class T> bool GroupBy__grouper<T>::next(T& out)
         case 1:;
             if (snakehead::raised()) {
                 state = -1;
-                return false;
+                return snakehead::raised_out(this);
             }
         }
     }
     state = -1;
     return false;
+}
+
+// next() without the running link: for a loop over the generator call, which nothing else holds.
+template <class T> SNK_ALWAYS_INLINE bool GroupBy__grouper<T>::__snk_next(T& out)
+{
+    snakehead::resuming(this);
+    return snakehead::suspending(this, __snk_step(out));
+}
+
+// The next value into `out`, or false when the generator is finished.
+template <class T> bool GroupBy__grouper<T>::next(T& out)
+{
+    snakehead::RunningLink running_;
+    snakehead::link_running(this, running_);
+    const bool yielded_ = __snk_next(out);
+    snakehead::unlink_running(running_);
+    return yielded_;
 }
 
 template <class T> void GroupBy__grouper<T>::trace_fields(snakehead::Tracer& t) const
@@ -2556,6 +3133,8 @@ template <class T>
 struct TeeData__reader final : snakehead::Generator<T, snakehead::NoneType, snakehead::NoneType> {
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
+    static constexpr bool handles_exc = false;
+    static constexpr bool holds_exc = false;
     using snakehead::Generator<T, snakehead::NoneType, snakehead::NoneType>::state;
     using snakehead::Generator<T, snakehead::NoneType, snakehead::NoneType>::sent;
     using snakehead::Generator<T, snakehead::NoneType, snakehead::NoneType>::returned;
@@ -2565,8 +3144,13 @@ struct TeeData__reader final : snakehead::Generator<T, snakehead::NoneType, snak
 
     explicit TeeData__reader(TeeData_<T>* self);
 
+    // The machine: runs to the next yield (true) or to the end (false).
+    bool __snk_step(T& out);
+
+    // next() without the running link: for a loop over the generator call, which nothing else holds.
+    SNK_ALWAYS_INLINE bool __snk_next(T& out);
+
     // The next value into `out`, or false when the generator is finished.
-    // It is marked finished while it runs: an error leaves it so.
     bool next(T& out) override;
 
     void trace_fields(snakehead::Tracer& t) const;
@@ -2574,13 +3158,14 @@ struct TeeData__reader final : snakehead::Generator<T, snakehead::NoneType, snak
 
 template <class T> TeeData__reader<T>::TeeData__reader(TeeData_<T>* self) : self(self) {}
 
-// The next value into `out`, or false when the generator is finished.
-// It is marked finished while it runs: an error leaves it so.
-template <class T> bool TeeData__reader<T>::next(T& out)
+// The machine: runs to the next yield (true) or to the end (false).
+template <class T> bool TeeData__reader<T>::__snk_step(T& out)
 {
     const int __snk_resume = state;
-    state = -1;
+    state = snakehead::running_state;
     switch (__snk_resume) {
+    case snakehead::running_state:
+        return snakehead::detail::already_running();
     case 0:
         i = 0;
         // L345: while self.fill(i):
@@ -2590,7 +3175,7 @@ template <class T> bool TeeData__reader<T>::next(T& out)
             fill_1 = self->fill(i);
             if (snakehead::raised()) {
                 state = -1;
-                return false;
+                return snakehead::raised_out(this);
             }
             if (!fill_1)
                 break;
@@ -2601,13 +3186,30 @@ template <class T> bool TeeData__reader<T>::next(T& out)
         case 1:;
             if (snakehead::raised()) {
                 state = -1;
-                return false;
+                return snakehead::raised_out(this);
             }
             i += 1;
         }
     }
     state = -1;
     return false;
+}
+
+// next() without the running link: for a loop over the generator call, which nothing else holds.
+template <class T> SNK_ALWAYS_INLINE bool TeeData__reader<T>::__snk_next(T& out)
+{
+    snakehead::resuming(this);
+    return snakehead::suspending(this, __snk_step(out));
+}
+
+// The next value into `out`, or false when the generator is finished.
+template <class T> bool TeeData__reader<T>::next(T& out)
+{
+    snakehead::RunningLink running_;
+    snakehead::link_running(this, running_);
+    const bool yielded_ = __snk_next(out);
+    snakehead::unlink_running(running_);
+    return yielded_;
 }
 
 template <class T> void TeeData__reader<T>::trace_fields(snakehead::Tracer& t) const

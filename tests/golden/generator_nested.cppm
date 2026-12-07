@@ -11,6 +11,7 @@
 module;
 
 #include <cstdint>
+#include <variant>
 #include "snakehead/check.hpp"
 
 export module generator_nested;
@@ -24,6 +25,8 @@ namespace generator_nested {
 struct each_gen final : snakehead::Generator<snakehead::Int, snakehead::NoneType, snakehead::NoneType> {
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
+    static constexpr bool handles_exc = false;
+    static constexpr bool holds_exc = false;
     snakehead::list<snakehead::Int> xs;
     snakehead::Int offset;
     snakehead::Int k;
@@ -35,8 +38,13 @@ struct each_gen final : snakehead::Generator<snakehead::Int, snakehead::NoneType
     each_gen(snakehead::list<snakehead::Int> xs, snakehead::Int offset, snakehead::Int k,
              snakehead::Int extra);
 
+    // The machine: runs to the next yield (true) or to the end (false).
+    bool __snk_step(snakehead::Int& out);
+
+    // next() without the running link: for a loop over the generator call, which nothing else holds.
+    SNK_ALWAYS_INLINE bool __snk_next(snakehead::Int& out);
+
     // The next value into `out`, or false when the generator is finished.
-    // It is marked finished while it runs: an error leaves it so.
     bool next(snakehead::Int& out) override;
 
     void trace_fields(snakehead::Tracer& t) const;
@@ -47,25 +55,37 @@ struct each_gen final : snakehead::Generator<snakehead::Int, snakehead::NoneType
 struct walk_gen final : snakehead::Generator<snakehead::str, snakehead::NoneType, snakehead::NoneType> {
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
+    static constexpr bool handles_exc = true;
+    static constexpr bool holds_exc = true;
     snakehead::list<snakehead::str> xs;
     snakehead::str label;
     snakehead::str x;
     snakehead::list<snakehead::str> x_seq_1;
     snakehead::iterator_of<snakehead::list<snakehead::str>> x_it_1;
     int tstate_1 = 0;
+    snakehead::BaseException* hexc_1 = nullptr;
     snakehead::BaseException* held_1 = nullptr;
+    snakehead::BaseException* fprev_1 = nullptr;
 
     walk_gen(snakehead::list<snakehead::str> xs, snakehead::str label);
 
     // L22: try (finally): the body, to its next yield (false when it ends)
     bool body_1(snakehead::str& out);
 
-    // L22: finally: (when a jump unwinds the try)
+    // L22: finally: (when an error that stays a fault unwinds the try)
     void finally_1();
 
+    // The machine: runs to the next yield (true) or to the end (false).
+    bool __snk_step(snakehead::str& out);
+
+    // next() without the running link: for a loop over the generator call, which nothing else holds.
+    SNK_ALWAYS_INLINE bool __snk_next(snakehead::str& out);
+
     // The next value into `out`, or false when the generator is finished.
-    // It is marked finished while it runs: an error leaves it so.
     bool next(snakehead::str& out) override;
+
+    // Lets go of the exceptions it kept, when it has finished.
+    void __snk_release();
 
     void trace_fields(snakehead::Tracer& t) const;
 };
@@ -75,14 +95,21 @@ struct walk_gen final : snakehead::Generator<snakehead::str, snakehead::NoneType
 struct count_gen final : snakehead::Generator<snakehead::Int, snakehead::NoneType, snakehead::NoneType> {
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
+    static constexpr bool handles_exc = false;
+    static constexpr bool holds_exc = false;
     snakehead::Int start;
     snakehead::Int n;
     std::int64_t i = 0;
 
     count_gen(snakehead::Int start, snakehead::Int n);
 
+    // The machine: runs to the next yield (true) or to the end (false).
+    bool __snk_step(snakehead::Int& out);
+
+    // next() without the running link: for a loop over the generator call, which nothing else holds.
+    SNK_ALWAYS_INLINE bool __snk_next(snakehead::Int& out);
+
     // The next value into `out`, or false when the generator is finished.
-    // It is marked finished while it runs: an error leaves it so.
     bool next(snakehead::Int& out) override;
 
     void trace_fields(snakehead::Tracer& t) const;
@@ -93,6 +120,8 @@ struct count_gen final : snakehead::Generator<snakehead::Int, snakehead::NoneTyp
 struct inner_gen final : snakehead::Generator<snakehead::str, snakehead::NoneType, snakehead::NoneType> {
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
+    static constexpr bool handles_exc = false;
+    static constexpr bool holds_exc = false;
     snakehead::list<snakehead::str> names;
     snakehead::str prefix;
     snakehead::str n;
@@ -101,8 +130,13 @@ struct inner_gen final : snakehead::Generator<snakehead::str, snakehead::NoneTyp
 
     inner_gen(snakehead::list<snakehead::str> names, snakehead::str prefix);
 
+    // The machine: runs to the next yield (true) or to the end (false).
+    bool __snk_step(snakehead::str& out);
+
+    // next() without the running link: for a loop over the generator call, which nothing else holds.
+    SNK_ALWAYS_INLINE bool __snk_next(snakehead::str& out);
+
     // The next value into `out`, or false when the generator is finished.
-    // It is marked finished while it runs: an error leaves it so.
     bool next(snakehead::str& out) override;
 
     void trace_fields(snakehead::Tracer& t) const;
@@ -113,15 +147,22 @@ struct inner_gen final : snakehead::Generator<snakehead::str, snakehead::NoneTyp
 struct avg_gen final : snakehead::Generator<double, double, snakehead::NoneType> {
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
+    static constexpr bool handles_exc = false;
+    static constexpr bool holds_exc = false;
     double scale;
     double total;
     snakehead::Int n;
-    double x;
+    std::variant<double, std::monostate> x;
 
     explicit avg_gen(double scale);
 
+    // The machine: runs to the next yield (true) or to the end (false).
+    bool __snk_step(double& out);
+
+    // next() without the running link: for a loop over the generator call, which nothing else holds.
+    SNK_ALWAYS_INLINE bool __snk_next(double& out);
+
     // The next value into `out`, or false when the generator is finished.
-    // It is marked finished while it runs: an error leaves it so.
     bool next(double& out) override;
 
     void trace_fields(snakehead::Tracer& t) const;
@@ -199,7 +240,7 @@ struct avg_closure_61_4 {
 // L58: def averages() -> None:
 void averages();
 
-// L75: def main() -> None:
+// L77: def main() -> None:
 void main();
 
 }  // namespace generator_nested

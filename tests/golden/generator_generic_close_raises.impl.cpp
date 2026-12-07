@@ -41,7 +41,7 @@ void main()
     snakehead::try_(
         [&] {
             SNK_FRAME(void);
-            while (fragile_1->next(n)) {
+            while (fragile_1->__snk_next(n)) {
                 snakehead::print(n);
                 break;
             }
@@ -56,7 +56,7 @@ void main()
     snakehead::try_(
         [&] {
             SNK_FRAME(void);
-            while (fragile_2->next(s)) {
+            while (fragile_2->__snk_next(s)) {
                 snakehead::print(s);
                 break;
             }

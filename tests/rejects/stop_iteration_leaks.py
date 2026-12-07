@@ -1,4 +1,4 @@
-# error: 9:1: outer may let StopIteration out (from next() or send()), which CPython turns into a RuntimeError: catch it inside, or use next(g, default)
+# error: 11:11: generator outer may let StopIteration out from this next() or send(), which CPython turns into a RuntimeError: catch it inside, or use next(g, default)
 from collections.abc import Generator, Iterator
 
 

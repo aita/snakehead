@@ -1,8 +1,9 @@
 # expect: During handling of the above exception, another exception occurred
-"""A fault runs a generator's finally even when the finally has a yield: a fault cannot be
-held at a yield, so the finally goes on to its end without suspending (CPython would hand
-the value to the loop first). Here it faults again after its yield, which shows that it
-went on: the second fault is reported with the first as its context."""
+"""An operation's error passes a generator's finally that has a yield: the finally suspends
+there with the error held, and the loop gets the value, as in CPython (C3; the caught
+forms are in tests/cases/generator_finally_suspends.py). Here the finally raises again after its
+yield: the second error is reported with the first as its context. Not compared with CPython:
+the report's lines inside a generator wait for E3."""
 from collections.abc import Iterator
 
 

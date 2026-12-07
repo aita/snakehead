@@ -109,18 +109,14 @@ const snakehead::Descriptor Box::descriptor{"Box", nullptr, &Box::gc_type, "__ma
 
 gen::gen(snakehead::list<snakehead::Int> xs) : xs(xs) {}
 
-// The next value into `out`, or false when the generator is finished.
-// It is marked finished while it runs: an error leaves it so.
-bool gen::next(snakehead::Int& out)
+// The machine: runs to the next yield (true) or to the end (false).
+bool gen::__snk_step(snakehead::Int& out)
 {
-    if (!snakehead::resume()) {
-        state = -1;
-        return false;
-    }
-    snakehead::activation depth_;
     const int __snk_resume = state;
-    state = -1;
+    state = snakehead::running_state;
     switch (__snk_resume) {
+    case snakehead::running_state:
+        return snakehead::detail::already_running();
     case 0:
         x_seq_1 = xs;
         x_it_1 = x_seq_1.begin();
@@ -144,7 +140,7 @@ bool gen::next(snakehead::Int& out)
         case 1:;
             if (snakehead::raised()) {
                 state = -1;
-                return false;
+                return snakehead::raised_out(this);
             }
             // L31: yield len([P(y) for y in xs])
             __snk_comp_31_18 = snakehead::list<P*>();
@@ -161,12 +157,35 @@ bool gen::next(snakehead::Int& out)
         case 2:;
             if (snakehead::raised()) {
                 state = -1;
-                return false;
+                return snakehead::raised_out(this);
             }
         }
     }
     state = -1;
     return false;
+}
+
+// next() without the running link: for a loop over the generator call, which nothing else holds.
+SNK_ALWAYS_INLINE bool gen::__snk_next(snakehead::Int& out)
+{
+    if (!snakehead::resume()) {
+        if (state != snakehead::running_state)
+            state = -1;
+        return false;
+    }
+    snakehead::activation depth_;
+    snakehead::resuming(this);
+    return snakehead::suspending(this, __snk_step(out));
+}
+
+// The next value into `out`, or false when the generator is finished.
+bool gen::next(snakehead::Int& out)
+{
+    snakehead::RunningLink running_;
+    snakehead::link_running(this, running_);
+    const bool yielded_ = __snk_next(out);
+    snakehead::unlink_running(running_);
+    return yielded_;
 }
 
 void gen::trace_fields(snakehead::Tracer& t) const
@@ -535,7 +554,7 @@ void main()
     snakehead::list<snakehead::Int> __snk_comp_80_16;
     snakehead::Int __snk_v_g_80_16;
     ::comprehensions::gen* gen_1 = snakehead::make<::comprehensions::gen>(ws);
-    while (gen_1->next(__snk_v_g_80_16)) {
+    while (gen_1->__snk_next(__snk_v_g_80_16)) {
         __snk_comp_80_16.append(__snk_v_g_80_16);
     }
     SNK_CHECK(80);

@@ -182,6 +182,16 @@ void report_fatal(Fatal kind, const char* text, const char* more)
     std::fflush(stderr);
 }
 
+// The generators and coroutines a jump to r leaves (their next() under way): finished, as an
+// exception leaving them leaves them, so that a later next() is StopIteration and not "already
+// executing" (generators.hpp).
+void finish_running(Context& c, const Recovery* r)
+{
+    for (RunningLink* l = c.running; l != nullptr && l != r->running; l = l->outer)
+        l->generator->state = -1;   // (the links are in frames the jump has not left yet)
+    c.running = r->running;
+}
+
 // To the innermost host entry, passing the cleanup records: none of their cleanups runs (4.4).
 [[noreturn]] void stop_at_entry(Fatal kind)
 {
@@ -193,6 +203,7 @@ void report_fatal(Fatal kind, const char* text, const char* more)
     // here and the entry, which no jump may cross (5.2 I3): the process ends.
     if (r == nullptr || r->role == RecoveryRole::main || r->host_calls != c.host_calls)
         fatal_exit(kind);
+    finish_running(c, r);
     c.recovery = r->outer;
     c.depth = r->depth;
     c.handling = r->handling;
@@ -640,6 +651,25 @@ void raise_index_error() { raise_kind(FaultKind::IndexError, "list index out of 
 void raise_zero_division() { raise_kind(FaultKind::ZeroDivisionError, "division by zero"); }
 void raise_recursion() { raise_kind(FaultKind::RecursionError, "maximum recursion depth exceeded"); }
 
+// (generators.hpp)
+void detail::already_executing() { raise_text<ValueError>("generator already executing"); }
+
+void detail::stop_iteration_left(bool coroutine)
+{
+    Context& c = ctx();
+    if (!is_instance(c.raised, &StopIteration::descriptor))
+        return;
+    BaseException* stop = take_raised();
+    RuntimeError* e = exception_of<RuntimeError>(coroutine ? "coroutine raised StopIteration" : "generator raised StopIteration",
+                                                 30);   // (both 30 characters)
+    e->cause = shaded(stop);
+    e->suppress_context = true;
+    BaseException* const outer = c.handling;
+    c.handling = stop;   // (its __context__ too, as CPython's _PyErr_FormatFromCause sets it)
+    raise(e);
+    c.handling = outer;
+}
+
 void raise_key_error(const Any& key)
 {
     KeyError* e = make<KeyError>();
@@ -786,6 +816,7 @@ namespace {
                    "must be marked @reenters (and push its own host entry), and host code must not fault",
                    report.c_str());
     }
+    finish_running(c, r);
     c.recovery = r->outer;
     c.depth = r->depth;
     c.handling = r->handling;

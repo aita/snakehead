@@ -43,18 +43,14 @@ const snakehead::Descriptor Point::descriptor{"Point", nullptr, &Point::gc_type,
 
 two::two(snakehead::Int n) : n(n) {}
 
-// The next value into `out`, or false when the generator is finished.
-// It is marked finished while it runs: an error leaves it so.
-bool two::next(std::pair<snakehead::Int, snakehead::Int>& out)
+// The machine: runs to the next yield (true) or to the end (false).
+bool two::__snk_step(std::pair<snakehead::Int, snakehead::Int>& out)
 {
-    if (!snakehead::resume()) {
-        state = -1;
-        return false;
-    }
-    snakehead::activation depth_;
     const int __snk_resume = state;
-    state = -1;
+    state = snakehead::running_state;
     switch (__snk_resume) {
+    case snakehead::running_state:
+        return snakehead::detail::already_running();
     case 0:
         for (k = 0; k < n; k++) {
             // L126: yield (k, k * k)
@@ -65,12 +61,35 @@ bool two::next(std::pair<snakehead::Int, snakehead::Int>& out)
         case 1:;
             if (snakehead::raised()) {
                 state = -1;
-                return false;
+                return snakehead::raised_out(this);
             }
         }
     }
     state = -1;
     return false;
+}
+
+// next() without the running link: for a loop over the generator call, which nothing else holds.
+SNK_ALWAYS_INLINE bool two::__snk_next(std::pair<snakehead::Int, snakehead::Int>& out)
+{
+    if (!snakehead::resume()) {
+        if (state != snakehead::running_state)
+            state = -1;
+        return false;
+    }
+    snakehead::activation depth_;
+    snakehead::resuming(this);
+    return snakehead::suspending(this, __snk_step(out));
+}
+
+// The next value into `out`, or false when the generator is finished.
+bool two::next(std::pair<snakehead::Int, snakehead::Int>& out)
+{
+    snakehead::RunningLink running_;
+    snakehead::link_running(this, running_);
+    const bool yielded_ = __snk_next(out);
+    snakehead::unlink_running(running_);
+    return yielded_;
 }
 
 void two::trace_fields(snakehead::Tracer& t) const
@@ -88,18 +107,14 @@ const snakehead::Descriptor two::descriptor{"two", nullptr, &two::gc_type, nullp
 
 inner::inner() {}
 
-// The next value into `out`, or false when the generator is finished.
-// It is marked finished while it runs: an error leaves it so.
-bool inner::next(snakehead::Int& out)
+// The machine: runs to the next yield (true) or to the end (false).
+bool inner::__snk_step(snakehead::Int& out)
 {
-    if (!snakehead::resume()) {
-        state = -1;
-        return false;
-    }
-    snakehead::activation depth_;
     const int __snk_resume = state;
-    state = -1;
+    state = snakehead::running_state;
     switch (__snk_resume) {
+    case snakehead::running_state:
+        return snakehead::detail::already_running();
     case 0:
         // L138: yield 1
         out = 1;
@@ -108,7 +123,7 @@ bool inner::next(snakehead::Int& out)
     case 1:;
         if (snakehead::raised()) {
             state = -1;
-            return false;
+            return snakehead::raised_out(this);
         }
         // L139: return "done"
         returned = "done";
@@ -117,6 +132,29 @@ bool inner::next(snakehead::Int& out)
     }
     state = -1;
     return false;
+}
+
+// next() without the running link: for a loop over the generator call, which nothing else holds.
+SNK_ALWAYS_INLINE bool inner::__snk_next(snakehead::Int& out)
+{
+    if (!snakehead::resume()) {
+        if (state != snakehead::running_state)
+            state = -1;
+        return false;
+    }
+    snakehead::activation depth_;
+    snakehead::resuming(this);
+    return snakehead::suspending(this, __snk_step(out));
+}
+
+// The next value into `out`, or false when the generator is finished.
+bool inner::next(snakehead::Int& out)
+{
+    snakehead::RunningLink running_;
+    snakehead::link_running(this, running_);
+    const bool yielded_ = __snk_next(out);
+    snakehead::unlink_running(running_);
+    return yielded_;
 }
 
 void inner::trace_fields(snakehead::Tracer& t) const
@@ -132,18 +170,14 @@ const snakehead::Descriptor inner::descriptor{"inner", nullptr, &inner::gc_type,
 
 outer::outer() {}
 
-// The next value into `out`, or false when the generator is finished.
-// It is marked finished while it runs: an error leaves it so.
-bool outer::next(snakehead::Int& out)
+// The machine: runs to the next yield (true) or to the end (false).
+bool outer::__snk_step(snakehead::Int& out)
 {
-    if (!snakehead::resume()) {
-        state = -1;
-        return false;
-    }
-    snakehead::activation depth_;
     const int __snk_resume = state;
-    state = -1;
+    state = snakehead::running_state;
     switch (__snk_resume) {
+    case snakehead::running_state:
+        return snakehead::detail::already_running();
     case 0:
         result_145_12 = "r";
         snakehead::print(result_145_12);
@@ -156,7 +190,7 @@ bool outer::next(snakehead::Int& out)
         }
         if (snakehead::raised()) {
             state = -1;
-            return false;
+            return snakehead::raised_out(this);
         }
         __snk_result_145_12 = inner_1->returned;
         // L145: return (yield from inner())
@@ -166,6 +200,29 @@ bool outer::next(snakehead::Int& out)
     }
     state = -1;
     return false;
+}
+
+// next() without the running link: for a loop over the generator call, which nothing else holds.
+SNK_ALWAYS_INLINE bool outer::__snk_next(snakehead::Int& out)
+{
+    if (!snakehead::resume()) {
+        if (state != snakehead::running_state)
+            state = -1;
+        return false;
+    }
+    snakehead::activation depth_;
+    snakehead::resuming(this);
+    return snakehead::suspending(this, __snk_step(out));
+}
+
+// The next value into `out`, or false when the generator is finished.
+bool outer::next(snakehead::Int& out)
+{
+    snakehead::RunningLink running_;
+    snakehead::link_running(this, running_);
+    const bool yielded_ = __snk_next(out);
+    snakehead::unlink_running(running_);
+    return yielded_;
 }
 
 void outer::trace_fields(snakehead::Tracer& t) const
@@ -439,7 +496,7 @@ void gen_item()
     snakehead::Int total = 0;
     std::pair<snakehead::Int, snakehead::Int> __snk_item132_8;
     ::hidden_names::two* two_1 = snakehead::make<::hidden_names::two>(3);
-    while (two_1->next(__snk_item132_8)) {
+    while (two_1->__snk_next(__snk_item132_8)) {
         auto [a, b] = __snk_item132_8;
         total += a + b;
     }

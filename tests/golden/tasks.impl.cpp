@@ -165,24 +165,20 @@ const snakehead::Descriptor Lost::descriptor{"Lost", &mockcore::TaskFailed::desc
 
 nap::nap(snakehead::Int n) : n(n) {}
 
-// The next value into `out`, or false when the generator is finished.
-// It is marked finished while it runs: an error leaves it so.
-bool nap::next(snakehead::Awaitable*& out)
+// The machine: runs to the next yield (true) or to the end (false).
+bool nap::__snk_step(snakehead::Awaitable*& out)
 {
-    if (!snakehead::resume()) {
-        state = -1;
-        return false;
-    }
-    snakehead::activation depth_;
     const int __snk_resume = state;
-    state = -1;
+    state = snakehead::running_state;
     switch (__snk_resume) {
+    case snakehead::running_state:
+        return snakehead::detail::already_running();
     case 0:
         // L48: woke = await sleep(n)
         sleep_1 = snakehead::host_call_allocating(mockcore::sleep, n.value());
         if (snakehead::raised()) {
             state = -1;
-            return false;
+            return snakehead::raised_out(this);
         }
         awaiting_1 = sleep_1;
         if (!awaiting_1->ready()) {
@@ -193,11 +189,11 @@ bool nap::next(snakehead::Awaitable*& out)
     case 1:;
         if (snakehead::raised()) {
             state = -1;
-            return false;
+            return snakehead::raised_out(this);
         }
         if (snakehead::await_failed(awaiting_1)) {
             state = -1;
-            return false;
+            return snakehead::raised_out(this);
         }
         woke = awaiting_1->result();
         // L49: return woke * 10
@@ -207,6 +203,29 @@ bool nap::next(snakehead::Awaitable*& out)
     }
     state = -1;
     return false;
+}
+
+// next() without the running link: for a loop over the generator call, which nothing else holds.
+SNK_ALWAYS_INLINE bool nap::__snk_next(snakehead::Awaitable*& out)
+{
+    if (!snakehead::resume()) {
+        if (state != snakehead::running_state)
+            state = -1;
+        return false;
+    }
+    snakehead::activation depth_;
+    snakehead::resuming(this);
+    return snakehead::suspending(this, __snk_step(out));
+}
+
+// The next value into `out`, or false when the generator is finished.
+bool nap::next(snakehead::Awaitable*& out)
+{
+    snakehead::RunningLink running_;
+    snakehead::link_running(this, running_);
+    const bool yielded_ = __snk_next(out);
+    snakehead::unlink_running(running_);
+    return yielded_;
 }
 
 void nap::trace_fields(snakehead::Tracer& t) const
@@ -226,18 +245,14 @@ const snakehead::Descriptor nap::descriptor{"nap", nullptr, &nap::gc_type, nullp
 
 load_all::load_all(snakehead::list<snakehead::str> names) : names(names) {}
 
-// The next value into `out`, or false when the generator is finished.
-// It is marked finished while it runs: an error leaves it so.
-bool load_all::next(snakehead::Awaitable*& out)
+// The machine: runs to the next yield (true) or to the end (false).
+bool load_all::__snk_step(snakehead::Awaitable*& out)
 {
-    if (!snakehead::resume()) {
-        state = -1;
-        return false;
-    }
-    snakehead::activation depth_;
     const int __snk_resume = state;
-    state = -1;
+    state = snakehead::running_state;
     switch (__snk_resume) {
+    case snakehead::running_state:
+        return snakehead::detail::already_running();
     case 0:
         out_ = snakehead::list<snakehead::str>();
         n_seq_1 = names;
@@ -249,7 +264,7 @@ bool load_all::next(snakehead::Awaitable*& out)
             fetch_1 = snakehead::host_call_allocating(mockcore::fetch, n.view());
             if (snakehead::raised()) {
                 state = -1;
-                return false;
+                return snakehead::raised_out(this);
             }
             awaiting_1 = fetch_1;
             if (!awaiting_1->ready()) {
@@ -260,11 +275,11 @@ bool load_all::next(snakehead::Awaitable*& out)
         case 1:;
             if (snakehead::raised()) {
                 state = -1;
-                return false;
+                return snakehead::raised_out(this);
             }
             if (snakehead::await_failed(awaiting_1)) {
                 state = -1;
-                return false;
+                return snakehead::raised_out(this);
             }
             text = snakehead::str(awaiting_1->result());
             out_.append(text);
@@ -276,6 +291,29 @@ bool load_all::next(snakehead::Awaitable*& out)
     }
     state = -1;
     return false;
+}
+
+// next() without the running link: for a loop over the generator call, which nothing else holds.
+SNK_ALWAYS_INLINE bool load_all::__snk_next(snakehead::Awaitable*& out)
+{
+    if (!snakehead::resume()) {
+        if (state != snakehead::running_state)
+            state = -1;
+        return false;
+    }
+    snakehead::activation depth_;
+    snakehead::resuming(this);
+    return snakehead::suspending(this, __snk_step(out));
+}
+
+// The next value into `out`, or false when the generator is finished.
+bool load_all::next(snakehead::Awaitable*& out)
+{
+    snakehead::RunningLink running_;
+    snakehead::link_running(this, running_);
+    const bool yielded_ = __snk_next(out);
+    snakehead::unlink_running(running_);
+    return yielded_;
 }
 
 void load_all::trace_fields(snakehead::Tracer& t) const
@@ -299,31 +337,27 @@ const snakehead::Descriptor load_all::descriptor{"load_all", nullptr, &load_all:
 
 child::child(snakehead::str label) : label(label) {}
 
-// The next value into `out`, or false when the generator is finished.
-// It is marked finished while it runs: an error leaves it so.
-bool child::next(snakehead::Awaitable*& out)
+// The machine: runs to the next yield (true) or to the end (false).
+bool child::__snk_step(snakehead::Awaitable*& out)
 {
-    if (!snakehead::resume()) {
-        state = -1;
-        return false;
-    }
-    snakehead::activation depth_;
     const int __snk_resume = state;
-    state = -1;
+    state = snakehead::running_state;
     switch (__snk_resume) {
+    case snakehead::running_state:
+        return snakehead::detail::already_running();
     case 0:
         // L61: print("child", label, "starts", frame())
         frame_1 = snakehead::host_call(mockcore::frame);
         if (snakehead::raised()) {
             state = -1;
-            return false;
+            return snakehead::raised_out(this);
         }
         snakehead::print("child", label, "starts", frame_1);
         // L62: await sleep(1)
         sleep_1 = snakehead::host_call_allocating(mockcore::sleep, 1);
         if (snakehead::raised()) {
             state = -1;
-            return false;
+            return snakehead::raised_out(this);
         }
         awaiting_1 = sleep_1;
         if (!awaiting_1->ready()) {
@@ -334,22 +368,45 @@ bool child::next(snakehead::Awaitable*& out)
     case 1:;
         if (snakehead::raised()) {
             state = -1;
-            return false;
+            return snakehead::raised_out(this);
         }
         if (snakehead::await_failed(awaiting_1)) {
             state = -1;
-            return false;
+            return snakehead::raised_out(this);
         }
         // L63: print("child", label, "ends", frame())
         frame_2 = snakehead::host_call(mockcore::frame);
         if (snakehead::raised()) {
             state = -1;
-            return false;
+            return snakehead::raised_out(this);
         }
         snakehead::print("child", label, "ends", frame_2);
     }
     state = -1;
     return false;
+}
+
+// next() without the running link: for a loop over the generator call, which nothing else holds.
+SNK_ALWAYS_INLINE bool child::__snk_next(snakehead::Awaitable*& out)
+{
+    if (!snakehead::resume()) {
+        if (state != snakehead::running_state)
+            state = -1;
+        return false;
+    }
+    snakehead::activation depth_;
+    snakehead::resuming(this);
+    return snakehead::suspending(this, __snk_step(out));
+}
+
+// The next value into `out`, or false when the generator is finished.
+bool child::next(snakehead::Awaitable*& out)
+{
+    snakehead::RunningLink running_;
+    snakehead::link_running(this, running_);
+    const bool yielded_ = __snk_next(out);
+    snakehead::unlink_running(running_);
+    return yielded_;
 }
 
 void child::trace_fields(snakehead::Tracer& t) const
@@ -370,25 +427,21 @@ const snakehead::Descriptor child::descriptor{"child", nullptr, &child::gc_type,
 
 Counter_tick::Counter_tick(Counter* self, snakehead::Int n) : self(self), n(n) {}
 
-// The next value into `out`, or false when the generator is finished.
-// It is marked finished while it runs: an error leaves it so.
-bool Counter_tick::next(snakehead::Awaitable*& out)
+// The machine: runs to the next yield (true) or to the end (false).
+bool Counter_tick::__snk_step(snakehead::Awaitable*& out)
 {
-    if (!snakehead::resume()) {
-        state = -1;
-        return false;
-    }
-    snakehead::activation depth_;
     const int __snk_resume = state;
-    state = -1;
+    state = snakehead::running_state;
     switch (__snk_resume) {
+    case snakehead::running_state:
+        return snakehead::detail::already_running();
     case 0:
         for (_ = 0; _ < n; _++) {
             // L42: woke = await sleep(1)
             sleep_1 = snakehead::host_call_allocating(mockcore::sleep, 1);
             if (snakehead::raised()) {
                 state = -1;
-                return false;
+                return snakehead::raised_out(this);
             }
             awaiting_1 = sleep_1;
             if (!awaiting_1->ready()) {
@@ -399,11 +452,11 @@ bool Counter_tick::next(snakehead::Awaitable*& out)
         case 1:;
             if (snakehead::raised()) {
                 state = -1;
-                return false;
+                return snakehead::raised_out(this);
             }
             if (snakehead::await_failed(awaiting_1)) {
                 state = -1;
-                return false;
+                return snakehead::raised_out(this);
             }
             woke = awaiting_1->result();
             self->ticks.append(woke);
@@ -415,6 +468,29 @@ bool Counter_tick::next(snakehead::Awaitable*& out)
     }
     state = -1;
     return false;
+}
+
+// next() without the running link: for a loop over the generator call, which nothing else holds.
+SNK_ALWAYS_INLINE bool Counter_tick::__snk_next(snakehead::Awaitable*& out)
+{
+    if (!snakehead::resume()) {
+        if (state != snakehead::running_state)
+            state = -1;
+        return false;
+    }
+    snakehead::activation depth_;
+    snakehead::resuming(this);
+    return snakehead::suspending(this, __snk_step(out));
+}
+
+// The next value into `out`, or false when the generator is finished.
+bool Counter_tick::next(snakehead::Awaitable*& out)
+{
+    snakehead::RunningLink running_;
+    snakehead::link_running(this, running_);
+    const bool yielded_ = __snk_next(out);
+    snakehead::unlink_running(running_);
+    return yielded_;
 }
 
 void Counter_tick::trace_fields(snakehead::Tracer& t) const
@@ -469,24 +545,20 @@ bool walker::body_1(snakehead::Awaitable*& out)
     return false;
 }
 
-// The next value into `out`, or false when the generator is finished.
-// It is marked finished while it runs: an error leaves it so.
-bool walker::next(snakehead::Awaitable*& out)
+// The machine: runs to the next yield (true) or to the end (false).
+bool walker::__snk_step(snakehead::Awaitable*& out)
 {
-    if (!snakehead::resume()) {
-        state = -1;
-        return false;
-    }
-    snakehead::activation depth_;
     const int __snk_resume = state;
-    state = -1;
+    state = snakehead::running_state;
     switch (__snk_resume) {
+    case snakehead::running_state:
+        return snakehead::detail::already_running();
     case 0:
         // L67: print("walker starts", frame())
         frame_1 = snakehead::host_call(mockcore::frame);
         if (snakehead::raised()) {
             state = -1;
-            return false;
+            return snakehead::raised_out(this);
         }
         snakehead::print("walker starts", frame_1);
         // L68: w = await nap(2)
@@ -498,14 +570,14 @@ bool walker::next(snakehead::Awaitable*& out)
         }
         if (snakehead::raised()) {
             state = -1;
-            return false;
+            return snakehead::raised_out(this);
         }
         w = awaited_1->returned;
         // L69: print("walker woke", w, frame())
         frame_2 = snakehead::host_call(mockcore::frame);
         if (snakehead::raised()) {
             state = -1;
-            return false;
+            return snakehead::raised_out(this);
         }
         snakehead::print("walker woke", w, frame_2);
         // L70: texts = await load_all(["ab", "c"])
@@ -517,42 +589,42 @@ bool walker::next(snakehead::Awaitable*& out)
         }
         if (snakehead::raised()) {
             state = -1;
-            return false;
+            return snakehead::raised_out(this);
         }
         texts = awaited_2->returned;
         // L71: print("walker loaded", texts, frame())
         frame_3 = snakehead::host_call(mockcore::frame);
         if (snakehead::raised()) {
             state = -1;
-            return false;
+            return snakehead::raised_out(this);
         }
         snakehead::print("walker loaded", texts, frame_3);
         // L72: with Span("walk"):
         span_1 = snakehead::init(snakehead::make<Span>(), "walk");
         if (snakehead::raised()) {
             state = -1;
-            return false;
+            return snakehead::raised_out(this);
         }
         with_1 = span_1;
         with_1->enter_();
         if (snakehead::raised()) {
             state = -1;
-            return false;
+            return snakehead::raised_out(this);
         }
     case 3:;
-        if (snakehead::cleanup_on_fault([&] { return body_1(out); },
-                                        [&] { with_1->exit_(nullptr); })) {
+        if (snakehead::region_step(this, tstate_1, hexc_1, [&] { return body_1(out); },
+                                   [&] { with_1->exit_(nullptr); })) {
             state = 3;
             return true;
         }
         if (snakehead::exit_with(with_1)) {
             state = -1;
-            return false;
+            return snakehead::raised_out(this);
         }
         c = snakehead::init(snakehead::make<Counter>());
         if (snakehead::raised()) {
             state = -1;
-            return false;
+            return snakehead::raised_out(this);
         }
         // L75: n = await c.tick(2)
         awaited_3 = snakehead::make<::tasks::Counter_tick>(c, 2);
@@ -563,25 +635,55 @@ bool walker::next(snakehead::Awaitable*& out)
         }
         if (snakehead::raised()) {
             state = -1;
-            return false;
+            return snakehead::raised_out(this);
         }
         n = awaited_3->returned;
         snakehead::print("walker ticked", n, c->ticks);
         snakehead::host_call_allocating(mockcore::spawn, snakehead::make<::tasks::child>("late"));
         if (snakehead::raised()) {
             state = -1;
-            return false;
+            return snakehead::raised_out(this);
         }
         // L78: print("walker ends", frame())
         frame_4 = snakehead::host_call(mockcore::frame);
         if (snakehead::raised()) {
             state = -1;
-            return false;
+            return snakehead::raised_out(this);
         }
         snakehead::print("walker ends", frame_4);
     }
     state = -1;
     return false;
+}
+
+// next() without the running link: for a loop over the generator call, which nothing else holds.
+SNK_ALWAYS_INLINE bool walker::__snk_next(snakehead::Awaitable*& out)
+{
+    if (!snakehead::resume()) {
+        if (state != snakehead::running_state)
+            state = -1;
+        return false;
+    }
+    snakehead::activation depth_;
+    snakehead::resuming(this);
+    return snakehead::suspending(this, __snk_step(out));
+}
+
+// The next value into `out`, or false when the generator is finished.
+bool walker::next(snakehead::Awaitable*& out)
+{
+    snakehead::RunningLink running_;
+    snakehead::link_running(this, running_);
+    const bool yielded_ = __snk_next(out);
+    snakehead::unlink_running(running_);
+    return yielded_;
+}
+
+// Lets go of the exceptions it kept, when it has finished.
+void walker::__snk_release()
+{
+    this->exc_ = nullptr;
+    hexc_1 = nullptr;
 }
 
 void walker::trace_fields(snakehead::Tracer& t) const
@@ -602,6 +704,7 @@ void walker::trace_fields(snakehead::Tracer& t) const
     snakehead::trace(t, this->with_1);
     snakehead::trace(t, this->awaiting_1);
     snakehead::trace(t, this->tstate_1);
+    snakehead::trace(t, this->hexc_1);
     snakehead::trace(t, this->awaited_3);
 }
 
@@ -613,24 +716,20 @@ const snakehead::Descriptor walker::descriptor{"walker", nullptr, &walker::gc_ty
 
 failing::failing(snakehead::Int code) : code(code) {}
 
-// The next value into `out`, or false when the generator is finished.
-// It is marked finished while it runs: an error leaves it so.
-bool failing::next(snakehead::Awaitable*& out)
+// The machine: runs to the next yield (true) or to the end (false).
+bool failing::__snk_step(snakehead::Awaitable*& out)
 {
-    if (!snakehead::resume()) {
-        state = -1;
-        return false;
-    }
-    snakehead::activation depth_;
     const int __snk_resume = state;
-    state = -1;
+    state = snakehead::running_state;
     switch (__snk_resume) {
+    case snakehead::running_state:
+        return snakehead::detail::already_running();
     case 0:
         // L82: await sleep(1)
         sleep_1 = snakehead::host_call_allocating(mockcore::sleep, 1);
         if (snakehead::raised()) {
             state = -1;
-            return false;
+            return snakehead::raised_out(this);
         }
         awaiting_1 = sleep_1;
         if (!awaiting_1->ready()) {
@@ -641,24 +740,47 @@ bool failing::next(snakehead::Awaitable*& out)
     case 1:;
         if (snakehead::raised()) {
             state = -1;
-            return false;
+            return snakehead::raised_out(this);
         }
         if (snakehead::await_failed(awaiting_1)) {
             state = -1;
-            return false;
+            return snakehead::raised_out(this);
         }
         // L83: raise Oops(code)
         oops_1 = snakehead::init(snakehead::make<Oops>(), code);
         if (snakehead::raised()) {
             state = -1;
-            return false;
+            return snakehead::raised_out(this);
         }
         snakehead::raise(oops_1);
         state = -1;
-        return false;
+        return snakehead::raised_out(this);
     }
     state = -1;
     return false;
+}
+
+// next() without the running link: for a loop over the generator call, which nothing else holds.
+SNK_ALWAYS_INLINE bool failing::__snk_next(snakehead::Awaitable*& out)
+{
+    if (!snakehead::resume()) {
+        if (state != snakehead::running_state)
+            state = -1;
+        return false;
+    }
+    snakehead::activation depth_;
+    snakehead::resuming(this);
+    return snakehead::suspending(this, __snk_step(out));
+}
+
+// The next value into `out`, or false when the generator is finished.
+bool failing::next(snakehead::Awaitable*& out)
+{
+    snakehead::RunningLink running_;
+    snakehead::link_running(this, running_);
+    const bool yielded_ = __snk_next(out);
+    snakehead::unlink_running(running_);
+    return yielded_;
 }
 
 void failing::trace_fields(snakehead::Tracer& t) const
@@ -710,7 +832,7 @@ bool faulting::body_1(snakehead::Awaitable*& out)
     return false;
 }
 
-// L87: finally: (when a jump unwinds the try)
+// L87: finally: (when an error that stays a fault unwinds the try)
 void faulting::finally_1()
 {
     // L91: print("faulting cleanup", frame())
@@ -720,34 +842,65 @@ void faulting::finally_1()
     snakehead::print("faulting cleanup", frame_1);
 }
 
-// The next value into `out`, or false when the generator is finished.
-// It is marked finished while it runs: an error leaves it so.
-bool faulting::next(snakehead::Awaitable*& out)
+// The machine: runs to the next yield (true) or to the end (false).
+bool faulting::__snk_step(snakehead::Awaitable*& out)
 {
-    if (!snakehead::resume()) {
-        state = -1;
-        return false;
-    }
-    snakehead::activation depth_;
     const int __snk_resume = state;
-    state = -1;
+    state = snakehead::running_state;
     switch (__snk_resume) {
+    case snakehead::running_state:
+        return snakehead::detail::already_running();
     case 0:
         // L87: try:
     case 1:;
-        if (snakehead::cleanup_on_fault([&] { return body_1(out); }, [&] { finally_1(); })) {
+        if (snakehead::region_step(this, tstate_1, hexc_1, [&] { return body_1(out); },
+                                   [&] { finally_1(); })) {
             state = 1;
             return true;
         }
         held_1 = snakehead::take_raised();
+        snakehead::generator_handle(this, held_1, fprev_1);
         finally_1();
+        snakehead::generator_unhandle(this, fprev_1);
         if (snakehead::after_finally(held_1)) {
             state = -1;
-            return false;
+            return snakehead::raised_out(this);
         }
     }
     state = -1;
     return false;
+}
+
+// next() without the running link: for a loop over the generator call, which nothing else holds.
+SNK_ALWAYS_INLINE bool faulting::__snk_next(snakehead::Awaitable*& out)
+{
+    if (!snakehead::resume()) {
+        if (state != snakehead::running_state)
+            state = -1;
+        return false;
+    }
+    snakehead::activation depth_;
+    snakehead::resuming(this);
+    return snakehead::suspending(this, __snk_step(out));
+}
+
+// The next value into `out`, or false when the generator is finished.
+bool faulting::next(snakehead::Awaitable*& out)
+{
+    snakehead::RunningLink running_;
+    snakehead::link_running(this, running_);
+    const bool yielded_ = __snk_next(out);
+    snakehead::unlink_running(running_);
+    return yielded_;
+}
+
+// Lets go of the exceptions it kept, when it has finished.
+void faulting::__snk_release()
+{
+    this->exc_ = nullptr;
+    hexc_1 = nullptr;
+    held_1 = nullptr;
+    fprev_1 = nullptr;
 }
 
 void faulting::trace_fields(snakehead::Tracer& t) const
@@ -757,7 +910,9 @@ void faulting::trace_fields(snakehead::Tracer& t) const
     snakehead::trace(t, this->sleep_1);
     snakehead::trace(t, this->awaiting_1);
     snakehead::trace(t, this->tstate_1);
+    snakehead::trace(t, this->hexc_1);
     snakehead::trace(t, this->held_1);
+    snakehead::trace(t, this->fprev_1);
 }
 
 const snakehead::GcType faulting::gc_type{sizeof(faulting), &snakehead::trace_object<faulting>,
@@ -801,63 +956,94 @@ bool waiter::body_1(snakehead::Awaitable*& out)
     return false;
 }
 
-// The next value into `out`, or false when the generator is finished.
-// It is marked finished while it runs: an error leaves it so.
-bool waiter::next(snakehead::Awaitable*& out)
+// The machine: runs to the next yield (true) or to the end (false).
+bool waiter::__snk_step(snakehead::Awaitable*& out)
 {
-    if (!snakehead::resume()) {
-        state = -1;
-        return false;
-    }
-    snakehead::activation depth_;
     const int __snk_resume = state;
-    state = -1;
+    state = snakehead::running_state;
     switch (__snk_resume) {
+    case snakehead::running_state:
+        return snakehead::detail::already_running();
     case 0:
         // L95: try:
     case 1:;
-        if (body_1(out)) {
+        if (snakehead::region_step(this, tstate_1, hexc_1, [&] { return body_1(out); }, [] {})) {
             state = 1;
             return true;
         }
         if (snakehead::raised_is<Oops>()) {
             // L98: except Oops as e:
             e = snakehead::take_raised<Oops>();
+            snakehead::generator_handle(this, e, hprev_1);
             // L99: print(name, "saw Oops", e.code, frame())
             tmp_1 = e->code;
             frame_2 = snakehead::host_call(mockcore::frame);
             if (snakehead::raised()) {
                 state = -1;
-                return false;
+                return snakehead::raised_out(this);
             }
             snakehead::print(name, "saw Oops", tmp_1, frame_2);
+            snakehead::generator_unhandle(this, hprev_1);
         } else if (snakehead::raised_is<mockcore::TaskFailed>()) {
             // L100: except TaskFailed:
-            snakehead::take_raised();
+            snakehead::generator_handle(this, snakehead::take_raised(), hprev_1);
             // L101: print(name, "saw TaskFailed", frame())
             frame_3 = snakehead::host_call(mockcore::frame);
             if (snakehead::raised()) {
                 state = -1;
-                return false;
+                return snakehead::raised_out(this);
             }
             snakehead::print(name, "saw TaskFailed", frame_3);
+            snakehead::generator_unhandle(this, hprev_1);
         } else if (snakehead::raised_is<mockcore::TaskCancelled>()) {
             // L102: except TaskCancelled:
-            snakehead::take_raised();
+            snakehead::generator_handle(this, snakehead::take_raised(), hprev_1);
             // L103: print(name, "saw TaskCancelled", frame())
             frame_4 = snakehead::host_call(mockcore::frame);
             if (snakehead::raised()) {
                 state = -1;
-                return false;
+                return snakehead::raised_out(this);
             }
             snakehead::print(name, "saw TaskCancelled", frame_4);
+            snakehead::generator_unhandle(this, hprev_1);
         } else if (snakehead::raised()) {
             state = -1;
-            return false;
+            return snakehead::raised_out(this);
         }
     }
     state = -1;
     return false;
+}
+
+// next() without the running link: for a loop over the generator call, which nothing else holds.
+SNK_ALWAYS_INLINE bool waiter::__snk_next(snakehead::Awaitable*& out)
+{
+    if (!snakehead::resume()) {
+        if (state != snakehead::running_state)
+            state = -1;
+        return false;
+    }
+    snakehead::activation depth_;
+    snakehead::resuming(this);
+    return snakehead::suspending(this, __snk_step(out));
+}
+
+// The next value into `out`, or false when the generator is finished.
+bool waiter::next(snakehead::Awaitable*& out)
+{
+    snakehead::RunningLink running_;
+    snakehead::link_running(this, running_);
+    const bool yielded_ = __snk_next(out);
+    snakehead::unlink_running(running_);
+    return yielded_;
+}
+
+// Lets go of the exceptions it kept, when it has finished.
+void waiter::__snk_release()
+{
+    this->exc_ = nullptr;
+    hexc_1 = nullptr;
+    hprev_1 = nullptr;
 }
 
 void waiter::trace_fields(snakehead::Tracer& t) const
@@ -873,6 +1059,8 @@ void waiter::trace_fields(snakehead::Tracer& t) const
     snakehead::trace(t, this->frame_1);
     snakehead::trace(t, this->awaiting_1);
     snakehead::trace(t, this->tstate_1);
+    snakehead::trace(t, this->hexc_1);
+    snakehead::trace(t, this->hprev_1);
 }
 
 const snakehead::GcType waiter::gc_type{sizeof(waiter), &snakehead::trace_object<waiter>, nullptr,
@@ -923,7 +1111,7 @@ bool sleeper::body_1(snakehead::Awaitable*& out)
     return false;
 }
 
-// L107: finally: (when a jump unwinds the try)
+// L107: finally: (when an error that stays a fault unwinds the try)
 void sleeper::finally_1()
 {
     // L112: print("sleeper cleanup", frame())
@@ -933,34 +1121,65 @@ void sleeper::finally_1()
     snakehead::print("sleeper cleanup", frame_2);
 }
 
-// The next value into `out`, or false when the generator is finished.
-// It is marked finished while it runs: an error leaves it so.
-bool sleeper::next(snakehead::Awaitable*& out)
+// The machine: runs to the next yield (true) or to the end (false).
+bool sleeper::__snk_step(snakehead::Awaitable*& out)
 {
-    if (!snakehead::resume()) {
-        state = -1;
-        return false;
-    }
-    snakehead::activation depth_;
     const int __snk_resume = state;
-    state = -1;
+    state = snakehead::running_state;
     switch (__snk_resume) {
+    case snakehead::running_state:
+        return snakehead::detail::already_running();
     case 0:
         // L107: try:
     case 1:;
-        if (snakehead::cleanup_on_fault([&] { return body_1(out); }, [&] { finally_1(); })) {
+        if (snakehead::region_step(this, tstate_1, hexc_1, [&] { return body_1(out); },
+                                   [&] { finally_1(); })) {
             state = 1;
             return true;
         }
         held_1 = snakehead::take_raised();
+        snakehead::generator_handle(this, held_1, fprev_1);
         finally_1();
+        snakehead::generator_unhandle(this, fprev_1);
         if (snakehead::after_finally(held_1)) {
             state = -1;
-            return false;
+            return snakehead::raised_out(this);
         }
     }
     state = -1;
     return false;
+}
+
+// next() without the running link: for a loop over the generator call, which nothing else holds.
+SNK_ALWAYS_INLINE bool sleeper::__snk_next(snakehead::Awaitable*& out)
+{
+    if (!snakehead::resume()) {
+        if (state != snakehead::running_state)
+            state = -1;
+        return false;
+    }
+    snakehead::activation depth_;
+    snakehead::resuming(this);
+    return snakehead::suspending(this, __snk_step(out));
+}
+
+// The next value into `out`, or false when the generator is finished.
+bool sleeper::next(snakehead::Awaitable*& out)
+{
+    snakehead::RunningLink running_;
+    snakehead::link_running(this, running_);
+    const bool yielded_ = __snk_next(out);
+    snakehead::unlink_running(running_);
+    return yielded_;
+}
+
+// Lets go of the exceptions it kept, when it has finished.
+void sleeper::__snk_release()
+{
+    this->exc_ = nullptr;
+    hexc_1 = nullptr;
+    held_1 = nullptr;
+    fprev_1 = nullptr;
 }
 
 void sleeper::trace_fields(snakehead::Tracer& t) const
@@ -970,7 +1189,9 @@ void sleeper::trace_fields(snakehead::Tracer& t) const
     snakehead::trace(t, this->frame_1);
     snakehead::trace(t, this->awaiting_1);
     snakehead::trace(t, this->tstate_1);
+    snakehead::trace(t, this->hexc_1);
     snakehead::trace(t, this->held_1);
+    snakehead::trace(t, this->fprev_1);
 }
 
 const snakehead::GcType sleeper::gc_type{sizeof(sleeper), &snakehead::trace_object<sleeper>,
@@ -981,24 +1202,20 @@ const snakehead::Descriptor sleeper::descriptor{"sleeper", nullptr, &sleeper::gc
 
 canceller::canceller(mockcore::Task* t, snakehead::Int after) : t(t), after(after) {}
 
-// The next value into `out`, or false when the generator is finished.
-// It is marked finished while it runs: an error leaves it so.
-bool canceller::next(snakehead::Awaitable*& out)
+// The machine: runs to the next yield (true) or to the end (false).
+bool canceller::__snk_step(snakehead::Awaitable*& out)
 {
-    if (!snakehead::resume()) {
-        state = -1;
-        return false;
-    }
-    snakehead::activation depth_;
     const int __snk_resume = state;
-    state = -1;
+    state = snakehead::running_state;
     switch (__snk_resume) {
+    case snakehead::running_state:
+        return snakehead::detail::already_running();
     case 0:
         // L116: await sleep(after)
         sleep_1 = snakehead::host_call_allocating(mockcore::sleep, after.value());
         if (snakehead::raised()) {
             state = -1;
-            return false;
+            return snakehead::raised_out(this);
         }
         awaiting_1 = sleep_1;
         if (!awaiting_1->ready()) {
@@ -1009,46 +1226,69 @@ bool canceller::next(snakehead::Awaitable*& out)
     case 1:;
         if (snakehead::raised()) {
             state = -1;
-            return false;
+            return snakehead::raised_out(this);
         }
         if (snakehead::await_failed(awaiting_1)) {
             state = -1;
-            return false;
+            return snakehead::raised_out(this);
         }
         // L117: print("cancelling", t.number(), frame())
         number_1 = snakehead::host_call([](const auto& o, auto... a) { return o->number(a...); },
                                         t);
         if (snakehead::raised()) {
             state = -1;
-            return false;
+            return snakehead::raised_out(this);
         }
         frame_1 = snakehead::host_call(mockcore::frame);
         if (snakehead::raised()) {
             state = -1;
-            return false;
+            return snakehead::raised_out(this);
         }
         snakehead::print("cancelling", number_1, frame_1);
         snakehead::host_call([](const auto& o, auto... a) { return o->cancel(a...); }, t);
         if (snakehead::raised()) {
             state = -1;
-            return false;
+            return snakehead::raised_out(this);
         }
         // L119: print("cancel asked", t.number(), frame())
         number_2 = snakehead::host_call([](const auto& o, auto... a) { return o->number(a...); },
                                         t);
         if (snakehead::raised()) {
             state = -1;
-            return false;
+            return snakehead::raised_out(this);
         }
         frame_2 = snakehead::host_call(mockcore::frame);
         if (snakehead::raised()) {
             state = -1;
-            return false;
+            return snakehead::raised_out(this);
         }
         snakehead::print("cancel asked", number_2, frame_2);
     }
     state = -1;
     return false;
+}
+
+// next() without the running link: for a loop over the generator call, which nothing else holds.
+SNK_ALWAYS_INLINE bool canceller::__snk_next(snakehead::Awaitable*& out)
+{
+    if (!snakehead::resume()) {
+        if (state != snakehead::running_state)
+            state = -1;
+        return false;
+    }
+    snakehead::activation depth_;
+    snakehead::resuming(this);
+    return snakehead::suspending(this, __snk_step(out));
+}
+
+// The next value into `out`, or false when the generator is finished.
+bool canceller::next(snakehead::Awaitable*& out)
+{
+    snakehead::RunningLink running_;
+    snakehead::link_running(this, running_);
+    const bool yielded_ = __snk_next(out);
+    snakehead::unlink_running(running_);
+    return yielded_;
 }
 
 void canceller::trace_fields(snakehead::Tracer& t) const
@@ -1103,44 +1343,41 @@ bool stubborn::body_1(snakehead::Awaitable*& out)
     return false;
 }
 
-// The next value into `out`, or false when the generator is finished.
-// It is marked finished while it runs: an error leaves it so.
-bool stubborn::next(snakehead::Awaitable*& out)
+// The machine: runs to the next yield (true) or to the end (false).
+bool stubborn::__snk_step(snakehead::Awaitable*& out)
 {
-    if (!snakehead::resume()) {
-        state = -1;
-        return false;
-    }
-    snakehead::activation depth_;
     const int __snk_resume = state;
-    state = -1;
+    state = snakehead::running_state;
     switch (__snk_resume) {
+    case snakehead::running_state:
+        return snakehead::detail::already_running();
     case 0:
         // L123: try:
     case 1:;
-        if (body_1(out)) {
+        if (snakehead::region_step(this, tstate_1, hexc_1, [&] { return body_1(out); }, [] {})) {
             state = 1;
             return true;
         }
         if (snakehead::raised_is<mockcore::TaskCancelled>()) {
             // L125: except TaskCancelled:
-            snakehead::take_raised();
+            snakehead::generator_handle(this, snakehead::take_raised(), hprev_1);
             // L126: print("stubborn ignores the cancel", frame())
             frame_1 = snakehead::host_call(mockcore::frame);
             if (snakehead::raised()) {
                 state = -1;
-                return false;
+                return snakehead::raised_out(this);
             }
             snakehead::print("stubborn ignores the cancel", frame_1);
+            snakehead::generator_unhandle(this, hprev_1);
         } else if (snakehead::raised()) {
             state = -1;
-            return false;
+            return snakehead::raised_out(this);
         }
         // L127: await sleep(1)
         sleep_2 = snakehead::host_call_allocating(mockcore::sleep, 1);
         if (snakehead::raised()) {
             state = -1;
-            return false;
+            return snakehead::raised_out(this);
         }
         awaiting_2 = sleep_2;
         if (!awaiting_2->ready()) {
@@ -1151,22 +1388,53 @@ bool stubborn::next(snakehead::Awaitable*& out)
     case 2:;
         if (snakehead::raised()) {
             state = -1;
-            return false;
+            return snakehead::raised_out(this);
         }
         if (snakehead::await_failed(awaiting_2)) {
             state = -1;
-            return false;
+            return snakehead::raised_out(this);
         }
         // L128: print("stubborn ends", frame())
         frame_2 = snakehead::host_call(mockcore::frame);
         if (snakehead::raised()) {
             state = -1;
-            return false;
+            return snakehead::raised_out(this);
         }
         snakehead::print("stubborn ends", frame_2);
     }
     state = -1;
     return false;
+}
+
+// next() without the running link: for a loop over the generator call, which nothing else holds.
+SNK_ALWAYS_INLINE bool stubborn::__snk_next(snakehead::Awaitable*& out)
+{
+    if (!snakehead::resume()) {
+        if (state != snakehead::running_state)
+            state = -1;
+        return false;
+    }
+    snakehead::activation depth_;
+    snakehead::resuming(this);
+    return snakehead::suspending(this, __snk_step(out));
+}
+
+// The next value into `out`, or false when the generator is finished.
+bool stubborn::next(snakehead::Awaitable*& out)
+{
+    snakehead::RunningLink running_;
+    snakehead::link_running(this, running_);
+    const bool yielded_ = __snk_next(out);
+    snakehead::unlink_running(running_);
+    return yielded_;
+}
+
+// Lets go of the exceptions it kept, when it has finished.
+void stubborn::__snk_release()
+{
+    this->exc_ = nullptr;
+    hexc_1 = nullptr;
+    hprev_1 = nullptr;
 }
 
 void stubborn::trace_fields(snakehead::Tracer& t) const
@@ -1178,6 +1446,8 @@ void stubborn::trace_fields(snakehead::Tracer& t) const
     snakehead::trace(t, this->sleep_1);
     snakehead::trace(t, this->awaiting_1);
     snakehead::trace(t, this->tstate_1);
+    snakehead::trace(t, this->hexc_1);
+    snakehead::trace(t, this->hprev_1);
     snakehead::trace(t, this->awaiting_2);
 }
 
@@ -1222,42 +1492,70 @@ bool bad_fetch::body_1(snakehead::Awaitable*& out)
     return false;
 }
 
-// The next value into `out`, or false when the generator is finished.
-// It is marked finished while it runs: an error leaves it so.
-bool bad_fetch::next(snakehead::Awaitable*& out)
+// The machine: runs to the next yield (true) or to the end (false).
+bool bad_fetch::__snk_step(snakehead::Awaitable*& out)
 {
-    if (!snakehead::resume()) {
-        state = -1;
-        return false;
-    }
-    snakehead::activation depth_;
     const int __snk_resume = state;
-    state = -1;
+    state = snakehead::running_state;
     switch (__snk_resume) {
+    case snakehead::running_state:
+        return snakehead::detail::already_running();
     case 0:
         // L132: try:
     case 1:;
-        if (body_1(out)) {
+        if (snakehead::region_step(this, tstate_1, hexc_1, [&] { return body_1(out); }, [] {})) {
             state = 1;
             return true;
         }
         if (snakehead::raised_is<mockcore::TaskFailed>()) {
             // L135: except TaskFailed:
-            snakehead::take_raised();
+            snakehead::generator_handle(this, snakehead::take_raised(), hprev_1);
             // L136: print("fetch failed", frame())
             frame_1 = snakehead::host_call(mockcore::frame);
             if (snakehead::raised()) {
                 state = -1;
-                return false;
+                return snakehead::raised_out(this);
             }
             snakehead::print("fetch failed", frame_1);
+            snakehead::generator_unhandle(this, hprev_1);
         } else if (snakehead::raised()) {
             state = -1;
-            return false;
+            return snakehead::raised_out(this);
         }
     }
     state = -1;
     return false;
+}
+
+// next() without the running link: for a loop over the generator call, which nothing else holds.
+SNK_ALWAYS_INLINE bool bad_fetch::__snk_next(snakehead::Awaitable*& out)
+{
+    if (!snakehead::resume()) {
+        if (state != snakehead::running_state)
+            state = -1;
+        return false;
+    }
+    snakehead::activation depth_;
+    snakehead::resuming(this);
+    return snakehead::suspending(this, __snk_step(out));
+}
+
+// The next value into `out`, or false when the generator is finished.
+bool bad_fetch::next(snakehead::Awaitable*& out)
+{
+    snakehead::RunningLink running_;
+    snakehead::link_running(this, running_);
+    const bool yielded_ = __snk_next(out);
+    snakehead::unlink_running(running_);
+    return yielded_;
+}
+
+// Lets go of the exceptions it kept, when it has finished.
+void bad_fetch::__snk_release()
+{
+    this->exc_ = nullptr;
+    hexc_1 = nullptr;
+    hprev_1 = nullptr;
 }
 
 void bad_fetch::trace_fields(snakehead::Tracer& t) const
@@ -1268,6 +1566,8 @@ void bad_fetch::trace_fields(snakehead::Tracer& t) const
     snakehead::trace(t, this->fetch_1);
     snakehead::trace(t, this->awaiting_1);
     snakehead::trace(t, this->tstate_1);
+    snakehead::trace(t, this->hexc_1);
+    snakehead::trace(t, this->hprev_1);
 }
 
 const snakehead::GcType bad_fetch::gc_type{sizeof(bad_fetch), &snakehead::trace_object<bad_fetch>,
@@ -1278,29 +1578,48 @@ const snakehead::Descriptor bad_fetch::descriptor{"bad_fetch", nullptr, &bad_fet
 
 quick::quick(snakehead::str label) : label(label) {}
 
-// The next value into `out`, or false when the generator is finished.
-// It is marked finished while it runs: an error leaves it so.
-bool quick::next(snakehead::Awaitable*& out)
+// The machine: runs to the next yield (true) or to the end (false).
+bool quick::__snk_step(snakehead::Awaitable*& out)
 {
-    if (!snakehead::resume()) {
-        state = -1;
-        return false;
-    }
-    snakehead::activation depth_;
     const int __snk_resume = state;
-    state = -1;
+    state = snakehead::running_state;
     switch (__snk_resume) {
+    case snakehead::running_state:
+        return snakehead::detail::already_running();
     case 0:
         // L140: print("quick", label, "runs", frame())
         frame_1 = snakehead::host_call(mockcore::frame);
         if (snakehead::raised()) {
             state = -1;
-            return false;
+            return snakehead::raised_out(this);
         }
         snakehead::print("quick", label, "runs", frame_1);
     }
     state = -1;
     return false;
+}
+
+// next() without the running link: for a loop over the generator call, which nothing else holds.
+SNK_ALWAYS_INLINE bool quick::__snk_next(snakehead::Awaitable*& out)
+{
+    if (!snakehead::resume()) {
+        if (state != snakehead::running_state)
+            state = -1;
+        return false;
+    }
+    snakehead::activation depth_;
+    snakehead::resuming(this);
+    return snakehead::suspending(this, __snk_step(out));
+}
+
+// The next value into `out`, or false when the generator is finished.
+bool quick::next(snakehead::Awaitable*& out)
+{
+    snakehead::RunningLink running_;
+    snakehead::link_running(this, running_);
+    const bool yielded_ = __snk_next(out);
+    snakehead::unlink_running(running_);
+    return yielded_;
 }
 
 void quick::trace_fields(snakehead::Tracer& t) const
@@ -1318,41 +1637,37 @@ const snakehead::Descriptor quick::descriptor{"quick", nullptr, &quick::gc_type,
 
 spawner::spawner() {}
 
-// The next value into `out`, or false when the generator is finished.
-// It is marked finished while it runs: an error leaves it so.
-bool spawner::next(snakehead::Awaitable*& out)
+// The machine: runs to the next yield (true) or to the end (false).
+bool spawner::__snk_step(snakehead::Awaitable*& out)
 {
-    if (!snakehead::resume()) {
-        state = -1;
-        return false;
-    }
-    snakehead::activation depth_;
     const int __snk_resume = state;
-    state = -1;
+    state = snakehead::running_state;
     switch (__snk_resume) {
+    case snakehead::running_state:
+        return snakehead::detail::already_running();
     case 0:
         t = snakehead::host_call_allocating(mockcore::spawn,
                                             snakehead::make<::tasks::quick>("never"));
         if (snakehead::raised()) {
             state = -1;
-            return false;
+            return snakehead::raised_out(this);
         }
         snakehead::host_call([](const auto& o, auto... a) { return o->cancel(a...); }, t);
         if (snakehead::raised()) {
             state = -1;
-            return false;
+            return snakehead::raised_out(this);
         }
         snakehead::host_call_allocating(mockcore::spawn,
                                         snakehead::make<::tasks::waiter>("w-never", t));
         if (snakehead::raised()) {
             state = -1;
-            return false;
+            return snakehead::raised_out(this);
         }
         // L148: await sleep(1)
         sleep_1 = snakehead::host_call_allocating(mockcore::sleep, 1);
         if (snakehead::raised()) {
             state = -1;
-            return false;
+            return snakehead::raised_out(this);
         }
         awaiting_1 = sleep_1;
         if (!awaiting_1->ready()) {
@@ -1363,22 +1678,45 @@ bool spawner::next(snakehead::Awaitable*& out)
     case 1:;
         if (snakehead::raised()) {
             state = -1;
-            return false;
+            return snakehead::raised_out(this);
         }
         if (snakehead::await_failed(awaiting_1)) {
             state = -1;
-            return false;
+            return snakehead::raised_out(this);
         }
         // L149: print("spawner ends", frame())
         frame_1 = snakehead::host_call(mockcore::frame);
         if (snakehead::raised()) {
             state = -1;
-            return false;
+            return snakehead::raised_out(this);
         }
         snakehead::print("spawner ends", frame_1);
     }
     state = -1;
     return false;
+}
+
+// next() without the running link: for a loop over the generator call, which nothing else holds.
+SNK_ALWAYS_INLINE bool spawner::__snk_next(snakehead::Awaitable*& out)
+{
+    if (!snakehead::resume()) {
+        if (state != snakehead::running_state)
+            state = -1;
+        return false;
+    }
+    snakehead::activation depth_;
+    snakehead::resuming(this);
+    return snakehead::suspending(this, __snk_step(out));
+}
+
+// The next value into `out`, or false when the generator is finished.
+bool spawner::next(snakehead::Awaitable*& out)
+{
+    snakehead::RunningLink running_;
+    snakehead::link_running(this, running_);
+    const bool yielded_ = __snk_next(out);
+    snakehead::unlink_running(running_);
+    return yielded_;
 }
 
 void spawner::trace_fields(snakehead::Tracer& t) const
@@ -1404,13 +1742,14 @@ bool scorer::body_1(snakehead::Awaitable*& out)
     switch (tstate_1) {
     case 0:
     case 1:;
-        if (body_2(out)) {
+        if (snakehead::region_step(this, tstate_2, hexc_2, [&] { return body_2(out); }, [] {})) {
             tstate_1 = 1;
             return true;
         }
         if (snakehead::raised_is<Oops>()) {
             // L178: except Oops as e:
             e = snakehead::take_raised<Oops>();
+            snakehead::generator_handle(this, e, hprev_2);
             // L179: print("scorer caught", e.code, frame())
             tmp_3 = e->code;
             frame_6 = snakehead::host_call(mockcore::frame);
@@ -1419,6 +1758,7 @@ bool scorer::body_1(snakehead::Awaitable*& out)
                 return false;
             }
             snakehead::print("scorer caught", tmp_3, frame_6);
+            snakehead::generator_unhandle(this, hprev_2);
         } else if (snakehead::raised()) {
             tstate_1 = 0;
             return false;
@@ -1428,11 +1768,11 @@ bool scorer::body_1(snakehead::Awaitable*& out)
     return false;
 }
 
-// L176: finally: (when a jump unwinds the try, without suspending at its yields)
+// L176: finally: (when an error that stays a fault unwinds the try, without suspending at its yields)
 void scorer::finally_1()
 {
     // L182: w = await sleep(1)
-    // (a jump is unwinding: the finally ends here, where it would suspend)
+    // (a fault is unwinding: the finally ends here, where it would suspend)
     mockcore::Sleep* sleep_3 = snakehead::host_call_allocating(mockcore::sleep, 1);
     if (snakehead::raised())
         return;
@@ -1461,18 +1801,14 @@ bool scorer::body_2(snakehead::Awaitable*& out)
     return false;
 }
 
-// The next value into `out`, or false when the generator is finished.
-// It is marked finished while it runs: an error leaves it so.
-bool scorer::next(snakehead::Awaitable*& out)
+// The machine: runs to the next yield (true) or to the end (false).
+bool scorer::__snk_step(snakehead::Awaitable*& out)
 {
-    if (!snakehead::resume()) {
-        state = -1;
-        return false;
-    }
-    snakehead::activation depth_;
     const int __snk_resume = state;
-    state = -1;
+    state = snakehead::running_state;
     switch (__snk_resume) {
+    case snakehead::running_state:
+        return snakehead::detail::already_running();
     case 0:
         // L167: await nap(1) + await nap(1)
         awaited_9 = snakehead::make<::tasks::nap>(1);
@@ -1483,7 +1819,7 @@ bool scorer::next(snakehead::Awaitable*& out)
         }
         if (snakehead::raised()) {
             state = -1;
-            return false;
+            return snakehead::raised_out(this);
         }
         awaited_1 = awaited_9->returned;
         // L167: await nap(1)
@@ -1495,7 +1831,7 @@ bool scorer::next(snakehead::Awaitable*& out)
         }
         if (snakehead::raised()) {
             state = -1;
-            return false;
+            return snakehead::raised_out(this);
         }
         awaited_2 = awaited_10->returned;
         total = awaited_1 + awaited_2;
@@ -1503,7 +1839,7 @@ bool scorer::next(snakehead::Awaitable*& out)
         frame_1 = snakehead::host_call(mockcore::frame);
         if (snakehead::raised()) {
             state = -1;
-            return false;
+            return snakehead::raised_out(this);
         }
         snakehead::print("scorer total", total, frame_1);
         operand_1 = sc->log;
@@ -1511,7 +1847,7 @@ bool scorer::next(snakehead::Awaitable*& out)
         fetch_1 = snakehead::host_call_allocating(mockcore::fetch, "xyz");
         if (snakehead::raised()) {
             state = -1;
-            return false;
+            return snakehead::raised_out(this);
         }
         awaiting_1 = fetch_1;
         if (!awaiting_1->ready()) {
@@ -1522,18 +1858,18 @@ bool scorer::next(snakehead::Awaitable*& out)
     case 3:;
         if (snakehead::raised()) {
             state = -1;
-            return false;
+            return snakehead::raised_out(this);
         }
         if (snakehead::await_failed(awaiting_1)) {
             state = -1;
-            return false;
+            return snakehead::raised_out(this);
         }
         awaited_3 = snakehead::str(awaiting_1->result());
         // L169: sc.log.append(f"fetched {await fetch('xyz')} at {frame()}")
         frame_2 = snakehead::host_call(mockcore::frame);
         if (snakehead::raised()) {
             state = -1;
-            return false;
+            return snakehead::raised_out(this);
         }
         operand_1.append(snakehead::format("fetched ", awaited_3, " at ", frame_2));
         current_1 = sc->points;
@@ -1541,7 +1877,7 @@ bool scorer::next(snakehead::Awaitable*& out)
         sleep_1 = snakehead::host_call_allocating(mockcore::sleep, 1);
         if (snakehead::raised()) {
             state = -1;
-            return false;
+            return snakehead::raised_out(this);
         }
         awaiting_2 = sleep_1;
         if (!awaiting_2->ready()) {
@@ -1552,11 +1888,11 @@ bool scorer::next(snakehead::Awaitable*& out)
     case 4:;
         if (snakehead::raised()) {
             state = -1;
-            return false;
+            return snakehead::raised_out(this);
         }
         if (snakehead::await_failed(awaiting_2)) {
             state = -1;
-            return false;
+            return snakehead::raised_out(this);
         }
         awaited_4 = awaiting_2->result();
         current_1 += awaited_4;
@@ -1567,7 +1903,7 @@ bool scorer::next(snakehead::Awaitable*& out)
         frame_3 = snakehead::host_call(mockcore::frame);
         if (snakehead::raised()) {
             state = -1;
-            return false;
+            return snakehead::raised_out(this);
         }
         snakehead::print("scorer points", tmp_1, tmp_2, frame_3);
         // L172: await load_all(["q"])) == 1:
@@ -1579,7 +1915,7 @@ bool scorer::next(snakehead::Awaitable*& out)
         }
         if (snakehead::raised()) {
             state = -1;
-            return false;
+            return snakehead::raised_out(this);
         }
         awaited_5 = awaited_11->returned;
         if (snakehead::len(awaited_5) == 1) {
@@ -1587,7 +1923,7 @@ bool scorer::next(snakehead::Awaitable*& out)
             frame_4 = snakehead::host_call(mockcore::frame);
             if (snakehead::raised()) {
                 state = -1;
-                return false;
+                return snakehead::raised_out(this);
             }
             snakehead::print("scorer loaded one", frame_4);
         }
@@ -1596,7 +1932,7 @@ bool scorer::next(snakehead::Awaitable*& out)
             sleep_2 = snakehead::host_call_allocating(mockcore::sleep, 1);
             if (snakehead::raised()) {
                 state = -1;
-                return false;
+                return snakehead::raised_out(this);
             }
             awaiting_3 = sleep_2;
             if (!awaiting_3->ready()) {
@@ -1607,11 +1943,11 @@ bool scorer::next(snakehead::Awaitable*& out)
         case 6:;
             if (snakehead::raised()) {
                 state = -1;
-                return false;
+                return snakehead::raised_out(this);
             }
             if (snakehead::await_failed(awaiting_3)) {
                 state = -1;
-                return false;
+                return snakehead::raised_out(this);
             }
             awaited_6 = awaiting_3->result();
             if (awaited_6 < 12) {
@@ -1622,23 +1958,25 @@ bool scorer::next(snakehead::Awaitable*& out)
             frame_5 = snakehead::host_call(mockcore::frame);
             if (snakehead::raised()) {
                 state = -1;
-                return false;
+                return snakehead::raised_out(this);
             }
             snakehead::print("scorer waits", frame_5);
         }
         // L176: try:
     case 7:;
-        if (snakehead::cleanup_on_fault([&] { return body_1(out); }, [&] { finally_1(); })) {
+        if (snakehead::region_step(this, tstate_1, hexc_1, [&] { return body_1(out); },
+                                   [&] { finally_1(); })) {
             state = 7;
             return true;
         }
         held_1 = snakehead::take_raised();
+        snakehead::generator_handle(this, held_1, fprev_1);
         // finally:
         // L182: w = await sleep(1)
         sleep_4 = snakehead::host_call_allocating(mockcore::sleep, 1);
         if (snakehead::raised()) {
             state = -1;
-            return false;
+            return snakehead::raised_out(this);
         }
         awaiting_4 = sleep_4;
         if (!awaiting_4->ready()) {
@@ -1649,23 +1987,24 @@ bool scorer::next(snakehead::Awaitable*& out)
     case 8:;
         if (snakehead::raised()) {
             state = -1;
-            return false;
+            return snakehead::raised_out(this);
         }
         if (snakehead::await_failed(awaiting_4)) {
             state = -1;
-            return false;
+            return snakehead::raised_out(this);
         }
         w = awaiting_4->result();
         // L183: print("scorer finally", w, frame())
         frame_8 = snakehead::host_call(mockcore::frame);
         if (snakehead::raised()) {
             state = -1;
-            return false;
+            return snakehead::raised_out(this);
         }
         snakehead::print("scorer finally", w, frame_8);
+        snakehead::generator_unhandle(this, fprev_1);
         if (snakehead::after_finally(held_1)) {
             state = -1;
-            return false;
+            return snakehead::raised_out(this);
         }
         // L184: await twice("ab"), await twice(3), frame())
         awaited_13 = snakehead::make<::tasks::twice<snakehead::str>>("ab");
@@ -1676,7 +2015,7 @@ bool scorer::next(snakehead::Awaitable*& out)
         }
         if (snakehead::raised()) {
             state = -1;
-            return false;
+            return snakehead::raised_out(this);
         }
         awaited_7 = awaited_13->returned;
         // L184: await twice(3), frame())
@@ -1688,19 +2027,53 @@ bool scorer::next(snakehead::Awaitable*& out)
         }
         if (snakehead::raised()) {
             state = -1;
-            return false;
+            return snakehead::raised_out(this);
         }
         awaited_8 = awaited_14->returned;
         // L184: print("scorer twice", await twice("ab"), await twice(3), frame())
         frame_9 = snakehead::host_call(mockcore::frame);
         if (snakehead::raised()) {
             state = -1;
-            return false;
+            return snakehead::raised_out(this);
         }
         snakehead::print("scorer twice", awaited_7, awaited_8, frame_9);
     }
     state = -1;
     return false;
+}
+
+// next() without the running link: for a loop over the generator call, which nothing else holds.
+SNK_ALWAYS_INLINE bool scorer::__snk_next(snakehead::Awaitable*& out)
+{
+    if (!snakehead::resume()) {
+        if (state != snakehead::running_state)
+            state = -1;
+        return false;
+    }
+    snakehead::activation depth_;
+    snakehead::resuming(this);
+    return snakehead::suspending(this, __snk_step(out));
+}
+
+// The next value into `out`, or false when the generator is finished.
+bool scorer::next(snakehead::Awaitable*& out)
+{
+    snakehead::RunningLink running_;
+    snakehead::link_running(this, running_);
+    const bool yielded_ = __snk_next(out);
+    snakehead::unlink_running(running_);
+    return yielded_;
+}
+
+// Lets go of the exceptions it kept, when it has finished.
+void scorer::__snk_release()
+{
+    this->exc_ = nullptr;
+    hexc_1 = nullptr;
+    held_1 = nullptr;
+    fprev_1 = nullptr;
+    hexc_2 = nullptr;
+    hprev_2 = nullptr;
 }
 
 void scorer::trace_fields(snakehead::Tracer& t) const
@@ -1742,9 +2115,13 @@ void scorer::trace_fields(snakehead::Tracer& t) const
     snakehead::trace(t, this->awaited_11);
     snakehead::trace(t, this->awaiting_3);
     snakehead::trace(t, this->tstate_1);
+    snakehead::trace(t, this->hexc_1);
     snakehead::trace(t, this->held_1);
+    snakehead::trace(t, this->fprev_1);
     snakehead::trace(t, this->awaited_12);
     snakehead::trace(t, this->tstate_2);
+    snakehead::trace(t, this->hexc_2);
+    snakehead::trace(t, this->hprev_2);
     snakehead::trace(t, this->awaiting_4);
     snakehead::trace(t, this->awaited_13);
     snakehead::trace(t, this->awaited_14);
@@ -1758,24 +2135,20 @@ const snakehead::Descriptor scorer::descriptor{"scorer", nullptr, &scorer::gc_ty
 
 meddler::meddler(Score* sc) : sc(sc) {}
 
-// The next value into `out`, or false when the generator is finished.
-// It is marked finished while it runs: an error leaves it so.
-bool meddler::next(snakehead::Awaitable*& out)
+// The machine: runs to the next yield (true) or to the end (false).
+bool meddler::__snk_step(snakehead::Awaitable*& out)
 {
-    if (!snakehead::resume()) {
-        state = -1;
-        return false;
-    }
-    snakehead::activation depth_;
     const int __snk_resume = state;
-    state = -1;
+    state = snakehead::running_state;
     switch (__snk_resume) {
+    case snakehead::running_state:
+        return snakehead::detail::already_running();
     case 0:
         // L188: await sleep(3)
         sleep_1 = snakehead::host_call_allocating(mockcore::sleep, 3);
         if (snakehead::raised()) {
             state = -1;
-            return false;
+            return snakehead::raised_out(this);
         }
         awaiting_1 = sleep_1;
         if (!awaiting_1->ready()) {
@@ -1786,23 +2159,46 @@ bool meddler::next(snakehead::Awaitable*& out)
     case 1:;
         if (snakehead::raised()) {
             state = -1;
-            return false;
+            return snakehead::raised_out(this);
         }
         if (snakehead::await_failed(awaiting_1)) {
             state = -1;
-            return false;
+            return snakehead::raised_out(this);
         }
         sc->points = 100;
         // L190: print("meddler set points", frame())
         frame_1 = snakehead::host_call(mockcore::frame);
         if (snakehead::raised()) {
             state = -1;
-            return false;
+            return snakehead::raised_out(this);
         }
         snakehead::print("meddler set points", frame_1);
     }
     state = -1;
     return false;
+}
+
+// next() without the running link: for a loop over the generator call, which nothing else holds.
+SNK_ALWAYS_INLINE bool meddler::__snk_next(snakehead::Awaitable*& out)
+{
+    if (!snakehead::resume()) {
+        if (state != snakehead::running_state)
+            state = -1;
+        return false;
+    }
+    snakehead::activation depth_;
+    snakehead::resuming(this);
+    return snakehead::suspending(this, __snk_step(out));
+}
+
+// The next value into `out`, or false when the generator is finished.
+bool meddler::next(snakehead::Awaitable*& out)
+{
+    snakehead::RunningLink running_;
+    snakehead::link_running(this, running_);
+    const bool yielded_ = __snk_next(out);
+    snakehead::unlink_running(running_);
+    return yielded_;
 }
 
 void meddler::trace_fields(snakehead::Tracer& t) const

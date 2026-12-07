@@ -4,9 +4,9 @@ file regions.cppm regions.py
 43 23 class Boom(Exception):
 55 29 class Scope:
 76 42 def held(seed: int) -> Iterator[int]:
-110 56 def scoped(seed: int) -> Iterator[int]:
-134 64 def inner(seed: int) -> Iterator[int]:
-164 73 def outer(seed: int) -> Iterator[int]:
+124 56 def scoped(seed: int) -> Iterator[int]:
+159 64 def inner(seed: int) -> Iterator[int]:
+201 73 def outer(seed: int) -> Iterator[int]:
 file regions.impl.cpp regions.py
 27 15 def __init__(self, seed: int) -> None:
 32 16 self.values = [seed * k + 1 for k in range(6)]
@@ -24,35 +24,35 @@ file regions.impl.cpp regions.py
 112 38 print("exit", self.payload.name, self.payload.total())
 117 39 return self.payload.total() < 0   # never swallows
 143 46 try:
-150 49 yield 1
-159 50 yield 2
-167 46 try:
-182 47 raise Boom(Payload(seed))
-224 45 try:
+152 49 yield 1
+161 50 yield 2
+169 46 try:
+185 47 raise Boom(Payload(seed))
+223 45 try:
 232 52 print("caught", e.payload.name, e.payload.total())
-239 45 try:
-244 53 yield 3
-284 59 for k in range(3):
-286 60 yield seed + k
-314 58 with Scope(Payload(seed)):
-341 61 yield -1
-378 67 for v in p.values:
-384 68 yield v
-402 70 print("inner finally", p.name, p.total())
-422 65 p = Payload(seed)
-429 66 try:
-470 77 for v in inner(seed):
-490 82 print("outer finally")
-499 78 if v > 3 * seed + 1:
-500 79 break
-503 80 yield v * 10
-536 76 try:
-547 83 yield 0
-579 86 def churn(r: int) -> int:
-584 88 junk: list[str] = []
-585 89 for k in range(200):
-586 90 junk.append(f"j{r}-{k}")
-588 91 total = 0
-589 92 for s in junk:
-590 93 total += len(s)
-592 94 return total
+240 45 try:
+245 53 yield 3
+323 59 for k in range(3):
+325 60 yield seed + k
+349 58 with Scope(Payload(seed)):
+376 61 yield -1
+444 67 for v in p.values:
+450 68 yield v
+468 70 print("inner finally", p.name, p.total())
+484 65 p = Payload(seed)
+491 66 try:
+569 77 for v in inner(seed):
+589 82 print("outer finally")
+598 78 if v > 3 * seed + 1:
+599 79 break
+602 80 yield v * 10
+631 76 try:
+645 83 yield 0
+713 86 def churn(r: int) -> int:
+718 88 junk: list[str] = []
+719 89 for k in range(200):
+720 90 junk.append(f"j{r}-{k}")
+722 91 total = 0
+723 92 for s in junk:
+724 93 total += len(s)
+726 94 return total

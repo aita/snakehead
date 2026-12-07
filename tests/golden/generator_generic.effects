@@ -8,6 +8,6 @@ Bag.__init__: realtime
 Bag.each: realtime
 Bag.twice: realtime
 again: may raise IndexError; not realtime: line 54 is a generator, whose call allocates its frame
-main: may raise IndexError, StopIteration; not realtime: line 61 allocates a list
+main: may raise IndexError, ValueError, StopIteration; not realtime: line 61 allocates a list
 Bag_each: not realtime: line 45 is a generator, whose call allocates its frame
-Bag_twice: may raise IndexError; not realtime: line 49 is a generator, whose call allocates its frame
+Bag_twice: may raise IndexError, ValueError; not realtime: line 49 is a generator, whose call allocates its frame

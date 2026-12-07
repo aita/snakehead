@@ -9,7 +9,7 @@ file hunted.cppm hunted.py
 342 187 class Tree:
 360 227 class Twig:
 383 242 def accumulate() -> Generator[int, int | None, None]:
-400 252 def accumulate_twice() -> Generator[int, int | None, None]:
+407 252 def accumulate_twice() -> Generator[int, int | None, None]:
 file hunted.impl.cpp hunted.py
 g 32
 50 101 def __init__(self) -> None:
@@ -29,144 +29,144 @@ g 32
 g 192
 g 198
 g 204
-238 243 total = 0
-239 244 while True:
-241 245 x = yield total
-251 246 if x is None:
-252 247 total = 0
-254 249 total += x
-292 253 yield from accumulate()
-324 28 def narrowed_updates() -> None:
-329 32 v: int | None = 4
-331 33 if v is not None:
-332 34 v += 1
-334 35 v *= 3
-337 36 w: int | str = "a"
-339 37 if isinstance(w, str):
-340 38 w += "é"
-343 40 w -= 1
-346 41 u: int | str = 4
-348 42 if isinstance(u, int):
-349 43 u = u + 1
-351 44 u *= 2
-354 45 f: float | None = None
-355 46 for i in range(3):
-356 47 if f is None:
-357 48 f = 0.5
-359 50 f += i
-363 51 print(v, w, u, f)
-367 54 def drop(xs: list[Item], x: Item) -> int:
-372 55 xs.remove(x)
-374 56 return len(xs)
-378 59 def removed_between_reads() -> None:
-383 63 xs = [Item(1), Item(2), Item(3), Item(4)]
-388 64 print(len(xs), drop(xs, Item(2)), len(xs))
-393 65 t = xs[-1].v + drop(xs, Item(4)) * 100 + xs[-1].v * 10000
-398 66 print(t, xs.index(Item(3)), xs.count(Item(1)))
-405 69 def repeated_text() -> None:
-410 72 for i in range(3):
-411 73 a = "é" * i
-412 74 b = i * "ab"
-413 75 print(a, b, f"{'x' * i}|", len("z" * i), "-" * (i + 1), 2 * "=")
-420 78 def zero_padding() -> None:
-425 82 s = "é"
-426 83 n = -5
-427 84 x = 2.5
-428 85 print(f"[{s:010}] [{s:>05}] [{s:x>05}] [{n:>05}] [{n:^07}] [{x:<07}] [{x:>010,.2f}]")
-435 86 for w in ["0", "05", ">05", "x<05"]:
-437 87 print(f"[{s:{w}}] [{n:{w}}] [{x:{w}}]")
-448 90 def smallest_int() -> None:
-453 93 best = -9223372036854775807 - 1
-454 94 xs = [LOWEST, best, LOWEST // 2]
-455 95 print(best, xs, best + 1, f"{LOWEST:x}", LOWEST == best)
-457 96 for i in range(LOWEST, LOWEST + 2):
-458 97 print(i)
-463 106 def flag_updates() -> None:
-469 109 x = Perm.R
-470 110 x |= Perm.X
-471 111 x &= ~Perm.R
-472 112 x ^= Perm.W
-473 113 o = Perms()
-475 114 o.p |= Perm.W
-477 115 o.all[1] ^= Perm.W | Perm.X
-479 116 g = Bits.ONE
-480 117 g |= Bits.TWO
-482 118 g |= 4
-489 119 print(x, o.p, o.all, g, int(g))
-493 128 def narrowed_in_values() -> None:
-498 131 lst = Link(1, Link(2, Link(3)))
-500 132 a = lst.nxt is not None and lst.nxt.v == 2
-501 133 m: int | str = "x"
-503 134 b = isinstance(m, str) and m.upper() == "X"
-504 135 c = lst.nxt is None or lst.nxt.v > 5
-505 136 ns: list[Link | None] = [lst, lst.nxt, None]
-507 137 print(a, b, c, [n is not None and n.v > 1 for n in ns], isinstance(m, int) or len(m) == 1)
-516 154 def shade_of(k: int) -> Shade:
-521 155 return Light() if k > 1 else Shade()
-525 158 def maybe_shade(k: int) -> Shade | None:
-530 159 return Dark() if k > 1 else (Light() if k == 1 else None)
-534 162 def subclass_branches() -> None:
-541 166 b: Shade = Light() if len("x") == 1 else Dark()
-542 167 p = maybe_shade(2)
-545 168 print(b.name(), [shade_of(k).name() for k in range(3)], p.name() if p is not None else "-", maybe_shade(0) is None)
-570 171 def literal_chains() -> None:
-575 174 w = "m"
-576 175 print("a" < "b" < "c", "abc" < "abd" < "b", "x" == "x" == "x", "b" > "a" >= "a", w < "n" < "o")
-584 178 def empty_strs() -> None:
-589 182 s = "héllo"
-590 183 parts: list[str] = []
-592 184 print(repr(s[10:]), repr(s[3:1]), repr("".join(parts)), repr(s[::-1][5:]), len(s[2:2] + ""))
-603 198 def empty_into_unions() -> None:
-608 201 t = Tree("r")
-610 202 t.reset()
-612 203 xs: list[int] | None = []
-614 204 ys: list[str] | int = ["q"]
-616 205 print(t.kids is not None and len(t.kids) == 0, t.tags, xs, ys)
-621 208 def unicode_decimals() -> None:
-626 211 for s in ["٣٤", " -۱۲ ", "１２３", "𝟘𝟙𝟚", "1٢3", "٣_٤", " ٧　"]:
-630 212 print(repr(s), int(s), float(s))
-638 213 print(float("٣.٥"), float("-١e٢"))
-646 216 def converted_with_spec() -> None:
-651 219 t = True
-652 220 n = 5
-653 221 x = 2.5
-654 222 w = 6
-656 223 print(f"[{t!s:>5}] [{t!r:^7}] [{n!r:3}] [{n!s:>4}] [{x!s:<6}] [{x!r:>{w}}] [{Perm.W!s:>8}] [{'é'!r:>5}]")
-671 232 def self_holding_dataclass() -> None:
-678 235 a = Twig(0, [Twig(1, []), Twig(2, [Twig(3, [])])])
-680 236 b = Twig(0, [Twig(1, []), Twig(2, [Twig(3, [])])])
-682 237 print(a, a == b, a.kids[1] in b.kids, b.kids.count(Twig(1, [])))
-684 238 b.kids[1].kids[0].v = 4
-685 239 print(a == b, a != b)
-689 256 def none_sent() -> None:
-694 259 g = accumulate()
-695 260 h = accumulate_twice()
-697 261 print(next(g), g.send(5), g.send(None), g.send(3), next(g), next(h), h.send(4), next(h))
-721 264 def triangle(n: int) -> list[list[int]]:
-726 265 rows: list[list[int]] = [[1]]
-727 266 for _ in range(n - 1):
-728 267 prev = rows[-1]
-730 268 rows.append([1] + [prev[i] + prev[i + 1] for i in range(len(prev) - 1)] + [1])
-738 269 return rows
-742 272 def negative_literal_index() -> None:
-748 277 print(triangle(6)[-1], triangle(60)[-1][30], triangle(3)[-2][-1])
-761 280 def constant_indexes() -> None:
-767 282 print(triangle(5)[1 + 1], triangle(5)[0 - 1][2 * 2 - 5], triangle(4)[7 // 2][-(1)])
-780 285 def main() -> None:
-785 286 narrowed_updates()
-787 287 removed_between_reads()
-789 288 repeated_text()
-791 289 zero_padding()
-793 290 smallest_int()
-795 291 flag_updates()
-797 292 narrowed_in_values()
-799 293 subclass_branches()
-801 294 literal_chains()
-803 295 empty_strs()
-805 296 empty_into_unions()
-807 297 unicode_decimals()
-809 298 converted_with_spec()
-811 299 self_holding_dataclass()
-813 300 none_sent()
-815 301 negative_literal_index()
-817 302 constant_indexes()
+234 243 total = 0
+235 244 while True:
+237 245 x = yield total
+247 246 if x is None:
+248 247 total = 0
+250 249 total += x
+307 253 yield from accumulate()
+362 28 def narrowed_updates() -> None:
+367 32 v: int | None = 4
+369 33 if v is not None:
+370 34 v += 1
+372 35 v *= 3
+375 36 w: int | str = "a"
+377 37 if isinstance(w, str):
+378 38 w += "é"
+381 40 w -= 1
+384 41 u: int | str = 4
+386 42 if isinstance(u, int):
+387 43 u = u + 1
+389 44 u *= 2
+392 45 f: float | None = None
+393 46 for i in range(3):
+394 47 if f is None:
+395 48 f = 0.5
+397 50 f += i
+401 51 print(v, w, u, f)
+405 54 def drop(xs: list[Item], x: Item) -> int:
+410 55 xs.remove(x)
+412 56 return len(xs)
+416 59 def removed_between_reads() -> None:
+421 63 xs = [Item(1), Item(2), Item(3), Item(4)]
+426 64 print(len(xs), drop(xs, Item(2)), len(xs))
+431 65 t = xs[-1].v + drop(xs, Item(4)) * 100 + xs[-1].v * 10000
+436 66 print(t, xs.index(Item(3)), xs.count(Item(1)))
+443 69 def repeated_text() -> None:
+448 72 for i in range(3):
+449 73 a = "é" * i
+450 74 b = i * "ab"
+451 75 print(a, b, f"{'x' * i}|", len("z" * i), "-" * (i + 1), 2 * "=")
+458 78 def zero_padding() -> None:
+463 82 s = "é"
+464 83 n = -5
+465 84 x = 2.5
+466 85 print(f"[{s:010}] [{s:>05}] [{s:x>05}] [{n:>05}] [{n:^07}] [{x:<07}] [{x:>010,.2f}]")
+473 86 for w in ["0", "05", ">05", "x<05"]:
+475 87 print(f"[{s:{w}}] [{n:{w}}] [{x:{w}}]")
+486 90 def smallest_int() -> None:
+491 93 best = -9223372036854775807 - 1
+492 94 xs = [LOWEST, best, LOWEST // 2]
+493 95 print(best, xs, best + 1, f"{LOWEST:x}", LOWEST == best)
+495 96 for i in range(LOWEST, LOWEST + 2):
+496 97 print(i)
+501 106 def flag_updates() -> None:
+507 109 x = Perm.R
+508 110 x |= Perm.X
+509 111 x &= ~Perm.R
+510 112 x ^= Perm.W
+511 113 o = Perms()
+513 114 o.p |= Perm.W
+515 115 o.all[1] ^= Perm.W | Perm.X
+517 116 g = Bits.ONE
+518 117 g |= Bits.TWO
+520 118 g |= 4
+527 119 print(x, o.p, o.all, g, int(g))
+531 128 def narrowed_in_values() -> None:
+536 131 lst = Link(1, Link(2, Link(3)))
+538 132 a = lst.nxt is not None and lst.nxt.v == 2
+539 133 m: int | str = "x"
+541 134 b = isinstance(m, str) and m.upper() == "X"
+542 135 c = lst.nxt is None or lst.nxt.v > 5
+543 136 ns: list[Link | None] = [lst, lst.nxt, None]
+545 137 print(a, b, c, [n is not None and n.v > 1 for n in ns], isinstance(m, int) or len(m) == 1)
+554 154 def shade_of(k: int) -> Shade:
+559 155 return Light() if k > 1 else Shade()
+563 158 def maybe_shade(k: int) -> Shade | None:
+568 159 return Dark() if k > 1 else (Light() if k == 1 else None)
+572 162 def subclass_branches() -> None:
+579 166 b: Shade = Light() if len("x") == 1 else Dark()
+580 167 p = maybe_shade(2)
+583 168 print(b.name(), [shade_of(k).name() for k in range(3)], p.name() if p is not None else "-", maybe_shade(0) is None)
+608 171 def literal_chains() -> None:
+613 174 w = "m"
+614 175 print("a" < "b" < "c", "abc" < "abd" < "b", "x" == "x" == "x", "b" > "a" >= "a", w < "n" < "o")
+622 178 def empty_strs() -> None:
+627 182 s = "héllo"
+628 183 parts: list[str] = []
+630 184 print(repr(s[10:]), repr(s[3:1]), repr("".join(parts)), repr(s[::-1][5:]), len(s[2:2] + ""))
+641 198 def empty_into_unions() -> None:
+646 201 t = Tree("r")
+648 202 t.reset()
+650 203 xs: list[int] | None = []
+652 204 ys: list[str] | int = ["q"]
+654 205 print(t.kids is not None and len(t.kids) == 0, t.tags, xs, ys)
+659 208 def unicode_decimals() -> None:
+664 211 for s in ["٣٤", " -۱۲ ", "１２３", "𝟘𝟙𝟚", "1٢3", "٣_٤", " ٧　"]:
+668 212 print(repr(s), int(s), float(s))
+676 213 print(float("٣.٥"), float("-١e٢"))
+684 216 def converted_with_spec() -> None:
+689 219 t = True
+690 220 n = 5
+691 221 x = 2.5
+692 222 w = 6
+694 223 print(f"[{t!s:>5}] [{t!r:^7}] [{n!r:3}] [{n!s:>4}] [{x!s:<6}] [{x!r:>{w}}] [{Perm.W!s:>8}] [{'é'!r:>5}]")
+709 232 def self_holding_dataclass() -> None:
+716 235 a = Twig(0, [Twig(1, []), Twig(2, [Twig(3, [])])])
+718 236 b = Twig(0, [Twig(1, []), Twig(2, [Twig(3, [])])])
+720 237 print(a, a == b, a.kids[1] in b.kids, b.kids.count(Twig(1, [])))
+722 238 b.kids[1].kids[0].v = 4
+723 239 print(a == b, a != b)
+727 256 def none_sent() -> None:
+732 259 g = accumulate()
+733 260 h = accumulate_twice()
+735 261 print(next(g), g.send(5), g.send(None), g.send(3), next(g), next(h), h.send(4), next(h))
+759 264 def triangle(n: int) -> list[list[int]]:
+764 265 rows: list[list[int]] = [[1]]
+765 266 for _ in range(n - 1):
+766 267 prev = rows[-1]
+768 268 rows.append([1] + [prev[i] + prev[i + 1] for i in range(len(prev) - 1)] + [1])
+776 269 return rows
+780 272 def negative_literal_index() -> None:
+786 277 print(triangle(6)[-1], triangle(60)[-1][30], triangle(3)[-2][-1])
+799 280 def constant_indexes() -> None:
+805 282 print(triangle(5)[1 + 1], triangle(5)[0 - 1][2 * 2 - 5], triangle(4)[7 // 2][-(1)])
+818 285 def main() -> None:
+823 286 narrowed_updates()
+825 287 removed_between_reads()
+827 288 repeated_text()
+829 289 zero_padding()
+831 290 smallest_int()
+833 291 flag_updates()
+835 292 narrowed_in_values()
+837 293 subclass_branches()
+839 294 literal_chains()
+841 295 empty_strs()
+843 296 empty_into_unions()
+845 297 unicode_decimals()
+847 298 converted_with_spec()
+849 299 self_holding_dataclass()
+851 300 none_sent()
+853 301 negative_literal_index()
+855 302 constant_indexes()

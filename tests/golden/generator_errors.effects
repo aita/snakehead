@@ -1,0 +1,12 @@
+Point.__init__: realtime
+echo: not realtime: line 14 is a generator, whose call allocates its frame
+words: not realtime: line 20 is a generator, whose call allocates its frame
+show: realtime
+points: not realtime: line 34 is a generator, whose call allocates its frame
+either: not realtime: line 41 is a generator, whose call allocates its frame
+Holder.__init__: realtime
+selfish: may raise TypeError, RuntimeError; not realtime: line 56 is a generator, whose call allocates its frame
+stubborn: not realtime: line 85 is a generator, whose call allocates its frame
+main: may raise StopIteration, ValueError, TypeError, RuntimeError; not realtime: line 96 creates a generator, which allocates its frame
+$init: not realtime: line 53 allocates a Holder object (it escapes: stored in a module variable at line 53)
+$start: may raise StopIteration, ValueError, TypeError, RuntimeError; not realtime: line 95 calls $init, which allocates a Holder object (it escapes: stored in a module variable at line 53) (line 53)

@@ -13,7 +13,7 @@ two: not realtime: line 124 is a generator, whose call allocates its frame
 gen_item: not realtime: line 132 creates a generator, which allocates its frame
 inner: not realtime: line 137 is a generator, whose call allocates its frame
 outer: not realtime: line 142 is a generator, whose call allocates its frame
-suspend_result: not realtime: line 149 creates a generator, which allocates its frame
+suspend_result: may raise ValueError; not realtime: line 149 creates a generator, which allocates its frame
 nested_parts: may raise IndexError; realtime
 main: may raise IndexError, OverflowError, ValueError, KeyError, RuntimeError; not realtime: line 164 calls comp_nested, which allocates a list (line 13)
 lambda (line 74): realtime

@@ -86,12 +86,19 @@ struct Player : Mover {
 struct Entity_parts final : snakehead::Generator<snakehead::str, snakehead::NoneType, snakehead::NoneType> {
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
+    static constexpr bool handles_exc = false;
+    static constexpr bool holds_exc = false;
     Entity* self = nullptr;
 
     explicit Entity_parts(Entity* self);
 
+    // The machine: runs to the next yield (true) or to the end (false).
+    bool __snk_step(snakehead::str& out);
+
+    // next() without the running link: for a loop over the generator call, which nothing else holds.
+    SNK_ALWAYS_INLINE bool __snk_next(snakehead::str& out);
+
     // The next value into `out`, or false when the generator is finished.
-    // It is marked finished while it runs: an error leaves it so.
     bool next(snakehead::str& out) override;
 
     void trace_fields(snakehead::Tracer& t) const;
@@ -102,13 +109,20 @@ struct Entity_parts final : snakehead::Generator<snakehead::str, snakehead::None
 struct Mover_parts final : snakehead::Generator<snakehead::str, snakehead::NoneType, snakehead::NoneType> {
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
+    static constexpr bool handles_exc = false;
+    static constexpr bool holds_exc = false;
     Mover* self = nullptr;
     snakehead::Iterator<snakehead::str>* inner_1 = nullptr;
 
     explicit Mover_parts(Mover* self);
 
+    // The machine: runs to the next yield (true) or to the end (false).
+    bool __snk_step(snakehead::str& out);
+
+    // next() without the running link: for a loop over the generator call, which nothing else holds.
+    SNK_ALWAYS_INLINE bool __snk_next(snakehead::str& out);
+
     // The next value into `out`, or false when the generator is finished.
-    // It is marked finished while it runs: an error leaves it so.
     bool next(snakehead::str& out) override;
 
     void trace_fields(snakehead::Tracer& t) const;

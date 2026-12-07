@@ -2,10 +2,10 @@ A.items: not realtime: line 7 creates a generator, which allocates its frame
 A.keys: not realtime: line 12 allocates a list
 A.values: not realtime: line 14 creates a generator, which allocates its frame
 B.items: not realtime: line 19 creates a generator, which allocates its frame
-B.total: not realtime: line 25 calls A.items, which creates a generator, which allocates its frame (line 7)
+B.total: may raise ValueError; not realtime: line 25 calls A.items, which creates a generator, which allocates its frame (line 7)
 B.names: not realtime: line 31 calls A.keys, which allocates a list (line 12)
-B.halves: not realtime: line 36 allocates a list
-main: not realtime: line 40 allocates a B object (it escapes: passed to B.items, which keeps it at line 41)
+B.halves: may raise ValueError; not realtime: line 36 allocates a list
+main: may raise ValueError; not realtime: line 40 allocates a B object (it escapes: passed to B.items, which keeps it at line 41)
 A_items: not realtime: line 7 is a generator, whose call allocates its frame
 A_values: not realtime: line 14 is a generator, whose call allocates its frame
-B_items: not realtime: line 19 is a generator, whose call allocates its frame
+B_items: may raise ValueError; not realtime: line 19 is a generator, whose call allocates its frame

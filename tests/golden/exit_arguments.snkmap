@@ -22,27 +22,27 @@ file exit_arguments.impl.cpp exit_arguments.py
 82 32 print("traceback")
 104 37 yield 1
 113 38 yield 2
-140 36 with Manager("in generator"):
-181 41 def main() -> None:
-188 42 with Manager("swallow"):
-193 43 raise KeyError("x")
-196 42 with Manager("swallow"):
-199 44 with Manager("plain"):
-202 45 print("body")
-204 44 with Manager("plain"):
-205 46 try:
-210 47 with Manager("keep"):
-215 48 raise ValueError("y")
-218 47 with Manager("keep"):
-221 50 print("outside", e)
-223 46 try:
-224 51 with Quiet():
-225 52 print(1)
-227 51 with Quiet():
-229 53 for n in numbers():
-234 54 print(n)
-241 53 for n in numbers():
-242 55 g = numbers()
-244 56 print(next(g))
-247 57 g.close()
-252 60 main()
+136 36 with Manager("in generator"):
+208 41 def main() -> None:
+215 42 with Manager("swallow"):
+220 43 raise KeyError("x")
+223 42 with Manager("swallow"):
+226 44 with Manager("plain"):
+229 45 print("body")
+231 44 with Manager("plain"):
+232 46 try:
+237 47 with Manager("keep"):
+242 48 raise ValueError("y")
+245 47 with Manager("keep"):
+248 50 print("outside", e)
+250 46 try:
+251 51 with Quiet():
+252 52 print(1)
+254 51 with Quiet():
+256 53 for n in numbers():
+261 54 print(n)
+268 53 for n in numbers():
+269 55 g = numbers()
+271 56 print(next(g))
+274 57 g.close()
+279 60 main()

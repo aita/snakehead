@@ -100,18 +100,14 @@ const snakehead::Descriptor Child::descriptor{"Child", &Base::descriptor, &Child
 
 squares::squares(snakehead::tuple_of<snakehead::Int> ns) : ns(ns) {}
 
-// The next value into `out`, or false when the generator is finished.
-// It is marked finished while it runs: an error leaves it so.
-bool squares::next(snakehead::Int& out)
+// The machine: runs to the next yield (true) or to the end (false).
+bool squares::__snk_step(snakehead::Int& out)
 {
-    if (!snakehead::resume()) {
-        state = -1;
-        return false;
-    }
-    snakehead::activation depth_;
     const int __snk_resume = state;
-    state = -1;
+    state = snakehead::running_state;
     switch (__snk_resume) {
+    case snakehead::running_state:
+        return snakehead::detail::already_running();
     case 0:
         n_seq_1 = ns;
         n_it_1 = n_seq_1.begin();
@@ -125,12 +121,35 @@ bool squares::next(snakehead::Int& out)
         case 1:;
             if (snakehead::raised()) {
                 state = -1;
-                return false;
+                return snakehead::raised_out(this);
             }
         }
     }
     state = -1;
     return false;
+}
+
+// next() without the running link: for a loop over the generator call, which nothing else holds.
+SNK_ALWAYS_INLINE bool squares::__snk_next(snakehead::Int& out)
+{
+    if (!snakehead::resume()) {
+        if (state != snakehead::running_state)
+            state = -1;
+        return false;
+    }
+    snakehead::activation depth_;
+    snakehead::resuming(this);
+    return snakehead::suspending(this, __snk_step(out));
+}
+
+// The next value into `out`, or false when the generator is finished.
+bool squares::next(snakehead::Int& out)
+{
+    snakehead::RunningLink running_;
+    snakehead::link_running(this, running_);
+    const bool yielded_ = __snk_next(out);
+    snakehead::unlink_running(running_);
+    return yielded_;
 }
 
 void squares::trace_fields(snakehead::Tracer& t) const
@@ -154,18 +173,14 @@ Logger_numbers::Logger_numbers(Logger* self, snakehead::tuple_of<snakehead::Int>
 {
 }
 
-// The next value into `out`, or false when the generator is finished.
-// It is marked finished while it runs: an error leaves it so.
-bool Logger_numbers::next(snakehead::str& out)
+// The machine: runs to the next yield (true) or to the end (false).
+bool Logger_numbers::__snk_step(snakehead::str& out)
 {
-    if (!snakehead::resume()) {
-        state = -1;
-        return false;
-    }
-    snakehead::activation depth_;
     const int __snk_resume = state;
-    state = -1;
+    state = snakehead::running_state;
     switch (__snk_resume) {
+    case snakehead::running_state:
+        return snakehead::detail::already_running();
     case 0:
         n_seq_1 = ns;
         n_it_1 = n_seq_1.begin();
@@ -179,12 +194,35 @@ bool Logger_numbers::next(snakehead::str& out)
         case 1:;
             if (snakehead::raised()) {
                 state = -1;
-                return false;
+                return snakehead::raised_out(this);
             }
         }
     }
     state = -1;
     return false;
+}
+
+// next() without the running link: for a loop over the generator call, which nothing else holds.
+SNK_ALWAYS_INLINE bool Logger_numbers::__snk_next(snakehead::str& out)
+{
+    if (!snakehead::resume()) {
+        if (state != snakehead::running_state)
+            state = -1;
+        return false;
+    }
+    snakehead::activation depth_;
+    snakehead::resuming(this);
+    return snakehead::suspending(this, __snk_step(out));
+}
+
+// The next value into `out`, or false when the generator is finished.
+bool Logger_numbers::next(snakehead::str& out)
+{
+    snakehead::RunningLink running_;
+    snakehead::link_running(this, running_);
+    const bool yielded_ = __snk_next(out);
+    snakehead::unlink_running(running_);
+    return yielded_;
 }
 
 void Logger_numbers::trace_fields(snakehead::Tracer& t) const
@@ -591,21 +629,21 @@ void main()
     snakehead::str __snk_v_s_151_30;
     ::varargs::Logger_numbers* Logger_numbers_1 = snakehead::make<::varargs::Logger_numbers>(lg,
                                                                                              snakehead::tuple_of<snakehead::Int>{1, 2});
-    while (Logger_numbers_1->next(__snk_v_s_151_30)) {
+    while (Logger_numbers_1->__snk_next(__snk_v_s_151_30)) {
         __snk_comp_151_30.append(__snk_v_s_151_30);
     }
     SNK_CHECK(151);
     snakehead::list<snakehead::Int> __snk_comp_151_61;
     snakehead::Int __snk_v_q_151_61;
     ::varargs::squares* squares_1 = snakehead::make<::varargs::squares>(snakehead::tuple_of<snakehead::Int>::of(snakehead::spread(nums)));
-    while (squares_1->next(__snk_v_q_151_61)) {
+    while (squares_1->__snk_next(__snk_v_q_151_61)) {
         __snk_comp_151_61.append(__snk_v_q_151_61);
     }
     SNK_CHECK(151);
     snakehead::list<snakehead::Int> __snk_comp_151_90;
     snakehead::Int __snk_v_q_151_90;
     ::varargs::squares* squares_2 = snakehead::make<::varargs::squares>(snakehead::tuple_of<snakehead::Int>());
-    while (squares_2->next(__snk_v_q_151_90)) {
+    while (squares_2->__snk_next(__snk_v_q_151_90)) {
         __snk_comp_151_90.append(__snk_v_q_151_90);
     }
     SNK_CHECK(151);

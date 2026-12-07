@@ -123,44 +123,70 @@ bool numbers::body_1(snakehead::Int& out)
     return false;
 }
 
-// The next value into `out`, or false when the generator is finished.
-// It is marked finished while it runs: an error leaves it so.
-bool numbers::next(snakehead::Int& out)
+// The machine: runs to the next yield (true) or to the end (false).
+bool numbers::__snk_step(snakehead::Int& out)
 {
-    if (!snakehead::resume()) {
-        state = -1;
-        return false;
-    }
-    snakehead::activation depth_;
     const int __snk_resume = state;
-    state = -1;
+    state = snakehead::running_state;
     switch (__snk_resume) {
+    case snakehead::running_state:
+        return snakehead::detail::already_running();
     case 0:
         // L36: with Manager("in generator"):
         manager_1 = snakehead::init(snakehead::make<Manager>(), "in generator");
         if (snakehead::raised()) {
             state = -1;
-            return false;
+            return snakehead::raised_out(this);
         }
         with_1 = manager_1;
         with_1->enter_();
         if (snakehead::raised()) {
             state = -1;
-            return false;
+            return snakehead::raised_out(this);
         }
     case 1:;
-        if (snakehead::cleanup_on_fault([&] { return body_1(out); },
-                                        [&] { with_1->exit_(nullptr, nullptr, nullptr); })) {
+        if (snakehead::region_step(this, tstate_1, hexc_1, [&] { return body_1(out); },
+                                   [&] { with_1->exit_(nullptr, nullptr, nullptr); })) {
             state = 1;
             return true;
         }
         if (snakehead::exit_with(with_1)) {
             state = -1;
-            return false;
+            return snakehead::raised_out(this);
         }
     }
     state = -1;
     return false;
+}
+
+// next() without the running link: for a loop over the generator call, which nothing else holds.
+SNK_ALWAYS_INLINE bool numbers::__snk_next(snakehead::Int& out)
+{
+    if (!snakehead::resume()) {
+        if (state != snakehead::running_state)
+            state = -1;
+        return false;
+    }
+    snakehead::activation depth_;
+    snakehead::resuming(this);
+    return snakehead::suspending(this, __snk_step(out));
+}
+
+// The next value into `out`, or false when the generator is finished.
+bool numbers::next(snakehead::Int& out)
+{
+    snakehead::RunningLink running_;
+    snakehead::link_running(this, running_);
+    const bool yielded_ = __snk_next(out);
+    snakehead::unlink_running(running_);
+    return yielded_;
+}
+
+// Lets go of the exceptions it kept, when it has finished.
+void numbers::__snk_release()
+{
+    this->exc_ = nullptr;
+    hexc_1 = nullptr;
 }
 
 void numbers::trace_fields(snakehead::Tracer& t) const
@@ -169,6 +195,7 @@ void numbers::trace_fields(snakehead::Tracer& t) const
     snakehead::trace(t, this->manager_1);
     snakehead::trace(t, this->with_1);
     snakehead::trace(t, this->tstate_1);
+    snakehead::trace(t, this->hexc_1);
 }
 
 const snakehead::GcType numbers::gc_type{sizeof(numbers), &snakehead::trace_object<numbers>,
@@ -230,7 +257,7 @@ void main()
     snakehead::try_(
         [&] {
             SNK_FRAME(void);
-            while (numbers_1->next(n)) {
+            while (numbers_1->__snk_next(n)) {
                 snakehead::print(n);
             }
             SNK_CHECK(53);

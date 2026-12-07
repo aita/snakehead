@@ -54,11 +54,15 @@ struct walk_group;
 struct pong final : snakehead::Generator<snakehead::Int, snakehead::NoneType, snakehead::NoneType> {
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
+    static constexpr bool handles_exc = false;
+    static constexpr bool holds_exc = false;
     snakehead::Int n;
     ::generators_mutual::ping* inner_1 = nullptr;
 
     explicit pong(snakehead::Int n);
 
+    bool __snk_step(snakehead::Int& out);
+    bool __snk_next(snakehead::Int& out);
     bool next(snakehead::Int& out) override;
     void trace_fields(snakehead::Tracer& t) const;
 };
@@ -68,13 +72,20 @@ struct pong final : snakehead::Generator<snakehead::Int, snakehead::NoneType, sn
 struct ping final : snakehead::Generator<snakehead::Int, snakehead::NoneType, snakehead::NoneType> {
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
+    static constexpr bool handles_exc = false;
+    static constexpr bool holds_exc = false;
     snakehead::Int n;
     ::generators_mutual::pong* inner_1 = nullptr;
 
     explicit ping(snakehead::Int n);
 
+    // The machine: runs to the next yield (true) or to the end (false).
+    bool __snk_step(snakehead::Int& out);
+
+    // next() without the running link: for a loop over the generator call, which nothing else holds.
+    SNK_ALWAYS_INLINE bool __snk_next(snakehead::Int& out);
+
     // The next value into `out`, or false when the generator is finished.
-    // It is marked finished while it runs: an error leaves it so.
     bool next(snakehead::Int& out) override;
 
     void trace_fields(snakehead::Tracer& t) const;
@@ -85,6 +96,8 @@ struct ping final : snakehead::Generator<snakehead::Int, snakehead::NoneType, sn
 struct walk_item final : snakehead::Generator<snakehead::str, snakehead::NoneType, snakehead::NoneType> {
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
+    static constexpr bool handles_exc = false;
+    static constexpr bool holds_exc = false;
     Item* it = nullptr;
     snakehead::Int depth;
     Group* g = nullptr;
@@ -94,6 +107,8 @@ struct walk_item final : snakehead::Generator<snakehead::str, snakehead::NoneTyp
 
     walk_item(Item* it, snakehead::Int depth);
 
+    bool __snk_step(snakehead::str& out);
+    bool __snk_next(snakehead::str& out);
     bool next(snakehead::str& out) override;
     void trace_fields(snakehead::Tracer& t) const;
 };
@@ -103,6 +118,8 @@ struct walk_item final : snakehead::Generator<snakehead::str, snakehead::NoneTyp
 struct walk_group final : snakehead::Generator<snakehead::str, snakehead::NoneType, snakehead::NoneType> {
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
+    static constexpr bool handles_exc = true;
+    static constexpr bool holds_exc = true;
     Group* g = nullptr;
     snakehead::Int depth;
     Item* it = nullptr;
@@ -110,24 +127,35 @@ struct walk_group final : snakehead::Generator<snakehead::str, snakehead::NoneTy
     snakehead::list<Item*> it_seq_1;
     snakehead::iterator_of<snakehead::list<Item*>> it_it_1;
     int tstate_1 = 0;
+    snakehead::BaseException* hexc_1 = nullptr;
     snakehead::BaseException* held_1 = nullptr;
+    snakehead::BaseException* fprev_1 = nullptr;
     ::generators_mutual::walk_item* walk_item_1 = nullptr;
     int tstate_2 = 0;
+    snakehead::BaseException* hexc_2 = nullptr;
 
     walk_group(Group* g, snakehead::Int depth);
 
     // L31: try (finally): the body, to its next yield (false when it ends)
     bool body_1(snakehead::str& out);
 
-    // L31: finally: (when a jump unwinds the try)
+    // L31: finally: (when an error that stays a fault unwinds the try)
     void finally_1();
 
     // L34: for: the body, to its next yield (false when it ends)
     bool body_2(snakehead::str& out);
 
+    // The machine: runs to the next yield (true) or to the end (false).
+    bool __snk_step(snakehead::str& out);
+
+    // next() without the running link: for a loop over the generator call, which nothing else holds.
+    SNK_ALWAYS_INLINE bool __snk_next(snakehead::str& out);
+
     // The next value into `out`, or false when the generator is finished.
-    // It is marked finished while it runs: an error leaves it so.
     bool next(snakehead::str& out) override;
+
+    // Lets go of the exceptions it kept, when it has finished.
+    void __snk_release();
 
     void trace_fields(snakehead::Tracer& t) const;
 };

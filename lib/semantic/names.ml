@@ -64,7 +64,9 @@ let member_stems =
     "post_init"; "keys"; "self";
     (* the locals a frame of the test macros declares: fn_, snk_ret_, snk_fn_, depth_, and
        snk_onward_ (a method the runtime calls) *)
-    "fn"; "snk_ret"; "snk_fn"; "depth"; "snk_onward" ]
+    "fn"; "snk_ret"; "snk_fn"; "depth"; "snk_onward";
+    (* a generator's members of the runtime's base (generators.hpp): exc_, caller_exc_ *)
+    "exc"; "caller_exc" ]
 
 (* The C++ name of a Python name, one to one. Most names keep their spelling; a keyword
    takes a trailing underscore (type -> type_); a reserved name moves its leading underscores

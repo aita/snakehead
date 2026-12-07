@@ -126,18 +126,14 @@ const snakehead::Descriptor Player::descriptor{"Player", &Mover::descriptor, &Pl
 
 Entity_parts::Entity_parts(Entity* self) : self(self) {}
 
-// The next value into `out`, or false when the generator is finished.
-// It is marked finished while it runs: an error leaves it so.
-bool Entity_parts::next(snakehead::str& out)
+// The machine: runs to the next yield (true) or to the end (false).
+bool Entity_parts::__snk_step(snakehead::str& out)
 {
-    if (!snakehead::resume()) {
-        state = -1;
-        return false;
-    }
-    snakehead::activation depth_;
     const int __snk_resume = state;
-    state = -1;
+    state = snakehead::running_state;
     switch (__snk_resume) {
+    case snakehead::running_state:
+        return snakehead::detail::already_running();
     case 0:
         // L28: yield "base"
         out = "base";
@@ -146,11 +142,34 @@ bool Entity_parts::next(snakehead::str& out)
     case 1:;
         if (snakehead::raised()) {
             state = -1;
-            return false;
+            return snakehead::raised_out(this);
         }
     }
     state = -1;
     return false;
+}
+
+// next() without the running link: for a loop over the generator call, which nothing else holds.
+SNK_ALWAYS_INLINE bool Entity_parts::__snk_next(snakehead::str& out)
+{
+    if (!snakehead::resume()) {
+        if (state != snakehead::running_state)
+            state = -1;
+        return false;
+    }
+    snakehead::activation depth_;
+    snakehead::resuming(this);
+    return snakehead::suspending(this, __snk_step(out));
+}
+
+// The next value into `out`, or false when the generator is finished.
+bool Entity_parts::next(snakehead::str& out)
+{
+    snakehead::RunningLink running_;
+    snakehead::link_running(this, running_);
+    const bool yielded_ = __snk_next(out);
+    snakehead::unlink_running(running_);
+    return yielded_;
 }
 
 void Entity_parts::trace_fields(snakehead::Tracer& t) const
@@ -169,18 +188,14 @@ const snakehead::Descriptor Entity_parts::descriptor{"Entity_parts", nullptr,
 
 Mover_parts::Mover_parts(Mover* self) : self(self) {}
 
-// The next value into `out`, or false when the generator is finished.
-// It is marked finished while it runs: an error leaves it so.
-bool Mover_parts::next(snakehead::str& out)
+// The machine: runs to the next yield (true) or to the end (false).
+bool Mover_parts::__snk_step(snakehead::str& out)
 {
-    if (!snakehead::resume()) {
-        state = -1;
-        return false;
-    }
-    snakehead::activation depth_;
     const int __snk_resume = state;
-    state = -1;
+    state = snakehead::running_state;
     switch (__snk_resume) {
+    case snakehead::running_state:
+        return snakehead::detail::already_running();
     case 0:
         // L45: yield from super().parts()
         inner_1 = self->Entity::parts();
@@ -191,7 +206,7 @@ bool Mover_parts::next(snakehead::str& out)
         }
         if (snakehead::raised()) {
             state = -1;
-            return false;
+            return snakehead::raised_out(this);
         }
         // L46: yield "mover"
         out = "mover";
@@ -200,11 +215,34 @@ bool Mover_parts::next(snakehead::str& out)
     case 2:;
         if (snakehead::raised()) {
             state = -1;
-            return false;
+            return snakehead::raised_out(this);
         }
     }
     state = -1;
     return false;
+}
+
+// next() without the running link: for a loop over the generator call, which nothing else holds.
+SNK_ALWAYS_INLINE bool Mover_parts::__snk_next(snakehead::str& out)
+{
+    if (!snakehead::resume()) {
+        if (state != snakehead::running_state)
+            state = -1;
+        return false;
+    }
+    snakehead::activation depth_;
+    snakehead::resuming(this);
+    return snakehead::suspending(this, __snk_step(out));
+}
+
+// The next value into `out`, or false when the generator is finished.
+bool Mover_parts::next(snakehead::str& out)
+{
+    snakehead::RunningLink running_;
+    snakehead::link_running(this, running_);
+    const bool yielded_ = __snk_next(out);
+    snakehead::unlink_running(running_);
+    return yielded_;
 }
 
 void Mover_parts::trace_fields(snakehead::Tracer& t) const
@@ -359,7 +397,7 @@ void main()
     snakehead::try_(
         [&] {
             SNK_FRAME(void);
-            while (Mover_parts_1->next(part)) {
+            while (Mover_parts_1->__snk_next(part)) {
                 snakehead::print(part);
             }
             SNK_CHECK(75);

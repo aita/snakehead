@@ -1,0 +1,79 @@
+snakehead-sourcemap 1
+file generator_stop_iteration.cppm generator_stop_iteration.py
+24 8 class Counter:
+41 24 def through_a_call() -> Iterator[int]:
+66 30 def explicit() -> Iterator[int]:
+88 35 def thrown() -> Generator[int, None, None]:
+110 40 def kept() -> Iterator[int]:
+135 51 def counting(c: Counter) -> Iterator[int]:
+file generator_stop_iteration.impl.cpp generator_stop_iteration.py
+22 9 def __init__(self, n: int) -> None:
+27 10 self.i = 0
+28 11 self.n = n
+32 13 def step(self) -> int:
+37 14 if self.i >= self.n:
+39 15 raise StopIteration
+41 16 self.i += 1
+42 17 return self.i
+69 25 it = iter([1])
+71 26 yield helper(it)
+85 27 yield helper(it)
+154 31 yield 1
+163 32 raise StopIteration("explicit")
+217 36 yield 1
+226 37 yield 2
+284 41 it = iter([5])
+285 42 while True:
+286 43 try:
+288 44 v = next(it)
+293 46 print("kept caught it")
+294 47 return
+296 43 try:
+305 48 yield v
+367 52 while True:
+368 53 try:
+370 54 v = c.step()
+375 56 return
+377 53 try:
+386 57 yield v
+438 20 def helper(it: Iterator[int]) -> int:
+444 21 return next(it)
+450 60 def main() -> None:
+457 61 try:
+460 62 for x in through_a_call():
+462 63 print(x)
+464 62 for x in through_a_call():
+467 65 print("RuntimeError:", e, "| cause", type(e.__cause__).__name__, "| context",
+473 61 try:
+474 68 try:
+477 69 for x in explicit():
+479 70 print(x)
+481 69 for x in explicit():
+484 72 print("RuntimeError:", e, "| cause", repr(e.__cause__))
+487 68 try:
+488 74 t = thrown()
+490 75 print(next(t))
+493 76 try:
+496 77 t.throw(StopIteration("in"))
+501 79 print("RuntimeError:", e, "| cause", repr(e.__cause__))
+504 76 try:
+505 80 try:
+508 81 next(t)
+512 83 print("thrown is finished")
+514 80 try:
+515 85 for x in kept():
+517 86 print(x)
+519 85 for x in kept():
+520 88 c = Counter(2)
+523 89 print(c.step(), c.step())
+528 90 try:
+531 91 c.step()
+535 93 print("the counter is done")
+537 90 try:
+539 94 print(list(counting(Counter(3))))
+550 96 it = iter([1])
+551 97 next(it)
+553 98 try:
+556 99 next(it)
+560 101 print("StopIteration", repr(s))
+562 98 try:

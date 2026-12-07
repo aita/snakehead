@@ -9,6 +9,6 @@ mixed: not realtime: line 42 is a generator, whose call allocates its frame
 maybe: not realtime: line 48 is a generator, whose call allocates its frame
 stubborn: not realtime: line 53 is a generator, whose call allocates its frame
 wrapper: not realtime: line 61 is a generator, whose call allocates its frame
-greeter: not realtime: line 65 is a generator, whose call allocates its frame
-dog_greeter: not realtime: line 71 is a generator, whose call allocates its frame
-main: may raise StopIteration, TypeError, RuntimeError; not realtime: line 77 creates a generator, which allocates its frame
+greeter: may raise TypeError; not realtime: line 65 is a generator, whose call allocates its frame
+dog_greeter: may raise TypeError; not realtime: line 73 is a generator, whose call allocates its frame
+main: may raise ValueError, StopIteration, TypeError, RuntimeError; not realtime: line 79 creates a generator, which allocates its frame

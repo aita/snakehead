@@ -7,50 +7,119 @@ SNAKEHEAD_EXPORT namespace snakehead {
 
 // -- generators and coroutines (SPEC.md 7.4, 9.4 C6) --------------------------------------
 
-// A generator: a heap object whose next(out) runs it to its next yield (true, the value in
-// out) or to its end (false: finished, or an exception pending). `state` says where it
-// resumes: 0 before it started, -1 when it has finished (also while it runs, so that a
-// fault leaves it finished). Generated generators derive from Generator<Y, S, R> and are
-// final, so a loop over one calls its next() directly.
-template <class Y>
-struct Iterator : Object {
+// The part of every iterator that is not typed. `state` says where a generator resumes: 0
+// before it started, -1 when it has finished, running_state while its next() runs (a resumption
+// then raises ValueError, "generator already executing"). The built-in iterators use 0, 1 and
+// -1 (builtins.hpp).
+struct IteratorBase : Object {
     int state = 0;
+};
+
+inline constexpr int running_state = -2;
+
+// A generator's next() under way: a link in its frame, in the thread's list of running generators
+// (Context::running, innermost first). A jump to a recovery record finishes the generators it
+// leaves (errors.cpp, finish_running), as an exception leaving them does; their frames are still
+// there when it walks the list, before the longjmp.
+struct RunningLink {
+    IteratorBase* generator;
+    RunningLink* outer;
+};
+
+// A generator: a heap object whose next(out) runs it to its next yield (true, the value in
+// out) or to its end (false: finished, or an exception pending). Generated generators derive
+// from Generator<Y, S, R> and are final, so a loop over one calls its next() directly.
+template <class Y>
+struct Iterator : IteratorBase {
     virtual bool next(Y& out) = 0;
 };
 
-// What a yield resumed by next() (nothing sent) takes: None where the send type has it (a
-// union with None, `int | None`, whose default would be its first member), otherwise the
-// type's zero value (the annotation excludes the None CPython would give).
-template <class S>
-struct NothingSent {
-    static S get() { return S{}; }
-};
-
+namespace detail {
+template <class T>
+inline constexpr bool is_variant_v = false;
 template <class... Ts>
-struct NothingSent<std::variant<Ts...>> {
-    static std::variant<Ts...> get()
-    {
-        if constexpr ((std::is_same_v<Ts, std::monostate> || ...))
-            return std::variant<Ts...>{std::in_place_type<std::monostate>};
-        else
-            return std::variant<Ts...>{};
-    }
-};
+inline constexpr bool is_variant_v<std::variant<Ts...>> = true;
 
+// S | None as the compiler spells it (Cnames.cty of the union): S itself where it holds None
+// already (a pointer, a union with None, None), otherwise a std::variant with std::monostate last.
 template <class S>
-S nothing_sent() { return NothingSent<S>::get(); }
+struct SentSlot {
+    using type = std::variant<S, std::monostate>;
+};
+template <>
+struct SentSlot<NoneType> {
+    using type = NoneType;
+};
+template <class T>
+struct SentSlot<T*> {
+    using type = T*;
+};
+template <class... Ts>
+struct SentSlot<std::variant<Ts...>> {
+    using type = std::conditional_t<(std::is_same_v<Ts, std::monostate> || ...), std::variant<Ts...>,
+                                    std::variant<Ts..., std::monostate>>;
+};
+}  // namespace detail
 
-// A generator's send type S (what g.send(v) passes to the yield it resumes, in `sent`) and
-// return type R (the value of its return, in `returned`, for `yield from` and `await`).
+// What `x = yield v` takes for a generator of send type S: S | None (SPEC.md 7.4), None when
+// next() resumed it.
+template <class S>
+using sent_slot_t = typename detail::SentSlot<S>::type;
+
+// None as a value of T (a type that holds it: NoneType, a pointer, a union with None).
+template <class T>
+T none_value()
+{
+    if constexpr (std::is_same_v<T, NoneType>)
+        return T{};
+    else if constexpr (std::is_pointer_v<T>)
+        return nullptr;
+    else
+        return T{std::in_place_type<std::monostate>};
+}
+
+// A value of one of those types as another: what send() passed (an S) into the slot, the slot
+// into a local of the compiler's `S | None` (the same type but for a generic generator's).
+template <class To, class From>
+To slot_as(const From& v)
+{
+    if constexpr (std::is_same_v<To, From>) {
+        return v;
+    } else if constexpr (detail::is_variant_v<From>) {
+        return std::visit([](const auto& x) -> To {
+            using X = std::decay_t<decltype(x)>;
+            if constexpr (std::is_same_v<X, std::monostate>)
+                return none_value<To>();
+            else
+                return slot_as<To>(x);
+        }, v);
+    } else if constexpr (std::is_pointer_v<From> && detail::is_variant_v<To>) {
+        if (v == nullptr)
+            return none_value<To>();
+        return To{v};
+    } else {
+        return To{v};
+    }
+}
+
+// A generator's send type S (what g.send(v) passes to the yield it resumes, in `sent`, which
+// holds S | None) and return type R (the value of its return, in `returned`, for `yield from`
+// and `await`). exc_ is the exception it handles (CPython's gi_exc_state), kept across its
+// suspensions: an except clause or a finally of its own that runs with an exception sets it,
+// and each resumption makes it the one being handled (`handling`) while the generator runs;
+// caller_exc_ is its caller's, which shows through where the generator handles none.
 template <class Y, class S = NoneType, class R = NoneType>
 struct Generator : Iterator<Y> {
-    S sent = nothing_sent<S>();
+    sent_slot_t<S> sent = none_value<sent_slot_t<S>>();
     R returned{};
+    BaseException* exc_ = nullptr;
+    BaseException* caller_exc_ = nullptr;   // (while it runs; the caller keeps it alive)
 
     void trace_fields(Tracer& t) const
     {
         trace(t, sent);
         trace(t, returned);
+        t.mark(exc_);
     }
 };
 
@@ -76,6 +145,157 @@ template <class C>
 using iterator_of = decltype(std::declval<C&>().begin());
 
 namespace detail {
+SNAKEHEAD_RAISES SNAKEHEAD_COLD void already_executing();   // ValueError: generator already executing
+// The machine's `case running_state:` (a generator resumed while it runs): ValueError, false.
+SNAKEHEAD_RAISES SNAKEHEAD_COLD inline bool already_running()
+{
+    already_executing();
+    return false;
+}
+// PEP 479: the StopIteration pending where a generator's body ended becomes RuntimeError
+// ("generator raised StopIteration", "coroutine ..."), with it as cause and context.
+SNAKEHEAD_COLD void stop_iteration_left(bool coroutine);
+}  // namespace detail
+
+// A generator's resumption. next() (virtual: a generator held as a value, which code it runs may
+// resume again, or which an error may leave and a later next() find) links itself as the running
+// generator and calls __snk_next(), which a loop over a generator call calls directly (nothing
+// else holds that generator: nothing can resume it while it runs, or after an error left it), so
+// that the loop keeps its shape when inlined (0.4 ns a resumption against 2.7 with the link):
+//
+//     bool next(T& out) override {
+//         snakehead::RunningLink running_;
+//         snakehead::link_running(this, running_);
+//         const bool yielded = __snk_next(out);
+//         snakehead::unlink_running(running_);
+//         return yielded;
+//     }
+//     bool __snk_next(T& out) {
+//         (the depth count)
+//         snakehead::resuming(this);
+//         return snakehead::suspending(this, __snk_step(out));
+//     }
+//
+// A generator already running is found by its machine (`case snakehead::running_state:`, which
+// raises ValueError). A StopIteration leaving the body becomes RuntimeError where the machine
+// leaves with an exception (raised_out), not here.
+template <class G>
+SNAKEHEAD_INLINE void link_running(G* g, RunningLink& link)
+{
+    Context& c = ctx();
+    link.generator = g;
+    link.outer = c.running;
+    c.running = &link;
+}
+SNAKEHEAD_INLINE void unlink_running(const RunningLink& link) { ctx().running = link.outer; }
+
+// The start of the resumption proper: the exception the generator handles is the one being
+// handled. G::handles_exc (the compiler's): an except clause or a finally is code of its machine,
+// the only code that sets exc_; without one, the generator handles nothing of its own and nothing
+// is swapped.
+template <class G>
+SNAKEHEAD_INLINE void resuming([[maybe_unused]] G* g)
+{
+    if constexpr (G::handles_exc) {
+        Context& c = ctx();
+        if (g->state != running_state) {
+            g->caller_exc_ = c.handling;
+            if (g->exc_ != nullptr)
+                c.handling = g->exc_;
+        }
+    }
+}
+
+// Its end: at a yield (true) or at the body's end (false). The caller's handled exception comes
+// back; nothing may be pending at a suspension (debug builds check it). A generator that has
+// finished lets go of the exceptions it kept (G::holds_exc, its __snk_release()), as CPython
+// clears a finished frame.
+template <class G>
+SNAKEHEAD_INLINE bool suspending([[maybe_unused]] G* g, bool yielded)
+{
+    if constexpr (G::handles_exc) {
+        if (g->state != running_state)   // (running_state: it was running, this resumption did nothing)
+            ctx().handling = g->caller_exc_;
+    }
+    if constexpr (G::holds_exc) {
+        if (!yielded && g->state != running_state)
+            g->__snk_release();
+    }
+    if (yielded)
+        expect_clear("at a suspension");
+    return yielded;
+}
+
+// The machine leaving with an exception pending (`state = -1; return snakehead::raised_out(this);`):
+// a StopIteration becomes RuntimeError (PEP 479), with it as cause and context. False.
+template <class G>
+SNAKEHEAD_COLD bool raised_out(G*)
+{
+    detail::stop_iteration_left(std::is_base_of_v<Iterator<Awaitable*>, G>);
+    return false;
+}
+
+// An except clause of the generator's machine (a try with a yield) takes e: e is what it handles,
+// until generator_unhandle(g, prev) when the clause ends (prev: what it handled before). A finally
+// with a yield, run with an exception held, does the same (e null: none held, nothing changes).
+template <class G>
+SNAKEHEAD_INLINE void generator_handle(G* g, BaseException* e, BaseException*& prev)
+{
+    prev = g->exc_;
+    if (e != nullptr) {
+        g->exc_ = e;
+        ctx().handling = e;
+    }
+}
+template <class G>
+SNAKEHEAD_INLINE void generator_unhandle(G* g, BaseException* prev)
+{
+    g->exc_ = prev;
+    ctx().handling = prev != nullptr ? prev : g->caller_exc_;
+}
+
+// One step of a region of a generator (a try, a with, or a for loop over a generator that closes,
+// with a yield in its body): body() runs the region's body to its next yield and returns true
+// there, or false when the body ended (normally, by return, break or continue, or with an
+// exception pending, which the generator acts on after this: its except clauses, its finally,
+// which may suspend at a yield with the exception held, __exit__, the inner generator's close()).
+// An operation's error, which the runtime still raises by a jump (COMPILER.md "Exceptions",
+// question 1), lands here and is pending as any exception: the body's machine starts again the
+// next time (tstate 0), and the generator handles what it handled when the region began. An error
+// that stays a fault (an int's overflow, a MemoryError with no object) runs cleanup() here, where
+// a yield does not suspend, and goes on outward, as before C3.
+//
+// hexc is the region's field holding what the generator handled when the region began (tstate 0):
+// when the body ends, by an exception too, the except clauses inside it have ended, and that is
+// what it handles again.
+template <class G, class Body, class Cleanup>
+SNAKEHEAD_NOINLINE bool region_step(G* g, int& tstate, BaseException*& hexc, Body&& body, Cleanup&& cleanup)
+{
+    if constexpr (G::handles_exc) {
+        if (tstate == 0)
+            hexc = g->exc_;
+    }
+    Recovery r;
+    if (setjmp(r.jump) != 0) {
+        tstate = 0;
+        if constexpr (G::handles_exc)
+            generator_unhandle(g, hexc);
+        if (detail::fault_to_pending())
+            return false;
+        detail::cleanup_on_the_way(cleanup);
+    }
+    r.role = RecoveryRole::handler;
+    push_recovery(&r);
+    const bool yielded = body();
+    pop_recovery(&r);
+    if constexpr (G::handles_exc) {
+        if (!yielded)
+            generator_unhandle(g, hexc);
+    }
+    return yielded;
+}
+
+namespace detail {
 
 // close() left an exception (e), or the generator yielded instead of finishing (e null):
 // reported as CPython reports an exception in a dropped generator's close(), then dropped.
@@ -89,10 +309,12 @@ SNAKEHEAD_COLD void close_ignored(const char* generator, BaseException* e);
 // calls run. An exception they leave, or a yield instead of finishing, is reported as
 // "Exception ignored" and dropped, as CPython does; an exception pending when the loop was
 // left stays pending. A generator that has not started, or has finished, is only marked
-// finished.
+// finished; one that is running (a loop over it inside itself) is left alone.
 template <class Y>
 void close_generator(Iterator<Y>* g)
 {
+    if (g->state == running_state)
+        return;
     if (g->state <= 0) {
         g->state = -1;
         return;
@@ -113,22 +335,26 @@ void close_generator(Iterator<Y>* g)
 
 // g.close() called by the script: GeneratorExit where the generator is suspended, as above,
 // but an exception its cleanups leave is pending afterwards (close() raises it), and a yield
-// instead of finishing is CPython's RuntimeError, a fault here (no user exception names it).
+// instead of finishing is CPython's RuntimeError("generator ignored GeneratorExit"), the
+// generator suspended at that yield, as in CPython. A running generator: ValueError.
 template <class Y>
 void close_by_hand(Iterator<Y>* g)
 {
+    if (g->state == running_state) {
+        detail::already_executing();
+        return;
+    }
     if (g->state <= 0) {
         g->state = -1;
         return;
     }
     raise(make<GeneratorExit>());
     Y out{};
-    const bool yielded = g->next(out);
-    g->state = -1;
-    if (yielded) {
-        ctx().raised = nullptr;
-        fault(FaultKind::RuntimeError, "generator ignored GeneratorExit");
+    if (g->next(out)) {
+        raise_text<RuntimeError>("generator ignored GeneratorExit");
+        return;
     }
+    g->state = -1;
     if (raised_is<GeneratorExit>())
         ctx().raised = nullptr;
 }
@@ -144,13 +370,6 @@ Y next_or_stop(Iterator<Y>* g)
         raise(make<StopIteration>());
     return out;
 }
-
-namespace detail {
-template <class T>
-inline constexpr bool is_variant_v = false;
-template <class... Ts>
-inline constexpr bool is_variant_v<std::variant<Ts...>> = true;
-}  // namespace detail
 
 // next(g, default): the next value, or the default when the generator has finished. A
 // default of another type comes as the union of the two (`int | None`), which is returned.
@@ -168,13 +387,18 @@ std::conditional_t<detail::is_variant_v<D> && !std::is_same_v<D, Y>, D, Y> next_
 namespace detail {
 
 template <class T>
+inline constexpr bool holds_none_v = false;
+template <class... Ts>
+inline constexpr bool holds_none_v<std::variant<Ts...>> = (std::is_same_v<Ts, std::monostate> || ...);
+
+template <class T>
 bool is_none_value(const T& v)
 {
     if constexpr (std::is_same_v<T, NoneType>)
         return true;
     else if constexpr (std::is_pointer_v<T>)
         return v == nullptr;
-    else if constexpr (requires { std::holds_alternative<std::monostate>(v); })
+    else if constexpr (holds_none_v<T>)
         return std::holds_alternative<std::monostate>(v);
     else
         return false;
@@ -183,31 +407,48 @@ bool is_none_value(const T& v)
 }  // namespace detail
 
 // g.send(v): v becomes the value of the yield the generator is suspended at, and it runs to
-// its next yield. A generator that has not started takes only None (CPython's TypeError, a
-// fault here).
+// its next yield. A generator that has not started takes only None (CPython's TypeError); a
+// running one raises ValueError.
 template <class Y, class S, class R>
 Y send(Generator<Y, S, R>* g, const std::type_identity_t<S>& v)
 {
-    if (g->state == 0 && !detail::is_none_value(v))
-        fault(FaultKind::TypeError, "can't send non-None value to a just-started generator");
-    g->sent = v;
+    if (g->state == running_state) [[unlikely]] {
+        detail::already_executing();
+        return Y{};
+    }
+    if (g->state == 0 && !detail::is_none_value(v)) [[unlikely]] {
+        raise_text<TypeError>("can't send non-None value to a just-started generator");
+        return Y{};
+    }
+    g->sent = slot_as<sent_slot_t<S>>(v);
     return next_or_stop<Y>(g);
 }
 
 // g.throw(e): e is raised where the generator is suspended, and it runs on from there: the
 // value it yields next, or StopIteration if it finishes, or e (or what its handlers raise)
 // pending. A generator that has not started finishes at once, and e is pending; so for one
-// that has finished.
-template <class Y>
-Y throw_into(Iterator<Y>* g, BaseException* e)
+// that has finished. A running one raises ValueError.
+template <class Y, class S, class R>
+Y throw_into(Generator<Y, S, R>* g, BaseException* e)
 {
     Y out{};
-    if (g->state <= 0) {
-        g->state = -1;
-        raise(e);
+    if (g->state == running_state) {
+        detail::already_executing();
         return out;
     }
+    // e's context is what the generator handles where it is suspended, never the caller's
+    // (CPython's _PyErr_ChainStackItem): none before it starts or after it finished, or where
+    // it handles nothing (e keeps a context it has); raise's rules otherwise (none when e is it,
+    // a link back to e cut)
+    Context& c = ctx();
+    BaseException* const caller = c.handling;
+    c.handling = g->state > 0 ? g->exc_ : nullptr;
     raise(e);
+    c.handling = caller;
+    if (g->state <= 0) {
+        g->state = -1;
+        return out;
+    }
     if (g->next(out))
         return out;
     if (!raised())

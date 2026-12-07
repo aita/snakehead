@@ -10,7 +10,7 @@ Mover.__str__: not realtime: line 42 calls Entity.__str__, which allocates a str
 Mover.parts: not realtime: line 44 creates a generator, which allocates its frame
 Player.update: not realtime: line 51 calls Mover.update, which calls Entity.update, which allocates a str (line 14)
 Player.describe: not realtime: line 57 calls Entity.describe, which allocates a str (line 18)
-Player.lines: not realtime: line 62 allocates a list
-main: not realtime: line 68 allocates a Player object (it escapes: passed to Player.lines, which keeps it at line 68)
+Player.lines: may raise ValueError; not realtime: line 62 allocates a list
+main: may raise ValueError; not realtime: line 68 allocates a Player object (it escapes: passed to Player.lines, which keeps it at line 68)
 Entity_parts: not realtime: line 27 is a generator, whose call allocates its frame
-Mover_parts: not realtime: line 44 is a generator, whose call allocates its frame
+Mover_parts: may raise ValueError; not realtime: line 44 is a generator, whose call allocates its frame

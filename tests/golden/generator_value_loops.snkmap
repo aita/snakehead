@@ -3,44 +3,44 @@ file generator_value_loops.cppm generator_value_loops.py
 25 7 class Shape:
 35 15 class Square(Shape):
 46 24 def count(n: int) -> Generator[int, None, None]:
-63 29 def doubled(src: Iterator[int]) -> Iterator[int]:
-85 37 def all_corners(shapes: list[Shape]) -> Iterator[int]:
-111 8 def corners(self) -> Iterator[int]:
-135 16 def corners(self) -> Iterator[int]:
+70 29 def doubled(src: Iterator[int]) -> Iterator[int]:
+103 37 def all_corners(shapes: list[Shape]) -> Iterator[int]:
+140 8 def corners(self) -> Iterator[int]:
+176 16 def corners(self) -> Iterator[int]:
 file generator_value_loops.impl.cpp generator_value_loops.py
-58 25 for i in range(n):
-60 26 yield i
-96 31 yield x * 2
-104 32 if x == 1:
-105 33 break
-131 30 for x in src:
-142 34 yield -1
-179 40 yield c + 1
-187 41 if c == 90:
-188 42 break
-213 38 for sh in shapes:
-219 39 for c in sh.corners():
-270 10 yield 0
-286 12 print("shape done")
-304 9 try:
-342 18 for i in range(4):
-344 19 yield i * 90
-361 21 print("square done")
-379 17 try:
-412 8 def corners(self) -> Iterator[int]:
-421 16 def corners(self) -> Iterator[int]:
-430 45 def main() -> None:
-435 46 src = count(4)
-437 47 for v in doubled(src):
-442 48 print("doubled", v)
-449 47 for v in doubled(src):
-451 49 print("left", next(src))
-454 50 shapes: list[Shape] = [Shape(), Square()]
-456 51 for c in all_corners(shapes):
-461 52 print("all", c)
-468 51 for c in all_corners(shapes):
-469 53 for c in all_corners(shapes):
-474 54 print("first", c)
-475 55 break
-482 53 for c in all_corners(shapes):
-483 56 print("end")
+54 25 for i in range(n):
+56 26 yield i
+115 31 yield x * 2
+123 32 if x == 1:
+124 33 break
+146 30 for x in src:
+157 34 yield -1
+225 40 yield c + 1
+233 41 if c == 90:
+234 42 break
+255 38 for sh in shapes:
+261 39 for c in sh.corners():
+343 10 yield 0
+359 12 print("shape done")
+373 9 try:
+448 18 for i in range(4):
+450 19 yield i * 90
+467 21 print("square done")
+481 17 try:
+551 8 def corners(self) -> Iterator[int]:
+560 16 def corners(self) -> Iterator[int]:
+569 45 def main() -> None:
+574 46 src = count(4)
+576 47 for v in doubled(src):
+581 48 print("doubled", v)
+588 47 for v in doubled(src):
+590 49 print("left", next(src))
+593 50 shapes: list[Shape] = [Shape(), Square()]
+595 51 for c in all_corners(shapes):
+600 52 print("all", c)
+607 51 for c in all_corners(shapes):
+608 53 for c in all_corners(shapes):
+613 54 print("first", c)
+614 55 break
+621 53 for c in all_corners(shapes):
+622 56 print("end")

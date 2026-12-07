@@ -4,6 +4,6 @@ Manager.__exit__: not realtime: line 20 allocates a str
 Quiet.__enter__: realtime
 Quiet.__exit__: realtime
 numbers: not realtime: line 35 is a generator, whose call allocates its frame
-main: may raise KeyError, StopIteration, RuntimeError; not realtime: line 42 allocates a Manager object (it escapes: kept by its __enter__ or __exit__ at line 42)
-$init: may raise KeyError, StopIteration, RuntimeError; not realtime: line 60 calls main, which allocates a Manager object (it escapes: kept by its __enter__ or __exit__ at line 42) (line 42)
-$start: may raise KeyError, StopIteration, RuntimeError; not realtime: line 60 calls $init, which calls main, which allocates a Manager object (it escapes: kept by its __enter__ or __exit__ at line 42) (line 42)
+main: may raise KeyError, StopIteration, ValueError, RuntimeError; not realtime: line 42 allocates a Manager object (it escapes: kept by its __enter__ or __exit__ at line 42)
+$init: may raise KeyError, StopIteration, ValueError, RuntimeError; not realtime: line 60 calls main, which allocates a Manager object (it escapes: kept by its __enter__ or __exit__ at line 42) (line 42)
+$start: may raise KeyError, StopIteration, ValueError, RuntimeError; not realtime: line 60 calls $init, which calls main, which allocates a Manager object (it escapes: kept by its __enter__ or __exit__ at line 42) (line 42)

@@ -92,7 +92,7 @@ void main()
     snakehead::try_(
         [&] {
             SNK_FRAME(void);
-            while (accumulate_1->next(__snk_v_x_16_10)) {
+            while (accumulate_1->__snk_next(__snk_v_x_16_10)) {
                 __snk_comp_16_10.append(__snk_v_x_16_10);
             }
             SNK_CHECK(16);

@@ -17,6 +17,16 @@
 //     }
 #pragma once
 
+// On a function the inliner must take whatever its size: a generator's next without the running
+// link (__snk_next), called by a loop over the generator call and by its next(), so that the loop
+// keeps its shape. Clang only: GCC warns on a function not also inline (which a generated
+// function called from another module cannot be), and MSVC's __forceinline is inline.
+#if defined(__clang__)
+#define SNK_ALWAYS_INLINE [[gnu::always_inline]]
+#else
+#define SNK_ALWAYS_INLINE
+#endif
+
 // The traceback entry of this frame, at a Python line: none in a library frame (snk_fn_ null),
 // decided per function at compile time (the address of a static object is a constant, never null).
 #define SNK_HERE_(line)                                                                            \

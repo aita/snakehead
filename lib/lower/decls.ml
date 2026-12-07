@@ -309,7 +309,7 @@ let lower_generator ?(deferred = false) (m : module_) src (f : func) : C.decl li
     | TCoro t -> (elt, TNone, t)
     | _ -> (elt, TNone, TNone) in
   let base = Printf.sprintf "snakehead::Generator<%s, %s, %s>" (targ base_y) (targ base_s) (targ base_r) in
-  let shared = { regions = 0; members = []; closes; sends = base_s <> TNone; elt_ty = targ elt; send_ty = base_s } in
+  let shared = { regions = 0; members = []; closes; sends = base_s <> TNone; elt_ty = targ elt; send_ty = base_s; handles = false } in
   let g = { next_state = 0; state_var = "state"; exit_value = "-1"; top = true; shared } in
   let fx = make_fctx m src ~ret:TNone ~self_cls:None ~params:f.fsig.params ~body:f.body ~gen:(Some g) ~is_exit:false in
   let fx = { fx with tail_guard = None } in
@@ -350,9 +350,27 @@ let lower_generator ?(deferred = false) (m : module_) src (f : func) : C.decl li
                   | mem -> mem) in
   let extra_fields = List.filter (function C.MField _ -> true | _ -> false) extra in
   let extra_funcs = List.concat_map (function C.MField _ -> [] | mem -> [ C.MBlank; mem ]) extra in
+  (* what a finished generator lets go of (snakehead::suspending calls it), as CPython clears
+     a finished frame: the exception it handled, and those its regions and clauses kept *)
+  let held_excs = List.filter_map (function
+      | C.MField ("snakehead::BaseException*", n, _) -> Some n | _ -> None) extra_fields in
+  let holds_exc = shared.handles || held_excs <> [] in
+  let release = hidden_cpp "release" in
+  let release_fn =
+    if not holds_exc then []
+    else [ C.MBlank;
+           C.MFunc { C.comment = [ "Lets go of the exceptions it kept, when it has finished." ];
+                     ret = "void"; name = release; params = []; qual = ""; inits = [];
+                     body = List.map (fun n -> C.s (C.ExprS (C.Bin ("=", C.Id n, C.Id "nullptr"))))
+                         ("this->exc_" :: held_excs);
+                     fsrc = None; prefix = "" } ] in
   let pvars = List.map (fun p -> p.pvar) f.fsig.params in
   let locals = List.filter (fun v -> not (List.exists (fun (p : var) -> p.vid = v.vid) pvars)) (collect_vars [] f.body) in
   let locals = List.sort (fun (a : var) b -> compare a.vid b.vid) locals in
+  (* the variables of several except clauses spelled alike (`except KeyError as e` twice): one
+     field, as no two of them are bound at once *)
+  let locals = List.fold_left (fun acc (v : var) ->
+      if List.exists (fun (w : var) -> w.cname_ = v.cname_ && var_ty w = var_ty v) acc then acc else acc @ [ v ]) [] locals in
   let gname = func_decl_cpp f in
   (* a generic generator: a class template of its type parameters *)
   let head = template_prefix f in
@@ -379,32 +397,58 @@ let lower_generator ?(deferred = false) (m : module_) src (f : func) : C.decl li
   let ctor = { C.comment = []; ret = ""; name = gname; params = param_decls f.fsig.params;
                qual = ""; inits = List.map (fun (p : param) -> (p.pvar.cname_, C.Id p.pvar.cname_)) f.fsig.params;
                body = []; fsrc = None; prefix = (if List.length f.fsig.params = 1 then "explicit " else "") } in
-  (* a generator is finished while it runs: an error leaves it so, and close() then does
-     nothing; each resumption counts its depth (SPEC.md 4.3), by snakehead::resume(), not
-     SNK_ENTER: close() and throw() resume it with an exception pending. Past the limit it
-     is finished, as CPython's (a later next() is StopIteration), RecursionError pending *)
-  (* where next() resumes: hidden, as a local of the generator (a member) may be named resume *)
-  let resume = hidden_cpp "resume" in
+  (* each resumption counts its depth (SPEC.md 4.3), by snakehead::resume(), not SNK_ENTER:
+     close() and throw() resume it with an exception pending. Past the limit it is finished, as
+     CPython's (a later next() is StopIteration), RecursionError pending. Then
+     snakehead::resuming: the exception it handles is the one being handled, until
+     snakehead::suspending. That is next_, which a loop over a generator call calls; next()
+     (virtual) also links the generator as the running one (running_, in its frame), for an
+     error the runtime raises by a jump to finish it. A StopIteration leaving the body becomes
+     RuntimeError where the machine leaves (raised_out, exit_stmt in lctx.ml: PEP 479). The
+     machine itself is step_: while it runs the state is
+     snakehead::running_state, and a resumption then raises ValueError (its first case); it
+     leaves it at a yield's state, or -1 when it ends (an error the runtime raises by a jump
+     finishes it too: finish_running in errors.cpp). *)
+  (* where step_ resumes: hidden, as a local of the generator (a member) may be named resume *)
+  let resume = hidden_cpp "resume" and step = hidden_cpp "step" and next_ = hidden_cpp "next" in
   let start =
     (if Semantic.Effects.counts_func f then
+       (* (past the limit while it runs: left running, so that the re-entry is still ValueError) *)
        [ C.s (C.If (C.Un ("!", C.Call (C.Id "snakehead::resume", [])),
-                    [ C.s (C.ExprS (C.Bin ("=", C.Id "state", C.Id "-1"))); C.s (C.Return (Some (C.Id "false"))) ], []));
+                    [ C.s (C.Check (C.Bin ("!=", C.Id "state", C.Id "snakehead::running_state"),
+                                    C.s (C.ExprS (C.Bin ("=", C.Id "state", C.Id "-1")))));
+                      C.s (C.Return (Some (C.Id "false"))) ], []));
          C.s (C.Decl ("snakehead::activation", "depth_", C.NoInit)) ]
      else [])
-    @ [ C.s (C.Decl ("const int", resume, C.Eq (C.Id "state")));
-        C.s (C.ExprS (C.Bin ("=", C.Id "state", C.Id "-1"))) ] in
-  let next = { C.comment = [ "The next value into `out`, or false when the generator is finished.";
-                             "It is marked finished while it runs: an error leaves it so." ];
+    @ [ C.s (C.ExprS (C.Call (C.Id "snakehead::resuming", [ C.Id "this" ])));
+        C.s (C.Return (Some (C.Call (C.Id "snakehead::suspending", [ C.Id "this"; C.Call (C.Id step, [ C.Id "out" ]) ])))) ] in
+  let next_fn = { C.comment = [ "next() without the running link: for a loop over the generator call, which nothing else holds." ];
+                  ret = "bool"; name = next_; params = [ targ elt ^ "& out" ]; qual = ""; inits = [];
+                  body = start; fsrc = None; prefix = "SNK_ALWAYS_INLINE " } in
+  let next = { C.comment = [ "The next value into `out`, or false when the generator is finished." ];
                ret = "bool"; name = "next"; params = [ targ elt ^ "& out" ]; qual = " override"; inits = [];
-               body = start @ [ C.s (C.Switch (C.Id resume, C.s (C.Case "case 0:") :: body));
-                                C.s (C.ExprS (C.Bin ("=", C.Id "state", C.Id "-1")));
-                                C.s (C.Return (Some (C.Id "false"))) ];
+               body = [ C.s (C.Decl ("snakehead::RunningLink", "running_", C.NoInit));
+                        C.s (C.ExprS (C.Call (C.Id "snakehead::link_running", [ C.Id "this"; C.Id "running_" ])));
+                        C.s (C.Decl ("const bool", "yielded_", C.Eq (C.Call (C.Id next_, [ C.Id "out" ]))));
+                        C.s (C.ExprS (C.Call (C.Id "snakehead::unlink_running", [ C.Id "running_" ])));
+                        C.s (C.Return (Some (C.Id "yielded_"))) ];
                fsrc = None; prefix = "" } in
+  let step_fn = { C.comment = [ "The machine: runs to the next yield (true) or to the end (false)." ];
+                  ret = "bool"; name = step; params = [ targ elt ^ "& out" ]; qual = ""; inits = [];
+                  body = [ C.s (C.Decl ("const int", resume, C.Eq (C.Id "state")));
+                           C.s (C.ExprS (C.Bin ("=", C.Id "state", C.Id "snakehead::running_state")));
+                           C.s (C.Switch (C.Id resume,
+                                          C.s (C.Case "case snakehead::running_state:")
+                                          :: C.s (C.Return (Some (C.Call (C.Id "snakehead::detail::already_running", []))))
+                                          :: C.s (C.Case "case 0:") :: body));
+                           C.s (C.ExprS (C.Bin ("=", C.Id "state", C.Id "-1")));
+                           C.s (C.Return (Some (C.Id "false"))) ];
+                  fsrc = None; prefix = "" } in
   let comment = header_comment src ~decorators:(Option.to_list f.realtime) f.floc_ @ doc_comment f.fdoc
                 @ [ (match f.fsig.ret with
                     | TCoro _ -> "A coroutine: a state machine on the heap, which yields what it waits on; `state` says where next() resumes."
                     | _ -> "A generator: a state machine on the heap; `state` says where next() resumes.") ] in
-  let funcs = extra_funcs @ [ C.MBlank; C.MFunc next ] @ [ C.MBlank; trace_method ~base (fields @ extra_fields) ] in
+  let funcs = extra_funcs @ [ C.MBlank; C.MFunc step_fn; C.MBlank; C.MFunc next_fn; C.MBlank; C.MFunc next ] @ release_fn @ [ C.MBlank; trace_method ~base (fields @ extra_fields) ] in
   (* a generator that makes one defined after it (generators that make each other): its member
      functions are declared here and defined after the last generator *)
   let funcs, defs =
@@ -421,6 +465,8 @@ let lower_generator ?(deferred = false) (m : module_) src (f : func) : C.decl li
   ([ C.DStruct (comment, head ^ gname ^ " final", Some base,
                (C.MText "static const snakehead::GcType gc_type;"
                 :: C.MText "static const snakehead::Descriptor descriptor;"
+                :: C.MText (Printf.sprintf "static constexpr bool handles_exc = %b;" shared.handles)
+                :: C.MText (Printf.sprintf "static constexpr bool holds_exc = %b;" holds_exc)
                 :: (if head = "" then [] else
                       (* the members of a dependent base are named through it *)
                       List.map (fun n -> C.MText (Printf.sprintf "using %s::%s;" base n)) [ "state"; "sent"; "returned" ])

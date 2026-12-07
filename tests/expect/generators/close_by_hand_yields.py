@@ -1,8 +1,8 @@
 # expect: RuntimeError: generator ignored GeneratorExit
-"""close() by hand of a generator that yields again instead of finishing: CPython raises
-RuntimeError from close(), a fault here (no user exception names it). Not a case compared with
-CPython: its traceback names the line of the close(), which Snakehead's may not (the check is in
-the runtime)."""
+"""close() by hand of a generator that yields again instead of finishing: CPython's RuntimeError
+from close(), an exception (tests/cases/generator_errors.py catches it). Uncaught here: not a
+case compared with CPython, whose traceback names the line of the close(), which Snakehead's
+report may not (the raise is in the runtime) until E3."""
 from collections.abc import Generator
 
 

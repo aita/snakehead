@@ -79,8 +79,8 @@ bool inner::body_1(snakehead::Int& out)
             return false;
         }
     case 1:;
-        if (snakehead::cleanup_on_fault([&] { return body_2(out); },
-                                        [&] { with_2->exit_(nullptr); })) {
+        if (snakehead::region_step(this, tstate_2, hexc_2, [&] { return body_2(out); },
+                                   [&] { with_2->exit_(nullptr); })) {
             tstate_1 = 1;
             return true;
         }
@@ -93,7 +93,7 @@ bool inner::body_1(snakehead::Int& out)
     return false;
 }
 
-// L22: finally: (when a jump unwinds the try)
+// L22: finally: (when an error that stays a fault unwinds the try)
 void inner::finally_1()
 {
     snakehead::print("inner finally");
@@ -107,12 +107,15 @@ bool inner::body_2(snakehead::Int& out)
         for (i = 0; i < 4; i++) {
             // L25: try:
         case 1:;
-            if (snakehead::cleanup_on_fault([&] { return body_3(out); }, [&] { finally_3(); })) {
+            if (snakehead::region_step(this, tstate_3, hexc_3, [&] { return body_3(out); },
+                                       [&] { finally_3(); })) {
                 tstate_2 = 1;
                 return true;
             }
             held_3 = snakehead::take_raised();
+            snakehead::generator_handle(this, held_3, fprev_3);
             finally_3();
+            snakehead::generator_unhandle(this, fprev_3);
             if (snakehead::after_finally(held_3)) {
                 tstate_2 = 0;
                 return false;
@@ -142,40 +145,75 @@ bool inner::body_3(snakehead::Int& out)
     return false;
 }
 
-// L25: finally: (when a jump unwinds the try)
+// L25: finally: (when an error that stays a fault unwinds the try)
 void inner::finally_3()
 {
     snakehead::print("inner step", i);
 }
 
-// The next value into `out`, or false when the generator is finished.
-// It is marked finished while it runs: an error leaves it so.
-bool inner::next(snakehead::Int& out)
+// The machine: runs to the next yield (true) or to the end (false).
+bool inner::__snk_step(snakehead::Int& out)
 {
-    if (!snakehead::resume()) {
-        state = -1;
-        return false;
-    }
-    snakehead::activation depth_;
     const int __snk_resume = state;
-    state = -1;
+    state = snakehead::running_state;
     switch (__snk_resume) {
+    case snakehead::running_state:
+        return snakehead::detail::already_running();
     case 0:
         // L22: try:
     case 1:;
-        if (snakehead::cleanup_on_fault([&] { return body_1(out); }, [&] { finally_1(); })) {
+        if (snakehead::region_step(this, tstate_1, hexc_1, [&] { return body_1(out); },
+                                   [&] { finally_1(); })) {
             state = 1;
             return true;
         }
         held_1 = snakehead::take_raised();
+        snakehead::generator_handle(this, held_1, fprev_1);
         finally_1();
+        snakehead::generator_unhandle(this, fprev_1);
         if (snakehead::after_finally(held_1)) {
             state = -1;
-            return false;
+            return snakehead::raised_out(this);
         }
     }
     state = -1;
     return false;
+}
+
+// next() without the running link: for a loop over the generator call, which nothing else holds.
+SNK_ALWAYS_INLINE bool inner::__snk_next(snakehead::Int& out)
+{
+    if (!snakehead::resume()) {
+        if (state != snakehead::running_state)
+            state = -1;
+        return false;
+    }
+    snakehead::activation depth_;
+    snakehead::resuming(this);
+    return snakehead::suspending(this, __snk_step(out));
+}
+
+// The next value into `out`, or false when the generator is finished.
+bool inner::next(snakehead::Int& out)
+{
+    snakehead::RunningLink running_;
+    snakehead::link_running(this, running_);
+    const bool yielded_ = __snk_next(out);
+    snakehead::unlink_running(running_);
+    return yielded_;
+}
+
+// Lets go of the exceptions it kept, when it has finished.
+void inner::__snk_release()
+{
+    this->exc_ = nullptr;
+    hexc_1 = nullptr;
+    held_1 = nullptr;
+    fprev_1 = nullptr;
+    hexc_2 = nullptr;
+    hexc_3 = nullptr;
+    held_3 = nullptr;
+    fprev_3 = nullptr;
 }
 
 void inner::trace_fields(snakehead::Tracer& t) const
@@ -185,11 +223,16 @@ void inner::trace_fields(snakehead::Tracer& t) const
     snakehead::trace(t, this->i);
     snakehead::trace(t, this->scope_1);
     snakehead::trace(t, this->tstate_1);
+    snakehead::trace(t, this->hexc_1);
     snakehead::trace(t, this->held_1);
+    snakehead::trace(t, this->fprev_1);
     snakehead::trace(t, this->with_2);
     snakehead::trace(t, this->tstate_2);
+    snakehead::trace(t, this->hexc_2);
     snakehead::trace(t, this->tstate_3);
+    snakehead::trace(t, this->hexc_3);
     snakehead::trace(t, this->held_3);
+    snakehead::trace(t, this->fprev_3);
 }
 
 const snakehead::GcType inner::gc_type{sizeof(inner), &snakehead::trace_object<inner>, nullptr,
@@ -208,8 +251,8 @@ bool middle::body_1(snakehead::Int& out)
         // L35: for v in inner(xs):
         inner_1 = snakehead::make<::generator_fault_inside::inner>(xs);
     case 1:;
-        if (snakehead::cleanup_on_fault([&] { return body_2(out); },
-                                        [&] { snakehead::close_generator(inner_1); })) {
+        if (snakehead::region_step(this, tstate_2, hexc_2, [&] { return body_2(out); },
+                                   [&] { snakehead::close_generator(inner_1); })) {
             tstate_1 = 1;
             return true;
         }
@@ -223,7 +266,7 @@ bool middle::body_1(snakehead::Int& out)
     return false;
 }
 
-// L34: finally: (when a jump unwinds the try)
+// L34: finally: (when an error that stays a fault unwinds the try)
 void middle::finally_1()
 {
     snakehead::print("middle finally");
@@ -234,7 +277,7 @@ bool middle::body_2(snakehead::Int& out)
 {
     switch (tstate_2) {
     case 0:
-        while (inner_1->next(v)) {
+        while (inner_1->__snk_next(v)) {
             // L36: with Scope("middle"):
             scope_1 = snakehead::init(snakehead::make<Scope>(), "middle");
             if (snakehead::raised()) {
@@ -248,8 +291,8 @@ bool middle::body_2(snakehead::Int& out)
                 return false;
             }
         case 1:;
-            if (snakehead::cleanup_on_fault([&] { return body_3(out); },
-                                            [&] { with_3->exit_(nullptr); })) {
+            if (snakehead::region_step(this, tstate_3, hexc_3, [&] { return body_3(out); },
+                                       [&] { with_3->exit_(nullptr); })) {
                 tstate_2 = 1;
                 return true;
             }
@@ -286,34 +329,67 @@ bool middle::body_3(snakehead::Int& out)
     return false;
 }
 
-// The next value into `out`, or false when the generator is finished.
-// It is marked finished while it runs: an error leaves it so.
-bool middle::next(snakehead::Int& out)
+// The machine: runs to the next yield (true) or to the end (false).
+bool middle::__snk_step(snakehead::Int& out)
 {
-    if (!snakehead::resume()) {
-        state = -1;
-        return false;
-    }
-    snakehead::activation depth_;
     const int __snk_resume = state;
-    state = -1;
+    state = snakehead::running_state;
     switch (__snk_resume) {
+    case snakehead::running_state:
+        return snakehead::detail::already_running();
     case 0:
         // L34: try:
     case 1:;
-        if (snakehead::cleanup_on_fault([&] { return body_1(out); }, [&] { finally_1(); })) {
+        if (snakehead::region_step(this, tstate_1, hexc_1, [&] { return body_1(out); },
+                                   [&] { finally_1(); })) {
             state = 1;
             return true;
         }
         held_1 = snakehead::take_raised();
+        snakehead::generator_handle(this, held_1, fprev_1);
         finally_1();
+        snakehead::generator_unhandle(this, fprev_1);
         if (snakehead::after_finally(held_1)) {
             state = -1;
-            return false;
+            return snakehead::raised_out(this);
         }
     }
     state = -1;
     return false;
+}
+
+// next() without the running link: for a loop over the generator call, which nothing else holds.
+SNK_ALWAYS_INLINE bool middle::__snk_next(snakehead::Int& out)
+{
+    if (!snakehead::resume()) {
+        if (state != snakehead::running_state)
+            state = -1;
+        return false;
+    }
+    snakehead::activation depth_;
+    snakehead::resuming(this);
+    return snakehead::suspending(this, __snk_step(out));
+}
+
+// The next value into `out`, or false when the generator is finished.
+bool middle::next(snakehead::Int& out)
+{
+    snakehead::RunningLink running_;
+    snakehead::link_running(this, running_);
+    const bool yielded_ = __snk_next(out);
+    snakehead::unlink_running(running_);
+    return yielded_;
+}
+
+// Lets go of the exceptions it kept, when it has finished.
+void middle::__snk_release()
+{
+    this->exc_ = nullptr;
+    hexc_1 = nullptr;
+    held_1 = nullptr;
+    fprev_1 = nullptr;
+    hexc_2 = nullptr;
+    hexc_3 = nullptr;
 }
 
 void middle::trace_fields(snakehead::Tracer& t) const
@@ -323,11 +399,15 @@ void middle::trace_fields(snakehead::Tracer& t) const
     snakehead::trace(t, this->v);
     snakehead::trace(t, this->scope_1);
     snakehead::trace(t, this->tstate_1);
+    snakehead::trace(t, this->hexc_1);
     snakehead::trace(t, this->held_1);
+    snakehead::trace(t, this->fprev_1);
     snakehead::trace(t, this->inner_1);
     snakehead::trace(t, this->tstate_2);
+    snakehead::trace(t, this->hexc_2);
     snakehead::trace(t, this->with_3);
     snakehead::trace(t, this->tstate_3);
+    snakehead::trace(t, this->hexc_3);
 }
 
 const snakehead::GcType middle::gc_type{sizeof(middle), &snakehead::trace_object<middle>, nullptr,
@@ -351,7 +431,7 @@ void main()
             snakehead::try_(
                 [&] {
                     SNK_FRAME(void);
-                    while (middle_1->next(m)) {
+                    while (middle_1->__snk_next(m)) {
                         snakehead::print("got", m);
                     }
                     SNK_CHECK(44);

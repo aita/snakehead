@@ -16,4 +16,4 @@ def guarded(stocks: list[Stock]) -> Iterator[int]: generator; may raise Recursio
 def pick[T](xs: list[T], i: int) -> T: may raise IndexError, ZeroDivisionError, RecursionError; realtime
 def clamp(n: int) -> int: may raise RecursionError; realtime; escapes n
 def Kind_label(self: Kind) -> str: may raise RecursionError; not realtime; escapes self
-cpp-interface 077b1b71e5cc1a69c545a1e1eb60e1b4
+cpp-interface 032eb61770ebb4a4f52bd8633f61b97d

@@ -21,18 +21,14 @@ namespace std_itertools {
 
 squares::squares() {}
 
-// The next value into `out`, or false when the generator is finished.
-// It is marked finished while it runs: an error leaves it so.
-bool squares::next(snakehead::Int& out)
+// The machine: runs to the next yield (true) or to the end (false).
+bool squares::__snk_step(snakehead::Int& out)
 {
-    if (!snakehead::resume()) {
-        state = -1;
-        return false;
-    }
-    snakehead::activation depth_;
     const int __snk_resume = state;
-    state = -1;
+    state = snakehead::running_state;
     switch (__snk_resume) {
+    case snakehead::running_state:
+        return snakehead::detail::already_running();
     case 0:
         n = 0;
         while (true) {
@@ -43,13 +39,36 @@ bool squares::next(snakehead::Int& out)
         case 1:;
             if (snakehead::raised()) {
                 state = -1;
-                return false;
+                return snakehead::raised_out(this);
             }
             n += 1;
         }
     }
     state = -1;
     return false;
+}
+
+// next() without the running link: for a loop over the generator call, which nothing else holds.
+SNK_ALWAYS_INLINE bool squares::__snk_next(snakehead::Int& out)
+{
+    if (!snakehead::resume()) {
+        if (state != snakehead::running_state)
+            state = -1;
+        return false;
+    }
+    snakehead::activation depth_;
+    snakehead::resuming(this);
+    return snakehead::suspending(this, __snk_step(out));
+}
+
+// The next value into `out`, or false when the generator is finished.
+bool squares::next(snakehead::Int& out)
+{
+    snakehead::RunningLink running_;
+    snakehead::link_running(this, running_);
+    const bool yielded_ = __snk_next(out);
+    snakehead::unlink_running(running_);
+    return yielded_;
 }
 
 void squares::trace_fields(snakehead::Tracer& t) const
@@ -212,7 +231,7 @@ void main()
     ::itertools::repeat<snakehead::str>* repeat_1 = snakehead::make<::itertools::repeat<snakehead::str>>("x",
                                                                                                          std::variant<snakehead::Int,
                                                                                                          std::monostate>{std::in_place_index<0>, 3});
-    while (repeat_1->next(__snk_v_x_26_10)) {
+    while (repeat_1->__snk_next(__snk_v_x_26_10)) {
         __snk_comp_26_10.append(__snk_v_x_26_10);
     }
     snakehead::onward_if_raised();
@@ -221,7 +240,7 @@ void main()
     ::itertools::repeat<snakehead::Int>* repeat_2 = snakehead::make<::itertools::repeat<snakehead::Int>>(1,
                                                                                                          std::variant<snakehead::Int,
                                                                                                          std::monostate>{std::in_place_index<0>, -2});
-    while (repeat_2->next(__snk_v_x_26_49)) {
+    while (repeat_2->__snk_next(__snk_v_x_26_49)) {
         __snk_comp_26_49.append(__snk_v_x_26_49);
     }
     snakehead::onward_if_raised();
@@ -235,7 +254,7 @@ void main()
     snakehead::try_(
         [&] {
             SNK_FRAME(void);
-            while (chain_1->next(__snk_v_x_27_10)) {
+            while (chain_1->__snk_next(__snk_v_x_27_10)) {
                 __snk_comp_27_10.append(__snk_v_x_27_10);
             }
             SNK_CHECK(27);
@@ -255,7 +274,7 @@ void main()
     snakehead::try_(
         [&] {
             SNK_FRAME(void);
-            while (accumulate_1->next(__snk_v_x_28_10)) {
+            while (accumulate_1->__snk_next(__snk_v_x_28_10)) {
                 __snk_comp_28_10.append(__snk_v_x_28_10);
             }
             SNK_CHECK(28);
@@ -273,7 +292,7 @@ void main()
     snakehead::try_(
         [&] {
             SNK_FRAME(void);
-            while (accumulate_2->next(__snk_v_x_28_49)) {
+            while (accumulate_2->__snk_next(__snk_v_x_28_49)) {
                 __snk_comp_28_49.append(__snk_v_x_28_49);
             }
             SNK_CHECK(28);
@@ -293,7 +312,7 @@ void main()
     snakehead::try_(
         [&] {
             SNK_FRAME(void);
-            while (accumulate_3->next(__snk_v_x_29_10)) {
+            while (accumulate_3->__snk_next(__snk_v_x_29_10)) {
                 __snk_comp_29_10.append(__snk_v_x_29_10);
             }
             SNK_CHECK(29);
@@ -311,7 +330,7 @@ void main()
     snakehead::try_(
         [&] {
             SNK_FRAME(void);
-            while (accumulate_4->next(__snk_v_x_29_61)) {
+            while (accumulate_4->__snk_next(__snk_v_x_29_61)) {
                 __snk_comp_29_61.append(__snk_v_x_29_61);
             }
             SNK_CHECK(29);
@@ -336,7 +355,7 @@ void main()
     snakehead::try_(
         [&] {
             SNK_FRAME(void);
-            while (accumulate_5->next(__snk_v_x_30_10)) {
+            while (accumulate_5->__snk_next(__snk_v_x_30_10)) {
                 __snk_comp_30_10.append(__snk_v_x_30_10);
             }
             SNK_CHECK(30);
@@ -353,7 +372,7 @@ void main()
     snakehead::try_(
         [&] {
             SNK_FRAME(void);
-            while (pairwise_1->next(__snk_v_p_31_10)) {
+            while (pairwise_1->__snk_next(__snk_v_p_31_10)) {
                 __snk_comp_31_10.append(__snk_v_p_31_10);
             }
             SNK_CHECK(31);
@@ -368,7 +387,7 @@ void main()
     snakehead::try_(
         [&] {
             SNK_FRAME(void);
-            while (pairwise_2->next(__snk_v_p_31_41)) {
+            while (pairwise_2->__snk_next(__snk_v_p_31_41)) {
                 __snk_comp_31_41.append(__snk_v_p_31_41);
             }
             SNK_CHECK(31);
@@ -408,7 +427,7 @@ void main()
     snakehead::try_(
         [&] {
             SNK_FRAME(void);
-            while (takewhile_1->next(__snk_v_x_33_10)) {
+            while (takewhile_1->__snk_next(__snk_v_x_33_10)) {
                 __snk_comp_33_10.append(__snk_v_x_33_10);
             }
             SNK_CHECK(33);
@@ -428,7 +447,7 @@ void main()
     snakehead::try_(
         [&] {
             SNK_FRAME(void);
-            while (dropwhile_1->next(__snk_v_x_34_10)) {
+            while (dropwhile_1->__snk_next(__snk_v_x_34_10)) {
                 __snk_comp_34_10.append(__snk_v_x_34_10);
             }
             SNK_CHECK(34);
@@ -451,7 +470,7 @@ void main()
     snakehead::try_(
         [&] {
             SNK_FRAME(void);
-            while (filterfalse_1->next(__snk_v_x_35_10)) {
+            while (filterfalse_1->__snk_next(__snk_v_x_35_10)) {
                 __snk_comp_35_10.append(__snk_v_x_35_10);
             }
             SNK_CHECK(35);
@@ -469,7 +488,7 @@ void main()
     snakehead::try_(
         [&] {
             SNK_FRAME(void);
-            while (compress_1->next(__snk_v_x_36_10)) {
+            while (compress_1->__snk_next(__snk_v_x_36_10)) {
                 __snk_comp_36_10.append(__snk_v_x_36_10);
             }
             SNK_CHECK(36);
@@ -1024,7 +1043,7 @@ void main()
                                                                                                                         snakehead::iter_list(snakehead::list<snakehead::Int>{4}),
                                                                                                                         std::variant<snakehead::Int,
                                                                                                                         std::monostate>{std::in_place_index<0>, 0});
-    while (zip_longest_1->next(__snk_v_p_69_10)) {
+    while (zip_longest_1->__snk_next(__snk_v_p_69_10)) {
         __snk_comp_69_10.append(__snk_v_p_69_10);
     }
     SNK_CHECK(69);
@@ -1034,7 +1053,7 @@ void main()
                                                                                                                         snakehead::iter_list(snakehead::str("wxyz").chars()),
                                                                                                                         std::variant<snakehead::str,
                                                                                                                         std::monostate>{std::in_place_index<1>});
-    while (zip_longest_2->next(__snk_v_p_69_75)) {
+    while (zip_longest_2->__snk_next(__snk_v_p_69_75)) {
         __snk_comp_69_75.append(__snk_v_p_69_75);
     }
     SNK_CHECK(69);
@@ -1046,7 +1065,7 @@ void main()
                                                                                                                         snakehead::iter_list(snakehead::list<snakehead::Int>{5}),
                                                                                                                         std::variant<snakehead::Int,
                                                                                                                         std::monostate>{std::in_place_index<1>});
-    while (zip_longest_3->next(__snk_v_p_70_10)) {
+    while (zip_longest_3->__snk_next(__snk_v_p_70_10)) {
         __snk_comp_70_10.append(__snk_v_p_70_10);
     }
     SNK_CHECK(70);
@@ -1056,7 +1075,7 @@ void main()
                                                                                                                         snakehead::iter_list(none),
                                                                                                                         std::variant<snakehead::Int,
                                                                                                                         std::monostate>{std::in_place_index<1>});
-    while (zip_longest_4->next(__snk_v_p_70_57)) {
+    while (zip_longest_4->__snk_next(__snk_v_p_70_57)) {
         __snk_comp_70_57.append(__snk_v_p_70_57);
     }
     SNK_CHECK(70);
@@ -1077,7 +1096,7 @@ void main()
                                                                                                                         snakehead::iter_list(snakehead::list<snakehead::Int>{10}),
                                                                                                                         std::variant<snakehead::Int,
                                                                                                                         std::monostate>{std::in_place_index<0>, -1});
-    while (zip_longest_5->next(__snk_v_p_71_10)) {
+    while (zip_longest_5->__snk_next(__snk_v_p_71_10)) {
         __snk_comp_71_10.append(__snk_v_p_71_10);
     }
     SNK_CHECK(71);

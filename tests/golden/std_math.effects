@@ -57,7 +57,7 @@ isnan: realtime
 isinf: realtime
 isfinite: realtime
 isclose: may raise ValueError; realtime
-fsum: may raise IndexError, OverflowError, ValueError; not realtime: line 446 allocates a list
+fsum: may raise ValueError, IndexError, OverflowError; not realtime: line 446 allocates a list
 factorial: may raise ValueError; realtime
 gcd: may raise ZeroDivisionError; realtime
 lcm: may raise ZeroDivisionError; not realtime: line 543 allocates the tuple of *args
@@ -72,7 +72,7 @@ powers: may raise ValueError, OverflowError, ZeroDivisionError; not realtime: li
 trigonometry: may raise ValueError, OverflowError, IndexError; not realtime: line 24 calls show, which allocates a str (line 10)
 special: may raise ValueError, OverflowError; not realtime: line 35 calls show, which allocates a str (line 10)
 parts: may raise ValueError, OverflowError; realtime
-sums: may raise IndexError, OverflowError, ValueError, ZeroDivisionError; not realtime: line 58 allocates a list
+sums: may raise ValueError, IndexError, OverflowError, ZeroDivisionError; not realtime: line 58 allocates a list
 integers: may raise ValueError, ZeroDivisionError, OverflowError; not realtime: line 67 allocates the tuple of *args
 arguments: may raise ValueError, IndexError, OverflowError, ZeroDivisionError; not realtime: line 76 allocates a list
 values: may raise ValueError, OverflowError; not realtime: line 93 makes a function value, which allocates

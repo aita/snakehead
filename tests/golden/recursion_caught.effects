@@ -18,7 +18,7 @@ Deep.__hash__: realtime
 dunders: not realtime: line 127 allocates a Deep object (it escapes: stored in a literal at line 127)
 closing: not realtime: line 138 is a generator, whose call allocates its frame
 helper: realtime
-close_runs_code: may raise StopIteration, RuntimeError; not realtime: line 151 creates a generator, which allocates its frame
+close_runs_code: may raise StopIteration, ValueError, RuntimeError; not realtime: line 151 creates a generator, which allocates its frame
 main: may raise ValueError, StopIteration, RuntimeError; not realtime: line 157 calls plain, which allocates a str (line 25)
 $init: may raise ValueError, StopIteration, RuntimeError; not realtime: line 168 calls main, which calls plain, which allocates a str (line 25)
 $start: may raise ValueError, StopIteration, RuntimeError; not realtime: line 8 calls $init, which calls main, which calls plain, which allocates a str (line 25)

@@ -3496,20 +3496,16 @@ handling of the above exception, another exception occurred:", then the second (
   that `finally` (or `__exit__`): compiled objects are freed by the collector, which runs no
   user code, where CPython closes the generator when its last reference goes. A `for` loop left
   early still calls `close()` (SPEC.md 5.2 A8).
-- A fault runs a generator's `finally` to its end without suspending at a `yield` in it (a fault
-  cannot be held at a yield); CPython would hand the value to the loop first
-  (`tests/expect/generators/finally_yield_on_fault.py`).
+- An int's overflow (64 bits until C9), which stays a fault no except clause catches, runs a
+  generator's `finally` to its end without suspending at a `yield` in it; every exception,
+  an operation's error included, suspends there as in CPython (C3).
 - The report of an exception ignored while a loop closes a generator (CPython's
   "Exception ignored while closing generator") gives no address, and for a generator that
   ignored GeneratorExit no line (`tests/expect/generators/ignored_generator_exit.py`).
-- `g.send(v)` of a value to a generator that has not started, and `g.close()` of one that
-  yields instead of finishing, are faults (TypeError, RuntimeError: no user exception names
-  them), where CPython raises catchable exceptions (`tests/expect/generators`).
-- `next(g)` (or a loop) resumes `x = yield v` of a generator whose send type excludes None with
-  the type's zero value (0, an empty str), where CPython gives None, which the annotation
-  excludes.
-- A generator resumed while it runs (CPython's "generator already executing") is not detected:
-  it resumes as finished.
+- `x = yield v` (and a yield inside a larger expression) gives an `S | None`, which is narrowed
+  before an `S` is needed: where CPython would go on with the None and fail later (`total +=
+  (yield 1) * 2` resumed by `next()`), the program is rejected at compile time
+  (`tests/rejects/generator_sent_may_be_none.py`; C3).
 - Reflection (section 6; Reflection): where the member table cannot prove CPython's
   answer, a computed name faults (a class that is not closed, a field that may not be set yet, a
   method's bound method, an InitVar's class default, a dunder name, `setattr` of an unknown name
@@ -3571,10 +3567,24 @@ prog.py:4:16: warning: differs from CPython: an int where a float is expected is
 A generator is a heap object whose `next(out)` is a switch over its states (SPEC.md 7.4),
 `final`, deriving from the runtime's `snakehead::Generator<Y, S, R>` (its element, send and return
 types: `-> Iterator[int]` is `Generator<snakehead::Int, snakehead::NoneType, snakehead::NoneType>`). The
-base holds `state` (0 before it starts, -1 when finished, and while it runs, so that a fault
-leaves it finished), `sent` and `returned`; `Iterator[Y]` values are `snakehead::Iterator<Y>*`, its
-base, and `Generator[Y, S, R]` values `snakehead::Generator<Y, S, R>*`. A loop over a generator
-call calls the concrete struct's `next()`; one over a value, through the base.
+base holds `state` (0 before it starts, -1 when finished, `snakehead::running_state` while it
+runs), `sent` (an `S | None`), `returned` and `exc_`, the exception it handles across its
+suspensions; `Iterator[Y]` values are `snakehead::Iterator<Y>*`, its base, and `Generator[Y, S,
+R]` values `snakehead::Generator<Y, S, R>*`. `__snk_next(out)` counts the depth, then
+`snakehead::resuming` (its `exc_` becomes the one being handled), runs the machine
+`__snk_step(out)` (whose first case raises ValueError, "generator already executing", for a
+generator resumed while it runs), and `snakehead::suspending(this, ...)` puts the caller's
+handled exception back. `next()`, the virtual one, also makes it the thread's running generator
+(`Context::running`, by a link in its frame) around `__snk_next`; a loop over a generator call
+calls `__snk_next` itself (nothing else holds that generator, so nothing resumes it while it
+runs or after an error left it), and it is always inlined (`SNK_ALWAYS_INLINE`, clang). The
+machine leaving with an exception (`state = -1; return snakehead::raised_out(this);`) turns a
+StopIteration into `RuntimeError("generator raised StopIteration")` (PEP 479; "coroutine
+raised" for a coroutine), with it as cause and context. An operation's error that the runtime
+still raises by a jump finishes every generator it leaves: each running one is linked to the
+one running when it was resumed, and a jump to a recovery record marks those above the
+record's finished (`finish_running` in `errors.cpp`); a generator a loop resumed directly is
+left running, which no one can see, and `close_generator` skips it.
 
 - **Values.** Calling a generator makes it (`g = count(3)`; making one runs nothing and raises
   nothing). `next(g)` (StopIteration, a user exception, when it has finished), `next(g,
@@ -3582,9 +3592,16 @@ call calls the concrete struct's `next()`; one over a value, through the base.
   R]` annotation, as mypy does) are the runtime's `next_or_stop`, `next_or`, `send`,
   `throw_into` and `close_by_hand`. Each yield checks for a pending exception when it resumes:
   that is how throw() and close() reach it. `for x in g` over a value leaves it open; a loop
-  over a call closes the generator when it ends, as CPython drops it.
-- **`x = yield v`** takes what `send()` passed (`sent`, then cleared, so a later `next()` sends
-  nothing); a bare `yield` in a generator of None.
+  over a call closes the generator when it ends, as CPython drops it. Their errors are
+  CPython's exceptions (C3): `send()` of a value that is not None to a generator that has
+  not started raises TypeError; each of the four, on a running generator, ValueError; a
+  `close()` answered by a yield RuntimeError("generator ignored GeneratorExit"), the generator
+  left suspended at that yield (a later `next()` resumes it), as in CPython.
+- **`x = yield v`** takes what `send()` passed (`sent`, then set to None, so a later `next()`
+  sends None): `x` is an `S | None` (`snakehead::sent_slot_t<S>`, the compiler's spelling of
+  the union; SPEC.md 7.4), narrowed before an `S` is needed; `x: S = yield v` is rejected. A
+  generator sent a fixed-width type rejects `x = yield v` (a fixed-width type | None is not
+  supported yet). A bare `yield` in a generator of None.
 - **A suspension inside a larger expression** (`total += yield n`, `f(self.a, await g())`,
   `if (yield 1) > 5:`) is rewritten right after parsing (`lib/syntax/suspend.ml`) into a
   statement before it, `sent_1 = yield n` (`returned_k` for yield from, `awaited_k` for
@@ -3609,9 +3626,12 @@ call calls the concrete struct's `next()`; one over a value, through the base.
   the default's type, the union).
 - **What a resumed generator may raise.** A generator call's own raises are known; one known
   only by its type may raise what any generator of the program raises (their union, a fixed
-  point of the effects pass), plus StopIteration for next(), send() and throw(), and what
-  throw() is given. A generator that could let StopIteration out is rejected: CPython turns it
-  into a RuntimeError (PEP 479).
+  point of the effects pass) and ValueError (it may be running), plus StopIteration for
+  next(), send() and throw(), and what throw() is given. A StopIteration a generator's body may
+  let out is a RuntimeError in its raise set (PEP 479, at run time, above); where the body shows
+  the escape, a `next()` or `send()` of its own outside every `try` whose clauses catch
+  StopIteration (and every `with` whose `__exit__` may suppress), it is a compile error at that
+  call (`tests/rejects/stop_iteration_leaks.py`).
 - **Generator methods** (and async methods): the method `items(self, ...)` becomes a method
   that makes the generator function `Class_items(self, ...)`, emitted with the generators; the
   method itself is ordinary (virtual when overridden), defined out of line after the
@@ -3637,32 +3657,46 @@ call calls the concrete struct's `next()`; one over a value, through the base.
   generator starts.
 - `except GeneratorExit` and `except StopIteration` by name; they catch no fault, so they are
   allowed around code that can fault.
+- **The exception a generator handles** (SPEC.md 4.2, C3): an except clause of its machine
+  (a try with a yield) takes the exception and makes it the generator's `exc_` and the one
+  being handled (`snakehead::generator_handle`, the earlier one kept in `hprev_k`), until the
+  clause ends (`generator_unhandle`, also before a `break` or `continue` that leaves it for a
+  loop of the same machine); a finally with a yield does the same with the exception it holds
+  (`fprev_k`). Each resumption makes `exc_` the one being handled, or leaves the caller's where
+  the generator handles none, as CPython's exception stack does, so `sys.exception()`, a bare
+  `raise` and a new raise's `__context__` after a yield are CPython's. A region's body that ends
+  (by an exception too) ends the clauses inside it: `region_step` puts back what the generator
+  handled when the region began (`hexc_k`).
 
 A
 `try`, a `with`, or a `for` loop over a generator that closes, with a `yield` inside, is a
 region: its body is the member function `body_k`, a machine with its own state `tstate_k`,
 which returns true at a yield and false when the body ends (normally, by `return`, `break` or
 `continue`, which set a flag, or with an exception pending). The enclosing machine (next(),
-or another region's body) resumes it at its own `case`, under `snakehead::cleanup_on_fault` where
-a fault must run a cleanup, and acts after it on how it ended:
+or another region's body) resumes it at its own `case` by `snakehead::region_step`, whose
+recovery record makes an operation's error that the runtime raises by a jump the pending
+exception (C3; the machine starts again from `tstate_k` 0 the next time), and acts after
+it on how it ended, for an operation's error as for a raise:
 
 - try/except/else: the except clauses test the pending exception (`snakehead::raised_is<T>()`), the
   first that matches takes it, and a pending one no clause matches leaves the machine; else runs
   when nothing is pending and no flag is set. The clauses are code of the enclosing machine, so
   they may yield.
-- try/finally: a fault runs `finally_k()` (where a yield does not suspend, and a `yield from` or
-  an `await` ends it: what it is given is evaluated, and what follows would need its result,
-  which a fault cannot wait for); after the body the
-  pending exception is held (`held_k`) while the finally runs, as `finally_k()` or, when it has a
-  yield, as code of the machine, and `snakehead::after_finally` makes it pending again. A try with
-  both except clauses and a finally is a try/finally around a try/except.
-- with: the manager is a field (`with_k`); a fault calls `__exit__(nullptr)`, and
-  `snakehead::exit_with` gives `__exit__` the exception the body left, which it may suppress. A
+- try/finally: after the body the pending exception is held (`held_k`) while the finally runs,
+  as `finally_k()` or, when it has a yield, as code of the machine, which suspends at the yield
+  with it held, as CPython does (SPEC.md 7.4), and `snakehead::after_finally` makes it pending
+  again. Only an error that stays a fault (an int's overflow until C9) runs `finally_k()`
+  inside `region_step` (where a yield does not suspend, and a `yield from` or an `await` ends
+  it) and goes on outward. A try with both except clauses and a finally is a try/finally around
+  a try/except.
+- with: the manager is a field (`with_k`); `snakehead::exit_with` gives `__exit__` the exception
+  the body left, an operation's error too, which it may suppress (an error that stays a fault
+  calls `__exit__(nullptr)`). A
   return, break or continue that a finally in the block cancelled by raising stays cancelled
   when `__exit__` suppresses that exception (`exit_with(m, suppressed)`; outside generators
   `snakehead::with_` returns whether it suppressed one).
-- for over a generator that closes: a fault closes the inner generator, and so does the end of
-  the loop (nothing happens when it finished).
+- for over a generator that closes: the end of the loop, by an exception too, closes the inner
+  generator (nothing happens when it finished).
 
 A generator with such a region over a yield (a finally, an `except BaseException` or `except
 GeneratorExit`, a with, a loop over another such generator, or a `yield from` of one) is closed
@@ -3670,9 +3704,9 @@ by a loop over it when the loop ends, with `snakehead::close_generator`: it rais
 `GeneratorExit` where the generator is suspended (each yield checks for a pending exception
 when it resumes) and resumes it, so its cleanups run; an exception they leave, or a yield
 instead of finishing, is reported as CPython reports it and dropped. A loop over such a
-generator calls `close()` when it ends, in a guard whose finally also runs on a fault. While
-its `next()` runs, such a generator is marked finished, so a fault leaves it finished and a
-later `close()` does nothing. Pointer fields of a generator start null: the collector traces
+generator calls `close()` when it ends, in a guard whose finally also runs on a fault. A fault
+that leaves a generator leaves it finished (`finish_running`), so a later `close()` does
+nothing. Pointer fields of a generator start null: the collector traces
 it from when it is made, and rescans it at a mark's end (its fields change without the
 barrier), so the regions' fields (`held_k`, `with_k`, the inner generators) are traced too.
 `tests/hosts/regions` checks it: its driver holds generators in Handles and resumes them one
@@ -4208,11 +4242,11 @@ each call and return with the exception pending, the list as it was (`sort_keyed
 catches, since CPython's int does not overflow: `fault_to_pending` leaves it one, the cleanups
 run on its way out (a raise or a fault in a finally or `__exit__` there replaces it, as CPython's
 would, with it as the `__context__`), a job's keeps it for `result()`, and it is not in the raise
-sets; a generator's region drops a raise in its cleanup on a fault's way out (C3); `raise SystemExit(...)` and `raise
+sets; a generator's region drops a raise in its cleanup on such a fault's way out; `raise SystemExit(...)` and `raise
 KeyboardInterrupt` (or a subclass) are rejected at compile time until C2 gives them CPython's
 exit; the operator, `__str__` and host-virtual rules check
 user classes only (a built-in raise inside those methods is not rejected until Q1 and H1); a
-generator's regions still go on outward (C3); a `MemoryError` fault has no object and goes on
+`MemoryError` fault has no object and goes on
 outward everywhere; the uncaught report gives `Type: arg` for one
 `str`, `int`, `float`, `bool` or `None` argument only (E3); a tuple clause's `as` variable has
 the classes' nearest common base as its type.
@@ -4244,9 +4278,8 @@ bare `raise` in a clause with a name raises that object as before; anywhere else
 without a name, a finally, also one inside a named clause, a function a handler calls) it is
 `snakehead::reraise()`, which raises
 `handling` again (SNK_PASS: no traceback entry, as CPython) or RuntimeError("No active exception
-to reraise") at its line (SNK_REQUIRE). `sys.exception()` reads `handling` (generators keep no
-own one until C3; so a bare raise in a generator's clause without a name, or finally, that yields
-is a compile error until C3 restores `handling` at a resumption). The `as` name used after its clause is a compile error that says so (CPython:
+to reraise") at its line (SNK_REQUIRE). `sys.exception()` reads `handling` (a generator's own
+since C3). The `as` name used after its clause is a compile error that says so (CPython:
 NameError at run time). An `__exit__` that uses `exc_type` or `tb` has the three-argument `exit_`
 (`const Descriptor*`, the exception, `Traceback*`), which `detail::call_exit` already passes; one
 that does not keeps the one-argument form; `exc_type` reads as a type object (`__name__`, printed
@@ -4254,6 +4287,67 @@ as `<class 'KeyError'>`). Not in C2: writing `__cause__`, `__context__` or `__su
 `__traceback__` (E3), `StopIteration.value` and `SystemExit.code` (with C6), an exception
 `__init__` taking `*args` (rejected), printing `e.args` (an `Any`, rejected by 3.2's rule until it
 is narrowed), and OSError's `[Errno n]` text.
+
+**What is built (C3: generators).** The plan, as built:
+
+- *An exception through a finally that yields suspends there.* The region machines already held
+  a raised exception in `held_k` across a finally that is code of the machine; what could not
+  be held was an operation's error, which the runtime still raises by a jump, caught by
+  `cleanup_on_fault`, which ran the finally as a callback. `snakehead::region_step` replaces it:
+  its record turns the jump into the pending exception (`fault_to_pending`, as `try_`'s record
+  does), resets the region's `tstate_k` (the body's machine was left mid-way) and returns "the
+  body ended", so the except clauses, the finally (which suspends with the error held),
+  `__exit__` (given the error) and an inner generator's close act on it as on a raise. A try
+  with only except clauses gets the record too (an operation's error raised where it was
+  suspended in the try was not caught by its clauses before). Only an error that stays a fault
+  (an int's overflow until C9; a `MemoryError` with no object) runs the old cleanup inside
+  `region_step` and goes on outward.
+- *A resumed generator gets back the exception it handles.* Each generator keeps `exc_`
+  (CPython's `gi_exc_state`); an except clause or a finally with an exception that is code of its
+  machine sets it and `handling`, and puts back the earlier value (`hprev_k`, `fprev_k`) when it
+  ends, before a `break` or `continue` leaving it, and when a region's body ends (`hexc_k`);
+  `resuming()` makes `exc_` the one being handled (or leaves the caller's, where it is null, as
+  CPython's `_PyErr_GetTopmostException` walks past an empty frame) and `suspending()` puts the
+  caller's back. A fault that lands on a region's record also puts back `hexc_k`, and the record
+  itself `handling`. C2's compile error for a bare `raise` after such a yield is gone.
+  `throw_into` raises the thrown exception with `exc_` as the one being handled (none before
+  the generator starts, after it finished, or where it handles nothing: never the caller's, as
+  CPython's `_PyErr_ChainStackItem`), so its `__context__` is what the generator handles where it
+  is suspended (a yield from: the outer generator's). A finished generator lets go of `exc_`
+  and its regions' and clauses' exceptions (`hexc_k`, `hprev_k`, `held_k`, `fprev_k`):
+  `suspending()` calls its generated `__snk_release()` (`holds_exc`). Past the depth limit a
+  running generator is left running, so a re-entry there still raises ValueError.
+- *Running, finished and the jumps.* While `__snk_step` runs the state is `running_state`, so a
+  resumption raises ValueError: the machine's first case (`case snakehead::running_state:`), not
+  a test before it, which kept a loop over an inlined generator from keeping its shape (0.4 ns a
+  resumption against 2.9). A jump past a generator's `next()` (an error caught further out) would
+  leave it "running" for ever: each `next()` under way links itself, by a `RunningLink` in its
+  frame, to the one running when it was resumed (`Context::running`), every recovery record
+  notes the innermost, and a jump to a record marks those above it finished (`finish_running`)
+  before `longjmp`, as an exception leaving them does. The link is two stores to the thread's
+  context, which also kept an inlined loop from keeping its shape: a loop over a generator call
+  calls `__snk_next`, without it.
+- *StopIteration and PEP 479*: `raised_out()`, where the machine leaves with an exception (a
+  cold call on a path already taken only then; a test in `suspending()` cost every resumption
+  of an inlined loop 2.5 ns), tests the pending exception's class and raises the
+  RuntimeError with it as cause and context; the effects pass puts RuntimeError for it in the
+  generator's raise set. The compile error is kept only where the body shows the escape (a
+  `next()` or `send()` of its own outside every try that catches it). The `StopIteration` object
+  is still made only where code can observe it (rule 2 of "Tasks, jobs and asyncio").
+- *Values.* `x = yield v` is an `S | None` and the field `sent` too (`sent_slot_t<S>`), None
+  until `send()` sets it and after the yield takes it; `NothingSent<S>` is gone. `send()`'s
+  TypeError, the ValueError of a running generator and `close()`'s RuntimeError are raised in
+  the returning form, not faults.
+- Not done: a user class's `__next__` (and `__iter__`) is not called by `next()` or `for` yet
+  (calling `__next__` by name is rejected too), so "a user `__next__` may raise StopIteration"
+  waits for the iterator protocol of classes. The machines still test `if
+  (snakehead::raised())` and are not framed (C1 part 3), so their traceback entries wait for E3.
+  Dropped generators are G1's.
+- Cost (clang 21 on Linux, release, ns a resumption, a micro-benchmark of 10^7 resumptions,
+  base 0.2 at f2536d77 against this): a loop over a generator call 0.42 against 0.42; through an
+  `Iterator[int]` value 2.1 against 2.75 (the running link and the handled-exception test);
+  a generator suspended in a try/finally 5.9 against 7.9 (also `region_step`'s handled
+  exception); `send()` 3.0 against 3.9 (the None slot and the unstarted test).
 
 The rest is a design note, not a description of what is built. It is task P1,
 for the decisions as SPEC.md sections 3.1, 4, 5.2, 7.4, 7.5 and 8.1 have them in

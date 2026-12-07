@@ -149,11 +149,19 @@ let host_exceptions () =
    (their union, kept by the fixed point of [run] with the generators' set). *)
 let job_raises : cls list ref = ref []
 
-(* What resuming the generator (or coroutine) an expression gives may raise. *)
+(* PEP 479: a StopIteration leaving a generator's or coroutine's body is a RuntimeError where it
+   leaves (snakehead::suspending), so its resumption raises that instead. *)
+let pep479 (r : cls list) =
+  if List.exists (fun c -> subclass c Exceptions.stop_iteration) r then
+    union (List.filter (fun c -> not (subclass c Exceptions.stop_iteration)) r) [ Exceptions.runtime_error ]
+  else r
+
+(* What resuming the generator (or coroutine) an expression gives may raise: one known only by
+   its type may be running already (ValueError, "generator already executing"). *)
 let resumed_raises (g : expr) =
   match g.e with
   | Call ((Func ({ generator = Some _; _ } as f) | Generic (({ generator = Some _; _ } as f), _)), _, _) -> f.raises
-  | _ -> !any_generator_raises
+  | _ -> union !any_generator_raises [ Exceptions.value_error ]
 
 (* What a call of a function value may raise flows through its type: each function type the
    program makes values of (closures, functions, bound methods) with the user exceptions those
@@ -248,11 +256,12 @@ and callee_raises = function
     List.fold_left (fun acc o -> union acc (callee_raises (Method o))) own m.moverrides
   | GenericMethod (m, _) | Super m -> m.mraises   (* never virtual *)
   | Ctor (c, _) -> ( match ctor_meth c with Some m -> m.mraises | None -> [])
+  (* each may find the generator running (ValueError) *)
   | Builtin { bk = GenOp "send"; _ } ->   (* a value sent to a just-started generator *)
-    union !any_generator_raises [ Exceptions.stop_iteration; Exceptions.type_error ]
-  | Builtin { bk = GenOp ("next" | "throw"); _ } -> union !any_generator_raises [ Exceptions.stop_iteration ]
-  | Builtin { bk = GenOp "close"; _ } -> union !any_generator_raises [ Exceptions.runtime_error ]   (* GeneratorExit ignored *)
-  | Builtin { bk = GenOp _; _ } -> !any_generator_raises
+    union !any_generator_raises [ Exceptions.stop_iteration; Exceptions.type_error; Exceptions.value_error ]
+  | Builtin { bk = GenOp ("next" | "throw"); _ } -> union !any_generator_raises [ Exceptions.stop_iteration; Exceptions.value_error ]
+  | Builtin { bk = GenOp "close"; _ } -> union !any_generator_raises [ Exceptions.runtime_error; Exceptions.value_error ]   (* GeneratorExit ignored *)
+  | Builtin { bk = GenOp _; _ } -> union !any_generator_raises [ Exceptions.value_error ]
   | Builtin { bk = JobOp "result"; _ } -> union !job_raises [ Exceptions.runtime_error ]   (* a job a fatal error stopped *)
   | Builtin b -> builtin_raises b
 
@@ -943,6 +952,7 @@ let raises_and_fails (p : program) =
       enter_mod f.fmod;
       let r = block_raises f.body and fl = block_fails f.body || rec_.(i) in
       let r = if rec_.(i) then union r [ Exceptions.recursion_error ] else r in
+      let r = if f.generator <> None then pep479 r else r in
       if List.length r <> List.length f.raises || fl <> f.fails then (f.raises <- r; f.fails <- fl; changed i)
     | M me ->
       enter_mod me.mcls.cmod;
@@ -954,6 +964,31 @@ let raises_and_fails (p : program) =
   any_generator_raises := [];
   job_raises := [];
   Callgraph.Worklist.run w ~round ~eval
+
+(* A next(g) or g.send(v) of a generator's own body (not of a closure in it) where no try around
+   it catches StopIteration (an except clause naming it or a base of it) and no with around it
+   may suppress it (an __exit__ that returns a bool): where it is, if any. *)
+let shown_stop_escape (body : stmt list) =
+  let found = ref None in
+  let catches (h : handler) = List.exists (fun d -> subclass Exceptions.stop_iteration d) h.hclasses in
+  let rec block ~guarded b = List.iter (stmt ~guarded) b
+  and stmt ~guarded (s : stmt) =
+    if not guarded then
+      List.iter (iter_expr (fun (x : expr) ->
+          match x.e with
+          | Call (Builtin { bk = GenOp ("next" | "send"); _ }, _, _) when !found = None -> found := Some x.loc
+          | _ -> ())) (stmt_exprs s);
+    match s.s with
+    | Try (b, hs, o, f) ->
+      block ~guarded:(guarded || List.exists catches hs) b;
+      List.iter (fun h -> block ~guarded h.hbody) hs;
+      block ~guarded o;
+      block ~guarded f
+    | With (_, _, _, ex, b) -> block ~guarded:(guarded || ex.msig.ret = TBool) b
+    | _ -> List.iter (block ~guarded) (sub_blocks s)
+  in
+  block ~guarded:false body;
+  !found
 
 (* The program's own exception classes among [cs] (not the built-in ones, whose instances the
    runtime's errors are). *)
@@ -1024,12 +1059,18 @@ let realtime_and_rules (p : program) =
                 o.mcls.cname o.mname c.cname bm.mcls.cname bm.mname)
           (user_classes o.mraises)
       | _ -> ()) meths;
-  (* PEP 479: a StopIteration leaving a generator becomes a RuntimeError in CPython *)
+  (* PEP 479: a StopIteration leaving a generator becomes a RuntimeError, at run time
+     (snakehead::suspending); where the generator's own body shows the escape, a next() or
+     send() of its own outside any try that catches StopIteration, it is a compile error
+     (SPEC.md 4.2) *)
   List.iter (fun (f : func) -> enter_mod f.fmod;
-      if f.generator <> None && List.exists (fun (c : cls) -> c.cname = "StopIteration" && c.cbuiltin) f.raises then
-        Syntax.Diag.error f.floc_
-          "%s may let StopIteration out (from next() or send()), which CPython turns into a RuntimeError: catch it inside, or use next(g, default)"
-          f.name) funcs;
+      if f.generator <> None then
+        match shown_stop_escape f.body with
+        | Some loc ->
+          Syntax.Diag.error loc
+            "generator %s may let StopIteration out from this next() or send(), which CPython turns into a RuntimeError: catch it inside, or use next(g, default)"
+            f.name
+        | None -> ()) funcs;
   (* the methods C++ operators and runtime templates call may not raise an exception of the
      program's classes (until Q1): the operators of a value struct (+ - * /), __eq__ and
      __hash__ (dict keys, sets), __repr__ (printing a container); __lt__ too, which nothing calls

@@ -4496,8 +4496,6 @@ and check_stmt_ fs (st : A.stmt) : stmt list =
        is (snakehead::reraise) *)
     match fs.handler with
     | Some v :: _ -> one (Raise (None, Some v))
-    | _ when fs.clause_yields ->
-      error loc "a bare raise in a generator's except clause without a name (or finally) that yields is not supported yet: a resumed generator does not get back the exception it handles until C3 (name it: except E as e, then raise e)"
     | _ -> one (Raise (None, None)))
   | A.Raise (Some e, None) -> check_raise fs loc e None
   | A.Raise (None, Some _) -> error loc "raise ... from needs the exception to raise"
@@ -5160,10 +5158,7 @@ and check_try fs loc (body : A.stmt list) (handlers : A.handler list) (orelse : 
         fs.handler <- var :: fs.handler;
         fs.narrowed <- handler_start;
         code_ran := handler_ran;
-        let yields = fs.clause_yields in
-        fs.clause_yields <- var = None && generator_body fs && W.contains_yield h.hbody;
         let body = within (FTry { exc = ref 0; fin = fin2 }) (fun () -> check_block fs h.hbody) in
-        fs.clause_yields <- yields;
         if not (exits h.hbody) then begin
           handler_ends := fs.narrowed :: !handler_ends;
           ends_ran := !code_ran :: !ends_ran
@@ -5192,12 +5187,10 @@ and check_try fs loc (body : A.stmt list) (handlers : A.handler list) (orelse : 
   end;
   (* a bare raise in the finally raises the exception in flight, if any, not the enclosing named
      clause's: reraise() reads it (the runtime makes it `handling` while the finally runs) *)
-  let handler = fs.handler and yields = fs.clause_yields in
+  let handler = fs.handler in
   fs.handler <- None :: handler;
-  fs.clause_yields <- generator_body fs && W.contains_yield final;
   let f = check_block fs final in
   fs.handler <- handler;
-  fs.clause_yields <- yields;
   if final <> [] then fs.narrowed <- add_missing fs.narrowed (kill_assigned fs after final);
   fs.in_finally <- saved;
   one (Try (b, hs, o, f))
@@ -5941,7 +5934,12 @@ and check_suspend fs loc (v : A.expr) (target : (A.loc * string * ty option) opt
       let sent = match fs.ret with TGen (_, s, _) -> s | _ -> TNone in
       if target <> None && sent = TNone then
         error v.loc "this yield's value is what send() passes: annotate the generator Generator[Y, S, R]";
-      one (Yield (x, bind sent)))
+      (* what send() passed, or None where next() resumed it (SPEC.md 7.4): S | None, narrowed
+         before use *)
+      let got = if target = None then sent else match sent with
+        | TFixed _ -> error v.loc "x = yield v in a generator sent a fixed-width type is not supported yet (its value may be None, and a fixed-width type | None is not supported yet)"
+        | _ -> union_ty v.loc [ (v.loc, sent); (v.loc, TNone) ] in
+      one (Yield (x, bind got)))
   | A.YieldFrom g -> (
     if coroutine then error v.loc "yield from in an async def is not supported: await the coroutine";
     match fs.gen_elt with
@@ -6358,7 +6356,7 @@ and make_scope menv ~self_cls ~ret ~in_init ~gen_elt (params : param list) (body
       | Some (GVar _) | None ->
         error loc "global %s: %s is not a variable of this module; give it a value at the module's top (%s: T = ...), so that it has a type" n n n
       | Some _ -> error loc "global %s: %s is a function, class or import of the module, not a variable" n n) (W.global_decls body);
-  { menv; self_cls; ret; in_init; gen_elt; local_names; vars; scoped = []; clause_yields = false; unbound = []; narrowed = []; loops = 0;
+  { menv; self_cls; ret; in_init; gen_elt; local_names; vars; scoped = []; unbound = []; narrowed = []; loops = 0;
     in_finally = false; handler = [];
     outer = None; captures = []; body_ast = body; param_names = List.map (fun p -> p.pname) params;
     comp_state = None; uses_self = false; nonlocals = []; local_funcs = [] }

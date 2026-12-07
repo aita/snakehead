@@ -8,21 +8,60 @@
 // list or a dict, in an f-string, an augmented assignment to a local, a field and an item (the
 // target read before the generator suspends), a field assignment, a return, an if and a while
 // condition, a for loop's iterable, a with item, a raise; and what Python evaluates before the
-// suspension (a field another caller changes while the generator waits) read before it.
+// suspension (a field another caller changes while the generator waits) read before it. What a
+// yield gives is an `S | None` (None when next() resumes it): val() and text() narrow it where an
+// `S` is needed.
 module;
 
 #include <cstdint>
+#include <string>
+#include <type_traits>
+#include <variant>
 #include "snakehead/check.hpp"
 
 export module generator_expressions;
 
 import snakehead;
 
+namespace generator_expressions {
+
+template <class... Ts>
+std::string union_text_(const std::variant<Ts...>& v)
+{
+    return std::visit([](const auto& x) -> std::string {
+        using snakehead::str_text;
+        if constexpr (std::is_same_v<std::decay_t<decltype(x)>, std::monostate>)
+            return "None";
+        else
+            return str_text(x);
+    }, v);
+}
+
+template <class... Ts>
+std::string union_repr_(const std::variant<Ts...>& v)
+{
+    return std::visit([](const auto& x) -> std::string {
+        using snakehead::repr_text;
+        if constexpr (std::is_same_v<std::decay_t<decltype(x)>, std::monostate>)
+            return "None";
+        else
+            return repr_text(x);
+    }, v);
+}
+
+}  // namespace generator_expressions
+
 export namespace generator_expressions {
 
+snakehead::Int val(std::variant<snakehead::Int, std::monostate> x);
+snakehead::str text(std::variant<snakehead::str, std::monostate> x);
 snakehead::str show(snakehead::Int a, snakehead::Int b, snakehead::Int c);
 
-// L10: class Box:
+}  // namespace generator_expressions
+
+export namespace generator_expressions {
+
+// L12: class Box:
 struct Box : snakehead::Object {
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
@@ -30,102 +69,129 @@ struct Box : snakehead::Object {
     snakehead::list<snakehead::Int> items{};
     snakehead::str label{};
 
-    // L11: def __init__(self) -> None:
+    // L13: def __init__(self) -> None:
     void init_();
 
     void trace_fields(snakehead::Tracer& t) const;
 };
 
-// L17: class Shout(Exception):
+// L19: class Shout(Exception):
 struct Shout : snakehead::Exception {
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
     snakehead::str text{};
 
-    // L18: def __init__(self, text: str) -> None:
+    // L20: def __init__(self, text: str) -> None:
     void init_(snakehead::str text);
 
     void trace_fields(snakehead::Tracer& t) const;
 };
 
-// L23: class Manager:
+// L25: class Manager:
 struct Manager : snakehead::Object {
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
     snakehead::str name{};
 
-    // L24: def __init__(self, name: str) -> None:
+    // L26: def __init__(self, name: str) -> None:
     void init_(snakehead::str name);
 
-    // L27: def __enter__(self) -> str:
+    // L29: def __enter__(self) -> str:
     snakehead::str enter_();
 
-    // L31: def __exit__(self, exc_type: type[BaseException] | None, exc: BaseException | None, tb: TracebackType | None) -> None:
+    // L33: def __exit__(self, exc_type: type[BaseException] | None, exc: BaseException | None, tb: TracebackType | None) -> None:
     bool exit_(snakehead::BaseException*);
 
     void trace_fields(snakehead::Tracer& t) const;
 };
 
-// L40: def summer(box: Box) -> Generator[int, int, int]:
+// L54: def summer(box: Box) -> Generator[int, int, int]:
 // A generator: a state machine on the heap; `state` says where next() resumes.
 struct summer final : snakehead::Generator<snakehead::Int, snakehead::Int, snakehead::Int> {
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
+    static constexpr bool handles_exc = false;
+    static constexpr bool holds_exc = false;
     Box* box = nullptr;
     snakehead::Int total;
-    snakehead::Int sent_1;
+    std::variant<snakehead::Int, std::monostate> sent_1;
     snakehead::Int operand_1;
-    snakehead::Int sent_2;
+    std::variant<snakehead::Int, std::monostate> sent_2;
     snakehead::str s;
     snakehead::Int operand_2;
-    snakehead::Int sent_3;
+    std::variant<snakehead::Int, std::monostate> sent_3;
     snakehead::list<snakehead::Int> xs;
-    snakehead::Int sent_4;
+    std::variant<snakehead::Int, std::monostate> sent_4;
     snakehead::dict<snakehead::str, snakehead::Int> d;
-    snakehead::Int sent_5;
+    std::variant<snakehead::Int, std::monostate> sent_5;
     snakehead::Int current_1;
-    snakehead::Int sent_6;
+    std::variant<snakehead::Int, std::monostate> sent_6;
     snakehead::list<snakehead::Int> operand_3;
     snakehead::Int current_2;
-    snakehead::Int sent_7;
-    snakehead::Int sent_8;
-    snakehead::Int sent_9;
-    snakehead::Int sent_10;
-    snakehead::Int sent_11;
+    std::variant<snakehead::Int, std::monostate> sent_7;
+    std::variant<snakehead::Int, std::monostate> sent_8;
+    std::variant<snakehead::Int, std::monostate> sent_9;
+    std::variant<snakehead::Int, std::monostate> sent_10;
+    std::variant<snakehead::Int, std::monostate> sent_11;
     std::int64_t v = 0;
-    snakehead::Int sent_12;
+    std::variant<snakehead::Int, std::monostate> sent_12;
+    snakehead::Int val_1;
+    snakehead::Int val_2;
+    snakehead::Int val_3;
+    snakehead::Int val_4;
+    snakehead::Int val_5;
+    snakehead::Int val_6;
+    snakehead::Int val_7;
+    snakehead::Int val_8;
+    snakehead::Int v_stop_1;
+    snakehead::Int val_9;
 
     explicit summer(Box* box);
 
+    // The machine: runs to the next yield (true) or to the end (false).
+    bool __snk_step(snakehead::Int& out);
+
+    // next() without the running link: for a loop over the generator call, which nothing else holds.
+    SNK_ALWAYS_INLINE bool __snk_next(snakehead::Int& out);
+
     // The next value into `out`, or false when the generator is finished.
-    // It is marked finished while it runs: an error leaves it so.
     bool next(snakehead::Int& out) override;
 
     void trace_fields(snakehead::Tracer& t) const;
 };
 
-// L73: def inner(n: int) -> Generator[int, int, int]:
+// L87: def inner(n: int) -> Generator[int, int, int]:
 // A generator: a state machine on the heap; `state` says where next() resumes.
 struct inner final : snakehead::Generator<snakehead::Int, snakehead::Int, snakehead::Int> {
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
+    static constexpr bool handles_exc = false;
+    static constexpr bool holds_exc = false;
     snakehead::Int n;
-    snakehead::Int got;
+    std::variant<snakehead::Int, std::monostate> got;
+    snakehead::Int val_1;
 
     explicit inner(snakehead::Int n);
 
+    // The machine: runs to the next yield (true) or to the end (false).
+    bool __snk_step(snakehead::Int& out);
+
+    // next() without the running link: for a loop over the generator call, which nothing else holds.
+    SNK_ALWAYS_INLINE bool __snk_next(snakehead::Int& out);
+
     // The next value into `out`, or false when the generator is finished.
-    // It is marked finished while it runs: an error leaves it so.
     bool next(snakehead::Int& out) override;
 
     void trace_fields(snakehead::Tracer& t) const;
 };
 
-// L78: def outer() -> Generator[int, int, str]:
+// L92: def outer() -> Generator[int, int, str]:
 // A generator: a state machine on the heap; `state` says where next() resumes.
 struct outer final : snakehead::Generator<snakehead::Int, snakehead::Int, snakehead::str> {
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
+    static constexpr bool handles_exc = false;
+    static constexpr bool holds_exc = false;
     snakehead::Int returned_1;
     snakehead::Int a;
     snakehead::Int returned_2;
@@ -135,62 +201,95 @@ struct outer final : snakehead::Generator<snakehead::Int, snakehead::Int, snakeh
 
     outer();
 
+    // The machine: runs to the next yield (true) or to the end (false).
+    bool __snk_step(snakehead::Int& out);
+
+    // next() without the running link: for a loop over the generator call, which nothing else holds.
+    SNK_ALWAYS_INLINE bool __snk_next(snakehead::Int& out);
+
     // The next value into `out`, or false when the generator is finished.
-    // It is marked finished while it runs: an error leaves it so.
     bool next(snakehead::Int& out) override;
 
     void trace_fields(snakehead::Tracer& t) const;
 };
 
-// L86: def with_raise() -> Generator[str, str, None]:
+// L100: def with_raise() -> Generator[str, str, None]:
 // A generator: a state machine on the heap; `state` says where next() resumes.
 struct with_raise final : snakehead::Generator<snakehead::str, snakehead::str, snakehead::NoneType> {
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
-    snakehead::str sent_1;
+    static constexpr bool handles_exc = true;
+    static constexpr bool holds_exc = true;
+    std::variant<snakehead::str, std::monostate> sent_1;
     snakehead::str m;
-    snakehead::str sent_2;
+    std::variant<snakehead::str, std::monostate> sent_2;
     Shout* e = nullptr;
+    snakehead::str text_1;
     Manager* manager_1 = nullptr;
+    snakehead::str text_2;
     Shout* shout_1 = nullptr;
     int tstate_1 = 0;
+    snakehead::BaseException* hexc_1 = nullptr;
+    snakehead::BaseException* hprev_1 = nullptr;
 
     with_raise();
 
-    // L89: try (except): the body, to its next yield (false when it ends)
+    // L103: try (except): the body, to its next yield (false when it ends)
     bool body_1(snakehead::str& out);
 
+    // The machine: runs to the next yield (true) or to the end (false).
+    bool __snk_step(snakehead::str& out);
+
+    // next() without the running link: for a loop over the generator call, which nothing else holds.
+    SNK_ALWAYS_INLINE bool __snk_next(snakehead::str& out);
+
     // The next value into `out`, or false when the generator is finished.
-    // It is marked finished while it runs: an error leaves it so.
     bool next(snakehead::str& out) override;
+
+    // Lets go of the exceptions it kept, when it has finished.
+    void __snk_release();
 
     void trace_fields(snakehead::Tracer& t) const;
 };
 
-// L95: def calls(box: Box) -> Generator[int, int, None]:
+// L109: def calls(box: Box) -> Generator[int, int, None]:
 // A generator: a state machine on the heap; `state` says where next() resumes.
 struct calls final : snakehead::Generator<snakehead::Int, snakehead::Int, snakehead::NoneType> {
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
+    static constexpr bool handles_exc = false;
+    static constexpr bool holds_exc = false;
     Box* box = nullptr;
     snakehead::list<snakehead::Int> operand_1;
-    snakehead::Int sent_1;
-    snakehead::Int sent_2;
-    snakehead::Int sent_3;
+    std::variant<snakehead::Int, std::monostate> sent_1;
+    std::variant<snakehead::Int, std::monostate> sent_2;
+    std::variant<snakehead::Int, std::monostate> sent_3;
+    snakehead::Int val_1;
 
     explicit calls(Box* box);
 
+    // The machine: runs to the next yield (true) or to the end (false).
+    bool __snk_step(snakehead::Int& out);
+
+    // next() without the running link: for a loop over the generator call, which nothing else holds.
+    SNK_ALWAYS_INLINE bool __snk_next(snakehead::Int& out);
+
     // The next value into `out`, or false when the generator is finished.
-    // It is marked finished while it runs: an error leaves it so.
     bool next(snakehead::Int& out) override;
 
     void trace_fields(snakehead::Tracer& t) const;
 };
 
-// L36: def show(a: int, b: int, c: int) -> str:
+// L38: def val(x: int | None) -> int:
+snakehead::Int val(std::variant<snakehead::Int, std::monostate> x);
+
+// L44: def text(x: str | None) -> str:
+snakehead::str text(std::variant<snakehead::str, std::monostate> x);
+
+// L50: def show(a: int, b: int, c: int) -> str:
 snakehead::str show(snakehead::Int a, snakehead::Int b, snakehead::Int c);
 
-// L102: def main() -> None:
+// L116: def main() -> None:
 void main();
 
 }  // namespace generator_expressions

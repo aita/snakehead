@@ -46,13 +46,20 @@ struct Point : snakehead::Object {
 struct two final : snakehead::Generator<std::pair<snakehead::Int, snakehead::Int>, snakehead::NoneType, snakehead::NoneType> {
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
+    static constexpr bool handles_exc = false;
+    static constexpr bool holds_exc = false;
     snakehead::Int n;
     std::int64_t k = 0;
 
     explicit two(snakehead::Int n);
 
+    // The machine: runs to the next yield (true) or to the end (false).
+    bool __snk_step(std::pair<snakehead::Int, snakehead::Int>& out);
+
+    // next() without the running link: for a loop over the generator call, which nothing else holds.
+    SNK_ALWAYS_INLINE bool __snk_next(std::pair<snakehead::Int, snakehead::Int>& out);
+
     // The next value into `out`, or false when the generator is finished.
-    // It is marked finished while it runs: an error leaves it so.
     bool next(std::pair<snakehead::Int, snakehead::Int>& out) override;
 
     void trace_fields(snakehead::Tracer& t) const;
@@ -63,11 +70,18 @@ struct two final : snakehead::Generator<std::pair<snakehead::Int, snakehead::Int
 struct inner final : snakehead::Generator<snakehead::Int, snakehead::NoneType, snakehead::str> {
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
+    static constexpr bool handles_exc = false;
+    static constexpr bool holds_exc = false;
 
     inner();
 
+    // The machine: runs to the next yield (true) or to the end (false).
+    bool __snk_step(snakehead::Int& out);
+
+    // next() without the running link: for a loop over the generator call, which nothing else holds.
+    SNK_ALWAYS_INLINE bool __snk_next(snakehead::Int& out);
+
     // The next value into `out`, or false when the generator is finished.
-    // It is marked finished while it runs: an error leaves it so.
     bool next(snakehead::Int& out) override;
 
     void trace_fields(snakehead::Tracer& t) const;
@@ -78,14 +92,21 @@ struct inner final : snakehead::Generator<snakehead::Int, snakehead::NoneType, s
 struct outer final : snakehead::Generator<snakehead::Int, snakehead::NoneType, snakehead::str> {
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
+    static constexpr bool handles_exc = false;
+    static constexpr bool holds_exc = false;
     snakehead::str result_145_12;
     snakehead::str __snk_result_145_12;
     ::hidden_names::inner* inner_1 = nullptr;
 
     outer();
 
+    // The machine: runs to the next yield (true) or to the end (false).
+    bool __snk_step(snakehead::Int& out);
+
+    // next() without the running link: for a loop over the generator call, which nothing else holds.
+    SNK_ALWAYS_INLINE bool __snk_next(snakehead::Int& out);
+
     // The next value into `out`, or false when the generator is finished.
-    // It is marked finished while it runs: an error leaves it so.
     bool next(snakehead::Int& out) override;
 
     void trace_fields(snakehead::Tracer& t) const;

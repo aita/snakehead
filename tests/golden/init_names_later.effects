@@ -1,6 +1,6 @@
 Bag.__init__: not realtime: line 8 creates a generator, which allocates its frame
-Bag.take: may raise StopIteration; not realtime: line 12 resumes a generator, which may do anything
+Bag.take: may raise StopIteration, ValueError; not realtime: line 12 resumes a generator, which may do anything
 Shelf.__init__: not realtime: line 17 allocates a Bag object (its field items is a Iterator[int])
 numbers: not realtime: line 21 is a generator, whose call allocates its frame
 Tag.__init__: realtime
-main: may raise StopIteration; not realtime: line 32 allocates a Bag object (its field items is a Iterator[int])
+main: may raise StopIteration, ValueError; not realtime: line 32 allocates a Bag object (its field items is a Iterator[int])

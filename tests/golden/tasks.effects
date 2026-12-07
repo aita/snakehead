@@ -4,25 +4,25 @@ Span.__enter__: may raise Exception; realtime
 Span.__exit__: may raise Exception; realtime
 Counter.__init__: not realtime: line 38 allocates a list
 Counter.tick: not realtime: line 40 creates a generator, which allocates its frame
-nap: may raise Exception, TaskFailed, TaskCancelled, Oops, IndexError; not realtime: line 47 is a generator, whose call allocates its frame
-load_all: may raise Exception, TaskFailed, TaskCancelled, Oops, IndexError; not realtime: line 52 is a generator, whose call allocates its frame
-child: may raise Exception, TaskFailed, TaskCancelled, Oops, IndexError; not realtime: line 60 is a generator, whose call allocates its frame
-walker: may raise Exception, TaskFailed, TaskCancelled, Oops, IndexError; not realtime: line 66 is a generator, whose call allocates its frame
-failing: may raise Exception, TaskFailed, TaskCancelled, Oops, IndexError; not realtime: line 81 is a generator, whose call allocates its frame
-faulting: may raise Exception, TaskFailed, TaskCancelled, Oops, IndexError; not realtime: line 86 is a generator, whose call allocates its frame
-waiter: may raise Exception, IndexError; not realtime: line 94 is a generator, whose call allocates its frame
-sleeper: may raise Exception, TaskFailed, TaskCancelled, Oops, IndexError; not realtime: line 106 is a generator, whose call allocates its frame
-canceller: may raise Exception, TaskFailed, TaskCancelled, Oops, IndexError; not realtime: line 115 is a generator, whose call allocates its frame
-stubborn: may raise Exception, TaskFailed, Oops, IndexError, TaskCancelled; not realtime: line 122 is a generator, whose call allocates its frame
-bad_fetch: may raise Exception, TaskCancelled, Oops, IndexError; not realtime: line 131 is a generator, whose call allocates its frame
+nap: may raise Exception, TaskFailed, TaskCancelled, ValueError, Oops, IndexError; not realtime: line 47 is a generator, whose call allocates its frame
+load_all: may raise Exception, TaskFailed, TaskCancelled, ValueError, Oops, IndexError; not realtime: line 52 is a generator, whose call allocates its frame
+child: may raise Exception, TaskFailed, TaskCancelled, ValueError, Oops, IndexError; not realtime: line 60 is a generator, whose call allocates its frame
+walker: may raise Exception, TaskFailed, TaskCancelled, ValueError, Oops, IndexError; not realtime: line 66 is a generator, whose call allocates its frame
+failing: may raise Exception, TaskFailed, TaskCancelled, ValueError, Oops, IndexError; not realtime: line 81 is a generator, whose call allocates its frame
+faulting: may raise Exception, TaskFailed, TaskCancelled, ValueError, Oops, IndexError; not realtime: line 86 is a generator, whose call allocates its frame
+waiter: may raise Exception, ValueError, IndexError; not realtime: line 94 is a generator, whose call allocates its frame
+sleeper: may raise Exception, TaskFailed, TaskCancelled, ValueError, Oops, IndexError; not realtime: line 106 is a generator, whose call allocates its frame
+canceller: may raise Exception, TaskFailed, TaskCancelled, ValueError, Oops, IndexError; not realtime: line 115 is a generator, whose call allocates its frame
+stubborn: may raise Exception, TaskFailed, ValueError, Oops, IndexError, TaskCancelled; not realtime: line 122 is a generator, whose call allocates its frame
+bad_fetch: may raise Exception, TaskCancelled, ValueError, Oops, IndexError; not realtime: line 131 is a generator, whose call allocates its frame
 quick: may raise Exception; not realtime: line 139 is a generator, whose call allocates its frame
-spawner: may raise Exception, TaskFailed, TaskCancelled, Oops, IndexError; not realtime: line 143 is a generator, whose call allocates its frame
+spawner: may raise Exception, TaskFailed, TaskCancelled, ValueError, Oops, IndexError; not realtime: line 143 is a generator, whose call allocates its frame
 Score.__init__: not realtime: line 155 allocates a list
-twice: may raise Exception, TaskFailed, TaskCancelled, Oops, IndexError; not realtime: line 158 is a generator, whose call allocates its frame
-scorer: may raise Exception, TaskFailed, TaskCancelled, Oops, IndexError; not realtime: line 164 is a generator, whose call allocates its frame
-meddler: may raise Exception, TaskFailed, TaskCancelled, Oops, IndexError; not realtime: line 187 is a generator, whose call allocates its frame
+twice: may raise Exception, TaskFailed, TaskCancelled, ValueError, Oops, IndexError; not realtime: line 158 is a generator, whose call allocates its frame
+scorer: may raise Exception, TaskFailed, TaskCancelled, ValueError, Oops, IndexError; not realtime: line 164 is a generator, whose call allocates its frame
+meddler: may raise Exception, TaskFailed, TaskCancelled, ValueError, Oops, IndexError; not realtime: line 187 is a generator, whose call allocates its frame
 Lost.__init__: realtime
 host_exceptions: not realtime: line 207 allocates a str
 setup: may raise Exception; not realtime: line 217 calls host_exceptions, which allocates a str (line 207)
 churn: not realtime: line 240 allocates a list
-Counter_tick: may raise Exception, TaskFailed, TaskCancelled, Oops, IndexError; not realtime: line 40 is a generator, whose call allocates its frame
+Counter_tick: may raise Exception, TaskFailed, TaskCancelled, ValueError, Oops, IndexError; not realtime: line 40 is a generator, whose call allocates its frame

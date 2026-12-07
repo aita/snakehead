@@ -21,6 +21,9 @@ type gen_shared = {
   sends : bool;  (** its send type is not None: each yield takes what send() passed *)
   elt_ty : string;  (** the C++ type of the yielded values *)
   send_ty : Hir.ty;  (** the type of what it is sent *)
+  mutable handles : bool;
+      (** an except clause or a finally is code of a machine (snakehead::generator_handle): the
+          generator keeps the exception it handles across suspensions (its handles_exc) *)
 }
 
 (* A generator's state machine: [state_var] picks where to resume; leaving it
@@ -102,6 +105,10 @@ let exit_stmt fx sx : C.stmt list =
   if sx.in_lambda then [ C.s (C.Return None) ]
   else
     match fx.gen with
+    | Some g when g.top ->
+      (* the generator leaving with an exception: a StopIteration becomes RuntimeError (PEP 479) *)
+      [ C.s (C.ExprS (C.Bin ("=", C.Id g.state_var, C.Id g.exit_value)));
+        C.s (C.Return (Some (C.Call (C.Id "snakehead::raised_out", [ C.Id "this" ])))) ]
     | Some g -> [ C.s (C.ExprS (C.Bin ("=", C.Id g.state_var, C.Id g.exit_value))); C.s (C.Return (Some (C.Id "false"))) ]
     | None ->
       if fx.is_exit then [ C.s (C.Return (Some (C.Id "false"))) ]

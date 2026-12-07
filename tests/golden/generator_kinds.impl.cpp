@@ -76,18 +76,14 @@ const snakehead::Descriptor Dog::descriptor{"Dog", &Animal::descriptor, &Dog::gc
 
 count::count(snakehead::Int n) : n(n) {}
 
-// The next value into `out`, or false when the generator is finished.
-// It is marked finished while it runs: an error leaves it so.
-bool count::next(snakehead::Int& out)
+// The machine: runs to the next yield (true) or to the end (false).
+bool count::__snk_step(snakehead::Int& out)
 {
-    if (!snakehead::resume()) {
-        state = -1;
-        return false;
-    }
-    snakehead::activation depth_;
     const int __snk_resume = state;
-    state = -1;
+    state = snakehead::running_state;
     switch (__snk_resume) {
+    case snakehead::running_state:
+        return snakehead::detail::already_running();
     case 0:
         for (i = 0; i < n; i++) {
             // L10: yield i
@@ -97,12 +93,35 @@ bool count::next(snakehead::Int& out)
         case 1:;
             if (snakehead::raised()) {
                 state = -1;
-                return false;
+                return snakehead::raised_out(this);
             }
         }
     }
     state = -1;
     return false;
+}
+
+// next() without the running link: for a loop over the generator call, which nothing else holds.
+SNK_ALWAYS_INLINE bool count::__snk_next(snakehead::Int& out)
+{
+    if (!snakehead::resume()) {
+        if (state != snakehead::running_state)
+            state = -1;
+        return false;
+    }
+    snakehead::activation depth_;
+    snakehead::resuming(this);
+    return snakehead::suspending(this, __snk_step(out));
+}
+
+// The next value into `out`, or false when the generator is finished.
+bool count::next(snakehead::Int& out)
+{
+    snakehead::RunningLink running_;
+    snakehead::link_running(this, running_);
+    const bool yielded_ = __snk_next(out);
+    snakehead::unlink_running(running_);
+    return yielded_;
 }
 
 void count::trace_fields(snakehead::Tracer& t) const
@@ -120,18 +139,14 @@ const snakehead::Descriptor count::descriptor{"count", nullptr, &count::gc_type,
 
 words::words() {}
 
-// The next value into `out`, or false when the generator is finished.
-// It is marked finished while it runs: an error leaves it so.
-bool words::next(snakehead::str& out)
+// The machine: runs to the next yield (true) or to the end (false).
+bool words::__snk_step(snakehead::str& out)
 {
-    if (!snakehead::resume()) {
-        state = -1;
-        return false;
-    }
-    snakehead::activation depth_;
     const int __snk_resume = state;
-    state = -1;
+    state = snakehead::running_state;
     switch (__snk_resume) {
+    case snakehead::running_state:
+        return snakehead::detail::already_running();
     case 0:
         // L14: yield "one"
         out = "one";
@@ -140,11 +155,34 @@ bool words::next(snakehead::str& out)
     case 1:;
         if (snakehead::raised()) {
             state = -1;
-            return false;
+            return snakehead::raised_out(this);
         }
     }
     state = -1;
     return false;
+}
+
+// next() without the running link: for a loop over the generator call, which nothing else holds.
+SNK_ALWAYS_INLINE bool words::__snk_next(snakehead::str& out)
+{
+    if (!snakehead::resume()) {
+        if (state != snakehead::running_state)
+            state = -1;
+        return false;
+    }
+    snakehead::activation depth_;
+    snakehead::resuming(this);
+    return snakehead::suspending(this, __snk_step(out));
+}
+
+// The next value into `out`, or false when the generator is finished.
+bool words::next(snakehead::str& out)
+{
+    snakehead::RunningLink running_;
+    snakehead::link_running(this, running_);
+    const bool yielded_ = __snk_next(out);
+    snakehead::unlink_running(running_);
+    return yielded_;
 }
 
 void words::trace_fields(snakehead::Tracer& t) const
@@ -160,24 +198,20 @@ const snakehead::Descriptor words::descriptor{"words", nullptr, &words::gc_type,
 
 dogs::dogs() {}
 
-// The next value into `out`, or false when the generator is finished.
-// It is marked finished while it runs: an error leaves it so.
-bool dogs::next(Dog*& out)
+// The machine: runs to the next yield (true) or to the end (false).
+bool dogs::__snk_step(Dog*& out)
 {
-    if (!snakehead::resume()) {
-        state = -1;
-        return false;
-    }
-    snakehead::activation depth_;
     const int __snk_resume = state;
-    state = -1;
+    state = snakehead::running_state;
     switch (__snk_resume) {
+    case snakehead::running_state:
+        return snakehead::detail::already_running();
     case 0:
         // L31: yield Dog("rex")
         dog_1 = snakehead::init(snakehead::make<Dog>(), "rex");
         if (snakehead::raised()) {
             state = -1;
-            return false;
+            return snakehead::raised_out(this);
         }
         out = dog_1;
         state = 1;
@@ -185,13 +219,13 @@ bool dogs::next(Dog*& out)
     case 1:;
         if (snakehead::raised()) {
             state = -1;
-            return false;
+            return snakehead::raised_out(this);
         }
         // L32: yield Dog("fido")
         dog_2 = snakehead::init(snakehead::make<Dog>(), "fido");
         if (snakehead::raised()) {
             state = -1;
-            return false;
+            return snakehead::raised_out(this);
         }
         out = dog_2;
         state = 2;
@@ -199,7 +233,7 @@ bool dogs::next(Dog*& out)
     case 2:;
         if (snakehead::raised()) {
             state = -1;
-            return false;
+            return snakehead::raised_out(this);
         }
         // L33: return 2
         returned = 2;
@@ -208,6 +242,29 @@ bool dogs::next(Dog*& out)
     }
     state = -1;
     return false;
+}
+
+// next() without the running link: for a loop over the generator call, which nothing else holds.
+SNK_ALWAYS_INLINE bool dogs::__snk_next(Dog*& out)
+{
+    if (!snakehead::resume()) {
+        if (state != snakehead::running_state)
+            state = -1;
+        return false;
+    }
+    snakehead::activation depth_;
+    snakehead::resuming(this);
+    return snakehead::suspending(this, __snk_step(out));
+}
+
+// The next value into `out`, or false when the generator is finished.
+bool dogs::next(Dog*& out)
+{
+    snakehead::RunningLink running_;
+    snakehead::link_running(this, running_);
+    const bool yielded_ = __snk_next(out);
+    snakehead::unlink_running(running_);
+    return yielded_;
 }
 
 void dogs::trace_fields(snakehead::Tracer& t) const
@@ -225,24 +282,20 @@ const snakehead::Descriptor dogs::descriptor{"dogs", nullptr, &dogs::gc_type, nu
 
 animals::animals() {}
 
-// The next value into `out`, or false when the generator is finished.
-// It is marked finished while it runs: an error leaves it so.
-bool animals::next(Animal*& out)
+// The machine: runs to the next yield (true) or to the end (false).
+bool animals::__snk_step(Animal*& out)
 {
-    if (!snakehead::resume()) {
-        state = -1;
-        return false;
-    }
-    snakehead::activation depth_;
     const int __snk_resume = state;
-    state = -1;
+    state = snakehead::running_state;
     switch (__snk_resume) {
+    case snakehead::running_state:
+        return snakehead::detail::already_running();
     case 0:
         // L37: yield Animal("cat")
         animal_1 = snakehead::init(snakehead::make<Animal>(), "cat");
         if (snakehead::raised()) {
             state = -1;
-            return false;
+            return snakehead::raised_out(this);
         }
         out = animal_1;
         state = 1;
@@ -250,7 +303,7 @@ bool animals::next(Animal*& out)
     case 1:;
         if (snakehead::raised()) {
             state = -1;
-            return false;
+            return snakehead::raised_out(this);
         }
         // L38: n = yield from dogs()
         inner_1 = snakehead::make<::generator_kinds::dogs>();
@@ -261,13 +314,36 @@ bool animals::next(Animal*& out)
         }
         if (snakehead::raised()) {
             state = -1;
-            return false;
+            return snakehead::raised_out(this);
         }
         n = inner_1->returned;
         snakehead::print("dogs", n);
     }
     state = -1;
     return false;
+}
+
+// next() without the running link: for a loop over the generator call, which nothing else holds.
+SNK_ALWAYS_INLINE bool animals::__snk_next(Animal*& out)
+{
+    if (!snakehead::resume()) {
+        if (state != snakehead::running_state)
+            state = -1;
+        return false;
+    }
+    snakehead::activation depth_;
+    snakehead::resuming(this);
+    return snakehead::suspending(this, __snk_step(out));
+}
+
+// The next value into `out`, or false when the generator is finished.
+bool animals::next(Animal*& out)
+{
+    snakehead::RunningLink running_;
+    snakehead::link_running(this, running_);
+    const bool yielded_ = __snk_next(out);
+    snakehead::unlink_running(running_);
+    return yielded_;
 }
 
 void animals::trace_fields(snakehead::Tracer& t) const
@@ -286,18 +362,14 @@ const snakehead::Descriptor animals::descriptor{"animals", nullptr, &animals::gc
 
 mixed::mixed() {}
 
-// The next value into `out`, or false when the generator is finished.
-// It is marked finished while it runs: an error leaves it so.
-bool mixed::next(std::variant<snakehead::Int, snakehead::str>& out)
+// The machine: runs to the next yield (true) or to the end (false).
+bool mixed::__snk_step(std::variant<snakehead::Int, snakehead::str>& out)
 {
-    if (!snakehead::resume()) {
-        state = -1;
-        return false;
-    }
-    snakehead::activation depth_;
     const int __snk_resume = state;
-    state = -1;
+    state = snakehead::running_state;
     switch (__snk_resume) {
+    case snakehead::running_state:
+        return snakehead::detail::already_running();
     case 0:
         // L43: yield from count(2)
         inner_1 = snakehead::make<::generator_kinds::count>(2);
@@ -308,7 +380,7 @@ bool mixed::next(std::variant<snakehead::Int, snakehead::str>& out)
         }
         if (snakehead::raised()) {
             state = -1;
-            return false;
+            return snakehead::raised_out(this);
         }
         // L44: yield from words()
         inner_2 = snakehead::make<::generator_kinds::words>();
@@ -319,7 +391,7 @@ bool mixed::next(std::variant<snakehead::Int, snakehead::str>& out)
         }
         if (snakehead::raised()) {
             state = -1;
-            return false;
+            return snakehead::raised_out(this);
         }
         // L45: yield "end"
         out = std::variant<snakehead::Int, snakehead::str>{std::in_place_index<1>, "end"};
@@ -328,11 +400,34 @@ bool mixed::next(std::variant<snakehead::Int, snakehead::str>& out)
     case 3:;
         if (snakehead::raised()) {
             state = -1;
-            return false;
+            return snakehead::raised_out(this);
         }
     }
     state = -1;
     return false;
+}
+
+// next() without the running link: for a loop over the generator call, which nothing else holds.
+SNK_ALWAYS_INLINE bool mixed::__snk_next(std::variant<snakehead::Int, snakehead::str>& out)
+{
+    if (!snakehead::resume()) {
+        if (state != snakehead::running_state)
+            state = -1;
+        return false;
+    }
+    snakehead::activation depth_;
+    snakehead::resuming(this);
+    return snakehead::suspending(this, __snk_step(out));
+}
+
+// The next value into `out`, or false when the generator is finished.
+bool mixed::next(std::variant<snakehead::Int, snakehead::str>& out)
+{
+    snakehead::RunningLink running_;
+    snakehead::link_running(this, running_);
+    const bool yielded_ = __snk_next(out);
+    snakehead::unlink_running(running_);
+    return yielded_;
 }
 
 void mixed::trace_fields(snakehead::Tracer& t) const
@@ -350,18 +445,14 @@ const snakehead::Descriptor mixed::descriptor{"mixed", nullptr, &mixed::gc_type,
 
 maybe::maybe() {}
 
-// The next value into `out`, or false when the generator is finished.
-// It is marked finished while it runs: an error leaves it so.
-bool maybe::next(std::variant<snakehead::Int, snakehead::str, std::monostate>& out)
+// The machine: runs to the next yield (true) or to the end (false).
+bool maybe::__snk_step(std::variant<snakehead::Int, snakehead::str, std::monostate>& out)
 {
-    if (!snakehead::resume()) {
-        state = -1;
-        return false;
-    }
-    snakehead::activation depth_;
     const int __snk_resume = state;
-    state = -1;
+    state = snakehead::running_state;
     switch (__snk_resume) {
+    case snakehead::running_state:
+        return snakehead::detail::already_running();
     case 0:
         // L49: yield None
         out = std::variant<snakehead::Int, snakehead::str, std::monostate>{std::in_place_index<2>};
@@ -370,7 +461,7 @@ bool maybe::next(std::variant<snakehead::Int, snakehead::str, std::monostate>& o
     case 1:;
         if (snakehead::raised()) {
             state = -1;
-            return false;
+            return snakehead::raised_out(this);
         }
         // L50: yield from mixed()
         inner_1 = snakehead::make<::generator_kinds::mixed>();
@@ -381,11 +472,35 @@ bool maybe::next(std::variant<snakehead::Int, snakehead::str, std::monostate>& o
         }
         if (snakehead::raised()) {
             state = -1;
-            return false;
+            return snakehead::raised_out(this);
         }
     }
     state = -1;
     return false;
+}
+
+// next() without the running link: for a loop over the generator call, which nothing else holds.
+SNK_ALWAYS_INLINE bool maybe::__snk_next(std::variant<snakehead::Int, snakehead::str,
+                                         std::monostate>& out)
+{
+    if (!snakehead::resume()) {
+        if (state != snakehead::running_state)
+            state = -1;
+        return false;
+    }
+    snakehead::activation depth_;
+    snakehead::resuming(this);
+    return snakehead::suspending(this, __snk_step(out));
+}
+
+// The next value into `out`, or false when the generator is finished.
+bool maybe::next(std::variant<snakehead::Int, snakehead::str, std::monostate>& out)
+{
+    snakehead::RunningLink running_;
+    snakehead::link_running(this, running_);
+    const bool yielded_ = __snk_next(out);
+    snakehead::unlink_running(running_);
+    return yielded_;
 }
 
 void maybe::trace_fields(snakehead::Tracer& t) const
@@ -440,40 +555,71 @@ bool stubborn::body_1(Dog*& out)
     return false;
 }
 
-// L54: finally: (when a jump unwinds the try)
+// L54: finally: (when an error that stays a fault unwinds the try)
 void stubborn::finally_1()
 {
     snakehead::print("stubborn closed");
 }
 
-// The next value into `out`, or false when the generator is finished.
-// It is marked finished while it runs: an error leaves it so.
-bool stubborn::next(Dog*& out)
+// The machine: runs to the next yield (true) or to the end (false).
+bool stubborn::__snk_step(Dog*& out)
 {
-    if (!snakehead::resume()) {
-        state = -1;
-        return false;
-    }
-    snakehead::activation depth_;
     const int __snk_resume = state;
-    state = -1;
+    state = snakehead::running_state;
     switch (__snk_resume) {
+    case snakehead::running_state:
+        return snakehead::detail::already_running();
     case 0:
         // L54: try:
     case 1:;
-        if (snakehead::cleanup_on_fault([&] { return body_1(out); }, [&] { finally_1(); })) {
+        if (snakehead::region_step(this, tstate_1, hexc_1, [&] { return body_1(out); },
+                                   [&] { finally_1(); })) {
             state = 1;
             return true;
         }
         held_1 = snakehead::take_raised();
+        snakehead::generator_handle(this, held_1, fprev_1);
         finally_1();
+        snakehead::generator_unhandle(this, fprev_1);
         if (snakehead::after_finally(held_1)) {
             state = -1;
-            return false;
+            return snakehead::raised_out(this);
         }
     }
     state = -1;
     return false;
+}
+
+// next() without the running link: for a loop over the generator call, which nothing else holds.
+SNK_ALWAYS_INLINE bool stubborn::__snk_next(Dog*& out)
+{
+    if (!snakehead::resume()) {
+        if (state != snakehead::running_state)
+            state = -1;
+        return false;
+    }
+    snakehead::activation depth_;
+    snakehead::resuming(this);
+    return snakehead::suspending(this, __snk_step(out));
+}
+
+// The next value into `out`, or false when the generator is finished.
+bool stubborn::next(Dog*& out)
+{
+    snakehead::RunningLink running_;
+    snakehead::link_running(this, running_);
+    const bool yielded_ = __snk_next(out);
+    snakehead::unlink_running(running_);
+    return yielded_;
+}
+
+// Lets go of the exceptions it kept, when it has finished.
+void stubborn::__snk_release()
+{
+    this->exc_ = nullptr;
+    hexc_1 = nullptr;
+    held_1 = nullptr;
+    fprev_1 = nullptr;
 }
 
 void stubborn::trace_fields(snakehead::Tracer& t) const
@@ -482,7 +628,9 @@ void stubborn::trace_fields(snakehead::Tracer& t) const
     snakehead::trace(t, this->dog_1);
     snakehead::trace(t, this->dog_2);
     snakehead::trace(t, this->tstate_1);
+    snakehead::trace(t, this->hexc_1);
     snakehead::trace(t, this->held_1);
+    snakehead::trace(t, this->fprev_1);
 }
 
 const snakehead::GcType stubborn::gc_type{sizeof(stubborn), &snakehead::trace_object<stubborn>,
@@ -493,18 +641,14 @@ const snakehead::Descriptor stubborn::descriptor{"stubborn", nullptr, &stubborn:
 
 wrapper::wrapper() {}
 
-// The next value into `out`, or false when the generator is finished.
-// It is marked finished while it runs: an error leaves it so.
-bool wrapper::next(Animal*& out)
+// The machine: runs to the next yield (true) or to the end (false).
+bool wrapper::__snk_step(Animal*& out)
 {
-    if (!snakehead::resume()) {
-        state = -1;
-        return false;
-    }
-    snakehead::activation depth_;
     const int __snk_resume = state;
-    state = -1;
+    state = snakehead::running_state;
     switch (__snk_resume) {
+    case snakehead::running_state:
+        return snakehead::detail::already_running();
     case 0:
         // L62: yield from stubborn()
         inner_1 = snakehead::make<::generator_kinds::stubborn>();
@@ -515,11 +659,34 @@ bool wrapper::next(Animal*& out)
         }
         if (snakehead::raised()) {
             state = -1;
-            return false;
+            return snakehead::raised_out(this);
         }
     }
     state = -1;
     return false;
+}
+
+// next() without the running link: for a loop over the generator call, which nothing else holds.
+SNK_ALWAYS_INLINE bool wrapper::__snk_next(Animal*& out)
+{
+    if (!snakehead::resume()) {
+        if (state != snakehead::running_state)
+            state = -1;
+        return false;
+    }
+    snakehead::activation depth_;
+    snakehead::resuming(this);
+    return snakehead::suspending(this, __snk_step(out));
+}
+
+// The next value into `out`, or false when the generator is finished.
+bool wrapper::next(Animal*& out)
+{
+    snakehead::RunningLink running_;
+    snakehead::link_running(this, running_);
+    const bool yielded_ = __snk_next(out);
+    snakehead::unlink_running(running_);
+    return yielded_;
 }
 
 void wrapper::trace_fields(snakehead::Tracer& t) const
@@ -536,18 +703,14 @@ const snakehead::Descriptor wrapper::descriptor{"wrapper", nullptr, &wrapper::gc
 
 greeter::greeter() {}
 
-// The next value into `out`, or false when the generator is finished.
-// It is marked finished while it runs: an error leaves it so.
-bool greeter::next(snakehead::str& out)
+// The machine: runs to the next yield (true) or to the end (false).
+bool greeter::__snk_step(snakehead::str& out)
 {
-    if (!snakehead::resume()) {
-        state = -1;
-        return false;
-    }
-    snakehead::activation depth_;
     const int __snk_resume = state;
-    state = -1;
+    state = snakehead::running_state;
     switch (__snk_resume) {
+    case snakehead::running_state:
+        return snakehead::detail::already_running();
     case 0:
         // L66: a = yield "ready"
         out = "ready";
@@ -556,17 +719,23 @@ bool greeter::next(snakehead::str& out)
     case 1:;
         if (snakehead::raised()) {
             state = -1;
-            return false;
+            return snakehead::raised_out(this);
         }
-        a = sent;
-        sent = snakehead::nothing_sent<decltype(sent)>();
+        a = snakehead::slot_as<decltype(a)>(sent);
+        sent = snakehead::none_value<decltype(sent)>();
         while (true) {
-            // L68: a = yield a.name + " says " + a.sound()
+            if (a == nullptr) {
+                // L69: raise TypeError("sent nothing")
+                snakehead::raise(snakehead::exception_with<snakehead::TypeError>(snakehead::box(snakehead::str("sent nothing"))));
+                state = -1;
+                return snakehead::raised_out(this);
+            }
+            // L70: a = yield a.name + " says " + a.sound()
             tmp_1 = a->name + " says ";
             sound_1 = a->sound();
             if (snakehead::raised()) {
                 state = -1;
-                return false;
+                return snakehead::raised_out(this);
             }
             out = tmp_1 + sound_1;
             state = 2;
@@ -574,14 +743,37 @@ bool greeter::next(snakehead::str& out)
         case 2:;
             if (snakehead::raised()) {
                 state = -1;
-                return false;
+                return snakehead::raised_out(this);
             }
-            a = sent;
-            sent = snakehead::nothing_sent<decltype(sent)>();
+            a = snakehead::slot_as<decltype(a)>(sent);
+            sent = snakehead::none_value<decltype(sent)>();
         }
     }
     state = -1;
     return false;
+}
+
+// next() without the running link: for a loop over the generator call, which nothing else holds.
+SNK_ALWAYS_INLINE bool greeter::__snk_next(snakehead::str& out)
+{
+    if (!snakehead::resume()) {
+        if (state != snakehead::running_state)
+            state = -1;
+        return false;
+    }
+    snakehead::activation depth_;
+    snakehead::resuming(this);
+    return snakehead::suspending(this, __snk_step(out));
+}
+
+// The next value into `out`, or false when the generator is finished.
+bool greeter::next(snakehead::str& out)
+{
+    snakehead::RunningLink running_;
+    snakehead::link_running(this, running_);
+    const bool yielded_ = __snk_next(out);
+    snakehead::unlink_running(running_);
+    return yielded_;
 }
 
 void greeter::trace_fields(snakehead::Tracer& t) const
@@ -600,35 +792,54 @@ const snakehead::Descriptor greeter::descriptor{"greeter", nullptr, &greeter::gc
 
 dog_greeter::dog_greeter() {}
 
-// The next value into `out`, or false when the generator is finished.
-// It is marked finished while it runs: an error leaves it so.
-bool dog_greeter::next(snakehead::str& out)
+// The machine: runs to the next yield (true) or to the end (false).
+bool dog_greeter::__snk_step(snakehead::str& out)
 {
-    if (!snakehead::resume()) {
-        state = -1;
-        return false;
-    }
-    snakehead::activation depth_;
     const int __snk_resume = state;
-    state = -1;
+    state = snakehead::running_state;
     switch (__snk_resume) {
+    case snakehead::running_state:
+        return snakehead::detail::already_running();
     case 0:
-        // L73: yield from greeter()
+        // L75: yield from greeter()
         inner_1 = snakehead::make<::generator_kinds::greeter>();
     case 1:;
         inner_1->sent = snakehead::as_element<decltype(inner_1->sent)>(sent);
-        sent = snakehead::nothing_sent<decltype(sent)>();
+        sent = snakehead::none_value<decltype(sent)>();
         if (snakehead::delegate(inner_1, out)) {
             state = 1;
             return true;
         }
         if (snakehead::raised()) {
             state = -1;
-            return false;
+            return snakehead::raised_out(this);
         }
     }
     state = -1;
     return false;
+}
+
+// next() without the running link: for a loop over the generator call, which nothing else holds.
+SNK_ALWAYS_INLINE bool dog_greeter::__snk_next(snakehead::str& out)
+{
+    if (!snakehead::resume()) {
+        if (state != snakehead::running_state)
+            state = -1;
+        return false;
+    }
+    snakehead::activation depth_;
+    snakehead::resuming(this);
+    return snakehead::suspending(this, __snk_step(out));
+}
+
+// The next value into `out`, or false when the generator is finished.
+bool dog_greeter::next(snakehead::str& out)
+{
+    snakehead::RunningLink running_;
+    snakehead::link_running(this, running_);
+    const bool yielded_ = __snk_next(out);
+    snakehead::unlink_running(running_);
+    return yielded_;
 }
 
 void dog_greeter::trace_fields(snakehead::Tracer& t) const
@@ -644,25 +855,25 @@ const snakehead::Descriptor dog_greeter::descriptor{"dog_greeter", nullptr, &dog
                                                     nullptr, 0, snakehead::Kind::Class, 0,
                                                     snakehead::object_offset_of<dog_greeter>};
 
-// L76: def main() -> None:
+// L78: def main() -> None:
 void main()
 {
-    static constexpr snakehead::Function fn_{"main", "generator_kinds.py", 76};
+    static constexpr snakehead::Function fn_{"main", "generator_kinds.py", 78};
     SNK_FRAME(void);
     SNK_ENTER();
     snakehead::Iterator<snakehead::Int>* g = snakehead::make<::generator_kinds::count>(2);
     std::variant<snakehead::Int, std::monostate> a = snakehead::next_or(g,
                                                                         std::variant<snakehead::Int,
                                                                         std::monostate>{std::in_place_index<1>});
-    SNK_CHECK(78);
+    SNK_CHECK(80);
     std::variant<snakehead::Int, std::monostate> b = snakehead::next_or(g,
                                                                         std::variant<snakehead::Int,
                                                                         std::monostate>{std::in_place_index<1>});
-    SNK_CHECK(79);
+    SNK_CHECK(81);
     std::variant<snakehead::Int, std::monostate> c = snakehead::next_or(g,
                                                                         std::variant<snakehead::Int,
                                                                         std::monostate>{std::in_place_index<1>});
-    SNK_CHECK(80);
+    SNK_CHECK(82);
     snakehead::print(union_text_(a), union_text_(b), union_text_(c));
     if (a.index() != 1) {
         snakehead::print("first", *std::get_if<0>(&a) + 1);
@@ -671,62 +882,62 @@ void main()
         snakehead::print("finished");
     }
     snakehead::Iterator<snakehead::str>* w = snakehead::make<::generator_kinds::words>();
-    // L87: print(next(w, 0), next(w, 0))
+    // L89: print(next(w, 0), next(w, 0))
     std::variant<snakehead::Int, snakehead::str> tmp_1 = snakehead::next_or(w,
                                                                             std::variant<snakehead::Int,
                                                                             snakehead::str>{std::in_place_index<0>, 0});
-    SNK_CHECK(87);
+    SNK_CHECK(89);
     std::variant<snakehead::Int, snakehead::str> tmp_2 = snakehead::next_or(w,
                                                                             std::variant<snakehead::Int,
                                                                             snakehead::str>{std::in_place_index<0>, 0});
-    SNK_CHECK(87);
+    SNK_CHECK(89);
     snakehead::print(union_text_(tmp_1), union_text_(tmp_2));
     Animal* an;
     ::generator_kinds::animals* animals_1 = snakehead::make<::generator_kinds::animals>();
-    while (animals_1->next(an)) {
-        // L89: print(an.name, an.sound())
+    while (animals_1->__snk_next(an)) {
+        // L91: print(an.name, an.sound())
         snakehead::str tmp_3 = an->name;
         snakehead::str sound_1 = an->sound();
-        SNK_CHECK(89);
+        SNK_CHECK(91);
         snakehead::print(tmp_3, sound_1);
     }
-    SNK_CHECK(88);
+    SNK_CHECK(90);
     std::variant<snakehead::Int, snakehead::str> m;
     ::generator_kinds::mixed* mixed_1 = snakehead::make<::generator_kinds::mixed>();
-    while (mixed_1->next(m)) {
+    while (mixed_1->__snk_next(m)) {
         snakehead::print("mixed", union_text_(m));
     }
-    SNK_CHECK(90);
+    SNK_CHECK(92);
     std::variant<snakehead::Int, snakehead::str, std::monostate> v;
     ::generator_kinds::maybe* maybe_1 = snakehead::make<::generator_kinds::maybe>();
-    while (maybe_1->next(v)) {
+    while (maybe_1->__snk_next(v)) {
         snakehead::print("maybe", union_text_(v));
     }
-    SNK_CHECK(92);
+    SNK_CHECK(94);
     snakehead::Generator<snakehead::str, Dog*, snakehead::NoneType>* dg = snakehead::make<::generator_kinds::dog_greeter>();
-    // L95: print(next(dg))
+    // L97: print(next(dg))
     snakehead::str tmp_4 = snakehead::next_or_stop(dg);
-    SNK_CHECK(95);
+    SNK_CHECK(97);
     snakehead::print(tmp_4);
-    // L96: print(dg.send(Dog("rex")))
+    // L98: print(dg.send(Dog("rex")))
     Dog* dog_1 = snakehead::init(snakehead::make<Dog>(), "rex");
-    SNK_CHECK(96);
+    SNK_CHECK(98);
     snakehead::str tmp_5 = snakehead::send(dg, dog_1);
-    SNK_CHECK(96);
+    SNK_CHECK(98);
     snakehead::print(tmp_5);
-    // L97: print(dg.send(Dog("max")))
+    // L99: print(dg.send(Dog("max")))
     Dog* dog_2 = snakehead::init(snakehead::make<Dog>(), "max");
-    SNK_CHECK(97);
+    SNK_CHECK(99);
     snakehead::str tmp_6 = snakehead::send(dg, dog_2);
-    SNK_CHECK(97);
+    SNK_CHECK(99);
     snakehead::print(tmp_6);
     snakehead::Generator<Animal*, snakehead::NoneType, snakehead::NoneType>* wr = snakehead::make<::generator_kinds::wrapper>();
-    // L99: print(next(wr).name)
+    // L101: print(next(wr).name)
     Animal* tmp_7 = snakehead::next_or_stop(wr);
-    SNK_CHECK(99);
+    SNK_CHECK(101);
     snakehead::print(tmp_7->name);
     snakehead::close_by_hand(wr);
-    SNK_CHECK(100);
+    SNK_CHECK(102);
     snakehead::print("closed");
 }
 

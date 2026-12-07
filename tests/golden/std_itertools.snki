@@ -2,7 +2,7 @@ snakehead-interface 1
 module std_itertools (std_itertools.py)
 imports itertools
 def squares() -> Iterator[int]: generator; may raise RecursionError; realtime
-def main() -> None: may raise IndexError, ValueError, RecursionError, OverflowError, StopIteration; not realtime
+def main() -> None: may raise ValueError, IndexError, RecursionError, OverflowError, StopIteration; not realtime
 def larger(a: int, b: int) -> int: may raise RecursionError; realtime; escapes a, b
 def range_list(n: int) -> list[int]: may raise RecursionError; not realtime
-cpp-interface 3fd027ae5b9ed316d521b97effd42ce8
+cpp-interface 5d6571a40b4ea3a0c61d2322a7bb5c27

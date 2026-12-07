@@ -62,6 +62,8 @@ struct Box : snakehead::Object {
 struct gen final : snakehead::Generator<snakehead::Int, snakehead::NoneType, snakehead::NoneType> {
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
+    static constexpr bool handles_exc = false;
+    static constexpr bool holds_exc = false;
     snakehead::list<snakehead::Int> xs;
     snakehead::Int x;
     snakehead::Int __snk_v_y_30_17;
@@ -77,8 +79,13 @@ struct gen final : snakehead::Generator<snakehead::Int, snakehead::NoneType, sna
 
     explicit gen(snakehead::list<snakehead::Int> xs);
 
+    // The machine: runs to the next yield (true) or to the end (false).
+    bool __snk_step(snakehead::Int& out);
+
+    // next() without the running link: for a loop over the generator call, which nothing else holds.
+    SNK_ALWAYS_INLINE bool __snk_next(snakehead::Int& out);
+
     // The next value into `out`, or false when the generator is finished.
-    // It is marked finished while it runs: an error leaves it so.
     bool next(snakehead::Int& out) override;
 
     void trace_fields(snakehead::Tracer& t) const;

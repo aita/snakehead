@@ -295,7 +295,7 @@ and lstmt_ fx sx (s : stmt) : C.stmt list =
     let pre, cg = match g.e with Call (c, a, o) -> lcall fx sx ~top:true g c a o | _ -> lexpr fx sx g in
     let gv = fresh fx fn.name in
     let decl = C.s (C.Decl (gen_struct g ^ "*", gv, C.Eq cg)) in
-    let loop sx'' = C.s (C.While (C.Call (C.Arrow (C.Id gv, "next"), [ C.Id (var_id v) ]), loop_flags lp (lblock fx sx'' b))) in
+    let loop sx'' = C.s (C.While (C.Call (C.Arrow (C.Id gv, hidden_cpp "next"), [ C.Id (var_id v) ]), loop_flags lp (lblock fx sx'' b))) in
     if not (gen_closes fn) then begin
       let w = loop sx' in
       let after = after_raising fx sx fn.raises in
@@ -360,12 +360,12 @@ and lstmt_ fx sx (s : stmt) : C.stmt list =
     let pre, cx = if x.ty = TNone then ([], C.Id "snakehead::NoneType{}") else lexpr fx sx x in
     match fx.gen with
     | None ->
-      (* a finally with a yield run by a jump's cleanup (finally_k): it goes on to its
-         end without suspending, since a jump cannot be held at a yield *)
+      (* a finally with a yield run by the cleanup of an error that stays a fault (finally_k): it
+         goes on to its end without suspending, since a fault cannot be held at a yield *)
       let keep = match x.e with
         | Local _ | Int _ | Float _ | Bool _ | Str _ | None_ | Const _ -> []
         | _ -> [ C.s (C.ExprS (C.Call (C.Id "static_cast<void>", [ cx ]))) ] in
-      C.s (C.Comment (stmt_comment fx.src s.sloc @ [ "(a jump is unwinding: not suspended here)" ])) :: mark (pre @ keep)
+      C.s (C.Comment (stmt_comment fx.src s.sloc @ [ "(a fault is unwinding: not suspended here)" ])) :: mark (pre @ keep)
     | Some g ->
       g.next_state <- g.next_state + 1;
       let k = g.next_state in
@@ -373,10 +373,12 @@ and lstmt_ fx sx (s : stmt) : C.stmt list =
                    C.s (C.Return (Some (C.Id "true"))) ] in
       (* throw() and close() resume the generator with an exception pending *)
       let pending = [ { (check_stmt fx sx) with C.src = Some s.id } ] in
-      (* what send() passed: the yield's value, taken (a later next() sends nothing) *)
+      (* what send() passed: the yield's value, an S | None, taken (a later next() sends None) *)
       let take = if not g.shared.sends then []
-        else (match v with Some v -> [ C.s (C.ExprS (C.Bin ("=", C.Id (var_id v), C.Id "sent"))) ] | None -> [])
-             @ [ C.s (C.ExprS (C.Bin ("=", C.Id "sent", C.Call (C.Id "snakehead::nothing_sent<decltype(sent)>", [])))) ] in
+        else (match v with
+            | Some v -> [ C.s (C.ExprS (C.Bin ("=", C.Id (var_id v), C.Call (C.Id ("snakehead::slot_as<decltype(" ^ var_id v ^ ")>"), [ C.Id "sent" ])))) ]
+            | None -> [])
+             @ [ C.s (C.ExprS (C.Bin ("=", C.Id "sent", C.Call (C.Id "snakehead::none_value<decltype(sent)>", [])))) ] in
       comment () :: mark (pre @ body) @ [ C.s (C.Case (Printf.sprintf "case %d:;" k)) ] @ pending @ mark take)
   | YieldFrom (x, v) -> ldelegate fx sx s x v ~what:"inner"
   | Await (x, v) when (match x.ty with TCoro _ -> true | _ -> false) -> ldelegate fx sx s x v ~what:"awaited"

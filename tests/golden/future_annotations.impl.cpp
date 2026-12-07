@@ -69,7 +69,7 @@ Node* Tree::deepest()
     Node* best = root;
     Node* n;
     ::future_annotations::Node_walk* Node_walk_1 = snakehead::make<::future_annotations::Node_walk>(root);
-    while (Node_walk_1->next(n)) {
+    while (Node_walk_1->__snk_next(n)) {
         if (n->value > best->value) {
             best = n;
         }
@@ -93,25 +93,21 @@ const snakehead::Descriptor Tree::descriptor{"Tree", nullptr, &Tree::gc_type, "_
 
 Node_walk::Node_walk(Node* self) : self(self) {}
 
-// The next value into `out`, or false when the generator is finished.
-// It is marked finished while it runs: an error leaves it so.
-bool Node_walk::next(Node*& out)
+// The machine: runs to the next yield (true) or to the end (false).
+bool Node_walk::__snk_step(Node*& out)
 {
-    if (!snakehead::resume()) {
-        state = -1;
-        return false;
-    }
-    snakehead::activation depth_;
     const int __snk_resume = state;
-    state = -1;
+    state = snakehead::running_state;
     switch (__snk_resume) {
+    case snakehead::running_state:
+        return snakehead::detail::already_running();
     case 0:
         todo = snakehead::list<Node*>{self};
         while (snakehead::len(todo) != 0) {
             n = todo.pop(0);
             if (snakehead::raised()) {
                 state = -1;
-                return false;
+                return snakehead::raised_out(this);
             }
             todo = n->children + todo;
             // L30: yield n
@@ -121,12 +117,35 @@ bool Node_walk::next(Node*& out)
         case 1:;
             if (snakehead::raised()) {
                 state = -1;
-                return false;
+                return snakehead::raised_out(this);
             }
         }
     }
     state = -1;
     return false;
+}
+
+// next() without the running link: for a loop over the generator call, which nothing else holds.
+SNK_ALWAYS_INLINE bool Node_walk::__snk_next(Node*& out)
+{
+    if (!snakehead::resume()) {
+        if (state != snakehead::running_state)
+            state = -1;
+        return false;
+    }
+    snakehead::activation depth_;
+    snakehead::resuming(this);
+    return snakehead::suspending(this, __snk_step(out));
+}
+
+// The next value into `out`, or false when the generator is finished.
+bool Node_walk::next(Node*& out)
+{
+    snakehead::RunningLink running_;
+    snakehead::link_running(this, running_);
+    const bool yielded_ = __snk_next(out);
+    snakehead::unlink_running(running_);
+    return yielded_;
 }
 
 void Node_walk::trace_fields(snakehead::Tracer& t) const
@@ -203,7 +222,7 @@ snakehead::Int total(Tree* tree)
     snakehead::list<snakehead::Int> __snk_comp_59_14;
     Node* __snk_v_n_59_14;
     ::future_annotations::Node_walk* Node_walk_1 = snakehead::make<::future_annotations::Node_walk>(tree->root);
-    while (Node_walk_1->next(__snk_v_n_59_14)) {
+    while (Node_walk_1->__snk_next(__snk_v_n_59_14)) {
         __snk_comp_59_14.append(__snk_v_n_59_14->value);
     }
     SNK_CHECK(59);
@@ -250,7 +269,7 @@ void main()
     snakehead::list<snakehead::Int> __snk_comp_73_10;
     Node* __snk_v_n_73_10;
     ::future_annotations::Node_walk* Node_walk_1 = snakehead::make<::future_annotations::Node_walk>(tree->root);
-    while (Node_walk_1->next(__snk_v_n_73_10)) {
+    while (Node_walk_1->__snk_next(__snk_v_n_73_10)) {
         __snk_comp_73_10.append(__snk_v_n_73_10->value);
     }
     SNK_CHECK(73);

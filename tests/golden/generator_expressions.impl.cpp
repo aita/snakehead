@@ -8,10 +8,15 @@
 // list or a dict, in an f-string, an augmented assignment to a local, a field and an item (the
 // target read before the generator suspends), a field assignment, a return, an if and a while
 // condition, a for loop's iterable, a with item, a raise; and what Python evaluates before the
-// suspension (a field another caller changes while the generator waits) read before it.
+// suspension (a field another caller changes while the generator waits) read before it. What a
+// yield gives is an `S | None` (None when next() resumes it): val() and text() narrow it where an
+// `S` is needed.
 module;
 
 #include <cstdint>
+#include <string>
+#include <type_traits>
+#include <variant>
 #include "snakehead/check.hpp"
 
 module generator_expressions;
@@ -20,10 +25,10 @@ import snakehead;
 
 namespace generator_expressions {
 
-// L11: def __init__(self) -> None:
+// L13: def __init__(self) -> None:
 void Box::init_()
 {
-    static constexpr snakehead::Function fn_{"__init__", "generator_expressions.py", 11};
+    static constexpr snakehead::Function fn_{"__init__", "generator_expressions.py", 13};
     SNK_FRAME(void);
     SNK_ENTER();
     n = 0;
@@ -45,10 +50,10 @@ const snakehead::Descriptor Box::descriptor{"Box", nullptr, &Box::gc_type, "__ma
                                             snakehead::Kind::Class, 0,
                                             snakehead::object_offset_of<Box>};
 
-// L18: def __init__(self, text: str) -> None:
+// L20: def __init__(self, text: str) -> None:
 void Shout::init_(snakehead::str text)
 {
-    static constexpr snakehead::Function fn_{"__init__", "generator_expressions.py", 18};
+    static constexpr snakehead::Function fn_{"__init__", "generator_expressions.py", 20};
     SNK_FRAME(void);
     SNK_ENTER();
     snakehead::set_exception_args(this);
@@ -70,29 +75,29 @@ const snakehead::Descriptor Shout::descriptor{"Shout", &snakehead::Exception::de
                                               snakehead::ancestors<snakehead::BaseException,
                                               snakehead::Exception>};
 
-// L24: def __init__(self, name: str) -> None:
+// L26: def __init__(self, name: str) -> None:
 void Manager::init_(snakehead::str name)
 {
-    static constexpr snakehead::Function fn_{"__init__", "generator_expressions.py", 24};
+    static constexpr snakehead::Function fn_{"__init__", "generator_expressions.py", 26};
     SNK_FRAME(void);
     SNK_ENTER();
     this->name = snakehead::shaded(name);
 }
 
-// L27: def __enter__(self) -> str:
+// L29: def __enter__(self) -> str:
 snakehead::str Manager::enter_()
 {
-    static constexpr snakehead::Function fn_{"__enter__", "generator_expressions.py", 27};
+    static constexpr snakehead::Function fn_{"__enter__", "generator_expressions.py", 29};
     SNK_FRAME(snakehead::str);
     SNK_ENTER();
     snakehead::print("enter", name);
     return name;
 }
 
-// L31: def __exit__(self, exc_type: type[BaseException] | None, exc: BaseException | None, tb: TracebackType | None) -> None:
+// L33: def __exit__(self, exc_type: type[BaseException] | None, exc: BaseException | None, tb: TracebackType | None) -> None:
 bool Manager::exit_(snakehead::BaseException*)
 {
-    static constexpr snakehead::Function fn_{"__exit__", "generator_expressions.py", 31};
+    static constexpr snakehead::Function fn_{"__exit__", "generator_expressions.py", 33};
     SNK_FRAME(bool);
     SNK_ENTER();
     snakehead::print("exit", name);
@@ -113,197 +118,276 @@ const snakehead::Descriptor Manager::descriptor{"Manager", nullptr, &Manager::gc
 
 summer::summer(Box* box) : box(box) {}
 
-// The next value into `out`, or false when the generator is finished.
-// It is marked finished while it runs: an error leaves it so.
-bool summer::next(snakehead::Int& out)
+// The machine: runs to the next yield (true) or to the end (false).
+bool summer::__snk_step(snakehead::Int& out)
 {
-    if (!snakehead::resume()) {
-        state = -1;
-        return false;
-    }
-    snakehead::activation depth_;
     const int __snk_resume = state;
-    state = -1;
+    state = snakehead::running_state;
     switch (__snk_resume) {
+    case snakehead::running_state:
+        return snakehead::detail::already_running();
     case 0:
         total = 0;
-        // L43: yield 1) * 2
+        // L57: yield 1)) * 2
         out = 1;
         state = 1;
         return true;
     case 1:;
         if (snakehead::raised()) {
             state = -1;
-            return false;
+            return snakehead::raised_out(this);
         }
-        sent_1 = sent;
-        sent = snakehead::nothing_sent<decltype(sent)>();
-        total += sent_1 * 2;
+        sent_1 = snakehead::slot_as<decltype(sent_1)>(sent);
+        sent = snakehead::none_value<decltype(sent)>();
+        // L57: total += val((yield 1)) * 2
+        val_1 = ::generator_expressions::val(sent_1);
+        if (snakehead::raised()) {
+            state = -1;
+            return snakehead::raised_out(this);
+        }
+        total += val_1 * 2;
         snakehead::print("total", total);
         operand_1 = box->n;
-        // L46: yield 2), box.n)
+        // L60: yield 2)), box.n)
         out = 2;
         state = 2;
         return true;
     case 2:;
         if (snakehead::raised()) {
             state = -1;
-            return false;
+            return snakehead::raised_out(this);
         }
-        sent_2 = sent;
-        sent = snakehead::nothing_sent<decltype(sent)>();
-        s = ::generator_expressions::show(operand_1, sent_2, box->n);
+        sent_2 = snakehead::slot_as<decltype(sent_2)>(sent);
+        sent = snakehead::none_value<decltype(sent)>();
+        // L60: s = show(box.n, val((yield 2)), box.n)
+        val_2 = ::generator_expressions::val(sent_2);
         if (snakehead::raised()) {
             state = -1;
-            return false;
+            return snakehead::raised_out(this);
+        }
+        s = ::generator_expressions::show(operand_1, val_2, box->n);
+        if (snakehead::raised()) {
+            state = -1;
+            return snakehead::raised_out(this);
         }
         snakehead::print(s);
         operand_2 = box->n;
-        // L49: yield 3), 10]
+        // L63: yield 3)), 10]
         out = 3;
         state = 3;
         return true;
     case 3:;
         if (snakehead::raised()) {
             state = -1;
-            return false;
+            return snakehead::raised_out(this);
         }
-        sent_3 = sent;
-        sent = snakehead::nothing_sent<decltype(sent)>();
-        xs = snakehead::list<snakehead::Int>{operand_2, sent_3, 10};
-        // L50: yield 4), "b": box.n}
+        sent_3 = snakehead::slot_as<decltype(sent_3)>(sent);
+        sent = snakehead::none_value<decltype(sent)>();
+        // L63: xs = [box.n, val((yield 3)), 10]
+        val_3 = ::generator_expressions::val(sent_3);
+        if (snakehead::raised()) {
+            state = -1;
+            return snakehead::raised_out(this);
+        }
+        xs = snakehead::list<snakehead::Int>{operand_2, val_3, 10};
+        // L64: yield 4)), "b": box.n}
         out = 4;
         state = 4;
         return true;
     case 4:;
         if (snakehead::raised()) {
             state = -1;
-            return false;
+            return snakehead::raised_out(this);
         }
-        sent_4 = sent;
-        sent = snakehead::nothing_sent<decltype(sent)>();
-        d = snakehead::dict<snakehead::str, snakehead::Int>{{"a", sent_4}, {"b", box->n}};
-        // L51: yield 5)} with {box.label}")
+        sent_4 = snakehead::slot_as<decltype(sent_4)>(sent);
+        sent = snakehead::none_value<decltype(sent)>();
+        // L64: d = {"a": val((yield 4)), "b": box.n}
+        val_4 = ::generator_expressions::val(sent_4);
+        if (snakehead::raised()) {
+            state = -1;
+            return snakehead::raised_out(this);
+        }
+        d = snakehead::dict<snakehead::str, snakehead::Int>{{"a", val_4}, {"b", box->n}};
+        // L65: yield 5)} with {box.label}")
         out = 5;
         state = 5;
         return true;
     case 5:;
         if (snakehead::raised()) {
             state = -1;
-            return false;
+            return snakehead::raised_out(this);
         }
-        sent_5 = sent;
-        sent = snakehead::nothing_sent<decltype(sent)>();
-        snakehead::print(xs, d, snakehead::format("got ", sent_5, " with ", box->label));
+        sent_5 = snakehead::slot_as<decltype(sent_5)>(sent);
+        sent = snakehead::none_value<decltype(sent)>();
+        snakehead::print(xs, d,
+                         snakehead::format("got ", union_text_(sent_5), " with ", box->label));
         current_1 = box->n;
-        // L53: yield 6
+        // L67: yield 6))
         out = 6;
         state = 6;
         return true;
     case 6:;
         if (snakehead::raised()) {
             state = -1;
-            return false;
+            return snakehead::raised_out(this);
         }
-        sent_6 = sent;
-        sent = snakehead::nothing_sent<decltype(sent)>();
-        current_1 += sent_6;
+        sent_6 = snakehead::slot_as<decltype(sent_6)>(sent);
+        sent = snakehead::none_value<decltype(sent)>();
+        // L67: box.n += val((yield 6))
+        val_5 = ::generator_expressions::val(sent_6);
+        if (snakehead::raised()) {
+            state = -1;
+            return snakehead::raised_out(this);
+        }
+        current_1 += val_5;
         box->n = current_1;
         operand_3 = box->items;
         current_2 = operand_3[0];
-        // L54: yield 7
+        // L68: yield 7))
         out = 7;
         state = 7;
         return true;
     case 7:;
         if (snakehead::raised()) {
             state = -1;
-            return false;
+            return snakehead::raised_out(this);
         }
-        sent_7 = sent;
-        sent = snakehead::nothing_sent<decltype(sent)>();
-        current_2 += sent_7;
+        sent_7 = snakehead::slot_as<decltype(sent_7)>(sent);
+        sent = snakehead::none_value<decltype(sent)>();
+        // L68: box.items[0] += val((yield 7))
+        val_6 = ::generator_expressions::val(sent_7);
+        if (snakehead::raised()) {
+            state = -1;
+            return snakehead::raised_out(this);
+        }
+        current_2 += val_6;
         operand_3.store(0) = current_2;
         snakehead::print("box", box->n, box->items);
-        // L57: yield 8)}"
+        // L71: yield 8)}"
         out = 8;
         state = 8;
         return true;
     case 8:;
         if (snakehead::raised()) {
             state = -1;
-            return false;
+            return snakehead::raised_out(this);
         }
-        sent_8 = sent;
-        sent = snakehead::nothing_sent<decltype(sent)>();
-        box->label = snakehead::shaded(snakehead::format("label", sent_8));
+        sent_8 = snakehead::slot_as<decltype(sent_8)>(sent);
+        sent = snakehead::none_value<decltype(sent)>();
+        box->label = snakehead::shaded(snakehead::format("label", union_text_(sent_8)));
         snakehead::print(box->label);
-        // L60: yield 9) > 5:
+        // L74: yield 9)) > 5:
         out = 9;
         state = 9;
         return true;
     case 9:;
         if (snakehead::raised()) {
             state = -1;
-            return false;
+            return snakehead::raised_out(this);
         }
-        sent_9 = sent;
-        sent = snakehead::nothing_sent<decltype(sent)>();
-        if (sent_9 > 5) {
+        sent_9 = snakehead::slot_as<decltype(sent_9)>(sent);
+        sent = snakehead::none_value<decltype(sent)>();
+        // L74: if val((yield 9)) > 5:
+        //          print("big")
+        //      else:
+        //          print("small")
+        val_7 = ::generator_expressions::val(sent_9);
+        if (snakehead::raised()) {
+            state = -1;
+            return snakehead::raised_out(this);
+        }
+        if (val_7 > 5) {
             snakehead::print("big");
         } else {
             snakehead::print("small");
         }
         while (true) {
-            // L65: yield 10) != 0:
+            // L79: yield 10) != 0:
             out = 10;
             state = 10;
             return true;
         case 10:;
             if (snakehead::raised()) {
                 state = -1;
-                return false;
+                return snakehead::raised_out(this);
             }
-            sent_10 = sent;
-            sent = snakehead::nothing_sent<decltype(sent)>();
-            if (sent_10 != 0) {
+            sent_10 = snakehead::slot_as<decltype(sent_10)>(sent);
+            sent = snakehead::none_value<decltype(sent)>();
+            if (sent_10 != std::variant<snakehead::Int,
+                std::monostate>{std::in_place_index<0>, 0}) {
             } else {
                 break;
             }
             snakehead::print("again");
         }
-        // L68: yield 11)):
+        // L82: yield 11))):
         out = 11;
         state = 11;
         return true;
     case 11:;
         if (snakehead::raised()) {
             state = -1;
-            return false;
+            return snakehead::raised_out(this);
         }
-        sent_11 = sent;
-        sent = snakehead::nothing_sent<decltype(sent)>();
-        for (v = 0; v < sent_11; v++) {
+        sent_11 = snakehead::slot_as<decltype(sent_11)>(sent);
+        sent = snakehead::none_value<decltype(sent)>();
+        // L82: for v in range(val((yield 11))):
+        //          print("v", v)
+        val_8 = ::generator_expressions::val(sent_11);
+        if (snakehead::raised()) {
+            state = -1;
+            return snakehead::raised_out(this);
+        }
+        v_stop_1 = val_8;
+        for (v = 0; v < v_stop_1; v++) {
             snakehead::print("v", v);
         }
-        // L70: yield 12)
+        // L84: yield 12))
         out = 12;
         state = 12;
         return true;
     case 12:;
         if (snakehead::raised()) {
             state = -1;
-            return false;
+            return snakehead::raised_out(this);
         }
-        sent_12 = sent;
-        sent = snakehead::nothing_sent<decltype(sent)>();
-        // L70: return total + (yield 12)
-        returned = total + sent_12;
+        sent_12 = snakehead::slot_as<decltype(sent_12)>(sent);
+        sent = snakehead::none_value<decltype(sent)>();
+        // L84: return total + val((yield 12))
+        val_9 = ::generator_expressions::val(sent_12);
+        if (snakehead::raised()) {
+            state = -1;
+            return snakehead::raised_out(this);
+        }
+        returned = total + val_9;
         state = -1;
         return false;
     }
     state = -1;
     return false;
+}
+
+// next() without the running link: for a loop over the generator call, which nothing else holds.
+SNK_ALWAYS_INLINE bool summer::__snk_next(snakehead::Int& out)
+{
+    if (!snakehead::resume()) {
+        if (state != snakehead::running_state)
+            state = -1;
+        return false;
+    }
+    snakehead::activation depth_;
+    snakehead::resuming(this);
+    return snakehead::suspending(this, __snk_step(out));
+}
+
+// The next value into `out`, or false when the generator is finished.
+bool summer::next(snakehead::Int& out)
+{
+    snakehead::RunningLink running_;
+    snakehead::link_running(this, running_);
+    const bool yielded_ = __snk_next(out);
+    snakehead::unlink_running(running_);
+    return yielded_;
 }
 
 void summer::trace_fields(snakehead::Tracer& t) const
@@ -332,6 +416,16 @@ void summer::trace_fields(snakehead::Tracer& t) const
     snakehead::trace(t, this->sent_11);
     snakehead::trace(t, this->v);
     snakehead::trace(t, this->sent_12);
+    snakehead::trace(t, this->val_1);
+    snakehead::trace(t, this->val_2);
+    snakehead::trace(t, this->val_3);
+    snakehead::trace(t, this->val_4);
+    snakehead::trace(t, this->val_5);
+    snakehead::trace(t, this->val_6);
+    snakehead::trace(t, this->val_7);
+    snakehead::trace(t, this->val_8);
+    snakehead::trace(t, this->v_stop_1);
+    snakehead::trace(t, this->val_9);
 }
 
 const snakehead::GcType summer::gc_type{sizeof(summer), &snakehead::trace_object<summer>, nullptr,
@@ -342,32 +436,33 @@ const snakehead::Descriptor summer::descriptor{"summer", nullptr, &summer::gc_ty
 
 inner::inner(snakehead::Int n) : n(n) {}
 
-// The next value into `out`, or false when the generator is finished.
-// It is marked finished while it runs: an error leaves it so.
-bool inner::next(snakehead::Int& out)
+// The machine: runs to the next yield (true) or to the end (false).
+bool inner::__snk_step(snakehead::Int& out)
 {
-    if (!snakehead::resume()) {
-        state = -1;
-        return false;
-    }
-    snakehead::activation depth_;
     const int __snk_resume = state;
-    state = -1;
+    state = snakehead::running_state;
     switch (__snk_resume) {
+    case snakehead::running_state:
+        return snakehead::detail::already_running();
     case 0:
-        // L74: got = yield n
+        // L88: got = yield n
         out = n;
         state = 1;
         return true;
     case 1:;
         if (snakehead::raised()) {
             state = -1;
-            return false;
+            return snakehead::raised_out(this);
         }
-        got = sent;
-        sent = snakehead::nothing_sent<decltype(sent)>();
-        // L75: return got * 10
-        returned = got * 10;
+        got = snakehead::slot_as<decltype(got)>(sent);
+        sent = snakehead::none_value<decltype(sent)>();
+        // L89: return val(got) * 10
+        val_1 = ::generator_expressions::val(got);
+        if (snakehead::raised()) {
+            state = -1;
+            return snakehead::raised_out(this);
+        }
+        returned = val_1 * 10;
         state = -1;
         return false;
     }
@@ -375,11 +470,35 @@ bool inner::next(snakehead::Int& out)
     return false;
 }
 
+// next() without the running link: for a loop over the generator call, which nothing else holds.
+SNK_ALWAYS_INLINE bool inner::__snk_next(snakehead::Int& out)
+{
+    if (!snakehead::resume()) {
+        if (state != snakehead::running_state)
+            state = -1;
+        return false;
+    }
+    snakehead::activation depth_;
+    snakehead::resuming(this);
+    return snakehead::suspending(this, __snk_step(out));
+}
+
+// The next value into `out`, or false when the generator is finished.
+bool inner::next(snakehead::Int& out)
+{
+    snakehead::RunningLink running_;
+    snakehead::link_running(this, running_);
+    const bool yielded_ = __snk_next(out);
+    snakehead::unlink_running(running_);
+    return yielded_;
+}
+
 void inner::trace_fields(snakehead::Tracer& t) const
 {
     snakehead::Generator<snakehead::Int, snakehead::Int, snakehead::Int>::trace_fields(t);
     snakehead::trace(t, this->n);
     snakehead::trace(t, this->got);
+    snakehead::trace(t, this->val_1);
 }
 
 const snakehead::GcType inner::gc_type{sizeof(inner), &snakehead::trace_object<inner>, nullptr,
@@ -390,57 +509,76 @@ const snakehead::Descriptor inner::descriptor{"inner", nullptr, &inner::gc_type,
 
 outer::outer() {}
 
-// The next value into `out`, or false when the generator is finished.
-// It is marked finished while it runs: an error leaves it so.
-bool outer::next(snakehead::Int& out)
+// The machine: runs to the next yield (true) or to the end (false).
+bool outer::__snk_step(snakehead::Int& out)
 {
-    if (!snakehead::resume()) {
-        state = -1;
-        return false;
-    }
-    snakehead::activation depth_;
     const int __snk_resume = state;
-    state = -1;
+    state = snakehead::running_state;
     switch (__snk_resume) {
+    case snakehead::running_state:
+        return snakehead::detail::already_running();
     case 0:
-        // L80: yield from inner(7))
+        // L94: yield from inner(7))
         inner_1 = snakehead::make<::generator_expressions::inner>(7);
     case 1:;
         inner_1->sent = sent;
-        sent = snakehead::nothing_sent<decltype(sent)>();
+        sent = snakehead::none_value<decltype(sent)>();
         if (snakehead::delegate(inner_1, out)) {
             state = 1;
             return true;
         }
         if (snakehead::raised()) {
             state = -1;
-            return false;
+            return snakehead::raised_out(this);
         }
         returned_1 = inner_1->returned;
         a = 1 + returned_1;
-        // L81: yield from inner(8)))
+        // L95: yield from inner(8)))
         inner_2 = snakehead::make<::generator_expressions::inner>(8);
     case 2:;
         inner_2->sent = sent;
-        sent = snakehead::nothing_sent<decltype(sent)>();
+        sent = snakehead::none_value<decltype(sent)>();
         if (snakehead::delegate(inner_2, out)) {
             state = 2;
             return true;
         }
         if (snakehead::raised()) {
             state = -1;
-            return false;
+            return snakehead::raised_out(this);
         }
         returned_2 = inner_2->returned;
         b = snakehead::to_str(returned_2);
         snakehead::print("outer", a, b);
-        // L83: return f"{a}:{b}"
+        // L97: return f"{a}:{b}"
         returned = snakehead::format(a, ":", b);
         state = -1;
         return false;
     }
     state = -1;
     return false;
+}
+
+// next() without the running link: for a loop over the generator call, which nothing else holds.
+SNK_ALWAYS_INLINE bool outer::__snk_next(snakehead::Int& out)
+{
+    if (!snakehead::resume()) {
+        if (state != snakehead::running_state)
+            state = -1;
+        return false;
+    }
+    snakehead::activation depth_;
+    snakehead::resuming(this);
+    return snakehead::suspending(this, __snk_step(out));
+}
+
+// The next value into `out`, or false when the generator is finished.
+bool outer::next(snakehead::Int& out)
+{
+    snakehead::RunningLink running_;
+    snakehead::link_running(this, running_);
+    const bool yielded_ = __snk_next(out);
+    snakehead::unlink_running(running_);
+    return yielded_;
 }
 
 void outer::trace_fields(snakehead::Tracer& t) const
@@ -462,12 +600,12 @@ const snakehead::Descriptor outer::descriptor{"outer", nullptr, &outer::gc_type,
 
 with_raise::with_raise() {}
 
-// L89: try (except): the body, to its next yield (false when it ends)
+// L103: try (except): the body, to its next yield (false when it ends)
 bool with_raise::body_1(snakehead::str& out)
 {
     switch (tstate_1) {
     case 0:
-        // L90: yield "text"))
+        // L104: yield "text")))
         out = "text";
         tstate_1 = 1;
         return true;
@@ -476,10 +614,15 @@ bool with_raise::body_1(snakehead::str& out)
             tstate_1 = 0;
             return false;
         }
-        sent_2 = sent;
-        sent = snakehead::nothing_sent<decltype(sent)>();
-        // L90: raise Shout((yield "text"))
-        shout_1 = snakehead::init(snakehead::make<Shout>(), sent_2);
+        sent_2 = snakehead::slot_as<decltype(sent_2)>(sent);
+        sent = snakehead::none_value<decltype(sent)>();
+        // L104: raise Shout(text((yield "text")))
+        text_2 = ::generator_expressions::text(sent_2);
+        if (snakehead::raised()) {
+            tstate_1 = 0;
+            return false;
+        }
+        shout_1 = snakehead::init(snakehead::make<Shout>(), text_2);
         if (snakehead::raised()) {
             tstate_1 = 0;
             return false;
@@ -492,61 +635,95 @@ bool with_raise::body_1(snakehead::str& out)
     return false;
 }
 
-// The next value into `out`, or false when the generator is finished.
-// It is marked finished while it runs: an error leaves it so.
-bool with_raise::next(snakehead::str& out)
+// The machine: runs to the next yield (true) or to the end (false).
+bool with_raise::__snk_step(snakehead::str& out)
 {
-    if (!snakehead::resume()) {
-        state = -1;
-        return false;
-    }
-    snakehead::activation depth_;
     const int __snk_resume = state;
-    state = -1;
+    state = snakehead::running_state;
     switch (__snk_resume) {
+    case snakehead::running_state:
+        return snakehead::detail::already_running();
     case 0:
-        // L87: yield "name")) as m:
+        // L101: yield "name"))) as m:
         out = "name";
         state = 1;
         return true;
     case 1:;
         if (snakehead::raised()) {
             state = -1;
-            return false;
+            return snakehead::raised_out(this);
         }
-        sent_1 = sent;
-        sent = snakehead::nothing_sent<decltype(sent)>();
-        // L87: with Manager((yield "name")) as m:
-        //          print("in", m)
-        manager_1 = snakehead::init(snakehead::make<Manager>(), sent_1);
+        sent_1 = snakehead::slot_as<decltype(sent_1)>(sent);
+        sent = snakehead::none_value<decltype(sent)>();
+        // L101: with Manager(text((yield "name"))) as m:
+        //           print("in", m)
+        text_1 = ::generator_expressions::text(sent_1);
         if (snakehead::raised()) {
             state = -1;
-            return false;
+            return snakehead::raised_out(this);
+        }
+        manager_1 = snakehead::init(snakehead::make<Manager>(), text_1);
+        if (snakehead::raised()) {
+            state = -1;
+            return snakehead::raised_out(this);
         }
         snakehead::with_(manager_1, [&](snakehead::str m) {
             snakehead::print("in", m);
         });
         if (snakehead::raised()) {
             state = -1;
-            return false;
+            return snakehead::raised_out(this);
         }
-        // L89: try:
+        // L103: try:
     case 2:;
-        if (body_1(out)) {
+        if (snakehead::region_step(this, tstate_1, hexc_1, [&] { return body_1(out); }, [] {})) {
             state = 2;
             return true;
         }
         if (snakehead::raised_is<Shout>()) {
-            // L91: except Shout as e:
+            // L105: except Shout as e:
             e = snakehead::take_raised<Shout>();
+            snakehead::generator_handle(this, e, hprev_1);
             snakehead::print("caught", e->text);
+            snakehead::generator_unhandle(this, hprev_1);
         } else if (snakehead::raised()) {
             state = -1;
-            return false;
+            return snakehead::raised_out(this);
         }
     }
     state = -1;
     return false;
+}
+
+// next() without the running link: for a loop over the generator call, which nothing else holds.
+SNK_ALWAYS_INLINE bool with_raise::__snk_next(snakehead::str& out)
+{
+    if (!snakehead::resume()) {
+        if (state != snakehead::running_state)
+            state = -1;
+        return false;
+    }
+    snakehead::activation depth_;
+    snakehead::resuming(this);
+    return snakehead::suspending(this, __snk_step(out));
+}
+
+// The next value into `out`, or false when the generator is finished.
+bool with_raise::next(snakehead::str& out)
+{
+    snakehead::RunningLink running_;
+    snakehead::link_running(this, running_);
+    const bool yielded_ = __snk_next(out);
+    snakehead::unlink_running(running_);
+    return yielded_;
+}
+
+// Lets go of the exceptions it kept, when it has finished.
+void with_raise::__snk_release()
+{
+    this->exc_ = nullptr;
+    hexc_1 = nullptr;
+    hprev_1 = nullptr;
 }
 
 void with_raise::trace_fields(snakehead::Tracer& t) const
@@ -556,9 +733,13 @@ void with_raise::trace_fields(snakehead::Tracer& t) const
     snakehead::trace(t, this->m);
     snakehead::trace(t, this->sent_2);
     snakehead::trace(t, this->e);
+    snakehead::trace(t, this->text_1);
     snakehead::trace(t, this->manager_1);
+    snakehead::trace(t, this->text_2);
     snakehead::trace(t, this->shout_1);
     snakehead::trace(t, this->tstate_1);
+    snakehead::trace(t, this->hexc_1);
+    snakehead::trace(t, this->hprev_1);
 }
 
 const snakehead::GcType with_raise::gc_type{sizeof(with_raise),
@@ -570,59 +751,85 @@ const snakehead::Descriptor with_raise::descriptor{"with_raise", nullptr, &with_
 
 calls::calls(Box* box) : box(box) {}
 
-// The next value into `out`, or false when the generator is finished.
-// It is marked finished while it runs: an error leaves it so.
-bool calls::next(snakehead::Int& out)
+// The machine: runs to the next yield (true) or to the end (false).
+bool calls::__snk_step(snakehead::Int& out)
 {
-    if (!snakehead::resume()) {
-        state = -1;
-        return false;
-    }
-    snakehead::activation depth_;
     const int __snk_resume = state;
-    state = -1;
+    state = snakehead::running_state;
     switch (__snk_resume) {
+    case snakehead::running_state:
+        return snakehead::detail::already_running();
     case 0:
         operand_1 = box->items;
-        // L97: yield 1))
+        // L111: yield 1)))
         out = 1;
         state = 1;
         return true;
     case 1:;
         if (snakehead::raised()) {
             state = -1;
-            return false;
+            return snakehead::raised_out(this);
         }
-        sent_1 = sent;
-        sent = snakehead::nothing_sent<decltype(sent)>();
-        operand_1.append(sent_1);
+        sent_1 = snakehead::slot_as<decltype(sent_1)>(sent);
+        sent = snakehead::none_value<decltype(sent)>();
+        // L111: box.items.append(val((yield 1)))
+        val_1 = ::generator_expressions::val(sent_1);
+        if (snakehead::raised()) {
+            state = -1;
+            return snakehead::raised_out(this);
+        }
+        operand_1.append(val_1);
         snakehead::print(box->items);
-        // L99: yield 2), (yield 3)]))
+        // L113: yield 2), (yield 3)]))
         out = 2;
         state = 2;
         return true;
     case 2:;
         if (snakehead::raised()) {
             state = -1;
-            return false;
+            return snakehead::raised_out(this);
         }
-        sent_2 = sent;
-        sent = snakehead::nothing_sent<decltype(sent)>();
-        // L99: yield 3)]))
+        sent_2 = snakehead::slot_as<decltype(sent_2)>(sent);
+        sent = snakehead::none_value<decltype(sent)>();
+        // L113: yield 3)]))
         out = 3;
         state = 3;
         return true;
     case 3:;
         if (snakehead::raised()) {
             state = -1;
-            return false;
+            return snakehead::raised_out(this);
         }
-        sent_3 = sent;
-        sent = snakehead::nothing_sent<decltype(sent)>();
-        snakehead::print(snakehead::len(snakehead::list<snakehead::Int>{sent_2, sent_3}));
+        sent_3 = snakehead::slot_as<decltype(sent_3)>(sent);
+        sent = snakehead::none_value<decltype(sent)>();
+        snakehead::print(snakehead::len(snakehead::list<std::variant<snakehead::Int,
+                                        std::monostate>>{sent_2, sent_3}));
     }
     state = -1;
     return false;
+}
+
+// next() without the running link: for a loop over the generator call, which nothing else holds.
+SNK_ALWAYS_INLINE bool calls::__snk_next(snakehead::Int& out)
+{
+    if (!snakehead::resume()) {
+        if (state != snakehead::running_state)
+            state = -1;
+        return false;
+    }
+    snakehead::activation depth_;
+    snakehead::resuming(this);
+    return snakehead::suspending(this, __snk_step(out));
+}
+
+// The next value into `out`, or false when the generator is finished.
+bool calls::next(snakehead::Int& out)
+{
+    snakehead::RunningLink running_;
+    snakehead::link_running(this, running_);
+    const bool yielded_ = __snk_next(out);
+    snakehead::unlink_running(running_);
+    return yielded_;
 }
 
 void calls::trace_fields(snakehead::Tracer& t) const
@@ -633,6 +840,7 @@ void calls::trace_fields(snakehead::Tracer& t) const
     snakehead::trace(t, this->sent_1);
     snakehead::trace(t, this->sent_2);
     snakehead::trace(t, this->sent_3);
+    snakehead::trace(t, this->val_1);
 }
 
 const snakehead::GcType calls::gc_type{sizeof(calls), &snakehead::trace_object<calls>, nullptr,
@@ -641,156 +849,184 @@ const snakehead::Descriptor calls::descriptor{"calls", nullptr, &calls::gc_type,
                                               snakehead::Kind::Class, 0,
                                               snakehead::object_offset_of<calls>};
 
-// L36: def show(a: int, b: int, c: int) -> str:
+// L38: def val(x: int | None) -> int:
+snakehead::Int val(std::variant<snakehead::Int, std::monostate> x)
+{
+    static constexpr snakehead::Function fn_{"val", "generator_expressions.py", 38};
+    SNK_FRAME(snakehead::Int);
+    SNK_ENTER();
+    if (x.index() == 1) {
+        // L40: raise TypeError("sent nothing")
+        SNK_RAISE(snakehead::exception_with<snakehead::TypeError>(snakehead::box(snakehead::str("sent nothing"))),
+                  40);
+    }
+    return *std::get_if<0>(&x);
+}
+
+// L44: def text(x: str | None) -> str:
+snakehead::str text(std::variant<snakehead::str, std::monostate> x)
+{
+    static constexpr snakehead::Function fn_{"text", "generator_expressions.py", 44};
+    SNK_FRAME(snakehead::str);
+    SNK_ENTER();
+    if (x.index() == 1) {
+        // L46: raise TypeError("sent nothing")
+        SNK_RAISE(snakehead::exception_with<snakehead::TypeError>(snakehead::box(snakehead::str("sent nothing"))),
+                  46);
+    }
+    return *std::get_if<0>(&x);
+}
+
+// L50: def show(a: int, b: int, c: int) -> str:
 snakehead::str show(snakehead::Int a, snakehead::Int b, snakehead::Int c)
 {
-    static constexpr snakehead::Function fn_{"show", "generator_expressions.py", 36};
+    static constexpr snakehead::Function fn_{"show", "generator_expressions.py", 50};
     SNK_FRAME(snakehead::str);
     SNK_ENTER();
     return snakehead::format("show(", a, ", ", b, ", ", c, ")");
 }
 
-// L102: def main() -> None:
+// L116: def main() -> None:
 void main()
 {
-    static constexpr snakehead::Function fn_{"main", "generator_expressions.py", 102};
+    static constexpr snakehead::Function fn_{"main", "generator_expressions.py", 116};
     SNK_FRAME(void);
     SNK_ENTER();
     Box* box = snakehead::init(snakehead::make<Box>());
-    SNK_CHECK(103);
+    SNK_CHECK(117);
     box->items.append(100);
     snakehead::Generator<snakehead::Int, snakehead::Int, snakehead::Int>* g = snakehead::make<::generator_expressions::summer>(box);
-    // L106: print(next(g))
+    // L120: print(next(g))
     snakehead::Int tmp_1 = snakehead::next_or_stop(g);
-    SNK_CHECK(106);
+    SNK_CHECK(120);
     snakehead::print(tmp_1);
-    // L107: print(g.send(4))
+    // L121: print(g.send(4))
     snakehead::Int tmp_2 = snakehead::send(g, 4);
-    SNK_CHECK(107);
+    SNK_CHECK(121);
     snakehead::print(tmp_2);
     box->n = 1;
-    // L109: print(g.send(50))
+    // L123: print(g.send(50))
     snakehead::Int tmp_3 = snakehead::send(g, 50);
-    SNK_CHECK(109);
+    SNK_CHECK(123);
     snakehead::print(tmp_3);
     box->n = 2;
-    // L111: print(g.send(60))
+    // L125: print(g.send(60))
     snakehead::Int tmp_4 = snakehead::send(g, 60);
-    SNK_CHECK(111);
+    SNK_CHECK(125);
     snakehead::print(tmp_4);
     box->n = 3;
-    // L113: print(g.send(70))
+    // L127: print(g.send(70))
     snakehead::Int tmp_5 = snakehead::send(g, 70);
-    SNK_CHECK(113);
+    SNK_CHECK(127);
     snakehead::print(tmp_5);
-    // L114: print(g.send(80))
+    // L128: print(g.send(80))
     snakehead::Int tmp_6 = snakehead::send(g, 80);
-    SNK_CHECK(114);
+    SNK_CHECK(128);
     snakehead::print(tmp_6);
     box->n = 40;
-    // L116: print(g.send(5))
+    // L130: print(g.send(5))
     snakehead::Int tmp_7 = snakehead::send(g, 5);
-    SNK_CHECK(116);
+    SNK_CHECK(130);
     snakehead::print(tmp_7);
     box->n = 1000;
-    // L118: print(g.send(3))
+    // L132: print(g.send(3))
     snakehead::Int tmp_8 = snakehead::send(g, 3);
-    SNK_CHECK(118);
+    SNK_CHECK(132);
     snakehead::print(tmp_8);
     box->items.store(0) = 500;
-    // L120: print(g.send(9))
+    // L134: print(g.send(9))
     snakehead::Int tmp_9 = snakehead::send(g, 9);
-    SNK_CHECK(120);
+    SNK_CHECK(134);
     snakehead::print(tmp_9);
-    // L121: print(g.send(7))
+    // L135: print(g.send(7))
     snakehead::Int tmp_10 = snakehead::send(g, 7);
-    SNK_CHECK(121);
+    SNK_CHECK(135);
     snakehead::print(tmp_10);
-    // L122: print(g.send(2))
+    // L136: print(g.send(2))
     snakehead::Int tmp_11 = snakehead::send(g, 2);
-    SNK_CHECK(122);
+    SNK_CHECK(136);
     snakehead::print(tmp_11);
-    // L123: print(g.send(1))
+    // L137: print(g.send(1))
     snakehead::Int tmp_12 = snakehead::send(g, 1);
-    SNK_CHECK(123);
+    SNK_CHECK(137);
     snakehead::print(tmp_12);
-    // L124: print(g.send(0))
+    // L138: print(g.send(0))
     snakehead::Int tmp_13 = snakehead::send(g, 0);
-    SNK_CHECK(124);
+    SNK_CHECK(138);
     snakehead::print(tmp_13);
-    // L125: print(g.send(3))
+    // L139: print(g.send(3))
     snakehead::Int tmp_14 = snakehead::send(g, 3);
-    SNK_CHECK(125);
+    SNK_CHECK(139);
     snakehead::print(tmp_14);
     snakehead::try_(
         [&] {
             SNK_FRAME(void);
             snakehead::send(g, 1);
-            SNK_CHECK(127);
+            SNK_CHECK(141);
         },
         snakehead::except<snakehead::StopIteration>([&](snakehead::StopIteration*) {
             snakehead::print("done");
         }));
     SNK_PASS
     snakehead::Generator<snakehead::Int, snakehead::Int, snakehead::str>* o = snakehead::make<::generator_expressions::outer>();
-    // L132: print(next(o))
+    // L146: print(next(o))
     snakehead::Int tmp_15 = snakehead::next_or_stop(o);
-    SNK_CHECK(132);
+    SNK_CHECK(146);
     snakehead::print(tmp_15);
-    // L133: print(o.send(3))
+    // L147: print(o.send(3))
     snakehead::Int tmp_16 = snakehead::send(o, 3);
-    SNK_CHECK(133);
+    SNK_CHECK(147);
     snakehead::print(tmp_16);
     snakehead::try_(
         [&] {
             SNK_FRAME(void);
             snakehead::send(o, 4);
-            SNK_CHECK(135);
+            SNK_CHECK(149);
         },
         snakehead::except<snakehead::StopIteration>([&](snakehead::StopIteration*) {
             snakehead::print("outer done");
         }));
     SNK_PASS
     snakehead::Generator<snakehead::str, snakehead::str, snakehead::NoneType>* w = snakehead::make<::generator_expressions::with_raise>();
-    // L140: print(next(w))
+    // L154: print(next(w))
     snakehead::str tmp_17 = snakehead::next_or_stop(w);
-    SNK_CHECK(140);
+    SNK_CHECK(154);
     snakehead::print(tmp_17);
-    // L141: print(w.send("cm"))
+    // L155: print(w.send("cm"))
     snakehead::str tmp_18 = snakehead::send(w, "cm");
-    SNK_CHECK(141);
+    SNK_CHECK(155);
     snakehead::print(tmp_18);
     snakehead::try_(
         [&] {
             SNK_FRAME(void);
             snakehead::send(w, "loud");
-            SNK_CHECK(143);
+            SNK_CHECK(157);
         },
         snakehead::except<snakehead::StopIteration>([&](snakehead::StopIteration*) {
             snakehead::print("with done");
         }));
     SNK_PASS
-    // L147: c = calls(Box())
+    // L161: c = calls(Box())
     Box* box_1 = snakehead::init(snakehead::make<Box>());
-    SNK_CHECK(147);
+    SNK_CHECK(161);
     snakehead::Generator<snakehead::Int, snakehead::Int, snakehead::NoneType>* c = snakehead::make<::generator_expressions::calls>(box_1);
-    // L148: print(next(c))
+    // L162: print(next(c))
     snakehead::Int tmp_19 = snakehead::next_or_stop(c);
-    SNK_CHECK(148);
+    SNK_CHECK(162);
     snakehead::print(tmp_19);
-    // L149: print(c.send(5))
+    // L163: print(c.send(5))
     snakehead::Int tmp_20 = snakehead::send(c, 5);
-    SNK_CHECK(149);
+    SNK_CHECK(163);
     snakehead::print(tmp_20);
-    // L150: print(c.send(6))
+    // L164: print(c.send(6))
     snakehead::Int tmp_21 = snakehead::send(c, 6);
-    SNK_CHECK(150);
+    SNK_CHECK(164);
     snakehead::print(tmp_21);
     snakehead::try_(
         [&] {
             SNK_FRAME(void);
             snakehead::send(c, 7);
-            SNK_CHECK(152);
+            SNK_CHECK(166);
         },
         snakehead::except<snakehead::StopIteration>([&](snakehead::StopIteration*) {
             snakehead::print("calls done");

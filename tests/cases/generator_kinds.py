@@ -65,6 +65,8 @@ def wrapper() -> Generator[Animal, None, None]:
 def greeter() -> Generator[str, Animal, None]:
     a = yield "ready"
     while True:
+        if a is None:   # (what the yield gives is an Animal | None)
+            raise TypeError("sent nothing")
         a = yield a.name + " says " + a.sound()
 
 

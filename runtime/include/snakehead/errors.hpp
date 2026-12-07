@@ -10,8 +10,9 @@
 // try_'s record and a cleanup record (try_finally, with_) make it the pending exception there,
 // which the except clauses, the finally and __exit__ see as any other, and the generated code
 // tests after the guard; a host entry ends the jump and hands the object to the host (Outcome).
-// A generator's regions (finally_on_unwind, cleanup_on_fault) still run their cleanup and go on
-// outward (C3). A fault with no object (MemoryError) goes on outward everywhere. A fatal error
+// A generator's region (region_step, generators.hpp) makes it pending too (C3), so a
+// finally with a yield suspends with it held. A fault with no object (MemoryError) goes on
+// outward everywhere. A fatal error
 // (4.4) is apart: fatal() runs no cleanup.
 #pragma once
 
@@ -19,6 +20,7 @@ SNAKEHEAD_EXPORT namespace snakehead {
 
 struct Object;
 struct BaseException;
+struct RunningLink;    // (generators.hpp)
 struct Traceback;
 struct Function;
 struct Descriptor;
@@ -149,16 +151,15 @@ SNAKEHEAD_COLD void tb_here(const Function* f, std::int32_t line);
 // -- recovery points ---------------------------------------------------------------------
 
 // A record on the runtime's recovery stack. A fault jumps to the innermost
-// record, popping it: a try_'s record and a cleanup record make it the pending exception
-// (detail::fault_to_pending), a generator region's runs its cleanup and calls refault(); a
-// host-entry record returns "faulted" to the host. A fatal error passes the handler and cleanup
+// record, popping it: a try_'s record, a cleanup record and a generator region's make it the
+// pending exception (detail::fault_to_pending); a host-entry record returns "faulted" to the host. A fatal error passes the handler and cleanup
 // records and lands on the innermost entry (setjmp returns 2 there). Generated code does not use
 // these directly; the guards below do.
 enum class RecoveryRole : std::uint8_t {
-    cleanup,   // try_finally, with_, a generator's region: its cleanup runs
+    cleanup,   // try_finally, with_: its cleanup runs
     entry,     // a host entry (enter, enter_each, guarded_call, guarded_loop)
     main,      // run_main's entry: a fatal error there ends the program
-    handler,   // a try_ with except clauses: the fault becomes the pending exception
+    handler,   // a try_ with except clauses, a generator's region: the fault becomes the pending exception
 };
 // A record a fatal error passes, and that a raise does not count as a place that tests.
 inline bool passes_fatal(RecoveryRole role) { return role == RecoveryRole::cleanup || role == RecoveryRole::handler; }
@@ -170,6 +171,7 @@ struct Recovery {
     std::uint64_t host_calls = 0;     // the host calls under way when it was pushed
     BaseException* handling = nullptr;   // the exception being handled, to go back to
     std::uint32_t outer_level = 0;       // the states kept aside (save_outer) when it was pushed
+    RunningLink* running = nullptr;      // the innermost generator running when it was pushed
     RecoveryRole role = RecoveryRole::cleanup;
 };
 
@@ -214,6 +216,10 @@ struct Context {
     // The states kept aside by save_outer under way (errors.cpp): a fault landing on a record
     // drops those kept inside it, whose code it jumped past (unwind()).
     std::uint32_t outer_level;
+    // The innermost generator or coroutine running (its next() under way), each linked to the one
+    // running when it was resumed (a RunningLink in its next()'s frame, generators.hpp): a jump to
+    // a record finishes those it leaves, which "already executing" would otherwise see running.
+    RunningLink* running;
 };
 // The heap's state is the collector's (snakehead::gc): the host entries under way are its unrooted
 // frames (script_depth(): 0 at an idle point, where it may run, specification 5), whether a
@@ -241,6 +247,7 @@ inline constinit thread_local Context context = {
     .host_fault = false,
     .host_fault_kind = FaultKind::RuntimeError,
     .outer_level = 0,
+    .running = nullptr,
 };
 SNAKEHEAD_INLINE Context& ctx() { return context; }
 
@@ -253,6 +260,7 @@ inline void push_recovery(Recovery* r)
     r->host_calls = c.host_calls;
     r->handling = c.handling;
     r->outer_level = c.outer_level;
+    r->running = c.running;
     c.recovery = r;
 }
 
@@ -763,46 +771,6 @@ void try_(Body&& body, Clauses... clauses)
         statement();
     if (outer != 0) [[unlikely]]
         detail::restore_outer(outer);
-}
-
-// A generator's resumption inside a `try`/`finally`: body() runs the stretch up to
-// the next yield; cleanup() (the finally) runs only if the body unwinds, by a
-// fault (which then goes on outward) or by a user exception (which stays
-// pending). Reaching a yield does not run it: the generator runs the finally
-// itself when the try ends, or when it is closed.
-template <class Body, class Cleanup>
-SNAKEHEAD_NOINLINE void finally_on_unwind(Body&& body, Cleanup&& cleanup)
-{
-    Recovery r;
-    if (setjmp(r.jump) != 0)
-        detail::cleanup_on_the_way(cleanup);
-    push_recovery(&r);
-    body();
-    pop_recovery(&r);
-    if (raised()) {
-        BaseException* pending = take_raised();
-        detail::cleanup_with(pending, cleanup);
-        if (!raised())
-            detail::repend(pending);
-    }
-}
-
-// A generator's resumption inside a region whose body has a yield (a try, a with, or a for
-// loop over a generator that closes): body() runs the region's body to its next yield and
-// returns true there, or false when the body ended (normally, by return, break or continue,
-// or with a user exception pending, which the generator acts on after this). cleanup() (the
-// finally, __exit__, the inner generator's close()) runs here only if a fault unwinds the
-// body, which then goes on outward.
-template <class Body, class Cleanup>
-SNAKEHEAD_NOINLINE bool cleanup_on_fault(Body&& body, Cleanup&& cleanup)
-{
-    Recovery r;
-    if (setjmp(r.jump) != 0)
-        detail::cleanup_on_the_way(cleanup);
-    push_recovery(&r);
-    const bool yielded = body();
-    pop_recovery(&r);
-    return yielded;
 }
 
 // After a generator's finally, which ran with the exception leaving its try taken into

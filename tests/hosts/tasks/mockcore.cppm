@@ -145,6 +145,23 @@ void finish(std::size_t i, std::int64_t state, snakehead::BaseException* error, 
         snakehead::print("task", snakehead::Int(e.task->id), snakehead::str(state_name(state)));
 }
 
+// What the CPython twin reports as a fault (mockcore.py's FAULTS): an operation's error that the
+// runtime raised as a pending exception (a region's record turns a fault into one, C3) faults
+// the task as one that jumped out does.
+bool is_fault_class(snakehead::BaseException* e)
+{
+    static const snakehead::Descriptor* const faults[] = {
+        &snakehead::IndexError::descriptor,     &snakehead::KeyError::descriptor,
+        &snakehead::ZeroDivisionError::descriptor, &snakehead::OverflowError::descriptor,
+        &snakehead::AssertionError::descriptor, &snakehead::RecursionError::descriptor,
+        &snakehead::MemoryError::descriptor,    &snakehead::ValueError::descriptor,
+        &snakehead::TypeError::descriptor,      &snakehead::RuntimeError::descriptor};
+    for (const snakehead::Descriptor* d : faults)
+        if (snakehead::is_instance(e, d))
+            return true;
+    return false;
+}
+
 // resume(task) -> waiting | done | failed | faulted (C6). With `cancelling`, TaskCancelled is
 // raised where the coroutine waits first (a coroutine that has not started ends at once). The
 // script code may spawn tasks, so the entry is found again after it ran.
@@ -174,7 +191,11 @@ void resume(std::size_t i, bool cancelling)
     } else if (failed != nullptr) {
         if (snakehead::is_instance(failed, &mockcore::TaskCancelled::descriptor))
             finish(i, 4, failed, nullptr);
-        else
+        else if (is_fault_class(failed)) {
+            mockcore::TaskFailed* err = snakehead::make<mockcore::TaskFailed>();
+            err->cause = failed;
+            finish(i, 3, err, snakehead::type_of(failed)->name);
+        } else
             finish(i, 2, failed, snakehead::type_of(failed)->name);
     } else {
         finish(i, 1, nullptr, nullptr);

@@ -218,6 +218,8 @@ struct Machine : snakehead::Object {
 struct tokens final : snakehead::Generator<snakehead::str, snakehead::NoneType, snakehead::NoneType> {
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
+    static constexpr bool handles_exc = false;
+    static constexpr bool holds_exc = false;
     snakehead::list<snakehead::str> words;
     snakehead::str w;
     snakehead::list<snakehead::str> w_seq_1;
@@ -225,8 +227,13 @@ struct tokens final : snakehead::Generator<snakehead::str, snakehead::NoneType, 
 
     explicit tokens(snakehead::list<snakehead::str> words);
 
+    // The machine: runs to the next yield (true) or to the end (false).
+    bool __snk_step(snakehead::str& out);
+
+    // next() without the running link: for a loop over the generator call, which nothing else holds.
+    SNK_ALWAYS_INLINE bool __snk_next(snakehead::str& out);
+
     // The next value into `out`, or false when the generator is finished.
-    // It is marked finished while it runs: an error leaves it so.
     bool next(snakehead::str& out) override;
 
     void trace_fields(snakehead::Tracer& t) const;

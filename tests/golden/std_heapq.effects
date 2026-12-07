@@ -7,7 +7,7 @@ heapify: may raise OverflowError, IndexError; realtime
 nsmallest: may raise IndexError, OverflowError, KeyError, ValueError; not realtime: line 76 allocates a list
 nlargest: may raise IndexError, OverflowError, KeyError, ValueError; not realtime: line 105 allocates a list
 _sorted_entries: may raise IndexError, ValueError; not realtime: line 134 allocates a list
-merge: may raise IndexError, OverflowError, KeyError, ValueError; not realtime: line 143 is a generator, whose call allocates its frame
+merge: may raise ValueError, IndexError, OverflowError, KeyError; not realtime: line 143 is a generator, whose call allocates its frame
 _siftdown: may raise IndexError; realtime
 _siftup: may raise IndexError; realtime
 _merge_before: may raise IndexError; realtime

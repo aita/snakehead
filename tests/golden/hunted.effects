@@ -22,7 +22,7 @@ converted_with_spec: may raise ValueError; not realtime: line 223 allocates a st
 self_holding_dataclass: may raise IndexError; not realtime: line 235 allocates a list
 accumulate: not realtime: line 242 is a generator, whose call allocates its frame
 accumulate_twice: not realtime: line 252 is a generator, whose call allocates its frame
-none_sent: may raise StopIteration, TypeError; not realtime: line 259 creates a generator, which allocates its frame
+none_sent: may raise StopIteration, ValueError, TypeError; not realtime: line 259 creates a generator, which allocates its frame
 triangle: may raise IndexError; not realtime: line 265 allocates a list
 negative_literal_index: may raise IndexError; not realtime: line 277 calls triangle, which allocates a list (line 265)
 constant_indexes: may raise IndexError; not realtime: line 282 calls triangle, which allocates a list (line 265)

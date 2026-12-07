@@ -24,7 +24,7 @@ def averager() -> Generator[float, float, int]:
     avg = 0.0
     while True:
         x = yield avg
-        if x < 0:
+        if x is None or x < 0:   # (None when next() resumes it)
             break
         total += x
         n += 1
