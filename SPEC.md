@@ -75,7 +75,8 @@ snakehead/
 
 ### 3.3 Numbers
 
-- **[Decided]** (row 3, replaces "64 bits, an overflow is a fault" and settles the question left open here) **`int` has arbitrary precision**, as in CPython: a result that no longer fits is promoted to a big integer. An overflow as a catchable `OverflowError` would run an `except` path CPython never takes (4.1), and as a stop it would end programs CPython runs.
+- **[Decided]** **In Snakehead 0.1 `int` is a 64-bit integer**, and an operation whose result does not fit raises `OverflowError` (8.1 item 20). Arbitrary precision (I1, I2, I4, C9), described in the next item and its sub-items, comes **after Snakehead 0.1**.
+- **[Decided; after Snakehead 0.1]** (row 3, replaces "64 bits, an overflow is a fault" and settles the question left open here) **`int` has arbitrary precision**, as in CPython: a result that no longer fits is promoted to a big integer. An overflow as a catchable `OverflowError` would run an `except` path CPython never takes (4.1), and as a stop it would end programs CPython runs.
   - **Representation:** `snakehead::Int` is tagged: values in a certain range are held in the word itself, and larger ones are a pointer to an object of the collector's heap (5), which the collector traces: an `int` field and a `list[int]` element are traced as maybe-pointers. The range held in the word is the implementation's; no program can tell where it ends. The tag has values for `True` and `False`, so a bool held where an int is expected (out of an `Any`, 3.2) behaves as in CPython.
   - **Machine integers where a range is proven:** the compiler holds a value in a machine integer, with no tag and no promotion, where the rules below give it a range that fits. **The rules are part of the language**, because `@noalloc` (4.5) accepts or rejects by them: a compiler may prove neither more nor less.
     1. A range comes from: a constant, a fixed-width type, `range()`, `len()`, and an operation that narrows (`&`, `%`, `min`, `max`, a comparison on the branch taken).
@@ -738,6 +739,7 @@ IndexError: list index out of range
 17. **[Decided]** **A yield resumed with None where its send type cannot hold it** (7.4): compiled code raises `TypeError` where the generator resumes (`next()`, a `for` loop or `send(None)` on a generator whose yield value is an `int`, say), with its own message; CPython raises it later, at the first operation the `None` does not support, and the code between runs. A program whose generator ends or is closed before using the `None` runs on in CPython.
 18. **[Decided]** (review: decision 1, option (c) as recommended; for now, until 3.3's range rules let the compiler prove an exponent's sign) **`int ** int` with an exponent whose sign is not known when compiling** is an `int`, and a negative exponent raises `ValueError` at run time where CPython gives a float (3.1; a constant negative exponent gives the float).
 19. **[Decided]** (review: decision 2, option (a) as recommended) **`SystemExit.code` that `int | str | None` cannot hold** (a bool, a float, the tuple of several arguments, 4.2): reading it raises `TypeError`, where CPython gives the value back. Likewise `snakehead.narrow(int, x)` keeps no bool: of an `Any` holding one it raises `TypeError`, and of a `bool` value it gives an `int`, which prints as `1` or `0` (3.4).
+20. **[Decided]** (until arbitrary precision, after Snakehead 0.1) **`int` is a 64-bit integer** (3.3): an operation whose result does not fit raises `OverflowError`, where CPython gives a larger int.
 
 **[Decided]** **The compiler warns where it compiles code whose behaviour differs from CPython**, at each site it can see: `warning: differs from CPython: ... [cpython-diff]` where it certainly does, `warning: may differ from CPython: ... [cpython-may-diff]` where it depends on the run, each with a hint that says how to write it so that it matches. A cause that does not depend on the site is printed once per build. COMPILER.md (Warnings) has the options and the sites warned about so far.
 
@@ -764,6 +766,7 @@ What the compiler says of each item above:
 | 17. A yield resumed with None | not warned |
 | 18. `int ** int` of an exponent of unknown sign | not warned |
 | 19. `SystemExit.code`; `narrow(int, x)` of a bool | **certain** for `narrow(int, x)` of a `bool` value, at the call; not visible otherwise (the value comes at run time) |
+| 20. 64-bit `int` | not warned |
 
 Considered and **not** on the list: the order in which `vars()` lists fields (it is CPython's, 4.2), and the order of `__eq__` calls among keys of equal hash (it is CPython's, 4.2).
 
@@ -980,7 +983,7 @@ Ordered by need. Each is tested against a mock core first: tests/hosts compiled 
 - **Step 2:** HIR, effects, error lowering, generators, emission for the first slice; `libsnakehead` with the collector; the corpus green on every target.
 - **Step 3:** `dict`, `set`, `str`, `enum`, the `@realtime` claim (4.5).
 - **Step 4:** written unions, generics, closures, fixed-width storage, `match`.
-- **Step 5 (nothing of it is implemented yet):** errors as CPython's exceptions (section 4), the built-in exception classes and objects, tracebacks, arbitrary-precision `int` with the range rules (3.3), `@noalloc` and `@noraise`, dropped generators closed at collection, `contextlib`, the interrupt checks.
+- **Step 5 (nothing of it is implemented yet):** errors as CPython's exceptions (section 4), the built-in exception classes and objects, tracebacks, arbitrary-precision `int` with the range rules (3.3, after Snakehead 0.1), `@noalloc` and `@noraise`, dropped generators closed at collection, `contextlib`, the interrupt checks.
 - **Then (the engine's 0.3):** the engine binding (section 9) and the web and Android exports.
 - **Later:** the register VM, its verifier and the mod SDK (section 9.1).
 

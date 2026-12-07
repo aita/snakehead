@@ -5525,6 +5525,10 @@ Files as gives them.
 
 ## Integers (planned)
 
+After Snakehead 0.1: in Snakehead 0.1 `int` stays a 64-bit integer and an
+operation whose result does not fit raises `OverflowError` (SPEC.md 3.3, 8.1 item 20); this
+note and its tasks I1, I2, I4 and C9 come after that release.
+
 A design note, not a description of what is built: nothing of it is implemented. It is task P2,
 for decision 3 ("Integers") as SPEC.md section 3.3 has it (read at
 68cfb0b9), with 4.3 (its table's rows 1 to 4, the memory rule), 4.5 (`@noalloc`) and 5. The
