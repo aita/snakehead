@@ -22,6 +22,8 @@ open Lexpr
 open Genregions
 
 let raises_call (x : expr) = match x.e with Call (c, _, _) -> An.callee_raises c <> [] | _ -> false
+let reenters = function Func { extern = Some { reenters = true; _ }; _ } -> true | _ -> false
+let reenters_call (x : expr) = match x.e with Call (c, _, _) -> reenters c | _ -> false
 
 (* Python reads the target before it evaluates the value: read it first where
    the value could change it (it writes the heap) or where reading the target can
@@ -551,10 +553,19 @@ and lreturn fx sx (s : stmt) (x : expr option) split =
         | TupleLit _ -> (
           let pre, e = lexpr fx sx x in
           match e with C.Braced (_, xs) -> (pre, C.Braced (None, xs)) | e -> (pre, e))
+        (* a returned call that can raise is tested too: the test adds this frame's traceback
+           entry, at the line of the call (C1 part 4) *)
+        | Call (c, a, o) when fx.framed && raises_call x && x.ty <> TNone && not (reenters c) -> lcall fx sx ~top:false x c a o
+        | Call (c, a, o) when fx.framed && raises_call x && not (reenters c) ->
+          let pre, ce = lcall fx sx ~top:true x c a o in
+          (pre @ [ C.s (C.ExprS ce); check_stmt fx sx ], ce)
         | Call (c, a, o) -> lcall fx sx ~top:true x c a o
         | _ -> lexpr fx sx x
       in
-      split pre [ C.s (C.Return (Some init)) ]
+      (match x.e with
+       | Call (_, _, _) when fx.framed && raises_call x && x.ty = TNone && not (reenters_call x) ->
+         split pre [ C.s (C.Return (if fx.is_exit then Some (C.Id "false") else None)) ]
+       | _ -> split pre [ C.s (C.Return (Some init)) ])
   end else begin
     (* inside a guard's lambda: keep the value, leave the lambda *)
     let pre, value = match x with

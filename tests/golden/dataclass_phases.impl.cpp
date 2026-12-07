@@ -22,6 +22,9 @@ namespace dataclass_phases {
 // L10: def __init__(self, what: str) -> None:
 void BadValue::init_(snakehead::str what)
 {
+    static constexpr snakehead::Function fn_{"__init__", "dataclass_phases.py", 10};
+    SNK_FRAME(void);
+    SNK_ENTER();
     this->what = snakehead::shaded(what);
 }
 
@@ -67,9 +70,12 @@ void Meter::post_init_()
 {
     static constexpr snakehead::Function fn_{"__post_init__", "dataclass_phases.py", 21};
     SNK_FRAME(void);
+    SNK_ENTER();
     if (value < 0) {
         // L23: raise BadValue(self.name + " is negative")
-        SNK_RAISE(snakehead::init(snakehead::make<BadValue>(), name + " is negative"), 23);
+        BadValue* badvalue_1 = snakehead::init(snakehead::make<BadValue>(), name + " is negative");
+        SNK_CHECK(23);
+        SNK_RAISE(badvalue_1, 23);
     }
     history.append(value);
 }
@@ -140,6 +146,9 @@ snakehead::str Dial::repr_() const
 // L36: def __post_init__(self) -> None:
 void Dial::post_init_()
 {
+    static constexpr snakehead::Function fn_{"__post_init__", "dataclass_phases.py", 36};
+    SNK_FRAME(void);
+    SNK_ENTER();
     history.append(snakehead::to_float(ticks));
 }
 
@@ -160,6 +169,9 @@ const snakehead::Descriptor Dial::descriptor{"Dial", &Meter::descriptor, &Dial::
 // L41: def __init__(self, name: str, value: float) -> None:
 void Panel::init_(snakehead::str name, double value)
 {
+    static constexpr snakehead::Function fn_{"__init__", "dataclass_phases.py", 41};
+    SNK_FRAME(void);
+    SNK_ENTER();
     label = snakehead::shaded(name.upper());
     Gauge::init_(name, value, "A");
 }
@@ -226,6 +238,8 @@ const snakehead::Descriptor Spot::descriptor{"Spot", nullptr, nullptr, "__main__
 void make(snakehead::str name, double value)
 {
     static constexpr snakehead::Function fn_{"make", "dataclass_phases.py", 61};
+    SNK_FRAME(void);
+    SNK_ENTER();
     snakehead::stack<Gauge> gauge_obj;
     snakehead::try_(
         [&] {
@@ -237,19 +251,24 @@ void make(snakehead::str name, double value)
         snakehead::except<BadValue>([&](BadValue* e) {
             snakehead::print("error:", e->what);
         }));
-    snakehead::onward_if_raised();
+    SNK_PASS
 }
 
 // L69: def main() -> None:
 void main()
 {
     static constexpr snakehead::Function fn_{"main", "dataclass_phases.py", 69};
+    SNK_FRAME(void);
+    SNK_ENTER();
     snakehead::stack<Dial> dial_obj;
     snakehead::stack<Panel> panel_obj;
     snakehead::stack<Panel> panel_obj_1;
     ::dataclass_phases::make("v", 1.5);
+    SNK_CHECK(70);
     ::dataclass_phases::make("w", -1.0);
+    SNK_CHECK(71);
     Dial* d = snakehead::init(dial_obj.make(), "d", -5.0, 3);
+    SNK_CHECK(72);
     snakehead::print(d->str_(), d->history);
     snakehead::try_(
         [&] {
@@ -263,7 +282,7 @@ void main()
         snakehead::except<BadValue>([&](BadValue* e) {
             snakehead::print("error:", e->what);
         }));
-    snakehead::onward_if_raised();
+    SNK_PASS
     Box b{2, 1, 3};
     snakehead::print(b, Box{1, 5, 2}, b.eq_(Box{2, 1, 3}));
     Spot s{.x = 1, .y = 2};

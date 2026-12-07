@@ -82,9 +82,20 @@ snakehead::str dedent(snakehead::str text)
 snakehead::str indent(snakehead::str text, snakehead::str prefix,
                       snakehead::fn<bool(snakehead::str)> predicate)
 {
+    SNK_LIB_FRAME(snakehead::str);
     snakehead::list<snakehead::str> prefixed_lines;
     for (snakehead::str line : text.splitlines(true)) {
-        if (predicate == nullptr ? !line.isspace_() : predicate(line)) {
+        // L44: if (not line.isspace()) if predicate is None else predicate(line):
+        //          prefixed_lines.append(prefix)
+        bool value_1;
+        if (predicate == nullptr) {
+            value_1 = !line.isspace_();
+        } else {
+            bool result_1 = predicate(line);
+            SNK_CHECK(44);
+            value_1 = result_1;
+        }
+        if (value_1) {
             prefixed_lines.append(prefix);
         }
         prefixed_lines.append(line);

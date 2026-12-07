@@ -46,12 +46,18 @@ const snakehead::Descriptor Point::descriptor{"Point", nullptr, &Point::gc_type,
 // L22: def __init__(self, r: float) -> None:
 void Circle::init_(double r)
 {
+    static constexpr snakehead::Function fn_{"__init__", "unions.py", 22};
+    SNK_FRAME(void);
+    SNK_ENTER();
     this->r = r;
 }
 
 // L25: def area(self) -> float:
 double Circle::area()
 {
+    static constexpr snakehead::Function fn_{"area", "unions.py", 25};
+    SNK_FRAME(double);
+    SNK_ENTER();
     return 3.0 * r * r;
 }
 
@@ -70,12 +76,18 @@ const snakehead::Descriptor Circle::descriptor{"Circle", nullptr, &Circle::gc_ty
 // L57: def __init__(self) -> None:
 void Slot::init_()
 {
+    static constexpr snakehead::Function fn_{"__init__", "unions.py", 57};
+    SNK_FRAME(void);
+    SNK_ENTER();
     held = std::variant<double, snakehead::Int, std::monostate>{std::in_place_index<2>};
 }
 
 // L60: def put(self, v: int | float) -> None:
 void Slot::put(std::variant<double, snakehead::Int> v)
 {
+    static constexpr snakehead::Function fn_{"put", "unions.py", 60};
+    SNK_FRAME(void);
+    SNK_ENTER();
     held = std::visit([](const auto& x) { return std::variant<double, snakehead::Int, std::monostate>{std::in_place_type<std::decay_t<decltype(x)>>, x}; },
                       v);
 }
@@ -95,6 +107,9 @@ const snakehead::Descriptor Slot::descriptor{"Slot", nullptr, &Slot::gc_type, "_
 // L29: def describe(v: int | str | None) -> str:
 snakehead::str describe(std::variant<snakehead::Int, snakehead::str, std::monostate> v)
 {
+    static constexpr snakehead::Function fn_{"describe", "unions.py", 29};
+    SNK_FRAME(snakehead::str);
+    SNK_ENTER();
     if (v.index() == 2) {
         return "nothing";
     }
@@ -107,8 +122,14 @@ snakehead::str describe(std::variant<snakehead::Int, snakehead::str, std::monost
 // L37: def size(s: Point | Circle) -> float:
 double size(std::variant<Circle*, Point*> s)
 {
+    static constexpr snakehead::Function fn_{"size", "unions.py", 37};
+    SNK_FRAME(double);
+    SNK_ENTER();
     if (s.index() == 0) {
-        return (*std::get_if<0>(&s))->area();
+        // L39: return s.area()
+        double area_1 = (*std::get_if<0>(&s))->area();
+        SNK_CHECK(39);
+        return area_1;
     } else {
         return snakehead::to_float((*std::get_if<1>(&s))->x * (*std::get_if<1>(&s))->y);
     }
@@ -119,6 +140,7 @@ std::variant<snakehead::Int, snakehead::str> parse(snakehead::str text)
 {
     static constexpr snakehead::Function fn_{"parse", "unions.py", 44};
     SNK_FRAME(std::variant<snakehead::Int, snakehead::str>);
+    SNK_ENTER();
     if (text[0] >= "0" && text[0] <= "9") {
         // L46: return int(text)
         snakehead::Int tmp_1 = snakehead::parse_int(text);
@@ -131,6 +153,9 @@ std::variant<snakehead::Int, snakehead::str> parse(snakehead::str text)
 // L50: def first_word(words: list[str]) -> str | None:
 std::variant<snakehead::str, std::monostate> first_word(snakehead::list<snakehead::str> words)
 {
+    static constexpr snakehead::Function fn_{"first_word", "unions.py", 50};
+    SNK_FRAME(std::variant<snakehead::str, std::monostate>);
+    SNK_ENTER();
     if (snakehead::len(words) == 0) {
         return std::variant<snakehead::str, std::monostate>{std::in_place_index<1>};
     }
@@ -142,13 +167,29 @@ void main()
 {
     static constexpr snakehead::Function fn_{"main", "unions.py", 64};
     SNK_FRAME(void);
+    SNK_ENTER();
     snakehead::stack<Point> point_obj;
     snakehead::stack<Circle> circle_obj;
-    snakehead::print(::unions::describe(std::variant<snakehead::Int, snakehead::str, std::monostate>{std::in_place_index<2>}),
-                     ::unions::describe(std::variant<snakehead::Int, snakehead::str, std::monostate>{std::in_place_index<0>, 41}),
-                     ::unions::describe(std::variant<snakehead::Int, snakehead::str, std::monostate>{std::in_place_index<1>, "hi"}));
-    snakehead::print(::unions::size(std::variant<Circle*, Point*>{std::in_place_index<1>, snakehead::init(point_obj.make(), 2, 3)}),
-                     ::unions::size(std::variant<Circle*, Point*>{std::in_place_index<0>, snakehead::init(circle_obj.make(), 1.0)}));
+    // L65: print(describe(None), describe(41), describe("hi"))
+    snakehead::str describe_1 = ::unions::describe(std::variant<snakehead::Int, snakehead::str,
+                                                   std::monostate>{std::in_place_index<2>});
+    SNK_CHECK(65);
+    snakehead::str describe_2 = ::unions::describe(std::variant<snakehead::Int, snakehead::str,
+                                                   std::monostate>{std::in_place_index<0>, 41});
+    SNK_CHECK(65);
+    snakehead::str describe_3 = ::unions::describe(std::variant<snakehead::Int, snakehead::str,
+                                                   std::monostate>{std::in_place_index<1>, "hi"});
+    SNK_CHECK(65);
+    snakehead::print(describe_1, describe_2, describe_3);
+    // L66: print(size(Point(2, 3)), size(Circle(1.0)))
+    double size_1 = ::unions::size(std::variant<Circle*,
+                                   Point*>{std::in_place_index<1>, snakehead::init(point_obj.make(), 2, 3)});
+    SNK_CHECK(66);
+    Circle* circle_1 = snakehead::init(circle_obj.make(), 1.0);
+    SNK_CHECK(66);
+    double size_2 = ::unions::size(std::variant<Circle*, Point*>{std::in_place_index<0>, circle_1});
+    SNK_CHECK(66);
+    snakehead::print(size_1, size_2);
     for (snakehead::str t : snakehead::list<snakehead::str>{"12", "abc", "7"}) {
         std::variant<snakehead::Int, snakehead::str> p = ::unions::parse(t);
         SNK_CHECK(68);
@@ -170,10 +211,13 @@ void main()
     SNK_CHECK(75);
     snakehead::print(union_text_(first_word_1));
     Slot* s = snakehead::init(snakehead::make<Slot>());
+    SNK_CHECK(76);
     snakehead::print(union_text_(s->held));
     s->put(std::variant<double, snakehead::Int>{std::in_place_index<1>, 3});
+    SNK_CHECK(78);
     snakehead::print(union_text_(s->held));
     s->put(std::variant<double, snakehead::Int>{std::in_place_index<0>, 2.5});
+    SNK_CHECK(80);
     snakehead::print(union_text_(s->held));
     snakehead::list<std::variant<snakehead::Int, snakehead::str>> items{std::variant<snakehead::Int,
                                                                         snakehead::str>{std::in_place_index<0>, 1},

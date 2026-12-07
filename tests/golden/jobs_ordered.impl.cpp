@@ -22,6 +22,9 @@ namespace jobs_ordered {
 // L10: def __init__(self, n: int) -> None:
 void Odd::init_(snakehead::Int n)
 {
+    static constexpr snakehead::Function fn_{"__init__", "jobs_ordered.py", 10};
+    SNK_FRAME(void);
+    SNK_ENTER();
     this->n = n;
 }
 
@@ -42,6 +45,9 @@ const snakehead::Descriptor Odd::descriptor{"Odd", &snakehead::Exception::descri
 // L15: def count(name: str, n: int) -> list[int]:
 snakehead::list<snakehead::Int> count(snakehead::str name, snakehead::Int n)
 {
+    static constexpr snakehead::Function fn_{"count", "jobs_ordered.py", 15};
+    SNK_FRAME(snakehead::list<snakehead::Int>);
+    SNK_ENTER();
     snakehead::print_with(" ", "; ", name, "starts");
     snakehead::list<snakehead::Int> out_;
     for (std::int64_t i = 0; i < n; i++) {
@@ -56,10 +62,13 @@ snakehead::Int check(snakehead::Int n)
 {
     static constexpr snakehead::Function fn_{"check", "jobs_ordered.py", 24};
     SNK_FRAME(snakehead::Int);
+    SNK_ENTER();
     snakehead::print("check", n);
     if (n % 2 == 1) {
         // L27: raise Odd(n)
-        SNK_RAISE(snakehead::init(snakehead::make<Odd>(), n), 27);
+        Odd* odd_1 = snakehead::init(snakehead::make<Odd>(), n);
+        SNK_CHECK(27);
+        SNK_RAISE(odd_1, 27);
     }
     return snakehead::floordiv(n, snakehead::Int(2));
 }
@@ -69,6 +78,7 @@ void main()
 {
     static constexpr snakehead::Function fn_{"main", "jobs_ordered.py", 31};
     SNK_FRAME(void);
+    SNK_ENTER();
     snakehead::print_with(" ", ": ", "main");
     snakehead::Job<snakehead::list<snakehead::Int>>* a = snakehead::submit_job(+[](snakehead::str a0, snakehead::Int a1) -> snakehead::list<snakehead::Int> { return ::jobs_ordered::count(a0, a1); },
                                                                                "a", 3);

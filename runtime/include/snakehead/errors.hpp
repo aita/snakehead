@@ -408,10 +408,14 @@ SNAKEHEAD_RAISES SNAKEHEAD_COLD void raise_recursion();   // (exceptions.hpp)
 
 class activation {
 public:
-    activation() = default;
-    SNAKEHEAD_INLINE ~activation() { --ctx().depth; }
+    // the context kept, as recursion_guard keeps it: the destructor looks up no thread-local
+    SNAKEHEAD_INLINE activation() : c_(ctx()) {}
+    SNAKEHEAD_INLINE ~activation() { --c_.depth; }
     activation(const activation&) = delete;
     activation& operator=(const activation&) = delete;
+
+private:
+    Context& c_;
 };
 
 // A traceback of the fault being unwound, in CPython's form: the Python file,
@@ -455,6 +459,40 @@ SNAKEHEAD_INLINE void onward_unless_closing()
     if (raised()) [[unlikely]]
         onward_unless_closing_();
 }
+
+// The depth count at a generator's or coroutine's resumption (its next()): an exception may be
+// pending there by design (close() and throw() resume it with the exception they deliver), so
+// only the depth is tested, with no expect_clear. Past the limit, RecursionError replaces what
+// was pending.
+[[nodiscard]] SNAKEHEAD_INLINE bool resume()
+{
+    Context& c = ctx();
+    if (++c.depth > c.depth_limit) [[unlikely]] {
+        --c.depth;
+        raise_recursion();
+        return false;
+    }
+    return true;
+}
+
+// Until Q1 the runtime calls some of the program's methods without a test after them:
+// a class's __eq__, __hash__, __repr__, __str__, __format__, __lt__ and arithmetic operators (dict
+// keys, printing, comparing containers). An exception pending where such a method returns (a
+// RecursionError from SNK_ENTER, or a raise of a built-in class) goes on as the fault it would
+// be, past the runtime's frames to the innermost guard, as an error of a runtime operation does
+// (transitional: the jump skips the destructors of those frames' locals, a std::string of a
+// container's repr, until Q1 makes those loops test). Such a method declares
+// `snakehead::runtime_called snk_onward_;` right under its frame, before SNK_ENTER (so that a
+// RecursionError at its entry goes on too). A key function needs none: sort, sorted, min and
+// max test after each call (list.hpp).
+class runtime_called {
+public:
+    runtime_called() = default;
+    SNAKEHEAD_INLINE ~runtime_called() { onward_if_raised(); }
+    runtime_called(const runtime_called&) = delete;
+    runtime_called& operator=(const runtime_called&) = delete;
+};
+
 
 namespace detail {
 // An exception a guard took out of `raised` while a cleanup ran, pending again: no new raise

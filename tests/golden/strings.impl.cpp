@@ -60,6 +60,7 @@ void main()
 {
     static constexpr snakehead::Function fn_{"main", "strings.py", 12};
     SNK_FRAME(void);
+    SNK_ENTER();
     snakehead::stack<Named> named_obj;
     snakehead::str s = "héllo, world";
     snakehead::print(snakehead::len(s), s[0], s[1], s[-1], s.slice(0, 5),

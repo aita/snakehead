@@ -112,7 +112,10 @@ template <class T> snakehead::list<T> nsmallest(snakehead::Int n, snakehead::Ite
             order += 1;
         }
     }
-    return ::heapq::_sorted_entries<T>(h, values, orders, false);
+    // L96: return _sorted_entries(h, values, orders, False)
+    snakehead::list<T> _sorted_entries_1 = ::heapq::_sorted_entries<T>(h, values, orders, false);
+    SNK_CHECK(96);
+    return _sorted_entries_1;
 }
 
 // L99: def nlargest[T: Ordered](n: int, iterable: Iterable[T]) -> list[T]:
@@ -184,7 +187,10 @@ template <class T> snakehead::list<T> nlargest(snakehead::Int n, snakehead::Iter
             order -= 1;
         }
     }
-    return ::heapq::_sorted_entries<T>(h, values, orders, true);
+    // L125: return _sorted_entries(h, values, orders, True)
+    snakehead::list<T> _sorted_entries_1 = ::heapq::_sorted_entries<T>(h, values, orders, true);
+    SNK_CHECK(125);
+    return _sorted_entries_1;
 }
 
 }  // namespace heapq

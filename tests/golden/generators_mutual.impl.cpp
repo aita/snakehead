@@ -34,6 +34,9 @@ const snakehead::Descriptor Group::descriptor{"Group", nullptr, &Group::gc_type,
 // L25: def __init__(self, name: str, groups: list[Group]) -> None:
 void Item::init_(snakehead::str name, snakehead::list<Group*> groups)
 {
+    static constexpr snakehead::Function fn_{"__init__", "generators_mutual.py", 25};
+    SNK_FRAME(void);
+    SNK_ENTER();
     this->name = snakehead::shaded(name);
     this->groups = snakehead::shaded(groups);
 }
@@ -54,6 +57,9 @@ const snakehead::Descriptor Item::descriptor{"Item", nullptr, &Item::gc_type, "_
 // L19: def __init__(self, name: str, items: "list[Item]") -> None:
 void Group::init_(snakehead::str name, snakehead::list<Item*> items)
 {
+    static constexpr snakehead::Function fn_{"__init__", "generators_mutual.py", 19};
+    SNK_FRAME(void);
+    SNK_ENTER();
     this->name = snakehead::shaded(name);
     this->items = snakehead::shaded(items);
 }
@@ -72,7 +78,11 @@ ping::ping(snakehead::Int n) : n(n) {}
 // It is marked finished while it runs: an error leaves it so.
 bool ping::next(snakehead::Int& out)
 {
-    snakehead::recursion_guard depth;
+    if (!snakehead::resume()) {
+        state = -1;
+        return false;
+    }
+    snakehead::activation depth_;
     const int __snk_resume = state;
     state = -1;
     switch (__snk_resume) {
@@ -191,7 +201,11 @@ bool walk_group::body_2(snakehead::str& out)
 // It is marked finished while it runs: an error leaves it so.
 bool walk_group::next(snakehead::str& out)
 {
-    snakehead::recursion_guard depth_1;
+    if (!snakehead::resume()) {
+        state = -1;
+        return false;
+    }
+    snakehead::activation depth_;
     const int __snk_resume = state;
     state = -1;
     switch (__snk_resume) {
@@ -239,7 +253,11 @@ const snakehead::Descriptor walk_group::descriptor{"walk_group", nullptr, &walk_
 // It is marked finished while it runs: an error leaves it so.
 bool pong::next(snakehead::Int& out)
 {
-    snakehead::recursion_guard depth;
+    if (!snakehead::resume()) {
+        state = -1;
+        return false;
+    }
+    snakehead::activation depth_;
     const int __snk_resume = state;
     state = -1;
     switch (__snk_resume) {
@@ -280,7 +298,11 @@ void pong::trace_fields(snakehead::Tracer& t) const
 // It is marked finished while it runs: an error leaves it so.
 bool walk_item::next(snakehead::str& out)
 {
-    snakehead::recursion_guard depth_1;
+    if (!snakehead::resume()) {
+        state = -1;
+        return false;
+    }
+    snakehead::activation depth_;
     const int __snk_resume = state;
     state = -1;
     switch (__snk_resume) {
@@ -332,16 +354,29 @@ void main()
 {
     static constexpr snakehead::Function fn_{"main", "generators_mutual.py", 46};
     SNK_FRAME(void);
+    SNK_ENTER();
     snakehead::Int x;
     ::generators_mutual::ping* ping_1 = snakehead::make<::generators_mutual::ping>(3);
     while (ping_1->next(x)) {
         snakehead::print(x);
     }
     SNK_CHECK(47);
+    // L49: leaf = Group("leaf", [Item("a", []), Item("b", [])])
+    Item* item_1 = snakehead::init(snakehead::make<Item>(), "a", snakehead::list<Group*>());
+    SNK_CHECK(49);
+    Item* item_2 = snakehead::init(snakehead::make<Item>(), "b", snakehead::list<Group*>());
+    SNK_CHECK(49);
     Group* leaf = snakehead::init(snakehead::make<Group>(), "leaf",
-                                  snakehead::list<Item*>{snakehead::init(snakehead::make<Item>(), "a", snakehead::list<Group*>()), snakehead::init(snakehead::make<Item>(), "b", snakehead::list<Group*>())});
+                                  snakehead::list<Item*>{item_1, item_2});
+    SNK_CHECK(49);
+    // L50: root = Group("root", [Item("c", [leaf]), Item("d", [])])
+    Item* item_3 = snakehead::init(snakehead::make<Item>(), "c", snakehead::list<Group*>{leaf});
+    SNK_CHECK(50);
+    Item* item_4 = snakehead::init(snakehead::make<Item>(), "d", snakehead::list<Group*>());
+    SNK_CHECK(50);
     Group* root = snakehead::init(snakehead::make<Group>(), "root",
-                                  snakehead::list<Item*>{snakehead::init(snakehead::make<Item>(), "c", snakehead::list<Group*>{leaf}), snakehead::init(snakehead::make<Item>(), "d", snakehead::list<Group*>())});
+                                  snakehead::list<Item*>{item_3, item_4});
+    SNK_CHECK(50);
     snakehead::str line;
     ::generators_mutual::walk_group* walk_group_1 = snakehead::make<::generators_mutual::walk_group>(root,
                                                                                                      0);

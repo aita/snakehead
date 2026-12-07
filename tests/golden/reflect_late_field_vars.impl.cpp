@@ -28,6 +28,7 @@ void Base::init_()
 {
     static constexpr snakehead::Function fn_{"__init__", "reflect_late_field_vars.py", 11};
     SNK_FRAME(void);
+    SNK_ENTER();
     ready = true;
     announce();
     SNK_CHECK(13);
@@ -38,6 +39,7 @@ void Base::announce()
 {
     static constexpr snakehead::Function fn_{"announce", "reflect_late_field_vars.py", 15};
     SNK_FRAME(void);
+    SNK_ENTER();
     // L16: print("ready", hasattr(self, ["ready"][0]))
     bool tmp_1 = snakehead::reflect::hasattr(this, snakehead::list<snakehead::str>{"ready"}[0]);
     SNK_CHECK(16);
@@ -63,6 +65,7 @@ void Child::init_()
 {
     static constexpr snakehead::Function fn_{"__init__", "reflect_late_field_vars.py", 20};
     SNK_FRAME(void);
+    SNK_ENTER();
     this->fields_order_.mark_each({0});
     Base::init_();
     SNK_CHECK(21);
@@ -74,6 +77,7 @@ void Child::announce()
 {
     static constexpr snakehead::Function fn_{"announce", "reflect_late_field_vars.py", 24};
     SNK_FRAME(void);
+    SNK_ENTER();
     // L25: print("late", hasattr(self, ["late"][0]))
     bool tmp_1 = snakehead::reflect::hasattr(this, snakehead::list<snakehead::str>{"late"}[0]);
     SNK_CHECK(25);
@@ -106,6 +110,7 @@ void main()
 {
     static constexpr snakehead::Function fn_{"main", "reflect_late_field_vars.py", 30};
     SNK_FRAME(void);
+    SNK_ENTER();
     snakehead::init(snakehead::make<Base>());
     SNK_CHECK(31);
     Child* c = snakehead::init(snakehead::make<Child>());

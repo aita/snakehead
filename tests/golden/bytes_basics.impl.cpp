@@ -20,12 +20,18 @@ namespace bytes_basics {
 // L4: def show(label: str, b: bytes) -> None:
 void show(snakehead::str label, snakehead::bytes b)
 {
+    static constexpr snakehead::Function fn_{"show", "bytes_basics.py", 4};
+    SNK_FRAME(void);
+    SNK_ENTER();
     snakehead::print(label, b, snakehead::len(b));
 }
 
 // L8: def total(b: bytes) -> int:
 snakehead::Int total(snakehead::bytes b)
 {
+    static constexpr snakehead::Function fn_{"total", "bytes_basics.py", 8};
+    SNK_FRAME(snakehead::Int);
+    SNK_ENTER();
     snakehead::Int s = 0;
     for (snakehead::Int x : b) {
         s += x;
@@ -38,8 +44,10 @@ void main()
 {
     static constexpr snakehead::Function fn_{"main", "bytes_basics.py", 15};
     SNK_FRAME(void);
+    SNK_ENTER();
     snakehead::bytes a = snakehead::bytes(std::string_view("hello", 5));
     ::bytes_basics::show("a", a);
+    SNK_CHECK(17);
     // L18: print(a[0], a[-1], a[1:3], a[::-1], a[::2])
     snakehead::Int tmp_1 = a[0];
     snakehead::Int tmp_2 = a[-1];
@@ -67,7 +75,10 @@ void main()
     snakehead::print(tmp_6, a.contains(snakehead::bytes(std::string_view("ell", 3))),
                      a.contains(snakehead::bytes(std::string_view("", 0))),
                      !a.contains(snakehead::bytes(std::string_view("xyz", 3))));
-    snakehead::print(::bytes_basics::total(a));
+    // L25: print(total(a))
+    snakehead::Int total_1 = ::bytes_basics::total(a);
+    SNK_CHECK(25);
+    snakehead::print(total_1);
     // L26: print(bytes(4), bytes([65, 66, 67]), bytes((1, 2)), bytes(), bytes(bytearray(b"xy")))
     snakehead::bytes tmp_7 = snakehead::bytes::of_count(4);
     SNK_CHECK(26);

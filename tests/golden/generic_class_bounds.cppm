@@ -75,21 +75,33 @@ struct Gallery : snakehead::Object {
 // L24: def __init__(self, first: S) -> None:
 template <class S> void Gallery<S>::init_(S first)
 {
+    static constexpr snakehead::Function fn_{"__init__", "generic_class_bounds.py", 24};
+    SNK_FRAME(void);
+    SNK_ENTER();
     items = snakehead::shaded(snakehead::list<S>{first});
 }
 
 // L27: def add(self, s: S) -> None:
 template <class S> void Gallery<S>::add(S s)
 {
+    static constexpr snakehead::Function fn_{"add", "generic_class_bounds.py", 27};
+    SNK_FRAME(void);
+    SNK_ENTER();
     items.append(s);
 }
 
 // L30: def total(self) -> float:
 template <class S> double Gallery<S>::total()
 {
+    static constexpr snakehead::Function fn_{"total", "generic_class_bounds.py", 30};
+    SNK_FRAME(double);
+    SNK_ENTER();
     double t = 0.0;
     for (S s : items) {
-        t += s->area();
+        // L33: t += s.area()
+        double area_1 = s->area();
+        SNK_CHECK(33);
+        t += area_1;
     }
     return t;
 }
@@ -97,6 +109,9 @@ template <class S> double Gallery<S>::total()
 // L36: def names(self) -> str:
 template <class S> snakehead::str Gallery<S>::names()
 {
+    static constexpr snakehead::Function fn_{"names", "generic_class_bounds.py", 36};
+    SNK_FRAME(snakehead::str);
+    SNK_ENTER();
     // L37: return ", ".join([s.name for s in self.items])
     snakehead::list<snakehead::str> __snk_comp_37_25;
     for (S __snk_v_s_37_25 : items) {
@@ -108,12 +123,17 @@ template <class S> snakehead::str Gallery<S>::names()
 // L39: def biggest(self) -> S:
 template <class S> S Gallery<S>::biggest()
 {
+    static constexpr snakehead::Function fn_{"biggest", "generic_class_bounds.py", 39};
+    SNK_FRAME(S);
+    SNK_ENTER();
     S best = items[0];
     for (S s : items) {
         // L42: if s.area() > best.area():
         //          best = s
         double area_1 = s->area();
+        SNK_CHECK(42);
         double area_2 = best->area();
+        SNK_CHECK(42);
         if (area_1 > area_2) {
             best = s;
         }
@@ -159,18 +179,27 @@ struct Tally : snakehead::Object {
 // L48: def __init__(self, start: N) -> None:
 template <class N> void Tally<N>::init_(N start)
 {
+    static constexpr snakehead::Function fn_{"__init__", "generic_class_bounds.py", 48};
+    SNK_FRAME(void);
+    SNK_ENTER();
     total = snakehead::shaded(start);
 }
 
 // L51: def add(self, n: N) -> None:
 template <class N> void Tally<N>::add(N n)
 {
+    static constexpr snakehead::Function fn_{"add", "generic_class_bounds.py", 51};
+    SNK_FRAME(void);
+    SNK_ENTER();
     total = snakehead::shaded(total + n);
 }
 
 // L54: def over(self, limit: N) -> bool:
 template <class N> bool Tally<N>::over(N limit)
 {
+    static constexpr snakehead::Function fn_{"over", "generic_class_bounds.py", 54};
+    SNK_FRAME(bool);
+    SNK_ENTER();
     return total > limit;
 }
 

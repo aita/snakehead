@@ -5,29 +5,29 @@ file generator_fault_outside.cppm generator_fault_outside.py
 63 29 def stack() -> Iterator[int]:
 file generator_fault_outside.impl.cpp generator_fault_outside.py
 21 9 def __init__(self, name: str) -> None:
-23 10 self.name = name
-27 12 def __enter__(self) -> "Scope":
-29 13 print("enter", self.name)
-30 14 return self
-34 16 def __exit__(self, exc_type: type[BaseException] | None, exc: BaseException | None,
-36 18 print("exit", self.name, exc is not None)
-60 23 yield 1
-69 24 yield 2
-85 26 print("leaf finally")
-98 22 try:
-135 31 try:
-142 36 print("stack sees it")
-144 37 raise e
-147 31 try:
-159 39 print("stack finally")
-168 32 for v in leaf():
-189 33 with Scope("stack"):
-214 34 yield v
-237 30 try:
-273 42 def main() -> None:
-277 43 xs = [10]
-278 44 k = 0
-280 45 for s in stack():
-285 46 print("got", s, xs[k])
-286 47 k += 1
-293 45 for s in stack():
+26 10 self.name = name
+30 12 def __enter__(self) -> "Scope":
+35 13 print("enter", self.name)
+36 14 return self
+40 16 def __exit__(self, exc_type: type[BaseException] | None, exc: BaseException | None,
+45 18 print("exit", self.name, exc is not None)
+69 23 yield 1
+78 24 yield 2
+94 26 print("leaf finally")
+112 22 try:
+149 31 try:
+156 36 print("stack sees it")
+158 37 raise e
+161 31 try:
+173 39 print("stack finally")
+182 32 for v in leaf():
+206 33 with Scope("stack"):
+243 34 yield v
+271 30 try:
+308 42 def main() -> None:
+313 43 xs = [10]
+314 44 k = 0
+316 45 for s in stack():
+321 46 print("got", s, xs[k])
+322 47 k += 1
+329 45 for s in stack():

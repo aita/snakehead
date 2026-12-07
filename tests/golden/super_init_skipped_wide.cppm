@@ -899,6 +899,9 @@ inline constexpr snakehead::TypeTable Late_table_{reflect_pool_, Late_members_, 
 // L244: def f100_of(x: HasF100) -> int:
 template <HasF100_protocol HasF100_x> snakehead::Int f100_of(HasF100_x x)
 {
+    static constexpr snakehead::Function fn_{"f100_of", "super_init_skipped_wide.py", 244};
+    SNK_FRAME(snakehead::Int);
+    SNK_ENTER();
     return snakehead::proto_get(HasF100_f100_(x), "f100");
 }
 

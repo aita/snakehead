@@ -194,6 +194,7 @@ struct walker final : snakehead::Generator<snakehead::Awaitable*, snakehead::Non
     std::int64_t frame_1;
     std::int64_t frame_2;
     std::int64_t frame_3;
+    Span* span_1 = nullptr;
     std::int64_t frame_4;
     mockcore::Sleep* sleep_1 = nullptr;
     ::tasks::nap* awaited_1 = nullptr;
@@ -222,6 +223,7 @@ struct failing final : snakehead::Generator<snakehead::Awaitable*, snakehead::No
     static const snakehead::Descriptor descriptor;
     snakehead::Int code;
     mockcore::Sleep* sleep_1 = nullptr;
+    Oops* oops_1 = nullptr;
     mockcore::Sleep* awaiting_1 = nullptr;
 
     explicit failing(snakehead::Int code);
@@ -448,6 +450,11 @@ template <class T> twice<T>::twice(T x) : x(x) {}
 // It is marked finished while it runs: an error leaves it so.
 template <class T> bool twice<T>::next(snakehead::Awaitable*& out)
 {
+    if (!snakehead::resume()) {
+        state = -1;
+        return false;
+    }
+    snakehead::activation depth_;
     const int __snk_resume = state;
     state = -1;
     switch (__snk_resume) {

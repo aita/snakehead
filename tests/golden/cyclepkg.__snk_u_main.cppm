@@ -5,6 +5,10 @@
 // does not read like the Python.
 //
 // Makes a world of units: world imports units, which imports world back.
+module;
+
+#include "snakehead/check.hpp"
+
 export module cyclepkg.__snk_u_main;
 
 import snakehead;

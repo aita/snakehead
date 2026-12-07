@@ -97,6 +97,9 @@ bool Inventory::eq_(const Inventory* __snk_other) const
 // L40: def add(self, item: Item) -> bool:
 bool Inventory::add(Item* item)
 {
+    static constexpr snakehead::Function fn_{"add", "dataclass_fields.py", 40};
+    SNK_FRAME(bool);
+    SNK_ENTER();
     if (snakehead::len(items) >= Inventory::LIMIT) {
         log.append("full: " + item->name);
         return false;
@@ -232,6 +235,7 @@ void Account::post_init_(double rate, snakehead::Int bonus)
 {
     static constexpr snakehead::Function fn_{"__post_init__", "dataclass_fields.py", 74};
     SNK_FRAME(void);
+    SNK_ENTER();
     // L75: self.cents = self.cents + int(self.cents * rate) + bonus
     snakehead::Int tmp_1 = cents;
     snakehead::Int tmp_2 = snakehead::to_int(snakehead::to_float(cents) * rate);
@@ -276,6 +280,9 @@ snakehead::str Size::str_()
 // L85: def scaled(self) -> float:
 double Size::scaled()
 {
+    static constexpr snakehead::Function fn_{"scaled", "dataclass_fields.py", 85};
+    SNK_FRAME(double);
+    SNK_ENTER();
     return snakehead::to_float(w) * Size::SCALE;
 }
 
@@ -361,6 +368,9 @@ const snakehead::Descriptor Seg::descriptor{"Seg", nullptr, nullptr, "__main__",
 // L21: def starter_items() -> list[Item]:
 snakehead::list<Item*> starter_items()
 {
+    static constexpr snakehead::Function fn_{"starter_items", "dataclass_fields.py", 21};
+    SNK_FRAME(snakehead::list<Item*>);
+    SNK_ENTER();
     snakehead::print("starter_items runs");
     return snakehead::list<Item*>{snakehead::init(snakehead::make<Item>(), "knife", Kind::TOOL, 1.0),
                                   snakehead::init(snakehead::make<Item>(), "bread", Kind::FOOD, 0.5)};
@@ -371,6 +381,7 @@ void main()
 {
     static constexpr snakehead::Function fn_{"main", "dataclass_fields.py", 109};
     SNK_FRAME(void);
+    SNK_ENTER();
     snakehead::stack<Inventory> inventory_obj;
     snakehead::stack<Inventory> inventory_obj_1;
     snakehead::stack<Inventory> inventory_obj_2;
@@ -388,15 +399,24 @@ void main()
     snakehead::stack<Size> size_obj_2;
     snakehead::stack<Account> account_obj_4;
     snakehead::stack<Rgb> rgb_obj;
-    Inventory* a = snakehead::init(inventory_obj.make(), "ann", snakehead::list<Item*>(),
-                                   snakehead::set<snakehead::str>(), snakehead::dict<snakehead::str,
-                                   snakehead::Int>(), ::dataclass_fields::starter_items(),
-                                   snakehead::list<snakehead::Int>{0, 0, 0});
-    Inventory* b = snakehead::init(inventory_obj_1.make(), "bob", snakehead::list<Item*>(),
-                                   snakehead::set<snakehead::str>(), snakehead::dict<snakehead::str,
-                                   snakehead::Int>(), ::dataclass_fields::starter_items(),
-                                   snakehead::list<snakehead::Int>{0, 0, 0});
+    // L110: a = Inventory("ann")
+    snakehead::list<Item*> items = snakehead::list<Item*>();
+    snakehead::set<snakehead::str> tags = snakehead::set<snakehead::str>();
+    snakehead::dict<snakehead::str, snakehead::Int> counts = snakehead::dict<snakehead::str, snakehead::Int>();
+    snakehead::list<Item*> starter_items_1 = ::dataclass_fields::starter_items();
+    SNK_CHECK(110);
+    Inventory* a = snakehead::init(inventory_obj.make(), "ann", items, tags, counts,
+                                   starter_items_1, snakehead::list<snakehead::Int>{0, 0, 0});
+    // L111: b = Inventory("bob")
+    snakehead::list<Item*> items_1 = snakehead::list<Item*>();
+    snakehead::set<snakehead::str> tags_1 = snakehead::set<snakehead::str>();
+    snakehead::dict<snakehead::str, snakehead::Int> counts_1 = snakehead::dict<snakehead::str, snakehead::Int>();
+    snakehead::list<Item*> starter_items_2 = ::dataclass_fields::starter_items();
+    SNK_CHECK(111);
+    Inventory* b = snakehead::init(inventory_obj_1.make(), "bob", items_1, tags_1, counts_1,
+                                   starter_items_2, snakehead::list<snakehead::Int>{0, 0, 0});
     a->add(snakehead::init(snakehead::make<Item>(), "rope", Kind::TOOL, 1.0));
+    SNK_CHECK(112);
     a->items[0]->weight = 2.5;
     a->slots.store(0) = 5;
     a->tags.add("red");
@@ -405,6 +425,7 @@ void main()
                      a->counts, b->counts);
     for (snakehead::str name : snakehead::list<snakehead::str>{"axe", "saw", "pin"}) {
         a->add(snakehead::init(snakehead::make<Item>(), name, Kind::TOOL, 1.0));
+        SNK_CHECK(120);
     }
     snakehead::print(snakehead::len(a->items), a->log, a->version, b->version);
     snakehead::print(a->str_());
@@ -412,12 +433,17 @@ void main()
                                             snakehead::dict<snakehead::str, snakehead::Int>(),
                                             a->starters,
                                             snakehead::list<snakehead::Int>{0, 0, 0})));
-    Inventory* c = snakehead::init(inventory_obj_3.make(), "cy",
-                                   snakehead::list<Item*>{snakehead::init(snakehead::make<Item>(), "cup", Kind::FOOD, 1.0)},
-                                   snakehead::set<snakehead::str>{"blue"},
-                                   snakehead::dict<snakehead::str, snakehead::Int>{{"x", 1}},
-                                   ::dataclass_fields::starter_items(),
-                                   snakehead::list<snakehead::Int>{0, 0, 0});
+    // L124: c = Inventory("cy", [Item("cup", Kind.FOOD)], {"blue"}, {"x": 1})
+    snakehead::list<Item*> items_2 = snakehead::list<Item*>{snakehead::init(snakehead::make<Item>(),
+                                                                            "cup", Kind::FOOD,
+                                                                            1.0)};
+    snakehead::set<snakehead::str> tags_2 = snakehead::set<snakehead::str>{"blue"};
+    snakehead::dict<snakehead::str, snakehead::Int> counts_2 = snakehead::dict<snakehead::str, snakehead::Int>{{"x",
+                                                                                                                1}};
+    snakehead::list<Item*> starter_items_3 = ::dataclass_fields::starter_items();
+    SNK_CHECK(124);
+    Inventory* c = snakehead::init(inventory_obj_3.make(), "cy", items_2, tags_2, counts_2,
+                                   starter_items_3, snakehead::list<snakehead::Int>{0, 0, 0});
     snakehead::print(c->owner, c->items, c->tags.sorted(), c->counts, snakehead::len(c->starters),
                      c->slots);
     snakehead::print(Inventory::LIMIT, Inventory::LIMIT);
@@ -440,7 +466,10 @@ void main()
     SNK_CHECK(136);
     snakehead::print(acc->eq_(account_3));
     Size* s = snakehead::init(size_obj.make(), 3, 4, "px");
-    snakehead::print(s->scaled(), Size::SCALE, s->str_());
+    // L139: print(s.scaled(), Size.SCALE, s)
+    double scaled_1 = s->scaled();
+    SNK_CHECK(139);
+    snakehead::print(scaled_1, Size::SCALE, s->str_());
     Size* t = snakehead::init(size_obj_1.make(), s->w, 10, s->unit);
     snakehead::print(t->str_(), s->str_(),
                      snakehead::init(size_obj_2.make(), 1, t->h, "em")->str_());

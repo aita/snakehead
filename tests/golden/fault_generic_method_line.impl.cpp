@@ -16,6 +16,9 @@ namespace fault_generic_method_line {
 // L6: def __init__(self, a: int) -> None:
 void Box::init_(snakehead::Int a)
 {
+    static constexpr snakehead::Function fn_{"__init__", "fault_generic_method_line.py", 6};
+    SNK_FRAME(void);
+    SNK_ENTER();
     this->a = a;
 }
 
@@ -36,8 +39,10 @@ void main()
 {
     static constexpr snakehead::Function fn_{"main", "fault_generic_method_line.py", 15};
     SNK_FRAME(void);
+    SNK_ENTER();
     snakehead::stack<Box> box_obj;
     Box* b = snakehead::init(box_obj.make(), 5);
+    SNK_CHECK(16);
     // L17: print(b.pick("s", 10))
     snakehead::str pick_1 = b->pick<snakehead::str>("s", 10);
     SNK_CHECK(17);

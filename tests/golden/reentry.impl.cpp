@@ -10,6 +10,10 @@
 // overrides; the host calls them. `emit` is a host call that re-enters script
 // code: `on_bounce` faults (an index out of range) on a node's third bounce, the
 // host reports it and abandons that node's `update`.
+module;
+
+#include "snakehead/check.hpp"
+
 module reentry;
 
 import snakehead;
@@ -20,6 +24,9 @@ namespace reentry {
 // L12: def __init__(self, i: int) -> None:
 void Mover::init_(snakehead::Int i)
 {
+    static constexpr snakehead::Function fn_{"__init__", "reentry.py", 12};
+    SNK_FRAME(void);
+    SNK_ENTER();
     x = snakehead::to_float(i % 100);
     y = snakehead::to_float(snakehead::floordiv(i, snakehead::Int(100)) % 100);
     vx = snakehead::to_float(i % 13) * 6.0 - 36.0;
@@ -31,7 +38,9 @@ void Mover::init_(snakehead::Int i)
 // L21: def update(self, dt: float) -> None:
 void Mover::update(double dt)
 {
-    snakehead::recursion_guard depth;
+    static constexpr snakehead::Function fn_{"update", "reentry.py", 21};
+    SNK_FRAME(void);
+    SNK_ENTER();
     x += vx * dt;
     y += vy * dt;
     if (x < 0.0 || x > 100.0) {
@@ -48,6 +57,9 @@ void Mover::update(double dt)
 // L30: def on_bounce(self) -> None:
 void Mover::on_bounce()
 {
+    static constexpr snakehead::Function fn_{"on_bounce", "reentry.py", 30};
+    SNK_FRAME(void);
+    SNK_ENTER();
     hits += 1;
     slots[hits] += 1;
 }

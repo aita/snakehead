@@ -56,6 +56,9 @@ const snakehead::Descriptor Item::descriptor{"Item", nullptr, &Item::gc_type, "_
 // L21: def __init__(self, value: int) -> None:
 void Node::init_(snakehead::Int value)
 {
+    static constexpr snakehead::Function fn_{"__init__", "mixed.py", 21};
+    SNK_FRAME(void);
+    SNK_ENTER();
     this->value = value;
     next = nullptr;
 }
@@ -79,6 +82,11 @@ evens::evens(snakehead::Int n) : n(n) {}
 // It is marked finished while it runs: an error leaves it so.
 bool evens::next(snakehead::Int& out)
 {
+    if (!snakehead::resume()) {
+        state = -1;
+        return false;
+    }
+    snakehead::activation depth_;
     const int __snk_resume = state;
     state = -1;
     switch (__snk_resume) {
@@ -119,6 +127,9 @@ const snakehead::Descriptor evens::descriptor{"evens", nullptr, &evens::gc_type,
 // L26: def tick(label: str, n: int) -> int:
 snakehead::Int tick(snakehead::str label, snakehead::Int n)
 {
+    static constexpr snakehead::Function fn_{"tick", "mixed.py", 26};
+    SNK_FRAME(snakehead::Int);
+    SNK_ENTER();
     snakehead::print("tick", label);
     return n;
 }
@@ -126,16 +137,24 @@ snakehead::Int tick(snakehead::str label, snakehead::Int n)
 // L31: def make(n: int, weight: float = 2.5, tag: int = 7) -> Item:
 Item* make(snakehead::Int n, double weight, snakehead::Int tag)
 {
+    static constexpr snakehead::Function fn_{"make", "mixed.py", 31};
+    SNK_FRAME(Item*);
+    SNK_ENTER();
     return snakehead::init(snakehead::make<Item>(), n, weight, tag);
 }
 
 // L35: def chain(n: int) -> Node:
 Node* chain(snakehead::Int n)
 {
+    static constexpr snakehead::Function fn_{"chain", "mixed.py", 35};
+    SNK_FRAME(Node*);
+    SNK_ENTER();
     Node* head = snakehead::init(snakehead::make<Node>(), 0);
+    SNK_CHECK(36);
     Node* cur = head;
     for (std::int64_t i = 1; i < n; i++) {
         Node* nxt = snakehead::init(snakehead::make<Node>(), snakehead::Int(i) * snakehead::Int(i));
+        SNK_CHECK(39);
         cur->next = nxt;
         cur = nxt;
     }
@@ -145,6 +164,9 @@ Node* chain(snakehead::Int n)
 // L45: def length(node: Node | None) -> int:
 snakehead::Int length(Node* node)
 {
+    static constexpr snakehead::Function fn_{"length", "mixed.py", 45};
+    SNK_FRAME(snakehead::Int);
+    SNK_ENTER();
     snakehead::Int k = 0;
     while (node != nullptr) {
         k += 1;
@@ -156,6 +178,9 @@ snakehead::Int length(Node* node)
 // L53: def minmax(xs: list[int]) -> tuple[int, int]:
 std::pair<snakehead::Int, snakehead::Int> minmax(snakehead::list<snakehead::Int> xs)
 {
+    static constexpr snakehead::Function fn_{"minmax", "mixed.py", 53};
+    SNK_FRAME(std::pair<snakehead::Int, snakehead::Int>);
+    SNK_ENTER();
     snakehead::Int lo = xs[0];
     snakehead::Int hi = xs[0];
     for (snakehead::Int x : xs) {
@@ -174,18 +199,30 @@ void main()
 {
     static constexpr snakehead::Function fn_{"main", "mixed.py", 72};
     SNK_FRAME(void);
+    SNK_ENTER();
     Item* a = ::mixed::make(3, 2.5, 7);
+    SNK_CHECK(73);
     Item* b = ::mixed::make(4, 2.5, 9);
+    SNK_CHECK(74);
     Item* c = ::mixed::make(5, 0.25, 7);
+    SNK_CHECK(75);
     snakehead::print(a->str_(), b->str_(), c->str_());
     // L77: print(tick("ab", 2) + tick("cde", 3) * tick("f", 1))
     snakehead::Int tick_1 = ::mixed::tick("ab", 2);
+    SNK_CHECK(77);
     snakehead::Int tick_2 = ::mixed::tick("cde", 3);
+    SNK_CHECK(77);
     snakehead::Int tick_3 = ::mixed::tick("f", 1);
+    SNK_CHECK(77);
     snakehead::print(tick_1 + tick_2 * tick_3);
     // L78: print(length(chain(5)), length(None))
-    snakehead::Int length_1 = ::mixed::length(::mixed::chain(5));
-    snakehead::print(length_1, ::mixed::length(nullptr));
+    Node* chain_1 = ::mixed::chain(5);
+    SNK_CHECK(78);
+    snakehead::Int length_1 = ::mixed::length(chain_1);
+    SNK_CHECK(78);
+    snakehead::Int length_2 = ::mixed::length(nullptr);
+    SNK_CHECK(78);
+    snakehead::print(length_1, length_2);
     auto [lo, hi] = ::mixed::minmax(snakehead::list<snakehead::Int>{5, -3, 9, 0, 9, -7});
     SNK_CHECK(79);
     snakehead::print("minmax", lo, hi);
@@ -198,7 +235,7 @@ void main()
     while (evens_1->next(v)) {
         snakehead::print("even", v);
     }
-    snakehead::onward_if_raised();
+    SNK_CHECK(83);
     double y = 2.0;
     snakehead::print(1 < y && y < 3, 0 < y && y < 1,
                      snakehead::format(snakehead::fixed(y * SCALE, 2)), LIMIT);

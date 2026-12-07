@@ -1,45 +1,45 @@
 snakehead-sourcemap 1
 file int_to_float.cppm int_to_float.py
-52 6 class Body:
-66 11 class Mover:
+53 6 class Body:
+67 11 class Mover:
 file int_to_float.impl.cpp int_to_float.py
-43 12 def __init__(self, x: float, y: float = 0) -> None:
-45 13 self.x = x
-46 14 self.y = y
-47 15 self.vx: float = 0
-51 17 def step(self, dt: float) -> None:
-53 18 self.x += self.vx * dt
-54 19 self.vx = 2
-72 22 def scale(v: float, k: float = 2) -> float:
-74 23 return v * k
-78 26 def half(n: int) -> float:
-80 27 if n == 0:
-81 28 return 0
-83 29 return n / 2
-87 32 def maybe(n: int) -> float | None:
-89 33 if n < 0:
-90 34 return None
-92 35 return n
-96 38 def main() -> None:
-99 39 x: float = 2
-100 40 x += 0.5
-101 41 print(x, scale(3) * 1.0, scale(1.5, 4), half(0) + 0.0, half(5))
-103 42 m = Mover(1)
-104 43 m.step(1.0)
-105 44 m.step(0.5)
-106 45 print(m.x + 0.0, m.y * 1.0, m.vx * 1.0)
-107 46 xs: list[float] = [1, 2.5, 3]
-108 47 xs.append(4)
-109 48 xs[0] = 7
-111 49 print(sum(xs, 0.0), [v * 1.0 for v in xs])
-117 50 d: dict[str, float] = {"a": 1}
-118 51 d["b"] = 2
-119 52 print(d["a"] + d["b"] + 0.0)
-120 53 b = Body(5)
-122 54 print(b.mass * 1.0, Body().mass + 0.0, Body(2, 3).drag is not None)
-125 55 print(maybe(-1), maybe(4) is None)
-126 56 t: tuple[float, float] = (1, 2)
-127 57 print(t[0] + t[1] + 0.0)
-128 58 n = 7
-129 59 y: float = n
-130 60 print(y * 1.0)
+44 12 def __init__(self, x: float, y: float = 0) -> None:
+49 13 self.x = x
+50 14 self.y = y
+51 15 self.vx: float = 0
+55 17 def step(self, dt: float) -> None:
+60 18 self.x += self.vx * dt
+61 19 self.vx = 2
+79 22 def scale(v: float, k: float = 2) -> float:
+84 23 return v * k
+88 26 def half(n: int) -> float:
+93 27 if n == 0:
+94 28 return 0
+96 29 return n / 2
+100 32 def maybe(n: int) -> float | None:
+105 33 if n < 0:
+106 34 return None
+108 35 return n
+112 38 def main() -> None:
+118 39 x: float = 2
+119 40 x += 0.5
+121 41 print(x, scale(3) * 1.0, scale(1.5, 4), half(0) + 0.0, half(5))
+130 42 m = Mover(1)
+132 43 m.step(1.0)
+134 44 m.step(0.5)
+136 45 print(m.x + 0.0, m.y * 1.0, m.vx * 1.0)
+137 46 xs: list[float] = [1, 2.5, 3]
+138 47 xs.append(4)
+139 48 xs[0] = 7
+141 49 print(sum(xs, 0.0), [v * 1.0 for v in xs])
+147 50 d: dict[str, float] = {"a": 1}
+148 51 d["b"] = 2
+149 52 print(d["a"] + d["b"] + 0.0)
+150 53 b = Body(5)
+152 54 print(b.mass * 1.0, Body().mass + 0.0, Body(2, 3).drag is not None)
+156 55 print(maybe(-1), maybe(4) is None)
+161 56 t: tuple[float, float] = (1, 2)
+162 57 print(t[0] + t[1] + 0.0)
+163 58 n = 7
+164 59 y: float = n
+165 60 print(y * 1.0)

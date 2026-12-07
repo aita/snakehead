@@ -8,6 +8,7 @@
 module;
 
 #include <cstdint>
+#include "snakehead/check.hpp"
 
 module score;
 
@@ -27,6 +28,9 @@ const snakehead::Descriptor Board::descriptor{"score.Board", nullptr, &Board::gc
 // L38: def reset(self) -> None:
 void Board::reset()
 {
+    static constexpr snakehead::Function fn_{"reset", "score.py", 38};
+    SNK_FRAME(void);
+    SNK_ENTER();
     ::score::SCORE = 0;
     ::score::HISTORY = snakehead::shaded(snakehead::list<snakehead::Int>{0});
 }
@@ -37,6 +41,11 @@ ticker::ticker(snakehead::Int n) : n(n) {}
 // It is marked finished while it runs: an error leaves it so.
 bool ticker::next(snakehead::Int& out)
 {
+    if (!snakehead::resume()) {
+        state = -1;
+        return false;
+    }
+    snakehead::activation depth_;
     const int __snk_resume = state;
     state = -1;
     switch (__snk_resume) {
@@ -74,6 +83,9 @@ const snakehead::Descriptor ticker::descriptor{"ticker", nullptr, &ticker::gc_ty
 // L10: def add(n: int) -> None:
 void add(snakehead::Int n)
 {
+    static constexpr snakehead::Function fn_{"add", "score.py", 10};
+    SNK_FRAME(void);
+    SNK_ENTER();
     ::score::SCORE += n;
     ::score::HISTORY.append(::score::SCORE);
 }
@@ -81,11 +93,17 @@ void add(snakehead::Int n)
 // L16: def rename(s: str) -> None:
 void rename(snakehead::str s)
 {
+    static constexpr snakehead::Function fn_{"rename", "score.py", 16};
+    SNK_FRAME(void);
+    SNK_ENTER();
     ::score::NAME = snakehead::shaded(s);
 }
 
 void bump_closure_29_4::operator()()
 {
+    static constexpr snakehead::Function fn_{"bump", "score.py", 29};
+    SNK_FRAME(void);
+    SNK_ENTER();
     ::score::TICKS += 10;
 }
 
@@ -94,14 +112,21 @@ void bump_closure_29_4::trace_fields(snakehead::Tracer&) const {}
 // L28: def counter() -> int:
 snakehead::Int counter()
 {
+    static constexpr snakehead::Function fn_{"counter", "score.py", 28};
+    SNK_FRAME(snakehead::Int);
+    SNK_ENTER();
     snakehead::fn<void()> bump = bump_closure_29_4{};
     bump();
+    SNK_CHECK(33);
     return ::score::TICKS;
 }
 
 // score.py's top, which the initialisation runs.
 void __snk_top()
 {
+    static constexpr snakehead::Function fn_{"<module>", "score.py", 1};
+    SNK_FRAME(void);
+    SNK_ENTER();
     ::score::SCORE = 0;
     ::score::HISTORY = snakehead::shaded(snakehead::list<snakehead::Int>());
     ::score::NAME = snakehead::shaded("none");

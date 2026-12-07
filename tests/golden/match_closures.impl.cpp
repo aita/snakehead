@@ -9,6 +9,7 @@
 module;
 
 #include <variant>
+#include "snakehead/check.hpp"
 
 module match_closures;
 
@@ -18,6 +19,9 @@ namespace match_closures {
 
 snakehead::str lambda_closure_11_26::operator()()
 {
+    static constexpr snakehead::Function fn_{"<lambda>", "match_closures.py", 11};
+    SNK_FRAME(snakehead::str);
+    SNK_ENTER();
     return snakehead::format("int ", n->value);
 }
 
@@ -28,6 +32,9 @@ void lambda_closure_11_26::trace_fields(snakehead::Tracer& t) const
 
 snakehead::str lambda_closure_13_26::operator()()
 {
+    static constexpr snakehead::Function fn_{"<lambda>", "match_closures.py", 13};
+    SNK_FRAME(snakehead::str);
+    SNK_ENTER();
     return "str " + s->value;
 }
 
@@ -39,6 +46,9 @@ void lambda_closure_13_26::trace_fields(snakehead::Tracer& t) const
 // L6: def describe_all(xs: list[int | str]) -> None:
 void describe_all(snakehead::list<std::variant<snakehead::Int, snakehead::str>> xs)
 {
+    static constexpr snakehead::Function fn_{"describe_all", "match_closures.py", 6};
+    SNK_FRAME(void);
+    SNK_ENTER();
     snakehead::Cell<snakehead::Int>* n = snakehead::make<snakehead::Cell<snakehead::Int>>();
     snakehead::Cell<snakehead::str>* s = snakehead::make<snakehead::Cell<snakehead::str>>();
     snakehead::list<snakehead::fn<snakehead::str()>> fs;
@@ -52,15 +62,22 @@ void describe_all(snakehead::list<std::variant<snakehead::Int, snakehead::str>> 
         }
     }
     for (snakehead::fn<snakehead::str()> g : fs) {
-        snakehead::print(g());
+        // L15: print(g())
+        snakehead::str result_1 = g();
+        SNK_CHECK(15);
+        snakehead::print(result_1);
     }
 }
 
 // L18: def main() -> None:
 void main()
 {
+    static constexpr snakehead::Function fn_{"main", "match_closures.py", 18};
+    SNK_FRAME(void);
+    SNK_ENTER();
     ::match_closures::describe_all(snakehead::list<std::variant<snakehead::Int,
                                    snakehead::str>>{std::variant<snakehead::Int, snakehead::str>{std::in_place_index<0>, 1}, std::variant<snakehead::Int, snakehead::str>{std::in_place_index<1>, "a"}, std::variant<snakehead::Int, snakehead::str>{std::in_place_index<0>, 2}, std::variant<snakehead::Int, snakehead::str>{std::in_place_index<1>, "b"}});
+    SNK_CHECK(19);
 }
 
 }  // namespace match_closures

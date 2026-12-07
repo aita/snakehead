@@ -24,13 +24,20 @@ namespace kinds {
 // L14: def __init__(self, name: str, lives: int) -> None:
 void Cat::init_(snakehead::str name, snakehead::Int lives)
 {
+    static constexpr snakehead::Function fn_{"__init__", "kinds.py", 14};
+    SNK_FRAME(void);
+    SNK_ENTER();
     ::creatures::Animal::init_(name);
+    SNK_CHECK(15);
     this->lives = lives;
 }
 
 // L18: def sound(self) -> str:
 snakehead::str Cat::sound()
 {
+    static constexpr snakehead::Function fn_{"sound", "kinds.py", 18};
+    SNK_FRAME(snakehead::str);
+    SNK_ENTER();
     return "meow";
 }
 
@@ -52,7 +59,11 @@ const snakehead::Descriptor Cat::descriptor{"Cat", &::creatures::Animal::descrip
 // L23: def __init__(self, name: str) -> None:
 void Lion::init_(snakehead::str name)
 {
+    static constexpr snakehead::Function fn_{"__init__", "kinds.py", 23};
+    SNK_FRAME(void);
+    SNK_ENTER();
     Cat::init_(name, 9);
+    SNK_CHECK(24);
     mane = true;
 }
 
@@ -113,6 +124,9 @@ const snakehead::Descriptor Medal::descriptor{"Medal", &::creatures::Badge::desc
 // L28: def describe(a: Animal) -> str:
 snakehead::str describe(::creatures::Animal* a)
 {
+    static constexpr snakehead::Function fn_{"describe", "kinds.py", 28};
+    SNK_FRAME(snakehead::str);
+    SNK_ENTER();
     if (snakehead::is<Lion>(a)) {
         return snakehead::format(static_cast<Lion*>(a)->name, " the lion, mane ",
                                  static_cast<Lion*>(a)->mane, ", ", static_cast<Lion*>(a)->lives,
@@ -136,6 +150,9 @@ snakehead::str describe(::creatures::Animal* a)
 // L40: def attributes(a: Animal) -> None:
 void attributes(::creatures::Animal* a)
 {
+    static constexpr snakehead::Function fn_{"attributes", "kinds.py", 40};
+    SNK_FRAME(void);
+    SNK_ENTER();
     snakehead::print(true, a->name);
     if (snakehead::is<Cat>(a)) {
         snakehead::print("lives:", static_cast<Cat*>(a)->lives);
@@ -154,6 +171,9 @@ void attributes(::creatures::Animal* a)
 // L58: def tags() -> None:
 void tags()
 {
+    static constexpr snakehead::Function fn_{"tags", "kinds.py", 58};
+    SNK_FRAME(void);
+    SNK_ENTER();
     snakehead::stack<::creatures::Badge> badge_obj;
     snakehead::list<::creatures::Tag*> all_tags{snakehead::init(snakehead::make<::creatures::Tag>(), "a"),
                                                 snakehead::init(snakehead::make<::creatures::Badge>(), "b", 2),
@@ -183,17 +203,30 @@ void main()
 {
     static constexpr snakehead::Function fn_{"main", "kinds.py", 71};
     SNK_FRAME(void);
-    snakehead::list<::creatures::Animal*> zoo{snakehead::init(snakehead::make<::creatures::Dog>(), "rex", 3),
-                                              snakehead::init(snakehead::make<::creatures::Puppy>(), "bit"),
-                                              snakehead::init(snakehead::make<Cat>(), "tom", 7),
-                                              snakehead::init(snakehead::make<Lion>(), "leo"),
-                                              snakehead::init(snakehead::make<::creatures::Animal>(), "blob")};
+    SNK_ENTER();
+    // L72: zoo: list[Animal] = [Dog("rex", 3), Puppy("bit"), Cat("tom", 7), Lion("leo"), Animal("blob")]
+    ::creatures::Dog* dog_1 = snakehead::init(snakehead::make<::creatures::Dog>(), "rex", 3);
+    SNK_CHECK(72);
+    ::creatures::Puppy* puppy_1 = snakehead::init(snakehead::make<::creatures::Puppy>(), "bit");
+    SNK_CHECK(72);
+    Cat* cat_1 = snakehead::init(snakehead::make<Cat>(), "tom", 7);
+    SNK_CHECK(72);
+    Lion* lion_1 = snakehead::init(snakehead::make<Lion>(), "leo");
+    SNK_CHECK(72);
+    ::creatures::Animal* animal_1 = snakehead::init(snakehead::make<::creatures::Animal>(), "blob");
+    SNK_CHECK(72);
+    snakehead::list<::creatures::Animal*> zoo{dog_1, puppy_1, cat_1, lion_1, animal_1};
     for (::creatures::Animal* a : zoo) {
         // L74: print(describe(a), "|", a.sound(), "|", tricks_of(a), "|", kind(a))
         snakehead::str describe_1 = ::kinds::describe(a);
+        SNK_CHECK(74);
         snakehead::str sound_1 = a->sound();
-        snakehead::print(describe_1, "|", sound_1, "|", ::creatures::tricks_of(a), "|",
-                         ::creatures::kind(a));
+        SNK_CHECK(74);
+        snakehead::Int tricks_of_1 = ::creatures::tricks_of(a);
+        SNK_CHECK(74);
+        snakehead::str kind_1 = ::creatures::kind(a);
+        SNK_CHECK(74);
+        snakehead::print(describe_1, "|", sound_1, "|", tricks_of_1, "|", kind_1);
         snakehead::print(snakehead::type_repr(snakehead::type_of(a)),
                          snakehead::type_attr_name(snakehead::type_of(a)),
                          snakehead::type_of(a) == &Cat::descriptor,

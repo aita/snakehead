@@ -9,59 +9,59 @@ file any_structural.cppm any_structural.py
 108 42 class Oops(Exception):
 file any_structural.impl.cpp any_structural.py
 23 10 def __init__(self, name: str) -> None:
-25 11 self.name = name
-41 15 def __init__(self, name: str, sides: int) -> None:
-43 16 super().__init__(name)
-44 17 self.sides = sides
-63 21 def __init__(self) -> None:
-65 22 super().__init__("square", 4)
-g 91
-g 122
-177 49 def classify(v: Any) -> str:
-181 51 if isinstance(v, Square):
-183 52 return f"Square({v.sides})"
-187 53 if isinstance(v, Polygon):
-189 54 return f"Polygon({v.name}, {v.sides})"
-196 55 if isinstance(v, Shape):
-198 56 return f"Shape({v.name})"
-202 57 if isinstance(v, Release):
-204 58 return f"Release({v.title}, {v.major}.{v.minor})"
-214 59 if isinstance(v, Version):
-216 60 return f"Version({v.major}.{v.minor})"
-223 61 if isinstance(v, Span):
-225 62 return f"Span({v.label}, {len(v.parts)})"
-232 63 if isinstance(v, Oops):
-233 64 return "Oops"
-235 65 if isinstance(v, str):
-237 66 return "str " + v
-241 67 return "other"
-245 70 def shape_name(v: Any) -> str:
-249 71 if isinstance(v, Shape):
-251 72 return type(v).__name__ + " " + v.name
-258 73 return "-"
-262 80 def parse(text: str, as_int: bool) -> Any:
-266 81 if as_int:
-268 82 return int(text)
-272 83 return text
-276 86 def mode_of(m: Mode) -> Any:
-278 87 return m
-282 90 def main() -> None:
-288 91 things: list[Any] = [Square(), Polygon("tri", 3), Shape("dot"), Version(1, 2), Release(2, 0, ["x"], "big"),
-297 93 for t in things:
-299 94 print(classify(t))
-304 95 print(shape_name(things[0]), shape_name(things[1]), shape_name(things[3]))
-311 97 keep: Any = None
-312 98 first = things[0]
-313 99 if isinstance(first, Polygon):
-315 100 print("a polygon of", first.sides)
-318 101 keep = first   # a narrowed Any stored as Any again: still a Square
-321 102 print(classify(keep))
-324 104 v: Any = Release(3, 1)
-326 105 if isinstance(v, Version):
-328 106 print(v.major, v.tags, v == Release(3, 1))
-339 108 m = mode_of("w")
-340 109 if isinstance(m, str):
-342 110 print("mode", m)
-347 112 n = parse("41", True)
-352 113 s = parse("41", False)
-356 114 print(n + 1, s + "!")
+28 11 self.name = name
+44 15 def __init__(self, name: str, sides: int) -> None:
+49 16 super().__init__(name)
+51 17 self.sides = sides
+70 21 def __init__(self) -> None:
+75 22 super().__init__("square", 4)
+g 102
+g 133
+188 49 def classify(v: Any) -> str:
+193 51 if isinstance(v, Square):
+195 52 return f"Square({v.sides})"
+199 53 if isinstance(v, Polygon):
+201 54 return f"Polygon({v.name}, {v.sides})"
+208 55 if isinstance(v, Shape):
+210 56 return f"Shape({v.name})"
+214 57 if isinstance(v, Release):
+216 58 return f"Release({v.title}, {v.major}.{v.minor})"
+226 59 if isinstance(v, Version):
+228 60 return f"Version({v.major}.{v.minor})"
+235 61 if isinstance(v, Span):
+237 62 return f"Span({v.label}, {len(v.parts)})"
+244 63 if isinstance(v, Oops):
+245 64 return "Oops"
+247 65 if isinstance(v, str):
+249 66 return "str " + v
+253 67 return "other"
+257 70 def shape_name(v: Any) -> str:
+262 71 if isinstance(v, Shape):
+264 72 return type(v).__name__ + " " + v.name
+271 73 return "-"
+275 80 def parse(text: str, as_int: bool) -> Any:
+280 81 if as_int:
+282 82 return int(text)
+286 83 return text
+290 86 def mode_of(m: Mode) -> Any:
+295 87 return m
+299 90 def main() -> None:
+308 91 things: list[Any] = [Square(), Polygon("tri", 3), Shape("dot"), Version(1, 2), Release(2, 0, ["x"], "big"),
+323 93 for t in things:
+325 94 print(classify(t))
+330 95 print(shape_name(things[0]), shape_name(things[1]), shape_name(things[3]))
+337 97 keep: Any = None
+338 98 first = things[0]
+339 99 if isinstance(first, Polygon):
+341 100 print("a polygon of", first.sides)
+344 101 keep = first   # a narrowed Any stored as Any again: still a Square
+347 102 print(classify(keep))
+350 104 v: Any = Release(3, 1)
+352 105 if isinstance(v, Version):
+354 106 print(v.major, v.tags, v == Release(3, 1))
+365 108 m = mode_of("w")
+367 109 if isinstance(m, str):
+369 110 print("mode", m)
+374 112 n = parse("41", True)
+379 113 s = parse("41", False)
+383 114 print(n + 1, s + "!")

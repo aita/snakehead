@@ -3,23 +3,23 @@ file parsing.cppm parsing.py
 21 7 class Box:
 file parsing.impl.cpp parsing.py
 21 8 def __init__(self, v: int) -> None:
-23 9 self.v = v
-39 12 def biggest(boxes: list[Box]) -> Box | None:
-41 13 best: Box | None = None
-42 14 for b in boxes:
-43 15 if best is None or b.v > best.v:
-44 16 best = b
-47 17 return best
-51 20 def describe(b: Box | None) -> str:
-53 21 if b is None or b.v < 0:
-54 22 return "none or negative"
-56 23 return "box " + str(b.v)
-60 26 def main() -> None:
-66 27 for s in ["42", " -7 ", "+3", "1_000", "0", "-0", "007", "9223372036854775807", "-9223372036854775808", "\t5\n"]:
-73 28 print(repr(s), int(s))
-78 29 for s in ["1.5", " -2e3 ", "1_0.2_5", "inf", "-Infinity", ".5", "5."]:
-83 30 print(repr(s), float(s))
-88 31 b = biggest([Box(3), Box(9), Box(4)])
-91 32 print(describe(b), describe(None), describe(Box(-1)))
-93 33 words = ["12", "x", "34"]
-95 34 print(int(words[0]) + int(words[2]), int(words[len(sys.argv)]))
+26 9 self.v = v
+42 12 def biggest(boxes: list[Box]) -> Box | None:
+47 13 best: Box | None = None
+48 14 for b in boxes:
+49 15 if best is None or b.v > best.v:
+50 16 best = b
+53 17 return best
+57 20 def describe(b: Box | None) -> str:
+62 21 if b is None or b.v < 0:
+63 22 return "none or negative"
+65 23 return "box " + str(b.v)
+69 26 def main() -> None:
+76 27 for s in ["42", " -7 ", "+3", "1_000", "0", "-0", "007", "9223372036854775807", "-9223372036854775808", "\t5\n"]:
+83 28 print(repr(s), int(s))
+88 29 for s in ["1.5", " -2e3 ", "1_0.2_5", "inf", "-Infinity", ".5", "5."]:
+93 30 print(repr(s), float(s))
+99 31 b = biggest([Box(3), Box(9), Box(4)])
+108 32 print(describe(b), describe(None), describe(Box(-1)))
+117 33 words = ["12", "x", "34"]
+119 34 print(int(words[0]) + int(words[2]), int(words[len(sys.argv)]))

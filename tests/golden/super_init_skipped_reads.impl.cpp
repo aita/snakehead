@@ -28,6 +28,9 @@ namespace super_init_skipped_reads {
 // L13: def __init__(self, n: int) -> None:
 void Base::init_(snakehead::Int n)
 {
+    static constexpr snakehead::Function fn_{"__init__", "super_init_skipped_reads.py", 13};
+    SNK_FRAME(void);
+    SNK_ENTER();
     snakehead::set_field(this, &Base::n, &Base::fields_set_, 0, &Base::fields_order_, 0) = n;
     snakehead::set_field(this, &Base::label, &Base::fields_set_, 1, &Base::fields_order_,
                          1) = snakehead::shaded("b");
@@ -51,9 +54,13 @@ const snakehead::Descriptor Base::descriptor{"Base", nullptr, &Base::gc_type, "_
 // L19: def __init__(self, ready: bool) -> None:
 void Lazy::init_(bool ready)
 {
+    static constexpr snakehead::Function fn_{"__init__", "super_init_skipped_reads.py", 19};
+    SNK_FRAME(void);
+    SNK_ENTER();
     snakehead::stamp_field(this->ready, this->fields_order_, 2) = ready;
     if (ready) {
         Base::init_(4);
+        SNK_CHECK(22);
     }
 }
 
@@ -74,7 +81,11 @@ const snakehead::Descriptor Lazy::descriptor{"Lazy", &Base::descriptor, &Lazy::g
 // L26: def __init__(self, k: int) -> None:
 void Late::init_(snakehead::Int k)
 {
+    static constexpr snakehead::Function fn_{"__init__", "super_init_skipped_reads.py", 26};
+    SNK_FRAME(void);
+    SNK_ENTER();
     Base::init_(k);
+    SNK_CHECK(27);
     if (k > 0) {
         return;
     }
@@ -100,12 +111,15 @@ void main()
 {
     static constexpr snakehead::Function fn_{"main", "super_init_skipped_reads.py", 33};
     SNK_FRAME(void);
+    SNK_ENTER();
     snakehead::stack<Lazy> lazy_obj;
     snakehead::stack<Lazy> lazy_obj_1;
     snakehead::stack<Late> late_obj;
     snakehead::stack<Late> late_obj_1;
     Lazy* a = snakehead::init(lazy_obj.make(), true);
+    SNK_CHECK(34);
     Lazy* b = snakehead::init(lazy_obj_1.make(), false);
+    SNK_CHECK(35);
     snakehead::print(snakehead::field_is_set(a, &Base::fields_set_, 0),
                      snakehead::field_is_set(b, &Base::fields_set_, 0), true,
                      snakehead::field_is_set(b, &Base::fields_set_, 1));
@@ -121,7 +135,9 @@ void main()
     snakehead::print(snakehead::field_is_set(b, &Base::fields_set_, 1),
                      snakehead::field_is_set(b, &Base::fields_set_, 1) ? snakehead::get_field(b, &Base::label, &Base::fields_set_, 1, "label") : "none");
     Base* x = snakehead::init(late_obj.make(), 1);
+    SNK_CHECK(40);
     Base* y = snakehead::init(late_obj_1.make(), 0);
+    SNK_CHECK(41);
     // L42: print(hasattr(x, "extra"), hasattr(y, "extra"), getattr(x, "extra", -1), getattr(y, "extra", -1))
     bool tmp_3 = snakehead::is<Late>(x) && snakehead::field_is_set(snakehead::narrowed_as<Late,
                                                                    Base>(x), &Late::fields_set_, 0);
@@ -135,6 +151,7 @@ void main()
                      snakehead::is<Late>(y) && snakehead::field_is_set(snakehead::narrowed_as<Late, Base>(y), &Late::fields_set_, 0) ? snakehead::get_field(snakehead::attr_as<Late, Base>(y, "extra"), &Late::extra, &Late::fields_set_, 0, "extra") : snakehead::Int(-1));
     snakehead::str name = snakehead::str("la") + snakehead::str("bel");
     Base* ok = snakehead::init(snakehead::make<Base>(), 1);
+    SNK_CHECK(45);
     snakehead::Any v = snakehead::reflect::getattr(ok, name);
     SNK_CHECK(46);
     if (snakehead::any_is_str(v)) {
@@ -151,6 +168,7 @@ void main()
         snakehead::print(k);
     }
     Lazy* c = snakehead::init(snakehead::make<Lazy>(), false);
+    SNK_CHECK(51);
     snakehead::Any u = snakehead::reflect::getattr_or(c, snakehead::str("n") + snakehead::str(""),
                                                       snakehead::box(snakehead::Int(-1)));
     SNK_CHECK(52);

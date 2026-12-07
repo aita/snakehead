@@ -21,6 +21,9 @@ namespace numbers {
 // L9: def ratio(a: int, b: int) -> float:
 double ratio(snakehead::Int a, snakehead::Int b)
 {
+    static constexpr snakehead::Function fn_{"ratio", "numbers.py", 9};
+    SNK_FRAME(double);
+    SNK_ENTER();
     return snakehead::truediv(a, b);
 }
 
@@ -29,6 +32,7 @@ void main()
 {
     static constexpr snakehead::Function fn_{"main", "numbers.py", 13};
     SNK_FRAME(void);
+    SNK_ENTER();
     snakehead::Int big = std::int64_t{9007199254740993};
     // L15: print(ratio(big, 3), ratio(18014398509481983, 9007199254740991), ratio(1, 3))
     double ratio_1 = ::numbers::ratio(big, 3);

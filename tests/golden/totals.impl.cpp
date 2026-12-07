@@ -7,6 +7,7 @@
 // A module of the report program that uses the host API too (both modules import counter).
 module;
 
+#include <cstdint>
 #include "snakehead/check.hpp"
 #include "counter.hpp"
 
@@ -19,6 +20,9 @@ namespace totals {
 // L6: def __init__(self, name: str) -> None:
 void Tally::init_(snakehead::str name)
 {
+    static constexpr snakehead::Function fn_{"__init__", "totals.py", 6};
+    SNK_FRAME(void);
+    SNK_ENTER();
     this->name = snakehead::shaded(name);
     added = 0;
 }
@@ -28,12 +32,16 @@ snakehead::Int Tally::add_all(snakehead::list<snakehead::Int> xs)
 {
     static constexpr snakehead::Function fn_{"add_all", "totals.py", 10};
     SNK_FRAME(snakehead::Int);
+    SNK_ENTER();
     for (snakehead::Int x : xs) {
         snakehead::host_call(counter::add, x.value());
         SNK_CHECK(12);
         added += x;
     }
-    return snakehead::host_call(counter::total);
+    // L14: return total()
+    std::int64_t total_1 = snakehead::host_call(counter::total);
+    SNK_CHECK(14);
+    return total_1;
 }
 
 void Tally::trace_fields(snakehead::Tracer& t) const

@@ -1,6 +1,6 @@
 snakehead-interface 1
 module lazy (lazy.py)
 imports registry
-def made() -> list[int]: not realtime
-def $init() -> None: not realtime
-cpp-interface bbfc6e01aefc5ddd7b3abe706575a605
+def made() -> list[int]: may raise RecursionError; not realtime
+def $init() -> None: may raise RecursionError; not realtime
+cpp-interface 3743a133c7ce603a3c5a43feb62aa407

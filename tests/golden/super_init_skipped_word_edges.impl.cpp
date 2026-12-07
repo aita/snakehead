@@ -26,6 +26,9 @@ namespace super_init_skipped_word_edges {
 // L8: def __init__(self) -> None:
 void W64::init_()
 {
+    static constexpr snakehead::Function fn_{"__init__", "super_init_skipped_word_edges.py", 8};
+    SNK_FRAME(void);
+    SNK_ENTER();
     snakehead::set_field(this, &W64::a000, &W64::fields_set_, 0, &W64::fields_order_, 0) = 0;
     snakehead::set_field(this, &W64::a001, &W64::fields_set_, 1, &W64::fields_order_, 1) = 1;
     snakehead::set_field(this, &W64::a002, &W64::fields_set_, 2, &W64::fields_order_, 2) = 2;
@@ -172,9 +175,13 @@ const snakehead::Descriptor W64::descriptor{"W64", nullptr, &W64::gc_type, "__ma
 // L76: def __init__(self, go: bool) -> None:
 void LazyW64::init_(bool go)
 {
+    static constexpr snakehead::Function fn_{"__init__", "super_init_skipped_word_edges.py", 76};
+    SNK_FRAME(void);
+    SNK_ENTER();
     snakehead::stamp_field(this->go, this->fields_order_, 64) = go;
     if (go) {
         W64::init_();
+        SNK_CHECK(79);
     }
 }
 
@@ -197,6 +204,9 @@ const snakehead::Descriptor LazyW64::descriptor{"LazyW64", &W64::descriptor, &La
 // L83: def __init__(self) -> None:
 void W65::init_()
 {
+    static constexpr snakehead::Function fn_{"__init__", "super_init_skipped_word_edges.py", 83};
+    SNK_FRAME(void);
+    SNK_ENTER();
     snakehead::set_field(this, &W65::a000, &W65::fields_set_, 0, &W65::fields_order_, 0) = 0;
     snakehead::set_field(this, &W65::a001, &W65::fields_set_, 1, &W65::fields_order_, 1) = 1;
     snakehead::set_field(this, &W65::a002, &W65::fields_set_, 2, &W65::fields_order_, 2) = 2;
@@ -345,9 +355,13 @@ const snakehead::Descriptor W65::descriptor{"W65", nullptr, &W65::gc_type, "__ma
 // L152: def __init__(self, go: bool) -> None:
 void LazyW65::init_(bool go)
 {
+    static constexpr snakehead::Function fn_{"__init__", "super_init_skipped_word_edges.py", 152};
+    SNK_FRAME(void);
+    SNK_ENTER();
     snakehead::stamp_field(this->go, this->fields_order_, 65) = go;
     if (go) {
         W65::init_();
+        SNK_CHECK(155);
     }
 }
 
@@ -370,6 +384,9 @@ const snakehead::Descriptor LazyW65::descriptor{"LazyW65", &W65::descriptor, &La
 // L159: def __init__(self) -> None:
 void W128::init_()
 {
+    static constexpr snakehead::Function fn_{"__init__", "super_init_skipped_word_edges.py", 159};
+    SNK_FRAME(void);
+    SNK_ENTER();
     snakehead::set_field(this, &W128::a000, &W128::fields_set_, 0, &W128::fields_order_, 0) = 0;
     snakehead::set_field(this, &W128::a001, &W128::fields_set_, 1, &W128::fields_order_, 1) = 1;
     snakehead::set_field(this, &W128::a002, &W128::fields_set_, 2, &W128::fields_order_, 2) = 2;
@@ -672,9 +689,13 @@ const snakehead::Descriptor W128::descriptor{"W128", nullptr, &W128::gc_type, "_
 // L291: def __init__(self, go: bool) -> None:
 void LazyW128::init_(bool go)
 {
+    static constexpr snakehead::Function fn_{"__init__", "super_init_skipped_word_edges.py", 291};
+    SNK_FRAME(void);
+    SNK_ENTER();
     snakehead::stamp_field(this->go, this->fields_order_, 128) = go;
     if (go) {
         W128::init_();
+        SNK_CHECK(294);
     }
 }
 
@@ -697,6 +718,9 @@ const snakehead::Descriptor LazyW128::descriptor{"LazyW128", &W128::descriptor, 
 // L298: def __init__(self) -> None:
 void W129::init_()
 {
+    static constexpr snakehead::Function fn_{"__init__", "super_init_skipped_word_edges.py", 298};
+    SNK_FRAME(void);
+    SNK_ENTER();
     snakehead::set_field(this, &W129::a000, &W129::fields_set_, 0, &W129::fields_order_, 0) = 0;
     snakehead::set_field(this, &W129::a001, &W129::fields_set_, 1, &W129::fields_order_, 1) = 1;
     snakehead::set_field(this, &W129::a002, &W129::fields_set_, 2, &W129::fields_order_, 2) = 2;
@@ -1002,9 +1026,13 @@ const snakehead::Descriptor W129::descriptor{"W129", nullptr, &W129::gc_type, "_
 // L431: def __init__(self, go: bool) -> None:
 void LazyW129::init_(bool go)
 {
+    static constexpr snakehead::Function fn_{"__init__", "super_init_skipped_word_edges.py", 431};
+    SNK_FRAME(void);
+    SNK_ENTER();
     snakehead::stamp_field(this->go, this->fields_order_, 129) = go;
     if (go) {
         W129::init_();
+        SNK_CHECK(434);
     }
 }
 
@@ -1027,12 +1055,21 @@ const snakehead::Descriptor LazyW129::descriptor{"LazyW129", &W129::descriptor, 
 // L438: def __init__(self) -> None:
 void Base::init_()
 {
+    static constexpr snakehead::Function fn_{"__init__", "super_init_skipped_word_edges.py", 438};
+    SNK_FRAME(void);
+    SNK_ENTER();
     ok = true;
     peek();
+    SNK_CHECK(440);
 }
 
 // L442: def peek(self) -> None:
-void Base::peek() {}
+void Base::peek()
+{
+    static constexpr snakehead::Function fn_{"peek", "super_init_skipped_word_edges.py", 442};
+    SNK_FRAME(void);
+    SNK_ENTER();
+}
 
 void Base::trace_fields(snakehead::Tracer& t) const
 {
@@ -1051,8 +1088,12 @@ const snakehead::Descriptor Base::descriptor{"Base", nullptr, &Base::gc_type, "_
 // L447: def __init__(self) -> None:
 void Late65::init_()
 {
+    static constexpr snakehead::Function fn_{"__init__", "super_init_skipped_word_edges.py", 447};
+    SNK_FRAME(void);
+    SNK_ENTER();
     this->fields_order_.mark_each({0});
     Base::init_();
+    SNK_CHECK(448);
     snakehead::set_field(this, &Late65::b00, &Late65::fields_set_, 0, &Late65::fields_order_,
                          1) = 0;
     snakehead::set_field(this, &Late65::b01, &Late65::fields_set_, 1, &Late65::fields_order_,
@@ -1188,6 +1229,9 @@ void Late65::init_()
 // L515: def peek(self) -> None:
 void Late65::peek()
 {
+    static constexpr snakehead::Function fn_{"peek", "super_init_skipped_word_edges.py", 515};
+    SNK_FRAME(void);
+    SNK_ENTER();
     snakehead::set_field(this, &Late65::b64, &Late65::fields_set_, 64, &Late65::fields_order_,
                          65) = -1;
     snakehead::print("peek", snakehead::field_is_set(this, &Late65::fields_set_, 63),
@@ -1278,6 +1322,7 @@ std::tuple<snakehead::Int, snakehead::str, snakehead::str> count(std::variant<Ba
 {
     static constexpr snakehead::Function fn_{"count", "super_init_skipped_word_edges.py", 520};
     SNK_FRAME(std::tuple<snakehead::Int, snakehead::str, snakehead::str>);
+    SNK_ENTER();
     snakehead::list<snakehead::str> names;
     snakehead::str k;
     snakehead::Any v;
@@ -1350,10 +1395,15 @@ void main()
 {
     static constexpr snakehead::Function fn_{"main", "super_init_skipped_word_edges.py", 540};
     SNK_FRAME(void);
+    SNK_ENTER();
     LazyW64* a = snakehead::init(snakehead::make<LazyW64>(), false);
+    SNK_CHECK(541);
     LazyW65* b = snakehead::init(snakehead::make<LazyW65>(), false);
+    SNK_CHECK(542);
     LazyW128* c = snakehead::init(snakehead::make<LazyW128>(), false);
+    SNK_CHECK(543);
     LazyW129* d = snakehead::init(snakehead::make<LazyW129>(), false);
+    SNK_CHECK(544);
     snakehead::print(snakehead::field_is_set(a, &W64::fields_set_, 63),
                      snakehead::field_is_set(b, &W65::fields_set_, 64),
                      snakehead::field_is_set(c, &W128::fields_set_, 127),
@@ -1399,32 +1449,41 @@ void main()
     SNK_CHECK(552);
     snakehead::print(count_1, count_2, count_3, count_4);
     // L553: print(count(LazyW64(True)), count(LazyW65(True)), count(LazyW128(True)), count(LazyW129(True)))
+    LazyW64* lazyw64_1 = snakehead::init(snakehead::make<LazyW64>(), true);
+    SNK_CHECK(553);
     std::tuple<snakehead::Int, snakehead::str, snakehead::str> count_5 = ::super_init_skipped_word_edges::count(std::variant<Base*,
                                                                                                                 W128*,
                                                                                                                 W129*,
                                                                                                                 W64*,
-                                                                                                                W65*>{std::in_place_index<3>, snakehead::init(snakehead::make<LazyW64>(), true)});
+                                                                                                                W65*>{std::in_place_index<3>, lazyw64_1});
+    SNK_CHECK(553);
+    LazyW65* lazyw65_1 = snakehead::init(snakehead::make<LazyW65>(), true);
     SNK_CHECK(553);
     std::tuple<snakehead::Int, snakehead::str, snakehead::str> count_6 = ::super_init_skipped_word_edges::count(std::variant<Base*,
                                                                                                                 W128*,
                                                                                                                 W129*,
                                                                                                                 W64*,
-                                                                                                                W65*>{std::in_place_index<4>, snakehead::init(snakehead::make<LazyW65>(), true)});
+                                                                                                                W65*>{std::in_place_index<4>, lazyw65_1});
+    SNK_CHECK(553);
+    LazyW128* lazyw128_1 = snakehead::init(snakehead::make<LazyW128>(), true);
     SNK_CHECK(553);
     std::tuple<snakehead::Int, snakehead::str, snakehead::str> count_7 = ::super_init_skipped_word_edges::count(std::variant<Base*,
                                                                                                                 W128*,
                                                                                                                 W129*,
                                                                                                                 W64*,
-                                                                                                                W65*>{std::in_place_index<1>, snakehead::init(snakehead::make<LazyW128>(), true)});
+                                                                                                                W65*>{std::in_place_index<1>, lazyw128_1});
+    SNK_CHECK(553);
+    LazyW129* lazyw129_1 = snakehead::init(snakehead::make<LazyW129>(), true);
     SNK_CHECK(553);
     std::tuple<snakehead::Int, snakehead::str, snakehead::str> count_8 = ::super_init_skipped_word_edges::count(std::variant<Base*,
                                                                                                                 W128*,
                                                                                                                 W129*,
                                                                                                                 W64*,
-                                                                                                                W65*>{std::in_place_index<2>, snakehead::init(snakehead::make<LazyW129>(), true)});
+                                                                                                                W65*>{std::in_place_index<2>, lazyw129_1});
     SNK_CHECK(553);
     snakehead::print(count_5, count_6, count_7, count_8);
     Late65* e = snakehead::init(snakehead::make<Late65>());
+    SNK_CHECK(554);
     // L555: print(count(e), e.b64)
     std::tuple<snakehead::Int, snakehead::str, snakehead::str> count_9 = ::super_init_skipped_word_edges::count(std::variant<Base*,
                                                                                                                 W128*,

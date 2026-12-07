@@ -5,6 +5,10 @@
 // does not read like the Python.
 //
 // Imported after registry by tables.py: reads registry's variables while it is initialised.
+module;
+
+#include "snakehead/check.hpp"
+
 export module rules;
 
 import snakehead;

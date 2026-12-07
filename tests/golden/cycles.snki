@@ -5,13 +5,13 @@ class Other(Exception): heap
 class Deep(walker.Node): heap
   def visit(depth: int) -> int: may raise RecursionError; realtime; escapes depth
 class Shallow(walker.Node): heap
-  def visit(depth: int) -> int: realtime
+  def visit(depth: int) -> int: may raise RecursionError; realtime
 def ping(n: int) -> int: may raise Other, walker.Bad, RecursionError; realtime
 def pong(n: int) -> int: may raise walker.Bad, Other, RecursionError; realtime
 def caller(n: int) -> int: may raise Other, walker.Bad, RecursionError; realtime
 class Counter: heap
   field calls: int
-  def __init__() -> None: realtime
+  def __init__() -> None: may raise RecursionError; realtime
   def down(n: int) -> int: may raise RecursionError; realtime
 class Chain: heap
   field n: int

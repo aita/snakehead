@@ -43,6 +43,7 @@ struct inner final : snakehead::Generator<snakehead::Int, snakehead::NoneType, s
     static const snakehead::Descriptor descriptor;
     snakehead::list<snakehead::Int> xs;
     std::int64_t i = 0;
+    Scope* scope_1 = nullptr;
     int tstate_1 = 0;
     snakehead::BaseException* held_1 = nullptr;
     Scope* with_2 = nullptr;
@@ -81,6 +82,7 @@ struct middle final : snakehead::Generator<snakehead::Int, snakehead::NoneType, 
     static const snakehead::Descriptor descriptor;
     snakehead::list<snakehead::Int> xs;
     snakehead::Int v;
+    Scope* scope_1 = nullptr;
     int tstate_1 = 0;
     snakehead::BaseException* held_1 = nullptr;
     ::generator_fault_inside::inner* inner_1 = nullptr;

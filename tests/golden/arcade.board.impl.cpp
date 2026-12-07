@@ -8,6 +8,7 @@
 module;
 
 #include <cstdint>
+#include "snakehead/check.hpp"
 
 module arcade.board;
 
@@ -19,6 +20,9 @@ namespace arcade::board {
 // L6: def __init__(self) -> None:
 void Board::init_()
 {
+    static constexpr snakehead::Function fn_{"__init__", "arcade/board.py", 6};
+    SNK_FRAME(void);
+    SNK_ENTER();
     cells = snakehead::shaded(snakehead::list<snakehead::Int>());
     for (std::int64_t _ = 0; _ < ::arcade::SIZE * ::arcade::SIZE; _++) {
         cells.append(0);
@@ -28,18 +32,27 @@ void Board::init_()
 // L11: def put(self, row: int, col: int, value: int) -> None:
 void Board::put(snakehead::Int row, snakehead::Int col, snakehead::Int value)
 {
+    static constexpr snakehead::Function fn_{"put", "arcade/board.py", 11};
+    SNK_FRAME(void);
+    SNK_ENTER();
     cells.store(row * snakehead::Int(::arcade::SIZE) + col) = value;
 }
 
 // L14: def get(self, row: int, col: int) -> int:
 snakehead::Int Board::get(snakehead::Int row, snakehead::Int col)
 {
+    static constexpr snakehead::Function fn_{"get", "arcade/board.py", 14};
+    SNK_FRAME(snakehead::Int);
+    SNK_ENTER();
     return cells[row * snakehead::Int(::arcade::SIZE) + col];
 }
 
 // L17: def score(self) -> int:
 snakehead::Int Board::score()
 {
+    static constexpr snakehead::Function fn_{"score", "arcade/board.py", 17};
+    SNK_FRAME(snakehead::Int);
+    SNK_ENTER();
     return snakehead::list_sum(cells);
 }
 

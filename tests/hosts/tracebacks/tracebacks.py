@@ -66,3 +66,15 @@ def continuation_line() -> int:
     y = (1 +
          boom(0))
     return y
+
+
+def down(n: int) -> int:
+    return down(n + 1) + 1
+
+
+def recursion() -> int:
+    """RecursionError: raised at the entry of the call that would be the 1001st activation,
+    so its innermost entry is the caller's, at the line of the call (C1 part 4). The
+    drivers print the two outermost and the two innermost entries: the depth differs, since
+    CPython counts the driver's frames too (SPEC.md 8.1 item 3)."""
+    return down(0)

@@ -13,12 +13,18 @@ namespace shapes_b {
 // L10: def __init__(self, side: int) -> None:
 void Square::init_(snakehead::Int side)
 {
+    static constexpr snakehead::Function fn_{"__init__", "shapes_b.py", 10};
+    SNK_FRAME(void);
+    SNK_ENTER();
     this->side = side;
 }
 
 // L13: def area(self) -> int:
 snakehead::Int Square::area()
 {
+    static constexpr snakehead::Function fn_{"area", "shapes_b.py", 13};
+    SNK_FRAME(snakehead::Int);
+    SNK_ENTER();
     return side * side;
 }
 
@@ -41,13 +47,20 @@ const snakehead::Descriptor Square::descriptor{"shapes_b.Square", &::shapes_a::S
 // L17: def label(s: Shape) -> str:
 snakehead::str label(::shapes_a::Shape* s)
 {
+    static constexpr snakehead::Function fn_{"label", "shapes_b.py", 17};
+    SNK_FRAME(snakehead::str);
+    SNK_ENTER();
     return "shape #" + snakehead::to_str(::shapes_a::count);
 }
 
 // shapes_b.py's top, which the initialisation runs.
 void __snk_top()
 {
+    static constexpr snakehead::Function fn_{"<module>", "shapes_b.py", 1};
+    SNK_FRAME(void);
+    SNK_ENTER();
     ::shapes_a::__snk_init();
+    SNK_CHECK(3);
     snakehead::print("shapes_b: start");
     snakehead::print("shapes_b: end");
 }

@@ -11,6 +11,7 @@ module;
 #include <string>
 #include <type_traits>
 #include <variant>
+#include "snakehead/check.hpp"
 
 module value_optional_alias;
 
@@ -74,20 +75,33 @@ const snakehead::Descriptor Mem::descriptor{"Mem", nullptr, &Mem::gc_type, "__ma
 // L22: def describe(r: OptReg = None) -> str:
 snakehead::str describe(std::variant<Reg, std::monostate> r)
 {
+    static constexpr snakehead::Function fn_{"describe", "value_optional_alias.py", 22};
+    SNK_FRAME(snakehead::str);
+    SNK_ENTER();
     return r.index() == 1 ? "none" : snakehead::format("r", (*std::get_if<0>(&r)).num);
 }
 
 // L26: def run() -> None:
 void run()
 {
+    static constexpr snakehead::Function fn_{"run", "value_optional_alias.py", 26};
+    SNK_FRAME(void);
+    SNK_ENTER();
     Mem* m = snakehead::init(snakehead::make<Mem>(), std::variant<Reg,
                              std::monostate>{std::in_place_index<1>}, 4);
     Mem* n = snakehead::init(snakehead::make<Mem>(), std::variant<Reg,
                              std::monostate>{std::in_place_index<0>, Reg{3}}, 8);
     snakehead::print(m, n, m->base.index() == 1, n->base.index() != 1);
-    snakehead::print(::value_optional_alias::describe(std::variant<Reg, std::monostate>{std::in_place_index<1>}),
-                     ::value_optional_alias::describe(std::variant<Reg, std::monostate>{std::in_place_index<0>, Reg{5}}),
-                     ::value_optional_alias::describe(n->base),
+    // L30: print(describe(), describe(Reg(5)), describe(n.base), m == Mem(None, 4))
+    snakehead::str describe_1 = ::value_optional_alias::describe(std::variant<Reg,
+                                                                 std::monostate>{std::in_place_index<1>});
+    SNK_CHECK(30);
+    snakehead::str describe_2 = ::value_optional_alias::describe(std::variant<Reg,
+                                                                 std::monostate>{std::in_place_index<0>, Reg{5}});
+    SNK_CHECK(30);
+    snakehead::str describe_3 = ::value_optional_alias::describe(n->base);
+    SNK_CHECK(30);
+    snakehead::print(describe_1, describe_2, describe_3,
                      m->eq_(snakehead::init(snakehead::make<Mem>(), std::variant<Reg, std::monostate>{std::in_place_index<1>}, 4)));
 }
 

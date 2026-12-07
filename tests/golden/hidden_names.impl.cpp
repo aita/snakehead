@@ -47,6 +47,11 @@ two::two(snakehead::Int n) : n(n) {}
 // It is marked finished while it runs: an error leaves it so.
 bool two::next(std::pair<snakehead::Int, snakehead::Int>& out)
 {
+    if (!snakehead::resume()) {
+        state = -1;
+        return false;
+    }
+    snakehead::activation depth_;
     const int __snk_resume = state;
     state = -1;
     switch (__snk_resume) {
@@ -87,6 +92,11 @@ inner::inner() {}
 // It is marked finished while it runs: an error leaves it so.
 bool inner::next(snakehead::Int& out)
 {
+    if (!snakehead::resume()) {
+        state = -1;
+        return false;
+    }
+    snakehead::activation depth_;
     const int __snk_resume = state;
     state = -1;
     switch (__snk_resume) {
@@ -126,6 +136,11 @@ outer::outer() {}
 // It is marked finished while it runs: an error leaves it so.
 bool outer::next(snakehead::Int& out)
 {
+    if (!snakehead::resume()) {
+        state = -1;
+        return false;
+    }
+    snakehead::activation depth_;
     const int __snk_resume = state;
     state = -1;
     switch (__snk_resume) {
@@ -170,6 +185,9 @@ const snakehead::Descriptor outer::descriptor{"outer", nullptr, &outer::gc_type,
 // L12: def comp_nested() -> None:
 void comp_nested()
 {
+    static constexpr snakehead::Function fn_{"comp_nested", "hidden_names.py", 12};
+    SNK_FRAME(void);
+    SNK_ENTER();
     snakehead::list<snakehead::Int> _comp_17_12{10, 20, 30, 40};
     snakehead::Int n = snakehead::len(_comp_17_12);
     snakehead::Int k = 1;
@@ -186,6 +204,9 @@ void comp_nested()
 // L21: def comp_same_block() -> None:
 void comp_same_block()
 {
+    static constexpr snakehead::Function fn_{"comp_same_block", "hidden_names.py", 21};
+    SNK_FRAME(void);
+    SNK_ENTER();
     snakehead::list<snakehead::Int> _comp_24_8{10, 20, 30, 40};
     snakehead::Int n = snakehead::len(_comp_24_8);
     snakehead::list<snakehead::Int> __snk_comp_24_8;
@@ -199,6 +220,9 @@ void comp_same_block()
 // L28: def comp_variable() -> None:
 void comp_variable()
 {
+    static constexpr snakehead::Function fn_{"comp_variable", "hidden_names.py", 28};
+    SNK_FRAME(void);
+    SNK_ENTER();
     snakehead::Int j_32_8 = 7;
     snakehead::list<snakehead::Int> xs{1, 2, 3};
     snakehead::list<snakehead::Int> __snk_comp_32_8;
@@ -212,6 +236,9 @@ void comp_variable()
 // L36: def unpacked_item() -> None:
 void unpacked_item()
 {
+    static constexpr snakehead::Function fn_{"unpacked_item", "hidden_names.py", 36};
+    SNK_FRAME(void);
+    SNK_ENTER();
     snakehead::str _item37_8 = "mine";
     snakehead::Int total = 0;
     for (auto [a, b] : snakehead::list<std::pair<snakehead::Int,
@@ -224,6 +251,9 @@ void unpacked_item()
 // L45: def formatted() -> None:
 void formatted()
 {
+    static constexpr snakehead::Function fn_{"formatted", "hidden_names.py", 45};
+    SNK_FRAME(void);
+    SNK_ENTER();
     snakehead::str _arg0 = "a0";
     snakehead::str _arg1 = "a1";
     snakehead::str _formatted = "f";
@@ -242,6 +272,7 @@ void reversed_start(snakehead::Int a, snakehead::Int n)
 {
     static constexpr snakehead::Function fn_{"reversed_start", "hidden_names.py", 56};
     SNK_FRAME(void);
+    SNK_ENTER();
     snakehead::Int _start60_22 = -1;
     snakehead::list<snakehead::Int> out_;
     snakehead::Int __snk_start60_22 = a + 1;
@@ -258,6 +289,9 @@ void reversed_start(snakehead::Int a, snakehead::Int n)
 // L65: def any_all(xs: list[int]) -> None:
 void any_all(snakehead::list<snakehead::Int> xs)
 {
+    static constexpr snakehead::Function fn_{"any_all", "hidden_names.py", 65};
+    SNK_FRAME(void);
+    SNK_ENTER();
     snakehead::Int _elt = 99;
     // L68: print(any(iter(xs)), all(iter(xs)), _elt)
     bool __snk_comp_68_10 = false;
@@ -279,6 +313,9 @@ void any_all(snakehead::list<snakehead::Int> xs)
 
 snakehead::Int lambda_closure_74_25::operator()(snakehead::str __snk_key)
 {
+    static constexpr snakehead::Function fn_{"<lambda>", "hidden_names.py", 74};
+    SNK_FRAME(snakehead::Int);
+    SNK_ENTER();
     return snakehead::len(__snk_key);
 }
 
@@ -289,6 +326,7 @@ void sort_key(snakehead::list<snakehead::str> xs)
 {
     static constexpr snakehead::Function fn_{"sort_key", "hidden_names.py", 71};
     SNK_FRAME(void);
+    SNK_ENTER();
     snakehead::str _key = "k";
     // L74: print(sorted(xs, key=len), _key)
     snakehead::list<snakehead::str> tmp_1 = snakehead::sorted_by(xs, lambda_closure_74_25{}, false);
@@ -300,6 +338,9 @@ void sort_key(snakehead::list<snakehead::str> xs)
 void subject_and_parts(Point* p, std::pair<snakehead::Int, snakehead::Int> q,
                        snakehead::dict<snakehead::str, snakehead::Int> d)
 {
+    static constexpr snakehead::Function fn_{"subject_and_parts", "hidden_names.py", 83};
+    SNK_FRAME(void);
+    SNK_ENTER();
     snakehead::stack<Point> point_obj;
     snakehead::str _subject_89_4 = "s";
     snakehead::str _matched_89_4 = "m";
@@ -345,8 +386,10 @@ void subject_and_parts(Point* p, std::pair<snakehead::Int, snakehead::Int> q,
     } else {
         snakehead::print("no a");
     }
-    snakehead::print(_subject_89_4, _matched_89_4, _subject0_96_4, ::hidden_names::_key_value(),
-                     _value);
+    // L106: print(_subject_89_4, _matched_89_4, _subject0_96_4, _key_value(), _value)
+    snakehead::str _key_value_1 = ::hidden_names::_key_value();
+    SNK_CHECK(106);
+    snakehead::print(_subject_89_4, _matched_89_4, _subject0_96_4, _key_value_1, _value);
 }
 
 }  // namespace hidden_names
@@ -356,6 +399,9 @@ namespace hidden_names {
 // L109: def _key_value() -> str:
 snakehead::str _key_value()
 {
+    static constexpr snakehead::Function fn_{"_key_value", "hidden_names.py", 109};
+    SNK_FRAME(snakehead::str);
+    SNK_ENTER();
     snakehead::str _key = "k";
     snakehead::str _value = "v";
     snakehead::str _subject0_0_0 = "s0";
@@ -369,6 +415,9 @@ namespace hidden_names {
 // L116: def new_spellings() -> None:
 void new_spellings()
 {
+    static constexpr snakehead::Function fn_{"new_spellings", "hidden_names.py", 116};
+    SNK_FRAME(void);
+    SNK_ENTER();
     auto [snk_comp_120_8__, snk_v_x_120_8__] = std::pair<snakehead::list<snakehead::Int>, snakehead::Int>{snakehead::list<snakehead::Int>{1, 2},
                                                                                                           5};
     snakehead::list<snakehead::Int> xs{1, 2, 3};
@@ -383,6 +432,9 @@ void new_spellings()
 // L129: def gen_item() -> None:
 void gen_item()
 {
+    static constexpr snakehead::Function fn_{"gen_item", "hidden_names.py", 129};
+    SNK_FRAME(void);
+    SNK_ENTER();
     snakehead::str _item132_8 = "mine";
     snakehead::Int total = 0;
     std::pair<snakehead::Int, snakehead::Int> __snk_item132_8;
@@ -391,7 +443,7 @@ void gen_item()
         auto [a, b] = __snk_item132_8;
         total += a + b;
     }
-    snakehead::onward_if_raised();
+    SNK_CHECK(132);
     snakehead::print(total, _item132_8);
 }
 
@@ -400,6 +452,7 @@ void suspend_result()
 {
     static constexpr snakehead::Function fn_{"suspend_result", "hidden_names.py", 148};
     SNK_FRAME(void);
+    SNK_ENTER();
     snakehead::Generator<snakehead::Int, snakehead::NoneType, snakehead::str>* g = snakehead::make<::hidden_names::outer>();
     // L150: print(list(g))
     snakehead::list<snakehead::Int> __snk_comp_150_15;
@@ -416,6 +469,9 @@ void suspend_result()
 // L153: def nested_parts(xs: list[list[int]]) -> None:
 void nested_parts(snakehead::list<snakehead::list<snakehead::Int>> xs)
 {
+    static constexpr snakehead::Function fn_{"nested_parts", "hidden_names.py", 153};
+    SNK_FRAME(void);
+    SNK_ENTER();
     auto [_item_156_14, _matched_155_4] = std::pair<snakehead::str, snakehead::str>{"o", "m"};
     bool __snk_matched_155_4 = false;
     if (snakehead::len(xs) == 2) {
@@ -442,6 +498,7 @@ void main()
 {
     static constexpr snakehead::Function fn_{"main", "hidden_names.py", 163};
     SNK_FRAME(void);
+    SNK_ENTER();
     snakehead::stack<Point> point_obj;
     snakehead::stack<Point> point_obj_1;
     snakehead::stack<Point> point_obj_2;
@@ -450,14 +507,19 @@ void main()
     ::hidden_names::comp_same_block();
     SNK_CHECK(165);
     ::hidden_names::comp_variable();
+    SNK_CHECK(166);
     ::hidden_names::unpacked_item();
+    SNK_CHECK(167);
     ::hidden_names::formatted();
+    SNK_CHECK(168);
     ::hidden_names::reversed_start(0, 5);
     SNK_CHECK(169);
     ::hidden_names::reversed_start(2, 2);
     SNK_CHECK(170);
     ::hidden_names::any_all(snakehead::list<snakehead::Int>{1, 2, 0});
+    SNK_CHECK(171);
     ::hidden_names::any_all(snakehead::list<snakehead::Int>());
+    SNK_CHECK(172);
     ::hidden_names::sort_key(snakehead::list<snakehead::str>{"ccc", "a", "bb"});
     SNK_CHECK(173);
     ::hidden_names::subject_and_parts(snakehead::init(point_obj.make(), 0, 3),
@@ -474,8 +536,11 @@ void main()
                                       snakehead::dict<snakehead::str, snakehead::Int>{{"a", 2}});
     SNK_CHECK(176);
     ::hidden_names::new_spellings();
+    SNK_CHECK(177);
     ::hidden_names::gen_item();
+    SNK_CHECK(178);
     ::hidden_names::suspend_result();
+    SNK_CHECK(179);
     ::hidden_names::nested_parts(snakehead::list<snakehead::list<snakehead::Int>>{snakehead::list<snakehead::Int>{1, 2},
                                                                                   snakehead::list<snakehead::Int>{3}});
     SNK_CHECK(180);

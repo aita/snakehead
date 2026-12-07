@@ -61,7 +61,10 @@ template <class T> T reduce(snakehead::fn<T(T, T)> function, snakehead::Iterator
     //          value = function(value, element)
     snakehead::Iterator<T>* generator_1 = it;
     while (generator_1->next(element)) {
-        value = function(value, element);
+        // L33: value = function(value, element)
+        T result_1 = function(value, element);
+        SNK_CHECK(33);
+        value = result_1;
     }
     SNK_CHECK(32);
     return value;

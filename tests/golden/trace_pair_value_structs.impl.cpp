@@ -14,6 +14,7 @@ module;
 #include <tuple>
 #include <utility>
 #include <variant>
+#include "snakehead/check.hpp"
 
 module trace_pair_value_structs;
 
@@ -39,6 +40,9 @@ const snakehead::Descriptor Reg::descriptor{"Reg", nullptr, nullptr, "__main__",
 // L15: def __init__(self) -> None:
 void Move::init_()
 {
+    static constexpr snakehead::Function fn_{"__init__", "trace_pair_value_structs.py", 15};
+    SNK_FRAME(void);
+    SNK_ENTER();
     pair = std::variant<std::pair<Reg, Reg>, std::monostate>{std::in_place_index<1>};
     nested = std::pair<std::pair<Reg, Reg>, snakehead::Int>{std::pair<Reg,
                                                             Reg>{Reg{0, 0}, Reg{1, 1}}, 0};
@@ -51,6 +55,9 @@ void Move::init_()
 // L22: def assign(self, src: Reg, dst: Reg) -> None:
 void Move::assign(const Reg& src, const Reg& dst)
 {
+    static constexpr snakehead::Function fn_{"assign", "trace_pair_value_structs.py", 22};
+    SNK_FRAME(void);
+    SNK_ENTER();
     pair = std::variant<std::pair<Reg, Reg>, std::monostate>{std::in_place_index<0>, std::pair<Reg,
                                                              Reg>{src, dst}};
     nested = std::pair<std::pair<Reg, Reg>, snakehead::Int>{std::pair<Reg, Reg>{dst, src},
@@ -82,12 +89,17 @@ const snakehead::Descriptor Move::descriptor{"Move", nullptr, &Move::gc_type, "_
 // L29: def main() -> None:
 void main()
 {
+    static constexpr snakehead::Function fn_{"main", "trace_pair_value_structs.py", 29};
+    SNK_FRAME(void);
+    SNK_ENTER();
     snakehead::list<Move*> moves;
     Move* m;
     for (std::int64_t i = 0; i < 50; i++) {
         m = snakehead::init(snakehead::make<Move>());
+        SNK_CHECK(32);
         if (snakehead::Int(i) % 2 == 0) {
             m->assign(Reg{1, i}, Reg{2, snakehead::Int(i) + 1});
+            SNK_CHECK(34);
         }
         moves.append(m);
     }

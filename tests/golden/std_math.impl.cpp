@@ -24,6 +24,9 @@ namespace std_math {
 // L9: def show(x: float) -> str:
 snakehead::str show(double x)
 {
+    static constexpr snakehead::Function fn_{"show", "std_math.py", 9};
+    SNK_FRAME(snakehead::str);
+    SNK_ENTER();
     return snakehead::format(snakehead::format_float(x, ".12g"));
 }
 
@@ -32,6 +35,7 @@ void powers()
 {
     static constexpr snakehead::Function fn_{"powers", "std_math.py", 13};
     SNK_FRAME(void);
+    SNK_ENTER();
     // L14: print(sqrt(16.0), math.sqrt(2), math.sqrt(-0.0), math.sqrt(inf), show(math.cbrt(27.0)), show(math.cbrt(-8.0)))
     double tmp_1 = snakehead::math::sqrt(16.0);
     SNK_CHECK(14);
@@ -44,15 +48,19 @@ void powers()
     double tmp_5 = snakehead::math::cbrt(27.0);
     SNK_CHECK(14);
     snakehead::str show_1 = ::std_math::show(tmp_5);
+    SNK_CHECK(14);
     double tmp_6 = snakehead::math::cbrt(-8.0);
     SNK_CHECK(14);
-    snakehead::print(tmp_1, tmp_2, tmp_3, tmp_4, show_1, ::std_math::show(tmp_6));
+    snakehead::str show_2 = ::std_math::show(tmp_6);
+    SNK_CHECK(14);
+    snakehead::print(tmp_1, tmp_2, tmp_3, tmp_4, show_1, show_2);
     // L15: print(math.exp(0.0), show(math.exp(1.0)), math.exp(-1000.0), math.exp2(10.0), math.exp2(-1.0), show(math.expm1(1e-10)))
     double tmp_7 = snakehead::math::exp(0.0);
     SNK_CHECK(15);
     double tmp_8 = snakehead::math::exp(1.0);
     SNK_CHECK(15);
-    snakehead::str show_2 = ::std_math::show(tmp_8);
+    snakehead::str show_3 = ::std_math::show(tmp_8);
+    SNK_CHECK(15);
     double tmp_9 = snakehead::math::exp(-1000.0);
     SNK_CHECK(15);
     double tmp_10 = snakehead::math::exp2(10.0);
@@ -61,24 +69,28 @@ void powers()
     SNK_CHECK(15);
     double tmp_12 = snakehead::math::expm1(1e-10);
     SNK_CHECK(15);
-    snakehead::print(tmp_7, show_2, tmp_9, tmp_10, tmp_11, ::std_math::show(tmp_12));
+    snakehead::str show_4 = ::std_math::show(tmp_12);
+    SNK_CHECK(15);
+    snakehead::print(tmp_7, show_3, tmp_9, tmp_10, tmp_11, show_4);
     // L16: print(math.log(1.0), show(math.log(10.0)), math.log(8.0, 2.0), show(math.log(100, 10)), math.log(inf))
     double log_1 = ::math::log(1.0, std::variant<double, std::monostate>{std::in_place_index<1>});
     SNK_CHECK(16);
     double log_2 = ::math::log(10.0, std::variant<double, std::monostate>{std::in_place_index<1>});
     SNK_CHECK(16);
-    snakehead::str show_3 = ::std_math::show(log_2);
+    snakehead::str show_5 = ::std_math::show(log_2);
+    SNK_CHECK(16);
     double log_3 = ::math::log(8.0, std::variant<double,
                                std::monostate>{std::in_place_index<0>, 2.0});
     SNK_CHECK(16);
     double log_4 = ::math::log(100.0, std::variant<double,
                                std::monostate>{std::in_place_index<0>, 10.0});
     SNK_CHECK(16);
-    snakehead::str show_4 = ::std_math::show(log_4);
+    snakehead::str show_6 = ::std_math::show(log_4);
+    SNK_CHECK(16);
     double log_5 = ::math::log(::math::inf, std::variant<double,
                                std::monostate>{std::in_place_index<1>});
     SNK_CHECK(16);
-    snakehead::print(log_1, show_3, log_3, show_4, log_5);
+    snakehead::print(log_1, show_5, log_3, show_6, log_5);
     // L17: print(math.log2(1024.0), math.log10(1000.0), math.log10(1e-5), show(math.log1p(1e-10)), math.log2(3) > 1.5)
     double tmp_13 = snakehead::math::log2(1024.0);
     SNK_CHECK(17);
@@ -88,10 +100,11 @@ void powers()
     SNK_CHECK(17);
     double tmp_16 = snakehead::math::log1p(1e-10);
     SNK_CHECK(17);
-    snakehead::str show_5 = ::std_math::show(tmp_16);
+    snakehead::str show_7 = ::std_math::show(tmp_16);
+    SNK_CHECK(17);
     double tmp_17 = snakehead::math::log2(3.0);
     SNK_CHECK(17);
-    snakehead::print(tmp_13, tmp_14, tmp_15, show_5, tmp_17 > 1.5);
+    snakehead::print(tmp_13, tmp_14, tmp_15, show_7, tmp_17 > 1.5);
     // L18: print(math.pow(2.0, 10.0), math.pow(2, -1), math.pow(-2.0, 3.0), math.pow(0.0, 0.0), math.pow(1.0, nan))
     double tmp_18 = snakehead::math::pow(2.0, 10.0);
     SNK_CHECK(18);
@@ -131,6 +144,7 @@ void trigonometry()
 {
     static constexpr snakehead::Function fn_{"trigonometry", "std_math.py", 23};
     SNK_FRAME(void);
+    SNK_ENTER();
     // L24: print(math.sin(0.0), math.cos(0.0), math.tan(0.0), show(math.sin(math.pi / 6)), show(math.cos(math.pi / 3)))
     double tmp_1 = snakehead::math::sin(0.0);
     SNK_CHECK(24);
@@ -141,9 +155,12 @@ void trigonometry()
     double tmp_4 = snakehead::math::sin(::math::pi / 6.0);
     SNK_CHECK(24);
     snakehead::str show_1 = ::std_math::show(tmp_4);
+    SNK_CHECK(24);
     double tmp_5 = snakehead::math::cos(::math::pi / 3.0);
     SNK_CHECK(24);
-    snakehead::print(tmp_1, tmp_2, tmp_3, show_1, ::std_math::show(tmp_5));
+    snakehead::str show_2 = ::std_math::show(tmp_5);
+    SNK_CHECK(24);
+    snakehead::print(tmp_1, tmp_2, tmp_3, show_1, show_2);
     // L25: print(math.asin(1.0) == math.pi / 2, math.acos(1.0), math.atan(0.0), math.atan(inf) == math.pi / 2)
     double tmp_6 = snakehead::math::asin(1.0);
     SNK_CHECK(25);
@@ -203,6 +220,7 @@ void special()
 {
     static constexpr snakehead::Function fn_{"special", "std_math.py", 33};
     SNK_FRAME(void);
+    SNK_ENTER();
     snakehead::print(snakehead::math::erf(0.0), snakehead::math::erfc(0.0),
                      snakehead::math::erf(::math::inf), snakehead::math::erfc(-::math::inf),
                      snakehead::math::isnan(snakehead::math::erf(::math::nan)));
@@ -214,6 +232,7 @@ void special()
     double tmp_3 = snakehead::math::gamma(0.5);
     SNK_CHECK(35);
     snakehead::str show_1 = ::std_math::show(tmp_3);
+    SNK_CHECK(35);
     double tmp_4 = snakehead::math::gamma(::math::inf);
     SNK_CHECK(35);
     snakehead::print(tmp_1, tmp_2, show_1, tmp_4);
@@ -228,7 +247,9 @@ void special()
     SNK_CHECK(36);
     double tmp_9 = snakehead::math::lgamma(10.0);
     SNK_CHECK(36);
-    snakehead::print(tmp_5, tmp_6, tmp_7, tmp_8, ::std_math::show(tmp_9));
+    snakehead::str show_2 = ::std_math::show(tmp_9);
+    SNK_CHECK(36);
+    snakehead::print(tmp_5, tmp_6, tmp_7, tmp_8, show_2);
 }
 
 // L39: def parts() -> None:
@@ -236,6 +257,7 @@ void parts()
 {
     static constexpr snakehead::Function fn_{"parts", "std_math.py", 39};
     SNK_FRAME(void);
+    SNK_ENTER();
     // L40: print(floor(2.5), floor(-2.5), floor(7), ceil(2.5), ceil(-2.5), ceil(-7), math.trunc(-2.7), math.trunc(9))
     snakehead::Int floor_1 = ::math::floor(std::variant<double,
                                            snakehead::Int>{std::in_place_index<0>, 2.5});
@@ -380,6 +402,7 @@ void sums()
 {
     static constexpr snakehead::Function fn_{"sums", "std_math.py", 57};
     SNK_FRAME(void);
+    SNK_ENTER();
     snakehead::list<double> empty;
     // L59: print(fsum([0.1] * 10), sum([0.1] * 10, 0.0), fsum([1e100, 1.0, -1e100, 1e-100, 1e50, -1.0, -1e50]))
     double fsum_1 = ::math::fsum(snakehead::iter_list(snakehead::list<double>{0.1} * 10));
@@ -434,6 +457,7 @@ void integers()
 {
     static constexpr snakehead::Function fn_{"integers", "std_math.py", 65};
     SNK_FRAME(void);
+    SNK_ENTER();
     // L66: print(math.factorial(0), math.factorial(1), math.factorial(10), math.factorial(20))
     snakehead::Int factorial_1 = ::math::factorial(0);
     SNK_CHECK(66);
@@ -524,6 +548,7 @@ void arguments()
 {
     static constexpr snakehead::Function fn_{"arguments", "std_math.py", 74};
     SNK_FRAME(void);
+    SNK_ENTER();
     // L76: print(math.dist((0.0, 1.0), (5.0, 1.0)), math.fsum((1.0, 2.0)), math.fsum((1, 2.5)))
     double dist_1 = ::math::dist(snakehead::iter_list(snakehead::list<double>{0.0, 1.0}),
                                  snakehead::iter_list(snakehead::list<double>{5.0, 1.0}));
@@ -615,6 +640,7 @@ void values()
 {
     static constexpr snakehead::Function fn_{"values", "std_math.py", 91};
     SNK_FRAME(void);
+    SNK_ENTER();
     snakehead::print(::math::pi, ::math::e, ::math::tau, ::math::inf, -::math::inf, ::math::nan,
                      ::math::inf > 1e308);
     snakehead::fn<double(double)> f = ::math::sqrt;
@@ -641,6 +667,7 @@ void main()
 {
     static constexpr snakehead::Function fn_{"main", "std_math.py", 97};
     SNK_FRAME(void);
+    SNK_ENTER();
     ::std_math::powers();
     SNK_CHECK(98);
     ::std_math::trigonometry();
@@ -664,6 +691,7 @@ void __snk_top()
 {
     static constexpr snakehead::Function fn_{"<module>", "std_math.py", 1};
     SNK_FRAME(void);
+    SNK_ENTER();
     ::math::__snk_init();
     SNK_CHECK(5);
 }

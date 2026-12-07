@@ -30,12 +30,19 @@ snakehead::str Point::str_()
 // L10: def __init__(self, x: int) -> None:
 void Point::init_(snakehead::Int x)
 {
+    static constexpr snakehead::Function fn_{"__init__", "generator_generic.py", 10};
+    SNK_FRAME(void);
+    SNK_ENTER();
     this->x = x;
 }
 
 // L13: def __repr__(self) -> str:
 snakehead::str Point::repr_()
 {
+    static constexpr snakehead::Function fn_{"__repr__", "generator_generic.py", 13};
+    SNK_FRAME(snakehead::str);
+    snakehead::runtime_called snk_onward_;
+    SNK_ENTER();
     return snakehead::format("Point(", x, ")");
 }
 
@@ -57,6 +64,11 @@ again::again(snakehead::list<snakehead::Int> xs) : xs(xs) {}
 // It is marked finished while it runs: an error leaves it so.
 bool again::next(snakehead::Int& out)
 {
+    if (!snakehead::resume()) {
+        state = -1;
+        return false;
+    }
+    snakehead::activation depth_;
     const int __snk_resume = state;
     state = -1;
     switch (__snk_resume) {
@@ -107,6 +119,7 @@ void main()
 {
     static constexpr snakehead::Function fn_{"main", "generator_generic.py", 60};
     SNK_FRAME(void);
+    SNK_ENTER();
     snakehead::Int n;
     ::generator_generic::each<snakehead::Int>* each_1 = snakehead::make<::generator_generic::each<snakehead::Int>>(snakehead::list<snakehead::Int>{1,
                                                                                                                                                    2,
@@ -114,21 +127,27 @@ void main()
     while (each_1->next(n)) {
         snakehead::print(n);
     }
-    snakehead::onward_if_raised();
+    SNK_CHECK(61);
     snakehead::str s;
     ::generator_generic::each<snakehead::str>* each_2 = snakehead::make<::generator_generic::each<snakehead::str>>(snakehead::list<snakehead::str>{"a",
                                                                                                                                                    "b"});
     while (each_2->next(s)) {
         snakehead::print(s);
     }
-    snakehead::onward_if_raised();
+    SNK_CHECK(63);
     Point* p;
-    ::generator_generic::each<Point*>* each_3 = snakehead::make<::generator_generic::each<Point*>>(snakehead::list<Point*>{snakehead::init(snakehead::make<Point>(), 1),
-                                                                                                                           snakehead::init(snakehead::make<Point>(), 2)});
+    // L65: for p in each([Point(1), Point(2)]):
+    //          print(p, p.x)
+    Point* point_1 = snakehead::init(snakehead::make<Point>(), 1);
+    SNK_CHECK(65);
+    Point* point_2 = snakehead::init(snakehead::make<Point>(), 2);
+    SNK_CHECK(65);
+    ::generator_generic::each<Point*>* each_3 = snakehead::make<::generator_generic::each<Point*>>(snakehead::list<Point*>{point_1,
+                                                                                                                           point_2});
     while (each_3->next(p)) {
         snakehead::print(p->str_(), p->x);
     }
-    snakehead::onward_if_raised();
+    SNK_CHECK(65);
     snakehead::Int v;
     ::generator_generic::again* again_1 = snakehead::make<::generator_generic::again>(snakehead::list<snakehead::Int>{4,
                                                                                                                       5});
@@ -142,17 +161,19 @@ void main()
                                                                                                                                                          9});
     snakehead::try_(
         [&] {
+            SNK_FRAME(void);
             while (tagged_1->next(t)) {
                 snakehead::print(t);
                 if (t == 8) {
                     break;
                 }
             }
+            SNK_CHECK(69);
         },
         snakehead::finally([&] {
             snakehead::close_generator(tagged_1);
         }));
-    snakehead::onward_if_raised();
+    SNK_PASS
     std::pair<snakehead::str, double> __snk_item73_8;
     ::generator_generic::pairs<snakehead::str, double>* pairs_1 = snakehead::make<::generator_generic::pairs<snakehead::str, double>>(snakehead::list<snakehead::str>{"x", "y", "z"},
                                                                                                                                       snakehead::list<double>{1.5, 2.5});
@@ -164,8 +185,12 @@ void main()
     snakehead::str w;
     // L75: for w in Bag(["p", "q"]).twice(2):
     //          print("bag", w)
-    snakehead::Iterator<snakehead::str>* generator_1 = snakehead::init(snakehead::make<Bag<snakehead::str>>(),
-                                                                       snakehead::list<snakehead::str>{"p", "q"})->twice(2);
+    Bag<snakehead::str>* bag_1 = snakehead::init(snakehead::make<Bag<snakehead::str>>(),
+                                                 snakehead::list<snakehead::str>{"p", "q"});
+    SNK_CHECK(75);
+    snakehead::Iterator<snakehead::str>* twice_1 = bag_1->twice(2);
+    SNK_CHECK(75);
+    snakehead::Iterator<snakehead::str>* generator_1 = twice_1;
     snakehead::try_(
         [&] {
             while (generator_1->next(w)) {
@@ -178,7 +203,9 @@ void main()
     SNK_CHECK(75);
     Bag<snakehead::Int>* bag = snakehead::init(snakehead::make<Bag<snakehead::Int>>(),
                                                snakehead::list<snakehead::Int>{1, 2});
+    SNK_CHECK(77);
     snakehead::Iterator<snakehead::Int>* it = bag->each();
+    SNK_CHECK(78);
     // L79: print("bag next", next(it), next(it), next(it, 0))
     snakehead::Int tmp_1 = snakehead::next_or_stop(it);
     SNK_CHECK(79);

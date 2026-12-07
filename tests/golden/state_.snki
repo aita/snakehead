@@ -2,5 +2,5 @@ snakehead-interface 1
 module state_ (state.py)
 imports 
 class Flaky(Exception): heap
-def $init() -> None: not realtime
-cpp-interface b8cd91c08c77304e744808124d990117
+def $init() -> None: may raise RecursionError; not realtime
+cpp-interface 5c9184f62be98351576d2d9b97352f26

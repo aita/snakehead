@@ -51,6 +51,9 @@ bool Item::eq_(const Item* __snk_other) const
 // L14: def __post_init__(self) -> None:
 void Item::post_init_()
 {
+    static constexpr snakehead::Function fn_{"__post_init__", "class_features.py", 14};
+    SNK_FRAME(void);
+    SNK_ENTER();
     name = snakehead::shaded(name.strip().lower());
     if (qty < 1) {
         qty = 1;
@@ -104,6 +107,9 @@ const snakehead::Descriptor Bag::descriptor{"Bag", nullptr, &Bag::gc_type, "__ma
 // L28: def __init__(self, a: int, b: str) -> None:
 void Key::init_(snakehead::Int a, snakehead::str b)
 {
+    static constexpr snakehead::Function fn_{"__init__", "class_features.py", 28};
+    SNK_FRAME(void);
+    SNK_ENTER();
     this->a = a;
     this->b = snakehead::shaded(b);
 }
@@ -111,6 +117,10 @@ void Key::init_(snakehead::Int a, snakehead::str b)
 // L32: def __eq__(self, other: object) -> bool:
 bool Key::eq_(Key* other)
 {
+    static constexpr snakehead::Function fn_{"__eq__", "class_features.py", 32};
+    SNK_FRAME(bool);
+    snakehead::runtime_called snk_onward_;
+    SNK_ENTER();
     if (!true) {
         return false;
     }
@@ -120,6 +130,10 @@ bool Key::eq_(Key* other)
 // L37: def __hash__(self) -> int:
 snakehead::Int Key::hash_()
 {
+    static constexpr snakehead::Function fn_{"__hash__", "class_features.py", 37};
+    SNK_FRAME(snakehead::Int);
+    snakehead::runtime_called snk_onward_;
+    SNK_ENTER();
     return a * 31 + snakehead::len(b);
 }
 
@@ -146,6 +160,10 @@ void Point::init_(snakehead::Int x, snakehead::Int y)
 // L46: def __eq__(self, other: object) -> bool:
 bool Point::eq_(Point* other)
 {
+    static constexpr snakehead::Function fn_{"__eq__", "class_features.py", 46};
+    SNK_FRAME(bool);
+    snakehead::runtime_called snk_onward_;
+    SNK_ENTER();
     if (!true) {
         return false;
     }
@@ -155,6 +173,10 @@ bool Point::eq_(Point* other)
 // L51: def __hash__(self) -> int:
 snakehead::Int Point::hash_()
 {
+    static constexpr snakehead::Function fn_{"__hash__", "class_features.py", 51};
+    SNK_FRAME(snakehead::Int);
+    snakehead::runtime_called snk_onward_;
+    SNK_ENTER();
     return x + y;
 }
 
@@ -174,6 +196,10 @@ const snakehead::Descriptor Point::descriptor{"Point", nullptr, &Point::gc_type,
 // L59: def __str__(self) -> str:
 snakehead::str Money::str_() const
 {
+    static constexpr snakehead::Function fn_{"__str__", "class_features.py", 59};
+    SNK_FRAME(snakehead::str);
+    snakehead::runtime_called snk_onward_;
+    SNK_ENTER();
     return "$" + snakehead::to_str(snakehead::floordiv(cents,
                                                        snakehead::Int(100))) + "." + snakehead::to_str(cents % 100).zfill(2);
 }
@@ -181,6 +207,10 @@ snakehead::str Money::str_() const
 // L62: def __repr__(self) -> str:
 snakehead::str Money::repr_() const
 {
+    static constexpr snakehead::Function fn_{"__repr__", "class_features.py", 62};
+    SNK_FRAME(snakehead::str);
+    snakehead::runtime_called snk_onward_;
+    SNK_ENTER();
     return "Money(" + snakehead::to_str(cents) + ")";
 }
 
@@ -197,6 +227,7 @@ void main()
 {
     static constexpr snakehead::Function fn_{"main", "class_features.py", 66};
     SNK_FRAME(void);
+    SNK_ENTER();
     snakehead::stack<Bag> bag_obj;
     snakehead::stack<Bag> bag_obj_1;
     snakehead::stack<Bag> bag_obj_2;
@@ -212,45 +243,86 @@ void main()
     snakehead::stack<Point> point_obj_3;
     Item* a = snakehead::init(snakehead::make<Item>(), "  Apple ",
                               snakehead::list<snakehead::str>{"red"}, 0);
+    SNK_CHECK(67);
     snakehead::print(a->str_(), a->name, a->qty);
     Item* b = snakehead::init(snakehead::make<Item>(), "apple",
                               snakehead::list<snakehead::str>{"red"}, 1);
+    SNK_CHECK(69);
     Item* c = snakehead::init(snakehead::make<Item>(), "apple",
                               snakehead::list<snakehead::str>{"green"}, 1);
+    SNK_CHECK(70);
     snakehead::print(a->eq_(b), a->eq_(c), !a->eq_(c));
     Bag* bag1 = snakehead::init(bag_obj.make(), snakehead::list<Item*>{a, c},
                                 snakehead::dict<snakehead::str, snakehead::Int>{{"x", 1}}, nullptr);
-    Bag* bag2 = snakehead::init(bag_obj_1.make(),
-                                snakehead::list<Item*>{b, snakehead::init(snakehead::make<Item>(), "APPLE", snakehead::list<snakehead::str>{"green"}, 1)},
+    // L73: bag2 = Bag([b, Item("APPLE", ["green"])], {"x": 1})
+    Item* item_1 = snakehead::init(snakehead::make<Item>(), "APPLE",
+                                   snakehead::list<snakehead::str>{"green"}, 1);
+    SNK_CHECK(73);
+    Bag* bag2 = snakehead::init(bag_obj_1.make(), snakehead::list<Item*>{b, item_1},
                                 snakehead::dict<snakehead::str, snakehead::Int>{{"x", 1}}, nullptr);
     Bag* bag3 = snakehead::init(bag_obj_2.make(), snakehead::list<Item*>{b},
                                 snakehead::dict<snakehead::str, snakehead::Int>{{"x", 2}}, nullptr);
     snakehead::print(bag1->eq_(bag2), bag1->eq_(bag3),
                      bag1->eq_(snakehead::init(bag_obj_3.make(), snakehead::list<Item*>{a, c}, snakehead::dict<snakehead::str, snakehead::Int>{{"x", 1}}, a)));
     snakehead::list<Item*> items{a, c};
-    snakehead::print(snakehead::py_contains(items, b),
-                     snakehead::py_contains(items, snakehead::init(snakehead::make<Item>(), "pear", snakehead::list<snakehead::str>(), 1)),
-                     !snakehead::py_contains(items, snakehead::init(snakehead::make<Item>(), "pear", snakehead::list<snakehead::str>(), 1)));
+    // L77: print(b in items, Item("pear", []) in items, Item("pear", []) not in items)
+    bool tmp_1 = snakehead::py_contains(items, b);
+    Item* item_2 = snakehead::init(snakehead::make<Item>(), "pear",
+                                   snakehead::list<snakehead::str>(), 1);
+    SNK_CHECK(77);
+    bool tmp_2 = snakehead::py_contains(items, item_2);
+    Item* item_3 = snakehead::init(snakehead::make<Item>(), "pear",
+                                   snakehead::list<snakehead::str>(), 1);
+    SNK_CHECK(77);
+    snakehead::print(tmp_1, tmp_2, !snakehead::py_contains(items, item_3));
     // L78: print(items.index(Item("apple", ["green"])), items.count(b), items.count(Item("x", [])))
-    snakehead::Int tmp_1 = snakehead::py_index(items,
-                                               snakehead::init(snakehead::make<Item>(), "apple", snakehead::list<snakehead::str>{"green"}, 1));
+    Item* item_4 = snakehead::init(snakehead::make<Item>(), "apple",
+                                   snakehead::list<snakehead::str>{"green"}, 1);
     SNK_CHECK(78);
-    snakehead::print(tmp_1, snakehead::py_count(items, b),
-                     snakehead::py_count(items, snakehead::init(snakehead::make<Item>(), "x", snakehead::list<snakehead::str>(), 1)));
-    snakehead::py_remove(items,
-                         snakehead::init(snakehead::make<Item>(), "apple", snakehead::list<snakehead::str>{"red"}, 1));
+    snakehead::Int tmp_3 = snakehead::py_index(items, item_4);
+    SNK_CHECK(78);
+    snakehead::Int tmp_4 = snakehead::py_count(items, b);
+    Item* item_5 = snakehead::init(snakehead::make<Item>(), "x", snakehead::list<snakehead::str>(),
+                                   1);
+    SNK_CHECK(78);
+    snakehead::print(tmp_3, tmp_4, snakehead::py_count(items, item_5));
+    // L79: items.remove(Item("apple", ["red"]))
+    Item* item_6 = snakehead::init(snakehead::make<Item>(), "apple",
+                                   snakehead::list<snakehead::str>{"red"}, 1);
+    SNK_CHECK(79);
+    snakehead::py_remove(items, item_6);
     SNK_CHECK(79);
     snakehead::print(items);
     Key* k1 = snakehead::init(snakehead::make<Key>(), 1, "a");
-    snakehead::print(k1->eq_(snakehead::init(key_obj.make(), 1, "a")),
-                     k1->eq_(snakehead::init(key_obj_1.make(), 2, "a")),
-                     !k1->eq_(snakehead::init(key_obj_2.make(), 1, "b")));
+    SNK_CHECK(81);
+    // L82: print(k1 == Key(1, "a"), k1 == Key(2, "a"), k1 != Key(1, "b"))
+    Key* key_1 = snakehead::init(key_obj.make(), 1, "a");
+    SNK_CHECK(82);
+    bool tmp_5 = k1->eq_(key_1);
+    Key* key_2 = snakehead::init(key_obj_1.make(), 2, "a");
+    SNK_CHECK(82);
+    bool tmp_6 = k1->eq_(key_2);
+    Key* key_3 = snakehead::init(key_obj_2.make(), 1, "b");
+    SNK_CHECK(82);
+    snakehead::print(tmp_5, tmp_6, !k1->eq_(key_3));
     snakehead::dict<Key*, snakehead::str> seen = snakehead::dict<Key*, snakehead::str>{{k1,
                                                                                         "first"}};
-    seen.set(snakehead::init(snakehead::make<Key>(), 1, "a"), "again");
-    seen.set(snakehead::init(snakehead::make<Key>(), 2, "b"), "other");
-    snakehead::print(snakehead::len(seen), seen[snakehead::init(key_obj_3.make(), 1, "a")],
-                     seen.contains(snakehead::init(key_obj_4.make(), 2, "b")));
+    // L84: seen[Key(1, "a")] = "again"
+    Key* key_4 = snakehead::init(snakehead::make<Key>(), 1, "a");
+    SNK_CHECK(84);
+    seen.set(key_4, "again");
+    // L85: seen[Key(2, "b")] = "other"
+    Key* key_5 = snakehead::init(snakehead::make<Key>(), 2, "b");
+    SNK_CHECK(85);
+    seen.set(key_5, "other");
+    // L86: print(len(seen), seen[Key(1, "a")], Key(2, "b") in seen)
+    snakehead::Int tmp_7 = snakehead::len(seen);
+    Key* key_6 = snakehead::init(key_obj_3.make(), 1, "a");
+    SNK_CHECK(86);
+    snakehead::str tmp_8 = seen[key_6];
+    Key* key_7 = snakehead::init(key_obj_4.make(), 2, "b");
+    SNK_CHECK(86);
+    snakehead::print(tmp_7, tmp_8, seen.contains(key_7));
     snakehead::set<Point*> pts = snakehead::set<Point*>{snakehead::init(snakehead::make<Point>(), 1, 2),
                                                         snakehead::init(snakehead::make<Point>(), 2, 1),
                                                         snakehead::init(snakehead::make<Point>(), 0, 5)};
@@ -258,10 +330,21 @@ void main()
                      pts.contains(snakehead::init(point_obj_1.make(), 1, 1)),
                      snakehead::init(point_obj_2.make(), 1, 2)->eq_(snakehead::init(point_obj_3.make(), 3, 0)));
     Money m{1234};
-    snakehead::print(m.str_(), snakehead::str(snakehead::repr_text(m)), m.str_(),
-                     snakehead::format(m.str_()), snakehead::list<Money>{m, Money{5}});
-    snakehead::py_remove(items,
-                         snakehead::init(snakehead::make<Item>(), "pear", snakehead::list<snakehead::str>(), 1));
+    // L90: print(m, repr(m), str(m), f"{m}", [m, Money(5)])
+    snakehead::str __str___1 = m.str_();
+    SNK_CHECK(90);
+    snakehead::str tmp_9 = snakehead::str(snakehead::repr_text(m));
+    snakehead::str __str___2 = m.str_();
+    SNK_CHECK(90);
+    snakehead::str __str___3 = m.str_();
+    SNK_CHECK(90);
+    snakehead::print(__str___1, tmp_9, __str___2, snakehead::format(__str___3),
+                     snakehead::list<Money>{m, Money{5}});
+    // L91: items.remove(Item("pear", []))
+    Item* item_7 = snakehead::init(snakehead::make<Item>(), "pear",
+                                   snakehead::list<snakehead::str>(), 1);
+    SNK_CHECK(91);
+    snakehead::py_remove(items, item_7);
     SNK_CHECK(91);
 }
 

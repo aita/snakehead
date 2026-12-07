@@ -7,6 +7,10 @@
 // Function values and overrides that make no cycle get no depth count (snakehead::recursion_guard):
 // a call of a function value runs the functions of its type (and only those), a method call the
 // method and its overrides (a guard is not added where there is no cycle).
+module;
+
+#include "snakehead/check.hpp"
+
 export module recursion_values;
 
 import snakehead;

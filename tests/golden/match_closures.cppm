@@ -9,6 +9,7 @@
 module;
 
 #include <variant>
+#include "snakehead/check.hpp"
 
 export module match_closures;
 

@@ -48,6 +48,9 @@ void Drone::init_(double speed, snakehead::str label, snakehead::Int hp, Team te
 // L32: def describe(self) -> str:
 snakehead::str Drone::describe()
 {
+    static constexpr snakehead::Function fn_{"describe", "reflect_fields.py", 32};
+    SNK_FRAME(snakehead::str);
+    SNK_ENTER();
     return snakehead::format(label, " at ", speed);
 }
 
@@ -104,6 +107,9 @@ const snakehead::Descriptor Scout::descriptor{"Scout", &Drone::descriptor, &Scou
 // L43: def __init__(self, x: int, y: int) -> None:
 void Point::init_(snakehead::Int x, snakehead::Int y)
 {
+    static constexpr snakehead::Function fn_{"__init__", "reflect_fields.py", 43};
+    SNK_FRAME(void);
+    SNK_ENTER();
     this->x = x;
     this->y = y;
     note = snakehead::shaded("p");
@@ -128,8 +134,12 @@ const snakehead::Descriptor Point::descriptor{"Point", nullptr, &Point::gc_type,
 // L50: def __init__(self, x: int, y: int, z: int) -> None:
 void Point3::init_(snakehead::Int x, snakehead::Int y, snakehead::Int z)
 {
+    static constexpr snakehead::Function fn_{"__init__", "reflect_fields.py", 50};
+    SNK_FRAME(void);
+    SNK_ENTER();
     this->z = z;
     Point::init_(x, y);
+    SNK_CHECK(52);
     tag = snakehead::shaded("p3");
 }
 
@@ -152,6 +162,9 @@ const snakehead::Descriptor Point3::descriptor{"Point3", &Point::descriptor, &Po
 // L57: def __init__(self) -> None:
 void Secret::init_()
 {
+    static constexpr snakehead::Function fn_{"__init__", "reflect_fields.py", 57};
+    SNK_FRAME(void);
+    SNK_ENTER();
     pin__ = 7;
     _hint = snakehead::shaded("h");
 }
@@ -159,6 +172,9 @@ void Secret::init_()
 // L61: def pin(self) -> int:
 snakehead::Int Secret::pin()
 {
+    static constexpr snakehead::Function fn_{"pin", "reflect_fields.py", 61};
+    SNK_FRAME(snakehead::Int);
+    SNK_ENTER();
     return pin__;
 }
 
@@ -182,6 +198,7 @@ void inspect_rows(Drone* obj)
 {
     static constexpr snakehead::Function fn_{"inspect_rows", "reflect_fields.py", 65};
     SNK_FRAME(void);
+    SNK_ENTER();
     // L66: for f in reflect.fields(obj):
     //          r = reflect.tag(f, Range)
     //          if f.kind is reflect.Kind.FLOAT and r is not None:
@@ -256,6 +273,7 @@ void load(Drone* obj, snakehead::dict<snakehead::str, snakehead::Any> saved)
 {
     static constexpr snakehead::Function fn_{"load", "reflect_fields.py", 84};
     SNK_FRAME(void);
+    SNK_ENTER();
     for (auto [k, v] : saved.items()) {
         // L86: if hasattr(obj, k):            # Drone is closed: False is CPython's answer
         //          reflect.set(obj, k, v)     # converts 3 into 3.0 for speed, on both sides
@@ -277,6 +295,7 @@ void names(Point* p)
 {
     static constexpr snakehead::Function fn_{"names", "reflect_fields.py", 92};
     SNK_FRAME(void);
+    SNK_ENTER();
     // L93: for k, v in vars(p).items():
     //          if isinstance(v, int):
     //              print(" ", k, "=", v)
@@ -304,6 +323,7 @@ void main()
 {
     static constexpr snakehead::Function fn_{"main", "reflect_fields.py", 100};
     SNK_FRAME(void);
+    SNK_ENTER();
     Drone* d = snakehead::init(snakehead::make<Drone>(), 100.0, "drone", 3, Team::RED,
                                static_cast<std::int32_t>(5), snakehead::list<snakehead::Any>());
     ::reflect_fields::inspect_rows(d);
@@ -431,12 +451,19 @@ void main()
         snakehead::print("range_km", tmp_21);
     }
     snakehead::print("Point");
-    ::reflect_fields::names(snakehead::init(snakehead::make<Point>(), 1, 2));
+    // L149: names(Point(1, 2))
+    Point* point_1 = snakehead::init(snakehead::make<Point>(), 1, 2);
+    SNK_CHECK(149);
+    ::reflect_fields::names(point_1);
     SNK_CHECK(149);
     snakehead::print("Point3");
-    ::reflect_fields::names(snakehead::init(snakehead::make<Point3>(), 1, 2, 3));
+    // L151: names(Point3(1, 2, 3))
+    Point3* point3_1 = snakehead::init(snakehead::make<Point3>(), 1, 2, 3);
+    SNK_CHECK(151);
+    ::reflect_fields::names(point3_1);
     SNK_CHECK(151);
     Secret* sc = snakehead::init(snakehead::make<Secret>());
+    SNK_CHECK(153);
     // L154: print([hasattr(sc, n) for n in ["_Secret__pin", "__pin", "_hint", "pin"]], sc.pin())
     snakehead::list<bool> __snk_comp_154_10;
     for (snakehead::str __snk_v_n_154_10 : snakehead::list<snakehead::str>{"_Secret__pin", "__pin",
@@ -446,7 +473,9 @@ void main()
         SNK_CHECK(154);
         __snk_comp_154_10.append(tmp_22);
     }
-    snakehead::print(__snk_comp_154_10, sc->pin());
+    snakehead::Int pin_1 = sc->pin();
+    SNK_CHECK(154);
+    snakehead::print(__snk_comp_154_10, pin_1);
     snakehead::Any pin = snakehead::reflect::getattr(sc,
                                                      snakehead::str("_Secret") + snakehead::str("__pin"));
     SNK_CHECK(155);

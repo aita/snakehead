@@ -24,6 +24,9 @@ namespace std_functools_operator {
 
 snakehead::Int lambda_closure_12_72::operator()(snakehead::Int a, snakehead::Int b)
 {
+    static constexpr snakehead::Function fn_{"<lambda>", "std_functools_operator.py", 12};
+    SNK_FRAME(snakehead::Int);
+    SNK_ENTER();
     return a > b ? a : b;
 }
 
@@ -34,6 +37,7 @@ void main()
 {
     static constexpr snakehead::Function fn_{"main", "std_functools_operator.py", 10};
     SNK_FRAME(void);
+    SNK_ENTER();
     snakehead::list<snakehead::Int> xs{3, 1, 4, 1, 5, 9, 2, 6};
     // L12: print(reduce(operator.add, xs), reduce(operator.mul, xs, 1), reduce(lambda a, b: a if a > b else b, xs))
     snakehead::Int reduce_1 = ::functools::reduce<snakehead::Int>(::operator_::add<snakehead::Int>,

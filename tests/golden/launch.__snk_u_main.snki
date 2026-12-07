@@ -1,7 +1,7 @@
 snakehead-interface 1
 module launch.__snk_u_main (launch/__main__.py)
 imports launch launch.parts
-def main() -> None: not realtime
-def $init() -> None: not realtime
-def $start() -> None: not realtime
-cpp-interface ec6e232ea9536345e6b039c0c2589312
+def main() -> None: may raise RecursionError; not realtime
+def $init() -> None: may raise RecursionError; not realtime
+def $start() -> None: may raise RecursionError; not realtime
+cpp-interface 526f457513013ffd92de3fe3d9ee90e9

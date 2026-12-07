@@ -22,6 +22,9 @@ namespace bytearray_alias_grow {
 // L8: def grow(ba: bytearray) -> int:
 snakehead::Int grow(snakehead::bytearray ba)
 {
+    static constexpr snakehead::Function fn_{"grow", "bytearray_alias_grow.py", 8};
+    SNK_FRAME(snakehead::Int);
+    SNK_ENTER();
     snakehead::bytearray other = ba;
     snakehead::Int n = 0;
     // L11: for i in range(len(ba)):
@@ -40,6 +43,7 @@ void main()
 {
     static constexpr snakehead::Function fn_{"main", "bytearray_alias_grow.py", 17};
     SNK_FRAME(void);
+    SNK_ENTER();
     snakehead::bytearray ba = snakehead::bytearray::of_view(snakehead::bytes(std::string_view("abc",
                                                                                               3)));
     // L19: print(grow(ba), ba, len(ba))
@@ -70,6 +74,7 @@ void __snk_top()
 {
     static constexpr snakehead::Function fn_{"<module>", "bytearray_alias_grow.py", 1};
     SNK_FRAME(void);
+    SNK_ENTER();
     // L5: BUFFER = bytearray(2)
     snakehead::bytearray tmp_1 = snakehead::bytearray::of_count(2);
     SNK_CHECK(5);

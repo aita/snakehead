@@ -51,6 +51,9 @@ const snakehead::Descriptor Circle::descriptor{"Circle", &Shape::descriptor, &Ci
 // L52: def __init__(self, items: Iterator[int]) -> None:
 void Feed::init_(snakehead::Iterator<snakehead::Int>* items)
 {
+    static constexpr snakehead::Function fn_{"__init__", "builtins_more.py", 52};
+    SNK_FRAME(void);
+    SNK_ENTER();
     this->items = snakehead::shaded(items);
 }
 
@@ -59,6 +62,7 @@ snakehead::list<snakehead::Int> Feed::drain()
 {
     static constexpr snakehead::Function fn_{"drain", "builtins_more.py", 55};
     SNK_FRAME(snakehead::list<snakehead::Int>);
+    SNK_ENTER();
     // L56: return sorted(self.items)
     snakehead::list<snakehead::Int> __snk_comp_56_22;
     snakehead::Int __snk_elt_56_22;
@@ -116,6 +120,11 @@ void numbers::finally_1()
 // It is marked finished while it runs: an error leaves it so.
 bool numbers::next(snakehead::Int& out)
 {
+    if (!snakehead::resume()) {
+        state = -1;
+        return false;
+    }
+    snakehead::activation depth_;
     const int __snk_resume = state;
     state = -1;
     switch (__snk_resume) {
@@ -155,6 +164,9 @@ const snakehead::Descriptor numbers::descriptor{"numbers", nullptr, &numbers::gc
 // L30: def noisy(x: int) -> int:
 snakehead::Int noisy(snakehead::Int x)
 {
+    static constexpr snakehead::Function fn_{"noisy", "builtins_more.py", 30};
+    SNK_FRAME(snakehead::Int);
+    SNK_ENTER();
     snakehead::print("noisy", x);
     return x;
 }
@@ -162,17 +174,26 @@ snakehead::Int noisy(snakehead::Int x)
 // L35: def double(x: int) -> int:
 snakehead::Int double_(snakehead::Int x)
 {
+    static constexpr snakehead::Function fn_{"double", "builtins_more.py", 35};
+    SNK_FRAME(snakehead::Int);
+    SNK_ENTER();
     return 2 * x;
 }
 
 // L39: def is_even(x: int) -> bool:
 bool is_even(snakehead::Int x)
 {
+    static constexpr snakehead::Function fn_{"is_even", "builtins_more.py", 39};
+    SNK_FRAME(bool);
+    SNK_ENTER();
     return x % 2 == 0;
 }
 
 snakehead::str lambda_closure_65_95::operator()(snakehead::Int __snk_key)
 {
+    static constexpr snakehead::Function fn_{"<lambda>", "builtins_more.py", 65};
+    SNK_FRAME(snakehead::str);
+    SNK_ENTER();
     return snakehead::to_str(__snk_key);
 }
 
@@ -183,6 +204,7 @@ void generator_values()
 {
     static constexpr snakehead::Function fn_{"generator_values", "builtins_more.py", 59};
     SNK_FRAME(void);
+    SNK_ENTER();
     snakehead::Iterator<snakehead::Int>* g = snakehead::make<::builtins_more::numbers>(4);
     // L62: print(list(g), list(g))
     snakehead::list<snakehead::Int> __snk_comp_62_15;
@@ -221,28 +243,32 @@ void generator_values()
     ::builtins_more::numbers* numbers_1 = snakehead::make<::builtins_more::numbers>(5);
     snakehead::try_(
         [&] {
+            SNK_FRAME(void);
             while (numbers_1->next(__snk_elt_65_14)) {
                 __snk_comp_65_14.append(__snk_elt_65_14);
             }
+            SNK_CHECK(65);
         },
         snakehead::finally([&] {
             snakehead::close_generator(numbers_1);
         }));
-    snakehead::onward_if_raised();
+    SNK_PASS
     snakehead::Int tmp_2 = snakehead::list_sum(__snk_comp_65_14);
     snakehead::list<snakehead::Int> __snk_comp_65_31;
     snakehead::Int __snk_elt_65_31;
     ::builtins_more::numbers* numbers_2 = snakehead::make<::builtins_more::numbers>(3);
     snakehead::try_(
         [&] {
+            SNK_FRAME(void);
             while (numbers_2->next(__snk_elt_65_31)) {
                 __snk_comp_65_31.append(__snk_elt_65_31);
             }
+            SNK_CHECK(65);
         },
         snakehead::finally([&] {
             snakehead::close_generator(numbers_2);
         }));
-    snakehead::onward_if_raised();
+    SNK_PASS
     snakehead::Int tmp_3 = snakehead::list_max(__snk_comp_65_31);
     SNK_CHECK(65);
     snakehead::list<snakehead::Int> __snk_comp_65_48;
@@ -250,14 +276,16 @@ void generator_values()
     ::builtins_more::numbers* numbers_3 = snakehead::make<::builtins_more::numbers>(3);
     snakehead::try_(
         [&] {
+            SNK_FRAME(void);
             while (numbers_3->next(__snk_elt_65_48)) {
                 __snk_comp_65_48.append(__snk_elt_65_48);
             }
+            SNK_CHECK(65);
         },
         snakehead::finally([&] {
             snakehead::close_generator(numbers_3);
         }));
-    snakehead::onward_if_raised();
+    SNK_PASS
     snakehead::Int tmp_4 = snakehead::list_min(__snk_comp_65_48);
     SNK_CHECK(65);
     snakehead::set<snakehead::Int> __snk_comp_65_68;
@@ -265,14 +293,16 @@ void generator_values()
     ::builtins_more::numbers* numbers_4 = snakehead::make<::builtins_more::numbers>(3);
     snakehead::try_(
         [&] {
+            SNK_FRAME(void);
             while (numbers_4->next(__snk_elt_65_68)) {
                 __snk_comp_65_68.add(__snk_elt_65_68);
             }
+            SNK_CHECK(65);
         },
         snakehead::finally([&] {
             snakehead::close_generator(numbers_4);
         }));
-    snakehead::onward_if_raised();
+    SNK_PASS
     snakehead::list<snakehead::Int> tmp_5 = __snk_comp_65_68.sorted();
     snakehead::list<snakehead::str> __snk_comp_65_91;
     snakehead::str __snk_elt_65_91;
@@ -293,8 +323,10 @@ void generator_values()
     snakehead::print(tmp_2, tmp_3, tmp_4, tmp_5, __snk_comp_65_91);
     Feed* feed = snakehead::init(snakehead::make<Feed>(),
                                  snakehead::make<::builtins_more::numbers>(3));
+    SNK_CHECK(66);
     // L67: print(feed.drain(), list(feed.items))
     snakehead::list<snakehead::Int> drain_1 = feed->drain();
+    SNK_CHECK(67);
     snakehead::list<snakehead::Int> __snk_comp_67_29;
     snakehead::Int __snk_elt_67_29;
     // L67: feed.items))
@@ -306,6 +338,7 @@ void generator_values()
     snakehead::print(drain_1, __snk_comp_67_29);
     Feed* other = snakehead::init(snakehead::make<Feed>(),
                                   snakehead::make<::builtins_more::numbers>(2));
+    SNK_CHECK(68);
     // L69: print(list(other.items))
     snakehead::list<snakehead::Int> __snk_comp_69_15;
     snakehead::Int __snk_elt_69_15;
@@ -323,6 +356,7 @@ void rounding()
 {
     static constexpr snakehead::Function fn_{"rounding", "builtins_more.py", 72};
     SNK_FRAME(void);
+    SNK_ENTER();
     // L73: print(round(0.5), round(1.5), round(2.5), round(-0.5), round(-1.5), round(2.675, 2), round(1.005, 2))
     snakehead::Int tmp_1 = snakehead::round_float(0.5);
     SNK_CHECK(73);
@@ -395,6 +429,7 @@ void arithmetic()
 {
     static constexpr snakehead::Function fn_{"arithmetic", "builtins_more.py", 81};
     SNK_FRAME(void);
+    SNK_ENTER();
     // L82: print(divmod(7, 2), divmod(-7, 2), divmod(7, -2), divmod(-7, -2), divmod(0, 5))
     std::pair<snakehead::Int, snakehead::Int> tmp_1 = snakehead::divmod_int(7, 2);
     SNK_CHECK(82);
@@ -421,7 +456,9 @@ void arithmetic()
     snakehead::print(tmp_6, tmp_7, tmp_8, tmp_9, tmp_10);
     // L84: q, r = divmod(noisy(17), noisy(5))
     snakehead::Int noisy_1 = ::builtins_more::noisy(17);
+    SNK_CHECK(84);
     snakehead::Int noisy_2 = ::builtins_more::noisy(5);
+    SNK_CHECK(84);
     auto [q, r] = snakehead::divmod_int(noisy_1, noisy_2);
     SNK_CHECK(84);
     snakehead::print(q, r);
@@ -465,6 +502,7 @@ void text()
 {
     static constexpr snakehead::Function fn_{"text", "builtins_more.py", 91};
     SNK_FRAME(void);
+    SNK_ENTER();
     snakehead::print(snakehead::format(snakehead::format_int(255, "#x")),
                      snakehead::format(snakehead::format_int(-255, "#x")),
                      snakehead::format(snakehead::format_int(0, "#x")),
@@ -493,6 +531,7 @@ void hashing()
 {
     static constexpr snakehead::Function fn_{"hashing", "builtins_more.py", 98};
     SNK_FRAME(void);
+    SNK_ENTER();
     snakehead::print(snakehead::hash_int(0), snakehead::hash_int(1), snakehead::hash_int(-1),
                      snakehead::hash_int(-2),
                      snakehead::hash_int(std::int64_t{2305843009213693951}),
@@ -586,11 +625,17 @@ void hashing()
 // L109: def classes() -> None:
 void classes()
 {
+    static constexpr snakehead::Function fn_{"classes", "builtins_more.py", 109};
+    SNK_FRAME(void);
+    SNK_ENTER();
     snakehead::print(true, false, true, true);
 }
 
 snakehead::str lambda_closure_132_42::operator()(snakehead::Int __snk_key)
 {
+    static constexpr snakehead::Function fn_{"<lambda>", "builtins_more.py", 132};
+    SNK_FRAME(snakehead::str);
+    SNK_ENTER();
     return snakehead::to_str(__snk_key);
 }
 
@@ -598,6 +643,9 @@ void lambda_closure_132_42::trace_fields(snakehead::Tracer&) const {}
 
 snakehead::Int lambda_closure_132_84::operator()(snakehead::Int a, snakehead::Int b)
 {
+    static constexpr snakehead::Function fn_{"<lambda>", "builtins_more.py", 132};
+    SNK_FRAME(snakehead::Int);
+    SNK_ENTER();
     return a * b;
 }
 
@@ -605,6 +653,9 @@ void lambda_closure_132_84::trace_fields(snakehead::Tracer&) const {}
 
 snakehead::str lambda_closure_133_86::operator()(snakehead::str s)
 {
+    static constexpr snakehead::Function fn_{"<lambda>", "builtins_more.py", 133};
+    SNK_FRAME(snakehead::str);
+    SNK_ENTER();
     return s;
 }
 
@@ -612,6 +663,9 @@ void lambda_closure_133_86::trace_fields(snakehead::Tracer&) const {}
 
 snakehead::Int lambda_closure_134_18::operator()(snakehead::Int __snk_key)
 {
+    static constexpr snakehead::Function fn_{"<lambda>", "builtins_more.py", 134};
+    SNK_FRAME(snakehead::Int);
+    SNK_ENTER();
     return snakehead::abs_int(__snk_key);
 }
 
@@ -619,6 +673,9 @@ void lambda_closure_134_18::trace_fields(snakehead::Tracer&) const {}
 
 snakehead::str lambda_closure_135_24::operator()(snakehead::Int __snk_key)
 {
+    static constexpr snakehead::Function fn_{"<lambda>", "builtins_more.py", 135};
+    SNK_FRAME(snakehead::str);
+    SNK_ENTER();
     return snakehead::to_str(__snk_key);
 }
 
@@ -626,6 +683,9 @@ void lambda_closure_135_24::trace_fields(snakehead::Tracer&) const {}
 
 snakehead::str lambda_closure_135_83::operator()(snakehead::str __snk_key)
 {
+    static constexpr snakehead::Function fn_{"<lambda>", "builtins_more.py", 135};
+    SNK_FRAME(snakehead::str);
+    SNK_ENTER();
     return __snk_key.upper();
 }
 
@@ -633,6 +693,9 @@ void lambda_closure_135_83::trace_fields(snakehead::Tracer&) const {}
 
 snakehead::Int lambda_closure_136_66::operator()(snakehead::str __snk_key)
 {
+    static constexpr snakehead::Function fn_{"<lambda>", "builtins_more.py", 136};
+    SNK_FRAME(snakehead::Int);
+    SNK_ENTER();
     return snakehead::len(__snk_key);
 }
 
@@ -640,6 +703,9 @@ void lambda_closure_136_66::trace_fields(snakehead::Tracer&) const {}
 
 snakehead::str lambda_closure_138_20::operator()(snakehead::str __snk_key)
 {
+    static constexpr snakehead::Function fn_{"<lambda>", "builtins_more.py", 138};
+    SNK_FRAME(snakehead::str);
+    SNK_ENTER();
     return __snk_key.upper();
 }
 
@@ -650,6 +716,7 @@ void iterators()
 {
     static constexpr snakehead::Function fn_{"iterators", "builtins_more.py", 113};
     SNK_FRAME(void);
+    SNK_ENTER();
     snakehead::list<snakehead::Int> xs{3, 1, 4, 1, 5, 9, 2, 6};
     snakehead::list<snakehead::Int> seen;
     snakehead::Int x;
@@ -685,6 +752,7 @@ void iterators()
         seen.append(i);
     }
     snakehead::Int __snk_start126_22 = ::builtins_more::noisy(4);
+    SNK_CHECK(126);
     // L126: for i in reversed(range(noisy(4), 1)):
     //           print("never", i)
     snakehead::Int tmp_4 = snakehead::range_last(__snk_start126_22, 1, 1);
@@ -695,7 +763,9 @@ void iterators()
     snakehead::Int __snk_start128_22 = snakehead::len(xs) - 6;
     // L128: for i in reversed(range(len(xs) - 6, noisy(4))):
     //           seen.append(i)
-    snakehead::Int tmp_5 = snakehead::range_last(__snk_start128_22, ::builtins_more::noisy(4), 1);
+    snakehead::Int noisy_1 = ::builtins_more::noisy(4);
+    SNK_CHECK(128);
+    snakehead::Int tmp_5 = snakehead::range_last(__snk_start128_22, noisy_1, 1);
     SNK_CHECK(128);
     for (std::int64_t i = tmp_5.value(); i > __snk_start128_22 - 1; i--) {
         seen.append(i);
@@ -1076,6 +1146,7 @@ void frozensets()
 {
     static constexpr snakehead::Function fn_{"frozensets", "builtins_more.py", 171};
     SNK_FRAME(void);
+    SNK_ENTER();
     snakehead::frozenset<snakehead::Int> a = snakehead::frozenset_of(snakehead::list<snakehead::Int>{1,
                                                                                                      2,
                                                                                                      3});
@@ -1167,6 +1238,7 @@ void main()
 {
     static constexpr snakehead::Function fn_{"main", "builtins_more.py", 188};
     SNK_FRAME(void);
+    SNK_ENTER();
     ::builtins_more::rounding();
     SNK_CHECK(189);
     ::builtins_more::arithmetic();
@@ -1176,6 +1248,7 @@ void main()
     ::builtins_more::hashing();
     SNK_CHECK(192);
     ::builtins_more::classes();
+    SNK_CHECK(193);
     ::builtins_more::iterators();
     SNK_CHECK(194);
     ::builtins_more::generator_values();

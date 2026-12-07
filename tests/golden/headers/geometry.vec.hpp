@@ -10,6 +10,7 @@
 #include <cstdint>
 
 #include "snakehead/snakehead.hpp"
+#include "snakehead/check.hpp"
 
 namespace geometry::vec {
 

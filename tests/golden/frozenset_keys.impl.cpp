@@ -23,6 +23,7 @@ void main()
 {
     static constexpr snakehead::Function fn_{"main", "frozenset_keys.py", 6};
     SNK_FRAME(void);
+    SNK_ENTER();
     snakehead::frozenset<std::pair<std::pair<snakehead::Int, snakehead::Int>, snakehead::Int>> a = snakehead::frozenset_of(snakehead::list<std::pair<std::pair<snakehead::Int,
                                                                                                                            snakehead::Int>,
                                                                                                                            snakehead::Int>>{std::pair<std::pair<snakehead::Int, snakehead::Int>, snakehead::Int>{std::pair<snakehead::Int, snakehead::Int>{1, 2}, 3}, std::pair<std::pair<snakehead::Int, snakehead::Int>, snakehead::Int>{std::pair<snakehead::Int, snakehead::Int>{0, 1}, 2}});

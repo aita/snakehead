@@ -22,6 +22,7 @@ void Part::init_(snakehead::Int n)
 {
     static constexpr snakehead::Function fn_{"__init__", "parts.py", 6};
     SNK_FRAME(void);
+    SNK_ENTER();
     snakehead::set_field(this, &Part::n, &Part::fields_set_, 0) = n;
     snakehead::set_field(this, &Part::label, &Part::fields_set_, 1) = snakehead::shaded("");
     // L9: self.label = self.describe()
@@ -33,6 +34,9 @@ void Part::init_(snakehead::Int n)
 // L11: def describe(self) -> str:
 snakehead::str Part::describe()
 {
+    static constexpr snakehead::Function fn_{"describe", "parts.py", 11};
+    SNK_FRAME(snakehead::str);
+    SNK_ENTER();
     return "part " + snakehead::to_str(snakehead::get_field(this, &Part::n, &Part::fields_set_, 0,
                                                             "n"));
 }
@@ -53,6 +57,9 @@ const snakehead::Descriptor Part::descriptor{"parts.Part", nullptr, &Part::gc_ty
 // L15: def show(p: Part) -> str:
 snakehead::str show(Part* p)
 {
+    static constexpr snakehead::Function fn_{"show", "parts.py", 15};
+    SNK_FRAME(snakehead::str);
+    SNK_ENTER();
     // L16: return p.label + " / " + str(p.n)
     snakehead::str tmp_1 = snakehead::get_field(p, &Part::label, &Part::fields_set_, 1,
                                                 "label") + " / ";

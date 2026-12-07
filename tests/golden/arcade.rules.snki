@@ -2,5 +2,5 @@ snakehead-interface 1
 module arcade.rules (arcade/rules.py)
 imports arcade arcade.board
 enum Move(Enum): RIGHT = 1, DOWN = 2
-def walk(b: Board, moves: list[Move]) -> int: may raise IndexError; realtime
+def walk(b: Board, moves: list[Move]) -> int: may raise IndexError, RecursionError; realtime
 cpp-interface 1170609fa19be231e661bab619de0ffe

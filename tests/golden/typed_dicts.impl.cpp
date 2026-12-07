@@ -162,6 +162,7 @@ snakehead::str describe(Movie* m)
 {
     static constexpr snakehead::Function fn_{"describe", "typed_dicts.py", 25};
     SNK_FRAME(snakehead::str);
+    SNK_ENTER();
     if (snakehead::has_key(m, 1)) {
         // L27: return m["title"] + " (" + str(m["year"]) + ")"
         snakehead::str tmp_1 = m->title + " (";
@@ -175,6 +176,9 @@ snakehead::str describe(Movie* m)
 // L31: def make(title: str) -> Movie:
 Movie* make(snakehead::str title)
 {
+    static constexpr snakehead::Function fn_{"make", "typed_dicts.py", 31};
+    SNK_FRAME(Movie*);
+    SNK_ENTER();
     return snakehead::make<Movie>(snakehead::KeyOrder<2>{0}, title, snakehead::Int{});
 }
 
@@ -183,6 +187,7 @@ void main()
 {
     static constexpr snakehead::Function fn_{"main", "typed_dicts.py", 35};
     SNK_FRAME(void);
+    SNK_ENTER();
     snakehead::stack<Movie> movie_obj;
     snakehead::stack<Movie> movie_obj_1;
     snakehead::stack<Options> options_obj;
@@ -193,6 +198,7 @@ void main()
     SNK_CHECK(37);
     snakehead::print(m, describe_1, snakehead::key_count(m));
     Movie* n = ::typed_dicts::make("Heat");
+    SNK_CHECK(38);
     // L39: print(n, describe(n), "year" in n, "year" not in n, n.get("year"), n.get("year", 0))
     snakehead::str describe_2 = ::typed_dicts::describe(n);
     SNK_CHECK(39);
@@ -221,12 +227,16 @@ void main()
     snakehead::print(o);
     Shelf* shelf = shelf_obj.make(snakehead::KeyOrder<2>{0, 1}, "sci-fi",
                                   snakehead::list<Movie*>{m, snakehead::make<Movie>(snakehead::KeyOrder<2>{0}, "Dune", snakehead::Int{})});
-    shelf->movies.append(::typed_dicts::make("Moon"));
+    // L54: shelf["movies"].append(make("Moon"))
+    snakehead::list<Movie*> tmp_3 = shelf->movies;
+    Movie* make_1 = ::typed_dicts::make("Moon");
+    SNK_CHECK(54);
+    tmp_3.append(make_1);
     snakehead::print(shelf, snakehead::len(shelf->movies));
     // L56: print(n["year"])
-    Movie* tmp_3 = snakehead::key_check(n, 1, "'year'");
+    Movie* tmp_4 = snakehead::key_check(n, 1, "'year'");
     SNK_CHECK(56);
-    snakehead::print(tmp_3->year);
+    snakehead::print(tmp_4->year);
 }
 
 }  // namespace typed_dicts

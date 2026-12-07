@@ -13,16 +13,27 @@ namespace rules {
 // L8: def rule_count() -> int:
 snakehead::Int rule_count()
 {
+    static constexpr snakehead::Function fn_{"rule_count", "rules.py", 8};
+    SNK_FRAME(snakehead::Int);
+    SNK_ENTER();
     return snakehead::len(::rules::RULES) + ::rules::DONE;
 }
 
 // rules.py's top, which the initialisation runs.
 void __snk_top()
 {
+    static constexpr snakehead::Function fn_{"<module>", "rules.py", 1};
+    SNK_FRAME(void);
+    SNK_ENTER();
     ::registry::__snk_init();
+    SNK_CHECK(2);
     ::rules::RULES = snakehead::shaded(snakehead::dict<snakehead::str,
                                        snakehead::Int>{{"levels", snakehead::len(::registry::LEVELS)}, {"players", snakehead::len(::registry::REGISTRY)}});
-    ::rules::DONE = ::registry::log("rules");
+    // L5: DONE = registry.log("rules")
+    snakehead::Int log_1 = ::registry::log("rules");
+    SNK_CHECK(5);
+    ::rules::DONE = log_1;
+    SNK_CHECK(5);
 }
 
 // The module's initialisation (rules.py's top): it runs once, at the first import of the module (again after one that raised).

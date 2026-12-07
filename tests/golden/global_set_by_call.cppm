@@ -7,6 +7,10 @@
 // A module variable a function assigns through `global`, called at the top before the top's own
 // assignment, then read by another function: the read sees the first function's value, as in
 // CPython (the order check counts the call's assignment; the variable's flag is set by it).
+module;
+
+#include "snakehead/check.hpp"
+
 export module global_set_by_call;
 
 import snakehead;

@@ -8,6 +8,10 @@
 // trace_fields of every heap class, init_, repr_ and str_ of __init__, __repr__ and __str__,
 // eq_ and hash_ of a dataclass's generated ones, and a local self_ beside the self_ a closure
 // holds the captured self in. Each is a program name of its own.
+module;
+
+#include "snakehead/check.hpp"
+
 module member_spellings;
 
 import snakehead;
@@ -23,6 +27,9 @@ snakehead::str W::str_()
 // L11: def __init__(self) -> None:
 void W::init_()
 {
+    static constexpr snakehead::Function fn_{"__init__", "member_spellings.py", 11};
+    SNK_FRAME(void);
+    SNK_ENTER();
     gc_type_ = 4;
     trace_fields_ = 5;
     __snk_u_init_ = 6;
@@ -32,18 +39,28 @@ void W::init_()
 // L17: def __repr__(self) -> str:
 snakehead::str W::repr_()
 {
+    static constexpr snakehead::Function fn_{"__repr__", "member_spellings.py", 17};
+    SNK_FRAME(snakehead::str);
+    snakehead::runtime_called snk_onward_;
+    SNK_ENTER();
     return "W()";
 }
 
 // L20: def repr_(self) -> str:
 snakehead::str W::__snk_u_repr_()
 {
+    static constexpr snakehead::Function fn_{"repr_", "member_spellings.py", 20};
+    SNK_FRAME(snakehead::str);
+    SNK_ENTER();
     return "own repr_";
 }
 
 // L23: def str_(self) -> str:
 snakehead::str W::__snk_u_str_()
 {
+    static constexpr snakehead::Function fn_{"str_", "member_spellings.py", 23};
+    SNK_FRAME(snakehead::str);
+    SNK_ENTER();
     return "own str_";
 }
 
@@ -71,12 +88,18 @@ void f_closure_34_8::trace_fields(snakehead::Tracer& t) const
 // L28: def __init__(self) -> None:
 void K::init_()
 {
+    static constexpr snakehead::Function fn_{"__init__", "member_spellings.py", 28};
+    SNK_FRAME(void);
+    SNK_ENTER();
     n = 3;
 }
 
 // L31: def make(self) -> Callable[[], int]:
 snakehead::fn<snakehead::Int()> K::make()
 {
+    static constexpr snakehead::Function fn_{"make", "member_spellings.py", 31};
+    SNK_FRAME(snakehead::fn<snakehead::Int()>);
+    SNK_ENTER();
     snakehead::Int __snk_u_self_ = 10;
     snakehead::fn<snakehead::Int()> f = f_closure_34_8{this, __snk_u_self_};
     return f;
@@ -97,6 +120,9 @@ const snakehead::Descriptor K::descriptor{"K", nullptr, &K::gc_type, "__main__",
 // L40: def init_(self) -> str:
 snakehead::str NoInit::__snk_u_init_()
 {
+    static constexpr snakehead::Function fn_{"init_", "member_spellings.py", 40};
+    SNK_FRAME(snakehead::str);
+    SNK_ENTER();
     return "own init_";
 }
 
@@ -135,6 +161,9 @@ bool P::eq_(const P* __snk_other) const
 // L50: def format_(self) -> str:
 snakehead::str P::__snk_u_format_()
 {
+    static constexpr snakehead::Function fn_{"format_", "member_spellings.py", 50};
+    SNK_FRAME(snakehead::str);
+    SNK_ENTER();
     return "own format_";
 }
 
@@ -155,27 +184,51 @@ const snakehead::Descriptor P::descriptor{"P", nullptr, &P::gc_type, "__main__",
 // L34: def f() -> int:
 snakehead::Int f_closure_34_8::operator()()
 {
+    static constexpr snakehead::Function fn_{"f", "member_spellings.py", 34};
+    SNK_FRAME(snakehead::Int);
+    SNK_ENTER();
     return self_->n + __snk_u_self_;
 }
 
 // L54: def run() -> None:
 void run()
 {
+    static constexpr snakehead::Function fn_{"run", "member_spellings.py", 54};
+    SNK_FRAME(void);
+    SNK_ENTER();
     snakehead::stack<W> w_obj;
     snakehead::stack<NoInit> noinit_obj;
     snakehead::stack<P> p_obj;
     snakehead::stack<P> p_obj_1;
     W* w = snakehead::init(w_obj.make());
+    SNK_CHECK(55);
     snakehead::print(w->gc_type_, w->trace_fields_, w->__snk_u_init_, w->descriptor_);
-    snakehead::print(snakehead::str(repr_text(w)), w->str_(), w->__snk_u_repr_(),
-                     w->__snk_u_str_());
+    // L57: print(repr(w), str(w), w.repr_(), w.str_())
+    snakehead::str tmp_1 = snakehead::str(repr_text(w));
+    snakehead::str __str___1 = w->str_();
+    snakehead::str repr__1 = w->__snk_u_repr_();
+    SNK_CHECK(57);
+    snakehead::str str__1 = w->__snk_u_str_();
+    SNK_CHECK(57);
+    snakehead::print(tmp_1, __str___1, repr__1, str__1);
     // L58: print(NoInit().init_(), K().make()())
     snakehead::str init__1 = noinit_obj.make()->__snk_u_init_();
-    snakehead::Int tmp_1 = snakehead::init(snakehead::make<K>())->make()();
-    snakehead::print(init__1, tmp_1);
+    SNK_CHECK(58);
+    K* k_1 = snakehead::init(snakehead::make<K>());
+    SNK_CHECK(58);
+    snakehead::fn<snakehead::Int()> make_1 = k_1->make();
+    SNK_CHECK(58);
+    snakehead::Int result_1 = make_1();
+    SNK_CHECK(58);
+    snakehead::print(init__1, result_1);
     P* p = snakehead::init(p_obj.make(), 1, 2, "a");
-    snakehead::print(p, p->eq_(snakehead::init(p_obj_1.make(), 1, 2, "a")),
-                     p->__snk_u_eq_ + p->__snk_u_hash_, p->__snk_u_lt_, p->__snk_u_format_());
+    // L60: print(p, p == P(1, 2), p.eq_ + p.hash_, p.lt_, p.format_())
+    bool tmp_2 = p->eq_(snakehead::init(p_obj_1.make(), 1, 2, "a"));
+    snakehead::Int tmp_3 = p->__snk_u_eq_ + p->__snk_u_hash_;
+    snakehead::str tmp_4 = p->__snk_u_lt_;
+    snakehead::str format__1 = p->__snk_u_format_();
+    SNK_CHECK(60);
+    snakehead::print(p, tmp_2, tmp_3, tmp_4, format__1);
 }
 
 }  // namespace member_spellings

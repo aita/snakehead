@@ -3,8 +3,8 @@ module arcade.board (arcade/board.py)
 imports arcade
 class Board: heap
   field cells: list[int]
-  def __init__() -> None: not realtime
-  def put(row: int, col: int, value: int) -> None: may raise IndexError; realtime; escapes value
-  def get(row: int, col: int) -> int: may raise IndexError; realtime
-  def score() -> int: realtime
-cpp-interface 16796e0eb7ebaf5a9c1a4b7e691d076f
+  def __init__() -> None: may raise RecursionError; not realtime
+  def put(row: int, col: int, value: int) -> None: may raise IndexError, RecursionError; realtime; escapes value
+  def get(row: int, col: int) -> int: may raise IndexError, RecursionError; realtime
+  def score() -> int: may raise RecursionError; realtime
+cpp-interface bb216f9ea545b91951dc6c3e5ab69b2a

@@ -36,6 +36,9 @@ namespace super_init_skipped_pattern {
 // L22: def __init__(self, n: int) -> None:
 void Say::init_(snakehead::Int n)
 {
+    static constexpr snakehead::Function fn_{"__init__", "super_init_skipped_pattern.py", 22};
+    SNK_FRAME(void);
+    SNK_ENTER();
     snakehead::set_field(this, &Say::n, &Say::fields_set_, 0) = n;
 }
 
@@ -54,9 +57,13 @@ const snakehead::Descriptor Say::descriptor{"Say", nullptr, &Say::gc_type, "__ma
 // L27: def __init__(self, k: int) -> None:
 void Quiet::init_(snakehead::Int k)
 {
+    static constexpr snakehead::Function fn_{"__init__", "super_init_skipped_pattern.py", 27};
+    SNK_FRAME(void);
+    SNK_ENTER();
     this->k = k;
     if (k > 0) {
         Say::init_(k * 10);
+        SNK_CHECK(30);
     }
 }
 
@@ -77,6 +84,9 @@ const snakehead::Descriptor Quiet::descriptor{"Quiet", &Say::descriptor, &Quiet:
 // L71: def __init__(self) -> None:
 void Base::init_()
 {
+    static constexpr snakehead::Function fn_{"__init__", "super_init_skipped_pattern.py", 71};
+    SNK_FRAME(void);
+    SNK_ENTER();
     snakehead::set_field(this, &Base::n, &Base::fields_set_, 0) = 5;
 }
 
@@ -95,9 +105,13 @@ const snakehead::Descriptor Base::descriptor{"Base", nullptr, &Base::gc_type, "_
 // L76: def __init__(self, k: int) -> None:
 void Child::init_(snakehead::Int k)
 {
+    static constexpr snakehead::Function fn_{"__init__", "super_init_skipped_pattern.py", 76};
+    SNK_FRAME(void);
+    SNK_ENTER();
     extra = 2;
     if (k == 1) {
         Base::init_();
+        SNK_CHECK(79);
     }
 }
 
@@ -120,6 +134,7 @@ void Shown::init_()
 {
     static constexpr snakehead::Function fn_{"__init__", "super_init_skipped_pattern.py", 83};
     SNK_FRAME(void);
+    SNK_ENTER();
     ready = true;
     show();
     SNK_CHECK(85);
@@ -128,6 +143,9 @@ void Shown::init_()
 // L87: def show(self) -> None:
 void Shown::show()
 {
+    static constexpr snakehead::Function fn_{"show", "super_init_skipped_pattern.py", 87};
+    SNK_FRAME(void);
+    SNK_ENTER();
     snakehead::print("shown");
 }
 
@@ -148,6 +166,7 @@ void Later::init_()
 {
     static constexpr snakehead::Function fn_{"__init__", "super_init_skipped_pattern.py", 92};
     SNK_FRAME(void);
+    SNK_ENTER();
     Shown::init_();
     SNK_CHECK(93);
     snakehead::set_field(this, &Later::late, &Later::fields_set_, 0) = 3;
@@ -156,6 +175,9 @@ void Later::init_()
 // L96: def show(self) -> None:
 void Later::show()
 {
+    static constexpr snakehead::Function fn_{"show", "super_init_skipped_pattern.py", 96};
+    SNK_FRAME(void);
+    SNK_ENTER();
     Later* __snk_subject_97_8 = this;
     if (snakehead::field_is_set(__snk_subject_97_8, &Later::fields_set_, 0)) {
         snakehead::Int v = snakehead::get_field(__snk_subject_97_8, &Later::late,
@@ -185,6 +207,9 @@ const snakehead::Descriptor Later::descriptor{"Later", &Shown::descriptor, &Late
 // L33: def first(v: Say | int) -> str:
 snakehead::str first(std::variant<Say*, snakehead::Int> v)
 {
+    static constexpr snakehead::Function fn_{"first", "super_init_skipped_pattern.py", 33};
+    SNK_FRAME(snakehead::str);
+    SNK_ENTER();
     if (v.index() == 0 && snakehead::field_is_set(*std::get_if<0>(&v), &Say::fields_set_, 0)) {
         snakehead::Int m = snakehead::get_field(*std::get_if<0>(&v), &Say::n, &Say::fields_set_, 0,
                                                 "n");
@@ -199,6 +224,9 @@ snakehead::str first(std::variant<Say*, snakehead::Int> v)
 // L43: def last(v: Say | None) -> str:
 snakehead::str last(Say* v)
 {
+    static constexpr snakehead::Function fn_{"last", "super_init_skipped_pattern.py", 43};
+    SNK_FRAME(snakehead::str);
+    SNK_ENTER();
     if (v == nullptr) {
         return "none";
     } else if (v != nullptr && snakehead::field_is_set(v, &Say::fields_set_, 0)) {
@@ -211,6 +239,9 @@ snakehead::str last(Say* v)
 // L52: def again(v: Say) -> str:
 snakehead::str again(Say* v)
 {
+    static constexpr snakehead::Function fn_{"again", "super_init_skipped_pattern.py", 52};
+    SNK_FRAME(snakehead::str);
+    SNK_ENTER();
     if (snakehead::field_is_set(v, &Say::fields_set_,
                                 0) && snakehead::get_field(v, &Say::n, &Say::fields_set_, 0, "n") == 0) {
         return "zero";
@@ -227,6 +258,7 @@ snakehead::str of_any(snakehead::Any v)
 {
     static constexpr snakehead::Function fn_{"of_any", "super_init_skipped_pattern.py", 62};
     SNK_FRAME(snakehead::str);
+    SNK_ENTER();
     bool __snk_matched_63_4 = false;
     if (snakehead::any_is_object<Say>(v)) {
         Say* __snk_part_object_64_13 = snakehead::unbox_object<Say>(v);
@@ -249,15 +281,23 @@ void main()
 {
     static constexpr snakehead::Function fn_{"main", "super_init_skipped_pattern.py", 106};
     SNK_FRAME(void);
+    SNK_ENTER();
     snakehead::stack<Quiet> quiet_obj;
     snakehead::stack<Child> child_obj;
     snakehead::stack<Later> later_obj;
-    snakehead::list<std::variant<Say*, snakehead::Int>> vs{std::variant<Say*,
-                                                           snakehead::Int>{std::in_place_index<0>, snakehead::init(snakehead::make<Say>(), 1)},
-                                                           std::variant<Say*,
-                                                           snakehead::Int>{std::in_place_index<0>, snakehead::init(snakehead::make<Quiet>(), 2)},
-                                                           std::variant<Say*,
-                                                           snakehead::Int>{std::in_place_index<0>, snakehead::init(snakehead::make<Quiet>(), 0)},
+    // L107: vs: list[Say | int] = [Say(1), Quiet(2), Quiet(0), 7]
+    Say* say_1 = snakehead::init(snakehead::make<Say>(), 1);
+    SNK_CHECK(107);
+    std::variant<Say*, snakehead::Int> tmp_1 = std::variant<Say*, snakehead::Int>{std::in_place_index<0>,
+                                                                                  say_1};
+    Quiet* quiet_1 = snakehead::init(snakehead::make<Quiet>(), 2);
+    SNK_CHECK(107);
+    std::variant<Say*, snakehead::Int> tmp_2 = std::variant<Say*, snakehead::Int>{std::in_place_index<0>,
+                                                                                  quiet_1};
+    Quiet* quiet_2 = snakehead::init(snakehead::make<Quiet>(), 0);
+    SNK_CHECK(107);
+    snakehead::list<std::variant<Say*, snakehead::Int>> vs{tmp_1, tmp_2, std::variant<Say*,
+                                                           snakehead::Int>{std::in_place_index<0>, quiet_2},
                                                            std::variant<Say*,
                                                            snakehead::Int>{std::in_place_index<1>, 7}};
     for (std::variant<Say*, snakehead::Int> v : vs) {
@@ -266,25 +306,38 @@ void main()
         SNK_CHECK(109);
         snakehead::print(first_1);
     }
-    snakehead::list<Say*> ws{snakehead::init(snakehead::make<Say>(), 0),
-                             snakehead::init(snakehead::make<Quiet>(), 3),
-                             snakehead::init(snakehead::make<Quiet>(), 0), nullptr};
+    // L110: ws: list[Say | None] = [Say(0), Quiet(3), Quiet(0), None]
+    Say* say_2 = snakehead::init(snakehead::make<Say>(), 0);
+    SNK_CHECK(110);
+    Quiet* quiet_3 = snakehead::init(snakehead::make<Quiet>(), 3);
+    SNK_CHECK(110);
+    Quiet* quiet_4 = snakehead::init(snakehead::make<Quiet>(), 0);
+    SNK_CHECK(110);
+    snakehead::list<Say*> ws{say_2, quiet_3, quiet_4, nullptr};
     for (Say* w : ws) {
         // L112: print(last(w))
         snakehead::str last_1 = ::super_init_skipped_pattern::last(w);
         SNK_CHECK(112);
         snakehead::print(last_1);
     }
-    for (Say* x : snakehead::list<Say*>{snakehead::init(snakehead::make<Say>(), 0),
-                                        snakehead::init(snakehead::make<Say>(), 5),
-                                        snakehead::init(snakehead::make<Quiet>(), 1),
-                                        snakehead::init(snakehead::make<Quiet>(), 0)}) {
+    // L113: for x in [Say(0), Say(5), Quiet(1), Quiet(0)]:
+    //           print(again(x))
+    Say* say_3 = snakehead::init(snakehead::make<Say>(), 0);
+    SNK_CHECK(113);
+    Say* say_4 = snakehead::init(snakehead::make<Say>(), 5);
+    SNK_CHECK(113);
+    Quiet* quiet_5 = snakehead::init(snakehead::make<Quiet>(), 1);
+    SNK_CHECK(113);
+    Quiet* quiet_6 = snakehead::init(snakehead::make<Quiet>(), 0);
+    SNK_CHECK(113);
+    for (Say* x : snakehead::list<Say*>{say_3, say_4, quiet_5, quiet_6}) {
         // L114: print(again(x))
         snakehead::str again_1 = ::super_init_skipped_pattern::again(x);
         SNK_CHECK(114);
         snakehead::print(again_1);
     }
     Quiet* __snk_subject_115_4 = snakehead::init(quiet_obj.make(), 0);
+    SNK_CHECK(115);
     bool __snk_matched_115_4 = false;
     if (snakehead::field_is_set(__snk_subject_115_4, &Say::fields_set_, 0)) {
         snakehead::Int m = snakehead::get_field(__snk_subject_115_4, &Say::n, &Say::fields_set_, 0,
@@ -302,6 +355,7 @@ void main()
     for (snakehead::Int k_item_1 : snakehead::list<snakehead::Int>{0, 1}) {
         k = k_item_1;
         Base* d = snakehead::init(child_obj.make(), k);
+        SNK_CHECK(121);
         if (snakehead::field_is_set(d, &Base::fields_set_,
                                     0) && snakehead::get_field(d, &Base::n, &Base::fields_set_, 0, "n") == 0) {
             snakehead::print("zero");
@@ -316,8 +370,13 @@ void main()
     SNK_CHECK(129);
     o->show();
     SNK_CHECK(130);
-    snakehead::list<snakehead::Any> anys{snakehead::box(snakehead::init(snakehead::make<Say>(), 1)),
-                                         snakehead::box(snakehead::init(snakehead::make<Quiet>(), 0)),
+    // L131: anys: list[Any] = [Say(1), Quiet(0), 3]
+    Say* say_5 = snakehead::init(snakehead::make<Say>(), 1);
+    SNK_CHECK(131);
+    snakehead::Any tmp_3 = snakehead::box(say_5);
+    Quiet* quiet_7 = snakehead::init(snakehead::make<Quiet>(), 0);
+    SNK_CHECK(131);
+    snakehead::list<snakehead::Any> anys{tmp_3, snakehead::box(quiet_7),
                                          snakehead::box(snakehead::Int(3))};
     for (snakehead::Any y : anys) {
         // L133: print(of_any(y))

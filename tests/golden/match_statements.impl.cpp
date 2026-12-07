@@ -87,6 +87,9 @@ const snakehead::Descriptor Circle::descriptor{"Circle", nullptr, &Circle::gc_ty
 // L35: def __init__(self, w: int, h: int) -> None:
 void Box::init_(snakehead::Int w, snakehead::Int h)
 {
+    static constexpr snakehead::Function fn_{"__init__", "match_statements.py", 35};
+    SNK_FRAME(void);
+    SNK_ENTER();
     this->w = w;
     this->h = h;
 }
@@ -107,6 +110,9 @@ const snakehead::Descriptor Box::descriptor{"Box", nullptr, &Box::gc_type, "__ma
 // L40: def http(status: int) -> str:
 snakehead::str http(snakehead::Int status)
 {
+    static constexpr snakehead::Function fn_{"http", "match_statements.py", 40};
+    SNK_FRAME(snakehead::str);
+    SNK_ENTER();
     bool __snk_matched_41_4 = false;
     if (status == 200) {
         return "OK";
@@ -130,6 +136,9 @@ snakehead::str http(snakehead::Int status)
 // L54: def color_name(c: Color) -> str:
 snakehead::str color_name(Color c)
 {
+    static constexpr snakehead::Function fn_{"color_name", "match_statements.py", 54};
+    SNK_FRAME(snakehead::str);
+    SNK_ENTER();
     if (c == Color::RED) {
         return "red";
     } else if (c == Color::GREEN) {
@@ -142,6 +151,9 @@ snakehead::str color_name(Color c)
 // L64: def warm(c: Color) -> bool:
 bool warm(Color c)
 {
+    static constexpr snakehead::Function fn_{"warm", "match_statements.py", 64};
+    SNK_FRAME(bool);
+    SNK_ENTER();
     if (c == Color::RED || c == Color::GREEN) {
         return true;
     } else {
@@ -152,6 +164,9 @@ bool warm(Color c)
 // L72: def where(p: Point) -> str:
 snakehead::str where(Point* p)
 {
+    static constexpr snakehead::Function fn_{"where", "match_statements.py", 72};
+    SNK_FRAME(snakehead::str);
+    SNK_ENTER();
     bool __snk_matched_73_4 = false;
     if (p->x == 0 && p->y == 0) {
         return "origin";
@@ -186,6 +201,9 @@ snakehead::str where(Point* p)
 // L86: def shape(s: Point | Line | Circle | Box | None) -> str:
 snakehead::str shape(std::variant<Box*, Circle*, Line*, Point*, std::monostate> s)
 {
+    static constexpr snakehead::Function fn_{"shape", "match_statements.py", 86};
+    SNK_FRAME(snakehead::str);
+    SNK_ENTER();
     bool __snk_matched_87_4 = false;
     if (s.index() == 4) {
         return "nothing";
@@ -245,6 +263,9 @@ snakehead::str shape(std::variant<Box*, Circle*, Line*, Point*, std::monostate> 
 // L106: def flag(b: bool) -> str:
 snakehead::str flag(bool b)
 {
+    static constexpr snakehead::Function fn_{"flag", "match_statements.py", 106};
+    SNK_FRAME(snakehead::str);
+    SNK_ENTER();
     if (b) {
         return "yes";
     } else {
@@ -255,6 +276,9 @@ snakehead::str flag(bool b)
 // L114: def value(v: int | str | float | None) -> str:
 snakehead::str value(std::variant<double, snakehead::Int, snakehead::str, std::monostate> v)
 {
+    static constexpr snakehead::Function fn_{"value", "match_statements.py", 114};
+    SNK_FRAME(snakehead::str);
+    SNK_ENTER();
     bool __snk_matched_115_4 = false;
     if (v.index() == 0 && *std::get_if<0>(&v) == 0 || v.index() == 1 && *std::get_if<1>(&v) == 0) {
         return "zero";
@@ -293,6 +317,9 @@ snakehead::str value(std::variant<double, snakehead::Int, snakehead::str, std::m
 // L134: def command(words: list[str]) -> str:
 snakehead::str command(snakehead::list<snakehead::str> words)
 {
+    static constexpr snakehead::Function fn_{"command", "match_statements.py", 134};
+    SNK_FRAME(snakehead::str);
+    SNK_ENTER();
     bool __snk_matched_135_4 = false;
     if (snakehead::len(words) == 0) {
         return "nothing";
@@ -334,6 +361,9 @@ snakehead::str command(snakehead::list<snakehead::str> words)
 // L152: def pair(t: tuple[int, int]) -> str:
 snakehead::str pair(std::pair<snakehead::Int, snakehead::Int> t)
 {
+    static constexpr snakehead::Function fn_{"pair", "match_statements.py", 152};
+    SNK_FRAME(snakehead::str);
+    SNK_ENTER();
     auto [__snk_subject0_153_4, __snk_subject1_153_4] = t;
     bool __snk_matched_153_4 = false;
     if (__snk_subject0_153_4 == 0 && __snk_subject1_153_4 == 0) {
@@ -365,6 +395,9 @@ snakehead::str pair(std::pair<snakehead::Int, snakehead::Int> t)
 // L164: def nested(points: list[Point]) -> str:
 snakehead::str nested(snakehead::list<Point*> points)
 {
+    static constexpr snakehead::Function fn_{"nested", "match_statements.py", 164};
+    SNK_FRAME(snakehead::str);
+    SNK_ENTER();
     bool __snk_matched_165_4 = false;
     if (snakehead::len(points) >= 1) {
         Point* __snk_part_item_166_14 = points[0];
@@ -400,6 +433,9 @@ snakehead::str nested(snakehead::list<Point*> points)
 // L176: def grid(x: int, y: int) -> str:
 snakehead::str grid(snakehead::Int x, snakehead::Int y)
 {
+    static constexpr snakehead::Function fn_{"grid", "match_statements.py", 176};
+    SNK_FRAME(snakehead::str);
+    SNK_ENTER();
     bool __snk_matched_177_4 = false;
     if (x == 0 && y == 0) {
         return "corner";
@@ -424,6 +460,9 @@ snakehead::str grid(snakehead::Int x, snakehead::Int y)
 // L190: def settings(d: dict[str, int]) -> str:
 snakehead::str settings(snakehead::dict<snakehead::str, snakehead::Int> d)
 {
+    static constexpr snakehead::Function fn_{"settings", "match_statements.py", 190};
+    SNK_FRAME(snakehead::str);
+    SNK_ENTER();
     snakehead::Int w;
     if (d.contains("width") && d.contains("height")) {
         w = d["width"];
@@ -449,6 +488,9 @@ snakehead::str settings(snakehead::dict<snakehead::str, snakehead::Int> d)
 // L202: def maybe(n: int | None) -> int:
 snakehead::Int maybe(std::variant<snakehead::Int, std::monostate> n)
 {
+    static constexpr snakehead::Function fn_{"maybe", "match_statements.py", 202};
+    SNK_FRAME(snakehead::Int);
+    SNK_ENTER();
     if (n.index() == 1) {
         return -1;
     } else {
@@ -461,6 +503,9 @@ snakehead::Int maybe(std::variant<snakehead::Int, std::monostate> n)
 snakehead::list<snakehead::str> rows(snakehead::list<std::pair<snakehead::str,
                                      snakehead::Int>> table)
 {
+    static constexpr snakehead::Function fn_{"rows", "match_statements.py", 210};
+    SNK_FRAME(snakehead::list<snakehead::str>);
+    SNK_ENTER();
     snakehead::list<snakehead::str> out_;
     for (auto [__snk_subject0_213_8, __snk_subject1_213_8] : table) {
         bool __snk_matched_213_8 = false;
@@ -491,63 +536,62 @@ void main()
 {
     static constexpr snakehead::Function fn_{"main", "match_statements.py", 224};
     SNK_FRAME(void);
+    SNK_ENTER();
     for (snakehead::Int s : snakehead::list<snakehead::Int>{200, 301, 302, 404, 503, 418}) {
-        snakehead::print(s, ::match_statements::http(s));
+        // L226: print(s, http(s))
+        snakehead::str http_1 = ::match_statements::http(s);
+        SNK_CHECK(226);
+        snakehead::print(s, http_1);
     }
     for (Color c : enum_members_(Color{})) {
-        snakehead::print(::match_statements::color_name(c), ::match_statements::warm(c));
+        // L228: print(color_name(c), warm(c))
+        snakehead::str color_name_1 = ::match_statements::color_name(c);
+        SNK_CHECK(228);
+        bool warm_1 = ::match_statements::warm(c);
+        SNK_CHECK(228);
+        snakehead::print(color_name_1, warm_1);
     }
     for (Point* p : snakehead::list<Point*>{snakehead::init(snakehead::make<Point>(), 0, 0),
                                             snakehead::init(snakehead::make<Point>(), 0, 5),
                                             snakehead::init(snakehead::make<Point>(), 3, 0),
                                             snakehead::init(snakehead::make<Point>(), 4, 4),
                                             snakehead::init(snakehead::make<Point>(), 1, 2)}) {
-        snakehead::print(::match_statements::where(p));
+        // L230: print(where(p))
+        snakehead::str where_1 = ::match_statements::where(p);
+        SNK_CHECK(230);
+        snakehead::print(where_1);
     }
-    snakehead::list<std::variant<Box*, Circle*, Line*, Point*, std::monostate>> shapes{std::variant<Box*,
-                                                                                       Circle*,
-                                                                                       Line*,
-                                                                                       Point*,
-                                                                                       std::monostate>{std::in_place_index<4>},
-                                                                                       std::variant<Box*,
-                                                                                       Circle*,
-                                                                                       Line*,
-                                                                                       Point*,
-                                                                                       std::monostate>{std::in_place_index<3>, snakehead::init(snakehead::make<Point>(), 1, 2)},
-                                                                                       std::variant<Box*,
-                                                                                       Circle*,
-                                                                                       Line*,
-                                                                                       Point*,
-                                                                                       std::monostate>{std::in_place_index<2>, snakehead::init(snakehead::make<Line>(), snakehead::init(snakehead::make<Point>(), 0, 0), snakehead::init(snakehead::make<Point>(), 3, 4))},
-                                                                                       std::variant<Box*,
-                                                                                       Circle*,
-                                                                                       Line*,
-                                                                                       Point*,
-                                                                                       std::monostate>{std::in_place_index<2>, snakehead::init(snakehead::make<Line>(), snakehead::init(snakehead::make<Point>(), 2, 1), snakehead::init(snakehead::make<Point>(), 2, 9))},
-                                                                                       std::variant<Box*,
-                                                                                       Circle*,
-                                                                                       Line*,
-                                                                                       Point*,
-                                                                                       std::monostate>{std::in_place_index<2>, snakehead::init(snakehead::make<Line>(), snakehead::init(snakehead::make<Point>(), 1, 1), snakehead::init(snakehead::make<Point>(), 2, 2))},
-                                                                                       std::variant<Box*,
-                                                                                       Circle*,
-                                                                                       Line*,
-                                                                                       Point*,
-                                                                                       std::monostate>{std::in_place_index<1>, snakehead::init(snakehead::make<Circle>(), snakehead::init(snakehead::make<Point>(), 1, 1), 7.5)},
-                                                                                       std::variant<Box*,
-                                                                                       Circle*,
-                                                                                       Line*,
-                                                                                       Point*,
-                                                                                       std::monostate>{std::in_place_index<1>, snakehead::init(snakehead::make<Circle>(), snakehead::init(snakehead::make<Point>(), 0, 0), 1.0)},
-                                                                                       std::variant<Box*,
-                                                                                       Circle*,
-                                                                                       Line*,
-                                                                                       Point*,
-                                                                                       std::monostate>{std::in_place_index<0>, snakehead::init(snakehead::make<Box>(), 3, 4)}};
+    // L231: shapes: list[Point | Line | Circle | Box | None] = [
+    //           None, Point(1, 2), Line(Point(0, 0), Point(3, 4)), Line(Point(2, 1), Point(2, 9)),
+    //           Line(Point(1, 1), Point(2, 2)), Circle(Point(1, 1), 7.5), Circle(Point(0, 0), 1.0), Box(3, 4)]
+    std::variant<Box*, Circle*, Line*, Point*, std::monostate> tmp_1 = std::variant<Box*, Circle*, Line*, Point*, std::monostate>{std::in_place_index<3>,
+                                                                                                                                  snakehead::init(snakehead::make<Point>(), 1, 2)};
+    std::variant<Box*, Circle*, Line*, Point*, std::monostate> tmp_2 = std::variant<Box*, Circle*, Line*, Point*, std::monostate>{std::in_place_index<2>,
+                                                                                                                                  snakehead::init(snakehead::make<Line>(), snakehead::init(snakehead::make<Point>(), 0, 0), snakehead::init(snakehead::make<Point>(), 3, 4))};
+    std::variant<Box*, Circle*, Line*, Point*, std::monostate> tmp_3 = std::variant<Box*, Circle*, Line*, Point*, std::monostate>{std::in_place_index<2>,
+                                                                                                                                  snakehead::init(snakehead::make<Line>(), snakehead::init(snakehead::make<Point>(), 2, 1), snakehead::init(snakehead::make<Point>(), 2, 9))};
+    std::variant<Box*, Circle*, Line*, Point*, std::monostate> tmp_4 = std::variant<Box*, Circle*, Line*, Point*, std::monostate>{std::in_place_index<2>,
+                                                                                                                                  snakehead::init(snakehead::make<Line>(), snakehead::init(snakehead::make<Point>(), 1, 1), snakehead::init(snakehead::make<Point>(), 2, 2))};
+    std::variant<Box*, Circle*, Line*, Point*, std::monostate> tmp_5 = std::variant<Box*, Circle*, Line*, Point*, std::monostate>{std::in_place_index<1>,
+                                                                                                                                  snakehead::init(snakehead::make<Circle>(), snakehead::init(snakehead::make<Point>(), 1, 1), 7.5)};
+    std::variant<Box*, Circle*, Line*, Point*, std::monostate> tmp_6 = std::variant<Box*, Circle*, Line*, Point*, std::monostate>{std::in_place_index<1>,
+                                                                                                                                  snakehead::init(snakehead::make<Circle>(), snakehead::init(snakehead::make<Point>(), 0, 0), 1.0)};
+    Box* box_1 = snakehead::init(snakehead::make<Box>(), 3, 4);
+    SNK_CHECK(233);
+    snakehead::list<std::variant<Box*, Circle*, Line*, Point*, std::monostate>> shapes{std::variant<Box*, Circle*, Line*, Point*, std::monostate>{std::in_place_index<4>}, tmp_1, tmp_2, tmp_3, tmp_4, tmp_5, tmp_6, std::variant<Box*, Circle*, Line*, Point*, std::monostate>{std::in_place_index<0>,
+            box_1}};
     for (std::variant<Box*, Circle*, Line*, Point*, std::monostate> sh : shapes) {
-        snakehead::print(::match_statements::shape(sh));
+        // L235: print(shape(sh))
+        snakehead::str shape_1 = ::match_statements::shape(sh);
+        SNK_CHECK(235);
+        snakehead::print(shape_1);
     }
-    snakehead::print(::match_statements::flag(true), ::match_statements::flag(false));
+    // L236: print(flag(True), flag(False))
+    snakehead::str flag_1 = ::match_statements::flag(true);
+    SNK_CHECK(236);
+    snakehead::str flag_2 = ::match_statements::flag(false);
+    SNK_CHECK(236);
+    snakehead::print(flag_1, flag_2);
     snakehead::list<std::variant<double, snakehead::Int, snakehead::str, std::monostate>> values{std::variant<double,
                                                                                                  snakehead::Int,
                                                                                                  snakehead::str,
@@ -589,7 +633,10 @@ void main()
                                                                                                  snakehead::str,
                                                                                                  std::monostate>{std::in_place_index<0>, 0.0}};
     for (std::variant<double, snakehead::Int, snakehead::str, std::monostate> v : values) {
-        snakehead::print(::match_statements::value(v));
+        // L239: print(value(v))
+        snakehead::str value_1 = ::match_statements::value(v);
+        SNK_CHECK(239);
+        snakehead::print(value_1);
     }
     snakehead::list<snakehead::list<snakehead::str>> commands{snakehead::list<snakehead::str>(),
                                                               snakehead::list<snakehead::str>{"go", "north"},
@@ -608,7 +655,10 @@ void main()
     }
     for (std::pair<snakehead::Int, snakehead::Int> t : snakehead::list<std::pair<snakehead::Int,
          snakehead::Int>>{std::pair<snakehead::Int, snakehead::Int>{0, 0}, std::pair<snakehead::Int, snakehead::Int>{0, 3}, std::pair<snakehead::Int, snakehead::Int>{5, 0}, std::pair<snakehead::Int, snakehead::Int>{-5, 0}, std::pair<snakehead::Int, snakehead::Int>{2, 3}}) {
-        snakehead::print(::match_statements::pair(t));
+        // L245: print(pair(t))
+        snakehead::str pair_1 = ::match_statements::pair(t);
+        SNK_CHECK(245);
+        snakehead::print(pair_1);
     }
     // L246: print(nested([Point(0, 0), Point(1, 1), Point(2, 2)]))
     snakehead::str nested_1 = ::match_statements::nested(snakehead::list<Point*>{snakehead::init(snakehead::make<Point>(), 0, 0),
@@ -633,7 +683,10 @@ void main()
     snakehead::print(nested_4);
     for (auto [x, y] : snakehead::list<std::pair<snakehead::Int,
          snakehead::Int>>{std::pair<snakehead::Int, snakehead::Int>{0, 0}, std::pair<snakehead::Int, snakehead::Int>{0, 2}, std::pair<snakehead::Int, snakehead::Int>{2, 0}, std::pair<snakehead::Int, snakehead::Int>{3, 3}, std::pair<snakehead::Int, snakehead::Int>{1, 2}}) {
-        snakehead::print(::match_statements::grid(x, y));
+        // L251: print(grid(x, y))
+        snakehead::str grid_1 = ::match_statements::grid(x, y);
+        SNK_CHECK(251);
+        snakehead::print(grid_1);
     }
     // L252: print(settings({"width": 3, "height": 4, "depth": 5}))
     snakehead::str settings_1 = ::match_statements::settings(snakehead::dict<snakehead::str,
@@ -655,10 +708,19 @@ void main()
                                                              snakehead::Int>{{"depth", 1}, {"color", 2}});
     SNK_CHECK(255);
     snakehead::print(settings_4);
-    snakehead::print(::match_statements::maybe(std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>}),
-                     ::match_statements::maybe(std::variant<snakehead::Int, std::monostate>{std::in_place_index<0>, 21}));
-    snakehead::print(::match_statements::rows(snakehead::list<std::pair<snakehead::str,
-                                              snakehead::Int>>{std::pair<snakehead::str, snakehead::Int>{"apples", 0}, std::pair<snakehead::str, snakehead::Int>{"pears", 500}, std::pair<snakehead::str, snakehead::Int>{"plums", 7}}));
+    // L256: print(maybe(None), maybe(21))
+    snakehead::Int maybe_1 = ::match_statements::maybe(std::variant<snakehead::Int,
+                                                       std::monostate>{std::in_place_index<1>});
+    SNK_CHECK(256);
+    snakehead::Int maybe_2 = ::match_statements::maybe(std::variant<snakehead::Int,
+                                                       std::monostate>{std::in_place_index<0>, 21});
+    SNK_CHECK(256);
+    snakehead::print(maybe_1, maybe_2);
+    // L257: print(rows([("apples", 0), ("pears", 500), ("plums", 7)]))
+    snakehead::list<snakehead::str> rows_1 = ::match_statements::rows(snakehead::list<std::pair<snakehead::str,
+                                                                      snakehead::Int>>{std::pair<snakehead::str, snakehead::Int>{"apples", 0}, std::pair<snakehead::str, snakehead::Int>{"pears", 500}, std::pair<snakehead::str, snakehead::Int>{"plums", 7}});
+    SNK_CHECK(257);
+    snakehead::print(rows_1);
 }
 
 }  // namespace match_statements

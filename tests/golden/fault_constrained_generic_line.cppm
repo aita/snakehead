@@ -19,6 +19,7 @@ template <> inline snakehead::Int scaled<snakehead::Int>(snakehead::Int x, snake
 {
     static constexpr snakehead::Function fn_{"scaled", "fault_constrained_generic_line.py", 5};
     SNK_FRAME(snakehead::Int);
+    SNK_ENTER();
     if (limit < 0) {
         // L7: raise ValueError("negative")
         SNK_RAISE(snakehead::exception_with<snakehead::ValueError>(snakehead::box(snakehead::str("negative"))),
@@ -31,6 +32,7 @@ template <> inline double scaled<double>(double x, snakehead::Int limit)
 {
     static constexpr snakehead::Function fn_{"scaled", "fault_constrained_generic_line.py", 5};
     SNK_FRAME(double);
+    SNK_ENTER();
     if (limit < 0) {
         // L7: raise ValueError("negative")
         SNK_RAISE(snakehead::exception_with<snakehead::ValueError>(snakehead::box(snakehead::str("negative"))),

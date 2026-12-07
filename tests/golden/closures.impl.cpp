@@ -41,6 +41,9 @@ const snakehead::Descriptor Item::descriptor{"Item", nullptr, &Item::gc_type, "_
 // L60: def __init__(self, label: str, on_click: Callable[[], None]) -> None:
 void Button::init_(snakehead::str label, snakehead::fn<void()> on_click)
 {
+    static constexpr snakehead::Function fn_{"__init__", "closures.py", 60};
+    SNK_FRAME(void);
+    SNK_ENTER();
     this->label = snakehead::shaded(label);
     this->on_click = snakehead::shaded(on_click);
 }
@@ -48,8 +51,12 @@ void Button::init_(snakehead::str label, snakehead::fn<void()> on_click)
 // L64: def click(self) -> None:
 void Button::click()
 {
+    static constexpr snakehead::Function fn_{"click", "closures.py", 64};
+    SNK_FRAME(void);
+    SNK_ENTER();
     snakehead::print("click", label);
     on_click();
+    SNK_CHECK(66);
 }
 
 void Button::trace_fields(snakehead::Tracer& t) const
@@ -91,6 +98,9 @@ void show_closure_87_8::trace_fields(snakehead::Tracer& t) const
 // L70: def __init__(self, step: int) -> None:
 void Counter::init_(snakehead::Int step)
 {
+    static constexpr snakehead::Function fn_{"__init__", "closures.py", 70};
+    SNK_FRAME(void);
+    SNK_ENTER();
     this->step = step;
     total = 0;
 }
@@ -98,21 +108,31 @@ void Counter::init_(snakehead::Int step)
 // L74: def adder(self) -> Callable[[int], int]:
 snakehead::fn<snakehead::Int(snakehead::Int)> Counter::adder()
 {
+    static constexpr snakehead::Function fn_{"adder", "closures.py", 74};
+    SNK_FRAME(snakehead::fn<snakehead::Int(snakehead::Int)>);
+    SNK_ENTER();
     return lambda_closure_76_15{this};
 }
 
 // L78: def bump_all(self, xs: list[int]) -> None:
 void Counter::bump_all(snakehead::list<snakehead::Int> xs)
 {
+    static constexpr snakehead::Function fn_{"bump_all", "closures.py", 78};
+    SNK_FRAME(void);
+    SNK_ENTER();
     snakehead::fn<void(snakehead::Int)> bump = bump_closure_79_8{this};
     for (snakehead::Int x : xs) {
         bump(x);
+        SNK_CHECK(82);
     }
 }
 
 // L84: def label(self) -> Callable[[str], str]:
 snakehead::fn<snakehead::str(snakehead::str)> Counter::label()
 {
+    static constexpr snakehead::Function fn_{"label", "closures.py", 84};
+    SNK_FRAME(snakehead::fn<snakehead::str(snakehead::str)>);
+    SNK_ENTER();
     snakehead::str prefix = "#";
     snakehead::fn<snakehead::str(snakehead::str)> show = show_closure_87_8{this, prefix};
     return show;
@@ -134,31 +154,49 @@ const snakehead::Descriptor Counter::descriptor{"Counter", nullptr, &Counter::gc
 // L76: lambda x:
 snakehead::Int lambda_closure_76_15::operator()(snakehead::Int x)
 {
+    static constexpr snakehead::Function fn_{"<lambda>", "closures.py", 76};
+    SNK_FRAME(snakehead::Int);
+    SNK_ENTER();
     return x * self_->step + self_->total;
 }
 
 // L79: def bump(x: int) -> None:
 void bump_closure_79_8::operator()(snakehead::Int x)
 {
+    static constexpr snakehead::Function fn_{"bump", "closures.py", 79};
+    SNK_FRAME(void);
+    SNK_ENTER();
     self_->total += x * self_->step;
 }
 
 // L88: lambda:
 snakehead::str lambda_closure_88_39::operator()()
 {
+    static constexpr snakehead::Function fn_{"<lambda>", "closures.py", 88};
+    SNK_FRAME(snakehead::str);
+    SNK_ENTER();
     return prefix + name + "=" + snakehead::to_str(self_->total);
 }
 
 // L87: def show(name: str) -> str:
 snakehead::str show_closure_87_8::operator()(snakehead::str name)
 {
+    static constexpr snakehead::Function fn_{"show", "closures.py", 87};
+    SNK_FRAME(snakehead::str);
+    SNK_ENTER();
     snakehead::fn<snakehead::str()> inner = lambda_closure_88_39{self_, name, prefix};
-    return inner();
+    // L89: return inner()
+    snakehead::str result_1 = inner();
+    SNK_CHECK(89);
+    return result_1;
 }
 
 // L16: def double(x: int) -> int:
 snakehead::Int double_(snakehead::Int x)
 {
+    static constexpr snakehead::Function fn_{"double", "closures.py", 16};
+    SNK_FRAME(snakehead::Int);
+    SNK_ENTER();
     return x * 2;
 }
 
@@ -168,6 +206,7 @@ snakehead::list<snakehead::Int> apply_all(snakehead::list<snakehead::fn<snakehea
 {
     static constexpr snakehead::Function fn_{"apply_all", "closures.py", 20};
     SNK_FRAME(snakehead::list<snakehead::Int>);
+    SNK_ENTER();
     snakehead::list<snakehead::Int> out_;
     for (snakehead::fn<snakehead::Int(snakehead::Int)> f : fs) {
         // L23: out.append(f(x))
@@ -180,6 +219,9 @@ snakehead::list<snakehead::Int> apply_all(snakehead::list<snakehead::fn<snakehea
 
 snakehead::Int add_closure_28_4::operator()(snakehead::Int x)
 {
+    static constexpr snakehead::Function fn_{"add", "closures.py", 28};
+    SNK_FRAME(snakehead::Int);
+    SNK_ENTER();
     return x + n;
 }
 
@@ -191,12 +233,18 @@ void add_closure_28_4::trace_fields(snakehead::Tracer& t) const
 // L27: def make_adder(n: int) -> Callable[[int], int]:
 snakehead::fn<snakehead::Int(snakehead::Int)> make_adder(snakehead::Int n)
 {
+    static constexpr snakehead::Function fn_{"make_adder", "closures.py", 27};
+    SNK_FRAME(snakehead::fn<snakehead::Int(snakehead::Int)>);
+    SNK_ENTER();
     snakehead::fn<snakehead::Int(snakehead::Int)> add = add_closure_28_4{n};
     return add;
 }
 
 double lambda_closure_34_11::operator()(double v)
 {
+    static constexpr snakehead::Function fn_{"<lambda>", "closures.py", 34};
+    SNK_FRAME(double);
+    SNK_ENTER();
     return v * k;
 }
 
@@ -208,6 +256,9 @@ void lambda_closure_34_11::trace_fields(snakehead::Tracer& t) const
 // L33: def make_scaler(k: float) -> Callable[[float], float]:
 snakehead::fn<double(double)> make_scaler(double k)
 {
+    static constexpr snakehead::Function fn_{"make_scaler", "closures.py", 33};
+    SNK_FRAME(snakehead::fn<double(double)>);
+    SNK_ENTER();
     return lambda_closure_34_11{k};
 }
 
@@ -215,6 +266,7 @@ snakehead::Int lambda_closure_38_11::operator()(snakehead::Int x)
 {
     static constexpr snakehead::Function fn_{"<lambda>", "closures.py", 38};
     SNK_FRAME(snakehead::Int);
+    SNK_ENTER();
     // L38: g(f(x))
     snakehead::Int result_1 = f(x);
     SNK_CHECK(38);
@@ -233,15 +285,25 @@ void lambda_closure_38_11::trace_fields(snakehead::Tracer& t) const
 snakehead::fn<snakehead::Int(snakehead::Int)> compose(snakehead::fn<snakehead::Int(snakehead::Int)> f,
                                                       snakehead::fn<snakehead::Int(snakehead::Int)> g)
 {
+    static constexpr snakehead::Function fn_{"compose", "closures.py", 37};
+    SNK_FRAME(snakehead::fn<snakehead::Int(snakehead::Int)>);
+    SNK_ENTER();
     return lambda_closure_38_11{g, f};
 }
 
 // L41: def count_if(items: list[Item], test: Callable[[Item], bool]) -> int:
 snakehead::Int count_if(snakehead::list<Item*> items, snakehead::fn<bool(Item*)> test)
 {
+    static constexpr snakehead::Function fn_{"count_if", "closures.py", 41};
+    SNK_FRAME(snakehead::Int);
+    SNK_ENTER();
     snakehead::Int n = 0;
     for (Item* it : items) {
-        if (test(it)) {
+        // L44: if test(it):
+        //          n += 1
+        bool result_1 = test(it);
+        SNK_CHECK(44);
+        if (result_1) {
             n += 1;
         }
     }
@@ -250,6 +312,9 @@ snakehead::Int count_if(snakehead::list<Item*> items, snakehead::fn<bool(Item*)>
 
 snakehead::str inner_closure_53_8::operator()(snakehead::Int j)
 {
+    static constexpr snakehead::Function fn_{"inner", "closures.py", 53};
+    SNK_FRAME(snakehead::str);
+    SNK_ENTER();
     return prefix + sep + snakehead::to_str(j);
 }
 
@@ -263,6 +328,7 @@ snakehead::str text_closure_52_4::operator()(snakehead::Int i)
 {
     static constexpr snakehead::Function fn_{"text", "closures.py", 52};
     SNK_FRAME(snakehead::str);
+    SNK_ENTER();
     snakehead::fn<snakehead::str(snakehead::Int)> inner = inner_closure_53_8{sep, prefix};
     // L55: return inner(i * 10)
     snakehead::str result_1 = inner(i * 10);
@@ -279,6 +345,9 @@ void text_closure_52_4::trace_fields(snakehead::Tracer& t) const
 // L49: def make_counter_text(prefix: str) -> Callable[[int], str]:
 snakehead::fn<snakehead::str(snakehead::Int)> make_counter_text(snakehead::str prefix)
 {
+    static constexpr snakehead::Function fn_{"make_counter_text", "closures.py", 49};
+    SNK_FRAME(snakehead::fn<snakehead::str(snakehead::Int)>);
+    SNK_ENTER();
     snakehead::str sep = ": ";
     snakehead::fn<snakehead::str(snakehead::Int)> text = text_closure_52_4{sep, prefix};
     return text;
@@ -287,11 +356,17 @@ snakehead::fn<snakehead::str(snakehead::Int)> make_counter_text(snakehead::str p
 // L93: def say_hello() -> None:
 void say_hello()
 {
+    static constexpr snakehead::Function fn_{"say_hello", "closures.py", 93};
+    SNK_FRAME(void);
+    SNK_ENTER();
     snakehead::print("hello");
 }
 
 snakehead::Int lambda_closure_98_11::operator()(snakehead::Int i)
 {
+    static constexpr snakehead::Function fn_{"<lambda>", "closures.py", 98};
+    SNK_FRAME(snakehead::Int);
+    SNK_ENTER();
     return xs[i];
 }
 
@@ -303,11 +378,17 @@ void lambda_closure_98_11::trace_fields(snakehead::Tracer& t) const
 // L97: def pick(xs: list[int]) -> Callable[[int], int]:
 snakehead::fn<snakehead::Int(snakehead::Int)> pick(snakehead::list<snakehead::Int> xs)
 {
+    static constexpr snakehead::Function fn_{"pick", "closures.py", 97};
+    SNK_FRAME(snakehead::fn<snakehead::Int(snakehead::Int)>);
+    SNK_ENTER();
     return lambda_closure_98_11{xs};
 }
 
 snakehead::Int lambda_closure_104_35::operator()(snakehead::Int x)
 {
+    static constexpr snakehead::Function fn_{"<lambda>", "closures.py", 104};
+    SNK_FRAME(snakehead::Int);
+    SNK_ENTER();
     return x - 1;
 }
 
@@ -315,6 +396,9 @@ void lambda_closure_104_35::trace_fields(snakehead::Tracer&) const {}
 
 bool lambda_closure_111_26::operator()(Item* it)
 {
+    static constexpr snakehead::Function fn_{"<lambda>", "closures.py", 111};
+    SNK_FRAME(bool);
+    SNK_ENTER();
     return it->price > limit;
 }
 
@@ -325,6 +409,9 @@ void lambda_closure_111_26::trace_fields(snakehead::Tracer& t) const
 
 bool lambda_closure_111_72::operator()(Item* it)
 {
+    static constexpr snakehead::Function fn_{"<lambda>", "closures.py", 111};
+    SNK_FRAME(bool);
+    SNK_ENTER();
     return snakehead::len(it->name) == 4;
 }
 
@@ -332,6 +419,9 @@ void lambda_closure_111_72::trace_fields(snakehead::Tracer&) const {}
 
 void lambda_closure_117_24::operator()()
 {
+    static constexpr snakehead::Function fn_{"<lambda>", "closures.py", 117};
+    SNK_FRAME(void);
+    SNK_ENTER();
     snakehead::print(greeting);
 }
 
@@ -342,6 +432,9 @@ void lambda_closure_117_24::trace_fields(snakehead::Tracer& t) const
 
 snakehead::Int lambda_closure_119_30::operator()(snakehead::Int x)
 {
+    static constexpr snakehead::Function fn_{"<lambda>", "closures.py", 119};
+    SNK_FRAME(snakehead::Int);
+    SNK_ENTER();
     return x * x;
 }
 
@@ -352,13 +445,17 @@ void main()
 {
     static constexpr snakehead::Function fn_{"main", "closures.py", 101};
     SNK_FRAME(void);
+    SNK_ENTER();
     snakehead::stack<Button> button_obj;
     snakehead::stack<Button> button_obj_1;
     snakehead::fn<snakehead::Int(snakehead::Int)> add5 = ::closures::make_adder(5);
+    SNK_CHECK(102);
     // L103: print(add5(1), make_adder(-2)(10))
     snakehead::Int result_1 = add5(snakehead::Int(1));
     SNK_CHECK(103);
-    snakehead::Int result_2 = ::closures::make_adder(-2)(snakehead::Int(10));
+    snakehead::fn<snakehead::Int(snakehead::Int)> make_adder_1 = ::closures::make_adder(-2);
+    SNK_CHECK(103);
+    snakehead::Int result_2 = make_adder_1(snakehead::Int(10));
     SNK_CHECK(103);
     snakehead::print(result_1, result_2);
     // L104: print(apply_all([double, add5, lambda x: x - 1], 7))
@@ -369,60 +466,82 @@ void main()
     SNK_CHECK(104);
     snakehead::print(apply_all_1);
     snakehead::fn<double(double)> half = ::closures::make_scaler(0.5);
-    snakehead::print(half(3.0));
+    SNK_CHECK(105);
+    // L106: print(half(3.0))
+    double result_3 = half(3.0);
+    SNK_CHECK(106);
+    snakehead::print(result_3);
     snakehead::fn<snakehead::Int(snakehead::Int)> both = ::closures::compose(::closures::double_,
                                                                              add5);
+    SNK_CHECK(107);
     // L108: print(both(4), compose(add5, double)(4))
-    snakehead::Int result_3 = both(snakehead::Int(4));
+    snakehead::Int result_4 = both(snakehead::Int(4));
     SNK_CHECK(108);
-    snakehead::Int result_4 = ::closures::compose(add5, ::closures::double_)(snakehead::Int(4));
+    snakehead::fn<snakehead::Int(snakehead::Int)> compose_1 = ::closures::compose(add5,
+                                                                                  ::closures::double_);
     SNK_CHECK(108);
-    snakehead::print(result_3, result_4);
+    snakehead::Int result_5 = compose_1(snakehead::Int(4));
+    SNK_CHECK(108);
+    snakehead::print(result_4, result_5);
     snakehead::list<Item*> items{snakehead::init(snakehead::make<Item>(), "apple", 120),
                                  snakehead::init(snakehead::make<Item>(), "pear", 80),
                                  snakehead::init(snakehead::make<Item>(), "fig", 300)};
     snakehead::Int limit = 100;
     // L111: print(count_if(items, lambda it: it.price > limit), count_if(items, lambda it: len(it.name) == 4))
     snakehead::Int count_if_1 = ::closures::count_if(items, lambda_closure_111_26{limit});
+    SNK_CHECK(111);
     snakehead::Int count_if_2 = ::closures::count_if(items, lambda_closure_111_72{});
+    SNK_CHECK(111);
     snakehead::print(count_if_1, count_if_2);
     snakehead::fn<snakehead::str(snakehead::Int)> t = ::closures::make_counter_text("row");
+    SNK_CHECK(112);
     // L113: print(t(3))
-    snakehead::str result_5 = t(snakehead::Int(3));
+    snakehead::str result_6 = t(snakehead::Int(3));
     SNK_CHECK(113);
-    snakehead::print(result_5);
+    snakehead::print(result_6);
     Button* b = snakehead::init(button_obj.make(), "ok", ::closures::say_hello);
+    SNK_CHECK(114);
     b->click();
+    SNK_CHECK(115);
     snakehead::str greeting = "bye";
     Button* b2 = snakehead::init(button_obj_1.make(), "quit", lambda_closure_117_24{greeting});
+    SNK_CHECK(117);
     b2->click();
+    SNK_CHECK(118);
     snakehead::fn<snakehead::Int(snakehead::Int)> f = lambda_closure_119_30{};
     // L120: print(f(9))
-    snakehead::Int result_6 = f(snakehead::Int(9));
+    snakehead::Int result_7 = f(snakehead::Int(9));
     SNK_CHECK(120);
-    snakehead::print(result_6);
-    Counter* c = snakehead::init(snakehead::make<Counter>(), 3);
-    snakehead::fn<snakehead::Int(snakehead::Int)> add = c->adder();
-    // L123: print(add(2))
-    snakehead::Int result_7 = add(snakehead::Int(2));
-    SNK_CHECK(123);
     snakehead::print(result_7);
+    Counter* c = snakehead::init(snakehead::make<Counter>(), 3);
+    SNK_CHECK(121);
+    snakehead::fn<snakehead::Int(snakehead::Int)> add = c->adder();
+    SNK_CHECK(122);
+    // L123: print(add(2))
+    snakehead::Int result_8 = add(snakehead::Int(2));
+    SNK_CHECK(123);
+    snakehead::print(result_8);
     c->bump_all(snakehead::list<snakehead::Int>{1, 2});
+    SNK_CHECK(124);
     // L125: print(c.total, add(2), c.label()("n"))
     snakehead::Int tmp_3 = c->total;
-    snakehead::Int result_8 = add(snakehead::Int(2));
+    snakehead::Int result_9 = add(snakehead::Int(2));
     SNK_CHECK(125);
-    snakehead::str tmp_4 = c->label()("n");
-    snakehead::print(tmp_3, result_8, tmp_4);
+    snakehead::fn<snakehead::str(snakehead::str)> label_1 = c->label();
+    SNK_CHECK(125);
+    snakehead::str result_10 = label_1("n");
+    SNK_CHECK(125);
+    snakehead::print(tmp_3, result_9, result_10);
     snakehead::fn<snakehead::Int(snakehead::Int)> get = ::closures::pick(snakehead::list<snakehead::Int>{1,
                                                                                                          2,
                                                                                                          3});
+    SNK_CHECK(126);
     // L127: print(get(0), get(len(sys.argv) + 5))
-    snakehead::Int result_9 = get(snakehead::Int(0));
+    snakehead::Int result_11 = get(snakehead::Int(0));
     SNK_CHECK(127);
-    snakehead::Int result_10 = get(snakehead::len(snakehead::sys::argv) + 5);
+    snakehead::Int result_12 = get(snakehead::len(snakehead::sys::argv) + 5);
     SNK_CHECK(127);
-    snakehead::print(result_9, result_10);
+    snakehead::print(result_11, result_12);
 }
 
 }  // namespace closures

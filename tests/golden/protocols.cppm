@@ -219,6 +219,7 @@ template <Shape_protocol Shape_s> snakehead::str describe(Shape_s s)
 {
     static constexpr snakehead::Function fn_{"describe", "protocols.py", 76};
     SNK_FRAME(snakehead::str);
+    SNK_ENTER();
     // L77: return s.name + " " + str(s.area())
     snakehead::str tmp_1 = s->name + " ";
     double area_1 = s->area();
@@ -230,13 +231,20 @@ template <Shape_protocol Shape_s> snakehead::str describe(Shape_s s)
 // L80: def label(n: Named) -> str:
 template <Named_protocol Named_n> snakehead::str label(Named_n n)
 {
+    static constexpr snakehead::Function fn_{"label", "protocols.py", 80};
+    SNK_FRAME(snakehead::str);
+    SNK_ENTER();
     return "<" + n->name + ">";
 }
 
 // L84: def grow(s: Shape) -> Shape:
 template <Shape_protocol Shape_s> Shape* grow(Shape_s s)
 {
+    static constexpr snakehead::Function fn_{"grow", "protocols.py", 84};
+    SNK_FRAME(Shape*);
+    SNK_ENTER();
     s->scale(2.0);
+    SNK_CHECK(85);
     s->name = snakehead::shaded(s->name.upper());
     return snakehead::make<Shape_of<Shape_s>>(s);
 }
@@ -248,6 +256,8 @@ double total(snakehead::list<Shape*> shapes);
 template <Shape_protocol Shape_s> double safe_area(Shape_s s)
 {
     static constexpr snakehead::Function fn_{"safe_area", "protocols.py", 97};
+    SNK_FRAME(double);
+    SNK_ENTER();
     double result = 0.0;
     snakehead::try_(
         [&] {
@@ -260,7 +270,7 @@ template <Shape_protocol Shape_s> double safe_area(Shape_s s)
         snakehead::except<TooBig>([&](TooBig*) {
             result = -1.0;
         }));
-    snakehead::onward_if_raised();
+    SNK_PASS
     return result;
 }
 

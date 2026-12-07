@@ -1,14 +1,14 @@
 snakehead-sourcemap 1
 file global_set_by_call.cppm global_set_by_call.py
 file global_set_by_call.impl.cpp global_set_by_call.py
-17 6 def setx() -> None:
-19 8 X = 5
-24 11 def show() -> None:
-26 12 print("X is", X)
-31 20 def main() -> None:
-33 21 show()
-37 15 setx()
-40 16 show()
-41 17 X: int = 1
-46 15 setx()
-60 20 def main() -> None:
+21 6 def setx() -> None:
+26 8 X = 5
+31 11 def show() -> None:
+36 12 print("X is", X)
+41 20 def main() -> None:
+46 21 show()
+51 15 setx()
+58 16 show()
+60 17 X: int = 1
+65 15 setx()
+79 20 def main() -> None:

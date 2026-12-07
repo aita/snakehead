@@ -183,8 +183,13 @@ let rec frame_lambdas ~lib (b : C.stmt list) : C.stmt list =
    macros do not cross a module boundary (in the global module fragment; the header form's header). *)
 let uses_tests = ref false
 
-let with_frame ?(hidden = false) (m : module_) ~name ~line ~ret (body : C.stmt list) =
-  if not (any_test body) then body
+(* [enter]: the function counts its depth (Semantic.Effects.counts_func), so it has a frame and
+   SNK_ENTER() under it, tests or none. [onward]: one the runtime calls without a test after it
+   until Q1 (runtime_called below): an exception pending where it returns goes on as a fault
+   (snakehead::runtime_called, declared before SNK_ENTER so that the entry's RecursionError goes
+   on too). *)
+let with_frame ?(hidden = false) ?(enter = false) ?(onward = false) (m : module_) ~name ~line ~ret (body : C.stmt list) =
+  if not (enter || any_test body) then body
   else
     let () = uses_tests := true in
     (* a function the compiler made ($start, which runs the initialisation and main) has no
@@ -194,16 +199,21 @@ let with_frame ?(hidden = false) (m : module_) ~name ~line ~ret (body : C.stmt l
     let fn = if lib then []
       else [ C.s (C.Decl ("static constexpr snakehead::Function", "fn_",
                           C.Brace [ C.Id (c_string name); C.Id (c_string m.file); C.Id (string_of_int line) ])) ] in
-    fn @ (if direct_test body then [ frame_line ~lib ret ] else []) @ body
+    let onward = if onward then [ C.s (C.Decl ("snakehead::runtime_called", "snk_onward_", C.NoInit)) ] else [] in
+    let enter = if enter then [ C.s (C.ExprS (C.Call (C.Id "SNK_ENTER", []))) ] else [] in
+    fn @ (if enter <> [] || direct_test body then [ frame_line ~lib ret ] else []) @ onward @ enter @ body
+
+(* The methods the runtime calls by their C++ names without a test after them, until Q1:
+   __eq__ and __hash__ (dict keys, set elements, == of containers), the text methods (print,
+   str(), f-strings), __lt__, and a value struct's operators (the same list as the rule that they
+   raise no user exception, Effects.realtime_and_rules). *)
+let runtime_called (me : meth) =
+  List.mem me.mname [ "__eq__"; "__hash__"; "__lt__"; "__repr__"; "__str__"; "__format__"; "__add__"; "__sub__"; "__mul__"; "__truediv__" ]
 
 let assigned_params (ps : param list) (body : stmt list) =
   List.filter_map (fun p -> if An.assigns_var body p.pvar then Some p.pvar.vid else None) ps
 
 (* -- functions -------------------------------------------------------------------- *)
-
-(* The first statement of a function on a recursive cycle: it counts the depth and
-   fails with RecursionError past the limit (specification 4.3). *)
-let depth_guard fx = C.s (C.Decl ("snakehead::recursion_guard", fresh_plain fx "depth", C.NoInit))
 
 (* `template <class T, class U> ` before a generic function *)
 let template_head (tps : Syntax.Ast.type_param list) =
@@ -223,8 +233,7 @@ let lower_func (m : module_) src (f : func) : C.decl =
   let body = finish_body fx (lblock fx top_sx f.body) in
   let name, line = if !Lctx.init_of <> None then ("<module>", 1) else (f.name, f.floc_.line) in
   let hidden = !Lctx.init_of = None && Semantic.Names.is_hidden f.name in
-  let body = with_frame ~hidden m ~name ~line ~ret:(cty f.fsig.ret) body in
-  let body = if Semantic.Effects.is_recursive_func f then depth_guard fx :: body else body in
+  let body = with_frame ~hidden ~enter:(Semantic.Effects.counts_func f) m ~name ~line ~ret:(cty f.fsig.ret) body in
   C.DFunc { comment = header_comment src ~decorators:(Option.to_list f.realtime) f.floc_ @ doc_comment f.fdoc; ret = cty f.fsig.ret;
             name = func_decl_cpp f; params = param_decls ~by_value:(assigned_params f.fsig.params f.body) f.fsig.params;
             qual = ""; inits = [];
@@ -234,8 +243,6 @@ let lower_func (m : module_) src (f : func) : C.decl =
    the function template declared, then an explicit specialisation for each combination with its
    own body, so that calls (which name their type arguments) are as for any generic function. *)
 let lower_mono (m : module_) src (f : func) : C.decl list =
-  (* the recursion analysis saw the function itself, whose instances call it *)
-  let depth_guard_of body = C.s (C.Decl ("snakehead::recursion_guard", "recursion_depth_", C.NoInit)) :: body in
   let decl = match lower_func m src { f with body = [] } with
     | C.DFunc d -> C.DText (d.prefix ^ Cppgen.Emit.signature { d with body = [] } ^ ";")
     | d -> d in
@@ -243,8 +250,7 @@ let lower_mono (m : module_) src (f : func) : C.decl list =
       g.raises <- f.raises; g.fails <- f.fails; g.unsafe <- f.unsafe;
       match lower_func m src g with
       | C.DFunc d ->
-        let body = if Semantic.Effects.is_recursive_func f && not (Semantic.Effects.is_recursive_func g) then depth_guard_of d.body else d.body in
-        C.DFunc { d with comment = []; body; name = func_decl_cpp f ^ "<" ^ String.concat ", " (List.map cty tys) ^ ">"; prefix = "template <> inline " }
+        C.DFunc { d with comment = []; name = func_decl_cpp f ^ "<" ^ String.concat ", " (List.map cty tys) ^ ">"; prefix = "template <> inline " }
       | d -> d) f.mono in
   decl :: List.concat_map (fun d -> [ C.DBlank; d ]) specs
 
@@ -271,7 +277,7 @@ let lower_closure ?(out_of_line = false) (m : module_) src (f : func) : C.decl *
   (* in a method: self is the field self_ *)
   let fx = if f.captures_self <> None then { fx with self_via = Some "self_" } else fx in
   let body = finish_body fx (lblock fx top_sx f.body) in
-  let body = with_frame m ~name:(if f.name = "lambda" then "<lambda>" else f.name) ~line:f.floc_.line ~ret:(cty f.fsig.ret) body in
+  let body = with_frame ~enter:(Semantic.Effects.counts_func f) m ~name:(if f.name = "lambda" then "<lambda>" else f.name) ~line:f.floc_.line ~ret:(cty f.fsig.ret) body in
   let name = closure_struct f in
   (* in a generic function: a template of its type parameters *)
   let struct_name = template_prefix f ^ name in
@@ -374,12 +380,17 @@ let lower_generator ?(deferred = false) (m : module_) src (f : func) : C.decl li
                qual = ""; inits = List.map (fun (p : param) -> (p.pvar.cname_, C.Id p.pvar.cname_)) f.fsig.params;
                body = []; fsrc = None; prefix = (if List.length f.fsig.params = 1 then "explicit " else "") } in
   (* a generator is finished while it runs: an error leaves it so, and close() then does
-     nothing; a generator on a cycle of calls counts its depth (its next() calls the inner
-     one's) *)
+     nothing; each resumption counts its depth (SPEC.md 4.3), by snakehead::resume(), not
+     SNK_ENTER: close() and throw() resume it with an exception pending. Past the limit it
+     is finished, as CPython's (a later next() is StopIteration), RecursionError pending *)
   (* where next() resumes: hidden, as a local of the generator (a member) may be named resume *)
   let resume = hidden_cpp "resume" in
   let start =
-    (if Semantic.Effects.is_recursive_func f then [ depth_guard fx ] else [])
+    (if Semantic.Effects.counts_func f then
+       [ C.s (C.If (C.Un ("!", C.Call (C.Id "snakehead::resume", [])),
+                    [ C.s (C.ExprS (C.Bin ("=", C.Id "state", C.Id "-1"))); C.s (C.Return (Some (C.Id "false"))) ], []));
+         C.s (C.Decl ("snakehead::activation", "depth_", C.NoInit)) ]
+     else [])
     @ [ C.s (C.Decl ("const int", resume, C.Eq (C.Id "state")));
         C.s (C.ExprS (C.Bin ("=", C.Id "state", C.Id "-1"))) ] in
   let next = { C.comment = [ "The next value into `out`, or false when the generator is finished.";
@@ -451,7 +462,6 @@ let lower_method ?(out_of_line = false) (m : module_) src (c : cls) (me : meth) 
   let fx = make_fctx m src ~ret:me.msig.ret ~self_cls:(Some c) ~params:me.msig.params ~body:me.mbody ~gen:None ~is_exit in
   in_init := me.mname = "__init__";
   let body = Fun.protect ~finally:(fun () -> in_init := false) (fun () -> finish_body fx (lblock fx top_sx me.mbody)) in
-  let body = if Semantic.Effects.is_recursive_meth me then depth_guard fx :: body else body in
   let used = collect_vars [] me.mbody in
   let is_used (p : param) = List.exists (fun (v : var) -> v.vid = p.pvar.vid) used in
   let params, ret =
@@ -468,7 +478,7 @@ let lower_method ?(out_of_line = false) (m : module_) src (c : cls) (me : meth) 
     else param_decls ~by_value:(assigned_params me.msig.params me.mbody) ~defaults:false me.msig.params in
   let body =
     if is_exit && me.msig.ret = TNone then body @ [ C.s (C.Return (Some (C.Id "false"))) ] else body in
-  let body = with_frame m ~name:me.mname ~line:me.mloc.line ~ret body in
+  let body = with_frame ~enter:(Semantic.Effects.counts_meth me) ~onward:(runtime_called me) m ~name:me.mname ~line:me.mloc.line ~ret body in
   let f = { C.comment = header_comment src ~decorators:(Option.to_list me.mrealtime) me.mloc @ doc_comment me.mdoc; ret; name = method_cpp_name me;
              params; qual = (if c.value then " const" else if overrides_host c me then " override" else ""); inits = []; body;
              fsrc = Some (def_id m me.mloc);
@@ -590,7 +600,8 @@ let dc_init_method (c : cls) =
     params = dc_params c; qual = ""; inits = []; body = order @ List.concat_map set (chain_members c) @ post_init_call c; fsrc = None; prefix = "" }
 
 (* A method a dataclass generates, on a cycle of the recursion test (a dataclass nested through
-   its fields, item 1): it counts its depth, as a function on a cycle does (depth_guard). *)
+   its fields, item 1): it counts its depth (a fault past the limit, as runtime code; the
+   program's functions count theirs with SNK_ENTER). *)
 let generated_guard (c : cls) name body =
   if Semantic.Effects.is_recursive_generated c name
   then C.s (C.Decl ("snakehead::recursion_guard", "recursion_depth_", C.NoInit)) :: body

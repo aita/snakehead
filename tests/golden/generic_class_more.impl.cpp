@@ -10,6 +10,7 @@
 module;
 
 #include <utility>
+#include "snakehead/check.hpp"
 
 module generic_class_more;
 
@@ -83,6 +84,9 @@ const snakehead::Descriptor Branch::descriptor{"Branch", nullptr, &Branch::gc_ty
 // L33: def __init__(self) -> None:
 void Holder::init_()
 {
+    static constexpr snakehead::Function fn_{"__init__", "generic_class_more.py", 33};
+    SNK_FRAME(void);
+    SNK_ENTER();
     n = 1;
 }
 
@@ -101,6 +105,9 @@ const snakehead::Descriptor Holder::descriptor{"Holder", nullptr, &Holder::gc_ty
 // L64: def main() -> None:
 void main()
 {
+    static constexpr snakehead::Function fn_{"main", "generic_class_more.py", 64};
+    SNK_FRAME(void);
+    SNK_ENTER();
     snakehead::stack<Pair<snakehead::Int, snakehead::str>> pair_obj;
     snakehead::stack<Pair<snakehead::Int, snakehead::str>> pair_obj_1;
     snakehead::stack<Pair<snakehead::Int, snakehead::str>> pair_obj_2;
@@ -132,20 +139,34 @@ void main()
     snakehead::print(br,
                      br->eq_(snakehead::init(branch_obj_1.make(), "top", snakehead::list<Leaf*>{snakehead::init(snakehead::make<Leaf>(), "l1"), snakehead::init(snakehead::make<Leaf>(), "l2")})));
     Holder* h = snakehead::init(snakehead::make<Holder>());
+    SNK_CHECK(76);
     // L77: print(h.apply(3), h.apply("s"), h.maker(2.5)(), h.counted([1, 2, 3]), h.counted(["a"]))
     snakehead::Int apply_1 = h->apply<snakehead::Int>(3);
+    SNK_CHECK(77);
     snakehead::str apply_2 = h->apply<snakehead::str>("s");
-    snakehead::list<double> tmp_1 = h->maker<double>(2.5)();
+    SNK_CHECK(77);
+    snakehead::fn<snakehead::list<double>()> maker_1 = h->maker<double>(2.5);
+    SNK_CHECK(77);
+    snakehead::list<double> result_1 = maker_1();
+    SNK_CHECK(77);
     snakehead::Int counted_1 = h->counted<snakehead::Int>(snakehead::list<snakehead::Int>{1, 2, 3});
+    SNK_CHECK(77);
     snakehead::Int counted_2 = h->counted<snakehead::str>(snakehead::list<snakehead::str>{"a"});
-    snakehead::print(apply_1, apply_2, tmp_1, counted_1, counted_2);
+    SNK_CHECK(77);
+    snakehead::print(apply_1, apply_2, result_1, counted_1, counted_2);
     Box<snakehead::str>* b = snakehead::init(snakehead::make<Box<snakehead::str>>(), "x");
+    SNK_CHECK(78);
     snakehead::fn<snakehead::str()> g = b->getter();
+    SNK_CHECK(79);
     b->item = snakehead::shaded("y");
     // L81: print(g(), b.pair_with(3)())
-    snakehead::str tmp_2 = g();
-    std::pair<snakehead::str, snakehead::Int> tmp_3 = b->pair_with<snakehead::Int>(3)();
-    snakehead::print(tmp_2, tmp_3);
+    snakehead::str result_2 = g();
+    SNK_CHECK(81);
+    snakehead::fn<std::pair<snakehead::str, snakehead::Int>()> pair_with_1 = b->pair_with<snakehead::Int>(3);
+    SNK_CHECK(81);
+    std::pair<snakehead::str, snakehead::Int> result_3 = pair_with_1();
+    SNK_CHECK(81);
+    snakehead::print(result_2, result_3);
 }
 
 }  // namespace generic_class_more

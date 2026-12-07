@@ -9,51 +9,51 @@ file objects.cppm objects.py
 144 62 class Vec:
 file objects.impl.cpp objects.py
 24 10 def __init__(self, name: str, sides: int) -> None:
-26 11 self.name = name
-27 12 self.sides = sides
-31 14 def describe(self) -> str:
-33 15 return self.name + " with " + str(self.sides) + " sides"
-50 19 def __init__(self, size: float) -> None:
-52 20 super().__init__("square", 4)
-53 21 self.size = size
-57 23 def area(self) -> float:
-59 24 return self.size * self.size
-g 77
-83 28 def __init__(self, size: float, label: str) -> None:
-85 29 super().__init__(size)
-86 30 self.label = label
-90 32 def __str__(self) -> str:
-92 33 return "<" + self.label + ">"
-96 35 def __repr__(self) -> str:
-98 36 return "Labelled(" + repr(self.label) + ")"
-g 125
-g 131
-g 137
-g 164
-g 171
-178 51 def __str__(self) -> str:
-180 52 return f"{self.a.x},{self.a.y}->{self.b.x},{self.b.y}"
-g 205
-g 211
-g 230
-g 236
-251 67 def main() -> None:
-261 68 s = Square(3.0)
-262 69 print(s.describe(), s.area())
-263 70 lab = Labelled(2.0, "box")
-264 71 print(lab.describe(), lab.area(), lab, str(lab), repr(lab), f"[{lab}] {lab!r}", [lab])
-268 72 p, q = Point(1, 2), Point(1, 2)
-270 73 print(p == q, p != q, p == Point(2, 1), p)
-272 74 seg = Segment(p, Point(3, 4))
-274 75 other = Segment(Point(1, 2), Point(3, 4))
-277 76 print(seg == other, seg != Segment(p, p), seg, repr(seg), [seg])
-280 77 nan_seg = Segment(p, q, float("nan"))
-284 78 print(nan_seg == nan_seg, nan_seg == Segment(p, q, float("nan")))
-288 79 t = (1, "a", 2.5)
-291 80 pair = ("x", Point(0, 0))
-293 81 print(t, pair, (7,), [(1, 2), (3, 4)], repr(t), str(pair))
-298 82 v = Vec(0.5, -1.0)
-299 83 print(v, [v], Vec(1.0, 2.0) == Vec(1.0, 2.0), v == Vec(0.5, 1.0))
-301 84 print(Team([p, Point(5, 6)], (9, "z")))
-304 85 xs = [1]
-305 86 print(xs[len(sys.argv) + 1])
+29 11 self.name = name
+30 12 self.sides = sides
+34 14 def describe(self) -> str:
+39 15 return self.name + " with " + str(self.sides) + " sides"
+56 19 def __init__(self, size: float) -> None:
+61 20 super().__init__("square", 4)
+63 21 self.size = size
+67 23 def area(self) -> float:
+72 24 return self.size * self.size
+g 90
+96 28 def __init__(self, size: float, label: str) -> None:
+101 29 super().__init__(size)
+103 30 self.label = label
+107 32 def __str__(self) -> str:
+113 33 return "<" + self.label + ">"
+117 35 def __repr__(self) -> str:
+123 36 return "Labelled(" + repr(self.label) + ")"
+g 150
+g 156
+g 162
+g 189
+g 196
+203 51 def __str__(self) -> str:
+209 52 return f"{self.a.x},{self.a.y}->{self.b.x},{self.b.y}"
+g 234
+g 240
+g 259
+g 265
+280 67 def main() -> None:
+291 68 s = Square(3.0)
+294 69 print(s.describe(), s.area())
+299 70 lab = Labelled(2.0, "box")
+302 71 print(lab.describe(), lab.area(), lab, str(lab), repr(lab), f"[{lab}] {lab!r}", [lab])
+313 72 p, q = Point(1, 2), Point(1, 2)
+315 73 print(p == q, p != q, p == Point(2, 1), p)
+317 74 seg = Segment(p, Point(3, 4))
+319 75 other = Segment(Point(1, 2), Point(3, 4))
+323 76 print(seg == other, seg != Segment(p, p), seg, repr(seg), [seg])
+329 77 nan_seg = Segment(p, q, float("nan"))
+333 78 print(nan_seg == nan_seg, nan_seg == Segment(p, q, float("nan")))
+337 79 t = (1, "a", 2.5)
+340 80 pair = ("x", Point(0, 0))
+342 81 print(t, pair, (7,), [(1, 2), (3, 4)], repr(t), str(pair))
+347 82 v = Vec(0.5, -1.0)
+348 83 print(v, [v], Vec(1.0, 2.0) == Vec(1.0, 2.0), v == Vec(0.5, 1.0))
+350 84 print(Team([p, Point(5, 6)], (9, "z")))
+353 85 xs = [1]
+354 86 print(xs[len(sys.argv) + 1])

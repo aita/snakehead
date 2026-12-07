@@ -21,12 +21,18 @@ namespace closure_shared_targets {
 // L60: def __init__(self, label: str) -> None:
 void Box::init_(snakehead::str label)
 {
+    static constexpr snakehead::Function fn_{"__init__", "closure_shared_targets.py", 60};
+    SNK_FRAME(void);
+    SNK_ENTER();
     this->label = snakehead::shaded(label);
 }
 
 // L63: def __enter__(self) -> "Box":
 Box* Box::enter_()
 {
+    static constexpr snakehead::Function fn_{"__enter__", "closure_shared_targets.py", 63};
+    SNK_FRAME(Box*);
+    SNK_ENTER();
     snakehead::print("enter", label);
     return this;
 }
@@ -34,6 +40,9 @@ Box* Box::enter_()
 // L67: def __exit__(self, exc_type: type[BaseException] | None, exc: BaseException | None, tb: TracebackType | None) -> None:
 bool Box::exit_(snakehead::BaseException*)
 {
+    static constexpr snakehead::Function fn_{"__exit__", "closure_shared_targets.py", 67};
+    SNK_FRAME(bool);
+    SNK_ENTER();
     snakehead::print("exit", label);
     return false;
 }
@@ -53,6 +62,9 @@ const snakehead::Descriptor Box::descriptor{"Box", nullptr, &Box::gc_type, "__ma
 // L81: def __init__(self, code: int) -> None:
 void Oops::init_(snakehead::Int code)
 {
+    static constexpr snakehead::Function fn_{"__init__", "closure_shared_targets.py", 81};
+    SNK_FRAME(void);
+    SNK_ENTER();
     this->code = code;
 }
 
@@ -73,6 +85,9 @@ const snakehead::Descriptor Oops::descriptor{"Oops", &snakehead::Exception::desc
 
 snakehead::Int lambda_closure_11_19::operator()()
 {
+    static constexpr snakehead::Function fn_{"<lambda>", "closure_shared_targets.py", 11};
+    SNK_FRAME(snakehead::Int);
+    SNK_ENTER();
     return i->value * 10;
 }
 
@@ -84,6 +99,9 @@ void lambda_closure_11_19::trace_fields(snakehead::Tracer& t) const
 // L8: def loop_lambdas() -> list[Callable[[], int]]:
 snakehead::list<snakehead::fn<snakehead::Int()>> loop_lambdas()
 {
+    static constexpr snakehead::Function fn_{"loop_lambdas", "closure_shared_targets.py", 8};
+    SNK_FRAME(snakehead::list<snakehead::fn<snakehead::Int()>>);
+    SNK_ENTER();
     snakehead::Cell<snakehead::Int>* i = snakehead::make<snakehead::Cell<snakehead::Int>>();
     snakehead::list<snakehead::fn<snakehead::Int()>> out_;
     for (std::int64_t i_value = 0; i_value < 3; i_value++) {
@@ -95,6 +113,9 @@ snakehead::list<snakehead::fn<snakehead::Int()>> loop_lambdas()
 
 snakehead::str lambda_closure_18_19::operator()()
 {
+    static constexpr snakehead::Function fn_{"<lambda>", "closure_shared_targets.py", 18};
+    SNK_FRAME(snakehead::str);
+    SNK_ENTER();
     return w->value.upper();
 }
 
@@ -106,6 +127,9 @@ void lambda_closure_18_19::trace_fields(snakehead::Tracer& t) const
 // L15: def loop_over_list(words: list[str]) -> list[Callable[[], str]]:
 snakehead::list<snakehead::fn<snakehead::str()>> loop_over_list(snakehead::list<snakehead::str> words)
 {
+    static constexpr snakehead::Function fn_{"loop_over_list", "closure_shared_targets.py", 15};
+    SNK_FRAME(snakehead::list<snakehead::fn<snakehead::str()>>);
+    SNK_ENTER();
     snakehead::Cell<snakehead::str>* w = snakehead::make<snakehead::Cell<snakehead::str>>();
     snakehead::list<snakehead::fn<snakehead::str()>> out_;
     for (snakehead::str w_value : words) {
@@ -117,6 +141,9 @@ snakehead::list<snakehead::fn<snakehead::str()>> loop_over_list(snakehead::list<
 
 snakehead::str lambda_closure_23_30::operator()()
 {
+    static constexpr snakehead::Function fn_{"<lambda>", "closure_shared_targets.py", 23};
+    SNK_FRAME(snakehead::str);
+    SNK_ENTER();
     return "none";
 }
 
@@ -124,6 +151,9 @@ void lambda_closure_23_30::trace_fields(snakehead::Tracer&) const {}
 
 snakehead::str lambda_closure_25_15::operator()()
 {
+    static constexpr snakehead::Function fn_{"<lambda>", "closure_shared_targets.py", 25};
+    SNK_FRAME(snakehead::str);
+    SNK_ENTER();
     return snakehead::format(name->value, "=", n->value);
 }
 
@@ -137,6 +167,9 @@ void lambda_closure_25_15::trace_fields(snakehead::Tracer& t) const
 snakehead::fn<snakehead::str()> loop_pairs(snakehead::list<std::pair<snakehead::str,
                                            snakehead::Int>> pairs)
 {
+    static constexpr snakehead::Function fn_{"loop_pairs", "closure_shared_targets.py", 22};
+    SNK_FRAME(snakehead::fn<snakehead::str()>);
+    SNK_ENTER();
     snakehead::Cell<snakehead::str>* name = snakehead::make<snakehead::Cell<snakehead::str>>();
     snakehead::Cell<snakehead::Int>* n = snakehead::make<snakehead::Cell<snakehead::Int>>();
     snakehead::fn<snakehead::str()> last = lambda_closure_23_30{};
@@ -150,6 +183,9 @@ snakehead::fn<snakehead::str()> loop_pairs(snakehead::list<std::pair<snakehead::
 
 snakehead::Int peek_closure_32_8::operator()()
 {
+    static constexpr snakehead::Function fn_{"peek", "closure_shared_targets.py", 32};
+    SNK_FRAME(snakehead::Int);
+    SNK_ENTER();
     return i->value;
 }
 
@@ -161,18 +197,27 @@ void peek_closure_32_8::trace_fields(snakehead::Tracer& t) const
 // L29: def seen_while_looping() -> list[int]:
 snakehead::list<snakehead::Int> seen_while_looping()
 {
+    static constexpr snakehead::Function fn_{"seen_while_looping", "closure_shared_targets.py", 29};
+    SNK_FRAME(snakehead::list<snakehead::Int>);
+    SNK_ENTER();
     snakehead::Cell<snakehead::Int>* i = snakehead::make<snakehead::Cell<snakehead::Int>>();
     snakehead::list<snakehead::Int> got;
     for (std::int64_t i_value = 0; i_value < 4; i_value++) {
         i->value = i_value;
         snakehead::fn<snakehead::Int()> peek = peek_closure_32_8{i};
-        got.append(peek());
+        // L34: got.append(peek())
+        snakehead::Int result_1 = peek();
+        SNK_CHECK(34);
+        got.append(result_1);
     }
     return got;
 }
 
 snakehead::Int bump_closure_39_4::operator()()
 {
+    static constexpr snakehead::Function fn_{"bump", "closure_shared_targets.py", 39};
+    SNK_FRAME(snakehead::Int);
+    SNK_ENTER();
     n->value += 1;
     return n->value;
 }
@@ -185,6 +230,9 @@ void bump_closure_39_4::trace_fields(snakehead::Tracer& t) const
 // L38: def counter(n: int) -> Callable[[], int]:
 snakehead::fn<snakehead::Int()> counter(snakehead::Int n_arg)
 {
+    static constexpr snakehead::Function fn_{"counter", "closure_shared_targets.py", 38};
+    SNK_FRAME(snakehead::fn<snakehead::Int()>);
+    SNK_ENTER();
     snakehead::Cell<snakehead::Int>* n = snakehead::make<snakehead::Cell<snakehead::Int>>();
     n->value = n_arg;
     snakehead::fn<snakehead::Int()> bump = bump_closure_39_4{n};
@@ -193,6 +241,9 @@ snakehead::fn<snakehead::Int()> counter(snakehead::Int n_arg)
 
 snakehead::Int lambda_closure_47_29::operator()()
 {
+    static constexpr snakehead::Function fn_{"<lambda>", "closure_shared_targets.py", 47};
+    SNK_FRAME(snakehead::Int);
+    SNK_ENTER();
     return n->value * 2;
 }
 
@@ -204,6 +255,9 @@ void lambda_closure_47_29::trace_fields(snakehead::Tracer& t) const
 // L46: def rebound_parameter(n: int) -> Callable[[], int]:
 snakehead::fn<snakehead::Int()> rebound_parameter(snakehead::Int n_arg)
 {
+    static constexpr snakehead::Function fn_{"rebound_parameter", "closure_shared_targets.py", 46};
+    SNK_FRAME(snakehead::fn<snakehead::Int()>);
+    SNK_ENTER();
     snakehead::Cell<snakehead::Int>* n = snakehead::make<snakehead::Cell<snakehead::Int>>();
     n->value = n_arg;
     snakehead::fn<snakehead::Int()> get = lambda_closure_47_29{n};
@@ -213,6 +267,9 @@ snakehead::fn<snakehead::Int()> rebound_parameter(snakehead::Int n_arg)
 
 snakehead::Int lambda_closure_54_29::operator()()
 {
+    static constexpr snakehead::Function fn_{"<lambda>", "closure_shared_targets.py", 54};
+    SNK_FRAME(snakehead::Int);
+    SNK_ENTER();
     return a->value + b->value;
 }
 
@@ -225,6 +282,9 @@ void lambda_closure_54_29::trace_fields(snakehead::Tracer& t) const
 // L52: def unpacked() -> Callable[[], int]:
 snakehead::fn<snakehead::Int()> unpacked()
 {
+    static constexpr snakehead::Function fn_{"unpacked", "closure_shared_targets.py", 52};
+    SNK_FRAME(snakehead::fn<snakehead::Int()>);
+    SNK_ENTER();
     snakehead::Cell<snakehead::Int>* a = snakehead::make<snakehead::Cell<snakehead::Int>>();
     snakehead::Cell<snakehead::Int>* b = snakehead::make<snakehead::Cell<snakehead::Int>>();
     auto [a_value, b_value] = std::pair<snakehead::Int, snakehead::Int>{1, 2};
@@ -242,6 +302,9 @@ snakehead::fn<snakehead::Int()> unpacked()
 
 snakehead::str lambda_closure_73_29::operator()()
 {
+    static constexpr snakehead::Function fn_{"<lambda>", "closure_shared_targets.py", 73};
+    SNK_FRAME(snakehead::str);
+    SNK_ENTER();
     return "none";
 }
 
@@ -249,6 +312,9 @@ void lambda_closure_73_29::trace_fields(snakehead::Tracer&) const {}
 
 snakehead::str lambda_closure_76_18::operator()()
 {
+    static constexpr snakehead::Function fn_{"<lambda>", "closure_shared_targets.py", 76};
+    SNK_FRAME(snakehead::str);
+    SNK_ENTER();
     return b->value->label;
 }
 
@@ -260,14 +326,21 @@ void lambda_closure_76_18::trace_fields(snakehead::Tracer& t) const
 // L72: def with_targets() -> Callable[[], str]:
 snakehead::fn<snakehead::str()> with_targets()
 {
+    static constexpr snakehead::Function fn_{"with_targets", "closure_shared_targets.py", 72};
+    SNK_FRAME(snakehead::fn<snakehead::str()>);
+    SNK_ENTER();
     snakehead::Cell<Box*>* b = snakehead::make<snakehead::Cell<Box*>>();
     snakehead::fn<snakehead::str()> get = lambda_closure_73_29{};
     for (snakehead::str label : snakehead::list<snakehead::str>{"a", "b"}) {
-        snakehead::with_(snakehead::init(snakehead::make<Box>(), label), [&](Box* b_value) {
+        // L75: with Box(label) as b:
+        //          get = lambda: b.label
+        Box* box_1 = snakehead::init(snakehead::make<Box>(), label);
+        SNK_CHECK(75);
+        snakehead::with_(snk_fn_, 75, box_1, [&](Box* b_value) {
             b->value = snakehead::shaded(b_value);
             get = lambda_closure_76_18{b};
         });
-        snakehead::onward_if_raised();
+        SNK_PASS
     }
     return get;
 }
@@ -277,12 +350,18 @@ void fail(snakehead::Int code)
 {
     static constexpr snakehead::Function fn_{"fail", "closure_shared_targets.py", 86};
     SNK_FRAME(void);
+    SNK_ENTER();
     // L87: raise Oops(code)
-    SNK_RAISE(snakehead::init(snakehead::make<Oops>(), code), 87);
+    Oops* oops_1 = snakehead::init(snakehead::make<Oops>(), code);
+    SNK_CHECK(87);
+    SNK_RAISE(oops_1, 87);
 }
 
 snakehead::Int lambda_closure_96_38::operator()()
 {
+    static constexpr snakehead::Function fn_{"<lambda>", "closure_shared_targets.py", 96};
+    SNK_FRAME(snakehead::Int);
+    SNK_ENTER();
     return e->value->code;
 }
 
@@ -295,6 +374,8 @@ void lambda_closure_96_38::trace_fields(snakehead::Tracer& t) const
 snakehead::list<snakehead::Int> except_targets()
 {
     static constexpr snakehead::Function fn_{"except_targets", "closure_shared_targets.py", 90};
+    SNK_FRAME(snakehead::list<snakehead::Int>);
+    SNK_ENTER();
     snakehead::Cell<Oops*>* e = snakehead::make<snakehead::Cell<Oops*>>();
     snakehead::list<snakehead::Int> got;
     for (std::int64_t k = 0; k < 2; k++) {
@@ -305,17 +386,24 @@ snakehead::list<snakehead::Int> except_targets()
                 SNK_CHECK(94);
             },
             snakehead::except<Oops>([&](Oops* e_value) {
+                SNK_FRAME(void);
                 e->value = snakehead::shaded(e_value);
                 snakehead::fn<snakehead::Int()> read = lambda_closure_96_38{e};
-                got.append(read());
+                // L97: got.append(read())
+                snakehead::Int result_1 = read();
+                SNK_CHECK(97);
+                got.append(result_1);
             }));
-        snakehead::onward_if_raised();
+        SNK_PASS
     }
     return got;
 }
 
 void add_closure_103_4::operator()(snakehead::Int k)
 {
+    static constexpr snakehead::Function fn_{"add", "closure_shared_targets.py", 103};
+    SNK_FRAME(void);
+    SNK_ENTER();
     total->value += k;
 }
 
@@ -327,11 +415,15 @@ void add_closure_103_4::trace_fields(snakehead::Tracer& t) const
 // L101: def counted() -> int:
 snakehead::Int counted()
 {
+    static constexpr snakehead::Function fn_{"counted", "closure_shared_targets.py", 101};
+    SNK_FRAME(snakehead::Int);
+    SNK_ENTER();
     snakehead::Cell<snakehead::Int>* total = snakehead::make<snakehead::Cell<snakehead::Int>>();
     total->value = 0;
     snakehead::fn<void(snakehead::Int)> add = add_closure_103_4{total};
     for (std::int64_t j = 0; j < 5; j++) {
         add(snakehead::Int(j));
+        SNK_CHECK(107);
         if (j == 3) {
             break;
         }
@@ -342,34 +434,82 @@ snakehead::Int counted()
 // L113: def main() -> None:
 void main()
 {
+    static constexpr snakehead::Function fn_{"main", "closure_shared_targets.py", 113};
+    SNK_FRAME(void);
+    SNK_ENTER();
     // L114: print([f() for f in loop_lambdas()])
     snakehead::list<snakehead::Int> __snk_comp_114_10;
-    for (snakehead::fn<snakehead::Int()> __snk_v_f_114_10 : ::closure_shared_targets::loop_lambdas()) {
-        __snk_comp_114_10.append(__snk_v_f_114_10());
+    // L114: [f() for f in loop_lambdas()])
+    snakehead::list<snakehead::fn<snakehead::Int()>> loop_lambdas_1 = ::closure_shared_targets::loop_lambdas();
+    SNK_CHECK(114);
+    for (snakehead::fn<snakehead::Int()> __snk_v_f_114_10 : loop_lambdas_1) {
+        // L114: [f() for f in loop_lambdas()])
+        snakehead::Int result_1 = __snk_v_f_114_10();
+        SNK_CHECK(114);
+        __snk_comp_114_10.append(result_1);
     }
     snakehead::print(__snk_comp_114_10);
     // L115: print([f() for f in loop_over_list(["x", "y", "z"])])
     snakehead::list<snakehead::str> __snk_comp_115_10;
-    for (snakehead::fn<snakehead::str()> __snk_v_f_115_10 : ::closure_shared_targets::loop_over_list(snakehead::list<snakehead::str>{"x",
-                                                                                                                                     "y",
-                                                                                                                                     "z"})) {
-        __snk_comp_115_10.append(__snk_v_f_115_10());
+    // L115: [f() for f in loop_over_list(["x", "y", "z"])])
+    snakehead::list<snakehead::fn<snakehead::str()>> loop_over_list_1 = ::closure_shared_targets::loop_over_list(snakehead::list<snakehead::str>{"x",
+                                                                                                                                                 "y",
+                                                                                                                                                 "z"});
+    SNK_CHECK(115);
+    for (snakehead::fn<snakehead::str()> __snk_v_f_115_10 : loop_over_list_1) {
+        // L115: [f() for f in loop_over_list(["x", "y", "z"])])
+        snakehead::str result_2 = __snk_v_f_115_10();
+        SNK_CHECK(115);
+        __snk_comp_115_10.append(result_2);
     }
     snakehead::print(__snk_comp_115_10);
-    snakehead::print(::closure_shared_targets::loop_pairs(snakehead::list<std::pair<snakehead::str,
-                                                          snakehead::Int>>{std::pair<snakehead::str, snakehead::Int>{"a", 1}, std::pair<snakehead::str, snakehead::Int>{"b", 2}})());
-    snakehead::print(::closure_shared_targets::seen_while_looping());
+    // L116: print(loop_pairs([("a", 1), ("b", 2)])())
+    snakehead::fn<snakehead::str()> loop_pairs_1 = ::closure_shared_targets::loop_pairs(snakehead::list<std::pair<snakehead::str,
+                                                                                        snakehead::Int>>{std::pair<snakehead::str, snakehead::Int>{"a", 1}, std::pair<snakehead::str, snakehead::Int>{"b", 2}});
+    SNK_CHECK(116);
+    snakehead::str result_3 = loop_pairs_1();
+    SNK_CHECK(116);
+    snakehead::print(result_3);
+    // L117: print(seen_while_looping())
+    snakehead::list<snakehead::Int> seen_while_looping_1 = ::closure_shared_targets::seen_while_looping();
+    SNK_CHECK(117);
+    snakehead::print(seen_while_looping_1);
     snakehead::fn<snakehead::Int()> c = ::closure_shared_targets::counter(5);
+    SNK_CHECK(118);
     c();
+    SNK_CHECK(119);
     // L120: print(c(), c())
-    snakehead::Int tmp_1 = c();
-    snakehead::Int tmp_2 = c();
-    snakehead::print(tmp_1, tmp_2);
-    snakehead::print(::closure_shared_targets::rebound_parameter(1)());
-    snakehead::print(::closure_shared_targets::unpacked()());
-    snakehead::print(::closure_shared_targets::with_targets()());
-    snakehead::print(::closure_shared_targets::except_targets());
-    snakehead::print(::closure_shared_targets::counted());
+    snakehead::Int result_4 = c();
+    SNK_CHECK(120);
+    snakehead::Int result_5 = c();
+    SNK_CHECK(120);
+    snakehead::print(result_4, result_5);
+    // L121: print(rebound_parameter(1)())
+    snakehead::fn<snakehead::Int()> rebound_parameter_1 = ::closure_shared_targets::rebound_parameter(1);
+    SNK_CHECK(121);
+    snakehead::Int result_6 = rebound_parameter_1();
+    SNK_CHECK(121);
+    snakehead::print(result_6);
+    // L122: print(unpacked()())
+    snakehead::fn<snakehead::Int()> unpacked_1 = ::closure_shared_targets::unpacked();
+    SNK_CHECK(122);
+    snakehead::Int result_7 = unpacked_1();
+    SNK_CHECK(122);
+    snakehead::print(result_7);
+    // L123: print(with_targets()())
+    snakehead::fn<snakehead::str()> with_targets_1 = ::closure_shared_targets::with_targets();
+    SNK_CHECK(123);
+    snakehead::str result_8 = with_targets_1();
+    SNK_CHECK(123);
+    snakehead::print(result_8);
+    // L124: print(except_targets())
+    snakehead::list<snakehead::Int> except_targets_1 = ::closure_shared_targets::except_targets();
+    SNK_CHECK(124);
+    snakehead::print(except_targets_1);
+    // L125: print(counted())
+    snakehead::Int counted_1 = ::closure_shared_targets::counted();
+    SNK_CHECK(125);
+    snakehead::print(counted_1);
 }
 
 }  // namespace closure_shared_targets

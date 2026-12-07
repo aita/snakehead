@@ -234,18 +234,27 @@ struct Later : Shown {
 // L57: def show(n: Named) -> str:
 template <Named_protocol Named_n> snakehead::str show(Named_n n)
 {
+    static constexpr snakehead::Function fn_{"show", "super_init_skipped_protocol.py", 57};
+    SNK_FRAME(snakehead::str);
+    SNK_ENTER();
     return snakehead::proto_get(Named_name_(n), "name");
 }
 
 // L61: def rename(n: Named, to: str) -> None:
 template <Named_protocol Named_n> void rename(Named_n n, snakehead::str to)
 {
+    static constexpr snakehead::Function fn_{"rename", "super_init_skipped_protocol.py", 61};
+    SNK_FRAME(void);
+    SNK_ENTER();
     snakehead::proto_set(Named_name_(n)) = snakehead::shaded(to);
 }
 
 // L65: def both(x: Labelled) -> str:
 template <Labelled_protocol Labelled_x> snakehead::str both(Labelled_x x)
 {
+    static constexpr snakehead::Function fn_{"both", "super_init_skipped_protocol.py", 65};
+    SNK_FRAME(snakehead::str);
+    SNK_ENTER();
     // L66: return x.name + " " + str(x.size)
     snakehead::str tmp_1 = snakehead::proto_get(Labelled_name_(x), "name") + " ";
     return tmp_1 + snakehead::to_str(snakehead::proto_get(Labelled_size_(x), "size"));
@@ -254,6 +263,9 @@ template <Labelled_protocol Labelled_x> snakehead::str both(Labelled_x x)
 // L69: def keep(x: Labelled) -> Named:
 template <Labelled_protocol Labelled_x> Named* keep(Labelled_x x)
 {
+    static constexpr snakehead::Function fn_{"keep", "super_init_skipped_protocol.py", 69};
+    SNK_FRAME(Named*);
+    SNK_ENTER();
     return snakehead::make<Named_of<Labelled_x>>(x);
 }
 

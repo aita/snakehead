@@ -48,6 +48,9 @@ struct Pair : snakehead::Object {
 // L16: def __init__(self, a: T, n: int) -> None:
 template <class T> void Pair<T>::init_(T a, snakehead::Int n)
 {
+    static constexpr snakehead::Function fn_{"__init__", "fault_raise_end_of_if.py", 16};
+    SNK_FRAME(void);
+    SNK_ENTER();
     this->a = snakehead::shaded(a);
     this->n = n;
 }
@@ -57,6 +60,7 @@ template <class T> T Pair<T>::first(snakehead::Int limit)
 {
     static constexpr snakehead::Function fn_{"first", "fault_raise_end_of_if.py", 20};
     SNK_FRAME(T);
+    SNK_ENTER();
     if (n > limit) {
         // L22: raise IndexError("too far")
         SNK_RAISE(snakehead::exception_with<snakehead::IndexError>(snakehead::box(snakehead::str("too far"))),

@@ -7,6 +7,10 @@
 // A module variable a function assigns through `global`, called at the top before the top's own
 // assignment, then read by another function: the read sees the first function's value, as in
 // CPython (the order check counts the call's assignment; the variable's flag is set by it).
+module;
+
+#include "snakehead/check.hpp"
+
 module global_set_by_call;
 
 import snakehead;
@@ -16,6 +20,9 @@ namespace global_set_by_call {
 // L6: def setx() -> None:
 void setx()
 {
+    static constexpr snakehead::Function fn_{"setx", "global_set_by_call.py", 6};
+    SNK_FRAME(void);
+    SNK_ENTER();
     ::global_set_by_call::X = 5;
     ::global_set_by_call::__snk_set_X = true;
 }
@@ -23,6 +30,9 @@ void setx()
 // L11: def show() -> None:
 void show()
 {
+    static constexpr snakehead::Function fn_{"show", "global_set_by_call.py", 11};
+    SNK_FRAME(void);
+    SNK_ENTER();
     snakehead::print("X is",
                      snakehead::module_var(::global_set_by_call::X, ::global_set_by_call::__snk_set_X, snakehead::FaultKind::NameError, "name 'X' is not defined"));
 }
@@ -30,14 +40,23 @@ void show()
 // L20: def main() -> None:
 void main()
 {
+    static constexpr snakehead::Function fn_{"main", "global_set_by_call.py", 20};
+    SNK_FRAME(void);
+    SNK_ENTER();
     ::global_set_by_call::show();
+    SNK_CHECK(21);
 }
 
 // global_set_by_call.py's top, which the initialisation runs.
 void __snk_top()
 {
+    static constexpr snakehead::Function fn_{"<module>", "global_set_by_call.py", 1};
+    SNK_FRAME(void);
+    SNK_ENTER();
     ::global_set_by_call::setx();
+    SNK_CHECK(15);
     ::global_set_by_call::show();
+    SNK_CHECK(16);
     ::global_set_by_call::X = 1;
     ::global_set_by_call::__snk_set_X = true;
 }
@@ -59,8 +78,11 @@ void __snk_init()
 // L20: def main() -> None:
 void __snk_start()
 {
+    SNK_LIB_FRAME(void);
     ::global_set_by_call::__snk_init();
+    SNK_CHECK(20);
     ::global_set_by_call::main();
+    SNK_CHECK(20);
 }
 
 }  // namespace global_set_by_call

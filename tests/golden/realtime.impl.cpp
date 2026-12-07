@@ -21,12 +21,19 @@ namespace realtime {
 // L14: def __add__(self, other: "Vec") -> "Vec":
 Vec Vec::operator+(const Vec& other) const
 {
+    static constexpr snakehead::Function fn_{"__add__", "realtime.py", 14};
+    SNK_FRAME(Vec);
+    snakehead::runtime_called snk_onward_;
+    SNK_ENTER();
     return {x + other.x, y + other.y};
 }
 
 // L17: def scaled(self, k: float) -> "Vec":
 Vec Vec::scaled(double k) const
 {
+    static constexpr snakehead::Function fn_{"scaled", "realtime.py", 17};
+    SNK_FRAME(Vec);
+    SNK_ENTER();
     return {x * k, y * k};
 }
 
@@ -42,6 +49,9 @@ const snakehead::Descriptor Vec::descriptor{"Vec", nullptr, nullptr, "__main__",
 // L22: def __init__(self, pos: Vec, vel: Vec) -> None:
 void Body::init_(const Vec& pos, const Vec& vel)
 {
+    static constexpr snakehead::Function fn_{"__init__", "realtime.py", 22};
+    SNK_FRAME(void);
+    SNK_ENTER();
     this->pos = pos;
     this->vel = vel;
     steps = 0;
@@ -51,7 +61,14 @@ void Body::init_(const Vec& pos, const Vec& vel)
 // L28: def step(self, dt: float) -> None:
 void Body::step(double dt)
 {
-    pos = pos + vel.scaled(dt);
+    static constexpr snakehead::Function fn_{"step", "realtime.py", 28};
+    SNK_FRAME(void);
+    SNK_ENTER();
+    // L29: self.pos = self.pos + self.vel.scaled(dt)
+    Vec tmp_1 = pos;
+    Vec scaled_1 = vel.scaled(dt);
+    SNK_CHECK(29);
+    pos = tmp_1 + scaled_1;
     steps += 1;
 }
 
@@ -73,6 +90,9 @@ const snakehead::Descriptor Body::descriptor{"Body", nullptr, &Body::gc_type, "_
 // L34: def clamp(v: float, lo: float, hi: float) -> float:
 double clamp(double v, double lo, double hi)
 {
+    static constexpr snakehead::Function fn_{"clamp", "realtime.py", 34};
+    SNK_FRAME(double);
+    SNK_ENTER();
     if (v < lo) {
         return lo;
     }
@@ -86,6 +106,9 @@ double clamp(double v, double lo, double hi)
 // L43: def total(xs: list[int], n: int) -> int:
 snakehead::Int total(snakehead::list<snakehead::Int> xs, snakehead::Int n)
 {
+    static constexpr snakehead::Function fn_{"total", "realtime.py", 43};
+    SNK_FRAME(snakehead::Int);
+    SNK_ENTER();
     snakehead::Int s = 0;
     for (std::int64_t i = 0; i < n; i++) {
         s += xs[i];
@@ -97,9 +120,9 @@ snakehead::Int total(snakehead::list<snakehead::Int> xs, snakehead::Int n)
 // L51: def fib(n: int) -> int:
 snakehead::Int fib(snakehead::Int n)
 {
-    snakehead::recursion_guard depth;
     static constexpr snakehead::Function fn_{"fib", "realtime.py", 51};
     SNK_FRAME(snakehead::Int);
+    SNK_ENTER();
     if (n < 2) {
         return n;
     }
@@ -116,6 +139,9 @@ snakehead::Int fib(snakehead::Int n)
 snakehead::Int count_in(snakehead::dict<snakehead::str, snakehead::Int> d,
                         snakehead::list<snakehead::str> keys)
 {
+    static constexpr snakehead::Function fn_{"count_in", "realtime.py", 58};
+    SNK_FRAME(snakehead::Int);
+    SNK_ENTER();
     snakehead::Int found = 0;
     for (snakehead::str k : keys) {
         if (d.contains(k)) {
@@ -130,14 +156,23 @@ void main()
 {
     static constexpr snakehead::Function fn_{"main", "realtime.py", 66};
     SNK_FRAME(void);
+    SNK_ENTER();
     snakehead::stack<Body> body_obj;
     Body* b = snakehead::init(body_obj.make(), Vec{0.0, 0.0}, Vec{1.5, -0.5});
+    SNK_CHECK(67);
     for (std::int64_t _ = 0; _ < 4; _++) {
         b->step(0.25);
+        SNK_CHECK(69);
     }
     snakehead::print(b->pos.x, b->pos.y, b->steps);
-    snakehead::print(::realtime::clamp(3.5, 0.0, 1.0), ::realtime::clamp(-2.0, 0.0, 1.0),
-                     ::realtime::clamp(0.25, 0.0, 1.0));
+    // L71: print(clamp(3.5, 0.0, 1.0), clamp(-2.0, 0.0, 1.0), clamp(0.25, 0.0, 1.0))
+    double clamp_1 = ::realtime::clamp(3.5, 0.0, 1.0);
+    SNK_CHECK(71);
+    double clamp_2 = ::realtime::clamp(-2.0, 0.0, 1.0);
+    SNK_CHECK(71);
+    double clamp_3 = ::realtime::clamp(0.25, 0.0, 1.0);
+    SNK_CHECK(71);
+    snakehead::print(clamp_1, clamp_2, clamp_3);
     // L72: print(fib(20))
     snakehead::Int fib_1 = ::realtime::fib(20);
     SNK_CHECK(72);

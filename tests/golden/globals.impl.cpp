@@ -6,6 +6,10 @@
 //
 // `global` in functions, methods, a generator and a nested function; `from m import x` of a
 // variable m rebinds copies its value at import time, as CPython does (tests/modules/globals).
+module;
+
+#include "snakehead/check.hpp"
+
 module globals;
 
 import snakehead;
@@ -16,19 +20,29 @@ namespace globals {
 // L9: def double() -> None:
 void double_()
 {
+    static constexpr snakehead::Function fn_{"double", "globals.py", 9};
+    SNK_FRAME(void);
+    SNK_ENTER();
     ::globals::LOCAL = ::globals::LOCAL * 2;
 }
 
 // L14: def main() -> None:
 void main()
 {
+    static constexpr snakehead::Function fn_{"main", "globals.py", 14};
+    SNK_FRAME(void);
+    SNK_ENTER();
     snakehead::stack<::score::Board> board_obj;
     ::score::add(3);
+    SNK_CHECK(15);
     ::score::add(4);
+    SNK_CHECK(16);
     ::score::rename("hero");
+    SNK_CHECK(17);
     snakehead::print(::score::SCORE, ::globals::SCORE, ::score::HISTORY, ::globals::HISTORY,
                      ::score::NAME, ::globals::NAME);
     board_obj.make()->reset();
+    SNK_CHECK(19);
     snakehead::print(::score::SCORE, ::score::HISTORY, ::globals::HISTORY);
     // L21: print(list(ticker(3)), score.TICKS, score.counter(), score.TICKS)
     snakehead::list<snakehead::Int> __snk_comp_21_15;
@@ -37,19 +51,26 @@ void main()
     while (ticker_1->next(__snk_elt_21_15)) {
         __snk_comp_21_15.append(__snk_elt_21_15);
     }
-    snakehead::onward_if_raised();
+    SNK_CHECK(21);
     snakehead::Int tmp_1 = ::score::TICKS;
     snakehead::Int counter_1 = ::score::counter();
+    SNK_CHECK(21);
     snakehead::print(__snk_comp_21_15, tmp_1, counter_1, ::score::TICKS);
     ::globals::double_();
+    SNK_CHECK(22);
     ::globals::double_();
+    SNK_CHECK(23);
     snakehead::print(::globals::LOCAL);
 }
 
 // globals.py's top, which the initialisation runs.
 void __snk_top()
 {
+    static constexpr snakehead::Function fn_{"<module>", "globals.py", 1};
+    SNK_FRAME(void);
+    SNK_ENTER();
     ::score::__snk_init();
+    SNK_CHECK(3);
     ::globals::HISTORY = snakehead::shaded(::score::HISTORY);
     ::globals::NAME = snakehead::shaded(::score::NAME);
     ::globals::SCORE = ::score::SCORE;
@@ -78,8 +99,11 @@ void __snk_init()
 // L14: def main() -> None:
 void __snk_start()
 {
+    SNK_LIB_FRAME(void);
     ::globals::__snk_init();
+    SNK_CHECK(14);
     ::globals::main();
+    SNK_CHECK(14);
 }
 
 }  // namespace globals

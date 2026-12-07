@@ -5,6 +5,10 @@
 // does not read like the Python.
 //
 // Classes other modules use and subclass; a relative import of a sibling module.
+module;
+
+#include "snakehead/check.hpp"
+
 export module geometry.shapes;
 
 import snakehead;

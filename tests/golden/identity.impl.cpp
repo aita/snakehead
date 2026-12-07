@@ -20,6 +20,9 @@ namespace identity {
 // L7: def __init__(self, name: str) -> None:
 void Node::init_(snakehead::str name)
 {
+    static constexpr snakehead::Function fn_{"__init__", "identity.py", 7};
+    SNK_FRAME(void);
+    SNK_ENTER();
     this->name = snakehead::shaded(name);
     parent = nullptr;
 }
@@ -27,6 +30,10 @@ void Node::init_(snakehead::str name)
 // L11: def __eq__(self, other: object) -> bool:
 bool Node::eq_(Node* other)
 {
+    static constexpr snakehead::Function fn_{"__eq__", "identity.py", 11};
+    SNK_FRAME(bool);
+    snakehead::runtime_called snk_onward_;
+    SNK_ENTER();
     snakehead::print("eq called");
     return true && other->name == name;
 }
@@ -60,6 +67,9 @@ const snakehead::Descriptor Leaf::descriptor{"Leaf", &Node::descriptor, &Leaf::g
 // L20: def root_of(n: Node) -> Node:
 Node* root_of(Node* n)
 {
+    static constexpr snakehead::Function fn_{"root_of", "identity.py", 20};
+    SNK_FRAME(Node*);
+    SNK_ENTER();
     while (n->parent != nullptr) {
         n = snakehead::not_none(n->parent);
     }
@@ -71,11 +81,15 @@ void main()
 {
     static constexpr snakehead::Function fn_{"main", "identity.py", 26};
     SNK_FRAME(void);
+    SNK_ENTER();
     snakehead::stack<Node> node_obj;
     snakehead::stack<Leaf> leaf_obj;
     Node* a = snakehead::init(snakehead::make<Node>(), "a");
+    SNK_CHECK(27);
     Node* b = snakehead::init(snakehead::make<Node>(), "a");
+    SNK_CHECK(28);
     Leaf* leaf = snakehead::init(snakehead::make<Leaf>(), "x");
+    SNK_CHECK(29);
     leaf->parent = a;
     snakehead::print(snakehead::same_object(a, b), !snakehead::same_object(a, b), a->eq_(b));
     // L32: print(a is a, root_of(leaf) is a, root_of(a) is a)
@@ -103,8 +117,10 @@ void main()
     bool same = snakehead::same_object(seen[0], a);
     snakehead::print(same);
     Node* p = snakehead::init(node_obj.make(), "p");
+    SNK_CHECK(41);
     Node* q = p;
     Leaf* r = snakehead::init(leaf_obj.make(), "r");
+    SNK_CHECK(43);
     snakehead::print(snakehead::same_object(p, q), snakehead::same_object(p, r),
                      !snakehead::same_object(r, q));
 }

@@ -46,6 +46,11 @@ count::count(snakehead::Int n) : n(n) {}
 // It is marked finished while it runs: an error leaves it so.
 bool count::next(snakehead::Int& out)
 {
+    if (!snakehead::resume()) {
+        state = -1;
+        return false;
+    }
+    snakehead::activation depth_;
     const int __snk_resume = state;
     state = -1;
     switch (__snk_resume) {
@@ -113,6 +118,11 @@ bool doubled::body_1(snakehead::Int& out)
 // It is marked finished while it runs: an error leaves it so.
 bool doubled::next(snakehead::Int& out)
 {
+    if (!snakehead::resume()) {
+        state = -1;
+        return false;
+    }
+    snakehead::activation depth_;
     const int __snk_resume = state;
     state = -1;
     switch (__snk_resume) {
@@ -191,6 +201,11 @@ bool all_corners::body_1(snakehead::Int& out)
 // It is marked finished while it runs: an error leaves it so.
 bool all_corners::next(snakehead::Int& out)
 {
+    if (!snakehead::resume()) {
+        state = -1;
+        return false;
+    }
+    snakehead::activation depth_;
     const int __snk_resume = state;
     state = -1;
     switch (__snk_resume) {
@@ -201,7 +216,12 @@ bool all_corners::next(snakehead::Int& out)
             sh = *sh_it_1;
             ++sh_it_1;
             // L39: for c in sh.corners():
-            generator_1 = sh->corners();
+            corners_1 = sh->corners();
+            if (snakehead::raised()) {
+                state = -1;
+                return false;
+            }
+            generator_1 = corners_1;
         case 1:;
             if (snakehead::cleanup_on_fault([&] { return body_1(out); },
                                             [&] { snakehead::close_generator(generator_1); })) {
@@ -227,6 +247,7 @@ void all_corners::trace_fields(snakehead::Tracer& t) const
     snakehead::trace(t, this->c);
     snakehead::trace(t, this->sh_seq_1);
     snakehead::trace(t, this->sh_it_1);
+    snakehead::trace(t, this->corners_1);
     snakehead::trace(t, this->generator_1);
     snakehead::trace(t, this->tstate_1);
 }
@@ -269,6 +290,11 @@ void Shape_corners::finally_1()
 // It is marked finished while it runs: an error leaves it so.
 bool Shape_corners::next(snakehead::Int& out)
 {
+    if (!snakehead::resume()) {
+        state = -1;
+        return false;
+    }
+    snakehead::activation depth_;
     const int __snk_resume = state;
     state = -1;
     switch (__snk_resume) {
@@ -339,6 +365,11 @@ void Square_corners::finally_1()
 // It is marked finished while it runs: an error leaves it so.
 bool Square_corners::next(snakehead::Int& out)
 {
+    if (!snakehead::resume()) {
+        state = -1;
+        return false;
+    }
+    snakehead::activation depth_;
     const int __snk_resume = state;
     state = -1;
     switch (__snk_resume) {
@@ -380,12 +411,18 @@ const snakehead::Descriptor Square_corners::descriptor{"Square_corners", nullptr
 // L8: def corners(self) -> Iterator[int]:
 snakehead::Iterator<snakehead::Int>* Shape::corners()
 {
+    static constexpr snakehead::Function fn_{"corners", "generator_value_loops.py", 8};
+    SNK_FRAME(snakehead::Iterator<snakehead::Int>*);
+    SNK_ENTER();
     return snakehead::make<::generator_value_loops::Shape_corners>(this);
 }
 
 // L16: def corners(self) -> Iterator[int]:
 snakehead::Iterator<snakehead::Int>* Square::corners()
 {
+    static constexpr snakehead::Function fn_{"corners", "generator_value_loops.py", 16};
+    SNK_FRAME(snakehead::Iterator<snakehead::Int>*);
+    SNK_ENTER();
     return snakehead::make<::generator_value_loops::Square_corners>(this);
 }
 
@@ -394,19 +431,22 @@ void main()
 {
     static constexpr snakehead::Function fn_{"main", "generator_value_loops.py", 45};
     SNK_FRAME(void);
+    SNK_ENTER();
     snakehead::Generator<snakehead::Int, snakehead::NoneType, snakehead::NoneType>* src = snakehead::make<::generator_value_loops::count>(4);
     snakehead::Int v;
     ::generator_value_loops::doubled* doubled_1 = snakehead::make<::generator_value_loops::doubled>(src);
     snakehead::try_(
         [&] {
+            SNK_FRAME(void);
             while (doubled_1->next(v)) {
                 snakehead::print("doubled", v);
             }
+            SNK_CHECK(47);
         },
         snakehead::finally([&] {
             snakehead::close_generator(doubled_1);
         }));
-    snakehead::onward_if_raised();
+    SNK_PASS
     // L49: print("left", next(src))
     snakehead::Int tmp_1 = snakehead::next_or_stop(src);
     SNK_CHECK(49);
@@ -416,26 +456,30 @@ void main()
     ::generator_value_loops::all_corners* all_corners_1 = snakehead::make<::generator_value_loops::all_corners>(shapes);
     snakehead::try_(
         [&] {
+            SNK_FRAME(void);
             while (all_corners_1->next(c)) {
                 snakehead::print("all", c);
             }
+            SNK_CHECK(51);
         },
         snakehead::finally([&] {
             snakehead::close_generator(all_corners_1);
         }));
-    snakehead::onward_if_raised();
+    SNK_PASS
     ::generator_value_loops::all_corners* all_corners_2 = snakehead::make<::generator_value_loops::all_corners>(shapes);
     snakehead::try_(
         [&] {
+            SNK_FRAME(void);
             while (all_corners_2->next(c)) {
                 snakehead::print("first", c);
                 break;
             }
+            SNK_CHECK(53);
         },
         snakehead::finally([&] {
             snakehead::close_generator(all_corners_2);
         }));
-    snakehead::onward_if_raised();
+    SNK_PASS
     snakehead::print("end");
 }
 

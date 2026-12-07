@@ -24,6 +24,7 @@ void main()
 {
     static constexpr snakehead::Function fn_{"main", "std_time.py", 8};
     SNK_FRAME(void);
+    SNK_ENTER();
     double a = snakehead::time::perf_counter();
     snakehead::Int b = snakehead::time::perf_counter_ns();
     double m = snakehead::time::perf_counter();

@@ -3,11 +3,11 @@ module guarded (guarded.py)
 imports 
 class Oops(Exception): heap
   field why: str
-  def __init__(why: str) -> None: realtime; escapes why
+  def __init__(why: str) -> None: may raise RecursionError; realtime; escapes why
 class Box: heap
   field tag: str
-  def __init__(tag: str) -> None: realtime; escapes tag
-  def __enter__() -> Box: realtime; escapes self
-  def __exit__(exc_type: type[BaseException] | None, exc: BaseException | None, tb: TracebackType | None) -> None: realtime
-def $init() -> None: not realtime
+  def __init__(tag: str) -> None: may raise RecursionError; realtime; escapes tag
+  def __enter__() -> Box: may raise RecursionError; realtime; escapes self
+  def __exit__(exc_type: type[BaseException] | None, exc: BaseException | None, tb: TracebackType | None) -> None: may raise RecursionError; realtime
+def $init() -> None: may raise RecursionError; not realtime
 cpp-interface 285da46273fab7b4d24d1bd761625a11

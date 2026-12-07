@@ -6,24 +6,24 @@ g 28
 g 34
 g 40
 59 12 def main() -> None:
-64 13 s = "héllo, world"
-65 14 print(len(s), s[0], s[1], s[-1], s[0:5], s[7:], s[:-6], s[100:])
-68 15 print(s == "héllo, world", s < "z", "a" + "b" * 3, 2 * "xy", "world" in s, "x" not in s)
-70 16 print(s.startswith("hé"), s.endswith("ld"), s.find("o"), s.find("zz"), s.count("l"))
-72 17 print(s.replace("l", "L"), "  pad  ".strip(), "--x--".strip("-"), " a ".lstrip(), " a ".rstrip())
-75 18 parts = "a,b,,c".split(",")
-77 19 print(parts, "a b  c".split(), "-".join(parts), len(parts))
-80 20 print(str(42), str(2.5), str(True), float("1.25") * 2.0, ord("A"), chr(66), repr("it's"))
-90 21 print(f"{s!r} {s!s} {Named('box', 3)}")
-92 22 t = ""
-93 23 if not t:
-94 24 print("empty")
-96 25 acc = ""
-97 26 for part in ["a", "b", "c"]:
-98 27 acc += part
-100 28 acc *= 2
-101 29 tags = {"k": "x"}
-103 30 tags["k"] += "y"
-104 31 print(acc, tags)
-105 32 print(None, str(None), repr(None), f"<{None}>", str([1, 2]), repr(["a"]), str({"k": [1.5]}), repr((1, "b")))
-111 33 print("x".split(""))
+65 13 s = "héllo, world"
+66 14 print(len(s), s[0], s[1], s[-1], s[0:5], s[7:], s[:-6], s[100:])
+69 15 print(s == "héllo, world", s < "z", "a" + "b" * 3, 2 * "xy", "world" in s, "x" not in s)
+71 16 print(s.startswith("hé"), s.endswith("ld"), s.find("o"), s.find("zz"), s.count("l"))
+73 17 print(s.replace("l", "L"), "  pad  ".strip(), "--x--".strip("-"), " a ".lstrip(), " a ".rstrip())
+76 18 parts = "a,b,,c".split(",")
+78 19 print(parts, "a b  c".split(), "-".join(parts), len(parts))
+81 20 print(str(42), str(2.5), str(True), float("1.25") * 2.0, ord("A"), chr(66), repr("it's"))
+91 21 print(f"{s!r} {s!s} {Named('box', 3)}")
+93 22 t = ""
+94 23 if not t:
+95 24 print("empty")
+97 25 acc = ""
+98 26 for part in ["a", "b", "c"]:
+99 27 acc += part
+101 28 acc *= 2
+102 29 tags = {"k": "x"}
+104 30 tags["k"] += "y"
+105 31 print(acc, tags)
+106 32 print(None, str(None), repr(None), f"<{None}>", str([1, 2]), repr(["a"]), str({"k": [1.5]}), repr((1, "b")))
+112 33 print("x".split(""))

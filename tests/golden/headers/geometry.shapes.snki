@@ -4,13 +4,13 @@ imports geometry geometry.vec
 class Shape: heap
   field name: str
   field at: Vec
-  def __init__(name: str, at: Vec) -> None: realtime; escapes name, at
-  def area() -> float: virtual; realtime; overridden in geometry.shapes.Square, zoo.Circle
-  def describe() -> str: not realtime
+  def __init__(name: str, at: Vec) -> None: may raise RecursionError; realtime; escapes name, at
+  def area() -> float: virtual; may raise RecursionError; realtime; overridden in geometry.shapes.Square, zoo.Circle
+  def describe() -> str: may raise RecursionError; not realtime
 class Square(Shape): heap
   field side: float
-  def __init__(at: Vec, side: float) -> None: realtime; escapes at, side
-  def area() -> float: realtime
-def total_area(shapes: list[Shape]) -> float: realtime
-def spread(shapes: list[Shape]) -> float: realtime
-cpp-interface f029049e1106e4967e4380c99de363de
+  def __init__(at: Vec, side: float) -> None: may raise RecursionError; realtime; escapes at, side
+  def area() -> float: may raise RecursionError; realtime
+def total_area(shapes: list[Shape]) -> float: may raise RecursionError; realtime
+def spread(shapes: list[Shape]) -> float: may raise RecursionError; realtime
+cpp-interface a4a6a58f6ae097b8bdfcf72c84603877

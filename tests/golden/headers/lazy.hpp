@@ -8,6 +8,7 @@
 #pragma once
 
 #include "snakehead/snakehead.hpp"
+#include "snakehead/check.hpp"
 #include "registry.hpp"
 
 namespace lazy {

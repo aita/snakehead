@@ -14,6 +14,7 @@ module;
 #include <tuple>
 #include <utility>
 #include <variant>
+#include "snakehead/check.hpp"
 
 export module trace_pair_value_structs;
 

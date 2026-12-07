@@ -113,7 +113,11 @@ template <class T> snakehead::Int bisect(snakehead::list<T> a, T x, snakehead::I
                                          std::monostate> hi = std::variant<snakehead::Int,
                                          std::monostate>{std::in_place_index<1>})
 {
-    return ::bisect::bisect_right<T>(a, x, lo, hi);
+    SNK_LIB_FRAME(snakehead::Int);
+    // L59: return bisect_right(a, x, lo, hi)
+    snakehead::Int bisect_right_1 = ::bisect::bisect_right<T>(a, x, lo, hi);
+    SNK_CHECK(59);
+    return bisect_right_1;
 }
 
 // L62: def insort[T: Ordered](a: list[T], x: T, lo: int = 0, hi: int | None = None) -> None:

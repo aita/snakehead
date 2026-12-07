@@ -2,7 +2,7 @@ snakehead-sourcemap 1
 file str_translate_fault.cppm str_translate_fault.py
 file str_translate_fault.impl.cpp str_translate_fault.py
 20 5 def table(n: int) -> dict[int, int]:
-25 6 return {ord("a"): ord("b"), ord("z"): n}
-35 9 def main() -> None:
-40 10 print("abc".translate(table(0x110000)))
-46 11 print("xyz".translate(table(0x110000)))
+26 6 return {ord("a"): ord("b"), ord("z"): n}
+36 9 def main() -> None:
+42 10 print("abc".translate(table(0x110000)))
+48 11 print("xyz".translate(table(0x110000)))

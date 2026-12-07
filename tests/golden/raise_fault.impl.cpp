@@ -36,12 +36,16 @@ double checked_sqrt(double x)
 {
     static constexpr snakehead::Function fn_{"checked_sqrt", "raise_fault.py", 13};
     SNK_FRAME(double);
+    SNK_ENTER();
     if (x < 0) {
         // L15: raise ValueError(f"math domain error: {x}")
         SNK_RAISE(snakehead::exception_with<snakehead::ValueError>(snakehead::box(snakehead::format("math domain error: ", x))),
                   15);
     }
-    return snakehead::math::sqrt(x);
+    // L16: return math.sqrt(x)
+    double tmp_1 = snakehead::math::sqrt(x);
+    SNK_CHECK(16);
+    return tmp_1;
 }
 
 // L19: def kind(n: int) -> str:
@@ -49,6 +53,7 @@ snakehead::str kind(snakehead::Int n)
 {
     static constexpr snakehead::Function fn_{"kind", "raise_fault.py", 19};
     SNK_FRAME(snakehead::str);
+    SNK_ENTER();
     if (n == 0) {
         return "zero";
     }
@@ -68,6 +73,7 @@ snakehead::Int first(snakehead::list<snakehead::Int> xs)
 {
     static constexpr snakehead::Function fn_{"first", "raise_fault.py", 29};
     SNK_FRAME(snakehead::Int);
+    SNK_ENTER();
     if (snakehead::len(xs) == 0) {
         // L31: raise Empty()
         SNK_RAISE(snakehead::make<Empty>(), 31);
@@ -85,6 +91,7 @@ snakehead::Int pick(snakehead::dict<snakehead::str, snakehead::Int> d, snakehead
 {
     static constexpr snakehead::Function fn_{"pick", "raise_fault.py", 37};
     SNK_FRAME(snakehead::Int);
+    SNK_ENTER();
     if (d.contains(k)) {
         return d[k];
     }
@@ -97,6 +104,7 @@ void main()
 {
     static constexpr snakehead::Function fn_{"main", "raise_fault.py", 43};
     SNK_FRAME(void);
+    SNK_ENTER();
     // L44: print(checked_sqrt(16.0))
     double checked_sqrt_1 = ::raise_fault::checked_sqrt(16.0);
     SNK_CHECK(44);
@@ -139,6 +147,7 @@ void __snk_top()
 {
     static constexpr snakehead::Function fn_{"<module>", "raise_fault.py", 1};
     SNK_FRAME(void);
+    SNK_ENTER();
     ::math::__snk_init();
     SNK_CHECK(6);
 }

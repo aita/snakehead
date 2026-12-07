@@ -18,6 +18,9 @@ namespace varargs_builtins {
 
 snakehead::Int lambda_closure_9_18::operator()(snakehead::Int __snk_key)
 {
+    static constexpr snakehead::Function fn_{"<lambda>", "varargs_builtins.py", 9};
+    SNK_FRAME(snakehead::Int);
+    SNK_ENTER();
     return snakehead::abs_int(__snk_key);
 }
 
@@ -25,6 +28,9 @@ void lambda_closure_9_18::trace_fields(snakehead::Tracer&) const {}
 
 bool lambda_closure_9_41::operator()(snakehead::Int v)
 {
+    static constexpr snakehead::Function fn_{"<lambda>", "varargs_builtins.py", 9};
+    SNK_FRAME(bool);
+    SNK_ENTER();
     return v > 0;
 }
 
@@ -35,6 +41,7 @@ void describe(snakehead::tuple_of<snakehead::Int> xs)
 {
     static constexpr snakehead::Function fn_{"describe", "varargs_builtins.py", 5};
     SNK_FRAME(void);
+    SNK_ENTER();
     // L6: print(len(xs), sorted(xs), list(reversed(xs)))
     snakehead::Int tmp_1 = snakehead::len(xs);
     snakehead::list<snakehead::Int> tmp_2 = snakehead::sorted(xs, false);
@@ -93,6 +100,7 @@ void main()
 {
     static constexpr snakehead::Function fn_{"main", "varargs_builtins.py", 13};
     SNK_FRAME(void);
+    SNK_ENTER();
     ::varargs_builtins::describe(snakehead::tuple_of<snakehead::Int>{3, -1, 2, 3});
     SNK_CHECK(14);
     ::varargs_builtins::describe(snakehead::tuple_of<snakehead::Int>{5, 4});

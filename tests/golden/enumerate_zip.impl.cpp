@@ -23,6 +23,9 @@ namespace enumerate_zip {
 // L16: def __init__(self) -> None:
 void Grid::init_()
 {
+    static constexpr snakehead::Function fn_{"__init__", "enumerate_zip.py", 16};
+    SNK_FRAME(void);
+    SNK_ENTER();
     rows = snakehead::shaded(snakehead::list<snakehead::list<snakehead::Int>>{snakehead::list<snakehead::Int>{1, 2},
                                                                               snakehead::list<snakehead::Int>{3, 4},
                                                                               snakehead::list<snakehead::Int>{5, 6}});
@@ -31,6 +34,9 @@ void Grid::init_()
 // L19: def total(self) -> int:
 snakehead::Int Grid::total()
 {
+    static constexpr snakehead::Function fn_{"total", "enumerate_zip.py", 19};
+    SNK_FRAME(snakehead::Int);
+    SNK_ENTER();
     snakehead::Int t = 0;
     snakehead::Int __snk_count21_22 = 0;
     for (snakehead::list<snakehead::Int> __snk_counted21_22 : rows) {
@@ -66,6 +72,11 @@ countdown::countdown(snakehead::Int n) : n(n) {}
 // It is marked finished while it runs: an error leaves it so.
 bool countdown::next(snakehead::Int& out)
 {
+    if (!snakehead::resume()) {
+        state = -1;
+        return false;
+    }
+    snakehead::activation depth_;
     const int __snk_resume = state;
     state = -1;
     switch (__snk_resume) {
@@ -137,6 +148,11 @@ void guarded::finally_1()
 // It is marked finished while it runs: an error leaves it so.
 bool guarded::next(snakehead::Int& out)
 {
+    if (!snakehead::resume()) {
+        state = -1;
+        return false;
+    }
+    snakehead::activation depth_;
     const int __snk_resume = state;
     state = -1;
     switch (__snk_resume) {
@@ -177,6 +193,9 @@ const snakehead::Descriptor guarded::descriptor{"guarded", nullptr, &guarded::gc
 // L35: def plus(a: int, b: int) -> int:
 snakehead::Int plus(snakehead::Int a, snakehead::Int b)
 {
+    static constexpr snakehead::Function fn_{"plus", "enumerate_zip.py", 35};
+    SNK_FRAME(snakehead::Int);
+    SNK_ENTER();
     return a + b;
 }
 
@@ -185,6 +204,7 @@ void closing()
 {
     static constexpr snakehead::Function fn_{"closing", "enumerate_zip.py", 39};
     SNK_FRAME(void);
+    SNK_ENTER();
     std::pair<snakehead::Int, snakehead::Int> p;
     // L41: for p in zip(guarded(), [10, 20]):
     //          print(p)
@@ -245,6 +265,9 @@ void closing()
 
 snakehead::list<snakehead::Int> bump_closure_54_4::operator()()
 {
+    static constexpr snakehead::Function fn_{"bump", "enumerate_zip.py", 54};
+    SNK_FRAME(snakehead::list<snakehead::Int>);
+    SNK_ENTER();
     n->value = 100;
     return snakehead::list<snakehead::Int>{7, 8};
 }
@@ -259,13 +282,16 @@ void start_cell()
 {
     static constexpr snakehead::Function fn_{"start_cell", "enumerate_zip.py", 51};
     SNK_FRAME(void);
+    SNK_ENTER();
     snakehead::Cell<snakehead::Int>* n = snakehead::make<snakehead::Cell<snakehead::Int>>();
     n->value = 10;
     snakehead::fn<snakehead::list<snakehead::Int>()> bump = bump_closure_54_4{n};
     std::pair<snakehead::Int, snakehead::Int> __snk_item60_8;
     // L60: for i, v in enumerate(bump(), n):
     //          print(i, v)
-    snakehead::Iterator<snakehead::Int>* tmp_1 = snakehead::iter_list(bump());
+    snakehead::list<snakehead::Int> result_1 = bump();
+    SNK_CHECK(60);
+    snakehead::Iterator<snakehead::Int>* tmp_1 = snakehead::iter_list(result_1);
     snakehead::Iterator<std::pair<snakehead::Int, snakehead::Int>>* generator_1 = snakehead::enumerate_iter(tmp_1,
                                                                                                             n->value);
     while (generator_1->next(__snk_item60_8)) {
@@ -280,6 +306,7 @@ void main()
 {
     static constexpr snakehead::Function fn_{"main", "enumerate_zip.py", 64};
     SNK_FRAME(void);
+    SNK_ENTER();
     snakehead::stack<Grid> grid_obj;
     snakehead::list<snakehead::str> names{"ann", "bob", "cy"};
     snakehead::list<double> scores{3.5, 1.0, 2.25, 9.0};
@@ -387,7 +414,7 @@ void main()
         __snk_count86_16 += 1;
         snakehead::print("got", i, n);
     }
-    snakehead::onward_if_raised();
+    SNK_CHECK(86);
     std::pair<snakehead::Int, snakehead::str> __snk_item90_8;
     // L90: for n, name in zip(countdown(5), names):
     //          print(n, name)
@@ -536,7 +563,12 @@ void main()
     }
     SNK_CHECK(107);
     snakehead::print(__snk_comp_107_15);
-    snakehead::print(snakehead::init(grid_obj.make())->total());
+    // L108: print(Grid().total())
+    Grid* grid_1 = snakehead::init(grid_obj.make());
+    SNK_CHECK(108);
+    snakehead::Int total_1 = grid_1->total();
+    SNK_CHECK(108);
+    snakehead::print(total_1);
     snakehead::list<std::pair<snakehead::Int, snakehead::str>> pairs{std::pair<snakehead::Int,
                                                                      snakehead::str>{1, "a"},
                                                                      std::pair<snakehead::Int,
@@ -565,7 +597,9 @@ void main()
     SNK_CHECK(111);
     snakehead::print(__snk_comp_111_15);
     ::enumerate_zip::closing();
+    SNK_CHECK(112);
     ::enumerate_zip::start_cell();
+    SNK_CHECK(113);
 }
 
 }  // namespace enumerate_zip

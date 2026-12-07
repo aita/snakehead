@@ -23,6 +23,7 @@ void main()
 {
     static constexpr snakehead::Function fn_{"main", "text.py", 8};
     SNK_FRAME(void);
+    SNK_ENTER();
     snakehead::str s = "Hello, World 42";
     snakehead::print(s.upper(), s.lower(), s.swapcase(), snakehead::str("hello wORLD").capitalize(),
                      snakehead::str("the quick-brown fox").title());

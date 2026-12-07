@@ -2,35 +2,35 @@ snakehead-sourcemap 1
 file arcade.cppm arcade/__init__.py
 file arcade.impl.cpp arcade/__init__.py
 file arcade.board.cppm arcade/board.py
-20 5 class Board:
+21 5 class Board:
 file arcade.board.impl.cpp arcade/board.py
-20 6 def __init__(self) -> None:
-22 7 self.cells: list[int] = []
-23 8 for _ in range(SIZE * SIZE):
-24 9 self.cells.append(0)
-29 11 def put(self, row: int, col: int, value: int) -> None:
-31 12 self.cells[row * SIZE + col] = value
-35 14 def get(self, row: int, col: int) -> int:
-37 15 return self.cells[row * SIZE + col]
-41 17 def score(self) -> int:
-43 18 return sum(self.cells)
+21 6 def __init__(self) -> None:
+26 7 self.cells: list[int] = []
+27 8 for _ in range(SIZE * SIZE):
+28 9 self.cells.append(0)
+33 11 def put(self, row: int, col: int, value: int) -> None:
+38 12 self.cells[row * SIZE + col] = value
+42 14 def get(self, row: int, col: int) -> int:
+47 15 return self.cells[row * SIZE + col]
+51 17 def score(self) -> int:
+56 18 return sum(self.cells)
 file arcade.rules.cppm arcade/rules.py
 file arcade.rules.impl.cpp arcade/rules.py
 24 14 def walk(b: Board, moves: list[Move]) -> int:
-28 15 row = 0
-29 16 col = 0
-30 17 step = 1
-31 18 for m in moves:
-32 19 if m == Move.RIGHT:
-33 20 col += 1
-35 22 row += 1
-37 23 b.put(row % arcade.SIZE, col % arcade.SIZE, step)
-39 24 step += 1
-41 25 return b.score()
+29 15 row = 0
+30 16 col = 0
+31 17 step = 1
+32 18 for m in moves:
+33 19 if m == Move.RIGHT:
+34 20 col += 1
+36 22 row += 1
+38 23 b.put(row % arcade.SIZE, col % arcade.SIZE, step)
+40 24 step += 1
+43 25 return b.score()
 file arcade.__snk_u_main.cppm arcade/__main__.py
 file arcade.__snk_u_main.impl.cpp arcade/__main__.py
 23 9 def main() -> None:
-28 10 b = Board()
-30 11 print(rules.walk(b, [Move.RIGHT, Move.DOWN, Move.DOWN, rules.Move.RIGHT]))
-35 12 print(b.get(0, 1), b.get(2, 2), b.score())
-41 13 print(b.get(4, 0))
+29 10 b = Board()
+32 11 print(rules.walk(b, [Move.RIGHT, Move.DOWN, Move.DOWN, rules.Move.RIGHT]))
+37 12 print(b.get(0, 1), b.get(2, 2), b.score())
+45 13 print(b.get(4, 0))

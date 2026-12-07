@@ -10,6 +10,7 @@
 module;
 
 #include <cstdint>
+#include "snakehead/check.hpp"
 
 module generator_closures;
 
@@ -19,6 +20,9 @@ namespace generator_closures {
 
 void add_closure_10_4::operator()(snakehead::Int k)
 {
+    static constexpr snakehead::Function fn_{"add", "generator_closures.py", 10};
+    SNK_FRAME(void);
+    SNK_ENTER();
     total->value += k;
 }
 
@@ -33,6 +37,11 @@ counter::counter(snakehead::Int n) : n(n) {}
 // It is marked finished while it runs: an error leaves it so.
 bool counter::next(snakehead::Int& out)
 {
+    if (!snakehead::resume()) {
+        state = -1;
+        return false;
+    }
+    snakehead::activation depth_;
     const int __snk_resume = state;
     state = -1;
     switch (__snk_resume) {
@@ -42,6 +51,10 @@ bool counter::next(snakehead::Int& out)
         add = add_closure_10_4{total};
         for (i = 0; i < n; i++) {
             add(snakehead::Int(i));
+            if (snakehead::raised()) {
+                state = -1;
+                return false;
+            }
             // L16: yield total
             out = total->value;
             state = 1;
@@ -74,6 +87,9 @@ const snakehead::Descriptor counter::descriptor{"counter", nullptr, &counter::gc
 
 snakehead::Int lambda_closure_21_30::operator()()
 {
+    static constexpr snakehead::Function fn_{"<lambda>", "generator_closures.py", 21};
+    SNK_FRAME(snakehead::Int);
+    SNK_ENTER();
     return seen->value * 10;
 }
 
@@ -88,6 +104,11 @@ watcher::watcher() {}
 // It is marked finished while it runs: an error leaves it so.
 bool watcher::next(snakehead::fn<snakehead::Int()>& out)
 {
+    if (!snakehead::resume()) {
+        state = -1;
+        return false;
+    }
+    snakehead::activation depth_;
     const int __snk_resume = state;
     state = -1;
     switch (__snk_resume) {
@@ -136,23 +157,32 @@ const snakehead::Descriptor watcher::descriptor{"watcher", nullptr, &watcher::gc
 // L28: def main() -> None:
 void main()
 {
+    static constexpr snakehead::Function fn_{"main", "generator_closures.py", 28};
+    SNK_FRAME(void);
+    SNK_ENTER();
     snakehead::Int t;
     ::generator_closures::counter* counter_1 = snakehead::make<::generator_closures::counter>(4);
     while (counter_1->next(t)) {
         snakehead::print("total", t);
     }
-    snakehead::onward_if_raised();
+    SNK_CHECK(29);
     snakehead::list<snakehead::fn<snakehead::Int()>> peeks;
     snakehead::fn<snakehead::Int()> p;
     ::generator_closures::watcher* watcher_1 = snakehead::make<::generator_closures::watcher>();
     while (watcher_1->next(p)) {
-        snakehead::print("peek now", p());
+        // L33: print("peek now", p())
+        snakehead::Int result_1 = p();
+        SNK_CHECK(33);
+        snakehead::print("peek now", result_1);
         peeks.append(p);
     }
-    snakehead::onward_if_raised();
+    SNK_CHECK(32);
     for (snakehead::fn<snakehead::Int()> p_item_1 : peeks) {
         p = p_item_1;
-        snakehead::print("peek after", p());
+        // L36: print("peek after", p())
+        snakehead::Int result_2 = p();
+        SNK_CHECK(36);
+        snakehead::print("peek after", result_2);
     }
 }
 

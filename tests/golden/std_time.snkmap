@@ -11,16 +11,16 @@ file __snk_u_time.impl.cpp ../../stdlib/time.py
 file std_time.cppm std_time.py
 file std_time.impl.cpp std_time.py
 23 8 def main() -> None:
-27 9 a = perf_counter()
-28 10 b = time.perf_counter_ns()
-29 11 m = monotonic()
-30 12 n = time.monotonic_ns()
-31 13 sleep(0.02)
-33 14 time.sleep(0)
-36 15 print(perf_counter() - a >= 0.015, time.perf_counter_ns() - b >= 15_000_000)
-40 16 print(monotonic() - m >= 0.015, time.monotonic_ns() >= n, monotonic() >= m)
-44 17 t = time.time()
-45 18 ns = time.time_ns()
-46 19 print(t > 1.7e9, ns > 1_700_000_000 * 1_000_000_000, abs(ns / 1e9 - t) < 60.0)
-48 20 clock = time.perf_counter
-49 21 print(clock() >= a)
+28 9 a = perf_counter()
+29 10 b = time.perf_counter_ns()
+30 11 m = monotonic()
+31 12 n = time.monotonic_ns()
+32 13 sleep(0.02)
+34 14 time.sleep(0)
+37 15 print(perf_counter() - a >= 0.015, time.perf_counter_ns() - b >= 15_000_000)
+41 16 print(monotonic() - m >= 0.015, time.monotonic_ns() >= n, monotonic() >= m)
+45 17 t = time.time()
+46 18 ns = time.time_ns()
+47 19 print(t > 1.7e9, ns > 1_700_000_000 * 1_000_000_000, abs(ns / 1e9 - t) < 60.0)
+49 20 clock = time.perf_counter
+50 21 print(clock() >= a)

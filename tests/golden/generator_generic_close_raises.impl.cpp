@@ -35,6 +35,7 @@ void main()
 {
     static constexpr snakehead::Function fn_{"main", "generator_generic_close_raises.py", 21};
     SNK_FRAME(void);
+    SNK_ENTER();
     snakehead::Int n;
     ::generator_generic_close_raises::fragile<snakehead::Int>* fragile_1 = snakehead::make<::generator_generic_close_raises::fragile<snakehead::Int>>(3);
     snakehead::try_(

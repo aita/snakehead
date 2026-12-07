@@ -448,8 +448,9 @@ let file ?(implementation = false) (f : file) =
    snakehead build --timings writes them (the per-function grain that
    B6's cache keeps).
 
-   Not yet independent of where the function is: lowering still puts Python lines and columns
-   into code (closure and lambda structs such as lambda_closure_76_15, comprehension temporaries
+   Not independent of where the function is: lowering puts Python lines and columns into code
+   (every function's fn_ holds its def line and each test its line, for the traceback; closure
+   and lambda structs such as lambda_closure_76_15, comprehension temporaries
    such as __snk_comp_72_13, the line constants passed to the assert, enum lookup and overflow
    helpers), so a line moved above a function changes the digest of a function using them. B6
    starts by naming those by their position inside the function. A class template's members

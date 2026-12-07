@@ -23,6 +23,9 @@ namespace generator_expressions {
 // L11: def __init__(self) -> None:
 void Box::init_()
 {
+    static constexpr snakehead::Function fn_{"__init__", "generator_expressions.py", 11};
+    SNK_FRAME(void);
+    SNK_ENTER();
     n = 0;
     items = snakehead::shaded(snakehead::list<snakehead::Int>());
     label = snakehead::shaded("box");
@@ -45,6 +48,9 @@ const snakehead::Descriptor Box::descriptor{"Box", nullptr, &Box::gc_type, "__ma
 // L18: def __init__(self, text: str) -> None:
 void Shout::init_(snakehead::str text)
 {
+    static constexpr snakehead::Function fn_{"__init__", "generator_expressions.py", 18};
+    SNK_FRAME(void);
+    SNK_ENTER();
     this->text = snakehead::shaded(text);
 }
 
@@ -66,12 +72,18 @@ const snakehead::Descriptor Shout::descriptor{"Shout", &snakehead::Exception::de
 // L24: def __init__(self, name: str) -> None:
 void Manager::init_(snakehead::str name)
 {
+    static constexpr snakehead::Function fn_{"__init__", "generator_expressions.py", 24};
+    SNK_FRAME(void);
+    SNK_ENTER();
     this->name = snakehead::shaded(name);
 }
 
 // L27: def __enter__(self) -> str:
 snakehead::str Manager::enter_()
 {
+    static constexpr snakehead::Function fn_{"__enter__", "generator_expressions.py", 27};
+    SNK_FRAME(snakehead::str);
+    SNK_ENTER();
     snakehead::print("enter", name);
     return name;
 }
@@ -79,6 +91,9 @@ snakehead::str Manager::enter_()
 // L31: def __exit__(self, exc_type: type[BaseException] | None, exc: BaseException | None, tb: TracebackType | None) -> None:
 bool Manager::exit_(snakehead::BaseException*)
 {
+    static constexpr snakehead::Function fn_{"__exit__", "generator_expressions.py", 31};
+    SNK_FRAME(bool);
+    SNK_ENTER();
     snakehead::print("exit", name);
     return false;
 }
@@ -101,6 +116,11 @@ summer::summer(Box* box) : box(box) {}
 // It is marked finished while it runs: an error leaves it so.
 bool summer::next(snakehead::Int& out)
 {
+    if (!snakehead::resume()) {
+        state = -1;
+        return false;
+    }
+    snakehead::activation depth_;
     const int __snk_resume = state;
     state = -1;
     switch (__snk_resume) {
@@ -132,6 +152,10 @@ bool summer::next(snakehead::Int& out)
         sent_2 = sent;
         sent = snakehead::nothing_sent<decltype(sent)>();
         s = ::generator_expressions::show(operand_1, sent_2, box->n);
+        if (snakehead::raised()) {
+            state = -1;
+            return false;
+        }
         snakehead::print(s);
         operand_2 = box->n;
         // L49: yield 3), 10]
@@ -321,6 +345,11 @@ inner::inner(snakehead::Int n) : n(n) {}
 // It is marked finished while it runs: an error leaves it so.
 bool inner::next(snakehead::Int& out)
 {
+    if (!snakehead::resume()) {
+        state = -1;
+        return false;
+    }
+    snakehead::activation depth_;
     const int __snk_resume = state;
     state = -1;
     switch (__snk_resume) {
@@ -364,6 +393,11 @@ outer::outer() {}
 // It is marked finished while it runs: an error leaves it so.
 bool outer::next(snakehead::Int& out)
 {
+    if (!snakehead::resume()) {
+        state = -1;
+        return false;
+    }
+    snakehead::activation depth_;
     const int __snk_resume = state;
     state = -1;
     switch (__snk_resume) {
@@ -444,7 +478,12 @@ bool with_raise::body_1(snakehead::str& out)
         sent_2 = sent;
         sent = snakehead::nothing_sent<decltype(sent)>();
         // L90: raise Shout((yield "text"))
-        snakehead::raise(snakehead::init(snakehead::make<Shout>(), sent_2));
+        shout_1 = snakehead::init(snakehead::make<Shout>(), sent_2);
+        if (snakehead::raised()) {
+            tstate_1 = 0;
+            return false;
+        }
+        snakehead::raise(shout_1);
         tstate_1 = 0;
         return false;
     }
@@ -456,6 +495,11 @@ bool with_raise::body_1(snakehead::str& out)
 // It is marked finished while it runs: an error leaves it so.
 bool with_raise::next(snakehead::str& out)
 {
+    if (!snakehead::resume()) {
+        state = -1;
+        return false;
+    }
+    snakehead::activation depth_;
     const int __snk_resume = state;
     state = -1;
     switch (__snk_resume) {
@@ -471,11 +515,20 @@ bool with_raise::next(snakehead::str& out)
         }
         sent_1 = sent;
         sent = snakehead::nothing_sent<decltype(sent)>();
-        snakehead::with_(snakehead::init(snakehead::make<Manager>(),
-                                         sent_1), [&](snakehead::str m) {
+        // L87: with Manager((yield "name")) as m:
+        //          print("in", m)
+        manager_1 = snakehead::init(snakehead::make<Manager>(), sent_1);
+        if (snakehead::raised()) {
+            state = -1;
+            return false;
+        }
+        snakehead::with_(manager_1, [&](snakehead::str m) {
             snakehead::print("in", m);
         });
-        snakehead::onward_unless_closing();
+        if (snakehead::raised()) {
+            state = -1;
+            return false;
+        }
         // L89: try:
     case 2:;
         if (body_1(out)) {
@@ -502,6 +555,8 @@ void with_raise::trace_fields(snakehead::Tracer& t) const
     snakehead::trace(t, this->m);
     snakehead::trace(t, this->sent_2);
     snakehead::trace(t, this->e);
+    snakehead::trace(t, this->manager_1);
+    snakehead::trace(t, this->shout_1);
     snakehead::trace(t, this->tstate_1);
 }
 
@@ -518,6 +573,11 @@ calls::calls(Box* box) : box(box) {}
 // It is marked finished while it runs: an error leaves it so.
 bool calls::next(snakehead::Int& out)
 {
+    if (!snakehead::resume()) {
+        state = -1;
+        return false;
+    }
+    snakehead::activation depth_;
     const int __snk_resume = state;
     state = -1;
     switch (__snk_resume) {
@@ -583,6 +643,9 @@ const snakehead::Descriptor calls::descriptor{"calls", nullptr, &calls::gc_type,
 // L36: def show(a: int, b: int, c: int) -> str:
 snakehead::str show(snakehead::Int a, snakehead::Int b, snakehead::Int c)
 {
+    static constexpr snakehead::Function fn_{"show", "generator_expressions.py", 36};
+    SNK_FRAME(snakehead::str);
+    SNK_ENTER();
     return snakehead::format("show(", a, ", ", b, ", ", c, ")");
 }
 
@@ -591,7 +654,9 @@ void main()
 {
     static constexpr snakehead::Function fn_{"main", "generator_expressions.py", 102};
     SNK_FRAME(void);
+    SNK_ENTER();
     Box* box = snakehead::init(snakehead::make<Box>());
+    SNK_CHECK(103);
     box->items.append(100);
     snakehead::Generator<snakehead::Int, snakehead::Int, snakehead::Int>* g = snakehead::make<::generator_expressions::summer>(box);
     // L106: print(next(g))
@@ -704,7 +769,10 @@ void main()
             snakehead::print("with done");
         }));
     SNK_PASS
-    snakehead::Generator<snakehead::Int, snakehead::Int, snakehead::NoneType>* c = snakehead::make<::generator_expressions::calls>(snakehead::init(snakehead::make<Box>()));
+    // L147: c = calls(Box())
+    Box* box_1 = snakehead::init(snakehead::make<Box>());
+    SNK_CHECK(147);
+    snakehead::Generator<snakehead::Int, snakehead::Int, snakehead::NoneType>* c = snakehead::make<::generator_expressions::calls>(box_1);
     // L148: print(next(c))
     snakehead::Int tmp_19 = snakehead::next_or_stop(c);
     SNK_CHECK(148);

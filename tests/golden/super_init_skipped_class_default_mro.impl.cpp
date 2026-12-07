@@ -108,6 +108,10 @@ const snakehead::Descriptor OverrideT::descriptor{"OverrideT", &B::descriptor, &
 // L39: def __init__(self) -> None:
 void SkipOverride::init_()
 {
+    static constexpr snakehead::Function fn_{"__init__", "super_init_skipped_class_default_mro.py",
+                                             39};
+    SNK_FRAME(void);
+    SNK_ENTER();
     snakehead::stamp_field(s, this->fields_order_, 2) = 1;
 }
 
@@ -183,6 +187,10 @@ const snakehead::Descriptor AddT::descriptor{"AddT", &NoDefault::descriptor, &Ad
 // L54: def __init__(self) -> None:
 void SkipAdd::init_()
 {
+    static constexpr snakehead::Function fn_{"__init__", "super_init_skipped_class_default_mro.py",
+                                             54};
+    SNK_FRAME(void);
+    SNK_ENTER();
     snakehead::stamp_field(s, this->fields_order_, 1) = 1;
 }
 
@@ -229,6 +237,10 @@ const snakehead::Descriptor Redeclare::descriptor{"Redeclare", &B::descriptor, &
 // L64: def __init__(self) -> None:
 void SkipRedeclare::init_()
 {
+    static constexpr snakehead::Function fn_{"__init__", "super_init_skipped_class_default_mro.py",
+                                             64};
+    SNK_FRAME(void);
+    SNK_ENTER();
     snakehead::stamp_field(s, this->fields_order_, 2) = 1;
 }
 
@@ -277,6 +289,10 @@ const snakehead::Descriptor Factory::descriptor{"Factory", &B::descriptor, &Fact
 // L74: def __init__(self) -> None:
 void SkipFactory::init_()
 {
+    static constexpr snakehead::Function fn_{"__init__", "super_init_skipped_class_default_mro.py",
+                                             74};
+    SNK_FRAME(void);
+    SNK_ENTER();
     snakehead::stamp_field(s, this->fields_order_, 2) = 1;
 }
 
@@ -331,6 +347,10 @@ const snakehead::Descriptor InitFalse::descriptor{"InitFalse", &B::descriptor, &
 // L84: def __init__(self) -> None:
 void SkipInitFalse::init_()
 {
+    static constexpr snakehead::Function fn_{"__init__", "super_init_skipped_class_default_mro.py",
+                                             84};
+    SNK_FRAME(void);
+    SNK_ENTER();
     snakehead::stamp_field(s, this->fields_order_, 2) = 1;
 }
 
@@ -438,6 +458,10 @@ const snakehead::Descriptor Level3::descriptor{"Level3", &Level2::descriptor, &L
 // L99: def __init__(self) -> None:
 void SkipLevel2::init_()
 {
+    static constexpr snakehead::Function fn_{"__init__", "super_init_skipped_class_default_mro.py",
+                                             99};
+    SNK_FRAME(void);
+    SNK_ENTER();
     snakehead::stamp_field(s, this->fields_order_, 3) = 1;
 }
 
@@ -463,6 +487,10 @@ const snakehead::Descriptor SkipLevel2::descriptor{"SkipLevel2", &Level2::descri
 // L104: def __init__(self) -> None:
 void SkipLevel3::init_()
 {
+    static constexpr snakehead::Function fn_{"__init__", "super_init_skipped_class_default_mro.py",
+                                             104};
+    SNK_FRAME(void);
+    SNK_ENTER();
     snakehead::stamp_field(s, this->fields_order_, 3) = 1;
 }
 
@@ -534,6 +562,10 @@ const snakehead::Descriptor OverPlain::descriptor{"OverPlain", &Plain::descripto
 // L118: def __init__(self) -> None:
 void SkipPlain::init_()
 {
+    static constexpr snakehead::Function fn_{"__init__", "super_init_skipped_class_default_mro.py",
+                                             118};
+    SNK_FRAME(void);
+    SNK_ENTER();
     snakehead::stamp_field(s, this->fields_order_, 2) = 1;
 }
 
@@ -558,6 +590,10 @@ const snakehead::Descriptor SkipPlain::descriptor{"SkipPlain", &Plain::descripto
 // L123: def __init__(self) -> None:
 void SkipOverPlain::init_()
 {
+    static constexpr snakehead::Function fn_{"__init__", "super_init_skipped_class_default_mro.py",
+                                             123};
+    SNK_FRAME(void);
+    SNK_ENTER();
     snakehead::stamp_field(s, this->fields_order_, 2) = 1;
 }
 
@@ -606,6 +642,10 @@ const snakehead::Descriptor Slots::descriptor{"Slots", nullptr, &Slots::gc_type,
 // L134: def __init__(self) -> None:
 void SkipSlots::init_()
 {
+    static constexpr snakehead::Function fn_{"__init__", "super_init_skipped_class_default_mro.py",
+                                             134};
+    SNK_FRAME(void);
+    SNK_ENTER();
     snakehead::stamp_field(s, this->fields_order_, 2) = 1;
 }
 
@@ -661,6 +701,10 @@ const snakehead::Descriptor SlotsOverB::descriptor{"SlotsOverB", &B::descriptor,
 // L144: def __init__(self) -> None:
 void SkipSlotsOverB::init_()
 {
+    static constexpr snakehead::Function fn_{"__init__", "super_init_skipped_class_default_mro.py",
+                                             144};
+    SNK_FRAME(void);
+    SNK_ENTER();
     snakehead::stamp_field(s, this->fields_order_, 3) = 1;
 }
 
@@ -752,6 +796,10 @@ const snakehead::Descriptor OverSlotsAgain::descriptor{"OverSlotsAgain", &Slots:
 // L159: def __init__(self) -> None:
 void SkipOverSlots::init_()
 {
+    static constexpr snakehead::Function fn_{"__init__", "super_init_skipped_class_default_mro.py",
+                                             159};
+    SNK_FRAME(void);
+    SNK_ENTER();
     snakehead::stamp_field(s, this->fields_order_, 3) = 1;
 }
 
@@ -777,6 +825,10 @@ const snakehead::Descriptor SkipOverSlots::descriptor{"SkipOverSlots", &OverSlot
 // L164: def __init__(self) -> None:
 void SkipOverSlotsAgain::init_()
 {
+    static constexpr snakehead::Function fn_{"__init__", "super_init_skipped_class_default_mro.py",
+                                             164};
+    SNK_FRAME(void);
+    SNK_ENTER();
     snakehead::stamp_field(s, this->fields_order_, 2) = 1;
 }
 
@@ -807,6 +859,7 @@ snakehead::list<snakehead::str> names_b(B* o)
     static constexpr snakehead::Function fn_{"names_b", "super_init_skipped_class_default_mro.py",
                                              168};
     SNK_FRAME(snakehead::list<snakehead::str>);
+    SNK_ENTER();
     snakehead::list<snakehead::str> out_;
     // L170: for k, v in vars(o).items():
     //           out.append(k)
@@ -821,6 +874,10 @@ snakehead::list<snakehead::str> names_b(B* o)
 // L175: def shape(o: B) -> str:
 snakehead::str shape(B* o)
 {
+    static constexpr snakehead::Function fn_{"shape", "super_init_skipped_class_default_mro.py",
+                                             175};
+    SNK_FRAME(snakehead::str);
+    SNK_ENTER();
     if (snakehead::field_is_readable(o, &B::fields_set_, 1, 1)) {
         snakehead::str yy = snakehead::get_field_d(o, &B::y, &B::fields_set_, 1, 1, "y");
         return "y=" + yy;
@@ -835,6 +892,7 @@ void show(snakehead::str name, B* o)
     static constexpr snakehead::Function fn_{"show", "super_init_skipped_class_default_mro.py",
                                              187};
     SNK_FRAME(void);
+    SNK_ENTER();
     snakehead::str y = snakehead::field_is_readable(o, &B::fields_set_, 1,
                                                     1) ? snakehead::get_field_d(o, &B::y, &B::fields_set_, 1, 1, "y") : "-";
     snakehead::Any by_name = snakehead::reflect::getattr_or(o,
@@ -878,40 +936,60 @@ void main()
     static constexpr snakehead::Function fn_{"main", "super_init_skipped_class_default_mro.py",
                                              194};
     SNK_FRAME(void);
+    SNK_ENTER();
     snakehead::stack<SkipOverride> skipoverride_obj;
     snakehead::stack<SkipAdd> skipadd_obj;
     snakehead::stack<SkipOverSlots> skipoverslots_obj;
     snakehead::stack<SkipOverSlotsAgain> skipoverslotsagain_obj;
-    ::super_init_skipped_class_default_mro::show("override",
-                                                 snakehead::init(snakehead::make<SkipOverride>()));
+    // L195: show("override", SkipOverride())
+    SkipOverride* skipoverride_1 = snakehead::init(snakehead::make<SkipOverride>());
+    SNK_CHECK(195);
+    ::super_init_skipped_class_default_mro::show("override", skipoverride_1);
     SNK_CHECK(195);
     OverrideT* t = snakehead::init(skipoverride_obj.make());
+    SNK_CHECK(196);
     snakehead::print("override as T", snakehead::get_field_d(t, &B::y, &B::fields_set_, 1, 1, "y"));
     NoDefault* a = snakehead::init(skipadd_obj.make());
+    SNK_CHECK(198);
     snakehead::print("add", snakehead::field_is_readable(a, &NoDefault::fields_set_, 0, 1),
                      snakehead::field_is_readable(a, &NoDefault::fields_set_, 0, 1) ? snakehead::get_field_d(a, &NoDefault::x, &NoDefault::fields_set_, 0, 1, "x") : snakehead::Int(-1));
-    ::super_init_skipped_class_default_mro::show("redeclare",
-                                                 snakehead::init(snakehead::make<SkipRedeclare>()));
+    // L200: show("redeclare", SkipRedeclare())
+    SkipRedeclare* skipredeclare_1 = snakehead::init(snakehead::make<SkipRedeclare>());
     SNK_CHECK(200);
-    ::super_init_skipped_class_default_mro::show("factory",
-                                                 snakehead::init(snakehead::make<SkipFactory>()));
+    ::super_init_skipped_class_default_mro::show("redeclare", skipredeclare_1);
+    SNK_CHECK(200);
+    // L201: show("factory", SkipFactory())
+    SkipFactory* skipfactory_1 = snakehead::init(snakehead::make<SkipFactory>());
     SNK_CHECK(201);
-    ::super_init_skipped_class_default_mro::show("init=False",
-                                                 snakehead::init(snakehead::make<SkipInitFalse>()));
+    ::super_init_skipped_class_default_mro::show("factory", skipfactory_1);
+    SNK_CHECK(201);
+    // L202: show("init=False", SkipInitFalse())
+    SkipInitFalse* skipinitfalse_1 = snakehead::init(snakehead::make<SkipInitFalse>());
     SNK_CHECK(202);
-    ::super_init_skipped_class_default_mro::show("level2",
-                                                 snakehead::init(snakehead::make<SkipLevel2>()));
+    ::super_init_skipped_class_default_mro::show("init=False", skipinitfalse_1);
+    SNK_CHECK(202);
+    // L203: show("level2", SkipLevel2())
+    SkipLevel2* skiplevel2_1 = snakehead::init(snakehead::make<SkipLevel2>());
     SNK_CHECK(203);
-    ::super_init_skipped_class_default_mro::show("level3",
-                                                 snakehead::init(snakehead::make<SkipLevel3>()));
+    ::super_init_skipped_class_default_mro::show("level2", skiplevel2_1);
+    SNK_CHECK(203);
+    // L204: show("level3", SkipLevel3())
+    SkipLevel3* skiplevel3_1 = snakehead::init(snakehead::make<SkipLevel3>());
     SNK_CHECK(204);
-    ::super_init_skipped_class_default_mro::show("plain",
-                                                 snakehead::init(snakehead::make<SkipPlain>()));
+    ::super_init_skipped_class_default_mro::show("level3", skiplevel3_1);
+    SNK_CHECK(204);
+    // L205: show("plain", SkipPlain())
+    SkipPlain* skipplain_1 = snakehead::init(snakehead::make<SkipPlain>());
     SNK_CHECK(205);
-    ::super_init_skipped_class_default_mro::show("over plain",
-                                                 snakehead::init(snakehead::make<SkipOverPlain>()));
+    ::super_init_skipped_class_default_mro::show("plain", skipplain_1);
+    SNK_CHECK(205);
+    // L206: show("over plain", SkipOverPlain())
+    SkipOverPlain* skipoverplain_1 = snakehead::init(snakehead::make<SkipOverPlain>());
+    SNK_CHECK(206);
+    ::super_init_skipped_class_default_mro::show("over plain", skipoverplain_1);
     SNK_CHECK(206);
     B* sb = snakehead::init(snakehead::make<SkipSlotsOverB>());
+    SNK_CHECK(207);
     // L208: print("slots over B", hasattr(sb, "y"), hasattr(sb, ["y"][0]), getattr(sb, "y", "?"), shape(sb))
     bool tmp_1 = snakehead::field_is_readable(sb, &B::fields_set_, 1, 1);
     bool tmp_2 = snakehead::reflect::hasattr(sb, snakehead::list<snakehead::str>{"y"}[0]);
@@ -922,19 +1000,23 @@ void main()
     SNK_CHECK(208);
     snakehead::print("slots over B", tmp_1, tmp_2, tmp_3, shape_1);
     Slots* s = snakehead::init(snakehead::make<SkipSlots>());
+    SNK_CHECK(209);
     // L210: print("slots", hasattr(s, "y"), hasattr(s, ["y"][0]))
     bool tmp_4 = snakehead::field_is_readable(s, &Slots::fields_set_, 1, 1);
     bool tmp_5 = snakehead::reflect::hasattr(s, snakehead::list<snakehead::str>{"y"}[0]);
     SNK_CHECK(210);
     snakehead::print("slots", tmp_4, tmp_5);
     Slots* o = snakehead::init(skipoverslots_obj.make());
+    SNK_CHECK(211);
     snakehead::print("over slots", snakehead::field_is_readable(o, &Slots::fields_set_, 1, 1),
                      snakehead::is<OverSlots>(o) && snakehead::field_is_readable(snakehead::narrowed_as<OverSlots, Slots>(o), &OverSlots::fields_set_, 0, 1),
                      snakehead::is<OverSlots>(o) && snakehead::field_is_readable(snakehead::narrowed_as<OverSlots, Slots>(o), &OverSlots::fields_set_, 0, 1) ? snakehead::get_field_d(static_cast<OverSlots*>(o), &OverSlots::z, &OverSlots::fields_set_, 0, 1, "z") : snakehead::Int(-1));
     Slots* g = snakehead::init(skipoverslotsagain_obj.make());
+    SNK_CHECK(213);
     snakehead::print("over slots again", snakehead::field_is_readable(g, &Slots::fields_set_, 1, 1),
                      snakehead::field_is_readable(g, &Slots::fields_set_, 1, 1) ? snakehead::get_field_d(g, &Slots::y, &Slots::fields_set_, 1, 1, "y") : "-");
     SkipOverride* r = snakehead::init(snakehead::make<SkipOverride>());
+    SNK_CHECK(215);
     snakehead::set_field(r, &B::x, &B::fields_set_, 0, &B::fields_order_, 0) = 1;
     // L217: print(repr(r), names_b(r))
     snakehead::str tmp_6 = snakehead::str(repr_text(r));

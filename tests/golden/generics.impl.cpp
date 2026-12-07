@@ -42,6 +42,9 @@ const snakehead::Descriptor Unit::descriptor{"Unit", nullptr, &Unit::gc_type, "_
 
 snakehead::Int lambda_closure_73_25::operator()(snakehead::Int x)
 {
+    static constexpr snakehead::Function fn_{"<lambda>", "generics.py", 73};
+    SNK_FRAME(snakehead::Int);
+    SNK_ENTER();
     return x * 10;
 }
 
@@ -49,6 +52,9 @@ void lambda_closure_73_25::trace_fields(snakehead::Tracer&) const {}
 
 snakehead::str lambda_closure_73_59::operator()(snakehead::Int x)
 {
+    static constexpr snakehead::Function fn_{"<lambda>", "generics.py", 73};
+    SNK_FRAME(snakehead::str);
+    SNK_ENTER();
     return snakehead::to_str(x) + "!";
 }
 
@@ -56,6 +62,9 @@ void lambda_closure_73_59::trace_fields(snakehead::Tracer&) const {}
 
 snakehead::Int lambda_closure_74_34::operator()(snakehead::str s)
 {
+    static constexpr snakehead::Function fn_{"<lambda>", "generics.py", 74};
+    SNK_FRAME(snakehead::Int);
+    SNK_ENTER();
     return snakehead::len(s);
 }
 
@@ -63,6 +72,9 @@ void lambda_closure_74_34::trace_fields(snakehead::Tracer&) const {}
 
 bool lambda_closure_76_24::operator()(Unit* u)
 {
+    static constexpr snakehead::Function fn_{"<lambda>", "generics.py", 76};
+    SNK_FRAME(bool);
+    SNK_ENTER();
     return u->hp > 0;
 }
 
@@ -70,6 +82,9 @@ void lambda_closure_76_24::trace_fields(snakehead::Tracer&) const {}
 
 snakehead::str lambda_closure_77_38::operator()(Unit* u)
 {
+    static constexpr snakehead::Function fn_{"<lambda>", "generics.py", 77};
+    SNK_FRAME(snakehead::str);
+    SNK_ENTER();
     return u->name;
 }
 
@@ -77,6 +92,9 @@ void lambda_closure_77_38::trace_fields(snakehead::Tracer&) const {}
 
 snakehead::Int lambda_closure_85_32::operator()(Unit* u)
 {
+    static constexpr snakehead::Function fn_{"<lambda>", "generics.py", 85};
+    SNK_FRAME(snakehead::Int);
+    SNK_ENTER();
     return u->hp;
 }
 
@@ -84,6 +102,9 @@ void lambda_closure_85_32::trace_fields(snakehead::Tracer&) const {}
 
 bool lambda_closure_87_42::operator()(snakehead::Int x)
 {
+    static constexpr snakehead::Function fn_{"<lambda>", "generics.py", 87};
+    SNK_FRAME(bool);
+    SNK_ENTER();
     return x > 100;
 }
 
@@ -94,6 +115,7 @@ void main()
 {
     static constexpr snakehead::Function fn_{"main", "generics.py", 70};
     SNK_FRAME(void);
+    SNK_ENTER();
     snakehead::list<snakehead::Int> nums{3, 1, 4, 1, 5};
     // L72: print(first(nums), last(nums), first(["a", "b"]))
     snakehead::Int first_1 = ::generics::first<snakehead::Int>(nums);
@@ -107,26 +129,35 @@ void main()
     // L73: print(map_list(nums, lambda x: x * 10), map_list(nums, lambda x: str(x) + "!"))
     snakehead::list<snakehead::Int> map_list_1 = ::generics::map_list<snakehead::Int, snakehead::Int>(nums,
                                                                                                       lambda_closure_73_25{});
+    SNK_CHECK(73);
     snakehead::list<snakehead::str> map_list_2 = ::generics::map_list<snakehead::Int, snakehead::str>(nums,
                                                                                                       lambda_closure_73_59{});
+    SNK_CHECK(73);
     snakehead::print(map_list_1, map_list_2);
     // L74: print(map_list(["ab", "cde"], lambda s: len(s)))
     snakehead::list<snakehead::str> xs = snakehead::list<snakehead::str>{"ab", "cde"};
     snakehead::fn<snakehead::Int(snakehead::str)> f = lambda_closure_74_34{};
-    snakehead::print(::generics::map_list<snakehead::str, snakehead::Int>(xs, f));
+    snakehead::list<snakehead::Int> map_list_3 = ::generics::map_list<snakehead::str, snakehead::Int>(xs,
+                                                                                                      f);
+    SNK_CHECK(74);
+    snakehead::print(map_list_3);
     snakehead::list<Unit*> units{snakehead::init(snakehead::make<Unit>(), "orc", 3),
                                  snakehead::init(snakehead::make<Unit>(), "elf", 0),
                                  snakehead::init(snakehead::make<Unit>(), "imp", 7)};
     snakehead::list<Unit*> alive = ::generics::keep<Unit*>(units, lambda_closure_76_24{});
+    SNK_CHECK(76);
     // L77: print(len(alive), map_list(alive, lambda u: u.name))
     snakehead::Int tmp_1 = snakehead::len(alive);
-    snakehead::list<snakehead::str> map_list_3 = ::generics::map_list<Unit*, snakehead::str>(alive,
+    snakehead::list<snakehead::str> map_list_4 = ::generics::map_list<Unit*, snakehead::str>(alive,
                                                                                              lambda_closure_77_38{});
-    snakehead::print(tmp_1, map_list_3);
+    SNK_CHECK(77);
+    snakehead::print(tmp_1, map_list_4);
     auto [s1, n1] = ::generics::swap<snakehead::Int, snakehead::str>(std::pair<snakehead::Int,
                                                                      snakehead::str>{1, "x"});
+    SNK_CHECK(78);
     auto [f2, s2] = ::generics::swap<snakehead::str, double>(std::pair<snakehead::str,
                                                              double>{"y", 2.5});
+    SNK_CHECK(79);
     snakehead::print(s1, n1, f2, s2);
     snakehead::dict<snakehead::str, snakehead::Int> ages = snakehead::dict<snakehead::str, snakehead::Int>{{"ann", 31},
                                                                                                            {"bob", 42}};
@@ -138,7 +169,9 @@ void main()
     snakehead::print(get_or_1, get_or_2);
     // L83: print(repeat("ha", 3), repeat(0.5, 2))
     snakehead::list<snakehead::str> repeat_1 = ::generics::repeat<snakehead::str>("ha", 3);
+    SNK_CHECK(83);
     snakehead::list<double> repeat_2 = ::generics::repeat<double>(0.5, 2);
+    SNK_CHECK(83);
     snakehead::print(repeat_1, repeat_2);
     // L84: print(ends(nums), reversed_copy(nums), reversed_copy(["p", "q"]))
     snakehead::list<snakehead::Int> ends_1 = ::generics::ends<snakehead::Int>(nums);
@@ -150,8 +183,10 @@ void main()
     SNK_CHECK(84);
     snakehead::print(ends_1, reversed_copy_1, reversed_copy_2);
     // L85: print(first(map_list(units, lambda u: u.hp)))
-    snakehead::Int first_3 = ::generics::first<snakehead::Int>(::generics::map_list<Unit*,
-                                                               snakehead::Int>(units, lambda_closure_85_32{}));
+    snakehead::list<snakehead::Int> map_list_5 = ::generics::map_list<Unit*, snakehead::Int>(units,
+                                                                                             lambda_closure_85_32{});
+    SNK_CHECK(85);
+    snakehead::Int first_3 = ::generics::first<snakehead::Int>(map_list_5);
     SNK_CHECK(85);
     snakehead::print(first_3);
     snakehead::list<snakehead::Int> empty;
@@ -159,8 +194,10 @@ void main()
     snakehead::Int tmp_2 = snakehead::len(snakehead::sys::argv);
     snakehead::Int value_1;
     if (snakehead::len(empty) > 0) {
-        snakehead::Int first_4 = ::generics::first<snakehead::Int>(::generics::keep<snakehead::Int>(nums,
-                                                                                                    lambda_closure_87_42{}));
+        snakehead::list<snakehead::Int> keep_1 = ::generics::keep<snakehead::Int>(nums,
+                                                                                  lambda_closure_87_42{});
+        SNK_CHECK(87);
+        snakehead::Int first_4 = ::generics::first<snakehead::Int>(keep_1);
         SNK_CHECK(87);
         value_1 = first_4;
     } else {

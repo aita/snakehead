@@ -9,6 +9,10 @@
 // the subclass overrides __repr__, a generic class (PEP 695) whose __init__ runs its base's
 // __init__ that calls a method the generic class overrides, and a three-level chain whose middle
 // class overrides the method and has no __init__ of its own, built from a leaf that has one.
+module;
+
+#include "snakehead/check.hpp"
+
 export module init_dispatch_more;
 
 import snakehead;
@@ -105,14 +109,23 @@ struct Box : snakehead::Object {
 // L44: def __init__(self, item: T) -> None:
 template <class T> void Box<T>::init_(T item)
 {
+    static constexpr snakehead::Function fn_{"__init__", "init_dispatch_more.py", 44};
+    SNK_FRAME(void);
+    SNK_ENTER();
     this->item = snakehead::shaded(item);
     text = snakehead::shaded("");
-    text = snakehead::shaded(show());
+    // L47: self.text = self.show()
+    snakehead::str show_1 = show();
+    SNK_CHECK(47);
+    text = snakehead::shaded(show_1);
 }
 
 // L49: def show(self) -> str:
 template <class T> snakehead::str Box<T>::show()
 {
+    static constexpr snakehead::Function fn_{"show", "init_dispatch_more.py", 49};
+    SNK_FRAME(snakehead::str);
+    SNK_ENTER();
     return "box";
 }
 
@@ -165,13 +178,20 @@ struct GBox : Labelled {
 // L63: def __init__(self, item: T) -> None:
 template <class T> void GBox<T>::init_(T item)
 {
+    static constexpr snakehead::Function fn_{"__init__", "init_dispatch_more.py", 63};
+    SNK_FRAME(void);
+    SNK_ENTER();
     items = snakehead::shaded(snakehead::list<T>{item, item});
     Labelled::init_();
+    SNK_CHECK(65);
 }
 
 // L67: def show(self) -> str:
 template <class T> snakehead::str GBox<T>::show()
 {
+    static constexpr snakehead::Function fn_{"show", "init_dispatch_more.py", 67};
+    SNK_FRAME(snakehead::str);
+    SNK_ENTER();
     return "gbox of " + snakehead::to_str(snakehead::len(items));
 }
 

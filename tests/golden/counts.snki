@@ -1,5 +1,5 @@
 snakehead-interface 1
 module counts (counts.py)
 imports 
-def $init() -> None: not realtime
-cpp-interface cec58486bfe4e2cb7ef73077e9ad97ae
+def $init() -> None: may raise RecursionError; not realtime
+cpp-interface 3a439ce0985cca1559a209c2ea4d5b78

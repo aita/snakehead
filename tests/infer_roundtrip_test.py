@@ -424,6 +424,18 @@ KNOWN_GAPS: dict[str, str] = {
     "tests/cases/vars_assignment_order_mixed.py::retag": BY_DESIGN_PROTOCOL,
     "tests/cases/vars_assignment_order_mixed.py": LATE_FIELD_IN_OVERRIDE,
     "tests/cases/module_var_paths.py": MODULE_VAR_UNTYPED,
+    # endless recursion on purpose (RecursionError caught, C1 part 4)
+    "tests/cases/recursion_caught.py::down": RECURSION,
+    "tests/cases/recursion_caught.py::Walker.walk": RECURSION,
+    "tests/cases/recursion_caught.py::via": RECURSION,
+    "tests/cases/recursion_caught.py::cleanup.deep": RECURSION,
+    "tests/cases/recursion_caught.py::counting": RECURSION,
+    "tests/cases/recursion_caught.py::key": FUNCTION_VALUES,
+    "tests/cases/recursion_caught.py::closing": GENERATOR_KINDS,
+    "tests/cases/key_raises.py::key": FUNCTION_VALUES,
+    "tests/cases/key_raises.py::deep_key": FUNCTION_VALUES,
+    "tests/cases/key_raises.py::deep": RECURSION,
+    "tests/cases/key_raises.py::Quiet.__exit__": WITH_UNHINTED,
 }
 
 # the calls that leave a local's type partial, settled by its first use (COMPILER.md, Inference)

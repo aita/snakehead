@@ -23,6 +23,7 @@ void main()
 {
     static constexpr snakehead::Function fn_{"main", "lists.py", 7};
     SNK_FRAME(void);
+    SNK_ENTER();
     snakehead::list<snakehead::Int> xs{5, 3, 8, 1};
     xs.append(9);
     // L10: print(xs.pop(), xs.pop(0), xs)

@@ -55,7 +55,11 @@ const snakehead::Descriptor Mover::descriptor{"Mover", &Entity::descriptor, &Mov
 // L50: def update(self, dt: float) -> float:
 double Player::update(double dt)
 {
+    static constexpr snakehead::Function fn_{"update", "super_calls.py", 50};
+    SNK_FRAME(double);
+    SNK_ENTER();
     double r = Mover::update(dt);
+    SNK_CHECK(51);
     log.append("Player.update");
     return r * 2.0;
 }
@@ -63,7 +67,13 @@ double Player::update(double dt)
 // L55: def describe(self) -> str:
 snakehead::str Player::describe()
 {
-    return "player, " + Entity::describe();
+    static constexpr snakehead::Function fn_{"describe", "super_calls.py", 55};
+    SNK_FRAME(snakehead::str);
+    SNK_ENTER();
+    // L57: return "player, " + super().describe()
+    snakehead::str describe_1 = Entity::describe();
+    SNK_CHECK(57);
+    return "player, " + describe_1;
 }
 
 // L59: def lines(self) -> list[str]:
@@ -71,16 +81,22 @@ snakehead::list<snakehead::str> Player::lines()
 {
     static constexpr snakehead::Function fn_{"lines", "super_calls.py", 59};
     SNK_FRAME(snakehead::list<snakehead::str>);
+    SNK_ENTER();
     snakehead::list<snakehead::str> __snk_comp_62_12;
     for (std::int64_t __snk_v_i_62_12 = 0; __snk_v_i_62_12 < 2; __snk_v_i_62_12++) {
-        __snk_comp_62_12.append(Entity::describe() + snakehead::to_str(snakehead::Int(__snk_v_i_62_12)));
+        // L62: [super().describe() + str(i) for i in range(2)]
+        snakehead::str describe_1 = Entity::describe();
+        SNK_CHECK(62);
+        __snk_comp_62_12.append(describe_1 + snakehead::to_str(snakehead::Int(__snk_v_i_62_12)));
     }
     snakehead::list<snakehead::str> a = __snk_comp_62_12;
     // L63: b = sorted(p for p in super().parts())
     snakehead::list<snakehead::str> __snk_comp_63_18;
     snakehead::str __snk_v_p_63_18;
     // L63: (p for p in super().parts())
-    snakehead::Iterator<snakehead::str>* generator_1 = Mover::parts();
+    snakehead::Iterator<snakehead::str>* parts_1 = Mover::parts();
+    SNK_CHECK(63);
+    snakehead::Iterator<snakehead::str>* generator_1 = parts_1;
     snakehead::try_(
         [&] {
             while (generator_1->next(__snk_v_p_63_18)) {
@@ -114,6 +130,11 @@ Entity_parts::Entity_parts(Entity* self) : self(self) {}
 // It is marked finished while it runs: an error leaves it so.
 bool Entity_parts::next(snakehead::str& out)
 {
+    if (!snakehead::resume()) {
+        state = -1;
+        return false;
+    }
+    snakehead::activation depth_;
     const int __snk_resume = state;
     state = -1;
     switch (__snk_resume) {
@@ -152,6 +173,11 @@ Mover_parts::Mover_parts(Mover* self) : self(self) {}
 // It is marked finished while it runs: an error leaves it so.
 bool Mover_parts::next(snakehead::str& out)
 {
+    if (!snakehead::resume()) {
+        state = -1;
+        return false;
+    }
+    snakehead::activation depth_;
     const int __snk_resume = state;
     state = -1;
     switch (__snk_resume) {
@@ -198,6 +224,9 @@ const snakehead::Descriptor Mover_parts::descriptor{"Mover_parts", nullptr, &Mov
 // L9: def __init__(self, name: str) -> None:
 void Entity::init_(snakehead::str name)
 {
+    static constexpr snakehead::Function fn_{"__init__", "super_calls.py", 9};
+    SNK_FRAME(void);
+    SNK_ENTER();
     this->name = snakehead::shaded(name);
     log = snakehead::shaded(snakehead::list<snakehead::str>());
 }
@@ -205,6 +234,9 @@ void Entity::init_(snakehead::str name)
 // L13: def update(self, dt: float) -> float:
 double Entity::update(double dt)
 {
+    static constexpr snakehead::Function fn_{"update", "super_calls.py", 13};
+    SNK_FRAME(double);
+    SNK_ENTER();
     log.append(snakehead::format("Entity.update ", dt));
     return dt;
 }
@@ -212,38 +244,60 @@ double Entity::update(double dt)
 // L17: def describe(self) -> str:
 snakehead::str Entity::describe()
 {
+    static constexpr snakehead::Function fn_{"describe", "super_calls.py", 17};
+    SNK_FRAME(snakehead::str);
+    SNK_ENTER();
     return snakehead::format("entity ", name);
 }
 
 // L20: def tick(self) -> None:
 void Entity::tick()
 {
+    static constexpr snakehead::Function fn_{"tick", "super_calls.py", 20};
+    SNK_FRAME(void);
+    SNK_ENTER();
     update(0.5);
+    SNK_CHECK(22);
 }
 
 // L24: def __str__(self) -> str:
 snakehead::str Entity::str_()
 {
+    static constexpr snakehead::Function fn_{"__str__", "super_calls.py", 24};
+    SNK_FRAME(snakehead::str);
+    snakehead::runtime_called snk_onward_;
+    SNK_ENTER();
     return snakehead::format("<", name, ">");
 }
 
 // L27: def parts(self) -> Iterator[str]:
 snakehead::Iterator<snakehead::str>* Entity::parts()
 {
+    static constexpr snakehead::Function fn_{"parts", "super_calls.py", 27};
+    SNK_FRAME(snakehead::Iterator<snakehead::str>*);
+    SNK_ENTER();
     return snakehead::make<::super_calls::Entity_parts>(this);
 }
 
 // L32: def __init__(self, name: str, speed: float) -> None:
 void Mover::init_(snakehead::str name, double speed)
 {
+    static constexpr snakehead::Function fn_{"__init__", "super_calls.py", 32};
+    SNK_FRAME(void);
+    SNK_ENTER();
     Entity::init_(name);
+    SNK_CHECK(33);
     this->speed = speed;
 }
 
 // L36: def update(self, dt: float) -> float:
 double Mover::update(double dt)
 {
+    static constexpr snakehead::Function fn_{"update", "super_calls.py", 36};
+    SNK_FRAME(double);
+    SNK_ENTER();
     double moved = Entity::update(dt * speed);
+    SNK_CHECK(37);
     log.append(snakehead::format("Mover.update ", moved));
     return moved;
 }
@@ -251,45 +305,75 @@ double Mover::update(double dt)
 // L41: def __str__(self) -> str:
 snakehead::str Mover::str_()
 {
-    return "mover " + Entity::str_();
+    static constexpr snakehead::Function fn_{"__str__", "super_calls.py", 41};
+    SNK_FRAME(snakehead::str);
+    snakehead::runtime_called snk_onward_;
+    SNK_ENTER();
+    // L42: return "mover " + super().__str__()
+    snakehead::str __str___1 = Entity::str_();
+    SNK_CHECK(42);
+    return "mover " + __str___1;
 }
 
 // L44: def parts(self) -> Iterator[str]:
 snakehead::Iterator<snakehead::str>* Mover::parts()
 {
+    static constexpr snakehead::Function fn_{"parts", "super_calls.py", 44};
+    SNK_FRAME(snakehead::Iterator<snakehead::str>*);
+    SNK_ENTER();
     return snakehead::make<::super_calls::Mover_parts>(this);
 }
 
 // L67: def main() -> None:
 void main()
 {
+    static constexpr snakehead::Function fn_{"main", "super_calls.py", 67};
+    SNK_FRAME(void);
+    SNK_ENTER();
     snakehead::stack<Mover> mover_obj;
-    snakehead::print(snakehead::init(snakehead::make<Player>(), "p", 1.0)->lines());
+    // L68: print(Player("p", 1.0).lines())
+    Player* player_1 = snakehead::init(snakehead::make<Player>(), "p", 1.0);
+    SNK_CHECK(68);
+    snakehead::list<snakehead::str> lines_1 = player_1->lines();
+    SNK_CHECK(68);
+    snakehead::print(lines_1);
     Player* p = snakehead::init(snakehead::make<Player>(), "ann", 3.0);
-    snakehead::print(p->update(1.0));
+    SNK_CHECK(69);
+    // L70: print(p.update(1.0))
+    double update_1 = p->update(1.0);
+    SNK_CHECK(70);
+    snakehead::print(update_1);
     p->tick();
+    SNK_CHECK(71);
     snakehead::print(p->log);
-    snakehead::print(p->describe());
+    // L73: print(p.describe())
+    snakehead::str describe_1 = p->describe();
+    SNK_CHECK(73);
+    snakehead::print(describe_1);
     // L74: print(str(p), f"{p}")
     snakehead::str __str___1 = p->str_();
-    snakehead::str tmp_1 = snakehead::format(p->format_(""));
-    snakehead::print(__str___1, tmp_1);
+    SNK_CHECK(74);
+    snakehead::print(__str___1, snakehead::format(p->format_("")));
     snakehead::str part;
     ::super_calls::Mover_parts* Mover_parts_1 = snakehead::make<::super_calls::Mover_parts>(p);
     snakehead::try_(
         [&] {
+            SNK_FRAME(void);
             while (Mover_parts_1->next(part)) {
                 snakehead::print(part);
             }
+            SNK_CHECK(75);
         },
         snakehead::finally([&] {
             snakehead::close_generator(Mover_parts_1);
         }));
-    snakehead::onward_if_raised();
+    SNK_PASS
     Entity* m = snakehead::init(mover_obj.make(), "bob", 2.0);
+    SNK_CHECK(77);
     // L78: print(m.update(0.25), m.log)
-    double update_1 = m->update(0.25);
-    snakehead::print(update_1, m->log);
+    double update_2 = m->update(0.25);
+    SNK_CHECK(78);
+    snakehead::print(update_2, m->log);
 }
 
 }  // namespace super_calls

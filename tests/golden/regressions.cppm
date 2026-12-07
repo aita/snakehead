@@ -180,6 +180,7 @@ struct generator_with_check final : snakehead::Generator<snakehead::Int, snakehe
     static const snakehead::Descriptor descriptor;
     snakehead::Int n;
     std::int64_t i = 0;
+    snakehead::Int trace_1;
 
     explicit generator_with_check(snakehead::Int n);
 

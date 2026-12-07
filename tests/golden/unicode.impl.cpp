@@ -27,6 +27,7 @@ snakehead::Int mix(snakehead::Int h, snakehead::str s)
 {
     static constexpr snakehead::Function fn_{"mix", "unicode.py", 14};
     SNK_FRAME(snakehead::Int);
+    SNK_ENTER();
     for (snakehead::str ch : s.chars()) {
         // L16: h = (h * 131 + ord(ch)) % MODULUS
         snakehead::Int tmp_1 = snakehead::ord(ch);
@@ -39,6 +40,9 @@ snakehead::Int mix(snakehead::Int h, snakehead::str s)
 // L20: def flags(s: str) -> int:
 snakehead::Int flags(snakehead::str s)
 {
+    static constexpr snakehead::Function fn_{"flags", "unicode.py", 20};
+    SNK_FRAME(snakehead::Int);
+    SNK_ENTER();
     snakehead::list<bool> bits{s.isalpha_(), s.isdigit_(), s.isdecimal_(), s.isnumeric_(),
                                s.isalnum_(), s.isupper_(), s.islower_(), s.istitle_(), s.isspace_(),
                                s.isprintable_(), s.isidentifier_(), s.isascii_()};
@@ -54,6 +58,7 @@ snakehead::Int block(snakehead::Int start, snakehead::Int stop)
 {
     static constexpr snakehead::Function fn_{"block", "unicode.py", 29};
     SNK_FRAME(snakehead::Int);
+    SNK_ENTER();
     snakehead::Int h = 0;
     for (std::int64_t c = start.value(); c < stop; c++) {
         snakehead::str ch = snakehead::chr(c);
@@ -72,7 +77,10 @@ snakehead::Int block(snakehead::Int start, snakehead::Int stop)
             SNK_CHECK(38);
             h = ::unicode::mix(h, s.casefold());
             SNK_CHECK(39);
-            h = (h * 8191 + ::unicode::flags(s)) % MODULUS;
+            // L40: h = (h * 8191 + flags(s)) % MODULUS
+            snakehead::Int flags_1 = ::unicode::flags(s);
+            SNK_CHECK(40);
+            h = (h * 8191 + flags_1) % MODULUS;
         }
     }
     return h;
@@ -83,6 +91,7 @@ void main()
 {
     static constexpr snakehead::Function fn_{"main", "unicode.py", 44};
     SNK_FRAME(void);
+    SNK_ENTER();
     snakehead::list<snakehead::str> words{"straße", "ﬃ ﬂ ﬅ", "ŉ ǰ ΐ ΰ", "İstanbul",
                                           "ı i İ I", "ǅemal ǈ ǋ ǲ", "ǆ Ǆ ǉ Ǉ",
                                           "ὈΔΥΣΣΕΎΣ", "ᾳ ᾼ ῳ ῼ ᾀ ᾈ ᾷ",
@@ -113,12 +122,22 @@ void main()
     for (snakehead::str w : words) {
         snakehead::print(snakehead::repr(w), w.upper(), w.lower(), w.title(), w.capitalize(),
                          w.swapcase(), w.casefold());
-        snakehead::print("   ", ::unicode::flags(w), snakehead::len(w.upper()),
-                         snakehead::len(w.lower()), w.upper().lower() == w.lower());
+        // L69: print("   ", flags(w), len(w.upper()), len(w.lower()), w.upper().lower() == w.lower())
+        snakehead::Int flags_1 = ::unicode::flags(w);
+        SNK_CHECK(69);
+        snakehead::print("   ", flags_1, snakehead::len(w.upper()), snakehead::len(w.lower()),
+                         w.upper().lower() == w.lower());
     }
     for (snakehead::str d : digits) {
-        snakehead::print(d, d.isdigit_(), d.isdecimal_(), d.isnumeric_(), d.isalnum_(),
-                         d.isalpha_(), ::unicode::flags(d));
+        // L71: print(d, d.isdigit(), d.isdecimal(), d.isnumeric(), d.isalnum(), d.isalpha(), flags(d))
+        bool tmp_1 = d.isdigit_();
+        bool tmp_2 = d.isdecimal_();
+        bool tmp_3 = d.isnumeric_();
+        bool tmp_4 = d.isalnum_();
+        bool tmp_5 = d.isalpha_();
+        snakehead::Int flags_2 = ::unicode::flags(d);
+        SNK_CHECK(71);
+        snakehead::print(d, tmp_1, tmp_2, tmp_3, tmp_4, tmp_5, flags_2);
     }
     snakehead::print(snakehead::str("ß").upper() == "SS", snakehead::str("ΟΔΟΣ").lower(),
                      snakehead::str("ǅ").swapcase(), snakehead::str("ǆ").title(),
@@ -137,10 +156,10 @@ void main()
     snakehead::Int k_stop_1 = snakehead::len(starts);
     for (std::int64_t k = 0; k < k_stop_1; k++) {
         // L78: print(starts[k], block(starts[k], stops[k]))
-        snakehead::Int tmp_1 = starts[k];
+        snakehead::Int tmp_6 = starts[k];
         snakehead::Int block_1 = ::unicode::block(starts[k], stops[k]);
         SNK_CHECK(78);
-        snakehead::print(tmp_1, block_1);
+        snakehead::print(tmp_6, block_1);
     }
 }
 

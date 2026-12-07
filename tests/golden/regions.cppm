@@ -15,6 +15,7 @@
 module;
 
 #include <cstdint>
+#include "snakehead/check.hpp"
 
 export module regions;
 
@@ -77,6 +78,10 @@ struct held final : snakehead::Generator<snakehead::Int, snakehead::NoneType, sn
     static const snakehead::Descriptor descriptor;
     snakehead::Int seed;
     Boom* e = nullptr;
+    snakehead::str tmp_1;
+    snakehead::Int total_1;
+    Payload* payload_1 = nullptr;
+    Boom* boom_1 = nullptr;
     int tstate_1 = 0;
     int tstate_2 = 0;
     snakehead::BaseException* held_2 = nullptr;
@@ -107,6 +112,8 @@ struct scoped final : snakehead::Generator<snakehead::Int, snakehead::NoneType, 
     static const snakehead::Descriptor descriptor;
     snakehead::Int seed;
     std::int64_t k = 0;
+    Payload* payload_1 = nullptr;
+    Scope* scope_1 = nullptr;
     Scope* with_1 = nullptr;
     int tstate_1 = 0;
 

@@ -6,6 +6,10 @@
 //
 // Unit, whose method takes world's World: `from . import world` while world is still
 // initialising (CPython finds it in sys.modules).
+module;
+
+#include "snakehead/check.hpp"
+
 module cyclepkg.units.cycle_;
 
 import snakehead;
@@ -16,13 +20,20 @@ namespace cyclepkg::units {
 // L7: def __init__(self, name: str) -> None:
 void Unit::init_(snakehead::str name)
 {
+    static constexpr snakehead::Function fn_{"__init__", "cyclepkg/units.py", 7};
+    SNK_FRAME(void);
+    SNK_ENTER();
     this->name = snakehead::shaded(name);
 }
 
 // L10: def place(self, w: world.World) -> None:
 void Unit::place(::cyclepkg::world::World* w)
 {
+    static constexpr snakehead::Function fn_{"place", "cyclepkg/units.py", 10};
+    SNK_FRAME(void);
+    SNK_ENTER();
     w->add(this);
+    SNK_CHECK(11);
 }
 
 void Unit::trace_fields(snakehead::Tracer& t) const
@@ -41,7 +52,11 @@ const snakehead::Descriptor Unit::descriptor{"cyclepkg.units.Unit", nullptr, &Un
 // cyclepkg/units.py's top, which the initialisation runs.
 void __snk_top()
 {
+    static constexpr snakehead::Function fn_{"<module>", "cyclepkg/units.py", 1};
+    SNK_FRAME(void);
+    SNK_ENTER();
     ::cyclepkg::world::__snk_init();
+    SNK_CHECK(3);
 }
 
 // The module's initialisation (cyclepkg/units.py's top): it runs once, at the first import of the module (again after one that raised).

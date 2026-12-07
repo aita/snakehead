@@ -6,45 +6,45 @@ file super_init_skipped_protocol.cppm super_init_skipped_protocol.py
 198 39 class Shown:
 213 48 class Later(Shown):
 231 57 def show(n: Named) -> str:
-233 58 return n.name
-237 61 def rename(n: Named, to: str) -> None:
-239 62 n.name = to
-243 65 def both(x: Labelled) -> str:
-246 66 return x.name + " " + str(x.size)
-251 69 def keep(x: Labelled) -> Named:
-253 70 return x
+236 58 return n.name
+240 61 def rename(n: Named, to: str) -> None:
+245 62 n.name = to
+249 65 def both(x: Labelled) -> str:
+255 66 return x.name + " " + str(x.size)
+260 69 def keep(x: Labelled) -> Named:
+265 70 return x
 file super_init_skipped_protocol.impl.cpp super_init_skipped_protocol.py
 40 21 def __init__(self, name: str) -> None:
-42 22 self.name = name
-43 23 self.size = 3
-60 27 def __init__(self, ready: bool) -> None:
-62 28 self.ready = ready
-63 29 if ready:
-64 30 super().__init__("lazy")
-83 34 def __init__(self) -> None:
-85 35 self.name = "plain"
-86 36 self.size = 1
-103 40 def __init__(self) -> None:
-105 41 self.size = 0
-106 42 self.show()
-110 44 def show(self) -> None:
-125 49 def __init__(self) -> None:
-127 50 super().__init__()
-128 51 self.name = "later"
-132 53 def show(self) -> None:
-134 54 print("shown, name set:", hasattr(self, "name"))
-152 73 def main() -> None:
-164 74 print(show(Lazy(True)), show(Plain()), show(Later()))
-172 75 a: Named = Lazy(True)
-173 76 print(a.name)
-174 77 p: Named = Plain()
-175 78 print(p.name)
-176 79 late = Lazy(False)
-177 80 rename(late, "set later")
-179 81 print(late.name, show(late))
-184 82 held: list[Labelled] = [Lazy(True), Plain(), Later()]
-189 83 for h in held:
-191 84 print(both(h), keep(h).name, show(h))
-199 85 b: Named = Lazy(False)
-200 86 b.name = "via the protocol"
-201 87 print(b.name, hasattr(late, "size"))
+45 22 self.name = name
+46 23 self.size = 3
+63 27 def __init__(self, ready: bool) -> None:
+68 28 self.ready = ready
+69 29 if ready:
+70 30 super().__init__("lazy")
+90 34 def __init__(self) -> None:
+95 35 self.name = "plain"
+96 36 self.size = 1
+113 40 def __init__(self) -> None:
+118 41 self.size = 0
+119 42 self.show()
+124 44 def show(self) -> None:
+144 49 def __init__(self) -> None:
+149 50 super().__init__()
+151 51 self.name = "later"
+155 53 def show(self) -> None:
+160 54 print("shown, name set:", hasattr(self, "name"))
+178 73 def main() -> None:
+191 74 print(show(Lazy(True)), show(Plain()), show(Later()))
+205 75 a: Named = Lazy(True)
+208 76 print(a.name)
+210 77 p: Named = Plain()
+213 78 print(p.name)
+214 79 late = Lazy(False)
+216 80 rename(late, "set later")
+219 81 print(late.name, show(late))
+224 82 held: list[Labelled] = [Lazy(True), Plain(), Later()]
+234 83 for h in held:
+236 84 print(both(h), keep(h).name, show(h))
+246 85 b: Named = Lazy(False)
+249 86 b.name = "via the protocol"
+250 87 print(b.name, hasattr(late, "size"))

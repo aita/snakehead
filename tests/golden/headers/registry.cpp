@@ -24,6 +24,9 @@ const snakehead::Descriptor Player::descriptor{"registry.Player", nullptr, &Play
 // L5: def __init__(self, name: str) -> None:
 void Player::init_(snakehead::str name)
 {
+    static constexpr snakehead::Function fn_{"__init__", "registry.py", 5};
+    SNK_FRAME(void);
+    SNK_ENTER();
     this->name = snakehead::shaded(name);
     ::registry::REGISTRY.append(this);
 }
@@ -31,6 +34,9 @@ void Player::init_(snakehead::str name)
 // L10: def log(what: str) -> int:
 snakehead::Int log(snakehead::str what)
 {
+    static constexpr snakehead::Function fn_{"log", "registry.py", 10};
+    SNK_FRAME(snakehead::Int);
+    SNK_ENTER();
     ::registry::EVENTS.append(what);
     return snakehead::len(::registry::EVENTS);
 }
@@ -38,18 +44,32 @@ snakehead::Int log(snakehead::str what)
 // L23: def bump() -> None:
 void bump()
 {
+    static constexpr snakehead::Function fn_{"bump", "registry.py", 23};
+    SNK_FRAME(void);
+    SNK_ENTER();
     ::registry::items.append(snakehead::len(::registry::items) + ::registry::LEVELS[2]);
 }
 
 // registry.py's top, which the initialisation runs.
 void __snk_top()
 {
+    static constexpr snakehead::Function fn_{"<module>", "registry.py", 1};
+    SNK_FRAME(void);
+    SNK_ENTER();
     ::registry::EVENTS = snakehead::shaded(snakehead::list<snakehead::str>());
     ::registry::REGISTRY = snakehead::shaded(snakehead::list<Player*>());
     ::registry::LEVELS = snakehead::shaded(snakehead::tuple_of<snakehead::Int>{1, 2, 3});
     ::registry::items = snakehead::shaded(snakehead::list<snakehead::Int>{1, 2});
-    ::registry::HERO = snakehead::shaded(snakehead::init(snakehead::make<Player>(), "hero"));
-    ::registry::FIRST = ::registry::log("registry");
+    // L19: HERO = Player("hero")
+    Player* player_1 = snakehead::init(snakehead::make<Player>(), "hero");
+    SNK_CHECK(19);
+    ::registry::HERO = snakehead::shaded(player_1);
+    SNK_CHECK(19);
+    // L20: FIRST = log("registry")
+    snakehead::Int log_1 = ::registry::log("registry");
+    SNK_CHECK(20);
+    ::registry::FIRST = log_1;
+    SNK_CHECK(20);
 }
 
 // The module's initialisation (registry.py's top): it runs once, at the first import of the module (again after one that raised).

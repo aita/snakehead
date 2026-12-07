@@ -43,9 +43,11 @@ void Base::init_(snakehead::list<Base*> seen, bool fail)
 {
     static constexpr snakehead::Function fn_{"__init__", "init_late_fields.py", 19};
     SNK_FRAME(void);
+    SNK_ENTER();
     name = snakehead::shaded("base");
     seen.append(this);
     describe();
+    SNK_CHECK(22);
     if (fail) {
         // L24: raise Refused()
         SNK_RAISE(snakehead::make<Refused>(), 24);
@@ -55,6 +57,9 @@ void Base::init_(snakehead::list<Base*> seen, bool fail)
 // L26: def describe(self) -> None:
 void Base::describe()
 {
+    static constexpr snakehead::Function fn_{"describe", "init_late_fields.py", 26};
+    SNK_FRAME(void);
+    SNK_ENTER();
     snakehead::print("describe", name);
 }
 
@@ -75,6 +80,7 @@ void Child::init_(snakehead::list<Base*> seen, bool fail)
 {
     static constexpr snakehead::Function fn_{"__init__", "init_late_fields.py", 31};
     SNK_FRAME(void);
+    SNK_ENTER();
     early = 1;
     Base::init_(seen, fail);
     SNK_CHECK(33);
@@ -86,6 +92,9 @@ void Child::init_(snakehead::list<Base*> seen, bool fail)
 // L37: def describe(self) -> None:
 void Child::describe()
 {
+    static constexpr snakehead::Function fn_{"describe", "init_late_fields.py", 37};
+    SNK_FRAME(void);
+    SNK_ENTER();
     snakehead::print("child describe", name, early);
     snakehead::set_field(this, &Child::late, &Child::fields_set_, 0) = 5;
 }
@@ -93,6 +102,9 @@ void Child::describe()
 // L41: def grow(self, k: int) -> None:
 void Child::grow(snakehead::Int k)
 {
+    static constexpr snakehead::Function fn_{"grow", "init_late_fields.py", 41};
+    SNK_FRAME(void);
+    SNK_ENTER();
     snakehead::set_field(this, &Child::late, &Child::fields_set_, 0) = k;
     snakehead::set_field(this, &Child::items, &Child::fields_set_,
                          1) = snakehead::shaded(snakehead::list<snakehead::Int>{k});
@@ -119,6 +131,7 @@ void Shortened::init_(snakehead::list<Base*> seen, bool short_)
 {
     static constexpr snakehead::Function fn_{"__init__", "init_late_fields.py", 47};
     SNK_FRAME(void);
+    SNK_ENTER();
     Base::init_(seen, false);
     SNK_CHECK(48);
     if (short_) {
@@ -130,6 +143,9 @@ void Shortened::init_(snakehead::list<Base*> seen, bool short_)
 // L53: def describe(self) -> None:
 void Shortened::describe()
 {
+    static constexpr snakehead::Function fn_{"describe", "init_late_fields.py", 53};
+    SNK_FRAME(void);
+    SNK_ENTER();
     snakehead::print("shortened describe", name);
 }
 
@@ -154,6 +170,7 @@ void Grand::init_(snakehead::list<Base*> seen)
 {
     static constexpr snakehead::Function fn_{"__init__", "init_late_fields.py", 58};
     SNK_FRAME(void);
+    SNK_ENTER();
     Child::init_(seen, false);
     SNK_CHECK(59);
     snakehead::set_field(this, &Grand::depth, &Grand::fields_set_, 0) = 3;
@@ -162,6 +179,9 @@ void Grand::init_(snakehead::list<Base*> seen)
 // L62: def describe(self) -> None:
 void Grand::describe()
 {
+    static constexpr snakehead::Function fn_{"describe", "init_late_fields.py", 62};
+    SNK_FRAME(void);
+    SNK_ENTER();
     snakehead::print("grand describe", early);
 }
 
@@ -184,6 +204,7 @@ void main()
 {
     static constexpr snakehead::Function fn_{"main", "init_late_fields.py", 66};
     SNK_FRAME(void);
+    SNK_ENTER();
     snakehead::list<Base*> seen;
     Child* c = snakehead::init(snakehead::make<Child>(), seen, false);
     SNK_CHECK(68);
@@ -209,6 +230,7 @@ void main()
         snakehead::print(static_cast<Child*>(p)->early,
                          snakehead::get_field(static_cast<Child*>(p), &Child::late, &Child::fields_set_, 0, "late"));
         static_cast<Child*>(p)->grow(7);
+        SNK_CHECK(80);
         // L81: print(p.late, p.items)
         snakehead::Int tmp_2 = snakehead::get_field(static_cast<Child*>(p), &Child::late,
                                                     &Child::fields_set_, 0, "late");

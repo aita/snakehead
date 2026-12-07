@@ -20,6 +20,9 @@ namespace parsing {
 // L8: def __init__(self, v: int) -> None:
 void Box::init_(snakehead::Int v)
 {
+    static constexpr snakehead::Function fn_{"__init__", "parsing.py", 8};
+    SNK_FRAME(void);
+    SNK_ENTER();
     this->v = v;
 }
 
@@ -38,6 +41,9 @@ const snakehead::Descriptor Box::descriptor{"Box", nullptr, &Box::gc_type, "__ma
 // L12: def biggest(boxes: list[Box]) -> Box | None:
 Box* biggest(snakehead::list<Box*> boxes)
 {
+    static constexpr snakehead::Function fn_{"biggest", "parsing.py", 12};
+    SNK_FRAME(Box*);
+    SNK_ENTER();
     Box* best = nullptr;
     for (Box* b : boxes) {
         if (best == nullptr || b->v > best->v) {
@@ -50,6 +56,9 @@ Box* biggest(snakehead::list<Box*> boxes)
 // L20: def describe(b: Box | None) -> str:
 snakehead::str describe(Box* b)
 {
+    static constexpr snakehead::Function fn_{"describe", "parsing.py", 20};
+    SNK_FRAME(snakehead::str);
+    SNK_ENTER();
     if (b == nullptr || b->v < 0) {
         return "none or negative";
     }
@@ -61,6 +70,7 @@ void main()
 {
     static constexpr snakehead::Function fn_{"main", "parsing.py", 26};
     SNK_FRAME(void);
+    SNK_ENTER();
     snakehead::stack<Box> box_obj;
     snakehead::str s;
     for (snakehead::str s_item_1 : snakehead::list<snakehead::str>{"42", " -7 ", "+3", "1_000", "0",
@@ -85,11 +95,25 @@ void main()
         SNK_CHECK(30);
         snakehead::print(tmp_3, tmp_4);
     }
-    Box* b = ::parsing::biggest(snakehead::list<Box*>{snakehead::init(snakehead::make<Box>(), 3),
-                                                      snakehead::init(snakehead::make<Box>(), 9),
-                                                      snakehead::init(snakehead::make<Box>(), 4)});
-    snakehead::print(::parsing::describe(b), ::parsing::describe(nullptr),
-                     ::parsing::describe(snakehead::init(box_obj.make(), -1)));
+    // L31: b = biggest([Box(3), Box(9), Box(4)])
+    Box* box_1 = snakehead::init(snakehead::make<Box>(), 3);
+    SNK_CHECK(31);
+    Box* box_2 = snakehead::init(snakehead::make<Box>(), 9);
+    SNK_CHECK(31);
+    Box* box_3 = snakehead::init(snakehead::make<Box>(), 4);
+    SNK_CHECK(31);
+    Box* b = ::parsing::biggest(snakehead::list<Box*>{box_1, box_2, box_3});
+    SNK_CHECK(31);
+    // L32: print(describe(b), describe(None), describe(Box(-1)))
+    snakehead::str describe_1 = ::parsing::describe(b);
+    SNK_CHECK(32);
+    snakehead::str describe_2 = ::parsing::describe(nullptr);
+    SNK_CHECK(32);
+    Box* box_4 = snakehead::init(box_obj.make(), -1);
+    SNK_CHECK(32);
+    snakehead::str describe_3 = ::parsing::describe(box_4);
+    SNK_CHECK(32);
+    snakehead::print(describe_1, describe_2, describe_3);
     snakehead::list<snakehead::str> words{"12", "x", "34"};
     // L34: print(int(words[0]) + int(words[2]), int(words[len(sys.argv)]))
     snakehead::Int tmp_5 = snakehead::parse_int(words[0]);

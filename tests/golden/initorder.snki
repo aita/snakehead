@@ -3,20 +3,20 @@ module initorder (initorder.py)
 imports sizes state_ flaky
 class Box: heap
   field name: str
-  def __init__(name: str) -> None: realtime; escapes name
-  def show() -> str: not realtime
-  def count() -> int: realtime
+  def __init__(name: str) -> None: may raise RecursionError; realtime; escapes name
+  def show() -> str: may raise RecursionError; not realtime
+  def count() -> int: may raise RecursionError; realtime
 class Point: heap
   field v: int
-  def __init__(v: int) -> None: realtime; escapes v
-  def __eq__(other: Point) -> bool: realtime
-  def __hash__() -> int: realtime
-def helper() -> int: realtime
-def no_later() -> int: realtime
+  def __init__(v: int) -> None: may raise RecursionError; realtime; escapes v
+  def __eq__(other: Point) -> bool: may raise RecursionError; realtime
+  def __hash__() -> int: may raise RecursionError; realtime
+def helper() -> int: may raise RecursionError; realtime
+def no_later() -> int: may raise RecursionError; realtime
 class Later: heap
-def load() -> int: may raise state.Flaky; not realtime
-def log(what: str) -> int: realtime
-def main() -> None: may raise KeyError, state.Flaky; not realtime
-def $init() -> None: may raise ValueError, KeyError, IndexError, state.Flaky; not realtime
-def $start() -> None: may raise ValueError, KeyError, IndexError, state.Flaky; not realtime
+def load() -> int: may raise RecursionError, state.Flaky; not realtime
+def log(what: str) -> int: may raise RecursionError; realtime
+def main() -> None: may raise KeyError, RecursionError, state.Flaky; not realtime
+def $init() -> None: may raise RecursionError, ValueError, KeyError, IndexError, state.Flaky; not realtime
+def $start() -> None: may raise RecursionError, ValueError, KeyError, IndexError, state.Flaky; not realtime
 cpp-interface ce49c9a82d03bd963758a7e9734a10b2

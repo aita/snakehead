@@ -5,30 +5,30 @@ file typed_dicts.cppm typed_dicts.py
 93 20 class Shelf(TypedDict):
 file typed_dicts.impl.cpp typed_dicts.py
 161 25 def describe(m: Movie) -> str:
-165 26 if "year" in m:
-167 27 return m["title"] + " (" + str(m["year"]) + ")"
-172 28 return m["title"]
-176 31 def make(title: str) -> Movie:
-178 32 return {"title": title}
-182 35 def main() -> None:
-190 36 m: Movie = {"title": "Alien", "year": 1979}
-192 37 print(m, describe(m), len(m))
-195 38 n = make("Heat")
-197 39 print(n, describe(n), "year" in n, "year" not in n, n.get("year"), n.get("year", 0))
-202 40 n["year"] = 1995
-204 41 print(n, n.get("year"), n["year"] + 1)
-209 42 del n["year"]
-211 43 print(n, len(n))
-212 44 late: Movie = {"year": 2001, "title": "Late"}
-213 45 print(late, late == {"title": "Late", "year": 2001}, late == m)
-215 46 alias = late
-216 47 alias["title"] = "Later"
-217 48 print(late["title"], late.get("title"))
-218 49 o = Options(name="run", level=2)
-219 50 print(o, "verbose" in o)
-220 51 o["verbose"] = True
-221 52 print(o)
-222 53 shelf: Shelf = {"label": "sci-fi", "movies": [m, {"title": "Dune"}]}
-224 54 shelf["movies"].append(make("Moon"))
-225 55 print(shelf, len(shelf["movies"]))
-227 56 print(n["year"])
+166 26 if "year" in m:
+168 27 return m["title"] + " (" + str(m["year"]) + ")"
+173 28 return m["title"]
+177 31 def make(title: str) -> Movie:
+182 32 return {"title": title}
+186 35 def main() -> None:
+195 36 m: Movie = {"title": "Alien", "year": 1979}
+197 37 print(m, describe(m), len(m))
+200 38 n = make("Heat")
+203 39 print(n, describe(n), "year" in n, "year" not in n, n.get("year"), n.get("year", 0))
+208 40 n["year"] = 1995
+210 41 print(n, n.get("year"), n["year"] + 1)
+215 42 del n["year"]
+217 43 print(n, len(n))
+218 44 late: Movie = {"year": 2001, "title": "Late"}
+219 45 print(late, late == {"title": "Late", "year": 2001}, late == m)
+221 46 alias = late
+222 47 alias["title"] = "Later"
+223 48 print(late["title"], late.get("title"))
+224 49 o = Options(name="run", level=2)
+225 50 print(o, "verbose" in o)
+226 51 o["verbose"] = True
+227 52 print(o)
+228 53 shelf: Shelf = {"label": "sci-fi", "movies": [m, {"title": "Dune"}]}
+231 54 shelf["movies"].append(make("Moon"))
+235 55 print(shelf, len(shelf["movies"]))
+237 56 print(n["year"])

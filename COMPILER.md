@@ -801,7 +801,8 @@ runs, and `Driver.Timings` reports them at the end of the build:
   changes that function's digest alone, and that a line moved above a module's functions
   changes no other module's digests.
 - **The digests still depend on where a function is (a B6 design input).** Lowering puts Python
-  lines and columns into code, not only into comments: closure and lambda structs
+  lines and columns into code, not only into comments: every function's `fn_` (its def line)
+  and each test's line since C1 part 4, closure and lambda structs
   (`lambda_closure_76_15`), comprehension temporaries (`__snk_comp_72_13`), and the line
   constants passed to the assert, enum lookup and overflow helpers (`lexpr.ml`). One blank line
   at the top of `tests/cases/closures.py` changes 39 of its 50 entries: 30 closure members
@@ -3615,8 +3616,9 @@ call calls the concrete struct's `next()`; one over a value, through the base.
   that makes the generator function `Class_items(self, ...)`, emitted with the generators; the
   method itself is ordinary (virtual when overridden), defined out of line after the
   generators. A loop over a method no subclass overrides makes the generator directly.
-- **Recursion through a generator**: a generator on a cycle of calls counts its depth in
-  `next()` (`snakehead::recursion_guard`; its next() calls the inner one's). Generators are emitted
+- **Recursion through a generator**: every resumption counts its depth in `next()`
+  (`snakehead::resume()` and an `activation`, C1 part 4; an inner generator's next() is
+  called from the outer one's). Generators are emitted
   so that one making another comes after it. Of generators that make each other, the one
   placed first declares its member functions in its struct and defines them after the last
   generator; the ones it makes are declared (`struct pong;`) before the generators.
@@ -4137,7 +4139,7 @@ keyword arguments are rejected at compile time, as CPython raises `TypeError`). 
 model's rules are gone (no broad-except rule, no override contract: a call already tests what
 an override raises). `effects.ml`'s raise sets hold the faults by class: the operation's own
 (`ZeroDivisionError`, a float power's `OverflowError`, `IndexError`, `KeyError`, `AssertionError`,
-`ValueError` of an enum, `RecursionError` for a function on a call cycle), the methods the
+`ValueError` of an enum, `RecursionError` for every call of the program's code since part 4), the methods the
 runtime calls on objects (text dunders, `__eq__`/`__hash__`), function values given to
 built-ins, and `Exception` for host functions and methods (what the host reports);
 `--effects` and `.snki` say "may raise" with the classes and no longer "may fault".
@@ -4179,13 +4181,30 @@ exception passing a frame's test gets the frame's traceback entry (question 3; n
 them before E3). `SNK_FRAME` and `SNK_LIB_FRAME` take `...` (a type's template arguments hold
 commas), and the lowering puts an object with a comma outside brackets in parentheses for
 `SNK_RAISE`. The names the macros declare are escaped in a program (`fn_`, `snk_ret_`,
-`snk_fn_`, `depth_`, the macros' own). A generator's machines (`next()`, `body_k`, `finally_k`)
+`snk_fn_`, `depth_`, `snk_onward_`, the macros' own). A generator's machines (`next()`, `body_k`, `finally_k`)
 keep `if (snakehead::raised())`, whose exit also marks the generator finished, until C3 rewrites
-them. Left for part 4: `SNK_ENTER()` in every function and every generator's `next()` in place of
-`recursion_guard` (which still jumps), with `RecursionError` in every user call's raise set:
-the runtime calls user methods (`__eq__`, `__hash__`, `__repr__`, a `key=`) without testing after
-them until Q1, so a pending `RecursionError` there would be carried on unseen, and the count in
-every function needs (d) of question 4 to cost what question 1 measured. Transitional: an int's overflow (64 bits until C9) stays a fault that no except clause
+them. **Part 4** (C1): every function, method, closure and lambda of the program and the
+module's top count their depth, `SNK_ENTER()` under the frame (so such a function has
+`fn_` and `SNK_FRAME` with no other test), and every generator's `next()` with
+`snakehead::resume()`, which tests only the depth (close() and throw() resume a generator with
+an exception pending); `Effects.counts_func` and `counts_meth` say which (not `stdlib/`, the
+host's methods, `$start`; a function of `stdlib/` on a call cycle still counts). Each of them
+has `RecursionError` in its raise set, so every call of one is followed by its test;
+`--effects` leaves RecursionError out of its lines, the `.snki` summary keeps it.
+`recursion_guard` is left only in the methods a dataclass generates, on a cycle (they are
+runtime code and still fault). Until Q1, the runtime calls some of the program's code without a
+test after it: a method of the list `Decls.runtime_called` (`__eq__`, `__hash__`, `__lt__`,
+the text dunders, a value struct's operators) declares `snakehead::runtime_called snk_onward_;`
+under its frame, before `SNK_ENTER()`, whose destructor sends an exception pending at its
+return on as a fault (`onward_if_raised`): the exception then reaches the innermost guard as an
+error of a runtime operation does, instead of the runtime going on with it pending (and calling
+the program's code again, whose `enter()` would find it pending: a fatal error in a debug
+build). Transitional, until Q1: that jump skips the destructors of the runtime frames it passes
+(the `std::string` a container's repr builds in `str.hpp`, a dict probe's state), against 5.2
+I1, as the runtime's own faults there already do; Q1 makes those loops test and return. A key
+function given to `list.sort`, `sorted`, `min` or `max` needs no such form: those test after
+each call and return with the exception pending, the list as it was (`sort_keyed_`), as
+`map()` and `filter()` do after their function. (d) of question 4 is not built: every function counts. Transitional: an int's overflow (64 bits until C9) stays a fault that no except clause
 catches, since CPython's int does not overflow: `fault_to_pending` leaves it one, the cleanups
 run on its way out (a raise or a fault in a finally or `__exit__` there replaces it, as CPython's
 would, with it as the `__context__`), a job's keeps it for `result()`, and it is not in the raise

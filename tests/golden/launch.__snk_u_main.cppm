@@ -6,6 +6,10 @@
 //
 // The program's first module (python -m launch): the package's __init__.py has run before
 // its first line, though nothing here imports the package until main() does.
+module;
+
+#include "snakehead/check.hpp"
+
 export module launch.__snk_u_main;
 
 import snakehead;

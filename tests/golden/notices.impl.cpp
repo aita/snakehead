@@ -24,6 +24,7 @@ void main()
 {
     static constexpr snakehead::Function fn_{"main", "notices.py", 11};
     SNK_FRAME(void);
+    SNK_ENTER();
     snakehead::str text = snakehead::third_party_notices();
     snakehead::list<snakehead::str> lines = text.split("\n");
     SNK_CHECK(13);

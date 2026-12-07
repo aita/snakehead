@@ -10,6 +10,7 @@
 module;
 
 #include <utility>
+#include "snakehead/check.hpp"
 
 export module assign_targets;
 

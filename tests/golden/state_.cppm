@@ -5,6 +5,10 @@
 // does not read like the Python.
 //
 // What flaky.py's top has tried (tests/modules/initorder).
+module;
+
+#include "snakehead/check.hpp"
+
 export module state_;
 
 import snakehead;

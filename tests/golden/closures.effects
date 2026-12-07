@@ -1,5 +1,5 @@
 double: realtime
-apply_all: may raise IndexError, RecursionError; not realtime: line 21 allocates a list
+apply_all: may raise IndexError; not realtime: line 21 allocates a list
 make_adder: not realtime: line 28 makes a function value, which allocates
 make_scaler: not realtime: line 34 makes a function value, which allocates
 compose: not realtime: line 38 makes a function value, which allocates
@@ -13,12 +13,12 @@ Counter.bump_all: not realtime: line 79 makes a function value, which allocates
 Counter.label: not realtime: line 87 makes a function value, which allocates
 say_hello: realtime
 pick: not realtime: line 98 makes a function value, which allocates
-main: may raise IndexError, RecursionError; not realtime: line 102 calls make_adder, which makes a function value, which allocates (line 28)
+main: may raise IndexError; not realtime: line 102 calls make_adder, which makes a function value, which allocates (line 28)
 add (line 28): realtime
 lambda (line 34): realtime
-lambda (line 38): may raise IndexError, RecursionError; not realtime: line 38 calls a function value, which may do anything
+lambda (line 38): may raise IndexError; not realtime: line 38 calls a function value, which may do anything
 inner (line 53): not realtime: line 54 allocates a str
-text (line 52): may raise RecursionError; not realtime: line 53 makes a function value, which allocates
+text (line 52): not realtime: line 53 makes a function value, which allocates
 lambda (line 98): may raise IndexError; realtime
 lambda (line 104): realtime
 lambda (line 111): realtime

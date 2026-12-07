@@ -6,35 +6,35 @@ file super_init_skipped_vars.cppm super_init_skipped_vars.py
 126 28 class Top(Lazy):
 file super_init_skipped_vars.impl.cpp super_init_skipped_vars.py
 25 9 def __init__(self, n: int) -> None:
-27 10 self.n = n
-28 11 self.label = "b"
-48 15 def __init__(self, ready: bool) -> None:
-50 16 self.ready = ready
-51 17 if ready:
-52 18 super().__init__(4)
-71 22 def __init__(self, k: int) -> None:
-73 23 self.k = k
-74 24 if k == 1:
-75 25 self.n = 8
-94 29 def __init__(self) -> None:
-96 30 super().__init__(False)
-97 31 self.top = True
-115 34 def show(o: Base) -> None:
-119 35 names: list[str] = []
-122 36 for k, v in vars(o).items():
-125 37 names.append(k)
-127 38 print(type(o).__name__, names)
-131 41 def main() -> None:
-135 42 a = Lazy(True)
-136 43 b = Lazy(False)
-137 44 show(a)
-139 45 show(b)
-141 46 setattr(b, "n", 9)
-142 47 show(b)
-144 48 c = Lazy(False)
-145 49 c.label = "direct"
-147 50 show(c)
-149 51 show(Patch(1))
-151 52 show(Patch(0))
-153 53 show(Top())
-155 54 show(Base(2))
+30 10 self.n = n
+31 11 self.label = "b"
+51 15 def __init__(self, ready: bool) -> None:
+56 16 self.ready = ready
+57 17 if ready:
+58 18 super().__init__(4)
+78 22 def __init__(self, k: int) -> None:
+83 23 self.k = k
+84 24 if k == 1:
+85 25 self.n = 8
+104 29 def __init__(self) -> None:
+109 30 super().__init__(False)
+111 31 self.top = True
+129 34 def show(o: Base) -> None:
+134 35 names: list[str] = []
+137 36 for k, v in vars(o).items():
+140 37 names.append(k)
+142 38 print(type(o).__name__, names)
+146 41 def main() -> None:
+151 42 a = Lazy(True)
+153 43 b = Lazy(False)
+155 44 show(a)
+157 45 show(b)
+159 46 setattr(b, "n", 9)
+160 47 show(b)
+162 48 c = Lazy(False)
+164 49 c.label = "direct"
+166 50 show(c)
+169 51 show(Patch(1))
+174 52 show(Patch(0))
+179 53 show(Top())
+184 54 show(Base(2))

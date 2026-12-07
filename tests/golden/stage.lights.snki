@@ -1,5 +1,5 @@
 snakehead-interface 1
 module stage.lights (stage/lights.py)
 imports stage
-def $init() -> None: not realtime
-cpp-interface ea616766a5cca388047da6d616b262df
+def $init() -> None: may raise RecursionError; not realtime
+cpp-interface 3718af431b4adbdac7c84c7a7a1ebd1b

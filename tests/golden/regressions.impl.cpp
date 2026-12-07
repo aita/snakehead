@@ -35,6 +35,9 @@ const snakehead::Descriptor Stop::descriptor{"Stop", &snakehead::Exception::desc
 // L14: def name(self) -> str:
 snakehead::str A::name()
 {
+    static constexpr snakehead::Function fn_{"name", "regressions.py", 14};
+    SNK_FRAME(snakehead::str);
+    SNK_ENTER();
     return "A";
 }
 
@@ -50,6 +53,9 @@ const snakehead::Descriptor A::descriptor{"A", nullptr, &A::gc_type, "__main__",
 // L19: def name(self) -> str:
 snakehead::str B::name()
 {
+    static constexpr snakehead::Function fn_{"name", "regressions.py", 19};
+    SNK_FRAME(snakehead::str);
+    SNK_ENTER();
     return "B";
 }
 
@@ -68,12 +74,18 @@ const snakehead::Descriptor B::descriptor{"B", &A::descriptor, &B::gc_type, "__m
 // L28: def __init__(self, v: int) -> None:
 void Later::init_(snakehead::Int v)
 {
+    static constexpr snakehead::Function fn_{"__init__", "regressions.py", 28};
+    SNK_FRAME(void);
+    SNK_ENTER();
     this->v = v;
 }
 
 // L31: def twice(self) -> int:
 snakehead::Int Later::twice()
 {
+    static constexpr snakehead::Function fn_{"twice", "regressions.py", 31};
+    SNK_FRAME(snakehead::Int);
+    SNK_ENTER();
     return v * 2;
 }
 
@@ -92,18 +104,27 @@ const snakehead::Descriptor Later::descriptor{"Later", nullptr, &Later::gc_type,
 // L109: def __init__(self) -> None:
 void Plain::init_()
 {
+    static constexpr snakehead::Function fn_{"__init__", "regressions.py", 109};
+    SNK_FRAME(void);
+    SNK_ENTER();
     depth = 0;
 }
 
 // L112: def __enter__(self) -> None:
 void Plain::enter_()
 {
+    static constexpr snakehead::Function fn_{"__enter__", "regressions.py", 112};
+    SNK_FRAME(void);
+    SNK_ENTER();
     depth += 1;
 }
 
 // L115: def __exit__(self, t: type[BaseException] | None, e: BaseException | None, tb: TracebackType | None) -> None:
 bool Plain::exit_(snakehead::BaseException*)
 {
+    static constexpr snakehead::Function fn_{"__exit__", "regressions.py", 115};
+    SNK_FRAME(bool);
+    SNK_ENTER();
     depth -= 1;
     return false;
 }
@@ -123,6 +144,9 @@ const snakehead::Descriptor Plain::descriptor{"Plain", nullptr, &Plain::gc_type,
 // L125: def __init__(self, n: int, prev: "Link | None") -> None:
 void Link::init_(snakehead::Int n, Link* prev)
 {
+    static constexpr snakehead::Function fn_{"__init__", "regressions.py", 125};
+    SNK_FRAME(void);
+    SNK_ENTER();
     this->n = n;
     this->prev = prev;
 }
@@ -143,12 +167,18 @@ const snakehead::Descriptor Link::descriptor{"Link", nullptr, &Link::gc_type, "_
 // L174: def __init__(self, n: int) -> None:
 void Bag::init_(snakehead::Int n)
 {
+    static constexpr snakehead::Function fn_{"__init__", "regressions.py", 174};
+    SNK_FRAME(void);
+    SNK_ENTER();
     this->n = n;
 }
 
 // L177: def items(self) -> list[int]:
 snakehead::list<snakehead::Int> Bag::items()
 {
+    static constexpr snakehead::Function fn_{"items", "regressions.py", 177};
+    SNK_FRAME(snakehead::list<snakehead::Int>);
+    SNK_ENTER();
     return snakehead::list<snakehead::Int>{n, n + 1};
 }
 
@@ -176,6 +206,9 @@ const snakehead::Descriptor Grabber::descriptor{"Grabber", nullptr, &Grabber::gc
 // L207: def run(self) -> int:
 snakehead::Int Runner::run()
 {
+    static constexpr snakehead::Function fn_{"run", "regressions.py", 207};
+    SNK_FRAME(snakehead::Int);
+    SNK_ENTER();
     return 1;
 }
 
@@ -193,6 +226,7 @@ void Relay::init_(snakehead::fn<snakehead::Int(snakehead::Int)> cb, snakehead::I
 {
     static constexpr snakehead::Function fn_{"__init__", "regressions.py", 212};
     SNK_FRAME(void);
+    SNK_ENTER();
     this->cb = snakehead::shaded(cb);
     // L215: self.y = cb(int(f32(v)))
     double value_1 = snakehead::to_float(v);
@@ -202,8 +236,13 @@ void Relay::init_(snakehead::fn<snakehead::Int(snakehead::Int)> cb, snakehead::I
     }
     snakehead::Int tmp_1 = snakehead::to_int(static_cast<double>(rounded_1));
     SNK_CHECK(215);
-    y = cb(tmp_1);
-    z = this->cb(snakehead::Int(3));
+    snakehead::Int result_1 = cb(tmp_1);
+    SNK_CHECK(215);
+    y = result_1;
+    // L216: self.z = self.cb(3)
+    snakehead::Int result_2 = this->cb(snakehead::Int(3));
+    SNK_CHECK(216);
+    z = result_2;
 }
 
 void Relay::trace_fields(snakehead::Tracer& t) const
@@ -223,8 +262,14 @@ const snakehead::Descriptor Relay::descriptor{"Relay", nullptr, &Relay::gc_type,
 // L200: def grab(self, r: "Runner") -> int:
 snakehead::Int Grabber::grab(Runner* r)
 {
+    static constexpr snakehead::Function fn_{"grab", "regressions.py", 200};
+    SNK_FRAME(snakehead::Int);
+    SNK_ENTER();
     snakehead::fn<snakehead::Int()> f = snakehead::bind_method(r, &Runner::run);
-    return f();
+    // L203: return f()
+    snakehead::Int result_1 = f();
+    SNK_CHECK(203);
+    return result_1;
 }
 
 generator_with_check::generator_with_check(snakehead::Int n) : n(n) {}
@@ -233,12 +278,24 @@ generator_with_check::generator_with_check(snakehead::Int n) : n(n) {}
 // It is marked finished while it runs: an error leaves it so.
 bool generator_with_check::next(snakehead::Int& out)
 {
+    if (!snakehead::resume()) {
+        state = -1;
+        return false;
+    }
+    snakehead::activation depth_;
     const int __snk_resume = state;
     state = -1;
     switch (__snk_resume) {
     case 0:
         for (i = 0; i < n; i++) {
-            if (::regressions::trace("check", i) >= 1) {
+            // L89: if trace("check", i) >= 1:   # a temporary before a yield
+            //          yield i
+            trace_1 = ::regressions::trace("check", i);
+            if (snakehead::raised()) {
+                state = -1;
+                return false;
+            }
+            if (trace_1 >= 1) {
                 // L90: yield i
                 out = i;
                 state = 1;
@@ -260,6 +317,7 @@ void generator_with_check::trace_fields(snakehead::Tracer& t) const
     snakehead::Generator<snakehead::Int, snakehead::NoneType, snakehead::NoneType>::trace_fields(t);
     snakehead::trace(t, this->n);
     snakehead::trace(t, this->i);
+    snakehead::trace(t, this->trace_1);
 }
 
 const snakehead::GcType generator_with_check::gc_type{sizeof(generator_with_check),
@@ -274,13 +332,24 @@ const snakehead::Descriptor generator_with_check::descriptor{"generator_with_che
 // L23: def uses_later() -> int:
 snakehead::Int uses_later()
 {
+    static constexpr snakehead::Function fn_{"uses_later", "regressions.py", 23};
+    SNK_FRAME(snakehead::Int);
+    SNK_ENTER();
     snakehead::stack<Later> later_obj;
-    return snakehead::init(later_obj.make(), 4)->twice();
+    // L24: return Later(4).twice()   # a class defined after its first use
+    Later* later_1 = snakehead::init(later_obj.make(), 4);
+    SNK_CHECK(24);
+    snakehead::Int twice_1 = later_1->twice();
+    SNK_CHECK(24);
+    return twice_1;
 }
 
 // L35: def trace(label: str, v: int) -> int:
 snakehead::Int trace(snakehead::str label, snakehead::Int v)
 {
+    static constexpr snakehead::Function fn_{"trace", "regressions.py", 35};
+    SNK_FRAME(snakehead::Int);
+    SNK_ENTER();
     snakehead::print("eval", label);
     return v;
 }
@@ -290,6 +359,7 @@ snakehead::Int comment_ends_in_backslash(snakehead::Int n)
 {
     static constexpr snakehead::Function fn_{"comment_ends_in_backslash", "regressions.py", 40};
     SNK_FRAME(snakehead::Int);
+    SNK_ENTER();
     if (n > 0) {
         // L42: raise Stop()  # a comment ending in a backslash: C:\notes\ (end of line)
         SNK_RAISE(snakehead::make<Stop>(), 42);
@@ -300,6 +370,9 @@ snakehead::Int comment_ends_in_backslash(snakehead::Int n)
 // L46: def else_after_jumps() -> None:
 void else_after_jumps()
 {
+    static constexpr snakehead::Function fn_{"else_after_jumps", "regressions.py", 46};
+    SNK_FRAME(void);
+    SNK_ENTER();
     for (std::int64_t i = 0; i < 3; i++) {
         bool breaking = false;
         bool continuing = false;
@@ -334,6 +407,9 @@ void else_after_jumps()
 // L59: def literal_ints(c: bool) -> None:
 void literal_ints(bool c)
 {
+    static constexpr snakehead::Function fn_{"literal_ints", "regressions.py", 59};
+    SNK_FRAME(void);
+    SNK_ENTER();
     snakehead::print(std::int64_t{10000000000}, std::int64_t{4294967297});
     snakehead::print(2, -2, (c ? snakehead::Int(-7) : snakehead::Int(1)) % 3,
                      (c ? snakehead::Int(100000) : snakehead::Int(1)) * 100000);
@@ -342,6 +418,9 @@ void literal_ints(bool c)
 // L64: def nested_same_counter() -> None:
 void nested_same_counter()
 {
+    static constexpr snakehead::Function fn_{"nested_same_counter", "regressions.py", 64};
+    SNK_FRAME(void);
+    SNK_ENTER();
     for (std::int64_t i_i_2 = 0; i_i_2 < 3; i_i_2++) {
         snakehead::Int i = i_i_2;
         for (std::int64_t i_i_1 = 0; i_i_1 < 2; i_i_1++) {
@@ -354,17 +433,36 @@ void nested_same_counter()
 // L71: def chain_order() -> bool:
 bool chain_order()
 {
+    static constexpr snakehead::Function fn_{"chain_order", "regressions.py", 71};
+    SNK_FRAME(bool);
+    SNK_ENTER();
     // L72: return trace("first", 5) < trace("middle", 2) < trace("last", 3)
-    snakehead::Int tmp_1 = ::regressions::trace("first", 5);
-    snakehead::Int tmp_2 = ::regressions::trace("middle", 2);
-    return tmp_1 < tmp_2 && tmp_2 < ::regressions::trace("last", 3);
+    snakehead::Int trace_1 = ::regressions::trace("first", 5);
+    SNK_CHECK(72);
+    snakehead::Int tmp_1 = trace_1;
+    bool chain_1 = false;
+    snakehead::Int trace_2 = ::regressions::trace("middle", 2);
+    SNK_CHECK(72);
+    snakehead::Int tmp_2 = trace_2;
+    chain_1 = tmp_1 < tmp_2;
+    if (chain_1) {
+        snakehead::Int trace_3 = ::regressions::trace("last", 3);
+        SNK_CHECK(72);
+        chain_1 = tmp_2 < trace_3;
+    }
+    return chain_1;
 }
 
 // L75: def aug_target_once(xs: list[int]) -> None:
 void aug_target_once(snakehead::list<snakehead::Int> xs)
 {
+    static constexpr snakehead::Function fn_{"aug_target_once", "regressions.py", 75};
+    SNK_FRAME(void);
+    SNK_ENTER();
     // L76: xs[trace("index", 1)] //= 3   # the index is evaluated once
-    snakehead::Int target_1 = ::regressions::trace("index", 1);
+    snakehead::Int trace_1 = ::regressions::trace("index", 1);
+    SNK_CHECK(76);
+    snakehead::Int target_1 = trace_1;
     xs[target_1] = snakehead::floordiv(xs[target_1], snakehead::Int(3));
     snakehead::print(xs[0], xs[1], xs[2]);
 }
@@ -372,11 +470,18 @@ void aug_target_once(snakehead::list<snakehead::Int> xs)
 // L80: def range_bounds() -> int:
 snakehead::Int range_bounds()
 {
+    static constexpr snakehead::Function fn_{"range_bounds", "regressions.py", 80};
+    SNK_FRAME(snakehead::Int);
+    SNK_ENTER();
     snakehead::Int s = 0;
     // L82: for k in range(trace("start", 0), trace("stop", 3)):   # start before stop
     //          s += k
-    std::int64_t k_start_1 = ::regressions::trace("start", 0).value();
-    snakehead::Int k_stop_1 = ::regressions::trace("stop", 3);
+    snakehead::Int trace_1 = ::regressions::trace("start", 0);
+    SNK_CHECK(82);
+    snakehead::Int trace_2 = ::regressions::trace("stop", 3);
+    SNK_CHECK(82);
+    std::int64_t k_start_1 = trace_1.value();
+    snakehead::Int k_stop_1 = trace_2;
     for (std::int64_t k = k_start_1; k < k_stop_1; k++) {
         s += k;
     }
@@ -386,6 +491,9 @@ snakehead::Int range_bounds()
 // L93: def shift(p: float, by: float) -> float:
 double shift(double p, double by)
 {
+    static constexpr snakehead::Function fn_{"shift", "regressions.py", 93};
+    SNK_FRAME(double);
+    SNK_ENTER();
     p = p + by;
     return p;
 }
@@ -393,6 +501,9 @@ double shift(double p, double by)
 // L98: def literal_choice(flag: bool) -> str:
 snakehead::str literal_choice(bool flag)
 {
+    static constexpr snakehead::Function fn_{"literal_choice", "regressions.py", 98};
+    SNK_FRAME(snakehead::str);
+    SNK_ENTER();
     snakehead::str word = flag ? snakehead::str("yes") : snakehead::str("no");
     bool same = (flag ? snakehead::str("yes") : snakehead::str("no")) == snakehead::str("").join(snakehead::list<snakehead::str>{"y",
                                                                                                                                  "es"});
@@ -403,14 +514,30 @@ snakehead::str literal_choice(bool flag)
 // L119: def narrowed_branch(b: B | None) -> str:
 snakehead::str narrowed_branch(B* b)
 {
-    return b != nullptr ? b->name() : "none";
+    static constexpr snakehead::Function fn_{"narrowed_branch", "regressions.py", 119};
+    SNK_FRAME(snakehead::str);
+    SNK_ENTER();
+    // L121: return b.name() if b is not None else "none"
+    snakehead::str value_1;
+    if (b != nullptr) {
+        snakehead::str name_1 = b->name();
+        SNK_CHECK(121);
+        value_1 = name_1;
+    } else {
+        value_1 = "none";
+    }
+    return value_1;
 }
 
 // L130: def field_or_local(head: Link, fresh: bool) -> int:
 snakehead::Int field_or_local(Link* head, bool fresh)
 {
+    static constexpr snakehead::Function fn_{"field_or_local", "regressions.py", 130};
+    SNK_FRAME(snakehead::Int);
+    SNK_ENTER();
     snakehead::stack<Link> link_obj;
     Link* other = snakehead::init(link_obj.make(), 9, nullptr);
+    SNK_CHECK(132);
     Link* pick = fresh ? other : static_cast<Link*>(head->prev);
     return pick != nullptr ? pick->n : snakehead::Int(-1);
 }
@@ -418,18 +545,25 @@ snakehead::Int field_or_local(Link* head, bool fresh)
 // L137: def with_plain() -> int:
 snakehead::Int with_plain()
 {
+    static constexpr snakehead::Function fn_{"with_plain", "regressions.py", 137};
+    SNK_FRAME(snakehead::Int);
+    SNK_ENTER();
     snakehead::stack<Plain> plain_obj;
     Plain* p = snakehead::init(plain_obj.make());
+    SNK_CHECK(138);
     snakehead::Int inside;
-    snakehead::with_(p, [&](void) {
+    snakehead::with_(snk_fn_, 139, p, [&](void) {
         inside = p->depth;
     });
-    snakehead::onward_if_raised();
+    SNK_PASS
     return inside * 10 + p->depth;
 }
 
 snakehead::Int lambda_closure_165_18::operator()(snakehead::Int x)
 {
+    static constexpr snakehead::Function fn_{"<lambda>", "regressions.py", 165};
+    SNK_FRAME(snakehead::Int);
+    SNK_ENTER();
     return x * 2;
 }
 
@@ -440,21 +574,37 @@ void main()
 {
     static constexpr snakehead::Function fn_{"main", "regressions.py", 144};
     SNK_FRAME(void);
+    SNK_ENTER();
     snakehead::stack<B> b_obj;
     snakehead::stack<B> b_obj_1;
     snakehead::stack<Link> link_obj;
     snakehead::stack<Grabber> grabber_obj;
     snakehead::stack<Relay> relay_obj;
-    snakehead::print(b_obj.make()->name(), ::regressions::uses_later());
+    // L145: print(B().name(), uses_later())
+    snakehead::str name_1 = b_obj.make()->name();
+    SNK_CHECK(145);
+    snakehead::Int uses_later_1 = ::regressions::uses_later();
+    SNK_CHECK(145);
+    snakehead::print(name_1, uses_later_1);
     // L146: print(narrowed_branch(B()), narrowed_branch(None), with_plain())
     snakehead::str narrowed_branch_1 = ::regressions::narrowed_branch(b_obj_1.make());
+    SNK_CHECK(146);
     snakehead::str narrowed_branch_2 = ::regressions::narrowed_branch(nullptr);
+    SNK_CHECK(146);
     snakehead::Int with_plain_1 = ::regressions::with_plain();
+    SNK_CHECK(146);
     snakehead::print(narrowed_branch_1, narrowed_branch_2, with_plain_1);
-    Link* chain = snakehead::init(link_obj.make(), 2,
-                                  snakehead::init(snakehead::make<Link>(), 1, nullptr));
-    snakehead::print(::regressions::field_or_local(chain, true),
-                     ::regressions::field_or_local(chain, false));
+    // L147: chain = Link(2, Link(1, None))
+    Link* link_1 = snakehead::init(snakehead::make<Link>(), 1, nullptr);
+    SNK_CHECK(147);
+    Link* chain = snakehead::init(link_obj.make(), 2, link_1);
+    SNK_CHECK(147);
+    // L148: print(field_or_local(chain, True), field_or_local(chain, False))
+    snakehead::Int field_or_local_1 = ::regressions::field_or_local(chain, true);
+    SNK_CHECK(148);
+    snakehead::Int field_or_local_2 = ::regressions::field_or_local(chain, false);
+    SNK_CHECK(148);
+    snakehead::print(field_or_local_1, field_or_local_2);
     snakehead::try_(
         [&] {
             SNK_FRAME(void);
@@ -464,24 +614,45 @@ void main()
         snakehead::except<Stop>([&](Stop*) {
             snakehead::print("caught");
         }));
-    snakehead::onward_if_raised();
+    SNK_PASS
     ::regressions::else_after_jumps();
+    SNK_CHECK(153);
     ::regressions::literal_ints(true);
+    SNK_CHECK(154);
     ::regressions::nested_same_counter();
-    snakehead::print(::regressions::chain_order());
+    SNK_CHECK(155);
+    // L156: print(chain_order())
+    bool chain_order_1 = ::regressions::chain_order();
+    SNK_CHECK(156);
+    snakehead::print(chain_order_1);
     ::regressions::aug_target_once(snakehead::list<snakehead::Int>{3, 9, 27});
     SNK_CHECK(157);
-    snakehead::print(::regressions::range_bounds());
+    // L158: print(range_bounds())
+    snakehead::Int range_bounds_1 = ::regressions::range_bounds();
+    SNK_CHECK(158);
+    snakehead::print(range_bounds_1);
     snakehead::Int g;
     ::regressions::generator_with_check* generator_with_check_1 = snakehead::make<::regressions::generator_with_check>(3);
     while (generator_with_check_1->next(g)) {
         snakehead::print("yield", g);
     }
-    snakehead::onward_if_raised();
-    snakehead::print(::regressions::shift(1.5, 2.0), snakehead::str(std::string_view("a\000b", 3)));
-    snakehead::print(::regressions::literal_choice(true), ::regressions::literal_choice(false));
+    SNK_CHECK(159);
+    // L161: print(shift(1.5, 2.0), "a\0b")
+    double shift_1 = ::regressions::shift(1.5, 2.0);
+    SNK_CHECK(161);
+    snakehead::print(shift_1, snakehead::str(std::string_view("a\000b", 3)));
+    // L162: print(literal_choice(True), literal_choice(False))
+    snakehead::str literal_choice_1 = ::regressions::literal_choice(true);
+    SNK_CHECK(162);
+    snakehead::str literal_choice_2 = ::regressions::literal_choice(false);
+    SNK_CHECK(162);
+    snakehead::print(literal_choice_1, literal_choice_2);
     ::regressions::checked_once();
-    snakehead::print(grabber_obj.make()->grab(snakehead::make<Runner>()));
+    SNK_CHECK(163);
+    // L164: print(Grabber().grab(Runner()))
+    snakehead::Int grab_1 = grabber_obj.make()->grab(snakehead::make<Runner>());
+    SNK_CHECK(164);
+    snakehead::print(grab_1);
     Relay* relay = snakehead::init(relay_obj.make(), lambda_closure_165_18{}, 4);
     SNK_CHECK(165);
     snakehead::print(relay->y, relay->z);
@@ -490,11 +661,20 @@ void main()
 // L169: def apply_int(f: Callable[[int], int], x: int) -> int:
 snakehead::Int apply_int(snakehead::fn<snakehead::Int(snakehead::Int)> f, snakehead::Int x)
 {
-    return f(x);
+    static constexpr snakehead::Function fn_{"apply_int", "regressions.py", 169};
+    SNK_FRAME(snakehead::Int);
+    SNK_ENTER();
+    // L170: return f(x)
+    snakehead::Int result_1 = f(x);
+    SNK_CHECK(170);
+    return result_1;
 }
 
 snakehead::Int lambda_closure_185_18::operator()(snakehead::Int v)
 {
+    static constexpr snakehead::Function fn_{"<lambda>", "regressions.py", 185};
+    SNK_FRAME(snakehead::Int);
+    SNK_ENTER();
     return v + 1;
 }
 
@@ -502,6 +682,9 @@ void lambda_closure_185_18::trace_fields(snakehead::Tracer&) const {}
 
 snakehead::Int lambda_closure_186_20::operator()(snakehead::Int v)
 {
+    static constexpr snakehead::Function fn_{"<lambda>", "regressions.py", 186};
+    SNK_FRAME(snakehead::Int);
+    SNK_ENTER();
     return v * 2;
 }
 
@@ -509,6 +692,9 @@ void lambda_closure_186_20::trace_fields(snakehead::Tracer&) const {}
 
 snakehead::Int lambda_closure_187_19::operator()(snakehead::Int v)
 {
+    static constexpr snakehead::Function fn_{"<lambda>", "regressions.py", 187};
+    SNK_FRAME(snakehead::Int);
+    SNK_ENTER();
     return v - 1;
 }
 
@@ -516,6 +702,9 @@ void lambda_closure_187_19::trace_fields(snakehead::Tracer&) const {}
 
 snakehead::Int lambda_closure_187_50::operator()(snakehead::Int v)
 {
+    static constexpr snakehead::Function fn_{"<lambda>", "regressions.py", 187};
+    SNK_FRAME(snakehead::Int);
+    SNK_ENTER();
     return v * 3;
 }
 
@@ -523,6 +712,9 @@ void lambda_closure_187_50::trace_fields(snakehead::Tracer&) const {}
 
 snakehead::Int lambda_closure_188_19::operator()(snakehead::Int v)
 {
+    static constexpr snakehead::Function fn_{"<lambda>", "regressions.py", 188};
+    SNK_FRAME(snakehead::Int);
+    SNK_ENTER();
     return v + 7;
 }
 
@@ -530,6 +722,9 @@ void lambda_closure_188_19::trace_fields(snakehead::Tracer&) const {}
 
 snakehead::Int lambda_closure_190_27::operator()(snakehead::Int v)
 {
+    static constexpr snakehead::Function fn_{"<lambda>", "regressions.py", 190};
+    SNK_FRAME(snakehead::Int);
+    SNK_ENTER();
     return v;
 }
 
@@ -537,6 +732,9 @@ void lambda_closure_190_27::trace_fields(snakehead::Tracer&) const {}
 
 snakehead::Int lambda_closure_192_27::operator()(snakehead::Int v)
 {
+    static constexpr snakehead::Function fn_{"<lambda>", "regressions.py", 192};
+    SNK_FRAME(snakehead::Int);
+    SNK_ENTER();
     return v * 10;
 }
 
@@ -545,23 +743,46 @@ void lambda_closure_192_27::trace_fields(snakehead::Tracer&) const {}
 // L181: def checked_once() -> None:
 void checked_once()
 {
+    static constexpr snakehead::Function fn_{"checked_once", "regressions.py", 181};
+    SNK_FRAME(void);
+    SNK_ENTER();
     snakehead::stack<Bag> bag_obj;
-    snakehead::Int y = ::regressions::apply_int(lambda_closure_185_18{}, 3) | 4;
-    snakehead::list<snakehead::Int> xs{::regressions::apply_int(lambda_closure_186_20{}, 5), 1};
+    // L185: y = apply_int(lambda v: v + 1, 3) | 4
+    snakehead::Int apply_int_1 = ::regressions::apply_int(lambda_closure_185_18{}, 3);
+    SNK_CHECK(185);
+    snakehead::Int y = apply_int_1 | 4;
+    // L186: xs = [apply_int(lambda v: v * 2, 5), 1]
+    snakehead::Int apply_int_2 = ::regressions::apply_int(lambda_closure_186_20{}, 5);
+    SNK_CHECK(186);
+    snakehead::list<snakehead::Int> xs{apply_int_2, 1};
     // L187: d = {apply_int(lambda v: v - 1, 3): apply_int(lambda v: v * 3, 2)}
-    snakehead::Int apply_int_1 = ::regressions::apply_int(lambda_closure_187_19{}, 3);
-    snakehead::Int apply_int_2 = ::regressions::apply_int(lambda_closure_187_50{}, 2);
-    snakehead::dict<snakehead::Int, snakehead::Int> d = snakehead::dict<snakehead::Int, snakehead::Int>{{apply_int_1,
-                                                                                                         apply_int_2}};
-    snakehead::set<snakehead::Int> s = snakehead::set<snakehead::Int>{::regressions::apply_int(lambda_closure_188_19{},
-                                                                                               0)};
+    snakehead::Int apply_int_3 = ::regressions::apply_int(lambda_closure_187_19{}, 3);
+    SNK_CHECK(187);
+    snakehead::Int apply_int_4 = ::regressions::apply_int(lambda_closure_187_50{}, 2);
+    SNK_CHECK(187);
+    snakehead::dict<snakehead::Int, snakehead::Int> d = snakehead::dict<snakehead::Int, snakehead::Int>{{apply_int_3,
+                                                                                                         apply_int_4}};
+    // L188: s = {apply_int(lambda v: v + 7, 0)}
+    snakehead::Int apply_int_5 = ::regressions::apply_int(lambda_closure_188_19{}, 0);
+    SNK_CHECK(188);
+    snakehead::set<snakehead::Int> s = snakehead::set<snakehead::Int>{apply_int_5};
     snakehead::Int total = 0;
-    for (auto [k, v] : snakehead::dict<snakehead::Int,
-         snakehead::Int>{{::regressions::apply_int(lambda_closure_190_27{}, 1), 2}}.items()) {
+    // L190: for k, v in {apply_int(lambda v: v, 1): 2}.items():
+    //           total += k + v
+    snakehead::Int apply_int_6 = ::regressions::apply_int(lambda_closure_190_27{}, 1);
+    SNK_CHECK(190);
+    for (auto [k, v] : snakehead::dict<snakehead::Int, snakehead::Int>{{apply_int_6, 2}}.items()) {
         total += k + v;
     }
-    for (snakehead::Int n : snakehead::init(bag_obj.make(),
-                                            ::regressions::apply_int(lambda_closure_192_27{}, 1))->items()) {
+    // L192: for n in Bag(apply_int(lambda v: v * 10, 1)).items():
+    //           total += n
+    snakehead::Int apply_int_7 = ::regressions::apply_int(lambda_closure_192_27{}, 1);
+    SNK_CHECK(192);
+    Bag* bag_1 = snakehead::init(bag_obj.make(), apply_int_7);
+    SNK_CHECK(192);
+    snakehead::list<snakehead::Int> items_1 = bag_1->items();
+    SNK_CHECK(192);
+    for (snakehead::Int n : items_1) {
         total += n;
     }
     snakehead::Int a = 1;

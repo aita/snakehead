@@ -3,12 +3,12 @@ file varargs_builtins.cppm varargs_builtins.py
 20 9 print(sum(map(abs, xs)), list(filter(lambda v: v > 0, xs)))
 file varargs_builtins.impl.cpp varargs_builtins.py
 19 9 print(sum(map(abs, xs)), list(filter(lambda v: v > 0, xs)))
-34 5 def describe(*xs: int) -> None:
-39 6 print(len(xs), sorted(xs), list(reversed(xs)))
-50 7 it = iter(xs)
-52 8 print(next(it), next(it))
-58 9 print(sum(map(abs, xs)), list(filter(lambda v: v > 0, xs)))
-81 10 print(frozenset(xs) == frozenset(sorted(xs)), sorted(frozenset(xs)))
-92 13 def main() -> None:
-96 14 describe(3, -1, 2, 3)
-98 15 describe(5, 4)
+40 5 def describe(*xs: int) -> None:
+46 6 print(len(xs), sorted(xs), list(reversed(xs)))
+57 7 it = iter(xs)
+59 8 print(next(it), next(it))
+65 9 print(sum(map(abs, xs)), list(filter(lambda v: v > 0, xs)))
+88 10 print(frozenset(xs) == frozenset(sorted(xs)), sorted(frozenset(xs)))
+99 13 def main() -> None:
+104 14 describe(3, -1, 2, 3)
+106 15 describe(5, 4)

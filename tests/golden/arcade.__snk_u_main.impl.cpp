@@ -24,8 +24,10 @@ void main()
 {
     static constexpr snakehead::Function fn_{"main", "arcade/__main__.py", 9};
     SNK_FRAME(void);
+    SNK_ENTER();
     snakehead::stack<::arcade::board::Board> board_obj;
     ::arcade::board::Board* b = snakehead::init(board_obj.make());
+    SNK_CHECK(10);
     // L11: print(rules.walk(b, [Move.RIGHT, Move.DOWN, Move.DOWN, rules.Move.RIGHT]))
     snakehead::Int walk_1 = ::arcade::rules::walk(b,
                                                   snakehead::list<::arcade::rules::Move>{::arcade::rules::Move::RIGHT, ::arcade::rules::Move::DOWN, ::arcade::rules::Move::DOWN, ::arcade::rules::Move::RIGHT});
@@ -36,7 +38,9 @@ void main()
     SNK_CHECK(12);
     snakehead::Int get_2 = b->get(2, 2);
     SNK_CHECK(12);
-    snakehead::print(get_1, get_2, b->score());
+    snakehead::Int score_1 = b->score();
+    SNK_CHECK(12);
+    snakehead::print(get_1, get_2, score_1);
     // L13: print(b.get(4, 0))
     snakehead::Int get_3 = b->get(4, 0);
     SNK_CHECK(13);

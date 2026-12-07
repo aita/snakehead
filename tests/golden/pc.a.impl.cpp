@@ -22,6 +22,7 @@ void __snk_top()
 {
     static constexpr snakehead::Function fn_{"<module>", "pc/a.py", 1};
     SNK_FRAME(void);
+    SNK_ENTER();
     ::pc::a::__snk_at = 2;
     ::pc::b::__snk_init();
     SNK_CHECK(2);

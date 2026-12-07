@@ -32,13 +32,19 @@ void Base::init_()
 {
     static constexpr snakehead::Function fn_{"__init__", "vars_assignment_order.py", 13};
     SNK_FRAME(void);
+    SNK_ENTER();
     first = 1;
     hook();
     SNK_CHECK(15);
 }
 
 // L17: def hook(self) -> None:
-void Base::hook() {}
+void Base::hook()
+{
+    static constexpr snakehead::Function fn_{"hook", "vars_assignment_order.py", 17};
+    SNK_FRAME(void);
+    SNK_ENTER();
+}
 
 void Base::trace_fields(snakehead::Tracer& t) const
 {
@@ -59,6 +65,7 @@ void Child::init_()
 {
     static constexpr snakehead::Function fn_{"__init__", "vars_assignment_order.py", 22};
     SNK_FRAME(void);
+    SNK_ENTER();
     this->fields_order_.mark_each({0});
     Base::init_();
     SNK_CHECK(23);
@@ -71,6 +78,7 @@ void Child::hook()
 {
     static constexpr snakehead::Function fn_{"hook", "vars_assignment_order.py", 27};
     SNK_FRAME(void);
+    SNK_ENTER();
     snakehead::set_field(this, &Child::after, &Child::fields_set_, 1, &Child::fields_order_,
                          2) = 30;
     snakehead::list<snakehead::str> names;
@@ -102,6 +110,9 @@ const snakehead::Descriptor Child::descriptor{"Child", &Base::descriptor, &Child
 // L36: def __init__(self, x: int) -> None:
 void Point::init_(snakehead::Int x)
 {
+    static constexpr snakehead::Function fn_{"__init__", "vars_assignment_order.py", 36};
+    SNK_FRAME(void);
+    SNK_ENTER();
     snakehead::set_field(this, &Point::x, &Point::fields_set_, 0, &Point::fields_order_, 0) = x;
     snakehead::set_field(this, &Point::label, &Point::fields_set_, 1, &Point::fields_order_,
                          1) = snakehead::shaded("p");
@@ -127,9 +138,13 @@ const snakehead::Descriptor Point::descriptor{"Point", nullptr, &Point::gc_type,
 // L43: def __init__(self, ready: bool) -> None:
 void Lazy::init_(bool ready)
 {
+    static constexpr snakehead::Function fn_{"__init__", "vars_assignment_order.py", 43};
+    SNK_FRAME(void);
+    SNK_ENTER();
     snakehead::stamp_field(this->ready, this->fields_order_, 3) = ready;
     if (ready) {
         Point::init_(1);
+        SNK_CHECK(46);
     }
 }
 
@@ -150,12 +165,17 @@ const snakehead::Descriptor Lazy::descriptor{"Lazy", &Point::descriptor, &Lazy::
 // L50: def __init__(self, k: int) -> None:
 void Twice::init_(snakehead::Int k)
 {
+    static constexpr snakehead::Function fn_{"__init__", "vars_assignment_order.py", 50};
+    SNK_FRAME(void);
+    SNK_ENTER();
     snakehead::stamp_field(this->k, this->fields_order_, 3) = k;
     if (k == 0) {
         snakehead::set_field(this, &Point::y, &Point::fields_set_, 2, &Point::fields_order_, 2) = 0;
         Point::init_(5);
+        SNK_CHECK(54);
     } else {
         Point::init_(6);
+        SNK_CHECK(56);
         snakehead::set_field(this, &Point::y, &Point::fields_set_, 2, &Point::fields_order_, 2) = 1;
     }
 }
@@ -177,9 +197,13 @@ const snakehead::Descriptor Twice::descriptor{"Twice", &Point::descriptor, &Twic
 // L61: def __init__(self) -> None:
 void Early::init_()
 {
+    static constexpr snakehead::Function fn_{"__init__", "vars_assignment_order.py", 61};
+    SNK_FRAME(void);
+    SNK_ENTER();
     snakehead::set_field(this, &Point::y, &Point::fields_set_, 2, &Point::fields_order_, 2) = 9;
     snakehead::stamp_field(mine, this->fields_order_, 3) = true;
     Point::init_(2);
+    SNK_CHECK(64);
 }
 
 void Early::trace_fields(snakehead::Tracer& t) const
@@ -200,6 +224,9 @@ const snakehead::Descriptor Early::descriptor{"Early", &Point::descriptor, &Earl
 // L68: def __init__(self) -> None:
 void Root::init_()
 {
+    static constexpr snakehead::Function fn_{"__init__", "vars_assignment_order.py", 68};
+    SNK_FRAME(void);
+    SNK_ENTER();
     snakehead::set_field(this, &Root::r, &Root::fields_set_, 0, &Root::fields_order_, 0) = 0;
 }
 
@@ -220,8 +247,12 @@ const snakehead::Descriptor Root::descriptor{"Root", nullptr, &Root::gc_type, "_
 // L73: def __init__(self) -> None:
 void Mid::init_()
 {
+    static constexpr snakehead::Function fn_{"__init__", "vars_assignment_order.py", 73};
+    SNK_FRAME(void);
+    SNK_ENTER();
     snakehead::set_field(this, &Mid::m, &Mid::fields_set_, 0, &Mid::fields_order_, 1) = 1;
     Root::init_();
+    SNK_CHECK(75);
 }
 
 void Mid::trace_fields(snakehead::Tracer& t) const
@@ -242,8 +273,12 @@ const snakehead::Descriptor Mid::descriptor{"Mid", &Root::descriptor, &Mid::gc_t
 // L79: def __init__(self, go: bool) -> None:
 void Leaf::init_(bool go)
 {
+    static constexpr snakehead::Function fn_{"__init__", "vars_assignment_order.py", 79};
+    SNK_FRAME(void);
+    SNK_ENTER();
     if (go) {
         Mid::init_();
+        SNK_CHECK(81);
     }
     snakehead::stamp_field(leaf, this->fields_order_, 2) = 2;
 }
@@ -267,6 +302,7 @@ snakehead::list<snakehead::str> names(std::variant<Base*, Point*, Root*> o)
 {
     static constexpr snakehead::Function fn_{"names", "vars_assignment_order.py", 85};
     SNK_FRAME(snakehead::list<snakehead::str>);
+    SNK_ENTER();
     snakehead::list<snakehead::str> out_;
     snakehead::str k;
     snakehead::Any v;
@@ -315,6 +351,7 @@ void show(snakehead::str name, std::variant<Base*, Point*, Root*> o)
 {
     static constexpr snakehead::Function fn_{"show", "vars_assignment_order.py", 99};
     SNK_FRAME(void);
+    SNK_ENTER();
     // L100: print(name, names(o))
     snakehead::list<snakehead::str> names_1 = ::vars_assignment_order::names(o);
     SNK_CHECK(100);
@@ -326,16 +363,21 @@ void main()
 {
     static constexpr snakehead::Function fn_{"main", "vars_assignment_order.py", 103};
     SNK_FRAME(void);
+    SNK_ENTER();
     // L104: show("Child", Child())
     Child* child_1 = snakehead::init(snakehead::make<Child>());
     SNK_CHECK(104);
     ::vars_assignment_order::show("Child", std::variant<Base*, Point*,
                                   Root*>{std::in_place_index<0>, child_1});
     SNK_CHECK(104);
+    // L105: show("Lazy", Lazy(True))
+    Lazy* lazy_1 = snakehead::init(snakehead::make<Lazy>(), true);
+    SNK_CHECK(105);
     ::vars_assignment_order::show("Lazy", std::variant<Base*, Point*,
-                                  Root*>{std::in_place_index<1>, snakehead::init(snakehead::make<Lazy>(), true)});
+                                  Root*>{std::in_place_index<1>, lazy_1});
     SNK_CHECK(105);
     Lazy* b = snakehead::init(snakehead::make<Lazy>(), false);
+    SNK_CHECK(106);
     ::vars_assignment_order::show("Lazy", std::variant<Base*, Point*,
                                   Root*>{std::in_place_index<1>, b});
     SNK_CHECK(107);
@@ -355,26 +397,47 @@ void main()
     ::vars_assignment_order::show("Lazy", std::variant<Base*, Point*,
                                   Root*>{std::in_place_index<1>, b});
     SNK_CHECK(114);
-    ::vars_assignment_order::show("Twice", std::variant<Base*, Point*,
-                                  Root*>{std::in_place_index<1>, snakehead::init(snakehead::make<Twice>(), 0)});
+    // L115: show("Twice", Twice(0))
+    Twice* twice_1 = snakehead::init(snakehead::make<Twice>(), 0);
     SNK_CHECK(115);
     ::vars_assignment_order::show("Twice", std::variant<Base*, Point*,
-                                  Root*>{std::in_place_index<1>, snakehead::init(snakehead::make<Twice>(), 1)});
+                                  Root*>{std::in_place_index<1>, twice_1});
+    SNK_CHECK(115);
+    // L116: show("Twice", Twice(1))
+    Twice* twice_2 = snakehead::init(snakehead::make<Twice>(), 1);
     SNK_CHECK(116);
-    ::vars_assignment_order::show("Early", std::variant<Base*, Point*,
-                                  Root*>{std::in_place_index<1>, snakehead::init(snakehead::make<Early>())});
+    ::vars_assignment_order::show("Twice", std::variant<Base*, Point*,
+                                  Root*>{std::in_place_index<1>, twice_2});
+    SNK_CHECK(116);
+    // L117: show("Early", Early())
+    Early* early_1 = snakehead::init(snakehead::make<Early>());
     SNK_CHECK(117);
-    ::vars_assignment_order::show("Point", std::variant<Base*, Point*,
-                                  Root*>{std::in_place_index<1>, snakehead::init(snakehead::make<Point>(), 4)});
+    ::vars_assignment_order::show("Early", std::variant<Base*, Point*,
+                                  Root*>{std::in_place_index<1>, early_1});
+    SNK_CHECK(117);
+    // L118: show("Point", Point(4))
+    Point* point_1 = snakehead::init(snakehead::make<Point>(), 4);
     SNK_CHECK(118);
-    ::vars_assignment_order::show("Leaf", std::variant<Base*, Point*,
-                                  Root*>{std::in_place_index<2>, snakehead::init(snakehead::make<Leaf>(), true)});
+    ::vars_assignment_order::show("Point", std::variant<Base*, Point*,
+                                  Root*>{std::in_place_index<1>, point_1});
+    SNK_CHECK(118);
+    // L119: show("Leaf", Leaf(True))
+    Leaf* leaf_1 = snakehead::init(snakehead::make<Leaf>(), true);
     SNK_CHECK(119);
     ::vars_assignment_order::show("Leaf", std::variant<Base*, Point*,
-                                  Root*>{std::in_place_index<2>, snakehead::init(snakehead::make<Leaf>(), false)});
+                                  Root*>{std::in_place_index<2>, leaf_1});
+    SNK_CHECK(119);
+    // L120: show("Leaf", Leaf(False))
+    Leaf* leaf_2 = snakehead::init(snakehead::make<Leaf>(), false);
     SNK_CHECK(120);
+    ::vars_assignment_order::show("Leaf", std::variant<Base*, Point*,
+                                  Root*>{std::in_place_index<2>, leaf_2});
+    SNK_CHECK(120);
+    // L121: show("Mid", Mid())
+    Mid* mid_1 = snakehead::init(snakehead::make<Mid>());
+    SNK_CHECK(121);
     ::vars_assignment_order::show("Mid", std::variant<Base*, Point*,
-                                  Root*>{std::in_place_index<2>, snakehead::init(snakehead::make<Mid>())});
+                                  Root*>{std::in_place_index<2>, mid_1});
     SNK_CHECK(121);
 }
 

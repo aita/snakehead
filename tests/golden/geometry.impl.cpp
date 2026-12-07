@@ -5,6 +5,10 @@
 // does not read like the Python.
 //
 // The geometry package: re-exports Vec from its submodule.
+module;
+
+#include "snakehead/check.hpp"
+
 module geometry;
 
 import snakehead;
@@ -15,6 +19,9 @@ namespace geometry {
 // L7: def unit_x() -> Vec:
 ::geometry::vec::Vec unit_x()
 {
+    static constexpr snakehead::Function fn_{"unit_x", "geometry/__init__.py", 7};
+    SNK_FRAME(::geometry::vec::Vec);
+    SNK_ENTER();
     return {1.0, 0.0};
 }
 

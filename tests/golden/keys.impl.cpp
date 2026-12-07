@@ -26,6 +26,7 @@ void main()
 {
     static constexpr snakehead::Function fn_{"main", "keys.py", 11};
     SNK_FRAME(void);
+    SNK_ENTER();
     snakehead::dict<double, snakehead::str> d;
     d.set(0.5, "half");
     d.set(0.0, "zero");

@@ -1,7 +1,7 @@
 snakehead-interface 1
 module cyclepkg.__snk_u_main (cyclepkg/__main__.py)
 imports cyclepkg cyclepkg.world
-def main() -> None: not realtime
-def $init() -> None: realtime
-def $start() -> None: not realtime
-cpp-interface d9f1b0ba38e61e6b03cfde25f2cc7382
+def main() -> None: may raise RecursionError; not realtime
+def $init() -> None: may raise RecursionError; realtime
+def $start() -> None: may raise RecursionError; not realtime
+cpp-interface 19c8bc6bb86fa1d4cbbfee2e09470c5e

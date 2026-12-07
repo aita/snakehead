@@ -16,70 +16,70 @@ g 77
 g 85
 g 91
 98 40 def add(self, item: Item) -> bool:
-100 41 if len(self.items) >= Inventory.LIMIT:
-101 42 self.log.append("full: " + item.name)
-102 43 return False
-104 44 self.items.append(item)
-105 45 self.log.append("added " + item.name)
-106 46 self.version += 1
-107 47 return True
-g 139
-g 146
-g 175
-g 182
-g 213
-g 219
-g 225
-231 74 def __post_init__(self, rate: float, bonus: int) -> None:
-236 75 self.cents = self.cents + int(self.cents * rate) + bonus
-g 265
-g 271
-277 85 def scaled(self) -> float:
-279 86 return self.w * self.SCALE
-g 297
-g 303
-g 327
-g 333
-362 21 def starter_items() -> list[Item]:
-364 22 print("starter_items runs")
-365 23 return [Item("knife"), Item("bread", Kind.FOOD, 0.5)]
-370 109 def main() -> None:
-391 110 a = Inventory("ann")
-395 111 b = Inventory("bob")
-399 112 a.add(Item("rope"))
-400 113 a.items[0].weight = 2.5
-401 114 a.slots[0] = 5
-402 115 a.tags.add("red")
-403 116 a.counts["rope"] = 1
-404 118 print(a.items, b.items, a.slots, b.slots, sorted(a.tags), sorted(b.tags), a.counts, b.counts)
-406 119 for name in ["axe", "saw", "pin"]:
-407 120 a.add(Item(name))
-409 121 print(len(a.items), a.log, a.version, b.version)
-410 122 print(a)
-411 123 print(a == Inventory("ann", a.items, a.tags, {}, a.starters, [0, 0, 0]))
-415 124 c = Inventory("cy", [Item("cup", Kind.FOOD)], {"blue"}, {"x": 1})
-421 125 print(c.owner, c.items, sorted(c.tags), c.counts, len(c.starters), c.slots)
-423 126 print(Inventory.LIMIT, c.LIMIT)
-424 128 o = Options(title="main")
-425 129 print(o, Options(height=10, title="t", width=5))
-426 130 w = Window("w", x=3, visible=False)
-427 131 print(w, Window("v", y=7))
-428 133 acc = Account("ann", 1000, "pw", 0.5, 7)
-430 134 print(acc, acc.cents)
-432 135 print(Account("bob", 200), Account("bob", 200, bonus=1))
-439 136 print(acc == Account("ann", 1507, "other"))
-442 138 s = Size(3, 4)
-443 139 print(s.scaled(), Size.SCALE, s)
-444 140 t = replace(s, h=10)
-445 141 print(t, s, replace(t, unit="em", w=1))
-447 142 acc2 = replace(acc, cents=5, bonus=2)
-449 143 print(acc2, acc2.secret)
-450 145 p = Point(1, 2, 9)
-451 146 q = replace(p, y=5)
-452 147 print(p, q, p == Point(1, 2), astuple(p), astuple(q))
-455 148 seg = Seg(p, q)
-456 149 print(astuple(seg), astuple(s), astuple(w))
-462 150 rgb = Rgb(10, 20, 30)
-463 151 d = asdict(rgb)
-466 152 d["g"] = 0
-467 153 print(d, rgb, asdict(rgb))
+103 41 if len(self.items) >= Inventory.LIMIT:
+104 42 self.log.append("full: " + item.name)
+105 43 return False
+107 44 self.items.append(item)
+108 45 self.log.append("added " + item.name)
+109 46 self.version += 1
+110 47 return True
+g 142
+g 149
+g 178
+g 185
+g 216
+g 222
+g 228
+234 74 def __post_init__(self, rate: float, bonus: int) -> None:
+240 75 self.cents = self.cents + int(self.cents * rate) + bonus
+g 269
+g 275
+281 85 def scaled(self) -> float:
+286 86 return self.w * self.SCALE
+g 304
+g 310
+g 334
+g 340
+369 21 def starter_items() -> list[Item]:
+374 22 print("starter_items runs")
+375 23 return [Item("knife"), Item("bread", Kind.FOOD, 0.5)]
+380 109 def main() -> None:
+403 110 a = Inventory("ann")
+411 111 b = Inventory("bob")
+418 112 a.add(Item("rope"))
+420 113 a.items[0].weight = 2.5
+421 114 a.slots[0] = 5
+422 115 a.tags.add("red")
+423 116 a.counts["rope"] = 1
+424 118 print(a.items, b.items, a.slots, b.slots, sorted(a.tags), sorted(b.tags), a.counts, b.counts)
+426 119 for name in ["axe", "saw", "pin"]:
+427 120 a.add(Item(name))
+430 121 print(len(a.items), a.log, a.version, b.version)
+431 122 print(a)
+432 123 print(a == Inventory("ann", a.items, a.tags, {}, a.starters, [0, 0, 0]))
+437 124 c = Inventory("cy", [Item("cup", Kind.FOOD)], {"blue"}, {"x": 1})
+447 125 print(c.owner, c.items, sorted(c.tags), c.counts, len(c.starters), c.slots)
+449 126 print(Inventory.LIMIT, c.LIMIT)
+450 128 o = Options(title="main")
+451 129 print(o, Options(height=10, title="t", width=5))
+452 130 w = Window("w", x=3, visible=False)
+453 131 print(w, Window("v", y=7))
+454 133 acc = Account("ann", 1000, "pw", 0.5, 7)
+456 134 print(acc, acc.cents)
+458 135 print(Account("bob", 200), Account("bob", 200, bonus=1))
+465 136 print(acc == Account("ann", 1507, "other"))
+468 138 s = Size(3, 4)
+470 139 print(s.scaled(), Size.SCALE, s)
+473 140 t = replace(s, h=10)
+474 141 print(t, s, replace(t, unit="em", w=1))
+476 142 acc2 = replace(acc, cents=5, bonus=2)
+478 143 print(acc2, acc2.secret)
+479 145 p = Point(1, 2, 9)
+480 146 q = replace(p, y=5)
+481 147 print(p, q, p == Point(1, 2), astuple(p), astuple(q))
+484 148 seg = Seg(p, q)
+485 149 print(astuple(seg), astuple(s), astuple(w))
+491 150 rgb = Rgb(10, 20, 30)
+492 151 d = asdict(rgb)
+495 152 d["g"] = 0
+496 153 print(d, rgb, asdict(rgb))

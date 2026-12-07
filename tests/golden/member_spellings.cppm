@@ -8,6 +8,10 @@
 // trace_fields of every heap class, init_, repr_ and str_ of __init__, __repr__ and __str__,
 // eq_ and hash_ of a dataclass's generated ones, and a local self_ beside the self_ a closure
 // holds the captured self in. Each is a program name of its own.
+module;
+
+#include "snakehead/check.hpp"
+
 export module member_spellings;
 
 import snakehead;

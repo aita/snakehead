@@ -2,11 +2,11 @@ snakehead-interface 1
 module raise_fault (raise_fault.py)
 imports math
 class Empty(Exception): heap
-def checked_sqrt(x: float) -> float: may raise ValueError, OverflowError; realtime
-def kind(n: int) -> str: may raise RuntimeError; realtime
-def first(xs: list[int]) -> int: may raise Empty, IndexError; realtime
-def pick(d: dict[str, int], k: str) -> int: may raise KeyError; realtime
-def main() -> None: may raise ValueError, OverflowError, RuntimeError, KeyError, IndexError; not realtime
-def $init() -> None: may raise ValueError; realtime
-def $start() -> None: may raise ValueError, OverflowError, RuntimeError, KeyError, IndexError; not realtime
+def checked_sqrt(x: float) -> float: may raise ValueError, OverflowError, RecursionError; realtime
+def kind(n: int) -> str: may raise RuntimeError, RecursionError; realtime
+def first(xs: list[int]) -> int: may raise Empty, IndexError, RecursionError; realtime
+def pick(d: dict[str, int], k: str) -> int: may raise KeyError, RecursionError; realtime
+def main() -> None: may raise ValueError, OverflowError, RecursionError, RuntimeError, KeyError, IndexError; not realtime
+def $init() -> None: may raise ValueError, RecursionError; realtime
+def $start() -> None: may raise ValueError, RecursionError, OverflowError, RuntimeError, KeyError, IndexError; not realtime
 cpp-interface 5643f7e7f7167b72a9d879b2575be90e

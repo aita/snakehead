@@ -20,12 +20,18 @@ namespace generator_fault_outside {
 // L9: def __init__(self, name: str) -> None:
 void Scope::init_(snakehead::str name)
 {
+    static constexpr snakehead::Function fn_{"__init__", "generator_fault_outside.py", 9};
+    SNK_FRAME(void);
+    SNK_ENTER();
     this->name = snakehead::shaded(name);
 }
 
 // L12: def __enter__(self) -> "Scope":
 Scope* Scope::enter_()
 {
+    static constexpr snakehead::Function fn_{"__enter__", "generator_fault_outside.py", 12};
+    SNK_FRAME(Scope*);
+    SNK_ENTER();
     snakehead::print("enter", name);
     return this;
 }
@@ -33,6 +39,9 @@ Scope* Scope::enter_()
 // L16: def __exit__(self, exc_type: type[BaseException] | None, exc: BaseException | None, tb: TracebackType | None) -> None:
 bool Scope::exit_(snakehead::BaseException* exc)
 {
+    static constexpr snakehead::Function fn_{"__exit__", "generator_fault_outside.py", 16};
+    SNK_FRAME(bool);
+    SNK_ENTER();
     snakehead::print("exit", name, exc != nullptr);
     return false;
 }
@@ -89,6 +98,11 @@ void leaf::finally_1()
 // It is marked finished while it runs: an error leaves it so.
 bool leaf::next(snakehead::Int& out)
 {
+    if (!snakehead::resume()) {
+        state = -1;
+        return false;
+    }
+    snakehead::activation depth_;
     const int __snk_resume = state;
     state = -1;
     switch (__snk_resume) {
@@ -173,7 +187,10 @@ bool stack::body_2(snakehead::Int& out)
             return true;
         }
         snakehead::close_generator(leaf_1);
-        snakehead::onward_unless_closing();
+        if (snakehead::raised()) {
+            tstate_2 = 0;
+            return false;
+        }
     }
     tstate_2 = 0;
     return false;
@@ -186,8 +203,17 @@ bool stack::body_3(snakehead::Int& out)
     case 0:
         while (leaf_1->next(v)) {
             // L33: with Scope("stack"):
-            with_4 = snakehead::init(snakehead::make<Scope>(), "stack");
+            scope_1 = snakehead::init(snakehead::make<Scope>(), "stack");
+            if (snakehead::raised()) {
+                tstate_3 = 0;
+                return false;
+            }
+            with_4 = scope_1;
             with_4->enter_();
+            if (snakehead::raised()) {
+                tstate_3 = 0;
+                return false;
+            }
         case 1:;
             if (snakehead::cleanup_on_fault([&] { return body_4(out); },
                                             [&] { with_4->exit_(nullptr); })) {
@@ -199,7 +225,10 @@ bool stack::body_3(snakehead::Int& out)
                 return false;
             }
         }
-        snakehead::onward_unless_closing();
+        if (snakehead::raised()) {
+            tstate_3 = 0;
+            return false;
+        }
     }
     tstate_3 = 0;
     return false;
@@ -228,6 +257,11 @@ bool stack::body_4(snakehead::Int& out)
 // It is marked finished while it runs: an error leaves it so.
 bool stack::next(snakehead::Int& out)
 {
+    if (!snakehead::resume()) {
+        state = -1;
+        return false;
+    }
+    snakehead::activation depth_;
     const int __snk_resume = state;
     state = -1;
     switch (__snk_resume) {
@@ -254,6 +288,7 @@ void stack::trace_fields(snakehead::Tracer& t) const
     snakehead::Generator<snakehead::Int, snakehead::NoneType, snakehead::NoneType>::trace_fields(t);
     snakehead::trace(t, this->v);
     snakehead::trace(t, this->e);
+    snakehead::trace(t, this->scope_1);
     snakehead::trace(t, this->tstate_1);
     snakehead::trace(t, this->held_1);
     snakehead::trace(t, this->tstate_2);
@@ -274,6 +309,7 @@ void main()
 {
     static constexpr snakehead::Function fn_{"main", "generator_fault_outside.py", 42};
     SNK_FRAME(void);
+    SNK_ENTER();
     snakehead::list<snakehead::Int> xs{10};
     snakehead::Int k = 0;
     snakehead::Int s;

@@ -21,6 +21,7 @@ snakehead::dict<snakehead::Int, snakehead::Int> table(snakehead::Int n)
 {
     static constexpr snakehead::Function fn_{"table", "str_translate_fault.py", 5};
     SNK_FRAME(snakehead::dict<snakehead::Int, snakehead::Int>);
+    SNK_ENTER();
     // L6: return {ord("a"): ord("b"), ord("z"): n}
     snakehead::Int tmp_1 = snakehead::ord("a");
     SNK_CHECK(6);
@@ -36,6 +37,7 @@ void main()
 {
     static constexpr snakehead::Function fn_{"main", "str_translate_fault.py", 9};
     SNK_FRAME(void);
+    SNK_ENTER();
     // L10: print("abc".translate(table(0x110000)))
     snakehead::dict<snakehead::Int, snakehead::Int> table_1 = ::str_translate_fault::table(1114112);
     SNK_CHECK(10);

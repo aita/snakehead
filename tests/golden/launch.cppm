@@ -7,6 +7,10 @@
 // The launch package: built whole (`snakehead build tests/modules/mainpkg/launch`), run by
 // CPython as `python -m launch`, which imports the package (this file) before it runs
 // __main__.py, also when __main__.py imports nothing of it.
+module;
+
+#include "snakehead/check.hpp"
+
 export module launch;
 
 import snakehead;

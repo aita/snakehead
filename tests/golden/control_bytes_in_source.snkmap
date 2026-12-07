@@ -2,12 +2,12 @@ snakehead-sourcemap 1
 file control_bytes_in_source.cppm control_bytes_in_source.py
 file control_bytes_in_source.impl.cpp control_bytes_in_source.py
 17 6 def main() -> None:
-21 7 xs = [1, 2]
-24 8 print("ab",
-25 9 xs[1], [x * 2 for x in xs])
-30 8 print("ab",
-31 10 s = "qr"
-32 11 print(len(s))
-35 12 print("a1b", [x * 2 for x in xs],
-40 13 xs[1])
-42 14 print(len("a1b"), ord(""), ord(""))
+22 7 xs = [1, 2]
+25 8 print("ab",
+26 9 xs[1], [x * 2 for x in xs])
+31 8 print("ab",
+32 10 s = "qr"
+33 11 print(len(s))
+36 12 print("a1b", [x * 2 for x in xs],
+41 13 xs[1])
+43 14 print(len("a1b"), ord(""), ord(""))

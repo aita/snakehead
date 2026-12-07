@@ -2,67 +2,67 @@ snakehead-sourcemap 1
 file math.cppm ../../../stdlib/math.py
 file math.impl.cpp ../../../stdlib/math.py
 42 52 def sqrt(x: float, /) -> float:
-48 44 inf: Final = float("inf")
-57 45 nan: Final = float("nan")
-64 44 inf: Final = float("inf")
+54 44 inf: Final = float("inf")
+63 45 nan: Final = float("nan")
+70 44 inf: Final = float("inf")
 file measures.cppm ../shared/measures.py
-19 14 class Box:
+23 14 class Box:
 file measures.impl.cpp ../shared/measures.py
-16 17 def volume(self) -> float:
-18 18 return self.side * self.side * self.side
-30 9 def area(w: float, h: float) -> float:
-32 10 return w * h * UNIT
+20 17 def volume(self) -> float:
+25 18 return self.side * self.side * self.side
+37 9 def area(w: float, h: float) -> float:
+42 10 return w * h * UNIT
 file tools.cppm tools.py
-21 17 class Counter:
+25 17 class Counter:
 file tools.impl.cpp tools.py
-15 18 def __init__(self, n: int) -> None:
-17 19 self.n = n
-21 21 def bump(self) -> int:
-23 22 self.n = helper(self.n)
-24 23 return self.n
-40 5 def double(n: int) -> int:
-42 6 return n * 2
-46 9 def triple(n: int) -> int:
-48 10 return n * 3
-56 13 def helper(n: int) -> int:
-58 14 return n + 1
-66 26 def lookup(key: str) -> int:
-68 27 table = {"one": 1, "two": 2}
-70 28 return table[key]
+19 18 def __init__(self, n: int) -> None:
+24 19 self.n = n
+28 21 def bump(self) -> int:
+34 22 self.n = helper(self.n)
+37 23 return self.n
+53 5 def double(n: int) -> int:
+58 6 return n * 2
+62 9 def triple(n: int) -> int:
+67 10 return n * 3
+75 13 def helper(n: int) -> int:
+80 14 return n + 1
+88 26 def lookup(key: str) -> int:
+93 27 table = {"one": 1, "two": 2}
+95 28 return table[key]
 file colors.cppm colors.py
 file colors.impl.cpp colors.py
-21 15 def mix(a: int, b: int) -> int:
-23 16 return a * _BASE + b
+22 15 def mix(a: int, b: int) -> int:
+27 16 return a * _BASE + b
 file shelf.cppm shelf.py
 44 49 def inner(k: int) -> int:
 file shelf.impl.cpp shelf.py
 28 13 def count_items(tools: list[int]) -> int:
-30 15 total = 0
-31 16 for t in tools:
-32 17 total += t
-34 18 return total + len(tools)
-39 21 def shadowed() -> int:
-41 23 measures = [1, 2, 3]
-42 24 measures.append(4)
-43 25 return len(measures)
-47 28 def lazy_area(w: float, h: float) -> float:
-49 31 return area(w, h)
-53 34 def lazy_root(x: float) -> float:
-57 35 import math
-60 37 return math.sqrt(x) + m.sqrt(x + 9.0)
-68 40 def lazy_module(n: int) -> int:
-70 43 return t.double(n) + tools.triple(n)
-73 49 def inner(k: int) -> int:
-75 50 return colors.mix(k, n)
-84 46 def nested(n: int) -> int:
-86 49 def inner(k: int) -> int:
-87 52 return inner(1)
-91 55 def main() -> None:
-96 56 print(RED, GREEN, mix(RED, GREEN), Shade.DARK, Shade.LIGHT.value)
-99 57 print(double(4), triple(2), Counter(3).bump(), tools.double(5))
-105 58 print(count_items([1, 2, 3]), shadowed(), lazy_area(2.0, 3.5), lazy_root(16.0), lazy_module(21), nested(4))
-114 59 print([tools * 2 for tools in range(3)], [measures for measures in "ab"])
-123 60 print(measures.UNIT, measures.area(1.0, 2.0), measures.Box(2.0).volume())
-124 61 tools.lookup("missing")
-129 5 import math as m
-152 55 def main() -> None:
+33 15 total = 0
+34 16 for t in tools:
+35 17 total += t
+37 18 return total + len(tools)
+42 21 def shadowed() -> int:
+47 23 measures = [1, 2, 3]
+48 24 measures.append(4)
+49 25 return len(measures)
+53 28 def lazy_area(w: float, h: float) -> float:
+59 31 return area(w, h)
+65 34 def lazy_root(x: float) -> float:
+70 35 import math
+73 37 return math.sqrt(x) + m.sqrt(x + 9.0)
+81 40 def lazy_module(n: int) -> int:
+87 43 return t.double(n) + tools.triple(n)
+94 49 def inner(k: int) -> int:
+100 50 return colors.mix(k, n)
+111 46 def nested(n: int) -> int:
+116 49 def inner(k: int) -> int:
+118 52 return inner(1)
+124 55 def main() -> None:
+131 56 print(RED, GREEN, mix(RED, GREEN), Shade.DARK, Shade.LIGHT.value)
+136 57 print(double(4), triple(2), Counter(3).bump(), tools.double(5))
+148 58 print(count_items([1, 2, 3]), shadowed(), lazy_area(2.0, 3.5), lazy_root(16.0), lazy_module(21), nested(4))
+162 59 print([tools * 2 for tools in range(3)], [measures for measures in "ab"])
+172 60 print(measures.UNIT, measures.area(1.0, 2.0), measures.Box(2.0).volume())
+177 61 tools.lookup("missing")
+182 5 import math as m
+206 55 def main() -> None:

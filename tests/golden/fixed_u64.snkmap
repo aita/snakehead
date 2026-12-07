@@ -5,20 +5,20 @@ file fixed_u64.impl.cpp fixed_u64.py
 g 29
 g 35
 54 15 def total(c: Counter) -> int:
-56 16 return int(c.hits) + int(c.misses)
-60 19 def bump(c: Counter, n: int) -> None:
-62 20 c.hits = u64(c.hits + n)
-66 23 def main() -> None:
-71 24 c = Counter(u64(5))
-73 25 bump(c, 10)
-74 26 c.misses = u64(2**40)
-76 27 print(c.hits, c.misses, total(c), c)
-81 28 big = u64(9223372036854775807)
-82 29 print(big, big - 1)
-83 30 w = wrap_u64(12345)
-84 31 print(w, w * 2)
-85 32 xs: list[u64] = [u64(1), u64(2)]
-86 33 xs.append(u64(3))
-87 34 print(xs[0] + xs[2], len(xs))
-88 35 n = -3
-89 36 print(u64(n), u64(n) + 4)
+59 16 return int(c.hits) + int(c.misses)
+63 19 def bump(c: Counter, n: int) -> None:
+68 20 c.hits = u64(c.hits + n)
+72 23 def main() -> None:
+78 24 c = Counter(u64(5))
+80 25 bump(c, 10)
+82 26 c.misses = u64(2**40)
+84 27 print(c.hits, c.misses, total(c), c)
+89 28 big = u64(9223372036854775807)
+90 29 print(big, big - 1)
+91 30 w = wrap_u64(12345)
+92 31 print(w, w * 2)
+93 32 xs: list[u64] = [u64(1), u64(2)]
+94 33 xs.append(u64(3))
+95 34 print(xs[0] + xs[2], len(xs))
+96 35 n = -3
+97 36 print(u64(n), u64(n) + 4)

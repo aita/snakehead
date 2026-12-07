@@ -68,13 +68,21 @@ bool nan_in(const std::tuple<Ts...>& t)
 {
     return std::apply([](const auto&... x) { return (nan_in(x) || ...); }, t);
 }
+inline constexpr const char* tuple_nan_text =
+    "comparing tuples with a nan (CPython compares their items with == first, where a nan equals itself only as the same float object, which compiled code cannot tell)";
+template <class X>
+SNAKEHEAD_INLINE bool has_tuple_nan(const X& x)
+{
+    if constexpr (tuple_with_float_v<X>)
+        return nan_in(x);
+    else
+        return false;
+}
 template <class X>
 SNAKEHEAD_INLINE void check_tuple_nan(const X& x)
 {
-    if constexpr (tuple_with_float_v<X>) {
-        if (nan_in(x)) [[unlikely]]
-            fault(FaultKind::ValueError, "comparing tuples with a nan (CPython compares their items with == first, where a nan equals itself only as the same float object, which compiled code cannot tell)");
-    }
+    if (has_tuple_nan(x)) [[unlikely]]
+        fault(FaultKind::ValueError, tuple_nan_text);
 }
 }  // namespace detail
 
@@ -350,23 +358,46 @@ public:
 
     // xs.sort(key=f, reverse=...): the keys computed first, in order, while the list is empty
     // (CPython empties it during a sort: a key that looks at it sees no elements, and one that
-    // adds to it is a ValueError); then CPython's sort of the keys, the elements moved with them,
-    // reversed before and after for reverse=True as in sort(). A tuple key holding a nan faults.
+    // adds to it is a ValueError, raised after the sort, the list sorted); then CPython's sort of
+    // the keys, the elements moved with them, reversed before and after for reverse=True as in
+    // sort(). A key that raises leaves the list as it was, its exception pending (the caller
+    // tests). A tuple key holding a nan faults, the list as it was. The faults come after
+    // sort_keyed_ has returned, so they skip none of its vectors (SPEC.md 5.2 I1).
     template <class F>
     void sort_by(F key, bool descending = false) const
     {
         moving();
+        if (const char* error = sort_keyed_(key, descending)) [[unlikely]]
+            fault(FaultKind::ValueError, error);
+    }
+
+    // sort_by's work: null, or the text of its ValueError
+    template <class F>
+    const char* sort_keyed_(F& key, bool descending) const
+    {
         std::vector<typename Slot::type> items(o_->items.begin(), o_->items.end());
         o_->items.clear();
+        const auto put_back = [&] {
+            o_->items.clear();
+            for (auto& x : items)
+                o_->items.push_back(x);
+        };
         using K = std::decay_t<decltype(key(std::declval<T&>()))>;
         std::vector<K> keys;
         keys.reserve(items.size());
-        for (auto& x : items)
+        for (auto& x : items) {
             keys.push_back(key(Slot::get(x)));
-        if (!o_->items.empty()) [[unlikely]]
-            fault(FaultKind::ValueError, "list modified during sort");
-        for (const K& k : keys)
-            detail::check_tuple_nan(k);
+            if (raised()) [[unlikely]] {
+                put_back();
+                return nullptr;
+            }
+        }
+        for (const K& k : keys) {
+            if (detail::has_tuple_nan(k)) [[unlikely]] {
+                put_back();
+                return detail::tuple_nan_text;
+            }
+        }
         const auto n = static_cast<std::ptrdiff_t>(items.size());
         if (n >= 2) {
             if (descending) {
@@ -377,8 +408,9 @@ public:
             if (descending)
                 std::reverse(items.begin(), items.end());
         }
-        for (auto& x : items)
-            o_->items.push_back(x);
+        const bool modified = !o_->items.empty();
+        put_back();
+        return modified ? "list modified during sort" : nullptr;
     }
 
     // xs + ys and xs * n (n < 0 gives an empty list)
@@ -565,10 +597,14 @@ T list_min_by_(const list<T>& xs, F key)
 {
     T best = xs.unchecked(0);
     auto best_key = key(best);
+    if (raised()) [[unlikely]]
+        return best;   // the key raised: pending, the caller tests
     detail::check_tuple_nan(best_key);
     for (std::int64_t i = 1; i < xs.size().value(); ++i) {
         T x = xs.unchecked(i);
         auto k = key(x);
+        if (raised()) [[unlikely]]
+            return best;
         detail::check_tuple_nan(k);
         if (k < best_key) {
             best = x;
@@ -582,10 +618,14 @@ T list_max_by_(const list<T>& xs, F key)
 {
     T best = xs.unchecked(0);
     auto best_key = key(best);
+    if (raised()) [[unlikely]]
+        return best;   // the key raised: pending, the caller tests
     detail::check_tuple_nan(best_key);
     for (std::int64_t i = 1; i < xs.size().value(); ++i) {
         T x = xs.unchecked(i);
         auto k = key(x);
+        if (raised()) [[unlikely]]
+            return best;
         detail::check_tuple_nan(k);
         if (best_key < k) {
             best = x;
@@ -637,9 +677,15 @@ T min_by(F key, T first, Ts... rest)
 {
     T best = first;
     auto best_key = key(best);
+    if (raised()) [[unlikely]]
+        return best;   // the key raised: pending, the caller tests
     detail::check_tuple_nan(best_key);
     ([&](T x) {
+        if (raised()) [[unlikely]]
+            return;    // an earlier key raised: no more calls
         auto k = key(x);
+        if (raised()) [[unlikely]]
+            return;
         detail::check_tuple_nan(k);
         if (k < best_key) {
             best = x;
@@ -653,9 +699,15 @@ T max_by(F key, T first, Ts... rest)
 {
     T best = first;
     auto best_key = key(best);
+    if (raised()) [[unlikely]]
+        return best;   // the key raised: pending, the caller tests
     detail::check_tuple_nan(best_key);
     ([&](T x) {
+        if (raised()) [[unlikely]]
+            return;    // an earlier key raised: no more calls
         auto k = key(x);
+        if (raised()) [[unlikely]]
+            return;
         detail::check_tuple_nan(k);
         if (best_key < k) {
             best = x;

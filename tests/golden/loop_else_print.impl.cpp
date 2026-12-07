@@ -21,6 +21,9 @@ namespace loop_else_print {
 // L7: def find(xs: list[int], x: int) -> int:
 snakehead::Int find(snakehead::list<snakehead::Int> xs, snakehead::Int x)
 {
+    static constexpr snakehead::Function fn_{"find", "loop_else_print.py", 7};
+    SNK_FRAME(snakehead::Int);
+    SNK_ENTER();
     bool __snk_broke8_4 = false;
     for (std::int64_t i = 0; i < snakehead::len(xs); i++) {
         if (xs.unchecked(i) == x) {
@@ -32,12 +35,18 @@ snakehead::Int find(snakehead::list<snakehead::Int> xs, snakehead::Int x)
     if (!__snk_broke8_4) {
         return -1;
     }
-    return xs.index(x);
+    // L14: return xs.index(x)
+    snakehead::Int tmp_1 = xs.index(x);
+    SNK_CHECK(14);
+    return tmp_1;
 }
 
 // L17: def first_square_above(n: int) -> int:
 snakehead::Int first_square_above(snakehead::Int n)
 {
+    static constexpr snakehead::Function fn_{"first_square_above", "loop_else_print.py", 17};
+    SNK_FRAME(snakehead::Int);
+    SNK_ENTER();
     snakehead::Int k = 0;
     bool __snk_broke19_4 = false;
     while (k * k <= n) {
@@ -58,13 +67,17 @@ void main()
 {
     static constexpr snakehead::Function fn_{"main", "loop_else_print.py", 28};
     SNK_FRAME(void);
+    SNK_ENTER();
     // L29: print(find([3, 1, 4], 4), find([3, 1, 4], 9))
     snakehead::Int find_1 = ::loop_else_print::find(snakehead::list<snakehead::Int>{3, 1, 4}, 4);
     SNK_CHECK(29);
     snakehead::Int find_2 = ::loop_else_print::find(snakehead::list<snakehead::Int>{3, 1, 4}, 9);
     SNK_CHECK(29);
     snakehead::print(find_1, find_2);
-    snakehead::print(::loop_else_print::first_square_above(10));
+    // L30: print(first_square_above(10))
+    snakehead::Int first_square_above_1 = ::loop_else_print::first_square_above(10);
+    SNK_CHECK(30);
+    snakehead::print(first_square_above_1);
     for (snakehead::list<snakehead::Int> row : snakehead::list<snakehead::list<snakehead::Int>>{snakehead::list<snakehead::Int>{1, 2},
                                                                                                 snakehead::list<snakehead::Int>{3, 4}}) {
         bool __snk_broke32_8 = false;

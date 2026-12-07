@@ -19,12 +19,18 @@ namespace generic_class_bounds {
 // L6: def __init__(self, name: str) -> None:
 void Shape::init_(snakehead::str name)
 {
+    static constexpr snakehead::Function fn_{"__init__", "generic_class_bounds.py", 6};
+    SNK_FRAME(void);
+    SNK_ENTER();
     this->name = snakehead::shaded(name);
 }
 
 // L9: def area(self) -> float:
 double Shape::area()
 {
+    static constexpr snakehead::Function fn_{"area", "generic_class_bounds.py", 9};
+    SNK_FRAME(double);
+    SNK_ENTER();
     return 0.0;
 }
 
@@ -43,7 +49,11 @@ const snakehead::Descriptor Shape::descriptor{"Shape", nullptr, &Shape::gc_type,
 // L14: def __init__(self, w: float, h: float) -> None:
 void Rect::init_(double w, double h)
 {
+    static constexpr snakehead::Function fn_{"__init__", "generic_class_bounds.py", 14};
+    SNK_FRAME(void);
+    SNK_ENTER();
     Shape::init_("rect");
+    SNK_CHECK(15);
     this->w = w;
     this->h = h;
 }
@@ -51,6 +61,9 @@ void Rect::init_(double w, double h)
 // L19: def area(self) -> float:
 double Rect::area()
 {
+    static constexpr snakehead::Function fn_{"area", "generic_class_bounds.py", 19};
+    SNK_FRAME(double);
+    SNK_ENTER();
     return w * h;
 }
 
@@ -74,35 +87,63 @@ void main()
 {
     static constexpr snakehead::Function fn_{"main", "generic_class_bounds.py", 58};
     SNK_FRAME(void);
+    SNK_ENTER();
     snakehead::stack<Gallery<Rect*>> gallery_obj;
     snakehead::stack<Gallery<Shape*>> gallery_obj_1;
     snakehead::stack<Tally<snakehead::Int>> tally_obj;
     snakehead::stack<Tally<double>> tally_obj_1;
-    Gallery<Rect*>* g = snakehead::init(gallery_obj.make(),
-                                        snakehead::init(snakehead::make<Rect>(), 1.0, 2.0));
-    g->add(snakehead::init(snakehead::make<Rect>(), 3.0, 1.5));
+    // L59: g = Gallery(Rect(1.0, 2.0))
+    Rect* rect_1 = snakehead::init(snakehead::make<Rect>(), 1.0, 2.0);
+    SNK_CHECK(59);
+    Gallery<Rect*>* g = snakehead::init(gallery_obj.make(), rect_1);
+    SNK_CHECK(59);
+    // L60: g.add(Rect(3.0, 1.5))
+    Rect* rect_2 = snakehead::init(snakehead::make<Rect>(), 3.0, 1.5);
+    SNK_CHECK(60);
+    g->add(rect_2);
+    SNK_CHECK(60);
     // L61: print(g.total(), g.names(), g.biggest().w)
     double total_1 = g->total();
+    SNK_CHECK(61);
     snakehead::str names_1 = g->names();
+    SNK_CHECK(61);
     Rect* biggest_1 = g->biggest();
     SNK_CHECK(61);
-    double tmp_1 = biggest_1->w;
-    snakehead::print(total_1, names_1, tmp_1);
-    Gallery<Shape*>* shapes = snakehead::init(gallery_obj_1.make(),
-                                              snakehead::init(snakehead::make<Shape>(), "dot"));
-    shapes->add(snakehead::init(snakehead::make<Rect>(), 2.0, 2.0));
+    snakehead::print(total_1, names_1, biggest_1->w);
+    // L62: shapes: Gallery[Shape] = Gallery(Shape("dot"))
+    Shape* shape_1 = snakehead::init(snakehead::make<Shape>(), "dot");
+    SNK_CHECK(62);
+    Gallery<Shape*>* shapes = snakehead::init(gallery_obj_1.make(), shape_1);
+    SNK_CHECK(62);
+    // L63: shapes.add(Rect(2.0, 2.0))
+    Rect* rect_3 = snakehead::init(snakehead::make<Rect>(), 2.0, 2.0);
+    SNK_CHECK(63);
+    shapes->add(rect_3);
+    SNK_CHECK(63);
     // L64: print(shapes.total(), shapes.names(), shapes.biggest().name)
     double total_2 = shapes->total();
+    SNK_CHECK(64);
     snakehead::str names_2 = shapes->names();
+    SNK_CHECK(64);
     Shape* biggest_2 = shapes->biggest();
     SNK_CHECK(64);
-    snakehead::str tmp_2 = biggest_2->name;
-    snakehead::print(total_2, names_2, tmp_2);
+    snakehead::print(total_2, names_2, biggest_2->name);
     Tally<snakehead::Int>* ints = snakehead::init(tally_obj.make(), 3);
+    SNK_CHECK(65);
     ints->add(4);
+    SNK_CHECK(66);
     Tally<double>* floats = snakehead::init(tally_obj_1.make(), 0.5);
+    SNK_CHECK(67);
     floats->add(0.25);
-    snakehead::print(ints->total, ints->over(5), floats->total, floats->over(1.0));
+    SNK_CHECK(68);
+    // L69: print(ints.total, ints.over(5), floats.total, floats.over(1.0))
+    snakehead::Int tmp_1 = ints->total;
+    bool over_1 = ints->over(5);
+    SNK_CHECK(69);
+    double tmp_2 = floats->total;
+    bool over_2 = floats->over(1.0);
+    SNK_CHECK(69);
+    snakehead::print(tmp_1, over_1, tmp_2, over_2);
 }
 
 }  // namespace generic_class_bounds

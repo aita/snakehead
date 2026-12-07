@@ -41,7 +41,13 @@ namespace math {
 // x * y + z, rounded once.
 double fma(double x, double y, double z)
 {
-    return snakehead::math::fma(x, y, z);
+    SNK_LIB_FRAME(double);
+    // L356: def fma(x: float, y: float, z: float, /) -> float:
+    //           """x * y + z, rounded once."""
+    //           ...
+    double tmp_1 = snakehead::math::fma(x, y, z);
+    SNK_CHECK(356);
+    return tmp_1;
 }
 
 // L415: def isnan(x: float, /) -> bool:

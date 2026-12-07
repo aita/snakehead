@@ -25,12 +25,18 @@ namespace generator_kinds {
 // L18: def __init__(self, name: str) -> None:
 void Animal::init_(snakehead::str name)
 {
+    static constexpr snakehead::Function fn_{"__init__", "generator_kinds.py", 18};
+    SNK_FRAME(void);
+    SNK_ENTER();
     this->name = snakehead::shaded(name);
 }
 
 // L21: def sound(self) -> str:
 snakehead::str Animal::sound()
 {
+    static constexpr snakehead::Function fn_{"sound", "generator_kinds.py", 21};
+    SNK_FRAME(snakehead::str);
+    SNK_ENTER();
     return "...";
 }
 
@@ -49,6 +55,9 @@ const snakehead::Descriptor Animal::descriptor{"Animal", nullptr, &Animal::gc_ty
 // L26: def sound(self) -> str:
 snakehead::str Dog::sound()
 {
+    static constexpr snakehead::Function fn_{"sound", "generator_kinds.py", 26};
+    SNK_FRAME(snakehead::str);
+    SNK_ENTER();
     return "woof";
 }
 
@@ -71,6 +80,11 @@ count::count(snakehead::Int n) : n(n) {}
 // It is marked finished while it runs: an error leaves it so.
 bool count::next(snakehead::Int& out)
 {
+    if (!snakehead::resume()) {
+        state = -1;
+        return false;
+    }
+    snakehead::activation depth_;
     const int __snk_resume = state;
     state = -1;
     switch (__snk_resume) {
@@ -110,6 +124,11 @@ words::words() {}
 // It is marked finished while it runs: an error leaves it so.
 bool words::next(snakehead::str& out)
 {
+    if (!snakehead::resume()) {
+        state = -1;
+        return false;
+    }
+    snakehead::activation depth_;
     const int __snk_resume = state;
     state = -1;
     switch (__snk_resume) {
@@ -145,12 +164,22 @@ dogs::dogs() {}
 // It is marked finished while it runs: an error leaves it so.
 bool dogs::next(Dog*& out)
 {
+    if (!snakehead::resume()) {
+        state = -1;
+        return false;
+    }
+    snakehead::activation depth_;
     const int __snk_resume = state;
     state = -1;
     switch (__snk_resume) {
     case 0:
         // L31: yield Dog("rex")
-        out = snakehead::init(snakehead::make<Dog>(), "rex");
+        dog_1 = snakehead::init(snakehead::make<Dog>(), "rex");
+        if (snakehead::raised()) {
+            state = -1;
+            return false;
+        }
+        out = dog_1;
         state = 1;
         return true;
     case 1:;
@@ -159,7 +188,12 @@ bool dogs::next(Dog*& out)
             return false;
         }
         // L32: yield Dog("fido")
-        out = snakehead::init(snakehead::make<Dog>(), "fido");
+        dog_2 = snakehead::init(snakehead::make<Dog>(), "fido");
+        if (snakehead::raised()) {
+            state = -1;
+            return false;
+        }
+        out = dog_2;
         state = 2;
         return true;
     case 2:;
@@ -179,6 +213,8 @@ bool dogs::next(Dog*& out)
 void dogs::trace_fields(snakehead::Tracer& t) const
 {
     snakehead::Generator<Dog*, snakehead::NoneType, snakehead::Int>::trace_fields(t);
+    snakehead::trace(t, this->dog_1);
+    snakehead::trace(t, this->dog_2);
 }
 
 const snakehead::GcType dogs::gc_type{sizeof(dogs), &snakehead::trace_object<dogs>, nullptr, true,
@@ -193,12 +229,22 @@ animals::animals() {}
 // It is marked finished while it runs: an error leaves it so.
 bool animals::next(Animal*& out)
 {
+    if (!snakehead::resume()) {
+        state = -1;
+        return false;
+    }
+    snakehead::activation depth_;
     const int __snk_resume = state;
     state = -1;
     switch (__snk_resume) {
     case 0:
         // L37: yield Animal("cat")
-        out = snakehead::init(snakehead::make<Animal>(), "cat");
+        animal_1 = snakehead::init(snakehead::make<Animal>(), "cat");
+        if (snakehead::raised()) {
+            state = -1;
+            return false;
+        }
+        out = animal_1;
         state = 1;
         return true;
     case 1:;
@@ -228,6 +274,7 @@ void animals::trace_fields(snakehead::Tracer& t) const
 {
     snakehead::Generator<Animal*, snakehead::NoneType, snakehead::NoneType>::trace_fields(t);
     snakehead::trace(t, this->n);
+    snakehead::trace(t, this->animal_1);
     snakehead::trace(t, this->inner_1);
 }
 
@@ -243,6 +290,11 @@ mixed::mixed() {}
 // It is marked finished while it runs: an error leaves it so.
 bool mixed::next(std::variant<snakehead::Int, snakehead::str>& out)
 {
+    if (!snakehead::resume()) {
+        state = -1;
+        return false;
+    }
+    snakehead::activation depth_;
     const int __snk_resume = state;
     state = -1;
     switch (__snk_resume) {
@@ -302,6 +354,11 @@ maybe::maybe() {}
 // It is marked finished while it runs: an error leaves it so.
 bool maybe::next(std::variant<snakehead::Int, snakehead::str, std::monostate>& out)
 {
+    if (!snakehead::resume()) {
+        state = -1;
+        return false;
+    }
+    snakehead::activation depth_;
     const int __snk_resume = state;
     state = -1;
     switch (__snk_resume) {
@@ -351,7 +408,12 @@ bool stubborn::body_1(Dog*& out)
     switch (tstate_1) {
     case 0:
         // L55: yield Dog("a")
-        out = snakehead::init(snakehead::make<Dog>(), "a");
+        dog_1 = snakehead::init(snakehead::make<Dog>(), "a");
+        if (snakehead::raised()) {
+            tstate_1 = 0;
+            return false;
+        }
+        out = dog_1;
         tstate_1 = 1;
         return true;
     case 1:;
@@ -360,7 +422,12 @@ bool stubborn::body_1(Dog*& out)
             return false;
         }
         // L56: yield Dog("b")
-        out = snakehead::init(snakehead::make<Dog>(), "b");
+        dog_2 = snakehead::init(snakehead::make<Dog>(), "b");
+        if (snakehead::raised()) {
+            tstate_1 = 0;
+            return false;
+        }
+        out = dog_2;
         tstate_1 = 2;
         return true;
     case 2:;
@@ -383,6 +450,11 @@ void stubborn::finally_1()
 // It is marked finished while it runs: an error leaves it so.
 bool stubborn::next(Dog*& out)
 {
+    if (!snakehead::resume()) {
+        state = -1;
+        return false;
+    }
+    snakehead::activation depth_;
     const int __snk_resume = state;
     state = -1;
     switch (__snk_resume) {
@@ -407,6 +479,8 @@ bool stubborn::next(Dog*& out)
 void stubborn::trace_fields(snakehead::Tracer& t) const
 {
     snakehead::Generator<Dog*, snakehead::NoneType, snakehead::NoneType>::trace_fields(t);
+    snakehead::trace(t, this->dog_1);
+    snakehead::trace(t, this->dog_2);
     snakehead::trace(t, this->tstate_1);
     snakehead::trace(t, this->held_1);
 }
@@ -423,6 +497,11 @@ wrapper::wrapper() {}
 // It is marked finished while it runs: an error leaves it so.
 bool wrapper::next(Animal*& out)
 {
+    if (!snakehead::resume()) {
+        state = -1;
+        return false;
+    }
+    snakehead::activation depth_;
     const int __snk_resume = state;
     state = -1;
     switch (__snk_resume) {
@@ -461,6 +540,11 @@ greeter::greeter() {}
 // It is marked finished while it runs: an error leaves it so.
 bool greeter::next(snakehead::str& out)
 {
+    if (!snakehead::resume()) {
+        state = -1;
+        return false;
+    }
+    snakehead::activation depth_;
     const int __snk_resume = state;
     state = -1;
     switch (__snk_resume) {
@@ -480,6 +564,10 @@ bool greeter::next(snakehead::str& out)
             // L68: a = yield a.name + " says " + a.sound()
             tmp_1 = a->name + " says ";
             sound_1 = a->sound();
+            if (snakehead::raised()) {
+                state = -1;
+                return false;
+            }
             out = tmp_1 + sound_1;
             state = 2;
             return true;
@@ -516,6 +604,11 @@ dog_greeter::dog_greeter() {}
 // It is marked finished while it runs: an error leaves it so.
 bool dog_greeter::next(snakehead::str& out)
 {
+    if (!snakehead::resume()) {
+        state = -1;
+        return false;
+    }
+    snakehead::activation depth_;
     const int __snk_resume = state;
     state = -1;
     switch (__snk_resume) {
@@ -556,16 +649,20 @@ void main()
 {
     static constexpr snakehead::Function fn_{"main", "generator_kinds.py", 76};
     SNK_FRAME(void);
+    SNK_ENTER();
     snakehead::Iterator<snakehead::Int>* g = snakehead::make<::generator_kinds::count>(2);
     std::variant<snakehead::Int, std::monostate> a = snakehead::next_or(g,
                                                                         std::variant<snakehead::Int,
                                                                         std::monostate>{std::in_place_index<1>});
+    SNK_CHECK(78);
     std::variant<snakehead::Int, std::monostate> b = snakehead::next_or(g,
                                                                         std::variant<snakehead::Int,
                                                                         std::monostate>{std::in_place_index<1>});
+    SNK_CHECK(79);
     std::variant<snakehead::Int, std::monostate> c = snakehead::next_or(g,
                                                                         std::variant<snakehead::Int,
                                                                         std::monostate>{std::in_place_index<1>});
+    SNK_CHECK(80);
     snakehead::print(union_text_(a), union_text_(b), union_text_(c));
     if (a.index() != 1) {
         snakehead::print("first", *std::get_if<0>(&a) + 1);
@@ -578,9 +675,11 @@ void main()
     std::variant<snakehead::Int, snakehead::str> tmp_1 = snakehead::next_or(w,
                                                                             std::variant<snakehead::Int,
                                                                             snakehead::str>{std::in_place_index<0>, 0});
+    SNK_CHECK(87);
     std::variant<snakehead::Int, snakehead::str> tmp_2 = snakehead::next_or(w,
                                                                             std::variant<snakehead::Int,
                                                                             snakehead::str>{std::in_place_index<0>, 0});
+    SNK_CHECK(87);
     snakehead::print(union_text_(tmp_1), union_text_(tmp_2));
     Animal* an;
     ::generator_kinds::animals* animals_1 = snakehead::make<::generator_kinds::animals>();
@@ -588,32 +687,37 @@ void main()
         // L89: print(an.name, an.sound())
         snakehead::str tmp_3 = an->name;
         snakehead::str sound_1 = an->sound();
+        SNK_CHECK(89);
         snakehead::print(tmp_3, sound_1);
     }
-    snakehead::onward_if_raised();
+    SNK_CHECK(88);
     std::variant<snakehead::Int, snakehead::str> m;
     ::generator_kinds::mixed* mixed_1 = snakehead::make<::generator_kinds::mixed>();
     while (mixed_1->next(m)) {
         snakehead::print("mixed", union_text_(m));
     }
-    snakehead::onward_if_raised();
+    SNK_CHECK(90);
     std::variant<snakehead::Int, snakehead::str, std::monostate> v;
     ::generator_kinds::maybe* maybe_1 = snakehead::make<::generator_kinds::maybe>();
     while (maybe_1->next(v)) {
         snakehead::print("maybe", union_text_(v));
     }
-    snakehead::onward_if_raised();
+    SNK_CHECK(92);
     snakehead::Generator<snakehead::str, Dog*, snakehead::NoneType>* dg = snakehead::make<::generator_kinds::dog_greeter>();
     // L95: print(next(dg))
     snakehead::str tmp_4 = snakehead::next_or_stop(dg);
     SNK_CHECK(95);
     snakehead::print(tmp_4);
     // L96: print(dg.send(Dog("rex")))
-    snakehead::str tmp_5 = snakehead::send(dg, snakehead::init(snakehead::make<Dog>(), "rex"));
+    Dog* dog_1 = snakehead::init(snakehead::make<Dog>(), "rex");
+    SNK_CHECK(96);
+    snakehead::str tmp_5 = snakehead::send(dg, dog_1);
     SNK_CHECK(96);
     snakehead::print(tmp_5);
     // L97: print(dg.send(Dog("max")))
-    snakehead::str tmp_6 = snakehead::send(dg, snakehead::init(snakehead::make<Dog>(), "max"));
+    Dog* dog_2 = snakehead::init(snakehead::make<Dog>(), "max");
+    SNK_CHECK(97);
+    snakehead::str tmp_6 = snakehead::send(dg, dog_2);
     SNK_CHECK(97);
     snakehead::print(tmp_6);
     snakehead::Generator<Animal*, snakehead::NoneType, snakehead::NoneType>* wr = snakehead::make<::generator_kinds::wrapper>();

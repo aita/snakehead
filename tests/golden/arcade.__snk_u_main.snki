@@ -1,5 +1,5 @@
 snakehead-interface 1
 module arcade.__snk_u_main (arcade/__main__.py)
 imports arcade arcade.rules arcade.board
-def main() -> None: may raise IndexError; not realtime
+def main() -> None: may raise RecursionError, IndexError; not realtime
 cpp-interface 17d437a56107af85ee8d0b65ef84ba51

@@ -1107,6 +1107,10 @@ snakehead::str shape(B* o);
 // L183: def y_of(h: HasY) -> str:
 template <HasY_protocol HasY_h> snakehead::str y_of(HasY_h h)
 {
+    static constexpr snakehead::Function fn_{"y_of", "super_init_skipped_class_default_mro.py",
+                                             183};
+    SNK_FRAME(snakehead::str);
+    SNK_ENTER();
     return snakehead::proto_get(HasY_y_(h), "y");
 }
 

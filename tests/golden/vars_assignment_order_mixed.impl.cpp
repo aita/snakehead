@@ -28,13 +28,22 @@ HasTag::HasTag(snakehead::str& tag, snakehead::SetBit tag_set) : tag(tag), tag_s
 // L16: def __init__(self) -> None:
 void Root::init_()
 {
+    static constexpr snakehead::Function fn_{"__init__", "vars_assignment_order_mixed.py", 16};
+    SNK_FRAME(void);
+    SNK_ENTER();
     snakehead::set_field(this, &Root::tag, &Root::fields_set_, 0, &Root::fields_order_,
                          0) = snakehead::shaded("r");
     ping();
+    SNK_CHECK(18);
 }
 
 // L20: def ping(self) -> None:
-void Root::ping() {}
+void Root::ping()
+{
+    static constexpr snakehead::Function fn_{"ping", "vars_assignment_order_mixed.py", 20};
+    SNK_FRAME(void);
+    SNK_ENTER();
+}
 
 void Root::trace_fields(snakehead::Tracer& t) const
 {
@@ -53,9 +62,13 @@ const snakehead::Descriptor Root::descriptor{"Root", nullptr, &Root::gc_type, "_
 // L25: def __init__(self, go: bool) -> None:
 void Mid::init_(bool go)
 {
+    static constexpr snakehead::Function fn_{"__init__", "vars_assignment_order_mixed.py", 25};
+    SNK_FRAME(void);
+    SNK_ENTER();
     snakehead::stamp_field(mid, this->fields_order_, 1) = 1;
     if (go) {
         Root::init_();
+        SNK_CHECK(28);
     }
 }
 
@@ -76,13 +89,20 @@ const snakehead::Descriptor Mid::descriptor{"Mid", &Root::descriptor, &Mid::gc_t
 // L32: def __init__(self, go: bool) -> None:
 void Leaf::init_(bool go)
 {
+    static constexpr snakehead::Function fn_{"__init__", "vars_assignment_order_mixed.py", 32};
+    SNK_FRAME(void);
+    SNK_ENTER();
     Mid::init_(go);
+    SNK_CHECK(33);
     snakehead::set_field(this, &Leaf::late, &Leaf::fields_set_, 0, &Leaf::fields_order_, 2) = 2;
 }
 
 // L36: def ping(self) -> None:
 void Leaf::ping()
 {
+    static constexpr snakehead::Function fn_{"ping", "vars_assignment_order_mixed.py", 36};
+    SNK_FRAME(void);
+    SNK_ENTER();
     snakehead::set_field(this, &Leaf::late, &Leaf::fields_set_, 0, &Leaf::fields_order_, 2) = 20;
 }
 
@@ -143,6 +163,9 @@ const snakehead::Descriptor Slot::descriptor{"Slot", nullptr, &Slot::gc_type, "_
 // L58: def __init__(self, go: bool) -> None:
 void Skips::init_(bool go)
 {
+    static constexpr snakehead::Function fn_{"__init__", "vars_assignment_order_mixed.py", 58};
+    SNK_FRAME(void);
+    SNK_ENTER();
     if (go) {
         Slot::init_(1, 2);
     }
@@ -166,6 +189,7 @@ snakehead::list<snakehead::str> names(Root* o)
 {
     static constexpr snakehead::Function fn_{"names", "vars_assignment_order_mixed.py", 44};
     SNK_FRAME(snakehead::list<snakehead::str>);
+    SNK_ENTER();
     snakehead::list<snakehead::str> out_;
     // L46: for k, v in vars(o).items():
     //          out.append(k)
@@ -182,34 +206,45 @@ void main()
 {
     static constexpr snakehead::Function fn_{"main", "vars_assignment_order_mixed.py", 63};
     SNK_FRAME(void);
+    SNK_ENTER();
     snakehead::stack<Skips> skips_obj;
     snakehead::stack<Skips> skips_obj_1;
     snakehead::stack<Skips> skips_obj_2;
     Leaf* a = snakehead::init(snakehead::make<Leaf>(), true);
+    SNK_CHECK(64);
     Leaf* b = snakehead::init(snakehead::make<Leaf>(), false);
+    SNK_CHECK(65);
     // L66: print(names(a), names(b), names(Root()))
     snakehead::list<snakehead::str> names_1 = ::vars_assignment_order_mixed::names(a);
     SNK_CHECK(66);
     snakehead::list<snakehead::str> names_2 = ::vars_assignment_order_mixed::names(b);
     SNK_CHECK(66);
-    snakehead::list<snakehead::str> names_3 = ::vars_assignment_order_mixed::names(snakehead::init(snakehead::make<Root>()));
+    Root* root_1 = snakehead::init(snakehead::make<Root>());
+    SNK_CHECK(66);
+    snakehead::list<snakehead::str> names_3 = ::vars_assignment_order_mixed::names(root_1);
     SNK_CHECK(66);
     snakehead::print(names_1, names_2, names_3);
     ::vars_assignment_order_mixed::retag<Leaf*>(b, "p");
+    SNK_CHECK(67);
     // L68: print(names(b), b.tag)
     snakehead::list<snakehead::str> names_4 = ::vars_assignment_order_mixed::names(b);
     SNK_CHECK(68);
     snakehead::print(names_4, snakehead::get_field(b, &Root::tag, &Root::fields_set_, 0, "tag"));
     ::vars_assignment_order_mixed::retag<Leaf*>(a, "q");
+    SNK_CHECK(69);
     // L70: print(names(a), a.tag)
     snakehead::list<snakehead::str> names_5 = ::vars_assignment_order_mixed::names(a);
     SNK_CHECK(70);
     snakehead::print(names_5, snakehead::get_field(a, &Root::tag, &Root::fields_set_, 0, "tag"));
     Slot* s = snakehead::init(skips_obj.make(), true);
+    SNK_CHECK(71);
     Slot* t = snakehead::init(skips_obj_1.make(), false);
+    SNK_CHECK(72);
     // L73: print(repr(s), s == Skips(True), hasattr(t, "a"))
     snakehead::str tmp_1 = snakehead::str(repr_text(s));
-    bool tmp_2 = s->eq_(snakehead::init(skips_obj_2.make(), true));
+    Slot* skips_1 = snakehead::init(skips_obj_2.make(), true);
+    SNK_CHECK(73);
+    bool tmp_2 = s->eq_(skips_1);
     snakehead::print(tmp_1, tmp_2, snakehead::field_is_set(t, &Slot::fields_set_, 0));
     snakehead::set_field(t, &Slot::b, &Slot::fields_set_, 1, &Slot::fields_order_, 1) = 2;
     snakehead::set_field(t, &Slot::a, &Slot::fields_set_, 0, &Slot::fields_order_, 0) = 1;

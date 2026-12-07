@@ -10,7 +10,9 @@
 #pragma once
 
 #include "snakehead/snakehead.hpp"
+#include "snakehead/check.hpp"
 #include "shapes_a.hpp"
+#include "shapes_b.hpp"
 
 namespace plain {
 

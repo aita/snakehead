@@ -4,6 +4,6 @@ Body.__init__: realtime
 Body.step: realtime
 clamp: realtime
 total: may raise IndexError; realtime
-fib: may raise RecursionError; realtime
+fib: realtime
 count_in: may raise KeyError; realtime
-main: may raise RecursionError, KeyError, IndexError; not realtime: line 73 allocates a dict
+main: may raise KeyError, IndexError; not realtime: line 73 allocates a dict

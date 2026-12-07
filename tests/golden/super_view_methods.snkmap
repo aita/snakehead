@@ -6,33 +6,33 @@ file super_view_methods.cppm super_view_methods.py
 67 14 def values(self) -> Iterator[float]:
 83 19 def items(self) -> Iterator[int]:
 file super_view_methods.impl.cpp super_view_methods.py
-48 8 yield 1
-57 9 yield 2
-93 15 yield 0.5
-127 21 yield x * 10
-154 20 for x in super().items():
-187 7 def items(self) -> Iterator[int]:
-193 11 def keys(self) -> list[str]:
-195 12 return ["a", "b"]
-199 14 def values(self) -> Iterator[float]:
-205 19 def items(self) -> Iterator[int]:
-211 23 def total(self) -> int:
-215 24 t = 0
-219 25 for x in super().items():
-223 26 t += x
-229 25 for x in super().items():
-230 27 return t
-234 29 def names(self) -> str:
-236 30 out = ""
-237 31 for k in super().keys():
-238 32 out += k
-240 33 return out
-244 35 def halves(self) -> list[float]:
-248 36 return [v for v in super().values()]
-266 39 def main() -> None:
-268 40 b = B()
-269 41 tens = [x for x in b.items()]
-284 42 print(b.total(), tens, b.names(), b.halves())
-288 43 d = {"x": 1}
-290 44 for k, v in d.items():
-291 45 print(k, v)
+53 8 yield 1
+62 9 yield 2
+103 15 yield 0.5
+137 21 yield x * 10
+169 20 for x in super().items():
+208 7 def items(self) -> Iterator[int]:
+217 11 def keys(self) -> list[str]:
+222 12 return ["a", "b"]
+226 14 def values(self) -> Iterator[float]:
+235 19 def items(self) -> Iterator[int]:
+244 23 def total(self) -> int:
+249 24 t = 0
+253 25 for x in super().items():
+259 26 t += x
+265 25 for x in super().items():
+266 27 return t
+270 29 def names(self) -> str:
+275 30 out = ""
+278 31 for k in super().keys():
+281 32 out += k
+283 33 return out
+287 35 def halves(self) -> list[float]:
+292 36 return [v for v in super().values()]
+312 39 def main() -> None:
+317 40 b = B()
+318 41 tens = [x for x in b.items()]
+335 42 print(b.total(), tens, b.names(), b.halves())
+342 43 d = {"x": 1}
+344 44 for k, v in d.items():
+345 45 print(k, v)

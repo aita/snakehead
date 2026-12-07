@@ -24,6 +24,9 @@ namespace super_init_skipped_vars {
 // L9: def __init__(self, n: int) -> None:
 void Base::init_(snakehead::Int n)
 {
+    static constexpr snakehead::Function fn_{"__init__", "super_init_skipped_vars.py", 9};
+    SNK_FRAME(void);
+    SNK_ENTER();
     snakehead::set_field(this, &Base::n, &Base::fields_set_, 0, &Base::fields_order_, 0) = n;
     snakehead::set_field(this, &Base::label, &Base::fields_set_, 1, &Base::fields_order_,
                          1) = snakehead::shaded("b");
@@ -47,9 +50,13 @@ const snakehead::Descriptor Base::descriptor{"Base", nullptr, &Base::gc_type, "_
 // L15: def __init__(self, ready: bool) -> None:
 void Lazy::init_(bool ready)
 {
+    static constexpr snakehead::Function fn_{"__init__", "super_init_skipped_vars.py", 15};
+    SNK_FRAME(void);
+    SNK_ENTER();
     snakehead::stamp_field(this->ready, this->fields_order_, 2) = ready;
     if (ready) {
         Base::init_(4);
+        SNK_CHECK(18);
     }
 }
 
@@ -70,6 +77,9 @@ const snakehead::Descriptor Lazy::descriptor{"Lazy", &Base::descriptor, &Lazy::g
 // L22: def __init__(self, k: int) -> None:
 void Patch::init_(snakehead::Int k)
 {
+    static constexpr snakehead::Function fn_{"__init__", "super_init_skipped_vars.py", 22};
+    SNK_FRAME(void);
+    SNK_ENTER();
     snakehead::stamp_field(this->k, this->fields_order_, 2) = k;
     if (k == 1) {
         snakehead::set_field(this, &Base::n, &Base::fields_set_, 0, &Base::fields_order_, 0) = 8;
@@ -93,7 +103,11 @@ const snakehead::Descriptor Patch::descriptor{"Patch", &Base::descriptor, &Patch
 // L29: def __init__(self) -> None:
 void Top::init_()
 {
+    static constexpr snakehead::Function fn_{"__init__", "super_init_skipped_vars.py", 29};
+    SNK_FRAME(void);
+    SNK_ENTER();
     Lazy::init_(false);
+    SNK_CHECK(30);
     snakehead::stamp_field(top, this->fields_order_, 3) = true;
 }
 
@@ -116,6 +130,7 @@ void show(Base* o)
 {
     static constexpr snakehead::Function fn_{"show", "super_init_skipped_vars.py", 34};
     SNK_FRAME(void);
+    SNK_ENTER();
     snakehead::list<snakehead::str> names;
     // L36: for k, v in vars(o).items():
     //          names.append(k)
@@ -132,8 +147,11 @@ void main()
 {
     static constexpr snakehead::Function fn_{"main", "super_init_skipped_vars.py", 41};
     SNK_FRAME(void);
+    SNK_ENTER();
     Lazy* a = snakehead::init(snakehead::make<Lazy>(), true);
+    SNK_CHECK(42);
     Lazy* b = snakehead::init(snakehead::make<Lazy>(), false);
+    SNK_CHECK(43);
     ::super_init_skipped_vars::show(a);
     SNK_CHECK(44);
     ::super_init_skipped_vars::show(b);
@@ -142,17 +160,30 @@ void main()
     ::super_init_skipped_vars::show(b);
     SNK_CHECK(47);
     Lazy* c = snakehead::init(snakehead::make<Lazy>(), false);
+    SNK_CHECK(48);
     snakehead::set_field(c, &Base::label, &Base::fields_set_, 1, &Base::fields_order_,
                          1) = snakehead::shaded("direct");
     ::super_init_skipped_vars::show(c);
     SNK_CHECK(50);
-    ::super_init_skipped_vars::show(snakehead::init(snakehead::make<Patch>(), 1));
+    // L51: show(Patch(1))
+    Patch* patch_1 = snakehead::init(snakehead::make<Patch>(), 1);
     SNK_CHECK(51);
-    ::super_init_skipped_vars::show(snakehead::init(snakehead::make<Patch>(), 0));
+    ::super_init_skipped_vars::show(patch_1);
+    SNK_CHECK(51);
+    // L52: show(Patch(0))
+    Patch* patch_2 = snakehead::init(snakehead::make<Patch>(), 0);
     SNK_CHECK(52);
-    ::super_init_skipped_vars::show(snakehead::init(snakehead::make<Top>()));
+    ::super_init_skipped_vars::show(patch_2);
+    SNK_CHECK(52);
+    // L53: show(Top())
+    Top* top_1 = snakehead::init(snakehead::make<Top>());
     SNK_CHECK(53);
-    ::super_init_skipped_vars::show(snakehead::init(snakehead::make<Base>(), 2));
+    ::super_init_skipped_vars::show(top_1);
+    SNK_CHECK(53);
+    // L54: show(Base(2))
+    Base* base_1 = snakehead::init(snakehead::make<Base>(), 2);
+    SNK_CHECK(54);
+    ::super_init_skipped_vars::show(base_1);
     SNK_CHECK(54);
 }
 

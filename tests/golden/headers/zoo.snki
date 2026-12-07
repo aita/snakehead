@@ -3,10 +3,10 @@ module zoo (zoo.py)
 imports geometry geometry.shapes inventory geometry.vec
 class Circle(geometry.shapes.Shape): heap
   field radius: float
-  def __init__(at: Vec, radius: float) -> None: realtime; escapes at, radius
-  def area() -> float: realtime
-def capped(n: int) -> int: realtime; escapes n
-def take_all(stocks: list[Stock], n: int) -> int: realtime; escapes n
-def main() -> None: may raise ValueError, IndexError, ZeroDivisionError, inventory.StockError; not realtime
-def guarded(stocks: list[Stock]) -> Iterator[int]: generator; not realtime; escapes stocks
+  def __init__(at: Vec, radius: float) -> None: may raise RecursionError; realtime; escapes at, radius
+  def area() -> float: may raise RecursionError; realtime
+def capped(n: int) -> int: may raise RecursionError; realtime; escapes n
+def take_all(stocks: list[Stock], n: int) -> int: may raise RecursionError; realtime; escapes n
+def main() -> None: may raise RecursionError, ValueError, IndexError, ZeroDivisionError, inventory.StockError; not realtime
+def guarded(stocks: list[Stock]) -> Iterator[int]: generator; may raise RecursionError; not realtime; escapes stocks
 cpp-interface f643cfe8508876be3346467f1f4878c1

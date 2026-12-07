@@ -9,6 +9,7 @@
 module;
 
 #include <cstdint>
+#include "snakehead/check.hpp"
 
 module visibility;
 
@@ -19,12 +20,18 @@ namespace visibility {
 // L10: def __init__(self, base: int) -> None:
 void Helper_::init_(snakehead::Int base)
 {
+    static constexpr snakehead::Function fn_{"__init__", "visibility.py", 10};
+    SNK_FRAME(void);
+    SNK_ENTER();
     this->base = base;
 }
 
 // L13: def apply(self, x: int) -> int:
 snakehead::Int Helper_::apply(snakehead::Int x)
 {
+    static constexpr snakehead::Function fn_{"apply", "visibility.py", 13};
+    SNK_FRAME(snakehead::Int);
+    SNK_ENTER();
     return base + x * snakehead::Int(SCALE);
 }
 
@@ -43,6 +50,9 @@ const snakehead::Descriptor Helper_::descriptor{"_Helper", nullptr, &Helper_::gc
 // L17: def _shifted(x: int) -> int:
 snakehead::Int _shifted(snakehead::Int x)
 {
+    static constexpr snakehead::Function fn_{"_shifted", "visibility.py", 17};
+    SNK_FRAME(snakehead::Int);
+    SNK_ENTER();
     return x + OFFSET_;
 }
 
@@ -53,14 +63,32 @@ namespace visibility {
 // L21: def compute(x: int) -> int:
 snakehead::Int compute(snakehead::Int x)
 {
+    static constexpr snakehead::Function fn_{"compute", "visibility.py", 21};
+    SNK_FRAME(snakehead::Int);
+    SNK_ENTER();
     snakehead::stack<Helper_> _helper_obj;
-    return snakehead::init(_helper_obj.make(), ::visibility::_shifted(x))->apply(x);
+    // L22: return _Helper(_shifted(x)).apply(x)
+    snakehead::Int _shifted_1 = ::visibility::_shifted(x);
+    SNK_CHECK(22);
+    Helper_* _helper_1 = snakehead::init(_helper_obj.make(), _shifted_1);
+    SNK_CHECK(22);
+    snakehead::Int apply_1 = _helper_1->apply(x);
+    SNK_CHECK(22);
+    return apply_1;
 }
 
 // L25: def main() -> None:
 void main()
 {
-    snakehead::print(::visibility::compute(2), ::visibility::compute(-1));
+    static constexpr snakehead::Function fn_{"main", "visibility.py", 25};
+    SNK_FRAME(void);
+    SNK_ENTER();
+    // L26: print(compute(2), compute(-1))
+    snakehead::Int compute_1 = ::visibility::compute(2);
+    SNK_CHECK(26);
+    snakehead::Int compute_2 = ::visibility::compute(-1);
+    SNK_CHECK(26);
+    snakehead::print(compute_1, compute_2);
 }
 
 }  // namespace visibility

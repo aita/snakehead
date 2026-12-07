@@ -28,12 +28,18 @@ namespace sort_listsort {
 // L16: def __init__(self, seed: int) -> None:
 void Lcg::init_(snakehead::Int seed)
 {
+    static constexpr snakehead::Function fn_{"__init__", "sort_listsort.py", 16};
+    SNK_FRAME(void);
+    SNK_ENTER();
     state_ = seed;
 }
 
 // L19: def next(self) -> int:
 snakehead::Int Lcg::next()
 {
+    static constexpr snakehead::Function fn_{"next", "sort_listsort.py", 19};
+    SNK_FRAME(snakehead::Int);
+    SNK_ENTER();
     state_ = (state_ * 1103515245 + 12345) % std::int64_t{2147483648};
     return snakehead::floordiv(state_, snakehead::Int(65536));
 }
@@ -56,6 +62,7 @@ snakehead::Int signature(snakehead::list<double> xs)
 {
     static constexpr snakehead::Function fn_{"signature", "sort_listsort.py", 24};
     SNK_FRAME(snakehead::Int);
+    SNK_ENTER();
     snakehead::Int h = 0;
     for (double x : xs) {
         // L28: code = 1000003 if x != x else int(x) + 1
@@ -76,6 +83,9 @@ snakehead::Int signature(snakehead::list<double> xs)
 // L33: def index_signature(idx: list[int]) -> int:
 snakehead::Int index_signature(snakehead::list<snakehead::Int> idx)
 {
+    static constexpr snakehead::Function fn_{"index_signature", "sort_listsort.py", 33};
+    SNK_FRAME(snakehead::Int);
+    SNK_ENTER();
     snakehead::Int h = 0;
     for (snakehead::Int i : idx) {
         h = (h * 131 + i + 1) % 1000000007;
@@ -88,13 +98,16 @@ snakehead::list<double> make(snakehead::str kind, snakehead::Int n, snakehead::I
 {
     static constexpr snakehead::Function fn_{"make", "sort_listsort.py", 40};
     SNK_FRAME(snakehead::list<double>);
+    SNK_ENTER();
     snakehead::stack<Lcg> lcg_obj;
     Lcg* rng = snakehead::init(lcg_obj.make(), seed);
+    SNK_CHECK(41);
     double nan = snakehead::parse_float("nan");
     SNK_CHECK(42);
     snakehead::list<double> out_;
     for (std::int64_t i = 0; i < n; i++) {
         snakehead::Int r = rng->next();
+        SNK_CHECK(45);
         if (kind == "random") {
             out_.append(snakehead::to_float(r % 100000));
         } else if (kind == "dups") {
@@ -118,6 +131,7 @@ double lambda_closure_85_28::operator()(snakehead::str s)
 {
     static constexpr snakehead::Function fn_{"<lambda>", "sort_listsort.py", 85};
     SNK_FRAME(double);
+    SNK_ENTER();
     // L85: keys[names.index(s)]))
     snakehead::Int tmp_1 = names.index(s);
     SNK_CHECK(85);
@@ -134,6 +148,7 @@ double lambda_closure_86_28::operator()(snakehead::str s)
 {
     static constexpr snakehead::Function fn_{"<lambda>", "sort_listsort.py", 86};
     SNK_FRAME(double);
+    SNK_ENTER();
     // L86: keys[names.index(s)], reverse=True))
     snakehead::Int tmp_1 = names.index(s);
     SNK_CHECK(86);
@@ -148,6 +163,9 @@ void lambda_closure_86_28::trace_fields(snakehead::Tracer& t) const
 
 double lambda_closure_88_17::operator()(snakehead::Int i)
 {
+    static constexpr snakehead::Function fn_{"<lambda>", "sort_listsort.py", 88};
+    SNK_FRAME(double);
+    SNK_ENTER();
     return keys[i];
 }
 
@@ -158,6 +176,9 @@ void lambda_closure_88_17::trace_fields(snakehead::Tracer& t) const
 
 snakehead::Int lambda_closure_92_28::operator()(snakehead::str __snk_key)
 {
+    static constexpr snakehead::Function fn_{"<lambda>", "sort_listsort.py", 92};
+    SNK_FRAME(snakehead::Int);
+    SNK_ENTER();
     return snakehead::len(__snk_key);
 }
 
@@ -165,6 +186,9 @@ void lambda_closure_92_28::trace_fields(snakehead::Tracer&) const {}
 
 snakehead::Int lambda_closure_92_66::operator()(snakehead::str __snk_key)
 {
+    static constexpr snakehead::Function fn_{"<lambda>", "sort_listsort.py", 92};
+    SNK_FRAME(snakehead::Int);
+    SNK_ENTER();
     return snakehead::len(__snk_key);
 }
 
@@ -172,6 +196,9 @@ void lambda_closure_92_66::trace_fields(snakehead::Tracer&) const {}
 
 snakehead::Int lambda_closure_94_28::operator()(std::pair<snakehead::Int, snakehead::str> p)
 {
+    static constexpr snakehead::Function fn_{"<lambda>", "sort_listsort.py", 94};
+    SNK_FRAME(snakehead::Int);
+    SNK_ENTER();
     return std::get<0>(p);
 }
 
@@ -179,6 +206,9 @@ void lambda_closure_94_28::trace_fields(snakehead::Tracer&) const {}
 
 double lambda_closure_99_44::operator()(double x)
 {
+    static constexpr snakehead::Function fn_{"<lambda>", "sort_listsort.py", 99};
+    SNK_FRAME(double);
+    SNK_ENTER();
     return -x;
 }
 
@@ -186,6 +216,9 @@ void lambda_closure_99_44::trace_fields(snakehead::Tracer&) const {}
 
 double lambda_closure_99_71::operator()(double x)
 {
+    static constexpr snakehead::Function fn_{"<lambda>", "sort_listsort.py", 99};
+    SNK_FRAME(double);
+    SNK_ENTER();
     return -x;
 }
 
@@ -196,6 +229,7 @@ void small_cases()
 {
     static constexpr snakehead::Function fn_{"small_cases", "sort_listsort.py", 63};
     SNK_FRAME(void);
+    SNK_ENTER();
     double nan = snakehead::parse_float("nan");
     SNK_CHECK(64);
     double inf = snakehead::parse_float("inf");
@@ -301,6 +335,9 @@ void small_cases()
 
 double lambda_closure_113_25::operator()(snakehead::Int i)
 {
+    static constexpr snakehead::Function fn_{"<lambda>", "sort_listsort.py", 113};
+    SNK_FRAME(double);
+    SNK_ENTER();
     return xs->value[i];
 }
 
@@ -311,6 +348,9 @@ void lambda_closure_113_25::trace_fields(snakehead::Tracer& t) const
 
 double lambda_closure_116_25::operator()(snakehead::Int i)
 {
+    static constexpr snakehead::Function fn_{"<lambda>", "sort_listsort.py", 116};
+    SNK_FRAME(double);
+    SNK_ENTER();
     return xs->value[i];
 }
 
@@ -324,6 +364,7 @@ void big_cases()
 {
     static constexpr snakehead::Function fn_{"big_cases", "sort_listsort.py", 103};
     SNK_FRAME(void);
+    SNK_ENTER();
     snakehead::Cell<snakehead::list<double>>* xs = snakehead::make<snakehead::Cell<snakehead::list<double>>>();
     snakehead::list<snakehead::Int> sizes{0, 1, 2, 3, 5, 10, 31, 32, 33, 63, 64, 65, 100, 127, 128,
                                           129, 255, 256, 257, 500, 1000, 1999, 2000};
@@ -355,7 +396,10 @@ void big_cases()
             snakehead::list<snakehead::Int> idx = __snk_comp_112_18;
             idx.sort_by(lambda_closure_113_25{xs}, false);
             SNK_CHECK(113);
-            row.append(::sort_listsort::index_signature(idx));
+            // L114: row.append(index_signature(idx))
+            snakehead::Int index_signature_1 = ::sort_listsort::index_signature(idx);
+            SNK_CHECK(114);
+            row.append(index_signature_1);
             snakehead::list<snakehead::Int> __snk_comp_115_18;
             for (std::int64_t __snk_v_i_115_18 = 0; __snk_v_i_115_18 < n; __snk_v_i_115_18++) {
                 __snk_comp_115_18.append(__snk_v_i_115_18);
@@ -363,7 +407,10 @@ void big_cases()
             idx = __snk_comp_115_18;
             idx.sort_by(lambda_closure_116_25{xs}, true);
             SNK_CHECK(116);
-            row.append(::sort_listsort::index_signature(idx));
+            // L117: row.append(index_signature(idx))
+            snakehead::Int index_signature_2 = ::sort_listsort::index_signature(idx);
+            SNK_CHECK(117);
+            row.append(index_signature_2);
             snakehead::list<double> ys = xs->value.copy();
             ys.sort(false);
             // L120: row.append(signature(ys))
@@ -380,6 +427,7 @@ void heapq_cases()
 {
     static constexpr snakehead::Function fn_{"heapq_cases", "sort_listsort.py", 124};
     SNK_FRAME(void);
+    SNK_ENTER();
     snakehead::stack<Lcg> lcg_obj;
     double nan = snakehead::parse_float("nan");
     SNK_CHECK(125);
@@ -418,25 +466,36 @@ void heapq_cases()
     SNK_CHECK(132);
     snakehead::print(nsmallest_5, nlargest_4, nsmallest_6);
     Lcg* g = snakehead::init(lcg_obj.make(), 11);
+    SNK_CHECK(133);
     snakehead::Int total = 0;
     for (std::int64_t __i_2 = 0; __i_2 < 2000; __i_2++) {
         snakehead::Int _ = __i_2;
-        snakehead::Int size = 2 + g->next() % 90;
+        // L136: size = 2 + g.next() % 90
+        snakehead::Int next_1 = g->next();
+        SNK_CHECK(136);
+        snakehead::Int size = 2 + next_1 % 90;
         snakehead::list<double> zs;
         for (std::int64_t __i_1 = 0; __i_1 < size; __i_1++) {
             _ = __i_1;
             // L139: zs.append(float("nan") if g.next() % 10 == 0 else float(g.next() % 7))
+            snakehead::Int next_2 = g->next();
+            SNK_CHECK(139);
             double value_1;
-            if (g->next() % 10 == 0) {
+            if (next_2 % 10 == 0) {
                 double tmp_2 = snakehead::parse_float("nan");
                 SNK_CHECK(139);
                 value_1 = tmp_2;
             } else {
-                value_1 = snakehead::to_float(g->next() % 7);
+                snakehead::Int next_3 = g->next();
+                SNK_CHECK(139);
+                value_1 = snakehead::to_float(next_3 % 7);
             }
             zs.append(value_1);
         }
-        snakehead::Int n = 2 + g->next() % size;
+        // L140: n = 2 + g.next() % size
+        snakehead::Int next_4 = g->next();
+        SNK_CHECK(140);
+        snakehead::Int n = 2 + next_4 % size;
         // L141: small = signature(heapq.nsmallest(n, zs))
         snakehead::list<double> nsmallest_7 = ::heapq::nsmallest<double>(n,
                                                                          snakehead::iter_list(zs));
@@ -458,6 +517,7 @@ void main()
 {
     static constexpr snakehead::Function fn_{"main", "sort_listsort.py", 147};
     SNK_FRAME(void);
+    SNK_ENTER();
     ::sort_listsort::small_cases();
     SNK_CHECK(148);
     ::sort_listsort::heapq_cases();

@@ -21,6 +21,9 @@ namespace two_phase {
 // L9: def __init__(self, size: int) -> None:
 void BadSize::init_(snakehead::Int size)
 {
+    static constexpr snakehead::Function fn_{"__init__", "two_phase.py", 9};
+    SNK_FRAME(void);
+    SNK_ENTER();
     this->size = size;
 }
 
@@ -44,9 +47,12 @@ void Grid::init_(snakehead::Int w, snakehead::Int h)
 {
     static constexpr snakehead::Function fn_{"__init__", "two_phase.py", 15};
     SNK_FRAME(void);
+    SNK_ENTER();
     if (w <= 0 || h <= 0) {
         // L17: raise BadSize(w * h)
-        SNK_RAISE(snakehead::init(snakehead::make<BadSize>(), w * h), 17);
+        BadSize* badsize_1 = snakehead::init(snakehead::make<BadSize>(), w * h);
+        SNK_CHECK(17);
+        SNK_RAISE(badsize_1, 17);
     }
     this->w = w;
     this->h = h;
@@ -56,6 +62,9 @@ void Grid::init_(snakehead::Int w, snakehead::Int h)
 // L22: def area(self) -> int:
 snakehead::Int Grid::area()
 {
+    static constexpr snakehead::Function fn_{"area", "two_phase.py", 22};
+    SNK_FRAME(snakehead::Int);
+    SNK_ENTER();
     return w * h;
 }
 
@@ -78,6 +87,7 @@ void LabelledGrid::init_(snakehead::str label, snakehead::Int side)
 {
     static constexpr snakehead::Function fn_{"__init__", "two_phase.py", 27};
     SNK_FRAME(void);
+    SNK_ENTER();
     this->label = snakehead::shaded(label.upper());
     Grid::init_(side, side);
     SNK_CHECK(29);
@@ -105,6 +115,9 @@ const snakehead::Descriptor LabelledGrid::descriptor{"LabelledGrid", &Grid::desc
 // L34: def __init__(self, name: str, sides: int) -> None:
 void Shape::init_(snakehead::str name, snakehead::Int sides)
 {
+    static constexpr snakehead::Function fn_{"__init__", "two_phase.py", 34};
+    SNK_FRAME(void);
+    SNK_ENTER();
     this->name = snakehead::shaded(name);
     this->sides = sides;
 }
@@ -125,8 +138,12 @@ const snakehead::Descriptor Shape::descriptor{"Shape", nullptr, &Shape::gc_type,
 // L40: def __init__(self, size: float) -> None:
 void Square::init_(double size)
 {
+    static constexpr snakehead::Function fn_{"__init__", "two_phase.py", 40};
+    SNK_FRAME(void);
+    SNK_ENTER();
     this->size = size;
     Shape::init_("square of " + snakehead::to_str(this->size), 4);
+    SNK_CHECK(42);
 }
 
 void Square::trace_fields(snakehead::Tracer& t) const
@@ -146,8 +163,12 @@ const snakehead::Descriptor Square::descriptor{"Square", &Shape::descriptor, &Sq
 // L46: def __init__(self, sides: int) -> None:
 void Polygon::init_(snakehead::Int sides)
 {
+    static constexpr snakehead::Function fn_{"__init__", "two_phase.py", 46};
+    SNK_FRAME(void);
+    SNK_ENTER();
     extra = sides * 2;
     Shape::init_("polygon", snakehead::floordiv(extra, snakehead::Int(2)));
+    SNK_CHECK(48);
 }
 
 void Polygon::trace_fields(snakehead::Tracer& t) const
@@ -190,9 +211,12 @@ void Range::post_init_()
 {
     static constexpr snakehead::Function fn_{"__post_init__", "two_phase.py", 56};
     SNK_FRAME(void);
+    SNK_ENTER();
     if (lo > hi) {
         // L58: raise BadSize(self.lo - self.hi)
-        SNK_RAISE(snakehead::init(snakehead::make<BadSize>(), lo - hi), 58);
+        BadSize* badsize_1 = snakehead::init(snakehead::make<BadSize>(), lo - hi);
+        SNK_CHECK(58);
+        SNK_RAISE(badsize_1, 58);
     }
 }
 
@@ -214,10 +238,14 @@ snakehead::Int make_grid(snakehead::Int n)
 {
     static constexpr snakehead::Function fn_{"make_grid", "two_phase.py", 61};
     SNK_FRAME(snakehead::Int);
+    SNK_ENTER();
     snakehead::stack<Grid> grid_obj;
     Grid* g = snakehead::init(grid_obj.make(), n, n);
     SNK_CHECK(62);
-    return g->area();
+    // L63: return g.area()
+    snakehead::Int area_1 = g->area();
+    SNK_CHECK(63);
+    return area_1;
 }
 
 // L66: def main() -> None:
@@ -225,6 +253,7 @@ void main()
 {
     static constexpr snakehead::Function fn_{"main", "two_phase.py", 66};
     SNK_FRAME(void);
+    SNK_ENTER();
     snakehead::stack<Grid> grid_obj;
     snakehead::stack<LabelledGrid> labelledgrid_obj;
     snakehead::stack<LabelledGrid> labelledgrid_obj_1;
@@ -237,6 +266,7 @@ void main()
     Grid* grid_1 = snakehead::init(grid_obj.make(), 2, 3);
     SNK_CHECK(67);
     snakehead::Int area_1 = grid_1->area();
+    SNK_CHECK(67);
     snakehead::Int make_grid_1 = ::two_phase::make_grid(4);
     SNK_CHECK(67);
     snakehead::print(area_1, make_grid_1);
@@ -251,10 +281,15 @@ void main()
         snakehead::except<BadSize>([&](BadSize* e) {
             snakehead::print("bad size", e->size);
         }));
-    snakehead::onward_if_raised();
+    SNK_PASS
     LabelledGrid* lg = snakehead::init(labelledgrid_obj.make(), "map", 3);
     SNK_CHECK(72);
-    snakehead::print(lg->label, lg->title, lg->area(), snakehead::len(lg->cells));
+    // L73: print(lg.label, lg.title, lg.area(), len(lg.cells))
+    snakehead::str tmp_1 = lg->label;
+    snakehead::str tmp_2 = lg->title;
+    snakehead::Int area_2 = lg->area();
+    SNK_CHECK(73);
+    snakehead::print(tmp_1, tmp_2, area_2, snakehead::len(lg->cells));
     snakehead::try_(
         [&] {
             SNK_FRAME(void);
@@ -264,10 +299,12 @@ void main()
         snakehead::except<BadSize>([&](BadSize* e) {
             snakehead::print("bad labelled size", e->size);
         }));
-    snakehead::onward_if_raised();
+    SNK_PASS
     Square* sq = snakehead::init(square_obj.make(), 2.5);
+    SNK_CHECK(78);
     snakehead::print(sq->name, sq->sides, sq->size);
     Polygon* p = snakehead::init(polygon_obj.make(), 6);
+    SNK_CHECK(80);
     snakehead::print(p->name, p->sides, p->extra);
     Range* r = snakehead::init(range_obj.make(), 1, 5);
     SNK_CHECK(82);
@@ -283,7 +320,7 @@ void main()
         snakehead::except<BadSize>([&](BadSize* e) {
             snakehead::print("bad range", e->size);
         }));
-    snakehead::onward_if_raised();
+    SNK_PASS
     // L88: print(Grid(2, 2).cells[4])
     Grid* grid_2 = snakehead::init(grid_obj_1.make(), 2, 2);
     SNK_CHECK(88);

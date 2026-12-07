@@ -12,6 +12,7 @@
 module;
 
 #include <cstdint>
+#include "snakehead/check.hpp"
 
 module dataclass_inheritance;
 
@@ -22,6 +23,9 @@ namespace dataclass_inheritance {
 // L10: def describe(self) -> str:
 snakehead::str Named::describe()
 {
+    static constexpr snakehead::Function fn_{"describe", "dataclass_inheritance.py", 10};
+    SNK_FRAME(snakehead::str);
+    SNK_ENTER();
     return "a thing";
 }
 
@@ -65,12 +69,18 @@ bool Shape::eq_(const Shape* __snk_other) const
 // L19: def __post_init__(self) -> None:
 void Shape::post_init_()
 {
+    static constexpr snakehead::Function fn_{"__post_init__", "dataclass_inheritance.py", 19};
+    SNK_FRAME(void);
+    SNK_ENTER();
     snakehead::print("Shape.__post_init__", name);
 }
 
 // L22: def describe(self) -> str:
 snakehead::str Shape::describe()
 {
+    static constexpr snakehead::Function fn_{"describe", "dataclass_inheritance.py", 22};
+    SNK_FRAME(snakehead::str);
+    SNK_ENTER();
     return name + " with " + snakehead::to_str(sides) + " sides";
 }
 
@@ -158,6 +168,9 @@ bool Square::eq_(const Shape* __snk_other_) const
 // L37: def __post_init__(self, scale: float) -> None:
 void Square::post_init_(double scale)
 {
+    static constexpr snakehead::Function fn_{"__post_init__", "dataclass_inheritance.py", 37};
+    SNK_FRAME(void);
+    SNK_ENTER();
     snakehead::print("Square.__post_init__", name, scale);
     size = size * scale;
     sides = 4;
@@ -260,6 +273,9 @@ const snakehead::Descriptor Labeled::descriptor{"Labeled", &Shape::descriptor, &
 // L57: def area(self) -> float:
 double Plain::area()
 {
+    static constexpr snakehead::Function fn_{"area", "dataclass_inheritance.py", 57};
+    SNK_FRAME(double);
+    SNK_ENTER();
     return size * size;
 }
 
@@ -279,6 +295,9 @@ const snakehead::Descriptor Plain::descriptor{"Plain", &Square::descriptor, &Pla
 // L62: def __init__(self, name: str, depth: int) -> None:
 void Custom::init_(snakehead::str name, snakehead::Int depth)
 {
+    static constexpr snakehead::Function fn_{"__init__", "dataclass_inheritance.py", 62};
+    SNK_FRAME(void);
+    SNK_ENTER();
     Polygon::init_(name, 5, "blue");
     snakehead::set_field(this, &Custom::depth, &Custom::fields_set_, 0) = depth;
 }
@@ -286,6 +305,9 @@ void Custom::init_(snakehead::str name, snakehead::Int depth)
 // L66: def describe(self) -> str:
 snakehead::str Custom::describe()
 {
+    static constexpr snakehead::Function fn_{"describe", "dataclass_inheritance.py", 66};
+    SNK_FRAME(snakehead::str);
+    SNK_ENTER();
     return "custom " + name;
 }
 
@@ -447,15 +469,22 @@ const snakehead::Descriptor Leaf::descriptor{"Leaf", &Node::descriptor, &Leaf::g
 // L92: def show(s: Shape) -> None:
 void show(Shape* s)
 {
+    static constexpr snakehead::Function fn_{"show", "dataclass_inheritance.py", 92};
+    SNK_FRAME(void);
+    SNK_ENTER();
     // L93: print(s, s.describe())
     snakehead::str __str___1 = s->str_();
     snakehead::str describe_1 = s->describe();
+    SNK_CHECK(93);
     snakehead::print(__str___1, describe_1);
 }
 
 // L96: def main() -> None:
 void main()
 {
+    static constexpr snakehead::Function fn_{"main", "dataclass_inheritance.py", 96};
+    SNK_FRAME(void);
+    SNK_ENTER();
     snakehead::stack<Plain> plain_obj;
     snakehead::stack<Custom> custom_obj;
     snakehead::stack<Base> base_obj;
@@ -467,42 +496,62 @@ void main()
     snakehead::stack<Polygon> polygon_obj;
     snakehead::stack<Leaf> leaf_obj;
     Shape* s = snakehead::init(snakehead::make<Shape>(), "blob", 0);
+    SNK_CHECK(97);
     Polygon* p = snakehead::init(snakehead::make<Polygon>(), "tri", 3, "red");
+    SNK_CHECK(98);
     Square* q = snakehead::init(snakehead::make<Square>(), "sq", 4, "green", 2.0, 3.0);
+    SNK_CHECK(99);
     Tagged* t = snakehead::init(snakehead::make<Tagged>(), "tag", 1,
                                 snakehead::list<snakehead::str>{"a"}, 5);
+    SNK_CHECK(100);
     Labeled* lab = snakehead::init(snakehead::make<Labeled>(), "lab", 0, "L");
+    SNK_CHECK(101);
     for (Shape* x : snakehead::list<Shape*>{s, p, q, t, lab}) {
         ::dataclass_inheritance::show(x);
+        SNK_CHECK(103);
     }
     Plain* pl = snakehead::init(plain_obj.make(), "plain", 3, "red", 2.0, 1.0);
+    SNK_CHECK(104);
     // L105: print(pl, pl.area(), pl.describe())
     snakehead::str __str___1 = pl->str_();
     double area_1 = pl->area();
+    SNK_CHECK(105);
     snakehead::str describe_1 = pl->describe();
+    SNK_CHECK(105);
     snakehead::print(__str___1, area_1, describe_1);
     Custom* c = snakehead::init(custom_obj.make(), "cu", 7);
-    snakehead::print(c->str_(),
-                     snakehead::get_field(c, &Custom::depth, &Custom::fields_set_, 0, "depth"),
-                     c->describe());
+    SNK_CHECK(106);
+    // L107: print(c, c.depth, c.describe())
+    snakehead::str __str___2 = c->str_();
+    snakehead::Int tmp_1 = snakehead::get_field(c, &Custom::depth, &Custom::fields_set_, 0,
+                                                "depth");
+    snakehead::str describe_2 = c->describe();
+    SNK_CHECK(107);
+    snakehead::print(__str___2, tmp_1, describe_2);
     snakehead::print(snakehead::init(base_obj.make(), 1, 0)->eq_(snakehead::init(base_obj_1.make(), 1, 0)),
                      snakehead::init(derived_obj.make(), 1, 0, 0)->eq_(snakehead::init(derived_obj_1.make(), 1, 0, 0)),
                      snakehead::init(derived_obj_2.make(), 1, 2, 3)->str_());
     // L109: shapes: list[Shape] = [Shape("a", 3), Polygon("a", 3, "red")]
     Shape* shape_1 = snakehead::init(snakehead::make<Shape>(), "a", 3);
+    SNK_CHECK(109);
     Polygon* polygon_1 = snakehead::init(snakehead::make<Polygon>(), "a", 3, "red");
+    SNK_CHECK(109);
     snakehead::list<Shape*> shapes{shape_1, polygon_1};
     // L110: print(shapes[0] == shapes[1], shapes[0] == Shape("a", 3), shapes[1] == Polygon("a", 3, "red"))
-    bool tmp_1 = shapes[0]->eq_(shapes[1]);
-    Shape* tmp_2 = shapes[0];
+    bool tmp_2 = shapes[0]->eq_(shapes[1]);
+    Shape* tmp_3 = shapes[0];
     Shape* shape_2 = snakehead::init(shape_obj.make(), "a", 3);
-    bool tmp_3 = tmp_2->eq_(shape_2);
-    Shape* tmp_4 = shapes[1];
+    SNK_CHECK(110);
+    bool tmp_4 = tmp_3->eq_(shape_2);
+    Shape* tmp_5 = shapes[1];
     Shape* polygon_2 = snakehead::init(polygon_obj.make(), "a", 3, "red");
-    bool tmp_5 = tmp_4->eq_(polygon_2);
-    snakehead::print(tmp_1, tmp_3, tmp_5);
-    snakehead::print(snakehead::py_contains(shapes,
-                                            snakehead::init(snakehead::make<Shape>(), "a", 3)));
+    SNK_CHECK(110);
+    bool tmp_6 = tmp_5->eq_(polygon_2);
+    snakehead::print(tmp_2, tmp_4, tmp_6);
+    // L111: print(Shape("a", 3) in shapes)
+    Shape* shape_3 = snakehead::init(snakehead::make<Shape>(), "a", 3);
+    SNK_CHECK(111);
+    snakehead::print(snakehead::py_contains(shapes, shape_3));
     Node* root = snakehead::init(snakehead::make<Node>(), 1, nullptr);
     Leaf* leaf = snakehead::init(snakehead::make<Leaf>(), 2, root, 0.5);
     snakehead::print(leaf->str_(), leaf->parent,

@@ -25,6 +25,7 @@ void Maybe::init_(snakehead::Int n, bool ready)
 {
     static constexpr snakehead::Function fn_{"__init__", "skipped.py", 10};
     SNK_FRAME(void);
+    SNK_ENTER();
     this->ready = ready;
     if (ready) {
         ::parts::Part::init_(n);
@@ -35,6 +36,9 @@ void Maybe::init_(snakehead::Int n, bool ready)
 // L15: def describe(self) -> str:
 snakehead::str Maybe::describe()
 {
+    static constexpr snakehead::Function fn_{"describe", "skipped.py", 15};
+    SNK_FRAME(snakehead::str);
+    SNK_ENTER();
     return "maybe " + snakehead::to_str(snakehead::get_field(this, &::parts::Part::n,
                                                              &::parts::Part::fields_set_, 0, "n"));
 }
@@ -57,6 +61,9 @@ const snakehead::Descriptor Maybe::descriptor{"Maybe", &::parts::Part::descripto
 // L20: def __init__(self) -> None:
 void Own::init_()
 {
+    static constexpr snakehead::Function fn_{"__init__", "skipped.py", 20};
+    SNK_FRAME(void);
+    SNK_ENTER();
     snakehead::set_field(this, &::parts::Part::n, &::parts::Part::fields_set_, 0) = 3;
 }
 
@@ -78,6 +85,7 @@ void main()
 {
     static constexpr snakehead::Function fn_{"main", "skipped.py", 24};
     SNK_FRAME(void);
+    SNK_ENTER();
     snakehead::stack<Maybe> maybe_obj;
     snakehead::stack<::parts::Part> part_obj;
     snakehead::stack<Maybe> maybe_obj_1;
@@ -103,6 +111,7 @@ void main()
     SNK_CHECK(30);
     snakehead::print(show_3);
     Own* o = snakehead::init(own_obj.make());
+    SNK_CHECK(31);
     snakehead::print(snakehead::get_field(o, &::parts::Part::n, &::parts::Part::fields_set_, 0,
                                           "n"));
     // L33: print(show(o))

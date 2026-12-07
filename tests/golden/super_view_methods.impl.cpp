@@ -40,6 +40,11 @@ A_items::A_items(A* self) : self(self) {}
 // It is marked finished while it runs: an error leaves it so.
 bool A_items::next(snakehead::Int& out)
 {
+    if (!snakehead::resume()) {
+        state = -1;
+        return false;
+    }
+    snakehead::activation depth_;
     const int __snk_resume = state;
     state = -1;
     switch (__snk_resume) {
@@ -85,6 +90,11 @@ A_values::A_values(A* self) : self(self) {}
 // It is marked finished while it runs: an error leaves it so.
 bool A_values::next(double& out)
 {
+    if (!snakehead::resume()) {
+        state = -1;
+        return false;
+    }
+    snakehead::activation depth_;
     const int __snk_resume = state;
     state = -1;
     switch (__snk_resume) {
@@ -146,12 +156,22 @@ bool B_items::body_1(snakehead::Int& out)
 // It is marked finished while it runs: an error leaves it so.
 bool B_items::next(snakehead::Int& out)
 {
+    if (!snakehead::resume()) {
+        state = -1;
+        return false;
+    }
+    snakehead::activation depth_;
     const int __snk_resume = state;
     state = -1;
     switch (__snk_resume) {
     case 0:
         // L20: for x in super().items():
-        generator_1 = self->A::items();
+        items_1 = self->A::items();
+        if (snakehead::raised()) {
+            state = -1;
+            return false;
+        }
+        generator_1 = items_1;
     case 1:;
         if (snakehead::cleanup_on_fault([&] { return body_1(out); },
                                         [&] { snakehead::close_generator(generator_1); })) {
@@ -173,6 +193,7 @@ void B_items::trace_fields(snakehead::Tracer& t) const
     snakehead::Generator<snakehead::Int, snakehead::NoneType, snakehead::NoneType>::trace_fields(t);
     snakehead::trace(t, this->self);
     snakehead::trace(t, this->x);
+    snakehead::trace(t, this->items_1);
     snakehead::trace(t, this->generator_1);
     snakehead::trace(t, this->tstate_1);
 }
@@ -186,24 +207,36 @@ const snakehead::Descriptor B_items::descriptor{"B_items", nullptr, &B_items::gc
 // L7: def items(self) -> Iterator[int]:
 snakehead::Iterator<snakehead::Int>* A::items()
 {
+    static constexpr snakehead::Function fn_{"items", "super_view_methods.py", 7};
+    SNK_FRAME(snakehead::Iterator<snakehead::Int>*);
+    SNK_ENTER();
     return snakehead::make<::super_view_methods::A_items>(this);
 }
 
 // L11: def keys(self) -> list[str]:
 snakehead::list<snakehead::str> A::keys()
 {
+    static constexpr snakehead::Function fn_{"keys", "super_view_methods.py", 11};
+    SNK_FRAME(snakehead::list<snakehead::str>);
+    SNK_ENTER();
     return snakehead::list<snakehead::str>{"a", "b"};
 }
 
 // L14: def values(self) -> Iterator[float]:
 snakehead::Iterator<double>* A::values()
 {
+    static constexpr snakehead::Function fn_{"values", "super_view_methods.py", 14};
+    SNK_FRAME(snakehead::Iterator<double>*);
+    SNK_ENTER();
     return snakehead::make<::super_view_methods::A_values>(this);
 }
 
 // L19: def items(self) -> Iterator[int]:
 snakehead::Iterator<snakehead::Int>* B::items()
 {
+    static constexpr snakehead::Function fn_{"items", "super_view_methods.py", 19};
+    SNK_FRAME(snakehead::Iterator<snakehead::Int>*);
+    SNK_ENTER();
     return snakehead::make<::super_view_methods::B_items>(this);
 }
 
@@ -212,11 +245,14 @@ snakehead::Int B::total()
 {
     static constexpr snakehead::Function fn_{"total", "super_view_methods.py", 23};
     SNK_FRAME(snakehead::Int);
+    SNK_ENTER();
     snakehead::Int t = 0;
     snakehead::Int x;
     // L25: for x in super().items():
     //          t += x
-    snakehead::Iterator<snakehead::Int>* generator_1 = A::items();
+    snakehead::Iterator<snakehead::Int>* items_1 = A::items();
+    SNK_CHECK(25);
+    snakehead::Iterator<snakehead::Int>* generator_1 = items_1;
     snakehead::try_(
         [&] {
             while (generator_1->next(x)) {
@@ -233,8 +269,15 @@ snakehead::Int B::total()
 // L29: def names(self) -> str:
 snakehead::str B::names()
 {
+    static constexpr snakehead::Function fn_{"names", "super_view_methods.py", 29};
+    SNK_FRAME(snakehead::str);
+    SNK_ENTER();
     snakehead::str out_ = "";
-    for (snakehead::str k : A::keys()) {
+    // L31: for k in super().keys():
+    //          out += k
+    snakehead::list<snakehead::str> keys_1 = A::keys();
+    SNK_CHECK(31);
+    for (snakehead::str k : keys_1) {
         out_ += k;
     }
     return out_;
@@ -245,10 +288,13 @@ snakehead::list<double> B::halves()
 {
     static constexpr snakehead::Function fn_{"halves", "super_view_methods.py", 35};
     SNK_FRAME(snakehead::list<double>);
+    SNK_ENTER();
     snakehead::list<double> __snk_comp_36_15;
     double __snk_v_v_36_15;
     // L36: [v for v in super().values()]
-    snakehead::Iterator<double>* generator_1 = A::values();
+    snakehead::Iterator<double>* values_1 = A::values();
+    SNK_CHECK(36);
+    snakehead::Iterator<double>* generator_1 = values_1;
     snakehead::try_(
         [&] {
             while (generator_1->next(__snk_v_v_36_15)) {
@@ -265,25 +311,33 @@ snakehead::list<double> B::halves()
 // L39: def main() -> None:
 void main()
 {
+    static constexpr snakehead::Function fn_{"main", "super_view_methods.py", 39};
+    SNK_FRAME(void);
+    SNK_ENTER();
     B* b = snakehead::make<B>();
     snakehead::list<snakehead::Int> __snk_comp_41_11;
     snakehead::Int __snk_v_x_41_11;
     ::super_view_methods::B_items* B_items_1 = snakehead::make<::super_view_methods::B_items>(b);
     snakehead::try_(
         [&] {
+            SNK_FRAME(void);
             while (B_items_1->next(__snk_v_x_41_11)) {
                 __snk_comp_41_11.append(__snk_v_x_41_11);
             }
+            SNK_CHECK(41);
         },
         snakehead::finally([&] {
             snakehead::close_generator(B_items_1);
         }));
-    snakehead::onward_if_raised();
+    SNK_PASS
     snakehead::list<snakehead::Int> tens = __snk_comp_41_11;
     // L42: print(b.total(), tens, b.names(), b.halves())
     snakehead::Int total_1 = b->total();
+    SNK_CHECK(42);
     snakehead::str names_1 = b->names();
+    SNK_CHECK(42);
     snakehead::list<double> halves_1 = b->halves();
+    SNK_CHECK(42);
     snakehead::print(total_1, tens, names_1, halves_1);
     snakehead::dict<snakehead::str, snakehead::Int> d = snakehead::dict<snakehead::str, snakehead::Int>{{"x",
                                                                                                          1}};

@@ -10,6 +10,7 @@ module;
 #include <array>
 #include <cstdint>
 #include <string>
+#include "snakehead/check.hpp"
 
 export module colors;
 

@@ -9,42 +9,42 @@ file dataclass_phases.cppm dataclass_phases.py
 124 55 class Spot:
 file dataclass_phases.impl.cpp dataclass_phases.py
 23 10 def __init__(self, what: str) -> None:
-25 12 self.what = what
-g 53
-g 60
-66 21 def __post_init__(self) -> None:
-70 22 if self.value < 0:
-72 23 raise BadValue(self.name + " is negative")
-74 24 self.history.append(self.value)
-g 102
-g 134
-141 36 def __post_init__(self) -> None:
-143 37 self.history.append(float(self.ticks))
-161 41 def __init__(self, name: str, value: float) -> None:
-163 42 self.label = name.upper()
-164 43 super().__init__(name, value, "A")
-g 182
-g 188
-g 204
-g 210
-226 61 def make(name: str, value: float) -> None:
-230 62 try:
-233 63 g = Gauge(name, value)
-235 64 print(g, g.history)
-238 66 print("error:", e.what)
-240 62 try:
-244 69 def main() -> None:
-250 70 make("v", 1.5)
-251 71 make("w", -1.0)
-252 72 d = Dial("d", -5.0, 3)
-253 73 print(d, d.history)
-254 74 try:
-257 75 p = Panel("p", 2.0)
-259 76 print(p, p.label, p.history)
-260 77 Panel("q", -2.0)
-264 79 print("error:", e.what)
-266 74 try:
-267 80 b = Box(2, h=3)
-268 81 print(b, Box(1, h=2, depth=5), b == Box(2, h=3, depth=1))
-269 82 s = Spot(1, 2)
-270 83 print(s, s.z, s == Spot(1, 2))
+28 12 self.what = what
+g 56
+g 63
+69 21 def __post_init__(self) -> None:
+74 22 if self.value < 0:
+76 23 raise BadValue(self.name + " is negative")
+80 24 self.history.append(self.value)
+g 108
+g 140
+147 36 def __post_init__(self) -> None:
+152 37 self.history.append(float(self.ticks))
+170 41 def __init__(self, name: str, value: float) -> None:
+175 42 self.label = name.upper()
+176 43 super().__init__(name, value, "A")
+g 194
+g 200
+g 216
+g 222
+238 61 def make(name: str, value: float) -> None:
+244 62 try:
+247 63 g = Gauge(name, value)
+249 64 print(g, g.history)
+252 66 print("error:", e.what)
+254 62 try:
+258 69 def main() -> None:
+266 70 make("v", 1.5)
+268 71 make("w", -1.0)
+270 72 d = Dial("d", -5.0, 3)
+272 73 print(d, d.history)
+273 74 try:
+276 75 p = Panel("p", 2.0)
+278 76 print(p, p.label, p.history)
+279 77 Panel("q", -2.0)
+283 79 print("error:", e.what)
+285 74 try:
+286 80 b = Box(2, h=3)
+287 81 print(b, Box(1, h=2, depth=5), b == Box(2, h=3, depth=1))
+288 82 s = Spot(1, 2)
+289 83 print(s, s.z, s == Spot(1, 2))

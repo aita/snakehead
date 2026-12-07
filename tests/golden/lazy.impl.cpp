@@ -5,6 +5,10 @@
 // does not read like the Python.
 //
 // Imported only inside a function of tables.py: initialised at the first call reaching it.
+module;
+
+#include "snakehead/check.hpp"
+
 module lazy;
 
 import snakehead;
@@ -15,15 +19,27 @@ namespace lazy {
 // L5: def made() -> list[int]:
 snakehead::list<snakehead::Int> made()
 {
+    static constexpr snakehead::Function fn_{"made", "lazy.py", 5};
+    SNK_FRAME(snakehead::list<snakehead::Int>);
+    SNK_ENTER();
     ::registry::log("lazy");
+    SNK_CHECK(6);
     return snakehead::list<snakehead::Int>();
 }
 
 // lazy.py's top, which the initialisation runs.
 void __snk_top()
 {
+    static constexpr snakehead::Function fn_{"<module>", "lazy.py", 1};
+    SNK_FRAME(void);
+    SNK_ENTER();
     ::registry::__snk_init();
-    ::lazy::calls = snakehead::shaded(::lazy::made());
+    SNK_CHECK(2);
+    // L10: calls = made()
+    snakehead::list<snakehead::Int> made_1 = ::lazy::made();
+    SNK_CHECK(10);
+    ::lazy::calls = snakehead::shaded(made_1);
+    SNK_CHECK(10);
 }
 
 // The module's initialisation (lazy.py's top): it runs once, at the first import of the module (again after one that raised).

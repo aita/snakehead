@@ -230,6 +230,9 @@ struct guarded final : snakehead::Generator<snakehead::Int, snakehead::NoneType,
 // L55: def pick[T](xs: list[T], i: int) -> T:
 template <class T> T pick(snakehead::list<T> xs, snakehead::Int i)
 {
+    static constexpr snakehead::Function fn_{"pick", "inventory.py", 55};
+    SNK_FRAME(T);
+    SNK_ENTER();
     return xs[i % snakehead::len(xs)];
 }
 

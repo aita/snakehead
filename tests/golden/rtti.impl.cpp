@@ -25,12 +25,18 @@ namespace rtti {
 // L12: def __init__(self, name: str) -> None:
 void Shape::init_(snakehead::str name)
 {
+    static constexpr snakehead::Function fn_{"__init__", "rtti.py", 12};
+    SNK_FRAME(void);
+    SNK_ENTER();
     this->name = snakehead::shaded(name);
 }
 
 // L15: def area(self) -> float:
 double Shape::area()
 {
+    static constexpr snakehead::Function fn_{"area", "rtti.py", 15};
+    SNK_FRAME(double);
+    SNK_ENTER();
     return 0.0;
 }
 
@@ -49,13 +55,20 @@ const snakehead::Descriptor Shape::descriptor{"Shape", nullptr, &Shape::gc_type,
 // L20: def __init__(self, r: float) -> None:
 void Circle::init_(double r)
 {
+    static constexpr snakehead::Function fn_{"__init__", "rtti.py", 20};
+    SNK_FRAME(void);
+    SNK_ENTER();
     Shape::init_("circle");
+    SNK_CHECK(21);
     this->r = r;
 }
 
 // L24: def area(self) -> float:
 double Circle::area()
 {
+    static constexpr snakehead::Function fn_{"area", "rtti.py", 24};
+    SNK_FRAME(double);
+    SNK_ENTER();
     return 3.0 * r * r;
 }
 
@@ -76,13 +89,20 @@ const snakehead::Descriptor Circle::descriptor{"Circle", &Shape::descriptor, &Ci
 // L29: def __init__(self, side: float) -> None:
 void Square::init_(double side)
 {
+    static constexpr snakehead::Function fn_{"__init__", "rtti.py", 29};
+    SNK_FRAME(void);
+    SNK_ENTER();
     Shape::init_("square");
+    SNK_CHECK(30);
     this->side = side;
 }
 
 // L33: def area(self) -> float:
 double Square::area()
 {
+    static constexpr snakehead::Function fn_{"area", "rtti.py", 33};
+    SNK_FRAME(double);
+    SNK_ENTER();
     return side * side;
 }
 
@@ -103,7 +123,11 @@ const snakehead::Descriptor Square::descriptor{"Square", &Shape::descriptor, &Sq
 // L38: def __init__(self, side: float, depth: int) -> None:
 void Cube::init_(double side, snakehead::Int depth)
 {
+    static constexpr snakehead::Function fn_{"__init__", "rtti.py", 38};
+    SNK_FRAME(void);
+    SNK_ENTER();
     Square::init_(side);
+    SNK_CHECK(39);
     this->depth = depth;
 }
 
@@ -124,6 +148,9 @@ const snakehead::Descriptor Cube::descriptor{"Cube", &Square::descriptor, &Cube:
 // L44: def __init__(self, item: Shape | None) -> None:
 void Holder::init_(Shape* item)
 {
+    static constexpr snakehead::Function fn_{"__init__", "rtti.py", 44};
+    SNK_FRAME(void);
+    SNK_ENTER();
     this->item = item;
 }
 
@@ -242,6 +269,9 @@ const snakehead::Descriptor Tank::descriptor{"Tank", &Unit::descriptor, &Tank::g
 // L74: def structural() -> None:
 void structural()
 {
+    static constexpr snakehead::Function fn_{"structural", "rtti.py", 74};
+    SNK_FRAME(void);
+    SNK_ENTER();
     snakehead::stack<Movie> movie_obj;
     snakehead::stack<Tank> tank_obj;
     Movie* m = movie_obj.make(snakehead::KeyOrder<1>{0}, "Alien");
@@ -266,6 +296,9 @@ void structural()
 // L85: def describe(s: Shape) -> str:
 snakehead::str describe(Shape* s)
 {
+    static constexpr snakehead::Function fn_{"describe", "rtti.py", 85};
+    SNK_FRAME(snakehead::str);
+    SNK_ENTER();
     if (snakehead::is<Cube>(s)) {
         return snakehead::format("cube ", static_cast<Cube*>(s)->side, " x ",
                                  static_cast<Cube*>(s)->depth);
@@ -282,6 +315,9 @@ snakehead::str describe(Shape* s)
 // L96: def exact(s: Shape) -> str:
 snakehead::str exact(Shape* s)
 {
+    static constexpr snakehead::Function fn_{"exact", "rtti.py", 96};
+    SNK_FRAME(snakehead::str);
+    SNK_ENTER();
     if (snakehead::type_of(s) == &Square::descriptor) {
         return "exactly a square, side " + snakehead::to_str(static_cast<Square*>(s)->side);
     }
@@ -297,6 +333,9 @@ snakehead::str exact(Shape* s)
 // L107: def either(s: Shape | None) -> str:
 snakehead::str either(Shape* s)
 {
+    static constexpr snakehead::Function fn_{"either", "rtti.py", 107};
+    SNK_FRAME(snakehead::str);
+    SNK_ENTER();
     if (snakehead::is<Square>(s) || snakehead::is<Cube>(s)) {
         return "a square or a cube of side " + snakehead::to_str(static_cast<Square*>(s)->side);
     }
@@ -312,6 +351,9 @@ snakehead::str either(Shape* s)
 // L118: def held(h: Holder) -> float:
 double held(Holder* h)
 {
+    static constexpr snakehead::Function fn_{"held", "rtti.py", 118};
+    SNK_FRAME(double);
+    SNK_ENTER();
     if (snakehead::is<Square>(h->item)) {
         return snakehead::narrowed_as<Square, Shape>(h->item)->side;
     }
@@ -324,11 +366,15 @@ double held(Holder* h)
 // L127: def attributes(s: Shape) -> None:
 void attributes(Shape* s)
 {
+    static constexpr snakehead::Function fn_{"attributes", "rtti.py", 127};
+    SNK_FRAME(void);
+    SNK_ENTER();
     // L129: print(getattr(s, "area")(), hasattr(s, "r"), getattr(s, "side", 0.0), getattr(s, "name"))
-    double tmp_1 = snakehead::bind_method(s, &Shape::area)();
-    double tmp_2 = snakehead::is<Square>(s) ? snakehead::attr_as<Square, Shape>(s,
-                                                                                "side")->side : 0.0;
-    snakehead::print(tmp_1, snakehead::is<Circle>(s), tmp_2, s->name);
+    double result_1 = snakehead::bind_method(s, &Shape::area)();
+    SNK_CHECK(129);
+    snakehead::print(result_1, snakehead::is<Circle>(s),
+                     snakehead::is<Square>(s) ? snakehead::attr_as<Square,
+                     Shape>(s, "side")->side : 0.0, s->name);
     if (snakehead::is<Cube>(s)) {
         static_cast<Cube*>(s)->depth = static_cast<Cube*>(s)->depth + 1;
         snakehead::print("depth", static_cast<Cube*>(s)->depth);
@@ -340,16 +386,30 @@ void main()
 {
     static constexpr snakehead::Function fn_{"main", "rtti.py", 135};
     SNK_FRAME(void);
+    SNK_ENTER();
     snakehead::stack<Holder> holder_obj;
     snakehead::stack<Holder> holder_obj_1;
     snakehead::stack<Holder> holder_obj_2;
     snakehead::stack<Holder> holder_obj_3;
-    snakehead::list<Shape*> shapes{snakehead::init(snakehead::make<Circle>(), 2.0),
-                                   snakehead::init(snakehead::make<Square>(), 3.0),
-                                   snakehead::init(snakehead::make<Cube>(), 4.0, 5),
-                                   snakehead::init(snakehead::make<Shape>(), "blob")};
+    // L136: shapes: list[Shape] = [Circle(2.0), Square(3.0), Cube(4.0, 5), Shape("blob")]
+    Circle* circle_1 = snakehead::init(snakehead::make<Circle>(), 2.0);
+    SNK_CHECK(136);
+    Square* square_1 = snakehead::init(snakehead::make<Square>(), 3.0);
+    SNK_CHECK(136);
+    Cube* cube_1 = snakehead::init(snakehead::make<Cube>(), 4.0, 5);
+    SNK_CHECK(136);
+    Shape* shape_1 = snakehead::init(snakehead::make<Shape>(), "blob");
+    SNK_CHECK(136);
+    snakehead::list<Shape*> shapes{circle_1, square_1, cube_1, shape_1};
     for (Shape* s : shapes) {
-        snakehead::print(::rtti::describe(s), "|", ::rtti::exact(s), "|", ::rtti::either(s));
+        // L138: print(describe(s), "|", exact(s), "|", either(s))
+        snakehead::str describe_1 = ::rtti::describe(s);
+        SNK_CHECK(138);
+        snakehead::str exact_1 = ::rtti::exact(s);
+        SNK_CHECK(138);
+        snakehead::str either_1 = ::rtti::either(s);
+        SNK_CHECK(138);
+        snakehead::print(describe_1, "|", exact_1, "|", either_1);
         ::rtti::attributes(s);
         SNK_CHECK(139);
         snakehead::print(snakehead::type_repr(snakehead::type_of(s)),
@@ -359,24 +419,39 @@ void main()
         // L141: print(f"{type(s)} {s.area()}")
         snakehead::str tmp_1 = snakehead::type_repr(snakehead::type_of(s));
         double area_1 = s->area();
+        SNK_CHECK(141);
         snakehead::print(snakehead::format(tmp_1, " ", area_1));
     }
-    snakehead::print(::rtti::either(nullptr));
+    // L142: print(either(None))
+    snakehead::str either_2 = ::rtti::either(nullptr);
+    SNK_CHECK(142);
+    snakehead::print(either_2);
     const snakehead::Descriptor* t = snakehead::type_of(shapes[1]);
     snakehead::print(t == &Square::descriptor, t == &Shape::descriptor,
                      t == snakehead::type_of(shapes[2]), snakehead::type_repr(t),
                      snakehead::type_repr(t));
     // L145: print(held(Holder(Square(7.0))), held(Holder(Circle(2.5))), held(Holder(Circle(0.5))), held(Holder(None)))
-    double held_1 = ::rtti::held(snakehead::init(holder_obj.make(),
-                                                 snakehead::init(snakehead::make<Square>(), 7.0)));
+    Square* square_2 = snakehead::init(snakehead::make<Square>(), 7.0);
     SNK_CHECK(145);
-    double held_2 = ::rtti::held(snakehead::init(holder_obj_1.make(),
-                                                 snakehead::init(snakehead::make<Circle>(), 2.5)));
+    Holder* holder_1 = snakehead::init(holder_obj.make(), square_2);
     SNK_CHECK(145);
-    double held_3 = ::rtti::held(snakehead::init(holder_obj_2.make(),
-                                                 snakehead::init(snakehead::make<Circle>(), 0.5)));
+    double held_1 = ::rtti::held(holder_1);
     SNK_CHECK(145);
-    double held_4 = ::rtti::held(snakehead::init(holder_obj_3.make(), nullptr));
+    Circle* circle_2 = snakehead::init(snakehead::make<Circle>(), 2.5);
+    SNK_CHECK(145);
+    Holder* holder_2 = snakehead::init(holder_obj_1.make(), circle_2);
+    SNK_CHECK(145);
+    double held_2 = ::rtti::held(holder_2);
+    SNK_CHECK(145);
+    Circle* circle_3 = snakehead::init(snakehead::make<Circle>(), 0.5);
+    SNK_CHECK(145);
+    Holder* holder_3 = snakehead::init(holder_obj_2.make(), circle_3);
+    SNK_CHECK(145);
+    double held_3 = ::rtti::held(holder_3);
+    SNK_CHECK(145);
+    Holder* holder_4 = snakehead::init(holder_obj_3.make(), nullptr);
+    SNK_CHECK(145);
+    double held_4 = ::rtti::held(holder_4);
     SNK_CHECK(145);
     snakehead::print(held_1, held_2, held_3, held_4);
     snakehead::print(true, snakehead::is<Square>(shapes[2]));

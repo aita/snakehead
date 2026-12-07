@@ -6,6 +6,10 @@
 //
 // A fault comes after the effects Python performs before it: `say(1)` is
 // printed, then reading ys[5] faults (IndexError).
+module;
+
+#include "snakehead/check.hpp"
+
 export module fault_order;
 
 import snakehead;

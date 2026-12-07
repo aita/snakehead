@@ -5,6 +5,10 @@
 // does not read like the Python.
 //
 // Imported first by tables.py, and by rules.py (a diamond: initialised once).
+module;
+
+#include "snakehead/check.hpp"
+
 export module registry;
 
 import snakehead;

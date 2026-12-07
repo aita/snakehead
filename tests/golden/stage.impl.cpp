@@ -5,6 +5,10 @@
 // does not read like the Python.
 //
 // A package whose __init__.py runs before its submodules (import stage.lights).
+module;
+
+#include "snakehead/check.hpp"
+
 module stage;
 
 import snakehead;
@@ -14,6 +18,9 @@ namespace stage {
 // stage/__init__.py's top, which the initialisation runs.
 void __snk_top()
 {
+    static constexpr snakehead::Function fn_{"<module>", "stage/__init__.py", 1};
+    SNK_FRAME(void);
+    SNK_ENTER();
     snakehead::print("stage");
     ::stage::OPENED_AT = snakehead::shaded(snakehead::list<snakehead::str>{"stage"});
 }

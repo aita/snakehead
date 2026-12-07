@@ -25,6 +25,7 @@ snakehead::Int walk(::arcade::board::Board* b, snakehead::list<Move> moves)
 {
     static constexpr snakehead::Function fn_{"walk", "arcade/rules.py", 14};
     SNK_FRAME(snakehead::Int);
+    SNK_ENTER();
     snakehead::Int row = 0;
     snakehead::Int col = 0;
     snakehead::Int step = 1;
@@ -38,7 +39,10 @@ snakehead::Int walk(::arcade::board::Board* b, snakehead::list<Move> moves)
         SNK_CHECK(23);
         step += 1;
     }
-    return b->score();
+    // L25: return b.score()
+    snakehead::Int score_1 = b->score();
+    SNK_CHECK(25);
+    return score_1;
 }
 
 }  // namespace arcade::rules

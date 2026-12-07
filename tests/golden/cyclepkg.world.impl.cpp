@@ -5,6 +5,10 @@
 // does not read like the Python.
 //
 // World holds units; units.py imports this module back to name World.
+module;
+
+#include "snakehead/check.hpp"
+
 module cyclepkg.units.cycle_;
 
 import snakehead;
@@ -15,26 +19,40 @@ namespace cyclepkg::world {
 // L7: def __init__(self) -> None:
 void World::init_()
 {
+    static constexpr snakehead::Function fn_{"__init__", "cyclepkg/world.py", 7};
+    SNK_FRAME(void);
+    SNK_ENTER();
     units = snakehead::shaded(snakehead::list<::cyclepkg::units::Unit*>());
 }
 
 // L10: def add(self, u: Unit) -> None:
 void World::add(::cyclepkg::units::Unit* u)
 {
+    static constexpr snakehead::Function fn_{"add", "cyclepkg/world.py", 10};
+    SNK_FRAME(void);
+    SNK_ENTER();
     units.append(u);
 }
 
 // L13: def spawn(self, name: str) -> Unit:
 ::cyclepkg::units::Unit* World::spawn(snakehead::str name)
 {
+    static constexpr snakehead::Function fn_{"spawn", "cyclepkg/world.py", 13};
+    SNK_FRAME(::cyclepkg::units::Unit*);
+    SNK_ENTER();
     ::cyclepkg::units::Unit* u = snakehead::init(snakehead::make<::cyclepkg::units::Unit>(), name);
+    SNK_CHECK(14);
     u->place(this);
+    SNK_CHECK(15);
     return u;
 }
 
 // L18: def names(self) -> str:
 snakehead::str World::names()
 {
+    static constexpr snakehead::Function fn_{"names", "cyclepkg/world.py", 18};
+    SNK_FRAME(snakehead::str);
+    SNK_ENTER();
     // L19: return ", ".join(u.name for u in self.units)
     snakehead::list<snakehead::str> __snk_comp_19_24;
     for (::cyclepkg::units::Unit* __snk_v_u_19_24 : units) {
@@ -59,7 +77,11 @@ const snakehead::Descriptor World::descriptor{"cyclepkg.world.World", nullptr, &
 // cyclepkg/world.py's top, which the initialisation runs.
 void __snk_top()
 {
+    static constexpr snakehead::Function fn_{"<module>", "cyclepkg/world.py", 1};
+    SNK_FRAME(void);
+    SNK_ENTER();
     ::cyclepkg::units::__snk_init();
+    SNK_CHECK(2);
 }
 
 // The module's initialisation (cyclepkg/world.py's top): it runs once, at the first import of the module (again after one that raised).

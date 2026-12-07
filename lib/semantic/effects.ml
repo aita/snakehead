@@ -8,13 +8,26 @@
 
 open Hir
 
-(* Functions and methods on a cycle of the call graph, by Hir.func_key and Hir.meth_key: they
-   count their depth (snakehead::recursion_guard) and can fail with RecursionError. *)
+(* Functions and methods on a cycle of the call graph, by Hir.func_key and Hir.meth_key. *)
 let recursive : (string, unit) Hashtbl.t = Hashtbl.create 8
 
 
 let is_recursive_func (f : func) = Hashtbl.mem recursive (func_key f)
 let is_recursive_meth (m : meth) = Hashtbl.mem recursive (meth_key m)
+
+(* Whether a function or method counts its depth (SPEC.md 4.3, C1 part 4): every
+   activation of the program's code does, the module's top and each generator's resumption
+   included (SNK_ENTER, and snakehead::resume() in a generator's next()), and so every call of
+   one can raise RecursionError. Library code counts nothing (a module of stdlib/, the host's
+   functions and methods, what the compiler makes, such as $start), but for a function of
+   stdlib/ on a cycle of calls, which counts as before rather than run out of native stack. *)
+let counts_func (f : func) =
+  f.extern = None
+  && (Hashtbl.fold (fun _ (g : func) acc -> acc || g == f) Context.mod_inits false || not (Names.is_hidden f.name))
+  && ((not (Stdmods.is_std_module f.fmod)) || is_recursive_func f)
+
+let counts_meth (m : meth) =
+  m.mhost = None && ((not (Stdmods.is_std_module m.mcls.cmod)) || is_recursive_meth m)
 
 (* The functions and methods on a cycle of script-to-script calls the compiler sees: the cycles
    above without those through the host. A host function that re-enters script code does call
@@ -886,7 +899,8 @@ let raises_and_fails (p : program) =
   let readers = Callgraph.readers deps in
   let nroots = deps.roots in
   let shared_readers = List.filter (fun i -> snd reads.(i)) (List.init nroots Fun.id) in
-  let rec_ = Array.init nroots (fun i -> Hashtbl.mem recursive (Callgraph.key_string deps.nodes.(i))) in
+  let rec_ = Array.init nroots (fun i ->
+      match deps.nodes.(i) with F f -> counts_func f | M me -> counts_meth me | V _ | S _ -> false) in
   (* the nodes the shared sets are made of: the generators, and the function values' *)
   let feeds = Array.make (Callgraph.size deps) false in
   List.iter (fun (f : func) -> if f.generator <> None then List.iter (fun i -> feeds.(i) <- true) (Callgraph.find deps (F f))) funcs;
@@ -1022,9 +1036,11 @@ let realtime_and_rules (p : program) =
       if user_classes me.mraises <> [] && List.mem me.mname [ "__add__"; "__sub__"; "__mul__"; "__truediv__"; "__eq__"; "__hash__"; "__lt__"; "__repr__" ]
       then Syntax.Diag.error me.mloc "%s may not raise user exceptions" me.mname) meths
 
-(* The effects report (snakehead check --effects): one line per function and method. *)
+(* The effects report (snakehead check --effects): one line per function and method. It leaves
+   RecursionError out: every call of the program's code may raise it (4.3, counts_func). *)
 let report (m : module_) =
   let line name raises _fails unsafe =
+    let raises = List.filter (fun c -> c != Exceptions.recursion_error) raises in
     let parts =
       (if raises = [] then [] else [ "may raise " ^ String.concat ", " (List.map (fun c -> c.cname) raises) ])
       @ [ (match unsafe with

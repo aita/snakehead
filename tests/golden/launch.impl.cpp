@@ -7,6 +7,10 @@
 // The launch package: built whole (`snakehead build tests/modules/mainpkg/launch`), run by
 // CPython as `python -m launch`, which imports the package (this file) before it runs
 // __main__.py, also when __main__.py imports nothing of it.
+module;
+
+#include "snakehead/check.hpp"
+
 module launch;
 
 import snakehead;
@@ -16,6 +20,9 @@ namespace launch {
 // launch/__init__.py's top, which the initialisation runs.
 void __snk_top()
 {
+    static constexpr snakehead::Function fn_{"<module>", "launch/__init__.py", 1};
+    SNK_FRAME(void);
+    SNK_ENTER();
     snakehead::print("launch: __init__ runs first");
     ::launch::STEPS = snakehead::shaded(snakehead::list<snakehead::str>{"init"});
 }

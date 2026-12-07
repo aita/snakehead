@@ -35,12 +35,18 @@ const snakehead::Descriptor E::descriptor{"E", &snakehead::Exception::descriptor
 // L14: def __init__(self) -> None:
 void A::init_()
 {
+    static constexpr snakehead::Function fn_{"__init__", "catch_fault_model.py", 14};
+    SNK_FRAME(void);
+    SNK_ENTER();
     n = 1;
 }
 
 // L17: def val(self) -> int:
 snakehead::Int A::val()
 {
+    static constexpr snakehead::Function fn_{"val", "catch_fault_model.py", 17};
+    SNK_FRAME(snakehead::Int);
+    SNK_ENTER();
     return 1;
 }
 
@@ -62,6 +68,7 @@ snakehead::Int B::val()
 {
     static constexpr snakehead::Function fn_{"val", "catch_fault_model.py", 22};
     SNK_FRAME(snakehead::Int);
+    SNK_ENTER();
     if (n > 0) {
         // L24: raise E()
         SNK_RAISE(snakehead::make<E>(), 24);
@@ -86,6 +93,9 @@ const snakehead::Descriptor B::descriptor{"B", &A::descriptor, &B::gc_type, "__m
 // L28: def first(xs: list[int]) -> int:
 snakehead::Int first(snakehead::list<snakehead::Int> xs)
 {
+    static constexpr snakehead::Function fn_{"first", "catch_fault_model.py", 28};
+    SNK_FRAME(snakehead::Int);
+    SNK_ENTER();
     snakehead::Int result = 0;
     snakehead::try_(
         [&] {
@@ -101,6 +111,9 @@ snakehead::Int first(snakehead::list<snakehead::Int> xs)
 // L35: def double(d: dict[int, int]) -> None:
 void double_(snakehead::dict<snakehead::Int, snakehead::Int> d)
 {
+    static constexpr snakehead::Function fn_{"double", "catch_fault_model.py", 35};
+    SNK_FRAME(void);
+    SNK_ENTER();
     snakehead::try_(
         [&] {
             for (snakehead::Int k : d) {
@@ -118,6 +131,9 @@ void double_(snakehead::dict<snakehead::Int, snakehead::Int> d)
 // L45: def third(xs: list[int]) -> int:
 snakehead::Int third(snakehead::list<snakehead::Int> xs)
 {
+    static constexpr snakehead::Function fn_{"third", "catch_fault_model.py", 45};
+    SNK_FRAME(snakehead::Int);
+    SNK_ENTER();
     snakehead::Int result = 0;
     snakehead::try_(
         [&] {
@@ -133,6 +149,9 @@ snakehead::Int third(snakehead::list<snakehead::Int> xs)
 // L52: def ratio(a: float, b: float) -> float:
 double ratio(double a, double b)
 {
+    static constexpr snakehead::Function fn_{"ratio", "catch_fault_model.py", 52};
+    SNK_FRAME(double);
+    SNK_ENTER();
     double result = 0.0;
     snakehead::try_(
         [&] {
@@ -150,6 +169,7 @@ snakehead::Int check(snakehead::Int n)
 {
     static constexpr snakehead::Function fn_{"check", "catch_fault_model.py", 59};
     SNK_FRAME(snakehead::Int);
+    SNK_ENTER();
     if (n < 0) {
         // L61: raise ValueError("negative")
         SNK_RAISE(snakehead::exception_with<snakehead::ValueError>(snakehead::box(snakehead::str("negative"))),
@@ -162,6 +182,8 @@ snakehead::Int check(snakehead::Int n)
 snakehead::Int guarded(snakehead::Int n)
 {
     static constexpr snakehead::Function fn_{"guarded", "catch_fault_model.py", 65};
+    SNK_FRAME(snakehead::Int);
+    SNK_ENTER();
     snakehead::Int result = 0;
     snakehead::try_(
         [&] {
@@ -182,6 +204,8 @@ snakehead::Int guarded(snakehead::Int n)
 snakehead::Int sign(snakehead::Int n)
 {
     static constexpr snakehead::Function fn_{"sign", "catch_fault_model.py", 72};
+    SNK_FRAME(snakehead::Int);
+    SNK_ENTER();
     snakehead::Int result = 0;
     bool returning = false;
     snakehead::try_(
@@ -207,6 +231,8 @@ snakehead::Int sign(snakehead::Int n)
 snakehead::Int typed()
 {
     static constexpr snakehead::Function fn_{"typed", "catch_fault_model.py", 81};
+    SNK_FRAME(snakehead::Int);
+    SNK_ENTER();
     snakehead::Int result = 0;
     snakehead::try_(
         [&] {
@@ -226,6 +252,8 @@ snakehead::Int typed()
 snakehead::str lookup_error()
 {
     static constexpr snakehead::Function fn_{"lookup_error", "catch_fault_model.py", 88};
+    SNK_FRAME(snakehead::str);
+    SNK_ENTER();
     snakehead::str result = {};
     snakehead::try_(
         [&] {
@@ -245,6 +273,8 @@ snakehead::str lookup_error()
 snakehead::str not_str(snakehead::Int n)
 {
     static constexpr snakehead::Function fn_{"not_str", "catch_fault_model.py", 95};
+    SNK_FRAME(snakehead::str);
+    SNK_ENTER();
     snakehead::str result = {};
     snakehead::try_(
         [&] {
@@ -263,6 +293,8 @@ snakehead::str not_str(snakehead::Int n)
 snakehead::str two_args(snakehead::Int n)
 {
     static constexpr snakehead::Function fn_{"two_args", "catch_fault_model.py", 102};
+    SNK_FRAME(snakehead::str);
+    SNK_ENTER();
     snakehead::str result = {};
     snakehead::try_(
         [&] {
@@ -282,6 +314,8 @@ snakehead::str two_args(snakehead::Int n)
 snakehead::Int call_val(A* a)
 {
     static constexpr snakehead::Function fn_{"call_val", "catch_fault_model.py", 109};
+    SNK_FRAME(snakehead::Int);
+    SNK_ENTER();
     snakehead::Int result = 0;
     snakehead::try_(
         [&] {
@@ -294,7 +328,7 @@ snakehead::Int call_val(A* a)
         snakehead::except<E>([&](E*) {
             result = -1;
         }));
-    snakehead::onward_if_raised();
+    SNK_PASS
     return result;
 }
 
@@ -303,6 +337,7 @@ void attribute(A* a, snakehead::str name)
 {
     static constexpr snakehead::Function fn_{"attribute", "catch_fault_model.py", 116};
     SNK_FRAME(void);
+    SNK_ENTER();
     snakehead::Any v;
     snakehead::try_(
         [&] {
@@ -322,45 +357,77 @@ void main()
 {
     static constexpr snakehead::Function fn_{"main", "catch_fault_model.py", 124};
     SNK_FRAME(void);
+    SNK_ENTER();
     snakehead::stack<A> a_obj;
     snakehead::stack<B> b_obj;
     snakehead::list<snakehead::Int> empty{4};
     empty.clear();
     // L127: print(first(empty), first([4]))
     snakehead::Int first_1 = ::catch_fault_model::first(empty);
+    SNK_CHECK(127);
     snakehead::Int first_2 = ::catch_fault_model::first(snakehead::list<snakehead::Int>{4});
+    SNK_CHECK(127);
     snakehead::print(first_1, first_2);
     ::catch_fault_model::double_(snakehead::dict<snakehead::Int, snakehead::Int>{{1, 1}});
+    SNK_CHECK(128);
     // L129: print(third([1, 2]), third([1, 2, 3, 4]))
     snakehead::Int third_1 = ::catch_fault_model::third(snakehead::list<snakehead::Int>{1, 2});
+    SNK_CHECK(129);
     snakehead::Int third_2 = ::catch_fault_model::third(snakehead::list<snakehead::Int>{1, 2, 3,
                                                                                         4});
+    SNK_CHECK(129);
     snakehead::print(third_1, third_2);
     // L130: print(ratio(1.0, 0.0), ratio(1.0, 4.0))
     double ratio_1 = ::catch_fault_model::ratio(1.0, 0.0);
+    SNK_CHECK(130);
     double ratio_2 = ::catch_fault_model::ratio(1.0, 4.0);
+    SNK_CHECK(130);
     snakehead::print(ratio_1, ratio_2);
     // L131: print(guarded(-1), guarded(5))
     snakehead::Int guarded_1 = ::catch_fault_model::guarded(-1);
+    SNK_CHECK(131);
     snakehead::Int guarded_2 = ::catch_fault_model::guarded(5);
+    SNK_CHECK(131);
     snakehead::print(guarded_1, guarded_2);
     // L132: print(sign(-3), sign(3))
     snakehead::Int sign_1 = ::catch_fault_model::sign(-3);
+    SNK_CHECK(132);
     snakehead::Int sign_2 = ::catch_fault_model::sign(3);
+    SNK_CHECK(132);
     snakehead::print(sign_1, sign_2);
-    snakehead::print(::catch_fault_model::typed());
-    snakehead::print(::catch_fault_model::lookup_error());
+    // L133: print(typed())
+    snakehead::Int typed_1 = ::catch_fault_model::typed();
+    SNK_CHECK(133);
+    snakehead::print(typed_1);
+    // L134: print(lookup_error())
+    snakehead::str lookup_error_1 = ::catch_fault_model::lookup_error();
+    SNK_CHECK(134);
+    snakehead::print(lookup_error_1);
     // L135: print(not_str(3), two_args(4))
     snakehead::str not_str_1 = ::catch_fault_model::not_str(3);
+    SNK_CHECK(135);
     snakehead::str two_args_1 = ::catch_fault_model::two_args(4);
+    SNK_CHECK(135);
     snakehead::print(not_str_1, two_args_1);
     // L136: print(call_val(A()), call_val(B()))
-    snakehead::Int call_val_1 = ::catch_fault_model::call_val(snakehead::init(a_obj.make()));
-    snakehead::Int call_val_2 = ::catch_fault_model::call_val(snakehead::init(b_obj.make()));
+    A* a_1 = snakehead::init(a_obj.make());
+    SNK_CHECK(136);
+    snakehead::Int call_val_1 = ::catch_fault_model::call_val(a_1);
+    SNK_CHECK(136);
+    B* b_1 = snakehead::init(b_obj.make());
+    SNK_CHECK(136);
+    snakehead::Int call_val_2 = ::catch_fault_model::call_val(b_1);
+    SNK_CHECK(136);
     snakehead::print(call_val_1, call_val_2);
-    ::catch_fault_model::attribute(snakehead::init(snakehead::make<A>()), "n");
+    // L137: attribute(A(), "n")
+    A* a_2 = snakehead::init(snakehead::make<A>());
     SNK_CHECK(137);
-    ::catch_fault_model::attribute(snakehead::init(snakehead::make<A>()), "m");
+    ::catch_fault_model::attribute(a_2, "n");
+    SNK_CHECK(137);
+    // L138: attribute(A(), "m")
+    A* a_3 = snakehead::init(snakehead::make<A>());
+    SNK_CHECK(138);
+    ::catch_fault_model::attribute(a_3, "m");
     SNK_CHECK(138);
 }
 

@@ -16,6 +16,9 @@ namespace fault_raise_end_of_if {
 // L6: def __init__(self, a: int) -> None:
 void Box::init_(snakehead::Int a)
 {
+    static constexpr snakehead::Function fn_{"__init__", "fault_raise_end_of_if.py", 6};
+    SNK_FRAME(void);
+    SNK_ENTER();
     this->a = a;
 }
 
@@ -24,6 +27,7 @@ snakehead::Int Box::get(snakehead::Int limit)
 {
     static constexpr snakehead::Function fn_{"get", "fault_raise_end_of_if.py", 9};
     SNK_FRAME(snakehead::Int);
+    SNK_ENTER();
     if (a > limit) {
         // L11: raise ValueError("too big")
         SNK_RAISE(snakehead::exception_with<snakehead::ValueError>(snakehead::box(snakehead::str("too big"))),
@@ -49,14 +53,17 @@ void main()
 {
     static constexpr snakehead::Function fn_{"main", "fault_raise_end_of_if.py", 26};
     SNK_FRAME(void);
+    SNK_ENTER();
     snakehead::stack<Box> box_obj;
     snakehead::stack<Pair<snakehead::str>> pair_obj;
     Box* b = snakehead::init(box_obj.make(), 5);
+    SNK_CHECK(27);
     // L28: print(b.get(10))
     snakehead::Int get_1 = b->get(10);
     SNK_CHECK(28);
     snakehead::print(get_1);
     Pair<snakehead::str>* p = snakehead::init(pair_obj.make(), "x", 3);
+    SNK_CHECK(29);
     // L30: print(p.first(5))
     snakehead::str first_1 = p->first(5);
     SNK_CHECK(30);

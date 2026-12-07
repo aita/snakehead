@@ -20,6 +20,9 @@ namespace containers {
 // L5: def word_counts(words: list[str]) -> dict[str, int]:
 snakehead::dict<snakehead::str, snakehead::Int> word_counts(snakehead::list<snakehead::str> words)
 {
+    static constexpr snakehead::Function fn_{"word_counts", "containers.py", 5};
+    SNK_FRAME(snakehead::dict<snakehead::str, snakehead::Int>);
+    SNK_ENTER();
     snakehead::dict<snakehead::str, snakehead::Int> counts;
     for (snakehead::str w : words) {
         if (counts.contains(w)) {
@@ -36,6 +39,7 @@ void main()
 {
     static constexpr snakehead::Function fn_{"main", "containers.py", 15};
     SNK_FRAME(void);
+    SNK_ENTER();
     snakehead::dict<snakehead::str, snakehead::Int> counts = ::containers::word_counts(snakehead::list<snakehead::str>{"b",
                                                                                                                        "a",
                                                                                                                        "b",

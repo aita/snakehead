@@ -75,6 +75,9 @@ const snakehead::Descriptor Pair::descriptor{"Pair", nullptr, &Pair::gc_type, "_
 // L20: def __init__(self, ready: bool) -> None:
 void Maybe::init_(bool ready)
 {
+    static constexpr snakehead::Function fn_{"__init__", "super_init_skipped_class_default.py", 20};
+    SNK_FRAME(void);
+    SNK_ENTER();
     snakehead::stamp_field(this->ready, this->fields_order_, 2) = ready;
     if (ready) {
         Pair::init_(1, "a");
@@ -117,6 +120,10 @@ void Point::init_(snakehead::Int x, snakehead::Int y, snakehead::Int tags)
 // L50: def __post_init__(self) -> None:
 void Point::post_init_()
 {
+    static constexpr snakehead::Function fn_{"__post_init__", "super_init_skipped_class_default.py",
+                                             50};
+    SNK_FRAME(void);
+    SNK_ENTER();
     if (snakehead::get_field(this, &Point::x, &Point::fields_set_, 0, "x") > 5) {
         snakehead::set_field(this, &Point::w, &Point::fields_set_, 1, &Point::fields_order_, 1) = 9;
     }
@@ -141,6 +148,9 @@ const snakehead::Descriptor Point::descriptor{"Point", nullptr, &Point::gc_type,
 // L56: def __init__(self, go: bool, x: int) -> None:
 void Some::init_(bool go, snakehead::Int x)
 {
+    static constexpr snakehead::Function fn_{"__init__", "super_init_skipped_class_default.py", 56};
+    SNK_FRAME(void);
+    SNK_ENTER();
     snakehead::stamp_field(s, this->fields_order_, 4) = 1;
     if (go) {
         Point::init_(x, 2, 5);
@@ -164,6 +174,9 @@ const snakehead::Descriptor Some::descriptor{"Some", &Point::descriptor, &Some::
 // L63: def __init__(self) -> None:
 void Late::init_()
 {
+    static constexpr snakehead::Function fn_{"__init__", "super_init_skipped_class_default.py", 63};
+    SNK_FRAME(void);
+    SNK_ENTER();
     snakehead::stamp_field(f, this->fields_order_, 4) = 0;
     Point::init_(8, 2, 5);
     snakehead::set_field(this, &Late::g, &Late::fields_set_, 0, &Late::fields_order_, 5) = 3;
@@ -191,6 +204,7 @@ snakehead::list<snakehead::str> names(Pair* p)
 {
     static constexpr snakehead::Function fn_{"names", "super_init_skipped_class_default.py", 26};
     SNK_FRAME(snakehead::list<snakehead::str>);
+    SNK_ENTER();
     snakehead::list<snakehead::str> out_;
     // L28: for k, v in vars(p).items():
     //          out.append(k)
@@ -205,6 +219,9 @@ snakehead::list<snakehead::str> names(Pair* p)
 // L33: def what(p: Pair) -> str:
 snakehead::str what(Pair* p)
 {
+    static constexpr snakehead::Function fn_{"what", "super_init_skipped_class_default.py", 33};
+    SNK_FRAME(snakehead::str);
+    SNK_ENTER();
     snakehead::str yy;
     if (snakehead::field_is_set(p, &Pair::fields_set_,
                                 0) && snakehead::get_field(p, &Pair::x, &Pair::fields_set_, 0, "x") == 1 && snakehead::field_is_readable(p, &Pair::fields_set_, 1, 1)) {
@@ -223,6 +240,7 @@ snakehead::list<snakehead::str> pnames(Point* p)
 {
     static constexpr snakehead::Function fn_{"pnames", "super_init_skipped_class_default.py", 70};
     SNK_FRAME(snakehead::list<snakehead::str>);
+    SNK_ENTER();
     snakehead::list<snakehead::str> out_;
     // L72: for k, v in vars(p).items():
     //          out.append(k)
@@ -239,11 +257,14 @@ void main()
 {
     static constexpr snakehead::Function fn_{"main", "super_init_skipped_class_default.py", 77};
     SNK_FRAME(void);
+    SNK_ENTER();
     snakehead::stack<Maybe> maybe_obj;
     snakehead::stack<Maybe> maybe_obj_1;
     snakehead::stack<Maybe> maybe_obj_2;
     Pair* c = snakehead::init(snakehead::make<Maybe>(), false);
+    SNK_CHECK(78);
     Pair* d = snakehead::init(maybe_obj.make(), false);
+    SNK_CHECK(79);
     // L80: print(hasattr(c, "y"), hasattr(c, ["y"][0]), c.y, names(c), what(c))
     bool tmp_1 = snakehead::field_is_readable(c, &Pair::fields_set_, 1, 1);
     bool tmp_2 = snakehead::reflect::hasattr(c, snakehead::list<snakehead::str>{"y"}[0]);
@@ -273,12 +294,16 @@ void main()
     SNK_CHECK(85);
     snakehead::print(tmp_5, names_3, what_3, c->eq_(d));
     // L86: print(repr(Maybe(True)), what(Maybe(True)), names(Maybe(True)))
-    snakehead::str tmp_6 = snakehead::str(repr_text(snakehead::init(maybe_obj_1.make(), true)));
-    snakehead::str what_4 = ::super_init_skipped_class_default::what(snakehead::init(maybe_obj_2.make(),
-                                                                                     true));
+    Maybe* maybe_1 = snakehead::init(maybe_obj_1.make(), true);
     SNK_CHECK(86);
-    snakehead::list<snakehead::str> names_4 = ::super_init_skipped_class_default::names(snakehead::init(snakehead::make<Maybe>(),
-                                                                                                        true));
+    snakehead::str tmp_6 = snakehead::str(repr_text(maybe_1));
+    Maybe* maybe_2 = snakehead::init(maybe_obj_2.make(), true);
+    SNK_CHECK(86);
+    snakehead::str what_4 = ::super_init_skipped_class_default::what(maybe_2);
+    SNK_CHECK(86);
+    Maybe* maybe_3 = snakehead::init(snakehead::make<Maybe>(), true);
+    SNK_CHECK(86);
+    snakehead::list<snakehead::str> names_4 = ::super_init_skipped_class_default::names(maybe_3);
     SNK_CHECK(86);
     snakehead::print(tmp_6, what_4, names_4);
     Point* a = snakehead::init(snakehead::make<Some>(), true, 7);

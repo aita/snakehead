@@ -32,11 +32,19 @@ const snakehead::Descriptor Stop::descriptor{"Stop", &snakehead::Exception::desc
                                              snakehead::Exception>};
 
 // L73: def __enter__(self) -> None:
-void Swallow::enter_() {}
+void Swallow::enter_()
+{
+    static constexpr snakehead::Function fn_{"__enter__", "jump_cancelled.py", 73};
+    SNK_FRAME(void);
+    SNK_ENTER();
+}
 
 // L76: def __exit__(self, exc_type: type[BaseException] | None, exc: BaseException | None, tb: TracebackType | None) -> bool:
 bool Swallow::exit_(snakehead::BaseException* exc)
 {
+    static constexpr snakehead::Function fn_{"__exit__", "jump_cancelled.py", 76};
+    SNK_FRAME(bool);
+    SNK_ENTER();
     snakehead::print("swallowed", exc != nullptr);
     return true;
 }
@@ -112,6 +120,11 @@ void gen::finally_2()
 // It is marked finished while it runs: an error leaves it so.
 bool gen::next(snakehead::Int& out)
 {
+    if (!snakehead::resume()) {
+        state = -1;
+        return false;
+    }
+    snakehead::activation depth_;
     const int __snk_resume = state;
     state = -1;
     switch (__snk_resume) {
@@ -231,6 +244,11 @@ void gen_continue::finally_2()
 // It is marked finished while it runs: an error leaves it so.
 bool gen_continue::next(snakehead::Int& out)
 {
+    if (!snakehead::resume()) {
+        state = -1;
+        return false;
+    }
+    snakehead::activation depth_;
     const int __snk_resume = state;
     state = -1;
     switch (__snk_resume) {
@@ -351,6 +369,11 @@ void gen_with::finally_2()
 // It is marked finished while it runs: an error leaves it so.
 bool gen_with::next(snakehead::Int& out)
 {
+    if (!snakehead::resume()) {
+        state = -1;
+        return false;
+    }
+    snakehead::activation depth_;
     const int __snk_resume = state;
     state = -1;
     switch (__snk_resume) {
@@ -359,6 +382,10 @@ bool gen_with::next(snakehead::Int& out)
             // L109: with Swallow():
             with_1 = snakehead::make<Swallow>();
             with_1->enter_();
+            if (snakehead::raised()) {
+                state = -1;
+                return false;
+            }
         case 1:;
             if (snakehead::cleanup_on_fault([&] { return body_1(out); },
                                             [&] { with_1->exit_(nullptr); })) {
@@ -472,6 +499,11 @@ void gen_with_continue::finally_2()
 // It is marked finished while it runs: an error leaves it so.
 bool gen_with_continue::next(snakehead::Int& out)
 {
+    if (!snakehead::resume()) {
+        state = -1;
+        return false;
+    }
+    snakehead::activation depth_;
     const int __snk_resume = state;
     state = -1;
     switch (__snk_resume) {
@@ -481,6 +513,10 @@ bool gen_with_continue::next(snakehead::Int& out)
             // L122: with Swallow():
             with_1 = snakehead::make<Swallow>();
             with_1->enter_();
+            if (snakehead::raised()) {
+                state = -1;
+                return false;
+            }
         case 1:;
             if (snakehead::cleanup_on_fault([&] { return body_1(out); },
                                             [&] { with_1->exit_(nullptr); })) {
@@ -537,6 +573,7 @@ void fail()
 {
     static constexpr snakehead::Function fn_{"fail", "jump_cancelled.py", 13};
     SNK_FRAME(void);
+    SNK_ENTER();
     // L14: raise Stop()
     SNK_RAISE(snakehead::make<Stop>(), 14);
 }
@@ -545,6 +582,8 @@ void fail()
 snakehead::Int plain()
 {
     static constexpr snakehead::Function fn_{"plain", "jump_cancelled.py", 44};
+    SNK_FRAME(snakehead::Int);
+    SNK_ENTER();
     snakehead::Int result = 0;
     bool returning = false;
     for (std::int64_t i = 0; i < 2; i++) {
@@ -572,7 +611,7 @@ snakehead::Int plain()
                 returning = false;
                 snakehead::print("plain caught", i);
             }));
-        snakehead::onward_if_raised();
+        SNK_PASS
         if (returning)
             return result;
     }
@@ -583,6 +622,8 @@ snakehead::Int plain()
 snakehead::Int loop_break()
 {
     static constexpr snakehead::Function fn_{"loop_break", "jump_cancelled.py", 57};
+    SNK_FRAME(snakehead::Int);
+    SNK_ENTER();
     snakehead::Int n = 0;
     for (std::int64_t i = 0; i < 3; i++) {
         bool breaking = false;
@@ -610,7 +651,7 @@ snakehead::Int loop_break()
                 breaking = false;
                 snakehead::print("break caught", i);
             }));
-        snakehead::onward_if_raised();
+        SNK_PASS
         if (breaking)
             break;
     }
@@ -622,6 +663,7 @@ snakehead::Int with_return()
 {
     static constexpr snakehead::Function fn_{"with_return", "jump_cancelled.py", 82};
     SNK_FRAME(snakehead::Int);
+    SNK_ENTER();
     snakehead::stack<Swallow> swallow_obj;
     snakehead::Int result = 0;
     bool returning = false;
@@ -660,6 +702,7 @@ snakehead::Int with_break()
 {
     static constexpr snakehead::Function fn_{"with_break", "jump_cancelled.py", 94};
     SNK_FRAME(snakehead::Int);
+    SNK_ENTER();
     snakehead::stack<Swallow> swallow_obj;
     snakehead::Int n = 0;
     for (std::int64_t i = 0; i < 3; i++) {
@@ -697,31 +740,42 @@ void main()
 {
     static constexpr snakehead::Function fn_{"main", "jump_cancelled.py", 131};
     SNK_FRAME(void);
+    SNK_ENTER();
     snakehead::Int g;
     ::jump_cancelled::gen* gen_1 = snakehead::make<::jump_cancelled::gen>();
     snakehead::try_(
         [&] {
+            SNK_FRAME(void);
             while (gen_1->next(g)) {
                 snakehead::print("gen", g);
             }
+            SNK_CHECK(132);
         },
         snakehead::finally([&] {
             snakehead::close_generator(gen_1);
         }));
-    snakehead::onward_if_raised();
+    SNK_PASS
     ::jump_cancelled::gen_continue* gen_continue_1 = snakehead::make<::jump_cancelled::gen_continue>();
     snakehead::try_(
         [&] {
+            SNK_FRAME(void);
             while (gen_continue_1->next(g)) {
                 snakehead::print("gen_continue", g);
             }
+            SNK_CHECK(134);
         },
         snakehead::finally([&] {
             snakehead::close_generator(gen_continue_1);
         }));
-    snakehead::onward_if_raised();
-    snakehead::print("plain", ::jump_cancelled::plain());
-    snakehead::print("loop_break", ::jump_cancelled::loop_break());
+    SNK_PASS
+    // L136: print("plain", plain())
+    snakehead::Int plain_1 = ::jump_cancelled::plain();
+    SNK_CHECK(136);
+    snakehead::print("plain", plain_1);
+    // L137: print("loop_break", loop_break())
+    snakehead::Int loop_break_1 = ::jump_cancelled::loop_break();
+    SNK_CHECK(137);
+    snakehead::print("loop_break", loop_break_1);
     // L138: print("with_return", with_return())
     snakehead::Int with_return_1 = ::jump_cancelled::with_return();
     SNK_CHECK(138);

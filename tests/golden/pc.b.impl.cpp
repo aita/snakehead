@@ -21,6 +21,7 @@ snakehead::Int load()
 {
     static constexpr snakehead::Function fn_{"load", "pc/b.py", 7};
     SNK_FRAME(snakehead::Int);
+    SNK_ENTER();
     ::pc::a::__snk_init();
     SNK_CHECK(8);
     if (::pc::a::__snk_at <= 4) {
@@ -44,6 +45,7 @@ snakehead::Int read()
 {
     static constexpr snakehead::Function fn_{"read", "pc/b.py", 12};
     SNK_FRAME(snakehead::Int);
+    SNK_ENTER();
     // L13: return a.LIMIT
     if (::pc::a::__snk_at <= 4) {
         // L13: a.LIMIT
@@ -59,6 +61,7 @@ void __snk_top()
 {
     static constexpr snakehead::Function fn_{"<module>", "pc/b.py", 1};
     SNK_FRAME(void);
+    SNK_ENTER();
     ::pc::a::__snk_init();
     SNK_CHECK(2);
     snakehead::print("b: start");
@@ -85,7 +88,7 @@ void __snk_top()
         snakehead::except<snakehead::AttributeError>([&](snakehead::AttributeError*) {
             snakehead::print("b: AttributeError caught");
         }));
-    snakehead::onward_if_raised();
+    SNK_PASS
     snakehead::print("b: end");
 }
 

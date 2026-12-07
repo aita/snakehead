@@ -7,11 +7,11 @@ class Vec: value dataclass frozen
   dataclass eq hash repr; init(x: int, y: int)
 class Walker: heap
   field at: Vec
-  def __init__() -> None: realtime
-  def where() -> str: may raise IndexError; not realtime
-def area() -> int: may raise IndexError; realtime
-def counted() -> int: not realtime
-def main() -> None: may raise IndexError; not realtime
-def $init() -> None: not realtime
-def $start() -> None: may raise IndexError; not realtime
+  def __init__() -> None: may raise RecursionError; realtime
+  def where() -> str: may raise IndexError, RecursionError; not realtime
+def area() -> int: may raise IndexError, RecursionError; realtime
+def counted() -> int: may raise RecursionError; not realtime
+def main() -> None: may raise IndexError, RecursionError; not realtime
+def $init() -> None: may raise RecursionError; not realtime
+def $start() -> None: may raise RecursionError, IndexError; not realtime
 cpp-interface 83f2929bc2eddd17b3084a4b7efcbf70

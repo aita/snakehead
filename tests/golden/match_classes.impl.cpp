@@ -40,6 +40,9 @@ const snakehead::Descriptor Shape::descriptor{"Shape", nullptr, &Shape::gc_type,
 // L14: def __init__(self, r: float) -> None:
 void Circle::init_(double r)
 {
+    static constexpr snakehead::Function fn_{"__init__", "match_classes.py", 14};
+    SNK_FRAME(void);
+    SNK_ENTER();
     Shape::init_("circle");
     this->r = r;
 }
@@ -84,6 +87,9 @@ const snakehead::Descriptor Rect::descriptor{"Rect", &Shape::descriptor, &Rect::
 // L26: def __init__(self, side: float) -> None:
 void Square::init_(double side)
 {
+    static constexpr snakehead::Function fn_{"__init__", "match_classes.py", 26};
+    SNK_FRAME(void);
+    SNK_ENTER();
     Rect::init_("square", side, side);
 }
 
@@ -123,6 +129,9 @@ const snakehead::Descriptor Pair::descriptor{"Pair", nullptr, &Pair::gc_type, "_
 // L35: def pair_text(p: Pair) -> str:
 snakehead::str pair_text(Pair* p)
 {
+    static constexpr snakehead::Function fn_{"pair_text", "match_classes.py", 35};
+    SNK_FRAME(snakehead::str);
+    SNK_ENTER();
     bool __snk_matched_36_4 = false;
     snakehead::str r;
     if (p->left == 0) {
@@ -147,6 +156,9 @@ snakehead::str pair_text(Pair* p)
 // L45: def area(s: Shape) -> float:
 double area(Shape* s)
 {
+    static constexpr snakehead::Function fn_{"area", "match_classes.py", 45};
+    SNK_FRAME(double);
+    SNK_ENTER();
     bool __snk_matched_46_4 = false;
     if (snakehead::is<Circle>(s)) {
         double r = static_cast<Circle*>(s)->r;
@@ -189,6 +201,7 @@ snakehead::str describe(snakehead::Any x)
 {
     static constexpr snakehead::Function fn_{"describe", "match_classes.py", 62};
     SNK_FRAME(snakehead::str);
+    SNK_ENTER();
     bool __snk_matched_63_4 = false;
     if (x.is_none()) {
         return "nothing";
@@ -263,32 +276,43 @@ void main()
 {
     static constexpr snakehead::Function fn_{"main", "match_classes.py", 90};
     SNK_FRAME(void);
+    SNK_ENTER();
     // L91: shapes: list[Shape] = [Circle(1.0), Rect("rect", 2.0, 3.0), Square(4.0), Rect("wide", 200.0, 1.0), Shape("blob")]
     Circle* circle_1 = snakehead::init(snakehead::make<Circle>(), 1.0);
+    SNK_CHECK(91);
     Rect* rect_1 = snakehead::init(snakehead::make<Rect>(), "rect", 2.0, 3.0);
     Square* square_1 = snakehead::init(snakehead::make<Square>(), 4.0);
+    SNK_CHECK(91);
     snakehead::list<Shape*> shapes{circle_1, rect_1, square_1,
                                    snakehead::init(snakehead::make<Rect>(), "wide", 200.0, 1.0),
                                    snakehead::init(snakehead::make<Shape>(), "blob")};
     for (Shape* s : shapes) {
-        snakehead::print(s->name, ::match_classes::area(s));
+        // L93: print(s.name, area(s))
+        snakehead::str tmp_1 = s->name;
+        double area_1 = ::match_classes::area(s);
+        SNK_CHECK(93);
+        snakehead::print(tmp_1, area_1);
     }
     // L94: values: list[Any] = [None, True, False, -3, 7, 1.5, "hi", [1, "a"], {"k": 2}, Circle(2.0), Square(1.0), Shape("x")]
-    snakehead::Any tmp_1 = snakehead::Any();
-    snakehead::Any tmp_2 = snakehead::box(true);
-    snakehead::Any tmp_3 = snakehead::box(false);
-    snakehead::Any tmp_4 = snakehead::box(snakehead::Int(-3));
-    snakehead::Any tmp_5 = snakehead::box(snakehead::Int(7));
-    snakehead::Any tmp_6 = snakehead::box(1.5);
-    snakehead::Any tmp_7 = snakehead::box(snakehead::str("hi"));
-    snakehead::Any tmp_8 = snakehead::box(snakehead::list<snakehead::Any>{snakehead::box(snakehead::Int(1)),
+    snakehead::Any tmp_2 = snakehead::Any();
+    snakehead::Any tmp_3 = snakehead::box(true);
+    snakehead::Any tmp_4 = snakehead::box(false);
+    snakehead::Any tmp_5 = snakehead::box(snakehead::Int(-3));
+    snakehead::Any tmp_6 = snakehead::box(snakehead::Int(7));
+    snakehead::Any tmp_7 = snakehead::box(1.5);
+    snakehead::Any tmp_8 = snakehead::box(snakehead::str("hi"));
+    snakehead::Any tmp_9 = snakehead::box(snakehead::list<snakehead::Any>{snakehead::box(snakehead::Int(1)),
                                                                           snakehead::box(snakehead::str("a"))});
-    snakehead::Any tmp_9 = snakehead::box(snakehead::dict<snakehead::str,
-                                          snakehead::Any>{{"k", snakehead::box(snakehead::Int(2))}});
-    snakehead::Any tmp_10 = snakehead::box(snakehead::init(snakehead::make<Circle>(), 2.0));
-    snakehead::Any tmp_11 = snakehead::box(snakehead::init(snakehead::make<Square>(), 1.0));
-    snakehead::list<snakehead::Any> values{tmp_1, tmp_2, tmp_3, tmp_4, tmp_5, tmp_6, tmp_7, tmp_8,
-                                           tmp_9, tmp_10, tmp_11,
+    snakehead::Any tmp_10 = snakehead::box(snakehead::dict<snakehead::str,
+                                           snakehead::Any>{{"k", snakehead::box(snakehead::Int(2))}});
+    Circle* circle_2 = snakehead::init(snakehead::make<Circle>(), 2.0);
+    SNK_CHECK(94);
+    snakehead::Any tmp_11 = snakehead::box(circle_2);
+    Square* square_2 = snakehead::init(snakehead::make<Square>(), 1.0);
+    SNK_CHECK(94);
+    snakehead::Any tmp_12 = snakehead::box(square_2);
+    snakehead::list<snakehead::Any> values{tmp_2, tmp_3, tmp_4, tmp_5, tmp_6, tmp_7, tmp_8, tmp_9,
+                                           tmp_10, tmp_11, tmp_12,
                                            snakehead::box(snakehead::init(snakehead::make<Shape>(), "x"))};
     for (snakehead::Any v : values) {
         // L96: print(describe(v))
@@ -299,7 +323,10 @@ void main()
     for (Pair* p : snakehead::list<Pair*>{snakehead::init(snakehead::make<Pair>(), 0, "a"),
                                           snakehead::init(snakehead::make<Pair>(), 9, "x"),
                                           snakehead::init(snakehead::make<Pair>(), 2, "x")}) {
-        snakehead::print(::match_classes::pair_text(p));
+        // L98: print(pair_text(p))
+        snakehead::str pair_text_1 = ::match_classes::pair_text(p);
+        SNK_CHECK(98);
+        snakehead::print(pair_text_1);
     }
 }
 

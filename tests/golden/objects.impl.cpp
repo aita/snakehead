@@ -23,6 +23,9 @@ namespace objects {
 // L10: def __init__(self, name: str, sides: int) -> None:
 void Shape::init_(snakehead::str name, snakehead::Int sides)
 {
+    static constexpr snakehead::Function fn_{"__init__", "objects.py", 10};
+    SNK_FRAME(void);
+    SNK_ENTER();
     this->name = snakehead::shaded(name);
     this->sides = sides;
 }
@@ -30,6 +33,9 @@ void Shape::init_(snakehead::str name, snakehead::Int sides)
 // L14: def describe(self) -> str:
 snakehead::str Shape::describe()
 {
+    static constexpr snakehead::Function fn_{"describe", "objects.py", 14};
+    SNK_FRAME(snakehead::str);
+    SNK_ENTER();
     return name + " with " + snakehead::to_str(sides) + " sides";
 }
 
@@ -49,13 +55,20 @@ const snakehead::Descriptor Shape::descriptor{"Shape", nullptr, &Shape::gc_type,
 // L19: def __init__(self, size: float) -> None:
 void Square::init_(double size)
 {
+    static constexpr snakehead::Function fn_{"__init__", "objects.py", 19};
+    SNK_FRAME(void);
+    SNK_ENTER();
     Shape::init_("square", 4);
+    SNK_CHECK(20);
     this->size = size;
 }
 
 // L23: def area(self) -> float:
 double Square::area()
 {
+    static constexpr snakehead::Function fn_{"area", "objects.py", 23};
+    SNK_FRAME(double);
+    SNK_ENTER();
     return size * size;
 }
 
@@ -82,19 +95,31 @@ snakehead::str Labelled::format_(snakehead::str)
 // L28: def __init__(self, size: float, label: str) -> None:
 void Labelled::init_(double size, snakehead::str label)
 {
+    static constexpr snakehead::Function fn_{"__init__", "objects.py", 28};
+    SNK_FRAME(void);
+    SNK_ENTER();
     Square::init_(size);
+    SNK_CHECK(29);
     this->label = snakehead::shaded(label);
 }
 
 // L32: def __str__(self) -> str:
 snakehead::str Labelled::str_()
 {
+    static constexpr snakehead::Function fn_{"__str__", "objects.py", 32};
+    SNK_FRAME(snakehead::str);
+    snakehead::runtime_called snk_onward_;
+    SNK_ENTER();
     return "<" + label + ">";
 }
 
 // L35: def __repr__(self) -> str:
 snakehead::str Labelled::repr_()
 {
+    static constexpr snakehead::Function fn_{"__repr__", "objects.py", 35};
+    SNK_FRAME(snakehead::str);
+    snakehead::runtime_called snk_onward_;
+    SNK_ENTER();
     return "Labelled(" + snakehead::repr(label) + ")";
 }
 
@@ -177,6 +202,10 @@ bool Segment::eq_(const Segment* __snk_other) const
 // L51: def __str__(self) -> str:
 snakehead::str Segment::str_()
 {
+    static constexpr snakehead::Function fn_{"__str__", "objects.py", 51};
+    SNK_FRAME(snakehead::str);
+    snakehead::runtime_called snk_onward_;
+    SNK_ENTER();
     return snakehead::format(a->x, ",", a->y, "->", b->x, ",", b->y);
 }
 
@@ -252,6 +281,7 @@ void main()
 {
     static constexpr snakehead::Function fn_{"main", "objects.py", 67};
     SNK_FRAME(void);
+    SNK_ENTER();
     snakehead::stack<Square> square_obj;
     snakehead::stack<Point> point_obj;
     snakehead::stack<Segment> segment_obj;
@@ -259,10 +289,25 @@ void main()
     snakehead::stack<Segment> segment_obj_2;
     snakehead::stack<Segment> segment_obj_3;
     Square* s = snakehead::init(square_obj.make(), 3.0);
-    snakehead::print(s->describe(), s->area());
+    SNK_CHECK(68);
+    // L69: print(s.describe(), s.area())
+    snakehead::str describe_1 = s->describe();
+    SNK_CHECK(69);
+    double area_1 = s->area();
+    SNK_CHECK(69);
+    snakehead::print(describe_1, area_1);
     Labelled* lab = snakehead::init(snakehead::make<Labelled>(), 2.0, "box");
-    snakehead::print(lab->describe(), lab->area(), lab->str_(), lab->str_(),
-                     snakehead::str(repr_text(lab)),
+    SNK_CHECK(70);
+    // L71: print(lab.describe(), lab.area(), lab, str(lab), repr(lab), f"[{lab}] {lab!r}", [lab])
+    snakehead::str describe_2 = lab->describe();
+    SNK_CHECK(71);
+    double area_2 = lab->area();
+    SNK_CHECK(71);
+    snakehead::str __str___1 = lab->str_();
+    SNK_CHECK(71);
+    snakehead::str __str___2 = lab->str_();
+    SNK_CHECK(71);
+    snakehead::print(describe_2, area_2, __str___1, __str___2, snakehead::str(repr_text(lab)),
                      snakehead::format("[", lab->format_(""), "] ", snakehead::str(repr_text(lab))),
                      snakehead::list<Labelled*>{lab});
     auto [p, q] = std::pair<Point*, Point*>{snakehead::init(snakehead::make<Point>(), 1, 2),
@@ -274,17 +319,21 @@ void main()
     Segment* other = snakehead::init(segment_obj.make(),
                                      snakehead::init(snakehead::make<Point>(), 1, 2),
                                      snakehead::init(snakehead::make<Point>(), 3, 4), 1.0);
-    snakehead::print(seg->eq_(other), !seg->eq_(snakehead::init(segment_obj_1.make(), p, p, 1.0)),
-                     seg->str_(), snakehead::str(repr_text(seg)), snakehead::list<Segment*>{seg});
+    // L76: print(seg == other, seg != Segment(p, p), seg, repr(seg), [seg])
+    bool tmp_1 = !seg->eq_(snakehead::init(segment_obj_1.make(), p, p, 1.0));
+    snakehead::str __str___3 = seg->str_();
+    SNK_CHECK(76);
+    snakehead::print(seg->eq_(other), tmp_1, __str___3, snakehead::str(repr_text(seg)),
+                     snakehead::list<Segment*>{seg});
     // L77: nan_seg = Segment(p, q, float("nan"))
-    double tmp_1 = snakehead::parse_float("nan");
-    SNK_CHECK(77);
-    Segment* nan_seg = snakehead::init(segment_obj_2.make(), p, q, tmp_1);
-    // L78: print(nan_seg == nan_seg, nan_seg == Segment(p, q, float("nan")))
     double tmp_2 = snakehead::parse_float("nan");
+    SNK_CHECK(77);
+    Segment* nan_seg = snakehead::init(segment_obj_2.make(), p, q, tmp_2);
+    // L78: print(nan_seg == nan_seg, nan_seg == Segment(p, q, float("nan")))
+    double tmp_3 = snakehead::parse_float("nan");
     SNK_CHECK(78);
     snakehead::print(nan_seg->eq_(nan_seg),
-                     nan_seg->eq_(snakehead::init(segment_obj_3.make(), p, q, tmp_2)));
+                     nan_seg->eq_(snakehead::init(segment_obj_3.make(), p, q, tmp_3)));
     std::tuple<snakehead::Int, snakehead::str, double> t = std::tuple<snakehead::Int, snakehead::str, double>{1,
                                                                                                               "a",
                                                                                                               2.5};

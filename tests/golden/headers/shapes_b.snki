@@ -3,8 +3,8 @@ module shapes_b (shapes_b.py)
 imports shapes_a
 class Square(shapes_a.Shape): heap
   field side: int
-  def __init__(side: int) -> None: realtime; escapes side
-  def area() -> int: realtime
-def label(s: Shape) -> str: not realtime
-def $init() -> None: not realtime
-cpp-interface 8273bc21e6c04c9550374d83de44a5f4
+  def __init__(side: int) -> None: may raise RecursionError; realtime; escapes side
+  def area() -> int: may raise RecursionError; realtime
+def label(s: Shape) -> str: may raise RecursionError; not realtime
+def $init() -> None: may raise RecursionError; not realtime
+cpp-interface e305188a508424c89f2bb2c338582c1a

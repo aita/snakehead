@@ -6,6 +6,10 @@
 //
 // `global` in functions, methods, a generator and a nested function; `from m import x` of a
 // variable m rebinds copies its value at import time, as CPython does (tests/modules/globals).
+module;
+
+#include "snakehead/check.hpp"
+
 export module globals;
 
 import snakehead;

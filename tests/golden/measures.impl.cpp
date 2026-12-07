@@ -6,6 +6,10 @@
 //
 // A module of tests/modules/shelf found through its snakehead.build's paths= (PYTHONPATH under
 // CPython).
+module;
+
+#include "snakehead/check.hpp"
+
 module measures;
 
 import snakehead;
@@ -15,6 +19,9 @@ namespace measures {
 // L17: def volume(self) -> float:
 double Box::volume() const
 {
+    static constexpr snakehead::Function fn_{"volume", "../shared/measures.py", 17};
+    SNK_FRAME(double);
+    SNK_ENTER();
     return side * side * side;
 }
 
@@ -29,6 +36,9 @@ const snakehead::Descriptor Box::descriptor{"measures.Box", nullptr, nullptr, "m
 // L9: def area(w: float, h: float) -> float:
 double area(double w, double h)
 {
+    static constexpr snakehead::Function fn_{"area", "../shared/measures.py", 9};
+    SNK_FRAME(double);
+    SNK_ENTER();
     return w * h * UNIT;
 }
 

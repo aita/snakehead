@@ -5,6 +5,10 @@
 // does not read like the Python.
 //
 // A submodule __main__.py imports: loaded after the package's __init__.py.
+module;
+
+#include "snakehead/check.hpp"
+
 module launch.parts;
 
 import snakehead;
@@ -14,12 +18,18 @@ namespace launch::parts {
 // L5: def describe(n: int) -> str:
 snakehead::str describe(snakehead::Int n)
 {
+    static constexpr snakehead::Function fn_{"describe", "launch/parts.py", 5};
+    SNK_FRAME(snakehead::str);
+    SNK_ENTER();
     return "part " + snakehead::to_str(n);
 }
 
 // launch/parts.py's top, which the initialisation runs.
 void __snk_top()
 {
+    static constexpr snakehead::Function fn_{"<module>", "launch/parts.py", 1};
+    SNK_FRAME(void);
+    SNK_ENTER();
     snakehead::print("launch.parts: loaded");
 }
 

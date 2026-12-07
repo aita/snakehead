@@ -1,46 +1,46 @@
 [../../stdlib/itertools.py]
 _as_tuple: realtime
 count: not realtime: line 50 is a generator, whose call allocates its frame
-cycle: may raise IndexError, ValueError, RecursionError, OverflowError; not realtime: line 58 is a generator, whose call allocates its frame
+cycle: may raise IndexError, ValueError, OverflowError; not realtime: line 58 is a generator, whose call allocates its frame
 repeat: not realtime: line 69 is a generator, whose call allocates its frame
-accumulate: may raise IndexError, ValueError, RecursionError, OverflowError; not realtime: line 82 is a generator, whose call allocates its frame
+accumulate: may raise IndexError, ValueError, OverflowError; not realtime: line 82 is a generator, whose call allocates its frame
 batched: may raise ValueError; not realtime: line 103 calls _batched, which allocates a list (line 107)
-_batched: may raise IndexError, ValueError, RecursionError, OverflowError; not realtime: line 106 is a generator, whose call allocates its frame
-chain: may raise IndexError, ValueError, RecursionError, OverflowError; not realtime: line 119 is a generator, whose call allocates its frame
-compress: may raise IndexError, ValueError, RecursionError, OverflowError; not realtime: line 126 is a generator, whose call allocates its frame
-dropwhile: may raise IndexError, ValueError, RecursionError, OverflowError; not realtime: line 137 is a generator, whose call allocates its frame
-filterfalse: may raise IndexError, ValueError, RecursionError, OverflowError; not realtime: line 148 is a generator, whose call allocates its frame
+_batched: may raise IndexError, ValueError, OverflowError; not realtime: line 106 is a generator, whose call allocates its frame
+chain: may raise IndexError, ValueError, OverflowError; not realtime: line 119 is a generator, whose call allocates its frame
+compress: may raise IndexError, ValueError, OverflowError; not realtime: line 126 is a generator, whose call allocates its frame
+dropwhile: may raise IndexError, ValueError, OverflowError; not realtime: line 137 is a generator, whose call allocates its frame
+filterfalse: may raise IndexError, ValueError, OverflowError; not realtime: line 148 is a generator, whose call allocates its frame
 groupby: not realtime: line 159 allocates a _GroupBy object (its field it is a Iterator[T])
 _GroupBy.__init__: not realtime: line 170 allocates a list
-_GroupBy.advance: may raise IndexError, ValueError, RecursionError, OverflowError; not realtime: line 179 calls _take, which allocates a list (line 289)
+_GroupBy.advance: may raise IndexError, ValueError, OverflowError; not realtime: line 179 calls _take, which allocates a list (line 289)
 _GroupBy.same_key: may raise IndexError; realtime
 _GroupBy.groups: not realtime: line 192 calls _GroupBy_groups, which allocates a list (line 199)
 _GroupBy.grouper: not realtime: line 203 calls _GroupBy_grouper, which allocates a list (line 211)
-zip_longest: may raise IndexError, ValueError, RecursionError, OverflowError; not realtime: line 215 is a generator, whose call allocates its frame
+zip_longest: may raise IndexError, ValueError, OverflowError; not realtime: line 215 is a generator, whose call allocates its frame
 islice: may raise ValueError; not realtime: line 255 calls _islice, which calls _take, which allocates a list (line 289)
-_islice: may raise IndexError, ValueError, RecursionError, OverflowError; not realtime: line 258 is a generator, whose call allocates its frame
-_advance: may raise IndexError, ValueError, RecursionError, OverflowError; realtime
-_take: may raise IndexError, ValueError, RecursionError, OverflowError; not realtime: line 289 allocates a list
-pairwise: may raise IndexError, ValueError, RecursionError, OverflowError; not realtime: line 293 is a generator, whose call allocates its frame
-takewhile: may raise IndexError, ValueError, RecursionError, OverflowError; not realtime: line 305 is a generator, whose call allocates its frame
+_islice: may raise IndexError, ValueError, OverflowError; not realtime: line 258 is a generator, whose call allocates its frame
+_advance: may raise IndexError, ValueError, OverflowError; realtime
+_take: may raise IndexError, ValueError, OverflowError; not realtime: line 289 allocates a list
+pairwise: may raise IndexError, ValueError, OverflowError; not realtime: line 293 is a generator, whose call allocates its frame
+takewhile: may raise IndexError, ValueError, OverflowError; not realtime: line 305 is a generator, whose call allocates its frame
 tee: may raise ValueError; not realtime: line 318 allocates a _TeeData object (its field it is a Iterator[T])
 _TeeData.__init__: not realtime: line 331 allocates a list
-_TeeData.fill: may raise IndexError, ValueError, RecursionError, OverflowError; not realtime: line 336 calls _take, which allocates a list (line 289)
+_TeeData.fill: may raise IndexError, ValueError, OverflowError; not realtime: line 336 calls _take, which allocates a list (line 289)
 _TeeData.reader: not realtime: line 343 calls _TeeData_reader, which calls _TeeData.fill, which calls _take, which allocates a list (line 289)
-product: may raise ValueError, IndexError, RecursionError, OverflowError; not realtime: line 357 allocates a list
+product: may raise ValueError, IndexError, OverflowError; not realtime: line 357 allocates a list
 _product: not realtime: line 363 is a generator, whose call allocates its frame
-permutations: may raise IndexError, ValueError, RecursionError, OverflowError; not realtime: line 381 allocates a list
+permutations: may raise IndexError, ValueError, OverflowError; not realtime: line 381 allocates a list
 _permutations: may raise IndexError, OverflowError; not realtime: line 389 is a generator, whose call allocates its frame
-combinations: may raise ValueError, IndexError, RecursionError, OverflowError; not realtime: line 423 allocates a list
+combinations: may raise ValueError, IndexError, OverflowError; not realtime: line 423 allocates a list
 _combinations: may raise IndexError, OverflowError; not realtime: line 426 is a generator, whose call allocates its frame
-combinations_with_replacement: may raise ValueError, IndexError, RecursionError, OverflowError; not realtime: line 450 allocates a list
+combinations_with_replacement: may raise ValueError, IndexError, OverflowError; not realtime: line 450 allocates a list
 _combinations_with_replacement: may raise IndexError, OverflowError; not realtime: line 453 is a generator, whose call allocates its frame
-_GroupBy_groups: may raise IndexError, ValueError, RecursionError, OverflowError; not realtime: line 192 is a generator, whose call allocates its frame
-_GroupBy_grouper: may raise IndexError, ValueError, RecursionError, OverflowError; not realtime: line 203 is a generator, whose call allocates its frame
-_TeeData_reader: may raise IndexError, ValueError, RecursionError, OverflowError; not realtime: line 343 is a generator, whose call allocates its frame
+_GroupBy_groups: may raise IndexError, ValueError, OverflowError; not realtime: line 192 is a generator, whose call allocates its frame
+_GroupBy_grouper: may raise IndexError, ValueError, OverflowError; not realtime: line 203 is a generator, whose call allocates its frame
+_TeeData_reader: may raise IndexError, ValueError, OverflowError; not realtime: line 343 is a generator, whose call allocates its frame
 [std_itertools.py]
 squares: not realtime: line 8 is a generator, whose call allocates its frame
-main: may raise IndexError, ValueError, RecursionError, OverflowError, StopIteration; not realtime: line 16 creates a generator, which allocates its frame
+main: may raise IndexError, ValueError, OverflowError, StopIteration; not realtime: line 16 creates a generator, which allocates its frame
 larger: realtime
 range_list: not realtime: line 79 allocates a list
 lambda (line 30): realtime

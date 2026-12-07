@@ -5,6 +5,10 @@
 // does not read like the Python.
 //
 // A module variable another module's Finals are computed from (tests/modules/initorder).
+module;
+
+#include "snakehead/check.hpp"
+
 export module sizes;
 
 import snakehead;

@@ -45,6 +45,9 @@ const snakehead::Descriptor Point::descriptor{"Point", nullptr, &Point::gc_type,
 // L13: def label(n: int) -> str:
 snakehead::str label(snakehead::Int n)
 {
+    static constexpr snakehead::Function fn_{"label", "str_tables.py", 13};
+    SNK_FRAME(snakehead::str);
+    SNK_ENTER();
     snakehead::print("label", n);
     return snakehead::format("#", n);
 }
@@ -52,8 +55,14 @@ snakehead::str label(snakehead::Int n)
 // L18: def pair(a: int) -> tuple[int, str]:
 std::pair<snakehead::Int, snakehead::str> pair(snakehead::Int a)
 {
+    static constexpr snakehead::Function fn_{"pair", "str_tables.py", 18};
+    SNK_FRAME(std::pair<snakehead::Int, snakehead::str>);
+    SNK_ENTER();
     snakehead::print("pair", a);
-    return {a, ::str_tables::label(a)};
+    // L20: return (a, label(a))
+    snakehead::str label_1 = ::str_tables::label(a);
+    SNK_CHECK(20);
+    return {a, label_1};
 }
 
 // L23: def translating() -> None:
@@ -61,6 +70,7 @@ void translating()
 {
     static constexpr snakehead::Function fn_{"translating", "str_tables.py", 23};
     SNK_FRAME(void);
+    SNK_ENTER();
     snakehead::dict<snakehead::Int, snakehead::Int> t = snakehead::str_maketrans("abc", "xyz");
     SNK_CHECK(24);
     // L25: print("aabbcc-d".translate(t))
@@ -143,6 +153,7 @@ void mapping()
 {
     static constexpr snakehead::Function fn_{"mapping", "str_tables.py", 44};
     SNK_FRAME(void);
+    SNK_ENTER();
     snakehead::dict<snakehead::str, snakehead::Int> d = snakehead::dict<snakehead::str, snakehead::Int>{{"a", 1},
                                                                                                         {"b", 22}};
     snakehead::print(snakehead::format(d["a"], "+", d["b"], "=",
@@ -172,6 +183,9 @@ void mapping()
 // L57: def lookups() -> None:
 void lookups()
 {
+    static constexpr snakehead::Function fn_{"lookups", "str_tables.py", 57};
+    SNK_FRAME(void);
+    SNK_ENTER();
     snakehead::stack<Point> point_obj;
     Point* p = snakehead::init(point_obj.make(), 3, 2.5, "q");
     snakehead::list<snakehead::Int> xs{10, 20, 30};
@@ -196,6 +210,7 @@ void percent()
 {
     static constexpr snakehead::Function fn_{"percent", "str_tables.py", 70};
     SNK_FRAME(void);
+    SNK_ENTER();
     snakehead::dict<snakehead::str, double> d = snakehead::dict<snakehead::str, double>{{"w", 2.5},
                                                                                         {"h", 10.0}};
     snakehead::print(snakehead::format(snakehead::to_str(d["w"]), " x ",
@@ -255,6 +270,7 @@ void percent()
     snakehead::Int width = 7;
     // L80: print("[%*s]" % (width, label(1)))
     snakehead::str __snk_arg2_80_10 = ::str_tables::label(1);
+    SNK_CHECK(80);
     // L80: "[%*s]" % (width, label(1)))
     snakehead::str tmp_11 = snakehead::format_str(__snk_arg2_80_10,
                                                   snakehead::format(snakehead::percent_spec("", "s", "", width, false, 0)));
@@ -271,6 +287,7 @@ void percent()
                                        std::get<2>(names)));
     // L85: print("%d:%s" % pair(4))
     std::pair<snakehead::Int, snakehead::str> __snk_arg0_85_10 = ::str_tables::pair(4);
+    SNK_CHECK(85);
     snakehead::str __snk_formatted_85_10 = snakehead::format(snakehead::format_int(std::get<0>(__snk_arg0_85_10), "d"),
                                                              ":", std::get<1>(__snk_arg0_85_10));
     snakehead::print(__snk_formatted_85_10);
@@ -279,6 +296,9 @@ void percent()
 std::pair<double, snakehead::Int> lambda_closure_95_16::operator()(std::pair<double,
                                                                    snakehead::Int> q)
 {
+    static constexpr snakehead::Function fn_{"<lambda>", "str_tables.py", 95};
+    SNK_FRAME(std::pair<double, snakehead::Int>);
+    SNK_ENTER();
     return {std::get<0>(q), std::get<1>(q)};
 }
 
@@ -286,6 +306,9 @@ void lambda_closure_95_16::trace_fields(snakehead::Tracer&) const {}
 
 snakehead::Int lambda_closure_97_25::operator()(std::pair<double, snakehead::Int> q)
 {
+    static constexpr snakehead::Function fn_{"<lambda>", "str_tables.py", 97};
+    SNK_FRAME(snakehead::Int);
+    SNK_ENTER();
     return -std::get<1>(q);
 }
 
@@ -293,6 +316,9 @@ void lambda_closure_97_25::trace_fields(snakehead::Tracer&) const {}
 
 double lambda_closure_100_23::operator()(std::pair<double, snakehead::Int> q)
 {
+    static constexpr snakehead::Function fn_{"<lambda>", "str_tables.py", 100};
+    SNK_FRAME(double);
+    SNK_ENTER();
     return std::get<0>(q) * snakehead::to_float(std::get<1>(q));
 }
 
@@ -303,6 +329,7 @@ void indexing()
 {
     static constexpr snakehead::Function fn_{"indexing", "str_tables.py", 88};
     SNK_FRAME(void);
+    SNK_ENTER();
     std::tuple<snakehead::Int, snakehead::str, double> t = std::tuple<snakehead::Int, snakehead::str, double>{1,
                                                                                                               "a",
                                                                                                               2.5};
@@ -361,6 +388,7 @@ void main()
 {
     static constexpr snakehead::Function fn_{"main", "str_tables.py", 106};
     SNK_FRAME(void);
+    SNK_ENTER();
     ::str_tables::translating();
     SNK_CHECK(107);
     ::str_tables::mapping();

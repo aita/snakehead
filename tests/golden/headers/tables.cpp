@@ -40,25 +40,38 @@ const snakehead::Descriptor Walker::descriptor{"Walker", nullptr, &Walker::gc_ty
 // L30: def __init__(self) -> None:
 void Walker::init_()
 {
+    static constexpr snakehead::Function fn_{"__init__", "tables.py", 30};
+    SNK_FRAME(void);
+    SNK_ENTER();
     at = ::tables::ORIGIN;
 }
 
 // L33: def where(self) -> str:
 snakehead::str Walker::where()
 {
+    static constexpr snakehead::Function fn_{"where", "tables.py", 33};
+    SNK_FRAME(snakehead::str);
+    SNK_ENTER();
     return snakehead::format(at.x, ",", at.y, " ", ::tables::NAMES[0], " ", ::tables::SCALE);
 }
 
 // L37: def area() -> int:
 snakehead::Int area()
 {
+    static constexpr snakehead::Function fn_{"area", "tables.py", 37};
+    SNK_FRAME(snakehead::Int);
+    SNK_ENTER();
     return std::get<0>(::tables::SIZES) * std::get<1>(::tables::SIZES) + ::tables::_hidden[0];
 }
 
 // L41: def counted() -> int:
 snakehead::Int counted()
 {
+    static constexpr snakehead::Function fn_{"counted", "tables.py", 41};
+    SNK_FRAME(snakehead::Int);
+    SNK_ENTER();
     ::lazy::__snk_init();
+    SNK_CHECK(42);
     ::lazy::calls.append(snakehead::len(::lazy::calls));
     return snakehead::len(::lazy::calls);
 }
@@ -68,6 +81,7 @@ void main()
 {
     static constexpr snakehead::Function fn_{"main", "tables.py", 47};
     SNK_FRAME(void);
+    SNK_ENTER();
     snakehead::stack<Walker> walker_obj;
     snakehead::print(::registry::EVENTS);
     ::registry::items.append(3);
@@ -75,20 +89,29 @@ void main()
     SNK_CHECK(50);
     snakehead::print(::registry::items, snakehead::len(::registry::items), ::registry::LEVELS);
     // L52: print(Walker().where(), HERO.name, Player("z").name, len(registry.REGISTRY))
-    snakehead::str where_1 = snakehead::init(walker_obj.make())->where();
+    Walker* walker_1 = snakehead::init(walker_obj.make());
+    SNK_CHECK(52);
+    snakehead::str where_1 = walker_1->where();
     SNK_CHECK(52);
     snakehead::str tmp_1 = ::registry::HERO->name;
-    snakehead::str tmp_2 = snakehead::init(snakehead::make<::registry::Player>(), "z")->name;
+    ::registry::Player* player_1 = snakehead::init(snakehead::make<::registry::Player>(), "z");
+    SNK_CHECK(52);
+    snakehead::str tmp_2 = player_1->name;
     snakehead::print(where_1, tmp_1, tmp_2, snakehead::len(::registry::REGISTRY));
     ::tables::NAMES.append("c");
     // L54: print(NAMES, LOOKUP, area(), START)
     snakehead::Int area_1 = ::tables::area();
     SNK_CHECK(54);
     snakehead::print(::tables::NAMES, ::tables::LOOKUP, area_1, ::tables::START);
-    snakehead::print(::rules::RULES, ::rules::rule_count());
+    // L55: print(RULES, rule_count())
+    snakehead::Int rule_count_1 = ::rules::rule_count();
+    SNK_CHECK(55);
+    snakehead::print(::rules::RULES, rule_count_1);
     // L56: print(counted(), counted())
     snakehead::Int counted_1 = ::tables::counted();
+    SNK_CHECK(56);
     snakehead::Int counted_2 = ::tables::counted();
+    SNK_CHECK(56);
     snakehead::print(counted_1, counted_2);
     snakehead::print(::registry::EVENTS);
 }
@@ -96,8 +119,13 @@ void main()
 // tables.py's top, which the initialisation runs.
 void __snk_top()
 {
+    static constexpr snakehead::Function fn_{"<module>", "tables.py", 1};
+    SNK_FRAME(void);
+    SNK_ENTER();
     ::registry::__snk_init();
+    SNK_CHECK(9);
     ::rules::__snk_init();
+    SNK_CHECK(11);
     ::tables::ORIGIN = Vec{1, 2};
     ::tables::NAMES = snakehead::shaded(snakehead::list<snakehead::str>{"a", "b"});
     ::tables::SIZES = std::pair<snakehead::Int, snakehead::Int>{3, 4};
@@ -108,7 +136,11 @@ void __snk_top()
     }
     ::tables::LOOKUP = snakehead::shaded(__snk_comp_24_9);
     ::tables::_hidden = snakehead::shaded(snakehead::list<snakehead::Int>{10});
-    ::tables::START = ::registry::log("tables");
+    // L26: START = log("tables")
+    snakehead::Int log_1 = ::registry::log("tables");
+    SNK_CHECK(26);
+    ::tables::START = log_1;
+    SNK_CHECK(26);
 }
 
 // The module's initialisation (tables.py's top): it runs once, at the first import of the module (again after one that raised).
@@ -135,6 +167,7 @@ void __snk_start()
 {
     SNK_LIB_FRAME(void);
     ::tables::__snk_init();
+    SNK_CHECK(47);
     ::tables::main();
     SNK_CHECK(47);
 }

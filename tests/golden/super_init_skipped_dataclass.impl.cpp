@@ -74,6 +74,9 @@ const snakehead::Descriptor Pair::descriptor{"Pair", nullptr, &Pair::gc_type, "_
 // L20: def __init__(self, ready: bool) -> None:
 void Maybe::init_(bool ready)
 {
+    static constexpr snakehead::Function fn_{"__init__", "super_init_skipped_dataclass.py", 20};
+    SNK_FRAME(void);
+    SNK_ENTER();
     snakehead::stamp_field(this->ready, this->fields_order_, 2) = ready;
     if (ready) {
         Pair::init_(1, "a");
@@ -99,6 +102,7 @@ snakehead::list<snakehead::str> names(Pair* p)
 {
     static constexpr snakehead::Function fn_{"names", "super_init_skipped_dataclass.py", 26};
     SNK_FRAME(snakehead::list<snakehead::str>);
+    SNK_ENTER();
     snakehead::list<snakehead::str> out_;
     // L28: for k, v in vars(p).items():
     //          out.append(k)
@@ -115,6 +119,7 @@ void main()
 {
     static constexpr snakehead::Function fn_{"main", "super_init_skipped_dataclass.py", 33};
     SNK_FRAME(void);
+    SNK_ENTER();
     snakehead::stack<Pair> pair_obj;
     snakehead::stack<Maybe> maybe_obj;
     Pair* p = snakehead::init(snakehead::make<Pair>(), 3, "c");
@@ -125,13 +130,16 @@ void main()
     SNK_CHECK(35);
     snakehead::print(__str___1, tmp_1, names_1);
     Pair* a = snakehead::init(snakehead::make<Maybe>(), true);
+    SNK_CHECK(36);
     Pair* b = snakehead::init(maybe_obj.make(), true);
+    SNK_CHECK(37);
     // L38: print(a, a == b, names(a))
     snakehead::str __str___2 = a->str_();
     snakehead::list<snakehead::str> names_2 = ::super_init_skipped_dataclass::names(a);
     SNK_CHECK(38);
     snakehead::print(__str___2, a->eq_(b), names_2);
     Pair* c = snakehead::init(snakehead::make<Maybe>(), false);
+    SNK_CHECK(39);
     // L40: print(hasattr(c, "x"), hasattr(c, "y"), names(c))
     bool tmp_2 = snakehead::field_is_set(c, &Pair::fields_set_, 0);
     bool tmp_3 = snakehead::field_is_set(c, &Pair::fields_set_, 1);
@@ -147,6 +155,7 @@ void main()
     SNK_CHECK(43);
     snakehead::print(__str___3, c->eq_(a), names_4);
     Pair* d = snakehead::init(snakehead::make<Maybe>(), false);
+    SNK_CHECK(44);
     snakehead::set_field(d, &Pair::y, &Pair::fields_set_, 1, &Pair::fields_order_,
                          1) = snakehead::shaded("z");
     // L46: print(names(d))

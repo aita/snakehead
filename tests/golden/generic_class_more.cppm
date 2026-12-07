@@ -10,6 +10,7 @@
 module;
 
 #include <utility>
+#include "snakehead/check.hpp"
 
 export module generic_class_more;
 
@@ -220,21 +221,34 @@ struct Holder : snakehead::Object {
     // L36: def apply[T](self, x: T) -> T:
     template <class T> T apply(T x)
     {
+        static constexpr snakehead::Function fn_{"apply", "generic_class_more.py", 36};
+        SNK_FRAME(T);
+        SNK_ENTER();
         snakehead::fn<T()> same = same_closure_37_8<T>{x};
-        return same();
+        // L39: return same()
+        T result_1 = same();
+        SNK_CHECK(39);
+        return result_1;
     }
 
     // L41: def maker[T](self, x: T) -> Callable[[], list[T]]:
     template <class T> snakehead::fn<snakehead::list<T>()> maker(T x)
     {
+        static constexpr snakehead::Function fn_{"maker", "generic_class_more.py", 41};
+        SNK_FRAME(snakehead::fn<snakehead::list<T>()>);
+        SNK_ENTER();
         return lambda_closure_42_15<T>{x};
     }
 
     // L44: def counted[T](self, xs: list[T]) -> int:
     template <class T> snakehead::Int counted(snakehead::list<T> xs)
     {
+        static constexpr snakehead::Function fn_{"counted", "generic_class_more.py", 44};
+        SNK_FRAME(snakehead::Int);
+        SNK_ENTER();
         snakehead::fn<void()> bump = bump_closure_45_8<T>{this, xs};
         bump();
+        SNK_CHECK(47);
         return n;
     }
 
@@ -287,6 +301,9 @@ struct Box : snakehead::Object {
     // L58: def pair_with[U](self, other: U) -> Callable[[], tuple[T, U]]:
     template <class U> snakehead::fn<std::pair<T, U>()> pair_with(U other)
     {
+        static constexpr snakehead::Function fn_{"pair_with", "generic_class_more.py", 58};
+        SNK_FRAME(snakehead::fn<std::pair<T, U>()>);
+        SNK_ENTER();
         snakehead::fn<std::pair<T, U>()> both = both_closure_59_8<T, U>{this, other};
         return both;
     }
@@ -297,12 +314,18 @@ struct Box : snakehead::Object {
 // L52: def __init__(self, item: T) -> None:
 template <class T> void Box<T>::init_(T item)
 {
+    static constexpr snakehead::Function fn_{"__init__", "generic_class_more.py", 52};
+    SNK_FRAME(void);
+    SNK_ENTER();
     this->item = snakehead::shaded(item);
 }
 
 // L55: def getter(self) -> Callable[[], T]:
 template <class T> snakehead::fn<T()> Box<T>::getter()
 {
+    static constexpr snakehead::Function fn_{"getter", "generic_class_more.py", 55};
+    SNK_FRAME(snakehead::fn<T()>);
+    SNK_ENTER();
     return lambda_closure_56_15<T>{this};
 }
 
@@ -322,26 +345,41 @@ template <class T> const snakehead::Descriptor Box<T>::descriptor{"Box", nullptr
 // L37: def same() -> T:
 template <class T> T same_closure_37_8<T>::operator()()
 {
+    static constexpr snakehead::Function fn_{"same", "generic_class_more.py", 37};
+    SNK_FRAME(T);
+    SNK_ENTER();
     return x;
 }
 // L42: lambda:
 template <class T> snakehead::list<T> lambda_closure_42_15<T>::operator()()
 {
+    static constexpr snakehead::Function fn_{"<lambda>", "generic_class_more.py", 42};
+    SNK_FRAME(snakehead::list<T>);
+    SNK_ENTER();
     return snakehead::list<T>{x, x};
 }
 // L45: def bump() -> None:
 template <class T> void bump_closure_45_8<T>::operator()()
 {
+    static constexpr snakehead::Function fn_{"bump", "generic_class_more.py", 45};
+    SNK_FRAME(void);
+    SNK_ENTER();
     self_->n += snakehead::len(xs);
 }
 // L56: lambda:
 template <class T> T lambda_closure_56_15<T>::operator()()
 {
+    static constexpr snakehead::Function fn_{"<lambda>", "generic_class_more.py", 56};
+    SNK_FRAME(T);
+    SNK_ENTER();
     return self_->item;
 }
 // L59: def both() -> tuple[T, U]:
 template <class T, class U> std::pair<T, U> both_closure_59_8<T, U>::operator()()
 {
+    static constexpr snakehead::Function fn_{"both", "generic_class_more.py", 59};
+    SNK_FRAME(std::pair<T, U>);
+    SNK_ENTER();
     return {self_->item, other};
 }
 

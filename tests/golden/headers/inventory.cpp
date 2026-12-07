@@ -27,6 +27,9 @@ const snakehead::Descriptor StockError::descriptor{"inventory.StockError",
 // L30: def __init__(self, kind: Kind, count: int) -> None:
 void Stock::init_(Kind kind, snakehead::Int count)
 {
+    static constexpr snakehead::Function fn_{"__init__", "inventory.py", 30};
+    SNK_FRAME(void);
+    SNK_ENTER();
     this->kind = kind;
     this->count = count;
 }
@@ -36,6 +39,7 @@ snakehead::Int Stock::take(snakehead::Int n)
 {
     static constexpr snakehead::Function fn_{"take", "inventory.py", 34};
     SNK_FRAME(snakehead::Int);
+    SNK_ENTER();
     if (n > count) {
         // L36: raise StockError()
         SNK_RAISE(snakehead::make<StockError>(), 36);
@@ -63,6 +67,11 @@ counts::counts(snakehead::list<Stock*> stocks) : stocks(stocks) {}
 // It is marked finished while it runs: an error leaves it so.
 bool counts::next(snakehead::Int& out)
 {
+    if (!snakehead::resume()) {
+        state = -1;
+        return false;
+    }
+    snakehead::activation depth_;
     const int __snk_resume = state;
     state = -1;
     switch (__snk_resume) {
@@ -139,6 +148,11 @@ void guarded::finally_1()
 // It is marked finished while it runs: an error leaves it so.
 bool guarded::next(snakehead::Int& out)
 {
+    if (!snakehead::resume()) {
+        state = -1;
+        return false;
+    }
+    snakehead::activation depth_;
     const int __snk_resume = state;
     state = -1;
     switch (__snk_resume) {
@@ -181,12 +195,18 @@ const snakehead::Descriptor guarded::descriptor{"guarded", nullptr, &guarded::gc
 // L60: def clamp(n: int) -> int:
 snakehead::Int clamp(snakehead::Int n)
 {
+    static constexpr snakehead::Function fn_{"clamp", "inventory.py", 60};
+    SNK_FRAME(snakehead::Int);
+    SNK_ENTER();
     return snakehead::min_of<snakehead::Int>(n, LIMIT);
 }
 
 // L16: def label(self) -> str:
 snakehead::str Kind_label(Kind self)
 {
+    static constexpr snakehead::Function fn_{"Kind_label", "inventory.py", 16};
+    SNK_FRAME(snakehead::str);
+    SNK_ENTER();
     return snakehead::str(enum_name_(self)).lower();
 }
 

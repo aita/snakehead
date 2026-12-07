@@ -25,6 +25,9 @@ namespace init_raises_midway {
 // L10: def __init__(self, why: str) -> None:
 void Refused::init_(snakehead::str why)
 {
+    static constexpr snakehead::Function fn_{"__init__", "init_raises_midway.py", 10};
+    SNK_FRAME(void);
+    SNK_ENTER();
     this->why = snakehead::shaded(why);
 }
 
@@ -48,6 +51,7 @@ void Part::init_(snakehead::str name, snakehead::Int size, snakehead::list<Part*
 {
     static constexpr snakehead::Function fn_{"__init__", "init_raises_midway.py", 16};
     SNK_FRAME(void);
+    SNK_ENTER();
     this->name = snakehead::shaded(name);
     this->size = 0;
     parts = snakehead::shaded(snakehead::list<snakehead::Int>());
@@ -65,9 +69,12 @@ snakehead::Int Part::check(snakehead::Int size)
 {
     static constexpr snakehead::Function fn_{"check", "init_raises_midway.py", 25};
     SNK_FRAME(snakehead::Int);
+    SNK_ENTER();
     if (size < 0) {
         // L27: raise Refused("negative " + self.name)
-        SNK_RAISE(snakehead::init(snakehead::make<Refused>(), "negative " + name), 27);
+        Refused* refused_1 = snakehead::init(snakehead::make<Refused>(), "negative " + name);
+        SNK_CHECK(27);
+        SNK_RAISE(refused_1, 27);
     }
     return size;
 }
@@ -91,6 +98,7 @@ void Strict::init_(snakehead::str name, snakehead::Int size, snakehead::list<Par
 {
     static constexpr snakehead::Function fn_{"__init__", "init_raises_midway.py", 32};
     SNK_FRAME(void);
+    SNK_ENTER();
     limit = 10;
     Part::init_(name, size, seen);
     SNK_CHECK(34);
@@ -102,9 +110,12 @@ snakehead::Int Strict::check(snakehead::Int size)
 {
     static constexpr snakehead::Function fn_{"check", "init_raises_midway.py", 37};
     SNK_FRAME(snakehead::Int);
+    SNK_ENTER();
     if (size > limit) {
         // L39: raise Refused("too big " + self.name)
-        SNK_RAISE(snakehead::init(snakehead::make<Refused>(), "too big " + name), 39);
+        Refused* refused_1 = snakehead::init(snakehead::make<Refused>(), "too big " + name);
+        SNK_CHECK(39);
+        SNK_RAISE(refused_1, 39);
     }
     return size * 2;
 }
@@ -126,10 +137,19 @@ const snakehead::Descriptor Strict::descriptor{"Strict", &Part::descriptor, &Str
 // L43: def build(name: str, size: int, seen: list[Part]) -> Part:
 Part* build(snakehead::str name, snakehead::Int size, snakehead::list<Part*> seen)
 {
+    static constexpr snakehead::Function fn_{"build", "init_raises_midway.py", 43};
+    SNK_FRAME(Part*);
+    SNK_ENTER();
     if (name.startswith("s")) {
-        return snakehead::init(snakehead::make<Strict>(), name, size, seen);
+        // L45: return Strict(name, size, seen)
+        Strict* strict_1 = snakehead::init(snakehead::make<Strict>(), name, size, seen);
+        SNK_CHECK(45);
+        return strict_1;
     }
-    return snakehead::init(snakehead::make<Part>(), name, size, seen);
+    // L46: return Part(name, size, seen)
+    Part* part_1 = snakehead::init(snakehead::make<Part>(), name, size, seen);
+    SNK_CHECK(46);
+    return part_1;
 }
 
 // L49: def main() -> None:
@@ -137,6 +157,7 @@ void main()
 {
     static constexpr snakehead::Function fn_{"main", "init_raises_midway.py", 49};
     SNK_FRAME(void);
+    SNK_ENTER();
     snakehead::list<Part*> seen;
     Part* p;
     for (auto [name, size] : snakehead::list<std::pair<snakehead::str,
@@ -151,7 +172,7 @@ void main()
             snakehead::except<Refused>([&](Refused* e) {
                 snakehead::print("refused", e->why);
             }));
-        snakehead::onward_if_raised();
+        SNK_PASS
     }
     for (Part* p_item_1 : seen) {
         p = p_item_1;
@@ -183,7 +204,7 @@ void main()
             snakehead::except<Refused>([&](Refused*) {
                 refused += 1;
             }));
-        snakehead::onward_if_raised();
+        SNK_PASS
         if (snakehead::Int(i) % 100 != 0) {
             seen.pop();
             SNK_CHECK(69);

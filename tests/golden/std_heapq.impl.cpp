@@ -24,6 +24,11 @@ sevens::sevens(snakehead::Int n) : n(n) {}
 // It is marked finished while it runs: an error leaves it so.
 bool sevens::next(snakehead::Int& out)
 {
+    if (!snakehead::resume()) {
+        state = -1;
+        return false;
+    }
+    snakehead::activation depth_;
     const int __snk_resume = state;
     state = -1;
     switch (__snk_resume) {
@@ -62,6 +67,7 @@ snakehead::list<snakehead::Int> drain(snakehead::list<snakehead::Int> h)
 {
     static constexpr snakehead::Function fn_{"drain", "std_heapq.py", 8};
     SNK_FRAME(snakehead::list<snakehead::Int>);
+    SNK_ENTER();
     snakehead::list<snakehead::Int> out_;
     while (snakehead::len(h) != 0) {
         // L11: out.append(heappop(h))
@@ -77,6 +83,7 @@ void main()
 {
     static constexpr snakehead::Function fn_{"main", "std_heapq.py", 15};
     SNK_FRAME(void);
+    SNK_ENTER();
     snakehead::list<snakehead::Int> h;
     for (snakehead::Int x : snakehead::list<snakehead::Int>{5, 3, 8, 1, 9, 2, 7}) {
         ::heapq::heappush<snakehead::Int>(h, x);

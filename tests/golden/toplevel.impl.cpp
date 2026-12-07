@@ -26,6 +26,9 @@ namespace toplevel {
 // L36: def main() -> None:
 void main()
 {
+    static constexpr snakehead::Function fn_{"main", "toplevel.py", 36};
+    SNK_FRAME(void);
+    SNK_ENTER();
     snakehead::print(::toplevel::TOTAL, ::toplevel::NAMES, ::toplevel::A, ::toplevel::B,
                      ::toplevel::C, ::toplevel::D, ::toplevel::WORDS, ::toplevel::k,
                      ::toplevel::MODE, ::toplevel::VAL,
@@ -41,10 +44,15 @@ void __snk_top()
 {
     static constexpr snakehead::Function fn_{"<module>", "toplevel.py", 1};
     SNK_FRAME(void);
+    SNK_ENTER();
     ::counts::__snk_init();
+    SNK_CHECK(4);
     ::guarded::__snk_init();
+    SNK_CHECK(5);
     ::stage::__snk_init();
+    SNK_CHECK(6);
     ::stage::lights::__snk_init();
+    SNK_CHECK(6);
     snakehead::print("top starts");
     ::toplevel::TOTAL = 0;
     for (std::int64_t i_i_1 = 0; i_i_1 < 4; i_i_1++) {
@@ -98,6 +106,7 @@ void __snk_top()
     }
     snakehead::print("guard");
     ::toplevel::main();
+    SNK_CHECK(45);
 }
 
 // The module's initialisation (toplevel.py's top): it runs once, at the first import of the module (again after one that raised).

@@ -5,6 +5,10 @@
 // does not read like the Python.
 //
 // A package whose __init__.py runs before its submodules (import stage.lights).
+module;
+
+#include "snakehead/check.hpp"
+
 export module stage;
 
 import snakehead;

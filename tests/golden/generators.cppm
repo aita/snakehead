@@ -272,6 +272,7 @@ struct scoped final : snakehead::Generator<snakehead::Int, snakehead::NoneType, 
     std::int64_t i = 0;
     Scope* sc = nullptr;
     snakehead::Int v;
+    Scope* scope_1 = nullptr;
 
     explicit scoped(snakehead::Int n);
 

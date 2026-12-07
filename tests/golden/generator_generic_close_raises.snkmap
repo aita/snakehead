@@ -6,15 +6,15 @@ file generator_generic_close_raises.cppm generator_generic_close_raises.py
 74 15 yield x
 90 17 print("fragile finally")
 92 18 raise Oops()
-106 13 try:
+111 13 try:
 file generator_generic_close_raises.impl.cpp generator_generic_close_raises.py
 34 21 def main() -> None:
-39 22 for n in fragile(3):
-44 23 print(n)
-45 24 break
-52 22 for n in fragile(3):
-54 25 for s in fragile("a"):
-59 26 print(s)
-60 27 break
-67 25 for s in fragile("a"):
-68 28 print("went on")
+40 22 for n in fragile(3):
+45 23 print(n)
+46 24 break
+53 22 for n in fragile(3):
+55 25 for s in fragile("a"):
+60 26 print(s)
+61 27 break
+68 25 for s in fragile("a"):
+69 28 print("went on")

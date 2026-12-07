@@ -45,6 +45,9 @@ const snakehead::Descriptor Unit::descriptor{"Unit", nullptr, &Unit::gc_type, "_
 // L16: def score(u: Unit) -> int:
 snakehead::Int score(Unit* u)
 {
+    static constexpr snakehead::Function fn_{"score", "sequences.py", 16};
+    SNK_FRAME(snakehead::Int);
+    SNK_ENTER();
     snakehead::print("score", u->name);
     return u->hp * 2;
 }
@@ -52,11 +55,17 @@ snakehead::Int score(Unit* u)
 // L21: def by_len(s: str) -> int:
 snakehead::Int by_len(snakehead::str s)
 {
+    static constexpr snakehead::Function fn_{"by_len", "sequences.py", 21};
+    SNK_FRAME(snakehead::Int);
+    SNK_ENTER();
     return snakehead::len(s);
 }
 
 snakehead::Int lambda_closure_48_19::operator()(snakehead::str __snk_key)
 {
+    static constexpr snakehead::Function fn_{"<lambda>", "sequences.py", 48};
+    SNK_FRAME(snakehead::Int);
+    SNK_ENTER();
     return snakehead::len(__snk_key);
 }
 
@@ -64,6 +73,9 @@ void lambda_closure_48_19::trace_fields(snakehead::Tracer&) const {}
 
 snakehead::str lambda_closure_50_19::operator()(snakehead::str w)
 {
+    static constexpr snakehead::Function fn_{"<lambda>", "sequences.py", 50};
+    SNK_FRAME(snakehead::str);
+    SNK_ENTER();
     return w[-1];
 }
 
@@ -71,6 +83,9 @@ void lambda_closure_50_19::trace_fields(snakehead::Tracer&) const {}
 
 std::pair<snakehead::Int, snakehead::str> lambda_closure_52_69::operator()(snakehead::str w)
 {
+    static constexpr snakehead::Function fn_{"<lambda>", "sequences.py", 52};
+    SNK_FRAME(std::pair<snakehead::Int, snakehead::str>);
+    SNK_ENTER();
     return {snakehead::len(w), w};
 }
 
@@ -78,6 +93,9 @@ void lambda_closure_52_69::trace_fields(snakehead::Tracer&) const {}
 
 snakehead::Int lambda_closure_54_45::operator()(Unit* u)
 {
+    static constexpr snakehead::Function fn_{"<lambda>", "sequences.py", 54};
+    SNK_FRAME(snakehead::Int);
+    SNK_ENTER();
     return u->hp;
 }
 
@@ -85,6 +103,9 @@ void lambda_closure_54_45::trace_fields(snakehead::Tracer&) const {}
 
 double lambda_closure_55_45::operator()(Unit* u)
 {
+    static constexpr snakehead::Function fn_{"<lambda>", "sequences.py", 55};
+    SNK_FRAME(double);
+    SNK_ENTER();
     return u->speed;
 }
 
@@ -92,6 +113,9 @@ void lambda_closure_55_45::trace_fields(snakehead::Tracer&) const {}
 
 double lambda_closure_56_53::operator()(Unit* u)
 {
+    static constexpr snakehead::Function fn_{"<lambda>", "sequences.py", 56};
+    SNK_FRAME(double);
+    SNK_ENTER();
     return u->speed;
 }
 
@@ -99,6 +123,9 @@ void lambda_closure_56_53::trace_fields(snakehead::Tracer&) const {}
 
 snakehead::Int lambda_closure_57_25::operator()(Unit* u)
 {
+    static constexpr snakehead::Function fn_{"<lambda>", "sequences.py", 57};
+    SNK_FRAME(snakehead::Int);
+    SNK_ENTER();
     return u->hp;
 }
 
@@ -106,6 +133,9 @@ void lambda_closure_57_25::trace_fields(snakehead::Tracer&) const {}
 
 snakehead::Int lambda_closure_57_62::operator()(Unit* u)
 {
+    static constexpr snakehead::Function fn_{"<lambda>", "sequences.py", 57};
+    SNK_FRAME(snakehead::Int);
+    SNK_ENTER();
     return u->hp;
 }
 
@@ -113,6 +143,9 @@ void lambda_closure_57_62::trace_fields(snakehead::Tracer&) const {}
 
 snakehead::Int lambda_closure_60_26::operator()(Unit* u)
 {
+    static constexpr snakehead::Function fn_{"<lambda>", "sequences.py", 60};
+    SNK_FRAME(snakehead::Int);
+    SNK_ENTER();
     return u->hp;
 }
 
@@ -120,6 +153,9 @@ void lambda_closure_60_26::trace_fields(snakehead::Tracer&) const {}
 
 snakehead::Int lambda_closure_62_76::operator()(snakehead::str __snk_key)
 {
+    static constexpr snakehead::Function fn_{"<lambda>", "sequences.py", 62};
+    SNK_FRAME(snakehead::Int);
+    SNK_ENTER();
     return snakehead::len(__snk_key);
 }
 
@@ -127,6 +163,9 @@ void lambda_closure_62_76::trace_fields(snakehead::Tracer&) const {}
 
 snakehead::Int lambda_closure_62_107::operator()(snakehead::str __snk_key)
 {
+    static constexpr snakehead::Function fn_{"<lambda>", "sequences.py", 62};
+    SNK_FRAME(snakehead::Int);
+    SNK_ENTER();
     return snakehead::len(__snk_key);
 }
 
@@ -134,6 +173,9 @@ void lambda_closure_62_107::trace_fields(snakehead::Tracer&) const {}
 
 snakehead::Int lambda_closure_63_27::operator()(snakehead::Int x)
 {
+    static constexpr snakehead::Function fn_{"<lambda>", "sequences.py", 63};
+    SNK_FRAME(snakehead::Int);
+    SNK_ENTER();
     return -x;
 }
 
@@ -141,6 +183,9 @@ void lambda_closure_63_27::trace_fields(snakehead::Tracer&) const {}
 
 double lambda_closure_63_60::operator()(double v)
 {
+    static constexpr snakehead::Function fn_{"<lambda>", "sequences.py", 63};
+    SNK_FRAME(double);
+    SNK_ENTER();
     return v * v;
 }
 
@@ -148,6 +193,9 @@ void lambda_closure_63_60::trace_fields(snakehead::Tracer&) const {}
 
 snakehead::Int lambda_closure_74_16::operator()(snakehead::Int z)
 {
+    static constexpr snakehead::Function fn_{"<lambda>", "sequences.py", 74};
+    SNK_FRAME(snakehead::Int);
+    SNK_ENTER();
     return snakehead::len(zs);
 }
 
@@ -161,6 +209,7 @@ void main()
 {
     static constexpr snakehead::Function fn_{"main", "sequences.py", 25};
     SNK_FRAME(void);
+    SNK_ENTER();
     snakehead::list<snakehead::Int> xs{0, 1, 2, 3, 4, 5, 6, 7, 8, 9};
     // L27: print(xs[::2], xs[1::3], xs[::-1], xs[8:2:-2], xs[-3::-1], xs[:-3:-1], xs[100:0:-3])
     snakehead::list<snakehead::Int> tmp_1 = xs.slice(nullptr, nullptr, 2);

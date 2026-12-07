@@ -5,6 +5,10 @@
 // does not read like the Python.
 //
 // What flaky.py's top has tried (tests/modules/initorder).
+module;
+
+#include "snakehead/check.hpp"
+
 module state_;
 
 import snakehead;
@@ -26,6 +30,9 @@ const snakehead::Descriptor Flaky::descriptor{"state.Flaky", &snakehead::Excepti
 // state.py's top, which the initialisation runs.
 void __snk_top()
 {
+    static constexpr snakehead::Function fn_{"<module>", "state.py", 1};
+    SNK_FRAME(void);
+    SNK_ENTER();
     ::state_::TRIES = snakehead::shaded(snakehead::list<snakehead::Int>());
 }
 

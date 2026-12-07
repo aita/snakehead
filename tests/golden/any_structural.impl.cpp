@@ -22,6 +22,9 @@ namespace any_structural {
 // L10: def __init__(self, name: str) -> None:
 void Shape::init_(snakehead::str name)
 {
+    static constexpr snakehead::Function fn_{"__init__", "any_structural.py", 10};
+    SNK_FRAME(void);
+    SNK_ENTER();
     this->name = snakehead::shaded(name);
 }
 
@@ -40,7 +43,11 @@ const snakehead::Descriptor Shape::descriptor{"Shape", nullptr, &Shape::gc_type,
 // L15: def __init__(self, name: str, sides: int) -> None:
 void Polygon::init_(snakehead::str name, snakehead::Int sides)
 {
+    static constexpr snakehead::Function fn_{"__init__", "any_structural.py", 15};
+    SNK_FRAME(void);
+    SNK_ENTER();
     Shape::init_(name);
+    SNK_CHECK(16);
     this->sides = sides;
 }
 
@@ -62,7 +69,11 @@ const snakehead::Descriptor Polygon::descriptor{"Polygon", &Shape::descriptor, &
 // L21: def __init__(self) -> None:
 void Square::init_()
 {
+    static constexpr snakehead::Function fn_{"__init__", "any_structural.py", 21};
+    SNK_FRAME(void);
+    SNK_ENTER();
     Polygon::init_("square", 4);
+    SNK_CHECK(22);
 }
 
 void Square::trace_fields(snakehead::Tracer& t) const
@@ -178,6 +189,7 @@ snakehead::str classify(snakehead::Any v)
 {
     static constexpr snakehead::Function fn_{"classify", "any_structural.py", 49};
     SNK_FRAME(snakehead::str);
+    SNK_ENTER();
     if (snakehead::any_is_object<Square>(v)) {
         // L52: return f"Square({v.sides})"
         Square* tmp_1 = snakehead::unbox_object<Square>(v);
@@ -246,6 +258,7 @@ snakehead::str shape_name(snakehead::Any v)
 {
     static constexpr snakehead::Function fn_{"shape_name", "any_structural.py", 70};
     SNK_FRAME(snakehead::str);
+    SNK_ENTER();
     if (snakehead::any_is_object<Shape>(v)) {
         // L72: return type(v).__name__ + " " + v.name
         Shape* tmp_1 = snakehead::unbox_object<Shape>(v);
@@ -263,6 +276,7 @@ snakehead::Any parse(snakehead::str text, bool as_int)
 {
     static constexpr snakehead::Function fn_{"parse", "any_structural.py", 80};
     SNK_FRAME(snakehead::Any);
+    SNK_ENTER();
     if (as_int) {
         // L82: return int(text)
         snakehead::Int tmp_1 = snakehead::parse_int(text);
@@ -275,6 +289,9 @@ snakehead::Any parse(snakehead::str text, bool as_int)
 // L86: def mode_of(m: Mode) -> Any:
 snakehead::Any mode_of(snakehead::str m)
 {
+    static constexpr snakehead::Function fn_{"mode_of", "any_structural.py", 86};
+    SNK_FRAME(snakehead::Any);
+    SNK_ENTER();
     return snakehead::box(m);
 }
 
@@ -283,11 +300,20 @@ void main()
 {
     static constexpr snakehead::Function fn_{"main", "any_structural.py", 90};
     SNK_FRAME(void);
+    SNK_ENTER();
     snakehead::stack<Release> release_obj;
     snakehead::stack<Release> release_obj_1;
-    snakehead::list<snakehead::Any> things{snakehead::box(snakehead::init(snakehead::make<Square>())),
-                                           snakehead::box(snakehead::init(snakehead::make<Polygon>(), "tri", 3)),
-                                           snakehead::box(snakehead::init(snakehead::make<Shape>(), "dot")),
+    // L91: things: list[Any] = [Square(), Polygon("tri", 3), Shape("dot"), Version(1, 2), Release(2, 0, ["x"], "big"),
+    //                           Span("s", [1, 2, 3]), Oops(), "text", 4]
+    Square* square_1 = snakehead::init(snakehead::make<Square>());
+    SNK_CHECK(91);
+    snakehead::Any tmp_1 = snakehead::box(square_1);
+    Polygon* polygon_1 = snakehead::init(snakehead::make<Polygon>(), "tri", 3);
+    SNK_CHECK(91);
+    snakehead::Any tmp_2 = snakehead::box(polygon_1);
+    Shape* shape_1 = snakehead::init(snakehead::make<Shape>(), "dot");
+    SNK_CHECK(91);
+    snakehead::list<snakehead::Any> things{tmp_1, tmp_2, snakehead::box(shape_1),
                                            snakehead::box(snakehead::init(snakehead::make<Version>(), 1, 2, snakehead::list<snakehead::str>())),
                                            snakehead::box(snakehead::init(snakehead::make<Release>(), 2, 0, snakehead::list<snakehead::str>{"x"}, "big")),
                                            snakehead::box(snakehead::init(snakehead::make<Span>(), "s", snakehead::list<snakehead::Int>{1, 2, 3})),
@@ -312,9 +338,9 @@ void main()
     snakehead::Any first = things[0];
     if (snakehead::any_is_object<Polygon>(first)) {
         // L100: print("a polygon of", first.sides)
-        Polygon* tmp_1 = snakehead::unbox_object<Polygon>(first);
+        Polygon* tmp_3 = snakehead::unbox_object<Polygon>(first);
         SNK_CHECK(100);
-        snakehead::print("a polygon of", tmp_1->sides);
+        snakehead::print("a polygon of", tmp_3->sides);
         keep = first;
     }
     // L102: print(classify(keep))
@@ -325,23 +351,24 @@ void main()
                                                       snakehead::list<snakehead::str>(), ""));
     if (snakehead::any_is_object<Version>(v)) {
         // L106: print(v.major, v.tags, v == Release(3, 1))
-        Version* tmp_2 = snakehead::unbox_object<Version>(v);
-        SNK_CHECK(106);
-        snakehead::Int tmp_3 = tmp_2->major;
         Version* tmp_4 = snakehead::unbox_object<Version>(v);
         SNK_CHECK(106);
-        snakehead::list<snakehead::str> tmp_5 = tmp_4->tags;
+        snakehead::Int tmp_5 = tmp_4->major;
         Version* tmp_6 = snakehead::unbox_object<Version>(v);
         SNK_CHECK(106);
-        snakehead::print(tmp_3, tmp_5,
-                         tmp_6->eq_(snakehead::init(release_obj_1.make(), 3, 1, snakehead::list<snakehead::str>(), "")));
+        snakehead::list<snakehead::str> tmp_7 = tmp_6->tags;
+        Version* tmp_8 = snakehead::unbox_object<Version>(v);
+        SNK_CHECK(106);
+        snakehead::print(tmp_5, tmp_7,
+                         tmp_8->eq_(snakehead::init(release_obj_1.make(), 3, 1, snakehead::list<snakehead::str>(), "")));
     }
     snakehead::Any m = ::any_structural::mode_of("w");
+    SNK_CHECK(108);
     if (snakehead::any_is_str(m)) {
         // L110: print("mode", m)
-        snakehead::str tmp_7 = snakehead::unbox_str(m);
+        snakehead::str tmp_9 = snakehead::unbox_str(m);
         SNK_CHECK(110);
-        snakehead::print("mode", tmp_7);
+        snakehead::print("mode", tmp_9);
     }
     // L112: n = parse("41", True)
     snakehead::Any parse_1 = ::any_structural::parse("41", true);

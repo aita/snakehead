@@ -3,7 +3,7 @@ module cyclepkg.units (cyclepkg/units.py)
 imports cyclepkg cyclepkg.world
 class Unit: heap
   field name: str
-  def __init__(name: str) -> None: realtime; escapes name
-  def place(w: World) -> None: not realtime; escapes self
-def $init() -> None: realtime
-cpp-interface 7bf6b74b8d4c5c802ba959538b733f19
+  def __init__(name: str) -> None: may raise RecursionError; realtime; escapes name
+  def place(w: World) -> None: may raise RecursionError; not realtime; escapes self
+def $init() -> None: may raise RecursionError; realtime
+cpp-interface dcd391b99207a61c9b12cda3e0e9805a

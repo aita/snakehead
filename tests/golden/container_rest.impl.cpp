@@ -83,6 +83,7 @@ snakehead::Int middle(snakehead::Int n)
 {
     static constexpr snakehead::Function fn_{"middle", "container_rest.py", 45};
     SNK_FRAME(snakehead::Int);
+    SNK_ENTER();
     snakehead::print("middle", n);
     if (n < 0) {
         // L48: raise Oops()
@@ -94,6 +95,9 @@ snakehead::Int middle(snakehead::Int n)
 // L52: def count(n: int) -> int:
 snakehead::Int count(snakehead::Int n)
 {
+    static constexpr snakehead::Function fn_{"count", "container_rest.py", 52};
+    SNK_FRAME(snakehead::Int);
+    SNK_ENTER();
     snakehead::print("count", n);
     return n;
 }
@@ -101,6 +105,9 @@ snakehead::Int count(snakehead::Int n)
 // L57: def equality() -> None:
 void equality()
 {
+    static constexpr snakehead::Function fn_{"equality", "container_rest.py", 57};
+    SNK_FRAME(void);
+    SNK_ENTER();
     snakehead::list<snakehead::Int> a{1, 2, 3};
     snakehead::list<snakehead::Int> b{1, 2, 3};
     snakehead::print(snakehead::py_eq(a, b), !snakehead::py_eq(a, b),
@@ -125,6 +132,9 @@ void equality()
 // L71: def keys() -> None:
 void keys()
 {
+    static constexpr snakehead::Function fn_{"keys", "container_rest.py", 71};
+    SNK_FRAME(void);
+    SNK_ENTER();
     snakehead::dict<std::pair<std::pair<snakehead::Int, snakehead::Int>, snakehead::str>, snakehead::Int> grid;
     grid.set(std::pair<std::pair<snakehead::Int, snakehead::Int>,
              snakehead::str>{std::pair<snakehead::Int, snakehead::Int>{1, 2}, "a"}, 5);
@@ -163,6 +173,9 @@ void keys()
 // L88: def fixed() -> None:
 void fixed()
 {
+    static constexpr snakehead::Function fn_{"fixed", "container_rest.py", 88};
+    SNK_FRAME(void);
+    SNK_ENTER();
     snakehead::dict<std::int16_t, snakehead::str> small = snakehead::dict<std::int16_t, snakehead::str>{{static_cast<std::int16_t>(-3), "minus three"},
                                                                                                         {static_cast<std::int16_t>(7), "seven"}};
     snakehead::print(small[static_cast<std::int16_t>(-3)],
@@ -190,6 +203,7 @@ void no_key()
 {
     static constexpr snakehead::Function fn_{"no_key", "container_rest.py", 100};
     SNK_FRAME(void);
+    SNK_ENTER();
     snakehead::list<snakehead::Int> xs{3, 1, 2};
     xs.sort(false);
     // L103: print(xs, sorted([5, 4], key=None, reverse=True), min(xs, key=None), max([1, 9], key=None))
@@ -205,11 +219,17 @@ void no_key()
 // L106: def empty() -> None:
 void empty()
 {
+    static constexpr snakehead::Function fn_{"empty", "container_rest.py", 106};
+    SNK_FRAME(void);
+    SNK_ENTER();
     snakehead::print(false, true, 0, 0, 0, 0, false, true);
 }
 
 snakehead::Int lambda_closure_121_56::operator()(snakehead::str __snk_key)
 {
+    static constexpr snakehead::Function fn_{"<lambda>", "container_rest.py", 121};
+    SNK_FRAME(snakehead::Int);
+    SNK_ENTER();
     return snakehead::len(__snk_key);
 }
 
@@ -220,6 +240,7 @@ void chains()
 {
     static constexpr snakehead::Function fn_{"chains", "container_rest.py", 110};
     SNK_FRAME(void);
+    SNK_ENTER();
     snakehead::Int n = 2;
     // L112: print(0 < len([c for c in "abc"]) <= 3, 0 < n < len([c for c in "ab"]))
     bool chain_1 = false;
@@ -243,95 +264,128 @@ void chains()
     }
     snakehead::print(chain_1, chain_2);
     // L113: print(5 < count(1) < count(2), 0 < count(3) < count(4) < count(1) < count(9))
-    snakehead::Int tmp_2 = ::container_rest::count(1);
-    bool tmp_3 = 5 < tmp_2 && tmp_2 < ::container_rest::count(2);
     bool chain_3 = false;
-    snakehead::Int tmp_4 = ::container_rest::count(3);
-    chain_3 = 0 < tmp_4;
+    snakehead::Int count_1 = ::container_rest::count(1);
+    SNK_CHECK(113);
+    snakehead::Int tmp_2 = count_1;
+    chain_3 = 5 < tmp_2;
     if (chain_3) {
-        snakehead::Int tmp_5 = ::container_rest::count(4);
-        chain_3 = tmp_4 < tmp_5;
-        if (chain_3) {
-            snakehead::Int tmp_6 = ::container_rest::count(1);
-            chain_3 = tmp_5 < tmp_6;
-            if (chain_3) {
-                chain_3 = tmp_6 < ::container_rest::count(9);
-            }
-        }
+        snakehead::Int count_2 = ::container_rest::count(2);
+        SNK_CHECK(113);
+        chain_3 = tmp_2 < count_2;
     }
-    snakehead::print(tmp_3, chain_3);
-    // L114: print(5 < count(1) < count(2) < count(3), 0 < count(1) < count(2) < count(3) < count(0))
     bool chain_4 = false;
-    snakehead::Int tmp_7 = ::container_rest::count(1);
-    chain_4 = 5 < tmp_7;
+    snakehead::Int count_3 = ::container_rest::count(3);
+    SNK_CHECK(113);
+    snakehead::Int tmp_3 = count_3;
+    chain_4 = 0 < tmp_3;
     if (chain_4) {
-        snakehead::Int tmp_8 = ::container_rest::count(2);
-        chain_4 = tmp_7 < tmp_8;
+        snakehead::Int count_4 = ::container_rest::count(4);
+        SNK_CHECK(113);
+        snakehead::Int tmp_4 = count_4;
+        chain_4 = tmp_3 < tmp_4;
         if (chain_4) {
-            chain_4 = tmp_8 < ::container_rest::count(3);
-        }
-    }
-    bool chain_5 = false;
-    snakehead::Int tmp_9 = ::container_rest::count(1);
-    chain_5 = 0 < tmp_9;
-    if (chain_5) {
-        snakehead::Int tmp_10 = ::container_rest::count(2);
-        chain_5 = tmp_9 < tmp_10;
-        if (chain_5) {
-            snakehead::Int tmp_11 = ::container_rest::count(3);
-            chain_5 = tmp_10 < tmp_11;
-            if (chain_5) {
-                chain_5 = tmp_11 < ::container_rest::count(0);
+            snakehead::Int count_5 = ::container_rest::count(1);
+            SNK_CHECK(113);
+            snakehead::Int tmp_5 = count_5;
+            chain_4 = tmp_4 < tmp_5;
+            if (chain_4) {
+                snakehead::Int count_6 = ::container_rest::count(9);
+                SNK_CHECK(113);
+                chain_4 = tmp_5 < count_6;
             }
         }
     }
-    snakehead::print(chain_4, chain_5);
+    snakehead::print(chain_3, chain_4);
+    // L114: print(5 < count(1) < count(2) < count(3), 0 < count(1) < count(2) < count(3) < count(0))
+    bool chain_5 = false;
+    snakehead::Int count_7 = ::container_rest::count(1);
+    SNK_CHECK(114);
+    snakehead::Int tmp_6 = count_7;
+    chain_5 = 5 < tmp_6;
+    if (chain_5) {
+        snakehead::Int count_8 = ::container_rest::count(2);
+        SNK_CHECK(114);
+        snakehead::Int tmp_7 = count_8;
+        chain_5 = tmp_6 < tmp_7;
+        if (chain_5) {
+            snakehead::Int count_9 = ::container_rest::count(3);
+            SNK_CHECK(114);
+            chain_5 = tmp_7 < count_9;
+        }
+    }
+    bool chain_6 = false;
+    snakehead::Int count_10 = ::container_rest::count(1);
+    SNK_CHECK(114);
+    snakehead::Int tmp_8 = count_10;
+    chain_6 = 0 < tmp_8;
+    if (chain_6) {
+        snakehead::Int count_11 = ::container_rest::count(2);
+        SNK_CHECK(114);
+        snakehead::Int tmp_9 = count_11;
+        chain_6 = tmp_8 < tmp_9;
+        if (chain_6) {
+            snakehead::Int count_12 = ::container_rest::count(3);
+            SNK_CHECK(114);
+            snakehead::Int tmp_10 = count_12;
+            chain_6 = tmp_9 < tmp_10;
+            if (chain_6) {
+                snakehead::Int count_13 = ::container_rest::count(0);
+                SNK_CHECK(114);
+                chain_6 = tmp_10 < count_13;
+            }
+        }
+    }
+    snakehead::print(chain_5, chain_6);
     for (snakehead::Int k : snakehead::list<snakehead::Int>{2, -1, 5}) {
         snakehead::try_(
             [&] {
                 SNK_FRAME(void);
                 // L117: print(1 < middle(k) < 3, 9 < k < middle(k))
-                bool chain_6 = false;
+                bool chain_7 = false;
                 snakehead::Int middle_1 = ::container_rest::middle(k);
                 SNK_CHECK(117);
-                snakehead::Int tmp_12 = middle_1;
-                chain_6 = 1 < tmp_12;
-                if (chain_6) {
-                    chain_6 = tmp_12 < 3;
-                }
-                bool chain_7 = false;
-                chain_7 = 9 < k;
+                snakehead::Int tmp_11 = middle_1;
+                chain_7 = 1 < tmp_11;
                 if (chain_7) {
+                    chain_7 = tmp_11 < 3;
+                }
+                bool chain_8 = false;
+                chain_8 = 9 < k;
+                if (chain_8) {
                     snakehead::Int middle_2 = ::container_rest::middle(k);
                     SNK_CHECK(117);
-                    chain_7 = k < middle_2;
+                    chain_8 = k < middle_2;
                 }
-                snakehead::print(chain_6, chain_7);
+                snakehead::print(chain_7, chain_8);
             },
             snakehead::except<Oops>([&](Oops*) {
                 snakehead::print("oops", k);
             }));
-        snakehead::onward_if_raised();
+        SNK_PASS
     }
     snakehead::list<snakehead::str> words{"a", "bb"};
     // L121: print("a" < words[0] + "b" <= "ab" < max(words, key=len))
-    bool chain_8 = false;
-    snakehead::str tmp_13 = words[0] + "b";
-    chain_8 = "a" < tmp_13;
-    if (chain_8) {
-        chain_8 = tmp_13 <= "ab";
-        if (chain_8) {
-            snakehead::str tmp_14 = snakehead::list_max_by(words, lambda_closure_121_56{});
+    bool chain_9 = false;
+    snakehead::str tmp_12 = words[0] + "b";
+    chain_9 = "a" < tmp_12;
+    if (chain_9) {
+        chain_9 = tmp_12 <= "ab";
+        if (chain_9) {
+            snakehead::str tmp_13 = snakehead::list_max_by(words, lambda_closure_121_56{});
             SNK_CHECK(121);
-            chain_8 = "ab" < tmp_14;
+            chain_9 = "ab" < tmp_13;
         }
     }
-    snakehead::print(chain_8);
+    snakehead::print(chain_9);
 }
 
 // L124: def flags() -> None:
 void flags()
 {
+    static constexpr snakehead::Function fn_{"flags", "container_rest.py", 124};
+    SNK_FRAME(void);
+    SNK_ENTER();
     Color v = Color::BLUE | Color::RED;
     // L126: print(len(v), len(Color(0)), len(Color.PURPLE), len(Color.GREEN))
     snakehead::Int tmp_1 = enum_bit_count_(v);
@@ -371,6 +425,7 @@ void main()
 {
     static constexpr snakehead::Function fn_{"main", "container_rest.py", 134};
     SNK_FRAME(void);
+    SNK_ENTER();
     ::container_rest::equality();
     SNK_CHECK(135);
     ::container_rest::keys();
@@ -380,6 +435,7 @@ void main()
     ::container_rest::no_key();
     SNK_CHECK(138);
     ::container_rest::empty();
+    SNK_CHECK(139);
     ::container_rest::chains();
     SNK_CHECK(140);
     ::container_rest::flags();

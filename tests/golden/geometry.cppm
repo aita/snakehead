@@ -5,6 +5,10 @@
 // does not read like the Python.
 //
 // The geometry package: re-exports Vec from its submodule.
+module;
+
+#include "snakehead/check.hpp"
+
 export module geometry;
 
 import snakehead;

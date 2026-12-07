@@ -12,6 +12,7 @@ module;
 #include <type_traits>
 #include <utility>
 #include <variant>
+#include "snakehead/check.hpp"
 
 module int_to_float;
 
@@ -42,6 +43,9 @@ const snakehead::Descriptor Body::descriptor{"Body", nullptr, &Body::gc_type, "_
 // L12: def __init__(self, x: float, y: float = 0) -> None:
 void Mover::init_(double x, double y)
 {
+    static constexpr snakehead::Function fn_{"__init__", "int_to_float.py", 12};
+    SNK_FRAME(void);
+    SNK_ENTER();
     this->x = x;
     this->y = y;
     vx = 0.0;
@@ -50,6 +54,9 @@ void Mover::init_(double x, double y)
 // L17: def step(self, dt: float) -> None:
 void Mover::step(double dt)
 {
+    static constexpr snakehead::Function fn_{"step", "int_to_float.py", 17};
+    SNK_FRAME(void);
+    SNK_ENTER();
     x += vx * dt;
     vx = 2.0;
 }
@@ -71,12 +78,18 @@ const snakehead::Descriptor Mover::descriptor{"Mover", nullptr, &Mover::gc_type,
 // L22: def scale(v: float, k: float = 2) -> float:
 double scale(double v, double k)
 {
+    static constexpr snakehead::Function fn_{"scale", "int_to_float.py", 22};
+    SNK_FRAME(double);
+    SNK_ENTER();
     return v * k;
 }
 
 // L26: def half(n: int) -> float:
 double half(snakehead::Int n)
 {
+    static constexpr snakehead::Function fn_{"half", "int_to_float.py", 26};
+    SNK_FRAME(double);
+    SNK_ENTER();
     if (n == 0) {
         return 0.0;
     }
@@ -86,6 +99,9 @@ double half(snakehead::Int n)
 // L32: def maybe(n: int) -> float | None:
 std::variant<double, std::monostate> maybe(snakehead::Int n)
 {
+    static constexpr snakehead::Function fn_{"maybe", "int_to_float.py", 32};
+    SNK_FRAME(std::variant<double, std::monostate>);
+    SNK_ENTER();
     if (n < 0) {
         return std::variant<double, std::monostate>{std::in_place_index<1>};
     }
@@ -95,14 +111,28 @@ std::variant<double, std::monostate> maybe(snakehead::Int n)
 // L38: def main() -> None:
 void main()
 {
+    static constexpr snakehead::Function fn_{"main", "int_to_float.py", 38};
+    SNK_FRAME(void);
+    SNK_ENTER();
     snakehead::stack<Mover> mover_obj;
     double x = 2.0;
     x += 0.5;
-    snakehead::print(x, ::int_to_float::scale(3.0, 2.0) * 1.0, ::int_to_float::scale(1.5, 4.0),
-                     ::int_to_float::half(0) + 0.0, ::int_to_float::half(5));
+    // L41: print(x, scale(3) * 1.0, scale(1.5, 4), half(0) + 0.0, half(5))
+    double scale_1 = ::int_to_float::scale(3.0, 2.0);
+    SNK_CHECK(41);
+    double scale_2 = ::int_to_float::scale(1.5, 4.0);
+    SNK_CHECK(41);
+    double half_1 = ::int_to_float::half(0);
+    SNK_CHECK(41);
+    double half_2 = ::int_to_float::half(5);
+    SNK_CHECK(41);
+    snakehead::print(x, scale_1 * 1.0, scale_2, half_1 + 0.0, half_2);
     Mover* m = snakehead::init(mover_obj.make(), 1.0, 0.0);
+    SNK_CHECK(42);
     m->step(1.0);
+    SNK_CHECK(43);
     m->step(0.5);
+    SNK_CHECK(44);
     snakehead::print(m->x + 0.0, m->y * 1.0, m->vx * 1.0);
     snakehead::list<double> xs{1.0, 2.5, 3.0};
     xs.append(4.0);
@@ -122,7 +152,12 @@ void main()
     snakehead::print(b->mass * 1.0,
                      snakehead::init(snakehead::make<Body>(), 1.0, std::variant<double, std::monostate>{std::in_place_index<1>})->mass + 0.0,
                      snakehead::init(snakehead::make<Body>(), 2.0, std::variant<double, std::monostate>{std::in_place_index<0>, 3.0})->drag.index() != 1);
-    snakehead::print(union_text_(::int_to_float::maybe(-1)), ::int_to_float::maybe(4).index() == 1);
+    // L55: print(maybe(-1), maybe(4) is None)
+    std::variant<double, std::monostate> maybe_1 = ::int_to_float::maybe(-1);
+    SNK_CHECK(55);
+    std::variant<double, std::monostate> maybe_2 = ::int_to_float::maybe(4);
+    SNK_CHECK(55);
+    snakehead::print(union_text_(maybe_1), maybe_2.index() == 1);
     std::pair<double, double> t = std::pair<double, double>{1.0, 2.0};
     snakehead::print(std::get<0>(t) + std::get<1>(t) + 0.0);
     snakehead::Int n = 7;

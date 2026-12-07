@@ -25,6 +25,11 @@ squares::squares() {}
 // It is marked finished while it runs: an error leaves it so.
 bool squares::next(snakehead::Int& out)
 {
+    if (!snakehead::resume()) {
+        state = -1;
+        return false;
+    }
+    snakehead::activation depth_;
     const int __snk_resume = state;
     state = -1;
     switch (__snk_resume) {
@@ -61,6 +66,9 @@ const snakehead::Descriptor squares::descriptor{"squares", nullptr, &squares::gc
 
 snakehead::Int lambda_closure_30_44::operator()(snakehead::Int a, snakehead::Int b)
 {
+    static constexpr snakehead::Function fn_{"<lambda>", "std_itertools.py", 30};
+    SNK_FRAME(snakehead::Int);
+    SNK_ENTER();
     return a * b;
 }
 
@@ -68,6 +76,9 @@ void lambda_closure_30_44::trace_fields(snakehead::Tracer&) const {}
 
 bool lambda_closure_33_42::operator()(snakehead::Int x)
 {
+    static constexpr snakehead::Function fn_{"<lambda>", "std_itertools.py", 33};
+    SNK_FRAME(bool);
+    SNK_ENTER();
     return x < 5;
 }
 
@@ -75,6 +86,9 @@ void lambda_closure_33_42::trace_fields(snakehead::Tracer&) const {}
 
 bool lambda_closure_34_42::operator()(snakehead::Int x)
 {
+    static constexpr snakehead::Function fn_{"<lambda>", "std_itertools.py", 34};
+    SNK_FRAME(bool);
+    SNK_ENTER();
     return x < 5;
 }
 
@@ -82,6 +96,9 @@ void lambda_closure_34_42::trace_fields(snakehead::Tracer&) const {}
 
 bool lambda_closure_35_44::operator()(snakehead::Int x)
 {
+    static constexpr snakehead::Function fn_{"<lambda>", "std_itertools.py", 35};
+    SNK_FRAME(bool);
+    SNK_ENTER();
     return x % 2 == 0;
 }
 
@@ -89,6 +106,9 @@ void lambda_closure_35_44::trace_fields(snakehead::Tracer&) const {}
 
 snakehead::Int lambda_closure_48_88::operator()(snakehead::Int x)
 {
+    static constexpr snakehead::Function fn_{"<lambda>", "std_itertools.py", 48};
+    SNK_FRAME(snakehead::Int);
+    SNK_ENTER();
     return x % 2;
 }
 
@@ -96,6 +116,9 @@ void lambda_closure_48_88::trace_fields(snakehead::Tracer&) const {}
 
 double lambda_closure_66_87::operator()(double x)
 {
+    static constexpr snakehead::Function fn_{"<lambda>", "std_itertools.py", 66};
+    SNK_FRAME(double);
+    SNK_ENTER();
     return x * nan;
 }
 
@@ -109,6 +132,7 @@ void main()
 {
     static constexpr snakehead::Function fn_{"main", "std_itertools.py", 15};
     SNK_FRAME(void);
+    SNK_ENTER();
     snakehead::Iterator<snakehead::Int>* c = snakehead::make<::itertools::count>(10, 5);
     // L17: print(next(c), next(c), next(c))
     snakehead::Int tmp_1 = snakehead::next_or_stop(c);
@@ -419,7 +443,9 @@ void main()
     snakehead::Int __snk_v_x_35_10;
     // L35: [x for x in itertools.filterfalse(lambda x: x % 2 == 0, range_list(10))])
     snakehead::fn<bool(snakehead::Int)> predicate_2 = lambda_closure_35_44{};
-    snakehead::Iterator<snakehead::Int>* iterable_1 = snakehead::iter_list(::std_itertools::range_list(10));
+    snakehead::list<snakehead::Int> range_list_1 = ::std_itertools::range_list(10);
+    SNK_CHECK(35);
+    snakehead::Iterator<snakehead::Int>* iterable_1 = snakehead::iter_list(range_list_1);
     ::itertools::filterfalse<snakehead::Int>* filterfalse_1 = snakehead::make<::itertools::filterfalse<snakehead::Int>>(predicate_2,
                                                                                                                         iterable_1);
     snakehead::try_(
@@ -1061,12 +1087,18 @@ void main()
 // L74: def larger(a: int, b: int) -> int:
 snakehead::Int larger(snakehead::Int a, snakehead::Int b)
 {
+    static constexpr snakehead::Function fn_{"larger", "std_itertools.py", 74};
+    SNK_FRAME(snakehead::Int);
+    SNK_ENTER();
     return a > b ? a : b;
 }
 
 // L78: def range_list(n: int) -> list[int]:
 snakehead::list<snakehead::Int> range_list(snakehead::Int n)
 {
+    static constexpr snakehead::Function fn_{"range_list", "std_itertools.py", 78};
+    SNK_FRAME(snakehead::list<snakehead::Int>);
+    SNK_ENTER();
     snakehead::list<snakehead::Int> __snk_comp_79_11;
     for (std::int64_t __snk_v_i_79_11 = 0; __snk_v_i_79_11 < n; __snk_v_i_79_11++) {
         __snk_comp_79_11.append(__snk_v_i_79_11);

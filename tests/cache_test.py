@@ -309,15 +309,15 @@ def main() -> int:
     if problems:
         failed += 1
         print("FAIL --timings: " + "; ".join(problems))
-    # a line moved above every function of animals.py: the comment lines (file.py:N) move, and a
-    # function's digest stays unless its code holds a Python line (closures, comprehension
-    # temporaries, the line constants of assert and the overflow helpers: COMPILER.md "Timings");
-    # no other module's functions change
+    # a line moved above every function of animals.py: the comment lines (file.py:N) move, and
+    # since every function of the program holds its def line (its fn_ for the traceback, C1
+    # part 4) and its tests' lines, animals.py's functions change; no other module's functions
+    # change (COMPILER.md "Timings")
     moved, _ = timed(lambda text: "\n" + text)
     moved_changed = changed(new, digests(moved))
-    problems = [f"{m}: {n}" for m, n in moved_changed if m != "animals" or n == "animals::Animal::speak"]
+    problems = [f"{m}: {n}" for m, n in moved_changed if m != "animals"]
     rows.append(f"| --timings: a line moved above animals.py's functions | "
-                f"{f'{len(moved_changed)} changed in animals, none elsewhere, Animal.speak kept' if not problems else 'WRONG'} | | |")
+                f"{f'{len(moved_changed)} changed in animals, none elsewhere' if not problems else 'WRONG'} | | |")
     if problems:
         failed += 1
         print("FAIL --timings, a moved line changed: " + "; ".join(problems))

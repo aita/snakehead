@@ -113,6 +113,8 @@ struct words final : snakehead::Generator<snakehead::str, snakehead::NoneType, s
 struct dogs final : snakehead::Generator<Dog*, snakehead::NoneType, snakehead::Int> {
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
+    Dog* dog_1 = nullptr;
+    Dog* dog_2 = nullptr;
 
     dogs();
 
@@ -129,6 +131,7 @@ struct animals final : snakehead::Generator<Animal*, snakehead::NoneType, snakeh
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
     snakehead::Int n;
+    Animal* animal_1 = nullptr;
     ::generator_kinds::dogs* inner_1 = nullptr;
 
     animals();
@@ -178,6 +181,8 @@ struct maybe final : snakehead::Generator<std::variant<snakehead::Int, snakehead
 struct stubborn final : snakehead::Generator<Dog*, snakehead::NoneType, snakehead::NoneType> {
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
+    Dog* dog_1 = nullptr;
+    Dog* dog_2 = nullptr;
     int tstate_1 = 0;
     snakehead::BaseException* held_1 = nullptr;
 

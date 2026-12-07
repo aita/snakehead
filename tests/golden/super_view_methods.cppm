@@ -85,6 +85,7 @@ struct B_items final : snakehead::Generator<snakehead::Int, snakehead::NoneType,
     static const snakehead::Descriptor descriptor;
     B* self = nullptr;
     snakehead::Int x;
+    snakehead::Iterator<snakehead::Int>* items_1 = nullptr;
     snakehead::Iterator<snakehead::Int>* generator_1 = nullptr;
     int tstate_1 = 0;
 

@@ -5,6 +5,10 @@
 // does not read like the Python.
 //
 // `from tools import *` binds what __all__ lists: helper is public, but not listed.
+module;
+
+#include "snakehead/check.hpp"
+
 module tools;
 
 import snakehead;
@@ -14,13 +18,22 @@ namespace tools {
 // L18: def __init__(self, n: int) -> None:
 void Counter::init_(snakehead::Int n)
 {
+    static constexpr snakehead::Function fn_{"__init__", "tools.py", 18};
+    SNK_FRAME(void);
+    SNK_ENTER();
     this->n = n;
 }
 
 // L21: def bump(self) -> int:
 snakehead::Int Counter::bump()
 {
-    n = ::tools::helper(n);
+    static constexpr snakehead::Function fn_{"bump", "tools.py", 21};
+    SNK_FRAME(snakehead::Int);
+    SNK_ENTER();
+    // L22: self.n = helper(self.n)
+    snakehead::Int helper_1 = ::tools::helper(n);
+    SNK_CHECK(22);
+    n = helper_1;
     return n;
 }
 
@@ -39,12 +52,18 @@ const snakehead::Descriptor Counter::descriptor{"tools.Counter", nullptr, &Count
 // L5: def double(n: int) -> int:
 snakehead::Int double_(snakehead::Int n)
 {
+    static constexpr snakehead::Function fn_{"double", "tools.py", 5};
+    SNK_FRAME(snakehead::Int);
+    SNK_ENTER();
     return n * 2;
 }
 
 // L9: def triple(n: int) -> int:
 snakehead::Int triple(snakehead::Int n)
 {
+    static constexpr snakehead::Function fn_{"triple", "tools.py", 9};
+    SNK_FRAME(snakehead::Int);
+    SNK_ENTER();
     return n * 3;
 }
 
@@ -55,6 +74,9 @@ namespace tools {
 // L13: def helper(n: int) -> int:
 snakehead::Int helper(snakehead::Int n)
 {
+    static constexpr snakehead::Function fn_{"helper", "tools.py", 13};
+    SNK_FRAME(snakehead::Int);
+    SNK_ENTER();
     return n + 1;
 }
 
@@ -65,6 +87,9 @@ namespace tools {
 // L26: def lookup(key: str) -> int:
 snakehead::Int lookup(snakehead::str key)
 {
+    static constexpr snakehead::Function fn_{"lookup", "tools.py", 26};
+    SNK_FRAME(snakehead::Int);
+    SNK_ENTER();
     snakehead::dict<snakehead::str, snakehead::Int> table = snakehead::dict<snakehead::str, snakehead::Int>{{"one", 1},
                                                                                                             {"two", 2}};
     return table[key];

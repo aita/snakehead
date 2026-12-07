@@ -64,6 +64,9 @@ bool Mem::eq_(const Mem* __snk_other) const
 // L20: def with_base(self, base: Reg | None) -> "Mem":
 Mem* Mem::with_base(std::variant<Reg, std::monostate> base)
 {
+    static constexpr snakehead::Function fn_{"with_base", "value_optional_fields.py", 20};
+    SNK_FRAME(Mem*);
+    SNK_ENTER();
     return snakehead::init(snakehead::make<Mem>(), base, disp);
 }
 
@@ -113,6 +116,9 @@ const snakehead::Descriptor Slot::descriptor{"Slot", nullptr, &Slot::gc_type, "_
 // L29: def describe(m: Mem) -> str:
 snakehead::str describe(Mem* m)
 {
+    static constexpr snakehead::Function fn_{"describe", "value_optional_fields.py", 29};
+    SNK_FRAME(snakehead::str);
+    SNK_ENTER();
     if (m->base.index() == 1) {
         return "no base";
     }
@@ -124,6 +130,7 @@ void main()
 {
     static constexpr snakehead::Function fn_{"main", "value_optional_fields.py", 35};
     SNK_FRAME(void);
+    SNK_ENTER();
     Mem* m = snakehead::init(snakehead::make<Mem>(), std::variant<Reg,
                              std::monostate>{std::in_place_index<0>, Reg{3}}, 8);
     snakehead::print(m->disp);
@@ -137,11 +144,14 @@ void main()
     SNK_CHECK(42);
     snakehead::str describe_2 = ::value_optional_fields::describe(n);
     SNK_CHECK(42);
-    snakehead::str describe_3 = ::value_optional_fields::describe(n->with_base(std::variant<Reg,
-                                                                               std::monostate>{std::in_place_index<0>, Reg{5}}));
+    Mem* with_base_1 = n->with_base(std::variant<Reg,
+                                    std::monostate>{std::in_place_index<0>, Reg{5}});
     SNK_CHECK(42);
-    snakehead::str describe_4 = ::value_optional_fields::describe(m->with_base(std::variant<Reg,
-                                                                               std::monostate>{std::in_place_index<1>}));
+    snakehead::str describe_3 = ::value_optional_fields::describe(with_base_1);
+    SNK_CHECK(42);
+    Mem* with_base_2 = m->with_base(std::variant<Reg, std::monostate>{std::in_place_index<1>});
+    SNK_CHECK(42);
+    snakehead::str describe_4 = ::value_optional_fields::describe(with_base_2);
     SNK_CHECK(42);
     snakehead::print(describe_1, describe_2, describe_3, describe_4);
     snakehead::print(m->eq_(snakehead::init(snakehead::make<Mem>(), std::variant<Reg, std::monostate>{std::in_place_index<0>, Reg{3}}, 8)),

@@ -1,0 +1,27 @@
+down: realtime
+plain: not realtime: line 25 allocates a str
+Walker.__init__: realtime
+Walker.walk: realtime
+method: realtime
+apply: not realtime: line 51 calls a function value, which may do anything
+via: not realtime: line 55 makes a function value, which allocates
+through_value: not realtime: line 60 makes a function value, which allocates
+cleanup: not realtime: line 70 allocates a list
+counting: not realtime: line 85 is a generator, whose call allocates its frame
+generators: not realtime: line 93 creates a generator, which allocates its frame
+key: realtime
+key_function: may raise ValueError; not realtime: line 105 allocates a list
+Deep.__init__: realtime
+Deep.__repr__: not realtime: line 116 allocates a str
+Deep.__eq__: realtime
+Deep.__hash__: realtime
+dunders: not realtime: line 127 allocates a Deep object (it escapes: stored in a literal at line 127)
+closing: not realtime: line 138 is a generator, whose call allocates its frame
+helper: realtime
+close_runs_code: may raise StopIteration, RuntimeError; not realtime: line 151 creates a generator, which allocates its frame
+main: may raise ValueError, StopIteration, RuntimeError; not realtime: line 157 calls plain, which allocates a str (line 25)
+$init: may raise ValueError, StopIteration, RuntimeError; not realtime: line 168 calls main, which calls plain, which allocates a str (line 25)
+$start: may raise ValueError, StopIteration, RuntimeError; not realtime: line 8 calls $init, which calls main, which calls plain, which allocates a str (line 25)
+lambda (line 64): not realtime: line 64 calls via, which makes a function value, which allocates (line 55)
+deep (line 72): not realtime: line 74 calls a function value, which may do anything
+lambda (line 108): realtime

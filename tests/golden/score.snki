@@ -1,11 +1,11 @@
 snakehead-interface 1
 module score (score.py)
 imports 
-def add(n: int) -> None: not realtime; escapes n
-def rename(s: str) -> None: realtime; escapes s
-def ticker(n: int) -> Iterator[int]: generator; realtime; escapes n
-def counter() -> int: not realtime
+def add(n: int) -> None: may raise RecursionError; not realtime; escapes n
+def rename(s: str) -> None: may raise RecursionError; realtime; escapes s
+def ticker(n: int) -> Iterator[int]: generator; may raise RecursionError; realtime; escapes n
+def counter() -> int: may raise RecursionError; not realtime
 class Board: heap
-  def reset() -> None: not realtime
-def $init() -> None: not realtime
-cpp-interface 790042aa93f5239061d06005b8bcc227
+  def reset() -> None: may raise RecursionError; not realtime
+def $init() -> None: may raise RecursionError; not realtime
+cpp-interface 0670afad4e21e422f50ce78c1eccc043

@@ -27,6 +27,9 @@ namespace varargs {
 // L64: def __init__(self, text: str) -> None:
 void Part::init_(snakehead::str text)
 {
+    static constexpr snakehead::Function fn_{"__init__", "varargs.py", 64};
+    SNK_FRAME(void);
+    SNK_ENTER();
     this->text = snakehead::shaded(text);
 }
 
@@ -58,6 +61,9 @@ const snakehead::Descriptor Logger::descriptor{"Logger", nullptr, &Logger::gc_ty
 // L107: def area(self, *, scale: int = 1) -> int:
 snakehead::Int Base::area(snakehead::Int scale)
 {
+    static constexpr snakehead::Function fn_{"area", "varargs.py", 107};
+    SNK_FRAME(snakehead::Int);
+    SNK_ENTER();
     return scale;
 }
 
@@ -73,6 +79,9 @@ const snakehead::Descriptor Base::descriptor{"Base", nullptr, &Base::gc_type, "_
 // L112: def area(self, *, scale: int = 1) -> int:
 snakehead::Int Child::area(snakehead::Int scale)
 {
+    static constexpr snakehead::Function fn_{"area", "varargs.py", 112};
+    SNK_FRAME(snakehead::Int);
+    SNK_ENTER();
     return 10 * scale;
 }
 
@@ -95,6 +104,11 @@ squares::squares(snakehead::tuple_of<snakehead::Int> ns) : ns(ns) {}
 // It is marked finished while it runs: an error leaves it so.
 bool squares::next(snakehead::Int& out)
 {
+    if (!snakehead::resume()) {
+        state = -1;
+        return false;
+    }
+    snakehead::activation depth_;
     const int __snk_resume = state;
     state = -1;
     switch (__snk_resume) {
@@ -144,6 +158,11 @@ Logger_numbers::Logger_numbers(Logger* self, snakehead::tuple_of<snakehead::Int>
 // It is marked finished while it runs: an error leaves it so.
 bool Logger_numbers::next(snakehead::str& out)
 {
+    if (!snakehead::resume()) {
+        state = -1;
+        return false;
+    }
+    snakehead::activation depth_;
     const int __snk_resume = state;
     state = -1;
     switch (__snk_resume) {
@@ -189,6 +208,9 @@ const snakehead::Descriptor Logger_numbers::descriptor{"Logger_numbers", nullptr
 // L69: def __init__(self, prefix: str, *tags: str) -> None:
 void Logger::init_(snakehead::str prefix, snakehead::tuple_of<snakehead::str> tags)
 {
+    static constexpr snakehead::Function fn_{"__init__", "varargs.py", 69};
+    SNK_FRAME(void);
+    SNK_ENTER();
     this->prefix = snakehead::shaded(prefix);
     this->tags = snakehead::shaded(tags);
 }
@@ -196,6 +218,9 @@ void Logger::init_(snakehead::str prefix, snakehead::tuple_of<snakehead::str> ta
 // L73: def log(self, *parts: Part, level: int = 0) -> None:
 void Logger::log(snakehead::tuple_of<Part*> parts, snakehead::Int level)
 {
+    static constexpr snakehead::Function fn_{"log", "varargs.py", 73};
+    SNK_FRAME(void);
+    SNK_ENTER();
     // L74: print(self.prefix, self.tags, level, [p.text for p in parts])
     snakehead::str tmp_1 = prefix;
     snakehead::tuple_of<snakehead::str> tmp_2 = tags;
@@ -209,12 +234,18 @@ void Logger::log(snakehead::tuple_of<Part*> parts, snakehead::Int level)
 // L76: def numbers(self, *ns: int) -> Iterator[str]:
 snakehead::Iterator<snakehead::str>* Logger::numbers(snakehead::tuple_of<snakehead::Int> ns)
 {
+    static constexpr snakehead::Function fn_{"numbers", "varargs.py", 76};
+    SNK_FRAME(snakehead::Iterator<snakehead::str>*);
+    SNK_ENTER();
     return snakehead::make<::varargs::Logger_numbers>(this, ns);
 }
 
 // L11: def total(*xs: int) -> int:
 snakehead::Int total(snakehead::tuple_of<snakehead::Int> xs)
 {
+    static constexpr snakehead::Function fn_{"total", "varargs.py", 11};
+    SNK_FRAME(snakehead::Int);
+    SNK_ENTER();
     snakehead::Int t = 0;
     for (snakehead::Int x : xs) {
         t += x;
@@ -226,6 +257,9 @@ snakehead::Int total(snakehead::tuple_of<snakehead::Int> xs)
 snakehead::str describe(snakehead::str label, snakehead::tuple_of<double> values,
                         snakehead::str sep, double scale)
 {
+    static constexpr snakehead::Function fn_{"describe", "varargs.py", 18};
+    SNK_FRAME(snakehead::str);
+    SNK_ENTER();
     // L19: return label + ": " + sep.join([f"{v * scale:.1f}" for v in values])
     snakehead::list<snakehead::str> __snk_comp_19_35;
     for (double __snk_v_v_19_35 : values) {
@@ -237,6 +271,9 @@ snakehead::str describe(snakehead::str label, snakehead::tuple_of<double> values
 // L22: def show(*args: str) -> None:
 void show(snakehead::tuple_of<snakehead::str> args)
 {
+    static constexpr snakehead::Function fn_{"show", "varargs.py", 22};
+    SNK_FRAME(void);
+    SNK_ENTER();
     snakehead::print(snakehead::len(args), args, snakehead::str(repr_text(args)),
                      snakehead::format(args), snakehead::str(repr_text(args)));
     if (snakehead::len(args) != 0) {
@@ -250,12 +287,18 @@ void show(snakehead::tuple_of<snakehead::str> args)
 // L30: def clamp(x: int, /, lo: int = 0, hi: int = 10) -> int:
 snakehead::Int clamp(snakehead::Int x, snakehead::Int lo, snakehead::Int hi)
 {
+    static constexpr snakehead::Function fn_{"clamp", "varargs.py", 30};
+    SNK_FRAME(snakehead::Int);
+    SNK_ENTER();
     return snakehead::max_of<snakehead::Int>(lo, snakehead::min_of<snakehead::Int>(x, hi));
 }
 
 // L34: def window(*, width: int, height: int = 2) -> int:
 snakehead::Int window(snakehead::Int width, snakehead::Int height)
 {
+    static constexpr snakehead::Function fn_{"window", "varargs.py", 34};
+    SNK_FRAME(snakehead::Int);
+    SNK_ENTER();
     return width * height;
 }
 
@@ -264,6 +307,7 @@ std::tuple<snakehead::Int, snakehead::Int, snakehead::Int> stats(snakehead::tupl
 {
     static constexpr snakehead::Function fn_{"stats", "varargs.py", 38};
     SNK_FRAME(std::tuple<snakehead::Int, snakehead::Int, snakehead::Int>);
+    SNK_ENTER();
     // L39: return (sum(xs), min(xs), max(xs))
     snakehead::Int tmp_1 = snakehead::list_sum(xs);
     snakehead::Int tmp_2 = snakehead::list_min(xs);
@@ -276,21 +320,38 @@ std::tuple<snakehead::Int, snakehead::Int, snakehead::Int> stats(snakehead::tupl
 // L42: def rest(*xs: int) -> tuple[int, ...]:
 snakehead::tuple_of<snakehead::Int> rest(snakehead::tuple_of<snakehead::Int> xs)
 {
+    static constexpr snakehead::Function fn_{"rest", "varargs.py", 42};
+    SNK_FRAME(snakehead::tuple_of<snakehead::Int>);
+    SNK_ENTER();
     return xs.slice(1, std::int64_t{9223372036854775807});
 }
 
 // L46: def every_other(*xs: str) -> tuple[str, ...]:
 snakehead::tuple_of<snakehead::str> every_other(snakehead::tuple_of<snakehead::str> xs)
 {
-    return xs.slice(nullptr, nullptr, 2);
+    static constexpr snakehead::Function fn_{"every_other", "varargs.py", 46};
+    SNK_FRAME(snakehead::tuple_of<snakehead::str>);
+    SNK_ENTER();
+    // L47: return xs[::2]
+    snakehead::tuple_of<snakehead::str> tmp_1 = xs.slice(nullptr, nullptr, 2);
+    SNK_CHECK(47);
+    return tmp_1;
 }
 
 // L50: def forward(*xs: int) -> int:
 snakehead::Int forward(snakehead::tuple_of<snakehead::Int> xs)
 {
-    return ::varargs::total(xs) + ::varargs::total(snakehead::tuple_of<snakehead::Int>::of(0,
-                                                                                           snakehead::spread(xs),
-                                                                                           100));
+    static constexpr snakehead::Function fn_{"forward", "varargs.py", 50};
+    SNK_FRAME(snakehead::Int);
+    SNK_ENTER();
+    // L52: return total(*xs) + total(0, *xs, 100)
+    snakehead::Int total_1 = ::varargs::total(xs);
+    SNK_CHECK(52);
+    snakehead::Int total_2 = ::varargs::total(snakehead::tuple_of<snakehead::Int>::of(0,
+                                                                                      snakehead::spread(xs),
+                                                                                      100));
+    SNK_CHECK(52);
+    return total_1 + total_2;
 }
 
 // L55: def counts(*words: str) -> list[str]:
@@ -298,6 +359,7 @@ snakehead::list<snakehead::str> counts(snakehead::tuple_of<snakehead::str> words
 {
     static constexpr snakehead::Function fn_{"counts", "varargs.py", 55};
     SNK_FRAME(snakehead::list<snakehead::str>);
+    SNK_ENTER();
     snakehead::list<snakehead::str> __snk_comp_56_11;
     for (snakehead::str __snk_v_w_56_11 : snakehead::sorted(words, false)) {
         // L56: [f"{w}={words.count(w)}@{words.index(w)}" for w in sorted(words)]
@@ -312,24 +374,36 @@ snakehead::list<snakehead::str> counts(snakehead::tuple_of<snakehead::str> words
 // L59: def pick(xs: tuple[int, ...], i: int) -> int:
 snakehead::Int pick(snakehead::tuple_of<snakehead::Int> xs, snakehead::Int i)
 {
+    static constexpr snakehead::Function fn_{"pick", "varargs.py", 59};
+    SNK_FRAME(snakehead::Int);
+    SNK_ENTER();
     return xs[i];
 }
 
 // L98: def point(x: int, y: int, z: int = 0) -> str:
 snakehead::str point(snakehead::Int x, snakehead::Int y, snakehead::Int z)
 {
+    static constexpr snakehead::Function fn_{"point", "varargs.py", 98};
+    SNK_FRAME(snakehead::str);
+    SNK_ENTER();
     return snakehead::format("(", x, ", ", y, ", ", z, ")");
 }
 
 // L102: def head_tail(first: int, *others: int) -> str:
 snakehead::str head_tail(snakehead::Int first, snakehead::tuple_of<snakehead::Int> others)
 {
+    static constexpr snakehead::Function fn_{"head_tail", "varargs.py", 102};
+    SNK_FRAME(snakehead::str);
+    SNK_ENTER();
     return snakehead::format(first, " then ", others);
 }
 
 // L116: def order(tag: str) -> int:
 snakehead::Int order(snakehead::str tag)
 {
+    static constexpr snakehead::Function fn_{"order", "varargs.py", 116};
+    SNK_FRAME(snakehead::Int);
+    SNK_ENTER();
     snakehead::print("  evaluated", tag);
     return snakehead::len(tag);
 }
@@ -337,6 +411,9 @@ snakehead::Int order(snakehead::str tag)
 snakehead::Int add_closure_124_4::operator()(snakehead::tuple_of<snakehead::Int> xs,
                                              snakehead::Int extra)
 {
+    static constexpr snakehead::Function fn_{"add", "varargs.py", 124};
+    SNK_FRAME(snakehead::Int);
+    SNK_ENTER();
     return base + snakehead::list_sum(xs) + extra;
 }
 
@@ -348,15 +425,22 @@ void add_closure_124_4::trace_fields(snakehead::Tracer& t) const
 // L121: def nested() -> None:
 void nested()
 {
+    static constexpr snakehead::Function fn_{"nested", "varargs.py", 121};
+    SNK_FRAME(void);
+    SNK_ENTER();
     snakehead::Int base = 100;
     snakehead::fn<snakehead::Int(snakehead::tuple_of<snakehead::Int>,
                                  snakehead::Int)> add = add_closure_124_4{base};
     // L127: print(add(), add(1, 2), add(1, 2, extra=3), add(*[4, 5]))
-    snakehead::Int tmp_1 = add(snakehead::tuple_of<snakehead::Int>(), snakehead::Int(0));
-    snakehead::Int tmp_2 = add(snakehead::tuple_of<snakehead::Int>{1, 2}, snakehead::Int(0));
-    snakehead::Int tmp_3 = add(snakehead::tuple_of<snakehead::Int>{1, 2}, snakehead::Int(3));
-    snakehead::Int tmp_4 = add(snakehead::tuple_of<snakehead::Int>{4, 5}, snakehead::Int(0));
-    snakehead::print(tmp_1, tmp_2, tmp_3, tmp_4);
+    snakehead::Int result_1 = add(snakehead::tuple_of<snakehead::Int>(), snakehead::Int(0));
+    SNK_CHECK(127);
+    snakehead::Int result_2 = add(snakehead::tuple_of<snakehead::Int>{1, 2}, snakehead::Int(0));
+    SNK_CHECK(127);
+    snakehead::Int result_3 = add(snakehead::tuple_of<snakehead::Int>{1, 2}, snakehead::Int(3));
+    SNK_CHECK(127);
+    snakehead::Int result_4 = add(snakehead::tuple_of<snakehead::Int>{4, 5}, snakehead::Int(0));
+    SNK_CHECK(127);
+    snakehead::print(result_1, result_2, result_3, result_4);
 }
 
 // L130: def main() -> None:
@@ -364,26 +448,48 @@ void main()
 {
     static constexpr snakehead::Function fn_{"main", "varargs.py", 130};
     SNK_FRAME(void);
+    SNK_ENTER();
     snakehead::stack<Logger> logger_obj;
-    snakehead::print(::varargs::total(snakehead::tuple_of<snakehead::Int>()),
-                     ::varargs::total(snakehead::tuple_of<snakehead::Int>{1}),
-                     ::varargs::total(snakehead::tuple_of<snakehead::Int>{1, 2, 3}));
+    // L131: print(total(), total(1), total(1, 2, 3))
+    snakehead::Int total_1 = ::varargs::total(snakehead::tuple_of<snakehead::Int>());
+    SNK_CHECK(131);
+    snakehead::Int total_2 = ::varargs::total(snakehead::tuple_of<snakehead::Int>{1});
+    SNK_CHECK(131);
+    snakehead::Int total_3 = ::varargs::total(snakehead::tuple_of<snakehead::Int>{1, 2, 3});
+    SNK_CHECK(131);
+    snakehead::print(total_1, total_2, total_3);
     snakehead::list<snakehead::Int> nums{4, 5, 6};
-    snakehead::print(::varargs::total(snakehead::tuple_of<snakehead::Int>::of(snakehead::spread(nums))),
-                     ::varargs::total(snakehead::tuple_of<snakehead::Int>::of(1, snakehead::spread(nums))),
-                     ::varargs::total(snakehead::tuple_of<snakehead::Int>::of(snakehead::spread(nums), 1)),
-                     ::varargs::total(snakehead::tuple_of<snakehead::Int>::of(snakehead::spread(nums), snakehead::spread(nums))));
+    // L133: print(total(*nums), total(1, *nums), total(*nums, 1), total(*nums, *nums))
+    snakehead::Int total_4 = ::varargs::total(snakehead::tuple_of<snakehead::Int>::of(snakehead::spread(nums)));
+    SNK_CHECK(133);
+    snakehead::Int total_5 = ::varargs::total(snakehead::tuple_of<snakehead::Int>::of(1,
+                                                                                      snakehead::spread(nums)));
+    SNK_CHECK(133);
+    snakehead::Int total_6 = ::varargs::total(snakehead::tuple_of<snakehead::Int>::of(snakehead::spread(nums),
+                                                                                      1));
+    SNK_CHECK(133);
+    snakehead::Int total_7 = ::varargs::total(snakehead::tuple_of<snakehead::Int>::of(snakehead::spread(nums),
+                                                                                      snakehead::spread(nums)));
+    SNK_CHECK(133);
+    snakehead::print(total_4, total_5, total_6, total_7);
     std::pair<snakehead::Int, snakehead::Int> pair = std::pair<snakehead::Int, snakehead::Int>{7,
                                                                                                8};
-    snakehead::print(::varargs::total(snakehead::tuple_of<snakehead::Int>::of(snakehead::spread(pair))),
-                     ::varargs::total(snakehead::tuple_of<snakehead::Int>{1, 2, 3}));
+    // L135: print(total(*pair), total(*(1, 2, 3)))
+    snakehead::Int total_8 = ::varargs::total(snakehead::tuple_of<snakehead::Int>::of(snakehead::spread(pair)));
+    SNK_CHECK(135);
+    snakehead::Int total_9 = ::varargs::total(snakehead::tuple_of<snakehead::Int>{1, 2, 3});
+    SNK_CHECK(135);
+    snakehead::print(total_8, total_9);
     // L136: print(describe("plain"), describe("v", 1.0, 2.5), describe("s", 1.0, 2.0, sep=" | ", scale=2.0))
     snakehead::str describe_1 = ::varargs::describe("plain", snakehead::tuple_of<double>(), ", ",
                                                     1.0);
+    SNK_CHECK(136);
     snakehead::str describe_2 = ::varargs::describe("v", snakehead::tuple_of<double>{1.0, 2.5},
                                                     ", ", 1.0);
+    SNK_CHECK(136);
     snakehead::str describe_3 = ::varargs::describe("s", snakehead::tuple_of<double>{1.0, 2.0},
                                                     " | ", 2.0);
+    SNK_CHECK(136);
     snakehead::print(describe_1, describe_2, describe_3);
     ::varargs::show(snakehead::tuple_of<snakehead::str>());
     SNK_CHECK(137);
@@ -391,10 +497,24 @@ void main()
     SNK_CHECK(138);
     ::varargs::show(snakehead::tuple_of<snakehead::str>{"a", "b", "c"});
     SNK_CHECK(139);
-    snakehead::print(::varargs::clamp(15, 0, 10), ::varargs::clamp(-3, 0, 10),
-                     ::varargs::clamp(5, 6, 10), ::varargs::clamp(5, 0, 4),
-                     ::varargs::clamp(12, 1, 11));
-    snakehead::print(::varargs::window(3, 2), ::varargs::window(2, 5));
+    // L140: print(clamp(15), clamp(-3), clamp(5, 6), clamp(5, hi=4), clamp(12, lo=1, hi=11))
+    snakehead::Int clamp_1 = ::varargs::clamp(15, 0, 10);
+    SNK_CHECK(140);
+    snakehead::Int clamp_2 = ::varargs::clamp(-3, 0, 10);
+    SNK_CHECK(140);
+    snakehead::Int clamp_3 = ::varargs::clamp(5, 6, 10);
+    SNK_CHECK(140);
+    snakehead::Int clamp_4 = ::varargs::clamp(5, 0, 4);
+    SNK_CHECK(140);
+    snakehead::Int clamp_5 = ::varargs::clamp(12, 1, 11);
+    SNK_CHECK(140);
+    snakehead::print(clamp_1, clamp_2, clamp_3, clamp_4, clamp_5);
+    // L141: print(window(width=3), window(height=5, width=2))
+    snakehead::Int window_1 = ::varargs::window(3, 2);
+    SNK_CHECK(141);
+    snakehead::Int window_2 = ::varargs::window(2, 5);
+    SNK_CHECK(141);
+    snakehead::print(window_1, window_2);
     // L142: print(stats(3, 1, 2), rest(1, 2, 3), rest(1), rest(), every_other("a", "b", "c", "d", "e"))
     std::tuple<snakehead::Int, snakehead::Int, snakehead::Int> stats_1 = ::varargs::stats(snakehead::tuple_of<snakehead::Int>{3,
                                                                                                                               1,
@@ -403,8 +523,11 @@ void main()
     snakehead::tuple_of<snakehead::Int> rest_1 = ::varargs::rest(snakehead::tuple_of<snakehead::Int>{1,
                                                                                                      2,
                                                                                                      3});
+    SNK_CHECK(142);
     snakehead::tuple_of<snakehead::Int> rest_2 = ::varargs::rest(snakehead::tuple_of<snakehead::Int>{1});
+    SNK_CHECK(142);
     snakehead::tuple_of<snakehead::Int> rest_3 = ::varargs::rest(snakehead::tuple_of<snakehead::Int>());
+    SNK_CHECK(142);
     snakehead::tuple_of<snakehead::str> every_other_1 = ::varargs::every_other(snakehead::tuple_of<snakehead::str>{"a",
                                                                                                                    "b",
                                                                                                                    "c",
@@ -412,8 +535,12 @@ void main()
                                                                                                                    "e"});
     SNK_CHECK(142);
     snakehead::print(stats_1, rest_1, rest_2, rest_3, every_other_1);
-    snakehead::print(::varargs::forward(snakehead::tuple_of<snakehead::Int>{1, 2}),
-                     ::varargs::forward(snakehead::tuple_of<snakehead::Int>()));
+    // L143: print(forward(1, 2), forward())
+    snakehead::Int forward_1 = ::varargs::forward(snakehead::tuple_of<snakehead::Int>{1, 2});
+    SNK_CHECK(143);
+    snakehead::Int forward_2 = ::varargs::forward(snakehead::tuple_of<snakehead::Int>());
+    SNK_CHECK(143);
+    snakehead::print(forward_1, forward_2);
     // L144: print(counts("b", "a", "b", "c", "b"))
     snakehead::list<snakehead::str> counts_1 = ::varargs::counts(snakehead::tuple_of<snakehead::str>{"b",
                                                                                                      "a",
@@ -425,8 +552,11 @@ void main()
     // L145: print(pick((1, 2, 3), -1), pick(rest(9, 8, 7), 0))
     snakehead::Int pick_1 = ::varargs::pick(snakehead::tuple_of<snakehead::Int>{1, 2, 3}, -1);
     SNK_CHECK(145);
-    snakehead::Int pick_2 = ::varargs::pick(::varargs::rest(snakehead::tuple_of<snakehead::Int>{9, 8, 7}),
-                                            0);
+    snakehead::tuple_of<snakehead::Int> rest_4 = ::varargs::rest(snakehead::tuple_of<snakehead::Int>{9,
+                                                                                                     8,
+                                                                                                     7});
+    SNK_CHECK(145);
+    snakehead::Int pick_2 = ::varargs::pick(rest_4, 0);
     SNK_CHECK(145);
     snakehead::print(pick_1, pick_2);
     snakehead::tuple_of<snakehead::Int> t = snakehead::tuple_of<snakehead::Int>{10, 20, 30};
@@ -442,12 +572,21 @@ void main()
     snakehead::print(t, tmp_1, tmp_2, tmp_3, tmp_4, __snk_comp_147_64);
     Logger* lg = snakehead::init(snakehead::make<Logger>(), "[x]",
                                  snakehead::tuple_of<snakehead::str>{"net", "io"});
-    lg->log(snakehead::tuple_of<Part*>{snakehead::init(snakehead::make<Part>(), "hello"), snakehead::init(snakehead::make<Part>(), "world")},
-            2);
+    SNK_CHECK(148);
+    // L149: lg.log(Part("hello"), Part("world"), level=2)
+    Part* part_1 = snakehead::init(snakehead::make<Part>(), "hello");
+    SNK_CHECK(149);
+    Part* part_2 = snakehead::init(snakehead::make<Part>(), "world");
+    SNK_CHECK(149);
+    lg->log(snakehead::tuple_of<Part*>{part_1, part_2}, 2);
+    SNK_CHECK(149);
     lg->log(snakehead::tuple_of<Part*>(), 0);
+    SNK_CHECK(150);
     // L151: print(Logger("[y]").tags, [s for s in lg.numbers(1, 2)], [q for q in squares(*nums)], [q for q in squares()])
-    snakehead::tuple_of<snakehead::str> tmp_5 = snakehead::init(logger_obj.make(), "[y]",
-                                                                snakehead::tuple_of<snakehead::str>())->tags;
+    Logger* logger_1 = snakehead::init(logger_obj.make(), "[y]",
+                                       snakehead::tuple_of<snakehead::str>());
+    SNK_CHECK(151);
+    snakehead::tuple_of<snakehead::str> tmp_5 = logger_1->tags;
     snakehead::list<snakehead::str> __snk_comp_151_30;
     snakehead::str __snk_v_s_151_30;
     ::varargs::Logger_numbers* Logger_numbers_1 = snakehead::make<::varargs::Logger_numbers>(lg,
@@ -455,58 +594,106 @@ void main()
     while (Logger_numbers_1->next(__snk_v_s_151_30)) {
         __snk_comp_151_30.append(__snk_v_s_151_30);
     }
-    snakehead::onward_if_raised();
+    SNK_CHECK(151);
     snakehead::list<snakehead::Int> __snk_comp_151_61;
     snakehead::Int __snk_v_q_151_61;
     ::varargs::squares* squares_1 = snakehead::make<::varargs::squares>(snakehead::tuple_of<snakehead::Int>::of(snakehead::spread(nums)));
     while (squares_1->next(__snk_v_q_151_61)) {
         __snk_comp_151_61.append(__snk_v_q_151_61);
     }
-    snakehead::onward_if_raised();
+    SNK_CHECK(151);
     snakehead::list<snakehead::Int> __snk_comp_151_90;
     snakehead::Int __snk_v_q_151_90;
     ::varargs::squares* squares_2 = snakehead::make<::varargs::squares>(snakehead::tuple_of<snakehead::Int>());
     while (squares_2->next(__snk_v_q_151_90)) {
         __snk_comp_151_90.append(__snk_v_q_151_90);
     }
-    snakehead::onward_if_raised();
+    SNK_CHECK(151);
     snakehead::print(tmp_5, __snk_comp_151_30, __snk_comp_151_61, __snk_comp_151_90);
-    snakehead::print(::varargs::biggest<snakehead::Int>(3, snakehead::tuple_of<snakehead::Int>()),
-                     ::varargs::biggest<snakehead::Int>(3, snakehead::tuple_of<snakehead::Int>{9, 4}),
-                     ::varargs::biggest<snakehead::str>("pear", snakehead::tuple_of<snakehead::str>{"apple", "zoo"}));
-    snakehead::print(::varargs::count_all<double>(snakehead::tuple_of<double>{1.5, 2.5}),
-                     ::varargs::count_all<snakehead::str>(snakehead::tuple_of<snakehead::str>{"a", "b", "c"}));
+    // L152: print(biggest(3), biggest(3, 9, 4), biggest("pear", "apple", "zoo"))
+    snakehead::Int biggest_1 = ::varargs::biggest<snakehead::Int>(3,
+                                                                  snakehead::tuple_of<snakehead::Int>());
+    SNK_CHECK(152);
+    snakehead::Int biggest_2 = ::varargs::biggest<snakehead::Int>(3,
+                                                                  snakehead::tuple_of<snakehead::Int>{9, 4});
+    SNK_CHECK(152);
+    snakehead::str biggest_3 = ::varargs::biggest<snakehead::str>("pear",
+                                                                  snakehead::tuple_of<snakehead::str>{"apple", "zoo"});
+    SNK_CHECK(152);
+    snakehead::print(biggest_1, biggest_2, biggest_3);
+    // L153: print(count_all(1.5, 2.5), count_all(*["a", "b", "c"]))
+    snakehead::Int count_all_1 = ::varargs::count_all<double>(snakehead::tuple_of<double>{1.5,
+                                                                                          2.5});
+    SNK_CHECK(153);
+    snakehead::Int count_all_2 = ::varargs::count_all<snakehead::str>(snakehead::tuple_of<snakehead::str>{"a",
+                                                                                                          "b",
+                                                                                                          "c"});
+    SNK_CHECK(153);
+    snakehead::print(count_all_1, count_all_2);
     ::varargs::nested();
+    SNK_CHECK(154);
     std::pair<snakehead::Int, snakehead::Int> xy = std::pair<snakehead::Int, snakehead::Int>{3, 4};
     std::tuple<snakehead::Int, snakehead::Int, snakehead::Int> xyz = std::tuple<snakehead::Int, snakehead::Int, snakehead::Int>{1,
                                                                                                                                 2,
                                                                                                                                 3};
-    snakehead::print(::varargs::point(std::get<0>(xy), std::get<1>(xy), 0),
-                     ::varargs::point(std::get<0>(xyz), std::get<1>(xyz), std::get<2>(xyz)),
-                     ::varargs::point(std::get<0>(xy), std::get<1>(xy), 9),
-                     ::varargs::point(5, 6, 0), ::varargs::point(7, 8, 0));
-    snakehead::print(::varargs::head_tail(std::get<0>(xy), snakehead::tuple_of<snakehead::Int>{std::get<1>(xy)}),
-                     ::varargs::head_tail(std::get<0>(xyz), snakehead::tuple_of<snakehead::Int>{std::get<1>(xyz), std::get<2>(xyz)}),
-                     ::varargs::head_tail(std::get<0>(xy), snakehead::tuple_of<snakehead::Int>::of(std::get<1>(xy), snakehead::spread(nums))),
-                     ::varargs::head_tail(0, snakehead::tuple_of<snakehead::Int>::of(snakehead::spread(xy))),
-                     ::varargs::head_tail(1, snakehead::tuple_of<snakehead::Int>()));
+    // L157: print(point(*xy), point(*xyz), point(*xy, z=9), point(*(5, 6)), point(*[7, 8]))
+    snakehead::str point_1 = ::varargs::point(std::get<0>(xy), std::get<1>(xy), 0);
+    SNK_CHECK(157);
+    snakehead::str point_2 = ::varargs::point(std::get<0>(xyz), std::get<1>(xyz), std::get<2>(xyz));
+    SNK_CHECK(157);
+    snakehead::str point_3 = ::varargs::point(std::get<0>(xy), std::get<1>(xy), 9);
+    SNK_CHECK(157);
+    snakehead::str point_4 = ::varargs::point(5, 6, 0);
+    SNK_CHECK(157);
+    snakehead::str point_5 = ::varargs::point(7, 8, 0);
+    SNK_CHECK(157);
+    snakehead::print(point_1, point_2, point_3, point_4, point_5);
+    // L158: print(head_tail(*xy), head_tail(*xyz), head_tail(*xy, *nums), head_tail(0, *xy), head_tail(*[1]))
+    snakehead::str head_tail_1 = ::varargs::head_tail(std::get<0>(xy),
+                                                      snakehead::tuple_of<snakehead::Int>{std::get<1>(xy)});
+    SNK_CHECK(158);
+    snakehead::str head_tail_2 = ::varargs::head_tail(std::get<0>(xyz),
+                                                      snakehead::tuple_of<snakehead::Int>{std::get<1>(xyz), std::get<2>(xyz)});
+    SNK_CHECK(158);
+    snakehead::str head_tail_3 = ::varargs::head_tail(std::get<0>(xy),
+                                                      snakehead::tuple_of<snakehead::Int>::of(std::get<1>(xy), snakehead::spread(nums)));
+    SNK_CHECK(158);
+    snakehead::str head_tail_4 = ::varargs::head_tail(0,
+                                                      snakehead::tuple_of<snakehead::Int>::of(snakehead::spread(xy)));
+    SNK_CHECK(158);
+    snakehead::str head_tail_5 = ::varargs::head_tail(1, snakehead::tuple_of<snakehead::Int>());
+    SNK_CHECK(158);
+    snakehead::print(head_tail_1, head_tail_2, head_tail_3, head_tail_4, head_tail_5);
     snakehead::list<Base*> shapes{snakehead::make<Base>(), snakehead::make<Child>()};
     // L160: print([b.area() for b in shapes], [b.area(scale=3) for b in shapes])
     snakehead::list<snakehead::Int> __snk_comp_160_10;
     for (Base* __snk_v_b_160_10 : shapes) {
-        __snk_comp_160_10.append(__snk_v_b_160_10->area(1));
+        // L160: [b.area() for b in shapes], [b.area(scale=3) for b in shapes])
+        snakehead::Int area_1 = __snk_v_b_160_10->area(1);
+        SNK_CHECK(160);
+        __snk_comp_160_10.append(area_1);
     }
     snakehead::list<snakehead::Int> __snk_comp_160_38;
     for (Base* __snk_v_b_160_38 : shapes) {
-        __snk_comp_160_38.append(__snk_v_b_160_38->area(3));
+        // L160: [b.area(scale=3) for b in shapes])
+        snakehead::Int area_2 = __snk_v_b_160_38->area(3);
+        SNK_CHECK(160);
+        __snk_comp_160_38.append(area_2);
     }
     snakehead::print(__snk_comp_160_10, __snk_comp_160_38);
     // L162: print(describe("order", float(order("ab")), float(order("cde")), scale=float(order("f"))))
-    double tmp_6 = snakehead::to_float(::varargs::order("ab"));
-    double tmp_7 = snakehead::to_float(::varargs::order("cde"));
-    snakehead::tuple_of<double> values = snakehead::tuple_of<double>{tmp_6, tmp_7};
-    double scale = snakehead::to_float(::varargs::order("f"));
-    snakehead::print(::varargs::describe("order", values, ", ", scale));
+    snakehead::Int order_1 = ::varargs::order("ab");
+    SNK_CHECK(162);
+    snakehead::Int order_2 = ::varargs::order("cde");
+    SNK_CHECK(162);
+    snakehead::tuple_of<double> values = snakehead::tuple_of<double>{snakehead::to_float(order_1),
+                                                                     snakehead::to_float(order_2)};
+    snakehead::Int order_3 = ::varargs::order("f");
+    SNK_CHECK(162);
+    snakehead::str describe_4 = ::varargs::describe("order", values, ", ",
+                                                    snakehead::to_float(order_3));
+    SNK_CHECK(162);
+    snakehead::print(describe_4);
     // L163: print(pick((1, 2), 2))
     snakehead::Int pick_3 = ::varargs::pick(snakehead::tuple_of<snakehead::Int>{1, 2}, 2);
     SNK_CHECK(163);

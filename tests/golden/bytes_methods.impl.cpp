@@ -20,6 +20,9 @@ namespace bytes_methods {
 // L4: def describe(data: bytes) -> str:
 snakehead::str describe(snakehead::bytes data)
 {
+    static constexpr snakehead::Function fn_{"describe", "bytes_methods.py", 4};
+    SNK_FRAME(snakehead::str);
+    SNK_ENTER();
     return data.hex() + " " + data.decode_latin1();
 }
 
@@ -28,6 +31,7 @@ void main()
 {
     static constexpr snakehead::Function fn_{"main", "bytes_methods.py", 8};
     SNK_FRAME(void);
+    SNK_ENTER();
     snakehead::bytes raw = snakehead::encode_utf8("naïve café ☕");
     SNK_CHECK(9);
     // L10: print(raw, raw.decode(), raw.decode("utf-8"), raw.decode(encoding="UTF8"))
@@ -58,8 +62,11 @@ void main()
     snakehead::bytes tmp_8 = snakehead::encode_utf8("Ünï");
     SNK_CHECK(16);
     snakehead::print(tmp_8.decode_latin1());
-    snakehead::print(::bytes_methods::describe(snakehead::bytes(std::string_view("\000\020\253\377", 4))),
-                     snakehead::bytes(std::string_view("", 0)).hex());
+    // L17: print(describe(b"\x00\x10\xab\xff"), b"".hex())
+    snakehead::str describe_1 = ::bytes_methods::describe(snakehead::bytes(std::string_view("\000\020\253\377",
+                                                                                            4)));
+    SNK_CHECK(17);
+    snakehead::print(describe_1, snakehead::bytes(std::string_view("", 0)).hex());
     // L18: print(bytes.fromhex("de ad BE EF"), bytes.fromhex(""), bytearray.fromhex(" 01 02 "))
     snakehead::bytes tmp_9 = snakehead::bytes::fromhex("de ad BE EF");
     SNK_CHECK(18);

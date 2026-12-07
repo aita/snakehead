@@ -1,6 +1,6 @@
 snakehead-interface 1
 module launch.parts (launch/parts.py)
 imports 
-def describe(n: int) -> str: not realtime
-def $init() -> None: realtime
-cpp-interface 4ad5744028e445da22596d76f724ef83
+def describe(n: int) -> str: may raise RecursionError; not realtime
+def $init() -> None: may raise RecursionError; realtime
+cpp-interface f63fcc8e81d4f1ea49b19e45f4857f23

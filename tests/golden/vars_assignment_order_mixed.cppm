@@ -256,6 +256,9 @@ inline constexpr snakehead::TypeTable Skips_table_{reflect_pool_, nullptr, nullp
 // L40: def retag(h: HasTag, t: str) -> None:
 template <HasTag_protocol HasTag_h> void retag(HasTag_h h, snakehead::str t)
 {
+    static constexpr snakehead::Function fn_{"retag", "vars_assignment_order_mixed.py", 40};
+    SNK_FRAME(void);
+    SNK_ENTER();
     snakehead::proto_set(HasTag_tag_(h)) = snakehead::shaded(t);
 }
 

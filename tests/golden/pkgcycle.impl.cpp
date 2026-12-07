@@ -26,6 +26,7 @@ void main()
 {
     static constexpr snakehead::Function fn_{"main", "pkgcycle.py", 9};
     SNK_FRAME(void);
+    SNK_ENTER();
     // L10: print("main", pc.a.LIMIT, b.load(), b.read())
     snakehead::Int load_1 = ::pc::b::load();
     SNK_CHECK(10);
@@ -39,6 +40,7 @@ void __snk_top()
 {
     static constexpr snakehead::Function fn_{"<module>", "pkgcycle.py", 1};
     SNK_FRAME(void);
+    SNK_ENTER();
     ::pc::a::__snk_init();
     SNK_CHECK(5);
     ::pc::b::__snk_init();

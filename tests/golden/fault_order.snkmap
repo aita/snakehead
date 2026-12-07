@@ -1,9 +1,9 @@
 snakehead-sourcemap 1
 file fault_order.cppm fault_order.py
 file fault_order.impl.cpp fault_order.py
-16 5 def say(v: int) -> int:
-18 6 print("say", v)
-19 7 return v
-23 10 def main() -> None:
-25 11 ys = [1, 2]
-27 12 print(say(1) + ys[5])
+20 5 def say(v: int) -> int:
+25 6 print("say", v)
+26 7 return v
+30 10 def main() -> None:
+35 11 ys = [1, 2]
+37 12 print(say(1) + ys[5])

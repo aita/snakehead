@@ -6,6 +6,10 @@
 //
 // The base class, defined before the import of shapes_b, whose class derives from it while
 // this module is still initialising; a variable that shapes_b's function reads when called.
+module;
+
+#include "snakehead/check.hpp"
+
 module shapes_b.cycle_;
 
 import snakehead;
@@ -15,6 +19,9 @@ namespace shapes_a {
 // L7: def area(self) -> int:
 snakehead::Int Shape::area()
 {
+    static constexpr snakehead::Function fn_{"area", "shapes_a.py", 7};
+    SNK_FRAME(snakehead::Int);
+    SNK_ENTER();
     return 0;
 }
 
@@ -30,8 +37,12 @@ const snakehead::Descriptor Shape::descriptor{"shapes_a.Shape", nullptr, &Shape:
 // L17: def make_square(n: int) -> shapes_b.Square:
 ::shapes_b::Square* make_square(snakehead::Int n)
 {
+    static constexpr snakehead::Function fn_{"make_square", "shapes_a.py", 17};
+    SNK_FRAME(::shapes_b::Square*);
+    SNK_ENTER();
     ::shapes_a::count += 1;
     ::shapes_b::Square* s = snakehead::init(snakehead::make<::shapes_b::Square>(), n);
+    SNK_CHECK(20);
     ::shapes_a::registry.append(s);
     return s;
 }
@@ -39,18 +50,29 @@ const snakehead::Descriptor Shape::descriptor{"shapes_a.Shape", nullptr, &Shape:
 // L25: def describe(s: Shape) -> str:
 snakehead::str describe(Shape* s)
 {
+    static constexpr snakehead::Function fn_{"describe", "shapes_a.py", 25};
+    SNK_FRAME(snakehead::str);
+    SNK_ENTER();
     // L26: return shapes_b.label(s) + " of area " + str(s.area())
-    snakehead::str tmp_1 = ::shapes_b::label(s) + " of area ";
-    snakehead::str tmp_2 = snakehead::to_str(s->area());
-    return tmp_1 + tmp_2;
+    snakehead::str label_1 = ::shapes_b::label(s);
+    SNK_CHECK(26);
+    snakehead::Int area_1 = s->area();
+    SNK_CHECK(26);
+    return label_1 + " of area " + snakehead::to_str(area_1);
 }
 
 // L29: def total_area() -> int:
 snakehead::Int total_area()
 {
+    static constexpr snakehead::Function fn_{"total_area", "shapes_a.py", 29};
+    SNK_FRAME(snakehead::Int);
+    SNK_ENTER();
     snakehead::Int total = 0;
     for (Shape* s : ::shapes_a::registry) {
-        total += s->area();
+        // L32: total += s.area()
+        snakehead::Int area_1 = s->area();
+        SNK_CHECK(32);
+        total += area_1;
     }
     return total;
 }
@@ -58,8 +80,12 @@ snakehead::Int total_area()
 // shapes_a.py's top, which the initialisation runs.
 void __snk_top()
 {
+    static constexpr snakehead::Function fn_{"<module>", "shapes_a.py", 1};
+    SNK_FRAME(void);
+    SNK_ENTER();
     snakehead::print("shapes_a: start");
     ::shapes_b::__snk_init();
+    SNK_CHECK(11);
     ::shapes_a::registry = snakehead::shaded(snakehead::list<Shape*>());
     ::shapes_a::count = 0;
     snakehead::print("shapes_a: end");

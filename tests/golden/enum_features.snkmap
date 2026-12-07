@@ -2,50 +2,50 @@ snakehead-sourcemap 1
 file enum_features.cppm enum_features.py
 file enum_features.impl.cpp enum_features.py
 27 61 def describe(p: Perm) -> str:
-29 62 out = ""
-30 63 for m in Perm:
-31 64 n = m.name
-32 65 if m in p:
-33 66 out += n if n is not None else "?"
-36 67 return out
-40 70 def main() -> None:
-44 71 rw = Perm.R | Perm.W
-45 72 print(rw, repr(rw), rw.name, rw.value, rw == Perm.RW)
-47 73 rx = Perm.X | Perm.R
-48 74 print(rx, repr(rx), Perm.R in rx, Perm.W in rx, Perm.W not in rx)
-50 75 none = rw & Perm.X
-51 76 print(none, repr(none), none.name, bool(none), bool(rw))
-53 77 if not none:
-54 78 print("empty")
-56 79 perms = [p for p in Perm]
-62 80 print(~Perm.R, ~rw, rw ^ Perm.RW, Perm(5), Perm["RW"], perms, len(Perm))
-70 81 names = [m.name for m in Perm]
-75 82 print(describe(rx), describe(Perm.RW), names)
-76 83 flags = {Perm.R: "read", rw: "read-write"}
-78 84 print(flags[Perm.RW], Perm.R | Perm.W in flags)
-79 85 m = Mode.A | Mode.C
-81 86 print(m, repr(m), m.name, m + 1, m | 4, repr(Mode.A | 4), ~Mode.A, repr(~Mode.A), Mode(16))
-103 87 print(f"{m}", f"{rw}", m & Mode.B, int(Mode.B) * 2, Mode.B * 2)
-105 88 colors = [c for c in Color]
-110 89 crimson = Color.CRIMSON
-112 90 print(crimson, crimson is Color.RED, Color.LIME.name, Color(2), Color["CRIMSON"], len(Color), colors)
-120 91 print(Color.parse("blue"), Color.first(), Color.count(), Color.RED.warm, Color.BLUE.warm)
-126 92 print(Color.RED.mix(Color.LIME), Color.GREEN.parse("red"))
-130 93 print(Suit.HEARTS, repr(Suit.SPADES), [Suit.HEARTS, Suit.SPADES], f"{Suit.SPADES}", str(Suit.HEARTS))
-136 94 print(Perm(8))
-144 29 def parse(s: str) -> "Color":
-147 30 return Color[s.upper()]
-156 33 def first(cls) -> "Color":
-158 34 for c in cls:
-159 35 return c
-161 36 return cls.RED
-165 39 def count(cls) -> int:
-167 40 return len(cls)
-171 43 def warm(self) -> bool:
-173 44 return self is Color.RED
-177 46 def mix(self, other: "Color") -> str:
-179 47 return self.name + "+" + other.name
-183 54 def __str__(self) -> str:
-185 55 return self.name.lower()
-189 57 def __repr__(self) -> str:
-191 58 return "Suit(" + self.value + ")"
+32 62 out = ""
+33 63 for m in Perm:
+34 64 n = m.name
+35 65 if m in p:
+36 66 out += n if n is not None else "?"
+39 67 return out
+43 70 def main() -> None:
+48 71 rw = Perm.R | Perm.W
+49 72 print(rw, repr(rw), rw.name, rw.value, rw == Perm.RW)
+51 73 rx = Perm.X | Perm.R
+52 74 print(rx, repr(rx), Perm.R in rx, Perm.W in rx, Perm.W not in rx)
+54 75 none = rw & Perm.X
+55 76 print(none, repr(none), none.name, bool(none), bool(rw))
+57 77 if not none:
+58 78 print("empty")
+60 79 perms = [p for p in Perm]
+66 80 print(~Perm.R, ~rw, rw ^ Perm.RW, Perm(5), Perm["RW"], perms, len(Perm))
+74 81 names = [m.name for m in Perm]
+80 82 print(describe(rx), describe(Perm.RW), names)
+85 83 flags = {Perm.R: "read", rw: "read-write"}
+87 84 print(flags[Perm.RW], Perm.R | Perm.W in flags)
+88 85 m = Mode.A | Mode.C
+90 86 print(m, repr(m), m.name, m + 1, m | 4, repr(Mode.A | 4), ~Mode.A, repr(~Mode.A), Mode(16))
+112 87 print(f"{m}", f"{rw}", m & Mode.B, int(Mode.B) * 2, Mode.B * 2)
+114 88 colors = [c for c in Color]
+119 89 crimson = Color.CRIMSON
+121 90 print(crimson, crimson is Color.RED, Color.LIME.name, Color(2), Color["CRIMSON"], len(Color), colors)
+129 91 print(Color.parse("blue"), Color.first(), Color.count(), Color.RED.warm, Color.BLUE.warm)
+141 92 print(Color.RED.mix(Color.LIME), Color.GREEN.parse("red"))
+147 93 print(Suit.HEARTS, repr(Suit.SPADES), [Suit.HEARTS, Suit.SPADES], f"{Suit.SPADES}", str(Suit.HEARTS))
+158 94 print(Perm(8))
+166 29 def parse(s: str) -> "Color":
+172 30 return Color[s.upper()]
+181 33 def first(cls) -> "Color":
+186 34 for c in cls:
+187 35 return c
+189 36 return cls.RED
+193 39 def count(cls) -> int:
+198 40 return len(cls)
+202 43 def warm(self) -> bool:
+207 44 return self is Color.RED
+211 46 def mix(self, other: "Color") -> str:
+216 47 return self.name + "+" + other.name
+220 54 def __str__(self) -> str:
+225 55 return self.name.lower()
+229 57 def __repr__(self) -> str:
+234 58 return "Suit(" + self.value + ")"

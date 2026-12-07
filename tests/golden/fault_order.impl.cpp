@@ -6,6 +6,10 @@
 //
 // A fault comes after the effects Python performs before it: `say(1)` is
 // printed, then reading ys[5] faults (IndexError).
+module;
+
+#include "snakehead/check.hpp"
+
 module fault_order;
 
 import snakehead;
@@ -15,6 +19,9 @@ namespace fault_order {
 // L5: def say(v: int) -> int:
 snakehead::Int say(snakehead::Int v)
 {
+    static constexpr snakehead::Function fn_{"say", "fault_order.py", 5};
+    SNK_FRAME(snakehead::Int);
+    SNK_ENTER();
     snakehead::print("say", v);
     return v;
 }
@@ -22,11 +29,14 @@ snakehead::Int say(snakehead::Int v)
 // L10: def main() -> None:
 void main()
 {
+    static constexpr snakehead::Function fn_{"main", "fault_order.py", 10};
+    SNK_FRAME(void);
+    SNK_ENTER();
     snakehead::list<snakehead::Int> ys{1, 2};
     // L12: print(say(1) + ys[5])
     snakehead::Int say_1 = ::fault_order::say(1);
-    snakehead::Int tmp_1 = ys[5];
-    snakehead::print(say_1 + tmp_1);
+    SNK_CHECK(12);
+    snakehead::print(say_1 + ys[5]);
 }
 
 }  // namespace fault_order

@@ -6,6 +6,10 @@
 //
 // A module of tests/modules/shelf found through its snakehead.build's paths= (PYTHONPATH under
 // CPython).
+module;
+
+#include "snakehead/check.hpp"
+
 export module measures;
 
 import snakehead;

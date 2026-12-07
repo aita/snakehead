@@ -71,13 +71,20 @@ template <class T> T first_of(snakehead::list<T> xs, snakehead::fn<bool(T)> test
 {
     static constexpr snakehead::Function fn_{"first_of", "raising_values.py", 47};
     SNK_FRAME(T);
+    SNK_ENTER();
     for (T x : xs) {
-        if (test(x)) {
+        // L49: if test(x):
+        //          return x
+        bool result_1 = test(x);
+        SNK_CHECK(49);
+        if (result_1) {
             return x;
         }
     }
     // L51: raise Stop("none matched")
-    SNK_RAISE(snakehead::init(snakehead::make<Stop>(), "none matched"), 51);
+    Stop* stop_1 = snakehead::init(snakehead::make<Stop>(), "none matched");
+    SNK_CHECK(51);
+    SNK_RAISE(stop_1, 51);
 }
 
 // L72: def capped(x: int) -> int:

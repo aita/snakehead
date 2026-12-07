@@ -23,8 +23,10 @@ void main()
 {
     static constexpr snakehead::Function fn_{"main", "report.py", 6};
     SNK_FRAME(void);
+    SNK_ENTER();
     snakehead::stack<::totals::Tally> tally_obj;
     ::totals::Tally* t = snakehead::init(tally_obj.make(), "report");
+    SNK_CHECK(7);
     // L8: print(t.add_all([1, 2, 3]), t.add_all([10]), t.added, total())
     snakehead::Int add_all_1 = t->add_all(snakehead::list<snakehead::Int>{1, 2, 3});
     SNK_CHECK(8);

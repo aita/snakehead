@@ -17,6 +17,7 @@
 module;
 
 #include <cstdint>
+#include "snakehead/check.hpp"
 
 module classes;
 
@@ -27,12 +28,19 @@ namespace classes {
 // L20: def __add__(self, o: "P") -> "P":
 P P::operator+(const P& o) const
 {
+    static constexpr snakehead::Function fn_{"__add__", "classes.py", 20};
+    SNK_FRAME(P);
+    snakehead::runtime_called snk_onward_;
+    SNK_ENTER();
     return {x + o.x, y + o.y};
 }
 
 // L23: def norm1(self) -> float:
 double P::norm1() const
 {
+    static constexpr snakehead::Function fn_{"norm1", "classes.py", 23};
+    SNK_FRAME(double);
+    SNK_ENTER();
     return snakehead::abs(x) + snakehead::abs(y);
 }
 
@@ -80,6 +88,9 @@ const snakehead::Descriptor Item::descriptor{"Item", nullptr, &Item::gc_type, "_
 // L34: def __init__(self, size: int) -> None:
 void Box::init_(snakehead::Int size)
 {
+    static constexpr snakehead::Function fn_{"__init__", "classes.py", 34};
+    SNK_FRAME(void);
+    SNK_ENTER();
     this->size = size;
     items = snakehead::shaded(snakehead::list<Item*>());
     opened = false;
@@ -102,9 +113,16 @@ const snakehead::Descriptor Box::descriptor{"Box", nullptr, &Box::gc_type, "__ma
 // L41: def __init__(self, n: int) -> None:
 void Shelf::init_(snakehead::Int n)
 {
+    static constexpr snakehead::Function fn_{"__init__", "classes.py", 41};
+    SNK_FRAME(void);
+    SNK_ENTER();
     boxes = snakehead::shaded(snakehead::list<Box*>());
     for (std::int64_t i = 0; i < n; i++) {
-        boxes.append(snakehead::init(snakehead::make<Box>(), snakehead::Int(i) + 1));
+        // L44: self.boxes.append(Box(i + 1))
+        snakehead::list<Box*> tmp_1 = boxes;
+        Box* box_1 = snakehead::init(snakehead::make<Box>(), snakehead::Int(i) + 1);
+        SNK_CHECK(44);
+        tmp_1.append(box_1);
     }
     total = n;
 }
@@ -125,12 +143,18 @@ const snakehead::Descriptor Shelf::descriptor{"Shelf", nullptr, &Shelf::gc_type,
 // L49: def __init__(self, tag: int) -> None:
 void Base::init_(snakehead::Int tag)
 {
+    static constexpr snakehead::Function fn_{"__init__", "classes.py", 49};
+    SNK_FRAME(void);
+    SNK_ENTER();
     this->tag = tag;
 }
 
 // L52: def describe(self) -> int:
 snakehead::Int Base::describe()
 {
+    static constexpr snakehead::Function fn_{"describe", "classes.py", 52};
+    SNK_FRAME(snakehead::Int);
+    SNK_ENTER();
     return tag * 10;
 }
 
@@ -149,7 +173,13 @@ const snakehead::Descriptor Base::descriptor{"Base", nullptr, &Base::gc_type, "_
 // L57: def twice(self) -> int:
 snakehead::Int Derived::twice()
 {
-    return describe() * 2;
+    static constexpr snakehead::Function fn_{"twice", "classes.py", 57};
+    SNK_FRAME(snakehead::Int);
+    SNK_ENTER();
+    // L58: return self.describe() * 2
+    snakehead::Int describe_1 = describe();
+    SNK_CHECK(58);
+    return describe_1 * 2;
 }
 
 void Derived::trace_fields(snakehead::Tracer& t) const
@@ -169,12 +199,18 @@ const snakehead::Descriptor Derived::descriptor{"Derived", &Base::descriptor, &D
 // L62: def __init__(self) -> None:
 void Cursor::init_()
 {
+    static constexpr snakehead::Function fn_{"__init__", "classes.py", 62};
+    SNK_FRAME(void);
+    SNK_ENTER();
     x = 0;
 }
 
 // L65: def move(self, x: int) -> int:
 snakehead::Int Cursor::move(snakehead::Int x)
 {
+    static constexpr snakehead::Function fn_{"move", "classes.py", 65};
+    SNK_FRAME(snakehead::Int);
+    SNK_ENTER();
     this->x += x;
     return this->x;
 }
@@ -194,22 +230,40 @@ const snakehead::Descriptor Cursor::descriptor{"Cursor", nullptr, &Cursor::gc_ty
 // L70: def main() -> None:
 void main()
 {
+    static constexpr snakehead::Function fn_{"main", "classes.py", 70};
+    SNK_FRAME(void);
+    SNK_ENTER();
     snakehead::stack<Box> box_obj;
     snakehead::stack<Shelf> shelf_obj;
     snakehead::stack<Derived> derived_obj;
     snakehead::stack<Cursor> cursor_obj;
     P p = P{1.0, -2.0} + P{0.5, 0.5};
-    snakehead::print(p.x, p.y, p.norm1());
+    // L72: print(p.x, p.y, p.norm1())
+    double norm1_1 = p.norm1();
+    SNK_CHECK(72);
+    snakehead::print(p.x, p.y, norm1_1);
     Box* b = snakehead::init(box_obj.make(), 3);
+    SNK_CHECK(73);
     b->items.append(snakehead::init(snakehead::make<Item>(), 2, 1.0));
     b->items.append(snakehead::init(snakehead::make<Item>(), 5, 0.25));
     snakehead::print(b->size, snakehead::len(b->items), b->items[1]->str_(), b->opened);
     Shelf* s = snakehead::init(shelf_obj.make(), 3);
+    SNK_CHECK(77);
     snakehead::print(s->total, s->boxes[2]->size);
-    snakehead::print(snakehead::init(derived_obj.make(), 4)->twice());
+    // L79: print(Derived(4).twice())
+    Derived* derived_1 = snakehead::init(derived_obj.make(), 4);
+    SNK_CHECK(79);
+    snakehead::Int twice_1 = derived_1->twice();
+    SNK_CHECK(79);
+    snakehead::print(twice_1);
     Cursor* c = snakehead::init(cursor_obj.make());
+    SNK_CHECK(80);
     c->move(3);
-    snakehead::print(c->move(4));
+    SNK_CHECK(81);
+    // L82: print(c.move(4))
+    snakehead::Int move_1 = c->move(4);
+    SNK_CHECK(82);
+    snakehead::print(move_1);
 }
 
 }  // namespace classes

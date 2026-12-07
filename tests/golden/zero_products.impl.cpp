@@ -19,6 +19,9 @@ namespace zero_products {
 // L6: def __init__(self, n: int) -> None:
 void Counter::init_(snakehead::Int n)
 {
+    static constexpr snakehead::Function fn_{"__init__", "zero_products.py", 6};
+    SNK_FRAME(void);
+    SNK_ENTER();
     this->n = n;
 }
 
@@ -37,6 +40,9 @@ const snakehead::Descriptor Counter::descriptor{"Counter", nullptr, &Counter::gc
 // L10: def total(xs: list[int]) -> int:
 snakehead::Int total(snakehead::list<snakehead::Int> xs)
 {
+    static constexpr snakehead::Function fn_{"total", "zero_products.py", 10};
+    SNK_FRAME(snakehead::Int);
+    SNK_ENTER();
     snakehead::Int t = xs[0] * 0;
     for (snakehead::Int x : xs) {
         t = t + x;
@@ -49,10 +55,12 @@ void main()
 {
     static constexpr snakehead::Function fn_{"main", "zero_products.py", 17};
     SNK_FRAME(void);
+    SNK_ENTER();
     snakehead::stack<Counter> counter_obj;
     snakehead::list<snakehead::Int> xs{3, 4, 5};
     snakehead::Int n = 7;
     Counter* c = snakehead::init(counter_obj.make(), 9);
+    SNK_CHECK(20);
     // L21: print(total(xs), xs[1] * 0, 0 * xs[2], n * 0, 0 * n, c.n * 0, 0 * c.n)
     snakehead::Int total_1 = ::zero_products::total(xs);
     SNK_CHECK(21);

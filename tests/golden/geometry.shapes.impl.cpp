@@ -5,6 +5,10 @@
 // does not read like the Python.
 //
 // Classes other modules use and subclass; a relative import of a sibling module.
+module;
+
+#include "snakehead/check.hpp"
+
 module geometry.shapes;
 
 import snakehead;
@@ -16,6 +20,9 @@ namespace geometry::shapes {
 // L6: def __init__(self, name: str, at: Vec) -> None:
 void Shape::init_(snakehead::str name, const ::geometry::vec::Vec& at)
 {
+    static constexpr snakehead::Function fn_{"__init__", "geometry/shapes.py", 6};
+    SNK_FRAME(void);
+    SNK_ENTER();
     this->name = snakehead::shaded(name);
     this->at = at;
 }
@@ -23,17 +30,24 @@ void Shape::init_(snakehead::str name, const ::geometry::vec::Vec& at)
 // L10: def area(self) -> float:
 double Shape::area()
 {
+    static constexpr snakehead::Function fn_{"area", "geometry/shapes.py", 10};
+    SNK_FRAME(double);
+    SNK_ENTER();
     return 0.0;
 }
 
 // L13: def describe(self) -> str:
 snakehead::str Shape::describe()
 {
+    static constexpr snakehead::Function fn_{"describe", "geometry/shapes.py", 13};
+    SNK_FRAME(snakehead::str);
+    SNK_ENTER();
     // L14: return f"{self.name} at ({self.at.x}, {self.at.y}) area {self.area():.2f}"
     snakehead::str tmp_1 = name;
     double tmp_2 = at.x;
     double tmp_3 = at.y;
     double area_1 = area();
+    SNK_CHECK(14);
     return snakehead::format(tmp_1, " at (", tmp_2, ", ", tmp_3, ") area ",
                              snakehead::fixed(area_1, 2));
 }
@@ -55,13 +69,20 @@ const snakehead::Descriptor Shape::descriptor{"geometry.shapes.Shape", nullptr, 
 // L18: def __init__(self, at: Vec, side: float) -> None:
 void Square::init_(const ::geometry::vec::Vec& at, double side)
 {
+    static constexpr snakehead::Function fn_{"__init__", "geometry/shapes.py", 18};
+    SNK_FRAME(void);
+    SNK_ENTER();
     Shape::init_("square", at);
+    SNK_CHECK(19);
     this->side = side;
 }
 
 // L22: def area(self) -> float:
 double Square::area()
 {
+    static constexpr snakehead::Function fn_{"area", "geometry/shapes.py", 22};
+    SNK_FRAME(double);
+    SNK_ENTER();
     return side * side;
 }
 
@@ -83,9 +104,15 @@ const snakehead::Descriptor Square::descriptor{"geometry.shapes.Square", &Shape:
 // L26: def total_area(shapes: list[Shape]) -> float:
 double total_area(snakehead::list<Shape*> shapes)
 {
+    static constexpr snakehead::Function fn_{"total_area", "geometry/shapes.py", 26};
+    SNK_FRAME(double);
+    SNK_ENTER();
     double total = 0.0;
     for (Shape* s : shapes) {
-        total += s->area();
+        // L29: total += s.area()
+        double area_1 = s->area();
+        SNK_CHECK(29);
+        total += area_1;
     }
     return total;
 }
@@ -94,10 +121,16 @@ double total_area(snakehead::list<Shape*> shapes)
 // The largest dot product of two positions.
 double spread(snakehead::list<Shape*> shapes)
 {
+    static constexpr snakehead::Function fn_{"spread", "geometry/shapes.py", 33};
+    SNK_FRAME(double);
+    SNK_ENTER();
     double best = 0.0;
     for (Shape* a : shapes) {
         for (Shape* b : shapes) {
-            best = snakehead::max_of<double>(best, ::geometry::vec::dot(a->at, b->at));
+            // L38: best = max(best, dot(a.at, b.at))
+            double dot_1 = ::geometry::vec::dot(a->at, b->at);
+            SNK_CHECK(38);
+            best = snakehead::max_of<double>(best, dot_1);
         }
     }
     return best;

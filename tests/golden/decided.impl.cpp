@@ -54,6 +54,9 @@ const snakehead::Descriptor Oops::descriptor{"Oops", &snakehead::Exception::desc
 // L22: def __init__(self) -> None:
 void Box::init_()
 {
+    static constexpr snakehead::Function fn_{"__init__", "decided.py", 22};
+    SNK_FRAME(void);
+    SNK_ENTER();
     kids = snakehead::shaded(std::variant<snakehead::list<snakehead::Int>,
                              std::monostate>{std::in_place_index<1>});
     val = snakehead::shaded(std::variant<snakehead::Int, snakehead::str,
@@ -64,6 +67,9 @@ void Box::init_()
 // L27: def reset(self) -> None:
 void Box::reset()
 {
+    static constexpr snakehead::Function fn_{"reset", "decided.py", 27};
+    SNK_FRAME(void);
+    SNK_ENTER();
     kids = snakehead::shaded(std::variant<snakehead::list<snakehead::Int>,
                              std::monostate>{std::in_place_index<1>});
 }
@@ -71,6 +77,9 @@ void Box::reset()
 // L30: def fill(self, n: int) -> int:
 snakehead::Int Box::fill(snakehead::Int n)
 {
+    static constexpr snakehead::Function fn_{"fill", "decided.py", 30};
+    SNK_FRAME(snakehead::Int);
+    SNK_ENTER();
     if (kids.index() == 1) {
         kids = snakehead::shaded(std::variant<snakehead::list<snakehead::Int>,
                                  std::monostate>{std::in_place_index<0>, snakehead::list<snakehead::Int>()});
@@ -86,6 +95,9 @@ snakehead::Int Box::fill(snakehead::Int n)
 // L40: def pick(self, s: bool) -> str:
 snakehead::str Box::pick(bool s)
 {
+    static constexpr snakehead::Function fn_{"pick", "decided.py", 40};
+    SNK_FRAME(snakehead::str);
+    SNK_ENTER();
     if (s) {
         val = snakehead::shaded(std::variant<snakehead::Int, snakehead::str,
                                 std::monostate>{std::in_place_index<1>, "s"});
@@ -99,8 +111,12 @@ snakehead::str Box::pick(bool s)
 // L48: def refill(self) -> int:
 snakehead::Int Box::refill()
 {
+    static constexpr snakehead::Function fn_{"refill", "decided.py", 48};
+    SNK_FRAME(snakehead::Int);
+    SNK_ENTER();
     leaf = snakehead::init(snakehead::make<Leaf>(), 5);
     reset();
+    SNK_CHECK(51);
     return snakehead::not_none(leaf)->v;
 }
 
@@ -109,6 +125,7 @@ snakehead::Int Box::guarded(bool fail)
 {
     static constexpr snakehead::Function fn_{"guarded", "decided.py", 54};
     SNK_FRAME(snakehead::Int);
+    SNK_ENTER();
     snakehead::Int n;
     snakehead::try_(
         [&] {
@@ -220,12 +237,19 @@ const snakehead::Descriptor Pair::descriptor{"Pair", nullptr, &Pair::gc_type, "_
 // L124: def __init__(self, n: str) -> None:
 void Named::init_(snakehead::str n)
 {
+    static constexpr snakehead::Function fn_{"__init__", "decided.py", 124};
+    SNK_FRAME(void);
+    SNK_ENTER();
     this->n = snakehead::shaded(n);
 }
 
 // L127: def __repr__(self) -> str:
 snakehead::str Named::repr_()
 {
+    static constexpr snakehead::Function fn_{"__repr__", "decided.py", 127};
+    SNK_FRAME(snakehead::str);
+    snakehead::runtime_called snk_onward_;
+    SNK_ENTER();
     return "Named(" + n + ")";
 }
 
@@ -276,6 +300,7 @@ snakehead::Int step(bool fail)
 {
     static constexpr snakehead::Function fn_{"step", "decided.py", 15};
     SNK_FRAME(snakehead::Int);
+    SNK_ENTER();
     if (fail) {
         // L17: raise Oops()
         SNK_RAISE(snakehead::make<Oops>(), 17);
@@ -286,6 +311,9 @@ snakehead::Int step(bool fail)
 // L63: def link(a: Box, b: Box) -> int:
 snakehead::Int link(Box* a, Box* b)
 {
+    static constexpr snakehead::Function fn_{"link", "decided.py", 63};
+    SNK_FRAME(snakehead::Int);
+    SNK_ENTER();
     a->leaf = snakehead::init(snakehead::make<Leaf>(), 1);
     snakehead::Int x = snakehead::not_none(a->leaf)->v;
     b->leaf = snakehead::init(snakehead::make<Leaf>(), 2);
@@ -296,6 +324,9 @@ snakehead::Int link(Box* a, Box* b)
 snakehead::str tested_again(Box* b, std::variant<snakehead::Int, std::monostate> n,
                             std::variant<snakehead::Int, snakehead::str, std::monostate> u)
 {
+    static constexpr snakehead::Function fn_{"tested_again", "decided.py", 71};
+    SNK_FRAME(snakehead::str);
+    SNK_ENTER();
     b->leaf = snakehead::init(snakehead::make<Leaf>(), 3);
     snakehead::str s = b->leaf != nullptr ? snakehead::str("set") : snakehead::str("unset");
     if (n.index() != 1 && u.index() != 2 && u.index() == 0) {
@@ -312,7 +343,9 @@ void assigned_fields()
 {
     static constexpr snakehead::Function fn_{"assigned_fields", "decided.py", 82};
     SNK_FRAME(void);
+    SNK_ENTER();
     Box* b = snakehead::init(snakehead::make<Box>());
+    SNK_CHECK(83);
     // L84: print(b.fill(3), b.fill(2), b.kids)
     snakehead::Int fill_1 = b->fill(3);
     SNK_CHECK(84);
@@ -334,7 +367,9 @@ void assigned_fields()
     SNK_CHECK(86);
     snakehead::print(refill_1, guarded_1, guarded_2);
     // L87: print(link(b, Box()), link(b, b))
-    snakehead::Int link_1 = ::decided::link(b, snakehead::init(snakehead::make<Box>()));
+    Box* box_1 = snakehead::init(snakehead::make<Box>());
+    SNK_CHECK(87);
+    snakehead::Int link_1 = ::decided::link(b, box_1);
     SNK_CHECK(87);
     snakehead::Int link_2 = ::decided::link(b, b);
     SNK_CHECK(87);
@@ -345,17 +380,22 @@ void assigned_fields()
                                                             std::variant<snakehead::Int,
                                                             snakehead::str,
                                                             std::monostate>{std::in_place_index<0>, 2});
+    SNK_CHECK(88);
     snakehead::str tested_again_2 = ::decided::tested_again(b, std::variant<snakehead::Int,
                                                             std::monostate>{std::in_place_index<1>},
                                                             std::variant<snakehead::Int,
                                                             snakehead::str,
                                                             std::monostate>{std::in_place_index<1>, "x"});
+    SNK_CHECK(88);
     snakehead::print(tested_again_1, tested_again_2);
 }
 
 std::pair<snakehead::Int, snakehead::Int> lambda_closure_104_53::operator()(std::pair<snakehead::Int,
                                                                             snakehead::Int> k)
 {
+    static constexpr snakehead::Function fn_{"<lambda>", "decided.py", 104};
+    SNK_FRAME(std::pair<snakehead::Int, snakehead::Int>);
+    SNK_ENTER();
     return k;
 }
 
@@ -366,6 +406,7 @@ void sorted_without_key()
 {
     static constexpr snakehead::Function fn_{"sorted_without_key", "decided.py", 91};
     SNK_FRAME(void);
+    SNK_ENTER();
     snakehead::list<std::pair<snakehead::Int, snakehead::str>> xs{std::pair<snakehead::Int,
                                                                   snakehead::str>{3, "c"},
                                                                   std::pair<snakehead::Int,
@@ -433,6 +474,9 @@ void sorted_without_key()
 // L136: def optional_fields_printed() -> None:
 void optional_fields_printed()
 {
+    static constexpr snakehead::Function fn_{"optional_fields_printed", "decided.py", 136};
+    SNK_FRAME(void);
+    SNK_ENTER();
     snakehead::stack<Pair> pair_obj;
     snakehead::stack<Holder> holder_obj;
     snakehead::stack<Holder> holder_obj_1;
@@ -450,7 +494,10 @@ void optional_fields_printed()
                               snakehead::list<Tree*>());
     snakehead::print(p->str_());
     snakehead::print(snakehead::list<Tree*>{a->parent, b->parent}, p->kids);
-    snakehead::print(snakehead::init(holder_obj.make(), snakehead::init(snakehead::make<Named>(), "x"))->str_(),
+    // L148: print(Holder(Named("x")), Holder(None))
+    Named* named_1 = snakehead::init(snakehead::make<Named>(), "x");
+    SNK_CHECK(148);
+    snakehead::print(snakehead::init(holder_obj.make(), named_1)->str_(),
                      snakehead::init(holder_obj_1.make(), nullptr)->str_());
     snakehead::list<Tree*> xs{nullptr, a};
     snakehead::print(xs, std::pair<Tree*, snakehead::Int>{a->parent, 3});
@@ -459,12 +506,18 @@ void optional_fields_printed()
 // L153: def pick(n: int) -> list[int]:
 snakehead::list<snakehead::Int> pick(snakehead::Int n)
 {
+    static constexpr snakehead::Function fn_{"pick", "decided.py", 153};
+    SNK_FRAME(snakehead::list<snakehead::Int>);
+    SNK_ENTER();
     return n != 0 ? snakehead::list<snakehead::Int>{n} : snakehead::list<snakehead::Int>();
 }
 
 // L157: def table(n: int) -> dict[str, int]:
 snakehead::dict<snakehead::str, snakehead::Int> table(snakehead::Int n)
 {
+    static constexpr snakehead::Function fn_{"table", "decided.py", 157};
+    SNK_FRAME(snakehead::dict<snakehead::str, snakehead::Int>);
+    SNK_ENTER();
     return n == 0 ? snakehead::dict<snakehead::str, snakehead::Int>() : snakehead::dict<snakehead::str, snakehead::Int>{{"n",
                                                                                                                          n}};
 }
@@ -472,14 +525,32 @@ snakehead::dict<snakehead::str, snakehead::Int> table(snakehead::Int n)
 // L161: def nothing() -> list[str]:
 snakehead::list<snakehead::str> nothing()
 {
+    static constexpr snakehead::Function fn_{"nothing", "decided.py", 161};
+    SNK_FRAME(snakehead::list<snakehead::str>);
+    SNK_ENTER();
     return snakehead::list<snakehead::str>();
 }
 
 // L165: def empty_branches() -> None:
 void empty_branches()
 {
-    snakehead::print(::decided::pick(3), ::decided::pick(0));
-    snakehead::print(::decided::table(0), ::decided::table(2), ::decided::nothing());
+    static constexpr snakehead::Function fn_{"empty_branches", "decided.py", 165};
+    SNK_FRAME(void);
+    SNK_ENTER();
+    // L167: print(pick(3), pick(0))
+    snakehead::list<snakehead::Int> pick_1 = ::decided::pick(3);
+    SNK_CHECK(167);
+    snakehead::list<snakehead::Int> pick_2 = ::decided::pick(0);
+    SNK_CHECK(167);
+    snakehead::print(pick_1, pick_2);
+    // L168: print(table(0), table(2), nothing())
+    snakehead::dict<snakehead::str, snakehead::Int> table_1 = ::decided::table(0);
+    SNK_CHECK(168);
+    snakehead::dict<snakehead::str, snakehead::Int> table_2 = ::decided::table(2);
+    SNK_CHECK(168);
+    snakehead::list<snakehead::str> nothing_1 = ::decided::nothing();
+    SNK_CHECK(168);
+    snakehead::print(table_1, table_2, nothing_1);
     snakehead::Int n = 4;
     snakehead::list<snakehead::Int> ys = n != 0 ? snakehead::list<snakehead::Int>{n} : snakehead::list<snakehead::Int>();
     ys.append(5);
@@ -499,6 +570,7 @@ void main()
 {
     static constexpr snakehead::Function fn_{"main", "decided.py", 181};
     SNK_FRAME(void);
+    SNK_ENTER();
     ::decided::assigned_fields();
     SNK_CHECK(182);
     ::decided::sorted_without_key();
@@ -506,6 +578,7 @@ void main()
     ::decided::optional_fields_printed();
     SNK_CHECK(184);
     ::decided::empty_branches();
+    SNK_CHECK(185);
 }
 
 }  // namespace decided

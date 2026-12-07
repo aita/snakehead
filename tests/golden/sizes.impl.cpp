@@ -5,6 +5,10 @@
 // does not read like the Python.
 //
 // A module variable another module's Finals are computed from (tests/modules/initorder).
+module;
+
+#include "snakehead/check.hpp"
+
 module sizes;
 
 import snakehead;
@@ -14,6 +18,9 @@ namespace sizes {
 // sizes.py's top, which the initialisation runs.
 void __snk_top()
 {
+    static constexpr snakehead::Function fn_{"<module>", "sizes.py", 1};
+    SNK_FRAME(void);
+    SNK_ENTER();
     ::sizes::SIZE = 2;
 }
 

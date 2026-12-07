@@ -7,6 +7,10 @@
 // A variable imported from a module of the cycle that its top assigns again later (PR 4c,
 // D6): `from m import x` copies the value it has when the import runs, as CPython's does, so
 // counter_b keeps 0 while counter_a's count becomes 5.
+module;
+
+#include "snakehead/check.hpp"
+
 module copied;
 
 import snakehead;
@@ -18,14 +22,25 @@ namespace copied {
 // L8: def main() -> None:
 void main()
 {
-    snakehead::print(::counter_a::count, ::counter_a::seen, ::counter_b::current());
+    static constexpr snakehead::Function fn_{"main", "copied.py", 8};
+    SNK_FRAME(void);
+    SNK_ENTER();
+    // L9: print(counter_a.count, counter_a.seen, counter_b.current())
+    snakehead::Int current_1 = ::counter_b::current();
+    SNK_CHECK(9);
+    snakehead::print(::counter_a::count, ::counter_a::seen, current_1);
 }
 
 // copied.py's top, which the initialisation runs.
 void __snk_top()
 {
+    static constexpr snakehead::Function fn_{"<module>", "copied.py", 1};
+    SNK_FRAME(void);
+    SNK_ENTER();
     ::counter_a::__snk_init();
+    SNK_CHECK(4);
     ::counter_b::__snk_init();
+    SNK_CHECK(5);
 }
 
 // The module's initialisation (copied.py's top): it runs once, at the first import of the module (again after one that raised).
@@ -45,8 +60,11 @@ void __snk_init()
 // L8: def main() -> None:
 void __snk_start()
 {
+    SNK_LIB_FRAME(void);
     ::copied::__snk_init();
+    SNK_CHECK(8);
     ::copied::main();
+    SNK_CHECK(8);
 }
 
 }  // namespace copied

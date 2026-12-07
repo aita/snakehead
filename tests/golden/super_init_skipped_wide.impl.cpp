@@ -32,6 +32,9 @@ HasF100::HasF100(snakehead::Int& f100, snakehead::SetBit f100_set) : f100(f100),
 // L17: def __init__(self, k: int) -> None:
 void Wide::init_(snakehead::Int k)
 {
+    static constexpr snakehead::Function fn_{"__init__", "super_init_skipped_wide.py", 17};
+    SNK_FRAME(void);
+    SNK_ENTER();
     snakehead::set_field(this, &Wide::f000, &Wide::fields_set_, 0, &Wide::fields_order_, 0) = k + 0;
     snakehead::set_field(this, &Wide::f001, &Wide::fields_set_, 1, &Wide::fields_order_, 1) = k + 1;
     snakehead::set_field(this, &Wide::f002, &Wide::fields_set_, 2, &Wide::fields_order_, 2) = k + 2;
@@ -430,9 +433,13 @@ const snakehead::Descriptor Wide::descriptor{"Wide", nullptr, &Wide::gc_type, "_
 // L151: def __init__(self, ready: bool) -> None:
 void Lazy::init_(bool ready)
 {
+    static constexpr snakehead::Function fn_{"__init__", "super_init_skipped_wide.py", 151};
+    SNK_FRAME(void);
+    SNK_ENTER();
     snakehead::stamp_field(this->ready, this->fields_order_, 130) = ready;
     if (ready) {
         Wide::init_(1000);
+        SNK_CHECK(154);
     }
 }
 
@@ -453,12 +460,21 @@ const snakehead::Descriptor Lazy::descriptor{"Lazy", &Wide::descriptor, &Lazy::g
 // L158: def __init__(self) -> None:
 void Base::init_()
 {
+    static constexpr snakehead::Function fn_{"__init__", "super_init_skipped_wide.py", 158};
+    SNK_FRAME(void);
+    SNK_ENTER();
     ok = true;
     hook();
+    SNK_CHECK(160);
 }
 
 // L162: def hook(self) -> None:
-void Base::hook() {}
+void Base::hook()
+{
+    static constexpr snakehead::Function fn_{"hook", "super_init_skipped_wide.py", 162};
+    SNK_FRAME(void);
+    SNK_ENTER();
+}
 
 void Base::trace_fields(snakehead::Tracer& t) const
 {
@@ -477,8 +493,12 @@ const snakehead::Descriptor Base::descriptor{"Base", nullptr, &Base::gc_type, "_
 // L167: def __init__(self) -> None:
 void Late::init_()
 {
+    static constexpr snakehead::Function fn_{"__init__", "super_init_skipped_wide.py", 167};
+    SNK_FRAME(void);
+    SNK_ENTER();
     this->fields_order_.mark_each({0});
     Base::init_();
+    SNK_CHECK(168);
     snakehead::set_field(this, &Late::g00, &Late::fields_set_, 0, &Late::fields_order_, 1) = 0;
     snakehead::set_field(this, &Late::g01, &Late::fields_set_, 1, &Late::fields_order_, 2) = 1;
     snakehead::set_field(this, &Late::g02, &Late::fields_set_, 2, &Late::fields_order_, 3) = 2;
@@ -554,6 +574,9 @@ void Late::init_()
 // L240: def hook(self) -> None:
 void Late::hook()
 {
+    static constexpr snakehead::Function fn_{"hook", "super_init_skipped_wide.py", 240};
+    SNK_FRAME(void);
+    SNK_ENTER();
     snakehead::print("hook", snakehead::field_is_set(this, &Late::fields_set_, 0),
                      snakehead::field_is_set(this, &Late::fields_set_, 69));
 }
@@ -644,6 +667,9 @@ const snakehead::Descriptor Late::descriptor{"Late", &Base::descriptor, &Late::g
 // L248: def describe(w: Wide) -> str:
 snakehead::str describe(Wide* w)
 {
+    static constexpr snakehead::Function fn_{"describe", "super_init_skipped_wide.py", 248};
+    SNK_FRAME(snakehead::str);
+    SNK_ENTER();
     if (snakehead::field_is_set(w, &Wide::fields_set_,
                                 129) && snakehead::get_field(w, &Wide::f129, &Wide::fields_set_, 129, "f129") == 0) {
         return "zero";
@@ -660,8 +686,11 @@ void main()
 {
     static constexpr snakehead::Function fn_{"main", "super_init_skipped_wide.py", 258};
     SNK_FRAME(void);
+    SNK_ENTER();
     Lazy* a = snakehead::init(snakehead::make<Lazy>(), true);
+    SNK_CHECK(259);
     Lazy* b = snakehead::init(snakehead::make<Lazy>(), false);
+    SNK_CHECK(260);
     // L261: print(a.f000, a.f063, a.f064, a.f127, a.f128, a.f129)
     snakehead::Int tmp_1 = snakehead::get_field(a, &Wide::f000, &Wide::fields_set_, 0, "f000");
     snakehead::Int tmp_2 = snakehead::get_field(a, &Wide::f063, &Wide::fields_set_, 63, "f063");
@@ -703,8 +732,9 @@ void main()
     SNK_CHECK(273);
     snakehead::str describe_2 = ::super_init_skipped_wide::describe(b);
     SNK_CHECK(273);
-    snakehead::str describe_3 = ::super_init_skipped_wide::describe(snakehead::init(snakehead::make<Wide>(),
-                                                                                    0));
+    Wide* wide_1 = snakehead::init(snakehead::make<Wide>(), 0);
+    SNK_CHECK(273);
+    snakehead::str describe_3 = ::super_init_skipped_wide::describe(wide_1);
     SNK_CHECK(273);
     snakehead::print(f100_of_1, describe_1, describe_2, describe_3);
     snakehead::set_field(b, &Wide::f129, &Wide::fields_set_, 129, &Wide::fields_order_, 129) = 0;
@@ -713,6 +743,7 @@ void main()
     SNK_CHECK(275);
     snakehead::print(describe_4);
     Late* c = snakehead::init(snakehead::make<Late>());
+    SNK_CHECK(276);
     // L277: print(c.g00, c.g63, c.g64, c.g69, hasattr(c, ["g69"][0]))
     snakehead::Int tmp_11 = snakehead::get_field(c, &Late::g00, &Late::fields_set_, 0, "g00");
     snakehead::Int tmp_12 = snakehead::get_field(c, &Late::g63, &Late::fields_set_, 63, "g63");

@@ -6,6 +6,10 @@
 //
 // The program's first module (python -m launch): the package's __init__.py has run before
 // its first line, though nothing here imports the package until main() does.
+module;
+
+#include "snakehead/check.hpp"
+
 module launch.__snk_u_main;
 
 import snakehead;
@@ -17,16 +21,29 @@ namespace launch::__snk_u_main {
 // L6: def main() -> None:
 void main()
 {
+    static constexpr snakehead::Function fn_{"main", "launch/__main__.py", 6};
+    SNK_FRAME(void);
+    SNK_ENTER();
     ::launch::__snk_init();
+    SNK_CHECK(7);
     ::launch::parts::__snk_init();
+    SNK_CHECK(7);
     ::launch::__snk_init();
-    snakehead::print(::launch::parts::describe(2), ::launch::STEPS);
+    SNK_CHECK(8);
+    // L9: print(describe(2), launch.STEPS)
+    snakehead::str describe_1 = ::launch::parts::describe(2);
+    SNK_CHECK(9);
+    snakehead::print(describe_1, ::launch::STEPS);
 }
 
 // launch/__main__.py's top, which the initialisation runs.
 void __snk_top()
 {
+    static constexpr snakehead::Function fn_{"<module>", "launch/__main__.py", 1};
+    SNK_FRAME(void);
+    SNK_ENTER();
     ::launch::__snk_init();
+    SNK_CHECK(1);
     snakehead::print("launch.__main__: starts");
 }
 
@@ -47,8 +64,11 @@ void __snk_init()
 // L6: def main() -> None:
 void __snk_start()
 {
+    SNK_LIB_FRAME(void);
     ::launch::__snk_u_main::__snk_init();
+    SNK_CHECK(6);
     ::launch::__snk_u_main::main();
+    SNK_CHECK(6);
 }
 
 }  // namespace launch::__snk_u_main

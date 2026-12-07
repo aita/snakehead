@@ -1,5 +1,5 @@
 snakehead-interface 1
 module geometry (geometry/__init__.py)
 imports geometry.vec
-def unit_x() -> Vec: realtime
-cpp-interface c36c9252d2f9ebebec08e847a5b9263f
+def unit_x() -> Vec: may raise RecursionError; realtime
+cpp-interface c7eeecdb44ce845fa42e1f3d602cf198

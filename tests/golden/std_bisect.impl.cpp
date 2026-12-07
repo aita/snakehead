@@ -23,6 +23,7 @@ snakehead::str grade(snakehead::Int score)
 {
     static constexpr snakehead::Function fn_{"grade", "std_bisect.py", 7};
     SNK_FRAME(snakehead::str);
+    SNK_ENTER();
     snakehead::Int i = ::bisect::bisect<snakehead::Int>(snakehead::list<snakehead::Int>{60, 70, 80, 90},
                                                         score, 0, std::variant<snakehead::Int,
                                                         std::monostate>{std::in_place_index<1>});
@@ -35,6 +36,7 @@ void main()
 {
     static constexpr snakehead::Function fn_{"main", "std_bisect.py", 13};
     SNK_FRAME(void);
+    SNK_ENTER();
     snakehead::list<snakehead::Int> xs{1, 2, 2, 2, 3, 5, 8};
     for (snakehead::Int x : snakehead::list<snakehead::Int>{0, 1, 2, 4, 8, 9}) {
         // L16: print(x, bisect_left(xs, x), bisect_right(xs, x), bisect.bisect(xs, x))

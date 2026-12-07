@@ -31,6 +31,9 @@ namespace tasks {
 // L19: def __init__(self, code: int) -> None:
 void Oops::init_(snakehead::Int code)
 {
+    static constexpr snakehead::Function fn_{"__init__", "tasks.py", 19};
+    SNK_FRAME(void);
+    SNK_ENTER();
     this->code = code;
 }
 
@@ -52,6 +55,9 @@ const snakehead::Descriptor Oops::descriptor{"Oops", &snakehead::Exception::desc
 // L25: def __init__(self, name: str) -> None:
 void Span::init_(snakehead::str name)
 {
+    static constexpr snakehead::Function fn_{"__init__", "tasks.py", 25};
+    SNK_FRAME(void);
+    SNK_ENTER();
     this->name = snakehead::shaded(name);
 }
 
@@ -60,6 +66,7 @@ void Span::enter_()
 {
     static constexpr snakehead::Function fn_{"__enter__", "tasks.py", 28};
     SNK_FRAME(void);
+    SNK_ENTER();
     // L29: print("enter", self.name, frame())
     snakehead::str tmp_1 = name;
     std::int64_t frame_1 = snakehead::host_call(mockcore::frame);
@@ -72,6 +79,7 @@ bool Span::exit_(snakehead::BaseException* exc)
 {
     static constexpr snakehead::Function fn_{"__exit__", "tasks.py", 31};
     SNK_FRAME(bool);
+    SNK_ENTER();
     // L33: print("exit", self.name, frame(), exc is not None)
     snakehead::str tmp_1 = name;
     std::int64_t frame_1 = snakehead::host_call(mockcore::frame);
@@ -107,6 +115,9 @@ const snakehead::Descriptor Counter::descriptor{"Counter", nullptr, &Counter::gc
 // L153: def __init__(self) -> None:
 void Score::init_()
 {
+    static constexpr snakehead::Function fn_{"__init__", "tasks.py", 153};
+    SNK_FRAME(void);
+    SNK_ENTER();
     points = 0;
     log = snakehead::shaded(snakehead::list<snakehead::str>());
 }
@@ -127,6 +138,9 @@ const snakehead::Descriptor Score::descriptor{"Score", nullptr, &Score::gc_type,
 // L196: def __init__(self, code: int) -> None:
 void Lost::init_(snakehead::Int code)
 {
+    static constexpr snakehead::Function fn_{"__init__", "tasks.py", 196};
+    SNK_FRAME(void);
+    SNK_ENTER();
     this->code = code;
 }
 
@@ -153,6 +167,11 @@ nap::nap(snakehead::Int n) : n(n) {}
 // It is marked finished while it runs: an error leaves it so.
 bool nap::next(snakehead::Awaitable*& out)
 {
+    if (!snakehead::resume()) {
+        state = -1;
+        return false;
+    }
+    snakehead::activation depth_;
     const int __snk_resume = state;
     state = -1;
     switch (__snk_resume) {
@@ -209,6 +228,11 @@ load_all::load_all(snakehead::list<snakehead::str> names) : names(names) {}
 // It is marked finished while it runs: an error leaves it so.
 bool load_all::next(snakehead::Awaitable*& out)
 {
+    if (!snakehead::resume()) {
+        state = -1;
+        return false;
+    }
+    snakehead::activation depth_;
     const int __snk_resume = state;
     state = -1;
     switch (__snk_resume) {
@@ -277,6 +301,11 @@ child::child(snakehead::str label) : label(label) {}
 // It is marked finished while it runs: an error leaves it so.
 bool child::next(snakehead::Awaitable*& out)
 {
+    if (!snakehead::resume()) {
+        state = -1;
+        return false;
+    }
+    snakehead::activation depth_;
     const int __snk_resume = state;
     state = -1;
     switch (__snk_resume) {
@@ -343,6 +372,11 @@ Counter_tick::Counter_tick(Counter* self, snakehead::Int n) : self(self), n(n) {
 // It is marked finished while it runs: an error leaves it so.
 bool Counter_tick::next(snakehead::Awaitable*& out)
 {
+    if (!snakehead::resume()) {
+        state = -1;
+        return false;
+    }
+    snakehead::activation depth_;
     const int __snk_resume = state;
     state = -1;
     switch (__snk_resume) {
@@ -437,6 +471,11 @@ bool walker::body_1(snakehead::Awaitable*& out)
 // It is marked finished while it runs: an error leaves it so.
 bool walker::next(snakehead::Awaitable*& out)
 {
+    if (!snakehead::resume()) {
+        state = -1;
+        return false;
+    }
+    snakehead::activation depth_;
     const int __snk_resume = state;
     state = -1;
     switch (__snk_resume) {
@@ -487,7 +526,12 @@ bool walker::next(snakehead::Awaitable*& out)
         }
         snakehead::print("walker loaded", texts, frame_3);
         // L72: with Span("walk"):
-        with_1 = snakehead::init(snakehead::make<Span>(), "walk");
+        span_1 = snakehead::init(snakehead::make<Span>(), "walk");
+        if (snakehead::raised()) {
+            state = -1;
+            return false;
+        }
+        with_1 = span_1;
         with_1->enter_();
         if (snakehead::raised()) {
             state = -1;
@@ -504,6 +548,10 @@ bool walker::next(snakehead::Awaitable*& out)
             return false;
         }
         c = snakehead::init(snakehead::make<Counter>());
+        if (snakehead::raised()) {
+            state = -1;
+            return false;
+        }
         // L75: n = await c.tick(2)
         awaited_3 = snakehead::make<::tasks::Counter_tick>(c, 2);
     case 4:;
@@ -544,6 +592,7 @@ void walker::trace_fields(snakehead::Tracer& t) const
     snakehead::trace(t, this->frame_1);
     snakehead::trace(t, this->frame_2);
     snakehead::trace(t, this->frame_3);
+    snakehead::trace(t, this->span_1);
     snakehead::trace(t, this->frame_4);
     snakehead::trace(t, this->sleep_1);
     snakehead::trace(t, this->awaited_1);
@@ -566,6 +615,11 @@ failing::failing(snakehead::Int code) : code(code) {}
 // It is marked finished while it runs: an error leaves it so.
 bool failing::next(snakehead::Awaitable*& out)
 {
+    if (!snakehead::resume()) {
+        state = -1;
+        return false;
+    }
+    snakehead::activation depth_;
     const int __snk_resume = state;
     state = -1;
     switch (__snk_resume) {
@@ -592,7 +646,12 @@ bool failing::next(snakehead::Awaitable*& out)
             return false;
         }
         // L83: raise Oops(code)
-        snakehead::raise(snakehead::init(snakehead::make<Oops>(), code));
+        oops_1 = snakehead::init(snakehead::make<Oops>(), code);
+        if (snakehead::raised()) {
+            state = -1;
+            return false;
+        }
+        snakehead::raise(oops_1);
         state = -1;
         return false;
     }
@@ -605,6 +664,7 @@ void failing::trace_fields(snakehead::Tracer& t) const
     snakehead::Generator<snakehead::Awaitable*, snakehead::NoneType, snakehead::NoneType>::trace_fields(t);
     snakehead::trace(t, this->code);
     snakehead::trace(t, this->sleep_1);
+    snakehead::trace(t, this->oops_1);
     snakehead::trace(t, this->awaiting_1);
 }
 
@@ -662,6 +722,11 @@ void faulting::finally_1()
 // It is marked finished while it runs: an error leaves it so.
 bool faulting::next(snakehead::Awaitable*& out)
 {
+    if (!snakehead::resume()) {
+        state = -1;
+        return false;
+    }
+    snakehead::activation depth_;
     const int __snk_resume = state;
     state = -1;
     switch (__snk_resume) {
@@ -738,6 +803,11 @@ bool waiter::body_1(snakehead::Awaitable*& out)
 // It is marked finished while it runs: an error leaves it so.
 bool waiter::next(snakehead::Awaitable*& out)
 {
+    if (!snakehead::resume()) {
+        state = -1;
+        return false;
+    }
+    snakehead::activation depth_;
     const int __snk_resume = state;
     state = -1;
     switch (__snk_resume) {
@@ -865,6 +935,11 @@ void sleeper::finally_1()
 // It is marked finished while it runs: an error leaves it so.
 bool sleeper::next(snakehead::Awaitable*& out)
 {
+    if (!snakehead::resume()) {
+        state = -1;
+        return false;
+    }
+    snakehead::activation depth_;
     const int __snk_resume = state;
     state = -1;
     switch (__snk_resume) {
@@ -908,6 +983,11 @@ canceller::canceller(mockcore::Task* t, snakehead::Int after) : t(t), after(afte
 // It is marked finished while it runs: an error leaves it so.
 bool canceller::next(snakehead::Awaitable*& out)
 {
+    if (!snakehead::resume()) {
+        state = -1;
+        return false;
+    }
+    snakehead::activation depth_;
     const int __snk_resume = state;
     state = -1;
     switch (__snk_resume) {
@@ -1025,6 +1105,11 @@ bool stubborn::body_1(snakehead::Awaitable*& out)
 // It is marked finished while it runs: an error leaves it so.
 bool stubborn::next(snakehead::Awaitable*& out)
 {
+    if (!snakehead::resume()) {
+        state = -1;
+        return false;
+    }
+    snakehead::activation depth_;
     const int __snk_resume = state;
     state = -1;
     switch (__snk_resume) {
@@ -1139,6 +1224,11 @@ bool bad_fetch::body_1(snakehead::Awaitable*& out)
 // It is marked finished while it runs: an error leaves it so.
 bool bad_fetch::next(snakehead::Awaitable*& out)
 {
+    if (!snakehead::resume()) {
+        state = -1;
+        return false;
+    }
+    snakehead::activation depth_;
     const int __snk_resume = state;
     state = -1;
     switch (__snk_resume) {
@@ -1190,6 +1280,11 @@ quick::quick(snakehead::str label) : label(label) {}
 // It is marked finished while it runs: an error leaves it so.
 bool quick::next(snakehead::Awaitable*& out)
 {
+    if (!snakehead::resume()) {
+        state = -1;
+        return false;
+    }
+    snakehead::activation depth_;
     const int __snk_resume = state;
     state = -1;
     switch (__snk_resume) {
@@ -1225,6 +1320,11 @@ spawner::spawner() {}
 // It is marked finished while it runs: an error leaves it so.
 bool spawner::next(snakehead::Awaitable*& out)
 {
+    if (!snakehead::resume()) {
+        state = -1;
+        return false;
+    }
+    snakehead::activation depth_;
     const int __snk_resume = state;
     state = -1;
     switch (__snk_resume) {
@@ -1363,6 +1463,11 @@ bool scorer::body_2(snakehead::Awaitable*& out)
 // It is marked finished while it runs: an error leaves it so.
 bool scorer::next(snakehead::Awaitable*& out)
 {
+    if (!snakehead::resume()) {
+        state = -1;
+        return false;
+    }
+    snakehead::activation depth_;
     const int __snk_resume = state;
     state = -1;
     switch (__snk_resume) {
@@ -1655,6 +1760,11 @@ meddler::meddler(Score* sc) : sc(sc) {}
 // It is marked finished while it runs: an error leaves it so.
 bool meddler::next(snakehead::Awaitable*& out)
 {
+    if (!snakehead::resume()) {
+        state = -1;
+        return false;
+    }
+    snakehead::activation depth_;
     const int __snk_resume = state;
     state = -1;
     switch (__snk_resume) {
@@ -1711,12 +1821,18 @@ const snakehead::Descriptor meddler::descriptor{"meddler", nullptr, &meddler::gc
 // L37: def __init__(self) -> None:
 void Counter::init_()
 {
+    static constexpr snakehead::Function fn_{"__init__", "tasks.py", 37};
+    SNK_FRAME(void);
+    SNK_ENTER();
     ticks = snakehead::shaded(snakehead::list<snakehead::Int>());
 }
 
 // L40: async def tick(self, n: int) -> int:
 snakehead::Coroutine<snakehead::Int>* Counter::tick(snakehead::Int n)
 {
+    static constexpr snakehead::Function fn_{"tick", "tasks.py", 40};
+    SNK_FRAME(snakehead::Coroutine<snakehead::Int>*);
+    SNK_ENTER();
     return snakehead::make<::tasks::Counter_tick>(this, n);
 }
 
@@ -1726,11 +1842,15 @@ snakehead::Coroutine<snakehead::Int>* Counter::tick(snakehead::Int n)
 void host_exceptions()
 {
     static constexpr snakehead::Function fn_{"host_exceptions", "tasks.py", 201};
+    SNK_FRAME(void);
+    SNK_ENTER();
     snakehead::try_(
         [&] {
             SNK_FRAME(void);
             // L205: raise Lost(3)
-            SNK_RAISE(snakehead::init(snakehead::make<Lost>(), 3), 205);
+            Lost* lost_1 = snakehead::init(snakehead::make<Lost>(), 3);
+            SNK_CHECK(205);
+            SNK_RAISE(lost_1, 205);
         },
         snakehead::except<mockcore::TaskFailed>([&](mockcore::TaskFailed* e) {
             snakehead::print("caught", snakehead::type_attr_name(snakehead::type_of(e)),
@@ -1739,7 +1859,7 @@ void host_exceptions()
                 snakehead::print("code", static_cast<Lost*>(e)->code);
             }
         }));
-    snakehead::onward_if_raised();
+    SNK_PASS
     snakehead::try_(
         [&] {
             SNK_FRAME(void);
@@ -1759,7 +1879,9 @@ void setup()
 {
     static constexpr snakehead::Function fn_{"setup", "tasks.py", 216};
     SNK_FRAME(void);
+    SNK_ENTER();
     ::tasks::host_exceptions();
+    SNK_CHECK(217);
     snakehead::host_call_allocating(mockcore::spawn, snakehead::make<::tasks::walker>());
     SNK_CHECK(218);
     mockcore::Task* f = snakehead::host_call_allocating(mockcore::spawn,
@@ -1799,6 +1921,7 @@ void setup()
     snakehead::host_call_allocating(mockcore::spawn, snakehead::make<::tasks::spawner>());
     SNK_CHECK(232);
     Score* sc = snakehead::init(snakehead::make<Score>());
+    SNK_CHECK(233);
     snakehead::host_call_allocating(mockcore::spawn, snakehead::make<::tasks::scorer>(sc));
     SNK_CHECK(234);
     snakehead::host_call_allocating(mockcore::spawn, snakehead::make<::tasks::meddler>(sc));
@@ -1809,6 +1932,9 @@ void setup()
 // Garbage between frames.
 snakehead::Int churn(snakehead::Int r)
 {
+    static constexpr snakehead::Function fn_{"churn", "tasks.py", 238};
+    SNK_FRAME(snakehead::Int);
+    SNK_ENTER();
     snakehead::list<snakehead::list<snakehead::Int>> junk;
     for (std::int64_t i = 0; i < 40; i++) {
         junk.append(snakehead::list<snakehead::Int>{r, i, r * snakehead::Int(i)});

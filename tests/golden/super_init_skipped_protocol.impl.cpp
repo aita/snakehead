@@ -39,6 +39,9 @@ Labelled::Labelled(snakehead::str& name, snakehead::Int& size, snakehead::SetBit
 // L21: def __init__(self, name: str) -> None:
 void Base::init_(snakehead::str name)
 {
+    static constexpr snakehead::Function fn_{"__init__", "super_init_skipped_protocol.py", 21};
+    SNK_FRAME(void);
+    SNK_ENTER();
     snakehead::set_field(this, &Base::name, &Base::fields_set_, 0) = snakehead::shaded(name);
     snakehead::set_field(this, &Base::size, &Base::fields_set_, 1) = 3;
 }
@@ -59,9 +62,13 @@ const snakehead::Descriptor Base::descriptor{"Base", nullptr, &Base::gc_type, "_
 // L27: def __init__(self, ready: bool) -> None:
 void Lazy::init_(bool ready)
 {
+    static constexpr snakehead::Function fn_{"__init__", "super_init_skipped_protocol.py", 27};
+    SNK_FRAME(void);
+    SNK_ENTER();
     this->ready = ready;
     if (ready) {
         Base::init_("lazy");
+        SNK_CHECK(30);
     }
 }
 
@@ -82,6 +89,9 @@ const snakehead::Descriptor Lazy::descriptor{"Lazy", &Base::descriptor, &Lazy::g
 // L34: def __init__(self) -> None:
 void Plain::init_()
 {
+    static constexpr snakehead::Function fn_{"__init__", "super_init_skipped_protocol.py", 34};
+    SNK_FRAME(void);
+    SNK_ENTER();
     name = snakehead::shaded("plain");
     size = 1;
 }
@@ -102,12 +112,21 @@ const snakehead::Descriptor Plain::descriptor{"Plain", nullptr, &Plain::gc_type,
 // L40: def __init__(self) -> None:
 void Shown::init_()
 {
+    static constexpr snakehead::Function fn_{"__init__", "super_init_skipped_protocol.py", 40};
+    SNK_FRAME(void);
+    SNK_ENTER();
     size = 0;
     show();
+    SNK_CHECK(42);
 }
 
 // L44: def show(self) -> None:
-void Shown::show() {}
+void Shown::show()
+{
+    static constexpr snakehead::Function fn_{"show", "super_init_skipped_protocol.py", 44};
+    SNK_FRAME(void);
+    SNK_ENTER();
+}
 
 void Shown::trace_fields(snakehead::Tracer& t) const
 {
@@ -124,13 +143,20 @@ const snakehead::Descriptor Shown::descriptor{"Shown", nullptr, &Shown::gc_type,
 // L49: def __init__(self) -> None:
 void Later::init_()
 {
+    static constexpr snakehead::Function fn_{"__init__", "super_init_skipped_protocol.py", 49};
+    SNK_FRAME(void);
+    SNK_ENTER();
     Shown::init_();
+    SNK_CHECK(50);
     snakehead::set_field(this, &Later::name, &Later::fields_set_, 0) = snakehead::shaded("later");
 }
 
 // L53: def show(self) -> None:
 void Later::show()
 {
+    static constexpr snakehead::Function fn_{"show", "super_init_skipped_protocol.py", 53};
+    SNK_FRAME(void);
+    SNK_ENTER();
     snakehead::print("shown, name set:", snakehead::field_is_set(this, &Later::fields_set_, 0));
 }
 
@@ -153,6 +179,7 @@ void main()
 {
     static constexpr snakehead::Function fn_{"main", "super_init_skipped_protocol.py", 73};
     SNK_FRAME(void);
+    SNK_ENTER();
     snakehead::stack<Lazy> lazy_obj;
     snakehead::stack<Plain> plain_obj;
     snakehead::stack<Later> later_obj;
@@ -161,42 +188,64 @@ void main()
     snakehead::stack<Lazy> lazy_obj_1;
     snakehead::stack<Named_of<Lazy*>> named_of_obj_2;
     // L74: print(show(Lazy(True)), show(Plain()), show(Later()))
-    snakehead::str show_1 = ::super_init_skipped_protocol::show<Lazy*>(snakehead::init(lazy_obj.make(),
-                                                                                       true));
+    Lazy* lazy_1 = snakehead::init(lazy_obj.make(), true);
     SNK_CHECK(74);
-    snakehead::str show_2 = ::super_init_skipped_protocol::show<Plain*>(snakehead::init(plain_obj.make()));
+    snakehead::str show_1 = ::super_init_skipped_protocol::show<Lazy*>(lazy_1);
     SNK_CHECK(74);
-    snakehead::str show_3 = ::super_init_skipped_protocol::show<Later*>(snakehead::init(later_obj.make()));
+    Plain* plain_1 = snakehead::init(plain_obj.make());
+    SNK_CHECK(74);
+    snakehead::str show_2 = ::super_init_skipped_protocol::show<Plain*>(plain_1);
+    SNK_CHECK(74);
+    Later* later_1 = snakehead::init(later_obj.make());
+    SNK_CHECK(74);
+    snakehead::str show_3 = ::super_init_skipped_protocol::show<Later*>(later_1);
     SNK_CHECK(74);
     snakehead::print(show_1, show_2, show_3);
-    Named* a = named_of_obj.make(snakehead::init(snakehead::make<Lazy>(), true));
+    // L75: a: Named = Lazy(True)
+    Lazy* lazy_2 = snakehead::init(snakehead::make<Lazy>(), true);
+    SNK_CHECK(75);
+    Named* a = named_of_obj.make(lazy_2);
     snakehead::print(snakehead::proto_get(Named_name_(a), "name"));
-    Named* p = named_of_obj_1.make(snakehead::init(snakehead::make<Plain>()));
+    // L77: p: Named = Plain()
+    Plain* plain_2 = snakehead::init(snakehead::make<Plain>());
+    SNK_CHECK(77);
+    Named* p = named_of_obj_1.make(plain_2);
     snakehead::print(snakehead::proto_get(Named_name_(p), "name"));
     Lazy* late = snakehead::init(lazy_obj_1.make(), false);
+    SNK_CHECK(79);
     ::super_init_skipped_protocol::rename<Lazy*>(late, "set later");
+    SNK_CHECK(80);
     // L81: print(late.name, show(late))
     snakehead::str tmp_1 = snakehead::get_field(late, &Base::name, &Base::fields_set_, 0, "name");
     snakehead::str show_4 = ::super_init_skipped_protocol::show<Lazy*>(late);
     SNK_CHECK(81);
     snakehead::print(tmp_1, show_4);
     // L82: held: list[Labelled] = [Lazy(True), Plain(), Later()]
-    Labelled* labelled_of_1 = snakehead::make<Labelled_of<Lazy*>>(snakehead::init(snakehead::make<Lazy>(),
-                                                                                  true));
-    Labelled* labelled_of_2 = snakehead::make<Labelled_of<Plain*>>(snakehead::init(snakehead::make<Plain>()));
-    Labelled* labelled_of_3 = snakehead::make<Labelled_of<Later*>>(snakehead::init(snakehead::make<Later>()));
+    Lazy* lazy_3 = snakehead::init(snakehead::make<Lazy>(), true);
+    SNK_CHECK(82);
+    Labelled* labelled_of_1 = snakehead::make<Labelled_of<Lazy*>>(lazy_3);
+    Plain* plain_3 = snakehead::init(snakehead::make<Plain>());
+    SNK_CHECK(82);
+    Labelled* labelled_of_2 = snakehead::make<Labelled_of<Plain*>>(plain_3);
+    Later* later_2 = snakehead::init(snakehead::make<Later>());
+    SNK_CHECK(82);
+    Labelled* labelled_of_3 = snakehead::make<Labelled_of<Later*>>(later_2);
     snakehead::list<Labelled*> held{labelled_of_1, labelled_of_2, labelled_of_3};
     for (Labelled* h : held) {
         // L84: print(both(h), keep(h).name, show(h))
         snakehead::str both_1 = ::super_init_skipped_protocol::both<Labelled*>(h);
         SNK_CHECK(84);
-        snakehead::str tmp_2 = snakehead::proto_get(Named_name_(::super_init_skipped_protocol::keep<Labelled*>(h)),
-                                                    "name");
+        Named* keep_1 = ::super_init_skipped_protocol::keep<Labelled*>(h);
+        SNK_CHECK(84);
+        snakehead::str tmp_2 = snakehead::proto_get(Named_name_(keep_1), "name");
         snakehead::str show_5 = ::super_init_skipped_protocol::show<Labelled*>(h);
         SNK_CHECK(84);
         snakehead::print(both_1, tmp_2, show_5);
     }
-    Named* b = named_of_obj_2.make(snakehead::init(snakehead::make<Lazy>(), false));
+    // L85: b: Named = Lazy(False)
+    Lazy* lazy_4 = snakehead::init(snakehead::make<Lazy>(), false);
+    SNK_CHECK(85);
+    Named* b = named_of_obj_2.make(lazy_4);
     snakehead::proto_set(Named_name_(b)) = snakehead::shaded("via the protocol");
     snakehead::print(snakehead::proto_get(Named_name_(b), "name"),
                      snakehead::field_is_set(late, &Base::fields_set_, 1));

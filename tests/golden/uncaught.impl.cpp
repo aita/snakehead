@@ -19,6 +19,9 @@ namespace uncaught {
 // L6: def __init__(self, name: str) -> None:
 void Shape::init_(snakehead::str name)
 {
+    static constexpr snakehead::Function fn_{"__init__", "uncaught.py", 6};
+    SNK_FRAME(void);
+    SNK_ENTER();
     this->name = snakehead::shaded(name);
     sides = 0;
 }
@@ -39,7 +42,11 @@ const snakehead::Descriptor Shape::descriptor{"Shape", nullptr, &Shape::gc_type,
 // L12: def __init__(self, size: int) -> None:
 void Square::init_(snakehead::Int size)
 {
+    static constexpr snakehead::Function fn_{"__init__", "uncaught.py", 12};
+    SNK_FRAME(void);
+    SNK_ENTER();
     Shape::init_("rect");
+    SNK_CHECK(13);
     name = snakehead::shaded("square");
     sides = 4;
     this->size = size;
@@ -62,6 +69,9 @@ const snakehead::Descriptor Square::descriptor{"Square", &Shape::descriptor, &Sq
 // L20: def __init__(self, code: int) -> None:
 void Boom::init_(snakehead::Int code)
 {
+    static constexpr snakehead::Function fn_{"__init__", "uncaught.py", 20};
+    SNK_FRAME(void);
+    SNK_ENTER();
     this->code = code;
 }
 
@@ -85,9 +95,12 @@ snakehead::Int inner(snakehead::Int n)
 {
     static constexpr snakehead::Function fn_{"inner", "uncaught.py", 25};
     SNK_FRAME(snakehead::Int);
+    SNK_ENTER();
     if (n > 2) {
         // L27: raise Boom(n)
-        SNK_RAISE(snakehead::init(snakehead::make<Boom>(), n), 27);
+        Boom* boom_1 = snakehead::init(snakehead::make<Boom>(), n);
+        SNK_CHECK(27);
+        SNK_RAISE(boom_1, 27);
     }
     return n;
 }
@@ -97,6 +110,7 @@ snakehead::Int middle(snakehead::Int n)
 {
     static constexpr snakehead::Function fn_{"middle", "uncaught.py", 31};
     SNK_FRAME(snakehead::Int);
+    SNK_ENTER();
     snakehead::Int result = 0;
     snakehead::try_(
         [&] {
@@ -122,8 +136,10 @@ void main()
 {
     static constexpr snakehead::Function fn_{"main", "uncaught.py", 39};
     SNK_FRAME(void);
+    SNK_ENTER();
     snakehead::stack<Square> square_obj;
     Square* s = snakehead::init(square_obj.make(), 3);
+    SNK_CHECK(40);
     snakehead::print(s->name, s->sides, s->size);
     snakehead::try_(
         [&] {

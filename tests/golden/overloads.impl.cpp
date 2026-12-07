@@ -55,6 +55,9 @@ const snakehead::Descriptor Box::descriptor{"Box", nullptr, &Box::gc_type, "__ma
 // L19: def double(x: int | str) -> int | str:
 std::variant<snakehead::Int, snakehead::str> double_(std::variant<snakehead::Int, snakehead::str> x)
 {
+    static constexpr snakehead::Function fn_{"double", "overloads.py", 19};
+    SNK_FRAME(std::variant<snakehead::Int, snakehead::str>);
+    SNK_ENTER();
     if (x.index() == 0) {
         return std::variant<snakehead::Int, snakehead::str>{std::in_place_index<0>,
                                                             *std::get_if<0>(&x) * 2};
@@ -66,6 +69,9 @@ std::variant<snakehead::Int, snakehead::str> double_(std::variant<snakehead::Int
 // L29: def find(name: str, missing_ok: bool = False) -> Box | None:
 Box* find(snakehead::str name, bool missing_ok)
 {
+    static constexpr snakehead::Function fn_{"find", "overloads.py", 29};
+    SNK_FRAME(Box*);
+    SNK_ENTER();
     if (name == "" && missing_ok) {
         return nullptr;
     }
@@ -76,6 +82,9 @@ Box* find(snakehead::str name, bool missing_ok)
 std::variant<double, snakehead::Int> scale(std::variant<double, snakehead::Int> x,
                                            snakehead::Int by)
 {
+    static constexpr snakehead::Function fn_{"scale", "overloads.py", 39};
+    SNK_FRAME(std::variant<double, snakehead::Int>);
+    SNK_ENTER();
     if (x.index() == 1) {
         return std::variant<double, snakehead::Int>{std::in_place_index<1>,
                                                     *std::get_if<1>(&x) * by};
@@ -90,6 +99,7 @@ std::variant<double, snakehead::Int, snakehead::str> parse(std::variant<snakehea
 {
     static constexpr snakehead::Function fn_{"parse", "overloads.py", 49};
     SNK_FRAME(std::variant<double, snakehead::Int, snakehead::str>);
+    SNK_ENTER();
     if (text.index() == 0) {
         return std::variant<double, snakehead::Int, snakehead::str>{std::in_place_index<1>,
                                                                     *std::get_if<0>(&text)};
@@ -109,34 +119,56 @@ void main()
 {
     static constexpr snakehead::Function fn_{"main", "overloads.py", 57};
     SNK_FRAME(void);
-    snakehead::Int n = snakehead::overload_member<0>(::overloads::double_(std::variant<snakehead::Int,
-                                                                          snakehead::str>{std::in_place_index<0>, 21}));
+    SNK_ENTER();
+    // L58: n = double(21)
+    std::variant<snakehead::Int, snakehead::str> double_1 = ::overloads::double_(std::variant<snakehead::Int,
+                                                                                 snakehead::str>{std::in_place_index<0>, 21});
     SNK_CHECK(58);
-    snakehead::str s = snakehead::overload_member<1>(::overloads::double_(std::variant<snakehead::Int,
-                                                                          snakehead::str>{std::in_place_index<1>, "ab"}));
+    snakehead::Int n = snakehead::overload_member<0>(double_1);
+    SNK_CHECK(58);
+    // L59: s = double("ab")
+    std::variant<snakehead::Int, snakehead::str> double_2 = ::overloads::double_(std::variant<snakehead::Int,
+                                                                                 snakehead::str>{std::in_place_index<1>, "ab"});
+    SNK_CHECK(59);
+    snakehead::str s = snakehead::overload_member<1>(double_2);
     SNK_CHECK(59);
     snakehead::print(n + 1, s.upper());
-    Box* b = snakehead::overload_not_none(::overloads::find("key", false));
+    // L61: b = find("key")
+    Box* find_1 = ::overloads::find("key", false);
+    SNK_CHECK(61);
+    Box* b = snakehead::overload_not_none(find_1);
     SNK_CHECK(61);
     snakehead::print(b->label);
     Box* maybe = ::overloads::find("", true);
-    snakehead::print(maybe == nullptr, ::overloads::find("x", false));
+    SNK_CHECK(63);
+    // L64: print(maybe is None, find("x", missing_ok=False))
+    Box* find_2 = ::overloads::find("x", false);
+    SNK_CHECK(64);
+    snakehead::print(maybe == nullptr, find_2);
     // L65: print(scale(2), scale(1.5), scale(2, by=10), scale(x=0.5, by=4))
-    snakehead::Int tmp_1 = snakehead::overload_member<1>(::overloads::scale(std::variant<double,
-                                                                            snakehead::Int>{std::in_place_index<1>, 2},
-                                                                            3));
+    std::variant<double, snakehead::Int> scale_1 = ::overloads::scale(std::variant<double,
+                                                                      snakehead::Int>{std::in_place_index<1>, 2},
+                                                                      3);
     SNK_CHECK(65);
-    double tmp_2 = snakehead::overload_member<0>(::overloads::scale(std::variant<double,
-                                                                    snakehead::Int>{std::in_place_index<0>, 1.5},
-                                                                    3));
+    snakehead::Int tmp_1 = snakehead::overload_member<1>(scale_1);
     SNK_CHECK(65);
-    snakehead::Int tmp_3 = snakehead::overload_member<1>(::overloads::scale(std::variant<double,
-                                                                            snakehead::Int>{std::in_place_index<1>, 2},
-                                                                            10));
+    std::variant<double, snakehead::Int> scale_2 = ::overloads::scale(std::variant<double,
+                                                                      snakehead::Int>{std::in_place_index<0>, 1.5},
+                                                                      3);
     SNK_CHECK(65);
-    double tmp_4 = snakehead::overload_member<0>(::overloads::scale(std::variant<double,
-                                                                    snakehead::Int>{std::in_place_index<0>, 0.5},
-                                                                    4));
+    double tmp_2 = snakehead::overload_member<0>(scale_2);
+    SNK_CHECK(65);
+    std::variant<double, snakehead::Int> scale_3 = ::overloads::scale(std::variant<double,
+                                                                      snakehead::Int>{std::in_place_index<1>, 2},
+                                                                      10);
+    SNK_CHECK(65);
+    snakehead::Int tmp_3 = snakehead::overload_member<1>(scale_3);
+    SNK_CHECK(65);
+    std::variant<double, snakehead::Int> scale_4 = ::overloads::scale(std::variant<double,
+                                                                      snakehead::Int>{std::in_place_index<0>, 0.5},
+                                                                      4);
+    SNK_CHECK(65);
+    double tmp_4 = snakehead::overload_member<0>(scale_4);
     SNK_CHECK(65);
     snakehead::print(tmp_1, tmp_2, tmp_3, tmp_4);
     // L66: v = parse("12", True)

@@ -90,6 +90,7 @@ struct all_corners final : snakehead::Generator<snakehead::Int, snakehead::NoneT
     snakehead::Int c;
     snakehead::list<Shape*> sh_seq_1;
     snakehead::iterator_of<snakehead::list<Shape*>> sh_it_1;
+    snakehead::Iterator<snakehead::Int>* corners_1 = nullptr;
     snakehead::Iterator<snakehead::Int>* generator_1 = nullptr;
     int tstate_1 = 0;
 

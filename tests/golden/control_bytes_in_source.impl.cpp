@@ -18,6 +18,7 @@ void main()
 {
     static constexpr snakehead::Function fn_{"main", "control_bytes_in_source.py", 6};
     SNK_FRAME(void);
+    SNK_ENTER();
     snakehead::list<snakehead::Int> xs{1, 2};
     // L8: print("a\x01b",
     //           xs[1], [x * 2 for x in xs])

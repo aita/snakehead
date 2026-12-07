@@ -3,66 +3,66 @@ file generator_generic.cppm generator_generic.py
 27 9 class Point:
 45 41 class Bag[T]:
 76 17 def each[T](xs: list[T]) -> Iterator[T]:
-107 18 for x in xs:
-113 19 yield x
-146 22 def last_of[T](xs: list[T]) -> Generator[T, None, T]:
-177 23 for x in xs:
-183 24 yield x
-193 25 return xs[-1]
-221 28 def tagged[T](xs: list[T]) -> Iterator[T]:
-257 30 for x in xs:
-263 31 yield x
-280 33 print("tagged closed")
-293 29 try:
-330 36 def pairs[K, V](ks: list[K], vs: list[V]) -> Iterator[tuple[K, V]]:
-367 37 for i in range(min(len(ks), len(vs))):
-370 38 yield (ks[i], vs[i])
-408 54 def again(xs: list[int]) -> Iterator[int]:
-426 45 def each(self) -> Iterator[T]:
-457 46 for x in self.items:
-463 47 yield x
-498 49 def twice(self, n: int) -> Iterator[T]:
-529 50 for _ in range(n):
-531 51 yield from self.each()
-567 42 def __init__(self, items: list[T]) -> None:
-569 43 self.items = items
-573 45 def each(self) -> Iterator[T]:
-579 49 def twice(self, n: int) -> Iterator[T]:
+112 18 for x in xs:
+118 19 yield x
+151 22 def last_of[T](xs: list[T]) -> Generator[T, None, T]:
+187 23 for x in xs:
+193 24 yield x
+203 25 return xs[-1]
+231 28 def tagged[T](xs: list[T]) -> Iterator[T]:
+267 30 for x in xs:
+273 31 yield x
+290 33 print("tagged closed")
+308 29 try:
+345 36 def pairs[K, V](ks: list[K], vs: list[V]) -> Iterator[tuple[K, V]]:
+387 37 for i in range(min(len(ks), len(vs))):
+390 38 yield (ks[i], vs[i])
+428 54 def again(xs: list[int]) -> Iterator[int]:
+446 45 def each(self) -> Iterator[T]:
+482 46 for x in self.items:
+488 47 yield x
+523 49 def twice(self, n: int) -> Iterator[T]:
+559 50 for _ in range(n):
+561 51 yield from self.each()
+597 42 def __init__(self, items: list[T]) -> None:
+602 43 self.items = items
+606 45 def each(self) -> Iterator[T]:
+615 49 def twice(self, n: int) -> Iterator[T]:
 file generator_generic.impl.cpp generator_generic.py
 g 25
 31 10 def __init__(self, x: int) -> None:
-33 11 self.x = x
-37 13 def __repr__(self) -> str:
-39 14 return f"Point({self.x})"
-65 55 r = yield from last_of(xs)
-76 56 print("last", r)
-78 57 yield r * 10
-106 60 def main() -> None:
-111 61 for n in each([1, 2, 3]):
-115 62 print(n)
-117 61 for n in each([1, 2, 3]):
-119 63 for s in each(["a", "b"]):
-122 64 print(s)
-124 63 for s in each(["a", "b"]):
-126 65 for p in each([Point(1), Point(2)]):
-129 66 print(p, p.x)
-131 65 for p in each([Point(1), Point(2)]):
-133 67 for v in again([4, 5]):
-136 68 print("again", v)
-138 67 for v in again([4, 5]):
-140 69 for t in tagged([7, 8, 9]):
-146 70 print(t)
-147 71 if t == 8:
-148 72 break
-155 69 for t in tagged([7, 8, 9]):
-157 73 for k, v2 in pairs(["x", "y", "z"], [1.5, 2.5]):
-161 74 print(k, v2)
-163 73 for k, v2 in pairs(["x", "y", "z"], [1.5, 2.5]):
-167 75 for w in Bag(["p", "q"]).twice(2):
-172 76 print("bag", w)
-178 75 for w in Bag(["p", "q"]).twice(2):
-179 77 bag = Bag([1, 2])
-181 78 it = bag.each()
-183 79 print("bag next", next(it), next(it), next(it, 0))
-190 80 g = each([10, 20])
-193 81 print(next(g), next(g), next(g, -1))
+36 11 self.x = x
+40 13 def __repr__(self) -> str:
+46 14 return f"Point({self.x})"
+77 55 r = yield from last_of(xs)
+88 56 print("last", r)
+90 57 yield r * 10
+118 60 def main() -> None:
+124 61 for n in each([1, 2, 3]):
+128 62 print(n)
+130 61 for n in each([1, 2, 3]):
+132 63 for s in each(["a", "b"]):
+135 64 print(s)
+137 63 for s in each(["a", "b"]):
+141 65 for p in each([Point(1), Point(2)]):
+148 66 print(p, p.x)
+150 65 for p in each([Point(1), Point(2)]):
+152 67 for v in again([4, 5]):
+155 68 print("again", v)
+157 67 for v in again([4, 5]):
+159 69 for t in tagged([7, 8, 9]):
+166 70 print(t)
+167 71 if t == 8:
+168 72 break
+176 69 for t in tagged([7, 8, 9]):
+178 73 for k, v2 in pairs(["x", "y", "z"], [1.5, 2.5]):
+182 74 print(k, v2)
+184 73 for k, v2 in pairs(["x", "y", "z"], [1.5, 2.5]):
+188 75 for w in Bag(["p", "q"]).twice(2):
+197 76 print("bag", w)
+203 75 for w in Bag(["p", "q"]).twice(2):
+204 77 bag = Bag([1, 2])
+207 78 it = bag.each()
+210 79 print("bag next", next(it), next(it), next(it, 0))
+217 80 g = each([10, 20])
+220 81 print(next(g), next(g), next(g, -1))

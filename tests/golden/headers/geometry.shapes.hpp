@@ -8,6 +8,7 @@
 #pragma once
 
 #include "snakehead/snakehead.hpp"
+#include "snakehead/check.hpp"
 #include "geometry.hpp"
 #include "geometry.vec.hpp"
 

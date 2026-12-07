@@ -34,6 +34,7 @@ snakehead::Int parse(snakehead::str s)
 {
     static constexpr snakehead::Function fn_{"parse", "module_var_paths.py", 11};
     SNK_FRAME(snakehead::Int);
+    SNK_ENTER();
     if (s == "x") {
         // L13: raise Skip()
         SNK_RAISE(snakehead::make<Skip>(), 13);
@@ -44,6 +45,9 @@ snakehead::Int parse(snakehead::str s)
 // L32: def report() -> str:
 snakehead::str report()
 {
+    static constexpr snakehead::Function fn_{"report", "module_var_paths.py", 32};
+    SNK_FRAME(snakehead::str);
+    SNK_ENTER();
     return snakehead::format(snakehead::module_var(::module_var_paths::MODE, ::module_var_paths::__snk_set_MODE, snakehead::FaultKind::NameError, "name 'MODE' is not defined"),
                              " ",
                              snakehead::module_var(::module_var_paths::ITEM, ::module_var_paths::__snk_set_ITEM, snakehead::FaultKind::NameError, "name 'ITEM' is not defined"),
@@ -53,13 +57,21 @@ snakehead::str report()
 // L36: def main() -> None:
 void main()
 {
-    snakehead::print(::module_var_paths::report(), ::module_var_paths::CFG);
+    static constexpr snakehead::Function fn_{"main", "module_var_paths.py", 36};
+    SNK_FRAME(void);
+    SNK_ENTER();
+    // L37: print(report(), CFG)
+    snakehead::str report_1 = ::module_var_paths::report();
+    SNK_CHECK(37);
+    snakehead::print(report_1, ::module_var_paths::CFG);
 }
 
 // module_var_paths.py's top, which the initialisation runs.
 void __snk_top()
 {
     static constexpr snakehead::Function fn_{"<module>", "module_var_paths.py", 1};
+    SNK_FRAME(void);
+    SNK_ENTER();
     if (snakehead::len(snakehead::sys::argv) < 100) {
         ::module_var_paths::MODE = snakehead::shaded("short");
         ::module_var_paths::__snk_set_MODE = true;
@@ -83,13 +95,14 @@ void __snk_top()
         snakehead::except<Skip>([&](Skip*) {
             ::module_var_paths::VALUE = -1;
         }));
-    snakehead::onward_if_raised();
+    SNK_PASS
     ::module_var_paths::WHOLE = snakehead::shaded(snakehead::list<snakehead::Int>());
     if (snakehead::len(snakehead::sys::argv) >= 0) {
         ::module_var_paths::WHOLE.append(1);
     }
     ::module_var_paths::CFG = 3;
     ::module_var_paths::main();
+    SNK_CHECK(42);
 }
 
 // The module's initialisation (module_var_paths.py's top): it runs once, at the first import of the module (again after one that raised).
@@ -114,7 +127,9 @@ void __snk_init()
 // L17: if len(sys.argv) < 100:
 void __snk_start()
 {
+    SNK_LIB_FRAME(void);
     ::module_var_paths::__snk_init();
+    SNK_CHECK(17);
 }
 
 }  // namespace module_var_paths

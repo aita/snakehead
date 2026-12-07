@@ -5,6 +5,10 @@
 // does not read like the Python.
 //
 // Imported only inside a function of tables.py: initialised at the first call reaching it.
+module;
+
+#include "snakehead/check.hpp"
+
 export module lazy;
 
 import snakehead;

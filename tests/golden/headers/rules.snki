@@ -1,6 +1,6 @@
 snakehead-interface 1
 module rules (rules.py)
 imports registry
-def rule_count() -> int: realtime
-def $init() -> None: not realtime
-cpp-interface d05e716d68730cff38b713524c8b201c
+def rule_count() -> int: may raise RecursionError; realtime
+def $init() -> None: may raise RecursionError; not realtime
+cpp-interface 0db5d6923e32bea19979677555d1a10c

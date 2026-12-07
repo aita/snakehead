@@ -2,31 +2,31 @@ snakehead-sourcemap 1
 file generator_fault_inside.cppm generator_fault_inside.py
 22 8 class Scope:
 41 21 def inner(xs: list[int]) -> Iterator[int]:
-79 33 def middle(xs: list[int]) -> Iterator[int]:
+80 33 def middle(xs: list[int]) -> Iterator[int]:
 file generator_fault_inside.impl.cpp generator_fault_inside.py
 22 9 def __init__(self, name: str) -> None:
-24 10 self.name = name
-28 12 def __enter__(self) -> "Scope":
-30 13 print("enter", self.name)
-31 14 return self
-35 16 def __exit__(self, exc_type: type[BaseException] | None, exc: BaseException | None,
-37 18 print("exit", self.name)
-61 23 with Scope("inner"):
-81 30 print("inner finally")
-89 24 for i in range(4):
-92 25 try:
-114 26 yield xs[i]
-130 28 print("inner step", i)
-143 22 try:
-185 35 for v in inner(xs):
-205 39 print("middle finally")
-215 36 with Scope("middle"):
-243 37 yield v * 10
-266 34 try:
-301 42 def main() -> None:
-305 43 try:
-309 44 for m in middle([1, 2]):
-315 45 print("got", m)
-322 44 for m in middle([1, 2]):
-325 47 print("main finally")
-327 43 try:
+27 10 self.name = name
+31 12 def __enter__(self) -> "Scope":
+36 13 print("enter", self.name)
+37 14 return self
+41 16 def __exit__(self, exc_type: type[BaseException] | None, exc: BaseException | None,
+46 18 print("exit", self.name)
+70 23 with Scope("inner"):
+99 30 print("inner finally")
+107 24 for i in range(4):
+110 25 try:
+132 26 yield xs[i]
+148 28 print("inner step", i)
+166 22 try:
+209 35 for v in inner(xs):
+229 39 print("middle finally")
+239 36 with Scope("middle"):
+276 37 yield v * 10
+304 34 try:
+340 42 def main() -> None:
+345 43 try:
+349 44 for m in middle([1, 2]):
+355 45 print("got", m)
+362 44 for m in middle([1, 2]):
+365 47 print("main finally")
+367 43 try:

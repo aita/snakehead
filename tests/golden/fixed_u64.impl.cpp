@@ -53,12 +53,18 @@ const snakehead::Descriptor Counter::descriptor{"Counter", nullptr, &Counter::gc
 // L15: def total(c: Counter) -> int:
 snakehead::Int total(Counter* c)
 {
+    static constexpr snakehead::Function fn_{"total", "fixed_u64.py", 15};
+    SNK_FRAME(snakehead::Int);
+    SNK_ENTER();
     return snakehead::Int(snakehead::widen_u64(c->hits)) + snakehead::widen_u64(c->misses);
 }
 
 // L19: def bump(c: Counter, n: int) -> None:
 void bump(Counter* c, snakehead::Int n)
 {
+    static constexpr snakehead::Function fn_{"bump", "fixed_u64.py", 19};
+    SNK_FRAME(void);
+    SNK_ENTER();
     c->hits = snakehead::fixed_add<std::uint64_t>(c->hits, static_cast<std::uint64_t>(n.value()));
 }
 
@@ -67,10 +73,12 @@ void main()
 {
     static constexpr snakehead::Function fn_{"main", "fixed_u64.py", 23};
     SNK_FRAME(void);
+    SNK_ENTER();
     snakehead::stack<Counter> counter_obj;
     Counter* c = snakehead::init(counter_obj.make(), static_cast<std::uint64_t>(5),
                                  static_cast<std::uint64_t>(0));
     ::fixed_u64::bump(c, 10);
+    SNK_CHECK(25);
     c->misses = static_cast<std::uint64_t>(1099511627776);
     // L27: print(c.hits, c.misses, total(c), c)
     std::uint64_t tmp_1 = c->hits;

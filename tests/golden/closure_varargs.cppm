@@ -6,6 +6,10 @@
 //
 // A nested function with a positional-only parameter, *args, keyword-only parameters and a
 // default computed when the def runs (specification 6), called as CPython calls it.
+module;
+
+#include "snakehead/check.hpp"
+
 export module closure_varargs;
 
 import snakehead;

@@ -1,6 +1,6 @@
 snakehead-interface 1
 module std_bisect (std_bisect.py)
 imports bisect
-def grade(score: int) -> str: may raise ValueError, IndexError; not realtime
-def main() -> None: may raise ValueError, IndexError; not realtime
+def grade(score: int) -> str: may raise ValueError, IndexError, RecursionError; not realtime
+def main() -> None: may raise ValueError, IndexError, RecursionError; not realtime
 cpp-interface 51f6144b16b98098a74802c552a17c84

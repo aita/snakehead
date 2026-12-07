@@ -2,43 +2,43 @@ snakehead-sourcemap 1
 file lists.cppm lists.py
 file lists.impl.cpp lists.py
 22 7 def main() -> None:
-26 8 xs = [5, 3, 8, 1]
-27 9 xs.append(9)
-29 10 print(xs.pop(), xs.pop(0), xs)
-34 11 xs.insert(1, 7)
-35 12 xs.insert(-100, 0)
-36 13 xs.insert(100, 4)
-38 14 print(xs, xs.index(8), xs.count(3))
-41 15 xs.extend([2, 2])
-42 16 xs.extend(xs)
-43 17 xs.remove(2)
-45 18 print(xs, len(xs))
-46 19 ys = xs.copy()
-47 20 ys.sort()
-48 21 print(ys, xs[1:4], xs[:2], xs[-3:], xs[2:], xs[5:1], xs[:])
-52 22 ys.reverse()
-53 23 print(ys, sorted(xs), sorted(xs, reverse=True))
-54 24 del ys[0]
-56 25 del ys[-1]
-58 26 print(ys)
-59 27 words = ["pear", "fig", "apple", "fig"]
-60 28 words.sort()
-62 29 print(words, min(words), max(words), words.index("fig"))
-69 30 fs = [2.5, -1.0, 0.0, -0.0, 3.25]
-70 31 fs.sort(reverse=True)
-72 32 print(fs, min(fs), max(fs), min(3, 1, 2), max(1.5, 2.5), min("b", "a"))
-80 33 print(sum([1, 2, 3]), sum(xs), [1, 2] + [3], [0] * 3, 2 * ["ab"], [1] * -1)
-86 34 flags = [True, False, True]
-87 35 flags[1] = True
-88 36 flags.append(False)
-89 37 print(flags, flags[0], flags.count(True), True in flags)
-90 38 grow = [1, 2]
-91 39 alias = grow
-92 40 grow += [3]
-93 41 grow += grow
-94 42 alias *= 2
-95 43 print(grow, alias, len(alias))
-96 44 zs: list[int] = []
-97 45 zs.clear()
-98 46 if len(sys.argv) > 0:
-100 47 print(zs.pop())
+27 8 xs = [5, 3, 8, 1]
+28 9 xs.append(9)
+30 10 print(xs.pop(), xs.pop(0), xs)
+35 11 xs.insert(1, 7)
+36 12 xs.insert(-100, 0)
+37 13 xs.insert(100, 4)
+39 14 print(xs, xs.index(8), xs.count(3))
+42 15 xs.extend([2, 2])
+43 16 xs.extend(xs)
+44 17 xs.remove(2)
+46 18 print(xs, len(xs))
+47 19 ys = xs.copy()
+48 20 ys.sort()
+49 21 print(ys, xs[1:4], xs[:2], xs[-3:], xs[2:], xs[5:1], xs[:])
+53 22 ys.reverse()
+54 23 print(ys, sorted(xs), sorted(xs, reverse=True))
+55 24 del ys[0]
+57 25 del ys[-1]
+59 26 print(ys)
+60 27 words = ["pear", "fig", "apple", "fig"]
+61 28 words.sort()
+63 29 print(words, min(words), max(words), words.index("fig"))
+70 30 fs = [2.5, -1.0, 0.0, -0.0, 3.25]
+71 31 fs.sort(reverse=True)
+73 32 print(fs, min(fs), max(fs), min(3, 1, 2), max(1.5, 2.5), min("b", "a"))
+81 33 print(sum([1, 2, 3]), sum(xs), [1, 2] + [3], [0] * 3, 2 * ["ab"], [1] * -1)
+87 34 flags = [True, False, True]
+88 35 flags[1] = True
+89 36 flags.append(False)
+90 37 print(flags, flags[0], flags.count(True), True in flags)
+91 38 grow = [1, 2]
+92 39 alias = grow
+93 40 grow += [3]
+94 41 grow += grow
+95 42 alias *= 2
+96 43 print(grow, alias, len(alias))
+97 44 zs: list[int] = []
+98 45 zs.clear()
+99 46 if len(sys.argv) > 0:
+101 47 print(zs.pop())

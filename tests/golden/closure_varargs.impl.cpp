@@ -6,6 +6,10 @@
 //
 // A nested function with a positional-only parameter, *args, keyword-only parameters and a
 // default computed when the def runs (specification 6), called as CPython calls it.
+module;
+
+#include "snakehead/check.hpp"
+
 module closure_varargs;
 
 import snakehead;
@@ -15,6 +19,9 @@ namespace closure_varargs {
 snakehead::str f_closure_8_4::operator()(snakehead::Int a, snakehead::tuple_of<snakehead::Int> rest,
                                          snakehead::Int k, snakehead::str m)
 {
+    static constexpr snakehead::Function fn_{"f", "closure_varargs.py", 8};
+    SNK_FRAME(snakehead::str);
+    SNK_ENTER();
     return snakehead::format(a, " ", snakehead::list_sum(rest), " ", k, " ", m);
 }
 
@@ -23,24 +30,45 @@ void f_closure_8_4::trace_fields(snakehead::Tracer&) const {}
 // L5: def outer(base: int) -> None:
 void outer(snakehead::Int base)
 {
+    static constexpr snakehead::Function fn_{"outer", "closure_varargs.py", 5};
+    SNK_FRAME(void);
+    SNK_ENTER();
     snakehead::Int scale = base * 2;
     snakehead::Int f_k_default = scale;
     snakehead::fn<snakehead::str(snakehead::Int, snakehead::tuple_of<snakehead::Int>,
                                  snakehead::Int, snakehead::str)> f = f_closure_8_4{};
-    snakehead::print(f(snakehead::Int(1), snakehead::tuple_of<snakehead::Int>(), f_k_default, "x"));
-    snakehead::print(f(snakehead::Int(1), snakehead::tuple_of<snakehead::Int>{2, 3},
-                       snakehead::Int(5), "x"));
-    snakehead::print(f(snakehead::Int(1), snakehead::tuple_of<snakehead::Int>(), f_k_default, "y"));
+    // L11: print(f(1))
+    snakehead::str result_1 = f(snakehead::Int(1), snakehead::tuple_of<snakehead::Int>(),
+                                f_k_default, "x");
+    SNK_CHECK(11);
+    snakehead::print(result_1);
+    // L12: print(f(1, 2, 3, k=5))
+    snakehead::str result_2 = f(snakehead::Int(1), snakehead::tuple_of<snakehead::Int>{2, 3},
+                                snakehead::Int(5), "x");
+    SNK_CHECK(12);
+    snakehead::print(result_2);
+    // L13: print(f(1, m="y"))
+    snakehead::str result_3 = f(snakehead::Int(1), snakehead::tuple_of<snakehead::Int>(),
+                                f_k_default, "y");
+    SNK_CHECK(13);
+    snakehead::print(result_3);
     snakehead::list<snakehead::Int> xs{4, 5};
-    snakehead::print(f(snakehead::Int(0),
-                       snakehead::tuple_of<snakehead::Int>::of(snakehead::spread(xs)), f_k_default,
-                       "x"));
+    // L15: print(f(0, *xs))
+    snakehead::str result_4 = f(snakehead::Int(0),
+                                snakehead::tuple_of<snakehead::Int>::of(snakehead::spread(xs)),
+                                f_k_default, "x");
+    SNK_CHECK(15);
+    snakehead::print(result_4);
 }
 
 // L18: def main() -> None:
 void main()
 {
+    static constexpr snakehead::Function fn_{"main", "closure_varargs.py", 18};
+    SNK_FRAME(void);
+    SNK_ENTER();
     ::closure_varargs::outer(10);
+    SNK_CHECK(19);
 }
 
 }  // namespace closure_varargs

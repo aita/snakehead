@@ -20,6 +20,9 @@ namespace tally {
 // L7: def _square(i: int) -> int:
 snakehead::Int _square(snakehead::Int i)
 {
+    static constexpr snakehead::Function fn_{"_square", "tally.py", 7};
+    SNK_FRAME(snakehead::Int);
+    SNK_ENTER();
     return i * i;
 }
 
@@ -32,8 +35,12 @@ void main()
 {
     static constexpr snakehead::Function fn_{"main", "tally.py", 11};
     SNK_FRAME(void);
+    SNK_ENTER();
     for (std::int64_t i = 0; i < 10; i++) {
-        snakehead::host_call(counter::add, ::tally::_square(i).value());
+        // L13: add(_square(i))
+        snakehead::Int _square_1 = ::tally::_square(i);
+        SNK_CHECK(13);
+        snakehead::host_call(counter::add, _square_1.value());
         SNK_CHECK(13);
     }
     // L14: print("total", total(), total() * total())

@@ -22,6 +22,7 @@ snakehead::Int check()
 {
     static constexpr snakehead::Function fn_{"check", "flaky.py", 6};
     SNK_FRAME(snakehead::Int);
+    SNK_ENTER();
     ::state_::TRIES.append(1);
     if (snakehead::len(::state_::TRIES) == 1) {
         // L9: raise state.Flaky()
@@ -35,7 +36,9 @@ void __snk_top()
 {
     static constexpr snakehead::Function fn_{"<module>", "flaky.py", 1};
     SNK_FRAME(void);
+    SNK_ENTER();
     ::state_::__snk_init();
+    SNK_CHECK(3);
     // L13: VALUE = check()
     snakehead::Int check_1 = ::flaky::check();
     SNK_CHECK(13);

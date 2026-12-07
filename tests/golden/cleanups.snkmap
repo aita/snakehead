@@ -2,18 +2,18 @@ snakehead-sourcemap 1
 file cleanups.cppm cleanups.py
 file cleanups.impl.cpp cleanups.py
 21 6 def outer(xs: list[int], zero: int) -> None:
-25 7 try:
-28 8 inner(xs)
-32 10 print("outer cleanup", 10 // zero)
-34 7 try:
-38 13 def inner(xs: list[int]) -> None:
-42 14 try:
-44 15 print(xs[5])
-47 17 print("inner cleanup", len(xs))
-49 14 try:
-53 20 def main() -> None:
-57 21 try:
-59 22 print("calm", 7 // 1)
-62 24 print("calm cleanup")
-64 21 try:
-65 25 outer([1, 2], 0)
+26 7 try:
+29 8 inner(xs)
+33 10 print("outer cleanup", 10 // zero)
+35 7 try:
+39 13 def inner(xs: list[int]) -> None:
+44 14 try:
+46 15 print(xs[5])
+49 17 print("inner cleanup", len(xs))
+51 14 try:
+55 20 def main() -> None:
+60 21 try:
+62 22 print("calm", 7 // 1)
+65 24 print("calm cleanup")
+67 21 try:
+68 25 outer([1, 2], 0)

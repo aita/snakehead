@@ -9,56 +9,56 @@ file two_phase.cppm two_phase.py
 102 52 class Range:
 file two_phase.impl.cpp two_phase.py
 22 9 def __init__(self, size: int) -> None:
-24 11 self.size = size
-43 15 def __init__(self, w: int, h: int) -> None:
-47 16 if w <= 0 or h <= 0:
-49 17 raise BadSize(w * h)
-51 18 self.w = w
-52 19 self.h = h
-53 20 self.cells = [0] * (w * h)
-57 22 def area(self) -> int:
-59 23 return self.w * self.h
-77 27 def __init__(self, label: str, side: int) -> None:
-81 28 self.label = label.upper()
-82 29 super().__init__(side, side)
-84 30 self.title = self.label + " " + str(self.w * self.h)
-106 34 def __init__(self, name: str, sides: int) -> None:
-108 35 self.name = name
-109 36 self.sides = sides
-126 40 def __init__(self, size: float) -> None:
-128 41 self.size = size
-129 42 super().__init__("square of " + str(self.size), 4)
-147 46 def __init__(self, sides: int) -> None:
-149 47 self.extra = sides * 2
-150 48 super().__init__("polygon", self.extra // 2)
-g 177
-g 183
-189 56 def __post_init__(self) -> None:
-193 57 if self.lo > self.hi:
-195 58 raise BadSize(self.lo - self.hi)
-213 61 def make_grid(n: int) -> int:
-218 62 g = Grid(n, n)
-220 63 return g.area()
-224 66 def main() -> None:
-237 67 print(Grid(2, 3).area(), make_grid(4))
-243 68 try:
-247 69 print(make_grid(0))
-252 71 print("bad size", e.size)
-254 68 try:
-255 72 lg = LabelledGrid("map", 3)
-257 73 print(lg.label, lg.title, lg.area(), len(lg.cells))
-258 74 try:
-261 75 LabelledGrid("none", -1)
-265 77 print("bad labelled size", e.size)
-267 74 try:
-268 78 sq = Square(2.5)
-269 79 print(sq.name, sq.sides, sq.size)
-270 80 p = Polygon(6)
-271 81 print(p.name, p.sides, p.extra)
-272 82 r = Range(1, 5)
-274 83 print(r)
-275 84 try:
-279 85 print(Range(9, 2))
-284 87 print("bad range", e.size)
-286 84 try:
-288 88 print(Grid(2, 2).cells[4])
+27 11 self.size = size
+46 15 def __init__(self, w: int, h: int) -> None:
+51 16 if w <= 0 or h <= 0:
+53 17 raise BadSize(w * h)
+57 18 self.w = w
+58 19 self.h = h
+59 20 self.cells = [0] * (w * h)
+63 22 def area(self) -> int:
+68 23 return self.w * self.h
+86 27 def __init__(self, label: str, side: int) -> None:
+91 28 self.label = label.upper()
+92 29 super().__init__(side, side)
+94 30 self.title = self.label + " " + str(self.w * self.h)
+116 34 def __init__(self, name: str, sides: int) -> None:
+121 35 self.name = name
+122 36 self.sides = sides
+139 40 def __init__(self, size: float) -> None:
+144 41 self.size = size
+145 42 super().__init__("square of " + str(self.size), 4)
+164 46 def __init__(self, sides: int) -> None:
+169 47 self.extra = sides * 2
+170 48 super().__init__("polygon", self.extra // 2)
+g 198
+g 204
+210 56 def __post_init__(self) -> None:
+215 57 if self.lo > self.hi:
+217 58 raise BadSize(self.lo - self.hi)
+237 61 def make_grid(n: int) -> int:
+243 62 g = Grid(n, n)
+246 63 return g.area()
+252 66 def main() -> None:
+266 67 print(Grid(2, 3).area(), make_grid(4))
+273 68 try:
+277 69 print(make_grid(0))
+282 71 print("bad size", e.size)
+284 68 try:
+285 72 lg = LabelledGrid("map", 3)
+288 73 print(lg.label, lg.title, lg.area(), len(lg.cells))
+293 74 try:
+296 75 LabelledGrid("none", -1)
+300 77 print("bad labelled size", e.size)
+302 74 try:
+303 78 sq = Square(2.5)
+305 79 print(sq.name, sq.sides, sq.size)
+306 80 p = Polygon(6)
+308 81 print(p.name, p.sides, p.extra)
+309 82 r = Range(1, 5)
+311 83 print(r)
+312 84 try:
+316 85 print(Range(9, 2))
+321 87 print("bad range", e.size)
+323 84 try:
+325 88 print(Grid(2, 2).cells[4])

@@ -78,6 +78,9 @@ struct Labeler : snakehead::Object {
     // L100: def tag[T](self, x: T) -> tuple[str, T]:
     template <class T> std::pair<snakehead::str, T> tag(T x)
     {
+        static constexpr snakehead::Function fn_{"tag", "generic_features.py", 100};
+        SNK_FRAME(std::pair<snakehead::str, T>);
+        SNK_ENTER();
         count += 1;
         return {prefix + snakehead::to_str(count), x};
     }
@@ -85,7 +88,11 @@ struct Labeler : snakehead::Object {
     // L104: def pick[T](self, xs: list[T], i: int = 0) -> T:
     template <class T> T pick(snakehead::list<T> xs, snakehead::Int i = 0)
     {
+        static constexpr snakehead::Function fn_{"pick", "generic_features.py", 104};
+        SNK_FRAME(T);
+        SNK_ENTER();
         auto [label, v] = tag<T>(xs[i]);
+        SNK_CHECK(105);
         return v;
     }
 
@@ -95,12 +102,17 @@ struct Labeler : snakehead::Object {
 // L34: def largest[S: Shape](shapes: list[S]) -> S:
 template <class S> S largest(snakehead::list<S> shapes)
 {
+    static constexpr snakehead::Function fn_{"largest", "generic_features.py", 34};
+    SNK_FRAME(S);
+    SNK_ENTER();
     S best = shapes[0];
     for (S s : shapes) {
         // L37: if s.area() > best.area():
         //          best = s
         double area_1 = s->area();
+        SNK_CHECK(37);
         double area_2 = best->area();
+        SNK_CHECK(37);
         if (area_1 > area_2) {
             best = s;
         }
@@ -111,15 +123,23 @@ template <class S> S largest(snakehead::list<S> shapes)
 // L42: def describe[S: Shape](s: S) -> str:
 template <class S> snakehead::str describe(S s)
 {
+    static constexpr snakehead::Function fn_{"describe", "generic_features.py", 42};
+    SNK_FRAME(snakehead::str);
+    SNK_ENTER();
     // L43: return s.name + " " + str(s.area())
     snakehead::str tmp_1 = s->name + " ";
-    snakehead::str tmp_2 = snakehead::to_str(s->area());
+    double area_1 = s->area();
+    SNK_CHECK(43);
+    snakehead::str tmp_2 = snakehead::to_str(area_1);
     return tmp_1 + tmp_2;
 }
 
 // L46: def total[N: int](xs: list[N]) -> int:
 template <class N> snakehead::Int total(snakehead::list<N> xs)
 {
+    static constexpr snakehead::Function fn_{"total", "generic_features.py", 46};
+    SNK_FRAME(snakehead::Int);
+    SNK_ENTER();
     snakehead::Int t = 0;
     for (N x : xs) {
         t += x;
@@ -130,18 +150,27 @@ template <class N> snakehead::Int total(snakehead::list<N> xs)
 // L53: def twice[T: (int, str)](x: T) -> T:
 template <class T> T twice(T x)
 {
+    static constexpr snakehead::Function fn_{"twice", "generic_features.py", 53};
+    SNK_FRAME(T);
+    SNK_ENTER();
     return x + x;
 }
 
 // L57: def biggest[T: (int, float, str)](a: T, b: T) -> T:
 template <class T> T biggest(T a, T b)
 {
+    static constexpr snakehead::Function fn_{"biggest", "generic_features.py", 57};
+    SNK_FRAME(T);
+    SNK_ENTER();
     return a > b ? a : b;
 }
 
 // L61: def pad[T](xs: list[T], fill: T, n: int = 3) -> list[T]:
 template <class T> snakehead::list<T> pad(snakehead::list<T> xs, T fill, snakehead::Int n = 3)
 {
+    static constexpr snakehead::Function fn_{"pad", "generic_features.py", 61};
+    SNK_FRAME(snakehead::list<T>);
+    SNK_ENTER();
     snakehead::list<T> out_;
     for (T x : xs) {
         out_.append(x);
@@ -155,6 +184,9 @@ template <class T> snakehead::list<T> pad(snakehead::list<T> xs, T fill, snakehe
 // L70: def first[T](xs: list[T]) -> T:
 template <class T> T first(snakehead::list<T> xs)
 {
+    static constexpr snakehead::Function fn_{"first", "generic_features.py", 70};
+    SNK_FRAME(T);
+    SNK_ENTER();
     return xs[0];
 }
 
@@ -163,6 +195,7 @@ template <class T, class U> U apply(snakehead::fn<U(T)> f, T x)
 {
     static constexpr snakehead::Function fn_{"apply", "generic_features.py", 74};
     SNK_FRAME(U);
+    SNK_ENTER();
     // L75: return f(x)
     U result_1 = f(x);
     SNK_CHECK(75);
@@ -180,7 +213,13 @@ struct count_closure_79_4 {
 
 template <class T> snakehead::Int count_closure_79_4<T>::operator()(T y)
 {
-    return snakehead::len(::generic_features::pad<T>(xs, y, snakehead::len(xs) + 2));
+    static constexpr snakehead::Function fn_{"count", "generic_features.py", 79};
+    SNK_FRAME(snakehead::Int);
+    SNK_ENTER();
+    // L80: return len(pad(xs, y, len(xs) + 2))
+    snakehead::list<T> pad_1 = ::generic_features::pad<T>(xs, y, snakehead::len(xs) + 2);
+    SNK_CHECK(80);
+    return snakehead::len(pad_1);
 }
 
 template <class T> void count_closure_79_4<T>::trace_fields(snakehead::Tracer& t) const
@@ -191,6 +230,9 @@ template <class T> void count_closure_79_4<T>::trace_fields(snakehead::Tracer& t
 // L78: def counter_of[T](xs: list[T]) -> Callable[[T], int]:
 template <class T> snakehead::fn<snakehead::Int(T)> counter_of(snakehead::list<T> xs)
 {
+    static constexpr snakehead::Function fn_{"counter_of", "generic_features.py", 78};
+    SNK_FRAME(snakehead::fn<snakehead::Int(T)>);
+    SNK_ENTER();
     snakehead::fn<snakehead::Int(T)> count = count_closure_79_4<T>{xs};
     return count;
 }
@@ -208,6 +250,7 @@ template <class T> T lambda_closure_87_33<T>::operator()(T v)
 {
     static constexpr snakehead::Function fn_{"<lambda>", "generic_features.py", 87};
     SNK_FRAME(T);
+    SNK_ENTER();
     // L87: f(v)
     T result_1 = f(v);
     SNK_CHECK(87);
@@ -225,6 +268,7 @@ template <class T> snakehead::list<T> map_with(snakehead::list<T> xs, snakehead:
 {
     static constexpr snakehead::Function fn_{"map_with", "generic_features.py", 84};
     SNK_FRAME(snakehead::list<T>);
+    SNK_ENTER();
     snakehead::list<T> out_;
     for (T x : xs) {
         snakehead::fn<T(T)> step = lambda_closure_87_33<T>{f};

@@ -30,6 +30,9 @@ namespace forest {
 // L18: def __init__(self, seed: int) -> None:
 void Payload::init_(snakehead::Int seed)
 {
+    static constexpr snakehead::Function fn_{"__init__", "forest.py", 18};
+    SNK_FRAME(void);
+    SNK_ENTER();
     snakehead::list<snakehead::Int> __snk_comp_19_22;
     for (std::int64_t __snk_v_k_19_22 = 0; __snk_v_k_19_22 < 8; __snk_v_k_19_22++) {
         __snk_comp_19_22.append(seed * snakehead::Int(__snk_v_k_19_22) % 97);
@@ -54,15 +57,24 @@ const snakehead::Descriptor Payload::descriptor{"Payload", nullptr, &Payload::gc
 // L24: def __init__(self, name: str, seed: int) -> None:
 void Item::init_(snakehead::str name, snakehead::Int seed)
 {
+    static constexpr snakehead::Function fn_{"__init__", "forest.py", 24};
+    SNK_FRAME(void);
+    SNK_ENTER();
     this->name = snakehead::shaded(name);
     tags = snakehead::shaded(snakehead::list<snakehead::str>{snakehead::format("t", seed % 5),
                                                              snakehead::format("u", seed % 3)});
-    payload = snakehead::init(snakehead::make<Payload>(), seed);
+    // L28: self.payload = Payload(seed)
+    Payload* payload_1 = snakehead::init(snakehead::make<Payload>(), seed);
+    SNK_CHECK(28);
+    payload = payload_1;
 }
 
 // L30: def weight(self) -> float:
 double Item::weight()
 {
+    static constexpr snakehead::Function fn_{"weight", "forest.py", 30};
+    SNK_FRAME(double);
+    SNK_ENTER();
     return snakehead::to_float(snakehead::list_sum(payload->values));
 }
 
@@ -71,6 +83,7 @@ void Item::show()
 {
     static constexpr snakehead::Function fn_{"show", "forest.py", 33};
     SNK_FRAME(void);
+    SNK_ENTER();
     // L34: print(f"  {self.name}/{self.payload.label} tags {','.join(self.tags)} children {child_count(self)}")
     snakehead::str tmp_1 = name;
     snakehead::str tmp_2 = payload->label;
@@ -99,17 +112,28 @@ const snakehead::Descriptor Item::descriptor{"Item", &tree::TreeNode::descriptor
                                              snakehead::ancestors<tree::TreeNode>};
 
 // L40: def __init__(self) -> None:
-void Marker::init_() {}
+void Marker::init_()
+{
+    static constexpr snakehead::Function fn_{"__init__", "forest.py", 40};
+    SNK_FRAME(void);
+    SNK_ENTER();
+}
 
 // L43: def weight(self) -> float:
 double Marker::weight()
 {
+    static constexpr snakehead::Function fn_{"weight", "forest.py", 43};
+    SNK_FRAME(double);
+    SNK_ENTER();
     return 0.0;
 }
 
 // L46: def show(self) -> None:
 void Marker::show()
 {
+    static constexpr snakehead::Function fn_{"show", "forest.py", 46};
+    SNK_FRAME(void);
+    SNK_ENTER();
     snakehead::print("  marker");
 }
 
@@ -131,6 +155,9 @@ const snakehead::Descriptor Marker::descriptor{"Marker", &tree::TreeNode::descri
 // L51: def __init__(self) -> None:
 void Log::init_()
 {
+    static constexpr snakehead::Function fn_{"__init__", "forest.py", 51};
+    SNK_FRAME(void);
+    SNK_ENTER();
     count = 0;
     weight = 0.0;
 }
@@ -153,6 +180,7 @@ void check_link(tree::TreeNode* p, tree::TreeNode* c)
 {
     static constexpr snakehead::Function fn_{"check_link", "forest.py", 56};
     SNK_FRAME(void);
+    SNK_ENTER();
     // L57: if times_linked(c) == 0 or child_count(p) == 0:
     //          print("bad link event")
     std::int64_t times_linked_1 = snakehead::host_call(tree::times_linked, c);
@@ -172,6 +200,7 @@ void on_linked_closure_67_4::operator()(tree::TreeNode* p, tree::TreeNode* c)
 {
     static constexpr snakehead::Function fn_{"on_linked", "forest.py", 67};
     SNK_FRAME(void);
+    SNK_ENTER();
     log->count += 1;
     // L69: log.weight += c.weight()
     double old_1 = log->weight;
@@ -200,10 +229,12 @@ void install()
 {
     static constexpr snakehead::Function fn_{"install", "forest.py", 61};
     SNK_FRAME(void);
+    SNK_ENTER();
     snakehead::host_call(tree::on_link,
                          snakehead::fn<void(tree::TreeNode*, tree::TreeNode*)>(::forest::check_link));
     SNK_CHECK(64);
     Log* log = snakehead::init(snakehead::make<Log>());
+    SNK_CHECK(65);
     snakehead::fn<void(tree::TreeNode*, tree::TreeNode*)> on_linked = on_linked_closure_67_4{log};
     snakehead::host_call(tree::on_link, on_linked);
     SNK_CHECK(75);
@@ -215,6 +246,7 @@ snakehead::list<tree::TreeNode*> nodes(tree::TreeNode* root)
 {
     static constexpr snakehead::Function fn_{"nodes", "forest.py", 78};
     SNK_FRAME(snakehead::list<tree::TreeNode*>);
+    SNK_ENTER();
     snakehead::list<tree::TreeNode*> out_;
     snakehead::list<tree::TreeNode*> stack{root};
     while (snakehead::len(stack) > 0) {
@@ -236,10 +268,13 @@ tree::TreeNode* build(snakehead::Int count)
 {
     static constexpr snakehead::Function fn_{"build", "forest.py", 91};
     SNK_FRAME(tree::TreeNode*);
+    SNK_ENTER();
     Item* root = snakehead::init(snakehead::make<Item>(), "root", 0);
+    SNK_CHECK(92);
     snakehead::list<tree::TreeNode*> made{root};
     for (std::int64_t i = 1; i < count; i++) {
         Item* it = snakehead::init(snakehead::make<Item>(), snakehead::format("n", i), i);
+        SNK_CHECK(95);
         snakehead::host_call_allocating(tree::link,
                                         made[snakehead::Int(i) * 7 % snakehead::len(made)], it);
         SNK_CHECK(96);
@@ -255,6 +290,7 @@ tree::TreeNode* pick(tree::TreeNode* root, snakehead::Int seed)
 {
     static constexpr snakehead::Function fn_{"pick", "forest.py", 101};
     SNK_FRAME(tree::TreeNode*);
+    SNK_ENTER();
     tree::TreeNode* n = root;
     snakehead::Int s = seed;
     // L106: while child_count(n) > 0 and s % 5 != 0:
@@ -280,6 +316,7 @@ void step(tree::TreeNode* root, snakehead::Int i)
 {
     static constexpr snakehead::Function fn_{"step", "forest.py", 112};
     SNK_FRAME(void);
+    SNK_ENTER();
     std::int64_t k;
     for (std::int64_t k = 0; k < 3; k++) {
         tree::TreeNode* a = ::forest::pick(root, i * 131 + snakehead::Int(k) * 37 + 11);
@@ -321,8 +358,11 @@ void step(tree::TreeNode* root, snakehead::Int i)
     }
     snakehead::list<tree::TreeNode*> fresh;
     for (std::int64_t k = 0; k < 2 + i % 3; k++) {
-        fresh.append(snakehead::init(snakehead::make<Item>(), snakehead::format("s", i, ".", k),
-                                     i * 3 + k));
+        // L128: fresh.append(Item(f"s{i}.{k}", i * 3 + k))
+        Item* item_1 = snakehead::init(snakehead::make<Item>(), snakehead::format("s", i, ".", k),
+                                       i * 3 + k);
+        SNK_CHECK(128);
+        fresh.append(item_1);
     }
     // L129: adopt_all(pick(root, i * 3 + 1), fresh)
     tree::TreeNode* pick_1 = ::forest::pick(root, i * 3 + 1);
@@ -345,6 +385,7 @@ void report(tree::TreeNode* root)
 {
     static constexpr snakehead::Function fn_{"report", "forest.py", 138};
     SNK_FRAME(void);
+    SNK_ENTER();
     double total = 0.0;
     snakehead::Int depth_sum = 0;
     snakehead::Int linked = 0;
@@ -407,7 +448,9 @@ void downcasts(tree::TreeNode* root)
 {
     static constexpr snakehead::Function fn_{"downcasts", "forest.py", 161};
     SNK_FRAME(void);
+    SNK_ENTER();
     Marker* m = snakehead::init(snakehead::make<Marker>());
+    SNK_CHECK(164);
     snakehead::host_call_allocating(tree::link, root, m);
     SNK_CHECK(165);
     snakehead::Int items = 0;
@@ -429,7 +472,9 @@ void downcasts(tree::TreeNode* root)
             tree::TreeNode* parent_1 = snakehead::host_call(tree::parent, static_cast<Marker*>(n));
             SNK_CHECK(173);
             snakehead::str tmp_1 = snakehead::type_attr_name(snakehead::type_of(parent_1));
-            snakehead::print("marker under", tmp_1, "weight", static_cast<Marker*>(n)->weight());
+            double weight_1 = static_cast<Marker*>(n)->weight();
+            SNK_CHECK(173);
+            snakehead::print("marker under", tmp_1, "weight", weight_1);
         }
     }
     snakehead::print("items", items, "name length", names,
@@ -445,6 +490,7 @@ void boundary()
 {
     static constexpr snakehead::Function fn_{"boundary", "forest.py", 178};
     SNK_FRAME(void);
+    SNK_ENTER();
     snakehead::list<snakehead::str> __snk_comp_180_12;
     for (std::int64_t __snk_v_k_180_12 = -1; __snk_v_k_180_12 < 4; __snk_v_k_180_12++) {
         // L180: [kind_name(k) for k in range(-1, 4)]
@@ -502,6 +548,7 @@ snakehead::Int shrinking()
 {
     static constexpr snakehead::Function fn_{"shrinking", "forest.py", 194};
     SNK_FRAME(snakehead::Int);
+    SNK_ENTER();
     snakehead::list<snakehead::Int> xs{10, 20, 30, 40, 50, 60};
     snakehead::Int total = 0;
     // L199: for i in range(len(xs)):

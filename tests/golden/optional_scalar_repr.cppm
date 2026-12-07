@@ -14,6 +14,7 @@ module;
 #include <type_traits>
 #include <utility>
 #include <variant>
+#include "snakehead/check.hpp"
 
 export module optional_scalar_repr;
 

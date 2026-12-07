@@ -24,6 +24,7 @@ void main()
 {
     static constexpr snakehead::Function fn_{"main", "std_heapq_max.py", 8};
     SNK_FRAME(void);
+    SNK_ENTER();
     snakehead::list<snakehead::Int> h{1, 5, 3, 8, 2, 9, 4};
     ::heapq::heapify_max<snakehead::Int>(h);
     SNK_CHECK(10);

@@ -23,34 +23,52 @@ template <class N> double sum_ratio(N total, snakehead::list<N> xs);
 // L5: def ratio[N: (int, float)](a: N, b: N) -> float:
 template <class N> double ratio(N a, N b)
 {
+    static constexpr snakehead::Function fn_{"ratio", "generic_constrained_ops.py", 5};
+    SNK_FRAME(double);
+    SNK_ENTER();
     return snakehead::param_truediv(a, b);
 }
 
 // L9: def split[N: (int, float)](a: N, b: N) -> tuple[N, N]:
 template <class N> std::pair<N, N> split(N a, N b)
 {
+    static constexpr snakehead::Function fn_{"split", "generic_constrained_ops.py", 9};
+    SNK_FRAME(std::pair<N, N>);
+    SNK_ENTER();
     return {snakehead::floordiv(a, b), snakehead::mod(a, b)};
 }
 
 // L13: def negated[N: (int, float)](a: N) -> N:
 template <class N> N negated(N a)
 {
+    static constexpr snakehead::Function fn_{"negated", "generic_constrained_ops.py", 13};
+    SNK_FRAME(N);
+    SNK_ENTER();
     return -a;
 }
 
 // L17: def mean[N: (int, float)](xs: list[N]) -> float:
 template <class N> double mean(snakehead::list<N> xs)
 {
+    static constexpr snakehead::Function fn_{"mean", "generic_constrained_ops.py", 17};
+    SNK_FRAME(double);
+    SNK_ENTER();
     N total = xs[0] - xs[0];
     for (N x : xs) {
         total = total + x;
     }
-    return ::generic_constrained_ops::sum_ratio<N>(total, xs);
+    // L21: return sum_ratio(total, xs)
+    double sum_ratio_1 = ::generic_constrained_ops::sum_ratio<N>(total, xs);
+    SNK_CHECK(21);
+    return sum_ratio_1;
 }
 
 // L24: def sum_ratio[N: (int, float)](total: N, xs: list[N]) -> float:
 template <class N> double sum_ratio(N total, snakehead::list<N> xs)
 {
+    static constexpr snakehead::Function fn_{"sum_ratio", "generic_constrained_ops.py", 24};
+    SNK_FRAME(double);
+    SNK_ENTER();
     N count = snakehead::floordiv(xs[0], xs[0]);
     for (N _ : xs.slice(1, std::int64_t{9223372036854775807})) {
         count = count + snakehead::floordiv(xs[0], xs[0]);

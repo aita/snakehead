@@ -1,7 +1,7 @@
 snakehead-interface 1
 module plain (plain.py)
 imports shapes_a
-def main() -> None: not realtime
-def $init() -> None: not realtime
-def $start() -> None: not realtime
-cpp-interface 3102917d9785d2ac07034e25277d8743
+def main() -> None: may raise RecursionError; not realtime
+def $init() -> None: may raise RecursionError; not realtime
+def $start() -> None: may raise RecursionError; not realtime
+cpp-interface c0918e74906c16f732b86bd38d09fdb6

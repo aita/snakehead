@@ -11,6 +11,7 @@
 module;
 
 #include <cstdint>
+#include "snakehead/check.hpp"
 
 module name_spellings;
 
@@ -21,6 +22,9 @@ namespace name_spellings {
 // L13: def pairs() -> None:
 void pairs()
 {
+    static constexpr snakehead::Function fn_{"pairs", "name_spellings.py", 13};
+    SNK_FRAME(void);
+    SNK_ENTER();
     snakehead::Int x__ = 1;
     snakehead::Int __snk_u_x__ = 2;
     snakehead::Int X_ = 3;
@@ -49,6 +53,9 @@ void pairs()
 
 snakehead::Int inner_closure_44_4::operator()()
 {
+    static constexpr snakehead::Function fn_{"inner", "name_spellings.py", 44};
+    SNK_FRAME(snakehead::Int);
+    SNK_ENTER();
     return n__ * 10 + __snk_u_n__;
 }
 
@@ -61,15 +68,24 @@ void inner_closure_44_4::trace_fields(snakehead::Tracer& t) const
 // L39: def nested() -> None:
 void nested()
 {
+    static constexpr snakehead::Function fn_{"nested", "name_spellings.py", 39};
+    SNK_FRAME(void);
+    SNK_ENTER();
     snakehead::Int n__ = 1;
     snakehead::Int __snk_u_n__ = 2;
     snakehead::fn<snakehead::Int()> inner = inner_closure_44_4{__snk_u_n__, n__};
-    snakehead::print(inner());
+    // L47: print(inner())
+    snakehead::Int result_1 = inner();
+    SNK_CHECK(47);
+    snakehead::print(result_1);
 }
 
 // L50: def params(__a: int, a__: int) -> int:
 snakehead::Int params(snakehead::Int a__, snakehead::Int __snk_u_a__)
 {
+    static constexpr snakehead::Function fn_{"params", "name_spellings.py", 50};
+    SNK_FRAME(snakehead::Int);
+    SNK_ENTER();
     return a__ * 100 + __snk_u_a__;
 }
 
@@ -80,6 +96,9 @@ namespace name_spellings {
 // L54: def _Foo() -> int:
 snakehead::Int Foo_()
 {
+    static constexpr snakehead::Function fn_{"_Foo", "name_spellings.py", 54};
+    SNK_FRAME(snakehead::Int);
+    SNK_ENTER();
     return 1;
 }
 
@@ -90,16 +109,30 @@ namespace name_spellings {
 // L58: def Foo_() -> int:
 snakehead::Int __snk_u_Foo_()
 {
+    static constexpr snakehead::Function fn_{"Foo_", "name_spellings.py", 58};
+    SNK_FRAME(snakehead::Int);
+    SNK_ENTER();
     return 2;
 }
 
 // L62: def main() -> None:
 void main()
 {
+    static constexpr snakehead::Function fn_{"main", "name_spellings.py", 62};
+    SNK_FRAME(void);
+    SNK_ENTER();
     ::name_spellings::pairs();
+    SNK_CHECK(63);
     ::name_spellings::nested();
-    snakehead::print(::name_spellings::params(1, 2), OFFSET_, __snk_u_OFFSET_,
-                     ::name_spellings::Foo_(), ::name_spellings::__snk_u_Foo_());
+    SNK_CHECK(64);
+    // L65: print(params(1, 2), _OFFSET, OFFSET_, _Foo(), Foo_())
+    snakehead::Int params_1 = ::name_spellings::params(1, 2);
+    SNK_CHECK(65);
+    snakehead::Int _Foo_1 = ::name_spellings::Foo_();
+    SNK_CHECK(65);
+    snakehead::Int Foo__1 = ::name_spellings::__snk_u_Foo_();
+    SNK_CHECK(65);
+    snakehead::print(params_1, OFFSET_, __snk_u_OFFSET_, _Foo_1, Foo__1);
 }
 
 }  // namespace name_spellings

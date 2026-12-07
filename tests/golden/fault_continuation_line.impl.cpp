@@ -16,6 +16,9 @@ namespace fault_continuation_line {
 // L6: def pick(xs: list[int], i: int) -> int:
 snakehead::Int pick(snakehead::list<snakehead::Int> xs, snakehead::Int i)
 {
+    static constexpr snakehead::Function fn_{"pick", "fault_continuation_line.py", 6};
+    SNK_FRAME(snakehead::Int);
+    SNK_ENTER();
     return xs[0] +
             xs[1] +
             xs[i];
@@ -26,6 +29,7 @@ void main()
 {
     static constexpr snakehead::Function fn_{"main", "fault_continuation_line.py", 12};
     SNK_FRAME(void);
+    SNK_ENTER();
     snakehead::list<snakehead::Int> xs{1, 2, 3};
     snakehead::Int a = 1;
     snakehead::Int b = 2;

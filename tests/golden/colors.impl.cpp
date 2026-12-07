@@ -10,6 +10,7 @@ module;
 #include <array>
 #include <cstdint>
 #include <string>
+#include "snakehead/check.hpp"
 
 module colors;
 
@@ -20,6 +21,9 @@ namespace colors {
 // L15: def mix(a: int, b: int) -> int:
 snakehead::Int mix(snakehead::Int a, snakehead::Int b)
 {
+    static constexpr snakehead::Function fn_{"mix", "colors.py", 15};
+    SNK_FRAME(snakehead::Int);
+    SNK_ENTER();
     return a * snakehead::Int(BASE_) + b;
 }
 

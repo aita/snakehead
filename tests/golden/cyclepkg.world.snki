@@ -3,9 +3,9 @@ module cyclepkg.world (cyclepkg/world.py)
 imports cyclepkg cyclepkg.units
 class World: heap
   field units: list[Unit]
-  def __init__() -> None: not realtime
-  def add(u: Unit) -> None: not realtime; escapes u
-  def spawn(name: str) -> Unit: not realtime; escapes name
-  def names() -> str: not realtime
-def $init() -> None: realtime
-cpp-interface 7bf6b74b8d4c5c802ba959538b733f19
+  def __init__() -> None: may raise RecursionError; not realtime
+  def add(u: Unit) -> None: may raise RecursionError; not realtime; escapes u
+  def spawn(name: str) -> Unit: may raise RecursionError; not realtime; escapes name
+  def names() -> str: may raise RecursionError; not realtime
+def $init() -> None: may raise RecursionError; realtime
+cpp-interface dcd391b99207a61c9b12cda3e0e9805a

@@ -10,6 +10,10 @@
 // overrides; the host calls them. `emit` is a host call that re-enters script
 // code: `on_bounce` faults (an index out of range) on a node's third bounce, the
 // host reports it and abandons that node's `update`.
+module;
+
+#include "snakehead/check.hpp"
+
 export module reentry;
 
 import snakehead;

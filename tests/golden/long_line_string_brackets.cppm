@@ -6,6 +6,10 @@
 //
 // A C++ line over the width is broken at an argument list, never inside a string literal: the
 // literals here hold brackets with commas, quotes and escapes, on lines long enough to be wrapped.
+module;
+
+#include "snakehead/check.hpp"
+
 export module long_line_string_brackets;
 
 import snakehead;

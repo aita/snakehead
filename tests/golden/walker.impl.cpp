@@ -32,12 +32,18 @@ const snakehead::Descriptor Bad::descriptor{"walker.Bad", &snakehead::Exception:
 // L11: def __init__(self, n: int) -> None:
 void Node::init_(snakehead::Int n)
 {
+    static constexpr snakehead::Function fn_{"__init__", "walker.py", 11};
+    SNK_FRAME(void);
+    SNK_ENTER();
     this->n = n;
 }
 
 // L14: def visit(self, depth: int) -> int:
 snakehead::Int Node::visit(snakehead::Int depth)
 {
+    static constexpr snakehead::Function fn_{"visit", "walker.py", 14};
+    SNK_FRAME(snakehead::Int);
+    SNK_ENTER();
     return depth + n;
 }
 
@@ -56,19 +62,24 @@ const snakehead::Descriptor Node::descriptor{"walker.Node", nullptr, &Node::gc_t
 // L18: def walk(node: Node, depth: int) -> int:
 snakehead::Int walk(Node* node, snakehead::Int depth)
 {
-    snakehead::recursion_guard depth_1;
+    static constexpr snakehead::Function fn_{"walk", "walker.py", 18};
+    SNK_FRAME(snakehead::Int);
+    SNK_ENTER();
     if (depth > 3) {
         return depth;
     }
-    return node->visit(depth + 1);
+    // L21: return node.visit(depth + 1)
+    snakehead::Int visit_1 = node->visit(depth + 1);
+    SNK_CHECK(21);
+    return visit_1;
 }
 
 // L24: def countdown(n: int) -> int:
 snakehead::Int countdown(snakehead::Int n)
 {
-    snakehead::recursion_guard depth;
     static constexpr snakehead::Function fn_{"countdown", "walker.py", 24};
     SNK_FRAME(snakehead::Int);
+    SNK_ENTER();
     if (n < 0) {
         // L26: raise Bad()
         SNK_RAISE(snakehead::make<Bad>(), 26);
@@ -76,19 +87,33 @@ snakehead::Int countdown(snakehead::Int n)
     if (n == 0) {
         return 0;
     }
-    return ::walker::countdown(n - 1);
+    // L29: return countdown(n - 1)
+    snakehead::Int countdown_1 = ::walker::countdown(n - 1);
+    SNK_CHECK(29);
+    return countdown_1;
 }
 
 // L32: def leaf(n: int) -> int:
 snakehead::Int leaf(snakehead::Int n)
 {
+    static constexpr snakehead::Function fn_{"leaf", "walker.py", 32};
+    SNK_FRAME(snakehead::Int);
+    SNK_ENTER();
     return n + 1;
 }
 
 // L36: def twice(n: int) -> int:
 snakehead::Int twice(snakehead::Int n)
 {
-    return ::walker::leaf(::walker::leaf(n));
+    static constexpr snakehead::Function fn_{"twice", "walker.py", 36};
+    SNK_FRAME(snakehead::Int);
+    SNK_ENTER();
+    // L37: return leaf(leaf(n))
+    snakehead::Int leaf_1 = ::walker::leaf(n);
+    SNK_CHECK(37);
+    snakehead::Int leaf_2 = ::walker::leaf(leaf_1);
+    SNK_CHECK(37);
+    return leaf_2;
 }
 
 }  // namespace walker

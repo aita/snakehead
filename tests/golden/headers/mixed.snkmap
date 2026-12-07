@@ -7,71 +7,71 @@ file mixed.cpp mixed.py
 g 23
 g 29
 49 21 def __init__(self, value: int) -> None:
-51 22 self.value = value
-52 23 self.next: Node | None = None
-78 65 k = 0
-79 66 while k < n:
-80 67 if k % 2 == 0:
-82 68 yield k * 10
-91 69 k += 1
-112 26 def tick(label: str, n: int) -> int:
-114 27 print("tick", label)
-115 28 return n
-119 31 def make(n: int, weight: float = 2.5, tag: int = 7) -> Item:
-121 32 return Item(n, weight, tag)
-125 35 def chain(n: int) -> Node:
-127 36 head = Node(0)
-128 37 cur = head
-129 38 for i in range(1, n):
-130 39 nxt = Node(i * i)
-131 40 cur.next = nxt
-132 41 cur = nxt
-134 42 return head
-138 45 def length(node: Node | None) -> int:
-140 46 k = 0
-141 47 while node is not None:
-142 48 k += 1
-143 49 node = node.next
-145 50 return k
-149 53 def minmax(xs: list[int]) -> tuple[int, int]:
-151 54 lo = xs[0]
-152 55 hi = xs[0]
-153 56 for x in xs:
-154 57 if x < lo:
-155 58 lo = x
-157 59 if x > hi:
-158 60 hi = x
-161 61 return lo, hi
-165 72 def main() -> None:
-169 73 a = make(3)
-170 74 b = make(4, tag=9)
-171 75 c = make(5, weight=0.25)
-172 76 print(a, b, c)
-174 77 print(tick("ab", 2) + tick("cde", 3) * tick("f", 1))
-179 78 print(length(chain(5)), length(None))
-181 79 lo, hi = minmax([5, -3, 9, 0, 9, -7])
-183 80 print("minmax", lo, hi)
-184 81 for x in [-7, -1, 0, 1, 7]:
-185 82 print(x // 2, x % 3, -x // 3, x % -4)
-189 83 for v in evens(7):
-191 84 print("even", v)
-193 83 for v in evens(7):
-194 85 y = 2.0
-195 86 print(1 < y < 3, 0 < y < 1, f"{y * SCALE:.2f}", LIMIT)
-197 87 random.seed(7)
-198 88 first = random.random()
-199 89 second = random.random()
-200 90 print(first < 1.0, second < 1.0, first != second)
-201 91 items: list[Item] = []
-202 92 for i in range(LIMIT):
-203 93 if i % 4 == 1:
-204 94 continue
-206 95 items.append(Item(i, float(i) * SCALE))
-208 96 if len(items) > 6:
-209 97 break
-212 98 s = 0.0
-213 99 for it in items:
-214 100 s += it.weight
-216 101 print("items", len(items), s, items[-1])
-217 102 flag = len(items) > 3 and s > 1.0 or len(items) == 0
-218 103 print("flag", flag, not flag)
+54 22 self.value = value
+55 23 self.next: Node | None = None
+86 65 k = 0
+87 66 while k < n:
+88 67 if k % 2 == 0:
+90 68 yield k * 10
+99 69 k += 1
+120 26 def tick(label: str, n: int) -> int:
+125 27 print("tick", label)
+126 28 return n
+130 31 def make(n: int, weight: float = 2.5, tag: int = 7) -> Item:
+135 32 return Item(n, weight, tag)
+139 35 def chain(n: int) -> Node:
+144 36 head = Node(0)
+146 37 cur = head
+147 38 for i in range(1, n):
+148 39 nxt = Node(i * i)
+150 40 cur.next = nxt
+151 41 cur = nxt
+153 42 return head
+157 45 def length(node: Node | None) -> int:
+162 46 k = 0
+163 47 while node is not None:
+164 48 k += 1
+165 49 node = node.next
+167 50 return k
+171 53 def minmax(xs: list[int]) -> tuple[int, int]:
+176 54 lo = xs[0]
+177 55 hi = xs[0]
+178 56 for x in xs:
+179 57 if x < lo:
+180 58 lo = x
+182 59 if x > hi:
+183 60 hi = x
+186 61 return lo, hi
+190 72 def main() -> None:
+195 73 a = make(3)
+197 74 b = make(4, tag=9)
+199 75 c = make(5, weight=0.25)
+201 76 print(a, b, c)
+203 77 print(tick("ab", 2) + tick("cde", 3) * tick("f", 1))
+211 78 print(length(chain(5)), length(None))
+218 79 lo, hi = minmax([5, -3, 9, 0, 9, -7])
+220 80 print("minmax", lo, hi)
+221 81 for x in [-7, -1, 0, 1, 7]:
+222 82 print(x // 2, x % 3, -x // 3, x % -4)
+226 83 for v in evens(7):
+228 84 print("even", v)
+230 83 for v in evens(7):
+231 85 y = 2.0
+232 86 print(1 < y < 3, 0 < y < 1, f"{y * SCALE:.2f}", LIMIT)
+234 87 random.seed(7)
+235 88 first = random.random()
+236 89 second = random.random()
+237 90 print(first < 1.0, second < 1.0, first != second)
+238 91 items: list[Item] = []
+239 92 for i in range(LIMIT):
+240 93 if i % 4 == 1:
+241 94 continue
+243 95 items.append(Item(i, float(i) * SCALE))
+245 96 if len(items) > 6:
+246 97 break
+249 98 s = 0.0
+250 99 for it in items:
+251 100 s += it.weight
+253 101 print("items", len(items), s, items[-1])
+254 102 flag = len(items) > 3 and s > 1.0 or len(items) == 0
+255 103 print("flag", flag, not flag)

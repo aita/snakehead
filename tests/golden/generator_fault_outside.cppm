@@ -65,6 +65,7 @@ struct stack final : snakehead::Generator<snakehead::Int, snakehead::NoneType, s
     static const snakehead::Descriptor descriptor;
     snakehead::Int v;
     snakehead::BaseException* e = nullptr;
+    Scope* scope_1 = nullptr;
     int tstate_1 = 0;
     snakehead::BaseException* held_1 = nullptr;
     int tstate_2 = 0;

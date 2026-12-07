@@ -6,6 +6,10 @@
 //
 // A C++ line over the width is broken at an argument list, never inside a string literal: the
 // literals here hold brackets with commas, quotes and escapes, on lines long enough to be wrapped.
+module;
+
+#include "snakehead/check.hpp"
+
 module long_line_string_brackets;
 
 import snakehead;
@@ -15,19 +19,27 @@ namespace long_line_string_brackets {
 // L5: def show(a: str, b: str) -> None:
 void show(snakehead::str a, snakehead::str b)
 {
+    static constexpr snakehead::Function fn_{"show", "long_line_string_brackets.py", 5};
+    SNK_FRAME(void);
+    SNK_ENTER();
     snakehead::print(a + b);
 }
 
 // L9: def main() -> None:
 void main()
 {
+    static constexpr snakehead::Function fn_{"main", "long_line_string_brackets.py", 9};
+    SNK_FRAME(void);
+    SNK_ENTER();
     snakehead::print("a message long enough to pass the C++ line width of one hundred columns (here, say)");
     snakehead::print("a message long enough to pass the C++ line width of one hundred columns {here, say} ok");
     snakehead::print("a message long enough to pass the C++ line width of one hundred columns \"(here, say)\" ok");
     ::long_line_string_brackets::show("a message long enough to pass the C++ line width of one hundred (here, say, so)",
                                       "(x, y)");
+    SNK_CHECK(13);
     ::long_line_string_brackets::show("a message long enough to pass the C++ line width of one hundred columns ((here, say)",
                                       ")");
+    SNK_CHECK(14);
 }
 
 }  // namespace long_line_string_brackets

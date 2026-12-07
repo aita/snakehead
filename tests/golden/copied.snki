@@ -1,7 +1,7 @@
 snakehead-interface 1
 module copied (copied.py)
 imports counter_a counter_b
-def main() -> None: realtime
-def $init() -> None: realtime
-def $start() -> None: realtime
-cpp-interface a720a5d6bc540f056d53e297d821cd0c
+def main() -> None: may raise RecursionError; realtime
+def $init() -> None: may raise RecursionError; realtime
+def $start() -> None: may raise RecursionError; realtime
+cpp-interface 58a5b0073dcc74faf78d8e7b8bb33a69

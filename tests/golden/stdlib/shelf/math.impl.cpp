@@ -41,7 +41,13 @@ namespace math {
 // The square root of x.
 double sqrt(double x)
 {
-    return snakehead::math::sqrt(x);
+    SNK_LIB_FRAME(double);
+    // L52: def sqrt(x: float, /) -> float:
+    //          """The square root of x."""
+    //          ...
+    double tmp_1 = snakehead::math::sqrt(x);
+    SNK_CHECK(52);
+    return tmp_1;
 }
 
 // ../../../stdlib/math.py's top, which the initialisation runs.

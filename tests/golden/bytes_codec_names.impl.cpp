@@ -23,6 +23,8 @@ namespace bytes_codec_names {
 void encode(snakehead::str s, snakehead::str enc, snakehead::str errors)
 {
     static constexpr snakehead::Function fn_{"encode", "bytes_codec_names.py", 7};
+    SNK_FRAME(void);
+    SNK_ENTER();
     snakehead::try_(
         [&] {
             SNK_FRAME(void);
@@ -47,6 +49,8 @@ void encode(snakehead::str s, snakehead::str enc, snakehead::str errors)
 void decode(snakehead::bytes b, snakehead::str enc, snakehead::str errors)
 {
     static constexpr snakehead::Function fn_{"decode", "bytes_codec_names.py", 18};
+    SNK_FRAME(void);
+    SNK_ENTER();
     snakehead::try_(
         [&] {
             SNK_FRAME(void);
@@ -74,6 +78,7 @@ void main()
 {
     static constexpr snakehead::Function fn_{"main", "bytes_codec_names.py", 29};
     SNK_FRAME(void);
+    SNK_ENTER();
     snakehead::list<snakehead::str> names{"utf-8", "UTF8", "  Utf--8 ", "u8", "cp65001", "ascii",
                                           "US-ASCII", "646", "ansi_x3.4_1968", "iso_646.irv:1991",
                                           "latin-1", "Latin_1", "iso-8859-1", "iso.8859.1", "l1",
@@ -83,19 +88,28 @@ void main()
     for (snakehead::str enc_item_1 : names) {
         enc = enc_item_1;
         ::bytes_codec_names::encode("café", enc, "strict");
+        SNK_CHECK(34);
         ::bytes_codec_names::decode(snakehead::bytes(std::string_view("caf\303\251", 5)), enc,
                                     "strict");
+        SNK_CHECK(35);
     }
     for (snakehead::str enc_item_2 : snakehead::list<snakehead::str>{"ascii", "latin-1"}) {
         enc = enc_item_2;
         ::bytes_codec_names::encode("caf€", enc, "strict");
+        SNK_CHECK(37);
     }
     ::bytes_codec_names::encode("abc", "ascii", "bogus");
+    SNK_CHECK(38);
     ::bytes_codec_names::encode("café", "ascii", "bogus");
+    SNK_CHECK(39);
     ::bytes_codec_names::decode(snakehead::bytes(std::string_view("\377", 1)), "utf-8", "bogus");
+    SNK_CHECK(40);
     ::bytes_codec_names::decode(snakehead::bytes(std::string_view("\377", 1)), "latin-1", "bogus");
+    SNK_CHECK(41);
     ::bytes_codec_names::encode("abc", snakehead::str(std::string_view("utf\0008", 5)), "strict");
+    SNK_CHECK(42);
     ::bytes_codec_names::encode("abc", "utf-8", snakehead::str(std::string_view("str\000ict", 7)));
+    SNK_CHECK(43);
     enc = "latin-1";
     snakehead::try_(
         [&] {

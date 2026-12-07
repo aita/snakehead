@@ -33,7 +33,13 @@ const snakehead::Descriptor Bag::descriptor{"Bag", nullptr, &Bag::gc_type, "__ma
 // L16: def __init__(self) -> None:
 void Shelf::init_()
 {
-    bag = snakehead::init(snakehead::make<Bag>(), 2, 10);
+    static constexpr snakehead::Function fn_{"__init__", "init_names_later.py", 16};
+    SNK_FRAME(void);
+    SNK_ENTER();
+    // L17: self.bag = Bag(2)
+    Bag* bag_1 = snakehead::init(snakehead::make<Bag>(), 2, 10);
+    SNK_CHECK(17);
+    bag = bag_1;
     count = 0;
 }
 
@@ -53,6 +59,9 @@ const snakehead::Descriptor Shelf::descriptor{"Shelf", nullptr, &Shelf::gc_type,
 // L27: def __init__(self, name: str) -> None:
 void Tag::init_(snakehead::str name)
 {
+    static constexpr snakehead::Function fn_{"__init__", "init_names_later.py", 27};
+    SNK_FRAME(void);
+    SNK_ENTER();
     this->name = snakehead::shaded(name);
 }
 
@@ -74,6 +83,11 @@ numbers::numbers(snakehead::Int n, snakehead::Int step) : n(n), step(step) {}
 // It is marked finished while it runs: an error leaves it so.
 bool numbers::next(snakehead::Int& out)
 {
+    if (!snakehead::resume()) {
+        state = -1;
+        return false;
+    }
+    snakehead::activation depth_;
     const int __snk_resume = state;
     state = -1;
     switch (__snk_resume) {
@@ -111,14 +125,26 @@ const snakehead::Descriptor numbers::descriptor{"numbers", nullptr, &numbers::gc
 // L7: def __init__(self, n: int, step: int = 10) -> None:
 void Bag::init_(snakehead::Int n, snakehead::Int step)
 {
+    static constexpr snakehead::Function fn_{"__init__", "init_names_later.py", 7};
+    SNK_FRAME(void);
+    SNK_ENTER();
     items = snakehead::shaded(snakehead::make<::init_names_later::numbers>(n, step));
-    tag = snakehead::init(snakehead::make<Tag>(), "bag");
+    // L9: self.tag = Tag("bag")
+    Tag* tag_1 = snakehead::init(snakehead::make<Tag>(), "bag");
+    SNK_CHECK(9);
+    tag = tag_1;
 }
 
 // L11: def take(self) -> int:
 snakehead::Int Bag::take()
 {
-    return snakehead::next_or_stop(items);
+    static constexpr snakehead::Function fn_{"take", "init_names_later.py", 11};
+    SNK_FRAME(snakehead::Int);
+    SNK_ENTER();
+    // L12: return next(self.items)
+    snakehead::Int tmp_1 = snakehead::next_or_stop(items);
+    SNK_CHECK(12);
+    return tmp_1;
 }
 
 // L31: def main() -> None:
@@ -126,8 +152,10 @@ void main()
 {
     static constexpr snakehead::Function fn_{"main", "init_names_later.py", 31};
     SNK_FRAME(void);
+    SNK_ENTER();
     snakehead::stack<Shelf> shelf_obj;
     Bag* b = snakehead::init(snakehead::make<Bag>(), 3, 10);
+    SNK_CHECK(32);
     // L33: print(b.take(), b.take(), b.tag.name)
     snakehead::Int take_1 = b->take();
     SNK_CHECK(33);
@@ -135,6 +163,7 @@ void main()
     SNK_CHECK(33);
     snakehead::print(take_1, take_2, b->tag->name);
     Bag* c = snakehead::init(snakehead::make<Bag>(), 2, 7);
+    SNK_CHECK(34);
     // L35: print(c.take(), c.take())
     snakehead::Int take_3 = c->take();
     SNK_CHECK(35);
@@ -142,6 +171,7 @@ void main()
     SNK_CHECK(35);
     snakehead::print(take_3, take_4);
     Shelf* s = snakehead::init(shelf_obj.make());
+    SNK_CHECK(36);
     // L37: print(s.bag.take(), s.count)
     snakehead::Int take_5 = s->bag->take();
     SNK_CHECK(37);

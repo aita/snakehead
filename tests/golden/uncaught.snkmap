@@ -5,30 +5,30 @@ file uncaught.cppm uncaught.py
 45 19 class Boom(Exception):
 file uncaught.impl.cpp uncaught.py
 20 6 def __init__(self, name: str) -> None:
-22 7 self.name = name
-23 8 self.sides = 0
-40 12 def __init__(self, size: int) -> None:
-42 13 super().__init__("rect")
-43 14 self.name = "square"
-44 15 self.sides = 4
-45 16 self.size = size
-63 20 def __init__(self, code: int) -> None:
-65 22 self.code = code
-84 25 def inner(n: int) -> int:
-88 26 if n > 2:
-90 27 raise Boom(n)
-92 28 return n
-96 31 def middle(n: int) -> int:
-101 32 try:
-105 33 return inner(n)
-111 35 print("seen", b.code)
-113 36 raise
-116 32 try:
-121 39 def main() -> None:
-126 40 s = Square(3)
-127 41 print(s.name, s.sides, s.size)
-128 42 try:
-132 43 print(middle(1))
-136 44 print(middle(5))
-141 46 print("cleanup")
-143 42 try:
+25 7 self.name = name
+26 8 self.sides = 0
+43 12 def __init__(self, size: int) -> None:
+48 13 super().__init__("rect")
+50 14 self.name = "square"
+51 15 self.sides = 4
+52 16 self.size = size
+70 20 def __init__(self, code: int) -> None:
+75 22 self.code = code
+94 25 def inner(n: int) -> int:
+99 26 if n > 2:
+101 27 raise Boom(n)
+105 28 return n
+109 31 def middle(n: int) -> int:
+115 32 try:
+119 33 return inner(n)
+125 35 print("seen", b.code)
+127 36 raise
+130 32 try:
+135 39 def main() -> None:
+141 40 s = Square(3)
+143 41 print(s.name, s.sides, s.size)
+144 42 try:
+148 43 print(middle(1))
+152 44 print(middle(5))
+157 46 print("cleanup")
+159 42 try:

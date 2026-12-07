@@ -3,24 +3,24 @@ file module_var_paths.cppm module_var_paths.py
 21 7 class Skip(Exception):
 file module_var_paths.impl.cpp module_var_paths.py
 33 11 def parse(s: str) -> int:
-37 12 if s == "x":
-39 13 raise Skip()
-41 14 return len(s)
-45 32 def report() -> str:
-47 33 return f"{MODE} {ITEM} {VALUE} {WHOLE}"
-54 36 def main() -> None:
-56 37 print(report(), CFG)
-60 17 if len(sys.argv) < 100:
-64 18 MODE: str = "short"
-67 20 OTHER: str = "long"
-70 21 for ITEM in [1, 2, 3]:
-74 23 try:
-78 24 VALUE: int = parse("x")
-84 26 VALUE = -1
+38 12 if s == "x":
+40 13 raise Skip()
+42 14 return len(s)
+46 32 def report() -> str:
+51 33 return f"{MODE} {ITEM} {VALUE} {WHOLE}"
+58 36 def main() -> None:
+64 37 print(report(), CFG)
+70 17 if len(sys.argv) < 100:
+76 18 MODE: str = "short"
+79 20 OTHER: str = "long"
+82 21 for ITEM in [1, 2, 3]:
 86 23 try:
-87 27 WHOLE: list[int] = []
-88 28 if len(sys.argv) >= 0:
-89 29 WHOLE.append(1)
-91 41 CFG: int = 3
-92 42 main()
-96 17 if len(sys.argv) < 100:
+90 24 VALUE: int = parse("x")
+96 26 VALUE = -1
+98 23 try:
+99 27 WHOLE: list[int] = []
+100 28 if len(sys.argv) >= 0:
+101 29 WHOLE.append(1)
+103 41 CFG: int = 3
+104 42 main()
+109 17 if len(sys.argv) < 100:

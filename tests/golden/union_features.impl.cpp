@@ -27,6 +27,9 @@ namespace union_features {
 // L16: def __init__(self, name: str) -> None:
 void Node::init_(snakehead::str name)
 {
+    static constexpr snakehead::Function fn_{"__init__", "union_features.py", 16};
+    SNK_FRAME(void);
+    SNK_ENTER();
     this->name = snakehead::shaded(name);
     next = nullptr;
     value = snakehead::shaded(std::variant<snakehead::Int, snakehead::str,
@@ -36,6 +39,9 @@ void Node::init_(snakehead::str name)
 // L21: def describe(self) -> str:
 snakehead::str Node::describe()
 {
+    static constexpr snakehead::Function fn_{"describe", "union_features.py", 21};
+    SNK_FRAME(snakehead::str);
+    SNK_ENTER();
     if (next != nullptr) {
         return name + "->" + snakehead::not_none(next)->name;
     }
@@ -45,6 +51,9 @@ snakehead::str Node::describe()
 // L26: def value_text(self) -> str:
 snakehead::str Node::value_text()
 {
+    static constexpr snakehead::Function fn_{"value_text", "union_features.py", 26};
+    SNK_FRAME(snakehead::str);
+    SNK_ENTER();
     if (value.index() == 0) {
         return "int " + snakehead::to_str(snakehead::narrowed_member<0>(value) + 1);
     } else if (value.index() == 1) {
@@ -56,6 +65,9 @@ snakehead::str Node::value_text()
 // L33: def unlink(self) -> None:
 void Node::unlink()
 {
+    static constexpr snakehead::Function fn_{"unlink", "union_features.py", 33};
+    SNK_FRAME(void);
+    SNK_ENTER();
     next = nullptr;
 }
 
@@ -90,6 +102,9 @@ const snakehead::Descriptor Spot::descriptor{"Spot", nullptr, nullptr, "__main__
 // L99: def __init__(self, p: "Spot | int") -> None:
 void Holder::init_(std::variant<Spot, snakehead::Int> p)
 {
+    static constexpr snakehead::Function fn_{"__init__", "union_features.py", 99};
+    SNK_FRAME(void);
+    SNK_ENTER();
     this->p = p;
 }
 
@@ -108,6 +123,9 @@ const snakehead::Descriptor Holder::descriptor{"Holder", nullptr, &Holder::gc_ty
 // L37: def show(x: int | str) -> str:
 snakehead::str show(std::variant<snakehead::Int, snakehead::str> x)
 {
+    static constexpr snakehead::Function fn_{"show", "union_features.py", 37};
+    SNK_FRAME(snakehead::str);
+    SNK_ENTER();
     if (x.index() == 0) {
         return "number " + snakehead::to_str(*std::get_if<0>(&x));
     }
@@ -117,19 +135,28 @@ snakehead::str show(std::variant<snakehead::Int, snakehead::str> x)
 // L43: def kind(x: int | str | float | None) -> str:
 snakehead::str kind(std::variant<double, snakehead::Int, snakehead::str, std::monostate> x)
 {
+    static constexpr snakehead::Function fn_{"kind", "union_features.py", 43};
+    SNK_FRAME(snakehead::str);
+    SNK_ENTER();
     if (x.index() == 3) {
         return "none";
     }
     if (x.index() == 1 || x.index() == 0) {
         return "numeric " + snakehead::str(union_text_(x));
     }
-    return ::union_features::show(std::variant<snakehead::Int,
-                                  snakehead::str>{std::in_place_index<1>, *std::get_if<2>(&x)});
+    // L48: return show(x)
+    snakehead::str show_1 = ::union_features::show(std::variant<snakehead::Int,
+                                                   snakehead::str>{std::in_place_index<1>, *std::get_if<2>(&x)});
+    SNK_CHECK(48);
+    return show_1;
 }
 
 // L51: def total(xs: list[int | str]) -> int:
 snakehead::Int total(snakehead::list<std::variant<snakehead::Int, snakehead::str>> xs)
 {
+    static constexpr snakehead::Function fn_{"total", "union_features.py", 51};
+    SNK_FRAME(snakehead::Int);
+    SNK_ENTER();
     snakehead::Int t = 0;
     for (std::variant<snakehead::Int, snakehead::str> x : xs) {
         if (x.index() == 0) {
@@ -142,10 +169,16 @@ snakehead::Int total(snakehead::list<std::variant<snakehead::Int, snakehead::str
 // L59: def first_word(n: Node) -> str:
 snakehead::str first_word(Node* n)
 {
+    static constexpr snakehead::Function fn_{"first_word", "union_features.py", 59};
+    SNK_FRAME(snakehead::str);
+    SNK_ENTER();
     std::variant<snakehead::Int, snakehead::str, std::monostate> v = n->value;
     if (v.index() != 2) {
-        return ::union_features::show(snakehead::union_cast<std::variant<snakehead::Int,
-                                      snakehead::str>>(v));
+        // L62: return show(v)
+        snakehead::str show_1 = ::union_features::show(snakehead::union_cast<std::variant<snakehead::Int,
+                                                       snakehead::str>>(v));
+        SNK_CHECK(62);
+        return show_1;
     }
     return "-";
 }
@@ -155,8 +188,11 @@ void main()
 {
     static constexpr snakehead::Function fn_{"main", "union_features.py", 66};
     SNK_FRAME(void);
+    SNK_ENTER();
     Node* a = snakehead::init(snakehead::make<Node>(), "a");
+    SNK_CHECK(67);
     Node* b = snakehead::init(snakehead::make<Node>(), "b");
+    SNK_CHECK(68);
     // L69: print(a.describe(), b.describe())
     snakehead::str describe_1 = a->describe();
     SNK_CHECK(69);
@@ -177,25 +213,52 @@ void main()
     SNK_CHECK(74);
     snakehead::str value_text_2 = b->value_text();
     SNK_CHECK(74);
-    snakehead::str value_text_3 = snakehead::init(snakehead::make<Node>(), "c")->value_text();
+    Node* node_1 = snakehead::init(snakehead::make<Node>(), "c");
+    SNK_CHECK(74);
+    snakehead::str value_text_3 = node_1->value_text();
     SNK_CHECK(74);
     snakehead::print(value_text_1, value_text_2, value_text_3);
     if (a->next != nullptr && snakehead::not_none(a->next)->value.index() != 2) {
         snakehead::print("next has", union_text_(snakehead::not_none(a->next)->value));
     }
-    snakehead::print(::union_features::first_word(a), ::union_features::first_word(b),
-                     ::union_features::first_word(snakehead::init(snakehead::make<Node>(), "z")));
-    snakehead::print(::union_features::kind(std::variant<double, snakehead::Int, snakehead::str, std::monostate>{std::in_place_index<1>, 3}),
-                     ::union_features::kind(std::variant<double, snakehead::Int, snakehead::str, std::monostate>{std::in_place_index<0>, 2.5}),
-                     ::union_features::kind(std::variant<double, snakehead::Int, snakehead::str, std::monostate>{std::in_place_index<2>, "s"}),
-                     ::union_features::kind(std::variant<double, snakehead::Int, snakehead::str, std::monostate>{std::in_place_index<3>}));
+    // L77: print(first_word(a), first_word(b), first_word(Node("z")))
+    snakehead::str first_word_1 = ::union_features::first_word(a);
+    SNK_CHECK(77);
+    snakehead::str first_word_2 = ::union_features::first_word(b);
+    SNK_CHECK(77);
+    Node* node_2 = snakehead::init(snakehead::make<Node>(), "z");
+    SNK_CHECK(77);
+    snakehead::str first_word_3 = ::union_features::first_word(node_2);
+    SNK_CHECK(77);
+    snakehead::print(first_word_1, first_word_2, first_word_3);
+    // L78: print(kind(3), kind(2.5), kind("s"), kind(None))
+    snakehead::str kind_1 = ::union_features::kind(std::variant<double, snakehead::Int,
+                                                   snakehead::str,
+                                                   std::monostate>{std::in_place_index<1>, 3});
+    SNK_CHECK(78);
+    snakehead::str kind_2 = ::union_features::kind(std::variant<double, snakehead::Int,
+                                                   snakehead::str,
+                                                   std::monostate>{std::in_place_index<0>, 2.5});
+    SNK_CHECK(78);
+    snakehead::str kind_3 = ::union_features::kind(std::variant<double, snakehead::Int,
+                                                   snakehead::str,
+                                                   std::monostate>{std::in_place_index<2>, "s"});
+    SNK_CHECK(78);
+    snakehead::str kind_4 = ::union_features::kind(std::variant<double, snakehead::Int,
+                                                   snakehead::str,
+                                                   std::monostate>{std::in_place_index<3>});
+    SNK_CHECK(78);
+    snakehead::print(kind_1, kind_2, kind_3, kind_4);
     snakehead::list<std::variant<snakehead::Int, snakehead::str>> mixed{std::variant<snakehead::Int,
                                                                         snakehead::str>{std::in_place_index<0>, 1},
                                                                         std::variant<snakehead::Int,
                                                                         snakehead::str>{std::in_place_index<1>, "two"},
                                                                         std::variant<snakehead::Int,
                                                                         snakehead::str>{std::in_place_index<0>, 3}};
-    snakehead::print(mixed, ::union_features::total(mixed));
+    // L80: print(mixed, total(mixed))
+    snakehead::Int total_1 = ::union_features::total(mixed);
+    SNK_CHECK(80);
+    snakehead::print(mixed, total_1);
     snakehead::list<std::variant<snakehead::Int, std::monostate>> maybe{std::variant<snakehead::Int,
                                                                         std::monostate>{std::in_place_index<1>},
                                                                         std::variant<snakehead::Int,
@@ -229,10 +292,16 @@ void main()
                      seen.contains(std::variant<snakehead::Int, snakehead::str, std::monostate>{std::in_place_index<0>, 2}));
     Holder* h = snakehead::init(snakehead::make<Holder>(), std::variant<Spot,
                                 snakehead::Int>{std::in_place_index<0>, Spot{1}});
-    snakehead::print(h->p.index() == 1,
-                     union_text_(snakehead::init(snakehead::make<Holder>(), std::variant<Spot, snakehead::Int>{std::in_place_index<1>, 2})->p));
+    SNK_CHECK(90);
+    // L91: print(isinstance(h.p, int), Holder(2).p)
+    bool tmp_1 = h->p.index() == 1;
+    Holder* holder_1 = snakehead::init(snakehead::make<Holder>(), std::variant<Spot,
+                                       snakehead::Int>{std::in_place_index<1>, 2});
+    SNK_CHECK(91);
+    snakehead::print(tmp_1, union_text_(holder_1->p));
     if (a->next != nullptr) {
         a->unlink();
+        SNK_CHECK(93);
         snakehead::print(snakehead::not_none(a->next)->name);
     }
 }

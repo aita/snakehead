@@ -26,6 +26,9 @@ namespace locals {
 // L12: def __init__(self, value: int) -> None:
 void Node::init_(snakehead::Int value)
 {
+    static constexpr snakehead::Function fn_{"__init__", "locals.py", 12};
+    SNK_FRAME(void);
+    SNK_ENTER();
     this->value = value;
     next = nullptr;
 }
@@ -46,6 +49,9 @@ const snakehead::Descriptor Node::descriptor{"Node", nullptr, &Node::gc_type, "_
 // L17: def sign(x: int) -> str:
 snakehead::str sign(snakehead::Int x)
 {
+    static constexpr snakehead::Function fn_{"sign", "locals.py", 17};
+    SNK_FRAME(snakehead::str);
+    SNK_ENTER();
     snakehead::str word;
     if (x < 0) {
         word = "negative";
@@ -60,6 +66,9 @@ snakehead::str sign(snakehead::Int x)
 // L27: def bounds(xs: list[int]) -> tuple[int, int]:
 std::pair<snakehead::Int, snakehead::Int> bounds(snakehead::list<snakehead::Int> xs)
 {
+    static constexpr snakehead::Function fn_{"bounds", "locals.py", 27};
+    SNK_FRAME(std::pair<snakehead::Int, snakehead::Int>);
+    SNK_ENTER();
     snakehead::Int lo = xs[0];
     snakehead::Int hi = xs[0];
     for (snakehead::Int x : xs) {
@@ -76,6 +85,9 @@ std::pair<snakehead::Int, snakehead::Int> bounds(snakehead::list<snakehead::Int>
 // L38: def last_even(xs: list[int]) -> int:
 snakehead::Int last_even(snakehead::list<snakehead::Int> xs)
 {
+    static constexpr snakehead::Function fn_{"last_even", "locals.py", 38};
+    SNK_FRAME(snakehead::Int);
+    SNK_ENTER();
     snakehead::Int x = -1;
     for (snakehead::Int x_item_1 : xs) {
         x = x_item_1;
@@ -89,10 +101,15 @@ snakehead::Int last_even(snakehead::list<snakehead::Int> xs)
 // L46: def chain(n: int) -> Node:
 Node* chain(snakehead::Int n)
 {
+    static constexpr snakehead::Function fn_{"chain", "locals.py", 46};
+    SNK_FRAME(Node*);
+    SNK_ENTER();
     Node* head = snakehead::init(snakehead::make<Node>(), 0);
+    SNK_CHECK(47);
     Node* cur = head;
     for (std::int64_t i = 1; i < n; i++) {
         Node* nxt = snakehead::init(snakehead::make<Node>(), i);
+        SNK_CHECK(50);
         cur->next = nxt;
         cur = nxt;
     }
@@ -102,6 +119,9 @@ Node* chain(snakehead::Int n)
 // L56: def total(node: Node | None) -> int:
 snakehead::Int total(Node* node)
 {
+    static constexpr snakehead::Function fn_{"total", "locals.py", 56};
+    SNK_FRAME(snakehead::Int);
+    SNK_ENTER();
     snakehead::Int s = 0;
     while (node != nullptr) {
         s += node->value;
@@ -113,6 +133,9 @@ snakehead::Int total(Node* node)
 // L64: def first_value(node: Node | None) -> int:
 snakehead::Int first_value(Node* node)
 {
+    static constexpr snakehead::Function fn_{"first_value", "locals.py", 64};
+    SNK_FRAME(snakehead::Int);
+    SNK_ENTER();
     if (node != nullptr) {
         return node->value;
     }
@@ -124,15 +147,34 @@ void main()
 {
     static constexpr snakehead::Function fn_{"main", "locals.py", 70};
     SNK_FRAME(void);
-    snakehead::print(::locals::sign(-3), ::locals::sign(0), ::locals::sign(8));
+    SNK_ENTER();
+    // L71: print(sign(-3), sign(0), sign(8))
+    snakehead::str sign_1 = ::locals::sign(-3);
+    SNK_CHECK(71);
+    snakehead::str sign_2 = ::locals::sign(0);
+    SNK_CHECK(71);
+    snakehead::str sign_3 = ::locals::sign(8);
+    SNK_CHECK(71);
+    snakehead::print(sign_1, sign_2, sign_3);
     auto [lo, hi] = ::locals::bounds(snakehead::list<snakehead::Int>{4, -2, 9, 0});
     SNK_CHECK(72);
-    snakehead::print(lo, hi, ::locals::last_even(snakehead::list<snakehead::Int>{1, 3, 4, 5}));
+    // L73: print(lo, hi, last_even([1, 3, 4, 5]))
+    snakehead::Int last_even_1 = ::locals::last_even(snakehead::list<snakehead::Int>{1, 3, 4, 5});
+    SNK_CHECK(73);
+    snakehead::print(lo, hi, last_even_1);
     // L74: print(total(chain(5)), total(None), first_value(None), first_value(chain(2)))
-    snakehead::Int total_1 = ::locals::total(::locals::chain(5));
+    Node* chain_1 = ::locals::chain(5);
+    SNK_CHECK(74);
+    snakehead::Int total_1 = ::locals::total(chain_1);
+    SNK_CHECK(74);
     snakehead::Int total_2 = ::locals::total(nullptr);
+    SNK_CHECK(74);
     snakehead::Int first_value_1 = ::locals::first_value(nullptr);
-    snakehead::Int first_value_2 = ::locals::first_value(::locals::chain(2));
+    SNK_CHECK(74);
+    Node* chain_2 = ::locals::chain(2);
+    SNK_CHECK(74);
+    snakehead::Int first_value_2 = ::locals::first_value(chain_2);
+    SNK_CHECK(74);
     snakehead::print(total_1, total_2, first_value_1, first_value_2);
 }
 

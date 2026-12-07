@@ -1,18 +1,18 @@
 [walker.py]
 Node.__init__: realtime
 Node.visit: realtime
-walk: may raise RecursionError; realtime
-countdown: may raise Bad, RecursionError; realtime
+walk: realtime
+countdown: may raise Bad; realtime
 leaf: realtime
 twice: realtime
 [cycles.py]
-Deep.visit: may raise RecursionError; realtime
+Deep.visit: realtime
 Shallow.visit: realtime
-ping: may raise Other, Bad, RecursionError; realtime
-pong: may raise Bad, Other, RecursionError; realtime
-caller: may raise Other, Bad, RecursionError; realtime
+ping: may raise Other, Bad; realtime
+pong: may raise Bad, Other; realtime
+caller: may raise Other, Bad; realtime
 Counter.__init__: realtime
-Counter.down: may raise RecursionError; realtime
-Chain.__init__: may raise RecursionError; not realtime: line 58 allocates a Chain object (it escapes: stored in a field at line 58)
-Chain.length: may raise RecursionError; realtime
-main: may raise RecursionError, Other, Bad; not realtime: line 68 allocates a list
+Counter.down: realtime
+Chain.__init__: not realtime: line 58 allocates a Chain object (it escapes: stored in a field at line 58)
+Chain.length: realtime
+main: may raise Other, Bad; not realtime: line 68 allocates a list

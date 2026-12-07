@@ -2,59 +2,59 @@ snakehead-sourcemap 1
 file bytes_methods.cppm bytes_methods.py
 file bytes_methods.impl.cpp bytes_methods.py
 21 4 def describe(data: bytes) -> str:
-23 5 return data.hex() + " " + data.decode("latin-1")
-27 8 def main() -> None:
-31 9 raw = "naïve café ☕".encode("utf-8")
-34 10 print(raw, raw.decode(), raw.decode("utf-8"), raw.decode(encoding="UTF8"))
-46 12 b"plain".decode("ascii"),
-48 13 bytes([233, 255]).decode("latin_1"),
-50 11 print(
-51 13 bytes([233, 255]).decode("latin_1"),
-52 14 b"x".decode("utf_8", "strict"),
+26 5 return data.hex() + " " + data.decode("latin-1")
+30 8 def main() -> None:
+35 9 raw = "naïve café ☕".encode("utf-8")
+38 10 print(raw, raw.decode(), raw.decode("utf-8"), raw.decode(encoding="UTF8"))
+50 12 b"plain".decode("ascii"),
+52 13 bytes([233, 255]).decode("latin_1"),
 54 11 print(
-55 12 b"plain".decode("ascii"),
+55 13 bytes([233, 255]).decode("latin_1"),
 56 14 b"x".decode("utf_8", "strict"),
-58 16 print("Ünï".encode("utf-8").decode("latin-1"))
-61 17 print(describe(b"\x00\x10\xab\xff"), b"".hex())
-64 18 print(bytes.fromhex("de ad BE EF"), bytes.fromhex(""), bytearray.fromhex(" 01 02 "))
-72 19 print(bytes.fromhex(b"\x01\xfe".hex()) == b"\x01\xfe")
-76 21 s = b"the cat sat on the mat"
-85 22 print(
-89 27 s.find(116),
-91 22 print(
-92 27 s.find(116),
-101 31 s.index(b"on"),
-103 32 s.index(115),
-105 30 print(
-107 35 s.count(97, 0, 10),
-109 30 print(
-110 31 s.index(b"on"),
-111 32 s.index(115),
-112 35 s.count(97, 0, 10),
-113 38 print(s.find(b"at", -4), s.count(b"at", -100, 100))
-115 39 print(
-120 42 print(s.split(), s.split(b" "), s.split(b" ", 2), s.split(b"at"), s.split(maxsplit=1))
-130 43 print(b"  a  b \t c\n".split(), b"".split(), b"a,,b,".split(b","), b"  x  ".split(None, 1))
-138 44 print(
-141 49 print(
-145 55 print(b"  pad \t\n".strip(), b"  pad ".lstrip(), b"  pad ".rstrip(), b"xxpadyx".strip(b"xy"))
-149 56 print(b"--x--".lstrip(b"-"), b"--x--".rstrip(b"-"), b"aaa".strip(b"a"))
-152 57 print(b"MiXeD 123 \xe9".upper(), b"MiXeD 123 \xc9".lower())
-154 59 ba = bytearray(b"Hello, World")
-164 60 print(
-168 65 ba.split(b", "),
+58 11 print(
+59 12 b"plain".decode("ascii"),
+60 14 b"x".decode("utf_8", "strict"),
+62 16 print("Ünï".encode("utf-8").decode("latin-1"))
+66 17 print(describe(b"\x00\x10\xab\xff"), b"".hex())
+71 18 print(bytes.fromhex("de ad BE EF"), bytes.fromhex(""), bytearray.fromhex(" 01 02 "))
+79 19 print(bytes.fromhex(b"\x01\xfe".hex()) == b"\x01\xfe")
+83 21 s = b"the cat sat on the mat"
+92 22 print(
+96 27 s.find(116),
+98 22 print(
+99 27 s.find(116),
+108 31 s.index(b"on"),
+110 32 s.index(115),
+112 30 print(
+114 35 s.count(97, 0, 10),
+116 30 print(
+117 31 s.index(b"on"),
+118 32 s.index(115),
+119 35 s.count(97, 0, 10),
+120 38 print(s.find(b"at", -4), s.count(b"at", -100, 100))
+122 39 print(
+127 42 print(s.split(), s.split(b" "), s.split(b" ", 2), s.split(b"at"), s.split(maxsplit=1))
+137 43 print(b"  a  b \t c\n".split(), b"".split(), b"a,,b,".split(b","), b"  x  ".split(None, 1))
+145 44 print(
+148 49 print(
+152 55 print(b"  pad \t\n".strip(), b"  pad ".lstrip(), b"  pad ".rstrip(), b"xxpadyx".strip(b"xy"))
+156 56 print(b"--x--".lstrip(b"-"), b"--x--".rstrip(b"-"), b"aaa".strip(b"a"))
+159 57 print(b"MiXeD 123 \xe9".upper(), b"MiXeD 123 \xc9".lower())
+161 59 ba = bytearray(b"Hello, World")
 171 60 print(
-172 65 ba.split(b", "),
-181 68 print(
-186 73 ba.decode(),
+175 65 ba.split(b", "),
+178 60 print(
+179 65 ba.split(b", "),
 188 68 print(
-189 73 ba.decode(),
-191 75 print(b"o" in ba, 87 in ba, bytearray(b"or") in ba, ba.index(b"W"))
-200 76 print(ba[2:5].upper(), bytes(ba[::-1]))
-204 78 pieces: list[bytes] = []
-209 79 for part in b"k1=v1;k2=v2;k3".split(b";"):
-213 80 kv = part.split(b"=")
-216 81 if len(kv) == 2:
-217 82 pieces.append(kv[1] + b":" + kv[0])
-220 83 print(pieces, b"|".join(pieces))
-222 84 print(bytes(range(5)), bytearray(range(250, 256)))
+193 73 ba.decode(),
+195 68 print(
+196 73 ba.decode(),
+198 75 print(b"o" in ba, 87 in ba, bytearray(b"or") in ba, ba.index(b"W"))
+207 76 print(ba[2:5].upper(), bytes(ba[::-1]))
+211 78 pieces: list[bytes] = []
+216 79 for part in b"k1=v1;k2=v2;k3".split(b";"):
+220 80 kv = part.split(b"=")
+223 81 if len(kv) == 2:
+224 82 pieces.append(kv[1] + b":" + kv[0])
+227 83 print(pieces, b"|".join(pieces))
+229 84 print(bytes(range(5)), bytearray(range(250, 256)))

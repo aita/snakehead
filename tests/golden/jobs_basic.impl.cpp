@@ -45,6 +45,9 @@ const snakehead::Descriptor Tally::descriptor{"Tally", nullptr, &Tally::gc_type,
 // L21: def __init__(self, limit: int) -> None:
 void Overflow::init_(snakehead::Int limit)
 {
+    static constexpr snakehead::Function fn_{"__init__", "jobs_basic.py", 21};
+    SNK_FRAME(void);
+    SNK_ENTER();
     this->limit = limit;
 }
 
@@ -66,6 +69,9 @@ const snakehead::Descriptor Overflow::descriptor{"Overflow", &snakehead::Excepti
 // L26: def squares(n: int) -> list[int]:
 snakehead::list<snakehead::Int> squares(snakehead::Int n)
 {
+    static constexpr snakehead::Function fn_{"squares", "jobs_basic.py", 26};
+    SNK_FRAME(snakehead::list<snakehead::Int>);
+    SNK_ENTER();
     snakehead::list<snakehead::Int> __snk_comp_27_11;
     for (std::int64_t __snk_v_i_27_11 = 0; __snk_v_i_27_11 < n; __snk_v_i_27_11++) {
         __snk_comp_27_11.append(snakehead::Int(__snk_v_i_27_11) * snakehead::Int(__snk_v_i_27_11));
@@ -76,6 +82,9 @@ snakehead::list<snakehead::Int> squares(snakehead::Int n)
 // L30: def tally(name: str, n: int, step: int) -> Tally:
 Tally* tally(snakehead::str name, snakehead::Int n, snakehead::Int step)
 {
+    static constexpr snakehead::Function fn_{"tally", "jobs_basic.py", 30};
+    SNK_FRAME(Tally*);
+    SNK_ENTER();
     snakehead::list<snakehead::Int> __snk_comp_31_12;
     for (std::int64_t __snk_v_i_31_12 = 0; __snk_v_i_31_12 < n; __snk_v_i_31_12++) {
         __snk_comp_31_12.append(snakehead::Int(__snk_v_i_31_12) * step);
@@ -90,6 +99,7 @@ snakehead::Int collatz(snakehead::Int start, snakehead::Int limit)
 {
     static constexpr snakehead::Function fn_{"collatz", "jobs_basic.py", 35};
     SNK_FRAME(snakehead::Int);
+    SNK_ENTER();
     snakehead::Int steps = 0;
     snakehead::Int n = start;
     while (n != 1) {
@@ -97,7 +107,9 @@ snakehead::Int collatz(snakehead::Int start, snakehead::Int limit)
         steps += 1;
         if (steps > limit) {
             // L42: raise Overflow(limit)
-            SNK_RAISE(snakehead::init(snakehead::make<Overflow>(), limit), 42);
+            Overflow* overflow_1 = snakehead::init(snakehead::make<Overflow>(), limit);
+            SNK_CHECK(42);
+            SNK_RAISE(overflow_1, 42);
         }
     }
     return steps;
@@ -106,6 +118,9 @@ snakehead::Int collatz(snakehead::Int start, snakehead::Int limit)
 // L46: def label(pair: tuple[str, int], scale: float) -> str:
 snakehead::str label(std::pair<snakehead::str, snakehead::Int> pair, double scale)
 {
+    static constexpr snakehead::Function fn_{"label", "jobs_basic.py", 46};
+    SNK_FRAME(snakehead::str);
+    SNK_ENTER();
     return snakehead::format(std::get<0>(pair), "=",
                              snakehead::fixed(snakehead::to_float(std::get<1>(pair)) * scale, 1));
 }
@@ -114,6 +129,9 @@ snakehead::str label(std::pair<snakehead::str, snakehead::Int> pair, double scal
 snakehead::str weigh(snakehead::tuple_of<double> xs, snakehead::tuple_of<std::pair<snakehead::str,
                      snakehead::Int>> words)
 {
+    static constexpr snakehead::Function fn_{"weigh", "jobs_basic.py", 50};
+    SNK_FRAME(snakehead::str);
+    SNK_ENTER();
     // L51: total = sum(xs, 0.0) + sum(n for _, n in words)
     double tmp_1 = snakehead::list_fsum(xs, 0.0);
     snakehead::list<snakehead::Int> __snk_comp_51_30;
@@ -129,6 +147,9 @@ snakehead::str weigh(snakehead::tuple_of<double> xs, snakehead::tuple_of<std::pa
 // L55: def nothing(n: int) -> None:
 void nothing(snakehead::Int n)
 {
+    static constexpr snakehead::Function fn_{"nothing", "jobs_basic.py", 55};
+    SNK_FRAME(void);
+    SNK_ENTER();
     snakehead::list<snakehead::str> __snk_comp_56_9;
     for (std::int64_t __snk_v_i_56_9 = 0; __snk_v_i_56_9 < n; __snk_v_i_56_9++) {
         __snk_comp_56_9.append(snakehead::to_str(snakehead::Int(__snk_v_i_56_9)));
@@ -142,6 +163,7 @@ void main()
 {
     static constexpr snakehead::Function fn_{"main", "jobs_basic.py", 60};
     SNK_FRAME(void);
+    SNK_ENTER();
     snakehead::Job<snakehead::list<snakehead::Int>>* a = snakehead::submit_job(+[](snakehead::Int a0) -> snakehead::list<snakehead::Int> { return ::jobs_basic::squares(a0); },
                                                                                10);
     snakehead::Job<Tally*>* b = snakehead::submit_job(+[](snakehead::str a0, snakehead::Int a1, snakehead::Int a2) -> Tally* { return ::jobs_basic::tally(a0, a1, a2); },

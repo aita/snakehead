@@ -5,6 +5,10 @@
 // does not read like the Python.
 //
 // Imports count while counter_a is still initialising: the import copies 0.
+module;
+
+#include "snakehead/check.hpp"
+
 module counter_b.cycle_;
 
 import snakehead;
@@ -14,13 +18,20 @@ namespace counter_b {
 // L7: def current() -> int:
 snakehead::Int current()
 {
+    static constexpr snakehead::Function fn_{"current", "counter_b.py", 7};
+    SNK_FRAME(snakehead::Int);
+    SNK_ENTER();
     return ::counter_b::count;
 }
 
 // counter_b.py's top, which the initialisation runs.
 void __snk_top()
 {
+    static constexpr snakehead::Function fn_{"<module>", "counter_b.py", 1};
+    SNK_FRAME(void);
+    SNK_ENTER();
     ::counter_a::__snk_init();
+    SNK_CHECK(2);
     ::counter_b::count = ::counter_a::count;
     ::counter_b::first = ::counter_b::count;
 }

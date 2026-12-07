@@ -97,6 +97,11 @@ template <class T> void fragile<T>::finally_1()
 // It is marked finished while it runs: an error leaves it so.
 template <class T> bool fragile<T>::next(T& out)
 {
+    if (!snakehead::resume()) {
+        state = -1;
+        return false;
+    }
+    snakehead::activation depth_;
     const int __snk_resume = state;
     state = -1;
     switch (__snk_resume) {

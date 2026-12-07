@@ -15,6 +15,7 @@ module;
 #include <string>
 #include <tuple>
 #include <variant>
+#include "snakehead/check.hpp"
 
 export module match_flow;
 

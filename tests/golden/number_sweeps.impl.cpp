@@ -23,6 +23,9 @@ namespace number_sweeps {
 // L17: def quotient(a: int, b: int) -> None:
 void quotient(snakehead::Int a, snakehead::Int b)
 {
+    static constexpr snakehead::Function fn_{"quotient", "number_sweeps.py", 17};
+    SNK_FRAME(void);
+    SNK_ENTER();
     if (b == 0) {
         snakehead::print(a, b, "ZeroDivisionError");
     } else {
@@ -33,6 +36,9 @@ void quotient(snakehead::Int a, snakehead::Int b)
 // L24: def float_quotient(x: float, y: float) -> None:
 void float_quotient(double x, double y)
 {
+    static constexpr snakehead::Function fn_{"float_quotient", "number_sweeps.py", 24};
+    SNK_FRAME(void);
+    SNK_ENTER();
     if (y == 0.0) {
         snakehead::print(x, y, "ZeroDivisionError");
     } else {
@@ -43,6 +49,9 @@ void float_quotient(double x, double y)
 // L31: def compare(a: int, x: float) -> None:
 void compare(snakehead::Int a, double x)
 {
+    static constexpr snakehead::Function fn_{"compare", "number_sweeps.py", 31};
+    SNK_FRAME(void);
+    SNK_ENTER();
     snakehead::print(a, x, a == x, a != x, a < x, a <= x, a > x, a >= x, x == a, x != a, x < a,
                      x <= a, x > a, x >= a);
 }
@@ -52,6 +61,7 @@ void main()
 {
     static constexpr snakehead::Function fn_{"main", "number_sweeps.py", 35};
     SNK_FRAME(void);
+    SNK_ENTER();
     snakehead::Int a;
     for (snakehead::Int a_item_1 : ::number_sweeps::INTS) {
         a = a_item_1;
@@ -80,6 +90,7 @@ void main()
                                                        -snakehead::fpow(2.0, 63.0), 0.0, -0.0}) {
             x = x_item_2;
             ::number_sweeps::compare(a, x);
+            SNK_CHECK(46);
         }
     }
 }
@@ -89,6 +100,7 @@ void __snk_top()
 {
     static constexpr snakehead::Function fn_{"<module>", "number_sweeps.py", 1};
     SNK_FRAME(void);
+    SNK_ENTER();
     ::number_sweeps::TOP = std::int64_t{9223372036854775807};
     ::number_sweeps::BOTTOM = -::number_sweeps::TOP - 1;
     ::number_sweeps::INTS = snakehead::shaded(snakehead::list<snakehead::Int>{0, 1, -1, 2, 3, -3, 7,

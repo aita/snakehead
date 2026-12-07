@@ -44,35 +44,65 @@ namespace math {
 // The square root of x.
 double sqrt(double x)
 {
-    return snakehead::math::sqrt(x);
+    SNK_LIB_FRAME(double);
+    // L52: def sqrt(x: float, /) -> float:
+    //          """The square root of x."""
+    //          ...
+    double tmp_1 = snakehead::math::sqrt(x);
+    SNK_CHECK(52);
+    return tmp_1;
 }
 
 // L58: def cbrt(x: float, /) -> float:
 // The cube root of x.
 double cbrt(double x)
 {
-    return snakehead::math::cbrt(x);
+    SNK_LIB_FRAME(double);
+    // L58: def cbrt(x: float, /) -> float:
+    //          """The cube root of x."""
+    //          ...
+    double tmp_1 = snakehead::math::cbrt(x);
+    SNK_CHECK(58);
+    return tmp_1;
 }
 
 // L64: def exp(x: float, /) -> float:
 // e raised to the power x.
 double exp(double x)
 {
-    return snakehead::math::exp(x);
+    SNK_LIB_FRAME(double);
+    // L64: def exp(x: float, /) -> float:
+    //          """e raised to the power x."""
+    //          ...
+    double tmp_1 = snakehead::math::exp(x);
+    SNK_CHECK(64);
+    return tmp_1;
 }
 
 // L70: def exp2(x: float, /) -> float:
 // 2 raised to the power x.
 double exp2(double x)
 {
-    return snakehead::math::exp2(x);
+    SNK_LIB_FRAME(double);
+    // L70: def exp2(x: float, /) -> float:
+    //          """2 raised to the power x."""
+    //          ...
+    double tmp_1 = snakehead::math::exp2(x);
+    SNK_CHECK(70);
+    return tmp_1;
 }
 
 // L76: def expm1(x: float, /) -> float:
 // exp(x) - 1, accurate for a small x.
 double expm1(double x)
 {
-    return snakehead::math::expm1(x);
+    SNK_LIB_FRAME(double);
+    // L76: def expm1(x: float, /) -> float:
+    //          """exp(x) - 1, accurate for a small x."""
+    //          ...
+    double tmp_1 = snakehead::math::expm1(x);
+    SNK_CHECK(76);
+    return tmp_1;
 }
 
 }  // namespace math
@@ -82,7 +112,11 @@ namespace math {
 // L82: def _log(x: float, /) -> float:
 double _log(double x)
 {
-    return snakehead::math::log(x);
+    SNK_LIB_FRAME(double);
+    // L82: def _log(x: float, /) -> float: ...
+    double tmp_1 = snakehead::math::log(x);
+    SNK_CHECK(82);
+    return tmp_1;
 }
 
 }  // namespace math
@@ -95,84 +129,147 @@ double log(double x, std::variant<double, std::monostate> base)
 {
     SNK_LIB_FRAME(double);
     if (base.index() == 1) {
-        return snakehead::math::log(x);
+        // L92: return _log(x)
+        double tmp_1 = snakehead::math::log(x);
+        SNK_CHECK(92);
+        return tmp_1;
     }
     // L93: return _log(x) / _log(base)
-    double tmp_1 = snakehead::math::log(x);
+    double tmp_2 = snakehead::math::log(x);
     SNK_CHECK(93);
-    double tmp_2 = snakehead::math::log(*std::get_if<0>(&base));
+    double tmp_3 = snakehead::math::log(*std::get_if<0>(&base));
     SNK_CHECK(93);
-    return snakehead::div(tmp_1, tmp_2);
+    return snakehead::div(tmp_2, tmp_3);
 }
 
 // L97: def log2(x: float, /) -> float:
 // The base 2 logarithm of x.
 double log2(double x)
 {
-    return snakehead::math::log2(x);
+    SNK_LIB_FRAME(double);
+    // L97: def log2(x: float, /) -> float:
+    //          """The base 2 logarithm of x."""
+    //          ...
+    double tmp_1 = snakehead::math::log2(x);
+    SNK_CHECK(97);
+    return tmp_1;
 }
 
 // L103: def log10(x: float, /) -> float:
 // The base 10 logarithm of x.
 double log10(double x)
 {
-    return snakehead::math::log10(x);
+    SNK_LIB_FRAME(double);
+    // L103: def log10(x: float, /) -> float:
+    //           """The base 10 logarithm of x."""
+    //           ...
+    double tmp_1 = snakehead::math::log10(x);
+    SNK_CHECK(103);
+    return tmp_1;
 }
 
 // L109: def log1p(x: float, /) -> float:
 // The natural logarithm of 1 + x, accurate for an x near zero.
 double log1p(double x)
 {
-    return snakehead::math::log1p(x);
+    SNK_LIB_FRAME(double);
+    // L109: def log1p(x: float, /) -> float:
+    //           """The natural logarithm of 1 + x, accurate for an x near zero."""
+    //           ...
+    double tmp_1 = snakehead::math::log1p(x);
+    SNK_CHECK(109);
+    return tmp_1;
 }
 
 // L115: def pow(x: float, y: float, /) -> float:
 // x raised to the power y, as floats.
 double pow(double x, double y)
 {
-    return snakehead::math::pow(x, y);
+    SNK_LIB_FRAME(double);
+    // L115: def pow(x: float, y: float, /) -> float:
+    //           """x raised to the power y, as floats."""
+    //           ...
+    double tmp_1 = snakehead::math::pow(x, y);
+    SNK_CHECK(115);
+    return tmp_1;
 }
 
 // L124: def sin(x: float, /) -> float:
 // The sine of x radians.
 double sin(double x)
 {
-    return snakehead::math::sin(x);
+    SNK_LIB_FRAME(double);
+    // L124: def sin(x: float, /) -> float:
+    //           """The sine of x radians."""
+    //           ...
+    double tmp_1 = snakehead::math::sin(x);
+    SNK_CHECK(124);
+    return tmp_1;
 }
 
 // L130: def cos(x: float, /) -> float:
 // The cosine of x radians.
 double cos(double x)
 {
-    return snakehead::math::cos(x);
+    SNK_LIB_FRAME(double);
+    // L130: def cos(x: float, /) -> float:
+    //           """The cosine of x radians."""
+    //           ...
+    double tmp_1 = snakehead::math::cos(x);
+    SNK_CHECK(130);
+    return tmp_1;
 }
 
 // L136: def tan(x: float, /) -> float:
 // The tangent of x radians.
 double tan(double x)
 {
-    return snakehead::math::tan(x);
+    SNK_LIB_FRAME(double);
+    // L136: def tan(x: float, /) -> float:
+    //           """The tangent of x radians."""
+    //           ...
+    double tmp_1 = snakehead::math::tan(x);
+    SNK_CHECK(136);
+    return tmp_1;
 }
 
 // L142: def asin(x: float, /) -> float:
 // The arc sine of x, in radians.
 double asin(double x)
 {
-    return snakehead::math::asin(x);
+    SNK_LIB_FRAME(double);
+    // L142: def asin(x: float, /) -> float:
+    //           """The arc sine of x, in radians."""
+    //           ...
+    double tmp_1 = snakehead::math::asin(x);
+    SNK_CHECK(142);
+    return tmp_1;
 }
 
 // L148: def acos(x: float, /) -> float:
 // The arc cosine of x, in radians.
 double acos(double x)
 {
-    return snakehead::math::acos(x);
+    SNK_LIB_FRAME(double);
+    // L148: def acos(x: float, /) -> float:
+    //           """The arc cosine of x, in radians."""
+    //           ...
+    double tmp_1 = snakehead::math::acos(x);
+    SNK_CHECK(148);
+    return tmp_1;
 }
 
 // L154: def atan(x: float, /) -> float:
 // The arc tangent of x, in radians.
 double atan(double x)
 {
-    return snakehead::math::atan(x);
+    SNK_LIB_FRAME(double);
+    // L154: def atan(x: float, /) -> float:
+    //           """The arc tangent of x, in radians."""
+    //           ...
+    double tmp_1 = snakehead::math::atan(x);
+    SNK_CHECK(154);
+    return tmp_1;
 }
 
 // L160: def atan2(y: float, x: float, /) -> float:
@@ -186,42 +283,78 @@ double atan2(double y, double x)
 // The hyperbolic sine of x.
 double sinh(double x)
 {
-    return snakehead::math::sinh(x);
+    SNK_LIB_FRAME(double);
+    // L166: def sinh(x: float, /) -> float:
+    //           """The hyperbolic sine of x."""
+    //           ...
+    double tmp_1 = snakehead::math::sinh(x);
+    SNK_CHECK(166);
+    return tmp_1;
 }
 
 // L172: def cosh(x: float, /) -> float:
 // The hyperbolic cosine of x.
 double cosh(double x)
 {
-    return snakehead::math::cosh(x);
+    SNK_LIB_FRAME(double);
+    // L172: def cosh(x: float, /) -> float:
+    //           """The hyperbolic cosine of x."""
+    //           ...
+    double tmp_1 = snakehead::math::cosh(x);
+    SNK_CHECK(172);
+    return tmp_1;
 }
 
 // L178: def tanh(x: float, /) -> float:
 // The hyperbolic tangent of x.
 double tanh(double x)
 {
-    return snakehead::math::tanh(x);
+    SNK_LIB_FRAME(double);
+    // L178: def tanh(x: float, /) -> float:
+    //           """The hyperbolic tangent of x."""
+    //           ...
+    double tmp_1 = snakehead::math::tanh(x);
+    SNK_CHECK(178);
+    return tmp_1;
 }
 
 // L184: def asinh(x: float, /) -> float:
 // The inverse hyperbolic sine of x.
 double asinh(double x)
 {
-    return snakehead::math::asinh(x);
+    SNK_LIB_FRAME(double);
+    // L184: def asinh(x: float, /) -> float:
+    //           """The inverse hyperbolic sine of x."""
+    //           ...
+    double tmp_1 = snakehead::math::asinh(x);
+    SNK_CHECK(184);
+    return tmp_1;
 }
 
 // L190: def acosh(x: float, /) -> float:
 // The inverse hyperbolic cosine of x.
 double acosh(double x)
 {
-    return snakehead::math::acosh(x);
+    SNK_LIB_FRAME(double);
+    // L190: def acosh(x: float, /) -> float:
+    //           """The inverse hyperbolic cosine of x."""
+    //           ...
+    double tmp_1 = snakehead::math::acosh(x);
+    SNK_CHECK(190);
+    return tmp_1;
 }
 
 // L196: def atanh(x: float, /) -> float:
 // The inverse hyperbolic tangent of x.
 double atanh(double x)
 {
-    return snakehead::math::atanh(x);
+    SNK_LIB_FRAME(double);
+    // L196: def atanh(x: float, /) -> float:
+    //           """The inverse hyperbolic tangent of x."""
+    //           ...
+    double tmp_1 = snakehead::math::atanh(x);
+    SNK_CHECK(196);
+    return tmp_1;
 }
 
 // L206: def degrees(x: float, /) -> float:
@@ -339,14 +472,26 @@ double erfc(double x)
 // The gamma function at x.
 double gamma(double x)
 {
-    return snakehead::math::gamma(x);
+    SNK_LIB_FRAME(double);
+    // L268: def gamma(x: float, /) -> float:
+    //           """The gamma function at x."""
+    //           ...
+    double tmp_1 = snakehead::math::gamma(x);
+    SNK_CHECK(268);
+    return tmp_1;
 }
 
 // L274: def lgamma(x: float, /) -> float:
 // The natural logarithm of the absolute value of the gamma function at x.
 double lgamma(double x)
 {
-    return snakehead::math::lgamma(x);
+    SNK_LIB_FRAME(double);
+    // L274: def lgamma(x: float, /) -> float:
+    //           """The natural logarithm of the absolute value of the gamma function at x."""
+    //           ...
+    double tmp_1 = snakehead::math::lgamma(x);
+    SNK_CHECK(274);
+    return tmp_1;
 }
 
 }  // namespace math
@@ -356,19 +501,31 @@ namespace math {
 // L283: def _floor(x: float, /) -> int:
 snakehead::Int _floor(double x)
 {
-    return snakehead::math::floor(x);
+    SNK_LIB_FRAME(snakehead::Int);
+    // L283: def _floor(x: float, /) -> int: ...
+    snakehead::Int tmp_1 = snakehead::math::floor(x);
+    SNK_CHECK(283);
+    return tmp_1;
 }
 
 // L287: def _ceil(x: float, /) -> int:
 snakehead::Int _ceil(double x)
 {
-    return snakehead::math::ceil(x);
+    SNK_LIB_FRAME(snakehead::Int);
+    // L287: def _ceil(x: float, /) -> int: ...
+    snakehead::Int tmp_1 = snakehead::math::ceil(x);
+    SNK_CHECK(287);
+    return tmp_1;
 }
 
 // L291: def _trunc(x: float, /) -> int:
 snakehead::Int _trunc(double x)
 {
-    return snakehead::math::trunc(x);
+    SNK_LIB_FRAME(snakehead::Int);
+    // L291: def _trunc(x: float, /) -> int: ...
+    snakehead::Int tmp_1 = snakehead::math::trunc(x);
+    SNK_CHECK(291);
+    return tmp_1;
 }
 
 }  // namespace math
@@ -379,30 +536,42 @@ namespace math {
 // The largest int not above x.
 snakehead::Int floor(std::variant<double, snakehead::Int> x)
 {
+    SNK_LIB_FRAME(snakehead::Int);
     if (x.index() == 1) {
         return *std::get_if<1>(&x);
     }
-    return snakehead::math::floor(*std::get_if<0>(&x));
+    // L306: return _floor(x)
+    snakehead::Int tmp_1 = snakehead::math::floor(*std::get_if<0>(&x));
+    SNK_CHECK(306);
+    return tmp_1;
 }
 
 // L313: def ceil(x: int | float, /) -> int:
 // The smallest int not below x.
 snakehead::Int ceil(std::variant<double, snakehead::Int> x)
 {
+    SNK_LIB_FRAME(snakehead::Int);
     if (x.index() == 1) {
         return *std::get_if<1>(&x);
     }
-    return snakehead::math::ceil(*std::get_if<0>(&x));
+    // L317: return _ceil(x)
+    snakehead::Int tmp_1 = snakehead::math::ceil(*std::get_if<0>(&x));
+    SNK_CHECK(317);
+    return tmp_1;
 }
 
 // L324: def trunc(x: int | float, /) -> int:
 // x without its fractional part, toward zero.
 snakehead::Int trunc(std::variant<double, snakehead::Int> x)
 {
+    SNK_LIB_FRAME(snakehead::Int);
     if (x.index() == 1) {
         return *std::get_if<1>(&x);
     }
-    return snakehead::math::trunc(*std::get_if<0>(&x));
+    // L328: return _trunc(x)
+    snakehead::Int tmp_1 = snakehead::math::trunc(*std::get_if<0>(&x));
+    SNK_CHECK(328);
+    return tmp_1;
 }
 
 // L332: def fabs(x: float, /) -> float:
@@ -423,21 +592,39 @@ double copysign(double x, double y)
 // C's fmod(x, y): the remainder of x / y with the sign of x.
 double fmod(double x, double y)
 {
-    return snakehead::math::fmod(x, y);
+    SNK_LIB_FRAME(double);
+    // L344: def fmod(x: float, y: float, /) -> float:
+    //           """C's fmod(x, y): the remainder of x / y with the sign of x."""
+    //           ...
+    double tmp_1 = snakehead::math::fmod(x, y);
+    SNK_CHECK(344);
+    return tmp_1;
 }
 
 // L350: def remainder(x: float, y: float, /) -> float:
 // IEEE 754's remainder of x / y: x - n * y, n the integer nearest x / y.
 double remainder(double x, double y)
 {
-    return snakehead::math::remainder(x, y);
+    SNK_LIB_FRAME(double);
+    // L350: def remainder(x: float, y: float, /) -> float:
+    //           """IEEE 754's remainder of x / y: x - n * y, n the integer nearest x / y."""
+    //           ...
+    double tmp_1 = snakehead::math::remainder(x, y);
+    SNK_CHECK(350);
+    return tmp_1;
 }
 
 // L362: def ldexp(x: float, i: int, /) -> float:
 // x * (2 ** i).
 double ldexp(double x, snakehead::Int i)
 {
-    return snakehead::math::ldexp(x, i);
+    SNK_LIB_FRAME(double);
+    // L362: def ldexp(x: float, i: int, /) -> float:
+    //           """x * (2 ** i)."""
+    //           ...
+    double tmp_1 = snakehead::math::ldexp(x, i);
+    SNK_CHECK(362);
+    return tmp_1;
 }
 
 }  // namespace math
@@ -507,7 +694,11 @@ double _nextafter(double x, double y)
 // L398: def _nextafter_steps(x: float, y: float, steps: int, /) -> float:
 double _nextafter_steps(double x, double y, snakehead::Int steps)
 {
-    return snakehead::math::nextafter_steps(x, y, steps);
+    SNK_LIB_FRAME(double);
+    // L398: def _nextafter_steps(x: float, y: float, steps: int, /) -> float: ...
+    double tmp_1 = snakehead::math::nextafter_steps(x, y, steps);
+    SNK_CHECK(398);
+    return tmp_1;
 }
 
 }  // namespace math
@@ -518,10 +709,14 @@ namespace math {
 // The float after x toward y (steps of them).
 double nextafter(double x, double y, std::variant<snakehead::Int, std::monostate> steps)
 {
+    SNK_LIB_FRAME(double);
     if (steps.index() == 1) {
         return snakehead::math::nextafter(x, y);
     }
-    return snakehead::math::nextafter_steps(x, y, *std::get_if<0>(&steps));
+    // L405: return _nextafter_steps(x, y, steps)
+    double tmp_1 = snakehead::math::nextafter_steps(x, y, *std::get_if<0>(&steps));
+    SNK_CHECK(405);
+    return tmp_1;
 }
 
 // L409: def ulp(x: float, /) -> float:
@@ -848,7 +1043,10 @@ snakehead::Int perm(snakehead::Int n, std::variant<snakehead::Int, std::monostat
 {
     SNK_LIB_FRAME(snakehead::Int);
     if (k.index() == 1) {
-        return ::math::factorial(n);
+        // L593: return factorial(n)
+        snakehead::Int factorial_1 = ::math::factorial(n);
+        SNK_CHECK(593);
+        return factorial_1;
     }
     if (n < 0) {
         // L595: raise ValueError("n must be a non-negative integer")

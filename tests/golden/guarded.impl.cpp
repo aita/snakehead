@@ -16,6 +16,9 @@ namespace guarded {
 // L5: def __init__(self, why: str) -> None:
 void Oops::init_(snakehead::str why)
 {
+    static constexpr snakehead::Function fn_{"__init__", "guarded.py", 5};
+    SNK_FRAME(void);
+    SNK_ENTER();
     this->why = snakehead::shaded(why);
 }
 
@@ -37,12 +40,18 @@ const snakehead::Descriptor Oops::descriptor{"guarded.Oops", &snakehead::Excepti
 // L11: def __init__(self, tag: str) -> None:
 void Box::init_(snakehead::str tag)
 {
+    static constexpr snakehead::Function fn_{"__init__", "guarded.py", 11};
+    SNK_FRAME(void);
+    SNK_ENTER();
     this->tag = snakehead::shaded(tag);
 }
 
 // L14: def __enter__(self) -> "Box":
 Box* Box::enter_()
 {
+    static constexpr snakehead::Function fn_{"__enter__", "guarded.py", 14};
+    SNK_FRAME(Box*);
+    SNK_ENTER();
     snakehead::print("enter", tag);
     return this;
 }
@@ -50,6 +59,9 @@ Box* Box::enter_()
 // L18: def __exit__(self, exc_type: type[BaseException] | None, exc: BaseException | None, tb: TracebackType | None) -> None:
 bool Box::exit_(snakehead::BaseException*)
 {
+    static constexpr snakehead::Function fn_{"__exit__", "guarded.py", 18};
+    SNK_FRAME(bool);
+    SNK_ENTER();
     snakehead::print("exit", tag);
     return false;
 }
@@ -70,22 +82,31 @@ const snakehead::Descriptor Box::descriptor{"guarded.Box", nullptr, &Box::gc_typ
 void __snk_top()
 {
     static constexpr snakehead::Function fn_{"<module>", "guarded.py", 1};
-    snakehead::with_(snakehead::init(snakehead::make<Box>(), "b"), [&](Box* OPENED_1) {
+    SNK_FRAME(void);
+    SNK_ENTER();
+    // L23: with Box("b") as OPENED:
+    //          print("inside", OPENED.tag)
+    //          TAG = OPENED.tag
+    Box* box_1 = snakehead::init(snakehead::make<Box>(), "b");
+    SNK_CHECK(23);
+    snakehead::with_(snk_fn_, 23, box_1, [&](Box* OPENED_1) {
         ::guarded::OPENED = snakehead::shaded(OPENED_1);
         snakehead::print("inside", ::guarded::OPENED->tag);
         ::guarded::TAG = snakehead::shaded(::guarded::OPENED->tag);
     });
-    snakehead::onward_if_raised();
+    SNK_PASS
     snakehead::try_(
         [&] {
             SNK_FRAME(void);
             // L27: raise Oops("bad")
-            SNK_RAISE(snakehead::init(snakehead::make<Oops>(), "bad"), 27);
+            Oops* oops_1 = snakehead::init(snakehead::make<Oops>(), "bad");
+            SNK_CHECK(27);
+            SNK_RAISE(oops_1, 27);
         },
         snakehead::except<Oops>([&](Oops* err) {
             snakehead::print("caught", err->why);
         }));
-    snakehead::onward_if_raised();
+    SNK_PASS
     ::guarded::LAST = snakehead::shaded(::guarded::OPENED->tag + "!");
 }
 

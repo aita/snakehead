@@ -6,6 +6,7 @@
 #pragma once
 
 #include "snakehead/snakehead.hpp"
+#include "snakehead/check.hpp"
 
 namespace shapes_b {
 

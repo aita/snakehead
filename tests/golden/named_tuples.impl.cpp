@@ -14,6 +14,7 @@ module;
 #include <cstdint>
 #include <tuple>
 #include <utility>
+#include "snakehead/check.hpp"
 
 module named_tuples;
 
@@ -84,6 +85,9 @@ bool Point::ge_(const Point& __snk_other) const
 // L14: def norm1(self) -> int:
 snakehead::Int Point::norm1() const
 {
+    static constexpr snakehead::Function fn_{"norm1", "named_tuples.py", 14};
+    SNK_FRAME(snakehead::Int);
+    SNK_ENTER();
     return snakehead::abs_int(x) + snakehead::abs_int(y);
 }
 
@@ -254,12 +258,18 @@ const snakehead::Descriptor Marked::descriptor{"Marked", nullptr, nullptr, "__ma
 // L35: def shift(p: Point, dx: int) -> Point:
 Point shift(const Point& p, snakehead::Int dx)
 {
+    static constexpr snakehead::Function fn_{"shift", "named_tuples.py", 35};
+    SNK_FRAME(Point);
+    SNK_ENTER();
     return {p.x + dx, p.y};
 }
 
 // L39: def main() -> None:
 void main()
 {
+    static constexpr snakehead::Function fn_{"main", "named_tuples.py", 39};
+    SNK_FRAME(void);
+    SNK_ENTER();
     snakehead::stack<Grade> grade_obj;
     snakehead::stack<Grade> grade_obj_1;
     snakehead::stack<Grade> grade_obj_2;
@@ -269,13 +279,19 @@ void main()
     snakehead::stack<Person> person_obj_2;
     Point p{3, -4};
     Point q{1, 0};
-    snakehead::print(p, q, p.norm1(), q.y);
+    // L42: print(p, q, p.norm1(), q.y)
+    snakehead::Int norm1_1 = p.norm1();
+    SNK_CHECK(42);
+    snakehead::print(p, q, norm1_1, q.y);
     snakehead::print(p.x, p.y, p.y, 2);
     auto [x, y] = as_tuple_(p);
     snakehead::print(x + y);
     snakehead::print(p.eq_(Point{3, -4}), !p.eq_(q), p.lt_(q), q.lt_(p), p.le_(p), q.ge_(p),
                      p.gt_(q));
-    snakehead::print(::named_tuples::shift(p, 2), Point{p.x, 9});
+    // L47: print(shift(p, 2), p._replace(y=9))
+    Point shift_1 = ::named_tuples::shift(p, 2);
+    SNK_CHECK(47);
+    snakehead::print(shift_1, Point{p.x, 9});
     snakehead::list<Point> points{Point{2, 1}, Point{1, 5}, Point{2, 0}};
     snakehead::Int total = 0;
     for (const Point& __snk_item50_8 : points) {

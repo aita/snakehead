@@ -2,9 +2,9 @@ snakehead-interface 1
 module measures (../shared/measures.py)
 imports 
 const UNIT: float
-def area(w: float, h: float) -> float: realtime
+def area(w: float, h: float) -> float: may raise RecursionError; realtime
 class Box: value dataclass frozen
   field side: float
   dataclass eq hash repr; init(side: float)
-  def volume() -> float: realtime
-cpp-interface ad6cf23960d855b2bb30025711e733c2
+  def volume() -> float: may raise RecursionError; realtime
+cpp-interface 60e69e865ef56ab8240cc71bca2a601d

@@ -10,6 +10,7 @@ module;
 
 #include <cstdint>
 #include <utility>
+#include "snakehead/check.hpp"
 
 module creatures;
 
@@ -20,12 +21,18 @@ namespace creatures {
 // L8: def __init__(self, name: str) -> None:
 void Animal::init_(snakehead::str name)
 {
+    static constexpr snakehead::Function fn_{"__init__", "creatures.py", 8};
+    SNK_FRAME(void);
+    SNK_ENTER();
     this->name = snakehead::shaded(name);
 }
 
 // L11: def sound(self) -> str:
 snakehead::str Animal::sound()
 {
+    static constexpr snakehead::Function fn_{"sound", "creatures.py", 11};
+    SNK_FRAME(snakehead::str);
+    SNK_ENTER();
     return "...";
 }
 
@@ -45,13 +52,20 @@ const snakehead::Descriptor Animal::descriptor{"creatures.Animal", nullptr, &Ani
 // L16: def __init__(self, name: str, tricks: int) -> None:
 void Dog::init_(snakehead::str name, snakehead::Int tricks)
 {
+    static constexpr snakehead::Function fn_{"__init__", "creatures.py", 16};
+    SNK_FRAME(void);
+    SNK_ENTER();
     Animal::init_(name);
+    SNK_CHECK(17);
     this->tricks = tricks;
 }
 
 // L20: def sound(self) -> str:
 snakehead::str Dog::sound()
 {
+    static constexpr snakehead::Function fn_{"sound", "creatures.py", 20};
+    SNK_FRAME(snakehead::str);
+    SNK_ENTER();
     return "woof";
 }
 
@@ -72,7 +86,11 @@ const snakehead::Descriptor Dog::descriptor{"creatures.Dog", &Animal::descriptor
 // L25: def __init__(self, name: str) -> None:
 void Puppy::init_(snakehead::str name)
 {
+    static constexpr snakehead::Function fn_{"__init__", "creatures.py", 25};
+    SNK_FRAME(void);
+    SNK_ENTER();
     Dog::init_(name, 0);
+    SNK_CHECK(26);
     age_weeks = 8;
 }
 
@@ -181,6 +199,9 @@ const snakehead::Descriptor Spot::descriptor{"creatures.Spot", nullptr, nullptr,
 // L46: def tricks_of(a: Animal) -> int:
 snakehead::Int tricks_of(Animal* a)
 {
+    static constexpr snakehead::Function fn_{"tricks_of", "creatures.py", 46};
+    SNK_FRAME(snakehead::Int);
+    SNK_ENTER();
     if (snakehead::is<Dog>(a)) {
         return static_cast<Dog*>(a)->tricks;
     }
@@ -190,6 +211,9 @@ snakehead::Int tricks_of(Animal* a)
 // L53: def kind(a: Animal) -> str:
 snakehead::str kind(Animal* a)
 {
+    static constexpr snakehead::Function fn_{"kind", "creatures.py", 53};
+    SNK_FRAME(snakehead::str);
+    SNK_ENTER();
     return snakehead::type_attr_module(snakehead::type_of(a)) + "." +
            snakehead::type_attr_name(snakehead::type_of(a));
 }

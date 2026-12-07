@@ -388,6 +388,8 @@ struct accumulate final : snakehead::Generator<T, snakehead::NoneType, snakehead
     T total;
     snakehead::list<T> first;
     T element;
+    T value_1;
+    T result_1;
     snakehead::Iterator<T>* generator_1 = nullptr;
     int tstate_1 = 0;
 
@@ -420,7 +422,18 @@ template <class T> bool accumulate<T>::body_1(T& out)
     switch (tstate_1) {
     case 0:
         while (generator_1->next(element)) {
-            total = func == nullptr ? total + element : func(total, element);
+            // L95: total = total + element if func is None else func(total, element)
+            if (func == nullptr) {
+                value_1 = total + element;
+            } else {
+                result_1 = func(total, element);
+                if (snakehead::raised()) {
+                    tstate_1 = 0;
+                    return false;
+                }
+                value_1 = result_1;
+            }
+            total = value_1;
             // L96: yield total
             out = total;
             tstate_1 = 1;
@@ -498,6 +511,8 @@ template <class T> void accumulate<T>::trace_fields(snakehead::Tracer& t) const
     snakehead::trace(t, this->total);
     snakehead::trace(t, this->first);
     snakehead::trace(t, this->element);
+    snakehead::trace(t, this->value_1);
+    snakehead::trace(t, this->result_1);
     snakehead::trace(t, this->generator_1);
     snakehead::trace(t, this->tstate_1);
 }
@@ -840,7 +855,11 @@ template <class T> bool compress<T>::body_1(T& out)
 // It is marked finished while it runs: an error leaves it so.
 template <class T> bool compress<T>::next(T& out)
 {
-    snakehead::recursion_guard depth;
+    if (!snakehead::resume()) {
+        state = -1;
+        return false;
+    }
+    snakehead::activation depth_;
     const int __snk_resume = state;
     state = -1;
     switch (__snk_resume) {
@@ -903,6 +922,7 @@ struct dropwhile final : snakehead::Generator<T, snakehead::NoneType, snakehead:
     snakehead::Iterator<T>* iterable = nullptr;
     snakehead::Iterator<T>* it = nullptr;
     T x;
+    bool result_1;
     snakehead::Iterator<T>* generator_1 = nullptr;
     int tstate_1 = 0;
     snakehead::Iterator<T>* generator_2 = nullptr;
@@ -936,7 +956,15 @@ template <class T> bool dropwhile<T>::body_1(T& out)
     switch (tstate_1) {
     case 0:
         while (generator_1->next(x)) {
-            if (!predicate(x)) {
+            // L141: if not predicate(x):
+            //           yield x
+            //           break
+            result_1 = predicate(x);
+            if (snakehead::raised()) {
+                tstate_1 = 0;
+                return false;
+            }
+            if (!result_1) {
                 // L142: yield x
                 out = x;
                 tstate_1 = 1;
@@ -1026,6 +1054,7 @@ template <class T> void dropwhile<T>::trace_fields(snakehead::Tracer& t) const
     snakehead::trace(t, this->iterable);
     snakehead::trace(t, this->it);
     snakehead::trace(t, this->x);
+    snakehead::trace(t, this->result_1);
     snakehead::trace(t, this->generator_1);
     snakehead::trace(t, this->tstate_1);
     snakehead::trace(t, this->generator_2);
@@ -1055,6 +1084,7 @@ struct filterfalse final : snakehead::Generator<T, snakehead::NoneType, snakehea
     snakehead::fn<bool(T)> predicate;
     snakehead::Iterator<T>* iterable = nullptr;
     T x;
+    bool result_1;
     snakehead::Iterator<T>* generator_1 = nullptr;
     int tstate_1 = 0;
 
@@ -1083,7 +1113,14 @@ template <class T> bool filterfalse<T>::body_1(T& out)
     switch (tstate_1) {
     case 0:
         while (generator_1->next(x)) {
-            if (!predicate(x)) {
+            // L151: if not predicate(x):
+            //           yield x
+            result_1 = predicate(x);
+            if (snakehead::raised()) {
+                tstate_1 = 0;
+                return false;
+            }
+            if (!result_1) {
                 // L152: yield x
                 out = x;
                 tstate_1 = 1;
@@ -1134,6 +1171,7 @@ template <class T> void filterfalse<T>::trace_fields(snakehead::Tracer& t) const
     snakehead::trace(t, this->predicate);
     snakehead::trace(t, this->iterable);
     snakehead::trace(t, this->x);
+    snakehead::trace(t, this->result_1);
     snakehead::trace(t, this->generator_1);
     snakehead::trace(t, this->tstate_1);
 }
@@ -1527,6 +1565,7 @@ struct takewhile final : snakehead::Generator<T, snakehead::NoneType, snakehead:
     snakehead::fn<bool(T)> predicate;
     snakehead::Iterator<T>* iterable = nullptr;
     T x;
+    bool result_1;
     snakehead::Iterator<T>* generator_1 = nullptr;
     int tstate_1 = 0;
 
@@ -1555,7 +1594,16 @@ template <class T> bool takewhile<T>::body_1(T& out)
     switch (tstate_1) {
     case 0:
         while (generator_1->next(x)) {
-            if (predicate(x)) {
+            // L308: if predicate(x):
+            //           yield x
+            //       else:
+            //           break
+            result_1 = predicate(x);
+            if (snakehead::raised()) {
+                tstate_1 = 0;
+                return false;
+            }
+            if (result_1) {
                 // L309: yield x
                 out = x;
                 tstate_1 = 1;
@@ -1608,6 +1656,7 @@ template <class T> void takewhile<T>::trace_fields(snakehead::Tracer& t) const
     snakehead::trace(t, this->predicate);
     snakehead::trace(t, this->iterable);
     snakehead::trace(t, this->x);
+    snakehead::trace(t, this->result_1);
     snakehead::trace(t, this->generator_1);
     snakehead::trace(t, this->tstate_1);
 }
@@ -2608,7 +2657,16 @@ template <class T> bool GroupBy_<T>::advance()
     }
     value = snakehead::shaded(got);
     snakehead::fn<T(T)> k = key;
-    currkey = snakehead::shaded(snakehead::list<T>{k == nullptr ? got[0] : k(got[0])});
+    // L184: self.currkey = [got[0] if k is None else k(got[0])]
+    T value_1;
+    if (k == nullptr) {
+        value_1 = got[0];
+    } else {
+        T result_1 = k(got[0]);
+        SNK_CHECK(184);
+        value_1 = result_1;
+    }
+    currkey = snakehead::shaded(snakehead::list<T>{value_1});
     same = false;
     return true;
 }

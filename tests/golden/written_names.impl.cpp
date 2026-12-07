@@ -13,6 +13,7 @@ module;
 
 #include <cstdint>
 #include <utility>
+#include "snakehead/check.hpp"
 
 module written_names;
 
@@ -259,6 +260,11 @@ counter::counter(snakehead::Int n) : n(n) {}
 // It is marked finished while it runs: an error leaves it so.
 bool counter::next(snakehead::Int& out)
 {
+    if (!snakehead::resume()) {
+        state = -1;
+        return false;
+    }
+    snakehead::activation depth_;
     const int __snk_resume = state;
     state = -1;
     switch (__snk_resume) {
@@ -297,6 +303,9 @@ const snakehead::Descriptor counter::descriptor{"counter", nullptr, &counter::gc
 // L48: def main() -> None:
 void main()
 {
+    static constexpr snakehead::Function fn_{"main", "written_names.py", 48};
+    SNK_FRAME(void);
+    SNK_ENTER();
     snakehead::stack<Words> words_obj;
     snakehead::stack<Words> words_obj_1;
     snakehead::stack<Pair> pair_obj;
@@ -326,7 +335,7 @@ void main()
     while (counter_1->next(__snk_elt_58_15)) {
         __snk_comp_58_15.append(__snk_elt_58_15);
     }
-    snakehead::onward_if_raised();
+    SNK_CHECK(58);
     snakehead::print(__snk_comp_58_15);
 }
 

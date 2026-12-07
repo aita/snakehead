@@ -100,6 +100,11 @@ template <class T> each<T>::each(snakehead::list<T> xs) : xs(xs) {}
 // It is marked finished while it runs: an error leaves it so.
 template <class T> bool each<T>::next(T& out)
 {
+    if (!snakehead::resume()) {
+        state = -1;
+        return false;
+    }
+    snakehead::activation depth_;
     const int __snk_resume = state;
     state = -1;
     switch (__snk_resume) {
@@ -170,6 +175,11 @@ template <class T> last_of<T>::last_of(snakehead::list<T> xs) : xs(xs) {}
 // It is marked finished while it runs: an error leaves it so.
 template <class T> bool last_of<T>::next(T& out)
 {
+    if (!snakehead::resume()) {
+        state = -1;
+        return false;
+    }
+    snakehead::activation depth_;
     const int __snk_resume = state;
     state = -1;
     switch (__snk_resume) {
@@ -284,6 +294,11 @@ template <class T> void tagged<T>::finally_1()
 // It is marked finished while it runs: an error leaves it so.
 template <class T> bool tagged<T>::next(T& out)
 {
+    if (!snakehead::resume()) {
+        state = -1;
+        return false;
+    }
+    snakehead::activation depth_;
     const int __snk_resume = state;
     state = -1;
     switch (__snk_resume) {
@@ -358,6 +373,11 @@ template <class K, class V> pairs<K, V>::pairs(snakehead::list<K> ks, snakehead:
 // It is marked finished while it runs: an error leaves it so.
 template <class K, class V> bool pairs<K, V>::next(std::pair<K, V>& out)
 {
+    if (!snakehead::resume()) {
+        state = -1;
+        return false;
+    }
+    snakehead::activation depth_;
     const int __snk_resume = state;
     state = -1;
     switch (__snk_resume) {
@@ -450,6 +470,11 @@ template <class T> Bag_each<T>::Bag_each(Bag<T>* self) : self(self) {}
 // It is marked finished while it runs: an error leaves it so.
 template <class T> bool Bag_each<T>::next(T& out)
 {
+    if (!snakehead::resume()) {
+        state = -1;
+        return false;
+    }
+    snakehead::activation depth_;
     const int __snk_resume = state;
     state = -1;
     switch (__snk_resume) {
@@ -522,6 +547,11 @@ template <class T> Bag_twice<T>::Bag_twice(Bag<T>* self, snakehead::Int n) : sel
 // It is marked finished while it runs: an error leaves it so.
 template <class T> bool Bag_twice<T>::next(T& out)
 {
+    if (!snakehead::resume()) {
+        state = -1;
+        return false;
+    }
+    snakehead::activation depth_;
     const int __snk_resume = state;
     state = -1;
     switch (__snk_resume) {
@@ -566,18 +596,27 @@ template <class T> const snakehead::Descriptor Bag_twice<T>::descriptor{"Bag_twi
 // L42: def __init__(self, items: list[T]) -> None:
 template <class T> void Bag<T>::init_(snakehead::list<T> items)
 {
+    static constexpr snakehead::Function fn_{"__init__", "generator_generic.py", 42};
+    SNK_FRAME(void);
+    SNK_ENTER();
     this->items = snakehead::shaded(items);
 }
 
 // L45: def each(self) -> Iterator[T]:
 template <class T> snakehead::Iterator<T>* Bag<T>::each()
 {
+    static constexpr snakehead::Function fn_{"each", "generator_generic.py", 45};
+    SNK_FRAME(snakehead::Iterator<T>*);
+    SNK_ENTER();
     return snakehead::make<::generator_generic::Bag_each<T>>(this);
 }
 
 // L49: def twice(self, n: int) -> Iterator[T]:
 template <class T> snakehead::Iterator<T>* Bag<T>::twice(snakehead::Int n)
 {
+    static constexpr snakehead::Function fn_{"twice", "generator_generic.py", 49};
+    SNK_FRAME(snakehead::Iterator<T>*);
+    SNK_ENTER();
     return snakehead::make<::generator_generic::Bag_twice<T>>(this, n);
 }
 

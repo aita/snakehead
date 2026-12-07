@@ -3,23 +3,23 @@ file fault_raise_end_of_if.cppm fault_raise_end_of_if.py
 17 5 class Box:
 32 15 class Pair[T]:
 49 16 def __init__(self, a: T, n: int) -> None:
-51 17 self.a = a
-52 18 self.n = n
-56 20 def first(self, limit: int) -> T:
-60 21 if self.n > limit:
-62 22 raise IndexError("too far")
-65 23 return self.a
+54 17 self.a = a
+55 18 self.n = n
+59 20 def first(self, limit: int) -> T:
+64 21 if self.n > limit:
+66 22 raise IndexError("too far")
+69 23 return self.a
 file fault_raise_end_of_if.impl.cpp fault_raise_end_of_if.py
 17 6 def __init__(self, a: int) -> None:
-19 7 self.a = a
-23 9 def get(self, limit: int) -> int:
-27 10 if self.a > limit:
-29 11 raise ValueError("too big")
-32 12 return self.a
-48 26 def main() -> None:
-54 27 b = Box(5)
-56 28 print(b.get(10))
-59 29 p = Pair("x", 3)
-61 30 print(p.first(5))
-65 31 print(b.get(5))
-69 32 print(p.first(1))
+22 7 self.a = a
+26 9 def get(self, limit: int) -> int:
+31 10 if self.a > limit:
+33 11 raise ValueError("too big")
+36 12 return self.a
+52 26 def main() -> None:
+59 27 b = Box(5)
+62 28 print(b.get(10))
+65 29 p = Pair("x", 3)
+68 30 print(p.first(5))
+72 31 print(b.get(5))
+76 32 print(p.first(1))

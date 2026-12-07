@@ -84,6 +84,11 @@ void fragile::finally_1()
 // It is marked finished while it runs: an error leaves it so.
 bool fragile::next(snakehead::Int& out)
 {
+    if (!snakehead::resume()) {
+        state = -1;
+        return false;
+    }
+    snakehead::activation depth_;
     const int __snk_resume = state;
     state = -1;
     switch (__snk_resume) {
@@ -123,6 +128,7 @@ void main()
 {
     static constexpr snakehead::Function fn_{"main", "generator_close_raises.py", 24};
     SNK_FRAME(void);
+    SNK_ENTER();
     snakehead::Int n;
     ::generator_close_raises::fragile* fragile_1 = snakehead::make<::generator_close_raises::fragile>();
     snakehead::try_(

@@ -15,6 +15,7 @@
 module;
 
 #include <cstdint>
+#include "snakehead/check.hpp"
 
 module regions;
 
@@ -25,6 +26,9 @@ namespace regions {
 // L15: def __init__(self, seed: int) -> None:
 void Payload::init_(snakehead::Int seed)
 {
+    static constexpr snakehead::Function fn_{"__init__", "regions.py", 15};
+    SNK_FRAME(void);
+    SNK_ENTER();
     snakehead::list<snakehead::Int> __snk_comp_16_22;
     for (std::int64_t __snk_v_k_16_22 = 0; __snk_v_k_16_22 < 6; __snk_v_k_16_22++) {
         __snk_comp_16_22.append(seed * snakehead::Int(__snk_v_k_16_22) + 1);
@@ -36,6 +40,9 @@ void Payload::init_(snakehead::Int seed)
 // L19: def total(self) -> int:
 snakehead::Int Payload::total()
 {
+    static constexpr snakehead::Function fn_{"total", "regions.py", 19};
+    SNK_FRAME(snakehead::Int);
+    SNK_ENTER();
     return snakehead::list_sum(values);
 }
 
@@ -55,6 +62,9 @@ const snakehead::Descriptor Payload::descriptor{"Payload", nullptr, &Payload::gc
 // L24: def __init__(self, payload: Payload) -> None:
 void Boom::init_(Payload* payload)
 {
+    static constexpr snakehead::Function fn_{"__init__", "regions.py", 24};
+    SNK_FRAME(void);
+    SNK_ENTER();
     this->payload = payload;
 }
 
@@ -76,20 +86,36 @@ const snakehead::Descriptor Boom::descriptor{"Boom", &snakehead::Exception::desc
 // L30: def __init__(self, payload: Payload) -> None:
 void Scope::init_(Payload* payload)
 {
+    static constexpr snakehead::Function fn_{"__init__", "regions.py", 30};
+    SNK_FRAME(void);
+    SNK_ENTER();
     this->payload = payload;
 }
 
 // L33: def __enter__(self) -> None:
 void Scope::enter_()
 {
+    static constexpr snakehead::Function fn_{"__enter__", "regions.py", 33};
+    SNK_FRAME(void);
+    SNK_ENTER();
     snakehead::print("enter", payload->name);
 }
 
 // L36: def __exit__(self, exc_type: type[BaseException] | None, exc: BaseException | None, tb: TracebackType | None) -> bool:
 bool Scope::exit_(snakehead::BaseException*)
 {
-    snakehead::print("exit", payload->name, payload->total());
-    return payload->total() < 0;
+    static constexpr snakehead::Function fn_{"__exit__", "regions.py", 36};
+    SNK_FRAME(bool);
+    SNK_ENTER();
+    // L38: print("exit", self.payload.name, self.payload.total())
+    snakehead::str tmp_1 = payload->name;
+    snakehead::Int total_1 = payload->total();
+    SNK_CHECK(38);
+    snakehead::print("exit", tmp_1, total_1);
+    // L39: return self.payload.total() < 0   # never swallows
+    snakehead::Int total_2 = payload->total();
+    SNK_CHECK(39);
+    return total_2 < 0;
 }
 
 void Scope::trace_fields(snakehead::Tracer& t) const
@@ -152,8 +178,17 @@ bool held::body_2(snakehead::Int& out)
     switch (tstate_2) {
     case 0:
         // L47: raise Boom(Payload(seed))
-        snakehead::raise(snakehead::init(snakehead::make<Boom>(),
-                                         snakehead::init(snakehead::make<Payload>(), seed)));
+        payload_1 = snakehead::init(snakehead::make<Payload>(), seed);
+        if (snakehead::raised()) {
+            tstate_2 = 0;
+            return false;
+        }
+        boom_1 = snakehead::init(snakehead::make<Boom>(), payload_1);
+        if (snakehead::raised()) {
+            tstate_2 = 0;
+            return false;
+        }
+        snakehead::raise(boom_1);
         tstate_2 = 0;
         return false;
     }
@@ -174,6 +209,11 @@ void held::finally_2()
 // It is marked finished while it runs: an error leaves it so.
 bool held::next(snakehead::Int& out)
 {
+    if (!snakehead::resume()) {
+        state = -1;
+        return false;
+    }
+    snakehead::activation depth_;
     const int __snk_resume = state;
     state = -1;
     switch (__snk_resume) {
@@ -187,7 +227,14 @@ bool held::next(snakehead::Int& out)
         if (snakehead::raised_is<Boom>()) {
             // L51: except Boom as e:
             e = snakehead::take_raised<Boom>();
-            snakehead::print("caught", e->payload->name, e->payload->total());
+            // L52: print("caught", e.payload.name, e.payload.total())
+            tmp_1 = e->payload->name;
+            total_1 = e->payload->total();
+            if (snakehead::raised()) {
+                state = -1;
+                return false;
+            }
+            snakehead::print("caught", tmp_1, total_1);
         } else if (snakehead::raised()) {
             state = -1;
             return false;
@@ -211,6 +258,10 @@ void held::trace_fields(snakehead::Tracer& t) const
     snakehead::Generator<snakehead::Int, snakehead::NoneType, snakehead::NoneType>::trace_fields(t);
     snakehead::trace(t, this->seed);
     snakehead::trace(t, this->e);
+    snakehead::trace(t, this->tmp_1);
+    snakehead::trace(t, this->total_1);
+    snakehead::trace(t, this->payload_1);
+    snakehead::trace(t, this->boom_1);
     snakehead::trace(t, this->tstate_1);
     snakehead::trace(t, this->tstate_2);
     snakehead::trace(t, this->held_2);
@@ -249,14 +300,32 @@ bool scoped::body_1(snakehead::Int& out)
 // It is marked finished while it runs: an error leaves it so.
 bool scoped::next(snakehead::Int& out)
 {
+    if (!snakehead::resume()) {
+        state = -1;
+        return false;
+    }
+    snakehead::activation depth_;
     const int __snk_resume = state;
     state = -1;
     switch (__snk_resume) {
     case 0:
         // L58: with Scope(Payload(seed)):
-        with_1 = snakehead::init(snakehead::make<Scope>(),
-                                 snakehead::init(snakehead::make<Payload>(), seed));
+        payload_1 = snakehead::init(snakehead::make<Payload>(), seed);
+        if (snakehead::raised()) {
+            state = -1;
+            return false;
+        }
+        scope_1 = snakehead::init(snakehead::make<Scope>(), payload_1);
+        if (snakehead::raised()) {
+            state = -1;
+            return false;
+        }
+        with_1 = scope_1;
         with_1->enter_();
+        if (snakehead::raised()) {
+            state = -1;
+            return false;
+        }
     case 1:;
         if (snakehead::cleanup_on_fault([&] { return body_1(out); },
                                         [&] { with_1->exit_(nullptr); })) {
@@ -286,6 +355,8 @@ void scoped::trace_fields(snakehead::Tracer& t) const
     snakehead::Generator<snakehead::Int, snakehead::NoneType, snakehead::NoneType>::trace_fields(t);
     snakehead::trace(t, this->seed);
     snakehead::trace(t, this->k);
+    snakehead::trace(t, this->payload_1);
+    snakehead::trace(t, this->scope_1);
     snakehead::trace(t, this->with_1);
     snakehead::trace(t, this->tstate_1);
 }
@@ -326,18 +397,32 @@ bool inner::body_1(snakehead::Int& out)
 // L66: finally: (when a jump unwinds the try)
 void inner::finally_1()
 {
-    snakehead::print("inner finally", p->name, p->total());
+    // L70: print("inner finally", p.name, p.total())
+    snakehead::str tmp_1 = p->name;
+    snakehead::Int total_1 = p->total();
+    if (snakehead::raised())
+        return;
+    snakehead::print("inner finally", tmp_1, total_1);
 }
 
 // The next value into `out`, or false when the generator is finished.
 // It is marked finished while it runs: an error leaves it so.
 bool inner::next(snakehead::Int& out)
 {
+    if (!snakehead::resume()) {
+        state = -1;
+        return false;
+    }
+    snakehead::activation depth_;
     const int __snk_resume = state;
     state = -1;
     switch (__snk_resume) {
     case 0:
         p = snakehead::init(snakehead::make<Payload>(), seed);
+        if (snakehead::raised()) {
+            state = -1;
+            return false;
+        }
         // L66: try:
     case 1:;
         if (snakehead::cleanup_on_fault([&] { return body_1(out); }, [&] { finally_1(); })) {
@@ -389,7 +474,10 @@ bool outer::body_1(snakehead::Int& out)
             return true;
         }
         snakehead::close_generator(inner_1);
-        snakehead::onward_unless_closing();
+        if (snakehead::raised()) {
+            tstate_1 = 0;
+            return false;
+        }
     }
     tstate_1 = 0;
     return false;
@@ -420,7 +508,10 @@ bool outer::body_2(snakehead::Int& out)
                 return false;
             }
         }
-        snakehead::onward_unless_closing();
+        if (snakehead::raised()) {
+            tstate_2 = 0;
+            return false;
+        }
     }
     tstate_2 = 0;
     return false;
@@ -430,6 +521,11 @@ bool outer::body_2(snakehead::Int& out)
 // It is marked finished while it runs: an error leaves it so.
 bool outer::next(snakehead::Int& out)
 {
+    if (!snakehead::resume()) {
+        state = -1;
+        return false;
+    }
+    snakehead::activation depth_;
     const int __snk_resume = state;
     state = -1;
     switch (__snk_resume) {
@@ -481,6 +577,9 @@ const snakehead::Descriptor outer::descriptor{"outer", nullptr, &outer::gc_type,
 // Garbage for the collector.
 snakehead::Int churn(snakehead::Int r)
 {
+    static constexpr snakehead::Function fn_{"churn", "regions.py", 86};
+    SNK_FRAME(snakehead::Int);
+    SNK_ENTER();
     snakehead::list<snakehead::str> junk;
     for (std::int64_t k = 0; k < 200; k++) {
         junk.append(snakehead::format("j", r, "-", k));

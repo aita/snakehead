@@ -62,8 +62,9 @@ let keyword_name stem = List.mem stem cpp_keywords && not (List.mem stem python_
 let member_stems =
   [ "init"; "repr"; "str"; "format"; "eq"; "hash"; "lt"; "le"; "gt"; "ge"; "enter"; "exit";
     "post_init"; "keys"; "self";
-    (* the locals a frame of the test macros declares: fn_, snk_ret_, snk_fn_, depth_ *)
-    "fn"; "snk_ret"; "snk_fn"; "depth" ]
+    (* the locals a frame of the test macros declares: fn_, snk_ret_, snk_fn_, depth_, and
+       snk_onward_ (a method the runtime calls) *)
+    "fn"; "snk_ret"; "snk_fn"; "depth"; "snk_onward" ]
 
 (* The C++ name of a Python name, one to one. Most names keep their spelling; a keyword
    takes a trailing underscore (type -> type_); a reserved name moves its leading underscores

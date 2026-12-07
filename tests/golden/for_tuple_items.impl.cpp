@@ -11,6 +11,7 @@ module;
 #include <string>
 #include <type_traits>
 #include <variant>
+#include "snakehead/check.hpp"
 
 module for_tuple_items;
 
@@ -21,6 +22,9 @@ namespace for_tuple_items {
 // L6: def __init__(self, n: int) -> None:
 void R::init_(snakehead::Int n)
 {
+    static constexpr snakehead::Function fn_{"__init__", "for_tuple_items.py", 6};
+    SNK_FRAME(void);
+    SNK_ENTER();
     this->n = n;
 }
 
@@ -51,6 +55,9 @@ const snakehead::Descriptor S::descriptor{"S", &R::descriptor, &S::gc_type, "__m
 // L14: def total(a: int, b: int, c: int) -> int:
 snakehead::Int total(snakehead::Int a, snakehead::Int b, snakehead::Int c)
 {
+    static constexpr snakehead::Function fn_{"total", "for_tuple_items.py", 14};
+    SNK_FRAME(snakehead::Int);
+    SNK_ENTER();
     snakehead::Int t = 0;
     for (snakehead::Int x : snakehead::list<snakehead::Int>{a, b, c}) {
         t += x;
@@ -61,12 +68,23 @@ snakehead::Int total(snakehead::Int a, snakehead::Int b, snakehead::Int c)
 // L21: def main() -> None:
 void main()
 {
-    snakehead::print(::for_tuple_items::total(1, 2, 3));
+    static constexpr snakehead::Function fn_{"main", "for_tuple_items.py", 21};
+    SNK_FRAME(void);
+    SNK_ENTER();
+    // L22: print(total(1, 2, 3))
+    snakehead::Int total_1 = ::for_tuple_items::total(1, 2, 3);
+    SNK_CHECK(22);
+    snakehead::print(total_1);
     for (snakehead::str s : snakehead::list<snakehead::str>{"a", "b"}) {
         snakehead::print(s);
     }
     R* r = snakehead::init(snakehead::make<R>(), 1);
-    for (R* o : snakehead::list<R*>{r, snakehead::init(snakehead::make<S>(), 2), nullptr}) {
+    SNK_CHECK(25);
+    // L26: for o in (r, S(2), None):
+    //          print(o is None)
+    S* s_1 = snakehead::init(snakehead::make<S>(), 2);
+    SNK_CHECK(26);
+    for (R* o : snakehead::list<R*>{r, s_1, nullptr}) {
         snakehead::print(o == nullptr);
     }
     for (std::variant<snakehead::Int,
@@ -74,7 +92,11 @@ void main()
          std::monostate>>{std::variant<snakehead::Int, std::monostate>{std::in_place_index<0>, 1}, std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>}, std::variant<snakehead::Int, std::monostate>{std::in_place_index<0>, 3}}) {
         snakehead::print(union_text_(i));
     }
-    for (R* x : snakehead::list<R*>{r, snakehead::init(snakehead::make<S>(), 5)}) {
+    // L30: for x in (r, S(5)):
+    //          print(x.n)
+    S* s_2 = snakehead::init(snakehead::make<S>(), 5);
+    SNK_CHECK(30);
+    for (R* x : snakehead::list<R*>{r, s_2}) {
         snakehead::print(x->n);
     }
     for (double f : snakehead::list<double>{1.5, 2.5}) {

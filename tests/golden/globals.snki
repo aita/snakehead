@@ -1,8 +1,8 @@
 snakehead-interface 1
 module globals (globals.py)
 imports score
-def double() -> None: realtime
-def main() -> None: not realtime
-def $init() -> None: not realtime
-def $start() -> None: not realtime
-cpp-interface 4e32c3e656186d05062480e77116b309
+def double() -> None: may raise RecursionError; realtime
+def main() -> None: may raise RecursionError; not realtime
+def $init() -> None: may raise RecursionError; not realtime
+def $start() -> None: may raise RecursionError; not realtime
+cpp-interface d6bc2c79e50992319eb389b7e6a2d889

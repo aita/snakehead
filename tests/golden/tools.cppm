@@ -5,6 +5,10 @@
 // does not read like the Python.
 //
 // `from tools import *` binds what __all__ lists: helper is public, but not listed.
+module;
+
+#include "snakehead/check.hpp"
+
 export module tools;
 
 import snakehead;

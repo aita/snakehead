@@ -7,25 +7,50 @@
 // An import cycle at the modules' tops: shapes_a imports shapes_b, which imports
 // shapes_a back. Each read runs once the name it reads is bound, as CPython runs the tops: the
 // order of the prints is CPython's order of initialisation.
+module;
+
+#include "snakehead/check.hpp"
+
 module plain;
 
 import snakehead;
 import shapes_a;
+import shapes_b;
 
 namespace plain {
 
 // L7: def main() -> None:
 void main()
 {
-    snakehead::print(::shapes_a::describe(::shapes_a::make_square(3)));
-    snakehead::print(::shapes_a::describe(::shapes_a::make_square(2)));
-    snakehead::print(::shapes_a::total_area());
+    static constexpr snakehead::Function fn_{"main", "plain.py", 7};
+    SNK_FRAME(void);
+    SNK_ENTER();
+    // L8: print(shapes_a.describe(shapes_a.make_square(3)))
+    ::shapes_b::Square* make_square_1 = ::shapes_a::make_square(3);
+    SNK_CHECK(8);
+    snakehead::str describe_1 = ::shapes_a::describe(make_square_1);
+    SNK_CHECK(8);
+    snakehead::print(describe_1);
+    // L9: print(shapes_a.describe(shapes_a.make_square(2)))
+    ::shapes_b::Square* make_square_2 = ::shapes_a::make_square(2);
+    SNK_CHECK(9);
+    snakehead::str describe_2 = ::shapes_a::describe(make_square_2);
+    SNK_CHECK(9);
+    snakehead::print(describe_2);
+    // L10: print(shapes_a.total_area())
+    snakehead::Int total_area_1 = ::shapes_a::total_area();
+    SNK_CHECK(10);
+    snakehead::print(total_area_1);
 }
 
 // plain.py's top, which the initialisation runs.
 void __snk_top()
 {
+    static constexpr snakehead::Function fn_{"<module>", "plain.py", 1};
+    SNK_FRAME(void);
+    SNK_ENTER();
     ::shapes_a::__snk_init();
+    SNK_CHECK(4);
 }
 
 // The module's initialisation (plain.py's top): it runs once, at the first import of the module (again after one that raised).
@@ -45,8 +70,11 @@ void __snk_init()
 // L7: def main() -> None:
 void __snk_start()
 {
+    SNK_LIB_FRAME(void);
     ::plain::__snk_init();
+    SNK_CHECK(7);
     ::plain::main();
+    SNK_CHECK(7);
 }
 
 }  // namespace plain

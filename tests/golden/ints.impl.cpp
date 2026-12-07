@@ -26,6 +26,9 @@ namespace ints {
 // L16: def triangle(n: int) -> int:
 snakehead::Int triangle(snakehead::Int n)
 {
+    static constexpr snakehead::Function fn_{"triangle", "ints.py", 16};
+    SNK_FRAME(snakehead::Int);
+    SNK_ENTER();
     snakehead::Int total = 0;
     for (std::int64_t i = 0; i < n; i++) {
         total += i;
@@ -36,6 +39,9 @@ snakehead::Int triangle(snakehead::Int n)
 // L23: def mixed(n: int) -> float:
 double mixed(snakehead::Int n)
 {
+    static constexpr snakehead::Function fn_{"mixed", "ints.py", 23};
+    SNK_FRAME(double);
+    SNK_ENTER();
     double acc = 0.0;
     for (std::int64_t i = 1; i < n; i = (snakehead::Int(i) + 2).value()) {
         acc += snakehead::truediv(i,
@@ -47,6 +53,9 @@ double mixed(snakehead::Int n)
 // L30: def floors() -> None:
 void floors()
 {
+    static constexpr snakehead::Function fn_{"floors", "ints.py", 30};
+    SNK_FRAME(void);
+    SNK_ENTER();
     for (snakehead::Int a : snakehead::list<snakehead::Int>{-7, -1, 0, 1, 7}) {
         snakehead::print(snakehead::floordiv(a, snakehead::Int(2)), a % 3,
                          snakehead::floordiv(-a, snakehead::Int(3)), a % -4);
@@ -56,6 +65,9 @@ void floors()
 // L35: def weighted(xs: list[int]) -> int:
 snakehead::Int weighted(snakehead::list<snakehead::Int> xs)
 {
+    static constexpr snakehead::Function fn_{"weighted", "ints.py", 35};
+    SNK_FRAME(snakehead::Int);
+    SNK_ENTER();
     snakehead::Int s = 0;
     for (std::int64_t i = 0; i < snakehead::len(xs); i++) {
         s += (snakehead::Int(i) + 1) * xs.unchecked(i);
@@ -66,6 +78,9 @@ snakehead::Int weighted(snakehead::list<snakehead::Int> xs)
 // L42: def last_index(xs: list[int], target: int) -> int:
 snakehead::Int last_index(snakehead::list<snakehead::Int> xs, snakehead::Int target)
 {
+    static constexpr snakehead::Function fn_{"last_index", "ints.py", 42};
+    SNK_FRAME(snakehead::Int);
+    SNK_ENTER();
     snakehead::Int found = -1;
     for (std::int64_t i = 0; i < snakehead::len(xs); i++) {
         if (xs.unchecked(i) == target) {
@@ -78,6 +93,9 @@ snakehead::Int last_index(snakehead::list<snakehead::Int> xs, snakehead::Int tar
 // L50: def countdown(n: int) -> int:
 snakehead::Int countdown(snakehead::Int n)
 {
+    static constexpr snakehead::Function fn_{"countdown", "ints.py", 50};
+    SNK_FRAME(snakehead::Int);
+    SNK_ENTER();
     snakehead::Int steps = 0;
     for (std::int64_t k = n.value(); k > 0; k--) {
         steps += snakehead::Int(k) % STEP;
@@ -90,19 +108,24 @@ void main()
 {
     static constexpr snakehead::Function fn_{"main", "ints.py", 57};
     SNK_FRAME(void);
+    SNK_ENTER();
     // L58: print(triangle(LIMIT), mixed(5), weighted([3, 1, 4, 1, 5]))
     snakehead::Int triangle_1 = ::ints::triangle(LIMIT);
+    SNK_CHECK(58);
     double mixed_1 = ::ints::mixed(5);
     SNK_CHECK(58);
     snakehead::Int weighted_1 = ::ints::weighted(snakehead::list<snakehead::Int>{3, 1, 4, 1, 5});
     SNK_CHECK(58);
     snakehead::print(triangle_1, mixed_1, weighted_1);
     ::ints::floors();
+    SNK_CHECK(59);
     // L60: print(last_index([2, 7, 2, 9], 2), countdown(10), LIMIT * 2)
     snakehead::Int last_index_1 = ::ints::last_index(snakehead::list<snakehead::Int>{2, 7, 2, 9},
                                                      2);
     SNK_CHECK(60);
-    snakehead::print(last_index_1, ::ints::countdown(10), LIMIT * 2);
+    snakehead::Int countdown_1 = ::ints::countdown(10);
+    SNK_CHECK(60);
+    snakehead::print(last_index_1, countdown_1, LIMIT * 2);
     snakehead::Int k = -7;
     for (std::int64_t i = -2; i < 3; i++) {
         snakehead::print(snakehead::abs_int(i), snakehead::abs_int(k * snakehead::Int(i)),

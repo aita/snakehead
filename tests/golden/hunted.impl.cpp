@@ -49,6 +49,9 @@ const snakehead::Descriptor Item::descriptor{"Item", nullptr, &Item::gc_type, "_
 // L101: def __init__(self) -> None:
 void Perms::init_()
 {
+    static constexpr snakehead::Function fn_{"__init__", "hunted.py", 101};
+    SNK_FRAME(void);
+    SNK_ENTER();
     p = Perm::R;
     all = snakehead::shaded(snakehead::list<Perm>{Perm::R, Perm::W});
 }
@@ -89,6 +92,9 @@ const snakehead::Descriptor Link::descriptor{"Link", nullptr, &Link::gc_type, "_
 // L141: def name(self) -> str:
 snakehead::str Shade::name()
 {
+    static constexpr snakehead::Function fn_{"name", "hunted.py", 141};
+    SNK_FRAME(snakehead::str);
+    SNK_ENTER();
     return "shade";
 }
 
@@ -104,6 +110,9 @@ const snakehead::Descriptor Shade::descriptor{"Shade", nullptr, &Shade::gc_type,
 // L146: def name(self) -> str:
 snakehead::str Light::name()
 {
+    static constexpr snakehead::Function fn_{"name", "hunted.py", 146};
+    SNK_FRAME(snakehead::str);
+    SNK_ENTER();
     return "light";
 }
 
@@ -136,6 +145,9 @@ const snakehead::Descriptor Dark::descriptor{"Dark", &Shade::descriptor, &Dark::
 // L188: def __init__(self, name: str) -> None:
 void Tree::init_(snakehead::str name)
 {
+    static constexpr snakehead::Function fn_{"__init__", "hunted.py", 188};
+    SNK_FRAME(void);
+    SNK_ENTER();
     this->name = snakehead::shaded(name);
     kids = snakehead::shaded(std::variant<snakehead::list<Tree*>,
                              std::monostate>{std::in_place_index<1>});
@@ -146,6 +158,9 @@ void Tree::init_(snakehead::str name)
 // L193: def reset(self) -> None:
 void Tree::reset()
 {
+    static constexpr snakehead::Function fn_{"reset", "hunted.py", 193};
+    SNK_FRAME(void);
+    SNK_ENTER();
     kids = snakehead::shaded(std::variant<snakehead::list<Tree*>,
                              std::monostate>{std::in_place_index<0>, snakehead::list<Tree*>()});
     tags = snakehead::shaded(std::variant<snakehead::dict<snakehead::str, snakehead::Int>,
@@ -211,6 +226,11 @@ accumulate::accumulate() {}
 // It is marked finished while it runs: an error leaves it so.
 bool accumulate::next(snakehead::Int& out)
 {
+    if (!snakehead::resume()) {
+        state = -1;
+        return false;
+    }
+    snakehead::activation depth_;
     const int __snk_resume = state;
     state = -1;
     switch (__snk_resume) {
@@ -259,6 +279,11 @@ accumulate_twice::accumulate_twice() {}
 // It is marked finished while it runs: an error leaves it so.
 bool accumulate_twice::next(snakehead::Int& out)
 {
+    if (!snakehead::resume()) {
+        state = -1;
+        return false;
+    }
+    snakehead::activation depth_;
     const int __snk_resume = state;
     state = -1;
     switch (__snk_resume) {
@@ -298,6 +323,9 @@ const snakehead::Descriptor accumulate_twice::descriptor{"accumulate_twice", nul
 // L28: def narrowed_updates() -> None:
 void narrowed_updates()
 {
+    static constexpr snakehead::Function fn_{"narrowed_updates", "hunted.py", 28};
+    SNK_FRAME(void);
+    SNK_ENTER();
     std::variant<snakehead::Int, std::monostate> v = std::variant<snakehead::Int, std::monostate>{std::in_place_index<0>,
                                                                                                   4};
     if (v.index() != 1) {
@@ -340,6 +368,7 @@ snakehead::Int drop(snakehead::list<Item*> xs, Item* x)
 {
     static constexpr snakehead::Function fn_{"drop", "hunted.py", 54};
     SNK_FRAME(snakehead::Int);
+    SNK_ENTER();
     snakehead::py_remove(xs, x);
     SNK_CHECK(55);
     return snakehead::len(xs);
@@ -350,6 +379,7 @@ void removed_between_reads()
 {
     static constexpr snakehead::Function fn_{"removed_between_reads", "hunted.py", 59};
     SNK_FRAME(void);
+    SNK_ENTER();
     snakehead::list<Item*> xs{snakehead::init(snakehead::make<Item>(), 1),
                               snakehead::init(snakehead::make<Item>(), 2),
                               snakehead::init(snakehead::make<Item>(), 3),
@@ -374,6 +404,9 @@ void removed_between_reads()
 // L69: def repeated_text() -> None:
 void repeated_text()
 {
+    static constexpr snakehead::Function fn_{"repeated_text", "hunted.py", 69};
+    SNK_FRAME(void);
+    SNK_ENTER();
     for (std::int64_t i = 0; i < 3; i++) {
         snakehead::str a = snakehead::str("é") * i;
         snakehead::str b = i * snakehead::str("ab");
@@ -388,6 +421,7 @@ void zero_padding()
 {
     static constexpr snakehead::Function fn_{"zero_padding", "hunted.py", 78};
     SNK_FRAME(void);
+    SNK_ENTER();
     snakehead::str s = "é";
     snakehead::Int n = -5;
     double x = 2.5;
@@ -413,6 +447,9 @@ void zero_padding()
 // L90: def smallest_int() -> None:
 void smallest_int()
 {
+    static constexpr snakehead::Function fn_{"smallest_int", "hunted.py", 90};
+    SNK_FRAME(void);
+    SNK_ENTER();
     snakehead::Int best = (-std::int64_t{9223372036854775807} - 1);
     snakehead::list<snakehead::Int> xs{LOWEST, best, std::int64_t{-4611686018427387904}};
     snakehead::print(best, xs, best + 1, snakehead::format(snakehead::format_int(LOWEST, "x")),
@@ -427,12 +464,14 @@ void flag_updates()
 {
     static constexpr snakehead::Function fn_{"flag_updates", "hunted.py", 106};
     SNK_FRAME(void);
+    SNK_ENTER();
     snakehead::stack<Perms> perms_obj;
     Perm x = Perm::R;
     x = x | Perm::X;
     x = x & enum_invert_(Perm::R);
     x = x ^ Perm::W;
     Perms* o = snakehead::init(perms_obj.make());
+    SNK_CHECK(113);
     o->p = o->p | Perm::W;
     // L115: o.all[1] ^= Perm.W | Perm.X
     snakehead::list<Perm> target_1 = o->all;
@@ -453,6 +492,9 @@ void flag_updates()
 // L128: def narrowed_in_values() -> None:
 void narrowed_in_values()
 {
+    static constexpr snakehead::Function fn_{"narrowed_in_values", "hunted.py", 128};
+    SNK_FRAME(void);
+    SNK_ENTER();
     Link* lst = snakehead::init(snakehead::make<Link>(), 1,
                                 snakehead::init(snakehead::make<Link>(), 2, snakehead::init(snakehead::make<Link>(), 3, nullptr)));
     bool a = lst->nxt != nullptr && snakehead::not_none(lst->nxt)->v == 2;
@@ -473,35 +515,63 @@ void narrowed_in_values()
 // L154: def shade_of(k: int) -> Shade:
 Shade* shade_of(snakehead::Int k)
 {
+    static constexpr snakehead::Function fn_{"shade_of", "hunted.py", 154};
+    SNK_FRAME(Shade*);
+    SNK_ENTER();
     return k > 1 ? static_cast<Shade*>(snakehead::make<Light>()) : snakehead::make<Shade>();
 }
 
 // L158: def maybe_shade(k: int) -> Shade | None:
 Shade* maybe_shade(snakehead::Int k)
 {
+    static constexpr snakehead::Function fn_{"maybe_shade", "hunted.py", 158};
+    SNK_FRAME(Shade*);
+    SNK_ENTER();
     return k > 1 ? static_cast<Shade*>(snakehead::make<Dark>()) : k == 1 ? static_cast<Shade*>(snakehead::make<Light>()) : nullptr;
 }
 
 // L162: def subclass_branches() -> None:
 void subclass_branches()
 {
+    static constexpr snakehead::Function fn_{"subclass_branches", "hunted.py", 162};
+    SNK_FRAME(void);
+    SNK_ENTER();
     snakehead::stack<Light> light_obj;
     snakehead::stack<Dark> dark_obj;
     Shade* b = snakehead::len("x") == 1 ? static_cast<Shade*>(light_obj.make()) : static_cast<Shade*>(dark_obj.make());
     Shade* p = ::hunted::maybe_shade(2);
+    SNK_CHECK(167);
     // L168: print(b.name(), [shade_of(k).name() for k in range(3)], p.name() if p is not None else "-", maybe_shade(0) is None)
     snakehead::str name_1 = b->name();
+    SNK_CHECK(168);
     snakehead::list<snakehead::str> __snk_comp_168_20;
     for (std::int64_t __snk_v_k_168_20 = 0; __snk_v_k_168_20 < 3; __snk_v_k_168_20++) {
-        __snk_comp_168_20.append(::hunted::shade_of(__snk_v_k_168_20)->name());
+        // L168: [shade_of(k).name() for k in range(3)], p.name() if p is not None else "-", maybe_shade(0) is None)
+        Shade* shade_of_1 = ::hunted::shade_of(__snk_v_k_168_20);
+        SNK_CHECK(168);
+        snakehead::str name_2 = shade_of_1->name();
+        SNK_CHECK(168);
+        __snk_comp_168_20.append(name_2);
     }
-    snakehead::str tmp_1 = p != nullptr ? p->name() : "-";
-    snakehead::print(name_1, __snk_comp_168_20, tmp_1, ::hunted::maybe_shade(0) == nullptr);
+    snakehead::str value_1;
+    if (p != nullptr) {
+        snakehead::str name_3 = p->name();
+        SNK_CHECK(168);
+        value_1 = name_3;
+    } else {
+        value_1 = "-";
+    }
+    Shade* maybe_shade_1 = ::hunted::maybe_shade(0);
+    SNK_CHECK(168);
+    snakehead::print(name_1, __snk_comp_168_20, value_1, maybe_shade_1 == nullptr);
 }
 
 // L171: def literal_chains() -> None:
 void literal_chains()
 {
+    static constexpr snakehead::Function fn_{"literal_chains", "hunted.py", 171};
+    SNK_FRAME(void);
+    SNK_ENTER();
     snakehead::str w = "m";
     snakehead::print(snakehead::str("a") < "b" && snakehead::str("b") < "c",
                      snakehead::str("abc") < "abd" && snakehead::str("abd") < "b",
@@ -515,6 +585,7 @@ void empty_strs()
 {
     static constexpr snakehead::Function fn_{"empty_strs", "hunted.py", 178};
     SNK_FRAME(void);
+    SNK_ENTER();
     snakehead::str s = "héllo";
     snakehead::list<snakehead::str> parts;
     // L184: print(repr(s[10:]), repr(s[3:1]), repr("".join(parts)), repr(s[::-1][5:]), len(s[2:2] + ""))
@@ -531,8 +602,13 @@ void empty_strs()
 // L198: def empty_into_unions() -> None:
 void empty_into_unions()
 {
+    static constexpr snakehead::Function fn_{"empty_into_unions", "hunted.py", 198};
+    SNK_FRAME(void);
+    SNK_ENTER();
     Tree* t = snakehead::init(snakehead::make<Tree>(), "r");
+    SNK_CHECK(201);
     t->reset();
+    SNK_CHECK(202);
     std::variant<snakehead::list<snakehead::Int>, std::monostate> xs = std::variant<snakehead::list<snakehead::Int>, std::monostate>{std::in_place_index<0>,
                                                                                                                                      snakehead::list<snakehead::Int>()};
     std::variant<snakehead::Int, snakehead::list<snakehead::str>> ys = std::variant<snakehead::Int, snakehead::list<snakehead::str>>{std::in_place_index<1>,
@@ -546,6 +622,7 @@ void unicode_decimals()
 {
     static constexpr snakehead::Function fn_{"unicode_decimals", "hunted.py", 208};
     SNK_FRAME(void);
+    SNK_ENTER();
     for (snakehead::str s : snakehead::list<snakehead::str>{"٣٤", " -۱۲ ", "１２３",
                                                             "𝟘𝟙𝟚", "1٢3", "٣_٤",
                                                             " ٧　"}) {
@@ -570,6 +647,7 @@ void converted_with_spec()
 {
     static constexpr snakehead::Function fn_{"converted_with_spec", "hunted.py", 216};
     SNK_FRAME(void);
+    SNK_ENTER();
     bool t = true;
     snakehead::Int n = 5;
     double x = 2.5;
@@ -592,6 +670,9 @@ void converted_with_spec()
 // L232: def self_holding_dataclass() -> None:
 void self_holding_dataclass()
 {
+    static constexpr snakehead::Function fn_{"self_holding_dataclass", "hunted.py", 232};
+    SNK_FRAME(void);
+    SNK_ENTER();
     snakehead::stack<Twig> twig_obj;
     snakehead::stack<Twig> twig_obj_1;
     Twig* a = snakehead::init(twig_obj.make(), 0,
@@ -609,6 +690,7 @@ void none_sent()
 {
     static constexpr snakehead::Function fn_{"none_sent", "hunted.py", 256};
     SNK_FRAME(void);
+    SNK_ENTER();
     snakehead::Generator<snakehead::Int, std::variant<snakehead::Int, std::monostate>, snakehead::NoneType>* g = snakehead::make<::hunted::accumulate>();
     snakehead::Generator<snakehead::Int, std::variant<snakehead::Int, std::monostate>, snakehead::NoneType>* h = snakehead::make<::hunted::accumulate_twice>();
     // L261: print(next(g), g.send(5), g.send(None), g.send(3), next(g), next(h), h.send(4), next(h))
@@ -638,6 +720,9 @@ void none_sent()
 // L264: def triangle(n: int) -> list[list[int]]:
 snakehead::list<snakehead::list<snakehead::Int>> triangle(snakehead::Int n)
 {
+    static constexpr snakehead::Function fn_{"triangle", "hunted.py", 264};
+    SNK_FRAME(snakehead::list<snakehead::list<snakehead::Int>>);
+    SNK_ENTER();
     snakehead::list<snakehead::list<snakehead::Int>> rows{snakehead::list<snakehead::Int>{1}};
     for (std::int64_t _ = 0; _ < n - 1; _++) {
         snakehead::list<snakehead::Int> prev = rows[-1];
@@ -658,6 +743,7 @@ void negative_literal_index()
 {
     static constexpr snakehead::Function fn_{"negative_literal_index", "hunted.py", 272};
     SNK_FRAME(void);
+    SNK_ENTER();
     // L277: print(triangle(6)[-1], triangle(60)[-1][30], triangle(3)[-2][-1])
     snakehead::list<snakehead::list<snakehead::Int>> triangle_1 = ::hunted::triangle(6);
     SNK_CHECK(277);
@@ -676,6 +762,7 @@ void constant_indexes()
 {
     static constexpr snakehead::Function fn_{"constant_indexes", "hunted.py", 280};
     SNK_FRAME(void);
+    SNK_ENTER();
     // L282: print(triangle(5)[1 + 1], triangle(5)[0 - 1][2 * 2 - 5], triangle(4)[7 // 2][-(1)])
     snakehead::list<snakehead::list<snakehead::Int>> triangle_1 = ::hunted::triangle(5);
     SNK_CHECK(282);
@@ -694,19 +781,25 @@ void main()
 {
     static constexpr snakehead::Function fn_{"main", "hunted.py", 285};
     SNK_FRAME(void);
+    SNK_ENTER();
     ::hunted::narrowed_updates();
+    SNK_CHECK(286);
     ::hunted::removed_between_reads();
     SNK_CHECK(287);
     ::hunted::repeated_text();
+    SNK_CHECK(288);
     ::hunted::zero_padding();
     SNK_CHECK(289);
     ::hunted::smallest_int();
+    SNK_CHECK(290);
     ::hunted::flag_updates();
     SNK_CHECK(291);
     ::hunted::narrowed_in_values();
     SNK_CHECK(292);
     ::hunted::subclass_branches();
+    SNK_CHECK(293);
     ::hunted::literal_chains();
+    SNK_CHECK(294);
     ::hunted::empty_strs();
     SNK_CHECK(295);
     ::hunted::empty_into_unions();

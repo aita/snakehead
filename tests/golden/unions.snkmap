@@ -5,64 +5,64 @@ file unions.cppm unions.py
 155 56 class Slot:
 file unions.impl.cpp unions.py
 47 22 def __init__(self, r: float) -> None:
-49 23 self.r = r
-53 25 def area(self) -> float:
-55 26 return 3.0 * self.r * self.r
-71 57 def __init__(self) -> None:
-73 58 self.held: int | float | None = None
-77 60 def put(self, v: int | float) -> None:
-79 61 self.held = v
-96 29 def describe(v: int | str | None) -> str:
-98 30 if v is None:
-99 31 return "nothing"
-101 32 if isinstance(v, int):
-102 33 return f"int {v + 1}"
-104 34 return "str " + v
-108 37 def size(s: Point | Circle) -> float:
-110 38 if isinstance(s, Circle):
-111 39 return s.area()
-113 41 return float(s.x * s.y)
-118 44 def parse(text: str) -> int | str:
-122 45 if text[0] >= "0" and text[0] <= "9":
-124 46 return int(text)
-128 47 return text
-132 50 def first_word(words: list[str]) -> str | None:
-134 51 if len(words) == 0:
-135 52 return None
-137 53 return words[0]
-141 64 def main() -> None:
-147 65 print(describe(None), describe(41), describe("hi"))
-150 66 print(size(Point(2, 3)), size(Circle(1.0)))
-152 67 for t in ["12", "abc", "7"]:
-153 68 p = parse(t)
-155 69 print(p, repr(p), str(p), f"<{p}>")
-158 70 if isinstance(p, int) and p > 10:
-159 71 print("big", p * 2)
-162 72 w = first_word(["one", "two"])
-165 73 if w is not None:
-166 74 print(len(w), w)
-169 75 print(first_word([]))
-172 76 s = Slot()
-173 77 print(s.held)
-174 78 s.put(3)
-175 79 print(s.held)
-176 80 s.put(2.5)
-177 81 print(s.held)
-178 82 items: list[int | str] = [1, "a", 2]
-184 83 total = 0
-185 84 for it in items:
-186 85 if isinstance(it, int):
-187 86 total += it
-189 88 print("skip", it)
-192 89 print(total)
-193 90 names: dict[str, Kind | None] = {"a": Kind.RED, "b": None}
-195 91 for k in names:
-196 92 v = names[k]
-197 93 print(k, v)
-199 94 n: int | None = 3
-201 95 while n is not None:
-202 96 print("n", n)
-203 97 n = n - 1 if n > 0 else None
-206 98 q: list[int] | str = [1, 2]
-208 99 if isinstance(q, list):
-209 100 print(q[len(sys.argv) + 1])
+52 23 self.r = r
+56 25 def area(self) -> float:
+61 26 return 3.0 * self.r * self.r
+77 57 def __init__(self) -> None:
+82 58 self.held: int | float | None = None
+86 60 def put(self, v: int | float) -> None:
+91 61 self.held = v
+108 29 def describe(v: int | str | None) -> str:
+113 30 if v is None:
+114 31 return "nothing"
+116 32 if isinstance(v, int):
+117 33 return f"int {v + 1}"
+119 34 return "str " + v
+123 37 def size(s: Point | Circle) -> float:
+128 38 if isinstance(s, Circle):
+130 39 return s.area()
+134 41 return float(s.x * s.y)
+139 44 def parse(text: str) -> int | str:
+144 45 if text[0] >= "0" and text[0] <= "9":
+146 46 return int(text)
+150 47 return text
+154 50 def first_word(words: list[str]) -> str | None:
+159 51 if len(words) == 0:
+160 52 return None
+162 53 return words[0]
+166 64 def main() -> None:
+174 65 print(describe(None), describe(41), describe("hi"))
+185 66 print(size(Point(2, 3)), size(Circle(1.0)))
+193 67 for t in ["12", "abc", "7"]:
+194 68 p = parse(t)
+196 69 print(p, repr(p), str(p), f"<{p}>")
+199 70 if isinstance(p, int) and p > 10:
+200 71 print("big", p * 2)
+203 72 w = first_word(["one", "two"])
+206 73 if w is not None:
+207 74 print(len(w), w)
+210 75 print(first_word([]))
+213 76 s = Slot()
+215 77 print(s.held)
+216 78 s.put(3)
+218 79 print(s.held)
+219 80 s.put(2.5)
+221 81 print(s.held)
+222 82 items: list[int | str] = [1, "a", 2]
+228 83 total = 0
+229 84 for it in items:
+230 85 if isinstance(it, int):
+231 86 total += it
+233 88 print("skip", it)
+236 89 print(total)
+237 90 names: dict[str, Kind | None] = {"a": Kind.RED, "b": None}
+239 91 for k in names:
+240 92 v = names[k]
+241 93 print(k, v)
+243 94 n: int | None = 3
+245 95 while n is not None:
+246 96 print("n", n)
+247 97 n = n - 1 if n > 0 else None
+250 98 q: list[int] | str = [1, 2]
+252 99 if isinstance(q, list):
+253 100 print(q[len(sys.argv) + 1])

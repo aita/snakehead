@@ -4,5 +4,5 @@ shout: not realtime: line 16 allocates a str
 total: may raise IndexError; realtime
 scaled: realtime
 rem3: realtime
-countdown: may raise RecursionError; realtime
-main: may raise IndexError, RecursionError; not realtime: line 43 calls shout, which allocates a str (line 16)
+countdown: realtime
+main: may raise IndexError; not realtime: line 43 calls shout, which allocates a str (line 16)

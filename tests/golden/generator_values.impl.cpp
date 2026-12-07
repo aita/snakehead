@@ -25,6 +25,9 @@ namespace generator_values {
 // L11: def __init__(self, code: int) -> None:
 void Stop::init_(snakehead::Int code)
 {
+    static constexpr snakehead::Function fn_{"__init__", "generator_values.py", 11};
+    SNK_FRAME(void);
+    SNK_ENTER();
     this->code = code;
 }
 
@@ -84,6 +87,11 @@ count::count(snakehead::Int n) : n(n) {}
 // It is marked finished while it runs: an error leaves it so.
 bool count::next(snakehead::Int& out)
 {
+    if (!snakehead::resume()) {
+        state = -1;
+        return false;
+    }
+    snakehead::activation depth_;
     const int __snk_resume = state;
     state = -1;
     switch (__snk_resume) {
@@ -123,6 +131,11 @@ averager::averager() {}
 // It is marked finished while it runs: an error leaves it so.
 bool averager::next(double& out)
 {
+    if (!snakehead::resume()) {
+        state = -1;
+        return false;
+    }
+    snakehead::activation depth_;
     const int __snk_resume = state;
     state = -1;
     switch (__snk_resume) {
@@ -245,6 +258,11 @@ bool guarded::body_2(snakehead::str& out)
 // It is marked finished while it runs: an error leaves it so.
 bool guarded::next(snakehead::str& out)
 {
+    if (!snakehead::resume()) {
+        state = -1;
+        return false;
+    }
+    snakehead::activation depth_;
     const int __snk_resume = state;
     state = -1;
     switch (__snk_resume) {
@@ -315,6 +333,11 @@ bool stubborn::body_1(snakehead::Int& out)
 // It is marked finished while it runs: an error leaves it so.
 bool stubborn::next(snakehead::Int& out)
 {
+    if (!snakehead::resume()) {
+        state = -1;
+        return false;
+    }
+    snakehead::activation depth_;
     const int __snk_resume = state;
     state = -1;
     switch (__snk_resume) {
@@ -361,6 +384,11 @@ delegating::delegating() {}
 // It is marked finished while it runs: an error leaves it so.
 bool delegating::next(double& out)
 {
+    if (!snakehead::resume()) {
+        state = -1;
+        return false;
+    }
+    snakehead::activation depth_;
     const int __snk_resume = state;
     state = -1;
     switch (__snk_resume) {
@@ -434,6 +462,11 @@ bool inner_catch::body_1(snakehead::Int& out)
 // It is marked finished while it runs: an error leaves it so.
 bool inner_catch::next(snakehead::Int& out)
 {
+    if (!snakehead::resume()) {
+        state = -1;
+        return false;
+    }
+    snakehead::activation depth_;
     const int __snk_resume = state;
     state = -1;
     switch (__snk_resume) {
@@ -486,6 +519,11 @@ outer_catch::outer_catch() {}
 // It is marked finished while it runs: an error leaves it so.
 bool outer_catch::next(snakehead::Int& out)
 {
+    if (!snakehead::resume()) {
+        state = -1;
+        return false;
+    }
+    snakehead::activation depth_;
     const int __snk_resume = state;
     state = -1;
     switch (__snk_resume) {
@@ -561,6 +599,11 @@ void outer_close::finally_1()
 // It is marked finished while it runs: an error leaves it so.
 bool outer_close::next(snakehead::Int& out)
 {
+    if (!snakehead::resume()) {
+        state = -1;
+        return false;
+    }
+    snakehead::activation depth_;
     const int __snk_resume = state;
     state = -1;
     switch (__snk_resume) {
@@ -603,6 +646,11 @@ chain::chain(snakehead::list<snakehead::Int> a, snakehead::list<snakehead::Int> 
 // It is marked finished while it runs: an error leaves it so.
 bool chain::next(snakehead::Int& out)
 {
+    if (!snakehead::resume()) {
+        state = -1;
+        return false;
+    }
+    snakehead::activation depth_;
     const int __snk_resume = state;
     state = -1;
     switch (__snk_resume) {
@@ -661,7 +709,11 @@ countdown::countdown(snakehead::Int n) : n(n) {}
 // It is marked finished while it runs: an error leaves it so.
 bool countdown::next(snakehead::Int& out)
 {
-    snakehead::recursion_guard depth;
+    if (!snakehead::resume()) {
+        state = -1;
+        return false;
+    }
+    snakehead::activation depth_;
     const int __snk_resume = state;
     state = -1;
     switch (__snk_resume) {
@@ -712,7 +764,11 @@ leaves::leaves(snakehead::Int n) : n(n) {}
 // It is marked finished while it runs: an error leaves it so.
 bool leaves::next(snakehead::str& out)
 {
-    snakehead::recursion_guard depth;
+    if (!snakehead::resume()) {
+        state = -1;
+        return false;
+    }
+    snakehead::activation depth_;
     const int __snk_resume = state;
     state = -1;
     switch (__snk_resume) {
@@ -780,6 +836,11 @@ fib::fib() {}
 // It is marked finished while it runs: an error leaves it so.
 bool fib::next(snakehead::Int& out)
 {
+    if (!snakehead::resume()) {
+        state = -1;
+        return false;
+    }
+    snakehead::activation depth_;
     const int __snk_resume = state;
     state = -1;
     switch (__snk_resume) {
@@ -826,6 +887,11 @@ squares::squares() {}
 // It is marked finished while it runs: an error leaves it so.
 bool squares::next(snakehead::Int& out)
 {
+    if (!snakehead::resume()) {
+        state = -1;
+        return false;
+    }
+    snakehead::activation depth_;
     const int __snk_resume = state;
     state = -1;
     switch (__snk_resume) {
@@ -868,7 +934,11 @@ Tree_walk::Tree_walk(Tree* self) : self(self) {}
 // It is marked finished while it runs: an error leaves it so.
 bool Tree_walk::next(snakehead::Int& out)
 {
-    snakehead::recursion_guard depth;
+    if (!snakehead::resume()) {
+        state = -1;
+        return false;
+    }
+    snakehead::activation depth_;
     const int __snk_resume = state;
     state = -1;
     switch (__snk_resume) {
@@ -926,7 +996,11 @@ Tree_lines::Tree_lines(Tree* self, snakehead::Int depth) : self(self), depth(dep
 // It is marked finished while it runs: an error leaves it so.
 bool Tree_lines::next(snakehead::str& out)
 {
-    snakehead::recursion_guard depth_1;
+    if (!snakehead::resume()) {
+        state = -1;
+        return false;
+    }
+    snakehead::activation depth_;
     const int __snk_resume = state;
     state = -1;
     switch (__snk_resume) {
@@ -992,6 +1066,11 @@ Shape_corners::Shape_corners(Shape* self) : self(self) {}
 // It is marked finished while it runs: an error leaves it so.
 bool Shape_corners::next(snakehead::Int& out)
 {
+    if (!snakehead::resume()) {
+        state = -1;
+        return false;
+    }
+    snakehead::activation depth_;
     const int __snk_resume = state;
     state = -1;
     switch (__snk_resume) {
@@ -1030,6 +1109,11 @@ Square_corners::Square_corners(Square* self) : self(self) {}
 // It is marked finished while it runs: an error leaves it so.
 bool Square_corners::next(snakehead::Int& out)
 {
+    if (!snakehead::resume()) {
+        state = -1;
+        return false;
+    }
+    snakehead::activation depth_;
     const int __snk_resume = state;
     state = -1;
     switch (__snk_resume) {
@@ -1068,6 +1152,9 @@ const snakehead::Descriptor Square_corners::descriptor{"Square_corners", nullptr
 // L103: def __init__(self, value: int, kids: list["Tree"]) -> None:
 void Tree::init_(snakehead::Int value, snakehead::list<Tree*> kids)
 {
+    static constexpr snakehead::Function fn_{"__init__", "generator_values.py", 103};
+    SNK_FRAME(void);
+    SNK_ENTER();
     this->value = value;
     this->kids = snakehead::shaded(kids);
 }
@@ -1075,26 +1162,36 @@ void Tree::init_(snakehead::Int value, snakehead::list<Tree*> kids)
 // L107: def walk(self) -> Iterator[int]:
 snakehead::Iterator<snakehead::Int>* Tree::walk()
 {
-    snakehead::recursion_guard depth;
+    static constexpr snakehead::Function fn_{"walk", "generator_values.py", 107};
+    SNK_FRAME(snakehead::Iterator<snakehead::Int>*);
+    SNK_ENTER();
     return snakehead::make<::generator_values::Tree_walk>(this);
 }
 
 // L112: def lines(self, depth: int) -> Iterator[str]:
 snakehead::Iterator<snakehead::str>* Tree::lines(snakehead::Int depth)
 {
-    snakehead::recursion_guard depth_1;
+    static constexpr snakehead::Function fn_{"lines", "generator_values.py", 112};
+    SNK_FRAME(snakehead::Iterator<snakehead::str>*);
+    SNK_ENTER();
     return snakehead::make<::generator_values::Tree_lines>(this, depth);
 }
 
 // L120: def corners(self) -> Iterator[int]:
 snakehead::Iterator<snakehead::Int>* Shape::corners()
 {
+    static constexpr snakehead::Function fn_{"corners", "generator_values.py", 120};
+    SNK_FRAME(snakehead::Iterator<snakehead::Int>*);
+    SNK_ENTER();
     return snakehead::make<::generator_values::Shape_corners>(this);
 }
 
 // L125: def corners(self) -> Iterator[int]:
 snakehead::Iterator<snakehead::Int>* Square::corners()
 {
+    static constexpr snakehead::Function fn_{"corners", "generator_values.py", 125};
+    SNK_FRAME(snakehead::Iterator<snakehead::Int>*);
+    SNK_ENTER();
     return snakehead::make<::generator_values::Square_corners>(this);
 }
 
@@ -1103,6 +1200,7 @@ void main()
 {
     static constexpr snakehead::Function fn_{"main", "generator_values.py", 144};
     SNK_FRAME(void);
+    SNK_ENTER();
     snakehead::Generator<snakehead::Int, snakehead::NoneType, snakehead::NoneType>* g = snakehead::make<::generator_values::count>(4);
     // L146: print(next(g), next(g))
     snakehead::Int tmp_1 = snakehead::next_or_stop(g);
@@ -1161,7 +1259,9 @@ void main()
     SNK_CHECK(165);
     snakehead::print(tmp_7);
     // L166: print(gd.throw(Stop(7)))
-    snakehead::str tmp_8 = snakehead::throw_into(gd, snakehead::init(snakehead::make<Stop>(), 7));
+    Stop* stop_1 = snakehead::init(snakehead::make<Stop>(), 7);
+    SNK_CHECK(166);
+    snakehead::str tmp_8 = snakehead::throw_into(gd, stop_1);
     SNK_CHECK(166);
     snakehead::print(tmp_8);
     snakehead::close_by_hand(gd);
@@ -1173,7 +1273,9 @@ void main()
             SNK_FRAME(void);
             // L170: guarded().throw(Stop(1))
             snakehead::Generator<snakehead::str, snakehead::NoneType, snakehead::NoneType>* guarded_1 = snakehead::make<::generator_values::guarded>();
-            snakehead::throw_into(guarded_1, snakehead::init(snakehead::make<Stop>(), 1));
+            Stop* stop_2 = snakehead::init(snakehead::make<Stop>(), 1);
+            SNK_CHECK(170);
+            snakehead::throw_into(guarded_1, stop_2);
             SNK_CHECK(170);
         },
         snakehead::except<Stop>([&](Stop* e) {
@@ -1198,7 +1300,10 @@ void main()
     snakehead::try_(
         [&] {
             SNK_FRAME(void);
-            snakehead::throw_into(done, snakehead::init(snakehead::make<Stop>(), 2));
+            // L180: done.throw(Stop(2))
+            Stop* stop_3 = snakehead::init(snakehead::make<Stop>(), 2);
+            SNK_CHECK(180);
+            snakehead::throw_into(done, stop_3);
             SNK_CHECK(180);
         },
         snakehead::except<Stop>([&](Stop* e) {
@@ -1233,7 +1338,9 @@ void main()
     SNK_CHECK(195);
     snakehead::print(tmp_14);
     // L196: print(o.throw(Stop(2)))
-    snakehead::Int tmp_15 = snakehead::throw_into(o, snakehead::init(snakehead::make<Stop>(), 2));
+    Stop* stop_4 = snakehead::init(snakehead::make<Stop>(), 2);
+    SNK_CHECK(196);
+    snakehead::Int tmp_15 = snakehead::throw_into(o, stop_4);
     SNK_CHECK(196);
     snakehead::print(tmp_15);
     // L197: print(next(o))
@@ -1253,7 +1360,7 @@ void main()
     while (chain_1->next(v)) {
         snakehead::print("chain", v);
     }
-    snakehead::onward_if_raised();
+    SNK_CHECK(202);
     snakehead::Int c;
     ::generator_values::countdown* countdown_1 = snakehead::make<::generator_values::countdown>(3);
     while (countdown_1->next(c)) {
@@ -1266,8 +1373,15 @@ void main()
         snakehead::print("leaves", leaf);
     }
     SNK_CHECK(206);
-    Tree* t = snakehead::init(snakehead::make<Tree>(), 1,
-                              snakehead::list<Tree*>{snakehead::init(snakehead::make<Tree>(), 2, snakehead::list<Tree*>{snakehead::init(snakehead::make<Tree>(), 3, snakehead::list<Tree*>())}), snakehead::init(snakehead::make<Tree>(), 4, snakehead::list<Tree*>())});
+    // L209: t = Tree(1, [Tree(2, [Tree(3, [])]), Tree(4, [])])
+    Tree* tree_1 = snakehead::init(snakehead::make<Tree>(), 3, snakehead::list<Tree*>());
+    SNK_CHECK(209);
+    Tree* tree_2 = snakehead::init(snakehead::make<Tree>(), 2, snakehead::list<Tree*>{tree_1});
+    SNK_CHECK(209);
+    Tree* tree_3 = snakehead::init(snakehead::make<Tree>(), 4, snakehead::list<Tree*>());
+    SNK_CHECK(209);
+    Tree* t = snakehead::init(snakehead::make<Tree>(), 1, snakehead::list<Tree*>{tree_2, tree_3});
+    SNK_CHECK(209);
     ::generator_values::Tree_walk* Tree_walk_1 = snakehead::make<::generator_values::Tree_walk>(t);
     while (Tree_walk_1->next(v)) {
         snakehead::print("walk", v);
@@ -1284,7 +1398,9 @@ void main()
     for (Shape* sh : shapes) {
         // L216: for c in sh.corners():
         //           print("corner", c)
-        snakehead::Iterator<snakehead::Int>* generator_3 = sh->corners();
+        snakehead::Iterator<snakehead::Int>* corners_1 = sh->corners();
+        SNK_CHECK(216);
+        snakehead::Iterator<snakehead::Int>* generator_3 = corners_1;
         snakehead::try_(
             [&] {
                 while (generator_3->next(c)) {

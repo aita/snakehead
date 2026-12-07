@@ -19,12 +19,18 @@ namespace any_values {
 // L7: def __init__(self, name: str) -> None:
 void Shape::init_(snakehead::str name)
 {
+    static constexpr snakehead::Function fn_{"__init__", "any_values.py", 7};
+    SNK_FRAME(void);
+    SNK_ENTER();
     this->name = snakehead::shaded(name);
 }
 
 // L10: def area(self) -> float:
 double Shape::area()
 {
+    static constexpr snakehead::Function fn_{"area", "any_values.py", 10};
+    SNK_FRAME(double);
+    SNK_ENTER();
     return 0.0;
 }
 
@@ -43,13 +49,20 @@ const snakehead::Descriptor Shape::descriptor{"Shape", nullptr, &Shape::gc_type,
 // L15: def __init__(self, side: float) -> None:
 void Square::init_(double side)
 {
+    static constexpr snakehead::Function fn_{"__init__", "any_values.py", 15};
+    SNK_FRAME(void);
+    SNK_ENTER();
     Shape::init_("square");
+    SNK_CHECK(16);
     this->side = side;
 }
 
 // L19: def area(self) -> float:
 double Square::area()
 {
+    static constexpr snakehead::Function fn_{"area", "any_values.py", 19};
+    SNK_FRAME(double);
+    SNK_ENTER();
     return side * side;
 }
 
@@ -70,6 +83,9 @@ const snakehead::Descriptor Square::descriptor{"Square", &Shape::descriptor, &Sq
 // L24: def __init__(self, value: Any) -> None:
 void Slot::init_(snakehead::Any value)
 {
+    static constexpr snakehead::Function fn_{"__init__", "any_values.py", 24};
+    SNK_FRAME(void);
+    SNK_ENTER();
     this->value = snakehead::shaded(value);
 }
 
@@ -88,9 +104,9 @@ const snakehead::Descriptor Slot::descriptor{"Slot", nullptr, &Slot::gc_type, "_
 // L28: def describe(v: Any) -> str:
 snakehead::str describe(snakehead::Any v)
 {
-    snakehead::recursion_guard depth;
     static constexpr snakehead::Function fn_{"describe", "any_values.py", 28};
     SNK_FRAME(snakehead::str);
+    SNK_ENTER();
     if (v.is_none()) {
         return "none";
     }
@@ -160,6 +176,7 @@ snakehead::str describe(snakehead::Any v)
         Shape* tmp_13 = snakehead::unbox_object<Shape>(v);
         SNK_CHECK(44);
         double area_1 = tmp_13->area();
+        SNK_CHECK(44);
         return snakehead::format(tmp_12, " ", area_1);
     }
     return "other";
@@ -168,6 +185,9 @@ snakehead::str describe(snakehead::Any v)
 // L48: def first(xs: list[Any]) -> Any:
 snakehead::Any first(snakehead::list<snakehead::Any> xs)
 {
+    static constexpr snakehead::Function fn_{"first", "any_values.py", 48};
+    SNK_FRAME(snakehead::Any);
+    SNK_ENTER();
     return xs[0];
 }
 
@@ -176,6 +196,7 @@ snakehead::Int total(snakehead::list<snakehead::Any> xs)
 {
     static constexpr snakehead::Function fn_{"total", "any_values.py", 52};
     SNK_FRAME(snakehead::Int);
+    SNK_ENTER();
     snakehead::Int n = 0;
     for (snakehead::Any x : xs) {
         if (snakehead::any_is_int(x) && !snakehead::any_is_bool(x)) {
@@ -193,6 +214,7 @@ snakehead::Any bump(snakehead::Any v)
 {
     static constexpr snakehead::Function fn_{"bump", "any_values.py", 60};
     SNK_FRAME(snakehead::Any);
+    SNK_ENTER();
     if (snakehead::any_is_int(v)) {
         // L62: v += 10
         snakehead::Int tmp_1 = snakehead::unbox_int(v);
@@ -207,8 +229,10 @@ void main()
 {
     static constexpr snakehead::Function fn_{"main", "any_values.py", 66};
     SNK_FRAME(void);
+    SNK_ENTER();
     snakehead::stack<Slot> slot_obj;
     Square* sq = snakehead::init(snakehead::make<Square>(), 3.0);
+    SNK_CHECK(67);
     snakehead::list<snakehead::Any> xs{snakehead::box(snakehead::Int(1)), snakehead::box(2.5),
                                        snakehead::box(snakehead::str("two")), snakehead::box(true),
                                        snakehead::Any(), snakehead::box(sq),
@@ -234,7 +258,10 @@ void main()
                                                                                                              {"title", snakehead::box(snakehead::str("game"))},
                                                                                                              {"scale", snakehead::box(1.5)},
                                                                                                              {"fullscreen", snakehead::box(false)}};
-    config.set("shape", snakehead::box(snakehead::init(snakehead::make<Shape>(), "circle")));
+    // L76: config["shape"] = Shape("circle")
+    Shape* shape_1 = snakehead::init(snakehead::make<Shape>(), "circle");
+    SNK_CHECK(76);
+    config.set("shape", snakehead::box(shape_1));
     snakehead::Any w = config["width"];
     if (snakehead::any_is_int(w)) {
         // L79: print("width", w * 2)
@@ -258,6 +285,7 @@ void main()
         snakehead::print(key, describe_3);
     }
     Slot* s = snakehead::init(slot_obj.make(), snakehead::box(snakehead::Int(5)));
+    SNK_CHECK(88);
     if (snakehead::any_is_int(s->value)) {
         // L90: print("slot", s.value + 1)
         snakehead::Int tmp_4 = snakehead::unbox_int(s->value);

@@ -412,6 +412,7 @@ void main()
 {
     static constexpr snakehead::Function fn_{"main", "dataclass_compare.py", 71};
     SNK_FRAME(void);
+    SNK_ENTER();
     snakehead::stack<Tag> tag_obj;
     snakehead::stack<Tag> tag_obj_1;
     snakehead::stack<Tag> tag_obj_2;
