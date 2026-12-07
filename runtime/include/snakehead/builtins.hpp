@@ -49,7 +49,7 @@ SNAKEHEAD_INLINE Int round_float(double x)
 // fault is located in the generated function (as every check's is).
 namespace detail {
 double round_digits(double x, std::int64_t ndigits);   // an infinity where it is beyond double
-bool round_int_digits(std::int64_t v, std::int64_t ndigits, std::int64_t& out);   // false: beyond 64 bits
+std::int64_t round_int_digits(std::int64_t v, std::int64_t ndigits);   // wrapped modulo 2**64
 bool pow_mod(std::int64_t base, std::int64_t exp, std::int64_t mod, std::int64_t& out);   // false: no inverse
 std::int64_t hash_double(double v);   // not a nan
 }  // namespace detail
@@ -66,14 +66,9 @@ SNAKEHEAD_INLINE double round_float_digits(double x, Int ndigits)
 }
 
 // round(n, ndigits) of an int: n itself for ndigits >= 0, otherwise rounded to a multiple of
-// 10 ** -ndigits, a half to even; a result beyond 64 bits is an OverflowError.
-SNAKEHEAD_INLINE Int round_int_digits(Int n, Int ndigits)
-{
-    std::int64_t out;
-    if (!detail::round_int_digits(n.value(), ndigits.value(), out)) [[unlikely]]
-        fault_overflow();
-    return out;
-}
+// 10 ** -ndigits, a half to even; a result beyond 64 bits wraps modulo 2**64, as int
+// arithmetic does (specification 3.3).
+SNAKEHEAD_INLINE Int round_int_digits(Int n, Int ndigits) { return detail::round_int_digits(n.value(), ndigits.value()); }
 
 // -- divmod and pow ------------------------------------------------------------------------
 
@@ -787,14 +782,47 @@ Iterator<detail::source_t<S>>* filter_true(S source)
 
 // reversed(range(start, stop, step)) in a for loop: the loop's first value, the last one
 // the range gives (start - step when it gives none, so that the reversed loop runs not at
-// all).
+// all). The distance from start to stop is taken on 64 unsigned bits, where it always fits,
+// so a range across most of the 64-bit span gives CPython's value too.
 SNAKEHEAD_INLINE Int range_last(Int start, Int stop, Int step)
 {
-    const Int n = step.value() > 0 ? (stop.value() > start.value() ? floordiv(stop - start - Int(1), step) + Int(1) : Int(0))
-                                   : (start.value() > stop.value() ? floordiv(start - stop - Int(1), -step) + Int(1) : Int(0));
-    if (n.value() == 0)
-        return start - step;
-    return start + (n - Int(1)) * step;
+    const auto a = static_cast<std::uint64_t>(start.value()), b = static_cast<std::uint64_t>(stop.value());
+    const auto s = static_cast<std::uint64_t>(step.value());
+    if (step.value() > 0 ? stop.value() > start.value() : start.value() > stop.value()) {
+        // the steps after the first: (|stop - start| - 1) // |step|
+        const std::uint64_t k = step.value() > 0 ? (b - a - 1) / s : (a - b - 1) / (std::uint64_t(0) - s);
+        return static_cast<std::int64_t>(a + k * s);
+    }
+    return start - step;
+}
+
+// The number of values of range(start, stop, step), on 64 unsigned bits (at most 2**64 - 1):
+// reversed(range(...)) counts its loop down by it.
+SNAKEHEAD_INLINE std::uint64_t range_count(Int start, Int stop, Int step)
+{
+    const auto a = static_cast<std::uint64_t>(start.value()), b = static_cast<std::uint64_t>(stop.value());
+    const auto s = static_cast<std::uint64_t>(step.value());
+    if (step.value() > 0)
+        return stop.value() > start.value() ? (b - a - 1) / s + 1 : 0;
+    return start.value() > stop.value() ? (a - b - 1) / (std::uint64_t(0) - s) + 1 : 0;
+}
+
+// i + step, wrapped: a reversed range's counter after its last value (never read)
+SNAKEHEAD_INLINE std::int64_t range_next(std::int64_t i, std::int64_t step)
+{
+    return static_cast<std::int64_t>(static_cast<std::uint64_t>(i) + static_cast<std::uint64_t>(step));
+}
+
+// The next value of a range() loop's counter i < stop (> stop for a negative step) whose step
+// is not 1 or -1: stop itself where i + step would reach or pass it, so that a counter near
+// the 64-bit limit ends the loop instead of wrapping (CPython's range stops there).
+SNAKEHEAD_INLINE std::int64_t range_step(std::int64_t i, std::int64_t step, Int stop)
+{
+    const auto u = static_cast<std::uint64_t>(i), t = static_cast<std::uint64_t>(stop.value());
+    const auto s = static_cast<std::uint64_t>(step);
+    if (step > 0)
+        return t - u <= s ? stop.value() : static_cast<std::int64_t>(u + s);
+    return u - t <= std::uint64_t(0) - s ? stop.value() : static_cast<std::int64_t>(u + s);
 }
 
 }  // namespace snakehead

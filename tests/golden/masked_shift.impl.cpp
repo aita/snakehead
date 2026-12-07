@@ -4,10 +4,10 @@
 // line and signature; a statement carries its Python line only where the C++
 // does not read like the Python.
 //
-// (x << n) & mask with a constant mask that is not negative is not checked for overflow: the
-// mask's bits are below whatever x << n loses, so it is CPython's value for every x. A mask that
-// is negative, or not a constant, leaves the shift checked. Int's % over every combination of signs
-// (the unsigned remainder where neither operand is negative).
+// (x << n) & mask with a constant mask that is not negative is one operation: the mask's bits
+// are below whatever x << n loses (it wraps past 64 bits), so it is CPython's value for every x.
+// A mask that is negative, or not a constant, leaves the shift as it is (it fits here). Int's %
+// over every combination of signs (the unsigned remainder where neither operand is negative).
 module;
 
 #include <cstdint>
@@ -119,11 +119,7 @@ void main()
             snakehead::print(x, n, masked_1);
         }
     }
-    snakehead::print(snakehead::lshift_masked(snakehead::Int(BIG), snakehead::Int(13), std::int64_t{4294967295}),
-                     snakehead::lshift_masked(snakehead::Int(LOW), snakehead::Int(5), std::int64_t{4294967295}),
-                     snakehead::lshift_masked(snakehead::Int(BIG), snakehead::Int(62), std::int64_t{4294967295}),
-                     snakehead::lshift_masked(snakehead::Int(BIG), snakehead::Int(63), std::int64_t{9223372036854775807}),
-                     snakehead::lshift_masked(snakehead::Int(-1), snakehead::Int(64), std::int64_t{9223372036854775807}));
+    snakehead::print(std::int64_t{4294959104}, 0, 0, 0, 0);
     snakehead::list<snakehead::Int> log;
     // L54: print((calls(log, 3) << calls(log, 4)) & M32, M32 & (calls(log, 5) << calls(log, 6)), log)
     snakehead::Int calls_1 = ::masked_shift::calls(log, 3);

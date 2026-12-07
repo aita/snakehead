@@ -13,8 +13,8 @@
 // its exact sum (Shewchuk's partials, then its rounding correction).
 //
 // The int functions (factorial, gcd, lcm, isqrt, comb, perm) are written here, with CPython's
-// argument checks. Snakehead's ints are 64-bit: a result past that is an OverflowError that no except clause catches, where
-// CPython gives a larger int (COMPILER.md, Standard modules). An int passed where a float is
+// argument checks. Snakehead's ints are 64-bit: a result past that wraps modulo 2**64, as int
+// arithmetic does, where CPython gives a larger int (SPEC.md 8.1 items 11 and 20). An int passed where a float is
 // taken is converted, as CPython converts it. Not yet: prod() and sumprod() (a result whose type
 // depends on the arguments': int or float).
 //

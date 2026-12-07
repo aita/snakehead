@@ -661,8 +661,10 @@ and lexpr_shape fx sx ?(text = false) (e : expr) : C.stmt list * C.expr * ik =
     let (ca, ka), (cb, kb) = match xs with [ x; y ] -> (x, y) | _ -> assert false in
     if e.ty = TInt then begin
       match Semantic.Check.const_value e with
-      | Some v when ((not (mentions_const e)) && not (fits_int e)) || op = FloorDiv || op = Mod || op = LShift || op = RShift || op = Pow ->
-        (* folded at compile time (and proven not to overflow 64 bits): the value itself *)
+      | Some v when ((not (mentions_const e)) && not (fits_int e)) || op = FloorDiv || op = Mod || op = LShift || op = RShift || op = Pow
+                    || not (Semantic.Types.const_exact e) ->
+        (* folded at compile time: the value itself (wrapped where it passes 64 bits, which
+           C++'s std::int64_t arithmetic must not compute) *)
         ([], C.Id (int_literal v), if small_int v then KLit else KRaw)
       | Some _ when not (mentions_const e) -> (pre, C.Bin (binop_text op, ca, cb), KLit)   (* 3 * 4: fits C++'s int *)
       | Some _ -> (pre, C.Bin (binop_text op, ca, cb), KRaw)   (* on constants: std::int64_t, proven *)
@@ -716,9 +718,15 @@ and lexpr_shape fx sx ?(text = false) (e : expr) : C.stmt list * C.expr * ik =
   | Neg a when fixed_int_ty e.ty ->
     let pre, x = lexpr fx sx a in
     (pre, C.Call (C.Id ("snakehead::fixed_neg<" ^ cty e.ty ^ ">"), [ x ]), KNone)
+  | Neg _ when e.ty = TInt && not (Semantic.Types.const_exact e) ->
+    let v = Option.get (Semantic.Check.const_value e) in   (* -(-2**63): wraps to itself *)
+    ([], C.Id (int_literal v), if small_int v then KLit else KRaw)
   | Neg a ->
     let pre, x, k = lexpr_k fx sx a in
-    (pre, C.Un ("-", x), k)
+    (* a std::int64_t that is not a constant (a range counter, a host function's result): negated
+       as a snakehead::Int, which wraps, not as a C++ integer, whose overflow is undefined *)
+    if e.ty = TInt && k = KRaw && Semantic.Check.const_value a = None then (pre, C.Un ("-", C.Call (C.Id "snakehead::Int", [ x ])), KInt)
+    else (pre, C.Un ("-", x), k)
   | Not { e = Truth x; _ } when (match x.ty with TList _ | TTupleOf _ | TStr | TBytes | TByteArray | TDict _ | TSet _ | TFrozenSet _ -> true | _ -> false) ->
     let pre, c = lexpr fx sx x in
     (pre, C.Bin ("==", C.Call (C.Id "snakehead::len", [ c ]), C.Id "0"), KNone)

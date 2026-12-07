@@ -69,8 +69,8 @@ def factorial(n: int) -> int: may raise ValueError; noalloc
 def gcd(integers: tuple[int, ...]) -> int: may raise ZeroDivisionError; noalloc
 def lcm(integers: tuple[int, ...]) -> int: may raise ZeroDivisionError; may allocate
 def _bit_length(n: int) -> int: noalloc
-def isqrt(n: int) -> int: may raise ValueError, OverflowError, ZeroDivisionError; noalloc
-def comb(n: int, k: int) -> int: may raise ValueError, ZeroDivisionError; may allocate; escapes k
+def isqrt(n: int) -> int: may raise ValueError, ZeroDivisionError; noalloc
+def comb(n: int, k: int) -> int: may raise ValueError, IndexError, ZeroDivisionError; may allocate; escapes k
 def perm(n: int, k: int | None) -> int: may raise ValueError; noalloc
 def $init() -> None: may raise ValueError; noalloc
 cpp-interface 500e9f963f9cee044c233c142aeffe71

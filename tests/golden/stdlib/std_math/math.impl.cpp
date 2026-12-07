@@ -13,8 +13,8 @@
 // its exact sum (Shewchuk's partials, then its rounding correction).
 //
 // The int functions (factorial, gcd, lcm, isqrt, comb, perm) are written here, with CPython's
-// argument checks. Snakehead's ints are 64-bit: a result past that is an OverflowError that no except clause catches, where
-// CPython gives a larger int (COMPILER.md, Standard modules). An int passed where a float is
+// argument checks. Snakehead's ints are 64-bit: a result past that wraps modulo 2**64, as int
+// arithmetic does, where CPython gives a larger int (SPEC.md 8.1 items 11 and 20). An int passed where a float is
 // taken is converted, as CPython converts it. Not yet: prod() and sumprod() (a result whose type
 // depends on the arguments': int or float).
 //
@@ -949,10 +949,11 @@ snakehead::Int lcm(snakehead::tuple_of<snakehead::Int> integers)
     snakehead::Int r = 1;
     for (snakehead::Int a_item_2 : integers) {
         a = a_item_2;
-        // L543: r = abs(r // gcd(r, a) * a)
+        // L546: q = r // gcd(r, a)
         snakehead::Int gcd_1 = ::math::gcd(snakehead::tuple_of<snakehead::Int>{r, a});
-        SNK_CHECK(543);
-        r = snakehead::abs_int(snakehead::floordiv(r, gcd_1) * a);
+        SNK_CHECK(546);
+        snakehead::Int q = snakehead::floordiv(r, gcd_1);
+        r = (q < 0 ? -q : q) * snakehead::abs_int(a);
     }
     return r;
 }
@@ -961,7 +962,7 @@ snakehead::Int lcm(snakehead::tuple_of<snakehead::Int> integers)
 
 namespace math {
 
-// L547: def _bit_length(n: int) -> int:
+// L551: def _bit_length(n: int) -> int:
 // n.bit_length() of an n >= 0.
 snakehead::Int _bit_length(snakehead::Int n)
 {
@@ -977,15 +978,15 @@ snakehead::Int _bit_length(snakehead::Int n)
 
 namespace math {
 
-// L556: def isqrt(n: int, /) -> int:
+// L560: def isqrt(n: int, /) -> int:
 // The integer square root of n: the largest a with a * a <= n.
 snakehead::Int isqrt(snakehead::Int n)
 {
     SNK_LIB_FRAME(snakehead::Int);
     if (n < 0) {
-        // L559: raise ValueError("isqrt() argument must be nonnegative")
+        // L563: raise ValueError("isqrt() argument must be nonnegative")
         SNK_RAISE(snakehead::exception_with<snakehead::ValueError>(snakehead::box(snakehead::str("isqrt() argument must be nonnegative"))),
-                  559);
+                  563);
     }
     if (n == 0) {
         return 0;
@@ -993,13 +994,16 @@ snakehead::Int isqrt(snakehead::Int n)
     snakehead::Int c = snakehead::floordiv(::math::_bit_length(n) - 1, snakehead::Int(2));
     snakehead::Int a = 1;
     snakehead::Int d = 0;
-    // L565: for s in reversed(range(_bit_length(c))):
+    // L569: for s in reversed(range(_bit_length(c))):
     //           prev = d
     //           d = c >> s
     //           a = (a << d - prev - 1) + (n >> 2 * c - prev - d + 1) // a
-    snakehead::Int tmp_1 = snakehead::range_last(0, ::math::_bit_length(c), 1);
-    SNK_CHECK(565);
-    for (std::int64_t s = tmp_1.value(); s > 0 - 1; s--) {
+    snakehead::Int s_from_1 = snakehead::Int(0);
+    snakehead::Int s_to_1 = ::math::_bit_length(c);
+    snakehead::Int s_by_1 = snakehead::Int(1);
+    std::uint64_t s_left_1 = snakehead::range_count(s_from_1, s_to_1, s_by_1);
+    for (std::int64_t s = snakehead::range_last(s_from_1, s_to_1,
+                                                s_by_1).value(); s_left_1-- != 0; s = snakehead::range_next(s, -1)) {
         snakehead::Int prev = d;
         d = snakehead::rshift(c, snakehead::Int(s));
         a = snakehead::lshift(a,
@@ -1008,55 +1012,83 @@ snakehead::Int isqrt(snakehead::Int n)
     return a > snakehead::floordiv(n, a) ? a - 1 : a;
 }
 
-// L573: def comb(n: int, k: int, /) -> int:
+// L577: def comb(n: int, k: int, /) -> int:
 // The number of ways to choose k items of n, without order: n! / (k! * (n - k)!).
 snakehead::Int comb(snakehead::Int n, snakehead::Int k)
 {
     SNK_LIB_FRAME(snakehead::Int);
     if (n < 0) {
-        // L576: raise ValueError("n must be a non-negative integer")
+        // L580: raise ValueError("n must be a non-negative integer")
         SNK_RAISE(snakehead::exception_with<snakehead::ValueError>(snakehead::box(snakehead::str("n must be a non-negative integer"))),
-                  576);
+                  580);
     }
     if (k < 0) {
-        // L578: raise ValueError("k must be a non-negative integer")
+        // L582: raise ValueError("k must be a non-negative integer")
         SNK_RAISE(snakehead::exception_with<snakehead::ValueError>(snakehead::box(snakehead::str("k must be a non-negative integer"))),
-                  578);
+                  582);
     }
     if (k > n) {
         return 0;
     }
     k = snakehead::min_of<snakehead::Int>(k, n - k);
+    snakehead::list<snakehead::Int> __snk_comp_590_14;
+    for (std::int64_t __snk_v_j_590_14 = 1; __snk_v_j_590_14 < k + 1; __snk_v_j_590_14++) {
+        __snk_comp_590_14.append(n - k + __snk_v_j_590_14);
+    }
+    snakehead::list<snakehead::Int> factors = __snk_comp_590_14;
+    snakehead::list<bool> composite = snakehead::list<bool>{false} * (k + 1);
+    snakehead::Int first = n - k + 1;
+    for (std::int64_t p = 2; p < k + 1; p++) {
+        if (composite[p]) {
+            continue;
+        }
+        snakehead::Int m = snakehead::Int(2) * snakehead::Int(p);
+        while (m <= k) {
+            composite.store(m) = true;
+            m += p;
+        }
+        snakehead::Int e = 0;
+        snakehead::Int q = k;
+        while (q > 0) {
+            q = snakehead::floordiv(q, snakehead::Int(p));
+            e += q;
+        }
+        snakehead::Int j = (p - first % p) % p;
+        while (e > 0) {
+            while (e > 0 && factors[j] % p == 0) {
+                factors[j] = snakehead::floordiv(factors[j], snakehead::Int(p));
+                e -= 1;
+            }
+            j += p;
+        }
+    }
     snakehead::Int r = 1;
-    for (std::int64_t i = 1; i < k + 1; i++) {
-        snakehead::Int g = ::math::gcd(snakehead::tuple_of<snakehead::Int>{r, i});
-        SNK_CHECK(585);
-        r = snakehead::floordiv(r,
-                                g) * snakehead::floordiv(n - k + i, snakehead::floordiv(snakehead::Int(i), g));
+    for (snakehead::Int f : factors) {
+        r *= f;
     }
     return r;
 }
 
-// L590: def perm(n: int, k: int | None = None, /) -> int:
+// L617: def perm(n: int, k: int | None = None, /) -> int:
 // The number of ways to choose k items of n, in order: n! / (n - k)! (n! without k).
 snakehead::Int perm(snakehead::Int n, std::variant<snakehead::Int, std::monostate> k)
 {
     SNK_LIB_FRAME(snakehead::Int);
     if (k.index() == 1) {
-        // L593: return factorial(n)
+        // L620: return factorial(n)
         snakehead::Int factorial_1 = ::math::factorial(n);
-        SNK_CHECK(593);
+        SNK_CHECK(620);
         return factorial_1;
     }
     if (n < 0) {
-        // L595: raise ValueError("n must be a non-negative integer")
+        // L622: raise ValueError("n must be a non-negative integer")
         SNK_RAISE(snakehead::exception_with<snakehead::ValueError>(snakehead::box(snakehead::str("n must be a non-negative integer"))),
-                  595);
+                  622);
     }
     if (*std::get_if<0>(&k) < 0) {
-        // L597: raise ValueError("k must be a non-negative integer")
+        // L624: raise ValueError("k must be a non-negative integer")
         SNK_RAISE(snakehead::exception_with<snakehead::ValueError>(snakehead::box(snakehead::str("k must be a non-negative integer"))),
-                  597);
+                  624);
     }
     if (*std::get_if<0>(&k) > n) {
         return 0;

@@ -552,11 +552,12 @@ supported module is Snakehead source shipped with the compiler in `stdlib/` (`St
     handles them itself (`pow`, `fmod`, `ldexp`, `frexp`, `modf`, `gamma` and `lgamma` at
     their poles). `floor`, `ceil` and `trunc` of an int give the int itself (overloads), of a
     float an int (CPython's errors for an infinity and a nan; past 64 bits an OverflowError, as
-    any int). `hypot` and `dist` are CPython's `vector_norm`, `fsum` its exact sum (Shewchuk's
+    any conversion to int). `hypot` and `dist` are CPython's `vector_norm`, `fsum` its exact sum (Shewchuk's
     partials and its round-half-even correction), `isclose`, `degrees` and `radians` CPython's
     formulas; `factorial`, `gcd`, `lcm`, `isqrt`, `comb` and `perm` are written in the module
-    with CPython's argument checks, their results past 64 bits an OverflowError fault (64-bit
-    ints, Integers below). `fma` is 3.13's (`tests/cases/std_math_fma.py`, `# python: >= 3.13`).
+    with CPython's argument checks, their results past 64 bits CPython's wrapped modulo 2**64
+    (`comb` by Legendre's formula, no division of a wrapped product; `lcm` exact for two
+    arguments; SPEC.md 8.1 items 11 and 20; Integers below). `fma` is 3.13's (`tests/cases/std_math_fma.py`, `# python: >= 3.13`).
     Narrower: `dist` and `fsum` take lists, tuples (fixed or `tuple[float, ...]`) or iterators
     of floats; `floor`, `ceil`, `trunc` and `log` (overloaded: `log(x)` and `log(x, base)`)
     cannot be used as values yet (a compile-time error, as for any overloaded function). A fault
@@ -1662,12 +1663,13 @@ recommended reading, pending the owner): every call of the program's code can ra
 4), as the interrupt checks are not covered either. The site search (`Effects.block_raise_site`)
 walks the body in source order with the classes still uncaught: a `try` takes out of its body's
 search the classes its handlers catch; a call names its callee and searches the callee's body for
-the classes the call lets through. An `int` overflow is not an exception until C9 and is not
+the classes the call lets through. Int arithmetic wraps (SPEC.md 3.3) and raises nothing; a
+conversion to int past 64 bits (`int(1e300)`) is a fault no except clause catches until C9, not
 covered. What the raise sets prove cannot raise, and so what `@noraise` accepts without a `try`:
 
-- arithmetic: `+ - *` of ints and floats, comparisons, `/ // %` by a non-zero constant, a shift by
-  a non-negative constant, a constant expression (folded), `(x << n) & mask` with a constant
-  non-negative `n`;
+- arithmetic: `+ - *` of ints and floats, unary minus, comparisons, `/ // %` by a non-zero
+  constant, a shift by a non-negative constant, `int ** n` with a constant `n >= 0`, a constant
+  expression (folded), `(x << n) & mask` with a constant non-negative `n`;
 - field reads the definite-assignment pass proves set; a local narrowed by a test (`n =
   p.name; if n is not None: len(n)`);
 - calls of functions and methods whose raise sets are empty (but for `RecursionError`), and of
@@ -2460,27 +2462,43 @@ that needs the type expected to be checked (a lambda, an empty literal).
   ZeroDivisionError). Write `float(a) ** n` for a float. A negative float to a fractional power is a
   ValueError fault (CPython gives a complex number); 0.0 to a negative power a
   ZeroDivisionError; a result beyond double an OverflowError.
-- `& | ^ ~ << >>` on ints, and their augmented forms. A negative shift count is a ValueError,
-  `<<` past 64 bits an OverflowError.
+- `& | ^ ~ << >>` on ints, and their augmented forms. A negative shift count is a ValueError
+  (CPython's); `<<` keeps the low 64 bits (`x << 64` is 0), `>>` by 63 or more leaves the sign.
+- **Int arithmetic wraps modulo 2**64** (SPEC.md 3.3, 8.1 item 20), as
+  `i64`'s does: `+ - *`, unary minus, `abs()`, `<<`, `**`, `sum()`, `round(n, -k)`, and `//`,
+  `%`, `divmod()` with the most negative int `// -1` itself and `% -1` 0. Nothing raises
+  OverflowError but the conversions (`int()` of a large float or str, `round()` of a large
+  float). A wrapped value can pass an index check where CPython's would fail (`xs[i * 4]` with
+  `i = 2**62 + 1` reads `xs[4]`; CPython raises IndexError). `snakehead::Int` computes `+ - *` on 64 unsigned bits, so no signed C++ overflow
+  (undefined behaviour) is evaluated, and the raise sets and `fails` flags list none of it. A
+  `range()` loop whose step is not 1 or -1 steps with `snakehead::range_step`, which gives the
+  stop where the step would reach or pass it, so a counter near the limit ends the loop instead
+  of wrapping (`i += step` only where the stop is a constant far from the limit, or a length and
+  the step is negative or below 2**62). `reversed(range(a, z, k))` counts its loop down by the
+  number of values (`snakehead::range_count`, on 64 unsigned bits) instead of comparing with
+  `a - k`, which would wrap at either end of the span.
   **Constant int expressions fold** (`Types.fold_int`): int literals, `Final` int constants,
   and `+ - * // % ** & | ^ ~ << >>` and unary minus of those (`0xFFFFFFFF`, `M32 - 1`,
-  `(1 << 32) - 1`, `2 ** 10`). A constant `+ - *` that overflows 64 bits is a
-  compile-time error. A shift or a power past 64 bits, or a negative shift count, is not
-  folded: it is left to the run (OverflowError or ValueError, as an operation on variables).
-  An int module constant (`X: Final = ...`, a `constexpr std::int64_t`) must fold, so one
-  past 64 bits (`1 << 64`, `2 ** 64`) is a compile-time error, "constant expression does not
-  fold to a 64-bit int"; CPython's int is unbounded (tests/rejects/shift_constant_overflow.py).
+  `(1 << 32) - 1`, `2 ** 10`), wrapped as at run time; a negative shift count or exponent
+  is not folded (ValueError at run time; a float for a constant negative exponent). Where a
+  constant expression's wrapped value is not CPython's, the outermost operation gets a
+  cpython-diff warning (`Types.warn_wrapped`: `1 << 64`, `2**64`, `3 * 2**62`; not
+  `2**63 - 1`, which wraps on the way and is exact at the end; tests/warnings/int_wraps.py),
+  and the C++ is the wrapped value as a literal (`Types.const_exact`), never a C++ expression
+  that overflows. An int module constant (`X: Final = ...`, a `constexpr std::int64_t`) must
+  fold.
   **`(x << n) & mask`** (or `mask & (x << n)`) with a `mask` that folds to a constant that
   is not negative (`0xFFFFFFFF`, `M32`, `(1 << 32) - 1`), the shift itself not a constant, is
   one operation, `snakehead::lshift_masked`, with no overflow check: the mask's bits are among the
   low 63, which are the same whether or not `x << n` fits 64 bits, so the result is CPython's
   for every `x` (`(x << 13) & 0xFFFFFFFF`, how Python code keeps a shift to 32 bits, never
   faults and is a 32-bit shift in the generated code). A negative count is still a ValueError.
-  With a mask that is negative or not a constant the shift is checked as any other.
+  With a mask that is negative or not a constant the shift wraps as any other (the same value
+  for a mask that is not negative: the fused form only saves the 64-bit shift).
   `a % b` on ints takes the unsigned remainder where neither operand is negative (no sign to
   put right), and Python's signed one otherwise.
 - `%` and `//` on floats, with CPython's signs (`-7.5 % 2.0` is `0.5`).
-- `abs()` of an int or a float; `abs()` of the most negative int is an OverflowError fault.
+- `abs()` of an int or a float; `abs()` of the most negative int wraps to itself.
 - `int(s)` and `float(s)` of a str take Python's syntax (surrounding whitespace, a sign,
   underscores between digits); another str is a ValueError fault with CPython's message, and an
   int beyond 64 bits an OverflowError.
@@ -2809,12 +2827,12 @@ their facts in `Builtin_facts` (`tests/cases/builtins_more.py`):
   written. In the browser build without node each write is shown as a line of its own.
 
 - `round(x)` of a float is an int, a half to even (nan a ValueError, an infinity or a value
-  beyond 64 bits an OverflowError); of an int, the int. `round(x, n)` of a float is x correctly
+  beyond 64 bits an OverflowError: a conversion); of an int, the int. `round(x, n)` of a float is x correctly
   rounded to n decimal places on its exact binary value, a half to even, as CPython's
   `double_round` gives it (`round(2.675, 2)` is 2.67); the runtime takes the exact decimal
   expansion (`std::to_chars`, 1074 places) and reads the rounded digits back with `strtod`.
   `round(n, k)` of an int rounds to a multiple of `10 ** -k`, a half to even; a result beyond 64
-  bits is an OverflowError (CPython gives a bigger int). `round(x, None)` is `round(x)`.
+  bits wraps modulo 2**64, as int arithmetic does (CPython gives a bigger int; SPEC.md 8.1 item 20). `round(x, None)` is `round(x)`.
 - `divmod(a, b)`: `(a // b, a % b)` of ints, or of floats where either is one, by the same
   rules (and faults) as `//` and `%`.
 - `pow(a, b)` is `a ** b`; `pow(a, b, m)` of ints is computed modulo m (64-bit products done in
@@ -3530,7 +3548,7 @@ checks it. A value of one is stored in its width:
   `divmod()`, `**` and `pow(m, e, mod)` of one above 2**63 - 1 (until `int` has arbitrary
   precision). `round(x)` of a fixed-width integer is a plain int, as CPython's
   `int.__round__` gives, so it no longer wraps. `abs(i64(-2**63))` and `divmod(i64(-2**63),
-  -1)` overflow a 64-bit int as `abs(-2**63)` of an int does (OverflowError);
+  -1)` wrap as `abs(-2**63)` of an int does (`-2**63`; SPEC.md 8.1 item 20);
 - `f32(x)` rounds to the nearest float (OverflowError for a finite value beyond its range), and
   arithmetic on an `f32` gives a plain `float`, so `x += 1.0` on an `f32` target is rejected;
 - a local, field or constant first assigned `i32(...)` is an `i32`, and so is a list, set, dict
@@ -3575,8 +3593,8 @@ handling of the above exception, another exception occurred:", then the second (
   that `finally` (or `__exit__`): compiled objects are freed by the collector, which runs no
   user code, where CPython closes the generator when its last reference goes. A `for` loop left
   early still calls `close()` (SPEC.md 5.2 A8).
-- An int's overflow (64 bits until C9), which stays a fault no except clause catches, runs a
-  generator's `finally` to its end without suspending at a `yield` in it; every exception,
+- A conversion to int past 64 bits (`int(1e300)`, until C9), which stays a fault no except clause
+  catches, runs a generator's `finally` to its end without suspending at a `yield` in it; every exception,
   an operation's error included, suspends there as in CPython (C3).
 - The report of an exception ignored while a loop closes a generator (CPython's
   "Exception ignored while closing generator") gives no address, and for a generator that
@@ -3623,7 +3641,9 @@ prog.py:4:16: warning: differs from CPython: an int where a float is expected is
 - A probe whose code is not compiled gives none (`Diag.quietly`).
 - `cpython-diff` (certain): an int converted where a float is expected (the argument,
   variable, field, return value, element of a list, dict or tuple literal, or a `float | ...`
-  union), by the checker (`Types.int_as_float`).
+  union), by the checker (`Types.int_as_float`); a constant int expression whose wrapped value
+  is not CPython's, at its outermost operation (`Types.warn_wrapped`, from `Builtins.int_binop`
+  and unary minus: SPEC.md 8.1 item 20).
 - `cpython-may-diff`, by the checker: an `errors` of a codec given when the program runs
   (`Bytes_check.codec_choice`; only "strict" is supported). By `Passes.cpython_diffs`
   after the analyses: a function or method on a
@@ -4267,7 +4287,7 @@ runtime calls on objects (text dunders, `__eq__`/`__hash__`), function values gi
 built-ins, and `Exception` for host functions and methods (what the host reports);
 `--effects` and `.snki` say "may raise" with the classes and no longer "may fault".
 **Part 2:** each built-in's classes, CPython's (`Effects.builtin_raises`, and `runtime_raises` by
-the runtime function's C++ name; an int's overflow is none of them); the methods a dataclass
+the runtime function's C++ name; a conversion to int past 64 bits is none of them); the methods a dataclass
 generates (`__eq__`, `__repr__`, `__hash__`, which have no HIR body) are nodes of the recursion
 test, whose callees are what they run on the fields, and count their depth on a cycle (item
 1: a dataclass nested through its fields raises RecursionError instead of overflowing the stack);
@@ -4284,8 +4304,8 @@ hashed (`hash()`, a dict key, a set or frozenset element, alone or in a tuple) r
 and so does a tuple holding a nan compared by `sorted`, `list.sort`, `min` or `max` (CPython
 tells a nan by its object, which compiled code cannot). `sum()` of floats without a float start is a
 compile error that says `sum(xs, 0.0)` (SPEC.md 4.3 row 6), so its empty case raises nothing. **Part 3:** "fault" is
-out of the compiler: the flag that an operation can fail (one of its raise set's classes, or an
-int's overflow) is `fails` (`mfails`, `bfails`, `expr_fails`, ...), a standard module's
+out of the compiler: the flag that an operation can fail (one of its raise set's classes, or a
+conversion to int past 64 bits) is `fails` (`mfails`, `bfails`, `expr_fails`, ...), a standard module's
 `@cpp(faults=...)` is `@cpp(raises=...)`, and the compiler's comments and the C++ comments it
 writes say "error" (a "jump" in a generator's regions, where the runtime still longjmps); the
 runtime's own names (`snakehead::fault`, `FaultKind`, `cleanup_on_fault`, `refault`) wait for the
@@ -4327,8 +4347,8 @@ build). Transitional, until Q1: that jump skips the destructors of the runtime f
 I1, as the runtime's own faults there already do; Q1 makes those loops test and return. A key
 function given to `list.sort`, `sorted`, `min` or `max` needs no such form: those test after
 each call and return with the exception pending, the list as it was (`sort_keyed_`), as
-`map()` and `filter()` do after their function. (d) of question 4 is not built: every function counts. Transitional: an int's overflow (64 bits until C9) stays a fault that no except clause
-catches, since CPython's int does not overflow: `fault_to_pending` leaves it one, the cleanups
+`map()` and `filter()` do after their function. (d) of question 4 is not built: every function counts. Transitional: a conversion to int past 64 bits (`int(1e300)`, until C9; int arithmetic wraps,
+SPEC.md 3.3) stays a fault that no except clause catches: `fault_to_pending` leaves it one, the cleanups
 run on its way out (a raise or a fault in a finally or `__exit__` there replaces it, as CPython's
 would, with it as the `__context__`), a job's keeps it for `result()`, and it is not in the raise
 sets; a generator's region drops a raise in its cleanup on such a fault's way out; `raise
@@ -4389,7 +4409,7 @@ is narrowed), and OSError's `[Errno n]` text.
   `__exit__` (given the error) and an inner generator's close act on it as on a raise. A try
   with only except clauses gets the record too (an operation's error raised where it was
   suspended in the try was not caught by its clauses before). Only an error that stays a fault
-  (an int's overflow until C9; a `MemoryError` with no object) runs the old cleanup inside
+  (a conversion to int past 64 bits until C9; a `MemoryError` with no object) runs the old cleanup inside
   `region_step` and goes on outward.
 - *A resumed generator gets back the exception it handles.* Each generator keeps `exc_`
   (CPython's `gi_exc_state`); an except clause or a finally with an exception that is code of its
@@ -5585,9 +5605,13 @@ Files as gives them.
 
 ## Integers (planned)
 
-After Snakehead 0.1: in Snakehead 0.1 `int` stays a 64-bit integer and an
-operation whose result does not fit raises `OverflowError` (SPEC.md 3.3, 8.1 item 20); this
-note and its tasks I1, I2, I4 and C9 come after that release.
+After Snakehead 0.1: in Snakehead 0.1 `int` stays a 64-bit integer whose
+arithmetic wraps modulo 2**64, as `i64`'s does, with no OverflowError (SPEC.md 3.3, 8.1 item 20;
+`snakehead::Int`'s `+ - *` are unsigned 64-bit operations, `<<` keeps the low bits, `//` and
+`%` define the most negative int `// -1` as itself and `% -1` as 0; a constant expression folds
+the same way, `Types.fold_int`, with a cpython-diff warning where its value is not CPython's);
+this note and its tasks I1, I2, I4 and C9 come after that release. Below, "today"
+predates that: `Int` then checked for overflow and faulted.
 
 A design note, not a description of what is built: nothing of it is implemented. It is task P2,
 for decision 3 ("Integers") as SPEC.md section 3.3 has it (read at

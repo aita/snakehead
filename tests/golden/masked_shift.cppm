@@ -4,10 +4,10 @@
 // line and signature; a statement carries its Python line only where the C++
 // does not read like the Python.
 //
-// (x << n) & mask with a constant mask that is not negative is not checked for overflow: the
-// mask's bits are below whatever x << n loses, so it is CPython's value for every x. A mask that
-// is negative, or not a constant, leaves the shift checked. Int's % over every combination of signs
-// (the unsigned remainder where neither operand is negative).
+// (x << n) & mask with a constant mask that is not negative is one operation: the mask's bits
+// are below whatever x << n loses (it wraps past 64 bits), so it is CPython's value for every x.
+// A mask that is negative, or not a constant, leaves the shift as it is (it fits here). Int's %
+// over every combination of signs (the unsigned remainder where neither operand is negative).
 module;
 
 #include <cstdint>

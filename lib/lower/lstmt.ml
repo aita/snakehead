@@ -478,12 +478,28 @@ and lfor_range fx sx (s : stmt) v start stop step b =
   let raw = Hashtbl.mem fx.place.raw_loops s.id in
   (* the indexes its counter proves in range were found by An.prove_indices (unchecked_index) *)
   let body = loop_flags lp (lblock fx sx' b) in
-  let pre_a, ca, ka = lexpr_k fx sx start in
+  (* reversed(range(a, z, k)) (Check: start RangeLast (a, z, k), stop a - k, step -k): counted
+     down by its number of values, taken on 64 unsigned bits, so that a range at either end of
+     the 64-bit span runs exactly as CPython's (its exclusive bound a - k would wrap); the stop
+     expression is only the range proofs' (An.counter_bounds) *)
+  let reversed = match start.e with Call (Builtin { bk = RangeLast; _ }, [ a; z; k ], _) -> Some (a, z, k) | _ -> None in
+  let left = match reversed with Some _ -> Some (fresh fx (v.cname_ ^ "_left")) | None -> None in
+  let pre_a, ca, ka =
+    match (reversed, left) with
+    | Some (a, z, k), Some left ->
+      let pre, xs = seq_k fx sx [ (a, "", false); (z, "", false); (k, "", false) ] in
+      let decls, args = List.split (List.map2 (fun (c, kc) suffix ->
+          let t = fresh fx (v.cname_ ^ suffix) in
+          let c = if kc = KInt then c else C.Call (C.Id "snakehead::Int", [ c ]) in
+          (C.s (C.Decl ("snakehead::Int", t, C.Eq c)), C.Id t)) xs [ "_from"; "_to"; "_by" ]) in
+      (pre @ decls @ [ C.s (C.Decl ("std::uint64_t", left, C.Eq (C.Call (C.Id "snakehead::range_count", args)))) ],
+       C.Call (C.Id "snakehead::range_last", args), KInt)
+    | _ -> lexpr_k fx sx start in
   (* the counter is a std::int64_t: a snakehead::Int start gives its value (no implicit conversion back) *)
   let ca = if ka = KInt then C.Call (C.Dot (ca, "value"), []) else ca in
-  let pre_b, cb, kb = lexpr_k fx sx stop in
+  let pre_b, cb, kb = if reversed <> None then ([], C.Id "0", KLit) else lexpr_k fx sx stop in
   let stop_pre, ca, cb =
-    if An.stop_is_stable stop b then ([], ca, cb)
+    if reversed <> None || An.stop_is_stable stop b then ([], ca, cb)
     else begin
       (* in a generator these temporaries become fields *)
       (* the stop is evaluated once, before the loop; so is the start, which Python evaluates first *)
@@ -501,23 +517,31 @@ and lfor_range fx sx (s : stmt) v start stop step b =
   let e = Cppgen.Emit.expr in
   let cmp = if step > 0L then "<" else ">" in
   (* a step other than 1 or -1 could carry the counter past the 64-bit range when
-     the stop is near it: plain `i += step` where the stop is known to be far from
-     it (a constant, a length), a checked step (an overflow error, as for any int)
-     elsewhere *)
+     the stop is near it, where int arithmetic would wrap (SPEC.md 3.3) and the loop go on:
+     plain `i += step` where the stop is known to be far from it (a constant, a length),
+     elsewhere snakehead::range_step, which gives the stop where the step would reach or
+     pass it (CPython's range ends there) *)
   let far =
     match (stop.e, Semantic.Check.const_value stop) with
     | _, Some v -> if step > 0L then Int64.compare v (Int64.sub Int64.max_int step) <= 0 else Int64.compare v (Int64.sub Int64.min_int step) >= 0
-    | Call (Builtin { bk = Len; _ }, _, _), _ -> true
+    (* a length is in [0, 2**62): a counter below it plus a step below 2**62 fits, and a counter
+       above it (> 0) plus a negative step fits too *)
+    | Call (Builtin { bk = Len; _ }, _, _), _ -> Int64.compare step 0L < 0 || Int64.compare step (Int64.shift_left 1L 62) < 0
     | _ -> false
   in
   let incr n =
-    let lit v = C.Id (Int64.to_string v) in
+    let lit v = C.Id (int_literal v) in
     if step = 1L then C.Post ("++", C.Id n)
     else if step = -1L then C.Post ("--", C.Id n)
-    else if far then (if step > 0L then C.Bin ("+=", C.Id n, lit step) else C.Bin ("-=", C.Id n, lit (Int64.neg step)))
-    else C.Bin ("=", C.Id n, C.Call (C.Dot (C.Bin ("+", C.Call (C.Id "snakehead::Int", [ C.Id n ]), lit step), "value"), []))
+    else if far then C.Bin ("+=", C.Id n, lit step)
+    else C.Bin ("=", C.Id n, C.Call (C.Id "snakehead::range_step", [ C.Id n; lit step; cb ]))
   in
-  let head ~ty n = { C.ftype = ty; fvar = n; fstart = ca; fcond = C.Bin (cmp, C.Id n, cb); fstep = incr n } in
+  let head ~ty n =
+    match left with
+    | Some left ->
+      { C.ftype = ty; fvar = n; fstart = ca; fcond = C.Bin ("!=", C.Post ("--", C.Id left), C.Id "0");
+        fstep = C.Bin ("=", C.Id n, C.Call (C.Id "snakehead::range_next", [ C.Id n; C.Id (int_literal step) ])) }
+    | None -> { C.ftype = ty; fvar = n; fstart = ca; fcond = C.Bin (cmp, C.Id n, cb); fstep = incr n } in
   need "cstdint";
   if raw then begin
     let ty = if fx.gen <> None then None else Some "std::int64_t" in   (* a generator's counter is a field *)

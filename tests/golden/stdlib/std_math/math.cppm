@@ -13,8 +13,8 @@
 // its exact sum (Shewchuk's partials, then its rounding correction).
 //
 // The int functions (factorial, gcd, lcm, isqrt, comb, perm) are written here, with CPython's
-// argument checks. Snakehead's ints are 64-bit: a result past that is an OverflowError that no except clause catches, where
-// CPython gives a larger int (COMPILER.md, Standard modules). An int passed where a float is
+// argument checks. Snakehead's ints are 64-bit: a result past that wraps modulo 2**64, as int
+// arithmetic does, where CPython gives a larger int (SPEC.md 8.1 items 11 and 20). An int passed where a float is
 // taken is converted, as CPython converts it. Not yet: prod() and sumprod() (a result whose type
 // depends on the arguments': int or float).
 //
@@ -350,7 +350,7 @@ snakehead::Int lcm(snakehead::tuple_of<snakehead::Int> integers);
 
 namespace math {
 
-// L547: def _bit_length(n: int) -> int:
+// L551: def _bit_length(n: int) -> int:
 // n.bit_length() of an n >= 0.
 snakehead::Int _bit_length(snakehead::Int n);
 
@@ -358,15 +358,15 @@ snakehead::Int _bit_length(snakehead::Int n);
 
 export namespace math {
 
-// L556: def isqrt(n: int, /) -> int:
+// L560: def isqrt(n: int, /) -> int:
 // The integer square root of n: the largest a with a * a <= n.
 snakehead::Int isqrt(snakehead::Int n);
 
-// L573: def comb(n: int, k: int, /) -> int:
+// L577: def comb(n: int, k: int, /) -> int:
 // The number of ways to choose k items of n, without order: n! / (k! * (n - k)!).
 snakehead::Int comb(snakehead::Int n, snakehead::Int k);
 
-// L590: def perm(n: int, k: int | None = None, /) -> int:
+// L617: def perm(n: int, k: int | None = None, /) -> int:
 // The number of ways to choose k items of n, in order: n! / (n - k)! (n! without k).
 snakehead::Int perm(snakehead::Int n, std::variant<snakehead::Int,
                     std::monostate> k = std::variant<snakehead::Int,

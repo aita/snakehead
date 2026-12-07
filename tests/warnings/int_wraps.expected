@@ -1,0 +1,16 @@
+tests/warnings/int_wraps.py:6:18: warning: differs from CPython: this constant does not fit in 64 bits: int arithmetic wraps it to 0, where CPython gives another int [cpython-diff]
+  hint: keep the value within 64 bits, or write the wrapped value itself
+tests/warnings/int_wraps.py:7:16: warning: differs from CPython: this constant does not fit in 64 bits: int arithmetic wraps it to 0, where CPython gives another int [cpython-diff]
+  hint: keep the value within 64 bits, or write the wrapped value itself
+tests/warnings/int_wraps.py:14:11: warning: differs from CPython: this constant does not fit in 64 bits: int arithmetic wraps it to -9223372036854775808, where CPython gives another int [cpython-diff]
+  hint: keep the value within 64 bits, or write the wrapped value itself
+tests/warnings/int_wraps.py:14:20: warning: differs from CPython: this constant does not fit in 64 bits: int arithmetic wraps it to -9223372036854775808, where CPython gives another int [cpython-diff]
+  hint: keep the value within 64 bits, or write the wrapped value itself
+tests/warnings/int_wraps.py:14:33: warning: differs from CPython: this constant does not fit in 64 bits: int arithmetic wraps it to -9223372036854775808, where CPython gives another int [cpython-diff]
+  hint: keep the value within 64 bits, or write the wrapped value itself
+tests/warnings/int_wraps.py:17:10: warning: differs from CPython: this constant does not fit in 64 bits: int arithmetic wraps it to 0, where CPython gives another int [cpython-diff]
+  hint: keep the value within 64 bits, or write the wrapped value itself
+tests/warnings/int_wraps.py:18:15: warning: differs from CPython: this constant does not fit in 64 bits: int arithmetic wraps it to 0, where CPython gives another int [cpython-diff]
+  hint: keep the value within 64 bits, or write the wrapped value itself
+tests/warnings/int_wraps.py:18:27: warning: differs from CPython: this constant does not fit in 64 bits: int arithmetic wraps it to 0, where CPython gives another int [cpython-diff]
+  hint: keep the value within 64 bits, or write the wrapped value itself

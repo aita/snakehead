@@ -26,32 +26,32 @@ file heapq.cppm ../../stdlib/heapq.py
 97 221 def heapify_max[T: Ordered](heap: list[T], /) -> None:
 100 223 n = len(heap)
 103 224 for i in reversed(range(n // 2)):
-106 225 _siftup_max(heap, i)
-116 260 def _siftdown_max[T: Ordered](heap: list[T], startpos: int, pos: int) -> None:
-119 261 newitem = heap[pos]
-120 262 while pos > startpos:
-121 263 parentpos = (pos - 1) >> 1
-122 264 parent = heap[parentpos]
-123 265 if parent < newitem:
-124 266 heap[pos] = parent
-125 267 pos = parentpos
-126 268 continue
-128 269 break
-130 270 heap[pos] = newitem
-134 273 def _siftup_max[T: Ordered](heap: list[T], pos: int) -> None:
-137 274 endpos = len(heap)
-138 275 startpos = pos
-139 276 newitem = heap[pos]
-140 277 childpos = 2 * pos + 1
-141 278 while childpos < endpos:
-142 279 rightpos = childpos + 1
-143 280 if rightpos < endpos and not heap[rightpos] < heap[childpos]:
-144 281 childpos = rightpos
-146 282 heap[pos] = heap[childpos]
-147 283 pos = childpos
-148 284 childpos = 2 * pos + 1
-150 285 heap[pos] = newitem
-151 286 _siftdown_max(heap, startpos, pos)
+109 225 _siftup_max(heap, i)
+119 260 def _siftdown_max[T: Ordered](heap: list[T], startpos: int, pos: int) -> None:
+122 261 newitem = heap[pos]
+123 262 while pos > startpos:
+124 263 parentpos = (pos - 1) >> 1
+125 264 parent = heap[parentpos]
+126 265 if parent < newitem:
+127 266 heap[pos] = parent
+128 267 pos = parentpos
+129 268 continue
+131 269 break
+133 270 heap[pos] = newitem
+137 273 def _siftup_max[T: Ordered](heap: list[T], pos: int) -> None:
+140 274 endpos = len(heap)
+141 275 startpos = pos
+142 276 newitem = heap[pos]
+143 277 childpos = 2 * pos + 1
+144 278 while childpos < endpos:
+145 279 rightpos = childpos + 1
+146 280 if rightpos < endpos and not heap[rightpos] < heap[childpos]:
+147 281 childpos = rightpos
+149 282 heap[pos] = heap[childpos]
+150 283 pos = childpos
+151 284 childpos = 2 * pos + 1
+153 285 heap[pos] = newitem
+154 286 _siftdown_max(heap, startpos, pos)
 file heapq.impl.cpp ../../stdlib/heapq.py
 file std_heapq_max.cppm std_heapq_max.py
 file std_heapq_max.impl.cpp std_heapq_max.py

@@ -94,9 +94,12 @@ template <class T> snakehead::list<T> nsmallest(snakehead::Int n, snakehead::Ite
     snakehead::list<snakehead::Int> h = __snk_comp_84_8;
     // L85: for i in reversed(range(n // 2)):
     //          _merge_siftup(h, i, values, orders, True)
-    snakehead::Int tmp_3 = snakehead::range_last(0, snakehead::floordiv(n, snakehead::Int(2)), 1);
-    SNK_CHECK(85);
-    for (std::int64_t i = tmp_3.value(); i > 0 - 1; i--) {
+    snakehead::Int i_from_1 = snakehead::Int(0);
+    snakehead::Int i_to_1 = snakehead::floordiv(n, snakehead::Int(2));
+    snakehead::Int i_by_1 = snakehead::Int(1);
+    std::uint64_t i_left_1 = snakehead::range_count(i_from_1, i_to_1, i_by_1);
+    for (std::int64_t i = snakehead::range_last(i_from_1, i_to_1,
+                                                i_by_1).value(); i_left_1-- != 0; i = snakehead::range_next(i, -1)) {
         ::heapq::_merge_siftup<T>(h, i, values, orders, true);
         SNK_CHECK(86);
     }
@@ -159,7 +162,7 @@ template <class T> snakehead::list<T> nlargest(snakehead::Int n, snakehead::Iter
     snakehead::list<T> values = items.slice(0, n);
     snakehead::list<snakehead::Int> __snk_comp_112_13;
     for (std::int64_t __snk_v_i_112_13 = 0; __snk_v_i_112_13 < n; __snk_v_i_112_13++) {
-        __snk_comp_112_13.append(-__snk_v_i_112_13);
+        __snk_comp_112_13.append(-snakehead::Int(__snk_v_i_112_13));
     }
     snakehead::list<snakehead::Int> orders = __snk_comp_112_13;
     snakehead::list<snakehead::Int> __snk_comp_113_8;
@@ -169,9 +172,12 @@ template <class T> snakehead::list<T> nlargest(snakehead::Int n, snakehead::Iter
     snakehead::list<snakehead::Int> h = __snk_comp_113_8;
     // L114: for i in reversed(range(n // 2)):
     //           _merge_siftup(h, i, values, orders, False)
-    snakehead::Int tmp_3 = snakehead::range_last(0, snakehead::floordiv(n, snakehead::Int(2)), 1);
-    SNK_CHECK(114);
-    for (std::int64_t i = tmp_3.value(); i > 0 - 1; i--) {
+    snakehead::Int i_from_1 = snakehead::Int(0);
+    snakehead::Int i_to_1 = snakehead::floordiv(n, snakehead::Int(2));
+    snakehead::Int i_by_1 = snakehead::Int(1);
+    std::uint64_t i_left_1 = snakehead::range_count(i_from_1, i_to_1, i_by_1);
+    for (std::int64_t i = snakehead::range_last(i_from_1, i_to_1,
+                                                i_by_1).value(); i_left_1-- != 0; i = snakehead::range_next(i, -1)) {
         ::heapq::_merge_siftup<T>(h, i, values, orders, false);
         SNK_CHECK(115);
     }

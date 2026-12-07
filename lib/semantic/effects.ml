@@ -182,7 +182,7 @@ let fn_raises : (ty * cls list) list ref = ref []
 let value_raises (t : ty) = List.fold_left (fun acc (t', rs) -> if ty_match t t' then union acc rs else acc) [] !fn_raises
 
 (* The classes the runtime's own functions raise, by their C++ name (Hir.builtin_info.bcall), as
-   CPython's do (C1 part 2). An int's overflow is none of them: it stays uncatchable until C9.
+   CPython's do (C1 part 2). Int arithmetic raises none: it wraps (SPEC.md 3.3).
    What runs the program's code (a key function, __eq__) raises what that code does
    (runtime_calls_raises). *)
 let runtime_raises (call : bcpp) =
@@ -202,8 +202,7 @@ let runtime_raises (call : bcpp) =
   | "find" | "count" -> [ value_error; type_error ]
   | "snakehead::truediv_u64_int" -> [ zero_division ]
   | "snakehead::to_int" | "snakehead::round_float" -> [ value_error; overflow ]
-  | "snakehead::round_float_digits" | "snakehead::range_last" -> [ overflow ]
-  | "snakehead::round_int_digits" | "snakehead::abs_int" | "snakehead::list_sum" -> []   (* an int's overflow *)
+  | "snakehead::round_float_digits" -> [ overflow ]
   | "snakehead::ord" | "snakehead::overload_not_none" -> [ type_error ]
   | "snakehead::divmod_float" | "snakehead::divmod_int" -> [ zero_division ]
   | "snakehead::tuple_index" -> [ index_error ]
@@ -247,8 +246,7 @@ let rec builtin_raises (b : builtin) =
     | GenOp _ | JobOp _ | JobSubmit -> []
     | ParseInt | ParseFloat | Chr | PowMod -> [ value_error ]
     | FloatToInt | Round -> [ value_error; overflow ]
-    | RoundDigits TFloat | RangeLast -> [ overflow ]
-    | RoundDigits _ -> []   (* an int's overflow *)
+    | RoundDigits TFloat -> [ overflow ]
     | Ord -> [ type_error ]
     | DivMod _ -> [ zero_division ]
     | DelItem -> [ index_error; key_error; value_error ]   (* a nan key *)
@@ -331,9 +329,9 @@ let rec may_write_dict body =
 let checked (o : expr) (f : field) = checked_read o f.fname
 
 (* What the arithmetic [op] on operands of type [t] raises of itself (x op y, x op= y): a zero
-   divisor, a negative shift count, a float power out of range. An int's overflow is not among
-   them: CPython's int does not overflow, so it stays an error no except clause catches,
-   until arbitrary precision (C9). [b]: the right operand, where a constant tells. *)
+   divisor, a negative shift count, a float power out of range. Int arithmetic never raises
+   OverflowError: it wraps modulo 2**64 (SPEC.md 3.3, 8.1 item 20). [b]: the right operand,
+   where a constant tells. *)
 let arith_raises (op : Syntax.Ast.binop) (t : ty) (b : expr option) =
   let open Exceptions in
   let divisor = match b with Some b when nonzero b -> [] | _ -> [ zero_division ] in
@@ -342,6 +340,7 @@ let arith_raises (op : Syntax.Ast.binop) (t : ty) (b : expr option) =
   | Syntax.Ast.Mult, (TStr | TBytes | TByteArray) -> [ find "MemoryError" ]   (* a repetition past the runtime's size limit *)
   | (Syntax.Ast.Add | Sub | Mult), (TInt | TVar _) -> []
   | (Syntax.Ast.LShift | RShift), TInt -> count
+  | Syntax.Ast.Pow, TInt when (match Option.bind b Types.const_value with Some c -> Int64.compare c 0L >= 0 | None -> false) -> []
   | Syntax.Ast.Pow, (TInt | TVar _) -> [ zero_division; value_error ]
   | Syntax.Ast.Pow, TFloat -> [ overflow; zero_division; value_error ]
   | (Syntax.Ast.Div | FloorDiv | Mod), _ -> divisor
@@ -366,7 +365,7 @@ let keyed_by_float (t : ty) =
 let op_raises (e : expr) =
   let open Exceptions in
   match e.e with
-  | (Neg _ | Arith _) when e.ty = TInt && Types.const_value e <> None -> []   (* -1, 2 * 3: folded, proven to fit *)
+  | (Neg _ | Arith _) when e.ty = TInt && Types.const_value e <> None -> []   (* -1, 2 * 3: folded *)
   | Arith (Syntax.Ast.BitAnd, a, b) when Types.masked_shift e a b <> None ->
     (* (x << n) & mask, unchecked (Types.masked_shift): only a negative count raises *)
     let _, n, _ = Option.get (Types.masked_shift e a b) in
@@ -490,25 +489,25 @@ let rec has_checked_read (e : expr) =
 let rec expr_fails (e : expr) =
   let any = List.exists expr_fails in
   match e.e with
-  | (Neg _ | Arith _) when e.ty = TInt && Types.const_value e <> None -> false   (* -1, 2 * 3: folded, proven to fit *)
+  | (Neg _ | Arith _) when e.ty = TInt && Types.const_value e <> None -> false   (* -1, 2 * 3: folded *)
   | Arith (Syntax.Ast.BitAnd, a, b) when Types.masked_shift e a b <> None ->
     (* (x << n) & mask, unchecked (Types.masked_shift): only a negative count fails *)
     let x, n, _ = Option.get (Types.masked_shift e a b) in
     expr_fails x || expr_fails n || (match Types.const_value n with Some c -> Int64.compare c 0L < 0 | None -> true)
-  | Arith (Syntax.Ast.RShift, a, n) when a.ty = TInt && (match Types.const_value n with Some c -> Int64.compare c 0L >= 0 | None -> false) ->
-    (* x >> 17: never overflows; only a negative count fails *)
-    expr_fails a || expr_fails n
   | Call (c, xs, _) -> callee_fails c || any xs
   | Index _ -> true
-  | Arith ((Syntax.Ast.Add | Sub | Mult | FloorDiv | Mod | Pow | LShift | RShift), a, _) when a.ty = TInt -> true
-  | Arith (_, { ty = TVar _; _ }, _) -> true   (* a constrained type parameter's: as an int, it can overflow *)
-  | Arith ((Syntax.Ast.LShift | RShift), ({ ty = TFixed _; _ } as a), n) ->
-    (* a fixed width wraps; a negative count is a ValueError *)
+  (* int arithmetic wraps (SPEC.md 3.3), as a fixed width does: + - * never fail, a shift only
+     on a negative count (a ValueError), ** with a constant exponent that is not negative never *)
+  | Arith ((Syntax.Ast.Add | Sub | Mult), a, b) when a.ty = TInt || (match a.ty with TVar _ -> true | _ -> false) ->
+    expr_fails a || expr_fails b
+  | Arith ((Syntax.Ast.LShift | RShift), ({ ty = TInt | TFixed _; _ } as a), n) ->
     expr_fails a || expr_fails n || (match Types.const_value n with Some c -> Int64.compare c 0L < 0 | None -> true)
+  | Arith (Syntax.Ast.Pow, ({ ty = TInt; _ } as a), n) when (match Types.const_value n with Some c -> Int64.compare c 0L >= 0 | None -> false) ->
+    expr_fails a || expr_fails n
   | Arith ((Syntax.Ast.Div | Mod | FloorDiv), a, b) -> expr_fails a || not (nonzero b)   (* by zero: an error *)
   | Arith (Syntax.Ast.Pow, _, _) -> true   (* overflow, zero to a negative power *)
   | Arith (Syntax.Ast.Mult, _, _) when (match e.ty with TStr | TBytes | TByteArray -> true | _ -> false) -> true   (* MemoryError *)
-  | Neg x -> x.ty = TInt || expr_fails x
+  | Neg x -> expr_fails x
   | UnionGet ({ e = Field _; _ }, _) -> true   (* a field holding another member again: TypeError *)
   | Widen { ty = TFixed U64; _ } -> true   (* above 2**63 - 1: OverflowError *)
   | Operator (_, _, m, a, b) -> m.mfails || any [ a; b ]

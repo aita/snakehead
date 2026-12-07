@@ -732,7 +732,7 @@ T max_of(T a, T b)
     return a < b ? b : a;
 }
 
-// sum(xs) and sum(xs, start) of ints: overflow faults
+// sum(xs) and sum(xs, start) of ints: wraps modulo 2**64, as + does
 inline Int list_sum(const list<Int>& xs, Int start = 0)
 {
     Int total = start;

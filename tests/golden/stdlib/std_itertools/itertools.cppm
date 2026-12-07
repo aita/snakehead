@@ -2326,7 +2326,10 @@ struct _permutations final : snakehead::Generator<snakehead::tuple_of<T>, snakeh
     snakehead::Int swapped;
     std::int64_t __snk_v_k_412_33 = 0;
     snakehead::list<T> __snk_comp_412_33;
-    snakehead::Int tmp_1;
+    snakehead::Int i_from_1;
+    snakehead::Int i_to_1;
+    snakehead::Int i_by_1;
+    std::uint64_t i_left_1;
 
     _permutations(snakehead::list<T> pool, snakehead::Int r);
 
@@ -2403,12 +2406,12 @@ template <class T> bool _permutations<T>::__snk_step(snakehead::tuple_of<T>& out
             //               yield _as_tuple(*[pool[indices[k]] for k in range(r)])
             //               found = True
             //               break
-            tmp_1 = snakehead::range_last(0, r, 1);
-            if (snakehead::raised()) {
-                state = -1;
-                return snakehead::raised_out(this);
-            }
-            for (i = tmp_1.value(); i > 0 - 1; i--) {
+            i_from_1 = snakehead::Int(0);
+            i_to_1 = r;
+            i_by_1 = snakehead::Int(1);
+            i_left_1 = snakehead::range_count(i_from_1, i_to_1, i_by_1);
+            for (i = snakehead::range_last(i_from_1, i_to_1,
+                                           i_by_1).value(); i_left_1-- != 0; i = snakehead::range_next(i, -1)) {
                 cycles[i] -= 1;
                 if (cycles[i] == 0) {
                     moved = indices[i];
@@ -2488,7 +2491,10 @@ template <class T> void _permutations<T>::trace_fields(snakehead::Tracer& t) con
     snakehead::trace(t, this->swapped);
     snakehead::trace(t, this->__snk_v_k_412_33);
     snakehead::trace(t, this->__snk_comp_412_33);
-    snakehead::trace(t, this->tmp_1);
+    snakehead::trace(t, this->i_from_1);
+    snakehead::trace(t, this->i_to_1);
+    snakehead::trace(t, this->i_by_1);
+    snakehead::trace(t, this->i_left_1);
 }
 
 template <class T> const snakehead::GcType _permutations<T>::gc_type{sizeof(_permutations<T>),
@@ -2529,7 +2535,10 @@ struct _combinations final : snakehead::Generator<snakehead::tuple_of<T>, snakeh
     snakehead::list<T> __snk_comp_443_25;
     snakehead::list<snakehead::Int> __snk_v_i_431_21_seq_1;
     snakehead::iterator_of<snakehead::list<snakehead::Int>> __snk_v_i_431_21_it_1;
-    snakehead::Int tmp_1;
+    snakehead::Int i_from_1;
+    snakehead::Int i_to_1;
+    snakehead::Int i_by_1;
+    std::uint64_t i_left_1;
     snakehead::list<snakehead::Int> __snk_v_i_443_25_seq_1;
     snakehead::iterator_of<snakehead::list<snakehead::Int>> __snk_v_i_443_25_it_1;
 
@@ -2595,12 +2604,12 @@ template <class T> bool _combinations<T>::__snk_step(snakehead::tuple_of<T>& out
             //           if indices[i] != i + n - r:
             //               found = i
             //               break
-            tmp_1 = snakehead::range_last(0, r, 1);
-            if (snakehead::raised()) {
-                state = -1;
-                return snakehead::raised_out(this);
-            }
-            for (i = tmp_1.value(); i > 0 - 1; i--) {
+            i_from_1 = snakehead::Int(0);
+            i_to_1 = r;
+            i_by_1 = snakehead::Int(1);
+            i_left_1 = snakehead::range_count(i_from_1, i_to_1, i_by_1);
+            for (i = snakehead::range_last(i_from_1, i_to_1,
+                                           i_by_1).value(); i_left_1-- != 0; i = snakehead::range_next(i, -1)) {
                 if (indices[i] != i + n - r) {
                     found = i;
                     break;
@@ -2672,7 +2681,10 @@ template <class T> void _combinations<T>::trace_fields(snakehead::Tracer& t) con
     snakehead::trace(t, this->__snk_comp_443_25);
     snakehead::trace(t, this->__snk_v_i_431_21_seq_1);
     snakehead::trace(t, this->__snk_v_i_431_21_it_1);
-    snakehead::trace(t, this->tmp_1);
+    snakehead::trace(t, this->i_from_1);
+    snakehead::trace(t, this->i_to_1);
+    snakehead::trace(t, this->i_by_1);
+    snakehead::trace(t, this->i_left_1);
     snakehead::trace(t, this->__snk_v_i_443_25_seq_1);
     snakehead::trace(t, this->__snk_v_i_443_25_it_1);
 }
@@ -2716,7 +2728,10 @@ struct _combinations_with_replacement final : snakehead::Generator<snakehead::tu
     snakehead::list<T> __snk_comp_470_25;
     snakehead::list<snakehead::Int> __snk_v_i_458_21_seq_1;
     snakehead::iterator_of<snakehead::list<snakehead::Int>> __snk_v_i_458_21_it_1;
-    snakehead::Int tmp_1;
+    snakehead::Int i_from_1;
+    snakehead::Int i_to_1;
+    snakehead::Int i_by_1;
+    std::uint64_t i_left_1;
     snakehead::list<snakehead::Int> __snk_v_i_470_25_seq_1;
     snakehead::iterator_of<snakehead::list<snakehead::Int>> __snk_v_i_470_25_it_1;
 
@@ -2783,12 +2798,12 @@ template <class T> bool _combinations_with_replacement<T>::__snk_step(snakehead:
             //           if indices[i] != n - 1:
             //               found = i
             //               break
-            tmp_1 = snakehead::range_last(0, r, 1);
-            if (snakehead::raised()) {
-                state = -1;
-                return snakehead::raised_out(this);
-            }
-            for (i = tmp_1.value(); i > 0 - 1; i--) {
+            i_from_1 = snakehead::Int(0);
+            i_to_1 = r;
+            i_by_1 = snakehead::Int(1);
+            i_left_1 = snakehead::range_count(i_from_1, i_to_1, i_by_1);
+            for (i = snakehead::range_last(i_from_1, i_to_1,
+                                           i_by_1).value(); i_left_1-- != 0; i = snakehead::range_next(i, -1)) {
                 if (indices[i] != n - 1) {
                     found = i;
                     break;
@@ -2861,7 +2876,10 @@ template <class T> void _combinations_with_replacement<T>::trace_fields(snakehea
     snakehead::trace(t, this->__snk_comp_470_25);
     snakehead::trace(t, this->__snk_v_i_458_21_seq_1);
     snakehead::trace(t, this->__snk_v_i_458_21_it_1);
-    snakehead::trace(t, this->tmp_1);
+    snakehead::trace(t, this->i_from_1);
+    snakehead::trace(t, this->i_to_1);
+    snakehead::trace(t, this->i_by_1);
+    snakehead::trace(t, this->i_left_1);
     snakehead::trace(t, this->__snk_v_i_470_25_seq_1);
     snakehead::trace(t, this->__snk_v_i_470_25_it_1);
 }

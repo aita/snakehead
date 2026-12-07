@@ -210,7 +210,11 @@ and check_unary fs loc op (a : A.expr) =
     no_any a "arithmetic";
     match a.ty with
     | _ when fixed_int_of a <> None -> mk (Neg (unwiden a)) (unwiden a).ty loc   (* wraps *)
-    | TInt | TFloat -> mk (Neg a) a.ty loc
+    | TInt ->
+      let e = mk (Neg a) TInt loc in
+      warn_wrapped e [ a ];   (* -(-2**63) wraps *)
+      e
+    | TFloat -> mk (Neg a) a.ty loc
     | TVar n when (match bound_of n with Some (TConstraints cs) -> List.for_all (fun c -> c = TInt || c = TFloat) cs | _ -> false) ->
       mk (Neg a) a.ty loc   (* a constrained type parameter of int and float *)
     | _ -> error loc "unary - on %s is not supported" (ty_name a.ty))
@@ -2155,8 +2159,8 @@ and builtin_sum fs loc args (kws : A.keyword list) =
     | _, [] -> args
     | _ -> error loc "sum() takes only start=... as a keyword" in
   match List.map (fun a -> as_seq (check_expr fs a)) (match args with a :: rest -> as_list_arg fs a :: rest | [] -> []) with
-  | [ ({ ty = TList TInt; _ } as x) ] -> call_rt (runtime ~fails:true (CFunc "snakehead::list_sum")) TInt loc [ x ]
-  | [ ({ ty = TList TInt; _ } as x); ({ ty = TInt; _ } as s) ] -> call_rt (runtime ~fails:true (CFunc "snakehead::list_sum")) TInt loc [ x; s ]
+  | [ ({ ty = TList TInt; _ } as x) ] -> call_rt (runtime (CFunc "snakehead::list_sum")) TInt loc [ x ]
+  | [ ({ ty = TList TInt; _ } as x); ({ ty = TInt; _ } as s) ] -> call_rt (runtime (CFunc "snakehead::list_sum")) TInt loc [ x; s ]
   | [ ({ ty = TList TFloat; _ } as x); ({ ty = TFloat; _ } as s) ] ->
     call_rt (runtime (CFunc "snakehead::list_fsum")) TFloat loc [ x; s ]
   | [ { ty = TList TFloat; _ } ] | [ { ty = TList TFloat; _ }; _ ] ->

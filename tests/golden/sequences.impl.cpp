@@ -370,8 +370,8 @@ void main()
         __snk_comp_66_91.append(snakehead::truediv(__snk_v_x_66_91, 3));
     }
     double tmp_41 = snakehead::list_fsum(__snk_comp_66_91, 0.0);
-    snakehead::Int tmp_42 = snakehead::list_sum(snakehead::list<snakehead::Int>{1, 2}, 10);
-    snakehead::print(tmp_37, tmp_40, tmp_41, tmp_42);
+    snakehead::print(tmp_37, tmp_40, tmp_41,
+                     snakehead::list_sum(snakehead::list<snakehead::Int>{1, 2}, 10));
     snakehead::print(snakehead::list_fsum(snakehead::list<double>{1e308, 1e308, -1e308}, 0.0),
                      snakehead::list_fsum(snakehead::list<double>{snakehead::fpow(2.0, 53.0), 1.0, 1.0}, 0.0),
                      snakehead::list_fsum(snakehead::list<double>{1.0, snakehead::fpow(2.0, 53.0), 1.0}, 0.0));

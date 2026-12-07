@@ -100,9 +100,12 @@ template <class T> void heapify_max(snakehead::list<T> heap)
     snakehead::Int n = snakehead::len(heap);
     // L224: for i in reversed(range(n // 2)):
     //           _siftup_max(heap, i)
-    snakehead::Int tmp_1 = snakehead::range_last(0, snakehead::floordiv(n, snakehead::Int(2)), 1);
-    SNK_CHECK(224);
-    for (std::int64_t i = tmp_1.value(); i > 0 - 1; i--) {
+    snakehead::Int i_from_1 = snakehead::Int(0);
+    snakehead::Int i_to_1 = snakehead::floordiv(n, snakehead::Int(2));
+    snakehead::Int i_by_1 = snakehead::Int(1);
+    std::uint64_t i_left_1 = snakehead::range_count(i_from_1, i_to_1, i_by_1);
+    for (std::int64_t i = snakehead::range_last(i_from_1, i_to_1,
+                                                i_by_1).value(); i_left_1-- != 0; i = snakehead::range_next(i, -1)) {
         ::heapq::_siftup_max<T>(heap, i);
         SNK_CHECK(225);
     }

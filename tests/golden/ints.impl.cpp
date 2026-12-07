@@ -43,7 +43,7 @@ double mixed(snakehead::Int n)
     SNK_FRAME(double);
     SNK_ENTER();
     double acc = 0.0;
-    for (std::int64_t i = 1; i < n; i = (snakehead::Int(i) + 2).value()) {
+    for (std::int64_t i = 1; i < n; i = snakehead::range_step(i, 2, n)) {
         acc += snakehead::truediv(i,
                                   n) + snakehead::to_float(snakehead::Int(i) * snakehead::Int(STEP));
     }

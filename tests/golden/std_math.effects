@@ -60,10 +60,10 @@ isclose: may raise ValueError; noalloc
 fsum: may raise ValueError, IndexError, OverflowError; may allocate: line 446 allocates a list
 factorial: may raise ValueError; noalloc
 gcd: may raise ZeroDivisionError; noalloc
-lcm: may raise ZeroDivisionError; may allocate: line 543 allocates the tuple of *args
+lcm: may raise ZeroDivisionError; may allocate: line 546 allocates the tuple of *args
 _bit_length: noraise; noalloc
-isqrt: may raise ValueError, OverflowError, ZeroDivisionError; noalloc
-comb: may raise ValueError, ZeroDivisionError; may allocate: line 585 allocates the tuple of *args
+isqrt: may raise ValueError, ZeroDivisionError; noalloc
+comb: may raise ValueError, IndexError, ZeroDivisionError; may allocate: line 590 allocates a list
 perm: may raise ValueError; noalloc
 $init: may raise ValueError; noalloc
 [std_math.py]
@@ -73,7 +73,7 @@ trigonometry: may raise ValueError, OverflowError, IndexError; may allocate: lin
 special: may raise ValueError, OverflowError; may allocate: line 35 calls show, which allocates a str (line 10)
 parts: may raise ValueError, OverflowError; noalloc
 sums: may raise ValueError, IndexError, OverflowError, ZeroDivisionError; may allocate: line 58 allocates a list
-integers: may raise ValueError, ZeroDivisionError, OverflowError; may allocate: line 67 allocates the tuple of *args
+integers: may raise ValueError, ZeroDivisionError, IndexError; may allocate: line 67 allocates the tuple of *args
 arguments: may raise ValueError, IndexError, OverflowError, ZeroDivisionError; may allocate: line 76 allocates a list
 values: may raise ValueError, OverflowError; may allocate: line 93 makes a function value, which allocates
 main: may raise ValueError, OverflowError, ZeroDivisionError, IndexError; may allocate: line 98 calls powers, which calls show, which allocates a str (line 10)

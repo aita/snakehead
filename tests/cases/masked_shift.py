@@ -1,7 +1,7 @@
-"""(x << n) & mask with a constant mask that is not negative is not checked for overflow: the
-mask's bits are below whatever x << n loses, so it is CPython's value for every x. A mask that
-is negative, or not a constant, leaves the shift checked. Int's % over every combination of signs
-(the unsigned remainder where neither operand is negative)."""
+"""(x << n) & mask with a constant mask that is not negative is one operation: the mask's bits
+are below whatever x << n loses (it wraps past 64 bits), so it is CPython's value for every x.
+A mask that is negative, or not a constant, leaves the shift as it is (it fits here). Int's %
+over every combination of signs (the unsigned remainder where neither operand is negative)."""
 from typing import Final
 
 M32: Final = 0xFFFFFFFF
@@ -47,12 +47,12 @@ def main() -> None:
     for x in [0, 1, -1, 12345, -12345, 1 << 40, -(1 << 40), BIG, LOW, BIG - 1, LOW + 1]:
         for n in [0, 1, 5, 13, 31, 32, 33, 62, 63, 64, 70, 200]:
             print(x, n, masked(x, n))
-    # past 64 bits: CPython's value, where x << n alone would be an OverflowError here
+    # past 64 bits: CPython's value, where x << n alone would wrap
     print((BIG << 13) & M32, (LOW << 5) & M32, M32 & (BIG << 62), (BIG << 63) & M63, (-1 << 64) & M63)
     # the operands keep their order, and the mask has none
     log: list[int] = []
     print((calls(log, 3) << calls(log, 4)) & M32, M32 & (calls(log, 5) << calls(log, 6)), log)
-    # a negative mask keeps the high bits: the shift stays checked, and fits here
+    # a negative mask keeps the high bits: the shift is not fused, and fits here
     print((12345 << 13) & -256, -256 & (-12345 << 13), (1 << 62) & LOW)
     # a mask that is not a constant: checked too
     mask = M32

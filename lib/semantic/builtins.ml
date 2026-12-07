@@ -421,7 +421,7 @@ let float_of loc (x : expr) =
 let abs_of loc (x : expr) =
   match x.ty with
   | TFloat -> call_builtin Abs TFloat loc [ x ]
-  | TInt -> call_rt (runtime ~fails:true (CFunc "snakehead::abs_int")) TInt loc [ x ]
+  | TInt -> call_rt (runtime (CFunc "snakehead::abs_int")) TInt loc [ x ]   (* abs(-2**63) wraps *)
   | _ -> error loc "abs() of %s is not supported yet" (ty_name x.ty)
 
 (* str(x): through an Enum's own __str__, otherwise as str_of *)
@@ -523,8 +523,14 @@ include Exceptions
 (* -- operators ---------------------------------------------------------------------- *)
 
 (* a op b of ints: an int (a float for /, and for ** of a negative constant exponent);
-   constant operands are checked as CPython would raise for them. *)
-let int_binop loc op (a : expr) (b : expr) =
+   constant operands are checked as CPython would raise for them, and a constant result that
+   wraps (it does not fit in 64 bits) is a cpython-diff warning. *)
+let rec int_binop loc op (a : expr) (b : expr) =
+  let e = int_binop_ loc op a b in
+  if e.ty = TInt then warn_wrapped e [ a; b ];
+  e
+
+and int_binop_ loc op (a : expr) (b : expr) =
   match op with
   | A.Add | A.Sub | A.Mult ->
     (match (const_int a, const_int b) with Some x, Some y -> ignore (fold_int loc op x y) | _ -> ());

@@ -64,9 +64,9 @@ let info_of (bk : bkind) (ret : ty) : info =
     fact ~fails:true ~allocates:"resumes a generator, which may do anything" ~level:Heap (CFunc name)
   | Round -> fact ~fails:true (CFunc "snakehead::round_float")   (* nan, an infinity, beyond 64 bits *)
   | RoundDigits TFloat -> fact ~fails:true (CFunc "snakehead::round_float_digits")   (* beyond double *)
-  | RoundDigits _ -> fact ~fails:true (CFunc "snakehead::round_int_digits")   (* beyond 64 bits *)
+  | RoundDigits _ -> fact (CFunc "snakehead::round_int_digits")   (* wraps beyond 64 bits *)
   | DivMod TFloat -> fact ~fails:true (CFunc "snakehead::divmod_float")   (* by zero *)
-  | DivMod _ -> fact ~fails:true (CFunc "snakehead::divmod_int")   (* by zero, overflow *)
+  | DivMod _ -> fact ~fails:true (CFunc "snakehead::divmod_int")   (* by zero *)
   | PowMod -> fact ~fails:true (CFunc "snakehead::pow_mod")   (* mod 0, no inverse *)
   | Hash t ->
     (* a float's nan fails: CPython hashes the object's identity *)
@@ -88,7 +88,7 @@ let info_of (bk : bkind) (ret : ty) : info =
       | "enumerate" -> "snakehead::enumerate_iter" | _ -> "snakehead::filter_true" in
     fact ~allocates:"allocates an iterator" (CFunc name)
   | FrozenSetOf -> fact ~fails:true ~allocates:"allocates a frozenset" (CFunc "snakehead::frozenset_of")   (* a nan element *)
-  | RangeLast -> fact ~fails:true (CFunc "snakehead::range_last")   (* beyond 64 bits *)
+  | RangeLast -> fact (CFunc "snakehead::range_last")
   (* the box is a value: storing a number or an object pointer in it allocates nothing (the
      escape analysis follows the object through it, Escape.flows) *)
   | AnyBox | AnyIs _ -> fact ~escape:ArgsPrinted CForm

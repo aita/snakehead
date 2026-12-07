@@ -412,7 +412,7 @@ SNAKEHEAD_INLINE Int to_int(double f)
 // abs(x) for a float
 inline double abs(double x) { return std::fabs(x); }
 
-// abs(x) for an int: an OverflowError fault for the one value whose negation does not fit
+// abs(x) for an int: the most negative int, whose negation does not fit, wraps to itself
 SNAKEHEAD_INLINE Int abs_int(Int x) { return x.value() < 0 ? -x : x; }
 
 }  // namespace snakehead

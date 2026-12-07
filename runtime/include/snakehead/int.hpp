@@ -15,10 +15,10 @@ SNAKEHEAD_EXPORT namespace snakehead {
 
 // -- snakehead::Int: Python's int ------------------------------------------------------------
 //
-// 64 bits; every operation that can overflow is checked and faults (the
-// specification, section 3.3). Where the compiler proves a value's range it
-// writes std::int64_t instead, and no check is made. There is no implicit
-// conversion back to std::int64_t, so no unchecked arithmetic happens by accident.
+// 64 bits, and its arithmetic wraps modulo 2**64 as i64's does: nothing raises OverflowError
+// (the specification, section 3.3 and 8.1 item 20). Where the compiler
+// proves a value's range it writes std::int64_t instead. There is no implicit conversion back
+// to std::int64_t, so no signed C++ arithmetic, whose overflow is undefined, happens by accident.
 
 namespace detail {
 // A C++ integer an Int is compared with as an integer (a literal, a std::int64_t range()
@@ -42,32 +42,17 @@ public:
     inline constexpr Int(int v) : v_(v) {}
     inline constexpr std::int64_t value() const { return v_; }
 
-    friend SNAKEHEAD_INLINE Int operator+(Int a, Int b)
-    {
-        std::int64_t r;
-        if (add_overflows(a.v_, b.v_, r)) [[unlikely]]
-            fault_overflow();
-        return r;
-    }
-    friend SNAKEHEAD_INLINE Int operator-(Int a, Int b)
-    {
-        std::int64_t r;
-        if (sub_overflows(a.v_, b.v_, r)) [[unlikely]]
-            fault_overflow();
-        return r;
-    }
-    friend SNAKEHEAD_INLINE Int operator*(Int a, Int b)
-    {
-        std::int64_t r;
-        if (mul_overflows(a.v_, b.v_, r)) [[unlikely]]
-            fault_overflow();
-        return r;
-    }
+    // + - * wrap modulo 2**64, as i64 does (specification 3.3): computed on
+    // 64 unsigned bits and converted back, which keeps the low bits (C++20), so no signed
+    // overflow (undefined in C++) is ever evaluated.
+    friend SNAKEHEAD_INLINE constexpr Int operator+(Int a, Int b) { return wrap(bits(a.v_) + bits(b.v_)); }
+    friend SNAKEHEAD_INLINE constexpr Int operator-(Int a, Int b) { return wrap(bits(a.v_) - bits(b.v_)); }
+    friend SNAKEHEAD_INLINE constexpr Int operator*(Int a, Int b) { return wrap(bits(a.v_) * bits(b.v_)); }
     // n * 0: the literal 0 is also a null pointer constant, which converts to a str (s * n) or a
     // list handle (xs * n) as well as to an Int; an exact match for an int ends the ambiguity.
     friend SNAKEHEAD_INLINE Int operator*(Int a, int b) { return a * Int(b); }
     friend SNAKEHEAD_INLINE Int operator*(int a, Int b) { return Int(a) * b; }
-    friend SNAKEHEAD_INLINE Int operator-(Int a) { return Int(0) - a; }
+    friend SNAKEHEAD_INLINE constexpr Int operator-(Int a) { return Int(0) - a; }
     // Python's %: the sign of the divisor.
     friend SNAKEHEAD_INLINE Int operator%(Int a, Int b)
     {
@@ -148,41 +133,13 @@ public:
     friend constexpr bool operator>=(T a, Int b) { return b <= a; }
 
 private:
-    // Each computes the wrapped result into r and returns whether it overflowed;
-    // without the builtins (MSVC) the flag comes from the signs, after r is set.
-    static SNAKEHEAD_INLINE bool add_overflows(std::int64_t a, std::int64_t b, std::int64_t& r)
-    {
-#if defined(__clang__) || defined(__GNUC__)
-        return __builtin_add_overflow(a, b, &r);
-#else
-        r = static_cast<std::int64_t>(static_cast<std::uint64_t>(a) + static_cast<std::uint64_t>(b));
-        return ((a ^ r) & (b ^ r)) < 0;
-#endif
-    }
-    static SNAKEHEAD_INLINE bool sub_overflows(std::int64_t a, std::int64_t b, std::int64_t& r)
-    {
-#if defined(__clang__) || defined(__GNUC__)
-        return __builtin_sub_overflow(a, b, &r);
-#else
-        r = static_cast<std::int64_t>(static_cast<std::uint64_t>(a) - static_cast<std::uint64_t>(b));
-        return ((a ^ b) & (a ^ r)) < 0;
-#endif
-    }
-    static SNAKEHEAD_INLINE bool mul_overflows(std::int64_t a, std::int64_t b, std::int64_t& r)
-    {
-#if defined(__clang__) || defined(__GNUC__)
-        return __builtin_mul_overflow(a, b, &r);
-#else
-        std::int64_t hi;
-        r = _mul128(a, b, &hi);
-        return hi != (r >> 63);
-#endif
-    }
+    static SNAKEHEAD_INLINE constexpr std::uint64_t bits(std::int64_t v) { return static_cast<std::uint64_t>(v); }
+    static SNAKEHEAD_INLINE constexpr std::int64_t wrap(std::uint64_t v) { return static_cast<std::int64_t>(v); }
 
     std::int64_t v_ = 0;
 };
 
-// a // b (no C++ operator spells it).
+// a // b (no C++ operator spells it); the most negative int // -1 wraps to itself.
 SNAKEHEAD_INLINE Int floordiv(Int a, Int b)
 {
     if (b.value() == 0) [[unlikely]]
@@ -194,8 +151,8 @@ SNAKEHEAD_INLINE Int floordiv(Int a, Int b)
 }
 
 // a ** n for a constant n >= 0 (the only int power the compiler allows: CPython's result
-// is a float for a negative n). Squares only while a higher bit needs them, so an overflow
-// of a square means the result overflows too.
+// is a float for a negative n), wrapped modulo 2**64 as every product is. Squares only while
+// a higher bit needs them.
 SNAKEHEAD_INLINE Int ipow(Int a, std::int64_t n)
 {
     Int r = 1;
@@ -211,7 +168,7 @@ SNAKEHEAD_INLINE Int ipow(Int a, std::int64_t n)
 
 // a ** n for an exponent known only when it runs. A negative n gives a float in CPython,
 // which an int expression cannot hold: a ValueError fault (0 ** -n is CPython's own
-// ZeroDivisionError). Overflow faults as ipow's does.
+// ZeroDivisionError). It wraps as ipow's does.
 SNAKEHEAD_INLINE Int ipow(Int a, Int n)
 {
     if (n.value() < 0) [[unlikely]] {
@@ -247,31 +204,23 @@ SNAKEHEAD_INLINE void check_step(Int step)
         fault(FaultKind::ValueError, "slice step cannot be zero");
 }
 
-// a << n and a >> n: a negative count is a ValueError, as CPython raises; << beyond 64
-// bits overflows; >> by 63 or more leaves the sign.
+// a << n and a >> n: a negative count is a ValueError, as CPython raises (not an overflow);
+// << keeps the low 64 bits, so a count of 64 or more leaves none; >> by 63 or more leaves the
+// sign.
 SNAKEHEAD_INLINE Int lshift(Int a, Int n)
 {
     if (n.value() < 0) [[unlikely]]
         fault(FaultKind::ValueError, "negative shift count");
-    if (n.value() >= 64) [[unlikely]] {
-        if (a.value() == 0)
-            return 0;
-        fault_overflow();
-    }
-    // (-1 << 63 is INT64_MIN, which shifts back to -1: it fits, as CPython's value does)
-    // zero shifts to zero, which shifts back to it: one test for every a (with a constant
-    // count, a comparison of a with two constants)
-    const auto r = static_cast<std::int64_t>(static_cast<std::uint64_t>(a.value()) << n.value());
-    if ((r >> n.value()) != a.value()) [[unlikely]]
-        fault_overflow();
-    return r;
+    if (n.value() >= 64) [[unlikely]]
+        return 0;
+    return static_cast<std::int64_t>(static_cast<std::uint64_t>(a.value()) << n.value());
 }
 
 // (a << n) & mask where the mask is not negative (the compiler writes it for a constant mask:
 // `(x << 13) & 0xFFFFFFFF`, how Python code keeps a shift to 32 bits). The mask's bits are
 // among the low 63, and those of a << n are the same whether or not the whole of it fits 64
-// bits, so this is CPython's value for every a and nothing overflows; a count of 63 or more
-// leaves none of them set.
+// bits, so this is CPython's value for every a (where the wrapped lshift would differ from
+// CPython's unbounded one, the mask hides it); a count of 63 or more leaves none of them set.
 SNAKEHEAD_INLINE Int lshift_masked(Int a, Int n, std::int64_t mask)
 {
     if (n.value() < 0) [[unlikely]]

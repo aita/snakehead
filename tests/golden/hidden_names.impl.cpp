@@ -335,9 +335,12 @@ void reversed_start(snakehead::Int a, snakehead::Int n)
     snakehead::Int __snk_start60_22 = a + 1;
     // L60: for i in reversed(range(a + 1, n)):
     //          out.append(i)
-    snakehead::Int tmp_1 = snakehead::range_last(__snk_start60_22, n, 1);
-    SNK_CHECK(60);
-    for (std::int64_t i = tmp_1.value(); i > __snk_start60_22 - 1; i--) {
+    snakehead::Int i_from_1 = __snk_start60_22;
+    snakehead::Int i_to_1 = n;
+    snakehead::Int i_by_1 = snakehead::Int(1);
+    std::uint64_t i_left_1 = snakehead::range_count(i_from_1, i_to_1, i_by_1);
+    for (std::int64_t i = snakehead::range_last(i_from_1, i_to_1,
+                                                i_by_1).value(); i_left_1-- != 0; i = snakehead::range_next(i, -1)) {
         out_.append(i);
     }
     snakehead::print(out_, _start60_22);

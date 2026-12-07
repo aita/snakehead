@@ -3,8 +3,8 @@ heappush_max: may raise IndexError; may allocate: line 188 appends to a list, wh
 heappop_max: may raise IndexError, KeyError, ValueError; noalloc
 heapreplace_max: may raise IndexError; noalloc
 heappushpop_max: may raise IndexError; noalloc
-heapify_max: may raise OverflowError, IndexError; noalloc
+heapify_max: may raise IndexError; noalloc
 _siftdown_max: may raise IndexError; noalloc
 _siftup_max: may raise IndexError; noalloc
 [std_heapq_max.py]
-main: may raise OverflowError, IndexError, KeyError, ValueError; may allocate: line 9 allocates a list
+main: may raise IndexError, KeyError, ValueError; may allocate: line 9 allocates a list

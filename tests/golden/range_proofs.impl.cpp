@@ -95,23 +95,32 @@ snakehead::Int reversed_ranges(snakehead::list<snakehead::Int> xs)
     snakehead::Int n = snakehead::len(xs);
     // L54: for i in reversed(range(n)):
     //          total = total * 10 + xs[i]
-    snakehead::Int tmp_1 = snakehead::range_last(0, n, 1);
-    SNK_CHECK(54);
-    for (std::int64_t i = tmp_1.value(); i > 0 - 1; i--) {
+    snakehead::Int i_from_1 = snakehead::Int(0);
+    snakehead::Int i_to_1 = n;
+    snakehead::Int i_by_1 = snakehead::Int(1);
+    std::uint64_t i_left_1 = snakehead::range_count(i_from_1, i_to_1, i_by_1);
+    for (std::int64_t i = snakehead::range_last(i_from_1, i_to_1,
+                                                i_by_1).value(); i_left_1-- != 0; i = snakehead::range_next(i, -1)) {
         total = total * 10 + xs.unchecked(i);
     }
     // L56: for k in reversed(range(1, n)):
     //          total = total * 10 + xs[k - 1]
-    snakehead::Int tmp_2 = snakehead::range_last(1, n, 1);
-    SNK_CHECK(56);
-    for (std::int64_t k = tmp_2.value(); k > 1 - 1; k--) {
+    snakehead::Int k_from_1 = snakehead::Int(1);
+    snakehead::Int k_to_1 = n;
+    snakehead::Int k_by_1 = snakehead::Int(1);
+    std::uint64_t k_left_1 = snakehead::range_count(k_from_1, k_to_1, k_by_1);
+    for (std::int64_t k = snakehead::range_last(k_from_1, k_to_1,
+                                                k_by_1).value(); k_left_1-- != 0; k = snakehead::range_next(k, -1)) {
         total = total * 10 + xs.unchecked((snakehead::Int(k) - 1).value());
     }
     // L58: for m in reversed(range(len(xs) - 1)):
     //          total = total * 10 + xs[m + 1]
-    snakehead::Int tmp_3 = snakehead::range_last(0, snakehead::len(xs) - 1, 1);
-    SNK_CHECK(58);
-    for (std::int64_t m = tmp_3.value(); m > 0 - 1; m--) {
+    snakehead::Int m_from_1 = snakehead::Int(0);
+    snakehead::Int m_to_1 = snakehead::len(xs) - 1;
+    snakehead::Int m_by_1 = snakehead::Int(1);
+    std::uint64_t m_left_1 = snakehead::range_count(m_from_1, m_to_1, m_by_1);
+    for (std::int64_t m = snakehead::range_last(m_from_1, m_to_1,
+                                                m_by_1).value(); m_left_1-- != 0; m = snakehead::range_next(m, -1)) {
         total = total * 10 + xs.unchecked((snakehead::Int(m) + 1).value());
     }
     return total;

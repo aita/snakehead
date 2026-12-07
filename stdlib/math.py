@@ -8,8 +8,8 @@ too large, as mathmodule.c raises them. hypot() and dist() are CPython's vector_
 its exact sum (Shewchuk's partials, then its rounding correction).
 
 The int functions (factorial, gcd, lcm, isqrt, comb, perm) are written here, with CPython's
-argument checks. Snakehead's ints are 64-bit: a result past that is an OverflowError that no except clause catches, where
-CPython gives a larger int (COMPILER.md, Standard modules). An int passed where a float is
+argument checks. Snakehead's ints are 64-bit: a result past that wraps modulo 2**64, as int
+arithmetic does, where CPython gives a larger int (SPEC.md 8.1 items 11 and 20). An int passed where a float is
 taken is converted, as CPython converts it. Not yet: prod() and sumprod() (a result whose type
 depends on the arguments': int or float).
 
@@ -524,7 +524,7 @@ def factorial(n: int, /) -> int:
 def gcd(*integers: int) -> int:
     """The greatest common divisor of the integers (0 for none, or all zero)."""
     # Euclid's steps on the signed values (Python's % keeps them in range), abs() at the end
-    # only: abs(-2**63) passes 64 bits, gcd(-2**63, 6) does not
+    # only: abs(-2**63) passes 64 bits (it wraps), gcd(-2**63, 6) does not
     g = 0
     for a in integers:
         while a != 0:
@@ -534,13 +534,17 @@ def gcd(*integers: int) -> int:
 
 def lcm(*integers: int) -> int:
     """The least common multiple of the integers (1 for none, 0 if one is zero)."""
-    # a zero anywhere gives 0 before any abs(): lcm(-2**63, 0) is 0, not an overflow
+    # a zero anywhere gives 0 before any abs(): lcm(-2**63, 0) is 0, not a wrapped value
     for a in integers:
         if a == 0:
             return 0
+    # |r| // g * |a|: the division first, on a value that has not wrapped, then the signs, then
+    # the product, which wraps modulo 2**64 as CPython's value would (SPEC.md 8.1 item 11); past
+    # 64 bits a further argument divides a wrapped value, and only two arguments are exact
     r = 1
     for a in integers:
-        r = abs(r // gcd(r, a) * a)
+        q = r // gcd(r, a)
+        r = (-q if q < 0 else q) * abs(a)
     return r
 
 
@@ -579,11 +583,34 @@ def comb(n: int, k: int, /) -> int:
     if k > n:
         return 0
     k = min(k, n - k)
+    # (n - k + 1) * ... * n / k!, with no division of a product: each prime p <= k is taken
+    # out of the factors as often as k! holds it (Legendre's formula), then the factors are
+    # multiplied, so that a result past 64 bits is CPython's value wrapped modulo 2**64
+    # (SPEC.md 8.1 item 11)
+    factors = [n - k + j for j in range(1, k + 1)]
+    composite = [False] * (k + 1)
+    first = n - k + 1
+    for p in range(2, k + 1):
+        if composite[p]:
+            continue
+        m = 2 * p
+        while m <= k:
+            composite[m] = True
+            m += p
+        e = 0
+        q = k
+        while q > 0:
+            q //= p
+            e += q
+        j = (p - first % p) % p   # the first factor p divides; then every p-th
+        while e > 0:
+            while e > 0 and factors[j] % p == 0:
+                factors[j] //= p
+                e -= 1
+            j += p
     r = 1
-    for i in range(1, k + 1):
-        # r * (n - k + i) // i, each step comb(n - k + i, i): no larger than the result
-        g = gcd(r, i)
-        r = (r // g) * ((n - k + i) // (i // g))
+    for f in factors:
+        r *= f
     return r
 
 

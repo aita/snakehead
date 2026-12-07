@@ -79,14 +79,12 @@ double round_digits(double x, std::int64_t n)
     return std::copysign(value, x);
 }
 
-bool round_int_digits(std::int64_t v, std::int64_t n, std::int64_t& out)
+std::int64_t round_int_digits(std::int64_t v, std::int64_t n)
 {
-    out = v;
     if (n >= 0)
-        return true;
-    out = 0;
+        return v;
     if (n < -19)   // 10 ** 20 / 2 is beyond any int64: the nearest multiple is 0
-        return true;
+        return 0;
     std::uint64_t p = 1;
     for (std::int64_t i = 0; i < -n; ++i)
         p *= 10;   // at most 10 ** 19, which fits in 64 unsigned bits
@@ -96,13 +94,9 @@ bool round_int_digits(std::int64_t v, std::int64_t n, std::int64_t& out)
     const std::uint64_t rest = m % p;
     if (rest > p - rest || (rest == p - rest && (q & 1) != 0))
         q += 1;
-    // q * p back in the signed range
-    const std::uint64_t limit = negative ? 9223372036854775808ULL : 9223372036854775807ULL;
-    if (q != 0 && q > limit / p)
-        return false;
+    // q * p modulo 2**64, its sign put back: the wrapped value of the exact result
     const std::uint64_t mag = q * p;
-    out = negative ? static_cast<std::int64_t>(0 - mag) : static_cast<std::int64_t>(mag);
-    return true;
+    return negative ? static_cast<std::int64_t>(0 - mag) : static_cast<std::int64_t>(mag);
 }
 
 }  // namespace detail
