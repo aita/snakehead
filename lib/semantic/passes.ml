@@ -156,7 +156,8 @@ let cpython_diffs (p : program) =
         "%s is on a cycle of calls (direct, through a function value or a method's dispatch): the depth at which RecursionError is raised differs from CPython's"
         (if name = "lambda" then "this lambda" else name)
     end;
-    if generator && yield_in_cleanup fast.body then
+    (* a @contextmanager function's generator: its __exit__ finishes or closes it (Syntax.Ctxmgr) *)
+    if generator && yield_in_cleanup fast.body && not (Syntax.Ctxmgr.is_generated loc) then
       (* 8.1 item 1 *)
       may loc ~hint:"close it (g.close()) or run it to its end where it is dropped; a for loop left early closes it"
         "generator %s yields inside try/finally or with: dropped unfinished, it is not closed when CPython would close it" name;

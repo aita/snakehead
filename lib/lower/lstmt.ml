@@ -634,7 +634,10 @@ and lguard fx sx (s : stmt) =
       (C.s ~src:s.id (C.TryGuard (body, excepts, otherwise, (if f = [] then None else Some (body_of f)))), [])
     | With (m, v, enter, exit_, b) ->
       let pre, cm = lexpr fx sx m in
-      let t = cty enter.msig.ret in
+      (* a generic class's __enter__ returns its type parameter: the manager's type argument *)
+      let t = match m.ty with
+        | TClass c -> cty (Semantic.Types.member_ty c enter.msig.ret)
+        | _ -> cty enter.msig.ret in
       let name, into_global = match v with
         | Some v when v.vglobal <> None ->
           (* a module variable: the guard's parameter is stored into it first *)

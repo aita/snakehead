@@ -475,6 +475,9 @@ and load ?(again = false) st (u : unit_) =
       Hashtbl.replace st.provisional u.pyname ();
       let ast = Syntax.Suspend.module_ (Syntax.Parse.module_ (Syntax.Parse.read_file u.path)) in
       let ast = { A.body = strip_future ast.body } in
+      (* @contextmanager and nullcontext() (Syntax.Ctxmgr), before the imports are resolved:
+         the rewrite imports what it uses *)
+      let ast = Syntax.Ctxmgr.module_ ast in
       (* the modules of snakehead.ffi it imports (Ffi): the checker sees their lib as a module of
          host functions *)
       Ffi.scan ~cname:u.cname ast.body;

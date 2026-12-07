@@ -1,0 +1,24 @@
+snakehead-interface 1
+module contextlib (../../stdlib/contextlib.py)
+imports 
+class _SupportsClose: heap
+  def close() -> None: virtual; realtime; overridden in contextlib_suppress.Resource
+class closing: heap
+  field thing: _SupportsClose
+  def __init__(thing: _SupportsClose) -> None: realtime; escapes thing
+  def __enter__() -> _SupportsClose: realtime
+  def __exit__(typ: type[BaseException] | None, value: BaseException | None, traceback: TracebackType | None) -> None: may raise RecursionError; realtime
+class nullcontext: heap
+  field enter_result: T
+  def __init__(enter_result: T) -> None: realtime; escapes enter_result
+  def __enter__() -> T: realtime
+  def __exit__(typ: type[BaseException] | None, value: BaseException | None, traceback: TracebackType | None) -> None: realtime
+class _NullContext: heap
+  def __enter__() -> None: realtime
+  def __exit__(typ: type[BaseException] | None, value: BaseException | None, traceback: TracebackType | None) -> None: realtime
+class suppress: heap
+  field _exceptions: tuple[type[BaseException], ...]
+  def __init__(exceptions: tuple[type[BaseException], ...]) -> None: realtime; escapes exceptions
+  def __enter__() -> None: realtime
+  def __exit__(exctype: type[BaseException] | None, excinst: BaseException | None, exctb: TracebackType | None) -> bool: realtime; escapes exctype
+cpp-interface 380902f0f73687ddb28f0271a980c721

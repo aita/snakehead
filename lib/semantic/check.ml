@@ -586,6 +586,10 @@ and check_name fs loc n =
       | Some (GFunc f) when f.generator = None && f.extern = None ->
         plain_params loc n f.fsig.params;
         mk (FuncRef f) (TFunc (List.map (fun p -> p.pty) f.fsig.params, f.fsig.ret)) loc   (* a function value *)
+      | Some (GClass c) when c.tparams = [] && subclass c Exceptions.base_exc ->
+        (* an exception class as a value, a type[BaseException] (suppress(KeyError)): its type
+           object, as type(e) gives it *)
+        mk (TypeRef (TClass c)) (TType (TClass c)) loc
       | Some (GClass _) | Some (GFunc _) -> error loc "%s can only be called here" n
       | Some (GModule _) -> error loc "module %s can only be used as module.name" n
       | Some (GTyping _) -> error loc "%s is a typing name" n
@@ -1900,7 +1904,32 @@ and builtin_issubclass fs loc args kws =
       | Some (GClass c) -> c
       | _ -> error a.loc "issubclass() takes class names here (a class is not a value in compiled code)")
     | _ -> error a.loc "issubclass() takes class names here (a class is not a value in compiled code)" in
+  (* an exception class held in a value (a type[BaseException], C7): the runtime compares
+     the type objects; a class name beside it is its type object *)
+  let is_name (a : A.expr) = match a.desc with
+    | A.Name n -> lookup_local fs n = None && (match global_of fs n with Some (GClass _) -> true | _ -> false)
+    | _ -> false in
+  let exc_type_value (a : A.expr) =
+    let x = check_expr fs a in
+    (match x.ty with
+     | TExcType -> ()
+     | TType (TClass c) when subclass c Exceptions.base_exc -> ()
+     | t -> error a.loc "issubclass() takes class names, or a type[BaseException] value (not %s)" (ty_name t));
+    x in
+  let subtype c b = call_rt (runtime (CFunc "snakehead::is_subtype")) TBool loc [ c; b ] in
   match args with
+  | [ c; { desc = A.Tuple bases; _ } ] when not (is_name c) || not (List.for_all is_name bases) ->
+    if bases = [] then (ignore (exc_type_value c); mk (Bool false) TBool loc)
+    else begin
+      (* CPython's issubclass(c, (A, B)) is issubclass(c, A) or issubclass(c, B) *)
+      let cx = exc_type_value c in
+      if List.length bases > 1 && not (plain_read cx) then
+        error c.loc "issubclass() of this value and a tuple is not supported yet: store it in a local first";
+      mk (Or (List.map (fun b -> subtype cx (exc_type_value b)) bases)) TBool loc
+    end
+  | [ c; ({ desc = A.Name _ | A.Attribute _ | A.Subscript _ | A.Call _; _ } as b) ] when not (is_name c) || not (is_name b) ->
+    let cx = exc_type_value c in
+    subtype cx (exc_type_value b)
   | [ c; { desc = A.Tuple bases; _ } ] ->
     let c = cls_of c in
     mk (Bool (List.exists (fun b -> subclass c (cls_of b)) bases)) TBool loc
@@ -5373,6 +5402,8 @@ and check_with fs loc (items : A.withitem list) (body : A.stmt list) =
           let var =
             match it.optional_vars with
             | None -> None
+            | Some { desc = A.Name n; loc } when member_ty c enter.msig.ret = TNone ->
+              error loc "%s's __enter__ gives None: binding it to %s is not supported (a local of type None; drop `as %s`)" c.cname n n
             | Some { desc = A.Name n; loc } -> Some (declare_var fs loc n (member_ty c enter.msig.ret))
             | Some { loc; _ } -> error loc "only a name is supported after `as`"
           in

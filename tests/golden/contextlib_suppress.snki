@@ -1,0 +1,21 @@
+snakehead-interface 1
+module contextlib_suppress (contextlib_suppress.py)
+imports contextlib
+class AppError(Exception): heap
+class DiskError(AppError): heap
+class Resource: heap
+  field name: str
+  field closed: bool
+  def __init__(name: str) -> None: may raise RecursionError; realtime; escapes name
+  def close() -> None: may raise RecursionError; realtime
+class Only: heap
+  field kind: type[BaseException]
+  field other: type[BaseException]
+  def __init__(kind: type[BaseException], other: type[BaseException]) -> None: may raise RecursionError; realtime; escapes kind, other
+  def __enter__() -> Only: may raise RecursionError; realtime; escapes self
+  def __exit__(exc_type: type[BaseException] | None, exc: BaseException | None, tb: TracebackType | None) -> bool: may raise RecursionError; not realtime; escapes exc_type
+def lookups() -> Generator[int, None, None]: generator; may raise IndexError, RecursionError; not realtime
+def main() -> None: may raise KeyError, IndexError, DiskError, ValueError, ZeroDivisionError, SystemExit, RecursionError; not realtime
+def $init() -> None: may raise KeyError, IndexError, DiskError, ValueError, ZeroDivisionError, SystemExit, RecursionError; not realtime
+def $start() -> None: may raise KeyError, IndexError, DiskError, ValueError, ZeroDivisionError, SystemExit, RecursionError; not realtime
+cpp-interface 3d4d26e65eab2c263bad87cf325bf353

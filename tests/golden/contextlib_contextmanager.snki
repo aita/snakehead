@@ -1,0 +1,46 @@
+snakehead-interface 1
+module contextlib_contextmanager (contextlib_contextmanager.py)
+imports contextlib
+def _contextmanager_tag_2(name: str) -> Generator[str, None, None]: generator; may raise RecursionError; not realtime; escapes name
+def tag(name: str) -> _GeneratorContextManager[str]: may raise RecursionError; not realtime; escapes name
+def _contextmanager_swallow(kinds: tuple[str, ...]) -> Generator[None, None, None]: generator; may raise RecursionError; not realtime; escapes kinds
+def swallow(kinds: tuple[str, ...]) -> _GeneratorContextManagerNone: may raise RecursionError; not realtime; escapes kinds
+def _contextmanager_reraise() -> Generator[int, None, None]: generator; may raise ValueError, RecursionError; not realtime
+def reraise() -> _GeneratorContextManager[int]: may raise RecursionError; not realtime
+def _contextmanager_replace() -> Generator[int, None, None]: generator; may raise KeyError, RecursionError; realtime
+def replace() -> _GeneratorContextManager[int]: may raise RecursionError; not realtime
+def _contextmanager_other() -> Generator[int, None, None]: generator; may raise TypeError, RecursionError; realtime
+def other() -> _GeneratorContextManager[int]: may raise RecursionError; not realtime
+def _contextmanager_maybe(give: bool) -> Generator[int, None, None]: generator; may raise RecursionError; realtime; escapes give
+def maybe(give: bool) -> _GeneratorContextManager[int]: may raise RecursionError; not realtime; escapes give
+def _contextmanager_twice() -> Generator[int, None, None]: generator; may raise RecursionError; realtime
+def twice() -> _GeneratorContextManager[int]: may raise RecursionError; not realtime
+def _contextmanager_stubborn() -> Generator[int, None, None]: generator; may raise RecursionError; realtime
+def stubborn() -> _GeneratorContextManager[int]: may raise RecursionError; not realtime
+def _contextmanager_counted(start: int, step: int, label: str) -> Generator[int, None, None]: generator; may raise RecursionError; realtime; escapes start, step, label
+def counted(start: int, step: int, label: str) -> _GeneratorContextManager[int]: may raise RecursionError; not realtime; escapes start, step, label
+def _contextmanager_first[T](items: list[T]) -> Generator[T, None, None]: generator; may raise IndexError, RecursionError; realtime; escapes items
+def first[T](items: list[T]) -> _GeneratorContextManager[T]: may raise RecursionError; not realtime; escapes items
+def _contextmanager_dotted() -> Generator[str, None, None]: generator; may raise RecursionError; realtime
+def dotted() -> _GeneratorContextManager[str]: may raise RecursionError; not realtime
+def _contextmanager_late_error() -> Generator[int, None, None]: generator; may raise IndexError, RecursionError; realtime
+def late_error() -> _GeneratorContextManager[int]: may raise RecursionError; not realtime
+def _contextmanager_short() -> Generator[int, None, None]: generator; may raise RecursionError; realtime
+def short() -> _GeneratorContextManager[int]: may raise RecursionError; not realtime
+def _contextmanager_tag() -> str: may raise RecursionError; realtime
+def nested(prefix: str) -> None: may raise RecursionError, ValueError, KeyError, TypeError, IndexError, RuntimeError, BaseException; not realtime; escapes prefix
+class Account: heap
+  field balance: int
+  def __init__(balance: int) -> None: may raise RecursionError; realtime; escapes balance
+  def _contextmanager_transaction(amount: int) -> Generator[int, None, None]: may raise RecursionError; not realtime; escapes self, amount
+  def transaction(amount: int) -> _GeneratorContextManager[int]: may raise RecursionError; not realtime; escapes self, amount
+def inside() -> Generator[str, None, None]: generator; may raise RecursionError, ValueError, KeyError, TypeError, IndexError, RuntimeError, BaseException; not realtime
+def returns() -> int: may raise RecursionError, ValueError, KeyError, TypeError, IndexError, RuntimeError, BaseException; not realtime
+def show(e: BaseException) -> None: may raise RecursionError; not realtime
+def main() -> None: may raise RecursionError, ValueError, KeyError, TypeError, IndexError, RuntimeError, BaseException; not realtime
+def Account__contextmanager_transaction(self: Account, amount: int) -> Generator[int, None, None]: generator; may raise RecursionError; realtime; escapes self, amount
+def _contextmanager_plain_gen() -> Generator[int, None, None]: generator; may raise RecursionError; realtime
+def _contextmanager_captured_gen(prefix: str, n: int) -> Generator[str, None, None]: generator; may raise RecursionError; not realtime; escapes prefix, n
+def $init() -> None: may raise RecursionError, ValueError, KeyError, TypeError, IndexError, RuntimeError, BaseException; not realtime
+def $start() -> None: may raise RecursionError, ValueError, KeyError, TypeError, IndexError, RuntimeError, BaseException; not realtime
+cpp-interface d70a0ad4ad64fa0a1a99e3bbf1ded09c

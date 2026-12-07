@@ -423,6 +423,11 @@ let rec assignable ~target (t : ty) =
   | TOptional a, b -> assignable ~target:a b
   | TClass d, TClass c -> subclass c d   (* a subclass where its base is expected *)
   | TIter a, TGen (b, _, _) -> equal_ty a b   (* a generator is an iterator *)
+  | TExcType, TType (TClass c) ->
+    (* an exception class's type object where a type[BaseException] is expected *)
+    let rec root (k : cls) = match k.base with Some b -> root b | None -> k in
+    let r = root c in
+    r.cbuiltin && r.cname = "BaseException"
   | TLiteral (b, ls), TLiteral (b', ms) -> equal_ty b b' && List.for_all (fun m -> List.mem m ls) ms
   | b, TLiteral (b', _) -> equal_ty b b'   (* Literal['a'] where a str is expected *)
   | _ -> false

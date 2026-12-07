@@ -476,6 +476,32 @@ supported module is Snakehead source shipped with the compiler in `stdlib/` (`St
   the fault is reported at the caller's line as for a built-in; the others are in
   `runtime/src/math.cpp` and `modules.cpp`. Only a standard module may write `@cpp` on a
   function; user code meets C++ through host APIs.
+- **`@contextmanager`** (C7, `Syntax.Ctxmgr`) is rewritten right after the module is
+  parsed, before its imports are resolved: the decorated function (found by the module's own
+  `from contextlib import contextmanager` or `import contextlib`) becomes its generator
+  `_contextmanager_f` (with a number after it where the module spells that name already), with
+  the same parameters and no defaults, annotated `Generator[Y, None, None]` for `Iterator[Y]`
+  or `Generator[Y]`, placed first and at the decorator's place (the generator of a nested
+  function is a closure the wrapper calls; warnings are keyed by place), and a function `f` of
+  the same parameters that returns `_GeneratorContextManager[Y](_contextmanager_f(...))` (a
+  method: `self._contextmanager_f(...)`), the class imported under a hidden name (`$...`) and
+  `Generator` under its own. A `Generator[Y, S, R]` whose S or R is not None is a compile-time
+  error naming it (typeshed takes any `Iterator[T]`; CPython sends None and drops the return
+  value, but the class takes a `Generator[T, None, None]` until None can be a class's type
+  argument). `Iterator[None]` gives
+  `_GeneratorContextManagerNone`, a copy of the class for None (None as a type argument is not
+  supported yet), and `nullcontext()` with no argument is `_NullContext()` for the same reason.
+  stdlib/contextlib.py's `__exit__` is CPython's: the body's exception is thrown into the
+  generator (`throw()`) and what comes back is compared by identity. Those classes are in its
+  `__all__`, which CPython's does not list, since only names in `__all__` are exported from a
+  C++ module. `contextmanager` used otherwise than as a decorator, on an async def, with other
+  decorators, on a function without a yield (CPython fails when it is entered) or without its
+  result annotated (inference would need the yield type before the rewrite) is a compile-time
+  error. The generator is never dropped unfinished once entered (its `__exit__` finishes or
+  closes it), so the warning of 8.1 item 1 is not given for it (the rewrite records it,
+  `Ctxmgr.is_generated`). An exception class used as a
+  value (`suppress(KeyError)`) is its type object, a `type[BaseException]`, and `issubclass()`
+  of such values compares them at run time (`snakehead::is_subtype`).
 - **Module constants** may be `float("inf")`, `float("-inf")`, `float("nan")` (`math.inf`,
   `math.nan`), in any module (`INF: Final = float("inf")`).
 - **A module named like a C library function** (`time`, `random`, `exit`, `signal`...:
@@ -672,7 +698,7 @@ so the exceptions are compared by `tests/expect/stdlib`.
 | `abc` | `ABC`, `abstractmethod` | | abstract properties (method decorators), `ABCMeta`, `register()` | |
 | `operator` | the operator functions above | `contains`, `countOf`, `indexOf`, `getitem` (lists) | `itemgetter`, `attrgetter`, `methodcaller` (types from argument values), `pow` (an int to a negative int is a float: a result type of its own), `not_`, `truth` (truth of a type parameter), `is_`, `is_not` (identity), `concat` and the functions of other sequences (overloads), the in-place forms | |
 | `string` | the constants, `capwords` | | `Template` (tier 2) | |
-| `contextlib` | | | `contextmanager` (SPEC.md: a decorator the compiler knows), `suppress` (catching a fault), `nullcontext` (a `with` of a generic class's object: its C++ names the type parameter, which clang rejects, a compiler bug), `closing` keeping its argument's type (a type parameter bounded by a Protocol: "unknown type") | `closing` typed by a Protocol (narrower) |
+| `contextlib` | `contextmanager` (a decorator the compiler knows, below), `suppress`, `nullcontext`, `closing` (C7) | `closing` takes and gives a `_SupportsClose` (a Protocol whose `close()` returns None, where typeshed's returns object), not its argument's type; a list of exception classes (`[KeyError, ValueError]`) has no type (mypy: `list[type[Exception]]`); `with m as x` where `__enter__` gives None (`suppress`, `nullcontext()`, `Iterator[None]`); a @contextmanager function without its result annotated | `closing` keeping its argument's type (a type parameter bounded by a Protocol); `nullcontext[None]` as a type (None as a type argument); `AbstractContextManager`, `ContextDecorator` (function decorators); the decorator's ParamSpec | `ExitStack`, the async forms, `redirect_stdout`, `redirect_stderr`, `chdir`; `suppress` of an ExceptionGroup's members |
 | `copy` | | | `copy` (a function of every container type: overloads), `deepcopy` (reflection) | |
 | `textwrap` | `dedent`, `indent` | | `wrap`, `fill`, `shorten` (CPython splits words with `re`, tier 3) | |
 | `statistics` | | | `mean`, `variance`, `stdev`, `pvariance`, `pstdev` (CPython's exact sums of fractions: ints past 64 bits), `fmean` (`math.fsum`), `quantiles`, `median` (an int or a float result: overloads); `median_low`, `median_high`, `mode`, `multimode` are simple, but their `StatisticsError` derives from `ValueError` ("unknown base class ValueError": an exception class deriving from a built-in one other than `Exception`) | |
@@ -5452,11 +5478,11 @@ Files as gives them.
   and 2 of "Tasks, jobs and asyncio" hold for a coroutine as for a generator: `expect_clear()`
   at each suspension and at the start of each resumption, before the waiter's `raise(e)` or a
   cancellation is thrown in; no `StopIteration` object for an `await` that consumes it.
-- **C7** (`contextlib`): its module is library code, so it has no `Function` constants and
-  adds no traceback entries (4.8). `@contextmanager`'s `__exit__` throws the same object into
-  the generator (`throw_into(g, e)`) and compares what comes back by identity, which the
-  object of question 2 gives; `with_`'s three arguments and its own entry for a raising
-  `__exit__` are E1's.
+- **C7** (`contextlib`, built: Standard modules): its module is library code, so it has no
+  `Function` constants and adds no traceback entries (4.8). `@contextmanager`'s `__exit__`
+  throws the same object into the generator (`gen.throw(e)`) and compares what comes back by
+  identity, which the object of question 2 gives; `with_`'s three arguments and its own entry
+  for a raising `__exit__` are E1's.
 - **C8**: the entry check may share the depth compare (question 4).
 - **E3** (`report.cpp`, the test runners, `traceback`): the report and the `traceback` module
   walk `__traceback__` (function, file, line) and read no address; the source text comes from

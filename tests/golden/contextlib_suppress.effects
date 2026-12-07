@@ -1,0 +1,23 @@
+[../../stdlib/contextlib.py]
+_SupportsClose.close: realtime
+closing.__init__: realtime
+closing.__enter__: realtime
+closing.__exit__: realtime
+nullcontext.__init__: realtime
+nullcontext.__enter__: realtime
+nullcontext.__exit__: realtime
+_NullContext.__enter__: realtime
+_NullContext.__exit__: realtime
+suppress.__init__: realtime
+suppress.__enter__: realtime
+suppress.__exit__: realtime
+[contextlib_suppress.py]
+Resource.__init__: realtime
+Resource.close: realtime
+Only.__init__: realtime
+Only.__enter__: realtime
+Only.__exit__: not realtime: line 44 allocates a str
+lookups: may raise IndexError; not realtime: line 48 is a generator, whose call allocates its frame
+main: may raise KeyError, IndexError, DiskError, ValueError, ZeroDivisionError, SystemExit; not realtime: line 56 allocates the tuple of *args
+$init: may raise KeyError, IndexError, DiskError, ValueError, ZeroDivisionError, SystemExit; not realtime: line 117 calls main, which allocates the tuple of *args (line 56)
+$start: may raise KeyError, IndexError, DiskError, ValueError, ZeroDivisionError, SystemExit; not realtime: line 1 calls $init, which calls main, which allocates the tuple of *args (line 56)

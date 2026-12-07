@@ -1,0 +1,16 @@
+snakehead-interface 1
+module contextlib (../../stdlib/contextlib.py)
+imports 
+class _GeneratorContextManager: heap
+  field gen: Generator[T, None, None]
+  def __init__(gen: Generator[T, None, None]) -> None: realtime; escapes gen
+  def __enter__() -> T: may raise RecursionError, ValueError, KeyError, TypeError, IndexError, RuntimeError, BaseException; not realtime
+  def __exit__(typ: type[BaseException] | None, value: BaseException | None, traceback: TracebackType | None) -> bool: may raise ValueError, RuntimeError, RecursionError, BaseException, KeyError, TypeError, IndexError; not realtime; escapes value, traceback
+  def _finish() -> bool: may raise RecursionError, ValueError, KeyError, TypeError, IndexError, RuntimeError, BaseException; not realtime
+class _GeneratorContextManagerNone: heap
+  field gen: Generator[None, None, None]
+  def __init__(gen: Generator[None, None, None]) -> None: realtime; escapes gen
+  def __enter__() -> None: may raise RecursionError, ValueError, KeyError, TypeError, IndexError, RuntimeError, BaseException; not realtime
+  def __exit__(typ: type[BaseException] | None, value: BaseException | None, traceback: TracebackType | None) -> bool: may raise ValueError, RuntimeError, BaseException, RecursionError, KeyError, TypeError, IndexError; not realtime; escapes value, traceback
+  def _finish() -> bool: may raise RecursionError, ValueError, KeyError, TypeError, IndexError, RuntimeError, BaseException; not realtime
+cpp-interface e2510dc6afaa0d0efc9bf604987e460b

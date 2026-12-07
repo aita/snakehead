@@ -88,6 +88,7 @@ UNION_RESULTS = "returns of different types (int, str) where a union is written:
 MODULE_VAR_UNTYPED = "a module variable a function reads, typed only by the module's initialisation: with every hint stripped (its annotation too), the function is checked before the initialisation types it (each unit recovers alone)"
 BASE_CLASS_PARAMETER = "a parameter hinted as a base class (BaseException) that every call passes one subclass for: inference writes the subclass"
 SUPER_UNHINTED = "super().m() of a base method without hints: the checker needs the base method's signature (annotate it), so it is not inferred yet"
+CONTEXTMANAGER = "a @contextmanager function: its result annotation (Iterator[T]) gives the yield type, which its rewrite into a generator and a _GeneratorContextManager[T] needs before inference runs (Syntax.Ctxmgr, C7)"
 
 # key (see the docstring) -> why inference cannot recover it yet
 KNOWN_GAPS: dict[str, str] = {
@@ -132,6 +133,26 @@ KNOWN_GAPS: dict[str, str] = {
     "tests/cases/closure_varargs.py::outer.f": NESTED_FUNCTIONS,
     "tests/cases/closures.py": PLACEHOLDER_USE,
     "tests/cases/containers.py::main:empty": PARTIAL_TYPES,
+    "tests/cases/contextlib_contextmanager.py::tag": CONTEXTMANAGER,
+    "tests/cases/contextlib_contextmanager.py::swallow": CONTEXTMANAGER,
+    "tests/cases/contextlib_contextmanager.py::reraise": CONTEXTMANAGER,
+    "tests/cases/contextlib_contextmanager.py::replace": CONTEXTMANAGER,
+    "tests/cases/contextlib_contextmanager.py::other": CONTEXTMANAGER,
+    "tests/cases/contextlib_contextmanager.py::maybe": CONTEXTMANAGER,
+    "tests/cases/contextlib_contextmanager.py::twice": CONTEXTMANAGER,
+    "tests/cases/contextlib_contextmanager.py::stubborn": CONTEXTMANAGER,
+    "tests/cases/contextlib_contextmanager.py::counted": CONTEXTMANAGER,
+    "tests/cases/contextlib_contextmanager.py::first": CONTEXTMANAGER,
+    "tests/cases/contextlib_contextmanager.py::dotted": CONTEXTMANAGER,
+    "tests/cases/contextlib_contextmanager.py::late_error": CONTEXTMANAGER,
+    "tests/cases/contextlib_contextmanager.py::short": CONTEXTMANAGER,
+    "tests/cases/contextlib_contextmanager.py::nested.plain": CONTEXTMANAGER,
+    "tests/cases/contextlib_contextmanager.py::nested.captured": CONTEXTMANAGER,
+    "tests/cases/contextlib_contextmanager.py::Account.transaction": CONTEXTMANAGER,
+    "tests/cases/contextlib_suppress.py::Resource.close": PROTOCOL_CONFORMANCE,
+    "tests/cases/contextlib_suppress.py::Only.__init__": BASE_CLASS_PARAMETER,
+    "tests/cases/contextlib_suppress.py::Only.__exit__": WITH_UNHINTED,
+    "tests/cases/contextlib_suppress.py::main:d": PARTIAL_TYPES,
     "tests/cases/dataclass_fields.py::Account.__post_init__": POST_INIT,
     "tests/cases/dataclass_inheritance.py::Shape.__post_init__": POST_INIT,
     "tests/cases/dataclass_inheritance.py::Square.__post_init__": POST_INIT,
