@@ -51,6 +51,8 @@ const snakehead::Descriptor Loud::descriptor{"Loud", &snakehead::ValueError::des
                                              snakehead::object_offset_of<Loud>, 3,
                                              snakehead::ancestors<snakehead::BaseException,
                                              snakehead::Exception, snakehead::ValueError>};
+static const bool Loud_str_registered_ = snakehead::register_exception_str(&Loud::descriptor,
+                                                                           [](snakehead::BaseException* e) -> snakehead::str { return static_cast<Loud*>(e)->str_(); });
 
 void Quiet::trace_fields(snakehead::Tracer& t) const
 {

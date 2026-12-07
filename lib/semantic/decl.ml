@@ -651,6 +651,11 @@ let declare_constants menv ~const mod_name (ordered : A.stmt list) =
 let check_special_method cls (s : A.stmt) (f : A.funcdef) (msig : signature) =
   if List.mem f.fname [ "__str__"; "__repr__" ] && (msig.params <> [] || msig.ret <> TStr) then
     error s.sloc "%s must be `def %s(self) -> str`" f.fname f.fname;
+  (* the report of an uncaught exception and the traceback module call an exception class's own
+     __str__ through a registration beside its descriptor, which a template has one of per
+     instantiation (E3) *)
+  if f.fname = "__str__" && cls.tparams <> [] && Hir.subclass cls Exceptions.base_exc then
+    error s.sloc "a generic exception class's own __str__ is not supported by Snakehead yet: the report of an uncaught exception cannot call it (SPEC.md 4.2); define it on a class that is not generic";
   if f.fname = "__format__" && ((match msig.params with [ p ] -> p.pty <> TStr || p.pkind = KwOnly | _ -> true) || msig.ret <> TStr) then
     error s.sloc "__format__ must be `def __format__(self, spec: str) -> str`";
   if f.fname = "__post_init__" && not cls.dataclass then error s.sloc "__post_init__ outside a dataclass is never called";

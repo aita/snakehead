@@ -388,6 +388,7 @@ KNOWN_GAPS: dict[str, str] = {
     "tests/cases/std_abc.py::Named.label": BY_DESIGN_ABSTRACT,
     "tests/cases/std_bisect.py::main:ys": PARTIAL_INTO_BOUND,
     "tests/cases/std_math.py::sums:empty": STD_ITERABLE_PARTIAL,
+    "tests/cases/std_traceback.py::Watch.__exit__": WITH_UNHINTED,
     "tests/cases/std_functools_operator.py::main:empty": PARTIAL_INTO_BOUND,
     "tests/cases/std_heapq.py::main:h": PARTIAL_INTO_BOUND,
     "tests/cases/std_heapq.py::main:tasks": PARTIAL_INTO_BOUND,

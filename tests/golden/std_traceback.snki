@@ -1,0 +1,20 @@
+snakehead-interface 1
+module std_traceback (std_traceback.py)
+imports traceback
+class Tagged(Exception): heap
+  field n: int
+  def __init__(n: int) -> None: may raise RecursionError; noalloc; escapes n
+  def __str__() -> str: may raise RecursionError; may allocate
+def lines(tb: TracebackType | None) -> list[int]: may raise KeyboardInterrupt, RecursionError; may allocate
+def lookup(d: dict[str, int], k: str) -> int: may raise KeyError, RecursionError; noalloc
+def through(d: dict[str, int], k: str) -> int: may raise KeyError, RecursionError; noalloc
+def reraise() -> None: may raise RecursionError, BaseException; may allocate
+def raise_again(e: KeyError) -> None: may raise KeyError, RecursionError; noalloc; escapes e
+def no_paths(parts: list[str]) -> list[str]: may raise ValueError, KeyboardInterrupt, RecursionError; may allocate
+class Watch: heap
+  def __enter__() -> Watch: may raise RecursionError; noalloc; escapes self
+  def __exit__(typ: type[BaseException] | None, value: BaseException | None, tb: TracebackType | None) -> bool: may raise KeyboardInterrupt, RecursionError; may allocate
+def main() -> None: may raise KeyboardInterrupt, RecursionError, ValueError, IndexError, BaseException, KeyError; may allocate
+def $init() -> None: may raise RecursionError; noalloc
+def $start() -> None: may raise RecursionError, KeyboardInterrupt, ValueError, IndexError, BaseException, KeyError; may allocate
+cpp-interface b9d2074bfc65bc4ca9e25f91cd7a9cb7

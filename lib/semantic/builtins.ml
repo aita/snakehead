@@ -143,8 +143,9 @@ let runtime_text loc ~formatted (t : ty) =
 
 (* The attributes every exception has (SPEC.md 4.2), read through the runtime: args (a
    tuple[Any, ...], as typeshed types it), __cause__, __context__, __suppress_context__ and
-   __notes__ (CPython's AttributeError before add_note()). __traceback__ comes with E3. *)
-let exception_attributes = [ "args"; "__cause__"; "__context__"; "__suppress_context__"; "__notes__" ]
+   __notes__ (CPython's AttributeError before add_note()) and __traceback__ (E3: a
+   TracebackType | None, its jumps' frames resolved at the first read). *)
+let exception_attributes = [ "args"; "__cause__"; "__context__"; "__suppress_context__"; "__notes__"; "__traceback__" ]
 
 (* An exception class's (or None's), for str(e) and repr(e) *)
 let exc_class (t : ty) =

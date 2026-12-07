@@ -8,8 +8,9 @@
    source (`m.cpp`) includes the header and holds what must be defined once: the bodies of the
    functions that are not inline, constexpr or templates (namespace-scope functions, and the
    member functions of the classes that are not templates, defined out of line), and the
-   descriptors and collector types of the heap classes. The generated code has no entity with internal linkage, so nothing of the kind
-   lands in a header. *)
+   descriptors and collector types of the heap classes. The one entity with internal linkage the generated code has, an exception
+   class's registration of its __str__, goes to the source, so nothing of the kind lands in a
+   header. *)
 
 open Cpp
 
@@ -55,6 +56,12 @@ let is_descriptor_definition t = String.starts_with ~prefix:"const snakehead::De
 let is_ffi_definition t =
   String.starts_with ~prefix:"void* const ffi_" t
   || (String.starts_with ~prefix:"extern \"C\" " t && contains t "(*const snakehead_ffi_")
+
+(* An exception class's registration of its own __str__ (Lowering.Decls: `static const bool
+   C_str_registered_ = snakehead::register_exception_str(...)`): beside the descriptor, in the
+   source or the implementation unit, never in an interface (it has internal linkage). *)
+let is_str_registration t =
+  String.starts_with ~prefix:"static const bool " t && contains t "_str_registered_ = snakehead::register_exception_str"
 
 let rec collapse_blanks = function
   | DBlank :: (DBlank :: _ as rest) -> collapse_blanks rest
@@ -158,6 +165,7 @@ let rec split_decl ?(members = true) ?(templates = members) d : decl list * decl
      [ DBlank; DFunc { f with params = List.map strip_default f.params } ])
   | DText t when is_gc_type_definition t -> ([], [ DBlank; d ])
   | DText t when is_descriptor_definition t -> ([], [ d ])
+  | DText t when is_str_registration t -> ([], [ d ])
   | DText t when is_ffi_definition t -> ([], [ d ])
   | DText t when String.starts_with ~prefix:"constexpr " t -> ([ DText ("inline " ^ t) ], [])
   | DStruct (comment, name, base, ms, src) when members && not (is_template_struct name) -> split_struct (comment, name, base, ms, src)

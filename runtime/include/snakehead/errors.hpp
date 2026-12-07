@@ -147,6 +147,10 @@ bool entry_uncaught();
 // (exceptions.hpp): type(e) and e.__traceback__, null for a null e.
 const Descriptor* exception_type(const BaseException* e);
 Traceback* exception_traceback(const BaseException* e);
+// e.__traceback__ as a script reads it (SPEC.md 4.2), and the traceback an __exit__ gets: one
+// entry per frame of user code, the native entries of a jump resolved into them here, in place
+// (report.cpp, materialize). Null for none.
+Traceback* exception_traceback_read(BaseException* e);
 // The traceback entry of a frame the pending exception passes (exceptions.hpp).
 SNAKEHEAD_COLD void tb_here(const Function* f, std::int32_t line);
 
@@ -915,7 +919,7 @@ bool call_exit(Manager* manager, BaseException* e)
     bool suppress = false;
     if constexpr (requires { manager->exit_(static_cast<const Descriptor*>(nullptr), e, static_cast<Traceback*>(nullptr)); }) {
         const Descriptor* type = exception_type(e);
-        Traceback* tb = exception_traceback(e);
+        Traceback* tb = exception_traceback_read(e);
         if constexpr (std::is_void_v<decltype(manager->exit_(type, e, tb))>)
             manager->exit_(type, e, tb);
         else

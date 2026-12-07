@@ -15,9 +15,11 @@
 #include <bit>
 #include <cstring>
 #include <map>
+#include <memory>
 #include <mutex>
 #include <string_view>
 #include <string>
+#include <tuple>
 #include <unordered_set>
 #include <vector>
 #if defined(__EMSCRIPTEN__)
@@ -378,6 +380,106 @@ std::string location_lines(void* address)
     return out;
 }
 
+// -- a class's own __str__ (E3, SPEC.md 4.2) ----------------------------------------
+//
+// The report's last line and the traceback module use str(e), and a user __str__ is used
+// everywhere (4.2). The runtime cannot call a generated method by itself (an exception class has
+// no vtable of the runtime's), so each class that defines __str__ registers a function calling
+// it (decls.ml writes the registration beside the class's descriptor); the nearest class from
+// the object's up chooses, and the C++ call is virtual for the overrides below it.
+
+namespace {
+
+struct ExceptionStr {
+    const Descriptor* cls;
+    ExceptionStrFn call;
+};
+
+// Filled by static initializers (a library loaded later adds its classes too); never shrinks:
+// a library unloaded would leave its entries (Snakehead unloads no program code today; one that
+// does must take them out first).
+std::vector<ExceptionStr>& exception_strs()
+{
+    static std::vector<ExceptionStr> table;
+    return table;
+}
+
+std::mutex& exception_strs_mutex()
+{
+    static std::mutex m;
+    return m;
+}
+
+ExceptionStrFn exception_str_of(const BaseException* e)
+{
+    std::lock_guard<std::mutex> hold(exception_strs_mutex());
+    const std::vector<ExceptionStr>& table = exception_strs();
+    if (table.empty())
+        return nullptr;
+    for (const Descriptor* d = descriptor_of(e); d != nullptr; d = d->base)
+        for (const ExceptionStr& x : table)
+            if (x.cls == d)
+                return x.call;
+    return nullptr;
+}
+
+}  // namespace
+
+bool register_exception_str(const Descriptor* cls, ExceptionStrFn call)
+{
+    std::lock_guard<std::mutex> hold(exception_strs_mutex());
+    exception_strs().push_back({cls, call});
+    return true;
+}
+
+// str(e) as the report and the traceback module write it (traceback._safe_string): the class's
+// own __str__ where it has one, run as script code under an entry of its own with the pending
+// exception and the fault being reported kept aside; CPython's "<exception str() failed>" when it
+// raises (or is stopped). BaseException's __str__ otherwise, and in a finalizer, which may not
+// run script code.
+std::string exception_text(const BaseException* e, Fatal* stopped)
+{
+    if (stopped != nullptr)
+        *stopped = Fatal::none;
+    const ExceptionStrFn call = exception_str_of(e);
+    if (call == nullptr || snakehead::gc::in_finalizer())
+        return std::string(exception_str(e).view());
+    Context& c = ctx();
+    BaseException* const raised = c.raised;
+    BaseException* const fault_object = c.fault_object;
+    const FaultInfo fault = c.fault;
+    const std::string held_context_text = context_text;
+    c.raised = nullptr;
+    std::string text;
+    bool ok = false;
+    auto run = [&] {
+        const str s = call(const_cast<BaseException*>(e));
+        if (!snakehead::raised()) {
+            text = std::string(s.view());
+            ok = true;
+        }
+    };
+    const Outcome out = enter(run);
+    c.raised = raised;
+    c.fault_object = fault_object;
+    c.fault = fault;
+    context_text = held_context_text;
+    if (stopped != nullptr)
+        *stopped = out.stopped;   // (ctx().stopped stays set: every entry after this one refuses)
+    return out && ok ? text : std::string("<exception str() failed>");
+}
+
+// (the traceback module's, from script code) A fatal error in the class's __str__ stops the script
+// as it would have anywhere: at the innermost host entry, or the process stand-alone.
+str exception_report_str(const BaseException* e)
+{
+    Fatal stopped = Fatal::none;
+    const std::string text = exception_text(e, &stopped);
+    if (stopped != Fatal::none)
+        detail::stop_again(stopped);
+    return str(std::string_view(text));
+}
+
 // -- the report of an exception (E3, SPEC.md 4.8) -------------------------------------
 //
 // A traceback's entries are the constants the generated tests add (tb_here) and, for an
@@ -544,18 +646,23 @@ void dbghelp_frames(void* address, std::vector<CppFrame>& out)
 #endif
 
 // The C++ frames of each return address (innermost first), from the debug information: none
-// without it, and none on WebAssembly.
-std::vector<std::vector<CppFrame>> symbolize(const std::vector<void*>& pcs)
+// without it, and none on WebAssembly. failed[i]: the symboliser did not answer for pcs[i] (it
+// could not be started, the address is in no object file, DbgHelp did not load), as apart from
+// an answer of no line.
+std::vector<std::vector<CppFrame>> symbolize_now(const std::vector<void*>& pcs, std::vector<bool>& failed)
 {
     std::vector<std::vector<CppFrame>> out(pcs.size());
+    failed.assign(pcs.size(), true);
     if (pcs.empty())
         return out;
 #if defined(_WIN32)
     std::lock_guard<std::mutex> hold(dbghelp_mutex);
     if (!dbghelp_ready())
         return out;
-    for (std::size_t i = 0; i < pcs.size(); ++i)
+    for (std::size_t i = 0; i < pcs.size(); ++i) {
         dbghelp_frames(pcs[i], out[i]);
+        failed[i] = false;
+    }
 #elif defined(__linux__) && !defined(__EMSCRIPTEN__)
     // one symboliser run per object file, for all its addresses: llvm-symbolizer (which follows
     // clang's DWARF 5 inline chains), else GNU addr2line; each address's frames come after the
@@ -596,6 +703,8 @@ std::vector<std::vector<CppFrame>> symbolize(const std::vector<void*>& pcs)
                 if (started)
                     ++k;
                 started = true;
+                if (k < addresses.size())
+                    failed[addresses[k].first] = false;   // answered (perhaps with no line)
                 continue;
             }
             if (!started || k >= addresses.size() || text[0] != '/')
@@ -615,6 +724,8 @@ std::vector<std::vector<CppFrame>> symbolize(const std::vector<void*>& pcs)
         }
         pclose(pipe);
     }
+#else
+    failed.assign(pcs.size(), false);   // (nothing to ask: no frames)
 #endif
     return out;
 }
@@ -628,32 +739,136 @@ struct InProgram {
     long py_line;
 };
 
+// The source map's sections by generated file, each with its records, functions and lambdas
+// sorted by their first C++ line, and the greatest last line up to each (where a scan back can
+// stop): what in_program searches, built once.
+struct SectionIndex {
+    const MapFile* section;
+    std::vector<const MapRecord*> records;
+    std::vector<const MapFunction*> functions;
+    std::vector<unsigned long> functions_reach;
+    std::vector<std::pair<unsigned long, unsigned long>> lambdas;
+    std::vector<unsigned long> lambdas_reach;
+};
+
+const std::map<std::string, std::vector<SectionIndex>, std::less<>>& map_index()
+{
+    static std::map<std::string, std::vector<SectionIndex>, std::less<>> index;
+    static bool built = false;
+    static std::mutex building;
+    std::lock_guard<std::mutex> hold(building);
+    if (built)
+        return index;
+    built = true;
+    for (const MapFile& m : source_map()) {
+        SectionIndex x{&m, {}, {}, {}, m.lambdas, {}};
+        for (const MapRecord& r : m.records)
+            x.records.push_back(&r);
+        std::stable_sort(x.records.begin(), x.records.end(),
+                         [](const MapRecord* a, const MapRecord* b) { return a->cpp_line < b->cpp_line; });
+        for (const MapFunction& f : m.functions)
+            x.functions.push_back(&f);
+        std::stable_sort(x.functions.begin(), x.functions.end(),
+                         [](const MapFunction* a, const MapFunction* b) { return a->first < b->first; });
+        unsigned long reach = 0;
+        for (const MapFunction* f : x.functions)
+            x.functions_reach.push_back(reach = std::max(reach, f->last));
+        std::stable_sort(x.lambdas.begin(), x.lambdas.end());
+        reach = 0;
+        for (const auto& l : x.lambdas)
+            x.lambdas_reach.push_back(reach = std::max(reach, l.second));
+        index[m.cpp_name].push_back(std::move(x));
+    }
+    return index;
+}
+
 bool in_program(const CppFrame& frame, InProgram& out)
 {
-    const char* name = base_name(frame.file);
-    for (const MapFile& m : source_map()) {
-        if (m.cpp_name != name)
-            continue;
-        const MapFunction* best = nullptr;   // the innermost function around the line
-        for (const MapFunction& f : m.functions)
-            if (f.first <= frame.line && frame.line <= f.last && (best == nullptr || f.first >= best->first))
-                best = &f;
+    const auto& index = map_index();
+    const auto it = index.find(std::string_view(base_name(frame.file)));
+    if (it == index.end())
+        return false;
+    const unsigned long line = frame.line;
+    for (const SectionIndex& x : it->second) {
+        // the innermost function around the line: of those starting at or before it, the last
+        // one that reaches it
+        const MapFunction* best = nullptr;
+        auto fs = std::upper_bound(x.functions.begin(), x.functions.end(), line,
+                                   [](unsigned long l, const MapFunction* f) { return l < f->first; });
+        for (std::size_t i = static_cast<std::size_t>(fs - x.functions.begin()); i-- > 0 && x.functions_reach[i] >= line;)
+            if (x.functions[i]->last >= line) {
+                best = x.functions[i];
+                break;
+            }
         if (best == nullptr)
             continue;
         bool lambda = false;
-        for (const auto& [first, last] : m.lambdas)
-            if (first > best->first && first <= frame.line && frame.line <= last)
-                lambda = true;
-        const MapRecord* record = nullptr;
-        for (const MapRecord& r : m.records)
-            if (r.cpp_line <= frame.line && (record == nullptr || r.cpp_line >= record->cpp_line))
-                record = &r;
+        auto ls = std::upper_bound(x.lambdas.begin(), x.lambdas.end(), line,
+                                   [](unsigned long l, const std::pair<unsigned long, unsigned long>& p) { return l < p.first; });
+        for (std::size_t i = static_cast<std::size_t>(ls - x.lambdas.begin());
+             !lambda && i-- > 0 && x.lambdas[i].first > best->first && x.lambdas_reach[i] >= line;)
+            lambda = x.lambdas[i].second >= line;
+        auto rs = std::upper_bound(x.records.begin(), x.records.end(), line,
+                                   [](unsigned long l, const MapRecord* r) { return l < r->cpp_line; });
+        const MapRecord* record = rs == x.records.begin() ? nullptr : *(rs - 1);
         if (record == nullptr || record->generated)
             continue;
-        out = {&m, best, lambda || best->machine, static_cast<long>(record->py_line)};
+        out = {x.section, best, lambda || best->machine, static_cast<long>(record->py_line)};
         return true;
     }
     return false;
+}
+
+// One C++ frame of a return address, located: whether it is the program's, and where.
+struct Located {
+    bool in;
+    InProgram at;
+};
+
+// The C++ frames of each return address, located in the program, innermost first; each address
+// symbolised and located once for the process (a script that reads __traceback__ in a loop, or
+// prints many reports, starts the symboliser only for addresses it has not met). An address the
+// symboliser did not answer for is not kept, so that a later read asks again; failed[i] says so.
+// (The addresses are the process's: a library unloaded and another loaded at its addresses
+// would find stale answers here. Snakehead loads no program code after the start today.)
+std::vector<std::vector<Located>> locate(const std::vector<void*>& pcs, std::vector<bool>& failed)
+{
+    static std::mutex holding;
+    static std::map<void*, std::vector<Located>> known;
+    std::vector<std::vector<Located>> out(pcs.size());
+    failed.assign(pcs.size(), false);
+    std::vector<void*> missing;
+    {
+        std::lock_guard<std::mutex> hold(holding);
+        for (void* pc : pcs)
+            if (known.find(pc) == known.end())
+                missing.push_back(pc);
+    }
+    std::sort(missing.begin(), missing.end());
+    missing.erase(std::unique(missing.begin(), missing.end()), missing.end());
+    std::vector<bool> missing_failed;
+    const std::vector<std::vector<CppFrame>> found = symbolize_now(missing, missing_failed);
+    std::map<void*, std::vector<Located>> fresh;
+    for (std::size_t i = 0; i < missing.size(); ++i) {
+        std::vector<Located> chain(found[i].size());
+        for (std::size_t f = 0; f < found[i].size(); ++f)
+            chain[f].in = in_program(found[i][f], chain[f].at);
+        fresh.emplace(missing[i], std::move(chain));
+    }
+    std::lock_guard<std::mutex> hold(holding);
+    for (std::size_t i = 0; i < missing.size(); ++i)
+        if (!missing_failed[i])
+            known.emplace(missing[i], fresh[missing[i]]);
+    for (std::size_t i = 0; i < pcs.size(); ++i) {
+        const auto k = known.find(pcs[i]);
+        if (k != known.end()) {
+            out[i] = k->second;
+        } else {
+            out[i] = fresh[pcs[i]];
+            failed[i] = true;
+        }
+    }
+    return out;
 }
 
 // The source text of a Python line, from the source map (null where it has none: a build shipped
@@ -683,6 +898,7 @@ struct RawEntry {
     void* const* pcs;
     std::size_t count;
     bool bounded;
+    Traceback* node;   // the entry it was read from (null: the native stack of a fatal error)
 };
 
 // The frames of raw entries (outermost first), outermost first, as the report shows them: a native
@@ -692,15 +908,22 @@ struct RawEntry {
 // frame (raise_onward walks from inside the frame whose entry is there already). A bounded run
 // ends at the frame of the function that owns the guard holding the record: the inline frames of
 // its last address past that function are its callers' (an optimiser inlines the guard's function
-// into them), whose own entries follow.
-std::vector<TracebackFrame> resolve(const std::vector<RawEntry>& entries)
+// into them), whose own entries follow. With [owners], the index of the entry each frame came
+// from, in the frames' order (materialize: a native entry becomes its own frames); with
+// [failed], for each entry whether an address of it had no answer from the symboliser.
+std::vector<TracebackFrame> resolve(const std::vector<RawEntry>& entries, std::vector<std::size_t>* owners = nullptr,
+                                    std::vector<bool>* failed = nullptr)
 {
     std::vector<void*> pcs;
     for (const RawEntry& e : entries)
         if (e.function == nullptr)
             pcs.insert(pcs.end(), e.pcs, e.pcs + e.count);
-    const auto symbols = symbolize(pcs);
+    std::vector<bool> pc_failed;
+    const auto symbols = locate(pcs, pc_failed);
+    if (failed != nullptr)
+        failed->assign(entries.size(), false);
     std::vector<TracebackFrame> inner_first;
+    std::vector<std::size_t> owner_inner;   // (inner_first's entries)
     bool open = false;          // the last frame came from a guard's lambda: its function's own follows
     bool leg_start = false;     // the next frame of the program starts a jump's run
     std::size_t k = pcs.size();
@@ -711,13 +934,16 @@ std::vector<TracebackFrame> resolve(const std::vector<RawEntry>& entries)
         const RawEntry& e = entries[i];
         if (e.function != nullptr) {
             inner_first.push_back({e.function->name, e.function->file, e.line, e.function->line});
+            owner_inner.push_back(i);
             open = false;
             leg_start = false;
             continue;
         }
         k -= e.count;
         for (std::size_t j = 0; j < e.count; ++j) {
-            const std::vector<CppFrame>& chain = symbols[k + j];
+            const std::vector<Located>& chain = symbols[k + j];
+            if (failed != nullptr && pc_failed[k + j])
+                (*failed)[i] = true;
             if (j == 0)
                 leg_start = true;
             // the run's last address: where the record's holder (a runtime frame) is followed by
@@ -726,8 +952,10 @@ std::vector<TracebackFrame> resolve(const std::vector<RawEntry>& entries)
             const bool last = e.bounded && j == e.count - 1;
             std::vector<InProgram> where(chain.size());
             std::vector<bool> in(chain.size());
-            for (std::size_t f = 0; f < chain.size(); ++f)
-                in[f] = in_program(chain[f], where[f]);
+            for (std::size_t f = 0; f < chain.size(); ++f) {
+                in[f] = chain[f].in;
+                where[f] = chain[f].at;
+            }
             if (last) {
                 bool lambda = false;
                 for (std::size_t f = 0; f < chain.size(); ++f)
@@ -756,14 +984,20 @@ std::vector<TracebackFrame> resolve(const std::vector<RawEntry>& entries)
                 leg_start = false;
                 inner_first.push_back({at.function->name, at.section->py_name, static_cast<std::int32_t>(at.py_line),
                                        static_cast<std::int32_t>(at.function->def_line)});
+                owner_inner.push_back(i);
                 open = at.lambda;
             }
         }
     }
     std::vector<TracebackFrame> frames(inner_first.rbegin(), inner_first.rend());
+    if (owners != nullptr)
+        owners->assign(owner_inner.rbegin(), owner_inner.rend());
     // the main guard's <module> frame (run_main) before the module top's own: one frame
-    if (frames.size() >= 2 && frames[0].name == "<module>" && frames[1].name == "<module>" && frames[0].file == frames[1].file)
+    if (frames.size() >= 2 && frames[0].name == "<module>" && frames[1].name == "<module>" && frames[0].file == frames[1].file) {
         frames.erase(frames.begin());
+        if (owners != nullptr)
+            owners->erase(owners->begin());
+    }
     return frames;
 }
 
@@ -772,7 +1006,8 @@ std::vector<RawEntry> raw_entries(const Traceback* tb)
     std::vector<RawEntry> entries;
     for (const Traceback* t = tb; t != nullptr; t = t->next)
         if (t->function != nullptr || t->native != 0)
-            entries.push_back({t->function, t->line, t->pcs(), t->function != nullptr ? 0 : t->native, true});
+            entries.push_back({t->function, t->line, t->pcs(), t->function != nullptr ? 0 : t->native, true,
+                               const_cast<Traceback*>(t)});
     return entries;
 }
 
@@ -806,14 +1041,15 @@ std::string format_frames(const std::vector<TracebackFrame>& frames)
 }
 
 // TracebackException.format_exception_only: the class's name (qualified by its module outside
-// __main__, as the descriptor holds it) and str(e), then the notes, a line each.
+// __main__, as the descriptor holds it) and str(e) (the class's own __str__: exception_text),
+// then the notes, a line each.
 std::string exception_only(const BaseException* e)
 {
     std::string out = descriptor_of(e)->name;
-    const str text = exception_str(e);
-    if (!text.view().empty()) {
+    const std::string text = exception_text(e);
+    if (!text.empty()) {
         out += ": ";
-        out += text.view();
+        out += text;
     }
     out += "\n";
     if (e->notes_ != nullptr) {
@@ -831,6 +1067,127 @@ std::string exception_only(const BaseException* e)
 std::vector<TracebackFrame> traceback_frames(const Traceback* tb)
 {
     return resolve(raw_entries(tb));
+}
+
+// -- __traceback__ as scripts read it (E3, SPEC.md 4.2) ------------------------------
+//
+// A script reads tb_next and tb_lineno of one entry per frame, as CPython's. A native entry holds
+// the frames of a whole jump, unresolved (symbolising costs a run of the symboliser, which the
+// raise must not pay), so the first read of a chain resolves it in place (materialize): each
+// native entry becomes the constant entries of its frames, the first in the entry itself and the
+// others after it, so that an entry a script or an __exit__ already holds stays where it was in
+// the chain. An entry none of whose frames is the program's is left empty (no function), and the
+// reads pass over it.
+
+namespace {
+
+// The constant of a frame a native entry resolved to: one per function, kept for the process.
+const Function* frame_function(const TracebackFrame& frame)
+{
+    struct Held {
+        std::string name, file;
+        Function function;
+    };
+    static std::mutex holding;
+    static std::map<std::tuple<std::string, std::string, std::int32_t>, std::unique_ptr<Held>> held;
+    std::lock_guard<std::mutex> hold(holding);
+    auto& slot = held[{frame.name, frame.file, frame.def_line}];
+    if (slot == nullptr) {
+        slot = std::make_unique<Held>();
+        slot->name = frame.name;
+        slot->file = frame.file;
+        slot->function = Function{slot->name.c_str(), slot->file.c_str(), frame.def_line};
+    }
+    return &slot->function;
+}
+
+void materialize(Traceback* head)
+{
+    bool native = false;
+    for (const Traceback* t = head; t != nullptr && !native; t = t->next)
+        native = t->function == nullptr && t->native != 0;
+    if (!native)
+        return;
+    const std::vector<RawEntry> entries = raw_entries(head);
+    std::vector<std::size_t> owners;
+    std::vector<bool> failed;
+    const std::vector<TracebackFrame> frames = resolve(entries, &owners, &failed);
+    std::vector<std::vector<const TracebackFrame*>> of_entry(entries.size());
+    for (std::size_t k = 0; k < frames.size(); ++k)
+        of_entry[owners[k]].push_back(&frames[k]);
+    for (std::size_t i = 0; i < entries.size(); ++i) {
+        Traceback* node = entries[i].node;
+        if (node->function != nullptr || failed[i])
+            continue;   // a constant entry stays as it is; so does one the symboliser did not answer for
+        node->native = 0;
+        Traceback* at = node;
+        for (std::size_t j = 0; j < of_entry[i].size(); ++j) {
+            const TracebackFrame& frame = *of_entry[i][j];
+            if (j > 0) {
+                Traceback* t = make<Traceback>();
+                t->next = shaded(at->next);
+                at->next = shaded(t);
+                at = t;
+            }
+            at->function = frame_function(frame);
+            at->line = frame.line;
+        }
+    }
+}
+
+// The entry a script sees at tb: the first one from it that names a frame (the chain was resolved
+// where the script got it: exception_traceback_read, an __exit__'s argument).
+Traceback* seen_entry(Traceback* tb)
+{
+    while (tb != nullptr && tb->function == nullptr)
+        tb = tb->next;
+    return tb;
+}
+
+}  // namespace
+
+Traceback* exception_traceback_read(BaseException* e)
+{
+    if (e == nullptr)
+        return nullptr;
+    materialize(e->traceback);
+    return seen_entry(e->traceback);
+}
+
+Traceback* traceback_next(Traceback* tb)
+{
+    tb = seen_entry(tb);
+    return tb != nullptr ? seen_entry(tb->next) : nullptr;
+}
+
+Int traceback_lineno(Traceback* tb)
+{
+    tb = seen_entry(tb);
+    return Int(tb != nullptr ? tb->line : 0);
+}
+
+str traceback_name(Traceback* tb)
+{
+    tb = seen_entry(tb);
+    return str(std::string_view(tb != nullptr ? tb->function->name : ""));
+}
+
+str traceback_filename(Traceback* tb)
+{
+    tb = seen_entry(tb);
+    return str(std::string_view(tb != nullptr ? tb->function->file : ""));
+}
+
+str traceback_source(Traceback* tb)
+{
+    tb = seen_entry(tb);
+    const std::string* text = tb != nullptr ? source_text(tb->function->file, tb->line) : nullptr;
+    return str(std::string_view(text != nullptr ? *text : std::string()));
+}
+
+str exception_type_name(const BaseException* e)
+{
+    return str(std::string_view(descriptor_of(e)->name));
 }
 
 // traceback.format_exception's text (what CPython's default excepthook writes): the chain from the
@@ -893,7 +1250,7 @@ std::string fatal_frames()
 {
     const std::size_t n = walk_all(nullptr);
     const std::vector<void*> pcs(walk_buffer.begin(), walk_buffer.begin() + static_cast<std::ptrdiff_t>(n));
-    const std::vector<RawEntry> entries{{nullptr, 0, pcs.data(), n, false}};
+    const std::vector<RawEntry> entries{{nullptr, 0, pcs.data(), n, false, nullptr}};
     const std::vector<TracebackFrame> frames = resolve(entries);
     return frames.empty() ? std::string() : "Traceback (most recent call last):\n" + format_frames(frames);
 }
@@ -972,7 +1329,7 @@ void write_unraisable(const char* heading, const BaseException* e)
         text += "Traceback (most recent call last):\n" + where;
     text += descriptor_of(e)->name;
     text += ": ";
-    text += exception_str(e).view();
+    text += exception_text(e);
     text += "\n";
     std::fflush(stdout);
     std::fputs(text.c_str(), stderr);

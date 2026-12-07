@@ -35,6 +35,8 @@ What is used, from where, and what was changed:
 - snakehead/stdlib/heapq.py: Lib/heapq.py (original code by Kevin O'Connor, augmented by Tim Peters and Raymond Hettinger). Changes: type annotations; merge() adapted, its heap entries indices into three lists; nsmallest() and nlargest(): min() or max() for n == 1, sorted() for n at least the length, else the heap of (element, order) entries as indices on merge()'s sifts, sorted at the end through float ranks (a nan keyed by a nan); no key=.
 - snakehead/stdlib/itertools.py: Modules/itertoolsmodule.c (islice, groupby) and Doc/library/itertools.rst (the equivalents of count, cycle, repeat, accumulate, dropwhile, pairwise, product, permutations, combinations and others). Changes: written in Python in the Snakehead subset, with type annotations; groupby's state in a class; plain loops for slice assignment and for-else.
 - snakehead/stdlib/textwrap.py: Lib/textwrap.py (Copyright (C) 1999-2001 Gregory P. Ward. Copyright (C) 2002 Python Software Foundation. Written by Greg Ward). Changes: dedent and indent only, with type annotations; a while loop for dedent's margin; one loop in indent.
+- snakehead/stdlib/contextlib.py: Lib/contextlib.py (_GeneratorContextManager, closing, nullcontext, suppress). Changes: type annotations; the generator made by the decorated function's caller, so no _recreate_cm; __exit__ always given the exception object; exc.with_traceback(tb) for exc.__traceback__ = tb; suppress's classes tested one by one; no ExceptionGroup.
+- snakehead/stdlib/traceback.py: Lib/traceback.py (StackSummary.format, TracebackException's chain and format_exception_only). Changes: type annotations; the frames read from the traceback's entries through the runtime instead of from frame objects; the chain walked directly instead of through TracebackException objects; no colours, exception groups or SyntaxError details.
 - snakehead/stdlib/bisect.py: Lib/bisect.py and Modules/_bisectmodule.c (converted to C by Dmitry Vasiliev). Changes: type annotations; lists only; no key=; hi of None or -1.
 - snakehead/stdlib/functools.py: Lib/functools.py (reduce; Copyright (C) 2006 Python Software Foundation). Changes: type annotations; the first element taken with a helper; None for no initial value.
 - snakehead/stdlib/math.py: Modules/mathmodule.c (math_fsum, after Shewchuk and Raymond Hettinger's msum recipe; math_isqrt, Mark Dickinson's algorithm; math_isclose_impl; math_degrees_impl and math_radians_impl; the int functions' argument checks). Changes: written in the Snakehead subset; fsum's partials in a list; isqrt over 64-bit ints, its last test without squaring; the int functions on 64-bit ints.
@@ -85,7 +87,8 @@ the various releases.
     2.1             2.0+1.6.1   2001        PSF         no
     2.0.1           2.0+1.6.1   2001        PSF         yes
     2.1.1           2.1+2.0.1   2001        PSF         yes
-    2.1.2           2.1.1       2002        PSF         yes
+)notice",
+R"notice(    2.1.2           2.1.1       2002        PSF         yes
     2.1.3           2.1.2       2002        PSF         yes
     2.2 and above   2.1.1       2001-now    PSF         yes
 
@@ -100,8 +103,7 @@ Footnotes:
 (2) According to Richard Stallman, 1.6.1 is not GPL-compatible,
     because its license has a choice of law clause.  According to
     CNRI, however, Stallman's lawyer has told CNRI's lawyer that 1.6.1
-)notice",
-R"notice(    is "not incompatible" with the GPL.
+    is "not incompatible" with the GPL.
 
 Thanks to the many outside volunteers who have worked under Guido's
 direction to make these releases possible.
@@ -248,7 +250,8 @@ using the following URL: http://hdl.handle.net/1895.22/1013".
 3. In the event Licensee prepares a derivative work that is based on
 or incorporates Python 1.6.1 or any part thereof, and wants to make
 the derivative work available to others as provided herein, then
-Licensee hereby agrees to include in any such work a brief summary of
+)notice",
+R"notice(Licensee hereby agrees to include in any such work a brief summary of
 the changes made to Python 1.6.1.
 
 4. CNRI is making Python 1.6.1 available to Licensee on an "AS IS"
@@ -263,8 +266,7 @@ INFRINGE ANY THIRD PARTY RIGHTS.
 A RESULT OF MODIFYING, DISTRIBUTING, OR OTHERWISE USING PYTHON 1.6.1,
 OR ANY DERIVATIVE THEREOF, EVEN IF ADVISED OF THE POSSIBILITY THEREOF.
 
-)notice",
-R"notice(6. This License Agreement will automatically terminate upon a material
+6. This License Agreement will automatically terminate upon a material
 breach of its terms and conditions.
 
 7. This License Agreement shall be governed by the federal
@@ -408,7 +410,8 @@ IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
 FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
 AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
 LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
-OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
+)notice",
+R"notice(OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
 THE SOFTWARE.
 </MIT License>
 
@@ -426,8 +429,7 @@ https://github.com/python/cpython/blob/v3.14.0/Objects/unicodeobject.c
 ==============================================================================
 
 CPython's Objects/unicodeobject.c carries this notice for the original string type; the str
-)notice",
-R"notice(helpers adapted from that file keep it:
+helpers adapted from that file keep it:
 
 What is used, from where, and what was changed:
 - snakehead/runtime/src/str.cpp: Objects/unicodeobject.c (see CPython above). Changes: see CPython above.

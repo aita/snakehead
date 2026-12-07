@@ -103,6 +103,35 @@ let enum_named fs (e : A.expr) =
 
 (* Every value of a fixed-width type reads as an int or a float (it is one in CPython: i32
    derives from int); check_expr_ keeps it, for assignment targets. *)
+(* The traceback module's surface narrower than CPython's (stdlib/traceback.py, SPEC.md 4.2):
+   each part left out is a labelled error rather than a missing name or a type error (its missing
+   names: Front.no_name). *)
+let traceback_not_yet ?(hint = "") loc what =
+  error loc "%s is not supported by Snakehead yet (SPEC.md 4.2)%s" what (if hint = "" then "" else ": " ^ hint)
+
+let is_frame_summary (c : cls) = c.cname = "FrameSummary" && c.cmod = "traceback"
+
+(* A call of the module's function [fn]: no file argument, and not the (type, value, tb) form *)
+let traceback_call loc (fn : func) (args : A.expr list) (kws : A.keyword list) =
+  if fn.fmod = "traceback" then begin
+    List.iter (fun (k : A.keyword) ->
+        if k.arg = Some "file" then traceback_not_yet ~hint:"it writes to sys.stderr" k.kloc (Printf.sprintf "traceback.%s's file argument" fn.name)) kws;
+    if List.mem fn.name [ "format_exception"; "print_exception" ] && List.length args > 1 then
+      traceback_not_yet ~hint:"pass the exception alone" loc (Printf.sprintf "traceback.%s(type, value, tb)" fn.name)
+  end
+
+(* A FrameSummary compared with a tuple, which CPython compares as (filename, lineno, name, line) *)
+let frame_summary_tuple loc (x : expr) (y : expr) =
+  match (x.ty, y.ty) with
+  | TClass c, TTuple _ | TTuple _, TClass c when is_frame_summary c ->
+    traceback_not_yet ~hint:"compare its attributes" loc "comparing a FrameSummary with a tuple"
+  | _ -> ()
+
+(* A FrameSummary's attribute CPython has and this one has not *)
+let frame_summary_attribute loc (c : cls) attr =
+  if is_frame_summary c && List.mem attr [ "end_lineno"; "colno"; "end_colno"; "locals" ] then
+    traceback_not_yet loc (Printf.sprintf "FrameSummary.%s" attr)
+
 let rec check_expr fs ?expected (e : A.expr) : expr = widen (check_expr_ fs ?expected e)
 
 and check_expr_ fs ?expected (e : A.expr) : expr =
@@ -400,6 +429,7 @@ and check_subscript fs loc (v : A.expr) (i : A.expr) =
       | t :: rest when List.for_all (equal_ty t) rest ->
         call_rt (runtime ~fails:true ~escape:ArgsPrinted (CFunc "snakehead::tuple_index")) t loc [ v; i' ]
       | _ -> error i.loc "a tuple of items of different types is indexed only by a constant here"))
+  | TClass c, _ when is_frame_summary c -> traceback_not_yet ~hint:"read its attributes" loc "indexing a FrameSummary"
   | _ -> error loc "indexing a %s is not supported yet" (ty_name v.ty)
 
 (* [a, b, ...]: of the element type expected, or of the first element's *)
@@ -717,8 +747,11 @@ and field_access fs loc (b : expr) attr =
         | None -> (
           match field_of_implicit_init c attr with
           | Some why -> error loc "%s" why
-          | None -> error loc "%s has no attribute %s" c.cname attr))))
-  | TOptional (TClass _) -> error loc "this value may be None: test `is not None` first"
+          | None ->
+            frame_summary_attribute loc c attr;
+            error loc "%s has no attribute %s" c.cname attr))))
+  | TOptional (TClass _) | TOptional TTraceback -> error loc "this value may be None: test `is not None` first"
+  | TTraceback -> traceback_attribute loc b attr
   | TAny -> any_use loc ("reading its attribute " ^ attr)
   | TExcType -> field_access fs loc { b with ty = TType (TClass Exceptions.base_exc) } attr   (* __exit__'s exc_type *)
   | TType _ -> (
@@ -762,6 +795,17 @@ and exception_method fs loc (b : expr) (c : cls) attr args kws =
     (* it gives the exception back: every argument escapes *)
     call_rt (runtime ~level:Heap ~writes:true ~escape:ArgsPassed (CFunc "snakehead::with_traceback")) (TClass c) loc [ b; x ]
 
+(* An attribute of a traceback entry (SPEC.md 4.2, E3): tb_next and tb_lineno, read
+   through the runtime; frames and bytecode cannot be inspected. *)
+and traceback_attribute loc (b : expr) attr =
+  let rt name ty = call_rt (runtime ~escape:ArgsPrinted (CFunc ("snakehead::traceback_" ^ name))) ty loc [ b ] in
+  match attr with
+  | "tb_next" -> rt "next" (TOptional TTraceback)
+  | "tb_lineno" -> rt "lineno" TInt
+  | "tb_frame" | "tb_lasti" ->
+    error loc "a traceback's %s is not supported: frames and bytecode cannot be inspected (tb_next and tb_lineno can be read, SPEC.md 4.2)" attr
+  | _ -> error loc "a traceback has no attribute %s (tb_next and tb_lineno can be read)" attr
+
 (* An attribute every exception has (Builtins.exception_attributes), read through the runtime *)
 and exception_attribute loc (b : expr) attr =
   let rt ?(fails = false) ?allocates name ty =
@@ -772,6 +816,8 @@ and exception_attribute loc (b : expr) attr =
   | "__context__" -> rt "context" (TOptional (TClass Exceptions.base_exc))
   | "__suppress_context__" -> rt "suppress_context" TBool
   | "__notes__" -> rt ~fails:true "notes" (TList TStr)
+  | "__traceback__" ->
+    rt ~allocates:"resolves the traceback's entries at its first read, which allocates" "traceback_read" (TOptional TTraceback)
   | _ -> invalid_arg "Check.exception_attribute"
 
 (* Why [c] has no field [attr] yet where its __init__, whose types an inference run fills, does
@@ -1085,6 +1131,7 @@ and check_chain fs loc (a : A.expr) ops (cs : A.expr list) =
       | TClass a, TClass b when a != b && subclass b a -> (x, { y with ty = x.ty })
       | _ -> (x, y) in
     let c = match x.ty with TClass c -> c | _ -> c0 in
+    frame_summary_tuple loc x y;
     if not (equal_ty x.ty y.ty) then error loc "comparing %s and %s is not supported" (ty_name x.ty) (ty_name y.ty);
     if find_method c "__eq__" = None && not (dc_eq_dispatches c) then
       error loc "== on %s, a dataclass with a subclass that has an __eq__ written there, is not supported yet" c.cname;
@@ -1093,6 +1140,7 @@ and check_chain fs loc (a : A.expr) ops (cs : A.expr list) =
     mk (Compare (op, x, y)) TBool loc
   | [ (A.Eq | A.NotEq) as op ], [ ({ ty = TList _ | TDict _ | TSet _ | TTuple _; _ } as x); y ] ->
     (* lists, dicts and tuples item by item, sets by their elements, as CPython compares them *)
+    frame_summary_tuple loc x y;
     if not (equal_ty x.ty y.ty) then error loc "comparing %s and %s is not supported" (ty_name x.ty) (ty_name y.ty);
     if not (eq_comparable x.ty) then error loc "== on %s is not supported yet: an item's type cannot be compared as CPython does" (ty_name x.ty);
     mark_compared x.ty;
@@ -2767,6 +2815,7 @@ and call_global fs ?expected loc n args kws =
   | Some (GFunc fn) when fn.fast.type_params <> [] -> generic_call fs loc fn args kws
   | Some (GFunc fn) when Hashtbl.mem overloads (func_key fn) -> overload_call fs loc fn args kws
   | Some (GFunc fn) -> (
+    traceback_call loc fn args kws;
     let xs, order = bind_args ~floats:(Stdmods.is_std_module fn.fmod) fs loc fn.fsig.params args kws in
     match Stdmods.extern_of fn with
     | Some info -> call_rt_ info fn.fsig.ret loc xs order   (* the runtime's function itself *)
@@ -3179,6 +3228,8 @@ and container_method_call fs loc (b : expr) (t : ty) attr args (kws : A.keyword 
   let xs = if t = TStr && attr = "join" then List.map (as_list_arg fs) args else args in
   if kws <> [] then error loc "%s.%s() takes no keyword arguments here" (ty_name t) attr;
   match container_method t attr (List.length xs) with
+  | None when (match t with TList (TClass c) -> is_frame_summary c | _ -> false) && List.mem attr [ "format"; "format_frame_summary" ] ->
+    traceback_not_yet ~hint:"extract_tb gives a list[FrameSummary]; format_tb formats it" loc (Printf.sprintf "StackSummary.%s" attr)
   | None -> error loc "%s.%s() with %d argument(s) is not supported yet" (ty_name t) attr (List.length xs)
   | Some _ when t = TList TAny && List.mem attr [ "remove"; "index"; "count" ] ->
     error loc "%s.%s() is not supported: it compares the elements, and Any values must be narrowed before they are compared" (ty_name t) attr
@@ -6406,6 +6457,19 @@ and assign_field fs loc (target : A.expr) f (value : A.expr) =
        held :: assign_field fs loc target f (a_name tmp value.loc))
   | Call (Method m, [ _ ], _) when is_host_property m ->
     error loc "%s is a read-only property of a host class: it cannot be assigned (Python: AttributeError)" m.mname
+  | Call (Builtin { info = { bcall = CFunc "snakehead::exception_traceback_read"; _ }; _ }, [ obj ], _) -> (
+    (* e.__traceback__ = tb (SPEC.md 4.2): e.with_traceback(tb), the value first as CPython
+       evaluates it, so the object must be a name *)
+    match obj.e, obj.ty with
+    | (Local _ | Self), TClass c ->
+      let x = check_expr fs ~expected:(TOptional TTraceback) value in
+      (match x.ty with
+       | TTraceback | TOptional TTraceback | TNone -> ()
+       | t -> error x.loc "__traceback__ takes a traceback or None, not %s" (ty_name t));
+      one (ExprStmt (call_rt (runtime ~level:Heap ~writes:true ~escape:ArgsPassed (CFunc "snakehead::with_traceback")) (TClass c) loc [ obj; x ]))
+    | _ -> error loc "assign __traceback__ of a name here (e.__traceback__ = tb), or call with_traceback()")
+  | Call (Builtin { info = { bcall = CFunc "snakehead::traceback_next"; _ }; _ }, _, _) ->
+    error loc "a traceback's tb_next cannot be assigned (it is read-only here, SPEC.md 4.2)"
   | _ -> fs.narrowed <- drop_field f fs.narrowed; error loc "unsupported assignment target"
 
 (* xs[a:b] = ys, xs[a:b:c] = ys *)
@@ -6527,6 +6591,7 @@ and assign_unpack_names fs loc (names : A.expr list) (value : A.expr) =
     in
     one (Unpack (vars, x))
   | TTupleOf _ -> error loc "unpacking a %s is not supported: its length is known only when the program runs (index it)" (ty_name x.ty)
+  | TClass c when is_frame_summary c -> traceback_not_yet ~hint:"read its attributes" loc "unpacking a FrameSummary"
   | _ -> error loc "unpacking needs a tuple of %d values" (List.length names)
 
 (* -- function bodies -------------------------------------------------------------- *)

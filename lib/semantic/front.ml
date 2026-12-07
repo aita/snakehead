@@ -289,6 +289,17 @@ let not_reexported loc m x =
   error loc "module %s imports %s but does not re-export it (mypy --strict: no implicit re-export): import it from where it is defined, or write `import ... as %s` / `from ... import %s as %s` in %s, or list it in its __all__"
     m x x x x m
 
+(* [x], which module [m] does not define: a name of a standard module that is not there yet
+   (stdlib/traceback.py, SPEC.md 4.2) is labelled as such. *)
+let no_name loc m x =
+  let not_yet =
+    [ ( "traceback",
+        [ "format_exception_only"; "format_list"; "format_stack"; "print_tb"; "print_list"; "print_last"; "print_stack";
+          "extract_stack"; "walk_stack"; "walk_tb"; "clear_frames"; "TracebackException"; "StackSummary" ] ) ] in
+  match List.assoc_opt m not_yet with
+  | Some names when List.mem x names -> error loc "%s.%s is not supported by Snakehead yet (SPEC.md 4.2)" m x
+  | _ -> error loc "module %s has no name %s" m x
+
 (* Where a module imports one of the program's modules, a marker of it in its place: the
    module's initialisation (or the function) runs that one's there (W.import_marker). *)
 (* The packages above module [m] that have an __init__.py, outermost first: importing
@@ -723,7 +734,7 @@ and import_target st (u : unit_) absolute (src : unit_ option) (a : A.alias) : t
     else if (match src with Some v -> Hashtbl.mem st.incomplete v.pyname && imports_name v a.aname | None -> false) then
       (* the modules of an import cycle re-export it from each other, and none defines it *)
       error a.alias_loc "cannot import name %s from %s: the modules of an import cycle import it from each other, and none of them defines it" a.aname absolute
-    else error a.alias_loc "module %s has no name %s" absolute a.aname
+    else no_name a.alias_loc absolute a.aname
 
 (* Whether [v]'s top binds [x] by a from-import (one a cycle may have left unresolved). *)
 and imports_name (v : unit_) x =
@@ -846,7 +857,7 @@ and module_ref st (u : unit_) (env : env) ~quiet (parts : string list) loc =
           | None ->
             (match find_file st m with Some _ -> miss st (require st u m loc) | None -> ());
             if (match find_file st m with Some _ -> hidden (require st u m loc) x | None -> false) then not_reexported loc m x
-            else error loc "module %s has no name %s" m x)
+            else no_name loc m x)
     in
     walk (Option.get (module_of env first)) first rest
   | _ -> None

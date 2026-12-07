@@ -12,86 +12,86 @@ file exception_objects.impl.cpp exception_objects.py
 34 12 def __str__(self) -> str:
 40 13 return "LOUD"
 f 35 41 12 __str__
-70 21 def __repr__(self) -> str:
-76 22 return "Shown!"
-f 71 77 21 __repr__
-92 26 def __init__(self, a: int, b: str) -> None:
-97 27 super().__init__(a)
-98 28 self.b = b
-f 93 99 26 __init__
-116 32 def __init__(self, a: int, b: str = "d") -> None:
-121 33 self.b = b
-f 117 122 32 __init__
-140 37 def __init__(self, code: int) -> None:
-145 38 super().__init__()
-146 39 self.code = code
-f 141 147 37 __init__
-165 43 def __init__(self, x: float) -> None:
-170 44 super().__init__("wide", x, None)
-f 166 172 43 __init__
-189 47 def show(e: BaseException) -> None:
-195 48 print(str(e), "|", repr(e), "|", len(e.args))
-213 49 print(e)
-223 50 print(f"{e} {e!r} {e!s:>12}|")
-250 51 print("%s / %r" % (e, e))
-f 190 267 47 show
-270 54 def main() -> None:
-275 55 show(ValueError("bad", 3))
-278 56 show(ValueError("bad"))
-280 57 show(ValueError())
-282 58 show(ValueError(""))
-284 59 show(KeyError("k"))
-286 60 show(KeyError("k", 1))
-289 61 show(KeyError())
-291 62 show(IndexError(7))
-293 63 show(Bad("x"))
-295 64 show(Bad())
-297 65 show(Loud("x"))
-299 66 show(Quiet("q", 2))
-302 67 show(Shown("s"))
-305 68 show(Two(1, "x"))
-310 69 show(Keep(1))
-316 70 show(Keep(1, "z"))
-322 71 show(Keep(1, b="z"))
-328 72 show(Reset(5))
-333 73 show(Wide(2.5))
-337 74 show(ValueError(1.5, None, True, [1, "a", {"k": [2.0]}], 'q"uote'))
-343 75 show(RuntimeError(ValueError("inner")))
-346 76 show(RuntimeError(KeyError("inner"), 2))
-350 77 e = ValueError(2, "two")
-352 78 first = e.args[0]
-353 79 if isinstance(first, int):
-355 80 print(first + 1)
-359 81 for a in e.args:
-361 82 if isinstance(a, str):
-363 83 print("str arg", a)
-368 84 try:
-372 85 raise Two(3, "y")
-l 369 375
-379 87 print(type(caught).__name__, caught, repr(caught))
-397 88 if isinstance(caught, Two):
-398 89 print(caught.b, len(caught.args))
-l 376 401
-402 84 try:
-403 90 try:
-405 91 {"a": 1}["missing"]
-l 404 406
-408 93 print(k, repr(k), len(k.args))
-l 407 410
-411 90 try:
-412 94 try:
-414 95 [1][5]
-l 413 415
-417 97 print(i, repr(i))
-l 416 418
-419 94 try:
-420 98 zero = len(e.args) - 2
-421 99 try:
-423 100 print(1 // zero)
-l 422 424
-426 102 print(z, repr(z))
-l 425 427
-428 99 try:
-f 271 429 54 main
-432 105 main()
-f 433 439 1 <module>
+72 21 def __repr__(self) -> str:
+78 22 return "Shown!"
+f 73 79 21 __repr__
+94 26 def __init__(self, a: int, b: str) -> None:
+99 27 super().__init__(a)
+100 28 self.b = b
+f 95 101 26 __init__
+118 32 def __init__(self, a: int, b: str = "d") -> None:
+123 33 self.b = b
+f 119 124 32 __init__
+142 37 def __init__(self, code: int) -> None:
+147 38 super().__init__()
+148 39 self.code = code
+f 143 149 37 __init__
+167 43 def __init__(self, x: float) -> None:
+172 44 super().__init__("wide", x, None)
+f 168 174 43 __init__
+191 47 def show(e: BaseException) -> None:
+197 48 print(str(e), "|", repr(e), "|", len(e.args))
+215 49 print(e)
+225 50 print(f"{e} {e!r} {e!s:>12}|")
+252 51 print("%s / %r" % (e, e))
+f 192 269 47 show
+272 54 def main() -> None:
+277 55 show(ValueError("bad", 3))
+280 56 show(ValueError("bad"))
+282 57 show(ValueError())
+284 58 show(ValueError(""))
+286 59 show(KeyError("k"))
+288 60 show(KeyError("k", 1))
+291 61 show(KeyError())
+293 62 show(IndexError(7))
+295 63 show(Bad("x"))
+297 64 show(Bad())
+299 65 show(Loud("x"))
+301 66 show(Quiet("q", 2))
+304 67 show(Shown("s"))
+307 68 show(Two(1, "x"))
+312 69 show(Keep(1))
+318 70 show(Keep(1, "z"))
+324 71 show(Keep(1, b="z"))
+330 72 show(Reset(5))
+335 73 show(Wide(2.5))
+339 74 show(ValueError(1.5, None, True, [1, "a", {"k": [2.0]}], 'q"uote'))
+345 75 show(RuntimeError(ValueError("inner")))
+348 76 show(RuntimeError(KeyError("inner"), 2))
+352 77 e = ValueError(2, "two")
+354 78 first = e.args[0]
+355 79 if isinstance(first, int):
+357 80 print(first + 1)
+361 81 for a in e.args:
+363 82 if isinstance(a, str):
+365 83 print("str arg", a)
+370 84 try:
+374 85 raise Two(3, "y")
+l 371 377
+381 87 print(type(caught).__name__, caught, repr(caught))
+399 88 if isinstance(caught, Two):
+400 89 print(caught.b, len(caught.args))
+l 378 403
+404 84 try:
+405 90 try:
+407 91 {"a": 1}["missing"]
+l 406 408
+410 93 print(k, repr(k), len(k.args))
+l 409 412
+413 90 try:
+414 94 try:
+416 95 [1][5]
+l 415 417
+419 97 print(i, repr(i))
+l 418 420
+421 94 try:
+422 98 zero = len(e.args) - 2
+423 99 try:
+425 100 print(1 // zero)
+l 424 426
+428 102 print(z, repr(z))
+l 427 429
+430 99 try:
+f 273 431 54 main
+434 105 main()
+f 435 441 1 <module>

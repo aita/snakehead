@@ -31,6 +31,9 @@ struct TracebackFrame {
 std::vector<TracebackFrame> traceback_frames(const Traceback* tb);
 // traceback.format_exception's text: what CPython's excepthook writes for e.
 std::string format_exception_text(const BaseException* e);
+// str(e) as the report writes it: the class's own __str__, or "<exception str() failed>"; [stopped]
+// gets the fatal error that stopped that __str__ (Fatal::none: none)
+std::string exception_text(const BaseException* e, Fatal* stopped = nullptr);
 // unwind(): the frames a jump to the record at stop leaves, recorded in front of e's traceback.
 void native_leg(BaseException* e, const void* stop);
 // The return addresses of the stack, innermost first, up to the frame holding stop (all: null).

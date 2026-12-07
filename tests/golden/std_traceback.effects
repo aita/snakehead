@@ -1,0 +1,33 @@
+[../../stdlib/traceback.py]
+_tb_name: noraise; noalloc
+_tb_filename: noraise; noalloc
+_tb_source: noraise; noalloc
+_type_name: noraise; noalloc
+_safe_str: noraise; noalloc
+FrameSummary.__init__: may raise IndexError, ValueError; may allocate: line 84 allocates a list
+FrameSummary.__eq__: noraise; noalloc
+FrameSummary.__repr__: noraise; may allocate: line 97 allocates a str
+extract_tb: may raise IndexError, ValueError; may allocate: line 103 allocates a list
+_format_frame: noraise; may allocate: line 114 allocates a str
+_repeated: noraise; may allocate: line 123 allocates a str
+_format_frames: noraise; may allocate: line 129 allocates a list
+format_tb: may raise IndexError, ValueError; may allocate: line 149 calls extract_tb, which allocates a list (line 103)
+_exception_only: may raise ValueError; may allocate: line 155 allocates a list
+_seen_in: noraise; noalloc
+format_exception: may raise IndexError, ValueError; may allocate: line 184 allocates a list
+format_exc: may raise IndexError, ValueError; may allocate: line 217 calls format_exception, which allocates a list (line 184)
+$init: noraise; noalloc
+[std_traceback.py]
+Tagged.__init__: noraise; noalloc
+Tagged.__str__: noraise; may allocate: line 16 allocates a str
+lines: noraise; may allocate: line 20 allocates a list
+lookup: may raise KeyError; noalloc
+through: may raise KeyError; noalloc
+reraise: may raise BaseException; may allocate: line 38 allocates a dict
+raise_again: may raise KeyError; noalloc
+no_paths: may raise ValueError; may allocate: line 48 allocates a list
+Watch.__enter__: noraise; noalloc
+Watch.__exit__: noraise; may allocate: line 65 calls lines, which allocates a list (line 20)
+main: may raise ValueError, IndexError, BaseException, KeyError; may allocate: line 73 resolves the traceback's entries at its first read, which allocates
+$init: noraise; noalloc
+$start: may raise ValueError, IndexError, BaseException, KeyError; may allocate: line 69 calls main, which resolves the traceback's entries at its first read, which allocates (line 73)

@@ -140,6 +140,11 @@ let cpython_diffs (p : program) =
     | Chain (a :: _, _) when (match a.ty with TTuple _ | TTupleOf _ | TList _ -> holds_float a.ty | _ -> false) ->
       may x.loc ~hint:"compare the floats themselves, testing math.isnan() first"
         "comparing containers of floats compares a nan by value, where CPython finds the same nan object equal (SPEC.md 4.3 rows 8, 8a)"
+    | Call (Func fn, _, _) when fn.fmod = "traceback" && List.mem fn.name [ "format_exception"; "format_exc"; "format_tb"; "extract_tb"; "print_exception"; "print_exc" ] ->
+      (* 8.1 item 4: once per module *)
+      may ~once:("traceback-text:" ^ !Syntax.Diag.file) x.loc
+        ~hint:"read a frame's name and line (extract_tb, tb_lineno), not the file's path or the whole text"
+        "the traceback module's text has no caret lines and names files as the build does, where CPython writes carets and the paths it ran (SPEC.md 8.1 item 4)"
     | Call (Builtin { bk = Contains _; _ }, [ c; _ ], _) when (match c.ty with TList t | TTupleOf t -> holds_float t | TTuple ts -> List.exists holds_float ts | _ -> false) ->
       may x.loc ~hint:"compare the floats themselves, testing math.isnan() first"
         "`in` on floats compares a nan by value, where CPython finds the same nan object (SPEC.md 4.3 row 8a)"

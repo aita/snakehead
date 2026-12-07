@@ -305,6 +305,27 @@ str exception_str(const BaseException* e);
 str exception_repr(const BaseException* e);
 // traceback.format_exception(e) joined: the report CPython writes for e uncaught (SPEC.md 4.8; report.cpp)
 str format_exception(const BaseException* e);
+// A class's own __str__, for the runtime (report.cpp, E3): the compiler registers, for
+// each exception class that defines __str__, a function calling it, beside its descriptor.
+using ExceptionStrFn = str (*)(BaseException*);
+bool register_exception_str(const Descriptor* cls, ExceptionStrFn call);
+// str(e) as the report of an uncaught exception and the traceback module write it: the class's
+// own __str__ where it has one (registered), "<exception str() failed>" when that raises;
+// exception_str otherwise (traceback._safe_string).
+str exception_report_str(const BaseException* e);
+// type(e) as the report names it: its qualified name, its module before it outside __main__ and
+// builtins (TracebackException.exc_type_str)
+str exception_type_name(const BaseException* e);
+
+// tb.tb_next and tb.tb_lineno (SPEC.md 4.2); e.__traceback__ is exception_traceback_read
+// (errors.hpp).
+Traceback* traceback_next(Traceback* tb);
+Int traceback_lineno(Traceback* tb);
+// The traceback module's view of an entry (stdlib/traceback.py): its function's name, its file
+// (as tracebacks name it) and its source line, stripped ("" where the source map has none).
+str traceback_name(Traceback* tb);
+str traceback_filename(Traceback* tb);
+str traceback_source(Traceback* tb);
 inline str exception_str_or_none(const BaseException* e) { return e != nullptr ? exception_str(e) : str("None"); }
 inline str exception_repr_or_none(const BaseException* e) { return e != nullptr ? exception_repr(e) : str("None"); }
 

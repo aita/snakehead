@@ -577,6 +577,32 @@ supported module is Snakehead source shipped with the compiler in `stdlib/` (`St
     is reported at the caller's line). **For when WebAssembly builds of programs land** (
     not implemented): `time.sleep` in a web build is to be a
     compile-time error with a neutral message (naming no host), not a wait that a host provides.
+  - `traceback` (E3, SPEC.md 4.2): `format_exception`, `format_exc`, `print_exception`,
+    `print_exc`, `format_tb` and `extract_tb`, with `FrameSummary` (`filename`, `lineno`, `name`,
+    `line`), written in the module after CPython 3.14's `StackSummary.format` and
+    `TracebackException` (the chain from the first cause or context, `_seen`, the notes a line
+    each, `[Previous line repeated N more times]`). The entries are the exception's
+    `__traceback__`; a frame's name, file and source line come from the runtime (`@cpp`:
+    `traceback_name`, `traceback_filename`, `traceback_source`), as a script cannot read
+    `tb_frame`, and `str(e)` is `exception_report_str` (the class's own `__str__`,
+    `<exception str() failed>` when it raises). The text is CPython's less SPEC.md 8.1 item 4 (no
+    caret lines, the paths the build names, one line of a statement over several), with a
+    `cpython-may-diff` warning once per module at the first call (`tests/warnings/traceback_text`).
+    Narrower than typeshed: `format_exception(exc, /, *, limit, chain)` and `print_exception`
+    take the exception (or None) alone, not `(type, value, tb)`; no `file=` (they write to
+    stderr; `print_exc`'s `chain` is keyword-only so that a positional `file` is not taken for
+    it); `extract_tb` gives a `list[FrameSummary]`; `sys.tracebacklimit` is not read; a
+    `FrameSummary` a script makes without a line has `""` (no linecache; None without a
+    lineno), a given line is its first line stripped, as CPython's `line`; two compare equal by
+    filename, lineno and name (CPython's `__eq__`, the locals always None) and are unhashable.
+    Each part left out is a compile-time error "... is not supported by Snakehead yet (SPEC.md
+    4.2)": the module's other names (`print_stack`, `StackSummary`, ...; `Front.no_name`),
+    `file=`, the `(type, value, tb)` form, `StackSummary.format` on `extract_tb`'s list,
+    `end_lineno`, `colno`, `end_colno` and `locals`, unpacking or indexing a `FrameSummary`, and
+    comparing one with a tuple (Snakehead's `__eq__` takes its own class). Tests:
+    `tests/cases/std_traceback.py`, `tests/rejects/traceback_*.py`,
+    `tests/reports/rep_traceback_module.py`, `rep_tb_reread.py` and `rep_tb_shared.py` (dev and
+    release; print_exc's stderr compared by the report normaliser).
   - `heapq`: `heappush`, `heappop`, `heapify`, `heapreplace`, `heappushpop`, `nsmallest`,
     `nlargest` (of any iterable, without `key=`), `merge` (without `key=`; CPython's heap of
     `[value, order, ...]` entries, so equal values keep their iterables' order), and 3.14's
@@ -700,6 +726,7 @@ so the exceptions are compared by `tests/expect/stdlib`.
 | `operator` | the operator functions above | `contains`, `countOf`, `indexOf`, `getitem` (lists) | `itemgetter`, `attrgetter`, `methodcaller` (types from argument values), `pow` (an int to a negative int is a float: a result type of its own), `not_`, `truth` (truth of a type parameter), `is_`, `is_not` (identity), `concat` and the functions of other sequences (overloads), the in-place forms | |
 | `string` | the constants, `capwords` | | `Template` (tier 2) | |
 | `contextlib` | `contextmanager` (a decorator the compiler knows, below), `suppress`, `nullcontext`, `closing` (C7) | `closing` takes and gives a `_SupportsClose` (a Protocol whose `close()` returns None, where typeshed's returns object), not its argument's type; a list of exception classes (`[KeyError, ValueError]`) has no type (mypy: `list[type[Exception]]`); `with m as x` where `__enter__` gives None (`suppress`, `nullcontext()`, `Iterator[None]`); a @contextmanager function without its result annotated | `closing` keeping its argument's type (a type parameter bounded by a Protocol); `nullcontext[None]` as a type (None as a type argument); `AbstractContextManager`, `ContextDecorator` (function decorators); the decorator's ParamSpec | `ExitStack`, the async forms, `redirect_stdout`, `redirect_stderr`, `chdir`; `suppress` of an ExceptionGroup's members |
+| `traceback` | `format_exception`, `format_exc`, `print_exception`, `print_exc`, `format_tb`, `extract_tb`, `FrameSummary` (E3) | the forms taking the exception alone; no `file=` (stderr), `chain` of `print_exc` keyword-only; `extract_tb` gives a `list[FrameSummary]` | `StackSummary` (a list subclass), unpacking or indexing a `FrameSummary` | `format_exception_only`, `format_list`, `print_tb`, `print_list`, `print_last`, the stack functions, `clear_frames`, `TracebackException` |
 | `copy` | | | `copy` (a function of every container type: overloads), `deepcopy` (reflection) | |
 | `textwrap` | `dedent`, `indent` | | `wrap`, `fill`, `shorten` (CPython splits words with `re`, tier 3) | |
 | `statistics` | | | `mean`, `variance`, `stdev`, `pvariance`, `pstdev` (CPython's exact sums of fractions: ints past 64 bits), `fmean` (`math.fsum`), `quantiles`, `median` (an int or a float result: overloads); `median_low`, `median_high`, `mode`, `multimode` are simple, but their `StatisticsError` derives from `ValueError` ("unknown base class ValueError": an exception class deriving from a built-in one other than `Exception`) | |
@@ -4425,7 +4452,7 @@ NameError at run time). An `__exit__` that uses `exc_type` or `tb` has the three
 (`const Descriptor*`, the exception, `Traceback*`), which `detail::call_exit` already passes; one
 that does not keeps the one-argument form; `exc_type` reads as a type object (`__name__`, printed
 as `<class 'KeyError'>`). Not in C2: writing `__cause__`, `__context__` or `__suppress_context__`,
-`__traceback__` (E3), `StopIteration.value` and `SystemExit.code` (built in C6), an exception
+`__traceback__` (built in E3, part 2), `StopIteration.value` and `SystemExit.code` (built in C6), an exception
 `__init__` taking `*args` (rejected), printing `e.args` (an `Any`, rejected by 3.2's rule until it
 is narrowed), and OSError's `[Errno n]` text.
 
@@ -5110,8 +5137,55 @@ passes its line to `run_main`. The report (`format_exception_text`) is CPython's
 from the first cause or context with its two sentences, `[Previous line repeated N more
 times]` after three repeats, the last line and the notes; an unraisable exception's report is
 CPython's too, without the chain or the notes. On WebAssembly the native leg is not walked: a jumped fault's
-frames come from `snakehead run`'s rewrite, as before. The `traceback` module and
-`__traceback__` objects (part 2 of E3) are not built yet.
+frames come from `snakehead run`'s rewrite, as before.
+
+**Built (E3, part 2).** `e.__traceback__` (a `TracebackType | None`) is
+`snakehead::exception_traceback_read`, `tb.tb_next` and `tb.tb_lineno` are `traceback_next` and
+`traceback_lineno`; `tb_frame` and `tb_lasti` are rejected, `tb_next` cannot be assigned, and
+`e.__traceback__ = tb` (of a name) is `with_traceback(tb)`. A script sees one entry per frame, as
+CPython's: reading `__traceback__`, and handing it to an `__exit__` (`detail::call_exit`),
+resolves the chain's native entries in place (`materialize` in `report.cpp`, the report's own
+`resolve` telling which entry each frame came from), each becoming the constant entries of its
+frames, the first in the entry itself and the others linked after it, so that an entry a script
+or an `__exit__` already holds keeps its place. The other readers (`tb_next`, the traceback
+module's helpers) do not resolve: they skip an entry with no frame of the program, so walking a
+chain stays linear. A native entry whose addresses the symboliser could not answer is left as it
+is (the report still resolves it, and a later read tries again). Resolving looks each address up
+in a per-process cache of its located frames (the source-map section, function and lambda
+records found by binary search over sorted records, `map_index`); an address the symboliser
+failed on is not cached. A resolved frame's `Function` constant is made once per function (name,
+file, def line) and kept for the process. Neither cache knows of a module unloaded or loaded
+again at the same addresses (a later host-module reload would have to clear both), and the
+`__str__` registry below is not unregistered at unload either. `materialize` changes the chain
+when it is read, which is safe while one thread runs a script; shared heap two
+threads reading one exception's traceback would race on it, and it will need a compare-and-swap
+of each entry or a lock then. The raise and the quiet clause pay nothing for this: the walk at a
+jump is part 1's, and nothing is resolved until a script reads the traceback (measured: below).
+A class that defines `__str__` registers a call of it with the runtime beside its descriptor (a
+`static const bool <class>_str_registered_ = snakehead::register_exception_str(...)` of internal
+linkage, decls.ml, which `split.ml` keeps in the implementation unit; the registry is guarded by
+a mutex; the C++ call is virtual for overrides below); a generic exception class's own `__str__`
+is rejected, as it has no one descriptor to register with. The report's last line, the
+unraisable report and the `traceback` module use it (`exception_text`), run under an entry of its
+own with the pending exception and the fault's state kept aside, and write CPython's
+`<exception str() failed>` when it raises or is stopped (in a finalizer, BaseException's own
+text). A fatal error inside it still stops the script: the traceback module's call stops again
+at the innermost host entry after the state is restored (`exception_report_str`), and the report
+of an uncaught exception writes the fatal error's message, then the report with `<exception str()
+failed>`, and exits with status 1 (`tests/expect/memory/str_fatal_*`). The `traceback` module is
+`stdlib/traceback.py` (Standard modules). On WebAssembly the stack is still not walked, so
+`__traceback__` and the module hold only the constant entries (the frames a test passed); the
+frames a jump left are missing there, and the report keeps its `in <function> (wasm offset ...)`
+line for `snakehead run` and `snakehead symbolize` to rewrite. A table from code offsets to
+frames (names, files, lines only) built with the web export could fill them in later; it is
+optional, decided with the export (review, question B). Measured (WSL, clang 21,
+`--release`, 5 runs interleaved, base 0.2 at c7e1eaa4): a `KeyError` taken by a quiet clause 188
+to 237 ns on 0.2, 184 to 222 ns with this; by a clause with `as e`, 886 to 1293 ns and 862 to
+989 ns; a raise whose clause reads `e.__traceback__.tb_lineno`, 2.9 to 3.5 us once the addresses
+are cached. The first read in a process pays for the symboliser: 27 to 32 ms on Linux, where
+`llvm-symbolizer` is started as a process for each batch of new addresses (on Windows, DbgHelp's
+first `SymInitialize` and the loading of the program's PDB); each later read of new addresses
+starts it again.
 
 ### 4. The depth count
 

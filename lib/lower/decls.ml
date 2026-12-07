@@ -990,6 +990,16 @@ and lower_class_ ?(out_of_line = false) (m : module_) src (c : cls) : C.decl lis
                    (String.concat ", " args));
         C.DText (Printf.sprintf "%sinline bool key_equal(%s a, %s b) { return snakehead::py_eq(a, b); }" head t t) ]
     | _ -> [] in
+  (* an exception class's own __str__, which the report of an uncaught exception and the
+     traceback module call (SPEC.md 4.2, E3): registered with the runtime beside the
+     descriptor, by a variable of internal linkage of the unit that defines the descriptor (Split
+     moves it there; the call is virtual for overrides below) *)
+  let exc_str = match List.find_opt (fun (me : meth) -> me.mname = "__str__") c.methods with
+    | Some me when head = "" && (not c.value) && Hir.subclass c Semantic.Exceptions.base_exc ->
+      let var = String.map (fun ch -> match ch with 'a' .. 'z' | 'A' .. 'Z' | '0' .. '9' -> ch | _ -> '_') cn in
+      [ C.DText (Printf.sprintf "static const bool %s_str_registered_ = snakehead::register_exception_str(&%s::descriptor, [](snakehead::BaseException* e) -> snakehead::str { return static_cast<%s*>(e)->%s(); });"
+                   var cn cn (method_cpp_name me)) ]
+    | _ -> [] in
   let defs = (if out_of_line then List.concat_map (fun me -> snd (lower_method ~out_of_line m src c me)) methods else []) in
   (* reflection's member table (step 1b), once the program reflects: before the
      descriptor, which points to it *)
@@ -1034,7 +1044,7 @@ and lower_class_ ?(out_of_line = false) (m : module_) src (c : cls) : C.decl lis
                       head cn cn cn finalize cn);
            C.DText (Printf.sprintf "%sconst snakehead::Descriptor %s::descriptor{\"%s\", %s, &%s::gc_type, \"%s\", snakehead::type_id(\"%s\", \"%s\"), snakehead::Kind::Class, %s, snakehead::object_offset_of<%s>%s};"
                       head cn (exc_type_name c) base_desc cn md md c.cname flags cn display) ])
-   @ hashing @ Structural.class_decls c,
+   @ exc_str @ hashing @ Structural.class_decls c,
    defs)
 
 let lower_const (k : const) : C.decl =

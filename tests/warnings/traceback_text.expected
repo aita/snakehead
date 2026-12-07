@@ -1,0 +1,2 @@
+tests/warnings/traceback_text.py:13:19: warning: may differ from CPython: the traceback module's text has no caret lines and names files as the build does, where CPython writes carets and the paths it ran (SPEC.md 8.1 item 4) (and 1 more site) [cpython-may-diff]
+  hint: read a frame's name and line (extract_tb, tb_lineno), not the file's path or the whole text
