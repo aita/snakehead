@@ -22,44 +22,84 @@ let alloc_of = function TBytes -> "allocates a bytes" | TByteArray -> "allocates
 
 type codec = Utf8 | Ascii | Latin1
 
-(* An encoding's name as CPython's codec registry finds it (encodings.normalize_encoding and
-   encodings.aliases): lower case, each run of other characters than letters, digits and '.'
-   one '_'. The three codecs the runtime has, with their aliases; any other is CPython's
-   LookupError, which the compiler reports (the name must be a constant). *)
-let codec_of_name loc (name : string) =
+(* An encoding's name as CPython's codec registry finds it: lower case, then
+   encodings.normalize_encoding (each run of characters other than letters, digits and '.' one
+   '_', none at the start; a non-ASCII character counts as a letter, which CPython drops: each is
+   taken so here), then encodings.aliases (the name, then with each '.' a '_'), then the codecs'
+   own module names (a name with a '.' is no module). The three codecs the runtime has; None for
+   any other. The runtime's lookup of a name given when the program runs is the same
+   (runtime/src/bytes.cpp, codec_named). *)
+let codec_of_name (name : string) =
   let b = Buffer.create (String.length name) in
   let gap = ref false in
   String.iter (fun c ->
       let c = Char.lowercase_ascii c in
-      if (c >= 'a' && c <= 'z') || (c >= '0' && c <= '9') || c = '.' then begin
+      let kept = (c >= 'a' && c <= 'z') || (c >= '0' && c <= '9') || c = '.' in
+      if Char.code c >= 0x80 && Char.code c < 0xC0 then ()   (* a continuation byte *)
+      else if kept || Char.code c >= 0xC0 then begin
         if !gap && Buffer.length b > 0 then Buffer.add_char b '_';
         gap := false;
-        Buffer.add_char b c
+        if kept then Buffer.add_char b c
       end else gap := true) name;
-  match Buffer.contents b with
-  | "utf_8" | "utf8" | "u8" | "utf" | "utf8_ucs2" | "utf8_ucs4" | "cp65001" -> Utf8
-  | "ascii" | "646" | "ansi_x3.4_1968" | "ansi_x3_4_1968" | "ansi_x3.4_1986" | "cp367" | "csascii" | "ibm367"
-  | "iso646_us" | "iso_646.irv_1991" | "iso_ir_6" | "us" | "us_ascii" -> Ascii
-  | "latin_1" | "latin1" | "latin" | "l1" | "8859" | "cp819" | "csisolatin1" | "iso8859" | "iso8859_1" | "iso_8859_1"
-  | "iso_8859_1_1987" | "iso_ir_100" -> Latin1
-  | _ ->
-    error loc "unknown encoding: %s (CPython raises LookupError; the encodings are utf-8, ascii and latin-1 yet)" name
+  let alias = function
+    | "utf8" | "u8" | "utf" | "utf8_ucs2" | "utf8_ucs4" | "cp65001" -> Some Utf8
+    | "646" | "ansi_x3.4_1968" | "ansi_x3_4_1968" | "ansi_x3.4_1986" | "cp367" | "csascii" | "ibm367" | "iso646_us"
+    | "iso_646.irv_1991" | "iso_ir_6" | "us" | "us_ascii" -> Some Ascii
+    | "8859" | "cp819" | "csisolatin1" | "ibm819" | "iso8859" | "iso8859_1" | "iso_8859_1" | "iso_8859_1_1987"
+    | "iso_ir_100" | "l1" | "latin" | "latin1" -> Some Latin1
+    | _ -> None in
+  let n = Buffer.contents b in
+  match alias n with
+  | Some c -> Some c
+  | None -> (
+    match alias (String.map (fun c -> if c = '.' then '_' else c) n) with
+    | Some c -> Some c
+    | None when String.contains n '.' -> None
+    | None -> (match n with "utf_8" -> Some Utf8 | "ascii" -> Some Ascii | "latin_1" -> Some Latin1 | _ -> None))
 
 let codec_suffix = function Utf8 -> "utf8" | Ascii -> "ascii" | Latin1 -> "latin1"
 
-(* encoding= and errors=: literals (the codec is chosen when compiling), errors only 'strict' *)
-let codec_arg loc (e : A.expr option) =
-  match e with
-  | None -> Utf8
-  | Some { desc = A.Constant (A.Str s); loc } -> codec_of_name loc s
-  | Some e -> error e.loc "the encoding must be a str literal here (the codec is chosen when compiling)"
+(* How the codec is chosen: [Known], when compiling, for a literal name (or none: utf-8)
+   the runtime has, with errors "strict" (or none); [Named], when the program runs, with the
+   name and errors as str values (runtime: encode_named, decode_named), for a computed name or
+   errors (a computed errors is warned of: cpython-may-diff). A literal name the runtime does not
+   have is an error (CPython may have the codec: telling its names apart would need its list),
+   and so is a literal errors other than "strict": the other handlers are not supported yet. *)
+type choice = Known of codec | Named of expr * expr
 
-let errors_arg (e : A.expr option) =
-  match e with
-  | None | Some { desc = A.Constant (A.Str "strict"); _ } -> ()
-  | Some { desc = A.Constant (A.Str s); loc } ->
-    error loc "errors='%s' is not supported yet (only 'strict', the default: an error raises)" s
-  | Some e -> error e.loc "errors= must be a str literal here ('strict')"
+let codec_choice (chk : chk) what loc (enc : A.expr option) (errs : A.expr option) =
+  let strict =
+    match errs with
+    | None | Some { desc = A.Constant (A.Str "strict"); _ } -> true
+    | Some { desc = A.Constant (A.Str s); loc } ->
+      error loc "errors='%s' is not supported yet (only 'strict', the default: an error raises)" s
+    | Some (e : A.expr) ->
+      Syntax.Diag.warn Syntax.Diag.May_diff e.loc
+        ~hint:"pass \"strict\" (or leave errors out), or handle the error with try/except"
+        "errors given when the program runs: Snakehead has only the handler \"strict\", so where the codec meets an error any other (CPython's \"ignore\", \"replace\", ...) raises LookupError, where CPython applies it";
+      false in
+  let known =
+    match enc with
+    | None -> Some Utf8
+    | Some { desc = A.Constant (A.Str s); loc } -> (
+      if String.contains s '\000' then error loc "the encoding's name holds a NUL (CPython raises ValueError: embedded null character)";
+      match codec_of_name s with
+      | Some c -> Some c
+      | None ->
+        error loc "unknown encoding: %s (Snakehead supports utf-8, ascii and latin-1, by any of CPython's names for them; a name given when the program runs is looked up then)" s)
+    | Some _ -> None in
+  match known with
+  | Some c when strict -> Known c
+  | _ ->
+    let arg name default = function
+      | None -> mk (Str default) TStr loc
+      | Some (e : A.expr) ->
+        let x = chk ~expected:TStr e in
+        no_any x ("passing it to " ^ what);
+        if x.ty <> TStr then error e.loc "%s argument '%s' must be str, not %s (CPython raises TypeError)" what name (ty_name x.ty);
+        x in
+    let name = arg "encoding" "utf-8" enc in
+    Named (name, arg "errors" "strict" errs)
 
 (* Arguments to named parameters, by position then by keyword, as CPython binds them. *)
 let bind loc what (names : string list) (args : A.expr list) (kws : A.keyword list) =
@@ -77,18 +117,17 @@ let bind loc what (names : string list) (args : A.expr list) (kws : A.keyword li
   Array.to_list slots
 
 (* s.encode(encoding, errors), bytes(s, encoding), bytearray(s, encoding): the encoder of the
-   codec, a bytes (copied into a bytearray for one) *)
-let encode loc (s : expr) codec (result : ty) =
-  let b = call_rt (runtime ~fails:true ~allocates:"allocates a bytes" (CFunc ("snakehead::encode_" ^ codec_suffix codec))) TBytes loc [ s ] in
+   codec, or the one named when the program runs; a bytes (copied into a bytearray for one) *)
+let encode loc (s : expr) choice (result : ty) =
+  let b = match choice with
+    | Known codec -> call_rt (runtime ~fails:true ~allocates:"allocates a bytes" (CFunc ("snakehead::encode_" ^ codec_suffix codec))) TBytes loc [ s ]
+    | Named (name, errs) -> call_rt (runtime ~fails:true ~allocates:"allocates a bytes" (CFunc "snakehead::encode_named")) TBytes loc [ s; name; errs ] in
   if result = TBytes then b
   else call_rt (runtime ~allocates:"allocates a bytearray" (CFunc "snakehead::bytearray::of_view")) TByteArray loc [ b ]
 
 let str_encode (chk : chk) loc (s : expr) (args : A.expr list) kws =
   match bind loc "str.encode()" [ "encoding"; "errors" ] args kws with
-  | [ enc; errs ] ->
-    ignore chk;
-    errors_arg errs;
-    encode loc s (codec_arg loc enc) TBytes
+  | [ enc; errs ] -> encode loc s (codec_choice chk "str.encode()" loc enc errs) TBytes
   | _ -> assert false
 
 (* -- arguments ----------------------------------------------------------------------- *)
@@ -143,9 +182,8 @@ let construct (chk : chk) loc (t : ty) (args : A.expr list) (kws : A.keyword lis
   | [ Some s; enc; errs ] when enc <> None || errs <> None ->
     let x = chk s in
     if x.ty <> TStr then error s.loc "%s() with an encoding takes a str, not %s" name (ty_name x.ty);
-    errors_arg errs;
     if enc = None then error loc "string argument without an encoding (CPython raises TypeError)";
-    encode loc x (codec_arg loc enc) t
+    encode loc x (codec_choice chk (name ^ "()") loc enc errs) t
   | [ Some s; None; None ] -> (
     let x = widen (chk s) in
     no_any x ("passing it to " ^ name ^ "()");
@@ -183,10 +221,10 @@ let method_call (chk : chk) loc (b : expr) (t : ty) attr (args : A.expr list) (k
   match (attr, t) with
   | "decode", _ -> (
     match bind loc what [ "encoding"; "errors" ] args kws with
-    | [ enc; errs ] ->
-      errors_arg errs;
-      let c = codec_arg loc enc in
-      call_method loc b TStr ("decode_" ^ codec_suffix c) ~writes:false ~fails:(c <> Latin1) ~allocates:"allocates a str" []
+    | [ enc; errs ] -> (
+      match codec_choice chk what loc enc errs with
+      | Known c -> call_method loc b TStr ("decode_" ^ codec_suffix c) ~writes:false ~fails:(c <> Latin1) ~allocates:"allocates a str" []
+      | Named (name, errs) -> call_method loc b TStr "decode_named" ~writes:false ~fails:true ~allocates:"allocates a str" [ name; errs ])
     | _ -> assert false)
   | "hex", _ ->
     no_kws ();

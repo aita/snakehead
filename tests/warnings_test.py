@@ -1,8 +1,8 @@
 """Compile-time warnings: each tests/warnings/NAME.py checked prints, on stderr, exactly what
 tests/warnings/NAME.expected holds (Syntax.Diag's warnings of code that differs, or may differ,
 from CPython, and the checker's other warnings), and so does tests/warnings/DIR/NAME.py, a case
-with its own snakehead.build (a host API); then the options that switch them off or make them
-errors.
+with its own snakehead.build (a host API) or its own modules (a package beside it); then the
+options that switch them off or make them errors.
 
     python tests/warnings_test.py [--snakehead PATH] [--update]
 """
@@ -44,6 +44,7 @@ def main() -> int:
     # the options
     diff = "tests/warnings/int_float.py"
     may = "tests/warnings/may_diff.py"
+    raises = "tests/warnings/init_import/init_import.py"
     options = [
         (diff, ["--no-cpython-diff-warnings"], 0, lambda err: ": warning:" not in err),
         (diff, ["--cpython-diff-warnings=off"], 0, lambda err: ": warning:" not in err),
@@ -55,6 +56,11 @@ def main() -> int:
         (may, ["--no-cpython-diff-warnings"], 0, lambda err: "[cpython-may-diff]" in err),
         (may, ["--cpython-may-diff-warnings=error"], 1,
          lambda err: ": warning:" not in err and "error: may differ from CPython: fact is on a cycle" in err),
+        # code that always raises (D1): its own tag
+        (raises, ["--no-always-raises-warnings"], 0, lambda err: ": warning:" not in err),
+        (raises, ["--no-cpython-diff-warnings", "--no-cpython-may-diff-warnings"], 0, lambda err: "[always-raises]" in err),
+        (raises, ["--always-raises-warnings=error"], 1,
+         lambda err: ": warning:" not in err and "error: always raises: `from ioimp.a import LIMIT`" in err),
         # an import cycle's modules run each other's initialisation once: no recursion
         ("tests/cycles/plain/plain.py", [], 0, lambda err: "cycle of calls" not in err),
         ("tests/cycles/selfimp/selfimp.py", [], 0, lambda err: "cycle of calls" not in err),

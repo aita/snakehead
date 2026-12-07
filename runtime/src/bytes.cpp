@@ -671,6 +671,128 @@ bytes encode_ascii(const str& s) { return encode_narrow(s, 0x80, "ascii", "ordin
 
 bytes encode_latin1(const str& s) { return encode_narrow(s, 0x100, "latin-1", "ordinal not in range(256)"); }
 
+// -- codecs named when the program runs ----------------------------------------------
+
+namespace {
+
+enum class Codec : std::uint8_t { Utf8, Ascii, Latin1, Unknown };
+
+// A codec's name as CPython's registry finds it: lower case, then encodings.normalize_encoding
+// (each run of characters other than letters, digits and '.' one '_', none at the start; a
+// non-ASCII character counts as a letter, which CPython drops: Snakehead takes every one so),
+// then encodings.aliases (the name, then with each '.' a '_'), then the codecs' own module names
+// (utf_8, ascii, latin_1; a name with a '.' is no module). The compiler's Bytes_check.codec_of_name
+// is the same, for a literal name.
+Codec codec_named(std::string_view name)
+{
+    std::string n;
+    n.reserve(name.size());
+    bool gap = false;
+    for (const char ch : name) {
+        auto c = static_cast<unsigned char>(ch);
+        if (c >= 0x80 && c < 0xC0)
+            continue;   // a continuation byte: the character was taken at its first byte
+        if (c >= 'A' && c <= 'Z')
+            c = static_cast<unsigned char>(c - 'A' + 'a');
+        const bool kept = (c >= 'a' && c <= 'z') || (c >= '0' && c <= '9') || c == '.';
+        if (kept || c >= 0xC0) {
+            if (gap && !n.empty())
+                n += '_';
+            gap = false;
+            if (kept)
+                n += static_cast<char>(c);
+        } else
+            gap = true;
+    }
+    static constexpr std::string_view utf8[] = {"utf8", "u8", "utf", "utf8_ucs2", "utf8_ucs4", "cp65001"};
+    static constexpr std::string_view ascii[] = {"646", "ansi_x3.4_1968", "ansi_x3_4_1968", "ansi_x3.4_1986", "cp367", "csascii",
+                                                 "ibm367", "iso646_us", "iso_646.irv_1991", "iso_ir_6", "us", "us_ascii"};
+    static constexpr std::string_view latin1[] = {"8859", "cp819", "csisolatin1", "ibm819", "iso8859", "iso8859_1",
+                                                  "iso_8859_1", "iso_8859_1_1987", "iso_ir_100", "l1", "latin", "latin1"};
+    const auto alias = [&](std::string_view k) {
+        for (const std::string_view a : utf8)
+            if (a == k)
+                return Codec::Utf8;
+        for (const std::string_view a : ascii)
+            if (a == k)
+                return Codec::Ascii;
+        for (const std::string_view a : latin1)
+            if (a == k)
+                return Codec::Latin1;
+        return Codec::Unknown;
+    };
+    Codec c = alias(n);
+    if (c != Codec::Unknown)
+        return c;
+    std::string under = n;
+    for (char& ch : under)
+        if (ch == '.')
+            ch = '_';
+    c = alias(under);
+    if (c != Codec::Unknown || n.find('.') != std::string::npos)
+        return c;
+    if (n == "utf_8")
+        return Codec::Utf8;
+    if (n == "ascii")
+        return Codec::Ascii;
+    if (n == "latin_1")
+        return Codec::Latin1;
+    return Codec::Unknown;
+}
+
+// The arguments, as CPython takes them: neither holds a NUL (ValueError), then the codec is
+// looked up (LookupError: unknown encoding). Codec::Unknown with the fault deferred.
+Codec named_codec(const str& encoding, const str& errors)
+{
+    const std::string_view e = encoding.view();
+    if (e.find('\0') != std::string_view::npos || errors.view().find('\0') != std::string_view::npos) {
+        defer_fault(FaultKind::ValueError, "embedded null character", 23);
+        return Codec::Unknown;
+    }
+    const Codec c = codec_named(e);
+    if (c == Codec::Unknown)
+        defer_built(FaultKind::LookupError, [&] { return "unknown encoding: " + std::string(e); });
+    return c;
+}
+
+// The codec met an error (its fault deferred): CPython looks the error handler up only then, so
+// another name than "strict" (the only one Snakehead has) is its LookupError in place of the
+// codec's error
+void error_handler(const str& errors)
+{
+    const std::string_view h = errors.view();
+    if (deferred && h != "strict")
+        defer_built(FaultKind::LookupError, [&] { return "unknown error handler name '" + std::string(h) + "'"; });
+}
+
+}  // namespace
+
+bytes encode_named(const str& s, const str& encoding, const str& errors)
+{
+    bytes r;
+    switch (named_codec(encoding, errors)) {
+    case Codec::Utf8: r = detail::encode_utf8(s); break;
+    case Codec::Ascii: r = detail::encode_ascii(s); break;
+    case Codec::Latin1: r = detail::encode_latin1(s); break;
+    case Codec::Unknown: return r;
+    }
+    error_handler(errors);
+    return r;
+}
+
+str decode_named(std::string_view s, const str& encoding, const str& errors)
+{
+    str r;
+    switch (named_codec(encoding, errors)) {
+    case Codec::Utf8: r = detail::decode_utf8(s); break;
+    case Codec::Ascii: r = detail::decode_ascii(s); break;
+    case Codec::Latin1: r = detail::decode_latin1(s); break;
+    case Codec::Unknown: return r;
+    }
+    error_handler(errors);
+    return r;
+}
+
 }  // namespace detail
 
 str repr(const bytes& b) { return str(detail::bytes_repr(b.view())); }

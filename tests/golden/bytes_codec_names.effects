@@ -1,0 +1,3 @@
+encode: not realtime: line 9 allocates a bytes
+decode: not realtime: line 20 allocates a str
+main: may raise UnicodeEncodeError, ValueError, LookupError, UnicodeDecodeError; not realtime: line 30 allocates a list

@@ -1,0 +1,2 @@
+tests/warnings/init_attr/ioattr/b.py:4:13: warning: always raises: size of module ioattr.a is read while ioattr.a is still initialising (an import cycle), before line 5 of ioattr/a.py binds it: AttributeError when it runs, as in CPython [always-raises]
+  hint: bind size in ioattr.a before the import that leads here, or import ioattr.a and read ioattr.a.size where its top has run

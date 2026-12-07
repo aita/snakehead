@@ -101,6 +101,11 @@ std::string bytes_repr(std::string_view s);   // b'...', as CPython writes it
 str decode_utf8(std::string_view s);    // UnicodeDecodeError as CPython raises it
 str decode_ascii(std::string_view s);
 str decode_latin1(std::string_view s);
+// b.decode(encoding, errors) with a codec named when the program runs: the name looked up
+// as CPython's codec registry looks it up (LookupError for one not known), the error handler
+// only when the codec meets an error ("strict" alone: LookupError for any other), ValueError for
+// an embedded NUL in either
+str decode_named(std::string_view s, const str& encoding, const str& errors);
 std::int64_t compare_bytes(std::string_view a, std::string_view b);
 SNAKEHEAD_INLINE void check_separator(std::string_view separator)
 {
@@ -204,6 +209,12 @@ public:
         return r;
     }
     str decode_latin1() const { return detail::decode_latin1(self().view()); }
+    SNAKEHEAD_INLINE str decode_named(const str& encoding, const str& errors) const
+    {
+        str r = detail::decode_named(self().view(), encoding, errors);
+        detail::raise_deferred();
+        return r;
+    }
 
     // b[start:stop] (bounds clamped as CPython does) and b[start:stop:step]
     Self slice(Int start, Int stop) const
@@ -636,6 +647,17 @@ SNAKEHEAD_INLINE bytes encode_ascii(const str& s)
 SNAKEHEAD_INLINE bytes encode_latin1(const str& s)
 {
     bytes r = detail::encode_latin1(s);
+    detail::raise_deferred();
+    return r;
+}
+// s.encode(encoding, errors), bytes(s, encoding, errors), bytearray(...) with a codec named when
+// the program runs, as decode_named looks it up
+namespace detail {
+bytes encode_named(const str& s, const str& encoding, const str& errors);
+}
+SNAKEHEAD_INLINE bytes encode_named(const str& s, const str& encoding, const str& errors)
+{
+    bytes r = detail::encode_named(s, encoding, errors);
     detail::raise_deferred();
     return r;
 }

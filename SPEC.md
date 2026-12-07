@@ -125,19 +125,19 @@ What is supported: modules and packages as CPython has them, within the subset (
   - for an undotted module in the program's first directory, `cannot import name 'x' from 'm' (consider renaming 'm.py' if it has the same name as a library you intended to import)`, and `module 'm' has no attribute 'x' (consider renaming ...)`;
   - otherwise `cannot import name 'x' from partially initialized module 'pkg.a' (most likely due to a circular import) (pkg/a.py)`, and `partially initialized module 'pkg.a' from 'pkg/a.py' has no attribute 'x' (most likely due to a circular import)`.
 
-These are run-time errors (`tests/expect/cycles`), and they can be caught.
+These are run-time errors (`tests/expect/cycles`), and they can be caught. Where the order shows that a read always fails, the compiler also warns of it (D1).
 
 The decisions of the plan:
 
-- **D1** (provisional): a read the order of initialisation shows always fails raises at run time, like any other. It is not a compile-time error.
-- **D2** (provisional): the errors are catchable exceptions, not faults.
+- **D1** (decided): a read that the order of initialisation shows always fails stays a run-time error, as in CPython, and the compiler also gives a **warning** where it can show it (`always-raises`: only where the read is certain to fail on the path the tops take, never on a maybe; COMPILER.md, "Import cycles").
+- **D2** (decided): the errors are catchable exceptions, not faults.
 - **D3**: the path in the messages is relative to the project, as tracebacks name it.
-- **D4** (provisional): a cycle's members share one C++ unit named `<first member>.cycle_`. Each member keeps a forwarding module of its own name.
+- **D4** (decided): a cycle's members share one C++ unit named `<first member>.cycle_`. Each member keeps a forwarding module of its own name.
 - **D5** (provisional, invisible): "bound" is a progress mark per module, plus a flag for a variable bound inside a compound statement.
 - **D6**: `from m import x` of a variable while `m` is still initialising copies the value, at a module's top and inside a function alike (the latter decided on the 4c review). A later rebinding is not seen.
-- **D7** (provisional): the program's first module imported by its own name is rejected when compiling. CPython would run it twice.
+- **D7** (decided): the program's first module imported by its own name is rejected when compiling. CPython would run it twice.
 - **D8** (invisible): a cycle closed only by a function-level import is still one unit.
-- **D9** (provisional): an unannotated variable typed from a member's variable that is not typed yet asks for a hint.
+- **D9** (decided): an unannotated variable typed from a member's variable that is not typed yet asks for a hint.
 
 Differences from CPython that remain:
 

@@ -189,6 +189,10 @@ let runtime_raises (call : bcpp) =
   | _ when prefix "snakehead::overload_member" -> [ type_error ]
   | _ when prefix "snakehead::format_" -> [ value_error ]   (* a format spec it cannot apply *)
   | _ when prefix "snakehead::math::" -> [ value_error; overflow ]
+  (* a codec named when the program runs: the codec's error, an unknown name or error
+     handler (LookupError), a NUL in either (ValueError) *)
+  | "decode_named" -> [ unicode_decode; find "LookupError"; value_error ]
+  | "snakehead::encode_named" -> [ unicode_encode; find "LookupError"; value_error ]
   | _ when prefix "decode_" -> [ unicode_decode ]
   | _ when prefix "snakehead::encode_" -> [ unicode_encode ]
   | _ when suffix "::of_count" || suffix "::of_ints" || suffix "::fromhex" -> [ value_error ]

@@ -1,0 +1,2 @@
+tests/warnings/init_import/ioimp/b.py:5:21: warning: always raises: `from ioimp.a import LIMIT` runs while module ioimp.a is still initialising (an import cycle), before line 5 of ioimp/a.py binds LIMIT: ImportError when it runs, as in CPython [always-raises]
+  hint: bind LIMIT in ioimp.a before the import that leads here, or import ioimp.a and read ioimp.a.LIMIT where its top has run

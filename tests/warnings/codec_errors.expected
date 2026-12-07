@@ -1,0 +1,4 @@
+tests/warnings/codec_errors.py:8:33: warning: may differ from CPython: errors given when the program runs: Snakehead has only the handler "strict", so where the codec meets an error any other (CPython's "ignore", "replace", ...) raises LookupError, where CPython applies it [cpython-may-diff]
+  hint: pass "strict" (or leave errors out), or handle the error with try/except
+tests/warnings/codec_errors.py:8:63: warning: may differ from CPython: errors given when the program runs: Snakehead has only the handler "strict", so where the codec meets an error any other (CPython's "ignore", "replace", ...) raises LookupError, where CPython applies it [cpython-may-diff]
+  hint: pass "strict" (or leave errors out), or handle the error with try/except

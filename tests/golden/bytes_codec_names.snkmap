@@ -1,0 +1,39 @@
+snakehead-sourcemap 1
+file bytes_codec_names.cppm bytes_codec_names.py
+file bytes_codec_names.impl.cpp bytes_codec_names.py
+23 7 def encode(s: str, enc: str, errors: str = "strict") -> None:
+26 8 try:
+30 9 print(enc, s.encode(enc, errors))
+35 11 print(type(e).__name__)
+38 13 print(type(e).__name__)
+41 15 print(type(e).__name__)
+43 8 try:
+47 18 def decode(b: bytes, enc: str, errors: str = "strict") -> None:
+50 19 try:
+54 20 print(enc, b.decode(enc, errors), bytearray(b).decode(encoding=enc, errors=errors))
+61 22 print(type(e).__name__)
+64 24 print(type(e).__name__)
+67 26 print(type(e).__name__)
+69 19 try:
+73 29 def main() -> None:
+77 30 names = ["utf-8", "UTF8", "  Utf--8 ", "u8", "cp65001", "ascii", "US-ASCII", "646", "ansi_x3.4_1968",
+83 33 for enc in names:
+85 34 encode("caf\xe9", enc)
+86 35 decode(b"caf\xc3\xa9", enc)
+89 36 for enc in ["ascii", "latin-1"]:
+91 37 encode("caf\u20ac", enc)
+93 38 encode("abc", "ascii", "bogus")         # no error met: the handler is not looked up
+94 39 encode("caf\xe9", "ascii", "bogus")     # met: unknown error handler
+95 40 decode(b"\xff", "utf-8", "bogus")
+96 41 decode(b"\xff", "latin-1", "bogus")
+97 42 encode("abc", "utf\x008")
+98 43 encode("abc", "utf-8", "str\x00ict")
+99 44 enc = "latin-1"
+100 45 try:
+104 46 print(bytes("caf\xe9", enc), bytearray("caf\xe9", enc, "strict"), bytes("x", encoding=enc, errors="strict"))
+112 47 bad = "nope"
+114 48 print(bytes("caf\xe9", bad))
+119 50 print(type(e).__name__)
+121 45 try:
+122 51 errs = "strict"
+124 52 print("caf\xe9".encode("utf-8", errs), b"caf\xe9".decode("latin-1", errs))

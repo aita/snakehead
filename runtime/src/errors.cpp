@@ -388,6 +388,7 @@ BaseException* make_of_kind(FaultKind kind)
     case FaultKind::NameError: return make<NameError>();
     case FaultKind::UnicodeDecodeError: return make<UnicodeDecodeError>();   // (args (message,): C2 makes CPython's five)
     case FaultKind::UnicodeEncodeError: return make<UnicodeEncodeError>();
+    case FaultKind::LookupError: return make<LookupError>();
     case FaultKind::Uncaught: break;
     }
     return make<RuntimeError>();
@@ -428,6 +429,7 @@ const Descriptor* fault_class(FaultKind kind)
     case FaultKind::NameError: return &NameError::descriptor;
     case FaultKind::UnicodeDecodeError: return &UnicodeDecodeError::descriptor;
     case FaultKind::UnicodeEncodeError: return &UnicodeEncodeError::descriptor;
+    case FaultKind::LookupError: return &LookupError::descriptor;
     case FaultKind::Uncaught: break;
     }
     return nullptr;
@@ -506,6 +508,7 @@ const char* kind_name(FaultKind kind)
     case FaultKind::NameError: return "NameError";
     case FaultKind::UnicodeDecodeError: return "UnicodeDecodeError";
     case FaultKind::UnicodeEncodeError: return "UnicodeEncodeError";
+    case FaultKind::LookupError: return "LookupError";
     case FaultKind::Uncaught: return "Exception";
     }
     return "Fault";
@@ -1025,7 +1028,7 @@ extern "C" void snakehead_host_fault(const char* kind, const char* text, std::si
 {
     snakehead::Context& c = snakehead::ctx();
     c.host_fault_kind = snakehead::FaultKind::RuntimeError;
-    for (int k = 0; k <= static_cast<int>(snakehead::FaultKind::UnicodeEncodeError); k++)
+    for (int k = 0; k <= static_cast<int>(snakehead::FaultKind::LookupError); k++)
         if (std::strcmp(snakehead::kind_name(static_cast<snakehead::FaultKind>(k)), kind) == 0)
             c.host_fault_kind = static_cast<snakehead::FaultKind>(k);
     snakehead::host_text.assign(text, size);

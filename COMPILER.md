@@ -298,12 +298,12 @@ constants, Enums, exceptions, generators and generic functions, as in one module
   Each member's checker state is saved between its phases. Before each phase a member sees
   the names the others have declared since; one used before its member declares it (an
   unannotated variable typed by a member checked later, in the order of initialisation) asks
-  for an annotation (`Context.cycle_not_ready`; D9 of the plan, provisional). Every member of
+  for an annotation (`Context.cycle_not_ready`, D9 of the plan). Every member of
   a cycle gets an initialisation function, even an empty one, which the others' imports run.
   `snakehead check` accepts cycles.
   - **One C++ unit per cycle** (4b, `Cycle_unit`, `Build.generate`). A cycle's members share
     one interface unit, `<first member>.cycle_` (`.cppm`, or `.hpp` in the header form; D4 of
-    the plan, provisional; a module of that name is rejected as a collision). Each member keeps
+    the plan, decided; a module of that name is rejected as a collision). Each member keeps
     its own implementation unit (`module <first>.cycle_;`, or its `.cpp` including the merged
     header), and gets a forwarding module (`export module m; export import <first>.cycle_;`)
     or header, so importers still write `import m;`. The merged interface interleaves the
@@ -331,14 +331,30 @@ constants, Enums, exceptions, generators and generic functions, as in one module
       statement uses its flag (`Check.set_flags ~want`) instead, and so does one some
       function assigns through `global x`: its flag is set at every store, at the top and in
       the module's functions (`tests/cycles/globalset`).
-    - A guard raises CPython 3.14's error, catchable (D2 (b), provisional): `NameError` for a
+    - A guard raises CPython 3.14's error, catchable (D2 (b), decided): `NameError` for a
       bare name of the running module, `AttributeError` for `m.x`, `ImportError` for
       `from m import x`. The texts are CPython's two forms: the shadowing hint ("consider
       renaming '<path>' if it has the same name as a library you intended to import") for an
       undotted module in the program's first directory, and "partially initialized module ...
       (most likely due to a circular import)" otherwise. The path is the one tracebacks give,
       relative to the project (D3). A read the order shows always fails
-      still raises at run time (D1 (a), provisional).
+      still raises at run time, and is also warned of (D1, below).
+    - **D1's warning** (`always-raises`, Warnings below), where the read is certain to fail on
+      the path the tops take, never on a maybe. `cycle_guards` notes it while it follows the
+      tops from the first module (not a cycle entered from a function, nor a dynamic cycle),
+      and only while every top-level statement run so far, in any module, is inert: no call
+      but the built-in `print`, no compound statement, decorators only `dataclass`,
+      `staticmethod` and the like (so the import statements at the tops are all that decides
+      the order, and no object of the program's classes exists for an operator to run code
+      of). The read is a statement's own at its module's top: `from m import x` as the
+      statement itself, or `m.x` evaluated before anything in the statement may call or branch
+      (not in a conditional expression's branches, after `and`/`or`, in a comprehension past
+      its first iterable). `m` is running at a statement, and `x` is bound at its top only
+      later (`bound_line`), by no statement up to the running one (in their blocks either),
+      by no function (`global x`), and is no submodule; and `m` has no `__getattr__` of its own
+      (PEP 562, which answers a name not bound yet: `tests/warnings/init_getattr`). The first such read ends what is sure:
+      the top stops there. The text names the module, the name and the line binding it
+      (`tests/warnings/init_import`, `init_attr`; `init_maybe` gives none).
     - A read whose type can be copied is evaluated into a temporary after its guards
       (`Comp`); otherwise, and for a call or a value struct, the guards stand before the
       statement holding the read (an approximation of the order of evaluation within that
@@ -2612,22 +2628,45 @@ handle). A `bytearray` is a growable buffer held by reference (`snakehead::ByteA
   bytes to strip or none), `upper` and `lower` (ASCII only, as CPython). `str.encode`.
 - **Sizes**: `bytes(n)`, `b * n` and `ba *= n` beyond 2**40 bytes are a MemoryError fault before
   any allocation is tried (CPython tries it).
-- **Codecs**: utf-8, ascii and latin-1, by any of CPython's spellings and aliases (normalised as
-  `encodings.normalize_encoding` does). Decoding errors are CPython's UnicodeDecodeError (`'utf-8'
+- **Codecs**: utf-8, ascii and latin-1, by any of CPython's spellings and aliases, looked up as
+  CPython's codec registry looks them up: lower case, `encodings.normalize_encoding`, then
+  `encodings.aliases` (the name, then with each `.` a `_`), then the codecs' module names
+  (`Bytes_check.codec_of_name`, and `codec_named` in `runtime/src/bytes.cpp` for a name given
+  when the program runs). A non-ASCII character in a name counts as a letter, which is dropped
+  (CPython takes a non-ASCII character that is not a letter or a digit as punctuation).
+- **The codec's name and `errors`**: any str, in `str.encode`,
+  `bytes.decode`, `bytearray.decode`, `bytes(s, encoding, errors)` and `bytearray(...)`.
+  - A literal name the runtime has, with `errors` "strict" or none, is resolved when compiling:
+    the codec's own encoder or decoder is called, with no lookup when it runs.
+  - A computed name or errors is looked up when the program runs (`snakehead::encode_named`, `decode_named`), as CPython does: a
+    NUL in the name or the errors is its ValueError (`embedded null character`); an unknown
+    name its LookupError (`unknown encoding: NAME`); the error handler is looked up only when
+    the codec meets an error, and any other than "strict" is then the LookupError of an unknown
+    handler (`unknown error handler name 'NAME'`), in place of the codec's error. Each is
+    catchable.
+  - A literal name the runtime does not have is an error, as is one holding a NUL (
+    on the review): CPython may have that codec (utf-16), and telling its names
+    apart would need their list in the compiler (`tests/rejects/bytes_unknown_encoding.py`).
+  - A literal `errors` other than "strict" is an error (the other handlers are not supported
+    yet). A computed `errors` gets a `cpython-may-diff` warning (Warnings below):
+    `tests/warnings/codec_errors.py`.
+  - Differences from CPython: CPython's other codecs (utf-16, cp1252, ...) are unknown here, so
+    a computed name of one raises LookupError (`unknown encoding`) where CPython encodes, and
+    its non-text codecs (rot13, base64) give CPython's other LookupError text; a computed
+    `errors` naming one of CPython's other handlers ("ignore", "replace", ...) raises
+    LookupError where the codec meets an error, where CPython applies it (`tests/expect/bytes`).
+- **Decoding and encoding errors**: decoding errors are CPython's UnicodeDecodeError (`'utf-8'
   codec can't decode byte 0xff in position 1: invalid start byte`, the range of bytes for a
   truncated sequence), encoding errors its UnicodeEncodeError (`characters in position a-b` for a
-  run). Both are faults, as the other errors are; `except UnicodeDecodeError` is an error.
+  run). Both are catchable, as the other built-in errors are (their args are the message alone,
+  not CPython's five items yet).
 - **Typing**: `bytes` and `bytearray` in annotations, lists, dict values and dict keys (bytes;
   hashed and compared by content).
-
-**Decided here** (provisional, options in the PR): the encoding is a str literal, so the codec is
-chosen when compiling, and an unknown one is an error (CPython's LookupError when it runs); only
-`errors="strict"` is taken.
 
 **Left out** (each an error that says so):
 - `memoryview` and the buffer protocol (a later step, with snakehead.ffi's `ffi.buffer` and
   `from_buffer`, step 2, so that a bytearray's storage can be lent without a copy);
-- `errors=` other than `"strict"`, an encoding that is not a literal, codecs other than the three;
+- error handlers other than `"strict"`, codecs other than the three (above);
 - `bytes` or `bytearray` in a union, a tuple key, `sorted`/`min`/`max` of bytes values,
   `isinstance` of them, a job's argument (`jobs.submit`: not sendable yet; a bytes constant may be
   read by a job, as a str one);
@@ -3492,20 +3531,25 @@ prog.py:4:16: warning: differs from CPython: an int where a float is expected is
   hint: write 2.0 (a float literal)
 ```
 
-- Two tags: `cpython-diff`, where the behaviour certainly differs, and `cpython-may-diff`
-  ("may differ from CPython"), where it depends on the run.
-- `# snakehead: ignore[cpython-diff]` (or `[cpython-may-diff]`, or both separated by a comma) on
+- Three tags: `cpython-diff`, where the behaviour certainly differs, and `cpython-may-diff`
+  ("may differ from CPython"), where it depends on the run; and `always-raises` ("always
+  raises"), for code that raises whenever it runs, as it does in CPython:
+  a read the order of initialisation of an import cycle shows always fails (D1, Modules
+  above).
+- `# snakehead: ignore[cpython-diff]` (or another tag, or several separated by commas) on
   the line silences the warnings of those tags there.
 - `--no-cpython-diff-warnings` / `--cpython-diff-warnings=off|warn|error` for `check`, `cpp`,
-  `build` and `run`, and the same for `cpython-may-diff`; `error` prints them as errors and
-  stops.
+  `build` and `run`, and the same for `cpython-may-diff` and `always-raises`; `error` prints
+  them as errors and stops.
 - A cause that does not depend on the site (`warn ~once`) is printed once per build, at its first
   site, with "(and N more sites)"; the others once per site.
 - A probe whose code is not compiled gives none (`Diag.quietly`).
 - `cpython-diff` (certain): an int converted where a float is expected (the argument,
   variable, field, return value, element of a list, dict or tuple literal, or a `float | ...`
   union), by the checker (`Types.int_as_float`).
-- `cpython-may-diff`, by `Passes.cpython_diffs` after the analyses: a function or method on a
+- `cpython-may-diff`, by the checker: an `errors` of a codec given when the program runs
+  (`Bytes_check.codec_choice`; only "strict" is supported). By `Passes.cpython_diffs`
+  after the analyses: a function or method on a
   cycle of script-to-script calls (`Effects.is_script_recursive_*`: the call graph's cycles
   without those through a host function that re-enters script code, which the depth counting
   of `Effects.is_recursive_*` does count: a cycle through the host is a real cycle left

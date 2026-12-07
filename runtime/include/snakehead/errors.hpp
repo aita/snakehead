@@ -79,6 +79,7 @@ enum class FaultKind : std::uint8_t {
     NameError,      // a module variable read where the module's top left it unassigned
     UnicodeDecodeError,  // bytes.decode() of bytes the codec rejects
     UnicodeEncodeError,  // str.encode() of a character the codec cannot take
+    LookupError,    // a codec named when the program runs that is unknown, or an unknown error handler
     Uncaught,       // a user exception that reached a host entry (fault_name: its type)
 };
 

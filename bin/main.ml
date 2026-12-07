@@ -39,7 +39,9 @@ options:
   --no-cpython-diff-warnings, --cpython-diff-warnings=error|warn|off
                      check, cpp, build, run: the warnings of code that differs from CPython
                      (default: warn); --no-cpython-may-diff-warnings and
-                     --cpython-may-diff-warnings=... the same for code that may differ
+                     --cpython-may-diff-warnings=... the same for code that may differ;
+                     --no-always-raises-warnings and --always-raises-warnings=... for code
+                     that raises whenever it runs (as it does in CPython)
   --effects          check: print each function's effects (raises, realtime)
   --escapes          check: print each object made, and whether it lives in its function's frame
   --checks           check: print each list index that keeps its bounds check, and why (the others
