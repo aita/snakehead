@@ -25,6 +25,7 @@ void Odd::init_(snakehead::Int n)
     static constexpr snakehead::Function fn_{"__init__", "jobs_ordered.py", 10};
     SNK_FRAME(void);
     SNK_ENTER();
+    snakehead::set_exception_args(this);
     this->n = n;
 }
 

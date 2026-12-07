@@ -1,0 +1,5 @@
+again: may raise BaseException; realtime
+handled: not realtime: line 13 allocates a str
+main: may raise BaseException, AttributeError; not realtime: line 27 allocates a str
+$init: may raise BaseException, AttributeError; not realtime: line 78 calls main, which allocates a str (line 27)
+$start: may raise BaseException, AttributeError; not realtime: line 78 calls $init, which calls main, which allocates a str (line 27)

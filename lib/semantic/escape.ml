@@ -49,6 +49,7 @@ let rec arg_escapes callee i =
   | Super m -> m.mcls.chost <> None || get (Callgraph.M m) i
   | Method m | GenericMethod (m, _) ->
     m.mcls.chost <> None || get (Callgraph.M m) i || List.exists (fun o -> arg_escapes (Method o) i) m.moverrides
+  | Ctor (c, _) when subclass c Exceptions.base_exc -> true   (* kept in its args too (SPEC.md 4.2) *)
   | Ctor (c, _) -> (
     match init_source c with
     | `Own m when m.mcls.chost = None -> get (Callgraph.M m) (i + 1)

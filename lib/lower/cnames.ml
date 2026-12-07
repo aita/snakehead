@@ -112,7 +112,8 @@ and cty ?(q = "") (t : ty) =
   | TDict (k, v) -> "snakehead::dict<" ^ cty ~q k ^ ", " ^ cty ~q v ^ ">"
   | TSet t -> "snakehead::set<" ^ cty ~q t ^ ">"
   | TFrozenSet t -> "snakehead::frozenset<" ^ cty ~q t ^ ">"
-  | TExcType | TTraceback -> "void*"
+  | TExcType -> "const snakehead::Descriptor*"   (* the exception's class, as type(e) gives it *)
+  | TTraceback -> "snakehead::Traceback*"
   | TEnum en -> q ^ enum_cpp en
   | TFixed k -> fixed_cty k
   | TVar n -> Semantic.Names.cpp n

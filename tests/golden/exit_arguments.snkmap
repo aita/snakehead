@@ -1,0 +1,48 @@
+snakehead-sourcemap 1
+file exit_arguments.cppm exit_arguments.py
+20 7 class Manager:
+39 25 class Quiet:
+54 35 def numbers() -> Generator[int, None, None]:
+file exit_arguments.impl.cpp exit_arguments.py
+20 8 def __init__(self, name: str) -> None:
+25 9 self.name = name
+29 11 def __enter__(self) -> "Manager":
+34 12 return self
+38 14 def __exit__(self, exc_type: type[BaseException] | None, exc: BaseException | None,
+44 16 if exc_type is None:
+45 17 print(self.name, "clean:", exc is None, tb is None)
+46 18 return False
+48 20 shown = tb is not None or exc_type.__name__ == "GeneratorExit"
+49 21 print(self.name, exc_type, exc_type.__name__, repr(exc), shown)
+51 22 return self.name == "swallow"
+67 26 def __enter__(self) -> "Quiet":
+72 27 return self
+76 29 def __exit__(self, exc_type: type[BaseException] | None, exc: BaseException | None,
+81 31 if tb is not None:
+82 32 print("traceback")
+104 37 yield 1
+113 38 yield 2
+140 36 with Manager("in generator"):
+181 41 def main() -> None:
+188 42 with Manager("swallow"):
+193 43 raise KeyError("x")
+196 42 with Manager("swallow"):
+199 44 with Manager("plain"):
+202 45 print("body")
+204 44 with Manager("plain"):
+205 46 try:
+210 47 with Manager("keep"):
+215 48 raise ValueError("y")
+218 47 with Manager("keep"):
+221 50 print("outside", e)
+223 46 try:
+224 51 with Quiet():
+225 52 print(1)
+227 51 with Quiet():
+229 53 for n in numbers():
+234 54 print(n)
+241 53 for n in numbers():
+242 55 g = numbers()
+244 56 print(next(g))
+247 57 g.close()
+252 60 main()

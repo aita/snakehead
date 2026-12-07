@@ -24,6 +24,7 @@ void Stop::init_(snakehead::str why)
     static constexpr snakehead::Function fn_{"__init__", "raising_values.py", 9};
     SNK_FRAME(void);
     SNK_ENTER();
+    snakehead::set_exception_args(this);
     this->why = snakehead::shaded(why);
 }
 

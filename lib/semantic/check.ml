@@ -621,6 +621,10 @@ and check_name fs loc n =
             error loc "module variable %s read where the def or class statement runs (%s): not supported yet: make %s a Final constant, or %s" n where n read_later)
         | _ when Hashtbl.mem pending_vars n ->
           error loc "module variable %s is read here before its type is known (it is inferred from the module's initialisation): annotate it (%s: T = ...)" n n
+        | _ when List.mem n fs.unbound ->
+          (* SPEC.md 4.2: the `as` name is unbound at the end of its clause, as in CPython, where a
+             use after it is a NameError (UnboundLocalError in a function) when it runs *)
+          error loc "%s is unbound here: an except clause's `as` name is deleted at the end of the clause (CPython raises NameError); assign it to another variable inside the clause" n
         | _ -> cycle_not_ready loc n; error loc "unknown name %s" n)
     end
 
@@ -665,6 +669,9 @@ and field_access fs loc (b : expr) attr =
   match b.ty with
   | TClass c when is_typeddict c ->
     error loc "a TypedDict's keys are read as d[\"%s\"] (it has no attribute %s)" attr attr
+  | TClass c when subclass c Exceptions.base_exc && List.mem attr exception_attributes
+                  && (ensure_fields fs.menv c ~reader:fs; find_field c attr = None) ->
+    exception_attribute loc b attr
   | TClass c -> (
     ensure_fields fs.menv c ~reader:fs;
     match find_field c attr with
@@ -697,6 +704,7 @@ and field_access fs loc (b : expr) attr =
           | None -> error loc "%s has no attribute %s" c.cname attr))))
   | TOptional (TClass _) -> error loc "this value may be None: test `is not None` first"
   | TAny -> any_use loc ("reading its attribute " ^ attr)
+  | TExcType -> field_access fs loc { b with ty = TType (TClass Exceptions.base_exc) } attr   (* __exit__'s exc_type *)
   | TType _ -> (
     match attr with
     | "__name__" | "__qualname__" ->
@@ -716,6 +724,39 @@ and field_access fs loc (b : expr) attr =
     | "value" -> call_builtin EnumValue (enum_value_ty en) loc [ b ]
     | _ -> error loc "%s has no attribute %s (an Enum member has .name and .value)" en.ename attr)
   | t -> error loc "%s has no attribute %s" (ty_name t) attr
+
+(* Whether the function being checked is a generator (its body yields) *)
+and generator_body fs = W.contains_yield fs.body_ast
+
+(* e.add_note(note) and e.with_traceback(tb) (SPEC.md 4.2): tb a traceback (__exit__'s) or None *)
+and exception_method fs loc (b : expr) (c : cls) attr args kws =
+  if kws <> [] then error loc "%s() takes no keyword arguments" attr;
+  let x = match args with
+    | [ a ] -> check_expr fs a
+    | _ -> error loc "%s() takes exactly one argument (%d given)" attr (List.length args) in
+  match attr with
+  | "add_note" ->
+    if x.ty <> TStr then error x.loc "add_note() takes a str (CPython raises TypeError for a %s)" (ty_name x.ty);
+    call_rt (runtime ~level:Heap ~writes:true ~allocates:"allocates the list of notes"
+               ~escape:(ArgsStored "stored in the exception's notes") (CFunc "snakehead::exception_add_note")) TNone loc [ b; x ]
+  | _ ->
+    (match x.ty with
+     | TTraceback | TOptional TTraceback | TNone -> ()
+     | t -> error x.loc "with_traceback() takes a traceback or None, not %s" (ty_name t));
+    (* it gives the exception back: every argument escapes *)
+    call_rt (runtime ~level:Heap ~writes:true ~escape:ArgsPassed (CFunc "snakehead::with_traceback")) (TClass c) loc [ b; x ]
+
+(* An attribute every exception has (Builtins.exception_attributes), read through the runtime *)
+and exception_attribute loc (b : expr) attr =
+  let rt ?(fails = false) ?allocates name ty =
+    call_rt (runtime ~fails ?allocates ~escape:ArgsPrinted (CFunc ("snakehead::exception_" ^ name))) ty loc [ b ] in
+  match attr with
+  | "args" -> rt ~allocates:"allocates the tuple () at its first read" "args" (TTupleOf TAny)
+  | "__cause__" -> rt "cause" (TOptional (TClass Exceptions.base_exc))
+  | "__context__" -> rt "context" (TOptional (TClass Exceptions.base_exc))
+  | "__suppress_context__" -> rt "suppress_context" TBool
+  | "__notes__" -> rt ~fails:true "notes" (TList TStr)
+  | _ -> invalid_arg "Check.exception_attribute"
 
 (* Why [c] has no field [attr] yet where its __init__, whose types an inference run fills, does
    assign self.[attr]: the field's type is not known before a call of the constructor
@@ -2590,9 +2631,18 @@ and call_global fs ?expected loc n args kws =
   | Some (GClass c) when c.cbuiltin && subclass c (base_exception fs.menv) ->
     (* a built-in exception, ValueError("bad"): its args are the arguments, as Any (SPEC.md 4.2) *)
     if kws <> [] then error loc "%s() takes no keyword arguments (CPython raises TypeError)" c.cname;
-    let xs = List.map (fun (a : A.expr) -> to_any a.loc (check_expr fs a)) args in
+    let xs = List.map (fun (a : A.expr) -> to_any a.loc (check_expr fs ~expected:TAny a)) args in
     call_rt (runtime ~allocates:(Printf.sprintf "allocates a %s" c.cname) ~level:Heap ~escape:(ArgsStored "stored in the exception's args")
                (CFunc (Printf.sprintf "snakehead::exception_with<snakehead::%s>" c.cname))) (TClass c) loc xs
+  | Some (GClass c) when subclass c (base_exception fs.menv) && (not c.dataclass) && find_method c "__init__" = None ->
+    (* an exception class of the program's with no __init__: BaseException's takes any positional
+       arguments, its args (SPEC.md 4.2) *)
+    Stdmods.check_instantiable loc c;
+    if kws <> [] then error loc "%s() takes no keyword arguments (CPython raises TypeError)" c.cname;
+    let xs = List.map (fun (a : A.expr) -> exception_arg (check_expr fs ~expected:TAny a)) args in
+    let site = fresh_site () in
+    Hashtbl.replace exception_sites site Boxed;
+    mk (Call (Ctor (c, site), xs, List.init (List.length xs) Fun.id)) (TClass c) loc
   | Some (GClass c) ->
     if c.cbuiltin then error loc "creating a built-in exception is not supported yet: define a subclass";
     construct fs loc c args kws
@@ -2653,6 +2703,11 @@ and call_module_fn fs loc m attr args kws =
     match simple_args fs loc attr args kws 1 with
     | [ ({ ty = TInt; _ } as x) ] -> call_builtin RandomSeed TNone loc [ x ]
     | _ -> error loc "random.seed() takes an int")
+  | GModule MSys, "exception" ->
+    (* the exception being handled, or None (CPython 3.11 and later); an Ordered read: what is
+       handled changes as clauses start and end *)
+    ignore (simple_args fs loc attr args kws 0);
+    call_rt (runtime ~level:Ordered (CFunc "snakehead::handling")) (TOptional (TClass Exceptions.base_exc)) loc []
   | GModule (MCffi (cm, true)), _ -> (
     match Hashtbl.find_opt cffi_funcs (cm, attr) with
     | Some fn ->
@@ -2699,6 +2754,8 @@ and method_call fs loc (f : A.expr) (b : expr) attr args kws =
     let fn = List.assoc attr en.emethods in
     let xs, order = bind_args fs loc (List.tl fn.fsig.params) args kws in
     mk (Call (Func fn, b :: xs, 0 :: List.map (fun i -> i + 1) order)) fn.fsig.ret loc
+  | TClass c when subclass c Exceptions.base_exc && List.mem attr [ "add_note"; "with_traceback" ] && find_method c attr = None ->
+    exception_method fs loc b c attr args kws
   | TClass c -> object_method_call fs loc f b c attr args kws
   | TList t when attr = "append" -> (
     match simple_args fs loc attr [] kws 0, args with
@@ -3321,6 +3378,8 @@ and sort_reverse fs loc (kws : A.keyword list) =
    runs (checked then). *)
 and format_field (loc : A.loc) (v' : expr) conv spec : fpart =
   no_any v' "formatting it";
+  (* an exception (or None) formats as the str of its str() or repr() (SPEC.md 4.2) *)
+  let v', conv = if exc_class v'.ty <> None then (exc_text ~repr:(conv = 114) loc v', 0) else (v', conv) in
   (* !r: repr (quotes a str; the same text for numbers); !s: str, as without a conversion *)
   let v' = match v'.ty with
     | TStr | TEnum _ | TUnion _ | TClass _ | TTuple _ when conv = 114 -> printable_check loc v'.ty; call_builtin_ ReprOf TStr v'.loc [ v' ] [ 0 ]
@@ -3811,6 +3870,33 @@ and dict_lit fs loc ?first kt vt (keys : A.expr list) (vs : A.expr list) =
   call_builtin_ DictLit (TDict (kt, vt)) loc items (List.mapi (fun i _ -> i) items)
 
 (* A call of class [c]'s constructor (an instance of a generic class: in its type arguments). *)
+(* Whether every construction of [c] sets its args through its __init__: a super().__init__(...)
+   among the __init__'s top-level statements (before any return), reaching BaseException's or a
+   base __init__ that sets them in turn. Then BaseException.__new__'s args are overwritten, and
+   are not made. *)
+and init_sets_args (c : cls) =
+  match find_method c "__init__" with
+  | None -> false
+  | Some m ->
+    let rec top = function
+      | [] -> false
+      | (st : A.stmt) :: rest -> (
+        match (W.super_init st, st.s) with
+        | Some _, _ -> true
+        | None, A.Return _ -> false
+        | None, _ -> top rest) in
+    top m.mast.body
+    && (match m.mcls.base with
+        | Some b when b.cbuiltin -> true
+        | Some b -> (match find_method b "__init__" with None -> true | Some _ -> init_sets_args b)
+        | None -> false)
+
+(* A value kept in an exception's args (a tuple[Any, ...]): boxed, so of a type an Any holds *)
+and exception_arg (x : expr) =
+  match unboxable x.ty with
+  | Some why -> error x.loc "an exception's args hold Any values: a %s cannot be one yet (%s)" (ty_name x.ty) why
+  | None -> to_any x.loc x
+
 and construct fs loc (c : cls) args kws =
   Stdmods.check_instantiable loc c;
   match find_method c "__init__" with
@@ -3826,7 +3912,26 @@ and construct fs loc (c : cls) args kws =
   check_positional loc c args;
   let xs, order = bind_args fs loc params args kws in
   let xs = fill_factories c params xs in
-  mk (Call (Ctor (c, fresh_site ()), xs, order)) (TClass c) loc
+  let site = fresh_site () in
+  Hashtbl.remove exception_sites site;   (* a site number an earlier run of the checker gave an exception *)
+  if subclass c Exceptions.base_exc && not (init_sets_args c) then begin
+    (* the positional arguments are its args too (BaseException.__new__), boxed where it is made
+       (Lexpr.ctor_call): the first k parameters' values. Where one cannot be boxed, args stay
+       () and a warning says so (CPython would have them) *)
+    let k = List.length args in
+    let firsts = List.filteri (fun i _ -> i < k) (List.combine params xs) in
+    List.iter (fun ((p : param), _) ->
+        if p.pkind = VarArgs then
+          error loc "%s() through *%s: an exception class whose __init__ takes *args is not supported yet" c.cname p.pname) firsts;
+    match List.find_opt (fun (_, (x : expr)) -> unboxable x.ty <> None) firsts with
+    | Some (p, x) ->
+      Syntax.Diag.warn Syntax.Diag.May_diff x.loc
+        ~hint:"call super().__init__(...) in its __init__ with the arguments args should hold, or pass a value an Any can hold"
+        "%s's args stay () here: its argument %s is a %s, which an Any cannot hold yet, so it is not kept in args as CPython keeps it (str(e), repr(e) and e.args differ)"
+        c.cname p.pname (ty_name x.ty)
+    | None -> Hashtbl.replace exception_sites site (Leading k)
+  end;
+  mk (Call (Ctor (c, site), xs, order)) (TClass c) loc
 
 (* A dataclass's keyword-only parameters (kw_only, KW_ONLY) take no positional argument. *)
 and check_positional loc (c : cls) (args : A.expr list) =
@@ -4386,12 +4491,17 @@ and check_stmt_ fs (st : A.stmt) : stmt list =
     if fs.in_finally then error loc "break/continue inside finally is not allowed (it would swallow the exception in flight; PEP 765)";
     one (if st.s = A.Break then Break else Continue)
   | A.Raise (None, None) -> (
+    (* a bare raise: the clause's exception where it is named; anywhere else (a clause without
+       a name, a function a handler calls) the exception being handled, or RuntimeError when none
+       is (snakehead::reraise) *)
     match fs.handler with
     | Some v :: _ -> one (Raise (None, Some v))
-    | None :: _ -> error loc "a bare raise needs `except T as name` yet"
-    | [] -> error loc "a bare raise outside an except clause")
-  | A.Raise (Some e, None) -> check_raise fs loc e
-  | A.Raise (_, Some _) -> error loc "raise ... from ... is not supported yet"
+    | _ when fs.clause_yields ->
+      error loc "a bare raise in a generator's except clause without a name (or finally) that yields is not supported yet: a resumed generator does not get back the exception it handles until C3 (name it: except E as e, then raise e)"
+    | _ -> one (Raise (None, None)))
+  | A.Raise (Some e, None) -> check_raise fs loc e None
+  | A.Raise (None, Some _) -> error loc "raise ... from needs the exception to raise"
+  | A.Raise (Some e, Some c) -> check_raise fs loc e (Some c)
   | A.Try (body, handlers, orelse, final) -> check_try fs loc body handlers orelse final
   | A.With (items, body) -> check_with fs loc items body
   | A.Assert (test, msg) -> check_assert fs loc test msg
@@ -4528,10 +4638,21 @@ and super_init fs loc (st : A.stmt) =
       let xs, order = bind_args fs loc m.msig.params args kws in
       let xs = if is_dinit m then fill_factories b m.msig.params xs else xs in
       one (BaseInit (m, xs, order))
+    | None when subclass b Exceptions.base_exc -> one (exception_init fs loc args kws)
     | None -> if args <> [] || kws <> [] then error loc "%s has no __init__ taking arguments" b.cname; one SuperInit)
+  | Some c when subclass c Exceptions.base_exc -> one (exception_init fs loc args kws)
   | _ ->
     if args <> [] || kws <> [] then error loc "super().__init__() of a built-in or host base takes no arguments here";
     one SuperInit
+
+(* BaseException.__init__(self, *args), reached by super().__init__(...) in an exception class:
+   args become the arguments (none: ()) *)
+and exception_init fs loc args kws =
+  if kws <> [] then error loc "BaseException.__init__() takes no keyword arguments (CPython raises TypeError)";
+  let self_ty = match fs.self_cls with Some c -> TClass c | None -> assert false in
+  let xs = List.map (fun (a : A.expr) -> exception_arg (check_expr fs ~expected:TAny a)) args in
+  ExprStmt (call_rt (runtime ~level:Heap ~writes:true ~escape:(ArgsStored "stored in the exception's args")
+                       (CFunc "snakehead::set_exception_args")) TNone loc (mk Self self_ty loc :: xs))
 
 (* return await w (or yield from g): the result into a hidden local first *)
 and return_suspend fs (st : A.stmt) (v : A.expr) =
@@ -4955,9 +5076,10 @@ and check_return fs loc (v : A.expr option) =
   one (Return x)
 
 (* raise E or raise E(...) *)
-and check_raise fs loc (e : A.expr) =
+and check_raise fs loc (e : A.expr) (cause : A.expr option) =
   let one s = [ mk_stmt s loc ] in
-  let x =
+  (* an exception class raised (or given as the cause) is called with no arguments *)
+  let made (e : A.expr) =
     match e.desc with
     | A.Name n -> (
       match Hashtbl.find_opt fs.menv.globals n with
@@ -4965,6 +5087,20 @@ and check_raise fs loc (e : A.expr) =
       | _ -> check_expr fs e)
     | _ -> check_expr fs e
   in
+  let x = made e in
+  (* raise X from Y: X, then Y, evaluated; Y (an exception or None) becomes X's __cause__ and
+     __suppress_context__ is set (snakehead::with_cause gives X back) *)
+  let x = match cause with
+    | None -> x
+    | Some ce ->
+      let y = made ce in
+      (match y.ty with
+       | TNone -> ()
+       | TClass k | TOptional (TClass k) when subclass k (base_exception fs.menv) -> ()
+       | t -> error ce.loc "exception causes must derive from BaseException (not %s)" (ty_name t));
+      (* it gives X back: every argument escapes *)
+      call_rt (runtime ~level:Heap ~writes:true ~escape:ArgsPassed (CFunc "snakehead::with_cause"))
+        x.ty loc [ x; y ] in
   match x.ty with
   | TClass c when subclass c (base_exception fs.menv) ->
     (* SystemExit and KeyboardInterrupt end the program as CPython's do only with C2 (a
@@ -5024,13 +5160,17 @@ and check_try fs loc (body : A.stmt list) (handlers : A.handler list) (orelse : 
         fs.handler <- var :: fs.handler;
         fs.narrowed <- handler_start;
         code_ran := handler_ran;
+        let yields = fs.clause_yields in
+        fs.clause_yields <- var = None && generator_body fs && W.contains_yield h.hbody;
         let body = within (FTry { exc = ref 0; fin = fin2 }) (fun () -> check_block fs h.hbody) in
+        fs.clause_yields <- yields;
         if not (exits h.hbody) then begin
           handler_ends := fs.narrowed :: !handler_ends;
           ends_ran := !code_ran :: !ends_ran
         end;
         fs.handler <- List.tl fs.handler;
         fs.scoped <- saved;
+        Option.iter (fun n -> fs.unbound <- n :: fs.unbound) h.hname;
         { htype = cls; hclasses = classes; hvar = var; hbody = body; hloc = h.hloc }) handlers
   in
   fs.narrowed <- body_end;
@@ -5050,7 +5190,14 @@ and check_try fs loc (body : A.stmt list) (handlers : A.handler list) (orelse : 
     (* the finally: from everything that reaches it, the falling-out paths and every exit *)
     join [ handler_ran; !fin; !fin2 ]
   end;
+  (* a bare raise in the finally raises the exception in flight, if any, not the enclosing named
+     clause's: reraise() reads it (the runtime makes it `handling` while the finally runs) *)
+  let handler = fs.handler and yields = fs.clause_yields in
+  fs.handler <- None :: handler;
+  fs.clause_yields <- generator_body fs && W.contains_yield final;
   let f = check_block fs final in
+  fs.handler <- handler;
+  fs.clause_yields <- yields;
   if final <> [] then fs.narrowed <- add_missing fs.narrowed (kill_assigned fs after final);
   fs.in_finally <- saved;
   one (Try (b, hs, o, f))
@@ -6211,7 +6358,7 @@ and make_scope menv ~self_cls ~ret ~in_init ~gen_elt (params : param list) (body
       | Some (GVar _) | None ->
         error loc "global %s: %s is not a variable of this module; give it a value at the module's top (%s: T = ...), so that it has a type" n n n
       | Some _ -> error loc "global %s: %s is a function, class or import of the module, not a variable" n n) (W.global_decls body);
-  { menv; self_cls; ret; in_init; gen_elt; local_names; vars; scoped = []; narrowed = []; loops = 0;
+  { menv; self_cls; ret; in_init; gen_elt; local_names; vars; scoped = []; clause_yields = false; unbound = []; narrowed = []; loops = 0;
     in_finally = false; handler = [];
     outer = None; captures = []; body_ast = body; param_names = List.map (fun p -> p.pname) params;
     comp_state = None; uses_self = false; nonlocals = []; local_funcs = [] }

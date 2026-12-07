@@ -4,56 +4,57 @@ file jobs_basic.cppm jobs_basic.py
 41 20 class Overflow(Exception):
 file jobs_basic.impl.cpp jobs_basic.py
 46 21 def __init__(self, limit: int) -> None:
-51 23 self.limit = limit
-70 26 def squares(n: int) -> list[int]:
-75 27 return [i * i for i in range(n)]
-83 30 def tally(name: str, n: int, step: int) -> Tally:
-88 31 parts = [i * step for i in range(n)]
-93 32 return Tally(name.upper(), sum(parts), parts)
-98 35 def collatz(start: int, limit: int) -> int:
-103 36 steps = 0
-104 37 n = start
-105 38 while n != 1:
-106 39 n = n // 2 if n % 2 == 0 else 3 * n + 1
-107 40 steps += 1
-108 41 if steps > limit:
-110 42 raise Overflow(limit)
-115 43 return steps
-119 46 def label(pair: tuple[str, int], scale: float) -> str:
-124 47 return f"{pair[0]}={pair[1] * scale:.1f}"
-129 50 def weigh(xs: tuple[float, ...], words: tuple[tuple[str, int], ...]) -> str:
-136 51 total = sum(xs, 0.0) + sum(n for _, n in words)
-143 52 return f"{len(xs)} {len(words)} {total:.1f} {words[-1][0]} {LIMIT}"
-148 55 def nothing(n: int) -> None:
-153 56 xs = [str(i) for i in range(n)]
-158 57 xs.clear()
-162 60 def main() -> None:
-167 61 a = jobs.submit(squares, 10)
-169 62 b = jobs.submit(tally, "sum", 5, 3)
-171 63 cs = [jobs.submit(collatz, s, LIMIT) for s in [6, 7, 27, 97]]
-177 64 d = jobs.submit(label, ("x", 4), 2.5)
-180 65 e = jobs.submit(nothing, 100)
-183 66 print(a.result())
-186 67 t = b.result()
-188 68 print(t.name, t.total, t.parts)
-189 69 t.parts.append(99)
-191 70 print(len(t.parts), b.result().parts[-1])
-196 71 for c in cs:
-197 72 try:
-201 73 print("steps", c.result())
-206 75 print("overflow", err.limit)
-208 72 try:
-211 76 print(d.result())
-214 77 xs: tuple[float, ...] = (1.5, 2.5)
-215 78 words: tuple[tuple[str, int], ...] = (("x", 1), ("y", 2), ("z", 3))
-221 79 w = jobs.submit(weigh, xs, words)
-224 80 print(w.result())
-227 81 e.result()
-229 82 print("nothing", e.done())
-231 83 print(a.done(), b.done())
-234 84 f = jobs.submit(collatz, 27, 10)
-236 85 for _ in range(2):
-237 86 try:
-240 87 f.result()
-244 89 print("again", err.limit)
-246 86 try:
+51 22 super().__init__()
+52 23 self.limit = limit
+71 26 def squares(n: int) -> list[int]:
+76 27 return [i * i for i in range(n)]
+84 30 def tally(name: str, n: int, step: int) -> Tally:
+89 31 parts = [i * step for i in range(n)]
+94 32 return Tally(name.upper(), sum(parts), parts)
+99 35 def collatz(start: int, limit: int) -> int:
+104 36 steps = 0
+105 37 n = start
+106 38 while n != 1:
+107 39 n = n // 2 if n % 2 == 0 else 3 * n + 1
+108 40 steps += 1
+109 41 if steps > limit:
+111 42 raise Overflow(limit)
+116 43 return steps
+120 46 def label(pair: tuple[str, int], scale: float) -> str:
+125 47 return f"{pair[0]}={pair[1] * scale:.1f}"
+130 50 def weigh(xs: tuple[float, ...], words: tuple[tuple[str, int], ...]) -> str:
+137 51 total = sum(xs, 0.0) + sum(n for _, n in words)
+144 52 return f"{len(xs)} {len(words)} {total:.1f} {words[-1][0]} {LIMIT}"
+149 55 def nothing(n: int) -> None:
+154 56 xs = [str(i) for i in range(n)]
+159 57 xs.clear()
+163 60 def main() -> None:
+168 61 a = jobs.submit(squares, 10)
+170 62 b = jobs.submit(tally, "sum", 5, 3)
+172 63 cs = [jobs.submit(collatz, s, LIMIT) for s in [6, 7, 27, 97]]
+178 64 d = jobs.submit(label, ("x", 4), 2.5)
+181 65 e = jobs.submit(nothing, 100)
+184 66 print(a.result())
+187 67 t = b.result()
+189 68 print(t.name, t.total, t.parts)
+190 69 t.parts.append(99)
+192 70 print(len(t.parts), b.result().parts[-1])
+197 71 for c in cs:
+198 72 try:
+202 73 print("steps", c.result())
+207 75 print("overflow", err.limit)
+209 72 try:
+212 76 print(d.result())
+215 77 xs: tuple[float, ...] = (1.5, 2.5)
+216 78 words: tuple[tuple[str, int], ...] = (("x", 1), ("y", 2), ("z", 3))
+222 79 w = jobs.submit(weigh, xs, words)
+225 80 print(w.result())
+228 81 e.result()
+230 82 print("nothing", e.done())
+232 83 print(a.done(), b.done())
+235 84 f = jobs.submit(collatz, 27, 10)
+237 85 for _ in range(2):
+238 86 try:
+241 87 f.result()
+245 89 print("again", err.limit)
+247 86 try:

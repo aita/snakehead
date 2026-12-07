@@ -4213,10 +4213,47 @@ KeyboardInterrupt` (or a subclass) are rejected at compile time until C2 gives t
 exit; the operator, `__str__` and host-virtual rules check
 user classes only (a built-in raise inside those methods is not rejected until Q1 and H1); a
 generator's regions still go on outward (C3); a `MemoryError` fault has no object and goes on
-outward everywhere; a user class without `__init__` takes no arguments, and `str(e)`,
-printing an exception and `e.args` wait for C2; the uncaught report gives `Type: arg` for one
+outward everywhere; the uncaught report gives `Type: arg` for one
 `str`, `int`, `float`, `bool` or `None` argument only (E3); a tuple clause's `as` variable has
 the classes' nearest common base as its type.
+
+**What is built (C2: exception objects and statements).** `e.args` is a
+`tuple[Any, ...]` (`snakehead::exception_args`, `()` made at its first read). A class of the
+program's with no `__init__` takes any positional arguments, boxed, as its args
+(`exception_with<C>`); one with an `__init__` keeps its positional arguments as args before
+`init_` runs (`exception_new`, BaseException.__new__'s rule: `Hir.exception_sites` records, by
+allocation site, how many; each is read twice, so the lowering holds one that is not a name or a
+literal in a temporary); `super().__init__(...)` that reaches a built-in exception sets them again
+(`set_exception_args`, `()` for none). Where the class's `__init__` always does so (a top-level
+`super().__init__(...)` before any return, reaching BaseException's or a base `__init__` that does
+so in turn: `Check.init_sets_args`), the constructor boxes nothing. Otherwise its arguments are
+boxed; where one is of a type an `Any` cannot hold, args stay `()` for that construction and a
+cpython-may-diff warning says so. The escape analysis lets every argument of such a constructor
+escape. `str(e)`, `repr(e)`, `print(e)`, f-strings and `%` of an exception (or of an
+exception or None) follow BaseException's `__str__` and `__repr__` (KeyError's `__str__`) from
+args (`exception_str`, `exception_repr` in `errors.cpp`), or call the program's `__str__` /
+`__repr__` where the class or one above it defines one; where only a class below the static one
+defines it, a test of each such class chooses (a local or `self` only; a `T | None` with one is
+rejected). A value in args is shown as CPython shows None, bool, int, float, str, a `list[Any]`, a
+`dict[str, Any]` and an exception; an object of another class as `object.__repr__` does (its own
+`__repr__` is not reached through the box). `__cause__`, `__context__`, `__suppress_context__`
+(read only) and `__notes__` (AttributeError before `add_note()`) are runtime reads; `add_note(s)`
+and `with_traceback(tb)` (a traceback or None) runtime calls. `raise X from Y` evaluates X, then
+Y (an exception, a class, which is called, or None), and raises `snakehead::with_cause(X, Y)`. A
+bare `raise` in a clause with a name raises that object as before; anywhere else (a clause
+without a name, a finally, also one inside a named clause, a function a handler calls) it is
+`snakehead::reraise()`, which raises
+`handling` again (SNK_PASS: no traceback entry, as CPython) or RuntimeError("No active exception
+to reraise") at its line (SNK_REQUIRE). `sys.exception()` reads `handling` (generators keep no
+own one until C3; so a bare raise in a generator's clause without a name, or finally, that yields
+is a compile error until C3 restores `handling` at a resumption). The `as` name used after its clause is a compile error that says so (CPython:
+NameError at run time). An `__exit__` that uses `exc_type` or `tb` has the three-argument `exit_`
+(`const Descriptor*`, the exception, `Traceback*`), which `detail::call_exit` already passes; one
+that does not keeps the one-argument form; `exc_type` reads as a type object (`__name__`, printed
+as `<class 'KeyError'>`). Not in C2: writing `__cause__`, `__context__` or `__suppress_context__`,
+`__traceback__` (E3), `StopIteration.value` and `SystemExit.code` (with C6), an exception
+`__init__` taking `*args` (rejected), printing `e.args` (an `Any`, rejected by 3.2's rule until it
+is narrowed), and OSError's `[Errno n]` text.
 
 The rest is a design note, not a description of what is built. It is task P1,
 for the decisions as SPEC.md sections 3.1, 4, 5.2, 7.4, 7.5 and 8.1 have them in

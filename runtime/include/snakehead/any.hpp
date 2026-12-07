@@ -212,4 +212,93 @@ E* exception_with(const A&... a)
     return e;
 }
 
+// BaseException.__init__(self, *args) (super().__init__(a, b) in a script's exception class):
+// args become the arguments, boxed by the compiler; none, ().
+template <class... A>
+void set_exception_args(BaseException* e, const A&... a)
+{
+    if constexpr (sizeof...(A) > 0) {
+        tuple_of<Any> args;
+        (args.append(box(a)), ...);
+        e->args_ = shaded(static_cast<Object*>(args.object()));
+    } else {
+        e->args_ = nullptr;
+    }
+}
+
+// A script's exception class made with positional arguments a (boxed by the compiler):
+// BaseException.__new__ keeps them as args before the class's __init__ runs (SPEC.md 4.2), which
+// may set them again through super().__init__(...).
+template <class E, class... A>
+unbuilt<E> exception_new(unbuilt<E> e, const A&... a)
+{
+    set_exception_args(e.object, a...);
+    return e;
+}
+
+// e.args: the tuple of the arguments (an empty one made at the first read of ()).
+inline tuple_of<Any> exception_args(BaseException* e)
+{
+    if (e->args_ == nullptr) {
+        tuple_of<Any> args;
+        e->args_ = shaded(static_cast<Object*>(args.object()));
+    }
+    return tuple_of<Any>(list<Any>::of_object(static_cast<ListObject<Any>*>(e->args_)));
+}
+
+// e.__cause__, e.__context__, e.__suppress_context__
+inline BaseException* exception_cause(const BaseException* e) { return e->cause; }
+inline BaseException* exception_context(const BaseException* e) { return e->context; }
+inline bool exception_suppress_context(const BaseException* e) { return e->suppress_context; }
+
+// str(e) and repr(e) of an exception, by CPython's rules from its args (BaseException's and
+// KeyError's __str__, BaseException's __repr__), and the same of an exception or None. A value
+// in args is shown as CPython shows it for None, bool, int, float, str, list, dict and an
+// exception; an object of another class as object.__repr__ does, with its address: a __repr__ of
+// its own is not called (the runtime cannot reach it through the box).
+str exception_str(const BaseException* e);
+str exception_repr(const BaseException* e);
+inline str exception_str_or_none(const BaseException* e) { return e != nullptr ? exception_str(e) : str("None"); }
+inline str exception_repr_or_none(const BaseException* e) { return e != nullptr ? exception_repr(e) : str("None"); }
+
+// e.__notes__: the list add_note() made; CPython's AttributeError where it made none.
+SNAKEHEAD_RAISES list<str> exception_notes(BaseException* e);
+// e.add_note(note)
+inline void exception_add_note(BaseException* e, const str& note)
+{
+    const std::string_view text = note.view();
+    add_note(e, text.data(), text.size());
+}
+
+// e.with_traceback(tb): sets __traceback__ and gives e back.
+template <class E>
+E* with_traceback(E* e, Traceback* tb)
+{
+    e->traceback = shaded(tb);
+    return e;
+}
+
+// raise e from cause (an exception, or None: null): sets __cause__ and __suppress_context__,
+// and gives e back.
+template <class E>
+E* with_cause(E* e, BaseException* cause)
+{
+    e->cause = shaded(cause);
+    e->suppress_context = true;
+    return e;
+}
+
+// A bare raise: the exception being handled, raised again (true: it has this frame's traceback
+// entry already, as CPython adds none), or RuntimeError("No active exception to reraise") where
+// none is (false: an exception raised here, whose entry the frame adds).
+// Inline, so that raise() is called from the generated code: its return address is the place an
+// uncaught one is reported at (until E3 reports from the traceback).
+BaseException* no_active_exception();   // RuntimeError("No active exception to reraise")
+SNAKEHEAD_RAISES SNAKEHEAD_INLINE bool reraise()
+{
+    BaseException* e = handling();
+    raise(e != nullptr ? e : no_active_exception());
+    return e != nullptr;
+}
+
 }  // namespace snakehead

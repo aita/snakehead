@@ -168,6 +168,10 @@ type fscope = {
   local_names : (string, unit) Hashtbl.t;  (** every name assigned in the body *)
   vars : (string, var) Hashtbl.t;  (** the locals typed so far *)
   mutable scoped : (string * var) list;  (** handler variables *)
+  mutable clause_yields : bool;
+      (** inside an except clause without a name, or a finally, of a generator, that yields: a
+          bare raise there would read `handling` after a resumption, which C3 restores *)
+  mutable unbound : string list;  (** names an except clause bound, unbound at its end (for the error) *)
   mutable narrowed : (int * ty) list;  (** var id -> narrowed type *)
   mutable loops : int;
   mutable in_finally : bool;

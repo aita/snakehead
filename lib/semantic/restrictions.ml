@@ -173,11 +173,8 @@ let method_ (me : meth) =
   defaults me.msig.params;
   body ~gen:false ~params:me.msig.params me.mbody;
   if me.mname = "__exit__" then begin
-    (* its C++ exit_ takes the exception alone *)
-    let used = Cpp_shape.collect_vars [] me.mbody in
-    let is_used (p : param) = List.exists (fun (v : var) -> v.vid = p.pvar.vid) used in
     match me.msig.params with
-    | [ et; _; tb ] -> if is_used et || is_used tb then error me.mloc "__exit__ may use only its exception argument yet"
+    | [ _; _; _ ] -> ()
     | _ -> error me.mloc "__exit__ must take (exc_type, exc, tb)"
   end
 

@@ -34,6 +34,7 @@ void Oops::init_(snakehead::Int code)
     static constexpr snakehead::Function fn_{"__init__", "tasks.py", 19};
     SNK_FRAME(void);
     SNK_ENTER();
+    snakehead::set_exception_args(this);
     this->code = code;
 }
 
@@ -141,6 +142,7 @@ void Lost::init_(snakehead::Int code)
     static constexpr snakehead::Function fn_{"__init__", "tasks.py", 196};
     SNK_FRAME(void);
     SNK_ENTER();
+    snakehead::set_exception_args(this);
     this->code = code;
 }
 

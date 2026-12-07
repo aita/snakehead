@@ -1,0 +1,5 @@
+in_flight: may raise ValueError, BaseException; not realtime: line 9 allocates a str
+nothing_in_flight: may raise BaseException; not realtime: line 20 allocates a str
+main: may raise BaseException; not realtime: line 29 calls in_flight, which allocates a str (line 9)
+$init: may raise BaseException; not realtime: line 38 calls main, which calls in_flight, which allocates a str (line 9)
+$start: may raise BaseException; not realtime: line 38 calls $init, which calls main, which calls in_flight, which allocates a str (line 9)

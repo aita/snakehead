@@ -244,12 +244,14 @@ let host_method_call (m : meth) (x : extern) recv (args : expr list) (kargs : (C
 
 (* Making an object: a value struct braced; one in the frame built in its storage,
    declared first in the body; others on the heap. *)
-let ctor_call fx (c : cls) (site : int) (cargs : C.expr list) =
+let ctor_call ?(boxed = []) fx (c : cls) (site : int) (cargs : C.expr list) =
   (* a host class by its C++ name (host::Resource) *)
   let n = match c.chost with Some q -> q | None -> cls_cpp c in
   (* made in two phases: allocated, then its init_ (the caller checks raised() after) *)
   let two_phase = init_two_phase c in
   let cargs, wrap = if two_phase then ([], fun made -> C.Call (C.Id "snakehead::init", made :: cargs)) else (cargs, fun made -> made) in
+  (* a program's exception class keeps its positional arguments as args, set before its __init__ *)
+  let wrap = if boxed = [] then wrap else fun made -> wrap (C.Call (C.Id "snakehead::exception_new", made :: boxed)) in
   if c.value then begin
     (* in the order of its members: by name where __init__ takes them in another order
        (keyword-only fields last) or leaves some out (init=False: their own initialisers) *)
@@ -288,6 +290,17 @@ let any_form prefix (t : ty) =
     let p = cty t in
     prefix ^ "_object<" ^ String.sub p 0 (String.length p - 1) ^ ">"   (* the class, not its pointer *)
   | _ -> internal "an Any narrowed to a %s (Types.unboxable rejects it)" (ty_name t)
+
+(* A value boxed as an Any (snakehead::box): its C++ [c] of int kind [k] *)
+let box_value (x : expr) ((c : C.expr), k) =
+  match x.ty with
+  | TNone -> C.Call (C.Id "snakehead::Any", [])
+  | TInt -> C.Call (C.Id "snakehead::box", [ (if k = KInt then c else C.Call (C.Id "snakehead::Int", [ c ])) ])
+  | TStr -> C.Call (C.Id "snakehead::box", [ as_str_object x c ])
+  | TUnion _ ->
+    (* the member it holds, boxed (std::monostate is None) *)
+    C.Call (C.Id "std::visit", [ C.Id "[](const auto& v) { return snakehead::box(v); }"; c ])
+  | _ -> C.Call (C.Id "snakehead::box", [ c ])
 
 (* A call of a built-in, its arguments lowered already (by parameter, with their int kinds in
    [kargs]): a function or a method of the first argument as its facts name it
@@ -343,16 +356,7 @@ let builtin_call (e : expr) (b : builtin) (args : expr list) (cargs : C.expr lis
   | CForm, EnumAll en -> C.Call (C.Id "enum_members_", [ C.Id (enum_cpp en ^ "{}") ])
   | CForm, (EnumOf _ | EnumNamed _ | StoreFixed _ | WrapFixed _) -> assert false   (* lowered by lexpr_k *)
   (* Any (snakehead::Any, runtime/include/snakehead/any.hpp): a value boxed, tested and read back *)
-  | CForm, AnyBox -> (
-    let x = List.hd args and c, k = List.hd kargs in
-    match x.ty with
-    | TNone -> C.Call (C.Id "snakehead::Any", [])
-    | TInt -> C.Call (C.Id "snakehead::box", [ (if k = KInt then c else C.Call (C.Id "snakehead::Int", [ c ])) ])
-    | TStr -> C.Call (C.Id "snakehead::box", [ as_str_object x c ])
-    | TUnion _ ->
-      (* the member it holds, boxed (std::monostate is None) *)
-      C.Call (C.Id "std::visit", [ C.Id "[](const auto& v) { return snakehead::box(v); }"; c ])
-    | _ -> C.Call (C.Id "snakehead::box", [ c ]))
+  | CForm, AnyBox -> box_value (List.hd args) (List.hd kargs)
   | CForm, AnyIs t -> C.Call (C.Id (any_form "snakehead::any_is" t), cargs)
   | CForm, AnyGet t -> C.Call (C.Id (any_form "snakehead::unbox" t), cargs)
   (* reflection (step 1, runtime/include/snakehead/reflect.hpp): a typed one takes its result's
@@ -1049,6 +1053,28 @@ and lcall_k fx sx ~top (e : expr) callee args order : C.stmt list * C.expr * ik 
     lcall_k fx sx ~top { e with e = Call (callee, List.map u64_unread args, order) } callee (List.map u64_unread args) order
   | _ ->
   let pre, recv, kargs = lcall_args fx sx callee args order in
+  (* a program's exception class made with k positional arguments: they are its args as well
+     (Hir.exception_sites), boxed, so each is read twice: held in a temporary unless it is a
+     name or a literal *)
+  let pre, kargs, boxed =
+    match callee with
+    | Ctor (c, site) when subclass c Semantic.Exceptions.base_exc -> (
+      match Hashtbl.find_opt exception_sites site with
+      | Some (Leading k) when k > 0 ->
+        let extra = ref [] in
+        let kargs = List.mapi (fun i ((x : expr), (c, ik)) ->
+            match c with
+            | C.Id _ -> (c, ik)
+            | _ when i >= k -> (c, ik)
+            | _ ->
+              let t = fresh fx "arg" in
+              Hashtbl.replace fx.temps t ();
+              extra := !extra @ [ C.s (C.Decl (temp_ty x ik, t, C.Eq c)) ];
+              (C.Id t, ik)) (List.combine args kargs) in
+        let boxed = List.filteri (fun i _ -> i < k) (List.combine args kargs) |> List.map (fun (x, ck) -> box_value x ck) in
+        (pre @ !extra, kargs, boxed)
+      | _ -> (pre, kargs, []))
+    | _ -> (pre, kargs, []) in
   let cargs = List.map fst kargs in
   let ce =
     match callee with
@@ -1104,7 +1130,10 @@ and lcall_k fx sx ~top (e : expr) callee args order : C.stmt list * C.expr * ik 
     (* a host class's constructor takes its arguments as a host function does (a str as
        std::string_view) *)
     | Ctor (c, site) when c.chost <> None -> ctor_call fx c site (host_args (Semantic.Check.ctor_params c) args kargs)
-    | Ctor (c, site) -> ctor_call fx c site cargs
+    | Ctor (c, site) when cargs <> [] && Hashtbl.find_opt exception_sites site = Some Boxed && subclass c Semantic.Exceptions.base_exc ->
+      (* an exception class without an __init__ of its own: its arguments, boxed, are its args *)
+      C.Call (C.Id ("snakehead::exception_with<" ^ cls_cpp c ^ ">"), cargs)
+    | Ctor (c, site) -> ctor_call ~boxed fx c site cargs
     | Builtin b -> builtin_call e b args cargs kargs
   in
   checked_call fx sx ~top e callee pre ce

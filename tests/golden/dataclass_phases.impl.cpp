@@ -25,6 +25,7 @@ void BadValue::init_(snakehead::str what)
     static constexpr snakehead::Function fn_{"__init__", "dataclass_phases.py", 10};
     SNK_FRAME(void);
     SNK_ENTER();
+    snakehead::set_exception_args(this);
     this->what = snakehead::shaded(what);
 }
 

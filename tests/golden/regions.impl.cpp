@@ -65,6 +65,7 @@ void Boom::init_(Payload* payload)
     static constexpr snakehead::Function fn_{"__init__", "regions.py", 24};
     SNK_FRAME(void);
     SNK_ENTER();
+    snakehead::set_exception_args(this);
     this->payload = payload;
 }
 

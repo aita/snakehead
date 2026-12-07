@@ -1,0 +1,17 @@
+snakehead-sourcemap 1
+file reraise_uncaught.cppm reraise_uncaught.py
+file reraise_uncaught.impl.cpp reraise_uncaught.py
+20 5 def rethrow() -> None:
+26 6 raise
+31 9 def check(n: int) -> int:
+36 10 if n > 1:
+38 11 raise ValueError("too big", n) from KeyError(n)
+43 12 return n
+47 15 def main() -> None:
+53 16 print(check(1))
+56 17 try:
+59 18 check(5)
+64 20 print("seen", repr(e), repr(e.__cause__))
+66 21 rethrow()
+69 17 try:
+73 24 main()

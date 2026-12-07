@@ -1,0 +1,66 @@
+snakehead-sourcemap 1
+file exception_reraise.cppm exception_reraise.py
+21 16 class Note(Exception):
+file exception_reraise.impl.cpp exception_reraise.py
+33 7 def again() -> None:
+39 8 raise
+44 11 def handled() -> str:
+49 12 e = sys.exception()
+50 13 return "nothing" if e is None else "handling " + repr(e)
+54 20 def main() -> None:
+59 21 try:
+62 22 try:
+66 23 raise KeyError("k")
+71 25 again()
+74 22 try:
+77 27 print("got", repr(e))
+79 21 try:
+80 28 try:
+83 29 again()
+87 31 print("RuntimeError:", e)
+89 28 try:
+90 32 try:
+93 33 try:
+97 34 raise ValueError("v")
+103 36 print(handled())
+107 37 raise
+110 33 try:
+115 39 print("again", e, handled())
+120 32 try:
+122 40 print(handled())
+125 41 try:
+129 42 raise KeyError("outer")
+134 44 try:
+138 45 raise ValueError("inner")
+144 47 print(handled())
+148 44 try:
+150 48 print(handled())
+154 41 try:
+155 49 try:
+158 50 try:
+162 51 raise KeyError("in flight")
+168 53 print(handled())
+172 50 try:
+177 55 print(handled())
+181 49 try:
+182 56 try:
+185 57 try:
+189 58 raise IndexError("i")
+194 60 e.add_note("re-raised")
+196 61 raise
+199 57 try:
+204 63 print(repr(e), e.__notes__)
+209 56 try:
+210 64 n = Note("with notes")
+211 65 try:
+215 66 print(n.__notes__)
+220 68 print("AttributeError:", a)
+222 65 try:
+223 69 n.add_note("first")
+224 70 n.add_note("second")
+226 71 print(n.__notes__, len(n.__notes__))
+231 72 try:
+235 73 raise n.with_traceback(None)
+240 75 print(caught is n, caught.__notes__)
+245 72 try:
+249 78 main()

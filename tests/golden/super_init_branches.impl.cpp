@@ -29,6 +29,7 @@ void Bad::init_(snakehead::Int code)
     static constexpr snakehead::Function fn_{"__init__", "super_init_branches.py", 13};
     SNK_FRAME(void);
     SNK_ENTER();
+    snakehead::set_exception_args(this);
     this->code = code;
 }
 

@@ -468,8 +468,10 @@ let lower_method ?(out_of_line = false) (m : module_) src (c : cls) (me : meth) 
     if is_exit then begin
       match me.msig.params with
       | [ et; exc; tb ] ->
-        if is_used et || is_used tb then internal "line %d: __exit__ uses exc_type or tb (Restrictions rejects it)" me.mloc.line;
-        ([ "snakehead::BaseException*" ^ if is_used exc then " " ^ exc.pvar.cname_ else "" ], "bool")
+        let named ty (p : param) = ty ^ if is_used p then " " ^ p.pvar.cname_ else "" in
+        if Semantic.Cpp_shape.exit_takes_three me then
+          ([ named "const snakehead::Descriptor*" et; named "snakehead::BaseException*" exc; named "snakehead::Traceback*" tb ], "bool")
+        else ([ named "snakehead::BaseException*" exc ], "bool")
       | _ -> internal "line %d: __exit__ without (exc_type, exc, tb) (Restrictions rejects it)" me.mloc.line
     end else (param_decls ~by_value:(assigned_params me.msig.params me.mbody) me.msig.params, cty me.msig.ret)
   in

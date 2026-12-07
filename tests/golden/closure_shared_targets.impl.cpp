@@ -65,6 +65,7 @@ void Oops::init_(snakehead::Int code)
     static constexpr snakehead::Function fn_{"__init__", "closure_shared_targets.py", 81};
     SNK_FRAME(void);
     SNK_ENTER();
+    snakehead::set_exception_args(this);
     this->code = code;
 }
 

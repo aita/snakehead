@@ -51,6 +51,7 @@ void Shout::init_(snakehead::str text)
     static constexpr snakehead::Function fn_{"__init__", "generator_expressions.py", 18};
     SNK_FRAME(void);
     SNK_ENTER();
+    snakehead::set_exception_args(this);
     this->text = snakehead::shaded(text);
 }
 

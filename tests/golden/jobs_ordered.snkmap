@@ -3,32 +3,33 @@ file jobs_ordered.cppm jobs_ordered.py
 23 9 class Odd(Exception):
 file jobs_ordered.impl.cpp jobs_ordered.py
 23 10 def __init__(self, n: int) -> None:
-28 12 self.n = n
-46 15 def count(name: str, n: int) -> list[int]:
-51 16 print(name, "starts", end="; ")
-52 17 out: list[int] = []
-53 18 for i in range(n):
-54 19 print(i, end=" " if i < n - 1 else "\n")
-55 20 out.append(i * i)
-57 21 return out
-61 24 def check(n: int) -> int:
-66 25 print("check", n)
-67 26 if n % 2 == 1:
-69 27 raise Odd(n)
-73 28 return n // 2
-77 31 def main() -> None:
-82 32 print("main", end=": ")
-83 33 a = jobs.submit(count, "a", 3)
-85 34 print("submitted a", a.done())
-86 35 bs = [jobs.submit(count, f"b{k}", k + 1) for k in range(3)]
-93 36 cs = [jobs.submit(check, n) for n in [4, 7, 10]]
-99 37 print("all submitted")
-106 38 for c in reversed(cs):
-108 39 try:
-112 40 print("half", c.result())
-117 42 print("odd", err.n)
-119 39 try:
-121 38 for c in reversed(cs):
-122 43 for b in bs:
-124 44 print(sum(b.result()))
-129 45 print(a.result())
+28 11 super().__init__()
+29 12 self.n = n
+47 15 def count(name: str, n: int) -> list[int]:
+52 16 print(name, "starts", end="; ")
+53 17 out: list[int] = []
+54 18 for i in range(n):
+55 19 print(i, end=" " if i < n - 1 else "\n")
+56 20 out.append(i * i)
+58 21 return out
+62 24 def check(n: int) -> int:
+67 25 print("check", n)
+68 26 if n % 2 == 1:
+70 27 raise Odd(n)
+74 28 return n // 2
+78 31 def main() -> None:
+83 32 print("main", end=": ")
+84 33 a = jobs.submit(count, "a", 3)
+86 34 print("submitted a", a.done())
+87 35 bs = [jobs.submit(count, f"b{k}", k + 1) for k in range(3)]
+94 36 cs = [jobs.submit(check, n) for n in [4, 7, 10]]
+100 37 print("all submitted")
+107 38 for c in reversed(cs):
+109 39 try:
+113 40 print("half", c.result())
+118 42 print("odd", err.n)
+120 39 try:
+122 38 for c in reversed(cs):
+123 43 for b in bs:
+125 44 print(sum(b.result()))
+130 45 print(a.result())

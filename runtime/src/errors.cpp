@@ -439,6 +439,165 @@ const Descriptor* exception_type(const BaseException* e) { return e != nullptr ?
 Traceback* exception_traceback(const BaseException* e) { return e != nullptr ? e->traceback : nullptr; }
 BaseException* fault_exception() { return ctx().fault_object; }
 
+// -- str(e), repr(e) and the other attributes scripts read (C2) -----------------------
+
+namespace {
+
+void exception_repr_into(std::string& out, const BaseException* e);
+
+// repr(a) of a value in args, as CPython writes it (see exception_str in any.hpp for the limits)
+void any_repr_into(std::string& out, const Any& a, int depth)
+{
+    if (a.is_none()) {
+        out += "None";
+    } else if (any_is_bool(a)) {
+        out += unbox_bool(a) ? "True" : "False";
+    } else if (any_is_int(a)) {
+        out += std::to_string(unbox_int(a).value());
+    } else if (any_is_float(a)) {
+        out += to_text(unbox_float(a));
+    } else if (any_is_str(a)) {
+        out += repr(unbox_str(a)).view();
+    } else if (depth > 100) {
+        out += "...";
+    } else if (a.type() == &ListObject<Any>::descriptor) {
+        out += '[';
+        bool first = true;
+        for (const Any& x : unbox_list(a)) {
+            if (!first)
+                out += ", ";
+            first = false;
+            any_repr_into(out, x, depth + 1);
+        }
+        out += ']';
+    } else if (a.type() == &DictObject<str, Any>::descriptor) {
+        out += '{';
+        bool first = true;
+        for (auto [k, v] : unbox_dict(a).items()) {
+            if (!first)
+                out += ", ";
+            first = false;
+            out += repr(k).view();
+            out += ": ";
+            any_repr_into(out, v, depth + 1);
+        }
+        out += '}';
+    } else if (a.object() != nullptr && is_instance(a.object(), &BaseException::descriptor)) {
+        exception_repr_into(out, static_cast<const BaseException*>(a.object()));
+    } else {
+        // object.__repr__: <module.Name object at 0x...>
+        const Descriptor* d = a.type();
+        std::string_view name = d->name;
+        if (const auto dot = name.rfind('.'); dot != std::string_view::npos)
+            name.remove_prefix(dot + 1);
+        char address[32];
+        std::snprintf(address, sizeof address, "%p", static_cast<const void*>(a.object()));
+        out += '<';
+        out += d->module != nullptr ? d->module : "builtins";
+        out += '.';
+        out += name;
+        out += " object at ";
+        out += address;
+        out += '>';
+    }
+}
+
+const ListObject<Any>* args_of(const BaseException* e)
+{
+    return static_cast<const ListObject<Any>*>(e->args_);
+}
+
+std::size_t args_size(const BaseException* e)
+{
+    return e->args_ == nullptr ? 0 : args_of(e)->items.size();
+}
+
+const Any& arg_at(const BaseException* e, std::size_t i)
+{
+    return detail::ListSlot<Any>::get(args_of(e)->items[i]);
+}
+
+// repr(e.args): (a,) for one, (a, b) for more
+void args_repr_into(std::string& out, const BaseException* e)
+{
+    const std::size_t n = args_size(e);
+    out += '(';
+    for (std::size_t i = 0; i < n; i++) {
+        if (i > 0)
+            out += ", ";
+        any_repr_into(out, arg_at(e, i), 0);
+    }
+    if (n == 1)
+        out += ',';
+    out += ')';
+}
+
+// BaseException.__repr__: the class's __name__, then (arg) for one argument, else repr(args)
+void exception_repr_into(std::string& out, const BaseException* e)
+{
+    std::string_view name = descriptor_of(e)->name;
+    if (const auto dot = name.rfind('.'); dot != std::string_view::npos)
+        name.remove_prefix(dot + 1);
+    out += name;
+    if (args_size(e) == 1) {
+        out += '(';
+        any_repr_into(out, arg_at(e, 0), 0);
+        out += ')';
+    } else {
+        args_repr_into(out, e);
+    }
+}
+
+}  // namespace
+
+str exception_str(const BaseException* e)
+{
+    // BaseException.__str__: "" for (), str(arg) for one (KeyError: repr(arg)), else str(args)
+    std::string out;
+    const std::size_t n = args_size(e);
+    if (n == 1) {
+        const Any& a = arg_at(e, 0);
+        const bool key = is_instance(e, &KeyError::descriptor);
+        if (any_is_str(a) && !key)
+            return unbox_str(a);
+        if (!key && a.object() != nullptr && is_instance(a.object(), &BaseException::descriptor))
+            return exception_str(static_cast<const BaseException*>(a.object()));   // str(arg)
+        any_repr_into(out, a, 0);
+    } else if (n > 1) {
+        args_repr_into(out, e);
+    }
+    return str(std::string_view(out));
+}
+
+str exception_repr(const BaseException* e)
+{
+    std::string out;
+    exception_repr_into(out, e);
+    return str(std::string_view(out));
+}
+
+list<str> exception_notes(BaseException* e)
+{
+    if (e->notes_ == nullptr) {
+        // on the stack: nothing with a destructor is live while the raise allocates (5.2 I1)
+        std::string_view name = descriptor_of(e)->name;
+        if (const auto dot = name.rfind('.'); dot != std::string_view::npos)
+            name.remove_prefix(dot + 1);
+        char text[200];
+        const int n = std::snprintf(text, sizeof text, "'%.*s' object has no attribute '__notes__'",
+                                    static_cast<int>(std::min<std::size_t>(name.size(), 120)), name.data());
+        raise_text<AttributeError>(text, static_cast<std::size_t>(n));
+        return list<str>::of_object(make<ListObject<str>>());
+    }
+    return list<str>::of_object(static_cast<ListObject<str>*>(e->notes_));
+}
+
+BaseException* no_active_exception()
+{
+    static constexpr char text[] = "No active exception to reraise";
+    return exception_of<RuntimeError>(text, sizeof text - 1);
+}
+
 void set_text_args(BaseException* e, const char* text, std::size_t size)
 {
     if (size == 0) {

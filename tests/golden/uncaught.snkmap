@@ -13,22 +13,23 @@ file uncaught.impl.cpp uncaught.py
 51 15 self.sides = 4
 52 16 self.size = size
 70 20 def __init__(self, code: int) -> None:
-75 22 self.code = code
-94 25 def inner(n: int) -> int:
-99 26 if n > 2:
-101 27 raise Boom(n)
-105 28 return n
-109 31 def middle(n: int) -> int:
-115 32 try:
-119 33 return inner(n)
-125 35 print("seen", b.code)
-127 36 raise
-130 32 try:
-135 39 def main() -> None:
-141 40 s = Square(3)
-143 41 print(s.name, s.sides, s.size)
-144 42 try:
-148 43 print(middle(1))
-152 44 print(middle(5))
-157 46 print("cleanup")
-159 42 try:
+75 21 super().__init__()
+76 22 self.code = code
+95 25 def inner(n: int) -> int:
+100 26 if n > 2:
+102 27 raise Boom(n)
+106 28 return n
+110 31 def middle(n: int) -> int:
+116 32 try:
+120 33 return inner(n)
+126 35 print("seen", b.code)
+128 36 raise
+131 32 try:
+136 39 def main() -> None:
+142 40 s = Square(3)
+144 41 print(s.name, s.sides, s.size)
+145 42 try:
+149 43 print(middle(1))
+153 44 print(middle(5))
+158 46 print("cleanup")
+160 42 try:

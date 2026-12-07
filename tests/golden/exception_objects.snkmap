@@ -1,0 +1,80 @@
+snakehead-sourcemap 1
+file exception_objects.cppm exception_objects.py
+22 7 class Bad(ValueError):
+30 11 class Loud(ValueError):
+41 16 class Quiet(Loud):
+49 20 class Shown(Exception):
+60 25 class Two(Exception):
+72 31 class Keep(Exception):
+84 36 class Reset(Exception):
+96 42 class Wide(Bad):
+file exception_objects.impl.cpp exception_objects.py
+34 12 def __str__(self) -> str:
+40 13 return "LOUD"
+70 21 def __repr__(self) -> str:
+76 22 return "Shown!"
+92 26 def __init__(self, a: int, b: str) -> None:
+97 27 super().__init__(a)
+98 28 self.b = b
+116 32 def __init__(self, a: int, b: str = "d") -> None:
+121 33 self.b = b
+140 37 def __init__(self, code: int) -> None:
+145 38 super().__init__()
+146 39 self.code = code
+165 43 def __init__(self, x: float) -> None:
+170 44 super().__init__("wide", x, None)
+189 47 def show(e: BaseException) -> None:
+195 48 print(str(e), "|", repr(e), "|", len(e.args))
+213 49 print(e)
+223 50 print(f"{e} {e!r} {e!s:>12}|")
+250 51 print("%s / %r" % (e, e))
+270 54 def main() -> None:
+275 55 show(ValueError("bad", 3))
+278 56 show(ValueError("bad"))
+280 57 show(ValueError())
+282 58 show(ValueError(""))
+284 59 show(KeyError("k"))
+286 60 show(KeyError("k", 1))
+289 61 show(KeyError())
+291 62 show(IndexError(7))
+293 63 show(Bad("x"))
+295 64 show(Bad())
+297 65 show(Loud("x"))
+299 66 show(Quiet("q", 2))
+302 67 show(Shown("s"))
+305 68 show(Two(1, "x"))
+310 69 show(Keep(1))
+316 70 show(Keep(1, "z"))
+322 71 show(Keep(1, b="z"))
+328 72 show(Reset(5))
+333 73 show(Wide(2.5))
+337 74 show(ValueError(1.5, None, True, [1, "a", {"k": [2.0]}], 'q"uote'))
+343 75 show(RuntimeError(ValueError("inner")))
+346 76 show(RuntimeError(KeyError("inner"), 2))
+350 77 e = ValueError(2, "two")
+352 78 first = e.args[0]
+353 79 if isinstance(first, int):
+355 80 print(first + 1)
+359 81 for a in e.args:
+360 82 if isinstance(a, str):
+362 83 print("str arg", a)
+367 84 try:
+371 85 raise Two(3, "y")
+378 87 print(type(caught).__name__, caught, repr(caught))
+396 88 if isinstance(caught, Two):
+397 89 print(caught.b, len(caught.args))
+401 84 try:
+402 90 try:
+404 91 {"a": 1}["missing"]
+407 93 print(k, repr(k), len(k.args))
+410 90 try:
+411 94 try:
+413 95 [1][5]
+416 97 print(i, repr(i))
+418 94 try:
+419 98 zero = len(e.args) - 2
+420 99 try:
+422 100 print(1 // zero)
+425 102 print(z, repr(z))
+427 99 try:
+431 105 main()

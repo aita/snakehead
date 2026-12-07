@@ -9,24 +9,25 @@ file guarded.cppm guarded.py
 29 10 class Box:
 file guarded.impl.cpp guarded.py
 17 5 def __init__(self, why: str) -> None:
-22 7 self.why = why
-41 11 def __init__(self, tag: str) -> None:
-46 12 self.tag = tag
-50 14 def __enter__(self) -> "Box":
-55 15 print("enter", self.tag)
-56 16 return self
-60 18 def __exit__(self, exc_type: type[BaseException] | None, exc: BaseException | None,
-65 20 print("exit", self.tag)
-82 23 with Box("b") as OPENED:
-94 24 print("inside", OPENED.tag)
-95 25 TAG = OPENED.tag
-97 23 with Box("b") as OPENED:
-98 26 try:
-102 27 raise Oops("bad")
-107 29 print("caught", err.why)
-109 26 try:
-110 30 LAST = OPENED.tag + "!"
-114 23 with Box("b") as OPENED:
+22 6 super().__init__()
+23 7 self.why = why
+42 11 def __init__(self, tag: str) -> None:
+47 12 self.tag = tag
+51 14 def __enter__(self) -> "Box":
+56 15 print("enter", self.tag)
+57 16 return self
+61 18 def __exit__(self, exc_type: type[BaseException] | None, exc: BaseException | None,
+66 20 print("exit", self.tag)
+83 23 with Box("b") as OPENED:
+95 24 print("inside", OPENED.tag)
+96 25 TAG = OPENED.tag
+98 23 with Box("b") as OPENED:
+99 26 try:
+103 27 raise Oops("bad")
+108 29 print("caught", err.why)
+110 26 try:
+111 30 LAST = OPENED.tag + "!"
+115 23 with Box("b") as OPENED:
 file stage.cppm stage/__init__.py
 file stage.impl.cpp stage/__init__.py
 19 2 print("stage")

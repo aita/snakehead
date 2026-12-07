@@ -1,0 +1,5 @@
+rethrow: may raise BaseException; realtime
+check: may raise ValueError; realtime
+main: may raise ValueError, BaseException; not realtime: line 20 allocates a str
+$init: may raise ValueError, BaseException; not realtime: line 24 calls main, which allocates a str (line 20)
+$start: may raise ValueError, BaseException; not realtime: line 24 calls $init, which calls main, which allocates a str (line 20)

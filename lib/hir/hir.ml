@@ -655,6 +655,14 @@ let fresh_site () =
   incr next_site;
   !next_site
 
+(* The construction of a program's exception class (SPEC.md 4.2: BaseException.__new__ keeps the
+   positional arguments as args), by its allocation site: [Boxed], a class with no __init__ of
+   its own, whose call's arguments are its args, each an Any; [Leading k], one with an __init__,
+   whose first k arguments (the positional ones) are its args as well, boxed where it is made. *)
+type exception_args = Boxed | Leading of int
+
+let exception_sites : (int, exception_args) Hashtbl.t = Hashtbl.create 16
+
 (* Keys of functions and methods in the analyses' tables: closures may share a name, not a
    place; two modules may have a function or class of one name. *)
 let func_key (f : func) = Printf.sprintf "f:%s:%s:%d:%d" f.fmod f.name f.floc_.line f.floc_.col

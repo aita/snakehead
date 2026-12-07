@@ -24,6 +24,7 @@ void BadSize::init_(snakehead::Int size)
     static constexpr snakehead::Function fn_{"__init__", "two_phase.py", 9};
     SNK_FRAME(void);
     SNK_ENTER();
+    snakehead::set_exception_args(this);
     this->size = size;
 }
 

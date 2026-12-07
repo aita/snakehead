@@ -19,6 +19,7 @@ void Oops::init_(snakehead::str why)
     static constexpr snakehead::Function fn_{"__init__", "guarded.py", 5};
     SNK_FRAME(void);
     SNK_ENTER();
+    snakehead::set_exception_args(this);
     this->why = snakehead::shaded(why);
 }
 

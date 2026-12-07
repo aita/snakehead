@@ -14,44 +14,45 @@ file regions.impl.cpp regions.py
 41 19 def total(self) -> int:
 46 20 return sum(self.values)
 63 24 def __init__(self, payload: Payload) -> None:
-68 26 self.payload = payload
-87 30 def __init__(self, payload: Payload) -> None:
-92 31 self.payload = payload
-96 33 def __enter__(self) -> None:
-101 34 print("enter", self.payload.name)
-105 36 def __exit__(self, exc_type: type[BaseException] | None, exc: BaseException | None,
-111 38 print("exit", self.payload.name, self.payload.total())
-116 39 return self.payload.total() < 0   # never swallows
-142 46 try:
-149 49 yield 1
-158 50 yield 2
-166 46 try:
-181 47 raise Boom(Payload(seed))
-223 45 try:
-231 52 print("caught", e.payload.name, e.payload.total())
-238 45 try:
-243 53 yield 3
-283 59 for k in range(3):
-285 60 yield seed + k
-313 58 with Scope(Payload(seed)):
-340 61 yield -1
-377 67 for v in p.values:
-383 68 yield v
-401 70 print("inner finally", p.name, p.total())
-421 65 p = Payload(seed)
-428 66 try:
-469 77 for v in inner(seed):
-489 82 print("outer finally")
-498 78 if v > 3 * seed + 1:
-499 79 break
-502 80 yield v * 10
-535 76 try:
-546 83 yield 0
-578 86 def churn(r: int) -> int:
-583 88 junk: list[str] = []
-584 89 for k in range(200):
-585 90 junk.append(f"j{r}-{k}")
-587 91 total = 0
-588 92 for s in junk:
-589 93 total += len(s)
-591 94 return total
+68 25 super().__init__()
+69 26 self.payload = payload
+88 30 def __init__(self, payload: Payload) -> None:
+93 31 self.payload = payload
+97 33 def __enter__(self) -> None:
+102 34 print("enter", self.payload.name)
+106 36 def __exit__(self, exc_type: type[BaseException] | None, exc: BaseException | None,
+112 38 print("exit", self.payload.name, self.payload.total())
+117 39 return self.payload.total() < 0   # never swallows
+143 46 try:
+150 49 yield 1
+159 50 yield 2
+167 46 try:
+182 47 raise Boom(Payload(seed))
+224 45 try:
+232 52 print("caught", e.payload.name, e.payload.total())
+239 45 try:
+244 53 yield 3
+284 59 for k in range(3):
+286 60 yield seed + k
+314 58 with Scope(Payload(seed)):
+341 61 yield -1
+378 67 for v in p.values:
+384 68 yield v
+402 70 print("inner finally", p.name, p.total())
+422 65 p = Payload(seed)
+429 66 try:
+470 77 for v in inner(seed):
+490 82 print("outer finally")
+499 78 if v > 3 * seed + 1:
+500 79 break
+503 80 yield v * 10
+536 76 try:
+547 83 yield 0
+579 86 def churn(r: int) -> int:
+584 88 junk: list[str] = []
+585 89 for k in range(200):
+586 90 junk.append(f"j{r}-{k}")
+588 91 total = 0
+589 92 for s in junk:
+590 93 total += len(s)
+592 94 return total

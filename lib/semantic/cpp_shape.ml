@@ -187,6 +187,16 @@ let collect_vars acc (body : stmt list) =
           if v.vglobal <> None || List.exists (fun (x : var) -> x.vid = v.vid) acc then acc else v :: acc) acc (own_vars s) in
       own_handler_vars acc s)) acc body
 
+(* Whether an __exit__ uses its exc_type or tb: its C++ exit_ then takes all three arguments
+   (the class's descriptor, the exception and its traceback, pointers), as the runtime passes
+   them (detail::call_exit); otherwise the exception alone. *)
+let exit_takes_three (me : meth) =
+  match me.msig.params with
+  | [ et; _; tb ] ->
+    let used = collect_vars [] me.mbody in
+    List.exists (fun (v : var) -> v.vid = et.pvar.vid || v.vid = tb.pvar.vid) used
+  | _ -> false
+
 (* The locals a function's C++ does not declare where it first assigns them: its parameters
    and what its handlers bind. *)
 let place_params ~(params : param list) (body : stmt list) =

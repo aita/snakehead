@@ -1,0 +1,74 @@
+snakehead-sourcemap 1
+file exception_chaining.cppm exception_chaining.py
+21 15 class Exit:
+file exception_chaining.impl.cpp exception_chaining.py
+21 16 def __enter__(self) -> "Exit":
+26 17 return self
+30 19 def __exit__(self, t: type[BaseException] | None, v: BaseException | None, tb: TracebackType | None) -> None:
+36 20 raise LookupError("from __exit__")
+51 7 def describe(e: BaseException) -> None:
+56 8 print(type(e).__name__, repr(e.__cause__), repr(e.__context__), e.__suppress_context__)
+63 11 def fail_inside() -> None:
+69 12 raise RuntimeError("from a call")
+74 23 def main() -> None:
+79 24 try:
+82 25 try:
+86 26 raise KeyError("k")
+92 28 raise ValueError("v") from k
+95 25 try:
+99 30 describe(v)
+101 31 print(v.__cause__ is v.__context__)
+104 24 try:
+105 32 try:
+108 33 try:
+112 34 raise KeyError("k")
+118 36 raise ValueError("v") from None
+121 33 try:
+125 38 describe(v)
+128 32 try:
+129 39 try:
+133 40 raise ValueError("v") from KeyError
+139 42 describe(v)
+142 39 try:
+143 43 try:
+146 44 cause = OSError("disk")
+148 45 raise ValueError("v") from cause
+153 47 describe(v)
+156 43 try:
+157 48 try:
+160 49 try:
+164 50 raise KeyError("k")
+170 52 raise ValueError("ctx")
+173 49 try:
+177 54 describe(v)
+180 48 try:
+181 55 try:
+184 56 try:
+188 57 raise KeyError("k")
+193 59 fail_inside()
+196 56 try:
+200 61 describe(r)
+203 55 try:
+204 62 try:
+207 63 try:
+211 64 raise KeyError("in try")
+217 66 raise ValueError("in finally")
+220 63 try:
+224 68 describe(v)
+227 62 try:
+228 69 try:
+231 70 with Exit():
+234 71 raise KeyError("in with")
+237 70 with Exit():
+241 73 describe(e)
+244 69 try:
+245 74 try:
+248 75 try:
+252 76 raise KeyError("k")
+258 78 raise k from k
+260 75 try:
+263 80 print(again.__cause__ is again, again.__context__)
+266 74 try:
+267 81 plain = ValueError("never raised")
+268 82 describe(plain)
+273 85 main()

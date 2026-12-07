@@ -335,6 +335,13 @@ and lstmt_ fx sx (s : stmt) : C.stmt list =
       let f = match lp.cont_flag with Some f -> f | None -> let f = fresh_plain fx "continuing" in lp.cont_flag <- Some f; f in
       mark (C.s (C.ExprS (C.Bin ("=", C.Id f, C.Id "true"))) :: exit_stmt fx sx)
     | _ -> mark [ C.s C.Continue ])
+  | Raise (None, None) ->
+    (* a bare raise outside a named clause: the exception being handled again (no traceback
+       entry, as CPython adds none), or RuntimeError raised at this line (reraise() false) *)
+    let reraise = C.Call (C.Id "snakehead::reraise", []) in
+    let exit = if fx.framed then [ C.s (C.Test (C.TRequire (reraise, s.sloc.line))); C.s (C.Test C.TPass) ]
+      else C.s (C.ExprS reraise) :: exit_stmt fx sx in
+    comment () :: mark exit
   | Raise (x, v) ->
     let pre, ce = match (x, v) with
       | Some x, _ -> lexpr fx sx x

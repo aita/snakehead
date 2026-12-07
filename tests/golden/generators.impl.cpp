@@ -26,6 +26,7 @@ void Stop::init_(snakehead::Int code)
     static constexpr snakehead::Function fn_{"__init__", "generators.py", 10};
     SNK_FRAME(void);
     SNK_ENTER();
+    snakehead::set_exception_args(this);
     this->code = code;
 }
 

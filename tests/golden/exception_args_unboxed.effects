@@ -1,0 +1,5 @@
+ParseError.__init__: realtime
+KindError.__init__: not realtime: line 27 allocates a str
+main: not realtime: line 39 allocates a str
+$init: not realtime: line 42 calls main, which allocates a str (line 39)
+$start: not realtime: line 42 calls $init, which calls main, which allocates a str (line 39)

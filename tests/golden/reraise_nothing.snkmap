@@ -1,0 +1,12 @@
+snakehead-sourcemap 1
+file reraise_nothing.cppm reraise_nothing.py
+file reraise_nothing.impl.cpp reraise_nothing.py
+19 4 def rethrow() -> None:
+24 5 print("rethrowing")
+26 6 raise
+31 9 def main() -> None:
+36 10 try:
+40 11 raise KeyError("done")
+45 10 try:
+46 14 rethrow()
+51 17 main()

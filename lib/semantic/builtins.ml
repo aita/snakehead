@@ -55,10 +55,12 @@ let printable_check (loc : A.loc) (t : ty) =
   (* a union only at the top: its text is chosen by the member it holds *)
   let ok_top = function
     | TUnion ts -> List.for_all (fun t -> t = TNone || ok t) ts
+    (* an exception (or None): str(e), CPython's from its args or a __str__ of the program's *)
+    | TClass c | TOptional (TClass c) when subclass c Exceptions.base_exc -> true
     (* print and str() call it; a default __str__ calls __repr__, which [ok] checks (a
        dataclass's is generated once it is printed) *)
     | TClass c when find_method c "__str__" <> None -> true
-    | TType _ -> true   (* <class 'mod.C'> *)
+    | TType _ | TExcType -> true   (* <class 'mod.C'> *)
     | TOptional (TClass c) when find_method c "__str__" <> None -> true   (* None, or the __str__ of the one it is *)
     | TNone -> true   (* None itself *)
     | t -> ok t in
@@ -139,10 +141,64 @@ let runtime_text loc ~formatted (t : ty) =
   | TUnion ts -> List.iter one ts
   | _ -> ()
 
+(* The attributes every exception has (SPEC.md 4.2), read through the runtime: args (a
+   tuple[Any, ...], as typeshed types it), __cause__, __context__, __suppress_context__ and
+   __notes__ (CPython's AttributeError before add_note()). __traceback__ comes with E3. *)
+let exception_attributes = [ "args"; "__cause__"; "__context__"; "__suppress_context__"; "__notes__" ]
+
+(* An exception class's (or None's), for str(e) and repr(e) *)
+let exc_class (t : ty) =
+  match t with
+  | TClass c | TOptional (TClass c) when subclass c Exceptions.base_exc -> Some c
+  | _ -> None
+
+(* str(e) ([repr] false) or repr(e) of an exception, or of an exception or None (SPEC.md 4.2):
+   the program's __str__ (__repr__) where the class or one above it defines one, a call that is
+   virtual for overrides below; CPython's BaseException.__str__ (KeyError's) or __repr__ from args
+   otherwise, the runtime's. Where a class below the static one defines it (except ValueError as
+   e, the object a Bad with a __str__), the object's class chooses: a test of each such class. *)
+let exc_text ~repr loc (x : expr) =
+  let name = if repr then "__repr__" else "__str__" in
+  let own (k : cls) = List.exists (fun (m : meth) -> m.mname = name) k.methods in
+  let rt opt =
+    let f = Printf.sprintf "snakehead::exception_%s%s" (if repr then "repr" else "str") (if opt then "_or_none" else "") in
+    call_rt (runtime ~allocates:"allocates a str" ~escape:ArgsPrinted (CFunc f)) TStr loc [ x ] in
+  (* the classes below [c] defining it, the topmost of each branch *)
+  let below (c : cls) =
+    List.filter (fun (k : cls) ->
+        k != c && (not k.cbuiltin) && own k && subclass k c
+        && not (List.exists (fun (j : cls) -> j != k && j != c && own j && subclass k j && subclass j c) !all_classes))
+      (List.rev !all_classes) in
+  match x.ty with
+  | TClass c -> (
+    match find_method c name with
+    | Some m -> mk (Call (Method m, [ x ], [ 0 ])) TStr loc
+    | None -> (
+      match below c with
+      | [] -> rt false
+      | ks ->
+        (match x.e with
+         | Local _ | Self -> ()
+         | _ -> error loc "%s() of this %s, whose subclass %s defines %s, is not supported yet: assign it to a variable first"
+                  (if repr then "repr" else "str") c.cname (List.hd ks).cname name);
+        List.fold_right (fun (k : cls) rest ->
+            let m = Option.get (find_method k name) in
+            let as_k = mk (NarrowedAs (x, k, None)) (TClass k) loc in
+            mk (IfExp (mk (InstanceOf (x, k)) TBool loc, mk (Call (Method m, [ as_k ], [ 0 ])) TStr loc, rest)) TStr loc)
+          ks (rt false)))
+  | TOptional (TClass c) ->
+    if find_method c name <> None || below c <> [] then
+      error loc "%s() of a %s | None whose class defines %s is not supported yet: test `is not None` first"
+        (if repr then "repr" else "str") c.cname name;
+    rt true
+  | _ -> invalid_arg "Builtins.exc_text"
+
 (* A value as print and str() show it: through its class's __str__ where it has one (its own,
    an inherited one, or the default one above it, which calls __repr__: a virtual call). *)
 let via_str (x : expr) =
   match x.ty with
+  | TExcType -> type_repr x.loc x   (* __exit__'s exc_type, not None: a class *)
+  | t when exc_class t <> None -> exc_text ~repr:false x.loc x
   | TType _ -> type_repr x.loc x
   | TEnum { estr = Some f; _ } -> mk (Call (Func f, [ x ], [ 0 ])) TStr x.loc   (* its own __str__ *)
   | TClass c -> (
@@ -178,7 +234,9 @@ let none_text loc (x : expr) =
 (* str(x) and repr(x) of a checked value, as the builtins give them *)
 let str_of loc (x : expr) =
   match x.ty with
+  | TExcType -> type_repr x.loc x   (* __exit__'s exc_type, not None: a class *)
   | TStr -> x
+  | t when exc_class t <> None -> exc_text ~repr:false loc x
   | TType _ -> type_repr loc x
   | TInt | TFloat | TBool | TEnum _ -> call_builtin_ StrOf TStr loc [ x ] [ 0 ]
   | TUnion _ -> printable_check loc x.ty; runtime_text loc ~formatted:false x.ty; call_builtin_ StrOf TStr loc [ x ] [ 0 ]
@@ -193,6 +251,8 @@ let str_of loc (x : expr) =
 
 let repr_of loc (x : expr) =
   match x.ty with
+  | TExcType -> type_repr x.loc x   (* __exit__'s exc_type, not None: a class *)
+  | t when exc_class t <> None -> exc_text ~repr:true loc x
   | TStr | TBytes | TByteArray | TEnum _ -> call_builtin_ ReprOf TStr loc [ x ] [ 0 ]
   | TType _ -> type_repr loc x
   | TInt | TFloat | TBool -> call_builtin_ StrOf TStr loc [ x ] [ 0 ]

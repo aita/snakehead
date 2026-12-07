@@ -14,100 +14,101 @@ file generator_expressions.impl.cpp generator_expressions.py
 30 13 self.items: list[int] = []
 31 14 self.label = "box"
 49 18 def __init__(self, text: str) -> None:
-54 20 self.text = text
-73 24 def __init__(self, name: str) -> None:
-78 25 self.name = name
-82 27 def __enter__(self) -> str:
-87 28 print("enter", self.name)
-88 29 return self.name
-92 31 def __exit__(self, exc_type: type[BaseException] | None, exc: BaseException | None,
-97 33 print("exit", self.name)
-128 41 total = 0
-130 43 total += (yield 1) * 2
-141 44 print("total", total)
-142 46 s = show(box.n, (yield 2), box.n)
-159 47 print(s)
-160 49 xs = [box.n, (yield 3), 10]
-174 50 d = {"a": (yield 4), "b": box.n}
-186 51 print(xs, d, f"got {(yield 5)} with {box.label}")
-197 53 box.n += yield 6
-211 54 box.items[0] += yield 7
-226 55 print("box", box.n, box.items)
-228 57 box.label = f"label{(yield 8)}"
-239 58 print(box.label)
-241 60 if (yield 9) > 5:
-252 61 print("big")
-254 63 print("small")
-256 65 while (yield 10) != 0:
-272 66 print("again")
-275 68 for v in range((yield 11)):
-286 69 print("v", v)
-289 70 return total + (yield 12)
-358 74 got = yield n
-369 75 return got * 10
-406 80 a = 1 + (yield from inner(7))
-421 81 b = str((yield from inner(8)))
-435 82 print("outer", a, b)
-437 83 return f"{a}:{b}"
-470 90 raise Shout((yield "text"))
-508 87 with Manager((yield "name")) as m:
-526 88 print("in", m)
-528 87 with Manager((yield "name")) as m:
-534 89 try:
-541 92 print("caught", e.text)
-542 89 try:
-585 97 box.items.append((yield 1))
-598 98 print(box.items)
-600 99 print(len([(yield 2), (yield 3)]))
-644 36 def show(a: int, b: int, c: int) -> str:
-649 37 return f"show({a}, {b}, {c})"
-653 102 def main() -> None:
-658 103 box = Box()
-660 104 box.items.append(100)
-661 105 g = summer(box)
-663 106 print(next(g))
-667 107 print(g.send(4))
-670 108 box.n = 1
-672 109 print(g.send(50))
-675 110 box.n = 2
-677 111 print(g.send(60))
-680 112 box.n = 3
-682 113 print(g.send(70))
-686 114 print(g.send(80))
-689 115 box.n = 40
-691 116 print(g.send(5))
-694 117 box.n = 1000
-696 118 print(g.send(3))
-699 119 box.items[0] = 500
-701 120 print(g.send(9))
-705 121 print(g.send(7))
-709 122 print(g.send(2))
-713 123 print(g.send(1))
-717 124 print(g.send(0))
-721 125 print(g.send(3))
-724 126 try:
-727 127 g.send(1)
-731 129 print("done")
-733 126 try:
-734 131 o = outer()
-736 132 print(next(o))
-740 133 print(o.send(3))
-743 134 try:
-746 135 o.send(4)
-750 137 print("outer done")
-752 134 try:
-753 139 w = with_raise()
-755 140 print(next(w))
-759 141 print(w.send("cm"))
-762 142 try:
-765 143 w.send("loud")
-769 145 print("with done")
-771 142 try:
-773 147 c = calls(Box())
-777 148 print(next(c))
-781 149 print(c.send(5))
-785 150 print(c.send(6))
-788 151 try:
-791 152 c.send(7)
-795 154 print("calls done")
-797 151 try:
+54 19 super().__init__()
+55 20 self.text = text
+74 24 def __init__(self, name: str) -> None:
+79 25 self.name = name
+83 27 def __enter__(self) -> str:
+88 28 print("enter", self.name)
+89 29 return self.name
+93 31 def __exit__(self, exc_type: type[BaseException] | None, exc: BaseException | None,
+98 33 print("exit", self.name)
+129 41 total = 0
+131 43 total += (yield 1) * 2
+142 44 print("total", total)
+143 46 s = show(box.n, (yield 2), box.n)
+160 47 print(s)
+161 49 xs = [box.n, (yield 3), 10]
+175 50 d = {"a": (yield 4), "b": box.n}
+187 51 print(xs, d, f"got {(yield 5)} with {box.label}")
+198 53 box.n += yield 6
+212 54 box.items[0] += yield 7
+227 55 print("box", box.n, box.items)
+229 57 box.label = f"label{(yield 8)}"
+240 58 print(box.label)
+242 60 if (yield 9) > 5:
+253 61 print("big")
+255 63 print("small")
+257 65 while (yield 10) != 0:
+273 66 print("again")
+276 68 for v in range((yield 11)):
+287 69 print("v", v)
+290 70 return total + (yield 12)
+359 74 got = yield n
+370 75 return got * 10
+407 80 a = 1 + (yield from inner(7))
+422 81 b = str((yield from inner(8)))
+436 82 print("outer", a, b)
+438 83 return f"{a}:{b}"
+471 90 raise Shout((yield "text"))
+509 87 with Manager((yield "name")) as m:
+527 88 print("in", m)
+529 87 with Manager((yield "name")) as m:
+535 89 try:
+542 92 print("caught", e.text)
+543 89 try:
+586 97 box.items.append((yield 1))
+599 98 print(box.items)
+601 99 print(len([(yield 2), (yield 3)]))
+645 36 def show(a: int, b: int, c: int) -> str:
+650 37 return f"show({a}, {b}, {c})"
+654 102 def main() -> None:
+659 103 box = Box()
+661 104 box.items.append(100)
+662 105 g = summer(box)
+664 106 print(next(g))
+668 107 print(g.send(4))
+671 108 box.n = 1
+673 109 print(g.send(50))
+676 110 box.n = 2
+678 111 print(g.send(60))
+681 112 box.n = 3
+683 113 print(g.send(70))
+687 114 print(g.send(80))
+690 115 box.n = 40
+692 116 print(g.send(5))
+695 117 box.n = 1000
+697 118 print(g.send(3))
+700 119 box.items[0] = 500
+702 120 print(g.send(9))
+706 121 print(g.send(7))
+710 122 print(g.send(2))
+714 123 print(g.send(1))
+718 124 print(g.send(0))
+722 125 print(g.send(3))
+725 126 try:
+728 127 g.send(1)
+732 129 print("done")
+734 126 try:
+735 131 o = outer()
+737 132 print(next(o))
+741 133 print(o.send(3))
+744 134 try:
+747 135 o.send(4)
+751 137 print("outer done")
+753 134 try:
+754 139 w = with_raise()
+756 140 print(next(w))
+760 141 print(w.send("cm"))
+763 142 try:
+766 143 w.send("loud")
+770 145 print("with done")
+772 142 try:
+774 147 c = calls(Box())
+778 148 print(next(c))
+782 149 print(c.send(5))
+786 150 print(c.send(6))
+789 151 try:
+792 152 c.send(7)
+796 154 print("calls done")
+798 151 try:

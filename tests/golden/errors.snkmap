@@ -5,76 +5,77 @@ file errors.cppm errors.py
 41 16 class Scope:
 file errors.impl.cpp errors.py
 21 7 def __init__(self, code: int) -> None:
-26 9 self.code = code
-59 17 def __init__(self, name: str) -> None:
-64 18 self.name = name
-65 19 self.depth = 0
-69 21 def __enter__(self) -> "Scope":
-74 22 print("enter", self.name)
-75 23 self.depth += 1
-76 24 return self
-80 26 def __exit__(self, exc_type: type[BaseException] | None, exc: BaseException | None,
-85 28 print("exit", self.name, exc is not None)
-103 31 def check(n: int) -> int:
-108 32 if n % 3 == 0:
-110 33 raise Oops(n)
-114 34 if n % 5 == 0:
-116 35 raise Worse(n)
-120 36 return n * 2
-124 39 def total(limit: int) -> int:
-129 40 s = 0
-130 41 for i in range(limit):
-133 42 try:
-137 43 s += check(i)
-142 45 print("worse", e.code)
-143 46 if e.code > 10:
-144 47 break
-147 48 continue
-150 50 print("oops", e.code)
-153 52 print("fine", i)
-156 54 s += 1
-158 42 try:
-164 55 return s
-168 58 def first_big(xs: list[int], bound: int) -> int:
-179 59 with Scope("search") as sc:
-182 60 for x in xs:
-183 61 if x > bound:
-184 62 return x * sc.depth
-190 59 with Scope("search") as sc:
-193 63 return -1
-197 66 def relay(n: int) -> int:
-203 67 try:
-207 68 return check(n) + check(n + 1)
-215 70 print("relay caught", e.code)
-217 71 raise
-220 67 try:
-225 74 def outer(n: int) -> int:
-231 75 try:
-235 76 return relay(n)
-240 78 return -2
-243 80 return -1
-245 75 try:
-250 83 def count_down(n: int) -> int:
-255 84 steps = 0
-256 85 while n > 0:
-257 86 try:
-261 87 n = n - check(n) // 2 - 1
-266 89 n -= 1
-268 86 try:
-269 90 steps += 1
-271 91 return steps
-275 94 def main() -> None:
-281 95 print("total", total(20))
-285 96 print("first_big", first_big([1, 5, 9, 12], 8))
-290 97 print("first_big", first_big([1, 2], 8))
-293 98 for n in [1, 2, 4, 6, 9]:
-295 99 print("outer", n, outer(n))
-300 100 print("count_down", count_down(17))
-303 101 try:
-309 102 with Scope("fails"):
-313 103 check(3)
-315 104 print("not reached")
-317 102 with Scope("fails"):
-320 106 print("after with", e.code)
-322 101 try:
-323 107 print("done")
+26 8 super().__init__()
+27 9 self.code = code
+60 17 def __init__(self, name: str) -> None:
+65 18 self.name = name
+66 19 self.depth = 0
+70 21 def __enter__(self) -> "Scope":
+75 22 print("enter", self.name)
+76 23 self.depth += 1
+77 24 return self
+81 26 def __exit__(self, exc_type: type[BaseException] | None, exc: BaseException | None,
+86 28 print("exit", self.name, exc is not None)
+104 31 def check(n: int) -> int:
+109 32 if n % 3 == 0:
+111 33 raise Oops(n)
+115 34 if n % 5 == 0:
+117 35 raise Worse(n)
+121 36 return n * 2
+125 39 def total(limit: int) -> int:
+130 40 s = 0
+131 41 for i in range(limit):
+134 42 try:
+138 43 s += check(i)
+143 45 print("worse", e.code)
+144 46 if e.code > 10:
+145 47 break
+148 48 continue
+151 50 print("oops", e.code)
+154 52 print("fine", i)
+157 54 s += 1
+159 42 try:
+165 55 return s
+169 58 def first_big(xs: list[int], bound: int) -> int:
+180 59 with Scope("search") as sc:
+183 60 for x in xs:
+184 61 if x > bound:
+185 62 return x * sc.depth
+191 59 with Scope("search") as sc:
+194 63 return -1
+198 66 def relay(n: int) -> int:
+204 67 try:
+208 68 return check(n) + check(n + 1)
+216 70 print("relay caught", e.code)
+218 71 raise
+221 67 try:
+226 74 def outer(n: int) -> int:
+232 75 try:
+236 76 return relay(n)
+241 78 return -2
+244 80 return -1
+246 75 try:
+251 83 def count_down(n: int) -> int:
+256 84 steps = 0
+257 85 while n > 0:
+258 86 try:
+262 87 n = n - check(n) // 2 - 1
+267 89 n -= 1
+269 86 try:
+270 90 steps += 1
+272 91 return steps
+276 94 def main() -> None:
+282 95 print("total", total(20))
+286 96 print("first_big", first_big([1, 5, 9, 12], 8))
+291 97 print("first_big", first_big([1, 2], 8))
+294 98 for n in [1, 2, 4, 6, 9]:
+296 99 print("outer", n, outer(n))
+301 100 print("count_down", count_down(17))
+304 101 try:
+310 102 with Scope("fails"):
+314 103 check(3)
+316 104 print("not reached")
+318 102 with Scope("fails"):
+321 106 print("after with", e.code)
+323 101 try:
+324 107 print("done")

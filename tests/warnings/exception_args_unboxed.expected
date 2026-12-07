@@ -1,0 +1,2 @@
+tests/warnings/exception_args_unboxed.py:33:26: warning: may differ from CPython: ParseError's args stay () here: its argument pos is a Pos, which an Any cannot hold yet, so it is not kept in args as CPython keeps it (str(e), repr(e) and e.args differ) [cpython-may-diff]
+  hint: call super().__init__(...) in its __init__ with the arguments args should hold, or pass a value an Any can hold

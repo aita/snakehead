@@ -1,0 +1,10 @@
+Loud.__str__: realtime
+Shown.__repr__: realtime
+Two.__init__: realtime
+Keep.__init__: realtime
+Reset.__init__: realtime
+Wide.__init__: realtime
+show: may raise TypeError, AttributeError; not realtime: line 48 allocates a str
+main: may raise TypeError, AttributeError, IndexError; not realtime: line 55 allocates a ValueError
+$init: may raise TypeError, AttributeError, IndexError; not realtime: line 105 calls main, which allocates a ValueError (line 55)
+$start: may raise TypeError, AttributeError, IndexError; not realtime: line 105 calls $init, which calls main, which allocates a ValueError (line 55)

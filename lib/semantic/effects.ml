@@ -190,6 +190,7 @@ let runtime_raises (call : bcpp) =
   | "snakehead::ord" | "snakehead::overload_not_none" -> [ type_error ]
   | "snakehead::divmod_float" | "snakehead::divmod_int" -> [ zero_division ]
   | "snakehead::tuple_index" -> [ index_error ]
+  | "snakehead::exception_notes" -> [ attribute_error ]   (* no add_note() yet *)
   | "snakehead::delitem_u64" -> [ key_error ]
   | "snakehead::key_check" | "snakehead::del_key" -> [ key_error; value_error ]   (* a nan key *)
   | "pop" | "erase" -> [ index_error; key_error; value_error ]   (* a nan key *)
@@ -434,6 +435,7 @@ and stmt_raises (s : stmt) =
   match s.s with
   | Raise (Some { ty = TClass c; _ }, _) -> union own [ c ]
   | Raise (None, Some { vty = TClass c; _ }) -> [ c ]
+  | Raise (None, None) -> [ Exceptions.base_exc ]   (* the exception being handled, or RuntimeError *)
   | ForIter (_, g, b) -> union own (union (resumed_raises g) (block_raises b))
   | YieldFrom (g, _) -> union own (resumed_raises g)
   | Await (w, _) -> (

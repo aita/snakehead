@@ -86,6 +86,7 @@ ALIAS_UNREACHED = "a hint written as an alias the stripped program no longer use
 SUBCLASS_PARAMETER = "a parameter the calls pass a subclass and its base for, which the body assigns a base to: inference writes the subclass"
 UNION_RESULTS = "returns of different types (int, str) where a union is written: inference does not join them into the union"
 MODULE_VAR_UNTYPED = "a module variable a function reads, typed only by the module's initialisation: with every hint stripped (its annotation too), the function is checked before the initialisation types it (each unit recovers alone)"
+BASE_CLASS_PARAMETER = "a parameter hinted as a base class (BaseException) that every call passes one subclass for: inference writes the subclass"
 SUPER_UNHINTED = "super().m() of a base method without hints: the checker needs the base method's signature (annotate it), so it is not inferred yet"
 
 # key (see the docstring) -> why inference cannot recover it yet
@@ -436,6 +437,10 @@ KNOWN_GAPS: dict[str, str] = {
     "tests/cases/key_raises.py::deep_key": FUNCTION_VALUES,
     "tests/cases/key_raises.py::deep": RECURSION,
     "tests/cases/key_raises.py::Quiet.__exit__": WITH_UNHINTED,
+    "tests/cases/exception_chaining.py::Exit.__exit__": WITH_UNHINTED,
+    "tests/cases/exit_arguments.py::Manager.__exit__": WITH_UNHINTED,
+    "tests/cases/exit_arguments.py::Quiet.__exit__": WITH_UNHINTED,
+    "tests/cases/exit_arguments.py::numbers": GENERATOR_KINDS,
 }
 
 # the calls that leave a local's type partial, settled by its first use (COMPILER.md, Inference)

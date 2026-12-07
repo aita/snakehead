@@ -48,6 +48,7 @@ void Overflow::init_(snakehead::Int limit)
     static constexpr snakehead::Function fn_{"__init__", "jobs_basic.py", 21};
     SNK_FRAME(void);
     SNK_ENTER();
+    snakehead::set_exception_args(this);
     this->limit = limit;
 }
 
