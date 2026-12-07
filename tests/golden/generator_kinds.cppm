@@ -226,6 +226,7 @@ struct stubborn final : snakehead::Generator<Dog*, snakehead::NoneType, snakehea
     static const snakehead::Descriptor descriptor;
     static constexpr bool handles_exc = true;
     static constexpr bool holds_exc = true;
+    void close_dropped() override { snakehead::close_generator(this); }
     Dog* dog_1 = nullptr;
     Dog* dog_2 = nullptr;
     int tstate_1 = 0;
@@ -263,6 +264,7 @@ struct wrapper final : snakehead::Generator<Animal*, snakehead::NoneType, snakeh
     static const snakehead::Descriptor descriptor;
     static constexpr bool handles_exc = false;
     static constexpr bool holds_exc = false;
+    void close_dropped() override { snakehead::close_generator(this); }
     ::generator_kinds::stubborn* inner_1 = nullptr;
 
     wrapper();

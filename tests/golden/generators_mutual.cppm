@@ -98,6 +98,7 @@ struct walk_item final : snakehead::Generator<snakehead::str, snakehead::NoneTyp
     static const snakehead::Descriptor descriptor;
     static constexpr bool handles_exc = false;
     static constexpr bool holds_exc = false;
+    void close_dropped() override { snakehead::close_generator(this); }
     Item* it = nullptr;
     snakehead::Int depth;
     Group* g = nullptr;
@@ -120,6 +121,7 @@ struct walk_group final : snakehead::Generator<snakehead::str, snakehead::NoneTy
     static const snakehead::Descriptor descriptor;
     static constexpr bool handles_exc = true;
     static constexpr bool holds_exc = true;
+    void close_dropped() override { snakehead::close_generator(this); }
     Group* g = nullptr;
     snakehead::Int depth;
     Item* it = nullptr;

@@ -43,6 +43,7 @@ struct inner final : snakehead::Generator<snakehead::Int, snakehead::NoneType, s
     static const snakehead::Descriptor descriptor;
     static constexpr bool handles_exc = true;
     static constexpr bool holds_exc = true;
+    void close_dropped() override { snakehead::close_generator(this); }
     snakehead::list<snakehead::Int> xs;
     std::int64_t i = 0;
     Scope* scope_1 = nullptr;
@@ -97,6 +98,7 @@ struct middle final : snakehead::Generator<snakehead::Int, snakehead::NoneType, 
     static const snakehead::Descriptor descriptor;
     static constexpr bool handles_exc = true;
     static constexpr bool holds_exc = true;
+    void close_dropped() override { snakehead::close_generator(this); }
     snakehead::list<snakehead::Int> xs;
     snakehead::Int v;
     Scope* scope_1 = nullptr;

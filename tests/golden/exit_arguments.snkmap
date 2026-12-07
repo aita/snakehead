@@ -23,26 +23,26 @@ file exit_arguments.impl.cpp exit_arguments.py
 104 37 yield 1
 113 38 yield 2
 136 36 with Manager("in generator"):
-208 41 def main() -> None:
-215 42 with Manager("swallow"):
-220 43 raise KeyError("x")
-223 42 with Manager("swallow"):
-226 44 with Manager("plain"):
-229 45 print("body")
-231 44 with Manager("plain"):
-232 46 try:
-237 47 with Manager("keep"):
-242 48 raise ValueError("y")
-245 47 with Manager("keep"):
-248 50 print("outside", e)
-250 46 try:
-251 51 with Quiet():
-252 52 print(1)
-254 51 with Quiet():
-256 53 for n in numbers():
-261 54 print(n)
-268 53 for n in numbers():
-269 55 g = numbers()
-271 56 print(next(g))
-274 57 g.close()
-279 60 main()
+209 41 def main() -> None:
+216 42 with Manager("swallow"):
+221 43 raise KeyError("x")
+224 42 with Manager("swallow"):
+227 44 with Manager("plain"):
+230 45 print("body")
+232 44 with Manager("plain"):
+233 46 try:
+238 47 with Manager("keep"):
+243 48 raise ValueError("y")
+246 47 with Manager("keep"):
+249 50 print("outside", e)
+251 46 try:
+252 51 with Quiet():
+253 52 print(1)
+255 51 with Quiet():
+257 53 for n in numbers():
+262 54 print(n)
+269 53 for n in numbers():
+270 55 g = numbers()
+272 56 print(next(g))
+275 57 g.close()
+280 60 main()

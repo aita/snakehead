@@ -1,0 +1,27 @@
+snakehead-sourcemap 1
+file generator_dropped_uncaught.cppm generator_dropped_uncaught.py
+22 8 class Box:
+38 13 def keeper(n: int) -> Iterator[int]:
+76 22 def reader(sink: list[Box]) -> Iterator[int]:
+file generator_dropped_uncaught.impl.cpp generator_dropped_uncaught.py
+22 9 def __init__(self, value: int) -> None:
+27 10 self.value = value
+50 16 yield box.value
+66 18 saved.append(box)
+67 19 print("saved", box.value)
+79 14 box = Box(n)
+86 15 try:
+162 24 yield 0
+178 26 print("reader sees", len(sink), sink[0].value if sink else -1)
+193 23 try:
+261 33 def main() -> None:
+267 34 print(next(later))
+270 35 k = keeper(41)
+272 36 print(next(k))
+275 37 j = keeper(42)
+277 38 print(next(j))
+281 39 raise KeyError("the end")
+286 29 saved: list[Box] = []
+292 30 later = reader(saved)
+296 29 saved: list[Box] = []
+315 33 def main() -> None:

@@ -20,39 +20,39 @@ g 23
 139 28 yield "base"
 201 45 yield from super().parts()
 212 46 yield "mover"
-263 9 def __init__(self, name: str) -> None:
-268 10 self.name = name
-269 11 self.log: list[str] = []
-273 13 def update(self, dt: float) -> float:
-278 14 self.log.append(f"Entity.update {dt}")
-279 15 return dt
-283 17 def describe(self) -> str:
-288 18 return f"entity {self.name}"
-292 20 def tick(self) -> None:
-297 22 self.update(0.5)
-302 24 def __str__(self) -> str:
-308 25 return f"<{self.name}>"
-312 27 def parts(self) -> Iterator[str]:
-321 32 def __init__(self, name: str, speed: float) -> None:
-326 33 super().__init__(name)
-328 34 self.speed = speed
-332 36 def update(self, dt: float) -> float:
-337 37 moved = super().update(dt * self.speed)
-339 38 self.log.append(f"Mover.update {moved}")
-340 39 return moved
-344 41 def __str__(self) -> str:
-351 42 return "mover " + super().__str__()
-357 44 def parts(self) -> Iterator[str]:
-366 67 def main() -> None:
-373 68 print(Player("p", 1.0).lines())
-378 69 p = Player("ann", 3.0)
-381 70 print(p.update(1.0))
-384 71 p.tick()
-386 72 print(p.log)
-388 73 print(p.describe())
-392 74 print(str(p), f"{p}")
-396 75 for part in p.parts():
-401 76 print(part)
-408 75 for part in p.parts():
-409 77 m: Entity = Mover("bob", 2.0)
-412 78 print(m.update(0.25), m.log)
+264 9 def __init__(self, name: str) -> None:
+269 10 self.name = name
+270 11 self.log: list[str] = []
+274 13 def update(self, dt: float) -> float:
+279 14 self.log.append(f"Entity.update {dt}")
+280 15 return dt
+284 17 def describe(self) -> str:
+289 18 return f"entity {self.name}"
+293 20 def tick(self) -> None:
+298 22 self.update(0.5)
+303 24 def __str__(self) -> str:
+309 25 return f"<{self.name}>"
+313 27 def parts(self) -> Iterator[str]:
+322 32 def __init__(self, name: str, speed: float) -> None:
+327 33 super().__init__(name)
+329 34 self.speed = speed
+333 36 def update(self, dt: float) -> float:
+338 37 moved = super().update(dt * self.speed)
+340 38 self.log.append(f"Mover.update {moved}")
+341 39 return moved
+345 41 def __str__(self) -> str:
+352 42 return "mover " + super().__str__()
+358 44 def parts(self) -> Iterator[str]:
+367 67 def main() -> None:
+374 68 print(Player("p", 1.0).lines())
+379 69 p = Player("ann", 3.0)
+382 70 print(p.update(1.0))
+385 71 p.tick()
+387 72 print(p.log)
+389 73 print(p.describe())
+393 74 print(str(p), f"{p}")
+397 75 for part in p.parts():
+402 76 print(part)
+409 75 for part in p.parts():
+410 77 m: Entity = Mover("bob", 2.0)
+413 78 print(m.update(0.25), m.log)

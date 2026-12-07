@@ -9,16 +9,16 @@ file generator_close_raises.impl.cpp generator_close_raises.py
 77 20 print("fragile finally")
 79 21 raise Oops()
 94 16 try:
-160 24 def main() -> None:
-166 25 for n in fragile():
-171 26 print(n)
-172 27 break
-179 25 for n in fragile():
-180 28 print("went on")
-181 29 try:
-184 30 for n in fragile():
-189 31 print(n)
-191 32 raise Stop()
-198 30 for n in fragile():
-201 34 print("stop, not oops")
-203 29 try:
+161 24 def main() -> None:
+167 25 for n in fragile():
+172 26 print(n)
+173 27 break
+180 25 for n in fragile():
+181 28 print("went on")
+182 29 try:
+185 30 for n in fragile():
+190 31 print(n)
+192 32 raise Stop()
+199 30 for n in fragile():
+202 34 print("stop, not oops")
+204 29 try:

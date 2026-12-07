@@ -131,6 +131,7 @@ struct guarded final : snakehead::Generator<snakehead::str, snakehead::NoneType,
     static const snakehead::Descriptor descriptor;
     static constexpr bool handles_exc = true;
     static constexpr bool holds_exc = true;
+    void close_dropped() override { snakehead::close_generator(this); }
     Stop* e = nullptr;
     int tstate_1 = 0;
     snakehead::BaseException* hexc_1 = nullptr;
@@ -173,6 +174,7 @@ struct stubborn final : snakehead::Generator<snakehead::Int, snakehead::NoneType
     static const snakehead::Descriptor descriptor;
     static constexpr bool handles_exc = true;
     static constexpr bool holds_exc = true;
+    void close_dropped() override { snakehead::close_generator(this); }
     snakehead::GeneratorExit* ge = nullptr;
     int tstate_1 = 0;
     snakehead::BaseException* hexc_1 = nullptr;
@@ -284,6 +286,7 @@ struct outer_close final : snakehead::Generator<snakehead::Int, snakehead::NoneT
     static const snakehead::Descriptor descriptor;
     static constexpr bool handles_exc = true;
     static constexpr bool holds_exc = true;
+    void close_dropped() override { snakehead::close_generator(this); }
     ::generator_values::stubborn* inner_1 = nullptr;
     int tstate_1 = 0;
     snakehead::BaseException* hexc_1 = nullptr;

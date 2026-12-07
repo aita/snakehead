@@ -180,6 +180,7 @@ struct cycle final : snakehead::Generator<T, snakehead::NoneType, snakehead::Non
     static const snakehead::Descriptor descriptor;
     static constexpr bool handles_exc = false;
     static constexpr bool holds_exc = true;
+    void close_dropped() override { snakehead::close_generator(this); }
     using snakehead::Generator<T, snakehead::NoneType, snakehead::NoneType>::state;
     using snakehead::Generator<T, snakehead::NoneType, snakehead::NoneType>::sent;
     using snakehead::Generator<T, snakehead::NoneType, snakehead::NoneType>::returned;
@@ -323,7 +324,9 @@ template <class T> void cycle<T>::trace_fields(snakehead::Tracer& t) const
 template <class T> const snakehead::GcType cycle<T>::gc_type{sizeof(cycle<T>),
                                                              &snakehead::trace_object<cycle<T>>,
                                                              nullptr, true, 0,
-                                                             &cycle<T>::descriptor};
+                                                             &cycle<T>::descriptor, nullptr, false,
+                                                             nullptr,
+                                                             &snakehead::keep_suspended<cycle<T>>};
 template <class T> const snakehead::Descriptor cycle<T>::descriptor{"cycle", nullptr,
                                                                     &cycle<T>::gc_type, nullptr, 0,
                                                                     snakehead::Kind::Class, 0,
@@ -449,6 +452,7 @@ struct accumulate final : snakehead::Generator<T, snakehead::NoneType, snakehead
     static const snakehead::Descriptor descriptor;
     static constexpr bool handles_exc = false;
     static constexpr bool holds_exc = true;
+    void close_dropped() override { snakehead::close_generator(this); }
     using snakehead::Generator<T, snakehead::NoneType, snakehead::NoneType>::state;
     using snakehead::Generator<T, snakehead::NoneType, snakehead::NoneType>::sent;
     using snakehead::Generator<T, snakehead::NoneType, snakehead::NoneType>::returned;
@@ -626,7 +630,9 @@ template <class T> void accumulate<T>::trace_fields(snakehead::Tracer& t) const
 template <class T> const snakehead::GcType accumulate<T>::gc_type{sizeof(accumulate<T>),
                                                                   &snakehead::trace_object<accumulate<T>>,
                                                                   nullptr, true, 0,
-                                                                  &accumulate<T>::descriptor};
+                                                                  &accumulate<T>::descriptor,
+                                                                  nullptr, false, nullptr,
+                                                                  &snakehead::keep_suspended<accumulate<T>>};
 template <class T> const snakehead::Descriptor accumulate<T>::descriptor{"accumulate", nullptr,
                                                                          &accumulate<T>::gc_type,
                                                                          nullptr, 0,
@@ -645,6 +651,7 @@ struct _batched final : snakehead::Generator<snakehead::tuple_of<T>, snakehead::
     static const snakehead::Descriptor descriptor;
     static constexpr bool handles_exc = false;
     static constexpr bool holds_exc = true;
+    void close_dropped() override { snakehead::close_generator(this); }
     using snakehead::Generator<snakehead::tuple_of<T>, snakehead::NoneType, snakehead::NoneType>::state;
     using snakehead::Generator<snakehead::tuple_of<T>, snakehead::NoneType, snakehead::NoneType>::sent;
     using snakehead::Generator<snakehead::tuple_of<T>, snakehead::NoneType, snakehead::NoneType>::returned;
@@ -796,7 +803,9 @@ template <class T> void _batched<T>::trace_fields(snakehead::Tracer& t) const
 template <class T> const snakehead::GcType _batched<T>::gc_type{sizeof(_batched<T>),
                                                                 &snakehead::trace_object<_batched<T>>,
                                                                 nullptr, true, 0,
-                                                                &_batched<T>::descriptor};
+                                                                &_batched<T>::descriptor, nullptr,
+                                                                false, nullptr,
+                                                                &snakehead::keep_suspended<_batched<T>>};
 template <class T> const snakehead::Descriptor _batched<T>::descriptor{"_batched", nullptr,
                                                                        &_batched<T>::gc_type,
                                                                        nullptr, 0,
@@ -816,6 +825,7 @@ struct chain final : snakehead::Generator<T, snakehead::NoneType, snakehead::Non
     static const snakehead::Descriptor descriptor;
     static constexpr bool handles_exc = false;
     static constexpr bool holds_exc = true;
+    void close_dropped() override { snakehead::close_generator(this); }
     using snakehead::Generator<T, snakehead::NoneType, snakehead::NoneType>::state;
     using snakehead::Generator<T, snakehead::NoneType, snakehead::NoneType>::sent;
     using snakehead::Generator<T, snakehead::NoneType, snakehead::NoneType>::returned;
@@ -950,7 +960,9 @@ template <class T> void chain<T>::trace_fields(snakehead::Tracer& t) const
 template <class T> const snakehead::GcType chain<T>::gc_type{sizeof(chain<T>),
                                                              &snakehead::trace_object<chain<T>>,
                                                              nullptr, true, 0,
-                                                             &chain<T>::descriptor};
+                                                             &chain<T>::descriptor, nullptr, false,
+                                                             nullptr,
+                                                             &snakehead::keep_suspended<chain<T>>};
 template <class T> const snakehead::Descriptor chain<T>::descriptor{"chain", nullptr,
                                                                     &chain<T>::gc_type, nullptr, 0,
                                                                     snakehead::Kind::Class, 0,
@@ -965,6 +977,7 @@ struct compress final : snakehead::Generator<T, snakehead::NoneType, snakehead::
     static const snakehead::Descriptor descriptor;
     static constexpr bool handles_exc = false;
     static constexpr bool holds_exc = true;
+    void close_dropped() override { snakehead::close_generator(this); }
     using snakehead::Generator<T, snakehead::NoneType, snakehead::NoneType>::state;
     using snakehead::Generator<T, snakehead::NoneType, snakehead::NoneType>::sent;
     using snakehead::Generator<T, snakehead::NoneType, snakehead::NoneType>::returned;
@@ -1120,7 +1133,9 @@ template <class T> void compress<T>::trace_fields(snakehead::Tracer& t) const
 template <class T> const snakehead::GcType compress<T>::gc_type{sizeof(compress<T>),
                                                                 &snakehead::trace_object<compress<T>>,
                                                                 nullptr, true, 0,
-                                                                &compress<T>::descriptor};
+                                                                &compress<T>::descriptor, nullptr,
+                                                                false, nullptr,
+                                                                &snakehead::keep_suspended<compress<T>>};
 template <class T> const snakehead::Descriptor compress<T>::descriptor{"compress", nullptr,
                                                                        &compress<T>::gc_type,
                                                                        nullptr, 0,
@@ -1136,6 +1151,7 @@ struct dropwhile final : snakehead::Generator<T, snakehead::NoneType, snakehead:
     static const snakehead::Descriptor descriptor;
     static constexpr bool handles_exc = false;
     static constexpr bool holds_exc = true;
+    void close_dropped() override { snakehead::close_generator(this); }
     using snakehead::Generator<T, snakehead::NoneType, snakehead::NoneType>::state;
     using snakehead::Generator<T, snakehead::NoneType, snakehead::NoneType>::sent;
     using snakehead::Generator<T, snakehead::NoneType, snakehead::NoneType>::returned;
@@ -1323,7 +1339,9 @@ template <class T> void dropwhile<T>::trace_fields(snakehead::Tracer& t) const
 template <class T> const snakehead::GcType dropwhile<T>::gc_type{sizeof(dropwhile<T>),
                                                                  &snakehead::trace_object<dropwhile<T>>,
                                                                  nullptr, true, 0,
-                                                                 &dropwhile<T>::descriptor};
+                                                                 &dropwhile<T>::descriptor, nullptr,
+                                                                 false, nullptr,
+                                                                 &snakehead::keep_suspended<dropwhile<T>>};
 template <class T> const snakehead::Descriptor dropwhile<T>::descriptor{"dropwhile", nullptr,
                                                                         &dropwhile<T>::gc_type,
                                                                         nullptr, 0,
@@ -1339,6 +1357,7 @@ struct filterfalse final : snakehead::Generator<T, snakehead::NoneType, snakehea
     static const snakehead::Descriptor descriptor;
     static constexpr bool handles_exc = false;
     static constexpr bool holds_exc = true;
+    void close_dropped() override { snakehead::close_generator(this); }
     using snakehead::Generator<T, snakehead::NoneType, snakehead::NoneType>::state;
     using snakehead::Generator<T, snakehead::NoneType, snakehead::NoneType>::sent;
     using snakehead::Generator<T, snakehead::NoneType, snakehead::NoneType>::returned;
@@ -1475,7 +1494,9 @@ template <class T> void filterfalse<T>::trace_fields(snakehead::Tracer& t) const
 template <class T> const snakehead::GcType filterfalse<T>::gc_type{sizeof(filterfalse<T>),
                                                                    &snakehead::trace_object<filterfalse<T>>,
                                                                    nullptr, true, 0,
-                                                                   &filterfalse<T>::descriptor};
+                                                                   &filterfalse<T>::descriptor,
+                                                                   nullptr, false, nullptr,
+                                                                   &snakehead::keep_suspended<filterfalse<T>>};
 template <class T> const snakehead::Descriptor filterfalse<T>::descriptor{"filterfalse", nullptr,
                                                                           &filterfalse<T>::gc_type,
                                                                           nullptr, 0,
@@ -1798,6 +1819,7 @@ struct pairwise final : snakehead::Generator<std::pair<T, T>, snakehead::NoneTyp
     static const snakehead::Descriptor descriptor;
     static constexpr bool handles_exc = false;
     static constexpr bool holds_exc = true;
+    void close_dropped() override { snakehead::close_generator(this); }
     using snakehead::Generator<std::pair<T, T>, snakehead::NoneType, snakehead::NoneType>::state;
     using snakehead::Generator<std::pair<T, T>, snakehead::NoneType, snakehead::NoneType>::sent;
     using snakehead::Generator<std::pair<T, T>, snakehead::NoneType, snakehead::NoneType>::returned;
@@ -1934,7 +1956,9 @@ template <class T> void pairwise<T>::trace_fields(snakehead::Tracer& t) const
 template <class T> const snakehead::GcType pairwise<T>::gc_type{sizeof(pairwise<T>),
                                                                 &snakehead::trace_object<pairwise<T>>,
                                                                 nullptr, true, 0,
-                                                                &pairwise<T>::descriptor};
+                                                                &pairwise<T>::descriptor, nullptr,
+                                                                false, nullptr,
+                                                                &snakehead::keep_suspended<pairwise<T>>};
 template <class T> const snakehead::Descriptor pairwise<T>::descriptor{"pairwise", nullptr,
                                                                        &pairwise<T>::gc_type,
                                                                        nullptr, 0,
@@ -1950,6 +1974,7 @@ struct takewhile final : snakehead::Generator<T, snakehead::NoneType, snakehead:
     static const snakehead::Descriptor descriptor;
     static constexpr bool handles_exc = false;
     static constexpr bool holds_exc = true;
+    void close_dropped() override { snakehead::close_generator(this); }
     using snakehead::Generator<T, snakehead::NoneType, snakehead::NoneType>::state;
     using snakehead::Generator<T, snakehead::NoneType, snakehead::NoneType>::sent;
     using snakehead::Generator<T, snakehead::NoneType, snakehead::NoneType>::returned;
@@ -2090,7 +2115,9 @@ template <class T> void takewhile<T>::trace_fields(snakehead::Tracer& t) const
 template <class T> const snakehead::GcType takewhile<T>::gc_type{sizeof(takewhile<T>),
                                                                  &snakehead::trace_object<takewhile<T>>,
                                                                  nullptr, true, 0,
-                                                                 &takewhile<T>::descriptor};
+                                                                 &takewhile<T>::descriptor, nullptr,
+                                                                 false, nullptr,
+                                                                 &snakehead::keep_suspended<takewhile<T>>};
 template <class T> const snakehead::Descriptor takewhile<T>::descriptor{"takewhile", nullptr,
                                                                         &takewhile<T>::gc_type,
                                                                         nullptr, 0,

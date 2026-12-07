@@ -709,7 +709,8 @@ void walker::trace_fields(snakehead::Tracer& t) const
 }
 
 const snakehead::GcType walker::gc_type{sizeof(walker), &snakehead::trace_object<walker>, nullptr,
-                                        true, 0, &walker::descriptor};
+                                        true, 0, &walker::descriptor, nullptr, false, nullptr,
+                                        &snakehead::keep_suspended<walker>};
 const snakehead::Descriptor walker::descriptor{"walker", nullptr, &walker::gc_type, nullptr, 0,
                                                snakehead::Kind::Class, 0,
                                                snakehead::object_offset_of<walker>};
@@ -916,7 +917,8 @@ void faulting::trace_fields(snakehead::Tracer& t) const
 }
 
 const snakehead::GcType faulting::gc_type{sizeof(faulting), &snakehead::trace_object<faulting>,
-                                          nullptr, true, 0, &faulting::descriptor};
+                                          nullptr, true, 0, &faulting::descriptor, nullptr, false,
+                                          nullptr, &snakehead::keep_suspended<faulting>};
 const snakehead::Descriptor faulting::descriptor{"faulting", nullptr, &faulting::gc_type, nullptr,
                                                  0, snakehead::Kind::Class, 0,
                                                  snakehead::object_offset_of<faulting>};
@@ -1195,7 +1197,8 @@ void sleeper::trace_fields(snakehead::Tracer& t) const
 }
 
 const snakehead::GcType sleeper::gc_type{sizeof(sleeper), &snakehead::trace_object<sleeper>,
-                                         nullptr, true, 0, &sleeper::descriptor};
+                                         nullptr, true, 0, &sleeper::descriptor, nullptr, false,
+                                         nullptr, &snakehead::keep_suspended<sleeper>};
 const snakehead::Descriptor sleeper::descriptor{"sleeper", nullptr, &sleeper::gc_type, nullptr, 0,
                                                 snakehead::Kind::Class, 0,
                                                 snakehead::object_offset_of<sleeper>};
@@ -2128,7 +2131,8 @@ void scorer::trace_fields(snakehead::Tracer& t) const
 }
 
 const snakehead::GcType scorer::gc_type{sizeof(scorer), &snakehead::trace_object<scorer>, nullptr,
-                                        true, 0, &scorer::descriptor};
+                                        true, 0, &scorer::descriptor, nullptr, false, nullptr,
+                                        &snakehead::keep_suspended<scorer>};
 const snakehead::Descriptor scorer::descriptor{"scorer", nullptr, &scorer::gc_type, nullptr, 0,
                                                snakehead::Kind::Class, 0,
                                                snakehead::object_offset_of<scorer>};

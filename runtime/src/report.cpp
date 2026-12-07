@@ -415,6 +415,25 @@ void close_ignored(const char* generator, BaseException* e)
                  generator, where.c_str(), e != nullptr ? descriptor_of(e)->name : "RuntimeError: generator ignored GeneratorExit");
 }
 
+// A dropped generator's close left by a fault (an operation's error in its cleanups, which the
+// runtime raises by a jump to the close's host entry): reported as ignored, as CPython reports
+// it, with the fault's place and message (the context's fault, as the report of an uncaught one).
+void close_fault_ignored(const char* generator)
+{
+    const Context& c = ctx();
+    const std::string uncaught =
+        c.fault.kind == FaultKind::Uncaught && c.fault_object != nullptr ? detail::uncaught_message(c.fault_object) : std::string();
+    const char* message = uncaught.empty() ? c.fault.message : uncaught.c_str();
+#if defined(__EMSCRIPTEN__)
+    const std::string text = one_report(c.fault.kind, message, c.fault.address, wasm_file, wasm_offset);
+#else
+    const std::string none;
+    const std::string text = one_report(c.fault.kind, message, c.fault.address, none, none);
+#endif
+    std::fflush(stdout);
+    std::fprintf(stderr, "Exception ignored while closing generator <generator object %s>:\n%s", generator, text.c_str());
+}
+
 }  // namespace detail
 
 void init_argv(int argc, char** argv);
@@ -427,20 +446,18 @@ int run_host(void (*body)(), int argc, char** argv)
     return 0;
 }
 
-int run_main(void (*body)(), int argc, char** argv)
+namespace {
+
+// How main ended: its exit status, the report of an uncaught exception written.
+int main_status(bool faulted)
 {
-    init_argv(argc, argv);
-    auto run = [&] { body(); };
-    const bool faulted = !detail::enter_as(RecoveryRole::main, run);
-    std::fflush(stdout);
-    if (stopped() != Fatal::none)   // a host entry inside the program (a driver) was stopped
-        return 1;   // (status 1 for every kind, as an uncaught exception)
     // an uncaught SystemExit (sys.exit()): CPython's status, with no report (SPEC.md 4.2)
     const BaseException* uncaught = faulted ? (ctx().fault.kind == FaultKind::Uncaught ? ctx().fault_object : nullptr) : ctx().raised;
     if (uncaught != nullptr && is<SystemExit>(uncaught))
         return system_exit_status(uncaught);
     if (faulted) {
         std::fputs(fault_report_text().c_str(), stderr);
+        std::fflush(stderr);
         return 1;
     }
     if (raised()) {
@@ -455,9 +472,32 @@ int run_main(void (*body)(), int argc, char** argv)
             where = location_lines(e->raised_at);
 #endif
         std::fprintf(stderr, "Traceback (most recent call last):\n%s%s\n", where.c_str(), descriptor_of(e)->name);
+        std::fflush(stderr);
         return 1;
     }
     return 0;
+}
+
+}  // namespace
+
+int run_main(void (*body)(), int argc, char** argv)
+{
+    init_argv(argc, argv);
+    auto run = [&] { body(); };
+    const bool faulted = !detail::enter_as(RecoveryRole::main, run);
+    std::fflush(stdout);
+    if (stopped() != Fatal::none)   // a host entry inside the program (a driver) was stopped
+        return 1;   // (status 1 for every kind, as an uncaught exception)
+    const int status = main_status(faulted);
+    // then the generators still suspended where a cleanup waits are closed, as CPython closes
+    // them at its end (SPEC.md 5.2 A8): the exception that ended the program is done with
+    ctx().raised = nullptr;
+    ctx().fault_object = nullptr;
+    close_suspended_generators();
+    std::fflush(stdout);
+    if (stopped() != Fatal::none)   // a fatal error inside a close: status 1, as every fatal error
+        return 1;
+    return status;
 }
 
 }  // namespace snakehead

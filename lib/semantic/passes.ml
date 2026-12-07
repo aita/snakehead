@@ -160,7 +160,7 @@ let cpython_diffs (p : program) =
     if generator && yield_in_cleanup fast.body && not (Syntax.Ctxmgr.is_generated loc) then
       (* 8.1 item 1 *)
       may loc ~hint:"close it (g.close()) or run it to its end where it is dropped; a for loop left early closes it"
-        "generator %s yields inside try/finally or with: dropped unfinished, it is not closed when CPython would close it" name;
+        "generator %s yields inside try/finally or with: dropped unfinished, it is closed later than CPython closes it (when the collector reclaims it, or at the program's end)" name;
     body b in
   (* the standard modules (stdlib/) are not the program's: their differences are SPEC.md 4.3's *)
   List.iter (fun (m : module_) ->

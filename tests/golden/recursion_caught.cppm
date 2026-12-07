@@ -94,6 +94,7 @@ struct closing final : snakehead::Generator<snakehead::Int, snakehead::NoneType,
     static const snakehead::Descriptor descriptor;
     static constexpr bool handles_exc = true;
     static constexpr bool holds_exc = true;
+    void close_dropped() override { snakehead::close_generator(this); }
     int tstate_1 = 0;
     snakehead::BaseException* hexc_1 = nullptr;
     snakehead::BaseException* held_1 = nullptr;

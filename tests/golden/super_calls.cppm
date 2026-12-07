@@ -111,6 +111,7 @@ struct Mover_parts final : snakehead::Generator<snakehead::str, snakehead::NoneT
     static const snakehead::Descriptor descriptor;
     static constexpr bool handles_exc = false;
     static constexpr bool holds_exc = false;
+    void close_dropped() override { snakehead::close_generator(this); }
     Mover* self = nullptr;
     snakehead::Iterator<snakehead::str>* inner_1 = nullptr;
 

@@ -209,7 +209,8 @@ void walk_gen::trace_fields(snakehead::Tracer& t) const
 }
 
 const snakehead::GcType walk_gen::gc_type{sizeof(walk_gen), &snakehead::trace_object<walk_gen>,
-                                          nullptr, true, 0, &walk_gen::descriptor};
+                                          nullptr, true, 0, &walk_gen::descriptor, nullptr, false,
+                                          nullptr, &snakehead::keep_suspended<walk_gen>};
 const snakehead::Descriptor walk_gen::descriptor{"walk_gen", nullptr, &walk_gen::gc_type, nullptr,
                                                  0, snakehead::Kind::Class, 0,
                                                  snakehead::object_offset_of<walk_gen>};

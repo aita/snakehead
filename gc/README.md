@@ -101,5 +101,11 @@ Other rules a user keeps:
 - An object's `Type` is in its header before its constructor runs (`set_constructing()`).
 - A finalizer may only free what its object owns outside the heap: no allocating, no linking
   roots, no running script code (`in_finalizer()`).
+- A type whose objects need work by their user before they are freed (a Snakehead generator
+  suspended where a cleanup waits) sets `Type::keep` (read for types that rescan): at a mark's
+  finish an unreached object it answers true for is kept, with what it reaches, and handed over
+  (`take_kept()`; a root until taken). The test only reads the object; the user's work runs after
+  the collector returns, where the user chooses, and the object is freed by a later mark once the
+  test answers false.
 - An object of one heap must not refer to an unshared object of another. Test mode checks it
   (`Status::cross_heap`).

@@ -547,7 +547,27 @@ SNAKEHEAD_INLINE const T& shaded(const T& v)
 bool collect_step();
 
 // A whole collection at once (a mark under way is finished first); false when script code runs.
+// Both close the generators the collector handed over afterwards (close_dropped_generators).
 bool collect();
+
+// The generators a collection found dropped while suspended where a cleanup waits (a try with a
+// finally, a with, ...), which the collector keeps and hands over instead of freeing: each one
+// closed now, its cleanups run (SPEC.md 5.2 A8), the last one made first; how many. At script
+// depth 0 (nothing done otherwise), outside the collector's pause. collect_step() and collect()
+// call it; a host that runs the collector itself (snakehead::gc::collect_until) calls it when it
+// chooses. After a fatal error none is closed (4.4).
+std::size_t close_dropped_generators();
+
+// The end of a program: every generator still suspended where a cleanup waits is closed, so a
+// stand-alone run prints what CPython prints at its end. First the dropped ones (a whole
+// collection finds them; run until none is left), then the ones still reached, in the order they
+// were made. run_main calls it when main returns, after the report of an uncaught exception and
+// on SystemExit; not after a fatal error. A host calls it when it chooses (at script depth 0).
+void close_suspended_generators();
+namespace detail {
+// the report of a dropped generator's close left by a fault ("Exception ignored ...")
+SNAKEHEAD_COLD void close_fault_ignored(const char* generator);
+}  // namespace detail
 
 // Test mode (specification 8): each step marks one object, and each mark is checked against a
 // stop-the-world mark of the same heap before the sweep (stops the program if it missed one).

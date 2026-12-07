@@ -232,7 +232,8 @@ void lookups::trace_fields(snakehead::Tracer& t) const
 }
 
 const snakehead::GcType lookups::gc_type{sizeof(lookups), &snakehead::trace_object<lookups>,
-                                         nullptr, true, 0, &lookups::descriptor};
+                                         nullptr, true, 0, &lookups::descriptor, nullptr, false,
+                                         nullptr, &snakehead::keep_suspended<lookups>};
 const snakehead::Descriptor lookups::descriptor{"lookups", nullptr, &lookups::gc_type, nullptr, 0,
                                                 snakehead::Kind::Class, 0,
                                                 snakehead::object_offset_of<lookups>};

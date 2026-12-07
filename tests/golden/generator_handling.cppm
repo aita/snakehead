@@ -159,6 +159,7 @@ struct in_finally final : snakehead::Generator<snakehead::Int, snakehead::NoneTy
     static const snakehead::Descriptor descriptor;
     static constexpr bool handles_exc = true;
     static constexpr bool holds_exc = true;
+    void close_dropped() override { snakehead::close_generator(this); }
     snakehead::IndexError* e = nullptr;
     int tstate_1 = 0;
     snakehead::BaseException* hexc_1 = nullptr;

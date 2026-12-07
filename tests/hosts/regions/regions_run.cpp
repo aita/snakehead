@@ -3,8 +3,13 @@
 // generators are held only in Handles. Between rounds the script makes garbage and the collector
 // runs at depth 0 in its test mode (one object marked per step, each mark checked against a
 // stop-the-world one), with a whole collection every third round: what only a region's fields
-// hold (held_k, with_k, an inner generator) must be traced, and rescanned at a mark's end.
+// hold (held_k, with_k, an inner generator) must be traced, and rescanned at a mark's end. Two
+// generators are dropped while suspended (SPEC.md 5.2 A8): the first before a whole collection,
+// which hands it over and closes it after; the second before steps run until a mark finishes, so
+// that it is closed by the step that finished the mark, while the lazy sweep is under way. Their
+// finally clauses save payloads only they held, which later collections must keep intact.
 #include <cstdint>
+#include <cstdio>
 
 // Built either way: with C++ modules (the default), or as headers (snakehead build --no-modules,
 // which defines SNAKEHEAD_NO_MODULES and puts the generated headers on the include path).
@@ -23,6 +28,15 @@ struct Slot {
     snakehead::Handle<G*> gen;
     bool alive = true;
 };
+
+// The driver lets go of a suspended generator: garbage, which the collector hands over.
+template <class G>
+void drop(Slot<G>& s)
+{
+    snakehead::print("drop", s.name);
+    s.gen = nullptr;
+    s.alive = false;
+}
 
 template <class G>
 void advance(Slot<G>& s)
@@ -51,14 +65,53 @@ void run()
     Slot<regions::held> held{"held", snakehead::make<regions::held>(snakehead::Int(5))};
     Slot<regions::scoped> scoped{"scoped", snakehead::make<regions::scoped>(snakehead::Int(7))};
     Slot<regions::outer> outer{"outer", snakehead::make<regions::outer>(snakehead::Int(2))};
+    regions::Saved* made = nullptr;
+    if (snakehead::guarded_call([&] { made = regions::new_saved(); }))
+        return;
+    snakehead::Handle<regions::Saved*> sink{made};
+    Slot<regions::dropped> dropped{"dropped", snakehead::make<regions::dropped>(snakehead::Int(11), sink.get())};
+    Slot<regions::nest> nest{"nest", snakehead::make<regions::nest>(snakehead::Int(13), sink.get())};
+    Slot<regions::faulty> faulty{"faulty", snakehead::make<regions::faulty>(snakehead::Int(17), sink.get())};
     std::int64_t churned = 0;
-    for (std::int64_t r = 0; held.alive || scoped.alive || outer.alive; r++) {
+    for (std::int64_t r = 0; held.alive || scoped.alive || outer.alive || dropped.alive || nest.alive || faulty.alive; r++) {
         advance(held);
         advance(scoped);
         advance(outer);
+        advance(dropped);
+        advance(nest);
+        advance(faulty);
         if (snakehead::guarded_call([&] { churned += regions::churn(r).value(); })) {
             snakehead::print("churn faulted", snakehead::str(snakehead::fault_name()));
             return;
+        }
+        if (r == 1 && dropped.alive) {
+            drop(dropped);
+            snakehead::collect();   // closes it after the collection
+        }
+        if (r == 3 && faulty.alive) {
+            drop(faulty);
+            snakehead::collect();   // its close fails in its finally: reported as ignored
+        }
+        if (r == 2 && nest.alive) {
+            drop(nest);
+            // Steps only (each mark checked against a stop-the-world one), twice: garbage enough to
+            // make a mark due, then steps until a mark finishes. A mark that began after the drop
+            // finishes by the second: the step that finishes it closes nest, its sweep still under
+            // way. (Garbage made while marking in test mode would keep the mark from finishing.)
+            const std::uint64_t first = snakehead::heap_stats().collections;
+            for (std::uint64_t round = 1; round <= 2; round++) {
+                if (snakehead::guarded_call([&] {
+                        for (std::int64_t k = 0; k < 20000; k++)
+                            (void)regions::garbage(snakehead::Int(k));
+                    })) {
+                    snakehead::print("garbage faulted", snakehead::str(snakehead::fault_name()));
+                    return;
+                }
+                for (std::int64_t k = 0; k < 100000000 && snakehead::heap_stats().collections < first + round; k++)
+                    snakehead::collect_step();
+            }
+            if (snakehead::heap_stats().collections < first + 2)
+                snakehead::print("no mark finished by steps");
         }
         for (int k = 0; k < 300; k++)
             snakehead::collect_step();
@@ -67,6 +120,10 @@ void run()
     }
     snakehead::collect();
     snakehead::print("churned", churned);
+    snakehead::Int saved = 0;
+    if (snakehead::guarded_call([&] { saved = regions::saved_total(sink.get()); }))
+        snakehead::print("saved_total faulted", snakehead::str(snakehead::fault_name()));
+    snakehead::print("saved", saved);
     const snakehead::HeapStats s = snakehead::heap_stats();
     snakehead::print(s.collections >= 3 && s.live_objects < 2000 ? "collector ok" : "collector kept too much");
     snakehead::print_stderr(snakehead::format("collections: ", static_cast<std::int64_t>(s.collections),

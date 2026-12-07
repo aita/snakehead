@@ -56,6 +56,7 @@ struct walk_gen final : snakehead::Generator<snakehead::str, snakehead::NoneType
     static const snakehead::Descriptor descriptor;
     static constexpr bool handles_exc = true;
     static constexpr bool holds_exc = true;
+    void close_dropped() override { snakehead::close_generator(this); }
     snakehead::list<snakehead::str> xs;
     snakehead::str label;
     snakehead::str x;

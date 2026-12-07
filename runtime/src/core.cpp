@@ -118,6 +118,7 @@ bool collect_step()
         return false;
     if (status != snakehead::gc::Status::ok)
         gc_failed(status);
+    close_dropped_generators();
     return true;
 }
 
@@ -128,7 +129,93 @@ bool collect()
         return false;
     if (status != snakehead::gc::Status::ok)
         gc_failed(status);
+    close_dropped_generators();
     return true;
+}
+
+namespace {
+
+// A dropped generator's close (SPEC.md 5.2 A8): under a host entry of its own, at depth 0. After
+// a fatal error none runs (4.4): the generator is only marked finished, so that it is freed.
+void close_dropped(snakehead::gc::Object* o)
+{
+    // (only generators set the keep test: keep_suspended)
+    auto* g = static_cast<IteratorBase*>(static_cast<Object*>(o));
+    if (stopped() != Fatal::none) {
+        g->state = -1;
+        return;
+    }
+    auto close = [g] { g->close_dropped(); };
+    const Outcome out = enter(close);
+    // An exception its cleanups raise close_generator reports as ignored; one the runtime raises
+    // by a jump (an operation's error in a finally: IndexError, ZeroDivisionError, ...) lands in
+    // the entry instead, and is reported the same way here. After a fatal error nothing more (its
+    // report was written).
+    if (!out && out.stopped == Fatal::none)
+        detail::close_fault_ignored(descriptor_of(g)->name);
+    g->state = -1;
+}
+
+// The handed-over generators taken: each closed while `budget` lasts (counted down), then only
+// marked finished, so that they are freed. How many were taken.
+std::size_t close_handed_over(std::size_t& budget)
+{
+    std::size_t n = 0;
+    while (snakehead::gc::Object* o = snakehead::gc::take_kept()) {
+        if (budget > 0) {
+            budget -= 1;
+            close_dropped(o);
+        } else {
+            static_cast<IteratorBase*>(static_cast<Object*>(o))->state = -1;
+        }
+        n += 1;
+    }
+    return n;
+}
+
+}  // namespace
+
+std::size_t close_dropped_generators()
+{
+    if (snakehead::gc::unrooted_frames() != 0)
+        return 0;
+    std::size_t unbounded = ~std::size_t{0};
+    return close_handed_over(unbounded);
+}
+
+void close_suspended_generators()
+{
+    if (snakehead::gc::unrooted_frames() != 0 || stopped() != Fatal::none)
+        return;
+    // Bounded: at most twice as many closes as there are generators suspended in a cleanup now
+    // (each one, and as many as their cleanups make), as CPython's finalization goes one level
+    // past what is left (SPEC.md 8.1 item 1); one made beyond that is not closed.
+    std::size_t suspended = 0;
+    for (std::size_t i = 0; snakehead::gc::next_keeper(i) != nullptr;)
+        suspended += 1;
+    if (suspended == 0)
+        return;   // none suspended where a cleanup waits: no collection
+    std::size_t budget = 2 * suspended;
+    // What nothing reaches any more (a finished function's locals) first, as CPython closes them
+    // when they are dropped: each collection hands those over, and one that another dropped
+    // generator holds waits for the next collection, after its holder was closed.
+    while (budget > 0 && stopped() == Fatal::none) {
+        const std::uint64_t before = snakehead::gc::stats().collections;
+        const snakehead::gc::Status status = snakehead::gc::collect();
+        if (status != snakehead::gc::Status::ok)
+            gc_failed(status);
+        if (snakehead::gc::stats().collections == before || close_handed_over(budget) == 0)
+            break;
+    }
+    // Then what is still reached (module globals), in the order they were made, as CPython's
+    // finalization clears a module's names in the order they were bound.
+    for (std::size_t i = 0; budget > 0 && stopped() == Fatal::none;) {
+        snakehead::gc::Object* o = snakehead::gc::next_keeper(i);
+        if (o == nullptr)
+            break;
+        budget -= 1;
+        close_dropped(o);
+    }
 }
 
 void gc_test_mode(bool on)

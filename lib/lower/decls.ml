@@ -467,7 +467,10 @@ let lower_generator ?(deferred = false) (m : module_) src (f : func) : C.decl li
                 :: C.MText "static const snakehead::Descriptor descriptor;"
                 :: C.MText (Printf.sprintf "static constexpr bool handles_exc = %b;" shared.handles)
                 :: C.MText (Printf.sprintf "static constexpr bool holds_exc = %b;" holds_exc)
-                :: (if head = "" then [] else
+                (* a generator that closes is closed when dropped (SPEC.md 5.2 A8): the collector
+                   hands it over (its gc_type's keep), or the program's end closes it *)
+                :: (if closes then [ C.MText "void close_dropped() override { snakehead::close_generator(this); }" ] else [])
+                @ (if head = "" then [] else
                       (* the members of a dependent base are named through it *)
                       List.map (fun n -> C.MText (Printf.sprintf "using %s::%s;" base n)) [ "state"; "sent"; "returned" ])
                 @ fields @ extra_fields)
@@ -476,8 +479,9 @@ let lower_generator ?(deferred = false) (m : module_) src (f : func) : C.decl li
                Some (def_id m f.floc_));
     (* rescan: a generator's fields change without the write barrier, so a mark traces it again
        at its end *)
-    C.DText (Printf.sprintf "%sconst snakehead::GcType %s::gc_type{sizeof(%s), &snakehead::trace_object<%s>, nullptr, true, 0, &%s::descriptor};"
-               head gtype gtype gtype gtype);
+    C.DText (Printf.sprintf "%sconst snakehead::GcType %s::gc_type{sizeof(%s), &snakehead::trace_object<%s>, nullptr, true, 0, &%s::descriptor%s};"
+               head gtype gtype gtype gtype
+               (if closes then Printf.sprintf ", nullptr, false, nullptr, &snakehead::keep_suspended<%s>" gtype else ""));
     C.DText (Printf.sprintf "%sconst snakehead::Descriptor %s::descriptor{\"%s\", nullptr, &%s::gc_type, nullptr, 0, snakehead::Kind::Class, 0, snakehead::object_offset_of<%s>};"
                head gtype f.name gtype gtype) ], defs)
 

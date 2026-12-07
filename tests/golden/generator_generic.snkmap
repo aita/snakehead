@@ -10,24 +10,24 @@ file generator_generic.cppm generator_generic.py
 222 24 yield x
 232 25 return xs[-1]
 283 28 def tagged[T](xs: list[T]) -> Iterator[T]:
-331 30 for x in xs:
-337 31 yield x
-354 33 print("tagged closed")
-368 29 try:
-442 36 def pairs[K, V](ks: list[K], vs: list[V]) -> Iterator[tuple[K, V]]:
-487 37 for i in range(min(len(ks), len(vs))):
-490 38 yield (ks[i], vs[i])
-551 54 def again(xs: list[int]) -> Iterator[int]:
-576 45 def each(self) -> Iterator[T]:
-615 46 for x in self.items:
-621 47 yield x
-679 49 def twice(self, n: int) -> Iterator[T]:
-718 50 for _ in range(n):
-720 51 yield from self.each()
-779 42 def __init__(self, items: list[T]) -> None:
-784 43 self.items = items
-788 45 def each(self) -> Iterator[T]:
-797 49 def twice(self, n: int) -> Iterator[T]:
+332 30 for x in xs:
+338 31 yield x
+355 33 print("tagged closed")
+369 29 try:
+445 36 def pairs[K, V](ks: list[K], vs: list[V]) -> Iterator[tuple[K, V]]:
+490 37 for i in range(min(len(ks), len(vs))):
+493 38 yield (ks[i], vs[i])
+554 54 def again(xs: list[int]) -> Iterator[int]:
+579 45 def each(self) -> Iterator[T]:
+618 46 for x in self.items:
+624 47 yield x
+682 49 def twice(self, n: int) -> Iterator[T]:
+722 50 for _ in range(n):
+724 51 yield from self.each()
+785 42 def __init__(self, items: list[T]) -> None:
+790 43 self.items = items
+794 45 def each(self) -> Iterator[T]:
+803 49 def twice(self, n: int) -> Iterator[T]:
 file generator_generic.impl.cpp generator_generic.py
 g 25
 31 10 def __init__(self, x: int) -> None:

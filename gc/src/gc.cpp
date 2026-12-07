@@ -216,6 +216,11 @@ struct Records {
     Stack log;
     std::vector<Object *> rescans;
     std::vector<Object *> finalizables;
+    /* Objects handed over (Type::keep) and not taken yet: roots. */
+    std::vector<Object *> kept;
+    /* At a mark's finish, the rescanned objects the mark had not reached when
+     * they were traced again (the keep test's candidates; empty otherwise). */
+    std::vector<Object *> unreached;
     Root root_list{&root_list, &root_list, nullptr};
     std::vector<std::pair<RootTracerFn, void *>> root_tracers;
 
@@ -1088,6 +1093,8 @@ void mark_roots(Heap &h, Records &r, Tracer &t, bool at_end = false) noexcept
         n->trace_root(n, t);
     for (auto &[fn, data] : r.root_tracers)
         fn(t, data);
+    for (Object *o : r.kept)
+        t.mark(o);
     mark_promotion_roots(h, r, t, at_end);
 }
 
@@ -1232,9 +1239,27 @@ bool verify_mark(Heap &h, Records &r) noexcept
     return !missed;
 }
 
+/* The unreached objects recorded for rescans that their type keeps
+ * (Type::keep), in the order they were recorded (r.unreached: the ones not
+ * reached when the rescans were traced again): each one still unmarked (no
+ * earlier one reaches it) is handed over and marked with what it reaches. */
+void hand_over_kept(Heap &h, Records &r, Tracer &t) noexcept
+{
+    for (Object *o : r.unreached) {
+        const Type *type = o->type;
+        if (type == nullptr || type->keep == nullptr || is_marked(r, o) || !type->keep(o))
+            continue;
+        r.kept.push_back(o);
+        t.mark(o);
+        drain(h, r, t, -1);
+    }
+    r.unreached.clear();
+}
+
 /* A mark's uncut finish, short of the sweep's start: the barrier's log marked
  * and the grey drained, the roots and the rescanned objects traced again, the
- * finalizers of the unreached run. */
+ * unreached objects their type keeps handed over, the finalizers of the
+ * unreached run. */
 Status end_mark(Heap &h, Records &r) noexcept
 {
     detail::State &s = h.state;
@@ -1243,10 +1268,14 @@ Status end_mark(Heap &h, Records &r) noexcept
     /* What changed without a barrier: the roots (with them the promotion queue
      * and the inbound set), and the objects rescanned. */
     mark_roots(h, r, t, true);
-    for (Object *o : r.rescans)
+    for (Object *o : r.rescans) {
         if (is_marked(r, o))
             trace_whole(o, t);
+        else
+            r.unreached.push_back(o);
+    }
     drain(h, r, t, -1);
+    hand_over_kept(h, r, t);
     const bool verified = !r.test_mode || verify_mark(h, r);
     const bool cross_heap = r.cross_heap;
     auto &rs = r.rescans;
@@ -1538,6 +1567,33 @@ Status collect_step() noexcept
     return Status::ok;
 }
 
+Object *take_kept() noexcept
+{
+    auto &kept = records(*detail::current).kept;
+    if (kept.empty())
+        return nullptr;
+    Object *o = kept.back();
+    kept.pop_back();
+    return o;
+}
+
+std::size_t kept_count() noexcept
+{
+    return records(*detail::current).kept.size();
+}
+
+Object *next_keeper(std::size_t &cursor) noexcept
+{
+    const auto &rs = records(*detail::current).rescans;
+    while (cursor < rs.size()) {
+        Object *o = rs[cursor++];
+        const Type *type = o->type;
+        if (type != nullptr && type->keep != nullptr && type->keep(o))
+            return o;
+    }
+    return nullptr;
+}
+
 Status collect() noexcept
 {
     Heap &h = *detail::current;
@@ -1728,6 +1784,7 @@ Status adopt_heap(Heap &from) noexcept
     r.empty_blocks += f.empty_blocks;
     r.rescans.insert(r.rescans.end(), f.rescans.begin(), f.rescans.end());
     r.finalizables.insert(r.finalizables.end(), f.finalizables.begin(), f.finalizables.end());
+    r.kept.insert(r.kept.end(), f.kept.begin(), f.kept.end());
     r.totals.live_objects += f.totals.live_objects;
     r.totals.live_bytes += f.totals.live_bytes;
     r.totals.pages = r.pages.size();
@@ -1740,6 +1797,7 @@ Status adopt_heap(Heap &from) noexcept
     f.stale.clear();
     f.rescans.clear();
     f.finalizables.clear();
+    f.kept.clear();
     f.reusable_bytes = f.stale_bytes = 0;
     f.empty_blocks = 0;
     f.totals = Stats{};

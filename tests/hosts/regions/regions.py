@@ -6,6 +6,9 @@ each mark checked against a stop-the-world one) and whole collections between th
 churn() makes garbage. Some objects are held only by a region's fields: the manager of a `with`
 block (`with_k`), an exception held while a finally with a yield runs (`held_k`), and a closing
 inner generator a loop is iterating (with its own locals). They must survive every collection.
+Two more are dropped while suspended (dropped(), nest()): the collector keeps them, with what
+they hold, and they are closed after the collection, the second while the lazy sweep is under
+way; the payloads their finally clauses save must stay intact.
 """
 from collections.abc import Iterator
 from types import TracebackType
@@ -81,6 +84,63 @@ def outer(seed: int) -> Iterator[int]:
     finally:
         print("outer finally")
     yield 0
+
+
+class Saved:
+    """What the driver holds (a Handle): the payloads dropped generators save as they close."""
+
+    def __init__(self) -> None:
+        self.payloads: list[Payload] = []
+
+
+def new_saved() -> Saved:
+    return Saved()
+
+
+def dropped(seed: int, sink: Saved) -> Iterator[int]:
+    """Dropped by the driver while suspended inside a with block inside a try/finally (SPEC.md
+    5.2 A8): the collector hands it over instead of freeing it, and it is closed after the
+    collection. Its finally saves its payload, which only it held, in the driver's Saved."""
+    p = Payload(seed)
+    try:
+        with Scope(p):
+            for k in range(100):
+                yield seed + k
+    finally:
+        sink.payloads.append(p)
+        print("dropped finally", p.name, len(sink.payloads))
+
+
+def nest(seed: int, sink: Saved) -> Iterator[int]:
+    """Dropped while delegating to dropped(): closing it closes the inner one first."""
+    try:
+        yield from dropped(seed, sink)
+    finally:
+        print("nest finally", seed)
+
+
+def faulty(seed: int, sink: Saved) -> Iterator[int]:
+    """Dropped while suspended; its finally fails on an index past the end (an operation's error,
+    which the runtime raises by a jump): reported as ignored, as CPython does, and the run goes on."""
+    try:
+        for k in range(100):
+            yield seed + k
+    finally:
+        print("faulty finally", len(sink.payloads))
+        print(sink.payloads[99].name)
+        print("never")
+
+
+def saved_total(sink: Saved) -> int:
+    total = 0
+    for p in sink.payloads:
+        total += p.total()
+    return total
+
+
+def garbage(seed: int) -> Payload:
+    """Heap garbage for the driver (churn's stays in its frame)."""
+    return Payload(seed)
 
 
 def churn(r: int) -> int:

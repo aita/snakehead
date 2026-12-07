@@ -374,7 +374,8 @@ void guarded::trace_fields(snakehead::Tracer& t) const
 }
 
 const snakehead::GcType guarded::gc_type{sizeof(guarded), &snakehead::trace_object<guarded>,
-                                         nullptr, true, 0, &guarded::descriptor};
+                                         nullptr, true, 0, &guarded::descriptor, nullptr, false,
+                                         nullptr, &snakehead::keep_suspended<guarded>};
 const snakehead::Descriptor guarded::descriptor{"guarded", nullptr, &guarded::gc_type, nullptr, 0,
                                                 snakehead::Kind::Class, 0,
                                                 snakehead::object_offset_of<guarded>};
@@ -484,7 +485,8 @@ void stubborn::trace_fields(snakehead::Tracer& t) const
 }
 
 const snakehead::GcType stubborn::gc_type{sizeof(stubborn), &snakehead::trace_object<stubborn>,
-                                          nullptr, true, 0, &stubborn::descriptor};
+                                          nullptr, true, 0, &stubborn::descriptor, nullptr, false,
+                                          nullptr, &snakehead::keep_suspended<stubborn>};
 const snakehead::Descriptor stubborn::descriptor{"stubborn", nullptr, &stubborn::gc_type, nullptr,
                                                  0, snakehead::Kind::Class, 0,
                                                  snakehead::object_offset_of<stubborn>};
@@ -848,7 +850,8 @@ void outer_close::trace_fields(snakehead::Tracer& t) const
 
 const snakehead::GcType outer_close::gc_type{sizeof(outer_close),
                                              &snakehead::trace_object<outer_close>, nullptr, true,
-                                             0, &outer_close::descriptor};
+                                             0, &outer_close::descriptor, nullptr, false, nullptr,
+                                             &snakehead::keep_suspended<outer_close>};
 const snakehead::Descriptor outer_close::descriptor{"outer_close", nullptr, &outer_close::gc_type,
                                                     nullptr, 0, snakehead::Kind::Class, 0,
                                                     snakehead::object_offset_of<outer_close>};

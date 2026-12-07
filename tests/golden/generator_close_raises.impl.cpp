@@ -151,7 +151,8 @@ void fragile::trace_fields(snakehead::Tracer& t) const
 }
 
 const snakehead::GcType fragile::gc_type{sizeof(fragile), &snakehead::trace_object<fragile>,
-                                         nullptr, true, 0, &fragile::descriptor};
+                                         nullptr, true, 0, &fragile::descriptor, nullptr, false,
+                                         nullptr, &snakehead::keep_suspended<fragile>};
 const snakehead::Descriptor fragile::descriptor{"fragile", nullptr, &fragile::gc_type, nullptr, 0,
                                                 snakehead::Kind::Class, 0,
                                                 snakehead::object_offset_of<fragile>};

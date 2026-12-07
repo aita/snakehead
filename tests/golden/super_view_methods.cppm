@@ -99,6 +99,7 @@ struct B_items final : snakehead::Generator<snakehead::Int, snakehead::NoneType,
     static const snakehead::Descriptor descriptor;
     static constexpr bool handles_exc = false;
     static constexpr bool holds_exc = true;
+    void close_dropped() override { snakehead::close_generator(this); }
     B* self = nullptr;
     snakehead::Int x;
     snakehead::Iterator<snakehead::Int>* items_1 = nullptr;

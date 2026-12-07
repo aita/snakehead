@@ -141,7 +141,9 @@ void _contextmanager_tag_2::trace_fields(snakehead::Tracer& t) const
 const snakehead::GcType _contextmanager_tag_2::gc_type{sizeof(_contextmanager_tag_2),
                                                        &snakehead::trace_object<_contextmanager_tag_2>,
                                                        nullptr, true, 0,
-                                                       &_contextmanager_tag_2::descriptor};
+                                                       &_contextmanager_tag_2::descriptor, nullptr,
+                                                       false, nullptr,
+                                                       &snakehead::keep_suspended<_contextmanager_tag_2>};
 const snakehead::Descriptor _contextmanager_tag_2::descriptor{"_contextmanager_tag_2", nullptr,
                                                               &_contextmanager_tag_2::gc_type,
                                                               nullptr, 0, snakehead::Kind::Class, 0,
@@ -1185,7 +1187,8 @@ void inside::trace_fields(snakehead::Tracer& t) const
 }
 
 const snakehead::GcType inside::gc_type{sizeof(inside), &snakehead::trace_object<inside>, nullptr,
-                                        true, 0, &inside::descriptor};
+                                        true, 0, &inside::descriptor, nullptr, false, nullptr,
+                                        &snakehead::keep_suspended<inside>};
 const snakehead::Descriptor inside::descriptor{"inside", nullptr, &inside::gc_type, nullptr, 0,
                                                snakehead::Kind::Class, 0,
                                                snakehead::object_offset_of<inside>};
@@ -1330,7 +1333,9 @@ void Account__contextmanager_transaction::trace_fields(snakehead::Tracer& t) con
 const snakehead::GcType Account__contextmanager_transaction::gc_type{sizeof(Account__contextmanager_transaction),
                                                                      &snakehead::trace_object<Account__contextmanager_transaction>,
                                                                      nullptr, true, 0,
-                                                                     &Account__contextmanager_transaction::descriptor};
+                                                                     &Account__contextmanager_transaction::descriptor,
+                                                                     nullptr, false, nullptr,
+                                                                     &snakehead::keep_suspended<Account__contextmanager_transaction>};
 const snakehead::Descriptor Account__contextmanager_transaction::descriptor{"Account__contextmanager_transaction",
                                                                             nullptr,
                                                                             &Account__contextmanager_transaction::gc_type,
@@ -1444,7 +1449,9 @@ void _contextmanager_plain_gen::trace_fields(snakehead::Tracer& t) const
 const snakehead::GcType _contextmanager_plain_gen::gc_type{sizeof(_contextmanager_plain_gen),
                                                            &snakehead::trace_object<_contextmanager_plain_gen>,
                                                            nullptr, true, 0,
-                                                           &_contextmanager_plain_gen::descriptor};
+                                                           &_contextmanager_plain_gen::descriptor,
+                                                           nullptr, false, nullptr,
+                                                           &snakehead::keep_suspended<_contextmanager_plain_gen>};
 const snakehead::Descriptor _contextmanager_plain_gen::descriptor{"_contextmanager_plain_gen",
                                                                   nullptr,
                                                                   &_contextmanager_plain_gen::gc_type,

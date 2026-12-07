@@ -264,7 +264,8 @@ void B_items::trace_fields(snakehead::Tracer& t) const
 }
 
 const snakehead::GcType B_items::gc_type{sizeof(B_items), &snakehead::trace_object<B_items>,
-                                         nullptr, true, 0, &B_items::descriptor};
+                                         nullptr, true, 0, &B_items::descriptor, nullptr, false,
+                                         nullptr, &snakehead::keep_suspended<B_items>};
 const snakehead::Descriptor B_items::descriptor{"B_items", nullptr, &B_items::gc_type, nullptr, 0,
                                                 snakehead::Kind::Class, 0,
                                                 snakehead::object_offset_of<B_items>};

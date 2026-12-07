@@ -6,7 +6,7 @@ file generator_handling.cppm generator_handling.py
 98 33 def nested() -> Iterator[int]:
 135 48 def shows_through() -> Iterator[int]:
 157 54 def in_finally() -> Iterator[int]:
-199 68 def breaks() -> Iterator[int]:
+200 68 def breaks() -> Iterator[int]:
 file generator_handling.impl.cpp generator_handling.py
 43 16 raise KeyError("k")
 62 15 try:
@@ -49,44 +49,44 @@ file generator_handling.impl.cpp generator_handling.py
 578 64 print("bare raise in a finally gave", repr(e))
 580 65 yield 3
 589 55 try:
-660 71 raise KeyError(i)
-677 69 for i in range(3):
-680 70 try:
-689 73 yield i
-697 74 if i == 1:
-698 75 break
-702 70 try:
-707 76 print("after the loop:", repr(sys.exception()))
-710 77 yield 10
-770 80 def main() -> None:
-776 81 try:
-779 82 for v in handler():
-781 83 print("got", v, repr(sys.exception()))
-784 82 for v in handler():
-787 85 print("caught", repr(e))
-789 81 try:
-790 87 try:
-793 88 for v in named():
-795 89 print("got", v)
-797 88 for v in named():
-800 91 print("caught", repr(e), "context", repr(e.__context__))
-803 87 try:
-804 93 for v in nested():
-806 94 print("got", v)
-808 93 for v in nested():
-809 96 g = shows_through()
-811 97 print(next(g))
-814 98 try:
-818 99 raise LookupError("caller's")
-824 101 print(next(g))
-828 98 try:
-829 102 try:
-832 103 next(g)
-836 105 print("done")
-838 102 try:
-839 107 for v in in_finally():
-844 108 print("got", v)
-851 107 for v in in_finally():
-852 110 for v in breaks():
-854 111 print("got", v)
-856 110 for v in breaks():
+661 71 raise KeyError(i)
+678 69 for i in range(3):
+681 70 try:
+690 73 yield i
+698 74 if i == 1:
+699 75 break
+703 70 try:
+708 76 print("after the loop:", repr(sys.exception()))
+711 77 yield 10
+771 80 def main() -> None:
+777 81 try:
+780 82 for v in handler():
+782 83 print("got", v, repr(sys.exception()))
+785 82 for v in handler():
+788 85 print("caught", repr(e))
+790 81 try:
+791 87 try:
+794 88 for v in named():
+796 89 print("got", v)
+798 88 for v in named():
+801 91 print("caught", repr(e), "context", repr(e.__context__))
+804 87 try:
+805 93 for v in nested():
+807 94 print("got", v)
+809 93 for v in nested():
+810 96 g = shows_through()
+812 97 print(next(g))
+815 98 try:
+819 99 raise LookupError("caller's")
+825 101 print(next(g))
+829 98 try:
+830 102 try:
+833 103 next(g)
+837 105 print("done")
+839 102 try:
+840 107 for v in in_finally():
+845 108 print("got", v)
+852 107 for v in in_finally():
+853 110 for v in breaks():
+855 111 print("got", v)
+857 110 for v in breaks():

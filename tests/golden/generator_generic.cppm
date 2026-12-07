@@ -286,6 +286,7 @@ struct tagged final : snakehead::Generator<T, snakehead::NoneType, snakehead::No
     static const snakehead::Descriptor descriptor;
     static constexpr bool handles_exc = true;
     static constexpr bool holds_exc = true;
+    void close_dropped() override { snakehead::close_generator(this); }
     using snakehead::Generator<T, snakehead::NoneType, snakehead::NoneType>::state;
     using snakehead::Generator<T, snakehead::NoneType, snakehead::NoneType>::sent;
     using snakehead::Generator<T, snakehead::NoneType, snakehead::NoneType>::returned;
@@ -431,7 +432,9 @@ template <class T> void tagged<T>::trace_fields(snakehead::Tracer& t) const
 template <class T> const snakehead::GcType tagged<T>::gc_type{sizeof(tagged<T>),
                                                               &snakehead::trace_object<tagged<T>>,
                                                               nullptr, true, 0,
-                                                              &tagged<T>::descriptor};
+                                                              &tagged<T>::descriptor, nullptr,
+                                                              false, nullptr,
+                                                              &snakehead::keep_suspended<tagged<T>>};
 template <class T> const snakehead::Descriptor tagged<T>::descriptor{"tagged", nullptr,
                                                                      &tagged<T>::gc_type, nullptr,
                                                                      0, snakehead::Kind::Class, 0,
@@ -682,6 +685,7 @@ struct Bag_twice final : snakehead::Generator<T, snakehead::NoneType, snakehead:
     static const snakehead::Descriptor descriptor;
     static constexpr bool handles_exc = false;
     static constexpr bool holds_exc = false;
+    void close_dropped() override { snakehead::close_generator(this); }
     using snakehead::Generator<T, snakehead::NoneType, snakehead::NoneType>::state;
     using snakehead::Generator<T, snakehead::NoneType, snakehead::NoneType>::sent;
     using snakehead::Generator<T, snakehead::NoneType, snakehead::NoneType>::returned;
@@ -768,7 +772,9 @@ template <class T> void Bag_twice<T>::trace_fields(snakehead::Tracer& t) const
 template <class T> const snakehead::GcType Bag_twice<T>::gc_type{sizeof(Bag_twice<T>),
                                                                  &snakehead::trace_object<Bag_twice<T>>,
                                                                  nullptr, true, 0,
-                                                                 &Bag_twice<T>::descriptor};
+                                                                 &Bag_twice<T>::descriptor, nullptr,
+                                                                 false, nullptr,
+                                                                 &snakehead::keep_suspended<Bag_twice<T>>};
 template <class T> const snakehead::Descriptor Bag_twice<T>::descriptor{"Bag_twice", nullptr,
                                                                         &Bag_twice<T>::gc_type,
                                                                         nullptr, 0,

@@ -500,6 +500,103 @@ TEST(gc_rescans_what_changes_without_the_barrier)
 
 namespace {
 
+/* A type the collector keeps while `pending` (Type::keep), as a generator
+ * suspended where a cleanup waits: rescanned, its reference stored without the
+ * barrier. */
+struct Pending : Object {
+    static const Type info;
+    Object *held = nullptr;
+    bool pending = true;
+    std::uint64_t magic = MAGIC;
+};
+
+void trace_pending(Object *o, Tracer &t) noexcept
+{
+    t.mark(static_cast<Pending *>(o)->held);
+}
+
+bool keep_pending(const Object *o) noexcept
+{
+    return static_cast<const Pending *>(o)->pending;
+}
+
+const Type Pending::info{sizeof(Pending), &trace_pending, &count_finalized, true, 6, nullptr, nullptr, false, nullptr,
+                         &keep_pending};
+
+std::size_t take_all_kept(Pending **out, std::size_t max) noexcept
+{
+    std::size_t n = 0;
+    while (Object *o = snakehead::gc::take_kept()) {
+        CHECK(n < max);
+        if (n < max)
+            out[n++] = static_cast<Pending *>(o);
+    }
+    return n;
+}
+
+}  // namespace
+
+TEST(gc_hands_over_what_its_type_keeps)
+{
+    full_collection();
+    snakehead::gc::set_test_mode(true);
+    finalized = 0;
+    {
+        Pending *p1 = make<Pending>();
+        Node *n1 = make<Node>();
+        p1->held = n1;
+        Pending *p2 = make<Pending>();
+        Pending *p3 = make<Pending>();
+        p2->held = p3;  /* p3 waits for p2 */
+        Pending *p4 = make<Pending>();
+        p4->pending = false;  /* freed at once */
+        std::size_t cursor = 0;
+        CHECK(snakehead::gc::next_keeper(cursor) == p1);
+        CHECK(snakehead::gc::next_keeper(cursor) == p2);
+        CHECK(snakehead::gc::next_keeper(cursor) == p3);
+        CHECK(snakehead::gc::next_keeper(cursor) == nullptr);
+        full_collection();
+        CHECK_EQ(finalized, 1);  /* p4 */
+        CHECK_EQ(snakehead::gc::kept_count(), 2);
+        full_collection();  /* handed over and not taken: roots, not handed over again */
+        CHECK_EQ(snakehead::gc::kept_count(), 2);
+        CHECK_EQ(finalized, 1);
+        CHECK(n1->magic == MAGIC && p3->magic == MAGIC);
+        Pending *got[4] = {};
+        CHECK_EQ(take_all_kept(got, 4), 2);
+        CHECK(got[0] == p2 && got[1] == p1);  /* the last recorded first */
+        CHECK_EQ(snakehead::gc::kept_count(), 0);
+        p1->pending = false;
+        p2->pending = false;
+        /* p1, p2 and n1 freed, p3 handed over now */
+        full_collection();
+        CHECK_EQ(finalized, 4);
+        CHECK_EQ(take_all_kept(got, 4), 1);
+        CHECK(got[0] == p3);
+        p3->pending = false;
+        full_collection();
+        CHECK_EQ(finalized, 5);
+        /* a cycle of kept objects: the first recorded is handed over, the other waits */
+        Pending *a = make<Pending>();
+        Pending *b = make<Pending>();
+        a->held = b;
+        b->held = a;
+        full_collection();
+        CHECK_EQ(take_all_kept(got, 4), 1);
+        CHECK(got[0] == a);
+        a->pending = false;
+        full_collection();
+        CHECK_EQ(take_all_kept(got, 4), 1);
+        CHECK(got[0] == b);
+        b->pending = false;
+        full_collection();
+        CHECK_EQ(finalized, 7);
+    }
+    snakehead::gc::set_test_mode(false);
+}
+
+namespace {
+
 int finalizer_checks = 0;
 
 void finalizer_tries_what_it_may_not(Object *) noexcept

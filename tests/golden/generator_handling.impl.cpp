@@ -644,7 +644,8 @@ void in_finally::trace_fields(snakehead::Tracer& t) const
 
 const snakehead::GcType in_finally::gc_type{sizeof(in_finally),
                                             &snakehead::trace_object<in_finally>, nullptr, true, 0,
-                                            &in_finally::descriptor};
+                                            &in_finally::descriptor, nullptr, false, nullptr,
+                                            &snakehead::keep_suspended<in_finally>};
 const snakehead::Descriptor in_finally::descriptor{"in_finally", nullptr, &in_finally::gc_type,
                                                    nullptr, 0, snakehead::Kind::Class, 0,
                                                    snakehead::object_offset_of<in_finally>};

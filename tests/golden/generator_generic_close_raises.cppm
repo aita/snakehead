@@ -34,6 +34,7 @@ struct fragile final : snakehead::Generator<T, snakehead::NoneType, snakehead::N
     static const snakehead::Descriptor descriptor;
     static constexpr bool handles_exc = true;
     static constexpr bool holds_exc = true;
+    void close_dropped() override { snakehead::close_generator(this); }
     using snakehead::Generator<T, snakehead::NoneType, snakehead::NoneType>::state;
     using snakehead::Generator<T, snakehead::NoneType, snakehead::NoneType>::sent;
     using snakehead::Generator<T, snakehead::NoneType, snakehead::NoneType>::returned;
@@ -179,7 +180,9 @@ template <class T> void fragile<T>::trace_fields(snakehead::Tracer& t) const
 template <class T> const snakehead::GcType fragile<T>::gc_type{sizeof(fragile<T>),
                                                                &snakehead::trace_object<fragile<T>>,
                                                                nullptr, true, 0,
-                                                               &fragile<T>::descriptor};
+                                                               &fragile<T>::descriptor, nullptr,
+                                                               false, nullptr,
+                                                               &snakehead::keep_suspended<fragile<T>>};
 template <class T> const snakehead::Descriptor fragile<T>::descriptor{"fragile", nullptr,
                                                                       &fragile<T>::gc_type, nullptr,
                                                                       0, snakehead::Kind::Class, 0,

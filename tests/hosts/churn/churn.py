@@ -1,6 +1,9 @@
 """Garbage on every step, some of it kept, and references moved between kept objects: the
 collector frees the rest and keeps everything still reachable. The driver (churn_run.cpp; run.py
-under CPython) takes a collector step after each step, in the collector's test mode."""
+under CPython) takes a collector step after each step, in the collector's test mode. Each step
+also drops a generator suspended inside a try/finally (SPEC.md 5.2 A8): the collector keeps it,
+with the host Resource it holds, until it is closed after the collection that found it; one step
+in ten keeps its generator open instead."""
 from dataclasses import dataclass
 from typing import Callable, Iterator
 
@@ -97,12 +100,25 @@ class State:
         self.wides: list[Wide] = []
         self.resources: list[Resource] = []
         self.halves: list[HalfBuilt] = []
+        self.open: list[Iterator[int]] = []
+        self.closed = 0
+        self.closed_sum = 0
 
 
 def evens(n: int) -> Iterator[int]:
     for i in range(n):
         if i % 2 == 0:
             yield i
+
+
+def guarded(s: State, i: int) -> Iterator[int]:
+    held = [Resource()]   # the host Resource lives while the generator does
+    try:
+        yield i
+        yield i + 1
+    finally:
+        s.closed += 1
+        s.closed_sum += i * len(held)
 
 
 def adder(k: int) -> Callable[[int], int]:
@@ -133,6 +149,10 @@ def step(s: State, i: int) -> None:
         s.kept[0] = s.kept[len(s.kept) - 1]
         s.kept[len(s.kept) - 1] = a
         a.next = Node(i, a.next)
+    g = guarded(s, i)   # dropped suspended when the step returns, but one step in ten
+    s.total += next(g)
+    if i % 10 == 5:
+        s.open.append(g)
     held: list[Resource] = [Resource(), Tracked(i)]   # two per step; one step in ten keeps them
     if i % 10 == 0:
         s.resources.append(held[0])
@@ -176,4 +196,4 @@ def report(s: State) -> str:
     wides = 0
     for w in s.wides:
         wides += w.f0 + w.f35
-    return f"{len(s.kept)} {chain} {names} {s.total} {f} {areas} {wides} {len(s.resources)}"
+    return f"{len(s.kept)} {chain} {names} {s.total} {f} {areas} {wides} {len(s.resources)} {len(s.open)} {s.closed} {s.closed_sum}"

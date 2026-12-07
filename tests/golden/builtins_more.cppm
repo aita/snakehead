@@ -198,6 +198,7 @@ struct numbers final : snakehead::Generator<snakehead::Int, snakehead::NoneType,
     static const snakehead::Descriptor descriptor;
     static constexpr bool handles_exc = true;
     static constexpr bool holds_exc = true;
+    void close_dropped() override { snakehead::close_generator(this); }
     snakehead::Int n;
     std::int64_t i = 0;
     int tstate_1 = 0;

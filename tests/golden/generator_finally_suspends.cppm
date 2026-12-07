@@ -48,6 +48,7 @@ struct index_through_finally final : snakehead::Generator<snakehead::Int, snakeh
     static const snakehead::Descriptor descriptor;
     static constexpr bool handles_exc = true;
     static constexpr bool holds_exc = true;
+    void close_dropped() override { snakehead::close_generator(this); }
     snakehead::list<snakehead::Int> xs;
     int tstate_1 = 0;
     snakehead::BaseException* hexc_1 = nullptr;
@@ -84,6 +85,7 @@ struct raise_through_finally final : snakehead::Generator<snakehead::Int, snakeh
     static const snakehead::Descriptor descriptor;
     static constexpr bool handles_exc = true;
     static constexpr bool holds_exc = true;
+    void close_dropped() override { snakehead::close_generator(this); }
     int tstate_1 = 0;
     snakehead::BaseException* hexc_1 = nullptr;
     snakehead::BaseException* held_1 = nullptr;
@@ -119,6 +121,7 @@ struct nested final : snakehead::Generator<snakehead::Int, snakehead::NoneType, 
     static const snakehead::Descriptor descriptor;
     static constexpr bool handles_exc = true;
     static constexpr bool holds_exc = true;
+    void close_dropped() override { snakehead::close_generator(this); }
     snakehead::list<snakehead::Int> xs;
     int tstate_1 = 0;
     snakehead::BaseException* hexc_1 = nullptr;
@@ -199,6 +202,7 @@ struct with_error final : snakehead::Generator<snakehead::Int, snakehead::NoneTy
     static const snakehead::Descriptor descriptor;
     static constexpr bool handles_exc = false;
     static constexpr bool holds_exc = true;
+    void close_dropped() override { snakehead::close_generator(this); }
     snakehead::list<snakehead::Int> xs;
     Scope* scope_1 = nullptr;
     Scope* with_1 = nullptr;
@@ -232,6 +236,7 @@ struct leaf final : snakehead::Generator<snakehead::Int, snakehead::NoneType, sn
     static const snakehead::Descriptor descriptor;
     static constexpr bool handles_exc = true;
     static constexpr bool holds_exc = true;
+    void close_dropped() override { snakehead::close_generator(this); }
     int tstate_1 = 0;
     snakehead::BaseException* hexc_1 = nullptr;
     snakehead::BaseException* held_1 = nullptr;
@@ -267,6 +272,7 @@ struct looping final : snakehead::Generator<snakehead::Int, snakehead::NoneType,
     static const snakehead::Descriptor descriptor;
     static constexpr bool handles_exc = true;
     static constexpr bool holds_exc = true;
+    void close_dropped() override { snakehead::close_generator(this); }
     snakehead::list<snakehead::Int> xs;
     snakehead::Int v;
     int tstate_1 = 0;
@@ -329,6 +335,7 @@ struct delegating_finally final : snakehead::Generator<snakehead::Int, snakehead
     static const snakehead::Descriptor descriptor;
     static constexpr bool handles_exc = true;
     static constexpr bool holds_exc = true;
+    void close_dropped() override { snakehead::close_generator(this); }
     snakehead::list<snakehead::Int> xs;
     snakehead::Int r;
     int tstate_1 = 0;

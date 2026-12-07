@@ -16,4 +16,4 @@ def _merge_before[T](values: list[T], orders: list[int], a: int, b: int, reverse
 def _merge_siftdown[T](h: list[int], startpos: int, pos: int, values: list[T], orders: list[int], reverse: bool) -> None: may raise IndexError; realtime
 def _merge_siftup[T](h: list[int], pos: int, values: list[T], orders: list[int], reverse: bool) -> None: may raise IndexError; realtime
 def _take[T](it: Iterator[T]) -> list[T]: may raise IndexError, OverflowError, KeyError, ValueError, RecursionError; not realtime
-cpp-interface 32f822f83c28456e0e10107a14257f58
+cpp-interface de26553e226ff909a57e730614da54d5

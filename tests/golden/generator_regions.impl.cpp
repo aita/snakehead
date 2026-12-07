@@ -269,7 +269,8 @@ void nested::trace_fields(snakehead::Tracer& t) const
 }
 
 const snakehead::GcType nested::gc_type{sizeof(nested), &snakehead::trace_object<nested>, nullptr,
-                                        true, 0, &nested::descriptor};
+                                        true, 0, &nested::descriptor, nullptr, false, nullptr,
+                                        &snakehead::keep_suspended<nested>};
 const snakehead::Descriptor nested::descriptor{"nested", nullptr, &nested::gc_type, nullptr, 0,
                                                snakehead::Kind::Class, 0,
                                                snakehead::object_offset_of<nested>};
@@ -466,7 +467,8 @@ void nested_except::trace_fields(snakehead::Tracer& t) const
 
 const snakehead::GcType nested_except::gc_type{sizeof(nested_except),
                                                &snakehead::trace_object<nested_except>, nullptr,
-                                               true, 0, &nested_except::descriptor};
+                                               true, 0, &nested_except::descriptor, nullptr, false,
+                                               nullptr, &snakehead::keep_suspended<nested_except>};
 const snakehead::Descriptor nested_except::descriptor{"nested_except", nullptr,
                                                       &nested_except::gc_type, nullptr, 0,
                                                       snakehead::Kind::Class, 0,
@@ -635,7 +637,8 @@ void scoped::trace_fields(snakehead::Tracer& t) const
 }
 
 const snakehead::GcType scoped::gc_type{sizeof(scoped), &snakehead::trace_object<scoped>, nullptr,
-                                        true, 0, &scoped::descriptor};
+                                        true, 0, &scoped::descriptor, nullptr, false, nullptr,
+                                        &snakehead::keep_suspended<scoped>};
 const snakehead::Descriptor scoped::descriptor{"scoped", nullptr, &scoped::gc_type, nullptr, 0,
                                                snakehead::Kind::Class, 0,
                                                snakehead::object_offset_of<scoped>};
@@ -816,7 +819,8 @@ void in_clauses::trace_fields(snakehead::Tracer& t) const
 
 const snakehead::GcType in_clauses::gc_type{sizeof(in_clauses),
                                             &snakehead::trace_object<in_clauses>, nullptr, true, 0,
-                                            &in_clauses::descriptor};
+                                            &in_clauses::descriptor, nullptr, false, nullptr,
+                                            &snakehead::keep_suspended<in_clauses>};
 const snakehead::Descriptor in_clauses::descriptor{"in_clauses", nullptr, &in_clauses::gc_type,
                                                    nullptr, 0, snakehead::Kind::Class, 0,
                                                    snakehead::object_offset_of<in_clauses>};
@@ -939,7 +943,9 @@ void raising_finally::trace_fields(snakehead::Tracer& t) const
 
 const snakehead::GcType raising_finally::gc_type{sizeof(raising_finally),
                                                  &snakehead::trace_object<raising_finally>, nullptr,
-                                                 true, 0, &raising_finally::descriptor};
+                                                 true, 0, &raising_finally::descriptor, nullptr,
+                                                 false, nullptr,
+                                                 &snakehead::keep_suspended<raising_finally>};
 const snakehead::Descriptor raising_finally::descriptor{"raising_finally", nullptr,
                                                         &raising_finally::gc_type, nullptr, 0,
                                                         snakehead::Kind::Class, 0,
@@ -1051,7 +1057,8 @@ void broad::trace_fields(snakehead::Tracer& t) const
 }
 
 const snakehead::GcType broad::gc_type{sizeof(broad), &snakehead::trace_object<broad>, nullptr,
-                                       true, 0, &broad::descriptor};
+                                       true, 0, &broad::descriptor, nullptr, false, nullptr,
+                                       &snakehead::keep_suspended<broad>};
 const snakehead::Descriptor broad::descriptor{"broad", nullptr, &broad::gc_type, nullptr, 0,
                                               snakehead::Kind::Class, 0,
                                               snakehead::object_offset_of<broad>};
@@ -1201,7 +1208,8 @@ void jumps::trace_fields(snakehead::Tracer& t) const
 }
 
 const snakehead::GcType jumps::gc_type{sizeof(jumps), &snakehead::trace_object<jumps>, nullptr,
-                                       true, 0, &jumps::descriptor};
+                                       true, 0, &jumps::descriptor, nullptr, false, nullptr,
+                                       &snakehead::keep_suspended<jumps>};
 const snakehead::Descriptor jumps::descriptor{"jumps", nullptr, &jumps::gc_type, nullptr, 0,
                                               snakehead::Kind::Class, 0,
                                               snakehead::object_offset_of<jumps>};
@@ -1486,7 +1494,8 @@ void with_jumps::trace_fields(snakehead::Tracer& t) const
 
 const snakehead::GcType with_jumps::gc_type{sizeof(with_jumps),
                                             &snakehead::trace_object<with_jumps>, nullptr, true, 0,
-                                            &with_jumps::descriptor};
+                                            &with_jumps::descriptor, nullptr, false, nullptr,
+                                            &snakehead::keep_suspended<with_jumps>};
 const snakehead::Descriptor with_jumps::descriptor{"with_jumps", nullptr, &with_jumps::gc_type,
                                                    nullptr, 0, snakehead::Kind::Class, 0,
                                                    snakehead::object_offset_of<with_jumps>};
@@ -1608,7 +1617,8 @@ void inner::trace_fields(snakehead::Tracer& t) const
 }
 
 const snakehead::GcType inner::gc_type{sizeof(inner), &snakehead::trace_object<inner>, nullptr,
-                                       true, 0, &inner::descriptor};
+                                       true, 0, &inner::descriptor, nullptr, false, nullptr,
+                                       &snakehead::keep_suspended<inner>};
 const snakehead::Descriptor inner::descriptor{"inner", nullptr, &inner::gc_type, nullptr, 0,
                                               snakehead::Kind::Class, 0,
                                               snakehead::object_offset_of<inner>};
@@ -1791,7 +1801,8 @@ void outer::trace_fields(snakehead::Tracer& t) const
 }
 
 const snakehead::GcType outer::gc_type{sizeof(outer), &snakehead::trace_object<outer>, nullptr,
-                                       true, 0, &outer::descriptor};
+                                       true, 0, &outer::descriptor, nullptr, false, nullptr,
+                                       &snakehead::keep_suspended<outer>};
 const snakehead::Descriptor outer::descriptor{"outer", nullptr, &outer::gc_type, nullptr, 0,
                                               snakehead::Kind::Class, 0,
                                               snakehead::object_offset_of<outer>};
@@ -2006,7 +2017,8 @@ void deep::trace_fields(snakehead::Tracer& t) const
 }
 
 const snakehead::GcType deep::gc_type{sizeof(deep), &snakehead::trace_object<deep>, nullptr, true,
-                                      0, &deep::descriptor};
+                                      0, &deep::descriptor, nullptr, false, nullptr,
+                                      &snakehead::keep_suspended<deep>};
 const snakehead::Descriptor deep::descriptor{"deep", nullptr, &deep::gc_type, nullptr, 0,
                                              snakehead::Kind::Class, 0,
                                              snakehead::object_offset_of<deep>};

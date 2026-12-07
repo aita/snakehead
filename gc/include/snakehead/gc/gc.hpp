@@ -133,6 +133,12 @@ using RootTracerFn = void (*)(Tracer &, void *) noexcept;
  * elements, such as the array's own block), so each call moves on. */
 using TraceRangeFn = std::size_t (*)(Object *, Tracer &, std::size_t from, std::uint64_t max_marks) noexcept;
 inline constexpr std::size_t trace_done = ~std::size_t{0};
+/* A type's keep test (Type::keep): whether an object of it that a mark did not
+ * reach is to be handed over to its user (take_kept()) instead of freed, its
+ * user having work to do on it first (a generator suspended where a cleanup
+ * waits, which its user closes). It runs inside the mark's uncut finish: it
+ * only reads the object. */
+using KeepFn = bool (*)(const Object *) noexcept;
 
 /* What the collector knows of a type: one per type, never freed while an object
  * of it lives. Whoever defines the type (the engine core, or a binding for its
@@ -168,6 +174,11 @@ struct Type {
      * and knows the class only by the declaration above, so this library still
      * depends on nothing but the standard library. */
     const ::snakehead::Class *cls = nullptr;
+    /* null: an unreached object of it is freed. Otherwise read for its objects
+     * recorded for rescans (a type with `rescan` set; for another it is never
+     * called): an unreached one it answers true for is kept, with what it
+     * reaches, and handed over (take_kept()). */
+    KeepFn keep = nullptr;
 };
 
 /* The heap's layout. */
@@ -695,6 +706,33 @@ inline bool in_finalizer() noexcept { return detail::current->state.in_finalizer
 /* A whole collection at once (a mark under way is finished first). */
 [[nodiscard]] Status collect() noexcept;
 
+/* -- objects kept for their user (Type::keep) ----------------------------------
+ *
+ * At a mark's finish, after what the roots reach is marked, the objects recorded
+ * for rescans that the mark did not reach and whose type's keep() answers true
+ * are taken in the order they were recorded: each one no earlier one reaches
+ * is handed over, and marked with what it reaches, so it and they outlive the
+ * sweep (one an earlier one reaches waits: if it is still unreached at a later
+ * mark, after its holder's user let go of it, it is handed over then). An
+ * object handed over is a root until it is taken. What its user does with it
+ * (Snakehead's runtime closes a generator, running script code) is the user's
+ * to do outside the collector, at an idle point it chooses; an object that
+ * stays unreached after that, and whose keep() then answers false, is freed by
+ * a later mark. The test and the marking are part of the mark's uncut finish,
+ * so the pause grows by what the unreached kept objects reach. */
+
+/* The last object handed over that waits (the heap no longer holds it), or
+ * null when none waits: one collection's in the reverse of the order they were
+ * recorded in. */
+Object *take_kept() noexcept;
+/* How many objects handed over wait. */
+std::size_t kept_count() noexcept;
+/* The first object recorded for rescans, from position `cursor` on, whose
+ * type's keep() answers true, reached or not (cursor moved past it), or null.
+ * Objects recorded meanwhile come after the ones before them: a caller that
+ * runs code between two calls (which may record more) sees those too. */
+Object *next_keeper(std::size_t &cursor) noexcept;
+
 /* -- adopting a heap (execution model v5, V5-6) --------------------------------
  *
  * A job runs on a heap of its own and delivers its result to the main heap,
@@ -754,7 +792,8 @@ inline std::uint64_t allocated_bytes() noexcept { return detail::current->state.
  *
  * - the start of a mark: the root scan (decision 15 (c));
  * - the finish of a mark: the roots and the rescanned objects traced again,
- *   what they reach drained, the finalizers of the unreached run;
+ *   what they reach drained, the unreached objects their type keeps handed
+ *   over with what they reach (Type::keep), the finalizers of the unreached run;
  * - the sweep's start: now only its cursors set (the large objects are freed
  *   in the slices);
  * - the trace of one object whose type has no trace_range: a slice ends only

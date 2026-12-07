@@ -195,7 +195,9 @@ void index_through_finally::trace_fields(snakehead::Tracer& t) const
 const snakehead::GcType index_through_finally::gc_type{sizeof(index_through_finally),
                                                        &snakehead::trace_object<index_through_finally>,
                                                        nullptr, true, 0,
-                                                       &index_through_finally::descriptor};
+                                                       &index_through_finally::descriptor, nullptr,
+                                                       false, nullptr,
+                                                       &snakehead::keep_suspended<index_through_finally>};
 const snakehead::Descriptor index_through_finally::descriptor{"index_through_finally", nullptr,
                                                               &index_through_finally::gc_type,
                                                               nullptr, 0, snakehead::Kind::Class, 0,
@@ -317,7 +319,9 @@ void raise_through_finally::trace_fields(snakehead::Tracer& t) const
 const snakehead::GcType raise_through_finally::gc_type{sizeof(raise_through_finally),
                                                        &snakehead::trace_object<raise_through_finally>,
                                                        nullptr, true, 0,
-                                                       &raise_through_finally::descriptor};
+                                                       &raise_through_finally::descriptor, nullptr,
+                                                       false, nullptr,
+                                                       &snakehead::keep_suspended<raise_through_finally>};
 const snakehead::Descriptor raise_through_finally::descriptor{"raise_through_finally", nullptr,
                                                               &raise_through_finally::gc_type,
                                                               nullptr, 0, snakehead::Kind::Class, 0,
@@ -486,7 +490,8 @@ void nested::trace_fields(snakehead::Tracer& t) const
 }
 
 const snakehead::GcType nested::gc_type{sizeof(nested), &snakehead::trace_object<nested>, nullptr,
-                                        true, 0, &nested::descriptor};
+                                        true, 0, &nested::descriptor, nullptr, false, nullptr,
+                                        &snakehead::keep_suspended<nested>};
 const snakehead::Descriptor nested::descriptor{"nested", nullptr, &nested::gc_type, nullptr, 0,
                                                snakehead::Kind::Class, 0,
                                                snakehead::object_offset_of<nested>};
@@ -710,7 +715,8 @@ void with_error::trace_fields(snakehead::Tracer& t) const
 
 const snakehead::GcType with_error::gc_type{sizeof(with_error),
                                             &snakehead::trace_object<with_error>, nullptr, true, 0,
-                                            &with_error::descriptor};
+                                            &with_error::descriptor, nullptr, false, nullptr,
+                                            &snakehead::keep_suspended<with_error>};
 const snakehead::Descriptor with_error::descriptor{"with_error", nullptr, &with_error::gc_type,
                                                    nullptr, 0, snakehead::Kind::Class, 0,
                                                    snakehead::object_offset_of<with_error>};
@@ -822,7 +828,8 @@ void leaf::trace_fields(snakehead::Tracer& t) const
 }
 
 const snakehead::GcType leaf::gc_type{sizeof(leaf), &snakehead::trace_object<leaf>, nullptr, true,
-                                      0, &leaf::descriptor};
+                                      0, &leaf::descriptor, nullptr, false, nullptr,
+                                      &snakehead::keep_suspended<leaf>};
 const snakehead::Descriptor leaf::descriptor{"leaf", nullptr, &leaf::gc_type, nullptr, 0,
                                              snakehead::Kind::Class, 0,
                                              snakehead::object_offset_of<leaf>};
@@ -961,7 +968,8 @@ void looping::trace_fields(snakehead::Tracer& t) const
 }
 
 const snakehead::GcType looping::gc_type{sizeof(looping), &snakehead::trace_object<looping>,
-                                         nullptr, true, 0, &looping::descriptor};
+                                         nullptr, true, 0, &looping::descriptor, nullptr, false,
+                                         nullptr, &snakehead::keep_suspended<looping>};
 const snakehead::Descriptor looping::descriptor{"looping", nullptr, &looping::gc_type, nullptr, 0,
                                                 snakehead::Kind::Class, 0,
                                                 snakehead::object_offset_of<looping>};
@@ -1159,7 +1167,9 @@ void delegating_finally::trace_fields(snakehead::Tracer& t) const
 const snakehead::GcType delegating_finally::gc_type{sizeof(delegating_finally),
                                                     &snakehead::trace_object<delegating_finally>,
                                                     nullptr, true, 0,
-                                                    &delegating_finally::descriptor};
+                                                    &delegating_finally::descriptor, nullptr, false,
+                                                    nullptr,
+                                                    &snakehead::keep_suspended<delegating_finally>};
 const snakehead::Descriptor delegating_finally::descriptor{"delegating_finally", nullptr,
                                                            &delegating_finally::gc_type, nullptr, 0,
                                                            snakehead::Kind::Class, 0,

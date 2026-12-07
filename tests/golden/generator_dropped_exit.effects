@@ -1,0 +1,5 @@
+Scope.__enter__: realtime
+Scope.__exit__: realtime
+scoped: not realtime: line 21 is a generator, whose call allocates its frame
+catching: may raise BaseException; not realtime: line 26 is a generator, whose call allocates its frame
+main: may raise BaseException, StopIteration, ValueError, SystemExit; not realtime: line 35 creates a generator, which allocates its frame

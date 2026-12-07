@@ -13,6 +13,10 @@ SNAKEHEAD_EXPORT namespace snakehead {
 // -1 (builtins.hpp).
 struct IteratorBase : Object {
     int state = 0;
+    // Closes it as a dropped generator: handed over by the collector, or at the program's end
+    // (SPEC.md 5.2 A8; close_dropped_generators, close_suspended_generators). A generator that
+    // closes overrides it with close_generator (and its gc_type's keep is keep_suspended).
+    virtual inline void close_dropped() {}
 };
 
 inline constexpr int running_state = -2;
@@ -357,6 +361,15 @@ void close_generator(Iterator<Y>* g)
     else if (raised() && !raised_is<GeneratorExit>())
         detail::close_ignored(descriptor_of(g)->name, ctx().raised);
     ctx().raised = pending;
+}
+
+// The collector's keep test of a generator that closes (its gc_type's keep): one suspended (not
+// before its start, finished or running) is handed over when unreached, and closed then
+// (SPEC.md 5.2 A8), not freed.
+template <class G>
+bool keep_suspended(const snakehead::gc::Object* o) noexcept
+{
+    return static_cast<const G*>(o)->state > 0;
 }
 
 // -- generators as values (g.close(), next(g), g.send(v), g.throw(e)) ---------------------

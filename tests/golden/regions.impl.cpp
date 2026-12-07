@@ -12,6 +12,9 @@
 // churn() makes garbage. Some objects are held only by a region's fields: the manager of a `with`
 // block (`with_k`), an exception held while a finally with a yield runs (`held_k`), and a closing
 // inner generator a loop is iterating (with its own locals). They must survive every collection.
+// Two more are dropped while suspended (dropped(), nest()): the collector keeps them, with what
+// they hold, and they are closed after the collection, the second while the lazy sweep is under
+// way; the payloads their finally clauses save must stay intact.
 module;
 
 #include <cstdint>
@@ -23,24 +26,24 @@ import snakehead;
 
 namespace regions {
 
-// L15: def __init__(self, seed: int) -> None:
+// L18: def __init__(self, seed: int) -> None:
 void Payload::init_(snakehead::Int seed)
 {
-    static constexpr snakehead::Function fn_{"__init__", "regions.py", 15};
+    static constexpr snakehead::Function fn_{"__init__", "regions.py", 18};
     SNK_FRAME(void);
     SNK_ENTER();
-    snakehead::list<snakehead::Int> __snk_comp_16_22;
-    for (std::int64_t __snk_v_k_16_22 = 0; __snk_v_k_16_22 < 6; __snk_v_k_16_22++) {
-        __snk_comp_16_22.append(seed * snakehead::Int(__snk_v_k_16_22) + 1);
+    snakehead::list<snakehead::Int> __snk_comp_19_22;
+    for (std::int64_t __snk_v_k_19_22 = 0; __snk_v_k_19_22 < 6; __snk_v_k_19_22++) {
+        __snk_comp_19_22.append(seed * snakehead::Int(__snk_v_k_19_22) + 1);
     }
-    values = snakehead::shaded(__snk_comp_16_22);
+    values = snakehead::shaded(__snk_comp_19_22);
     name = snakehead::shaded(snakehead::format("payload", seed));
 }
 
-// L19: def total(self) -> int:
+// L22: def total(self) -> int:
 snakehead::Int Payload::total()
 {
-    static constexpr snakehead::Function fn_{"total", "regions.py", 19};
+    static constexpr snakehead::Function fn_{"total", "regions.py", 22};
     SNK_FRAME(snakehead::Int);
     SNK_ENTER();
     return snakehead::list_sum(values);
@@ -59,10 +62,10 @@ const snakehead::Descriptor Payload::descriptor{"Payload", nullptr, &Payload::gc
                                                 snakehead::Kind::Class, 0,
                                                 snakehead::object_offset_of<Payload>};
 
-// L24: def __init__(self, payload: Payload) -> None:
+// L27: def __init__(self, payload: Payload) -> None:
 void Boom::init_(Payload* payload)
 {
-    static constexpr snakehead::Function fn_{"__init__", "regions.py", 24};
+    static constexpr snakehead::Function fn_{"__init__", "regions.py", 27};
     SNK_FRAME(void);
     SNK_ENTER();
     snakehead::set_exception_args(this);
@@ -84,38 +87,38 @@ const snakehead::Descriptor Boom::descriptor{"Boom", &snakehead::Exception::desc
                                              snakehead::ancestors<snakehead::BaseException,
                                              snakehead::Exception>};
 
-// L30: def __init__(self, payload: Payload) -> None:
+// L33: def __init__(self, payload: Payload) -> None:
 void Scope::init_(Payload* payload)
 {
-    static constexpr snakehead::Function fn_{"__init__", "regions.py", 30};
+    static constexpr snakehead::Function fn_{"__init__", "regions.py", 33};
     SNK_FRAME(void);
     SNK_ENTER();
     this->payload = payload;
 }
 
-// L33: def __enter__(self) -> None:
+// L36: def __enter__(self) -> None:
 void Scope::enter_()
 {
-    static constexpr snakehead::Function fn_{"__enter__", "regions.py", 33};
+    static constexpr snakehead::Function fn_{"__enter__", "regions.py", 36};
     SNK_FRAME(void);
     SNK_ENTER();
     snakehead::print("enter", payload->name);
 }
 
-// L36: def __exit__(self, exc_type: type[BaseException] | None, exc: BaseException | None, tb: TracebackType | None) -> bool:
+// L39: def __exit__(self, exc_type: type[BaseException] | None, exc: BaseException | None, tb: TracebackType | None) -> bool:
 bool Scope::exit_(snakehead::BaseException*)
 {
-    static constexpr snakehead::Function fn_{"__exit__", "regions.py", 36};
+    static constexpr snakehead::Function fn_{"__exit__", "regions.py", 39};
     SNK_FRAME(bool);
     SNK_ENTER();
-    // L38: print("exit", self.payload.name, self.payload.total())
+    // L41: print("exit", self.payload.name, self.payload.total())
     snakehead::str tmp_1 = payload->name;
     snakehead::Int total_1 = payload->total();
-    SNK_CHECK(38);
+    SNK_CHECK(41);
     snakehead::print("exit", tmp_1, total_1);
-    // L39: return self.payload.total() < 0   # never swallows
+    // L42: return self.payload.total() < 0   # never swallows
     snakehead::Int total_2 = payload->total();
-    SNK_CHECK(39);
+    SNK_CHECK(42);
     return total_2 < 0;
 }
 
@@ -131,14 +134,35 @@ const snakehead::Descriptor Scope::descriptor{"Scope", nullptr, &Scope::gc_type,
                                               snakehead::Kind::Class, 0,
                                               snakehead::object_offset_of<Scope>};
 
+// L92: def __init__(self) -> None:
+void Saved::init_()
+{
+    static constexpr snakehead::Function fn_{"__init__", "regions.py", 92};
+    SNK_FRAME(void);
+    SNK_ENTER();
+    payloads = snakehead::shaded(snakehead::list<Payload*>());
+}
+
+void Saved::trace_fields(snakehead::Tracer& t) const
+{
+    snakehead::trace(t, this->payloads);
+}
+
+const snakehead::GcType Saved::gc_type{sizeof(Saved), &snakehead::trace_object<Saved>, nullptr,
+                                       false, 0, &Saved::descriptor};
+const snakehead::Descriptor Saved::descriptor{"Saved", nullptr, &Saved::gc_type, "__main__",
+                                              snakehead::type_id("__main__", "Saved"),
+                                              snakehead::Kind::Class, 0,
+                                              snakehead::object_offset_of<Saved>};
+
 held::held(snakehead::Int seed) : seed(seed) {}
 
-// L45: try (except): the body, to its next yield (false when it ends)
+// L48: try (except): the body, to its next yield (false when it ends)
 bool held::body_1(snakehead::Int& out)
 {
     switch (tstate_1) {
     case 0:
-        // L46: try:
+        // L49: try:
     case 1:;
         if (snakehead::region_step(this, tstate_2, hexc_2, [&] { return body_2(out); },
                                    [&] { finally_2(); })) {
@@ -148,7 +172,7 @@ bool held::body_1(snakehead::Int& out)
         held_2 = snakehead::take_raised();
         snakehead::generator_handle(this, held_2, fprev_2);
         // finally:
-        // L49: yield 1
+        // L52: yield 1
         out = 1;
         tstate_1 = 2;
         return true;
@@ -157,7 +181,7 @@ bool held::body_1(snakehead::Int& out)
             tstate_1 = 0;
             return false;
         }
-        // L50: yield 2
+        // L53: yield 2
         out = 2;
         tstate_1 = 3;
         return true;
@@ -176,12 +200,12 @@ bool held::body_1(snakehead::Int& out)
     return false;
 }
 
-// L46: try (finally): the body, to its next yield (false when it ends)
+// L49: try (finally): the body, to its next yield (false when it ends)
 bool held::body_2(snakehead::Int& out)
 {
     switch (tstate_2) {
     case 0:
-        // L47: raise Boom(Payload(seed))
+        // L50: raise Boom(Payload(seed))
         payload_1 = snakehead::init(snakehead::make<Payload>(), seed);
         if (snakehead::raised()) {
             tstate_2 = 0;
@@ -200,12 +224,12 @@ bool held::body_2(snakehead::Int& out)
     return false;
 }
 
-// L46: finally: (when an error that stays a fault unwinds the try, without suspending at its yields)
+// L49: finally: (when an error that stays a fault unwinds the try, without suspending at its yields)
 void held::finally_2()
 {
-    // L49: yield 1
+    // L52: yield 1
     // (a fault is unwinding: not suspended here)
-    // L50: yield 2
+    // L53: yield 2
     // (a fault is unwinding: not suspended here)
 }
 
@@ -218,17 +242,17 @@ bool held::__snk_step(snakehead::Int& out)
     case snakehead::running_state:
         return snakehead::detail::already_running();
     case 0:
-        // L45: try:
+        // L48: try:
     case 1:;
         if (snakehead::region_step(this, tstate_1, hexc_1, [&] { return body_1(out); }, [] {})) {
             state = 1;
             return true;
         }
         if (snakehead::raised_is<Boom>()) {
-            // L51: except Boom as e:
+            // L54: except Boom as e:
             e = snakehead::take_raised<Boom>();
             snakehead::generator_handle(this, e, hprev_1);
-            // L52: print("caught", e.payload.name, e.payload.total())
+            // L55: print("caught", e.payload.name, e.payload.total())
             tmp_1 = e->payload->name;
             total_1 = e->payload->total();
             if (snakehead::raised()) {
@@ -241,7 +265,7 @@ bool held::__snk_step(snakehead::Int& out)
             state = -1;
             return snakehead::raised_out(this);
         }
-        // L53: yield 3
+        // L56: yield 3
         out = 3;
         state = 2;
         return true;
@@ -308,20 +332,21 @@ void held::trace_fields(snakehead::Tracer& t) const
 }
 
 const snakehead::GcType held::gc_type{sizeof(held), &snakehead::trace_object<held>, nullptr, true,
-                                      0, &held::descriptor};
+                                      0, &held::descriptor, nullptr, false, nullptr,
+                                      &snakehead::keep_suspended<held>};
 const snakehead::Descriptor held::descriptor{"held", nullptr, &held::gc_type, nullptr, 0,
                                              snakehead::Kind::Class, 0,
                                              snakehead::object_offset_of<held>};
 
 scoped::scoped(snakehead::Int seed) : seed(seed) {}
 
-// L58: with: the body, to its next yield (false when it ends)
+// L61: with: the body, to its next yield (false when it ends)
 bool scoped::body_1(snakehead::Int& out)
 {
     switch (tstate_1) {
     case 0:
         for (k = 0; k < 3; k++) {
-            // L60: yield seed + k
+            // L63: yield seed + k
             out = seed + k;
             tstate_1 = 1;
             return true;
@@ -345,7 +370,7 @@ bool scoped::__snk_step(snakehead::Int& out)
     case snakehead::running_state:
         return snakehead::detail::already_running();
     case 0:
-        // L58: with Scope(Payload(seed)):
+        // L61: with Scope(Payload(seed)):
         payload_1 = snakehead::init(snakehead::make<Payload>(), seed);
         if (snakehead::raised()) {
             state = -1;
@@ -372,7 +397,7 @@ bool scoped::__snk_step(snakehead::Int& out)
             state = -1;
             return snakehead::raised_out(this);
         }
-        // L61: yield -1
+        // L64: yield -1
         out = -1;
         state = 2;
         return true;
@@ -429,14 +454,15 @@ void scoped::trace_fields(snakehead::Tracer& t) const
 }
 
 const snakehead::GcType scoped::gc_type{sizeof(scoped), &snakehead::trace_object<scoped>, nullptr,
-                                        true, 0, &scoped::descriptor};
+                                        true, 0, &scoped::descriptor, nullptr, false, nullptr,
+                                        &snakehead::keep_suspended<scoped>};
 const snakehead::Descriptor scoped::descriptor{"scoped", nullptr, &scoped::gc_type, nullptr, 0,
                                                snakehead::Kind::Class, 0,
                                                snakehead::object_offset_of<scoped>};
 
 inner::inner(snakehead::Int seed) : seed(seed) {}
 
-// L66: try (finally): the body, to its next yield (false when it ends)
+// L69: try (finally): the body, to its next yield (false when it ends)
 bool inner::body_1(snakehead::Int& out)
 {
     switch (tstate_1) {
@@ -446,7 +472,7 @@ bool inner::body_1(snakehead::Int& out)
         while (v_it_1 != v_seq_1.end()) {
             v = *v_it_1;
             ++v_it_1;
-            // L68: yield v
+            // L71: yield v
             out = v;
             tstate_1 = 1;
             return true;
@@ -461,10 +487,10 @@ bool inner::body_1(snakehead::Int& out)
     return false;
 }
 
-// L66: finally: (when an error that stays a fault unwinds the try)
+// L69: finally: (when an error that stays a fault unwinds the try)
 void inner::finally_1()
 {
-    // L70: print("inner finally", p.name, p.total())
+    // L73: print("inner finally", p.name, p.total())
     snakehead::str tmp_1 = p->name;
     snakehead::Int total_1 = p->total();
     if (snakehead::raised())
@@ -486,7 +512,7 @@ bool inner::__snk_step(snakehead::Int& out)
             state = -1;
             return snakehead::raised_out(this);
         }
-        // L66: try:
+        // L69: try:
     case 1:;
         if (snakehead::region_step(this, tstate_1, hexc_1, [&] { return body_1(out); },
                                    [&] { finally_1(); })) {
@@ -553,19 +579,20 @@ void inner::trace_fields(snakehead::Tracer& t) const
 }
 
 const snakehead::GcType inner::gc_type{sizeof(inner), &snakehead::trace_object<inner>, nullptr,
-                                       true, 0, &inner::descriptor};
+                                       true, 0, &inner::descriptor, nullptr, false, nullptr,
+                                       &snakehead::keep_suspended<inner>};
 const snakehead::Descriptor inner::descriptor{"inner", nullptr, &inner::gc_type, nullptr, 0,
                                               snakehead::Kind::Class, 0,
                                               snakehead::object_offset_of<inner>};
 
 outer::outer(snakehead::Int seed) : seed(seed) {}
 
-// L76: try (finally): the body, to its next yield (false when it ends)
+// L79: try (finally): the body, to its next yield (false when it ends)
 bool outer::body_1(snakehead::Int& out)
 {
     switch (tstate_1) {
     case 0:
-        // L77: for v in inner(seed):
+        // L80: for v in inner(seed):
         inner_1 = snakehead::make<::regions::inner>(seed);
     case 1:;
         if (snakehead::region_step(this, tstate_2, hexc_2, [&] { return body_2(out); },
@@ -583,13 +610,13 @@ bool outer::body_1(snakehead::Int& out)
     return false;
 }
 
-// L76: finally: (when an error that stays a fault unwinds the try)
+// L79: finally: (when an error that stays a fault unwinds the try)
 void outer::finally_1()
 {
     snakehead::print("outer finally");
 }
 
-// L77: for: the body, to its next yield (false when it ends)
+// L80: for: the body, to its next yield (false when it ends)
 bool outer::body_2(snakehead::Int& out)
 {
     switch (tstate_2) {
@@ -598,7 +625,7 @@ bool outer::body_2(snakehead::Int& out)
             if (v > 3 * seed + 1) {
                 break;
             }
-            // L80: yield v * 10
+            // L83: yield v * 10
             out = v * 10;
             tstate_2 = 1;
             return true;
@@ -626,7 +653,7 @@ bool outer::__snk_step(snakehead::Int& out)
     case snakehead::running_state:
         return snakehead::detail::already_running();
     case 0:
-        // L76: try:
+        // L79: try:
     case 1:;
         if (snakehead::region_step(this, tstate_1, hexc_1, [&] { return body_1(out); },
                                    [&] { finally_1(); })) {
@@ -641,7 +668,7 @@ bool outer::__snk_step(snakehead::Int& out)
             state = -1;
             return snakehead::raised_out(this);
         }
-        // L83: yield 0
+        // L86: yield 0
         out = 0;
         state = 2;
         return true;
@@ -703,16 +730,431 @@ void outer::trace_fields(snakehead::Tracer& t) const
 }
 
 const snakehead::GcType outer::gc_type{sizeof(outer), &snakehead::trace_object<outer>, nullptr,
-                                       true, 0, &outer::descriptor};
+                                       true, 0, &outer::descriptor, nullptr, false, nullptr,
+                                       &snakehead::keep_suspended<outer>};
 const snakehead::Descriptor outer::descriptor{"outer", nullptr, &outer::gc_type, nullptr, 0,
                                               snakehead::Kind::Class, 0,
                                               snakehead::object_offset_of<outer>};
 
-// L86: def churn(r: int) -> int:
+dropped::dropped(snakehead::Int seed, Saved* sink) : seed(seed), sink(sink) {}
+
+// L105: try (finally): the body, to its next yield (false when it ends)
+bool dropped::body_1(snakehead::Int& out)
+{
+    switch (tstate_1) {
+    case 0:
+        // L106: with Scope(p):
+        scope_1 = snakehead::init(snakehead::make<Scope>(), p);
+        if (snakehead::raised()) {
+            tstate_1 = 0;
+            return false;
+        }
+        with_2 = scope_1;
+        with_2->enter_();
+        if (snakehead::raised()) {
+            tstate_1 = 0;
+            return false;
+        }
+    case 1:;
+        if (snakehead::region_step(this, tstate_2, hexc_2, [&] { return body_2(out); },
+                                   [&] { with_2->exit_(nullptr); })) {
+            tstate_1 = 1;
+            return true;
+        }
+        if (snakehead::exit_with(with_2)) {
+            tstate_1 = 0;
+            return false;
+        }
+    }
+    tstate_1 = 0;
+    return false;
+}
+
+// L105: finally: (when an error that stays a fault unwinds the try)
+void dropped::finally_1()
+{
+    sink->payloads.append(p);
+    snakehead::print("dropped finally", p->name, snakehead::len(sink->payloads));
+}
+
+// L106: with: the body, to its next yield (false when it ends)
+bool dropped::body_2(snakehead::Int& out)
+{
+    switch (tstate_2) {
+    case 0:
+        for (k = 0; k < 100; k++) {
+            // L108: yield seed + k
+            out = seed + k;
+            tstate_2 = 1;
+            return true;
+        case 1:;
+            if (snakehead::raised()) {
+                tstate_2 = 0;
+                return false;
+            }
+        }
+    }
+    tstate_2 = 0;
+    return false;
+}
+
+// The machine: runs to the next yield (true) or to the end (false).
+bool dropped::__snk_step(snakehead::Int& out)
+{
+    const int __snk_resume = state;
+    state = snakehead::running_state;
+    switch (__snk_resume) {
+    case snakehead::running_state:
+        return snakehead::detail::already_running();
+    case 0:
+        p = snakehead::init(snakehead::make<Payload>(), seed);
+        if (snakehead::raised()) {
+            state = -1;
+            return snakehead::raised_out(this);
+        }
+        // L105: try:
+    case 1:;
+        if (snakehead::region_step(this, tstate_1, hexc_1, [&] { return body_1(out); },
+                                   [&] { finally_1(); })) {
+            state = 1;
+            return true;
+        }
+        held_1 = snakehead::take_raised();
+        snakehead::generator_handle(this, held_1, fprev_1);
+        finally_1();
+        snakehead::generator_unhandle(this, fprev_1);
+        if (snakehead::after_finally(held_1)) {
+            state = -1;
+            return snakehead::raised_out(this);
+        }
+    }
+    state = -1;
+    return false;
+}
+
+// next() without the running link: for a loop over the generator call, which nothing else holds.
+SNK_ALWAYS_INLINE bool dropped::__snk_next(snakehead::Int& out)
+{
+    if (!snakehead::resume()) {
+        if (state != snakehead::running_state)
+            state = -1;
+        return false;
+    }
+    snakehead::activation depth_;
+    snakehead::resuming(this);
+    return snakehead::suspending(this, __snk_step(out));
+}
+
+// The next value into `out`, or false when the generator is finished.
+bool dropped::next(snakehead::Int& out)
+{
+    snakehead::RunningLink running_;
+    snakehead::link_running(this, running_);
+    const bool yielded_ = __snk_next(out);
+    snakehead::unlink_running(running_);
+    return yielded_;
+}
+
+// Lets go of the exceptions it kept, when it has finished.
+void dropped::__snk_release()
+{
+    this->exc_ = nullptr;
+    hexc_1 = nullptr;
+    held_1 = nullptr;
+    fprev_1 = nullptr;
+    hexc_2 = nullptr;
+}
+
+void dropped::trace_fields(snakehead::Tracer& t) const
+{
+    snakehead::Generator<snakehead::Int, snakehead::NoneType, snakehead::NoneType>::trace_fields(t);
+    snakehead::trace(t, this->seed);
+    snakehead::trace(t, this->sink);
+    snakehead::trace(t, this->p);
+    snakehead::trace(t, this->k);
+    snakehead::trace(t, this->scope_1);
+    snakehead::trace(t, this->tstate_1);
+    snakehead::trace(t, this->hexc_1);
+    snakehead::trace(t, this->held_1);
+    snakehead::trace(t, this->fprev_1);
+    snakehead::trace(t, this->with_2);
+    snakehead::trace(t, this->tstate_2);
+    snakehead::trace(t, this->hexc_2);
+}
+
+const snakehead::GcType dropped::gc_type{sizeof(dropped), &snakehead::trace_object<dropped>,
+                                         nullptr, true, 0, &dropped::descriptor, nullptr, false,
+                                         nullptr, &snakehead::keep_suspended<dropped>};
+const snakehead::Descriptor dropped::descriptor{"dropped", nullptr, &dropped::gc_type, nullptr, 0,
+                                                snakehead::Kind::Class, 0,
+                                                snakehead::object_offset_of<dropped>};
+
+nest::nest(snakehead::Int seed, Saved* sink) : seed(seed), sink(sink) {}
+
+// L116: try (finally): the body, to its next yield (false when it ends)
+bool nest::body_1(snakehead::Int& out)
+{
+    switch (tstate_1) {
+    case 0:
+        // L117: yield from dropped(seed, sink)
+        inner_1 = snakehead::make<::regions::dropped>(seed, sink);
+    case 1:;
+        if (snakehead::delegate(inner_1, out)) {
+            tstate_1 = 1;
+            return true;
+        }
+        if (snakehead::raised()) {
+            tstate_1 = 0;
+            return false;
+        }
+    }
+    tstate_1 = 0;
+    return false;
+}
+
+// L116: finally: (when an error that stays a fault unwinds the try)
+void nest::finally_1()
+{
+    snakehead::print("nest finally", seed);
+}
+
+// The machine: runs to the next yield (true) or to the end (false).
+bool nest::__snk_step(snakehead::Int& out)
+{
+    const int __snk_resume = state;
+    state = snakehead::running_state;
+    switch (__snk_resume) {
+    case snakehead::running_state:
+        return snakehead::detail::already_running();
+    case 0:
+        // L116: try:
+    case 1:;
+        if (snakehead::region_step(this, tstate_1, hexc_1, [&] { return body_1(out); },
+                                   [&] { finally_1(); })) {
+            state = 1;
+            return true;
+        }
+        held_1 = snakehead::take_raised();
+        snakehead::generator_handle(this, held_1, fprev_1);
+        finally_1();
+        snakehead::generator_unhandle(this, fprev_1);
+        if (snakehead::after_finally(held_1)) {
+            state = -1;
+            return snakehead::raised_out(this);
+        }
+    }
+    state = -1;
+    return false;
+}
+
+// next() without the running link: for a loop over the generator call, which nothing else holds.
+SNK_ALWAYS_INLINE bool nest::__snk_next(snakehead::Int& out)
+{
+    if (!snakehead::resume()) {
+        if (state != snakehead::running_state)
+            state = -1;
+        return false;
+    }
+    snakehead::activation depth_;
+    snakehead::resuming(this);
+    return snakehead::suspending(this, __snk_step(out));
+}
+
+// The next value into `out`, or false when the generator is finished.
+bool nest::next(snakehead::Int& out)
+{
+    snakehead::RunningLink running_;
+    snakehead::link_running(this, running_);
+    const bool yielded_ = __snk_next(out);
+    snakehead::unlink_running(running_);
+    return yielded_;
+}
+
+// Lets go of the exceptions it kept, when it has finished.
+void nest::__snk_release()
+{
+    this->exc_ = nullptr;
+    hexc_1 = nullptr;
+    held_1 = nullptr;
+    fprev_1 = nullptr;
+}
+
+void nest::trace_fields(snakehead::Tracer& t) const
+{
+    snakehead::Generator<snakehead::Int, snakehead::NoneType, snakehead::NoneType>::trace_fields(t);
+    snakehead::trace(t, this->seed);
+    snakehead::trace(t, this->sink);
+    snakehead::trace(t, this->inner_1);
+    snakehead::trace(t, this->tstate_1);
+    snakehead::trace(t, this->hexc_1);
+    snakehead::trace(t, this->held_1);
+    snakehead::trace(t, this->fprev_1);
+}
+
+const snakehead::GcType nest::gc_type{sizeof(nest), &snakehead::trace_object<nest>, nullptr, true,
+                                      0, &nest::descriptor, nullptr, false, nullptr,
+                                      &snakehead::keep_suspended<nest>};
+const snakehead::Descriptor nest::descriptor{"nest", nullptr, &nest::gc_type, nullptr, 0,
+                                             snakehead::Kind::Class, 0,
+                                             snakehead::object_offset_of<nest>};
+
+faulty::faulty(snakehead::Int seed, Saved* sink) : seed(seed), sink(sink) {}
+
+// L125: try (finally): the body, to its next yield (false when it ends)
+bool faulty::body_1(snakehead::Int& out)
+{
+    switch (tstate_1) {
+    case 0:
+        for (k = 0; k < 100; k++) {
+            // L127: yield seed + k
+            out = seed + k;
+            tstate_1 = 1;
+            return true;
+        case 1:;
+            if (snakehead::raised()) {
+                tstate_1 = 0;
+                return false;
+            }
+        }
+    }
+    tstate_1 = 0;
+    return false;
+}
+
+// L125: finally: (when an error that stays a fault unwinds the try)
+void faulty::finally_1()
+{
+    snakehead::print("faulty finally", snakehead::len(sink->payloads));
+    snakehead::print(sink->payloads[99]->name);
+    snakehead::print("never");
+}
+
+// The machine: runs to the next yield (true) or to the end (false).
+bool faulty::__snk_step(snakehead::Int& out)
+{
+    const int __snk_resume = state;
+    state = snakehead::running_state;
+    switch (__snk_resume) {
+    case snakehead::running_state:
+        return snakehead::detail::already_running();
+    case 0:
+        // L125: try:
+    case 1:;
+        if (snakehead::region_step(this, tstate_1, hexc_1, [&] { return body_1(out); },
+                                   [&] { finally_1(); })) {
+            state = 1;
+            return true;
+        }
+        held_1 = snakehead::take_raised();
+        snakehead::generator_handle(this, held_1, fprev_1);
+        finally_1();
+        snakehead::generator_unhandle(this, fprev_1);
+        if (snakehead::after_finally(held_1)) {
+            state = -1;
+            return snakehead::raised_out(this);
+        }
+    }
+    state = -1;
+    return false;
+}
+
+// next() without the running link: for a loop over the generator call, which nothing else holds.
+SNK_ALWAYS_INLINE bool faulty::__snk_next(snakehead::Int& out)
+{
+    if (!snakehead::resume()) {
+        if (state != snakehead::running_state)
+            state = -1;
+        return false;
+    }
+    snakehead::activation depth_;
+    snakehead::resuming(this);
+    return snakehead::suspending(this, __snk_step(out));
+}
+
+// The next value into `out`, or false when the generator is finished.
+bool faulty::next(snakehead::Int& out)
+{
+    snakehead::RunningLink running_;
+    snakehead::link_running(this, running_);
+    const bool yielded_ = __snk_next(out);
+    snakehead::unlink_running(running_);
+    return yielded_;
+}
+
+// Lets go of the exceptions it kept, when it has finished.
+void faulty::__snk_release()
+{
+    this->exc_ = nullptr;
+    hexc_1 = nullptr;
+    held_1 = nullptr;
+    fprev_1 = nullptr;
+}
+
+void faulty::trace_fields(snakehead::Tracer& t) const
+{
+    snakehead::Generator<snakehead::Int, snakehead::NoneType, snakehead::NoneType>::trace_fields(t);
+    snakehead::trace(t, this->seed);
+    snakehead::trace(t, this->sink);
+    snakehead::trace(t, this->k);
+    snakehead::trace(t, this->tstate_1);
+    snakehead::trace(t, this->hexc_1);
+    snakehead::trace(t, this->held_1);
+    snakehead::trace(t, this->fprev_1);
+}
+
+const snakehead::GcType faulty::gc_type{sizeof(faulty), &snakehead::trace_object<faulty>, nullptr,
+                                        true, 0, &faulty::descriptor, nullptr, false, nullptr,
+                                        &snakehead::keep_suspended<faulty>};
+const snakehead::Descriptor faulty::descriptor{"faulty", nullptr, &faulty::gc_type, nullptr, 0,
+                                               snakehead::Kind::Class, 0,
+                                               snakehead::object_offset_of<faulty>};
+
+// L96: def new_saved() -> Saved:
+Saved* new_saved()
+{
+    static constexpr snakehead::Function fn_{"new_saved", "regions.py", 96};
+    SNK_FRAME(Saved*);
+    SNK_ENTER();
+    // L97: return Saved()
+    Saved* saved_1 = snakehead::init(snakehead::make<Saved>());
+    SNK_CHECK(97);
+    return saved_1;
+}
+
+// L134: def saved_total(sink: Saved) -> int:
+snakehead::Int saved_total(Saved* sink)
+{
+    static constexpr snakehead::Function fn_{"saved_total", "regions.py", 134};
+    SNK_FRAME(snakehead::Int);
+    SNK_ENTER();
+    snakehead::Int total = 0;
+    for (Payload* p : sink->payloads) {
+        // L137: total += p.total()
+        snakehead::Int total_1 = p->total();
+        SNK_CHECK(137);
+        total += total_1;
+    }
+    return total;
+}
+
+// L141: def garbage(seed: int) -> Payload:
+// Heap garbage for the driver (churn's stays in its frame).
+Payload* garbage(snakehead::Int seed)
+{
+    static constexpr snakehead::Function fn_{"garbage", "regions.py", 141};
+    SNK_FRAME(Payload*);
+    SNK_ENTER();
+    // L143: return Payload(seed)
+    Payload* payload_1 = snakehead::init(snakehead::make<Payload>(), seed);
+    SNK_CHECK(143);
+    return payload_1;
+}
+
+// L146: def churn(r: int) -> int:
 // Garbage for the collector.
 snakehead::Int churn(snakehead::Int r)
 {
-    static constexpr snakehead::Function fn_{"churn", "regions.py", 86};
+    static constexpr snakehead::Function fn_{"churn", "regions.py", 146};
     SNK_FRAME(snakehead::Int);
     SNK_ENTER();
     snakehead::list<snakehead::str> junk;

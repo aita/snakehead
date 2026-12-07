@@ -50,6 +50,7 @@ struct gen final : snakehead::Generator<snakehead::Int, snakehead::NoneType, sna
     static const snakehead::Descriptor descriptor;
     static constexpr bool handles_exc = true;
     static constexpr bool holds_exc = true;
+    void close_dropped() override { snakehead::close_generator(this); }
     std::int64_t i = 0;
     bool returning = false;
     int tstate_1 = 0;
@@ -93,6 +94,7 @@ struct gen_continue final : snakehead::Generator<snakehead::Int, snakehead::None
     static const snakehead::Descriptor descriptor;
     static constexpr bool handles_exc = true;
     static constexpr bool holds_exc = true;
+    void close_dropped() override { snakehead::close_generator(this); }
     std::int64_t i = 0;
     bool continuing;
     int tstate_1 = 0;
@@ -136,6 +138,7 @@ struct gen_with final : snakehead::Generator<snakehead::Int, snakehead::NoneType
     static const snakehead::Descriptor descriptor;
     static constexpr bool handles_exc = true;
     static constexpr bool holds_exc = true;
+    void close_dropped() override { snakehead::close_generator(this); }
     std::int64_t i = 0;
     bool suppressed_1;
     bool returning = false;
@@ -180,6 +183,7 @@ struct gen_with_continue final : snakehead::Generator<snakehead::Int, snakehead:
     static const snakehead::Descriptor descriptor;
     static constexpr bool handles_exc = true;
     static constexpr bool holds_exc = true;
+    void close_dropped() override { snakehead::close_generator(this); }
     std::int64_t i = 0;
     bool continuing;
     bool suppressed_1;

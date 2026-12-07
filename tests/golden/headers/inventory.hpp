@@ -212,6 +212,7 @@ struct guarded final : snakehead::Generator<snakehead::Int, snakehead::NoneType,
     static const snakehead::Descriptor descriptor;
     static constexpr bool handles_exc = true;
     static constexpr bool holds_exc = true;
+    void close_dropped() override { snakehead::close_generator(this); }
     snakehead::list<Stock*> stocks;
     Stock* s = nullptr;
     snakehead::list<Stock*> s_seq_1;

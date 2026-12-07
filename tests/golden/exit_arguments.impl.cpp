@@ -199,7 +199,8 @@ void numbers::trace_fields(snakehead::Tracer& t) const
 }
 
 const snakehead::GcType numbers::gc_type{sizeof(numbers), &snakehead::trace_object<numbers>,
-                                         nullptr, true, 0, &numbers::descriptor};
+                                         nullptr, true, 0, &numbers::descriptor, nullptr, false,
+                                         nullptr, &snakehead::keep_suspended<numbers>};
 const snakehead::Descriptor numbers::descriptor{"numbers", nullptr, &numbers::gc_type, nullptr, 0,
                                                 snakehead::Kind::Class, 0,
                                                 snakehead::object_offset_of<numbers>};

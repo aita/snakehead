@@ -899,7 +899,8 @@ void guarded::trace_fields(snakehead::Tracer& t) const
 }
 
 const snakehead::GcType guarded::gc_type{sizeof(guarded), &snakehead::trace_object<guarded>,
-                                         nullptr, true, 0, &guarded::descriptor};
+                                         nullptr, true, 0, &guarded::descriptor, nullptr, false,
+                                         nullptr, &snakehead::keep_suspended<guarded>};
 const snakehead::Descriptor guarded::descriptor{"guarded", nullptr, &guarded::gc_type, nullptr, 0,
                                                 snakehead::Kind::Class, 0,
                                                 snakehead::object_offset_of<guarded>};

@@ -634,7 +634,8 @@ void stubborn::trace_fields(snakehead::Tracer& t) const
 }
 
 const snakehead::GcType stubborn::gc_type{sizeof(stubborn), &snakehead::trace_object<stubborn>,
-                                          nullptr, true, 0, &stubborn::descriptor};
+                                          nullptr, true, 0, &stubborn::descriptor, nullptr, false,
+                                          nullptr, &snakehead::keep_suspended<stubborn>};
 const snakehead::Descriptor stubborn::descriptor{"stubborn", nullptr, &stubborn::gc_type, nullptr,
                                                  0, snakehead::Kind::Class, 0,
                                                  snakehead::object_offset_of<stubborn>};
@@ -696,7 +697,8 @@ void wrapper::trace_fields(snakehead::Tracer& t) const
 }
 
 const snakehead::GcType wrapper::gc_type{sizeof(wrapper), &snakehead::trace_object<wrapper>,
-                                         nullptr, true, 0, &wrapper::descriptor};
+                                         nullptr, true, 0, &wrapper::descriptor, nullptr, false,
+                                         nullptr, &snakehead::keep_suspended<wrapper>};
 const snakehead::Descriptor wrapper::descriptor{"wrapper", nullptr, &wrapper::gc_type, nullptr, 0,
                                                 snakehead::Kind::Class, 0,
                                                 snakehead::object_offset_of<wrapper>};

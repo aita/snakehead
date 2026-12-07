@@ -208,7 +208,8 @@ void doubled::trace_fields(snakehead::Tracer& t) const
 }
 
 const snakehead::GcType doubled::gc_type{sizeof(doubled), &snakehead::trace_object<doubled>,
-                                         nullptr, true, 0, &doubled::descriptor};
+                                         nullptr, true, 0, &doubled::descriptor, nullptr, false,
+                                         nullptr, &snakehead::keep_suspended<doubled>};
 const snakehead::Descriptor doubled::descriptor{"doubled", nullptr, &doubled::gc_type, nullptr, 0,
                                                 snakehead::Kind::Class, 0,
                                                 snakehead::object_offset_of<doubled>};
@@ -327,7 +328,8 @@ void all_corners::trace_fields(snakehead::Tracer& t) const
 
 const snakehead::GcType all_corners::gc_type{sizeof(all_corners),
                                              &snakehead::trace_object<all_corners>, nullptr, true,
-                                             0, &all_corners::descriptor};
+                                             0, &all_corners::descriptor, nullptr, false, nullptr,
+                                             &snakehead::keep_suspended<all_corners>};
 const snakehead::Descriptor all_corners::descriptor{"all_corners", nullptr, &all_corners::gc_type,
                                                     nullptr, 0, snakehead::Kind::Class, 0,
                                                     snakehead::object_offset_of<all_corners>};
@@ -432,7 +434,8 @@ void Shape_corners::trace_fields(snakehead::Tracer& t) const
 
 const snakehead::GcType Shape_corners::gc_type{sizeof(Shape_corners),
                                                &snakehead::trace_object<Shape_corners>, nullptr,
-                                               true, 0, &Shape_corners::descriptor};
+                                               true, 0, &Shape_corners::descriptor, nullptr, false,
+                                               nullptr, &snakehead::keep_suspended<Shape_corners>};
 const snakehead::Descriptor Shape_corners::descriptor{"Shape_corners", nullptr,
                                                       &Shape_corners::gc_type, nullptr, 0,
                                                       snakehead::Kind::Class, 0,
@@ -541,7 +544,9 @@ void Square_corners::trace_fields(snakehead::Tracer& t) const
 
 const snakehead::GcType Square_corners::gc_type{sizeof(Square_corners),
                                                 &snakehead::trace_object<Square_corners>, nullptr,
-                                                true, 0, &Square_corners::descriptor};
+                                                true, 0, &Square_corners::descriptor, nullptr,
+                                                false, nullptr,
+                                                &snakehead::keep_suspended<Square_corners>};
 const snakehead::Descriptor Square_corners::descriptor{"Square_corners", nullptr,
                                                        &Square_corners::gc_type, nullptr, 0,
                                                        snakehead::Kind::Class, 0,

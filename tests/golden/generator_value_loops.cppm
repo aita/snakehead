@@ -72,6 +72,7 @@ struct doubled final : snakehead::Generator<snakehead::Int, snakehead::NoneType,
     static const snakehead::Descriptor descriptor;
     static constexpr bool handles_exc = false;
     static constexpr bool holds_exc = true;
+    void close_dropped() override { snakehead::close_generator(this); }
     snakehead::Iterator<snakehead::Int>* src = nullptr;
     snakehead::Int x;
     snakehead::Iterator<snakehead::Int>* generator_1 = nullptr;
@@ -105,6 +106,7 @@ struct all_corners final : snakehead::Generator<snakehead::Int, snakehead::NoneT
     static const snakehead::Descriptor descriptor;
     static constexpr bool handles_exc = false;
     static constexpr bool holds_exc = true;
+    void close_dropped() override { snakehead::close_generator(this); }
     snakehead::list<Shape*> shapes;
     Shape* sh = nullptr;
     snakehead::Int c;
@@ -142,6 +144,7 @@ struct Shape_corners final : snakehead::Generator<snakehead::Int, snakehead::Non
     static const snakehead::Descriptor descriptor;
     static constexpr bool handles_exc = true;
     static constexpr bool holds_exc = true;
+    void close_dropped() override { snakehead::close_generator(this); }
     Shape* self = nullptr;
     int tstate_1 = 0;
     snakehead::BaseException* hexc_1 = nullptr;
@@ -178,6 +181,7 @@ struct Square_corners final : snakehead::Generator<snakehead::Int, snakehead::No
     static const snakehead::Descriptor descriptor;
     static constexpr bool handles_exc = true;
     static constexpr bool holds_exc = true;
+    void close_dropped() override { snakehead::close_generator(this); }
     Square* self = nullptr;
     std::int64_t i = 0;
     int tstate_1 = 0;

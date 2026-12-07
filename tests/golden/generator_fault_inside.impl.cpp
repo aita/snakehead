@@ -236,7 +236,8 @@ void inner::trace_fields(snakehead::Tracer& t) const
 }
 
 const snakehead::GcType inner::gc_type{sizeof(inner), &snakehead::trace_object<inner>, nullptr,
-                                       true, 0, &inner::descriptor};
+                                       true, 0, &inner::descriptor, nullptr, false, nullptr,
+                                       &snakehead::keep_suspended<inner>};
 const snakehead::Descriptor inner::descriptor{"inner", nullptr, &inner::gc_type, nullptr, 0,
                                               snakehead::Kind::Class, 0,
                                               snakehead::object_offset_of<inner>};
@@ -411,7 +412,8 @@ void middle::trace_fields(snakehead::Tracer& t) const
 }
 
 const snakehead::GcType middle::gc_type{sizeof(middle), &snakehead::trace_object<middle>, nullptr,
-                                        true, 0, &middle::descriptor};
+                                        true, 0, &middle::descriptor, nullptr, false, nullptr,
+                                        &snakehead::keep_suspended<middle>};
 const snakehead::Descriptor middle::descriptor{"middle", nullptr, &middle::gc_type, nullptr, 0,
                                                snakehead::Kind::Class, 0,
                                                snakehead::object_offset_of<middle>};

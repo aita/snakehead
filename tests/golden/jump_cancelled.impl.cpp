@@ -214,7 +214,8 @@ void gen::trace_fields(snakehead::Tracer& t) const
 }
 
 const snakehead::GcType gen::gc_type{sizeof(gen), &snakehead::trace_object<gen>, nullptr, true, 0,
-                                     &gen::descriptor};
+                                     &gen::descriptor, nullptr, false, nullptr,
+                                     &snakehead::keep_suspended<gen>};
 const snakehead::Descriptor gen::descriptor{"gen", nullptr, &gen::gc_type, nullptr, 0,
                                             snakehead::Kind::Class, 0,
                                             snakehead::object_offset_of<gen>};
@@ -377,7 +378,8 @@ void gen_continue::trace_fields(snakehead::Tracer& t) const
 
 const snakehead::GcType gen_continue::gc_type{sizeof(gen_continue),
                                               &snakehead::trace_object<gen_continue>, nullptr, true,
-                                              0, &gen_continue::descriptor};
+                                              0, &gen_continue::descriptor, nullptr, false, nullptr,
+                                              &snakehead::keep_suspended<gen_continue>};
 const snakehead::Descriptor gen_continue::descriptor{"gen_continue", nullptr,
                                                      &gen_continue::gc_type, nullptr, 0,
                                                      snakehead::Kind::Class, 0,
@@ -545,7 +547,8 @@ void gen_with::trace_fields(snakehead::Tracer& t) const
 }
 
 const snakehead::GcType gen_with::gc_type{sizeof(gen_with), &snakehead::trace_object<gen_with>,
-                                          nullptr, true, 0, &gen_with::descriptor};
+                                          nullptr, true, 0, &gen_with::descriptor, nullptr, false,
+                                          nullptr, &snakehead::keep_suspended<gen_with>};
 const snakehead::Descriptor gen_with::descriptor{"gen_with", nullptr, &gen_with::gc_type, nullptr,
                                                  0, snakehead::Kind::Class, 0,
                                                  snakehead::object_offset_of<gen_with>};
@@ -709,8 +712,9 @@ void gen_with_continue::trace_fields(snakehead::Tracer& t) const
 
 const snakehead::GcType gen_with_continue::gc_type{sizeof(gen_with_continue),
                                                    &snakehead::trace_object<gen_with_continue>,
-                                                   nullptr, true, 0,
-                                                   &gen_with_continue::descriptor};
+                                                   nullptr, true, 0, &gen_with_continue::descriptor,
+                                                   nullptr, false, nullptr,
+                                                   &snakehead::keep_suspended<gen_with_continue>};
 const snakehead::Descriptor gen_with_continue::descriptor{"gen_with_continue", nullptr,
                                                           &gen_with_continue::gc_type, nullptr, 0,
                                                           snakehead::Kind::Class, 0,

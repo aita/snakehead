@@ -18,4 +18,4 @@ def lookups() -> Generator[int, None, None]: generator; may raise IndexError, Re
 def main() -> None: may raise KeyError, IndexError, DiskError, ValueError, ZeroDivisionError, SystemExit, RecursionError; not realtime
 def $init() -> None: may raise KeyError, IndexError, DiskError, ValueError, ZeroDivisionError, SystemExit, RecursionError; not realtime
 def $start() -> None: may raise KeyError, IndexError, DiskError, ValueError, ZeroDivisionError, SystemExit, RecursionError; not realtime
-cpp-interface 3d4d26e65eab2c263bad87cf325bf353
+cpp-interface 6561e2b34c0d2c473c9f4103831b0739

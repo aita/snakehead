@@ -254,7 +254,8 @@ void Mover_parts::trace_fields(snakehead::Tracer& t) const
 
 const snakehead::GcType Mover_parts::gc_type{sizeof(Mover_parts),
                                              &snakehead::trace_object<Mover_parts>, nullptr, true,
-                                             0, &Mover_parts::descriptor};
+                                             0, &Mover_parts::descriptor, nullptr, false, nullptr,
+                                             &snakehead::keep_suspended<Mover_parts>};
 const snakehead::Descriptor Mover_parts::descriptor{"Mover_parts", nullptr, &Mover_parts::gc_type,
                                                     nullptr, 0, snakehead::Kind::Class, 0,
                                                     snakehead::object_offset_of<Mover_parts>};

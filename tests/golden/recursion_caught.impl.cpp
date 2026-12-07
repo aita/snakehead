@@ -304,7 +304,8 @@ void closing::trace_fields(snakehead::Tracer& t) const
 }
 
 const snakehead::GcType closing::gc_type{sizeof(closing), &snakehead::trace_object<closing>,
-                                         nullptr, true, 0, &closing::descriptor};
+                                         nullptr, true, 0, &closing::descriptor, nullptr, false,
+                                         nullptr, &snakehead::keep_suspended<closing>};
 const snakehead::Descriptor closing::descriptor{"closing", nullptr, &closing::gc_type, nullptr, 0,
                                                 snakehead::Kind::Class, 0,
                                                 snakehead::object_offset_of<closing>};

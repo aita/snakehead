@@ -1,0 +1,6 @@
+Box.__init__: realtime
+keeper: not realtime: line 13 is a generator, whose call allocates its frame
+reader: may raise IndexError; not realtime: line 22 is a generator, whose call allocates its frame
+main: may raise IndexError, StopIteration, ValueError, KeyError; not realtime: line 34 resumes a generator, which may do anything
+$init: not realtime: line 29 allocates a list
+$start: may raise IndexError, StopIteration, ValueError, KeyError; not realtime: line 33 calls $init, which allocates a list (line 29)

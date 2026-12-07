@@ -140,7 +140,8 @@ const snakehead::Descriptor ping::descriptor{"ping", nullptr, &ping::gc_type, nu
 walk_item::walk_item(Item* it, snakehead::Int depth) : it(it), depth(depth) {}
 
 const snakehead::GcType walk_item::gc_type{sizeof(walk_item), &snakehead::trace_object<walk_item>,
-                                           nullptr, true, 0, &walk_item::descriptor};
+                                           nullptr, true, 0, &walk_item::descriptor, nullptr, false,
+                                           nullptr, &snakehead::keep_suspended<walk_item>};
 const snakehead::Descriptor walk_item::descriptor{"walk_item", nullptr, &walk_item::gc_type,
                                                   nullptr, 0, snakehead::Kind::Class, 0,
                                                   snakehead::object_offset_of<walk_item>};
@@ -298,7 +299,8 @@ void walk_group::trace_fields(snakehead::Tracer& t) const
 
 const snakehead::GcType walk_group::gc_type{sizeof(walk_group),
                                             &snakehead::trace_object<walk_group>, nullptr, true, 0,
-                                            &walk_group::descriptor};
+                                            &walk_group::descriptor, nullptr, false, nullptr,
+                                            &snakehead::keep_suspended<walk_group>};
 const snakehead::Descriptor walk_group::descriptor{"walk_group", nullptr, &walk_group::gc_type,
                                                    nullptr, 0, snakehead::Kind::Class, 0,
                                                    snakehead::object_offset_of<walk_group>};

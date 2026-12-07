@@ -165,7 +165,8 @@ void leaf::trace_fields(snakehead::Tracer& t) const
 }
 
 const snakehead::GcType leaf::gc_type{sizeof(leaf), &snakehead::trace_object<leaf>, nullptr, true,
-                                      0, &leaf::descriptor};
+                                      0, &leaf::descriptor, nullptr, false, nullptr,
+                                      &snakehead::keep_suspended<leaf>};
 const snakehead::Descriptor leaf::descriptor{"leaf", nullptr, &leaf::gc_type, nullptr, 0,
                                              snakehead::Kind::Class, 0,
                                              snakehead::object_offset_of<leaf>};
@@ -375,7 +376,8 @@ void stack::trace_fields(snakehead::Tracer& t) const
 }
 
 const snakehead::GcType stack::gc_type{sizeof(stack), &snakehead::trace_object<stack>, nullptr,
-                                       true, 0, &stack::descriptor};
+                                       true, 0, &stack::descriptor, nullptr, false, nullptr,
+                                       &snakehead::keep_suspended<stack>};
 const snakehead::Descriptor stack::descriptor{"stack", nullptr, &stack::gc_type, nullptr, 0,
                                               snakehead::Kind::Class, 0,
                                               snakehead::object_offset_of<stack>};

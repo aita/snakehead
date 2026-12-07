@@ -65,6 +65,7 @@ struct guarded final : snakehead::Generator<snakehead::Int, snakehead::NoneType,
     static const snakehead::Descriptor descriptor;
     static constexpr bool handles_exc = true;
     static constexpr bool holds_exc = true;
+    void close_dropped() override { snakehead::close_generator(this); }
     snakehead::Int v;
     snakehead::list<snakehead::Int> v_seq_1;
     snakehead::iterator_of<snakehead::list<snakehead::Int>> v_it_1;

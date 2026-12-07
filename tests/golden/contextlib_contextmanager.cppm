@@ -53,6 +53,7 @@ struct _contextmanager_tag_2 final : snakehead::Generator<snakehead::str, snakeh
     static const snakehead::Descriptor descriptor;
     static constexpr bool handles_exc = true;
     static constexpr bool holds_exc = true;
+    void close_dropped() override { snakehead::close_generator(this); }
     snakehead::str name;
     int tstate_1 = 0;
     snakehead::BaseException* hexc_1 = nullptr;
@@ -484,6 +485,7 @@ struct inside final : snakehead::Generator<snakehead::str, snakehead::NoneType, 
     static const snakehead::Descriptor descriptor;
     static constexpr bool handles_exc = false;
     static constexpr bool holds_exc = true;
+    void close_dropped() override { snakehead::close_generator(this); }
     snakehead::str t;
     ::contextlib::GeneratorContextManager_<snakehead::str>* tag_1 = nullptr;
     ::contextlib::GeneratorContextManager_<snakehead::str>* with_1 = nullptr;
@@ -517,6 +519,7 @@ struct Account__contextmanager_transaction final : snakehead::Generator<snakehea
     static const snakehead::Descriptor descriptor;
     static constexpr bool handles_exc = true;
     static constexpr bool holds_exc = true;
+    void close_dropped() override { snakehead::close_generator(this); }
     Account* self = nullptr;
     snakehead::Int amount;
     snakehead::Int saved;
@@ -565,6 +568,7 @@ struct _contextmanager_plain_gen final : snakehead::Generator<snakehead::Int, sn
     static const snakehead::Descriptor descriptor;
     static constexpr bool handles_exc = true;
     static constexpr bool holds_exc = true;
+    void close_dropped() override { snakehead::close_generator(this); }
     int tstate_1 = 0;
     snakehead::BaseException* hexc_1 = nullptr;
     snakehead::BaseException* held_1 = nullptr;

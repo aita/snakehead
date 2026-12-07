@@ -217,6 +217,7 @@ struct walker final : snakehead::Generator<snakehead::Awaitable*, snakehead::Non
     static const snakehead::Descriptor descriptor;
     static constexpr bool handles_exc = false;
     static constexpr bool holds_exc = true;
+    void close_dropped() override { snakehead::close_generator(this); }
     snakehead::Int w;
     snakehead::list<snakehead::str> texts;
     Counter* c = nullptr;
@@ -288,6 +289,7 @@ struct faulting final : snakehead::Generator<snakehead::Awaitable*, snakehead::N
     static const snakehead::Descriptor descriptor;
     static constexpr bool handles_exc = true;
     static constexpr bool holds_exc = true;
+    void close_dropped() override { snakehead::close_generator(this); }
     snakehead::list<snakehead::Int> xs;
     mockcore::Sleep* sleep_1 = nullptr;
     mockcore::Sleep* awaiting_1 = nullptr;
@@ -366,6 +368,7 @@ struct sleeper final : snakehead::Generator<snakehead::Awaitable*, snakehead::No
     static const snakehead::Descriptor descriptor;
     static constexpr bool handles_exc = true;
     static constexpr bool holds_exc = true;
+    void close_dropped() override { snakehead::close_generator(this); }
     mockcore::Sleep* sleep_1 = nullptr;
     std::int64_t frame_1;
     mockcore::Sleep* awaiting_1 = nullptr;
@@ -666,6 +669,7 @@ struct scorer final : snakehead::Generator<snakehead::Awaitable*, snakehead::Non
     static const snakehead::Descriptor descriptor;
     static constexpr bool handles_exc = true;
     static constexpr bool holds_exc = true;
+    void close_dropped() override { snakehead::close_generator(this); }
     Score* sc = nullptr;
     snakehead::Int awaited_1;
     snakehead::Int awaited_2;

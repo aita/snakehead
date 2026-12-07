@@ -1494,6 +1494,28 @@ every heap class
   allocated since the last step, at least 16). A cell taken from a page the sweep has not
   reached is marked, so that page's sweep keeps it; pages made meanwhile count as swept. With
   2,000,000 live objects (9,000 pages) the longest step went from 28 ms to 0.3-0.4 ms.
+- Dropped generators (SPEC.md 5.2 A8, G1): a generator that closes has a keep test in its
+  `gc_type` (`snakehead::keep_suspended<G>`: suspended, not before its start, finished or
+  running). At a mark's finish, after the rescans, the collector walks its rescan record (every
+  generator, in the order they were made) and hands over each unreached one the test answers true
+  for and no earlier one reaches, marked with what it reaches (`snakehead::gc::take_kept()`: a
+  root until taken); one that another dropped generator holds waits for a later mark, after its
+  holder was closed. That walk and its marking are the only part inside the pause. The runtime
+  then closes them, the last made first, each under a host entry
+  (`snakehead::close_dropped_generators()`, which `collect_step()` and `collect()` call after the
+  collector returns; a host that calls `snakehead::gc::collect_until` itself calls it). After a
+  close the generator is finished and the next mark frees it. At a stand-alone program's end
+  `run_main` calls `snakehead::close_suspended_generators()` (after the report of an uncaught
+  exception, and on SystemExit; not after a fatal error, which exits at once): when any generator
+  is suspended in a cleanup (`snakehead::gc::next_keeper()`), whole collections close the dropped
+  ones until one finds none, then the ones still reached are closed in the order they were made,
+  at most twice as many closes as there were suspended generators then; a fatal error in a close
+  makes the status 1. An operation's error in a close's cleanup lands in the close's host entry,
+  which reports it as ignored, as close_generator reports a raise (`generator_dropped_fault.py`).
+  `tests/cases/generator_dropped*.py` check it against CPython; `tests/hosts/regions` drops two
+  generators (closed after a whole collection, and by the step that finishes a mark while its
+  sweep is under way) whose finally clauses save payloads only they held; `tests/hosts/churn`
+  drops one per step, holding a host Resource, and counts closes and finalizers.
 - Test mode (`snakehead::gc_test_mode(true)`): one object marked per step, and each mark checked
   against a stop-the-world mark before the sweep. `tests/hosts/churn` runs in it while its
   script moves references between long-lived objects, `tests/hosts/tree` while its script
@@ -3623,7 +3645,9 @@ left running, which no one can see, and `close_generator` skips it.
   CPython's exceptions (C3): `send()` of a value that is not None to a generator that has
   not started raises TypeError; each of the four, on a running generator, ValueError; a
   `close()` answered by a yield RuntimeError("generator ignored GeneratorExit"), the generator
-  left suspended at that yield (a later `next()` resumes it), as in CPython.
+  left suspended at that yield (a later `next()` resumes it), as in CPython. A generator that
+  closes and is dropped while suspended is closed after the collection that finds it, or at a
+  stand-alone program's end (its `close_dropped()` override, "The collector").
 - **`x = yield v`** takes what `send()` passed (`sent`, then set to None, so a later `next()`
   sends None): `x` is an `S` (SPEC.md 7.4, as mypy and ty), taken by
   `snakehead::take_sent<holds_none>(x, sent, "S")`: where `x`'s type cannot hold None

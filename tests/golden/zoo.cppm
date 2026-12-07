@@ -47,6 +47,7 @@ struct guarded final : snakehead::Generator<snakehead::Int, snakehead::NoneType,
     static const snakehead::Descriptor descriptor;
     static constexpr bool handles_exc = false;
     static constexpr bool holds_exc = true;
+    void close_dropped() override { snakehead::close_generator(this); }
     snakehead::list<::inventory::Stock*> stocks;
     snakehead::Int c;
     ::inventory::guarded* guarded_1 = nullptr;

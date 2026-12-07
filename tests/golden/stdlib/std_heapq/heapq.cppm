@@ -58,6 +58,7 @@ struct merge final : snakehead::Generator<T, snakehead::NoneType, snakehead::Non
     static const snakehead::Descriptor descriptor;
     static constexpr bool handles_exc = false;
     static constexpr bool holds_exc = true;
+    void close_dropped() override { snakehead::close_generator(this); }
     using snakehead::Generator<T, snakehead::NoneType, snakehead::NoneType>::state;
     using snakehead::Generator<T, snakehead::NoneType, snakehead::NoneType>::sent;
     using snakehead::Generator<T, snakehead::NoneType, snakehead::NoneType>::returned;
@@ -308,7 +309,9 @@ template <class T> void merge<T>::trace_fields(snakehead::Tracer& t) const
 template <class T> const snakehead::GcType merge<T>::gc_type{sizeof(merge<T>),
                                                              &snakehead::trace_object<merge<T>>,
                                                              nullptr, true, 0,
-                                                             &merge<T>::descriptor};
+                                                             &merge<T>::descriptor, nullptr, false,
+                                                             nullptr,
+                                                             &snakehead::keep_suspended<merge<T>>};
 template <class T> const snakehead::Descriptor merge<T>::descriptor{"merge", nullptr,
                                                                     &merge<T>::gc_type, nullptr, 0,
                                                                     snakehead::Kind::Class, 0,

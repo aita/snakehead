@@ -3,9 +3,9 @@ file jump_cancelled.cppm jump_cancelled.py
 25 9 class Stop(Exception):
 33 72 class Swallow:
 48 17 def gen() -> Iterator[int]:
-91 30 def gen_continue() -> Iterator[int]:
-134 107 def gen_with() -> Iterator[int]:
-178 120 def gen_with_continue() -> Iterator[int]:
+92 30 def gen_continue() -> Iterator[int]:
+136 107 def gen_with() -> Iterator[int]:
+181 120 def gen_with_continue() -> Iterator[int]:
 file jump_cancelled.impl.cpp jump_cancelled.py
 35 73 def __enter__(self) -> None:
 43 76 def __exit__(self, exc_type: type[BaseException] | None, exc: BaseException | None,
@@ -20,95 +20,95 @@ file jump_cancelled.impl.cpp jump_cancelled.py
 143 26 print("caught", i)
 145 19 try:
 155 27 yield 5
-231 33 try:
-259 34 yield i
-267 35 if i < 5:
-268 36 continue
-280 38 fail()
-294 31 for i in range(2):
-298 32 try:
-307 40 print("continue caught", i)
-309 32 try:
-316 41 yield i * 10
-395 110 try:
-423 111 yield i
-431 112 if i < 5:
-432 113 return
-444 115 fail()
-458 108 for i in range(2):
-460 109 with Swallow():
-483 116 print("gen after with", i)
-486 117 yield 8
-562 123 try:
-590 124 yield i
-598 125 continue
-609 127 fail()
-623 121 for i in range(2):
-626 122 with Swallow():
-648 128 yield i * 100
-720 13 def fail() -> None:
-726 14 raise Stop()
-730 44 def plain() -> int:
-737 45 for i in range(2):
-738 46 try:
-741 47 try:
-743 48 if i < 5:
-744 49 return i
-751 51 fail()
-754 47 try:
-760 53 print("plain caught", i)
-762 46 try:
-766 54 return 7
-770 57 def loop_break() -> int:
-775 58 n = 0
-776 59 for i in range(3):
-778 60 try:
-781 61 try:
-783 62 n += 1
-784 63 if i < 5:
-785 64 break
-791 66 fail()
-794 61 try:
-800 68 print("break caught", i)
-802 60 try:
-806 69 return n
-810 82 def with_return() -> int:
-818 83 for i in range(2):
-819 84 with Swallow():
-821 85 try:
-823 86 if i < 5:
-824 87 return i
-831 89 fail()
-834 85 try:
-840 84 with Swallow():
-843 90 print("after with", i)
-845 91 return 9
-849 94 def with_break() -> int:
-855 95 n = 0
-856 96 for i in range(3):
-858 97 with Swallow():
-860 98 try:
-862 99 n += 1
-863 100 if i < 5:
-864 101 break
-870 103 fail()
-873 98 try:
-879 97 with Swallow():
-883 104 return n
-887 131 def main() -> None:
-893 132 for g in gen():
-898 133 print("gen", g)
-905 132 for g in gen():
-906 134 for g in gen_continue():
-911 135 print("gen_continue", g)
-918 134 for g in gen_continue():
-920 136 print("plain", plain())
-924 137 print("loop_break", loop_break())
-928 138 print("with_return", with_return())
-932 139 print("with_break", with_break())
-935 140 for g in gen_with():
-940 141 print("gen_with", g)
-947 140 for g in gen_with():
-948 142 for g in gen_with_continue():
-953 143 print("gen_with_continue", g)
-960 142 for g in gen_with_continue():
+232 33 try:
+260 34 yield i
+268 35 if i < 5:
+269 36 continue
+281 38 fail()
+295 31 for i in range(2):
+299 32 try:
+308 40 print("continue caught", i)
+310 32 try:
+317 41 yield i * 10
+397 110 try:
+425 111 yield i
+433 112 if i < 5:
+434 113 return
+446 115 fail()
+460 108 for i in range(2):
+462 109 with Swallow():
+485 116 print("gen after with", i)
+488 117 yield 8
+565 123 try:
+593 124 yield i
+601 125 continue
+612 127 fail()
+626 121 for i in range(2):
+629 122 with Swallow():
+651 128 yield i * 100
+724 13 def fail() -> None:
+730 14 raise Stop()
+734 44 def plain() -> int:
+741 45 for i in range(2):
+742 46 try:
+745 47 try:
+747 48 if i < 5:
+748 49 return i
+755 51 fail()
+758 47 try:
+764 53 print("plain caught", i)
+766 46 try:
+770 54 return 7
+774 57 def loop_break() -> int:
+779 58 n = 0
+780 59 for i in range(3):
+782 60 try:
+785 61 try:
+787 62 n += 1
+788 63 if i < 5:
+789 64 break
+795 66 fail()
+798 61 try:
+804 68 print("break caught", i)
+806 60 try:
+810 69 return n
+814 82 def with_return() -> int:
+822 83 for i in range(2):
+823 84 with Swallow():
+825 85 try:
+827 86 if i < 5:
+828 87 return i
+835 89 fail()
+838 85 try:
+844 84 with Swallow():
+847 90 print("after with", i)
+849 91 return 9
+853 94 def with_break() -> int:
+859 95 n = 0
+860 96 for i in range(3):
+862 97 with Swallow():
+864 98 try:
+866 99 n += 1
+867 100 if i < 5:
+868 101 break
+874 103 fail()
+877 98 try:
+883 97 with Swallow():
+887 104 return n
+891 131 def main() -> None:
+897 132 for g in gen():
+902 133 print("gen", g)
+909 132 for g in gen():
+910 134 for g in gen_continue():
+915 135 print("gen_continue", g)
+922 134 for g in gen_continue():
+924 136 print("plain", plain())
+928 137 print("loop_break", loop_break())
+932 138 print("with_return", with_return())
+936 139 print("with_break", with_break())
+939 140 for g in gen_with():
+944 141 print("gen_with", g)
+951 140 for g in gen_with():
+952 142 for g in gen_with_continue():
+957 143 print("gen_with_continue", g)
+964 142 for g in gen_with_continue():

@@ -55,6 +55,7 @@ struct accumulate final : snakehead::Generator<T, snakehead::NoneType, snakehead
     static const snakehead::Descriptor descriptor;
     static constexpr bool handles_exc = false;
     static constexpr bool holds_exc = true;
+    void close_dropped() override { snakehead::close_generator(this); }
     using snakehead::Generator<T, snakehead::NoneType, snakehead::NoneType>::state;
     using snakehead::Generator<T, snakehead::NoneType, snakehead::NoneType>::sent;
     using snakehead::Generator<T, snakehead::NoneType, snakehead::NoneType>::returned;
@@ -232,7 +233,9 @@ template <class T> void accumulate<T>::trace_fields(snakehead::Tracer& t) const
 template <class T> const snakehead::GcType accumulate<T>::gc_type{sizeof(accumulate<T>),
                                                                   &snakehead::trace_object<accumulate<T>>,
                                                                   nullptr, true, 0,
-                                                                  &accumulate<T>::descriptor};
+                                                                  &accumulate<T>::descriptor,
+                                                                  nullptr, false, nullptr,
+                                                                  &snakehead::keep_suspended<accumulate<T>>};
 template <class T> const snakehead::Descriptor accumulate<T>::descriptor{"accumulate", nullptr,
                                                                          &accumulate<T>::gc_type,
                                                                          nullptr, 0,
