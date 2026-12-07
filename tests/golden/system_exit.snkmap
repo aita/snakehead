@@ -1,0 +1,60 @@
+snakehead-sourcemap 1
+file system_exit.cppm system_exit.py
+53 8 class Done(SystemExit):
+file system_exit.impl.cpp system_exit.py
+37 12 def leave(code: int | str | None) -> None:
+42 13 try:
+46 14 sys.exit(code)
+50 16 print("finally runs")
+52 13 try:
+56 19 def classify(n: int) -> str:
+61 20 if n < 0:
+63 21 sys.exit("negative")
+65 22 return "ok"
+69 25 def main() -> None:
+74 26 codes: list[int | str | None] = [0, 7, "bye", None]
+87 27 for code in codes:
+89 28 try:
+92 29 leave(code)
+98 31 print("caught", e.code, len(e.args), repr(e))
+104 28 try:
+106 32 try:
+110 33 sys.exit()
+115 35 print(e.code is None, len(e.args))
+119 32 try:
+120 36 try:
+123 37 try:
+127 38 sys.exit(2)
+130 40 print("not here")
+132 37 try:
+135 42 print(type(e).__name__)
+137 36 try:
+138 43 try:
+142 44 raise SystemExit(5)
+148 46 print(e.code)
+152 43 try:
+153 47 try:
+157 48 raise Done("custom")
+163 50 print(type(e).__name__, e.code, str(e))
+168 47 try:
+169 51 try:
+173 52 raise SystemExit
+178 54 print(e.code)
+182 51 try:
+184 55 print(classify(1))
+187 56 try:
+190 57 classify(-1)
+195 59 code = e.code
+197 60 if isinstance(code, str):
+198 61 print(code.upper())
+201 56 try:
+202 62 flag = True
+203 63 try:
+207 64 sys.exit(flag)
+210 66 print(len(e.args))
+212 63 try:
+213 67 print("leaving")
+215 68 sys.exit(3)
+219 72 main()
+226 73 print("not reached")
+230 72 main()

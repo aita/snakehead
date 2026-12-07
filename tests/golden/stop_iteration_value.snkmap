@@ -1,0 +1,60 @@
+snakehead-sourcemap 1
+file stop_iteration_value.cppm stop_iteration_value.py
+22 6 def counted(n: int) -> Generator[int, None, int]:
+46 12 def named() -> Generator[int, None, str]:
+68 17 def plain() -> Iterator[int]:
+file stop_iteration_value.impl.cpp stop_iteration_value.py
+31 7 for i in range(n):
+33 8 yield i
+43 9 return n * 10
+99 13 yield 1
+108 14 return "done"
+162 18 yield 1
+210 21 def show(v: Any) -> str:
+215 22 if v is None:
+216 23 return "None"
+218 24 if isinstance(v, int):
+220 25 return f"int {v}"
+224 26 if isinstance(v, str):
+226 27 return f"str {v}"
+230 28 return "other"
+234 31 def drain(g: Iterator[int]) -> None:
+239 32 while True:
+241 33 try:
+244 34 next(g)
+250 36 print(show(e.value), len(e.args))
+253 37 break
+255 33 try:
+262 40 def main() -> None:
+267 41 try:
+271 42 raise StopIteration(5)
+277 44 print(show(e.value), len(e.args))
+281 41 try:
+282 45 try:
+286 46 raise StopIteration
+291 48 print(show(e.value))
+295 45 try:
+296 49 try:
+300 50 raise StopIteration("a", "b")
+306 52 print(show(e.value), len(e.args))
+310 49 try:
+311 53 g = counted(2)
+312 54 drain(g)
+314 55 try:
+317 56 next(g)
+323 58 print("again", show(e.value))
+327 55 try:
+328 59 drain(named())
+330 60 drain(plain())
+332 61 h = counted(0)
+333 62 try:
+336 63 next(h)
+342 65 print("empty", show(e.value))
+346 62 try:
+347 66 k = counted(1)
+349 67 print(next(k))
+352 68 try:
+355 69 k.send(None)
+361 71 print("send", show(e.value))
+365 68 try:
+369 74 main()

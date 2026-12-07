@@ -672,6 +672,14 @@ and field_access fs loc (b : expr) attr =
   | TClass c when subclass c Exceptions.base_exc && List.mem attr exception_attributes
                   && (ensure_fields fs.menv c ~reader:fs; find_field c attr = None) ->
     exception_attribute loc b attr
+  (* a class's own attribute (SPEC.md 4.2): SystemExit.code (typeshed's sys._ExitCode) and
+     StopIteration.value (Any), from the args as CPython's __init__ sets them *)
+  | TClass c when ((attr = "code" && subclass c (Exceptions.find "SystemExit"))
+                   || (attr = "value" && subclass c (Exceptions.find "StopIteration")))
+                  && (ensure_fields fs.menv c ~reader:fs; find_field c attr = None) ->
+    if attr = "code" then
+      call_rt (runtime ~fails:true ~escape:ArgsPrinted (CFunc "snakehead::exception_code")) (TUnion [ TInt; TStr; TNone ]) loc [ b ]
+    else call_rt (runtime ~escape:ArgsPrinted (CFunc "snakehead::exception_value")) TAny loc [ b ]
   | TClass c -> (
     ensure_fields fs.menv c ~reader:fs;
     match find_field c attr with
@@ -1347,6 +1355,8 @@ and check_call fs ?expected loc (f : A.expr) args kws : expr =
       | Some (GTyping ("replace" | "astuple" | "asdict" | "fields" | "field" | "InitVar" | "KW_ONLY" | "ClassVar")) -> true
       | _ -> false) -> dataclass_fn fs loc n args kws
   | A.Name n when global_of fs n = Some (GTyping "assert_never") -> assert_never fs loc args kws
+  | A.Name n when global_of fs n = Some (GTyping "cast") -> typing_cast fs loc args kws
+  | A.Name n when global_of fs n = Some (GTyping "narrow") -> snakehead_narrow fs loc args kws
   | A.Name n when global_of fs n = Some (GTyping "third_party_notices") ->
     (* the text of THIRD-PARTY-NOTICES.txt, with what the hosts added (runtime/src/notices.cpp) *)
     call_builtin ThirdPartyNotices TStr loc (simple_args fs loc n args kws 0)
@@ -1364,6 +1374,124 @@ and check_call fs ?expected loc (f : A.expr) args kws : expr =
     | TAny -> any_use loc "calling it"
     | t when !Implicit.active && Implicit.is_placeholder t -> placeholder_call fs loc c args kws
     | _ -> error loc "this call is not supported")
+
+(* typing.cast(T, x) (SPEC.md 3.4): accepted only where the compiler proves it, that is where x's
+   type (after narrowing) is a subtype of T by the class and union rules alone, so that the
+   value's representation does not change. It then compiles to what assigning x to a T does.
+   CPython's cast checks nothing: an unchecked one would read the value as another type, a
+   checked one would raise where CPython does not. *)
+and typing_cast fs loc args kws =
+  if kws <> [] then error loc "cast() takes no keyword arguments";
+  let t, a = match args with [ t; a ] -> (t, a) | _ -> error loc "cast() takes a type and a value" in
+  let target = ann_ty fs.menv t in
+  let x = check_expr fs a in
+  let src = x.ty in
+  let narrow = "narrow it instead: isinstance(), or snakehead.narrow(T, x), which raises TypeError where it is not one" in
+  if (match src with TAny -> true | _ -> false) then error a.loc "cast() of an Any is not supported (it would not be checked): %s" narrow;
+  if (match target with TAny -> true | _ -> false) then error t.A.loc "cast() to Any is not supported: annotate the variable as Any instead";
+  if equal_ty src target then
+    error loc "redundant cast to %s: the value is one already (mypy --strict rejects it too: warn_redundant_casts)" (ty_name target);
+  let member u ts = List.exists (equal_ty u) ts in
+  let rec proven src dst =
+    equal_ty src dst
+    || match (src, dst) with
+    | TLiteral (b, _), _ -> proven b dst
+    | TClass c, TClass d | (TClass c | TOptional (TClass c)), TOptional (TClass d) -> (not (is_protocol d)) && subclass c d
+    | TNone, TOptional _ -> true
+    | TUnion us, TUnion ts -> List.for_all (fun u -> member u ts) us
+    | TOptional u, TUnion ts -> member u ts && member TNone ts
+    | _, TUnion ts -> member src ts
+    | _ -> false in
+  (match (src, target) with
+   | TInt, TFloat -> error loc "cast(float, x) of an int: CPython keeps the int, which prints as one; write float(x)"
+   | TBool, TInt -> error loc "cast(int, x) of a bool: CPython keeps the bool, which prints as True or False; write int(x)"
+   | _ when proven src target -> ()
+   | _ ->
+     error loc "cast(%s, x) of a %s: a cast is accepted only where the value is one already (CPython's cast checks nothing); %s"
+       (ty_name target) (ty_name src) narrow);
+  let x = expect_ty loc ~target x in
+  { x with ty = target }
+
+(* snakehead.narrow(T, x) (SPEC.md 3.4): x as a T, or TypeError("expected T, got U"), the same
+   under CPython (the support package) and compiled. T is one class isinstance takes; the result
+   is what isinstance(x, T) narrows x to. *)
+and snakehead_narrow fs loc args kws =
+  if kws <> [] then error loc "narrow() takes no keyword arguments";
+  let t, a = match args with [ t; a ] -> (t, a) | _ -> error loc "narrow() takes a class and a value" in
+  let n = match t.A.desc with
+    | A.Name n -> n
+    | _ -> error t.A.loc "narrow() takes one class by its name (not a union, a tuple of classes or a subscripted type)" in
+  let x = check_expr fs a in
+  (* an Any narrowed already: its box *)
+  let x = match x.e with Call (Builtin { bk = AnyGet _; _ }, [ y ], _) -> y | _ -> x in
+  let cls = match global_of fs n with
+    | Some (GClass c) ->
+      if is_protocol c then error t.A.loc "narrow() with a Protocol is not supported: isinstance() could not test it";
+      if is_typeddict c then error t.A.loc "narrow() with a TypedDict is not supported: it is a dict at run time";
+      if c.tparams <> [] then error t.A.loc "narrow() with the generic class %s is not supported" c.cname;
+      Some c
+    | Some (GEnum _) -> error t.A.loc "narrow() with an Enum is not supported yet"
+    | Some _ -> error t.A.loc "narrow() takes a class: %s is not one" n
+    | None -> None in
+  let builtin = match cls with None when builtin_name fs n -> Some n | _ -> None in
+  let always ty = error loc "narrow(%s, x) of a %s always raises TypeError (it is never one)" n (ty_name ty) in
+  let narrowed nt = call_builtin (Narrow nt) nt loc [ x ] in
+  (* a class related to the target either way: x may hold a T *)
+  let related c d = subclass c d || subclass d c in
+  let unsupported m = error a.loc "narrow() of a %s with %s is not supported yet (its %s member)" (ty_name x.ty) n (ty_name m) in
+  match x.ty with
+  | TAny ->
+    let nt = match (builtin, cls) with
+      | Some "int", _ -> TInt | Some "float", _ -> TFloat | Some "bool", _ -> TBool | Some "str", _ -> TStr
+      | Some "list", _ -> TList TAny | Some "dict", _ -> TDict (TStr, TAny)
+      | _, Some c -> (
+        match unboxable (TClass c) with
+        | Some why -> error t.A.loc "narrow() of an Any with %s: %s" n why
+        | None -> TClass c)
+      | _ -> error t.A.loc "narrow() of an Any takes int, float, bool, str, list, dict or a class here" in
+    narrowed nt
+  | (TClass c | TOptional (TClass c)) when not c.value && not (is_protocol c) && not (is_typeddict c) -> (
+    let optional = match x.ty with TOptional _ -> true | _ -> false in
+    match cls with
+    | Some d when subclass c d && not optional -> expect_ty loc ~target:(TClass d) x   (* always one *)
+    | Some d when related c d -> narrowed (TClass d)   (* a subclass, or None tested *)
+    | Some _ -> always x.ty
+    | None -> error t.A.loc "narrow() of a %s takes a class" (ty_name x.ty))
+  | TUnion ts -> (
+    (* the members x may hold a T as: the same built-in type, or a class related to T's *)
+    let matches (m : ty) =
+      match (builtin, cls, m) with
+      | Some "int", _, TInt | Some "float", _, TFloat | Some "bool", _, TBool | Some "str", _, TStr -> true
+      | Some "list", _, TList _ | Some "dict", _, TDict _ | Some "set", _, TSet _ | Some "tuple", _, TTuple _ -> true
+      | _, Some d, TClass c -> related c d
+      | _ -> false in
+    match List.filter matches ts with
+    | [ m ] ->
+      List.iter (fun m' ->
+          match m' with
+          | TInt | TFloat | TBool | TStr | TNone | TClass _ -> ()
+          | _ -> unsupported m') ts;
+      (match (m, cls) with
+       | TClass _, Some d -> narrowed (TClass d)
+       | _ -> narrowed m)
+    | [] -> always x.ty
+    | m :: _ -> error a.loc "narrow() of a %s with %s, which several of its members may hold (%s ...), is not supported yet" (ty_name x.ty) n (ty_name m))
+  | TOptional m -> (
+    (* list[int] | None and the like: the member's type is not one isinstance names *)
+    match (builtin, m) with
+    | (Some "list", TList _ | Some "dict", TDict _ | Some "set", TSet _ | Some "str", TStr) -> unsupported m
+    | _ -> always x.ty)
+  | TBool when builtin = Some "int" ->
+    (* a bool is an int (mypy types the result int): the int it is, 1 or 0, which prints as one *)
+    Syntax.Diag.warn Syntax.Diag.Diff loc ~hint:"narrow to bool, or write `1 if x else 0`"
+      "narrow(int, x) of a bool gives an int, which prints as 1 or 0 where CPython keeps the bool (True or False)";
+    mk (IfExp (x, mk (Int 1L) TInt loc, mk (Int 0L) TInt loc)) TInt loc
+  | ty ->
+    let same = match (builtin, ty) with
+      | Some "int", TInt | Some "float", TFloat | Some "bool", TBool | Some "str", TStr | Some "list", TList _
+      | Some "dict", TDict _ | Some "set", TSet _ | Some "tuple", (TTuple _ | TTupleOf _) -> true
+      | _ -> false in
+    if same then x else always ty
 
 (* assert_never(x) where x has no value left (every value of its Literal or Enum was tested
    before): a statement that cannot run, an AssertionError if it did. *)
@@ -2695,6 +2823,36 @@ and translate_value = function
   | TUnion ts -> List.for_all (function TInt | TStr | TNone -> true | _ -> false) ts
   | _ -> false
 
+(* Whether [st] is `m.exit(...)` of the module sys (or an alias of it): it raises SystemExit, so
+   its block ends there for the narrowings (Narrow.exits) and the count (4.7) *)
+and is_sys_exit fs (st : A.stmt) =
+  match W.exit_call_module st with
+  | Some m -> (match global_of fs m with Some (GModule MSys) -> true | _ -> false)
+  | None -> false
+
+(* sys.exit(status), a statement: raise SystemExit(status) (SPEC.md 4.2). The status is what
+   typeshed's sys._ExitCode allows: an int, a str or None. *)
+and sys_exit fs loc args kws =
+  if kws <> [] then error loc "sys.exit() takes no keyword arguments";
+  let xs = match args with
+    | [] -> []
+    | [ a ] ->
+      let x = check_expr fs a in
+      let rec ok = function
+        | TInt | TBool | TStr | TNone -> true
+        | TLiteral (b, _) -> ok b
+        | TOptional t -> ok t
+        | TUnion ts -> List.for_all ok ts
+        | _ -> false in
+      if not (ok x.ty) then
+        error a.loc "sys.exit() takes an int, a str or None (typeshed's sys._ExitCode), not %s" (ty_name x.ty);
+      [ to_any a.loc x ]
+    | _ -> error loc "sys.exit() takes at most 1 argument (%d given)" (List.length args) in
+  (* None (or none given) gives a SystemExit with no args, as CPython's sys.exit makes it *)
+  let name = match xs with [] -> "snakehead::exception_with<snakehead::SystemExit>" | _ -> "snakehead::system_exit" in
+  call_rt (runtime ~allocates:"allocates a SystemExit" ~level:Heap ~escape:(ArgsStored "stored in the exception's args")
+             (CFunc name)) (TClass (Exceptions.find "SystemExit")) loc xs
+
 (* A call of module [m]'s function [attr] (random). *)
 and call_module_fn fs loc m attr args kws =
   match (Hashtbl.find fs.menv.globals m, attr) with
@@ -2703,6 +2861,7 @@ and call_module_fn fs loc m attr args kws =
     match simple_args fs loc attr args kws 1 with
     | [ ({ ty = TInt; _ } as x) ] -> call_builtin RandomSeed TNone loc [ x ]
     | _ -> error loc "random.seed() takes an int")
+  | GModule MSys, "exit" -> error loc "sys.exit() is supported as a statement only (it raises SystemExit)"
   | GModule MSys, "exception" ->
     (* the exception being handled, or None (CPython 3.11 and later); an Ordered read: what is
        handled changes as clauses start and end *)
@@ -4418,6 +4577,7 @@ and check_stmt fs (st : A.stmt) : stmt list =
   (* an exit: the count goes to its targets (Narrow.frames) *)
   (match st.s with
    | A.Raise _ -> exit_raise ()
+   | _ when is_sys_exit fs st -> exit_raise ()
    | A.Return _ -> exit_return ()
    | A.Break -> exit_loop true
    | A.Continue -> exit_loop false
@@ -4472,6 +4632,9 @@ and check_stmt_ fs (st : A.stmt) : stmt list =
   | A.AnnAssign ({ desc = A.Name n; loc = tloc }, ann, Some ({ desc = A.Yield _ | A.YieldFrom _ | A.Await _; _ } as v), _) ->
     check_suspend fs loc v (Some (tloc, n, Some (ann_ty fs.menv ann)))
   | A.Return (Some ({ desc = A.Await _ | A.YieldFrom _; _ } as v)) -> return_suspend fs st v
+  | A.Expr { desc = A.Call ({ desc = A.Attribute ({ desc = A.Name m; _ }, "exit"); _ }, args, kws); _ }
+    when global_of fs m = Some (GModule MSys) ->
+    one (Raise (Some (sys_exit fs loc args kws), None))
   | A.Expr e -> one (ExprStmt (check_expr fs e))
   | A.Assign ([ target ], value) -> check_assign fs loc target value
   | A.Assign (targets, value) -> assign_chained fs loc targets value   (* a = b = v *)
@@ -4488,7 +4651,9 @@ and check_stmt_ fs (st : A.stmt) : stmt list =
   | A.Pass -> one Pass
   | A.Break | A.Continue ->
     if fs.loops = 0 then error loc "break/continue outside a loop";
-    if fs.in_finally then error loc "break/continue inside finally is not allowed (it would swallow the exception in flight; PEP 765)";
+    (* one that leaves a finally clause; a loop inside the clause may be left (SPEC.md 4.2) *)
+    if fs.in_finally = Some fs.loops then
+      error loc "break/continue that leaves a finally clause is not allowed (it would swallow the exception in flight; PEP 765)";
     one (if st.s = A.Break then Break else Continue)
   | A.Raise (None, None) -> (
     (* a bare raise: the clause's exception where it is named; anywhere else (a clause without
@@ -4794,19 +4959,19 @@ and check_if fs loc (test : A.expr) (body : A.stmt list) (orelse : A.stmt list) 
   let o = check_block fs orelse in
   let else_end = fs.narrowed in
   let else_ran = !code_ran in
-  code_ran := (match (exits body, exits orelse) with
+  code_ran := (match (exits ~is_exit:(is_sys_exit fs) body, exits ~is_exit:(is_sys_exit fs) orelse) with
       | true, false -> else_ran
       | false, true -> then_ran
       | _ -> max then_ran else_ran);
   (* after `if x is None: return`, what the other branch narrows holds on *)
   let kept =
-    match (exits body, exits orelse) with
+    match (exits ~is_exit:(is_sys_exit fs) body, exits ~is_exit:(is_sys_exit fs) orelse) with
     | true, false -> kill_assigned fs (else_n @ saved) orelse
     | false, true -> kill_assigned fs (then_n @ saved) body
     | _ -> kill_assigned fs saved (body @ orelse) in
   (* and what every branch that runs on ends with: after `if self.kids is None: self.kids = []`,
      the field holds a list on both ways *)
-  let ends = (if exits body then [] else [ then_end ]) @ (if exits orelse then [] else [ else_end ]) in
+  let ends = (if exits ~is_exit:(is_sys_exit fs) body then [] else [ then_end ]) @ (if exits ~is_exit:(is_sys_exit fs) orelse then [] else [ else_end ]) in
   fs.narrowed <- add_missing kept (meet ends);
   one (If (c, b, o))
 
@@ -5049,7 +5214,7 @@ and for_iterate (iter : A.expr) loop (it : expr) =
 (* return, of what the function gives (a generator's return type, an async def's result) *)
 and check_return fs loc (v : A.expr option) =
   let one s = [ mk_stmt s loc ] in
-  if fs.in_finally then error loc "return inside finally is not allowed (it would swallow the exception in flight; PEP 765)";
+  if fs.in_finally <> None then error loc "return inside finally is not allowed (it would swallow the exception in flight; PEP 765)";
   (* what return gives: in a generator its return type, in an async def its result *)
   let target = match fs.ret with
     | _ when fs.gen_elt = None -> fs.ret
@@ -5101,13 +5266,10 @@ and check_raise fs loc (e : A.expr) (cause : A.expr option) =
         x.ty loc [ x; y ] in
   match x.ty with
   | TClass c when subclass c (base_exception fs.menv) ->
-    (* SystemExit and KeyboardInterrupt end the program as CPython's do only with C2 (a
-       silent exit with the code; the interrupt's exit status): until then, not raised *)
-    List.iter (fun (name, what) ->
-        if subclass c (Exceptions.find name) then
-          error e.loc "raising %s is not supported yet (CPython would %s)" name what)
-      [ ("SystemExit", "end the program with its code, without a traceback");
-        ("KeyboardInterrupt", "end the program as interrupted") ];
+    (* KeyboardInterrupt ends the program as interrupted, which waits for the interrupt API (4.6):
+       not raised yet. SystemExit ends it with its code (the runtime's run_main). *)
+    if subclass c (Exceptions.find "KeyboardInterrupt") then
+      error e.loc "raising KeyboardInterrupt is not supported yet (CPython would end the program as interrupted)";
     one (Raise (Some x, None))
   | _ -> error e.loc "raise needs an exception"
 
@@ -5159,7 +5321,7 @@ and check_try fs loc (body : A.stmt list) (handlers : A.handler list) (orelse : 
         fs.narrowed <- handler_start;
         code_ran := handler_ran;
         let body = within (FTry { exc = ref 0; fin = fin2 }) (fun () -> check_block fs h.hbody) in
-        if not (exits h.hbody) then begin
+        if not (exits ~is_exit:(is_sys_exit fs) h.hbody) then begin
           handler_ends := fs.narrowed :: !handler_ends;
           ends_ran := !code_ran :: !ends_ran
         end;
@@ -5171,14 +5333,14 @@ and check_try fs loc (body : A.stmt list) (handlers : A.handler list) (orelse : 
   fs.narrowed <- body_end;
   code_ran := body_ran;
   let o = within (FTry { exc = ref 0; fin = fin2 }) (fun () -> check_block fs orelse) in
-  if not (exits body || exits orelse) then ends_ran := !code_ran :: !ends_ran;
+  if not (exits ~is_exit:(is_sys_exit fs) body || exits ~is_exit:(is_sys_exit fs) orelse) then ends_ran := !code_ran :: !ends_ran;
   (* after the statement: the largest count of the paths that fall out of it *)
   code_ran := List.fold_left max start_ran !ends_ran;
   (* after the statement: what the body (and else) and every handler that runs on end with *)
   if hs <> [] then fs.narrowed <- meet (fs.narrowed :: !handler_ends);
   let after = fs.narrowed in
   let saved = fs.in_finally in
-  fs.in_finally <- true;
+  fs.in_finally <- Some fs.loops;
   (* finally may start anywhere in the body, a handler or else (a return, a raise) *)
   if final <> [] then begin
     fs.narrowed <- meet [ after; kill_assigned fs start (body @ List.concat_map (fun (h : A.handler) -> h.hbody) handlers @ orelse) ];
@@ -6356,7 +6518,7 @@ and make_scope menv ~self_cls ~ret ~in_init ~gen_elt (params : param list) (body
         error loc "global %s: %s is not a variable of this module; give it a value at the module's top (%s: T = ...), so that it has a type" n n n
       | Some _ -> error loc "global %s: %s is a function, class or import of the module, not a variable" n n) (W.global_decls body);
   { menv; self_cls; ret; in_init; gen_elt; local_names; vars; scoped = []; unbound = []; narrowed = []; loops = 0;
-    in_finally = false; handler = [];
+    in_finally = None; handler = [];
     outer = None; captures = []; body_ast = body; param_names = List.map (fun p -> p.pname) params;
     comp_state = None; uses_self = false; nonlocals = []; local_funcs = [] }
 
@@ -6587,7 +6749,8 @@ let import_names menv modname (names : A.alias list) =
         | "dataclasses", ("dataclass" | "field" | "InitVar" | "KW_ONLY" | "replace" | "astuple" | "asdict" | "fields")
         | "typing", ("Final" | "ClassVar" | "Any" | "Annotated" | "Optional" | "Union" | "TypeAlias") | ("collections.abc" | "typing"), ("Iterator" | "Generator" | "Coroutine")
         | "types", "TracebackType" -> true
-        | _, ("realtime" | "reflect" | "jobs") when lang -> true
+        | _, ("realtime" | "reflect" | "jobs" | "narrow") when lang -> true
+        | "typing", "cast" -> true
         | _, "cpp" when lang && Stdmods.in_std_module () -> true   (* a function of the runtime's (Stdmods.externs) *)
         | "snakehead", "third_party_notices" -> true
         | "typing", ("Literal" | "assert_never" | "overload" | "Protocol" | "NamedTuple" | "TypedDict" | "Required" | "NotRequired") -> true

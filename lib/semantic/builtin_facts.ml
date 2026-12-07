@@ -93,6 +93,7 @@ let info_of (bk : bkind) (ret : ty) : info =
      escape analysis follows the object through it, Escape.flows) *)
   | AnyBox | AnyIs _ -> fact ~escape:ArgsPrinted CForm
   | AnyGet _ -> fact ~fails:true ~escape:ArgsPrinted CForm   (* another type by now: TypeError *)
+  | Narrow _ -> fact ~fails:true ~escape:ArgsPrinted CForm   (* another type: TypeError *)
   (* reflection (4.5): never realtime (it counts as allocating), may fail, raises nothing;
      every object it takes escapes (the receiver too: steps 2 and 3 run code on it) *)
   | Reflect (op, _) ->

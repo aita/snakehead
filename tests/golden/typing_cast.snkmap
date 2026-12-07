@@ -1,0 +1,66 @@
+snakehead-sourcemap 1
+file typing_cast.cppm typing_cast.py
+52 9 class Shape:
+63 14 class Square(Shape):
+78 22 class Circle(Shape):
+file typing_cast.impl.cpp typing_cast.py
+24 10 def area(self) -> float:
+29 11 return 0.0
+42 15 def __init__(self, side: float) -> None:
+47 16 self.side = side
+51 18 def area(self) -> float:
+56 19 return self.side * self.side
+74 23 def __init__(self, r: float) -> None:
+79 24 self.r = r
+97 27 def pick(s: Square) -> Shape:
+102 28 return cast(Shape, s)
+106 31 def maybe(s: Square) -> Shape | None:
+111 32 return cast(Shape | None, s)
+115 35 def widen(n: int) -> int | str:
+120 36 return cast(int | str, n)
+124 39 def describe(v: int | str | None) -> str:
+129 40 return f"{v}"
+133 43 def as_square(s: Shape) -> Square:
+139 44 return narrow(Square, s)
+145 47 def as_int(v: Any) -> int:
+151 48 return narrow(int, v)
+157 51 def main() -> None:
+164 52 print(pick(Square(2.0)).area(), type(pick(Square(1.0))).__name__)
+176 53 print(maybe(Square(3.0)) is not None)
+181 54 w = widen(4)
+184 55 print(describe(w), describe(cast(int | str | None, "x")))
+192 56 print(as_square(Square(1.5)).side)
+197 57 try:
+201 58 as_square(Circle(1.0))
+207 60 print("TypeError:", e)
+209 57 try:
+210 61 o: Shape | None = None
+211 62 try:
+214 63 narrow(Shape, o)
+218 65 print("TypeError:", e)
+220 62 try:
+221 66 box: Any = 41
+223 67 print(as_int(box) + 1)
+227 68 values: list[Any] = ["s", 2.5, None, [1], Square(1.0)]
+234 69 for a in values:
+235 70 try:
+238 71 as_int(a)
+242 73 print("TypeError:", e)
+244 70 try:
+246 74 s: Any = "text"
+248 75 print(narrow(str, s).upper(), narrow(float, 2.5) * 2)
+251 76 xs: Any = [1, "a"]
+254 77 print(len(narrow(list, xs)))
+257 78 u: int | str = "u"
+260 79 print(narrow(str, u) + "!")
+263 80 try:
+266 81 narrow(int, u)
+270 83 print("TypeError:", e)
+272 80 try:
+274 84 sq: Any = Square(2.0)
+278 85 print(narrow(Square, sq).area())
+283 86 try:
+286 87 narrow(Circle, sq)
+290 89 print("TypeError:", e)
+292 86 try:
+296 92 main()

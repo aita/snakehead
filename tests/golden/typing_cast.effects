@@ -1,0 +1,13 @@
+Shape.area: realtime
+Square.__init__: realtime
+Square.area: realtime
+Circle.__init__: realtime
+pick: realtime
+maybe: realtime
+widen: realtime
+describe: not realtime: line 40 allocates a str
+as_square: may raise TypeError; realtime
+as_int: may raise TypeError; realtime
+main: may raise TypeError; not realtime: line 52 allocates a Square object (it escapes: passed to pick, which keeps it at line 52)
+$init: may raise TypeError; not realtime: line 92 calls main, which allocates a Square object (it escapes: passed to pick, which keeps it at line 52) (line 52)
+$start: may raise TypeError; not realtime: line 92 calls $init, which calls main, which allocates a Square object (it escapes: passed to pick, which keeps it at line 52) (line 52)

@@ -25,6 +25,9 @@ Under CPython these are ordinary Python; Snakehead gives them their compiled mea
   program (the runtime's and the standard modules' notices, then what the program's hosts
   added); here, under CPython, the Snakehead part alone (the copy
   beside this file).
+- `narrow(T, x)` (specification 3.4): `x` as a `T`, or `TypeError("expected T, got U")` where
+  it is not one (`isinstance`), the same compiled. The checked form of `typing.cast`, which
+  Snakehead accepts only where the value is a `T` already.
 - Reflection (specification 3.6): the submodule `snakehead.reflect` (`from snakehead import
   reflect`), fields by name, typed.
 - C functions of a library ("snakehead.ffi"): a static subset of cffi's API mode; under
@@ -43,7 +46,7 @@ __all__ = [
     "allocates", "cpp", "not_overridable", "reenters", "virtual", "realtime",
     "i8", "i16", "i32", "i64", "u8", "u16", "u32", "u64", "f32", "f64",
     "wrap_i8", "wrap_i16", "wrap_i32", "wrap_i64", "wrap_u8", "wrap_u16", "wrap_u32", "wrap_u64",
-    "Ordered", "third_party_notices",
+    "Ordered", "third_party_notices", "narrow",
 ]
 
 T = TypeVar("T")
@@ -97,6 +100,16 @@ def third_party_notices() -> str:
 
     A compiled program returns its whole THIRD-PARTY-NOTICES.txt, with what its hosts added."""
     return (Path(__file__).with_name("THIRD-PARTY-NOTICES.txt")).read_text(encoding="utf-8")
+
+
+# -- narrowing ----------------------------------------------------------------------------
+
+def narrow(cls: type[T], value: object) -> T:
+    """`value` as a `cls`, or TypeError("expected cls, got type(value)") with the classes' names.
+    `cls` is one class `isinstance` takes (specification 3.4)."""
+    if isinstance(value, cls):
+        return value
+    raise TypeError(f"expected {cls.__name__}, got {type(value).__name__}")
 
 
 # -- type parameters ----------------------------------------------------------------------

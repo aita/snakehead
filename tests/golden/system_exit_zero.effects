@@ -1,0 +1,3 @@
+check: may raise SystemExit, IndexError; realtime
+$init: may raise SystemExit, IndexError; not realtime: line 11 allocates a list
+$start: may raise SystemExit, IndexError; not realtime: line 11 calls $init, which allocates a list (line 11)

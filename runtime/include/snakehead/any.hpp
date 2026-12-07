@@ -212,6 +212,13 @@ E* exception_with(const A&... a)
     return e;
 }
 
+// sys.exit(status): SystemExit(status), and SystemExit() with no args for None, as CPython's
+// sys.exit makes it (PyErr_SetObject).
+inline SystemExit* system_exit(const Any& status)
+{
+    return status.is_none() ? exception_with<SystemExit>() : exception_with<SystemExit>(status);
+}
+
 // BaseException.__init__(self, *args) (super().__init__(a, b) in a script's exception class):
 // args become the arguments, boxed by the compiler; none, ().
 template <class... A>
@@ -245,6 +252,44 @@ inline tuple_of<Any> exception_args(BaseException* e)
     }
     return tuple_of<Any>(list<Any>::of_object(static_cast<ListObject<Any>*>(e->args_)));
 }
+
+// (generators.hpp) A generator's return value as the args of its StopIteration: (r,), or null for
+// None and for a value an Any cannot hold (its StopIteration then has no value).
+namespace detail {
+template <class R>
+Object* return_args(const R& r)
+{
+    if constexpr (requires { box(r); }) {
+        if (is_none_value(r))
+            return nullptr;
+        tuple_of<Any> args;
+        args.append(box(r));
+        return args.object();
+    } else {
+        return nullptr;
+    }
+}
+}  // namespace detail
+
+// StopIteration.value: its first argument, or None (CPython's StopIteration.__init__), boxed as
+// typeshed types it (Any).
+inline Any exception_value(const BaseException* e)
+{
+    const auto* args = static_cast<const ListObject<Any>*>(e->args_);
+    if (args == nullptr || args->items.empty())
+        return Any();
+    return detail::ListSlot<Any>::get(args->items[0]);
+}
+
+// SystemExit.code, as typeshed types it (sys._ExitCode, int | str | None): None for no argument,
+// the argument for one (CPython's SystemExit.__init__). A code that is none of them (a bool, a
+// float, the tuple of several arguments) raises TypeError: the union cannot hold it.
+SNAKEHEAD_RAISES std::variant<Int, str, std::monostate> exception_code(const BaseException* e);
+
+// An uncaught SystemExit ends a stand-alone program as CPython's does (_Py_HandleSystemExit): no
+// report, status 0 for a code of None, the int itself for an int (a bool's 0 or 1), and for any
+// other code str(code) on stderr and status 1.
+int system_exit_status(const BaseException* e);
 
 // e.__cause__, e.__context__, e.__suppress_context__
 inline BaseException* exception_cause(const BaseException* e) { return e->cause; }
@@ -293,6 +338,125 @@ E* with_cause(E* e, BaseException* cause)
 // none is (false: an exception raised here, whose entry the frame adds).
 // Inline, so that raise() is called from the generated code: its return address is the place an
 // uncaught one is reported at (until E3 reports from the traceback).
+// -- snakehead.narrow(T, x) (SPEC.md 3.4) ----------------------------------------------------
+// x as a T, or TypeError("expected T, got U") with the classes' __name__s, as the support package
+// raises it under CPython. Each returns a placeholder after it raised.
+
+namespace detail {
+SNAKEHEAD_RAISES SNAKEHEAD_COLD void narrow_failed(const char* expected, const char* got);
+// x an Any: the boxed value's type is U; a bool where an int is asked for is told apart, since
+// CPython gives the bool back there and an int cannot hold one
+SNAKEHEAD_RAISES SNAKEHEAD_COLD void narrow_any_failed(const char* expected, const Any& a);
+
+// a union member's type's __name__, as narrow names it
+template <class T>
+const char* narrow_name()
+{
+    if constexpr (std::is_same_v<T, Int>)
+        return "int";
+    else if constexpr (std::is_same_v<T, double>)
+        return "float";
+    else if constexpr (std::is_same_v<T, bool>)
+        return "bool";
+    else if constexpr (std::is_same_v<T, str>)
+        return "str";
+    else if constexpr (std::is_same_v<T, std::monostate>)
+        return "NoneType";
+    else
+        return type_short_name(&std::remove_pointer_t<T>::descriptor);
+}
+template <class T>
+const char* narrow_name_of(const T& v)
+{
+    if constexpr (std::is_pointer_v<T>)
+        return type_name(v);
+    else
+        return narrow_name<T>();
+}
+}  // namespace detail
+
+SNAKEHEAD_RAISES SNAKEHEAD_INLINE Int narrow_any_int(const Any& a)
+{
+    if (a.type() == &int_type) [[likely]]
+        return a.int_value();
+    detail::narrow_any_failed("int", a);
+    return 0;
+}
+SNAKEHEAD_RAISES SNAKEHEAD_INLINE double narrow_any_float(const Any& a)
+{
+    if (a.type() == &float_type) [[likely]]
+        return a.float_value();
+    detail::narrow_any_failed("float", a);
+    return 0.0;
+}
+SNAKEHEAD_RAISES SNAKEHEAD_INLINE bool narrow_any_bool(const Any& a)
+{
+    if (a.type() == &bool_type) [[likely]]
+        return a.bool_value();
+    detail::narrow_any_failed("bool", a);
+    return false;
+}
+SNAKEHEAD_RAISES SNAKEHEAD_INLINE str narrow_any_str(const Any& a)
+{
+    if (a.type() == &StrObject::descriptor) [[likely]]
+        return str::of_object(static_cast<StrObject*>(a.object()));
+    detail::narrow_any_failed("str", a);
+    return str();
+}
+SNAKEHEAD_RAISES SNAKEHEAD_INLINE list<Any> narrow_any_list(const Any& a)
+{
+    if (a.type() == &ListObject<Any>::descriptor) [[likely]]
+        return list<Any>::of_object(static_cast<ListObject<Any>*>(a.object()));
+    detail::narrow_any_failed("list", a);
+    return list<Any>();
+}
+SNAKEHEAD_RAISES SNAKEHEAD_INLINE dict<str, Any> narrow_any_dict(const Any& a)
+{
+    if (a.type() == &DictObject<str, Any>::descriptor) [[likely]]
+        return dict<str, Any>::of_object(static_cast<DictObject<str, Any>*>(a.object()));
+    detail::narrow_any_failed("dict", a);
+    return dict<str, Any>();
+}
+template <class T>
+SNAKEHEAD_RAISES SNAKEHEAD_INLINE T* narrow_any_object(const Any& a)
+{
+    if (any_is_object<T>(a)) [[likely]]
+        return static_cast<T*>(a.object());
+    detail::narrow_any_failed(type_short_name(&T::descriptor), a);
+    return nullptr;
+}
+
+// x an object (or None) of class U, T a class deriving from U (or U itself)
+template <class T, class U>
+SNAKEHEAD_RAISES SNAKEHEAD_INLINE T* narrow_object(U* o)
+{
+    if (is<T>(o)) [[likely]]
+        return static_cast<T*>(o);
+    detail::narrow_failed(type_short_name(&T::descriptor), type_name(o));
+    return nullptr;
+}
+
+// x a union, T its member K
+template <std::size_t K, class... Ts>
+SNAKEHEAD_RAISES SNAKEHEAD_INLINE std::variant_alternative_t<K, std::variant<Ts...>> narrow_member(const std::variant<Ts...>& v)
+{
+    using T = std::variant_alternative_t<K, std::variant<Ts...>>;
+    if (v.index() == K) [[likely]]
+        return std::get<K>(v);
+    detail::narrow_failed(detail::narrow_name<T>(), std::visit([](const auto& m) { return detail::narrow_name_of(m); }, v));
+    return T{};
+}
+
+// x a union, T a class related to its member K's (a subclass of it, or a base)
+template <std::size_t K, class T, class... Ts>
+SNAKEHEAD_RAISES SNAKEHEAD_INLINE T* narrow_member_object(const std::variant<Ts...>& v)
+{
+    if (v.index() == K && is<T>(std::get<K>(v))) [[likely]]
+        return static_cast<T*>(std::get<K>(v));
+    detail::narrow_failed(type_short_name(&T::descriptor), std::visit([](const auto& m) { return detail::narrow_name_of(m); }, v));
+    return nullptr;
+}
+
 BaseException* no_active_exception();   // RuntimeError("No active exception to reraise")
 SNAKEHEAD_RAISES SNAKEHEAD_INLINE bool reraise()
 {

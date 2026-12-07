@@ -1,0 +1,39 @@
+snakehead-sourcemap 1
+file finally_inner_loop.cppm finally_inner_loop.py
+21 19 def first(xs: list[int]) -> int:
+file finally_inner_loop.impl.cpp finally_inner_loop.py
+20 19 def first(xs: list[int]) -> int:
+25 20 for x in xs:
+26 21 return x
+28 22 return -1
+34 5 def cleanup(items: list[int]) -> int:
+39 6 total = 0
+40 7 try:
+42 8 total = sum(items)
+46 10 for i in items:
+47 11 if i < 0:
+48 12 continue
+50 13 if i > 10:
+51 14 break
+53 15 total += i
+55 16 while True:
+56 17 break
+58 19 def first(xs: list[int]) -> int:
+60 24 total += first(items)
+64 7 try:
+65 25 return total
+69 28 def nested() -> None:
+74 29 for round in range(2):
+75 30 try:
+78 31 if round == 1:
+80 32 raise ValueError("boom")
+85 34 print("caught", e)
+88 36 for j in range(5):
+89 37 if j == 2:
+90 38 break
+92 39 print(round, j)
+95 30 try:
+100 42 print(cleanup([1, -2, 3, 20, 4]))
+112 43 print(cleanup([]))
+115 44 nested()
+120 42 print(cleanup([1, -2, 3, 20, 4]))

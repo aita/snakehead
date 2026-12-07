@@ -4245,9 +4245,9 @@ each call and return with the exception pending, the list as it was (`sort_keyed
 catches, since CPython's int does not overflow: `fault_to_pending` leaves it one, the cleanups
 run on its way out (a raise or a fault in a finally or `__exit__` there replaces it, as CPython's
 would, with it as the `__context__`), a job's keeps it for `result()`, and it is not in the raise
-sets; a generator's region drops a raise in its cleanup on such a fault's way out; `raise SystemExit(...)` and `raise
-KeyboardInterrupt` (or a subclass) are rejected at compile time until C2 gives them CPython's
-exit; the operator, `__str__` and host-virtual rules check
+sets; a generator's region drops a raise in its cleanup on such a fault's way out; `raise
+KeyboardInterrupt` (or a subclass) is rejected at compile time until 4.6 (`raise SystemExit` was
+too, until C6); the operator, `__str__` and host-virtual rules check
 user classes only (a built-in raise inside those methods is not rejected until Q1 and H1); a
 `MemoryError` fault has no object and goes on
 outward everywhere; the uncaught report gives `Type: arg` for one
@@ -4287,7 +4287,7 @@ NameError at run time). An `__exit__` that uses `exc_type` or `tb` has the three
 (`const Descriptor*`, the exception, `Traceback*`), which `detail::call_exit` already passes; one
 that does not keeps the one-argument form; `exc_type` reads as a type object (`__name__`, printed
 as `<class 'KeyError'>`). Not in C2: writing `__cause__`, `__context__` or `__suppress_context__`,
-`__traceback__` (E3), `StopIteration.value` and `SystemExit.code` (with C6), an exception
+`__traceback__` (E3), `StopIteration.value` and `SystemExit.code` (built in C6), an exception
 `__init__` taking `*args` (rejected), printing `e.args` (an `Any`, rejected by 3.2's rule until it
 is narrowed), and OSError's `[Errno n]` text.
 
@@ -4353,6 +4353,59 @@ is narrowed), and OSError's `[Errno n]` text.
   `Iterator[int]` value 2.1 against 2.75 (the running link and the handled-exception test);
   a generator suspended in a try/finally 5.9 against 7.9 (also `region_step`'s handled
   exception); `send()` 3.0 against 3.9 (the None slot and the unstarted test).
+
+**What is built (C6: small language items).**
+
+- *`sys.exit(status)`* is a statement the checker makes a `raise` of `snakehead::system_exit(box)`
+  (`exception_with<SystemExit>()` for no argument): SystemExit(status), with no args for None, as
+  CPython's `sys.exit` makes it. The status is what typeshed's `sys._ExitCode` allows (an int, a
+  bool, a str, None or a union of them; anything else, keyword arguments and more than one
+  argument are compile errors). Used inside an expression it is a compile error (it raises,
+  and Snakehead has no `NoReturn` yet). The narrowings and the count of 4.7 take a `sys.exit()`
+  statement for the end of its block (`Check.is_sys_exit`, which resolves the name: `import sys
+  as s; s.exit()` too). `raise SystemExit(...)` is no longer
+  rejected (`KeyboardInterrupt` still is, until 4.6). Uncaught, `run_main` ends the program with
+  `system_exit_status` (CPython's `_Py_HandleSystemExit`): no report; 0 for no code or None,
+  the int (a bool's 0 or 1), otherwise `str(code)` on stderr and status 1. A host entry is not
+  changed (9.4 C2 is open).
+- *`SystemExit.code`* is `int | str | None` as typeshed types it (`exception_code`, from args as
+  CPython's `__init__` sets it); a code the union cannot hold (a bool, a float, the tuple of
+  several arguments) raises TypeError where it is read, a run-time difference (the PR's decision
+  item). *`StopIteration.value`* is `Any` as typeshed has it (`exception_value`: the first
+  argument, or None). A generator's end gives `next()`, `send()` and `throw()`
+  StopIteration(value) for a return value that is not None (`Iterator::stop_args`, a virtual
+  with a null default; `Generator<Y, S, R>` boxes `returned`), and a later `next()` one with no
+  value; a return value an `Any` cannot hold (a `list[int]`, a value dataclass) gives no value.
+- *`return` / `break` / `continue` leaving a `finally`* stay compile errors; `in_finally` is the
+  number of loops around the clause, so a `break` or `continue` of a loop inside the clause is
+  accepted, and a function defined in the clause has its own scope (a `return` there was already
+  accepted).
+- *`typing.cast(T, x)`* (`from typing import cast`): accepted only where x's type after narrowing
+  is a subtype of T by the class and union rules (a subclass to a base, not a Protocol; a value
+  to a union or an Optional holding its type; a union to a wider union; a Literal to its type),
+  and then compiled as the assignment to a T. Rejected: from or to Any, int to float and bool to
+  int (CPython keeps the value, which prints otherwise), and a cast to the type x has already
+  (mypy --strict's `warn_redundant_casts` rejects it too).
+- *`snakehead.narrow(T, x)`* (`from snakehead import narrow`; the support package's function
+  under CPython): `Builtin Narrow T`, lowered by x's type to `narrow_any_int` ... `narrow_any_object<T>`
+  (an Any: int, float, bool, str, list, dict or a class), `narrow_object<T, U>` (an object or
+  None, T a subclass or a base of its class: `D | None` to `Base` tests None only),
+  `narrow_member<K>` (a union of int, float, bool, str, None and classes, T a member) or
+  `narrow_member_object<K, T>` (T a subclass or base of the one class member related to it;
+  several related members are not supported yet). An upcast of a non-optional object is the
+  assignment. Each returns x as the T or raises TypeError("expected T, got
+  U"), the support package's text. A value whose static type is T already is given back; one
+  that can never be a T (a Square for Circle, an int for float) is a compile error, since the
+  call always raises. Not built: an Enum T, a union with other members. An Any holding a bool
+  narrowed to int raises TypeError (an int cannot hold the bool CPython gives back), as reading a
+  bool narrowed to int out of an Any does; `narrow(int, b)` of a `bool` value is typed int, as
+  mypy types it, and gives 1 or 0 (a cpython-diff warning: it prints as an int). Types are
+  compared with `equal_ty` and classes by `==` (a class record is cyclic). `send(None)` to a
+  generator whose send type is None now compiles (a `nullptr_t` overload of `snakehead::send`).
+- *`int ** int`*: a constant negative exponent gives a float (before C6). The type for an
+  exponent whose sign is not known when compiling waits on decision 5; until then it is
+  an int, and a negative exponent raises ValueError at run time (`ipow`). *`sum()` of floats*
+  without a float start was done in C1 part 2.
 
 The rest is a design note, not a description of what is built. It is task P1,
 for the decisions as SPEC.md sections 3.1, 4, 5.2, 7.4, 7.5 and 8.1 have them in

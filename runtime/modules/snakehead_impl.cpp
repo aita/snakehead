@@ -26,6 +26,7 @@ module;
 #include <string_view>
 #include <thread>
 #include <unordered_set>
+#include <variant>
 #include <vector>
 #if defined(_MSC_VER) && !defined(__clang__)
 #include <intrin.h>   // _ReturnAddress (macros and headers do not cross module boundaries)

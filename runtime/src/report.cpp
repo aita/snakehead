@@ -2,6 +2,7 @@
 // report of the fault being unwound or of an uncaught exception. (core.cpp's code, moved here.)
 #ifndef SNAKEHEAD_IN_MODULE   // as a unit of the module, the interface is already imported
 #include "snakehead/core.hpp"
+#include "snakehead/any.hpp"
 #endif
 
 #ifndef SNAKEHEAD_IN_MODULE   // as a unit of the module, these are in its global module fragment
@@ -434,6 +435,10 @@ int run_main(void (*body)(), int argc, char** argv)
     std::fflush(stdout);
     if (stopped() != Fatal::none)   // a host entry inside the program (a driver) was stopped
         return 1;   // (status 1 for every kind, as an uncaught exception)
+    // an uncaught SystemExit (sys.exit()): CPython's status, with no report (SPEC.md 4.2)
+    const BaseException* uncaught = faulted ? (ctx().fault.kind == FaultKind::Uncaught ? ctx().fault_object : nullptr) : ctx().raised;
+    if (uncaught != nullptr && is<SystemExit>(uncaught))
+        return system_exit_status(uncaught);
     if (faulted) {
         std::fputs(fault_report_text().c_str(), stderr);
         return 1;

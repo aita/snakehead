@@ -20,6 +20,7 @@
 #include <map>
 #include <string>
 #include <unordered_set>
+#include <variant>
 #include <vector>
 #if defined(__EMSCRIPTEN__)
 #include <emscripten.h>
@@ -601,6 +602,71 @@ list<str> exception_notes(BaseException* e)
         return list<str>::of_object(make<ListObject<str>>());
     }
     return list<str>::of_object(static_cast<ListObject<str>*>(e->notes_));
+}
+
+std::variant<Int, str, std::monostate> exception_code(const BaseException* e)
+{
+    const std::size_t n = args_size(e);
+    if (n == 0)
+        return std::monostate{};
+    const char* held = "tuple";
+    if (n == 1) {
+        const Any& a = arg_at(e, 0);
+        if (a.is_none())
+            return std::monostate{};
+        if (a.type() == &int_type)
+            return Int(a.int_value());
+        if (a.type() == &StrObject::descriptor)
+            return str::of_object(static_cast<StrObject*>(a.object()));
+        held = type_short_name(a.type());
+    }
+    // on the stack: nothing with a destructor is live while the raise allocates (5.2 I1)
+    char text[200];
+    const int size = std::snprintf(text, sizeof text,
+                                   "SystemExit.code holds a %.80s, which int | str | None (typeshed's sys._ExitCode) cannot hold here", held);
+    raise_text<TypeError>(text, static_cast<std::size_t>(size));
+    return std::monostate{};
+}
+
+int system_exit_status(const BaseException* e)
+{
+    if (args_size(e) == 0)
+        return 0;
+    if (args_size(e) == 1) {
+        const Any& a = arg_at(e, 0);
+        if (a.is_none())
+            return 0;
+        if (a.type() == &int_type)
+            return static_cast<int>(a.int_value());
+        if (a.type() == &bool_type)
+            return a.bool_value() ? 1 : 0;
+    }
+    // str(code): str(e) from args, which is str(arg) for one and str(args) for several (a class's
+    // own __str__ is not CPython's choice here either)
+    const str text = exception_str(e);
+    const std::string_view v = text.view();
+    std::fwrite(v.data(), 1, v.size(), stderr);
+    std::fputc('\n', stderr);
+    return 1;
+}
+
+void detail::narrow_failed(const char* expected, const char* got)
+{
+    char text[240];
+    const int size = std::snprintf(text, sizeof text, "expected %.100s, got %.100s", expected, got);
+    raise_text<TypeError>(text, static_cast<std::size_t>(size));
+}
+
+void detail::narrow_any_failed(const char* expected, const Any& a)
+{
+    const char* got = a.is_none() ? "NoneType" : type_short_name(a.type());
+    if (a.type() == &bool_type && std::strcmp(expected, "int") == 0) {
+        static constexpr char text[] =
+            "snakehead.narrow(int, x) of a bool: an int cannot hold a bool here (CPython gives the bool back; narrow to bool first)";
+        raise_text<TypeError>(text, sizeof text - 1);
+        return;
+    }
+    narrow_failed(expected, got);
 }
 
 BaseException* no_active_exception()

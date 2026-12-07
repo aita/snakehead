@@ -84,7 +84,7 @@ let rec flows (e : expr) : value list =
   | Or xs | And xs -> List.concat_map flows xs
   | ToUnion (_, x) | WidenUnion x | UnionCast x | UnionGet (x, _) | NotNone x | NarrowedAs (x, _, _) -> flows x
   (* an object boxed as Any, or read back from one, is the same object *)
-  | Call (Builtin { bk = AnyBox | AnyGet _; _ }, [ x ], _) -> flows x
+  | Call (Builtin { bk = AnyBox | AnyGet _ | Narrow _; _ }, [ x ], _) -> flows x
   | _ -> []
 
 let analyse (body : stmt list) : body_result =
@@ -99,7 +99,7 @@ let analyse (body : stmt list) : body_result =
         | Ctor (c, sid) when not c.value -> sites := { sid; sloc = e.loc; scls = c; in_loop = loop; binder = None } :: !sites
         | _ -> ());
        match callee with
-       | Builtin { bk = AnyBox | AnyIs _ | AnyGet _; _ } -> ()   (* the object flows on with the box (flows) *)
+       | Builtin { bk = AnyBox | AnyIs _ | AnyGet _ | Narrow _; _ } -> ()   (* the object flows on with the box (flows) *)
        | Builtin { info = { args_escape = ArgsPrinted; _ }; _ } ->
          List.iter (fun x -> if printing_escapes x then esc_e (at "printed by a __str__ that keeps it" e.loc) x) args
        | Builtin { info = { args_escape = ArgsStored what; _ }; _ } ->

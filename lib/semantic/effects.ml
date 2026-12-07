@@ -199,6 +199,7 @@ let runtime_raises (call : bcpp) =
   | "snakehead::divmod_float" | "snakehead::divmod_int" -> [ zero_division ]
   | "snakehead::tuple_index" -> [ index_error ]
   | "snakehead::exception_notes" -> [ attribute_error ]   (* no add_note() yet *)
+  | "snakehead::exception_code" -> [ type_error ]   (* a code int | str | None cannot hold *)
   | "snakehead::delitem_u64" -> [ key_error ]
   | "snakehead::key_check" | "snakehead::del_key" -> [ key_error; value_error ]   (* a nan key *)
   | "pop" | "erase" -> [ index_error; key_error; value_error ]   (* a nan key *)
@@ -244,6 +245,7 @@ let rec builtin_raises (b : builtin) =
     | DelItem -> [ index_error; key_error; value_error ]   (* a nan key *)
     | Hash _ | FrozenSetOf -> [ value_error ]   (* a nan *)
     | AnyGet _ -> [ type_error; attribute_error ]
+    | Narrow _ -> [ type_error ]
     | Reflect _ -> [ attribute_error; type_error ]
     | _ -> runtime_raises b.info.bcall
 

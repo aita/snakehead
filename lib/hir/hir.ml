@@ -426,6 +426,9 @@ and bkind =
   | AnyGet of ty
       (** an Any narrowed to T, read as a T: checked again (a TypeError where it holds
           another type: a bool narrowed to int, a field changed since the test) *)
+  | Narrow of ty
+      (** snakehead.narrow(T, x): x (an Any, an object or a union) as T, its member or subclass, or
+          TypeError("expected T, got U") *)
   | JobSubmit
       (** snakehead.jobs.submit(f, *args) (jobs.hpp): the function (a FuncRef of a module
           function), then its arguments, sendable values each *)

@@ -588,3 +588,10 @@ let rec names_in_stmt acc (s : A.stmt) =
     e x;
     List.iter (fun (c : A.match_case) -> List.iter e (pattern_exprs c.pattern); Option.iter e c.guard; b c.mbody) cases
   | _ -> ()
+
+(* `m.exit(...)` as a statement: m, which the checker resolves (the module sys, or an alias of
+   it, makes it a raise of SystemExit, so the block ends there) *)
+let exit_call_module (s : A.stmt) =
+  match s.s with
+  | A.Expr { desc = A.Call ({ desc = A.Attribute ({ desc = A.Name m; _ }, "exit"); _ }, _, _); _ } -> Some m
+  | _ -> None

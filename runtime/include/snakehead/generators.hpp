@@ -32,7 +32,16 @@ struct RunningLink {
 template <class Y>
 struct Iterator : IteratorBase {
     virtual bool next(Y& out) = 0;
+    // The args of the StopIteration its end gives next(): a generator's return value, (value,),
+    // where it returned one that is not None; null (()) otherwise.
+    virtual Object* stop_args() { return nullptr; }
 };
+
+namespace detail {
+// (any.hpp) (r,) boxed, or null for None or a value an Any cannot hold
+template <class R>
+Object* return_args(const R& r);
+}  // namespace detail
 
 namespace detail {
 template <class T>
@@ -131,6 +140,14 @@ struct Generator : Iterator<Y> {
         trace(t, sent);
         trace(t, returned);
         t.mark(exc_);
+    }
+
+    Object* stop_args() override
+    {
+        if constexpr (std::is_same_v<R, NoneType>)
+            return nullptr;
+        else
+            return detail::return_args(returned);
     }
 };
 
@@ -371,14 +388,25 @@ void close_by_hand(Iterator<Y>* g)
 }
 
 // next(g): the next value, or StopIteration (pending) when the generator has finished.
+namespace detail {
+// The StopIteration of a generator's end: StopIteration(value) for a return value, as CPython's
+inline StopIteration* stop_iteration(Object* args)
+{
+    StopIteration* s = make<StopIteration>();
+    s->args_ = shaded(args);
+    return s;
+}
+}  // namespace detail
+
 template <class Y>
 Y next_or_stop(Iterator<Y>* g)
 {
     Y out{};
+    const bool finished = g->state == -1;   // before: a later next() gives a StopIteration of no value
     if (g->next(out))
         return out;
     if (!raised())
-        raise(make<StopIteration>());
+        raise(detail::stop_iteration(finished ? nullptr : g->stop_args()));
     return out;
 }
 
@@ -452,6 +480,13 @@ Y send(Generator<Y, S, R>* g, const std::type_identity_t<S>& v)
     return next_or_stop<Y>(g);
 }
 
+// g.send(None) of a generator whose send type is None: None is written nullptr
+template <class Y, class R>
+Y send(Generator<Y, NoneType, R>* g, std::nullptr_t)
+{
+    return send(g, NoneType{});
+}
+
 // g.throw(e): e is raised where the generator is suspended, and it runs on from there: the
 // value it yields next, or StopIteration if it finishes, or e (or what its handlers raise)
 // pending. A generator that has not started finishes at once, and e is pending; so for one
@@ -480,7 +515,7 @@ Y throw_into(Generator<Y, S, R>* g, BaseException* e)
     if (g->next(out))
         return out;
     if (!raised())
-        raise(make<StopIteration>());
+        raise(detail::stop_iteration(g->stop_args()));
     return out;
 }
 

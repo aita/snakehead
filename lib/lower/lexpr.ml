@@ -359,6 +359,27 @@ let builtin_call (e : expr) (b : builtin) (args : expr list) (cargs : C.expr lis
   | CForm, AnyBox -> box_value (List.hd args) (List.hd kargs)
   | CForm, AnyIs t -> C.Call (C.Id (any_form "snakehead::any_is" t), cargs)
   | CForm, AnyGet t -> C.Call (C.Id (any_form "snakehead::unbox" t), cargs)
+  (* snakehead.narrow(T, x) (runtime/include/snakehead/any.hpp): by what x is *)
+  | CForm, Narrow t -> (
+    match first_ty with
+    | TAny -> C.Call (C.Id (any_form "snakehead::narrow_any" t), cargs)
+    | TClass b | TOptional (TClass b) ->
+      let k = match t with TClass k -> k | _ -> internal "narrow to a %s" (ty_name t) in
+      C.Call (C.Id (Printf.sprintf "snakehead::narrow_object<%s, %s>" (desc_owner k) (desc_owner b)), cargs)
+    | TUnion ts -> (
+      (* the member that is T, or the one class related to T's (Check.snakehead_narrow) *)
+      let rec index i f = function [] -> None | m :: rest -> if f m then Some i else index (i + 1) f rest in
+      match index 0 (equal_ty t) ts with
+      | Some k -> C.Call (C.Id (Printf.sprintf "snakehead::narrow_member<%d>" k), cargs)
+      | None -> (
+        let d = match t with TClass d -> d | _ -> internal "narrow to a %s, no member" (ty_name t) in
+        let related = function
+          | TClass c -> subclass c d || subclass d c
+          | _ -> false in
+        match index 0 related ts with
+        | Some k -> C.Call (C.Id (Printf.sprintf "snakehead::narrow_member_object<%d, %s>" k (desc_owner d)), cargs)
+        | None -> internal "narrow to %s, no member" d.cname))
+    | ft -> internal "narrow of a %s" (ty_name ft))
   (* reflection (step 1, runtime/include/snakehead/reflect.hpp): a typed one takes its result's
      C++ type and the type asked for as template arguments, and that type's descriptor last *)
   | CForm, Reflect (op, None) -> C.Call (C.Id ("snakehead::reflect::" ^ op), cargs)

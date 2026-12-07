@@ -171,7 +171,8 @@ type fscope = {
   mutable unbound : string list;  (** names an except clause bound, unbound at its end (for the error) *)
   mutable narrowed : (int * ty) list;  (** var id -> narrowed type *)
   mutable loops : int;
-  mutable in_finally : bool;
+  mutable in_finally : int option;
+      (** inside a finally clause: the loops around it then (a break or continue of a loop inside the clause stays in it) *)
   mutable handler : var option list;  (** enclosing handlers' variables, innermost first *)
   outer : fscope option;  (** a closure's enclosing function *)
   mutable captures : var list;  (** a closure's outer locals it reads *)

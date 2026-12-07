@@ -490,12 +490,13 @@ and in_turn fs side xs =
   fs.narrowed <- saved;
   all
 
-(* A block that never runs on past its end: it ends in return, raise, break or continue. *)
-let rec exits (body : A.stmt list) =
+(* A block that never runs on past its end: it ends in return, raise, break, continue or sys.exit(). *)
+let rec exits ?(is_exit = fun (_ : A.stmt) -> false) (body : A.stmt list) =
   match List.rev body with
   | { A.s = A.Return _ | A.Raise _ | A.Break | A.Continue; _ } :: _ -> true
   | { A.s = A.Expr { desc = A.Call ({ desc = A.Name "assert_never"; _ }, _, _); _ }; _ } :: _ -> true
-  | { A.s = A.If (_, b, o); _ } :: _ -> exits b && exits o
+  | s :: _ when is_exit s -> true   (* sys.exit() (Check.is_sys_exit) *)
+  | { A.s = A.If (_, b, o); _ } :: _ -> exits ~is_exit b && exits ~is_exit o
   | _ -> false
 
 (* Narrowings that survive a block: those of variables the block does not assign. *)
