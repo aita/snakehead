@@ -212,6 +212,13 @@ let any_generator_raises : cls list ref = ref []
 let host_exceptions () =
   List.filter (fun (c : cls) -> c.chost <> None && subclass c Exceptions.base_exc) (List.rev !all_classes)
 
+(* What a host function or a host class's method may raise (SPEC.md 5.2 B4, H1): any
+   class, which the effects count as Exception and the classes under BaseException the hosts
+   declare (a scheduler's cancellation); a method its stub claims @noraise (B5) raises nothing
+   of its own. *)
+let host_raised () = Exceptions.exc :: List.filter (fun c -> not (subclass c Exceptions.exc)) (host_exceptions ())
+let host_own_raises (m : meth) = if m.mnoraise <> None then m.mraises else union m.mraises (host_raised ())
+
 (* What a job's result() may raise: what any function the program submits as a job raises
    (their union, kept by the fixed point of [run] with the generators' set). *)
 let job_raises : cls list ref = ref []
@@ -320,10 +327,10 @@ let rec builtin_raises (b : builtin) =
 
 and callee_raises = function
   | Func { generator = Some _; _ } | Generic ({ generator = Some _; _ }, _) -> []   (* making it runs nothing *)
-  | Func { extern = Some _; _ } | Generic ({ extern = Some _; _ }, _) -> [ Exceptions.exc ]   (* what the host reported *)
+  | Func { extern = Some _; _ } | Generic ({ extern = Some _; _ }, _) -> host_raised ()   (* what the host raised *)
   | Func f | Generic (f, _) -> f.raises
   | Method m ->
-    let own = if m.mhost <> None then union m.mraises [ Exceptions.exc ] else m.mraises in   (* what the host reported *)
+    let own = if m.mhost <> None then host_own_raises m else m.mraises in   (* what the host raised *)
     let own = List.fold_left (fun acc o -> union acc (callee_raises (Method o))) own m.moverrides in
     (* a default __format__ or __str__: what it runs, with that method's overrides *)
     List.fold_left (fun acc n -> match n with Callgraph.V r when r != m -> union acc (callee_raises (Method r)) | _ -> acc) own (default_runs m)
@@ -855,7 +862,7 @@ and body_raise_site want at name key rs body =
 and meth_raise_site want at (m : meth) =
   match m.mhost with
   | Some _ ->
-    (match List.filter (fun c -> List.memq c want) (union m.mraises [ Exceptions.exc ]) with
+    (match List.filter (fun c -> List.memq c want) (host_own_raises m) with
      | [] -> None
      | cs -> Some (site at (Printf.sprintf "calls the host method %s, which may raise %s" (meth_name m) (class_names cs))))
   | None -> body_raise_site want at (meth_name m) (meth_key m) m.mraises m.mbody
@@ -1291,20 +1298,30 @@ let claims_and_rules (p : program) =
         | Some m when (not (is_default_text m)) || m.moverrides <> [] ->
           Syntax.Diag.error loc "a union or a `T | None` holding a %s is formatted by the runtime, which does not call __format__: not supported yet (narrow it first)" c.cname
         | _ -> ()) (List.rev !runtime_text);
-  (* nor may an override of a host class's virtual function raise one of the program's classes:
-     the host calls it from C++ and cannot see a user exception (decided; H1
-     lets it, unless the stub says noraise). A runtime error in it still jumps to the host's own
-     entry, as before *)
+  (* an override of a host class's virtual method may raise (SPEC.md 5.2 B5, H1): the
+     exception comes back to the host, which hands it on or reports it; unless the host's stub
+     claims the method @noraise, which every override then keeps, as for a script method's claim
+     (check_noraise; the host's classes are not among the program's, so their overrides are
+     found here, through any script classes between) *)
   List.iter (fun (o : meth) -> enter_mod o.mcls.cmod;
-      match Option.bind o.mcls.base (fun b -> find_method b o.mname) with
-      | Some bm when bm.mcls.chost <> None && o.mname <> "__init__" ->
-        List.iter (fun c ->
-            if not (List.exists (fun d -> subclass c d) bm.mraises) then
-              Syntax.Diag.error o.mloc
-                "%s.%s may raise %s, which the host's %s.%s does not: the host calls it from C++ and cannot see the exception (catch it in the override)"
-                o.mcls.cname o.mname c.cname bm.mcls.cname bm.mname)
-          (user_classes o.mraises)
-      | _ -> ()) meths;
+      let rec host_claim (c : cls option) =
+        match c with
+        | None -> None
+        | Some c -> (
+          match List.find_opt (fun (m : meth) -> m.mname = o.mname) c.methods with
+          | Some ({ mhost = Some _; mnoraise = Some claim; _ } as bm) -> Some (bm, claim)
+          | _ -> host_claim c.base) in
+      if o.mname <> "__init__" then
+        match host_claim o.mcls.base with
+        | Some (bm, (claim : loc)) -> (
+          match claimed_raises o.mraises with
+          | [] -> ()
+          | cs ->
+            let u = match block_raise_site cs o.mbody with Some u -> u | None -> site o.mloc ("may raise " ^ class_names cs) in
+            let stub = match Option.bind bm.mcls.chost (Hashtbl.find_opt host_pymods) with Some m -> m ^ ".pyi" | None -> "its stub" in
+            Syntax.Diag.error u.at "%s overrides the host's %s, which its stub claims @noraise (%s, line %d), but this %s"
+              (meth_name o) (meth_name bm) stub claim.line (describe u))
+        | None -> ()) meths;
   (* PEP 479: a StopIteration leaving a generator becomes a RuntimeError, at run time
      (snakehead::suspending); where the generator's own body shows the escape, a next() or
      send() of its own outside any try that catches StopIteration, it is a compile error

@@ -215,8 +215,12 @@ and lstmt_ fx sx (s : stmt) : C.stmt list =
   | ExprStmt x -> (
     match x.e with
     | Call ((Func { extern = Some { cpp; reenters = true; _ }; _ } as callee), args, order) ->
+      (* true: the script code it ran failed; the fault it reported goes on outward
+         (snakehead::reentry_failed) unless it handed the exception on (snakehead_host_raise,
+         SPEC.md 5.2 B5). What it raised is pending after the call, and goes on from this frame
+         as after any call *)
       let pre, ce = lcall fx sx ~top:true x callee args order in
-      comment () :: mark (pre @ [ C.s (C.Check (ce, C.s (C.ExprS (C.Call (C.Id "snakehead::refault", []))))) ])
+      comment () :: mark (pre @ [ C.s (C.Check (ce, C.s (C.ExprS (C.Call (C.Id "snakehead::reentry_failed", []))))); check_stmt fx sx ])
     | Call (callee, args, order) ->
       let pre, ce = lcall fx sx ~top:true x callee args order in
       split pre (C.s (C.ExprS ce) :: (if raises_call x then [ check_stmt fx sx ] else []))

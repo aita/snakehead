@@ -47,7 +47,8 @@ void Mover::update(double dt)
         vx = -vx;
         // L26: emit(self)
         if (snakehead::host_call_allocating(host::emit, this))
-            snakehead::refault();
+            snakehead::reentry_failed();
+        SNK_CHECK(26);
     }
     if (y < 0.0 || y > 100.0) {
         vy = -vy;

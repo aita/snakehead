@@ -1,8 +1,10 @@
 // The Snakehead runtime's C API for host code (the engine's own C++, or a mock of it),
-// usable without importing the module snakehead: a host function reports a fault to the script
-// code that called it, and a host learns of a fatal error and clears it. A host function that
-// reports a fault returns normally right after (any value), and the caller faults as the host
-// function returns, so no frame of the host is jumped over (specification 4.3).
+// usable without importing the module snakehead: a host function raises an exception in the
+// script code that called it, and a host learns of a fatal error and clears it. A host function
+// that raises returns normally right after (any value), and the caller raises the exception as
+// the host function returns, at the line of the call, so no frame of the host is jumped over
+// (specification 5.2 B4). It can raise any exception class. Making the exception object is not
+// an allocation the call is checked for (host_call): it is on the path that raises (4.5).
 #pragma once
 
 #include <stddef.h>
@@ -11,9 +13,31 @@
 extern "C" {
 #endif
 
-// kind: the Python exception's name ("ValueError", "IndexError", "ZeroDivisionError", ...;
-// any other is a RuntimeError); text: the message, UTF-8 with its size.
+// Raises kind(text): kind is the name of a built-in exception class, any of CPython's hierarchy
+// the runtime has ("ValueError", "KeyError", "PermissionError", "KeyboardInterrupt", ...; a name
+// that is none of them is a RuntimeError); text, the message, UTF-8 with its size, becomes the
+// exception's args, (text,), or () when it is empty.
 void snakehead_host_fault(const char* kind, const char* text, size_t size);
+
+// Raises the exception object `exception`, a snakehead::BaseException* (convert a pointer to a
+// subclass to it first: a class with virtual functions has its BaseException part elsewhere), of
+// any class: the host's own (declared in its stub, made with snakehead::make), a built-in one
+// with a message (snakehead::exception_of<snakehead::ValueError>(text, size)), or the object a
+// host entry's Outcome holds (snakehead::enter): a host function that ran script code under its
+// own entry hands on what that code left uncaught, and the same object goes on in the calling
+// script frame, with its traceback and chain (5.2 B5). Null raises a RuntimeError with no
+// message. From C++, snakehead::host_raise(e) is the same (and takes a subclass pointer).
+//
+// What a host function raises is kept until the script code that called it takes it, on the
+// calling thread: raised on a thread that runs no script code it is lost. A host function raises
+// once and then returns at once (debug builds stop the program on a second raise). A host entry
+// (snakehead::enter) keeps an exception raised but not yet taken aside while it runs, and what
+// host code raised inside it that no script code took (the host's own implementation of a
+// virtual, called by the host) is the entry's outcome. Host code that calls a virtual method
+// which may land in a script override, outside an entry of its own (a host method called from
+// script code), tests snakehead::raised() after the call and returns at once when it is set: the
+// exception is pending, and the script caller's test takes it.
+void snakehead_host_raise(void* exception);
 
 // The fatal error that stopped script code on the calling thread (specification 4.4): 0 none,
 // 1 memory, 2 native stack, 3 host contract, 4 value (snakehead::Fatal). While it is not 0, every

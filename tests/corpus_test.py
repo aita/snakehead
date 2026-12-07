@@ -94,6 +94,9 @@ PROGRAMS = [
     # each exception's traceback entries, read by the driver and compared with CPython's
     # traceback module (tests/hosts/tracebacks)
     ("tracebacks", "tests/hosts/tracebacks/run.py", "tests/hosts/tracebacks/tracebacks.py", []),
+    # a host raising several classes, an override of a host virtual raising back into the host,
+    # which hands the object on (tests/hosts/boundary: SPEC.md 5.2 B4, B5)
+    ("boundary", "tests/hosts/boundary/run.py", "tests/hosts/boundary/boundary.py", []),
 ]
 
 # the report programs (tests/reports): uncaught exceptions whose whole report is compared, built
@@ -179,7 +182,7 @@ PROGRAMS += [(f"cycle_{d}", f"tests/cycles/{d}/{d}.py", f"tests/cycles/{d}/{d}.p
 PROGRAMS += [(f"cycle_faults_{w}", "tests/cycles/faults/faults.py", "tests/cycles/faults/faults.py", [w]) for w in ("a", "b")]
 
 # programs whose host API is a C++ module (__cpp_module__), which the header form cannot build
-MODULE_HOSTS = {"reentry", "entries", "churn", "forest", "tasks", "ledger", "attrs"}
+MODULE_HOSTS = {"reentry", "entries", "churn", "forest", "tasks", "ledger", "attrs", "boundary"}
 MODULE_HOST_ERROR = "needs its host API as a header (__cpp_header__)"
 
 # more directories CPython needs on PYTHONPATH for a program (snakehead.build's paths= for Snakehead)

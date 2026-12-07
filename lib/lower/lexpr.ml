@@ -231,9 +231,11 @@ let host_call (f : func) (x : extern) (args : expr list) (kargs : (C.expr * ik) 
    A virtual one may land in a script override, whose C++ signature is the host's: its
    arguments pass as they are, through snakehead::host_method_virtual, which only raises an error
    the host reported. (Not a pointer to the member: clang 18 crashes on one of a class of
-   another module.) *)
+   another module.) A method the stub claims @noraise (B5) is wrapped in snakehead::host_noraise:
+   the caller does not test for the host's own exception, so one is the fatal error. *)
 let host_method_call (m : meth) (x : extern) recv (args : expr list) (kargs : (C.expr * ik) list) =
   let target = C.Id (Printf.sprintf "[](const auto& o, auto... a) { return o->%s(a...); }" m.mname) in
+  let target = if m.mnoraise <> None then C.Call (C.Id "snakehead::host_noraise", [ target ]) else target in
   if m.mvirtual then C.Call (C.Id "snakehead::host_method_virtual", target :: recv :: List.map fst kargs)
   else begin
     let cargs = host_args m.msig.params args kargs in

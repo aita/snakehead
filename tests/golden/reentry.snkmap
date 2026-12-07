@@ -16,10 +16,10 @@ f 26 36 12 __init__
 46 24 if self.x < 0.0 or self.x > 100.0:
 47 25 self.vx = -self.vx
 49 26 emit(self)
-52 27 if self.y < 0.0 or self.y > 100.0:
-53 28 self.vy = -self.vy
-f 40 55 21 update
-58 30 def on_bounce(self) -> None:
-63 31 self.hits += 1
-64 32 self.slots[self.hits] += 1
-f 59 65 30 on_bounce
+53 27 if self.y < 0.0 or self.y > 100.0:
+54 28 self.vy = -self.vy
+f 40 56 21 update
+59 30 def on_bounce(self) -> None:
+64 31 self.hits += 1
+65 32 self.slots[self.hits] += 1
+f 60 66 30 on_bounce

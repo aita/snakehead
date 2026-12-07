@@ -161,7 +161,10 @@ let read ~(signature : loc:A.loc -> menv -> A.funcdef -> is_method:bool -> signa
                 cls.methods <- cls.methods @ [ { mname = f.fname; mcls = cls; msig; mbody = []; mloc = st.sloc; mdoc = None;
                                                  mast = f; mraises = []; mfails = true;
                                                  mvirtual = has_decorator "virtual" f.decorators; moverrides = [];
-                                                 mnoalloc = None; mnoraise = None; munsafe = None; mhost } ])
+                                                 (* @noraise (SPEC.md 5.2 B5): the host's implementation
+                                                    raises nothing, and every script override is checked *)
+                                                 mnoalloc = None; mnoraise = (if has_decorator "noraise" f.decorators then Some st.sloc else None);
+                                                 munsafe = None; mhost } ])
             | A.AnnAssign ({ desc = A.Name n; _ }, ann, None, _) -> (
               (* a field: the C++ member of that name, read and written directly *)
               match ann_type ~signature ~loc:st.sloc senv ann with
@@ -179,6 +182,9 @@ let read ~(signature : loc:A.loc -> menv -> A.funcdef -> is_method:bool -> signa
         | fsig when not (plain fsig) ->
           Hashtbl.replace unusable (spec.module_name ^ "." ^ f.fname) "a host function with /, * or *args parameters is not supported"
         | fsig ->
+          if has_decorator "noraise" f.decorators then
+            error A.no_loc "%s:%d: %s: @noraise is for a host class's methods (SPEC.md 5.2 B5), not a host function"
+              (Filename.basename file) s.sloc.line f.fname;
           let ext = { cpp = cpp_name s.sloc f.decorators; reenters = has_decorator "reenters" f.decorators;
                       allocates = has_decorator "allocates" f.decorators } in
           Hashtbl.replace globals f.fname

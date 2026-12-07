@@ -64,8 +64,11 @@ type fnspec = { reenters : bool; allocates : bool; rename : string option;
                 setter : string option;
                     (** with property: the method of the same class (its unqualified name) that
                         `obj.name = v` calls *)
-                no_override : string option
-                    (** a method script classes may not override, with why (the checker's message) *) }
+                no_override : string option;
+                    (** a method script classes may not override, with why (the checker's message) *)
+                noraise : bool
+                    (** a method claimed @noraise (SPEC.md 5.2 B5): neither the host's
+                        implementation nor a script override of it lets an exception out *) }
 
 type stubspec = {
   spfile : string;
@@ -104,14 +107,15 @@ let read_snkstub path : stubspec =
         List.map (fun (name, v) ->
             match v with
             | VCall ("function", ks) ->
-              List.iter (fun (k, _) -> if not (List.mem k [ "reenters"; "allocates"; "name"; "optional"; "property"; "setter"; "no_override" ]) then error loc "unknown function argument %s" k) ks;
+              List.iter (fun (k, _) -> if not (List.mem k [ "reenters"; "allocates"; "name"; "optional"; "property"; "setter"; "no_override"; "noraise" ]) then error loc "unknown function argument %s" k) ks;
               (name, { reenters = (match List.assoc_opt "reenters" ks with Some b -> bool_ loc "reenters" b | None -> false);
                        allocates = (match List.assoc_opt "allocates" ks with Some b -> bool_ loc "allocates" b | None -> false);
                        rename = Option.map (str loc "name") (List.assoc_opt "name" ks);
                        optional = (match List.assoc_opt "optional" ks with Some b -> bool_ loc "optional" b | None -> false);
                        property = (match List.assoc_opt "property" ks with Some b -> bool_ loc "property" b | None -> false);
                        setter = Option.map (str loc "setter") (List.assoc_opt "setter" ks);
-                       no_override = Option.map (str loc "no_override") (List.assoc_opt "no_override" ks) })
+                       no_override = Option.map (str loc "no_override") (List.assoc_opt "no_override" ks);
+                       noraise = (match List.assoc_opt "noraise" ks with Some b -> bool_ loc "noraise" b | None -> false) })
             | _ -> error loc "functions values must be function(...)") kvs
       | Some _ -> error loc "functions= must be a dict"
     in

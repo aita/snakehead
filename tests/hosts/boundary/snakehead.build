@@ -1,0 +1,4 @@
+"""How the boundary test is built: the script, its host module (gate) and the driver."""
+build(main="boundary_run.cpp")
+sources("gate.cppm")
+stubgen_files("gate.snkstub")

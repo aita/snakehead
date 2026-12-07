@@ -229,7 +229,7 @@ let field_kind ~classes (t : string) =
 
 type cmethod = { m_name : string; m_ret : string; m_params : (string * string) list; m_virtual : bool;
                  m_noexcept : bool; m_static : bool; m_allocates_attr : bool; m_reenters_attr : bool;
-                 m_defaults : string option list }
+                 m_noraise_attr : bool; m_defaults : string option list }
 
 type decl =
   | Fn of { qname : string; name : string; ret : string; params : (string * string) list; reenters_attr : bool;
@@ -361,7 +361,7 @@ let collect (root : Yojson.Safe.t) ~(module_mode : bool) ~(namespace : string op
                   else Some { m_name = n; m_ret = return_type (qual_type m); m_params = params m; m_virtual = bool_field m "virtual";
                               m_noexcept = contains (qual_type m) "noexcept"; m_static = str_field m "storageClass" = "static";
                               m_allocates_attr = has_annotation "snakehead::allocates" m; m_reenters_attr = has_reenters_attr m;
-                              m_defaults = defaults m }
+                              m_noraise_attr = has_annotation "snakehead::noraise" m; m_defaults = defaults m }
                 | _ -> None) (inner j) in
             let fields = List.filter_map (fun f ->
                 if str_field f "kind" = "FieldDecl" then Some (str_field f "name", qual_type f) else None) (inner j) in
@@ -434,6 +434,20 @@ let render (spec : P.stubspec) (decls : decl list) : string * string option =
       | Class c -> not (excluded c.qname)
       | Var v -> spec.attributes && not (excluded v.qname)) decls in
   let classes = List.filter_map (function Class c -> Some (c.qname, c.name) | Fn _ | Var _ -> None) decls in
+  (* whether a base class of [c] among the API's (directly or not) claims its method [name]
+     @noraise: a C++ override of it keeps the claim (SPEC.md 5.2 B5) *)
+  let class_decls = List.filter_map (function Class c -> Some c | Fn _ | Var _ -> None) decls in
+  let rec base_claims_noraise (c : cls) name =
+    List.exists (fun bq ->
+        let s = strip bq in
+        match List.find_opt (fun (b : cls) -> b.qname = s || b.name = s) class_decls with
+        | None -> false
+        | Some b -> (
+          match List.find_opt (fun m -> m.m_name = name) b.methods with
+          | Some m when m.m_noraise_attr
+                        || (match List.assoc_opt (b.qname ^ "::" ^ name) spec.functions with Some f -> f.noraise | None -> false) ->
+            true
+          | _ -> base_claims_noraise b name)) c.bases in
   let b = Buffer.create 4096 in
   let add fmt = Printf.bprintf b fmt in
   let source = match (spec.header, spec.module_interface) with
@@ -572,6 +586,10 @@ let render (spec : P.stubspec) (decls : decl list) : string * string option =
             let property = match spec_fn with Some s -> s.property | None -> false in
             let setter = match spec_fn with Some s -> s.setter | None -> None in
             let no_override = match spec_fn with Some s -> s.no_override | None -> None in
+            (* @noraise (SPEC.md 5.2 B5): the host cannot take an exception from it, so neither its
+               implementation nor a script override lets one out (the compiler checks overrides) *)
+            let noraise = m.m_noraise_attr || (match spec_fn with Some s -> s.noraise | None -> false)
+                          || (m.m_virtual && base_claims_noraise c m.m_name) in
             let skip why = skipped := Printf.sprintf "%s (%s)" mq why :: !skipped; None in
             (* what the .snkstub asks of a method that cannot have it: an error, not a skip *)
             let misconfigured why = failwith (Printf.sprintf "%s: %s: %s" spec.spfile mq why) in
@@ -621,6 +639,7 @@ let render (spec : P.stubspec) (decls : decl list) : string * string option =
               | Ok s ->
                 Some ((if property then "    @property\n" else "") ^ (if allocates then "    @allocates\n" else "")
                       ^ (if m.m_virtual then "    @virtual\n" else "")
+                      ^ (if noraise then (Hashtbl.replace uses "noraise" (); "    @noraise\n") else "")
                       ^ (match no_override with
                          | Some why -> Hashtbl.replace uses "not_overridable" (); Printf.sprintf "    @not_overridable(%S)\n" why
                          | None -> "")
@@ -669,8 +688,8 @@ let render (spec : P.stubspec) (decls : decl list) : string * string option =
         let name = match spec_fn with Some { rename = Some n; _ } -> n | _ -> f.name in
         let optional = match spec_fn with Some s -> s.optional | None -> false in
         (match spec_fn with
-         | Some s when s.property || s.no_override <> None || s.setter <> None ->
-           failwith (Printf.sprintf "%s: %s: property=, setter= and no_override= are for methods" spec.spfile f.qname)
+         | Some s when s.property || s.no_override <> None || s.setter <> None || s.noraise ->
+           failwith (Printf.sprintf "%s: %s: property=, setter=, no_override= and noraise= are for methods" spec.spfile f.qname)
          | _ -> ());
         if optional && not (String.contains (strip f.ret) '*') then
           failwith (Printf.sprintf "%s: %s: optional=True: the result is not a pointer to a class of this API" spec.spfile f.qname);
@@ -688,7 +707,8 @@ let render (spec : P.stubspec) (decls : decl list) : string * string option =
    | [] -> ()
    | names -> add "from collections.abc import %s\n" (String.concat ", " names));
   add "from typing import %sFinal\n\n" (if Hashtbl.mem uses "Annotated" then "Annotated, " else "");
-  add "%sfrom snakehead import allocates, cpp, %sreenters, virtual\n" (if Hashtbl.mem uses "snakehead" then "import snakehead\n" else "")
+  add "%sfrom snakehead import allocates, cpp, %s%sreenters, virtual\n" (if Hashtbl.mem uses "snakehead" then "import snakehead\n" else "")
+    (if Hashtbl.mem uses "noraise" then "noraise, " else "")
     (if Hashtbl.mem uses "not_overridable" then "not_overridable, " else "");
   (match (spec.header, spec.module_interface) with
    | Some h, _ -> add "\n__cpp_header__: Final = %S\n" (Filename.basename h)

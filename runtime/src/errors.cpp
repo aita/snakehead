@@ -85,7 +85,9 @@ struct OuterState {
     BaseException* handling;
     std::uint32_t depth;
     bool host_fault;
-    FaultKind host_fault_kind;
+    BaseException* (*host_fault_make)();
+    BaseException* host_raised;
+    std::string host_text;
     bool for_job;
     bool uncatchable;
 #if defined(__EMSCRIPTEN__)
@@ -95,6 +97,14 @@ struct OuterState {
 
 // (a vector of the thread's own, outside every frame: a fatal error's jump skips no destructor)
 thread_local std::vector<OuterState> outer_states;
+
+// A host function's exception not yet taken, kept aside while a host entry runs (save_host).
+struct HostKept {
+    BaseException* (*make)();
+    BaseException* raised;
+    std::string text;
+};
+thread_local std::vector<HostKept> host_kept;
 
 }  // namespace
 
@@ -111,7 +121,10 @@ std::uint32_t detail::save_outer(bool for_job)
     o.handling = c.handling;
     o.depth = c.depth;
     o.host_fault = c.host_fault;
-    o.host_fault_kind = c.host_fault_kind;
+    o.host_fault_make = c.host_fault_make;
+    o.host_raised = c.host_raised;
+    if (c.host_fault)
+        o.host_text = host_text;
     o.for_job = for_job;
     o.uncatchable = uncatchable_fault;
 #if defined(__EMSCRIPTEN__)
@@ -124,12 +137,33 @@ std::uint32_t detail::save_outer(bool for_job)
     c.raised = nullptr;
     c.fault_object = nullptr;
     c.host_fault = false;
+    c.host_raised = nullptr;
     if (for_job) {
         c.handling = nullptr;   // (of the caller's heap; a job starts handling nothing)
         c.depth = 0;
     }
     c.outer_level = static_cast<std::uint32_t>(outer_states.size());
     return c.outer_level;
+}
+
+std::uint32_t detail::save_host_()
+{
+    Context& c = ctx();
+    host_kept.push_back(HostKept{c.host_fault_make, c.host_raised, host_text});
+    clear_host();
+    return static_cast<std::uint32_t>(host_kept.size());
+}
+
+void detail::restore_host_(std::uint32_t level)
+{
+    Context& c = ctx();
+    host_kept.resize(level);   // (what a fatal error's jump left above this level)
+    HostKept& k = host_kept.back();
+    c.host_fault = true;
+    c.host_fault_make = k.make;
+    c.host_raised = k.raised;
+    host_text = std::move(k.text);
+    host_kept.pop_back();
 }
 
 void detail::restore_outer(std::uint32_t level)
@@ -150,7 +184,10 @@ void detail::restore_outer(std::uint32_t level)
     if (o.for_job)
         c.depth = o.depth;
     c.host_fault = o.host_fault;
-    c.host_fault_kind = o.host_fault_kind;
+    c.host_fault_make = o.host_fault_make;
+    c.host_raised = o.host_raised;
+    if (o.host_fault)
+        host_text = o.host_text;
     uncatchable_fault = o.uncatchable;
 #if defined(__EMSCRIPTEN__)
     wasm_file = o.file;
@@ -279,6 +316,8 @@ void restart()
     c.handling = nullptr;
     c.fault_object = nullptr;
     c.fault.pending = false;
+    c.host_fault = false;
+    c.host_raised = nullptr;
     c.depth = 0;
 }
 
@@ -428,11 +467,15 @@ void trace_exceptions(Tracer& t, void*) noexcept
     const Context& c = ctx();
     t.mark(c.handling);
     t.mark(c.fault_object);
+    t.mark(c.host_raised);
     for (const OuterState& o : outer_states) {
         t.mark(o.raised);
         t.mark(o.fault_object);
         t.mark(o.handling);
+        t.mark(o.host_raised);
     }
+    for (const HostKept& k : host_kept)
+        t.mark(k.raised);
 }
 [[maybe_unused]] const bool exceptions_rooted = (snakehead::add_root_tracer(&trace_exceptions, nullptr), true);
 
@@ -1140,12 +1183,81 @@ void fault_again(FaultKind kind, const char* text, std::size_t size, BaseExcepti
     fault_at(kind, staged_text.c_str(), SNAKEHEAD_RETURN_ADDRESS(), true, nullptr, e);
 }
 
-void fault_from_host()
+BaseException* detail::take_host_exception()
 {
     Context& c = ctx();
     c.host_fault = false;
-    staged_text = host_text;
-    fault_at(c.host_fault_kind, staged_text.c_str(), SNAKEHEAD_RETURN_ADDRESS(), true);
+    BaseException* e = c.host_raised;
+    c.host_raised = nullptr;
+    if (e == nullptr) {
+        e = c.host_fault_make != nullptr ? c.host_fault_make() : make<RuntimeError>();
+        set_text_args(e, host_text.data(), host_text.size());
+    }
+    return e;
+}
+
+bool detail::host_left_()
+{
+    Context& c = ctx();
+    if (c.raised != nullptr) {   // (the script code's own exception wins)
+        clear_host();
+        return false;
+    }
+    c.fault_object = take_host_exception();
+    return true;
+}
+
+void detail::noraise_host_raised()
+{
+    const BaseException* e = take_host_exception();
+    char text[200];
+    std::snprintf(text, sizeof text, "a @noraise host method raised %s", descriptor_of(e)->name);
+    fatal(Fatal::host_contract, text);
+}
+
+void raise_from_host()
+{
+#if defined(SNAKEHEAD_DEBUG)
+    if (ctx().raised != nullptr)
+        fatal(Fatal::host_contract, "a host function raised while an exception was pending: it returns at once instead");
+#endif
+    BaseException* e = detail::take_host_exception();
+    // an object raised before (handed on from a host entry) goes on as it is: no new __context__
+    // and its first place kept, as CPython's exception passing a frame (a re-raise, RERAISE)
+    if (e->raised_at != nullptr) {
+        detail::repend(e);
+        return;
+    }
+    raise(e);
+}
+
+namespace {
+
+// Debug builds: a host function raises once, then returns.
+void expect_no_host_fault([[maybe_unused]] const Context& c)
+{
+#if defined(SNAKEHEAD_DEBUG)
+    if (c.host_fault)
+        fatal(Fatal::host_contract, "a host function raised twice: it raises once and returns at once");
+#endif
+}
+
+}  // namespace
+
+void host_raise(BaseException* e)
+{
+    Context& c = ctx();
+    expect_no_host_fault(c);
+    c.host_raised = e != nullptr ? shaded(e) : nullptr;   // (a root; shaded, as a store into a root is)
+    c.host_fault_make = nullptr;   // (no object: a RuntimeError with no message)
+    host_text.clear();
+    c.host_fault = true;
+}
+
+void reentry_failed()
+{
+    if (!raised())
+        refault();
 }
 
 void fault_index(std::int64_t, std::int64_t)
@@ -1325,15 +1437,62 @@ std::string detail::uncaught_message(const BaseException* e)
 }  // namespace snakehead
 
 // The host's C API (snakehead/host.h).
+namespace {
+
+// The built-in classes a host may name in snakehead_host_fault: every class of CPython's
+// hierarchy the runtime has (exceptions.hpp), each with a function that makes one; not
+// GeneratorExit, which only close() delivers.
+struct NamedClass {
+    const char* name;
+    snakehead::BaseException* (*make)();
+};
+template <class E>
+snakehead::BaseException* make_named() { return snakehead::make<E>(); }
+#define SNAKEHEAD_NAMED(Name) {#Name, &make_named<snakehead::Name>},
+constexpr NamedClass named_classes[] = {
+    SNAKEHEAD_NAMED(BaseException) SNAKEHEAD_NAMED(Exception)
+    SNAKEHEAD_NAMED(KeyboardInterrupt) SNAKEHEAD_NAMED(SystemExit) SNAKEHEAD_NAMED(ArithmeticError)
+    SNAKEHEAD_NAMED(FloatingPointError) SNAKEHEAD_NAMED(OverflowError) SNAKEHEAD_NAMED(ZeroDivisionError)
+    SNAKEHEAD_NAMED(AssertionError) SNAKEHEAD_NAMED(AttributeError) SNAKEHEAD_NAMED(BufferError)
+    SNAKEHEAD_NAMED(EOFError) SNAKEHEAD_NAMED(ImportError) SNAKEHEAD_NAMED(ModuleNotFoundError)
+    SNAKEHEAD_NAMED(LookupError) SNAKEHEAD_NAMED(IndexError) SNAKEHEAD_NAMED(KeyError)
+    SNAKEHEAD_NAMED(MemoryError) SNAKEHEAD_NAMED(NameError) SNAKEHEAD_NAMED(UnboundLocalError)
+    SNAKEHEAD_NAMED(OSError) SNAKEHEAD_NAMED(BlockingIOError) SNAKEHEAD_NAMED(ChildProcessError)
+    SNAKEHEAD_NAMED(ConnectionError) SNAKEHEAD_NAMED(BrokenPipeError) SNAKEHEAD_NAMED(ConnectionAbortedError)
+    SNAKEHEAD_NAMED(ConnectionRefusedError) SNAKEHEAD_NAMED(ConnectionResetError) SNAKEHEAD_NAMED(FileExistsError)
+    SNAKEHEAD_NAMED(FileNotFoundError) SNAKEHEAD_NAMED(InterruptedError) SNAKEHEAD_NAMED(IsADirectoryError)
+    SNAKEHEAD_NAMED(NotADirectoryError) SNAKEHEAD_NAMED(PermissionError) SNAKEHEAD_NAMED(ProcessLookupError)
+    SNAKEHEAD_NAMED(TimeoutError) SNAKEHEAD_NAMED(ReferenceError) SNAKEHEAD_NAMED(RuntimeError)
+    SNAKEHEAD_NAMED(NotImplementedError) SNAKEHEAD_NAMED(PythonFinalizationError) SNAKEHEAD_NAMED(RecursionError)
+    SNAKEHEAD_NAMED(StopAsyncIteration) SNAKEHEAD_NAMED(StopIteration) SNAKEHEAD_NAMED(SyntaxError)
+    SNAKEHEAD_NAMED(IndentationError) SNAKEHEAD_NAMED(TabError) SNAKEHEAD_NAMED(SystemError)
+    SNAKEHEAD_NAMED(TypeError) SNAKEHEAD_NAMED(ValueError) SNAKEHEAD_NAMED(UnicodeError)
+    SNAKEHEAD_NAMED(UnicodeDecodeError) SNAKEHEAD_NAMED(UnicodeEncodeError) SNAKEHEAD_NAMED(UnicodeTranslateError)
+    SNAKEHEAD_NAMED(Warning) SNAKEHEAD_NAMED(BytesWarning) SNAKEHEAD_NAMED(DeprecationWarning)
+    SNAKEHEAD_NAMED(EncodingWarning) SNAKEHEAD_NAMED(FutureWarning) SNAKEHEAD_NAMED(ImportWarning)
+    SNAKEHEAD_NAMED(PendingDeprecationWarning) SNAKEHEAD_NAMED(ResourceWarning) SNAKEHEAD_NAMED(RuntimeWarning)
+    SNAKEHEAD_NAMED(SyntaxWarning) SNAKEHEAD_NAMED(UnicodeWarning) SNAKEHEAD_NAMED(UserWarning)
+};
+#undef SNAKEHEAD_NAMED
+
+}  // namespace
+
 extern "C" void snakehead_host_fault(const char* kind, const char* text, std::size_t size)
 {
     snakehead::Context& c = snakehead::ctx();
-    c.host_fault_kind = snakehead::FaultKind::RuntimeError;
-    for (int k = 0; k <= static_cast<int>(snakehead::FaultKind::LookupError); k++)
-        if (std::strcmp(snakehead::kind_name(static_cast<snakehead::FaultKind>(k)), kind) == 0)
-            c.host_fault_kind = static_cast<snakehead::FaultKind>(k);
+    snakehead::expect_no_host_fault(c);
+    c.host_fault_make = &make_named<snakehead::RuntimeError>;
+    for (const NamedClass& n : named_classes)
+        if (std::strcmp(n.name, kind) == 0)
+            c.host_fault_make = n.make;
     snakehead::host_text.assign(text, size);
+    c.host_raised = nullptr;
     c.host_fault = true;
+}
+
+extern "C" void snakehead_host_raise(void* exception)
+{
+    snakehead::host_raise(static_cast<snakehead::BaseException*>(exception));
 }
 
 extern "C" int snakehead_stopped(void)

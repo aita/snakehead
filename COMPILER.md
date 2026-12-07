@@ -1100,17 +1100,47 @@ implemented and tested.
   `snakehead::Object`), never the script's: the script module imports the host, so the host cannot
   import the script (C++ modules have no cycles, and a header cannot declare an entity of a
   named module). Script classes may derive from host classes, whose virtual functions they
-  override; the host calls them through the base class. Such an override may not raise a user
-  exception the host's function does not (SPEC.md 5.2 B5; `tests/rejects/host/`).
-- **Host code never faults by `longjmp`** (SPEC.md 5.2 B4, B6, B7). A host function reports a fault with
-  `snakehead_host_fault("ValueError", text, size)` (the C API in `snakehead/host.h`, which needs no
-  module import) and returns normally; its caller faults when it returns, at the line of the
-  call (`counter::share` in tests/hosts/counter). Host functions callable from script code are
-  `noexcept`: generated code has no exceptions, and stubgen leaves out a function that is not.
-  A host function that allocates on the script heap is marked `@allocates` (stubgen:
-  `function(allocates=True)`, or `[[clang::annotate("snakehead::allocates")]]`); one that does so
-  without it stops the program when it returns ("fatal: a host function allocated on the script
-  heap", `tests/expect/allocating`).
+  override; the host calls them through the base class. **Such an override may raise** (SPEC.md
+  5.2 B5, H1): its exception is pending when it returns into the host's C++, which
+  returns at once and hands it on (a call from script code through `host_method_virtual` tests
+  after it, as after any call; a host entry gives the host the object), unless the stub claims
+  the method `@noraise` (stubgen: `function(noraise=True)` under `ns::Class::method`, or
+  `[[clang::annotate("snakehead::noraise")]]`, and carried to a C++ override in a derived host
+  class): then the host's implementation raises nothing, a call of it needs no test for the
+  host's own exception (it goes through `snakehead::host_noraise`, which makes one the fatal error
+  "a host broke its contract", `tests/expect/noraise_host`), and every script override, through
+  any script or host classes between, is checked as an override of a claimed script method is
+  (`Effects.claims_and_rules`; `tests/rejects/host/override_host_raises.py`,
+  `override_host_noraise_call.py`; a host function claimed `@noraise` in a stub is rejected,
+  `host_noraise_function.py`). The effects count what a host function or method may raise
+  as `Exception` and the host's own classes under `BaseException` (its stubs').
+- **Host code never faults by `longjmp`** (SPEC.md 5.2 B4, B6, B7). **A host function raises any
+  exception class** through the C API in `snakehead/host.h` (which needs no module import):
+  `snakehead_host_fault("PermissionError", text, size)` names a built-in class (any of
+  CPython's hierarchy the runtime has; another name is a RuntimeError) with its message, and
+  `snakehead_host_raise(e)` (`snakehead::host_raise(e)` from C++) gives an object of any class,
+  the host's own (declared in its stub), a built-in one made with
+  `snakehead::exception_of<snakehead::KeyError>(text, size)`, or the one a host entry's
+  `Outcome` holds. It returns normally; when it returns, the exception becomes pending in the
+  caller (`snakehead::raise_from_host`), whose test after the call adds its line to the
+  traceback (`counter::share` in tests/hosts/counter, `gate::check` in tests/hosts/boundary). An
+  object the host gives goes on as it is: what script code left uncaught under a host entry,
+  handed on by a host function that ran it, keeps its traceback and chain, and the calling
+  frames add theirs (`gate::run_hook`; a `@reenters` function that returns true after handing
+  the exception on lets it go on from the calling frame, `snakehead::reentry_failed`, and one
+  that hands nothing on lets the fault it reported go on as before). A host entry keeps an
+  exception a host function raised and the caller has not taken yet aside while it runs
+  (`detail::save_host`), and what host code raised inside it that no script code took (the
+  host's own implementation of a virtual, called by the host) is the entry's outcome
+  (`detail::host_left`). An object raised before keeps its own `__context__` when it is handed
+  on. Host functions callable
+  from script code are `noexcept`: generated code has no exceptions, and stubgen leaves out a
+  function that is not. A host function that allocates on the script heap is marked
+  `@allocates` (stubgen: `function(allocates=True)`, or
+  `[[clang::annotate("snakehead::allocates")]]`); one that does so without it stops the program
+  when it returns ("fatal: a host function allocated on the script heap",
+  `tests/expect/allocating`), unless it raised: the exception object it made is on the path
+  that raises (SPEC.md 4.5).
 - **Script-heap fields in host classes** (SPEC.md 5.2 B3, decision D2, as Unreal declares
   `UPROPERTY` fields). A host class refers into the script heap only through fields of two
   reference types: `snakehead::member<T>` (one reference) and `snakehead::member_vec<T>` (a vector of
@@ -5209,10 +5239,12 @@ template <class B, class E> Fatal enter_each(std::int64_t n, B&& body, E&& on_ra
 - The exception object replaces `fault_name()` and `entry_uncaught()`; the host formats it
   with the report's formatter (4.8) or raises it in the script frame that called it (5.2 B4,
   B5), and keeps it in a `Handle` if it outlives the host's next collector step (question 2).
-- `snakehead/host.h` gives the same in C: the outcome, and `snakehead_host_raise(class_name, text,
-  size)` and `snakehead_host_raise_object(exception)` in place of `snakehead_host_fault`. They leave
-  the exception pending; the test after the host call in generated code adds the caller's
-  entry and goes on as after any call.
+- `snakehead/host.h` gives the same in C: the outcome, and (as built by H1) `snakehead_host_fault(class_name,
+  text, size)`, widened to every built-in class, and `snakehead_host_raise(exception)` for an
+  object (the names planned here were `snakehead_host_raise` and `snakehead_host_raise_object`;
+  the existing entry kept its name, so hosts did not change). They leave the exception pending;
+  the test after the host call in generated code adds the caller's entry and goes on as after
+  any call.
 - **`snakehead::restart()`**, which the host calls at script depth 0 after it dropped what it
   throws away: it clears `stopped`, `raised`, `handling`, the depth and the count of entries.
   It touches neither the heap nor any module's globals. Whether a host may go on with the

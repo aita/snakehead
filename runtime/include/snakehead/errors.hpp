@@ -215,10 +215,14 @@ struct Context {
     // Host functions under way, called from script code (host_call): a fault must not unwind
     // past one, since the host's frames would be jumped over (4.3); unwind() checks.
     std::uint64_t host_calls;
-    // A fault a host function reported (snakehead_host_fault, snakehead/host.h): its caller raises it
-    // when the host function returns, so no frame of the host is jumped over.
+    // An exception a host function raised (snakehead_host_fault or snakehead_host_raise,
+    // snakehead/host.h): its caller raises it when the host function returns, so no frame of the
+    // host is jumped over (specification 5.2 B4). host_raised is the object the host gave (a root
+    // until it is raised); without one, host_fault_make makes one of the class the host named,
+    // with the message the host gave.
     bool host_fault;
-    FaultKind host_fault_kind;
+    BaseException* (*host_fault_make)();
+    BaseException* host_raised;
     // The states kept aside by save_outer under way (errors.cpp): a fault landing on a record
     // drops those kept inside it, whose code it jumped past (unwind()).
     std::uint32_t outer_level;
@@ -251,7 +255,8 @@ inline constinit thread_local Context context = {
     .allocations = 0,
     .host_calls = 0,
     .host_fault = false,
-    .host_fault_kind = FaultKind::RuntimeError,
+    .host_fault_make = nullptr,
+    .host_raised = nullptr,
     .outer_level = 0,
     .running = nullptr,
 };
@@ -273,17 +278,65 @@ inline void push_recovery(Recovery* r)
 // 0 at an idle point: no script code is running under a host entry.
 inline std::uint32_t script_depth() { return snakehead::gc::unrooted_frames(); }
 
-[[noreturn]] SNAKEHEAD_COLD void fault_from_host();   // the fault a host function reported
+// The exception a host function raised, pending now (the caller tests after the call, which adds
+// its line to the traceback). An object the host gave goes on as it is: an exception that left
+// script code under a host entry and that the host hands on keeps its traceback and chain
+// (specification 5.2 B5).
+SNAKEHEAD_RAISES SNAKEHEAD_COLD void raise_from_host();
+
+// For the host: the C++ form of snakehead_host_raise (snakehead/host.h), for an object of any
+// exception class, the host's own or the runtime's (exception_of<ValueError>(text, size)), or
+// the one an entry's Outcome holds.
+void host_raise(BaseException* e);
+// The same for a pointer to a subclass, converted to its BaseException part (which a class with
+// virtual functions has elsewhere than the object's address).
+template <class E>
+void host_raise(E* e)
+{
+    static_assert(std::is_base_of_v<BaseException, E>, "host_raise takes an exception object");
+    host_raise(static_cast<BaseException*>(e));
+}
+
+// After a re-entering host function returned true (the script code it ran failed, SPEC.md 5.2
+// B19): an exception the host handed on (host_raise) is pending, and the caller's test after the
+// call takes it outward; otherwise the fault the host reported goes on outward as before.
+SNAKEHEAD_RAISES void reentry_failed();
+
+namespace detail {
+// A host method its stub claims @noraise raised (SPEC.md 5.2 B5): the fatal error "a host broke
+// its contract", naming the exception's class.
+[[noreturn]] SNAKEHEAD_COLD void noraise_host_raised();
+}  // namespace detail
+
+// Generated code calls a host method its stub claims @noraise through f wrapped in this, inside
+// host_call or host_method_virtual: an exception the host's implementation raises (it promised
+// none, so the caller does not test for one) is the fatal error, at once.
+template <class F>
+SNAKEHEAD_INLINE auto host_noraise(F f)
+{
+    return [f](auto&&... a) -> decltype(auto) {
+        if constexpr (std::is_void_v<decltype(f(std::forward<decltype(a)>(a)...))>) {
+            f(std::forward<decltype(a)>(a)...);
+            if (ctx().host_fault) [[unlikely]]
+                detail::noraise_host_raised();
+        } else {
+            auto result = f(std::forward<decltype(a)>(a)...);
+            if (ctx().host_fault) [[unlikely]]
+                detail::noraise_host_raised();
+            return result;
+        }
+    };
+}
 
 namespace detail {
 
-// After a host call: a fault the host reported is raised here, in the generated function (this
-// is inlined there), so the report names the line of the call.
+// After a host call: an exception the host raised becomes pending here, in the generated function
+// (this is inlined there), whose test after the call names the line of the call.
 SNAKEHEAD_INLINE void host_returned(Context& c)
 {
     --c.host_calls;
     if (c.host_fault) [[unlikely]]
-        fault_from_host();
+        raise_from_host();
 }
 
 [[noreturn]] SNAKEHEAD_COLD void host_allocated();   // a host function allocated without @allocates
@@ -292,10 +345,11 @@ SNAKEHEAD_INLINE void host_returned(Context& c)
 
 // Generated code calls a host function through these: while it runs, a fault in script code
 // it calls must come back to a host entry the host pushed itself (a host function that can
-// re-enter script code is marked @reenters and does), not jump over the host's frames; a fault
-// the host reports is raised when it returns. host_call also checks that the host function
-// allocated nothing on the script heap (@noalloc code may call it); a function marked
-// @allocates, or @reenters (the script code it runs may allocate), goes through
+// re-enter script code is marked @reenters and does), not jump over the host's frames; an
+// exception the host raises is raised when it returns. host_call also checks that the host
+// function allocated nothing on the script heap (@noalloc code may call it), unless it raised:
+// making the exception object is no allocation of the path that does not raise (4.5); a function
+// marked @allocates, or @reenters (the script code it runs may allocate), goes through
 // host_call_allocating.
 template <class F, class... A>
 SNAKEHEAD_INLINE decltype(auto) host_call_allocating(F&& f, A&&... a)
@@ -320,12 +374,12 @@ SNAKEHEAD_INLINE decltype(auto) host_call(F&& f, A&&... a)
     ++c.host_calls;
     if constexpr (std::is_void_v<std::invoke_result_t<F, A...>>) {
         f(std::forward<A>(a)...);
-        if (c.allocations != allocations) [[unlikely]]
+        if (c.allocations != allocations && !c.host_fault) [[unlikely]]
             detail::host_allocated();
         detail::host_returned(c);
     } else {
         decltype(auto) result = f(std::forward<A>(a)...);
-        if (c.allocations != allocations) [[unlikely]]
+        if (c.allocations != allocations && !c.host_fault) [[unlikely]]
             detail::host_allocated();
         detail::host_returned(c);
         return result;
@@ -334,10 +388,11 @@ SNAKEHEAD_INLINE decltype(auto) host_call(F&& f, A&&... a)
 
 // A host class's virtual method, called from script code (specification 5.2 B18) as
 // `host_method_virtual([](const auto& o, auto... a) { return o->name(a...); }, receiver, args...)`:
-// the call may land in a script class's override, which may fault or allocate, so it is neither
-// counted nor checked for allocations; a fault the host's own implementation reported is raised
-// when it returns, at the line of the call. (A non-virtual method goes through host_call, with
-// the same kind of function: B17.)
+// the call may land in a script class's override, which may raise or allocate, so it is neither
+// counted nor checked for allocations. An override's exception is pending when it returns, as
+// after any call; an exception the host's own implementation raised (B4) becomes pending when it
+// returns; the caller's test after the call takes either, at the line of the call. (A
+// non-virtual method goes through host_call, with the same kind of function: B17.)
 template <class F, class... A>
 SNAKEHEAD_INLINE decltype(auto) host_method_virtual(F&& f, A&&... a)
 {
@@ -345,11 +400,11 @@ SNAKEHEAD_INLINE decltype(auto) host_method_virtual(F&& f, A&&... a)
     if constexpr (std::is_void_v<std::invoke_result_t<F, A...>>) {
         f(std::forward<A>(a)...);
         if (c.host_fault) [[unlikely]]
-            fault_from_host();
+            raise_from_host();
     } else {
         decltype(auto) result = f(std::forward<A>(a)...);
         if (c.host_fault) [[unlikely]]
-            fault_from_host();
+            raise_from_host();
         return result;
     }
 }
@@ -1028,6 +1083,36 @@ SNAKEHEAD_COLD void fatal_report(Fatal kind, const char* text);
 // the caller's entry once the job's own frames have ended.
 [[noreturn]] SNAKEHEAD_COLD void stop_again(Fatal kind);
 
+// An exception a host function raised and the caller has not taken yet, kept aside while a host
+// entry runs inside it and put back after (H1): the code inside starts with none, and
+// what it leaves (host code it ran raised, with no script caller to take it: the host's own
+// implementation of a virtual, called by the host) is the entry's outcome, not the caller's.
+// save_host gives the level to give restore_host (0: nothing was kept); kept in a per-thread
+// stack in the runtime (a root of the collector), as save_outer's states are.
+std::uint32_t save_host_();
+void restore_host_(std::uint32_t level);
+SNAKEHEAD_INLINE std::uint32_t save_host() { return ctx().host_fault ? save_host_() : 0; }
+SNAKEHEAD_INLINE void clear_host()
+{
+    Context& c = ctx();
+    c.host_fault = false;
+    c.host_raised = nullptr;
+}
+SNAKEHEAD_INLINE void restore_host(std::uint32_t level)
+{
+    clear_host();
+    if (level != 0) [[unlikely]]
+        restore_host_(level);
+}
+// The exception a host function raised, made (from the class and message it named) or as it
+// gave it, no longer staged.
+BaseException* take_host_exception();
+// After an entry's script code: what host code raised inside it and nothing took becomes the
+// entry's exception object (fault_object; true), unless an exception is pending, which wins.
+// Clears it either way.
+SNAKEHEAD_COLD bool host_left_();
+SNAKEHEAD_INLINE bool host_left() { return ctx().host_fault ? host_left_() : false; }
+
 // A host entry's record (role entry, or main for run_main's): f() under it, at one more script
 // depth. A fault in f lands here and its object is the outcome; a fatal error lands here too
 // (setjmp gives 2) unless the record is run_main's. Entered while a fault is unwinding (from a
@@ -1046,6 +1131,7 @@ SNAKEHEAD_NOINLINE Outcome enter_as(RecoveryRole role, F& f)
         return Outcome{nullptr, ctx().stopped, true};
     // (set before setjmp and not changed after: read after a longjmp)
     const std::uint32_t outer = ctx().fault.pending ? save_outer(false) : 0;
+    const std::uint32_t host = save_host();
     ctx().fault_object = nullptr;
     Outcome out;
     switch (setjmp(r.jump)) {
@@ -1056,7 +1142,7 @@ SNAKEHEAD_NOINLINE Outcome enter_as(RecoveryRole role, F& f)
         f();
         snakehead::gc::set_unrooted_frames(snakehead::gc::unrooted_frames() - 1);
         pop_recovery(&r);
-        if (entry_uncaught())
+        if (host_left() || entry_uncaught())
             out = Outcome{ctx().fault_object, Fatal::none, true};
         break;
     case 2:   // a fatal error (fatal(): the record is popped, the depths put back)
@@ -1066,6 +1152,7 @@ SNAKEHEAD_NOINLINE Outcome enter_as(RecoveryRole role, F& f)
         ctx().fault.pending = false;
         out = Outcome{ctx().fault_object, Fatal::none, true};
     }
+    restore_host(host);
     if (outer != 0) [[unlikely]]
         restore_outer(outer);
     return out;
@@ -1096,18 +1183,21 @@ SNAKEHEAD_NOINLINE Fatal enter_each(std::int64_t n, B&& body, E&& on_raised)
     if (ctx().stopped != Fatal::none) [[unlikely]]
         return ctx().stopped;
     const std::uint32_t outer = ctx().fault.pending ? detail::save_outer(false) : 0;   // (as enter_as)
+    const std::uint32_t host = detail::save_host();
     ctx().fault_object = nullptr;
     switch (setjmp(r.jump)) {
     case 0:
         break;
     case 2: {
         const Fatal kind = ctx().stopped;
+        detail::restore_host(host);
         if (outer != 0) [[unlikely]]
             detail::restore_outer(outer);
         return kind;
     }
     default:
         ctx().fault.pending = false;
+        detail::clear_host();   // (what host code raised before the fault: the fault replaced it)
         on_raised(static_cast<std::int64_t>(i), ctx().fault_object);
         i = i + 1;
     }
@@ -1116,11 +1206,12 @@ SNAKEHEAD_NOINLINE Fatal enter_each(std::int64_t n, B&& body, E&& on_raised)
     snakehead::gc::set_unrooted_frames(r.script_depth + 1);   // again after a fault, which restored it
     for (; i < n; i = i + 1) {
         body(static_cast<std::int64_t>(i));
-        if (entry_uncaught())
+        if (detail::host_left() || entry_uncaught())
             on_raised(static_cast<std::int64_t>(i), ctx().fault_object);
     }
     snakehead::gc::set_unrooted_frames(r.script_depth);
     pop_recovery(&r);
+    detail::restore_host(host);
     if (outer != 0) [[unlikely]]
         detail::restore_outer(outer);
     return Fatal::none;

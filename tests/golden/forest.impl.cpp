@@ -394,7 +394,8 @@ void step(tree::TreeNode* root, snakehead::Int i)
     if (i % 7 == 6) {
         // L135: flush()
         if (snakehead::host_call_allocating(tree::flush))
-            snakehead::refault();
+            snakehead::reentry_failed();
+        SNK_CHECK(135);
     }
 }
 

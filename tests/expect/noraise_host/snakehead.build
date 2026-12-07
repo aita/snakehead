@@ -1,0 +1,3 @@
+"""The @noraise host method check's program: the boundary test's host module and stub."""
+sources("../../hosts/boundary/gate.cppm")
+stubgen_files("gate.snkstub")
