@@ -17,7 +17,7 @@ let cpp_keywords =
     (* names the generated code itself uses *)
     "snakehead"; "std"; "state"; "out"; "descriptor"; "type";
     (* the test macros (snakehead/check.hpp) *)
-    "SNK_FRAME"; "SNK_LIB_FRAME"; "SNK_ENTER"; "SNK_CHECK"; "SNK_REQUIRE"; "SNK_PASS"; "SNK_RAISE";
+    "SNK_FRAME"; "SNK_LIB_FRAME"; "SNK_ENTER"; "SNK_ENTER_POLL"; "SNK_SAFEPOINT"; "SNK_POLL"; "SNK_CHECK"; "SNK_REQUIRE"; "SNK_PASS"; "SNK_RAISE";
     (* members every class struct has *)
     "gc_type"; "trace_fields";
     (* macros of the C and C++ standard headers *)

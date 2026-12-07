@@ -353,7 +353,7 @@ All are catchable exceptions with the reference CPython's class, `args` and mess
 
 ### 4.6 Interrupting a running script
 
-**[Decided]** (row 14) `KeyboardInterrupt` is raised at the next safe point, a loop's back edge or a function's entry, and is then an ordinary `BaseException`. Which builds carry the checks:
+**[Decided]** (row 14) `KeyboardInterrupt` is raised at the next safe point, a loop's back edge or a function's entry, and is then an ordinary `BaseException`. **[Decided]** (reversible) The safe points are every loop's back edge (a range loop's once per block of steps; none in a leaf range of a few constant steps that calls nothing of the program) and the entry of every function on a cycle of calls: code that runs without end loops or recurses, so every request is delivered after bounded work; an entry off every cycle has no check (it cost +28% on aobench). Which builds carry the checks:
 
 | Build | Checks | What raises it |
 |---|---|---|
@@ -365,6 +365,7 @@ All are catchable exceptions with the reference CPython's class, `args` and mess
 - The analyses (definite assignment, narrowing, escape, the claims of 4.5) do not depend on the kind of build.
 - **[Proposed]** **The host API:** `snakehead::request_interrupt()` sets a flag, and may be called from another thread or a signal handler, the second entry of the runtime that may, beside releasing a handle (5.2 I4); the next safe point of the running script clears it and raises `KeyboardInterrupt` there. A request made while no script code runs is delivered at the first safe point of the next host entry.
 - **[Decided]** (`docs/design/snakehead-cpython.md` 7.3) **A poll hook.** A host may also set a poll callback, which the checks call at a safe point where the flag is clear, throttled by a counter; when it reports an interrupt, `KeyboardInterrupt` is raised there as for the flag. The callback must run no script code and re-enter nothing: safe points sit on loop back edges, where the analyses keep their facts (the range proofs' unchecked indexes among them). The CPython boundary is its first user: it reads CPython's record of SIGINT without running Python's handlers. A host that sets no callback has only the flag.
+- Built (C8): the checks above (a range loop strip-mined into blocks of 4096 steps, the safe point once per block; COMPILER.md "Interrupt checks"), `snakehead::request_interrupt()`, the poll hook (`snakehead::set_interrupt_poll`, polled on the thread that set it), delivery to the main thread only (a job's worker leaves it, as CPython's threads do), SIGINT stand-alone (the console's Ctrl+C on Windows; nothing on WebAssembly; a second Ctrl+C before a safe point ends the process), the exit of an uncaught `KeyboardInterrupt` as CPython's (killed by SIGINT), and the shipping kind (`snakehead build --shipping`, under a host only: decided as the one spelling for now, `build(shipping=True)` when a project needs it); `terminate_script()` is not built.
 - **[Proposed]** **A script that swallows the interrupt** (`except BaseException: pass` in a loop): every request raises a new `KeyboardInterrupt`, as each Ctrl+C does in CPython, and stand-alone nothing more is done (CPython cannot stop such a program either). Under the engine the host may then **end the script**: `snakehead::terminate_script()` stops it at its next safe point as a fatal error does (no cleanup runs, the host rebuilds the scene). This is an act of the host, like killing a process, not a fifth kind of fatal error; the report says "stopped by the host".
 
 ### 4.7 How an exception propagates
@@ -755,7 +756,7 @@ What the compiler says of each item above:
 | 4. Text of `traceback` and of the report | not visible: the `traceback` module is not in the subset yet (rejected), and the report is the program's end |
 | 5. Frame and bytecode introspection | not a warning: rejected at compile time |
 | 6. Addresses in text | not warned: CPython's addresses change from run to run too, so a program cannot depend on them |
-| 7. Where `KeyboardInterrupt` is delivered | not visible: every loop's back edge and every function's entry is a safe point (4.6), so no loop lacks one; where in the loop's body CPython would have stopped cannot be seen |
+| 7. Where `KeyboardInterrupt` is delivered | not visible: every loop's back edge (a range loop's once per block of steps) and the entry of every function on a cycle of calls is a safe point (4.6), so no loop or recursion lacks one; where in the loop's body CPython would have stopped cannot be seen |
 | 8. Compile-time diagnostics | these warnings themselves |
 | 9. `ImportError` at run time | not a warning: a build error |
 | 10. The fatal stops of 4.3 | not a warning: rows 17 and 18 are compile errors where the name is static; a computed name is not visible |

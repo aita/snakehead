@@ -234,6 +234,10 @@ bool accumulate::__snk_step(snakehead::Int& out)
     case 0:
         total = 0;
         while (true) {
+            if (!SNK_POLL()) {
+                state = -1;
+                return snakehead::raised_out(this);
+            }
             // L245: x = yield total
             out = total;
             state = 1;
@@ -474,6 +478,7 @@ void zero_padding()
                                        snakehead::format_float(x, "<07"), "] [",
                                        snakehead::format_float(x, ">010,.2f"), "]"));
     for (snakehead::str w : snakehead::list<snakehead::str>{"0", "05", ">05", "x<05"}) {
+        SNK_SAFEPOINT(86);
         // L87: print(f"[{s:{w}}] [{n:{w}}] [{x:{w}}]")
         snakehead::str tmp_1 = snakehead::format_str(s, snakehead::format(w));
         SNK_CHECK(87);
@@ -547,6 +552,7 @@ void narrowed_in_values()
     // L137: print(a, b, c, [n is not None and n.v > 1 for n in ns], isinstance(m, int) or len(m) == 1)
     snakehead::list<bool> __snk_comp_137_19;
     for (Link* __snk_v_n_137_19 : ns) {
+        SNK_SAFEPOINT(137);
         __snk_comp_137_19.append(__snk_v_n_137_19 != nullptr && __snk_v_n_137_19->v > 1);
     }
     snakehead::print(a, b, c, __snk_comp_137_19,
@@ -586,13 +592,18 @@ void subclass_branches()
     snakehead::str name_1 = b->name();
     SNK_CHECK(168);
     snakehead::list<snakehead::str> __snk_comp_168_20;
-    for (std::int64_t __snk_v_k_168_20 = 0; __snk_v_k_168_20 < 3; __snk_v_k_168_20++) {
-        // L168: [shade_of(k).name() for k in range(3)], p.name() if p is not None else "-", maybe_shade(0) is None)
-        Shade* shade_of_1 = ::hunted::shade_of(__snk_v_k_168_20);
-        SNK_CHECK(168);
-        snakehead::str name_2 = shade_of_1->name();
-        SNK_CHECK(168);
-        __snk_comp_168_20.append(name_2);
+    for (std::int64_t __snk_v_k_168_20 = 0; __snk_v_k_168_20 < 3; ) {
+        SNK_SAFEPOINT(168);
+        const std::int64_t __snk_v_k_168_20_end_1 = snakehead::range_block_end(__snk_v_k_168_20, 3,
+                                                                               1);
+        for (; __snk_v_k_168_20 < __snk_v_k_168_20_end_1; __snk_v_k_168_20++) {
+            // L168: [shade_of(k).name() for k in range(3)], p.name() if p is not None else "-", maybe_shade(0) is None)
+            Shade* shade_of_1 = ::hunted::shade_of(__snk_v_k_168_20);
+            SNK_CHECK(168);
+            snakehead::str name_2 = shade_of_1->name();
+            SNK_CHECK(168);
+            __snk_comp_168_20.append(name_2);
+        }
     }
     snakehead::str value_1;
     if (p != nullptr) {
@@ -667,6 +678,7 @@ void unicode_decimals()
     for (snakehead::str s : snakehead::list<snakehead::str>{"٣٤", " -۱۲ ", "１２３",
                                                             "𝟘𝟙𝟚", "1٢3", "٣_٤",
                                                             " ٧　"}) {
+        SNK_SAFEPOINT(211);
         // L212: print(repr(s), int(s), float(s))
         snakehead::str tmp_1 = snakehead::repr(s);
         snakehead::Int tmp_2 = snakehead::parse_int(s);
@@ -765,16 +777,26 @@ snakehead::list<snakehead::list<snakehead::Int>> triangle(snakehead::Int n)
     SNK_FRAME(snakehead::list<snakehead::list<snakehead::Int>>);
     SNK_ENTER();
     snakehead::list<snakehead::list<snakehead::Int>> rows{snakehead::list<snakehead::Int>{1}};
-    for (std::int64_t _ = 0; _ < n - 1; _++) {
-        snakehead::list<snakehead::Int> prev = rows[-1];
-        // L268: rows.append([1] + [prev[i] + prev[i + 1] for i in range(len(prev) - 1)] + [1])
-        snakehead::list<snakehead::Int> tmp_1 = snakehead::list<snakehead::Int>{1};
-        snakehead::list<snakehead::Int> __snk_comp_268_26;
-        for (std::int64_t __snk_v_i_268_26 = 0; __snk_v_i_268_26 < snakehead::len(prev) - 1; __snk_v_i_268_26++) {
-            __snk_comp_268_26.append(prev.unchecked(__snk_v_i_268_26) + prev.unchecked((snakehead::Int(__snk_v_i_268_26) + 1).value()));
+    for (std::int64_t _ = 0; _ < n - 1; ) {
+        SNK_SAFEPOINT(266);
+        const std::int64_t __end_1 = snakehead::range_block_end(_, (n - 1).value(), 1);
+        for (; _ < __end_1; _++) {
+            snakehead::list<snakehead::Int> prev = rows[-1];
+            // L268: rows.append([1] + [prev[i] + prev[i + 1] for i in range(len(prev) - 1)] + [1])
+            snakehead::list<snakehead::Int> tmp_1 = snakehead::list<snakehead::Int>{1};
+            snakehead::list<snakehead::Int> __snk_comp_268_26;
+            for (std::int64_t __snk_v_i_268_26 = 0; __snk_v_i_268_26 < snakehead::len(prev) - 1; ) {
+                SNK_SAFEPOINT(268);
+                const std::int64_t __snk_v_i_268_26_end_1 = snakehead::range_block_end(__snk_v_i_268_26,
+                                                                                       (snakehead::len(prev) - 1).value(),
+                                                                                       1);
+                for (; __snk_v_i_268_26 < __snk_v_i_268_26_end_1; __snk_v_i_268_26++) {
+                    __snk_comp_268_26.append(prev.unchecked(__snk_v_i_268_26) + prev.unchecked((snakehead::Int(__snk_v_i_268_26) + 1).value()));
+                }
+            }
+            snakehead::list<snakehead::Int> tmp_2 = tmp_1 + __snk_comp_268_26;
+            rows.append(tmp_2 + snakehead::list<snakehead::Int>{1});
         }
-        snakehead::list<snakehead::Int> tmp_2 = tmp_1 + __snk_comp_268_26;
-        rows.append(tmp_2 + snakehead::list<snakehead::Int>{1});
     }
     return rows;
 }

@@ -167,12 +167,14 @@ void main()
     SNK_CHECK(78);
     snakehead::print(x, snakehead::len(x), x.upper());
     for (Color c : enum_members_(Color{})) {
+        SNK_SAFEPOINT(80);
         // L81: print(shade(c))
         snakehead::str shade_1 = ::literals::shade(c);
         SNK_CHECK(81);
         snakehead::print(shade_1);
     }
     for (snakehead::Int d : snakehead::list<snakehead::Int>{1, 4}) {
+        SNK_SAFEPOINT(82);
         // L83: print(dice(1) if d == 1 else dice(6))
         snakehead::str value_1;
         if (d == 1) {
@@ -213,6 +215,7 @@ void main()
     // L92: print(modes, [speed(k) for k in modes])
     snakehead::list<snakehead::Int> __snk_comp_92_17;
     for (snakehead::str __snk_v_k_92_17 : modes) {
+        SNK_SAFEPOINT(92);
         // L92: [speed(k) for k in modes])
         snakehead::Int speed_5 = ::literals::speed(__snk_v_k_92_17);
         SNK_CHECK(92);

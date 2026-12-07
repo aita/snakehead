@@ -6,40 +6,40 @@ file containers.impl.cpp containers.py
 21 5 def word_counts(words: list[str]) -> dict[str, int]:
 26 6 counts: dict[str, int] = {}
 27 7 for w in words:
-28 8 if w in counts:
-29 9 counts[w] += 1
-31 11 counts[w] = 1
-34 12 return counts
-f 22 35 5 word_counts
-38 15 def main() -> None:
-43 16 counts = word_counts(["b", "a", "b", "c", "a", "b"])
-51 17 for word, n in counts.items():
-56 18 print(word, n)
-58 19 print(len(counts), counts["b"], counts.get("z", 0), "a" in counts, "z" not in counts)
-60 20 print(counts)
-61 21 total = 0
-62 22 for n in counts.values():
-64 23 total += n
-66 24 for k in counts:
-67 25 total += len(k)
-69 26 print("total", total)
-70 27 removed = counts.pop("a")
-72 28 counts.setdefault("d", 9)
-73 29 del counts["c"]
-75 30 print(removed, counts, counts.pop("q", -1))
-76 32 seen: set[int] = set()
-77 33 for x in [5, 3, 5, 1, 3, 8]:
-78 34 seen.add(x)
-80 35 seen.discard(8)
-81 36 seen.remove(1)
-83 37 odd = {1, 3, 5, 7}
-84 38 print(sorted(seen), sorted(seen | odd), sorted(seen & odd), sorted(odd - seen), 3 in seen, len(seen))
-86 39 squares = {1: 1, 2: 4, 3: 9}
-89 40 squares[4] = 16
-90 41 squares[2] = 0
-91 42 print(squares, bool(squares), not squares)
-92 43 empty: dict[int, int] = {}
-93 44 if not empty:
-94 45 print("empty")
-96 46 print(squares[10])
-f 39 97 15 main
+29 8 if w in counts:
+30 9 counts[w] += 1
+32 11 counts[w] = 1
+35 12 return counts
+f 22 36 5 word_counts
+39 15 def main() -> None:
+44 16 counts = word_counts(["b", "a", "b", "c", "a", "b"])
+52 17 for word, n in counts.items():
+58 18 print(word, n)
+60 19 print(len(counts), counts["b"], counts.get("z", 0), "a" in counts, "z" not in counts)
+62 20 print(counts)
+63 21 total = 0
+64 22 for n in counts.values():
+67 23 total += n
+69 24 for k in counts:
+71 25 total += len(k)
+73 26 print("total", total)
+74 27 removed = counts.pop("a")
+76 28 counts.setdefault("d", 9)
+77 29 del counts["c"]
+79 30 print(removed, counts, counts.pop("q", -1))
+80 32 seen: set[int] = set()
+81 33 for x in [5, 3, 5, 1, 3, 8]:
+83 34 seen.add(x)
+85 35 seen.discard(8)
+86 36 seen.remove(1)
+88 37 odd = {1, 3, 5, 7}
+89 38 print(sorted(seen), sorted(seen | odd), sorted(seen & odd), sorted(odd - seen), 3 in seen, len(seen))
+91 39 squares = {1: 1, 2: 4, 3: 9}
+94 40 squares[4] = 16
+95 41 squares[2] = 0
+96 42 print(squares, bool(squares), not squares)
+97 43 empty: dict[int, int] = {}
+98 44 if not empty:
+99 45 print("empty")
+101 46 print(squares[10])
+f 40 102 15 main

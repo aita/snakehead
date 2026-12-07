@@ -87,6 +87,7 @@ void main()
     snakehead::str enc;
     for (snakehead::str enc_item_1 : names) {
         enc = enc_item_1;
+        SNK_SAFEPOINT(33);
         ::bytes_codec_names::encode("café", enc, "strict");
         SNK_CHECK(34);
         ::bytes_codec_names::decode(snakehead::bytes(std::string_view("caf\303\251", 5)), enc,
@@ -95,6 +96,7 @@ void main()
     }
     for (snakehead::str enc_item_2 : snakehead::list<snakehead::str>{"ascii", "latin-1"}) {
         enc = enc_item_2;
+        SNK_SAFEPOINT(36);
         ::bytes_codec_names::encode("caf€", enc, "strict");
         SNK_CHECK(37);
     }

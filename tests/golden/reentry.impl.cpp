@@ -40,7 +40,7 @@ void Mover::update(double dt)
 {
     static constexpr snakehead::Function fn_{"update", "reentry.py", 21};
     SNK_FRAME(void);
-    SNK_ENTER();
+    SNK_ENTER_POLL();
     x += vx * dt;
     y += vy * dt;
     if (x < 0.0 || x > 100.0) {

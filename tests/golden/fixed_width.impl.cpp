@@ -135,6 +135,7 @@ snakehead::Int total(snakehead::list<std::int32_t> xs)
     SNK_ENTER();
     snakehead::Int s = 0;
     for (std::int32_t x : xs) {
+        SNK_SAFEPOINT(51);
         s += static_cast<std::int64_t>(x);
     }
     return s;

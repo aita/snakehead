@@ -7,57 +7,57 @@ file generator_send_type.cppm generator_send_type.py
 file generator_send_type.impl.cpp generator_send_type.py
 35 9 total = 0
 36 10 while True:
-38 11 x = yield total
-52 12 total += x
-c 26 57 8 running_total
-110 16 t = 0
-111 17 while True:
-113 18 t += yield t
-c 101 132 15 adder
-183 22 while True:
-185 23 x = yield "ready"
-195 24 if x is None:
-196 25 print("got None")
-198 27 print("got", x)
-c 174 204 21 maybe
-255 31 yield 1
-265 32 yield 2
-c 245 277 30 plain
-314 35 def main() -> None:
-319 36 g = running_total()
-321 37 print(next(g))
-325 38 print(g.send(3), g.send(4))
-330 39 try:
-333 40 next(g)
-l 331 335
-337 42 print("TypeError from next()")
-l 336 338
-339 39 try:
-340 44 a = adder()
-342 45 print(next(a))
-346 46 print(a.send(5), a.send(6))
-351 47 try:
-354 48 next(a)
-l 352 356
-358 50 print("TypeError from next() in t += yield t")
-l 357 359
-360 47 try:
-362 52 try:
-365 53 for v in running_total():
-367 54 print("loop", v)
-369 53 for v in running_total():
-l 363 370
-372 56 print("TypeError from a for loop")
-l 371 373
+42 11 x = yield total
+56 12 total += x
+c 26 61 8 running_total
+114 16 t = 0
+115 17 while True:
+121 18 t += yield t
+c 105 140 15 adder
+191 22 while True:
+197 23 x = yield "ready"
+207 24 if x is None:
+208 25 print("got None")
+210 27 print("got", x)
+c 182 216 21 maybe
+267 31 yield 1
+277 32 yield 2
+c 257 289 30 plain
+326 35 def main() -> None:
+331 36 g = running_total()
+333 37 print(next(g))
+337 38 print(g.send(3), g.send(4))
+342 39 try:
+345 40 next(g)
+l 343 347
+349 42 print("TypeError from next()")
+l 348 350
+351 39 try:
+352 44 a = adder()
+354 45 print(next(a))
+358 46 print(a.send(5), a.send(6))
+363 47 try:
+366 48 next(a)
+l 364 368
+370 50 print("TypeError from next() in t += yield t")
+l 369 371
+372 47 try:
 374 52 try:
-375 58 m = maybe()
-377 59 print(next(m))
-381 60 print(m.send("a"))
-386 61 print(next(m))
-390 62 print(m.send(None))
-394 64 for v in plain():
-396 65 print("value", v)
-398 64 for v in plain():
-f 315 399 35 main
-402 68 main()
-f 403 409 1 <module>
+377 53 for v in running_total():
+380 54 print("loop", v)
+382 53 for v in running_total():
+l 375 383
+385 56 print("TypeError from a for loop")
+l 384 386
+387 52 try:
+388 58 m = maybe()
+390 59 print(next(m))
+394 60 print(m.send("a"))
+399 61 print(next(m))
+403 62 print(m.send(None))
+407 64 for v in plain():
+410 65 print("value", v)
+412 64 for v in plain():
+f 327 413 35 main
+416 68 main()
+f 417 423 1 <module>

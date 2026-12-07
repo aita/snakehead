@@ -31,9 +31,13 @@ snakehead::Int grow(snakehead::bytearray ba)
     //          other += b"x"
     //          n += ba[i]
     snakehead::Int i_stop_1 = snakehead::len(ba);
-    for (std::int64_t i = 0; i < i_stop_1; i++) {
-        other += snakehead::bytes(std::string_view("x", 1));
-        n += ba[i];
+    for (std::int64_t i = 0; i < i_stop_1; ) {
+        SNK_SAFEPOINT(11);
+        const std::int64_t i_end_1 = snakehead::range_block_end(i, i_stop_1.value(), 1);
+        for (; i < i_end_1; i++) {
+            other += snakehead::bytes(std::string_view("x", 1));
+            n += ba[i];
+        }
     }
     return n;
 }
@@ -55,10 +59,14 @@ void main()
     //          other *= 1
     //          other.append(33)
     snakehead::Int __stop_1 = snakehead::len(ba);
-    for (std::int64_t _ = 0; _ < __stop_1; _++) {
-        other *= 1;
-        other.append(33);
-        SNK_CHECK(23);
+    for (std::int64_t _ = 0; _ < __stop_1; ) {
+        SNK_SAFEPOINT(21);
+        const std::int64_t __end_1 = snakehead::range_block_end(_, __stop_1.value(), 1);
+        for (; _ < __end_1; _++) {
+            other *= 1;
+            other.append(33);
+            SNK_CHECK(23);
+        }
     }
     snakehead::print(ba);
     ::bytearray_alias_grow::BUFFER.extend(snakehead::bytes(std::string_view("zz", 2)));

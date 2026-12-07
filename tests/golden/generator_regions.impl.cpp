@@ -165,6 +165,10 @@ bool nested::body_2(snakehead::Int& out)
         while (x_it_1 != x_seq_1.end()) {
             x = *x_it_1;
             ++x_it_1;
+            if (!SNK_POLL()) {
+                tstate_2 = 0;
+                return false;
+            }
             // L46: yield check(x)
             check_1 = ::generator_regions::check(x);
             if (snakehead::raised()) {
@@ -332,6 +336,10 @@ bool nested_except::body_2(snakehead::Int& out)
         while (x_it_1 != x_seq_1.end()) {
             x = *x_it_1;
             ++x_it_1;
+            if (!SNK_POLL()) {
+                tstate_2 = 0;
+                return false;
+            }
             // L57: try:
         case 1:;
             if (snakehead::region_step(this, tstate_3, hexc_3, [&] { return body_3(out); },
@@ -511,6 +519,10 @@ bool scoped::body_1(snakehead::Int& out)
         while (x_it_1 != x_seq_1.end()) {
             x = *x_it_1;
             ++x_it_1;
+            if (!SNK_POLL()) {
+                tstate_1 = 0;
+                return false;
+            }
             // L74: yield check(x)
             check_1 = ::generator_regions::check(x);
             if (snakehead::raised()) {
@@ -1185,6 +1197,10 @@ bool jumps::__snk_step(snakehead::Int& out)
             ++x_it_1;
             breaking = false;
             continuing = false;
+            if (!SNK_POLL()) {
+                state = -1;
+                return snakehead::raised_out(this);
+            }
             // L114: try:
         case 1:;
             if (snakehead::region_step(this, tstate_1, hexc_1, [&] { return body_1(out); },
@@ -1325,6 +1341,10 @@ bool clause_jumps::__snk_step(snakehead::Int& out)
         while (x_it_1 != x_seq_1.end()) {
             x = *x_it_1;
             ++x_it_1;
+            if (!SNK_POLL()) {
+                state = -1;
+                return snakehead::raised_out(this);
+            }
             // L129: try:
         case 1:;
             if (snakehead::region_step(this, tstate_1, hexc_1, [&] { return body_1(out); },
@@ -1483,6 +1503,10 @@ bool with_jumps::__snk_step(snakehead::Int& out)
             x = *x_it_1;
             ++x_it_1;
             breaking = false;
+            if (!SNK_POLL()) {
+                state = -1;
+                return snakehead::raised_out(this);
+            }
             // L147: with Scope(str(x), False):
             scope_1 = snakehead::init(snakehead::make<Scope>(), snakehead::to_str(x), false);
             if (snakehead::raised()) {
@@ -1719,6 +1743,10 @@ bool outer::body_1(snakehead::Int& out)
     switch (tstate_1) {
     case 0:
         while (inner_1->__snk_next(a)) {
+            if (!SNK_POLL()) {
+                tstate_1 = 0;
+                return false;
+            }
             // L165: yield a * 10
             out = a * 10;
             tstate_1 = 1;
@@ -1781,6 +1809,10 @@ bool outer::body_3(snakehead::Int& out)
     switch (tstate_3) {
     case 0:
         while (inner_2->__snk_next(b)) {
+            if (!SNK_POLL()) {
+                tstate_3 = 0;
+                return false;
+            }
             // L170: yield b * 100
             out = b * 100;
             tstate_3 = 1;
@@ -1920,6 +1952,8 @@ bool drain::__snk_step(snakehead::Int& out)
         snakehead::try_(
             [&] {
                 while (inner_1->__snk_next(v)) {
+                    if (!SNK_POLL())
+                        return;
                     total += v;
                     if (v == 2) {
                         break;
@@ -1951,6 +1985,8 @@ bool drain::__snk_step(snakehead::Int& out)
         snakehead::try_(
             [&] {
                 while (inner_2->__snk_next(v)) {
+                    if (!SNK_POLL())
+                        return;
                     if (v == 2) {
                         returning = true;
                         return;
@@ -2035,6 +2071,10 @@ bool deep::body_1(snakehead::Int& out)
     switch (tstate_1) {
     case 0:
         while (outer_1->__snk_next(c)) {
+            if (!SNK_POLL()) {
+                tstate_1 = 0;
+                return false;
+            }
             // L190: yield c + 1
             out = c + 1;
             tstate_1 = 1;
@@ -2158,6 +2198,7 @@ void main()
         [&] {
             SNK_FRAME(void);
             while (nested_1->__snk_next(n)) {
+                SNK_SAFEPOINT(194);
                 snakehead::print("nested", n);
             }
             SNK_CHECK(194);
@@ -2172,6 +2213,7 @@ void main()
         [&] {
             SNK_FRAME(void);
             while (nested_2->__snk_next(n)) {
+                SNK_SAFEPOINT(196);
                 snakehead::print("nested", n);
                 if (n == 5) {
                     break;
@@ -2193,6 +2235,7 @@ void main()
                 [&] {
                     SNK_FRAME(void);
                     while (nested_3->__snk_next(n)) {
+                        SNK_SAFEPOINT(201);
                         snakehead::print("nested", n);
                     }
                     SNK_CHECK(201);
@@ -2213,6 +2256,7 @@ void main()
         [&] {
             SNK_FRAME(void);
             while (nested_except_1->__snk_next(n)) {
+                SNK_SAFEPOINT(206);
                 snakehead::print("nested_except", n);
             }
             SNK_CHECK(206);
@@ -2228,6 +2272,7 @@ void main()
         [&] {
             SNK_FRAME(void);
             while (nested_except_2->__snk_next(n)) {
+                SNK_SAFEPOINT(208);
                 snakehead::print("nested_except", n);
             }
             SNK_CHECK(208);
@@ -2242,6 +2287,7 @@ void main()
         [&] {
             SNK_FRAME(void);
             while (nested_except_3->__snk_next(n)) {
+                SNK_SAFEPOINT(210);
                 snakehead::print("nested_except", n);
                 break;
             }
@@ -2257,6 +2303,7 @@ void main()
         [&] {
             SNK_FRAME(void);
             while (scoped_1->__snk_next(n)) {
+                SNK_SAFEPOINT(214);
                 snakehead::print("scoped", n);
             }
             SNK_CHECK(214);
@@ -2271,6 +2318,7 @@ void main()
         [&] {
             SNK_FRAME(void);
             while (scoped_2->__snk_next(n)) {
+                SNK_SAFEPOINT(216);
                 snakehead::print("scoped", n);
             }
             SNK_CHECK(216);
@@ -2288,6 +2336,7 @@ void main()
                 [&] {
                     SNK_FRAME(void);
                     while (scoped_3->__snk_next(n)) {
+                        SNK_SAFEPOINT(219);
                         snakehead::print("scoped", n);
                     }
                     SNK_CHECK(219);
@@ -2307,6 +2356,7 @@ void main()
         [&] {
             SNK_FRAME(void);
             while (scoped_4->__snk_next(n)) {
+                SNK_SAFEPOINT(223);
                 snakehead::print("scoped", n);
                 if (n == 100) {
                     break;
@@ -2324,6 +2374,7 @@ void main()
         [&] {
             SNK_FRAME(void);
             while (scoped_5->__snk_next(n)) {
+                SNK_SAFEPOINT(227);
                 snakehead::print("scoped", n);
                 break;
             }
@@ -2339,6 +2390,7 @@ void main()
         [&] {
             SNK_FRAME(void);
             while (in_clauses_1->__snk_next(s)) {
+                SNK_SAFEPOINT(231);
                 snakehead::print("in_clauses", s);
             }
             SNK_CHECK(231);
@@ -2352,6 +2404,7 @@ void main()
         [&] {
             SNK_FRAME(void);
             while (in_clauses_2->__snk_next(s)) {
+                SNK_SAFEPOINT(233);
                 snakehead::print("in_clauses", s);
             }
             SNK_CHECK(233);
@@ -2365,6 +2418,7 @@ void main()
         [&] {
             SNK_FRAME(void);
             while (in_clauses_3->__snk_next(s)) {
+                SNK_SAFEPOINT(235);
                 snakehead::print("in_clauses", s);
                 if (s == "end") {
                     break;
@@ -2381,6 +2435,7 @@ void main()
         [&] {
             SNK_FRAME(void);
             while (in_clauses_4->__snk_next(s)) {
+                SNK_SAFEPOINT(239);
                 snakehead::print("in_clauses", s);
                 if (s == "finally") {
                     break;
@@ -2401,6 +2456,7 @@ void main()
                 [&] {
                     SNK_FRAME(void);
                     while (raising_finally_1->__snk_next(r)) {
+                        SNK_SAFEPOINT(245);
                         snakehead::print("raising_finally", r);
                     }
                     SNK_CHECK(245);
@@ -2420,6 +2476,7 @@ void main()
         [&] {
             SNK_FRAME(void);
             while (broad_1->__snk_next(b)) {
+                SNK_SAFEPOINT(250);
                 snakehead::print("broad", b);
             }
             SNK_CHECK(250);
@@ -2433,6 +2490,7 @@ void main()
         [&] {
             SNK_FRAME(void);
             while (broad_2->__snk_next(b)) {
+                SNK_SAFEPOINT(252);
                 snakehead::print("broad", b);
                 break;
             }
@@ -2452,6 +2510,7 @@ void main()
         [&] {
             SNK_FRAME(void);
             while (jumps_1->__snk_next(j)) {
+                SNK_SAFEPOINT(256);
                 snakehead::print("jumps", j);
             }
             SNK_CHECK(256);
@@ -2466,6 +2525,7 @@ void main()
         [&] {
             SNK_FRAME(void);
             while (jumps_2->__snk_next(j)) {
+                SNK_SAFEPOINT(258);
                 snakehead::print("jumps", j);
             }
             SNK_CHECK(258);
@@ -2480,6 +2540,7 @@ void main()
         [&] {
             SNK_FRAME(void);
             while (jumps_3->__snk_next(j)) {
+                SNK_SAFEPOINT(260);
                 snakehead::print("jumps", j);
                 if (j == 2) {
                     break;
@@ -2498,18 +2559,21 @@ void main()
                                                                                                                                            -2,
                                                                                                                                            3});
     while (clause_jumps_1->__snk_next(c)) {
+        SNK_SAFEPOINT(265);
         snakehead::print("clause_jumps", c);
     }
     SNK_CHECK(265);
     ::generator_regions::clause_jumps* clause_jumps_2 = snakehead::make<::generator_regions::clause_jumps>(snakehead::list<snakehead::Int>{-3,
                                                                                                                                            4});
     while (clause_jumps_2->__snk_next(c)) {
+        SNK_SAFEPOINT(267);
         snakehead::print("clause_jumps", c);
     }
     SNK_CHECK(267);
     ::generator_regions::clause_jumps* clause_jumps_3 = snakehead::make<::generator_regions::clause_jumps>(snakehead::list<snakehead::Int>{7,
                                                                                                                                            8});
     while (clause_jumps_3->__snk_next(c)) {
+        SNK_SAFEPOINT(269);
         snakehead::print("clause_jumps", c);
     }
     SNK_CHECK(269);
@@ -2521,6 +2585,7 @@ void main()
         [&] {
             SNK_FRAME(void);
             while (with_jumps_1->__snk_next(w)) {
+                SNK_SAFEPOINT(272);
                 snakehead::print("with_jumps", w);
             }
             SNK_CHECK(272);
@@ -2535,6 +2600,7 @@ void main()
         [&] {
             SNK_FRAME(void);
             while (outer_1->__snk_next(o)) {
+                SNK_SAFEPOINT(275);
                 snakehead::print("outer", o);
             }
             SNK_CHECK(275);
@@ -2548,6 +2614,7 @@ void main()
         [&] {
             SNK_FRAME(void);
             while (outer_2->__snk_next(o)) {
+                SNK_SAFEPOINT(277);
                 snakehead::print("outer", o);
                 if (o == 100) {
                     break;
@@ -2562,6 +2629,7 @@ void main()
     snakehead::Int t;
     ::generator_regions::drain* drain_1 = snakehead::make<::generator_regions::drain>();
     while (drain_1->__snk_next(t)) {
+        SNK_SAFEPOINT(281);
         snakehead::print("drain", t);
     }
     SNK_CHECK(281);
@@ -2571,6 +2639,7 @@ void main()
         [&] {
             SNK_FRAME(void);
             while (deep_1->__snk_next(d)) {
+                SNK_SAFEPOINT(283);
                 snakehead::print("deep", d);
                 if (d == 201) {
                     break;

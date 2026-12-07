@@ -61,6 +61,7 @@ void main()
     snakehead::print(tmp_9, tmp_10, tmp_11, tmp_12);
     snakehead::list<snakehead::str> letters;
     for (snakehead::str ch : snakehead::str("añb").chars()) {
+        SNK_SAFEPOINT(18);
         letters.append(ch + "!");
     }
     snakehead::print(letters, snakehead::len(letters));

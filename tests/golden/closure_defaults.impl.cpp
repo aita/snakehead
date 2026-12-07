@@ -72,14 +72,18 @@ snakehead::list<snakehead::Int> defaults_per_def()
     SNK_FRAME(snakehead::list<snakehead::Int>);
     SNK_ENTER();
     snakehead::list<snakehead::Int> out_;
-    for (std::int64_t i = 0; i < 3; i++) {
-        snakehead::Int scaled_by_default = snakehead::Int(i) + 1;
-        snakehead::fn<snakehead::Int(snakehead::Int,
-                                     snakehead::Int)> scaled = scaled_closure_25_8{};
-        // L27: out.append(scaled(10))
-        snakehead::Int result_1 = scaled(snakehead::Int(10), scaled_by_default);
-        SNK_CHECK(27);
-        out_.append(result_1);
+    for (std::int64_t i = 0; i < 3; ) {
+        SNK_SAFEPOINT(24);
+        const std::int64_t i_end_1 = snakehead::range_block_end(i, 3, 1);
+        for (; i < i_end_1; i++) {
+            snakehead::Int scaled_by_default = snakehead::Int(i) + 1;
+            snakehead::fn<snakehead::Int(snakehead::Int,
+                                         snakehead::Int)> scaled = scaled_closure_25_8{};
+            // L27: out.append(scaled(10))
+            snakehead::Int result_1 = scaled(snakehead::Int(10), scaled_by_default);
+            SNK_CHECK(27);
+            out_.append(result_1);
+        }
     }
     return out_;
 }

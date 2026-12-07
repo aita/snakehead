@@ -128,6 +128,7 @@ snakehead::list<snakehead::Int> apply_all(snakehead::list<snakehead::fn<snakehea
     SNK_ENTER();
     snakehead::list<snakehead::Int> out_;
     for (snakehead::fn<snakehead::Int(snakehead::Int)> f : fs) {
+        SNK_SAFEPOINT(30);
         snakehead::try_(
             [&] {
                 SNK_FRAME(void);

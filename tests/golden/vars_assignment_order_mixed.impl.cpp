@@ -196,6 +196,7 @@ snakehead::list<snakehead::str> names(Root* o)
     snakehead::dict<snakehead::str, snakehead::Any> tmp_1 = snakehead::reflect::vars(o);
     SNK_CHECK(46);
     for (auto [k, v] : tmp_1.items()) {
+        SNK_SAFEPOINT(46);
         out_.append(k);
     }
     return out_;

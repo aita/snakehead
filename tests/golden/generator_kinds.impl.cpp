@@ -87,6 +87,10 @@ bool count::__snk_step(snakehead::Int& out)
         return snakehead::detail::already_running();
     case 0:
         for (i = 0; i < n; i++) {
+            if (!SNK_POLL()) {
+                state = -1;
+                return snakehead::raised_out(this);
+            }
             // L10: yield i
             out = i;
             state = 1;
@@ -760,6 +764,10 @@ bool greeter::__snk_step(snakehead::str& out)
             return snakehead::raised_out(this);
         }
         while (true) {
+            if (!SNK_POLL()) {
+                state = -1;
+                return snakehead::raised_out(this);
+            }
             // L68: a = yield a.name + " says " + a.sound()
             tmp_1 = a->name + " says ";
             sound_1 = a->sound();
@@ -933,6 +941,7 @@ void main()
     Animal* an;
     ::generator_kinds::animals* animals_1 = snakehead::make<::generator_kinds::animals>();
     while (animals_1->__snk_next(an)) {
+        SNK_SAFEPOINT(88);
         // L89: print(an.name, an.sound())
         snakehead::str tmp_3 = an->name;
         snakehead::str sound_1 = an->sound();
@@ -943,12 +952,14 @@ void main()
     std::variant<snakehead::Int, snakehead::str> m;
     ::generator_kinds::mixed* mixed_1 = snakehead::make<::generator_kinds::mixed>();
     while (mixed_1->__snk_next(m)) {
+        SNK_SAFEPOINT(90);
         snakehead::print("mixed", union_text_(m));
     }
     SNK_CHECK(90);
     std::variant<snakehead::Int, snakehead::str, std::monostate> v;
     ::generator_kinds::maybe* maybe_1 = snakehead::make<::generator_kinds::maybe>();
     while (maybe_1->__snk_next(v)) {
+        SNK_SAFEPOINT(92);
         snakehead::print("maybe", union_text_(v));
     }
     SNK_CHECK(92);

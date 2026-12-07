@@ -63,6 +63,7 @@ void __snk_top()
     ::toplevel::NAMES = snakehead::shaded(snakehead::list<snakehead::str>());
     for (snakehead::str w_item_1 : snakehead::list<snakehead::str>{"a", "bb", "ccc"}) {
         ::toplevel::w = w_item_1;
+        SNK_SAFEPOINT(14);
         ::toplevel::__snk_set_w = true;
         ::toplevel::NAMES.append(::toplevel::w);
     }
@@ -78,6 +79,7 @@ void __snk_top()
     ::toplevel::WORDS = snakehead::shaded(::toplevel::WORDS);
     ::toplevel::k = 0;
     while (::toplevel::k < 3) {
+        SNK_SAFEPOINT(21);
         ::toplevel::k += 1;
     }
     if (::toplevel::TOTAL > 3) {

@@ -34,6 +34,7 @@ snakehead::Int total(snakehead::bytes b)
     SNK_ENTER();
     snakehead::Int s = 0;
     for (snakehead::Int x : b) {
+        SNK_SAFEPOINT(10);
         s += x;
     }
     return s;
@@ -129,6 +130,7 @@ void main()
     // L39: print(blobs, [len(b) for b in blobs])
     snakehead::list<snakehead::Int> __snk_comp_39_17;
     for (snakehead::bytes __snk_v_b_39_17 : blobs) {
+        SNK_SAFEPOINT(39);
         __snk_comp_39_17.append(snakehead::len(__snk_v_b_39_17));
     }
     snakehead::print(blobs, __snk_comp_39_17);
@@ -208,6 +210,7 @@ void main()
                      snakehead::bytes::of_view(snakehead::bytes(std::string_view("q", 1))) + snakehead::bytearray::of_view(snakehead::bytes(std::string_view("r", 1))));
     for (snakehead::Int x : snakehead::bytearray::of_view(snakehead::bytes(std::string_view("AB",
                                                                                             2)))) {
+        SNK_SAFEPOINT(76);
         snakehead::print(x);
     }
     snakehead::bytes s = snakehead::bytes(std::string_view("x", 1));

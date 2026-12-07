@@ -3,7 +3,7 @@ module score (score.py)
 imports 
 def add(n: int) -> None: may raise RecursionError; may allocate; escapes n
 def rename(s: str) -> None: may raise RecursionError; noalloc; escapes s
-def ticker(n: int) -> Iterator[int]: generator; may raise RecursionError; noalloc; escapes n
+def ticker(n: int) -> Iterator[int]: generator; may raise KeyboardInterrupt, RecursionError; noalloc; escapes n
 def counter() -> int: may raise RecursionError; may allocate
 class Board: heap
   def reset() -> None: may raise RecursionError; may allocate

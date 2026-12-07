@@ -1332,6 +1332,7 @@ std::tuple<snakehead::Int, snakehead::str, snakehead::str> count(std::variant<Ba
         snakehead::dict<snakehead::str, snakehead::Any> tmp_1 = snakehead::reflect::vars(*std::get_if<3>(&o));
         SNK_CHECK(523);
         for (std::pair<snakehead::str, snakehead::Any> __snk_item523_12 : tmp_1.items()) {
+            SNK_SAFEPOINT(523);
             // L523: for k, v in vars(o).items():
             auto values_1 = __snk_item523_12;
             k = values_1.first;
@@ -1344,6 +1345,7 @@ std::tuple<snakehead::Int, snakehead::str, snakehead::str> count(std::variant<Ba
         snakehead::dict<snakehead::str, snakehead::Any> tmp_2 = snakehead::reflect::vars(*std::get_if<4>(&o));
         SNK_CHECK(526);
         for (std::pair<snakehead::str, snakehead::Any> __snk_item526_12 : tmp_2.items()) {
+            SNK_SAFEPOINT(526);
             // L526: for k, v in vars(o).items():
             auto values_2 = __snk_item526_12;
             k = values_2.first;
@@ -1356,6 +1358,7 @@ std::tuple<snakehead::Int, snakehead::str, snakehead::str> count(std::variant<Ba
         snakehead::dict<snakehead::str, snakehead::Any> tmp_3 = snakehead::reflect::vars(*std::get_if<1>(&o));
         SNK_CHECK(529);
         for (std::pair<snakehead::str, snakehead::Any> __snk_item529_12 : tmp_3.items()) {
+            SNK_SAFEPOINT(529);
             // L529: for k, v in vars(o).items():
             auto values_3 = __snk_item529_12;
             k = values_3.first;
@@ -1368,6 +1371,7 @@ std::tuple<snakehead::Int, snakehead::str, snakehead::str> count(std::variant<Ba
         snakehead::dict<snakehead::str, snakehead::Any> tmp_4 = snakehead::reflect::vars(*std::get_if<2>(&o));
         SNK_CHECK(532);
         for (std::pair<snakehead::str, snakehead::Any> __snk_item532_12 : tmp_4.items()) {
+            SNK_SAFEPOINT(532);
             // L532: for k, v in vars(o).items():
             auto values_4 = __snk_item532_12;
             k = values_4.first;
@@ -1380,6 +1384,7 @@ std::tuple<snakehead::Int, snakehead::str, snakehead::str> count(std::variant<Ba
         snakehead::dict<snakehead::str, snakehead::Any> tmp_5 = snakehead::reflect::vars(*std::get_if<0>(&o));
         SNK_CHECK(535);
         for (std::pair<snakehead::str, snakehead::Any> __snk_item535_12 : tmp_5.items()) {
+            SNK_SAFEPOINT(535);
             // L535: for k, v in vars(o).items():
             auto values_5 = __snk_item535_12;
             k = values_5.first;

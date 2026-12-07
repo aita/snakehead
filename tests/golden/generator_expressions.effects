@@ -9,4 +9,4 @@ inner: may raise TypeError; may allocate: line 73 is a generator, whose call all
 outer: may raise TypeError; may allocate: line 78 is a generator, whose call allocates its frame
 with_raise: may raise TypeError; may allocate: line 86 is a generator, whose call allocates its frame
 calls: may raise TypeError; may allocate: line 95 is a generator, whose call allocates its frame
-main: may raise StopIteration, ValueError, TypeError, IndexError; may allocate: line 103 allocates a Box object (it escapes: passed to summer, which keeps it at line 105)
+main: may raise TypeError, IndexError, StopIteration, ValueError; may allocate: line 103 allocates a Box object (it escapes: passed to summer, which keeps it at line 105)

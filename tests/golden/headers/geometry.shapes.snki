@@ -11,6 +11,6 @@ class Square(Shape): heap
   field side: float
   def __init__(at: Vec, side: float) -> None: may raise RecursionError; noalloc; escapes at, side
   def area() -> float: may raise RecursionError; noalloc
-def total_area(shapes: list[Shape]) -> float: may raise RecursionError; noalloc
-def spread(shapes: list[Shape]) -> float: may raise RecursionError; noalloc
+def total_area(shapes: list[Shape]) -> float: may raise KeyboardInterrupt, RecursionError; noalloc
+def spread(shapes: list[Shape]) -> float: may raise RecursionError, KeyboardInterrupt; noalloc
 cpp-interface a4a6a58f6ae097b8bdfcf72c84603877

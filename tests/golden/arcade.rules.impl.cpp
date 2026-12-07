@@ -30,6 +30,7 @@ snakehead::Int walk(::arcade::board::Board* b, snakehead::list<Move> moves)
     snakehead::Int col = 0;
     snakehead::Int step = 1;
     for (Move m : moves) {
+        SNK_SAFEPOINT(18);
         if (m == Move::RIGHT) {
             col += 1;
         } else {

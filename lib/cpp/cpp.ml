@@ -50,6 +50,7 @@ and test =
   | TCheck of int  (** SNK_CHECK(line): after a call, or an operation only the flag reports *)
   | TRequire of expr * int  (** SNK_REQUIRE(ok, line): after an operation whose result says it failed *)
   | TPass  (** SNK_PASS: after a guard, or a bare raise; no entry *)
+  | TSafepoint of int  (** SNK_SAFEPOINT(line): a loop's back edge, where KeyboardInterrupt is raised (SPEC.md 4.6) *)
   | TRaise of expr * int  (** SNK_RAISE(object, line): raise X *)
 
 (* for (type var = start; cond; step): the type is absent when the variable exists already. *)

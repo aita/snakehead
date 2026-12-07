@@ -922,6 +922,10 @@ bool looping::body_2(snakehead::Int& out)
     switch (tstate_2) {
     case 0:
         while (leaf_1->__snk_next(v)) {
+            if (!SNK_POLL()) {
+                tstate_2 = 0;
+                return false;
+            }
             // L87: yield v + xs[v]
             out = v + xs[v];
             tstate_2 = 1;
@@ -1339,6 +1343,7 @@ void main()
                 [&] {
                     SNK_FRAME(void);
                     while (index_through_finally_1->__snk_next(v)) {
+                        SNK_SAFEPOINT(114);
                         snakehead::print("got", v);
                     }
                     SNK_CHECK(114);
@@ -1360,6 +1365,7 @@ void main()
                 [&] {
                     SNK_FRAME(void);
                     while (raise_through_finally_1->__snk_next(v)) {
+                        SNK_SAFEPOINT(120);
                         snakehead::print("got", v);
                     }
                     SNK_CHECK(120);
@@ -1381,6 +1387,7 @@ void main()
                 [&] {
                     SNK_FRAME(void);
                     while (nested_1->__snk_next(v)) {
+                        SNK_SAFEPOINT(126);
                         snakehead::print("got", v);
                     }
                     SNK_CHECK(126);
@@ -1397,6 +1404,7 @@ void main()
     ::generator_finally_suspends::caught* caught_1 = snakehead::make<::generator_finally_suspends::caught>(snakehead::list<snakehead::Int>{10,
                                                                                                                                            20});
     while (caught_1->__snk_next(v)) {
+        SNK_SAFEPOINT(131);
         snakehead::print("got", v);
     }
     SNK_CHECK(131);
@@ -1408,6 +1416,7 @@ void main()
                 [&] {
                     SNK_FRAME(void);
                     while (with_error_1->__snk_next(v)) {
+                        SNK_SAFEPOINT(135);
                         snakehead::print("got", v);
                     }
                     SNK_CHECK(135);
@@ -1427,6 +1436,7 @@ void main()
         [&] {
             SNK_FRAME(void);
             while (looping_1->__snk_next(v)) {
+                SNK_SAFEPOINT(140);
                 snakehead::print("got", v);
             }
             SNK_CHECK(140);
@@ -1444,6 +1454,7 @@ void main()
                 [&] {
                     SNK_FRAME(void);
                     while (delegating_finally_1->__snk_next(v)) {
+                        SNK_SAFEPOINT(144);
                         snakehead::print("got", v);
                     }
                     SNK_CHECK(144);

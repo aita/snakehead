@@ -65,6 +65,7 @@ snakehead::Int signature(snakehead::list<double> xs)
     SNK_ENTER();
     snakehead::Int h = 0;
     for (double x : xs) {
+        SNK_SAFEPOINT(27);
         // L28: code = 1000003 if x != x else int(x) + 1
         snakehead::Int value_1;
         if (x != x) {
@@ -88,6 +89,7 @@ snakehead::Int index_signature(snakehead::list<snakehead::Int> idx)
     SNK_ENTER();
     snakehead::Int h = 0;
     for (snakehead::Int i : idx) {
+        SNK_SAFEPOINT(35);
         h = (h * 131 + i + 1) % 1000000007;
     }
     return h;
@@ -105,23 +107,27 @@ snakehead::list<double> make(snakehead::str kind, snakehead::Int n, snakehead::I
     double nan = snakehead::parse_float("nan");
     SNK_CHECK(42);
     snakehead::list<double> out_;
-    for (std::int64_t i = 0; i < n; i++) {
-        snakehead::Int r = rng->next();
-        SNK_CHECK(45);
-        if (kind == "random") {
-            out_.append(snakehead::to_float(r % 100000));
-        } else if (kind == "dups") {
-            out_.append(snakehead::to_float(r % 8));
-        } else if (kind == "sorted") {
-            out_.append(static_cast<double>(i));
-        } else if (kind == "reversed") {
-            out_.append(snakehead::to_float(n - i));
-        } else if (kind == "sawtooth") {
-            out_.append(snakehead::to_float(snakehead::Int(i) % 23));
-        } else if (kind == "nan") {
-            out_.append(r % 9 == 0 ? nan : snakehead::to_float(r % 1000));
-        } else {
-            out_.append(r % 3 == 0 ? nan : snakehead::to_float(r % 4));
+    for (std::int64_t i = 0; i < n; ) {
+        SNK_SAFEPOINT(44);
+        const std::int64_t i_end_1 = snakehead::range_block_end(i, n.value(), 1);
+        for (; i < i_end_1; i++) {
+            snakehead::Int r = rng->next();
+            SNK_CHECK(45);
+            if (kind == "random") {
+                out_.append(snakehead::to_float(r % 100000));
+            } else if (kind == "dups") {
+                out_.append(snakehead::to_float(r % 8));
+            } else if (kind == "sorted") {
+                out_.append(static_cast<double>(i));
+            } else if (kind == "reversed") {
+                out_.append(snakehead::to_float(n - i));
+            } else if (kind == "sawtooth") {
+                out_.append(snakehead::to_float(snakehead::Int(i) % 23));
+            } else if (kind == "nan") {
+                out_.append(r % 9 == 0 ? nan : snakehead::to_float(r % 1000));
+            } else {
+                out_.append(r % 3 == 0 ? nan : snakehead::to_float(r % 4));
+            }
         }
     }
     return out_;
@@ -246,6 +252,7 @@ void small_cases()
     snakehead::list<double> zs;
     for (snakehead::list<double> xs_item_1 : cases) {
         xs = xs_item_1;
+        SNK_SAFEPOINT(71);
         snakehead::print(snakehead::sorted(xs, false), snakehead::sorted(xs, true));
         snakehead::list<double> ys = xs.copy();
         ys.sort(false);
@@ -316,6 +323,7 @@ void small_cases()
                                                    snakehead::list<double>{1.0, 2.0, 1.0}};
     for (snakehead::list<double> xs_item_2 : scans) {
         xs = xs_item_2;
+        SNK_SAFEPOINT(98);
         // L99: print(min(xs), max(xs), min(xs, key=lambda x: -x), max(xs, key=lambda x: -x))
         double tmp_6 = snakehead::list_min(xs);
         SNK_CHECK(99);
@@ -371,8 +379,10 @@ void big_cases()
     for (snakehead::str kind : snakehead::list<snakehead::str>{"random", "dups", "sorted",
                                                                "reversed", "sawtooth", "nan",
                                                                "nan_dups"}) {
+        SNK_SAFEPOINT(106);
         snakehead::list<snakehead::Int> row;
         for (snakehead::Int n : sizes) {
+            SNK_SAFEPOINT(108);
             // L109: xs = make(kind, n, 7 * n + len(kind))
             snakehead::list<double> make_1 = ::sort_listsort::make(kind, n,
                                                                    7 * n + snakehead::len(kind));
@@ -390,8 +400,14 @@ void big_cases()
             SNK_CHECK(111);
             row.append(signature_2);
             snakehead::list<snakehead::Int> __snk_comp_112_18;
-            for (std::int64_t __snk_v_i_112_18 = 0; __snk_v_i_112_18 < n; __snk_v_i_112_18++) {
-                __snk_comp_112_18.append(__snk_v_i_112_18);
+            for (std::int64_t __snk_v_i_112_18 = 0; __snk_v_i_112_18 < n; ) {
+                SNK_SAFEPOINT(112);
+                const std::int64_t __snk_v_i_112_18_end_1 = snakehead::range_block_end(__snk_v_i_112_18,
+                                                                                       n.value(),
+                                                                                       1);
+                for (; __snk_v_i_112_18 < __snk_v_i_112_18_end_1; __snk_v_i_112_18++) {
+                    __snk_comp_112_18.append(__snk_v_i_112_18);
+                }
             }
             snakehead::list<snakehead::Int> idx = __snk_comp_112_18;
             idx.sort_by(lambda_closure_113_25{xs}, false);
@@ -401,8 +417,14 @@ void big_cases()
             SNK_CHECK(114);
             row.append(index_signature_1);
             snakehead::list<snakehead::Int> __snk_comp_115_18;
-            for (std::int64_t __snk_v_i_115_18 = 0; __snk_v_i_115_18 < n; __snk_v_i_115_18++) {
-                __snk_comp_115_18.append(__snk_v_i_115_18);
+            for (std::int64_t __snk_v_i_115_18 = 0; __snk_v_i_115_18 < n; ) {
+                SNK_SAFEPOINT(115);
+                const std::int64_t __snk_v_i_115_18_end_1 = snakehead::range_block_end(__snk_v_i_115_18,
+                                                                                       n.value(),
+                                                                                       1);
+                for (; __snk_v_i_115_18 < __snk_v_i_115_18_end_1; __snk_v_i_115_18++) {
+                    __snk_comp_115_18.append(__snk_v_i_115_18);
+                }
             }
             idx = __snk_comp_115_18;
             idx.sort_by(lambda_closure_116_25{xs}, true);
@@ -468,46 +490,55 @@ void heapq_cases()
     Lcg* g = snakehead::init(lcg_obj.make(), 11);
     SNK_CHECK(133);
     snakehead::Int total = 0;
-    for (std::int64_t __i_2 = 0; __i_2 < 2000; __i_2++) {
-        snakehead::Int _ = __i_2;
-        // L136: size = 2 + g.next() % 90
-        snakehead::Int next_1 = g->next();
-        SNK_CHECK(136);
-        snakehead::Int size = 2 + next_1 % 90;
-        snakehead::list<double> zs;
-        for (std::int64_t __i_1 = 0; __i_1 < size; __i_1++) {
-            _ = __i_1;
-            // L139: zs.append(float("nan") if g.next() % 10 == 0 else float(g.next() % 7))
-            snakehead::Int next_2 = g->next();
-            SNK_CHECK(139);
-            double value_1;
-            if (next_2 % 10 == 0) {
-                double tmp_2 = snakehead::parse_float("nan");
-                SNK_CHECK(139);
-                value_1 = tmp_2;
-            } else {
-                snakehead::Int next_3 = g->next();
-                SNK_CHECK(139);
-                value_1 = snakehead::to_float(next_3 % 7);
+    for (std::int64_t __i_2 = 0; __i_2 < 2000; ) {
+        SNK_SAFEPOINT(135);
+        const std::int64_t __i_2_end_1 = snakehead::range_block_end(__i_2, 2000, 1);
+        for (; __i_2 < __i_2_end_1; __i_2++) {
+            snakehead::Int _ = __i_2;
+            // L136: size = 2 + g.next() % 90
+            snakehead::Int next_1 = g->next();
+            SNK_CHECK(136);
+            snakehead::Int size = 2 + next_1 % 90;
+            snakehead::list<double> zs;
+            for (std::int64_t __i_1 = 0; __i_1 < size; ) {
+                SNK_SAFEPOINT(138);
+                const std::int64_t __i_1_end_1 = snakehead::range_block_end(__i_1, size.value(), 1);
+                for (; __i_1 < __i_1_end_1; __i_1++) {
+                    _ = __i_1;
+                    // L139: zs.append(float("nan") if g.next() % 10 == 0 else float(g.next() % 7))
+                    snakehead::Int next_2 = g->next();
+                    SNK_CHECK(139);
+                    double value_1;
+                    if (next_2 % 10 == 0) {
+                        double tmp_2 = snakehead::parse_float("nan");
+                        SNK_CHECK(139);
+                        value_1 = tmp_2;
+                    } else {
+                        snakehead::Int next_3 = g->next();
+                        SNK_CHECK(139);
+                        value_1 = snakehead::to_float(next_3 % 7);
+                    }
+                    zs.append(value_1);
+                }
             }
-            zs.append(value_1);
+            // L140: n = 2 + g.next() % size
+            snakehead::Int next_4 = g->next();
+            SNK_CHECK(140);
+            snakehead::Int n = 2 + next_4 % size;
+            // L141: small = signature(heapq.nsmallest(n, zs))
+            snakehead::list<double> nsmallest_7 = ::heapq::nsmallest<double>(n,
+                                                                             snakehead::iter_list(zs));
+            SNK_CHECK(141);
+            snakehead::Int small = ::sort_listsort::signature(nsmallest_7);
+            SNK_CHECK(141);
+            // L142: large = signature(heapq.nlargest(n, zs))
+            snakehead::list<double> nlargest_5 = ::heapq::nlargest<double>(n,
+                                                                           snakehead::iter_list(zs));
+            SNK_CHECK(142);
+            snakehead::Int large = ::sort_listsort::signature(nlargest_5);
+            SNK_CHECK(142);
+            total = (total * 31 + small * 7 + large) % 1000000007;
         }
-        // L140: n = 2 + g.next() % size
-        snakehead::Int next_4 = g->next();
-        SNK_CHECK(140);
-        snakehead::Int n = 2 + next_4 % size;
-        // L141: small = signature(heapq.nsmallest(n, zs))
-        snakehead::list<double> nsmallest_7 = ::heapq::nsmallest<double>(n,
-                                                                         snakehead::iter_list(zs));
-        SNK_CHECK(141);
-        snakehead::Int small = ::sort_listsort::signature(nsmallest_7);
-        SNK_CHECK(141);
-        // L142: large = signature(heapq.nlargest(n, zs))
-        snakehead::list<double> nlargest_5 = ::heapq::nlargest<double>(n, snakehead::iter_list(zs));
-        SNK_CHECK(142);
-        snakehead::Int large = ::sort_listsort::signature(nlargest_5);
-        SNK_CHECK(142);
-        total = (total * 31 + small * 7 + large) % 1000000007;
     }
     snakehead::print("heap paths", total);
 }

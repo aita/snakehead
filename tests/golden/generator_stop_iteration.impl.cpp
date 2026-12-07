@@ -299,6 +299,10 @@ bool kept::__snk_step(snakehead::Int& out)
     case 0:
         it = snakehead::iter_list(snakehead::list<snakehead::Int>{5});
         while (true) {
+            if (!SNK_POLL()) {
+                state = -1;
+                return snakehead::raised_out(this);
+            }
             snakehead::try_(
                 [&] {
                     v = snakehead::next_or_stop(it);
@@ -386,6 +390,10 @@ bool counting::__snk_step(snakehead::Int& out)
         return snakehead::detail::already_running();
     case 0:
         while (true) {
+            if (!SNK_POLL()) {
+                state = -1;
+                return snakehead::raised_out(this);
+            }
             snakehead::try_(
                 [&] {
                     v = c->step();
@@ -463,7 +471,7 @@ snakehead::Int helper(snakehead::Iterator<snakehead::Int>* it)
 {
     static constexpr snakehead::Function fn_{"helper", "generator_stop_iteration.py", 20};
     SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
+    SNK_ENTER_POLL();
     // L21: return next(it)
     snakehead::Int tmp_1 = snakehead::next_or_stop(it);
     SNK_CHECK(21);
@@ -483,6 +491,7 @@ void main()
             SNK_FRAME(void);
             ::generator_stop_iteration::through_a_call* through_a_call_1 = snakehead::make<::generator_stop_iteration::through_a_call>();
             while (through_a_call_1->__snk_next(x)) {
+                SNK_SAFEPOINT(62);
                 snakehead::print(x);
             }
             SNK_CHECK(62);
@@ -500,6 +509,7 @@ void main()
             SNK_FRAME(void);
             ::generator_stop_iteration::explicit_* explicit_1 = snakehead::make<::generator_stop_iteration::explicit_>();
             while (explicit_1->__snk_next(x)) {
+                SNK_SAFEPOINT(69);
                 snakehead::print(x);
             }
             SNK_CHECK(69);
@@ -508,7 +518,7 @@ void main()
             snakehead::print("RuntimeError:", snakehead::exception_str(e), "| cause",
                              snakehead::exception_repr_or_none(snakehead::exception_cause(e)));
         }));
-    snakehead::onward_if_raised();
+    SNK_PASS
     snakehead::Generator<snakehead::Int, snakehead::NoneType, snakehead::NoneType>* t = snakehead::make<::generator_stop_iteration::thrown>();
     // L75: print(next(t))
     snakehead::Int tmp_1 = snakehead::next_or_stop(t);
@@ -538,6 +548,7 @@ void main()
     SNK_PASS
     ::generator_stop_iteration::kept* kept_1 = snakehead::make<::generator_stop_iteration::kept>();
     while (kept_1->__snk_next(x)) {
+        SNK_SAFEPOINT(85);
         snakehead::print(x);
     }
     SNK_CHECK(85);
@@ -567,6 +578,7 @@ void main()
     SNK_CHECK(94);
     ::generator_stop_iteration::counting* counting_1 = snakehead::make<::generator_stop_iteration::counting>(counter_1);
     while (counting_1->__snk_next(__snk_elt_94_15)) {
+        SNK_SAFEPOINT(94);
         __snk_comp_94_15.append(__snk_elt_94_15);
     }
     SNK_CHECK(94);

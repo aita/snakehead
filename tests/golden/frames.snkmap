@@ -38,24 +38,24 @@ f 141 159 46 depth
 162 53 def main() -> None:
 172 54 acc = 0.0
 173 55 for i in range(5):
-174 56 v = Vec(float(i), 2.0)
-175 57 scale(v, 0.5)
-178 58 acc += v.length2()
-182 59 print(acc)
-183 60 a = Vec(1.0, 1.0)
-184 61 b = a
-185 62 scale(b, 3.0)
-187 63 print(a.x, b.y)
-188 64 shapes = 0.0
-189 65 for k in range(3):
-190 66 s: Shape = Shape(float(k))
-192 67 if k % 2 == 0:
-193 68 s = Circle(float(k))
-197 69 shapes += total_area(s)
-201 70 print(k, s.area())
-206 71 print(shapes, dist2(0.0, 0.0, 3.0, 4.0), depth(5))
-211 72 xs = [1, 2, 3]
-212 73 w = Vec(7.0, 8.0)
-214 74 print(w.x, w.length2())
-219 75 print(xs[int(w.y)])
-f 163 222 53 main
+177 56 v = Vec(float(i), 2.0)
+178 57 scale(v, 0.5)
+181 58 acc += v.length2()
+186 59 print(acc)
+187 60 a = Vec(1.0, 1.0)
+188 61 b = a
+189 62 scale(b, 3.0)
+191 63 print(a.x, b.y)
+192 64 shapes = 0.0
+193 65 for k in range(3):
+197 66 s: Shape = Shape(float(k))
+199 67 if k % 2 == 0:
+200 68 s = Circle(float(k))
+204 69 shapes += total_area(s)
+208 70 print(k, s.area())
+214 71 print(shapes, dist2(0.0, 0.0, 3.0, 4.0), depth(5))
+219 72 xs = [1, 2, 3]
+220 73 w = Vec(7.0, 8.0)
+222 74 print(w.x, w.length2())
+227 75 print(xs[int(w.y)])
+f 163 230 53 main

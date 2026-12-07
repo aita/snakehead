@@ -80,7 +80,13 @@ let modules_supported t = match t.kind with Gcc _ -> false | Clang _ | Msvc _ | 
 
 (* -- processes -------------------------------------------------------------------- *)
 
-let run ?env ?(quiet = false) prog args =
+(* [program]: the built program, run by snakehead run: while it runs this process ignores SIGINT
+   (on Windows the C runtime's SIGINT, which takes the console's Ctrl+C), so that a Ctrl+C at the
+   terminal, which reaches both, leaves the program to raise KeyboardInterrupt, write its report
+   and end, and snakehead run to report its status. *)
+let run ?env ?(quiet = false) ?(program = false) prog args =
+  let previous = if program then Some (Sys.signal Sys.sigint Sys.Signal_ignore) else None in
+  Fun.protect ~finally:(fun () -> Option.iter (Sys.set_signal Sys.sigint) previous) @@ fun () ->
   let argv = Array.of_list (prog :: args) in
   let env = match env with Some e -> e | None -> Unix.environment () in
   let out_fd, err_fd =
@@ -92,7 +98,8 @@ let run ?env ?(quiet = false) prog args =
   in
   let pid = Unix.create_process_env prog argv env Unix.stdin out_fd (if quiet then out_fd else Unix.stderr) in
   let _, status = Unix.waitpid [] pid in
-  let code = match status with Unix.WEXITED c -> c | Unix.WSIGNALED _ | Unix.WSTOPPED _ -> 255 in
+  (* a program SIGINT ended (an uncaught KeyboardInterrupt ends so, as CPython's): 128 + 2, as a shell says *)
+  let code = match status with Unix.WEXITED c -> c | Unix.WSIGNALED s when s = Sys.sigint -> 130 | Unix.WSIGNALED _ | Unix.WSTOPPED _ -> 255 in
   (match err_fd with
    | Some (fd, tmp) ->
      Unix.close fd;

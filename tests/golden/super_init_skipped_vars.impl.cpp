@@ -137,6 +137,7 @@ void show(Base* o)
     snakehead::dict<snakehead::str, snakehead::Any> tmp_1 = snakehead::reflect::vars(o);
     SNK_CHECK(36);
     for (auto [k, v] : tmp_1.items()) {
+        SNK_SAFEPOINT(36);
         names.append(k);
     }
     snakehead::print(snakehead::type_attr_name(snakehead::type_of(o)), names);

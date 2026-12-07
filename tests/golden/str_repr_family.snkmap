@@ -118,36 +118,36 @@ f 559 566 145 either
 630 159 print(tagged_text(Tagged()), "|", tagged_text(Labelled()))
 635 160 print([Tagged(), Labelled()])
 637 162 for r in [Root(), Middle(), Leaf()]:
-640 163 print(root_text(r))
-643 164 show_root(r)
-646 165 print([Root(), Middle(), Leaf()])
-648 167 m = Money(250)
-650 168 e = Euros(1999)
-653 169 print(money_text(m))
-657 170 print(money_text(e))
-661 171 print(euros_text(e, "8.1f"))
-665 172 print(e, [e])
-668 174 p = Point(1, 2)
-669 175 q = Pixel(3, 4)
-671 176 print(point_text(p))
-675 177 print(point_text(q))
-679 178 print(p, q, [p, q])
-684 180 print(Color.RED, str(Color.GREEN), repr(Color.RED), f"{Color.RED}", format(Color.GREEN, ""), [Color.RED])
-688 181 print(Shade.DARK, str(Shade.DARK), repr(Shade.DARK), f"{Shade.DARK}", format(Shade.DARK, ""), [Shade.DARK])
-700 183 maybe(None)
-702 184 maybe(Root())
-704 185 maybe(Middle())
-706 186 maybe(Leaf())
-708 187 maybe_named(None)
-710 188 maybe_named(Named())
-712 189 maybe_named(Labelled())
-714 190 either(3)
-716 191 either(Root())
-719 192 either(Leaf())
-f 570 722 151 main
-725 124 def __repr__(self) -> str:
-730 125 return "<color " + self.name.lower() + ">"
-f 726 731 124 Color_repr_
-734 131 def __str__(self) -> str:
-739 132 return "dark shade"
-f 735 740 131 Shade_str_
+641 163 print(root_text(r))
+644 164 show_root(r)
+647 165 print([Root(), Middle(), Leaf()])
+649 167 m = Money(250)
+651 168 e = Euros(1999)
+654 169 print(money_text(m))
+658 170 print(money_text(e))
+662 171 print(euros_text(e, "8.1f"))
+666 172 print(e, [e])
+669 174 p = Point(1, 2)
+670 175 q = Pixel(3, 4)
+672 176 print(point_text(p))
+676 177 print(point_text(q))
+680 178 print(p, q, [p, q])
+685 180 print(Color.RED, str(Color.GREEN), repr(Color.RED), f"{Color.RED}", format(Color.GREEN, ""), [Color.RED])
+689 181 print(Shade.DARK, str(Shade.DARK), repr(Shade.DARK), f"{Shade.DARK}", format(Shade.DARK, ""), [Shade.DARK])
+701 183 maybe(None)
+703 184 maybe(Root())
+705 185 maybe(Middle())
+707 186 maybe(Leaf())
+709 187 maybe_named(None)
+711 188 maybe_named(Named())
+713 189 maybe_named(Labelled())
+715 190 either(3)
+717 191 either(Root())
+720 192 either(Leaf())
+f 570 723 151 main
+726 124 def __repr__(self) -> str:
+731 125 return "<color " + self.name.lower() + ">"
+f 727 732 124 Color_repr_
+735 131 def __str__(self) -> str:
+740 132 return "dark shade"
+f 736 741 131 Shade_str_

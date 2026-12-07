@@ -53,6 +53,27 @@
         return snk_ret_();                                                                         \
     snakehead::activation depth_
 
+// The safe points of 4.6 (interrupt.hpp): the entry of a function on a cycle of calls
+// (SNK_ENTER_POLL instead of SNK_ENTER) and a loop's back edge (SNK_SAFEPOINT). A shipping build
+// under the engine (SNAKEHEAD_NO_INTERRUPT_CHECKS, which the driver defines for every unit it
+// compiles for the program: its modules, the host's sources and main; the runtime is the same
+// in every kind) has none: SNK_ENTER_POLL counts the depth alone and SNK_POLL() is true. The
+// generated code is the same in every kind of build.
+#if defined(SNAKEHEAD_NO_INTERRUPT_CHECKS)
+#define SNK_ENTER_POLL() SNK_ENTER()
+#define SNK_POLL() true
+#else
+#define SNK_ENTER_POLL()                                                                           \
+    if (!snakehead::enter_and_poll()) [[unlikely]]                                                 \
+        return snk_ret_();                                                                         \
+    snakehead::activation depth_
+#define SNK_POLL() snakehead::safepoint()
+#endif
+
+// At a loop's back edge (the top of its body) in a function with a frame: KeyboardInterrupt,
+// raised by the safe point, is pending.
+#define SNK_SAFEPOINT(line) SNK_REQUIRE(SNK_POLL(), line)
+
 // After a call, and after an operation whose failure only the flag shows.
 #define SNK_CHECK(line)                                                                            \
     if (snakehead::raised()) [[unlikely]] {                                                        \

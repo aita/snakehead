@@ -6,8 +6,8 @@ class Node: heap
   field n: int
   def __init__(n: int) -> None: may raise RecursionError; noalloc; escapes n
   def visit(depth: int) -> int: virtual; may raise RecursionError; noalloc; overridden in cycles.Deep, cycles.Shallow
-def walk(node: Node, depth: int) -> int: may raise RecursionError; noalloc; escapes depth
-def countdown(n: int) -> int: may raise walker.Bad, RecursionError; noalloc
+def walk(node: Node, depth: int) -> int: may raise RecursionError, KeyboardInterrupt; noalloc; escapes depth
+def countdown(n: int) -> int: may raise walker.Bad, RecursionError, KeyboardInterrupt; noalloc
 def leaf(n: int) -> int: may raise RecursionError; noalloc
 def twice(n: int) -> int: may raise RecursionError; noalloc
 cpp-interface 2f8a71a6be12ad32ca25ae63f6cffbdd

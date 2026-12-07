@@ -101,9 +101,13 @@ void Retry::init_(snakehead::Int tries)
     SNK_FRAME(void);
     SNK_ENTER();
     this->tries = tries;
-    for (std::int64_t i = 0; i < tries; i++) {
-        Base::init_(snakehead::Int(i) * 10);
-        SNK_CHECK(32);
+    for (std::int64_t i = 0; i < tries; ) {
+        SNK_SAFEPOINT(31);
+        const std::int64_t i_end_1 = snakehead::range_block_end(i, tries.value(), 1);
+        for (; i < i_end_1; i++) {
+            Base::init_(snakehead::Int(i) * 10);
+            SNK_CHECK(32);
+        }
     }
 }
 

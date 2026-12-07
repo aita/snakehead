@@ -825,6 +825,7 @@ void main()
             SNK_FRAME(void);
             ::generator_handling::handler* handler_1 = snakehead::make<::generator_handling::handler>();
             while (handler_1->__snk_next(v)) {
+                SNK_SAFEPOINT(82);
                 snakehead::print("got", v,
                                  snakehead::exception_repr_or_none(snakehead::handling()));
             }
@@ -839,6 +840,7 @@ void main()
             SNK_FRAME(void);
             ::generator_handling::named* named_1 = snakehead::make<::generator_handling::named>();
             while (named_1->__snk_next(v)) {
+                SNK_SAFEPOINT(88);
                 snakehead::print("got", v);
             }
             SNK_CHECK(88);
@@ -850,6 +852,7 @@ void main()
     SNK_PASS
     ::generator_handling::nested* nested_1 = snakehead::make<::generator_handling::nested>();
     while (nested_1->__snk_next(v)) {
+        SNK_SAFEPOINT(93);
         snakehead::print("got", v);
     }
     SNK_CHECK(93);
@@ -888,6 +891,7 @@ void main()
         [&] {
             SNK_FRAME(void);
             while (in_finally_1->__snk_next(v)) {
+                SNK_SAFEPOINT(107);
                 snakehead::print("got", v);
             }
             SNK_CHECK(107);
@@ -898,6 +902,7 @@ void main()
     SNK_PASS
     ::generator_handling::breaks* breaks_1 = snakehead::make<::generator_handling::breaks>();
     while (breaks_1->__snk_next(v)) {
+        SNK_SAFEPOINT(110);
         snakehead::print("got", v);
     }
     SNK_CHECK(110);

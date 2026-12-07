@@ -95,6 +95,10 @@ bool count::__snk_step(snakehead::Int& out)
         return snakehead::detail::already_running();
     case 0:
         for (i = 0; i < n; i++) {
+            if (!SNK_POLL()) {
+                state = -1;
+                return snakehead::raised_out(this);
+            }
             // L18: yield i
             out = i;
             state = 1;
@@ -164,6 +168,10 @@ bool averager::__snk_step(double& out)
         n = 0;
         avg = 0.0;
         while (true) {
+            if (!SNK_POLL()) {
+                state = -1;
+                return snakehead::raised_out(this);
+            }
             // L26: x = yield avg
             out = avg;
             state = 1;
@@ -925,6 +933,10 @@ bool chain::__snk_step(snakehead::Int& out)
         while (x_it_1 != x_seq_1.end()) {
             x = *x_it_1;
             ++x_it_1;
+            if (!SNK_POLL()) {
+                state = -1;
+                return snakehead::raised_out(this);
+            }
             // L84: yield x
             out = x;
             state = 2;
@@ -1087,6 +1099,10 @@ bool leaves::__snk_step(snakehead::str& out)
         }
         leaves_1 = snakehead::make<::generator_values::leaves>(n - 1);
         while (leaves_1->__snk_next(s)) {
+            if (!SNK_POLL()) {
+                state = -1;
+                return snakehead::raised_out(this);
+            }
             // L98: yield s + "<"
             out = s + "<";
             state = 2;
@@ -1170,6 +1186,10 @@ bool fib::__snk_step(snakehead::Int& out)
         a = 0;
         b = 1;
         while (true) {
+            if (!SNK_POLL()) {
+                state = -1;
+                return snakehead::raised_out(this);
+            }
             // L134: yield a
             out = a;
             state = 1;
@@ -1324,6 +1344,10 @@ bool Tree_walk::__snk_step(snakehead::Int& out)
         while (k_it_1 != k_seq_1.end()) {
             k = *k_it_1;
             ++k_it_1;
+            if (!SNK_POLL()) {
+                state = -1;
+                return snakehead::raised_out(this);
+            }
             // L110: yield from k.walk()
             inner_1 = snakehead::make<::generator_values::Tree_walk>(k);
         case 2:;
@@ -1409,8 +1433,16 @@ bool Tree_lines::__snk_step(snakehead::str& out)
         while (k_it_1 != k_seq_1.end()) {
             k = *k_it_1;
             ++k_it_1;
+            if (!SNK_POLL()) {
+                state = -1;
+                return snakehead::raised_out(this);
+            }
             Tree_lines_1 = snakehead::make<::generator_values::Tree_lines>(k, depth + 1);
             while (Tree_lines_1->__snk_next(line)) {
+                if (!SNK_POLL()) {
+                    state = -1;
+                    return snakehead::raised_out(this);
+                }
                 // L116: yield line
                 out = line;
                 state = 2;
@@ -1623,7 +1655,7 @@ snakehead::Iterator<snakehead::Int>* Tree::walk()
 {
     static constexpr snakehead::Function fn_{"walk", "generator_values.py", 107};
     SNK_FRAME(snakehead::Iterator<snakehead::Int>*);
-    SNK_ENTER();
+    SNK_ENTER_POLL();
     return snakehead::make<::generator_values::Tree_walk>(this);
 }
 
@@ -1632,7 +1664,7 @@ snakehead::Iterator<snakehead::str>* Tree::lines(snakehead::Int depth)
 {
     static constexpr snakehead::Function fn_{"lines", "generator_values.py", 112};
     SNK_FRAME(snakehead::Iterator<snakehead::str>*);
-    SNK_ENTER();
+    SNK_ENTER_POLL();
     return snakehead::make<::generator_values::Tree_lines>(this, depth);
 }
 
@@ -1672,6 +1704,7 @@ void main()
     //           print("rest", x)
     snakehead::Generator<snakehead::Int, snakehead::NoneType, snakehead::NoneType>* generator_1 = g;
     while (generator_1->next(x)) {
+        SNK_SAFEPOINT(147);
         snakehead::print("rest", x);
     }
     SNK_CHECK(147);
@@ -1754,6 +1787,7 @@ void main()
     //           pass
     snakehead::Generator<snakehead::Int, snakehead::NoneType, snakehead::NoneType>* generator_2 = done;
     while (generator_2->next(_)) {
+        SNK_SAFEPOINT(177);
     }
     SNK_CHECK(177);
     snakehead::try_(
@@ -1817,18 +1851,21 @@ void main()
     ::generator_values::chain* chain_1 = snakehead::make<::generator_values::chain>(snakehead::list<snakehead::Int>{5, 6},
                                                                                     snakehead::list<snakehead::Int>{7});
     while (chain_1->__snk_next(v)) {
+        SNK_SAFEPOINT(202);
         snakehead::print("chain", v);
     }
     SNK_CHECK(202);
     snakehead::Int c;
     ::generator_values::countdown* countdown_1 = snakehead::make<::generator_values::countdown>(3);
     while (countdown_1->__snk_next(c)) {
+        SNK_SAFEPOINT(204);
         snakehead::print("countdown", c);
     }
     SNK_CHECK(204);
     snakehead::str leaf;
     ::generator_values::leaves* leaves_1 = snakehead::make<::generator_values::leaves>(2);
     while (leaves_1->__snk_next(leaf)) {
+        SNK_SAFEPOINT(206);
         snakehead::print("leaves", leaf);
     }
     SNK_CHECK(206);
@@ -1843,6 +1880,7 @@ void main()
     SNK_CHECK(209);
     ::generator_values::Tree_walk* Tree_walk_1 = snakehead::make<::generator_values::Tree_walk>(t);
     while (Tree_walk_1->__snk_next(v)) {
+        SNK_SAFEPOINT(210);
         snakehead::print("walk", v);
     }
     SNK_CHECK(210);
@@ -1850,11 +1888,13 @@ void main()
     ::generator_values::Tree_lines* Tree_lines_1 = snakehead::make<::generator_values::Tree_lines>(t,
                                                                                                    0);
     while (Tree_lines_1->__snk_next(line)) {
+        SNK_SAFEPOINT(212);
         snakehead::print(line);
     }
     SNK_CHECK(212);
     snakehead::list<Shape*> shapes{snakehead::make<Shape>(), snakehead::make<Square>()};
     for (Shape* sh : shapes) {
+        SNK_SAFEPOINT(215);
         // L216: for c in sh.corners():
         //           print("corner", c)
         snakehead::Iterator<snakehead::Int>* corners_1 = sh->corners();
@@ -1862,7 +1902,9 @@ void main()
         snakehead::Iterator<snakehead::Int>* generator_3 = corners_1;
         snakehead::try_(
             [&] {
+                SNK_FRAME(void);
                 while (generator_3->next(c)) {
+                    SNK_SAFEPOINT(216);
                     snakehead::print("corner", c);
                 }
             },
@@ -1886,6 +1928,7 @@ void main()
     //           print("squares", v)
     snakehead::Iterator<snakehead::Int>* generator_4 = it;
     while (generator_4->next(v)) {
+        SNK_SAFEPOINT(221);
         snakehead::print("squares", v);
     }
     SNK_CHECK(221);

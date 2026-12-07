@@ -2298,6 +2298,7 @@ void main()
         [&] {
             SNK_FRAME(void);
             while (inside_1->__snk_next(s)) {
+                SNK_SAFEPOINT(239);
                 snakehead::print(s);
             }
             SNK_CHECK(239);
@@ -2313,6 +2314,7 @@ void main()
     for (std::int64_t k = 0; k < 3; k++) {
         bool breaking = false;
         bool continuing = false;
+        SNK_SAFEPOINT(242);
         // L243: with tag("loop" + str(k)):
         //           if k == 0:
         //               continue

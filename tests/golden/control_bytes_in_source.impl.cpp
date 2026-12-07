@@ -26,6 +26,7 @@ void main()
             xs[1];
     snakehead::list<snakehead::Int> __snk_comp_9_17;
     for (snakehead::Int __snk_v_x_9_17 : xs) {
+        SNK_SAFEPOINT(9);
         __snk_comp_9_17.append(__snk_v_x_9_17 * 2);
     }
     snakehead::print("a\001b", tmp_1, __snk_comp_9_17);
@@ -35,6 +36,7 @@ void main()
     //            xs[1])
     snakehead::list<snakehead::Int> __snk_comp_12_19;
     for (snakehead::Int __snk_v_x_12_19 : xs) {
+        SNK_SAFEPOINT(12);
         __snk_comp_12_19.append(__snk_v_x_12_19 * 2);
     }
     snakehead::print("a\0011\002b", __snk_comp_12_19,

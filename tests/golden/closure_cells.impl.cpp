@@ -283,7 +283,7 @@ snakehead::Int fact_closure_45_4::operator()(snakehead::Int k)
 {
     static constexpr snakehead::Function fn_{"fact", "closure_cells.py", 45};
     SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
+    SNK_ENTER_POLL();
     if (k <= 1) {
         return 1;
     }
@@ -316,7 +316,7 @@ snakehead::Int fib_closure_55_4::operator()(snakehead::Int k)
 {
     static constexpr snakehead::Function fn_{"fib", "closure_cells.py", 55};
     SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
+    SNK_ENTER_POLL();
     if (k < 2) {
         return k;
     }
@@ -375,6 +375,7 @@ snakehead::list<snakehead::str> greet_all(snakehead::list<snakehead::str> names)
                                  snakehead::Int)> greet = greet_closure_67_4{};
     snakehead::list<snakehead::str> out_;
     for (snakehead::str n : names) {
+        SNK_SAFEPOINT(70);
         // L71: out.append(greet(n))
         snakehead::str result_1 = greet(n, "hello", snakehead::Int(1));
         SNK_CHECK(71);
@@ -428,6 +429,7 @@ void add_seen_closure_154_4::operator()()
     SNK_FRAME(void);
     SNK_ENTER();
     for (snakehead::Int k : seen) {
+        SNK_SAFEPOINT(156);
         total->value += k;
     }
 }
@@ -531,9 +533,13 @@ void main()
     snakehead::print(result_11);
     snakehead::list<snakehead::Int> seen;
     snakehead::fn<void(snakehead::Int)> remember = remember_closure_148_4{seen};
-    for (std::int64_t i = 0; i < 3; i++) {
-        remember(snakehead::Int(i) * snakehead::Int(i));
-        SNK_CHECK(151);
+    for (std::int64_t i = 0; i < 3; ) {
+        SNK_SAFEPOINT(150);
+        const std::int64_t i_end_1 = snakehead::range_block_end(i, 3, 1);
+        for (; i < i_end_1; i++) {
+            remember(snakehead::Int(i) * snakehead::Int(i));
+            SNK_CHECK(151);
+        }
     }
     total->value = 0;
     snakehead::fn<void()> add_seen = add_seen_closure_154_4{seen, total};

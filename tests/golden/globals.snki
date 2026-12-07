@@ -2,7 +2,7 @@ snakehead-interface 1
 module globals (globals.py)
 imports score
 def double() -> None: may raise RecursionError; noalloc
-def main() -> None: may raise RecursionError; may allocate
+def main() -> None: may raise RecursionError, KeyboardInterrupt; may allocate
 def $init() -> None: may raise RecursionError; may allocate
-def $start() -> None: may raise RecursionError; may allocate
+def $start() -> None: may raise RecursionError, KeyboardInterrupt; may allocate
 cpp-interface d6bc2c79e50992319eb389b7e6a2d889

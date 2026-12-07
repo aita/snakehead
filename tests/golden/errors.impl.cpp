@@ -131,6 +131,7 @@ snakehead::Int total(snakehead::Int limit)
     for (std::int64_t i = 0; i < limit; i++) {
         bool breaking = false;
         bool continuing = false;
+        SNK_SAFEPOINT(41);
         snakehead::try_(
             [&] {
                 SNK_FRAME(void);
@@ -180,7 +181,9 @@ snakehead::Int first_big(snakehead::list<snakehead::Int> xs, snakehead::Int boun
     Scope* scope_1 = snakehead::init(snakehead::make<Scope>(), "search");
     SNK_CHECK(59);
     snakehead::with_(snk_fn_, 59, scope_1, [&](Scope* sc) {
+        SNK_FRAME(void);
         for (snakehead::Int x : xs) {
+            SNK_SAFEPOINT(60);
             if (x > bound) {
                 result = x * sc->depth;
                 returning = true;
@@ -255,6 +258,7 @@ snakehead::Int count_down(snakehead::Int n)
     SNK_ENTER();
     snakehead::Int steps = 0;
     while (n > 0) {
+        SNK_SAFEPOINT(85);
         snakehead::try_(
             [&] {
                 SNK_FRAME(void);
@@ -292,6 +296,7 @@ void main()
     SNK_CHECK(97);
     snakehead::print("first_big", first_big_2);
     for (snakehead::Int n : snakehead::list<snakehead::Int>{1, 2, 4, 6, 9}) {
+        SNK_SAFEPOINT(98);
         // L99: print("outer", n, outer(n))
         snakehead::Int outer_1 = ::errors::outer(n);
         SNK_CHECK(99);

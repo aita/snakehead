@@ -300,6 +300,10 @@ bool middle::body_2(snakehead::Int& out)
     switch (tstate_2) {
     case 0:
         while (inner_1->__snk_next(v)) {
+            if (!SNK_POLL()) {
+                tstate_2 = 0;
+                return false;
+            }
             // L36: with Scope("middle"):
             scope_1 = snakehead::init(snakehead::make<Scope>(), "middle");
             if (snakehead::raised()) {
@@ -463,6 +467,7 @@ void main()
                 [&] {
                     SNK_FRAME(void);
                     while (middle_1->__snk_next(m)) {
+                        SNK_SAFEPOINT(44);
                         snakehead::print("got", m);
                     }
                     SNK_CHECK(44);

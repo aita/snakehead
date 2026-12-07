@@ -26,8 +26,13 @@ snakehead::list<snakehead::Int> squares(snakehead::Int n)
     SNK_FRAME(snakehead::list<snakehead::Int>);
     SNK_ENTER();
     snakehead::list<snakehead::Int> __snk_comp_9_11;
-    for (std::int64_t __snk_v_i_9_11 = 0; __snk_v_i_9_11 < n; __snk_v_i_9_11++) {
-        __snk_comp_9_11.append(snakehead::Int(__snk_v_i_9_11) * snakehead::Int(__snk_v_i_9_11));
+    for (std::int64_t __snk_v_i_9_11 = 0; __snk_v_i_9_11 < n; ) {
+        SNK_SAFEPOINT(9);
+        const std::int64_t __snk_v_i_9_11_end_1 = snakehead::range_block_end(__snk_v_i_9_11,
+                                                                             n.value(), 1);
+        for (; __snk_v_i_9_11 < __snk_v_i_9_11_end_1; __snk_v_i_9_11++) {
+            __snk_comp_9_11.append(snakehead::Int(__snk_v_i_9_11) * snakehead::Int(__snk_v_i_9_11));
+        }
     }
     return __snk_comp_9_11;
 }
@@ -40,6 +45,7 @@ snakehead::list<snakehead::Int> evens_of(snakehead::list<snakehead::Int> xs)
     SNK_ENTER();
     snakehead::list<snakehead::Int> __snk_comp_13_10;
     for (snakehead::Int __snk_v_x_13_10 : xs) {
+        SNK_SAFEPOINT(13);
         if (__snk_v_x_13_10 % 2 == 0) {
             __snk_comp_13_10.append(__snk_v_x_13_10);
         }
@@ -103,15 +109,27 @@ void main()
     snakehead::list<snakehead::str> words{"apple", "fig", "banana"};
     snakehead::list<snakehead::Int> __snk_comp_39_14;
     for (snakehead::str __snk_v_w_39_14 : words) {
+        SNK_SAFEPOINT(39);
         if (snakehead::len(__snk_v_w_39_14) > 3) {
             __snk_comp_39_14.append(snakehead::len(__snk_v_w_39_14));
         }
     }
     snakehead::list<snakehead::Int> lengths = __snk_comp_39_14;
     snakehead::list<snakehead::Int> __snk_comp_40_12;
-    for (std::int64_t __snk_v_i_40_12 = 0; __snk_v_i_40_12 < 3; __snk_v_i_40_12++) {
-        for (std::int64_t __snk_v_j_40_12 = 0; __snk_v_j_40_12 < __snk_v_i_40_12; __snk_v_j_40_12++) {
-            __snk_comp_40_12.append(snakehead::Int(__snk_v_i_40_12) * 10 + __snk_v_j_40_12);
+    for (std::int64_t __snk_v_i_40_12 = 0; __snk_v_i_40_12 < 3; ) {
+        SNK_SAFEPOINT(40);
+        const std::int64_t __snk_v_i_40_12_end_1 = snakehead::range_block_end(__snk_v_i_40_12, 3,
+                                                                              1);
+        for (; __snk_v_i_40_12 < __snk_v_i_40_12_end_1; __snk_v_i_40_12++) {
+            for (std::int64_t __snk_v_j_40_12 = 0; __snk_v_j_40_12 < __snk_v_i_40_12; ) {
+                SNK_SAFEPOINT(40);
+                const std::int64_t __snk_v_j_40_12_end_1 = snakehead::range_block_end(__snk_v_j_40_12,
+                                                                                      __snk_v_i_40_12,
+                                                                                      1);
+                for (; __snk_v_j_40_12 < __snk_v_j_40_12_end_1; __snk_v_j_40_12++) {
+                    __snk_comp_40_12.append(snakehead::Int(__snk_v_i_40_12) * 10 + __snk_v_j_40_12);
+                }
+            }
         }
     }
     snakehead::list<snakehead::Int> pairs = __snk_comp_40_12;
@@ -119,26 +137,34 @@ void main()
                                                                                                            {"bob", 42}};
     snakehead::list<snakehead::str> __snk_comp_42_23;
     for (auto [__snk_v_k_42_23, __snk_v_v_42_23] : ages.items()) {
+        SNK_SAFEPOINT(42);
         __snk_comp_42_23.append(__snk_v_k_42_23 + "=" + snakehead::to_str(__snk_v_v_42_23));
     }
     snakehead::list<snakehead::str> names = __snk_comp_42_23;
     snakehead::list<snakehead::list<snakehead::Int>> __snk_comp_43_11;
-    for (std::int64_t __snk_v_r_43_11 = 0; __snk_v_r_43_11 < 2; __snk_v_r_43_11++) {
-        snakehead::list<snakehead::Int> __snk_comp_43_12;
-        for (std::int64_t __snk_v_c_43_12 = 0; __snk_v_c_43_12 < 3; __snk_v_c_43_12++) {
-            __snk_comp_43_12.append(snakehead::Int(__snk_v_r_43_11) * 3 + __snk_v_c_43_12);
+    for (std::int64_t __snk_v_r_43_11 = 0; __snk_v_r_43_11 < 2; ) {
+        SNK_SAFEPOINT(43);
+        const std::int64_t __snk_v_r_43_11_end_1 = snakehead::range_block_end(__snk_v_r_43_11, 2,
+                                                                              1);
+        for (; __snk_v_r_43_11 < __snk_v_r_43_11_end_1; __snk_v_r_43_11++) {
+            snakehead::list<snakehead::Int> __snk_comp_43_12;
+            for (std::int64_t __snk_v_c_43_12 = 0; __snk_v_c_43_12 < 3; __snk_v_c_43_12++) {
+                __snk_comp_43_12.append(snakehead::Int(__snk_v_r_43_11) * 3 + __snk_v_c_43_12);
+            }
+            __snk_comp_43_11.append(__snk_comp_43_12);
         }
-        __snk_comp_43_11.append(__snk_comp_43_12);
     }
     snakehead::list<snakehead::list<snakehead::Int>> grid = __snk_comp_43_11;
     snakehead::list<double> __snk_comp_44_26;
     for (snakehead::Int __snk_v_n_44_26 : snakehead::list<snakehead::Int>{1, 2, 3}) {
+        SNK_SAFEPOINT(44);
         __snk_comp_44_26.append(snakehead::truediv(__snk_v_n_44_26, 2));
     }
     snakehead::list<double> halves = __snk_comp_44_26;
     snakehead::print(lengths, pairs, names, grid, halves);
     snakehead::dict<snakehead::str, snakehead::Int> __snk_comp_46_17;
     for (snakehead::str __snk_v_w_46_17 : words) {
+        SNK_SAFEPOINT(46);
         if (__snk_v_w_46_17 != "fig") {
             __snk_comp_46_17.set(__snk_v_w_46_17, snakehead::len(__snk_v_w_46_17));
         }
@@ -146,11 +172,13 @@ void main()
     snakehead::dict<snakehead::str, snakehead::Int> squares_of = __snk_comp_46_17;
     snakehead::set<snakehead::str> __snk_comp_47_15;
     for (snakehead::str __snk_v_w_47_15 : words) {
+        SNK_SAFEPOINT(47);
         __snk_comp_47_15.add(__snk_v_w_47_15[0]);
     }
     snakehead::set<snakehead::str> initials = __snk_comp_47_15;
     snakehead::dict<snakehead::str, snakehead::list<snakehead::Int>> __snk_comp_48_13;
     for (auto [__snk_v_k_48_13, __snk_v_v_48_13] : ages.items()) {
+        SNK_SAFEPOINT(48);
         snakehead::list<snakehead::Int> __snk_comp_48_17;
         for (std::int64_t __snk_v_i_48_17 = 0; __snk_v_i_48_17 < 3; __snk_v_i_48_17++) {
             __snk_comp_48_17.append(__snk_v_v_48_13 * snakehead::Int(__snk_v_i_48_17));

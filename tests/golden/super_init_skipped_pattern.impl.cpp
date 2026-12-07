@@ -301,6 +301,7 @@ void main()
                                                            std::variant<Say*,
                                                            snakehead::Int>{std::in_place_index<1>, 7}};
     for (std::variant<Say*, snakehead::Int> v : vs) {
+        SNK_SAFEPOINT(108);
         // L109: print(first(v))
         snakehead::str first_1 = ::super_init_skipped_pattern::first(v);
         SNK_CHECK(109);
@@ -315,6 +316,7 @@ void main()
     SNK_CHECK(110);
     snakehead::list<Say*> ws{say_2, quiet_3, quiet_4, nullptr};
     for (Say* w : ws) {
+        SNK_SAFEPOINT(111);
         // L112: print(last(w))
         snakehead::str last_1 = ::super_init_skipped_pattern::last(w);
         SNK_CHECK(112);
@@ -331,6 +333,7 @@ void main()
     Quiet* quiet_6 = snakehead::init(snakehead::make<Quiet>(), 0);
     SNK_CHECK(113);
     for (Say* x : snakehead::list<Say*>{say_3, say_4, quiet_5, quiet_6}) {
+        SNK_SAFEPOINT(113);
         // L114: print(again(x))
         snakehead::str again_1 = ::super_init_skipped_pattern::again(x);
         SNK_CHECK(114);
@@ -354,6 +357,7 @@ void main()
     }
     for (snakehead::Int k_item_1 : snakehead::list<snakehead::Int>{0, 1}) {
         k = k_item_1;
+        SNK_SAFEPOINT(120);
         Base* d = snakehead::init(child_obj.make(), k);
         SNK_CHECK(121);
         if (snakehead::field_is_set(d, &Base::fields_set_,
@@ -379,6 +383,7 @@ void main()
     snakehead::list<snakehead::Any> anys{tmp_3, snakehead::box(quiet_7),
                                          snakehead::box(snakehead::Int(3))};
     for (snakehead::Any y : anys) {
+        SNK_SAFEPOINT(132);
         // L133: print(of_any(y))
         snakehead::str of_any_1 = ::super_init_skipped_pattern::of_any(y);
         SNK_CHECK(133);

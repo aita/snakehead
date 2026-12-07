@@ -255,6 +255,10 @@ bool stack::body_3(snakehead::Int& out)
     switch (tstate_3) {
     case 0:
         while (leaf_1->__snk_next(v)) {
+            if (!SNK_POLL()) {
+                tstate_3 = 0;
+                return false;
+            }
             // L33: with Scope("stack"):
             scope_1 = snakehead::init(snakehead::make<Scope>(), "stack");
             if (snakehead::raised()) {
@@ -421,6 +425,7 @@ void main()
         [&] {
             SNK_FRAME(void);
             while (stack_1->__snk_next(s)) {
+                SNK_SAFEPOINT(45);
                 snakehead::print("got", s, xs[k]);
                 k += 1;
             }

@@ -18,18 +18,18 @@ g 177
 g 202
 269 42 resume = 0
 270 43 while resume < n:
-272 44 yield resume * 10
-281 45 resume += 1
-c 261 286 41 counter
-325 48 def main() -> None:
-341 49 w: Words = {"text": "t", "sep": "s", "i": 3, "keys": 4}
-342 50 print(w)
-343 51 v: Words = {"keys": 4, "i": 3, "sep": "s", "text": "t"}
-344 52 print(v, w == v)
-345 53 print(Pair(1, 2) == Pair(1, 3), Pair(1, 2) == Pair(1, 2), Pair(1, 2) < Pair(1, 3))
-348 54 a: Base = Derived(1, 2)
-349 55 b: Base = Derived(1, 3)
-350 56 print(a == b, a == Derived(1, 2))
-351 57 print(Point(1, 2) < Point(1, 3), Point(1, 3) <= Point(1, 2))
-353 58 print(list(counter(3)))
-f 326 361 48 main
+276 44 yield resume * 10
+285 45 resume += 1
+c 261 290 41 counter
+329 48 def main() -> None:
+345 49 w: Words = {"text": "t", "sep": "s", "i": 3, "keys": 4}
+346 50 print(w)
+347 51 v: Words = {"keys": 4, "i": 3, "sep": "s", "text": "t"}
+348 52 print(v, w == v)
+349 53 print(Pair(1, 2) == Pair(1, 3), Pair(1, 2) == Pair(1, 2), Pair(1, 2) < Pair(1, 3))
+352 54 a: Base = Derived(1, 2)
+353 55 b: Base = Derived(1, 3)
+354 56 print(a == b, a == Derived(1, 2))
+355 57 print(Point(1, 2) < Point(1, 3), Point(1, 3) <= Point(1, 2))
+357 58 print(list(counter(3)))
+f 330 366 48 main

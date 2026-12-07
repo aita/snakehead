@@ -78,6 +78,10 @@ bool counts::__snk_step(snakehead::Int& out)
         while (s_it_1 != s_seq_1.end()) {
             s = *s_it_1;
             ++s_it_1;
+            if (!SNK_POLL()) {
+                state = -1;
+                return snakehead::raised_out(this);
+            }
             // L43: yield s.count
             out = s->count;
             state = 1;
@@ -145,6 +149,10 @@ bool guarded::body_1(snakehead::Int& out)
         while (s_it_1 != s_seq_1.end()) {
             s = *s_it_1;
             ++s_it_1;
+            if (!SNK_POLL()) {
+                tstate_1 = 0;
+                return false;
+            }
             // L50: yield s.count
             out = s->count;
             tstate_1 = 1;

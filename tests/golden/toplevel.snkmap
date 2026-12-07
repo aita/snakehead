@@ -67,27 +67,27 @@ f 28 40 36 main
 61 12 TOTAL += i
 63 13 NAMES: list[str] = []
 64 14 for w in ["a", "bb", "ccc"]:
-67 15 NAMES.append(w)
-70 16 A, B = 1, "two"
-73 17 C = D = [0]
-76 18 WORDS = "x"
-77 19 WORDS += "yz"
-79 20 k = 0
-80 21 while k < 3:
-81 22 k += 1
-83 23 if TOTAL > 3:
-84 24 MODE = "big"
-86 26 MODE = "small"
-88 27 try:
-92 28 VAL = int("12")
-l 89 96
-98 30 print("finally")
-l 97 99
-100 27 try:
-101 31 COUNTS.append(TOTAL)
-102 32 C.append(1)
-103 33 assert TOTAL == 6
-107 44 print("guard")
-108 45 main()
-f 44 110 1 <module>
-113 4 import counts
+68 15 NAMES.append(w)
+71 16 A, B = 1, "two"
+74 17 C = D = [0]
+77 18 WORDS = "x"
+78 19 WORDS += "yz"
+80 20 k = 0
+81 21 while k < 3:
+83 22 k += 1
+85 23 if TOTAL > 3:
+86 24 MODE = "big"
+88 26 MODE = "small"
+90 27 try:
+94 28 VAL = int("12")
+l 91 98
+100 30 print("finally")
+l 99 101
+102 27 try:
+103 31 COUNTS.append(TOTAL)
+104 32 C.append(1)
+105 33 assert TOTAL == 6
+109 44 print("guard")
+110 45 main()
+f 44 112 1 <module>
+115 4 import counts

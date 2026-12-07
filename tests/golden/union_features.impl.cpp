@@ -159,6 +159,7 @@ snakehead::Int total(snakehead::list<std::variant<snakehead::Int, snakehead::str
     SNK_ENTER();
     snakehead::Int t = 0;
     for (std::variant<snakehead::Int, snakehead::str> x : xs) {
+        SNK_SAFEPOINT(53);
         if (x.index() == 0) {
             t += *std::get_if<0>(&x);
         }

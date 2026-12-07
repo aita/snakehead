@@ -48,6 +48,10 @@ bool counter::__snk_step(snakehead::Int& out)
         total->value = 0;
         add = add_closure_10_4{total};
         for (i = 0; i < n; i++) {
+            if (!SNK_POLL()) {
+                state = -1;
+                return snakehead::raised_out(this);
+            }
             add(snakehead::Int(i));
             if (snakehead::raised()) {
                 snakehead::tb_here(&fn_, 15);
@@ -209,6 +213,7 @@ void main()
     snakehead::Int t;
     ::generator_closures::counter* counter_1 = snakehead::make<::generator_closures::counter>(4);
     while (counter_1->__snk_next(t)) {
+        SNK_SAFEPOINT(29);
         snakehead::print("total", t);
     }
     SNK_CHECK(29);
@@ -216,6 +221,7 @@ void main()
     snakehead::fn<snakehead::Int()> p;
     ::generator_closures::watcher* watcher_1 = snakehead::make<::generator_closures::watcher>();
     while (watcher_1->__snk_next(p)) {
+        SNK_SAFEPOINT(32);
         // L33: print("peek now", p())
         snakehead::Int result_1 = p();
         SNK_CHECK(33);
@@ -225,6 +231,7 @@ void main()
     SNK_CHECK(32);
     for (snakehead::fn<snakehead::Int()> p_item_1 : peeks) {
         p = p_item_1;
+        SNK_SAFEPOINT(35);
         // L36: print("peek after", p())
         snakehead::Int result_2 = p();
         SNK_CHECK(36);

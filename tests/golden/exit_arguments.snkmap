@@ -53,13 +53,13 @@ l 254 256
 l 258 260
 261 51 with Quiet():
 263 53 for n in numbers():
-268 54 print(n)
-l 265 271
-l 272 274
-275 53 for n in numbers():
-276 55 g = numbers()
-278 56 print(next(g))
-281 57 g.close()
-f 216 283 41 main
-286 60 main()
-f 287 293 1 <module>
+269 54 print(n)
+l 265 272
+l 273 275
+276 53 for n in numbers():
+277 55 g = numbers()
+279 56 print(next(g))
+282 57 g.close()
+f 216 284 41 main
+287 60 main()
+f 288 294 1 <module>

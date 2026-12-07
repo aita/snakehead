@@ -106,7 +106,7 @@ snakehead::str describe(snakehead::Any v)
 {
     static constexpr snakehead::Function fn_{"describe", "any_values.py", 28};
     SNK_FRAME(snakehead::str);
-    SNK_ENTER();
+    SNK_ENTER_POLL();
     if (v.is_none()) {
         return "none";
     }
@@ -144,6 +144,7 @@ snakehead::str describe(snakehead::Any v)
         snakehead::list<snakehead::Any> tmp_7 = snakehead::unbox_list(v);
         SNK_CHECK(40);
         for (snakehead::Any __snk_v_x_40_49 : tmp_7) {
+            SNK_SAFEPOINT(40);
             // L40: [describe(x) for x in v])
             snakehead::str describe_1 = ::any_values::describe(__snk_v_x_40_49);
             SNK_CHECK(40);
@@ -159,6 +160,7 @@ snakehead::str describe(snakehead::Any v)
         snakehead::dict<snakehead::str, snakehead::Any> tmp_9 = snakehead::unbox_dict(v);
         SNK_CHECK(42);
         for (snakehead::str __snk_v_k_42_35 : tmp_9) {
+            SNK_SAFEPOINT(42);
             // L42: [k + "=" + describe(v[k]) for k in v])
             snakehead::dict<snakehead::str, snakehead::Any> tmp_10 = snakehead::unbox_dict(v);
             SNK_CHECK(42);
@@ -199,6 +201,7 @@ snakehead::Int total(snakehead::list<snakehead::Any> xs)
     SNK_ENTER();
     snakehead::Int n = 0;
     for (snakehead::Any x : xs) {
+        SNK_SAFEPOINT(54);
         if (snakehead::any_is_int(x) && !snakehead::any_is_bool(x)) {
             // L56: n += x
             snakehead::Int tmp_1 = snakehead::unbox_int(x);
@@ -238,6 +241,7 @@ void main()
                                        snakehead::Any(), snakehead::box(sq),
                                        snakehead::box(snakehead::list<snakehead::Any>{snakehead::box(snakehead::Int(3)), snakehead::box(snakehead::str("four"))})};
     for (snakehead::Any x : xs) {
+        SNK_SAFEPOINT(69);
         // L70: print(describe(x))
         snakehead::str describe_1 = ::any_values::describe(x);
         SNK_CHECK(70);
@@ -279,6 +283,7 @@ void main()
     snakehead::Any missing = config.get("depth", snakehead::Any());
     snakehead::print("depth missing", missing.is_none());
     for (auto [key, value] : config.items()) {
+        SNK_SAFEPOINT(85);
         // L86: print(key, describe(value))
         snakehead::str describe_3 = ::any_values::describe(value);
         SNK_CHECK(86);
@@ -342,6 +347,7 @@ void main()
         }
         if (!and_1)
             break;
+        SNK_SAFEPOINT(107);
         depth += 1;
         // L109: cur = cur[-1]
         snakehead::list<snakehead::Any> tmp_9 = snakehead::unbox_list(cur);

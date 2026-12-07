@@ -43,7 +43,7 @@ f 173 178 49 label
 194 53 def main() -> None:
 201 54 shapes: list[Shape] = [Square(2.0), Circle(1.0)]
 204 55 for s in shapes:
-206 56 print(s.describe())
-211 57 print(Tag().label())
-214 58 print(isinstance(shapes[0], ABC))
-f 195 215 53 main
+207 56 print(s.describe())
+212 57 print(Tag().label())
+215 58 print(isinstance(shapes[0], ABC))
+f 195 216 53 main

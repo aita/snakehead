@@ -13,46 +13,47 @@ file super_view_methods.impl.cpp super_view_methods.py
 c 41 73 7 A_items
 124 15 yield 0.5
 c 114 136 14 A_values
-184 21 yield x * 10
-c 177 202 19 B_items
-216 20 for x in super().items():
-c 206 238 19 B_items
-289 7 def items(self) -> Iterator[int]:
-f 290 295 7 items
-298 11 def keys(self) -> list[str]:
-303 12 return ["a", "b"]
-f 299 304 11 keys
-307 14 def values(self) -> Iterator[float]:
-f 308 313 14 values
-316 19 def items(self) -> Iterator[int]:
-f 317 322 19 items
-325 23 def total(self) -> int:
-330 24 t = 0
-334 25 for x in super().items():
-340 26 t += x
-l 338 342
-l 343 345
-346 25 for x in super().items():
-347 27 return t
-f 326 348 23 total
-351 29 def names(self) -> str:
-356 30 out = ""
-359 31 for k in super().keys():
-362 32 out += k
-364 33 return out
-f 352 365 29 names
-368 35 def halves(self) -> list[float]:
-373 36 return [v for v in super().values()]
-l 380 384
-l 385 387
-f 369 390 35 halves
-393 39 def main() -> None:
-398 40 b = B()
-399 41 tens = [x for x in b.items()]
-l 403 409
-l 410 412
-416 42 print(b.total(), tens, b.names(), b.halves())
-423 43 d = {"x": 1}
-425 44 for k, v in d.items():
-426 45 print(k, v)
-f 394 428 39 main
+183 20 for x in super().items():
+188 21 yield x * 10
+c 177 206 19 B_items
+220 20 for x in super().items():
+c 210 242 19 B_items
+293 7 def items(self) -> Iterator[int]:
+f 294 299 7 items
+302 11 def keys(self) -> list[str]:
+307 12 return ["a", "b"]
+f 303 308 11 keys
+311 14 def values(self) -> Iterator[float]:
+f 312 317 14 values
+320 19 def items(self) -> Iterator[int]:
+f 321 326 19 items
+329 23 def total(self) -> int:
+334 24 t = 0
+338 25 for x in super().items():
+346 26 t += x
+l 342 348
+l 349 351
+352 25 for x in super().items():
+353 27 return t
+f 330 354 23 total
+357 29 def names(self) -> str:
+362 30 out = ""
+365 31 for k in super().keys():
+369 32 out += k
+371 33 return out
+f 358 372 29 names
+375 35 def halves(self) -> list[float]:
+380 36 return [v for v in super().values()]
+l 387 393
+l 394 396
+f 376 399 35 halves
+402 39 def main() -> None:
+407 40 b = B()
+408 41 tens = [x for x in b.items()]
+l 412 419
+l 420 422
+426 42 print(b.total(), tens, b.names(), b.halves())
+433 43 d = {"x": 1}
+435 44 for k, v in d.items():
+437 45 print(k, v)
+f 403 439 39 main

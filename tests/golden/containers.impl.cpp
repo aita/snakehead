@@ -25,6 +25,7 @@ snakehead::dict<snakehead::str, snakehead::Int> word_counts(snakehead::list<snak
     SNK_ENTER();
     snakehead::dict<snakehead::str, snakehead::Int> counts;
     for (snakehead::str w : words) {
+        SNK_SAFEPOINT(7);
         if (counts.contains(w)) {
             counts[w] += 1;
         } else {
@@ -49,6 +50,7 @@ void main()
     SNK_CHECK(16);
     snakehead::Int n;
     for (std::pair<snakehead::str, snakehead::Int> __snk_item17_8 : counts.items()) {
+        SNK_SAFEPOINT(17);
         // L17: for word, n in counts.items():
         auto values_1 = __snk_item17_8;
         snakehead::str word = values_1.first;
@@ -61,9 +63,11 @@ void main()
     snakehead::Int total = 0;
     for (snakehead::Int n_item_1 : counts.values()) {
         n = n_item_1;
+        SNK_SAFEPOINT(22);
         total += n;
     }
     for (snakehead::str k : counts) {
+        SNK_SAFEPOINT(24);
         total += snakehead::len(k);
     }
     snakehead::print("total", total);
@@ -75,6 +79,7 @@ void main()
     snakehead::print(removed, counts, counts.pop("q", -1));
     snakehead::set<snakehead::Int> seen;
     for (snakehead::Int x : snakehead::list<snakehead::Int>{5, 3, 5, 1, 3, 8}) {
+        SNK_SAFEPOINT(33);
         seen.add(x);
     }
     seen.discard(8);

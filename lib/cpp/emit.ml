@@ -304,6 +304,7 @@ let rec stmt o ind (x : stmt) =
   | Test (TCheck l) -> line o ind (Printf.sprintf "SNK_CHECK(%d);" l)
   | Test (TRequire (ok, l)) -> line o ind (Printf.sprintf "SNK_REQUIRE(%s, %d);" (macro_arg (expr ok)) l)
   | Test TPass -> line o ind "SNK_PASS"
+  | Test (TSafepoint l) -> line o ind (Printf.sprintf "SNK_SAFEPOINT(%d);" l)
   | Test (TRaise (x, l)) -> line o ind (Printf.sprintf "SNK_RAISE(%s, %d);" (macro_arg (expr x)) l)
   | If (c, b, e) ->
     line o ind ("if (" ^ expr c ^ ") {");
@@ -314,7 +315,8 @@ let rec stmt o ind (x : stmt) =
     block o (ind + 1) b;
     line o ind "}"
   | For (h, b) ->
-    let init = (match h.ftype with Some t -> t ^ " " | None -> "") ^ h.fvar ^ " = " ^ expr h.fstart in
+    (* no variable: no initialisation (`for (; i < e; ++i)`, a strip-mined loop's inner loop) *)
+    let init = if h.fvar = "" then "" else (match h.ftype with Some t -> t ^ " " | None -> "") ^ h.fvar ^ " = " ^ expr h.fstart in
     line o ind ("for (" ^ init ^ "; " ^ expr h.fcond ^ "; " ^ expr h.fstep ^ ") {");
     block o (ind + 1) b;
     line o ind "}"

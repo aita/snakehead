@@ -65,7 +65,9 @@ void main()
     snakehead::Int a;
     for (snakehead::Int a_item_1 : ::number_sweeps::INTS) {
         a = a_item_1;
+        SNK_SAFEPOINT(36);
         for (snakehead::Int b : ::number_sweeps::DIVISORS) {
+            SNK_SAFEPOINT(37);
             ::number_sweeps::quotient(a, b);
             SNK_CHECK(38);
         }
@@ -73,13 +75,16 @@ void main()
     double x;
     for (double x_item_1 : ::number_sweeps::FLOATS) {
         x = x_item_1;
+        SNK_SAFEPOINT(39);
         for (double y : ::number_sweeps::FLOATS) {
+            SNK_SAFEPOINT(40);
             ::number_sweeps::float_quotient(x, y);
             SNK_CHECK(41);
         }
     }
     for (snakehead::Int a_item_2 : ::number_sweeps::INTS) {
         a = a_item_2;
+        SNK_SAFEPOINT(42);
         double f = snakehead::to_float(a);
         for (double x_item_2 : snakehead::list<double>{f,
                                                        f * (1.0 + snakehead::fpow(2.0, static_cast<double>(-52))),
@@ -89,6 +94,7 @@ void main()
                                                        snakehead::fpow(2.0, 63.0),
                                                        -snakehead::fpow(2.0, 63.0), 0.0, -0.0}) {
             x = x_item_2;
+            SNK_SAFEPOINT(44);
             ::number_sweeps::compare(a, x);
             SNK_CHECK(46);
         }

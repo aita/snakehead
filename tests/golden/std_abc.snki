@@ -19,5 +19,5 @@ class Named(abc.ABC): heap
   def label() -> str: virtual; may raise NotImplementedError, RecursionError; noalloc; overridden in std_abc.Tag
 class Tag(Named): heap
   def label() -> str: may raise RecursionError; noalloc
-def main() -> None: may raise RecursionError, NotImplementedError; may allocate
+def main() -> None: may raise RecursionError, NotImplementedError, KeyboardInterrupt; may allocate
 cpp-interface a899e9dee01fc165bf099ef3c6374398

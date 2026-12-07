@@ -118,6 +118,10 @@ template <class T> bool each<T>::__snk_step(T& out)
         while (x_it_1 != x_seq_1.end()) {
             x = *x_it_1;
             ++x_it_1;
+            if (!SNK_POLL()) {
+                state = -1;
+                return snakehead::raised_out(this);
+            }
             // L19: yield x
             out = x;
             state = 1;
@@ -222,6 +226,10 @@ template <class T> bool last_of<T>::__snk_step(T& out)
         while (x_it_1 != x_seq_1.end()) {
             x = *x_it_1;
             ++x_it_1;
+            if (!SNK_POLL()) {
+                state = -1;
+                return snakehead::raised_out(this);
+            }
             // L24: yield x
             out = x;
             state = 1;
@@ -340,6 +348,10 @@ template <class T> bool tagged<T>::body_1(T& out)
         while (x_it_1 != x_seq_1.end()) {
             x = *x_it_1;
             ++x_it_1;
+            if (!SNK_POLL()) {
+                tstate_1 = 0;
+                return false;
+            }
             // L31: yield x
             out = x;
             tstate_1 = 1;
@@ -499,6 +511,10 @@ template <class K, class V> bool pairs<K, V>::__snk_step(std::pair<K, V>& out)
         //          yield (ks[i], vs[i])
         i_stop_1 = snakehead::min_of<snakehead::Int>(snakehead::len(ks), snakehead::len(vs));
         for (i = 0; i < i_stop_1; i++) {
+            if (!SNK_POLL()) {
+                state = -1;
+                return snakehead::raised_out(this);
+            }
             // L38: yield (ks[i], vs[i])
             out = std::pair<K, V>{ks[i], vs[i]};
             state = 1;
@@ -633,6 +649,10 @@ template <class T> bool Bag_each<T>::__snk_step(T& out)
         while (x_it_1 != x_seq_1.end()) {
             x = *x_it_1;
             ++x_it_1;
+            if (!SNK_POLL()) {
+                state = -1;
+                return snakehead::raised_out(this);
+            }
             // L47: yield x
             out = x;
             state = 1;
@@ -736,6 +756,10 @@ template <class T> bool Bag_twice<T>::__snk_step(T& out)
         return snakehead::detail::already_running();
     case 0:
         for (_ = 0; _ < n; _++) {
+            if (!SNK_POLL()) {
+                state = -1;
+                return snakehead::raised_out(this);
+            }
             // L51: yield from self.each()
             inner_1 = self->each();
         case 1:;

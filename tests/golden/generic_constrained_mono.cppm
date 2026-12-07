@@ -78,6 +78,7 @@ template <class T> T total(snakehead::list<T> xs)
     SNK_ENTER();
     T t = xs[0] - xs[0];
     for (T x : xs) {
+        SNK_SAFEPOINT(21);
         t = t + x;
     }
     return t;
@@ -141,7 +142,7 @@ template <> inline snakehead::Int countdown<snakehead::Int>(snakehead::Int x)
 {
     static constexpr snakehead::Function fn_{"countdown", "generic_constrained_mono.py", 34};
     SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
+    SNK_ENTER_POLL();
     if (x <= 0) {
         return 0;
     }
@@ -155,7 +156,7 @@ template <> inline snakehead::Int countdown<double>(double x)
 {
     static constexpr snakehead::Function fn_{"countdown", "generic_constrained_mono.py", 34};
     SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
+    SNK_ENTER_POLL();
     if (x <= 0) {
         return 0;
     }

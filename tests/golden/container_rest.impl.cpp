@@ -165,6 +165,7 @@ void keys()
     // L85: print(sorted([c.x for c in where]))
     snakehead::list<snakehead::Int> __snk_comp_85_17;
     for (const Cell& __snk_v_c_85_17 : where) {
+        SNK_SAFEPOINT(85);
         __snk_comp_85_17.append(__snk_v_c_85_17.x);
     }
     snakehead::print(snakehead::sorted(__snk_comp_85_17, false));
@@ -246,6 +247,7 @@ void chains()
     bool chain_1 = false;
     snakehead::list<snakehead::str> __snk_comp_112_18;
     for (snakehead::str __snk_v_c_112_18 : snakehead::str("abc").chars()) {
+        SNK_SAFEPOINT(112);
         __snk_comp_112_18.append(__snk_v_c_112_18);
     }
     snakehead::Int tmp_1 = snakehead::len(__snk_comp_112_18);
@@ -258,6 +260,7 @@ void chains()
     if (chain_2) {
         snakehead::list<snakehead::str> __snk_comp_112_56;
         for (snakehead::str __snk_v_c_112_56 : snakehead::str("ab").chars()) {
+            SNK_SAFEPOINT(112);
             __snk_comp_112_56.append(__snk_v_c_112_56);
         }
         chain_2 = n < snakehead::len(__snk_comp_112_56);
@@ -338,6 +341,7 @@ void chains()
     }
     snakehead::print(chain_5, chain_6);
     for (snakehead::Int k : snakehead::list<snakehead::Int>{2, -1, 5}) {
+        SNK_SAFEPOINT(115);
         snakehead::try_(
             [&] {
                 SNK_FRAME(void);
@@ -396,11 +400,13 @@ void flags()
     snakehead::print(tmp_1, enum_bit_count_(static_cast<Color>(member_1)),
                      enum_bit_count_(Color::PURPLE), enum_bit_count_(Color::GREEN));
     for (Color c : enum_value_members_(v)) {
+        SNK_SAFEPOINT(127);
         snakehead::print(c);
     }
     // L129: print([c for c in Color.PURPLE | Color.GREEN])
     snakehead::list<Color> __snk_comp_129_10;
     for (Color __snk_v_c_129_10 : enum_value_members_(Color::PURPLE | Color::GREEN)) {
+        SNK_SAFEPOINT(129);
         __snk_comp_129_10.append(__snk_v_c_129_10);
     }
     snakehead::print(__snk_comp_129_10);
@@ -415,6 +421,7 @@ void flags()
     snakehead::Int tmp_3 = enum_bit_count_(p);
     snakehead::list<Perm> __snk_comp_131_18;
     for (Perm __snk_v_m_131_18 : enum_value_members_(p)) {
+        SNK_SAFEPOINT(131);
         __snk_comp_131_18.append(__snk_v_m_131_18);
     }
     snakehead::print(tmp_3, __snk_comp_131_18);

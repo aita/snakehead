@@ -54,6 +54,10 @@ bool two::__snk_step(std::pair<snakehead::Int, snakehead::Int>& out)
         return snakehead::detail::already_running();
     case 0:
         for (k = 0; k < n; k++) {
+            if (!SNK_POLL()) {
+                state = -1;
+                return snakehead::raised_out(this);
+            }
             // L126: yield (k, k * k)
             out = std::pair<snakehead::Int, snakehead::Int>{k,
                                                             snakehead::Int(k) * snakehead::Int(k)};
@@ -256,8 +260,13 @@ void comp_nested()
     snakehead::Int k = 1;
     if (k > 0) {
         snakehead::list<snakehead::Int> __snk_comp_17_12;
-        for (std::int64_t __snk_v_j_17_12 = 0; __snk_v_j_17_12 < n; __snk_v_j_17_12++) {
-            __snk_comp_17_12.append(_comp_17_12.unchecked(__snk_v_j_17_12));
+        for (std::int64_t __snk_v_j_17_12 = 0; __snk_v_j_17_12 < n; ) {
+            SNK_SAFEPOINT(17);
+            const std::int64_t __snk_v_j_17_12_end_1 = snakehead::range_block_end(__snk_v_j_17_12,
+                                                                                  n.value(), 1);
+            for (; __snk_v_j_17_12 < __snk_v_j_17_12_end_1; __snk_v_j_17_12++) {
+                __snk_comp_17_12.append(_comp_17_12.unchecked(__snk_v_j_17_12));
+            }
         }
         snakehead::list<snakehead::Int> r = __snk_comp_17_12;
         snakehead::print(r);
@@ -273,8 +282,13 @@ void comp_same_block()
     snakehead::list<snakehead::Int> _comp_24_8{10, 20, 30, 40};
     snakehead::Int n = snakehead::len(_comp_24_8);
     snakehead::list<snakehead::Int> __snk_comp_24_8;
-    for (std::int64_t __snk_v_j_24_8 = 0; __snk_v_j_24_8 < n; __snk_v_j_24_8++) {
-        __snk_comp_24_8.append(_comp_24_8.unchecked(__snk_v_j_24_8));
+    for (std::int64_t __snk_v_j_24_8 = 0; __snk_v_j_24_8 < n; ) {
+        SNK_SAFEPOINT(24);
+        const std::int64_t __snk_v_j_24_8_end_1 = snakehead::range_block_end(__snk_v_j_24_8,
+                                                                             n.value(), 1);
+        for (; __snk_v_j_24_8 < __snk_v_j_24_8_end_1; __snk_v_j_24_8++) {
+            __snk_comp_24_8.append(_comp_24_8.unchecked(__snk_v_j_24_8));
+        }
     }
     snakehead::list<snakehead::Int> r = __snk_comp_24_8;
     snakehead::print(r, _comp_24_8);
@@ -290,6 +304,7 @@ void comp_variable()
     snakehead::list<snakehead::Int> xs{1, 2, 3};
     snakehead::list<snakehead::Int> __snk_comp_32_8;
     for (snakehead::Int __snk_v_j_32_8 : xs) {
+        SNK_SAFEPOINT(32);
         __snk_comp_32_8.append(__snk_v_j_32_8 * j_32_8);
     }
     snakehead::list<snakehead::Int> r = __snk_comp_32_8;
@@ -306,6 +321,7 @@ void unpacked_item()
     snakehead::Int total = 0;
     for (auto [a, b] : snakehead::list<std::pair<snakehead::Int,
          snakehead::Int>>{std::pair<snakehead::Int, snakehead::Int>{1, 2}, std::pair<snakehead::Int, snakehead::Int>{3, 4}}) {
+        SNK_SAFEPOINT(40);
         total += a * b;
     }
     snakehead::print(total, _item37_8);
@@ -346,8 +362,13 @@ void reversed_start(snakehead::Int a, snakehead::Int n)
     snakehead::Int i_by_1 = snakehead::Int(1);
     std::uint64_t i_left_1 = snakehead::range_count(i_from_1, i_to_1, i_by_1);
     for (std::int64_t i = snakehead::range_last(i_from_1, i_to_1,
-                                                i_by_1).value(); i_left_1-- != 0; i = snakehead::range_next(i, -1)) {
-        out_.append(i);
+                                                i_by_1).value(); i_left_1 != 0; ) {
+        SNK_SAFEPOINT(60);
+        std::uint64_t i_block_1 = snakehead::range_block_steps(i_left_1);
+        i_left_1 -= i_block_1;
+        for (; i_block_1-- != 0; i = snakehead::range_next(i, -1)) {
+            out_.append(i);
+        }
     }
     snakehead::print(out_, _start60_22);
 }
@@ -362,6 +383,7 @@ void any_all(snakehead::list<snakehead::Int> xs)
     // L68: print(any(iter(xs)), all(iter(xs)), _elt)
     bool __snk_comp_68_10 = false;
     for (snakehead::Int __snk_elt_68_10 : xs) {
+        SNK_SAFEPOINT(68);
         if (__snk_elt_68_10 != 0) {
             __snk_comp_68_10 = true;
             break;
@@ -369,6 +391,7 @@ void any_all(snakehead::list<snakehead::Int> xs)
     }
     bool __snk_comp_68_25 = true;
     for (snakehead::Int __snk_elt_68_25 : xs) {
+        SNK_SAFEPOINT(68);
         if (!(__snk_elt_68_25 != 0)) {
             __snk_comp_68_25 = false;
             break;
@@ -443,6 +466,7 @@ void subject_and_parts(Point* p, std::pair<snakehead::Int, snakehead::Int> q,
     if (d.contains("a") && d["a"] == 1) {
         snakehead::dict<snakehead::str, snakehead::Int> __snk_comp_102_13;
         for (auto [__snk_rest_key_102_13, __snk_rest_value_102_13] : d.items()) {
+            SNK_SAFEPOINT(102);
             if (__snk_rest_key_102_13 != "a") {
                 __snk_comp_102_13.set(__snk_rest_key_102_13, __snk_rest_value_102_13);
             }
@@ -489,6 +513,7 @@ void new_spellings()
     snakehead::list<snakehead::Int> xs{1, 2, 3};
     snakehead::list<snakehead::Int> __snk_comp_120_8;
     for (snakehead::Int __snk_v_x_120_8 : xs) {
+        SNK_SAFEPOINT(120);
         __snk_comp_120_8.append(__snk_v_x_120_8 + 1);
     }
     snakehead::list<snakehead::Int> r = __snk_comp_120_8;
@@ -506,6 +531,7 @@ void gen_item()
     std::pair<snakehead::Int, snakehead::Int> __snk_item132_8;
     ::hidden_names::two* two_1 = snakehead::make<::hidden_names::two>(3);
     while (two_1->__snk_next(__snk_item132_8)) {
+        SNK_SAFEPOINT(132);
         auto [a, b] = __snk_item132_8;
         total += a + b;
     }
@@ -526,6 +552,7 @@ void suspend_result()
     // L150: g))
     snakehead::Generator<snakehead::Int, snakehead::NoneType, snakehead::str>* generator_1 = g;
     while (generator_1->next(__snk_elt_150_15)) {
+        SNK_SAFEPOINT(150);
         __snk_comp_150_15.append(__snk_elt_150_15);
     }
     SNK_CHECK(150);

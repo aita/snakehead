@@ -138,6 +138,7 @@ snakehead::Int popcount(std::uint64_t bb)
     SNK_ENTER();
     snakehead::Int n = 0;
     while (snakehead::cmp_ne(bb, 0)) {
+        SNK_SAFEPOINT(49);
         bb = snakehead::fixed_and<std::uint64_t>(bb,
                                                  snakehead::fixed_sub<std::uint64_t>(bb, static_cast<std::uint64_t>(1)));
         n += 1;
@@ -156,6 +157,7 @@ snakehead::Int lsb(std::uint64_t bb)
                                                             snakehead::fixed_neg<std::uint64_t>(bb));
     snakehead::Int i = 0;
     while (snakehead::cmp_gt(low, 1)) {
+        SNK_SAFEPOINT(59);
         low = snakehead::fixed_rshift<std::uint64_t>(low, snakehead::Int(1).value());
         i += 1;
     }
@@ -170,6 +172,7 @@ snakehead::list<snakehead::Int> squares(std::uint64_t bb)
     SNK_ENTER();
     snakehead::list<snakehead::Int> out_;
     while (snakehead::cmp_ne(bb, 0)) {
+        SNK_SAFEPOINT(67);
         // L68: out.append(lsb(bb))
         snakehead::Int lsb_1 = ::fixed_wrap::lsb(bb);
         SNK_CHECK(68);

@@ -86,8 +86,12 @@ snakehead::Int Box::fill(snakehead::Int n)
     } else {
         snakehead::narrowed_member<0>(kids).append(-1);
     }
-    for (std::int64_t i = 0; i < n; i++) {
-        snakehead::narrowed_member<0>(kids).append(i);
+    for (std::int64_t i = 0; i < n; ) {
+        SNK_SAFEPOINT(36);
+        const std::int64_t i_end_1 = snakehead::range_block_end(i, n.value(), 1);
+        for (; i < i_end_1; i++) {
+            snakehead::narrowed_member<0>(kids).append(i);
+        }
     }
     return snakehead::len(snakehead::narrowed_member<0>(kids));
 }
@@ -440,6 +444,7 @@ void sorted_without_key()
     // L103: print(flags, sorted([(b, n) for n, b in flags]))
     snakehead::list<std::pair<snakehead::Int, bool>> __snk_comp_103_24;
     for (auto [__snk_v_n_103_24, __snk_v_b_103_24] : flags) {
+        SNK_SAFEPOINT(103);
         __snk_comp_103_24.append(std::pair<snakehead::Int,
                                  bool>{__snk_v_b_103_24, __snk_v_n_103_24});
     }

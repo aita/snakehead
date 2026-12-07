@@ -218,6 +218,7 @@ double total(snakehead::list<Shape*> shapes)
     SNK_ENTER();
     double t = 0.0;
     for (Shape* s : shapes) {
+        SNK_SAFEPOINT(92);
         // L93: t += s.area()
         double area_1 = s->area();
         SNK_CHECK(93);

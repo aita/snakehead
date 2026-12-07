@@ -53,6 +53,7 @@ void describe_all(snakehead::list<std::variant<snakehead::Int, snakehead::str>> 
     snakehead::Cell<snakehead::str>* s = snakehead::make<snakehead::Cell<snakehead::str>>();
     snakehead::list<snakehead::fn<snakehead::str()>> fs;
     for (std::variant<snakehead::Int, snakehead::str> x : xs) {
+        SNK_SAFEPOINT(8);
         if (x.index() == 0) {
             n->value = *std::get_if<0>(&x);
             fs.append(lambda_closure_11_26{n});
@@ -62,6 +63,7 @@ void describe_all(snakehead::list<std::variant<snakehead::Int, snakehead::str>> 
         }
     }
     for (snakehead::fn<snakehead::str()> g : fs) {
+        SNK_SAFEPOINT(14);
         // L15: print(g())
         snakehead::str result_1 = g();
         SNK_CHECK(15);

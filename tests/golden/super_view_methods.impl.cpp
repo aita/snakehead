@@ -180,6 +180,10 @@ bool B_items::body_1(snakehead::Int& out)
     switch (tstate_1) {
     case 0:
         while (generator_1->next(x)) {
+            if (!SNK_POLL()) {
+                tstate_1 = 0;
+                return false;
+            }
             // L21: yield x * 10
             out = x * 10;
             tstate_1 = 1;
@@ -336,7 +340,9 @@ snakehead::Int B::total()
     snakehead::Iterator<snakehead::Int>* generator_1 = items_1;
     snakehead::try_(
         [&] {
+            SNK_FRAME(void);
             while (generator_1->next(x)) {
+                SNK_SAFEPOINT(25);
                 t += x;
             }
         },
@@ -359,6 +365,7 @@ snakehead::str B::names()
     snakehead::list<snakehead::str> keys_1 = A::keys();
     SNK_CHECK(31);
     for (snakehead::str k : keys_1) {
+        SNK_SAFEPOINT(31);
         out_ += k;
     }
     return out_;
@@ -378,7 +385,9 @@ snakehead::list<double> B::halves()
     snakehead::Iterator<double>* generator_1 = values_1;
     snakehead::try_(
         [&] {
+            SNK_FRAME(void);
             while (generator_1->next(__snk_v_v_36_15)) {
+                SNK_SAFEPOINT(36);
                 __snk_comp_36_15.append(__snk_v_v_36_15);
             }
         },
@@ -403,6 +412,7 @@ void main()
         [&] {
             SNK_FRAME(void);
             while (B_items_1->__snk_next(__snk_v_x_41_11)) {
+                SNK_SAFEPOINT(41);
                 __snk_comp_41_11.append(__snk_v_x_41_11);
             }
             SNK_CHECK(41);
@@ -423,6 +433,7 @@ void main()
     snakehead::dict<snakehead::str, snakehead::Int> d = snakehead::dict<snakehead::str, snakehead::Int>{{"x",
                                                                                                          1}};
     for (auto [k, v] : d.items()) {
+        SNK_SAFEPOINT(44);
         snakehead::print(k, v);
     }
 }

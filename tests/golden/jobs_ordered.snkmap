@@ -12,32 +12,32 @@ f 24 30 10 __init__
 52 16 print(name, "starts", end="; ")
 53 17 out: list[int] = []
 54 18 for i in range(n):
-55 19 print(i, end=" " if i < n - 1 else "\n")
-56 20 out.append(i * i)
-58 21 return out
-f 48 59 15 count
-62 24 def check(n: int) -> int:
-67 25 print("check", n)
-68 26 if n % 2 == 1:
-70 27 raise Odd(n)
-74 28 return n // 2
-f 63 75 24 check
-78 31 def main() -> None:
-83 32 print("main", end=": ")
-84 33 a = jobs.submit(count, "a", 3)
-86 34 print("submitted a", a.done())
-87 35 bs = [jobs.submit(count, f"b{k}", k + 1) for k in range(3)]
-94 36 cs = [jobs.submit(check, n) for n in [4, 7, 10]]
-100 37 print("all submitted")
-107 38 for c in reversed(cs):
-109 39 try:
-113 40 print("half", c.result())
-l 110 116
-118 42 print("odd", err.n)
-l 117 119
-120 39 try:
-122 38 for c in reversed(cs):
-123 43 for b in bs:
-125 44 print(sum(b.result()))
-130 45 print(a.result())
-f 79 133 31 main
+58 19 print(i, end=" " if i < n - 1 else "\n")
+59 20 out.append(i * i)
+62 21 return out
+f 48 63 15 count
+66 24 def check(n: int) -> int:
+71 25 print("check", n)
+72 26 if n % 2 == 1:
+74 27 raise Odd(n)
+78 28 return n // 2
+f 67 79 24 check
+82 31 def main() -> None:
+87 32 print("main", end=": ")
+88 33 a = jobs.submit(count, "a", 3)
+90 34 print("submitted a", a.done())
+91 35 bs = [jobs.submit(count, f"b{k}", k + 1) for k in range(3)]
+98 36 cs = [jobs.submit(check, n) for n in [4, 7, 10]]
+105 37 print("all submitted")
+112 38 for c in reversed(cs):
+115 39 try:
+119 40 print("half", c.result())
+l 116 122
+124 42 print("odd", err.n)
+l 123 125
+126 39 try:
+128 38 for c in reversed(cs):
+129 43 for b in bs:
+132 44 print(sum(b.result()))
+137 45 print(a.result())
+f 83 140 31 main

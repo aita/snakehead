@@ -50,6 +50,7 @@ void describe(snakehead::tuple_of<snakehead::Int> xs)
     // L6: reversed(xs)))
     snakehead::Iterator<snakehead::Int>* generator_1 = snakehead::reversed_list(xs);
     while (generator_1->next(__snk_elt_6_36)) {
+        SNK_SAFEPOINT(6);
         __snk_comp_6_36.append(__snk_elt_6_36);
     }
     SNK_CHECK(6);
@@ -69,6 +70,7 @@ void describe(snakehead::tuple_of<snakehead::Int> xs)
     snakehead::Iterator<snakehead::Int>* generator_2 = snakehead::map_iter(tmp_5,
                                                                            snakehead::iter_list(xs));
     while (generator_2->next(__snk_elt_9_14)) {
+        SNK_SAFEPOINT(9);
         __snk_comp_9_14.append(__snk_elt_9_14);
     }
     SNK_CHECK(9);
@@ -80,6 +82,7 @@ void describe(snakehead::tuple_of<snakehead::Int> xs)
     snakehead::Iterator<snakehead::Int>* generator_3 = snakehead::filter_iter(tmp_7,
                                                                               snakehead::iter_list(xs));
     while (generator_3->next(__snk_elt_9_34)) {
+        SNK_SAFEPOINT(9);
         __snk_comp_9_34.append(__snk_elt_9_34);
     }
     SNK_CHECK(9);

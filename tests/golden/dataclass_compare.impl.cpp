@@ -448,6 +448,7 @@ void main()
     for (Tag* t : snakehead::list<Tag*>{snakehead::init(snakehead::make<Tag>(), "x", "", 0),
                                         snakehead::init(snakehead::make<Tag>(), "y", "", 0),
                                         snakehead::init(snakehead::make<Tag>(), "x", "", 4)}) {
+        SNK_SAFEPOINT(84);
         by_tag.set(t, by_tag.get(t, 0) + 1);
     }
     snakehead::print(by_tag);

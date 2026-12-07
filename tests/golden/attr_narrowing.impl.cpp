@@ -353,6 +353,7 @@ snakehead::Int Cursor::walk_to_end()
     SNK_FRAME(snakehead::Int);
     SNK_ENTER();
     while (at->next != nullptr) {
+        SNK_SAFEPOINT(151);
         at = snakehead::not_none(at->next);
     }
     return at->v;
@@ -640,6 +641,7 @@ void main()
     Top* top_3 = snakehead::init(snakehead::make<Top>(), leaf_2, "swim");
     SNK_CHECK(219);
     for (Top* t : snakehead::list<Top*>{top_1, top_2, top_3}) {
+        SNK_SAFEPOINT(219);
         ::attr_narrowing::show(t);
         SNK_CHECK(220);
         ::attr_narrowing::more(t);

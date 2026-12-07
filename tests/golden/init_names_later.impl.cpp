@@ -90,6 +90,10 @@ bool numbers::__snk_step(snakehead::Int& out)
         return snakehead::detail::already_running();
     case 0:
         for (i = 0; i < n; i++) {
+            if (!SNK_POLL()) {
+                state = -1;
+                return snakehead::raised_out(this);
+            }
             // L23: yield i * step
             out = snakehead::Int(i) * step;
             state = 1;

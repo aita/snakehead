@@ -423,26 +423,26 @@ l 2289 2291
 l 2283 2293
 2294 236 with tag("outer"):
 2296 239 for s in inside():
-2301 240 print(s)
-l 2298 2304
-l 2305 2307
-2308 239 for s in inside():
-2310 241 print(returns())
-2313 242 for k in range(3):
-2322 243 with tag("loop" + str(k)):
-2325 244 if k == 0:
-2326 245 continue
-2329 246 if k == 2:
-2330 247 break
-2333 248 print("k", k)
-l 2324 2334
-2338 243 with tag("loop" + str(k)):
-2346 249 with tag("last"):
-2351 250 raise ValueError("uncaught")
-l 2348 2353
-2354 249 with tag("last"):
-f 1984 2355 165 main
-2358 1 """@contextmanager (C7, SPEC.md 4.2): the body's exception thrown into the generator at
-2363 253 main()
-f 2359 2365 1 <module>
-2368 1 """@contextmanager (C7, SPEC.md 4.2): the body's exception thrown into the generator at
+2302 240 print(s)
+l 2298 2305
+l 2306 2308
+2309 239 for s in inside():
+2311 241 print(returns())
+2314 242 for k in range(3):
+2324 243 with tag("loop" + str(k)):
+2327 244 if k == 0:
+2328 245 continue
+2331 246 if k == 2:
+2332 247 break
+2335 248 print("k", k)
+l 2326 2336
+2340 243 with tag("loop" + str(k)):
+2348 249 with tag("last"):
+2353 250 raise ValueError("uncaught")
+l 2350 2355
+2356 249 with tag("last"):
+f 1984 2357 165 main
+2360 1 """@contextmanager (C7, SPEC.md 4.2): the body's exception thrown into the generator at
+2365 253 main()
+f 2361 2367 1 <module>
+2370 1 """@contextmanager (C7, SPEC.md 4.2): the body's exception thrown into the generator at

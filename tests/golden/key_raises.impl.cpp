@@ -66,7 +66,7 @@ snakehead::Int deep(snakehead::Int n)
 {
     static constexpr snakehead::Function fn_{"deep", "key_raises.py", 13};
     SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
+    SNK_ENTER_POLL();
     // L14: return deep(n + 1)
     snakehead::Int deep_1 = ::key_raises::deep(n + 1);
     SNK_CHECK(14);

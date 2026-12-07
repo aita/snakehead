@@ -46,6 +46,7 @@ Box* biggest(snakehead::list<Box*> boxes)
     SNK_ENTER();
     Box* best = nullptr;
     for (Box* b : boxes) {
+        SNK_SAFEPOINT(14);
         if (best == nullptr || b->v > best->v) {
             best = b;
         }
@@ -79,6 +80,7 @@ void main()
                                                                    "-9223372036854775808",
                                                                    "\t5\n"}) {
         s = s_item_1;
+        SNK_SAFEPOINT(27);
         // L28: print(repr(s), int(s))
         snakehead::str tmp_1 = snakehead::repr(s);
         snakehead::Int tmp_2 = snakehead::parse_int(s);
@@ -89,6 +91,7 @@ void main()
                                                                    "inf", "-Infinity", ".5",
                                                                    "5."}) {
         s = s_item_2;
+        SNK_SAFEPOINT(29);
         // L30: print(repr(s), float(s))
         snakehead::str tmp_3 = snakehead::repr(s);
         double tmp_4 = snakehead::parse_float(s);

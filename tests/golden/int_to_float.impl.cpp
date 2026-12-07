@@ -141,6 +141,7 @@ void main()
     double tmp_1 = snakehead::list_fsum(xs, 0.0);
     snakehead::list<double> __snk_comp_49_24;
     for (double __snk_v_v_49_24 : xs) {
+        SNK_SAFEPOINT(49);
         __snk_comp_49_24.append(__snk_v_v_49_24 * 1.0);
     }
     snakehead::print(tmp_1, __snk_comp_49_24);

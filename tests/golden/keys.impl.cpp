@@ -49,6 +49,7 @@ void main()
                      grid.contains(std::pair<snakehead::Int, snakehead::Int>{2, 2}),
                      grid[std::pair<snakehead::Int, snakehead::Int>{2, 1}]);
     for (auto [key, name] : grid.items()) {
+        SNK_SAFEPOINT(25);
         snakehead::print(key, name);
     }
     snakehead::set<std::pair<snakehead::Int, snakehead::str>> seen;
@@ -75,10 +76,15 @@ void main()
     snakehead::Int tmp_2 = snakehead::len(sides);
     snakehead::Int tmp_3 = sides[std::pair<Side, double>{Side::LEFT, 0.5}];
     snakehead::set<std::tuple<snakehead::Int, snakehead::Int, snakehead::Int>> __snk_comp_38_54;
-    for (std::int64_t __snk_v_a_38_54 = 0; __snk_v_a_38_54 < 2; __snk_v_a_38_54++) {
-        for (std::int64_t __snk_v_b_38_54 = 0; __snk_v_b_38_54 < 2; __snk_v_b_38_54++) {
-            __snk_comp_38_54.add(std::tuple<snakehead::Int, snakehead::Int,
-                                 snakehead::Int>{__snk_v_a_38_54, __snk_v_b_38_54, snakehead::Int(__snk_v_a_38_54) + __snk_v_b_38_54});
+    for (std::int64_t __snk_v_a_38_54 = 0; __snk_v_a_38_54 < 2; ) {
+        SNK_SAFEPOINT(38);
+        const std::int64_t __snk_v_a_38_54_end_1 = snakehead::range_block_end(__snk_v_a_38_54, 2,
+                                                                              1);
+        for (; __snk_v_a_38_54 < __snk_v_a_38_54_end_1; __snk_v_a_38_54++) {
+            for (std::int64_t __snk_v_b_38_54 = 0; __snk_v_b_38_54 < 2; __snk_v_b_38_54++) {
+                __snk_comp_38_54.add(std::tuple<snakehead::Int, snakehead::Int,
+                                     snakehead::Int>{__snk_v_a_38_54, __snk_v_b_38_54, snakehead::Int(__snk_v_a_38_54) + __snk_v_b_38_54});
+            }
         }
     }
     snakehead::list<std::tuple<snakehead::Int, snakehead::Int, snakehead::Int>> tmp_4 = __snk_comp_38_54.sorted();

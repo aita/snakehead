@@ -265,6 +265,7 @@ void main()
         [&] {
             SNK_FRAME(void);
             while (numbers_1->__snk_next(n)) {
+                SNK_SAFEPOINT(53);
                 snakehead::print(n);
             }
             SNK_CHECK(53);

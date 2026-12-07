@@ -185,6 +185,7 @@ void main()
     bool tmp_1 = ::initorder::BY_NAME["one"]->eq_(::initorder::ONE);
     snakehead::list<snakehead::Int> __snk_comp_94_62;
     for (Point* __snk_v_p_94_62 : ::initorder::SORTED) {
+        SNK_SAFEPOINT(94);
         __snk_comp_94_62.append(__snk_v_p_94_62->v);
     }
     snakehead::print(::initorder::FROM_HANDLER, ::initorder::FROM_CALLBACK, tmp_1, __snk_comp_94_62,

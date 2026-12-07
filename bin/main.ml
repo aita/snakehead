@@ -32,6 +32,10 @@ options:
                      optimisation (-O0, /Od), linked by lld where it is found (MSVC: link.exe
                      /INCREMENTAL). Each profile builds in its own directory
   --dev              build, run: the dev profile, when snakehead.build says release=True
+  --shipping         build, run: the shipping kind of a build under a host (build(main=...) or
+                     build(runner=...)): no interrupt checks, so the host cannot interrupt a
+                     running script (SPEC.md 4.6); the default, the development kind, has them,
+                     as a stand-alone program always does
   --no-debug         build without debug information (error reports then lack the Python line)
   --no-modules       cpp, build, run: each module as a header and a source (m.hpp, m.cpp) instead of
                      a C++20 module (m.cppm); also build(modules=False) in snakehead.build
@@ -43,8 +47,9 @@ options:
                      --no-always-raises-warnings and --always-raises-warnings=... for code
                      that raises whenever it runs (as it does in CPython)
   --effects          check: print each function's effects, as the claims @noraise and @noalloc judge
-                     them: "noraise" or what it may raise (not RecursionError, which every call
-                     of the program's functions may raise), "noalloc" or where it may allocate
+                     them: "noraise" or what it may raise (not RecursionError or KeyboardInterrupt,
+                     which every call of the program's functions may raise), "noalloc" or where
+                     it may allocate
   --escapes          check: print each object made, and whether it lives in its function's frame
   --checks           check: print each list index that keeps its bounds check, and why (the others
                      are proven in range and compile unchecked)
@@ -75,6 +80,7 @@ type opts = {
   mutable runtime : string option;
   mutable debug : bool;
   mutable release : bool option;
+  mutable shipping : bool;
   mutable ast_compare : bool;
   mutable effects : bool;
   mutable escapes : bool;
@@ -95,7 +101,7 @@ let jobs_count n =
   | _ -> prerr_endline ("-j takes a number of jobs, not " ^ n); exit 2
 
 let parse_opts args =
-  let o = { file = None; out = None; cc = "clang"; runtime = None; debug = true; release = None; ast_compare = true; effects = false; escapes = false; checks = false; args = []; project = None; explain = false;
+  let o = { file = None; out = None; cc = "clang"; runtime = None; debug = true; release = None; shipping = false; ast_compare = true; effects = false; escapes = false; checks = false; args = []; project = None; explain = false;
             modules = true; show_inferred = false; emit_annotated = false; write_record = None; jobs = None } in
   let rec go = function
     | [] -> ()
@@ -107,6 +113,7 @@ let parse_opts args =
     | "--no-debug" :: rest -> o.debug <- false; go rest
     | "--release" :: rest -> o.release <- Some true; go rest
     | "--dev" :: rest -> o.release <- Some false; go rest
+    | "--shipping" :: rest -> o.shipping <- true; go rest
     | "--no-ast-compare" :: rest -> o.ast_compare <- false; go rest
     | "--effects" :: rest -> o.effects <- true; go rest
     | "--escapes" :: rest -> o.escapes <- true; go rest
@@ -264,6 +271,10 @@ let () =
     prerr_endline ("snakehead " ^ cmd ^ ": --timings times a build: use it with build or run");
     exit 2
   end;
+  if o.shipping && cmd <> "build" && cmd <> "run" then begin
+    prerr_endline ("snakehead " ^ cmd ^ ": --shipping is a kind of build: use it with build or run");
+    exit 2
+  end;
   try
     let project = Semantic.Project.load ?project:o.project file in
     match cmd with
@@ -320,11 +331,11 @@ let () =
     | "build" | "run" ->
       let build_dir = Option.value o.out ~default:"build" in
       let t = toolchain ~release:project.release o ~build_dir in
-      let exe = Driver.Build.build t ~project ?runtime:o.runtime ~explain:o.explain ~modules:o.modules ?jobs:o.jobs ~build_dir file in
+      let exe = Driver.Build.build t ~project ?runtime:o.runtime ~explain:o.explain ~modules:o.modules ~shipping:o.shipping ?jobs:o.jobs ~build_dir file in
       if cmd = "build" then print_endline exe
       else exit (match t.kind with
           | Driver.Toolchain.Emscripten em -> Driver.Wasm.run ~em exe o.args
-          | _ -> Driver.Toolchain.run exe o.args)
+          | _ -> Driver.Toolchain.run ~program:true exe o.args)
     | _ -> prerr_string usage; exit 2
   with
   | Syntax.Diag.Error (l, msg) ->

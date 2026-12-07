@@ -36,12 +36,16 @@ void main()
     static constexpr snakehead::Function fn_{"main", "tally.py", 11};
     SNK_FRAME(void);
     SNK_ENTER();
-    for (std::int64_t i = 0; i < 10; i++) {
-        // L13: add(_square(i))
-        snakehead::Int _square_1 = ::tally::_square(i);
-        SNK_CHECK(13);
-        snakehead::host_call(counter::add, _square_1.value());
-        SNK_CHECK(13);
+    for (std::int64_t i = 0; i < 10; ) {
+        SNK_SAFEPOINT(12);
+        const std::int64_t i_end_1 = snakehead::range_block_end(i, 10, 1);
+        for (; i < i_end_1; i++) {
+            // L13: add(_square(i))
+            snakehead::Int _square_1 = ::tally::_square(i);
+            SNK_CHECK(13);
+            snakehead::host_call(counter::add, _square_1.value());
+            SNK_CHECK(13);
+        }
     }
     // L14: print("total", total(), total() * total())
     std::int64_t total_1 = snakehead::host_call(counter::total);

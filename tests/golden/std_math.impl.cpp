@@ -438,6 +438,7 @@ void sums()
     SNK_CHECK(61);
     snakehead::list<double> __snk_comp_61_75;
     for (double __snk_v_x_61_75 : snakehead::list<double>{1.0, 2.0, 3.0}) {
+        SNK_SAFEPOINT(61);
         __snk_comp_61_75.append(__snk_v_x_61_75 * 0.1);
     }
     double fsum_11 = ::math::fsum(snakehead::iter_list(__snk_comp_61_75));
@@ -500,6 +501,7 @@ void integers()
                                                                           99,
                                                                           std::int64_t{1000000000000},
                                                                           std::int64_t{999999999999}}) {
+        SNK_SAFEPOINT(69);
         // L69: [isqrt(n) for n in [0, 1, 3, 4, 15, 16, 17, 99, 10**12, 10**12 - 1]], isqrt(2**62), isqrt(9223372036854775807))
         snakehead::Int isqrt_1 = ::math::isqrt(__snk_v_n_69_10);
         SNK_CHECK(69);
@@ -653,6 +655,7 @@ void values()
     snakehead::Iterator<double>* generator_1 = snakehead::map_iter(::math::fabs,
                                                                    snakehead::iter_list(snakehead::list<double>{1.5, -2.5}));
     while (generator_1->next(__snk_elt_94_24)) {
+        SNK_SAFEPOINT(94);
         __snk_comp_94_24.append(__snk_elt_94_24);
     }
     SNK_CHECK(94);

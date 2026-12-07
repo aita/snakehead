@@ -22,11 +22,11 @@ g 40
 95 24 print("empty")
 97 25 acc = ""
 98 26 for part in ["a", "b", "c"]:
-99 27 acc += part
-101 28 acc *= 2
-102 29 tags = {"k": "x"}
-104 30 tags["k"] += "y"
-105 31 print(acc, tags)
-106 32 print(None, str(None), repr(None), f"<{None}>", str([1, 2]), repr(["a"]), str({"k": [1.5]}), repr((1, "b")))
-112 33 print("x".split(""))
-f 60 115 12 main
+100 27 acc += part
+102 28 acc *= 2
+103 29 tags = {"k": "x"}
+105 30 tags["k"] += "y"
+106 31 print(acc, tags)
+107 32 print(None, str(None), repr(None), f"<{None}>", str([1, 2]), repr(["a"]), str({"k": [1.5]}), repr((1, "b")))
+113 33 print("x".split(""))
+f 60 116 12 main

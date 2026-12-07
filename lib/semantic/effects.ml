@@ -30,6 +30,64 @@ let counts_func (f : func) =
 let counts_meth (m : meth) =
   m.mhost = None && ((not (Stdmods.is_std_module m.mcls.cmod)) || is_recursive_meth m)
 
+(* The loops that poll for an interrupt (SPEC.md 4.6, C8): every loop of a function or
+   method that counts its depth (its back edge is a safe point, as the entry of such a function
+   is), its comprehensions' included, by Hir statement id. Library code that counts nothing
+   polls nowhere. Such a loop may raise KeyboardInterrupt, whatever the kind of build: the
+   analyses do not depend on it (4.6); a shipping build only compiles the polls away. Filled
+   before the raise sets (mark_polling_loops); the lowering reads it (polls). *)
+let polling_loops : (int, unit) Hashtbl.t = Hashtbl.create 64
+
+let polls (s : stmt) = Hashtbl.mem polling_loops s.id
+
+(* The steps of a block of a strip-mined range loop (snakehead::poll_block_steps, interrupt.hpp):
+   a loop over a range polls once per block (lstmt.ml, lfor_range). A leaf range loop of
+   constant bounds with at most this many steps polls nowhere: its body runs no loop and calls
+   none of the program's functions, so its whole run is at most this many bodies of bounded
+   time. *)
+let short_range_steps = 4096L
+
+(* Whether a body runs no loop (a comprehension's included) and calls none of the program's
+   functions or methods, nor a function value (a built-in that calls back into the program, a
+   key=, runs code whose own loops poll; it is not counted). *)
+let leaf_body (b : stmt list) =
+  not (List.exists (exists_stmt (fun (s : stmt) ->
+      match s.s with
+      | While _ | ForRange _ | ForList _ | ForIter _ -> true
+      | _ -> List.exists (exists_expr (fun (x : expr) ->
+          match x.e with
+          | Call ((Func _ | Generic _ | Method _ | GenericMethod _ | Super _ | Ctor _), _, _) | CallValue _ -> true
+          | Comp _ -> true
+          | _ -> false)) (stmt_exprs s))) b)
+
+let short_range start stop step =
+  match (Types.const_value start, Types.const_value stop) with
+  | Some a, Some z ->
+    let span = if Int64.compare step 0L > 0 then Int64.sub z a else Int64.sub a z in
+    let k = Int64.abs step in
+    Int64.compare span 0L <= 0 || Int64.compare (Int64.div (Int64.add span (Int64.sub k 1L)) k) short_range_steps <= 0
+  | _ -> false
+
+let mark_polling_loops (body : stmt list) =
+  List.iter (iter_stmt (fun (s : stmt) ->
+      match s.s with
+      | ForRange (_, start, stop, step, b) when short_range start stop step && leaf_body b -> ()
+      | While _ | ForRange _ | ForList _ | ForIter _ -> Hashtbl.replace polling_loops s.id ()
+      | _ -> ())) body
+
+(* Whether the entry of a function or method is a safe point (4.6): one that counts its depth and
+   is on a cycle of calls (is_recursive_*: direct, through a function value, a method's dispatch
+   or the host's re-entry). Code that runs without end loops or recurses; a loop polls at its back
+   edge, so only a recursion needs its entry polled: a chain of calls without a cycle ends or
+   reaches a loop (where the interrupt arrives is a listed difference, 8.1 item 7). Such an entry
+   may raise KeyboardInterrupt beside RecursionError. *)
+let polls_at_entry_func (f : func) = counts_func f && is_recursive_func f
+let polls_at_entry_meth (m : meth) = counts_meth m && is_recursive_meth m
+
+(* The classes the claims and the effects report leave out (4.5): those of the depth count and
+   the safe points, RecursionError (4.3) and KeyboardInterrupt (4.6). *)
+let counted_raises = [ Exceptions.recursion_error; Exceptions.keyboard_interrupt ]
+
 (* The functions and methods on a cycle of script-to-script calls the compiler sees: the cycles
    above without those through the host. A host function that re-enters script code does call
    back into it (emit -> on_bounce -> update is a real cycle), but that edge is left out here:
@@ -473,6 +531,10 @@ let rec expr_raises (e : expr) =
 and block_raises body = List.fold_left (fun acc s -> union acc (stmt_raises s)) [] body
 
 and stmt_raises (s : stmt) =
+  let r = stmt_raises_ s in
+  if polls s then union r [ Exceptions.keyboard_interrupt ] else r
+
+and stmt_raises_ (s : stmt) =
   let own = List.fold_left (fun acc x -> union acc (expr_raises x)) (stmt_op_raises s) (stmt_exprs s) in
   match s.s with
   | Raise (Some { ty = TClass c; _ }, _) -> union own [ c ]
@@ -541,7 +603,8 @@ let rec expr_fails (e : expr) =
 and block_fails body = List.exists stmt_fails body
 
 and stmt_fails (s : stmt) =
-  List.exists expr_fails (stmt_exprs s)
+  polls s
+  || List.exists expr_fails (stmt_exprs s)
   ||
   match s.s with
   | ForList (_, x, b) when iterates_dict x -> block_fails b || may_write_dict b
@@ -707,9 +770,10 @@ let check_noalloc funcs meths =
 
 (* What a @noraise claim covers of a raise set: all of it but RecursionError, which every call of
    the program's code may raise (4.3, counts_func). Decision 4, option (a): the claim does
-   not cover it, as it does not cover the interrupt checks (4.6); one that leaves a @noraise
-   function is reported by the host that could not propagate it (4.8). *)
-let claimed_raises rs = List.filter (fun c -> c != Exceptions.recursion_error) rs
+   not cover it, as it does not cover the interrupt checks (4.6: nor their KeyboardInterrupt, 4.5
+   "judged on the shipping build's shape"); one that leaves a @noraise function is reported by
+   the host that could not propagate it (4.8). *)
+let claimed_raises rs = List.filter (fun c -> not (List.memq c counted_raises)) rs
 
 let class_names (cs : cls list) = String.concat ", " (List.map (fun (c : cls) -> c.cname) cs)
 
@@ -1084,6 +1148,9 @@ let raises_and_fails (p : program) =
   let readers = Callgraph.readers deps in
   let nroots = deps.roots in
   let shared_readers = List.filter (fun i -> snd reads.(i)) (List.init nroots Fun.id) in
+  Hashtbl.reset polling_loops;
+  List.iter (fun (f : func) -> if counts_func f then mark_polling_loops f.body) funcs;
+  List.iter (fun (me : meth) -> if counts_meth me then mark_polling_loops me.mbody) meths;
   let rec_ = Array.init nroots (fun i ->
       match deps.nodes.(i) with F f -> counts_func f | M me -> counts_meth me | V _ | S _ -> false) in
   (* the nodes the shared sets are made of: the generators, and the function values' *)
@@ -1126,12 +1193,14 @@ let raises_and_fails (p : program) =
       enter_mod f.fmod;
       let r = block_raises f.body and fl = block_fails f.body || rec_.(i) in
       let r = if rec_.(i) then union r [ Exceptions.recursion_error ] else r in
+      let r = if polls_at_entry_func f then union r [ Exceptions.keyboard_interrupt ] else r in
       let r = if f.generator <> None then pep479 r else r in
       if List.length r <> List.length f.raises || fl <> f.fails then (f.raises <- r; f.fails <- fl; changed i)
     | M me ->
       enter_mod me.mcls.cmod;
       let r = block_raises me.mbody and fl = block_fails me.mbody || rec_.(i) in
       let r = if rec_.(i) then union r [ Exceptions.recursion_error ] else r in
+      let r = if polls_at_entry_meth me then union r [ Exceptions.keyboard_interrupt ] else r in
       if List.length r <> List.length me.mraises || fl <> me.mfails then (me.mraises <- r; me.mfails <- fl; changed i)
     | V _ | S _ -> () in
   fn_raises := [];
@@ -1258,8 +1327,8 @@ let claims_and_rules (p : program) =
 
 (* The effects report (snakehead check --effects): one line per function and method, with what
    the two claims (SPEC.md 4.5) would find: "noraise" or what it may raise, "noalloc" or the first
-   site that allocates. It leaves RecursionError out, as @noraise does: every call of the
-   program's code may raise it (4.3, counts_func). *)
+   site that allocates. It leaves RecursionError and KeyboardInterrupt out, as @noraise does:
+   every call of the program's code may raise them (4.3, 4.6, counts_func). *)
 let report (m : module_) =
   let line name raises _fails unsafe =
     let raises = claimed_raises raises in

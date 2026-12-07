@@ -54,6 +54,10 @@ bool count::__snk_step(snakehead::Int& out)
         return snakehead::detail::already_running();
     case 0:
         for (i = 0; i < n; i++) {
+            if (!SNK_POLL()) {
+                state = -1;
+                return snakehead::raised_out(this);
+            }
             // L26: yield i
             out = i;
             state = 1;
@@ -116,6 +120,10 @@ bool doubled::body_1(snakehead::Int& out)
     switch (tstate_1) {
     case 0:
         while (generator_1->next(x)) {
+            if (!SNK_POLL()) {
+                tstate_1 = 0;
+                return false;
+            }
             // L31: yield x * 2
             out = x * 2;
             tstate_1 = 1;
@@ -235,6 +243,10 @@ bool all_corners::body_1(snakehead::Int& out)
     switch (tstate_1) {
     case 0:
         while (generator_1->next(c)) {
+            if (!SNK_POLL()) {
+                tstate_1 = 0;
+                return false;
+            }
             // L40: yield c + 1
             out = c + 1;
             tstate_1 = 1;
@@ -275,6 +287,10 @@ bool all_corners::__snk_step(snakehead::Int& out)
         while (sh_it_1 != sh_seq_1.end()) {
             sh = *sh_it_1;
             ++sh_it_1;
+            if (!SNK_POLL()) {
+                state = -1;
+                return snakehead::raised_out(this);
+            }
             // L39: for c in sh.corners():
             corners_1 = sh->corners();
             if (snakehead::raised()) {
@@ -616,6 +632,7 @@ void main()
         [&] {
             SNK_FRAME(void);
             while (doubled_1->__snk_next(v)) {
+                SNK_SAFEPOINT(47);
                 snakehead::print("doubled", v);
             }
             SNK_CHECK(47);
@@ -635,6 +652,7 @@ void main()
         [&] {
             SNK_FRAME(void);
             while (all_corners_1->__snk_next(c)) {
+                SNK_SAFEPOINT(51);
                 snakehead::print("all", c);
             }
             SNK_CHECK(51);
@@ -648,6 +666,7 @@ void main()
         [&] {
             SNK_FRAME(void);
             while (all_corners_2->__snk_next(c)) {
+                SNK_SAFEPOINT(53);
                 snakehead::print("first", c);
                 break;
             }

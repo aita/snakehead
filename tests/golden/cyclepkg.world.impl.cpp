@@ -56,6 +56,7 @@ snakehead::str World::names()
     // L19: return ", ".join(u.name for u in self.units)
     snakehead::list<snakehead::str> __snk_comp_19_24;
     for (::cyclepkg::units::Unit* __snk_v_u_19_24 : units) {
+        SNK_SAFEPOINT(19);
         __snk_comp_19_24.append(__snk_v_u_19_24->name);
     }
     return snakehead::str(", ").join(__snk_comp_19_24);

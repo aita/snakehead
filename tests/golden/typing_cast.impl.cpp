@@ -232,6 +232,7 @@ void main()
     SNK_CHECK(68);
     snakehead::list<snakehead::Any> values{tmp_1, tmp_2, tmp_3, tmp_4, snakehead::box(square_5)};
     for (snakehead::Any a : values) {
+        SNK_SAFEPOINT(69);
         snakehead::try_(
             [&] {
                 SNK_FRAME(void);

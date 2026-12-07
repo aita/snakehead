@@ -4,13 +4,13 @@ imports
 class _GeneratorContextManager: heap
   field gen: Generator[T, None, None]
   def __init__(gen: Generator[T, None, None]) -> None: noalloc; escapes gen
-  def __enter__() -> T: may raise RecursionError, ValueError, KeyError, TypeError, IndexError, RuntimeError, BaseException; may allocate
-  def __exit__(typ: type[BaseException] | None, value: BaseException | None, traceback: TracebackType | None) -> bool: may raise ValueError, RuntimeError, RecursionError, BaseException, KeyError, TypeError, IndexError; may allocate; escapes value, traceback
-  def _finish() -> bool: may raise RecursionError, ValueError, KeyError, TypeError, IndexError, RuntimeError, BaseException; may allocate
+  def __enter__() -> T: may raise RecursionError, ValueError, KeyError, TypeError, IndexError, RuntimeError, KeyboardInterrupt, BaseException; may allocate
+  def __exit__(typ: type[BaseException] | None, value: BaseException | None, traceback: TracebackType | None) -> bool: may raise ValueError, RuntimeError, RecursionError, KeyboardInterrupt, BaseException, KeyError, TypeError, IndexError; may allocate; escapes value, traceback
+  def _finish() -> bool: may raise RecursionError, ValueError, KeyError, TypeError, IndexError, RuntimeError, KeyboardInterrupt, BaseException; may allocate
 class _GeneratorContextManagerNone: heap
   field gen: Generator[None, None, None]
   def __init__(gen: Generator[None, None, None]) -> None: noalloc; escapes gen
-  def __enter__() -> None: may raise RecursionError, ValueError, KeyError, TypeError, IndexError, RuntimeError, BaseException; may allocate
-  def __exit__(typ: type[BaseException] | None, value: BaseException | None, traceback: TracebackType | None) -> bool: may raise ValueError, RuntimeError, BaseException, RecursionError, KeyError, TypeError, IndexError; may allocate; escapes value, traceback
-  def _finish() -> bool: may raise RecursionError, ValueError, KeyError, TypeError, IndexError, RuntimeError, BaseException; may allocate
-cpp-interface 35433a4a12a7fec39da853a3f84c1750
+  def __enter__() -> None: may raise RecursionError, ValueError, KeyError, TypeError, IndexError, RuntimeError, KeyboardInterrupt, BaseException; may allocate
+  def __exit__(typ: type[BaseException] | None, value: BaseException | None, traceback: TracebackType | None) -> bool: may raise ValueError, RuntimeError, BaseException, RecursionError, KeyError, TypeError, IndexError, KeyboardInterrupt; may allocate; escapes value, traceback
+  def _finish() -> bool: may raise RecursionError, ValueError, KeyError, TypeError, IndexError, RuntimeError, KeyboardInterrupt, BaseException; may allocate
+cpp-interface c39364a7b3c113b1da7bf31eab5728ff

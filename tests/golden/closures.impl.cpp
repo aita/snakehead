@@ -122,6 +122,7 @@ void Counter::bump_all(snakehead::list<snakehead::Int> xs)
     SNK_ENTER();
     snakehead::fn<void(snakehead::Int)> bump = bump_closure_79_8{this};
     for (snakehead::Int x : xs) {
+        SNK_SAFEPOINT(81);
         bump(x);
         SNK_CHECK(82);
     }
@@ -209,6 +210,7 @@ snakehead::list<snakehead::Int> apply_all(snakehead::list<snakehead::fn<snakehea
     SNK_ENTER();
     snakehead::list<snakehead::Int> out_;
     for (snakehead::fn<snakehead::Int(snakehead::Int)> f : fs) {
+        SNK_SAFEPOINT(22);
         // L23: out.append(f(x))
         snakehead::Int result_1 = f(x);
         SNK_CHECK(23);
@@ -266,7 +268,7 @@ snakehead::Int lambda_closure_38_11::operator()(snakehead::Int x)
 {
     static constexpr snakehead::Function fn_{"<lambda>", "closures.py", 38};
     SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
+    SNK_ENTER_POLL();
     // L38: g(f(x))
     snakehead::Int result_1 = f(x);
     SNK_CHECK(38);
@@ -299,6 +301,7 @@ snakehead::Int count_if(snakehead::list<Item*> items, snakehead::fn<bool(Item*)>
     SNK_ENTER();
     snakehead::Int n = 0;
     for (Item* it : items) {
+        SNK_SAFEPOINT(43);
         // L44: if test(it):
         //          n += 1
         bool result_1 = test(it);
@@ -328,7 +331,7 @@ snakehead::str text_closure_52_4::operator()(snakehead::Int i)
 {
     static constexpr snakehead::Function fn_{"text", "closures.py", 52};
     SNK_FRAME(snakehead::str);
-    SNK_ENTER();
+    SNK_ENTER_POLL();
     snakehead::fn<snakehead::str(snakehead::Int)> inner = inner_closure_53_8{sep, prefix};
     // L55: return inner(i * 10)
     snakehead::str result_1 = inner(i * 10);

@@ -77,6 +77,10 @@ bool echo::__snk_step(snakehead::Int& out)
         return snakehead::detail::already_running();
     case 0:
         while (true) {
+            if (!SNK_POLL()) {
+                state = -1;
+                return snakehead::raised_out(this);
+            }
             // L16: x = yield 1
             out = 1;
             state = 1;
@@ -581,6 +585,10 @@ bool stubborn::__snk_step(snakehead::Int& out)
     case 0:
         n = 0;
         while (n < 3) {
+            if (!SNK_POLL()) {
+                state = -1;
+                return snakehead::raised_out(this);
+            }
             // L85: try:
         case 1:;
             if (snakehead::region_step(this, tstate_1, hexc_1, [&] { return body_1(out); },

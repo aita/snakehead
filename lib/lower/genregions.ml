@@ -268,7 +268,7 @@ let lgen_for_closing fx sx (s : stmt) (v : var) (g : expr) (b : stmt list) =
   let lower_body fx' sx' =
     let lp = { break_flag = None; cont_flag = None } in
     let sx'' = { sx' with loop = Some lp; crossed = false } in
-    let body = loop_flags lp (lblock fx' sx'' b) in
+    let body = loop_flags lp (polled fx' sx'' s (lblock fx' sx'' b)) in
     C.s (C.While (C.Call (C.Arrow (C.Id gv, hidden_cpp "next"), [ C.Id v.cname_ ]), body))
     :: after_raising fx' sx' fn.raises
   in
@@ -307,7 +307,7 @@ let lfor_value fx sx (s : stmt) (v : var) (g : expr) (b : stmt list) =
     add_member fx k (C.MField (cty g.ty, gv, C.Eq (C.Id "nullptr")));
     let lower_body fx' sx' =
       let sx'' = { sx' with loop = Some lp; crossed = false } in
-      let body = loop_flags lp (lblock fx' sx'' b) in
+      let body = loop_flags lp (polled fx' sx'' s (lblock fx' sx'' b)) in
       [ C.s (C.While (C.Call (C.Arrow (C.Id gv, "next"), [ C.Id v.cname_ ]), body)); check_stmt fx' sx' ]
     in
     let resume = region_resume fx sx s k ~what:"for:" ?on_unwind:(if held then None else Some ("snakehead::close_generator(" ^ gv ^ ")")) lower_body in
@@ -323,11 +323,11 @@ let lfor_value fx sx (s : stmt) (v : var) (g : expr) (b : stmt list) =
     let comment = C.s (C.Comment (stmt_comment fx.src s.sloc)) in
     if held then begin
       let sx' = { sx with loop = Some lp; crossed = false } in
-      let w = C.s (C.While (C.Call (C.Arrow (C.Id gv, "next"), [ C.Id v.cname_ ]), loop_flags lp (lblock fx sx' b))) in
+      let w = C.s (C.While (C.Call (C.Arrow (C.Id gv, "next"), [ C.Id v.cname_ ]), loop_flags lp (polled fx sx' s (lblock fx sx' b)))) in
       comment :: mark (pre @ [ decl; w; check_stmt fx sx ])
     end else begin
       let inner = { in_lambda = true; crossed = false; loop = Some lp; guard_depth = sx.guard_depth + 1; in_tail = false } in
-      let w = C.s (C.While (C.Call (C.Arrow (C.Id gv, "next"), [ C.Id v.cname_ ]), loop_flags lp (lblock fx inner b))) in
+      let w = C.s (C.While (C.Call (C.Arrow (C.Id gv, "next"), [ C.Id v.cname_ ]), loop_flags lp (polled fx inner s (lblock fx inner b)))) in
       let has_return, _, _ = escapes b ~in_loop:true in
       let after =
         [ check_stmt fx sx ]

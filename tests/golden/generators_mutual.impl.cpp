@@ -172,6 +172,10 @@ bool walk_group::body_1(snakehead::str& out)
         while (it_it_1 != it_seq_1.end()) {
             it = *it_it_1;
             ++it_it_1;
+            if (!SNK_POLL()) {
+                tstate_1 = 0;
+                return false;
+            }
             // L34: for line in walk_item(it, depth + 1):
             walk_item_1 = snakehead::make<::generators_mutual::walk_item>(it, depth + 1);
         case 2:;
@@ -207,6 +211,10 @@ bool walk_group::body_2(snakehead::str& out)
     switch (tstate_2) {
     case 0:
         while (walk_item_1->__snk_next(line)) {
+            if (!SNK_POLL()) {
+                tstate_2 = 0;
+                return false;
+            }
             // L35: yield line
             out = line;
             tstate_2 = 1;
@@ -411,6 +419,10 @@ bool walk_item::__snk_step(snakehead::str& out)
         while (g_it_1 != g_seq_1.end()) {
             g = *g_it_1;
             ++g_it_1;
+            if (!SNK_POLL()) {
+                state = -1;
+                return snakehead::raised_out(this);
+            }
             // L43: yield from walk_group(g, depth + 1)
             inner_1 = snakehead::make<::generators_mutual::walk_group>(g, depth + 1);
         case 2:;
@@ -472,6 +484,7 @@ void main()
     snakehead::Int x;
     ::generators_mutual::ping* ping_1 = snakehead::make<::generators_mutual::ping>(3);
     while (ping_1->__snk_next(x)) {
+        SNK_SAFEPOINT(47);
         snakehead::print(x);
     }
     SNK_CHECK(47);
@@ -498,6 +511,7 @@ void main()
         [&] {
             SNK_FRAME(void);
             while (walk_group_1->__snk_next(line)) {
+                SNK_SAFEPOINT(51);
                 snakehead::print(line);
             }
             SNK_CHECK(51);
@@ -512,6 +526,7 @@ void main()
         [&] {
             SNK_FRAME(void);
             while (walk_group_2->__snk_next(line)) {
+                SNK_SAFEPOINT(53);
                 snakehead::print("first only:", line);
                 break;
             }

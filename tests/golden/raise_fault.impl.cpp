@@ -124,6 +124,7 @@ void main()
     snakehead::print(pick_1);
     for (snakehead::list<snakehead::Int> xs : snakehead::list<snakehead::list<snakehead::Int>>{snakehead::list<snakehead::Int>{4, 5},
                                                                                                snakehead::list<snakehead::Int>()}) {
+        SNK_SAFEPOINT(47);
         snakehead::try_(
             [&] {
                 SNK_FRAME(void);

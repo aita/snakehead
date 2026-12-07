@@ -57,38 +57,38 @@ l 553 556
 557 55 try:
 558 59 g1 = plain()
 562 60 for v in g1:
-564 61 print(v)
-566 60 for v in g1:
-567 62 try:
-570 63 g1.throw(ValueError("finished"))
-l 568 573
-575 65 print("finished | context", repr(x.__context__))
-l 574 577
-578 62 try:
-l 533 579
-580 49 try:
-581 66 pre = ValueError("unset")
-582 67 try:
-585 68 try:
-589 69 raise IndexError("i")
-l 586 591
-595 71 raise ValueError("pre")
-l 592 597
-598 68 try:
-l 583 599
-601 73 pre = made
-l 600 602
-603 67 try:
-604 74 show(plain(), pre)
-606 75 k = KeyError("again")
-607 76 g = in_except()
-609 77 print(next(g))
-612 78 try:
-615 79 g.throw(k)
-l 613 617
-619 81 print("KeyError", x, "| context", repr(x.__context__))
-l 618 621
-622 78 try:
-f 502 623 44 main
-626 84 main()
-f 627 633 1 <module>
+565 61 print(v)
+567 60 for v in g1:
+568 62 try:
+571 63 g1.throw(ValueError("finished"))
+l 569 574
+576 65 print("finished | context", repr(x.__context__))
+l 575 578
+579 62 try:
+l 533 580
+581 49 try:
+582 66 pre = ValueError("unset")
+583 67 try:
+586 68 try:
+590 69 raise IndexError("i")
+l 587 592
+596 71 raise ValueError("pre")
+l 593 598
+599 68 try:
+l 584 600
+602 73 pre = made
+l 601 603
+604 67 try:
+605 74 show(plain(), pre)
+607 75 k = KeyError("again")
+608 76 g = in_except()
+610 77 print(next(g))
+613 78 try:
+616 79 g.throw(k)
+l 614 618
+620 81 print("KeyError", x, "| context", repr(x.__context__))
+l 619 622
+623 78 try:
+f 502 624 44 main
+627 84 main()
+f 628 634 1 <module>

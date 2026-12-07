@@ -136,6 +136,10 @@ bool gen::__snk_step(snakehead::Int& out)
         return snakehead::detail::already_running();
     case 0:
         for (i = 0; i < 2; i++) {
+            if (!SNK_POLL()) {
+                state = -1;
+                return snakehead::raised_out(this);
+            }
             // L19: try:
         case 1:;
             if (snakehead::region_step(this, tstate_1, hexc_1, [&] { return body_1(out); },
@@ -313,6 +317,10 @@ bool gen_continue::__snk_step(snakehead::Int& out)
     case 0:
         for (i = 0; i < 2; i++) {
             continuing = false;
+            if (!SNK_POLL()) {
+                state = -1;
+                return snakehead::raised_out(this);
+            }
             // L32: try:
         case 1:;
             if (snakehead::region_step(this, tstate_1, hexc_1, [&] { return body_1(out); },
@@ -485,6 +493,10 @@ bool gen_with::__snk_step(snakehead::Int& out)
         return snakehead::detail::already_running();
     case 0:
         for (i = 0; i < 2; i++) {
+            if (!SNK_POLL()) {
+                state = -1;
+                return snakehead::raised_out(this);
+            }
             // L109: with Swallow():
             with_1 = snakehead::make<Swallow>();
             with_1->enter_();
@@ -665,6 +677,10 @@ bool gen_with_continue::__snk_step(snakehead::Int& out)
     case 0:
         for (i = 0; i < 2; i++) {
             continuing = false;
+            if (!SNK_POLL()) {
+                state = -1;
+                return snakehead::raised_out(this);
+            }
             // L122: with Swallow():
             with_1 = snakehead::make<Swallow>();
             with_1->enter_();
@@ -780,34 +796,38 @@ snakehead::Int plain()
     SNK_ENTER();
     snakehead::Int result = 0;
     bool returning = false;
-    for (std::int64_t i = 0; i < 2; i++) {
-        snakehead::try_(
-            [&] {
-                SNK_FRAME(void);
-                snakehead::try_(
-                    [&] {
-                        if (i < 5) {
-                            result = i;
-                            returning = true;
-                            return;
-                        }
-                    },
-                    snakehead::finally([&] {
-                        SNK_FRAME(void);
-                        ::jump_cancelled::fail();
-                        SNK_CHECK(51);
-                    }));
-                SNK_PASS
-                if (returning)
-                    return;
-            },
-            snakehead::quiet(snakehead::except<Stop>([&](Stop*) {
-                returning = false;
-                snakehead::print("plain caught", i);
-            })));
-        SNK_PASS
-        if (returning)
-            return result;
+    for (std::int64_t i = 0; i < 2; ) {
+        SNK_SAFEPOINT(45);
+        const std::int64_t i_end_1 = snakehead::range_block_end(i, 2, 1);
+        for (; i < i_end_1; i++) {
+            snakehead::try_(
+                [&] {
+                    SNK_FRAME(void);
+                    snakehead::try_(
+                        [&] {
+                            if (i < 5) {
+                                result = i;
+                                returning = true;
+                                return;
+                            }
+                        },
+                        snakehead::finally([&] {
+                            SNK_FRAME(void);
+                            ::jump_cancelled::fail();
+                            SNK_CHECK(51);
+                        }));
+                    SNK_PASS
+                    if (returning)
+                        return;
+                },
+                snakehead::quiet(snakehead::except<Stop>([&](Stop*) {
+                    returning = false;
+                    snakehead::print("plain caught", i);
+                })));
+            SNK_PASS
+            if (returning)
+                return result;
+        }
     }
     return 7;
 }
@@ -821,6 +841,7 @@ snakehead::Int loop_break()
     snakehead::Int n = 0;
     for (std::int64_t i = 0; i < 3; i++) {
         bool breaking = false;
+        SNK_SAFEPOINT(59);
         snakehead::try_(
             [&] {
                 SNK_FRAME(void);
@@ -861,32 +882,36 @@ snakehead::Int with_return()
     snakehead::stack<Swallow> swallow_obj;
     snakehead::Int result = 0;
     bool returning = false;
-    for (std::int64_t i = 0; i < 2; i++) {
-        if (snakehead::with_(snk_fn_, 84, swallow_obj.make(), [&](void) {
-            SNK_FRAME(void);
-            snakehead::try_(
-                [&] {
-                    if (i < 5) {
-                        result = i;
-                        returning = true;
-                        return;
-                    }
-                },
-                snakehead::finally([&] {
-                    SNK_FRAME(void);
-                    ::jump_cancelled::fail();
-                    SNK_CHECK(89);
-                }));
+    for (std::int64_t i = 0; i < 2; ) {
+        SNK_SAFEPOINT(83);
+        const std::int64_t i_end_1 = snakehead::range_block_end(i, 2, 1);
+        for (; i < i_end_1; i++) {
+            if (snakehead::with_(snk_fn_, 84, swallow_obj.make(), [&](void) {
+                SNK_FRAME(void);
+                snakehead::try_(
+                    [&] {
+                        if (i < 5) {
+                            result = i;
+                            returning = true;
+                            return;
+                        }
+                    },
+                    snakehead::finally([&] {
+                        SNK_FRAME(void);
+                        ::jump_cancelled::fail();
+                        SNK_CHECK(89);
+                    }));
+                SNK_PASS
+                if (returning)
+                    return;
+            })) {
+                returning = false;
+            }
             SNK_PASS
             if (returning)
-                return;
-        })) {
-            returning = false;
+                return result;
+            snakehead::print("after with", i);
         }
-        SNK_PASS
-        if (returning)
-            return result;
-        snakehead::print("after with", i);
     }
     return 9;
 }
@@ -901,6 +926,7 @@ snakehead::Int with_break()
     snakehead::Int n = 0;
     for (std::int64_t i = 0; i < 3; i++) {
         bool breaking = false;
+        SNK_SAFEPOINT(96);
         if (snakehead::with_(snk_fn_, 97, swallow_obj.make(), [&](void) {
             SNK_FRAME(void);
             snakehead::try_(
@@ -941,6 +967,7 @@ void main()
         [&] {
             SNK_FRAME(void);
             while (gen_1->__snk_next(g)) {
+                SNK_SAFEPOINT(132);
                 snakehead::print("gen", g);
             }
             SNK_CHECK(132);
@@ -954,6 +981,7 @@ void main()
         [&] {
             SNK_FRAME(void);
             while (gen_continue_1->__snk_next(g)) {
+                SNK_SAFEPOINT(134);
                 snakehead::print("gen_continue", g);
             }
             SNK_CHECK(134);
@@ -983,6 +1011,7 @@ void main()
         [&] {
             SNK_FRAME(void);
             while (gen_with_1->__snk_next(g)) {
+                SNK_SAFEPOINT(140);
                 snakehead::print("gen_with", g);
             }
             SNK_CHECK(140);
@@ -996,6 +1025,7 @@ void main()
         [&] {
             SNK_FRAME(void);
             while (gen_with_continue_1->__snk_next(g)) {
+                SNK_SAFEPOINT(142);
                 snakehead::print("gen_with_continue", g);
             }
             SNK_CHECK(142);

@@ -70,6 +70,7 @@ Node* Tree::deepest()
     Node* n;
     ::future_annotations::Node_walk* Node_walk_1 = snakehead::make<::future_annotations::Node_walk>(root);
     while (Node_walk_1->__snk_next(n)) {
+        SNK_SAFEPOINT(44);
         if (n->value > best->value) {
             best = n;
         }
@@ -106,6 +107,10 @@ bool Node_walk::__snk_step(Node*& out)
     case 0:
         todo = snakehead::list<Node*>{self};
         while (snakehead::len(todo) != 0) {
+            if (!SNK_POLL()) {
+                state = -1;
+                return snakehead::raised_out(this);
+            }
             n = todo.pop(0);
             if (snakehead::raised()) {
                 snakehead::tb_here(&fn_, 28);
@@ -200,6 +205,7 @@ Tree* build(snakehead::list<snakehead::Int> values)
     SNK_CHECK(51);
     Node* node = tree->root;
     for (snakehead::Int v : values) {
+        SNK_SAFEPOINT(53);
         // L54: node = node.add(v) if v % 2 == 0 else tree.root.add(v)
         Node* value_1;
         if (v % 2 == 0) {
@@ -227,6 +233,7 @@ snakehead::Int total(Tree* tree)
     Node* __snk_v_n_59_14;
     ::future_annotations::Node_walk* Node_walk_1 = snakehead::make<::future_annotations::Node_walk>(tree->root);
     while (Node_walk_1->__snk_next(__snk_v_n_59_14)) {
+        SNK_SAFEPOINT(59);
         __snk_comp_59_14.append(__snk_v_n_59_14->value);
     }
     SNK_CHECK(59);
@@ -238,9 +245,10 @@ snakehead::Int depth(Node* node)
 {
     static constexpr snakehead::Function fn_{"depth", "future_annotations.py", 62};
     SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
+    SNK_ENTER_POLL();
     snakehead::Int d = 1;
     for (Node* c : node->children) {
+        SNK_SAFEPOINT(64);
         // L65: d = max(d, 1 + depth(c))
         snakehead::Int depth_1 = ::future_annotations::depth(c);
         SNK_CHECK(65);
@@ -274,6 +282,7 @@ void main()
     Node* __snk_v_n_73_10;
     ::future_annotations::Node_walk* Node_walk_1 = snakehead::make<::future_annotations::Node_walk>(tree->root);
     while (Node_walk_1->__snk_next(__snk_v_n_73_10)) {
+        SNK_SAFEPOINT(73);
         __snk_comp_73_10.append(__snk_v_n_73_10->value);
     }
     SNK_CHECK(73);

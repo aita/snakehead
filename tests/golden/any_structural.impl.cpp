@@ -321,6 +321,7 @@ void main()
                                            snakehead::box(snakehead::str("text")),
                                            snakehead::box(snakehead::Int(4))};
     for (snakehead::Any t : things) {
+        SNK_SAFEPOINT(93);
         // L94: print(classify(t))
         snakehead::str classify_1 = ::any_structural::classify(t);
         SNK_CHECK(94);

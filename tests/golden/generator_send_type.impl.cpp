@@ -34,6 +34,10 @@ bool running_total::__snk_step(snakehead::Int& out)
     case 0:
         total = 0;
         while (true) {
+            if (!SNK_POLL()) {
+                state = -1;
+                return snakehead::raised_out(this);
+            }
             // L11: x = yield total
             out = total;
             state = 1;
@@ -109,6 +113,10 @@ bool adder::__snk_step(snakehead::Int& out)
     case 0:
         t = 0;
         while (true) {
+            if (!SNK_POLL()) {
+                state = -1;
+                return snakehead::raised_out(this);
+            }
             // L18: yield t
             out = t;
             state = 1;
@@ -181,6 +189,10 @@ bool maybe::__snk_step(snakehead::str& out)
         return snakehead::detail::already_running();
     case 0:
         while (true) {
+            if (!SNK_POLL()) {
+                state = -1;
+                return snakehead::raised_out(this);
+            }
             // L23: x = yield "ready"
             out = "ready";
             state = 1;
@@ -364,6 +376,7 @@ void main()
             SNK_FRAME(void);
             ::generator_send_type::running_total* running_total_1 = snakehead::make<::generator_send_type::running_total>();
             while (running_total_1->__snk_next(v)) {
+                SNK_SAFEPOINT(53);
                 snakehead::print("loop", v);
             }
             SNK_CHECK(53);
@@ -393,6 +406,7 @@ void main()
     snakehead::print(tmp_10);
     ::generator_send_type::plain* plain_1 = snakehead::make<::generator_send_type::plain>();
     while (plain_1->__snk_next(v)) {
+        SNK_SAFEPOINT(64);
         snakehead::print("value", v);
     }
     SNK_CHECK(64);

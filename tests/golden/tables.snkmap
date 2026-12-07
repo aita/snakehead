@@ -80,8 +80,8 @@ f 88 124 47 main
 138 22 SIZES: Final = (3, 4)
 139 23 SCALE = 2.5
 140 24 LOOKUP = {n: len(n) * 2 for n in NAMES}
-145 25 _hidden = [10]
-147 26 START = log("tables")
-f 128 151 1 <module>
-154 9 import registry
-173 47 def main() -> None:
+146 25 _hidden = [10]
+148 26 START = log("tables")
+f 128 152 1 <module>
+155 9 import registry
+174 47 def main() -> None:

@@ -66,21 +66,21 @@ file std_heapq_max.impl.cpp std_heapq_max.py
 36 14 print(h)
 37 15 out: list[int] = []
 38 16 while h:
-40 17 out.append(heapq.heappop_max(h))
-44 18 print(out)
-45 19 h = [7, 3, 5]
-46 20 heapq.heapify_max(h)
-49 21 print(heapq.heapreplace_max(h, 1), h, heapq.heappushpop_max(h, 9), h, heapq.heappushpop_max(h, 2), h)
-56 22 empty: list[int] = []
-58 23 print(heapq.heappushpop_max(empty, 4), empty)
-61 24 words = ["pear", "fig", "apple", "kiwi"]
-62 25 heapq.heapify_max(words)
-65 26 print(heapq.heappop_max(words), words)
-68 27 fs = [2.5, -1.0, 0.5, -0.0, 0.0]
-69 28 heapq.heapify_max(fs)
-72 29 print(fs, heapq.heappop_max(fs), fs)
-75 30 tasks: list[tuple[int, str]] = []
-76 31 for t in [(3, "write"), (1, "plan"), (3, "test"), (2, "eat")]:
-78 32 heapq.heappush_max(tasks, t)
-82 33 print([heapq.heappop_max(tasks) for _ in range(4)])
-f 24 90 8 main
+41 17 out.append(heapq.heappop_max(h))
+45 18 print(out)
+46 19 h = [7, 3, 5]
+47 20 heapq.heapify_max(h)
+50 21 print(heapq.heapreplace_max(h, 1), h, heapq.heappushpop_max(h, 9), h, heapq.heappushpop_max(h, 2), h)
+57 22 empty: list[int] = []
+59 23 print(heapq.heappushpop_max(empty, 4), empty)
+62 24 words = ["pear", "fig", "apple", "kiwi"]
+63 25 heapq.heapify_max(words)
+66 26 print(heapq.heappop_max(words), words)
+69 27 fs = [2.5, -1.0, 0.5, -0.0, 0.0]
+70 28 heapq.heapify_max(fs)
+73 29 print(fs, heapq.heappop_max(fs), fs)
+76 30 tasks: list[tuple[int, str]] = []
+77 31 for t in [(3, "write"), (1, "plan"), (3, "test"), (2, "eat")]:
+80 32 heapq.heappush_max(tasks, t)
+84 33 print([heapq.heappop_max(tasks) for _ in range(4)])
+f 24 97 8 main

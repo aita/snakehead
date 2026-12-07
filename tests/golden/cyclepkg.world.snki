@@ -6,6 +6,6 @@ class World: heap
   def __init__() -> None: may raise RecursionError; may allocate
   def add(u: Unit) -> None: may raise RecursionError; may allocate; escapes u
   def spawn(name: str) -> Unit: may raise RecursionError; may allocate; escapes name
-  def names() -> str: may raise RecursionError; may allocate
+  def names() -> str: may raise KeyboardInterrupt, RecursionError; may allocate
 def $init() -> None: may raise RecursionError; noalloc
 cpp-interface dcd391b99207a61c9b12cda3e0e9805a

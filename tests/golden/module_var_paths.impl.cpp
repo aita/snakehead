@@ -81,6 +81,7 @@ void __snk_top()
     }
     for (snakehead::Int ITEM_item_1 : snakehead::list<snakehead::Int>{1, 2, 3}) {
         ::module_var_paths::ITEM = ITEM_item_1;
+        SNK_SAFEPOINT(21);
         ::module_var_paths::__snk_set_ITEM = true;
     }
     snakehead::try_(

@@ -16,21 +16,21 @@ c 80 88 15 fragile
 c 92 119 15 fragile
 170 24 def main() -> None:
 176 25 for n in fragile():
-181 26 print(n)
-182 27 break
-l 178 185
-l 186 188
-189 25 for n in fragile():
-190 28 print("went on")
-191 29 try:
-194 30 for n in fragile():
-199 31 print(n)
-201 32 raise Stop()
-l 196 204
-l 205 207
-208 30 for n in fragile():
-l 192 209
-211 34 print("stop, not oops")
-l 210 212
-213 29 try:
-f 171 214 24 main
+182 26 print(n)
+183 27 break
+l 178 186
+l 187 189
+190 25 for n in fragile():
+191 28 print("went on")
+192 29 try:
+195 30 for n in fragile():
+201 31 print(n)
+203 32 raise Stop()
+l 197 206
+l 207 209
+210 30 for n in fragile():
+l 193 211
+213 34 print("stop, not oops")
+l 212 214
+215 29 try:
+f 171 216 24 main

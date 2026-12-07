@@ -134,6 +134,7 @@ snakehead::Int generator_case()
     snakehead::Int x;
     ::composed_names::Foo_gen* Foo_gen_1 = snakehead::make<::composed_names::Foo_gen>(snakehead::make<Foo>());
     while (Foo_gen_1->__snk_next(x)) {
+        SNK_SAFEPOINT(30);
         total += x;
     }
     SNK_CHECK(30);

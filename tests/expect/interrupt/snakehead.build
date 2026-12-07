@@ -1,0 +1,3 @@
+"""The interrupt check's program: a host module that requests interrupts (SPEC.md 4.6)."""
+sources("interrupter.cppm")
+stubgen_files("interrupter.snkstub")

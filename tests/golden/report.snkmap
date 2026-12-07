@@ -8,10 +8,10 @@ file totals.impl.cpp totals.py
 f 22 28 6 __init__
 31 10 def add_all(self, xs: list[int]) -> int:
 36 11 for x in xs:
-37 12 add(x)
-39 13 self.added += x
-42 14 return total()
-f 32 45 10 add_all
+38 12 add(x)
+40 13 self.added += x
+43 14 return total()
+f 32 46 10 add_all
 file report.cppm report.py
 0 13 main()
 file report.impl.cpp report.py

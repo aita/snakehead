@@ -1024,6 +1024,10 @@ template <class T> bool compress<T>::body_1(T& out)
     switch (tstate_1) {
     case 0:
         while (generator_1->next(d)) {
+            if (!SNK_POLL()) {
+                tstate_1 = 0;
+                return false;
+            }
             s = snakehead::next_or(flags, std::variant<bool,
                                    std::monostate>{std::in_place_index<1>});
             if (snakehead::raised()) {

@@ -78,7 +78,7 @@ template <class T> void GeneratorContextManager_<T>::init_(snakehead::Generator<
 template <class T> T GeneratorContextManager_<T>::enter_()
 {
     SNK_LIB_FRAME(T);
-    SNK_ENTER();
+    SNK_ENTER_POLL();
     T result = {};
     snakehead::try_(
         [&] {
@@ -104,7 +104,7 @@ template <class T> bool GeneratorContextManager_<T>::exit_(const snakehead::Desc
                                                            snakehead::Traceback* traceback)
 {
     SNK_LIB_FRAME(bool);
-    SNK_ENTER();
+    SNK_ENTER_POLL();
     bool result = false;
     bool returning = false;
     if (value == nullptr) {
@@ -177,7 +177,7 @@ template <class T> bool GeneratorContextManager_<T>::exit_(const snakehead::Desc
 template <class T> bool GeneratorContextManager_<T>::_finish()
 {
     SNK_LIB_FRAME(bool);
-    SNK_ENTER();
+    SNK_ENTER_POLL();
     bool result = false;
     bool returning = false;
     snakehead::try_(

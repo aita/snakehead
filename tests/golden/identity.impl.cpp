@@ -71,6 +71,7 @@ Node* root_of(Node* n)
     SNK_FRAME(Node*);
     SNK_ENTER();
     while (n->parent != nullptr) {
+        SNK_SAFEPOINT(21);
         n = snakehead::not_none(n->parent);
     }
     return n;
@@ -109,6 +110,7 @@ void main()
     // L37: print([n.name for n in seen if n is b])
     snakehead::list<snakehead::str> __snk_comp_37_10;
     for (Node* __snk_v_n_37_10 : seen) {
+        SNK_SAFEPOINT(37);
         if (snakehead::same_object(__snk_v_n_37_10, b)) {
             __snk_comp_37_10.append(__snk_v_n_37_10->name);
         }

@@ -51,9 +51,13 @@ snakehead::list<snakehead::Int> count(snakehead::str name, snakehead::Int n)
     SNK_ENTER();
     snakehead::print_with(" ", "; ", name, "starts");
     snakehead::list<snakehead::Int> out_;
-    for (std::int64_t i = 0; i < n; i++) {
-        snakehead::print_with(" ", i < n - 1 ? " " : "\n", i);
-        out_.append(snakehead::Int(i) * snakehead::Int(i));
+    for (std::int64_t i = 0; i < n; ) {
+        SNK_SAFEPOINT(18);
+        const std::int64_t i_end_1 = snakehead::range_block_end(i, n.value(), 1);
+        for (; i < i_end_1; i++) {
+            snakehead::print_with(" ", i < n - 1 ? " " : "\n", i);
+            out_.append(snakehead::Int(i) * snakehead::Int(i));
+        }
     }
     return out_;
 }
@@ -93,6 +97,7 @@ void main()
     snakehead::list<snakehead::Job<snakehead::list<snakehead::Int>>*> bs = __snk_comp_35_9;
     snakehead::list<snakehead::Job<snakehead::Int>*> __snk_comp_36_9;
     for (snakehead::Int __snk_v_n_36_9 : snakehead::list<snakehead::Int>{4, 7, 10}) {
+        SNK_SAFEPOINT(36);
         __snk_comp_36_9.append(snakehead::submit_job(+[](snakehead::Int a0) -> snakehead::Int { return ::jobs_ordered::check(a0); },
                                                      __snk_v_n_36_9));
     }
@@ -106,6 +111,7 @@ void main()
     //              print("odd", err.n)
     snakehead::Iterator<snakehead::Job<snakehead::Int>*>* generator_1 = snakehead::reversed_list(cs);
     while (generator_1->next(c)) {
+        SNK_SAFEPOINT(38);
         snakehead::try_(
             [&] {
                 SNK_FRAME(void);
@@ -121,6 +127,7 @@ void main()
     }
     SNK_CHECK(38);
     for (snakehead::Job<snakehead::list<snakehead::Int>>* b : bs) {
+        SNK_SAFEPOINT(43);
         // L44: print(sum(b.result()))
         snakehead::list<snakehead::Int> tmp_2 = b->result();
         SNK_CHECK(44);

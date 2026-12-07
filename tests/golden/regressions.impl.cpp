@@ -286,6 +286,10 @@ bool generator_with_check::__snk_step(snakehead::Int& out)
         return snakehead::detail::already_running();
     case 0:
         for (i = 0; i < n; i++) {
+            if (!SNK_POLL()) {
+                state = -1;
+                return snakehead::raised_out(this);
+            }
             // L89: if trace("check", i) >= 1:   # a temporary before a yield
             //          yield i
             trace_1 = ::regressions::trace("check", i);
@@ -444,12 +448,16 @@ void nested_same_counter()
     static constexpr snakehead::Function fn_{"nested_same_counter", "regressions.py", 64};
     SNK_FRAME(void);
     SNK_ENTER();
-    for (std::int64_t i_i_2 = 0; i_i_2 < 3; i_i_2++) {
-        snakehead::Int i = i_i_2;
-        for (std::int64_t i_i_1 = 0; i_i_1 < 2; i_i_1++) {
-            i = i_i_1;
+    for (std::int64_t i_i_2 = 0; i_i_2 < 3; ) {
+        SNK_SAFEPOINT(65);
+        const std::int64_t i_i_2_end_1 = snakehead::range_block_end(i_i_2, 3, 1);
+        for (; i_i_2 < i_i_2_end_1; i_i_2++) {
+            snakehead::Int i = i_i_2;
+            for (std::int64_t i_i_1 = 0; i_i_1 < 2; i_i_1++) {
+                i = i_i_1;
+            }
+            snakehead::print("i", i);
         }
-        snakehead::print("i", i);
     }
 }
 
@@ -505,8 +513,12 @@ snakehead::Int range_bounds()
     SNK_CHECK(82);
     std::int64_t k_start_1 = trace_1.value();
     snakehead::Int k_stop_1 = trace_2;
-    for (std::int64_t k = k_start_1; k < k_stop_1; k++) {
-        s += k;
+    for (std::int64_t k = k_start_1; k < k_stop_1; ) {
+        SNK_SAFEPOINT(82);
+        const std::int64_t k_end_1 = snakehead::range_block_end(k, k_stop_1.value(), 1);
+        for (; k < k_end_1; k++) {
+            s += k;
+        }
     }
     return s;
 }
@@ -657,6 +669,7 @@ void main()
     snakehead::Int g;
     ::regressions::generator_with_check* generator_with_check_1 = snakehead::make<::regressions::generator_with_check>(3);
     while (generator_with_check_1->__snk_next(g)) {
+        SNK_SAFEPOINT(159);
         snakehead::print("yield", g);
     }
     SNK_CHECK(159);
@@ -795,6 +808,7 @@ void checked_once()
     snakehead::Int apply_int_6 = ::regressions::apply_int(lambda_closure_190_27{}, 1);
     SNK_CHECK(190);
     for (auto [k, v] : snakehead::dict<snakehead::Int, snakehead::Int>{{apply_int_6, 2}}.items()) {
+        SNK_SAFEPOINT(190);
         total += k + v;
     }
     // L192: for n in Bag(apply_int(lambda v: v * 10, 1)).items():
@@ -806,6 +820,7 @@ void checked_once()
     snakehead::list<snakehead::Int> items_1 = bag_1->items();
     SNK_CHECK(192);
     for (snakehead::Int n : items_1) {
+        SNK_SAFEPOINT(192);
         total += n;
     }
     snakehead::Int a = 1;

@@ -107,6 +107,7 @@ template <class S> S largest(snakehead::list<S> shapes)
     SNK_ENTER();
     S best = shapes[0];
     for (S s : shapes) {
+        SNK_SAFEPOINT(36);
         // L37: if s.area() > best.area():
         //          best = s
         double area_1 = s->area();
@@ -142,6 +143,7 @@ template <class N> snakehead::Int total(snakehead::list<N> xs)
     SNK_ENTER();
     snakehead::Int t = 0;
     for (N x : xs) {
+        SNK_SAFEPOINT(48);
         t += x;
     }
     return t;
@@ -173,9 +175,11 @@ template <class T> snakehead::list<T> pad(snakehead::list<T> xs, T fill, snakehe
     SNK_ENTER();
     snakehead::list<T> out_;
     for (T x : xs) {
+        SNK_SAFEPOINT(63);
         out_.append(x);
     }
     while (snakehead::len(out_) < n) {
+        SNK_SAFEPOINT(65);
         out_.append(fill);
     }
     return out_;
@@ -250,7 +254,7 @@ template <class T> T lambda_closure_87_33<T>::operator()(T v)
 {
     static constexpr snakehead::Function fn_{"<lambda>", "generic_features.py", 87};
     SNK_FRAME(T);
-    SNK_ENTER();
+    SNK_ENTER_POLL();
     // L87: f(v)
     T result_1 = f(v);
     SNK_CHECK(87);
@@ -271,13 +275,18 @@ template <class T> snakehead::list<T> map_with(snakehead::list<T> xs, snakehead:
     SNK_ENTER();
     snakehead::list<T> out_;
     for (T x : xs) {
+        SNK_SAFEPOINT(86);
         snakehead::fn<T(T)> step = lambda_closure_87_33<T>{f};
         T y = x;
-        for (std::int64_t _ = 0; _ < times; _++) {
-            // L90: y = step(y)
-            T result_1 = step(y);
-            SNK_CHECK(90);
-            y = result_1;
+        for (std::int64_t _ = 0; _ < times; ) {
+            SNK_SAFEPOINT(89);
+            const std::int64_t __end_1 = snakehead::range_block_end(_, times.value(), 1);
+            for (; _ < __end_1; _++) {
+                // L90: y = step(y)
+                T result_1 = step(y);
+                SNK_CHECK(90);
+                y = result_1;
+            }
         }
         out_.append(y);
     }

@@ -82,6 +82,10 @@ bool evens::__snk_step(snakehead::Int& out)
     case 0:
         k = 0;
         while (k < n) {
+            if (!SNK_POLL()) {
+                state = -1;
+                return snakehead::raised_out(this);
+            }
             if (k % 2 == 0) {
                 // L68: yield k * 10
                 out = k * 10;
@@ -165,11 +169,16 @@ Node* chain(snakehead::Int n)
     Node* head = snakehead::init(snakehead::make<Node>(), 0);
     SNK_CHECK(36);
     Node* cur = head;
-    for (std::int64_t i = 1; i < n; i++) {
-        Node* nxt = snakehead::init(snakehead::make<Node>(), snakehead::Int(i) * snakehead::Int(i));
-        SNK_CHECK(39);
-        cur->next = nxt;
-        cur = nxt;
+    for (std::int64_t i = 1; i < n; ) {
+        SNK_SAFEPOINT(38);
+        const std::int64_t i_end_1 = snakehead::range_block_end(i, n.value(), 1);
+        for (; i < i_end_1; i++) {
+            Node* nxt = snakehead::init(snakehead::make<Node>(),
+                                        snakehead::Int(i) * snakehead::Int(i));
+            SNK_CHECK(39);
+            cur->next = nxt;
+            cur = nxt;
+        }
     }
     return head;
 }
@@ -182,6 +191,7 @@ snakehead::Int length(Node* node)
     SNK_ENTER();
     snakehead::Int k = 0;
     while (node != nullptr) {
+        SNK_SAFEPOINT(47);
         k += 1;
         node = node->next;
     }
@@ -197,6 +207,7 @@ std::pair<snakehead::Int, snakehead::Int> minmax(snakehead::list<snakehead::Int>
     snakehead::Int lo = xs[0];
     snakehead::Int hi = xs[0];
     for (snakehead::Int x : xs) {
+        SNK_SAFEPOINT(56);
         if (x < lo) {
             lo = x;
         }
@@ -240,12 +251,14 @@ void main()
     SNK_CHECK(79);
     snakehead::print("minmax", lo, hi);
     for (snakehead::Int x : snakehead::list<snakehead::Int>{-7, -1, 0, 1, 7}) {
+        SNK_SAFEPOINT(81);
         snakehead::print(snakehead::floordiv(x, snakehead::Int(2)), x % 3,
                          snakehead::floordiv(-x, snakehead::Int(3)), x % -4);
     }
     snakehead::Int v;
     ::mixed::evens* evens_1 = snakehead::make<::mixed::evens>(7);
     while (evens_1->__snk_next(v)) {
+        SNK_SAFEPOINT(83);
         snakehead::print("even", v);
     }
     SNK_CHECK(83);
@@ -258,6 +271,7 @@ void main()
     snakehead::print(first < 1.0, second < 1.0, first != second);
     snakehead::list<Item*> items;
     for (std::int64_t i = 0; i < LIMIT; i++) {
+        SNK_SAFEPOINT(92);
         if (snakehead::Int(i) % 4 == 1) {
             continue;
         }
@@ -269,6 +283,7 @@ void main()
     }
     double s = 0.0;
     for (Item* it : items) {
+        SNK_SAFEPOINT(99);
         s += it->weight;
     }
     snakehead::print("items", snakehead::len(items), s, items[-1]->str_());

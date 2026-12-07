@@ -87,6 +87,7 @@ void Child::hook()
     snakehead::dict<snakehead::str, snakehead::Any> tmp_1 = snakehead::reflect::vars(this);
     SNK_CHECK(30);
     for (auto [k, v] : tmp_1.items()) {
+        SNK_SAFEPOINT(30);
         names.append(k);
     }
     snakehead::print("in hook", names);
@@ -312,6 +313,7 @@ snakehead::list<snakehead::str> names(std::variant<Base*, Point*, Root*> o)
         snakehead::dict<snakehead::str, snakehead::Any> tmp_1 = snakehead::reflect::vars(*std::get_if<0>(&o));
         SNK_CHECK(88);
         for (std::pair<snakehead::str, snakehead::Any> __snk_item88_12 : tmp_1.items()) {
+            SNK_SAFEPOINT(88);
             // L88: for k, v in vars(o).items():
             auto values_1 = __snk_item88_12;
             k = values_1.first;
@@ -324,6 +326,7 @@ snakehead::list<snakehead::str> names(std::variant<Base*, Point*, Root*> o)
         snakehead::dict<snakehead::str, snakehead::Any> tmp_2 = snakehead::reflect::vars(*std::get_if<1>(&o));
         SNK_CHECK(91);
         for (std::pair<snakehead::str, snakehead::Any> __snk_item91_12 : tmp_2.items()) {
+            SNK_SAFEPOINT(91);
             // L91: for k, v in vars(o).items():
             auto values_2 = __snk_item91_12;
             k = values_2.first;
@@ -336,6 +339,7 @@ snakehead::list<snakehead::str> names(std::variant<Base*, Point*, Root*> o)
         snakehead::dict<snakehead::str, snakehead::Any> tmp_3 = snakehead::reflect::vars(*std::get_if<2>(&o));
         SNK_CHECK(94);
         for (std::pair<snakehead::str, snakehead::Any> __snk_item94_12 : tmp_3.items()) {
+            SNK_SAFEPOINT(94);
             // L94: for k, v in vars(o).items():
             auto values_3 = __snk_item94_12;
             k = values_3.first;

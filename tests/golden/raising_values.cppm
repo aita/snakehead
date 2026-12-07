@@ -73,6 +73,7 @@ template <class T> T first_of(snakehead::list<T> xs, snakehead::fn<bool(T)> test
     SNK_FRAME(T);
     SNK_ENTER();
     for (T x : xs) {
+        SNK_SAFEPOINT(48);
         // L49: if test(x):
         //          return x
         bool result_1 = test(x);

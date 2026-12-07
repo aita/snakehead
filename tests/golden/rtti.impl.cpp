@@ -283,6 +283,7 @@ void structural()
     snakehead::list<Unit*> units{snakehead::init(snakehead::make<Unit>(), "u"),
                                  snakehead::init(snakehead::make<Tank>(), "t", 9)};
     for (Unit* u : units) {
+        SNK_SAFEPOINT(79);
         snakehead::print(u->str_(), snakehead::type_attr_name(snakehead::type_of(u)),
                          u->eq_(snakehead::init(tank_obj.make(), "t", 9)), true, Unit::LIMIT,
                          snakehead::is<Tank>(u) ? snakehead::attr_as<Tank,
@@ -402,6 +403,7 @@ void main()
     SNK_CHECK(136);
     snakehead::list<Shape*> shapes{circle_1, square_1, cube_1, shape_1};
     for (Shape* s : shapes) {
+        SNK_SAFEPOINT(137);
         // L138: print(describe(s), "|", exact(s), "|", either(s))
         snakehead::str describe_1 = ::rtti::describe(s);
         SNK_CHECK(138);

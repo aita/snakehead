@@ -63,35 +63,35 @@ f 190 267 47 show
 353 79 if isinstance(first, int):
 355 80 print(first + 1)
 359 81 for a in e.args:
-360 82 if isinstance(a, str):
-362 83 print("str arg", a)
-367 84 try:
-371 85 raise Two(3, "y")
-l 368 374
-378 87 print(type(caught).__name__, caught, repr(caught))
-396 88 if isinstance(caught, Two):
-397 89 print(caught.b, len(caught.args))
-l 375 400
-401 84 try:
-402 90 try:
-404 91 {"a": 1}["missing"]
-l 403 405
-407 93 print(k, repr(k), len(k.args))
-l 406 409
-410 90 try:
-411 94 try:
-413 95 [1][5]
-l 412 414
-416 97 print(i, repr(i))
-l 415 417
-418 94 try:
-419 98 zero = len(e.args) - 2
-420 99 try:
-422 100 print(1 // zero)
-l 421 423
-425 102 print(z, repr(z))
-l 424 426
-427 99 try:
-f 271 428 54 main
-431 105 main()
-f 432 438 1 <module>
+361 82 if isinstance(a, str):
+363 83 print("str arg", a)
+368 84 try:
+372 85 raise Two(3, "y")
+l 369 375
+379 87 print(type(caught).__name__, caught, repr(caught))
+397 88 if isinstance(caught, Two):
+398 89 print(caught.b, len(caught.args))
+l 376 401
+402 84 try:
+403 90 try:
+405 91 {"a": 1}["missing"]
+l 404 406
+408 93 print(k, repr(k), len(k.args))
+l 407 410
+411 90 try:
+412 94 try:
+414 95 [1][5]
+l 413 415
+417 97 print(i, repr(i))
+l 416 418
+419 94 try:
+420 98 zero = len(e.args) - 2
+421 99 try:
+423 100 print(1 // zero)
+l 422 424
+426 102 print(z, repr(z))
+l 425 427
+428 99 try:
+f 271 429 54 main
+432 105 main()
+f 433 439 1 <module>

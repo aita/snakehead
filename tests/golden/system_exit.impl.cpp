@@ -86,6 +86,7 @@ void main()
     std::variant<snakehead::Int, snakehead::str, std::monostate> code;
     for (std::variant<snakehead::Int, snakehead::str, std::monostate> code_item_1 : codes) {
         code = code_item_1;
+        SNK_SAFEPOINT(27);
         snakehead::try_(
             [&] {
                 SNK_FRAME(void);

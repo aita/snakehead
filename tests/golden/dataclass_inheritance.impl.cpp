@@ -507,6 +507,7 @@ void main()
     Labeled* lab = snakehead::init(snakehead::make<Labeled>(), "lab", 0, "L");
     SNK_CHECK(101);
     for (Shape* x : snakehead::list<Shape*>{s, p, q, t, lab}) {
+        SNK_SAFEPOINT(102);
         ::dataclass_inheritance::show(x);
         SNK_CHECK(103);
     }

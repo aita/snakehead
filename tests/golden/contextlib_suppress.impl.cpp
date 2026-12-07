@@ -168,6 +168,10 @@ bool lookups::__snk_step(snakehead::Int& out)
         return snakehead::detail::already_running();
     case 0:
         for (i = 0; i < 4; i++) {
+            if (!SNK_POLL()) {
+                state = -1;
+                return snakehead::raised_out(this);
+            }
             // L50: with suppress(IndexError):
             with_1 = snakehead::init(snakehead::make<::contextlib::suppress>(),
                                      snakehead::tuple_of<const snakehead::Descriptor*>{&snakehead::IndexError::descriptor});
@@ -361,6 +365,7 @@ void main()
         [&] {
             SNK_FRAME(void);
             while (lookups_1->__snk_next(__snk_elt_87_15)) {
+                SNK_SAFEPOINT(87);
                 __snk_comp_87_15.append(__snk_elt_87_15);
             }
             SNK_CHECK(87);

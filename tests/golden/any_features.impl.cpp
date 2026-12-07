@@ -341,6 +341,7 @@ void main()
     snakehead::Any v;
     ::any_features::values* values_1 = snakehead::make<::any_features::values>();
     while (values_1->__snk_next(v)) {
+        SNK_SAFEPOINT(112);
         note(v);
         SNK_CHECK(113);
     }
@@ -376,6 +377,7 @@ void main()
     SNK_CHECK(124);
     snakehead::print(kind_of_3, kind_of_4);
     for (snakehead::Int i : snakehead::list<snakehead::Int>{1, -1, 0}) {
+        SNK_SAFEPOINT(125);
         // L126: print(kind_of(maybe(i)))
         std::variant<snakehead::Int, snakehead::str, std::monostate> maybe_1 = ::any_features::maybe(i);
         SNK_CHECK(126);
@@ -391,6 +393,7 @@ void main()
     snakehead::Any x;
     for (snakehead::Any x_item_1 : flags) {
         x = x_item_1;
+        SNK_SAFEPOINT(131);
         if (snakehead::any_is_bool(x)) {
             bools += 1;
         } else if (snakehead::any_is_int(x)) {
@@ -420,6 +423,7 @@ void main()
                                           snakehead::box(true), snakehead::box(snakehead::Int(5))};
     snakehead::list<snakehead::Int> __snk_comp_149_12;
     for (snakehead::Any __snk_v_x_149_12 : mixed) {
+        SNK_SAFEPOINT(149);
         if (snakehead::any_is_int(__snk_v_x_149_12) && !snakehead::any_is_bool(__snk_v_x_149_12)) {
             // L149: [x * 2 for x in mixed if isinstance(x, int) and not isinstance(x, bool)]
             snakehead::Int tmp_8 = snakehead::unbox_int(__snk_v_x_149_12);
@@ -435,6 +439,7 @@ void main()
     snakehead::list<snakehead::Any> again;
     for (snakehead::Any x_item_2 : mixed) {
         x = x_item_2;
+        SNK_SAFEPOINT(152);
         if (snakehead::any_is_int(x)) {
             again.append(x);
         }
@@ -442,6 +447,7 @@ void main()
     // L155: print([kind_of(x) for x in again])
     snakehead::list<snakehead::str> __snk_comp_155_10;
     for (snakehead::Any __snk_v_x_155_10 : again) {
+        SNK_SAFEPOINT(155);
         // L155: [kind_of(x) for x in again])
         snakehead::str kind_of_9 = ::any_features::kind_of(__snk_v_x_155_10);
         SNK_CHECK(155);

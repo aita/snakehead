@@ -266,6 +266,10 @@ bool load_all::__snk_step(snakehead::Awaitable*& out)
         while (n_it_1 != n_seq_1.end()) {
             n = *n_it_1;
             ++n_it_1;
+            if (!SNK_POLL()) {
+                state = -1;
+                return snakehead::raised_out(this);
+            }
             // L57: text = await fetch(n)
             fetch_1 = snakehead::host_call_allocating(mockcore::fetch, n.view());
             if (snakehead::raised()) {
@@ -451,6 +455,10 @@ bool Counter_tick::__snk_step(snakehead::Awaitable*& out)
         return snakehead::detail::already_running();
     case 0:
         for (_ = 0; _ < n; _++) {
+            if (!SNK_POLL()) {
+                state = -1;
+                return snakehead::raised_out(this);
+            }
             // L44: woke = await sleep(1)
             sleep_1 = snakehead::host_call_allocating(mockcore::sleep, 1);
             if (snakehead::raised()) {
@@ -1271,6 +1279,10 @@ bool sleeper::body_1(snakehead::Awaitable*& out)
     switch (tstate_1) {
     case 0:
         while (true) {
+            if (!SNK_POLL()) {
+                tstate_1 = 0;
+                return false;
+            }
             // L123: await sleep(1)
             sleep_1 = snakehead::host_call_allocating(mockcore::sleep, 1);
             if (snakehead::raised()) {
@@ -2309,6 +2321,10 @@ bool scorer::__snk_step(snakehead::Awaitable*& out)
             snakehead::print("scorer loaded one", frame_4);
         }
         while (true) {
+            if (!SNK_POLL()) {
+                state = -1;
+                return snakehead::raised_out(this);
+            }
             // L197: await sleep(1) < 12:
             sleep_2 = snakehead::host_call_allocating(mockcore::sleep, 1);
             if (snakehead::raised()) {

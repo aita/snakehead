@@ -64,6 +64,10 @@ bool guarded::body_1(snakehead::Int& out)
     switch (tstate_1) {
     case 0:
         while (guarded_1->__snk_next(c)) {
+            if (!SNK_POLL()) {
+                tstate_1 = 0;
+                return false;
+            }
             // L73: yield c * 10
             out = c * 10;
             tstate_1 = 1;
@@ -183,6 +187,7 @@ snakehead::Int take_all(snakehead::list<::inventory::Stock*> stocks, snakehead::
     SNK_ENTER();
     snakehead::Int failures = 0;
     for (::inventory::Stock* s : stocks) {
+        SNK_SAFEPOINT(36);
         snakehead::try_(
             [&] {
                 SNK_FRAME(void);
@@ -228,6 +233,7 @@ void main()
     SNK_CHECK(48);
     snakehead::list<::geometry::shapes::Shape*> shapes{square_1, circle_1, square_2};
     for (::geometry::shapes::Shape* s : shapes) {
+        SNK_SAFEPOINT(49);
         // L50: print(s.describe())
         snakehead::str describe_1 = s->describe();
         SNK_CHECK(50);
@@ -251,6 +257,7 @@ void main()
     snakehead::Int __snk_v_c_53_11;
     ::inventory::counts* counts_1 = snakehead::make<::inventory::counts>(stocks);
     while (counts_1->__snk_next(__snk_v_c_53_11)) {
+        SNK_SAFEPOINT(53);
         __snk_comp_53_11.append(__snk_v_c_53_11);
     }
     SNK_CHECK(53);
@@ -290,6 +297,7 @@ void main()
         [&] {
             SNK_FRAME(void);
             while (guarded_1->__snk_next(c)) {
+                SNK_SAFEPOINT(58);
                 snakehead::print("first", c);
                 break;
             }
@@ -306,6 +314,7 @@ void main()
         [&] {
             SNK_FRAME(void);
             while (guarded_2->__snk_next(__snk_v_c_61_11)) {
+                SNK_SAFEPOINT(61);
                 __snk_comp_61_11.append(__snk_v_c_61_11);
             }
             SNK_CHECK(61);
@@ -321,6 +330,7 @@ void main()
         [&] {
             SNK_FRAME(void);
             while (guarded_3->__snk_next(c)) {
+                SNK_SAFEPOINT(63);
                 snakehead::print("wrapped", c);
                 break;
             }

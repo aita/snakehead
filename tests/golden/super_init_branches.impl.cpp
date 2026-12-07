@@ -452,29 +452,34 @@ void churn(snakehead::Int count)
     snakehead::Int bad = 0;
     snakehead::list<Checked*> kept;
     Checked* p;
-    for (std::int64_t i = 0; i < count; i++) {
-        snakehead::try_(
-            [&] {
-                SNK_FRAME(void);
-                p = snakehead::init(snakehead::make<Picky>(), i);
-                SNK_CHECK(144);
-                if (snakehead::Int(i) % 5 == 0) {
-                    p = snakehead::init(snakehead::make<Lazy>(), i);
-                    SNK_CHECK(146);
-                }
-                made += 1;
-                if (snakehead::Int(i) % 997 == 0) {
-                    kept.append(p);
-                }
-            },
-            snakehead::except<Bad>([&](Bad* e) {
-                bad += e->code % 7;
-            }));
-        SNK_PASS
+    for (std::int64_t i = 0; i < count; ) {
+        SNK_SAFEPOINT(142);
+        const std::int64_t i_end_1 = snakehead::range_block_end(i, count.value(), 1);
+        for (; i < i_end_1; i++) {
+            snakehead::try_(
+                [&] {
+                    SNK_FRAME(void);
+                    p = snakehead::init(snakehead::make<Picky>(), i);
+                    SNK_CHECK(144);
+                    if (snakehead::Int(i) % 5 == 0) {
+                        p = snakehead::init(snakehead::make<Lazy>(), i);
+                        SNK_CHECK(146);
+                    }
+                    made += 1;
+                    if (snakehead::Int(i) % 997 == 0) {
+                        kept.append(p);
+                    }
+                },
+                snakehead::except<Bad>([&](Bad* e) {
+                    bad += e->code % 7;
+                }));
+            SNK_PASS
+        }
     }
     snakehead::Int t = 0;
     for (Checked* p_item_1 : kept) {
         p = p_item_1;
+        SNK_SAFEPOINT(153);
         if (snakehead::is<Lazy>(p)) {
             t += snakehead::len(static_cast<Lazy*>(p)->mine);
         } else {

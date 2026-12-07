@@ -18,14 +18,14 @@ f 115 124 22 enum_case
 132 28 Foo_gen = 5
 133 29 total = Foo_gen
 135 30 for x in Foo().gen():
-137 31 total += x
-139 30 for x in Foo().gen():
-140 32 return total
-f 128 141 27 generator_case
-144 35 def main() -> None:
-150 36 print(enum_case())
-154 37 print(generator_case())
-f 145 157 35 main
-160 12 def __str__(self) -> str:
-165 13 return "suit " + self.name.lower()
-f 161 166 12 Suit_str_
+138 31 total += x
+140 30 for x in Foo().gen():
+141 32 return total
+f 128 142 27 generator_case
+145 35 def main() -> None:
+151 36 print(enum_case())
+155 37 print(generator_case())
+f 146 158 35 main
+161 12 def __str__(self) -> str:
+166 13 return "suit " + self.name.lower()
+f 162 167 12 Suit_str_

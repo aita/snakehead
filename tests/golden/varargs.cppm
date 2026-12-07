@@ -171,6 +171,7 @@ template <class T> T biggest(T first, snakehead::tuple_of<T> more)
     SNK_ENTER();
     T best = first;
     for (T m : more) {
+        SNK_SAFEPOINT(88);
         if (m > best) {
             best = m;
         }

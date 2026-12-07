@@ -290,6 +290,10 @@ bool summer::__snk_step(snakehead::Int& out)
             snakehead::print("small");
         }
         while (true) {
+            if (!SNK_POLL()) {
+                state = -1;
+                return snakehead::raised_out(this);
+            }
             // L65: yield 10) != 0:
             out = 10;
             state = 10;
@@ -327,6 +331,10 @@ bool summer::__snk_step(snakehead::Int& out)
             return snakehead::raised_out(this);
         }
         for (v = 0; v < sent_11; v++) {
+            if (!SNK_POLL()) {
+                state = -1;
+                return snakehead::raised_out(this);
+            }
             snakehead::print("v", v);
         }
         // L70: yield 12)

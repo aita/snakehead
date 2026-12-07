@@ -30,4 +30,4 @@ f 31 41 11 __eq__
 90 31 log.clear()
 92 32 tags.remove(Tag("B", log))
 97 33 print([t.name for t in tags], log)
-f 58 102 18 main
+f 58 103 18 main

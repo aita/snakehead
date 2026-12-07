@@ -83,11 +83,16 @@ snakehead::list<snakehead::str> Player::lines()
     SNK_FRAME(snakehead::list<snakehead::str>);
     SNK_ENTER();
     snakehead::list<snakehead::str> __snk_comp_62_12;
-    for (std::int64_t __snk_v_i_62_12 = 0; __snk_v_i_62_12 < 2; __snk_v_i_62_12++) {
-        // L62: [super().describe() + str(i) for i in range(2)]
-        snakehead::str describe_1 = Entity::describe();
-        SNK_CHECK(62);
-        __snk_comp_62_12.append(describe_1 + snakehead::to_str(snakehead::Int(__snk_v_i_62_12)));
+    for (std::int64_t __snk_v_i_62_12 = 0; __snk_v_i_62_12 < 2; ) {
+        SNK_SAFEPOINT(62);
+        const std::int64_t __snk_v_i_62_12_end_1 = snakehead::range_block_end(__snk_v_i_62_12, 2,
+                                                                              1);
+        for (; __snk_v_i_62_12 < __snk_v_i_62_12_end_1; __snk_v_i_62_12++) {
+            // L62: [super().describe() + str(i) for i in range(2)]
+            snakehead::str describe_1 = Entity::describe();
+            SNK_CHECK(62);
+            __snk_comp_62_12.append(describe_1 + snakehead::to_str(snakehead::Int(__snk_v_i_62_12)));
+        }
     }
     snakehead::list<snakehead::str> a = __snk_comp_62_12;
     // L63: b = sorted(p for p in super().parts())
@@ -99,7 +104,9 @@ snakehead::list<snakehead::str> Player::lines()
     snakehead::Iterator<snakehead::str>* generator_1 = parts_1;
     snakehead::try_(
         [&] {
+            SNK_FRAME(void);
             while (generator_1->next(__snk_v_p_63_18)) {
+                SNK_SAFEPOINT(63);
                 __snk_comp_63_18.append(__snk_v_p_63_18);
             }
         },
@@ -406,6 +413,7 @@ void main()
         [&] {
             SNK_FRAME(void);
             while (Mover_parts_1->__snk_next(part)) {
+                SNK_SAFEPOINT(75);
                 snakehead::print(part);
             }
             SNK_CHECK(75);

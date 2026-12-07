@@ -295,6 +295,7 @@ void main()
     snakehead::list<Point> points{Point{2, 1}, Point{1, 5}, Point{2, 0}};
     snakehead::Int total = 0;
     for (const Point& __snk_item50_8 : points) {
+        SNK_SAFEPOINT(50);
         auto [a, b] = as_tuple_(__snk_item50_8);
         total += a * b;
     }

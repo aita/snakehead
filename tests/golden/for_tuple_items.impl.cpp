@@ -60,6 +60,7 @@ snakehead::Int total(snakehead::Int a, snakehead::Int b, snakehead::Int c)
     SNK_ENTER();
     snakehead::Int t = 0;
     for (snakehead::Int x : snakehead::list<snakehead::Int>{a, b, c}) {
+        SNK_SAFEPOINT(16);
         t += x;
     }
     return t;
@@ -76,6 +77,7 @@ void main()
     SNK_CHECK(22);
     snakehead::print(total_1);
     for (snakehead::str s : snakehead::list<snakehead::str>{"a", "b"}) {
+        SNK_SAFEPOINT(23);
         snakehead::print(s);
     }
     R* r = snakehead::init(snakehead::make<R>(), 1);
@@ -85,11 +87,13 @@ void main()
     S* s_1 = snakehead::init(snakehead::make<S>(), 2);
     SNK_CHECK(26);
     for (R* o : snakehead::list<R*>{r, s_1, nullptr}) {
+        SNK_SAFEPOINT(26);
         snakehead::print(o == nullptr);
     }
     for (std::variant<snakehead::Int,
          std::monostate> i : snakehead::list<std::variant<snakehead::Int,
          std::monostate>>{std::variant<snakehead::Int, std::monostate>{std::in_place_index<0>, 1}, std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>}, std::variant<snakehead::Int, std::monostate>{std::in_place_index<0>, 3}}) {
+        SNK_SAFEPOINT(28);
         snakehead::print(union_text_(i));
     }
     // L30: for x in (r, S(5)):
@@ -97,13 +101,16 @@ void main()
     S* s_2 = snakehead::init(snakehead::make<S>(), 5);
     SNK_CHECK(30);
     for (R* x : snakehead::list<R*>{r, s_2}) {
+        SNK_SAFEPOINT(30);
         snakehead::print(x->n);
     }
     for (double f : snakehead::list<double>{1.5, 2.5}) {
+        SNK_SAFEPOINT(32);
         snakehead::print(f);
     }
     snakehead::Int n = 0;
     for (snakehead::Int _ : snakehead::list<snakehead::Int>{n, n + 1}) {
+        SNK_SAFEPOINT(35);
         n += 1;
     }
     snakehead::print(n);

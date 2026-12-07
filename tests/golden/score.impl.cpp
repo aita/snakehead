@@ -48,6 +48,10 @@ bool ticker::__snk_step(snakehead::Int& out)
         return snakehead::detail::already_running();
     case 0:
         for (_ = 0; _ < n; _++) {
+            if (!SNK_POLL()) {
+                state = -1;
+                return snakehead::raised_out(this);
+            }
             ::score::TICKS += 1;
             // L25: yield TICKS
             out = ::score::TICKS;

@@ -13,6 +13,7 @@ module;
 #include <chrono>
 #include <cmath>
 #include <csetjmp>
+#include <csignal>
 #include <condition_variable>
 #include <cstdint>
 #include <cstdio>
@@ -65,6 +66,7 @@ module snakehead;
 #include "../src/bytes.cpp"
 #include "../src/core.cpp"
 #include "../src/errors.cpp"
+#include "../src/interrupt.cpp"
 #include "../src/math.cpp"
 #include "../src/ffi.cpp"
 #include "../src/jobs.cpp"

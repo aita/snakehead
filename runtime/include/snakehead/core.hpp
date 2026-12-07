@@ -60,9 +60,10 @@
 // The runtime's core is split by concern: errors.hpp (faults, the recovery stack, the guards),
 // int.hpp (snakehead::Int and its arithmetic) and generators.hpp (generators and coroutines).
 // Everything stays in namespace snakehead, and including core.hpp gives all of it. The order
-// matters: errors.hpp first, int.hpp after it (it faults), exceptions.hpp after the objects, and
+// matters: errors.hpp first (interrupt.hpp, the safe points, right after it), int.hpp after it (it faults), exceptions.hpp after the objects, and
 // generators.hpp last (it raises the exception classes).
 #include "snakehead/errors.hpp"
+#include "snakehead/interrupt.hpp"
 #include "snakehead/int.hpp"
 
 SNAKEHEAD_EXPORT namespace snakehead {

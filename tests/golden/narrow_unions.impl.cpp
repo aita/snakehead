@@ -229,6 +229,7 @@ void main()
                                                                          snakehead::Int,
                                                                          std::monostate>{std::in_place_index<2>}};
     for (std::variant<A*, snakehead::Int, std::monostate> v : vs) {
+        SNK_SAFEPOINT(62);
         snakehead::try_(
             [&] {
                 SNK_FRAME(void);
@@ -277,6 +278,7 @@ void main()
                                                             std::variant<Base*,
                                                             snakehead::Int>{std::in_place_index<1>, 5}};
     for (std::variant<Base*, snakehead::Int> w : ws) {
+        SNK_SAFEPOINT(75);
         snakehead::try_(
             [&] {
                 SNK_FRAME(void);

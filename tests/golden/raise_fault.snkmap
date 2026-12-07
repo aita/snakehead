@@ -41,15 +41,15 @@ f 91 100 37 pick
 113 45 print(kind(3), kind(0), kind(-2))
 121 46 print(pick({"a": 1, "b": 2}, "b"))
 125 47 for xs in [[4, 5], []]:
-127 48 try:
-131 49 print(first(xs))
-l 128 134
-136 51 print("empty")
-l 135 137
-139 53 print("checked", len(xs))
-l 138 140
-141 48 try:
-f 104 143 43 main
-146 6 import math
-f 147 153 1 <module>
-170 43 def main() -> None:
+128 48 try:
+132 49 print(first(xs))
+l 129 135
+137 51 print("empty")
+l 136 138
+140 53 print("checked", len(xs))
+l 139 141
+142 48 try:
+f 104 144 43 main
+147 6 import math
+f 148 154 1 <module>
+171 43 def main() -> None:

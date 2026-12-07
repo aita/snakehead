@@ -32,6 +32,7 @@ snakehead::Int count_items(snakehead::list<snakehead::Int> tools)
     SNK_ENTER();
     snakehead::Int total = 0;
     for (snakehead::Int t : tools) {
+        SNK_SAFEPOINT(16);
         total += t;
     }
     return total + snakehead::len(tools);
@@ -165,6 +166,7 @@ void main()
     }
     snakehead::list<snakehead::str> __snk_comp_59_45;
     for (snakehead::str __snk_v_measures_59_45 : snakehead::str("ab").chars()) {
+        SNK_SAFEPOINT(59);
         __snk_comp_59_45.append(__snk_v_measures_59_45);
     }
     snakehead::print(__snk_comp_59_10, __snk_comp_59_45);

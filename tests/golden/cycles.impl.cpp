@@ -38,7 +38,7 @@ snakehead::Int Deep::visit(snakehead::Int depth)
 {
     static constexpr snakehead::Function fn_{"visit", "cycles.py", 15};
     SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
+    SNK_ENTER_POLL();
     // L16: return walk(self, depth)
     snakehead::Int walk_1 = ::walker::walk(this, depth);
     SNK_CHECK(16);
@@ -100,7 +100,7 @@ snakehead::Int Counter::down(snakehead::Int n)
 {
     static constexpr snakehead::Function fn_{"down", "cycles.py", 46};
     SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
+    SNK_ENTER_POLL();
     calls += 1;
     if (n == 0) {
         return 0;
@@ -128,7 +128,7 @@ void Chain::init_(snakehead::Int n)
 {
     static constexpr snakehead::Function fn_{"__init__", "cycles.py", 54};
     SNK_FRAME(void);
-    SNK_ENTER();
+    SNK_ENTER_POLL();
     this->n = n;
     next = nullptr;
     if (n > 0) {
@@ -144,7 +144,7 @@ snakehead::Int Chain::length()
 {
     static constexpr snakehead::Function fn_{"length", "cycles.py", 60};
     SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
+    SNK_ENTER_POLL();
     Chain* nxt = next;
     // L62: return 1 if nxt is None else 1 + nxt.length()
     snakehead::Int value_1;
@@ -176,7 +176,7 @@ snakehead::Int ping(snakehead::Int n)
 {
     static constexpr snakehead::Function fn_{"ping", "cycles.py", 24};
     SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
+    SNK_ENTER_POLL();
     if (n == 1) {
         // L26: raise Other()
         SNK_RAISE(snakehead::make<Other>(), 26);
@@ -195,7 +195,7 @@ snakehead::Int pong(snakehead::Int n)
 {
     static constexpr snakehead::Function fn_{"pong", "cycles.py", 32};
     SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
+    SNK_ENTER_POLL();
     if (n == 7) {
         // L34: raise Bad()
         SNK_RAISE(snakehead::make<::walker::Bad>(), 34);
@@ -252,6 +252,7 @@ void main()
     SNK_CHECK(67);
     snakehead::print(caller_1);
     for (snakehead::Int n : snakehead::list<snakehead::Int>{1, 8, -1}) {
+        SNK_SAFEPOINT(68);
         snakehead::try_(
             [&] {
                 SNK_FRAME(void);

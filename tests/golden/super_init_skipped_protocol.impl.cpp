@@ -232,6 +232,7 @@ void main()
     Labelled* labelled_of_3 = snakehead::make<Labelled_of<Later*>>(later_2);
     snakehead::list<Labelled*> held{labelled_of_1, labelled_of_2, labelled_of_3};
     for (Labelled* h : held) {
+        SNK_SAFEPOINT(83);
         // L84: print(both(h), keep(h).name, show(h))
         snakehead::str both_1 = ::super_init_skipped_protocol::both<Labelled*>(h);
         SNK_CHECK(84);

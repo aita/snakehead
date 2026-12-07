@@ -268,6 +268,10 @@ bool counter::__snk_step(snakehead::Int& out)
     case 0:
         resume = 0;
         while (resume < n) {
+            if (!SNK_POLL()) {
+                state = -1;
+                return snakehead::raised_out(this);
+            }
             // L44: yield resume * 10
             out = resume * 10;
             state = 1;
@@ -354,6 +358,7 @@ void main()
     snakehead::Int __snk_elt_58_15;
     ::written_names::counter* counter_1 = snakehead::make<::written_names::counter>(3);
     while (counter_1->__snk_next(__snk_elt_58_15)) {
+        SNK_SAFEPOINT(58);
         __snk_comp_58_15.append(__snk_elt_58_15);
     }
     SNK_CHECK(58);

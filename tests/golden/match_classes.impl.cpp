@@ -287,6 +287,7 @@ void main()
                                    snakehead::init(snakehead::make<Rect>(), "wide", 200.0, 1.0),
                                    snakehead::init(snakehead::make<Shape>(), "blob")};
     for (Shape* s : shapes) {
+        SNK_SAFEPOINT(92);
         // L93: print(s.name, area(s))
         snakehead::str tmp_1 = s->name;
         double area_1 = ::match_classes::area(s);
@@ -315,6 +316,7 @@ void main()
                                            tmp_10, tmp_11, tmp_12,
                                            snakehead::box(snakehead::init(snakehead::make<Shape>(), "x"))};
     for (snakehead::Any v : values) {
+        SNK_SAFEPOINT(95);
         // L96: print(describe(v))
         snakehead::str describe_1 = ::match_classes::describe(v);
         SNK_CHECK(96);
@@ -323,6 +325,7 @@ void main()
     for (Pair* p : snakehead::list<Pair*>{snakehead::init(snakehead::make<Pair>(), 0, "a"),
                                           snakehead::init(snakehead::make<Pair>(), 9, "x"),
                                           snakehead::init(snakehead::make<Pair>(), 2, "x")}) {
+        SNK_SAFEPOINT(97);
         // L98: print(pair_text(p))
         snakehead::str pair_text_1 = ::match_classes::pair_text(p);
         SNK_CHECK(98);

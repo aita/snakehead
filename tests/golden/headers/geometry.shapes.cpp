@@ -103,6 +103,7 @@ double total_area(snakehead::list<Shape*> shapes)
     SNK_ENTER();
     double total = 0.0;
     for (Shape* s : shapes) {
+        SNK_SAFEPOINT(28);
         // L29: total += s.area()
         double area_1 = s->area();
         SNK_CHECK(29);
@@ -120,7 +121,9 @@ double spread(snakehead::list<Shape*> shapes)
     SNK_ENTER();
     double best = 0.0;
     for (Shape* a : shapes) {
+        SNK_SAFEPOINT(36);
         for (Shape* b : shapes) {
+            SNK_SAFEPOINT(37);
             // L38: best = max(best, dot(a.at, b.at))
             double dot_1 = ::geometry::vec::dot(a->at, b->at);
             SNK_CHECK(38);

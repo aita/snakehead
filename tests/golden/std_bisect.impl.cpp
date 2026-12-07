@@ -39,6 +39,7 @@ void main()
     SNK_ENTER();
     snakehead::list<snakehead::Int> xs{1, 2, 2, 2, 3, 5, 8};
     for (snakehead::Int x : snakehead::list<snakehead::Int>{0, 1, 2, 4, 8, 9}) {
+        SNK_SAFEPOINT(15);
         // L16: print(x, bisect_left(xs, x), bisect_right(xs, x), bisect.bisect(xs, x))
         snakehead::Int bisect_left_1 = ::bisect::bisect_left<snakehead::Int>(xs, x, 0,
                                                                              std::variant<snakehead::Int,
@@ -86,6 +87,7 @@ void main()
     snakehead::list<snakehead::str> __snk_comp_19_10;
     for (snakehead::Int __snk_v_s_19_10 : snakehead::list<snakehead::Int>{33, 99, 77, 70, 89, 90,
                                                                           100}) {
+        SNK_SAFEPOINT(19);
         // L19: [grade(s) for s in [33, 99, 77, 70, 89, 90, 100]])
         snakehead::str grade_1 = ::std_bisect::grade(__snk_v_s_19_10);
         SNK_CHECK(19);
@@ -94,6 +96,7 @@ void main()
     snakehead::print(__snk_comp_19_10);
     snakehead::list<snakehead::Int> ys;
     for (snakehead::Int v : snakehead::list<snakehead::Int>{5, 1, 4, 1, 5, 9, 2, 6}) {
+        SNK_SAFEPOINT(21);
         ::bisect::insort<snakehead::Int>(ys, v, 0, std::variant<snakehead::Int,
                                          std::monostate>{std::in_place_index<1>});
         SNK_CHECK(22);

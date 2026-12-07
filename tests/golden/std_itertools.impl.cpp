@@ -33,6 +33,10 @@ bool squares::__snk_step(snakehead::Int& out)
     case 0:
         n = 0;
         while (true) {
+            if (!SNK_POLL()) {
+                state = -1;
+                return snakehead::raised_out(this);
+            }
             // L11: yield n * n
             out = n * n;
             state = 1;
@@ -177,6 +181,7 @@ void main()
     // L19: [x for x in first])
     snakehead::Iterator<snakehead::Int>* generator_1 = first;
     while (generator_1->next(__snk_v_x_19_10)) {
+        SNK_SAFEPOINT(19);
         __snk_comp_19_10.append(__snk_v_x_19_10);
     }
     SNK_CHECK(19);
@@ -195,6 +200,7 @@ void main()
     // L21: [x for x in some])
     snakehead::Iterator<snakehead::Int>* generator_2 = some;
     while (generator_2->next(__snk_v_x_21_10)) {
+        SNK_SAFEPOINT(21);
         __snk_comp_21_10.append(__snk_v_x_21_10);
     }
     SNK_CHECK(21);
@@ -213,6 +219,7 @@ void main()
     // L23: [x for x in tail])
     snakehead::Iterator<snakehead::str>* generator_3 = tail;
     while (generator_3->next(__snk_v_x_23_10)) {
+        SNK_SAFEPOINT(23);
         __snk_comp_23_10.append(__snk_v_x_23_10);
     }
     SNK_CHECK(23);
@@ -234,6 +241,7 @@ void main()
                                                                                                          std::variant<snakehead::Int,
                                                                                                          std::monostate>{std::in_place_index<0>, 3});
     while (repeat_1->__snk_next(__snk_v_x_26_10)) {
+        SNK_SAFEPOINT(26);
         __snk_comp_26_10.append(__snk_v_x_26_10);
     }
     snakehead::onward_if_raised();
@@ -243,6 +251,7 @@ void main()
                                                                                                          std::variant<snakehead::Int,
                                                                                                          std::monostate>{std::in_place_index<0>, -2});
     while (repeat_2->__snk_next(__snk_v_x_26_49)) {
+        SNK_SAFEPOINT(26);
         __snk_comp_26_49.append(__snk_v_x_26_49);
     }
     snakehead::onward_if_raised();
@@ -257,6 +266,7 @@ void main()
         [&] {
             SNK_FRAME(void);
             while (chain_1->__snk_next(__snk_v_x_27_10)) {
+                SNK_SAFEPOINT(27);
                 __snk_comp_27_10.append(__snk_v_x_27_10);
             }
             SNK_CHECK(27);
@@ -277,6 +287,7 @@ void main()
         [&] {
             SNK_FRAME(void);
             while (accumulate_1->__snk_next(__snk_v_x_28_10)) {
+                SNK_SAFEPOINT(28);
                 __snk_comp_28_10.append(__snk_v_x_28_10);
             }
             SNK_CHECK(28);
@@ -295,6 +306,7 @@ void main()
         [&] {
             SNK_FRAME(void);
             while (accumulate_2->__snk_next(__snk_v_x_28_49)) {
+                SNK_SAFEPOINT(28);
                 __snk_comp_28_49.append(__snk_v_x_28_49);
             }
             SNK_CHECK(28);
@@ -315,6 +327,7 @@ void main()
         [&] {
             SNK_FRAME(void);
             while (accumulate_3->__snk_next(__snk_v_x_29_10)) {
+                SNK_SAFEPOINT(29);
                 __snk_comp_29_10.append(__snk_v_x_29_10);
             }
             SNK_CHECK(29);
@@ -333,6 +346,7 @@ void main()
         [&] {
             SNK_FRAME(void);
             while (accumulate_4->__snk_next(__snk_v_x_29_61)) {
+                SNK_SAFEPOINT(29);
                 __snk_comp_29_61.append(__snk_v_x_29_61);
             }
             SNK_CHECK(29);
@@ -358,6 +372,7 @@ void main()
         [&] {
             SNK_FRAME(void);
             while (accumulate_5->__snk_next(__snk_v_x_30_10)) {
+                SNK_SAFEPOINT(30);
                 __snk_comp_30_10.append(__snk_v_x_30_10);
             }
             SNK_CHECK(30);
@@ -375,6 +390,7 @@ void main()
         [&] {
             SNK_FRAME(void);
             while (pairwise_1->__snk_next(__snk_v_p_31_10)) {
+                SNK_SAFEPOINT(31);
                 __snk_comp_31_10.append(__snk_v_p_31_10);
             }
             SNK_CHECK(31);
@@ -390,6 +406,7 @@ void main()
         [&] {
             SNK_FRAME(void);
             while (pairwise_2->__snk_next(__snk_v_p_31_41)) {
+                SNK_SAFEPOINT(31);
                 __snk_comp_31_41.append(__snk_v_p_31_41);
             }
             SNK_CHECK(31);
@@ -410,7 +427,9 @@ void main()
     snakehead::Iterator<snakehead::tuple_of<snakehead::Int>>* generator_4 = batched_1;
     snakehead::try_(
         [&] {
+            SNK_FRAME(void);
             while (generator_4->next(__snk_v_b_32_10)) {
+                SNK_SAFEPOINT(32);
                 __snk_comp_32_10.append(__snk_v_b_32_10);
             }
         },
@@ -430,6 +449,7 @@ void main()
         [&] {
             SNK_FRAME(void);
             while (takewhile_1->__snk_next(__snk_v_x_33_10)) {
+                SNK_SAFEPOINT(33);
                 __snk_comp_33_10.append(__snk_v_x_33_10);
             }
             SNK_CHECK(33);
@@ -450,6 +470,7 @@ void main()
         [&] {
             SNK_FRAME(void);
             while (dropwhile_1->__snk_next(__snk_v_x_34_10)) {
+                SNK_SAFEPOINT(34);
                 __snk_comp_34_10.append(__snk_v_x_34_10);
             }
             SNK_CHECK(34);
@@ -473,6 +494,7 @@ void main()
         [&] {
             SNK_FRAME(void);
             while (filterfalse_1->__snk_next(__snk_v_x_35_10)) {
+                SNK_SAFEPOINT(35);
                 __snk_comp_35_10.append(__snk_v_x_35_10);
             }
             SNK_CHECK(35);
@@ -491,6 +513,7 @@ void main()
         [&] {
             SNK_FRAME(void);
             while (compress_1->__snk_next(__snk_v_x_36_10)) {
+                SNK_SAFEPOINT(36);
                 __snk_comp_36_10.append(__snk_v_x_36_10);
             }
             SNK_CHECK(36);
@@ -511,7 +534,9 @@ void main()
     snakehead::Iterator<snakehead::tuple_of<snakehead::Int>>* generator_5 = permutations_1;
     snakehead::try_(
         [&] {
+            SNK_FRAME(void);
             while (generator_5->next(__snk_v_p_37_10)) {
+                SNK_SAFEPOINT(37);
                 __snk_comp_37_10.append(__snk_v_p_37_10);
             }
         },
@@ -531,7 +556,9 @@ void main()
     snakehead::Iterator<snakehead::tuple_of<snakehead::str>>* generator_6 = permutations_2;
     snakehead::try_(
         [&] {
+            SNK_FRAME(void);
             while (generator_6->next(__snk_v_p_38_10)) {
+                SNK_SAFEPOINT(38);
                 __snk_comp_38_10.append(__snk_v_p_38_10);
             }
         },
@@ -550,7 +577,9 @@ void main()
     snakehead::Iterator<snakehead::tuple_of<snakehead::str>>* generator_7 = combinations_1;
     snakehead::try_(
         [&] {
+            SNK_FRAME(void);
             while (generator_7->next(__snk_v_p_39_10)) {
+                SNK_SAFEPOINT(39);
                 __snk_comp_39_10.append(__snk_v_p_39_10);
             }
         },
@@ -567,7 +596,9 @@ void main()
     snakehead::Iterator<snakehead::tuple_of<snakehead::Int>>* generator_8 = combinations_2;
     snakehead::try_(
         [&] {
+            SNK_FRAME(void);
             while (generator_8->next(__snk_v_p_39_58)) {
+                SNK_SAFEPOINT(39);
                 __snk_comp_39_58.append(__snk_v_p_39_58);
             }
         },
@@ -586,7 +617,9 @@ void main()
     snakehead::Iterator<snakehead::tuple_of<snakehead::str>>* generator_9 = combinations_with_replacement_1;
     snakehead::try_(
         [&] {
+            SNK_FRAME(void);
             while (generator_9->next(__snk_v_p_40_10)) {
+                SNK_SAFEPOINT(40);
                 __snk_comp_40_10.append(__snk_v_p_40_10);
             }
         },
@@ -605,7 +638,9 @@ void main()
     snakehead::Iterator<snakehead::tuple_of<snakehead::Int>>* generator_10 = product_1;
     snakehead::try_(
         [&] {
+            SNK_FRAME(void);
             while (generator_10->next(__snk_v_p_41_10)) {
+                SNK_SAFEPOINT(41);
                 __snk_comp_41_10.append(__snk_v_p_41_10);
             }
         },
@@ -624,7 +659,9 @@ void main()
     snakehead::Iterator<snakehead::tuple_of<snakehead::str>>* generator_11 = product_2;
     snakehead::try_(
         [&] {
+            SNK_FRAME(void);
             while (generator_11->next(__snk_v_p_42_10)) {
+                SNK_SAFEPOINT(42);
                 __snk_comp_42_10.append(__snk_v_p_42_10);
             }
         },
@@ -647,7 +684,9 @@ void main()
     snakehead::Iterator<snakehead::Int>* generator_12 = ts[1];
     snakehead::try_(
         [&] {
+            SNK_FRAME(void);
             while (generator_12->next(__snk_v_x_44_36)) {
+                SNK_SAFEPOINT(44);
                 __snk_comp_44_36.append(__snk_v_x_44_36);
             }
         },
@@ -663,7 +702,9 @@ void main()
     snakehead::Iterator<snakehead::Int>* generator_13 = ts[2];
     snakehead::try_(
         [&] {
+            SNK_FRAME(void);
             while (generator_13->next(__snk_v_x_44_69)) {
+                SNK_SAFEPOINT(44);
                 __snk_comp_44_69.append(__snk_v_x_44_69);
             }
         },
@@ -683,6 +724,7 @@ void main()
         [&] {
             SNK_FRAME(void);
             while (generator_14->next(__snk_item47_35_47_10)) {
+                SNK_SAFEPOINT(47);
                 auto [__snk_v_k_47_10, __snk_v_g_47_10] = __snk_item47_35_47_10;
                 // L47: [(k, [x for x in g]) for k, g in itertools.groupby("aabbbcaa")])
                 snakehead::list<snakehead::str> __snk_comp_47_15;
@@ -690,6 +732,7 @@ void main()
                 // L47: [x for x in g]) for k, g in itertools.groupby("aabbbcaa")])
                 snakehead::Iterator<snakehead::str>* generator_15 = __snk_v_g_47_10;
                 while (generator_15->next(__snk_v_x_47_15)) {
+                    SNK_SAFEPOINT(47);
                     __snk_comp_47_15.append(__snk_v_x_47_15);
                 }
                 SNK_CHECK(47);
@@ -720,6 +763,7 @@ void main()
         [&] {
             SNK_FRAME(void);
             while (generator_16->next(__snk_item48_35_48_10)) {
+                SNK_SAFEPOINT(48);
                 auto [__snk_v_k_48_10, __snk_v_g_48_10] = __snk_item48_35_48_10;
                 // L48: [(k, [x for x in g]) for k, g in itertools.groupby([1, 3, 2, 4, 5, 7, 9], key=lambda x: x % 2)])
                 snakehead::list<snakehead::Int> __snk_comp_48_15;
@@ -727,6 +771,7 @@ void main()
                 // L48: [x for x in g]) for k, g in itertools.groupby([1, 3, 2, 4, 5, 7, 9], key=lambda x: x % 2)])
                 snakehead::Iterator<snakehead::Int>* generator_17 = __snk_v_g_48_10;
                 while (generator_17->next(__snk_v_x_48_15)) {
+                    SNK_SAFEPOINT(48);
                     __snk_comp_48_15.append(__snk_v_x_48_15);
                 }
                 SNK_CHECK(48);
@@ -749,6 +794,7 @@ void main()
         [&] {
             SNK_FRAME(void);
             while (generator_18->next(__snk_item49_35_49_10)) {
+                SNK_SAFEPOINT(49);
                 auto [__snk_v_k_49_10, __snk_v_g_49_10] = __snk_item49_35_49_10;
                 // L49: [(k, [x for x in g]) for k, g in itertools.groupby([0.0, -0.0, 1.5, 1.5])])
                 snakehead::list<double> __snk_comp_49_15;
@@ -756,6 +802,7 @@ void main()
                 // L49: [x for x in g]) for k, g in itertools.groupby([0.0, -0.0, 1.5, 1.5])])
                 snakehead::Iterator<double>* generator_19 = __snk_v_g_49_10;
                 while (generator_19->next(__snk_v_x_49_15)) {
+                    SNK_SAFEPOINT(49);
                     __snk_comp_49_15.append(__snk_v_x_49_15);
                 }
                 SNK_CHECK(49);
@@ -776,7 +823,9 @@ void main()
                                                                                                                                                                                                                                nullptr);
     snakehead::try_(
         [&] {
+            SNK_FRAME(void);
             while (generator_20->next(__snk_item50_17_50_10)) {
+                SNK_SAFEPOINT(50);
                 auto [__snk_v_k_50_10, __snk_v___50_10] = __snk_item50_17_50_10;
                 __snk_comp_50_10.append(__snk_v_k_50_10);
             }
@@ -792,7 +841,9 @@ void main()
                                                                                                                                               nullptr);
     snakehead::try_(
         [&] {
+            SNK_FRAME(void);
             while (generator_21->next(__snk_item50_84_50_77)) {
+                SNK_SAFEPOINT(50);
                 auto [__snk_v_k_50_77, __snk_v___50_77] = __snk_item50_84_50_77;
                 __snk_comp_50_77.append(__snk_v_k_50_77);
             }
@@ -816,7 +867,9 @@ void main()
     snakehead::Iterator<snakehead::Int>* generator_22 = std::get<1>(g1);
     snakehead::try_(
         [&] {
+            SNK_FRAME(void);
             while (generator_22->next(__snk_v_x_54_17)) {
+                SNK_SAFEPOINT(54);
                 __snk_comp_54_17.append(__snk_v_x_54_17);
             }
         },
@@ -832,6 +885,7 @@ void main()
     // L54: [x for x in groups][0][0], [x for x in g2[1]])
     snakehead::Iterator<std::pair<snakehead::Int, snakehead::Iterator<snakehead::Int>*>>* generator_23 = groups;
     while (generator_23->next(__snk_v_x_54_57)) {
+        SNK_SAFEPOINT(54);
         __snk_comp_54_57.append(__snk_v_x_54_57);
     }
     SNK_CHECK(54);
@@ -842,7 +896,9 @@ void main()
     snakehead::Iterator<snakehead::Int>* generator_24 = std::get<1>(g2);
     snakehead::try_(
         [&] {
+            SNK_FRAME(void);
             while (generator_24->next(__snk_v_x_54_84)) {
+                SNK_SAFEPOINT(54);
                 __snk_comp_54_84.append(__snk_v_x_54_84);
             }
         },
@@ -870,7 +926,9 @@ void main()
     snakehead::Iterator<snakehead::str>* generator_25 = std::get<1>(ka);
     snakehead::try_(
         [&] {
+            SNK_FRAME(void);
             while (generator_25->next(__snk_v_x_60_17)) {
+                SNK_SAFEPOINT(60);
                 __snk_comp_60_17.append(__snk_v_x_60_17);
             }
         },
@@ -886,7 +944,9 @@ void main()
     snakehead::Iterator<snakehead::str>* generator_26 = std::get<1>(ka);
     snakehead::try_(
         [&] {
+            SNK_FRAME(void);
             while (generator_26->next(__snk_v_x_60_50)) {
+                SNK_SAFEPOINT(60);
                 __snk_comp_60_50.append(__snk_v_x_60_50);
             }
         },
@@ -900,7 +960,9 @@ void main()
     snakehead::Iterator<snakehead::str>* generator_27 = std::get<1>(kb);
     snakehead::try_(
         [&] {
+            SNK_FRAME(void);
             while (generator_27->next(__snk_v_x_60_70)) {
+                SNK_SAFEPOINT(60);
                 __snk_comp_60_70.append(__snk_v_x_60_70);
             }
         },
@@ -919,7 +981,9 @@ void main()
     snakehead::Iterator<snakehead::str>* generator_28 = std::get<1>(kb);
     snakehead::try_(
         [&] {
+            SNK_FRAME(void);
             while (generator_28->next(__snk_v_x_62_17)) {
+                SNK_SAFEPOINT(62);
                 __snk_comp_62_17.append(__snk_v_x_62_17);
             }
         },
@@ -933,7 +997,9 @@ void main()
     snakehead::Iterator<snakehead::str>* generator_29 = std::get<1>(kc);
     snakehead::try_(
         [&] {
+            SNK_FRAME(void);
             while (generator_29->next(__snk_v_x_62_37)) {
+                SNK_SAFEPOINT(62);
                 __snk_comp_62_37.append(__snk_v_x_62_37);
             }
         },
@@ -946,6 +1012,7 @@ void main()
     // L62: [k for k, _ in held])
     snakehead::Iterator<std::pair<snakehead::str, snakehead::Iterator<snakehead::str>*>>* generator_30 = held;
     while (generator_30->next(__snk_item62_64_62_57)) {
+        SNK_SAFEPOINT(62);
         auto [__snk_v_k_62_57, __snk_v___62_57] = __snk_item62_64_62_57;
         __snk_comp_62_57.append(__snk_v_k_62_57);
     }
@@ -963,6 +1030,7 @@ void main()
         [&] {
             SNK_FRAME(void);
             while (generator_31->next(__snk_item65_35_65_10)) {
+                SNK_SAFEPOINT(65);
                 auto [__snk_v_k_65_10, __snk_v_g_65_10] = __snk_item65_35_65_10;
                 // L65: [(k, [x for x in g]) for k, g in itertools.groupby([nan, 1.0, 1.0, -nan, nan * 0.0, 2.0])])
                 snakehead::list<double> __snk_comp_65_15;
@@ -970,6 +1038,7 @@ void main()
                 // L65: [x for x in g]) for k, g in itertools.groupby([nan, 1.0, 1.0, -nan, nan * 0.0, 2.0])])
                 snakehead::Iterator<double>* generator_32 = __snk_v_g_65_10;
                 while (generator_32->next(__snk_v_x_65_15)) {
+                    SNK_SAFEPOINT(65);
                     __snk_comp_65_15.append(__snk_v_x_65_15);
                 }
                 SNK_CHECK(65);
@@ -996,6 +1065,7 @@ void main()
         [&] {
             SNK_FRAME(void);
             while (generator_33->next(__snk_item66_35_66_10)) {
+                SNK_SAFEPOINT(66);
                 auto [__snk_v___66_10, __snk_v_g_66_10] = __snk_item66_35_66_10;
                 // L66: [len([x for x in g]) for _, g in itertools.groupby([0.5, 1.5, 2.5, 3.5], key=lambda x: x * nan)])
                 snakehead::list<double> __snk_comp_66_15;
@@ -1003,6 +1073,7 @@ void main()
                 // L66: [x for x in g]) for _, g in itertools.groupby([0.5, 1.5, 2.5, 3.5], key=lambda x: x * nan)])
                 snakehead::Iterator<double>* generator_34 = __snk_v_g_66_10;
                 while (generator_34->next(__snk_v_x_66_15)) {
+                    SNK_SAFEPOINT(66);
                     __snk_comp_66_15.append(__snk_v_x_66_15);
                 }
                 SNK_CHECK(66);
@@ -1028,7 +1099,9 @@ void main()
                                                                                                                       nullptr);
     snakehead::try_(
         [&] {
+            SNK_FRAME(void);
             while (generator_35->next(__snk_item67_17_67_10)) {
+                SNK_SAFEPOINT(67);
                 auto [__snk_v_k_67_10, __snk_v___67_10] = __snk_item67_17_67_10;
                 __snk_comp_67_10.append(__snk_v_k_67_10);
             }
@@ -1046,6 +1119,7 @@ void main()
                                                                                                                         std::variant<snakehead::Int,
                                                                                                                         std::monostate>{std::in_place_index<0>, 0});
     while (zip_longest_1->__snk_next(__snk_v_p_69_10)) {
+        SNK_SAFEPOINT(69);
         __snk_comp_69_10.append(__snk_v_p_69_10);
     }
     SNK_CHECK(69);
@@ -1056,6 +1130,7 @@ void main()
                                                                                                                         std::variant<snakehead::str,
                                                                                                                         std::monostate>{std::in_place_index<1>});
     while (zip_longest_2->__snk_next(__snk_v_p_69_75)) {
+        SNK_SAFEPOINT(69);
         __snk_comp_69_75.append(__snk_v_p_69_75);
     }
     SNK_CHECK(69);
@@ -1068,6 +1143,7 @@ void main()
                                                                                                                         std::variant<snakehead::Int,
                                                                                                                         std::monostate>{std::in_place_index<1>});
     while (zip_longest_3->__snk_next(__snk_v_p_70_10)) {
+        SNK_SAFEPOINT(70);
         __snk_comp_70_10.append(__snk_v_p_70_10);
     }
     SNK_CHECK(70);
@@ -1078,6 +1154,7 @@ void main()
                                                                                                                         std::variant<snakehead::Int,
                                                                                                                         std::monostate>{std::in_place_index<1>});
     while (zip_longest_4->__snk_next(__snk_v_p_70_57)) {
+        SNK_SAFEPOINT(70);
         __snk_comp_70_57.append(__snk_v_p_70_57);
     }
     SNK_CHECK(70);
@@ -1099,6 +1176,7 @@ void main()
                                                                                                                         std::variant<snakehead::Int,
                                                                                                                         std::monostate>{std::in_place_index<0>, -1});
     while (zip_longest_5->__snk_next(__snk_v_p_71_10)) {
+        SNK_SAFEPOINT(71);
         __snk_comp_71_10.append(__snk_v_p_71_10);
     }
     SNK_CHECK(71);
@@ -1121,8 +1199,13 @@ snakehead::list<snakehead::Int> range_list(snakehead::Int n)
     SNK_FRAME(snakehead::list<snakehead::Int>);
     SNK_ENTER();
     snakehead::list<snakehead::Int> __snk_comp_79_11;
-    for (std::int64_t __snk_v_i_79_11 = 0; __snk_v_i_79_11 < n; __snk_v_i_79_11++) {
-        __snk_comp_79_11.append(__snk_v_i_79_11);
+    for (std::int64_t __snk_v_i_79_11 = 0; __snk_v_i_79_11 < n; ) {
+        SNK_SAFEPOINT(79);
+        const std::int64_t __snk_v_i_79_11_end_1 = snakehead::range_block_end(__snk_v_i_79_11,
+                                                                              n.value(), 1);
+        for (; __snk_v_i_79_11 < __snk_v_i_79_11_end_1; __snk_v_i_79_11++) {
+            __snk_comp_79_11.append(__snk_v_i_79_11);
+        }
     }
     return __snk_comp_79_11;
 }

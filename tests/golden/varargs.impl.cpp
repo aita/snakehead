@@ -115,6 +115,10 @@ bool squares::__snk_step(snakehead::Int& out)
         while (n_it_1 != n_seq_1.end()) {
             n = *n_it_1;
             ++n_it_1;
+            if (!SNK_POLL()) {
+                state = -1;
+                return snakehead::raised_out(this);
+            }
             // L83: yield n * n
             out = n * n;
             state = 1;
@@ -190,6 +194,10 @@ bool Logger_numbers::__snk_step(snakehead::str& out)
         while (n_it_1 != n_seq_1.end()) {
             n = *n_it_1;
             ++n_it_1;
+            if (!SNK_POLL()) {
+                state = -1;
+                return snakehead::raised_out(this);
+            }
             // L78: yield f"{self.prefix}{n}"
             out = snakehead::format(self->prefix, n);
             state = 1;
@@ -268,6 +276,7 @@ void Logger::log(snakehead::tuple_of<Part*> parts, snakehead::Int level)
     snakehead::tuple_of<snakehead::str> tmp_2 = tags;
     snakehead::list<snakehead::str> __snk_comp_74_45;
     for (Part* __snk_v_p_74_45 : parts) {
+        SNK_SAFEPOINT(74);
         __snk_comp_74_45.append(__snk_v_p_74_45->text);
     }
     snakehead::print(tmp_1, tmp_2, level, __snk_comp_74_45);
@@ -290,6 +299,7 @@ snakehead::Int total(snakehead::tuple_of<snakehead::Int> xs)
     SNK_ENTER();
     snakehead::Int t = 0;
     for (snakehead::Int x : xs) {
+        SNK_SAFEPOINT(13);
         t += x;
     }
     return t;
@@ -305,6 +315,7 @@ snakehead::str describe(snakehead::str label, snakehead::tuple_of<double> values
     // L19: return label + ": " + sep.join([f"{v * scale:.1f}" for v in values])
     snakehead::list<snakehead::str> __snk_comp_19_35;
     for (double __snk_v_v_19_35 : values) {
+        SNK_SAFEPOINT(19);
         __snk_comp_19_35.append(snakehead::format(snakehead::fixed(__snk_v_v_19_35 * scale, 1)));
     }
     return label + ": " + sep.join(__snk_comp_19_35);
@@ -404,6 +415,7 @@ snakehead::list<snakehead::str> counts(snakehead::tuple_of<snakehead::str> words
     SNK_ENTER();
     snakehead::list<snakehead::str> __snk_comp_56_11;
     for (snakehead::str __snk_v_w_56_11 : snakehead::sorted(words, false)) {
+        SNK_SAFEPOINT(56);
         // L56: [f"{w}={words.count(w)}@{words.index(w)}" for w in sorted(words)]
         snakehead::Int tmp_1 = words.count(__snk_v_w_56_11);
         snakehead::Int tmp_2 = words.index(__snk_v_w_56_11);
@@ -609,6 +621,7 @@ void main()
     bool tmp_4 = t.contains(20);
     snakehead::list<snakehead::Int> __snk_comp_147_64;
     for (snakehead::Int __snk_v_x_147_64 : t) {
+        SNK_SAFEPOINT(147);
         __snk_comp_147_64.append(__snk_v_x_147_64 * 2);
     }
     snakehead::print(t, tmp_1, tmp_2, tmp_3, tmp_4, __snk_comp_147_64);
@@ -634,6 +647,7 @@ void main()
     ::varargs::Logger_numbers* Logger_numbers_1 = snakehead::make<::varargs::Logger_numbers>(lg,
                                                                                              snakehead::tuple_of<snakehead::Int>{1, 2});
     while (Logger_numbers_1->__snk_next(__snk_v_s_151_30)) {
+        SNK_SAFEPOINT(151);
         __snk_comp_151_30.append(__snk_v_s_151_30);
     }
     SNK_CHECK(151);
@@ -641,6 +655,7 @@ void main()
     snakehead::Int __snk_v_q_151_61;
     ::varargs::squares* squares_1 = snakehead::make<::varargs::squares>(snakehead::tuple_of<snakehead::Int>::of(snakehead::spread(nums)));
     while (squares_1->__snk_next(__snk_v_q_151_61)) {
+        SNK_SAFEPOINT(151);
         __snk_comp_151_61.append(__snk_v_q_151_61);
     }
     SNK_CHECK(151);
@@ -648,6 +663,7 @@ void main()
     snakehead::Int __snk_v_q_151_90;
     ::varargs::squares* squares_2 = snakehead::make<::varargs::squares>(snakehead::tuple_of<snakehead::Int>());
     while (squares_2->__snk_next(__snk_v_q_151_90)) {
+        SNK_SAFEPOINT(151);
         __snk_comp_151_90.append(__snk_v_q_151_90);
     }
     SNK_CHECK(151);
@@ -710,6 +726,7 @@ void main()
     // L160: print([b.area() for b in shapes], [b.area(scale=3) for b in shapes])
     snakehead::list<snakehead::Int> __snk_comp_160_10;
     for (Base* __snk_v_b_160_10 : shapes) {
+        SNK_SAFEPOINT(160);
         // L160: [b.area() for b in shapes], [b.area(scale=3) for b in shapes])
         snakehead::Int area_1 = __snk_v_b_160_10->area(1);
         SNK_CHECK(160);
@@ -717,6 +734,7 @@ void main()
     }
     snakehead::list<snakehead::Int> __snk_comp_160_38;
     for (Base* __snk_v_b_160_38 : shapes) {
+        SNK_SAFEPOINT(160);
         // L160: [b.area(scale=3) for b in shapes])
         snakehead::Int area_2 = __snk_v_b_160_38->area(3);
         SNK_CHECK(160);

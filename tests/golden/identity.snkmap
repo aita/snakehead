@@ -15,25 +15,25 @@ f 22 28 7 __init__
 f 32 39 11 __eq__
 68 20 def root_of(n: Node) -> Node:
 73 21 while n.parent is not None:
-74 22 n = n.parent
-76 23 return n
-f 69 77 20 root_of
-80 26 def main() -> None:
-87 27 a = Node("a")
-89 28 b = Node("a")
-91 29 leaf = Leaf("x")
-93 30 leaf.parent = a
-94 31 print(a is b, a is not b, a == b)
-96 32 print(a is a, root_of(leaf) is a, root_of(a) is a)
-103 33 base: Node = leaf
-104 34 print(base is leaf, leaf is base, leaf is not a)
-106 35 print(leaf.parent is a, a.parent is leaf, b.parent is a)
-108 36 seen: list[Node] = [a, b]
-110 37 print([n.name for n in seen if n is b])
-117 38 same = seen[0] is a
-118 39 print(same)
-119 41 p = Node("p")
-121 42 q = p
-122 43 r = Leaf("r")
-124 44 print(p is q, p is r, r is not q)
-f 81 126 26 main
+75 22 n = n.parent
+77 23 return n
+f 69 78 20 root_of
+81 26 def main() -> None:
+88 27 a = Node("a")
+90 28 b = Node("a")
+92 29 leaf = Leaf("x")
+94 30 leaf.parent = a
+95 31 print(a is b, a is not b, a == b)
+97 32 print(a is a, root_of(leaf) is a, root_of(a) is a)
+104 33 base: Node = leaf
+105 34 print(base is leaf, leaf is base, leaf is not a)
+107 35 print(leaf.parent is a, a.parent is leaf, b.parent is a)
+109 36 seen: list[Node] = [a, b]
+111 37 print([n.name for n in seen if n is b])
+119 38 same = seen[0] is a
+120 39 print(same)
+121 41 p = Node("p")
+123 42 q = p
+124 43 r = Leaf("r")
+126 44 print(p is q, p is r, r is not q)
+f 82 128 26 main

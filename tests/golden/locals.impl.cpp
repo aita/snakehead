@@ -72,6 +72,7 @@ std::pair<snakehead::Int, snakehead::Int> bounds(snakehead::list<snakehead::Int>
     snakehead::Int lo = xs[0];
     snakehead::Int hi = xs[0];
     for (snakehead::Int x : xs) {
+        SNK_SAFEPOINT(30);
         if (x < lo) {
             lo = x;
         }
@@ -91,6 +92,7 @@ snakehead::Int last_even(snakehead::list<snakehead::Int> xs)
     snakehead::Int x = -1;
     for (snakehead::Int x_item_1 : xs) {
         x = x_item_1;
+        SNK_SAFEPOINT(40);
         if (x % 2 == 0) {
             break;
         }
@@ -107,11 +109,15 @@ Node* chain(snakehead::Int n)
     Node* head = snakehead::init(snakehead::make<Node>(), 0);
     SNK_CHECK(47);
     Node* cur = head;
-    for (std::int64_t i = 1; i < n; i++) {
-        Node* nxt = snakehead::init(snakehead::make<Node>(), i);
-        SNK_CHECK(50);
-        cur->next = nxt;
-        cur = nxt;
+    for (std::int64_t i = 1; i < n; ) {
+        SNK_SAFEPOINT(49);
+        const std::int64_t i_end_1 = snakehead::range_block_end(i, n.value(), 1);
+        for (; i < i_end_1; i++) {
+            Node* nxt = snakehead::init(snakehead::make<Node>(), i);
+            SNK_CHECK(50);
+            cur->next = nxt;
+            cur = nxt;
+        }
     }
     return head;
 }
@@ -124,6 +130,7 @@ snakehead::Int total(Node* node)
     SNK_ENTER();
     snakehead::Int s = 0;
     while (node != nullptr) {
+        SNK_SAFEPOINT(58);
         s += node->value;
         node = node->next;
     }

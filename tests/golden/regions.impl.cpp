@@ -491,6 +491,10 @@ bool inner::body_1(snakehead::Int& out)
         while (v_it_1 != v_seq_1.end()) {
             v = *v_it_1;
             ++v_it_1;
+            if (!SNK_POLL()) {
+                tstate_1 = 0;
+                return false;
+            }
             // L71: yield v
             out = v;
             tstate_1 = 1;
@@ -650,6 +654,10 @@ bool outer::body_2(snakehead::Int& out)
     switch (tstate_2) {
     case 0:
         while (inner_1->__snk_next(v)) {
+            if (!SNK_POLL()) {
+                tstate_2 = 0;
+                return false;
+            }
             if (v > 3 * seed + 1) {
                 break;
             }
@@ -1177,6 +1185,7 @@ snakehead::Int saved_total(Saved* sink)
     SNK_ENTER();
     snakehead::Int total = 0;
     for (Payload* p : sink->payloads) {
+        SNK_SAFEPOINT(136);
         // L137: total += p.total()
         snakehead::Int total_1 = p->total();
         SNK_CHECK(137);
@@ -1211,6 +1220,7 @@ snakehead::Int churn(snakehead::Int r)
     }
     snakehead::Int total = 0;
     for (snakehead::str s : junk) {
+        SNK_SAFEPOINT(152);
         total += snakehead::len(s);
     }
     return total;

@@ -218,6 +218,7 @@ void inspect_rows(Drone* obj)
     snakehead::list<snakehead::reflect::FieldInfo*> tmp_1 = snakehead::reflect::fields(obj);
     SNK_CHECK(66);
     for (snakehead::reflect::FieldInfo* f : tmp_1) {
+        SNK_SAFEPOINT(66);
         std::variant<Range, std::monostate> r = snakehead::reflect::tag<std::variant<Range, std::monostate>, Range>(f,
                                                                                                                     &Range::descriptor);
         SNK_CHECK(67);
@@ -275,6 +276,7 @@ void load(Drone* obj, snakehead::dict<snakehead::str, snakehead::Any> saved)
     SNK_FRAME(void);
     SNK_ENTER();
     for (auto [k, v] : saved.items()) {
+        SNK_SAFEPOINT(85);
         // L86: if hasattr(obj, k):            # Drone is closed: False is CPython's answer
         //          reflect.set(obj, k, v)     # converts 3 into 3.0 for speed, on both sides
         //      else:
@@ -304,6 +306,7 @@ void names(Point* p)
     snakehead::dict<snakehead::str, snakehead::Any> tmp_1 = snakehead::reflect::vars(p);
     SNK_CHECK(93);
     for (auto [k, v] : tmp_1.items()) {
+        SNK_SAFEPOINT(93);
         if (snakehead::any_is_int(v)) {
             // L95: print(" ", k, "=", v)
             snakehead::Int tmp_2 = snakehead::unbox_int(v);
@@ -333,6 +336,7 @@ void main()
     SNK_CHECK(103);
     snakehead::print(d->speed, d->hp, d->label);
     for (snakehead::str n : snakehead::list<snakehead::str>{"hp", "LIMIT", "describe", "nothing"}) {
+        SNK_SAFEPOINT(107);
         // L108: print(n, hasattr(d, n))
         bool tmp_1 = snakehead::reflect::hasattr(d, n);
         SNK_CHECK(108);
@@ -376,6 +380,7 @@ void main()
     snakehead::list<snakehead::reflect::DcField*> tmp_5 = snakehead::reflect::dc_fields_of(&Drone::descriptor);
     SNK_CHECK(124);
     for (snakehead::reflect::DcField* f : tmp_5) {
+        SNK_SAFEPOINT(124);
         snakehead::Any doc = f->metadata.get("doc", snakehead::box(snakehead::str("-")));
         if (snakehead::any_is_str(doc)) {
             // L127: print(f.name, f.init, f.repr, f.compare, f.kw_only, len(f.metadata), doc)
@@ -399,6 +404,7 @@ void main()
     snakehead::list<snakehead::reflect::DcField*> tmp_13 = snakehead::reflect::dc_fields(s);
     SNK_CHECK(129);
     for (snakehead::reflect::DcField* __snk_v_f_129_10 : tmp_13) {
+        SNK_SAFEPOINT(129);
         __snk_comp_129_10.append(__snk_v_f_129_10->name);
     }
     snakehead::print(__snk_comp_129_10);
@@ -435,6 +441,7 @@ void main()
     // L142: print([hasattr(base, n) for n in ["range_km", "fuel"]])
     snakehead::list<bool> __snk_comp_142_10;
     for (snakehead::str __snk_v_n_142_10 : snakehead::list<snakehead::str>{"range_km", "fuel"}) {
+        SNK_SAFEPOINT(142);
         // L142: [hasattr(base, n) for n in ["range_km", "fuel"]])
         bool tmp_20 = snakehead::reflect::hasattr(base, __snk_v_n_142_10);
         SNK_CHECK(142);
@@ -468,6 +475,7 @@ void main()
     snakehead::list<bool> __snk_comp_154_10;
     for (snakehead::str __snk_v_n_154_10 : snakehead::list<snakehead::str>{"_Secret__pin", "__pin",
                                                                            "_hint", "pin"}) {
+        SNK_SAFEPOINT(154);
         // L154: [hasattr(sc, n) for n in ["_Secret__pin", "__pin", "_hint", "pin"]], sc.pin())
         bool tmp_22 = snakehead::reflect::hasattr(sc, __snk_v_n_154_10);
         SNK_CHECK(154);
@@ -491,10 +499,14 @@ void main()
     //           setattr(d, key, xs[i])
     //           total += xs[i] + d.hp
     snakehead::Int i_stop_1 = snakehead::len(xs);
-    for (std::int64_t i = 0; i < i_stop_1; i++) {
-        snakehead::reflect::setattr(d, key, snakehead::box(xs[i]));
-        SNK_CHECK(163);
-        total += xs[i] + d->hp;
+    for (std::int64_t i = 0; i < i_stop_1; ) {
+        SNK_SAFEPOINT(162);
+        const std::int64_t i_end_1 = snakehead::range_block_end(i, i_stop_1.value(), 1);
+        for (; i < i_end_1; i++) {
+            snakehead::reflect::setattr(d, key, snakehead::box(xs[i]));
+            SNK_CHECK(163);
+            total += xs[i] + d->hp;
+        }
     }
     snakehead::print("total", total);
     snakehead::Any cargo = snakehead::box(d->cargo);

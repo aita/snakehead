@@ -1,0 +1,40 @@
+snakehead-sourcemap 1
+file keyboard_interrupt.cppm keyboard_interrupt.py
+22 6 class Stop(KeyboardInterrupt):
+file keyboard_interrupt.impl.cpp keyboard_interrupt.py
+34 10 def work(n: int) -> int:
+39 11 total = 0
+40 12 for i in range(n):
+44 13 if i == 3:
+46 14 raise Stop("at", i)
+49 15 total += i
+52 16 return total
+f 35 53 10 work
+56 19 def guarded(n: int) -> str:
+62 20 try:
+66 21 return str(work(n))
+l 63 69
+71 23 return "caught by except Exception"
+l 70 72
+74 25 print("finally ran")
+l 73 75
+76 20 try:
+f 57 78 19 guarded
+81 28 def main() -> None:
+86 29 try:
+90 30 print(guarded(10))
+l 87 93
+95 32 print("interrupted:", type(e).__name__, len(e.args), str(e), isinstance(e, BaseException), isinstance(e, Exception))
+l 94 98
+99 29 try:
+101 33 print(guarded(2))
+104 34 try:
+108 35 raise KeyboardInterrupt
+l 105 109
+111 37 print(repr(e), str(e) == "")
+l 110 112
+113 34 try:
+115 38 print(work(5))
+f 82 118 28 main
+121 41 main()
+f 122 128 1 <module>

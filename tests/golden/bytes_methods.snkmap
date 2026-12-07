@@ -56,9 +56,9 @@ f 22 27 4 describe
 207 76 print(ba[2:5].upper(), bytes(ba[::-1]))
 211 78 pieces: list[bytes] = []
 216 79 for part in b"k1=v1;k2=v2;k3".split(b";"):
-220 80 kv = part.split(b"=")
-223 81 if len(kv) == 2:
-224 82 pieces.append(kv[1] + b":" + kv[0])
-227 83 print(pieces, b"|".join(pieces))
-229 84 print(bytes(range(5)), bytearray(range(250, 256)))
-f 31 242 8 main
+221 80 kv = part.split(b"=")
+224 81 if len(kv) == 2:
+225 82 pieces.append(kv[1] + b":" + kv[0])
+228 83 print(pieces, b"|".join(pieces))
+230 84 print(bytes(range(5)), bytearray(range(250, 256)))
+f 31 243 8 main

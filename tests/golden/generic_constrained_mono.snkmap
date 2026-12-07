@@ -22,37 +22,37 @@ f 66 71 15 shout
 74 19 def total[T: (int, float)](xs: list[T]) -> T:
 79 20 t = xs[0] - xs[0]
 80 21 for x in xs:
-81 22 t = t + x
-83 23 return t
-f 75 84 19 total
-88 26 def scaled[T: (int, float), U: (int, float)](x: T, k: U) -> float:
-93 27 return x * k * 1.0
-f 89 94 26 scaled
-96 26 def scaled[T: (int, float), U: (int, float)](x: T, k: U) -> float:
-101 27 return x * k * 1.0
-f 97 102 26 scaled
-104 26 def scaled[T: (int, float), U: (int, float)](x: T, k: U) -> float:
-109 27 return x * k * 1.0
-f 105 110 26 scaled
-112 26 def scaled[T: (int, float), U: (int, float)](x: T, k: U) -> float:
-117 27 return x * k * 1.0
-f 113 118 26 scaled
-122 30 def rem3[T: (int, float)](x: T) -> T:
-127 31 return x % 3
-f 123 128 30 rem3
-130 30 def rem3[T: (int, float)](x: T) -> T:
-135 31 return x % 3
-f 131 136 30 rem3
-140 34 def countdown[T: (int, float)](x: T) -> int:
-145 35 if x <= 0:
-146 36 return 0
-149 37 return 1 + countdown(x - 1)
-f 141 152 34 countdown
-154 34 def countdown[T: (int, float)](x: T) -> int:
-159 35 if x <= 0:
-160 36 return 0
-163 37 return 1 + countdown(x - 1)
-f 155 166 34 countdown
+82 22 t = t + x
+84 23 return t
+f 75 85 19 total
+89 26 def scaled[T: (int, float), U: (int, float)](x: T, k: U) -> float:
+94 27 return x * k * 1.0
+f 90 95 26 scaled
+97 26 def scaled[T: (int, float), U: (int, float)](x: T, k: U) -> float:
+102 27 return x * k * 1.0
+f 98 103 26 scaled
+105 26 def scaled[T: (int, float), U: (int, float)](x: T, k: U) -> float:
+110 27 return x * k * 1.0
+f 106 111 26 scaled
+113 26 def scaled[T: (int, float), U: (int, float)](x: T, k: U) -> float:
+118 27 return x * k * 1.0
+f 114 119 26 scaled
+123 30 def rem3[T: (int, float)](x: T) -> T:
+128 31 return x % 3
+f 124 129 30 rem3
+131 30 def rem3[T: (int, float)](x: T) -> T:
+136 31 return x % 3
+f 132 137 30 rem3
+141 34 def countdown[T: (int, float)](x: T) -> int:
+146 35 if x <= 0:
+147 36 return 0
+150 37 return 1 + countdown(x - 1)
+f 142 153 34 countdown
+155 34 def countdown[T: (int, float)](x: T) -> int:
+160 35 if x <= 0:
+161 36 return 0
+164 37 return 1 + countdown(x - 1)
+f 156 167 34 countdown
 file generic_constrained_mono.impl.cpp generic_constrained_mono.py
 0 53 main()
 20 40 def main() -> None:

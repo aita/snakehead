@@ -64,7 +64,7 @@ snakehead::Int walk(Node* node, snakehead::Int depth)
 {
     static constexpr snakehead::Function fn_{"walk", "walker.py", 18};
     SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
+    SNK_ENTER_POLL();
     if (depth > 3) {
         return depth;
     }
@@ -79,7 +79,7 @@ snakehead::Int countdown(snakehead::Int n)
 {
     static constexpr snakehead::Function fn_{"countdown", "walker.py", 24};
     SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
+    SNK_ENTER_POLL();
     if (n < 0) {
         // L26: raise Bad()
         SNK_RAISE(snakehead::make<Bad>(), 26);

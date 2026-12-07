@@ -299,6 +299,7 @@ void main()
     snakehead::list<Unit*> tmp_19 = snakehead::sorted_by(units, lambda_closure_54_45{}, false);
     SNK_CHECK(54);
     for (Unit* __snk_v_u_54_10 : tmp_19) {
+        SNK_SAFEPOINT(54);
         __snk_comp_54_10.append(__snk_v_u_54_10->name);
     }
     snakehead::print(__snk_comp_54_10);
@@ -308,6 +309,7 @@ void main()
     snakehead::list<Unit*> tmp_20 = snakehead::sorted_by(units, lambda_closure_55_45{}, true);
     SNK_CHECK(55);
     for (Unit* __snk_v_u_55_10 : tmp_20) {
+        SNK_SAFEPOINT(55);
         __snk_comp_55_10.append(__snk_v_u_55_10->name);
     }
     snakehead::print(__snk_comp_55_10);

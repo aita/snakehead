@@ -94,18 +94,23 @@ void main()
     SNK_ENTER();
     snakehead::list<Move*> moves;
     Move* m;
-    for (std::int64_t i = 0; i < 50; i++) {
-        m = snakehead::init(snakehead::make<Move>());
-        SNK_CHECK(32);
-        if (snakehead::Int(i) % 2 == 0) {
-            m->assign(Reg{1, i}, Reg{2, snakehead::Int(i) + 1});
-            SNK_CHECK(34);
+    for (std::int64_t i = 0; i < 50; ) {
+        SNK_SAFEPOINT(31);
+        const std::int64_t i_end_1 = snakehead::range_block_end(i, 50, 1);
+        for (; i < i_end_1; i++) {
+            m = snakehead::init(snakehead::make<Move>());
+            SNK_CHECK(32);
+            if (snakehead::Int(i) % 2 == 0) {
+                m->assign(Reg{1, i}, Reg{2, snakehead::Int(i) + 1});
+                SNK_CHECK(34);
+            }
+            moves.append(m);
         }
-        moves.append(m);
     }
     snakehead::Int total = 0;
     for (Move* m_item_1 : moves) {
         m = m_item_1;
+        SNK_SAFEPOINT(37);
         std::variant<std::pair<Reg, Reg>, std::monostate> p = m->pair;
         if (p.index() != 1) {
             total += std::get<0>(*std::get_if<0>(&p)).index +

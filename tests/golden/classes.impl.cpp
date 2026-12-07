@@ -117,12 +117,16 @@ void Shelf::init_(snakehead::Int n)
     SNK_FRAME(void);
     SNK_ENTER();
     boxes = snakehead::shaded(snakehead::list<Box*>());
-    for (std::int64_t i = 0; i < n; i++) {
-        // L44: self.boxes.append(Box(i + 1))
-        snakehead::list<Box*> tmp_1 = boxes;
-        Box* box_1 = snakehead::init(snakehead::make<Box>(), snakehead::Int(i) + 1);
-        SNK_CHECK(44);
-        tmp_1.append(box_1);
+    for (std::int64_t i = 0; i < n; ) {
+        SNK_SAFEPOINT(43);
+        const std::int64_t i_end_1 = snakehead::range_block_end(i, n.value(), 1);
+        for (; i < i_end_1; i++) {
+            // L44: self.boxes.append(Box(i + 1))
+            snakehead::list<Box*> tmp_1 = boxes;
+            Box* box_1 = snakehead::init(snakehead::make<Box>(), snakehead::Int(i) + 1);
+            SNK_CHECK(44);
+            tmp_1.append(box_1);
+        }
     }
     total = n;
 }

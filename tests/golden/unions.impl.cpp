@@ -191,6 +191,7 @@ void main()
     SNK_CHECK(66);
     snakehead::print(size_1, size_2);
     for (snakehead::str t : snakehead::list<snakehead::str>{"12", "abc", "7"}) {
+        SNK_SAFEPOINT(67);
         std::variant<snakehead::Int, snakehead::str> p = ::unions::parse(t);
         SNK_CHECK(68);
         snakehead::print(union_text_(p), snakehead::str(union_repr_(p)),
@@ -227,6 +228,7 @@ void main()
                                                                         snakehead::str>{std::in_place_index<0>, 2}};
     snakehead::Int total = 0;
     for (std::variant<snakehead::Int, snakehead::str> it : items) {
+        SNK_SAFEPOINT(84);
         if (it.index() == 0) {
             total += *std::get_if<0>(&it);
         } else {
@@ -237,12 +239,14 @@ void main()
     snakehead::dict<snakehead::str, std::variant<Kind, std::monostate>> names = snakehead::dict<snakehead::str, std::variant<Kind, std::monostate>>{{"a", std::variant<Kind, std::monostate>{std::in_place_index<0>, Kind::RED}},
                                                                                                                                                     {"b", std::variant<Kind, std::monostate>{std::in_place_index<1>}}};
     for (snakehead::str k : names) {
+        SNK_SAFEPOINT(91);
         std::variant<Kind, std::monostate> v = names[k];
         snakehead::print(k, union_text_(v));
     }
     std::variant<snakehead::Int, std::monostate> n = std::variant<snakehead::Int, std::monostate>{std::in_place_index<0>,
                                                                                                   3};
     while (n.index() != 1) {
+        SNK_SAFEPOINT(95);
         snakehead::print("n", *std::get_if<0>(&n));
         n = *std::get_if<0>(&n) > 0 ? std::variant<snakehead::Int, std::monostate>{std::in_place_index<0>,
                                                                                    *std::get_if<0>(&n) - 1} : std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>};

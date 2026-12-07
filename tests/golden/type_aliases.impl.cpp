@@ -57,6 +57,7 @@ double length(snakehead::list<std::pair<double, double>> path)
     SNK_ENTER();
     double total = 0.0;
     for (std::pair<double, double> p : path) {
+        SNK_SAFEPOINT(35);
         total += snakehead::abs(std::get<0>(p)) + snakehead::abs(std::get<1>(p));
     }
     return total;
@@ -159,6 +160,7 @@ void main()
     // L71: print(sum(b.item for b in bs))
     snakehead::list<snakehead::Int> __snk_comp_71_13;
     for (Box<snakehead::Int>* __snk_v_b_71_13 : bs) {
+        SNK_SAFEPOINT(71);
         __snk_comp_71_13.append(__snk_v_b_71_13->item);
     }
     snakehead::print(snakehead::list_sum(__snk_comp_71_13));

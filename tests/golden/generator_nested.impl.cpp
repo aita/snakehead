@@ -44,6 +44,10 @@ bool each_gen::__snk_step(snakehead::Int& out)
         while (x_it_1 != x_seq_1.end()) {
             x = *x_it_1;
             ++x_it_1;
+            if (!SNK_POLL()) {
+                state = -1;
+                return snakehead::raised_out(this);
+            }
             // L13: yield x * k + offset + extra
             out = x * k + offset + extra;
             state = 1;
@@ -117,6 +121,10 @@ bool walk_gen::body_1(snakehead::str& out)
         while (x_it_1 != x_seq_1.end()) {
             x = *x_it_1;
             ++x_it_1;
+            if (!SNK_POLL()) {
+                tstate_1 = 0;
+                return false;
+            }
             // L24: yield f"{label} {x}"
             out = snakehead::format(label, " ", x);
             tstate_1 = 1;
@@ -239,6 +247,10 @@ bool count_gen::__snk_step(snakehead::Int& out)
         return snakehead::detail::already_running();
     case 0:
         for (i = 0; i < n; i++) {
+            if (!SNK_POLL()) {
+                state = -1;
+                return snakehead::raised_out(this);
+            }
             // L39: yield start + i
             out = start + i;
             state = 1;
@@ -314,6 +326,10 @@ bool inner_gen::__snk_step(snakehead::str& out)
         while (n_it_1 != n_seq_1.end()) {
             n = *n_it_1;
             ++n_it_1;
+            if (!SNK_POLL()) {
+                state = -1;
+                return snakehead::raised_out(this);
+            }
             // L50: yield prefix + n
             out = prefix + n;
             state = 1;
@@ -384,6 +400,10 @@ bool avg_gen::__snk_step(double& out)
         total = 0.0;
         n = 0;
         while (true) {
+            if (!SNK_POLL()) {
+                state = -1;
+                return snakehead::raised_out(this);
+            }
             // L65: x = yield total / n * scale if n > 0 else 0.0
             out = n > 0 ? snakehead::div(total, snakehead::to_float(n)) * scale : 0.0;
             state = 1;
@@ -482,7 +502,9 @@ snakehead::list<snakehead::Int> scaled(snakehead::list<snakehead::Int> xs, snake
     snakehead::Iterator<snakehead::Int>* generator_1 = result_1;
     snakehead::try_(
         [&] {
+            SNK_FRAME(void);
             while (generator_1->next(__snk_v_y_15_11)) {
+                SNK_SAFEPOINT(15);
                 __snk_comp_15_11.append(__snk_v_y_15_11);
             }
         },
@@ -527,7 +549,9 @@ void first_two(snakehead::list<snakehead::str> xs)
     snakehead::Iterator<snakehead::str>* generator_1 = result_1;
     snakehead::try_(
         [&] {
+            SNK_FRAME(void);
             while (generator_1->next(s)) {
+                SNK_SAFEPOINT(29);
                 snakehead::print(s);
                 n += 1;
                 if (n == 2) {
@@ -592,7 +616,9 @@ void middle_closure_47_4::operator()()
     snakehead::Iterator<snakehead::str>* generator_1 = result_1;
     snakehead::try_(
         [&] {
+            SNK_FRAME(void);
             while (generator_1->next(s)) {
+                SNK_SAFEPOINT(52);
                 snakehead::print(s);
             }
         },
@@ -682,7 +708,9 @@ void main()
     snakehead::Iterator<snakehead::Int>* generator_1 = result_1;
     snakehead::try_(
         [&] {
+            SNK_FRAME(void);
             while (generator_1->next(v)) {
+                SNK_SAFEPOINT(79);
                 snakehead::print("count", v);
             }
         },

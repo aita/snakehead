@@ -546,9 +546,18 @@ let copy_ffi_libraries dir =
    after the ones it imports, each implementation unit after its interface), the other host
    sources, then main. Only what changed is compiled again: an object is keyed by its unit's
    text and the interface units (or headers) of the modules it imports, directly or not
-   (deps_of); with [explain], each compile and the link are printed. *)
-let build (t : Toolchain.t) ?(project = Semantic.Project.empty) ?runtime ?(explain = false) ?(modules = true) ?jobs ~build_dir file =
+   (deps_of); with [explain], each compile and the link are printed. [shipping]: the shipping
+   kind of a build under the engine (SPEC.md 4.6), whose program carries no interrupt checks:
+   every unit compiled for the program (its modules, the host's sources and main) is compiled
+   with SNAKEHEAD_NO_INTERRUPT_CHECKS (snakehead/check.hpp's macros then compile the safe points
+   away), a define like the project's, so it keys their objects; it builds in its own directory
+   (<toolchain>-<profile>-shipping); the generated C++, the analyses and the runtime are those of
+   every other kind. *)
+let build (t : Toolchain.t) ?(project = Semantic.Project.empty) ?runtime ?(explain = false) ?(modules = true) ?(shipping = false) ?jobs ~build_dir file =
   if !Syntax.Timing.enabled then Syntax.Timing.reset ();
+  if shipping && project.main = None && project.runner = None then
+    failwith "--shipping builds a program under a host (build(main=...) or build(runner=...) in snakehead.build): a stand-alone program keeps its interrupt checks (SPEC.md 4.6)";
+  let project = if shipping then { project with defines = project.defines @ [ "SNAKEHEAD_NO_INTERRUPT_CHECKS" ] } else project in
   (* GCC builds the header form only: --cc gcc chooses it *)
   let modules = modules && project.modules && Toolchain.modules_supported t in
   (match stale_stubs project with
@@ -558,7 +567,8 @@ let build (t : Toolchain.t) ?(project = Semantic.Project.empty) ?runtime ?(expla
      List.iter (fun (sp : Semantic.Project.stubspec) ->
          prerr_endline ("note: " ^ sp.output ^ " may be older than what it describes (snakehead stubgen --check)")) sps);
   let runtime = find_runtime ?runtime () in
-  let dir = Filename.concat build_dir (Toolchain.dir_name t) in
+  (* the shipping kind builds in a directory of its own, so that switching kinds throws neither cache away *)
+  let dir = Filename.concat build_dir (Toolchain.dir_name t ^ if shipping then "-shipping" else "") in
   (* snakehead.ffi: a WebAssembly build links the C functions, a desktop build may look them up *)
   Semantic.Ffi.web := (match t.kind with Toolchain.Emscripten _ -> true | Toolchain.Clang _ | Toolchain.Gcc _ | Toolchain.Msvc _ -> false);
   Toolchain.mkdir_p dir;

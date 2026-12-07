@@ -140,6 +140,10 @@ bool tokens::__snk_step(snakehead::str& out)
         while (w_it_1 != w_seq_1.end()) {
             w = *w_it_1;
             ++w_it_1;
+            if (!SNK_POLL()) {
+                state = -1;
+                return snakehead::raised_out(this);
+            }
             if (w == "+" || w == "-") {
                 // L106: yield "op " + w
                 out = "op " + w;
@@ -282,6 +286,7 @@ std::tuple<snakehead::Int, snakehead::Int, snakehead::Int> run(snakehead::list<s
     snakehead::Int y = 0;
     snakehead::Int code = 0;
     for (std::variant<Move*, Quit*, Say*> c : commands) {
+        SNK_SAFEPOINT(86);
         bool __snk_matched_87_8 = false;
         if (c.index() == 0 && (*std::get_if<0>(&c))->dx == 0 && (*std::get_if<0>(&c))->dy == 0) {
             continue;
@@ -368,11 +373,15 @@ void main()
     snakehead::stack<Machine> machine_obj;
     Machine* m = snakehead::init(machine_obj.make());
     SNK_CHECK(140);
-    for (std::int64_t _ = 0; _ < 6; _++) {
-        // L142: print(m.step())
-        snakehead::str step_1 = m->step();
-        SNK_CHECK(142);
-        snakehead::print(step_1);
+    for (std::int64_t _ = 0; _ < 6; ) {
+        SNK_SAFEPOINT(141);
+        const std::int64_t __end_1 = snakehead::range_block_end(_, 6, 1);
+        for (; _ < __end_1; _++) {
+            // L142: print(m.step())
+            snakehead::str step_1 = m->step();
+            SNK_CHECK(142);
+            snakehead::print(step_1);
+        }
     }
     // L143: print(guard_binds(7), guard_binds(700))
     snakehead::Int guard_binds_1 = ::match_flow::guard_binds(7);
@@ -409,6 +418,7 @@ void main()
                                                                                                            ")",
                                                                                                            "-"});
     while (tokens_1->__snk_next(t)) {
+        SNK_SAFEPOINT(148);
         out_.append(t);
     }
     SNK_CHECK(148);

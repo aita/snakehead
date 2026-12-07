@@ -26,6 +26,7 @@ snakehead::Int find(snakehead::list<snakehead::Int> xs, snakehead::Int x)
     SNK_ENTER();
     bool __snk_broke8_4 = false;
     for (std::int64_t i = 0; i < snakehead::len(xs); i++) {
+        SNK_SAFEPOINT(8);
         if (xs.unchecked(i) == x) {
             snakehead::print("found at", i);
             __snk_broke8_4 = true;
@@ -50,6 +51,7 @@ snakehead::Int first_square_above(snakehead::Int n)
     snakehead::Int k = 0;
     bool __snk_broke19_4 = false;
     while (k * k <= n) {
+        SNK_SAFEPOINT(19);
         k += 1;
         if (k > 100) {
             __snk_broke19_4 = true;
@@ -80,8 +82,10 @@ void main()
     snakehead::print(first_square_above_1);
     for (snakehead::list<snakehead::Int> row : snakehead::list<snakehead::list<snakehead::Int>>{snakehead::list<snakehead::Int>{1, 2},
                                                                                                 snakehead::list<snakehead::Int>{3, 4}}) {
+        SNK_SAFEPOINT(31);
         bool __snk_broke32_8 = false;
         for (snakehead::Int v : row) {
+            SNK_SAFEPOINT(32);
             if (v == 2) {
                 __snk_broke32_8 = true;
                 break;
@@ -93,7 +97,9 @@ void main()
     }
     bool __snk_broke37_4 = false;
     for (snakehead::Int a : snakehead::list<snakehead::Int>{1, 2, 3}) {
+        SNK_SAFEPOINT(37);
         for (snakehead::Int b : snakehead::list<snakehead::Int>{10, 20}) {
+            SNK_SAFEPOINT(38);
         }
         if (a == 2) {
             __snk_broke37_4 = true;
@@ -106,11 +112,13 @@ void main()
     }
     snakehead::list<snakehead::Int> none;
     for (snakehead::Int x : none) {
+        SNK_SAFEPOINT(47);
         snakehead::print(x);
     }
     snakehead::print("empty loop: else runs");
     snakehead::Int n = 0;
     while (n < 3) {
+        SNK_SAFEPOINT(52);
         n += 1;
         if (n == 2) {
             continue;

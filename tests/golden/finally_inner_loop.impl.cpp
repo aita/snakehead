@@ -23,6 +23,7 @@ snakehead::Int first_closure_19_8::operator()(snakehead::list<snakehead::Int> xs
     SNK_FRAME(snakehead::Int);
     SNK_ENTER();
     for (snakehead::Int x : xs) {
+        SNK_SAFEPOINT(20);
         return x;
     }
     return -1;
@@ -44,6 +45,7 @@ snakehead::Int cleanup(snakehead::list<snakehead::Int> items)
         snakehead::finally([&] {
             SNK_FRAME(void);
             for (snakehead::Int i : items) {
+                SNK_SAFEPOINT(10);
                 if (i < 0) {
                     continue;
                 }
@@ -53,6 +55,7 @@ snakehead::Int cleanup(snakehead::list<snakehead::Int> items)
                 total += i;
             }
             while (true) {
+                SNK_SAFEPOINT(16);
                 break;
             }
             snakehead::fn<snakehead::Int(snakehead::list<snakehead::Int>)> first = first_closure_19_8{};
@@ -71,28 +74,32 @@ void nested()
     static constexpr snakehead::Function fn_{"nested", "finally_inner_loop.py", 28};
     SNK_FRAME(void);
     SNK_ENTER();
-    for (std::int64_t round = 0; round < 2; round++) {
-        snakehead::try_(
-            [&] {
-                SNK_FRAME(void);
-                if (round == 1) {
-                    // L32: raise ValueError("boom")
-                    SNK_RAISE(snakehead::exception_with<snakehead::ValueError>(snakehead::box(snakehead::str("boom"))),
-                              32);
-                }
-            },
-            snakehead::except<snakehead::ValueError>([&](snakehead::ValueError* e) {
-                snakehead::print("caught", snakehead::exception_str(e));
-            }),
-            snakehead::finally([&] {
-                for (std::int64_t j = 0; j < 5; j++) {
-                    if (j == 2) {
-                        break;
+    for (std::int64_t round = 0; round < 2; ) {
+        SNK_SAFEPOINT(29);
+        const std::int64_t round_end_1 = snakehead::range_block_end(round, 2, 1);
+        for (; round < round_end_1; round++) {
+            snakehead::try_(
+                [&] {
+                    SNK_FRAME(void);
+                    if (round == 1) {
+                        // L32: raise ValueError("boom")
+                        SNK_RAISE(snakehead::exception_with<snakehead::ValueError>(snakehead::box(snakehead::str("boom"))),
+                                  32);
                     }
-                    snakehead::print(round, j);
-                }
-            }));
-        snakehead::onward_if_raised();
+                },
+                snakehead::except<snakehead::ValueError>([&](snakehead::ValueError* e) {
+                    snakehead::print("caught", snakehead::exception_str(e));
+                }),
+                snakehead::finally([&] {
+                    for (std::int64_t j = 0; j < 5; j++) {
+                        if (j == 2) {
+                            break;
+                        }
+                        snakehead::print(round, j);
+                    }
+                }));
+            snakehead::onward_if_raised();
+        }
     }
 }
 

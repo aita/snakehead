@@ -31,6 +31,7 @@ snakehead::str describe(Perm p)
     SNK_ENTER();
     snakehead::str out_ = "";
     for (Perm m : enum_members_(Perm{})) {
+        SNK_SAFEPOINT(63);
         std::variant<snakehead::str, std::monostate> n = enum_name_or_none_(m);
         if (enum_contains_(p, m)) {
             out_ += n.index() != 1 ? *std::get_if<0>(&n) : "?";
@@ -59,6 +60,7 @@ void main()
     }
     snakehead::list<Perm> __snk_comp_79_12;
     for (Perm __snk_v_p_79_12 : enum_members_(Perm{})) {
+        SNK_SAFEPOINT(79);
         __snk_comp_79_12.append(__snk_v_p_79_12);
     }
     snakehead::list<Perm> perms = __snk_comp_79_12;
@@ -73,6 +75,7 @@ void main()
     snakehead::print(tmp_1, tmp_2, tmp_3, static_cast<Perm>(member_1), Perm::RW, perms, 3);
     snakehead::list<std::variant<snakehead::str, std::monostate>> __snk_comp_81_12;
     for (Perm __snk_v_m_81_12 : enum_members_(Perm{})) {
+        SNK_SAFEPOINT(81);
         __snk_comp_81_12.append(enum_name_or_none_(__snk_v_m_81_12));
     }
     snakehead::list<std::variant<snakehead::str, std::monostate>> names = __snk_comp_81_12;
@@ -113,6 +116,7 @@ void main()
                      enum_value_(Mode::B) * 2, enum_value_(Mode::B) * 2);
     snakehead::list<Color> __snk_comp_88_13;
     for (Color __snk_v_c_88_13 : enum_members_(Color{})) {
+        SNK_SAFEPOINT(88);
         __snk_comp_88_13.append(__snk_v_c_88_13);
     }
     snakehead::list<Color> colors = __snk_comp_88_13;
@@ -184,6 +188,7 @@ Color Color_first()
     SNK_FRAME(Color);
     SNK_ENTER();
     for (Color c : enum_members_(Color{})) {
+        SNK_SAFEPOINT(34);
         return c;
     }
     return Color::RED;

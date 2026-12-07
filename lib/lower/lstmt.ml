@@ -235,7 +235,7 @@ and lstmt_ fx sx (s : stmt) : C.stmt list =
     let sx' = { sx with loop = Some lp; crossed = false } in
     let pre, cc = lexpr fx sx' c in
     let body = lblock fx sx' b in
-    let body = loop_flags lp body in
+    let body = loop_flags lp (polled fx sx' s body) in
     if pre = [] then mark [ C.s (C.While (cc, body)) ]
     else comment () :: mark [ C.s (C.While (C.Id "true", pre @ [ C.s (C.Check (C.Un ("!", cc), C.s C.Break)) ] @ body)) ]
   | ForRange (v, start, stop, step, b) -> lfor_range fx sx s v start stop step b
@@ -247,7 +247,7 @@ and lstmt_ fx sx (s : stmt) : C.stmt list =
     if fx.gen <> None then begin
       (* the container and its iterator are fields: next() resumes inside the loop *)
       let seq = fresh fx (v.cname_ ^ "_seq") and it = fresh fx (v.cname_ ^ "_it") in
-      let body = loop_flags lp (lblock fx sx' b) in
+      let body = loop_flags lp (polled fx sx' s (lblock fx sx' b)) in
       (* d.keys(), d.values(), d.items(): the dict's view *)
       let t = match l.e with
         | Call (Builtin { bk = DictView view; _ }, [ d ], _) ->
@@ -272,10 +272,10 @@ and lstmt_ fx sx (s : stmt) : C.stmt list =
     in
     match unpacked with
     | Some (vs, rest) ->
-      let body = loop_flags lp (lblock fx sx' rest) in
+      let body = loop_flags lp (polled fx sx' s (lblock fx sx' rest)) in
       split pre [ C.s (C.ForEach ("auto", "[" ^ String.concat ", " (List.map (fun (x : var) -> x.cname_) vs) ^ "]", cl, body)) ]
     | None ->
-      let body = loop_flags lp (lblock fx sx' b) in
+      let body = loop_flags lp (polled fx sx' s (lblock fx sx' b)) in
       let elem_ty = match v.vty with
         | TClass c when c.value && not (Analysis.assigns_var b v) -> "const " ^ cls_cpp c ^ "&"
         | t -> cty t in
@@ -295,7 +295,7 @@ and lstmt_ fx sx (s : stmt) : C.stmt list =
     let pre, cg = match g.e with Call (c, a, o) -> lcall fx sx ~top:true g c a o | _ -> lexpr fx sx g in
     let gv = fresh fx fn.name in
     let decl = C.s (C.Decl (gen_struct g ^ "*", gv, C.Eq cg)) in
-    let loop sx'' = C.s (C.While (C.Call (C.Arrow (C.Id gv, hidden_cpp "next"), [ C.Id (var_id v) ]), loop_flags lp (lblock fx sx'' b))) in
+    let loop sx'' = C.s (C.While (C.Call (C.Arrow (C.Id gv, hidden_cpp "next"), [ C.Id (var_id v) ]), loop_flags lp (polled fx sx'' s (lblock fx sx'' b)))) in
     if not (gen_closes fn) then begin
       let w = loop sx' in
       let after = after_raising fx sx fn.raises in
@@ -477,8 +477,16 @@ and lfor_range fx sx (s : stmt) v start stop step b =
   let lp = { break_flag = None; cont_flag = None } in
   let sx' = { sx with loop = Some lp; crossed = false } in
   let raw = Hashtbl.mem fx.place.raw_loops s.id in
+  (* A polling loop with no break, outside a generator's machine, is strip-mined (SPEC.md 4.6,
+     COMPILER.md "Interrupt checks"): an outer loop with the safe point runs blocks of at most
+     snakehead::poll_block_steps steps, each an inner loop without one, which the C++ compiler
+     may unroll, vectorise or fold as it would the loop without a check. A break would have to
+     leave both loops; a generator would keep the block's end across a yield as a field. *)
+  let strip =
+    Semantic.Effects.polls s && fx.gen = None && fx.framed
+    && (let _, brk, _ = escapes b ~in_loop:false in not brk) in
   (* the indexes its counter proves in range were found by An.prove_indices (unchecked_index) *)
-  let body = loop_flags lp (lblock fx sx' b) in
+  let body = loop_flags lp (if strip then lblock fx sx' b else polled fx sx' s (lblock fx sx' b)) in
   (* reversed(range(a, z, k)) (Check: start RangeLast (a, z, k), stop a - k, step -k): counted
      down by its number of values, taken on 64 unsigned bits, so that a range at either end of
      the 64-bit span runs exactly as CPython's (its exclusive bound a - k would wrap); the stop
@@ -530,12 +538,12 @@ and lfor_range fx sx (s : stmt) v start stop step b =
     | Call (Builtin { bk = Len; _ }, _, _), _ -> Int64.compare step 0L < 0 || Int64.compare step (Int64.shift_left 1L 62) < 0
     | _ -> false
   in
-  let incr n =
+  let incr ?(stop = cb) n =
     let lit v = C.Id (int_literal v) in
     if step = 1L then C.Post ("++", C.Id n)
     else if step = -1L then C.Post ("--", C.Id n)
     else if far then C.Bin ("+=", C.Id n, lit step)
-    else C.Bin ("=", C.Id n, C.Call (C.Id "snakehead::range_step", [ C.Id n; lit step; cb ]))
+    else C.Bin ("=", C.Id n, C.Call (C.Id "snakehead::range_step", [ C.Id n; lit step; stop ]))
   in
   let head ~ty n =
     match left with
@@ -543,10 +551,40 @@ and lfor_range fx sx (s : stmt) v start stop step b =
       { C.ftype = ty; fvar = n; fstart = ca; fcond = C.Bin ("!=", C.Post ("--", C.Id left), C.Id "0");
         fstep = C.Bin ("=", C.Id n, C.Call (C.Id "snakehead::range_next", [ C.Id n; C.Id (int_literal step) ])) }
     | None -> { C.ftype = ty; fvar = n; fstart = ca; fcond = C.Bin (cmp, C.Id n, cb); fstep = incr n } in
+  (* the loop, strip-mined where [strip]: the outer loop polls and takes the next block (the
+     steps left, at most poll_block_steps, counted down on the trip count where it is counted;
+     elsewhere the block's last value, which snakehead::range_block_end finds without overflow);
+     the inner loop runs it *)
+  let loop ~ty n inner =
+    if not strip then C.s (C.For (head ~ty n, inner))
+    else begin
+      uses_tests := true;
+      let sp = { (C.s (C.Test (C.TSafepoint s.sloc.line))) with C.src = Some s.id } in
+      let none = C.Id "" in
+      match left with
+      | Some left ->
+        let blk = fresh fx (n ^ "_block") in
+        C.s (C.For ({ C.ftype = ty; fvar = n; fstart = ca; fcond = C.Bin ("!=", C.Id left, C.Id "0"); fstep = none },
+                    [ sp;
+                      C.s (C.Decl ("std::uint64_t", blk, C.Eq (C.Call (C.Id "snakehead::range_block_steps", [ C.Id left ]))));
+                      C.s (C.ExprS (C.Bin ("-=", C.Id left, C.Id blk)));
+                      C.s (C.For ({ C.ftype = None; fvar = ""; fstart = none; fcond = C.Bin ("!=", C.Post ("--", C.Id blk), C.Id "0");
+                                    fstep = C.Bin ("=", C.Id n, C.Call (C.Id "snakehead::range_next", [ C.Id n; C.Id (int_literal step) ])) },
+                                  inner)) ]))
+      | None ->
+        let e = fresh fx (n ^ "_end") in
+        let stop64 = if kb = KInt then C.Call (C.Dot (cb, "value"), []) else cb in
+        C.s (C.For ({ C.ftype = ty; fvar = n; fstart = ca; fcond = C.Bin (cmp, C.Id n, cb); fstep = none },
+                    [ sp;
+                      C.s (C.Decl ("const std::int64_t", e,
+                                   C.Eq (C.Call (C.Id "snakehead::range_block_end", [ C.Id n; stop64; C.Id (int_literal step) ]))));
+                      C.s (C.For ({ C.ftype = None; fvar = ""; fstart = none; fcond = C.Bin (cmp, C.Id n, C.Id e); fstep = incr ~stop:(C.Id e) n },
+                                  inner)) ]))
+    end in
   need "cstdint";
   if raw then begin
     let ty = if fx.gen <> None then None else Some "std::int64_t" in   (* a generator's counter is a field *)
-    let out = stop_pre @ [ C.s (C.For (head ~ty v.cname_, body)) ] in
+    let out = stop_pre @ [ loop ~ty v.cname_ body ] in
     let pre = pre_a @ pre_b in
     (if pre <> [] || stop_pre <> [] then C.s (C.Comment (stmt_comment fx.src s.sloc)) :: [] else [])
     @ with_src s.id (pre @ out)
@@ -561,7 +599,7 @@ and lfor_range fx sx (s : stmt) v start stop step b =
     let counter_decl, ty =
       if fx.gen <> None then ([ C.s (C.Decl ("std::int64_t", counter, C.NoInit)) ], None) else ([], Some "std::int64_t") in
     with_src s.id
-      (pre_a @ pre_b @ stop_pre @ counter_decl @ [ C.s (C.For (head ~ty counter, set :: body)) ])
+      (pre_a @ pre_b @ stop_pre @ counter_decl @ [ loop ~ty counter (set :: body) ])
   end
 
 and lreturn fx sx (s : stmt) (x : expr option) split =

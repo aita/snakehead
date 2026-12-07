@@ -96,6 +96,7 @@ void main()
     // L33: print([t.name for t in tags], log)
     snakehead::list<snakehead::str> __snk_comp_33_10;
     for (Tag* __snk_v_t_33_10 : tags) {
+        SNK_SAFEPOINT(33);
         __snk_comp_33_10.append(__snk_v_t_33_10->name);
     }
     snakehead::print(__snk_comp_33_10, log);

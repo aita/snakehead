@@ -1,7 +1,7 @@
 snakehead-interface 1
 module plain (plain.py)
 imports shapes_a
-def main() -> None: may raise RecursionError; may allocate
+def main() -> None: may raise RecursionError, KeyboardInterrupt; may allocate
 def $init() -> None: may raise RecursionError; may allocate
-def $start() -> None: may raise RecursionError; may allocate
+def $start() -> None: may raise RecursionError, KeyboardInterrupt; may allocate
 cpp-interface c0918e74906c16f732b86bd38d09fdb6

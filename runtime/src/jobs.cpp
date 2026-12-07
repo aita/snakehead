@@ -206,6 +206,7 @@ void job_ended(Pool& p, JobState* s)
 void worker(Pool* p)
 {
     job_worker = true;
+    set_takes_interrupts(false);   // as CPython, the main thread takes Ctrl+C (interrupt.hpp)
     std::unique_lock<std::mutex> hold(p->lock);
     for (;;) {
         while (p->head == nullptr && !p->stopping) {

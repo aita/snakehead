@@ -636,6 +636,7 @@ void main()
                                               snakehead::make<Labelled>()});
     for (Root* r : snakehead::list<Root*>{snakehead::make<Root>(), snakehead::make<Middle>(),
                                           snakehead::make<Leaf>()}) {
+        SNK_SAFEPOINT(162);
         // L163: print(root_text(r))
         snakehead::str root_text_1 = ::str_repr_family::root_text(r);
         SNK_CHECK(163);

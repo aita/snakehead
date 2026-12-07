@@ -25,13 +25,13 @@ file arcade.rules.impl.cpp arcade/rules.py
 30 16 col = 0
 31 17 step = 1
 32 18 for m in moves:
-33 19 if m == Move.RIGHT:
-34 20 col += 1
-36 22 row += 1
-38 23 b.put(row % arcade.SIZE, col % arcade.SIZE, step)
-40 24 step += 1
-43 25 return b.score()
-f 25 46 14 walk
+34 19 if m == Move.RIGHT:
+35 20 col += 1
+37 22 row += 1
+39 23 b.put(row % arcade.SIZE, col % arcade.SIZE, step)
+41 24 step += 1
+44 25 return b.score()
+f 25 47 14 walk
 file arcade.__snk_u_main.cppm arcade/__main__.py
 0 17 main()
 file arcade.__snk_u_main.impl.cpp arcade/__main__.py

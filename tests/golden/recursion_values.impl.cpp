@@ -157,6 +157,7 @@ snakehead::Int total(snakehead::list<Shape*> shapes)
     SNK_ENTER();
     snakehead::Int n = 0;
     for (Shape* s : shapes) {
+        SNK_SAFEPOINT(48);
         // L49: n += s.area()
         snakehead::Int area_1 = s->area();
         SNK_CHECK(49);

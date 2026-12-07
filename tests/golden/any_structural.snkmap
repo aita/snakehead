@@ -57,21 +57,21 @@ f 291 296 86 mode_of
 299 90 def main() -> None:
 308 91 things: list[Any] = [Square(), Polygon("tri", 3), Shape("dot"), Version(1, 2), Release(2, 0, ["x"], "big"),
 323 93 for t in things:
-325 94 print(classify(t))
-330 95 print(shape_name(things[0]), shape_name(things[1]), shape_name(things[3]))
-337 97 keep: Any = None
-338 98 first = things[0]
-339 99 if isinstance(first, Polygon):
-341 100 print("a polygon of", first.sides)
-344 101 keep = first   # a narrowed Any stored as Any again: still a Square
-347 102 print(classify(keep))
-350 104 v: Any = Release(3, 1)
-352 105 if isinstance(v, Version):
-354 106 print(v.major, v.tags, v == Release(3, 1))
-365 108 m = mode_of("w")
-367 109 if isinstance(m, str):
-369 110 print("mode", m)
-374 112 n = parse("41", True)
-379 113 s = parse("41", False)
-383 114 print(n + 1, s + "!")
-f 300 384 90 main
+326 94 print(classify(t))
+331 95 print(shape_name(things[0]), shape_name(things[1]), shape_name(things[3]))
+338 97 keep: Any = None
+339 98 first = things[0]
+340 99 if isinstance(first, Polygon):
+342 100 print("a polygon of", first.sides)
+345 101 keep = first   # a narrowed Any stored as Any again: still a Square
+348 102 print(classify(keep))
+351 104 v: Any = Release(3, 1)
+353 105 if isinstance(v, Version):
+355 106 print(v.major, v.tags, v == Release(3, 1))
+366 108 m = mode_of("w")
+368 109 if isinstance(m, str):
+370 110 print("mode", m)
+375 112 n = parse("41", True)
+380 113 s = parse("41", False)
+384 114 print(n + 1, s + "!")
+f 300 385 90 main

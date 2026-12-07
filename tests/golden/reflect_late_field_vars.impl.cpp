@@ -87,6 +87,7 @@ void Child::announce()
     snakehead::dict<snakehead::str, snakehead::Any> tmp_2 = snakehead::reflect::vars(this);
     SNK_CHECK(26);
     for (auto [k, v] : tmp_2.items()) {
+        SNK_SAFEPOINT(26);
         snakehead::print(k);
     }
 }
@@ -120,6 +121,7 @@ void main()
     snakehead::dict<snakehead::str, snakehead::Any> tmp_1 = snakehead::reflect::vars(c);
     SNK_CHECK(33);
     for (auto [k, v] : tmp_1.items()) {
+        SNK_SAFEPOINT(33);
         snakehead::print(k);
     }
 }

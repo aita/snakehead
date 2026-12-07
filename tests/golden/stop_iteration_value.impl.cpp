@@ -31,6 +31,10 @@ bool counted::__snk_step(snakehead::Int& out)
         return snakehead::detail::already_running();
     case 0:
         for (i = 0; i < n; i++) {
+            if (!SNK_POLL()) {
+                state = -1;
+                return snakehead::raised_out(this);
+            }
             // L8: yield i
             out = i;
             state = 1;
@@ -247,6 +251,7 @@ void drain(snakehead::Iterator<snakehead::Int>* g)
     SNK_ENTER();
     while (true) {
         bool breaking = false;
+        SNK_SAFEPOINT(32);
         snakehead::try_(
             [&] {
                 SNK_FRAME(void);

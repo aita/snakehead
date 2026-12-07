@@ -424,6 +424,7 @@ void main()
     snakehead::print(a->items, b->items, a->slots, b->slots, a->tags.sorted(), b->tags.sorted(),
                      a->counts, b->counts);
     for (snakehead::str name : snakehead::list<snakehead::str>{"axe", "saw", "pin"}) {
+        SNK_SAFEPOINT(119);
         a->add(snakehead::init(snakehead::make<Item>(), name, Kind::TOOL, 1.0));
         SNK_CHECK(120);
     }

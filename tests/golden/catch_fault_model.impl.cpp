@@ -116,7 +116,9 @@ void double_(snakehead::dict<snakehead::Int, snakehead::Int> d)
     SNK_ENTER();
     snakehead::try_(
         [&] {
+            SNK_FRAME(void);
             for (snakehead::Int k : d) {
+                SNK_SAFEPOINT(38);
                 if (k < 10) {
                     d.set(k * 10, 0);
                 }
@@ -125,7 +127,7 @@ void double_(snakehead::dict<snakehead::Int, snakehead::Int> d)
         snakehead::quiet(snakehead::except<snakehead::Exception>([&](snakehead::Exception*) {
             snakehead::print("caught");
         })));
-    snakehead::onward_if_raised();
+    SNK_PASS
 }
 
 // L45: def third(xs: list[int]) -> int:

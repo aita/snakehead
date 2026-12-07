@@ -69,6 +69,7 @@ snakehead::Int total_area()
     SNK_ENTER();
     snakehead::Int total = 0;
     for (Shape* s : ::shapes_a::registry) {
+        SNK_SAFEPOINT(31);
         // L32: total += s.area()
         snakehead::Int area_1 = s->area();
         SNK_CHECK(32);

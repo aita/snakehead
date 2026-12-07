@@ -399,6 +399,7 @@ template <class T> Stack<T>* fill(Stack<T>* s, snakehead::list<T> xs)
     SNK_FRAME(Stack<T>*);
     SNK_ENTER();
     for (T x : xs) {
+        SNK_SAFEPOINT(62);
         s->push(x);
         SNK_CHECK(63);
     }

@@ -80,15 +80,15 @@ f 213 223 38 caller
 237 66 print(walk(Deep(1), 0), walk(Shallow(2), 0), walk(Node(3), 0))
 251 67 print(caller(4))
 254 68 for n in [1, 8, -1]:
-255 69 try:
-259 70 print(ping(n), countdown(n))
-l 256 264
-266 72 print("other", n)
-l 265 267
-269 74 print("bad", n)
-l 268 270
-271 69 try:
-273 75 c = Counter()
-276 76 print(c.down(5), c.calls)
-280 77 print(Chain(4).length())
-f 227 285 65 main
+256 69 try:
+260 70 print(ping(n), countdown(n))
+l 257 265
+267 72 print("other", n)
+l 266 268
+270 74 print("bad", n)
+l 269 271
+272 69 try:
+274 75 c = Counter()
+277 76 print(c.down(5), c.calls)
+281 77 print(Chain(4).length())
+f 227 286 65 main

@@ -44,36 +44,36 @@ f 155 163 50 first_word
 174 65 print(describe(None), describe(41), describe("hi"))
 185 66 print(size(Point(2, 3)), size(Circle(1.0)))
 193 67 for t in ["12", "abc", "7"]:
-194 68 p = parse(t)
-196 69 print(p, repr(p), str(p), f"<{p}>")
-199 70 if isinstance(p, int) and p > 10:
-200 71 print("big", p * 2)
-203 72 w = first_word(["one", "two"])
-206 73 if w is not None:
-207 74 print(len(w), w)
-210 75 print(first_word([]))
-213 76 s = Slot()
-215 77 print(s.held)
-216 78 s.put(3)
-218 79 print(s.held)
-219 80 s.put(2.5)
-221 81 print(s.held)
-222 82 items: list[int | str] = [1, "a", 2]
-228 83 total = 0
-229 84 for it in items:
-230 85 if isinstance(it, int):
-231 86 total += it
-233 88 print("skip", it)
-236 89 print(total)
-237 90 names: dict[str, Kind | None] = {"a": Kind.RED, "b": None}
-239 91 for k in names:
-240 92 v = names[k]
-241 93 print(k, v)
-243 94 n: int | None = 3
-245 95 while n is not None:
-246 96 print("n", n)
-247 97 n = n - 1 if n > 0 else None
-250 98 q: list[int] | str = [1, 2]
-252 99 if isinstance(q, list):
-253 100 print(q[len(sys.argv) + 1])
-f 167 255 64 main
+195 68 p = parse(t)
+197 69 print(p, repr(p), str(p), f"<{p}>")
+200 70 if isinstance(p, int) and p > 10:
+201 71 print("big", p * 2)
+204 72 w = first_word(["one", "two"])
+207 73 if w is not None:
+208 74 print(len(w), w)
+211 75 print(first_word([]))
+214 76 s = Slot()
+216 77 print(s.held)
+217 78 s.put(3)
+219 79 print(s.held)
+220 80 s.put(2.5)
+222 81 print(s.held)
+223 82 items: list[int | str] = [1, "a", 2]
+229 83 total = 0
+230 84 for it in items:
+232 85 if isinstance(it, int):
+233 86 total += it
+235 88 print("skip", it)
+238 89 print(total)
+239 90 names: dict[str, Kind | None] = {"a": Kind.RED, "b": None}
+241 91 for k in names:
+243 92 v = names[k]
+244 93 print(k, v)
+246 94 n: int | None = 3
+248 95 while n is not None:
+250 96 print("n", n)
+251 97 n = n - 1 if n > 0 else None
+254 98 q: list[int] | str = [1, 2]
+256 99 if isinstance(q, list):
+257 100 print(q[len(sys.argv) + 1])
+f 167 259 64 main

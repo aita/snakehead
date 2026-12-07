@@ -217,6 +217,7 @@ void main()
                                                                                  14)).split(snakehead::bytes(std::string_view(";", 1)));
     SNK_CHECK(79);
     for (snakehead::bytes part : tmp_46) {
+        SNK_SAFEPOINT(79);
         snakehead::list<snakehead::bytes> kv = part.split(snakehead::bytes(std::string_view("=",
                                                                                             1)));
         SNK_CHECK(80);

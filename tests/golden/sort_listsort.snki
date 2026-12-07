@@ -5,11 +5,11 @@ class Lcg: heap
   field state: int
   def __init__(seed: int) -> None: may raise RecursionError; noalloc; escapes seed
   def next() -> int: may raise RecursionError; noalloc
-def signature(xs: list[float]) -> int: may raise ValueError, OverflowError, RecursionError; noalloc
-def index_signature(idx: list[int]) -> int: may raise RecursionError; noalloc
-def make(kind: str, n: int, seed: int) -> list[float]: may raise ValueError, RecursionError; may allocate; escapes seed
-def small_cases() -> None: may raise ValueError, IndexError, RecursionError; may allocate
-def big_cases() -> None: may raise ValueError, RecursionError, OverflowError, IndexError; may allocate
-def heapq_cases() -> None: may raise ValueError, IndexError, ZeroDivisionError, OverflowError, RecursionError; may allocate
-def main() -> None: may raise ValueError, RecursionError, IndexError, ZeroDivisionError, OverflowError; may allocate
+def signature(xs: list[float]) -> int: may raise ValueError, OverflowError, KeyboardInterrupt, RecursionError; noalloc
+def index_signature(idx: list[int]) -> int: may raise KeyboardInterrupt, RecursionError; noalloc
+def make(kind: str, n: int, seed: int) -> list[float]: may raise ValueError, KeyboardInterrupt, RecursionError; may allocate; escapes seed
+def small_cases() -> None: may raise ValueError, KeyboardInterrupt, IndexError, RecursionError; may allocate
+def big_cases() -> None: may raise ValueError, KeyboardInterrupt, RecursionError, OverflowError, IndexError; may allocate
+def heapq_cases() -> None: may raise ValueError, IndexError, KeyboardInterrupt, ZeroDivisionError, OverflowError, RecursionError; may allocate
+def main() -> None: may raise ValueError, KeyboardInterrupt, RecursionError, IndexError, ZeroDivisionError, OverflowError; may allocate
 cpp-interface da9bb7efd97e2354771441aac55c9f66

@@ -165,6 +165,7 @@ void main()
     snakehead::dict<snakehead::str, snakehead::Any> tmp_7 = snakehead::reflect::vars(ok);
     SNK_CHECK(49);
     for (auto [k, w] : tmp_7.items()) {
+        SNK_SAFEPOINT(49);
         snakehead::print(k);
     }
     Lazy* c = snakehead::init(snakehead::make<Lazy>(), false);

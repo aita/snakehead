@@ -98,6 +98,7 @@ template <class S> double Gallery<S>::total()
     SNK_ENTER();
     double t = 0.0;
     for (S s : items) {
+        SNK_SAFEPOINT(32);
         // L33: t += s.area()
         double area_1 = s->area();
         SNK_CHECK(33);
@@ -115,6 +116,7 @@ template <class S> snakehead::str Gallery<S>::names()
     // L37: return ", ".join([s.name for s in self.items])
     snakehead::list<snakehead::str> __snk_comp_37_25;
     for (S __snk_v_s_37_25 : items) {
+        SNK_SAFEPOINT(37);
         __snk_comp_37_25.append(__snk_v_s_37_25->name);
     }
     return snakehead::str(", ").join(__snk_comp_37_25);
@@ -128,6 +130,7 @@ template <class S> S Gallery<S>::biggest()
     SNK_ENTER();
     S best = items[0];
     for (S s : items) {
+        SNK_SAFEPOINT(41);
         // L42: if s.area() > best.area():
         //          best = s
         double area_1 = s->area();

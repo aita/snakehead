@@ -1059,6 +1059,7 @@ int run_main(void (*body)(), int argc, char** argv)
 int run_main(void (*body)(), int argc, char** argv, const Function* top, std::int32_t line)
 {
     init_argv(argc, argv);
+    catch_sigint();   // Ctrl+C: KeyboardInterrupt at the next safe point (SPEC.md 4.6)
     auto run = [&] { body(); };
     const bool faulted = !detail::enter_as(RecoveryRole::main, run);
     std::fflush(stdout);
@@ -1073,7 +1074,9 @@ int run_main(void (*body)(), int argc, char** argv, const Function* top, std::in
     }
     if (stopped() != Fatal::none)   // a host entry inside the program (a driver) was stopped
         return 1;   // (status 1 for every kind, as an uncaught exception)
-    const int status = main_status(faulted);
+    const BaseException* uncaught = faulted ? (ctx().fault.kind == FaultKind::Uncaught ? ctx().fault_object : nullptr) : ctx().raised;
+    const bool interrupted = uncaught != nullptr && is<KeyboardInterrupt>(uncaught);
+    int status = main_status(faulted);
     // then the generators still suspended where a cleanup waits are closed, as CPython closes
     // them at its end (SPEC.md 5.2 A8): the exception that ended the program is done with
     ctx().raised = nullptr;
@@ -1082,6 +1085,8 @@ int run_main(void (*body)(), int argc, char** argv, const Function* top, std::in
     std::fflush(stdout);
     if (stopped() != Fatal::none)   // a fatal error inside a close: status 1, as every fatal error
         return 1;
+    if (interrupted)   // as CPython ends after an uncaught KeyboardInterrupt
+        status = detail::interrupted_exit();
     return status;
 }
 

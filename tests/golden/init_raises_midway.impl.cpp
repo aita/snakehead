@@ -163,6 +163,7 @@ void main()
     Part* p;
     for (auto [name, size] : snakehead::list<std::pair<snakehead::str,
          snakehead::Int>>{std::pair<snakehead::str, snakehead::Int>{"a", 1}, std::pair<snakehead::str, snakehead::Int>{"b", -1}, std::pair<snakehead::str, snakehead::Int>{"s1", 3}, std::pair<snakehead::str, snakehead::Int>{"s2", 30}, std::pair<snakehead::str, snakehead::Int>{"c", 2}}) {
+        SNK_SAFEPOINT(51);
         snakehead::try_(
             [&] {
                 SNK_FRAME(void);
@@ -177,10 +178,12 @@ void main()
     }
     for (Part* p_item_1 : seen) {
         p = p_item_1;
+        SNK_SAFEPOINT(57);
         snakehead::print(p->name, p->size, p->parts);
     }
     snakehead::list<Strict*> __snk_comp_59_13;
     for (Part* __snk_v_p_59_13 : seen) {
+        SNK_SAFEPOINT(59);
         if (snakehead::is<Strict>(__snk_v_p_59_13)) {
             __snk_comp_59_13.append(static_cast<Strict*>(__snk_v_p_59_13));
         }
@@ -189,37 +192,44 @@ void main()
     // L60: print([s.limit for s in strict])
     snakehead::list<snakehead::Int> __snk_comp_60_10;
     for (Strict* __snk_v_s_60_10 : strict) {
+        SNK_SAFEPOINT(60);
         __snk_comp_60_10.append(__snk_v_s_60_10->limit);
     }
     snakehead::print(__snk_comp_60_10);
     seen.clear();
     snakehead::Int refused = 0;
-    for (std::int64_t i = 0; i < 20000; i++) {
-        snakehead::try_(
-            [&] {
-                SNK_FRAME(void);
-                ::init_raises_midway::build("s" + snakehead::to_str(snakehead::Int(i)),
-                                            snakehead::Int(i) % 40, seen);
-                SNK_CHECK(65);
-            },
-            snakehead::quiet(snakehead::except<Refused>([&](Refused*) {
-                refused += 1;
-            })));
-        SNK_PASS
-        if (snakehead::Int(i) % 100 != 0) {
-            seen.pop();
-            SNK_CHECK(69);
+    for (std::int64_t i = 0; i < 20000; ) {
+        SNK_SAFEPOINT(63);
+        const std::int64_t i_end_1 = snakehead::range_block_end(i, 20000, 1);
+        for (; i < i_end_1; i++) {
+            snakehead::try_(
+                [&] {
+                    SNK_FRAME(void);
+                    ::init_raises_midway::build("s" + snakehead::to_str(snakehead::Int(i)),
+                                                snakehead::Int(i) % 40, seen);
+                    SNK_CHECK(65);
+                },
+                snakehead::quiet(snakehead::except<Refused>([&](Refused*) {
+                    refused += 1;
+                })));
+            SNK_PASS
+            if (snakehead::Int(i) % 100 != 0) {
+                seen.pop();
+                SNK_CHECK(69);
+            }
         }
     }
     // L70: print(len(seen), refused, sum(p.size for p in seen), sum(len(p.parts) for p in seen))
     snakehead::Int tmp_1 = snakehead::len(seen);
     snakehead::list<snakehead::Int> __snk_comp_70_33;
     for (Part* __snk_v_p_70_33 : seen) {
+        SNK_SAFEPOINT(70);
         __snk_comp_70_33.append(__snk_v_p_70_33->size);
     }
     snakehead::Int tmp_2 = snakehead::list_sum(__snk_comp_70_33);
     snakehead::list<snakehead::Int> __snk_comp_70_60;
     for (Part* __snk_v_p_70_60 : seen) {
+        SNK_SAFEPOINT(70);
         __snk_comp_70_60.append(snakehead::len(__snk_v_p_70_60->parts));
     }
     snakehead::Int tmp_3 = snakehead::list_sum(__snk_comp_70_60);

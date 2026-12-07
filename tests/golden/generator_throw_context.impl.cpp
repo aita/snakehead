@@ -561,6 +561,7 @@ void main()
             //          print(v)
             snakehead::Generator<snakehead::Int, snakehead::NoneType, snakehead::NoneType>* generator_1 = g1;
             while (generator_1->next(v)) {
+                SNK_SAFEPOINT(60);
                 snakehead::print(v);
             }
             SNK_CHECK(60);

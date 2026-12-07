@@ -1,0 +1,5 @@
+work: may raise Stop; noalloc
+guarded: may raise Stop; may allocate: line 21 allocates a str
+main: may raise Stop; may allocate: line 30 calls guarded, which allocates a str (line 21)
+$init: may raise Stop; may allocate: line 41 calls main, which calls guarded, which allocates a str (line 21)
+$start: may raise Stop; may allocate: line 41 calls $init, which calls main, which calls guarded, which allocates a str (line 21)

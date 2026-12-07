@@ -11,64 +11,64 @@ file jobs_basic.impl.cpp jobs_basic.py
 f 47 53 21 __init__
 71 26 def squares(n: int) -> list[int]:
 76 27 return [i * i for i in range(n)]
-f 72 81 26 squares
-84 30 def tally(name: str, n: int, step: int) -> Tally:
-89 31 parts = [i * step for i in range(n)]
-94 32 return Tally(name.upper(), sum(parts), parts)
-f 85 96 30 tally
-99 35 def collatz(start: int, limit: int) -> int:
-104 36 steps = 0
-105 37 n = start
-106 38 while n != 1:
-107 39 n = n // 2 if n % 2 == 0 else 3 * n + 1
-108 40 steps += 1
-109 41 if steps > limit:
-111 42 raise Overflow(limit)
-116 43 return steps
-f 100 117 35 collatz
-120 46 def label(pair: tuple[str, int], scale: float) -> str:
-125 47 return f"{pair[0]}={pair[1] * scale:.1f}"
-f 121 127 46 label
-130 50 def weigh(xs: tuple[float, ...], words: tuple[tuple[str, int], ...]) -> str:
-137 51 total = sum(xs, 0.0) + sum(n for _, n in words)
-144 52 return f"{len(xs)} {len(words)} {total:.1f} {words[-1][0]} {LIMIT}"
-f 132 146 50 weigh
-149 55 def nothing(n: int) -> None:
-154 56 xs = [str(i) for i in range(n)]
-159 57 xs.clear()
-f 150 160 55 nothing
-163 60 def main() -> None:
-168 61 a = jobs.submit(squares, 10)
-170 62 b = jobs.submit(tally, "sum", 5, 3)
-172 63 cs = [jobs.submit(collatz, s, LIMIT) for s in [6, 7, 27, 97]]
-178 64 d = jobs.submit(label, ("x", 4), 2.5)
-181 65 e = jobs.submit(nothing, 100)
-184 66 print(a.result())
-187 67 t = b.result()
-189 68 print(t.name, t.total, t.parts)
-190 69 t.parts.append(99)
-192 70 print(len(t.parts), b.result().parts[-1])
-197 71 for c in cs:
-198 72 try:
-202 73 print("steps", c.result())
-l 199 205
-207 75 print("overflow", err.limit)
-l 206 208
-209 72 try:
-212 76 print(d.result())
-215 77 xs: tuple[float, ...] = (1.5, 2.5)
-216 78 words: tuple[tuple[str, int], ...] = (("x", 1), ("y", 2), ("z", 3))
-222 79 w = jobs.submit(weigh, xs, words)
-225 80 print(w.result())
-228 81 e.result()
-230 82 print("nothing", e.done())
-232 83 print(a.done(), b.done())
-235 84 f = jobs.submit(collatz, 27, 10)
-237 85 for _ in range(2):
-238 86 try:
-241 87 f.result()
-l 239 243
-245 89 print("again", err.limit)
-l 244 246
-247 86 try:
-f 164 249 60 main
+f 72 86 26 squares
+89 30 def tally(name: str, n: int, step: int) -> Tally:
+94 31 parts = [i * step for i in range(n)]
+104 32 return Tally(name.upper(), sum(parts), parts)
+f 90 106 30 tally
+109 35 def collatz(start: int, limit: int) -> int:
+114 36 steps = 0
+115 37 n = start
+116 38 while n != 1:
+118 39 n = n // 2 if n % 2 == 0 else 3 * n + 1
+119 40 steps += 1
+120 41 if steps > limit:
+122 42 raise Overflow(limit)
+127 43 return steps
+f 110 128 35 collatz
+131 46 def label(pair: tuple[str, int], scale: float) -> str:
+136 47 return f"{pair[0]}={pair[1] * scale:.1f}"
+f 132 138 46 label
+141 50 def weigh(xs: tuple[float, ...], words: tuple[tuple[str, int], ...]) -> str:
+148 51 total = sum(xs, 0.0) + sum(n for _, n in words)
+156 52 return f"{len(xs)} {len(words)} {total:.1f} {words[-1][0]} {LIMIT}"
+f 143 158 50 weigh
+161 55 def nothing(n: int) -> None:
+166 56 xs = [str(i) for i in range(n)]
+176 57 xs.clear()
+f 162 177 55 nothing
+180 60 def main() -> None:
+185 61 a = jobs.submit(squares, 10)
+187 62 b = jobs.submit(tally, "sum", 5, 3)
+189 63 cs = [jobs.submit(collatz, s, LIMIT) for s in [6, 7, 27, 97]]
+196 64 d = jobs.submit(label, ("x", 4), 2.5)
+199 65 e = jobs.submit(nothing, 100)
+202 66 print(a.result())
+205 67 t = b.result()
+207 68 print(t.name, t.total, t.parts)
+208 69 t.parts.append(99)
+210 70 print(len(t.parts), b.result().parts[-1])
+215 71 for c in cs:
+217 72 try:
+221 73 print("steps", c.result())
+l 218 224
+226 75 print("overflow", err.limit)
+l 225 227
+228 72 try:
+231 76 print(d.result())
+234 77 xs: tuple[float, ...] = (1.5, 2.5)
+235 78 words: tuple[tuple[str, int], ...] = (("x", 1), ("y", 2), ("z", 3))
+241 79 w = jobs.submit(weigh, xs, words)
+244 80 print(w.result())
+247 81 e.result()
+249 82 print("nothing", e.done())
+251 83 print(a.done(), b.done())
+254 84 f = jobs.submit(collatz, 27, 10)
+256 85 for _ in range(2):
+257 86 try:
+260 87 f.result()
+l 258 262
+264 89 print("again", err.limit)
+l 263 265
+266 86 try:
+f 181 268 60 main

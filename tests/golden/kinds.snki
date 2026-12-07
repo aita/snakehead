@@ -13,6 +13,6 @@ def attributes(a: Animal) -> None: may raise TypeError, AttributeError, Recursio
 class Medal(creatures.Badge): heap dataclass
   field metal: str
   dataclass eq repr; init(label: str, level: int = 1, metal: str = "gold")
-def tags() -> None: may raise TypeError, AttributeError, RecursionError; may allocate
-def main() -> None: may raise RecursionError, TypeError, AttributeError, IndexError; may allocate
+def tags() -> None: may raise TypeError, AttributeError, KeyboardInterrupt, RecursionError; may allocate
+def main() -> None: may raise RecursionError, TypeError, AttributeError, KeyboardInterrupt, IndexError; may allocate
 cpp-interface 8b32f768df4b71165e70b5e8404125da

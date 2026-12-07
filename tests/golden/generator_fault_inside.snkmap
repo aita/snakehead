@@ -33,21 +33,22 @@ c 169 196 21 inner
 c 264 285 33 middle
 292 39 print("middle finally")
 c 289 293 33 middle
-304 36 with Scope("middle"):
-c 297 336 33 middle
-346 37 yield v * 10
-c 340 358 33 middle
-373 34 try:
-c 362 389 33 middle
-451 42 def main() -> None:
-456 43 try:
-460 44 for m in middle([1, 2]):
-466 45 print("got", m)
-l 463 469
-l 470 472
-473 44 for m in middle([1, 2]):
-l 457 474
-476 47 print("main finally")
+303 35 for v in inner(xs):
+308 36 with Scope("middle"):
+c 297 340 33 middle
+350 37 yield v * 10
+c 344 362 33 middle
+377 34 try:
+c 366 393 33 middle
+455 42 def main() -> None:
+460 43 try:
+464 44 for m in middle([1, 2]):
+471 45 print("got", m)
+l 467 474
 l 475 477
-478 43 try:
-f 452 479 42 main
+478 44 for m in middle([1, 2]):
+l 461 479
+481 47 print("main finally")
+l 480 482
+483 43 try:
+f 456 484 42 main

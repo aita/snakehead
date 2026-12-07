@@ -134,6 +134,7 @@ snakehead::list<snakehead::fn<snakehead::str()>> loop_over_list(snakehead::list<
     snakehead::Cell<snakehead::str>* w = snakehead::make<snakehead::Cell<snakehead::str>>();
     snakehead::list<snakehead::fn<snakehead::str()>> out_;
     for (snakehead::str w_value : words) {
+        SNK_SAFEPOINT(17);
         w->value = snakehead::shaded(w_value);
         out_.append(lambda_closure_18_19{w});
     }
@@ -175,6 +176,7 @@ snakehead::fn<snakehead::str()> loop_pairs(snakehead::list<std::pair<snakehead::
     snakehead::Cell<snakehead::Int>* n = snakehead::make<snakehead::Cell<snakehead::Int>>();
     snakehead::fn<snakehead::str()> last = lambda_closure_23_30{};
     for (auto [name_value, n_value] : pairs) {
+        SNK_SAFEPOINT(24);
         name->value = snakehead::shaded(name_value);
         n->value = n_value;
         last = lambda_closure_25_15{name, n};
@@ -203,13 +205,17 @@ snakehead::list<snakehead::Int> seen_while_looping()
     SNK_ENTER();
     snakehead::Cell<snakehead::Int>* i = snakehead::make<snakehead::Cell<snakehead::Int>>();
     snakehead::list<snakehead::Int> got;
-    for (std::int64_t i_value = 0; i_value < 4; i_value++) {
-        i->value = i_value;
-        snakehead::fn<snakehead::Int()> peek = peek_closure_32_8{i};
-        // L34: got.append(peek())
-        snakehead::Int result_1 = peek();
-        SNK_CHECK(34);
-        got.append(result_1);
+    for (std::int64_t i_value = 0; i_value < 4; ) {
+        SNK_SAFEPOINT(31);
+        const std::int64_t i_value_end_1 = snakehead::range_block_end(i_value, 4, 1);
+        for (; i_value < i_value_end_1; i_value++) {
+            i->value = i_value;
+            snakehead::fn<snakehead::Int()> peek = peek_closure_32_8{i};
+            // L34: got.append(peek())
+            snakehead::Int result_1 = peek();
+            SNK_CHECK(34);
+            got.append(result_1);
+        }
     }
     return got;
 }
@@ -333,6 +339,7 @@ snakehead::fn<snakehead::str()> with_targets()
     snakehead::Cell<Box*>* b = snakehead::make<snakehead::Cell<Box*>>();
     snakehead::fn<snakehead::str()> get = lambda_closure_73_29{};
     for (snakehead::str label : snakehead::list<snakehead::str>{"a", "b"}) {
+        SNK_SAFEPOINT(74);
         // L75: with Box(label) as b:
         //          get = lambda: b.label
         Box* box_1 = snakehead::init(snakehead::make<Box>(), label);
@@ -379,23 +386,27 @@ snakehead::list<snakehead::Int> except_targets()
     SNK_ENTER();
     snakehead::Cell<Oops*>* e = snakehead::make<snakehead::Cell<Oops*>>();
     snakehead::list<snakehead::Int> got;
-    for (std::int64_t k = 0; k < 2; k++) {
-        snakehead::try_(
-            [&] {
-                SNK_FRAME(void);
-                ::closure_shared_targets::fail(snakehead::Int(k) + 7);
-                SNK_CHECK(94);
-            },
-            snakehead::except<Oops>([&](Oops* e_value) {
-                SNK_FRAME(void);
-                e->value = snakehead::shaded(e_value);
-                snakehead::fn<snakehead::Int()> read = lambda_closure_96_38{e};
-                // L97: got.append(read())
-                snakehead::Int result_1 = read();
-                SNK_CHECK(97);
-                got.append(result_1);
-            }));
-        SNK_PASS
+    for (std::int64_t k = 0; k < 2; ) {
+        SNK_SAFEPOINT(92);
+        const std::int64_t k_end_1 = snakehead::range_block_end(k, 2, 1);
+        for (; k < k_end_1; k++) {
+            snakehead::try_(
+                [&] {
+                    SNK_FRAME(void);
+                    ::closure_shared_targets::fail(snakehead::Int(k) + 7);
+                    SNK_CHECK(94);
+                },
+                snakehead::except<Oops>([&](Oops* e_value) {
+                    SNK_FRAME(void);
+                    e->value = snakehead::shaded(e_value);
+                    snakehead::fn<snakehead::Int()> read = lambda_closure_96_38{e};
+                    // L97: got.append(read())
+                    snakehead::Int result_1 = read();
+                    SNK_CHECK(97);
+                    got.append(result_1);
+                }));
+            SNK_PASS
+        }
     }
     return got;
 }
@@ -423,6 +434,7 @@ snakehead::Int counted()
     total->value = 0;
     snakehead::fn<void(snakehead::Int)> add = add_closure_103_4{total};
     for (std::int64_t j = 0; j < 5; j++) {
+        SNK_SAFEPOINT(106);
         add(snakehead::Int(j));
         SNK_CHECK(107);
         if (j == 3) {
@@ -444,6 +456,7 @@ void main()
     snakehead::list<snakehead::fn<snakehead::Int()>> loop_lambdas_1 = ::closure_shared_targets::loop_lambdas();
     SNK_CHECK(114);
     for (snakehead::fn<snakehead::Int()> __snk_v_f_114_10 : loop_lambdas_1) {
+        SNK_SAFEPOINT(114);
         // L114: [f() for f in loop_lambdas()])
         snakehead::Int result_1 = __snk_v_f_114_10();
         SNK_CHECK(114);
@@ -458,6 +471,7 @@ void main()
                                                                                                                                                  "z"});
     SNK_CHECK(115);
     for (snakehead::fn<snakehead::str()> __snk_v_f_115_10 : loop_over_list_1) {
+        SNK_SAFEPOINT(115);
         // L115: [f() for f in loop_over_list(["x", "y", "z"])])
         snakehead::str result_2 = __snk_v_f_115_10();
         SNK_CHECK(115);

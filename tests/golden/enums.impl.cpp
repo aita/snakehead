@@ -154,6 +154,7 @@ void main()
     State s;
     for (State s_item_1 : enum_members_(State{})) {
         s = s_item_1;
+        SNK_SAFEPOINT(109);
         snakehead::print(s, snakehead::str(repr_text(s)), snakehead::str(enum_name_(s)),
                          enum_value_(s));
     }
@@ -174,15 +175,20 @@ void main()
     snakehead::print(describe_1, describe_2);
     Unit* u = snakehead::init(unit_obj.make(), "orc");
     SNK_CHECK(114);
-    for (std::int64_t _ = 0; _ < 4; _++) {
-        u->hit();
-        SNK_CHECK(116);
-        snakehead::print(u->name, u->state_, u->hp);
+    for (std::int64_t _ = 0; _ < 4; ) {
+        SNK_SAFEPOINT(115);
+        const std::int64_t __end_1 = snakehead::range_block_end(_, 4, 1);
+        for (; _ < __end_1; _++) {
+            u->hit();
+            SNK_CHECK(116);
+            snakehead::print(u->name, u->state_, u->hp);
+        }
     }
     snakehead::dict<State, snakehead::Int> counts;
     for (State s_item_2 : snakehead::list<State>{State::IDLE, State::DEAD, State::IDLE,
                                                  State::WALKING}) {
         s = s_item_2;
+        SNK_SAFEPOINT(119);
         counts.set(s, counts.get(s, 0) + 1);
     }
     snakehead::print(counts);

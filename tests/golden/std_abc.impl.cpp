@@ -202,6 +202,7 @@ void main()
     SNK_CHECK(54);
     snakehead::list<Shape*> shapes{square_1, snakehead::init(snakehead::make<Circle>(), 1.0)};
     for (Shape* s : shapes) {
+        SNK_SAFEPOINT(55);
         // L56: print(s.describe())
         snakehead::str describe_1 = s->describe();
         SNK_CHECK(56);

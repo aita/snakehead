@@ -9,30 +9,30 @@ file score.impl.cpp score.py
 35 41 HISTORY = [0]
 f 30 36 38 reset
 50 23 for _ in range(n):
-51 24 TICKS += 1
-53 25 yield TICKS
-c 42 66 21 ticker
-105 10 def add(n: int) -> None:
-110 12 SCORE += n
-111 13 HISTORY.append(SCORE)
-f 106 112 10 add
-115 16 def rename(s: str) -> None:
-120 18 NAME = s
-f 116 121 16 rename
-123 29 def bump() -> None:
-128 31 TICKS += 10
-f 124 129 29 bump
-134 28 def counter() -> int:
-139 29 def bump() -> None:
-140 33 bump()
-142 34 return TICKS
-f 135 143 28 counter
-146 4 SCORE = 0
-152 5 HISTORY: list[int] = []
-153 6 NAME = "none"
-154 7 TICKS = 0
-f 147 155 1 <module>
-158 4 SCORE = 0
+55 24 TICKS += 1
+57 25 yield TICKS
+c 42 70 21 ticker
+109 10 def add(n: int) -> None:
+114 12 SCORE += n
+115 13 HISTORY.append(SCORE)
+f 110 116 10 add
+119 16 def rename(s: str) -> None:
+124 18 NAME = s
+f 120 125 16 rename
+127 29 def bump() -> None:
+132 31 TICKS += 10
+f 128 133 29 bump
+138 28 def counter() -> int:
+143 29 def bump() -> None:
+144 33 bump()
+146 34 return TICKS
+f 139 147 28 counter
+150 4 SCORE = 0
+156 5 HISTORY: list[int] = []
+157 6 NAME = "none"
+158 7 TICKS = 0
+f 151 159 1 <module>
+162 4 SCORE = 0
 file globals.cppm globals.py
 0 28 main()
 file globals.impl.cpp globals.py
@@ -48,13 +48,13 @@ f 22 27 9 double
 44 19 score.Board().reset()
 46 20 print(score.SCORE, score.HISTORY, HISTORY)
 48 21 print(list(ticker(3)), score.TICKS, score.counter(), score.TICKS)
-59 22 double()
-61 23 double()
-63 24 print(LOCAL)
-f 31 64 14 main
-67 3 import score
-74 4 from score import HISTORY, NAME, SCORE, add, ticker
-77 6 LOCAL = 1
-f 68 78 1 <module>
-81 3 import score
-100 14 def main() -> None:
+60 22 double()
+62 23 double()
+64 24 print(LOCAL)
+f 31 65 14 main
+68 3 import score
+75 4 from score import HISTORY, NAME, SCORE, add, ticker
+78 6 LOCAL = 1
+f 69 79 1 <module>
+82 3 import score
+101 14 def main() -> None:

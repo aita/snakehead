@@ -179,6 +179,7 @@ void tags()
                                                 snakehead::init(snakehead::make<::creatures::Badge>(), "b", 2),
                                                 snakehead::init(snakehead::make<Medal>(), "c", 3, "silver")};
     for (::creatures::Tag* t : all_tags) {
+        SNK_SAFEPOINT(60);
         snakehead::print(t->str_(), snakehead::type_repr(snakehead::type_of(t)),
                          t->eq_(snakehead::init(badge_obj.make(), "b", 2)), true,
                          ::creatures::Tag::KIND);
@@ -217,6 +218,7 @@ void main()
     SNK_CHECK(72);
     snakehead::list<::creatures::Animal*> zoo{dog_1, puppy_1, cat_1, lion_1, animal_1};
     for (::creatures::Animal* a : zoo) {
+        SNK_SAFEPOINT(73);
         // L74: print(describe(a), "|", a.sound(), "|", tricks_of(a), "|", kind(a))
         snakehead::str describe_1 = ::kinds::describe(a);
         SNK_CHECK(74);

@@ -4354,8 +4354,8 @@ SPEC.md 3.3) stays a fault that no except clause catches: `fault_to_pending` lea
 run on its way out (a raise or a fault in a finally or `__exit__` there replaces it, as CPython's
 would, with it as the `__context__`), a job's keeps it for `result()`, and it is not in the raise
 sets; a generator's region drops a raise in its cleanup on such a fault's way out; `raise
-KeyboardInterrupt` (or a subclass) is rejected at compile time until 4.6 (`raise SystemExit` was
-too, until C6); the operator, `__str__` and host-virtual rules check
+KeyboardInterrupt` (or a subclass) was rejected at compile time until 4.6 was built (C8), as
+`raise SystemExit` was until C6; the operator, `__str__` and host-virtual rules check
 user classes only (a built-in raise inside those methods is not rejected until Q1 and H1); a
 `MemoryError` fault has no object and goes on
 outward everywhere; the uncaught report gives `Type: arg` for one
@@ -4472,7 +4472,7 @@ is narrowed), and OSError's `[Errno n]` text.
   and Snakehead has no `NoReturn` yet). The narrowings and the count of 4.7 take a `sys.exit()`
   statement for the end of its block (`Check.is_sys_exit`, which resolves the name: `import sys
   as s; s.exit()` too). `raise SystemExit(...)` is no longer
-  rejected (`KeyboardInterrupt` still is, until 4.6). Uncaught, `run_main` ends the program with
+  rejected (nor, since C8, is `KeyboardInterrupt`: "Interrupt checks" below). Uncaught, `run_main` ends the program with
   `system_exit_status` (CPython's `_Py_HandleSystemExit`): no report; 0 for no code or None,
   the int (a bool's 0 or 1), otherwise `str(code)` on stderr and status 1. A host entry is not
   changed (9.4 C2 is open).
@@ -5150,7 +5150,9 @@ snakehead::activation depth_;             // its line. The destructor is --depth
   to 0, and the slow path tells the two apart and puts the limit back. A copy that does not
   count has no compare at its entry and so no check there; it is a chain without a cycle, so
   it ends or reaches a loop's back edge, which needs a test of its own in every copy. Where
-  the interrupt arrives is a listed difference (8.1 item 7), so C8 may use this.
+  the interrupt arrives is a listed difference (8.1 item 7), so C8 may use this. Built (C8): every function counts (no copies yet), so its entry tests the shared flag
+  beside the depth in the same unlikely branch (`enter_and_poll`) instead: the limit is per
+  thread and a request comes from another thread or a signal handler, which cannot reach it.
 
 ### 5. Fatal errors
 
@@ -5437,6 +5439,99 @@ the header and of two lines per function, not of the tests.
   tried.
 - The debug check of question 1 (`expect_clear()` before every operation that can raise) is a
   statement before the operation, not part of its test; it is not in these macros.
+
+### 8. Interrupt checks (4.6; built: C8)
+
+- **Where:** the entry of every function or method that counts its depth and is on a cycle of
+  calls (`Effects.polls_at_entry_*`: `SNK_ENTER_POLL`, whose test is
+  `snakehead::enter_and_poll()`), and the back edge of every loop of a function that counts,
+  comprehensions' included. Code that runs without end loops or recurses, so these bound the
+  time between two safe points: a chain of calls without a cycle ends or reaches a loop (the
+  note on counting copies above makes the same argument). Polling every entry cost +28% on
+  aobench (an inlined vector method's entry in its hot loop). Library code that counts nothing
+  (stdlib/, but for a function on a cycle) polls nowhere. A generator's resumption is not a
+  safe point (its loops are).
+- **How a loop polls:**
+  - A loop over a range with no `break` leaving it, outside a generator's machine, is
+    **strip-mined** (`lfor_range`): an outer loop with `SNK_SAFEPOINT(line)` takes the next
+    block of at most `snakehead::poll_block_steps` (4096) steps, and an inner loop without a
+    test runs it, which the C++ compiler unrolls, vectorises or folds as it would the loop
+    without one. The block's end comes from `snakehead::range_block_end(i, stop, step)`
+    (compared on 64 unsigned bits, no overflow), or, for a loop counted down on its trip count
+    (`reversed(range(...))`), from `range_block_steps(left)`. A `return`, a `continue` and a
+    test's return need nothing; a `break` would have to leave both loops, and a generator would
+    keep the block's end across a yield, so those keep the per-iteration test. 4096: the test is
+    under 0.03% of the cheapest body, every unroll and vector width fits a block, and the time
+    between two safe points stays 4096 bodies.
+  - Every other loop (`while`, a loop over a list, a dict, a generator, a range with a `break`)
+    tests at the top of its body (`SNK_SAFEPOINT(line)`; in a generator's machine, which has no
+    frame, `if (!SNK_POLL())` and the generator's exit), so that `continue` needs nothing.
+  - A **leaf range** does not poll: constant bounds of at most 4096 steps, and a body that runs
+    no loop and calls none of the program's functions or methods nor a function value
+    (`Effects.leaf_body`). Its whole run is at most 4096 bodies of bounded time. A built-in that
+    calls back into the program (a `key=`, a `__repr__`) is not counted: the code it runs polls
+    in its own loops and recursions. Any other constant range polls once per block, so a short
+    one polls once, at its first step.
+- **The analyses:** `Effects.polling_loops` (the polling loop statements, by id) is filled
+  before the raise sets; such a loop may raise `KeyboardInterrupt`, and so does a function
+  whose entry polls (beside `RecursionError`), whatever the kind of build (4.5, 4.6).
+  `@noraise` and `--effects` leave it out as they leave `RecursionError` out (4.5: "judged on
+  the shipping build's shape"). The lowering reads `Effects.polls`, so a loop has a safe point
+  exactly when its raise set says so.
+- **The runtime** (`snakehead/interrupt.hpp`, `src/interrupt.cpp`; not errors.hpp): one
+  `std::atomic<std::uint32_t>` shared by every thread (always lock-free: a `static_assert`), 0
+  when there is nothing to do. A safe point is a relaxed load and a branch predicted not
+  taken; the rest is `safepoint_slow()`, out of line: the first safe point of a thread that
+  takes requests to clear the request bit raises `KeyboardInterrupt()` (no args, as CPython's
+  handler), first raised at the safe point's place (its caller's return address), so the report
+  of an uncaught one names a line of the program. `request_interrupt()` is one `fetch_or`,
+  async-signal-safe. `interrupt_pending()` reads the bit.
+- **Which thread takes it:** as CPython delivers a signal to its main thread only, every thread
+  but a job's worker (jobs.cpp calls `set_takes_interrupts(false)` on its workers): the thread
+  of `run_main`, or a host's threads that enter script code. A worker passes its safe points
+  (through the slow path while a request waits) and leaves the request to the main thread. So a
+  job that loops while the main thread waits in its `result()` is not interrupted by the first
+  Ctrl+C; the second ends the process (below). A job run on the caller's thread (no workers, or
+  `result()` of one no worker took) is the caller's code and takes it.
+- **The poll callback:** `set_interrupt_poll(fn, data, every)` sets it and a second bit. Only
+  the thread that set it polls, once in `every` of its safe points (default 1024). While it is
+  set, every safe point of every thread takes the slow path (a call, a thread-local count, a
+  compare: a few nanoseconds, per block of a strip-mined loop or per iteration of another), so
+  a host that can watch from a thread of its own and call `request_interrupt()` keeps the fast
+  path; a host that sets none pays nothing.
+- **Stand-alone** (`run_main`): a SIGINT handler (`sigaction`, `SA_RESTART`: a system call it
+  interrupts is restarted, so `time.sleep` and `input()` finish first) or, on Windows, a
+  console control handler for Ctrl+C (`SetConsoleCtrlHandler`; Ctrl+Break and closing keep
+  their default), each doing one `fetch_or`; none on WebAssembly. **A second Ctrl+C** while the
+  first still waits for a safe point (the program is blocked in `input()`, a sleep, a C
+  function, `result()`, a deadlock) ends the process: SIGINT's default action (`signal(SIGINT,
+  SIG_DFL); raise(SIGINT)`, async-signal-safe), on Windows the handler's FALSE (the default
+  handler ends it). After an uncaught `KeyboardInterrupt` (the report, then the closes of 5.2
+  A8) the program ends as CPython's does: killed by SIGINT with its default action;
+  `STATUS_CONTROL_C_EXIT` on Windows; 130 on WebAssembly. `snakehead run` ignores SIGINT while
+  the program runs (on Windows the C runtime's SIGINT, which takes the console's Ctrl+C), so a
+  Ctrl+C at the terminal reaches the program alone, which reports and ends; it gives 130 for a
+  program SIGINT ended.
+- **Methods the runtime calls** (`__eq__`, `__hash__`, `__repr__`, `__str__`, `__lt__`, ...,
+  `runtime_called` in decls.ml): one on a cycle of calls polls at its entry, and a
+  `KeyboardInterrupt` pending where it returns into the runtime takes the transitional path
+  of those methods until Q1 (`onward_if_raised`: it goes on as a fault to the innermost guard,
+  skipping the runtime frames' destructors), as any exception they raise does today.
+- **The kinds of build:** the generated C++ is the same; `snakehead build --shipping` (and
+  `run`; only under a host: `build(main=...)` or `build(runner=...)`; refused on `check` and
+  `cpp`) compiles every unit it compiles for the program (its modules, the host's sources and
+  main) with `SNAKEHEAD_NO_INTERRUPT_CHECKS`, which turns `SNK_ENTER_POLL` into `SNK_ENTER`
+  (the depth alone) and `SNK_POLL()` into `true`, in a build directory of its own
+  (`<toolchain>-<profile>-shipping`). The runtime is the same in every kind (nothing of it
+  reads the macro).
+- **Not built:** `terminate_script()` (4.6, proposed: it needs a fatal stop "by the host",
+  which is 4.4 and 4.8's report, track R); a `time.sleep` cut short by Ctrl+C (CPython's sleep
+  returns early and raises; here the sleep finishes, then the next safe point raises).
+- **Cost** (release, clang 21, Linux, median of 5 against the base, the machine shared): aobench
+  +1%; a tight range loop of arithmetic with a dependency +0.3%; a range loop of calls to an
+  inlined function +8%; a nest of range loops clang folds to a closed form stays folded (2 ms);
+  recursive fib +6% (the entry's poll); a nest of `while` loops clang folded loses the fold
+  (2 ms to 330 ms: `while` keeps the per-iteration test).
 
 ### Tasks, jobs and asyncio: what they need of this
 

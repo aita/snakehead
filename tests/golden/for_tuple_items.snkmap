@@ -11,24 +11,24 @@ f 24 29 6 __init__
 56 14 def total(a: int, b: int, c: int) -> int:
 61 15 t = 0
 62 16 for x in (a, b, c):
-63 17 t += x
-65 18 return t
-f 57 66 14 total
-69 21 def main() -> None:
-75 22 print(total(1, 2, 3))
-78 23 for s in ("a", "b"):
-79 24 print(s)
-81 25 r = R(1)
-85 26 for o in (r, S(2), None):
-88 27 print(o is None)
-90 28 for i in (1, None, 3):
-93 29 print(i)
-97 30 for x in (r, S(5)):
-100 31 print(x.n)
-102 32 for f in (1.5, 2.5):
-103 33 print(f)
-105 34 n = 0
-106 35 for _ in (n, n + 1):
-107 36 n += 1
-109 37 print(n)
-f 70 110 21 main
+64 17 t += x
+66 18 return t
+f 57 67 14 total
+70 21 def main() -> None:
+76 22 print(total(1, 2, 3))
+79 23 for s in ("a", "b"):
+81 24 print(s)
+83 25 r = R(1)
+87 26 for o in (r, S(2), None):
+91 27 print(o is None)
+93 28 for i in (1, None, 3):
+97 29 print(i)
+101 30 for x in (r, S(5)):
+105 31 print(x.n)
+107 32 for f in (1.5, 2.5):
+109 33 print(f)
+111 34 n = 0
+112 35 for _ in (n, n + 1):
+114 36 n += 1
+116 37 print(n)
+f 71 117 21 main

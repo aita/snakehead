@@ -1,5 +1,5 @@
 snakehead-interface 1
 module report (report.py)
 imports totals
-def main() -> None: may raise Exception, RecursionError; may allocate
+def main() -> None: may raise RecursionError, Exception, KeyboardInterrupt; may allocate
 cpp-interface ed8007098b35a6d61c75ce634f9a9b00

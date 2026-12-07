@@ -7,6 +7,6 @@ either: may raise TypeError; may allocate: line 38 is a generator, whose call al
 Holder.__init__: noraise; noalloc
 selfish: may raise TypeError, RuntimeError; may allocate: line 53 is a generator, whose call allocates its frame
 stubborn: noraise; may allocate: line 82 is a generator, whose call allocates its frame
-main: may raise StopIteration, ValueError, TypeError, RuntimeError; may allocate: line 93 creates a generator, which allocates its frame
+main: may raise RuntimeError, StopIteration, ValueError, TypeError; may allocate: line 93 creates a generator, which allocates its frame
 $init: noraise; may allocate: line 50 allocates a Holder object (it escapes: stored in a module variable at line 50)
-$start: may raise StopIteration, ValueError, TypeError, RuntimeError; may allocate: line 92 calls $init, which allocates a Holder object (it escapes: stored in a module variable at line 50) (line 50)
+$start: may raise RuntimeError, StopIteration, ValueError, TypeError; may allocate: line 92 calls $init, which allocates a Holder object (it escapes: stored in a module variable at line 50) (line 50)

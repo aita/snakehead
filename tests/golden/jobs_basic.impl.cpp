@@ -74,8 +74,13 @@ snakehead::list<snakehead::Int> squares(snakehead::Int n)
     SNK_FRAME(snakehead::list<snakehead::Int>);
     SNK_ENTER();
     snakehead::list<snakehead::Int> __snk_comp_27_11;
-    for (std::int64_t __snk_v_i_27_11 = 0; __snk_v_i_27_11 < n; __snk_v_i_27_11++) {
-        __snk_comp_27_11.append(snakehead::Int(__snk_v_i_27_11) * snakehead::Int(__snk_v_i_27_11));
+    for (std::int64_t __snk_v_i_27_11 = 0; __snk_v_i_27_11 < n; ) {
+        SNK_SAFEPOINT(27);
+        const std::int64_t __snk_v_i_27_11_end_1 = snakehead::range_block_end(__snk_v_i_27_11,
+                                                                              n.value(), 1);
+        for (; __snk_v_i_27_11 < __snk_v_i_27_11_end_1; __snk_v_i_27_11++) {
+            __snk_comp_27_11.append(snakehead::Int(__snk_v_i_27_11) * snakehead::Int(__snk_v_i_27_11));
+        }
     }
     return __snk_comp_27_11;
 }
@@ -87,8 +92,13 @@ Tally* tally(snakehead::str name, snakehead::Int n, snakehead::Int step)
     SNK_FRAME(Tally*);
     SNK_ENTER();
     snakehead::list<snakehead::Int> __snk_comp_31_12;
-    for (std::int64_t __snk_v_i_31_12 = 0; __snk_v_i_31_12 < n; __snk_v_i_31_12++) {
-        __snk_comp_31_12.append(snakehead::Int(__snk_v_i_31_12) * step);
+    for (std::int64_t __snk_v_i_31_12 = 0; __snk_v_i_31_12 < n; ) {
+        SNK_SAFEPOINT(31);
+        const std::int64_t __snk_v_i_31_12_end_1 = snakehead::range_block_end(__snk_v_i_31_12,
+                                                                              n.value(), 1);
+        for (; __snk_v_i_31_12 < __snk_v_i_31_12_end_1; __snk_v_i_31_12++) {
+            __snk_comp_31_12.append(snakehead::Int(__snk_v_i_31_12) * step);
+        }
     }
     snakehead::list<snakehead::Int> parts = __snk_comp_31_12;
     return snakehead::init(snakehead::make<Tally>(), name.upper(), snakehead::list_sum(parts),
@@ -104,6 +114,7 @@ snakehead::Int collatz(snakehead::Int start, snakehead::Int limit)
     snakehead::Int steps = 0;
     snakehead::Int n = start;
     while (n != 1) {
+        SNK_SAFEPOINT(38);
         n = n % 2 == 0 ? snakehead::floordiv(n, snakehead::Int(2)) : 3 * n + 1;
         steps += 1;
         if (steps > limit) {
@@ -137,6 +148,7 @@ snakehead::str weigh(snakehead::tuple_of<double> xs, snakehead::tuple_of<std::pa
     double tmp_1 = snakehead::list_fsum(xs, 0.0);
     snakehead::list<snakehead::Int> __snk_comp_51_30;
     for (auto [__snk_v___51_30, __snk_v_n_51_30] : words) {
+        SNK_SAFEPOINT(51);
         __snk_comp_51_30.append(__snk_v_n_51_30);
     }
     double tmp_2 = snakehead::to_float(snakehead::list_sum(__snk_comp_51_30));
@@ -152,8 +164,13 @@ void nothing(snakehead::Int n)
     SNK_FRAME(void);
     SNK_ENTER();
     snakehead::list<snakehead::str> __snk_comp_56_9;
-    for (std::int64_t __snk_v_i_56_9 = 0; __snk_v_i_56_9 < n; __snk_v_i_56_9++) {
-        __snk_comp_56_9.append(snakehead::to_str(snakehead::Int(__snk_v_i_56_9)));
+    for (std::int64_t __snk_v_i_56_9 = 0; __snk_v_i_56_9 < n; ) {
+        SNK_SAFEPOINT(56);
+        const std::int64_t __snk_v_i_56_9_end_1 = snakehead::range_block_end(__snk_v_i_56_9,
+                                                                             n.value(), 1);
+        for (; __snk_v_i_56_9 < __snk_v_i_56_9_end_1; __snk_v_i_56_9++) {
+            __snk_comp_56_9.append(snakehead::to_str(snakehead::Int(__snk_v_i_56_9)));
+        }
     }
     snakehead::list<snakehead::str> xs = __snk_comp_56_9;
     xs.clear();
@@ -171,6 +188,7 @@ void main()
                                                       "sum", 5, 3);
     snakehead::list<snakehead::Job<snakehead::Int>*> __snk_comp_63_9;
     for (snakehead::Int __snk_v_s_63_9 : snakehead::list<snakehead::Int>{6, 7, 27, 97}) {
+        SNK_SAFEPOINT(63);
         __snk_comp_63_9.append(snakehead::submit_job(+[](snakehead::Int a0, snakehead::Int a1) -> snakehead::Int { return ::jobs_basic::collatz(a0, a1); },
                                                      __snk_v_s_63_9, LIMIT));
     }
@@ -195,6 +213,7 @@ void main()
     snakehead::Int tmp_4 = tmp_3->parts[-1];
     snakehead::print(tmp_2, tmp_4);
     for (snakehead::Job<snakehead::Int>* c : cs) {
+        SNK_SAFEPOINT(71);
         snakehead::try_(
             [&] {
                 SNK_FRAME(void);

@@ -42,6 +42,7 @@ void main()
         [&] {
             SNK_FRAME(void);
             while (fragile_1->__snk_next(n)) {
+                SNK_SAFEPOINT(22);
                 snakehead::print(n);
                 break;
             }
@@ -57,6 +58,7 @@ void main()
         [&] {
             SNK_FRAME(void);
             while (fragile_2->__snk_next(s)) {
+                SNK_SAFEPOINT(25);
                 snakehead::print(s);
                 break;
             }

@@ -96,6 +96,7 @@ void main()
     }
     snakehead::str acc = "";
     for (snakehead::str part : snakehead::list<snakehead::str>{"a", "b", "c"}) {
+        SNK_SAFEPOINT(26);
         acc += part;
     }
     acc *= 2;

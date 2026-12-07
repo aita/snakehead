@@ -357,6 +357,7 @@ void main()
         snakehead::print(tmp_2 + 1);
     }
     for (snakehead::Any a : snakehead::exception_args(e)) {
+        SNK_SAFEPOINT(81);
         if (snakehead::any_is_str(a)) {
             // L83: print("str arg", a)
             snakehead::str tmp_3 = snakehead::unbox_str(a);

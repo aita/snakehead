@@ -32,19 +32,19 @@ c 186 215 29 stack
 c 219 223 29 stack
 233 32 for v in leaf():
 c 227 248 29 stack
-259 33 with Scope("stack"):
-c 252 291 29 stack
-301 34 yield v
-c 295 313 29 stack
-328 30 try:
-c 317 344 29 stack
-411 42 def main() -> None:
-416 43 xs = [10]
-417 44 k = 0
-419 45 for s in stack():
-424 46 print("got", s, xs[k])
-425 47 k += 1
-l 421 428
-l 429 431
-432 45 for s in stack():
-f 412 433 42 main
+263 33 with Scope("stack"):
+c 252 295 29 stack
+305 34 yield v
+c 299 317 29 stack
+332 30 try:
+c 321 348 29 stack
+415 42 def main() -> None:
+420 43 xs = [10]
+421 44 k = 0
+423 45 for s in stack():
+429 46 print("got", s, xs[k])
+430 47 k += 1
+l 425 433
+l 434 436
+437 45 for s in stack():
+f 416 438 42 main

@@ -5296,10 +5296,9 @@ and check_raise fs loc (e : A.expr) (cause : A.expr option) =
         x.ty loc [ x; y ] in
   match x.ty with
   | TClass c when subclass c (base_exception fs.menv) ->
-    (* KeyboardInterrupt ends the program as interrupted, which waits for the interrupt API (4.6):
-       not raised yet. SystemExit ends it with its code (the runtime's run_main). *)
-    if subclass c (Exceptions.find "KeyboardInterrupt") then
-      error e.loc "raising KeyboardInterrupt is not supported yet (CPython would end the program as interrupted)";
+    (* SystemExit ends the program with its code, KeyboardInterrupt as interrupted (the runtime's
+       run_main; SPEC.md 4.2, 4.6) *)
+    ignore c;
     one (Raise (Some x, None))
   | _ -> error e.loc "raise needs an exception"
 

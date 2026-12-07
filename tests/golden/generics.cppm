@@ -61,6 +61,7 @@ template <class T, class U> snakehead::list<U> map_list(snakehead::list<T> xs,
     SNK_ENTER();
     snakehead::list<U> out_;
     for (T x : xs) {
+        SNK_SAFEPOINT(26);
         // L27: out.append(f(x))
         U result_1 = f(x);
         SNK_CHECK(27);
@@ -77,6 +78,7 @@ template <class T> snakehead::list<T> keep(snakehead::list<T> xs, snakehead::fn<
     SNK_ENTER();
     snakehead::list<T> out_;
     for (T x : xs) {
+        SNK_SAFEPOINT(33);
         // L34: if test(x):
         //          out.append(x)
         bool result_1 = test(x);
@@ -117,8 +119,12 @@ template <class T> snakehead::list<T> repeat(T x, snakehead::Int n)
     SNK_FRAME(snakehead::list<T>);
     SNK_ENTER();
     snakehead::list<T> out_;
-    for (std::int64_t _ = 0; _ < n; _++) {
-        out_.append(x);
+    for (std::int64_t _ = 0; _ < n; ) {
+        SNK_SAFEPOINT(52);
+        const std::int64_t __end_1 = snakehead::range_block_end(_, n.value(), 1);
+        for (; _ < __end_1; _++) {
+            out_.append(x);
+        }
     }
     return out_;
 }
@@ -146,6 +152,7 @@ template <class T> snakehead::list<T> reversed_copy(snakehead::list<T> xs)
     snakehead::list<T> out_;
     snakehead::Int i = snakehead::len(xs) - 1;
     while (i >= 0) {
+        SNK_SAFEPOINT(64);
         out_.append(xs[i]);
         i -= 1;
     }

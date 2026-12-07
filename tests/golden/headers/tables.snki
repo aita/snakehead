@@ -12,6 +12,6 @@ class Walker: heap
 def area() -> int: may raise IndexError, RecursionError; noalloc
 def counted() -> int: may raise RecursionError; may allocate
 def main() -> None: may raise IndexError, RecursionError; may allocate
-def $init() -> None: may raise RecursionError; may allocate
-def $start() -> None: may raise RecursionError, IndexError; may allocate
+def $init() -> None: may raise RecursionError, KeyboardInterrupt; may allocate
+def $start() -> None: may raise RecursionError, KeyboardInterrupt, IndexError; may allocate
 cpp-interface 4c5589cecd55091e7393ccc86b30e32c

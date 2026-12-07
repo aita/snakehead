@@ -31,6 +31,10 @@ bool sevens::__snk_step(snakehead::Int& out)
         return snakehead::detail::already_running();
     case 0:
         for (i = 0; i < n; i++) {
+            if (!SNK_POLL()) {
+                state = -1;
+                return snakehead::raised_out(this);
+            }
             // L58: yield (i * 7) % 5
             out = snakehead::Int(i) * 7 % 5;
             state = 1;
@@ -91,6 +95,7 @@ snakehead::list<snakehead::Int> drain(snakehead::list<snakehead::Int> h)
     SNK_ENTER();
     snakehead::list<snakehead::Int> out_;
     while (snakehead::len(h) != 0) {
+        SNK_SAFEPOINT(10);
         // L11: out.append(heappop(h))
         snakehead::Int heappop_1 = ::heapq::heappop<snakehead::Int>(h);
         SNK_CHECK(11);
@@ -107,6 +112,7 @@ void main()
     SNK_ENTER();
     snakehead::list<snakehead::Int> h;
     for (snakehead::Int x : snakehead::list<snakehead::Int>{5, 3, 8, 1, 9, 2, 7}) {
+        SNK_SAFEPOINT(17);
         ::heapq::heappush<snakehead::Int>(h, x);
         SNK_CHECK(18);
     }
@@ -159,6 +165,7 @@ void main()
                                                                  snakehead::str>{1, "eat"});
     SNK_CHECK(33);
     while (snakehead::len(tasks) != 0) {
+        SNK_SAFEPOINT(34);
         auto [prio, name] = ::heapq::heappop<std::pair<snakehead::Int, snakehead::str>>(tasks);
         SNK_CHECK(35);
         snakehead::print(prio, name);
@@ -207,6 +214,7 @@ void main()
         [&] {
             SNK_FRAME(void);
             while (merge_1->__snk_next(__snk_v_x_48_10)) {
+                SNK_SAFEPOINT(48);
                 __snk_comp_48_10.append(__snk_v_x_48_10);
             }
             SNK_CHECK(48);
@@ -225,6 +233,7 @@ void main()
         [&] {
             SNK_FRAME(void);
             while (merge_2->__snk_next(__snk_v_x_49_10)) {
+                SNK_SAFEPOINT(49);
                 __snk_comp_49_10.append(__snk_v_x_49_10);
             }
             SNK_CHECK(49);
@@ -241,6 +250,7 @@ void main()
         [&] {
             SNK_FRAME(void);
             while (merge_3->__snk_next(__snk_v_x_49_78)) {
+                SNK_SAFEPOINT(49);
                 __snk_comp_49_78.append(__snk_v_x_49_78);
             }
             SNK_CHECK(49);
@@ -259,6 +269,7 @@ void main()
         [&] {
             SNK_FRAME(void);
             while (merge_4->__snk_next(__snk_v_x_50_10)) {
+                SNK_SAFEPOINT(50);
                 __snk_comp_50_10.append(__snk_v_x_50_10);
             }
             SNK_CHECK(50);
@@ -277,6 +288,7 @@ void main()
         [&] {
             SNK_FRAME(void);
             while (merge_5->__snk_next(__snk_v_x_50_61)) {
+                SNK_SAFEPOINT(50);
                 __snk_comp_50_61.append(__snk_v_x_50_61);
             }
             SNK_CHECK(50);
@@ -295,6 +307,7 @@ void main()
         [&] {
             SNK_FRAME(void);
             while (merge_6->__snk_next(__snk_v_x_51_10)) {
+                SNK_SAFEPOINT(51);
                 __snk_comp_51_10.append(__snk_v_x_51_10);
             }
             SNK_CHECK(51);
@@ -311,6 +324,7 @@ void main()
         [&] {
             SNK_FRAME(void);
             while (merge_7->__snk_next(__snk_v_x_51_68)) {
+                SNK_SAFEPOINT(51);
                 __snk_comp_51_68.append(__snk_v_x_51_68);
             }
             SNK_CHECK(51);
@@ -330,6 +344,7 @@ void main()
         [&] {
             SNK_FRAME(void);
             while (merge_8->__snk_next(__snk_v_t_52_10)) {
+                SNK_SAFEPOINT(52);
                 __snk_comp_52_10.append(__snk_v_t_52_10);
             }
             SNK_CHECK(52);
@@ -348,6 +363,7 @@ void main()
         [&] {
             SNK_FRAME(void);
             while (merge_9->__snk_next(__snk_v_x_53_10)) {
+                SNK_SAFEPOINT(53);
                 __snk_comp_53_10.append(__snk_v_x_53_10);
             }
             SNK_CHECK(53);

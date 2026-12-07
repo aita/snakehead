@@ -153,8 +153,12 @@ snakehead::Int total(snakehead::list<snakehead::Int> xs, snakehead::Int n)
     SNK_FRAME(snakehead::Int);
     SNK_ENTER();
     snakehead::Int s = 0;
-    for (std::int64_t i = 0; i < n; i++) {
-        s += xs[i];
+    for (std::int64_t i = 0; i < n; ) {
+        SNK_SAFEPOINT(63);
+        const std::int64_t i_end_1 = snakehead::range_block_end(i, n.value(), 1);
+        for (; i < i_end_1; i++) {
+            s += xs[i];
+        }
     }
     return s;
 }
@@ -166,7 +170,7 @@ snakehead::Int fib(snakehead::Int n)
 {
     static constexpr snakehead::Function fn_{"fib", "claims.py", 70};
     SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
+    SNK_ENTER_POLL();
     if (n < 2) {
         return n;
     }
@@ -188,6 +192,7 @@ snakehead::Int count_in(snakehead::dict<snakehead::str, snakehead::Int> d,
     SNK_ENTER();
     snakehead::Int found = 0;
     for (snakehead::str k : keys) {
+        SNK_SAFEPOINT(79);
         if (d.contains(k)) {
             found += d[k];
         }
@@ -205,6 +210,7 @@ snakehead::Int count_safe(snakehead::dict<snakehead::str, snakehead::Int> d,
     SNK_ENTER();
     snakehead::Int found = 0;
     for (snakehead::str k : keys) {
+        SNK_SAFEPOINT(89);
         snakehead::try_(
             [&] {
                 found += d[k];
@@ -249,9 +255,13 @@ void main()
     snakehead::stack<Rock> rock_obj;
     Body* b = snakehead::init(body_obj.make(), Vec{0.0, 0.0}, Vec{1.5, -0.5});
     SNK_CHECK(106);
-    for (std::int64_t _ = 0; _ < 4; _++) {
-        b->step(0.25);
-        SNK_CHECK(108);
+    for (std::int64_t _ = 0; _ < 4; ) {
+        SNK_SAFEPOINT(107);
+        const std::int64_t __end_1 = snakehead::range_block_end(_, 4, 1);
+        for (; _ < __end_1; _++) {
+            b->step(0.25);
+            SNK_CHECK(108);
+        }
     }
     snakehead::print(b->pos.x, b->pos.y, b->steps);
     // L110: print(clamp(3.5, 0.0, 1.0), clamp(-2.0, 0.0, 1.0), clamp(0.25, 0.0, 1.0))

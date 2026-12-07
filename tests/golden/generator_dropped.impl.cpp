@@ -455,6 +455,10 @@ bool looping::body_2(snakehead::Int& out)
     switch (tstate_2) {
     case 0:
         while (counted_1->__snk_next(x)) {
+            if (!SNK_POLL()) {
+                tstate_2 = 0;
+                return false;
+            }
             // L53: yield x
             out = x;
             tstate_2 = 1;
@@ -924,6 +928,7 @@ void main()
     //          pass
     snakehead::Iterator<snakehead::Int>* generator_1 = done;
     while (generator_1->next(_)) {
+        SNK_SAFEPOINT(93);
     }
     SNK_CHECK(93);
     snakehead::print("made",
@@ -969,6 +974,7 @@ void main()
     //               break
     snakehead::Iterator<snakehead::Int>* generator_2 = g;
     while (generator_2->next(x)) {
+        SNK_SAFEPOINT(110);
         last = x;
         if (x == 2) {
             break;

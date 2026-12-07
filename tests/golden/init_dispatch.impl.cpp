@@ -496,6 +496,7 @@ void FromComprehension::init_(snakehead::list<snakehead::Int> xs)
     // L139: super().__init__(len([x for x in xs]))
     snakehead::list<snakehead::Int> __snk_comp_139_29;
     for (snakehead::Int __snk_v_x_139_29 : xs) {
+        SNK_SAFEPOINT(139);
         __snk_comp_139_29.append(__snk_v_x_139_29);
     }
     Counted::init_(snakehead::len(__snk_comp_139_29));

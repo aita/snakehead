@@ -36,11 +36,11 @@ f 142 150 23 callback
 153 46 def total(shapes: list[Shape]) -> int:
 158 47 n = 0
 159 48 for s in shapes:
-161 49 n += s.area()
-165 50 return n
-f 154 166 46 total
-169 53 def main() -> None:
-175 54 print(apply_int(callback, 1), apply_str(shout, "a"))
-181 55 shapes: list[Shape] = [Square(2), Circle(), Shape()]
-185 56 print(total(shapes))
-f 170 188 53 main
+162 49 n += s.area()
+166 50 return n
+f 154 167 46 total
+170 53 def main() -> None:
+176 54 print(apply_int(callback, 1), apply_str(shout, "a"))
+182 55 shapes: list[Shape] = [Square(2), Circle(), Shape()]
+186 56 print(total(shapes))
+f 171 189 53 main

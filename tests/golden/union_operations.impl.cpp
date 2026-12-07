@@ -227,6 +227,7 @@ void main()
     // L68: print([describe(k) for k in keys])
     snakehead::list<snakehead::str> __snk_comp_68_10;
     for (std::variant<snakehead::Int, snakehead::str, std::monostate> __snk_v_k_68_10 : keys) {
+        SNK_SAFEPOINT(68);
         // L68: [describe(k) for k in keys])
         snakehead::str describe_1 = ::union_operations::describe(__snk_v_k_68_10);
         SNK_CHECK(68);

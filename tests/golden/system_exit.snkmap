@@ -18,67 +18,67 @@ f 57 66 19 classify
 69 25 def main() -> None:
 74 26 codes: list[int | str | None] = [0, 7, "bye", None]
 87 27 for code in codes:
-89 28 try:
-92 29 leave(code)
-l 90 94
-98 31 print("caught", e.code, len(e.args), repr(e))
-l 95 103
-104 28 try:
-106 32 try:
-110 33 sys.exit()
-l 107 111
-115 35 print(e.code is None, len(e.args))
-l 112 118
-119 32 try:
-120 36 try:
-123 37 try:
-127 38 sys.exit(2)
-l 124 128
-130 40 print("not here")
-l 129 131
-132 37 try:
-l 121 133
-135 42 print(type(e).__name__)
-l 134 136
-137 36 try:
-138 43 try:
-142 44 raise SystemExit(5)
-l 139 144
-148 46 print(e.code)
-l 145 151
-152 43 try:
-153 47 try:
-157 48 raise Done("custom")
-l 154 159
-163 50 print(type(e).__name__, e.code, str(e))
-l 160 167
-168 47 try:
-169 51 try:
-173 52 raise SystemExit
-l 170 174
-178 54 print(e.code)
-l 175 181
-182 51 try:
-184 55 print(classify(1))
-187 56 try:
-190 57 classify(-1)
-l 188 192
-195 59 code = e.code
-197 60 if isinstance(code, str):
-198 61 print(code.upper())
-l 193 200
-201 56 try:
-202 62 flag = True
-203 63 try:
-207 64 sys.exit(flag)
-l 204 208
-210 66 print(len(e.args))
-l 209 211
-212 63 try:
-213 67 print("leaving")
-215 68 sys.exit(3)
-f 70 216 25 main
-219 72 main()
-226 73 print("not reached")
-f 220 227 1 <module>
-230 72 main()
+90 28 try:
+93 29 leave(code)
+l 91 95
+99 31 print("caught", e.code, len(e.args), repr(e))
+l 96 104
+105 28 try:
+107 32 try:
+111 33 sys.exit()
+l 108 112
+116 35 print(e.code is None, len(e.args))
+l 113 119
+120 32 try:
+121 36 try:
+124 37 try:
+128 38 sys.exit(2)
+l 125 129
+131 40 print("not here")
+l 130 132
+133 37 try:
+l 122 134
+136 42 print(type(e).__name__)
+l 135 137
+138 36 try:
+139 43 try:
+143 44 raise SystemExit(5)
+l 140 145
+149 46 print(e.code)
+l 146 152
+153 43 try:
+154 47 try:
+158 48 raise Done("custom")
+l 155 160
+164 50 print(type(e).__name__, e.code, str(e))
+l 161 168
+169 47 try:
+170 51 try:
+174 52 raise SystemExit
+l 171 175
+179 54 print(e.code)
+l 176 182
+183 51 try:
+185 55 print(classify(1))
+188 56 try:
+191 57 classify(-1)
+l 189 193
+196 59 code = e.code
+198 60 if isinstance(code, str):
+199 61 print(code.upper())
+l 194 201
+202 56 try:
+203 62 flag = True
+204 63 try:
+208 64 sys.exit(flag)
+l 205 209
+211 66 print(len(e.args))
+l 210 212
+213 63 try:
+214 67 print("leaving")
+216 68 sys.exit(3)
+f 70 217 25 main
+220 72 main()
+227 73 print("not reached")
+f 221 228 1 <module>
+231 72 main()

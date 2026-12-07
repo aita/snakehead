@@ -55,6 +55,7 @@ template <class N> double mean(snakehead::list<N> xs)
     SNK_ENTER();
     N total = xs[0] - xs[0];
     for (N x : xs) {
+        SNK_SAFEPOINT(19);
         total = total + x;
     }
     // L21: return sum_ratio(total, xs)
@@ -71,6 +72,7 @@ template <class N> double sum_ratio(N total, snakehead::list<N> xs)
     SNK_ENTER();
     N count = snakehead::floordiv(xs[0], xs[0]);
     for (N _ : xs.slice(1, std::int64_t{9223372036854775807})) {
+        SNK_SAFEPOINT(26);
         count = count + snakehead::floordiv(xs[0], xs[0]);
     }
     return snakehead::param_truediv(total, count);

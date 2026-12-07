@@ -10,13 +10,13 @@ f 21 26 6 __init__
 41 10 def total(xs: list[int]) -> int:
 46 11 t = xs[0] * 0
 47 12 for x in xs:
-48 13 t = t + x
-50 14 return t
-f 42 51 10 total
-54 17 def main() -> None:
-60 18 xs = [3, 4, 5]
-61 19 n = 7
-62 20 c = Counter(9)
-65 21 print(total(xs), xs[1] * 0, 0 * xs[2], n * 0, 0 * n, c.n * 0, 0 * c.n)
-68 22 print("ab" * 0 == "", len([1] * 0))
-f 55 70 17 main
+49 13 t = t + x
+51 14 return t
+f 42 52 10 total
+55 17 def main() -> None:
+61 18 xs = [3, 4, 5]
+62 19 n = 7
+63 20 c = Counter(9)
+66 21 print(total(xs), xs[1] * 0, 0 * xs[2], n * 0, 0 * n, c.n * 0, 0 * c.n)
+69 22 print("ab" * 0 == "", len([1] * 0))
+f 56 71 17 main

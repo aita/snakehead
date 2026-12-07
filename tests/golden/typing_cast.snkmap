@@ -57,32 +57,32 @@ l 217 219
 223 67 print(as_int(box) + 1)
 227 68 values: list[Any] = ["s", 2.5, None, [1], Square(1.0)]
 234 69 for a in values:
-235 70 try:
-238 71 as_int(a)
-l 236 240
-242 73 print("TypeError:", e)
-l 241 243
-244 70 try:
-246 74 s: Any = "text"
-248 75 print(narrow(str, s).upper(), narrow(float, 2.5) * 2)
-251 76 xs: Any = [1, "a"]
-254 77 print(len(narrow(list, xs)))
-257 78 u: int | str = "u"
-260 79 print(narrow(str, u) + "!")
-263 80 try:
-266 81 narrow(int, u)
-l 264 268
-270 83 print("TypeError:", e)
-l 269 271
-272 80 try:
-274 84 sq: Any = Square(2.0)
-278 85 print(narrow(Square, sq).area())
-283 86 try:
-286 87 narrow(Circle, sq)
-l 284 288
-290 89 print("TypeError:", e)
-l 289 291
-292 86 try:
-f 158 293 51 main
-296 92 main()
-f 297 303 1 <module>
+236 70 try:
+239 71 as_int(a)
+l 237 241
+243 73 print("TypeError:", e)
+l 242 244
+245 70 try:
+247 74 s: Any = "text"
+249 75 print(narrow(str, s).upper(), narrow(float, 2.5) * 2)
+252 76 xs: Any = [1, "a"]
+255 77 print(len(narrow(list, xs)))
+258 78 u: int | str = "u"
+261 79 print(narrow(str, u) + "!")
+264 80 try:
+267 81 narrow(int, u)
+l 265 269
+271 83 print("TypeError:", e)
+l 270 272
+273 80 try:
+275 84 sq: Any = Square(2.0)
+279 85 print(narrow(Square, sq).area())
+284 86 try:
+287 87 narrow(Circle, sq)
+l 285 289
+291 89 print("TypeError:", e)
+l 290 292
+293 86 try:
+f 158 294 51 main
+297 92 main()
+f 298 304 1 <module>
