@@ -166,11 +166,8 @@ void detail::restore_outer(std::uint32_t level)
 
 namespace {
 
-// True while a fault makes its exception object: a fault in there (running out of memory) makes
-// none.
+// True while a fault makes its exception object: a fault in there makes none.
 thread_local bool making_fault_object = false;
-// The fault being raised has no object (the heap ran out: making one would allocate).
-thread_local bool fault_without_object = false;
 
 void report_fatal(Fatal kind, const char* text, const char* more)
 {
@@ -211,6 +208,7 @@ void finish_running(Context& c, const Recovery* r)
     c.raised = nullptr;
     c.fault.pending = false;
     c.fault_object = nullptr;
+    making_fault_object = false;   // (out of memory while one was being made)
     snakehead::gc::set_unrooted_frames(r->script_depth);
     std::longjmp(r->jump, 2);
 }
@@ -258,6 +256,7 @@ void detail::pending_where_none_may(const char* where)
 void restart()
 {
     Context& c = ctx();
+    making_fault_object = false;
     c.stopped = Fatal::none;
     c.raised = nullptr;
     c.handling = nullptr;
@@ -282,8 +281,7 @@ void gc_failed(snakehead::gc::Status status)
 {
     switch (status) {
     case snakehead::gc::Status::out_of_memory:
-        fault_without_object = true;   // (M1 makes this fatal(Fatal::memory))
-        fault(FaultKind::MemoryError, "out of memory");
+        fatal(Fatal::memory, "out of memory");   // (SPEC.md 4.3: exhaustion is not catchable)
     case snakehead::gc::Status::in_finalizer:
         finalizer_misuse("allocates");
     case snakehead::gc::Status::bad_layout:
@@ -955,10 +953,8 @@ void record_fault(BaseException* e, FaultKind kind, const char* message)
 
 BaseException* make_fault_object(FaultKind kind, const char* message, Object* args, BaseException* context)
 {
-    if (fault_without_object || making_fault_object || snakehead::gc::in_finalizer()) {
-        // (a fault while making one, such as running out of memory, jumps on from here: the
-        // flags are cleared for the next fault)
-        fault_without_object = false;
+    if (making_fault_object || snakehead::gc::in_finalizer()) {
+        // (a fault while making one jumps on from here: the flag is cleared for the next fault)
         making_fault_object = false;
         return nullptr;
     }
@@ -1213,6 +1209,13 @@ void fault_overflow()
 {
     next_fault_uncatchable = true;   // (an int's 64 bits: CPython's int does not overflow; C9)
     fault_at(FaultKind::OverflowError, "integer overflow", SNAKEHEAD_RETURN_ADDRESS());
+}
+
+void detail::request_refused(std::uint64_t cpython_bytes)
+{
+    if (cpython_bytes > max_request)
+        fault_at(FaultKind::MemoryError, "", SNAKEHEAD_RETURN_ADDRESS());
+    fatal(Fatal::memory, "out of memory: a request larger than the heap can ever hold");
 }
 
 void fault_zero_division()

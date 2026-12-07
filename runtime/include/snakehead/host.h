@@ -23,6 +23,17 @@ int snakehead_stopped(void);
 // may run again (snakehead::restart()).
 void snakehead_restart(void);
 
+// The low-memory warning (specification 4.3; snakehead::set_low_memory): fn is called at an idle
+// point after a finished mark whose live heap passed fraction (0 to 1] of limit bytes, with the
+// heap's figures (live after that mark, in use now, the limit). limit 0 or fn null: none. The
+// limit only measures: the heap is not stopped at it (running out is the fatal error, 1), and set
+// above the memory really available the fatal error can come with no warning first. Set it before
+// script code or jobs run; fn runs on the thread that collected.
+typedef void (*snakehead_low_memory_fn)(unsigned long long live_bytes, unsigned long long in_use,
+                                        unsigned long long limit, void* data);
+void snakehead_set_low_memory(unsigned long long limit, double fraction, snakehead_low_memory_fn fn, void* data);
+void snakehead_memory_figures(unsigned long long* live_bytes, unsigned long long* in_use, unsigned long long* limit);
+
 #ifdef __cplusplus
 }
 #endif

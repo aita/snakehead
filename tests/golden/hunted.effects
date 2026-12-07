@@ -1,7 +1,7 @@
 narrowed_updates: noraise; may allocate: line 38 allocates a str
 drop: may raise ValueError; noalloc
 removed_between_reads: may raise ValueError, IndexError; may allocate: line 63 allocates a Item object (it escapes: stored in a literal at line 63)
-repeated_text: may raise MemoryError; may allocate: line 73 allocates a str
+repeated_text: may raise MemoryError, OverflowError; may allocate: line 73 allocates a str
 zero_padding: may raise ValueError; may allocate: line 85 allocates a str
 smallest_int: noraise; may allocate: line 94 allocates a list
 Perms.__init__: noraise; may allocate: line 103 allocates a list
@@ -26,4 +26,4 @@ none_sent: may raise StopIteration, ValueError, TypeError; may allocate: line 25
 triangle: may raise IndexError; may allocate: line 265 allocates a list
 negative_literal_index: may raise IndexError; may allocate: line 277 calls triangle, which allocates a list (line 265)
 constant_indexes: may raise IndexError; may allocate: line 282 calls triangle, which allocates a list (line 265)
-main: may raise ValueError, IndexError, MemoryError, AttributeError, TypeError, StopIteration; may allocate: line 286 calls narrowed_updates, which allocates a str (line 38)
+main: may raise ValueError, IndexError, MemoryError, OverflowError, AttributeError, TypeError, StopIteration; may allocate: line 286 calls narrowed_updates, which allocates a str (line 38)

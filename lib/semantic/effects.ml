@@ -226,7 +226,11 @@ let runtime_raises (call : bcpp) =
   | "snakehead::encode_named" -> [ unicode_encode; find "LookupError"; value_error ]
   | _ when prefix "decode_" -> [ unicode_decode ]
   | _ when prefix "snakehead::encode_" -> [ unicode_encode ]
-  | _ when suffix "::of_count" || suffix "::of_ints" || suffix "::fromhex" -> [ value_error ]
+  (* bytes(n): a negative count; SPEC.md 4.3's memory rule (CPython's OverflowError for a bytes, a
+     MemoryError above 2**60 bytes) *)
+  | "snakehead::bytes::of_count" -> [ value_error; find "MemoryError"; overflow ]
+  | _ when suffix "::of_count" -> [ value_error; find "MemoryError" ]
+  | _ when suffix "::of_ints" || suffix "::fromhex" -> [ value_error ]
   | _ when suffix "_u64" -> [ value_error; key_error ]
   | _ -> [ exc ]
 
@@ -337,7 +341,10 @@ let arith_raises (op : Syntax.Ast.binop) (t : ty) (b : expr option) =
   let divisor = match b with Some b when nonzero b -> [] | _ -> [ zero_division ] in
   let count = match Option.bind b Types.const_value with Some c when Int64.compare c 0L >= 0 -> [] | _ -> [ value_error ] in
   match (op, t) with
-  | Syntax.Ast.Mult, (TStr | TBytes | TByteArray) -> [ find "MemoryError" ]   (* a repetition past the runtime's size limit *)
+  (* a repetition, by SPEC.md 4.3's memory rule: CPython's size check (an OverflowError for str
+     and bytes past 2**63 - 1, a MemoryError for the others), a MemoryError above 2**60 bytes *)
+  | Syntax.Ast.Mult, (TStr | TBytes) -> [ find "MemoryError"; overflow ]
+  | Syntax.Ast.Mult, (TByteArray | TList _) -> [ find "MemoryError" ]
   | (Syntax.Ast.Add | Sub | Mult), (TInt | TVar _) -> []
   | (Syntax.Ast.LShift | RShift), TInt -> count
   | Syntax.Ast.Pow, TInt when (match Option.bind b Types.const_value with Some c -> Int64.compare c 0L >= 0 | None -> false) -> []
@@ -359,6 +366,16 @@ let rec hashes_float (t : ty) =
 let keyed_by_float (t : ty) =
   match t with TDict (k, _) | TSet k | TFrozenSet k -> hashes_float k | _ -> false
 
+(* xs * n where one operand is a literal (a list display, a str or bytes constant) and the other a
+   constant count small enough that neither CPython's size check nor 2**60 bytes is near: nothing
+   raised, as for a constant shift count ([0.1] * 10 under @noraise). *)
+let small_repeat (a : expr) (b : expr) =
+  let lit (x : expr) = match x.e with ListLit xs -> Some (List.length xs) | Str s -> Some (String.length s) | Bytes s -> Some (String.length s) | _ -> None in
+  let small (x : expr) = match Types.const_value x with Some c -> Int64.compare c 0x100000L <= 0 | None -> false in
+  (match lit a with Some k -> k <= 0x10000 && small b | None -> false) || match lit b with Some k -> k <= 0x10000 && small a | None -> false
+
+let repeated_ty (t : ty) = match t with TStr | TBytes | TByteArray | TList _ -> true | _ -> false
+
 (* What an expression's own operation raises (not its operands'): the classes of the runtime's
    errors (SPEC.md 4.3), which jump to the innermost guard until the conversion (COMPILER.md
    "Exceptions", question 1, step 3) and are caught there by class. *)
@@ -370,8 +387,9 @@ let op_raises (e : expr) =
     (* (x << n) & mask, unchecked (Types.masked_shift): only a negative count raises *)
     let _, n, _ = Option.get (Types.masked_shift e a b) in
     (match Types.const_value n with Some c when Int64.compare c 0L >= 0 -> [] | _ -> [ value_error ])
-  | Arith (Syntax.Ast.Mult, _, b) when (match e.ty with TStr | TBytes | TByteArray -> true | _ -> false) ->
-    arith_raises Syntax.Ast.Mult e.ty (Some b)   (* s * n or n * s *)
+  | Arith (Syntax.Ast.Mult, a, b) when repeated_ty e.ty && small_repeat a b -> []
+  | Arith (Syntax.Ast.Mult, _, b) when repeated_ty e.ty ->
+    arith_raises Syntax.Ast.Mult e.ty (Some b)   (* s * n or n * s, xs * n or n * xs *)
   | Arith (op, a, b) -> arith_raises op a.ty (Some b)
   | Index (a, _) -> (
     match a.ty with
@@ -490,6 +508,8 @@ let rec expr_fails (e : expr) =
   let any = List.exists expr_fails in
   match e.e with
   | (Neg _ | Arith _) when e.ty = TInt && Types.const_value e <> None -> false   (* -1, 2 * 3: folded *)
+  | Arith (Syntax.Ast.Mult, a, b) when repeated_ty e.ty && small_repeat a b -> expr_fails a || expr_fails b
+  | Arith (Syntax.Ast.Mult, _, _) when repeated_ty e.ty -> true   (* MemoryError, OverflowError (4.3); before n * s's int case *)
   | Arith (Syntax.Ast.BitAnd, a, b) when Types.masked_shift e a b <> None ->
     (* (x << n) & mask, unchecked (Types.masked_shift): only a negative count fails *)
     let x, n, _ = Option.get (Types.masked_shift e a b) in
@@ -506,7 +526,6 @@ let rec expr_fails (e : expr) =
     expr_fails a || expr_fails n
   | Arith ((Syntax.Ast.Div | Mod | FloorDiv), a, b) -> expr_fails a || not (nonzero b)   (* by zero: an error *)
   | Arith (Syntax.Ast.Pow, _, _) -> true   (* overflow, zero to a negative power *)
-  | Arith (Syntax.Ast.Mult, _, _) when (match e.ty with TStr | TBytes | TByteArray -> true | _ -> false) -> true   (* MemoryError *)
   | Neg x -> expr_fails x
   | UnionGet ({ e = Field _; _ }, _) -> true   (* a field holding another member again: TypeError *)
   | Widen { ty = TFixed U64; _ } -> true   (* above 2**63 - 1: OverflowError *)

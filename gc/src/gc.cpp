@@ -1972,6 +1972,11 @@ Status collect_until(std::int64_t deadline_ns, BoxReport *report) noexcept
     return st;
 }
 
+std::uint64_t allocated_since_mark() noexcept
+{
+    return detail::current->state.allocated_bytes - records(*detail::current).allocated_at_cycle;
+}
+
 bool over_heap_limit() noexcept
 {
     const Heap &h = *detail::current;

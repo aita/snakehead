@@ -61,13 +61,6 @@ SNAKEHEAD_INLINE std::uint8_t byte_of(Int v)
     return static_cast<std::uint8_t>(v.value());
 }
 
-// The longest bytes or bytearray made at once (by bytes(n), b * n, ba *= n): beyond it,
-// MemoryError, before any allocation is tried.
-inline constexpr std::uint64_t max_bytes = std::uint64_t(1) << 40;
-SNAKEHEAD_INLINE bool repeat_fits(std::size_t size, std::int64_t times)
-{
-    return times <= 0 || size == 0 || static_cast<std::uint64_t>(times) <= max_bytes / size;
-}
 
 // A fault found by an out-of-line part (a decoding error, an int in a list that is no byte):
 // the part stages its message and kind (defer_fault) and returns; the inline function that
@@ -505,10 +498,14 @@ public:
     }
     friend SNAKEHEAD_INLINE const bytearray& operator*=(const bytearray& a, Int n)
     {
-        if (!detail::repeat_fits(a.o_->items.size(), n.value())) [[unlikely]]
-            fault(FaultKind::MemoryError, "repeated bytes are too long");
+        // SPEC.md 4.3: a MemoryError above 2**60 bytes (CPython's for a bytearray past 2**63 - 1 too)
+        const std::uint64_t count = request_bytes(a.o_->items.size(), n.value() > 0 ? static_cast<std::uint64_t>(n.value()) : 0);
+        check_request(count, count);
         const std::string copy(a.view());
         a.o_->items.clear();
+        a.o_->items.reserve(static_cast<std::size_t>(count));
+        if (count == 0)
+            return a;
         for (std::int64_t k = 0; k < n.value(); ++k)
             a.o_->items.insert(a.o_->items.end(), reinterpret_cast<const std::uint8_t*>(copy.data()),
                                reinterpret_cast<const std::uint8_t*>(copy.data()) + copy.size());
@@ -595,13 +592,14 @@ A operator+(const A& a, const B& b)
     return A::from(out);
 }
 namespace detail {
-std::string repeat_bytes(std::string_view s, Int times);
+// b * n (of_bytes) and ba * n: SPEC.md 4.3's memory rule, the fault deferred
+std::string repeat_bytes(std::string_view s, Int times, bool of_bytes);
 }
 template <class A>
     requires is_byte_seq<A>
 SNAKEHEAD_INLINE A operator*(const A& a, Int times)
 {
-    std::string raw = detail::repeat_bytes(a.view(), times);
+    std::string raw = detail::repeat_bytes(a.view(), times, std::is_same_v<A, bytes>);
     detail::raise_deferred();
     return A::from(raw);
 }

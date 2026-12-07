@@ -14,6 +14,6 @@ pick: may raise Exception, ZeroDivisionError; noalloc
 step: may raise Exception, ZeroDivisionError; may allocate: line 119 calls the host function link, which allocates (@allocates)
 report: may raise IndexError, KeyError, ValueError, Exception; may allocate: line 143 calls nodes, which allocates a list (line 80)
 downcasts: may raise Exception, IndexError, KeyError, ValueError, TypeError, AttributeError; may allocate: line 164 allocates a Marker object (a host class, or derived from one)
-boundary: may raise Exception, MemoryError; may allocate: line 180 allocates a list
+boundary: may raise Exception, MemoryError, OverflowError; may allocate: line 180 allocates a list
 shrinking: may raise IndexError, Exception; may allocate: line 197 allocates a list
 on_linked (line 67): may raise Exception; noalloc

@@ -1,4 +1,4 @@
 grow: may raise IndexError; may allocate: line 12 grows a bytearray, which can allocate
 main: may raise IndexError, MemoryError, ValueError; may allocate: line 18 allocates a bytearray
-$init: may raise ValueError; may allocate: line 5 allocates a bytearray
-$start: may raise ValueError, IndexError, MemoryError; may allocate: line 17 calls $init, which allocates a bytearray (line 5)
+$init: may raise ValueError, MemoryError; may allocate: line 5 allocates a bytearray
+$start: may raise ValueError, MemoryError, IndexError; may allocate: line 17 calls $init, which allocates a bytearray (line 5)

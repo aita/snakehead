@@ -420,10 +420,27 @@ public:
         out.o_->items.insert(out.o_->items.end(), b.o_->items.begin(), b.o_->items.end());
         return out;
     }
-    friend list operator*(const list& a, Int n)
+    // SPEC.md 4.3: above 2**60 bytes as CPython asks for them (8 per element) a MemoryError (also
+    // CPython's past 2**63 - 1 elements), beyond the heap's range the fatal error; checked here,
+    // at the program's line, before anything is allocated
+    static SNAKEHEAD_INLINE std::uint64_t checked_repeat(std::size_t size, Int n)
+    {
+        const std::uint64_t count = request_bytes(size, n.value() > 0 ? static_cast<std::uint64_t>(n.value()) : 0);
+        check_request(request_bytes(count, 8), request_bytes(count, sizeof(typename detail::ListSlot<T>::type)));
+        return count;
+    }
+    friend SNAKEHEAD_INLINE list operator*(const list& a, Int n)
+    {
+        const std::uint64_t count = checked_repeat(a.o_->items.size(), n);
+        return repeated(a, n.value(), count);
+    }
+    static list repeated(const list& a, std::int64_t n, std::uint64_t count)
     {
         list out;
-        for (std::int64_t k = 0; k < n.value(); ++k)
+        if (count == 0)
+            return out;   // (an empty list times 10**18: no loop, as CPython)
+        out.o_->items.reserve(static_cast<std::size_t>(count));
+        for (std::int64_t k = 0; k < n; ++k)
             out.o_->items.insert(out.o_->items.end(), a.o_->items.begin(), a.o_->items.end());
         return out;
     }
@@ -437,12 +454,22 @@ public:
         a.o_->items.insert(a.o_->items.end(), b.o_->items.begin(), b.o_->items.end());
         return a;
     }
-    friend const list& operator*=(const list& a, Int n)
+    friend SNAKEHEAD_INLINE const list& operator*=(const list& a, Int n)
     {
+        const std::uint64_t count = checked_repeat(a.o_->items.size(), n);
+        return repeat_in_place(a, n.value(), count);
+    }
+    static const list& repeat_in_place(const list& a, std::int64_t n, std::uint64_t count)
+    {
+        if (count == 0) {
+            a.o_->items.clear();
+            return a;
+        }
         // (no moving(): each element stays where it was, the copies go after it)
         const std::vector<typename detail::ListSlot<T>::type> copy(a.o_->items.begin(), a.o_->items.end());
         a.o_->items.clear();
-        for (std::int64_t k = 0; k < n.value(); ++k)
+        a.o_->items.reserve(static_cast<std::size_t>(count));
+        for (std::int64_t k = 0; k < n; ++k)
             a.o_->items.insert(a.o_->items.end(), copy.begin(), copy.end());
         return a;
     }

@@ -1,4 +1,4 @@
 forward: noraise; may allocate: line 14 allocates a list
 backward: noraise; may allocate: line 31 allocates a list
 backward_by: noraise; may allocate: line 35 allocates a list
-main: noraise; may allocate: line 52 allocates a list
+main: may raise MemoryError; may allocate: line 52 allocates a list

@@ -11,7 +11,7 @@
 // which the except clauses, the finally and __exit__ see as any other, and the generated code
 // tests after the guard; a host entry ends the jump and hands the object to the host (Outcome).
 // A generator's region (region_step, generators.hpp) makes it pending too (C3), so a
-// finally with a yield suspends with it held. A fault with no object (MemoryError) goes on
+// finally with a yield suspends with it held. A fault with no object (one raised while its object was being made) goes on
 // outward everywhere. A fatal error
 // (4.4) is apart: fatal() runs no cleanup.
 #pragma once
@@ -124,7 +124,7 @@ namespace detail {
 // A fault landed on a try_'s record or a cleanup record: its object becomes the pending exception
 // (CPython's: raised where the fault was; the report of it, if nothing catches it, is the fault's).
 // False, changing nothing, when the fault stays a fault and goes on outward after the cleanup:
-// one with no object (MemoryError: making one would allocate), and an int's overflow, which
+// one with no object (raised while its object was being made), and an int's overflow, which
 // CPython's arbitrary precision never raises (uncatchable until C9).
 bool fault_to_pending();
 // The fault being unwound is an int's overflow, which no except clause catches (a job keeps it
@@ -431,9 +431,8 @@ private:
 // and the generated C++ line from debug information; less without them.
 void fault_report(char* out, std::size_t size);
 
-// What the collector reported as a status, as the program's end or a fault: running out of
-// memory is a MemoryError fault (with no object: making one would allocate; M1 makes it
-// the fatal error); a finalizer's misuse, a header in the wrong place and a missed mark (test
+// What the collector reported as a status, as the program's end: running out of memory is the
+// fatal error (SPEC.md 4.3, Fatal::memory); a finalizer's misuse, a header in the wrong place and a missed mark (test
 // mode) are fatal errors.
 [[noreturn]] SNAKEHEAD_COLD void gc_failed(snakehead::gc::Status status);
 // make<T> found T's Object part elsewhere than detail::object_offset<T>: stops the program.
@@ -928,7 +927,7 @@ bool with_(const Function* fn, std::int32_t line, Manager* manager, Body&& body)
 // no longer pending: a fault's, or the script's own uncaught one), or was stopped by a fatal error.
 struct Outcome {
     BaseException* raised = nullptr;   // the exception that left the script code (null for a
-                                       // MemoryError fault, which has no object; see gc_failed)
+                                       // fault raised while its object was being made)
     Fatal stopped = Fatal::none;       // a fatal error: rebuild the scene or exit, then restart()
     bool failed = false;               // an exception left the script code, or it was stopped
     inline explicit operator bool() const { return !failed; }

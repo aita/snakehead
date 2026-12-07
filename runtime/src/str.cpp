@@ -413,10 +413,32 @@ str operator+(const str& a, const str& b)
     return str(std::move(out));
 }
 
+bool detail::repeat_overflows(const str& s, std::int64_t times)
+{
+    const auto count = static_cast<std::uint64_t>(s.size().value());
+    const auto n = static_cast<std::uint64_t>(times);
+    if (request_bytes(count, n) > std::uint64_t{INT64_MAX})
+        return true;
+    // CPython's kind: the widest code point decides the bytes of each (PEP 393)
+    std::uint64_t width = 1;
+    const std::string_view t = s.view();
+    for (std::size_t at = 0; at < t.size();) {
+        const char32_t c = decode(t, at);
+        if (c > 0xffff)
+            width = 4;
+        else if (c > 0xff && width < 2)
+            width = 2;
+    }
+    const std::uint64_t cpython = request_bytes(request_bytes(count, n), width);
+    if (cpython > max_request)
+        return false;
+    detail::request_refused(cpython);   // the fatal error: more than the heap can ever hold
+}
+
 str repeat(const str& s, std::int64_t times)
 {
     std::string out;
-    if (times > 0) {
+    if (times > 0 && !s.view().empty()) {   // ("" * 10**18: no loop)
         out.reserve(s.view().size() * static_cast<std::size_t>(times));
         for (std::int64_t i = 0; i < times; ++i)
             out += s.view();

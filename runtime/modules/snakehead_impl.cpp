@@ -54,6 +54,7 @@ module;
 #define SNAKEHEAD_GC_DEBUG 1
 #endif
 #include "snakehead/gc/gc.hpp"
+#include "../include/snakehead/host.h"   // the C entries core.cpp defines
 #include "snakehead/gc/ref.hpp"
 
 module snakehead;

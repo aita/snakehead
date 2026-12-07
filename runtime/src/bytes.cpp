@@ -38,6 +38,28 @@ BytesObject* new_bytes_object(std::string_view raw)
     return o;
 }
 
+// The most bytes(n) gives: CPython's _PyBytes_FromSize refuses n past PY_SSIZE_T_MAX less its
+// header (PyBytesObject_SIZE, 33 bytes on a 64-bit platform) with an OverflowError.
+constexpr std::uint64_t max_bytes_object = std::uint64_t{INT64_MAX} - 33;
+
+// SPEC.md 4.3's memory rule (check_request, core.hpp) for `count` bytes made at once, the fault
+// deferred (false): past `limit` CPython's own size check, the OverflowError `overflow` (none:
+// no such check); above 2**60 bytes a MemoryError; beyond what the heap can ever hold the fatal
+// error.
+bool bytes_fit(std::uint64_t count, std::uint64_t limit, const char* overflow)
+{
+    if (overflow != nullptr && count > limit) [[unlikely]] {
+        detail::defer_fault(FaultKind::OverflowError, overflow, std::strlen(overflow));
+        return false;
+    }
+    if (count > max_request) [[unlikely]] {
+        detail::defer_fault(FaultKind::MemoryError, "", 0);
+        return false;
+    }
+    check_request(count, count);   // (only the fatal error is left)
+    return true;
+}
+
 // CPython's Py_ISSPACE: ASCII whitespace
 bool byte_is_space(unsigned char c) { return c == ' ' || (c >= '\t' && c <= '\r'); }
 
@@ -163,10 +185,8 @@ bytes bytes::make_count(Int n)
         detail::defer_fault(FaultKind::ValueError, "negative count", 14);
         return bytes();
     }
-    if (static_cast<std::uint64_t>(n.value()) > detail::max_bytes) [[unlikely]] {
-        detail::defer_fault(FaultKind::MemoryError, "bytes are too long", 18);
+    if (!bytes_fit(static_cast<std::uint64_t>(n.value()), max_bytes_object, "byte string is too large")) [[unlikely]]
         return bytes();
-    }
     return bytes(std::string(static_cast<std::size_t>(n.value()), '\0'));
 }
 
@@ -191,10 +211,8 @@ bytearray bytearray::make_count(Int n)
         detail::defer_fault(FaultKind::ValueError, "negative count", 14);
         return out;
     }
-    if (static_cast<std::uint64_t>(n.value()) > detail::max_bytes) [[unlikely]] {
-        detail::defer_fault(FaultKind::MemoryError, "bytes are too long", 18);
+    if (!bytes_fit(static_cast<std::uint64_t>(n.value()), UINT64_MAX, nullptr)) [[unlikely]]
         return out;
-    }
     out.o_->items.assign(static_cast<std::size_t>(n.value()), 0);
     return out;
 }
@@ -629,15 +647,14 @@ std::int64_t compare_bytes(std::string_view a, std::string_view b)
     return c < 0 ? -1 : (c > 0 ? 1 : 0);
 }
 
-std::string repeat_bytes(std::string_view s, Int times)
+std::string repeat_bytes(std::string_view s, Int times, bool of_bytes)
 {
     if (times.value() <= 0 || s.empty())
         return std::string();
-    if (!detail::repeat_fits(s.size(), times.value())) [[unlikely]]
-    {
-        detail::defer_fault(FaultKind::MemoryError, "repeated bytes are too long", 27);
+    // CPython: a bytes past 2**63 - 1 is an OverflowError, a bytearray's a MemoryError
+    const std::uint64_t count = request_bytes(s.size(), static_cast<std::uint64_t>(times.value()));
+    if (!bytes_fit(count, of_bytes ? std::uint64_t{INT64_MAX} : UINT64_MAX, "repeated bytes are too long")) [[unlikely]]
         return std::string();
-    }
     std::string out;
     out.reserve(s.size() * static_cast<std::size_t>(times.value()));
     for (std::int64_t k = 0; k < times.value(); ++k)

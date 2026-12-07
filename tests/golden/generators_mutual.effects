@@ -2,6 +2,6 @@ ping: noraise; may allocate: line 8 is a generator, whose call allocates its fra
 pong: noraise; may allocate: line 13 is a generator, whose call allocates its frame
 Group.__init__: noraise; noalloc
 Item.__init__: noraise; noalloc
-walk_group: may raise MemoryError; may allocate: line 30 is a generator, whose call allocates its frame
-walk_item: may raise MemoryError; may allocate: line 40 is a generator, whose call allocates its frame
-main: may raise MemoryError; may allocate: line 47 creates a generator, which allocates its frame
+walk_group: may raise MemoryError, OverflowError; may allocate: line 30 is a generator, whose call allocates its frame
+walk_item: may raise MemoryError, OverflowError; may allocate: line 40 is a generator, whose call allocates its frame
+main: may raise MemoryError, OverflowError; may allocate: line 47 creates a generator, which allocates its frame

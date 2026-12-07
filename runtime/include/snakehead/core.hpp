@@ -587,8 +587,32 @@ struct Buffer : Object {
 inline constexpr std::size_t buffer_header = 16;
 void* new_buffer(std::size_t bytes);
 
+// The most bytes the runtime asks for in one request: the collector's reserved range, and at most
+// half of size_t's range, so that a header added to it, and a capacity doubled, still fit (on a
+// 32-bit target the range is 2**32 bytes, which size_t cannot hold). Its arguments are given so
+// that a test can try a 32-bit target's figures on a 64-bit one.
+inline constexpr std::uint64_t own_bytes_limit(std::uint64_t space, std::uint64_t size_max)
+{
+    return space < size_max / 2 ? space : size_max / 2;
+}
+inline constexpr std::uint64_t max_own_bytes = own_bytes_limit(snakehead::gc::space_bytes, SIZE_MAX);
+static_assert(max_own_bytes <= SIZE_MAX / 2, "a request and its header fit in size_t");
+// A container's new capacity in elements of `elem` bytes: doubling, at least `need` and 4, at most
+// max bytes (own_bytes_limit); 0 when `need` itself is past it.
+inline constexpr std::uint64_t grown_capacity(std::uint64_t capacity, std::uint64_t need, std::uint64_t elem, std::uint64_t max)
+{
+    const std::uint64_t most = max / elem;
+    if (need > most)
+        return 0;
+    std::uint64_t c = capacity > most / 2 ? most : capacity * 2;
+    if (c < need)
+        c = need;
+    const std::uint64_t floor = most < 4 ? most : 4;
+    return c < floor ? floor : c;
+}
+
 // A container's elements, growing as std::vector does but in Buffers on the script heap: the
-// collector counts them (pacing), running out of memory is a MemoryError fault, and the owner
+// collector counts them (pacing), running out of memory is the fatal error (4.3), and the owner
 // needs no finalizer. Growing allocates the new block first, so a fault leaves it unchanged;
 // the old block stays valid until the next collection (a reference into it stays readable
 // while the statement that made it runs). Elements have no destructors.
@@ -714,9 +738,10 @@ private:
 
     void grow(std::size_t need)
     {
-        std::size_t capacity = capacity_ * 2 > need ? capacity_ * 2 : need;
-        if (capacity < 4)
-            capacity = 4;
+        // (overflow-safe: past max_own_bytes the heap could never hold it, the fatal error)
+        const auto capacity = static_cast<std::size_t>(grown_capacity(capacity_, need, sizeof(T), max_own_bytes));
+        if (capacity == 0) [[unlikely]]
+            gc_failed(snakehead::gc::Status::out_of_memory);
         auto* block = static_cast<char*>(new_buffer(capacity * sizeof(T)));
         auto* data = reinterpret_cast<T*>(block + buffer_header);
         for (std::size_t k = 0; k < size_; k++)
@@ -736,6 +761,64 @@ private:
 // The heap after the last collection: collections, live_objects, live_bytes, pages.
 using HeapStats = snakehead::gc::Stats;
 HeapStats heap_stats();
+
+// -- memory (SPEC.md 4.3) ---------------------------------------------------------------------
+//
+// Script code cannot catch the heap running out: exhaustion is the fatal error (Fatal::memory,
+// 4.4). Two cases are catchable, the same on every target, checked before anything is allocated:
+// the OverflowError of CPython's own size check (a repeated str or bytes longer than 2**63 - 1),
+// and a MemoryError for one request above max_request bytes, judged on the bytes 64-bit CPython
+// would ask for (8 per list element; 1, 2 or 4 per code point of a str), not on what Snakehead's
+// representation needs, so that the answer is the same on every target.
+
+inline constexpr std::uint64_t max_request = std::uint64_t(1) << 60;
+
+// count * unit, or UINT64_MAX when it does not fit in 64 bits
+inline constexpr std::uint64_t request_bytes(std::uint64_t count, std::uint64_t unit)
+{
+    return unit != 0 && count > UINT64_MAX / unit ? UINT64_MAX : count * unit;
+}
+
+namespace detail {
+// above max_request: MemoryError (no message, as CPython's PyErr_NoMemory); otherwise the fatal
+// error (the request is larger than the heap can ever hold)
+[[noreturn]] SNAKEHEAD_COLD void request_refused(std::uint64_t cpython_bytes);
+}  // namespace detail
+
+// One request's size check: `cpython_bytes` as 64-bit CPython asks for them, `own_bytes` what the
+// runtime will ask for. Below both limits nothing: the allocation is tried, and a heap that
+// cannot hold it is the fatal error too (8.1 item 2).
+SNAKEHEAD_INLINE void check_request(std::uint64_t cpython_bytes, std::uint64_t own_bytes)
+{
+    if (cpython_bytes > max_request || own_bytes > detail::max_own_bytes) [[unlikely]]
+        detail::request_refused(cpython_bytes);
+}
+
+// The low-memory warning (4.3): the heap's figures, and a callback the host sets, called at an
+// idle point (script depth 0, outside the collector) once for each finished mark after which the
+// live heap passed `fraction` of the limit the host set. No script code runs for it; the host
+// turns it into its own event (a game drops caches). The limit only measures: the heap is not
+// stopped at it.
+struct MemoryFigures {
+    std::uint64_t live_bytes = 0;   // live after the last finished mark
+    std::uint64_t in_use = 0;       // live, plus allocated since that mark, plus the spares held
+    std::uint64_t limit = 0;        // the host's limit (0: none set)
+};
+using LowMemoryFn = void (*)(const MemoryFigures& figures, void* data);
+
+// The current thread's heap's figures.
+MemoryFigures memory_figures();
+// limit 0 or fn null: no warning. fraction is kept in (0, 1]. Set it before script code or jobs
+// run (one setting for the process, not synchronised). The callback runs on the thread that
+// called collect_step(), collect() or check_low_memory(), for that thread's heap; a collection it
+// makes itself does not call it again. The limit is the host's figure, not the machine's: on a
+// desktop the heap can run out (the fatal error) before any warning when the limit is set above
+// the memory really available.
+void set_low_memory(std::uint64_t limit, double fraction, LowMemoryFn fn, void* data = nullptr);
+// At script depth 0: the callback, if a mark finished since the last check and the live heap
+// passed the fraction; whether it was called. collect_step() and collect() call it; a host that
+// runs the collector itself (snakehead::gc::collect_until) calls it after.
+bool check_low_memory();
 
 // An object in its function's frame: the compiler proved it does not
 // outlive the function, so it takes no heap allocation. make() builds it in place, as

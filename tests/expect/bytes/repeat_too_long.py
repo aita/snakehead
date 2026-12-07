@@ -1,6 +1,6 @@
-# expect: MemoryError: repeated bytes are too long
-"""ba *= n beyond the runtime's limit (2**40 bytes): MemoryError before any allocation is
-tried."""
+# expect: fatal: out of memory
+"""ba *= n larger than the heap can ever hold, below SPEC.md 4.3's MemoryError size: the fatal
+error at once, before any allocation is tried."""
 
 
 def main() -> None:

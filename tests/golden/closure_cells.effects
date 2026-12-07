@@ -3,7 +3,7 @@ running_text: noraise; may allocate: line 26 makes a function value, which alloc
 late_binding: noraise; may allocate: line 38 makes a function value, which allocates
 factorial: may raise KeyError; may allocate: line 45 makes a function value, which allocates
 fib_memo: may raise KeyError; may allocate: line 53 allocates a dict
-greet_all: may raise MemoryError; may allocate: line 67 makes a function value, which allocates
+greet_all: may raise MemoryError, OverflowError; may allocate: line 67 makes a function value, which allocates
 Button.__init__: noraise; may allocate: line 82 makes a function value, which allocates
 Button.click: noraise; may allocate: line 86 calls a function value, which may do anything
 Vec.scaler: noraise; may allocate: line 95 makes a function value, which allocates
@@ -12,7 +12,7 @@ Account.__init__: noraise; noalloc
 Account.deposit: noraise; noalloc
 Savings.deposit: noraise; noalloc
 apply_twice: may raise KeyError; may allocate: line 118 calls a function value, which may do anything
-main: may raise KeyError, MemoryError, IndexError; may allocate: line 123 calls make_counter, which makes a function value, which allocates (line 13)
+main: may raise KeyError, MemoryError, OverflowError, IndexError; may allocate: line 123 calls make_counter, which makes a function value, which allocates (line 13)
 assigned_inside: noraise; may allocate: line 169 makes a function value, which allocates
 bump (line 13): noraise; noalloc
 peek (line 18): noraise; noalloc
@@ -20,7 +20,7 @@ add (line 26): noraise; may allocate: line 29 allocates a str
 lambda (line 38): noraise; noalloc
 fact (line 45): may raise KeyError; may allocate: line 48 calls a function value, which may do anything
 fib (line 55): may raise KeyError; may allocate: line 60 calls a function value, which may do anything
-greet (line 67): may raise MemoryError; may allocate: line 68 allocates a str
+greet (line 67): may raise MemoryError, OverflowError; may allocate: line 68 allocates a str
 remember (line 148): noraise; may allocate: line 149 appends to a list, which can allocate
 add_seen (line 154): noraise; noalloc
 setk (line 169): noraise; noalloc

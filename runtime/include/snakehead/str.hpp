@@ -255,12 +255,23 @@ inline bool operator>=(const str& a, const str& b) { return a.view() >= b.view()
 
 str operator+(const str& a, const str& b);
 str repeat(const str& s, std::int64_t times);
+namespace detail {
+// s * n whose UTF-8 bytes the heap cannot hold, by SPEC.md 4.3's memory rule: true for CPython's
+// OverflowError (more than 2**63 - 1 code points), false for a MemoryError (above 2**60 bytes as
+// CPython stores the str: 1, 2 or 4 per code point); otherwise the fatal error. The caller asks
+// only when the UTF-8 bytes are past detail::max_own_bytes.
+SNAKEHEAD_COLD bool repeat_overflows(const str& s, std::int64_t times);
+}  // namespace detail
 // s * n and n * s
 SNAKEHEAD_INLINE str operator*(const str& s, Int times)
 {
-    if (times.value() > 0 && static_cast<std::uint64_t>(s.view().size()) * static_cast<std::uint64_t>(times.value()) >
-                                 (std::uint64_t(1) << 40)) [[unlikely]]
-        fault(FaultKind::MemoryError, "repeated string is too long");
+    // (at most 4 bytes of CPython's for each UTF-8 byte: within the runtime's limit, no size raises)
+    if (times.value() > 0 &&
+        request_bytes(s.view().size(), static_cast<std::uint64_t>(times.value())) > detail::max_own_bytes) [[unlikely]] {
+        if (detail::repeat_overflows(s, times.value()))
+            fault(FaultKind::OverflowError, "repeated string is too long");
+        fault(FaultKind::MemoryError, "");
+    }
     return repeat(s, times.value());
 }
 SNAKEHEAD_INLINE str operator*(Int times, const str& s) { return s * times; }

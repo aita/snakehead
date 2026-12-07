@@ -14,6 +14,7 @@
 #endif
 
 #ifndef SNAKEHEAD_IN_MODULE   // as a unit of the module, these are in its global module fragment
+#include "snakehead/host.h"   // (its C entries are defined at the end)
 #include <cctype>
 #include <cmath>
 #include <cstdint>
@@ -88,6 +89,8 @@ const Descriptor detail::Buffer::descriptor = detail::runtime_descriptor<detail:
 
 void* detail::new_buffer(std::size_t bytes)
 {
+    if (bytes > max_own_bytes) [[unlikely]]   // (buffer_header + bytes would wrap on a 32-bit target)
+        gc_failed(snakehead::gc::Status::out_of_memory);
     void* p = allocate(buffer_header + bytes);   // zeroed
     Object* b = detail::typed_cell<Buffer>(p);
     detail::adopt(p, b);
@@ -119,6 +122,7 @@ bool collect_step()
     if (status != snakehead::gc::Status::ok)
         gc_failed(status);
     close_dropped_generators();
+    check_low_memory();
     return true;
 }
 
@@ -130,6 +134,7 @@ bool collect()
     if (status != snakehead::gc::Status::ok)
         gc_failed(status);
     close_dropped_generators();
+    check_low_memory();
     return true;
 }
 
@@ -226,6 +231,57 @@ void gc_test_mode(bool on)
 HeapStats heap_stats()
 {
     return snakehead::gc::stats();
+}
+
+// -- the low-memory warning (SPEC.md 4.3) --------------------------------------------------
+
+namespace {
+// The host's setting, one for the process (set before script code or jobs run); the marks
+// checked so far and whether the callback runs, per thread (each heap is a thread's).
+struct LowMemory {
+    std::uint64_t limit = 0;
+    double fraction = 1.0;
+    LowMemoryFn fn = nullptr;
+    void* data = nullptr;
+};
+LowMemory low_memory;
+thread_local std::uint64_t seen_collections = 0;
+thread_local bool in_low_memory = false;   // a callback that collects does not call itself again
+}  // namespace
+
+MemoryFigures memory_figures()
+{
+    const snakehead::gc::Stats st = snakehead::gc::stats();
+    MemoryFigures f;
+    f.live_bytes = st.live_bytes;
+    f.in_use = st.live_bytes + snakehead::gc::allocated_since_mark() + st.spare_bytes;
+    f.limit = low_memory.limit;
+    return f;
+}
+
+void set_low_memory(std::uint64_t limit, double fraction, LowMemoryFn fn, void* data)
+{
+    if (!(fraction > 0.0))   // (a nan too)
+        fraction = 1.0;
+    low_memory = LowMemory{limit, fraction > 1.0 ? 1.0 : fraction, fn, data};
+}
+
+bool check_low_memory()
+{
+    if (snakehead::gc::unrooted_frames() != 0 || in_low_memory)
+        return false;
+    const snakehead::gc::Stats st = snakehead::gc::stats();
+    if (st.collections == seen_collections)
+        return false;   // no mark finished since the last check
+    seen_collections = st.collections;
+    const LowMemory l = low_memory;
+    if (l.fn == nullptr || l.limit == 0 || static_cast<double>(st.live_bytes) <= l.fraction * static_cast<double>(l.limit))
+        return false;
+    in_low_memory = true;
+    l.fn(memory_figures(), l.data);
+    in_low_memory = false;
+    seen_collections = snakehead::gc::stats().collections;   // (the marks the callback ran are checked)
+    return true;
 }
 
 // Int against C++ integers compares as integers, never through double (each compiler that
@@ -355,3 +411,29 @@ SliceRange slice_range(Bound start, Bound stop, Int step_, std::int64_t n)
 }
 
 }  // namespace snakehead
+
+namespace {
+struct CLowMemory {
+    snakehead_low_memory_fn fn = nullptr;
+    void* data = nullptr;
+};
+CLowMemory c_low_memory;
+void call_c_low_memory(const snakehead::MemoryFigures& f, void*)
+{
+    c_low_memory.fn(f.live_bytes, f.in_use, f.limit, c_low_memory.data);
+}
+}  // namespace
+
+extern "C" void snakehead_set_low_memory(unsigned long long limit, double fraction, snakehead_low_memory_fn fn, void* data)
+{
+    c_low_memory = CLowMemory{fn, data};
+    snakehead::set_low_memory(limit, fraction, fn != nullptr ? &call_c_low_memory : nullptr, nullptr);
+}
+
+extern "C" void snakehead_memory_figures(unsigned long long* live_bytes, unsigned long long* in_use, unsigned long long* limit)
+{
+    const snakehead::MemoryFigures f = snakehead::memory_figures();
+    *live_bytes = f.live_bytes;
+    *in_use = f.in_use;
+    *limit = f.limit;
+}

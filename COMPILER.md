@@ -1477,7 +1477,7 @@ every heap class
   trampoline `snakehead::finalize_with<&T::finalize>`. A script class deriving from a host class
   takes its base's (`gc_type{..., Base::gc_type.finalize, ...}`).
 - `snakehead::allocate` and `make<T>` call `snakehead::gc::allocate` and `snakehead::gc::adopt` (an
-  out-of-memory status is a MemoryError fault; a finalizer's allocation, a header out of place
+  out-of-memory status is the fatal error "out of memory" (SPEC.md 4.3, M1); a finalizer's allocation, a header out of place
   and a mark test mode found incomplete stop the program, as before); `Handle<T>` is a
   `snakehead::gc::Root`; the pending exception is a root tracer of the runtime's.
 - Script depth is the collector's unrooted frames (`snakehead::gc::unrooted_frames()`): host entries
@@ -1557,7 +1557,7 @@ every heap class
   must match CPython's and the live objects stay bounded.
 - The runtime's objects keep their storage in the heap: list, dict and set hold their elements
   in blocks that are heap objects of their own (`detail::HeapVec`; growing allocates the new
-  block first, so a MemoryError fault leaves the container as it was), and a str is one
+  block first, so a failed allocation leaves the container as it was), and a str is one
   immutable heap object, its UTF-8 bytes and a NUL after the header. The collector counts it
   all for pacing, and none of them needs a finalizer: only host classes may have one.
 - Finalizers (host classes only: their `gc_type`'s `finalize`). An object whose type has one
@@ -2724,8 +2724,10 @@ handle). A `bytearray` is a growable buffer held by reference (`snakehead::ByteA
   `split` (whitespace, or a separator; `maxsplit`), `join` of a `list[bytes]` or
   `list[bytearray]`, `replace` (a count; an empty `old`), `strip`, `lstrip` and `rstrip` (with
   bytes to strip or none), `upper` and `lower` (ASCII only, as CPython). `str.encode`.
-- **Sizes**: `bytes(n)`, `b * n` and `ba *= n` beyond 2**40 bytes are a MemoryError fault before
-  any allocation is tried (CPython tries it).
+- **Sizes**: `bytes(n)`, `bytearray(n)`, `b * n`, `ba * n` and `ba *= n` follow SPEC.md 4.3's
+  memory rule (`check_request`, "Memory" under "Exceptions"): `b * n` past 2**63 - 1 bytes is
+  CPython's `OverflowError: repeated bytes are too long`, `bytes(n)` within 33 bytes of it
+  `OverflowError: byte string is too large`; above 2**60 bytes a `MemoryError`.
 - **Codecs**: utf-8, ascii and latin-1, by any of CPython's spellings and aliases, looked up as
   CPython's codec registry looks them up: lower case, `encodings.normalize_encoding`, then
   `encodings.aliases` (the name, then with each `.` a `_`), then the codecs' module names
@@ -4761,6 +4763,25 @@ copy that does not count, and the compare in nodes); the real exception object (
 chain), only a stand-in of the same allocations; guard pages for native stack exhaustion; the
 cost of the test after a user method in a real container operation (only the loop of
 `micro.cpp`); a module of the size of a real game script, for code size.
+
+**Memory (M1, SPEC.md 4.3).** `core.hpp` has the rule's two pieces. `check_request(cpython_bytes,
+own_bytes)`, inline at the operation's line: above `max_request` (`2**60`) bytes as 64-bit CPython
+asks for them, `MemoryError()` with no message (`detail::request_refused`, reported at the caller's
+line as `fault_overflow` is); beyond `snakehead::gc::space_bytes` (the collector's reserved range,
+the largest object it could ever make) the fatal error `out of memory` at once. Sizes are
+`request_bytes(count, unit)`, which saturates at `UINT64_MAX`, so no product wraps under a limit.
+The repetitions call it before they allocate and then reserve the whole result in one step (a
+list no longer doubles its way up): `list` (8 bytes an element for CPython, the slot's size for
+the heap), `str` (an inline test on the UTF-8 bytes against the heap's range, then the out-of-line
+`detail::repeat_overflows` for CPython's `OverflowError` past 2\*\*63 - 1 code points and the
+PEP 393 width), `bytes` and `bytearray` (`bytes_fit` in `bytes.cpp`, its fault deferred as the
+other construction errors are). The collector's `out_of_memory` status (`gc_failed`) is the fatal
+error, so a fault never lacks its object for memory any more. The low-memory warning is
+`set_low_memory` / `memory_figures` / `check_low_memory` (`core.cpp`; C entries in `host.h`):
+`collect_step()` and `collect()` check after their work, once for each finished mark, at depth 0.
+Effects (`effects.ml`, `arith_raises`): `s * n` and `b * n` raise `MemoryError` and `OverflowError`,
+`ba * n` and `xs * n` `MemoryError`, `bytes(n)` `ValueError`, `MemoryError`, `OverflowError`,
+`bytearray(n)` `ValueError`, `MemoryError`.
 
 ### 1. How an error becomes a catchable exception
 

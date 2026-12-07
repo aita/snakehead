@@ -333,6 +333,10 @@ struct Records;
 
 }  // namespace detail
 
+/* The bytes of the reserved range, which every heap's objects share: no single
+ * object larger than this can ever be allocated (out_of_memory). */
+inline constexpr std::uint64_t space_bytes = std::uint64_t{detail::space_pages} * page_size;
+
 /* A heap of collected objects, with its own roots and its own collector. The
  * functions below work on the calling thread's current heap (current_heap()).
  * A heap is used by one thread at a time (the jobs' model; a heap shared by
@@ -777,6 +781,10 @@ Stats stats() noexcept;
 
 /* Bytes allocated so far (what paces the collector). */
 inline std::uint64_t allocated_bytes() noexcept { return detail::current->state.allocated_bytes; }
+
+/* Bytes allocated since the last mark ended (what over_heap_limit() adds to
+ * what was live then). */
+std::uint64_t allocated_since_mark() noexcept;
 
 /* -- time-boxed collection (S2) -----------------------------------------
  *

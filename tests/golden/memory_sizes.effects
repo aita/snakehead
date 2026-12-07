@@ -1,0 +1,6 @@
+small_repeats: noraise; may allocate: line 12 allocates a list
+show: noraise; may allocate: line 17 allocates a str
+lists: may raise MemoryError; may allocate: line 22 allocates a list
+strs: may raise OverflowError, MemoryError; may allocate: line 50 allocates a str
+byte_seqs: may raise OverflowError, MemoryError, ValueError; may allocate: line 85 calls show, which allocates a str (line 17)
+main: may raise MemoryError, OverflowError, ValueError; may allocate: line 115 calls small_repeats, which allocates a list (line 12)

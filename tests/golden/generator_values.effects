@@ -17,8 +17,8 @@ Shape.corners: noraise; may allocate: line 120 creates a generator, which alloca
 Square.corners: noraise; may allocate: line 125 creates a generator, which allocates its frame
 fib: noraise; may allocate: line 130 is a generator, whose call allocates its frame
 squares: noraise; may allocate: line 138 is a generator, whose call allocates its frame
-main: may raise TypeError, ZeroDivisionError, GeneratorExit, ValueError, MemoryError, StopIteration, Stop, RuntimeError; may allocate: line 145 creates a generator, which allocates its frame
-Tree_walk: may raise TypeError, ZeroDivisionError, GeneratorExit, ValueError, MemoryError; may allocate: line 107 is a generator, whose call allocates its frame
-Tree_lines: may raise MemoryError, TypeError, ZeroDivisionError, GeneratorExit, ValueError; may allocate: line 112 is a generator, whose call allocates its frame
+main: may raise TypeError, ZeroDivisionError, GeneratorExit, ValueError, MemoryError, OverflowError, StopIteration, Stop, RuntimeError; may allocate: line 145 creates a generator, which allocates its frame
+Tree_walk: may raise TypeError, ZeroDivisionError, GeneratorExit, ValueError, MemoryError, OverflowError; may allocate: line 107 is a generator, whose call allocates its frame
+Tree_lines: may raise MemoryError, OverflowError, TypeError, ZeroDivisionError, GeneratorExit, ValueError; may allocate: line 112 is a generator, whose call allocates its frame
 Shape_corners: noraise; may allocate: line 120 is a generator, whose call allocates its frame
 Square_corners: noraise; may allocate: line 125 is a generator, whose call allocates its frame
