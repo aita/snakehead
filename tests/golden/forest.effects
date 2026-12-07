@@ -1,19 +1,19 @@
-Payload.__init__: not realtime: line 19 allocates a list
-Item.__init__: not realtime: line 27 allocates a str
-Item.weight: realtime
-Item.show: may raise Exception; not realtime: line 34 allocates a str
-Marker.__init__: realtime
-Marker.weight: realtime
-Marker.show: realtime
-Log.__init__: realtime
-check_link: may raise Exception; realtime
-install: may raise Exception; not realtime: line 64 makes a function value, which allocates
-nodes: may raise IndexError, KeyError, ValueError, Exception; not realtime: line 80 allocates a list
-build: may raise IndexError, ZeroDivisionError, Exception; not realtime: line 92 allocates a Item object (a host class, or derived from one)
-pick: may raise Exception, ZeroDivisionError; realtime
-step: may raise Exception, ZeroDivisionError; not realtime: line 119 calls the host function link, which allocates (@allocates)
-report: may raise IndexError, KeyError, ValueError, Exception; not realtime: line 143 calls nodes, which allocates a list (line 80)
-downcasts: may raise Exception, IndexError, KeyError, ValueError, TypeError, AttributeError; not realtime: line 164 allocates a Marker object (a host class, or derived from one)
-boundary: may raise Exception; not realtime: line 180 allocates a list
-shrinking: may raise IndexError, Exception; not realtime: line 197 allocates a list
-on_linked (line 67): may raise Exception; realtime
+Payload.__init__: noraise; may allocate: line 19 allocates a list
+Item.__init__: noraise; may allocate: line 27 allocates a str
+Item.weight: noraise; noalloc
+Item.show: may raise Exception; may allocate: line 34 allocates a str
+Marker.__init__: noraise; noalloc
+Marker.weight: noraise; noalloc
+Marker.show: noraise; noalloc
+Log.__init__: noraise; noalloc
+check_link: may raise Exception; noalloc
+install: may raise Exception; may allocate: line 64 makes a function value, which allocates
+nodes: may raise IndexError, KeyError, ValueError, Exception; may allocate: line 80 allocates a list
+build: may raise IndexError, ZeroDivisionError, Exception; may allocate: line 92 allocates a Item object (a host class, or derived from one)
+pick: may raise Exception, ZeroDivisionError; noalloc
+step: may raise Exception, ZeroDivisionError; may allocate: line 119 calls the host function link, which allocates (@allocates)
+report: may raise IndexError, KeyError, ValueError, Exception; may allocate: line 143 calls nodes, which allocates a list (line 80)
+downcasts: may raise Exception, IndexError, KeyError, ValueError, TypeError, AttributeError; may allocate: line 164 allocates a Marker object (a host class, or derived from one)
+boundary: may raise Exception, MemoryError; may allocate: line 180 allocates a list
+shrinking: may raise IndexError, Exception; may allocate: line 197 allocates a list
+on_linked (line 67): may raise Exception; noalloc

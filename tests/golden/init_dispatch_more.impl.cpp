@@ -105,8 +105,15 @@ void Shown::init_()
     f = snakehead::shaded("");
     s = snakehead::shaded("");
     r = snakehead::shaded(snakehead::str(repr_text(this)));
-    f = snakehead::shaded(snakehead::format(snakehead::str(repr_text(this)), "|", format_("")));
-    s = snakehead::shaded(str_());
+    // L31: self.f = f"{self!r}|{self}"
+    snakehead::str tmp_1 = snakehead::str(repr_text(this));
+    snakehead::str __format___1 = format_("");
+    SNK_CHECK(31);
+    f = snakehead::shaded(snakehead::format(tmp_1, "|", __format___1));
+    // L32: self.s = str(self)
+    snakehead::str __str___1 = str_();
+    SNK_CHECK(32);
+    s = snakehead::shaded(__str___1);
 }
 
 // L34: def __repr__(self) -> str:

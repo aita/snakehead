@@ -1,10 +1,10 @@
 snakehead-interface 1
 module bisect (../../stdlib/bisect.py)
 imports 
-def bisect_right[T](a: list[T], x: T, lo: int, hi: int | None) -> int: may raise ValueError, IndexError; realtime; escapes lo
-def bisect_left[T](a: list[T], x: T, lo: int, hi: int | None) -> int: may raise ValueError, IndexError; realtime; escapes lo
-def insort_right[T](a: list[T], x: T, lo: int, hi: int | None) -> None: may raise ValueError, IndexError; not realtime; escapes x, lo
-def insort_left[T](a: list[T], x: T, lo: int, hi: int | None) -> None: may raise ValueError, IndexError; not realtime; escapes x, lo
-def bisect[T](a: list[T], x: T, lo: int, hi: int | None) -> int: may raise ValueError, IndexError; realtime; escapes lo
-def insort[T](a: list[T], x: T, lo: int, hi: int | None) -> None: may raise ValueError, IndexError; not realtime; escapes x, lo
+def bisect_right[T](a: list[T], x: T, lo: int, hi: int | None) -> int: may raise ValueError, IndexError; noalloc; escapes lo
+def bisect_left[T](a: list[T], x: T, lo: int, hi: int | None) -> int: may raise ValueError, IndexError; noalloc; escapes lo
+def insort_right[T](a: list[T], x: T, lo: int, hi: int | None) -> None: may raise ValueError, IndexError; may allocate; escapes x, lo
+def insort_left[T](a: list[T], x: T, lo: int, hi: int | None) -> None: may raise ValueError, IndexError; may allocate; escapes x, lo
+def bisect[T](a: list[T], x: T, lo: int, hi: int | None) -> int: may raise ValueError, IndexError; noalloc; escapes lo
+def insort[T](a: list[T], x: T, lo: int, hi: int | None) -> None: may raise ValueError, IndexError; may allocate; escapes x, lo
 cpp-interface 7821ebc1597f92f9b7a88d8bec3959e8

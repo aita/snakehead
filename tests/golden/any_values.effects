@@ -1,10 +1,10 @@
-Shape.__init__: realtime
-Shape.area: realtime
-Square.__init__: realtime
-Square.area: realtime
-Slot.__init__: realtime
-describe: may raise TypeError, AttributeError, RuntimeError, KeyError; not realtime: line 32 allocates a str
-first: may raise IndexError; realtime
-total: may raise TypeError, AttributeError; realtime
-bump: may raise TypeError, AttributeError; realtime
-main: may raise TypeError, AttributeError, RuntimeError, KeyError, IndexError; not realtime: line 67 allocates a Square object (it escapes: stored in a literal at line 68)
+Shape.__init__: noraise; noalloc
+Shape.area: noraise; noalloc
+Square.__init__: noraise; noalloc
+Square.area: noraise; noalloc
+Slot.__init__: noraise; noalloc
+describe: may raise TypeError, AttributeError, RuntimeError, KeyError; may allocate: line 32 allocates a str
+first: may raise IndexError; noalloc
+total: may raise TypeError, AttributeError; noalloc
+bump: may raise TypeError, AttributeError; noalloc
+main: may raise TypeError, AttributeError, RuntimeError, KeyError, IndexError; may allocate: line 67 allocates a Square object (it escapes: stored in a literal at line 68)

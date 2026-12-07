@@ -1,3 +1,3 @@
-R.__init__: realtime
-total: not realtime: line 16 allocates a list
-main: not realtime: line 22 calls total, which allocates a list (line 16)
+R.__init__: noraise; noalloc
+total: noraise; may allocate: line 16 allocates a list
+main: noraise; may allocate: line 22 calls total, which allocates a list (line 16)

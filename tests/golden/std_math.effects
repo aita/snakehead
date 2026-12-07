@@ -1,81 +1,81 @@
 [../../stdlib/math.py]
-sqrt: may raise ValueError, OverflowError; realtime
-cbrt: may raise ValueError, OverflowError; realtime
-exp: may raise ValueError, OverflowError; realtime
-exp2: may raise ValueError, OverflowError; realtime
-expm1: may raise ValueError, OverflowError; realtime
-_log: may raise ValueError, OverflowError; realtime
-log: may raise ValueError, OverflowError, ZeroDivisionError; realtime
-log2: may raise ValueError, OverflowError; realtime
-log10: may raise ValueError, OverflowError; realtime
-log1p: may raise ValueError, OverflowError; realtime
-pow: may raise ValueError, OverflowError; realtime
-sin: may raise ValueError, OverflowError; realtime
-cos: may raise ValueError, OverflowError; realtime
-tan: may raise ValueError, OverflowError; realtime
-asin: may raise ValueError, OverflowError; realtime
-acos: may raise ValueError, OverflowError; realtime
-atan: may raise ValueError, OverflowError; realtime
-atan2: realtime
-sinh: may raise ValueError, OverflowError; realtime
-cosh: may raise ValueError, OverflowError; realtime
-tanh: may raise ValueError, OverflowError; realtime
-asinh: may raise ValueError, OverflowError; realtime
-acosh: may raise ValueError, OverflowError; realtime
-atanh: may raise ValueError, OverflowError; realtime
-degrees: realtime
-radians: realtime
-hypot: not realtime: line 218 allocates a list
-dist: may raise ValueError, OverflowError, IndexError; not realtime: line 232 allocates a list
-_vector_norm: realtime
-erf: realtime
-erfc: realtime
-gamma: may raise ValueError, OverflowError; realtime
-lgamma: may raise ValueError, OverflowError; realtime
-_floor: may raise ValueError, OverflowError; realtime
-_ceil: may raise ValueError, OverflowError; realtime
-_trunc: may raise ValueError, OverflowError; realtime
-floor: may raise ValueError, OverflowError; realtime
-ceil: may raise ValueError, OverflowError; realtime
-trunc: may raise ValueError, OverflowError; realtime
-fabs: realtime
-copysign: realtime
-fmod: may raise ValueError, OverflowError; realtime
-remainder: may raise ValueError, OverflowError; realtime
-ldexp: may raise ValueError, OverflowError; realtime
-_frexp_mantissa: realtime
-_frexp_exponent: realtime
-frexp: realtime
-_modf_fraction: realtime
-_modf_integer: realtime
-modf: realtime
-_nextafter: realtime
-_nextafter_steps: may raise ValueError, OverflowError; realtime
-nextafter: may raise ValueError, OverflowError; realtime
-ulp: realtime
-isnan: realtime
-isinf: realtime
-isfinite: realtime
-isclose: may raise ValueError; realtime
-fsum: may raise ValueError, IndexError, OverflowError; not realtime: line 446 allocates a list
-factorial: may raise ValueError; realtime
-gcd: may raise ZeroDivisionError; realtime
-lcm: may raise ZeroDivisionError; not realtime: line 543 allocates the tuple of *args
-_bit_length: realtime
-isqrt: may raise ValueError, OverflowError, ZeroDivisionError; realtime
-comb: may raise ValueError, ZeroDivisionError; not realtime: line 585 allocates the tuple of *args
-perm: may raise ValueError; realtime
-$init: may raise ValueError; realtime
+sqrt: may raise ValueError, OverflowError; noalloc
+cbrt: may raise ValueError, OverflowError; noalloc
+exp: may raise ValueError, OverflowError; noalloc
+exp2: may raise ValueError, OverflowError; noalloc
+expm1: may raise ValueError, OverflowError; noalloc
+_log: may raise ValueError, OverflowError; noalloc
+log: may raise ValueError, OverflowError, ZeroDivisionError; noalloc
+log2: may raise ValueError, OverflowError; noalloc
+log10: may raise ValueError, OverflowError; noalloc
+log1p: may raise ValueError, OverflowError; noalloc
+pow: may raise ValueError, OverflowError; noalloc
+sin: may raise ValueError, OverflowError; noalloc
+cos: may raise ValueError, OverflowError; noalloc
+tan: may raise ValueError, OverflowError; noalloc
+asin: may raise ValueError, OverflowError; noalloc
+acos: may raise ValueError, OverflowError; noalloc
+atan: may raise ValueError, OverflowError; noalloc
+atan2: noraise; noalloc
+sinh: may raise ValueError, OverflowError; noalloc
+cosh: may raise ValueError, OverflowError; noalloc
+tanh: may raise ValueError, OverflowError; noalloc
+asinh: may raise ValueError, OverflowError; noalloc
+acosh: may raise ValueError, OverflowError; noalloc
+atanh: may raise ValueError, OverflowError; noalloc
+degrees: noraise; noalloc
+radians: noraise; noalloc
+hypot: noraise; may allocate: line 218 allocates a list
+dist: may raise ValueError, OverflowError, IndexError; may allocate: line 232 allocates a list
+_vector_norm: noraise; noalloc
+erf: noraise; noalloc
+erfc: noraise; noalloc
+gamma: may raise ValueError, OverflowError; noalloc
+lgamma: may raise ValueError, OverflowError; noalloc
+_floor: may raise ValueError, OverflowError; noalloc
+_ceil: may raise ValueError, OverflowError; noalloc
+_trunc: may raise ValueError, OverflowError; noalloc
+floor: may raise ValueError, OverflowError; noalloc
+ceil: may raise ValueError, OverflowError; noalloc
+trunc: may raise ValueError, OverflowError; noalloc
+fabs: noraise; noalloc
+copysign: noraise; noalloc
+fmod: may raise ValueError, OverflowError; noalloc
+remainder: may raise ValueError, OverflowError; noalloc
+ldexp: may raise ValueError, OverflowError; noalloc
+_frexp_mantissa: noraise; noalloc
+_frexp_exponent: noraise; noalloc
+frexp: noraise; noalloc
+_modf_fraction: noraise; noalloc
+_modf_integer: noraise; noalloc
+modf: noraise; noalloc
+_nextafter: noraise; noalloc
+_nextafter_steps: may raise ValueError, OverflowError; noalloc
+nextafter: may raise ValueError, OverflowError; noalloc
+ulp: noraise; noalloc
+isnan: noraise; noalloc
+isinf: noraise; noalloc
+isfinite: noraise; noalloc
+isclose: may raise ValueError; noalloc
+fsum: may raise ValueError, IndexError, OverflowError; may allocate: line 446 allocates a list
+factorial: may raise ValueError; noalloc
+gcd: may raise ZeroDivisionError; noalloc
+lcm: may raise ZeroDivisionError; may allocate: line 543 allocates the tuple of *args
+_bit_length: noraise; noalloc
+isqrt: may raise ValueError, OverflowError, ZeroDivisionError; noalloc
+comb: may raise ValueError, ZeroDivisionError; may allocate: line 585 allocates the tuple of *args
+perm: may raise ValueError; noalloc
+$init: may raise ValueError; noalloc
 [std_math.py]
-show: not realtime: line 10 allocates a str
-powers: may raise ValueError, OverflowError, ZeroDivisionError; not realtime: line 14 calls show, which allocates a str (line 10)
-trigonometry: may raise ValueError, OverflowError, IndexError; not realtime: line 24 calls show, which allocates a str (line 10)
-special: may raise ValueError, OverflowError; not realtime: line 35 calls show, which allocates a str (line 10)
-parts: may raise ValueError, OverflowError; realtime
-sums: may raise ValueError, IndexError, OverflowError, ZeroDivisionError; not realtime: line 58 allocates a list
-integers: may raise ValueError, ZeroDivisionError, OverflowError; not realtime: line 67 allocates the tuple of *args
-arguments: may raise ValueError, IndexError, OverflowError, ZeroDivisionError; not realtime: line 76 allocates a list
-values: may raise ValueError, OverflowError; not realtime: line 93 makes a function value, which allocates
-main: may raise ValueError, OverflowError, ZeroDivisionError, IndexError; not realtime: line 98 calls powers, which calls show, which allocates a str (line 10)
-$init: may raise ValueError; realtime
-$start: may raise ValueError, OverflowError, ZeroDivisionError, IndexError; not realtime: line 97 calls main, which calls powers, which calls show, which allocates a str (line 10)
+show: noraise; may allocate: line 10 allocates a str
+powers: may raise ValueError, OverflowError, ZeroDivisionError; may allocate: line 14 calls show, which allocates a str (line 10)
+trigonometry: may raise ValueError, OverflowError, IndexError; may allocate: line 24 calls show, which allocates a str (line 10)
+special: may raise ValueError, OverflowError; may allocate: line 35 calls show, which allocates a str (line 10)
+parts: may raise ValueError, OverflowError; noalloc
+sums: may raise ValueError, IndexError, OverflowError, ZeroDivisionError; may allocate: line 58 allocates a list
+integers: may raise ValueError, ZeroDivisionError, OverflowError; may allocate: line 67 allocates the tuple of *args
+arguments: may raise ValueError, IndexError, OverflowError, ZeroDivisionError; may allocate: line 76 allocates a list
+values: may raise ValueError, OverflowError; may allocate: line 93 makes a function value, which allocates
+main: may raise ValueError, OverflowError, ZeroDivisionError, IndexError; may allocate: line 98 calls powers, which calls show, which allocates a str (line 10)
+$init: may raise ValueError; noalloc
+$start: may raise ValueError, OverflowError, ZeroDivisionError, IndexError; may allocate: line 97 calls main, which calls powers, which calls show, which allocates a str (line 10)

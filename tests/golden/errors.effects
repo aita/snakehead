@@ -1,11 +1,11 @@
-Oops.__init__: realtime
-Scope.__init__: realtime
-Scope.__enter__: realtime
-Scope.__exit__: realtime
-check: may raise Oops, Worse; realtime
-total: realtime
-first_big: not realtime: line 59 allocates a Scope object (it escapes: kept by its __enter__ or __exit__ at line 59)
-relay: may raise Oops; realtime
-outer: realtime
-count_down: realtime
-main: not realtime: line 96 allocates a list
+Oops.__init__: noraise; noalloc
+Scope.__init__: noraise; noalloc
+Scope.__enter__: noraise; noalloc
+Scope.__exit__: noraise; noalloc
+check: may raise Oops, Worse; noalloc
+total: noraise; noalloc
+first_big: noraise; may allocate: line 59 allocates a Scope object (it escapes: kept by its __enter__ or __exit__ at line 59)
+relay: may raise Oops; noalloc
+outer: noraise; noalloc
+count_down: noraise; noalloc
+main: noraise; may allocate: line 96 allocates a list

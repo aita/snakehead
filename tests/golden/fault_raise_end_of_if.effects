@@ -1,5 +1,5 @@
-Box.__init__: realtime
-Box.get: may raise ValueError; realtime
-Pair.__init__: realtime
-Pair.first: may raise IndexError; realtime
-main: may raise ValueError, IndexError; realtime
+Box.__init__: noraise; noalloc
+Box.get: may raise ValueError; noalloc
+Pair.__init__: noraise; noalloc
+Pair.first: may raise IndexError; noalloc
+main: may raise ValueError, IndexError; noalloc

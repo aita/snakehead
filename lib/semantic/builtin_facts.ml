@@ -94,7 +94,7 @@ let info_of (bk : bkind) (ret : ty) : info =
   | AnyBox | AnyIs _ -> fact ~escape:ArgsPrinted CForm
   | AnyGet _ -> fact ~fails:true ~escape:ArgsPrinted CForm   (* another type by now: TypeError *)
   | Narrow _ -> fact ~fails:true ~escape:ArgsPrinted CForm   (* another type: TypeError *)
-  (* reflection (4.5): never realtime (it counts as allocating), may fail, raises nothing;
+  (* reflection (4.5): never @noalloc (it counts as allocating), may fail, raises nothing;
      every object it takes escapes (the receiver too: steps 2 and 3 run code on it) *)
   | Reflect (op, _) ->
     fact ~fails:true ~allocates:"reflects on an object by name, which may allocate" ~level:Heap
@@ -109,7 +109,7 @@ let info_of (bk : bkind) (ret : ty) : info =
 (* A runtime function or method: the facts its maker knows. *)
 let runtime = fact
 
-(* A runtime function calling a key function (min(xs, key=f)): it may fail, and realtime code
+(* A runtime function calling a key function (min(xs, key=f)): it may fail, and @noalloc code
    cannot call it, since the key function may do anything. *)
 let key_runtime name =
   runtime ~fails:true ~allocates:"calls its key function, a function value, which may do anything" (CFunc name)

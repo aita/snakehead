@@ -1,18 +1,18 @@
-Payload.__init__: not realtime: line 19 allocates a list
-Payload.total: realtime
-Boom.__init__: realtime
-Scope.__init__: realtime
-Scope.__enter__: realtime
-Scope.__exit__: realtime
-held: not realtime: line 45 is a generator, whose call allocates its frame
-scoped: not realtime: line 59 is a generator, whose call allocates its frame
-inner: not realtime: line 67 is a generator, whose call allocates its frame
-outer: not realtime: line 76 is a generator, whose call allocates its frame
-Saved.__init__: not realtime: line 93 allocates a list
-new_saved: not realtime: line 97 allocates a Saved object (it escapes: returned at line 97)
-dropped: not realtime: line 100 is a generator, whose call allocates its frame
-nest: not realtime: line 114 is a generator, whose call allocates its frame
-faulty: may raise IndexError; not realtime: line 122 is a generator, whose call allocates its frame
-saved_total: realtime
-garbage: not realtime: line 143 allocates a Payload object (it escapes: returned at line 143)
-churn: not realtime: line 148 allocates a list
+Payload.__init__: noraise; may allocate: line 19 allocates a list
+Payload.total: noraise; noalloc
+Boom.__init__: noraise; noalloc
+Scope.__init__: noraise; noalloc
+Scope.__enter__: noraise; noalloc
+Scope.__exit__: noraise; noalloc
+held: noraise; may allocate: line 45 is a generator, whose call allocates its frame
+scoped: noraise; may allocate: line 59 is a generator, whose call allocates its frame
+inner: noraise; may allocate: line 67 is a generator, whose call allocates its frame
+outer: noraise; may allocate: line 76 is a generator, whose call allocates its frame
+Saved.__init__: noraise; may allocate: line 93 allocates a list
+new_saved: noraise; may allocate: line 97 allocates a Saved object (it escapes: returned at line 97)
+dropped: noraise; may allocate: line 100 is a generator, whose call allocates its frame
+nest: noraise; may allocate: line 114 is a generator, whose call allocates its frame
+faulty: may raise IndexError; may allocate: line 122 is a generator, whose call allocates its frame
+saved_total: noraise; noalloc
+garbage: noraise; may allocate: line 143 allocates a Payload object (it escapes: returned at line 143)
+churn: noraise; may allocate: line 148 allocates a list

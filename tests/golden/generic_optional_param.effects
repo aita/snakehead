@@ -1,6 +1,6 @@
-Box.__init__: realtime
-Node.__init__: realtime
-Node.total: realtime
-Holder.__init__: realtime
-get: realtime
-main: may raise AttributeError; not realtime: line 37 allocates a Node object (it escapes: passed to Node(), which keeps it at line 37)
+Box.__init__: noraise; noalloc
+Node.__init__: noraise; noalloc
+Node.total: noraise; noalloc
+Holder.__init__: noraise; noalloc
+get: noraise; noalloc
+main: may raise AttributeError; may allocate: line 37 allocates a Node object (it escapes: passed to Node(), which keeps it at line 37)

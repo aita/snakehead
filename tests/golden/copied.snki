@@ -1,7 +1,7 @@
 snakehead-interface 1
 module copied (copied.py)
 imports counter_a counter_b
-def main() -> None: may raise RecursionError; realtime
-def $init() -> None: may raise RecursionError; realtime
-def $start() -> None: may raise RecursionError; realtime
+def main() -> None: may raise RecursionError; noalloc
+def $init() -> None: may raise RecursionError; noalloc
+def $start() -> None: may raise RecursionError; noalloc
 cpp-interface 58a5b0073dcc74faf78d8e7b8bb33a69

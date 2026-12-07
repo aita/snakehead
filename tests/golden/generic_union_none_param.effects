@@ -1,11 +1,11 @@
-opt: realtime
-lst: may raise IndexError; realtime
-maybe: realtime
-first: realtime
-later: realtime
-is_or_s: realtime
-is_s_or_none: realtime
-Node.__init__: realtime
-maybe_node: not realtime: line 57 allocates a Node object (it escapes: returned at line 57)
-node_text: not realtime: line 64 allocates a str
-main: may raise IndexError; not realtime: line 72 allocates a list
+opt: noraise; noalloc
+lst: may raise IndexError; noalloc
+maybe: noraise; noalloc
+first: noraise; noalloc
+later: noraise; noalloc
+is_or_s: noraise; noalloc
+is_s_or_none: noraise; noalloc
+Node.__init__: noraise; noalloc
+maybe_node: noraise; may allocate: line 57 allocates a Node object (it escapes: returned at line 57)
+node_text: noraise; may allocate: line 64 allocates a str
+main: may raise IndexError; may allocate: line 72 allocates a list

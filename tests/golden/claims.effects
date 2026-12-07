@@ -1,0 +1,14 @@
+Vec.__add__: noraise; noalloc
+Vec.scaled: noraise; noalloc
+Body.__init__: noraise; noalloc
+Body.step: noraise; noalloc
+Body.speed: noraise; noalloc
+Body.label: noraise; noalloc
+Rock.label: noraise; noalloc
+clamp: noraise; noalloc
+total: may raise IndexError; noalloc
+fib: noraise; noalloc
+count_in: may raise KeyError; noalloc
+count_safe: noraise; noalloc
+at: noraise; noalloc
+main: may raise KeyError, IndexError; may allocate: line 112 allocates a dict

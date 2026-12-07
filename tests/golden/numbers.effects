@@ -1,2 +1,2 @@
-ratio: may raise ZeroDivisionError; realtime
-main: may raise ZeroDivisionError; realtime
+ratio: may raise ZeroDivisionError; noalloc
+main: may raise ZeroDivisionError; noalloc

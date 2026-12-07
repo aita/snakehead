@@ -1,4 +1,4 @@
-pair: realtime
-label: not realtime: line 27 allocates a str
-nested: not realtime: line 31 allocates a str
-run: not realtime: line 35 allocates a A object (its field score is a float | None)
+pair: noraise; noalloc
+label: noraise; may allocate: line 27 allocates a str
+nested: noraise; may allocate: line 31 allocates a str
+run: noraise; may allocate: line 35 allocates a A object (its field score is a float | None)

@@ -1,10 +1,10 @@
-W.__init__: realtime
-W.__repr__: realtime
-W.repr_: realtime
-W.str_: realtime
-K.__init__: realtime
-K.make: not realtime: line 34 makes a function value, which allocates
-NoInit.init_: realtime
-P.format_: realtime
-run: not realtime: line 57 allocates a str
-f (line 34): realtime
+W.__init__: noraise; noalloc
+W.__repr__: noraise; noalloc
+W.repr_: noraise; noalloc
+W.str_: noraise; noalloc
+K.__init__: noraise; noalloc
+K.make: noraise; may allocate: line 34 makes a function value, which allocates
+NoInit.init_: noraise; noalloc
+P.format_: noraise; noalloc
+run: noraise; may allocate: line 57 allocates a str
+f (line 34): noraise; noalloc

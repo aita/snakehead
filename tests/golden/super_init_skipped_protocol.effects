@@ -1,12 +1,12 @@
-Base.__init__: realtime
-Lazy.__init__: realtime
-Plain.__init__: realtime
-Shown.__init__: realtime
-Shown.show: realtime
-Later.__init__: realtime
-Later.show: realtime
-show: may raise AttributeError; realtime
-rename: realtime
-both: may raise AttributeError; not realtime: line 66 allocates a str
-keep: not realtime: line 70 allocates a Named_of object (its field obj is a Labelled)
-main: may raise AttributeError; not realtime: line 75 allocates a Lazy object (it escapes: passed to Named_of(), which keeps it at line 75)
+Base.__init__: noraise; noalloc
+Lazy.__init__: noraise; noalloc
+Plain.__init__: noraise; noalloc
+Shown.__init__: noraise; noalloc
+Shown.show: noraise; noalloc
+Later.__init__: noraise; noalloc
+Later.show: noraise; noalloc
+show: may raise AttributeError; noalloc
+rename: noraise; noalloc
+both: may raise AttributeError; may allocate: line 66 allocates a str
+keep: noraise; may allocate: line 70 allocates a Named_of object (its field obj is a Labelled)
+main: may raise AttributeError; may allocate: line 75 allocates a Lazy object (it escapes: passed to Named_of(), which keeps it at line 75)

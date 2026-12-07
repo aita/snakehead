@@ -1,8 +1,8 @@
-Maybe.__init__: realtime
-names: may raise AttributeError, TypeError; not realtime: line 27 allocates a list
-what: may raise AttributeError; not realtime: line 36 allocates a str
-Point.__post_init__: may raise AttributeError; realtime
-Some.__init__: may raise AttributeError; realtime
-Late.__init__: may raise AttributeError; realtime
-pnames: may raise AttributeError, TypeError; not realtime: line 71 allocates a list
-main: may raise IndexError, AttributeError, TypeError; not realtime: line 78 allocates a Maybe object (it escapes: passed to a reflective call at line 80)
+Maybe.__init__: noraise; noalloc
+names: may raise AttributeError, TypeError; may allocate: line 27 allocates a list
+what: may raise AttributeError; may allocate: line 36 allocates a str
+Point.__post_init__: may raise AttributeError; noalloc
+Some.__init__: may raise AttributeError; noalloc
+Late.__init__: may raise AttributeError; noalloc
+pnames: may raise AttributeError, TypeError; may allocate: line 71 allocates a list
+main: may raise IndexError, AttributeError, TypeError; may allocate: line 78 allocates a Maybe object (it escapes: passed to a reflective call at line 80)

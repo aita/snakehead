@@ -1,15 +1,15 @@
 [shapes_b.py]
-Square.__init__: realtime
-Square.area: realtime
-label: not realtime: line 18 allocates a str
-$init: not realtime: line 3 calls $init, which allocates a list (line 13)
+Square.__init__: noraise; noalloc
+Square.area: noraise; noalloc
+label: noraise; may allocate: line 18 allocates a str
+$init: noraise; may allocate: line 3 calls $init, which allocates a list (line 13)
 [shapes_a.py]
-Shape.area: realtime
-make_square: not realtime: line 20 allocates a Square object (it escapes: stored in a list at line 21)
-describe: not realtime: line 26 calls label, which allocates a str (line 18)
-total_area: realtime
-$init: not realtime: line 11 calls $init, which calls $init, which allocates a list (line 13)
+Shape.area: noraise; noalloc
+make_square: noraise; may allocate: line 20 allocates a Square object (it escapes: stored in a list at line 21)
+describe: noraise; may allocate: line 26 calls label, which allocates a str (line 18)
+total_area: noraise; noalloc
+$init: noraise; may allocate: line 11 calls $init, which calls $init, which allocates a list (line 13)
 [plain.py]
-main: not realtime: line 8 calls make_square, which allocates a Square object (it escapes: stored in a list at line 21) (line 20)
-$init: not realtime: line 4 calls $init, which allocates a list (line 13)
-$start: not realtime: line 7 calls $init, which calls $init, which allocates a list (line 13)
+main: noraise; may allocate: line 8 calls make_square, which allocates a Square object (it escapes: stored in a list at line 21) (line 20)
+$init: noraise; may allocate: line 4 calls $init, which allocates a list (line 13)
+$start: noraise; may allocate: line 7 calls $init, which calls $init, which allocates a list (line 13)

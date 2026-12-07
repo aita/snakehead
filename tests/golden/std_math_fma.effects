@@ -1,8 +1,8 @@
 [../../stdlib/math.py]
-fma: may raise ValueError, OverflowError; realtime
-isnan: realtime
-$init: may raise ValueError; realtime
+fma: may raise ValueError, OverflowError; noalloc
+isnan: noraise; noalloc
+$init: may raise ValueError; noalloc
 [std_math_fma.py]
-main: may raise ValueError, OverflowError, ZeroDivisionError; realtime
-$init: may raise ValueError; realtime
-$start: may raise ValueError, OverflowError, ZeroDivisionError; realtime
+main: may raise ValueError, OverflowError, ZeroDivisionError; noalloc
+$init: may raise ValueError; noalloc
+$start: may raise ValueError, OverflowError, ZeroDivisionError; noalloc

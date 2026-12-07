@@ -1,9 +1,9 @@
-in_except: not realtime: line 7 is a generator, whose call allocates its frame
-in_finally: may raise KeyError; not realtime: line 14 is a generator, whose call allocates its frame
-inner: not realtime: line 21 is a generator, whose call allocates its frame
-outer: not realtime: line 25 is a generator, whose call allocates its frame
-plain: not realtime: line 32 is a generator, whose call allocates its frame
-show: may raise KeyError, StopIteration, ValueError; not realtime: line 37 resumes a generator, which may do anything
-main: may raise KeyError, StopIteration, ValueError; not realtime: line 45 creates a generator, which allocates its frame
-$init: may raise KeyError, StopIteration, ValueError; not realtime: line 84 calls main, which creates a generator, which allocates its frame (line 45)
-$start: may raise KeyError, StopIteration, ValueError; not realtime: line 84 calls $init, which calls main, which creates a generator, which allocates its frame (line 45)
+in_except: noraise; may allocate: line 7 is a generator, whose call allocates its frame
+in_finally: may raise KeyError; may allocate: line 14 is a generator, whose call allocates its frame
+inner: noraise; may allocate: line 21 is a generator, whose call allocates its frame
+outer: noraise; may allocate: line 25 is a generator, whose call allocates its frame
+plain: noraise; may allocate: line 32 is a generator, whose call allocates its frame
+show: may raise KeyError, StopIteration, ValueError; may allocate: line 37 resumes a generator, which may do anything
+main: may raise KeyError, StopIteration, ValueError; may allocate: line 45 creates a generator, which allocates its frame
+$init: may raise KeyError, StopIteration, ValueError; may allocate: line 84 calls main, which creates a generator, which allocates its frame (line 45)
+$start: may raise KeyError, StopIteration, ValueError; may allocate: line 84 calls $init, which calls main, which creates a generator, which allocates its frame (line 45)

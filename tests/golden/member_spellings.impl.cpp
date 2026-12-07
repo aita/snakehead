@@ -206,6 +206,7 @@ void run()
     // L57: print(repr(w), str(w), w.repr_(), w.str_())
     snakehead::str tmp_1 = snakehead::str(repr_text(w));
     snakehead::str __str___1 = w->str_();
+    SNK_CHECK(57);
     snakehead::str repr__1 = w->__snk_u_repr_();
     SNK_CHECK(57);
     snakehead::str str__1 = w->__snk_u_str_();

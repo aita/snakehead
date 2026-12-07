@@ -1,10 +1,10 @@
 [../../stdlib/bisect.py]
-bisect_right: may raise ValueError, IndexError; realtime
-bisect_left: may raise ValueError, IndexError; realtime
-insort_right: may raise ValueError, IndexError; not realtime: line 49 grows a list, which can allocate
-insort_left: may raise ValueError, IndexError; not realtime: line 54 grows a list, which can allocate
-bisect: may raise ValueError, IndexError; realtime
-insort: may raise ValueError, IndexError; not realtime: line 64 calls insort_right, which grows a list, which can allocate (line 49)
+bisect_right: may raise ValueError, IndexError; noalloc
+bisect_left: may raise ValueError, IndexError; noalloc
+insort_right: may raise ValueError, IndexError; may allocate: line 49 grows a list, which can allocate
+insort_left: may raise ValueError, IndexError; may allocate: line 54 grows a list, which can allocate
+bisect: may raise ValueError, IndexError; noalloc
+insort: may raise ValueError, IndexError; may allocate: line 64 calls insort_right, which grows a list, which can allocate (line 49)
 [std_bisect.py]
-grade: may raise ValueError, IndexError; not realtime: line 9 allocates a list
-main: may raise ValueError, IndexError; not realtime: line 14 allocates a list
+grade: may raise ValueError, IndexError; may allocate: line 9 allocates a list
+main: may raise ValueError, IndexError; may allocate: line 14 allocates a list

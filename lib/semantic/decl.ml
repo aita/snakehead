@@ -245,18 +245,38 @@ let generator_of loc (f : A.funcdef) (fsig : signature) =
     | _ -> error loc "a generator must be annotated -> Iterator[T] or Generator[Y, S, R]"
   else (fsig, None)
 
-(* @realtime (from snakehead import realtime): a claim checked by the effects pass, not run at import time *)
-let is_realtime (d : A.expr) = match d.desc with A.Name "realtime" -> true | _ -> false
+(* The decorators a function or method may carry besides those of its kind: the claims @noalloc
+   and @noraise (from snakehead import noalloc, noraise; SPEC.md 4.5), checked by the effects pass,
+   not run at import time, and typing's @final and @override, checked as mypy checks them
+   (Decl.overrides). *)
+let claim_names = [ "noalloc"; "noraise"; "final"; "override" ]
 
-(* A function's or method's ([what]) decorators: none, or @realtime, whose place it gives. *)
-let realtime_claim menv what (ds : A.expr list) =
-  match ds with
-  | [] -> None
-  | [ ({ desc = A.Name "realtime"; _ } as d) ] -> (
-    match Hashtbl.find_opt menv.globals "realtime" with
-    | Some (GTyping "realtime") -> Some d.loc
-    | _ -> error d.loc "@realtime needs `from snakehead import realtime`")
-  | d :: _ -> error d.loc "%s decorators other than @realtime are not supported yet" what
+let is_claim (d : A.expr) = match d.desc with A.Name n -> List.mem n claim_names | _ -> false
+
+(* What the decorators [ds] of a function or method ([what]) claim: (@noalloc, @noraise, @final,
+   @override), each by its place. Each needs its import; any other decorator is refused. *)
+type claims = { c_noalloc : loc option; c_noraise : loc option; c_final : loc option; c_override : loc option }
+
+let claims_of menv what (ds : A.expr list) =
+  List.fold_left (fun c (d : A.expr) ->
+      match d.desc with
+      | A.Name n when List.mem n claim_names ->
+        let from = if n = "final" || n = "override" then "typing" else "snakehead" in
+        if Hashtbl.find_opt menv.globals n <> Some (GTyping n) then error d.loc "@%s needs `from %s import %s`" n from n;
+        let again = function Some _ -> error d.loc "@%s twice" n | None -> Some d.loc in
+        (match n with
+         | "noalloc" -> { c with c_noalloc = again c.c_noalloc }
+         | "noraise" -> { c with c_noraise = again c.c_noraise }
+         | "final" -> { c with c_final = again c.c_final }
+         | _ -> { c with c_override = again c.c_override })
+      | _ -> error d.loc "%s decorators other than @noalloc, @noraise, @final and @override are not supported yet" what)
+    { c_noalloc = None; c_noraise = None; c_final = None; c_override = None } ds
+
+(* The methods claimed @final and @override, and the classes claimed @final, by Stdmods.abstract_key
+   (a class by its key with an empty method name), for Decl.overrides. *)
+let final_methods : (string, unit) Hashtbl.t = Hashtbl.create 8
+let override_methods : (string, unit) Hashtbl.t = Hashtbl.create 8
+let final_classes : (string, unit) Hashtbl.t = Hashtbl.create 8
 
 (* the alias a top-level statement defines, if it is one (Syntax.Ast_walk.type_alias) *)
 let type_alias = W.type_alias
@@ -314,8 +334,8 @@ let module_shape (body : A.stmt list) =
   let pure = W.pure_expr ~cast:(fun n -> fixed_of_name n <> None) in
   let known_decorator (d : A.expr) =
     match d.desc with
-    | A.Name "dataclass" | A.Call ({ desc = A.Name "dataclass"; _ }, [], _) -> ()
-    | _ -> error d.loc "this decorator would run at import time; only @dataclass is supported"
+    | A.Name ("dataclass" | "final") | A.Call ({ desc = A.Name "dataclass"; _ }, [], _) -> ()
+    | _ -> error d.loc "this decorator would run at import time; only @dataclass and @final are supported"
   in
   let defaults (f : A.funcdef) =
     (* what would run at import time; the shapes pure_expr lets through are checked again with
@@ -331,7 +351,7 @@ let module_shape (body : A.stmt list) =
         (* an overload's signature: its defaults are `...` *)
         List.iter (fun (d : A.expr) -> if not (is_overload_dec d) then error d.loc "an overload takes only the @overload decorator") f.decorators
       | A.FunctionDef f ->
-        List.iter (fun d -> if not (is_realtime d) then error d.A.loc "function decorators are not supported yet")
+        List.iter (fun d -> if not (is_claim d) then error d.A.loc "function decorators are not supported yet")
           (snd (Stdmods.split_cpp f.decorators));
         defaults f
       | A.ClassDef c ->
@@ -361,7 +381,7 @@ let module_shape (body : A.stmt list) =
                 (enum && (match d.desc with A.Name ("staticmethod" | "classmethod" | "property") -> true | _ -> false))
                 || (match d.desc with A.Name ("abstractmethod" | "abc.abstractmethod") -> true | _ -> false) in
               List.iter (fun d -> if is_overload_dec d then error d.A.loc "overloaded methods are not supported yet (overloaded module functions are)") f.decorators;
-              List.iter (fun d -> if not (is_realtime d) && not (known d) then error d.A.loc "method decorators are not supported yet") f.decorators;
+              List.iter (fun d -> if not (is_claim d) && not (known d) then error d.A.loc "method decorators are not supported yet") f.decorators;
               defaults f
             | _ -> error st.sloc "this statement in a class body would run at import time; it is not supported") c.cbody
       | _ when type_alias body s <> None -> ()
@@ -563,6 +583,9 @@ let class_header menv (cls, (c : A.classdef), (s : A.stmt)) =
       cls.decorators <- cls.decorators @ [ d.loc ];
       match d.desc with
       | A.Name "dataclass" -> cls.dataclass <- true
+      | A.Name "final" ->
+        if Hashtbl.find_opt menv.globals "final" <> Some (GTyping "final") then error d.loc "@final needs `from typing import final`";
+        Hashtbl.replace final_classes (Stdmods.abstract_key cls "") ()
       | A.Call ({ desc = A.Name "dataclass"; _ }, [], kws) ->
         cls.dataclass <- true;
         List.iter (fun (k : A.keyword) ->
@@ -666,7 +689,10 @@ let declare_method menv ~const cls (s : A.stmt) (f : A.funcdef) =
   let abstract, decorators = List.partition (fun (d : A.expr) ->
       match d.desc with A.Name n -> Stdmods.is_abstractmethod (Hashtbl.find_opt menv.globals n) | _ -> false) f.decorators in
   if abstract <> [] then Hashtbl.replace Stdmods.abstract (Stdmods.abstract_key cls f.fname) ();
-  let mrealtime = realtime_claim menv "method" decorators in
+  let claims = claims_of menv "method" decorators in
+  let key = Stdmods.abstract_key cls f.fname in
+  if claims.c_final <> None then Hashtbl.replace final_methods key ();
+  if claims.c_override <> None then Hashtbl.replace override_methods key ();
   fctx.eq_other <- Some cls;
   let msig = Fun.protect ~finally:(fun () -> fctx.eq_other <- None) (fun () -> signature ~const ~loc:s.sloc menv f ~is_method:true) in
   let mdoc = W.docstring f.body in
@@ -697,7 +723,7 @@ let declare_method menv ~const cls (s : A.stmt) (f : A.funcdef) =
    | _ -> ());
   let m = { mname = f.fname; mcls = cls; msig; mbody = []; mloc = s.sloc; mdoc;
             mast = f; mraises = []; mfails = false; mvirtual = false; moverrides = [];
-            mrealtime; munsafe = None; mhost = None } in
+            mnoalloc = claims.c_noalloc; mnoraise = claims.c_noraise; munsafe = None; mhost = None } in
   cls.methods <- cls.methods @ [ m ];
   !gen
 
@@ -920,7 +946,7 @@ let dc_init_meth (cls : cls) =
   let no_args = { A.posonlyargs = []; args = []; vararg = None; kwonlyargs = []; kw_defaults = []; kwarg = None; defaults = [] } in
   { mname = "__init__"; mcls = cls; msig = { params = dc_init_params cls; ret = TNone }; mbody = []; mloc = cls.cloc; mdoc = None;
     mast = { A.fname = "__init__"; fargs = no_args; body = []; decorators = []; returns = None; type_params = []; is_async = false };
-    mraises = []; mfails = false; mvirtual = false; moverrides = []; mrealtime = None; munsafe = None; mhost = None }
+    mraises = []; mfails = false; mvirtual = false; moverrides = []; mnoalloc = None; mnoraise = None; munsafe = None; mhost = None }
 
 (* The default __str__ and __format__ of [cls] (Hir.cls.dstr, dfmt), as object's: __str__ and
    __repr__ (and __format__) are one family of virtual methods on the class that first defines
@@ -944,7 +970,7 @@ let text_defaults (cls : cls) =
       let no_args = { A.posonlyargs = []; args = []; vararg = None; kwonlyargs = []; kw_defaults = []; kwarg = None; defaults = [] } in
       { mname = name; mcls = cls; msig = { params; ret = TStr }; mbody = []; mloc = cls.cloc; mdoc = None;
         mast = { A.fname = name; fargs = no_args; body = []; decorators = []; returns = None; type_params = []; is_async = false };
-        mraises = []; mfails = false; mvirtual = false; moverrides = []; mrealtime = None; munsafe = None; mhost = None } in
+        mraises = []; mfails = false; mvirtual = false; moverrides = []; mnoalloc = None; mnoraise = None; munsafe = None; mhost = None } in
     if repr_text cls && (not (own "__str__")) && not (List.exists (fun k -> repr_text k || find_method k "__str__" <> None) ups) then
       cls.dstr <- Some (made "__str__" []);
     if text cls && (not (own "__format__")) && not (List.exists text ups) then
@@ -1061,6 +1087,24 @@ let check_bases classes =
 (* A method a subclass overrides is virtual: same signature (the "may raise" part is checked
    with the effects). *)
 let overrides classes =
+  (* typing's @final and @override, with mypy's messages: no class derives from a final class,
+     no method overrides a final method, and an @override method overrides one (object's
+     methods count) *)
+  let object_methods = [ "__init__"; "__str__"; "__repr__"; "__eq__"; "__ne__"; "__hash__"; "__format__" ] in
+  List.iter (fun (cls, _, _) ->
+      (match cls.base with
+       | Some b when Hashtbl.mem final_classes (Stdmods.abstract_key b "") ->
+         error cls.cloc "Cannot inherit from final class \"%s\"" b.cname
+       | _ -> ());
+      List.iter (fun m ->
+          match Option.bind cls.base (fun b -> find_method b m.mname) with
+          | Some bm when Hashtbl.mem final_methods (Stdmods.abstract_key bm.mcls bm.mname) ->
+            error m.mloc "Cannot override final attribute \"%s\" (previously declared in base class \"%s\")" m.mname bm.mcls.cname
+          | Some _ -> ()
+          | None ->
+            if Hashtbl.mem override_methods (Stdmods.abstract_key cls m.mname) && not (List.mem m.mname object_methods) then
+              error m.mloc "Method \"%s\" is marked as an override, but no base method was found with this name" m.mname)
+        cls.methods) classes;
   List.iter (fun (cls, _, _) ->
       match cls.base with
       | Some b when b.chost = None && not b.cbuiltin ->
@@ -1181,10 +1225,13 @@ let declare_functions menv ~const mod_name (ordered : A.stmt list) =
       | A.FunctionDef f ->
         let f = protocol_params menv f in
         let cpp, decorators = Stdmods.split_cpp f.decorators in
-        let realtime = realtime_claim menv "function" decorators in
+        let claims = claims_of menv "function" decorators in
+        (* mypy's errors *)
+        Option.iter (fun l -> error l "@final cannot be used with non-method functions") claims.c_final;
+        Option.iter (fun l -> error l "\"override\" used with a non-method") claims.c_override;
         let fsig = signature ~const ~loc:s.sloc menv f ~is_method:false in
         let fsig, generator = generator_of s.sloc f fsig in
-        let fn = make_func ?fdoc:(W.docstring f.body) ?generator ?realtime ~fmod:mod_name ~name:f.fname ~fsig ~floc:s.sloc f in
+        let fn = make_func ?fdoc:(W.docstring f.body) ?generator ?noalloc:claims.c_noalloc ?noraise:claims.c_noraise ~fmod:mod_name ~name:f.fname ~fsig ~floc:s.sloc f in
         Option.iter (fun d -> Hashtbl.replace Stdmods.externs (func_key fn) (extern_shape s.sloc f fn d)) cpp;
         Hashtbl.replace menv.globals f.fname (GFunc fn);
         Some fn

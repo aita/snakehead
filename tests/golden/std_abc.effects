@@ -1,14 +1,14 @@
 [../../stdlib/abc.py]
-abstractmethod: realtime
+abstractmethod: noraise; noalloc
 [std_abc.py]
-Shape.area: may raise NotImplementedError; realtime
-Shape.name: may raise NotImplementedError; realtime
-Shape.describe: may raise NotImplementedError; not realtime: line 18 allocates a str
-Square.__init__: realtime
-Square.area: realtime
-Square.name: realtime
-Circle.area: realtime
-Circle.name: realtime
-Named.label: may raise NotImplementedError; realtime
-Tag.label: realtime
-main: may raise NotImplementedError; not realtime: line 54 allocates a Square object (it escapes: stored in a literal at line 54)
+Shape.area: may raise NotImplementedError; noalloc
+Shape.name: may raise NotImplementedError; noalloc
+Shape.describe: may raise NotImplementedError; may allocate: line 18 allocates a str
+Square.__init__: noraise; noalloc
+Square.area: noraise; noalloc
+Square.name: noraise; noalloc
+Circle.area: noraise; noalloc
+Circle.name: noraise; noalloc
+Named.label: may raise NotImplementedError; noalloc
+Tag.label: noraise; noalloc
+main: may raise NotImplementedError; may allocate: line 54 allocates a Square object (it escapes: stored in a literal at line 54)

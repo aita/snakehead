@@ -1,4 +1,4 @@
-Base.__init__: realtime
-Lazy.__init__: realtime
-Late.__init__: realtime
-main: may raise AttributeError, TypeError; not realtime: line 44 allocates a str
+Base.__init__: noraise; noalloc
+Lazy.__init__: noraise; noalloc
+Late.__init__: noraise; noalloc
+main: may raise AttributeError, TypeError; may allocate: line 44 allocates a str

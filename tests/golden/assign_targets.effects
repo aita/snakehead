@@ -1,6 +1,6 @@
-Body.__init__: realtime
-Body.push: realtime
-pairs: not realtime: line 18 allocates a list
-noted: not realtime: line 22 appends to a list, which can allocate
-scoped: not realtime: line 29 allocates a list
-main: may raise IndexError, KeyError; not realtime: line 40 allocates a list
+Body.__init__: noraise; noalloc
+Body.push: noraise; noalloc
+pairs: noraise; may allocate: line 18 allocates a list
+noted: noraise; may allocate: line 22 appends to a list, which can allocate
+scoped: noraise; may allocate: line 29 allocates a list
+main: may raise IndexError, KeyError; may allocate: line 40 allocates a list

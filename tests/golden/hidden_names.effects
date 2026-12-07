@@ -1,19 +1,19 @@
-comp_nested: may raise IndexError; not realtime: line 13 allocates a list
-comp_same_block: may raise IndexError; not realtime: line 22 allocates a list
-comp_variable: not realtime: line 31 allocates a list
-unpacked_item: not realtime: line 40 allocates a list
-formatted: not realtime: line 52 allocates a list
-reversed_start: may raise OverflowError; not realtime: line 59 allocates a list
-any_all: realtime
-sort_key: may raise ValueError; not realtime: line 74 makes a function value, which allocates
-subject_and_parts: may raise KeyError, RuntimeError; not realtime: line 102 allocates a dict
-_key_value: not realtime: line 113 allocates a str
-new_spellings: not realtime: line 118 allocates a list
-two: not realtime: line 124 is a generator, whose call allocates its frame
-gen_item: not realtime: line 132 creates a generator, which allocates its frame
-inner: not realtime: line 137 is a generator, whose call allocates its frame
-outer: not realtime: line 142 is a generator, whose call allocates its frame
-suspend_result: may raise ValueError; not realtime: line 149 creates a generator, which allocates its frame
-nested_parts: may raise IndexError; realtime
-main: may raise IndexError, OverflowError, ValueError, KeyError, RuntimeError; not realtime: line 164 calls comp_nested, which allocates a list (line 13)
-lambda (line 74): realtime
+comp_nested: may raise IndexError; may allocate: line 13 allocates a list
+comp_same_block: may raise IndexError; may allocate: line 22 allocates a list
+comp_variable: noraise; may allocate: line 31 allocates a list
+unpacked_item: noraise; may allocate: line 40 allocates a list
+formatted: noraise; may allocate: line 52 allocates a list
+reversed_start: may raise OverflowError; may allocate: line 59 allocates a list
+any_all: noraise; noalloc
+sort_key: may raise ValueError; may allocate: line 74 makes a function value, which allocates
+subject_and_parts: may raise KeyError, RuntimeError; may allocate: line 102 allocates a dict
+_key_value: noraise; may allocate: line 113 allocates a str
+new_spellings: noraise; may allocate: line 118 allocates a list
+two: noraise; may allocate: line 124 is a generator, whose call allocates its frame
+gen_item: noraise; may allocate: line 132 creates a generator, which allocates its frame
+inner: noraise; may allocate: line 137 is a generator, whose call allocates its frame
+outer: noraise; may allocate: line 142 is a generator, whose call allocates its frame
+suspend_result: may raise ValueError; may allocate: line 149 creates a generator, which allocates its frame
+nested_parts: may raise IndexError; noalloc
+main: may raise IndexError, OverflowError, ValueError, KeyError, RuntimeError; may allocate: line 164 calls comp_nested, which allocates a list (line 13)
+lambda (line 74): noraise; noalloc

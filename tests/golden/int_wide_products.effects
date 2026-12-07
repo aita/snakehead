@@ -1,2 +1,2 @@
-mix: realtime
-main: realtime
+mix: noraise; noalloc
+main: noraise; noalloc

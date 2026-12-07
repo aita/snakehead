@@ -1,9 +1,9 @@
-Drone.describe: not realtime: line 33 allocates a str
-Point.__init__: realtime
-Point3.__init__: realtime
-Secret.__init__: realtime
-Secret.pin: realtime
-inspect_rows: may raise AttributeError, TypeError; not realtime: line 66 reflects on an object by name, which may allocate
-load: may raise AttributeError, TypeError; not realtime: line 86 reflects on an object by name, which may allocate
-names: may raise AttributeError, TypeError; not realtime: line 93 reflects on an object by name, which may allocate
-main: may raise AttributeError, TypeError, IndexError; not realtime: line 29 allocates a list
+Drone.describe: noraise; may allocate: line 33 allocates a str
+Point.__init__: noraise; noalloc
+Point3.__init__: noraise; noalloc
+Secret.__init__: noraise; noalloc
+Secret.pin: noraise; noalloc
+inspect_rows: may raise AttributeError, TypeError; may allocate: line 66 reflects on an object by name, which may allocate
+load: may raise AttributeError, TypeError; may allocate: line 86 reflects on an object by name, which may allocate
+names: may raise AttributeError, TypeError; may allocate: line 93 reflects on an object by name, which may allocate
+main: may raise AttributeError, TypeError, IndexError; may allocate: line 29 allocates a list

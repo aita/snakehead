@@ -1,14 +1,14 @@
-Base.__init__: may raise AttributeError, TypeError; not realtime: line 15 calls Child.hook, which allocates a list (line 29)
-Base.hook: realtime
-Child.__init__: may raise AttributeError, TypeError; not realtime: line 23 calls Base.__init__, which calls Child.hook, which allocates a list (line 29)
-Child.hook: may raise AttributeError, TypeError; not realtime: line 29 allocates a list
-Point.__init__: realtime
-Lazy.__init__: realtime
-Twice.__init__: realtime
-Early.__init__: realtime
-Root.__init__: realtime
-Mid.__init__: realtime
-Leaf.__init__: realtime
-names: may raise AttributeError, TypeError; not realtime: line 86 allocates a list
-show: may raise AttributeError, TypeError; not realtime: line 100 calls names, which allocates a list (line 86)
-main: may raise AttributeError, TypeError, IndexError; not realtime: line 104 allocates a Child object (its __init__ keeps self)
+Base.__init__: may raise AttributeError, TypeError; may allocate: line 15 calls Child.hook, which allocates a list (line 29)
+Base.hook: noraise; noalloc
+Child.__init__: may raise AttributeError, TypeError; may allocate: line 23 calls Base.__init__, which calls Child.hook, which allocates a list (line 29)
+Child.hook: may raise AttributeError, TypeError; may allocate: line 29 allocates a list
+Point.__init__: noraise; noalloc
+Lazy.__init__: noraise; noalloc
+Twice.__init__: noraise; noalloc
+Early.__init__: noraise; noalloc
+Root.__init__: noraise; noalloc
+Mid.__init__: noraise; noalloc
+Leaf.__init__: noraise; noalloc
+names: may raise AttributeError, TypeError; may allocate: line 86 allocates a list
+show: may raise AttributeError, TypeError; may allocate: line 100 calls names, which allocates a list (line 86)
+main: may raise AttributeError, TypeError, IndexError; may allocate: line 104 allocates a Child object (its __init__ keeps self)

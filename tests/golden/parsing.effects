@@ -1,4 +1,4 @@
-Box.__init__: realtime
-biggest: realtime
-describe: not realtime: line 23 allocates a str
-main: may raise ValueError, IndexError; not realtime: line 27 allocates a list
+Box.__init__: noraise; noalloc
+biggest: noraise; noalloc
+describe: noraise; may allocate: line 23 allocates a str
+main: may raise ValueError, IndexError; may allocate: line 27 allocates a list

@@ -1,7 +1,7 @@
 snakehead-interface 1
 module std_heapq (std_heapq.py)
 imports heapq
-def drain(h: list[int]) -> list[int]: may raise IndexError, KeyError, ValueError, RecursionError; not realtime
-def main() -> None: may raise IndexError, KeyError, ValueError, RecursionError, OverflowError; not realtime
-def sevens(n: int) -> Iterator[int]: generator; may raise RecursionError; realtime; escapes n
+def drain(h: list[int]) -> list[int]: may raise IndexError, KeyError, ValueError, RecursionError; may allocate
+def main() -> None: may raise IndexError, KeyError, ValueError, RecursionError, OverflowError; may allocate
+def sevens(n: int) -> Iterator[int]: generator; may raise RecursionError; noalloc; escapes n
 cpp-interface ac2cec1aedc746091c5662f5058bd6c0

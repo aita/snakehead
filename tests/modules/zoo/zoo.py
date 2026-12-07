@@ -3,7 +3,7 @@
 a relative import inside the package. Functions, classes (subclassed here: the base's
 method becomes virtual in its own module), module constants, Enums, a user exception
 raised in one module and caught in another, generators (one closed early, its finally
-running), a generic function and realtime code cross module boundaries. The last line raises StockError in inventory.py,
+running), a generic function and @noalloc code cross module boundaries. The last line raises StockError in inventory.py,
 uncaught."""
 from collections.abc import Iterator
 
@@ -14,7 +14,7 @@ from geometry import vec as vec_module
 from geometry.shapes import Shape, Square, total_area
 from inventory import LIMIT, Kind, Priority, Stock, StockError, clamp
 
-from snakehead import realtime
+from snakehead import noalloc
 
 
 class Circle(Shape):
@@ -26,7 +26,7 @@ class Circle(Shape):
         return 3.0 * self.radius * self.radius
 
 
-@realtime
+@noalloc
 def capped(n: int) -> int:
     return clamp(n) + inventory.clamp(n - 1)
 

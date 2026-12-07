@@ -1,3 +1,3 @@
-Counter.__init__: realtime
-total: may raise IndexError; realtime
-main: may raise IndexError; not realtime: line 18 allocates a list
+Counter.__init__: noraise; noalloc
+total: may raise IndexError; noalloc
+main: may raise IndexError, MemoryError; may allocate: line 18 allocates a list

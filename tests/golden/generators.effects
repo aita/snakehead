@@ -1,19 +1,19 @@
-Stop.__init__: realtime
-Scope.__init__: realtime
-Scope.__enter__: realtime
-Scope.__exit__: realtime
-squares: not realtime: line 28 is a generator, whose call allocates its frame
-collatz: not realtime: line 33 is a generator, whose call allocates its frame
-framed: not realtime: line 43 is a generator, whose call allocates its frame
-loud: not realtime: line 52 is a generator, whose call allocates its frame
-values: not realtime: line 62 is a generator, whose call allocates its frame
-shifted: not realtime: line 69 is a generator, whose call allocates its frame
-check: may raise Stop; realtime
-positives: not realtime: line 80 is a generator, whose call allocates its frame
-until_zero: not realtime: line 92 is a generator, whose call allocates its frame
-guarded: not realtime: line 105 is a generator, whose call allocates its frame
-caught: not realtime: line 118 is a generator, whose call allocates its frame
-scoped: not realtime: line 129 is a generator, whose call allocates its frame
-indexed: may raise IndexError; not realtime: line 137 is a generator, whose call allocates its frame
-leaky: may raise Stop; not realtime: line 149 is a generator, whose call allocates its frame
-main: may raise IndexError; not realtime: line 156 creates a generator, which allocates its frame
+Stop.__init__: noraise; noalloc
+Scope.__init__: noraise; noalloc
+Scope.__enter__: noraise; noalloc
+Scope.__exit__: noraise; noalloc
+squares: noraise; may allocate: line 28 is a generator, whose call allocates its frame
+collatz: noraise; may allocate: line 33 is a generator, whose call allocates its frame
+framed: noraise; may allocate: line 43 is a generator, whose call allocates its frame
+loud: noraise; may allocate: line 52 is a generator, whose call allocates its frame
+values: noraise; may allocate: line 62 is a generator, whose call allocates its frame
+shifted: noraise; may allocate: line 69 is a generator, whose call allocates its frame
+check: may raise Stop; noalloc
+positives: noraise; may allocate: line 80 is a generator, whose call allocates its frame
+until_zero: noraise; may allocate: line 92 is a generator, whose call allocates its frame
+guarded: noraise; may allocate: line 105 is a generator, whose call allocates its frame
+caught: noraise; may allocate: line 118 is a generator, whose call allocates its frame
+scoped: noraise; may allocate: line 129 is a generator, whose call allocates its frame
+indexed: may raise IndexError; may allocate: line 137 is a generator, whose call allocates its frame
+leaky: may raise Stop; may allocate: line 149 is a generator, whose call allocates its frame
+main: may raise IndexError; may allocate: line 156 creates a generator, which allocates its frame

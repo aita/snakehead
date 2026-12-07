@@ -7,7 +7,7 @@
       may fail, which functions are recursive, which classes are made in two phases;
    3. escapes (Escape.run): which objects live in their function's frame; it needs the
       recursive functions (their frame budget);
-   4. realtime and the rules on effects (Effects.realtime_and_rules): an object in the frame is
+   4. the claims and the rules on effects (Effects.claims_and_rules): an object in the frame is
       no allocation, so it needs the escapes;
    5. side-effect levels (Levels.compute), which the lowering's evaluation order reads;
    6. the restrictions that depend on how the lowering writes C++ (Restrictions.program),
@@ -192,7 +192,7 @@ let analyse (p : program) =
   Unset.classes p;
   Effects.raises_and_fails p;
   Escape.run p ~is_recursive:(function `F f -> Effects.is_recursive_func f | `M m -> Effects.is_recursive_meth m);
-  Effects.realtime_and_rules p;
+  Effects.claims_and_rules p;
   Levels.compute p;
   Restrictions.program p;
   List.iter (fun (m : module_) -> enter_mod m.mod_name; none_values m) p.modules;

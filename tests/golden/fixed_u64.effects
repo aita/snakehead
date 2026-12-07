@@ -1,3 +1,3 @@
-total: may raise OverflowError; realtime
-bump: realtime
-main: may raise OverflowError, IndexError; not realtime: line 32 allocates a list
+total: may raise OverflowError; noalloc
+bump: noraise; noalloc
+main: may raise OverflowError, IndexError; may allocate: line 32 allocates a list

@@ -5,5 +5,5 @@ const RED: int = 1
 const GREEN: int = 2
 const _BASE: int = 10
 enum Shade(Enum): LIGHT = 1, DARK = 2
-def mix(a: int, b: int) -> int: may raise RecursionError; realtime
+def mix(a: int, b: int) -> int: may raise RecursionError; noalloc
 cpp-interface 9ffdd029613857139b9c2ad15b16f927

@@ -1,13 +1,13 @@
-weight: realtime
-greet: not realtime: line 65 allocates a str
-Unit.__init__: realtime
-Unit.hit: realtime
-next_state: realtime
-describe: not realtime: line 105 allocates a str
-main: may raise ValueError, KeyError; not realtime: line 110 allocates a str
-Level_doubled: realtime
-Level_above: realtime
-Color_shout: not realtime: line 41 allocates a str
-Dir_turned: may raise ValueError; realtime
-Dir_opposite: may raise ValueError; realtime
-Dir_label: not realtime: line 57 allocates a str
+weight: noraise; noalloc
+greet: noraise; may allocate: line 65 allocates a str
+Unit.__init__: noraise; noalloc
+Unit.hit: noraise; noalloc
+next_state: noraise; noalloc
+describe: noraise; may allocate: line 105 allocates a str
+main: may raise ValueError, KeyError; may allocate: line 110 allocates a str
+Level_doubled: noraise; noalloc
+Level_above: noraise; noalloc
+Color_shout: noraise; may allocate: line 41 allocates a str
+Dir_turned: may raise ValueError; noalloc
+Dir_opposite: may raise ValueError; noalloc
+Dir_label: noraise; may allocate: line 57 allocates a str

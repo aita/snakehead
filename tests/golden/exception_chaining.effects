@@ -1,7 +1,7 @@
-describe: not realtime: line 8 allocates a str
-fail_inside: may raise RuntimeError; realtime
-Exit.__enter__: realtime
-Exit.__exit__: may raise LookupError; realtime
-main: may raise KeyError; not realtime: line 30 calls describe, which allocates a str (line 8)
-$init: may raise KeyError; not realtime: line 85 calls main, which calls describe, which allocates a str (line 8)
-$start: may raise KeyError; not realtime: line 85 calls $init, which calls main, which calls describe, which allocates a str (line 8)
+describe: noraise; may allocate: line 8 allocates a str
+fail_inside: may raise RuntimeError; noalloc
+Exit.__enter__: noraise; noalloc
+Exit.__exit__: may raise LookupError; noalloc
+main: may raise KeyError; may allocate: line 30 calls describe, which allocates a str (line 8)
+$init: may raise KeyError; may allocate: line 85 calls main, which calls describe, which allocates a str (line 8)
+$start: may raise KeyError; may allocate: line 85 calls $init, which calls main, which calls describe, which allocates a str (line 8)

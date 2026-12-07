@@ -1,11 +1,11 @@
-same: realtime
-count_below: realtime
-count_range: realtime
-literals: realtime
-limits: realtime
-negatives: realtime
-counters: realtime
-constants: realtime
-floats: may raise OverflowError, ZeroDivisionError, ValueError; realtime
-fixed: may raise OverflowError; realtime
-main: may raise OverflowError, ZeroDivisionError, ValueError; realtime
+same: noraise; noalloc
+count_below: noraise; noalloc
+count_range: noraise; noalloc
+literals: noraise; noalloc
+limits: noraise; noalloc
+negatives: noraise; noalloc
+counters: noraise; noalloc
+constants: noraise; noalloc
+floats: may raise OverflowError, ZeroDivisionError, ValueError; noalloc
+fixed: may raise OverflowError; noalloc
+main: may raise OverflowError, ZeroDivisionError, ValueError; noalloc

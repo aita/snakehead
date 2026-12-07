@@ -83,7 +83,8 @@ class Decorators(unittest.TestCase):
         self.assertIs(snakehead.cpp("host::f")(f), f)
         self.assertIs(snakehead.reenters(f), f)
         self.assertIs(snakehead.virtual(f), f)
-        self.assertIs(snakehead.realtime(f), f)
+        self.assertIs(snakehead.noalloc(f), f)
+        self.assertIs(snakehead.noraise(f), f)
 
         @snakehead.cpp("host::C")
         class C:

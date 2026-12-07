@@ -1,24 +1,24 @@
-Stop.__init__: realtime
-count: not realtime: line 16 is a generator, whose call allocates its frame
-averager: may raise TypeError, ZeroDivisionError; not realtime: line 21 is a generator, whose call allocates its frame
-guarded: not realtime: line 35 is a generator, whose call allocates its frame
-stubborn: may raise GeneratorExit; not realtime: line 46 is a generator, whose call allocates its frame
-delegating: may raise TypeError, ZeroDivisionError; not realtime: line 55 is a generator, whose call allocates its frame
-inner_catch: not realtime: line 61 is a generator, whose call allocates its frame
-outer_catch: not realtime: line 69 is a generator, whose call allocates its frame
-outer_close: may raise GeneratorExit; not realtime: line 74 is a generator, whose call allocates its frame
-chain: not realtime: line 81 is a generator, whose call allocates its frame
-countdown: not realtime: line 87 is a generator, whose call allocates its frame
-leaves: not realtime: line 93 is a generator, whose call allocates its frame
-Tree.__init__: realtime
-Tree.walk: not realtime: line 107 creates a generator, which allocates its frame
-Tree.lines: not realtime: line 112 creates a generator, which allocates its frame
-Shape.corners: not realtime: line 120 creates a generator, which allocates its frame
-Square.corners: not realtime: line 125 creates a generator, which allocates its frame
-fib: not realtime: line 130 is a generator, whose call allocates its frame
-squares: not realtime: line 138 is a generator, whose call allocates its frame
-main: may raise TypeError, ZeroDivisionError, GeneratorExit, ValueError, StopIteration, Stop, RuntimeError; not realtime: line 145 creates a generator, which allocates its frame
-Tree_walk: may raise TypeError, ZeroDivisionError, GeneratorExit, ValueError; not realtime: line 107 is a generator, whose call allocates its frame
-Tree_lines: may raise TypeError, ZeroDivisionError, GeneratorExit, ValueError; not realtime: line 112 is a generator, whose call allocates its frame
-Shape_corners: not realtime: line 120 is a generator, whose call allocates its frame
-Square_corners: not realtime: line 125 is a generator, whose call allocates its frame
+Stop.__init__: noraise; noalloc
+count: noraise; may allocate: line 16 is a generator, whose call allocates its frame
+averager: may raise TypeError, ZeroDivisionError; may allocate: line 21 is a generator, whose call allocates its frame
+guarded: noraise; may allocate: line 35 is a generator, whose call allocates its frame
+stubborn: may raise GeneratorExit; may allocate: line 46 is a generator, whose call allocates its frame
+delegating: may raise TypeError, ZeroDivisionError; may allocate: line 55 is a generator, whose call allocates its frame
+inner_catch: noraise; may allocate: line 61 is a generator, whose call allocates its frame
+outer_catch: noraise; may allocate: line 69 is a generator, whose call allocates its frame
+outer_close: may raise GeneratorExit; may allocate: line 74 is a generator, whose call allocates its frame
+chain: noraise; may allocate: line 81 is a generator, whose call allocates its frame
+countdown: noraise; may allocate: line 87 is a generator, whose call allocates its frame
+leaves: noraise; may allocate: line 93 is a generator, whose call allocates its frame
+Tree.__init__: noraise; noalloc
+Tree.walk: noraise; may allocate: line 107 creates a generator, which allocates its frame
+Tree.lines: noraise; may allocate: line 112 creates a generator, which allocates its frame
+Shape.corners: noraise; may allocate: line 120 creates a generator, which allocates its frame
+Square.corners: noraise; may allocate: line 125 creates a generator, which allocates its frame
+fib: noraise; may allocate: line 130 is a generator, whose call allocates its frame
+squares: noraise; may allocate: line 138 is a generator, whose call allocates its frame
+main: may raise TypeError, ZeroDivisionError, GeneratorExit, ValueError, MemoryError, StopIteration, Stop, RuntimeError; may allocate: line 145 creates a generator, which allocates its frame
+Tree_walk: may raise TypeError, ZeroDivisionError, GeneratorExit, ValueError, MemoryError; may allocate: line 107 is a generator, whose call allocates its frame
+Tree_lines: may raise MemoryError, TypeError, ZeroDivisionError, GeneratorExit, ValueError; may allocate: line 112 is a generator, whose call allocates its frame
+Shape_corners: noraise; may allocate: line 120 is a generator, whose call allocates its frame
+Square_corners: noraise; may allocate: line 125 is a generator, whose call allocates its frame

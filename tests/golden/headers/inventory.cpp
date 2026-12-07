@@ -4,7 +4,7 @@
 // line and signature; a statement carries its Python line only where the C++
 // does not read like the Python.
 //
-// Enums, a user exception, a generator, a generic function and realtime code, used from
+// Enums, a user exception, a generator, a generic function and @noalloc code, used from
 // another module.
 #include "inventory.hpp"
 
@@ -244,7 +244,7 @@ const snakehead::Descriptor guarded::descriptor{"guarded", nullptr, &guarded::gc
                                                 snakehead::Kind::Class, 0,
                                                 snakehead::object_offset_of<guarded>};
 
-// L59: @realtime
+// L59: @noalloc
 // L60: def clamp(n: int) -> int:
 snakehead::Int clamp(snakehead::Int n)
 {

@@ -1,5 +1,5 @@
-cleanup: not realtime: line 19 makes a function value, which allocates
-nested: not realtime: line 34 allocates a str
-$init: not realtime: line 42 allocates a list
-$start: not realtime: line 42 calls $init, which allocates a list (line 42)
-first (line 19): realtime
+cleanup: noraise; may allocate: line 19 makes a function value, which allocates
+nested: noraise; may allocate: line 34 allocates a str
+$init: noraise; may allocate: line 42 allocates a list
+$start: noraise; may allocate: line 42 calls $init, which allocates a list (line 42)
+first (line 19): noraise; noalloc

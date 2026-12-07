@@ -1,3 +1,3 @@
-main: may raise SystemExit; realtime
-$init: may raise SystemExit; realtime
-$start: may raise SystemExit; realtime
+main: may raise SystemExit; noalloc
+$init: may raise SystemExit; noalloc
+$start: may raise SystemExit; noalloc

@@ -1,14 +1,14 @@
-Scope.__init__: realtime
-Scope.__enter__: realtime
-Scope.__exit__: not realtime: line 26 allocates a str
-index_through_finally: may raise IndexError; not realtime: line 30 is a generator, whose call allocates its frame
-raise_through_finally: may raise KeyError; not realtime: line 40 is a generator, whose call allocates its frame
-nested: may raise IndexError; not realtime: line 49 is a generator, whose call allocates its frame
-caught: not realtime: line 61 is a generator, whose call allocates its frame
-with_error: may raise IndexError; not realtime: line 70 is a generator, whose call allocates its frame
-leaf: not realtime: line 76 is a generator, whose call allocates its frame
-looping: not realtime: line 84 is a generator, whose call allocates its frame
-inner: not realtime: line 93 is a generator, whose call allocates its frame
-delegating_finally: may raise IndexError; not realtime: line 99 is a generator, whose call allocates its frame
-finished_after: may raise IndexError; not realtime: line 107 is a generator, whose call allocates its frame
-main: may raise IndexError, KeyError, StopIteration, ValueError, RuntimeError; not realtime: line 114 allocates a list
+Scope.__init__: noraise; noalloc
+Scope.__enter__: noraise; noalloc
+Scope.__exit__: noraise; may allocate: line 26 allocates a str
+index_through_finally: may raise IndexError; may allocate: line 30 is a generator, whose call allocates its frame
+raise_through_finally: may raise KeyError; may allocate: line 40 is a generator, whose call allocates its frame
+nested: may raise IndexError; may allocate: line 49 is a generator, whose call allocates its frame
+caught: noraise; may allocate: line 61 is a generator, whose call allocates its frame
+with_error: may raise IndexError; may allocate: line 70 is a generator, whose call allocates its frame
+leaf: noraise; may allocate: line 76 is a generator, whose call allocates its frame
+looping: noraise; may allocate: line 84 is a generator, whose call allocates its frame
+inner: noraise; may allocate: line 93 is a generator, whose call allocates its frame
+delegating_finally: may raise IndexError; may allocate: line 99 is a generator, whose call allocates its frame
+finished_after: may raise IndexError; may allocate: line 107 is a generator, whose call allocates its frame
+main: may raise IndexError, KeyError, StopIteration, ValueError, RuntimeError; may allocate: line 114 allocates a list

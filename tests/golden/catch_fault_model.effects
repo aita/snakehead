@@ -1,17 +1,17 @@
-A.__init__: realtime
-A.val: realtime
-B.val: may raise E; realtime
-first: realtime
-double: not realtime: line 40 stores into a dict, which can allocate
-third: realtime
-ratio: realtime
-check: may raise ValueError; realtime
-guarded: realtime
-sign: realtime
-typed: realtime
-lookup_error: realtime
-not_str: realtime
-two_args: realtime
-call_val: realtime
-attribute: may raise TypeError; not realtime: line 118 reflects on an object by name, which may allocate
-main: may raise TypeError; not realtime: line 125 allocates a list
+A.__init__: noraise; noalloc
+A.val: noraise; noalloc
+B.val: may raise E; noalloc
+first: noraise; noalloc
+double: noraise; may allocate: line 40 stores into a dict, which can allocate
+third: noraise; noalloc
+ratio: noraise; noalloc
+check: may raise ValueError; noalloc
+guarded: noraise; noalloc
+sign: noraise; noalloc
+typed: noraise; noalloc
+lookup_error: noraise; noalloc
+not_str: noraise; noalloc
+two_args: noraise; noalloc
+call_val: noraise; noalloc
+attribute: may raise TypeError; may allocate: line 118 reflects on an object by name, which may allocate
+main: may raise TypeError; may allocate: line 125 allocates a list

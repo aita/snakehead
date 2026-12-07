@@ -6780,7 +6780,8 @@ let import_names menv modname (names : A.alias list) =
         | "dataclasses", ("dataclass" | "field" | "InitVar" | "KW_ONLY" | "replace" | "astuple" | "asdict" | "fields")
         | "typing", ("Final" | "ClassVar" | "Any" | "Annotated" | "Optional" | "Union" | "TypeAlias") | ("collections.abc" | "typing"), ("Iterator" | "Generator" | "Coroutine")
         | "types", "TracebackType" -> true
-        | _, ("realtime" | "reflect" | "jobs" | "narrow") when lang -> true
+        | _, ("noalloc" | "noraise" | "reflect" | "jobs" | "narrow") when lang -> true
+        | "typing", ("final" | "override") -> true
         | "typing", "cast" -> true
         | _, "cpp" when lang && Stdmods.in_std_module () -> true   (* a function of the runtime's (Stdmods.externs) *)
         | "snakehead", "third_party_notices" -> true

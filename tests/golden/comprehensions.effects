@@ -1,8 +1,8 @@
-noisy: realtime
-check: may raise Bad; realtime
-gen: not realtime: line 28 is a generator, whose call allocates its frame
-Box.__init__: realtime
-Box.big: not realtime: line 39 allocates a list
-Box.count: not realtime: line 42 allocates a list
-main: may raise ValueError, RuntimeError, IndexError; not realtime: line 46 allocates a list
-lambda (line 79): not realtime: line 79 allocates a list
+noisy: noraise; noalloc
+check: may raise Bad; noalloc
+gen: noraise; may allocate: line 28 is a generator, whose call allocates its frame
+Box.__init__: noraise; noalloc
+Box.big: noraise; may allocate: line 39 allocates a list
+Box.count: noraise; may allocate: line 42 allocates a list
+main: may raise ValueError, RuntimeError, IndexError; may allocate: line 46 allocates a list
+lambda (line 79): noraise; may allocate: line 79 allocates a list

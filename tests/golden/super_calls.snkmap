@@ -51,8 +51,8 @@ g 23
 387 72 print(p.log)
 389 73 print(p.describe())
 393 74 print(str(p), f"{p}")
-397 75 for part in p.parts():
-402 76 print(part)
-409 75 for part in p.parts():
-410 77 m: Entity = Mover("bob", 2.0)
-413 78 print(m.update(0.25), m.log)
+399 75 for part in p.parts():
+404 76 print(part)
+411 75 for part in p.parts():
+412 77 m: Entity = Mover("bob", 2.0)
+415 78 print(m.update(0.25), m.log)

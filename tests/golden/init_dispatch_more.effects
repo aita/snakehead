@@ -1,18 +1,18 @@
-Lam.__init__: not realtime: line 13 makes a function value, which allocates
-Lam.step: realtime
-BigLam.step: realtime
-Shown.__init__: not realtime: line 30 allocates a str
-Shown.__repr__: realtime
-Shown2.__repr__: realtime
-Box.__init__: realtime
-Box.show: realtime
-Labelled.__init__: not realtime: line 56 calls GBox.show, which allocates a str (line 68)
-Labelled.show: realtime
-GBox.__init__: not realtime: line 64 allocates a list
-GBox.show: not realtime: line 68 allocates a str
-Root.__init__: realtime
-Root.kind: realtime
-Mid.kind: realtime
-Tip.__init__: realtime
-main: not realtime: line 92 allocates a BigLam object (its __init__ keeps self)
-lambda (line 13): realtime
+Lam.__init__: noraise; may allocate: line 13 makes a function value, which allocates
+Lam.step: noraise; noalloc
+BigLam.step: noraise; noalloc
+Shown.__init__: noraise; may allocate: line 30 allocates a str
+Shown.__repr__: noraise; noalloc
+Shown2.__repr__: noraise; noalloc
+Box.__init__: noraise; noalloc
+Box.show: noraise; noalloc
+Labelled.__init__: noraise; may allocate: line 56 calls GBox.show, which allocates a str (line 68)
+Labelled.show: noraise; noalloc
+GBox.__init__: noraise; may allocate: line 64 allocates a list
+GBox.show: noraise; may allocate: line 68 allocates a str
+Root.__init__: noraise; noalloc
+Root.kind: noraise; noalloc
+Mid.kind: noraise; noalloc
+Tip.__init__: noraise; noalloc
+main: noraise; may allocate: line 92 allocates a BigLam object (its __init__ keeps self)
+lambda (line 13): noraise; noalloc

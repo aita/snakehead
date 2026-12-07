@@ -1,13 +1,13 @@
-Holder.__init__: realtime
-Holder.apply: not realtime: line 37 makes a function value, which allocates
-Holder.maker: not realtime: line 42 makes a function value, which allocates
-Holder.counted: not realtime: line 45 makes a function value, which allocates
-Box.__init__: realtime
-Box.getter: not realtime: line 56 makes a function value, which allocates
-Box.pair_with: not realtime: line 59 makes a function value, which allocates
-main: not realtime: line 67 allocates a list
-same (line 37): realtime
-lambda (line 42): not realtime: line 42 allocates a list
-bump (line 45): realtime
-lambda (line 56): realtime
-both (line 59): realtime
+Holder.__init__: noraise; noalloc
+Holder.apply: noraise; may allocate: line 37 makes a function value, which allocates
+Holder.maker: noraise; may allocate: line 42 makes a function value, which allocates
+Holder.counted: noraise; may allocate: line 45 makes a function value, which allocates
+Box.__init__: noraise; noalloc
+Box.getter: noraise; may allocate: line 56 makes a function value, which allocates
+Box.pair_with: noraise; may allocate: line 59 makes a function value, which allocates
+main: noraise; may allocate: line 67 allocates a list
+same (line 37): noraise; noalloc
+lambda (line 42): noraise; may allocate: line 42 allocates a list
+bump (line 45): noraise; noalloc
+lambda (line 56): noraise; noalloc
+both (line 59): noraise; noalloc

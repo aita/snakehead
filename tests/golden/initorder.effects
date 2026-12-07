@@ -1,24 +1,24 @@
 [sizes.py]
-$init: realtime
+$init: noraise; noalloc
 [state.py]
-$init: not realtime: line 8 allocates a list
+$init: noraise; may allocate: line 8 allocates a list
 [flaky.py]
-check: may raise Flaky; not realtime: line 7 appends to a list, which can allocate
-$init: may raise Flaky; not realtime: line 3 calls $init, which allocates a list (line 8)
+check: may raise Flaky; may allocate: line 7 appends to a list, which can allocate
+$init: may raise Flaky; may allocate: line 3 calls $init, which allocates a list (line 8)
 [initorder.py]
-Box.__init__: realtime
-Box.show: not realtime: line 33 allocates a str
-Box.count: realtime
-Point.__init__: realtime
-Point.__eq__: realtime
-Point.__hash__: realtime
-helper: realtime
-no_later: realtime
-load: may raise Flaky; not realtime: line 79 calls $init, which calls $init, which allocates a list (line 8)
-log: realtime
-main: may raise KeyError, Flaky; not realtime: line 91 calls Box.show, which allocates a str (line 33)
-$init: may raise ValueError, KeyError, IndexError, Flaky; not realtime: line 15 calls $init, which allocates a list (line 8)
-$start: may raise ValueError, KeyError, IndexError, Flaky; not realtime: line 89 calls $init, which calls $init, which allocates a list (line 8)
-lambda (line 21): realtime
-lambda (line 54): realtime
-lambda (line 58): realtime
+Box.__init__: noraise; noalloc
+Box.show: noraise; may allocate: line 33 allocates a str
+Box.count: noraise; noalloc
+Point.__init__: noraise; noalloc
+Point.__eq__: noraise; noalloc
+Point.__hash__: noraise; noalloc
+helper: noraise; noalloc
+no_later: noraise; noalloc
+load: may raise Flaky; may allocate: line 79 calls $init, which calls $init, which allocates a list (line 8)
+log: noraise; noalloc
+main: may raise KeyError, Flaky; may allocate: line 91 calls Box.show, which allocates a str (line 33)
+$init: may raise ValueError, KeyError, IndexError, Flaky; may allocate: line 15 calls $init, which allocates a list (line 8)
+$start: may raise ValueError, KeyError, IndexError, Flaky; may allocate: line 89 calls $init, which calls $init, which allocates a list (line 8)
+lambda (line 21): noraise; noalloc
+lambda (line 54): noraise; noalloc
+lambda (line 58): noraise; noalloc

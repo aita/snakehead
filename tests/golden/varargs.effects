@@ -1,27 +1,27 @@
-total: realtime
-describe: not realtime: line 19 allocates a str
-show: may raise IndexError; not realtime: line 23 allocates a str
-clamp: realtime
-window: realtime
-stats: may raise ValueError; realtime
-rest: not realtime: line 43 allocates a list
-every_other: may raise ValueError; not realtime: line 47 allocates a list
-forward: not realtime: line 52 allocates the tuple of *args
-counts: may raise ValueError; not realtime: line 56 allocates a list
-pick: may raise IndexError; realtime
-Part.__init__: realtime
-Logger.__init__: realtime
-Logger.log: not realtime: line 74 allocates a list
-Logger.numbers: not realtime: line 76 creates a generator, which allocates its frame
-squares: not realtime: line 81 is a generator, whose call allocates its frame
-biggest: realtime
-count_all: realtime
-point: not realtime: line 99 allocates a str
-head_tail: not realtime: line 103 allocates a str
-Base.area: realtime
-Child.area: realtime
-order: realtime
-nested: not realtime: line 124 makes a function value, which allocates
-main: may raise IndexError, ValueError; not realtime: line 131 allocates the tuple of *args
-Logger_numbers: not realtime: line 76 is a generator, whose call allocates its frame
-add (line 124): realtime
+total: noraise; noalloc
+describe: noraise; may allocate: line 19 allocates a str
+show: may raise IndexError; may allocate: line 23 allocates a str
+clamp: noraise; noalloc
+window: noraise; noalloc
+stats: may raise ValueError; noalloc
+rest: noraise; may allocate: line 43 allocates a list
+every_other: may raise ValueError; may allocate: line 47 allocates a list
+forward: noraise; may allocate: line 52 allocates the tuple of *args
+counts: may raise ValueError; may allocate: line 56 allocates a list
+pick: may raise IndexError; noalloc
+Part.__init__: noraise; noalloc
+Logger.__init__: noraise; noalloc
+Logger.log: noraise; may allocate: line 74 allocates a list
+Logger.numbers: noraise; may allocate: line 76 creates a generator, which allocates its frame
+squares: noraise; may allocate: line 81 is a generator, whose call allocates its frame
+biggest: noraise; noalloc
+count_all: noraise; noalloc
+point: noraise; may allocate: line 99 allocates a str
+head_tail: noraise; may allocate: line 103 allocates a str
+Base.area: noraise; noalloc
+Child.area: noraise; noalloc
+order: noraise; noalloc
+nested: noraise; may allocate: line 124 makes a function value, which allocates
+main: may raise IndexError, ValueError; may allocate: line 131 allocates the tuple of *args
+Logger_numbers: noraise; may allocate: line 76 is a generator, whose call allocates its frame
+add (line 124): noraise; noalloc

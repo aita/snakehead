@@ -1,5 +1,5 @@
-starter_items: not realtime: line 23 allocates a Item object (it escapes: stored in a literal at line 23)
-Inventory.add: not realtime: line 42 allocates a str
-Account.__post_init__: may raise ValueError, OverflowError; realtime
-Size.scaled: realtime
-main: may raise IndexError, ValueError, OverflowError; not realtime: line 29 allocates a list
+starter_items: noraise; may allocate: line 23 allocates a Item object (it escapes: stored in a literal at line 23)
+Inventory.add: noraise; may allocate: line 42 allocates a str
+Account.__post_init__: may raise ValueError, OverflowError; noalloc
+Size.scaled: noraise; noalloc
+main: may raise IndexError, ValueError, OverflowError; may allocate: line 29 allocates a list

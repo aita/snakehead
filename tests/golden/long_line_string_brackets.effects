@@ -1,2 +1,2 @@
-show: not realtime: line 6 allocates a str
-main: not realtime: line 13 calls show, which allocates a str (line 6)
+show: noraise; may allocate: line 6 allocates a str
+main: noraise; may allocate: line 13 calls show, which allocates a str (line 6)

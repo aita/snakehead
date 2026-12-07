@@ -1,9 +1,9 @@
-# error: 6:2: a generator cannot be @realtime
+# error: 6:2: a generator cannot be @noalloc
 from collections.abc import Iterator
-from snakehead import realtime
+from snakehead import noalloc
 
 
-@realtime
+@noalloc
 def count(n: int) -> Iterator[int]:
     for i in range(n):
         yield i

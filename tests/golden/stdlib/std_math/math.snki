@@ -4,73 +4,73 @@ imports
 const pi: float
 const e: float
 const tau: float
-def sqrt(x: float) -> float: may raise ValueError, OverflowError; realtime
-def cbrt(x: float) -> float: may raise ValueError, OverflowError; realtime
-def exp(x: float) -> float: may raise ValueError, OverflowError; realtime
-def exp2(x: float) -> float: may raise ValueError, OverflowError; realtime
-def expm1(x: float) -> float: may raise ValueError, OverflowError; realtime
-def _log(x: float) -> float: may raise ValueError, OverflowError; realtime
-def log(x: float, base: float | None) -> float: may raise ValueError, OverflowError, ZeroDivisionError; realtime
-def log2(x: float) -> float: may raise ValueError, OverflowError; realtime
-def log10(x: float) -> float: may raise ValueError, OverflowError; realtime
-def log1p(x: float) -> float: may raise ValueError, OverflowError; realtime
-def pow(x: float, y: float) -> float: may raise ValueError, OverflowError; realtime
-def sin(x: float) -> float: may raise ValueError, OverflowError; realtime
-def cos(x: float) -> float: may raise ValueError, OverflowError; realtime
-def tan(x: float) -> float: may raise ValueError, OverflowError; realtime
-def asin(x: float) -> float: may raise ValueError, OverflowError; realtime
-def acos(x: float) -> float: may raise ValueError, OverflowError; realtime
-def atan(x: float) -> float: may raise ValueError, OverflowError; realtime
-def atan2(y: float, x: float) -> float: realtime
-def sinh(x: float) -> float: may raise ValueError, OverflowError; realtime
-def cosh(x: float) -> float: may raise ValueError, OverflowError; realtime
-def tanh(x: float) -> float: may raise ValueError, OverflowError; realtime
-def asinh(x: float) -> float: may raise ValueError, OverflowError; realtime
-def acosh(x: float) -> float: may raise ValueError, OverflowError; realtime
-def atanh(x: float) -> float: may raise ValueError, OverflowError; realtime
+def sqrt(x: float) -> float: may raise ValueError, OverflowError; noalloc
+def cbrt(x: float) -> float: may raise ValueError, OverflowError; noalloc
+def exp(x: float) -> float: may raise ValueError, OverflowError; noalloc
+def exp2(x: float) -> float: may raise ValueError, OverflowError; noalloc
+def expm1(x: float) -> float: may raise ValueError, OverflowError; noalloc
+def _log(x: float) -> float: may raise ValueError, OverflowError; noalloc
+def log(x: float, base: float | None) -> float: may raise ValueError, OverflowError, ZeroDivisionError; noalloc
+def log2(x: float) -> float: may raise ValueError, OverflowError; noalloc
+def log10(x: float) -> float: may raise ValueError, OverflowError; noalloc
+def log1p(x: float) -> float: may raise ValueError, OverflowError; noalloc
+def pow(x: float, y: float) -> float: may raise ValueError, OverflowError; noalloc
+def sin(x: float) -> float: may raise ValueError, OverflowError; noalloc
+def cos(x: float) -> float: may raise ValueError, OverflowError; noalloc
+def tan(x: float) -> float: may raise ValueError, OverflowError; noalloc
+def asin(x: float) -> float: may raise ValueError, OverflowError; noalloc
+def acos(x: float) -> float: may raise ValueError, OverflowError; noalloc
+def atan(x: float) -> float: may raise ValueError, OverflowError; noalloc
+def atan2(y: float, x: float) -> float: noalloc
+def sinh(x: float) -> float: may raise ValueError, OverflowError; noalloc
+def cosh(x: float) -> float: may raise ValueError, OverflowError; noalloc
+def tanh(x: float) -> float: may raise ValueError, OverflowError; noalloc
+def asinh(x: float) -> float: may raise ValueError, OverflowError; noalloc
+def acosh(x: float) -> float: may raise ValueError, OverflowError; noalloc
+def atanh(x: float) -> float: may raise ValueError, OverflowError; noalloc
 const _DEG_TO_RAD: float
 const _RAD_TO_DEG: float
-def degrees(x: float) -> float: realtime
-def radians(x: float) -> float: realtime
-def hypot(coordinates: tuple[float, ...]) -> float: not realtime
-def dist(p: Iterator[float], q: Iterator[float]) -> float: may raise ValueError, OverflowError, IndexError; not realtime
-def _vector_norm(vec: list[float], biggest: float, found_nan: bool) -> float: realtime
-def erf(x: float) -> float: realtime
-def erfc(x: float) -> float: realtime
-def gamma(x: float) -> float: may raise ValueError, OverflowError; realtime
-def lgamma(x: float) -> float: may raise ValueError, OverflowError; realtime
-def _floor(x: float) -> int: may raise ValueError, OverflowError; realtime
-def _ceil(x: float) -> int: may raise ValueError, OverflowError; realtime
-def _trunc(x: float) -> int: may raise ValueError, OverflowError; realtime
-def floor(x: float | int) -> int: may raise ValueError, OverflowError; realtime; escapes x
-def ceil(x: float | int) -> int: may raise ValueError, OverflowError; realtime; escapes x
-def trunc(x: float | int) -> int: may raise ValueError, OverflowError; realtime; escapes x
-def fabs(x: float) -> float: realtime
-def copysign(x: float, y: float) -> float: realtime
-def fmod(x: float, y: float) -> float: may raise ValueError, OverflowError; realtime
-def remainder(x: float, y: float) -> float: may raise ValueError, OverflowError; realtime
-def ldexp(x: float, i: int) -> float: may raise ValueError, OverflowError; realtime
-def _frexp_mantissa(x: float) -> float: realtime
-def _frexp_exponent(x: float) -> int: realtime
-def frexp(x: float) -> tuple[float, int]: realtime
-def _modf_fraction(x: float) -> float: realtime
-def _modf_integer(x: float) -> float: realtime
-def modf(x: float) -> tuple[float, float]: realtime
-def _nextafter(x: float, y: float) -> float: realtime
-def _nextafter_steps(x: float, y: float, steps: int) -> float: may raise ValueError, OverflowError; realtime
-def nextafter(x: float, y: float, steps: int | None) -> float: may raise ValueError, OverflowError; realtime
-def ulp(x: float) -> float: realtime
-def isnan(x: float) -> bool: realtime
-def isinf(x: float) -> bool: realtime
-def isfinite(x: float) -> bool: realtime
-def isclose(a: float, b: float, rel_tol: float, abs_tol: float) -> bool: may raise ValueError; realtime
-def fsum(seq: Iterator[float]) -> float: may raise ValueError, IndexError, OverflowError; not realtime
-def factorial(n: int) -> int: may raise ValueError; realtime
-def gcd(integers: tuple[int, ...]) -> int: may raise ZeroDivisionError; realtime
-def lcm(integers: tuple[int, ...]) -> int: may raise ZeroDivisionError; not realtime
-def _bit_length(n: int) -> int: realtime
-def isqrt(n: int) -> int: may raise ValueError, OverflowError, ZeroDivisionError; realtime
-def comb(n: int, k: int) -> int: may raise ValueError, ZeroDivisionError; not realtime; escapes k
-def perm(n: int, k: int | None) -> int: may raise ValueError; realtime
-def $init() -> None: may raise ValueError; realtime
+def degrees(x: float) -> float: noalloc
+def radians(x: float) -> float: noalloc
+def hypot(coordinates: tuple[float, ...]) -> float: may allocate
+def dist(p: Iterator[float], q: Iterator[float]) -> float: may raise ValueError, OverflowError, IndexError; may allocate
+def _vector_norm(vec: list[float], biggest: float, found_nan: bool) -> float: noalloc
+def erf(x: float) -> float: noalloc
+def erfc(x: float) -> float: noalloc
+def gamma(x: float) -> float: may raise ValueError, OverflowError; noalloc
+def lgamma(x: float) -> float: may raise ValueError, OverflowError; noalloc
+def _floor(x: float) -> int: may raise ValueError, OverflowError; noalloc
+def _ceil(x: float) -> int: may raise ValueError, OverflowError; noalloc
+def _trunc(x: float) -> int: may raise ValueError, OverflowError; noalloc
+def floor(x: float | int) -> int: may raise ValueError, OverflowError; noalloc; escapes x
+def ceil(x: float | int) -> int: may raise ValueError, OverflowError; noalloc; escapes x
+def trunc(x: float | int) -> int: may raise ValueError, OverflowError; noalloc; escapes x
+def fabs(x: float) -> float: noalloc
+def copysign(x: float, y: float) -> float: noalloc
+def fmod(x: float, y: float) -> float: may raise ValueError, OverflowError; noalloc
+def remainder(x: float, y: float) -> float: may raise ValueError, OverflowError; noalloc
+def ldexp(x: float, i: int) -> float: may raise ValueError, OverflowError; noalloc
+def _frexp_mantissa(x: float) -> float: noalloc
+def _frexp_exponent(x: float) -> int: noalloc
+def frexp(x: float) -> tuple[float, int]: noalloc
+def _modf_fraction(x: float) -> float: noalloc
+def _modf_integer(x: float) -> float: noalloc
+def modf(x: float) -> tuple[float, float]: noalloc
+def _nextafter(x: float, y: float) -> float: noalloc
+def _nextafter_steps(x: float, y: float, steps: int) -> float: may raise ValueError, OverflowError; noalloc
+def nextafter(x: float, y: float, steps: int | None) -> float: may raise ValueError, OverflowError; noalloc
+def ulp(x: float) -> float: noalloc
+def isnan(x: float) -> bool: noalloc
+def isinf(x: float) -> bool: noalloc
+def isfinite(x: float) -> bool: noalloc
+def isclose(a: float, b: float, rel_tol: float, abs_tol: float) -> bool: may raise ValueError; noalloc
+def fsum(seq: Iterator[float]) -> float: may raise ValueError, IndexError, OverflowError; may allocate
+def factorial(n: int) -> int: may raise ValueError; noalloc
+def gcd(integers: tuple[int, ...]) -> int: may raise ZeroDivisionError; noalloc
+def lcm(integers: tuple[int, ...]) -> int: may raise ZeroDivisionError; may allocate
+def _bit_length(n: int) -> int: noalloc
+def isqrt(n: int) -> int: may raise ValueError, OverflowError, ZeroDivisionError; noalloc
+def comb(n: int, k: int) -> int: may raise ValueError, ZeroDivisionError; may allocate; escapes k
+def perm(n: int, k: int | None) -> int: may raise ValueError; noalloc
+def $init() -> None: may raise ValueError; noalloc
 cpp-interface 500e9f963f9cee044c233c142aeffe71

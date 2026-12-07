@@ -1,35 +1,35 @@
-Shape.area: realtime
-Circle.__init__: realtime
-Circle.area: realtime
-Leaf.__init__: realtime
-Mid.__init__: realtime
-Body.__init__: realtime
-Config.__init__: realtime
-Top.__init__: not realtime: line 50 allocates a Mid object (its field tag is a int | str)
-Top.leaf_value: may raise AttributeError; realtime
-Top.leaf_or_zero: may raise AttributeError; realtime
-Top.radius: may raise TypeError, AttributeError; realtime
-Top.tag_length: may raise TypeError; realtime
-Top.speed: may raise AssertionError; realtime
-Top.deep_speed: realtime
-Top.gear_name: not realtime: line 92 calls low_name, which allocates a str (line 110)
-Top.not_swimming: not realtime: line 97 calls land_name, which allocates a str (line 114)
-walk_speed: realtime
-on_land: realtime
-low_name: not realtime: line 110 allocates a str
-land_name: not realtime: line 114 allocates a str
-early: not realtime: line 120 calls land_name, which allocates a str (line 114)
-through_union: may raise AttributeError; realtime
-chained: may raise AttributeError; realtime
-Node.__init__: realtime
-Cursor.__init__: realtime
-Cursor.walk_to_end: may raise AttributeError; realtime
-leaf_else: may raise AttributeError; realtime
-assigned_path: may raise AttributeError; not realtime: line 165 allocates a Leaf object (it escapes: stored in a field at line 165)
-survives_plain_code: not realtime: line 174 allocates a str
-one_constant: realtime
-leaving_branch_runs_code: may raise AttributeError; not realtime: line 190 calls land_name, which allocates a str (line 114)
-elif_after_call: may raise AttributeError; realtime
-show: may raise AttributeError, TypeError, AssertionError; not realtime: line 206 calls Top.gear_name, which calls low_name, which allocates a str (line 110)
-more: may raise AttributeError; not realtime: line 214 allocates a list
-main: may raise AttributeError, TypeError, AssertionError; not realtime: line 219 allocates a Leaf object (it escapes: passed to Top(), which keeps it at line 219)
+Shape.area: noraise; noalloc
+Circle.__init__: noraise; noalloc
+Circle.area: noraise; noalloc
+Leaf.__init__: noraise; noalloc
+Mid.__init__: noraise; noalloc
+Body.__init__: noraise; noalloc
+Config.__init__: noraise; noalloc
+Top.__init__: noraise; may allocate: line 50 allocates a Mid object (its field tag is a int | str)
+Top.leaf_value: may raise AttributeError; noalloc
+Top.leaf_or_zero: may raise AttributeError; noalloc
+Top.radius: may raise TypeError, AttributeError; noalloc
+Top.tag_length: may raise TypeError; noalloc
+Top.speed: may raise AssertionError; noalloc
+Top.deep_speed: noraise; noalloc
+Top.gear_name: noraise; may allocate: line 92 calls low_name, which allocates a str (line 110)
+Top.not_swimming: noraise; may allocate: line 97 calls land_name, which allocates a str (line 114)
+walk_speed: noraise; noalloc
+on_land: noraise; noalloc
+low_name: noraise; may allocate: line 110 allocates a str
+land_name: noraise; may allocate: line 114 allocates a str
+early: noraise; may allocate: line 120 calls land_name, which allocates a str (line 114)
+through_union: may raise AttributeError; noalloc
+chained: may raise AttributeError; noalloc
+Node.__init__: noraise; noalloc
+Cursor.__init__: noraise; noalloc
+Cursor.walk_to_end: may raise AttributeError; noalloc
+leaf_else: may raise AttributeError; noalloc
+assigned_path: may raise AttributeError; may allocate: line 165 allocates a Leaf object (it escapes: stored in a field at line 165)
+survives_plain_code: noraise; may allocate: line 174 allocates a str
+one_constant: noraise; noalloc
+leaving_branch_runs_code: may raise AttributeError; may allocate: line 190 calls land_name, which allocates a str (line 114)
+elif_after_call: may raise AttributeError; noalloc
+show: may raise AttributeError, TypeError, AssertionError; may allocate: line 206 calls Top.gear_name, which calls low_name, which allocates a str (line 110)
+more: may raise AttributeError; may allocate: line 214 allocates a list
+main: may raise AttributeError, TypeError, AssertionError; may allocate: line 219 allocates a Leaf object (it escapes: passed to Top(), which keeps it at line 219)

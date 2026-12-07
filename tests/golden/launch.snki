@@ -1,5 +1,5 @@
 snakehead-interface 1
 module launch (launch/__init__.py)
 imports 
-def $init() -> None: may raise RecursionError; not realtime
+def $init() -> None: may raise RecursionError; may allocate
 cpp-interface 87b0e7dd93ebfbce28fd9a76870f0648

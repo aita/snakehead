@@ -3,20 +3,20 @@ module cycles (cycles.py)
 imports walker
 class Other(Exception): heap
 class Deep(walker.Node): heap
-  def visit(depth: int) -> int: may raise RecursionError; realtime; escapes depth
+  def visit(depth: int) -> int: may raise RecursionError; noalloc; escapes depth
 class Shallow(walker.Node): heap
-  def visit(depth: int) -> int: may raise RecursionError; realtime
-def ping(n: int) -> int: may raise Other, walker.Bad, RecursionError; realtime
-def pong(n: int) -> int: may raise walker.Bad, Other, RecursionError; realtime
-def caller(n: int) -> int: may raise Other, walker.Bad, RecursionError; realtime
+  def visit(depth: int) -> int: may raise RecursionError; noalloc
+def ping(n: int) -> int: may raise Other, walker.Bad, RecursionError; noalloc
+def pong(n: int) -> int: may raise walker.Bad, Other, RecursionError; noalloc
+def caller(n: int) -> int: may raise Other, walker.Bad, RecursionError; noalloc
 class Counter: heap
   field calls: int
-  def __init__() -> None: may raise RecursionError; realtime
-  def down(n: int) -> int: may raise RecursionError; realtime
+  def __init__() -> None: may raise RecursionError; noalloc
+  def down(n: int) -> int: may raise RecursionError; noalloc
 class Chain: heap
   field n: int
   field next: Chain | None
-  def __init__(n: int) -> None: may raise RecursionError; not realtime; escapes n
-  def length() -> int: may raise RecursionError; realtime
-def main() -> None: may raise RecursionError, Other, walker.Bad; not realtime
+  def __init__(n: int) -> None: may raise RecursionError; may allocate; escapes n
+  def length() -> int: may raise RecursionError; noalloc
+def main() -> None: may raise RecursionError, Other, walker.Bad; may allocate
 cpp-interface 1af17cc1b45c0694d66ee34dd4aaad37

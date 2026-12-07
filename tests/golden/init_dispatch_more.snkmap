@@ -39,32 +39,32 @@ g 93
 105 28 self.f = ""
 106 29 self.s = ""
 107 30 self.r = repr(self)
-108 31 self.f = f"{self!r}|{self}"
-109 32 self.s = str(self)
-113 34 def __repr__(self) -> str:
-119 35 return "Shown()"
-137 39 def __repr__(self) -> str:
-143 40 return "Shown2()"
-160 54 def __init__(self) -> None:
-165 55 self.label = ""
-167 56 self.label = self.show()
-173 58 def show(self) -> str:
-178 59 return "labelled"
-195 72 def __init__(self) -> None:
-200 73 self.tag = ""
-202 74 self.tag = self.kind()
-208 76 def kind(self) -> str:
-213 77 return "root"
-229 81 def kind(self) -> str:
-234 82 return "mid"
-251 86 def __init__(self, k: str) -> None:
-256 87 self.k = k
-257 88 super().__init__()
-276 13 f: Callable[[int], int] = lambda k: self.step() * k
-288 91 def main() -> None:
-308 92 print(BigLam(2).out, Lam(2).out)
-316 93 print(Shown().r, Shown().f, Shown().s)
-326 94 print(Shown2().r, Shown2().f, Shown2().s)
-336 95 print(Box("s").text, Box[int](3).text, GBox(4).label, GBox[str]("x").label, Labelled().label)
-352 96 t = Tip("t")
-355 97 print(t.tag, t.k, Mid().tag, Root().tag)
+109 31 self.f = f"{self!r}|{self}"
+114 32 self.s = str(self)
+120 34 def __repr__(self) -> str:
+126 35 return "Shown()"
+144 39 def __repr__(self) -> str:
+150 40 return "Shown2()"
+167 54 def __init__(self) -> None:
+172 55 self.label = ""
+174 56 self.label = self.show()
+180 58 def show(self) -> str:
+185 59 return "labelled"
+202 72 def __init__(self) -> None:
+207 73 self.tag = ""
+209 74 self.tag = self.kind()
+215 76 def kind(self) -> str:
+220 77 return "root"
+236 81 def kind(self) -> str:
+241 82 return "mid"
+258 86 def __init__(self, k: str) -> None:
+263 87 self.k = k
+264 88 super().__init__()
+283 13 f: Callable[[int], int] = lambda k: self.step() * k
+295 91 def main() -> None:
+315 92 print(BigLam(2).out, Lam(2).out)
+323 93 print(Shown().r, Shown().f, Shown().s)
+333 94 print(Shown2().r, Shown2().f, Shown2().s)
+343 95 print(Box("s").text, Box[int](3).text, GBox(4).label, GBox[str]("x").label, Labelled().label)
+359 96 t = Tip("t")
+362 97 print(t.tag, t.k, Mid().tag, Root().tag)

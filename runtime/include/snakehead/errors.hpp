@@ -288,7 +288,7 @@ SNAKEHEAD_INLINE void host_returned(Context& c)
 // it calls must come back to a host entry the host pushed itself (a host function that can
 // re-enter script code is marked @reenters and does), not jump over the host's frames; a fault
 // the host reports is raised when it returns. host_call also checks that the host function
-// allocated nothing on the script heap (realtime code may call it); a function marked
+// allocated nothing on the script heap (@noalloc code may call it); a function marked
 // @allocates, or @reenters (the script code it runs may allocate), goes through
 // host_call_allocating.
 template <class F, class... A>

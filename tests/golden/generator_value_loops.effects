@@ -1,8 +1,8 @@
-Shape.corners: not realtime: line 8 creates a generator, which allocates its frame
-Square.corners: not realtime: line 16 creates a generator, which allocates its frame
-count: not realtime: line 24 is a generator, whose call allocates its frame
-doubled: may raise ValueError; not realtime: line 29 is a generator, whose call allocates its frame
-all_corners: may raise ValueError; not realtime: line 37 is a generator, whose call allocates its frame
-main: may raise ValueError, StopIteration; not realtime: line 46 creates a generator, which allocates its frame
-Shape_corners: not realtime: line 8 is a generator, whose call allocates its frame
-Square_corners: not realtime: line 16 is a generator, whose call allocates its frame
+Shape.corners: noraise; may allocate: line 8 creates a generator, which allocates its frame
+Square.corners: noraise; may allocate: line 16 creates a generator, which allocates its frame
+count: noraise; may allocate: line 24 is a generator, whose call allocates its frame
+doubled: may raise ValueError; may allocate: line 29 is a generator, whose call allocates its frame
+all_corners: may raise ValueError; may allocate: line 37 is a generator, whose call allocates its frame
+main: may raise ValueError, StopIteration; may allocate: line 46 creates a generator, which allocates its frame
+Shape_corners: noraise; may allocate: line 8 is a generator, whose call allocates its frame
+Square_corners: noraise; may allocate: line 16 is a generator, whose call allocates its frame

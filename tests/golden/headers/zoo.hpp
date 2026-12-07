@@ -9,7 +9,7 @@
 // a relative import inside the package. Functions, classes (subclassed here: the base's
 // method becomes virtual in its own module), module constants, Enums, a user exception
 // raised in one module and caught in another, generators (one closed early, its finally
-// running), a generic function and realtime code cross module boundaries. The last line raises StockError in inventory.py,
+// running), a generic function and @noalloc code cross module boundaries. The last line raises StockError in inventory.py,
 // uncaught.
 #pragma once
 
@@ -71,7 +71,7 @@ struct guarded final : snakehead::Generator<snakehead::Int, snakehead::NoneType,
     void trace_fields(snakehead::Tracer& t) const;
 };
 
-// L29: @realtime
+// L29: @noalloc
 // L30: def capped(n: int) -> int:
 snakehead::Int capped(snakehead::Int n);
 

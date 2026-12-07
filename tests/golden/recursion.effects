@@ -1,8 +1,8 @@
-Tree.__init__: realtime
-Tree.size: realtime
-build: not realtime: line 23 allocates a Tree object (it escapes: returned at line 27)
-fib: realtime
-is_even: realtime
-is_odd: realtime
-square: realtime
-main: not realtime: line 54 calls build, which allocates a Tree object (it escapes: returned at line 27) (line 23)
+Tree.__init__: noraise; noalloc
+Tree.size: noraise; noalloc
+build: noraise; may allocate: line 23 allocates a Tree object (it escapes: returned at line 27)
+fib: noraise; noalloc
+is_even: noraise; noalloc
+is_odd: noraise; noalloc
+square: noraise; noalloc
+main: noraise; may allocate: line 54 calls build, which allocates a Tree object (it escapes: returned at line 27) (line 23)

@@ -1,8 +1,8 @@
-speed: may raise AssertionError; realtime
-pick: realtime
-shade: may raise AssertionError; realtime
-dice: not realtime: line 48 allocates a str
-warm: realtime
-flag: realtime
-first_word: realtime
-main: may raise AssertionError; not realtime: line 79 allocates a str
+speed: may raise AssertionError; noalloc
+pick: noraise; noalloc
+shade: may raise AssertionError; noalloc
+dice: noraise; may allocate: line 48 allocates a str
+warm: noraise; noalloc
+flag: noraise; noalloc
+first_word: noraise; noalloc
+main: may raise AssertionError; may allocate: line 79 allocates a str

@@ -1,11 +1,11 @@
-inc: realtime
-shout: not realtime: line 12 allocates a str
-apply_int: not realtime: line 16 calls a function value, which may do anything
-apply_str: not realtime: line 20 calls a function value, which may do anything
-callback: not realtime: line 25 makes a function value, which allocates
-Shape.area: realtime
-Square.__init__: realtime
-Square.area: not realtime: line 38 makes a function value, which allocates
-Circle.area: not realtime: line 43 makes a function value, which allocates
-total: not realtime: line 49 calls Square.area, which makes a function value, which allocates (line 38)
-main: not realtime: line 54 makes a function value, which allocates
+inc: noraise; noalloc
+shout: noraise; may allocate: line 12 allocates a str
+apply_int: noraise; may allocate: line 16 calls a function value, which may do anything
+apply_str: noraise; may allocate: line 20 calls a function value, which may do anything
+callback: noraise; may allocate: line 25 makes a function value, which allocates
+Shape.area: noraise; noalloc
+Square.__init__: noraise; noalloc
+Square.area: noraise; may allocate: line 38 makes a function value, which allocates
+Circle.area: noraise; may allocate: line 43 makes a function value, which allocates
+total: noraise; may allocate: line 49 calls Square.area, which makes a function value, which allocates (line 38)
+main: noraise; may allocate: line 54 makes a function value, which allocates

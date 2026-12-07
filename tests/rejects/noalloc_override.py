@@ -1,5 +1,5 @@
-# error: 17:9: Logger.update overrides Node.update, which is claimed @realtime (line 10), but this appends to a list, which can allocate
-from snakehead import realtime
+# error: 17:9: Logger.update overrides Node.update, which is claimed @noalloc (line 10), but this appends to a list, which can allocate
+from snakehead import noalloc
 
 
 class Node:
@@ -7,7 +7,7 @@ class Node:
         self.ticks = 0
         self.log: list[int] = []
 
-    @realtime
+    @noalloc
     def update(self) -> None:
         self.ticks += 1
 

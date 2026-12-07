@@ -37,9 +37,9 @@ let builtin_class name base =
     ckind = CKPlain; dslots = false; dstr = None; dstr_used = false; dfmt = None; dfmt_used = false }
 
 (* A function record, before its body is checked. *)
-let make_func ?fdoc ?generator ?(fails = false) ?extern ?realtime ?(captures = []) ?captures_self ?(body = []) ?fcname ~fmod ~name ~fsig
+let make_func ?fdoc ?generator ?(fails = false) ?extern ?noalloc ?noraise ?(captures = []) ?captures_self ?(body = []) ?fcname ~fmod ~name ~fsig
     ~floc fast =
-  { name; fsig; body; floc_ = floc; fdoc; fast; generator; raises = []; fails; extern; realtime; unsafe = None; captures;
+  { name; fsig; body; floc_ = floc; fdoc; fast; generator; raises = []; fails; extern; noalloc; noraise; unsafe = None; captures;
     captures_self; fmod; fcname; mono = [] }
 
 (* A function's C++ name (unqualified) *)

@@ -206,7 +206,7 @@ let with_frame ?(hidden = false) ?(enter = false) ?(onward = false) (m : module_
 (* The methods the runtime calls by their C++ names without a test after them, until Q1:
    __eq__ and __hash__ (dict keys, set elements, == of containers), the text methods (print,
    str(), f-strings), __lt__, and a value struct's operators (the same list as the rule that they
-   raise no user exception, Effects.realtime_and_rules). *)
+   raise no user exception, Effects.claims_and_rules). *)
 let runtime_called (me : meth) =
   List.mem me.mname [ "__eq__"; "__hash__"; "__lt__"; "__repr__"; "__str__"; "__format__"; "__add__"; "__sub__"; "__mul__"; "__truediv__" ]
 
@@ -214,6 +214,10 @@ let assigned_params (ps : param list) (body : stmt list) =
   List.filter_map (fun p -> if An.assigns_var body p.pvar then Some p.pvar.vid else None) ps
 
 (* -- functions -------------------------------------------------------------------- *)
+
+(* The lines of a function's claims (@noalloc, @noraise), which its header comment quotes, in
+   source order. *)
+let claim_locs a b = List.sort (fun (x : Syntax.Ast.loc) y -> compare x.line y.line) (Option.to_list a @ Option.to_list b)
 
 (* `template <class T, class U> ` before a generic function *)
 let template_head (tps : Syntax.Ast.type_param list) =
@@ -234,7 +238,7 @@ let lower_func (m : module_) src (f : func) : C.decl =
   let name, line = if !Lctx.init_of <> None then ("<module>", 1) else (f.name, f.floc_.line) in
   let hidden = !Lctx.init_of = None && Semantic.Names.is_hidden f.name in
   let body = with_frame ~hidden ~enter:(Semantic.Effects.counts_func f) m ~name ~line ~ret:(cty f.fsig.ret) body in
-  C.DFunc { comment = header_comment src ~decorators:(Option.to_list f.realtime) f.floc_ @ doc_comment f.fdoc; ret = cty f.fsig.ret;
+  C.DFunc { comment = header_comment src ~decorators:(claim_locs f.noalloc f.noraise) f.floc_ @ doc_comment f.fdoc; ret = cty f.fsig.ret;
             name = func_decl_cpp f; params = param_decls ~by_value:(assigned_params f.fsig.params f.body) f.fsig.params;
             qual = ""; inits = [];
             body; fsrc = Some (def_id m f.floc_); prefix = template_prefix f }
@@ -444,7 +448,7 @@ let lower_generator ?(deferred = false) (m : module_) src (f : func) : C.decl li
                            C.s (C.ExprS (C.Bin ("=", C.Id "state", C.Id "-1")));
                            C.s (C.Return (Some (C.Id "false"))) ];
                   fsrc = None; prefix = "" } in
-  let comment = header_comment src ~decorators:(Option.to_list f.realtime) f.floc_ @ doc_comment f.fdoc
+  let comment = header_comment src ~decorators:(claim_locs f.noalloc f.noraise) f.floc_ @ doc_comment f.fdoc
                 @ [ (match f.fsig.ret with
                     | TCoro _ -> "A coroutine: a state machine on the heap, which yields what it waits on; `state` says where next() resumes."
                     | _ -> "A generator: a state machine on the heap; `state` says where next() resumes.") ] in
@@ -531,7 +535,7 @@ let lower_method ?(out_of_line = false) (m : module_) src (c : cls) (me : meth) 
   let body =
     if is_exit && me.msig.ret = TNone then body @ [ C.s (C.Return (Some (C.Id "false"))) ] else body in
   let body = with_frame ~enter:(Semantic.Effects.counts_meth me) ~onward:(runtime_called me) m ~name:me.mname ~line:me.mloc.line ~ret body in
-  let f = { C.comment = header_comment src ~decorators:(Option.to_list me.mrealtime) me.mloc @ doc_comment me.mdoc; ret; name = method_cpp_name me;
+  let f = { C.comment = header_comment src ~decorators:(claim_locs me.mnoalloc me.mnoraise) me.mloc @ doc_comment me.mdoc; ret; name = method_cpp_name me;
              params; qual = (if c.value then " const" else if overrides_host c me then " override" else ""); inits = []; body;
              fsrc = Some (def_id m me.mloc);
              prefix = template_head me.mast.type_params

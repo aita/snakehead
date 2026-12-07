@@ -3,17 +3,17 @@ module inventory (inventory.py)
 imports 
 const LIMIT: int = 5
 enum Kind(Enum): FOOD = 1, TOY = 2
-  method def Kind_label(self: Kind) -> str: may raise RecursionError; not realtime; escapes self
+  method def Kind_label(self: Kind) -> str: may raise RecursionError; may allocate; escapes self
 enum Priority(IntEnum): LOW = 1, HIGH = 3
 class StockError(Exception): heap
 class Stock: heap
   field kind: Kind
   field count: int
-  def __init__(kind: Kind, count: int) -> None: may raise RecursionError; realtime; escapes kind, count
-  def take(n: int) -> int: may raise inventory.StockError, RecursionError; realtime; escapes n
-def counts(stocks: list[Stock]) -> Iterator[int]: generator; may raise RecursionError; realtime; escapes stocks
-def guarded(stocks: list[Stock]) -> Iterator[int]: generator; may raise RecursionError; realtime; escapes stocks
-def pick[T](xs: list[T], i: int) -> T: may raise IndexError, ZeroDivisionError, RecursionError; realtime
-def clamp(n: int) -> int: may raise RecursionError; realtime; escapes n
-def Kind_label(self: Kind) -> str: may raise RecursionError; not realtime; escapes self
+  def __init__(kind: Kind, count: int) -> None: may raise RecursionError; noalloc; escapes kind, count
+  def take(n: int) -> int: may raise inventory.StockError, RecursionError; noalloc; escapes n
+def counts(stocks: list[Stock]) -> Iterator[int]: generator; may raise RecursionError; noalloc; escapes stocks
+def guarded(stocks: list[Stock]) -> Iterator[int]: generator; may raise RecursionError; noalloc; escapes stocks
+def pick[T](xs: list[T], i: int) -> T: may raise IndexError, ZeroDivisionError, RecursionError; noalloc
+def clamp(n: int) -> int: may raise RecursionError; noalloc; escapes n
+def Kind_label(self: Kind) -> str: may raise RecursionError; may allocate; escapes self
 cpp-interface 0076a2541656d5ed9ba2567a754446bd

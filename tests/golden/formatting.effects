@@ -1,2 +1,2 @@
-noisy: realtime
-main: may raise ValueError, OverflowError; not realtime: line 20 allocates a str
+noisy: noraise; noalloc
+main: may raise ValueError, OverflowError; may allocate: line 20 allocates a str

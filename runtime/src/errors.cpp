@@ -789,7 +789,7 @@ namespace detail {
 void host_allocated()
 {
     fatal(Fatal::host_contract, "a host function allocated on the script heap but its stub does not mark it "
-                                "@allocates (realtime code may call it)");
+                                "@allocates (@noalloc code may call it)");
 }
 
 }  // namespace detail

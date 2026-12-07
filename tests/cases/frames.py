@@ -1,9 +1,9 @@
 """Objects in their function's frame: built again in a loop, aliased,
 changed through borrowed parameters, virtual calls on them, recursion, a
-realtime function that makes one, and a fault while some are alive."""
+@noalloc function that makes one, and a fault while some are alive."""
 from dataclasses import dataclass
 
-from snakehead import realtime
+from snakehead import noalloc
 
 
 @dataclass
@@ -37,7 +37,7 @@ def total_area(s: Shape) -> float:
     return s.area()
 
 
-@realtime
+@noalloc
 def dist2(ax: float, ay: float, bx: float, by: float) -> float:
     d = Vec(bx - ax, by - ay)
     return d.length2()

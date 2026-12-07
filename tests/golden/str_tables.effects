@@ -1,11 +1,11 @@
-label: not realtime: line 15 allocates a str
-pair: not realtime: line 20 calls label, which allocates a str (line 15)
-translating: may raise ValueError, KeyError, TypeError; not realtime: line 24 allocates a dict
-mapping: may raise KeyError, ValueError; not realtime: line 45 allocates a dict
-lookups: may raise IndexError, KeyError; not realtime: line 59 allocates a list
-percent: may raise KeyError, ValueError; not realtime: line 71 allocates a dict
-indexing: may raise IndexError, ValueError; not realtime: line 94 allocates a list
-main: may raise ValueError, KeyError, TypeError, IndexError; not realtime: line 107 calls translating, which allocates a dict (line 24)
-lambda (line 95): realtime
-lambda (line 97): realtime
-lambda (line 100): realtime
+label: noraise; may allocate: line 15 allocates a str
+pair: noraise; may allocate: line 20 calls label, which allocates a str (line 15)
+translating: may raise ValueError, KeyError, TypeError; may allocate: line 24 allocates a dict
+mapping: may raise KeyError, ValueError; may allocate: line 45 allocates a dict
+lookups: may raise IndexError, KeyError; may allocate: line 59 allocates a list
+percent: may raise KeyError, ValueError; may allocate: line 71 allocates a dict
+indexing: may raise IndexError, ValueError; may allocate: line 94 allocates a list
+main: may raise ValueError, KeyError, TypeError, IndexError; may allocate: line 107 calls translating, which allocates a dict (line 24)
+lambda (line 95): noraise; noalloc
+lambda (line 97): noraise; noalloc
+lambda (line 100): noraise; noalloc

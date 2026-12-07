@@ -1,10 +1,10 @@
-next_value: realtime
-Machine.__init__: realtime
-Machine.step: not realtime: line 54 allocates a str
-guard_binds: realtime
-evaluated_once: not realtime: line 79 allocates a str
-run: realtime
-tokens: not realtime: line 102 is a generator, whose call allocates its frame
-nested: not realtime: line 120 allocates a str
-level: realtime
-main: not realtime: line 142 calls Machine.step, which allocates a str (line 54)
+next_value: noraise; noalloc
+Machine.__init__: noraise; noalloc
+Machine.step: noraise; may allocate: line 54 allocates a str
+guard_binds: noraise; noalloc
+evaluated_once: noraise; may allocate: line 79 allocates a str
+run: noraise; noalloc
+tokens: noraise; may allocate: line 102 is a generator, whose call allocates its frame
+nested: noraise; may allocate: line 120 allocates a str
+level: noraise; noalloc
+main: noraise; may allocate: line 142 calls Machine.step, which allocates a str (line 54)

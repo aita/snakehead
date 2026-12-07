@@ -1,30 +1,30 @@
-make_counter: not realtime: line 13 makes a function value, which allocates
-running_text: not realtime: line 26 makes a function value, which allocates
-late_binding: not realtime: line 38 makes a function value, which allocates
-factorial: may raise KeyError; not realtime: line 45 makes a function value, which allocates
-fib_memo: may raise KeyError; not realtime: line 53 allocates a dict
-greet_all: not realtime: line 67 makes a function value, which allocates
-Button.__init__: not realtime: line 82 makes a function value, which allocates
-Button.click: not realtime: line 86 calls a function value, which may do anything
-Vec.scaler: not realtime: line 95 makes a function value, which allocates
-Vec.dot: realtime
-Account.__init__: realtime
-Account.deposit: realtime
-Savings.deposit: realtime
-apply_twice: may raise KeyError; not realtime: line 118 calls a function value, which may do anything
-main: may raise KeyError, IndexError; not realtime: line 123 calls make_counter, which makes a function value, which allocates (line 13)
-assigned_inside: not realtime: line 169 makes a function value, which allocates
-bump (line 13): realtime
-peek (line 18): realtime
-add (line 26): not realtime: line 29 allocates a str
-lambda (line 38): realtime
-fact (line 45): may raise KeyError; not realtime: line 48 calls a function value, which may do anything
-fib (line 55): may raise KeyError; not realtime: line 60 calls a function value, which may do anything
-greet (line 67): not realtime: line 68 allocates a str
-remember (line 148): not realtime: line 149 appends to a list, which can allocate
-add_seen (line 154): realtime
-setk (line 169): realtime
-deep (line 174): realtime
-outer (line 173): not realtime: line 174 makes a function value, which allocates
-lambda (line 82): not realtime: line 82 allocates a str
-lambda (line 95): realtime
+make_counter: noraise; may allocate: line 13 makes a function value, which allocates
+running_text: noraise; may allocate: line 26 makes a function value, which allocates
+late_binding: noraise; may allocate: line 38 makes a function value, which allocates
+factorial: may raise KeyError; may allocate: line 45 makes a function value, which allocates
+fib_memo: may raise KeyError; may allocate: line 53 allocates a dict
+greet_all: may raise MemoryError; may allocate: line 67 makes a function value, which allocates
+Button.__init__: noraise; may allocate: line 82 makes a function value, which allocates
+Button.click: noraise; may allocate: line 86 calls a function value, which may do anything
+Vec.scaler: noraise; may allocate: line 95 makes a function value, which allocates
+Vec.dot: noraise; noalloc
+Account.__init__: noraise; noalloc
+Account.deposit: noraise; noalloc
+Savings.deposit: noraise; noalloc
+apply_twice: may raise KeyError; may allocate: line 118 calls a function value, which may do anything
+main: may raise KeyError, MemoryError, IndexError; may allocate: line 123 calls make_counter, which makes a function value, which allocates (line 13)
+assigned_inside: noraise; may allocate: line 169 makes a function value, which allocates
+bump (line 13): noraise; noalloc
+peek (line 18): noraise; noalloc
+add (line 26): noraise; may allocate: line 29 allocates a str
+lambda (line 38): noraise; noalloc
+fact (line 45): may raise KeyError; may allocate: line 48 calls a function value, which may do anything
+fib (line 55): may raise KeyError; may allocate: line 60 calls a function value, which may do anything
+greet (line 67): may raise MemoryError; may allocate: line 68 allocates a str
+remember (line 148): noraise; may allocate: line 149 appends to a list, which can allocate
+add_seen (line 154): noraise; noalloc
+setk (line 169): noraise; noalloc
+deep (line 174): noraise; noalloc
+outer (line 173): noraise; may allocate: line 174 makes a function value, which allocates
+lambda (line 82): noraise; may allocate: line 82 allocates a str
+lambda (line 95): noraise; noalloc

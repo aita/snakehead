@@ -1,7 +1,7 @@
-pairs: realtime
-nested: not realtime: line 44 makes a function value, which allocates
-params: realtime
-_Foo: realtime
-Foo_: realtime
-main: not realtime: line 64 calls nested, which makes a function value, which allocates (line 44)
-inner (line 44): realtime
+pairs: noraise; noalloc
+nested: noraise; may allocate: line 44 makes a function value, which allocates
+params: noraise; noalloc
+_Foo: noraise; noalloc
+Foo_: noraise; noalloc
+main: noraise; may allocate: line 64 calls nested, which makes a function value, which allocates (line 44)
+inner (line 44): noraise; noalloc

@@ -1,5 +1,5 @@
 snakehead-interface 1
 module sizes (sizes.py)
 imports 
-def $init() -> None: may raise RecursionError; realtime
+def $init() -> None: may raise RecursionError; noalloc
 cpp-interface b87766df7eb5d2a84fa1d45603e1ec21

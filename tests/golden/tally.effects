@@ -1,2 +1,2 @@
-_square: realtime
-main: may raise Exception, OverflowError; not realtime: line 15 calls the host function label, whose str result is copied into a new str
+_square: noraise; noalloc
+main: may raise Exception, OverflowError; may allocate: line 15 calls the host function label, whose str result is copied into a new str

@@ -1,19 +1,19 @@
-Stop.__init__: realtime
-Scope.__init__: realtime
-Scope.__enter__: realtime
-Scope.__exit__: realtime
-check: may raise Stop; realtime
-nested: may raise Stop; not realtime: line 41 is a generator, whose call allocates its frame
-nested_except: not realtime: line 54 is a generator, whose call allocates its frame
-scoped: may raise Stop; not realtime: line 70 is a generator, whose call allocates its frame
-in_clauses: not realtime: line 80 is a generator, whose call allocates its frame
-raising_finally: may raise Stop; not realtime: line 94 is a generator, whose call allocates its frame
-broad: may raise BaseException; not realtime: line 102 is a generator, whose call allocates its frame
-jumps: not realtime: line 112 is a generator, whose call allocates its frame
-clause_jumps: not realtime: line 127 is a generator, whose call allocates its frame
-with_jumps: not realtime: line 145 is a generator, whose call allocates its frame
-inner: not realtime: line 154 is a generator, whose call allocates its frame
-outer: not realtime: line 163 is a generator, whose call allocates its frame
-drain: not realtime: line 175 is a generator, whose call allocates its frame
-deep: not realtime: line 188 is a generator, whose call allocates its frame
-main: may raise Stop, BaseException; not realtime: line 194 allocates a list
+Stop.__init__: noraise; noalloc
+Scope.__init__: noraise; noalloc
+Scope.__enter__: noraise; noalloc
+Scope.__exit__: noraise; noalloc
+check: may raise Stop; noalloc
+nested: may raise Stop; may allocate: line 41 is a generator, whose call allocates its frame
+nested_except: noraise; may allocate: line 54 is a generator, whose call allocates its frame
+scoped: may raise Stop; may allocate: line 70 is a generator, whose call allocates its frame
+in_clauses: noraise; may allocate: line 80 is a generator, whose call allocates its frame
+raising_finally: may raise Stop; may allocate: line 94 is a generator, whose call allocates its frame
+broad: may raise BaseException; may allocate: line 102 is a generator, whose call allocates its frame
+jumps: noraise; may allocate: line 112 is a generator, whose call allocates its frame
+clause_jumps: noraise; may allocate: line 127 is a generator, whose call allocates its frame
+with_jumps: noraise; may allocate: line 145 is a generator, whose call allocates its frame
+inner: noraise; may allocate: line 154 is a generator, whose call allocates its frame
+outer: noraise; may allocate: line 163 is a generator, whose call allocates its frame
+drain: noraise; may allocate: line 175 is a generator, whose call allocates its frame
+deep: noraise; may allocate: line 188 is a generator, whose call allocates its frame
+main: may raise Stop, BaseException; may allocate: line 194 allocates a list

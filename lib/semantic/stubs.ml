@@ -125,7 +125,7 @@ let read ~(signature : loc:A.loc -> menv -> A.funcdef -> is_method:bool -> signa
                   bad st "%s.%s: a host property's setter is not virtual and does not re-enter script code" c.cname n;
                 let cpp = cpp_name st.sloc f.decorators in
                 let setter = { mname = last_part cpp; mcls = cls; msig; mbody = []; mloc = st.sloc; mdoc = None; mast = f;
-                               mraises = []; mfails = true; mvirtual = false; moverrides = []; mrealtime = None;
+                               mraises = []; mfails = true; mvirtual = false; moverrides = []; mnoalloc = None; mnoraise = None;
                                munsafe = None;
                                mhost = Some { cpp; reenters = false; allocates = has_decorator "allocates" f.decorators } } in
                 let gcpp = (Option.get getter.mhost).cpp in
@@ -161,7 +161,7 @@ let read ~(signature : loc:A.loc -> menv -> A.funcdef -> is_method:bool -> signa
                 cls.methods <- cls.methods @ [ { mname = f.fname; mcls = cls; msig; mbody = []; mloc = st.sloc; mdoc = None;
                                                  mast = f; mraises = []; mfails = true;
                                                  mvirtual = has_decorator "virtual" f.decorators; moverrides = [];
-                                                 mrealtime = None; munsafe = None; mhost } ])
+                                                 mnoalloc = None; mnoraise = None; munsafe = None; mhost } ])
             | A.AnnAssign ({ desc = A.Name n; _ }, ann, None, _) -> (
               (* a field: the C++ member of that name, read and written directly *)
               match ann_type ~signature ~loc:st.sloc senv ann with

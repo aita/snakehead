@@ -4,7 +4,7 @@
 // line and signature; a statement carries its Python line only where the C++
 // does not read like the Python.
 //
-// Enums, a user exception, a generator, a generic function and realtime code, used from
+// Enums, a user exception, a generator, a generic function and @noalloc code, used from
 // another module.
 #pragma once
 
@@ -254,7 +254,7 @@ template <class T> T pick(snakehead::list<T> xs, snakehead::Int i)
     return xs[i % snakehead::len(xs)];
 }
 
-// L59: @realtime
+// L59: @noalloc
 // L60: def clamp(n: int) -> int:
 snakehead::Int clamp(snakehead::Int n);
 

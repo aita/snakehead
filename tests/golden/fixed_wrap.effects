@@ -1,11 +1,11 @@
-Board.occupied: realtime
-north: realtime
-east: realtime
-west: realtime
-popcount: may raise OverflowError; realtime
-lsb: may raise OverflowError; realtime
-squares: may raise OverflowError; not realtime: line 66 allocates a list
-king_moves: may raise ValueError; realtime
-pick: realtime
-kept: may raise ZeroDivisionError, ValueError, KeyError, OverflowError, IndexError; not realtime: line 94 allocates a list
-main: may raise OverflowError, IndexError, ValueError, ZeroDivisionError, AttributeError, TypeError, KeyError; not realtime: line 120 calls squares, which allocates a list (line 66)
+Board.occupied: noraise; noalloc
+north: noraise; noalloc
+east: noraise; noalloc
+west: noraise; noalloc
+popcount: may raise OverflowError; noalloc
+lsb: may raise OverflowError; noalloc
+squares: may raise OverflowError; may allocate: line 66 allocates a list
+king_moves: may raise ValueError; noalloc
+pick: noraise; noalloc
+kept: may raise ZeroDivisionError, ValueError, KeyError, OverflowError, IndexError; may allocate: line 94 allocates a list
+main: may raise OverflowError, IndexError, ValueError, ZeroDivisionError, AttributeError, TypeError, KeyError; may allocate: line 120 calls squares, which allocates a list (line 66)

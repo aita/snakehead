@@ -1,9 +1,9 @@
-Circle.__init__: realtime
-Circle.area: realtime
-describe: not realtime: line 33 allocates a str
-size: realtime
-parse: may raise IndexError, ValueError; not realtime: line 45 allocates a str
-first_word: may raise IndexError; realtime
-Slot.__init__: realtime
-Slot.put: realtime
-main: may raise IndexError, ValueError, KeyError; not realtime: line 65 calls describe, which allocates a str (line 33)
+Circle.__init__: noraise; noalloc
+Circle.area: noraise; noalloc
+describe: noraise; may allocate: line 33 allocates a str
+size: noraise; noalloc
+parse: may raise IndexError, ValueError; may allocate: line 45 allocates a str
+first_word: may raise IndexError; noalloc
+Slot.__init__: noraise; noalloc
+Slot.put: noraise; noalloc
+main: may raise IndexError, ValueError, KeyError; may allocate: line 65 calls describe, which allocates a str (line 33)

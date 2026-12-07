@@ -1,5 +1,5 @@
-leave: may raise SystemExit; realtime
-classify: may raise SystemExit; realtime
-main: may raise TypeError, SystemExit; not realtime: line 26 allocates a list
-$init: may raise TypeError, SystemExit; not realtime: line 72 calls main, which allocates a list (line 26)
-$start: may raise TypeError, SystemExit; not realtime: line 72 calls $init, which calls main, which allocates a list (line 26)
+leave: may raise SystemExit; noalloc
+classify: may raise SystemExit; noalloc
+main: may raise TypeError, SystemExit; may allocate: line 26 allocates a list
+$init: may raise TypeError, SystemExit; may allocate: line 72 calls main, which allocates a list (line 26)
+$start: may raise TypeError, SystemExit; may allocate: line 72 calls $init, which calls main, which allocates a list (line 26)

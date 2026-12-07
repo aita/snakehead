@@ -1,15 +1,15 @@
-Shape.__init__: realtime
-Shape.area: realtime
-Circle.__init__: realtime
-Circle.area: realtime
-Square.__init__: realtime
-Square.area: realtime
-Cube.__init__: realtime
-Holder.__init__: realtime
-structural: may raise TypeError, AttributeError; not realtime: line 77 allocates a str
-describe: not realtime: line 88 allocates a str
-exact: not realtime: line 99 allocates a str
-either: not realtime: line 110 allocates a str
-held: may raise TypeError, AttributeError; realtime
-attributes: may raise TypeError, AttributeError; not realtime: line 129 makes a function value, which allocates
-main: may raise TypeError, AttributeError, IndexError; not realtime: line 136 allocates a Circle object (it escapes: stored in a literal at line 136)
+Shape.__init__: noraise; noalloc
+Shape.area: noraise; noalloc
+Circle.__init__: noraise; noalloc
+Circle.area: noraise; noalloc
+Square.__init__: noraise; noalloc
+Square.area: noraise; noalloc
+Cube.__init__: noraise; noalloc
+Holder.__init__: noraise; noalloc
+structural: may raise TypeError, AttributeError; may allocate: line 77 allocates a str
+describe: noraise; may allocate: line 88 allocates a str
+exact: noraise; may allocate: line 99 allocates a str
+either: noraise; may allocate: line 110 allocates a str
+held: may raise TypeError, AttributeError; noalloc
+attributes: may raise TypeError, AttributeError; may allocate: line 129 makes a function value, which allocates
+main: may raise TypeError, AttributeError, IndexError; may allocate: line 136 allocates a Circle object (it escapes: stored in a literal at line 136)

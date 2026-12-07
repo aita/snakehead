@@ -6,16 +6,16 @@ class DiskError(AppError): heap
 class Resource: heap
   field name: str
   field closed: bool
-  def __init__(name: str) -> None: may raise RecursionError; realtime; escapes name
-  def close() -> None: may raise RecursionError; realtime
+  def __init__(name: str) -> None: may raise RecursionError; noalloc; escapes name
+  def close() -> None: may raise RecursionError; noalloc
 class Only: heap
   field kind: type[BaseException]
   field other: type[BaseException]
-  def __init__(kind: type[BaseException], other: type[BaseException]) -> None: may raise RecursionError; realtime; escapes kind, other
-  def __enter__() -> Only: may raise RecursionError; realtime; escapes self
-  def __exit__(exc_type: type[BaseException] | None, exc: BaseException | None, tb: TracebackType | None) -> bool: may raise RecursionError; not realtime; escapes exc_type
-def lookups() -> Generator[int, None, None]: generator; may raise IndexError, RecursionError; not realtime
-def main() -> None: may raise KeyError, IndexError, DiskError, ValueError, ZeroDivisionError, SystemExit, RecursionError; not realtime
-def $init() -> None: may raise KeyError, IndexError, DiskError, ValueError, ZeroDivisionError, SystemExit, RecursionError; not realtime
-def $start() -> None: may raise KeyError, IndexError, DiskError, ValueError, ZeroDivisionError, SystemExit, RecursionError; not realtime
+  def __init__(kind: type[BaseException], other: type[BaseException]) -> None: may raise RecursionError; noalloc; escapes kind, other
+  def __enter__() -> Only: may raise RecursionError; noalloc; escapes self
+  def __exit__(exc_type: type[BaseException] | None, exc: BaseException | None, tb: TracebackType | None) -> bool: may raise RecursionError; may allocate; escapes exc_type
+def lookups() -> Generator[int, None, None]: generator; may raise IndexError, RecursionError; may allocate
+def main() -> None: may raise KeyError, IndexError, DiskError, ValueError, ZeroDivisionError, SystemExit, RecursionError; may allocate
+def $init() -> None: may raise KeyError, IndexError, DiskError, ValueError, ZeroDivisionError, SystemExit, RecursionError; may allocate
+def $start() -> None: may raise KeyError, IndexError, DiskError, ValueError, ZeroDivisionError, SystemExit, RecursionError; may allocate
 cpp-interface 6561e2b34c0d2c473c9f4103831b0739

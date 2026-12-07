@@ -1,30 +1,30 @@
 [geometry/vec.py]
-Vec.__add__: realtime
-Vec.scaled: realtime
-dot: realtime
-is_zero: realtime
+Vec.__add__: noraise; noalloc
+Vec.scaled: noraise; noalloc
+dot: noraise; noalloc
+is_zero: noraise; noalloc
 [geometry/__init__.py]
-unit_x: realtime
+unit_x: noraise; noalloc
 [geometry/shapes.py]
-Shape.__init__: realtime
-Shape.area: realtime
-Shape.describe: not realtime: line 14 allocates a str
-Square.__init__: realtime
-Square.area: realtime
-total_area: realtime
-spread: realtime
+Shape.__init__: noraise; noalloc
+Shape.area: noraise; noalloc
+Shape.describe: noraise; may allocate: line 14 allocates a str
+Square.__init__: noraise; noalloc
+Square.area: noraise; noalloc
+total_area: noraise; noalloc
+spread: noraise; noalloc
 [inventory.py]
-Stock.__init__: realtime
-Stock.take: may raise StockError; realtime
-counts: not realtime: line 41 is a generator, whose call allocates its frame
-guarded: not realtime: line 46 is a generator, whose call allocates its frame
-pick: may raise IndexError, ZeroDivisionError; realtime
-clamp: realtime
-Kind_label: not realtime: line 17 allocates a str
+Stock.__init__: noraise; noalloc
+Stock.take: may raise StockError; noalloc
+counts: noraise; may allocate: line 41 is a generator, whose call allocates its frame
+guarded: noraise; may allocate: line 46 is a generator, whose call allocates its frame
+pick: may raise IndexError, ZeroDivisionError; noalloc
+clamp: noraise; noalloc
+Kind_label: noraise; may allocate: line 17 allocates a str
 [zoo.py]
-Circle.__init__: realtime
-Circle.area: realtime
-capped: realtime
-take_all: realtime
-main: may raise ValueError, IndexError, ZeroDivisionError, StockError; not realtime: line 48 allocates a Square object (it escapes: stored in a literal at line 48)
-guarded: not realtime: line 69 is a generator, whose call allocates its frame
+Circle.__init__: noraise; noalloc
+Circle.area: noraise; noalloc
+capped: noraise; noalloc
+take_all: noraise; noalloc
+main: may raise ValueError, IndexError, ZeroDivisionError, StockError; may allocate: line 48 allocates a Square object (it escapes: stored in a literal at line 48)
+guarded: noraise; may allocate: line 69 is a generator, whose call allocates its frame

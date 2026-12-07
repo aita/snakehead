@@ -1,9 +1,9 @@
 [launch/__init__.py]
-$init: not realtime: line 5 allocates a list
+$init: noraise; may allocate: line 5 allocates a list
 [launch/parts.py]
-describe: not realtime: line 6 allocates a str
-$init: realtime
+describe: noraise; may allocate: line 6 allocates a str
+$init: noraise; noalloc
 [launch/__main__.py]
-main: not realtime: line 7 calls $init, which allocates a list (line 5)
-$init: not realtime: line 1 calls $init, which allocates a list (line 5)
-$start: not realtime: line 6 calls $init, which calls $init, which allocates a list (line 5)
+main: noraise; may allocate: line 7 calls $init, which allocates a list (line 5)
+$init: noraise; may allocate: line 1 calls $init, which allocates a list (line 5)
+$start: noraise; may allocate: line 6 calls $init, which calls $init, which allocates a list (line 5)

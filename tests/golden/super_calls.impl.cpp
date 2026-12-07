@@ -392,7 +392,9 @@ void main()
     // L74: print(str(p), f"{p}")
     snakehead::str __str___1 = p->str_();
     SNK_CHECK(74);
-    snakehead::print(__str___1, snakehead::format(p->format_("")));
+    snakehead::str __format___1 = p->format_("");
+    SNK_CHECK(74);
+    snakehead::print(__str___1, snakehead::format(__format___1));
     snakehead::str part;
     ::super_calls::Mover_parts* Mover_parts_1 = snakehead::make<::super_calls::Mover_parts>(p);
     snakehead::try_(

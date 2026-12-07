@@ -1,8 +1,8 @@
-Node.__init__: realtime
-Counter.__init__: realtime
-Counter.bump: may raise TypeError; realtime
-Counter.relabel: may raise TypeError; not realtime: line 39 allocates a str
-Counter.drop_first: may raise AttributeError; realtime
-same: realtime
-describe: realtime
-main: may raise TypeError, AttributeError; not realtime: line 67 allocates a list
+Node.__init__: noraise; noalloc
+Counter.__init__: noraise; noalloc
+Counter.bump: may raise TypeError; noalloc
+Counter.relabel: may raise TypeError; may allocate: line 39 allocates a str
+Counter.drop_first: may raise AttributeError; noalloc
+same: noraise; noalloc
+describe: noraise; noalloc
+main: may raise TypeError, AttributeError; may allocate: line 67 allocates a list

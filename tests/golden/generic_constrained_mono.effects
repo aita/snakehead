@@ -1,8 +1,8 @@
-double: realtime
-halve: realtime
-shout: not realtime: line 16 allocates a str
-total: may raise IndexError; realtime
-scaled: realtime
-rem3: realtime
-countdown: realtime
-main: may raise IndexError; not realtime: line 43 calls shout, which allocates a str (line 16)
+double: noraise; noalloc
+halve: noraise; noalloc
+shout: noraise; may allocate: line 16 allocates a str
+total: may raise IndexError; noalloc
+scaled: noraise; noalloc
+rem3: noraise; noalloc
+countdown: noraise; noalloc
+main: may raise IndexError; may allocate: line 43 calls shout, which allocates a str (line 16)

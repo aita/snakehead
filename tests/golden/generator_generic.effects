@@ -1,13 +1,13 @@
-Point.__init__: realtime
-Point.__repr__: not realtime: line 14 allocates a str
-each: not realtime: line 17 is a generator, whose call allocates its frame
-last_of: may raise IndexError; not realtime: line 22 is a generator, whose call allocates its frame
-tagged: not realtime: line 28 is a generator, whose call allocates its frame
-pairs: may raise IndexError; not realtime: line 36 is a generator, whose call allocates its frame
-Bag.__init__: realtime
-Bag.each: realtime
-Bag.twice: realtime
-again: may raise IndexError; not realtime: line 54 is a generator, whose call allocates its frame
-main: may raise IndexError, ValueError, StopIteration; not realtime: line 61 allocates a list
-Bag_each: not realtime: line 45 is a generator, whose call allocates its frame
-Bag_twice: may raise IndexError, ValueError; not realtime: line 49 is a generator, whose call allocates its frame
+Point.__init__: noraise; noalloc
+Point.__repr__: noraise; may allocate: line 14 allocates a str
+each: noraise; may allocate: line 17 is a generator, whose call allocates its frame
+last_of: may raise IndexError; may allocate: line 22 is a generator, whose call allocates its frame
+tagged: noraise; may allocate: line 28 is a generator, whose call allocates its frame
+pairs: may raise IndexError; may allocate: line 36 is a generator, whose call allocates its frame
+Bag.__init__: noraise; noalloc
+Bag.each: noraise; noalloc
+Bag.twice: noraise; noalloc
+again: may raise IndexError; may allocate: line 54 is a generator, whose call allocates its frame
+main: may raise IndexError, ValueError, StopIteration; may allocate: line 61 allocates a list
+Bag_each: noraise; may allocate: line 45 is a generator, whose call allocates its frame
+Bag_twice: may raise IndexError, ValueError; may allocate: line 49 is a generator, whose call allocates its frame

@@ -1,10 +1,10 @@
-Base.__init__: may raise Refused; not realtime: line 21 appends to a list, which can allocate
-Base.describe: realtime
-Child.__init__: may raise Refused, AttributeError; not realtime: line 33 calls Base.__init__, which appends to a list, which can allocate (line 21)
-Child.describe: realtime
-Child.grow: not realtime: line 43 allocates a list
-Shortened.__init__: may raise Refused; not realtime: line 48 calls Base.__init__, which appends to a list, which can allocate (line 21)
-Shortened.describe: realtime
-Grand.__init__: may raise Refused, AttributeError; not realtime: line 59 calls Child.__init__, which calls Base.__init__, which appends to a list, which can allocate (line 21)
-Grand.describe: realtime
-main: may raise Refused, AttributeError, IndexError; not realtime: line 67 allocates a list
+Base.__init__: may raise Refused; may allocate: line 21 appends to a list, which can allocate
+Base.describe: noraise; noalloc
+Child.__init__: may raise Refused, AttributeError; may allocate: line 33 calls Base.__init__, which appends to a list, which can allocate (line 21)
+Child.describe: noraise; noalloc
+Child.grow: noraise; may allocate: line 43 allocates a list
+Shortened.__init__: may raise Refused; may allocate: line 48 calls Base.__init__, which appends to a list, which can allocate (line 21)
+Shortened.describe: noraise; noalloc
+Grand.__init__: may raise Refused, AttributeError; may allocate: line 59 calls Child.__init__, which calls Base.__init__, which appends to a list, which can allocate (line 21)
+Grand.describe: noraise; noalloc
+main: may raise Refused, AttributeError, IndexError; may allocate: line 67 allocates a list

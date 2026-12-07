@@ -1,10 +1,10 @@
 [../../stdlib/time.py]
-perf_counter: realtime
-perf_counter_ns: realtime
-monotonic: realtime
-monotonic_ns: realtime
-time: realtime
-time_ns: realtime
-sleep: may raise ValueError, OverflowError; realtime
+perf_counter: noraise; noalloc
+perf_counter_ns: noraise; noalloc
+monotonic: noraise; noalloc
+monotonic_ns: noraise; noalloc
+time: noraise; noalloc
+time_ns: noraise; noalloc
+sleep: may raise ValueError, OverflowError; noalloc
 [std_time.py]
-main: may raise ValueError, OverflowError; not realtime: line 20 makes a function value, which allocates
+main: may raise ValueError, OverflowError; may allocate: line 20 makes a function value, which allocates

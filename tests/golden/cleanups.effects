@@ -1,3 +1,3 @@
-outer: may raise IndexError, ZeroDivisionError; realtime
-inner: may raise IndexError; realtime
-main: may raise IndexError, ZeroDivisionError; not realtime: line 25 allocates a list
+outer: may raise IndexError, ZeroDivisionError; noalloc
+inner: may raise IndexError; noalloc
+main: may raise IndexError, ZeroDivisionError; may allocate: line 25 allocates a list

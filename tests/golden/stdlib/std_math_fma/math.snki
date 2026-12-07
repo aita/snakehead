@@ -1,7 +1,7 @@
 snakehead-interface 1
 module math (../../stdlib/math.py)
 imports 
-def fma(x: float, y: float, z: float) -> float: may raise ValueError, OverflowError; realtime
-def isnan(x: float) -> bool: realtime
-def $init() -> None: may raise ValueError; realtime
+def fma(x: float, y: float, z: float) -> float: may raise ValueError, OverflowError; noalloc
+def isnan(x: float) -> bool: noalloc
+def $init() -> None: may raise ValueError; noalloc
 cpp-interface e44268504dfe443f86abdced2c3b750b

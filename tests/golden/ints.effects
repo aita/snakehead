@@ -1,7 +1,7 @@
-triangle: realtime
-mixed: may raise ZeroDivisionError; realtime
-floors: not realtime: line 31 allocates a list
-weighted: may raise IndexError; realtime
-last_index: may raise IndexError; realtime
-countdown: realtime
-main: may raise ZeroDivisionError, IndexError; not realtime: line 58 allocates a list
+triangle: noraise; noalloc
+mixed: may raise ZeroDivisionError; noalloc
+floors: noraise; may allocate: line 31 allocates a list
+weighted: may raise IndexError; noalloc
+last_index: may raise IndexError; noalloc
+countdown: noraise; noalloc
+main: may raise ZeroDivisionError, IndexError; may allocate: line 58 allocates a list

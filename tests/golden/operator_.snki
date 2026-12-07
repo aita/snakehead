@@ -1,30 +1,30 @@
 snakehead-interface 1
 module operator_ (../../stdlib/operator.py)
 imports 
-def lt[T](a: T, b: T) -> bool: realtime
-def le[T](a: T, b: T) -> bool: realtime
-def eq[T](a: T, b: T) -> bool: realtime
-def ne[T](a: T, b: T) -> bool: realtime
-def ge[T](a: T, b: T) -> bool: realtime
-def gt[T](a: T, b: T) -> bool: realtime
-def add[T](a: T, b: T) -> T: realtime
-def sub[T](a: T, b: T) -> T: realtime
-def mul[T](a: T, b: T) -> T: realtime
-def truediv[T](a: T, b: T) -> float: may raise ZeroDivisionError; realtime
-def floordiv[T](a: T, b: T) -> T: may raise ZeroDivisionError; realtime
-def mod[T](a: T, b: T) -> T: may raise ZeroDivisionError; realtime
-def neg[T](a: T) -> T: realtime
-def and_(a: int, b: int) -> int: realtime
-def or_(a: int, b: int) -> int: realtime
-def xor(a: int, b: int) -> int: realtime
-def invert(a: int) -> int: realtime
-def lshift(a: int, b: int) -> int: may raise ValueError; realtime
-def rshift(a: int, b: int) -> int: may raise ValueError; realtime
-def index(a: int) -> int: realtime; escapes a
-def pos[T](a: T) -> T: realtime; escapes a
-def abs[T](a: T) -> T: realtime; escapes a
-def contains[T](a: list[T], b: T) -> bool: realtime
-def countOf[T](a: list[T], b: T) -> int: realtime
-def indexOf[T](a: list[T], b: T) -> int: may raise ValueError; realtime
-def getitem[T](a: list[T], b: int) -> T: may raise IndexError; realtime
+def lt[T](a: T, b: T) -> bool: noalloc
+def le[T](a: T, b: T) -> bool: noalloc
+def eq[T](a: T, b: T) -> bool: noalloc
+def ne[T](a: T, b: T) -> bool: noalloc
+def ge[T](a: T, b: T) -> bool: noalloc
+def gt[T](a: T, b: T) -> bool: noalloc
+def add[T](a: T, b: T) -> T: noalloc
+def sub[T](a: T, b: T) -> T: noalloc
+def mul[T](a: T, b: T) -> T: noalloc
+def truediv[T](a: T, b: T) -> float: may raise ZeroDivisionError; noalloc
+def floordiv[T](a: T, b: T) -> T: may raise ZeroDivisionError; noalloc
+def mod[T](a: T, b: T) -> T: may raise ZeroDivisionError; noalloc
+def neg[T](a: T) -> T: noalloc
+def and_(a: int, b: int) -> int: noalloc
+def or_(a: int, b: int) -> int: noalloc
+def xor(a: int, b: int) -> int: noalloc
+def invert(a: int) -> int: noalloc
+def lshift(a: int, b: int) -> int: may raise ValueError; noalloc
+def rshift(a: int, b: int) -> int: may raise ValueError; noalloc
+def index(a: int) -> int: noalloc; escapes a
+def pos[T](a: T) -> T: noalloc; escapes a
+def abs[T](a: T) -> T: noalloc; escapes a
+def contains[T](a: list[T], b: T) -> bool: noalloc
+def countOf[T](a: list[T], b: T) -> int: noalloc
+def indexOf[T](a: list[T], b: T) -> int: may raise ValueError; noalloc
+def getitem[T](a: list[T], b: int) -> T: may raise IndexError; noalloc
 cpp-interface e71de2c62414498e3245d80213081b3d

@@ -231,7 +231,7 @@ def program_env(py_file: str) -> dict[str, str]:
     return dict(item.split("=", 1) for item in m.group(1).split()) if m else {}
 
 
-# CPython finds the support package (`from snakehead import realtime`) in python/
+# CPython finds the support package (`from snakehead import noalloc`) in python/
 # PYTHONHASHSEED=0: CPython's str hash with the key Snakehead's hash() uses (a fixed one; CPython's
 # default is random per process)
 PY_ENV = {**os.environ, "PYTHONPATH": str(ROOT / "python"), "PYTHONHASHSEED": "0"}

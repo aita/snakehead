@@ -1,16 +1,16 @@
-pairs: may raise IndexError; realtime
-steps: may raise IndexError; realtime
-from_one: may raise IndexError; realtime
-backwards: may raise IndexError; realtime
-reversed_ranges: may raise OverflowError, IndexError; realtime
-doubled_then_summed: may raise IndexError; not realtime: line 66 allocates a list
-prefix_pairs: may raise IndexError; realtime
-smooth: may raise IndexError; realtime
-rounds: may raise IndexError; realtime
-negative_start: may raise IndexError; realtime
-other_list: may raise IndexError; realtime
-append_in_loop: may raise IndexError; not realtime: line 124 appends to a list, which can allocate
-alias_reassigned: may raise IndexError; realtime
-wide_step: may raise IndexError; realtime
-first: may raise IndexError; realtime
-main: may raise IndexError, OverflowError; not realtime: line 151 allocates a list
+pairs: may raise IndexError; noalloc
+steps: may raise IndexError; noalloc
+from_one: may raise IndexError; noalloc
+backwards: may raise IndexError; noalloc
+reversed_ranges: may raise OverflowError, IndexError; noalloc
+doubled_then_summed: may raise IndexError; may allocate: line 66 allocates a list
+prefix_pairs: may raise IndexError; noalloc
+smooth: may raise IndexError; noalloc
+rounds: may raise IndexError; noalloc
+negative_start: may raise IndexError; noalloc
+other_list: may raise IndexError; noalloc
+append_in_loop: may raise IndexError; may allocate: line 124 appends to a list, which can allocate
+alias_reassigned: may raise IndexError; noalloc
+wide_step: may raise IndexError; noalloc
+first: may raise IndexError; noalloc
+main: may raise IndexError, OverflowError; may allocate: line 151 allocates a list

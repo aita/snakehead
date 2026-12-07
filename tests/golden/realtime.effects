@@ -1,9 +1,0 @@
-Vec.__add__: realtime
-Vec.scaled: realtime
-Body.__init__: realtime
-Body.step: realtime
-clamp: realtime
-total: may raise IndexError; realtime
-fib: realtime
-count_in: may raise KeyError; realtime
-main: may raise KeyError, IndexError; not realtime: line 73 allocates a dict

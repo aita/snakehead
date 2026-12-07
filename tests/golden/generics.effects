@@ -1,17 +1,17 @@
-first: may raise IndexError; realtime
-last: may raise IndexError; realtime
-map_list: not realtime: line 25 allocates a list
-keep: not realtime: line 32 allocates a list
-swap: realtime
-get_or: may raise ValueError, KeyError; realtime
-repeat: not realtime: line 51 allocates a list
-ends: may raise IndexError; not realtime: line 58 allocates a list
-reversed_copy: may raise IndexError; not realtime: line 62 allocates a list
-main: may raise IndexError, ValueError, KeyError; not realtime: line 71 allocates a list
-lambda (line 73): realtime
-lambda (line 73): not realtime: line 73 allocates a str
-lambda (line 74): realtime
-lambda (line 76): realtime
-lambda (line 77): realtime
-lambda (line 85): realtime
-lambda (line 87): realtime
+first: may raise IndexError; noalloc
+last: may raise IndexError; noalloc
+map_list: noraise; may allocate: line 25 allocates a list
+keep: noraise; may allocate: line 32 allocates a list
+swap: noraise; noalloc
+get_or: may raise ValueError, KeyError; noalloc
+repeat: noraise; may allocate: line 51 allocates a list
+ends: may raise IndexError; may allocate: line 58 allocates a list
+reversed_copy: may raise IndexError; may allocate: line 62 allocates a list
+main: may raise IndexError, ValueError, KeyError; may allocate: line 71 allocates a list
+lambda (line 73): noraise; noalloc
+lambda (line 73): noraise; may allocate: line 73 allocates a str
+lambda (line 74): noraise; noalloc
+lambda (line 76): noraise; noalloc
+lambda (line 77): noraise; noalloc
+lambda (line 85): noraise; noalloc
+lambda (line 87): noraise; noalloc

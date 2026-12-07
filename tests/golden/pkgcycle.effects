@@ -1,11 +1,11 @@
 [pc/__init__.py]
 [pc/b.py]
-load: may raise ImportError, AttributeError; realtime
-read: may raise AttributeError; realtime
-$init: may raise AttributeError, ImportError; realtime
+load: may raise ImportError, AttributeError; noalloc
+read: may raise AttributeError; noalloc
+$init: may raise AttributeError, ImportError; noalloc
 [pc/a.py]
-$init: may raise AttributeError, ImportError; realtime
+$init: may raise AttributeError, ImportError; noalloc
 [pkgcycle.py]
-main: may raise ImportError, AttributeError; realtime
-$init: may raise AttributeError, ImportError; realtime
-$start: may raise AttributeError, ImportError; realtime
+main: may raise ImportError, AttributeError; noalloc
+$init: may raise AttributeError, ImportError; noalloc
+$start: may raise AttributeError, ImportError; noalloc

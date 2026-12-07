@@ -1,13 +1,13 @@
-Base.name: realtime
-A.name: realtime
-B.name: realtime
-pick_a: may raise TypeError; realtime
-pick_a3: may raise TypeError; realtime
-up: realtime
-to_base: may raise TypeError; realtime
-down: may raise TypeError; realtime
-widen: may raise TypeError; realtime
-report: realtime
-main: may raise TypeError; not realtime: line 59 allocates a str
-$init: may raise TypeError; not realtime: line 89 calls main, which allocates a str (line 59)
-$start: may raise TypeError; not realtime: line 89 calls $init, which calls main, which allocates a str (line 59)
+Base.name: noraise; noalloc
+A.name: noraise; noalloc
+B.name: noraise; noalloc
+pick_a: may raise TypeError; noalloc
+pick_a3: may raise TypeError; noalloc
+up: noraise; noalloc
+to_base: may raise TypeError; noalloc
+down: may raise TypeError; noalloc
+widen: may raise TypeError; noalloc
+report: noraise; noalloc
+main: may raise TypeError; may allocate: line 59 allocates a str
+$init: may raise TypeError; may allocate: line 89 calls main, which allocates a str (line 59)
+$start: may raise TypeError; may allocate: line 89 calls $init, which calls main, which allocates a str (line 59)

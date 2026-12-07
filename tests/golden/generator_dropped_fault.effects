@@ -1,4 +1,4 @@
-indexing: may raise IndexError; not realtime: line 9 is a generator, whose call allocates its frame
-dividing: may raise ZeroDivisionError; not realtime: line 18 is a generator, whose call allocates its frame
-calm: not realtime: line 27 is a generator, whose call allocates its frame
-main: may raise IndexError, ZeroDivisionError, StopIteration, ValueError; not realtime: line 35 creates a generator, which allocates its frame
+indexing: may raise IndexError; may allocate: line 9 is a generator, whose call allocates its frame
+dividing: may raise ZeroDivisionError; may allocate: line 18 is a generator, whose call allocates its frame
+calm: noraise; may allocate: line 27 is a generator, whose call allocates its frame
+main: may raise IndexError, ZeroDivisionError, StopIteration, ValueError; may allocate: line 35 creates a generator, which allocates its frame

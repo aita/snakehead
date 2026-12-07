@@ -1,2 +1,2 @@
-describe: not realtime: line 23 allocates a str
-run: not realtime: line 27 allocates a Mem object (its field base is a Reg | None)
+describe: noraise; may allocate: line 23 allocates a str
+run: noraise; may allocate: line 27 allocates a Mem object (its field base is a Reg | None)

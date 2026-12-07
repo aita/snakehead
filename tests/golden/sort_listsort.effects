@@ -1,29 +1,29 @@
 [../../stdlib/heapq.py]
-nsmallest: may raise ValueError, OverflowError, IndexError; not realtime: line 76 allocates a list
-nlargest: may raise ValueError, OverflowError, IndexError; not realtime: line 105 allocates a list
-_sorted_entries: may raise IndexError, ValueError; not realtime: line 134 allocates a list
-_merge_before: may raise IndexError; realtime
-_merge_siftdown: may raise IndexError; realtime
-_merge_siftup: may raise IndexError; realtime
-lambda (line 134): may raise IndexError; realtime
-lambda (line 139): may raise IndexError; realtime
+nsmallest: may raise ValueError, OverflowError, IndexError; may allocate: line 76 allocates a list
+nlargest: may raise ValueError, OverflowError, IndexError; may allocate: line 105 allocates a list
+_sorted_entries: may raise IndexError, ValueError; may allocate: line 134 allocates a list
+_merge_before: may raise IndexError; noalloc
+_merge_siftdown: may raise IndexError; noalloc
+_merge_siftup: may raise IndexError; noalloc
+lambda (line 134): may raise IndexError; noalloc
+lambda (line 139): may raise IndexError; noalloc
 [sort_listsort.py]
-Lcg.__init__: realtime
-Lcg.next: realtime
-signature: may raise ValueError, OverflowError; realtime
-index_signature: realtime
-make: may raise ValueError; not realtime: line 43 allocates a list
-small_cases: may raise ValueError, IndexError; not realtime: line 68 allocates a list
-big_cases: may raise ValueError, OverflowError, IndexError; not realtime: line 104 allocates a list
-heapq_cases: may raise ValueError, OverflowError, IndexError, ZeroDivisionError; not realtime: line 126 allocates a list
-main: may raise ValueError, OverflowError, IndexError, ZeroDivisionError; not realtime: line 148 calls small_cases, which allocates a list (line 68)
-lambda (line 85): may raise IndexError, ValueError; realtime
-lambda (line 86): may raise IndexError, ValueError; realtime
-lambda (line 88): may raise IndexError; realtime
-lambda (line 92): realtime
-lambda (line 92): realtime
-lambda (line 94): realtime
-lambda (line 99): realtime
-lambda (line 99): realtime
-lambda (line 113): may raise IndexError; realtime
-lambda (line 116): may raise IndexError; realtime
+Lcg.__init__: noraise; noalloc
+Lcg.next: noraise; noalloc
+signature: may raise ValueError, OverflowError; noalloc
+index_signature: noraise; noalloc
+make: may raise ValueError; may allocate: line 43 allocates a list
+small_cases: may raise ValueError, IndexError; may allocate: line 68 allocates a list
+big_cases: may raise ValueError, OverflowError, IndexError; may allocate: line 104 allocates a list
+heapq_cases: may raise ValueError, OverflowError, IndexError, ZeroDivisionError; may allocate: line 126 allocates a list
+main: may raise ValueError, OverflowError, IndexError, ZeroDivisionError; may allocate: line 148 calls small_cases, which allocates a list (line 68)
+lambda (line 85): may raise IndexError, ValueError; noalloc
+lambda (line 86): may raise IndexError, ValueError; noalloc
+lambda (line 88): may raise IndexError; noalloc
+lambda (line 92): noraise; noalloc
+lambda (line 92): noraise; noalloc
+lambda (line 94): noraise; noalloc
+lambda (line 99): noraise; noalloc
+lambda (line 99): noraise; noalloc
+lambda (line 113): may raise IndexError; noalloc
+lambda (line 116): may raise IndexError; noalloc

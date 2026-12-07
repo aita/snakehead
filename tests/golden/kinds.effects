@@ -1,16 +1,16 @@
 [creatures.py]
-Animal.__init__: realtime
-Animal.sound: realtime
-Dog.__init__: realtime
-Dog.sound: realtime
-Puppy.__init__: realtime
-tricks_of: realtime
-kind: not realtime: line 54 allocates a str
+Animal.__init__: noraise; noalloc
+Animal.sound: noraise; noalloc
+Dog.__init__: noraise; noalloc
+Dog.sound: noraise; noalloc
+Puppy.__init__: noraise; noalloc
+tricks_of: noraise; noalloc
+kind: noraise; may allocate: line 54 allocates a str
 [kinds.py]
-Cat.__init__: realtime
-Cat.sound: realtime
-Lion.__init__: realtime
-describe: not realtime: line 30 allocates a str
-attributes: may raise TypeError, AttributeError; not realtime: line 50 allocates a str
-tags: may raise TypeError, AttributeError; not realtime: line 59 allocates a Tag object (it escapes: stored in a literal at line 59)
-main: may raise TypeError, AttributeError, IndexError; not realtime: line 72 allocates a Dog object (it escapes: stored in a literal at line 72)
+Cat.__init__: noraise; noalloc
+Cat.sound: noraise; noalloc
+Lion.__init__: noraise; noalloc
+describe: noraise; may allocate: line 30 allocates a str
+attributes: may raise TypeError, AttributeError; may allocate: line 50 allocates a str
+tags: may raise TypeError, AttributeError; may allocate: line 59 allocates a Tag object (it escapes: stored in a literal at line 59)
+main: may raise TypeError, AttributeError, IndexError; may allocate: line 72 allocates a Dog object (it escapes: stored in a literal at line 72)

@@ -1,1 +1,1 @@
-main: may raise IndexError, ValueError, TypeError, KeyError; not realtime: line 14 allocates a str
+main: may raise IndexError, MemoryError, ValueError, TypeError, KeyError; may allocate: line 14 allocates a str

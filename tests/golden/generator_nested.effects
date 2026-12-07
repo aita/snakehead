@@ -1,17 +1,17 @@
-scaled: may raise ZeroDivisionError, TypeError, ValueError; not realtime: line 11 makes a function value, which allocates
-first_two: may raise ZeroDivisionError, TypeError, ValueError; not realtime: line 21 makes a function value, which allocates
-make_counter: not realtime: line 37 makes a function value, which allocates
-outer: may raise ZeroDivisionError, TypeError, ValueError; not realtime: line 47 makes a function value, which allocates
-averages: may raise ZeroDivisionError, TypeError, StopIteration, ValueError; not realtime: line 61 makes a function value, which allocates
-main: may raise ZeroDivisionError, TypeError, ValueError, StopIteration; not realtime: line 76 allocates a list
-each_gen: not realtime: line 11 is a generator, whose call allocates its frame
-walk_gen: not realtime: line 21 is a generator, whose call allocates its frame
-count_gen: not realtime: line 37 is a generator, whose call allocates its frame
-inner_gen: not realtime: line 48 is a generator, whose call allocates its frame
-avg_gen: may raise ZeroDivisionError, TypeError; not realtime: line 61 is a generator, whose call allocates its frame
-each (line 11): not realtime: line 11 creates a generator, which allocates its frame
-walk (line 21): not realtime: line 21 creates a generator, which allocates its frame
-count (line 37): not realtime: line 37 creates a generator, which allocates its frame
-inner (line 48): not realtime: line 48 creates a generator, which allocates its frame
-middle (line 47): may raise ZeroDivisionError, TypeError, ValueError; not realtime: line 48 makes a function value, which allocates
-avg (line 61): not realtime: line 61 creates a generator, which allocates its frame
+scaled: may raise ZeroDivisionError, TypeError, ValueError; may allocate: line 11 makes a function value, which allocates
+first_two: may raise ZeroDivisionError, TypeError, ValueError; may allocate: line 21 makes a function value, which allocates
+make_counter: noraise; may allocate: line 37 makes a function value, which allocates
+outer: may raise ZeroDivisionError, TypeError, ValueError; may allocate: line 47 makes a function value, which allocates
+averages: may raise ZeroDivisionError, TypeError, StopIteration, ValueError; may allocate: line 61 makes a function value, which allocates
+main: may raise ZeroDivisionError, TypeError, ValueError, StopIteration; may allocate: line 76 allocates a list
+each_gen: noraise; may allocate: line 11 is a generator, whose call allocates its frame
+walk_gen: noraise; may allocate: line 21 is a generator, whose call allocates its frame
+count_gen: noraise; may allocate: line 37 is a generator, whose call allocates its frame
+inner_gen: noraise; may allocate: line 48 is a generator, whose call allocates its frame
+avg_gen: may raise ZeroDivisionError, TypeError; may allocate: line 61 is a generator, whose call allocates its frame
+each (line 11): noraise; may allocate: line 11 creates a generator, which allocates its frame
+walk (line 21): noraise; may allocate: line 21 creates a generator, which allocates its frame
+count (line 37): noraise; may allocate: line 37 creates a generator, which allocates its frame
+inner (line 48): noraise; may allocate: line 48 creates a generator, which allocates its frame
+middle (line 47): may raise ZeroDivisionError, TypeError, ValueError; may allocate: line 48 makes a function value, which allocates
+avg (line 61): noraise; may allocate: line 61 creates a generator, which allocates its frame

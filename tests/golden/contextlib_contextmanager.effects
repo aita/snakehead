@@ -1,54 +1,54 @@
 [../../stdlib/contextlib.py]
-_GeneratorContextManager.__init__: realtime
-_GeneratorContextManager.__enter__: may raise ValueError, KeyError, TypeError, IndexError, RuntimeError, BaseException; not realtime: line 50 resumes a generator, which may do anything
-_GeneratorContextManager.__exit__: may raise ValueError, RuntimeError, BaseException, KeyError, TypeError, IndexError; not realtime: line 57 calls _GeneratorContextManager._finish, which resumes a generator, which may do anything (line 94)
-_GeneratorContextManager._finish: may raise ValueError, KeyError, TypeError, IndexError, RuntimeError, BaseException; not realtime: line 94 resumes a generator, which may do anything
-_GeneratorContextManagerNone.__init__: realtime
-_GeneratorContextManagerNone.__enter__: may raise ValueError, KeyError, TypeError, IndexError, RuntimeError, BaseException; not realtime: line 112 resumes a generator, which may do anything
-_GeneratorContextManagerNone.__exit__: may raise ValueError, RuntimeError, BaseException, KeyError, TypeError, IndexError; not realtime: line 121 calls _GeneratorContextManagerNone._finish, which resumes a generator, which may do anything (line 158)
-_GeneratorContextManagerNone._finish: may raise ValueError, KeyError, TypeError, IndexError, RuntimeError, BaseException; not realtime: line 158 resumes a generator, which may do anything
+_GeneratorContextManager.__init__: noraise; noalloc
+_GeneratorContextManager.__enter__: may raise ValueError, KeyError, TypeError, IndexError, RuntimeError, BaseException; may allocate: line 50 resumes a generator, which may do anything
+_GeneratorContextManager.__exit__: may raise ValueError, RuntimeError, BaseException, KeyError, TypeError, IndexError; may allocate: line 57 calls _GeneratorContextManager._finish, which resumes a generator, which may do anything (line 94)
+_GeneratorContextManager._finish: may raise ValueError, KeyError, TypeError, IndexError, RuntimeError, BaseException; may allocate: line 94 resumes a generator, which may do anything
+_GeneratorContextManagerNone.__init__: noraise; noalloc
+_GeneratorContextManagerNone.__enter__: may raise ValueError, KeyError, TypeError, IndexError, RuntimeError, BaseException; may allocate: line 112 resumes a generator, which may do anything
+_GeneratorContextManagerNone.__exit__: may raise ValueError, RuntimeError, BaseException, KeyError, TypeError, IndexError; may allocate: line 121 calls _GeneratorContextManagerNone._finish, which resumes a generator, which may do anything (line 158)
+_GeneratorContextManagerNone._finish: may raise ValueError, KeyError, TypeError, IndexError, RuntimeError, BaseException; may allocate: line 158 resumes a generator, which may do anything
 [contextlib_contextmanager.py]
-_contextmanager_tag_2: not realtime: line 13 is a generator, whose call allocates its frame
-tag: not realtime: line 14 creates a generator, which allocates its frame
-_contextmanager_swallow: not realtime: line 23 is a generator, whose call allocates its frame
-swallow: not realtime: line 24 creates a generator, which allocates its frame
-_contextmanager_reraise: may raise ValueError; not realtime: line 31 is a generator, whose call allocates its frame
-reraise: not realtime: line 32 creates a generator, which allocates its frame
-_contextmanager_replace: may raise KeyError; not realtime: line 40 is a generator, whose call allocates its frame
-replace: not realtime: line 41 creates a generator, which allocates its frame
-_contextmanager_other: may raise TypeError; not realtime: line 48 is a generator, whose call allocates its frame
-other: not realtime: line 49 creates a generator, which allocates its frame
-_contextmanager_maybe: not realtime: line 56 is a generator, whose call allocates its frame
-maybe: not realtime: line 57 creates a generator, which allocates its frame
-_contextmanager_twice: not realtime: line 62 is a generator, whose call allocates its frame
-twice: not realtime: line 63 creates a generator, which allocates its frame
-_contextmanager_stubborn: not realtime: line 68 is a generator, whose call allocates its frame
-stubborn: not realtime: line 69 creates a generator, which allocates its frame
-_contextmanager_counted: not realtime: line 77 is a generator, whose call allocates its frame
-counted: not realtime: line 78 creates a generator, which allocates its frame
-_contextmanager_first: may raise IndexError; not realtime: line 83 is a generator, whose call allocates its frame
-first: not realtime: line 84 allocates a _GeneratorContextManager object (its field gen is a Generator[T, None, None])
-_contextmanager_dotted: not realtime: line 88 is a generator, whose call allocates its frame
-dotted: not realtime: line 89 creates a generator, which allocates its frame
-_contextmanager_late_error: may raise IndexError; not realtime: line 93 is a generator, whose call allocates its frame
-late_error: not realtime: line 94 creates a generator, which allocates its frame
-_contextmanager_short: not realtime: line 99 is a generator, whose call allocates its frame
-short: not realtime: line 100 creates a generator, which allocates its frame
-_contextmanager_tag: realtime
-nested: may raise ValueError, KeyError, TypeError, IndexError, RuntimeError, BaseException; not realtime: line 109 makes a function value, which allocates
-Account.__init__: realtime
-Account._contextmanager_transaction: not realtime: line 136 creates a generator, which allocates its frame
-Account.transaction: not realtime: line 137 calls Account._contextmanager_transaction, which creates a generator, which allocates its frame (line 136)
-inside: may raise ValueError, KeyError, TypeError, IndexError, RuntimeError, BaseException; not realtime: line 149 is a generator, whose call allocates its frame
-returns: may raise ValueError, KeyError, TypeError, IndexError, RuntimeError, BaseException; not realtime: line 156 calls tag, which creates a generator, which allocates its frame (line 14)
-show: not realtime: line 162 allocates a str
-main: may raise ValueError, KeyError, TypeError, IndexError, RuntimeError, BaseException; not realtime: line 166 calls tag, which creates a generator, which allocates its frame (line 14)
-Account__contextmanager_transaction: not realtime: line 136 is a generator, whose call allocates its frame
-_contextmanager_plain_gen: not realtime: line 109 is a generator, whose call allocates its frame
-_contextmanager_captured_gen: not realtime: line 117 is a generator, whose call allocates its frame
-$init: may raise ValueError, KeyError, TypeError, IndexError, RuntimeError, BaseException; not realtime: line 253 calls main, which calls tag, which creates a generator, which allocates its frame (line 14)
-$start: may raise ValueError, KeyError, TypeError, IndexError, RuntimeError, BaseException; not realtime: line 1 calls $init, which calls main, which calls tag, which creates a generator, which allocates its frame (line 14)
-_contextmanager_plain (line 109): not realtime: line 109 creates a generator, which allocates its frame
-plain (line 110): not realtime: line 110 calls a function value, which may do anything
-_contextmanager_captured (line 117): not realtime: line 117 creates a generator, which allocates its frame
-captured (line 118): not realtime: line 118 calls a function value, which may do anything
+_contextmanager_tag_2: noraise; may allocate: line 13 is a generator, whose call allocates its frame
+tag: noraise; may allocate: line 14 creates a generator, which allocates its frame
+_contextmanager_swallow: noraise; may allocate: line 23 is a generator, whose call allocates its frame
+swallow: noraise; may allocate: line 24 creates a generator, which allocates its frame
+_contextmanager_reraise: may raise ValueError; may allocate: line 31 is a generator, whose call allocates its frame
+reraise: noraise; may allocate: line 32 creates a generator, which allocates its frame
+_contextmanager_replace: may raise KeyError; may allocate: line 40 is a generator, whose call allocates its frame
+replace: noraise; may allocate: line 41 creates a generator, which allocates its frame
+_contextmanager_other: may raise TypeError; may allocate: line 48 is a generator, whose call allocates its frame
+other: noraise; may allocate: line 49 creates a generator, which allocates its frame
+_contextmanager_maybe: noraise; may allocate: line 56 is a generator, whose call allocates its frame
+maybe: noraise; may allocate: line 57 creates a generator, which allocates its frame
+_contextmanager_twice: noraise; may allocate: line 62 is a generator, whose call allocates its frame
+twice: noraise; may allocate: line 63 creates a generator, which allocates its frame
+_contextmanager_stubborn: noraise; may allocate: line 68 is a generator, whose call allocates its frame
+stubborn: noraise; may allocate: line 69 creates a generator, which allocates its frame
+_contextmanager_counted: noraise; may allocate: line 77 is a generator, whose call allocates its frame
+counted: noraise; may allocate: line 78 creates a generator, which allocates its frame
+_contextmanager_first: may raise IndexError; may allocate: line 83 is a generator, whose call allocates its frame
+first: noraise; may allocate: line 84 allocates a _GeneratorContextManager object (its field gen is a Generator[T, None, None])
+_contextmanager_dotted: noraise; may allocate: line 88 is a generator, whose call allocates its frame
+dotted: noraise; may allocate: line 89 creates a generator, which allocates its frame
+_contextmanager_late_error: may raise IndexError; may allocate: line 93 is a generator, whose call allocates its frame
+late_error: noraise; may allocate: line 94 creates a generator, which allocates its frame
+_contextmanager_short: noraise; may allocate: line 99 is a generator, whose call allocates its frame
+short: noraise; may allocate: line 100 creates a generator, which allocates its frame
+_contextmanager_tag: noraise; noalloc
+nested: may raise ValueError, KeyError, TypeError, IndexError, RuntimeError, BaseException; may allocate: line 109 makes a function value, which allocates
+Account.__init__: noraise; noalloc
+Account._contextmanager_transaction: noraise; may allocate: line 136 creates a generator, which allocates its frame
+Account.transaction: noraise; may allocate: line 137 calls Account._contextmanager_transaction, which creates a generator, which allocates its frame (line 136)
+inside: may raise ValueError, KeyError, TypeError, IndexError, RuntimeError, BaseException; may allocate: line 149 is a generator, whose call allocates its frame
+returns: may raise ValueError, KeyError, TypeError, IndexError, RuntimeError, BaseException; may allocate: line 156 calls tag, which creates a generator, which allocates its frame (line 14)
+show: noraise; may allocate: line 162 allocates a str
+main: may raise ValueError, KeyError, TypeError, IndexError, RuntimeError, BaseException; may allocate: line 166 calls tag, which creates a generator, which allocates its frame (line 14)
+Account__contextmanager_transaction: noraise; may allocate: line 136 is a generator, whose call allocates its frame
+_contextmanager_plain_gen: noraise; may allocate: line 109 is a generator, whose call allocates its frame
+_contextmanager_captured_gen: noraise; may allocate: line 117 is a generator, whose call allocates its frame
+$init: may raise ValueError, KeyError, TypeError, IndexError, RuntimeError, BaseException; may allocate: line 253 calls main, which calls tag, which creates a generator, which allocates its frame (line 14)
+$start: may raise ValueError, KeyError, TypeError, IndexError, RuntimeError, BaseException; may allocate: line 1 calls $init, which calls main, which calls tag, which creates a generator, which allocates its frame (line 14)
+_contextmanager_plain (line 109): noraise; may allocate: line 109 creates a generator, which allocates its frame
+plain (line 110): noraise; may allocate: line 110 calls a function value, which may do anything
+_contextmanager_captured (line 117): noraise; may allocate: line 117 creates a generator, which allocates its frame
+captured (line 118): noraise; may allocate: line 118 calls a function value, which may do anything

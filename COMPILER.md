@@ -398,7 +398,7 @@ constants, Enums, exceptions, generators and generic functions, as in one module
   reaches is checked and compiled, as for one module. Another module's main guard does not run.
   The modules are checked with the imported ones first, so a module sees the signatures of the
   ones it imports.
-- **Effects over the whole program.** The raises, faults, realtime and escape summaries are
+- **Effects over the whole program.** The raises, faults, allocation and escape summaries are
   computed for all modules at once (`Passes.analyse`, in its stated order), since a subclass in
   an importing module can override a method of the imported one (the method becomes virtual
   in its own module, and a call of it may raise or fault as the override does). `snakehead check
@@ -716,9 +716,9 @@ module animals (animals.py)
 imports
 class Animal: heap
   field name: str
-  def __init__(name: str) -> None: realtime; escapes name
-  def speak() -> str: virtual; not realtime; overridden in farm.Dog
-def count_legs(xs: list[Animal]) -> int: realtime
+  def __init__(name: str) -> None: noalloc; escapes name
+  def speak() -> str: virtual; may allocate; overridden in farm.Dog
+def count_legs(xs: list[Animal]) -> int: noalloc
 cpp-interface 44234468420188e9d9ad0631289eec43
 ```
 
@@ -1018,7 +1018,7 @@ implemented and tested.
   (A host method never re-enters script code, B19: what an engine call causes a script to be
   told, such as the engine's `on_killed` after `kill()`, the engine queues and delivers from its
   frame loop, at script depth 0.)
-  Realtime reports a call of an `@allocates` method, or of a non-virtual one returning `str`.
+  `@noalloc` reports a call of an `@allocates` method, or of a non-virtual one returning `str`.
   `tests/hosts/tables` has a method reporting a ValueError, the host's own virtual `audit`
   reporting one, a script override of it called through the host type, str both ways, and a
   method changing a script dict in place; `tests/expect/allocating_method` a method that
@@ -1606,27 +1606,30 @@ ask of the compiler and the runtime, for the design:
 ## Objects in their function's frame (escape analysis)
 
 The rules are SPEC.md 5.1. The pass is `lib/semantic/escape.ml`; it runs after the effects pass
-and before the realtime classification, which uses its result. Generated code declares the
+and before the @noalloc classification, which uses its result. Generated code declares the
 storage first in the body, `snakehead::stack<Hit> hit_obj;`, and builds it in place,
 `Hit* h = hit_obj.make(...)` where it would write `snakehead::make<Hit>(...)`; locals stay pointers.
 A local that escapes takes every value assigned to it along.
 
-- `snakehead check --escapes FILE` prints every site with its placement and the reason; a realtime
+- `snakehead check --escapes FILE` prints every site with its placement and the reason; a `@noalloc`
   rejection names the escaping use ("allocates a Vec object (it escapes: returned at line 14)").
 - `SNAKEHEAD_CLANG_FLAGS="-fsanitize=address"` builds with AddressSanitizer; every case and corpus
   program runs clean with `detect_stack_use_after_return=1` (Linux clang).
 
-## Effects and `@realtime`
+## Effects and the claims `@noalloc` and `@noraise`
 
-`snakehead check --effects FILE` prints, for each function and method, the exception classes it may
-raise (the errors of its operations among them, since C1), and whether it is realtime. The golden tests keep this report for
-every case (`tests/golden/*.effects`).
+`snakehead check --effects FILE` prints, for each function and method, what the two claims of
+SPEC.md 4.5 would find: `noraise`, or the exception classes it may raise (the errors of its
+operations among them, since C1; `RecursionError` left out), and `noalloc`, or
+`may allocate:` with the first site that does (`f: may raise KeyError; noalloc`). The golden
+tests keep this report for every case (`tests/golden/*.effects`).
 
-Realtime code does not allocate, so it never triggers collector work (SPEC.md 5), and calls no
-host function marked `@reenters`. What a path that raises allocates does not count, as SPEC.md
-4.5 decides for `@noalloc`: neither an operation that can raise nor a `raise` (its exception and
-arguments) breaks the claim (since C1; before it, a `raise` of a user exception did). These
-count as allocating:
+`@noalloc` code (C5; it replaced `@realtime`, which meant the same since C1) does not
+allocate, so it never triggers collector work (SPEC.md 5), and calls no host function marked
+`@reenters` (the script code it runs may allocate). What a path that raises allocates does not
+count: neither an operation that can raise nor a `raise` (its exception and arguments) breaks
+the claim. An `int` operation not proven to fit does not break it yet: that part comes with the
+integers' integration (C9). These count as allocating:
 
 - list, dict and set literals and comprehensions; f-strings, `%` formatting and
   `str.format()`; `str()`, `repr()`, `chr()`; str concatenation, repetition, indexing and
@@ -1646,10 +1649,38 @@ and the others of a generator expression build its list first. `min`, `max` and 
 own C++. A host function marked `@allocates` in its stub does count (it allocates on the script
 heap), and so does one returning a `str`, which is copied into a new `snakehead::str`.
 
-`from snakehead import realtime` and `@realtime` on a function or method claim it. The build fails
-at the first site that breaks the claim, naming the call path down to the cause. Overrides of a
-claimed method must be realtime too, because a call can dispatch to them. A generator cannot be
-claimed.
+`from snakehead import noalloc, noraise` and `@noalloc` / `@noraise` on a function or method
+claim it (either, or both, in any order). The build fails at the first site that breaks a claim,
+naming the call path down to the cause (`total is claimed @noraise (line 9), but this calls
+lookup, which may raise KeyError (line 6)`). Every override of a claimed method, and theirs, must
+keep the claim, because a call can dispatch to them. A generator cannot be claimed `@noalloc`; a
+`@noraise` generator claims it of its body.
+
+`@noraise` reads the raise sets (`Effects.raises_and_fails`): no class but `RecursionError` may
+leave the function. `RecursionError` is not covered (decision 4, option (a), the
+recommended reading, pending the owner): every call of the program's code can raise it (C1 part
+4), as the interrupt checks are not covered either. The site search (`Effects.block_raise_site`)
+walks the body in source order with the classes still uncaught: a `try` takes out of its body's
+search the classes its handlers catch; a call names its callee and searches the callee's body for
+the classes the call lets through. An `int` overflow is not an exception until C9 and is not
+covered. What the raise sets prove cannot raise, and so what `@noraise` accepts without a `try`:
+
+- arithmetic: `+ - *` of ints and floats, comparisons, `/ // %` by a non-zero constant, a shift by
+  a non-negative constant, a constant expression (folded), `(x << n) & mask` with a constant
+  non-negative `n`;
+- field reads the definite-assignment pass proves set; a local narrowed by a test (`n =
+  p.name; if n is not None: len(n)`);
+- calls of functions and methods whose raise sets are empty (but for `RecursionError`), and of
+  the built-ins whose facts say they cannot fail (`len`, `abs` and `max` of floats, ...);
+- a loop over a list; `in` on a dict or set keyed by a type that cannot be a float (a nan key is
+  a `ValueError`).
+
+Not proven, so under `@noraise` they need a `try`: any index (`xs[i]` is an `IndexError` even
+under `for i in range(len(xs))`: the bounds proof of `--checks` lives in the lowering, which runs
+after the claims), a dict lookup after `k in d`, a field narrowed by a test (read through a check,
+`TypeError`, SPEC.md 4.3 row 10: read it into a local), a division by a variable, any call of a host function or method
+(the host may report an error), resuming a generator, and a call of a function value whose type's
+values may raise.
 
 A loop over a dict may fault when its body writes a dict or calls user code: a dict that gains
 or loses a key during the loop faults, as CPython raises RuntimeError.
@@ -1830,8 +1861,8 @@ results, locals, fields and list elements may hold one, and calling it calls the
   type) has the user exceptions those values may raise, a fixed point with the other effects,
   and a call of a value of type `t` may raise what any value of `t` may (the type is all the
   call knows); a type parameter matches any type. The call is checked after, as any raising call.
-  Faulting is allowed. Making a function value counts as allocating for `@realtime`, and calling
-  one is not realtime, since it may do anything.
+  Faulting is allowed. Making a function value counts as allocating for `@noalloc`, and calling
+  one breaks `@noalloc`, since it may do anything.
 
 A closure becomes a C++ struct of the captured values whose `operator()` is the body, emitted
 before the function it is in. A `Callable` is a `snakehead::fn`: one pointer to a heap object
@@ -2051,7 +2082,7 @@ a union of `Any` with other types is rejected.
   erased `P_of<T>` wrapper, whose descriptor is not the object's class) and a TypedDict (a dict
   in CPython, where `isinstance(x, dict)` holds, but an object of its own type here). A list or dict
   literal where an `Any` is expected is a `list[Any]` or `dict[str, Any]`. Boxing allocates
-  nothing: the box is a value, so realtime code may box, and an object in its function's frame
+  nothing: the box is a value, so `@noalloc` code may box, and an object in its function's frame
   stays there unless the box escapes (the escape analysis follows the object through it).
 - **Narrowing.** `isinstance(x, T)` of an `Any` tests the tag (`snakehead::any_is_int` ...: of a
   built-in type, the tag's `kind`, so `isinstance(x, list)` holds for a box of any list, as in
@@ -2248,7 +2279,7 @@ Two C++ shapes, by where the value is:
   }`), its attribute references bound to the object's own fields in its constructor, so a
   read or an assignment through the Protocol reads or writes the object's field. Converting
   to the Protocol is `snakehead::make<Shape_of<Square*>>(sq)` (`Types.erase`), an ordinary
-  constructor call to the analyses: an allocation (the effects report and `@realtime` see
+  constructor call to the analyses: an allocation (the effects report and `@noalloc` see
   it), and an allocation site the escape analysis may put in the frame when the wrapper does
   not leave its function (the object it holds is taken as escaping, conservatively). Cost:
   one small heap object per conversion (8 bytes of vtable, 8 per attribute, 8 for the object)
@@ -2258,8 +2289,8 @@ A template's parameter stored as the Protocol is wrapped too (`Shape_of<Shape_s>
 value passed to a template instantiates it with `Shape*`. A Protocol whose members another
 has conforms to it (an erased value converts by wrapping again). Every class a conformance
 check accepts becomes an implementation of the Protocol's methods (`moverrides`), so a call
-through the Protocol may raise what any of them raises, may fault where one may, is not
-realtime where one is not, and its arguments escape where one keeps them; an implementation
+through the Protocol may raise what any of them raises, may fault where one may, may
+allocate where one may, and its arguments escape where one keeps them; an implementation
 may raise what the Protocol method does not declare (a Protocol declares nothing).
 
 Not yet: generic Protocols (`class SupportsLess[T](Protocol)`), Protocol dunder methods,
@@ -3420,7 +3451,7 @@ look names up and read and write fields without faulting; the force-inlined wrap
 names the Python line of the reflective call (`# expect-line:` in `tests/expect/reflect`).
 
 **Effects and escape** (4.5). Every reflective call is a `Reflect` builtin: it counts as
-allocating, so `@realtime` code that reaches one fails the build naming it; it may fault and
+allocating, so `@noalloc` code that reaches one fails the build naming it; it may fault and
 raises nothing; every object it takes escapes, the receiver too (B2: steps 2 and 3 run code on
 it), and so does a value `setattr` stores (`tests/escapes/reflect.py`, run under
 AddressSanitizer). A reflective write ends the narrowing of fields as a call does: a narrowed
@@ -3933,8 +3964,8 @@ parameters), checks that formatting the output again changes nothing, and checks
 | Path | What |
 |---|---|
 | `lib/syntax/` | hand-written lexer (indentation, f-strings), Menhir grammar, syntax tree, normalised dump; `ast_walk.ml`: the children of every node and the walkers on them (names a body assigns, what a definition refers to, the main guard, `__all__`, docstrings) |
-| `lib/semantic/` | the loader (`front.ml`: modules, imports, reachability), the checker, definite assignment, effects (raises, faults, realtime), escapes, side-effect levels (`levels.ml`), `snakehead.build` (`project.ml`) |
-| `lib/semantic/passes.ml` | the passes after the checker, over the whole program in a stated order (`Passes.analyse`): definite assignment, the fields that may be read before they are set (`unset.ml`), raises and faults, escapes, realtime and the effect rules, side-effect levels, then the restrictions that depend on how the lowering writes C++ |
+| `lib/semantic/` | the loader (`front.ml`: modules, imports, reachability), the checker, definite assignment, effects (raises, faults, allocation), escapes, side-effect levels (`levels.ml`), `snakehead.build` (`project.ml`) |
+| `lib/semantic/passes.ml` | the passes after the checker, over the whole program in a stated order (`Passes.analyse`): definite assignment, the fields that may be read before they are set (`unset.ml`), raises and faults, escapes, the claims and the effect rules, side-effect levels, then the restrictions that depend on how the lowering writes C++ |
 | `lib/semantic/restrictions.ml` | everything not supported yet, decided on the checked HIR before the lowering (below), so the lowering never rejects what the checker accepted and `snakehead check` need not lower |
 | `lib/semantic/cpp_shape.ml` | how the lowering writes C++, where a restriction depends on it, decided on the HIR and read by both the restrictions and the lowering: stable expressions, whether an expression needs statements before it (`needs_pre`), where locals are declared, a generator's regions and the generator a call makes, the order of a module's definitions and their C++ names, another module's private names |
 | `lib/semantic/check.ml` | the checker's core: expressions, calls, statements, closures, comprehensions, and the module driver (`check_module`) |
@@ -3968,7 +3999,7 @@ parameters), checks that formatting the output again changes nothing, and checks
 | `runtime/` | the runtime: headers (`include/snakehead/`), sources (`src/`, with the generated Unicode tables), the C++ module (`modules/`) |
 | `tools/unicode_tables.py` | writes the Unicode tables of str's case and class methods from CPython 3.14 |
 | `tools/buildbench.py` | build speed: generates the chain and wide programs and their Rust twin, times clean builds and edits ("Build speed") |
-| `python/snakehead/` | the support package user code and stubs import: `cpp`, `reenters`, `virtual`, `realtime`, the fixed-width types, `wrap_*`, `Ordered` |
+| `python/snakehead/` | the support package user code and stubs import: `cpp`, `reenters`, `virtual`, `noalloc`, `noraise`, the fixed-width types, `wrap_*`, `Ordered` |
 | `stdlib/` | the standard modules Snakehead ships, in Snakehead (Standard modules) |
 | `tests/` | the HIR walkers' unit test (`tests/hir`), parser differential test, corpus and feature cases (`tests/cases`) against CPython, rejects, golden C++ of the cases, host API tests, mypy, the support package |
 

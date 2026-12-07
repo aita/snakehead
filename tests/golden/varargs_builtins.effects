@@ -1,4 +1,4 @@
-describe: may raise ValueError, StopIteration; not realtime: line 6 allocates a list
-main: may raise ValueError, StopIteration; not realtime: line 14 allocates the tuple of *args
-lambda (line 9): realtime
-lambda (line 9): realtime
+describe: may raise ValueError, StopIteration; may allocate: line 6 allocates a list
+main: may raise ValueError, StopIteration; may allocate: line 14 allocates the tuple of *args
+lambda (line 9): noraise; noalloc
+lambda (line 9): noraise; noalloc

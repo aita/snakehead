@@ -307,8 +307,11 @@ void main()
     SNK_CHECK(71);
     snakehead::str __str___2 = lab->str_();
     SNK_CHECK(71);
-    snakehead::print(describe_2, area_2, __str___1, __str___2, snakehead::str(repr_text(lab)),
-                     snakehead::format("[", lab->format_(""), "] ", snakehead::str(repr_text(lab))),
+    snakehead::str tmp_1 = snakehead::str(repr_text(lab));
+    snakehead::str __format___1 = lab->format_("");
+    SNK_CHECK(71);
+    snakehead::print(describe_2, area_2, __str___1, __str___2, tmp_1,
+                     snakehead::format("[", __format___1, "] ", snakehead::str(repr_text(lab))),
                      snakehead::list<Labelled*>{lab});
     auto [p, q] = std::pair<Point*, Point*>{snakehead::init(snakehead::make<Point>(), 1, 2),
                                             snakehead::init(snakehead::make<Point>(), 1, 2)};
@@ -320,20 +323,20 @@ void main()
                                      snakehead::init(snakehead::make<Point>(), 1, 2),
                                      snakehead::init(snakehead::make<Point>(), 3, 4), 1.0);
     // L76: print(seg == other, seg != Segment(p, p), seg, repr(seg), [seg])
-    bool tmp_1 = !seg->eq_(snakehead::init(segment_obj_1.make(), p, p, 1.0));
+    bool tmp_2 = !seg->eq_(snakehead::init(segment_obj_1.make(), p, p, 1.0));
     snakehead::str __str___3 = seg->str_();
     SNK_CHECK(76);
-    snakehead::print(seg->eq_(other), tmp_1, __str___3, snakehead::str(repr_text(seg)),
+    snakehead::print(seg->eq_(other), tmp_2, __str___3, snakehead::str(repr_text(seg)),
                      snakehead::list<Segment*>{seg});
     // L77: nan_seg = Segment(p, q, float("nan"))
-    double tmp_2 = snakehead::parse_float("nan");
-    SNK_CHECK(77);
-    Segment* nan_seg = snakehead::init(segment_obj_2.make(), p, q, tmp_2);
-    // L78: print(nan_seg == nan_seg, nan_seg == Segment(p, q, float("nan")))
     double tmp_3 = snakehead::parse_float("nan");
+    SNK_CHECK(77);
+    Segment* nan_seg = snakehead::init(segment_obj_2.make(), p, q, tmp_3);
+    // L78: print(nan_seg == nan_seg, nan_seg == Segment(p, q, float("nan")))
+    double tmp_4 = snakehead::parse_float("nan");
     SNK_CHECK(78);
     snakehead::print(nan_seg->eq_(nan_seg),
-                     nan_seg->eq_(snakehead::init(segment_obj_3.make(), p, q, tmp_3)));
+                     nan_seg->eq_(snakehead::init(segment_obj_3.make(), p, q, tmp_4)));
     std::tuple<snakehead::Int, snakehead::str, double> t = std::tuple<snakehead::Int, snakehead::str, double>{1,
                                                                                                               "a",
                                                                                                               2.5};

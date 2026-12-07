@@ -1,2 +1,2 @@
-fragile: may raise Oops; not realtime: line 12 is a generator, whose call allocates its frame
-main: may raise Oops; realtime
+fragile: may raise Oops; may allocate: line 12 is a generator, whose call allocates its frame
+main: may raise Oops; noalloc

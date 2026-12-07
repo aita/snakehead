@@ -1,7 +1,7 @@
-handler: may raise BaseException; not realtime: line 14 is a generator, whose call allocates its frame
-named: may raise Oops; not realtime: line 24 is a generator, whose call allocates its frame
-nested: not realtime: line 33 is a generator, whose call allocates its frame
-shows_through: not realtime: line 48 is a generator, whose call allocates its frame
-in_finally: may raise BaseException; not realtime: line 54 is a generator, whose call allocates its frame
-breaks: not realtime: line 68 is a generator, whose call allocates its frame
-main: may raise BaseException, Oops, StopIteration, ValueError; not realtime: line 82 creates a generator, which allocates its frame
+handler: may raise BaseException; may allocate: line 14 is a generator, whose call allocates its frame
+named: may raise Oops; may allocate: line 24 is a generator, whose call allocates its frame
+nested: noraise; may allocate: line 33 is a generator, whose call allocates its frame
+shows_through: noraise; may allocate: line 48 is a generator, whose call allocates its frame
+in_finally: may raise BaseException; may allocate: line 54 is a generator, whose call allocates its frame
+breaks: noraise; may allocate: line 68 is a generator, whose call allocates its frame
+main: may raise BaseException, Oops, StopIteration, ValueError; may allocate: line 82 creates a generator, which allocates its frame

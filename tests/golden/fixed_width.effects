@@ -1,8 +1,8 @@
-Unit.__init__: may raise OverflowError; realtime
-Unit.hit: realtime
-channel: realtime
-brighter: not realtime: line 46 allocates a Pixel object (it escapes: returned at line 46)
-total: realtime
-halve: may raise ZeroDivisionError; realtime
-big: realtime
-main: may raise OverflowError, IndexError, ZeroDivisionError; not realtime: line 68 calls brighter, which allocates a Pixel object (it escapes: returned at line 46) (line 46)
+Unit.__init__: may raise OverflowError; noalloc
+Unit.hit: noraise; noalloc
+channel: noraise; noalloc
+brighter: noraise; may allocate: line 46 allocates a Pixel object (it escapes: returned at line 46)
+total: noraise; noalloc
+halve: may raise ZeroDivisionError; noalloc
+big: noraise; noalloc
+main: may raise OverflowError, IndexError, ZeroDivisionError; may allocate: line 68 calls brighter, which allocates a Pixel object (it escapes: returned at line 46) (line 46)

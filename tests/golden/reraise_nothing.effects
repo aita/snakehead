@@ -1,4 +1,4 @@
-rethrow: may raise BaseException; realtime
-main: may raise BaseException; realtime
-$init: may raise BaseException; realtime
-$start: may raise BaseException; realtime
+rethrow: may raise BaseException; noalloc
+main: may raise BaseException; noalloc
+$init: may raise BaseException; noalloc
+$start: may raise BaseException; noalloc

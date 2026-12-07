@@ -1,13 +1,13 @@
-Shape.__init__: realtime
-Shape.area: realtime
-Rect.__init__: realtime
-Rect.area: realtime
-Gallery.__init__: not realtime: line 25 allocates a list
-Gallery.add: not realtime: line 28 appends to a list, which can allocate
-Gallery.total: realtime
-Gallery.names: not realtime: line 37 allocates a list
-Gallery.biggest: may raise IndexError; realtime
-Tally.__init__: realtime
-Tally.add: realtime
-Tally.over: realtime
-main: may raise IndexError; not realtime: line 59 allocates a Rect object (it escapes: passed to Gallery(), which keeps it at line 59)
+Shape.__init__: noraise; noalloc
+Shape.area: noraise; noalloc
+Rect.__init__: noraise; noalloc
+Rect.area: noraise; noalloc
+Gallery.__init__: noraise; may allocate: line 25 allocates a list
+Gallery.add: noraise; may allocate: line 28 appends to a list, which can allocate
+Gallery.total: noraise; noalloc
+Gallery.names: noraise; may allocate: line 37 allocates a list
+Gallery.biggest: may raise IndexError; noalloc
+Tally.__init__: noraise; noalloc
+Tally.add: noraise; noalloc
+Tally.over: noraise; noalloc
+main: may raise IndexError; may allocate: line 59 allocates a Rect object (it escapes: passed to Gallery(), which keeps it at line 59)

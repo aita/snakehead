@@ -1,3 +1,3 @@
-Tag.__init__: realtime
-Tag.__eq__: not realtime: line 14 allocates a str
-main: may raise ValueError; not realtime: line 19 allocates a list
+Tag.__init__: noraise; noalloc
+Tag.__eq__: noraise; may allocate: line 14 allocates a str
+main: may raise ValueError; may allocate: line 19 allocates a list

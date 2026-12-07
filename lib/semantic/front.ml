@@ -17,7 +17,7 @@
      compiled, as in a program of one module;
    - checks the modules with the imported ones first (a cycle's modules together, phase by
      phase: Check.check_cycle), then runs the effects (raises, fails,
-     realtime, escapes) over the whole program, since a subclass in an importing module can
+     allocation, escapes) over the whole program, since a subclass in an importing module can
      override a method of the imported one. *)
 
 module A = Syntax.Ast
@@ -1442,7 +1442,7 @@ let cycle_guards st (cycles : unit_ list list) (checked : (unit_ * module_) list
      one, nor by a function (`global`), nor as a submodule; and its cycle not dynamic. -- *)
   let plain_decorator (d : A.expr) =
     match d.desc with
-    | A.Name ("dataclass" | "staticmethod" | "classmethod" | "property" | "abstractmethod" | "final" | "override" | "overload") -> true
+    | A.Name ("dataclass" | "staticmethod" | "classmethod" | "property" | "abstractmethod" | "final" | "override" | "overload" | "noalloc" | "noraise") -> true
     | _ -> false in
   (* whether [u] binds `print` itself *)
   let print_bound = Hashtbl.create 8 in
@@ -2063,6 +2063,7 @@ let load_program ?(project : Project.t = Project.empty) source : program =
       Hashtbl.reset mod_private; Hashtbl.reset nt_order_used; Hashtbl.reset protocol_tvars; Hashtbl.reset pattern_fields; Hashtbl.reset Context.erased; Hashtbl.reset Context.mod_inits;
       Hashtbl.reset Context.overloads; Hashtbl.reset Stubs.cache; Hashtbl.reset Check.default_locals;
       Context.match_narrowing := []; Decl.dc_unsafe_hash := []; Decl.dc_kw_only := [];
+      Hashtbl.reset Decl.final_methods; Hashtbl.reset Decl.override_methods; Hashtbl.reset Decl.final_classes;
       all_classes := []; attr_checks := []; program_reflects := false; Hashtbl.reset exception_sites
     end;
     fresh := false in

@@ -1,6 +1,6 @@
-Scope.__init__: realtime
-Scope.__enter__: realtime
-Scope.__exit__: realtime
-leaf: not realtime: line 21 is a generator, whose call allocates its frame
-stack: may raise BaseException; not realtime: line 29 is a generator, whose call allocates its frame
-main: may raise BaseException, IndexError; not realtime: line 43 allocates a list
+Scope.__init__: noraise; noalloc
+Scope.__enter__: noraise; noalloc
+Scope.__exit__: noraise; noalloc
+leaf: noraise; may allocate: line 21 is a generator, whose call allocates its frame
+stack: may raise BaseException; may allocate: line 29 is a generator, whose call allocates its frame
+main: may raise BaseException, IndexError; may allocate: line 43 allocates a list

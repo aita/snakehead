@@ -1,26 +1,26 @@
 [../../../stdlib/math.py]
-sqrt: may raise ValueError, OverflowError; realtime
-$init: may raise ValueError; realtime
+sqrt: may raise ValueError, OverflowError; noalloc
+$init: may raise ValueError; noalloc
 [../shared/measures.py]
-area: realtime
-Box.volume: realtime
+area: noraise; noalloc
+Box.volume: noraise; noalloc
 [tools.py]
-double: realtime
-triple: realtime
-helper: realtime
-Counter.__init__: realtime
-Counter.bump: realtime
-lookup: may raise KeyError; not realtime: line 27 allocates a dict
+double: noraise; noalloc
+triple: noraise; noalloc
+helper: noraise; noalloc
+Counter.__init__: noraise; noalloc
+Counter.bump: noraise; noalloc
+lookup: may raise KeyError; may allocate: line 27 allocates a dict
 [colors.py]
-mix: realtime
+mix: noraise; noalloc
 [shelf.py]
-count_items: realtime
-shadowed: not realtime: line 23 allocates a list
-lazy_area: realtime
-lazy_root: may raise ValueError, OverflowError; realtime
-lazy_module: realtime
-nested: not realtime: line 49 makes a function value, which allocates
-main: may raise ValueError, OverflowError, KeyError; not realtime: line 58 allocates a list
-$init: may raise ValueError; realtime
-$start: may raise ValueError, OverflowError, KeyError; not realtime: line 55 calls main, which allocates a list (line 58)
-inner (line 49): realtime
+count_items: noraise; noalloc
+shadowed: noraise; may allocate: line 23 allocates a list
+lazy_area: noraise; noalloc
+lazy_root: may raise ValueError, OverflowError; noalloc
+lazy_module: noraise; noalloc
+nested: noraise; may allocate: line 49 makes a function value, which allocates
+main: may raise ValueError, OverflowError, KeyError; may allocate: line 58 allocates a list
+$init: may raise ValueError; noalloc
+$start: may raise ValueError, OverflowError, KeyError; may allocate: line 55 calls main, which allocates a list (line 58)
+inner (line 49): noraise; noalloc

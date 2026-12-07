@@ -1,0 +1,71 @@
+snakehead-sourcemap 1
+file claims.cppm claims.py
+24 12 class Vec:
+39 23 class Body:
+65 44 class Rock(Body):
+file claims.impl.cpp claims.py
+23 16 def __add__(self, other: "Vec") -> "Vec":
+29 17 return Vec(self.x + other.x, self.y + other.y)
+33 19 def scaled(self, k: float) -> "Vec":
+38 20 return Vec(self.x * k, self.y * k)
+51 24 def __init__(self, pos: Vec, vel: Vec) -> None:
+56 25 self.pos = pos
+57 26 self.vel = vel
+58 27 self.steps = 0
+64 31 def step(self, dt: float) -> None:
+70 32 self.pos = self.pos + self.vel.scaled(dt)
+74 33 self.steps += 1
+78 36 def speed(self) -> float:
+83 37 return abs(self.vel.x) + abs(self.vel.y)
+87 39 def label(self) -> str:
+92 40 return "body"
+110 46 def label(self) -> str:
+115 47 return "rock"
+134 52 def clamp(v: float, lo: float, hi: float) -> float:
+139 53 if v < lo:
+140 54 return lo
+142 55 if v > hi:
+143 56 return hi
+145 57 return v
+150 61 def total(xs: list[int], n: int) -> int:
+155 62 s = 0
+156 63 for i in range(n):
+157 64 s += xs[i]
+159 65 return s
+165 70 def fib(n: int) -> int:
+170 71 if n < 2:
+171 72 return n
+174 73 return fib(n - 1) + fib(n - 2)
+183 77 def count_in(d: dict[str, int], keys: list[str]) -> int:
+189 78 found = 0
+190 79 for k in keys:
+191 80 if k in d:
+192 81 found += d[k]
+195 82 return found
+200 87 def count_safe(d: dict[str, int], keys: list[str]) -> int:
+206 88 found = 0
+207 89 for k in keys:
+208 90 try:
+210 91 found += d[k]
+214 90 try:
+216 94 return found
+221 98 def at(xs: list[int], i: int) -> int:
+227 99 try:
+231 100 return total(xs, i)
+236 102 return -1
+238 99 try:
+243 105 def main() -> None:
+250 106 b = Body(Vec(0.0, 0.0), Vec(1.5, -0.5))
+252 107 for _ in range(4):
+253 108 b.step(0.25)
+256 109 print(b.pos.x, b.pos.y, b.steps)
+258 110 print(clamp(3.5, 0.0, 1.0), clamp(-2.0, 0.0, 1.0), clamp(0.25, 0.0, 1.0))
+266 111 print(fib(20))
+270 112 print(count_in({"a": 1, "b": 2}, ["a", "c", "b", "b"]))
+276 113 print(count_safe({"a": 1, "b": 2}, ["a", "c", "b", "b"]))
+282 114 print(at([1, 2], 3), at([1, 2], 2))
+287 115 r = Rock(Vec(1.0, 1.0), Vec(-2.0, 0.5))
+290 116 print(r.label(), r.speed(), b.label())
+297 117 xs = [1, 2, 3]
+299 118 print(total(xs, 3))
+303 119 print(total(xs, 4))

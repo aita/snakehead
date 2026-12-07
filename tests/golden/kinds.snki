@@ -3,16 +3,16 @@ module kinds (kinds.py)
 imports creatures
 class Cat(creatures.Animal): heap
   field lives: int
-  def __init__(name: str, lives: int) -> None: may raise RecursionError; realtime; escapes name, lives
-  def sound() -> str: may raise RecursionError; realtime
+  def __init__(name: str, lives: int) -> None: may raise RecursionError; noalloc; escapes name, lives
+  def sound() -> str: may raise RecursionError; noalloc
 class Lion(Cat): heap
   field mane: bool
-  def __init__(name: str) -> None: may raise RecursionError; realtime; escapes name
-def describe(a: Animal) -> str: may raise RecursionError; not realtime
-def attributes(a: Animal) -> None: may raise TypeError, AttributeError, RecursionError; not realtime
+  def __init__(name: str) -> None: may raise RecursionError; noalloc; escapes name
+def describe(a: Animal) -> str: may raise RecursionError; may allocate
+def attributes(a: Animal) -> None: may raise TypeError, AttributeError, RecursionError; may allocate
 class Medal(creatures.Badge): heap dataclass
   field metal: str
   dataclass eq repr; init(label: str, level: int = 1, metal: str = "gold")
-def tags() -> None: may raise TypeError, AttributeError, RecursionError; not realtime
-def main() -> None: may raise RecursionError, TypeError, AttributeError, IndexError; not realtime
+def tags() -> None: may raise TypeError, AttributeError, RecursionError; may allocate
+def main() -> None: may raise RecursionError, TypeError, AttributeError, IndexError; may allocate
 cpp-interface 8b32f768df4b71165e70b5e8404125da

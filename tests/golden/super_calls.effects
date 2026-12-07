@@ -1,16 +1,16 @@
-Entity.__init__: not realtime: line 11 allocates a list
-Entity.update: not realtime: line 14 allocates a str
-Entity.describe: not realtime: line 18 allocates a str
-Entity.tick: not realtime: line 22 calls Entity.update, which allocates a str (line 14)
-Entity.__str__: not realtime: line 25 allocates a str
-Entity.parts: not realtime: line 27 creates a generator, which allocates its frame
-Mover.__init__: not realtime: line 33 calls Entity.__init__, which allocates a list (line 11)
-Mover.update: not realtime: line 37 calls Entity.update, which allocates a str (line 14)
-Mover.__str__: not realtime: line 42 calls Entity.__str__, which allocates a str (line 25)
-Mover.parts: not realtime: line 44 creates a generator, which allocates its frame
-Player.update: not realtime: line 51 calls Mover.update, which calls Entity.update, which allocates a str (line 14)
-Player.describe: not realtime: line 57 calls Entity.describe, which allocates a str (line 18)
-Player.lines: may raise ValueError; not realtime: line 62 allocates a list
-main: may raise ValueError; not realtime: line 68 allocates a Player object (it escapes: passed to Player.lines, which keeps it at line 68)
-Entity_parts: not realtime: line 27 is a generator, whose call allocates its frame
-Mover_parts: may raise ValueError; not realtime: line 44 is a generator, whose call allocates its frame
+Entity.__init__: noraise; may allocate: line 11 allocates a list
+Entity.update: noraise; may allocate: line 14 allocates a str
+Entity.describe: noraise; may allocate: line 18 allocates a str
+Entity.tick: noraise; may allocate: line 22 calls Entity.update, which allocates a str (line 14)
+Entity.__str__: noraise; may allocate: line 25 allocates a str
+Entity.parts: noraise; may allocate: line 27 creates a generator, which allocates its frame
+Mover.__init__: noraise; may allocate: line 33 calls Entity.__init__, which allocates a list (line 11)
+Mover.update: noraise; may allocate: line 37 calls Entity.update, which allocates a str (line 14)
+Mover.__str__: noraise; may allocate: line 42 calls Entity.__str__, which allocates a str (line 25)
+Mover.parts: noraise; may allocate: line 44 creates a generator, which allocates its frame
+Player.update: noraise; may allocate: line 51 calls Mover.update, which calls Entity.update, which allocates a str (line 14)
+Player.describe: noraise; may allocate: line 57 calls Entity.describe, which allocates a str (line 18)
+Player.lines: may raise ValueError; may allocate: line 62 allocates a list
+main: may raise ValueError; may allocate: line 68 allocates a Player object (it escapes: passed to Player.lines, which keeps it at line 68)
+Entity_parts: noraise; may allocate: line 27 is a generator, whose call allocates its frame
+Mover_parts: may raise ValueError; may allocate: line 44 is a generator, whose call allocates its frame

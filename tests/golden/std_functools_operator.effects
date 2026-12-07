@@ -1,38 +1,38 @@
 [../../stdlib/operator.py]
-lt: realtime
-le: realtime
-eq: realtime
-ne: realtime
-ge: realtime
-gt: realtime
-add: realtime
-sub: realtime
-mul: realtime
-truediv: may raise ZeroDivisionError; realtime
-floordiv: may raise ZeroDivisionError; realtime
-mod: may raise ZeroDivisionError; realtime
-neg: realtime
-and_: realtime
-or_: realtime
-xor: realtime
-invert: realtime
-lshift: may raise ValueError; realtime
-rshift: may raise ValueError; realtime
-index: realtime
-pos: realtime
-abs: realtime
-contains: realtime
-countOf: realtime
-indexOf: may raise ValueError; realtime
-getitem: may raise IndexError; realtime
+lt: noraise; noalloc
+le: noraise; noalloc
+eq: noraise; noalloc
+ne: noraise; noalloc
+ge: noraise; noalloc
+gt: noraise; noalloc
+add: noraise; noalloc
+sub: noraise; noalloc
+mul: noraise; noalloc
+truediv: may raise ZeroDivisionError; noalloc
+floordiv: may raise ZeroDivisionError; noalloc
+mod: may raise ZeroDivisionError; noalloc
+neg: noraise; noalloc
+and_: noraise; noalloc
+or_: noraise; noalloc
+xor: noraise; noalloc
+invert: noraise; noalloc
+lshift: may raise ValueError; noalloc
+rshift: may raise ValueError; noalloc
+index: noraise; noalloc
+pos: noraise; noalloc
+abs: noraise; noalloc
+contains: noraise; noalloc
+countOf: noraise; noalloc
+indexOf: may raise ValueError; noalloc
+getitem: may raise IndexError; noalloc
 [../../stdlib/string.py]
-capwords: may raise ValueError; not realtime: line 19 allocates a list
+capwords: may raise ValueError; may allocate: line 19 allocates a list
 [../../stdlib/functools.py]
-reduce: may raise ValueError, TypeError, IndexError; not realtime: line 26 calls _take, which allocates a list (line 39)
-_take: may raise ValueError, IndexError; not realtime: line 39 allocates a list
+reduce: may raise ValueError, TypeError, IndexError; may allocate: line 26 calls _take, which allocates a list (line 39)
+_take: may raise ValueError, IndexError; may allocate: line 39 allocates a list
 [../../stdlib/itertools.py]
-accumulate: may raise ValueError, IndexError; not realtime: line 82 is a generator, whose call allocates its frame
-_take: may raise ValueError, IndexError; not realtime: line 289 allocates a list
+accumulate: may raise ValueError, IndexError; may allocate: line 82 is a generator, whose call allocates its frame
+_take: may raise ValueError, IndexError; may allocate: line 289 allocates a list
 [std_functools_operator.py]
-main: may raise TypeError, IndexError, ValueError, ZeroDivisionError; not realtime: line 11 allocates a list
-lambda (line 12): realtime
+main: may raise TypeError, IndexError, ValueError, ZeroDivisionError; may allocate: line 11 allocates a list
+lambda (line 12): noraise; noalloc

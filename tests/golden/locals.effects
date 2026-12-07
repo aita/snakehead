@@ -1,8 +1,8 @@
-Node.__init__: realtime
-sign: realtime
-bounds: may raise IndexError; realtime
-last_even: realtime
-chain: not realtime: line 47 allocates a Node object (it escapes: returned at line 53)
-total: realtime
-first_value: realtime
-main: may raise IndexError; not realtime: line 72 allocates a list
+Node.__init__: noraise; noalloc
+sign: noraise; noalloc
+bounds: may raise IndexError; noalloc
+last_even: noraise; noalloc
+chain: noraise; may allocate: line 47 allocates a Node object (it escapes: returned at line 53)
+total: noraise; noalloc
+first_value: noraise; noalloc
+main: may raise IndexError; may allocate: line 72 allocates a list

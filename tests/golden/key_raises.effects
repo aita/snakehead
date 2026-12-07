@@ -1,12 +1,12 @@
-key: may raise ValueError; realtime
-deep: realtime
-deep_key: realtime
-sorts: may raise ValueError; not realtime: line 22 allocates a list
-note: realtime
-Quiet.__enter__: realtime
-Quiet.__exit__: realtime
-exits: realtime
-main: may raise ValueError; not realtime: line 70 calls sorts, which allocates a list (line 22)
-$init: may raise ValueError; not realtime: line 74 calls main, which calls sorts, which allocates a list (line 22)
-$start: may raise ValueError; not realtime: line 74 calls $init, which calls main, which calls sorts, which allocates a list (line 22)
-lambda (line 47): realtime
+key: may raise ValueError; noalloc
+deep: noraise; noalloc
+deep_key: noraise; noalloc
+sorts: may raise ValueError; may allocate: line 22 allocates a list
+note: noraise; noalloc
+Quiet.__enter__: noraise; noalloc
+Quiet.__exit__: noraise; noalloc
+exits: noraise; noalloc
+main: may raise ValueError; may allocate: line 70 calls sorts, which allocates a list (line 22)
+$init: may raise ValueError; may allocate: line 74 calls main, which calls sorts, which allocates a list (line 22)
+$start: may raise ValueError; may allocate: line 74 calls $init, which calls main, which calls sorts, which allocates a list (line 22)
+lambda (line 47): noraise; noalloc

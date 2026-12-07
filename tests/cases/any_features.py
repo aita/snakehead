@@ -1,11 +1,11 @@
 """Explicit Any beyond containers: dataclass fields, defaults, tuples, function values,
-closures, generators, generic functions, unions boxed, @realtime boxing, and a bool narrowed
+closures, generators, generic functions, unions boxed, @noalloc boxing, and a bool narrowed
 with isinstance(x, bool) before int."""
 from collections.abc import Callable, Iterator
 from dataclasses import dataclass
 from typing import Any
 
-from snakehead import realtime
+from snakehead import noalloc
 
 
 @dataclass
@@ -66,7 +66,7 @@ class Holder[T]:
         return self.v
 
 
-@realtime
+@noalloc
 def tag(n: int) -> Any:
     if n > 0:
         return n

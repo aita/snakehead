@@ -1,6 +1,6 @@
 snakehead-interface 1
 module flaky (flaky.py)
 imports state_
-def check() -> int: may raise state.Flaky, RecursionError; not realtime
-def $init() -> None: may raise RecursionError, state.Flaky; not realtime
+def check() -> int: may raise state.Flaky, RecursionError; may allocate
+def $init() -> None: may raise RecursionError, state.Flaky; may allocate
 cpp-interface f1f69b5a1deac15e682839f1b1cd7fd6

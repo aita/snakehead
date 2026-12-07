@@ -1,19 +1,19 @@
-Shape.area: realtime
-Shape.scale: realtime
-Square.__init__: realtime
-Square.area: realtime
-Square.scale: realtime
-Circle.area: realtime
-Circle.scale: realtime
-Ring.area: realtime
-Fragile.__init__: realtime
-Fragile.area: may raise TooBig; realtime
-Fragile.scale: realtime
-Scene.__init__: not realtime: line 70 allocates a list
-Scene.add: not realtime: line 73 appends to a list, which can allocate
-describe: may raise TooBig; not realtime: line 77 allocates a str
-label: not realtime: line 81 allocates a str
-grow: not realtime: line 86 allocates a str
-total: may raise TooBig; realtime
-safe_area: realtime
-main: may raise TooBig, IndexError; not realtime: line 105 allocates a Square object (it escapes: passed to Shape_of(), which keeps it at line 108)
+Shape.area: noraise; noalloc
+Shape.scale: noraise; noalloc
+Square.__init__: noraise; noalloc
+Square.area: noraise; noalloc
+Square.scale: noraise; noalloc
+Circle.area: noraise; noalloc
+Circle.scale: noraise; noalloc
+Ring.area: noraise; noalloc
+Fragile.__init__: noraise; noalloc
+Fragile.area: may raise TooBig; noalloc
+Fragile.scale: noraise; noalloc
+Scene.__init__: noraise; may allocate: line 70 allocates a list
+Scene.add: noraise; may allocate: line 73 appends to a list, which can allocate
+describe: may raise TooBig; may allocate: line 77 allocates a str
+label: noraise; may allocate: line 81 allocates a str
+grow: noraise; may allocate: line 86 allocates a str
+total: may raise TooBig; noalloc
+safe_area: noraise; noalloc
+main: may raise TooBig, IndexError; may allocate: line 105 allocates a Square object (it escapes: passed to Shape_of(), which keeps it at line 108)

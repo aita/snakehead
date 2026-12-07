@@ -1,8 +1,8 @@
-counted: not realtime: line 6 is a generator, whose call allocates its frame
-named: not realtime: line 12 is a generator, whose call allocates its frame
-plain: not realtime: line 17 is a generator, whose call allocates its frame
-show: may raise TypeError, AttributeError; not realtime: line 25 allocates a str
-drain: may raise ValueError, TypeError, AttributeError; not realtime: line 34 resumes a generator, which may do anything
-main: may raise TypeError, AttributeError, ValueError, StopIteration; not realtime: line 44 calls show, which allocates a str (line 25)
-$init: may raise TypeError, AttributeError, ValueError, StopIteration; not realtime: line 74 calls main, which calls show, which allocates a str (line 25)
-$start: may raise TypeError, AttributeError, ValueError, StopIteration; not realtime: line 74 calls $init, which calls main, which calls show, which allocates a str (line 25)
+counted: noraise; may allocate: line 6 is a generator, whose call allocates its frame
+named: noraise; may allocate: line 12 is a generator, whose call allocates its frame
+plain: noraise; may allocate: line 17 is a generator, whose call allocates its frame
+show: may raise TypeError, AttributeError; may allocate: line 25 allocates a str
+drain: may raise ValueError, TypeError, AttributeError; may allocate: line 34 resumes a generator, which may do anything
+main: may raise TypeError, AttributeError, ValueError, StopIteration; may allocate: line 44 calls show, which allocates a str (line 25)
+$init: may raise TypeError, AttributeError, ValueError, StopIteration; may allocate: line 74 calls main, which calls show, which allocates a str (line 25)
+$start: may raise TypeError, AttributeError, ValueError, StopIteration; may allocate: line 74 calls $init, which calls main, which calls show, which allocates a str (line 25)

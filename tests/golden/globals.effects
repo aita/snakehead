@@ -1,13 +1,13 @@
 [score.py]
-add: not realtime: line 13 appends to a list, which can allocate
-rename: realtime
-ticker: not realtime: line 21 is a generator, whose call allocates its frame
-counter: not realtime: line 29 makes a function value, which allocates
-Board.reset: not realtime: line 41 allocates a list
-$init: not realtime: line 5 allocates a list
-bump (line 29): realtime
+add: noraise; may allocate: line 13 appends to a list, which can allocate
+rename: noraise; noalloc
+ticker: noraise; may allocate: line 21 is a generator, whose call allocates its frame
+counter: noraise; may allocate: line 29 makes a function value, which allocates
+Board.reset: noraise; may allocate: line 41 allocates a list
+$init: noraise; may allocate: line 5 allocates a list
+bump (line 29): noraise; noalloc
 [globals.py]
-double: realtime
-main: not realtime: line 15 calls add, which appends to a list, which can allocate (line 13)
-$init: not realtime: line 3 calls $init, which allocates a list (line 5)
-$start: not realtime: line 14 calls $init, which calls $init, which allocates a list (line 5)
+double: noraise; noalloc
+main: noraise; may allocate: line 15 calls add, which appends to a list, which can allocate (line 13)
+$init: noraise; may allocate: line 3 calls $init, which allocates a list (line 5)
+$start: noraise; may allocate: line 14 calls $init, which calls $init, which allocates a list (line 5)

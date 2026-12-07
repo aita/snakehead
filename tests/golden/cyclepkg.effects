@@ -1,15 +1,15 @@
 [cyclepkg/__init__.py]
 [cyclepkg/units.py]
-Unit.__init__: realtime
-Unit.place: not realtime: line 11 calls World.add, which appends to a list, which can allocate (line 11)
-$init: realtime
+Unit.__init__: noraise; noalloc
+Unit.place: noraise; may allocate: line 11 calls World.add, which appends to a list, which can allocate (line 11)
+$init: noraise; noalloc
 [cyclepkg/world.py]
-World.__init__: not realtime: line 8 allocates a list
-World.add: not realtime: line 11 appends to a list, which can allocate
-World.spawn: not realtime: line 14 allocates a Unit object (it escapes: passed to Unit.place, which keeps it at line 15)
-World.names: not realtime: line 19 allocates a list
-$init: realtime
+World.__init__: noraise; may allocate: line 8 allocates a list
+World.add: noraise; may allocate: line 11 appends to a list, which can allocate
+World.spawn: noraise; may allocate: line 14 allocates a Unit object (it escapes: passed to Unit.place, which keeps it at line 15)
+World.names: noraise; may allocate: line 19 allocates a list
+$init: noraise; noalloc
 [cyclepkg/__main__.py]
-main: not realtime: line 6 calls World.__init__, which allocates a list (line 8)
-$init: realtime
-$start: not realtime: line 5 calls main, which calls World.__init__, which allocates a list (line 8)
+main: noraise; may allocate: line 6 calls World.__init__, which allocates a list (line 8)
+$init: noraise; noalloc
+$start: noraise; may allocate: line 5 calls main, which calls World.__init__, which allocates a list (line 8)

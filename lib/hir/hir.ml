@@ -206,8 +206,9 @@ and meth = {
   mutable mfails : bool;
   mutable mvirtual : bool;  (** virtual: a host class's, or overridden by a subclass *)
   mutable moverrides : meth list;  (** the methods of subclasses that override it *)
-  mrealtime : loc option;  (** claimed @realtime *)
-  mutable munsafe : unsafe option;  (** why it is not realtime *)
+  mnoalloc : loc option;  (** claimed @noalloc (SPEC.md 4.5) *)
+  mnoraise : loc option;  (** claimed @noraise (SPEC.md 4.5) *)
+  mutable munsafe : unsafe option;  (** why it may allocate (the @noalloc claim) *)
   mhost : extern option;
       (** a host class's method (from a stub): its C++ name (Class::name) and @allocates, called
           through snakehead::host_call, or host_method_virtual (specification 5.2 B17, B18) *)
@@ -255,8 +256,9 @@ and func = {
   mutable raises : cls list;
   mutable fails : bool;
   extern : extern option;  (** a host function *)
-  realtime : loc option;  (** claimed @realtime *)
-  mutable unsafe : unsafe option;  (** why it is not realtime *)
+  noalloc : loc option;  (** claimed @noalloc (SPEC.md 4.5) *)
+  noraise : loc option;  (** claimed @noraise (SPEC.md 4.5) *)
+  mutable unsafe : unsafe option;  (** why it may allocate (the @noalloc claim) *)
   mutable captures : var list;  (** a closure's outer locals, read only *)
   mutable captures_self : cls option;  (** a closure in a method that reads self *)
   fmod : string;  (** the C++ module defining it; empty for host functions *)
@@ -271,8 +273,8 @@ and func = {
 
 and extern = { cpp : string; reenters : bool; allocates : bool  (** @allocates: on the script heap *) }
 
-(* Why a function is not realtime: its first site [at] that breaks the rule, the
-   functions called from there down to the root site, and what the root does. *)
+(* Why a function breaks a claim (@noalloc, or @noraise, SPEC.md 4.5): its first site [at] that
+   breaks it, the functions called from there down to the root site, and what the root does. *)
 and unsafe = { at : loc; path : string list; root_at : loc; root : string }
 
 (* -- expressions ------------------------------------------------------------------ *)
@@ -442,7 +444,7 @@ and bkind =
 and builtin_info = {
   bcall : bcpp;  (** how C++ calls it *)
   bfails : bool;  (** its own operation can fail (Effects.builtin_raises: the classes) *)
-  balloc : string option;  (** what it allocates, as realtime reports it ("allocates a list") *)
+  balloc : string option;  (** what it allocates, as @noalloc reports it ("allocates a list") *)
   level : level;  (** its side effects, for the evaluation order *)
   writes_receiver : bool;  (** writes its first argument (a container) *)
   args_escape : args_escape;  (** what it does with its arguments (the escape analysis) *)

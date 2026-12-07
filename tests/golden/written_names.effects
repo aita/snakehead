@@ -1,2 +1,2 @@
-counter: not realtime: line 41 is a generator, whose call allocates its frame
-main: not realtime: line 58 allocates a list
+counter: noraise; may allocate: line 41 is a generator, whose call allocates its frame
+main: noraise; may allocate: line 58 allocates a list

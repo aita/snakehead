@@ -1,1 +1,1 @@
-main: may raise KeyError, ValueError; not realtime: line 72 allocates a set
+main: may raise KeyError, ValueError; may allocate: line 72 allocates a set

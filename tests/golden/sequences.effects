@@ -1,17 +1,17 @@
-score: realtime
-by_len: realtime
-main: may raise ValueError, IndexError, OverflowError, ZeroDivisionError; not realtime: line 26 allocates a list
-lambda (line 48): realtime
-lambda (line 50): may raise IndexError; not realtime: line 50 allocates a str
-lambda (line 52): realtime
-lambda (line 54): realtime
-lambda (line 55): realtime
-lambda (line 56): realtime
-lambda (line 57): realtime
-lambda (line 57): realtime
-lambda (line 60): realtime
-lambda (line 62): realtime
-lambda (line 62): realtime
-lambda (line 63): realtime
-lambda (line 63): realtime
-lambda (line 74): realtime
+score: noraise; noalloc
+by_len: noraise; noalloc
+main: may raise ValueError, IndexError, OverflowError, ZeroDivisionError; may allocate: line 26 allocates a list
+lambda (line 48): noraise; noalloc
+lambda (line 50): may raise IndexError; may allocate: line 50 allocates a str
+lambda (line 52): noraise; noalloc
+lambda (line 54): noraise; noalloc
+lambda (line 55): noraise; noalloc
+lambda (line 56): noraise; noalloc
+lambda (line 57): noraise; noalloc
+lambda (line 57): noraise; noalloc
+lambda (line 60): noraise; noalloc
+lambda (line 62): noraise; noalloc
+lambda (line 62): noraise; noalloc
+lambda (line 63): noraise; noalloc
+lambda (line 63): noraise; noalloc
+lambda (line 74): noraise; noalloc

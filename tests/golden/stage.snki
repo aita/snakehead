@@ -1,5 +1,5 @@
 snakehead-interface 1
 module stage (stage/__init__.py)
 imports 
-def $init() -> None: may raise RecursionError; not realtime
+def $init() -> None: may raise RecursionError; may allocate
 cpp-interface 79fdb1af1d1079764ed46bcadf1d9d49

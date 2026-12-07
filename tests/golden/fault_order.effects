@@ -1,2 +1,2 @@
-say: realtime
-main: may raise IndexError; not realtime: line 11 allocates a list
+say: noraise; noalloc
+main: may raise IndexError; may allocate: line 11 allocates a list

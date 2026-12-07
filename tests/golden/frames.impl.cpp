@@ -6,7 +6,7 @@
 //
 // Objects in their function's frame: built again in a loop, aliased,
 // changed through borrowed parameters, virtual calls on them, recursion, a
-// realtime function that makes one, and a fault while some are alive.
+// @noalloc function that makes one, and a fault while some are alive.
 module;
 
 #include <cstdint>
@@ -121,7 +121,7 @@ double total_area(Shape* s)
     return area_1;
 }
 
-// L40: @realtime
+// L40: @noalloc
 // L41: def dist2(ax: float, ay: float, bx: float, by: float) -> float:
 double dist2(double ax, double ay, double bx, double by)
 {

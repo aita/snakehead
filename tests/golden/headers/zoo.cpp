@@ -9,7 +9,7 @@
 // a relative import inside the package. Functions, classes (subclassed here: the base's
 // method becomes virtual in its own module), module constants, Enums, a user exception
 // raised in one module and caught in another, generators (one closed early, its finally
-// running), a generic function and realtime code cross module boundaries. The last line raises StockError in inventory.py,
+// running), a generic function and @noalloc code cross module boundaries. The last line raises StockError in inventory.py,
 // uncaught.
 #include "geometry.vec.hpp"
 #include "geometry.hpp"
@@ -156,7 +156,7 @@ const snakehead::Descriptor guarded::descriptor{"guarded", nullptr, &guarded::gc
                                                 snakehead::Kind::Class, 0,
                                                 snakehead::object_offset_of<guarded>};
 
-// L29: @realtime
+// L29: @noalloc
 // L30: def capped(n: int) -> int:
 snakehead::Int capped(snakehead::Int n)
 {

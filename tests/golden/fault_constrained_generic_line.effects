@@ -1,2 +1,2 @@
-scaled: may raise ValueError; realtime
-main: may raise ValueError; realtime
+scaled: may raise ValueError; noalloc
+main: may raise ValueError; noalloc

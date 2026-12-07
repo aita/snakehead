@@ -1,10 +1,10 @@
-BadSize.__init__: realtime
-Grid.__init__: may raise BadSize; not realtime: line 20 allocates a list
-Grid.area: realtime
-LabelledGrid.__init__: may raise BadSize; not realtime: line 28 allocates a str
-Shape.__init__: realtime
-Square.__init__: not realtime: line 42 allocates a str
-Polygon.__init__: realtime
-Range.__post_init__: may raise BadSize; realtime
-make_grid: may raise BadSize; not realtime: line 62 calls Grid.__init__, which allocates a list (line 20)
-main: may raise BadSize, IndexError; not realtime: line 67 calls Grid.__init__, which allocates a list (line 20)
+BadSize.__init__: noraise; noalloc
+Grid.__init__: may raise BadSize; may allocate: line 20 allocates a list
+Grid.area: noraise; noalloc
+LabelledGrid.__init__: may raise BadSize; may allocate: line 28 allocates a str
+Shape.__init__: noraise; noalloc
+Square.__init__: noraise; may allocate: line 42 allocates a str
+Polygon.__init__: noraise; noalloc
+Range.__post_init__: may raise BadSize; noalloc
+make_grid: may raise BadSize; may allocate: line 62 calls Grid.__init__, which allocates a list (line 20)
+main: may raise BadSize, IndexError; may allocate: line 67 calls Grid.__init__, which allocates a list (line 20)

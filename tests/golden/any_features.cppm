@@ -5,7 +5,7 @@
 // does not read like the Python.
 //
 // Explicit Any beyond containers: dataclass fields, defaults, tuples, function values,
-// closures, generators, generic functions, unions boxed, @realtime boxing, and a bool narrowed
+// closures, generators, generic functions, unions boxed, @noalloc boxing, and a bool narrowed
 // with isinstance(x, bool) before int.
 module;
 
@@ -136,7 +136,7 @@ template <class T> T keep(T x)
     return x;
 }
 
-// L69: @realtime
+// L69: @noalloc
 // L70: def tag(n: int) -> Any:
 snakehead::Any tag(snakehead::Int n);
 

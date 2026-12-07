@@ -2,7 +2,7 @@
 and one whose box escapes (into a list[Any], a field, a result) goes on the heap with it."""
 from typing import Any
 
-from snakehead import realtime
+from snakehead import noalloc
 
 
 class Point:
@@ -21,7 +21,7 @@ def x_of(v: Any) -> int:
     return -1
 
 
-@realtime
+@noalloc
 def local_box() -> int:
     a: Any = Point(1)   # frame: the box stays in this function
     return x_of(a)

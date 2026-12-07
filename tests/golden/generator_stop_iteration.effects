@@ -1,9 +1,9 @@
-Counter.__init__: realtime
-Counter.step: may raise StopIteration; realtime
-helper: may raise ValueError, RuntimeError, StopIteration; not realtime: line 21 resumes a generator, which may do anything
-through_a_call: may raise ValueError, RuntimeError; not realtime: line 24 is a generator, whose call allocates its frame
-explicit: may raise RuntimeError; not realtime: line 30 is a generator, whose call allocates its frame
-thrown: not realtime: line 35 is a generator, whose call allocates its frame
-kept: may raise ValueError, RuntimeError; not realtime: line 40 is a generator, whose call allocates its frame
-counting: not realtime: line 51 is a generator, whose call allocates its frame
-main: may raise ValueError, RuntimeError, StopIteration; not realtime: line 62 creates a generator, which allocates its frame
+Counter.__init__: noraise; noalloc
+Counter.step: may raise StopIteration; noalloc
+helper: may raise ValueError, RuntimeError, StopIteration; may allocate: line 21 resumes a generator, which may do anything
+through_a_call: may raise ValueError, RuntimeError; may allocate: line 24 is a generator, whose call allocates its frame
+explicit: may raise RuntimeError; may allocate: line 30 is a generator, whose call allocates its frame
+thrown: noraise; may allocate: line 35 is a generator, whose call allocates its frame
+kept: may raise ValueError, RuntimeError; may allocate: line 40 is a generator, whose call allocates its frame
+counting: noraise; may allocate: line 51 is a generator, whose call allocates its frame
+main: may raise ValueError, RuntimeError, StopIteration; may allocate: line 62 creates a generator, which allocates its frame

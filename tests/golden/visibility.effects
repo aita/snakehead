@@ -1,5 +1,5 @@
-_Helper.__init__: realtime
-_Helper.apply: realtime
-_shifted: realtime
-compute: realtime
-main: realtime
+_Helper.__init__: noraise; noalloc
+_Helper.apply: noraise; noalloc
+_shifted: noraise; noalloc
+compute: noraise; noalloc
+main: noraise; noalloc

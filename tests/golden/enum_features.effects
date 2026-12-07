@@ -1,9 +1,9 @@
-describe: not realtime: line 64 allocates a str
-main: may raise ValueError, KeyError; not realtime: line 72 allocates a str
-Color_parse: may raise KeyError; not realtime: line 30 allocates a str
-Color_first: realtime
-Color_count: realtime
-Color_warm: realtime
-Color_mix: not realtime: line 47 allocates a str
-Suit_str_: not realtime: line 55 allocates a str
-Suit_repr_: not realtime: line 58 allocates a str
+describe: noraise; may allocate: line 64 allocates a str
+main: may raise ValueError, KeyError; may allocate: line 72 allocates a str
+Color_parse: may raise KeyError; may allocate: line 30 allocates a str
+Color_first: noraise; noalloc
+Color_count: noraise; noalloc
+Color_warm: noraise; noalloc
+Color_mix: noraise; may allocate: line 47 allocates a str
+Suit_str_: noraise; may allocate: line 55 allocates a str
+Suit_repr_: noraise; may allocate: line 58 allocates a str

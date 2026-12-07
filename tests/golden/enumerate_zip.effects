@@ -1,9 +1,9 @@
-countdown: not realtime: line 8 is a generator, whose call allocates its frame
-Grid.__init__: not realtime: line 17 allocates a list
-Grid.total: realtime
-guarded: not realtime: line 27 is a generator, whose call allocates its frame
-plus: realtime
-closing: may raise ValueError; not realtime: line 41 creates a generator, which allocates its frame
-start_cell: may raise ValueError; not realtime: line 54 makes a function value, which allocates
-main: may raise ValueError, StopIteration; not realtime: line 65 allocates a list
-bump (line 54): not realtime: line 57 allocates a list
+countdown: noraise; may allocate: line 8 is a generator, whose call allocates its frame
+Grid.__init__: noraise; may allocate: line 17 allocates a list
+Grid.total: noraise; noalloc
+guarded: noraise; may allocate: line 27 is a generator, whose call allocates its frame
+plus: noraise; noalloc
+closing: may raise ValueError; may allocate: line 41 creates a generator, which allocates its frame
+start_cell: may raise ValueError; may allocate: line 54 makes a function value, which allocates
+main: may raise ValueError, StopIteration; may allocate: line 65 allocates a list
+bump (line 54): noraise; may allocate: line 57 allocates a list

@@ -1,12 +1,12 @@
-Point.__init__: realtime
-echo: may raise TypeError; not realtime: line 14 is a generator, whose call allocates its frame
-words: may raise TypeError; not realtime: line 20 is a generator, whose call allocates its frame
-show: realtime
-points: may raise TypeError; not realtime: line 31 is a generator, whose call allocates its frame
-either: may raise TypeError; not realtime: line 38 is a generator, whose call allocates its frame
-Holder.__init__: realtime
-selfish: may raise TypeError, RuntimeError; not realtime: line 53 is a generator, whose call allocates its frame
-stubborn: not realtime: line 82 is a generator, whose call allocates its frame
-main: may raise StopIteration, ValueError, TypeError, RuntimeError; not realtime: line 93 creates a generator, which allocates its frame
-$init: not realtime: line 50 allocates a Holder object (it escapes: stored in a module variable at line 50)
-$start: may raise StopIteration, ValueError, TypeError, RuntimeError; not realtime: line 92 calls $init, which allocates a Holder object (it escapes: stored in a module variable at line 50) (line 50)
+Point.__init__: noraise; noalloc
+echo: may raise TypeError; may allocate: line 14 is a generator, whose call allocates its frame
+words: may raise TypeError; may allocate: line 20 is a generator, whose call allocates its frame
+show: noraise; noalloc
+points: may raise TypeError; may allocate: line 31 is a generator, whose call allocates its frame
+either: may raise TypeError; may allocate: line 38 is a generator, whose call allocates its frame
+Holder.__init__: noraise; noalloc
+selfish: may raise TypeError, RuntimeError; may allocate: line 53 is a generator, whose call allocates its frame
+stubborn: noraise; may allocate: line 82 is a generator, whose call allocates its frame
+main: may raise StopIteration, ValueError, TypeError, RuntimeError; may allocate: line 93 creates a generator, which allocates its frame
+$init: noraise; may allocate: line 50 allocates a Holder object (it escapes: stored in a module variable at line 50)
+$start: may raise StopIteration, ValueError, TypeError, RuntimeError; may allocate: line 92 calls $init, which allocates a Holder object (it escapes: stored in a module variable at line 50) (line 50)

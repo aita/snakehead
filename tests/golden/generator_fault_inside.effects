@@ -1,6 +1,6 @@
-Scope.__init__: realtime
-Scope.__enter__: realtime
-Scope.__exit__: realtime
-inner: may raise IndexError; not realtime: line 21 is a generator, whose call allocates its frame
-middle: may raise IndexError; not realtime: line 33 is a generator, whose call allocates its frame
-main: may raise IndexError; not realtime: line 44 allocates a list
+Scope.__init__: noraise; noalloc
+Scope.__enter__: noraise; noalloc
+Scope.__exit__: noraise; noalloc
+inner: may raise IndexError; may allocate: line 21 is a generator, whose call allocates its frame
+middle: may raise IndexError; may allocate: line 33 is a generator, whose call allocates its frame
+main: may raise IndexError; may allocate: line 44 allocates a list

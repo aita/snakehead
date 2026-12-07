@@ -1,4 +1,4 @@
-squares: not realtime: line 9 allocates a list
-evens_of: not realtime: line 13 allocates a list
-flags: may raise ValueError; not realtime: line 18 allocates a list
-main: may raise OverflowError, ZeroDivisionError, ValueError, IndexError, RuntimeError, AssertionError; not realtime: line 37 calls squares, which allocates a list (line 9)
+squares: noraise; may allocate: line 9 allocates a list
+evens_of: noraise; may allocate: line 13 allocates a list
+flags: may raise ValueError; may allocate: line 18 allocates a list
+main: may raise OverflowError, ZeroDivisionError, ValueError, IndexError, RuntimeError, AssertionError; may allocate: line 37 calls squares, which allocates a list (line 9)

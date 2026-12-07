@@ -1,9 +1,9 @@
-Root.__init__: realtime
-Root.ping: realtime
-Mid.__init__: realtime
-Leaf.__init__: realtime
-Leaf.ping: realtime
-retag: realtime
-names: may raise AttributeError, TypeError; not realtime: line 45 allocates a list
-Skips.__init__: realtime
-main: may raise AttributeError, TypeError; not realtime: line 64 allocates a Leaf object (it escapes: passed to names, which keeps it at line 66)
+Root.__init__: noraise; noalloc
+Root.ping: noraise; noalloc
+Mid.__init__: noraise; noalloc
+Leaf.__init__: noraise; noalloc
+Leaf.ping: noraise; noalloc
+retag: noraise; noalloc
+names: may raise AttributeError, TypeError; may allocate: line 45 allocates a list
+Skips.__init__: noraise; noalloc
+main: may raise AttributeError, TypeError; may allocate: line 64 allocates a Leaf object (it escapes: passed to names, which keeps it at line 66)

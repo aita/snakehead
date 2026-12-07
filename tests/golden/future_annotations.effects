@@ -1,10 +1,10 @@
-Node.add: may raise AttributeError; not realtime: line 16 allocates a list
-Node.walk: not realtime: line 25 creates a generator, which allocates its frame
-Tree.__init__: not realtime: line 16 allocates a list
-Tree.grew: realtime
-Tree.deepest: may raise IndexError, KeyError, ValueError; not realtime: line 44 calls Node.walk, which creates a generator, which allocates its frame (line 25)
-build: may raise AttributeError; not realtime: line 51 allocates a Tree object (its __init__ keeps self)
-total: may raise IndexError, KeyError, ValueError; not realtime: line 59 allocates a list
-depth: realtime
-main: may raise AttributeError, IndexError, KeyError, ValueError; not realtime: line 70 allocates a list
-Node_walk: may raise IndexError, KeyError, ValueError; not realtime: line 25 is a generator, whose call allocates its frame
+Node.add: may raise AttributeError; may allocate: line 16 allocates a list
+Node.walk: noraise; may allocate: line 25 creates a generator, which allocates its frame
+Tree.__init__: noraise; may allocate: line 16 allocates a list
+Tree.grew: noraise; noalloc
+Tree.deepest: may raise IndexError, KeyError, ValueError; may allocate: line 44 calls Node.walk, which creates a generator, which allocates its frame (line 25)
+build: may raise AttributeError; may allocate: line 51 allocates a Tree object (its __init__ keeps self)
+total: may raise IndexError, KeyError, ValueError; may allocate: line 59 allocates a list
+depth: noraise; noalloc
+main: may raise AttributeError, IndexError, KeyError, ValueError; may allocate: line 70 allocates a list
+Node_walk: may raise IndexError, KeyError, ValueError; may allocate: line 25 is a generator, whose call allocates its frame

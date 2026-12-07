@@ -1,3 +1,3 @@
-Point.norm1: realtime
-shift: realtime
-main: not realtime: line 48 allocates a list
+Point.norm1: noraise; noalloc
+shift: noraise; noalloc
+main: noraise; may allocate: line 48 allocates a list

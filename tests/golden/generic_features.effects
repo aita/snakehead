@@ -1,24 +1,24 @@
-Shape.__init__: realtime
-Shape.area: realtime
-Square.__init__: realtime
-Square.area: realtime
-Circle.__init__: realtime
-Circle.area: realtime
-largest: may raise IndexError; realtime
-describe: not realtime: line 43 allocates a str
-total: realtime
-twice: realtime
-biggest: realtime
-pad: not realtime: line 62 allocates a list
-first: may raise IndexError; realtime
-apply: may raise IndexError; not realtime: line 75 calls a function value, which may do anything
-counter_of: not realtime: line 79 makes a function value, which allocates
-map_with: may raise IndexError; not realtime: line 85 allocates a list
-Labeler.__init__: realtime
-Labeler.tag: not realtime: line 102 allocates a str
-Labeler.pick: may raise IndexError; not realtime: line 105 calls Labeler.tag, which allocates a str (line 102)
-main: may raise IndexError; not realtime: line 110 allocates a Square object (it escapes: stored in a literal at line 110)
-count (line 79): not realtime: line 80 calls pad, which allocates a list (line 62)
-lambda (line 87): may raise IndexError; not realtime: line 87 calls a function value, which may do anything
-lambda (line 125): realtime
-lambda (line 125): not realtime: line 125 allocates a str
+Shape.__init__: noraise; noalloc
+Shape.area: noraise; noalloc
+Square.__init__: noraise; noalloc
+Square.area: noraise; noalloc
+Circle.__init__: noraise; noalloc
+Circle.area: noraise; noalloc
+largest: may raise IndexError; noalloc
+describe: noraise; may allocate: line 43 allocates a str
+total: noraise; noalloc
+twice: noraise; noalloc
+biggest: noraise; noalloc
+pad: noraise; may allocate: line 62 allocates a list
+first: may raise IndexError; noalloc
+apply: may raise IndexError; may allocate: line 75 calls a function value, which may do anything
+counter_of: noraise; may allocate: line 79 makes a function value, which allocates
+map_with: may raise IndexError; may allocate: line 85 allocates a list
+Labeler.__init__: noraise; noalloc
+Labeler.tag: noraise; may allocate: line 102 allocates a str
+Labeler.pick: may raise IndexError; may allocate: line 105 calls Labeler.tag, which allocates a str (line 102)
+main: may raise IndexError; may allocate: line 110 allocates a Square object (it escapes: stored in a literal at line 110)
+count (line 79): noraise; may allocate: line 80 calls pad, which allocates a list (line 62)
+lambda (line 87): may raise IndexError; may allocate: line 87 calls a function value, which may do anything
+lambda (line 125): noraise; noalloc
+lambda (line 125): noraise; may allocate: line 125 allocates a str

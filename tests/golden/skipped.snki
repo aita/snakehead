@@ -3,9 +3,9 @@ module skipped (skipped.py)
 imports parts
 class Maybe(parts.Part): heap
   field ready: bool
-  def __init__(n: int, ready: bool) -> None: may raise AttributeError, RecursionError; not realtime; escapes n, ready
-  def describe() -> str: may raise AttributeError, RecursionError; not realtime
+  def __init__(n: int, ready: bool) -> None: may raise AttributeError, RecursionError; may allocate; escapes n, ready
+  def describe() -> str: may raise AttributeError, RecursionError; may allocate
 class Own(parts.Part): heap
-  def __init__() -> None: may raise RecursionError; realtime
-def main() -> None: may raise AttributeError, RecursionError; not realtime
+  def __init__() -> None: may raise RecursionError; noalloc
+def main() -> None: may raise AttributeError, RecursionError; may allocate
 cpp-interface 12e7abc2a03720407d4c374862923074

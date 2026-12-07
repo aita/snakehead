@@ -1,9 +1,9 @@
-Vec.length2: realtime
-Shape.__init__: realtime
-Shape.area: realtime
-Circle.area: realtime
-scale: realtime
-total_area: realtime
-dist2: realtime
-depth: may raise ValueError, OverflowError; realtime
-main: may raise ValueError, OverflowError, IndexError; not realtime: line 72 allocates a list
+Vec.length2: noraise; noalloc
+Shape.__init__: noraise; noalloc
+Shape.area: noraise; noalloc
+Circle.area: noraise; noalloc
+scale: noraise; noalloc
+total_area: noraise; noalloc
+dist2: noraise; noalloc
+depth: may raise ValueError, OverflowError; noalloc
+main: may raise ValueError, OverflowError, IndexError; may allocate: line 72 allocates a list

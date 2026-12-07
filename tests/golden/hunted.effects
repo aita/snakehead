@@ -1,29 +1,29 @@
-narrowed_updates: not realtime: line 38 allocates a str
-drop: may raise ValueError; realtime
-removed_between_reads: may raise ValueError, IndexError; not realtime: line 63 allocates a Item object (it escapes: stored in a literal at line 63)
-repeated_text: not realtime: line 73 allocates a str
-zero_padding: may raise ValueError; not realtime: line 85 allocates a str
-smallest_int: not realtime: line 94 allocates a list
-Perms.__init__: not realtime: line 103 allocates a list
-flag_updates: may raise IndexError, ValueError; not realtime: line 113 calls Perms.__init__, which allocates a list (line 103)
-narrowed_in_values: may raise AttributeError; not realtime: line 131 allocates a Link object (it escapes: passed to Link(), which keeps it at line 131)
-Shade.name: realtime
-Light.name: realtime
-shade_of: not realtime: line 155 allocates a Light object (it escapes: returned at line 155)
-maybe_shade: not realtime: line 159 allocates a Dark object (it escapes: returned at line 159)
-subclass_branches: not realtime: line 167 calls maybe_shade, which allocates a Dark object (it escapes: returned at line 159) (line 159)
-literal_chains: realtime
-empty_strs: may raise ValueError; not realtime: line 183 allocates a list
-Tree.__init__: realtime
-Tree.reset: not realtime: line 194 allocates a list
-empty_into_unions: may raise TypeError; not realtime: line 201 allocates a Tree object (its field kids is a list[Tree] | None)
-unicode_decimals: may raise ValueError; not realtime: line 211 allocates a list
-converted_with_spec: may raise ValueError; not realtime: line 223 allocates a str
-self_holding_dataclass: may raise IndexError; not realtime: line 235 allocates a list
-accumulate: not realtime: line 242 is a generator, whose call allocates its frame
-accumulate_twice: not realtime: line 252 is a generator, whose call allocates its frame
-none_sent: may raise StopIteration, ValueError, TypeError; not realtime: line 259 creates a generator, which allocates its frame
-triangle: may raise IndexError; not realtime: line 265 allocates a list
-negative_literal_index: may raise IndexError; not realtime: line 277 calls triangle, which allocates a list (line 265)
-constant_indexes: may raise IndexError; not realtime: line 282 calls triangle, which allocates a list (line 265)
-main: may raise ValueError, IndexError, AttributeError, TypeError, StopIteration; not realtime: line 286 calls narrowed_updates, which allocates a str (line 38)
+narrowed_updates: noraise; may allocate: line 38 allocates a str
+drop: may raise ValueError; noalloc
+removed_between_reads: may raise ValueError, IndexError; may allocate: line 63 allocates a Item object (it escapes: stored in a literal at line 63)
+repeated_text: may raise MemoryError; may allocate: line 73 allocates a str
+zero_padding: may raise ValueError; may allocate: line 85 allocates a str
+smallest_int: noraise; may allocate: line 94 allocates a list
+Perms.__init__: noraise; may allocate: line 103 allocates a list
+flag_updates: may raise IndexError, ValueError; may allocate: line 113 calls Perms.__init__, which allocates a list (line 103)
+narrowed_in_values: may raise AttributeError; may allocate: line 131 allocates a Link object (it escapes: passed to Link(), which keeps it at line 131)
+Shade.name: noraise; noalloc
+Light.name: noraise; noalloc
+shade_of: noraise; may allocate: line 155 allocates a Light object (it escapes: returned at line 155)
+maybe_shade: noraise; may allocate: line 159 allocates a Dark object (it escapes: returned at line 159)
+subclass_branches: noraise; may allocate: line 167 calls maybe_shade, which allocates a Dark object (it escapes: returned at line 159) (line 159)
+literal_chains: noraise; noalloc
+empty_strs: may raise ValueError; may allocate: line 183 allocates a list
+Tree.__init__: noraise; noalloc
+Tree.reset: noraise; may allocate: line 194 allocates a list
+empty_into_unions: may raise TypeError; may allocate: line 201 allocates a Tree object (its field kids is a list[Tree] | None)
+unicode_decimals: may raise ValueError; may allocate: line 211 allocates a list
+converted_with_spec: may raise ValueError; may allocate: line 223 allocates a str
+self_holding_dataclass: may raise IndexError; may allocate: line 235 allocates a list
+accumulate: noraise; may allocate: line 242 is a generator, whose call allocates its frame
+accumulate_twice: noraise; may allocate: line 252 is a generator, whose call allocates its frame
+none_sent: may raise StopIteration, ValueError, TypeError; may allocate: line 259 creates a generator, which allocates its frame
+triangle: may raise IndexError; may allocate: line 265 allocates a list
+negative_literal_index: may raise IndexError; may allocate: line 277 calls triangle, which allocates a list (line 265)
+constant_indexes: may raise IndexError; may allocate: line 282 calls triangle, which allocates a list (line 265)
+main: may raise ValueError, IndexError, MemoryError, AttributeError, TypeError, StopIteration; may allocate: line 286 calls narrowed_updates, which allocates a str (line 38)

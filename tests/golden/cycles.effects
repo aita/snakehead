@@ -1,18 +1,18 @@
 [walker.py]
-Node.__init__: realtime
-Node.visit: realtime
-walk: realtime
-countdown: may raise Bad; realtime
-leaf: realtime
-twice: realtime
+Node.__init__: noraise; noalloc
+Node.visit: noraise; noalloc
+walk: noraise; noalloc
+countdown: may raise Bad; noalloc
+leaf: noraise; noalloc
+twice: noraise; noalloc
 [cycles.py]
-Deep.visit: realtime
-Shallow.visit: realtime
-ping: may raise Other, Bad; realtime
-pong: may raise Bad, Other; realtime
-caller: may raise Other, Bad; realtime
-Counter.__init__: realtime
-Counter.down: realtime
-Chain.__init__: not realtime: line 58 allocates a Chain object (it escapes: stored in a field at line 58)
-Chain.length: realtime
-main: may raise Other, Bad; not realtime: line 68 allocates a list
+Deep.visit: noraise; noalloc
+Shallow.visit: noraise; noalloc
+ping: may raise Other, Bad; noalloc
+pong: may raise Bad, Other; noalloc
+caller: may raise Other, Bad; noalloc
+Counter.__init__: noraise; noalloc
+Counter.down: noraise; noalloc
+Chain.__init__: noraise; may allocate: line 58 allocates a Chain object (it escapes: stored in a field at line 58)
+Chain.length: noraise; noalloc
+main: may raise Other, Bad; may allocate: line 68 allocates a list

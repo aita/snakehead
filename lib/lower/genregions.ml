@@ -249,7 +249,7 @@ let lgen_with fx sx (s : stmt) (m : expr) (v : var option) (enter : meth) (exit_
   let flag_decl = match flag with Some f -> [ C.s ~src:s.id (C.Decl ("bool", f, C.Eq (C.Id "false"))) ] | None -> [] in
   let cancel_stmts = match flag with Some f -> [ { (when_ (C.Id f) cancel) with src } ] | None -> [] in
   [ header_comment_of fx s ]
-  @ mark (pre @ [ C.s (C.ExprS (C.Bin ("=", C.Id mgr, cm))); C.s enter_stmt ] @ (if enter.mraises <> [] then [ check_stmt fx sx ] else []))
+  @ mark (pre @ [ C.s (C.ExprS (C.Bin ("=", C.Id mgr, cm))); C.s enter_stmt ] @ (if Semantic.Effects.callee_raises (Method enter) <> [] then [ check_stmt fx sx ] else []))
   @ resume
   @ flag_decl
   @ [ { (when_ exit_call (exit_stmt fx sx)) with src } ]

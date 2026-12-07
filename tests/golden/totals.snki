@@ -4,6 +4,6 @@ imports
 class Tally: heap
   field name: str
   field added: int
-  def __init__(name: str) -> None: may raise RecursionError; realtime; escapes name
-  def add_all(xs: list[int]) -> int: may raise Exception, RecursionError; realtime
+  def __init__(name: str) -> None: may raise RecursionError; noalloc; escapes name
+  def add_all(xs: list[int]) -> int: may raise Exception, RecursionError; noalloc
 cpp-interface 86a207beee63e6501c8affdd7884b8db

@@ -1,6 +1,6 @@
-Circle.__init__: realtime
-Square.__init__: realtime
-pair_text: not realtime: line 38 allocates a str
-area: realtime
-describe: may raise TypeError, AttributeError; not realtime: line 69 allocates a str
-main: may raise TypeError, AttributeError; not realtime: line 91 allocates a Circle object (it escapes: stored in a literal at line 91)
+Circle.__init__: noraise; noalloc
+Square.__init__: noraise; noalloc
+pair_text: noraise; may allocate: line 38 allocates a str
+area: noraise; noalloc
+describe: may raise TypeError, AttributeError; may allocate: line 69 allocates a str
+main: may raise TypeError, AttributeError; may allocate: line 91 allocates a Circle object (it escapes: stored in a literal at line 91)

@@ -1,10 +1,10 @@
-"""Enums, a user exception, a generator, a generic function and realtime code, used from
+"""Enums, a user exception, a generator, a generic function and @noalloc code, used from
 another module."""
 from collections.abc import Iterator
 from enum import Enum, IntEnum
 from typing import Final
 
-from snakehead import realtime
+from snakehead import noalloc
 
 LIMIT: Final = 5
 
@@ -56,6 +56,6 @@ def pick[T](xs: list[T], i: int) -> T:
     return xs[i % len(xs)]
 
 
-@realtime
+@noalloc
 def clamp(n: int) -> int:
     return min(n, LIMIT)

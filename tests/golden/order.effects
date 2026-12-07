@@ -1,6 +1,6 @@
-Counter.__init__: realtime
-Counter.bump: realtime
-trace: realtime
-pair: realtime
-must: may raise Empty; realtime
-main: realtime
+Counter.__init__: noraise; noalloc
+Counter.bump: noraise; noalloc
+trace: noraise; noalloc
+pair: noraise; noalloc
+must: may raise Empty; noalloc
+main: noraise; noalloc

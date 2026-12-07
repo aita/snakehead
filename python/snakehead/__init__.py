@@ -4,9 +4,10 @@ Under CPython these are ordinary Python; Snakehead gives them their compiled mea
 
 - Decorators of host API stubs (`snakehead stubgen` writes them): `cpp`, `reenters`,
   `virtual`. They return what they decorate.
-- `realtime`: a claim the compiler checks (specification 4.3, 7.2): the function does not
-  allocate, raise a user exception or call a host function that can re-enter script
-  code. A no-op here.
+- `noalloc` and `noraise`: claims the compiler checks (specification 4.5). `@noalloc`: on
+  every path that does not raise, the function allocates nothing on the script heap (and
+  calls no host function that can re-enter script code). `@noraise`: no exception leaves
+  the function (`RecursionError` aside). No-ops here.
 - Fixed-width types (specification 3.3): `i8` ... `u64`, `f32`, `f64`.
   The integer types wrap modulo their width, as C's unsigned arithmetic does, and never
   raise OverflowError: `u64(-1)` is 2**64 - 1, and `+ - * // % & | ^`,
@@ -43,7 +44,7 @@ from pathlib import Path
 from typing import Callable, Protocol, Self, SupportsFloat, SupportsIndex, TypeVar
 
 __all__ = [
-    "allocates", "cpp", "not_overridable", "reenters", "virtual", "realtime",
+    "allocates", "cpp", "not_overridable", "reenters", "virtual", "noalloc", "noraise",
     "i8", "i16", "i32", "i64", "u8", "u16", "u32", "u64", "f32", "f64",
     "wrap_i8", "wrap_i16", "wrap_i32", "wrap_i64", "wrap_u8", "wrap_u16", "wrap_u32", "wrap_u64",
     "Ordered", "third_party_notices", "narrow",
@@ -71,7 +72,7 @@ def reenters(f: T) -> T:
 
 
 def allocates(f: T) -> T:
-    """A host function that allocates on the script heap: not realtime (in stubs)."""
+    """A host function that allocates on the script heap: not @noalloc (in stubs)."""
     return f
 
 
@@ -90,8 +91,15 @@ def not_overridable(reason: str) -> Callable[[T], T]:
     return mark
 
 
-def realtime(f: T) -> T:
-    """The function claims to be realtime: snakehead build fails when it is not."""
+def noalloc(f: T) -> T:
+    """The function claims to allocate nothing on the script heap on the paths that do not raise:
+    snakehead build fails when it may (specification 4.5)."""
+    return f
+
+
+def noraise(f: T) -> T:
+    """The function claims that no exception leaves it (RecursionError aside): snakehead build
+    fails when one may (specification 4.5)."""
     return f
 
 

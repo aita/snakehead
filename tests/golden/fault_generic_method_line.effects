@@ -1,3 +1,3 @@
-Box.__init__: realtime
-Box.pick: may raise ValueError; realtime
-main: may raise ValueError; realtime
+Box.__init__: noraise; noalloc
+Box.pick: may raise ValueError; noalloc
+main: may raise ValueError; noalloc

@@ -1,28 +1,28 @@
-loop_lambdas: not realtime: line 9 allocates a list
-loop_over_list: not realtime: line 16 allocates a list
-loop_pairs: not realtime: line 23 makes a function value, which allocates
-seen_while_looping: not realtime: line 30 allocates a list
-counter: not realtime: line 39 makes a function value, which allocates
-rebound_parameter: not realtime: line 47 makes a function value, which allocates
-unpacked: not realtime: line 54 makes a function value, which allocates
-Box.__init__: realtime
-Box.__enter__: realtime
-Box.__exit__: realtime
-with_targets: not realtime: line 73 makes a function value, which allocates
-Oops.__init__: realtime
-fail: may raise Oops; realtime
-except_targets: not realtime: line 91 allocates a list
-counted: not realtime: line 103 makes a function value, which allocates
-main: not realtime: line 114 allocates a list
-lambda (line 11): realtime
-lambda (line 18): not realtime: line 18 allocates a str
-lambda (line 23): realtime
-lambda (line 25): not realtime: line 25 allocates a str
-peek (line 32): realtime
-bump (line 39): realtime
-lambda (line 47): realtime
-lambda (line 54): realtime
-lambda (line 73): realtime
-lambda (line 76): realtime
-lambda (line 96): realtime
-add (line 103): realtime
+loop_lambdas: noraise; may allocate: line 9 allocates a list
+loop_over_list: noraise; may allocate: line 16 allocates a list
+loop_pairs: noraise; may allocate: line 23 makes a function value, which allocates
+seen_while_looping: noraise; may allocate: line 30 allocates a list
+counter: noraise; may allocate: line 39 makes a function value, which allocates
+rebound_parameter: noraise; may allocate: line 47 makes a function value, which allocates
+unpacked: noraise; may allocate: line 54 makes a function value, which allocates
+Box.__init__: noraise; noalloc
+Box.__enter__: noraise; noalloc
+Box.__exit__: noraise; noalloc
+with_targets: noraise; may allocate: line 73 makes a function value, which allocates
+Oops.__init__: noraise; noalloc
+fail: may raise Oops; noalloc
+except_targets: noraise; may allocate: line 91 allocates a list
+counted: noraise; may allocate: line 103 makes a function value, which allocates
+main: noraise; may allocate: line 114 allocates a list
+lambda (line 11): noraise; noalloc
+lambda (line 18): noraise; may allocate: line 18 allocates a str
+lambda (line 23): noraise; noalloc
+lambda (line 25): noraise; may allocate: line 25 allocates a str
+peek (line 32): noraise; noalloc
+bump (line 39): noraise; noalloc
+lambda (line 47): noraise; noalloc
+lambda (line 54): noraise; noalloc
+lambda (line 73): noraise; noalloc
+lambda (line 76): noraise; noalloc
+lambda (line 96): noraise; noalloc
+add (line 103): noraise; noalloc

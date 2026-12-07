@@ -1,9 +1,9 @@
 [counter_b.py]
-current: realtime
-$init: realtime
+current: noraise; noalloc
+$init: noraise; noalloc
 [counter_a.py]
-$init: realtime
+$init: noraise; noalloc
 [copied.py]
-main: realtime
-$init: realtime
-$start: realtime
+main: noraise; noalloc
+$init: noraise; noalloc
+$start: noraise; noalloc

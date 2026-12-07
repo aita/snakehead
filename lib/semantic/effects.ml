@@ -1,8 +1,9 @@
 (* Effects (specification 4.1, 4.2, 7.2, 7.3, 7.4): which exceptions a function may raise, by
    class (those of its raise statements and those of the runtime's operations it performs: an
-   IndexError of xs[i], a KeyError of d[k], ...), and whether it is realtime, as fixed points
+   IndexError of xs[i], a KeyError of d[k], ...), and whether it may allocate, as fixed points
    over the call graph. The raise set decides where the error lowering checks after a call and
-   after a guard; realtime checks the @realtime claims. The fail flag (an operation's
+   after a guard; the claims @noalloc and @noraise (SPEC.md 4.5) are checked against both. The
+   fail flag (an operation's
    error: one of the raise set's classes, or an int's overflow, which no except clause catches
    until C9) is kept for the lowering's evaluation order and lines. *)
 
@@ -69,6 +70,14 @@ let rec runtime_dunder (c : cls) name =
   match find_method c name with
   | Some m -> [ Callgraph.V m ]
   | None -> List.concat_map (fun s -> runtime_dunder s name) (generic_of c).subclasses
+
+(* What a default __format__ or __str__ (Hir.is_default_text) runs: __str__, or __repr__, as
+   Callgraph's edges say (raises_and_fails); nothing for another method. *)
+let default_runs (m : meth) =
+  if not (is_default_text m) then []
+  else match m.mcls.dstr with
+    | Some d when d == m -> runtime_dunder m.mcls "__repr__"
+    | _ -> (match str_method m.mcls with Some s when s != m -> [ Callgraph.V s ] | _ -> [])
 
 (* The methods a dataclass generates (Hir.cls.deq, dhash, drepr: eq_, hash and repr_ in the C++),
    which have no HIR body: each a node of the recursion test (Callgraph.S, numbered below 0) whose
@@ -255,7 +264,9 @@ and callee_raises = function
   | Func f | Generic (f, _) -> f.raises
   | Method m ->
     let own = if m.mhost <> None then union m.mraises [ Exceptions.exc ] else m.mraises in   (* what the host reported *)
-    List.fold_left (fun acc o -> union acc (callee_raises (Method o))) own m.moverrides
+    let own = List.fold_left (fun acc o -> union acc (callee_raises (Method o))) own m.moverrides in
+    (* a default __format__ or __str__: what it runs, with that method's overrides *)
+    List.fold_left (fun acc n -> match n with Callgraph.V r when r != m -> union acc (callee_raises (Method r)) | _ -> acc) own (default_runs m)
   | GenericMethod (m, _) | Super m -> m.mraises   (* never virtual *)
   | Ctor (c, _) -> ( match ctor_meth c with Some m -> m.mraises | None -> [])
   (* each may find the generator running (ValueError) *)
@@ -328,6 +339,7 @@ let arith_raises (op : Syntax.Ast.binop) (t : ty) (b : expr option) =
   let divisor = match b with Some b when nonzero b -> [] | _ -> [ zero_division ] in
   let count = match Option.bind b Types.const_value with Some c when Int64.compare c 0L >= 0 -> [] | _ -> [ value_error ] in
   match (op, t) with
+  | Syntax.Ast.Mult, (TStr | TBytes | TByteArray) -> [ find "MemoryError" ]   (* a repetition past the runtime's size limit *)
   | (Syntax.Ast.Add | Sub | Mult), (TInt | TVar _) -> []
   | (Syntax.Ast.LShift | RShift), TInt -> count
   | Syntax.Ast.Pow, (TInt | TVar _) -> [ zero_division; value_error ]
@@ -359,6 +371,8 @@ let op_raises (e : expr) =
     (* (x << n) & mask, unchecked (Types.masked_shift): only a negative count raises *)
     let _, n, _ = Option.get (Types.masked_shift e a b) in
     (match Types.const_value n with Some c when Int64.compare c 0L >= 0 -> [] | _ -> [ value_error ])
+  | Arith (Syntax.Ast.Mult, _, b) when (match e.ty with TStr | TBytes | TByteArray -> true | _ -> false) ->
+    arith_raises Syntax.Ast.Mult e.ty (Some b)   (* s * n or n * s *)
   | Arith (op, a, b) -> arith_raises op a.ty (Some b)
   | Index (a, _) -> (
     match a.ty with
@@ -384,7 +398,7 @@ let dunders_raises names (x : expr) =
       List.fold_left (fun acc n ->
           let acc = if is_recursive_generated c (generated_dunder_name n) && generates c (generated_dunder_name n)
             then union acc [ Exceptions.recursion_error ] else acc in
-          List.fold_left (fun acc node -> match node with Callgraph.V m -> union acc m.mraises | _ -> acc) acc (runtime_dunder c n))
+          List.fold_left (fun acc node -> match node with Callgraph.V m -> union acc (callee_raises (Method m)) | _ -> acc) acc (runtime_dunder c n))
         acc names) [] (classes_in x.ty)
 
 let text_dunders = [ "__str__"; "__repr__"; "__format__" ]
@@ -434,7 +448,7 @@ let rec expr_raises (e : expr) =
   | Call ((Builtin { bk = GenOp "throw"; _ } as t), ([ _; { ty = TClass c; _ } ] as xs), _) ->   (* the exception thrown may come back *)
     union (sub xs) (union (callee_raises t) [ c ])
   | Call (c, xs, _) -> union (sub xs) (callee_raises c)
-  | Operator (_, _, m, a, b) -> union (sub [ a; b ]) m.mraises
+  | Operator (_, _, m, a, b) -> union (sub [ a; b ]) (callee_raises (Method m))
   | CallValue (c, xs, _) -> union (sub (c :: xs)) (value_raises c.ty)
   | Comp (b, _) -> block_raises b
   | _ -> sub (children e)
@@ -459,7 +473,8 @@ and stmt_raises (s : stmt) =
   | Try (b, hs, o, f) ->
     let escaping = List.filter (fun c -> not (List.exists (fun h -> handles h c) hs)) (block_raises b) in
     List.fold_left union escaping (List.map (fun h -> block_raises h.hbody) hs @ [ block_raises o; block_raises f ])
-  | With (_, _, enter, exit, body) -> union own (union enter.mraises (union exit.mraises (block_raises body)))
+  | With (_, _, enter, exit, body) ->
+    union own (union (callee_raises (Method enter)) (union (callee_raises (Method exit)) (block_raises body)))
   | BaseInit (m, _, _) -> union own (match base_init_runs m with Some r -> r.mraises | None -> [])
   | _ -> List.fold_left (fun acc b -> union acc (block_raises b)) own (stmt_blocks s)
 
@@ -492,6 +507,7 @@ let rec expr_fails (e : expr) =
     expr_fails a || expr_fails n || (match Types.const_value n with Some c -> Int64.compare c 0L < 0 | None -> true)
   | Arith ((Syntax.Ast.Div | Mod | FloorDiv), a, b) -> expr_fails a || not (nonzero b)   (* by zero: an error *)
   | Arith (Syntax.Ast.Pow, _, _) -> true   (* overflow, zero to a negative power *)
+  | Arith (Syntax.Ast.Mult, _, _) when (match e.ty with TStr | TBytes | TByteArray -> true | _ -> false) -> true   (* MemoryError *)
   | Neg x -> x.ty = TInt || expr_fails x
   | UnionGet ({ e = Field _; _ }, _) -> true   (* a field holding another member again: TypeError *)
   | Widen { ty = TFixed U64; _ } -> true   (* above 2**63 - 1: OverflowError *)
@@ -519,12 +535,13 @@ and stmt_fails (s : stmt) =
   | AugField (o, _, f, _, _) when checked o f -> true
   | _ -> List.exists block_fails (stmt_blocks s)
 
-(* -- realtime (specification 4.3, 5, 7.2) ------------------------------------------- *)
+(* -- @noalloc (SPEC.md 4.5, 5) --------------------------------------------------------- *)
 
-(* Realtime code does not allocate (so it triggers no collector work), raises no
-   user exception (that allocates the exception) and calls no host function that
-   can re-enter script code. An operation that can fail is allowed: a path that raises does
-   not count (SPEC.md 4.5). Each function's first site that breaks this, in source order, with what it does. *)
+(* @noalloc code does not allocate on the script heap (so it adds no work for the collector)
+   and calls no host function that can re-enter script code (which may run code that does). It
+   is judged on the paths that do not raise: an operation that can raise, or a raise statement,
+   does not break it (the exception is allocated only when it is raised). Each function's first
+   site that breaks this, in source order, with what it does. *)
 
 let first a b = match a with Some _ -> a | None -> Lazy.force b
 
@@ -543,14 +560,17 @@ let via at name (u : unsafe) = { u with at; path = name :: u.path }
 
 let site at root = { at; path = []; root_at = at; root }
 
-(* What a field's default_factory allocates, as realtime reports it. *)
+(* What a field's default_factory allocates, as @noalloc reports it. *)
 let dc_factory_allocates (f : field) =
   let what = match f.fty with TList _ -> "list" | TDict _ -> "dict" | TSet _ -> "set" | TTuple _ -> "tuple" | _ -> "value" in
   Printf.sprintf "allocates a %s (the default_factory of field %s)" what f.fname
 
+(* Every override of [m], and theirs: what a call of [m] may dispatch to. *)
+let rec all_overrides (m : meth) = List.concat_map (fun o -> o :: all_overrides o) m.moverrides
+
 let meth_unsafe at (m : meth) =
   first (Option.map (via at (meth_name m)) m.munsafe)
-    (lazy (first_of (fun (o : meth) -> Option.map (via at (meth_name o)) o.munsafe) m.moverrides))
+    (lazy (first_of (fun (o : meth) -> Option.map (via at (meth_name o)) o.munsafe) (all_overrides m)))
 
 (* x op= y on a str or a set makes a new one *)
 let aug_unsafe loc ty =
@@ -643,27 +663,159 @@ and stmt_unsafe (s : stmt) =
         first (meth_unsafe s.sloc m) (lazy (if is_dinit m then Option.bind (base_init_runs m) (meth_unsafe s.sloc) else None))
       | _ -> first_of block_unsafe (stmt_blocks s)))
 
-(* The @realtime claims: each claimed function (and every override of a claimed
-   method, which a call may dispatch to) must have no unsafe site. *)
-let check_realtime funcs meths =
+(* The @noalloc claims: each claimed function (and every override of a claimed method, which a
+   call may dispatch to, SPEC.md 4.5) must have no site that allocates. *)
+let check_noalloc funcs meths =
   let fail name (claim : loc) (u : unsafe) =
-    Syntax.Diag.error u.at "%s is claimed @realtime (line %d), but this %s" name claim.line (describe u)
+    Syntax.Diag.error u.at "%s is claimed @noalloc (line %d), but this %s" name claim.line (describe u)
   in
   List.iter (fun (f : func) -> enter_mod f.fmod;
-      match f.realtime with
+      match f.noalloc with
       | Some claim when f.generator <> None ->
-        Syntax.Diag.error claim "a generator cannot be @realtime: calling it allocates its frame"
+        Syntax.Diag.error claim "a generator cannot be @noalloc: calling it allocates its frame"
       | Some claim -> Option.iter (fail f.name claim) f.unsafe
       | None -> ()) funcs;
   List.iter (fun (m : meth) -> enter_mod m.mcls.cmod;
-      match m.mrealtime with
+      match m.mnoalloc with
       | Some claim ->
         Option.iter (fail (meth_name m) claim) m.munsafe;
         List.iter (fun (o : meth) -> enter_mod o.mcls.cmod;
             Option.iter (fun (u : unsafe) ->
-                Syntax.Diag.error u.at "%s overrides %s, which is claimed @realtime (line %d), but this %s"
-                  (meth_name o) (meth_name m) claim.line (describe u)) o.munsafe) m.moverrides
+                Syntax.Diag.error u.at "%s overrides %s, which is claimed @noalloc (line %d), but this %s"
+                  (meth_name o) (meth_name m) claim.line (describe u)) o.munsafe) (all_overrides m)
       | None -> ()) meths
+
+(* -- @noraise (SPEC.md 4.5) ---------------------------------------------------------------- *)
+
+(* What a @noraise claim covers of a raise set: all of it but RecursionError, which every call of
+   the program's code may raise (4.3, counts_func). Decision 4, option (a): the claim does
+   not cover it, as it does not cover the interrupt checks (4.6); one that leaves a @noraise
+   function is reported by the host that could not propagate it (4.8). *)
+let claimed_raises rs = List.filter (fun c -> c != Exceptions.recursion_error) rs
+
+let class_names (cs : cls list) = String.concat ", " (List.map (fun (c : cls) -> c.cname) cs)
+
+(* The first site found in a function's body for some of its classes, by function and classes;
+   and the functions being searched (a call back into one of them names the call alone). One
+   program's, from claims_and_rules on. *)
+let raise_sites : (string, unsafe option) Hashtbl.t = Hashtbl.create 64
+let raise_busy : (string, unit) Hashtbl.t = Hashtbl.create 8
+
+(* What a statement's own operation raises (not its expressions' or its blocks'): as stmt_raises
+   counts it. *)
+let stmt_own_raises (s : stmt) =
+  union (stmt_op_raises s)
+    (match s.s with
+     | Raise (Some { ty = TClass c; _ }, _) | Raise (None, Some { vty = TClass c; _ }) -> [ c ]
+     | Raise (None, None) -> [ Exceptions.base_exc ]
+     | ForIter (_, g, _) | YieldFrom (g, _) -> resumed_raises g
+     | Yield (_, Some v) when not (holds_none v.vty) -> [ Exceptions.type_error ]
+     | Await (w, _) -> (
+       match w.ty with TCoro _ -> resumed_raises w | _ -> union !any_generator_raises (host_exceptions ()))
+     | With (_, _, enter, exit, _) -> union (callee_raises (Method enter)) (callee_raises (Method exit))
+     | BaseInit (m, _, _) -> (match base_init_runs m with Some r -> r.mraises | None -> [])
+     | _ -> [])
+
+(* The first site of [body], in source order, that one of the classes [want] may leave [body]
+   from (not caught by a try around it inside [body]), with the call path down to the operation
+   or raise statement that raises it. *)
+let rec block_raise_site want body = if want = [] then None else first_of (stmt_raise_site want) body
+
+and stmt_raise_site want (s : stmt) =
+  match s.s with
+  | Try (b, hs, o, f) ->
+    let uncaught = List.filter (fun c -> not (List.exists (fun h -> handles h c) hs)) want in
+    first (block_raise_site uncaught b) (lazy (first_of (block_raise_site want) (List.map (fun h -> h.hbody) hs @ [ o; f ])))
+  | _ ->
+    first (first_of (expr_raise_site want) (stmt_exprs s)) (lazy (
+        match List.filter (fun c -> List.memq c want) (stmt_own_raises s) with
+        | [] -> first_of (block_raise_site want) (stmt_blocks s)
+        | cs ->
+          let what = match s.s with Raise _ -> "raises " | ForIter _ | YieldFrom _ -> "resumes a generator, which may raise " | _ -> "may raise " in
+          Some (site s.sloc (what ^ class_names cs))))
+
+and expr_raise_site want (e : expr) =
+  let keep rs = List.filter (fun c -> List.memq c want) rs in
+  let here why cs = match keep cs with [] -> None | cs -> Some (site e.loc (why ^ class_names cs)) in
+  match e.e with
+  | Comp (b, _) -> block_raise_site want b
+  | _ ->
+    first (first_of (expr_raise_site want) (children e)) (lazy (
+        first (here "may raise " (union (op_raises e) (runtime_calls_raises e))) (lazy (
+            match e.e with
+            | Call ((Builtin { bk = GenOp "throw"; _ } as t), [ _; { ty = TClass c; _ } ], _) -> here "may raise " (union (callee_raises t) [ c ])
+            | Call (c, _, _) -> callee_raise_site want e.loc c
+            | Operator (_, _, m, _, _) -> callee_raise_site want e.loc (Method m)
+            | CallValue (c, _, _) -> here "calls a function value, which may raise " (value_raises c.ty)
+            | _ -> None))))
+
+(* A call at [at] of [name] ([key]), whose raise set is [rs] and body [body]: where in the body
+   the classes of [want] among [rs] come from. *)
+and body_raise_site want at name key rs body =
+  match List.filter (fun c -> List.memq c want) rs with
+  | [] -> None
+  | cs ->
+    let k = key ^ ":" ^ class_names cs in
+    let inner =
+      match Hashtbl.find_opt raise_sites k with
+      | Some r -> r
+      | None when Hashtbl.mem raise_busy k -> None
+      | None ->
+        Hashtbl.replace raise_busy k ();
+        let r = block_raise_site cs body in
+        Hashtbl.remove raise_busy k;
+        Hashtbl.replace raise_sites k r;
+        r in
+    match inner with
+    | Some u -> Some (via at name u)
+    | None -> Some (site at (Printf.sprintf "calls %s, which may raise %s" name (class_names cs)))
+
+and meth_raise_site want at (m : meth) =
+  match m.mhost with
+  | Some _ ->
+    (match List.filter (fun c -> List.memq c want) (union m.mraises [ Exceptions.exc ]) with
+     | [] -> None
+     | cs -> Some (site at (Printf.sprintf "calls the host method %s, which may raise %s" (meth_name m) (class_names cs))))
+  | None -> body_raise_site want at (meth_name m) (meth_key m) m.mraises m.mbody
+
+and callee_raise_site want at (c : callee) =
+  match c with
+  | Func ({ extern = None; generator = None; _ } as f) | Generic (({ extern = None; generator = None; _ } as f), _) ->
+    body_raise_site want at f.name (func_key f) f.raises f.body
+  | Func ({ extern = Some _; _ } as f) | Generic (({ extern = Some _; _ } as f), _) -> (
+    match List.filter (fun c -> List.memq c want) (callee_raises c) with
+    | [] -> None
+    | cs -> Some (site at (Printf.sprintf "calls the host function %s, which may raise %s" f.name (class_names cs))))
+  | Method m ->
+    first (meth_raise_site want at m) (lazy (first (first_of (meth_raise_site want at) (all_overrides m)) (lazy (
+        (* a default __format__ or __str__: what it runs *)
+        first_of (function Callgraph.V r when r != m -> callee_raise_site want at (Method r) | _ -> None) (default_runs m)))))
+  | GenericMethod (m, _) | Super m -> meth_raise_site want at m
+  | Ctor (k, _) -> Option.bind (ctor_meth k) (meth_raise_site want at)
+  | _ -> (
+    match List.filter (fun c -> List.memq c want) (callee_raises c) with
+    | [] -> None
+    | cs -> Some (site at ("may raise " ^ class_names cs)))
+
+(* The @noraise claims: no exception but RecursionError leaves a claimed function, nor any
+   override of a claimed method. The error names the first site and the call path down to what
+   raises. *)
+let check_noraise funcs meths =
+  let check what (claim : loc) loc raises body =
+    match claimed_raises raises with
+    | [] -> ()
+    | cs ->
+      let u = match block_raise_site cs body with Some u -> u | None -> site loc ("may raise " ^ class_names cs) in
+      Syntax.Diag.error u.at "%s (line %d), but this %s" what claim.line (describe u)
+  in
+  List.iter (fun (f : func) -> enter_mod f.fmod;
+      Option.iter (fun claim -> check (f.name ^ " is claimed @noraise") claim f.floc_ f.raises f.body) f.noraise) funcs;
+  List.iter (fun (m : meth) -> enter_mod m.mcls.cmod;
+      Option.iter (fun claim ->
+          check (meth_name m ^ " is claimed @noraise") claim m.mloc m.mraises m.mbody;
+          List.iter (fun (o : meth) -> enter_mod o.mcls.cmod;
+              check (Printf.sprintf "%s overrides %s, which is claimed @noraise" (meth_name o) (meth_name m)) claim o.mloc o.mraises o.mbody)
+            (all_overrides m)) m.mnoraise) meths
 
 (* -- the call graph's edges (Callgraph) -------------------------------------------- *)
 
@@ -767,7 +919,7 @@ let calls_of ~(value : ty -> Callgraph.node) body =
    a generator, a coroutine or a host awaitable, a generator operation, a call of a value). *)
 let reads_of body =
   let acc = ref [] and shared = ref false in
-  let meth m = acc := Callgraph.V m :: !acc in
+  let meth m = acc := (Callgraph.V m :: default_runs m) @ !acc in   (* a default __format__'s __str__ too *)
   (* the methods the runtime calls on the objects (runtime_calls_raises) *)
   let dunders names (x : expr) =
     List.iter (fun c -> List.iter (fun n -> acc := runtime_dunder c n @ !acc) names) (classes_in x.ty) in
@@ -998,12 +1150,14 @@ let shown_stop_escape (body : stmt list) =
    runtime's errors are). *)
 let user_classes (cs : cls list) = List.filter (fun (c : cls) -> not c.cbuiltin) cs
 
-(* Which functions and methods are realtime, and the rules on effects: the @realtime claims,
-   what the methods the runtime and the host call and generators may raise. After the escape
-   analysis: an object in its function's frame is not an allocation. *)
-let realtime_and_rules (p : program) =
+(* Which functions and methods may allocate, and the rules on effects: the claims @noalloc and
+   @noraise, what the methods the runtime and the host call and generators may raise. After the
+   escape analysis: an object in its function's frame is not an allocation. *)
+let claims_and_rules (p : program) =
   let funcs = program_funcs p and meths = program_meths p in
-  (* realtime: a fixed point too (a site only ever appears), evaluating again only the
+  Hashtbl.reset raise_sites;
+  Hashtbl.reset raise_busy;
+  (* allocation: a fixed point too (a site only ever appears), evaluating again only the
      functions that read one that changed, as rounds over every function would
      (reads_of looks at no method's overrides: with_overrides, and its cache, are for
      raises_and_fails) *)
@@ -1031,7 +1185,8 @@ let realtime_and_rules (p : program) =
   let ms' = List.filter_map (fun (me : meth) -> enter_mod me.mcls.cmod; if me.munsafe <> None then Some (me, block_unsafe me.mbody) else None) meths in
   List.iter (fun ((f : func), u) -> f.unsafe <- u) fs';
   List.iter (fun ((me : meth), u) -> me.munsafe <- u) ms';
-  check_realtime funcs meths;
+  check_noalloc funcs meths;
+  check_noraise funcs meths;
   (* (an override may raise what the method it overrides does not, 4.2: a call of the method
      tests for what any override raises, callee_raises) *)
   (* the objects whose text the runtime makes: their __str__ may not raise an exception of the
@@ -1083,16 +1238,18 @@ let realtime_and_rules (p : program) =
       if user_classes me.mraises <> [] && List.mem me.mname [ "__add__"; "__sub__"; "__mul__"; "__truediv__"; "__eq__"; "__hash__"; "__lt__"; "__repr__" ]
       then Syntax.Diag.error me.mloc "%s may not raise user exceptions" me.mname) meths
 
-(* The effects report (snakehead check --effects): one line per function and method. It leaves
-   RecursionError out: every call of the program's code may raise it (4.3, counts_func). *)
+(* The effects report (snakehead check --effects): one line per function and method, with what
+   the two claims (SPEC.md 4.5) would find: "noraise" or what it may raise, "noalloc" or the first
+   site that allocates. It leaves RecursionError out, as @noraise does: every call of the
+   program's code may raise it (4.3, counts_func). *)
 let report (m : module_) =
   let line name raises _fails unsafe =
-    let raises = List.filter (fun c -> c != Exceptions.recursion_error) raises in
+    let raises = claimed_raises raises in
     let parts =
-      (if raises = [] then [] else [ "may raise " ^ String.concat ", " (List.map (fun c -> c.cname) raises) ])
-      @ [ (match unsafe with
-          | None -> "realtime"
-          | Some u -> Printf.sprintf "not realtime: line %d %s" u.at.line (describe u)) ]
+      [ (if raises = [] then "noraise" else "may raise " ^ class_names raises);
+        (match unsafe with
+         | None -> "noalloc"
+         | Some u -> Printf.sprintf "may allocate: line %d %s" u.at.line (describe u)) ]
     in
     Printf.sprintf "%s: %s" name (String.concat "; " parts)
   in

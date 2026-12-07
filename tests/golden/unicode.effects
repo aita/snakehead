@@ -1,4 +1,4 @@
-mix: may raise TypeError; not realtime: line 15 allocates a list
-flags: not realtime: line 21 allocates a list
-block: may raise ValueError, TypeError; not realtime: line 32 allocates a str
-main: may raise IndexError, ValueError, TypeError; not realtime: line 45 allocates a list
+mix: may raise TypeError; may allocate: line 15 allocates a list
+flags: noraise; may allocate: line 21 allocates a list
+block: may raise ValueError, TypeError; may allocate: line 32 allocates a str
+main: may raise IndexError, ValueError, TypeError; may allocate: line 45 allocates a list

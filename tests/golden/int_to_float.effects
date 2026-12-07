@@ -1,6 +1,6 @@
-Mover.__init__: realtime
-Mover.step: realtime
-scale: realtime
-half: realtime
-maybe: realtime
-main: may raise IndexError, KeyError; not realtime: line 46 allocates a list
+Mover.__init__: noraise; noalloc
+Mover.step: noraise; noalloc
+scale: noraise; noalloc
+half: noraise; noalloc
+maybe: noraise; noalloc
+main: may raise IndexError, KeyError; may allocate: line 46 allocates a list

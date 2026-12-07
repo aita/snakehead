@@ -164,7 +164,10 @@ void main()
     ::generator_generic::each<Point*>* each_3 = snakehead::make<::generator_generic::each<Point*>>(snakehead::list<Point*>{point_1,
                                                                                                                            point_2});
     while (each_3->__snk_next(p)) {
-        snakehead::print(p->str_(), p->x);
+        // L66: print(p, p.x)
+        snakehead::str __str___1 = p->str_();
+        SNK_CHECK(66);
+        snakehead::print(__str___1, p->x);
     }
     SNK_CHECK(65);
     snakehead::Int v;

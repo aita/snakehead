@@ -1,3 +1,3 @@
-show: realtime
-total: realtime
-main: may raise IndexError, ValueError, TypeError, UnicodeEncodeError, KeyError, UnicodeDecodeError; not realtime: line 18 allocates a bytes
+show: noraise; noalloc
+total: noraise; noalloc
+main: may raise IndexError, ValueError, MemoryError, TypeError, UnicodeEncodeError, KeyError, UnicodeDecodeError; may allocate: line 18 allocates a bytes

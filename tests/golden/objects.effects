@@ -1,9 +1,9 @@
-Shape.__init__: realtime
-Shape.describe: not realtime: line 15 allocates a str
-Square.__init__: realtime
-Square.area: realtime
-Labelled.__init__: realtime
-Labelled.__str__: not realtime: line 33 allocates a str
-Labelled.__repr__: not realtime: line 36 allocates a str
-Segment.__str__: not realtime: line 52 allocates a str
-main: may raise ValueError, IndexError; not realtime: line 69 calls Shape.describe, which allocates a str (line 15)
+Shape.__init__: noraise; noalloc
+Shape.describe: noraise; may allocate: line 15 allocates a str
+Square.__init__: noraise; noalloc
+Square.area: noraise; noalloc
+Labelled.__init__: noraise; noalloc
+Labelled.__str__: noraise; may allocate: line 33 allocates a str
+Labelled.__repr__: noraise; may allocate: line 36 allocates a str
+Segment.__str__: noraise; may allocate: line 52 allocates a str
+main: may raise ValueError, IndexError; may allocate: line 69 calls Shape.describe, which allocates a str (line 15)

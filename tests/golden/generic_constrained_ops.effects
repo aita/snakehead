@@ -1,6 +1,6 @@
-ratio: may raise ZeroDivisionError; realtime
-split: may raise ZeroDivisionError; realtime
-negated: realtime
-mean: may raise IndexError, ZeroDivisionError; not realtime: line 21 calls sum_ratio, which allocates a list (line 26)
-sum_ratio: may raise ZeroDivisionError, IndexError; not realtime: line 26 allocates a list
-main: may raise ZeroDivisionError, IndexError; not realtime: line 35 allocates a list
+ratio: may raise ZeroDivisionError; noalloc
+split: may raise ZeroDivisionError; noalloc
+negated: noraise; noalloc
+mean: may raise IndexError, ZeroDivisionError; may allocate: line 21 calls sum_ratio, which allocates a list (line 26)
+sum_ratio: may raise ZeroDivisionError, IndexError; may allocate: line 26 allocates a list
+main: may raise ZeroDivisionError, IndexError; may allocate: line 35 allocates a list

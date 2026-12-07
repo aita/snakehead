@@ -1,18 +1,18 @@
-SkipOverride.__init__: realtime
-SkipAdd.__init__: realtime
-SkipRedeclare.__init__: realtime
-SkipFactory.__init__: realtime
-SkipInitFalse.__init__: realtime
-SkipLevel2.__init__: realtime
-SkipLevel3.__init__: realtime
-SkipPlain.__init__: realtime
-SkipOverPlain.__init__: realtime
-SkipSlots.__init__: realtime
-SkipSlotsOverB.__init__: realtime
-SkipOverSlots.__init__: realtime
-SkipOverSlotsAgain.__init__: realtime
-names_b: may raise AttributeError, TypeError; not realtime: line 169 allocates a list
-shape: may raise AttributeError; not realtime: line 178 allocates a str
-y_of: may raise AttributeError; realtime
-show: may raise AttributeError, IndexError, TypeError; not realtime: line 189 allocates a list
-main: may raise AttributeError, IndexError, TypeError; not realtime: line 195 allocates a SkipOverride object (it escapes: passed to show, which keeps it at line 195)
+SkipOverride.__init__: noraise; noalloc
+SkipAdd.__init__: noraise; noalloc
+SkipRedeclare.__init__: noraise; noalloc
+SkipFactory.__init__: noraise; noalloc
+SkipInitFalse.__init__: noraise; noalloc
+SkipLevel2.__init__: noraise; noalloc
+SkipLevel3.__init__: noraise; noalloc
+SkipPlain.__init__: noraise; noalloc
+SkipOverPlain.__init__: noraise; noalloc
+SkipSlots.__init__: noraise; noalloc
+SkipSlotsOverB.__init__: noraise; noalloc
+SkipOverSlots.__init__: noraise; noalloc
+SkipOverSlotsAgain.__init__: noraise; noalloc
+names_b: may raise AttributeError, TypeError; may allocate: line 169 allocates a list
+shape: may raise AttributeError; may allocate: line 178 allocates a str
+y_of: may raise AttributeError; noalloc
+show: may raise AttributeError, IndexError, TypeError; may allocate: line 189 allocates a list
+main: may raise AttributeError, IndexError, TypeError; may allocate: line 195 allocates a SkipOverride object (it escapes: passed to show, which keeps it at line 195)

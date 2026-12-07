@@ -1,2 +1,2 @@
-table: may raise TypeError; not realtime: line 6 allocates a dict
-main: may raise TypeError, ValueError; not realtime: line 10 calls table, which allocates a dict (line 6)
+table: may raise TypeError; may allocate: line 6 allocates a dict
+main: may raise TypeError, ValueError; may allocate: line 10 calls table, which allocates a dict (line 6)

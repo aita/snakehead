@@ -1,6 +1,6 @@
 (* Escape analysis: an object that never outlives the
    function creating it lives in that function's frame (snakehead::stack<T>) instead of on the
-   script heap. It is then not an allocation, so realtime code may create it.
+   script heap. It is then not an allocation, so @noalloc code may create it.
 
    The values followed are locals, self and allocation sites (a class's constructor call).
    Assignments make a value flow into a local; an escaping use (returned, yielded, raised,
@@ -20,7 +20,7 @@ type value = V of int | S | A of int  (** a local, self, an allocation site (by 
 
 (* -- results ---------------------------------------------------------------------- *)
 
-(* Lifetime of the tables below: one program, from Escape.run (Passes.analyse) on; the realtime
+(* Lifetime of the tables below: one program, from Escape.run (Passes.analyse) on; the @noalloc
    check and the lowering read them. The sites, by their id (Hir.Ctor). *)
 
 let frame_sites : (int, unit) Hashtbl.t = Hashtbl.create 16
@@ -29,7 +29,7 @@ let reports : (string * loc * string * string) list ref = ref []
 
 let is_frame (site : int) = Hashtbl.mem frame_sites site
 
-(* Why a site's object is on the heap (for the realtime message), if it is. *)
+(* Why a site's object is on the heap (for the @noalloc message), if it is. *)
 let heap_reason (site : int) = Hashtbl.find_opt heap_reasons site
 
 (* -- parameter summaries ---------------------------------------------------------- *)

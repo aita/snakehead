@@ -1,16 +1,16 @@
-Box.__init__: realtime
-http: not realtime: line 49 allocates a str
-color_name: realtime
-warm: realtime
-where: not realtime: line 77 allocates a str
-shape: not realtime: line 91 allocates a str
-flag: realtime
-value: not realtime: line 123 allocates a str
-command: may raise IndexError; not realtime: line 139 allocates a str
-pair: not realtime: line 157 allocates a str
-nested: may raise IndexError; not realtime: line 166 allocates a list
-grid: realtime
-settings: may raise KeyError, RuntimeError; not realtime: line 192 allocates a dict
-maybe: realtime
-rows: not realtime: line 211 allocates a list
-main: may raise IndexError, KeyError, RuntimeError; not realtime: line 225 allocates a list
+Box.__init__: noraise; noalloc
+http: noraise; may allocate: line 49 allocates a str
+color_name: noraise; noalloc
+warm: noraise; noalloc
+where: noraise; may allocate: line 77 allocates a str
+shape: noraise; may allocate: line 91 allocates a str
+flag: noraise; noalloc
+value: noraise; may allocate: line 123 allocates a str
+command: may raise IndexError; may allocate: line 139 allocates a str
+pair: noraise; may allocate: line 157 allocates a str
+nested: may raise IndexError; may allocate: line 166 allocates a list
+grid: noraise; noalloc
+settings: may raise KeyError, RuntimeError; may allocate: line 192 allocates a dict
+maybe: noraise; noalloc
+rows: noraise; may allocate: line 211 allocates a list
+main: may raise IndexError, KeyError, RuntimeError; may allocate: line 225 allocates a list

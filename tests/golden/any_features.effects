@@ -1,13 +1,13 @@
-Node.__init__: realtime
-Node.take: realtime
-Node.data_or: may raise TypeError, AttributeError; realtime
-kind_of: realtime
-values: not realtime: line 51 is a generator, whose call allocates its frame
-keep: realtime
-Holder.__init__: realtime
-Holder.get: realtime
-tag: realtime
-maybe: realtime
-main: may raise TypeError, AttributeError, KeyError, IndexError, ValueError; not realtime: line 94 allocates a Node object (it escapes: passed to Node.take, which keeps it at line 94)
-lambda (line 104): realtime
-note (line 109): not realtime: line 110 appends to a list, which can allocate
+Node.__init__: noraise; noalloc
+Node.take: noraise; noalloc
+Node.data_or: may raise TypeError, AttributeError; noalloc
+kind_of: noraise; noalloc
+values: noraise; may allocate: line 51 is a generator, whose call allocates its frame
+keep: noraise; noalloc
+Holder.__init__: noraise; noalloc
+Holder.get: noraise; noalloc
+tag: noraise; noalloc
+maybe: noraise; noalloc
+main: may raise TypeError, AttributeError, KeyError, IndexError, ValueError; may allocate: line 94 allocates a Node object (it escapes: passed to Node.take, which keeps it at line 94)
+lambda (line 104): noraise; noalloc
+note (line 109): noraise; may allocate: line 110 appends to a list, which can allocate

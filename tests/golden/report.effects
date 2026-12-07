@@ -1,5 +1,5 @@
 [totals.py]
-Tally.__init__: realtime
-Tally.add_all: may raise Exception; realtime
+Tally.__init__: noraise; noalloc
+Tally.add_all: may raise Exception; noalloc
 [report.py]
-main: may raise Exception; not realtime: line 8 allocates a list
+main: may raise Exception; may allocate: line 8 allocates a list
