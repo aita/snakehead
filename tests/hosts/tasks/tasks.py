@@ -1,18 +1,20 @@
 """Coroutines as tasks against a mock of the core's scheduler (mockcore, SPEC.md 9.4 C6):
 async def and await of the host's awaitables, each typed by its result (a Sleep gives an int,
 a Fetch a str, a Task nothing); a nested await of a coroutine, which runs inside the same task;
-a waiter of a task that failed (it gets the exception), faulted (TaskFailed, decision D6) or
-was cancelled (TaskCancelled); a cancel deferred to the end of the tasks stage, one task
-catching it; a fetch that fails; try/finally and with around awaits; a task spawned by a task;
-awaits inside larger expressions and in a finally clause; a generic coroutine; the host's
-exception classes raised by the script, and a subclass of one.
+a waiter of a task that failed gets the task's own exception (SPEC.md 9.4 C6: an Oops, an
+IndexError), and of one that was cancelled the TaskCancelled, several waiters one object; a
+cancel deferred to the end of the tasks stage, one task catching it, one whose
+`except Exception` does not (TaskCancelled is under BaseException); a fetch that fails;
+try/finally and with around awaits; a task spawned by a task; awaits inside larger expressions
+and in a finally clause; a generic coroutine; the host's exception classes raised by the
+script, and a subclass of one.
 
 The driver (tasks_run.cpp; run.py under CPython) resumes the tasks one frame at a time, with
 garbage made and the collector run between frames in its test mode: coroutines and what they
 wait on are held only by the scheduler's table and the coroutines' own fields."""
 from types import TracebackType
 
-from mockcore import Task, TaskCancelled, TaskFailed, fetch, frame, sleep, spawn
+from mockcore import FetchError, Task, TaskCancelled, fetch, frame, sleep, spawn
 
 
 class Oops(Exception):
@@ -97,10 +99,22 @@ async def waiter(name: str, t: Task) -> None:
         print(name, "saw done", frame())
     except Oops as e:
         print(name, "saw Oops", e.code, frame())
-    except TaskFailed:
-        print(name, "saw TaskFailed", frame())
+    except IndexError:
+        print(name, "saw IndexError", frame())
     except TaskCancelled:
         print(name, "saw TaskCancelled", frame())
+
+
+async def witness(name: str, t: Task, seen: list[BaseException]) -> None:
+    # several waiters of one task get one object (9.4 C6)
+    try:
+        await t
+        print(name, "saw done", frame())
+    except BaseException as e:
+        seen.append(e)
+        print(name, "saw", type(e).__name__, frame())
+        if len(seen) == 2:
+            print(name, "same object", seen[0] is seen[1])
 
 
 async def sleeper() -> None:
@@ -128,11 +142,20 @@ async def stubborn() -> None:
     print("stubborn ends", frame())
 
 
+async def swallower() -> None:
+    # `except Exception` does not catch a cancel: TaskCancelled is under BaseException
+    try:
+        await sleep(5)
+    except Exception:
+        print("swallower swallowed the cancel", frame())
+    print("swallower ends", frame())
+
+
 async def bad_fetch() -> None:
     try:
         text = await fetch("")
         print("fetched", text)
-    except TaskFailed:
+    except FetchError:
         print("fetch failed", frame())
 
 
@@ -190,7 +213,7 @@ async def meddler(sc: Score) -> None:
     print("meddler set points", frame())
 
 
-class Lost(TaskFailed):
+class Lost(FetchError):
     """A script's subclass of a host exception class."""
 
     def __init__(self, code: int) -> None:
@@ -203,14 +226,17 @@ def host_exceptions() -> None:
     the host's class, isinstance and type(e).__name__."""
     try:
         raise Lost(3)
-    except TaskFailed as e:
-        print("caught", type(e).__name__, isinstance(e, Lost), isinstance(e, TaskCancelled), isinstance(e, Exception))
+    except FetchError as e:
+        print("caught", type(e).__name__, isinstance(e, Lost), isinstance(e, Exception))
         if isinstance(e, Lost):
             print("code", e.code)
     try:
-        raise TaskCancelled()
-    except Exception as e:
-        print("caught", type(e).__name__, isinstance(e, TaskCancelled), isinstance(e, TaskFailed))
+        try:
+            raise TaskCancelled()
+        except Exception:
+            print("TaskCancelled caught as an Exception")
+    except BaseException as e:
+        print("caught", type(e).__name__, isinstance(e, TaskCancelled), isinstance(e, Exception), isinstance(e, FetchError))
 
 
 def setup() -> None:
@@ -218,11 +244,20 @@ def setup() -> None:
     spawn(walker())
     f = spawn(failing(7))
     spawn(waiter("w-fail", f))
+    seen_fail: list[BaseException] = []
+    spawn(witness("x-fail-1", f, seen_fail))
+    spawn(witness("x-fail-2", f, seen_fail))
     g = spawn(faulting([1, 2]))
     spawn(waiter("w-fault", g))
     s = spawn(sleeper())
     spawn(waiter("w-cancel", s))
+    seen_cancel: list[BaseException] = []
+    spawn(witness("x-cancel-1", s, seen_cancel))
+    spawn(witness("x-cancel-2", s, seen_cancel))
     spawn(canceller(s, 2))
+    sw = spawn(swallower())
+    spawn(waiter("w-swallow", sw))
+    spawn(canceller(sw, 1))
     st = spawn(stubborn())
     spawn(canceller(st, 1))
     spawn(bad_fetch())

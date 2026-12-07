@@ -7,13 +7,13 @@ from snakehead import allocates, cpp, reenters, virtual
 __cpp_module__: Final = "mockcore"
 
 
-@cpp("mockcore::TaskFailed")
-class TaskFailed(Exception):
+@cpp("mockcore::FetchError")
+class FetchError(Exception):
     ...
 
 
 @cpp("mockcore::TaskCancelled")
-class TaskCancelled(Exception):
+class TaskCancelled(BaseException):
     ...
 
 

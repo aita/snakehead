@@ -2,27 +2,29 @@ Oops.__init__: noraise; noalloc
 Span.__init__: noraise; noalloc
 Span.__enter__: may raise Exception; noalloc
 Span.__exit__: may raise Exception; noalloc
-Counter.__init__: noraise; may allocate: line 38 allocates a list
-Counter.tick: noraise; may allocate: line 40 creates a generator, which allocates its frame
-nap: may raise Exception, TaskFailed, TaskCancelled, ValueError, Oops, IndexError; may allocate: line 47 is a generator, whose call allocates its frame
-load_all: may raise Exception, TaskFailed, TaskCancelled, ValueError, Oops, IndexError; may allocate: line 52 is a generator, whose call allocates its frame
-child: may raise Exception, TaskFailed, TaskCancelled, ValueError, Oops, IndexError; may allocate: line 60 is a generator, whose call allocates its frame
-walker: may raise Exception, TaskFailed, TaskCancelled, ValueError, Oops, IndexError; may allocate: line 66 is a generator, whose call allocates its frame
-failing: may raise Exception, TaskFailed, TaskCancelled, ValueError, Oops, IndexError; may allocate: line 81 is a generator, whose call allocates its frame
-faulting: may raise Exception, TaskFailed, TaskCancelled, ValueError, Oops, IndexError; may allocate: line 86 is a generator, whose call allocates its frame
-waiter: may raise Exception, ValueError, IndexError; may allocate: line 94 is a generator, whose call allocates its frame
-sleeper: may raise Exception, TaskFailed, TaskCancelled, ValueError, Oops, IndexError; may allocate: line 106 is a generator, whose call allocates its frame
-canceller: may raise Exception, TaskFailed, TaskCancelled, ValueError, Oops, IndexError; may allocate: line 115 is a generator, whose call allocates its frame
-stubborn: may raise Exception, TaskFailed, ValueError, Oops, IndexError, TaskCancelled; may allocate: line 122 is a generator, whose call allocates its frame
-bad_fetch: may raise Exception, TaskCancelled, ValueError, Oops, IndexError; may allocate: line 131 is a generator, whose call allocates its frame
-quick: may raise Exception; may allocate: line 139 is a generator, whose call allocates its frame
-spawner: may raise Exception, TaskFailed, TaskCancelled, ValueError, Oops, IndexError; may allocate: line 143 is a generator, whose call allocates its frame
-Score.__init__: noraise; may allocate: line 155 allocates a list
-twice: may raise Exception, TaskFailed, TaskCancelled, ValueError, Oops, IndexError; may allocate: line 158 is a generator, whose call allocates its frame
-scorer: may raise Exception, TaskFailed, TaskCancelled, ValueError, Oops, IndexError; may allocate: line 164 is a generator, whose call allocates its frame
-meddler: may raise Exception, TaskFailed, TaskCancelled, ValueError, Oops, IndexError; may allocate: line 187 is a generator, whose call allocates its frame
+Counter.__init__: noraise; may allocate: line 40 allocates a list
+Counter.tick: noraise; may allocate: line 42 creates a generator, which allocates its frame
+nap: may raise Exception, FetchError, TaskCancelled, ValueError, Oops, IndexError; may allocate: line 49 is a generator, whose call allocates its frame
+load_all: may raise Exception, FetchError, TaskCancelled, ValueError, Oops, IndexError; may allocate: line 54 is a generator, whose call allocates its frame
+child: may raise Exception, FetchError, TaskCancelled, ValueError, Oops, IndexError; may allocate: line 62 is a generator, whose call allocates its frame
+walker: may raise Exception, FetchError, TaskCancelled, ValueError, Oops, IndexError; may allocate: line 68 is a generator, whose call allocates its frame
+failing: may raise Exception, FetchError, TaskCancelled, ValueError, Oops, IndexError; may allocate: line 83 is a generator, whose call allocates its frame
+faulting: may raise Exception, FetchError, TaskCancelled, ValueError, Oops, IndexError; may allocate: line 88 is a generator, whose call allocates its frame
+waiter: may raise Exception, FetchError, ValueError; may allocate: line 96 is a generator, whose call allocates its frame
+witness: may raise Exception, IndexError; may allocate: line 108 is a generator, whose call allocates its frame
+sleeper: may raise Exception, FetchError, TaskCancelled, ValueError, Oops, IndexError; may allocate: line 120 is a generator, whose call allocates its frame
+canceller: may raise Exception, FetchError, TaskCancelled, ValueError, Oops, IndexError; may allocate: line 129 is a generator, whose call allocates its frame
+stubborn: may raise Exception, FetchError, ValueError, Oops, IndexError, TaskCancelled; may allocate: line 136 is a generator, whose call allocates its frame
+swallower: may raise TaskCancelled, Exception; may allocate: line 145 is a generator, whose call allocates its frame
+bad_fetch: may raise Exception, TaskCancelled, ValueError, Oops, IndexError; may allocate: line 154 is a generator, whose call allocates its frame
+quick: may raise Exception; may allocate: line 162 is a generator, whose call allocates its frame
+spawner: may raise Exception, FetchError, TaskCancelled, ValueError, Oops, IndexError; may allocate: line 166 is a generator, whose call allocates its frame
+Score.__init__: noraise; may allocate: line 178 allocates a list
+twice: may raise Exception, FetchError, TaskCancelled, ValueError, Oops, IndexError; may allocate: line 181 is a generator, whose call allocates its frame
+scorer: may raise Exception, FetchError, TaskCancelled, ValueError, Oops, IndexError; may allocate: line 187 is a generator, whose call allocates its frame
+meddler: may raise Exception, FetchError, TaskCancelled, ValueError, Oops, IndexError; may allocate: line 210 is a generator, whose call allocates its frame
 Lost.__init__: noraise; noalloc
-host_exceptions: noraise; may allocate: line 207 allocates a str
-setup: may raise Exception; may allocate: line 217 calls host_exceptions, which allocates a str (line 207)
-churn: noraise; may allocate: line 240 allocates a list
-Counter_tick: may raise Exception, TaskFailed, TaskCancelled, ValueError, Oops, IndexError; may allocate: line 40 is a generator, whose call allocates its frame
+host_exceptions: noraise; may allocate: line 230 allocates a str
+setup: may raise Exception; may allocate: line 243 calls host_exceptions, which allocates a str (line 230)
+churn: noraise; may allocate: line 275 allocates a list
+Counter_tick: may raise Exception, FetchError, TaskCancelled, ValueError, Oops, IndexError; may allocate: line 42 is a generator, whose call allocates its frame

@@ -3818,26 +3818,30 @@ scheduler before the core's own exists (`tests/hosts/tasks`).
   has `__await__(self) -> Generator[None, None, T]`, which stubgen writes from its `result()`):
   if `w->ready()` is false the coroutine yields `w` and suspends; when resumed, a pending
   exception (cancel, throw) leaves it, `snakehead::await_failed(w)` raises `w->error` (set by the
-  host: what the waited task raised, or an exception of the host's own, such as the mock's
-  TaskFailed when the task faulted and TaskCancelled), and otherwise
+  host: the waited task's own exception object, the same object for every waiter, or an
+  exception of the host's own, such as the mock's FetchError and TaskCancelled), and otherwise
   the result is `w->result()` (a str result, the host's `std::string_view`, is copied). The
   core carries no script values: the result stays in the awaitable.
 - **What the host does** (tests/hosts/tasks/mockcore.cppm): it keeps each task's coroutine in
   a table its root tracer traces, resumes it with `next(w)` under `snakehead::guarded_call`
-  (waiting on `w`, done, failed with the exception it took, or faulted), and stores what a
-  waiter gets in the Task, which is itself awaitable. Cancel is deferred to the end of the tasks
+  (waiting on `w`, done, failed with the exception it took, or stopped by a fatal error, after
+  which the mock ends the run as a host rebuilds the scene), and stores what a waiter gets in
+  the Task, which is itself awaitable: the task's own exception, whatever its class (SPEC.md
+  9.4 C6, C4: there is no `TaskFailed`), one object that each waiter raises in turn, in
+  the scheduler's order, as the CPython twin does. Cancel is deferred to the end of the tasks
   stage, where TaskCancelled is raised where the task waits (a task that has not started ends
-  at once). `TaskFailed` and `TaskCancelled` are the mock host's own exception classes
-  (`from mockcore import TaskFailed`): Snakehead knows neither by name.
+  at once); the object that leaves the task is the one its waiters get. `FetchError` and
+  `TaskCancelled` (under `BaseException`, as `asyncio.CancelledError`) are the mock host's own
+  exception classes (`from mockcore import TaskCancelled`): Snakehead knows neither by name.
 - **A host's exception classes**: a host declares its own as host classes whose base is a
-  built-in exception. In C++ a class derives from the runtime's class (`struct TaskCancelled :
+  built-in exception. In C++ a class derives from the runtime's class (`struct FetchError :
   snakehead::Exception`) with its `gc_type` and its `descriptor` (`describe<C,
-  snakehead::BaseException, snakehead::Exception>("TaskCancelled", "mockcore")`, its `__module__`
-  the stub's module); stubgen writes it as `class TaskCancelled(Exception)` (and with
+  snakehead::BaseException, snakehead::Exception>("FetchError", "mockcore")`, its `__module__`
+  the stub's module); stubgen writes it as `class FetchError(Exception)` (and with
   `descriptors=True` defines both, the built-in ancestors included) when the C++ base is spelled
   `snakehead::Exception` (qualified: stubgen reads the base as written, so a base named through a
   using-directive is not recognised); a stub may also name the built-in base by hand. Scripts
-  make and raise it (`raise TaskCancelled()`, as in CPython), subclass it, catch it, test it
+  make and raise it (`raise FetchError()`, as in CPython), subclass it, catch it, test it
   with `isinstance` and let it propagate as any exception; the host raises it too (`raise()`,
   `Awaitable::error`). An `await` of a host awaitable raises what a generator may raise plus the
   exception classes the program's stubs declare (every loaded stub's, not only the awaitable's
@@ -3846,8 +3850,9 @@ scheduler before the core's own exists (`tests/hosts/tasks`).
   rescanned at a mark's end, with the awaitable and the inner coroutine they hold in fields.
   `tests/hosts/tasks` runs the tasks one frame at a time with the collector in its test mode,
   against its CPython twin (`mockcore.py`, which drives the coroutines with `send()` and
-  `throw()`, no asyncio): nested awaits, the three kinds of task ending seen by waiters, a
-  cancel caught by the task, a fetch that fails, a task spawned by a task, and with and
+  `throw()`, no asyncio): nested awaits, the three kinds of task ending seen by waiters, two
+  waiters of one failed or cancelled task getting one object, a cancel caught by the task and
+  one an `except Exception` does not catch, a fetch that fails, a task spawned by a task, and with and
   try/finally around awaits.
 
 ## Jobs

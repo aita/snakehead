@@ -1,14 +1,15 @@
 // The tasks test's host (hand-written host code): a mock of the engine's 0.2 scheduler as SPEC.md
 // 9.4 C6 proposes it, before the core's own exists. A task runs a coroutine (an async def's
-// call); resuming it gives waiting, done, failed or faulted; what it waits on is a host object
+// call); resuming it gives waiting, done, failed or stopped; what it waits on is a host object
 // deriving from snakehead::Awaitable, whose result generated code reads after the suspension
 // (typed per awaitable: Sleep gives an int, Fetch a str, Task nothing). The core carries no
 // script values: the coroutine yields the awaitable, and the result stays in it. A waiter of a
-// task that failed gets its exception; of one that faulted, TaskFailed (decision D6); of one
-// that was cancelled, TaskCancelled. Both are this host's own exception classes, declared in
-// its stub as any host class is (Snakehead knows neither by name). Cancel is deferred to the
-// end of the tasks stage. The scheduler keeps its tasks in a table the collector reaches
-// through a root tracer.
+// task that failed gets the task's own exception object (9.4 C6: no wrapper), every waiter the
+// same object, in the scheduler's order; of one that was cancelled, the one TaskCancelled made
+// when it was cancelled. TaskCancelled (under BaseException, as asyncio.CancelledError) and
+// FetchError are this host's own exception classes, declared in its stub as any host class is
+// (Snakehead knows neither by name). Cancel is deferred to the end of the tasks stage. The
+// scheduler keeps its tasks in a table the collector reaches through a root tracer.
 module;
 
 #include <cstddef>
@@ -22,14 +23,16 @@ import snakehead;
 
 export namespace mockcore {
 
-// What a waiter gets at its suspension when the task it waits on faulted (decision D6).
-struct TaskFailed : snakehead::Exception {
+// What a failed fetch raises at its waiter's suspension.
+struct FetchError : snakehead::Exception {
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
 };
 
-// What a cancelled task gets where it waits, and what its waiters get.
-struct TaskCancelled : snakehead::Exception {
+// What a cancelled task gets where it waits, and what its waiters get (one object for all of
+// them). Under BaseException, as asyncio.CancelledError, so `except Exception` does not
+// swallow a cancel.
+struct TaskCancelled : snakehead::BaseException {
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
 };
@@ -45,7 +48,7 @@ struct Sleep : snakehead::Awaitable {
 };
 
 // A load that completes some frames later (one per character of its name) with a text; an
-// empty name fails at once, with the TaskFailed the host makes for it.
+// empty name fails at once, with a FetchError the host makes for it.
 struct Fetch : snakehead::Awaitable {
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
@@ -63,7 +66,7 @@ struct Task : snakehead::Awaitable {
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
     std::int64_t id = 0;
-    std::int64_t state = 0;   // 0 waiting, 1 done, 2 failed, 3 faulted, 4 cancelled
+    std::int64_t state = 0;   // 0 waiting, 1 done, 2 failed, 3 stopped (a fatal error), 4 cancelled
     bool cancel_requested = false;
 
     bool ready() const noexcept override { return state != 0; }
@@ -94,7 +97,8 @@ std::int64_t frame() noexcept;
 // One frame's tasks stage: each task that is not waiting on an awaitable that is not ready is
 // resumed once, in spawn order, under a host entry of its own; then the cancels asked for in
 // the stage are carried out; then the frame advances. Prints each task's end. False when no
-// task is left waiting.
+// task is left waiting, or after a fatal error (the host rebuilds the scene, SPEC.md 9.4 C6;
+// this mock ends the run).
 bool run_frame() noexcept;
 
 // Called once before the first frame: the scheduler's root tracer.
@@ -112,6 +116,7 @@ struct Entry {
 
 std::vector<Entry> entries;
 std::int64_t now = 0;
+bool scene_dropped = false;
 
 void trace_entries(snakehead::Tracer& t, void*) noexcept
 {
@@ -127,7 +132,7 @@ const char* state_name(std::int64_t s)
     switch (s) {
     case 1: return "done";
     case 2: return "failed";
-    case 3: return "faulted";
+    case 3: return "stopped";
     default: return "cancelled";
     }
 }
@@ -145,26 +150,12 @@ void finish(std::size_t i, std::int64_t state, snakehead::BaseException* error, 
         snakehead::print("task", snakehead::Int(e.task->id), snakehead::str(state_name(state)));
 }
 
-// What the CPython twin reports as a fault (mockcore.py's FAULTS): an operation's error that the
-// runtime raised as a pending exception (a region's record turns a fault into one, C3) faults
-// the task as one that jumped out does.
-bool is_fault_class(snakehead::BaseException* e)
-{
-    static const snakehead::Descriptor* const faults[] = {
-        &snakehead::IndexError::descriptor,     &snakehead::KeyError::descriptor,
-        &snakehead::ZeroDivisionError::descriptor, &snakehead::OverflowError::descriptor,
-        &snakehead::AssertionError::descriptor, &snakehead::RecursionError::descriptor,
-        &snakehead::MemoryError::descriptor,    &snakehead::ValueError::descriptor,
-        &snakehead::TypeError::descriptor,      &snakehead::RuntimeError::descriptor};
-    for (const snakehead::Descriptor* d : faults)
-        if (snakehead::is_instance(e, d))
-            return true;
-    return false;
-}
-
-// resume(task) -> waiting | done | failed | faulted (C6). With `cancelling`, TaskCancelled is
-// raised where the coroutine waits first (a coroutine that has not started ends at once). The
-// script code may spawn tasks, so the entry is found again after it ran.
+// resume(task) -> waiting | done | failed | stopped (C6). With `cancelling`, TaskCancelled is
+// raised where the coroutine waits first (a coroutine that has not started ends at once). A
+// task that fails keeps its own exception for its waiters, whatever its class; one that the
+// cancel's object leaves is cancelled. A fatal error (one that is not an exception object,
+// SPEC.md 4.4) has no waiters to tell: the host rebuilds the scene, which this mock does by
+// ending the run. The script code may spawn tasks, so the entry is found again after it ran.
 void resume(std::size_t i, bool cancelling)
 {
     snakehead::Coroutine<snakehead::NoneType>* coroutine = entries[i].coroutine;
@@ -185,17 +176,14 @@ void resume(std::size_t i, bool cancelling)
     });
     if (faulted) {
         // dead: neither resumed nor closed again (its cleanups ran during the unwind)
-        finish(i, 3, snakehead::make<mockcore::TaskFailed>(), snakehead::fault_name());
+        finish(i, 3, nullptr, snakehead::fault_name());
+        scene_dropped = true;
     } else if (suspended) {
         entries[i].waiting = snakehead::shaded(waits);
     } else if (failed != nullptr) {
         if (snakehead::is_instance(failed, &mockcore::TaskCancelled::descriptor))
             finish(i, 4, failed, nullptr);
-        else if (is_fault_class(failed)) {
-            mockcore::TaskFailed* err = snakehead::make<mockcore::TaskFailed>();
-            err->cause = failed;
-            finish(i, 3, err, snakehead::type_of(failed)->name);
-        } else
+        else
             finish(i, 2, failed, snakehead::type_of(failed)->name);
     } else {
         finish(i, 1, nullptr, nullptr);
@@ -204,12 +192,12 @@ void resume(std::size_t i, bool cancelling)
 
 }  // namespace
 
-const snakehead::GcType mockcore::TaskFailed::gc_type = snakehead::heap_type<mockcore::TaskFailed>();
-const snakehead::Descriptor mockcore::TaskFailed::descriptor =
-    snakehead::describe<mockcore::TaskFailed, snakehead::BaseException, snakehead::Exception>("TaskFailed", "mockcore");
+const snakehead::GcType mockcore::FetchError::gc_type = snakehead::heap_type<mockcore::FetchError>();
+const snakehead::Descriptor mockcore::FetchError::descriptor =
+    snakehead::describe<mockcore::FetchError, snakehead::BaseException, snakehead::Exception>("FetchError", "mockcore");
 const snakehead::GcType mockcore::TaskCancelled::gc_type = snakehead::heap_type<mockcore::TaskCancelled>();
 const snakehead::Descriptor mockcore::TaskCancelled::descriptor =
-    snakehead::describe<mockcore::TaskCancelled, snakehead::BaseException, snakehead::Exception>("TaskCancelled", "mockcore");
+    snakehead::describe<mockcore::TaskCancelled, snakehead::BaseException>("TaskCancelled", "mockcore");
 const snakehead::GcType mockcore::Sleep::gc_type = snakehead::heap_type<mockcore::Sleep>();
 const snakehead::Descriptor mockcore::Sleep::descriptor = snakehead::describe<mockcore::Sleep>("Sleep");
 const snakehead::GcType mockcore::Fetch::gc_type = snakehead::heap_type<mockcore::Fetch>();
@@ -240,7 +228,7 @@ mockcore::Fetch* mockcore::fetch(std::string_view name) noexcept
     Fetch* f = snakehead::make<Fetch>();
     f->due = now + static_cast<std::int64_t>(name.size());
     if (name.empty()) {
-        f->error = snakehead::shaded(static_cast<snakehead::BaseException*>(snakehead::make<mockcore::TaskFailed>()));
+        f->error = snakehead::shaded(static_cast<snakehead::BaseException*>(snakehead::make<mockcore::FetchError>()));
         return f;
     }
     for (char c : name) {
@@ -258,19 +246,24 @@ bool mockcore::run_frame() noexcept
 {
     // tasks spawned during the stage wait for the next frame
     const std::size_t n = entries.size();
-    for (std::size_t i = 0; i < n; i++) {
+    for (std::size_t i = 0; i < n && !scene_dropped; i++) {
         const Entry& e = entries[i];
         if (e.task->state != 0 || (e.waiting != nullptr && !e.waiting->ready()))
             continue;
         resume(i, false);
     }
-    for (std::size_t i = 0; i < entries.size(); i++) {
+    for (std::size_t i = 0; i < entries.size() && !scene_dropped; i++) {
         if (entries[i].task->state == 0 && entries[i].task->cancel_requested) {
             entries[i].task->cancel_requested = false;
             resume(i, true);
         }
     }
     now += 1;
+    if (scene_dropped) {
+        snakehead::print("scene ends after a fatal error");
+        entries.clear();
+        return false;
+    }
     for (const Entry& e : entries)
         if (e.task->state == 0)
             return true;

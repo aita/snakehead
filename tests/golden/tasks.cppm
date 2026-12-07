@@ -7,11 +7,13 @@
 // Coroutines as tasks against a mock of the core's scheduler (mockcore, SPEC.md 9.4 C6):
 // async def and await of the host's awaitables, each typed by its result (a Sleep gives an int,
 // a Fetch a str, a Task nothing); a nested await of a coroutine, which runs inside the same task;
-// a waiter of a task that failed (it gets the exception), faulted (TaskFailed, decision D6) or
-// was cancelled (TaskCancelled); a cancel deferred to the end of the tasks stage, one task
-// catching it; a fetch that fails; try/finally and with around awaits; a task spawned by a task;
-// awaits inside larger expressions and in a finally clause; a generic coroutine; the host's
-// exception classes raised by the script, and a subclass of one.
+// a waiter of a task that failed gets the task's own exception (SPEC.md 9.4 C6: an Oops, an
+// IndexError), and of one that was cancelled the TaskCancelled, several waiters one object; a
+// cancel deferred to the end of the tasks stage, one task catching it, one whose
+// `except Exception` does not (TaskCancelled is under BaseException); a fetch that fails;
+// try/finally and with around awaits; a task spawned by a task; awaits inside larger expressions
+// and in a finally clause; a generic coroutine; the host's exception classes raised by the
+// script, and a subclass of one.
 //
 // The driver (tasks_run.cpp; run.py under CPython) resumes the tasks one frame at a time, with
 // garbage made and the collector run between frames in its test mode: coroutines and what they
@@ -30,37 +32,37 @@ export namespace tasks {
 
 struct Counter;
 
-// L18: class Oops(Exception):
+// L20: class Oops(Exception):
 struct Oops : snakehead::Exception {
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
     snakehead::Int code{};
 
-    // L19: def __init__(self, code: int) -> None:
+    // L21: def __init__(self, code: int) -> None:
     void init_(snakehead::Int code);
 
     void trace_fields(snakehead::Tracer& t) const;
 };
 
-// L24: class Span:
+// L26: class Span:
 struct Span : snakehead::Object {
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
     snakehead::str name{};
 
-    // L25: def __init__(self, name: str) -> None:
+    // L27: def __init__(self, name: str) -> None:
     void init_(snakehead::str name);
 
-    // L28: def __enter__(self) -> None:
+    // L30: def __enter__(self) -> None:
     void enter_();
 
-    // L31: def __exit__(self, exc_type: type[BaseException] | None, exc: BaseException | None, tb: TracebackType | None) -> None:
+    // L33: def __exit__(self, exc_type: type[BaseException] | None, exc: BaseException | None, tb: TracebackType | None) -> None:
     bool exit_(snakehead::BaseException* exc);
 
     void trace_fields(snakehead::Tracer& t) const;
 };
 
-// L36: class Counter:
+// L38: class Counter:
 struct Counter : snakehead::Object {
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
@@ -73,33 +75,33 @@ struct Counter : snakehead::Object {
     void trace_fields(snakehead::Tracer& t) const;
 };
 
-// L152: class Score:
+// L175: class Score:
 struct Score : snakehead::Object {
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
     snakehead::Int points{};
     snakehead::list<snakehead::str> log{};
 
-    // L153: def __init__(self) -> None:
+    // L176: def __init__(self) -> None:
     void init_();
 
     void trace_fields(snakehead::Tracer& t) const;
 };
 
-// L193: class Lost(TaskFailed):
+// L216: class Lost(FetchError):
 // A script's subclass of a host exception class.
-struct Lost : mockcore::TaskFailed {
+struct Lost : mockcore::FetchError {
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
     snakehead::Int code{};
 
-    // L196: def __init__(self, code: int) -> None:
+    // L219: def __init__(self, code: int) -> None:
     void init_(snakehead::Int code);
 
     void trace_fields(snakehead::Tracer& t) const;
 };
 
-// L47: async def nap(n: int) -> int:
+// L49: async def nap(n: int) -> int:
 // A coroutine: a state machine on the heap, which yields what it waits on; `state` says where next() resumes.
 struct nap final : snakehead::Generator<snakehead::Awaitable*, snakehead::NoneType, snakehead::Int> {
     static const snakehead::GcType gc_type;
@@ -125,7 +127,7 @@ struct nap final : snakehead::Generator<snakehead::Awaitable*, snakehead::NoneTy
     void trace_fields(snakehead::Tracer& t) const;
 };
 
-// L52: async def load_all(names: list[str]) -> list[str]:
+// L54: async def load_all(names: list[str]) -> list[str]:
 // A coroutine: a state machine on the heap, which yields what it waits on; `state` says where next() resumes.
 struct load_all final : snakehead::Generator<snakehead::Awaitable*, snakehead::NoneType, snakehead::list<snakehead::str>> {
     static const snakehead::GcType gc_type;
@@ -155,7 +157,7 @@ struct load_all final : snakehead::Generator<snakehead::Awaitable*, snakehead::N
     void trace_fields(snakehead::Tracer& t) const;
 };
 
-// L60: async def child(label: str) -> None:
+// L62: async def child(label: str) -> None:
 // A coroutine: a state machine on the heap, which yields what it waits on; `state` says where next() resumes.
 struct child final : snakehead::Generator<snakehead::Awaitable*, snakehead::NoneType, snakehead::NoneType> {
     static const snakehead::GcType gc_type;
@@ -182,7 +184,7 @@ struct child final : snakehead::Generator<snakehead::Awaitable*, snakehead::None
     void trace_fields(snakehead::Tracer& t) const;
 };
 
-// L40: async def tick(self, n: int) -> int:
+// L42: async def tick(self, n: int) -> int:
 // A coroutine: a state machine on the heap, which yields what it waits on; `state` says where next() resumes.
 struct Counter_tick final : snakehead::Generator<snakehead::Awaitable*, snakehead::NoneType, snakehead::Int> {
     static const snakehead::GcType gc_type;
@@ -210,7 +212,7 @@ struct Counter_tick final : snakehead::Generator<snakehead::Awaitable*, snakehea
     void trace_fields(snakehead::Tracer& t) const;
 };
 
-// L66: async def walker() -> None:
+// L68: async def walker() -> None:
 // A coroutine: a state machine on the heap, which yields what it waits on; `state` says where next() resumes.
 struct walker final : snakehead::Generator<snakehead::Awaitable*, snakehead::NoneType, snakehead::NoneType> {
     static const snakehead::GcType gc_type;
@@ -238,7 +240,7 @@ struct walker final : snakehead::Generator<snakehead::Awaitable*, snakehead::Non
 
     walker();
 
-    // L72: with: the body, to its next yield (false when it ends)
+    // L74: with: the body, to its next yield (false when it ends)
     bool body_1(snakehead::Awaitable*& out);
 
     // The machine: runs to the next yield (true) or to the end (false).
@@ -256,7 +258,7 @@ struct walker final : snakehead::Generator<snakehead::Awaitable*, snakehead::Non
     void trace_fields(snakehead::Tracer& t) const;
 };
 
-// L81: async def failing(code: int) -> None:
+// L83: async def failing(code: int) -> None:
 // A coroutine: a state machine on the heap, which yields what it waits on; `state` says where next() resumes.
 struct failing final : snakehead::Generator<snakehead::Awaitable*, snakehead::NoneType, snakehead::NoneType> {
     static const snakehead::GcType gc_type;
@@ -282,7 +284,7 @@ struct failing final : snakehead::Generator<snakehead::Awaitable*, snakehead::No
     void trace_fields(snakehead::Tracer& t) const;
 };
 
-// L86: async def faulting(xs: list[int]) -> None:
+// L88: async def faulting(xs: list[int]) -> None:
 // A coroutine: a state machine on the heap, which yields what it waits on; `state` says where next() resumes.
 struct faulting final : snakehead::Generator<snakehead::Awaitable*, snakehead::NoneType, snakehead::NoneType> {
     static const snakehead::GcType gc_type;
@@ -300,10 +302,10 @@ struct faulting final : snakehead::Generator<snakehead::Awaitable*, snakehead::N
 
     explicit faulting(snakehead::list<snakehead::Int> xs);
 
-    // L87: try (finally): the body, to its next yield (false when it ends)
+    // L89: try (finally): the body, to its next yield (false when it ends)
     bool body_1(snakehead::Awaitable*& out);
 
-    // L87: finally: (when an error that stays a fault unwinds the try)
+    // L89: finally: (when an error that stays a fault unwinds the try)
     void finally_1();
 
     // The machine: runs to the next yield (true) or to the end (false).
@@ -321,7 +323,7 @@ struct faulting final : snakehead::Generator<snakehead::Awaitable*, snakehead::N
     void trace_fields(snakehead::Tracer& t) const;
 };
 
-// L94: async def waiter(name: str, t: Task) -> None:
+// L96: async def waiter(name: str, t: Task) -> None:
 // A coroutine: a state machine on the heap, which yields what it waits on; `state` says where next() resumes.
 struct waiter final : snakehead::Generator<snakehead::Awaitable*, snakehead::NoneType, snakehead::NoneType> {
     static const snakehead::GcType gc_type;
@@ -343,7 +345,7 @@ struct waiter final : snakehead::Generator<snakehead::Awaitable*, snakehead::Non
 
     waiter(snakehead::str name, mockcore::Task* t);
 
-    // L95: try (except): the body, to its next yield (false when it ends)
+    // L97: try (except): the body, to its next yield (false when it ends)
     bool body_1(snakehead::Awaitable*& out);
 
     // The machine: runs to the next yield (true) or to the end (false).
@@ -361,7 +363,48 @@ struct waiter final : snakehead::Generator<snakehead::Awaitable*, snakehead::Non
     void trace_fields(snakehead::Tracer& t) const;
 };
 
-// L106: async def sleeper() -> None:
+// L108: async def witness(name: str, t: Task, seen: list[BaseException]) -> None:
+// A coroutine: a state machine on the heap, which yields what it waits on; `state` says where next() resumes.
+struct witness final : snakehead::Generator<snakehead::Awaitable*, snakehead::NoneType, snakehead::NoneType> {
+    static const snakehead::GcType gc_type;
+    static const snakehead::Descriptor descriptor;
+    static constexpr bool handles_exc = true;
+    static constexpr bool holds_exc = true;
+    void close_dropped() override { snakehead::close_generator(this); }
+    snakehead::str name;
+    mockcore::Task* t = nullptr;
+    snakehead::list<snakehead::BaseException*> seen;
+    snakehead::BaseException* e = nullptr;
+    snakehead::str tmp_1;
+    std::int64_t frame_2;
+    std::int64_t frame_1;
+    mockcore::Task* awaiting_1 = nullptr;
+    int tstate_1 = 0;
+    snakehead::BaseException* hexc_1 = nullptr;
+    snakehead::BaseException* hprev_1 = nullptr;
+
+    witness(snakehead::str name, mockcore::Task* t,
+            snakehead::list<snakehead::BaseException*> seen);
+
+    // L110: try (except): the body, to its next yield (false when it ends)
+    bool body_1(snakehead::Awaitable*& out);
+
+    // The machine: runs to the next yield (true) or to the end (false).
+    bool __snk_step(snakehead::Awaitable*& out);
+
+    // next() without the running link: for a loop over the generator call, which nothing else holds.
+    SNK_ALWAYS_INLINE bool __snk_next(snakehead::Awaitable*& out);
+
+    // The next value into `out`, or false when the generator is finished.
+    bool next(snakehead::Awaitable*& out) override;
+
+    // Lets go of the exceptions it kept, when it has finished.
+    void __snk_release();
+
+    void trace_fields(snakehead::Tracer& t) const;
+};
+
+// L120: async def sleeper() -> None:
 // A coroutine: a state machine on the heap, which yields what it waits on; `state` says where next() resumes.
 struct sleeper final : snakehead::Generator<snakehead::Awaitable*, snakehead::NoneType, snakehead::NoneType> {
     static const snakehead::GcType gc_type;
@@ -379,10 +422,10 @@ struct sleeper final : snakehead::Generator<snakehead::Awaitable*, snakehead::No
 
     sleeper();
 
-    // L107: try (finally): the body, to its next yield (false when it ends)
+    // L121: try (finally): the body, to its next yield (false when it ends)
     bool body_1(snakehead::Awaitable*& out);
 
-    // L107: finally: (when an error that stays a fault unwinds the try)
+    // L121: finally: (when an error that stays a fault unwinds the try)
     void finally_1();
 
     // The machine: runs to the next yield (true) or to the end (false).
@@ -400,7 +443,7 @@ struct sleeper final : snakehead::Generator<snakehead::Awaitable*, snakehead::No
     void trace_fields(snakehead::Tracer& t) const;
 };
 
-// L115: async def canceller(t: Task, after: int) -> None:
+// L129: async def canceller(t: Task, after: int) -> None:
 // A coroutine: a state machine on the heap, which yields what it waits on; `state` says where next() resumes.
 struct canceller final : snakehead::Generator<snakehead::Awaitable*, snakehead::NoneType, snakehead::NoneType> {
     static const snakehead::GcType gc_type;
@@ -430,7 +473,7 @@ struct canceller final : snakehead::Generator<snakehead::Awaitable*, snakehead::
     void trace_fields(snakehead::Tracer& t) const;
 };
 
-// L122: async def stubborn() -> None:
+// L136: async def stubborn() -> None:
 // A coroutine: a state machine on the heap, which yields what it waits on; `state` says where next() resumes.
 struct stubborn final : snakehead::Generator<snakehead::Awaitable*, snakehead::NoneType, snakehead::NoneType> {
     static const snakehead::GcType gc_type;
@@ -449,7 +492,7 @@ struct stubborn final : snakehead::Generator<snakehead::Awaitable*, snakehead::N
 
     stubborn();
 
-    // L123: try (except): the body, to its next yield (false when it ends)
+    // L137: try (except): the body, to its next yield (false when it ends)
     bool body_1(snakehead::Awaitable*& out);
 
     // The machine: runs to the next yield (true) or to the end (false).
@@ -467,7 +510,42 @@ struct stubborn final : snakehead::Generator<snakehead::Awaitable*, snakehead::N
     void trace_fields(snakehead::Tracer& t) const;
 };
 
-// L131: async def bad_fetch() -> None:
+// L145: async def swallower() -> None:
+// A coroutine: a state machine on the heap, which yields what it waits on; `state` says where next() resumes.
+struct swallower final : snakehead::Generator<snakehead::Awaitable*, snakehead::NoneType, snakehead::NoneType> {
+    static const snakehead::GcType gc_type;
+    static const snakehead::Descriptor descriptor;
+    static constexpr bool handles_exc = true;
+    static constexpr bool holds_exc = true;
+    std::int64_t frame_1;
+    std::int64_t frame_2;
+    mockcore::Sleep* sleep_1 = nullptr;
+    mockcore::Sleep* awaiting_1 = nullptr;
+    int tstate_1 = 0;
+    snakehead::BaseException* hexc_1 = nullptr;
+    snakehead::BaseException* hprev_1 = nullptr;
+
+    swallower();
+
+    // L147: try (except): the body, to its next yield (false when it ends)
+    bool body_1(snakehead::Awaitable*& out);
+
+    // The machine: runs to the next yield (true) or to the end (false).
+    bool __snk_step(snakehead::Awaitable*& out);
+
+    // next() without the running link: for a loop over the generator call, which nothing else holds.
+    SNK_ALWAYS_INLINE bool __snk_next(snakehead::Awaitable*& out);
+
+    // The next value into `out`, or false when the generator is finished.
+    bool next(snakehead::Awaitable*& out) override;
+
+    // Lets go of the exceptions it kept, when it has finished.
+    void __snk_release();
+
+    void trace_fields(snakehead::Tracer& t) const;
+};
+
+// L154: async def bad_fetch() -> None:
 // A coroutine: a state machine on the heap, which yields what it waits on; `state` says where next() resumes.
 struct bad_fetch final : snakehead::Generator<snakehead::Awaitable*, snakehead::NoneType, snakehead::NoneType> {
     static const snakehead::GcType gc_type;
@@ -484,7 +562,7 @@ struct bad_fetch final : snakehead::Generator<snakehead::Awaitable*, snakehead::
 
     bad_fetch();
 
-    // L132: try (except): the body, to its next yield (false when it ends)
+    // L155: try (except): the body, to its next yield (false when it ends)
     bool body_1(snakehead::Awaitable*& out);
 
     // The machine: runs to the next yield (true) or to the end (false).
@@ -502,7 +580,7 @@ struct bad_fetch final : snakehead::Generator<snakehead::Awaitable*, snakehead::
     void trace_fields(snakehead::Tracer& t) const;
 };
 
-// L139: async def quick(label: str) -> None:
+// L162: async def quick(label: str) -> None:
 // A coroutine: a state machine on the heap, which yields what it waits on; `state` says where next() resumes.
 struct quick final : snakehead::Generator<snakehead::Awaitable*, snakehead::NoneType, snakehead::NoneType> {
     static const snakehead::GcType gc_type;
@@ -526,7 +604,7 @@ struct quick final : snakehead::Generator<snakehead::Awaitable*, snakehead::None
     void trace_fields(snakehead::Tracer& t) const;
 };
 
-// L143: async def spawner() -> None:
+// L166: async def spawner() -> None:
 // A coroutine: a state machine on the heap, which yields what it waits on; `state` says where next() resumes.
 struct spawner final : snakehead::Generator<snakehead::Awaitable*, snakehead::NoneType, snakehead::NoneType> {
     static const snakehead::GcType gc_type;
@@ -552,7 +630,7 @@ struct spawner final : snakehead::Generator<snakehead::Awaitable*, snakehead::No
     void trace_fields(snakehead::Tracer& t) const;
 };
 
-// L158: async def twice[T](x: T) -> list[T]:
+// L181: async def twice[T](x: T) -> list[T]:
 // A coroutine: a state machine on the heap, which yields what it waits on; `state` says where next() resumes.
 template <class T>
 struct twice final : snakehead::Generator<snakehead::Awaitable*, snakehead::NoneType, snakehead::list<T>> {
@@ -592,7 +670,7 @@ template <class T> bool twice<T>::__snk_step(snakehead::Awaitable*& out)
     case snakehead::running_state:
         return snakehead::detail::already_running();
     case 0:
-        // L160: await sleep(1)
+        // L183: await sleep(1)
         sleep_1 = snakehead::host_call_allocating(mockcore::sleep, 1);
         if (snakehead::raised()) {
             state = -1;
@@ -613,7 +691,7 @@ template <class T> bool twice<T>::__snk_step(snakehead::Awaitable*& out)
             state = -1;
             return snakehead::raised_out(this);
         }
-        // L161: return [x, x]
+        // L184: return [x, x]
         returned = snakehead::list<T>{x, x};
         state = -1;
         return false;
@@ -662,7 +740,7 @@ template <class T> const snakehead::Descriptor twice<T>::descriptor{"twice", nul
                                                                     snakehead::Kind::Class, 0,
                                                                     snakehead::object_offset_of<twice<T>>};
 
-// L164: async def scorer(sc: Score) -> None:
+// L187: async def scorer(sc: Score) -> None:
 // A coroutine: a state machine on the heap, which yields what it waits on; `state` says where next() resumes.
 struct scorer final : snakehead::Generator<snakehead::Awaitable*, snakehead::NoneType, snakehead::NoneType> {
     static const snakehead::GcType gc_type;
@@ -719,13 +797,13 @@ struct scorer final : snakehead::Generator<snakehead::Awaitable*, snakehead::Non
 
     explicit scorer(Score* sc);
 
-    // L176: try (finally): the body, to its next yield (false when it ends)
+    // L199: try (finally): the body, to its next yield (false when it ends)
     bool body_1(snakehead::Awaitable*& out);
 
-    // L176: finally: (when an error that stays a fault unwinds the try, without suspending at its yields)
+    // L199: finally: (when an error that stays a fault unwinds the try, without suspending at its yields)
     void finally_1();
 
-    // L176: try (except): the body, to its next yield (false when it ends)
+    // L199: try (except): the body, to its next yield (false when it ends)
     bool body_2(snakehead::Awaitable*& out);
 
     // The machine: runs to the next yield (true) or to the end (false).
@@ -743,7 +821,7 @@ struct scorer final : snakehead::Generator<snakehead::Awaitable*, snakehead::Non
     void trace_fields(snakehead::Tracer& t) const;
 };
 
-// L187: async def meddler(sc: Score) -> None:
+// L210: async def meddler(sc: Score) -> None:
 // A coroutine: a state machine on the heap, which yields what it waits on; `state` says where next() resumes.
 struct meddler final : snakehead::Generator<snakehead::Awaitable*, snakehead::NoneType, snakehead::NoneType> {
     static const snakehead::GcType gc_type;
@@ -769,15 +847,15 @@ struct meddler final : snakehead::Generator<snakehead::Awaitable*, snakehead::No
     void trace_fields(snakehead::Tracer& t) const;
 };
 
-// L201: def host_exceptions() -> None:
+// L224: def host_exceptions() -> None:
 // The host's exception classes made and raised by the script, a subclass of one caught by
 // the host's class, isinstance and type(e).__name__.
 void host_exceptions();
 
-// L216: def setup() -> None:
+// L242: def setup() -> None:
 void setup();
 
-// L238: def churn(r: int) -> int:
+// L273: def churn(r: int) -> int:
 // Garbage between frames.
 snakehead::Int churn(snakehead::Int r);
 

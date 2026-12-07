@@ -1,25 +1,22 @@
 """The CPython twin of mockcore.cppm (mockcore.pyi describes both): the same scheduler, which
-drives the coroutines with send() and throw(), without asyncio. A waiter of a task that faulted
-gets TaskFailed with the original exception as its cause (decision D6). TaskFailed and
-TaskCancelled are this host's own exceptions, as in mockcore.cppm."""
+drives the coroutines with send() and throw(), without asyncio, and resumes the tasks in the
+same order. A waiter of a task that failed gets the task's own exception object (SPEC.md 9.4
+C6), every waiter the same object, so its traceback grows in the same order as compiled.
+FetchError and TaskCancelled are this host's own exceptions, as in mockcore.cppm."""
 from __future__ import annotations
 
 from collections.abc import Coroutine, Generator
 from typing import Any
 
-# what compiled code reports as faults (SPEC.md 4.1)
-FAULTS = (IndexError, KeyError, ZeroDivisionError, OverflowError, AssertionError, RecursionError,
-          MemoryError, ValueError, TypeError, RuntimeError)
-
 _now = 0
 
 
-class TaskFailed(Exception):
-    """What a waiter gets at its suspension when the task it waits on faulted."""
+class FetchError(Exception):
+    """What a failed fetch raises at its waiter's suspension."""
 
 
-class TaskCancelled(Exception):
-    """What a cancelled task gets where it waits, and what its waiters get."""
+class TaskCancelled(BaseException):
+    """What a cancelled task gets where it waits, and what its waiters get (one object)."""
 
 
 class _Awaitable:
@@ -107,7 +104,7 @@ def sleep(frames: int) -> Sleep:
 def fetch(name: str) -> Fetch:
     f = Fetch(_now + len(name), name + "!")
     if name == "":
-        f.error = TaskFailed()
+        f.error = FetchError()
     return f
 
 
@@ -115,7 +112,7 @@ def frame() -> int:
     return _now
 
 
-_STATES = {1: "done", 2: "failed", 3: "faulted", 4: "cancelled"}
+_STATES = {1: "done", 2: "failed", 3: "stopped", 4: "cancelled"}
 
 
 def _finish(e: _Entry, state: int, error: BaseException | None, detail: str | None) -> None:
@@ -142,13 +139,9 @@ def _resume(e: _Entry, cancelling: bool) -> None:
         e.waiting = w
     except StopIteration:
         _finish(e, 1, None, None)
-    except FAULTS as x:
-        err = TaskFailed()
-        err.__cause__ = x
-        _finish(e, 3, err, type(x).__name__)
     except TaskCancelled as x:
         _finish(e, 4, x, None)
-    except Exception as x:
+    except BaseException as x:  # noqa: BLE001 - kept for the task's waiters, as compiled
         _finish(e, 2, x, type(x).__name__)
 
 
