@@ -91,6 +91,7 @@ values::values() {}
 // The machine: runs to the next yield (true) or to the end (false).
 bool values::__snk_step(snakehead::Any& out)
 {
+    [[maybe_unused]] static constexpr snakehead::Function fn_{"values", "any_features.py", 51};
     const int __snk_resume = state;
     state = snakehead::running_state;
     switch (__snk_resume) {
@@ -103,6 +104,7 @@ bool values::__snk_step(snakehead::Any& out)
         return true;
     case 1:;
         if (snakehead::raised()) {
+            snakehead::tb_here(&fn_, 52);
             state = -1;
             return snakehead::raised_out(this);
         }
@@ -112,6 +114,7 @@ bool values::__snk_step(snakehead::Any& out)
         return true;
     case 2:;
         if (snakehead::raised()) {
+            snakehead::tb_here(&fn_, 53);
             state = -1;
             return snakehead::raised_out(this);
         }
@@ -121,6 +124,7 @@ bool values::__snk_step(snakehead::Any& out)
         return true;
     case 3:;
         if (snakehead::raised()) {
+            snakehead::tb_here(&fn_, 54);
             state = -1;
             return snakehead::raised_out(this);
         }

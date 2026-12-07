@@ -3,7 +3,11 @@
 import snakehead;
 import locals;
 
+static constexpr snakehead::Function snk_module_{"<module>", "locals.py", 1};
+
+
+
 int main(int argc, char** argv)
 {
-    return snakehead::run_main(locals::main, argc, argv);
+    return snakehead::run_main(locals::main, argc, argv, &snk_module_, 78);
 }

@@ -3,7 +3,11 @@
 import snakehead;
 import super_init_skipped_pattern;
 
+static constexpr snakehead::Function snk_module_{"<module>", "super_init_skipped_pattern.py", 1};
+
+
+
 int main(int argc, char** argv)
 {
-    return snakehead::run_main(super_init_skipped_pattern::main, argc, argv);
+    return snakehead::run_main(super_init_skipped_pattern::main, argc, argv, &snk_module_, 137);
 }

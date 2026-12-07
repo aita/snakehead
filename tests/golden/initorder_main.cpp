@@ -3,7 +3,11 @@
 import snakehead;
 import initorder;
 
+static constexpr snakehead::Function snk_module_{"<module>", "initorder.py", 1};
+
+
+
 int main(int argc, char** argv)
 {
-    return snakehead::run_main(initorder::__snk_start, argc, argv);
+    return snakehead::run_main(initorder::__snk_start, argc, argv, &snk_module_, 103);
 }

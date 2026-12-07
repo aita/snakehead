@@ -359,9 +359,9 @@ void chains()
                 }
                 snakehead::print(chain_7, chain_8);
             },
-            snakehead::except<Oops>([&](Oops*) {
+            snakehead::quiet(snakehead::except<Oops>([&](Oops*) {
                 snakehead::print("oops", k);
-            }));
+            })));
         SNK_PASS
     }
     snakehead::list<snakehead::str> words{"a", "bb"};

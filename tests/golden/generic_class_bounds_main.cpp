@@ -3,7 +3,11 @@
 import snakehead;
 import generic_class_bounds;
 
+static constexpr snakehead::Function snk_module_{"<module>", "generic_class_bounds.py", 1};
+
+
+
 int main(int argc, char** argv)
 {
-    return snakehead::run_main(generic_class_bounds::main, argc, argv);
+    return snakehead::run_main(generic_class_bounds::main, argc, argv, &snk_module_, 73);
 }

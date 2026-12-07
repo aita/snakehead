@@ -116,6 +116,8 @@ summer::summer(Box* box) : box(box) {}
 // The machine: runs to the next yield (true) or to the end (false).
 bool summer::__snk_step(snakehead::Int& out)
 {
+    [[maybe_unused]] static constexpr snakehead::Function fn_{"summer", "generator_expressions.py",
+                                                              40};
     const int __snk_resume = state;
     state = snakehead::running_state;
     switch (__snk_resume) {
@@ -129,10 +131,12 @@ bool summer::__snk_step(snakehead::Int& out)
         return true;
     case 1:;
         if (snakehead::raised()) {
+            snakehead::tb_here(&fn_, 43);
             state = -1;
             return snakehead::raised_out(this);
         }
         if (!snakehead::take_sent<false>(sent_1, sent, "int")) {
+            snakehead::tb_here(&fn_, 43);
             state = -1;
             return snakehead::raised_out(this);
         }
@@ -145,15 +149,18 @@ bool summer::__snk_step(snakehead::Int& out)
         return true;
     case 2:;
         if (snakehead::raised()) {
+            snakehead::tb_here(&fn_, 46);
             state = -1;
             return snakehead::raised_out(this);
         }
         if (!snakehead::take_sent<false>(sent_2, sent, "int")) {
+            snakehead::tb_here(&fn_, 46);
             state = -1;
             return snakehead::raised_out(this);
         }
         s = ::generator_expressions::show(operand_1, sent_2, box->n);
         if (snakehead::raised()) {
+            snakehead::tb_here(&fn_, 46);
             state = -1;
             return snakehead::raised_out(this);
         }
@@ -165,10 +172,12 @@ bool summer::__snk_step(snakehead::Int& out)
         return true;
     case 3:;
         if (snakehead::raised()) {
+            snakehead::tb_here(&fn_, 49);
             state = -1;
             return snakehead::raised_out(this);
         }
         if (!snakehead::take_sent<false>(sent_3, sent, "int")) {
+            snakehead::tb_here(&fn_, 49);
             state = -1;
             return snakehead::raised_out(this);
         }
@@ -179,10 +188,12 @@ bool summer::__snk_step(snakehead::Int& out)
         return true;
     case 4:;
         if (snakehead::raised()) {
+            snakehead::tb_here(&fn_, 50);
             state = -1;
             return snakehead::raised_out(this);
         }
         if (!snakehead::take_sent<false>(sent_4, sent, "int")) {
+            snakehead::tb_here(&fn_, 50);
             state = -1;
             return snakehead::raised_out(this);
         }
@@ -193,10 +204,12 @@ bool summer::__snk_step(snakehead::Int& out)
         return true;
     case 5:;
         if (snakehead::raised()) {
+            snakehead::tb_here(&fn_, 51);
             state = -1;
             return snakehead::raised_out(this);
         }
         if (!snakehead::take_sent<false>(sent_5, sent, "int")) {
+            snakehead::tb_here(&fn_, 51);
             state = -1;
             return snakehead::raised_out(this);
         }
@@ -208,10 +221,12 @@ bool summer::__snk_step(snakehead::Int& out)
         return true;
     case 6:;
         if (snakehead::raised()) {
+            snakehead::tb_here(&fn_, 53);
             state = -1;
             return snakehead::raised_out(this);
         }
         if (!snakehead::take_sent<false>(sent_6, sent, "int")) {
+            snakehead::tb_here(&fn_, 53);
             state = -1;
             return snakehead::raised_out(this);
         }
@@ -225,10 +240,12 @@ bool summer::__snk_step(snakehead::Int& out)
         return true;
     case 7:;
         if (snakehead::raised()) {
+            snakehead::tb_here(&fn_, 54);
             state = -1;
             return snakehead::raised_out(this);
         }
         if (!snakehead::take_sent<false>(sent_7, sent, "int")) {
+            snakehead::tb_here(&fn_, 54);
             state = -1;
             return snakehead::raised_out(this);
         }
@@ -241,10 +258,12 @@ bool summer::__snk_step(snakehead::Int& out)
         return true;
     case 8:;
         if (snakehead::raised()) {
+            snakehead::tb_here(&fn_, 57);
             state = -1;
             return snakehead::raised_out(this);
         }
         if (!snakehead::take_sent<false>(sent_8, sent, "int")) {
+            snakehead::tb_here(&fn_, 57);
             state = -1;
             return snakehead::raised_out(this);
         }
@@ -256,10 +275,12 @@ bool summer::__snk_step(snakehead::Int& out)
         return true;
     case 9:;
         if (snakehead::raised()) {
+            snakehead::tb_here(&fn_, 60);
             state = -1;
             return snakehead::raised_out(this);
         }
         if (!snakehead::take_sent<false>(sent_9, sent, "int")) {
+            snakehead::tb_here(&fn_, 60);
             state = -1;
             return snakehead::raised_out(this);
         }
@@ -275,10 +296,12 @@ bool summer::__snk_step(snakehead::Int& out)
             return true;
         case 10:;
             if (snakehead::raised()) {
+                snakehead::tb_here(&fn_, 65);
                 state = -1;
                 return snakehead::raised_out(this);
             }
             if (!snakehead::take_sent<false>(sent_10, sent, "int")) {
+                snakehead::tb_here(&fn_, 65);
                 state = -1;
                 return snakehead::raised_out(this);
             }
@@ -294,10 +317,12 @@ bool summer::__snk_step(snakehead::Int& out)
         return true;
     case 11:;
         if (snakehead::raised()) {
+            snakehead::tb_here(&fn_, 68);
             state = -1;
             return snakehead::raised_out(this);
         }
         if (!snakehead::take_sent<false>(sent_11, sent, "int")) {
+            snakehead::tb_here(&fn_, 68);
             state = -1;
             return snakehead::raised_out(this);
         }
@@ -310,10 +335,12 @@ bool summer::__snk_step(snakehead::Int& out)
         return true;
     case 12:;
         if (snakehead::raised()) {
+            snakehead::tb_here(&fn_, 70);
             state = -1;
             return snakehead::raised_out(this);
         }
         if (!snakehead::take_sent<false>(sent_12, sent, "int")) {
+            snakehead::tb_here(&fn_, 70);
             state = -1;
             return snakehead::raised_out(this);
         }
@@ -388,6 +415,8 @@ inner::inner(snakehead::Int n) : n(n) {}
 // The machine: runs to the next yield (true) or to the end (false).
 bool inner::__snk_step(snakehead::Int& out)
 {
+    [[maybe_unused]] static constexpr snakehead::Function fn_{"inner", "generator_expressions.py",
+                                                              73};
     const int __snk_resume = state;
     state = snakehead::running_state;
     switch (__snk_resume) {
@@ -400,10 +429,12 @@ bool inner::__snk_step(snakehead::Int& out)
         return true;
     case 1:;
         if (snakehead::raised()) {
+            snakehead::tb_here(&fn_, 74);
             state = -1;
             return snakehead::raised_out(this);
         }
         if (!snakehead::take_sent<false>(got, sent, "int")) {
+            snakehead::tb_here(&fn_, 74);
             state = -1;
             return snakehead::raised_out(this);
         }
@@ -457,6 +488,8 @@ outer::outer() {}
 // The machine: runs to the next yield (true) or to the end (false).
 bool outer::__snk_step(snakehead::Int& out)
 {
+    [[maybe_unused]] static constexpr snakehead::Function fn_{"outer", "generator_expressions.py",
+                                                              78};
     const int __snk_resume = state;
     state = snakehead::running_state;
     switch (__snk_resume) {
@@ -473,6 +506,7 @@ bool outer::__snk_step(snakehead::Int& out)
             return true;
         }
         if (snakehead::raised()) {
+            snakehead::tb_here(&fn_, 80);
             state = -1;
             return snakehead::raised_out(this);
         }
@@ -488,6 +522,7 @@ bool outer::__snk_step(snakehead::Int& out)
             return true;
         }
         if (snakehead::raised()) {
+            snakehead::tb_here(&fn_, 81);
             state = -1;
             return snakehead::raised_out(this);
         }
@@ -548,6 +583,8 @@ with_raise::with_raise() {}
 // L89: try (except): the body, to its next yield (false when it ends)
 bool with_raise::body_1(snakehead::str& out)
 {
+    [[maybe_unused]] static constexpr snakehead::Function fn_{"with_raise",
+                                                              "generator_expressions.py", 86};
     switch (tstate_1) {
     case 0:
         // L90: yield "text"))
@@ -556,20 +593,24 @@ bool with_raise::body_1(snakehead::str& out)
         return true;
     case 1:;
         if (snakehead::raised()) {
+            snakehead::tb_here(&fn_, 90);
             tstate_1 = 0;
             return false;
         }
         if (!snakehead::take_sent<false>(sent_2, sent, "str")) {
+            snakehead::tb_here(&fn_, 90);
             tstate_1 = 0;
             return false;
         }
         // L90: raise Shout((yield "text"))
         shout_1 = snakehead::init(snakehead::make<Shout>(), sent_2);
         if (snakehead::raised()) {
+            snakehead::tb_here(&fn_, 90);
             tstate_1 = 0;
             return false;
         }
         snakehead::raise(shout_1);
+        snakehead::tb_here(&fn_, 90);
         tstate_1 = 0;
         return false;
     }
@@ -580,6 +621,8 @@ bool with_raise::body_1(snakehead::str& out)
 // The machine: runs to the next yield (true) or to the end (false).
 bool with_raise::__snk_step(snakehead::str& out)
 {
+    [[maybe_unused]] static constexpr snakehead::Function fn_{"with_raise",
+                                                              "generator_expressions.py", 86};
     const int __snk_resume = state;
     state = snakehead::running_state;
     switch (__snk_resume) {
@@ -592,10 +635,12 @@ bool with_raise::__snk_step(snakehead::str& out)
         return true;
     case 1:;
         if (snakehead::raised()) {
+            snakehead::tb_here(&fn_, 87);
             state = -1;
             return snakehead::raised_out(this);
         }
         if (!snakehead::take_sent<false>(sent_1, sent, "str")) {
+            snakehead::tb_here(&fn_, 87);
             state = -1;
             return snakehead::raised_out(this);
         }
@@ -603,6 +648,7 @@ bool with_raise::__snk_step(snakehead::str& out)
         //          print("in", m)
         manager_1 = snakehead::init(snakehead::make<Manager>(), sent_1);
         if (snakehead::raised()) {
+            snakehead::tb_here(&fn_, 87);
             state = -1;
             return snakehead::raised_out(this);
         }
@@ -691,6 +737,8 @@ calls::calls(Box* box) : box(box) {}
 // The machine: runs to the next yield (true) or to the end (false).
 bool calls::__snk_step(snakehead::Int& out)
 {
+    [[maybe_unused]] static constexpr snakehead::Function fn_{"calls", "generator_expressions.py",
+                                                              95};
     const int __snk_resume = state;
     state = snakehead::running_state;
     switch (__snk_resume) {
@@ -704,10 +752,12 @@ bool calls::__snk_step(snakehead::Int& out)
         return true;
     case 1:;
         if (snakehead::raised()) {
+            snakehead::tb_here(&fn_, 97);
             state = -1;
             return snakehead::raised_out(this);
         }
         if (!snakehead::take_sent<false>(sent_1, sent, "int")) {
+            snakehead::tb_here(&fn_, 97);
             state = -1;
             return snakehead::raised_out(this);
         }
@@ -719,10 +769,12 @@ bool calls::__snk_step(snakehead::Int& out)
         return true;
     case 2:;
         if (snakehead::raised()) {
+            snakehead::tb_here(&fn_, 99);
             state = -1;
             return snakehead::raised_out(this);
         }
         if (!snakehead::take_sent<false>(sent_2, sent, "int")) {
+            snakehead::tb_here(&fn_, 99);
             state = -1;
             return snakehead::raised_out(this);
         }
@@ -732,10 +784,12 @@ bool calls::__snk_step(snakehead::Int& out)
         return true;
     case 3:;
         if (snakehead::raised()) {
+            snakehead::tb_here(&fn_, 99);
             state = -1;
             return snakehead::raised_out(this);
         }
         if (!snakehead::take_sent<false>(sent_3, sent, "int")) {
+            snakehead::tb_here(&fn_, 99);
             state = -1;
             return snakehead::raised_out(this);
         }
@@ -871,9 +925,9 @@ void main()
             snakehead::send(g, 1);
             SNK_CHECK(127);
         },
-        snakehead::except<snakehead::StopIteration>([&](snakehead::StopIteration*) {
+        snakehead::quiet(snakehead::except<snakehead::StopIteration>([&](snakehead::StopIteration*) {
             snakehead::print("done");
-        }));
+        })));
     SNK_PASS
     snakehead::Generator<snakehead::Int, snakehead::Int, snakehead::str>* o = snakehead::make<::generator_expressions::outer>();
     // L132: print(next(o))
@@ -890,9 +944,9 @@ void main()
             snakehead::send(o, 4);
             SNK_CHECK(135);
         },
-        snakehead::except<snakehead::StopIteration>([&](snakehead::StopIteration*) {
+        snakehead::quiet(snakehead::except<snakehead::StopIteration>([&](snakehead::StopIteration*) {
             snakehead::print("outer done");
-        }));
+        })));
     SNK_PASS
     snakehead::Generator<snakehead::str, snakehead::str, snakehead::NoneType>* w = snakehead::make<::generator_expressions::with_raise>();
     // L140: print(next(w))
@@ -909,9 +963,9 @@ void main()
             snakehead::send(w, "loud");
             SNK_CHECK(143);
         },
-        snakehead::except<snakehead::StopIteration>([&](snakehead::StopIteration*) {
+        snakehead::quiet(snakehead::except<snakehead::StopIteration>([&](snakehead::StopIteration*) {
             snakehead::print("with done");
-        }));
+        })));
     SNK_PASS
     // L147: c = calls(Box())
     Box* box_1 = snakehead::init(snakehead::make<Box>());
@@ -935,9 +989,9 @@ void main()
             snakehead::send(c, 7);
             SNK_CHECK(152);
         },
-        snakehead::except<snakehead::StopIteration>([&](snakehead::StopIteration*) {
+        snakehead::quiet(snakehead::except<snakehead::StopIteration>([&](snakehead::StopIteration*) {
             snakehead::print("calls done");
-        }));
+        })));
     SNK_PASS
 }
 

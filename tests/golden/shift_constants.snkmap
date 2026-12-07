@@ -1,10 +1,14 @@
 snakehead-sourcemap 1
 file shift_constants.cppm shift_constants.py
+0 41 main()
 file shift_constants.impl.cpp shift_constants.py
+0 41 main()
 25 20 def hash32(x: int, n: int) -> int:
 30 21 return (x << n) & ((1 << 32) - 1)
+f 26 31 20 hash32
 34 24 def masked(x: int) -> int:
 39 25 return (x << 13) & M
+f 35 40 24 masked
 43 28 def main() -> None:
 48 29 print(M, MASK32, HIGH, LOW, FLAGS)
 49 30 print(P, Q, 3 ** 5, (-2) ** 63, (-1) ** 99, 0 ** 0, 7 ** 1)
@@ -15,3 +19,4 @@ file shift_constants.impl.cpp shift_constants.py
 63 35 print(a << 63, (a * 2) << 62, a >> 63)
 66 36 k = 0
 67 37 print(k << 100, 5 & HIGH, (5 << 38) & HIGH)
+f 44 69 28 main

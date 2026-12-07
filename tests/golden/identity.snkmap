@@ -1,18 +1,23 @@
 snakehead-sourcemap 1
 file identity.cppm identity.py
+0 48 main()
 21 6 class Node:
 37 16 class Leaf(Node):
 file identity.impl.cpp identity.py
+0 48 main()
 21 7 def __init__(self, name: str) -> None:
 26 8 self.name = name
 27 9 self.parent: Node | None = None
+f 22 28 7 __init__
 31 11 def __eq__(self, other: object) -> bool:
 37 12 print("eq called")
 38 13 return isinstance(other, Node) and other.name == self.name
+f 32 39 11 __eq__
 68 20 def root_of(n: Node) -> Node:
 73 21 while n.parent is not None:
 74 22 n = n.parent
 76 23 return n
+f 69 77 20 root_of
 80 26 def main() -> None:
 87 27 a = Node("a")
 89 28 b = Node("a")
@@ -31,3 +36,4 @@ file identity.impl.cpp identity.py
 121 42 q = p
 122 43 r = Leaf("r")
 124 44 print(p is q, p is r, r is not q)
+f 81 126 26 main

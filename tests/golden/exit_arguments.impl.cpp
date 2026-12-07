@@ -98,6 +98,7 @@ numbers::numbers() {}
 // L36: with: the body, to its next yield (false when it ends)
 bool numbers::body_1(snakehead::Int& out)
 {
+    [[maybe_unused]] static constexpr snakehead::Function fn_{"numbers", "exit_arguments.py", 35};
     switch (tstate_1) {
     case 0:
         // L37: yield 1
@@ -106,6 +107,7 @@ bool numbers::body_1(snakehead::Int& out)
         return true;
     case 1:;
         if (snakehead::raised()) {
+            snakehead::tb_here(&fn_, 37);
             tstate_1 = 0;
             return false;
         }
@@ -115,6 +117,7 @@ bool numbers::body_1(snakehead::Int& out)
         return true;
     case 2:;
         if (snakehead::raised()) {
+            snakehead::tb_here(&fn_, 38);
             tstate_1 = 0;
             return false;
         }
@@ -126,6 +129,7 @@ bool numbers::body_1(snakehead::Int& out)
 // The machine: runs to the next yield (true) or to the end (false).
 bool numbers::__snk_step(snakehead::Int& out)
 {
+    [[maybe_unused]] static constexpr snakehead::Function fn_{"numbers", "exit_arguments.py", 35};
     const int __snk_resume = state;
     state = snakehead::running_state;
     switch (__snk_resume) {
@@ -135,12 +139,14 @@ bool numbers::__snk_step(snakehead::Int& out)
         // L36: with Manager("in generator"):
         manager_1 = snakehead::init(snakehead::make<Manager>(), "in generator");
         if (snakehead::raised()) {
+            snakehead::tb_here(&fn_, 36);
             state = -1;
             return snakehead::raised_out(this);
         }
         with_1 = manager_1;
         with_1->enter_();
         if (snakehead::raised()) {
+            snakehead::tb_here(&fn_, 36);
             state = -1;
             return snakehead::raised_out(this);
         }

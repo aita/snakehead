@@ -3,7 +3,11 @@
 import snakehead;
 import text;
 
+static constexpr snakehead::Function snk_module_{"<module>", "text.py", 1};
+
+
+
 int main(int argc, char** argv)
 {
-    return snakehead::run_main(text::main, argc, argv);
+    return snakehead::run_main(text::main, argc, argv, &snk_module_, 33);
 }

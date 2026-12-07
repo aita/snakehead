@@ -5,6 +5,10 @@ file system_exit_message.impl.cpp system_exit_message.py
 25 7 try:
 28 8 print("start")
 30 9 sys.exit("fatal: no input")
+l 26 31
 33 11 print("cleanup")
+l 32 34
 35 7 try:
+f 21 36 6 main
 39 14 main()
+f 40 46 1 <module>

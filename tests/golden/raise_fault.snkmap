@@ -6,12 +6,15 @@ file math.impl.cpp ../../stdlib/math.py
 63 45 nan: Final = float("nan")
 70 44 inf: Final = float("inf")
 file raise_fault.cppm raise_fault.py
+0 57 main()
 23 9 class Empty(Exception):
 file raise_fault.impl.cpp raise_fault.py
+0 57 main()
 35 13 def checked_sqrt(x: float) -> float:
 40 14 if x < 0:
 42 15 raise ValueError(f"math domain error: {x}")
 46 16 return math.sqrt(x)
+f 36 49 13 checked_sqrt
 52 19 def kind(n: int) -> str:
 57 20 if n == 0:
 58 21 return "zero"
@@ -20,16 +23,19 @@ file raise_fault.impl.cpp raise_fault.py
 63 24 if n < 0:
 64 25 return "negative"
 67 26 raise RuntimeError("unreachable")
+f 53 69 19 kind
 72 29 def first(xs: list[int]) -> int:
 77 30 if not xs:
 79 31 raise Empty()
 81 32 if xs[0] < 0:
 83 33 raise IndexError("negative head")
 86 34 return xs[0]
+f 73 87 29 first
 90 37 def pick(d: dict[str, int], k: str) -> int:
 95 38 if k in d:
 96 39 return d[k]
 99 40 raise KeyError(k)
+f 91 100 37 pick
 103 43 def main() -> None:
 109 44 print(checked_sqrt(16.0))
 113 45 print(kind(3), kind(0), kind(-2))
@@ -37,8 +43,13 @@ file raise_fault.impl.cpp raise_fault.py
 125 47 for xs in [[4, 5], []]:
 127 48 try:
 131 49 print(first(xs))
+l 128 134
 136 51 print("empty")
+l 135 137
 139 53 print("checked", len(xs))
+l 138 140
 141 48 try:
+f 104 143 43 main
 146 6 import math
+f 147 153 1 <module>
 170 43 def main() -> None:

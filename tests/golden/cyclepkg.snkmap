@@ -4,30 +4,42 @@ file cyclepkg.impl.cpp cyclepkg/__init__.py
 file cyclepkg.units.impl.cpp cyclepkg/units.py
 21 7 def __init__(self, name: str) -> None:
 26 8 self.name = name
+f 22 27 7 __init__
 30 10 def place(self, w: world.World) -> None:
 35 11 w.add(self)
+f 31 37 10 place
 53 3 from . import world
+f 54 60 1 <module>
 file cyclepkg.world.impl.cpp cyclepkg/world.py
 20 7 def __init__(self) -> None:
 25 8 self.units: list[Unit] = []
+f 21 26 7 __init__
 29 10 def add(self, u: Unit) -> None:
 34 11 self.units.append(u)
+f 30 35 10 add
 38 13 def spawn(self, name: str) -> Unit:
 43 14 u = units.Unit(name)
 45 15 u.place(self)
 47 16 return u
+f 39 48 13 spawn
 51 18 def names(self) -> str:
 57 19 return ", ".join(u.name for u in self.units)
+f 52 62 18 names
 78 2 from . import units
+f 79 85 1 <module>
 file cyclepkg.__snk_u_main.cppm cyclepkg/__main__.py
+0 13 main()
 file cyclepkg.__snk_u_main.impl.cpp cyclepkg/__main__.py
+0 13 main()
 21 5 def main() -> None:
 27 6 w = World()
 29 7 w.spawn("ant")
 31 8 w.spawn("bee")
 34 9 print(w.names())
+f 22 37 5 main
 40 1 """Makes a world of units: world imports units, which imports world back."""
 45 2 from cyclepkg.world import World
+f 41 47 1 <module>
 50 1 """Makes a world of units: world imports units, which imports world back."""
 64 5 def main() -> None:
 file cyclepkg.units.cycle_.cppm cyclepkg/units.py

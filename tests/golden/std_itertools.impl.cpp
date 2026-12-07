@@ -24,6 +24,7 @@ squares::squares() {}
 // The machine: runs to the next yield (true) or to the end (false).
 bool squares::__snk_step(snakehead::Int& out)
 {
+    [[maybe_unused]] static constexpr snakehead::Function fn_{"squares", "std_itertools.py", 8};
     const int __snk_resume = state;
     state = snakehead::running_state;
     switch (__snk_resume) {
@@ -38,6 +39,7 @@ bool squares::__snk_step(snakehead::Int& out)
             return true;
         case 1:;
             if (snakehead::raised()) {
+                snakehead::tb_here(&fn_, 11);
                 state = -1;
                 return snakehead::raised_out(this);
             }

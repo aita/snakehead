@@ -3,7 +3,11 @@
 import snakehead;
 import init_dispatch_more;
 
+static constexpr snakehead::Function snk_module_{"<module>", "init_dispatch_more.py", 1};
+
+
+
 int main(int argc, char** argv)
 {
-    return snakehead::run_main(init_dispatch_more::main, argc, argv);
+    return snakehead::run_main(init_dispatch_more::main, argc, argv, &snk_module_, 101);
 }

@@ -3,7 +3,11 @@
 import snakehead;
 import named_tuples;
 
+static constexpr snakehead::Function snk_module_{"<module>", "named_tuples.py", 1};
+
+
+
 int main(int argc, char** argv)
 {
-    return snakehead::run_main(named_tuples::main, argc, argv);
+    return snakehead::run_main(named_tuples::main, argc, argv, &snk_module_, 70);
 }

@@ -84,9 +84,9 @@ snakehead::Int lookup(snakehead::dict<snakehead::str, snakehead::Int> d, snakehe
         [&] {
             result = d[k];
         },
-        snakehead::except<snakehead::KeyError>([&](snakehead::KeyError*) {
+        snakehead::quiet(snakehead::except<snakehead::KeyError>([&](snakehead::KeyError*) {
             result = -1;
-        }));
+        })));
     snakehead::onward_if_raised();
     return result;
 }
@@ -115,9 +115,9 @@ snakehead::Int nested(snakehead::list<snakehead::Int> xs, snakehead::Int i)
             SNK_CHECK(41);
             result = element_1 * 2;
         },
-        snakehead::except<snakehead::IndexError>([&](snakehead::IndexError*) {
+        snakehead::quiet(snakehead::except<snakehead::IndexError>([&](snakehead::IndexError*) {
             result = -2;
-        }));
+        })));
     SNK_PASS
     return result;
 }
@@ -133,10 +133,10 @@ snakehead::Int divide(snakehead::Int a, snakehead::Int b)
         [&] {
             result = snakehead::floordiv(a, b);
         },
-        snakehead::except<snakehead::ArithmeticError>([&](snakehead::ArithmeticError*) {
+        snakehead::quiet(snakehead::except<snakehead::ArithmeticError>([&](snakehead::ArithmeticError*) {
             snakehead::print("arithmetic");
             result = 0;
-        }));
+        })));
     snakehead::onward_if_raised();
     return result;
 }
@@ -173,10 +173,10 @@ snakehead::str anything(snakehead::list<snakehead::Int> xs)
         [&] {
             xs.store(10) = 1;
         },
-        snakehead::except<snakehead::BaseException>([&](snakehead::BaseException*) {
+        snakehead::quiet(snakehead::except<snakehead::BaseException>([&](snakehead::BaseException*) {
             result = "bare";
             returning = true;
-        }));
+        })));
     snakehead::onward_if_raised();
     if (returning)
         return result;
@@ -198,9 +198,9 @@ snakehead::Int broad(snakehead::str s)
             SNK_CHECK(72);
             result = tmp_1;
         },
-        snakehead::except<snakehead::Exception>([&](snakehead::Exception*) {
+        snakehead::quiet(snakehead::except<snakehead::Exception>([&](snakehead::Exception*) {
             result = -3;
-        }));
+        })));
     snakehead::onward_if_raised();
     return result;
 }
@@ -238,12 +238,12 @@ snakehead::str checked(snakehead::Int n)
             SNK_CHECK(87);
             result = snakehead::to_str(check_1);
         },
-        snakehead::except<Codes>([&](Codes*) {
+        snakehead::quiet(snakehead::except<Codes>([&](Codes*) {
             result = "codes";
-        }),
-        snakehead::except<snakehead::ValueError>([&](snakehead::ValueError*) {
+        })),
+        snakehead::quiet(snakehead::except<snakehead::ValueError>([&](snakehead::ValueError*) {
             result = "value";
-        }));
+        })));
     SNK_PASS
     return result;
 }
@@ -271,9 +271,9 @@ snakehead::Int cleanup(snakehead::list<snakehead::Int> xs)
             if (returning)
                 return;
         },
-        snakehead::except<snakehead::IndexError>([&](snakehead::IndexError*) {
+        snakehead::quiet(snakehead::except<snakehead::IndexError>([&](snakehead::IndexError*) {
             result = -4;
-        }));
+        })));
     snakehead::onward_if_raised();
     return result;
 }
@@ -305,11 +305,11 @@ snakehead::Int managed(snakehead::list<snakehead::Int> xs, bool swallow)
             if (returning)
                 return;
         },
-        snakehead::except<snakehead::IndexError>([&](snakehead::IndexError*) {
+        snakehead::quiet(snakehead::except<snakehead::IndexError>([&](snakehead::IndexError*) {
             returning = false;
             result = -5;
             returning = true;
-        }));
+        })));
     SNK_PASS
     if (returning)
         return result;
@@ -332,18 +332,18 @@ snakehead::Int outer_catches(snakehead::dict<snakehead::str, snakehead::Int> d)
                     result = d["missing"];
                     returning = true;
                 },
-                snakehead::except<snakehead::IndexError>([&](snakehead::IndexError*) {
+                snakehead::quiet(snakehead::except<snakehead::IndexError>([&](snakehead::IndexError*) {
                     returning = false;
                     result = -7;
                     returning = true;
-                }));
+                })));
             SNK_PASS
             if (returning)
                 return;
         },
-        snakehead::except<snakehead::LookupError>([&](snakehead::LookupError*) {
+        snakehead::quiet(snakehead::except<snakehead::LookupError>([&](snakehead::LookupError*) {
             result = -8;
-        }));
+        })));
     snakehead::onward_if_raised();
     return result;
 }
@@ -365,9 +365,9 @@ snakehead::str asserts(snakehead::Int n)
             }
             result = "ok";
         },
-        snakehead::except<snakehead::AssertionError>([&](snakehead::AssertionError*) {
+        snakehead::quiet(snakehead::except<snakehead::AssertionError>([&](snakehead::AssertionError*) {
             result = "assert";
-        }));
+        })));
     snakehead::onward_if_raised();
     return result;
 }
@@ -454,9 +454,9 @@ void main()
             SNK_RAISE(snakehead::exception_with<snakehead::KeyError>(snakehead::box(snakehead::str("k"))),
                       148);
         },
-        snakehead::except<snakehead::KeyError>([&](snakehead::KeyError*) {
+        snakehead::quiet(snakehead::except<snakehead::KeyError>([&](snakehead::KeyError*) {
             snakehead::print("raised KeyError caught");
-        }));
+        })));
     snakehead::onward_if_raised();
     snakehead::try_(
         [&] {
@@ -464,9 +464,9 @@ void main()
             // L152: raise RuntimeError
             SNK_RAISE(snakehead::exception_with<snakehead::RuntimeError>(), 152);
         },
-        snakehead::except<snakehead::RuntimeError>([&](snakehead::RuntimeError*) {
+        snakehead::quiet(snakehead::except<snakehead::RuntimeError>([&](snakehead::RuntimeError*) {
             snakehead::print("raised RuntimeError caught");
-        }));
+        })));
     snakehead::onward_if_raised();
 }
 

@@ -1,5 +1,6 @@
 snakehead-sourcemap 1
 file generator_dropped.cppm generator_dropped.py
+0 119 main()
 27 13 class Scope:
 49 27 def counted(name: str) -> Iterator[int]:
 87 35 def scoped(name: str) -> Iterator[int]:
@@ -9,74 +10,100 @@ file generator_dropped.cppm generator_dropped.py
 242 67 def caught(name: str) -> Iterator[int]:
 275 75 def fragile() -> Iterator[int]:
 file generator_dropped.impl.cpp generator_dropped.py
+0 119 main()
 27 14 def __init__(self, name: str) -> None:
 32 15 self.name = name
+f 28 33 14 __init__
 36 17 def __enter__(self) -> "Scope":
 41 18 print("enter", self.name)
 42 19 return self
+f 37 43 17 __enter__
 46 21 def __exit__(self, exc_type: type[BaseException] | None, exc: BaseException | None,
 51 23 print("exit", self.name, isinstance(exc, GeneratorExit))
 52 24 return False
-74 29 for i in range(10):
-76 30 yield i
-93 32 print("finally", name)
-107 28 try:
-183 38 yield 1
-192 39 yield 2
-214 36 print("start", name)
-216 37 with Scope(name):
-237 40 print("never", name)
-298 45 yield from counted(name + ".inner")
-316 47 print("finally", name)
-330 44 try:
-406 52 for x in counted(name + ".loop"):
-426 55 print("finally", name)
-436 53 yield x
-465 51 try:
-545 62 yield 1
-561 64 print("finally", name)
-573 59 held = counted(name + ".held")
-575 60 print("held", next(held, -1))
-583 61 try:
-660 69 yield 1
-684 68 try:
-691 71 print("GeneratorExit in", name)
-693 72 raise
-697 68 try:
-761 77 yield 1
-777 79 print("fragile finally")
-779 80 raise ValueError("fragile")
-794 76 try:
-861 87 def main() -> None:
-867 88 print(next(first), next(second))
-872 89 h = holder("holder")
-874 90 print(next(h))
-877 91 unstarted = counted("unstarted")
-878 92 done = counted("done")
-882 93 for _ in done:
-886 95 print("made", len([unstarted]))
-888 96 a = counted("a")
-890 97 print(next(a), next(a))
-895 98 s = scoped("s")
-897 99 print(next(s))
-900 100 o = outer("o")
-902 101 print(next(o))
-905 102 lp = looping("lp")
-907 103 print(next(lp))
-910 104 c = caught("c")
-912 105 print(next(c))
-915 106 f = fragile()
-917 107 print(next(f))
-920 108 g = counted("loop value")
-921 109 last = -1
-927 110 for x in g:
-929 111 last = x
-930 112 if x == 2:
-931 113 break
-934 110 for x in g:
-935 114 print("left the loop at", last)
-936 115 print("main ends")
-940 83 first = counted("global first")
-946 84 second = scoped("global second")
-950 83 first = counted("global first")
-969 87 def main() -> None:
+f 47 53 21 __exit__
+76 29 for i in range(10):
+78 30 yield i
+c 71 91 27 counted
+98 32 print("finally", name)
+c 95 99 27 counted
+114 28 try:
+c 103 130 27 counted
+191 38 yield 1
+201 39 yield 2
+c 186 213 35 scoped
+225 36 print("start", name)
+227 37 with Scope(name):
+250 40 print("never", name)
+c 217 254 35 scoped
+312 45 yield from counted(name + ".inner")
+c 307 326 43 outer
+332 47 print("finally", name)
+c 330 333 43 outer
+347 44 try:
+c 337 363 43 outer
+425 52 for x in counted(name + ".loop"):
+c 419 440 50 looping
+447 55 print("finally", name)
+c 444 448 50 looping
+459 53 yield x
+c 452 477 50 looping
+492 51 try:
+c 481 508 50 looping
+573 62 yield 1
+c 568 585 58 holder
+591 64 print("finally", name)
+c 589 592 58 holder
+604 59 held = counted(name + ".held")
+606 60 print("held", next(held, -1))
+615 61 try:
+c 596 631 58 holder
+693 69 yield 1
+c 688 705 67 caught
+719 68 try:
+726 71 print("GeneratorExit in", name)
+728 72 raise
+732 68 try:
+c 709 739 67 caught
+798 77 yield 1
+c 792 810 75 fragile
+817 79 print("fragile finally")
+819 80 raise ValueError("fragile")
+c 814 822 75 fragile
+837 76 try:
+c 826 853 75 fragile
+904 87 def main() -> None:
+910 88 print(next(first), next(second))
+915 89 h = holder("holder")
+917 90 print(next(h))
+920 91 unstarted = counted("unstarted")
+921 92 done = counted("done")
+925 93 for _ in done:
+929 95 print("made", len([unstarted]))
+931 96 a = counted("a")
+933 97 print(next(a), next(a))
+938 98 s = scoped("s")
+940 99 print(next(s))
+943 100 o = outer("o")
+945 101 print(next(o))
+948 102 lp = looping("lp")
+950 103 print(next(lp))
+953 104 c = caught("c")
+955 105 print(next(c))
+958 106 f = fragile()
+960 107 print(next(f))
+963 108 g = counted("loop value")
+964 109 last = -1
+970 110 for x in g:
+972 111 last = x
+973 112 if x == 2:
+974 113 break
+977 110 for x in g:
+978 114 print("left the loop at", last)
+979 115 print("main ends")
+f 905 980 87 main
+983 83 first = counted("global first")
+989 84 second = scoped("global second")
+f 984 990 1 <module>
+993 83 first = counted("global first")
+1012 87 def main() -> None:

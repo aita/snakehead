@@ -1,8 +1,11 @@
 snakehead-sourcemap 1
 file bytes_methods.cppm bytes_methods.py
+0 88 main()
 file bytes_methods.impl.cpp bytes_methods.py
+0 88 main()
 21 4 def describe(data: bytes) -> str:
 26 5 return data.hex() + " " + data.decode("latin-1")
+f 22 27 4 describe
 30 8 def main() -> None:
 35 9 raw = "naïve café ☕".encode("utf-8")
 38 10 print(raw, raw.decode(), raw.decode("utf-8"), raw.decode(encoding="UTF8"))
@@ -58,3 +61,4 @@ file bytes_methods.impl.cpp bytes_methods.py
 224 82 pieces.append(kv[1] + b":" + kv[0])
 227 83 print(pieces, b"|".join(pieces))
 229 84 print(bytes(range(5)), bytearray(range(250, 256)))
+f 31 242 8 main

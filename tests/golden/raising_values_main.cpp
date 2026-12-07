@@ -3,7 +3,11 @@
 import snakehead;
 import raising_values;
 
+static constexpr snakehead::Function snk_module_{"<module>", "raising_values.py", 1};
+
+
+
 int main(int argc, char** argv)
 {
-    return snakehead::run_main(raising_values::main, argc, argv);
+    return snakehead::run_main(raising_values::main, argc, argv, &snk_module_, 98);
 }

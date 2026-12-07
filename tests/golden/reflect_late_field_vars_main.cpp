@@ -3,7 +3,11 @@
 import snakehead;
 import reflect_late_field_vars;
 
+static constexpr snakehead::Function snk_module_{"<module>", "reflect_late_field_vars.py", 1};
+
+
+
 int main(int argc, char** argv)
 {
-    return snakehead::run_main(reflect_late_field_vars::main, argc, argv);
+    return snakehead::run_main(reflect_late_field_vars::main, argc, argv, &snk_module_, 38);
 }

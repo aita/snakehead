@@ -3,7 +3,11 @@
 import snakehead;
 import match_classes;
 
+static constexpr snakehead::Function snk_module_{"<module>", "match_classes.py", 1};
+
+
+
 int main(int argc, char** argv)
 {
-    return snakehead::run_main(match_classes::main, argc, argv);
+    return snakehead::run_main(match_classes::main, argc, argv, &snk_module_, 102);
 }

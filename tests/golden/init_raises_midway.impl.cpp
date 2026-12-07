@@ -202,9 +202,9 @@ void main()
                                             snakehead::Int(i) % 40, seen);
                 SNK_CHECK(65);
             },
-            snakehead::except<Refused>([&](Refused*) {
+            snakehead::quiet(snakehead::except<Refused>([&](Refused*) {
                 refused += 1;
-            }));
+            })));
         SNK_PASS
         if (snakehead::Int(i) % 100 != 0) {
             seen.pop();

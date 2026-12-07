@@ -3,7 +3,11 @@
 import snakehead;
 import alias_beside_module_var;
 
+static constexpr snakehead::Function snk_module_{"<module>", "alias_beside_module_var.py", 1};
+
+
+
 int main(int argc, char** argv)
 {
-    return snakehead::run_main(alias_beside_module_var::__snk_start, argc, argv);
+    return snakehead::run_main(alias_beside_module_var::__snk_start, argc, argv, &snk_module_, 30);
 }

@@ -64,17 +64,21 @@ inner::inner(snakehead::list<snakehead::Int> xs) : xs(xs) {}
 // L22: try (finally): the body, to its next yield (false when it ends)
 bool inner::body_1(snakehead::Int& out)
 {
+    [[maybe_unused]] static constexpr snakehead::Function fn_{"inner", "generator_fault_inside.py",
+                                                              21};
     switch (tstate_1) {
     case 0:
         // L23: with Scope("inner"):
         scope_1 = snakehead::init(snakehead::make<Scope>(), "inner");
         if (snakehead::raised()) {
+            snakehead::tb_here(&fn_, 23);
             tstate_1 = 0;
             return false;
         }
         with_2 = scope_1;
         with_2->enter_();
         if (snakehead::raised()) {
+            snakehead::tb_here(&fn_, 23);
             tstate_1 = 0;
             return false;
         }
@@ -96,12 +100,16 @@ bool inner::body_1(snakehead::Int& out)
 // L22: finally: (when an error that stays a fault unwinds the try)
 void inner::finally_1()
 {
+    [[maybe_unused]] static constexpr snakehead::Function fn_{"inner", "generator_fault_inside.py",
+                                                              21};
     snakehead::print("inner finally");
 }
 
 // L23: with: the body, to its next yield (false when it ends)
 bool inner::body_2(snakehead::Int& out)
 {
+    [[maybe_unused]] static constexpr snakehead::Function fn_{"inner", "generator_fault_inside.py",
+                                                              21};
     switch (tstate_2) {
     case 0:
         for (i = 0; i < 4; i++) {
@@ -129,6 +137,8 @@ bool inner::body_2(snakehead::Int& out)
 // L25: try (finally): the body, to its next yield (false when it ends)
 bool inner::body_3(snakehead::Int& out)
 {
+    [[maybe_unused]] static constexpr snakehead::Function fn_{"inner", "generator_fault_inside.py",
+                                                              21};
     switch (tstate_3) {
     case 0:
         // L26: yield xs[i]
@@ -137,6 +147,7 @@ bool inner::body_3(snakehead::Int& out)
         return true;
     case 1:;
         if (snakehead::raised()) {
+            snakehead::tb_here(&fn_, 26);
             tstate_3 = 0;
             return false;
         }
@@ -148,12 +159,16 @@ bool inner::body_3(snakehead::Int& out)
 // L25: finally: (when an error that stays a fault unwinds the try)
 void inner::finally_3()
 {
+    [[maybe_unused]] static constexpr snakehead::Function fn_{"inner", "generator_fault_inside.py",
+                                                              21};
     snakehead::print("inner step", i);
 }
 
 // The machine: runs to the next yield (true) or to the end (false).
 bool inner::__snk_step(snakehead::Int& out)
 {
+    [[maybe_unused]] static constexpr snakehead::Function fn_{"inner", "generator_fault_inside.py",
+                                                              21};
     const int __snk_resume = state;
     state = snakehead::running_state;
     switch (__snk_resume) {
@@ -247,6 +262,8 @@ middle::middle(snakehead::list<snakehead::Int> xs) : xs(xs) {}
 // L34: try (finally): the body, to its next yield (false when it ends)
 bool middle::body_1(snakehead::Int& out)
 {
+    [[maybe_unused]] static constexpr snakehead::Function fn_{"middle", "generator_fault_inside.py",
+                                                              33};
     switch (tstate_1) {
     case 0:
         // L35: for v in inner(xs):
@@ -270,24 +287,30 @@ bool middle::body_1(snakehead::Int& out)
 // L34: finally: (when an error that stays a fault unwinds the try)
 void middle::finally_1()
 {
+    [[maybe_unused]] static constexpr snakehead::Function fn_{"middle", "generator_fault_inside.py",
+                                                              33};
     snakehead::print("middle finally");
 }
 
 // L35: for: the body, to its next yield (false when it ends)
 bool middle::body_2(snakehead::Int& out)
 {
+    [[maybe_unused]] static constexpr snakehead::Function fn_{"middle", "generator_fault_inside.py",
+                                                              33};
     switch (tstate_2) {
     case 0:
         while (inner_1->__snk_next(v)) {
             // L36: with Scope("middle"):
             scope_1 = snakehead::init(snakehead::make<Scope>(), "middle");
             if (snakehead::raised()) {
+                snakehead::tb_here(&fn_, 36);
                 tstate_2 = 0;
                 return false;
             }
             with_3 = scope_1;
             with_3->enter_();
             if (snakehead::raised()) {
+                snakehead::tb_here(&fn_, 36);
                 tstate_2 = 0;
                 return false;
             }
@@ -303,6 +326,7 @@ bool middle::body_2(snakehead::Int& out)
             }
         }
         if (snakehead::raised()) {
+            snakehead::tb_here(&fn_, 35);
             tstate_2 = 0;
             return false;
         }
@@ -314,6 +338,8 @@ bool middle::body_2(snakehead::Int& out)
 // L36: with: the body, to its next yield (false when it ends)
 bool middle::body_3(snakehead::Int& out)
 {
+    [[maybe_unused]] static constexpr snakehead::Function fn_{"middle", "generator_fault_inside.py",
+                                                              33};
     switch (tstate_3) {
     case 0:
         // L37: yield v * 10
@@ -322,6 +348,7 @@ bool middle::body_3(snakehead::Int& out)
         return true;
     case 1:;
         if (snakehead::raised()) {
+            snakehead::tb_here(&fn_, 37);
             tstate_3 = 0;
             return false;
         }
@@ -333,6 +360,8 @@ bool middle::body_3(snakehead::Int& out)
 // The machine: runs to the next yield (true) or to the end (false).
 bool middle::__snk_step(snakehead::Int& out)
 {
+    [[maybe_unused]] static constexpr snakehead::Function fn_{"middle", "generator_fault_inside.py",
+                                                              33};
     const int __snk_resume = state;
     state = snakehead::running_state;
     switch (__snk_resume) {

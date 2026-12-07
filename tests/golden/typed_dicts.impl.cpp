@@ -166,7 +166,7 @@ snakehead::str describe(Movie* m)
     if (snakehead::has_key(m, 1)) {
         // L27: return m["title"] + " (" + str(m["year"]) + ")"
         snakehead::str tmp_1 = m->title + " (";
-        Movie* tmp_2 = snakehead::key_check(m, 1, "'year'");
+        Movie* tmp_2 = snakehead::key_check(m, 1, "year");
         SNK_CHECK(27);
         return tmp_1 + snakehead::to_str(tmp_2->year) + ")";
     }
@@ -209,10 +209,10 @@ void main()
     // L41: print(n, n.get("year"), n["year"] + 1)
     std::variant<snakehead::Int, std::monostate> tmp_1 = snakehead::has_key(n,
                                                                             1) ? std::variant<snakehead::Int, std::monostate>{std::in_place_index<0>, n->year} : std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>};
-    Movie* tmp_2 = snakehead::key_check(n, 1, "'year'");
+    Movie* tmp_2 = snakehead::key_check(n, 1, "year");
     SNK_CHECK(41);
     snakehead::print(n, union_text_(tmp_1), tmp_2->year + 1);
-    snakehead::del_key(n, 1, "'year'");
+    snakehead::del_key(n, 1, "year");
     SNK_CHECK(42);
     snakehead::print(n, snakehead::key_count(n));
     Movie* late = movie_obj.make(snakehead::KeyOrder<2>{1, 0}, "Late", 2001);
@@ -234,7 +234,7 @@ void main()
     tmp_3.append(make_1);
     snakehead::print(shelf, snakehead::len(shelf->movies));
     // L56: print(n["year"])
-    Movie* tmp_4 = snakehead::key_check(n, 1, "'year'");
+    Movie* tmp_4 = snakehead::key_check(n, 1, "year");
     SNK_CHECK(56);
     snakehead::print(tmp_4->year);
 }

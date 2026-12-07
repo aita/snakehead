@@ -220,9 +220,9 @@ void main()
             snakehead::init(snakehead::make<Child>(), seen, true);
             SNK_CHECK(73);
         },
-        snakehead::except<Refused>([&](Refused*) {
+        snakehead::quiet(snakehead::except<Refused>([&](Refused*) {
             snakehead::print("refused");
-        }));
+        })));
     SNK_PASS
     Base* p = seen[1];
     snakehead::print(p->name);
@@ -247,9 +247,9 @@ void main()
             snakehead::init(snakehead::make<Child>(), seen, true);
             SNK_CHECK(85);
         },
-        snakehead::except<Refused>([&](Refused*) {
+        snakehead::quiet(snakehead::except<Refused>([&](Refused*) {
             snakehead::print("refused again");
-        }));
+        })));
     SNK_PASS
     Base* q = seen[2];
     if (snakehead::is<Child>(q)) {

@@ -3,7 +3,11 @@
 import snakehead;
 import cleanups;
 
+static constexpr snakehead::Function snk_module_{"<module>", "cleanups.py", 1};
+
+
+
 int main(int argc, char** argv)
 {
-    return snakehead::run_main(cleanups::main, argc, argv);
+    return snakehead::run_main(cleanups::main, argc, argv, &snk_module_, 29);
 }

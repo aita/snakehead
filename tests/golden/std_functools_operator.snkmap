@@ -111,9 +111,12 @@ file itertools.cppm ../../stdlib/itertools.py
 261 290 return []
 file itertools.impl.cpp ../../stdlib/itertools.py
 file std_functools_operator.cppm std_functools_operator.py
+0 35 main()
 26 12 print(reduce(operator.add, xs), reduce(operator.mul, xs, 1), reduce(lambda a, b: a if a > b else b, xs))
 file std_functools_operator.impl.cpp std_functools_operator.py
+0 35 main()
 25 12 print(reduce(operator.add, xs), reduce(operator.mul, xs, 1), reduce(lambda a, b: a if a > b else b, xs))
+f 26 31 12 <lambda>
 36 10 def main() -> None:
 41 11 xs = [3, 1, 4, 1, 5, 9, 2, 6]
 43 12 print(reduce(operator.add, xs), reduce(operator.mul, xs, 1), reduce(lambda a, b: a if a > b else b, xs))
@@ -121,6 +124,8 @@ file std_functools_operator.impl.cpp std_functools_operator.py
 77 14 empty: list[int] = []
 79 15 print(reduce(operator.add, empty, 0))
 86 16 print([x for x in accumulate(xs, operator.mul)])
+l 93 99
+l 100 102
 105 17 print(operator.lt(1, 2), operator.le("b", "a"), operator.eq(2.0, 2.0), operator.ne((1, "a"), (1, "b")))
 109 18 print(operator.ge(3, 3), operator.gt(-1.5, -2.5))
 110 19 print(operator.add(2, 3), operator.add(0.5, 0.25), operator.add("x", "y"), operator.sub(7, 10), operator.mul(2.5, 4.0))
@@ -136,3 +141,4 @@ file std_functools_operator.impl.cpp std_functools_operator.py
 150 29 print(operator.countOf([1, 2, 1], 1), operator.countOf(["x"], "y"), operator.countOf([0.0, -0.0], 0.0))
 154 30 print(operator.indexOf([1, 2, 2], 2), operator.indexOf(["a", "b"], "a"), operator.getitem([1, 2, 3], -1), operator.getitem(["a"], 0))
 168 31 print(string.capwords("hello  world  "), string.capwords("a-b--c", "-"), string.capwords(" mIxed\tcase\n"), repr(string.capwords("")))
+f 37 181 10 main

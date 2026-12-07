@@ -77,6 +77,7 @@ ping::ping(snakehead::Int n) : n(n) {}
 // The machine: runs to the next yield (true) or to the end (false).
 bool ping::__snk_step(snakehead::Int& out)
 {
+    [[maybe_unused]] static constexpr snakehead::Function fn_{"ping", "generators_mutual.py", 8};
     const int __snk_resume = state;
     state = snakehead::running_state;
     switch (__snk_resume) {
@@ -92,6 +93,7 @@ bool ping::__snk_step(snakehead::Int& out)
                 return true;
             }
             if (snakehead::raised()) {
+                snakehead::tb_here(&fn_, 10);
                 state = -1;
                 return snakehead::raised_out(this);
             }
@@ -151,6 +153,8 @@ walk_group::walk_group(Group* g, snakehead::Int depth) : g(g), depth(depth) {}
 // L31: try (finally): the body, to its next yield (false when it ends)
 bool walk_group::body_1(snakehead::str& out)
 {
+    [[maybe_unused]] static constexpr snakehead::Function fn_{"walk_group", "generators_mutual.py",
+                                                              30};
     switch (tstate_1) {
     case 0:
         // L32: yield "  " * depth + "group " + g.name
@@ -159,6 +163,7 @@ bool walk_group::body_1(snakehead::str& out)
         return true;
     case 1:;
         if (snakehead::raised()) {
+            snakehead::tb_here(&fn_, 32);
             tstate_1 = 0;
             return false;
         }
@@ -189,12 +194,16 @@ bool walk_group::body_1(snakehead::str& out)
 // L31: finally: (when an error that stays a fault unwinds the try)
 void walk_group::finally_1()
 {
+    [[maybe_unused]] static constexpr snakehead::Function fn_{"walk_group", "generators_mutual.py",
+                                                              30};
     snakehead::print("left group", g->name);
 }
 
 // L34: for: the body, to its next yield (false when it ends)
 bool walk_group::body_2(snakehead::str& out)
 {
+    [[maybe_unused]] static constexpr snakehead::Function fn_{"walk_group", "generators_mutual.py",
+                                                              30};
     switch (tstate_2) {
     case 0:
         while (walk_item_1->__snk_next(line)) {
@@ -204,11 +213,13 @@ bool walk_group::body_2(snakehead::str& out)
             return true;
         case 1:;
             if (snakehead::raised()) {
+                snakehead::tb_here(&fn_, 35);
                 tstate_2 = 0;
                 return false;
             }
         }
         if (snakehead::raised()) {
+            snakehead::tb_here(&fn_, 34);
             tstate_2 = 0;
             return false;
         }
@@ -220,6 +231,8 @@ bool walk_group::body_2(snakehead::str& out)
 // The machine: runs to the next yield (true) or to the end (false).
 bool walk_group::__snk_step(snakehead::str& out)
 {
+    [[maybe_unused]] static constexpr snakehead::Function fn_{"walk_group", "generators_mutual.py",
+                                                              30};
     const int __snk_resume = state;
     state = snakehead::running_state;
     switch (__snk_resume) {
@@ -308,6 +321,7 @@ const snakehead::Descriptor walk_group::descriptor{"walk_group", nullptr, &walk_
 // The machine: runs to the next yield (true) or to the end (false).
 bool pong::__snk_step(snakehead::Int& out)
 {
+    [[maybe_unused]] static constexpr snakehead::Function fn_{"pong", "generators_mutual.py", 13};
     const int __snk_resume = state;
     state = snakehead::running_state;
     switch (__snk_resume) {
@@ -320,6 +334,7 @@ bool pong::__snk_step(snakehead::Int& out)
         return true;
     case 1:;
         if (snakehead::raised()) {
+            snakehead::tb_here(&fn_, 14);
             state = -1;
             return snakehead::raised_out(this);
         }
@@ -331,6 +346,7 @@ bool pong::__snk_step(snakehead::Int& out)
             return true;
         }
         if (snakehead::raised()) {
+            snakehead::tb_here(&fn_, 15);
             state = -1;
             return snakehead::raised_out(this);
         }
@@ -372,6 +388,8 @@ void pong::trace_fields(snakehead::Tracer& t) const
 // The machine: runs to the next yield (true) or to the end (false).
 bool walk_item::__snk_step(snakehead::str& out)
 {
+    [[maybe_unused]] static constexpr snakehead::Function fn_{"walk_item", "generators_mutual.py",
+                                                              40};
     const int __snk_resume = state;
     state = snakehead::running_state;
     switch (__snk_resume) {
@@ -384,6 +402,7 @@ bool walk_item::__snk_step(snakehead::str& out)
         return true;
     case 1:;
         if (snakehead::raised()) {
+            snakehead::tb_here(&fn_, 41);
             state = -1;
             return snakehead::raised_out(this);
         }
@@ -400,6 +419,7 @@ bool walk_item::__snk_step(snakehead::str& out)
                 return true;
             }
             if (snakehead::raised()) {
+                snakehead::tb_here(&fn_, 43);
                 state = -1;
                 return snakehead::raised_out(this);
             }

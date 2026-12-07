@@ -209,8 +209,8 @@ snakehead::Int count_safe(snakehead::dict<snakehead::str, snakehead::Int> d,
             [&] {
                 found += d[k];
             },
-            snakehead::except<snakehead::KeyError>([&](snakehead::KeyError*) {
-            }));
+            snakehead::quiet(snakehead::except<snakehead::KeyError>([&](snakehead::KeyError*) {
+            })));
         snakehead::onward_if_raised();
     }
     return found;
@@ -232,9 +232,9 @@ snakehead::Int at(snakehead::list<snakehead::Int> xs, snakehead::Int i)
             SNK_CHECK(100);
             result = total_1;
         },
-        snakehead::except<snakehead::IndexError>([&](snakehead::IndexError*) {
+        snakehead::quiet(snakehead::except<snakehead::IndexError>([&](snakehead::IndexError*) {
             result = -1;
-        }));
+        })));
     SNK_PASS
     return result;
 }

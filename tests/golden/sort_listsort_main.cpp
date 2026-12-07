@@ -3,7 +3,11 @@
 import snakehead;
 import sort_listsort;
 
+static constexpr snakehead::Function snk_module_{"<module>", "sort_listsort.py", 1};
+
+
+
 int main(int argc, char** argv)
 {
-    return snakehead::run_main(sort_listsort::main, argc, argv);
+    return snakehead::run_main(sort_listsort::main, argc, argv, &snk_module_, 154);
 }

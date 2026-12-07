@@ -1,8 +1,10 @@
 snakehead-sourcemap 1
 file super_init_skipped_dataclass.cppm super_init_skipped_dataclass.py
+0 51 main()
 36 14 class Pair:
 79 19 class Maybe(Pair):
 file super_init_skipped_dataclass.impl.cpp super_init_skipped_dataclass.py
+0 51 main()
 g 36
 g 45
 g 51
@@ -10,11 +12,13 @@ g 51
 80 21 self.ready = ready
 81 22 if ready:
 82 23 super().__init__(1, "a")
+f 76 84 20 __init__
 101 26 def names(p: Pair) -> list[str]:
 106 27 out: list[str] = []
 109 28 for k, v in vars(p).items():
 112 29 out.append(k)
 114 30 return out
+f 102 115 26 names
 118 33 def main() -> None:
 125 34 p = Pair(3, "c")
 127 35 print(p, p == Pair(3, "c"), names(p))
@@ -30,3 +34,4 @@ g 51
 159 45 d.y = "z"
 162 46 print(names(d))
 165 47 print(repr(d))
+f 119 166 33 main

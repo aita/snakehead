@@ -126,6 +126,8 @@ counting::counting(snakehead::Int n) : n(n) {}
 // The machine: runs to the next yield (true) or to the end (false).
 bool counting::__snk_step(snakehead::Int& out)
 {
+    [[maybe_unused]] static constexpr snakehead::Function fn_{"counting", "recursion_caught.py",
+                                                              85};
     const int __snk_resume = state;
     state = snakehead::running_state;
     switch (__snk_resume) {
@@ -138,6 +140,7 @@ bool counting::__snk_step(snakehead::Int& out)
         return true;
     case 1:;
         if (snakehead::raised()) {
+            snakehead::tb_here(&fn_, 86);
             state = -1;
             return snakehead::raised_out(this);
         }
@@ -149,6 +152,7 @@ bool counting::__snk_step(snakehead::Int& out)
             return true;
         }
         if (snakehead::raised()) {
+            snakehead::tb_here(&fn_, 87);
             state = -1;
             return snakehead::raised_out(this);
         }
@@ -198,6 +202,8 @@ closing::closing() {}
 // L139: try (finally): the body, to its next yield (false when it ends)
 bool closing::body_1(snakehead::Int& out)
 {
+    [[maybe_unused]] static constexpr snakehead::Function fn_{"closing", "recursion_caught.py",
+                                                              138};
     switch (tstate_1) {
     case 0:
         // L140: yield 1
@@ -206,6 +212,7 @@ bool closing::body_1(snakehead::Int& out)
         return true;
     case 1:;
         if (snakehead::raised()) {
+            snakehead::tb_here(&fn_, 140);
             tstate_1 = 0;
             return false;
         }
@@ -215,6 +222,7 @@ bool closing::body_1(snakehead::Int& out)
         return true;
     case 2:;
         if (snakehead::raised()) {
+            snakehead::tb_here(&fn_, 141);
             tstate_1 = 0;
             return false;
         }
@@ -226,16 +234,22 @@ bool closing::body_1(snakehead::Int& out)
 // L139: finally: (when an error that stays a fault unwinds the try)
 void closing::finally_1()
 {
+    [[maybe_unused]] static constexpr snakehead::Function fn_{"closing", "recursion_caught.py",
+                                                              138};
     // L143: print("closed, then", helper(3))
     snakehead::Int helper_1 = ::recursion_caught::helper(3);
-    if (snakehead::raised())
+    if (snakehead::raised()) {
+        snakehead::tb_here(&fn_, 143);
         return;
+    }
     snakehead::print("closed, then", helper_1);
 }
 
 // The machine: runs to the next yield (true) or to the end (false).
 bool closing::__snk_step(snakehead::Int& out)
 {
+    [[maybe_unused]] static constexpr snakehead::Function fn_{"closing", "recursion_caught.py",
+                                                              138};
     const int __snk_resume = state;
     state = snakehead::running_state;
     switch (__snk_resume) {
@@ -335,9 +349,9 @@ void plain()
             ::recursion_caught::down(0);
             SNK_CHECK(19);
         },
-        snakehead::except<snakehead::RecursionError>([&](snakehead::RecursionError*) {
+        snakehead::quiet(snakehead::except<snakehead::RecursionError>([&](snakehead::RecursionError*) {
             snakehead::print("caught at", ::recursion_caught::reached);
-        }));
+        })));
     snakehead::onward_if_raised();
     snakehead::try_(
         [&] {
@@ -367,9 +381,9 @@ void method()
             w->walk(0);
             SNK_CHECK(40);
         },
-        snakehead::except<snakehead::RecursionError>([&](snakehead::RecursionError*) {
+        snakehead::quiet(snakehead::except<snakehead::RecursionError>([&](snakehead::RecursionError*) {
             snakehead::print("method caught", w->steps > 900);
-        }));
+        })));
     snakehead::onward_if_raised();
     w->steps = 0;
     snakehead::try_(
@@ -378,9 +392,9 @@ void method()
             w->walk(0);
             SNK_CHECK(45);
         },
-        snakehead::except<snakehead::RuntimeError>([&](snakehead::RuntimeError*) {
+        snakehead::quiet(snakehead::except<snakehead::RuntimeError>([&](snakehead::RuntimeError*) {
             snakehead::print("method caught as RuntimeError", w->steps > 900);
-        }));
+        })));
     snakehead::onward_if_raised();
 }
 
@@ -433,9 +447,9 @@ void through_value()
             ::recursion_caught::apply(::recursion_caught::via, 0);
             SNK_CHECK(60);
         },
-        snakehead::except<snakehead::RecursionError>([&](snakehead::RecursionError*) {
+        snakehead::quiet(snakehead::except<snakehead::RecursionError>([&](snakehead::RecursionError*) {
             snakehead::print("function value caught");
-        }));
+        })));
     snakehead::onward_if_raised();
     snakehead::try_(
         [&] {
@@ -443,9 +457,9 @@ void through_value()
             ::recursion_caught::apply(lambda_closure_64_14{}, 0);
             SNK_CHECK(64);
         },
-        snakehead::except<snakehead::RecursionError>([&](snakehead::RecursionError*) {
+        snakehead::quiet(snakehead::except<snakehead::RecursionError>([&](snakehead::RecursionError*) {
             snakehead::print("lambda caught");
-        }));
+        })));
     snakehead::onward_if_raised();
 }
 
@@ -493,9 +507,9 @@ void cleanup()
             deep->value(snakehead::Int(0));
             SNK_CHECK(80);
         },
-        snakehead::except<snakehead::RecursionError>([&](snakehead::RecursionError*) {
+        snakehead::quiet(snakehead::except<snakehead::RecursionError>([&](snakehead::RecursionError*) {
             snakehead::print("cleanup caught", log);
-        }));
+        })));
     snakehead::onward_if_raised();
 }
 
@@ -516,9 +530,9 @@ void generators()
             }
             SNK_CHECK(93);
         },
-        snakehead::except<snakehead::RecursionError>([&](snakehead::RecursionError*) {
+        snakehead::quiet(snakehead::except<snakehead::RecursionError>([&](snakehead::RecursionError*) {
             snakehead::print("generator caught", last > 100);
-        }));
+        })));
     snakehead::onward_if_raised();
 }
 
@@ -566,9 +580,9 @@ void key_function()
             SNK_CHECK(105);
             snakehead::print(tmp_1);
         },
-        snakehead::except<snakehead::RecursionError>([&](snakehead::RecursionError*) {
+        snakehead::quiet(snakehead::except<snakehead::RecursionError>([&](snakehead::RecursionError*) {
             snakehead::print("key caught");
-        }));
+        })));
     SNK_PASS
     // L108: print(sorted([3, 1, 4], key=lambda n: -n))
     snakehead::list<snakehead::Int> tmp_2 = snakehead::list<snakehead::Int>{3, 1, 4};
@@ -597,9 +611,9 @@ void dunders()
             SNK_CHECK(127);
             snakehead::print(snakehead::list<Deep*>{deep_1, deep_2, deep_3});
         },
-        snakehead::except<snakehead::RecursionError>([&](snakehead::RecursionError*) {
+        snakehead::quiet(snakehead::except<snakehead::RecursionError>([&](snakehead::RecursionError*) {
             snakehead::print("repr caught");
-        }));
+        })));
     snakehead::onward_if_raised();
     // L130: d = {Deep(1): "one"}
     Deep* deep_4 = snakehead::init(snakehead::make<Deep>(), 1);
@@ -614,9 +628,9 @@ void dunders()
             SNK_CHECK(132);
             snakehead::print(d.contains(deep_5));
         },
-        snakehead::except<snakehead::RecursionError>([&](snakehead::RecursionError*) {
+        snakehead::quiet(snakehead::except<snakehead::RecursionError>([&](snakehead::RecursionError*) {
             snakehead::print("eq caught");
-        }));
+        })));
     snakehead::onward_if_raised();
     // L135: print([Deep(1)])
     Deep* deep_6 = snakehead::init(snakehead::make<Deep>(), 1);

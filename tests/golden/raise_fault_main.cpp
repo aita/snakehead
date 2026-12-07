@@ -3,7 +3,11 @@
 import snakehead;
 import raise_fault;
 
+static constexpr snakehead::Function snk_module_{"<module>", "raise_fault.py", 1};
+
+
+
 int main(int argc, char** argv)
 {
-    return snakehead::run_main(raise_fault::__snk_start, argc, argv);
+    return snakehead::run_main(raise_fault::__snk_start, argc, argv, &snk_module_, 57);
 }

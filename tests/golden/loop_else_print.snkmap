@@ -1,6 +1,8 @@
 snakehead-sourcemap 1
 file loop_else_print.cppm loop_else_print.py
+0 76 main()
 file loop_else_print.impl.cpp loop_else_print.py
+0 76 main()
 22 7 def find(xs: list[int], x: int) -> int:
 27 8 for i in range(len(xs)):
 29 9 if xs[i] == x:
@@ -9,6 +11,7 @@ file loop_else_print.impl.cpp loop_else_print.py
 35 8 for i in range(len(xs)):
 36 13 return -1
 39 14 return xs.index(x)
+f 23 42 7 find
 45 17 def first_square_above(n: int) -> int:
 50 18 k = 0
 51 19 while k * k <= n:
@@ -18,6 +21,7 @@ file loop_else_print.impl.cpp loop_else_print.py
 59 19 while k * k <= n:
 60 24 print("found without a break")
 62 25 return k * k
+f 46 63 17 first_square_above
 66 28 def main() -> None:
 72 29 print(find([3, 1, 4], 4), find([3, 1, 4], 9))
 78 30 print(first_square_above(10))
@@ -59,3 +63,4 @@ file loop_else_print.impl.cpp loop_else_print.py
 133 70 print("to", "stderr", sep="_", end="!\n", file=sys.stderr)
 134 71 print("multi\nline", "text", sep="\n")
 135 72 print("last without newline", end="")
+f 67 136 28 main

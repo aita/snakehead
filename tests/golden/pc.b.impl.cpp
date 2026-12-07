@@ -73,9 +73,9 @@ void __snk_top()
             SNK_CHECK(17);
             snakehead::print(load_1);
         },
-        snakehead::except<snakehead::ImportError>([&](snakehead::ImportError*) {
+        snakehead::quiet(snakehead::except<snakehead::ImportError>([&](snakehead::ImportError*) {
             snakehead::print("b: ImportError caught");
-        }));
+        })));
     SNK_PASS
     snakehead::try_(
         [&] {
@@ -85,9 +85,9 @@ void __snk_top()
             SNK_CHECK(21);
             snakehead::print(read_1);
         },
-        snakehead::except<snakehead::AttributeError>([&](snakehead::AttributeError*) {
+        snakehead::quiet(snakehead::except<snakehead::AttributeError>([&](snakehead::AttributeError*) {
             snakehead::print("b: AttributeError caught");
-        }));
+        })));
     SNK_PASS
     snakehead::print("b: end");
 }

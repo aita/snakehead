@@ -79,6 +79,7 @@ count::count(snakehead::Int n) : n(n) {}
 // The machine: runs to the next yield (true) or to the end (false).
 bool count::__snk_step(snakehead::Int& out)
 {
+    [[maybe_unused]] static constexpr snakehead::Function fn_{"count", "generator_kinds.py", 8};
     const int __snk_resume = state;
     state = snakehead::running_state;
     switch (__snk_resume) {
@@ -92,6 +93,7 @@ bool count::__snk_step(snakehead::Int& out)
             return true;
         case 1:;
             if (snakehead::raised()) {
+                snakehead::tb_here(&fn_, 10);
                 state = -1;
                 return snakehead::raised_out(this);
             }
@@ -142,6 +144,7 @@ words::words() {}
 // The machine: runs to the next yield (true) or to the end (false).
 bool words::__snk_step(snakehead::str& out)
 {
+    [[maybe_unused]] static constexpr snakehead::Function fn_{"words", "generator_kinds.py", 13};
     const int __snk_resume = state;
     state = snakehead::running_state;
     switch (__snk_resume) {
@@ -154,6 +157,7 @@ bool words::__snk_step(snakehead::str& out)
         return true;
     case 1:;
         if (snakehead::raised()) {
+            snakehead::tb_here(&fn_, 14);
             state = -1;
             return snakehead::raised_out(this);
         }
@@ -201,6 +205,7 @@ dogs::dogs() {}
 // The machine: runs to the next yield (true) or to the end (false).
 bool dogs::__snk_step(Dog*& out)
 {
+    [[maybe_unused]] static constexpr snakehead::Function fn_{"dogs", "generator_kinds.py", 30};
     const int __snk_resume = state;
     state = snakehead::running_state;
     switch (__snk_resume) {
@@ -210,6 +215,7 @@ bool dogs::__snk_step(Dog*& out)
         // L31: yield Dog("rex")
         dog_1 = snakehead::init(snakehead::make<Dog>(), "rex");
         if (snakehead::raised()) {
+            snakehead::tb_here(&fn_, 31);
             state = -1;
             return snakehead::raised_out(this);
         }
@@ -218,12 +224,14 @@ bool dogs::__snk_step(Dog*& out)
         return true;
     case 1:;
         if (snakehead::raised()) {
+            snakehead::tb_here(&fn_, 31);
             state = -1;
             return snakehead::raised_out(this);
         }
         // L32: yield Dog("fido")
         dog_2 = snakehead::init(snakehead::make<Dog>(), "fido");
         if (snakehead::raised()) {
+            snakehead::tb_here(&fn_, 32);
             state = -1;
             return snakehead::raised_out(this);
         }
@@ -232,6 +240,7 @@ bool dogs::__snk_step(Dog*& out)
         return true;
     case 2:;
         if (snakehead::raised()) {
+            snakehead::tb_here(&fn_, 32);
             state = -1;
             return snakehead::raised_out(this);
         }
@@ -285,6 +294,7 @@ animals::animals() {}
 // The machine: runs to the next yield (true) or to the end (false).
 bool animals::__snk_step(Animal*& out)
 {
+    [[maybe_unused]] static constexpr snakehead::Function fn_{"animals", "generator_kinds.py", 36};
     const int __snk_resume = state;
     state = snakehead::running_state;
     switch (__snk_resume) {
@@ -294,6 +304,7 @@ bool animals::__snk_step(Animal*& out)
         // L37: yield Animal("cat")
         animal_1 = snakehead::init(snakehead::make<Animal>(), "cat");
         if (snakehead::raised()) {
+            snakehead::tb_here(&fn_, 37);
             state = -1;
             return snakehead::raised_out(this);
         }
@@ -302,6 +313,7 @@ bool animals::__snk_step(Animal*& out)
         return true;
     case 1:;
         if (snakehead::raised()) {
+            snakehead::tb_here(&fn_, 37);
             state = -1;
             return snakehead::raised_out(this);
         }
@@ -313,6 +325,7 @@ bool animals::__snk_step(Animal*& out)
             return true;
         }
         if (snakehead::raised()) {
+            snakehead::tb_here(&fn_, 38);
             state = -1;
             return snakehead::raised_out(this);
         }
@@ -365,6 +378,7 @@ mixed::mixed() {}
 // The machine: runs to the next yield (true) or to the end (false).
 bool mixed::__snk_step(std::variant<snakehead::Int, snakehead::str>& out)
 {
+    [[maybe_unused]] static constexpr snakehead::Function fn_{"mixed", "generator_kinds.py", 42};
     const int __snk_resume = state;
     state = snakehead::running_state;
     switch (__snk_resume) {
@@ -379,6 +393,7 @@ bool mixed::__snk_step(std::variant<snakehead::Int, snakehead::str>& out)
             return true;
         }
         if (snakehead::raised()) {
+            snakehead::tb_here(&fn_, 43);
             state = -1;
             return snakehead::raised_out(this);
         }
@@ -390,6 +405,7 @@ bool mixed::__snk_step(std::variant<snakehead::Int, snakehead::str>& out)
             return true;
         }
         if (snakehead::raised()) {
+            snakehead::tb_here(&fn_, 44);
             state = -1;
             return snakehead::raised_out(this);
         }
@@ -399,6 +415,7 @@ bool mixed::__snk_step(std::variant<snakehead::Int, snakehead::str>& out)
         return true;
     case 3:;
         if (snakehead::raised()) {
+            snakehead::tb_here(&fn_, 45);
             state = -1;
             return snakehead::raised_out(this);
         }
@@ -448,6 +465,7 @@ maybe::maybe() {}
 // The machine: runs to the next yield (true) or to the end (false).
 bool maybe::__snk_step(std::variant<snakehead::Int, snakehead::str, std::monostate>& out)
 {
+    [[maybe_unused]] static constexpr snakehead::Function fn_{"maybe", "generator_kinds.py", 48};
     const int __snk_resume = state;
     state = snakehead::running_state;
     switch (__snk_resume) {
@@ -460,6 +478,7 @@ bool maybe::__snk_step(std::variant<snakehead::Int, snakehead::str, std::monosta
         return true;
     case 1:;
         if (snakehead::raised()) {
+            snakehead::tb_here(&fn_, 49);
             state = -1;
             return snakehead::raised_out(this);
         }
@@ -471,6 +490,7 @@ bool maybe::__snk_step(std::variant<snakehead::Int, snakehead::str, std::monosta
             return true;
         }
         if (snakehead::raised()) {
+            snakehead::tb_here(&fn_, 50);
             state = -1;
             return snakehead::raised_out(this);
         }
@@ -520,11 +540,13 @@ stubborn::stubborn() {}
 // L54: try (finally): the body, to its next yield (false when it ends)
 bool stubborn::body_1(Dog*& out)
 {
+    [[maybe_unused]] static constexpr snakehead::Function fn_{"stubborn", "generator_kinds.py", 53};
     switch (tstate_1) {
     case 0:
         // L55: yield Dog("a")
         dog_1 = snakehead::init(snakehead::make<Dog>(), "a");
         if (snakehead::raised()) {
+            snakehead::tb_here(&fn_, 55);
             tstate_1 = 0;
             return false;
         }
@@ -533,12 +555,14 @@ bool stubborn::body_1(Dog*& out)
         return true;
     case 1:;
         if (snakehead::raised()) {
+            snakehead::tb_here(&fn_, 55);
             tstate_1 = 0;
             return false;
         }
         // L56: yield Dog("b")
         dog_2 = snakehead::init(snakehead::make<Dog>(), "b");
         if (snakehead::raised()) {
+            snakehead::tb_here(&fn_, 56);
             tstate_1 = 0;
             return false;
         }
@@ -547,6 +571,7 @@ bool stubborn::body_1(Dog*& out)
         return true;
     case 2:;
         if (snakehead::raised()) {
+            snakehead::tb_here(&fn_, 56);
             tstate_1 = 0;
             return false;
         }
@@ -558,12 +583,14 @@ bool stubborn::body_1(Dog*& out)
 // L54: finally: (when an error that stays a fault unwinds the try)
 void stubborn::finally_1()
 {
+    [[maybe_unused]] static constexpr snakehead::Function fn_{"stubborn", "generator_kinds.py", 53};
     snakehead::print("stubborn closed");
 }
 
 // The machine: runs to the next yield (true) or to the end (false).
 bool stubborn::__snk_step(Dog*& out)
 {
+    [[maybe_unused]] static constexpr snakehead::Function fn_{"stubborn", "generator_kinds.py", 53};
     const int __snk_resume = state;
     state = snakehead::running_state;
     switch (__snk_resume) {
@@ -645,6 +672,7 @@ wrapper::wrapper() {}
 // The machine: runs to the next yield (true) or to the end (false).
 bool wrapper::__snk_step(Animal*& out)
 {
+    [[maybe_unused]] static constexpr snakehead::Function fn_{"wrapper", "generator_kinds.py", 61};
     const int __snk_resume = state;
     state = snakehead::running_state;
     switch (__snk_resume) {
@@ -659,6 +687,7 @@ bool wrapper::__snk_step(Animal*& out)
             return true;
         }
         if (snakehead::raised()) {
+            snakehead::tb_here(&fn_, 62);
             state = -1;
             return snakehead::raised_out(this);
         }
@@ -708,6 +737,7 @@ greeter::greeter() {}
 // The machine: runs to the next yield (true) or to the end (false).
 bool greeter::__snk_step(snakehead::str& out)
 {
+    [[maybe_unused]] static constexpr snakehead::Function fn_{"greeter", "generator_kinds.py", 65};
     const int __snk_resume = state;
     state = snakehead::running_state;
     switch (__snk_resume) {
@@ -720,10 +750,12 @@ bool greeter::__snk_step(snakehead::str& out)
         return true;
     case 1:;
         if (snakehead::raised()) {
+            snakehead::tb_here(&fn_, 66);
             state = -1;
             return snakehead::raised_out(this);
         }
         if (!snakehead::take_sent<false>(a, sent, "Animal")) {
+            snakehead::tb_here(&fn_, 66);
             state = -1;
             return snakehead::raised_out(this);
         }
@@ -732,6 +764,7 @@ bool greeter::__snk_step(snakehead::str& out)
             tmp_1 = a->name + " says ";
             sound_1 = a->sound();
             if (snakehead::raised()) {
+                snakehead::tb_here(&fn_, 68);
                 state = -1;
                 return snakehead::raised_out(this);
             }
@@ -740,10 +773,12 @@ bool greeter::__snk_step(snakehead::str& out)
             return true;
         case 2:;
             if (snakehead::raised()) {
+                snakehead::tb_here(&fn_, 68);
                 state = -1;
                 return snakehead::raised_out(this);
             }
             if (!snakehead::take_sent<false>(a, sent, "Animal")) {
+                snakehead::tb_here(&fn_, 68);
                 state = -1;
                 return snakehead::raised_out(this);
             }
@@ -795,6 +830,8 @@ dog_greeter::dog_greeter() {}
 // The machine: runs to the next yield (true) or to the end (false).
 bool dog_greeter::__snk_step(snakehead::str& out)
 {
+    [[maybe_unused]] static constexpr snakehead::Function fn_{"dog_greeter", "generator_kinds.py",
+                                                              71};
     const int __snk_resume = state;
     state = snakehead::running_state;
     switch (__snk_resume) {
@@ -811,6 +848,7 @@ bool dog_greeter::__snk_step(snakehead::str& out)
             return true;
         }
         if (snakehead::raised()) {
+            snakehead::tb_here(&fn_, 73);
             state = -1;
             return snakehead::raised_out(this);
         }

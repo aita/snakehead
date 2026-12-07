@@ -1,49 +1,60 @@
 snakehead-sourcemap 1
 file union_features.cppm union_features.py
+0 109 main()
 127 15 class Node:
 151 104 class Spot:
 162 97 class Holder:
 file union_features.impl.cpp union_features.py
+0 109 main()
 28 16 def __init__(self, name: str) -> None:
 33 17 self.name = name
 34 18 self.next: Node | None = None
 35 19 self.value: int | str | None = None
+f 29 37 16 __init__
 40 21 def describe(self) -> str:
 45 22 if self.next is not None:
 46 23 return self.name + "->" + self.next.name
 48 24 return self.name + "->end"
+f 41 49 21 describe
 52 26 def value_text(self) -> str:
 57 27 if isinstance(self.value, int):
 58 28 return "int " + str(self.value + 1)
 59 29 elif isinstance(self.value, str):
 60 30 return "str " + self.value.upper()
 62 31 return "nothing"
+f 53 63 26 value_text
 66 33 def unlink(self) -> None:
 71 34 self.next = None
+f 67 72 33 unlink
 g 89
 103 99 def __init__(self, p: "Spot | int") -> None:
 108 100 self.p = p
+f 104 109 99 __init__
 124 37 def show(x: int | str) -> str:
 129 38 if isinstance(x, int):
 130 39 return "number " + str(x)
 132 40 return "text " + x
+f 125 133 37 show
 136 43 def kind(x: int | str | float | None) -> str:
 141 44 if x is None:
 142 45 return "none"
 144 46 if isinstance(x, (int, float)):
 145 47 return "numeric " + str(x)
 148 48 return show(x)
+f 137 152 43 kind
 155 51 def total(xs: list[int | str]) -> int:
 160 52 t = 0
 161 53 for x in xs:
 162 54 if isinstance(x, int):
 163 55 t += x
 166 56 return t
+f 156 167 51 total
 170 59 def first_word(n: Node) -> str:
 175 60 v = n.value
 176 61 if v is not None:
 178 62 return show(v)
 183 63 return "-"
+f 171 184 59 first_word
 187 66 def main() -> None:
 192 67 a = Node("a")
 194 68 b = Node("b")
@@ -73,3 +84,4 @@ g 89
 302 92 if a.next is not None:
 303 93 a.unlink()
 305 94 print(a.next.name)
+f 188 307 66 main

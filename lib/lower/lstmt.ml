@@ -311,7 +311,7 @@ and lstmt_ fx sx (s : stmt) : C.stmt list =
       let w = loop inner in
       let w_test = if fn.raises = [] then []
         else if fx.framed then [ C.s (C.Test (C.TCheck s.sloc.line)) ]
-        else [ when_ raised (exit_stmt fx inner) ] in
+        else [ when_ raised (tb_entry fx s.sloc.line @ exit_stmt fx inner) ] in
       let has_return, _, _ = escapes b ~in_loop:true in
       let after =
         after_guard fx sx s
@@ -352,7 +352,8 @@ and lstmt_ fx sx (s : stmt) : C.stmt list =
        re-raises what the clause took, whose traceback has this frame's entry already: SNK_PASS *)
     let raise_ = C.s (C.ExprS (C.Call (C.Id "snakehead::raise", [ ce ]))) in
     let exit = match x with
-      | _ when not fx.framed -> raise_ :: exit_stmt fx sx
+      | Some _ when not fx.framed -> (raise_ :: tb_entry fx s.sloc.line) @ exit_stmt fx sx
+      | None when not fx.framed -> raise_ :: exit_stmt fx sx
       | Some _ -> [ C.s (C.Test (C.TRaise (ce, s.sloc.line))) ]
       | None -> [ raise_; C.s (C.Test C.TPass) ] in
     comment () :: mark (pre @ exit)
@@ -383,7 +384,7 @@ and lstmt_ fx sx (s : stmt) : C.stmt list =
                                [ C.Id (var_id v); C.Id "sent"; C.Id (c_string (ty_name v.vty)) ]) in
             if holds then [ C.s (C.ExprS call) ]
             else if fx.framed then [ C.s (C.Test (C.TRequire (call, s.sloc.line))) ]
-            else [ when_ (C.Un ("!", call)) (exit_stmt fx sx) ]
+            else [ when_ (C.Un ("!", call)) (tb_entry fx s.sloc.line @ exit_stmt fx sx) ]
           | None -> [ C.s (C.ExprS (C.Bin ("=", C.Id "sent", C.Call (C.Id "snakehead::none_value<decltype(sent)>", [])))) ] in
       comment () :: mark (pre @ body) @ [ C.s (C.Case (Printf.sprintf "case %d:;" k)) ] @ pending @ mark take)
   | YieldFrom (x, v) -> ldelegate fx sx s x v ~what:"inner"
@@ -619,6 +620,20 @@ and lreturn fx sx (s : stmt) (x : expr option) split =
     split pre (set_result @ set_flag @ [ C.s (C.Return None) ])
   end
 
+(* An except clause that cannot show the exception it takes (snakehead::quiet, E3): no
+   `as` name; a body that raises nothing (so no exception gets this one as its __context__; a bare
+   raise counts as raising); and no call in it but the runtime's own, other than sys.exception()
+   (a function it calls could read the exception through sys.exception()). A jump to its try then
+   records no frames. *)
+and quiet_clause (h : handler) =
+  let reads (x : expr) = match x.e with
+    | Call (Builtin { bk = Runtime; info = { bcall = CFunc "snakehead::handling"; _ } }, _, _) -> true
+    | Call (Builtin _, _, _) -> false
+    | Call _ | CallValue _ -> true
+    | _ -> false in
+  h.hvar = None && Semantic.Effects.block_raises h.hbody = []
+  && not (List.exists (Hir.exists_stmt (fun s -> List.exists (Hir.exists_expr reads) (Hir.stmt_exprs s))) h.hbody)
+
 (* try/except/else/finally and with: guards whose bodies are lambdas. *)
 and lguard fx sx (s : stmt) =
   let is_tail = fx.tail_guard = Some s.id && (match s.s with Try (_, _, o, _) -> o = [] | _ -> true) in
@@ -635,7 +650,7 @@ and lguard fx sx (s : stmt) =
       let excepts = List.map (fun h ->
           let name c = desc_owner c in   (* a host exception class is its C++ class *)
           let ts = match h.hclasses with [ _ ] -> [ name h.htype ] | cs -> name h.htype :: List.map name cs in
-          (ts, Option.map (fun v -> v.cname_) h.hvar, cancel @ body_of h.hbody)) hs in
+          (ts, Option.map (fun v -> v.cname_) h.hvar, quiet_clause h, cancel @ body_of h.hbody)) hs in
       (* `else` runs only when the body ran to its end: not after it left by
          return, break or continue (each of which set a flag in the body) *)
       let otherwise =

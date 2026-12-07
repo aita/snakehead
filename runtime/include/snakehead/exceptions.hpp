@@ -23,12 +23,23 @@ struct Function {
 
 // One entry of a traceback (CPython's tb_next and tb_lineno; no tb_frame, 4.2): added in front
 // of the exception's chain as it passes a frame's test (tb_here).
+//
+// A native entry (function null, `native` set) holds the return addresses that an operation's
+// error which jumps records for the frames the jump leaves, one entry per jump (E3: until
+// those errors return, the frames between the error and the guard that catches it pass no test).
+// traceback_frames turns them into the program's frames with the debug information and the source
+// map (report.cpp).
 struct Traceback : Object {
     static const GcType gc_type;
     static const Descriptor descriptor;
     Traceback* next = nullptr;
     const Function* function = nullptr;
     std::int32_t line = 0;
+    // a native entry (function null): the return addresses of the frames one jump left,
+    // innermost first, stored after the object (report.cpp, native_leg)
+    std::uint32_t native = 0;
+    inline void* const* pcs() const { return reinterpret_cast<void* const*>(this + 1); }
+    inline void** pcs() { return reinterpret_cast<void**>(this + 1); }
 
     inline void trace_fields(Tracer& t) const { t.mark(next); }
 };
@@ -205,6 +216,11 @@ SNAKEHEAD_RAISES SNAKEHEAD_COLD void raise_key_error(const Any& key);
 // front of its chain, as CPython's PyTraceBack_Here. f is the frame's constant (a library frame
 // has none and adds no entry).
 SNAKEHEAD_COLD void tb_here(const Function* f, std::int32_t line);
+
+// The frames of e's traceback as the report shows them, outermost first (native entries turned
+// into the program's frames, a library frame left out): f(data, name, file, line) for each.
+void each_traceback_frame(const BaseException* e, void (*f)(void* data, const char* name, const char* file, std::int32_t line),
+                          void* data);
 
 // The object of the last fault or fatal stop a host entry caught on this thread (null if the
 // last entry ended normally): the entry's Outcome, for hosts still on guarded_call. Rooted until

@@ -82,6 +82,7 @@ numbers::numbers(snakehead::Int n, snakehead::Int step) : n(n), step(step) {}
 // The machine: runs to the next yield (true) or to the end (false).
 bool numbers::__snk_step(snakehead::Int& out)
 {
+    [[maybe_unused]] static constexpr snakehead::Function fn_{"numbers", "init_names_later.py", 21};
     const int __snk_resume = state;
     state = snakehead::running_state;
     switch (__snk_resume) {
@@ -95,6 +96,7 @@ bool numbers::__snk_step(snakehead::Int& out)
             return true;
         case 1:;
             if (snakehead::raised()) {
+                snakehead::tb_here(&fn_, 23);
                 state = -1;
                 return snakehead::raised_out(this);
             }

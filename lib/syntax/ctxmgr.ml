@@ -52,6 +52,12 @@ let generated : (string * A.loc, unit) Hashtbl.t = Hashtbl.create 8
 
 let is_generated (loc : A.loc) = Hashtbl.mem generated (!Diag.file, loc)
 
+(* The decorated function's own name, by its generator's name and line: the name a traceback
+   gives the generator's frame (CPython's frame is the decorated function's) *)
+let source_names : (string * int, string) Hashtbl.t = Hashtbl.create 8
+
+let source_name gname line = Hashtbl.find_opt source_names (gname, line)
+
 (* -- a map over the expressions of a module ------------------------------------------- *)
 
 let rec map_expr f (e : A.expr) : A.expr =
@@ -243,6 +249,7 @@ let split ~in_class ~gname (s : A.stmt) (fd : A.funcdef) =
     | d :: _ -> { loc with A.line = d.loc.line; col = d.loc.col }
     | [] -> loc in
   Hashtbl.replace generated (!Diag.file, at) ();
+  Hashtbl.replace source_names (gname, at.line) fd.fname;
   [ { A.s = A.FunctionDef gen; sloc = at }; { s with s = A.FunctionDef wrapper } ]
 
 (* -- the module ----------------------------------------------------------------------- *)

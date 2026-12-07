@@ -1,30 +1,40 @@
 snakehead-sourcemap 1
 file frames.cppm frames.py
+0 79 main()
 23 10 class Vec:
 39 18 class Shape:
 54 26 class Circle(Shape):
 file frames.impl.cpp frames.py
+0 79 main()
 29 14 def length2(self) -> float:
 34 15 return self.x * self.x + self.y * self.y
+f 30 35 14 length2
 51 19 def __init__(self, w: float) -> None:
 56 20 self.w = w
+f 52 57 19 __init__
 60 22 def area(self) -> float:
 65 23 return self.w * self.w
+f 61 66 22 area
 81 27 def area(self) -> float:
 86 28 return 3.0 * self.w * self.w
+f 82 87 27 area
 103 31 def scale(v: Vec, k: float) -> None:
 108 32 v.x *= k
 109 33 v.y *= k
+f 104 110 31 scale
 113 36 def total_area(s: Shape) -> float:
 119 37 return s.area()
+f 114 122 36 total_area
 126 41 def dist2(ax: float, ay: float, bx: float, by: float) -> float:
 132 42 d = Vec(bx - ax, by - ay)
 134 43 return d.length2()
+f 127 137 41 dist2
 140 46 def depth(n: int) -> int:
 146 47 v = Vec(float(n), 1.0)
 147 48 if n == 0:
 149 49 return int(v.x)
 154 50 return depth(n - 1) + int(v.y)
+f 141 159 46 depth
 162 53 def main() -> None:
 172 54 acc = 0.0
 173 55 for i in range(5):
@@ -48,3 +58,4 @@ file frames.impl.cpp frames.py
 212 73 w = Vec(7.0, 8.0)
 214 74 print(w.x, w.length2())
 219 75 print(xs[int(w.y)])
+f 163 222 53 main

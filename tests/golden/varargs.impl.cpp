@@ -103,6 +103,7 @@ squares::squares(snakehead::tuple_of<snakehead::Int> ns) : ns(ns) {}
 // The machine: runs to the next yield (true) or to the end (false).
 bool squares::__snk_step(snakehead::Int& out)
 {
+    [[maybe_unused]] static constexpr snakehead::Function fn_{"squares", "varargs.py", 81};
     const int __snk_resume = state;
     state = snakehead::running_state;
     switch (__snk_resume) {
@@ -120,6 +121,7 @@ bool squares::__snk_step(snakehead::Int& out)
             return true;
         case 1:;
             if (snakehead::raised()) {
+                snakehead::tb_here(&fn_, 83);
                 state = -1;
                 return snakehead::raised_out(this);
             }
@@ -176,6 +178,7 @@ Logger_numbers::Logger_numbers(Logger* self, snakehead::tuple_of<snakehead::Int>
 // The machine: runs to the next yield (true) or to the end (false).
 bool Logger_numbers::__snk_step(snakehead::str& out)
 {
+    [[maybe_unused]] static constexpr snakehead::Function fn_{"Logger_numbers", "varargs.py", 76};
     const int __snk_resume = state;
     state = snakehead::running_state;
     switch (__snk_resume) {
@@ -193,6 +196,7 @@ bool Logger_numbers::__snk_step(snakehead::str& out)
             return true;
         case 1:;
             if (snakehead::raised()) {
+                snakehead::tb_here(&fn_, 78);
                 state = -1;
                 return snakehead::raised_out(this);
             }

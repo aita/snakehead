@@ -237,12 +237,12 @@ snakehead::Int outer(snakehead::Int n)
             SNK_CHECK(76);
             result = relay_1;
         },
-        snakehead::except<Worse>([&](Worse*) {
+        snakehead::quiet(snakehead::except<Worse>([&](Worse*) {
             result = -2;
-        }),
-        snakehead::except<Oops>([&](Oops*) {
+        })),
+        snakehead::quiet(snakehead::except<Oops>([&](Oops*) {
             result = -1;
-        }));
+        })));
     SNK_PASS
     return result;
 }
@@ -263,9 +263,9 @@ snakehead::Int count_down(snakehead::Int n)
                 SNK_CHECK(87);
                 n = n - snakehead::floordiv(check_1, snakehead::Int(2)) - 1;
             },
-            snakehead::except<Oops>([&](Oops*) {
+            snakehead::quiet(snakehead::except<Oops>([&](Oops*) {
                 n -= 1;
-            }));
+            })));
         SNK_PASS
         steps += 1;
     }

@@ -225,6 +225,7 @@ accumulate::accumulate() {}
 // The machine: runs to the next yield (true) or to the end (false).
 bool accumulate::__snk_step(snakehead::Int& out)
 {
+    [[maybe_unused]] static constexpr snakehead::Function fn_{"accumulate", "hunted.py", 242};
     const int __snk_resume = state;
     state = snakehead::running_state;
     switch (__snk_resume) {
@@ -239,6 +240,7 @@ bool accumulate::__snk_step(snakehead::Int& out)
             return true;
         case 1:;
             if (snakehead::raised()) {
+                snakehead::tb_here(&fn_, 245);
                 state = -1;
                 return snakehead::raised_out(this);
             }
@@ -296,6 +298,7 @@ accumulate_twice::accumulate_twice() {}
 // The machine: runs to the next yield (true) or to the end (false).
 bool accumulate_twice::__snk_step(snakehead::Int& out)
 {
+    [[maybe_unused]] static constexpr snakehead::Function fn_{"accumulate_twice", "hunted.py", 252};
     const int __snk_resume = state;
     state = snakehead::running_state;
     switch (__snk_resume) {
@@ -312,6 +315,7 @@ bool accumulate_twice::__snk_step(snakehead::Int& out)
             return true;
         }
         if (snakehead::raised()) {
+            snakehead::tb_here(&fn_, 253);
             state = -1;
             return snakehead::raised_out(this);
         }

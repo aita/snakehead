@@ -137,9 +137,9 @@ snakehead::Int Box::guarded(bool fail)
             SNK_CHECK(57);
             n = tmp_1 + step_1;
         },
-        snakehead::except<Oops>([&](Oops*) {
+        snakehead::quiet(snakehead::except<Oops>([&](Oops*) {
             n = -1;
-        }));
+        })));
     SNK_PASS
     return n;
 }

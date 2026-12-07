@@ -3,7 +3,11 @@
 import snakehead;
 import contains_eq;
 
+static constexpr snakehead::Function snk_module_{"<module>", "contains_eq.py", 1};
+
+
+
 int main(int argc, char** argv)
 {
-    return snakehead::run_main(contains_eq::main, argc, argv);
+    return snakehead::run_main(contains_eq::main, argc, argv, &snk_module_, 37);
 }

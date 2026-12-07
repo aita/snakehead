@@ -3,7 +3,11 @@
 import snakehead;
 import match_closures;
 
+static constexpr snakehead::Function snk_module_{"<module>", "match_closures.py", 1};
+
+
+
 int main(int argc, char** argv)
 {
-    return snakehead::run_main(match_closures::main, argc, argv);
+    return snakehead::run_main(match_closures::main, argc, argv, &snk_module_, 23);
 }

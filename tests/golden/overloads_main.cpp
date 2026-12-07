@@ -3,7 +3,11 @@
 import snakehead;
 import overloads;
 
+static constexpr snakehead::Function snk_module_{"<module>", "overloads.py", 1};
+
+
+
 int main(int argc, char** argv)
 {
-    return snakehead::run_main(overloads::main, argc, argv);
+    return snakehead::run_main(overloads::main, argc, argv, &snk_module_, 71);
 }

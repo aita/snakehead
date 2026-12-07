@@ -1,5 +1,6 @@
 snakehead-sourcemap 1
 file dataclass_phases.cppm dataclass_phases.py
+0 87 main()
 23 9 class BadValue(Exception):
 36 16 class Meter:
 60 28 class Gauge(Meter):
@@ -8,22 +9,27 @@ file dataclass_phases.cppm dataclass_phases.py
 107 47 class Box:
 124 55 class Spot:
 file dataclass_phases.impl.cpp dataclass_phases.py
+0 87 main()
 23 10 def __init__(self, what: str) -> None:
 28 11 super().__init__()
 29 12 self.what = what
+f 24 30 10 __init__
 g 57
 g 64
 70 21 def __post_init__(self) -> None:
 75 22 if self.value < 0:
 77 23 raise BadValue(self.name + " is negative")
 81 24 self.history.append(self.value)
+f 71 82 21 __post_init__
 g 109
 g 141
 148 36 def __post_init__(self) -> None:
 153 37 self.history.append(float(self.ticks))
+f 149 154 36 __post_init__
 171 41 def __init__(self, name: str, value: float) -> None:
 176 42 self.label = name.upper()
 177 43 super().__init__(name, value, "A")
+f 172 178 41 __init__
 g 195
 g 201
 g 217
@@ -32,8 +38,11 @@ g 223
 245 62 try:
 248 63 g = Gauge(name, value)
 250 64 print(g, g.history)
+l 246 251
 253 66 print("error:", e.what)
+l 252 254
 255 62 try:
+f 240 256 61 make
 259 69 def main() -> None:
 267 70 make("v", 1.5)
 269 71 make("w", -1.0)
@@ -43,9 +52,12 @@ g 223
 277 75 p = Panel("p", 2.0)
 279 76 print(p, p.label, p.history)
 280 77 Panel("q", -2.0)
+l 275 282
 284 79 print("error:", e.what)
+l 283 285
 286 74 try:
 287 80 b = Box(2, h=3)
 288 81 print(b, Box(1, h=2, depth=5), b == Box(2, h=3, depth=1))
 289 82 s = Spot(1, 2)
 290 83 print(s, s.z, s == Spot(1, 2))
+f 260 291 69 main

@@ -6,21 +6,27 @@ file module_var_paths.impl.cpp module_var_paths.py
 38 12 if s == "x":
 40 13 raise Skip()
 42 14 return len(s)
+f 34 43 11 parse
 46 32 def report() -> str:
 51 33 return f"{MODE} {ITEM} {VALUE} {WHOLE}"
+f 47 55 32 report
 58 36 def main() -> None:
 64 37 print(report(), CFG)
+f 59 67 36 main
 70 17 if len(sys.argv) < 100:
 76 18 MODE: str = "short"
 79 20 OTHER: str = "long"
 82 21 for ITEM in [1, 2, 3]:
 86 23 try:
 90 24 VALUE: int = parse("x")
+l 87 94
 96 26 VALUE = -1
+l 95 97
 98 23 try:
 99 27 WHOLE: list[int] = []
 100 28 if len(sys.argv) >= 0:
 101 29 WHOLE.append(1)
 103 41 CFG: int = 3
 104 42 main()
+f 71 106 1 <module>
 109 17 if len(sys.argv) < 100:

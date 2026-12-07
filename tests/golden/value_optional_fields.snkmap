@@ -1,21 +1,25 @@
 snakehead-sourcemap 1
 file value_optional_fields.cppm value_optional_fields.py
+0 51 main()
 54 11 class Reg:
 69 16 class Mem:
 92 25 class Slot:
 file value_optional_fields.impl.cpp value_optional_fields.py
+0 51 main()
 g 25
 g 31
 g 52
 g 58
 65 20 def with_base(self, base: Reg | None) -> "Mem":
 70 21 return Mem(base, self.disp)
+f 66 71 20 with_base
 g 93
 g 99
 117 29 def describe(m: Mem) -> str:
 122 30 if m.base is None:
 123 31 return "no base"
 125 32 return "base " + str(m.base.num)
+f 118 126 29 describe
 129 35 def main() -> None:
 134 36 m = Mem(Reg(3), 8)
 136 37 print(m.disp)
@@ -29,3 +33,4 @@ g 99
 161 45 print(s, s.reg is None)
 162 46 s.reg = Reg(7)
 163 47 print(s)
+f 130 164 35 main

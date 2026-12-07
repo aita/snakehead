@@ -1,34 +1,42 @@
 snakehead-sourcemap 1
 file union_operations.cppm union_operations.py
+0 90 main()
 125 14 class Tagged:
 142 19 class Node:
 155 25 class Counter:
 file union_operations.impl.cpp union_operations.py
+0 90 main()
 g 33
 53 20 def __init__(self, name: str, next: "Node | None") -> None:
 58 21 self.name = name
 59 22 self.next = next
+f 54 60 20 __init__
 76 26 def __init__(self) -> None:
 81 27 self.count: int | None = None
 82 28 self.label: int | str = 0
 84 29 self.head: Node | None = None
+f 77 85 26 __init__
 88 31 def bump(self) -> None:
 93 32 if self.count is None:
 94 33 self.count = 0
 96 34 self.count += 1
 98 35 self.count *= 2
+f 89 100 31 bump
 103 37 def relabel(self) -> None:
 108 38 if isinstance(self.label, str):
 109 39 self.label += "!"
 112 41 self.label += 10
+f 104 115 37 relabel
 118 43 def drop_first(self) -> str:
 123 44 if self.head is not None:
 124 45 name = self.head.name
 125 46 self.head = self.head.next
 126 47 return name
 128 48 return "-"
+f 119 129 43 drop_first
 146 51 def same(a: int | str, b: int | str) -> bool:
 152 52 return a == b
+f 148 153 51 same
 156 55 def describe(k: int | str | None) -> str:
 161 56 if k == None:   # noqa: E711
 162 57 return "none"
@@ -37,6 +45,7 @@ g 33
 169 60 if k != 1:
 171 61 return "other"
 173 62 return "one"
+f 157 174 55 describe
 177 65 def main() -> None:
 183 66 print(same(1, 1), same(1, "1"), same("a", "a"), same("a", "b"), same(2, 3))
 209 67 keys: list[int | str | None] = [None, 0, "zero", 1, "1", 5]
@@ -59,3 +68,4 @@ g 33
 272 84 print(c.drop_first(), c.drop_first(), c.drop_first())
 279 85 a = Tagged(1, [1, "x"])
 283 86 print(a == Tagged(1, [1, "x"]), a == Tagged("1", [1, "x"]), a == Tagged(1, ["1", "x"]), a != Tagged(None, []))
+f 178 287 65 main

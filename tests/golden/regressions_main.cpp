@@ -3,7 +3,11 @@
 import snakehead;
 import regressions;
 
+static constexpr snakehead::Function snk_module_{"<module>", "regressions.py", 1};
+
+
+
 int main(int argc, char** argv)
 {
-    return snakehead::run_main(regressions::main, argc, argv);
+    return snakehead::run_main(regressions::main, argc, argv, &snk_module_, 220);
 }

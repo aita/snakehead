@@ -3,7 +3,11 @@
 import snakehead;
 import class_features;
 
+static constexpr snakehead::Function snk_module_{"<module>", "class_features.py", 1};
+
+
+
 int main(int argc, char** argv)
 {
-    return snakehead::run_main(class_features::main, argc, argv);
+    return snakehead::run_main(class_features::main, argc, argv, &snk_module_, 95);
 }

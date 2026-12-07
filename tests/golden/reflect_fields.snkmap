@@ -1,5 +1,6 @@
 snakehead-sourcemap 1
 file reflect_fields.cppm reflect_fields.py
+0 174 main()
 105 17 class Range:
 133 23 class Drone:
 193 37 class Scout(Drone):
@@ -7,21 +8,27 @@ file reflect_fields.cppm reflect_fields.py
 260 49 class Point3(Point):
 290 56 class Secret:
 file reflect_fields.impl.cpp reflect_fields.py
+0 174 main()
 49 32 def describe(self) -> str:
 54 33 return f"{self.label} at {self.speed}"
+f 50 55 32 describe
 108 43 def __init__(self, x: int, y: int) -> None:
 113 44 self.x = x
 114 45 self.y = y
 115 46 self.note = "p"
+f 109 116 43 __init__
 135 50 def __init__(self, x: int, y: int, z: int) -> None:
 140 51 self.z = z
 141 52 super().__init__(x, y)
 143 53 self.tag = "p3"
+f 136 144 50 __init__
 163 57 def __init__(self) -> None:
 168 58 self.__pin = 7       # stored as _Secret__pin, as CPython mangles it
 169 59 self._hint = "h"
+f 164 170 57 __init__
 173 61 def pin(self) -> int:
 178 62 return self.__pin
+f 174 179 61 pin
 197 65 def inspect_rows(obj: Drone) -> None:
 218 66 for f in reflect.fields(obj):
 221 67 r = reflect.tag(f, Range)
@@ -37,17 +44,20 @@ file reflect_fields.impl.cpp reflect_fields.py
 257 78 elif isinstance(v, str):
 259 79 print(f.name, "str", v)
 264 81 print(f.name, "other", f.kind.name, f.optional)
+f 198 269 65 inspect_rows
 272 84 def load(obj: Drone, saved: dict[str, Any]) -> None:
 277 85 for k, v in saved.items():
 282 86 if hasattr(obj, k):            # Drone is closed: False is CPython's answer
 285 87 reflect.set(obj, k, v)     # converts 3 into 3.0 for speed, on both sides
 288 89 print("no field", k)
+f 273 291 84 load
 294 92 def names(p: Point) -> None:
 304 93 for k, v in vars(p).items():
 307 94 if isinstance(v, int):
 309 95 print(" ", k, "=", v)
 312 96 elif isinstance(v, str):
 314 97 print(" ", k, "=", repr(v))
+f 295 319 92 names
 322 100 def main() -> None:
 327 101 d = Drone()
 329 102 inspect_rows(d)
@@ -107,3 +117,4 @@ file reflect_fields.impl.cpp reflect_fields.py
 501 168 if isinstance(cargo, list):
 503 169 cargo.append(1)
 507 170 print("cargo", len(d.cargo))
+f 323 508 100 main

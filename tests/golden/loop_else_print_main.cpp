@@ -3,7 +3,11 @@
 import snakehead;
 import loop_else_print;
 
+static constexpr snakehead::Function snk_module_{"<module>", "loop_else_print.py", 1};
+
+
+
 int main(int argc, char** argv)
 {
-    return snakehead::run_main(loop_else_print::main, argc, argv);
+    return snakehead::run_main(loop_else_print::main, argc, argv, &snk_module_, 76);
 }

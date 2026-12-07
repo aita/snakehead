@@ -1,6 +1,8 @@
 snakehead-sourcemap 1
 file containers.cppm containers.py
+0 50 main()
 file containers.impl.cpp containers.py
+0 50 main()
 21 5 def word_counts(words: list[str]) -> dict[str, int]:
 26 6 counts: dict[str, int] = {}
 27 7 for w in words:
@@ -8,6 +10,7 @@ file containers.impl.cpp containers.py
 29 9 counts[w] += 1
 31 11 counts[w] = 1
 34 12 return counts
+f 22 35 5 word_counts
 38 15 def main() -> None:
 43 16 counts = word_counts(["b", "a", "b", "c", "a", "b"])
 51 17 for word, n in counts.items():
@@ -39,3 +42,4 @@ file containers.impl.cpp containers.py
 93 44 if not empty:
 94 45 print("empty")
 96 46 print(squares[10])
+f 39 97 15 main

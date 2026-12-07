@@ -3,7 +3,11 @@
 import snakehead;
 import order;
 
+static constexpr snakehead::Function snk_module_{"<module>", "order.py", 1};
+
+
+
 int main(int argc, char** argv)
 {
-    return snakehead::run_main(order::main, argc, argv);
+    return snakehead::run_main(order::main, argc, argv, &snk_module_, 56);
 }

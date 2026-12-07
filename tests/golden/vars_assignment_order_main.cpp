@@ -3,7 +3,11 @@
 import snakehead;
 import vars_assignment_order;
 
+static constexpr snakehead::Function snk_module_{"<module>", "vars_assignment_order.py", 1};
+
+
+
 int main(int argc, char** argv)
 {
-    return snakehead::run_main(vars_assignment_order::main, argc, argv);
+    return snakehead::run_main(vars_assignment_order::main, argc, argv, &snk_module_, 125);
 }

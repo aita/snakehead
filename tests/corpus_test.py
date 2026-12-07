@@ -7,9 +7,10 @@ Builds every corpus program, tests/cases/* and tests/infer/* (written without hi
 clang++ on PATH, the clang 23 install if present, MSVC if found, Emscripten if em++ is on PATH,
 its builds run by node) and checks
 that its stdout, exit status and the type of an uncaught exception equal
-CPython's for the same arguments, and that the uncaught exception is reported at
-CPython's line (the innermost one in the program's own files, where Snakehead builds the files
-CPython runs; WINDOWS_STATEMENT_LINES lists CodeView's known differences on Windows).
+CPython's for the same arguments, and that the report of an uncaught exception on stderr is
+CPython's (SPEC.md 4.8), less what 8.1 allows (reports.py: paths, caret lines, library frames,
+addresses, the count of a repeated line), where Snakehead builds the files CPython runs
+(WINDOWS_STATEMENT_LINES lists CodeView's known differences on Windows).
 Programs of several modules are in tests/modules: a file, or a package directory, which
 CPython runs as `python -m package` from its parent.
 
@@ -52,6 +53,7 @@ import sys
 from pathlib import Path
 
 from oracle import require_oracle
+from reports import first_difference, has_report, normalize
 
 ROOT = Path(__file__).resolve().parent.parent
 BUILD = ROOT / "build" / "corpus"
@@ -94,9 +96,15 @@ PROGRAMS = [
     ("tracebacks", "tests/hosts/tracebacks/run.py", "tests/hosts/tracebacks/tracebacks.py", []),
 ]
 
+# the report programs (tests/reports): uncaught exceptions whose whole report is compared, built
+# in the release profile too (E3)
+REPORT_PROGRAMS = {p.stem for p in (ROOT / "tests" / "reports").glob("*.py")}
+
 # the feature programs of the golden C++ (tests/cases), run without arguments
 PROGRAMS += [(p.stem, f"tests/cases/{p.name}", f"tests/cases/{p.name}", [])
              for p in sorted((ROOT / "tests" / "cases").glob("*.py"))]
+PROGRAMS += [(p.stem, f"tests/reports/{p.name}", f"tests/reports/{p.name}", [])
+             for p in sorted((ROOT / "tests" / "reports").glob("*.py"))]
 
 # the programs written without hints, whose hints inference fills (tests/infer_test.py)
 PROGRAMS += [(f"infer_{p.stem}", f"tests/infer/{p.name}", f"tests/infer/{p.name}", [])
@@ -257,6 +265,19 @@ def linked_with_lto(exe: str) -> bool:
 # given here instead of CPython's; any other line is still a difference.
 WINDOWS_STATEMENT_LINES: dict[str, int] = {"fault_continuation_line": 7}
 
+# Known differences in an exception's message (its last line): the program's report is otherwise
+# CPython's. The reason is in the table.
+KNOWN_MESSAGES: dict[str, str] = {
+    # a field narrowed by `is not None` that a call set to None: the runtime's check names no
+    # attribute (core.hpp's not_none)
+    "union_features": "the message names no attribute (not_none)",
+}
+
+
+def without_message(report: str, exc: str | None) -> str:
+    """[report] less its exception's last line (KNOWN_MESSAGES)."""
+    return "\n".join(l for l in report.splitlines() if not (exc and l.startswith(exc + ":")))
+
 
 def default_toolchains() -> list[str]:
     out = []
@@ -292,7 +313,7 @@ def main() -> int:
         if any(cc.split("=")[0] not in ("clang", "gcc") for cc in toolchains):
             ap.error("--poison-frames takes clang and GCC toolchains only (SNAKEHEAD_CLANG_FLAGS)")
         build_env = {**os.environ, "SNAKEHEAD_CLANG_FLAGS": (os.environ.get("SNAKEHEAD_CLANG_FLAGS", "") + " -DSNAKEHEAD_POISON_FRAMES").strip()}
-    rows = ["| program | toolchain | stdout | exit status | exception | line |", "|---|---|---|---|---|---|"]
+    rows = ["| program | toolchain | stdout | exit status | exception | report |", "|---|---|---|---|---|---|"]
     ok = True
     # stubgen reads C++ with clang: checked when a clang toolchain is tested
     clang_tested = any(cc == "clang" or cc.startswith("clang=") for cc in toolchains)
@@ -314,12 +335,18 @@ def main() -> int:
         py_env.update(extra_env)
         run_env = {**os.environ, **extra_env} if extra_env else None
         py = run([*py_cmd, *pargs], env=py_env, cwd=py_cwd)
-        for cc in toolchains:
+        # the report programs (tests/reports) also in the release profile: an optimiser inlines
+        # the frames a jump leaves into each other (report.cpp, resolve)
+        profiles = [args.release, True] if program in REPORT_PROGRAMS and not args.release else [args.release]
+        for cc, release in [(cc, release) for cc in toolchains for release in profiles]:
             label = cc if "=" not in cc else (
                 "gcc " + Path(cc.split("=", 1)[1]).name if cc.startswith("gcc=") else "clang " + Path(cc.split("=", 1)[1]).parts[-4])
+            if release and not args.release:
+                label += " release"
             headers = args.no_modules or cc.split("=")[0] == "gcc"
             out = BUILD / (label.replace(" ", "-") + ("-headers" if headers else "") + ("-poison" if args.poison_frames else ""))
-            cmd = [str(args.snakehead), "build", str(ROOT / snakehead_file), "--cc", cc, "-o", str(out), *form]
+            cmd = [str(args.snakehead), "build", str(ROOT / snakehead_file), "--cc", cc, "-o", str(out), *form,
+                   *(["--release"] if release and not args.release else [])]
             b = run(cmd, env=build_env)
             if headers and program in MODULE_HOSTS:
                 rejected = b.returncode != 0 and MODULE_HOST_ERROR in b.stderr
@@ -346,24 +373,33 @@ def main() -> int:
                     r = run([*cmd[:1], "run", *cmd[2:], "--", *pargs], env={**(build_env or os.environ), **extra_env})
             else:
                 r = run([exe, *pargs], env=run_env)
-            # the fault's line: only where both run the same file (and it has a traceback)
-            py_line = fault_line(py.stderr, program_dir) if py_file == snakehead_file else None
+            # the report: only where both run the same file
+            compared = py_file == snakehead_file and (has_report(py.stderr) or has_report(r.stderr))
+            py_report = normalize(py.stderr, program_dir, cpython=True) if compared else ""
+            report = normalize(r.stderr, program_dir, cpython=False) if compared else ""
+            py_line = fault_line(py.stderr, program_dir) if compared else None
             line = fault_line(r.stderr, program_dir) if py_line is not None else None
             known = (sys.platform == "win32" and cc.split("=")[0] in ("msvc", "clang")
                      and py_line is not None and line is not None and line[0] == py_line[0]
                      and WINDOWS_STATEMENT_LINES.get(program) == line[1])
+            if known:   # CodeView's line for the innermost frame: CPython's otherwise
+                report = report.replace(f"line {line[1]},", f"line {py_line[1]},")
+            message_known = (program in KNOWN_MESSAGES and report != py_report
+                             and without_message(report, exception_type(py.stderr))
+                             == without_message(py_report, exception_type(py.stderr)))
             same = (r.stdout == py.stdout, r.returncode == py.returncode,
-                    exception_type(r.stderr) == exception_type(py.stderr), line == py_line or known)
+                    exception_type(r.stderr) == exception_type(py.stderr), report == py_report or message_known)
             ok = ok and all(same)
             exc = exception_type(py.stderr) or "none"
-            def where(at: tuple[str, int] | None) -> str:
-                return "none" if at is None else (str(at[1]) if at[0] == Path(py_file).name else f"{at[0]}:{at[1]}")
-            line_text = "" if py_line is None else (
-                f"known difference ({where(line)}, not {where(py_line)}: CodeView)" if known
-                else f"same ({where(py_line)})" if same[3] else f"DIFFERENT ({where(line)}, not {where(py_line)})")
+            report_text = "" if not compared or not py_report else (
+                "known difference (CodeView)" if known and same[3]
+                else f"known difference ({KNOWN_MESSAGES[program]})" if message_known
+                else "same" if same[3] else f"DIFFERENT ({first_difference(report, py_report)})")
+            if compared and not same[3]:
+                sys.stderr.write(f"--- {program} ({label}): the report\n{report}\n--- CPython's\n{py_report}\n")
             rows.append(f"| {program} | {label} | {'same' if same[0] else 'DIFFERENT'} | "
                         f"{'same' if same[1] else 'DIFFERENT'} ({r.returncode}) | "
-                        f"{'same' if same[2] else 'DIFFERENT'} ({exc}) | {line_text} |")
+                        f"{'same' if same[2] else 'DIFFERENT'} ({exc}) | {report_text} |")
     if args.no_modules:
         rows.insert(0, "Built without C++ modules (--no-modules).\n")
     if args.release:

@@ -5,32 +5,45 @@ file abc.cppm ../../stdlib/abc.py
 35 21 return funcobj
 file abc.impl.cpp ../../stdlib/abc.py
 file std_abc.cppm std_abc.py
+0 62 main()
 20 8 class Shape(ABC):
 38 21 class Square(Shape):
 57 33 class Circle(Shape):
 75 43 class Named(abc.ABC):
 86 48 class Tag(Named):
 file std_abc.impl.cpp std_abc.py
+0 62 main()
 20 10 def area(self) -> float: ...
+f 21 27 10 area
 31 13 def name(self) -> str:
+f 32 40 13 name
 43 17 def describe(self) -> str:
 49 18 return f"{self.name()} of area {self.area():.2f}"
+f 44 54 17 describe
 70 22 def __init__(self, side: float) -> None:
 75 23 self.side = side
+f 71 76 22 __init__
 79 25 def area(self) -> float:
 84 26 return self.side * self.side
+f 80 85 25 area
 88 28 def name(self) -> str:
 93 29 return "square"
+f 89 94 28 name
 117 36 def area(self) -> float:
 122 37 return 3.14159 * self.r * self.r
+f 118 123 36 area
 126 39 def name(self) -> str:
 131 40 return "circle"
+f 127 132 39 name
 149 45 def label(self) -> str: ...
+f 150 156 45 label
 172 49 def label(self) -> str:
 177 50 return "tag"
+f 173 178 49 label
 194 53 def main() -> None:
 201 54 shapes: list[Shape] = [Square(2.0), Circle(1.0)]
 204 55 for s in shapes:
 206 56 print(s.describe())
 211 57 print(Tag().label())
 214 58 print(isinstance(shapes[0], ABC))
+f 195 215 53 main

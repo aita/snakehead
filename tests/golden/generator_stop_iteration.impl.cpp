@@ -60,6 +60,8 @@ through_a_call::through_a_call() {}
 // The machine: runs to the next yield (true) or to the end (false).
 bool through_a_call::__snk_step(snakehead::Int& out)
 {
+    [[maybe_unused]] static constexpr snakehead::Function fn_{"through_a_call",
+                                                              "generator_stop_iteration.py", 24};
     const int __snk_resume = state;
     state = snakehead::running_state;
     switch (__snk_resume) {
@@ -70,6 +72,7 @@ bool through_a_call::__snk_step(snakehead::Int& out)
         // L26: yield helper(it)
         helper_1 = ::generator_stop_iteration::helper(it);
         if (snakehead::raised()) {
+            snakehead::tb_here(&fn_, 26);
             state = -1;
             return snakehead::raised_out(this);
         }
@@ -78,12 +81,14 @@ bool through_a_call::__snk_step(snakehead::Int& out)
         return true;
     case 1:;
         if (snakehead::raised()) {
+            snakehead::tb_here(&fn_, 26);
             state = -1;
             return snakehead::raised_out(this);
         }
         // L27: yield helper(it)
         helper_2 = ::generator_stop_iteration::helper(it);
         if (snakehead::raised()) {
+            snakehead::tb_here(&fn_, 27);
             state = -1;
             return snakehead::raised_out(this);
         }
@@ -92,6 +97,7 @@ bool through_a_call::__snk_step(snakehead::Int& out)
         return true;
     case 2:;
         if (snakehead::raised()) {
+            snakehead::tb_here(&fn_, 27);
             state = -1;
             return snakehead::raised_out(this);
         }
@@ -144,6 +150,8 @@ explicit_::explicit_() {}
 // The machine: runs to the next yield (true) or to the end (false).
 bool explicit_::__snk_step(snakehead::Int& out)
 {
+    [[maybe_unused]] static constexpr snakehead::Function fn_{"explicit",
+                                                              "generator_stop_iteration.py", 30};
     const int __snk_resume = state;
     state = snakehead::running_state;
     switch (__snk_resume) {
@@ -156,11 +164,13 @@ bool explicit_::__snk_step(snakehead::Int& out)
         return true;
     case 1:;
         if (snakehead::raised()) {
+            snakehead::tb_here(&fn_, 31);
             state = -1;
             return snakehead::raised_out(this);
         }
         // L32: raise StopIteration("explicit")
         snakehead::raise(snakehead::exception_with<snakehead::StopIteration>(snakehead::box(snakehead::str("explicit"))));
+        snakehead::tb_here(&fn_, 32);
         state = -1;
         return snakehead::raised_out(this);
     }
@@ -207,6 +217,8 @@ thrown::thrown() {}
 // The machine: runs to the next yield (true) or to the end (false).
 bool thrown::__snk_step(snakehead::Int& out)
 {
+    [[maybe_unused]] static constexpr snakehead::Function fn_{"thrown",
+                                                              "generator_stop_iteration.py", 35};
     const int __snk_resume = state;
     state = snakehead::running_state;
     switch (__snk_resume) {
@@ -219,6 +231,7 @@ bool thrown::__snk_step(snakehead::Int& out)
         return true;
     case 1:;
         if (snakehead::raised()) {
+            snakehead::tb_here(&fn_, 36);
             state = -1;
             return snakehead::raised_out(this);
         }
@@ -228,6 +241,7 @@ bool thrown::__snk_step(snakehead::Int& out)
         return true;
     case 2:;
         if (snakehead::raised()) {
+            snakehead::tb_here(&fn_, 37);
             state = -1;
             return snakehead::raised_out(this);
         }
@@ -275,6 +289,8 @@ kept::kept() {}
 // The machine: runs to the next yield (true) or to the end (false).
 bool kept::__snk_step(snakehead::Int& out)
 {
+    [[maybe_unused]] static constexpr snakehead::Function fn_{"kept", "generator_stop_iteration.py",
+                                                              40};
     const int __snk_resume = state;
     state = snakehead::running_state;
     switch (__snk_resume) {
@@ -286,13 +302,15 @@ bool kept::__snk_step(snakehead::Int& out)
             snakehead::try_(
                 [&] {
                     v = snakehead::next_or_stop(it);
-                    if (snakehead::raised())
+                    if (snakehead::raised()) {
+                        snakehead::tb_here(&fn_, 44);
                         return;
+                    }
                 },
-                snakehead::except<snakehead::StopIteration>([&](snakehead::StopIteration*) {
+                snakehead::quiet(snakehead::except<snakehead::StopIteration>([&](snakehead::StopIteration*) {
                     snakehead::print("kept caught it");
                     returning = true;
-                }));
+                })));
             if (snakehead::raised()) {
                 state = -1;
                 return snakehead::raised_out(this);
@@ -307,6 +325,7 @@ bool kept::__snk_step(snakehead::Int& out)
             return true;
         case 1:;
             if (snakehead::raised()) {
+                snakehead::tb_here(&fn_, 48);
                 state = -1;
                 return snakehead::raised_out(this);
             }
@@ -358,6 +377,8 @@ counting::counting(Counter* c) : c(c) {}
 // The machine: runs to the next yield (true) or to the end (false).
 bool counting::__snk_step(snakehead::Int& out)
 {
+    [[maybe_unused]] static constexpr snakehead::Function fn_{"counting",
+                                                              "generator_stop_iteration.py", 51};
     const int __snk_resume = state;
     state = snakehead::running_state;
     switch (__snk_resume) {
@@ -368,12 +389,14 @@ bool counting::__snk_step(snakehead::Int& out)
             snakehead::try_(
                 [&] {
                     v = c->step();
-                    if (snakehead::raised())
+                    if (snakehead::raised()) {
+                        snakehead::tb_here(&fn_, 54);
                         return;
+                    }
                 },
-                snakehead::except<snakehead::StopIteration>([&](snakehead::StopIteration*) {
+                snakehead::quiet(snakehead::except<snakehead::StopIteration>([&](snakehead::StopIteration*) {
                     returning = true;
-                }));
+                })));
             if (snakehead::raised()) {
                 state = -1;
                 return snakehead::raised_out(this);
@@ -388,6 +411,7 @@ bool counting::__snk_step(snakehead::Int& out)
             return true;
         case 1:;
             if (snakehead::raised()) {
+                snakehead::tb_here(&fn_, 57);
                 state = -1;
                 return snakehead::raised_out(this);
             }
@@ -508,9 +532,9 @@ void main()
             snakehead::next_or_stop(t);
             SNK_CHECK(81);
         },
-        snakehead::except<snakehead::StopIteration>([&](snakehead::StopIteration*) {
+        snakehead::quiet(snakehead::except<snakehead::StopIteration>([&](snakehead::StopIteration*) {
             snakehead::print("thrown is finished");
-        }));
+        })));
     SNK_PASS
     ::generator_stop_iteration::kept* kept_1 = snakehead::make<::generator_stop_iteration::kept>();
     while (kept_1->__snk_next(x)) {
@@ -531,9 +555,9 @@ void main()
             c->step();
             SNK_CHECK(91);
         },
-        snakehead::except<snakehead::StopIteration>([&](snakehead::StopIteration*) {
+        snakehead::quiet(snakehead::except<snakehead::StopIteration>([&](snakehead::StopIteration*) {
             snakehead::print("the counter is done");
-        }));
+        })));
     SNK_PASS
     // L94: print(list(counting(Counter(3))))
     snakehead::list<snakehead::Int> __snk_comp_94_15;

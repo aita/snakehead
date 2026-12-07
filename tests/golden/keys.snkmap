@@ -1,6 +1,8 @@
 snakehead-sourcemap 1
 file keys.cppm keys.py
+0 46 main()
 file keys.impl.cpp keys.py
+0 46 main()
 25 11 def main() -> None:
 30 12 d: dict[float, str] = {}
 31 13 d[0.5] = "half"
@@ -33,3 +35,4 @@ file keys.impl.cpp keys.py
 90 40 print(tri, tri.get((1, 2.5, "x"), False), tri.get((1, 2.5, "y"), False))
 93 41 sq = {x / 2: x * x for x in range(5)}
 99 42 print(sq, sq.setdefault(9.5, 0), sq)
+f 26 100 11 main

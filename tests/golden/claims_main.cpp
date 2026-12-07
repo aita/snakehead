@@ -3,7 +3,11 @@
 import snakehead;
 import claims;
 
+static constexpr snakehead::Function snk_module_{"<module>", "claims.py", 1};
+
+
+
 int main(int argc, char** argv)
 {
-    return snakehead::run_main(claims::main, argc, argv);
+    return snakehead::run_main(claims::main, argc, argv, &snk_module_, 123);
 }

@@ -63,6 +63,7 @@ gen::gen() {}
 // L19: try (except): the body, to its next yield (false when it ends)
 bool gen::body_1(snakehead::Int& out)
 {
+    [[maybe_unused]] static constexpr snakehead::Function fn_{"gen", "jump_cancelled.py", 17};
     switch (tstate_1) {
     case 0:
         // L20: try:
@@ -92,6 +93,7 @@ bool gen::body_1(snakehead::Int& out)
 // L20: try (finally): the body, to its next yield (false when it ends)
 bool gen::body_2(snakehead::Int& out)
 {
+    [[maybe_unused]] static constexpr snakehead::Function fn_{"gen", "jump_cancelled.py", 17};
     switch (tstate_2) {
     case 0:
         // L21: yield i
@@ -100,6 +102,7 @@ bool gen::body_2(snakehead::Int& out)
         return true;
     case 1:;
         if (snakehead::raised()) {
+            snakehead::tb_here(&fn_, 21);
             tstate_2 = 0;
             return false;
         }
@@ -114,14 +117,18 @@ bool gen::body_2(snakehead::Int& out)
 // L20: finally: (when an error that stays a fault unwinds the try)
 void gen::finally_2()
 {
+    [[maybe_unused]] static constexpr snakehead::Function fn_{"gen", "jump_cancelled.py", 17};
     ::jump_cancelled::fail();
-    if (snakehead::raised())
+    if (snakehead::raised()) {
+        snakehead::tb_here(&fn_, 24);
         return;
+    }
 }
 
 // The machine: runs to the next yield (true) or to the end (false).
 bool gen::__snk_step(snakehead::Int& out)
 {
+    [[maybe_unused]] static constexpr snakehead::Function fn_{"gen", "jump_cancelled.py", 17};
     const int __snk_resume = state;
     state = snakehead::running_state;
     switch (__snk_resume) {
@@ -157,6 +164,7 @@ bool gen::__snk_step(snakehead::Int& out)
         return true;
     case 2:;
         if (snakehead::raised()) {
+            snakehead::tb_here(&fn_, 27);
             state = -1;
             return snakehead::raised_out(this);
         }
@@ -225,6 +233,8 @@ gen_continue::gen_continue() {}
 // L32: try (except): the body, to its next yield (false when it ends)
 bool gen_continue::body_1(snakehead::Int& out)
 {
+    [[maybe_unused]] static constexpr snakehead::Function fn_{"gen_continue", "jump_cancelled.py",
+                                                              30};
     switch (tstate_1) {
     case 0:
         // L33: try:
@@ -254,6 +264,8 @@ bool gen_continue::body_1(snakehead::Int& out)
 // L33: try (finally): the body, to its next yield (false when it ends)
 bool gen_continue::body_2(snakehead::Int& out)
 {
+    [[maybe_unused]] static constexpr snakehead::Function fn_{"gen_continue", "jump_cancelled.py",
+                                                              30};
     switch (tstate_2) {
     case 0:
         // L34: yield i
@@ -262,6 +274,7 @@ bool gen_continue::body_2(snakehead::Int& out)
         return true;
     case 1:;
         if (snakehead::raised()) {
+            snakehead::tb_here(&fn_, 34);
             tstate_2 = 0;
             return false;
         }
@@ -278,14 +291,20 @@ bool gen_continue::body_2(snakehead::Int& out)
 // L33: finally: (when an error that stays a fault unwinds the try)
 void gen_continue::finally_2()
 {
+    [[maybe_unused]] static constexpr snakehead::Function fn_{"gen_continue", "jump_cancelled.py",
+                                                              30};
     ::jump_cancelled::fail();
-    if (snakehead::raised())
+    if (snakehead::raised()) {
+        snakehead::tb_here(&fn_, 38);
         return;
+    }
 }
 
 // The machine: runs to the next yield (true) or to the end (false).
 bool gen_continue::__snk_step(snakehead::Int& out)
 {
+    [[maybe_unused]] static constexpr snakehead::Function fn_{"gen_continue", "jump_cancelled.py",
+                                                              30};
     const int __snk_resume = state;
     state = snakehead::running_state;
     switch (__snk_resume) {
@@ -319,6 +338,7 @@ bool gen_continue::__snk_step(snakehead::Int& out)
             return true;
         case 2:;
             if (snakehead::raised()) {
+                snakehead::tb_here(&fn_, 41);
                 state = -1;
                 return snakehead::raised_out(this);
             }
@@ -390,6 +410,7 @@ gen_with::gen_with() {}
 // L109: with: the body, to its next yield (false when it ends)
 bool gen_with::body_1(snakehead::Int& out)
 {
+    [[maybe_unused]] static constexpr snakehead::Function fn_{"gen_with", "jump_cancelled.py", 107};
     switch (tstate_1) {
     case 0:
         // L110: try:
@@ -419,6 +440,7 @@ bool gen_with::body_1(snakehead::Int& out)
 // L110: try (finally): the body, to its next yield (false when it ends)
 bool gen_with::body_2(snakehead::Int& out)
 {
+    [[maybe_unused]] static constexpr snakehead::Function fn_{"gen_with", "jump_cancelled.py", 107};
     switch (tstate_2) {
     case 0:
         // L111: yield i
@@ -427,6 +449,7 @@ bool gen_with::body_2(snakehead::Int& out)
         return true;
     case 1:;
         if (snakehead::raised()) {
+            snakehead::tb_here(&fn_, 111);
             tstate_2 = 0;
             return false;
         }
@@ -443,14 +466,18 @@ bool gen_with::body_2(snakehead::Int& out)
 // L110: finally: (when an error that stays a fault unwinds the try)
 void gen_with::finally_2()
 {
+    [[maybe_unused]] static constexpr snakehead::Function fn_{"gen_with", "jump_cancelled.py", 107};
     ::jump_cancelled::fail();
-    if (snakehead::raised())
+    if (snakehead::raised()) {
+        snakehead::tb_here(&fn_, 115);
         return;
+    }
 }
 
 // The machine: runs to the next yield (true) or to the end (false).
 bool gen_with::__snk_step(snakehead::Int& out)
 {
+    [[maybe_unused]] static constexpr snakehead::Function fn_{"gen_with", "jump_cancelled.py", 107};
     const int __snk_resume = state;
     state = snakehead::running_state;
     switch (__snk_resume) {
@@ -462,6 +489,7 @@ bool gen_with::__snk_step(snakehead::Int& out)
             with_1 = snakehead::make<Swallow>();
             with_1->enter_();
             if (snakehead::raised()) {
+                snakehead::tb_here(&fn_, 109);
                 state = -1;
                 return snakehead::raised_out(this);
             }
@@ -490,6 +518,7 @@ bool gen_with::__snk_step(snakehead::Int& out)
         return true;
     case 2:;
         if (snakehead::raised()) {
+            snakehead::tb_here(&fn_, 117);
             state = -1;
             return snakehead::raised_out(this);
         }
@@ -558,6 +587,8 @@ gen_with_continue::gen_with_continue() {}
 // L122: with: the body, to its next yield (false when it ends)
 bool gen_with_continue::body_1(snakehead::Int& out)
 {
+    [[maybe_unused]] static constexpr snakehead::Function fn_{"gen_with_continue",
+                                                              "jump_cancelled.py", 120};
     switch (tstate_1) {
     case 0:
         // L123: try:
@@ -587,6 +618,8 @@ bool gen_with_continue::body_1(snakehead::Int& out)
 // L123: try (finally): the body, to its next yield (false when it ends)
 bool gen_with_continue::body_2(snakehead::Int& out)
 {
+    [[maybe_unused]] static constexpr snakehead::Function fn_{"gen_with_continue",
+                                                              "jump_cancelled.py", 120};
     switch (tstate_2) {
     case 0:
         // L124: yield i
@@ -595,6 +628,7 @@ bool gen_with_continue::body_2(snakehead::Int& out)
         return true;
     case 1:;
         if (snakehead::raised()) {
+            snakehead::tb_here(&fn_, 124);
             tstate_2 = 0;
             return false;
         }
@@ -609,14 +643,20 @@ bool gen_with_continue::body_2(snakehead::Int& out)
 // L123: finally: (when an error that stays a fault unwinds the try)
 void gen_with_continue::finally_2()
 {
+    [[maybe_unused]] static constexpr snakehead::Function fn_{"gen_with_continue",
+                                                              "jump_cancelled.py", 120};
     ::jump_cancelled::fail();
-    if (snakehead::raised())
+    if (snakehead::raised()) {
+        snakehead::tb_here(&fn_, 127);
         return;
+    }
 }
 
 // The machine: runs to the next yield (true) or to the end (false).
 bool gen_with_continue::__snk_step(snakehead::Int& out)
 {
+    [[maybe_unused]] static constexpr snakehead::Function fn_{"gen_with_continue",
+                                                              "jump_cancelled.py", 120};
     const int __snk_resume = state;
     state = snakehead::running_state;
     switch (__snk_resume) {
@@ -629,6 +669,7 @@ bool gen_with_continue::__snk_step(snakehead::Int& out)
             with_1 = snakehead::make<Swallow>();
             with_1->enter_();
             if (snakehead::raised()) {
+                snakehead::tb_here(&fn_, 122);
                 state = -1;
                 return snakehead::raised_out(this);
             }
@@ -653,6 +694,7 @@ bool gen_with_continue::__snk_step(snakehead::Int& out)
             return true;
         case 2:;
             if (snakehead::raised()) {
+                snakehead::tb_here(&fn_, 128);
                 state = -1;
                 return snakehead::raised_out(this);
             }
@@ -759,10 +801,10 @@ snakehead::Int plain()
                 if (returning)
                     return;
             },
-            snakehead::except<Stop>([&](Stop*) {
+            snakehead::quiet(snakehead::except<Stop>([&](Stop*) {
                 returning = false;
                 snakehead::print("plain caught", i);
-            }));
+            })));
         SNK_PASS
         if (returning)
             return result;
@@ -799,10 +841,10 @@ snakehead::Int loop_break()
                 if (breaking)
                     return;
             },
-            snakehead::except<Stop>([&](Stop*) {
+            snakehead::quiet(snakehead::except<Stop>([&](Stop*) {
                 breaking = false;
                 snakehead::print("break caught", i);
-            }));
+            })));
         SNK_PASS
         if (breaking)
             break;

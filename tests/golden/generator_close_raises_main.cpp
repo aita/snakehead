@@ -3,7 +3,11 @@
 import snakehead;
 import generator_close_raises;
 
+static constexpr snakehead::Function snk_module_{"<module>", "generator_close_raises.py", 1};
+
+
+
 int main(int argc, char** argv)
 {
-    return snakehead::run_main(generator_close_raises::main, argc, argv);
+    return snakehead::run_main(generator_close_raises::main, argc, argv, &snk_module_, 38);
 }

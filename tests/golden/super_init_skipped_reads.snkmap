@@ -1,21 +1,26 @@
 snakehead-sourcemap 1
 file super_init_skipped_reads.cppm super_init_skipped_reads.py
+0 62 main()
 36 12 class Base:
 68 18 class Lazy(Base):
 99 25 class Late(Base):
 file super_init_skipped_reads.impl.cpp super_init_skipped_reads.py
+0 62 main()
 29 13 def __init__(self, n: int) -> None:
 34 14 self.n = n
 35 15 self.label = "b"
+f 30 37 13 __init__
 55 19 def __init__(self, ready: bool) -> None:
 60 20 self.ready = ready
 61 21 if ready:
 62 22 super().__init__(4)
+f 56 65 19 __init__
 82 26 def __init__(self, k: int) -> None:
 87 27 super().__init__(k)
 89 28 if k > 0:
 90 29 return
 92 30 self.extra = 7
+f 83 93 26 __init__
 110 33 def main() -> None:
 119 34 a = Lazy(True)
 121 35 b = Lazy(False)
@@ -41,3 +46,4 @@ file super_init_skipped_reads.impl.cpp super_init_skipped_reads.py
 184 56 print(c.n, hasattr(c, "n"))
 186 57 setattr(c, name, "dyn")
 188 58 print(c.label, hasattr(c, "label"))
+f 111 190 33 main

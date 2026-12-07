@@ -277,6 +277,8 @@ generator_with_check::generator_with_check(snakehead::Int n) : n(n) {}
 // The machine: runs to the next yield (true) or to the end (false).
 bool generator_with_check::__snk_step(snakehead::Int& out)
 {
+    [[maybe_unused]] static constexpr snakehead::Function fn_{"generator_with_check",
+                                                              "regressions.py", 87};
     const int __snk_resume = state;
     state = snakehead::running_state;
     switch (__snk_resume) {
@@ -288,6 +290,7 @@ bool generator_with_check::__snk_step(snakehead::Int& out)
             //          yield i
             trace_1 = ::regressions::trace("check", i);
             if (snakehead::raised()) {
+                snakehead::tb_here(&fn_, 89);
                 state = -1;
                 return snakehead::raised_out(this);
             }
@@ -298,6 +301,7 @@ bool generator_with_check::__snk_step(snakehead::Int& out)
                 return true;
             case 1:;
                 if (snakehead::raised()) {
+                    snakehead::tb_here(&fn_, 90);
                     state = -1;
                     return snakehead::raised_out(this);
                 }
@@ -406,10 +410,10 @@ void else_after_jumps()
                     return;
                 }
             },
-            snakehead::except<Stop>([&](Stop*) {
+            snakehead::quiet(snakehead::except<Stop>([&](Stop*) {
                 breaking = false;
                 continuing = false;
-            }),
+            })),
             snakehead::otherwise([&] {
                 if (breaking || continuing)
                     return;
@@ -630,9 +634,9 @@ void main()
             ::regressions::comment_ends_in_backslash(1);
             SNK_CHECK(150);
         },
-        snakehead::except<Stop>([&](Stop*) {
+        snakehead::quiet(snakehead::except<Stop>([&](Stop*) {
             snakehead::print("caught");
-        }));
+        })));
     SNK_PASS
     ::regressions::else_after_jumps();
     SNK_CHECK(153);

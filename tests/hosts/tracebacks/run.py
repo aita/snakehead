@@ -1,13 +1,10 @@
 """The program's driver under CPython (tracebacks_run.cpp is the compiled one): each function
 under an entry of its own, then the entries of what left it, in tracebacks.py, outermost first.
-A generator's own frame is left out: its entries come with C3, the generator machines'
-tests."""
+A generator's own frame is among them (E3)."""
 import traceback
 from collections.abc import Callable
 
 from tracebacks import closing_loop, continuation_line, enter_raises, exit_raises, nested_with, recursion
-
-GENERATORS = {"g"}
 
 
 def show(name: str, f: Callable[[], object]) -> None:
@@ -17,7 +14,7 @@ def show(name: str, f: Callable[[], object]) -> None:
     except Exception as e:
         print(name, type(e).__name__)
         entries = [(fs.name, fs.lineno) for fs in traceback.extract_tb(e.__traceback__)
-                   if fs.filename.endswith("tracebacks.py") and fs.name not in GENERATORS]
+                   if fs.filename.endswith("tracebacks.py")]
         if isinstance(e, RecursionError):   # the ends only: the depth differs
             print("  entries > 900:", len(entries) > 900)
             entries = entries[:2] + entries[-2:]

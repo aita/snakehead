@@ -3,7 +3,11 @@
 import snakehead;
 import generator_value_loops;
 
+static constexpr snakehead::Function snk_module_{"<module>", "generator_value_loops.py", 1};
+
+
+
 int main(int argc, char** argv)
 {
-    return snakehead::run_main(generator_value_loops::main, argc, argv);
+    return snakehead::run_main(generator_value_loops::main, argc, argv, &snk_module_, 60);
 }

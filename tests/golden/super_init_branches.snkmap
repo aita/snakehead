@@ -1,5 +1,6 @@
 snakehead-sourcemap 1
 file super_init_branches.cppm super_init_branches.py
+0 176 main()
 27 12 class Bad(Exception):
 39 18 class Base:
 56 28 class Half(Base):
@@ -12,6 +13,7 @@ file super_init_branches.cppm super_init_branches.py
 139 80 self.items = [item]
 140 81 if ready:
 141 82 super().__init__(len(self.items))
+f 135 144 79 __init__
 165 85 class A:
 178 90 class B(A):
 186 94 class C(B):
@@ -20,27 +22,34 @@ file super_init_branches.cppm super_init_branches.py
 228 121 class Picky(Checked):
 239 127 class Lazy(Picky):
 file super_init_branches.impl.cpp super_init_branches.py
+0 176 main()
 27 13 def __init__(self, code: int) -> None:
 32 14 super().__init__()
 33 15 self.code = code
+f 28 34 13 __init__
 51 19 def __init__(self, n: int) -> None:
 56 20 self.n = n
 57 21 self.label = ""
 59 22 self.label = self.describe()
+f 52 62 19 __init__
 65 24 def describe(self) -> str:
 70 25 return "base " + str(self.n)
+f 66 72 24 describe
 88 29 def __init__(self, on: bool) -> None:
 93 30 self.on = on
 94 31 if on:
 95 32 self.n = 5
 97 34 self.label = "off"
+f 89 99 29 __init__
 102 36 def describe(self) -> str:
 107 37 return "half"
+f 103 108 36 describe
 125 41 def __init__(self, kind: str) -> None:
 130 42 self.kind = kind
 131 44 case "one":
 132 45 super().__init__(1)
 135 47 self.n = -1
+f 126 137 41 __init__
 155 51 def __init__(self, n: int) -> None:
 160 52 self.ok = False
 161 53 try:
@@ -48,43 +57,58 @@ file super_init_branches.impl.cpp super_init_branches.py
 166 55 raise Bad(n)
 170 56 super().__init__(n)
 172 57 self.ok = True
+l 162 173
 175 59 self.n = e.code
+l 174 176
 177 53 try:
+f 156 178 51 __init__
 195 63 def __enter__(self) -> "Quiet":
 200 64 return self
+f 196 201 63 __enter__
 204 66 def __exit__(self, exc_type: type[BaseException] | None, exc: BaseException | None,
+f 205 210 66 __exit__
 222 72 def __init__(self, n: int) -> None:
 227 73 self.extra = n
 228 74 with Quiet():
 230 75 super().__init__(n * 2)
+l 228 232
 233 74 with Quiet():
+f 223 234 72 __init__
 251 86 def __init__(self) -> None:
 256 87 self.a = 1
+f 252 257 86 __init__
 284 95 def __init__(self, go: bool) -> None:
 289 96 self.c = 3
 290 97 if go:
 291 98 super().__init__()
 294 100 self.a = 10
+f 285 296 95 __init__
 312 104 def __init__(self) -> None:
 317 105 super().__init__(False)
 319 106 self.d = self.a + self.c
+f 313 320 104 __init__
 336 110 def __init__(self, n: int) -> None:
 341 111 self.n = n
 342 112 self.names = ["n" + str(n)]
 344 113 self.tail = [n, n]
 346 114 self.check()
+f 337 348 110 __init__
 351 116 def check(self) -> None:
 356 117 if self.n < 0:
 358 118 raise Bad(0)
+f 352 362 116 check
 379 122 def check(self) -> None:
 384 123 if self.n % 3 == 0:
 386 124 raise Bad(self.n)
+f 380 391 122 check
 407 128 def __init__(self, n: int) -> None:
 412 129 self.mine = [str(n)] * 3
 413 130 if n % 2 == 0:
 414 131 super().__init__(n)
+f 408 417 128 __init__
 434 134 def show(b: Base) -> str:
 440 135 return b.label + " / " + str(b.n)
+f 435 443 134 show
 446 138 def churn(count: int) -> None:
 451 139 made = 0
 452 140 bad = 0
@@ -97,7 +121,9 @@ file super_init_branches.impl.cpp super_init_branches.py
 465 147 made += 1
 466 148 if i % 997 == 0:
 467 149 kept.append(p)
+l 457 469
 471 151 bad += e.code % 7
+l 470 472
 473 143 try:
 475 152 t = 0
 476 153 for p in kept:
@@ -105,6 +131,7 @@ file super_init_branches.impl.cpp super_init_branches.py
 479 155 t += len(p.mine)
 482 157 t += len(p.names) + len(p.tail)
 489 158 print(made, bad, len(kept), t)
+f 447 490 138 churn
 493 161 def main() -> None:
 516 162 h = Half(True)
 518 163 print(h.n, h.on)
@@ -117,3 +144,4 @@ file super_init_branches.impl.cpp super_init_branches.py
 571 170 print(C(True).a, C(False).a, D().d, B().a)
 584 171 churn(30000)
 587 172 print(Half(True).label)
+f 494 590 161 main

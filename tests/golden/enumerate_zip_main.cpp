@@ -3,7 +3,11 @@
 import snakehead;
 import enumerate_zip;
 
+static constexpr snakehead::Function snk_module_{"<module>", "enumerate_zip.py", 1};
+
+
+
 int main(int argc, char** argv)
 {
-    return snakehead::run_main(enumerate_zip::main, argc, argv);
+    return snakehead::run_main(enumerate_zip::main, argc, argv, &snk_module_, 117);
 }

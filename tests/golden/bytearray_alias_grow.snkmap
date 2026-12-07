@@ -1,6 +1,8 @@
 snakehead-sourcemap 1
 file bytearray_alias_grow.cppm bytearray_alias_grow.py
+0 30 main()
 file bytearray_alias_grow.impl.cpp bytearray_alias_grow.py
+0 30 main()
 23 8 def grow(ba: bytearray) -> int:
 28 9 other = ba
 29 10 n = 0
@@ -8,6 +10,7 @@ file bytearray_alias_grow.impl.cpp bytearray_alias_grow.py
 35 12 other += b"x"
 36 13 n += ba[i]
 38 14 return n
+f 24 39 8 grow
 42 17 def main() -> None:
 47 18 ba = bytearray(b"abc")
 50 19 print(grow(ba), ba, len(ba))
@@ -18,5 +21,7 @@ file bytearray_alias_grow.impl.cpp bytearray_alias_grow.py
 63 24 print(ba)
 64 25 BUFFER.extend(b"zz")
 66 26 print(grow(BUFFER), len(BUFFER), BUFFER)
+f 43 70 17 main
 73 5 BUFFER = bytearray(2)
+f 74 83 1 <module>
 105 17 def main() -> None:

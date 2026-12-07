@@ -3,7 +3,11 @@
 import snakehead;
 import fixed_width;
 
+static constexpr snakehead::Function snk_module_{"<module>", "fixed_width.py", 1};
+
+
+
 int main(int argc, char** argv)
 {
-    return snakehead::run_main(fixed_width::main, argc, argv);
+    return snakehead::run_main(fixed_width::main, argc, argv, &snk_module_, 87);
 }

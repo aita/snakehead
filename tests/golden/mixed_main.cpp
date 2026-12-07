@@ -3,7 +3,11 @@
 import snakehead;
 import mixed;
 
+static constexpr snakehead::Function snk_module_{"<module>", "mixed.py", 1};
+
+
+
 int main(int argc, char** argv)
 {
-    return snakehead::run_main(mixed::main, argc, argv);
+    return snakehead::run_main(mixed::main, argc, argv, &snk_module_, 107);
 }

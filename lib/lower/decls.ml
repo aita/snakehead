@@ -62,7 +62,8 @@ let make_fctx ?(captured = []) (m : module_) src ~ret ~self_cls ~(params : param
   in
   let fx = { m; src; ret; self_cls; names; shadow; temps = Hashtbl.create 8; place; gen; is_exit;
              need_result = false; need_returning = false; result_name = "result"; returning_name = "returning";
-             tail_guard; self_via = None; frames = Hashtbl.create 4; frame_decls = ref []; framed = gen = None } in
+             tail_guard; self_via = None; frames = Hashtbl.create 4; frame_decls = ref []; framed = gen = None;
+             entries = gen <> None && not (Semantic.Stdmods.is_std_module m.mod_name) } in
   let fx = { fx with result_name = fresh_plain fx "result" } in
   let fx = { fx with returning_name = fresh_plain fx "returning" } in
   (* the cells of its locals a closure shares, made first: one per call, as CPython's *)
@@ -105,7 +106,7 @@ let const_fctx () =
     shadow = Hashtbl.create 1; temps = Hashtbl.create 1;
     place = { An.decisions = Hashtbl.create 1; raw_loops = Hashtbl.create 1 }; gen = None; is_exit = false;
     need_result = false; need_returning = false; result_name = ""; returning_name = ""; tail_guard = None;
-    self_via = None; frames = Hashtbl.create 1; frame_decls = ref []; framed = false }
+    self_via = None; frames = Hashtbl.create 1; frame_decls = ref []; framed = false; entries = false }
 
 let default_text (p : param) =
   match p.pdefault with
@@ -151,7 +152,7 @@ let rec any_test (b : C.stmt list) =
       | C.While (_, a) | C.For (_, a) | C.ForEach (_, _, _, a) | C.Block a | C.Switch (_, a) -> any_test a
       | C.WithGuard (_, _, _, a, after, l) -> l > 0 || any_test a || any_test after
       | C.TryGuard (a, hs, o, f) ->
-        any_test a || List.exists (fun (_, _, h) -> any_test h) hs || any_test (Option.value o ~default:[])
+        any_test a || List.exists (fun (_, _, _, h) -> any_test h) hs || any_test (Option.value o ~default:[])
         || any_test (Option.value f ~default:[])
       | _ -> false) b
 
@@ -165,7 +166,7 @@ let rec frame_lambdas ~lib (b : C.stmt list) : C.stmt list =
   let lam a = let a = sub a in if direct_test a then frame_line ~lib "void" :: a else a in
   List.map (fun (x : C.stmt) ->
       let st = match x.st with
-        | C.TryGuard (a, hs, o, f) -> C.TryGuard (lam a, List.map (fun (t, v, h) -> (t, v, lam h)) hs, Option.map lam o, Option.map lam f)
+        | C.TryGuard (a, hs, o, f) -> C.TryGuard (lam a, List.map (fun (t, v, q, h) -> (t, v, q, lam h)) hs, Option.map lam o, Option.map lam f)
         | C.WithGuard (m, t, v, a, after, l) -> C.WithGuard (m, t, v, lam a, sub after, l)
         | C.If (c, a, d) -> C.If (c, sub a, sub d)
         | C.While (c, a) -> C.While (c, sub a)
@@ -345,12 +346,21 @@ let lower_generator ?(deferred = false) (m : module_) src (f : func) : C.decl li
         | _ -> [ x ]) xs
   in
   let body = hoist body in
+  (* the generator's frame (E3): each of its machine functions declares its fn_, which
+     the tests' traceback entries name (Lctx.tb_entry) and which marks the function in the source
+     map as part of the generator's frame ([[maybe_unused]]: Cppgen.Emit.fn_constant); none in a
+     module of stdlib/, whose frames a traceback does not show (4.8) *)
+  let gfn = if Semantic.Stdmods.is_std_module m.mod_name then []
+    else [ C.s (C.Decl ("[[maybe_unused]] static constexpr snakehead::Function", "fn_",
+                        C.Brace [ C.Id (c_string (Option.value (Syntax.Ctxmgr.source_name f.name f.floc_.line) ~default:f.name));
+                                  C.Id (c_string m.file); C.Id (string_of_int f.floc_.line) ])) ] in
   (* the regions' members, by region: their bodies are machines too, which need the same
      treatment *)
   let extra = List.stable_sort (fun (a, _, _) (b, _, _) -> compare a b) shared.members
               |> List.map (fun (_, mem, machine) ->
                   match mem with
-                  | C.MFunc fn when machine -> C.MFunc { fn with body = hoist fn.body }
+                  | C.MFunc fn when machine -> C.MFunc { fn with body = gfn @ hoist fn.body }
+                  | C.MFunc fn -> C.MFunc { fn with body = gfn @ fn.body }
                   | mem -> mem) in
   let extra_fields = List.filter (function C.MField _ -> true | _ -> false) extra in
   let extra_funcs = List.concat_map (function C.MField _ -> [] | mem -> [ C.MBlank; mem ]) extra in
@@ -439,7 +449,8 @@ let lower_generator ?(deferred = false) (m : module_) src (f : func) : C.decl li
                fsrc = None; prefix = "" } in
   let step_fn = { C.comment = [ "The machine: runs to the next yield (true) or to the end (false)." ];
                   ret = "bool"; name = step; params = [ targ elt ^ "& out" ]; qual = ""; inits = [];
-                  body = [ C.s (C.Decl ("const int", resume, C.Eq (C.Id "state")));
+                  body = gfn @ [
+                           C.s (C.Decl ("const int", resume, C.Eq (C.Id "state")));
                            C.s (C.ExprS (C.Bin ("=", C.Id "state", C.Id "snakehead::running_state")));
                            C.s (C.Switch (C.Id resume,
                                           C.s (C.Case "case snakehead::running_state:")
@@ -1131,6 +1142,18 @@ let split_cpp_name s =
   | Some k when k > 0 && s.[k - 1] = ':' -> (Some (String.sub s 0 (k - 1)), String.sub s (k + 1) (String.length s - k - 1))
   | _ -> (None, s)
 
+(* The line of the main guard's call (`if __name__ == "__main__": main()`): the generated main
+   gives run_main a <module> frame at it (E3), CPython's outermost frame of an exception
+   that main leaves, since the call itself is the generated main's and passes no test. *)
+let guard_call_line (m : module_) =
+  match Syntax.Parse.module_ m.source with
+  | exception _ -> None
+  | ast ->
+    List.fold_left (fun acc (st : Syntax.Ast.stmt) ->
+        match (Syntax.Ast_walk.is_main_guard st, st.s) with
+        | Some _, Syntax.Ast.If (_, [ call ], []) -> Some call.sloc.line
+        | _ -> acc) None ast.body
+
 (* [entry]: the C++ function the generated main calls (snakehead.build's build(entry=...));
    without it, the module's `main`; with build(main=...) no main is generated. *)
 let lower_module ?entry ?runner ?(program_file = "") ?(hand_written_main = false) (m : module_) : output =
@@ -1315,6 +1338,7 @@ let lower_module ?entry ?runner ?(program_file = "") ?(hand_written_main = false
   let local_includes = (if !uses_tests then [ "snakehead/check.hpp" ] else []) @ host_headers in
   let cppm = { C.header; pragma_once = false; includes = incs; local_includes; module_name = Some m.mod_name;
                imports = ("snakehead" :: host_modules) @ user_modules; decls } in
+  let guard = if entry = None && runner = None && m.main <> None && not hand_written_main then guard_call_line m else None in
   let entry = match (entry, m.main) with
     | Some e, _ -> Some e
     | None, _ when List.exists (function IFunc f -> f.name = start_name | _ -> false) m.items ->
@@ -1347,21 +1371,45 @@ let lower_module ?entry ?runner ?(program_file = "") ?(hand_written_main = false
                             "translation unit, not part of the module, because `main` may not belong to a named module." ];
                pragma_once = false;
                includes = []; local_includes = []; module_name = None; imports = [ "snakehead" ] @ host_imports @ [ m.mod_name ];
-               decls = [ C.DFunc { comment = []; ret = "int"; name = "main"; params = [ "int argc"; "char** argv" ];
+               decls =
+                 (* the main guard's <module> frame (guard_call_line) *)
+                 (match guard with
+                  | Some _ -> [ C.DText (Printf.sprintf "static constexpr snakehead::Function snk_module_{\"<module>\", %s, 1};" (c_string m.file)); C.DBlank ]
+                  | None -> [])
+                 @ [ C.DFunc { comment = []; ret = "int"; name = "main"; params = [ "int argc"; "char** argv" ];
                                    qual = ""; inits = []; prefix = ""; fsrc = None;
-                                   body = [ C.s (C.Return (Some (C.Call (C.Id run, [ C.Id entry; C.Id "argc"; C.Id "argv" ] @ program_arg)))) ] } ] }
+                                   body = [ C.s (C.Return (Some (C.Call (C.Id run, [ C.Id entry; C.Id "argc"; C.Id "argv" ] @ program_arg
+                                                                                   @ (match guard with
+                                                                                       | Some l -> [ C.Id "&snk_module_"; C.Id (string_of_int l) ]
+                                                                                       | None -> []))))) ] } ] }
   in
   { cppm; main_cpp }
 
 (* The source map (specification 7.5): `file <C++ file> <Python file>`, then
-   `<C++ line> <Python line> <Python source>` records. *)
+   `<C++ line> <Python line> <Python source>` records, and the frame records of E3: `f`
+   for a function of the program (its C++ lines, def line and name), `c` for a generator's machine
+   function (part of the generator's frame), `l` for a guard's lambda (part of its function's). *)
 let source_map (m : module_) ~cpp_name (records : (int * int) list) =
   let src = source_of m in
   let b = Buffer.create 4096 in
   Buffer.add_string b "snakehead-sourcemap 1\n";
   Buffer.add_string b (Printf.sprintf "file %s %s\n" cpp_name m.file);
+  (* the main guard's call, which no C++ line holds: its source line for the <module> frame the
+     generated main gives run_main (guard_call_line), under C++ line 0 *)
+  (match guard_call_line m with
+   | Some l when m.main <> None -> Buffer.add_string b (Printf.sprintf "0 %d %s\n" l (String.trim (src_line src l)))
+   | _ -> ());
   let last = ref (-1) in
   List.iter (fun (cpp_line, id) ->
+      if id < 0 then begin
+        (* a frame record (Cppgen.Emit.frame_record): `f <first> <last> <def line> <name>`, `l <first> <last>` *)
+        match Cppgen.Emit.frame_of id with
+        | Some (Cppgen.Emit.Func { last; def_line; fname; machine }) ->
+          (* `c`: a generator's machine function, part of the generator's frame *)
+          Buffer.add_string b (Printf.sprintf "%s %d %d %d %s\n" (if machine then "c" else "f") cpp_line last def_line fname)
+        | Some (Cppgen.Emit.Lambda { last }) -> Buffer.add_string b (Printf.sprintf "l %d %d\n" cpp_line last)
+        | None -> ()
+      end else
       if Hashtbl.mem generated_srcs id then begin
         (* a generated method from here (generated_method): the runtime's record reads as the
            one before it, and an error reported at the caller passes it *)

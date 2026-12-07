@@ -3,7 +3,11 @@
 import snakehead;
 import std_heapq_max;
 
+static constexpr snakehead::Function snk_module_{"<module>", "std_heapq_max.py", 1};
+
+
+
 int main(int argc, char** argv)
 {
-    return snakehead::run_main(std_heapq_max::main, argc, argv);
+    return snakehead::run_main(std_heapq_max::main, argc, argv, &snk_module_, 37);
 }

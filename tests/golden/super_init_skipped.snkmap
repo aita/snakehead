@@ -1,35 +1,46 @@
 snakehead-sourcemap 1
 file super_init_skipped.cppm super_init_skipped.py
+0 69 main()
 24 8 class Base:
 41 18 class Maybe(Base):
 56 28 class Retry(Base):
 71 38 class Bare(Base):
 82 43 class Never(Base):
 file super_init_skipped.impl.cpp super_init_skipped.py
+0 69 main()
 24 9 def __init__(self, n: int) -> None:
 29 10 self.n = n
 30 11 self.label = ""
 32 12 self.label = self.describe()
+f 25 35 9 __init__
 38 14 def describe(self) -> str:
 43 15 return "base " + str(self.n)
+f 39 45 14 describe
 61 19 def __init__(self, n: int, ready: bool) -> None:
 66 20 self.ready = ready
 67 21 if ready:
 68 22 super().__init__(n)
+f 62 71 19 __init__
 74 24 def describe(self) -> str:
 79 25 return "maybe " + str(self.n) + " " + str(self.ready)
+f 75 81 24 describe
 98 29 def __init__(self, tries: int) -> None:
 103 30 self.tries = tries
 104 31 for i in range(tries):
 105 32 super().__init__(i * 10)
+f 99 108 29 __init__
 111 34 def describe(self) -> str:
 116 35 return "retry " + str(self.n)
+f 112 118 34 describe
 135 39 def __init__(self) -> None:
 140 40 self.n = 7
+f 136 141 39 __init__
 157 44 def __init__(self) -> None:
 162 45 self.extra = 1
+f 158 163 44 __init__
 180 48 def show(b: Base) -> str:
 186 49 return b.label + " / " + str(b.n)
+f 181 189 48 show
 192 52 def main() -> None:
 203 53 m = Maybe(3, True)
 206 54 print(show(m), m.ready)
@@ -44,3 +55,4 @@ file super_init_skipped.impl.cpp super_init_skipped.py
 233 63 nv = Never()
 235 64 print(nv.extra)
 236 65 print(nv.n)
+f 193 237 52 main

@@ -72,6 +72,9 @@ template <class T> fragile<T>::fragile(T x) : x(x) {}
 // L13: try (finally): the body, to its next yield (false when it ends)
 template <class T> bool fragile<T>::body_1(T& out)
 {
+    [[maybe_unused]] static constexpr snakehead::Function fn_{"fragile",
+                                                              "generator_generic_close_raises.py",
+                                                              12};
     switch (tstate_1) {
     case 0:
         // L14: yield x
@@ -80,6 +83,7 @@ template <class T> bool fragile<T>::body_1(T& out)
         return true;
     case 1:;
         if (snakehead::raised()) {
+            snakehead::tb_here(&fn_, 14);
             tstate_1 = 0;
             return false;
         }
@@ -89,6 +93,7 @@ template <class T> bool fragile<T>::body_1(T& out)
         return true;
     case 2:;
         if (snakehead::raised()) {
+            snakehead::tb_here(&fn_, 15);
             tstate_1 = 0;
             return false;
         }
@@ -100,15 +105,22 @@ template <class T> bool fragile<T>::body_1(T& out)
 // L13: finally: (when an error that stays a fault unwinds the try)
 template <class T> void fragile<T>::finally_1()
 {
+    [[maybe_unused]] static constexpr snakehead::Function fn_{"fragile",
+                                                              "generator_generic_close_raises.py",
+                                                              12};
     snakehead::print("fragile finally");
     // L18: raise Oops()
     snakehead::raise(snakehead::make<Oops>());
+    snakehead::tb_here(&fn_, 18);
     return;
 }
 
 // The machine: runs to the next yield (true) or to the end (false).
 template <class T> bool fragile<T>::__snk_step(T& out)
 {
+    [[maybe_unused]] static constexpr snakehead::Function fn_{"fragile",
+                                                              "generator_generic_close_raises.py",
+                                                              12};
     const int __snk_resume = state;
     state = snakehead::running_state;
     switch (__snk_resume) {

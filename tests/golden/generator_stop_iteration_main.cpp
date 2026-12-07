@@ -3,7 +3,11 @@
 import snakehead;
 import generator_stop_iteration;
 
+static constexpr snakehead::Function snk_module_{"<module>", "generator_stop_iteration.py", 1};
+
+
+
 int main(int argc, char** argv)
 {
-    return snakehead::run_main(generator_stop_iteration::main, argc, argv);
+    return snakehead::run_main(generator_stop_iteration::main, argc, argv, &snk_module_, 105);
 }

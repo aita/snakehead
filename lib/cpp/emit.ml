@@ -181,6 +181,38 @@ let wrap ~indent text =
 
 let record o = function Some id -> o.records <- (o.line, id) :: o.records | None -> ()
 
+(* The source map's frame records (specification 7.5, E3), given to it among the
+   statement records under negative ids: a function of the program (one with a fn_, which a
+   traceback names) from its opening brace to its closing one, with its Python name and def line;
+   and a guard's lambda (a try's body or clause, a with's body), which is part of the function
+   around it. The report reads them to turn the return addresses of the frames an error's jump
+   left into the program's frames. *)
+type frame = Func of { last : int; def_line : int; fname : string; machine : bool } | Lambda of { last : int }
+
+let frames : (int, frame) Hashtbl.t = Hashtbl.create 64
+let next_frame = ref 0
+
+(* The record of a frame whose text starts at C++ line [first]. *)
+let frame_record o first f =
+  decr next_frame;
+  Hashtbl.replace frames !next_frame f;
+  o.records <- (first, !next_frame) :: o.records
+
+(* The frame record a negative id stands for (Decls.source_map). *)
+let frame_of id = Hashtbl.find_opt frames id
+
+(* The name and def line of a function body's fn_ (C++ string literal, number), if it has one,
+   and whether it is a generator's machine function (its fn_ is [[maybe_unused]]: Decls.
+   lower_generator), which is part of the generator's frame as a guard's lambda is part of its
+   function's. *)
+let fn_constant (body : stmt list) =
+  List.find_map (fun (x : stmt) ->
+      match x.st with
+      | Decl (t, "fn_", Brace [ Id name; _; Id def ]) when String.length name >= 2 ->
+        Option.map (fun d -> (String.sub name 1 (String.length name - 2), d, String.starts_with ~prefix:"[[maybe_unused]]" t))
+          (int_of_string_opt def)
+      | _ -> None) body
+
 let plain_line o indent text =
   if text = "" then (Buffer.add_char o.buf '\n'; o.line <- o.line + 1)
   else
@@ -188,7 +220,9 @@ let plain_line o indent text =
         Buffer.add_string o.buf (String.make (indent * 4) ' ');
         Buffer.add_string o.buf t;
         Buffer.add_char o.buf '\n';
-        o.line <- o.line + 1) (wrap ~indent:(indent * 4) text)
+        (* a text may hold line breaks of its own (a template head before its declaration): each
+           one is a line of the file, which the records count *)
+        o.line <- o.line + List.length (String.split_on_char '\n' t)) (wrap ~indent:(indent * 4) text)
 
 (* A line, broken before each Lined operand's mark: the operand starts a C++ line of its own,
    two levels in, recorded for its Python line, so that an error in it is reported there (a
@@ -300,32 +334,41 @@ let rec stmt o ind (x : stmt) =
   | TryGuard (body, excepts, otherwise, finally) ->
     line o ind "snakehead::try_(";
     let clauses =
-      List.map (fun (ts, v, b) ->
+      List.map (fun (ts, v, quiet, b) ->
           let name = match v with Some v -> " " ^ v | None -> "" in
-          match ts with
-          | [ t ] -> (Printf.sprintf "snakehead::except<%s>([&](%s*%s) {" t t name, b, "})")
-          | c :: classes -> (Printf.sprintf "snakehead::except_as<%s>([&](%s*%s) {" (String.concat ", " (c :: classes)) c name, b, "})")
-          | [] -> invalid_arg "Emit: an except clause of no class") excepts
+          let head, tail = match ts with
+            | [ t ] -> (Printf.sprintf "snakehead::except<%s>([&](%s*%s) {" t t name, "})")
+            | c :: classes -> (Printf.sprintf "snakehead::except_as<%s>([&](%s*%s) {" (String.concat ", " (c :: classes)) c name, "})")
+            | [] -> invalid_arg "Emit: an except clause of no class" in
+          if quiet then ("snakehead::quiet(" ^ head, b, tail ^ ")") else (head, b, tail)) excepts
       @ (match otherwise with Some b -> [ ("snakehead::otherwise([&] {", b, "})") ] | None -> [])
       @ (match finally with Some b -> [ ("snakehead::finally([&] {", b, "})") ] | None -> [])
     in
+    let first = o.line in
     line o (ind + 1) "[&] {";
     block o (ind + 2) body;
     let n = List.length clauses in
+    frame_record o first (Lambda { last = o.line });
     line o (ind + 1) (if n = 0 then "});" else "},");
     List.iteri (fun i (head, b, tail) ->
+        let first = o.line in
         line o (ind + 1) head;
         block o (ind + 2) b;
+        frame_record o first (Lambda { last = o.line });
         line o (ind + 1) (tail ^ if i = n - 1 then ");" else ",")) clauses
   | WithGuard (m, t, v, body, [], l) ->
     let param = t ^ (match v with Some v -> " " ^ v | None -> "") in
+    let first = o.line in
     line o ind (Printf.sprintf "snakehead::with_(%s%s, [&](%s) {" (with_at l) (expr m) param);
     block o (ind + 1) body;
+    frame_record o first (Lambda { last = o.line });
     line o ind "});"
   | WithGuard (m, t, v, body, suppressed, l) ->
     let param = t ^ (match v with Some v -> " " ^ v | None -> "") in
+    let first = o.line in
     line o ind (Printf.sprintf "if (snakehead::with_(%s%s, [&](%s) {" (with_at l) (expr m) param);
     block o (ind + 1) body;
+    frame_record o first (Lambda { last = o.line });
     line o ind "})) {";
     block o (ind + 1) suppressed;
     line o ind "}"
@@ -372,8 +415,12 @@ let func o ind ~inline (f : func) =
             let last = i = List.length init_texts - 1 in
             line o (ind + 1) ((if i = 0 then ": " else "  ") ^ t ^ if last then "" else ",")) init_texts
       end else line o ind one;
+      let first = o.line in
       line o ind "{";
       block o (ind + 1) body;
+      (match fn_constant body with
+       | Some (fname, def_line, machine) -> frame_record o first (Func { last = o.line; def_line; fname; machine })
+       | None -> ());
       line o ind "}"
     end
 

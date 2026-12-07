@@ -3,7 +3,11 @@
 import snakehead;
 import str_repr_family;
 
+static constexpr snakehead::Function snk_module_{"<module>", "str_repr_family.py", 1};
+
+
+
 int main(int argc, char** argv)
 {
-    return snakehead::run_main(str_repr_family::main, argc, argv);
+    return snakehead::run_main(str_repr_family::main, argc, argv, &snk_module_, 196);
 }

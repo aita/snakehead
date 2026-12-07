@@ -1,16 +1,20 @@
 snakehead-sourcemap 1
 file str_tables.cppm str_tables.py
+0 115 main()
 25 7 class Point:
 57 95 ps.sort(key=lambda q: (q[0], q[1]))
 64 97 print(sorted(ps, key=lambda q: -q[1]))
 71 100 best = max(ps, key=lambda q: q[0] * q[1])
 file str_tables.impl.cpp str_tables.py
+0 115 main()
 46 13 def label(n: int) -> str:
 51 14 print("label", n)
 52 15 return f"#{n}"
+f 47 53 13 label
 56 18 def pair(a: int) -> tuple[int, str]:
 61 19 print("pair", a)
 63 20 return (a, label(a))
+f 57 66 18 pair
 69 23 def translating() -> None:
 74 24 t = str.maketrans("abc", "xyz")
 77 25 print("aabbcc-d".translate(t))
@@ -30,6 +34,7 @@ file str_tables.impl.cpp str_tables.py
 139 39 print("cab".translate(str.maketrans(mixed)))
 144 40 empty: dict[int, str] = {}
 146 41 print("unchanged".translate(empty))
+f 70 149 23 translating
 152 44 def mapping() -> None:
 157 45 d: dict[str, int] = {"a": 1, "b": 22}
 159 46 print("{a}+{b}={a!r:>4}".format_map(d))
@@ -40,6 +45,7 @@ file str_tables.impl.cpp str_tables.py
 169 52 w = 3
 171 53 print(f"[{7:{'>':^1}{w}}]")
 176 54 print(f"[{'ab':{'^':{1}}{w * 2}}]")
+f 153 181 44 mapping
 184 57 def lookups() -> None:
 190 58 p = Point(3, 2.5, "q")
 191 59 xs = [10, 20, 30]
@@ -51,6 +57,7 @@ file str_tables.impl.cpp str_tables.py
 202 65 print("{0.name[0]} {1[1][2]}".format(p, t))
 203 66 pts = [Point(1, 0.5, "a"), Point(2, 1.5, "b")]
 205 67 print("{0[1].name} {0[0].x}".format(pts))
+f 185 206 57 lookups
 209 70 def percent() -> None:
 214 71 d: dict[str, float] = {"w": 2.5, "h": 10.0}
 216 72 print("%(w)s x %(h)6.2f" % d)
@@ -67,9 +74,13 @@ file str_tables.impl.cpp str_tables.py
 283 83 names = ("ann", "bob", "cy")
 286 84 print("%s, %s and %s" % names)
 289 85 print("%d:%s" % pair(4))
+f 210 294 70 percent
 296 95 ps.sort(key=lambda q: (q[0], q[1]))
+f 298 303 95 <lambda>
 307 97 print(sorted(ps, key=lambda q: -q[1]))
+f 308 313 97 <lambda>
 317 100 best = max(ps, key=lambda q: q[0] * q[1])
+f 318 323 100 <lambda>
 328 88 def indexing() -> None:
 333 89 t = (1, "a", 2.5)
 336 90 print(t[0], t[1], t[2], t[-1], t[-3])
@@ -86,9 +97,11 @@ file str_tables.impl.cpp str_tables.py
 376 101 print(best[0] + best[1])
 377 102 k = 2
 379 103 print(u[k] + u[k - 3])
+f 329 384 88 indexing
 387 106 def main() -> None:
 392 107 translating()
 394 108 mapping()
 396 109 lookups()
 398 110 percent()
 400 111 indexing()
+f 388 402 106 main

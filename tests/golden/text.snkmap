@@ -1,6 +1,8 @@
 snakehead-sourcemap 1
 file text.cppm text.py
+0 33 main()
 file text.impl.cpp text.py
+0 33 main()
 22 8 def main() -> None:
 27 9 s = "Hello, World 42"
 28 10 print(s.upper(), s.lower(), s.swapcase(), "hello wORLD".capitalize(), "the quick-brown fox".title())
@@ -23,3 +25,4 @@ file text.impl.cpp text.py
 106 27 print(f"[{'ab':>5}] [{'ab':*^7}] [{'abcdef':.3}] [{'ab':<4}|] [{True:>5}] [{False:d}] [{True}]")
 112 28 print(f"[{'x':é^5}] [{12:=+6}] [{3.5:08.2f}] [{-7:#06x}]")
 116 29 print(s[len(sys.argv) + 100])
+f 23 117 8 main

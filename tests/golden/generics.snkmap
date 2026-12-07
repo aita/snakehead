@@ -1,35 +1,44 @@
 snakehead-sourcemap 1
 file generics.cppm generics.py
+0 91 main()
 25 11 class Unit:
 38 16 def first[T](xs: list[T]) -> T:
 43 17 return xs[0]
+f 39 44 16 first
 47 20 def last[T](xs: list[T]) -> T:
 52 21 return xs[len(xs) - 1]
+f 48 53 20 last
 56 24 def map_list[T, U](xs: list[T], f: Callable[[T], U]) -> list[U]:
 62 25 out: list[U] = []
 63 26 for x in xs:
 65 27 out.append(f(x))
 69 28 return out
+f 58 70 24 map_list
 73 31 def keep[T](xs: list[T], test: Callable[[T], bool]) -> list[T]:
 78 32 out: list[T] = []
 79 33 for x in xs:
 82 34 if test(x):
 85 35 out.append(x)
 88 36 return out
+f 74 89 31 keep
 92 39 def swap[A, B](p: tuple[A, B]) -> tuple[B, A]:
 97 40 a, b = p
 98 41 return (b, a)
+f 93 99 39 swap
 102 44 def get_or[K, V](d: dict[K, V], k: K, default: V) -> V:
 107 45 if k in d:
 108 46 return d[k]
 110 47 return default
+f 103 111 44 get_or
 114 50 def repeat[T](x: T, n: int) -> list[T]:
 119 51 out: list[T] = []
 120 52 for _ in range(n):
 121 53 out.append(x)
 123 54 return out
+f 115 124 50 repeat
 127 57 def ends[T](xs: list[T]) -> list[T]:
 133 58 return [first(xs), last(xs)]
+f 128 138 57 ends
 141 61 def reversed_copy[T](xs: list[T]) -> list[T]:
 146 62 out: list[T] = []
 147 63 i = len(xs) - 1
@@ -37,6 +46,7 @@ file generics.cppm generics.py
 149 65 out.append(xs[i])
 150 66 i -= 1
 152 67 return out
+f 142 153 61 reversed_copy
 156 73 print(map_list(nums, lambda x: x * 10), map_list(nums, lambda x: str(x) + "!"))
 170 74 print(map_list(["ab", "cde"], lambda s: len(s)))
 177 76 alive = keep(units, lambda u: u.hp > 0)
@@ -44,12 +54,20 @@ file generics.cppm generics.py
 191 85 print(first(map_list(units, lambda u: u.hp)))
 198 87 print(len(sys.argv), first(keep(nums, lambda x: x > 100)) if len(empty) > 0 else last(empty))
 file generics.impl.cpp generics.py
+0 91 main()
 43 73 print(map_list(nums, lambda x: x * 10), map_list(nums, lambda x: str(x) + "!"))
+f 44 49 73 <lambda>
+f 54 59 73 <lambda>
 63 74 print(map_list(["ab", "cde"], lambda s: len(s)))
+f 64 69 74 <lambda>
 73 76 alive = keep(units, lambda u: u.hp > 0)
+f 74 79 76 <lambda>
 83 77 print(len(alive), map_list(alive, lambda u: u.name))
+f 84 89 77 <lambda>
 93 85 print(first(map_list(units, lambda u: u.hp)))
+f 94 99 85 <lambda>
 103 87 print(len(sys.argv), first(keep(nums, lambda x: x > 100)) if len(empty) > 0 else last(empty))
+f 104 109 87 <lambda>
 114 70 def main() -> None:
 119 71 nums = [3, 1, 4, 1, 5]
 121 72 print(first(nums), last(nums), first(["a", "b"]))
@@ -68,3 +86,4 @@ file generics.impl.cpp generics.py
 186 85 print(first(map_list(units, lambda u: u.hp)))
 192 86 empty: list[int] = []
 194 87 print(len(sys.argv), first(keep(nums, lambda x: x > 100)) if len(empty) > 0 else last(empty))
+f 115 209 70 main

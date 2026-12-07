@@ -137,6 +137,8 @@ lookups::lookups() {}
 // L50: with: the body, to its next yield (false when it ends)
 bool lookups::body_1(snakehead::Int& out)
 {
+    [[maybe_unused]] static constexpr snakehead::Function fn_{"lookups", "contextlib_suppress.py",
+                                                              48};
     switch (tstate_1) {
     case 0:
         // L51: yield [10, 20][i]
@@ -145,6 +147,7 @@ bool lookups::body_1(snakehead::Int& out)
         return true;
     case 1:;
         if (snakehead::raised()) {
+            snakehead::tb_here(&fn_, 51);
             tstate_1 = 0;
             return false;
         }
@@ -156,6 +159,8 @@ bool lookups::body_1(snakehead::Int& out)
 // The machine: runs to the next yield (true) or to the end (false).
 bool lookups::__snk_step(snakehead::Int& out)
 {
+    [[maybe_unused]] static constexpr snakehead::Function fn_{"lookups", "contextlib_suppress.py",
+                                                              48};
     const int __snk_resume = state;
     state = snakehead::running_state;
     switch (__snk_resume) {
@@ -184,6 +189,7 @@ bool lookups::__snk_step(snakehead::Int& out)
         return true;
     case 2:;
         if (snakehead::raised()) {
+            snakehead::tb_here(&fn_, 52);
             state = -1;
             return snakehead::raised_out(this);
         }

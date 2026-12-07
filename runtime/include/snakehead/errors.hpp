@@ -94,6 +94,8 @@ void fault_stage(const char* text, std::size_t size);
 // The same with the exception's args made by the caller (a ListObject<Any>, the tuple): the staged
 // text is still the report's message. dict.hpp's fault_key passes (key,).
 [[noreturn]] SNAKEHEAD_COLD void fault_staged_args(FaultKind kind, Object* args);
+// A TypedDict's key it does not have (core.hpp's key_check, del_key): KeyError(key), as CPython's.
+[[noreturn]] SNAKEHEAD_COLD void fault_missing_key(const char* key);
 // The same fault again with its own object (null: one is made), as Job::result() passes on a
 // job's fault: the object keeps its args, and its __context__ is set as a raise sets it.
 [[noreturn]] SNAKEHEAD_COLD void fault_again(FaultKind kind, const char* text, std::size_t size, BaseException* e,
@@ -173,6 +175,10 @@ struct Recovery {
     std::uint32_t outer_level = 0;       // the states kept aside (save_outer) when it was pushed
     RunningLink* running = nullptr;      // the innermost generator running when it was pushed
     RecoveryRole role = RecoveryRole::cleanup;
+    // A try's record: whether the clause that takes e cannot show its traceback (no `as` name,
+    // a body that cannot raise or read the exception: the compiler's snakehead::quiet); then the
+    // jump records no frames (null: it always does)
+    bool (*quiet)(const BaseException* e) = nullptr;
 };
 
 // FaultInfo and Context have no default member initializers: the one Context of each thread
@@ -645,6 +651,19 @@ Except<OneOfAs<C, A, B, Rest...>, std::decay_t<F>> except_as(F&& handler)
     return {std::forward<F>(handler)};
 }
 
+// An except clause that cannot show the exception it takes (the compiler's judgement: no `as`
+// name, and a body that cannot raise, so no __context__ links to it, and reads no exception):
+// a jump to its try records no frames (Recovery::quiet), since nothing will read them.
+template <class C>
+struct Quiet {
+    C clause;
+};
+template <class C>
+Quiet<C> quiet(C clause)
+{
+    return {std::move(clause)};
+}
+
 // else: body()
 template <class F>
 Otherwise<std::decay_t<F>> otherwise(F&& body)
@@ -700,6 +719,46 @@ bool run_except(Except<OneOfAs<C, Ts...>, F>& clause)
 }
 
 template <class C>
+bool run_except(Quiet<C>& q) { return run_except(q.clause); }
+
+// Whether a clause takes e (Recovery::quiet), and whether it is a quiet one.
+template <class C>
+struct ClauseOf {
+    static bool takes(const BaseException*) { return false; }
+    static constexpr bool quiet = false;
+};
+template <class T, class F>
+struct ClauseOf<Except<T, F>> {
+    static bool takes(const BaseException* e) { return is_instance(e, &T::descriptor); }
+    static constexpr bool quiet = false;
+};
+template <class... Ts, class F>
+struct ClauseOf<Except<OneOf<Ts...>, F>> {
+    static bool takes(const BaseException* e) { return (is_instance(e, &Ts::descriptor) || ...); }
+    static constexpr bool quiet = false;
+};
+template <class C, class... Ts, class F>
+struct ClauseOf<Except<OneOfAs<C, Ts...>, F>> {
+    static bool takes(const BaseException* e) { return (is_instance(e, &Ts::descriptor) || ...); }
+    static constexpr bool quiet = false;
+};
+template <class C>
+struct ClauseOf<Quiet<C>> {
+    static bool takes(const BaseException* e) { return ClauseOf<C>::takes(e); }
+    static constexpr bool quiet = true;
+};
+// The first clause that takes e decides: e's frames are not recorded when it is a quiet one.
+template <class... Clauses>
+bool quiet_for(const BaseException* e)
+{
+    int decided = -1;
+    ((decided < 0 && ClauseOf<Clauses>::takes(e) ? (decided = ClauseOf<Clauses>::quiet ? 1 : 0) : 0), ...);
+    return decided == 1;
+}
+template <class... Clauses>
+inline constexpr bool any_quiet = (ClauseOf<Clauses>::quiet || ...);
+
+template <class C>
 void run_otherwise(C&) {}
 template <class F>
 void run_otherwise(Otherwise<F>& clause) { clause.body(); }
@@ -721,11 +780,12 @@ namespace detail {
 // exception, which the clauses then see (step 2 of question 1: the record is the transition's
 // cost, until no operation jumps).
 template <class Body>
-SNAKEHEAD_NOINLINE void catching_faults(Body& body)
+SNAKEHEAD_NOINLINE void catching_faults(Body& body, bool (*quiet)(const BaseException*))
 {
     Recovery r;
     if (setjmp(r.jump) == 0) {
         r.role = RecoveryRole::handler;
+        r.quiet = quiet;
         push_recovery(&r);
         body();
         pop_recovery(&r);
@@ -737,6 +797,8 @@ template <class C>
 inline constexpr bool is_except = false;
 template <class T, class F>
 inline constexpr bool is_except<Except<T, F>> = true;
+template <class C>
+inline constexpr bool is_except<Quiet<C>> = is_except<C>;
 }  // namespace detail
 
 // try: body()  except ...: ...  else: ...  finally: ...
@@ -756,7 +818,7 @@ void try_(Body&& body, Clauses... clauses)
         outer = ctx().fault.pending ? detail::save_outer(false) : 0;
     auto statement = [&] {
         if constexpr ((detail::is_except<Clauses> || ...))
-            detail::catching_faults(body);
+            detail::catching_faults(body, detail::any_quiet<Clauses...> ? &detail::quiet_for<Clauses...> : nullptr);
         else
             body();
         if (raised())
@@ -1084,6 +1146,9 @@ void guarded_loop(std::int64_t count, Body&& body, OnFault&& on_fault)
 // ends it the way an uncaught exception ends a CPython program (exit status 1); a fatal error
 // with status 1 too (the report says it is a fatal error).
 int run_main(void (*body)(), int argc, char** argv);
+// The same, for a program whose main guard (`if __name__ == "__main__": main()`) calls body: an
+// exception body leaves gets the guard's <module> frame at [line] as its outermost (E3).
+int run_main(void (*body)(), int argc, char** argv, const Function* top, std::int32_t line);
 
 // The entry of a host's own program (a driver): sys.argv is set and body runs at script depth
 // 0, so it may collect between the host entries it makes (guarded_call, guarded_loop).

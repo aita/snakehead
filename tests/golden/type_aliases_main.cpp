@@ -3,7 +3,11 @@
 import snakehead;
 import type_aliases;
 
+static constexpr snakehead::Function snk_module_{"<module>", "type_aliases.py", 1};
+
+
+
 int main(int argc, char** argv)
 {
-    return snakehead::run_main(type_aliases::main, argc, argv);
+    return snakehead::run_main(type_aliases::main, argc, argv, &snk_module_, 83);
 }

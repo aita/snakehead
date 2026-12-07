@@ -1,59 +1,78 @@
 snakehead-sourcemap 1
 file claims.cppm claims.py
+0 123 main()
 24 12 class Vec:
 39 23 class Body:
 65 44 class Rock(Body):
 file claims.impl.cpp claims.py
+0 123 main()
 23 16 def __add__(self, other: "Vec") -> "Vec":
 29 17 return Vec(self.x + other.x, self.y + other.y)
+f 24 30 16 __add__
 33 19 def scaled(self, k: float) -> "Vec":
 38 20 return Vec(self.x * k, self.y * k)
+f 34 39 19 scaled
 51 24 def __init__(self, pos: Vec, vel: Vec) -> None:
 56 25 self.pos = pos
 57 26 self.vel = vel
 58 27 self.steps = 0
+f 52 59 24 __init__
 64 31 def step(self, dt: float) -> None:
 70 32 self.pos = self.pos + self.vel.scaled(dt)
 74 33 self.steps += 1
+f 65 75 31 step
 78 36 def speed(self) -> float:
 83 37 return abs(self.vel.x) + abs(self.vel.y)
+f 79 84 36 speed
 87 39 def label(self) -> str:
 92 40 return "body"
+f 88 93 39 label
 110 46 def label(self) -> str:
 115 47 return "rock"
+f 111 116 46 label
 134 52 def clamp(v: float, lo: float, hi: float) -> float:
 139 53 if v < lo:
 140 54 return lo
 142 55 if v > hi:
 143 56 return hi
 145 57 return v
+f 135 146 52 clamp
 150 61 def total(xs: list[int], n: int) -> int:
 155 62 s = 0
 156 63 for i in range(n):
 157 64 s += xs[i]
 159 65 return s
+f 151 160 61 total
 165 70 def fib(n: int) -> int:
 170 71 if n < 2:
 171 72 return n
 174 73 return fib(n - 1) + fib(n - 2)
+f 166 179 70 fib
 183 77 def count_in(d: dict[str, int], keys: list[str]) -> int:
 189 78 found = 0
 190 79 for k in keys:
 191 80 if k in d:
 192 81 found += d[k]
 195 82 return found
+f 185 196 77 count_in
 200 87 def count_safe(d: dict[str, int], keys: list[str]) -> int:
 206 88 found = 0
 207 89 for k in keys:
 208 90 try:
 210 91 found += d[k]
+l 209 211
+l 212 213
 214 90 try:
 216 94 return found
+f 202 217 87 count_safe
 221 98 def at(xs: list[int], i: int) -> int:
 227 99 try:
 231 100 return total(xs, i)
+l 228 234
 236 102 return -1
+l 235 237
 238 99 try:
+f 222 240 98 at
 243 105 def main() -> None:
 250 106 b = Body(Vec(0.0, 0.0), Vec(1.5, -0.5))
 252 107 for _ in range(4):
@@ -69,3 +88,4 @@ file claims.impl.cpp claims.py
 297 117 xs = [1, 2, 3]
 299 118 print(total(xs, 3))
 303 119 print(total(xs, 4))
+f 244 306 105 main

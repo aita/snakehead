@@ -1,13 +1,17 @@
 snakehead-sourcemap 1
 file bytes_basics.cppm bytes_basics.py
+0 85 main()
 file bytes_basics.impl.cpp bytes_basics.py
+0 85 main()
 21 4 def show(label: str, b: bytes) -> None:
 26 5 print(label, b, len(b))
+f 22 27 4 show
 30 8 def total(b: bytes) -> int:
 35 9 s = 0
 36 10 for x in b:
 37 11 s += x
 39 12 return s
+f 31 40 8 total
 43 15 def main() -> None:
 48 16 a = b"hello"
 49 17 show("a", a)
@@ -74,3 +78,4 @@ file bytes_basics.impl.cpp bytes_basics.py
 214 79 s += b"y"
 215 80 s *= 3
 216 81 print(s)
+f 44 217 15 main

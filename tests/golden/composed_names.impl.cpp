@@ -34,6 +34,7 @@ Foo_gen::Foo_gen(Foo* self) : self(self) {}
 // The machine: runs to the next yield (true) or to the end (false).
 bool Foo_gen::__snk_step(snakehead::Int& out)
 {
+    [[maybe_unused]] static constexpr snakehead::Function fn_{"Foo_gen", "composed_names.py", 17};
     const int __snk_resume = state;
     state = snakehead::running_state;
     switch (__snk_resume) {
@@ -46,6 +47,7 @@ bool Foo_gen::__snk_step(snakehead::Int& out)
         return true;
     case 1:;
         if (snakehead::raised()) {
+            snakehead::tb_here(&fn_, 18);
             state = -1;
             return snakehead::raised_out(this);
         }
@@ -55,6 +57,7 @@ bool Foo_gen::__snk_step(snakehead::Int& out)
         return true;
     case 2:;
         if (snakehead::raised()) {
+            snakehead::tb_here(&fn_, 19);
             state = -1;
             return snakehead::raised_out(this);
         }

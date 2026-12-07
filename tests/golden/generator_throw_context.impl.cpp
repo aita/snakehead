@@ -22,10 +22,13 @@ in_except::in_except() {}
 // L8: try (except): the body, to its next yield (false when it ends)
 bool in_except::body_1(snakehead::Int& out)
 {
+    [[maybe_unused]] static constexpr snakehead::Function fn_{"in_except",
+                                                              "generator_throw_context.py", 7};
     switch (tstate_1) {
     case 0:
         // L9: raise KeyError("k")
         snakehead::raise(snakehead::exception_with<snakehead::KeyError>(snakehead::box(snakehead::str("k"))));
+        snakehead::tb_here(&fn_, 9);
         tstate_1 = 0;
         return false;
     }
@@ -36,6 +39,8 @@ bool in_except::body_1(snakehead::Int& out)
 // The machine: runs to the next yield (true) or to the end (false).
 bool in_except::__snk_step(snakehead::Int& out)
 {
+    [[maybe_unused]] static constexpr snakehead::Function fn_{"in_except",
+                                                              "generator_throw_context.py", 7};
     const int __snk_resume = state;
     state = snakehead::running_state;
     switch (__snk_resume) {
@@ -57,6 +62,7 @@ bool in_except::__snk_step(snakehead::Int& out)
             return true;
         case 2:;
             if (snakehead::raised()) {
+                snakehead::tb_here(&fn_, 11);
                 state = -1;
                 return snakehead::raised_out(this);
             }
@@ -120,10 +126,13 @@ in_finally::in_finally() {}
 // L15: try (finally): the body, to its next yield (false when it ends)
 bool in_finally::body_1(snakehead::Int& out)
 {
+    [[maybe_unused]] static constexpr snakehead::Function fn_{"in_finally",
+                                                              "generator_throw_context.py", 14};
     switch (tstate_1) {
     case 0:
         // L16: raise KeyError("f")
         snakehead::raise(snakehead::exception_with<snakehead::KeyError>(snakehead::box(snakehead::str("f"))));
+        snakehead::tb_here(&fn_, 16);
         tstate_1 = 0;
         return false;
     }
@@ -134,6 +143,8 @@ bool in_finally::body_1(snakehead::Int& out)
 // L15: finally: (when an error that stays a fault unwinds the try, without suspending at its yields)
 void in_finally::finally_1()
 {
+    [[maybe_unused]] static constexpr snakehead::Function fn_{"in_finally",
+                                                              "generator_throw_context.py", 14};
     // L18: yield 2
     // (a fault is unwinding: not suspended here)
 }
@@ -141,6 +152,8 @@ void in_finally::finally_1()
 // The machine: runs to the next yield (true) or to the end (false).
 bool in_finally::__snk_step(snakehead::Int& out)
 {
+    [[maybe_unused]] static constexpr snakehead::Function fn_{"in_finally",
+                                                              "generator_throw_context.py", 14};
     const int __snk_resume = state;
     state = snakehead::running_state;
     switch (__snk_resume) {
@@ -163,6 +176,7 @@ bool in_finally::__snk_step(snakehead::Int& out)
         return true;
     case 2:;
         if (snakehead::raised()) {
+            snakehead::tb_here(&fn_, 18);
             state = -1;
             return snakehead::raised_out(this);
         }
@@ -230,6 +244,8 @@ inner::inner() {}
 // The machine: runs to the next yield (true) or to the end (false).
 bool inner::__snk_step(snakehead::Int& out)
 {
+    [[maybe_unused]] static constexpr snakehead::Function fn_{"inner", "generator_throw_context.py",
+                                                              21};
     const int __snk_resume = state;
     state = snakehead::running_state;
     switch (__snk_resume) {
@@ -242,6 +258,7 @@ bool inner::__snk_step(snakehead::Int& out)
         return true;
     case 1:;
         if (snakehead::raised()) {
+            snakehead::tb_here(&fn_, 22);
             state = -1;
             return snakehead::raised_out(this);
         }
@@ -289,10 +306,13 @@ outer::outer() {}
 // L26: try (except): the body, to its next yield (false when it ends)
 bool outer::body_1(snakehead::Int& out)
 {
+    [[maybe_unused]] static constexpr snakehead::Function fn_{"outer", "generator_throw_context.py",
+                                                              25};
     switch (tstate_1) {
     case 0:
         // L27: raise KeyError("o")
         snakehead::raise(snakehead::exception_with<snakehead::KeyError>(snakehead::box(snakehead::str("o"))));
+        snakehead::tb_here(&fn_, 27);
         tstate_1 = 0;
         return false;
     }
@@ -303,6 +323,8 @@ bool outer::body_1(snakehead::Int& out)
 // The machine: runs to the next yield (true) or to the end (false).
 bool outer::__snk_step(snakehead::Int& out)
 {
+    [[maybe_unused]] static constexpr snakehead::Function fn_{"outer", "generator_throw_context.py",
+                                                              25};
     const int __snk_resume = state;
     state = snakehead::running_state;
     switch (__snk_resume) {
@@ -326,6 +348,7 @@ bool outer::__snk_step(snakehead::Int& out)
                 return true;
             }
             if (snakehead::raised()) {
+                snakehead::tb_here(&fn_, 29);
                 state = -1;
                 return snakehead::raised_out(this);
             }
@@ -390,6 +413,8 @@ plain::plain() {}
 // The machine: runs to the next yield (true) or to the end (false).
 bool plain::__snk_step(snakehead::Int& out)
 {
+    [[maybe_unused]] static constexpr snakehead::Function fn_{"plain", "generator_throw_context.py",
+                                                              32};
     const int __snk_resume = state;
     state = snakehead::running_state;
     switch (__snk_resume) {
@@ -402,6 +427,7 @@ bool plain::__snk_step(snakehead::Int& out)
         return true;
     case 1:;
         if (snakehead::raised()) {
+            snakehead::tb_here(&fn_, 33);
             state = -1;
             return snakehead::raised_out(this);
         }

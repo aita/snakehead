@@ -3,7 +3,11 @@
 import snakehead;
 import super_calls;
 
+static constexpr snakehead::Function snk_module_{"<module>", "super_calls.py", 1};
+
+
+
 int main(int argc, char** argv)
 {
-    return snakehead::run_main(super_calls::main, argc, argv);
+    return snakehead::run_main(super_calls::main, argc, argv, &snk_module_, 82);
 }

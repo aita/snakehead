@@ -3,7 +3,11 @@
 import snakehead;
 import kinds;
 
+static constexpr snakehead::Function snk_module_{"<module>", "kinds.py", 1};
+
+
+
 int main(int argc, char** argv)
 {
-    return snakehead::run_main(kinds::main, argc, argv);
+    return snakehead::run_main(kinds::main, argc, argv, &snk_module_, 85);
 }

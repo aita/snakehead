@@ -40,6 +40,7 @@ module;
 #include <dlfcn.h>
 #include <execinfo.h>
 #include <unistd.h>
+#include <unwind.h>
 #elif !defined(_WIN32)
 #include <dlfcn.h>   // snakehead.ffi's loader (ffi.cpp) on other systems
 #endif

@@ -169,14 +169,31 @@ namespace {
 // True while a fault makes its exception object: a fault in there makes none.
 thread_local bool making_fault_object = false;
 
+// The kind's name, as the report's first line gives it (SPEC.md 4.4).
+const char* fatal_kind_name(Fatal kind)
+{
+    switch (kind) {
+    case Fatal::memory: return "memory exhaustion";
+    case Fatal::native_stack: return "native stack exhaustion";
+    case Fatal::host_contract: return "a host broke its contract";
+    case Fatal::value: return "a value the subset cannot represent";
+    case Fatal::none: break;
+    }
+    return "stopped";
+}
+
 void report_fatal(Fatal kind, const char* text, const char* more)
 {
     ctx().stopped = kind;
     snakehead::gc::set_constructing(nullptr);
     std::fflush(stdout);
-    std::fprintf(stderr, "fatal: %s\n", text);
+    // the kind, the text, then the program's frames where the debug information names them
+    // (SPEC.md 4.8), or the report of the fault that led to it
+    std::fprintf(stderr, "Fatal error: %s\n%s\n", fatal_kind_name(kind), text);
     if (more != nullptr)
         std::fputs(more, stderr);
+    else
+        std::fputs(fatal_frames().c_str(), stderr);
     std::fflush(stderr);
 }
 
@@ -889,6 +906,11 @@ namespace {
                    "must be marked @reenters (and push its own host entry), and host code must not fault",
                    report.c_str());
     }
+    // the frames the jump leaves, for the traceback (E3), recorded while the record is
+    // still the innermost; not where the clause that takes the exception cannot show it (an
+    // uncatchable fault, an int's overflow, is taken by no clause)
+    if (r->quiet == nullptr || c.fault_object == nullptr || uncatchable_fault || !r->quiet(c.fault_object))
+        native_leg(c.fault_object, r);
     finish_running(c, r);
     c.recovery = r->outer;
     c.depth = r->depth;
@@ -1098,6 +1120,17 @@ void fault_staged(FaultKind kind)
 void fault_staged_args(FaultKind kind, Object* args)
 {
     fault_at(kind, staged_text.c_str(), SNAKEHEAD_RETURN_ADDRESS(), true, args);
+}
+
+void fault_missing_key(const char* key)
+{
+    Object* args;
+    {   // the key and its repr, destroyed before the fault's longjmp (5.2 I1)
+        const str k{std::string_view(key)};
+        staged_text = repr_text(k);
+        args = key_args(k);
+    }
+    fault_at(FaultKind::KeyError, staged_text.c_str(), SNAKEHEAD_RETURN_ADDRESS(), true, args);
 }
 
 void fault_again(FaultKind kind, const char* text, std::size_t size, BaseException* e, bool uncatchable)

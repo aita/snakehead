@@ -1,10 +1,13 @@
 snakehead-sourcemap 1
 file jobs_ordered.cppm jobs_ordered.py
+0 49 main()
 23 9 class Odd(Exception):
 file jobs_ordered.impl.cpp jobs_ordered.py
+0 49 main()
 23 10 def __init__(self, n: int) -> None:
 28 11 super().__init__()
 29 12 self.n = n
+f 24 30 10 __init__
 47 15 def count(name: str, n: int) -> list[int]:
 52 16 print(name, "starts", end="; ")
 53 17 out: list[int] = []
@@ -12,11 +15,13 @@ file jobs_ordered.impl.cpp jobs_ordered.py
 55 19 print(i, end=" " if i < n - 1 else "\n")
 56 20 out.append(i * i)
 58 21 return out
+f 48 59 15 count
 62 24 def check(n: int) -> int:
 67 25 print("check", n)
 68 26 if n % 2 == 1:
 70 27 raise Odd(n)
 74 28 return n // 2
+f 63 75 24 check
 78 31 def main() -> None:
 83 32 print("main", end=": ")
 84 33 a = jobs.submit(count, "a", 3)
@@ -27,9 +32,12 @@ file jobs_ordered.impl.cpp jobs_ordered.py
 107 38 for c in reversed(cs):
 109 39 try:
 113 40 print("half", c.result())
+l 110 116
 118 42 print("odd", err.n)
+l 117 119
 120 39 try:
 122 38 for c in reversed(cs):
 123 43 for b in bs:
 125 44 print(sum(b.result()))
 130 45 print(a.result())
+f 79 133 31 main

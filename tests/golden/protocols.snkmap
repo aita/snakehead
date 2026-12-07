@@ -1,53 +1,73 @@
 snakehead-sourcemap 1
 file protocols.cppm protocols.py
-122 23 class Square:
-142 36 class Circle:
-161 47 class Ring(Square):
-172 52 class TooBig(Exception):
-180 56 class Fragile:
-198 67 class Scene:
-214 76 def describe(s: Shape) -> str:
-220 77 return s.name + " " + str(s.area())
-228 80 def label(n: Named) -> str:
-233 81 return "<" + n.name + ">"
-237 84 def grow(s: Shape) -> Shape:
-242 85 s.scale(2.0)
-244 86 s.name = s.name.upper()
-245 87 return s
-252 97 def safe_area(s: Shape) -> float:
-258 98 try:
-262 99 return s.area()
-267 101 return -1.0
-269 98 try:
+0 122 main()
+126 23 class Square:
+146 36 class Circle:
+165 47 class Ring(Square):
+176 52 class TooBig(Exception):
+184 56 class Fragile:
+202 67 class Scene:
+218 76 def describe(s: Shape) -> str:
+224 77 return s.name + " " + str(s.area())
+f 219 229 76 describe
+232 80 def label(n: Named) -> str:
+237 81 return "<" + n.name + ">"
+f 233 238 80 label
+241 84 def grow(s: Shape) -> Shape:
+246 85 s.scale(2.0)
+248 86 s.name = s.name.upper()
+249 87 return s
+f 242 250 84 grow
+256 97 def safe_area(s: Shape) -> float:
+262 98 try:
+266 99 return s.area()
+l 263 269
+271 101 return -1.0
+l 270 272
+273 98 try:
+f 257 275 97 safe_area
 file protocols.impl.cpp protocols.py
+0 122 main()
 30 24 def __init__(self, side: float) -> None:
 35 25 self.name = "square"
 36 26 self.side = side
+f 31 37 24 __init__
 40 28 def area(self) -> float:
 45 29 return self.side * self.side
+f 41 46 28 area
 49 31 def scale(self, k: float) -> None:
 54 32 self.side *= k
+f 50 55 31 scale
 78 40 def area(self) -> float:
 83 41 return 3.0 * self.r * self.r
+f 79 84 40 area
 87 43 def scale(self, k: float) -> None:
 92 44 self.r *= k
+f 88 93 43 scale
 109 48 def area(self) -> float:
 114 49 return 1.0
+f 110 115 48 area
 143 57 def __init__(self) -> None:
 148 58 self.name = "fragile"
+f 144 149 57 __init__
 152 60 def area(self) -> float:
 158 61 raise TooBig()
+f 153 159 60 area
 162 63 def scale(self, k: float) -> None:
+f 163 167 63 scale
 182 68 def __init__(self, main: Shape) -> None:
 187 69 self.main = main
 188 70 self.all: list[Shape] = [main]
+f 183 189 68 __init__
 192 72 def add(self, s: Shape) -> None:
 197 73 self.all.append(s)
+f 193 198 72 add
 214 90 def total(shapes: list[Shape]) -> float:
 219 91 t = 0.0
 220 92 for s in shapes:
 222 93 t += s.area()
 226 94 return t
+f 215 227 90 total
 230 104 def main() -> None:
 237 105 sq = Square(2.0)
 239 106 c = Circle("circle", 1.0)
@@ -63,3 +83,4 @@ file protocols.impl.cpp protocols.py
 282 116 print(safe_area(Fragile()), safe_area(sq))
 290 117 shapes: list[Shape] = [Square(1.0), Fragile()]
 297 118 print(safe_area(shapes[1]), len(shapes))
+f 231 300 104 main

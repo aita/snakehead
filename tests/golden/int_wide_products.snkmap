@@ -1,8 +1,11 @@
 snakehead-sourcemap 1
 file int_wide_products.cppm int_wide_products.py
+0 26 main()
 file int_wide_products.impl.cpp int_wide_products.py
+0 26 main()
 23 12 def mix(seed: int) -> int:
 28 13 return (seed * 2654435761) % 4294967296
+f 24 29 12 mix
 32 16 def main() -> None:
 37 17 x = 3
 38 18 print(x * 2654435761, 2654435761 * x, x * -2654435761)
@@ -10,3 +13,4 @@ file int_wide_products.impl.cpp int_wide_products.py
 43 20 print(mix(1), mix(12345))
 48 21 for i in range(3000000000, 3000000002):
 49 22 print(i * x, x * i, 3 * i, i * 3)
+f 33 52 16 main

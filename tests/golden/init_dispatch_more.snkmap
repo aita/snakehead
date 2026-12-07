@@ -1,5 +1,6 @@
 snakehead-sourcemap 1
 file init_dispatch_more.cppm init_dispatch_more.py
+0 101 main()
 25 13 f: Callable[[int], int] = lambda k: self.step() * k
 32 9 class Lam:
 48 20 class BigLam(Lam):
@@ -10,28 +11,36 @@ file init_dispatch_more.cppm init_dispatch_more.py
 115 45 self.item = item
 116 46 self.text = ""
 118 47 self.text = self.show()
+f 111 121 44 __init__
 124 49 def show(self) -> str:
 129 50 return "box"
+f 125 130 49 show
 148 53 class Labelled:
 163 62 class GBox[T](Labelled):
 179 63 def __init__(self, item: T) -> None:
 184 64 self.items = [item, item]
 185 65 super().__init__()
+f 180 187 63 __init__
 190 67 def show(self) -> str:
 195 68 return "gbox of " + str(len(self.items))
+f 191 196 67 show
 217 71 class Root:
 232 80 class Mid(Root):
 243 85 class Tip(Mid):
 file init_dispatch_more.impl.cpp init_dispatch_more.py
+0 101 main()
 28 10 def __init__(self, n: int) -> None:
 33 11 self.n = n
 34 12 self.out = 0
 35 13 f: Callable[[int], int] = lambda k: self.step() * k
 37 14 self.out = f(n)
+f 29 40 10 __init__
 43 16 def step(self) -> int:
 48 17 return 1
+f 44 49 16 step
 65 21 def step(self) -> int:
 70 22 return 100
+f 66 71 21 step
 g 87
 g 93
 99 26 def __init__(self) -> None:
@@ -41,26 +50,36 @@ g 93
 107 30 self.r = repr(self)
 109 31 self.f = f"{self!r}|{self}"
 114 32 self.s = str(self)
+f 100 117 26 __init__
 120 34 def __repr__(self) -> str:
 126 35 return "Shown()"
+f 121 127 34 __repr__
 144 39 def __repr__(self) -> str:
 150 40 return "Shown2()"
+f 145 151 39 __repr__
 167 54 def __init__(self) -> None:
 172 55 self.label = ""
 174 56 self.label = self.show()
+f 168 177 54 __init__
 180 58 def show(self) -> str:
 185 59 return "labelled"
+f 181 186 58 show
 202 72 def __init__(self) -> None:
 207 73 self.tag = ""
 209 74 self.tag = self.kind()
+f 203 212 72 __init__
 215 76 def kind(self) -> str:
 220 77 return "root"
+f 216 221 76 kind
 236 81 def kind(self) -> str:
 241 82 return "mid"
+f 237 242 81 kind
 258 86 def __init__(self, k: str) -> None:
 263 87 self.k = k
 264 88 super().__init__()
+f 259 266 86 __init__
 283 13 f: Callable[[int], int] = lambda k: self.step() * k
+f 284 292 13 <lambda>
 295 91 def main() -> None:
 315 92 print(BigLam(2).out, Lam(2).out)
 323 93 print(Shown().r, Shown().f, Shown().s)
@@ -68,3 +87,4 @@ g 93
 343 95 print(Box("s").text, Box[int](3).text, GBox(4).label, GBox[str]("x").label, Labelled().label)
 359 96 t = Tip("t")
 362 97 print(t.tag, t.k, Mid().tag, Root().tag)
+f 296 371 91 main

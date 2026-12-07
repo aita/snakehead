@@ -3,7 +3,11 @@
 import snakehead;
 import dataclass_phases;
 
+static constexpr snakehead::Function snk_module_{"<module>", "dataclass_phases.py", 1};
+
+
+
 int main(int argc, char** argv)
 {
-    return snakehead::run_main(dataclass_phases::main, argc, argv);
+    return snakehead::run_main(dataclass_phases::main, argc, argv, &snk_module_, 87);
 }

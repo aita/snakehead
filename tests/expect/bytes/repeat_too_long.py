@@ -1,4 +1,4 @@
-# expect: fatal: out of memory
+# expect: out of memory
 """ba *= n larger than the heap can ever hold, below SPEC.md 4.3's MemoryError size: the fatal
 error at once, before any allocation is tried."""
 

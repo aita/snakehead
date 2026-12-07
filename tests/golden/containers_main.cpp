@@ -3,7 +3,11 @@
 import snakehead;
 import containers;
 
+static constexpr snakehead::Function snk_module_{"<module>", "containers.py", 1};
+
+
+
 int main(int argc, char** argv)
 {
-    return snakehead::run_main(containers::main, argc, argv);
+    return snakehead::run_main(containers::main, argc, argv, &snk_module_, 50);
 }

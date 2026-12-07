@@ -3,7 +3,11 @@
 import snakehead;
 import bytes_codec_names;
 
+static constexpr snakehead::Function snk_module_{"<module>", "bytes_codec_names.py", 1};
+
+
+
 int main(int argc, char** argv)
 {
-    return snakehead::run_main(bytes_codec_names::main, argc, argv);
+    return snakehead::run_main(bytes_codec_names::main, argc, argv, &snk_module_, 56);
 }

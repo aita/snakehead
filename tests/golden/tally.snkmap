@@ -1,8 +1,11 @@
 snakehead-sourcemap 1
 file tally.cppm tally.py
+0 23 main()
 file tally.impl.cpp tally.py
+0 23 main()
 21 7 def _square(i: int) -> int:
 26 8 return i * i
+f 22 27 7 _square
 34 11 def main() -> None:
 39 12 for i in range(10):
 41 13 add(_square(i))
@@ -12,3 +15,4 @@ file tally.impl.cpp tally.py
 61 17 print(half, scale(f32(0.1)), half * 2.0)
 66 18 print(share(5))
 70 19 print(share(0))   # the host reports a ZeroDivisionError, raised at this line
+f 35 73 11 main

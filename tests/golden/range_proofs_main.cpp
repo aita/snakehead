@@ -3,7 +3,11 @@
 import snakehead;
 import range_proofs;
 
+static constexpr snakehead::Function snk_module_{"<module>", "range_proofs.py", 1};
+
+
+
 int main(int argc, char** argv)
 {
-    return snakehead::run_main(range_proofs::main, argc, argv);
+    return snakehead::run_main(range_proofs::main, argc, argv, &snk_module_, 164);
 }

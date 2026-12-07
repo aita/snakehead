@@ -1,11 +1,13 @@
 snakehead-sourcemap 1
 file class_features.cppm class_features.py
+0 95 main()
 24 9 class Item:
 51 21 class Bag:
 69 27 class Key:
 91 42 class Point:
 113 56 class Money:
 file class_features.impl.cpp class_features.py
+0 95 main()
 g 32
 g 39
 g 45
@@ -13,26 +15,34 @@ g 45
 57 15 self.name = self.name.strip().lower()
 58 16 if self.qty < 1:
 59 17 self.qty = 1
+f 53 61 14 __post_init__
 g 87
 108 28 def __init__(self, a: int, b: str) -> None:
 113 29 self.a = a
 114 30 self.b = b
+f 109 115 28 __init__
 118 32 def __eq__(self, other: object) -> bool:
 124 33 if not isinstance(other, Key):
 125 34 return NotImplemented
 127 35 return self.a == other.a and self.b == other.b
+f 119 128 32 __eq__
 131 37 def __hash__(self) -> int:
 137 38 return self.a * 31 + len(self.b)
+f 132 138 37 __hash__
 161 46 def __eq__(self, other: object) -> bool:
 167 47 if not isinstance(other, Point):
 168 48 return NotImplemented
 170 49 return self.x + self.y == other.x + other.y   # equal by the sum
+f 162 171 46 __eq__
 174 51 def __hash__(self) -> int:
 180 52 return self.x + self.y
+f 175 181 51 __hash__
 197 59 def __str__(self) -> str:
 203 60 return "$" + str(self.cents // 100) + "." + str(self.cents % 100).zfill(2)
+f 198 205 59 __str__
 208 62 def __repr__(self) -> str:
 214 63 return "Money(" + str(self.cents) + ")"
+f 209 215 62 __repr__
 226 66 def main() -> None:
 244 67 a = Item("  Apple ", ["red"], 0)
 247 68 print(a, a.name, a.qty)
@@ -59,3 +69,4 @@ g 87
 332 89 m = Money(1234)
 334 90 print(m, repr(m), str(m), f"{m}", [m, Money(5)])
 344 91 items.remove(Item("pear", []))
+f 227 349 66 main

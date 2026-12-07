@@ -3,7 +3,11 @@
 import snakehead;
 import generic_union_none_param;
 
+static constexpr snakehead::Function snk_module_{"<module>", "generic_union_none_param.py", 1};
+
+
+
 int main(int argc, char** argv)
 {
-    return snakehead::run_main(generic_union_none_param::main, argc, argv);
+    return snakehead::run_main(generic_union_none_param::main, argc, argv, &snk_module_, 87);
 }

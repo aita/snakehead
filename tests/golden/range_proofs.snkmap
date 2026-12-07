@@ -1,6 +1,8 @@
 snakehead-sourcemap 1
 file range_proofs.cppm range_proofs.py
+0 164 main()
 file range_proofs.impl.cpp range_proofs.py
+0 164 main()
 33 18 def pairs(xs: list[float]) -> float:
 38 20 total = 0.0
 39 21 n = len(xs)
@@ -9,21 +11,25 @@ file range_proofs.impl.cpp range_proofs.py
 42 24 for j in range(i + 1, n):
 43 25 total += a * xs[j]
 46 26 return total
+f 34 47 18 pairs
 50 29 def steps(xs: list[int]) -> int:
 55 31 total = 0
 56 32 for i in range(len(xs) - 1):
 57 33 total = total * 10 + (xs[i + 1] - xs[i])
 59 34 return total
+f 51 60 29 steps
 63 37 def from_one(xs: list[int]) -> int:
 68 38 total = 0
 69 39 for i in range(1, len(xs)):
 70 40 total += xs[i - 1] * xs[i]
 72 41 return total
+f 64 73 37 from_one
 76 44 def backwards(xs: list[int]) -> int:
 81 45 total = 0
 82 46 for i in range(len(xs) - 1, -1, -1):
 83 47 total = total * 10 + xs[i]
 85 48 return total
+f 77 86 44 backwards
 89 51 def reversed_ranges(xs: list[int]) -> int:
 94 52 total = 0
 95 53 n = len(xs)
@@ -34,6 +40,7 @@ file range_proofs.impl.cpp range_proofs.py
 118 58 for m in reversed(range(len(xs) - 1)):
 124 59 total = total * 10 + xs[m + 1]
 126 60 return total
+f 90 127 51 reversed_ranges
 130 63 def doubled_then_summed(xs: list[int]) -> int:
 135 65 n = len(xs)
 136 66 ys = [x * 2 for x in xs]
@@ -41,6 +48,7 @@ file range_proofs.impl.cpp range_proofs.py
 142 68 for i in range(n):
 143 69 total += xs[i] + ys[0]
 145 70 return total
+f 131 146 63 doubled_then_summed
 149 73 def prefix_pairs(xs: list[int]) -> int:
 154 74 count = 0
 155 75 for i in range(len(xs)):
@@ -48,10 +56,12 @@ file range_proofs.impl.cpp range_proofs.py
 157 77 if xs[j] < xs[i]:
 158 78 count += 1
 162 79 return count
+f 150 163 73 prefix_pairs
 166 82 def smooth(xs: list[int]) -> None:
 171 84 for i in range(len(xs) - 1):
 172 85 xs[i] = xs[i] * 2
 173 86 xs[i + 1] += 1
+f 167 175 82 smooth
 178 89 def rounds(xs: list[int]) -> int:
 183 91 total = 0
 184 92 k = 0
@@ -61,16 +71,19 @@ file range_proofs.impl.cpp range_proofs.py
 188 96 total += xs[i]
 190 97 k += 1
 192 98 return total
+f 179 193 89 rounds
 196 105 def negative_start(xs: list[int]) -> int:
 201 107 total = 0
 202 108 for i in range(-1, len(xs)):
 203 109 total = total * 10 + xs[i]
 205 110 return total
+f 197 206 105 negative_start
 209 113 def other_list(xs: list[int], ys: list[int]) -> int:
 214 114 total = 0
 215 115 for i in range(len(xs)):
 216 116 total += ys[i]
 218 117 return total
+f 210 219 113 other_list
 222 120 def append_in_loop(xs: list[int]) -> int:
 227 121 total = 0
 228 122 n = len(xs)
@@ -78,6 +91,7 @@ file range_proofs.impl.cpp range_proofs.py
 230 124 xs.append(i)
 231 125 total += xs[i]
 233 126 return total
+f 223 234 120 append_in_loop
 237 129 def alias_reassigned(xs: list[int], shrink: bool) -> int:
 242 130 n = len(xs)
 243 131 if shrink:
@@ -86,13 +100,16 @@ file range_proofs.impl.cpp range_proofs.py
 247 134 for i in range(n):
 248 135 total += xs[i]
 250 136 return total
+f 238 251 129 alias_reassigned
 254 139 def wide_step(xs: list[int]) -> int:
 259 140 total = 0
 260 141 for i in range(0, len(xs), 2):
 261 142 total += xs[i]
 263 143 return total
+f 255 264 139 wide_step
 267 146 def first(xs: list[int]) -> int:
 272 147 return xs[0] + xs[len(xs) - 1]
+f 268 273 146 first
 276 150 def main() -> None:
 282 151 print(pairs([1.0, 2.0, 3.0, 4.0]), pairs([]), pairs([5.0]))
 290 152 print(steps([1, 4, 9, 16]), steps([]), steps([7]))
@@ -104,3 +121,4 @@ file range_proofs.impl.cpp range_proofs.py
 331 158 print(negative_start([1, 2, 3]), other_list([1, 2], [5, 6, 7]), append_in_loop([1, 2]))
 343 159 print(alias_reassigned([1, 2, 3], False), alias_reassigned([1, 2, 3], True), wide_step([1, 2, 3, 4, 5]))
 354 160 print(first([4, 5, 6]), doubled_then_summed([1, 2, 3]))
+f 277 361 150 main

@@ -1,25 +1,32 @@
 snakehead-sourcemap 1
 file assign_targets.cppm assign_targets.py
+0 76 main()
 22 6 class Body:
 file assign_targets.impl.cpp assign_targets.py
+0 76 main()
 22 7 def __init__(self, x: float, y: float) -> None:
 27 8 self.x, self.y = x, y
 30 9 self.vx = self.vy = 0.0
 32 10 self.hits = 0
+f 23 33 7 __init__
 36 12 def push(self, d: tuple[float, float]) -> None:
 41 13 self.vx, self.vy = d
 44 14 self.x, self.y = self.x + self.vx, self.y + self.vy
+f 37 47 12 push
 66 17 def pairs() -> list[tuple[int, tuple[str, float]]]:
 71 18 return [(1, ("a", 0.5)), (2, ("b", 1.5))]
+f 67 77 17 pairs
 80 21 def noted(calls: list[str], s: str, v: int) -> int:
 85 22 calls.append(s)
 86 23 return v
+f 81 87 21 noted
 90 26 def scoped() -> None:
 95 28 n = 100
 96 29 out = [n * f for n, (s, f) in pairs()]
 106 30 print("outer", out, n)
 107 31 label = "outer"
 109 32 print([s for label, (s, _) in pairs()], label)
+f 91 119 26 scoped
 122 35 def main() -> None:
 128 36 b = Body(1.0, 2.0)
 130 37 b.push((0.5, -0.5))
@@ -55,3 +62,4 @@ file assign_targets.impl.cpp assign_targets.py
 232 70 t1 = t2 = (1, 2)
 236 71 print(t1, t2)
 237 72 scoped()
+f 123 239 35 main

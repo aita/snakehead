@@ -1,8 +1,11 @@
 snakehead-sourcemap 1
 file numbers.cppm numbers.py
+0 25 main()
 file numbers.impl.cpp numbers.py
+0 25 main()
 22 9 def ratio(a: int, b: int) -> float:
 27 10 return a / b
+f 23 28 9 ratio
 31 13 def main() -> None:
 36 14 big = 9007199254740993
 38 15 print(ratio(big, 3), ratio(18014398509481983, 9007199254740991), ratio(1, 3))
@@ -12,3 +15,4 @@ file numbers.impl.cpp numbers.py
 49 19 zero = 0.0
 50 20 print("before")
 51 21 print(x / zero)
+f 32 52 13 main

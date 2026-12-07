@@ -52,6 +52,8 @@ scoped::scoped() {}
 // L22: with: the body, to its next yield (false when it ends)
 bool scoped::body_1(snakehead::Int& out)
 {
+    [[maybe_unused]] static constexpr snakehead::Function fn_{"scoped", "generator_dropped_exit.py",
+                                                              21};
     switch (tstate_1) {
     case 0:
         // L23: yield 1
@@ -60,6 +62,7 @@ bool scoped::body_1(snakehead::Int& out)
         return true;
     case 1:;
         if (snakehead::raised()) {
+            snakehead::tb_here(&fn_, 23);
             tstate_1 = 0;
             return false;
         }
@@ -71,6 +74,8 @@ bool scoped::body_1(snakehead::Int& out)
 // The machine: runs to the next yield (true) or to the end (false).
 bool scoped::__snk_step(snakehead::Int& out)
 {
+    [[maybe_unused]] static constexpr snakehead::Function fn_{"scoped", "generator_dropped_exit.py",
+                                                              21};
     const int __snk_resume = state;
     state = snakehead::running_state;
     switch (__snk_resume) {
@@ -81,6 +86,7 @@ bool scoped::__snk_step(snakehead::Int& out)
         with_1 = snakehead::make<Scope>();
         with_1->enter_();
         if (snakehead::raised()) {
+            snakehead::tb_here(&fn_, 22);
             state = -1;
             return snakehead::raised_out(this);
         }
@@ -149,6 +155,8 @@ catching::catching() {}
 // L27: try (except): the body, to its next yield (false when it ends)
 bool catching::body_1(snakehead::Int& out)
 {
+    [[maybe_unused]] static constexpr snakehead::Function fn_{"catching",
+                                                              "generator_dropped_exit.py", 26};
     switch (tstate_1) {
     case 0:
         // L28: yield 1
@@ -157,6 +165,7 @@ bool catching::body_1(snakehead::Int& out)
         return true;
     case 1:;
         if (snakehead::raised()) {
+            snakehead::tb_here(&fn_, 28);
             tstate_1 = 0;
             return false;
         }
@@ -168,6 +177,8 @@ bool catching::body_1(snakehead::Int& out)
 // The machine: runs to the next yield (true) or to the end (false).
 bool catching::__snk_step(snakehead::Int& out)
 {
+    [[maybe_unused]] static constexpr snakehead::Function fn_{"catching",
+                                                              "generator_dropped_exit.py", 26};
     const int __snk_resume = state;
     state = snakehead::running_state;
     switch (__snk_resume) {

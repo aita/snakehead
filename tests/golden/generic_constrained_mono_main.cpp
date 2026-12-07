@@ -3,7 +3,11 @@
 import snakehead;
 import generic_constrained_mono;
 
+static constexpr snakehead::Function snk_module_{"<module>", "generic_constrained_mono.py", 1};
+
+
+
 int main(int argc, char** argv)
 {
-    return snakehead::run_main(generic_constrained_mono::main, argc, argv);
+    return snakehead::run_main(generic_constrained_mono::main, argc, argv, &snk_module_, 53);
 }

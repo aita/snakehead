@@ -1,4 +1,4 @@
-# expect: fatal: a fault crossed a host function
+# expect: a fault crossed a host function
 """A fault in script code that a host function not marked @reenters calls: the jump back to
 the program's entry would skip the host's frames, so the runtime stops the program instead."""
 from tasks import Task, run_unmarked

@@ -3,7 +3,11 @@
 import snakehead;
 import arcade.__snk_u_main;
 
+static constexpr snakehead::Function snk_module_{"<module>", "arcade/__main__.py", 1};
+
+
+
 int main(int argc, char** argv)
 {
-    return snakehead::run_main(arcade::__snk_u_main::main, argc, argv);
+    return snakehead::run_main(arcade::__snk_u_main::main, argc, argv, &snk_module_, 17);
 }

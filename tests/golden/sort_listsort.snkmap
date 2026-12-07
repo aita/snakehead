@@ -89,6 +89,7 @@ file heapq.cppm ../../stdlib/heapq.py
 362 329 _merge_siftdown(h, startpos, pos, values, orders, reverse)
 file heapq.impl.cpp ../../stdlib/heapq.py
 file sort_listsort.cppm sort_listsort.py
+0 154 main()
 30 13 class Lcg:
 55 85 print(sorted(names, key=lambda s: keys[names.index(s)]))
 64 86 print(sorted(names, key=lambda s: keys[names.index(s)], reverse=True))
@@ -99,22 +100,27 @@ file sort_listsort.cppm sort_listsort.py
 119 113 idx.sort(key=lambda i: xs[i])
 127 116 idx.sort(key=lambda i: xs[i], reverse=True)
 file sort_listsort.impl.cpp sort_listsort.py
+0 154 main()
 29 16 def __init__(self, seed: int) -> None:
 34 17 self.state = seed
+f 30 35 16 __init__
 38 19 def next(self) -> int:
 43 20 self.state = (self.state * 1103515245 + 12345) % 2147483648
 44 21 return self.state // 65536
+f 39 45 19 next
 61 24 def signature(xs: list[float]) -> int:
 66 26 h = 0
 67 27 for x in xs:
 69 28 code = 1000003 if x != x else int(x) + 1
 78 29 h = (h * 31 + code) % 1000000007
 80 30 return h
+f 62 81 24 signature
 84 33 def index_signature(idx: list[int]) -> int:
 89 34 h = 0
 90 35 for i in idx:
 91 36 h = (h * 131 + i + 1) % 1000000007
 93 37 return h
+f 85 94 33 index_signature
 97 40 def make(kind: str, n: int, seed: int) -> list[float]:
 103 41 rng = Lcg(seed)
 105 42 nan = float("nan")
@@ -135,12 +141,21 @@ file sort_listsort.impl.cpp sort_listsort.py
 122 57 out.append(nan if r % 9 == 0 else float(r % 1000))
 124 59 out.append(nan if r % 3 == 0 else float(r % 4))
 127 60 return out
+f 98 128 40 make
 130 85 print(sorted(names, key=lambda s: keys[names.index(s)]))
+f 131 139 85 <lambda>
 147 86 print(sorted(names, key=lambda s: keys[names.index(s)], reverse=True))
+f 148 156 86 <lambda>
 164 88 idx.sort(key=lambda i: keys[i])
+f 165 170 88 <lambda>
 177 92 print(sorted(words, key=len, reverse=True), sorted(words, key=len))
+f 178 183 92 <lambda>
+f 188 193 92 <lambda>
 197 94 print(sorted(pairs, key=lambda p: p[0], reverse=True))
+f 198 203 94 <lambda>
 207 99 print(min(xs), max(xs), min(xs, key=lambda x: -x), max(xs, key=lambda x: -x))
+f 208 213 99 <lambda>
+f 218 223 99 <lambda>
 228 63 def small_cases() -> None:
 233 64 nan = float("nan")
 235 65 inf = float("inf")
@@ -171,8 +186,11 @@ file sort_listsort.impl.cpp sort_listsort.py
 317 98 for xs in scans:
 320 99 print(min(xs), max(xs), min(xs, key=lambda x: -x), max(xs, key=lambda x: -x))
 330 100 print(min(nan, 1.0), min(1.0, nan), max(nan, 1.0), max(1.0, nan), min(2.0, nan, 1.0), max(1.0, nan, 2.0))
+f 229 334 63 small_cases
 336 113 idx.sort(key=lambda i: xs[i])
+f 337 342 113 <lambda>
 349 116 idx.sort(key=lambda i: xs[i], reverse=True)
+f 350 355 116 <lambda>
 363 103 def big_cases() -> None:
 369 104 sizes = [0, 1, 2, 3, 5, 10, 31, 32, 33, 63, 64, 65, 100, 127, 128, 129, 255, 256, 257, 500,
 371 106 for kind in ["random", "dups", "sorted", "reversed", "sawtooth", "nan", "nan_dups"]:
@@ -191,6 +209,7 @@ file sort_listsort.impl.cpp sort_listsort.py
 415 119 ys.sort()
 417 120 row.append(signature(ys))
 421 121 print(kind, row)
+f 364 423 103 big_cases
 426 124 def heapq_cases() -> None:
 432 125 nan = float("nan")
 434 126 xs = [3.0, nan, 1.0, 2.0, nan, 0.5]
@@ -210,7 +229,9 @@ file sort_listsort.impl.cpp sort_listsort.py
 506 142 large = signature(heapq.nlargest(n, zs))
 510 143 total = (total * 31 + small * 7 + large) % 1000000007
 512 144 print("heap paths", total)
+f 427 513 124 heapq_cases
 516 147 def main() -> None:
 521 148 small_cases()
 523 149 heapq_cases()
 525 150 big_cases()
+f 517 527 147 main

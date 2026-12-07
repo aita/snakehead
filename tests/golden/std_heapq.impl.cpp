@@ -23,6 +23,7 @@ sevens::sevens(snakehead::Int n) : n(n) {}
 // The machine: runs to the next yield (true) or to the end (false).
 bool sevens::__snk_step(snakehead::Int& out)
 {
+    [[maybe_unused]] static constexpr snakehead::Function fn_{"sevens", "std_heapq.py", 56};
     const int __snk_resume = state;
     state = snakehead::running_state;
     switch (__snk_resume) {
@@ -36,6 +37,7 @@ bool sevens::__snk_step(snakehead::Int& out)
             return true;
         case 1:;
             if (snakehead::raised()) {
+                snakehead::tb_here(&fn_, 58);
                 state = -1;
                 return snakehead::raised_out(this);
             }

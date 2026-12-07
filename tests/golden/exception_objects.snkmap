@@ -11,23 +11,30 @@ file exception_objects.cppm exception_objects.py
 file exception_objects.impl.cpp exception_objects.py
 34 12 def __str__(self) -> str:
 40 13 return "LOUD"
+f 35 41 12 __str__
 70 21 def __repr__(self) -> str:
 76 22 return "Shown!"
+f 71 77 21 __repr__
 92 26 def __init__(self, a: int, b: str) -> None:
 97 27 super().__init__(a)
 98 28 self.b = b
+f 93 99 26 __init__
 116 32 def __init__(self, a: int, b: str = "d") -> None:
 121 33 self.b = b
+f 117 122 32 __init__
 140 37 def __init__(self, code: int) -> None:
 145 38 super().__init__()
 146 39 self.code = code
+f 141 147 37 __init__
 165 43 def __init__(self, x: float) -> None:
 170 44 super().__init__("wide", x, None)
+f 166 172 43 __init__
 189 47 def show(e: BaseException) -> None:
 195 48 print(str(e), "|", repr(e), "|", len(e.args))
 213 49 print(e)
 223 50 print(f"{e} {e!r} {e!s:>12}|")
 250 51 print("%s / %r" % (e, e))
+f 190 267 47 show
 270 54 def main() -> None:
 275 55 show(ValueError("bad", 3))
 278 56 show(ValueError("bad"))
@@ -60,21 +67,31 @@ file exception_objects.impl.cpp exception_objects.py
 362 83 print("str arg", a)
 367 84 try:
 371 85 raise Two(3, "y")
+l 368 374
 378 87 print(type(caught).__name__, caught, repr(caught))
 396 88 if isinstance(caught, Two):
 397 89 print(caught.b, len(caught.args))
+l 375 400
 401 84 try:
 402 90 try:
 404 91 {"a": 1}["missing"]
+l 403 405
 407 93 print(k, repr(k), len(k.args))
+l 406 409
 410 90 try:
 411 94 try:
 413 95 [1][5]
+l 412 414
 416 97 print(i, repr(i))
+l 415 417
 418 94 try:
 419 98 zero = len(e.args) - 2
 420 99 try:
 422 100 print(1 // zero)
+l 421 423
 425 102 print(z, repr(z))
+l 424 426
 427 99 try:
+f 271 428 54 main
 431 105 main()
+f 432 438 1 <module>

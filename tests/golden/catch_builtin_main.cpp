@@ -3,7 +3,11 @@
 import snakehead;
 import catch_builtin;
 
+static constexpr snakehead::Function snk_module_{"<module>", "catch_builtin.py", 1};
+
+
+
 int main(int argc, char** argv)
 {
-    return snakehead::run_main(catch_builtin::main, argc, argv);
+    return snakehead::run_main(catch_builtin::main, argc, argv, &snk_module_, 158);
 }

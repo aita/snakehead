@@ -1,9 +1,12 @@
 snakehead-sourcemap 1
 file masked_shift.cppm masked_shift.py
+0 72 main()
 29 13 class Rng:
 file masked_shift.impl.cpp masked_shift.py
+0 72 main()
 23 16 def __init__(self, seed: int) -> None:
 28 17 self.state = seed
+f 24 29 16 __init__
 32 19 def next(self) -> int:
 37 20 x = self.state
 38 21 x ^= (x << 13) & M32
@@ -11,15 +14,20 @@ file masked_shift.impl.cpp masked_shift.py
 41 23 x ^= (x << 5) & M32
 43 24 self.state = x
 44 25 return x
+f 33 45 19 next
 60 28 def masked(x: int, n: int) -> list[int]:
 65 29 return [(x << n) & M32, M32 & (x << n), (x << n) & 0xFF, (x << n) & M63, (x << n) & 0, (x << 1) & 1]
+f 61 71 28 masked
 74 32 def calls(log: list[int], v: int) -> int:
 79 33 log.append(v)
 80 34 return v
+f 75 81 32 calls
 84 37 def mods(a: int, b: int) -> list[int]:
 89 38 return [a % b, -a % b, a % -b, -a % -b]
+f 85 90 37 mods
 94 41 def lowest(a: int, b: int) -> list[int]:
 99 43 return [a % b, 0 % b, 5 % b, -5 % b]
+f 95 100 41 lowest
 103 46 def main() -> None:
 110 47 for x in [0, 1, -1, 12345, -12345, 1 << 40, -(1 << 40), BIG, LOW, BIG - 1, LOW + 1]:
 114 48 for n in [0, 1, 5, 13, 31, 32, 33, 62, 63, 64, 70, 200]:
@@ -39,3 +47,4 @@ file masked_shift.impl.cpp masked_shift.py
 166 66 print(a, b, mods(a, b))
 171 67 for b in [7, -7, BIG, -1, LOW]:
 174 68 print(b, lowest(LOW, b), lowest(b, LOW))
+f 104 180 46 main

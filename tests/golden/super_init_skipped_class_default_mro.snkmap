@@ -1,79 +1,98 @@
 snakehead-sourcemap 1
 file super_init_skipped_class_default_mro.cppm super_init_skipped_class_default_mro.py
-98 28 class B:
-138 34 class OverrideT(B):
-178 38 class SkipOverride(OverrideT):
-213 44 class NoDefault:
-251 49 class AddT(NoDefault):
-288 53 class SkipAdd(AddT):
-322 59 class Redeclare(B):
-356 63 class SkipRedeclare(Redeclare):
-391 69 class Factory(B):
-425 73 class SkipFactory(Factory):
-460 79 class InitFalse(B):
-497 83 class SkipInitFalse(InitFalse):
-532 89 class Level2(OverrideT):
-575 94 class Level3(Level2):
-615 98 class SkipLevel2(Level2):
-649 103 class SkipLevel3(Level3):
-683 108 class Plain(B):
-705 113 class OverPlain(Plain):
-738 117 class SkipPlain(Plain):
-771 122 class SkipOverPlain(OverPlain):
-806 128 class Slots:
-840 133 class SkipSlots(Slots):
-874 139 class SlotsOverB(B):
-914 143 class SkipSlotsOverB(SlotsOverB):
-949 149 class OverSlots(Slots):
-989 154 class OverSlotsAgain(Slots):
-1027 158 class SkipOverSlots(OverSlots):
-1061 163 class SkipOverSlotsAgain(OverSlotsAgain):
-1106 183 def y_of(h: HasY) -> str:
-1112 184 return h.y
+0 223 main()
+100 28 class B:
+140 34 class OverrideT(B):
+180 38 class SkipOverride(OverrideT):
+215 44 class NoDefault:
+253 49 class AddT(NoDefault):
+290 53 class SkipAdd(AddT):
+324 59 class Redeclare(B):
+358 63 class SkipRedeclare(Redeclare):
+393 69 class Factory(B):
+427 73 class SkipFactory(Factory):
+462 79 class InitFalse(B):
+499 83 class SkipInitFalse(InitFalse):
+534 89 class Level2(OverrideT):
+577 94 class Level3(Level2):
+617 98 class SkipLevel2(Level2):
+651 103 class SkipLevel3(Level3):
+685 108 class Plain(B):
+707 113 class OverPlain(Plain):
+740 117 class SkipPlain(Plain):
+773 122 class SkipOverPlain(OverPlain):
+808 128 class Slots:
+842 133 class SkipSlots(Slots):
+876 139 class SlotsOverB(B):
+916 143 class SkipSlotsOverB(SlotsOverB):
+951 149 class OverSlots(Slots):
+991 154 class OverSlotsAgain(Slots):
+1029 158 class SkipOverSlots(OverSlots):
+1063 163 class SkipOverSlotsAgain(OverSlotsAgain):
+1108 183 def y_of(h: HasY) -> str:
+1114 184 return h.y
+f 1109 1115 183 y_of
 file super_init_skipped_class_default_mro.impl.cpp super_init_skipped_class_default_mro.py
+0 223 main()
 g 85
 109 39 def __init__(self) -> None:
 115 40 self.s = 1
+f 110 116 39 __init__
 188 54 def __init__(self) -> None:
 194 55 self.s = 1
+f 189 195 54 __init__
 238 64 def __init__(self) -> None:
 244 65 self.s = 1
+f 239 245 64 __init__
 290 74 def __init__(self) -> None:
 296 75 self.s = 1
+f 291 297 74 __init__
 348 84 def __init__(self) -> None:
 354 85 self.s = 1
+f 349 355 84 __init__
 g 393
 g 434
 459 99 def __init__(self) -> None:
 465 100 self.s = 1
+f 460 466 99 __init__
 488 104 def __init__(self) -> None:
 494 105 self.s = 1
+f 489 495 104 __init__
 563 118 def __init__(self) -> None:
 569 119 self.s = 1
+f 564 570 118 __init__
 591 123 def __init__(self) -> None:
 597 124 self.s = 1
+f 592 598 123 __init__
 643 134 def __init__(self) -> None:
 649 135 self.s = 1
+f 644 650 134 __init__
 702 144 def __init__(self) -> None:
 708 145 self.s = 1
+f 703 709 144 __init__
 797 159 def __init__(self) -> None:
 803 160 self.s = 1
+f 798 804 159 __init__
 826 164 def __init__(self) -> None:
 832 165 self.s = 1
+f 827 833 164 __init__
 857 168 def names_b(o: B) -> list[str]:
 863 169 out: list[str] = []
 866 170 for k, v in vars(o).items():
 869 171 out.append(k)
 871 172 return out
+f 858 872 168 names_b
 875 175 def shape(o: B) -> str:
 881 177 case B(y=yy):
 883 178 return "y=" + yy
 885 180 return "no y"
+f 876 887 175 shape
 890 187 def show(name: str, o: B) -> None:
 896 188 y = o.y if hasattr(o, "y") else "-"
 898 189 by_name = getattr(o, ["y"][0], "?")
 903 190 print(name, hasattr(o, "y"), hasattr(o, ["y"][0]), y, getattr(o, "y", "?"), shape(o), names_b(o))
 914 191 print("  by name", by_name if isinstance(by_name, str) else "", "protocol", y_of(o) if hasattr(o, "y") else "-")
+f 891 931 187 show
 934 194 def main() -> None:
 945 195 show("override", SkipOverride())
 949 196 t: OverrideT = SkipOverride()
@@ -100,3 +119,4 @@ g 434
 1022 217 print(repr(r), names_b(r))
 1026 218 r.y += "!"
 1028 219 print(repr(r), names_b(r))
+f 935 1032 194 main

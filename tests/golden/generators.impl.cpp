@@ -91,6 +91,7 @@ squares::squares(snakehead::Int n) : n(n) {}
 // The machine: runs to the next yield (true) or to the end (false).
 bool squares::__snk_step(snakehead::Int& out)
 {
+    [[maybe_unused]] static constexpr snakehead::Function fn_{"squares", "generators.py", 28};
     const int __snk_resume = state;
     state = snakehead::running_state;
     switch (__snk_resume) {
@@ -104,6 +105,7 @@ bool squares::__snk_step(snakehead::Int& out)
             return true;
         case 1:;
             if (snakehead::raised()) {
+                snakehead::tb_here(&fn_, 30);
                 state = -1;
                 return snakehead::raised_out(this);
             }
@@ -154,6 +156,7 @@ collatz::collatz(snakehead::Int n) : n(n) {}
 // The machine: runs to the next yield (true) or to the end (false).
 bool collatz::__snk_step(snakehead::Int& out)
 {
+    [[maybe_unused]] static constexpr snakehead::Function fn_{"collatz", "generators.py", 33};
     const int __snk_resume = state;
     state = snakehead::running_state;
     switch (__snk_resume) {
@@ -167,6 +170,7 @@ bool collatz::__snk_step(snakehead::Int& out)
             return true;
         case 1:;
             if (snakehead::raised()) {
+                snakehead::tb_here(&fn_, 35);
                 state = -1;
                 return snakehead::raised_out(this);
             }
@@ -182,6 +186,7 @@ bool collatz::__snk_step(snakehead::Int& out)
         return true;
     case 2:;
         if (snakehead::raised()) {
+            snakehead::tb_here(&fn_, 40);
             state = -1;
             return snakehead::raised_out(this);
         }
@@ -230,6 +235,7 @@ framed::framed(snakehead::Int n) : n(n) {}
 // The machine: runs to the next yield (true) or to the end (false).
 bool framed::__snk_step(snakehead::Int& out)
 {
+    [[maybe_unused]] static constexpr snakehead::Function fn_{"framed", "generators.py", 43};
     const int __snk_resume = state;
     state = snakehead::running_state;
     switch (__snk_resume) {
@@ -242,6 +248,7 @@ bool framed::__snk_step(snakehead::Int& out)
         return true;
     case 1:;
         if (snakehead::raised()) {
+            snakehead::tb_here(&fn_, 44);
             state = -1;
             return snakehead::raised_out(this);
         }
@@ -255,6 +262,7 @@ bool framed::__snk_step(snakehead::Int& out)
             return true;
         case 2:;
             if (snakehead::raised()) {
+                snakehead::tb_here(&fn_, 48);
                 state = -1;
                 return snakehead::raised_out(this);
             }
@@ -265,6 +273,7 @@ bool framed::__snk_step(snakehead::Int& out)
         return true;
     case 3:;
         if (snakehead::raised()) {
+            snakehead::tb_here(&fn_, 49);
             state = -1;
             return snakehead::raised_out(this);
         }
@@ -314,6 +323,7 @@ loud::loud(snakehead::list<snakehead::str> words) : words(words) {}
 // The machine: runs to the next yield (true) or to the end (false).
 bool loud::__snk_step(snakehead::str& out)
 {
+    [[maybe_unused]] static constexpr snakehead::Function fn_{"loud", "generators.py", 52};
     const int __snk_resume = state;
     state = snakehead::running_state;
     switch (__snk_resume) {
@@ -334,6 +344,7 @@ bool loud::__snk_step(snakehead::str& out)
             return true;
         case 1:;
             if (snakehead::raised()) {
+                snakehead::tb_here(&fn_, 56);
                 state = -1;
                 return snakehead::raised_out(this);
             }
@@ -390,6 +401,7 @@ values::values(snakehead::dict<snakehead::str, snakehead::Int> d) : d(d) {}
 // The machine: runs to the next yield (true) or to the end (false).
 bool values::__snk_step(snakehead::Int& out)
 {
+    [[maybe_unused]] static constexpr snakehead::Function fn_{"values", "generators.py", 62};
     const int __snk_resume = state;
     state = snakehead::running_state;
     switch (__snk_resume) {
@@ -411,6 +423,7 @@ bool values::__snk_step(snakehead::Int& out)
             return true;
         case 1:;
             if (snakehead::raised()) {
+                snakehead::tb_here(&fn_, 64);
                 state = -1;
                 return snakehead::raised_out(this);
             }
@@ -426,6 +439,7 @@ bool values::__snk_step(snakehead::Int& out)
             return true;
         case 2:;
             if (snakehead::raised()) {
+                snakehead::tb_here(&fn_, 66);
                 state = -1;
                 return snakehead::raised_out(this);
             }
@@ -483,6 +497,7 @@ shifted::shifted(snakehead::Int n) : n(n) {}
 // The machine: runs to the next yield (true) or to the end (false).
 bool shifted::__snk_step(snakehead::Int& out)
 {
+    [[maybe_unused]] static constexpr snakehead::Function fn_{"shifted", "generators.py", 69};
     const int __snk_resume = state;
     state = snakehead::running_state;
     switch (__snk_resume) {
@@ -497,11 +512,13 @@ bool shifted::__snk_step(snakehead::Int& out)
             return true;
         case 1:;
             if (snakehead::raised()) {
+                snakehead::tb_here(&fn_, 71);
                 state = -1;
                 return snakehead::raised_out(this);
             }
         }
         if (snakehead::raised()) {
+            snakehead::tb_here(&fn_, 70);
             state = -1;
             return snakehead::raised_out(this);
         }
@@ -552,6 +569,7 @@ positives::positives(snakehead::list<snakehead::Int> xs) : xs(xs) {}
 // The machine: runs to the next yield (true) or to the end (false).
 bool positives::__snk_step(snakehead::Int& out)
 {
+    [[maybe_unused]] static constexpr snakehead::Function fn_{"positives", "generators.py", 80};
     const int __snk_resume = state;
     state = snakehead::running_state;
     switch (__snk_resume) {
@@ -567,8 +585,10 @@ bool positives::__snk_step(snakehead::Int& out)
             snakehead::try_(
                 [&] {
                     y = ::generators::check(x);
-                    if (snakehead::raised())
+                    if (snakehead::raised()) {
+                        snakehead::tb_here(&fn_, 83);
                         return;
+                    }
                 },
                 snakehead::except<Stop>([&](Stop* e) {
                     snakehead::print("skip", e->code);
@@ -589,6 +609,7 @@ bool positives::__snk_step(snakehead::Int& out)
             return true;
         case 1:;
             if (snakehead::raised()) {
+                snakehead::tb_here(&fn_, 89);
                 state = -1;
                 return snakehead::raised_out(this);
             }
@@ -644,6 +665,7 @@ until_zero::until_zero(snakehead::list<snakehead::Int> xs) : xs(xs) {}
 // The machine: runs to the next yield (true) or to the end (false).
 bool until_zero::__snk_step(snakehead::Int& out)
 {
+    [[maybe_unused]] static constexpr snakehead::Function fn_{"until_zero", "generators.py", 92};
     const int __snk_resume = state;
     state = snakehead::running_state;
     switch (__snk_resume) {
@@ -683,6 +705,7 @@ bool until_zero::__snk_step(snakehead::Int& out)
             return true;
         case 1:;
             if (snakehead::raised()) {
+                snakehead::tb_here(&fn_, 101);
                 state = -1;
                 return snakehead::raised_out(this);
             }
@@ -693,6 +716,7 @@ bool until_zero::__snk_step(snakehead::Int& out)
         return true;
     case 2:;
         if (snakehead::raised()) {
+            snakehead::tb_here(&fn_, 102);
             state = -1;
             return snakehead::raised_out(this);
         }
@@ -747,6 +771,7 @@ guarded::guarded(snakehead::list<snakehead::Int> xs) : xs(xs) {}
 // L106: try (finally): the body, to its next yield (false when it ends)
 bool guarded::body_1(snakehead::Int& out)
 {
+    [[maybe_unused]] static constexpr snakehead::Function fn_{"guarded", "generators.py", 105};
     switch (tstate_1) {
     case 0:
     case 1:;
@@ -775,12 +800,14 @@ bool guarded::body_1(snakehead::Int& out)
 // L106: finally: (when an error that stays a fault unwinds the try)
 void guarded::finally_1()
 {
+    [[maybe_unused]] static constexpr snakehead::Function fn_{"guarded", "generators.py", 105};
     snakehead::print("finally");
 }
 
 // L106: try (except): the body, to its next yield (false when it ends)
 bool guarded::body_2(snakehead::Int& out)
 {
+    [[maybe_unused]] static constexpr snakehead::Function fn_{"guarded", "generators.py", 105};
     switch (tstate_2) {
     case 0:
         x_seq_1 = xs;
@@ -791,6 +818,7 @@ bool guarded::body_2(snakehead::Int& out)
             // L108: yield check(x)
             check_1 = ::generators::check(x);
             if (snakehead::raised()) {
+                snakehead::tb_here(&fn_, 108);
                 tstate_2 = 0;
                 return false;
             }
@@ -799,6 +827,7 @@ bool guarded::body_2(snakehead::Int& out)
             return true;
         case 1:;
             if (snakehead::raised()) {
+                snakehead::tb_here(&fn_, 108);
                 tstate_2 = 0;
                 return false;
             }
@@ -811,6 +840,7 @@ bool guarded::body_2(snakehead::Int& out)
 // The machine: runs to the next yield (true) or to the end (false).
 bool guarded::__snk_step(snakehead::Int& out)
 {
+    [[maybe_unused]] static constexpr snakehead::Function fn_{"guarded", "generators.py", 105};
     const int __snk_resume = state;
     state = snakehead::running_state;
     switch (__snk_resume) {
@@ -838,6 +868,7 @@ bool guarded::__snk_step(snakehead::Int& out)
         return true;
     case 2:;
         if (snakehead::raised()) {
+            snakehead::tb_here(&fn_, 115);
             state = -1;
             return snakehead::raised_out(this);
         }
@@ -910,6 +941,7 @@ caught::caught(snakehead::list<snakehead::Int> xs) : xs(xs) {}
 // L120: try (except): the body, to its next yield (false when it ends)
 bool caught::body_1(snakehead::Int& out)
 {
+    [[maybe_unused]] static constexpr snakehead::Function fn_{"caught", "generators.py", 118};
     switch (tstate_1) {
     case 0:
         // L121: yield 1
@@ -918,6 +950,7 @@ bool caught::body_1(snakehead::Int& out)
         return true;
     case 1:;
         if (snakehead::raised()) {
+            snakehead::tb_here(&fn_, 121);
             tstate_1 = 0;
             return false;
         }
@@ -929,6 +962,7 @@ bool caught::body_1(snakehead::Int& out)
             // L123: yield check(x)
             check_1 = ::generators::check(x);
             if (snakehead::raised()) {
+                snakehead::tb_here(&fn_, 123);
                 tstate_1 = 0;
                 return false;
             }
@@ -937,6 +971,7 @@ bool caught::body_1(snakehead::Int& out)
             return true;
         case 2:;
             if (snakehead::raised()) {
+                snakehead::tb_here(&fn_, 123);
                 tstate_1 = 0;
                 return false;
             }
@@ -949,6 +984,7 @@ bool caught::body_1(snakehead::Int& out)
 // The machine: runs to the next yield (true) or to the end (false).
 bool caught::__snk_step(snakehead::Int& out)
 {
+    [[maybe_unused]] static constexpr snakehead::Function fn_{"caught", "generators.py", 118};
     const int __snk_resume = state;
     state = snakehead::running_state;
     switch (__snk_resume) {
@@ -977,6 +1013,7 @@ bool caught::__snk_step(snakehead::Int& out)
         return true;
     case 2:;
         if (snakehead::raised()) {
+            snakehead::tb_here(&fn_, 126);
             state = -1;
             return snakehead::raised_out(this);
         }
@@ -1040,6 +1077,7 @@ scoped::scoped(snakehead::Int n) : n(n) {}
 // The machine: runs to the next yield (true) or to the end (false).
 bool scoped::__snk_step(snakehead::Int& out)
 {
+    [[maybe_unused]] static constexpr snakehead::Function fn_{"scoped", "generators.py", 129};
     const int __snk_resume = state;
     state = snakehead::running_state;
     switch (__snk_resume) {
@@ -1052,6 +1090,7 @@ bool scoped::__snk_step(snakehead::Int& out)
             //           print("in", sc.name, v)
             scope_1 = snakehead::init(snakehead::make<Scope>(), "step");
             if (snakehead::raised()) {
+                snakehead::tb_here(&fn_, 131);
                 state = -1;
                 return snakehead::raised_out(this);
             }
@@ -1069,6 +1108,7 @@ bool scoped::__snk_step(snakehead::Int& out)
             return true;
         case 1:;
             if (snakehead::raised()) {
+                snakehead::tb_here(&fn_, 134);
                 state = -1;
                 return snakehead::raised_out(this);
             }
@@ -1122,6 +1162,7 @@ indexed::indexed(snakehead::list<snakehead::Int> xs) : xs(xs) {}
 // The machine: runs to the next yield (true) or to the end (false).
 bool indexed::__snk_step(snakehead::Int& out)
 {
+    [[maybe_unused]] static constexpr snakehead::Function fn_{"indexed", "generators.py", 137};
     const int __snk_resume = state;
     state = snakehead::running_state;
     switch (__snk_resume) {
@@ -1140,6 +1181,7 @@ bool indexed::__snk_step(snakehead::Int& out)
             return true;
         case 1:;
             if (snakehead::raised()) {
+                snakehead::tb_here(&fn_, 140);
                 state = -1;
                 return snakehead::raised_out(this);
             }
@@ -1155,6 +1197,7 @@ bool indexed::__snk_step(snakehead::Int& out)
             return true;
         case 2:;
             if (snakehead::raised()) {
+                snakehead::tb_here(&fn_, 145);
                 state = -1;
                 return snakehead::raised_out(this);
             }
@@ -1165,6 +1208,7 @@ bool indexed::__snk_step(snakehead::Int& out)
         return true;
     case 3:;
         if (snakehead::raised()) {
+            snakehead::tb_here(&fn_, 146);
             state = -1;
             return snakehead::raised_out(this);
         }
@@ -1218,6 +1262,7 @@ leaky::leaky(snakehead::list<snakehead::Int> xs) : xs(xs) {}
 // The machine: runs to the next yield (true) or to the end (false).
 bool leaky::__snk_step(snakehead::Int& out)
 {
+    [[maybe_unused]] static constexpr snakehead::Function fn_{"leaky", "generators.py", 149};
     const int __snk_resume = state;
     state = snakehead::running_state;
     switch (__snk_resume) {
@@ -1232,6 +1277,7 @@ bool leaky::__snk_step(snakehead::Int& out)
             // L151: yield check(x)
             check_1 = ::generators::check(x);
             if (snakehead::raised()) {
+                snakehead::tb_here(&fn_, 151);
                 state = -1;
                 return snakehead::raised_out(this);
             }
@@ -1240,6 +1286,7 @@ bool leaky::__snk_step(snakehead::Int& out)
             return true;
         case 1:;
             if (snakehead::raised()) {
+                snakehead::tb_here(&fn_, 151);
                 state = -1;
                 return snakehead::raised_out(this);
             }

@@ -1,12 +1,15 @@
 snakehead-sourcemap 1
 file super_init_skipped_wide.cppm super_init_skipped_wide.py
-92 16 class Wide:
-550 150 class Lazy(Wide):
-608 157 class Base:
-639 166 class Late(Base):
-898 244 def f100_of(x: HasF100) -> int:
-903 245 return x.f100
+0 283 main()
+94 16 class Wide:
+552 150 class Lazy(Wide):
+610 157 class Base:
+641 166 class Late(Base):
+900 244 def f100_of(x: HasF100) -> int:
+905 245 return x.f100
+f 901 906 244 f100_of
 file super_init_skipped_wide.impl.cpp super_init_skipped_wide.py
+0 283 main()
 33 17 def __init__(self, k: int) -> None:
 38 18 self.f000 = k + 0
 39 19 self.f001 = k + 1
@@ -138,14 +141,18 @@ file super_init_skipped_wide.impl.cpp super_init_skipped_wide.py
 282 145 self.f127 = k + 127
 284 146 self.f128 = k + 128
 286 147 self.f129 = k + 129
+f 34 288 17 __init__
 434 151 def __init__(self, ready: bool) -> None:
 439 152 self.ready = ready
 440 153 if ready:
 441 154 super().__init__(1000)
+f 435 444 151 __init__
 461 158 def __init__(self) -> None:
 466 159 self.ok = True
 467 160 self.hook()
+f 462 469 158 __init__
 472 162 def hook(self) -> None:
+f 473 477 162 hook
 494 167 def __init__(self) -> None:
 499 168 super().__init__()
 502 169 self.g00 = 0
@@ -218,14 +225,17 @@ file super_init_skipped_wide.impl.cpp super_init_skipped_wide.py
 569 236 self.g67 = 67
 570 237 self.g68 = 68
 571 238 self.g69 = 69
+f 495 572 167 __init__
 575 240 def hook(self) -> None:
 580 241 print("hook", hasattr(self, "g00"), hasattr(self, "g69"))
+f 576 582 240 hook
 668 248 def describe(w: Wide) -> str:
 673 250 case Wide(f129=0):
 675 251 return "zero"
 676 252 case Wide(f129=n):
 678 253 return f"f129={n}"
 680 255 return "no f129"
+f 669 682 248 describe
 685 258 def main() -> None:
 690 259 a = Lazy(True)
 692 260 b = Lazy(False)
@@ -247,3 +257,4 @@ file super_init_skipped_wide.impl.cpp super_init_skipped_wide.py
 748 277 print(c.g00, c.g63, c.g64, c.g69, hasattr(c, ["g69"][0]))
 756 278 print(hasattr(b, ["f100"][0]), getattr(b, "f100", -1))
 761 279 print(f100_of(b))
+f 686 764 258 main

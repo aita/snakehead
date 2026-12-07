@@ -1,5 +1,6 @@
 snakehead-sourcemap 1
 file generic_features.cppm generic_features.py
+0 133 main()
 24 8 class Shape:
 39 16 class Square(Shape):
 54 25 class Circle(Shape):
@@ -7,26 +8,33 @@ file generic_features.cppm generic_features.py
 79 100 def tag[T](self, x: T) -> tuple[str, T]:
 84 101 self.count += 1
 85 102 return (self.prefix + str(self.count), x)
+f 80 86 100 tag
 89 104 def pick[T](self, xs: list[T], i: int = 0) -> T:
 94 105 label, v = self.tag(xs[i])
 96 106 return v
+f 90 97 104 pick
 103 34 def largest[S: Shape](shapes: list[S]) -> S:
 108 35 best = shapes[0]
 109 36 for s in shapes:
 112 37 if s.area() > best.area():
 117 38 best = s
 120 39 return best
+f 104 121 34 largest
 124 42 def describe[S: Shape](s: S) -> str:
 130 43 return s.name + " " + str(s.area())
+f 125 135 42 describe
 138 46 def total[N: int](xs: list[N]) -> int:
 143 47 t = 0
 144 48 for x in xs:
 145 49 t += x
 147 50 return t
+f 139 148 46 total
 151 53 def twice[T: (int, str)](x: T) -> T:
 156 54 return x + x
+f 152 157 53 twice
 160 57 def biggest[T: (int, float, str)](a: T, b: T) -> T:
 165 58 return a if a > b else b
+f 161 166 57 biggest
 169 61 def pad[T](xs: list[T], fill: T, n: int = 3) -> list[T]:
 174 62 out: list[T] = []
 175 63 for x in xs:
@@ -34,16 +42,22 @@ file generic_features.cppm generic_features.py
 178 65 while len(out) < n:
 179 66 out.append(fill)
 181 67 return out
+f 170 182 61 pad
 185 70 def first[T](xs: list[T]) -> T:
 190 71 return xs[0]
+f 186 191 70 first
 194 74 def apply[T, U](f: Callable[[T], U], x: T) -> U:
 200 75 return f(x)
+f 195 203 74 apply
 206 79 def count(y: T) -> int:
 220 80 return len(pad(xs, y, len(xs) + 2))
+f 215 223 79 count
 231 78 def counter_of[T](xs: list[T]) -> Callable[[T], int]:
 236 79 def count(y: T) -> int:
 237 81 return count
+f 232 238 78 counter_of
 241 87 step: Callable[[T], T] = lambda v: f(v)
+f 250 258 87 <lambda>
 266 84 def map_with[T](xs: list[T], f: Callable[[T], T], times: int) -> list[T]:
 272 85 out: list[T] = []
 273 86 for x in xs:
@@ -53,26 +67,37 @@ file generic_features.cppm generic_features.py
 278 90 y = step(y)
 282 91 out.append(y)
 284 92 return out
+f 268 285 84 map_with
 288 125 print(map_with([1, 2], lambda v: v * 3, 2), map_with(["x"], lambda s: s + "!", 3))
 file generic_features.impl.cpp generic_features.py
+0 133 main()
 24 9 def __init__(self, name: str) -> None:
 29 10 self.name = name
+f 25 30 9 __init__
 33 12 def area(self) -> float:
 38 13 return 0.0
+f 34 39 12 area
 54 17 def __init__(self, side: float) -> None:
 59 18 super().__init__("square")
 61 19 self.side = side
+f 55 62 17 __init__
 65 21 def area(self) -> float:
 70 22 return self.side * self.side
+f 66 71 21 area
 88 26 def __init__(self, r: float) -> None:
 93 27 super().__init__("circle")
 95 28 self.r = r
+f 89 96 26 __init__
 99 30 def area(self) -> float:
 104 31 return 3.0 * self.r * self.r
+f 100 105 30 area
 122 96 def __init__(self, prefix: str) -> None:
 127 97 self.prefix = prefix
 128 98 self.count = 0
+f 123 129 96 __init__
 144 125 print(map_with([1, 2], lambda v: v * 3, 2), map_with(["x"], lambda s: s + "!", 3))
+f 145 150 125 <lambda>
+f 155 160 125 <lambda>
 165 109 def main() -> None:
 173 110 sq = [Square(2.0), Square(3.0), Square(1.5)]
 180 111 big = largest(sq)
@@ -94,3 +119,4 @@ file generic_features.impl.cpp generic_features.py
 273 127 print(lab.tag(3.5), lab.tag("s"), lab.pick([10, 20], 1), lab.pick(i=0, xs=["k"]), lab.count)
 282 128 empty: list[int] = []
 284 129 print(first(empty))
+f 166 287 109 main

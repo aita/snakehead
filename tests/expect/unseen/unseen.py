@@ -1,4 +1,4 @@
-# expect: fatal: script code received an object of a type it cannot see
+# expect: script code received an object of a type it cannot see
 """A host object whose type script code cannot see (its snakehead::gc::Type has no extension pointer),
 passed to script code as a type it can: debug builds stop where its type is read."""
 from hidden import make

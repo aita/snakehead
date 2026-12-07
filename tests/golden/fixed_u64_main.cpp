@@ -3,7 +3,11 @@
 import snakehead;
 import fixed_u64;
 
+static constexpr snakehead::Function snk_module_{"<module>", "fixed_u64.py", 1};
+
+
+
 int main(int argc, char** argv)
 {
-    return snakehead::run_main(fixed_u64::main, argc, argv);
+    return snakehead::run_main(fixed_u64::main, argc, argv, &snk_module_, 40);
 }

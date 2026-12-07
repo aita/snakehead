@@ -3,7 +3,11 @@
 import snakehead;
 import init_names_later;
 
+static constexpr snakehead::Function snk_module_{"<module>", "init_names_later.py", 1};
+
+
+
 int main(int argc, char** argv)
 {
-    return snakehead::run_main(init_names_later::main, argc, argv);
+    return snakehead::run_main(init_names_later::main, argc, argv, &snk_module_, 41);
 }

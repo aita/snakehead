@@ -1,14 +1,20 @@
 snakehead-sourcemap 1
 file varargs_builtins.cppm varargs_builtins.py
+0 19 main()
 20 9 print(sum(map(abs, xs)), list(filter(lambda v: v > 0, xs)))
 file varargs_builtins.impl.cpp varargs_builtins.py
+0 19 main()
 19 9 print(sum(map(abs, xs)), list(filter(lambda v: v > 0, xs)))
+f 20 25 9 <lambda>
+f 30 35 9 <lambda>
 40 5 def describe(*xs: int) -> None:
 46 6 print(len(xs), sorted(xs), list(reversed(xs)))
 57 7 it = iter(xs)
 59 8 print(next(it), next(it))
 65 9 print(sum(map(abs, xs)), list(filter(lambda v: v > 0, xs)))
 88 10 print(frozenset(xs) == frozenset(sorted(xs)), sorted(frozenset(xs)))
+f 41 96 5 describe
 99 13 def main() -> None:
 104 14 describe(3, -1, 2, 3)
 106 15 describe(5, 4)
+f 100 108 13 main

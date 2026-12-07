@@ -3,7 +3,11 @@
 import snakehead;
 import decided;
 
+static constexpr snakehead::Function snk_module_{"<module>", "decided.py", 1};
+
+
+
 int main(int argc, char** argv)
 {
-    return snakehead::run_main(decided::main, argc, argv);
+    return snakehead::run_main(decided::main, argc, argv, &snk_module_, 189);
 }

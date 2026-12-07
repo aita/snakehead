@@ -303,6 +303,8 @@ inline bool exception_suppress_context(const BaseException* e) { return e->suppr
 // its own is not called (the runtime cannot reach it through the box).
 str exception_str(const BaseException* e);
 str exception_repr(const BaseException* e);
+// traceback.format_exception(e) joined: the report CPython writes for e uncaught (SPEC.md 4.8; report.cpp)
+str format_exception(const BaseException* e);
 inline str exception_str_or_none(const BaseException* e) { return e != nullptr ? exception_str(e) : str("None"); }
 inline str exception_repr_or_none(const BaseException* e) { return e != nullptr ? exception_repr(e) : str("None"); }
 

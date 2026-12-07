@@ -3,15 +3,21 @@ file reraise_uncaught.cppm reraise_uncaught.py
 file reraise_uncaught.impl.cpp reraise_uncaught.py
 20 5 def rethrow() -> None:
 26 6 raise
+f 21 28 5 rethrow
 31 9 def check(n: int) -> int:
 36 10 if n > 1:
 38 11 raise ValueError("too big", n) from KeyError(n)
 43 12 return n
+f 32 44 9 check
 47 15 def main() -> None:
 53 16 print(check(1))
 56 17 try:
 59 18 check(5)
+l 57 61
 64 20 print("seen", repr(e), repr(e.__cause__))
 66 21 rethrow()
+l 62 68
 69 17 try:
+f 48 70 15 main
 73 24 main()
+f 74 80 1 <module>

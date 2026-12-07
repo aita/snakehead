@@ -4,7 +4,11 @@
 #include "shapes_a.hpp"
 #include "plain.hpp"
 
+static constexpr snakehead::Function snk_module_{"<module>", "plain.py", 1};
+
+
+
 int main(int argc, char** argv)
 {
-    return snakehead::run_main(plain::__snk_start, argc, argv);
+    return snakehead::run_main(plain::__snk_start, argc, argv, &snk_module_, 14);
 }

@@ -3,7 +3,11 @@
 import snakehead;
 import varargs;
 
+static constexpr snakehead::Function snk_module_{"<module>", "varargs.py", 1};
+
+
+
 int main(int argc, char** argv)
 {
-    return snakehead::run_main(varargs::main, argc, argv);
+    return snakehead::run_main(varargs::main, argc, argv, &snk_module_, 167);
 }

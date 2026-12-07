@@ -16,6 +16,7 @@
 #include <cstring>
 #include <map>
 #include <mutex>
+#include <string_view>
 #include <string>
 #include <unordered_set>
 #include <vector>
@@ -25,6 +26,7 @@
 #include <dlfcn.h>
 #include <execinfo.h>
 #include <unistd.h>
+#include <unwind.h>
 #endif
 #if defined(_WIN32)
 #define WIN32_LEAN_AND_MEAN
@@ -97,6 +99,24 @@ void wasm_location()
 }
 #endif
 
+#if defined(_WIN32)
+namespace {
+std::mutex dbghelp_mutex;   // DbgHelp is single-threaded: a job's thread may fault while another reports
+
+// (dbghelp_mutex held) DbgHelp, initialised once, for the fault's line and the report's frames.
+bool dbghelp_ready()
+{
+    static bool tried = false, ready = false;
+    if (!tried) {
+        tried = true;
+        SymSetOptions(SYMOPT_LOAD_LINES | SYMOPT_DEFERRED_LOADS);
+        ready = SymInitialize(GetCurrentProcess(), nullptr, TRUE) != FALSE;
+    }
+    return ready;
+}
+}  // namespace
+#endif
+
 // The generated C++ line of the fault being unwound, from debug information:
 // false without it. With [accept], the innermost inline frame outside the runtime's headers that
 // it accepts (none: false).
@@ -104,17 +124,10 @@ bool cpp_line(void* address, std::string& file, unsigned long& line_number,
               bool (*accept)(const std::string&, unsigned long))
 {
 #if defined(_WIN32)
-    // (DbgHelp is single-threaded: a job's thread may fault while another reports)
-    static std::mutex dbghelp;
-    std::lock_guard<std::mutex> hold(dbghelp);
-    static bool ready = false;
-    HANDLE process = GetCurrentProcess();
-    if (!ready) {
-        SymSetOptions(SYMOPT_LOAD_LINES | SYMOPT_DEFERRED_LOADS);
-        ready = SymInitialize(process, nullptr, TRUE) != FALSE;
-    }
-    if (!ready)
+    std::lock_guard<std::mutex> hold(dbghelp_mutex);
+    if (!dbghelp_ready())
         return false;
+    HANDLE process = GetCurrentProcess();
     // The return address is just after the call; step back into it.
     const auto pc = reinterpret_cast<DWORD64>(address) - 1;
     // The check was inlined (into a guard's lambda, into the generated
@@ -207,10 +220,23 @@ struct MapRecord {
     bool generated = false;   // a `g` record: a method CPython generates, no line of the program
 };
 
+// An `f` record: the C++ lines of a function of the program (its body, from its opening brace to
+// its closing one), the Python function's name and its def line; an `l` record: the C++ lines of
+// a guard's lambda (a try's body or clause, a with's body), which is no frame of its own in a
+// traceback but part of the function around it.
+struct MapFunction {
+    unsigned long first, last;
+    long def_line;
+    std::string name;
+    bool machine = false;   // a `c` record: a generator's machine function, part of its frame
+};
+
 struct MapFile {
     std::string cpp_name;
     std::string py_name;
     std::vector<MapRecord> records;
+    std::vector<MapFunction> functions;
+    std::vector<std::pair<unsigned long, unsigned long>> lambdas;
 };
 
 // <program>.snkmap beside the executable, read once.
@@ -264,6 +290,19 @@ const std::vector<MapFile>& source_map()
             const unsigned long cpp = std::strtoul(line.c_str(), &rest, 10);
             const unsigned long py = std::strtoul(rest, &rest, 10);
             files.back().records.push_back({cpp, py, std::string(*rest == ' ' ? rest + 1 : rest)});
+        } else if (!files.empty() && (line.rfind("f ", 0) == 0 || line.rfind("c ", 0) == 0)) {
+            char* rest = nullptr;
+            MapFunction f;
+            f.machine = line[0] == 'c';
+            f.first = std::strtoul(line.c_str() + 2, &rest, 10);
+            f.last = std::strtoul(rest, &rest, 10);
+            f.def_line = std::strtol(rest, &rest, 10);
+            f.name = *rest == ' ' ? rest + 1 : rest;
+            files.back().functions.push_back(std::move(f));
+        } else if (!files.empty() && line.rfind("l ", 0) == 0) {
+            char* rest = nullptr;
+            const unsigned long first = std::strtoul(line.c_str() + 2, &rest, 10);
+            files.back().lambdas.emplace_back(first, std::strtoul(rest, nullptr, 10));
         } else if (!files.empty() && line.rfind("g ", 0) == 0) {
             // reads as the record before it (the class's line), marked generated
             MapRecord r = files.back().records.empty() ? MapRecord{0, 0, ""} : files.back().records.back();
@@ -339,6 +378,526 @@ std::string location_lines(void* address)
     return out;
 }
 
+// -- the report of an exception (E3, SPEC.md 4.8) -------------------------------------
+//
+// A traceback's entries are the constants the generated tests add (tb_here) and, for an
+// operation's error that jumps to its guard, the return addresses of the frames the jump left
+// (native_leg). The report reads the native ones through the debug information (the C++ file and
+// line of each frame, inline frames included) and the source map (the program's function a C++
+// line is in: its `f` records; a guard's lambda, which is part of the function around it: its `l`
+// records).
+
+namespace {
+
+#if defined(__linux__) && !defined(__EMSCRIPTEN__)
+struct WalkState {
+    void** pcs;
+    std::size_t n, cap;
+    std::uintptr_t stop;
+};
+
+_Unwind_Reason_Code walk_frame(_Unwind_Context* uc, void* arg)
+{
+    auto* s = static_cast<WalkState*>(arg);
+    const std::uintptr_t pc = _Unwind_GetIP(uc);
+    if (pc == 0 || s->n == s->cap)
+        return _URC_END_OF_STACK;
+    s->pcs[s->n++] = reinterpret_cast<void*>(pc);
+    // the first frame whose stack lies above the record (the guard holding it, or the program's
+    // function the guard is inlined into) is the last one
+    if (s->stop != 0 && _Unwind_GetCFA(uc) > s->stop)
+        return _URC_END_OF_STACK;
+    return _URC_NO_REASON;
+}
+#endif
+
+}  // namespace
+
+// The return addresses of the frames from the caller outward, innermost first, up to and including
+// the first frame whose stack lies above [stop] (the frame holding the recovery record a jump goes
+// to); every frame when stop is null. None where the stack is not walked (WebAssembly).
+std::size_t walk_stack(void** pcs, std::size_t cap, const void* stop)
+{
+#if defined(__linux__) && !defined(__EMSCRIPTEN__)
+    WalkState s{pcs, 0, cap, reinterpret_cast<std::uintptr_t>(stop)};
+    _Unwind_Backtrace(walk_frame, &s);
+    return s.n;
+#elif defined(_WIN32) && (defined(_M_X64) || defined(_M_ARM64))
+    CONTEXT context{};
+    RtlCaptureContext(&context);
+    const auto stop_at = reinterpret_cast<DWORD64>(stop);
+    std::size_t n = 0;
+    while (n < cap) {
+#if defined(_M_X64)
+        DWORD64& pc = context.Rip;
+        DWORD64& sp = context.Rsp;
+#else
+        DWORD64& pc = context.Pc;
+        DWORD64& sp = context.Sp;
+#endif
+        DWORD64 image = 0;
+        PRUNTIME_FUNCTION f = RtlLookupFunctionEntry(pc, &image, nullptr);
+        if (f == nullptr) {
+#if defined(_M_X64)
+            pc = *reinterpret_cast<DWORD64*>(sp);   // a leaf function: the return address on top
+            sp += 8;
+#else
+            break;   // no function entry: the walk cannot go on (Lr would repeat)
+#endif
+        } else {
+            void* handler_data = nullptr;
+            DWORD64 establisher = 0;
+            RtlVirtualUnwind(UNW_FLAG_NHANDLER, image, pc, f, &context, &handler_data, &establisher, nullptr);
+        }
+        // pc is now a return address into the caller, sp the caller's stack: a caller whose stack
+        // lies above the record is outside the jump (the record's own frame is still inside)
+        if (pc == 0 || (stop_at != 0 && sp > stop_at))
+            break;
+        pcs[n++] = reinterpret_cast<void*>(pc);
+    }
+    return n;
+#else
+    (void)pcs, (void)cap, (void)stop;
+    return 0;
+#endif
+}
+
+namespace {
+
+// The walk's buffer, kept for the thread (nothing with a destructor is live in native_leg's
+// frame, which a jump may leave: 5.2 I1). It grows until the whole walk fits: no frame is cut.
+thread_local std::vector<void*> walk_buffer;
+
+std::size_t walk_all(const void* stop)
+{
+    if (walk_buffer.size() < 4096)
+        walk_buffer.resize(4096);
+    for (;;) {
+        const std::size_t n = walk_stack(walk_buffer.data(), walk_buffer.size(), stop);
+        if (n < walk_buffer.size())
+            return n;
+        walk_buffer.resize(walk_buffer.size() * 4);
+    }
+}
+
+}  // namespace
+
+// (fault_state.hpp) Called by unwind() before the jump to the record at [stop], which is still the
+// innermost: the frames the jump leaves, as one native entry in front of e's traceback (its
+// return addresses after the object, an allocation of exactly their size). Nothing in a finalizer
+// (which may not allocate) or for a fault without an object; nothing either where the heap
+// cannot give the cell (an allocation that fails here does not fault: the traceback lacks the
+// leg's frames rather than the program losing the record it jumps to).
+void native_leg(BaseException* e, const void* stop)
+{
+    if (e == nullptr || snakehead::gc::in_finalizer())
+        return;
+    const std::size_t n = walk_all(stop);
+    if (n == 0)
+        return;
+    snakehead::gc::Heap& heap = snakehead::gc::current_heap();
+    void* p = nullptr;
+    if (snakehead::gc::allocate(heap, sizeof(Traceback) + n * sizeof(void*), &p) != snakehead::gc::Status::ok)
+        return;
+    ctx().allocations += 1;
+    Object* base = detail::typed_cell<Traceback>(p);
+    detail::adopt(heap, p, base);
+    Traceback* tb = detail::construct_typed<Traceback>(heap, p);
+    tb->native = static_cast<std::uint32_t>(n);
+    std::memcpy(tb->pcs(), walk_buffer.data(), n * sizeof(void*));
+    tb->next = shaded(e->traceback);
+    e->traceback = shaded(tb);
+}
+
+namespace {
+
+// One C++ frame of a return address: the generated file and line (an inline frame each).
+struct CppFrame {
+    std::string file;
+    unsigned long line;
+};
+
+#if defined(_WIN32)
+// (dbghelp_mutex held) The inline frames of a return address, innermost first, then its function's.
+void dbghelp_frames(void* address, std::vector<CppFrame>& out)
+{
+    HANDLE process = GetCurrentProcess();
+    const auto pc = reinterpret_cast<DWORD64>(address) - 1;   // into the call
+    const DWORD frames = SymAddrIncludeInlineTrace(process, pc);
+    DWORD context = 0, frame_index = 0;
+    if (frames > 0 && SymQueryInlineTrace(process, pc, 0, pc, pc, &context, &frame_index)) {
+        for (DWORD f = 0; f <= frames; f++) {
+            IMAGEHLP_LINE64 line{};
+            line.SizeOfStruct = sizeof line;
+            DWORD displacement = 0;
+            if (SymGetLineFromInlineContext(process, pc, context + f, 0, &displacement, &line))
+                out.push_back({line.FileName, line.LineNumber});
+        }
+        return;
+    }
+    IMAGEHLP_LINE64 line{};
+    line.SizeOfStruct = sizeof line;
+    DWORD displacement = 0;
+    if (SymGetLineFromAddr64(process, pc, &displacement, &line))
+        out.push_back({line.FileName, line.LineNumber});
+}
+#endif
+
+// The C++ frames of each return address (innermost first), from the debug information: none
+// without it, and none on WebAssembly.
+std::vector<std::vector<CppFrame>> symbolize(const std::vector<void*>& pcs)
+{
+    std::vector<std::vector<CppFrame>> out(pcs.size());
+    if (pcs.empty())
+        return out;
+#if defined(_WIN32)
+    std::lock_guard<std::mutex> hold(dbghelp_mutex);
+    if (!dbghelp_ready())
+        return out;
+    for (std::size_t i = 0; i < pcs.size(); ++i)
+        dbghelp_frames(pcs[i], out[i]);
+#elif defined(__linux__) && !defined(__EMSCRIPTEN__)
+    // one symboliser run per object file, for all its addresses: llvm-symbolizer (which follows
+    // clang's DWARF 5 inline chains), else GNU addr2line; each address's frames come after the
+    // address itself (--addresses, -a)
+    std::map<std::string, std::vector<std::pair<std::size_t, unsigned long long>>> by_object;
+    for (std::size_t i = 0; i < pcs.size(); ++i) {
+        Dl_info info{};
+        if (dladdr(pcs[i], &info) == 0 || info.dli_fname == nullptr)
+            continue;
+        const auto offset = static_cast<unsigned long long>(reinterpret_cast<std::uintptr_t>(pcs[i]) -
+                                                            reinterpret_cast<std::uintptr_t>(info.dli_fbase) - 1);
+        by_object[info.dli_fname].emplace_back(i, offset);
+    }
+    for (const auto& [object, addresses] : by_object) {
+        std::string list;
+        for (const auto& a : addresses) {
+            char hex[24];
+            std::snprintf(hex, sizeof hex, " 0x%llx", a.second);
+            list += hex;
+        }
+        const std::string command =
+            "for s in llvm-symbolizer llvm-symbolizer-21 llvm-symbolizer-20 llvm-symbolizer-19 llvm-symbolizer-18; do "
+            "command -v $s >/dev/null && exec $s --obj='" + object + "' --functions=none --addresses" + list +
+            "; done; exec addr2line -a -i -e '" + object + "'" + list;
+        std::FILE* pipe = popen(command.c_str(), "r");
+        if (pipe == nullptr)
+            continue;
+        std::size_t k = 0;
+        bool started = false;
+        char row[4096];
+        while (std::fgets(row, sizeof row, pipe) != nullptr) {
+            std::string text(row);
+            while (!text.empty() && (text.back() == '\n' || text.back() == '\r'))
+                text.pop_back();
+            if (text.empty())
+                continue;
+            if (text.rfind("0x", 0) == 0) {   // the next address
+                if (started)
+                    ++k;
+                started = true;
+                continue;
+            }
+            if (!started || k >= addresses.size() || text[0] != '/')
+                continue;   // ("??:0": no line)
+            if (const auto space = text.find(" ("); space != std::string::npos)
+                text.erase(space);   // addr2line's " (discriminator N)"
+            // "path:line:column" (llvm-symbolizer) or "path:line" (addr2line)
+            auto colon = text.rfind(':');
+            if (colon == std::string::npos)
+                continue;
+            const auto before = text.rfind(':', colon - 1);
+            if (before != std::string::npos && std::isdigit(static_cast<unsigned char>(text[before + 1])))
+                colon = before;   // past the column
+            const unsigned long line = std::strtoul(text.c_str() + colon + 1, nullptr, 10);
+            if (line != 0)
+                out[addresses[k].first].push_back({text.substr(0, colon), line});
+        }
+        pclose(pipe);
+    }
+#endif
+    return out;
+}
+
+// Where a C++ frame is in the program: its section of the source map, its function, whether the
+// line is in one of the function's guard lambdas, and the Python line.
+struct InProgram {
+    const MapFile* section;
+    const MapFunction* function;
+    bool lambda;
+    long py_line;
+};
+
+bool in_program(const CppFrame& frame, InProgram& out)
+{
+    const char* name = base_name(frame.file);
+    for (const MapFile& m : source_map()) {
+        if (m.cpp_name != name)
+            continue;
+        const MapFunction* best = nullptr;   // the innermost function around the line
+        for (const MapFunction& f : m.functions)
+            if (f.first <= frame.line && frame.line <= f.last && (best == nullptr || f.first >= best->first))
+                best = &f;
+        if (best == nullptr)
+            continue;
+        bool lambda = false;
+        for (const auto& [first, last] : m.lambdas)
+            if (first > best->first && first <= frame.line && frame.line <= last)
+                lambda = true;
+        const MapRecord* record = nullptr;
+        for (const MapRecord& r : m.records)
+            if (r.cpp_line <= frame.line && (record == nullptr || r.cpp_line >= record->cpp_line))
+                record = &r;
+        if (record == nullptr || record->generated)
+            continue;
+        out = {&m, best, lambda || best->machine, static_cast<long>(record->py_line)};
+        return true;
+    }
+    return false;
+}
+
+// The source text of a Python line, from the source map (null where it has none: a build shipped
+// without its map prints the frames without their lines, as CPython does for a missing file).
+const std::string* source_text(const std::string& file, long line)
+{
+    static std::map<std::pair<std::string, long>, std::string> lines;
+    static bool built = false;
+    static std::mutex building;
+    std::lock_guard<std::mutex> hold(building);
+    if (!built) {
+        built = true;
+        for (const MapFile& m : source_map())
+            for (const MapRecord& r : m.records)
+                if (!r.generated && !r.text.empty())
+                    lines.emplace(std::make_pair(m.py_name, static_cast<long>(r.py_line)), r.text);
+    }
+    const auto it = lines.find({file, line});
+    return it == lines.end() ? nullptr : &it->second;
+}
+
+// One entry before it is resolved: a constant one (function), or a native run (the return
+// addresses one jump left, innermost first; bounded: it ends at the frame holding the record).
+struct RawEntry {
+    const Function* function;
+    std::int32_t line;
+    void* const* pcs;
+    std::size_t count;
+    bool bounded;
+};
+
+// The frames of raw entries (outermost first), outermost first, as the report shows them: a native
+// run becomes the program's frames its return addresses are in (a guard's lambda folded into the
+// frame of its function; the runtime's and the standard modules' frames left out, SPEC.md 4.8).
+// At the start of a jump's run (leg), a frame of the function the entry inside it is of is that
+// frame (raise_onward walks from inside the frame whose entry is there already). A bounded run
+// ends at the frame of the function that owns the guard holding the record: the inline frames of
+// its last address past that function are its callers' (an optimiser inlines the guard's function
+// into them), whose own entries follow.
+std::vector<TracebackFrame> resolve(const std::vector<RawEntry>& entries)
+{
+    std::vector<void*> pcs;
+    for (const RawEntry& e : entries)
+        if (e.function == nullptr)
+            pcs.insert(pcs.end(), e.pcs, e.pcs + e.count);
+    const auto symbols = symbolize(pcs);
+    std::vector<TracebackFrame> inner_first;
+    bool open = false;          // the last frame came from a guard's lambda: its function's own follows
+    bool leg_start = false;     // the next frame of the program starts a jump's run
+    std::size_t k = pcs.size();
+    const auto same = [](const TracebackFrame& a, const InProgram& b) {
+        return a.def_line == b.function->def_line && a.name == b.function->name && a.file == b.section->py_name;
+    };
+    for (std::size_t i = entries.size(); i-- > 0;) {
+        const RawEntry& e = entries[i];
+        if (e.function != nullptr) {
+            inner_first.push_back({e.function->name, e.function->file, e.line, e.function->line});
+            open = false;
+            leg_start = false;
+            continue;
+        }
+        k -= e.count;
+        for (std::size_t j = 0; j < e.count; ++j) {
+            const std::vector<CppFrame>& chain = symbols[k + j];
+            if (j == 0)
+                leg_start = true;
+            // the run's last address: where the record's holder (a runtime frame) is followed by
+            // the program's frames, only the first of them is the run's (the guard's function)
+            std::size_t end = chain.size();
+            const bool last = e.bounded && j == e.count - 1;
+            std::vector<InProgram> where(chain.size());
+            std::vector<bool> in(chain.size());
+            for (std::size_t f = 0; f < chain.size(); ++f)
+                in[f] = in_program(chain[f], where[f]);
+            if (last) {
+                bool lambda = false;
+                for (std::size_t f = 0; f < chain.size(); ++f)
+                    lambda = lambda || (in[f] && where[f].lambda);
+                if (e.count > 1 || lambda)
+                    for (std::size_t f = chain.size(); f-- > 1;)
+                        if (!in[f - 1] && in[f]) {
+                            bool before = false;   // a program frame inside the holder: the holder is a runtime frame between
+                            for (std::size_t g = 0; g + 1 < f; ++g)
+                                before = before || in[g];
+                            if (before || e.count > 1) {
+                                end = f + 1;
+                                break;
+                            }
+                        }
+            }
+            for (std::size_t f = 0; f < end; ++f) {
+                if (!in[f])
+                    continue;
+                const InProgram& at = where[f];
+                if (!inner_first.empty() && (open || leg_start) && same(inner_first.back(), at)) {
+                    open = at.lambda;   // the same frame, further out
+                    leg_start = false;
+                    continue;
+                }
+                leg_start = false;
+                inner_first.push_back({at.function->name, at.section->py_name, static_cast<std::int32_t>(at.py_line),
+                                       static_cast<std::int32_t>(at.function->def_line)});
+                open = at.lambda;
+            }
+        }
+    }
+    std::vector<TracebackFrame> frames(inner_first.rbegin(), inner_first.rend());
+    // the main guard's <module> frame (run_main) before the module top's own: one frame
+    if (frames.size() >= 2 && frames[0].name == "<module>" && frames[1].name == "<module>" && frames[0].file == frames[1].file)
+        frames.erase(frames.begin());
+    return frames;
+}
+
+std::vector<RawEntry> raw_entries(const Traceback* tb)
+{
+    std::vector<RawEntry> entries;
+    for (const Traceback* t = tb; t != nullptr; t = t->next)
+        if (t->function != nullptr || t->native != 0)
+            entries.push_back({t->function, t->line, t->pcs(), t->function != nullptr ? 0 : t->native, true});
+    return entries;
+}
+
+// StackSummary.format: each frame and its source line; a frame repeated more than three times
+// in a row is printed three times, then counted.
+std::string format_frames(const std::vector<TracebackFrame>& frames)
+{
+    std::string out;
+    const TracebackFrame* last = nullptr;
+    long count = 0;
+    const auto repeated = [&] {
+        if (count > 3) {
+            const long more = count - 3;
+            out += "  [Previous line repeated " + std::to_string(more) + " more time" + (more > 1 ? "s" : "") + "]\n";
+        }
+    };
+    for (const TracebackFrame& f : frames) {
+        if (last == nullptr || last->file != f.file || last->line != f.line || last->name != f.name) {
+            repeated();
+            last = &f;
+            count = 0;
+        }
+        if (++count > 3)
+            continue;
+        out += "  File \"" + f.file + "\", line " + std::to_string(f.line) + ", in " + f.name + "\n";
+        if (const std::string* text = detail::finalizing_globals ? nullptr : source_text(f.file, f.line))
+            out += "    " + *text + "\n";
+    }
+    repeated();
+    return out;
+}
+
+// TracebackException.format_exception_only: the class's name (qualified by its module outside
+// __main__, as the descriptor holds it) and str(e), then the notes, a line each.
+std::string exception_only(const BaseException* e)
+{
+    std::string out = descriptor_of(e)->name;
+    const str text = exception_str(e);
+    if (!text.view().empty()) {
+        out += ": ";
+        out += text.view();
+    }
+    out += "\n";
+    if (e->notes_ != nullptr) {
+        const auto* notes = static_cast<const ListObject<str>*>(e->notes_);
+        for (const auto& slot : notes->items) {
+            out += detail::ListSlot<str>::get(slot).view();
+            out += "\n";
+        }
+    }
+    return out;
+}
+
+}  // namespace
+
+std::vector<TracebackFrame> traceback_frames(const Traceback* tb)
+{
+    return resolve(raw_entries(tb));
+}
+
+// traceback.format_exception's text (what CPython's default excepthook writes): the chain from the
+// first cause or context, each with its traceback, its last line and its notes, joined by
+// CPython's sentences. An exception met again in the chain ends it (TracebackException's _seen).
+std::string format_exception_text(const BaseException* top)
+{
+    std::vector<std::pair<const char*, const BaseException*>> chain;
+    std::unordered_set<const BaseException*> seen;
+    for (const BaseException* e = top; e != nullptr && seen.insert(e).second;) {
+        const BaseException* next = nullptr;
+        const char* sentence = nullptr;
+        if (e->cause != nullptr && seen.count(e->cause) == 0) {
+            next = e->cause;
+            sentence = "\nThe above exception was the direct cause of the following exception:\n\n";
+        } else if (e->context != nullptr && !e->suppress_context && seen.count(e->context) == 0) {
+            next = e->context;
+            sentence = "\nDuring handling of the above exception, another exception occurred:\n\n";
+        }
+        chain.emplace_back(sentence, e);
+        e = next;
+    }
+    std::string out;
+    for (auto it = chain.rbegin(); it != chain.rend(); ++it) {
+        if (it->first != nullptr)
+            out += it->first;
+        const BaseException* e = it->second;
+        std::string where = format_frames(traceback_frames(e->traceback));
+#if defined(__EMSCRIPTEN__)
+        // no stack to walk: an operation's error that jumped names its innermost frame by the
+        // generated function and wasm offset, which snakehead run and snakehead symbolize rewrite
+        if (e->fault_text_ != nullptr && e->raised_in[0] != '\0')
+            where += std::string("  in ") + e->raised_in + " (wasm offset " + e->raised_offset + ")\n";
+#endif
+        if (!where.empty())
+            out += "Traceback (most recent call last):\n" + where;
+        out += exception_only(e);
+    }
+    return out;
+}
+
+str format_exception(const BaseException* e)
+{
+    return str(std::string_view(format_exception_text(e)));
+}
+
+void each_traceback_frame(const BaseException* e, void (*f)(void* data, const char* name, const char* file, std::int32_t line),
+                          void* data)
+{
+    if (e == nullptr)
+        return;
+    for (const TracebackFrame& frame : traceback_frames(e->traceback))
+        f(data, frame.name.c_str(), frame.file.c_str(), frame.line);
+}
+
+// (fault_state.hpp) The frames of a fatal error's report: the native stack from the caller of
+// report_fatal outward, as far as the debug information names the program's frames; empty when
+// none is named.
+std::string fatal_frames()
+{
+    const std::size_t n = walk_all(nullptr);
+    const std::vector<void*> pcs(walk_buffer.begin(), walk_buffer.begin() + static_cast<std::ptrdiff_t>(n));
+    const std::vector<RawEntry> entries{{nullptr, 0, pcs.data(), n, false}};
+    const std::vector<TracebackFrame> frames = resolve(entries);
+    return frames.empty() ? std::string() : "Traceback (most recent call last):\n" + format_frames(frames);
+}
+
 #if defined(__EMSCRIPTEN__)
 // the context fault's wasm location (wasm_file and wasm_offset hold the last fault's)
 std::string context_wasm_file;
@@ -366,26 +925,27 @@ std::string one_report(FaultKind kind, const char* message, void* address, const
 
 }  // namespace
 
-// The whole report, however long; fault_report copies it into the host's buffer.
+// The whole report, however long; fault_report copies it into the host's buffer: the exception's
+// (format_exception_text), or for a fault without an object (the heap ran out) its kind, message
+// and place.
 std::string fault_report_text()
 {
     const Context& c = ctx();
+    if (c.fault_object != nullptr)
+        return format_exception_text(c.fault_object);
     const std::string none;
     std::string text;
-    const std::string uncaught =
-        c.fault.kind == FaultKind::Uncaught && c.fault_object != nullptr ? detail::uncaught_message(c.fault_object) : std::string();
-    const char* message = uncaught.empty() ? c.fault.message : uncaught.c_str();
 #if defined(__EMSCRIPTEN__)
     if (c.fault.has_context)
         text = one_report(c.fault.context_kind, context_text.c_str(), c.fault.context_address, context_wasm_file,
                           context_wasm_offset) +
                "\nDuring handling of the above exception, another exception occurred:\n\n";
-    text += one_report(c.fault.kind, message, c.fault.address, wasm_file, wasm_offset);
+    text += one_report(c.fault.kind, c.fault.message, c.fault.address, wasm_file, wasm_offset);
 #else
     if (c.fault.has_context)
         text = one_report(c.fault.context_kind, context_text.c_str(), c.fault.context_address, none, none) +
                "\nDuring handling of the above exception, another exception occurred:\n\n";
-    text += one_report(c.fault.kind, message, c.fault.address, none, none);
+    text += one_report(c.fault.kind, c.fault.message, c.fault.address, none, none);
 #endif
     return text;
 }
@@ -395,43 +955,66 @@ void fault_report(char* out, std::size_t size)
     std::snprintf(out, size, "%s", fault_report_text().c_str());
 }
 
+namespace {
+
+// An exception CPython reports as unraisable (its default sys.unraisablehook): the traceback,
+// then the class and ": " and str(e) (the colon also when str(e) is empty), no chain, no notes.
+void write_unraisable(const char* heading, const BaseException* e)
+{
+    std::string text = heading;
+    const std::vector<TracebackFrame> frames = traceback_frames(e->traceback);
+    std::string where = format_frames(frames);
+#if defined(__EMSCRIPTEN__)
+    if (e->fault_text_ != nullptr && e->raised_in[0] != '\0')
+        where += std::string("  in ") + e->raised_in + " (wasm offset " + e->raised_offset + ")\n";
+#endif
+    if (!where.empty())
+        text += "Traceback (most recent call last):\n" + where;
+    text += descriptor_of(e)->name;
+    text += ": ";
+    text += exception_str(e).view();
+    text += "\n";
+    std::fflush(stdout);
+    std::fputs(text.c_str(), stderr);
+    std::fflush(stderr);
+}
+
+}  // namespace
+
 namespace detail {
+
+bool finalizing_globals = false;
 
 void close_ignored(const char* generator, BaseException* e)
 {
-    std::string where;
+    const std::string heading = std::string("Exception ignored while closing generator <generator object ") + generator + ">:\n";
     if (e != nullptr) {
-#if defined(__EMSCRIPTEN__)
-        if (e->raised_in[0] != '\0')
-            where = std::string("  in ") + e->raised_in + " (wasm offset " + e->raised_offset + ")\n";
-#else
-        if (e->raised_at != nullptr)
-            where = location_lines(e->raised_at);
-#endif
+        write_unraisable(heading.c_str(), e);
+        return;
     }
     std::fflush(stdout);
-    std::fprintf(stderr,
-                 "Exception ignored while closing generator <generator object %s>:\nTraceback (most recent call last):\n%s%s\n",
-                 generator, where.c_str(), e != nullptr ? descriptor_of(e)->name : "RuntimeError: generator ignored GeneratorExit");
+    std::fprintf(stderr, "%sRuntimeError: generator ignored GeneratorExit\n", heading.c_str());
 }
 
 // A dropped generator's close left by a fault (an operation's error in its cleanups, which the
 // runtime raises by a jump to the close's host entry): reported as ignored, as CPython reports
-// it, with the fault's place and message (the context's fault, as the report of an uncaught one).
+// it.
 void close_fault_ignored(const char* generator)
 {
     const Context& c = ctx();
-    const std::string uncaught =
-        c.fault.kind == FaultKind::Uncaught && c.fault_object != nullptr ? detail::uncaught_message(c.fault_object) : std::string();
-    const char* message = uncaught.empty() ? c.fault.message : uncaught.c_str();
+    const std::string heading = std::string("Exception ignored while closing generator <generator object ") + generator + ">:\n";
+    if (c.fault_object != nullptr) {
+        write_unraisable(heading.c_str(), c.fault_object);
+        return;
+    }
 #if defined(__EMSCRIPTEN__)
-    const std::string text = one_report(c.fault.kind, message, c.fault.address, wasm_file, wasm_offset);
+    const std::string text = one_report(c.fault.kind, c.fault.message, c.fault.address, wasm_file, wasm_offset);
 #else
     const std::string none;
-    const std::string text = one_report(c.fault.kind, message, c.fault.address, none, none);
+    const std::string text = one_report(c.fault.kind, c.fault.message, c.fault.address, none, none);
 #endif
     std::fflush(stdout);
-    std::fprintf(stderr, "Exception ignored while closing generator <generator object %s>:\n%s", generator, text.c_str());
+    std::fprintf(stderr, "%s%s", heading.c_str(), text.c_str());
 }
 
 }  // namespace detail
@@ -455,23 +1038,11 @@ int main_status(bool faulted)
     const BaseException* uncaught = faulted ? (ctx().fault.kind == FaultKind::Uncaught ? ctx().fault_object : nullptr) : ctx().raised;
     if (uncaught != nullptr && is<SystemExit>(uncaught))
         return system_exit_status(uncaught);
-    if (faulted) {
-        std::fputs(fault_report_text().c_str(), stderr);
-        std::fflush(stderr);
-        return 1;
-    }
-    if (raised()) {
-        // an uncaught user exception: where it was first raised, as CPython's innermost frame
-        const BaseException* e = ctx().raised;
-        std::string where;
-#if defined(__EMSCRIPTEN__)
-        if (e->raised_in[0] != '\0')
-            where = std::string("  in ") + e->raised_in + " (wasm offset " + e->raised_offset + ")\n";
-#else
-        if (e->raised_at != nullptr)
-            where = location_lines(e->raised_at);
-#endif
-        std::fprintf(stderr, "Traceback (most recent call last):\n%s%s\n", where.c_str(), descriptor_of(e)->name);
+    if (faulted || raised()) {
+        // CPython's report (4.8); stdout first, as CPython flushes it at exit
+        std::fflush(stdout);
+        const std::string text = faulted ? fault_report_text() : format_exception_text(ctx().raised);
+        std::fputs(text.c_str(), stderr);
         std::fflush(stderr);
         return 1;
     }
@@ -482,10 +1053,24 @@ int main_status(bool faulted)
 
 int run_main(void (*body)(), int argc, char** argv)
 {
+    return run_main(body, argc, argv, nullptr, 0);
+}
+
+int run_main(void (*body)(), int argc, char** argv, const Function* top, std::int32_t line)
+{
     init_argv(argc, argv);
     auto run = [&] { body(); };
     const bool faulted = !detail::enter_as(RecoveryRole::main, run);
     std::fflush(stdout);
+    // the main guard's frame, outermost (a <module> frame of the module's top inside it, when the
+    // exception came from there, stands for it: traceback_frames)
+    if (BaseException* e = faulted ? ctx().fault_object : ctx().raised; e != nullptr && top != nullptr) {
+        Traceback* tb = make<Traceback>();
+        tb->next = shaded(e->traceback);
+        tb->function = top;
+        tb->line = line;
+        e->traceback = shaded(tb);
+    }
     if (stopped() != Fatal::none)   // a host entry inside the program (a driver) was stopped
         return 1;   // (status 1 for every kind, as an uncaught exception)
     const int status = main_status(faulted);

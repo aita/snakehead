@@ -160,6 +160,7 @@ held::held(snakehead::Int seed) : seed(seed) {}
 // L48: try (except): the body, to its next yield (false when it ends)
 bool held::body_1(snakehead::Int& out)
 {
+    [[maybe_unused]] static constexpr snakehead::Function fn_{"held", "regions.py", 45};
     switch (tstate_1) {
     case 0:
         // L49: try:
@@ -178,6 +179,7 @@ bool held::body_1(snakehead::Int& out)
         return true;
     case 2:;
         if (snakehead::raised()) {
+            snakehead::tb_here(&fn_, 52);
             tstate_1 = 0;
             return false;
         }
@@ -187,6 +189,7 @@ bool held::body_1(snakehead::Int& out)
         return true;
     case 3:;
         if (snakehead::raised()) {
+            snakehead::tb_here(&fn_, 53);
             tstate_1 = 0;
             return false;
         }
@@ -203,20 +206,24 @@ bool held::body_1(snakehead::Int& out)
 // L49: try (finally): the body, to its next yield (false when it ends)
 bool held::body_2(snakehead::Int& out)
 {
+    [[maybe_unused]] static constexpr snakehead::Function fn_{"held", "regions.py", 45};
     switch (tstate_2) {
     case 0:
         // L50: raise Boom(Payload(seed))
         payload_1 = snakehead::init(snakehead::make<Payload>(), seed);
         if (snakehead::raised()) {
+            snakehead::tb_here(&fn_, 50);
             tstate_2 = 0;
             return false;
         }
         boom_1 = snakehead::init(snakehead::make<Boom>(), payload_1);
         if (snakehead::raised()) {
+            snakehead::tb_here(&fn_, 50);
             tstate_2 = 0;
             return false;
         }
         snakehead::raise(boom_1);
+        snakehead::tb_here(&fn_, 50);
         tstate_2 = 0;
         return false;
     }
@@ -227,6 +234,7 @@ bool held::body_2(snakehead::Int& out)
 // L49: finally: (when an error that stays a fault unwinds the try, without suspending at its yields)
 void held::finally_2()
 {
+    [[maybe_unused]] static constexpr snakehead::Function fn_{"held", "regions.py", 45};
     // L52: yield 1
     // (a fault is unwinding: not suspended here)
     // L53: yield 2
@@ -236,6 +244,7 @@ void held::finally_2()
 // The machine: runs to the next yield (true) or to the end (false).
 bool held::__snk_step(snakehead::Int& out)
 {
+    [[maybe_unused]] static constexpr snakehead::Function fn_{"held", "regions.py", 45};
     const int __snk_resume = state;
     state = snakehead::running_state;
     switch (__snk_resume) {
@@ -256,6 +265,7 @@ bool held::__snk_step(snakehead::Int& out)
             tmp_1 = e->payload->name;
             total_1 = e->payload->total();
             if (snakehead::raised()) {
+                snakehead::tb_here(&fn_, 55);
                 state = -1;
                 return snakehead::raised_out(this);
             }
@@ -271,6 +281,7 @@ bool held::__snk_step(snakehead::Int& out)
         return true;
     case 2:;
         if (snakehead::raised()) {
+            snakehead::tb_here(&fn_, 56);
             state = -1;
             return snakehead::raised_out(this);
         }
@@ -343,6 +354,7 @@ scoped::scoped(snakehead::Int seed) : seed(seed) {}
 // L61: with: the body, to its next yield (false when it ends)
 bool scoped::body_1(snakehead::Int& out)
 {
+    [[maybe_unused]] static constexpr snakehead::Function fn_{"scoped", "regions.py", 59};
     switch (tstate_1) {
     case 0:
         for (k = 0; k < 3; k++) {
@@ -352,6 +364,7 @@ bool scoped::body_1(snakehead::Int& out)
             return true;
         case 1:;
             if (snakehead::raised()) {
+                snakehead::tb_here(&fn_, 63);
                 tstate_1 = 0;
                 return false;
             }
@@ -364,6 +377,7 @@ bool scoped::body_1(snakehead::Int& out)
 // The machine: runs to the next yield (true) or to the end (false).
 bool scoped::__snk_step(snakehead::Int& out)
 {
+    [[maybe_unused]] static constexpr snakehead::Function fn_{"scoped", "regions.py", 59};
     const int __snk_resume = state;
     state = snakehead::running_state;
     switch (__snk_resume) {
@@ -373,17 +387,20 @@ bool scoped::__snk_step(snakehead::Int& out)
         // L61: with Scope(Payload(seed)):
         payload_1 = snakehead::init(snakehead::make<Payload>(), seed);
         if (snakehead::raised()) {
+            snakehead::tb_here(&fn_, 61);
             state = -1;
             return snakehead::raised_out(this);
         }
         scope_1 = snakehead::init(snakehead::make<Scope>(), payload_1);
         if (snakehead::raised()) {
+            snakehead::tb_here(&fn_, 61);
             state = -1;
             return snakehead::raised_out(this);
         }
         with_1 = scope_1;
         with_1->enter_();
         if (snakehead::raised()) {
+            snakehead::tb_here(&fn_, 61);
             state = -1;
             return snakehead::raised_out(this);
         }
@@ -403,6 +420,7 @@ bool scoped::__snk_step(snakehead::Int& out)
         return true;
     case 2:;
         if (snakehead::raised()) {
+            snakehead::tb_here(&fn_, 64);
             state = -1;
             return snakehead::raised_out(this);
         }
@@ -465,6 +483,7 @@ inner::inner(snakehead::Int seed) : seed(seed) {}
 // L69: try (finally): the body, to its next yield (false when it ends)
 bool inner::body_1(snakehead::Int& out)
 {
+    [[maybe_unused]] static constexpr snakehead::Function fn_{"inner", "regions.py", 67};
     switch (tstate_1) {
     case 0:
         v_seq_1 = p->values;
@@ -478,6 +497,7 @@ bool inner::body_1(snakehead::Int& out)
             return true;
         case 1:;
             if (snakehead::raised()) {
+                snakehead::tb_here(&fn_, 71);
                 tstate_1 = 0;
                 return false;
             }
@@ -490,17 +510,21 @@ bool inner::body_1(snakehead::Int& out)
 // L69: finally: (when an error that stays a fault unwinds the try)
 void inner::finally_1()
 {
+    [[maybe_unused]] static constexpr snakehead::Function fn_{"inner", "regions.py", 67};
     // L73: print("inner finally", p.name, p.total())
     snakehead::str tmp_1 = p->name;
     snakehead::Int total_1 = p->total();
-    if (snakehead::raised())
+    if (snakehead::raised()) {
+        snakehead::tb_here(&fn_, 73);
         return;
+    }
     snakehead::print("inner finally", tmp_1, total_1);
 }
 
 // The machine: runs to the next yield (true) or to the end (false).
 bool inner::__snk_step(snakehead::Int& out)
 {
+    [[maybe_unused]] static constexpr snakehead::Function fn_{"inner", "regions.py", 67};
     const int __snk_resume = state;
     state = snakehead::running_state;
     switch (__snk_resume) {
@@ -509,6 +533,7 @@ bool inner::__snk_step(snakehead::Int& out)
     case 0:
         p = snakehead::init(snakehead::make<Payload>(), seed);
         if (snakehead::raised()) {
+            snakehead::tb_here(&fn_, 68);
             state = -1;
             return snakehead::raised_out(this);
         }
@@ -590,6 +615,7 @@ outer::outer(snakehead::Int seed) : seed(seed) {}
 // L79: try (finally): the body, to its next yield (false when it ends)
 bool outer::body_1(snakehead::Int& out)
 {
+    [[maybe_unused]] static constexpr snakehead::Function fn_{"outer", "regions.py", 76};
     switch (tstate_1) {
     case 0:
         // L80: for v in inner(seed):
@@ -613,12 +639,14 @@ bool outer::body_1(snakehead::Int& out)
 // L79: finally: (when an error that stays a fault unwinds the try)
 void outer::finally_1()
 {
+    [[maybe_unused]] static constexpr snakehead::Function fn_{"outer", "regions.py", 76};
     snakehead::print("outer finally");
 }
 
 // L80: for: the body, to its next yield (false when it ends)
 bool outer::body_2(snakehead::Int& out)
 {
+    [[maybe_unused]] static constexpr snakehead::Function fn_{"outer", "regions.py", 76};
     switch (tstate_2) {
     case 0:
         while (inner_1->__snk_next(v)) {
@@ -631,11 +659,13 @@ bool outer::body_2(snakehead::Int& out)
             return true;
         case 1:;
             if (snakehead::raised()) {
+                snakehead::tb_here(&fn_, 83);
                 tstate_2 = 0;
                 return false;
             }
         }
         if (snakehead::raised()) {
+            snakehead::tb_here(&fn_, 80);
             tstate_2 = 0;
             return false;
         }
@@ -647,6 +677,7 @@ bool outer::body_2(snakehead::Int& out)
 // The machine: runs to the next yield (true) or to the end (false).
 bool outer::__snk_step(snakehead::Int& out)
 {
+    [[maybe_unused]] static constexpr snakehead::Function fn_{"outer", "regions.py", 76};
     const int __snk_resume = state;
     state = snakehead::running_state;
     switch (__snk_resume) {
@@ -674,6 +705,7 @@ bool outer::__snk_step(snakehead::Int& out)
         return true;
     case 2:;
         if (snakehead::raised()) {
+            snakehead::tb_here(&fn_, 86);
             state = -1;
             return snakehead::raised_out(this);
         }
@@ -741,17 +773,20 @@ dropped::dropped(snakehead::Int seed, Saved* sink) : seed(seed), sink(sink) {}
 // L105: try (finally): the body, to its next yield (false when it ends)
 bool dropped::body_1(snakehead::Int& out)
 {
+    [[maybe_unused]] static constexpr snakehead::Function fn_{"dropped", "regions.py", 100};
     switch (tstate_1) {
     case 0:
         // L106: with Scope(p):
         scope_1 = snakehead::init(snakehead::make<Scope>(), p);
         if (snakehead::raised()) {
+            snakehead::tb_here(&fn_, 106);
             tstate_1 = 0;
             return false;
         }
         with_2 = scope_1;
         with_2->enter_();
         if (snakehead::raised()) {
+            snakehead::tb_here(&fn_, 106);
             tstate_1 = 0;
             return false;
         }
@@ -773,6 +808,7 @@ bool dropped::body_1(snakehead::Int& out)
 // L105: finally: (when an error that stays a fault unwinds the try)
 void dropped::finally_1()
 {
+    [[maybe_unused]] static constexpr snakehead::Function fn_{"dropped", "regions.py", 100};
     sink->payloads.append(p);
     snakehead::print("dropped finally", p->name, snakehead::len(sink->payloads));
 }
@@ -780,6 +816,7 @@ void dropped::finally_1()
 // L106: with: the body, to its next yield (false when it ends)
 bool dropped::body_2(snakehead::Int& out)
 {
+    [[maybe_unused]] static constexpr snakehead::Function fn_{"dropped", "regions.py", 100};
     switch (tstate_2) {
     case 0:
         for (k = 0; k < 100; k++) {
@@ -789,6 +826,7 @@ bool dropped::body_2(snakehead::Int& out)
             return true;
         case 1:;
             if (snakehead::raised()) {
+                snakehead::tb_here(&fn_, 108);
                 tstate_2 = 0;
                 return false;
             }
@@ -801,6 +839,7 @@ bool dropped::body_2(snakehead::Int& out)
 // The machine: runs to the next yield (true) or to the end (false).
 bool dropped::__snk_step(snakehead::Int& out)
 {
+    [[maybe_unused]] static constexpr snakehead::Function fn_{"dropped", "regions.py", 100};
     const int __snk_resume = state;
     state = snakehead::running_state;
     switch (__snk_resume) {
@@ -809,6 +848,7 @@ bool dropped::__snk_step(snakehead::Int& out)
     case 0:
         p = snakehead::init(snakehead::make<Payload>(), seed);
         if (snakehead::raised()) {
+            snakehead::tb_here(&fn_, 104);
             state = -1;
             return snakehead::raised_out(this);
         }
@@ -894,6 +934,7 @@ nest::nest(snakehead::Int seed, Saved* sink) : seed(seed), sink(sink) {}
 // L116: try (finally): the body, to its next yield (false when it ends)
 bool nest::body_1(snakehead::Int& out)
 {
+    [[maybe_unused]] static constexpr snakehead::Function fn_{"nest", "regions.py", 114};
     switch (tstate_1) {
     case 0:
         // L117: yield from dropped(seed, sink)
@@ -904,6 +945,7 @@ bool nest::body_1(snakehead::Int& out)
             return true;
         }
         if (snakehead::raised()) {
+            snakehead::tb_here(&fn_, 117);
             tstate_1 = 0;
             return false;
         }
@@ -915,12 +957,14 @@ bool nest::body_1(snakehead::Int& out)
 // L116: finally: (when an error that stays a fault unwinds the try)
 void nest::finally_1()
 {
+    [[maybe_unused]] static constexpr snakehead::Function fn_{"nest", "regions.py", 114};
     snakehead::print("nest finally", seed);
 }
 
 // The machine: runs to the next yield (true) or to the end (false).
 bool nest::__snk_step(snakehead::Int& out)
 {
+    [[maybe_unused]] static constexpr snakehead::Function fn_{"nest", "regions.py", 114};
     const int __snk_resume = state;
     state = snakehead::running_state;
     switch (__snk_resume) {
@@ -1003,6 +1047,7 @@ faulty::faulty(snakehead::Int seed, Saved* sink) : seed(seed), sink(sink) {}
 // L125: try (finally): the body, to its next yield (false when it ends)
 bool faulty::body_1(snakehead::Int& out)
 {
+    [[maybe_unused]] static constexpr snakehead::Function fn_{"faulty", "regions.py", 122};
     switch (tstate_1) {
     case 0:
         for (k = 0; k < 100; k++) {
@@ -1012,6 +1057,7 @@ bool faulty::body_1(snakehead::Int& out)
             return true;
         case 1:;
             if (snakehead::raised()) {
+                snakehead::tb_here(&fn_, 127);
                 tstate_1 = 0;
                 return false;
             }
@@ -1024,6 +1070,7 @@ bool faulty::body_1(snakehead::Int& out)
 // L125: finally: (when an error that stays a fault unwinds the try)
 void faulty::finally_1()
 {
+    [[maybe_unused]] static constexpr snakehead::Function fn_{"faulty", "regions.py", 122};
     snakehead::print("faulty finally", snakehead::len(sink->payloads));
     snakehead::print(sink->payloads[99]->name);
     snakehead::print("never");
@@ -1032,6 +1079,7 @@ void faulty::finally_1()
 // The machine: runs to the next yield (true) or to the end (false).
 bool faulty::__snk_step(snakehead::Int& out)
 {
+    [[maybe_unused]] static constexpr snakehead::Function fn_{"faulty", "regions.py", 122};
     const int __snk_resume = state;
     state = snakehead::running_state;
     switch (__snk_resume) {

@@ -1,14 +1,17 @@
 snakehead-sourcemap 1
 file named_tuples.cppm named_tuples.py
+0 70 main()
 26 10 class Point(NamedTuple):
 60 18 class Person(NamedTuple):
 83 24 class Grade(NamedTuple):
 111 30 class Marked:
 file named_tuples.impl.cpp named_tuples.py
+0 70 main()
 g 26
 g 32
 86 14 def norm1(self) -> int:
 91 15 return abs(self.x) + abs(self.y)
+f 87 92 14 norm1
 g 112
 g 119
 g 147
@@ -20,6 +23,7 @@ g 226
 g 238
 259 35 def shift(p: Point, dx: int) -> Point:
 264 36 return p._replace(x=p.x + dx)
+f 260 265 35 shift
 268 39 def main() -> None:
 280 40 p = Point(3, -4)
 281 41 q = Point(1)
@@ -48,3 +52,4 @@ g 238
 318 64 print(m, m < Marked(Point(1, 3)), m >= Marked(Point(1, 2), 1), m == Marked(Point(1, 2), 1))
 320 65 marks: set[Marked] = {m, Marked(Point(1, 2), 1), Marked(q)}
 321 66 print(len(marks), Marked(Point(1, 0)) in marks)
+f 269 322 39 main

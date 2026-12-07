@@ -65,6 +65,24 @@ inline std::int64_t enum_index_(Perm, snakehead::Int value)
 {
     static std::string message;
     message = "<flag 'Perm'> invalid value " + snakehead::to_text(value);
+    const auto length = [](std::int64_t x) {
+        int n = 0;
+        for (std::uint64_t m = x < 0 ? 0 - static_cast<std::uint64_t>(x) : static_cast<std::uint64_t>(x); m != 0; m >>= 1)
+            ++n;
+        return n;
+    };
+    const auto bits = [&](std::int64_t x, int width) {
+        const char sign = x < 0 ? '1' : '0';
+        std::string digits;
+        for (int k = length(x) - 1; k >= 0; --k)
+            digits += ((static_cast<std::uint64_t>(x) >> k) & 1) != 0 ? '1' : '0';
+        if (static_cast<int>(digits.size()) < width)
+            digits.insert(0, static_cast<std::size_t>(width) - digits.size(), sign);
+        return std::string("0b") + sign + ' ' + digits;
+    };
+    const std::int64_t v = value.value(), mask = 7;
+    const int width = length(v) > length(mask) ? length(v) : length(mask);
+    message += "\n    given " + bits(v, width) + "\n  allowed " + bits(mask, width);
     return message.c_str();
 }
 

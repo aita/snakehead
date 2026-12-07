@@ -3,7 +3,11 @@
 import snakehead;
 import report;
 
+static constexpr snakehead::Function snk_module_{"<module>", "report.py", 1};
+
+
+
 int main(int argc, char** argv)
 {
-    return snakehead::run_main(report::main, argc, argv);
+    return snakehead::run_main(report::main, argc, argv, &snk_module_, 13);
 }

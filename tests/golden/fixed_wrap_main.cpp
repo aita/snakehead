@@ -3,7 +3,11 @@
 import snakehead;
 import fixed_wrap;
 
+static constexpr snakehead::Function snk_module_{"<module>", "fixed_wrap.py", 1};
+
+
+
 int main(int argc, char** argv)
 {
-    return snakehead::run_main(fixed_wrap::main, argc, argv);
+    return snakehead::run_main(fixed_wrap::main, argc, argv, &snk_module_, 145);
 }

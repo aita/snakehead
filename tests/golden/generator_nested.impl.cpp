@@ -31,6 +31,8 @@ each_gen::each_gen(snakehead::list<snakehead::Int> xs, snakehead::Int offset, sn
 // The machine: runs to the next yield (true) or to the end (false).
 bool each_gen::__snk_step(snakehead::Int& out)
 {
+    [[maybe_unused]] static constexpr snakehead::Function fn_{"each_gen", "generator_nested.py",
+                                                              11};
     const int __snk_resume = state;
     state = snakehead::running_state;
     switch (__snk_resume) {
@@ -48,6 +50,7 @@ bool each_gen::__snk_step(snakehead::Int& out)
             return true;
         case 1:;
             if (snakehead::raised()) {
+                snakehead::tb_here(&fn_, 13);
                 state = -1;
                 return snakehead::raised_out(this);
             }
@@ -105,6 +108,8 @@ walk_gen::walk_gen(snakehead::list<snakehead::str> xs, snakehead::str label) : x
 // L22: try (finally): the body, to its next yield (false when it ends)
 bool walk_gen::body_1(snakehead::str& out)
 {
+    [[maybe_unused]] static constexpr snakehead::Function fn_{"walk_gen", "generator_nested.py",
+                                                              21};
     switch (tstate_1) {
     case 0:
         x_seq_1 = xs;
@@ -118,6 +123,7 @@ bool walk_gen::body_1(snakehead::str& out)
             return true;
         case 1:;
             if (snakehead::raised()) {
+                snakehead::tb_here(&fn_, 24);
                 tstate_1 = 0;
                 return false;
             }
@@ -130,12 +136,16 @@ bool walk_gen::body_1(snakehead::str& out)
 // L22: finally: (when an error that stays a fault unwinds the try)
 void walk_gen::finally_1()
 {
+    [[maybe_unused]] static constexpr snakehead::Function fn_{"walk_gen", "generator_nested.py",
+                                                              21};
     snakehead::print("walk closed");
 }
 
 // The machine: runs to the next yield (true) or to the end (false).
 bool walk_gen::__snk_step(snakehead::str& out)
 {
+    [[maybe_unused]] static constexpr snakehead::Function fn_{"walk_gen", "generator_nested.py",
+                                                              21};
     const int __snk_resume = state;
     state = snakehead::running_state;
     switch (__snk_resume) {
@@ -220,6 +230,8 @@ count_gen::count_gen(snakehead::Int start, snakehead::Int n) : start(start), n(n
 // The machine: runs to the next yield (true) or to the end (false).
 bool count_gen::__snk_step(snakehead::Int& out)
 {
+    [[maybe_unused]] static constexpr snakehead::Function fn_{"count_gen", "generator_nested.py",
+                                                              37};
     const int __snk_resume = state;
     state = snakehead::running_state;
     switch (__snk_resume) {
@@ -233,6 +245,7 @@ bool count_gen::__snk_step(snakehead::Int& out)
             return true;
         case 1:;
             if (snakehead::raised()) {
+                snakehead::tb_here(&fn_, 39);
                 state = -1;
                 return snakehead::raised_out(this);
             }
@@ -288,6 +301,8 @@ inner_gen::inner_gen(snakehead::list<snakehead::str> names, snakehead::str prefi
 // The machine: runs to the next yield (true) or to the end (false).
 bool inner_gen::__snk_step(snakehead::str& out)
 {
+    [[maybe_unused]] static constexpr snakehead::Function fn_{"inner_gen", "generator_nested.py",
+                                                              48};
     const int __snk_resume = state;
     state = snakehead::running_state;
     switch (__snk_resume) {
@@ -305,6 +320,7 @@ bool inner_gen::__snk_step(snakehead::str& out)
             return true;
         case 1:;
             if (snakehead::raised()) {
+                snakehead::tb_here(&fn_, 50);
                 state = -1;
                 return snakehead::raised_out(this);
             }
@@ -358,6 +374,7 @@ avg_gen::avg_gen(double scale) : scale(scale) {}
 // The machine: runs to the next yield (true) or to the end (false).
 bool avg_gen::__snk_step(double& out)
 {
+    [[maybe_unused]] static constexpr snakehead::Function fn_{"avg_gen", "generator_nested.py", 61};
     const int __snk_resume = state;
     state = snakehead::running_state;
     switch (__snk_resume) {
@@ -373,10 +390,12 @@ bool avg_gen::__snk_step(double& out)
             return true;
         case 1:;
             if (snakehead::raised()) {
+                snakehead::tb_here(&fn_, 65);
                 state = -1;
                 return snakehead::raised_out(this);
             }
             if (!snakehead::take_sent<false>(x, sent, "float")) {
+                snakehead::tb_here(&fn_, 65);
                 state = -1;
                 return snakehead::raised_out(this);
             }

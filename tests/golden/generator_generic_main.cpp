@@ -3,7 +3,11 @@
 import snakehead;
 import generator_generic;
 
+static constexpr snakehead::Function snk_module_{"<module>", "generator_generic.py", 1};
+
+
+
 int main(int argc, char** argv)
 {
-    return snakehead::run_main(generator_generic::main, argc, argv);
+    return snakehead::run_main(generator_generic::main, argc, argv, &snk_module_, 85);
 }

@@ -3,7 +3,11 @@
 import snakehead;
 import reflect_fields;
 
+static constexpr snakehead::Function snk_module_{"<module>", "reflect_fields.py", 1};
+
+
+
 int main(int argc, char** argv)
 {
-    return snakehead::run_main(reflect_fields::main, argc, argv);
+    return snakehead::run_main(reflect_fields::main, argc, argv, &snk_module_, 174);
 }

@@ -69,6 +69,8 @@ counted::counted(snakehead::str name) : name(name) {}
 // L28: try (finally): the body, to its next yield (false when it ends)
 bool counted::body_1(snakehead::Int& out)
 {
+    [[maybe_unused]] static constexpr snakehead::Function fn_{"counted", "generator_dropped.py",
+                                                              27};
     switch (tstate_1) {
     case 0:
         for (i = 0; i < 10; i++) {
@@ -78,6 +80,7 @@ bool counted::body_1(snakehead::Int& out)
             return true;
         case 1:;
             if (snakehead::raised()) {
+                snakehead::tb_here(&fn_, 30);
                 tstate_1 = 0;
                 return false;
             }
@@ -90,12 +93,16 @@ bool counted::body_1(snakehead::Int& out)
 // L28: finally: (when an error that stays a fault unwinds the try)
 void counted::finally_1()
 {
+    [[maybe_unused]] static constexpr snakehead::Function fn_{"counted", "generator_dropped.py",
+                                                              27};
     snakehead::print("finally", name);
 }
 
 // The machine: runs to the next yield (true) or to the end (false).
 bool counted::__snk_step(snakehead::Int& out)
 {
+    [[maybe_unused]] static constexpr snakehead::Function fn_{"counted", "generator_dropped.py",
+                                                              27};
     const int __snk_resume = state;
     state = snakehead::running_state;
     switch (__snk_resume) {
@@ -177,6 +184,7 @@ scoped::scoped(snakehead::str name) : name(name) {}
 // L37: with: the body, to its next yield (false when it ends)
 bool scoped::body_1(snakehead::Int& out)
 {
+    [[maybe_unused]] static constexpr snakehead::Function fn_{"scoped", "generator_dropped.py", 35};
     switch (tstate_1) {
     case 0:
         // L38: yield 1
@@ -185,6 +193,7 @@ bool scoped::body_1(snakehead::Int& out)
         return true;
     case 1:;
         if (snakehead::raised()) {
+            snakehead::tb_here(&fn_, 38);
             tstate_1 = 0;
             return false;
         }
@@ -194,6 +203,7 @@ bool scoped::body_1(snakehead::Int& out)
         return true;
     case 2:;
         if (snakehead::raised()) {
+            snakehead::tb_here(&fn_, 39);
             tstate_1 = 0;
             return false;
         }
@@ -205,6 +215,7 @@ bool scoped::body_1(snakehead::Int& out)
 // The machine: runs to the next yield (true) or to the end (false).
 bool scoped::__snk_step(snakehead::Int& out)
 {
+    [[maybe_unused]] static constexpr snakehead::Function fn_{"scoped", "generator_dropped.py", 35};
     const int __snk_resume = state;
     state = snakehead::running_state;
     switch (__snk_resume) {
@@ -215,12 +226,14 @@ bool scoped::__snk_step(snakehead::Int& out)
         // L37: with Scope(name):
         scope_1 = snakehead::init(snakehead::make<Scope>(), name);
         if (snakehead::raised()) {
+            snakehead::tb_here(&fn_, 37);
             state = -1;
             return snakehead::raised_out(this);
         }
         with_1 = scope_1;
         with_1->enter_();
         if (snakehead::raised()) {
+            snakehead::tb_here(&fn_, 37);
             state = -1;
             return snakehead::raised_out(this);
         }
@@ -292,6 +305,7 @@ outer::outer(snakehead::str name) : name(name) {}
 // L44: try (finally): the body, to its next yield (false when it ends)
 bool outer::body_1(snakehead::Int& out)
 {
+    [[maybe_unused]] static constexpr snakehead::Function fn_{"outer", "generator_dropped.py", 43};
     switch (tstate_1) {
     case 0:
         // L45: yield from counted(name + ".inner")
@@ -302,6 +316,7 @@ bool outer::body_1(snakehead::Int& out)
             return true;
         }
         if (snakehead::raised()) {
+            snakehead::tb_here(&fn_, 45);
             tstate_1 = 0;
             return false;
         }
@@ -313,12 +328,14 @@ bool outer::body_1(snakehead::Int& out)
 // L44: finally: (when an error that stays a fault unwinds the try)
 void outer::finally_1()
 {
+    [[maybe_unused]] static constexpr snakehead::Function fn_{"outer", "generator_dropped.py", 43};
     snakehead::print("finally", name);
 }
 
 // The machine: runs to the next yield (true) or to the end (false).
 bool outer::__snk_step(snakehead::Int& out)
 {
+    [[maybe_unused]] static constexpr snakehead::Function fn_{"outer", "generator_dropped.py", 43};
     const int __snk_resume = state;
     state = snakehead::running_state;
     switch (__snk_resume) {
@@ -400,6 +417,8 @@ looping::looping(snakehead::str name) : name(name) {}
 // L51: try (finally): the body, to its next yield (false when it ends)
 bool looping::body_1(snakehead::Int& out)
 {
+    [[maybe_unused]] static constexpr snakehead::Function fn_{"looping", "generator_dropped.py",
+                                                              50};
     switch (tstate_1) {
     case 0:
         // L52: for x in counted(name + ".loop"):
@@ -423,12 +442,16 @@ bool looping::body_1(snakehead::Int& out)
 // L51: finally: (when an error that stays a fault unwinds the try)
 void looping::finally_1()
 {
+    [[maybe_unused]] static constexpr snakehead::Function fn_{"looping", "generator_dropped.py",
+                                                              50};
     snakehead::print("finally", name);
 }
 
 // L52: for: the body, to its next yield (false when it ends)
 bool looping::body_2(snakehead::Int& out)
 {
+    [[maybe_unused]] static constexpr snakehead::Function fn_{"looping", "generator_dropped.py",
+                                                              50};
     switch (tstate_2) {
     case 0:
         while (counted_1->__snk_next(x)) {
@@ -438,11 +461,13 @@ bool looping::body_2(snakehead::Int& out)
             return true;
         case 1:;
             if (snakehead::raised()) {
+                snakehead::tb_here(&fn_, 53);
                 tstate_2 = 0;
                 return false;
             }
         }
         if (snakehead::raised()) {
+            snakehead::tb_here(&fn_, 52);
             tstate_2 = 0;
             return false;
         }
@@ -454,6 +479,8 @@ bool looping::body_2(snakehead::Int& out)
 // The machine: runs to the next yield (true) or to the end (false).
 bool looping::__snk_step(snakehead::Int& out)
 {
+    [[maybe_unused]] static constexpr snakehead::Function fn_{"looping", "generator_dropped.py",
+                                                              50};
     const int __snk_resume = state;
     state = snakehead::running_state;
     switch (__snk_resume) {
@@ -539,6 +566,7 @@ holder::holder(snakehead::str name) : name(name) {}
 // L61: try (finally): the body, to its next yield (false when it ends)
 bool holder::body_1(snakehead::Int& out)
 {
+    [[maybe_unused]] static constexpr snakehead::Function fn_{"holder", "generator_dropped.py", 58};
     switch (tstate_1) {
     case 0:
         // L62: yield 1
@@ -547,6 +575,7 @@ bool holder::body_1(snakehead::Int& out)
         return true;
     case 1:;
         if (snakehead::raised()) {
+            snakehead::tb_here(&fn_, 62);
             tstate_1 = 0;
             return false;
         }
@@ -558,12 +587,14 @@ bool holder::body_1(snakehead::Int& out)
 // L61: finally: (when an error that stays a fault unwinds the try)
 void holder::finally_1()
 {
+    [[maybe_unused]] static constexpr snakehead::Function fn_{"holder", "generator_dropped.py", 58};
     snakehead::print("finally", name);
 }
 
 // The machine: runs to the next yield (true) or to the end (false).
 bool holder::__snk_step(snakehead::Int& out)
 {
+    [[maybe_unused]] static constexpr snakehead::Function fn_{"holder", "generator_dropped.py", 58};
     const int __snk_resume = state;
     state = snakehead::running_state;
     switch (__snk_resume) {
@@ -574,6 +605,7 @@ bool holder::__snk_step(snakehead::Int& out)
         // L60: print("held", next(held, -1))
         tmp_1 = snakehead::next_or(held, -1);
         if (snakehead::raised()) {
+            snakehead::tb_here(&fn_, 60);
             state = -1;
             return snakehead::raised_out(this);
         }
@@ -654,6 +686,7 @@ caught::caught(snakehead::str name) : name(name) {}
 // L68: try (except): the body, to its next yield (false when it ends)
 bool caught::body_1(snakehead::Int& out)
 {
+    [[maybe_unused]] static constexpr snakehead::Function fn_{"caught", "generator_dropped.py", 67};
     switch (tstate_1) {
     case 0:
         // L69: yield 1
@@ -662,6 +695,7 @@ bool caught::body_1(snakehead::Int& out)
         return true;
     case 1:;
         if (snakehead::raised()) {
+            snakehead::tb_here(&fn_, 69);
             tstate_1 = 0;
             return false;
         }
@@ -673,6 +707,7 @@ bool caught::body_1(snakehead::Int& out)
 // The machine: runs to the next yield (true) or to the end (false).
 bool caught::__snk_step(snakehead::Int& out)
 {
+    [[maybe_unused]] static constexpr snakehead::Function fn_{"caught", "generator_dropped.py", 67};
     const int __snk_resume = state;
     state = snakehead::running_state;
     switch (__snk_resume) {
@@ -755,6 +790,8 @@ fragile::fragile() {}
 // L76: try (finally): the body, to its next yield (false when it ends)
 bool fragile::body_1(snakehead::Int& out)
 {
+    [[maybe_unused]] static constexpr snakehead::Function fn_{"fragile", "generator_dropped.py",
+                                                              75};
     switch (tstate_1) {
     case 0:
         // L77: yield 1
@@ -763,6 +800,7 @@ bool fragile::body_1(snakehead::Int& out)
         return true;
     case 1:;
         if (snakehead::raised()) {
+            snakehead::tb_here(&fn_, 77);
             tstate_1 = 0;
             return false;
         }
@@ -774,15 +812,20 @@ bool fragile::body_1(snakehead::Int& out)
 // L76: finally: (when an error that stays a fault unwinds the try)
 void fragile::finally_1()
 {
+    [[maybe_unused]] static constexpr snakehead::Function fn_{"fragile", "generator_dropped.py",
+                                                              75};
     snakehead::print("fragile finally");
     // L80: raise ValueError("fragile")
     snakehead::raise(snakehead::exception_with<snakehead::ValueError>(snakehead::box(snakehead::str("fragile"))));
+    snakehead::tb_here(&fn_, 80);
     return;
 }
 
 // The machine: runs to the next yield (true) or to the end (false).
 bool fragile::__snk_step(snakehead::Int& out)
 {
+    [[maybe_unused]] static constexpr snakehead::Function fn_{"fragile", "generator_dropped.py",
+                                                              75};
     const int __snk_resume = state;
     state = snakehead::running_state;
     switch (__snk_resume) {

@@ -9,6 +9,7 @@ file reentry.impl.cpp reentry.py
 33 17 self.vy = float(i % 11) * 3.0 - 15.0
 34 18 self.hits = 0
 35 19 self.slots = [0, 0, 0]
+f 26 36 12 __init__
 39 21 def update(self, dt: float) -> None:
 44 22 self.x += self.vx * dt
 45 23 self.y += self.vy * dt
@@ -17,6 +18,8 @@ file reentry.impl.cpp reentry.py
 49 26 emit(self)
 52 27 if self.y < 0.0 or self.y > 100.0:
 53 28 self.vy = -self.vy
+f 40 55 21 update
 58 30 def on_bounce(self) -> None:
 63 31 self.hits += 1
 64 32 self.slots[self.hits] += 1
+f 59 65 30 on_bounce

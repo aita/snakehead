@@ -1,42 +1,53 @@
 snakehead-sourcemap 1
 file init_late_fields.cppm init_late_fields.py
+0 102 main()
 30 14 class Refused(Exception):
 38 18 class Base:
 53 30 class Child(Base):
 74 46 class Shortened(Base):
 90 57 class Grand(Child):
 file init_late_fields.impl.cpp init_late_fields.py
+0 102 main()
 42 19 def __init__(self, seen: list["Base"], fail: bool) -> None:
 47 20 self.name = "base"
 48 21 seen.append(self)
 49 22 self.describe()
 51 23 if fail:
 53 24 raise Refused()
+f 43 55 19 __init__
 58 26 def describe(self) -> None:
 63 27 print("describe", self.name)
+f 59 64 26 describe
 79 31 def __init__(self, seen: list[Base], fail: bool) -> None:
 84 32 self.early = 1
 85 33 super().__init__(seen, fail)
 87 34 self.late = 10
 88 35 self.items: list[int] = [self.late]
+f 80 90 31 __init__
 93 37 def describe(self) -> None:
 98 38 print("child describe", self.name, self.early)
 99 39 self.late = 5   # set early here; __init__ sets it again after super().__init__()
+f 94 100 37 describe
 103 41 def grow(self, k: int) -> None:
 108 42 self.late = k
 109 43 self.items = [k]
+f 104 111 41 grow
 130 47 def __init__(self, seen: list[Base], short: bool) -> None:
 135 48 super().__init__(seen, False)
 137 49 if short:
 138 50 return
 140 51 self.extra = 3
+f 131 141 47 __init__
 144 53 def describe(self) -> None:
 149 54 print("shortened describe", self.name)
+f 145 150 53 describe
 169 58 def __init__(self, seen: list[Base]) -> None:
 174 59 super().__init__(seen, False)
 176 60 self.depth = 3
+f 170 177 58 __init__
 180 62 def describe(self) -> None:
 185 63 print("grand describe", self.early)
+f 181 186 62 describe
 203 66 def main() -> None:
 208 67 seen: list[Base] = []
 209 68 c = Child(seen, False)
@@ -45,7 +56,9 @@ file init_late_fields.impl.cpp init_late_fields.py
 216 71 print(c.late)
 217 72 try:
 220 73 Child(seen, True)
+l 218 222
 224 75 print("refused")
+l 223 225
 226 72 try:
 227 76 p = seen[1]
 228 77 print(p.name)
@@ -57,7 +70,9 @@ file init_late_fields.impl.cpp init_late_fields.py
 241 83 print(p.late)
 244 84 try:
 247 85 Child(seen, True)
+l 245 249
 251 87 print("refused again")
+l 250 252
 253 84 try:
 254 88 q = seen[2]
 255 89 if isinstance(q, Child):
@@ -70,3 +85,4 @@ file init_late_fields.impl.cpp init_late_fields.py
 268 96 print(s.extra)
 270 97 g = Grand(seen)
 273 98 print(g.early, g.late, g.depth, len(seen))
+f 204 278 66 main

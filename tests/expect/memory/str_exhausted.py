@@ -1,4 +1,4 @@
-# expect: fatal: out of memory
+# expect: out of memory
 """SPEC.md 4.3: a str repeated to 2**39 bytes, below the MemoryError size: the fatal error."""
 
 

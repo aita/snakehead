@@ -1,95 +1,141 @@
 snakehead-sourcemap 1
 file catch_builtin.cppm catch_builtin.py
+0 158 main()
 22 8 class Codes(ValueError):
 30 12 class Manager:
 file catch_builtin.impl.cpp catch_builtin.py
+0 158 main()
 34 13 def __init__(self, name: str, swallow: bool) -> None:
 39 14 self.name = name
 40 15 self.swallow = swallow
+f 35 41 13 __init__
 44 17 def __enter__(self) -> "Manager":
 49 18 print("enter", self.name)
 50 19 return self
+f 45 51 17 __enter__
 54 21 def __exit__(self, exc_type: type[BaseException] | None, exc: BaseException | None,
 59 23 print("exit", self.name, exc is not None)
 60 24 return self.swallow
+f 55 61 21 __exit__
 77 27 def lookup(d: dict[str, int], k: str) -> int:
 83 28 try:
 85 29 return d[k]
+l 84 86
 88 31 return -1
+l 87 89
 90 28 try:
+f 78 92 27 lookup
 95 34 def element(xs: list[int], i: int) -> int:
 100 35 return xs[i]
+f 96 101 34 element
 104 38 def nested(xs: list[int], i: int) -> int:
 110 40 try:
 114 41 return element(xs, i) * 2
+l 111 117
 119 43 return -2
+l 118 120
 121 40 try:
+f 105 123 38 nested
 126 46 def divide(a: int, b: int) -> int:
 132 47 try:
 134 48 return a // b
+l 133 135
 137 50 print("arithmetic")
 138 51 return 0
+l 136 139
 140 47 try:
+f 127 142 46 divide
 145 54 def either(d: dict[str, int], xs: list[int], k: str, i: int) -> int:
 152 55 try:
 154 56 return d[k] + xs[i]
+l 153 155
 157 58 print("lookup failed", type(e).__name__)
 158 59 return 0
+l 156 159
 160 55 try:
+f 147 162 54 either
 165 62 def anything(xs: list[int]) -> str:
 172 63 try:
 174 64 xs[10] = 1
+l 173 175
 177 66 return "bare"
+l 176 179
 180 63 try:
 183 67 return "none"
+f 166 184 62 anything
 187 70 def broad(s: str) -> int:
 193 71 try:
 197 72 return int(s)
+l 194 200
 202 74 return -3
+l 201 203
 204 71 try:
+f 188 206 70 broad
 209 77 def check(n: int) -> int:
 214 78 if n < 0:
 216 79 raise ValueError("negative", n)
 219 80 if n == 0:
 221 81 raise Codes()
 223 82 return n
+f 210 224 77 check
 227 85 def checked(n: int) -> str:
 233 86 try:
 237 87 return str(check(n))
+l 234 240
 242 89 return "codes"
+l 241 243
 245 91 return "value"
+l 244 246
 247 86 try:
+f 228 249 85 checked
 252 94 def cleanup(xs: list[int]) -> int:
 259 95 try:
 262 96 try:
 264 97 return xs[5]
+l 263 266
 268 99 print("finally ran")
+l 267 269
 270 96 try:
+l 260 273
 275 101 return -4
+l 274 276
 277 95 try:
+f 253 279 94 cleanup
 282 104 def managed(xs: list[int], swallow: bool) -> int:
 289 105 try:
 295 106 with Manager("m", swallow):
 298 107 print("inside")
 299 108 return xs[7]
+l 297 301
 304 106 with Manager("m", swallow):
+l 290 307
 310 110 return -5
+l 308 312
 313 105 try:
 316 111 return -6
+f 283 317 104 managed
 320 114 def outer_catches(d: dict[str, int]) -> int:
 327 115 try:
 330 116 try:
 332 117 return d["missing"]
+l 331 334
 337 119 return -7
+l 335 339
 340 116 try:
+l 328 343
 345 121 return -8
+l 344 346
 347 115 try:
+f 321 349 114 outer_catches
 352 124 def asserts(n: int) -> str:
 358 125 try:
 361 126 assert n > 0, "must be positive"
 366 127 return "ok"
+l 359 367
 369 129 return "assert"
+l 368 370
 371 125 try:
+f 353 373 124 asserts
 376 132 def main() -> None:
 381 133 d = {"a": 1}
 383 134 xs = [1, 2, 3]
@@ -107,9 +153,14 @@ file catch_builtin.impl.cpp catch_builtin.py
 445 146 print(asserts(1), asserts(-1))
 450 147 try:
 454 148 raise KeyError("k")
+l 451 456
 458 150 print("raised KeyError caught")
+l 457 459
 460 147 try:
 461 151 try:
 465 152 raise RuntimeError
+l 462 466
 468 154 print("raised RuntimeError caught")
+l 467 469
 470 151 try:
+f 377 471 132 main

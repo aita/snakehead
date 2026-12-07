@@ -129,6 +129,7 @@ Entity_parts::Entity_parts(Entity* self) : self(self) {}
 // The machine: runs to the next yield (true) or to the end (false).
 bool Entity_parts::__snk_step(snakehead::str& out)
 {
+    [[maybe_unused]] static constexpr snakehead::Function fn_{"Entity_parts", "super_calls.py", 27};
     const int __snk_resume = state;
     state = snakehead::running_state;
     switch (__snk_resume) {
@@ -141,6 +142,7 @@ bool Entity_parts::__snk_step(snakehead::str& out)
         return true;
     case 1:;
         if (snakehead::raised()) {
+            snakehead::tb_here(&fn_, 28);
             state = -1;
             return snakehead::raised_out(this);
         }
@@ -191,6 +193,7 @@ Mover_parts::Mover_parts(Mover* self) : self(self) {}
 // The machine: runs to the next yield (true) or to the end (false).
 bool Mover_parts::__snk_step(snakehead::str& out)
 {
+    [[maybe_unused]] static constexpr snakehead::Function fn_{"Mover_parts", "super_calls.py", 44};
     const int __snk_resume = state;
     state = snakehead::running_state;
     switch (__snk_resume) {
@@ -205,6 +208,7 @@ bool Mover_parts::__snk_step(snakehead::str& out)
             return true;
         }
         if (snakehead::raised()) {
+            snakehead::tb_here(&fn_, 45);
             state = -1;
             return snakehead::raised_out(this);
         }
@@ -214,6 +218,7 @@ bool Mover_parts::__snk_step(snakehead::str& out)
         return true;
     case 2:;
         if (snakehead::raised()) {
+            snakehead::tb_here(&fn_, 46);
             state = -1;
             return snakehead::raised_out(this);
         }

@@ -3,7 +3,11 @@
 import snakehead;
 import str_translate_fault;
 
+static constexpr snakehead::Function snk_module_{"<module>", "str_translate_fault.py", 1};
+
+
+
 int main(int argc, char** argv)
 {
-    return snakehead::run_main(str_translate_fault::main, argc, argv);
+    return snakehead::run_main(str_translate_fault::main, argc, argv, &snk_module_, 15);
 }

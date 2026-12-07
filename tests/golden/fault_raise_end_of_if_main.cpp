@@ -3,7 +3,11 @@
 import snakehead;
 import fault_raise_end_of_if;
 
+static constexpr snakehead::Function snk_module_{"<module>", "fault_raise_end_of_if.py", 1};
+
+
+
 int main(int argc, char** argv)
 {
-    return snakehead::run_main(fault_raise_end_of_if::main, argc, argv);
+    return snakehead::run_main(fault_raise_end_of_if::main, argc, argv, &snk_module_, 36);
 }

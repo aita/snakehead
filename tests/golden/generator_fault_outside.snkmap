@@ -1,33 +1,50 @@
 snakehead-sourcemap 1
 file generator_fault_outside.cppm generator_fault_outside.py
+0 51 main()
 21 8 class Scope:
 40 21 def leaf() -> Iterator[int]:
 76 29 def stack() -> Iterator[int]:
 file generator_fault_outside.impl.cpp generator_fault_outside.py
+0 51 main()
 21 9 def __init__(self, name: str) -> None:
 26 10 self.name = name
+f 22 27 9 __init__
 30 12 def __enter__(self) -> "Scope":
 35 13 print("enter", self.name)
 36 14 return self
+f 31 37 12 __enter__
 40 16 def __exit__(self, exc_type: type[BaseException] | None, exc: BaseException | None,
 45 18 print("exit", self.name, exc is not None)
-69 23 yield 1
-78 24 yield 2
-94 26 print("leaf finally")
-108 22 try:
-183 31 try:
-191 36 print("stack sees it")
-193 37 raise e
-197 31 try:
-209 39 print("stack finally")
-218 32 for v in leaf():
-242 33 with Scope("stack"):
-279 34 yield v
-303 30 try:
-386 42 def main() -> None:
-391 43 xs = [10]
-392 44 k = 0
-394 45 for s in stack():
-399 46 print("got", s, xs[k])
-400 47 k += 1
-407 45 for s in stack():
+f 41 47 16 __exit__
+71 23 yield 1
+81 24 yield 2
+c 65 93 21 leaf
+100 26 print("leaf finally")
+c 97 101 21 leaf
+116 22 try:
+c 105 132 21 leaf
+193 31 try:
+201 36 print("stack sees it")
+203 37 raise e
+208 31 try:
+c 186 215 29 stack
+222 39 print("stack finally")
+c 219 223 29 stack
+233 32 for v in leaf():
+c 227 248 29 stack
+259 33 with Scope("stack"):
+c 252 291 29 stack
+301 34 yield v
+c 295 313 29 stack
+328 30 try:
+c 317 344 29 stack
+411 42 def main() -> None:
+416 43 xs = [10]
+417 44 k = 0
+419 45 for s in stack():
+424 46 print("got", s, xs[k])
+425 47 k += 1
+l 421 428
+l 429 431
+432 45 for s in stack():
+f 412 433 42 main

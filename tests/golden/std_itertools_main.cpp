@@ -3,7 +3,11 @@
 import snakehead;
 import std_itertools;
 
+static constexpr snakehead::Function snk_module_{"<module>", "std_itertools.py", 1};
+
+
+
 int main(int argc, char** argv)
 {
-    return snakehead::run_main(std_itertools::main, argc, argv);
+    return snakehead::run_main(std_itertools::main, argc, argv, &snk_module_, 83);
 }

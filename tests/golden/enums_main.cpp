@@ -3,7 +3,11 @@
 import snakehead;
 import enums;
 
+static constexpr snakehead::Function snk_module_{"<module>", "enums.py", 1};
+
+
+
 int main(int argc, char** argv)
 {
-    return snakehead::run_main(enums::main, argc, argv);
+    return snakehead::run_main(enums::main, argc, argv, &snk_module_, 143);
 }

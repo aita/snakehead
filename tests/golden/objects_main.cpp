@@ -3,7 +3,11 @@
 import snakehead;
 import objects;
 
+static constexpr snakehead::Function snk_module_{"<module>", "objects.py", 1};
+
+
+
 int main(int argc, char** argv)
 {
-    return snakehead::run_main(objects::main, argc, argv);
+    return snakehead::run_main(objects::main, argc, argv, &snk_module_, 90);
 }

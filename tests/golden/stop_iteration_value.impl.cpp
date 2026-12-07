@@ -22,6 +22,8 @@ counted::counted(snakehead::Int n) : n(n) {}
 // The machine: runs to the next yield (true) or to the end (false).
 bool counted::__snk_step(snakehead::Int& out)
 {
+    [[maybe_unused]] static constexpr snakehead::Function fn_{"counted", "stop_iteration_value.py",
+                                                              6};
     const int __snk_resume = state;
     state = snakehead::running_state;
     switch (__snk_resume) {
@@ -35,6 +37,7 @@ bool counted::__snk_step(snakehead::Int& out)
             return true;
         case 1:;
             if (snakehead::raised()) {
+                snakehead::tb_here(&fn_, 8);
                 state = -1;
                 return snakehead::raised_out(this);
             }
@@ -89,6 +92,8 @@ named::named() {}
 // The machine: runs to the next yield (true) or to the end (false).
 bool named::__snk_step(snakehead::Int& out)
 {
+    [[maybe_unused]] static constexpr snakehead::Function fn_{"named", "stop_iteration_value.py",
+                                                              12};
     const int __snk_resume = state;
     state = snakehead::running_state;
     switch (__snk_resume) {
@@ -101,6 +106,7 @@ bool named::__snk_step(snakehead::Int& out)
         return true;
     case 1:;
         if (snakehead::raised()) {
+            snakehead::tb_here(&fn_, 13);
             state = -1;
             return snakehead::raised_out(this);
         }
@@ -152,6 +158,8 @@ plain::plain() {}
 // The machine: runs to the next yield (true) or to the end (false).
 bool plain::__snk_step(snakehead::Int& out)
 {
+    [[maybe_unused]] static constexpr snakehead::Function fn_{"plain", "stop_iteration_value.py",
+                                                              17};
     const int __snk_resume = state;
     state = snakehead::running_state;
     switch (__snk_resume) {
@@ -164,6 +172,7 @@ bool plain::__snk_step(snakehead::Int& out)
         return true;
     case 1:;
         if (snakehead::raised()) {
+            snakehead::tb_here(&fn_, 18);
             state = -1;
             return snakehead::raised_out(this);
         }

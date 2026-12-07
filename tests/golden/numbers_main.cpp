@@ -3,7 +3,11 @@
 import snakehead;
 import numbers;
 
+static constexpr snakehead::Function snk_module_{"<module>", "numbers.py", 1};
+
+
+
 int main(int argc, char** argv)
 {
-    return snakehead::run_main(numbers::main, argc, argv);
+    return snakehead::run_main(numbers::main, argc, argv, &snk_module_, 25);
 }

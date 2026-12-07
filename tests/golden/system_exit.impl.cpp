@@ -126,9 +126,9 @@ void main()
                     // L38: sys.exit(2)
                     SNK_RAISE(snakehead::system_exit(snakehead::box(snakehead::Int(2))), 38);
                 },
-                snakehead::except<snakehead::Exception>([&](snakehead::Exception*) {
+                snakehead::quiet(snakehead::except<snakehead::Exception>([&](snakehead::Exception*) {
                     snakehead::print("not here");
-                }));
+                })));
             SNK_PASS
         },
         snakehead::except<snakehead::BaseException>([&](snakehead::BaseException* e) {

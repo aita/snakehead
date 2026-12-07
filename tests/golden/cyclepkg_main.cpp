@@ -3,7 +3,11 @@
 import snakehead;
 import cyclepkg.__snk_u_main;
 
+static constexpr snakehead::Function snk_module_{"<module>", "cyclepkg/__main__.py", 1};
+
+
+
 int main(int argc, char** argv)
 {
-    return snakehead::run_main(cyclepkg::__snk_u_main::__snk_start, argc, argv);
+    return snakehead::run_main(cyclepkg::__snk_u_main::__snk_start, argc, argv, &snk_module_, 13);
 }

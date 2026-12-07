@@ -44,7 +44,7 @@ let rec map_stmt f (x : C.stmt) : C.stmt =
     | C.Block a -> C.Block (b a)
     | C.Switch (c, a) -> C.Switch (e c, b a)
     | C.TryGuard (a, hs, o, fin) ->
-      C.TryGuard (b a, List.map (fun (t, v, h) -> (t, v, b h)) hs, Option.map b o, Option.map b fin)
+      C.TryGuard (b a, List.map (fun (t, v, q, h) -> (t, v, q, b h)) hs, Option.map b o, Option.map b fin)
     | C.WithGuard (m, t, v, a, c, l) -> C.WithGuard (e m, t, v, b a, b c, l)
     | s -> s
   in
@@ -58,7 +58,7 @@ let rec decl_names acc (xs : C.stmt list) =
       | C.While (_, a) | C.For (_, a) | C.ForEach (_, _, _, a) | C.Block a | C.Switch (_, a) -> decl_names acc a
       | C.TryGuard (a, hs, o, fin) ->
         let acc = decl_names acc a in
-        let acc = List.fold_left (fun acc (_, _, h) -> decl_names acc h) acc hs in
+        let acc = List.fold_left (fun acc (_, _, _, h) -> decl_names acc h) acc hs in
         let acc = match o with Some o -> decl_names acc o | None -> acc in
         (match fin with Some f -> decl_names acc f | None -> acc)
       | C.WithGuard (_, _, _, a, c, _) -> decl_names (decl_names acc a) c

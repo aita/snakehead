@@ -3,7 +3,11 @@
 import snakehead;
 import int_to_float;
 
+static constexpr snakehead::Function snk_module_{"<module>", "int_to_float.py", 1};
+
+
+
 int main(int argc, char** argv)
 {
-    return snakehead::run_main(int_to_float::main, argc, argv);
+    return snakehead::run_main(int_to_float::main, argc, argv, &snk_module_, 64);
 }

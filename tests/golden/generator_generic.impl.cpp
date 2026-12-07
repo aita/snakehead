@@ -63,6 +63,7 @@ again::again(snakehead::list<snakehead::Int> xs) : xs(xs) {}
 // The machine: runs to the next yield (true) or to the end (false).
 bool again::__snk_step(snakehead::Int& out)
 {
+    [[maybe_unused]] static constexpr snakehead::Function fn_{"again", "generator_generic.py", 54};
     const int __snk_resume = state;
     state = snakehead::running_state;
     switch (__snk_resume) {
@@ -77,6 +78,7 @@ bool again::__snk_step(snakehead::Int& out)
             return true;
         }
         if (snakehead::raised()) {
+            snakehead::tb_here(&fn_, 55);
             state = -1;
             return snakehead::raised_out(this);
         }
@@ -88,6 +90,7 @@ bool again::__snk_step(snakehead::Int& out)
         return true;
     case 2:;
         if (snakehead::raised()) {
+            snakehead::tb_here(&fn_, 57);
             state = -1;
             return snakehead::raised_out(this);
         }

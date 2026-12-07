@@ -3,7 +3,11 @@
 import snakehead;
 import closure_defaults;
 
+static constexpr snakehead::Function snk_module_{"<module>", "closure_defaults.py", 1};
+
+
+
 int main(int argc, char** argv)
 {
-    return snakehead::run_main(closure_defaults::main, argc, argv);
+    return snakehead::run_main(closure_defaults::main, argc, argv, &snk_module_, 58);
 }

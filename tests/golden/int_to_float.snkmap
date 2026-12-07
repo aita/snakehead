@@ -1,25 +1,32 @@
 snakehead-sourcemap 1
 file int_to_float.cppm int_to_float.py
+0 64 main()
 53 6 class Body:
 67 11 class Mover:
 file int_to_float.impl.cpp int_to_float.py
+0 64 main()
 44 12 def __init__(self, x: float, y: float = 0) -> None:
 49 13 self.x = x
 50 14 self.y = y
 51 15 self.vx: float = 0
+f 45 52 12 __init__
 55 17 def step(self, dt: float) -> None:
 60 18 self.x += self.vx * dt
 61 19 self.vx = 2
+f 56 62 17 step
 79 22 def scale(v: float, k: float = 2) -> float:
 84 23 return v * k
+f 80 85 22 scale
 88 26 def half(n: int) -> float:
 93 27 if n == 0:
 94 28 return 0
 96 29 return n / 2
+f 89 97 26 half
 100 32 def maybe(n: int) -> float | None:
 105 33 if n < 0:
 106 34 return None
 108 35 return n
+f 101 109 32 maybe
 112 38 def main() -> None:
 118 39 x: float = 2
 119 40 x += 0.5
@@ -43,3 +50,4 @@ file int_to_float.impl.cpp int_to_float.py
 163 58 n = 7
 164 59 y: float = n
 165 60 print(y * 1.0)
+f 113 166 38 main

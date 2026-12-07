@@ -1,22 +1,29 @@
 snakehead-sourcemap 1
 file order.cppm order.py
+0 56 main()
 26 12 class Counter:
 41 21 class Empty(Exception):
 file order.impl.cpp order.py
+0 56 main()
 26 13 def __init__(self) -> None:
 31 14 self.n = 0
+f 27 32 13 __init__
 35 16 def bump(self, by: int) -> int:
 40 17 self.n += by
 41 18 return self.n
+f 36 42 16 bump
 69 25 def trace(label: str, v: int) -> int:
 74 26 print("eval", label)
 75 27 return v
+f 70 76 25 trace
 79 30 def pair(first: int, second: int) -> int:
 84 31 return first * 10 + second
+f 80 85 30 pair
 88 34 def must(v: int) -> int:
 93 35 if v == 0:
 95 36 raise Empty()
 97 37 return v
+f 89 98 34 must
 101 40 def main() -> None:
 108 41 print(pair(trace("a", 1), trace("b", 2)))
 116 42 print(pair(second=trace("c", 3), first=trace("d", 4)))
@@ -28,5 +35,8 @@ file order.impl.cpp order.py
 149 48 try:
 153 49 ok = trace("h", 1) > 0 and must(trace("i", 0)) > 0
 164 50 print("ok", ok)
+l 150 165
 167 52 print("empty")
+l 166 168
 169 48 try:
+f 102 170 40 main

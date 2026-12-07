@@ -3,7 +3,11 @@
 import snakehead;
 import std_textwrap;
 
+static constexpr snakehead::Function snk_module_{"<module>", "std_textwrap.py", 1};
+
+
+
 int main(int argc, char** argv)
 {
-    return snakehead::run_main(std_textwrap::main, argc, argv);
+    return snakehead::run_main(std_textwrap::main, argc, argv, &snk_module_, 17);
 }

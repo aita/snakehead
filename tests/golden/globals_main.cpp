@@ -3,7 +3,11 @@
 import snakehead;
 import globals;
 
+static constexpr snakehead::Function snk_module_{"<module>", "globals.py", 1};
+
+
+
 int main(int argc, char** argv)
 {
-    return snakehead::run_main(globals::__snk_start, argc, argv);
+    return snakehead::run_main(globals::__snk_start, argc, argv, &snk_module_, 28);
 }

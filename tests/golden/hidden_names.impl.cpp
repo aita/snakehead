@@ -46,6 +46,7 @@ two::two(snakehead::Int n) : n(n) {}
 // The machine: runs to the next yield (true) or to the end (false).
 bool two::__snk_step(std::pair<snakehead::Int, snakehead::Int>& out)
 {
+    [[maybe_unused]] static constexpr snakehead::Function fn_{"two", "hidden_names.py", 124};
     const int __snk_resume = state;
     state = snakehead::running_state;
     switch (__snk_resume) {
@@ -60,6 +61,7 @@ bool two::__snk_step(std::pair<snakehead::Int, snakehead::Int>& out)
             return true;
         case 1:;
             if (snakehead::raised()) {
+                snakehead::tb_here(&fn_, 126);
                 state = -1;
                 return snakehead::raised_out(this);
             }
@@ -110,6 +112,7 @@ inner::inner() {}
 // The machine: runs to the next yield (true) or to the end (false).
 bool inner::__snk_step(snakehead::Int& out)
 {
+    [[maybe_unused]] static constexpr snakehead::Function fn_{"inner", "hidden_names.py", 137};
     const int __snk_resume = state;
     state = snakehead::running_state;
     switch (__snk_resume) {
@@ -122,6 +125,7 @@ bool inner::__snk_step(snakehead::Int& out)
         return true;
     case 1:;
         if (snakehead::raised()) {
+            snakehead::tb_here(&fn_, 138);
             state = -1;
             return snakehead::raised_out(this);
         }
@@ -173,6 +177,7 @@ outer::outer() {}
 // The machine: runs to the next yield (true) or to the end (false).
 bool outer::__snk_step(snakehead::Int& out)
 {
+    [[maybe_unused]] static constexpr snakehead::Function fn_{"outer", "hidden_names.py", 142};
     const int __snk_resume = state;
     state = snakehead::running_state;
     switch (__snk_resume) {
@@ -189,6 +194,7 @@ bool outer::__snk_step(snakehead::Int& out)
             return true;
         }
         if (snakehead::raised()) {
+            snakehead::tb_here(&fn_, 145);
             state = -1;
             return snakehead::raised_out(this);
         }

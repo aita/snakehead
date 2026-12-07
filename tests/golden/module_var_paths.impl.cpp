@@ -92,9 +92,9 @@ void __snk_top()
             ::module_var_paths::VALUE = parse_1;
             SNK_CHECK(24);
         },
-        snakehead::except<Skip>([&](Skip*) {
+        snakehead::quiet(snakehead::except<Skip>([&](Skip*) {
             ::module_var_paths::VALUE = -1;
-        }));
+        })));
     SNK_PASS
     ::module_var_paths::WHOLE = snakehead::shaded(snakehead::list<snakehead::Int>());
     if (snakehead::len(snakehead::sys::argv) >= 0) {

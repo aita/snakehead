@@ -3,7 +3,11 @@
 import snakehead;
 import dataclass_compare;
 
+static constexpr snakehead::Function snk_module_{"<module>", "dataclass_compare.py", 1};
+
+
+
 int main(int argc, char** argv)
 {
-    return snakehead::run_main(dataclass_compare::main, argc, argv);
+    return snakehead::run_main(dataclass_compare::main, argc, argv, &snk_module_, 109);
 }

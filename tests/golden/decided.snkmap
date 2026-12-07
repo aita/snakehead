@@ -1,5 +1,6 @@
 snakehead-sourcemap 1
 file decided.cppm decided.py
+0 189 main()
 60 7 class Leaf:
 72 11 class Oops(Exception):
 80 21 class Box:
@@ -9,12 +10,15 @@ file decided.cppm decided.py
 169 132 class Holder:
 200 104 print(sorted([(n % 3, n) for n in range(7)], key=lambda k: k), sorted([(n % 3, n) for n in range(7)]))
 file decided.impl.cpp decided.py
+0 189 main()
 55 22 def __init__(self) -> None:
 60 23 self.kids: list[int] | None = None
 62 24 self.val: int | str | None = None
 64 25 self.leaf: Leaf | None = None
+f 56 65 22 __init__
 68 27 def reset(self) -> None:
 73 28 self.kids = None
+f 69 75 27 reset
 78 30 def fill(self, n: int) -> int:
 83 32 if self.kids is None:
 84 33 self.kids = []
@@ -22,23 +26,29 @@ file decided.impl.cpp decided.py
 89 36 for i in range(n):
 90 37 self.kids.append(i)
 92 38 return len(self.kids)
+f 79 93 30 fill
 96 40 def pick(self, s: bool) -> str:
 101 42 if s:
 102 43 self.val = "s"
 104 44 return self.val + "!"
 106 45 self.val = 3
 108 46 return str(self.val + 1)
+f 97 109 40 pick
 112 48 def refill(self) -> int:
 117 50 self.leaf = Leaf(5)
 118 51 self.reset()
 120 52 return self.leaf.v
+f 113 121 48 refill
 124 54 def guarded(self, fail: bool) -> int:
 130 55 try:
 133 56 self.leaf = Leaf(4)
 135 57 n = self.leaf.v + step(fail)
+l 131 139
 141 59 n = -1
+l 140 142
 143 55 try:
 144 60 return n
+f 125 145 54 guarded
 g 169
 g 177
 g 183
@@ -46,19 +56,23 @@ g 210
 g 218
 238 124 def __init__(self, n: str) -> None:
 243 125 self.n = n
+f 239 244 124 __init__
 247 127 def __repr__(self) -> str:
 253 128 return "Named(" + self.n + ")"
+f 248 254 127 __repr__
 g 275
 g 281
 299 15 def step(fail: bool) -> int:
 304 16 if fail:
 306 17 raise Oops()
 308 18 return 1
+f 300 309 15 step
 312 63 def link(a: Box, b: Box) -> int:
 317 65 a.leaf = Leaf(1)
 318 66 x = a.leaf.v
 319 67 b.leaf = Leaf(2)
 320 68 return x * 10 + b.leaf.v
+f 313 321 63 link
 324 71 def tested_again(b: Box, n: int | None, u: int | str | None) -> str:
 330 73 b.leaf = Leaf(3)
 331 74 s = "set" if b.leaf is not None else "unset"
@@ -67,6 +81,7 @@ g 281
 334 77 return "never"
 336 78 return s + str(n + u)
 338 79 return s
+f 326 339 71 tested_again
 342 82 def assigned_fields() -> None:
 347 83 b = Box()
 350 84 print(b.fill(3), b.fill(2), b.kids)
@@ -74,7 +89,9 @@ g 281
 362 86 print(b.refill(), b.guarded(False), b.guarded(True))
 370 87 print(link(b, Box()), link(b, b))
 378 88 print(tested_again(b, 1, 2), tested_again(b, None, "x"))
+f 343 391 82 assigned_fields
 393 104 print(sorted([(n % 3, n) for n in range(7)], key=lambda k: k), sorted([(n % 3, n) for n in range(7)]))
+f 395 400 104 <lambda>
 405 91 def sorted_without_key() -> None:
 410 93 xs = [(3, "c"), (1, "b"), (1, "a"), (2, "z"), (1, "B"), (-4, "é")]
 422 94 print(sorted(xs))
@@ -91,6 +108,7 @@ g 281
 464 105 print(sorted([True, False, True]), min([True, False]))
 469 106 empty: list[tuple[int, str]] = []
 470 107 print(sorted(empty), max(empty, default=(0, "none")))
+f 406 472 91 sorted_without_key
 475 136 def optional_fields_printed() -> None:
 483 138 a = Tree(1)
 484 139 b = Tree(2, a)
@@ -105,12 +123,16 @@ g 281
 498 148 print(Holder(Named("x")), Holder(None))
 502 149 xs: list[Tree | None] = [None, a]
 503 150 print(xs, (a.parent, 3))
+f 476 504 136 optional_fields_printed
 507 153 def pick(n: int) -> list[int]:
 512 154 return [n] if n else []
+f 508 513 153 pick
 516 157 def table(n: int) -> dict[str, int]:
 521 158 return {} if n == 0 else {"n": n}
+f 517 523 157 table
 526 161 def nothing() -> list[str]:
 531 162 return []
+f 527 532 161 nothing
 535 165 def empty_branches() -> None:
 541 167 print(pick(3), pick(0))
 547 168 print(table(0), table(2), nothing())
@@ -124,8 +146,10 @@ g 281
 562 176 for k in range(3):
 563 177 row = [] if k == 0 else [str(k)] * k
 564 178 print(row, len(row))
+f 536 566 165 empty_branches
 569 181 def main() -> None:
 574 182 assigned_fields()
 576 183 sorted_without_key()
 578 184 optional_fields_printed()
 580 185 empty_branches()
+f 570 582 181 main

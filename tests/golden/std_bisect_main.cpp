@@ -3,7 +3,11 @@
 import snakehead;
 import std_bisect;
 
+static constexpr snakehead::Function snk_module_{"<module>", "std_bisect.py", 1};
+
+
+
 int main(int argc, char** argv)
 {
-    return snakehead::run_main(std_bisect::main, argc, argv);
+    return snakehead::run_main(std_bisect::main, argc, argv, &snk_module_, 37);
 }

@@ -3,7 +3,11 @@
 import snakehead;
 import for_tuple_items;
 
+static constexpr snakehead::Function snk_module_{"<module>", "for_tuple_items.py", 1};
+
+
+
 int main(int argc, char** argv)
 {
-    return snakehead::run_main(for_tuple_items::main, argc, argv);
+    return snakehead::run_main(for_tuple_items::main, argc, argv, &snk_module_, 41);
 }

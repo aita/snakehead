@@ -3,7 +3,11 @@
 import snakehead;
 import int_wide_products;
 
+static constexpr snakehead::Function snk_module_{"<module>", "int_wide_products.py", 1};
+
+
+
 int main(int argc, char** argv)
 {
-    return snakehead::run_main(int_wide_products::main, argc, argv);
+    return snakehead::run_main(int_wide_products::main, argc, argv, &snk_module_, 26);
 }

@@ -664,6 +664,7 @@ template <class T> twice<T>::twice(T x) : x(x) {}
 // The machine: runs to the next yield (true) or to the end (false).
 template <class T> bool twice<T>::__snk_step(snakehead::Awaitable*& out)
 {
+    [[maybe_unused]] static constexpr snakehead::Function fn_{"twice", "tasks.py", 181};
     const int __snk_resume = state;
     state = snakehead::running_state;
     switch (__snk_resume) {
@@ -673,6 +674,7 @@ template <class T> bool twice<T>::__snk_step(snakehead::Awaitable*& out)
         // L183: await sleep(1)
         sleep_1 = snakehead::host_call_allocating(mockcore::sleep, 1);
         if (snakehead::raised()) {
+            snakehead::tb_here(&fn_, 183);
             state = -1;
             return snakehead::raised_out(this);
         }
@@ -684,6 +686,7 @@ template <class T> bool twice<T>::__snk_step(snakehead::Awaitable*& out)
         }
     case 1:;
         if (snakehead::raised()) {
+            snakehead::tb_here(&fn_, 183);
             state = -1;
             return snakehead::raised_out(this);
         }

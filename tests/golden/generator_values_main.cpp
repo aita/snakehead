@@ -3,7 +3,11 @@
 import snakehead;
 import generator_values;
 
+static constexpr snakehead::Function snk_module_{"<module>", "generator_values.py", 1};
+
+
+
 int main(int argc, char** argv)
 {
-    return snakehead::run_main(generator_values::main, argc, argv);
+    return snakehead::run_main(generator_values::main, argc, argv, &snk_module_, 226);
 }

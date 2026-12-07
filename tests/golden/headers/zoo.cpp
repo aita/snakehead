@@ -60,6 +60,7 @@ guarded::guarded(snakehead::list<::inventory::Stock*> stocks) : stocks(stocks) {
 // L72: for: the body, to its next yield (false when it ends)
 bool guarded::body_1(snakehead::Int& out)
 {
+    [[maybe_unused]] static constexpr snakehead::Function fn_{"guarded", "zoo.py", 69};
     switch (tstate_1) {
     case 0:
         while (guarded_1->__snk_next(c)) {
@@ -69,11 +70,13 @@ bool guarded::body_1(snakehead::Int& out)
             return true;
         case 1:;
             if (snakehead::raised()) {
+                snakehead::tb_here(&fn_, 73);
                 tstate_1 = 0;
                 return false;
             }
         }
         if (snakehead::raised()) {
+            snakehead::tb_here(&fn_, 72);
             tstate_1 = 0;
             return false;
         }
@@ -85,6 +88,7 @@ bool guarded::body_1(snakehead::Int& out)
 // The machine: runs to the next yield (true) or to the end (false).
 bool guarded::__snk_step(snakehead::Int& out)
 {
+    [[maybe_unused]] static constexpr snakehead::Function fn_{"guarded", "zoo.py", 69};
     const int __snk_resume = state;
     state = snakehead::running_state;
     switch (__snk_resume) {
@@ -185,9 +189,9 @@ snakehead::Int take_all(snakehead::list<::inventory::Stock*> stocks, snakehead::
                 s->take(n);
                 SNK_CHECK(38);
             },
-            snakehead::except<::inventory::StockError>([&](::inventory::StockError*) {
+            snakehead::quiet(snakehead::except<::inventory::StockError>([&](::inventory::StockError*) {
                 failures += 1;
-            }));
+            })));
         SNK_PASS
     }
     return failures;

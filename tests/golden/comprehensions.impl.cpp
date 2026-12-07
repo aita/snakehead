@@ -112,6 +112,7 @@ gen::gen(snakehead::list<snakehead::Int> xs) : xs(xs) {}
 // The machine: runs to the next yield (true) or to the end (false).
 bool gen::__snk_step(snakehead::Int& out)
 {
+    [[maybe_unused]] static constexpr snakehead::Function fn_{"gen", "comprehensions.py", 28};
     const int __snk_resume = state;
     state = snakehead::running_state;
     switch (__snk_resume) {
@@ -139,6 +140,7 @@ bool gen::__snk_step(snakehead::Int& out)
             return true;
         case 1:;
             if (snakehead::raised()) {
+                snakehead::tb_here(&fn_, 30);
                 state = -1;
                 return snakehead::raised_out(this);
             }
@@ -156,6 +158,7 @@ bool gen::__snk_step(snakehead::Int& out)
             return true;
         case 2:;
             if (snakehead::raised()) {
+                snakehead::tb_here(&fn_, 31);
                 state = -1;
                 return snakehead::raised_out(this);
             }
@@ -523,9 +526,9 @@ void main()
             }
             snakehead::print(snakehead::len(__snk_comp_72_18));
         },
-        snakehead::except<Bad>([&](Bad*) {
+        snakehead::quiet(snakehead::except<Bad>([&](Bad*) {
             snakehead::print("bad");
-        }));
+        })));
     SNK_PASS
     snakehead::try_(
         [&] {
@@ -543,9 +546,9 @@ void main()
             }
             snakehead::print(__snk_comp_76_14);
         },
-        snakehead::except<Bad>([&](Bad*) {
+        snakehead::quiet(snakehead::except<Bad>([&](Bad*) {
             snakehead::print("bad2");
-        }));
+        })));
     SNK_PASS
     snakehead::fn<snakehead::list<snakehead::Int>(snakehead::Int)> f = lambda_closure_79_36{ws};
     // L80: print(f(2), [g for g in gen(ws)])

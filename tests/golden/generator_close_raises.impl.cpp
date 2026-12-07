@@ -46,6 +46,8 @@ fragile::fragile() {}
 // L16: try (finally): the body, to its next yield (false when it ends)
 bool fragile::body_1(snakehead::Int& out)
 {
+    [[maybe_unused]] static constexpr snakehead::Function fn_{"fragile",
+                                                              "generator_close_raises.py", 15};
     switch (tstate_1) {
     case 0:
         // L17: yield 1
@@ -54,6 +56,7 @@ bool fragile::body_1(snakehead::Int& out)
         return true;
     case 1:;
         if (snakehead::raised()) {
+            snakehead::tb_here(&fn_, 17);
             tstate_1 = 0;
             return false;
         }
@@ -63,6 +66,7 @@ bool fragile::body_1(snakehead::Int& out)
         return true;
     case 2:;
         if (snakehead::raised()) {
+            snakehead::tb_here(&fn_, 18);
             tstate_1 = 0;
             return false;
         }
@@ -74,15 +78,20 @@ bool fragile::body_1(snakehead::Int& out)
 // L16: finally: (when an error that stays a fault unwinds the try)
 void fragile::finally_1()
 {
+    [[maybe_unused]] static constexpr snakehead::Function fn_{"fragile",
+                                                              "generator_close_raises.py", 15};
     snakehead::print("fragile finally");
     // L21: raise Oops()
     snakehead::raise(snakehead::make<Oops>());
+    snakehead::tb_here(&fn_, 21);
     return;
 }
 
 // The machine: runs to the next yield (true) or to the end (false).
 bool fragile::__snk_step(snakehead::Int& out)
 {
+    [[maybe_unused]] static constexpr snakehead::Function fn_{"fragile",
+                                                              "generator_close_raises.py", 15};
     const int __snk_resume = state;
     state = snakehead::running_state;
     switch (__snk_resume) {
@@ -198,9 +207,9 @@ void main()
                 }));
             SNK_PASS
         },
-        snakehead::except<Stop>([&](Stop*) {
+        snakehead::quiet(snakehead::except<Stop>([&](Stop*) {
             snakehead::print("stop, not oops");
-        }));
+        })));
     SNK_PASS
 }
 

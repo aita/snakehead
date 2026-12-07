@@ -1,5 +1,6 @@
 snakehead-sourcemap 1
 file closure_cells.cppm closure_cells.py
+0 184 main()
 29 82 self.on_click: Callable[[], str] = lambda: self.label + " clicked " + str(self.clicks)
 36 78 class Button:
 54 90 class Vec:
@@ -19,62 +20,81 @@ file closure_cells.cppm closure_cells.py
 211 174 def deep() -> None:
 219 173 def outer() -> int:
 file closure_cells.impl.cpp closure_cells.py
+0 184 main()
 30 79 def __init__(self, label: str) -> None:
 35 80 self.label = label
 36 81 self.clicks = 0
 37 82 self.on_click: Callable[[], str] = lambda: self.label + " clicked " + str(self.clicks)
+f 31 38 79 __init__
 41 84 def click(self) -> str:
 46 85 self.clicks += 1
 48 86 return self.on_click()
+f 42 51 84 click
 g 68
 82 95 return lambda k: Vec(self.x * k, self.y * k)
+f 83 88 95 <lambda>
 96 102 def __init__(self, owner: str) -> None:
 101 103 self.owner = owner
 102 104 self.balance = 0
+f 97 103 102 __init__
 106 106 def deposit(self, n: int) -> int:
 111 107 self.balance += n
 112 108 return self.balance
+f 107 113 106 deposit
 129 112 def deposit(self, n: int) -> int:
 134 113 self.balance += n * 2
 135 114 return self.balance
+f 130 136 112 deposit
 153 82 self.on_click: Callable[[], str] = lambda: self.label + " clicked " + str(self.clicks)
+f 154 159 82 <lambda>
 162 94 def scaler(self) -> "Callable[[float], Vec]":
 167 95 return lambda k: Vec(self.x * k, self.y * k)
+f 163 168 94 scaler
 171 97 def dot(self, other: "Vec") -> float:
 176 98 return self.x * other.x + self.y * other.y
+f 172 177 97 dot
 179 13 def bump() -> int:
 184 15 count += 1
 185 16 return count
+f 180 186 13 bump
 193 18 def peek() -> int:
 198 19 return count
+f 194 199 18 peek
 207 10 def make_counter(start: int) -> tuple[Callable[[], int], Callable[[], int]]:
 213 11 count = start
 214 13 def bump() -> int:
 215 18 def peek() -> int:
 216 20 return (bump, peek)
+f 208 217 10 make_counter
 219 26 def add(s: str) -> str:
 224 28 if text:
 225 29 text = text + "," + s
 227 31 text = s
 229 32 return text
+f 220 230 26 add
 238 23 def running_text() -> Callable[[str], str]:
 244 24 text = ""
 245 26 def add(s: str) -> str:
 246 33 return add
+f 239 247 23 running_text
 249 38 f: Callable[[], int] = lambda: x * 10
+f 250 255 38 <lambda>
 263 36 def late_binding() -> list[int]:
 269 37 x = 1
 270 38 f: Callable[[], int] = lambda: x * 10
 272 39 first = f()
 275 40 x = 2
 277 41 return [first, f()]
+f 264 280 36 late_binding
 282 45 def fact(k: int) -> int:
 287 46 if k <= 1:
 288 47 return 1
 291 48 return k * fact(k - 1)
+f 283 294 45 fact
 302 44 def factorial(n: int) -> int:
 308 45 def fact(k: int) -> int:
 310 49 return fact(n)
+f 303 313 44 factorial
 315 55 def fib(k: int) -> int:
 320 56 if k < 2:
 321 57 return k
@@ -83,12 +103,15 @@ g 68
 327 60 r = fib(k - 1) + fib(k - 2)
 332 61 memo[k] = r
 333 62 return r
+f 316 334 55 fib
 343 52 def fib_memo(n: int) -> int:
 349 53 memo: dict[int, int] = {}
 350 55 def fib(k: int) -> int:
 352 63 return fib(n)
+f 344 355 52 fib_memo
 357 67 def greet(name: str, greeting: str = "hello", times: int = 1) -> str:
 363 68 return (greeting + " " + name + "! ") * times
+f 359 364 67 greet
 369 66 def greet_all(names: list[str]) -> list[str]:
 374 67 def greet(name: str, greeting: str = "hello", times: int = 1) -> str:
 376 69 out: list[str] = []
@@ -98,14 +121,18 @@ g 68
 388 73 out.append(greet("cy", times=2))
 392 74 out.append(greet("dee", greeting="yo", times=3))
 395 75 return out
+f 370 396 66 greet_all
 399 117 def apply_twice(f: Callable[[int], int], x: int) -> int:
 404 118 f(x)
 407 119 return f(x)
+f 400 410 117 apply_twice
 412 148 def remember(k: int) -> None:
 417 149 seen.append(k)
+f 413 418 148 remember
 425 154 def add_seen() -> None:
 430 156 for k in seen:
 431 157 total += k
+f 426 433 154 add_seen
 442 122 def main() -> None:
 448 123 bump, peek = make_counter(10)
 451 124 print(bump(), bump(), peek())
@@ -139,14 +166,18 @@ g 68
 540 158 add_seen()
 543 159 print(assigned_inside())
 546 160 print(seen, total, seen[total])
+f 443 547 122 main
 549 169 def setk(v: int) -> None:
 554 171 k = v
+f 550 555 169 setk
 562 174 def deep() -> None:
 567 176 total = 7
+f 563 568 174 deep
 575 173 def outer() -> int:
 580 174 def deep() -> None:
 581 177 deep()
 583 178 return total
+f 576 584 173 outer
 592 163 def assigned_inside() -> tuple[int, int]:
 599 166 k = 1
 600 167 total = 0
@@ -154,3 +185,4 @@ g 68
 602 173 def outer() -> int:
 603 179 setk(5)
 606 180 return (k, outer() + total)
+f 593 611 163 assigned_inside

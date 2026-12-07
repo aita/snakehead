@@ -114,9 +114,9 @@ void sorts()
             xs.sort_by(::key_raises::key, false);
             SNK_CHECK(24);
         },
-        snakehead::except<snakehead::ValueError>([&](snakehead::ValueError*) {
+        snakehead::quiet(snakehead::except<snakehead::ValueError>([&](snakehead::ValueError*) {
             snakehead::print("sort: ValueError", xs);
-        }));
+        })));
     SNK_PASS
     snakehead::try_(
         [&] {
@@ -124,9 +124,9 @@ void sorts()
             xs.sort_by(::key_raises::key, true);
             SNK_CHECK(28);
         },
-        snakehead::except<snakehead::ValueError>([&](snakehead::ValueError*) {
+        snakehead::quiet(snakehead::except<snakehead::ValueError>([&](snakehead::ValueError*) {
             snakehead::print("sort reverse: ValueError", xs);
-        }));
+        })));
     SNK_PASS
     snakehead::try_(
         [&] {
@@ -134,9 +134,9 @@ void sorts()
             xs.sort_by(::key_raises::deep_key, false);
             SNK_CHECK(32);
         },
-        snakehead::except<snakehead::RecursionError>([&](snakehead::RecursionError*) {
+        snakehead::quiet(snakehead::except<snakehead::RecursionError>([&](snakehead::RecursionError*) {
             snakehead::print("sort deep:", xs);
-        }));
+        })));
     SNK_PASS
     snakehead::try_(
         [&] {
@@ -147,9 +147,9 @@ void sorts()
             SNK_CHECK(36);
             snakehead::print(tmp_1);
         },
-        snakehead::except<snakehead::ValueError>([&](snakehead::ValueError*) {
+        snakehead::quiet(snakehead::except<snakehead::ValueError>([&](snakehead::ValueError*) {
             snakehead::print("sorted: ValueError", xs);
-        }));
+        })));
     SNK_PASS
     snakehead::try_(
         [&] {
@@ -159,9 +159,9 @@ void sorts()
             SNK_CHECK(40);
             snakehead::print(tmp_2);
         },
-        snakehead::except<snakehead::ValueError>([&](snakehead::ValueError*) {
+        snakehead::quiet(snakehead::except<snakehead::ValueError>([&](snakehead::ValueError*) {
             snakehead::print("min: ValueError");
-        }));
+        })));
     SNK_PASS
     snakehead::try_(
         [&] {
@@ -171,9 +171,9 @@ void sorts()
             SNK_CHECK(44);
             snakehead::print(tmp_3);
         },
-        snakehead::except<snakehead::ValueError>([&](snakehead::ValueError*) {
+        snakehead::quiet(snakehead::except<snakehead::ValueError>([&](snakehead::ValueError*) {
             snakehead::print("max: ValueError");
-        }));
+        })));
     SNK_PASS
     xs.sort_by(lambda_closure_47_16{}, false);
     SNK_CHECK(47);

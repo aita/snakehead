@@ -3,7 +3,11 @@
 import snakehead;
 import control_bytes_in_source;
 
+static constexpr snakehead::Function snk_module_{"<module>", "control_bytes_in_source.py", 1};
+
+
+
 int main(int argc, char** argv)
 {
-    return snakehead::run_main(control_bytes_in_source::main, argc, argv);
+    return snakehead::run_main(control_bytes_in_source::main, argc, argv, &snk_module_, 18);
 }

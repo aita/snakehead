@@ -1,16 +1,20 @@
 snakehead-sourcemap 1
 file match_classes.cppm match_classes.py
+0 102 main()
 24 9 class Shape:
 36 13 class Circle(Shape):
 49 20 class Rect(Shape):
 62 25 class Square(Rect):
 73 30 class Pair(NamedTuple):
 file match_classes.impl.cpp match_classes.py
+0 102 main()
 41 14 def __init__(self, r: float) -> None:
 46 15 super().__init__("circle")
 47 16 self.r = r
+f 42 48 14 __init__
 88 26 def __init__(self, side: float) -> None:
 93 27 super().__init__("square", side, side)
+f 89 94 26 __init__
 130 35 def pair_text(p: Pair) -> str:
 135 36 match p:
 137 37 case Pair(0, r):
@@ -21,6 +25,7 @@ file match_classes.impl.cpp match_classes.py
 149 41 case Pair(right=r):
 150 42 return "other " + r
 153 36 match p:
+f 131 154 35 pair_text
 157 45 def area(s: Shape) -> float:
 162 46 match s:
 163 47 case Circle(r=r):
@@ -37,6 +42,7 @@ file match_classes.impl.cpp match_classes.py
 189 57 return w * h
 191 59 return -1.0
 196 46 match s:
+f 158 197 45 area
 200 62 def describe(x: Any) -> str:
 205 63 match x:
 206 64 case None:
@@ -64,6 +70,7 @@ file match_classes.impl.cpp match_classes.py
 264 85 return f"shape {nm}"
 266 87 return "something else"
 271 63 match x:
+f 201 272 62 describe
 275 90 def main() -> None:
 281 91 shapes: list[Shape] = [Circle(1.0), Rect("rect", 2.0, 3.0), Square(4.0), Rect("wide", 200.0, 1.0), Shape("blob")]
 289 92 for s in shapes:
@@ -73,3 +80,4 @@ file match_classes.impl.cpp match_classes.py
 319 96 print(describe(v))
 323 97 for p in [Pair(0, "a"), Pair(9, "x"), Pair(2, "x")]:
 327 98 print(pair_text(p))
+f 276 331 90 main

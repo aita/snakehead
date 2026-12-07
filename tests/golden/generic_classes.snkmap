@@ -1,29 +1,40 @@
 snakehead-sourcemap 1
 file generic_classes.cppm generic_classes.py
+0 120 main()
 25 9 class Box[T]:
 45 24 def pair_with[U](self, other: U) -> tuple[T, U]:
 50 25 return (self.item, other)
+f 46 51 24 pair_with
 60 10 def __init__(self, item: T) -> None:
 65 11 self.item = item
 66 12 self.history: list[T] = [item]
+f 61 67 10 __init__
 70 14 def get(self) -> T:
 75 15 return self.item
+f 71 76 14 get
 79 17 def put(self, item: T) -> None:
 84 18 self.item = item
 85 19 self.history.append(item)
+f 80 86 17 put
 89 21 def apply(self, f: Callable[[T], T]) -> None:
 95 22 self.put(f(self.item))
+f 90 99 21 apply
 102 27 def copy(self) -> "Box[T]":
 108 28 return Box(self.item)
+f 103 111 27 copy
 129 31 class Stack[T]:
 151 32 def __init__(self) -> None:
 156 33 self.items: list[T] = []
+f 152 157 32 __init__
 160 35 def push(self, x: T) -> None:
 165 36 self.items.append(x)
+f 161 166 35 push
 169 38 def pop(self) -> T:
 175 39 return self.items.pop()
+f 170 178 38 pop
 181 41 def size(self) -> int:
 186 42 return len(self.items)
+f 182 187 41 size
 206 46 class Pair[K, V]:
 g 235
 g 243
@@ -34,22 +45,29 @@ g 243
 g 346
 352 115 def same(self, x: T) -> T:
 357 116 return x
+f 353 358 115 same
 371 100 def __init__(self, v: T) -> None:
 377 101 self.tag = Tag("x")
 380 102 self.v: T = v
+f 372 381 100 __init__
 384 57 def unbox[T](b: Box[T]) -> T:
 390 58 return b.get()
+f 385 393 57 unbox
 396 61 def fill[T](s: Stack[T], xs: list[T]) -> Stack[T]:
 401 62 for x in xs:
 402 63 s.push(x)
 405 64 return s
+f 397 406 61 fill
 409 70 b.apply(lambda x: x * 10)
 file generic_classes.impl.cpp generic_classes.py
+0 120 main()
 g 29
 g 35
 53 106 def __init__(self, s: str) -> None:
 58 107 self.s = s
+f 54 59 106 __init__
 73 70 b.apply(lambda x: x * 10)
+f 74 79 70 <lambda>
 84 67 def main() -> None:
 97 68 b = Box(3)
 99 69 b.put(4)
@@ -78,3 +96,4 @@ g 35
 183 92 print(mark, mark.same("a"), Mark[float](4).same(1.5))
 188 93 empty: Stack[str] = Stack()
 191 94 print(empty.pop())
+f 85 194 67 main

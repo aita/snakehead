@@ -66,6 +66,7 @@ counts::counts(snakehead::list<Stock*> stocks) : stocks(stocks) {}
 // The machine: runs to the next yield (true) or to the end (false).
 bool counts::__snk_step(snakehead::Int& out)
 {
+    [[maybe_unused]] static constexpr snakehead::Function fn_{"counts", "inventory.py", 41};
     const int __snk_resume = state;
     state = snakehead::running_state;
     switch (__snk_resume) {
@@ -83,6 +84,7 @@ bool counts::__snk_step(snakehead::Int& out)
             return true;
         case 1:;
             if (snakehead::raised()) {
+                snakehead::tb_here(&fn_, 43);
                 state = -1;
                 return snakehead::raised_out(this);
             }
@@ -135,6 +137,7 @@ guarded::guarded(snakehead::list<Stock*> stocks) : stocks(stocks) {}
 // L48: try (finally): the body, to its next yield (false when it ends)
 bool guarded::body_1(snakehead::Int& out)
 {
+    [[maybe_unused]] static constexpr snakehead::Function fn_{"guarded", "inventory.py", 46};
     switch (tstate_1) {
     case 0:
         s_seq_1 = stocks;
@@ -148,6 +151,7 @@ bool guarded::body_1(snakehead::Int& out)
             return true;
         case 1:;
             if (snakehead::raised()) {
+                snakehead::tb_here(&fn_, 50);
                 tstate_1 = 0;
                 return false;
             }
@@ -160,12 +164,14 @@ bool guarded::body_1(snakehead::Int& out)
 // L48: finally: (when an error that stays a fault unwinds the try)
 void guarded::finally_1()
 {
+    [[maybe_unused]] static constexpr snakehead::Function fn_{"guarded", "inventory.py", 46};
     snakehead::print("guarded done");
 }
 
 // The machine: runs to the next yield (true) or to the end (false).
 bool guarded::__snk_step(snakehead::Int& out)
 {
+    [[maybe_unused]] static constexpr snakehead::Function fn_{"guarded", "inventory.py", 46};
     const int __snk_resume = state;
     state = snakehead::running_state;
     switch (__snk_resume) {

@@ -45,6 +45,8 @@ count::count(snakehead::Int n) : n(n) {}
 // The machine: runs to the next yield (true) or to the end (false).
 bool count::__snk_step(snakehead::Int& out)
 {
+    [[maybe_unused]] static constexpr snakehead::Function fn_{"count", "generator_value_loops.py",
+                                                              24};
     const int __snk_resume = state;
     state = snakehead::running_state;
     switch (__snk_resume) {
@@ -58,6 +60,7 @@ bool count::__snk_step(snakehead::Int& out)
             return true;
         case 1:;
             if (snakehead::raised()) {
+                snakehead::tb_here(&fn_, 26);
                 state = -1;
                 return snakehead::raised_out(this);
             }
@@ -108,6 +111,8 @@ doubled::doubled(snakehead::Iterator<snakehead::Int>* src) : src(src) {}
 // L30: for: the body, to its next yield (false when it ends)
 bool doubled::body_1(snakehead::Int& out)
 {
+    [[maybe_unused]] static constexpr snakehead::Function fn_{"doubled", "generator_value_loops.py",
+                                                              29};
     switch (tstate_1) {
     case 0:
         while (generator_1->next(x)) {
@@ -117,6 +122,7 @@ bool doubled::body_1(snakehead::Int& out)
             return true;
         case 1:;
             if (snakehead::raised()) {
+                snakehead::tb_here(&fn_, 31);
                 tstate_1 = 0;
                 return false;
             }
@@ -125,6 +131,7 @@ bool doubled::body_1(snakehead::Int& out)
             }
         }
         if (snakehead::raised()) {
+            snakehead::tb_here(&fn_, 30);
             tstate_1 = 0;
             return false;
         }
@@ -136,6 +143,8 @@ bool doubled::body_1(snakehead::Int& out)
 // The machine: runs to the next yield (true) or to the end (false).
 bool doubled::__snk_step(snakehead::Int& out)
 {
+    [[maybe_unused]] static constexpr snakehead::Function fn_{"doubled", "generator_value_loops.py",
+                                                              29};
     const int __snk_resume = state;
     state = snakehead::running_state;
     switch (__snk_resume) {
@@ -150,6 +159,7 @@ bool doubled::__snk_step(snakehead::Int& out)
             return true;
         }
         if (snakehead::raised()) {
+            snakehead::tb_here(&fn_, 30);
             state = -1;
             return snakehead::raised_out(this);
         }
@@ -159,6 +169,7 @@ bool doubled::__snk_step(snakehead::Int& out)
         return true;
     case 2:;
         if (snakehead::raised()) {
+            snakehead::tb_here(&fn_, 34);
             state = -1;
             return snakehead::raised_out(this);
         }
@@ -219,6 +230,8 @@ all_corners::all_corners(snakehead::list<Shape*> shapes) : shapes(shapes) {}
 // L39: for: the body, to its next yield (false when it ends)
 bool all_corners::body_1(snakehead::Int& out)
 {
+    [[maybe_unused]] static constexpr snakehead::Function fn_{"all_corners",
+                                                              "generator_value_loops.py", 37};
     switch (tstate_1) {
     case 0:
         while (generator_1->next(c)) {
@@ -228,6 +241,7 @@ bool all_corners::body_1(snakehead::Int& out)
             return true;
         case 1:;
             if (snakehead::raised()) {
+                snakehead::tb_here(&fn_, 40);
                 tstate_1 = 0;
                 return false;
             }
@@ -236,6 +250,7 @@ bool all_corners::body_1(snakehead::Int& out)
             }
         }
         if (snakehead::raised()) {
+            snakehead::tb_here(&fn_, 39);
             tstate_1 = 0;
             return false;
         }
@@ -247,6 +262,8 @@ bool all_corners::body_1(snakehead::Int& out)
 // The machine: runs to the next yield (true) or to the end (false).
 bool all_corners::__snk_step(snakehead::Int& out)
 {
+    [[maybe_unused]] static constexpr snakehead::Function fn_{"all_corners",
+                                                              "generator_value_loops.py", 37};
     const int __snk_resume = state;
     state = snakehead::running_state;
     switch (__snk_resume) {
@@ -261,6 +278,7 @@ bool all_corners::__snk_step(snakehead::Int& out)
             // L39: for c in sh.corners():
             corners_1 = sh->corners();
             if (snakehead::raised()) {
+                snakehead::tb_here(&fn_, 39);
                 state = -1;
                 return snakehead::raised_out(this);
             }
@@ -273,6 +291,7 @@ bool all_corners::__snk_step(snakehead::Int& out)
             }
             snakehead::close_generator(generator_1);
             if (snakehead::raised()) {
+                snakehead::tb_here(&fn_, 39);
                 state = -1;
                 return snakehead::raised_out(this);
             }
@@ -339,6 +358,8 @@ Shape_corners::Shape_corners(Shape* self) : self(self) {}
 // L9: try (finally): the body, to its next yield (false when it ends)
 bool Shape_corners::body_1(snakehead::Int& out)
 {
+    [[maybe_unused]] static constexpr snakehead::Function fn_{"Shape_corners",
+                                                              "generator_value_loops.py", 8};
     switch (tstate_1) {
     case 0:
         // L10: yield 0
@@ -347,6 +368,7 @@ bool Shape_corners::body_1(snakehead::Int& out)
         return true;
     case 1:;
         if (snakehead::raised()) {
+            snakehead::tb_here(&fn_, 10);
             tstate_1 = 0;
             return false;
         }
@@ -358,12 +380,16 @@ bool Shape_corners::body_1(snakehead::Int& out)
 // L9: finally: (when an error that stays a fault unwinds the try)
 void Shape_corners::finally_1()
 {
+    [[maybe_unused]] static constexpr snakehead::Function fn_{"Shape_corners",
+                                                              "generator_value_loops.py", 8};
     snakehead::print("shape done");
 }
 
 // The machine: runs to the next yield (true) or to the end (false).
 bool Shape_corners::__snk_step(snakehead::Int& out)
 {
+    [[maybe_unused]] static constexpr snakehead::Function fn_{"Shape_corners",
+                                                              "generator_value_loops.py", 8};
     const int __snk_resume = state;
     state = snakehead::running_state;
     switch (__snk_resume) {
@@ -446,6 +472,8 @@ Square_corners::Square_corners(Square* self) : self(self) {}
 // L17: try (finally): the body, to its next yield (false when it ends)
 bool Square_corners::body_1(snakehead::Int& out)
 {
+    [[maybe_unused]] static constexpr snakehead::Function fn_{"Square_corners",
+                                                              "generator_value_loops.py", 16};
     switch (tstate_1) {
     case 0:
         for (i = 0; i < 4; i++) {
@@ -455,6 +483,7 @@ bool Square_corners::body_1(snakehead::Int& out)
             return true;
         case 1:;
             if (snakehead::raised()) {
+                snakehead::tb_here(&fn_, 19);
                 tstate_1 = 0;
                 return false;
             }
@@ -467,12 +496,16 @@ bool Square_corners::body_1(snakehead::Int& out)
 // L17: finally: (when an error that stays a fault unwinds the try)
 void Square_corners::finally_1()
 {
+    [[maybe_unused]] static constexpr snakehead::Function fn_{"Square_corners",
+                                                              "generator_value_loops.py", 16};
     snakehead::print("square done");
 }
 
 // The machine: runs to the next yield (true) or to the end (false).
 bool Square_corners::__snk_step(snakehead::Int& out)
 {
+    [[maybe_unused]] static constexpr snakehead::Function fn_{"Square_corners",
+                                                              "generator_value_loops.py", 16};
     const int __snk_resume = state;
     state = snakehead::running_state;
     switch (__snk_resume) {

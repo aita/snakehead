@@ -3077,9 +3077,6 @@ and object_method_call fs loc (f : A.expr) (b : expr) (c : cls) attr args kws =
    write its keys) and keep nothing. *)
 and td_fact ?(fails = false) ?(writes = false) ~level name = runtime ~fails ~writes ~level ~escape:ArgsPrinted (CFunc name)
 
-(* A key as CPython's KeyError shows it *)
-and key_repr n = "'" ^ n ^ "'"
-
 (* TypedDict [c]'s key written as [k] (a str literal): its field and place. *)
 and td_key (c : cls) (k : A.expr) =
   match k.desc with
@@ -3101,7 +3098,7 @@ and td_simple (d : expr) what =
 and td_read loc (d : expr) (c : cls) ((f : field), i) =
   let obj = if td_required c f.fname then d
     else call_rt (td_fact ~fails:true ~level:Pure "snakehead::key_check") d.ty loc
-        [ d; mk (Int (Int64.of_int i)) TInt loc; mk (Str (key_repr f.fname)) TStr loc ] in
+        [ d; mk (Int (Int64.of_int i)) TInt loc; mk (Str f.fname) TStr loc ] in
   mk (Field (obj, c, f)) (member_ty c f.fty) loc
 
 (* d.get("k"), d.get("k", default): a required key's value; a missing one's None or default *)
@@ -5952,7 +5949,7 @@ and del_item fs loc (t : A.expr) =
     let f, i = td_key c kx in
     if td_required c f.fname then error kx.loc "the key \"%s\" of %s is required: it cannot be deleted" f.fname c.cname;
     one (ExprStmt (call_rt (td_fact ~fails:true ~level:Heap ~writes:true "snakehead::del_key") TNone loc
-                     [ d; mk (Int (Int64.of_int i)) TInt loc; mk (Str (key_repr f.fname)) TStr loc ]))
+                     [ d; mk (Int (Int64.of_int i)) TInt loc; mk (Str f.fname) TStr loc ]))
   | _ ->
   match (check_expr_ fs t).e with
   | Index (({ ty = TDict _; _ } as d'), k') when u64_as_int k' ->

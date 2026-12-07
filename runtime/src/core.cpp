@@ -214,6 +214,7 @@ void close_suspended_generators()
     }
     // Then what is still reached (module globals), in the order they were made, as CPython's
     // finalization clears a module's names in the order they were bound.
+    detail::finalizing_globals = true;
     for (std::size_t i = 0; budget > 0 && stopped() == Fatal::none;) {
         snakehead::gc::Object* o = snakehead::gc::next_keeper(i);
         if (o == nullptr)
@@ -221,6 +222,7 @@ void close_suspended_generators()
         budget -= 1;
         close_dropped(o);
     }
+    detail::finalizing_globals = false;
 }
 
 void gc_test_mode(bool on)

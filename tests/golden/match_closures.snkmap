@@ -1,10 +1,14 @@
 snakehead-sourcemap 1
 file match_closures.cppm match_closures.py
+0 23 main()
 21 11 fs.append(lambda: f"int {n}")
 29 13 fs.append(lambda: "str " + s)
 file match_closures.impl.cpp match_closures.py
+0 23 main()
 20 11 fs.append(lambda: f"int {n}")
+f 21 26 11 <lambda>
 33 13 fs.append(lambda: "str " + s)
+f 34 39 13 <lambda>
 47 6 def describe_all(xs: list[int | str]) -> None:
 54 7 fs: list[Callable[[], str]] = []
 55 8 for x in xs:
@@ -14,5 +18,7 @@ file match_closures.impl.cpp match_closures.py
 61 13 fs.append(lambda: "str " + s)
 64 14 for g in fs:
 66 15 print(g())
+f 48 70 6 describe_all
 73 18 def main() -> None:
 78 19 describe_all([1, "a", 2, "b"])
+f 74 81 18 main

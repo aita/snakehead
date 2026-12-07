@@ -128,6 +128,7 @@ tokens::tokens(snakehead::list<snakehead::str> words) : words(words) {}
 // The machine: runs to the next yield (true) or to the end (false).
 bool tokens::__snk_step(snakehead::str& out)
 {
+    [[maybe_unused]] static constexpr snakehead::Function fn_{"tokens", "match_flow.py", 102};
     const int __snk_resume = state;
     state = snakehead::running_state;
     switch (__snk_resume) {
@@ -146,6 +147,7 @@ bool tokens::__snk_step(snakehead::str& out)
                 return true;
             case 1:;
                 if (snakehead::raised()) {
+                    snakehead::tb_here(&fn_, 106);
                     state = -1;
                     return snakehead::raised_out(this);
                 }
@@ -156,6 +158,7 @@ bool tokens::__snk_step(snakehead::str& out)
                 return true;
             case 2:;
                 if (snakehead::raised()) {
+                    snakehead::tb_here(&fn_, 108);
                     state = -1;
                     return snakehead::raised_out(this);
                 }
@@ -166,6 +169,7 @@ bool tokens::__snk_step(snakehead::str& out)
                 return true;
             case 3:;
                 if (snakehead::raised()) {
+                    snakehead::tb_here(&fn_, 110);
                     state = -1;
                     return snakehead::raised_out(this);
                 }
@@ -176,6 +180,7 @@ bool tokens::__snk_step(snakehead::str& out)
                 return true;
             case 4:;
                 if (snakehead::raised()) {
+                    snakehead::tb_here(&fn_, 112);
                     state = -1;
                     return snakehead::raised_out(this);
                 }

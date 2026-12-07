@@ -3,7 +3,11 @@
 import snakehead;
 import union_features;
 
+static constexpr snakehead::Function snk_module_{"<module>", "union_features.py", 1};
+
+
+
 int main(int argc, char** argv)
 {
-    return snakehead::run_main(union_features::main, argc, argv);
+    return snakehead::run_main(union_features::main, argc, argv, &snk_module_, 109);
 }

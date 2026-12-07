@@ -3,7 +3,11 @@
 import snakehead;
 import any_structural;
 
+static constexpr snakehead::Function snk_module_{"<module>", "any_structural.py", 1};
+
+
+
 int main(int argc, char** argv)
 {
-    return snakehead::run_main(any_structural::main, argc, argv);
+    return snakehead::run_main(any_structural::main, argc, argv, &snk_module_, 118);
 }

@@ -92,6 +92,7 @@ numbers::numbers(snakehead::Int n) : n(n) {}
 // L44: try (finally): the body, to its next yield (false when it ends)
 bool numbers::body_1(snakehead::Int& out)
 {
+    [[maybe_unused]] static constexpr snakehead::Function fn_{"numbers", "builtins_more.py", 43};
     switch (tstate_1) {
     case 0:
         for (i = 0; i < n; i++) {
@@ -101,6 +102,7 @@ bool numbers::body_1(snakehead::Int& out)
             return true;
         case 1:;
             if (snakehead::raised()) {
+                snakehead::tb_here(&fn_, 46);
                 tstate_1 = 0;
                 return false;
             }
@@ -113,12 +115,14 @@ bool numbers::body_1(snakehead::Int& out)
 // L44: finally: (when an error that stays a fault unwinds the try)
 void numbers::finally_1()
 {
+    [[maybe_unused]] static constexpr snakehead::Function fn_{"numbers", "builtins_more.py", 43};
     snakehead::print("numbers closed");
 }
 
 // The machine: runs to the next yield (true) or to the end (false).
 bool numbers::__snk_step(snakehead::Int& out)
 {
+    [[maybe_unused]] static constexpr snakehead::Function fn_{"numbers", "builtins_more.py", 43};
     const int __snk_resume = state;
     state = snakehead::running_state;
     switch (__snk_resume) {

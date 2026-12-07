@@ -4,9 +4,14 @@ file reraise_nothing.impl.cpp reraise_nothing.py
 19 4 def rethrow() -> None:
 24 5 print("rethrowing")
 26 6 raise
+f 20 28 4 rethrow
 31 9 def main() -> None:
 36 10 try:
 40 11 raise KeyError("done")
+l 37 42
+l 43 44
 45 10 try:
 46 14 rethrow()
+f 32 48 9 main
 51 17 main()
+f 52 58 1 <module>

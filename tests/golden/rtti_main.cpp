@@ -3,7 +3,11 @@
 import snakehead;
 import rtti;
 
+static constexpr snakehead::Function snk_module_{"<module>", "rtti.py", 1};
+
+
+
 int main(int argc, char** argv)
 {
-    return snakehead::run_main(rtti::main, argc, argv);
+    return snakehead::run_main(rtti::main, argc, argv, &snk_module_, 161);
 }

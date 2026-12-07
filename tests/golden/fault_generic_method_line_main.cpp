@@ -3,7 +3,11 @@
 import snakehead;
 import fault_generic_method_line;
 
+static constexpr snakehead::Function snk_module_{"<module>", "fault_generic_method_line.py", 1};
+
+
+
 int main(int argc, char** argv)
 {
-    return snakehead::run_main(fault_generic_method_line::main, argc, argv);
+    return snakehead::run_main(fault_generic_method_line::main, argc, argv, &snk_module_, 22);
 }

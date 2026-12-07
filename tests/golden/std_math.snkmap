@@ -261,9 +261,12 @@ file math.impl.cpp ../../stdlib/math.py
 1113 45 nan: Final = float("nan")
 1120 44 inf: Final = float("inf")
 file std_math.cppm std_math.py
+0 109 main()
 file std_math.impl.cpp std_math.py
+0 109 main()
 25 9 def show(x: float) -> str:
 30 10 return f"{x:.12g}"
+f 26 31 9 show
 34 13 def powers() -> None:
 40 14 print(sqrt(16.0), math.sqrt(2), math.sqrt(-0.0), math.sqrt(inf), show(math.cbrt(27.0)), show(math.cbrt(-8.0)))
 58 15 print(math.exp(0.0), show(math.exp(1.0)), math.exp(-1000.0), math.exp2(10.0), math.exp2(-1.0), show(math.expm1(1e-10)))
@@ -272,6 +275,7 @@ file std_math.impl.cpp std_math.py
 109 18 print(math.pow(2.0, 10.0), math.pow(2, -1), math.pow(-2.0, 3.0), math.pow(0.0, 0.0), math.pow(1.0, nan))
 121 19 print(math.pow(nan, 0.0), math.pow(inf, -1.0), math.pow(-inf, 3.0), math.pow(0.5, -inf), math.pow(2.0, -inf))
 133 20 print(math.isnan(math.log(nan)), math.isnan(math.pow(nan, 1.0)))
+f 35 140 13 powers
 143 23 def trigonometry() -> None:
 149 24 print(math.sin(0.0), math.cos(0.0), math.tan(0.0), show(math.sin(math.pi / 6)), show(math.cos(math.pi / 3)))
 165 25 print(math.asin(1.0) == math.pi / 2, math.acos(1.0), math.atan(0.0), math.atan(inf) == math.pi / 2)
@@ -280,10 +284,12 @@ file std_math.impl.cpp std_math.py
 195 28 print(math.degrees(math.pi), math.radians(180.0) == math.pi, math.degrees(1), math.radians(90))
 198 29 print(hypot(3.0, 4.0), hypot(), hypot(-5.0), hypot(1, 2, 2), hypot(inf, nan), math.isnan(hypot(nan, 1.0)))
 207 30 print(hypot(3e300, 4e300), hypot(3e-320, 4e-320), math.dist([0.0, 0.0], [3.0, 4.0]), math.dist([1.0, 1.0, 1.0], [2.0, 3.0, 3.0]))
+f 144 216 23 trigonometry
 219 33 def special() -> None:
 224 34 print(math.erf(0.0), math.erfc(0.0), math.erf(inf), math.erfc(-inf), math.isnan(math.erf(nan)))
 228 35 print(math.gamma(1.0), math.gamma(5.0), show(math.gamma(0.5)), math.gamma(inf))
 240 36 print(math.lgamma(1.0), math.lgamma(2.0), math.lgamma(inf), math.lgamma(-inf), show(math.lgamma(10.0)))
+f 220 253 33 special
 256 39 def parts() -> None:
 262 40 print(floor(2.5), floor(-2.5), floor(7), ceil(2.5), ceil(-2.5), ceil(-7), math.trunc(-2.7), math.trunc(9))
 288 41 print(floor(-0.0), ceil(1e15 + 0.5), floor(2**53), math.trunc(-0.5))
@@ -300,12 +306,14 @@ file std_math.impl.cpp std_math.py
 375 52 print(math.isnan(nan), math.isnan(1.0), math.isinf(-inf), math.isinf(1e308), math.isfinite(0.0), math.isfinite(nan))
 379 53 print(isclose(1.0, 1.0 + 1e-10), isclose(1.0, 1.1), isclose(1e-12, 0.0), isclose(1e-12, 0.0, abs_tol=1e-9))
 389 54 print(isclose(inf, inf), isclose(inf, 1e308), isclose(nan, nan), isclose(100.0, 105.0, rel_tol=0.05))
+f 257 398 39 parts
 401 57 def sums() -> None:
 406 58 empty: list[float] = []
 408 59 print(fsum([0.1] * 10), sum([0.1] * 10, 0.0), fsum([1e100, 1.0, -1e100, 1e-100, 1e50, -1.0, -1e50]))
 417 60 print(fsum(empty), fsum([]), fsum([inf, 1.0]), fsum([-inf, -inf]), math.isnan(fsum([nan, 1.0])), fsum([0.5, 0.25]))
 433 61 print(fsum([1.0, 1e-16, 1e-16]), fsum([2.0**53, 1.0, 2.0**-100]), fsum([x * 0.1 for x in [1.0, 2.0, 3.0]]))
 447 62 print(fsum([1.7e308, -1.7e308, 1.0]), fsum([1.0, -1.0, 1e-300]))
+f 402 453 57 sums
 456 65 def integers() -> None:
 462 66 print(math.factorial(0), math.factorial(1), math.factorial(10), math.factorial(20))
 472 67 print(gcd(), gcd(12), gcd(-12, 18), gcd(0, 0), gcd(12, 18, 27), gcd(7, 0))
@@ -313,6 +321,7 @@ file std_math.impl.cpp std_math.py
 498 69 print([isqrt(n) for n in [0, 1, 3, 4, 15, 16, 17, 99, 10**12, 10**12 - 1]], isqrt(2**62), isqrt(9223372036854775807))
 514 70 print(comb(5, 2), comb(10, 0), comb(10, 10), comb(3, 5), comb(60, 30), comb(66, 33))
 528 71 print(perm(5), perm(5, 2), perm(5, 0), perm(3, 5), perm(20, 20))
+f 457 544 65 integers
 547 74 def arguments() -> None:
 553 76 print(math.dist((0.0, 1.0), (5.0, 1.0)), math.fsum((1.0, 2.0)), math.fsum((1, 2.5)))
 561 78 ints = [1, 2, 3]
@@ -325,10 +334,12 @@ file std_math.impl.cpp std_math.py
 611 86 big = 9223372036854775807
 613 87 print(perm(big, 1), perm(big, 0), comb(big, 1), comb(big, big - 1))
 625 88 print(gcd(-big - 1, 6), gcd(-4, -6), gcd(-big - 1, -1), gcd(0, -5), math.lcm(-big - 1, 0))
+f 548 636 74 arguments
 639 91 def values() -> None:
 644 92 print(math.pi, math.e, math.tau, math.inf, -math.inf, math.nan, inf > 1e308)
 646 93 f = math.sqrt
 648 94 print(f(25.0), list(map(math.fabs, [1.5, -2.5])), sorted([3.7, -1.2], key=math.fabs))
+f 640 663 91 values
 666 97 def main() -> None:
 671 98 powers()
 673 99 trigonometry()
@@ -338,5 +349,7 @@ file std_math.impl.cpp std_math.py
 681 103 integers()
 683 104 arguments()
 685 105 values()
+f 667 687 97 main
 690 5 import math
+f 691 697 1 <module>
 714 97 def main() -> None:

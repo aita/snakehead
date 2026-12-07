@@ -1,5 +1,6 @@
 snakehead-sourcemap 1
 file any_structural.cppm any_structural.py
+0 118 main()
 23 9 class Shape:
 35 14 class Polygon(Shape):
 47 20 class Square(Polygon):
@@ -8,13 +9,17 @@ file any_structural.cppm any_structural.py
 93 37 class Span(NamedTuple):
 108 42 class Oops(Exception):
 file any_structural.impl.cpp any_structural.py
+0 118 main()
 23 10 def __init__(self, name: str) -> None:
 28 11 self.name = name
+f 24 29 10 __init__
 44 15 def __init__(self, name: str, sides: int) -> None:
 49 16 super().__init__(name)
 51 17 self.sides = sides
+f 45 52 15 __init__
 70 21 def __init__(self) -> None:
 75 22 super().__init__("square", 4)
+f 71 77 21 __init__
 g 102
 g 133
 188 49 def classify(v: Any) -> str:
@@ -35,16 +40,20 @@ g 133
 247 65 if isinstance(v, str):
 249 66 return "str " + v
 253 67 return "other"
+f 189 254 49 classify
 257 70 def shape_name(v: Any) -> str:
 262 71 if isinstance(v, Shape):
 264 72 return type(v).__name__ + " " + v.name
 271 73 return "-"
+f 258 272 70 shape_name
 275 80 def parse(text: str, as_int: bool) -> Any:
 280 81 if as_int:
 282 82 return int(text)
 286 83 return text
+f 276 287 80 parse
 290 86 def mode_of(m: Mode) -> Any:
 295 87 return m
+f 291 296 86 mode_of
 299 90 def main() -> None:
 308 91 things: list[Any] = [Square(), Polygon("tri", 3), Shape("dot"), Version(1, 2), Release(2, 0, ["x"], "big"),
 323 93 for t in things:
@@ -65,3 +74,4 @@ g 133
 374 112 n = parse("41", True)
 379 113 s = parse("41", False)
 383 114 print(n + 1, s + "!")
+f 300 384 90 main

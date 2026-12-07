@@ -3,7 +3,11 @@
 import snakehead;
 import assign_targets;
 
+static constexpr snakehead::Function snk_module_{"<module>", "assign_targets.py", 1};
+
+
+
 int main(int argc, char** argv)
 {
-    return snakehead::run_main(assign_targets::main, argc, argv);
+    return snakehead::run_main(assign_targets::main, argc, argv, &snk_module_, 76);
 }

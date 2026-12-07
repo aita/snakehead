@@ -1,32 +1,40 @@
 snakehead-sourcemap 1
 file enums.cppm enums.py
+0 143 main()
 372 72 class Order:
 392 78 class Tile:
 401 83 class Unit:
 file enums.impl.cpp enums.py
+0 143 main()
 g 32
 g 38
 66 84 def __init__(self, name: str) -> None:
 71 85 self.name = name
 72 86 self.state = START
 73 87 self.hp = 3
+f 67 74 84 __init__
 77 89 def hit(self) -> None:
 82 90 if self.state is State.DEAD:
 83 91 return
 85 92 self.hp -= 1
 86 93 self.state = State.DEAD if self.hp == 0 else State.ATTACKING
+f 78 87 89 hit
 104 60 def weight(n: int) -> int:
 109 61 return n * 100
+f 105 110 60 weight
 113 64 def greet(s: str) -> str:
 118 65 return "hi " + s
+f 114 119 64 greet
 122 96 def next_state(s: State) -> State:
 127 97 if s == State.IDLE:
 128 98 return State.WALKING
 130 99 if s is State.WALKING:
 131 100 return State.ATTACKING
 133 101 return s
+f 123 134 96 next_state
 137 104 def describe(s: State, m: Mode = Mode.SAFE) -> str:
 142 105 return f"{s.name}={s.value} in {m.value} mode"
+f 138 144 104 describe
 147 108 def main() -> None:
 155 109 for s in State:
 157 110 print(s, repr(s), s.name, s.value)
@@ -59,15 +67,22 @@ g 38
 259 137 print(Dir["EAST"], Dir[name], Level["HIGH"].value, Color[name.replace("SOUTH", "GREEN")])
 272 138 print(-Level.HIGH, +Level.MID, ~Level.LOW, abs(Level.LOW), -Level.MID * 2)
 276 139 print(State(len(sys.argv) + 2))
+f 148 282 108 main
 285 29 def doubled(self) -> int:
 290 30 return self * 2
+f 286 291 29 Level_doubled
 294 32 def above(self, other: "Level") -> bool:
 299 33 return self > other
+f 295 300 32 Level_above
 303 40 def shout(self) -> str:
 308 41 return self.upper() + "!"
+f 304 309 40 Color_shout
 312 50 def turned(self) -> "Dir":
 318 51 return Dir((self.value + 1) % 4)
+f 313 324 50 Dir_turned
 327 53 def opposite(self) -> "Dir":
 333 54 return self.turned().turned()
+f 328 338 53 Dir_opposite
 341 56 def label(self, prefix: str = "to") -> str:
 346 57 return f"{prefix} {self.name.lower()}"
+f 342 347 56 Dir_label

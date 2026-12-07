@@ -3,7 +3,11 @@
 import snakehead;
 import generator_kinds;
 
+static constexpr snakehead::Function snk_module_{"<module>", "generator_kinds.py", 1};
+
+
+
 int main(int argc, char** argv)
 {
-    return snakehead::run_main(generator_kinds::main, argc, argv);
+    return snakehead::run_main(generator_kinds::main, argc, argv, &snk_module_, 105);
 }

@@ -3,7 +3,11 @@
 import snakehead;
 import identity;
 
+static constexpr snakehead::Function snk_module_{"<module>", "identity.py", 1};
+
+
+
 int main(int argc, char** argv)
 {
-    return snakehead::run_main(identity::main, argc, argv);
+    return snakehead::run_main(identity::main, argc, argv, &snk_module_, 48);
 }

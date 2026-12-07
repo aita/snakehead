@@ -1,6 +1,8 @@
 snakehead-sourcemap 1
 file lists.cppm lists.py
+0 51 main()
 file lists.impl.cpp lists.py
+0 51 main()
 22 7 def main() -> None:
 27 8 xs = [5, 3, 8, 1]
 28 9 xs.append(9)
@@ -42,3 +44,4 @@ file lists.impl.cpp lists.py
 98 45 zs.clear()
 99 46 if len(sys.argv) > 0:
 101 47 print(zs.pop())
+f 23 105 7 main

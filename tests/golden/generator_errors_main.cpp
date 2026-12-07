@@ -3,7 +3,11 @@
 import snakehead;
 import generator_errors;
 
+static constexpr snakehead::Function snk_module_{"<module>", "generator_errors.py", 1};
+
+
+
 int main(int argc, char** argv)
 {
-    return snakehead::run_main(generator_errors::__snk_start, argc, argv);
+    return snakehead::run_main(generator_errors::__snk_start, argc, argv, &snk_module_, 161);
 }

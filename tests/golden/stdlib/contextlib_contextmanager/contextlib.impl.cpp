@@ -153,10 +153,10 @@ bool GeneratorContextManagerNone_::_finish()
             snakehead::next_or_stop(gen);
             SNK_CHECK(158);
         },
-        snakehead::except<snakehead::StopIteration>([&](snakehead::StopIteration*) {
+        snakehead::quiet(snakehead::except<snakehead::StopIteration>([&](snakehead::StopIteration*) {
             result = false;
             returning = true;
-        }));
+        })));
     SNK_PASS
     if (returning)
         return result;

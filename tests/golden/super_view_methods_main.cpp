@@ -3,7 +3,11 @@
 import snakehead;
 import super_view_methods;
 
+static constexpr snakehead::Function snk_module_{"<module>", "super_view_methods.py", 1};
+
+
+
 int main(int argc, char** argv)
 {
-    return snakehead::run_main(super_view_methods::main, argc, argv);
+    return snakehead::run_main(super_view_methods::main, argc, argv, &snk_module_, 49);
 }

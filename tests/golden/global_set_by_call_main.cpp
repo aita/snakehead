@@ -3,7 +3,11 @@
 import snakehead;
 import global_set_by_call;
 
+static constexpr snakehead::Function snk_module_{"<module>", "global_set_by_call.py", 1};
+
+
+
 int main(int argc, char** argv)
 {
-    return snakehead::run_main(global_set_by_call::__snk_start, argc, argv);
+    return snakehead::run_main(global_set_by_call::__snk_start, argc, argv, &snk_module_, 25);
 }

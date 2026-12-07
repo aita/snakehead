@@ -347,6 +347,8 @@ template <class T> _contextmanager_first<T>::_contextmanager_first(snakehead::li
 // The machine: runs to the next yield (true) or to the end (false).
 template <class T> bool _contextmanager_first<T>::__snk_step(T& out)
 {
+    [[maybe_unused]] static constexpr snakehead::Function fn_{"first",
+                                                              "contextlib_contextmanager.py", 83};
     const int __snk_resume = state;
     state = snakehead::running_state;
     switch (__snk_resume) {
@@ -359,6 +361,7 @@ template <class T> bool _contextmanager_first<T>::__snk_step(T& out)
         return true;
     case 1:;
         if (snakehead::raised()) {
+            snakehead::tb_here(&fn_, 85);
             state = -1;
             return snakehead::raised_out(this);
         }

@@ -71,6 +71,7 @@ countdown::countdown(snakehead::Int n) : n(n) {}
 // The machine: runs to the next yield (true) or to the end (false).
 bool countdown::__snk_step(snakehead::Int& out)
 {
+    [[maybe_unused]] static constexpr snakehead::Function fn_{"countdown", "enumerate_zip.py", 8};
     const int __snk_resume = state;
     state = snakehead::running_state;
     switch (__snk_resume) {
@@ -85,6 +86,7 @@ bool countdown::__snk_step(snakehead::Int& out)
             return true;
         case 1:;
             if (snakehead::raised()) {
+                snakehead::tb_here(&fn_, 11);
                 state = -1;
                 return snakehead::raised_out(this);
             }
@@ -135,6 +137,7 @@ guarded::guarded() {}
 // L28: try (finally): the body, to its next yield (false when it ends)
 bool guarded::body_1(snakehead::Int& out)
 {
+    [[maybe_unused]] static constexpr snakehead::Function fn_{"guarded", "enumerate_zip.py", 27};
     switch (tstate_1) {
     case 0:
         v_seq_1 = snakehead::list<snakehead::Int>{1, 2, 3};
@@ -148,6 +151,7 @@ bool guarded::body_1(snakehead::Int& out)
             return true;
         case 1:;
             if (snakehead::raised()) {
+                snakehead::tb_here(&fn_, 30);
                 tstate_1 = 0;
                 return false;
             }
@@ -160,12 +164,14 @@ bool guarded::body_1(snakehead::Int& out)
 // L28: finally: (when an error that stays a fault unwinds the try)
 void guarded::finally_1()
 {
+    [[maybe_unused]] static constexpr snakehead::Function fn_{"guarded", "enumerate_zip.py", 27};
     snakehead::print("gen closed");
 }
 
 // The machine: runs to the next yield (true) or to the end (false).
 bool guarded::__snk_step(snakehead::Int& out)
 {
+    [[maybe_unused]] static constexpr snakehead::Function fn_{"guarded", "enumerate_zip.py", 27};
     const int __snk_resume = state;
     state = snakehead::running_state;
     switch (__snk_resume) {

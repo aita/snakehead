@@ -36,6 +36,8 @@ counter::counter(snakehead::Int n) : n(n) {}
 // The machine: runs to the next yield (true) or to the end (false).
 bool counter::__snk_step(snakehead::Int& out)
 {
+    [[maybe_unused]] static constexpr snakehead::Function fn_{"counter", "generator_closures.py",
+                                                              7};
     const int __snk_resume = state;
     state = snakehead::running_state;
     switch (__snk_resume) {
@@ -48,6 +50,7 @@ bool counter::__snk_step(snakehead::Int& out)
         for (i = 0; i < n; i++) {
             add(snakehead::Int(i));
             if (snakehead::raised()) {
+                snakehead::tb_here(&fn_, 15);
                 state = -1;
                 return snakehead::raised_out(this);
             }
@@ -57,6 +60,7 @@ bool counter::__snk_step(snakehead::Int& out)
             return true;
         case 1:;
             if (snakehead::raised()) {
+                snakehead::tb_here(&fn_, 16);
                 state = -1;
                 return snakehead::raised_out(this);
             }
@@ -122,6 +126,8 @@ watcher::watcher() {}
 // The machine: runs to the next yield (true) or to the end (false).
 bool watcher::__snk_step(snakehead::fn<snakehead::Int()>& out)
 {
+    [[maybe_unused]] static constexpr snakehead::Function fn_{"watcher", "generator_closures.py",
+                                                              19};
     const int __snk_resume = state;
     state = snakehead::running_state;
     switch (__snk_resume) {
@@ -137,6 +143,7 @@ bool watcher::__snk_step(snakehead::fn<snakehead::Int()>& out)
         return true;
     case 1:;
         if (snakehead::raised()) {
+            snakehead::tb_here(&fn_, 22);
             state = -1;
             return snakehead::raised_out(this);
         }
@@ -147,6 +154,7 @@ bool watcher::__snk_step(snakehead::fn<snakehead::Int()>& out)
         return true;
     case 2:;
         if (snakehead::raised()) {
+            snakehead::tb_here(&fn_, 24);
             state = -1;
             return snakehead::raised_out(this);
         }

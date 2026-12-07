@@ -1,13 +1,16 @@
 snakehead-sourcemap 1
 file match_statements.cppm match_statements.py
+0 261 main()
 96 17 class Point:
 110 23 class Line:
 124 29 class Circle:
 137 34 class Box:
 file match_statements.impl.cpp match_statements.py
+0 261 main()
 88 35 def __init__(self, w: int, h: int) -> None:
 93 36 self.w = w
 94 37 self.h = h
+f 89 95 35 __init__
 111 40 def http(status: int) -> str:
 116 41 match status:
 117 42 case 200:
@@ -21,16 +24,19 @@ file match_statements.impl.cpp match_statements.py
 129 48 case code if code >= 500:
 130 51 return "other"
 133 41 match status:
+f 112 134 40 http
 137 54 def color_name(c: Color) -> str:
 142 56 case Color.RED:
 143 57 return "red"
 144 58 case Color.GREEN:
 145 59 return "green"
 147 61 return "blue"
+f 138 149 54 color_name
 152 64 def warm(c: Color) -> bool:
 157 66 case Color.RED | Color.GREEN:
 158 67 return True
 160 69 return False
+f 153 162 64 warm
 165 72 def where(p: Point) -> str:
 170 73 match p:
 171 74 case Point(x=0, y=0):
@@ -45,6 +51,7 @@ file match_statements.impl.cpp match_statements.py
 191 82 case Point(x=x, y=y):
 193 83 return f"at {x}, {y}"
 198 73 match p:
+f 166 199 72 where
 202 86 def shape(s: Point | Line | Circle | Box | None) -> str:
 207 87 match s:
 208 88 case None:
@@ -67,10 +74,12 @@ file match_statements.impl.cpp match_statements.py
 251 102 case Box(w=w, h=h):
 253 103 return f"box {w}x{h}"
 260 87 match s:
+f 203 261 86 shape
 264 106 def flag(b: bool) -> str:
 269 108 case True:
 270 109 return "yes"
 272 111 return "no"
+f 265 274 106 flag
 277 114 def value(v: int | str | float | None) -> str:
 282 115 match v:
 283 116 case 0:
@@ -90,6 +99,7 @@ file match_statements.impl.cpp match_statements.py
 308 129 return f"float {f * 2}"
 310 131 return "none"
 314 115 match v:
+f 278 315 114 value
 318 134 def command(words: list[str]) -> str:
 323 135 match words:
 324 136 case []:
@@ -107,6 +117,7 @@ file match_statements.impl.cpp match_statements.py
 352 147 return "just " + only
 354 149 return f"{len(words)} words"
 358 135 match words:
+f 319 359 134 command
 362 152 def pair(t: tuple[int, int]) -> str:
 367 153 match t:
 369 154 case (0, 0):
@@ -119,6 +130,7 @@ file match_statements.impl.cpp match_statements.py
 386 160 case (x, y):
 388 161 return f"{x}, {y}"
 392 153 match t:
+f 363 393 152 pair
 396 164 def nested(points: list[Point]) -> str:
 401 165 match points:
 402 166 case [Point(x=0, y=0), *rest]:
@@ -131,6 +143,7 @@ file match_statements.impl.cpp match_statements.py
 424 171 return f"starts at {p.x} {p.y}"
 426 173 return "none"
 430 165 match points:
+f 397 431 164 nested
 434 176 def grid(x: int, y: int) -> str:
 439 177 match x, y:
 440 178 case 0, 0:
@@ -144,6 +157,7 @@ file match_statements.impl.cpp match_statements.py
 453 184 case (a, b) if a == b:
 454 187 return "inside"
 457 177 match x, y:
+f 435 458 176 grid
 461 190 def settings(d: dict[str, int]) -> str:
 467 192 case {"width": w, "height": h, **others}:
 477 193 return f"{w}x{h} and {len(others)} more"
@@ -152,11 +166,13 @@ file match_statements.impl.cpp match_statements.py
 480 196 case {"width": w}:
 482 197 return f"width {w}"
 484 199 return f"{len(d)} other settings"
+f 462 486 190 settings
 489 202 def maybe(n: int | None) -> int:
 494 204 case None:
 495 205 return -1
 497 206 case int(k):
 498 207 return k * 2
+f 490 500 202 maybe
 503 210 def rows(table: list[tuple[str, int]]) -> list[str]:
 509 211 out: list[str] = []
 510 212 for row in table:
@@ -170,6 +186,7 @@ file match_statements.impl.cpp match_statements.py
 525 219 case (name, count):
 527 220 out.append(f"{name} has {count}")
 531 221 return out
+f 505 532 210 rows
 535 224 def main() -> None:
 540 225 for s in [200, 301, 302, 404, 503, 418]:
 542 226 print(s, http(s))
@@ -204,3 +221,4 @@ file match_statements.impl.cpp match_statements.py
 707 255 print(settings({"depth": 1, "color": 2}))
 712 256 print(maybe(None), maybe(21))
 720 257 print(rows([("apples", 0), ("pears", 500), ("plums", 7)]))
+f 536 724 224 main

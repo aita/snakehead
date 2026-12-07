@@ -101,9 +101,9 @@ snakehead::Int first(snakehead::list<snakehead::Int> xs)
         [&] {
             result = xs[0];
         },
-        snakehead::except<snakehead::Exception>([&](snakehead::Exception*) {
+        snakehead::quiet(snakehead::except<snakehead::Exception>([&](snakehead::Exception*) {
             result = 0;
-        }));
+        })));
     snakehead::onward_if_raised();
     return result;
 }
@@ -122,9 +122,9 @@ void double_(snakehead::dict<snakehead::Int, snakehead::Int> d)
                 }
             }
         },
-        snakehead::except<snakehead::Exception>([&](snakehead::Exception*) {
+        snakehead::quiet(snakehead::except<snakehead::Exception>([&](snakehead::Exception*) {
             snakehead::print("caught");
-        }));
+        })));
     snakehead::onward_if_raised();
 }
 
@@ -139,9 +139,9 @@ snakehead::Int third(snakehead::list<snakehead::Int> xs)
         [&] {
             result = xs[3];
         },
-        snakehead::except<snakehead::IndexError>([&](snakehead::IndexError*) {
+        snakehead::quiet(snakehead::except<snakehead::IndexError>([&](snakehead::IndexError*) {
             result = 0;
-        }));
+        })));
     snakehead::onward_if_raised();
     return result;
 }
@@ -157,9 +157,9 @@ double ratio(double a, double b)
         [&] {
             result = snakehead::div(a, b);
         },
-        snakehead::except<snakehead::Exception>([&](snakehead::Exception*) {
+        snakehead::quiet(snakehead::except<snakehead::Exception>([&](snakehead::Exception*) {
             result = 0.0;
-        }));
+        })));
     snakehead::onward_if_raised();
     return result;
 }
@@ -193,9 +193,9 @@ snakehead::Int guarded(snakehead::Int n)
             SNK_CHECK(67);
             result = check_1;
         },
-        snakehead::except<snakehead::Exception>([&](snakehead::Exception*) {
+        snakehead::quiet(snakehead::except<snakehead::Exception>([&](snakehead::Exception*) {
             result = 0;
-        }));
+        })));
     snakehead::onward_if_raised();
     return result;
 }
@@ -217,10 +217,10 @@ snakehead::Int sign(snakehead::Int n)
                           75);
             }
         },
-        snakehead::except<snakehead::ValueError>([&](snakehead::ValueError*) {
+        snakehead::quiet(snakehead::except<snakehead::ValueError>([&](snakehead::ValueError*) {
             result = 0;
             returning = true;
-        }));
+        })));
     snakehead::onward_if_raised();
     if (returning)
         return result;
@@ -241,9 +241,9 @@ snakehead::Int typed()
             SNK_RAISE(snakehead::exception_with<snakehead::TypeError>(snakehead::box(snakehead::str("no"))),
                       83);
         },
-        snakehead::except<snakehead::TypeError>([&](snakehead::TypeError*) {
+        snakehead::quiet(snakehead::except<snakehead::TypeError>([&](snakehead::TypeError*) {
             result = 0;
-        }));
+        })));
     snakehead::onward_if_raised();
     return result;
 }
@@ -262,9 +262,9 @@ snakehead::str lookup_error()
             SNK_RAISE(snakehead::exception_with<snakehead::LookupError>(snakehead::box(snakehead::str("bad"))),
                       90);
         },
-        snakehead::except<snakehead::LookupError>([&](snakehead::LookupError*) {
+        snakehead::quiet(snakehead::except<snakehead::LookupError>([&](snakehead::LookupError*) {
             result = "lookup";
-        }));
+        })));
     snakehead::onward_if_raised();
     return result;
 }
@@ -282,9 +282,9 @@ snakehead::str not_str(snakehead::Int n)
             // L97: raise ValueError(n)
             SNK_RAISE(snakehead::exception_with<snakehead::ValueError>(snakehead::box(n)), 97);
         },
-        snakehead::except<snakehead::ValueError>([&](snakehead::ValueError*) {
+        snakehead::quiet(snakehead::except<snakehead::ValueError>([&](snakehead::ValueError*) {
             result = "int argument";
-        }));
+        })));
     snakehead::onward_if_raised();
     return result;
 }
@@ -303,9 +303,9 @@ snakehead::str two_args(snakehead::Int n)
             SNK_RAISE(snakehead::exception_with<snakehead::ValueError>(snakehead::box(snakehead::str("bad")), snakehead::box(n)),
                       104);
         },
-        snakehead::except<snakehead::ValueError>([&](snakehead::ValueError*) {
+        snakehead::quiet(snakehead::except<snakehead::ValueError>([&](snakehead::ValueError*) {
             result = "two arguments";
-        }));
+        })));
     snakehead::onward_if_raised();
     return result;
 }
@@ -325,9 +325,9 @@ snakehead::Int call_val(A* a)
             SNK_CHECK(111);
             result = val_1;
         },
-        snakehead::except<E>([&](E*) {
+        snakehead::quiet(snakehead::except<E>([&](E*) {
             result = -1;
-        }));
+        })));
     SNK_PASS
     return result;
 }
@@ -345,9 +345,9 @@ void attribute(A* a, snakehead::str name)
             v = snakehead::reflect::getattr(a, name);
             SNK_CHECK(118);
         },
-        snakehead::except<snakehead::AttributeError>([&](snakehead::AttributeError*) {
+        snakehead::quiet(snakehead::except<snakehead::AttributeError>([&](snakehead::AttributeError*) {
             v = snakehead::Any();
-        }));
+        })));
     SNK_PASS
     snakehead::print(v.is_none());
 }

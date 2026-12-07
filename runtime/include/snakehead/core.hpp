@@ -1467,7 +1467,7 @@ SNAKEHEAD_INLINE auto key_check(const P& d, int k, const char* key)
 {
     auto* o = &*d;
     if (!o->keys_.has(k)) [[unlikely]]
-        fault(FaultKind::KeyError, key);
+        fault_missing_key(key);
     return o;
 }
 // d["k"] = v of a key that is not required: the object, which has the key from now on.
@@ -1488,7 +1488,7 @@ template <class P>
 SNAKEHEAD_INLINE void del_key(const P& d, int k, const char* key)
 {
     if (!(&*d)->keys_.remove(k)) [[unlikely]]
-        fault(FaultKind::KeyError, key);
+        fault_missing_key(key);
 }
 template <class P>
 SNAKEHEAD_INLINE Int key_count(const P& d)

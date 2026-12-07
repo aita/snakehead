@@ -177,7 +177,29 @@ and lower_flag src (en : enum_) : C.decl list =
     Printf.sprintf "[[gnu::noinline]] inline const char* enum_missing_(%s, snakehead::Int value, int)" n;
     "{";
     "    static std::string message;";
-    Printf.sprintf "    message = \"<flag %s> invalid value \" + snakehead::to_text(value);" (String.escaped ("'" ^ en.ename ^ "'"));
+    Printf.sprintf "    message = \"<flag %s> invalid value \" + snakehead::to_text(value);" (String.escaped ("'" ^ en.ename ^ "'")) ]
+  (* a Flag's (boundary STRICT): CPython's two more lines, the value's bits and the members', as
+     its enum.bin() writes them (the sign bit, then as many bits as the wider has) *)
+  @ (if int_flag then [] else [
+    "    const auto length = [](std::int64_t x) {";
+    "        int n = 0;";
+    "        for (std::uint64_t m = x < 0 ? 0 - static_cast<std::uint64_t>(x) : static_cast<std::uint64_t>(x); m != 0; m >>= 1)";
+    "            ++n;";
+    "        return n;";
+    "    };";
+    "    const auto bits = [&](std::int64_t x, int width) {";
+    "        const char sign = x < 0 ? '1' : '0';";
+    "        std::string digits;";
+    "        for (int k = length(x) - 1; k >= 0; --k)";
+    "            digits += ((static_cast<std::uint64_t>(x) >> k) & 1) != 0 ? '1' : '0';";
+    "        if (static_cast<int>(digits.size()) < width)";
+    "            digits.insert(0, static_cast<std::size_t>(width) - digits.size(), sign);";
+    "        return std::string(\"0b\") + sign + ' ' + digits;";
+    "    };";
+    Printf.sprintf "    const std::int64_t v = value.value(), mask = %Ld;" mask;
+    "    const int width = length(v) > length(mask) ? length(v) : length(mask);";
+    "    message += \"\\n    given \" + bits(v, width) + \"\\n  allowed \" + bits(mask, width);" ])
+  @ [
     "    return message.c_str();";
     "}";
     "";

@@ -3,7 +3,12 @@
 import snakehead;
 import generator_dropped_uncaught;
 
+static constexpr snakehead::Function snk_module_{"<module>", "generator_dropped_uncaught.py", 1};
+
+
+
 int main(int argc, char** argv)
 {
-    return snakehead::run_main(generator_dropped_uncaught::__snk_start, argc, argv);
+    return snakehead::run_main(generator_dropped_uncaught::__snk_start, argc, argv, &snk_module_,
+                               43);
 }

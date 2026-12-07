@@ -163,9 +163,9 @@ void main()
             bool ok = and_1;
             snakehead::print("ok", ok);
         },
-        snakehead::except<Empty>([&](Empty*) {
+        snakehead::quiet(snakehead::except<Empty>([&](Empty*) {
             snakehead::print("empty");
-        }));
+        })));
     SNK_PASS
 }
 

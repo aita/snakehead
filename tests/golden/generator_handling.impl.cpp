@@ -37,10 +37,13 @@ handler::handler() {}
 // L15: try (except): the body, to its next yield (false when it ends)
 bool handler::body_1(snakehead::Int& out)
 {
+    [[maybe_unused]] static constexpr snakehead::Function fn_{"handler", "generator_handling.py",
+                                                              14};
     switch (tstate_1) {
     case 0:
         // L16: raise KeyError("k")
         snakehead::raise(snakehead::exception_with<snakehead::KeyError>(snakehead::box(snakehead::str("k"))));
+        snakehead::tb_here(&fn_, 16);
         tstate_1 = 0;
         return false;
     }
@@ -51,6 +54,8 @@ bool handler::body_1(snakehead::Int& out)
 // The machine: runs to the next yield (true) or to the end (false).
 bool handler::__snk_step(snakehead::Int& out)
 {
+    [[maybe_unused]] static constexpr snakehead::Function fn_{"handler", "generator_handling.py",
+                                                              14};
     const int __snk_resume = state;
     state = snakehead::running_state;
     switch (__snk_resume) {
@@ -72,6 +77,7 @@ bool handler::__snk_step(snakehead::Int& out)
             return true;
         case 2:;
             if (snakehead::raised()) {
+                snakehead::tb_here(&fn_, 18);
                 state = -1;
                 return snakehead::raised_out(this);
             }
@@ -83,6 +89,7 @@ bool handler::__snk_step(snakehead::Int& out)
             return true;
         case 3:;
             if (snakehead::raised()) {
+                snakehead::tb_here(&fn_, 20);
                 state = -1;
                 return snakehead::raised_out(this);
             }
@@ -150,10 +157,12 @@ named::named() {}
 // L25: try (except): the body, to its next yield (false when it ends)
 bool named::body_1(snakehead::Int& out)
 {
+    [[maybe_unused]] static constexpr snakehead::Function fn_{"named", "generator_handling.py", 24};
     switch (tstate_1) {
     case 0:
         // L26: raise ValueError("v")
         snakehead::raise(snakehead::exception_with<snakehead::ValueError>(snakehead::box(snakehead::str("v"))));
+        snakehead::tb_here(&fn_, 26);
         tstate_1 = 0;
         return false;
     }
@@ -164,6 +173,7 @@ bool named::body_1(snakehead::Int& out)
 // The machine: runs to the next yield (true) or to the end (false).
 bool named::__snk_step(snakehead::Int& out)
 {
+    [[maybe_unused]] static constexpr snakehead::Function fn_{"named", "generator_handling.py", 24};
     const int __snk_resume = state;
     state = snakehead::running_state;
     switch (__snk_resume) {
@@ -186,6 +196,7 @@ bool named::__snk_step(snakehead::Int& out)
             return true;
         case 2:;
             if (snakehead::raised()) {
+                snakehead::tb_here(&fn_, 28);
                 state = -1;
                 return snakehead::raised_out(this);
             }
@@ -195,6 +206,7 @@ bool named::__snk_step(snakehead::Int& out)
             snakehead::print("named, after a yield:", tmp_1, tmp_2);
             // L30: raise Oops("from the clause")
             snakehead::raise(snakehead::exception_with<Oops>(snakehead::box(snakehead::str("from the clause"))));
+            snakehead::tb_here(&fn_, 30);
             state = -1;
             return snakehead::raised_out(this);
             snakehead::generator_unhandle(this, hprev_1);
@@ -260,10 +272,13 @@ nested::nested() {}
 // L34: try (except): the body, to its next yield (false when it ends)
 bool nested::body_1(snakehead::Int& out)
 {
+    [[maybe_unused]] static constexpr snakehead::Function fn_{"nested", "generator_handling.py",
+                                                              33};
     switch (tstate_1) {
     case 0:
         // L35: raise KeyError("outer")
         snakehead::raise(snakehead::exception_with<snakehead::KeyError>(snakehead::box(snakehead::str("outer"))));
+        snakehead::tb_here(&fn_, 35);
         tstate_1 = 0;
         return false;
     }
@@ -274,10 +289,13 @@ bool nested::body_1(snakehead::Int& out)
 // L37: try (except): the body, to its next yield (false when it ends)
 bool nested::body_2(snakehead::Int& out)
 {
+    [[maybe_unused]] static constexpr snakehead::Function fn_{"nested", "generator_handling.py",
+                                                              33};
     switch (tstate_2) {
     case 0:
         // L38: raise ValueError("inner")
         snakehead::raise(snakehead::exception_with<snakehead::ValueError>(snakehead::box(snakehead::str("inner"))));
+        snakehead::tb_here(&fn_, 38);
         tstate_2 = 0;
         return false;
     }
@@ -288,6 +306,8 @@ bool nested::body_2(snakehead::Int& out)
 // The machine: runs to the next yield (true) or to the end (false).
 bool nested::__snk_step(snakehead::Int& out)
 {
+    [[maybe_unused]] static constexpr snakehead::Function fn_{"nested", "generator_handling.py",
+                                                              33};
     const int __snk_resume = state;
     state = snakehead::running_state;
     switch (__snk_resume) {
@@ -319,6 +339,7 @@ bool nested::__snk_step(snakehead::Int& out)
                 return true;
             case 3:;
                 if (snakehead::raised()) {
+                    snakehead::tb_here(&fn_, 40);
                     state = -1;
                     return snakehead::raised_out(this);
                 }
@@ -335,6 +356,7 @@ bool nested::__snk_step(snakehead::Int& out)
             return true;
         case 4:;
             if (snakehead::raised()) {
+                snakehead::tb_here(&fn_, 42);
                 state = -1;
                 return snakehead::raised_out(this);
             }
@@ -351,6 +373,7 @@ bool nested::__snk_step(snakehead::Int& out)
         return true;
     case 5:;
         if (snakehead::raised()) {
+            snakehead::tb_here(&fn_, 44);
             state = -1;
             return snakehead::raised_out(this);
         }
@@ -415,6 +438,8 @@ shows_through::shows_through() {}
 // The machine: runs to the next yield (true) or to the end (false).
 bool shows_through::__snk_step(snakehead::Int& out)
 {
+    [[maybe_unused]] static constexpr snakehead::Function fn_{"shows_through",
+                                                              "generator_handling.py", 48};
     const int __snk_resume = state;
     state = snakehead::running_state;
     switch (__snk_resume) {
@@ -427,6 +452,7 @@ bool shows_through::__snk_step(snakehead::Int& out)
         return true;
     case 1:;
         if (snakehead::raised()) {
+            snakehead::tb_here(&fn_, 49);
             state = -1;
             return snakehead::raised_out(this);
         }
@@ -437,6 +463,7 @@ bool shows_through::__snk_step(snakehead::Int& out)
         return true;
     case 2:;
         if (snakehead::raised()) {
+            snakehead::tb_here(&fn_, 51);
             state = -1;
             return snakehead::raised_out(this);
         }
@@ -486,6 +513,8 @@ in_finally::in_finally() {}
 // L55: try (except): the body, to its next yield (false when it ends)
 bool in_finally::body_1(snakehead::Int& out)
 {
+    [[maybe_unused]] static constexpr snakehead::Function fn_{"in_finally", "generator_handling.py",
+                                                              54};
     switch (tstate_1) {
     case 0:
         // L56: try:
@@ -504,6 +533,7 @@ bool in_finally::body_1(snakehead::Int& out)
         return true;
     case 2:;
         if (snakehead::raised()) {
+            snakehead::tb_here(&fn_, 60);
             tstate_1 = 0;
             return false;
         }
@@ -525,6 +555,8 @@ bool in_finally::body_1(snakehead::Int& out)
 // L56: try (finally): the body, to its next yield (false when it ends)
 bool in_finally::body_2(snakehead::Int& out)
 {
+    [[maybe_unused]] static constexpr snakehead::Function fn_{"in_finally", "generator_handling.py",
+                                                              54};
     switch (tstate_2) {
     case 0:
         // L57: yield 1
@@ -533,11 +565,13 @@ bool in_finally::body_2(snakehead::Int& out)
         return true;
     case 1:;
         if (snakehead::raised()) {
+            snakehead::tb_here(&fn_, 57);
             tstate_2 = 0;
             return false;
         }
         // L58: raise IndexError("i")
         snakehead::raise(snakehead::exception_with<snakehead::IndexError>(snakehead::box(snakehead::str("i"))));
+        snakehead::tb_here(&fn_, 58);
         tstate_2 = 0;
         return false;
     }
@@ -548,6 +582,8 @@ bool in_finally::body_2(snakehead::Int& out)
 // L56: finally: (when an error that stays a fault unwinds the try, without suspending at its yields)
 void in_finally::finally_2()
 {
+    [[maybe_unused]] static constexpr snakehead::Function fn_{"in_finally", "generator_handling.py",
+                                                              54};
     // L60: yield 2
     // (a fault is unwinding: not suspended here)
     snakehead::print("finally:", snakehead::exception_repr_or_none(snakehead::handling()));
@@ -559,6 +595,8 @@ void in_finally::finally_2()
 // The machine: runs to the next yield (true) or to the end (false).
 bool in_finally::__snk_step(snakehead::Int& out)
 {
+    [[maybe_unused]] static constexpr snakehead::Function fn_{"in_finally", "generator_handling.py",
+                                                              54};
     const int __snk_resume = state;
     state = snakehead::running_state;
     switch (__snk_resume) {
@@ -582,6 +620,7 @@ bool in_finally::__snk_step(snakehead::Int& out)
             return true;
         case 2:;
             if (snakehead::raised()) {
+                snakehead::tb_here(&fn_, 65);
                 state = -1;
                 return snakehead::raised_out(this);
             }
@@ -655,10 +694,13 @@ breaks::breaks() {}
 // L70: try (except): the body, to its next yield (false when it ends)
 bool breaks::body_1(snakehead::Int& out)
 {
+    [[maybe_unused]] static constexpr snakehead::Function fn_{"breaks", "generator_handling.py",
+                                                              68};
     switch (tstate_1) {
     case 0:
         // L71: raise KeyError(i)
         snakehead::raise(snakehead::exception_with<snakehead::KeyError>(snakehead::box(snakehead::Int(i))));
+        snakehead::tb_here(&fn_, 71);
         tstate_1 = 0;
         return false;
     }
@@ -669,6 +711,8 @@ bool breaks::body_1(snakehead::Int& out)
 // The machine: runs to the next yield (true) or to the end (false).
 bool breaks::__snk_step(snakehead::Int& out)
 {
+    [[maybe_unused]] static constexpr snakehead::Function fn_{"breaks", "generator_handling.py",
+                                                              68};
     const int __snk_resume = state;
     state = snakehead::running_state;
     switch (__snk_resume) {
@@ -692,6 +736,7 @@ bool breaks::__snk_step(snakehead::Int& out)
                 return true;
             case 2:;
                 if (snakehead::raised()) {
+                    snakehead::tb_here(&fn_, 73);
                     state = -1;
                     return snakehead::raised_out(this);
                 }
@@ -713,6 +758,7 @@ bool breaks::__snk_step(snakehead::Int& out)
         return true;
     case 3:;
         if (snakehead::raised()) {
+            snakehead::tb_here(&fn_, 77);
             state = -1;
             return snakehead::raised_out(this);
         }
@@ -833,9 +879,9 @@ void main()
             snakehead::next_or_stop(g);
             SNK_CHECK(103);
         },
-        snakehead::except<snakehead::StopIteration>([&](snakehead::StopIteration*) {
+        snakehead::quiet(snakehead::except<snakehead::StopIteration>([&](snakehead::StopIteration*) {
             snakehead::print("done");
-        }));
+        })));
     SNK_PASS
     ::generator_handling::in_finally* in_finally_1 = snakehead::make<::generator_handling::in_finally>();
     snakehead::try_(

@@ -1,33 +1,46 @@
 snakehead-sourcemap 1
 file recursion_values.cppm recursion_values.py
+0 60 main()
 25 28 class Shape:
 36 33 class Square(Shape):
 51 41 class Circle(Shape):
 file recursion_values.impl.cpp recursion_values.py
+0 60 main()
 21 29 def area(self) -> int:
 26 30 return 0
+f 22 27 29 area
 39 34 def __init__(self, side: int) -> None:
 44 35 self.side = side
+f 40 45 34 __init__
 48 37 def area(self) -> int:
 54 38 return apply_int(inc, self.side) * self.side
+f 49 57 37 area
 74 42 def area(self) -> int:
 80 43 return apply_int(callback, 3)
+f 75 83 42 area
 99 7 def inc(n: int) -> int:
 104 8 return n + 1
+f 100 105 7 inc
 108 11 def shout(s: str) -> str:
 113 12 return s + "!"
+f 109 114 11 shout
 117 15 def apply_int(f: Callable[[int], int], x: int) -> int:
 123 16 return f(x)
+f 118 126 15 apply_int
 129 19 def apply_str(f: Callable[[str], str], x: str) -> str:
 135 20 return f(x)
+f 130 138 19 apply_str
 141 23 def callback(n: int) -> int:
 147 25 return len(apply_str(shout, "x")) + n
+f 142 150 23 callback
 153 46 def total(shapes: list[Shape]) -> int:
 158 47 n = 0
 159 48 for s in shapes:
 161 49 n += s.area()
 165 50 return n
+f 154 166 46 total
 169 53 def main() -> None:
 175 54 print(apply_int(callback, 1), apply_str(shout, "a"))
 181 55 shapes: list[Shape] = [Square(2), Circle(), Shape()]
 185 56 print(total(shapes))
+f 170 188 53 main

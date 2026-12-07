@@ -3,7 +3,11 @@
 import snakehead;
 import std_functools_operator;
 
+static constexpr snakehead::Function snk_module_{"<module>", "std_functools_operator.py", 1};
+
+
+
 int main(int argc, char** argv)
 {
-    return snakehead::run_main(std_functools_operator::main, argc, argv);
+    return snakehead::run_main(std_functools_operator::main, argc, argv, &snk_module_, 35);
 }

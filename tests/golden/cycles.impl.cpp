@@ -262,12 +262,12 @@ void main()
                 SNK_CHECK(70);
                 snakehead::print(ping_1, countdown_1);
             },
-            snakehead::except<Other>([&](Other*) {
+            snakehead::quiet(snakehead::except<Other>([&](Other*) {
                 snakehead::print("other", n);
-            }),
-            snakehead::except<::walker::Bad>([&](::walker::Bad*) {
+            })),
+            snakehead::quiet(snakehead::except<::walker::Bad>([&](::walker::Bad*) {
                 snakehead::print("bad", n);
-            }));
+            })));
         SNK_PASS
     }
     Counter* c = snakehead::init(counter_obj.make());

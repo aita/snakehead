@@ -332,6 +332,9 @@ namespace detail {
 // close() left an exception (e), or the generator yielded instead of finishing (e null):
 // reported as CPython reports an exception in a dropped generator's close(), then dropped.
 SNAKEHEAD_COLD void close_ignored(const char* generator, BaseException* e);
+// Set while a stand-alone program's end closes the generators module globals hold: their reports
+// print no source lines, as CPython's at finalization, when linecache is gone.
+extern bool finalizing_globals;
 
 }  // namespace detail
 

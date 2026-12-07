@@ -1,7 +1,9 @@
 snakehead-sourcemap 1
 file strings.cppm strings.py
+0 37 main()
 22 7 class Named:
 file strings.impl.cpp strings.py
+0 37 main()
 g 28
 g 34
 g 40
@@ -27,3 +29,4 @@ g 40
 105 31 print(acc, tags)
 106 32 print(None, str(None), repr(None), f"<{None}>", str([1, 2]), repr(["a"]), str({"k": [1.5]}), repr((1, "b")))
 112 33 print("x".split(""))
+f 60 115 12 main

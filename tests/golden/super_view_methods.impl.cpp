@@ -39,6 +39,8 @@ A_items::A_items(A* self) : self(self) {}
 // The machine: runs to the next yield (true) or to the end (false).
 bool A_items::__snk_step(snakehead::Int& out)
 {
+    [[maybe_unused]] static constexpr snakehead::Function fn_{"A_items", "super_view_methods.py",
+                                                              7};
     const int __snk_resume = state;
     state = snakehead::running_state;
     switch (__snk_resume) {
@@ -51,6 +53,7 @@ bool A_items::__snk_step(snakehead::Int& out)
         return true;
     case 1:;
         if (snakehead::raised()) {
+            snakehead::tb_here(&fn_, 8);
             state = -1;
             return snakehead::raised_out(this);
         }
@@ -60,6 +63,7 @@ bool A_items::__snk_step(snakehead::Int& out)
         return true;
     case 2:;
         if (snakehead::raised()) {
+            snakehead::tb_here(&fn_, 9);
             state = -1;
             return snakehead::raised_out(this);
         }
@@ -108,6 +112,8 @@ A_values::A_values(A* self) : self(self) {}
 // The machine: runs to the next yield (true) or to the end (false).
 bool A_values::__snk_step(double& out)
 {
+    [[maybe_unused]] static constexpr snakehead::Function fn_{"A_values", "super_view_methods.py",
+                                                              14};
     const int __snk_resume = state;
     state = snakehead::running_state;
     switch (__snk_resume) {
@@ -120,6 +126,7 @@ bool A_values::__snk_step(double& out)
         return true;
     case 1:;
         if (snakehead::raised()) {
+            snakehead::tb_here(&fn_, 15);
             state = -1;
             return snakehead::raised_out(this);
         }
@@ -168,6 +175,8 @@ B_items::B_items(B* self) : self(self) {}
 // L20: for: the body, to its next yield (false when it ends)
 bool B_items::body_1(snakehead::Int& out)
 {
+    [[maybe_unused]] static constexpr snakehead::Function fn_{"B_items", "super_view_methods.py",
+                                                              19};
     switch (tstate_1) {
     case 0:
         while (generator_1->next(x)) {
@@ -177,11 +186,13 @@ bool B_items::body_1(snakehead::Int& out)
             return true;
         case 1:;
             if (snakehead::raised()) {
+                snakehead::tb_here(&fn_, 21);
                 tstate_1 = 0;
                 return false;
             }
         }
         if (snakehead::raised()) {
+            snakehead::tb_here(&fn_, 20);
             tstate_1 = 0;
             return false;
         }
@@ -193,6 +204,8 @@ bool B_items::body_1(snakehead::Int& out)
 // The machine: runs to the next yield (true) or to the end (false).
 bool B_items::__snk_step(snakehead::Int& out)
 {
+    [[maybe_unused]] static constexpr snakehead::Function fn_{"B_items", "super_view_methods.py",
+                                                              19};
     const int __snk_resume = state;
     state = snakehead::running_state;
     switch (__snk_resume) {
@@ -202,6 +215,7 @@ bool B_items::__snk_step(snakehead::Int& out)
         // L20: for x in super().items():
         items_1 = self->A::items();
         if (snakehead::raised()) {
+            snakehead::tb_here(&fn_, 20);
             state = -1;
             return snakehead::raised_out(this);
         }
@@ -214,6 +228,7 @@ bool B_items::__snk_step(snakehead::Int& out)
         }
         snakehead::close_generator(generator_1);
         if (snakehead::raised()) {
+            snakehead::tb_here(&fn_, 20);
             state = -1;
             return snakehead::raised_out(this);
         }

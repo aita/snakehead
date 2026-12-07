@@ -63,6 +63,8 @@ leaf::leaf() {}
 // L22: try (finally): the body, to its next yield (false when it ends)
 bool leaf::body_1(snakehead::Int& out)
 {
+    [[maybe_unused]] static constexpr snakehead::Function fn_{"leaf", "generator_fault_outside.py",
+                                                              21};
     switch (tstate_1) {
     case 0:
         // L23: yield 1
@@ -71,6 +73,7 @@ bool leaf::body_1(snakehead::Int& out)
         return true;
     case 1:;
         if (snakehead::raised()) {
+            snakehead::tb_here(&fn_, 23);
             tstate_1 = 0;
             return false;
         }
@@ -80,6 +83,7 @@ bool leaf::body_1(snakehead::Int& out)
         return true;
     case 2:;
         if (snakehead::raised()) {
+            snakehead::tb_here(&fn_, 24);
             tstate_1 = 0;
             return false;
         }
@@ -91,12 +95,16 @@ bool leaf::body_1(snakehead::Int& out)
 // L22: finally: (when an error that stays a fault unwinds the try)
 void leaf::finally_1()
 {
+    [[maybe_unused]] static constexpr snakehead::Function fn_{"leaf", "generator_fault_outside.py",
+                                                              21};
     snakehead::print("leaf finally");
 }
 
 // The machine: runs to the next yield (true) or to the end (false).
 bool leaf::__snk_step(snakehead::Int& out)
 {
+    [[maybe_unused]] static constexpr snakehead::Function fn_{"leaf", "generator_fault_outside.py",
+                                                              21};
     const int __snk_resume = state;
     state = snakehead::running_state;
     switch (__snk_resume) {
@@ -176,6 +184,8 @@ stack::stack() {}
 // L30: try (finally): the body, to its next yield (false when it ends)
 bool stack::body_1(snakehead::Int& out)
 {
+    [[maybe_unused]] static constexpr snakehead::Function fn_{"stack", "generator_fault_outside.py",
+                                                              29};
     switch (tstate_1) {
     case 0:
         // L31: try:
@@ -191,6 +201,7 @@ bool stack::body_1(snakehead::Int& out)
             snakehead::print("stack sees it");
             // L37: raise e
             snakehead::raise(e);
+            snakehead::tb_here(&fn_, 37);
             tstate_1 = 0;
             return false;
             snakehead::generator_unhandle(this, hprev_2);
@@ -206,12 +217,16 @@ bool stack::body_1(snakehead::Int& out)
 // L30: finally: (when an error that stays a fault unwinds the try)
 void stack::finally_1()
 {
+    [[maybe_unused]] static constexpr snakehead::Function fn_{"stack", "generator_fault_outside.py",
+                                                              29};
     snakehead::print("stack finally");
 }
 
 // L31: try (except): the body, to its next yield (false when it ends)
 bool stack::body_2(snakehead::Int& out)
 {
+    [[maybe_unused]] static constexpr snakehead::Function fn_{"stack", "generator_fault_outside.py",
+                                                              29};
     switch (tstate_2) {
     case 0:
         // L32: for v in leaf():
@@ -235,18 +250,22 @@ bool stack::body_2(snakehead::Int& out)
 // L32: for: the body, to its next yield (false when it ends)
 bool stack::body_3(snakehead::Int& out)
 {
+    [[maybe_unused]] static constexpr snakehead::Function fn_{"stack", "generator_fault_outside.py",
+                                                              29};
     switch (tstate_3) {
     case 0:
         while (leaf_1->__snk_next(v)) {
             // L33: with Scope("stack"):
             scope_1 = snakehead::init(snakehead::make<Scope>(), "stack");
             if (snakehead::raised()) {
+                snakehead::tb_here(&fn_, 33);
                 tstate_3 = 0;
                 return false;
             }
             with_4 = scope_1;
             with_4->enter_();
             if (snakehead::raised()) {
+                snakehead::tb_here(&fn_, 33);
                 tstate_3 = 0;
                 return false;
             }
@@ -262,6 +281,7 @@ bool stack::body_3(snakehead::Int& out)
             }
         }
         if (snakehead::raised()) {
+            snakehead::tb_here(&fn_, 32);
             tstate_3 = 0;
             return false;
         }
@@ -273,6 +293,8 @@ bool stack::body_3(snakehead::Int& out)
 // L33: with: the body, to its next yield (false when it ends)
 bool stack::body_4(snakehead::Int& out)
 {
+    [[maybe_unused]] static constexpr snakehead::Function fn_{"stack", "generator_fault_outside.py",
+                                                              29};
     switch (tstate_4) {
     case 0:
         // L34: yield v
@@ -281,6 +303,7 @@ bool stack::body_4(snakehead::Int& out)
         return true;
     case 1:;
         if (snakehead::raised()) {
+            snakehead::tb_here(&fn_, 34);
             tstate_4 = 0;
             return false;
         }
@@ -292,6 +315,8 @@ bool stack::body_4(snakehead::Int& out)
 // The machine: runs to the next yield (true) or to the end (false).
 bool stack::__snk_step(snakehead::Int& out)
 {
+    [[maybe_unused]] static constexpr snakehead::Function fn_{"stack", "generator_fault_outside.py",
+                                                              29};
     const int __snk_resume = state;
     state = snakehead::running_state;
     switch (__snk_resume) {

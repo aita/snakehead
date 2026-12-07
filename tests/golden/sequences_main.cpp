@@ -3,7 +3,11 @@
 import snakehead;
 import sequences;
 
+static constexpr snakehead::Function snk_module_{"<module>", "sequences.py", 1};
+
+
+
 int main(int argc, char** argv)
 {
-    return snakehead::run_main(sequences::main, argc, argv);
+    return snakehead::run_main(sequences::main, argc, argv, &snk_module_, 81);
 }

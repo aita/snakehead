@@ -5062,6 +5062,27 @@ no longer mislabel them, since each passes its own constants: `-mllvm
 -enable-tail-merge=false` and GCC's two flags are needed only for a fatal error's native
 frames. A shipped binary contains its scripts' function names, file names and line numbers.
 
+**Built (E3).** Two kinds of entries make an exception's traceback. The constant ones
+are (c) above: `SNK_CHECK`, `SNK_RAISE` and `SNK_REQUIRE` add them with `tb_here(&fn_, line)`, in
+framed functions and, since E3, in the generator machines too (`body_k`, `finally_k` and
+`__snk_step` have a `fn_` of the generator's name, and their unframed tests add the entry). A
+fault, an operation's error that still jumps to its recovery record (4.7), leaves frames with
+no test, so the jump records them as native entries: `unwind()` walks the stack from the
+faulting frame up to the frame holding the record (`_Unwind_Backtrace` on Linux,
+`RtlVirtualUnwind` on Windows: on the raise path only) and
+keeps each return address in a `Traceback` entry (`pc`, the innermost marked `leg`). Nothing is
+symbolised until a report is written: then each address becomes C++ frames (with their inline
+frames: DbgHelp, or `llvm-symbolizer` once per object file), and the source map's frame records
+(7.5: `f` for a function's braces, `c` for a generator machine's, `l` for a guard's lambda,
+which belongs to the function around it) turn those into the program's frames, a function's
+Python name, line and source text. The main guard's call is the `<module>` frame: `main()`
+passes its line to `run_main`. The report (`format_exception_text`) is CPython's: the chain
+from the first cause or context with its two sentences, `[Previous line repeated N more
+times]` after three repeats, the last line and the notes; an unraisable exception's report is
+CPython's too, without the chain or the notes. On WebAssembly the native leg is not walked: a jumped fault's
+frames come from `snakehead run`'s rewrite, as before. The `traceback` module and
+`__traceback__` objects (part 2 of E3) are not built yet.
+
 ### 4. The depth count
 
 4.3 counts one for each activation of a user function and each resumption of a generator or

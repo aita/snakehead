@@ -3,7 +3,11 @@
 import snakehead;
 import trace_pair_value_structs;
 
+static constexpr snakehead::Function snk_module_{"<module>", "trace_pair_value_structs.py", 1};
+
+
+
 int main(int argc, char** argv)
 {
-    return snakehead::run_main(trace_pair_value_structs::main, argc, argv);
+    return snakehead::run_main(trace_pair_value_structs::main, argc, argv, &snk_module_, 53);
 }

@@ -106,6 +106,7 @@ template <class T> each<T>::each(snakehead::list<T> xs) : xs(xs) {}
 // The machine: runs to the next yield (true) or to the end (false).
 template <class T> bool each<T>::__snk_step(T& out)
 {
+    [[maybe_unused]] static constexpr snakehead::Function fn_{"each", "generator_generic.py", 17};
     const int __snk_resume = state;
     state = snakehead::running_state;
     switch (__snk_resume) {
@@ -123,6 +124,7 @@ template <class T> bool each<T>::__snk_step(T& out)
             return true;
         case 1:;
             if (snakehead::raised()) {
+                snakehead::tb_here(&fn_, 19);
                 state = -1;
                 return snakehead::raised_out(this);
             }
@@ -207,6 +209,8 @@ template <class T> last_of<T>::last_of(snakehead::list<T> xs) : xs(xs) {}
 // The machine: runs to the next yield (true) or to the end (false).
 template <class T> bool last_of<T>::__snk_step(T& out)
 {
+    [[maybe_unused]] static constexpr snakehead::Function fn_{"last_of", "generator_generic.py",
+                                                              22};
     const int __snk_resume = state;
     state = snakehead::running_state;
     switch (__snk_resume) {
@@ -224,6 +228,7 @@ template <class T> bool last_of<T>::__snk_step(T& out)
             return true;
         case 1:;
             if (snakehead::raised()) {
+                snakehead::tb_here(&fn_, 24);
                 state = -1;
                 return snakehead::raised_out(this);
             }
@@ -327,6 +332,7 @@ template <class T> tagged<T>::tagged(snakehead::list<T> xs) : xs(xs) {}
 // L29: try (finally): the body, to its next yield (false when it ends)
 template <class T> bool tagged<T>::body_1(T& out)
 {
+    [[maybe_unused]] static constexpr snakehead::Function fn_{"tagged", "generator_generic.py", 28};
     switch (tstate_1) {
     case 0:
         x_seq_1 = xs;
@@ -340,6 +346,7 @@ template <class T> bool tagged<T>::body_1(T& out)
             return true;
         case 1:;
             if (snakehead::raised()) {
+                snakehead::tb_here(&fn_, 31);
                 tstate_1 = 0;
                 return false;
             }
@@ -352,12 +359,14 @@ template <class T> bool tagged<T>::body_1(T& out)
 // L29: finally: (when an error that stays a fault unwinds the try)
 template <class T> void tagged<T>::finally_1()
 {
+    [[maybe_unused]] static constexpr snakehead::Function fn_{"tagged", "generator_generic.py", 28};
     snakehead::print("tagged closed");
 }
 
 // The machine: runs to the next yield (true) or to the end (false).
 template <class T> bool tagged<T>::__snk_step(T& out)
 {
+    [[maybe_unused]] static constexpr snakehead::Function fn_{"tagged", "generator_generic.py", 28};
     const int __snk_resume = state;
     state = snakehead::running_state;
     switch (__snk_resume) {
@@ -479,6 +488,7 @@ template <class K, class V> pairs<K, V>::pairs(snakehead::list<K> ks, snakehead:
 // The machine: runs to the next yield (true) or to the end (false).
 template <class K, class V> bool pairs<K, V>::__snk_step(std::pair<K, V>& out)
 {
+    [[maybe_unused]] static constexpr snakehead::Function fn_{"pairs", "generator_generic.py", 36};
     const int __snk_resume = state;
     state = snakehead::running_state;
     switch (__snk_resume) {
@@ -495,6 +505,7 @@ template <class K, class V> bool pairs<K, V>::__snk_step(std::pair<K, V>& out)
             return true;
         case 1:;
             if (snakehead::raised()) {
+                snakehead::tb_here(&fn_, 38);
                 state = -1;
                 return snakehead::raised_out(this);
             }
@@ -609,6 +620,8 @@ template <class T> Bag_each<T>::Bag_each(Bag<T>* self) : self(self) {}
 // The machine: runs to the next yield (true) or to the end (false).
 template <class T> bool Bag_each<T>::__snk_step(T& out)
 {
+    [[maybe_unused]] static constexpr snakehead::Function fn_{"Bag_each", "generator_generic.py",
+                                                              45};
     const int __snk_resume = state;
     state = snakehead::running_state;
     switch (__snk_resume) {
@@ -626,6 +639,7 @@ template <class T> bool Bag_each<T>::__snk_step(T& out)
             return true;
         case 1:;
             if (snakehead::raised()) {
+                snakehead::tb_here(&fn_, 47);
                 state = -1;
                 return snakehead::raised_out(this);
             }
@@ -713,6 +727,8 @@ template <class T> Bag_twice<T>::Bag_twice(Bag<T>* self, snakehead::Int n) : sel
 // The machine: runs to the next yield (true) or to the end (false).
 template <class T> bool Bag_twice<T>::__snk_step(T& out)
 {
+    [[maybe_unused]] static constexpr snakehead::Function fn_{"Bag_twice", "generator_generic.py",
+                                                              49};
     const int __snk_resume = state;
     state = snakehead::running_state;
     switch (__snk_resume) {
@@ -728,6 +744,7 @@ template <class T> bool Bag_twice<T>::__snk_step(T& out)
                 return true;
             }
             if (snakehead::raised()) {
+                snakehead::tb_here(&fn_, 51);
                 state = -1;
                 return snakehead::raised_out(this);
             }

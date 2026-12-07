@@ -1,7 +1,9 @@
 snakehead-sourcemap 1
 file name_spellings.cppm name_spellings.py
+0 69 main()
 34 44 def inner() -> int:
 file name_spellings.impl.cpp name_spellings.py
+0 69 main()
 23 13 def pairs() -> None:
 28 14 __x = 1
 29 15 x__ = 2
@@ -26,20 +28,27 @@ file name_spellings.impl.cpp name_spellings.py
 48 34 print(__x, x__, _X, X_, __y_, ___y, __z__, z____)
 50 35 print(type, type_, _NULL, NULL, NULL_, _, __, _w, w_)
 51 36 print(__1, case, case_)
+f 24 52 13 pairs
 54 44 def inner() -> int:
 59 45 return __n * 10 + n__
+f 55 60 44 inner
 69 39 def nested() -> None:
 74 41 __n = 1
 75 42 n__ = 2
 76 44 def inner() -> int:
 78 47 print(inner())
+f 70 81 39 nested
 84 50 def params(__a: int, a__: int) -> int:
 89 51 return __a * 100 + a__
+f 85 90 50 params
 97 54 def _Foo() -> int:
 102 55 return 1
+f 98 103 54 _Foo
 110 58 def Foo_() -> int:
 115 59 return 2
+f 111 116 58 Foo_
 119 62 def main() -> None:
 124 63 pairs()
 126 64 nested()
 129 65 print(params(1, 2), _OFFSET, OFFSET_, _Foo(), Foo_())
+f 120 136 62 main

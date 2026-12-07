@@ -3,7 +3,11 @@
 import snakehead;
 import typed_dicts;
 
+static constexpr snakehead::Function snk_module_{"<module>", "typed_dicts.py", 1};
+
+
+
 int main(int argc, char** argv)
 {
-    return snakehead::run_main(typed_dicts::main, argc, argv);
+    return snakehead::run_main(typed_dicts::main, argc, argv, &snk_module_, 60);
 }

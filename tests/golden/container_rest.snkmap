@@ -1,10 +1,12 @@
 snakehead-sourcemap 1
 file container_rest.cppm container_rest.py
-245 16 class Cell:
-264 22 class Tag:
-284 41 class Oops(Exception):
-313 121 print("a" < words[0] + "b" <= "ab" < max(words, key=len))
+0 145 main()
+263 16 class Cell:
+282 22 class Tag:
+302 41 class Oops(Exception):
+331 121 print("a" < words[0] + "b" <= "ab" < max(words, key=len))
 file container_rest.impl.cpp container_rest.py
+0 145 main()
 g 27
 g 33
 g 48
@@ -14,9 +16,11 @@ g 54
 88 47 if n < 0:
 90 48 raise Oops()
 92 49 return n
+f 83 93 45 middle
 96 52 def count(n: int) -> int:
 101 53 print("count", n)
 102 54 return n
+f 97 103 52 count
 106 57 def equality() -> None:
 111 58 a = [1, 2, 3]
 112 59 b = [1, 2, 3]
@@ -29,6 +33,7 @@ g 54
 125 66 cells = {Cell(1, 2), Cell(3, 4)}
 126 67 print(cells == {Cell(3, 4), Cell(1, 2)}, [Cell(1, 2)] == [Cell(1, 2)])
 128 68 print({0.0, 1.5} == {-0.0, 1.5})
+f 107 130 57 equality
 133 71 def keys() -> None:
 138 72 grid: dict[tuple[tuple[int, int], str], int] = {}
 139 73 grid[((1, 2), "a")] = 5
@@ -44,6 +49,7 @@ g 54
 161 83 tags = {Tag(1, Cell(1, 2), 5), Tag(1, Cell(1, 2), 5), Tag(2, Cell(1, 2), 5)}
 163 84 print(len(tags), Tag(2, Cell(1, 2), 5) in tags, Tag(2, Cell(1, 3), 5) in tags)
 166 85 print(sorted([c.x for c in where]))
+f 134 171 71 keys
 174 88 def fixed() -> None:
 179 89 small: dict[i16, str] = {i16(-3): "minus three", i16(7): "seven"}
 181 90 print(small[i16(-3)], i16(7) in small, small)
@@ -54,13 +60,17 @@ g 54
 194 95 fs: dict[f32, int] = {f32(0.25): 1}
 196 96 print(fs[f32(0.25)], f32(0.5) in fs)
 197 97 print(THIRD, NEG, SMALL, [THIRD])
+f 175 199 88 fixed
 202 100 def no_key() -> None:
 207 101 xs = [3, 1, 2]
 208 102 xs.sort(key=None)
 210 103 print(xs, sorted([5, 4], key=None, reverse=True), min(xs, key=None), max([1, 9], key=None))
+f 203 217 100 no_key
 220 106 def empty() -> None:
 225 107 print(any([]), all([]), len([]), len({}), len(()), sum([]), any(set()), all(dict()))
+f 221 226 106 empty
 228 121 print("a" < words[0] + "b" <= "ab" < max(words, key=len))
+f 229 234 121 <lambda>
 239 110 def chains() -> None:
 244 111 n = 2
 246 112 print(0 < len([c for c in "abc"]) <= 3, 0 < n < len([c for c in "ab"]))
@@ -69,10 +79,13 @@ g 54
 340 115 for k in [2, -1, 5]:
 341 116 try:
 345 117 print(1 < middle(k) < 3, 9 < k < middle(k))
+l 342 361
 363 119 print("oops", k)
+l 362 364
 365 116 try:
 367 120 words = ["a", "bb"]
 369 121 print("a" < words[0] + "b" <= "ab" < max(words, key=len))
+f 240 381 110 chains
 384 124 def flags() -> None:
 389 125 v = Color.BLUE | Color.RED
 391 126 print(len(v), len(Color(0)), len(Color.PURPLE), len(Color.GREEN))
@@ -81,6 +94,7 @@ g 54
 402 129 print([c for c in Color.PURPLE | Color.GREEN])
 408 130 p = Perm.R | Perm.X | 8
 415 131 print(len(p), [m for m in p])
+f 385 421 124 flags
 424 134 def main() -> None:
 429 135 equality()
 431 136 keys()
@@ -89,3 +103,4 @@ g 54
 437 139 empty()
 439 140 chains()
 441 141 flags()
+f 425 443 134 main

@@ -1,14 +1,19 @@
 snakehead-sourcemap 1
 file fault_generic_method_line.cppm fault_generic_method_line.py
+0 22 main()
 17 5 class Box:
 26 9 def pick[U](self, x: U, limit: int) -> U:
 31 10 if self.a > limit:
 33 11 raise ValueError("too big")
 36 12 return x
+f 27 37 9 pick
 file fault_generic_method_line.impl.cpp fault_generic_method_line.py
+0 22 main()
 17 6 def __init__(self, a: int) -> None:
 22 7 self.a = a
+f 18 23 6 __init__
 38 15 def main() -> None:
 44 16 b = Box(5)
 47 17 print(b.pick("s", 10))
 51 18 print(b.pick(2.5, 1))
+f 39 54 15 main

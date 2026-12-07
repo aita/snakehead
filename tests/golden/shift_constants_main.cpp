@@ -3,7 +3,11 @@
 import snakehead;
 import shift_constants;
 
+static constexpr snakehead::Function snk_module_{"<module>", "shift_constants.py", 1};
+
+
+
 int main(int argc, char** argv)
 {
-    return snakehead::run_main(shift_constants::main, argc, argv);
+    return snakehead::run_main(shift_constants::main, argc, argv, &snk_module_, 41);
 }

@@ -44,6 +44,8 @@ _contextmanager_tag_2::_contextmanager_tag_2(snakehead::str name) : name(name) {
 // L17: try (finally): the body, to its next yield (false when it ends)
 bool _contextmanager_tag_2::body_1(snakehead::str& out)
 {
+    [[maybe_unused]] static constexpr snakehead::Function fn_{"tag", "contextlib_contextmanager.py",
+                                                              13};
     switch (tstate_1) {
     case 0:
         // L18: yield name.upper()
@@ -52,6 +54,7 @@ bool _contextmanager_tag_2::body_1(snakehead::str& out)
         return true;
     case 1:;
         if (snakehead::raised()) {
+            snakehead::tb_here(&fn_, 18);
             tstate_1 = 0;
             return false;
         }
@@ -63,12 +66,16 @@ bool _contextmanager_tag_2::body_1(snakehead::str& out)
 // L17: finally: (when an error that stays a fault unwinds the try)
 void _contextmanager_tag_2::finally_1()
 {
+    [[maybe_unused]] static constexpr snakehead::Function fn_{"tag", "contextlib_contextmanager.py",
+                                                              13};
     snakehead::print("</" + name + ">");
 }
 
 // The machine: runs to the next yield (true) or to the end (false).
 bool _contextmanager_tag_2::__snk_step(snakehead::str& out)
 {
+    [[maybe_unused]] static constexpr snakehead::Function fn_{"tag", "contextlib_contextmanager.py",
+                                                              13};
     const int __snk_resume = state;
     state = snakehead::running_state;
     switch (__snk_resume) {
@@ -157,6 +164,8 @@ _contextmanager_swallow::_contextmanager_swallow(snakehead::tuple_of<snakehead::
 // L25: try (except): the body, to its next yield (false when it ends)
 bool _contextmanager_swallow::body_1(snakehead::NoneType& out)
 {
+    [[maybe_unused]] static constexpr snakehead::Function fn_{"swallow",
+                                                              "contextlib_contextmanager.py", 23};
     switch (tstate_1) {
     case 0:
         // L26: yield
@@ -165,6 +174,7 @@ bool _contextmanager_swallow::body_1(snakehead::NoneType& out)
         return true;
     case 1:;
         if (snakehead::raised()) {
+            snakehead::tb_here(&fn_, 26);
             tstate_1 = 0;
             return false;
         }
@@ -176,6 +186,8 @@ bool _contextmanager_swallow::body_1(snakehead::NoneType& out)
 // The machine: runs to the next yield (true) or to the end (false).
 bool _contextmanager_swallow::__snk_step(snakehead::NoneType& out)
 {
+    [[maybe_unused]] static constexpr snakehead::Function fn_{"swallow",
+                                                              "contextlib_contextmanager.py", 23};
     const int __snk_resume = state;
     state = snakehead::running_state;
     switch (__snk_resume) {
@@ -259,6 +271,8 @@ _contextmanager_reraise::_contextmanager_reraise() {}
 // L33: try (except): the body, to its next yield (false when it ends)
 bool _contextmanager_reraise::body_1(snakehead::Int& out)
 {
+    [[maybe_unused]] static constexpr snakehead::Function fn_{"reraise",
+                                                              "contextlib_contextmanager.py", 31};
     switch (tstate_1) {
     case 0:
         // L34: yield 1
@@ -267,6 +281,7 @@ bool _contextmanager_reraise::body_1(snakehead::Int& out)
         return true;
     case 1:;
         if (snakehead::raised()) {
+            snakehead::tb_here(&fn_, 34);
             tstate_1 = 0;
             return false;
         }
@@ -278,6 +293,8 @@ bool _contextmanager_reraise::body_1(snakehead::Int& out)
 // The machine: runs to the next yield (true) or to the end (false).
 bool _contextmanager_reraise::__snk_step(snakehead::Int& out)
 {
+    [[maybe_unused]] static constexpr snakehead::Function fn_{"reraise",
+                                                              "contextlib_contextmanager.py", 31};
     const int __snk_resume = state;
     state = snakehead::running_state;
     switch (__snk_resume) {
@@ -364,6 +381,8 @@ _contextmanager_replace::_contextmanager_replace() {}
 // L42: try (except): the body, to its next yield (false when it ends)
 bool _contextmanager_replace::body_1(snakehead::Int& out)
 {
+    [[maybe_unused]] static constexpr snakehead::Function fn_{"replace",
+                                                              "contextlib_contextmanager.py", 40};
     switch (tstate_1) {
     case 0:
         // L43: yield 2
@@ -372,6 +391,7 @@ bool _contextmanager_replace::body_1(snakehead::Int& out)
         return true;
     case 1:;
         if (snakehead::raised()) {
+            snakehead::tb_here(&fn_, 43);
             tstate_1 = 0;
             return false;
         }
@@ -383,6 +403,8 @@ bool _contextmanager_replace::body_1(snakehead::Int& out)
 // The machine: runs to the next yield (true) or to the end (false).
 bool _contextmanager_replace::__snk_step(snakehead::Int& out)
 {
+    [[maybe_unused]] static constexpr snakehead::Function fn_{"replace",
+                                                              "contextlib_contextmanager.py", 40};
     const int __snk_resume = state;
     state = snakehead::running_state;
     switch (__snk_resume) {
@@ -402,6 +424,7 @@ bool _contextmanager_replace::__snk_step(snakehead::Int& out)
             // L45: raise KeyError("replaced") from e
             snakehead::raise(snakehead::with_cause(snakehead::exception_with<snakehead::KeyError>(snakehead::box(snakehead::str("replaced"))),
                                                    e));
+            snakehead::tb_here(&fn_, 45);
             state = -1;
             return snakehead::raised_out(this);
             snakehead::generator_unhandle(this, hprev_1);
@@ -469,6 +492,8 @@ _contextmanager_other::_contextmanager_other() {}
 // L50: try (except): the body, to its next yield (false when it ends)
 bool _contextmanager_other::body_1(snakehead::Int& out)
 {
+    [[maybe_unused]] static constexpr snakehead::Function fn_{"other",
+                                                              "contextlib_contextmanager.py", 48};
     switch (tstate_1) {
     case 0:
         // L51: yield 3
@@ -477,6 +502,7 @@ bool _contextmanager_other::body_1(snakehead::Int& out)
         return true;
     case 1:;
         if (snakehead::raised()) {
+            snakehead::tb_here(&fn_, 51);
             tstate_1 = 0;
             return false;
         }
@@ -488,6 +514,8 @@ bool _contextmanager_other::body_1(snakehead::Int& out)
 // The machine: runs to the next yield (true) or to the end (false).
 bool _contextmanager_other::__snk_step(snakehead::Int& out)
 {
+    [[maybe_unused]] static constexpr snakehead::Function fn_{"other",
+                                                              "contextlib_contextmanager.py", 48};
     const int __snk_resume = state;
     state = snakehead::running_state;
     switch (__snk_resume) {
@@ -505,6 +533,7 @@ bool _contextmanager_other::__snk_step(snakehead::Int& out)
             snakehead::generator_handle(this, snakehead::take_raised(), hprev_1);
             // L53: raise TypeError("other")
             snakehead::raise(snakehead::exception_with<snakehead::TypeError>(snakehead::box(snakehead::str("other"))));
+            snakehead::tb_here(&fn_, 53);
             state = -1;
             return snakehead::raised_out(this);
             snakehead::generator_unhandle(this, hprev_1);
@@ -570,6 +599,8 @@ _contextmanager_maybe::_contextmanager_maybe(bool give) : give(give) {}
 // The machine: runs to the next yield (true) or to the end (false).
 bool _contextmanager_maybe::__snk_step(snakehead::Int& out)
 {
+    [[maybe_unused]] static constexpr snakehead::Function fn_{"maybe",
+                                                              "contextlib_contextmanager.py", 56};
     const int __snk_resume = state;
     state = snakehead::running_state;
     switch (__snk_resume) {
@@ -583,6 +614,7 @@ bool _contextmanager_maybe::__snk_step(snakehead::Int& out)
             return true;
         case 1:;
             if (snakehead::raised()) {
+                snakehead::tb_here(&fn_, 59);
                 state = -1;
                 return snakehead::raised_out(this);
             }
@@ -635,6 +667,8 @@ _contextmanager_twice::_contextmanager_twice() {}
 // The machine: runs to the next yield (true) or to the end (false).
 bool _contextmanager_twice::__snk_step(snakehead::Int& out)
 {
+    [[maybe_unused]] static constexpr snakehead::Function fn_{"twice",
+                                                              "contextlib_contextmanager.py", 62};
     const int __snk_resume = state;
     state = snakehead::running_state;
     switch (__snk_resume) {
@@ -647,6 +681,7 @@ bool _contextmanager_twice::__snk_step(snakehead::Int& out)
         return true;
     case 1:;
         if (snakehead::raised()) {
+            snakehead::tb_here(&fn_, 64);
             state = -1;
             return snakehead::raised_out(this);
         }
@@ -656,6 +691,7 @@ bool _contextmanager_twice::__snk_step(snakehead::Int& out)
         return true;
     case 2:;
         if (snakehead::raised()) {
+            snakehead::tb_here(&fn_, 65);
             state = -1;
             return snakehead::raised_out(this);
         }
@@ -706,6 +742,8 @@ _contextmanager_stubborn::_contextmanager_stubborn() {}
 // L70: try (except): the body, to its next yield (false when it ends)
 bool _contextmanager_stubborn::body_1(snakehead::Int& out)
 {
+    [[maybe_unused]] static constexpr snakehead::Function fn_{"stubborn",
+                                                              "contextlib_contextmanager.py", 68};
     switch (tstate_1) {
     case 0:
         // L71: yield 7
@@ -714,6 +752,7 @@ bool _contextmanager_stubborn::body_1(snakehead::Int& out)
         return true;
     case 1:;
         if (snakehead::raised()) {
+            snakehead::tb_here(&fn_, 71);
             tstate_1 = 0;
             return false;
         }
@@ -725,6 +764,8 @@ bool _contextmanager_stubborn::body_1(snakehead::Int& out)
 // The machine: runs to the next yield (true) or to the end (false).
 bool _contextmanager_stubborn::__snk_step(snakehead::Int& out)
 {
+    [[maybe_unused]] static constexpr snakehead::Function fn_{"stubborn",
+                                                              "contextlib_contextmanager.py", 68};
     const int __snk_resume = state;
     state = snakehead::running_state;
     switch (__snk_resume) {
@@ -747,6 +788,7 @@ bool _contextmanager_stubborn::__snk_step(snakehead::Int& out)
             return true;
         case 2:;
             if (snakehead::raised()) {
+                snakehead::tb_here(&fn_, 74);
                 state = -1;
                 return snakehead::raised_out(this);
             }
@@ -821,6 +863,8 @@ _contextmanager_counted::_contextmanager_counted(snakehead::Int start, snakehead
 // The machine: runs to the next yield (true) or to the end (false).
 bool _contextmanager_counted::__snk_step(snakehead::Int& out)
 {
+    [[maybe_unused]] static constexpr snakehead::Function fn_{"counted",
+                                                              "contextlib_contextmanager.py", 77};
     const int __snk_resume = state;
     state = snakehead::running_state;
     switch (__snk_resume) {
@@ -834,6 +878,7 @@ bool _contextmanager_counted::__snk_step(snakehead::Int& out)
         return true;
     case 1:;
         if (snakehead::raised()) {
+            snakehead::tb_here(&fn_, 80);
             state = -1;
             return snakehead::raised_out(this);
         }
@@ -888,6 +933,8 @@ _contextmanager_dotted::_contextmanager_dotted() {}
 // The machine: runs to the next yield (true) or to the end (false).
 bool _contextmanager_dotted::__snk_step(snakehead::str& out)
 {
+    [[maybe_unused]] static constexpr snakehead::Function fn_{"dotted",
+                                                              "contextlib_contextmanager.py", 88};
     const int __snk_resume = state;
     state = snakehead::running_state;
     switch (__snk_resume) {
@@ -900,6 +947,7 @@ bool _contextmanager_dotted::__snk_step(snakehead::str& out)
         return true;
     case 1:;
         if (snakehead::raised()) {
+            snakehead::tb_here(&fn_, 90);
             state = -1;
             return snakehead::raised_out(this);
         }
@@ -951,6 +999,8 @@ _contextmanager_late_error::_contextmanager_late_error() {}
 // The machine: runs to the next yield (true) or to the end (false).
 bool _contextmanager_late_error::__snk_step(snakehead::Int& out)
 {
+    [[maybe_unused]] static constexpr snakehead::Function fn_{"late_error",
+                                                              "contextlib_contextmanager.py", 93};
     const int __snk_resume = state;
     state = snakehead::running_state;
     switch (__snk_resume) {
@@ -963,11 +1013,13 @@ bool _contextmanager_late_error::__snk_step(snakehead::Int& out)
         return true;
     case 1:;
         if (snakehead::raised()) {
+            snakehead::tb_here(&fn_, 95);
             state = -1;
             return snakehead::raised_out(this);
         }
         // L96: raise IndexError("after the yield")
         snakehead::raise(snakehead::exception_with<snakehead::IndexError>(snakehead::box(snakehead::str("after the yield"))));
+        snakehead::tb_here(&fn_, 96);
         state = -1;
         return snakehead::raised_out(this);
     }
@@ -1019,6 +1071,8 @@ _contextmanager_short::_contextmanager_short() {}
 // The machine: runs to the next yield (true) or to the end (false).
 bool _contextmanager_short::__snk_step(snakehead::Int& out)
 {
+    [[maybe_unused]] static constexpr snakehead::Function fn_{"short",
+                                                              "contextlib_contextmanager.py", 99};
     const int __snk_resume = state;
     state = snakehead::running_state;
     switch (__snk_resume) {
@@ -1031,6 +1085,7 @@ bool _contextmanager_short::__snk_step(snakehead::Int& out)
         return true;
     case 1:;
         if (snakehead::raised()) {
+            snakehead::tb_here(&fn_, 101);
             state = -1;
             return snakehead::raised_out(this);
         }
@@ -1085,6 +1140,8 @@ inside::inside() {}
 // L150: with: the body, to its next yield (false when it ends)
 bool inside::body_1(snakehead::str& out)
 {
+    [[maybe_unused]] static constexpr snakehead::Function fn_{"inside",
+                                                              "contextlib_contextmanager.py", 149};
     switch (tstate_1) {
     case 0:
         // L151: yield t
@@ -1093,6 +1150,7 @@ bool inside::body_1(snakehead::str& out)
         return true;
     case 1:;
         if (snakehead::raised()) {
+            snakehead::tb_here(&fn_, 151);
             tstate_1 = 0;
             return false;
         }
@@ -1102,6 +1160,7 @@ bool inside::body_1(snakehead::str& out)
         return true;
     case 2:;
         if (snakehead::raised()) {
+            snakehead::tb_here(&fn_, 152);
             tstate_1 = 0;
             return false;
         }
@@ -1113,6 +1172,8 @@ bool inside::body_1(snakehead::str& out)
 // The machine: runs to the next yield (true) or to the end (false).
 bool inside::__snk_step(snakehead::str& out)
 {
+    [[maybe_unused]] static constexpr snakehead::Function fn_{"inside",
+                                                              "contextlib_contextmanager.py", 149};
     const int __snk_resume = state;
     state = snakehead::running_state;
     switch (__snk_resume) {
@@ -1122,12 +1183,14 @@ bool inside::__snk_step(snakehead::str& out)
         // L150: with tag("gen") as t:
         tag_1 = ::contextlib_contextmanager::tag("gen");
         if (snakehead::raised()) {
+            snakehead::tb_here(&fn_, 150);
             state = -1;
             return snakehead::raised_out(this);
         }
         with_1 = tag_1;
         t = with_1->enter_();
         if (snakehead::raised()) {
+            snakehead::tb_here(&fn_, 150);
             state = -1;
             return snakehead::raised_out(this);
         }
@@ -1203,6 +1266,8 @@ Account__contextmanager_transaction::Account__contextmanager_transaction(Account
 // L140: try (finally): the body, to its next yield (false when it ends)
 bool Account__contextmanager_transaction::body_1(snakehead::Int& out)
 {
+    [[maybe_unused]] static constexpr snakehead::Function fn_{"Account__contextmanager_transaction",
+                                                              "contextlib_contextmanager.py", 136};
     switch (tstate_1) {
     case 0:
     case 1:;
@@ -1228,12 +1293,16 @@ bool Account__contextmanager_transaction::body_1(snakehead::Int& out)
 // L140: finally: (when an error that stays a fault unwinds the try)
 void Account__contextmanager_transaction::finally_1()
 {
+    [[maybe_unused]] static constexpr snakehead::Function fn_{"Account__contextmanager_transaction",
+                                                              "contextlib_contextmanager.py", 136};
     snakehead::print("transaction ends");
 }
 
 // L140: try (except): the body, to its next yield (false when it ends)
 bool Account__contextmanager_transaction::body_2(snakehead::Int& out)
 {
+    [[maybe_unused]] static constexpr snakehead::Function fn_{"Account__contextmanager_transaction",
+                                                              "contextlib_contextmanager.py", 136};
     switch (tstate_2) {
     case 0:
         // L141: yield self.balance
@@ -1242,6 +1311,7 @@ bool Account__contextmanager_transaction::body_2(snakehead::Int& out)
         return true;
     case 1:;
         if (snakehead::raised()) {
+            snakehead::tb_here(&fn_, 141);
             tstate_2 = 0;
             return false;
         }
@@ -1253,6 +1323,8 @@ bool Account__contextmanager_transaction::body_2(snakehead::Int& out)
 // The machine: runs to the next yield (true) or to the end (false).
 bool Account__contextmanager_transaction::__snk_step(snakehead::Int& out)
 {
+    [[maybe_unused]] static constexpr snakehead::Function fn_{"Account__contextmanager_transaction",
+                                                              "contextlib_contextmanager.py", 136};
     const int __snk_resume = state;
     state = snakehead::running_state;
     switch (__snk_resume) {
@@ -1353,6 +1425,8 @@ _contextmanager_plain_gen::_contextmanager_plain_gen() {}
 // L112: try (finally): the body, to its next yield (false when it ends)
 bool _contextmanager_plain_gen::body_1(snakehead::Int& out)
 {
+    [[maybe_unused]] static constexpr snakehead::Function fn_{"_contextmanager_plain_gen",
+                                                              "contextlib_contextmanager.py", 109};
     switch (tstate_1) {
     case 0:
         // L113: yield 12
@@ -1361,6 +1435,7 @@ bool _contextmanager_plain_gen::body_1(snakehead::Int& out)
         return true;
     case 1:;
         if (snakehead::raised()) {
+            snakehead::tb_here(&fn_, 113);
             tstate_1 = 0;
             return false;
         }
@@ -1372,12 +1447,16 @@ bool _contextmanager_plain_gen::body_1(snakehead::Int& out)
 // L112: finally: (when an error that stays a fault unwinds the try)
 void _contextmanager_plain_gen::finally_1()
 {
+    [[maybe_unused]] static constexpr snakehead::Function fn_{"_contextmanager_plain_gen",
+                                                              "contextlib_contextmanager.py", 109};
     snakehead::print("plain exit");
 }
 
 // The machine: runs to the next yield (true) or to the end (false).
 bool _contextmanager_plain_gen::__snk_step(snakehead::Int& out)
 {
+    [[maybe_unused]] static constexpr snakehead::Function fn_{"_contextmanager_plain_gen",
+                                                              "contextlib_contextmanager.py", 109};
     const int __snk_resume = state;
     state = snakehead::running_state;
     switch (__snk_resume) {
@@ -1468,6 +1547,8 @@ _contextmanager_captured_gen::_contextmanager_captured_gen(snakehead::str prefix
 // L119: try (except): the body, to its next yield (false when it ends)
 bool _contextmanager_captured_gen::body_1(snakehead::str& out)
 {
+    [[maybe_unused]] static constexpr snakehead::Function fn_{"_contextmanager_captured_gen",
+                                                              "contextlib_contextmanager.py", 117};
     switch (tstate_1) {
     case 0:
         // L120: yield prefix + str(n)
@@ -1476,6 +1557,7 @@ bool _contextmanager_captured_gen::body_1(snakehead::str& out)
         return true;
     case 1:;
         if (snakehead::raised()) {
+            snakehead::tb_here(&fn_, 120);
             tstate_1 = 0;
             return false;
         }
@@ -1487,6 +1569,8 @@ bool _contextmanager_captured_gen::body_1(snakehead::str& out)
 // The machine: runs to the next yield (true) or to the end (false).
 bool _contextmanager_captured_gen::__snk_step(snakehead::str& out)
 {
+    [[maybe_unused]] static constexpr snakehead::Function fn_{"_contextmanager_captured_gen",
+                                                              "contextlib_contextmanager.py", 117};
     const int __snk_resume = state;
     state = snakehead::running_state;
     switch (__snk_resume) {

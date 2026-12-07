@@ -1,26 +1,33 @@
 snakehead-sourcemap 1
 file fixed_wrap.cppm fixed_wrap.py
+0 145 main()
 44 22 class Board:
 86 31 class Drone:
 file fixed_wrap.impl.cpp fixed_wrap.py
+0 145 main()
 g 37
 g 43
 49 26 def occupied(self) -> u64:
 54 27 return self.white | self.black
+f 50 55 26 occupied
 g 79
 g 85
 105 35 def north(bb: u64) -> u64:
 110 36 return bb << 8
+f 106 111 35 north
 114 39 def east(bb: u64) -> u64:
 119 40 return (bb << 1) & ~FILE_A
+f 115 121 39 east
 124 43 def west(bb: u64) -> u64:
 129 44 return (bb >> 1) & ~FILE_H
+f 125 131 43 west
 134 47 def popcount(bb: u64) -> int:
 139 48 n = 0
 140 49 while bb:
 141 50 bb &= bb - 1
 143 51 n += 1
 145 52 return n
+f 135 146 47 popcount
 150 55 def lsb(bb: u64) -> int:
 155 57 low = bb & -bb
 157 58 i = 0
@@ -28,19 +35,23 @@ g 85
 159 60 low >>= 1
 160 61 i += 1
 162 62 return i
+f 151 163 55 lsb
 166 65 def squares(bb: u64) -> list[int]:
 171 66 out: list[int] = []
 172 67 while bb != 0:
 174 68 out.append(lsb(bb))
 177 69 bb &= bb - 1
 180 70 return out
+f 167 181 65 squares
 184 73 def king_moves(sq: int) -> u64:
 189 74 k = u64(1) << sq
 192 75 ring = east(k) | west(k)
 197 76 row = k | ring
 199 77 return ring | north(row) | (row >> 8)
+f 185 203 73 king_moves
 206 80 def pick(c: bool) -> u8:
 211 81 return u8(250) if c else u8(1)
+f 207 212 80 pick
 215 84 def kept() -> None:
 220 85 t = (u8(255), u8(1))
 222 86 p, q = u8(255), u8(1)
@@ -68,6 +79,7 @@ g 85
 296 108 print(dd)
 297 109 r = round(u8(250))
 299 110 print(r + 10, round(m >> 2) + 1, "%d %x %d" % (u8(250), u8(3), i64(-5)), "%*d|" % (u8(4), u8(7)))
+f 216 314 84 kept
 317 113 def main() -> None:
 323 114 print(FILE_A, FILE_H, RANK_8, ALL)
 324 115 print(ALL == u64(18446744073709551615), ALL > 0, RANK_8 > FILE_A, ALL == u64(-1))
@@ -97,3 +109,4 @@ g 85
 409 139 reflect.set(d, "armour", (1 << 40) + 7)   # kept modulo 2**32, as i32(x) is
 412 140 print(d.armour, d)
 413 141 kept()
+f 318 415 113 main

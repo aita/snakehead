@@ -1,15 +1,19 @@
 snakehead-sourcemap 1
 file typed_dicts.cppm typed_dicts.py
+0 60 main()
 54 9 class Movie(TypedDict):
 74 14 class Options(TypedDict, total=False):
 93 20 class Shelf(TypedDict):
 file typed_dicts.impl.cpp typed_dicts.py
+0 60 main()
 161 25 def describe(m: Movie) -> str:
 166 26 if "year" in m:
 168 27 return m["title"] + " (" + str(m["year"]) + ")"
 173 28 return m["title"]
+f 162 174 25 describe
 177 31 def make(title: str) -> Movie:
 182 32 return {"title": title}
+f 178 183 31 make
 186 35 def main() -> None:
 195 36 m: Movie = {"title": "Alien", "year": 1979}
 197 37 print(m, describe(m), len(m))
@@ -32,3 +36,4 @@ file typed_dicts.impl.cpp typed_dicts.py
 231 54 shelf["movies"].append(make("Moon"))
 235 55 print(shelf, len(shelf["movies"]))
 237 56 print(n["year"])
+f 187 240 35 main

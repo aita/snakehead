@@ -1,12 +1,15 @@
 snakehead-sourcemap 1
 file init_raises_midway.cppm init_raises_midway.py
+0 74 main()
 26 9 class Refused(Exception):
 38 15 class Part:
 55 31 class Strict(Part):
 file init_raises_midway.impl.cpp init_raises_midway.py
+0 74 main()
 26 10 def __init__(self, why: str) -> None:
 31 11 super().__init__()
 32 12 self.why = why
+f 27 33 10 __init__
 51 16 def __init__(self, name: str, size: int, seen: list["Part"]) -> None:
 56 17 self.name = name
 57 18 self.size = 0
@@ -15,29 +18,36 @@ file init_raises_midway.impl.cpp init_raises_midway.py
 60 21 self.parts.append(size)
 62 22 self.size = self.check(size)
 65 23 self.name = name + "!"
+f 52 66 16 __init__
 69 25 def check(self, size: int) -> int:
 74 26 if size < 0:
 76 27 raise Refused("negative " + self.name)
 80 28 return size
+f 70 81 25 check
 98 32 def __init__(self, name: str, size: int, seen: list["Part"]) -> None:
 103 33 self.limit = 10
 104 34 super().__init__(name, size, seen)
 106 35 self.limit = 20
+f 99 107 32 __init__
 110 37 def check(self, size: int) -> int:
 115 38 if size > self.limit:
 117 39 raise Refused("too big " + self.name)
 121 40 return size * 2
+f 111 122 37 check
 139 43 def build(name: str, size: int, seen: list[Part]) -> Part:
 144 44 if name.startswith("s"):
 146 45 return Strict(name, size, seen)
 151 46 return Part(name, size, seen)
+f 140 154 43 build
 157 49 def main() -> None:
 162 50 seen: list[Part] = []
 164 51 for name, size in [("a", 1), ("b", -1), ("s1", 3), ("s2", 30), ("c", 2)]:
 166 52 try:
 169 53 p = build(name, size, seen)
 171 54 print("made", p.name, p.size, p.parts)
+l 167 172
 174 56 print("refused", e.why)
+l 173 175
 176 52 try:
 178 57 for p in seen:
 180 58 print(p.name, p.size, p.parts)
@@ -48,8 +58,11 @@ file init_raises_midway.impl.cpp init_raises_midway.py
 197 63 for i in range(20000):
 198 64 try:
 201 65 build("s" + str(i), i % 40, seen)
+l 199 204
 206 67 refused += 1
+l 205 207
 208 64 try:
 209 68 if i % 100 != 0:
 210 69 seen.pop()
 215 70 print(len(seen), refused, sum(p.size for p in seen), sum(len(p.parts) for p in seen))
+f 158 227 49 main

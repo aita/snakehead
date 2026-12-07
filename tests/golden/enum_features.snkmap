@@ -1,6 +1,8 @@
 snakehead-sourcemap 1
 file enum_features.cppm enum_features.py
+0 98 main()
 file enum_features.impl.cpp enum_features.py
+0 98 main()
 27 61 def describe(p: Perm) -> str:
 32 62 out = ""
 33 63 for m in Perm:
@@ -8,6 +10,7 @@ file enum_features.impl.cpp enum_features.py
 35 65 if m in p:
 36 66 out += n if n is not None else "?"
 39 67 return out
+f 28 40 61 describe
 43 70 def main() -> None:
 48 71 rw = Perm.R | Perm.W
 49 72 print(rw, repr(rw), rw.name, rw.value, rw == Perm.RW)
@@ -33,19 +36,27 @@ file enum_features.impl.cpp enum_features.py
 141 92 print(Color.RED.mix(Color.LIME), Color.GREEN.parse("red"))
 147 93 print(Suit.HEARTS, repr(Suit.SPADES), [Suit.HEARTS, Suit.SPADES], f"{Suit.SPADES}", str(Suit.HEARTS))
 158 94 print(Perm(8))
+f 44 163 70 main
 166 29 def parse(s: str) -> "Color":
 172 30 return Color[s.upper()]
+f 167 178 29 Color_parse
 181 33 def first(cls) -> "Color":
 186 34 for c in cls:
 187 35 return c
 189 36 return cls.RED
+f 182 190 33 Color_first
 193 39 def count(cls) -> int:
 198 40 return len(cls)
+f 194 199 39 Color_count
 202 43 def warm(self) -> bool:
 207 44 return self is Color.RED
+f 203 208 43 Color_warm
 211 46 def mix(self, other: "Color") -> str:
 216 47 return self.name + "+" + other.name
+f 212 217 46 Color_mix
 220 54 def __str__(self) -> str:
 225 55 return self.name.lower()
+f 221 226 54 Suit_str_
 229 57 def __repr__(self) -> str:
 234 58 return "Suit(" + self.value + ")"
+f 230 235 57 Suit_repr_

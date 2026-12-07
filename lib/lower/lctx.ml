@@ -60,6 +60,10 @@ type fctx = {
       (** its tests are snakehead/check.hpp's macros under a frame (Decls.with_frame): a function, a
           method, a closure, a module's top; not a generator's machines, whose failed test also
           sets the state (C3 rewrites them) *)
+  entries : bool;
+      (** a generator's machines (and their regions' members), which are not framed: a test that
+          the macros would give an entry calls snakehead::tb_here with the generator's fn_, which
+          each of its machine functions declares (Decls.lower_generator; E3) *)
 }
 
 type sctx = {
@@ -127,10 +131,16 @@ let when_ c (stmts : C.stmt list) : C.stmt =
   | [ one ] -> C.s (C.Check (c, one))
   | many -> C.s (C.If (c, many, []))
 
+(* A generator machine's traceback entry at a Python line (entries): what SNK_CHECK, SNK_REQUIRE
+   and SNK_RAISE add in a framed function. *)
+let tb_entry fx line : C.stmt list =
+  if fx.entries && line > 0 then [ C.s (C.ExprS (C.Call (C.Id "snakehead::tb_here", [ C.Id "&fn_"; C.Id (string_of_int line) ]))) ]
+  else []
+
 (* The test after a call, or an operation only the flag reports: SNK_CHECK at the line being
    lowered, which adds this frame's traceback entry (COMPILER.md "Exceptions", questions 3 and 7). *)
 let check_stmt fx sx : C.stmt =
-  if fx.framed then C.s (C.Test (C.TCheck !cur_line)) else when_ raised (exit_stmt fx sx)
+  if fx.framed then C.s (C.Test (C.TCheck !cur_line)) else when_ raised (tb_entry fx !cur_line @ exit_stmt fx sx)
 
 (* The test after a guard, whose body added the entry where the exception passed it: SNK_PASS. *)
 let pass_stmt fx sx : C.stmt =

@@ -3,7 +3,11 @@
 import snakehead;
 import jobs_basic;
 
+static constexpr snakehead::Function snk_module_{"<module>", "jobs_basic.py", 1};
+
+
+
 int main(int argc, char** argv)
 {
-    return snakehead::run_main(jobs_basic::main, argc, argv);
+    return snakehead::run_main(jobs_basic::main, argc, argv, &snk_module_, 93);
 }

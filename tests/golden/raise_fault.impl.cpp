@@ -132,9 +132,9 @@ void main()
                 SNK_CHECK(49);
                 snakehead::print(first_1);
             },
-            snakehead::except<Empty>([&](Empty*) {
+            snakehead::quiet(snakehead::except<Empty>([&](Empty*) {
                 snakehead::print("empty");
-            }),
+            })),
             snakehead::finally([&] {
                 snakehead::print("checked", snakehead::len(xs));
             }));

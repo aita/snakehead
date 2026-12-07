@@ -1,69 +1,94 @@
 snakehead-sourcemap 1
 file errors.cppm errors.py
+0 111 main()
 21 6 class Oops(Exception):
 33 12 class Worse(Oops):
 41 16 class Scope:
 file errors.impl.cpp errors.py
+0 111 main()
 21 7 def __init__(self, code: int) -> None:
 26 8 super().__init__()
 27 9 self.code = code
+f 22 28 7 __init__
 60 17 def __init__(self, name: str) -> None:
 65 18 self.name = name
 66 19 self.depth = 0
+f 61 67 17 __init__
 70 21 def __enter__(self) -> "Scope":
 75 22 print("enter", self.name)
 76 23 self.depth += 1
 77 24 return self
+f 71 78 21 __enter__
 81 26 def __exit__(self, exc_type: type[BaseException] | None, exc: BaseException | None,
 86 28 print("exit", self.name, exc is not None)
+f 82 88 26 __exit__
 104 31 def check(n: int) -> int:
 109 32 if n % 3 == 0:
 111 33 raise Oops(n)
 115 34 if n % 5 == 0:
 117 35 raise Worse(n)
 121 36 return n * 2
+f 105 122 31 check
 125 39 def total(limit: int) -> int:
 130 40 s = 0
 131 41 for i in range(limit):
 134 42 try:
 138 43 s += check(i)
+l 135 141
 143 45 print("worse", e.code)
 144 46 if e.code > 10:
 145 47 break
 148 48 continue
+l 142 149
 151 50 print("oops", e.code)
+l 150 152
 154 52 print("fine", i)
+l 153 155
 157 54 s += 1
+l 156 158
 159 42 try:
 165 55 return s
+f 126 166 39 total
 169 58 def first_big(xs: list[int], bound: int) -> int:
 180 59 with Scope("search") as sc:
 183 60 for x in xs:
 184 61 if x > bound:
 185 62 return x * sc.depth
+l 182 190
 191 59 with Scope("search") as sc:
 194 63 return -1
+f 170 195 58 first_big
 198 66 def relay(n: int) -> int:
 204 67 try:
 208 68 return check(n) + check(n + 1)
+l 205 213
 216 70 print("relay caught", e.code)
 218 71 raise
+l 214 220
 221 67 try:
+f 199 223 66 relay
 226 74 def outer(n: int) -> int:
 232 75 try:
 236 76 return relay(n)
+l 233 239
 241 78 return -2
+l 240 242
 244 80 return -1
+l 243 245
 246 75 try:
+f 227 248 74 outer
 251 83 def count_down(n: int) -> int:
 256 84 steps = 0
 257 85 while n > 0:
 258 86 try:
 262 87 n = n - check(n) // 2 - 1
+l 259 265
 267 89 n -= 1
+l 266 268
 269 86 try:
 270 90 steps += 1
 272 91 return steps
+f 252 273 83 count_down
 276 94 def main() -> None:
 282 95 print("total", total(20))
 286 96 print("first_big", first_big([1, 5, 9, 12], 8))
@@ -75,7 +100,11 @@ file errors.impl.cpp errors.py
 310 102 with Scope("fails"):
 314 103 check(3)
 316 104 print("not reached")
+l 312 317
 318 102 with Scope("fails"):
+l 305 319
 321 106 print("after with", e.code)
+l 320 322
 323 101 try:
 324 107 print("done")
+f 277 325 94 main

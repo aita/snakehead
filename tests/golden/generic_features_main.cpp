@@ -3,7 +3,11 @@
 import snakehead;
 import generic_features;
 
+static constexpr snakehead::Function snk_module_{"<module>", "generic_features.py", 1};
+
+
+
 int main(int argc, char** argv)
 {
-    return snakehead::run_main(generic_features::main, argc, argv);
+    return snakehead::run_main(generic_features::main, argc, argv, &snk_module_, 133);
 }

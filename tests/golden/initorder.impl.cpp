@@ -195,9 +195,9 @@ void main()
             ::initorder::load();
             SNK_CHECK(96);
         },
-        snakehead::except<::state_::Flaky>([&](::state_::Flaky*) {
+        snakehead::quiet(snakehead::except<::state_::Flaky>([&](::state_::Flaky*) {
             snakehead::print("the first import failed");
-        }));
+        })));
     SNK_PASS
     // L99: print(load(), load())
     snakehead::Int load_1 = ::initorder::load();

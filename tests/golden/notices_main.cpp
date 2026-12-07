@@ -3,7 +3,11 @@
 import snakehead;
 import notices;
 
+static constexpr snakehead::Function snk_module_{"<module>", "notices.py", 1};
+
+
+
 int main(int argc, char** argv)
 {
-    return snakehead::run_main(notices::main, argc, argv);
+    return snakehead::run_main(notices::main, argc, argv, &snk_module_, 21);
 }

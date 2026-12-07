@@ -1,5 +1,6 @@
 snakehead-sourcemap 1
 file dataclass_compare.cppm dataclass_compare.py
+0 109 main()
 94 15 class Card:
 113 21 class Cell:
 133 28 class Move:
@@ -10,6 +11,7 @@ file dataclass_compare.cppm dataclass_compare.py
 260 60 class Handle:
 273 65 class Group:
 file dataclass_compare.impl.cpp dataclass_compare.py
+0 109 main()
 g 26
 g 32
 g 47
@@ -66,3 +68,4 @@ g 389
 481 103 g2 = Group({"bob", "ann"}, 1)
 485 104 g3 = Group({"ann"}, "1")
 488 105 print(g1 == g2, g1 == g3, Group({"ann"}, "x", g1) == Group({"ann"}, "x", g2), Group(set(), 1, g3) == Group(set(), 1, g1))
+f 412 491 71 main

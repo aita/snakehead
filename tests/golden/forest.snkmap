@@ -9,25 +9,34 @@ file forest.impl.cpp forest.py
 31 18 def __init__(self, seed: int) -> None:
 36 19 self.values = [seed * k % 97 for k in range(8)]
 41 20 self.label = f"p{seed}"
+f 32 42 18 __init__
 58 24 def __init__(self, name: str, seed: int) -> None:
 63 26 self.name = name
 64 27 self.tags = [f"t{seed % 5}", f"u{seed % 3}"]
 67 28 self.payload = Payload(seed)
+f 59 70 24 __init__
 73 30 def weight(self) -> float:
 78 31 return float(sum(self.payload.values))
+f 74 79 30 weight
 82 33 def show(self) -> None:
 88 34 print(f"  {self.name}/{self.payload.label} tags {','.join(self.tags)} children {child_count(self)}")
+f 83 95 33 show
 115 40 def __init__(self) -> None:
+f 116 120 40 __init__
 123 43 def weight(self) -> float:
 128 44 return 0.0
+f 124 129 43 weight
 132 46 def show(self) -> None:
 137 47 print("  marker")
+f 133 138 46 show
 156 51 def __init__(self) -> None:
 161 52 self.count = 0
 162 53 self.weight = 0.0
+f 157 163 51 __init__
 179 56 def check_link(p: TreeNode, c: TreeNode) -> None:
 186 57 if times_linked(c) == 0 or child_count(p) == 0:
 195 58 print("bad link event")
+f 180 197 56 check_link
 199 67 def on_linked(p: TreeNode, c: TreeNode) -> None:
 204 68 log.count += 1
 206 69 log.weight += c.weight()
@@ -35,11 +44,13 @@ file forest.impl.cpp forest.py
 212 71 print("links", log.count, "weight", log.weight)
 213 72 p.show()
 215 73 c.show()
+f 200 218 67 on_linked
 228 61 def install() -> None:
 233 64 on_link(check_link)
 236 65 log = Log()
 238 67 def on_linked(p: TreeNode, c: TreeNode) -> None:
 239 75 on_link(on_linked)
+f 229 241 61 install
 245 78 def nodes(root: TreeNode) -> list[TreeNode]:
 250 80 out: list[TreeNode] = []
 251 81 stack = [root]
@@ -50,6 +61,7 @@ file forest.impl.cpp forest.py
 259 86 for k in range(len(kids) - 1, -1, -1):
 260 87 stack.append(kids[k])
 263 88 return out
+f 246 264 78 nodes
 267 91 def build(count: int) -> TreeNode:
 272 92 root = Item("root", 0)
 274 93 made: list[TreeNode] = [root]
@@ -58,6 +70,7 @@ file forest.impl.cpp forest.py
 278 96 link(made[(i * 7) % len(made)], it)
 281 97 made.append(it)
 283 98 return root
+f 268 284 91 build
 289 101 def pick(root: TreeNode, seed: int) -> TreeNode:
 294 104 n = root
 295 105 s = seed
@@ -65,6 +78,7 @@ file forest.impl.cpp forest.py
 305 107 n = child(n, s % child_count(n))
 309 108 s = s // 2
 311 109 return n
+f 290 312 101 pick
 315 112 def step(root: TreeNode, i: int) -> None:
 321 115 for k in range(3):
 322 116 a = pick(root, i * 131 + k * 37 + 11)
@@ -84,6 +98,7 @@ file forest.impl.cpp forest.py
 374 133 junk.append(f"g{i}-{k}")
 376 134 if i % 7 == 6:
 378 135 flush()
+f 316 381 112 step
 384 138 def report(root: TreeNode) -> None:
 389 139 total = 0.0
 390 140 depth_sum = 0
@@ -105,6 +120,7 @@ file forest.impl.cpp forest.py
 429 156 n.show()
 433 157 child(n, 0).show()
 440 158 print(f"weight {total}, depth {depth_sum}, links {linked}")
+f 385 442 138 report
 447 161 def downcasts(root: TreeNode) -> None:
 452 164 m = Marker()
 454 165 link(root, m)
@@ -118,6 +134,7 @@ file forest.impl.cpp forest.py
 472 173 print("marker under", type(parent(n)).__name__, "weight", n.weight())
 480 174 print("items", items, "name length", names, type(root).__name__, hasattr(root, "payload"), isinstance(m, Item))
 483 175 unlink(m)
+f 448 485 161 downcasts
 489 178 def boundary() -> None:
 494 180 kinds = [kind_name(k) for k in range(-1, 4)]
 503 181 print("kinds", kinds)
@@ -130,6 +147,7 @@ file forest.impl.cpp forest.py
 534 189 print("sizes", sizes)
 535 190 xs = [5, 6, 7]
 537 191 print("took", take_last(xs), take_last(xs), xs)
+f 490 542 178 boundary
 547 194 def shrinking() -> int:
 552 197 xs = [10, 20, 30, 40, 50, 60]
 553 198 total = 0
@@ -137,3 +155,4 @@ file forest.impl.cpp forest.py
 559 200 total += xs[i]
 560 201 take_last(xs)
 563 202 return total
+f 548 564 194 shrinking

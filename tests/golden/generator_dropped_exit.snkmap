@@ -1,28 +1,39 @@
 snakehead-sourcemap 1
 file generator_dropped_exit.cppm generator_dropped_exit.py
+0 46 main()
 22 10 class Scope:
 37 21 def scoped() -> Iterator[int]:
 69 26 def catching() -> Iterator[int]:
 file generator_dropped_exit.impl.cpp generator_dropped_exit.py
+0 46 main()
 22 11 def __enter__(self) -> "Scope":
 27 12 print("enter")
 28 13 return self
+f 23 29 11 __enter__
 32 15 def __exit__(self, exc_type: type[BaseException] | None, exc: BaseException | None,
 37 17 print("exit", isinstance(exc, GeneratorExit))
 38 18 return False
-58 23 yield 1
-81 22 with Scope():
-155 28 yield 1
-179 27 try:
-187 30 print("caught", type(e).__name__)
-189 31 raise
-193 27 try:
-250 34 def main() -> None:
-255 35 s = scoped()
-257 36 print(next(s))
-260 37 c = catching()
-262 38 print(next(c))
-265 39 try:
-269 40 sys.exit(3)
-272 42 print("finally of main")
-274 39 try:
+f 33 39 15 __exit__
+60 23 yield 1
+c 54 72 21 scoped
+86 22 with Scope():
+c 76 106 21 scoped
+163 28 yield 1
+c 157 175 26 catching
+190 27 try:
+198 30 print("caught", type(e).__name__)
+200 31 raise
+204 27 try:
+c 179 211 26 catching
+261 34 def main() -> None:
+266 35 s = scoped()
+268 36 print(next(s))
+271 37 c = catching()
+273 38 print(next(c))
+276 39 try:
+280 40 sys.exit(3)
+l 277 281
+283 42 print("finally of main")
+l 282 284
+285 39 try:
+f 262 286 34 main

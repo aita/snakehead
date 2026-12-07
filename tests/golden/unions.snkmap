@@ -1,35 +1,45 @@
 snakehead-sourcemap 1
 file unions.cppm unions.py
+0 104 main()
 127 16 class Point:
 140 21 class Circle:
 155 56 class Slot:
 file unions.impl.cpp unions.py
+0 104 main()
 47 22 def __init__(self, r: float) -> None:
 52 23 self.r = r
+f 48 53 22 __init__
 56 25 def area(self) -> float:
 61 26 return 3.0 * self.r * self.r
+f 57 62 25 area
 77 57 def __init__(self) -> None:
 82 58 self.held: int | float | None = None
+f 78 83 57 __init__
 86 60 def put(self, v: int | float) -> None:
 91 61 self.held = v
+f 87 93 60 put
 108 29 def describe(v: int | str | None) -> str:
 113 30 if v is None:
 114 31 return "nothing"
 116 32 if isinstance(v, int):
 117 33 return f"int {v + 1}"
 119 34 return "str " + v
+f 109 120 29 describe
 123 37 def size(s: Point | Circle) -> float:
 128 38 if isinstance(s, Circle):
 130 39 return s.area()
 134 41 return float(s.x * s.y)
+f 124 136 37 size
 139 44 def parse(text: str) -> int | str:
 144 45 if text[0] >= "0" and text[0] <= "9":
 146 46 return int(text)
 150 47 return text
+f 140 151 44 parse
 154 50 def first_word(words: list[str]) -> str | None:
 159 51 if len(words) == 0:
 160 52 return None
 162 53 return words[0]
+f 155 163 50 first_word
 166 64 def main() -> None:
 174 65 print(describe(None), describe(41), describe("hi"))
 185 66 print(size(Point(2, 3)), size(Circle(1.0)))
@@ -66,3 +76,4 @@ file unions.impl.cpp unions.py
 250 98 q: list[int] | str = [1, 2]
 252 99 if isinstance(q, list):
 253 100 print(q[len(sys.argv) + 1])
+f 167 255 64 main

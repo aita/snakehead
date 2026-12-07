@@ -1,46 +1,59 @@
 snakehead-sourcemap 1
 file closure_defaults.cppm closure_defaults.py
+0 58 main()
 24 15 def g(k: int, m: int = n * 10) -> int:
 34 25 def scaled(x: int, by: int = i + 1) -> int:
 44 32 def add(k: int, extra: int = base * 2) -> int:
 51 35 def later() -> int:
 63 42 def three(a: int, b: int, c: int = 0) -> int:
 file closure_defaults.impl.cpp closure_defaults.py
+0 58 main()
 21 7 def trace(label: str, n: int) -> int:
 26 8 print("  eval", label)
 27 9 return n
+f 22 28 7 trace
 30 15 def g(k: int, m: int = n * 10) -> int:
 35 16 return k + m
+f 31 36 15 g
 41 12 def computed_defaults(xs: list[int]) -> int:
 46 13 n = len(xs)
 47 15 def g(k: int, m: int = n * 10) -> int:
 49 18 n = 100   # the default was computed already
 51 19 return g(1) + g(2, 3)
+f 42 56 12 computed_defaults
 58 25 def scaled(x: int, by: int = i + 1) -> int:
 63 26 return x * by
+f 59 64 25 scaled
 69 22 def defaults_per_def() -> list[int]:
 74 23 out: list[int] = []
 75 24 for i in range(3):
 76 25 def scaled(x: int, by: int = i + 1) -> int:
 80 27 out.append(scaled(10))
 84 28 return out
+f 70 85 22 defaults_per_def
 87 32 def add(k: int, extra: int = base * 2) -> int:
 92 33 return k + extra
+f 88 93 32 add
 97 35 def later() -> int:
 103 36 return add(1)
+f 98 106 35 later
 115 31 def default_read_in_closure(base: int) -> Callable[[], int]:
 120 32 def add(k: int, extra: int = base * 2) -> int:
 122 35 def later() -> int:
 123 38 return later
+f 116 124 31 default_read_in_closure
 126 42 def three(a: int, b: int, c: int = 0) -> int:
 131 43 return a * 100 + b * 10 + c
+f 127 132 42 three
 137 41 def keywords_in_order_written() -> int:
 143 42 def three(a: int, b: int, c: int = 0) -> int:
 146 45 x = three(c=trace("c", 3), a=trace("a", 1), b=trace("b", 2))
 156 46 y = three(b=trace("b", 5), a=trace("a", 4))
 163 47 return x + y
+f 138 164 41 keywords_in_order_written
 167 50 def main() -> None:
 173 51 print(computed_defaults([1, 2, 3]))
 179 52 print(defaults_per_def())
 183 53 print(default_read_in_closure(7)())
 189 54 print(keywords_in_order_written())
+f 168 192 50 main

@@ -3,7 +3,11 @@
 import snakehead;
 import jobs_ordered;
 
+static constexpr snakehead::Function snk_module_{"<module>", "jobs_ordered.py", 1};
+
+
+
 int main(int argc, char** argv)
 {
-    return snakehead::run_main(jobs_ordered::main, argc, argv);
+    return snakehead::run_main(jobs_ordered::main, argc, argv, &snk_module_, 49);
 }

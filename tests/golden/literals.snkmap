@@ -1,7 +1,9 @@
 snakehead-sourcemap 1
 file literals.cppm literals.py
+0 103 main()
 94 68 class Job:
 file literals.impl.cpp literals.py
+0 103 main()
 g 31
 g 38
 57 20 def speed(m: Literal["fast", "slow"]) -> int:
@@ -10,10 +12,12 @@ g 38
 64 23 elif m == "slow":
 65 24 return 1
 67 26 assert_never(m)
+f 58 71 20 speed
 74 29 def pick(n: int) -> Literal["fast", "slow"]:
 79 30 if n > 2:
 80 31 return "fast"
 82 32 return "slow"
+f 75 83 29 pick
 86 35 def shade(c: Color) -> str:
 91 36 if c == Color.RED:
 92 37 return "warm"
@@ -22,18 +26,23 @@ g 38
 95 40 elif c == Color.BLUE:
 96 41 return "cool"
 98 43 assert_never(c)
+f 87 102 35 shade
 105 46 def dice(d: Literal[1, 2, 3, 4, 5, 6]) -> str:
 110 47 if d in (1, 2, 3):
 111 48 return "low " + str(d)
 113 49 return "high " + str(d + 0)
+f 106 114 46 dice
 117 52 def warm(c: Literal[Color.RED, Color.GREEN]) -> bool:
 122 53 return c == Color.RED
+f 118 123 52 warm
 126 56 def flag(on: Literal[True]) -> str:
 131 57 return "on" if on else "off"
+f 127 132 56 flag
 135 60 def first_word(w: Literal["a", "b", "c"]) -> Literal["a", "b"]:
 140 61 if w not in ("a", "b"):
 141 62 return "a"
 143 64 return w
+f 136 145 60 first_word
 148 73 def main() -> None:
 153 74 m: Mode = "fast"
 155 75 print(m, speed(m), speed("slow"))
@@ -61,3 +70,4 @@ g 38
 227 97 print(level * 10, level == 2)
 228 98 choice = "slow" if level > 1 else "fast"
 229 99 print(choice)
+f 149 230 73 main

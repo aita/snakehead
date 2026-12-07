@@ -1,5 +1,6 @@
 snakehead-sourcemap 1
 file objects.cppm objects.py
+0 90 main()
 24 9 class Shape:
 40 18 class Square(Shape):
 55 27 class Labelled(Square):
@@ -8,24 +9,32 @@ file objects.cppm objects.py
 124 56 class Team:
 144 62 class Vec:
 file objects.impl.cpp objects.py
+0 90 main()
 24 10 def __init__(self, name: str, sides: int) -> None:
 29 11 self.name = name
 30 12 self.sides = sides
+f 25 31 10 __init__
 34 14 def describe(self) -> str:
 39 15 return self.name + " with " + str(self.sides) + " sides"
+f 35 40 14 describe
 56 19 def __init__(self, size: float) -> None:
 61 20 super().__init__("square", 4)
 63 21 self.size = size
+f 57 64 19 __init__
 67 23 def area(self) -> float:
 72 24 return self.size * self.size
+f 68 73 23 area
 g 90
 96 28 def __init__(self, size: float, label: str) -> None:
 101 29 super().__init__(size)
 103 30 self.label = label
+f 97 104 28 __init__
 107 32 def __str__(self) -> str:
 113 33 return "<" + self.label + ">"
+f 108 114 32 __str__
 117 35 def __repr__(self) -> str:
 123 36 return "Labelled(" + repr(self.label) + ")"
+f 118 124 35 __repr__
 g 150
 g 156
 g 162
@@ -33,6 +42,7 @@ g 189
 g 196
 203 51 def __str__(self) -> str:
 209 52 return f"{self.a.x},{self.a.y}->{self.b.x},{self.b.y}"
+f 204 210 51 __str__
 g 234
 g 240
 g 259
@@ -57,3 +67,4 @@ g 265
 353 84 print(Team([p, Point(5, 6)], (9, "z")))
 356 85 xs = [1]
 357 86 print(xs[len(sys.argv) + 1])
+f 281 358 67 main

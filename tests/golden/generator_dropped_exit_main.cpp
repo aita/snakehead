@@ -3,7 +3,11 @@
 import snakehead;
 import generator_dropped_exit;
 
+static constexpr snakehead::Function snk_module_{"<module>", "generator_dropped_exit.py", 1};
+
+
+
 int main(int argc, char** argv)
 {
-    return snakehead::run_main(generator_dropped_exit::main, argc, argv);
+    return snakehead::run_main(generator_dropped_exit::main, argc, argv, &snk_module_, 46);
 }

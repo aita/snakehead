@@ -7,8 +7,10 @@ snakehead.build), it must exit unsuccessfully with TEXT in its stderr. Further h
 - `# expect-line: N`: the fault is reported at line N of the program (P6: a reflective
   operation's fault names the Python line of its call, not a line in the runtime);
 - `# expect-cpython: EXCEPTION`: CPython, running the same file, stops with that exception at the
-  same line (P3: snakehead.reflect raises what compiled code faults with). The CPython is
-  3.14, the oracle (oracle.py; --python names another 3.14 than this one, more than once);
+  same line (P3: snakehead.reflect raises what compiled code faults with), and the frames of
+  its report are Snakehead's (reports.py: less what SPEC.md 8.1 allows; the message may differ).
+  The CPython is 3.14, the oracle (oracle.py; --python names another 3.14 than this one, more
+  than once);
 - `# expect-cpython-line: any`: with expect-cpython, CPython's line is not compared (a
   RecursionError: Snakehead and CPython count different frames, SPEC.md 8.1 item 3, so the limit
   may be passed at another call of the cycle);
@@ -36,6 +38,7 @@ import sys
 from pathlib import Path
 
 from oracle import require_oracle
+from reports import normalize
 
 ROOT = Path(__file__).resolve().parent.parent
 
@@ -62,6 +65,23 @@ def reported_line(stderr: str, name: str) -> int | None:
     """The line of the innermost traceback frame in file [name]."""
     found = re.findall(rf'File "[^"]*{re.escape(name)}", line (\d+)', stderr)
     return int(found[-1]) if found else None
+
+
+def frames_of(stderr: str, root: Path, cpython: bool) -> list[str]:
+    """The frames of the report in [stderr] (`File ..., line N, in f`), as the corpus compares
+    them (reports.py)."""
+    return [ln.strip() for ln in normalize(stderr, root, cpython).splitlines() if ln.startswith('  File "')]
+
+
+def distinct_frames(stderr: str, root: Path, cpython: bool) -> list[str]:
+    """A RecursionError's frames, each once, in the order they first appear: the depth differs
+    (SPEC.md 8.1 item 3), so how often a cycle's frames repeat and where it stops are not
+    compared, but every frame the report shows is."""
+    seen: list[str] = []
+    for f in frames_of(stderr, root, cpython):
+        if f not in seen:
+            seen.append(f)
+    return seen
 
 
 def main() -> int:
@@ -143,6 +163,14 @@ def main() -> int:
                 c = subprocess.run([py, str(f)], capture_output=True, text=True, env=env, cwd=f.parent)
                 last = c.stderr.strip().splitlines()[-1] if c.stderr.strip() else ""
                 c_at = reported_line(c.stderr, where)
+                # the report's frames (reports.py: less what SPEC.md 8.1 allows); the message may
+                # be Snakehead's own (a RecursionError's: each frame once)
+                frames = distinct_frames if any_line else frames_of
+                if frames(r.stderr, f.parent, False) != frames(c.stderr, f.parent, True):
+                    print(f"FAIL {f.name}: the report's frames differ from CPython's ({py})\n"
+                          f"  {frames(r.stderr, f.parent, False)}\n  CPython {frames(c.stderr, f.parent, True)}")
+                    failed += 1
+                    break
                 if c.returncode == 0 or not re.match(rf"({re.escape(cpython)}|\w+\.{re.escape(cpython)})\b", last) or (c_at != at and not any_line):
                     at_line = "" if any_line else f" at line {at}"
                     print(f"FAIL {f.name}: CPython ({py}) should stop with {cpython}{at_line}\n"

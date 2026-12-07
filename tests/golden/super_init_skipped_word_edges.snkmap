@@ -1,5 +1,6 @@
 snakehead-sourcemap 1
 file super_init_skipped_word_edges.cppm super_init_skipped_word_edges.py
+0 559 main()
 34 7 class W64:
 268 75 class LazyW64(W64):
 315 82 class W65:
@@ -11,6 +12,7 @@ file super_init_skipped_word_edges.cppm super_init_skipped_word_edges.py
 1621 437 class Base:
 1652 446 class Late65(Base):
 file super_init_skipped_word_edges.impl.cpp super_init_skipped_word_edges.py
+0 559 main()
 27 8 def __init__(self) -> None:
 32 9 self.a000 = 0
 33 10 self.a001 = 1
@@ -76,10 +78,12 @@ file super_init_skipped_word_edges.impl.cpp super_init_skipped_word_edges.py
 93 70 self.a061 = 61
 94 71 self.a062 = 62
 95 72 self.a063 = 63
+f 28 96 8 __init__
 176 76 def __init__(self, go: bool) -> None:
 181 77 self.go = go
 182 78 if go:
 183 79 super().__init__()
+f 177 186 76 __init__
 205 83 def __init__(self) -> None:
 210 84 self.a000 = 0
 211 85 self.a001 = 1
@@ -146,10 +150,12 @@ file super_init_skipped_word_edges.impl.cpp super_init_skipped_word_edges.py
 272 146 self.a062 = 62
 273 147 self.a063 = 63
 274 148 self.a064 = 64
+f 206 275 83 __init__
 356 152 def __init__(self, go: bool) -> None:
 361 153 self.go = go
 362 154 if go:
 363 155 super().__init__()
+f 357 366 152 __init__
 385 159 def __init__(self) -> None:
 390 160 self.a000 = 0
 391 161 self.a001 = 1
@@ -279,10 +285,12 @@ file super_init_skipped_word_edges.impl.cpp super_init_skipped_word_edges.py
 540 285 self.a125 = 125
 542 286 self.a126 = 126
 544 287 self.a127 = 127
+f 386 546 159 __init__
 690 291 def __init__(self, go: bool) -> None:
 695 292 self.go = go
 696 293 if go:
 697 294 super().__init__()
+f 691 700 291 __init__
 719 298 def __init__(self) -> None:
 724 299 self.a000 = 0
 725 300 self.a001 = 1
@@ -413,14 +421,18 @@ file super_init_skipped_word_edges.impl.cpp super_init_skipped_word_edges.py
 876 425 self.a126 = 126
 878 426 self.a127 = 127
 880 427 self.a128 = 128
+f 720 882 298 __init__
 1027 431 def __init__(self, go: bool) -> None:
 1032 432 self.go = go
 1033 433 if go:
 1034 434 super().__init__()
+f 1028 1037 431 __init__
 1056 438 def __init__(self) -> None:
 1061 439 self.ok = True
 1062 440 self.peek()
+f 1057 1064 438 __init__
 1067 442 def peek(self) -> None:
+f 1068 1072 442 peek
 1089 447 def __init__(self) -> None:
 1094 448 super().__init__()
 1097 449 self.b00 = 0
@@ -488,9 +500,11 @@ file super_init_skipped_word_edges.impl.cpp super_init_skipped_word_edges.py
 1221 511 self.b62 = 62
 1223 512 self.b63 = 63
 1225 513 self.b64 = 64
+f 1090 1227 447 __init__
 1230 515 def peek(self) -> None:
 1235 516 self.b64 = -1
 1237 517 print("peek", hasattr(self, "b63"), hasattr(self, "b64"))
+f 1231 1239 515 peek
 1320 520 def count(o: W64 | W65 | W128 | W129 | Base) -> tuple[int, str, str]:
 1326 521 names: list[str] = []
 1329 522 if isinstance(o, W64):
@@ -508,6 +522,7 @@ file super_init_skipped_word_edges.impl.cpp super_init_skipped_word_edges.py
 1380 535 for k, v in vars(o).items():
 1387 536 names.append(k)
 1390 537 return (len(names), names[0], names[-1])
+f 1322 1391 520 count
 1394 540 def main() -> None:
 1399 541 a = LazyW64(False)
 1401 542 b = LazyW65(False)
@@ -524,3 +539,4 @@ file super_init_skipped_word_edges.impl.cpp super_init_skipped_word_edges.py
 1452 553 print(count(LazyW64(True)), count(LazyW65(True)), count(LazyW128(True)), count(LazyW129(True)))
 1485 554 e = Late65()
 1488 555 print(count(e), e.b64)
+f 1395 1496 540 main

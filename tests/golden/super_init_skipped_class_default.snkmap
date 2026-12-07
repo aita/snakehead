@@ -1,45 +1,54 @@
 snakehead-sourcemap 1
 file super_init_skipped_class_default.cppm super_init_skipped_class_default.py
+0 99 main()
 36 14 class Pair:
 79 19 class Maybe(Pair):
 113 44 class Point:
 159 55 class Some(Point):
 192 62 class Late(Point):
 file super_init_skipped_class_default.impl.cpp super_init_skipped_class_default.py
+0 99 main()
 g 43
 g 52
 76 20 def __init__(self, ready: bool) -> None:
 81 21 self.ready = ready
 82 22 if ready:
 83 23 super().__init__(1, "a")
+f 77 85 20 __init__
 121 50 def __post_init__(self) -> None:
 127 51 if self.x > 5:
 128 52 self.w = 9
+f 122 130 50 __post_init__
 149 56 def __init__(self, go: bool, x: int) -> None:
 154 57 self.s = 1
 155 58 if go:
 156 59 super().__init__(x)
+f 150 158 56 __init__
 175 63 def __init__(self) -> None:
 180 64 self.f = 0
 181 65 super().__init__(8)
 182 66 self.g = 3
 183 67 self.z = 4
+f 176 184 63 __init__
 203 26 def names(p: Pair) -> list[str]:
 208 27 out: list[str] = []
 211 28 for k, v in vars(p).items():
 214 29 out.append(k)
 216 30 return out
+f 204 217 26 names
 220 33 def what(p: Pair) -> str:
 226 35 case Pair(1, yy):
 229 36 return "one, y=" + yy
 230 37 case Pair(y=yy):
 232 38 return "y=" + yy
 234 40 return "none"
+f 221 236 33 what
 239 70 def pnames(p: Point) -> list[str]:
 244 71 out: list[str] = []
 247 72 for k, v in vars(p).items():
 250 73 out.append(k)
 252 74 return out
+f 240 253 70 pnames
 256 77 def main() -> None:
 264 78 c: Pair = Maybe(False)
 266 79 d: Pair = Maybe(False)
@@ -59,3 +68,4 @@ g 52
 332 93 print(pnames(b), pnames(e), e.w, hasattr(e, "y"))
 339 94 late: Point = Late()
 342 95 print(pnames(late), late.w)
+f 257 346 77 main

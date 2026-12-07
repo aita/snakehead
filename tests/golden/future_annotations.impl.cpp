@@ -96,6 +96,8 @@ Node_walk::Node_walk(Node* self) : self(self) {}
 // The machine: runs to the next yield (true) or to the end (false).
 bool Node_walk::__snk_step(Node*& out)
 {
+    [[maybe_unused]] static constexpr snakehead::Function fn_{"Node_walk", "future_annotations.py",
+                                                              25};
     const int __snk_resume = state;
     state = snakehead::running_state;
     switch (__snk_resume) {
@@ -106,6 +108,7 @@ bool Node_walk::__snk_step(Node*& out)
         while (snakehead::len(todo) != 0) {
             n = todo.pop(0);
             if (snakehead::raised()) {
+                snakehead::tb_here(&fn_, 28);
                 state = -1;
                 return snakehead::raised_out(this);
             }
@@ -116,6 +119,7 @@ bool Node_walk::__snk_step(Node*& out)
             return true;
         case 1:;
             if (snakehead::raised()) {
+                snakehead::tb_here(&fn_, 30);
                 state = -1;
                 return snakehead::raised_out(this);
             }

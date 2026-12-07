@@ -3,7 +3,11 @@
 import snakehead;
 import generic_optional_param;
 
+static constexpr snakehead::Function snk_module_{"<module>", "generic_optional_param.py", 1};
+
+
+
 int main(int argc, char** argv)
 {
-    return snakehead::run_main(generic_optional_param::main, argc, argv);
+    return snakehead::run_main(generic_optional_param::main, argc, argv, &snk_module_, 46);
 }

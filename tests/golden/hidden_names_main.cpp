@@ -3,7 +3,11 @@
 import snakehead;
 import hidden_names;
 
+static constexpr snakehead::Function snk_module_{"<module>", "hidden_names.py", 1};
+
+
+
 int main(int argc, char** argv)
 {
-    return snakehead::run_main(hidden_names::main, argc, argv);
+    return snakehead::run_main(hidden_names::main, argc, argv, &snk_module_, 185);
 }

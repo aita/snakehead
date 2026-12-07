@@ -1,4 +1,4 @@
-# expect: fatal: out of memory
+# expect: out of memory
 # expect-not: MemoryError
 """SPEC.md 4.3: running out of memory is not catchable. [0] * 2**36 asks for 2**39 bytes, below
 the MemoryError size (2**60) but more than the heap can ever hold: the fatal error, and no except

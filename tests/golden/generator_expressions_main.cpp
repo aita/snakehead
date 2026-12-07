@@ -3,7 +3,11 @@
 import snakehead;
 import generator_expressions;
 
+static constexpr snakehead::Function snk_module_{"<module>", "generator_expressions.py", 1};
+
+
+
 int main(int argc, char** argv)
 {
-    return snakehead::run_main(generator_expressions::main, argc, argv);
+    return snakehead::run_main(generator_expressions::main, argc, argv, &snk_module_, 158);
 }

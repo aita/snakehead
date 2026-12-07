@@ -3,7 +3,11 @@
 import snakehead;
 import formatting;
 
+static constexpr snakehead::Function snk_module_{"<module>", "formatting.py", 1};
+
+
+
 int main(int argc, char** argv)
 {
-    return snakehead::run_main(formatting::main, argc, argv);
+    return snakehead::run_main(formatting::main, argc, argv, &snk_module_, 59);
 }

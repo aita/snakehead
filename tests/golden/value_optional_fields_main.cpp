@@ -3,7 +3,11 @@
 import snakehead;
 import value_optional_fields;
 
+static constexpr snakehead::Function snk_module_{"<module>", "value_optional_fields.py", 1};
+
+
+
 int main(int argc, char** argv)
 {
-    return snakehead::run_main(value_optional_fields::main, argc, argv);
+    return snakehead::run_main(value_optional_fields::main, argc, argv, &snk_module_, 51);
 }

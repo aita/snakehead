@@ -159,9 +159,9 @@ snakehead::str run(snakehead::fn<void()> action)
             SNK_CHECK(41);
             result = "ok";
         },
-        snakehead::except<Retry>([&](Retry*) {
+        snakehead::quiet(snakehead::except<Retry>([&](Retry*) {
             result = "retry";
-        }));
+        })));
     SNK_PASS
     return result;
 }

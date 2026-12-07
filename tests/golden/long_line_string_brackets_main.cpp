@@ -3,7 +3,11 @@
 import snakehead;
 import long_line_string_brackets;
 
+static constexpr snakehead::Function snk_module_{"<module>", "long_line_string_brackets.py", 1};
+
+
+
 int main(int argc, char** argv)
 {
-    return snakehead::run_main(long_line_string_brackets::main, argc, argv);
+    return snakehead::run_main(long_line_string_brackets::main, argc, argv, &snk_module_, 18);
 }

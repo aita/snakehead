@@ -1,5 +1,6 @@
 snakehead-sourcemap 1
 file generic_class_more.cppm generic_class_more.py
+0 85 main()
 23 10 class Pair[A, B]:
 g 47
 74 16 class Point[T]:
@@ -14,37 +15,50 @@ g 108
 222 36 def apply[T](self, x: T) -> T:
 227 37 def same() -> T:
 229 39 return same()
+f 223 232 36 apply
 235 41 def maker[T](self, x: T) -> Callable[[], list[T]]:
 240 42 return lambda: [x, x]
+f 236 241 41 maker
 244 44 def counted[T](self, xs: list[T]) -> int:
 249 45 def bump() -> None:
 250 47 bump()
 252 48 return self.n
+f 245 253 44 counted
 261 56 return lambda: self.item
 274 59 def both() -> tuple[T, U]:
 289 51 class Box[T]:
 302 58 def pair_with[U](self, other: U) -> Callable[[], tuple[T, U]]:
 307 59 def both() -> tuple[T, U]:
 308 61 return both
+f 303 309 58 pair_with
 315 52 def __init__(self, item: T) -> None:
 320 53 self.item = item
+f 316 321 52 __init__
 324 55 def getter(self) -> Callable[[], T]:
 329 56 return lambda: self.item
+f 325 330 55 getter
 346 37 def same() -> T:
 351 38 return x
+f 347 352 37 same
 354 42 return lambda: [x, x]
+f 355 360 42 <lambda>
 362 45 def bump() -> None:
 367 46 self.n += len(xs)
+f 363 368 45 bump
 370 56 return lambda: self.item
+f 371 376 56 <lambda>
 378 59 def both() -> tuple[T, U]:
 383 60 return (self.item, other)
+f 379 384 59 both
 file generic_class_more.impl.cpp generic_class_more.py
+0 85 main()
 g 28
 g 34
 g 59
 g 65
 85 33 def __init__(self) -> None:
 90 34 self.n = 1
+f 86 91 33 __init__
 106 64 def main() -> None:
 123 65 a = Pair(1, "a")
 124 66 print(a == Pair(1, "a"), a == Pair(2, "a"), a != Pair(1, "b"))
@@ -63,3 +77,4 @@ g 65
 159 79 g = b.getter()
 161 80 b.item = "y"
 163 81 print(g(), b.pair_with(3)())
+f 107 170 64 main

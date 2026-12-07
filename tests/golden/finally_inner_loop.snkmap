@@ -6,10 +6,12 @@ file finally_inner_loop.impl.cpp finally_inner_loop.py
 25 20 for x in xs:
 26 21 return x
 28 22 return -1
+f 21 29 19 first
 34 5 def cleanup(items: list[int]) -> int:
 39 6 total = 0
 40 7 try:
 42 8 total = sum(items)
+l 41 43
 46 10 for i in items:
 47 11 if i < 0:
 48 12 continue
@@ -20,20 +22,27 @@ file finally_inner_loop.impl.cpp finally_inner_loop.py
 56 17 break
 58 19 def first(xs: list[int]) -> int:
 60 24 total += first(items)
+l 44 63
 64 7 try:
 65 25 return total
+f 35 66 5 cleanup
 69 28 def nested() -> None:
 74 29 for round in range(2):
 75 30 try:
 78 31 if round == 1:
 80 32 raise ValueError("boom")
+l 76 83
 85 34 print("caught", e)
+l 84 86
 88 36 for j in range(5):
 89 37 if j == 2:
 90 38 break
 92 39 print(round, j)
+l 87 94
 95 30 try:
+f 70 97 28 nested
 100 42 print(cleanup([1, -2, 3, 20, 4]))
 112 43 print(cleanup([]))
 115 44 nested()
+f 101 117 1 <module>
 120 42 print(cleanup([1, -2, 3, 20, 4]))

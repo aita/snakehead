@@ -1,4 +1,4 @@
-# expect: fatal: a finalizer allocates
+# expect: a finalizer allocates
 """A host object whose finalizer allocates: the collection that finalizes it stops the program
 (debug builds check what a finalizer does)."""
 from greedy import Greedy

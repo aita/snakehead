@@ -3,7 +3,11 @@
 import snakehead;
 import memory_sizes;
 
+static constexpr snakehead::Function snk_module_{"<module>", "memory_sizes.py", 1};
+
+
+
 int main(int argc, char** argv)
 {
-    return snakehead::run_main(memory_sizes::main, argc, argv);
+    return snakehead::run_main(memory_sizes::main, argc, argv, &snk_module_, 123);
 }

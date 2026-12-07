@@ -9,16 +9,21 @@ file creatures.cppm creatures.py
 file creatures.impl.cpp creatures.py
 22 8 def __init__(self, name: str) -> None:
 27 9 self.name = name
+f 23 28 8 __init__
 31 11 def sound(self) -> str:
 36 12 return "..."
+f 32 37 11 sound
 53 16 def __init__(self, name: str, tricks: int) -> None:
 58 17 super().__init__(name)
 60 18 self.tricks = tricks
+f 54 61 16 __init__
 64 20 def sound(self) -> str:
 69 21 return "woof"
+f 65 70 20 sound
 87 25 def __init__(self, name: str) -> None:
 92 26 super().__init__(name, 0)
 94 27 self.age_weeks = 8
+f 88 95 25 __init__
 g 118
 g 125
 g 131
@@ -29,21 +34,28 @@ g 185
 205 48 if isinstance(a, Dog):
 206 49 return a.tricks
 208 50 return -1
+f 201 209 46 tricks_of
 212 53 def kind(a: Animal) -> str:
 217 54 return type(a).__module__ + "." + type(a).__qualname__
+f 213 219 53 kind
 file kinds.cppm kinds.py
+0 85 main()
 25 13 class Cat(Animal):
 40 22 class Lion(Cat):
 53 54 class Medal(Badge):
 file kinds.impl.cpp kinds.py
+0 85 main()
 25 14 def __init__(self, name: str, lives: int) -> None:
 30 15 super().__init__(name)
 32 16 self.lives = lives
+f 26 33 14 __init__
 36 18 def sound(self) -> str:
 41 19 return "meow"
+f 37 42 18 sound
 60 23 def __init__(self, name: str) -> None:
 65 24 super().__init__(name, 9)
 67 25 self.mane = True
+f 61 68 23 __init__
 g 93
 g 100
 125 28 def describe(a: Animal) -> str:
@@ -56,6 +68,7 @@ g 100
 143 35 if isinstance(a, Cat):
 144 36 return f"{a.name} the cat, {a.lives} lives"
 147 37 return a.name
+f 126 148 28 describe
 151 40 def attributes(a: Animal) -> None:
 156 42 print(hasattr(a, "name"), getattr(a, "name"))
 157 44 if hasattr(a, "lives"):
@@ -65,6 +78,7 @@ g 100
 165 48 setattr(a, "lives", a.lives - 1)
 166 49 print("now", getattr(a, "lives"))
 168 50 setattr(a, "name", a.name.upper())
+f 152 169 40 attributes
 172 58 def tags() -> None:
 178 59 all_tags: list[Tag] = [Tag("a"), Badge("b", 2), Medal("c", 3, "silver")]
 181 60 for t in all_tags:
@@ -76,6 +90,7 @@ g 100
 190 66 print(hasattr(t, "level"), getattr(t, "level", 0), hasattr(t, "metal"))
 195 67 s = Spot(1, 2)
 196 68 print(s, type(s), type(s) is Spot, hasattr(s, "y"), getattr(s, "x"), Spot.__module__)
+f 173 199 58 tags
 202 71 def main() -> None:
 208 72 zoo: list[Animal] = [Dog("rex", 3), Puppy("bit"), Cat("tom", 7), Lion("leo"), Animal("blob")]
 219 73 for a in zoo:
@@ -87,3 +102,4 @@ g 100
 239 79 print(getattr(leo, "mane"))
 240 80 print(Dog.__module__, Cat.__module__, Lion.__qualname__)
 241 81 tags()
+f 203 243 71 main
