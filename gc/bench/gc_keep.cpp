@@ -1,18 +1,21 @@
 /*
  * What the keep test (Type::keep, G1) adds to a mark's uncut finish: the
- * walk of the rescan record for unreached objects whose type keeps them, and
- * the marking from each one handed over. A heap of `live` rescanned objects (a
- * game's suspended generators) held by a root table, each with a node, and
- * `dropped` more that nothing reaches, each holding a chain of `chain` nodes:
+ * walk of the rescan record for unreached objects whose type keeps them. Before
+ * the finish then marked what each handed-over object reached, in the pause;
+ * now it marks them grey and the collector's steps trace their graphs, so the
+ * finish no longer grows by the size of a dropped generator's graph. A heap of
+ * `live` rescanned objects (a game's suspended generators) held by a root table,
+ * each with a node, and `dropped` more that nothing reaches, each holding a
+ * chain of `chain` nodes:
  *
  * - none: no dropped object (the finish rescans the live ones);
  * - freed: the dropped ones' type has no keep test (they are freed);
- * - kept: their type keeps them (handed over, with their chains marked).
+ * - kept: their type keeps them (handed over, their chains traced in the steps).
  *
- * Reports the median of the mark's finish (BoxReport::finish_mark_ns) over the
- * runs, each a whole collection by collect_until() with a long box. Not part of
- * the test runners; build it optimized with the collector alone, from
- * snakehead/gc:
+ * Reports the median of the mark's finish (BoxReport::finish_mark_ns) and of the
+ * whole mark (used_ns, its slices) over the runs, each a whole collection by
+ * collect_until() with a long box. Not part of the test runners; build it
+ * optimized with the collector alone, from snakehead/gc:
  *
  *     clang++ -std=c++20 -O2 -fno-exceptions -fno-rtti -Iinclude bench/gc_keep.cpp src/gc.cpp -o gc_keep
  *     cl /std:c++20 /O2 /GR- /EHs-c- /Iinclude bench\gc_keep.cpp src\gc.cpp
@@ -120,17 +123,23 @@ void drop(std::size_t dropped, std::size_t chain, const Type *type) noexcept
 std::int64_t run(const char *shape, std::size_t live, std::size_t dropped, std::size_t chain, const Type *type)
 {
     std::vector<std::int64_t> finishes;
+    std::vector<std::int64_t> used;
+    std::vector<std::int64_t> slices;
     for (int r = 0; r < 7; ++r) {
         drop(dropped, chain, type);
         /* garbage, so that a mark is due (at least 1 MiB allocated) */
         for (std::size_t i = 0; i < std::max(3 * live, std::size_t{70000}); ++i)
             (void)make<Node>(&node_type);
         BoxReport rep;
+        /* A long box takes the whole mark: its finish, then the slices the kept objects' graphs
+         * are traced in (their count is what the finish no longer grows by). */
         for (int k = 0; k < 16; ++k) {
             if (snakehead::gc::collect_until(far_deadline(), &rep) != Status::ok)
                 return -1;
             if (rep.finished_mark) {
                 finishes.push_back(rep.finish_mark_ns);
+                used.push_back(rep.used_ns);
+                slices.push_back(static_cast<std::int64_t>(rep.slices));
                 break;
             }
         }
@@ -141,9 +150,15 @@ std::int64_t run(const char *shape, std::size_t live, std::size_t dropped, std::
         (void)snakehead::gc::collect();
     }
     std::sort(finishes.begin(), finishes.end());
+    std::sort(used.begin(), used.end());
+    std::sort(slices.begin(), slices.end());
     const std::int64_t median = finishes.empty() ? -1 : finishes[finishes.size() / 2];
-    std::printf("%-6s live %7zu dropped %6zu chain %2zu: finish %8.1f us (median of %zu)\n", shape, live, dropped, chain,
-                static_cast<double>(median) / 1000.0, finishes.size());
+    const std::int64_t box = used.empty() ? -1 : used[used.size() / 2];
+    const std::int64_t slice = slices.empty() ? -1 : slices[slices.size() / 2];
+    std::printf("%-6s live %7zu dropped %6zu chain %7zu: finish %8.1f us, mark %9.1f us in %5lld slices "
+                "(median of %zu)\n",
+                shape, live, dropped, chain, static_cast<double>(median) / 1000.0, static_cast<double>(box) / 1000.0,
+                static_cast<long long>(slice), finishes.size());
     return median;
 }
 
@@ -166,6 +181,14 @@ int main()
                 run("freed", live, dropped, chain, &frame_type);
                 run("kept", live, dropped, chain, &kept_type);
             }
+        }
+        /* a scene unloaded while a dropped generator over it is suspended: one dropped
+         * generator holding a big graph, which the finish marked in its pause before the keep
+         * graph was traced in slices */
+        run("none", live, 0, 0, &frame_type);
+        for (std::size_t chain : {std::size_t{100000}, std::size_t{1000000}}) {
+            run("freed", live, 1, chain, &frame_type);
+            run("kept", live, 1, chain, &kept_type);
         }
     }
     table.clear();

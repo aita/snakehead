@@ -221,6 +221,18 @@ struct Records {
     /* At a mark's finish, the rescanned objects the mark had not reached when
      * they were traced again (the keep test's candidates; empty otherwise). */
     std::vector<Object *> unreached;
+    /* : the mark's keep phase. The reachability snapshot (roots and rescans
+     * traced, the candidates in `unreached`) is taken once; the candidates are
+     * then handed over one per finish, each marked grey for the steps to trace,
+     * so the finish does not grow by a dropped generator's graph. `keep_cursor`
+     * is the next candidate to consider in the snapshot; once it is exhausted a
+     * final pass traces the roots and rescans again (script ran between steps,
+     * and they change without the barrier), hands over any candidate it finds,
+     * and otherwise ends the mark. `keep_final_done`: that final pass has run
+     * with nothing left to hand over. */
+    bool keep_snapshot = false;
+    bool keep_final_done = false;
+    std::size_t keep_cursor = 0;
     Root root_list{&root_list, &root_list, nullptr};
     std::vector<std::pair<RootTracerFn, void *>> root_tracers;
 
@@ -1200,6 +1212,11 @@ void start_mark(Heap &h, Records &r) noexcept
     log_point(h, r);
     h.state.partial = nullptr;
     r.cross_heap = false;
+    /* the keep phase starts with the mark */
+    r.keep_snapshot = false;
+    r.keep_final_done = false;
+    r.keep_cursor = 0;
+    r.unreached.clear();
     /* the promoted objects the last shared cycle found unreached are plain
      * objects of the heap again, for this mark to judge */
     take_back_unreached(h);
@@ -1239,35 +1256,15 @@ bool verify_mark(Heap &h, Records &r) noexcept
     return !missed;
 }
 
-/* The unreached objects recorded for rescans that their type keeps
- * (Type::keep), in the order they were recorded (r.unreached: the ones not
- * reached when the rescans were traced again): each one still unmarked (no
- * earlier one reaches it) is handed over and marked with what it reaches. */
-void hand_over_kept(Heap &h, Records &r, Tracer &t) noexcept
+/* Trace the roots and the rescanned objects again (what changes without the
+ * barrier: the roots, with the promotion queue and the inbound set, and the
+ * generator frames), draining what they reach, and list the unreached ones that
+ * a keep test may hand over (r.unreached, in the order they were recorded). */
+void retrace_for_keep(Heap &h, Records &r, Tracer &t) noexcept
 {
-    for (Object *o : r.unreached) {
-        const Type *type = o->type;
-        if (type == nullptr || type->keep == nullptr || is_marked(r, o) || !type->keep(o))
-            continue;
-        r.kept.push_back(o);
-        t.mark(o);
-        drain(h, r, t, -1);
-    }
-    r.unreached.clear();
-}
-
-/* A mark's uncut finish, short of the sweep's start: the barrier's log marked
- * and the grey drained, the roots and the rescanned objects traced again, the
- * unreached objects their type keeps handed over, the finalizers of the
- * unreached run. */
-Status end_mark(Heap &h, Records &r) noexcept
-{
-    detail::State &s = h.state;
-    Tracer t = marker(h);
     drain(h, r, t, -1);
-    /* What changed without a barrier: the roots (with them the promotion queue
-     * and the inbound set), and the objects rescanned. */
     mark_roots(h, r, t, true);
+    r.unreached.clear();
     for (Object *o : r.rescans) {
         if (is_marked(r, o))
             trace_whole(o, t);
@@ -1275,7 +1272,69 @@ Status end_mark(Heap &h, Records &r) noexcept
             r.unreached.push_back(o);
     }
     drain(h, r, t, -1);
-    hand_over_kept(h, r, t);
+}
+
+/* Hand over and mark grey the next candidate in r.unreached that no earlier one
+ * reached (marked) and whose type still keeps it. What it reaches is traced by
+ * the collector's steps, not this pause (a dropped generator that holds a
+ * big graph, a scene unloaded while one over it is suspended, does not grow the
+ * finish). Whether one was handed over. */
+bool hand_over_next(Records &r, Tracer &t) noexcept
+{
+    while (r.keep_cursor < r.unreached.size()) {
+        Object *o = r.unreached[r.keep_cursor++];
+        const Type *type = o->type;
+        if (type == nullptr || type->keep == nullptr || is_marked(r, o) || !type->keep(o))
+            continue;
+        r.kept.push_back(o);
+        t.mark(o);
+        return true;
+    }
+    return false;
+}
+
+/* A mark's uncut finish, short of the sweep's start: the barrier's log marked
+ * and the grey drained, the roots and the rescanned objects traced again, the
+ * unreached objects their type keeps handed over (marked grey), the finalizers
+ * of the unreached run. When an object is handed over the mark does not end here:
+ * the steps trace what it reaches, and the next finish continues with
+ * the following candidate. Once the candidates are exhausted a final pass
+ * traces the roots and the rescans again (they change without the barrier while
+ * the mark is open) and hands over any it finds; with none left it ends the
+ * mark. */
+Status end_mark(Heap &h, Records &r) noexcept
+{
+    detail::State &s = h.state;
+    Tracer t = marker(h);
+    if (!r.keep_snapshot) {
+        /* One reachability snapshot for the whole keep phase. No kept object: the
+         * mark ends here, as it did before the keep graphs were traced in steps. */
+        retrace_for_keep(h, r, t);
+        r.keep_snapshot = true;
+        r.keep_final_done = false;
+        r.keep_cursor = 0;
+        if (hand_over_next(r, t))
+            return Status::ok;
+    } else {
+        if (hand_over_next(r, t))
+            return Status::ok;
+        if (!r.keep_final_done) {
+            /* The keep phase's snapshot is used up: catch what changed while its graphs
+             * were traced, and hand over anything newly unreached (another final pass
+             * follows the tracing of what it hands over). */
+            retrace_for_keep(h, r, t);
+            r.keep_cursor = 0;
+            if (hand_over_next(r, t)) {
+                r.keep_final_done = false;
+                return Status::ok;
+            }
+            r.keep_final_done = true;
+        }
+    }
+    r.keep_snapshot = false;
+    r.keep_final_done = false;
+    r.keep_cursor = 0;
+    r.unreached.clear();
     const bool verified = !r.test_mode || verify_mark(h, r);
     const bool cross_heap = r.cross_heap;
     auto &rs = r.rescans;
@@ -1317,7 +1376,10 @@ Status end_mark(Heap &h, Records &r) noexcept
 Status finish_mark(Heap &h, Records &r) noexcept
 {
     const Status st = end_mark(h, r);
-    start_sweep(h, r);
+    /* Kept objects are on the grey stack: the steps trace them, and a later finish ends
+     * the mark. The sweep starts only then. */
+    if (!h.state.marking)
+        start_sweep(h, r);
     return st;
 }
 
@@ -1607,7 +1669,14 @@ Status collect() noexcept
         return Status::ok;  /* (it waits for other mutators' acknowledgement: nothing more now) */
     if (!h.state.marking)
         start_mark(h, r);
-    const Status st = finish_mark(h, r);
+    Status st = Status::ok;
+    /* A finish that handed over kept objects leaves the mark open for the steps to trace
+     * what they reach; repeat until it ends. */
+    while (h.state.marking) {
+        Tracer t = marker(h);
+        drain(h, r, t, -1);
+        st = finish_mark(h, r);
+    }
     sweep_some(h, r, -1);
     return st;
 }
@@ -1928,9 +1997,17 @@ Status collect_until(std::int64_t deadline_ns, BoxReport *report) noexcept
             rep.references_marked += marks;
             rep.pieces += cut ? 1 : 0;
         } else if (s.marking) {
-            /* uncut: the mark's finish, then the sweep's start */
+            /* uncut: the mark's finish, then the sweep's start. A finish that hands over kept
+             * objects only marks them grey and leaves the mark open: the next slices trace
+             * what they reach, and a later pass ends it. */
             st = end_mark(h, r);
             const std::int64_t finished = read_clock(r);
+            if (s.marking) {
+                now = finished;
+                if (st != Status::ok)
+                    break;
+                continue;
+            }
             start_sweep(h, r);
             const std::int64_t swept = read_clock(r);
             rep.finished_mark = true;

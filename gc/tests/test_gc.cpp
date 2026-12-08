@@ -595,6 +595,59 @@ TEST(gc_hands_over_what_its_type_keeps)
     snakehead::gc::set_test_mode(false);
 }
 
+/* : a finish that hands a kept object over marks it grey and leaves the mark open; what it
+ * reaches is traced by the collector's steps, not drained in the pause. In test mode a step
+ * traces one object, so the chain below takes a step a node between the hand-over and the
+ * sweep. (Before the finish drained the chain and the sweep started at once.) */
+TEST(gc_marks_what_a_kept_object_reaches_in_steps)
+{
+    full_collection();
+    snakehead::gc::set_test_mode(true);
+    {
+        constexpr std::size_t length = 64;
+        Pending *p = make<Pending>();
+        Node *first = nullptr;
+        for (std::size_t i = 0; i < length; ++i) {
+            Node *n = make<Node>();
+            n->raw = first;  /* traced without the barrier, as a generator frame's field is */
+            first = n;
+        }
+        p->held = first;
+        /* Steps until the finish hands the kept object over. */
+        std::size_t steps = 0;
+        while (snakehead::gc::kept_count() == 0 && steps < 100000) {
+            CHECK(!snakehead::gc::sweeping());
+            CHECK(snakehead::gc::collect_step() == Status::ok);
+            ++steps;
+        }
+        CHECK_EQ(snakehead::gc::kept_count(), 1);
+        /* Still marking: the kept object's graph waits for the steps. */
+        CHECK(snakehead::gc::marking());
+        CHECK(!snakehead::gc::sweeping());
+        std::size_t after = 0;
+        while (!snakehead::gc::sweeping() && after < 100000) {
+            CHECK(snakehead::gc::collect_step() == Status::ok);
+            ++after;
+        }
+        CHECK(snakehead::gc::sweeping());
+        CHECK(after >= length);  /* one object a step: the chain was traced step by step */
+        Node *n = first;
+        std::size_t seen = 0;
+        while (n != nullptr) {
+            CHECK(n->magic == MAGIC);  /* the sweep kept the whole chain */
+            n = static_cast<Node *>(n->raw);
+            ++seen;
+        }
+        CHECK_EQ(seen, length);
+        Pending *got[1] = {};
+        CHECK_EQ(take_all_kept(got, 1), 1);
+        CHECK(got[0] == p);
+        p->pending = false;
+        full_collection();
+    }
+    snakehead::gc::set_test_mode(false);
+}
+
 namespace {
 
 int finalizer_checks = 0;
