@@ -81,6 +81,17 @@ let check_default (d : A.expr) =
    advice of Check's error on a module variable read there. *)
 let in_field_default = ref false
 
+(* Whether the expression being checked runs where a def, class or constant statement runs
+   (a parameter's or a field's default): a read of this module's own variable is then rejected,
+   as before, even in a cycle where the variables are declared earlier (Check.check_name). *)
+let in_def_time = ref false
+
+(* [f] runs with [in_def_time] set (a default, a field's default, a constant's value). *)
+let at_def_time f =
+  let saved = !in_def_time in
+  in_def_time := true;
+  Fun.protect ~finally:(fun () -> in_def_time := saved) f
+
 let factory_default : expr = { e = None_; ty = TNone; loc = A.no_loc }
 
 let is_factory_default (d : expr option) = match d with Some d -> d == factory_default | None -> false
@@ -234,7 +245,7 @@ and plain_signature ~const ?(loc = A.no_loc) menv (f : A.funcdef) ~is_method : s
     ty in
   let make (x : A.arg) ty kind (d : A.expr option) =
     Option.iter check_default d;
-    let pdefault = Option.map (fun d -> if Implicit.is_placeholder ty then const menv d else expect_ty d.A.loc ~target:ty (const menv d)) d in
+    let pdefault = Option.map (fun d -> at_def_time (fun () -> if Implicit.is_placeholder ty then const menv d else expect_ty d.A.loc ~target:ty (const menv d))) d in
     { pname = x.name; pty = ty; pdefault; pvar = new_var x.name ty; pkind = kind } in
   let params =
     List.mapi (fun i ((x : A.arg), kind) ->
@@ -650,7 +661,7 @@ let class_header menv (cls, (c : A.classdef), (s : A.stmt)) =
 let declare_constants menv ~const mod_name (ordered : A.stmt list) =
   List.iter (fun (s : A.stmt) ->
       let define n v =
-        let x = unwiden (const menv v) in   (* X: Final = i32(3): an i32 *)
+        let x = at_def_time (fun () -> unwiden (const menv v)) in   (* X: Final = i32(3): an i32 *)
         (* a str constant: one literal (of literals and other str constants joined by +), which
            each use reads as written there (Check.check_name) *)
         let rec text (e : expr) = match e.e with
@@ -866,7 +877,7 @@ let dc_field menv ~const ~kw_default ?(tags = []) (f : string) (loc : A.loc) ty 
        error v.loc "the default of field %s must be a constant: literals, names of constants, operators on them, or a tuple of them (default_factory for others)" f
      | _ -> ());
     in_field_default := true;
-    let x = Fun.protect ~finally:(fun () -> in_field_default := false) (fun () -> const menv v) in
+    let x = Fun.protect ~finally:(fun () -> in_field_default := false) (fun () -> at_def_time (fun () -> const menv v)) in
     default := Some (expect_ty v.loc ~target:ty x) in
   (match d with
    | None -> ()
@@ -1060,7 +1071,7 @@ let class_members menv ~const (cls, (c : A.classdef), (_ : A.stmt)) =
         if cls.ckind = CKNamedTuple then error s.sloc "a ClassVar in a NamedTuple is not supported";
         let v = match d with Some v -> v | None -> error s.sloc "a ClassVar needs its value here (ClassVar[int] = 3)" in
         if cls.tparams <> [] then error s.sloc "a ClassVar in a generic class is not supported yet";
-        let x = expect_ty v.loc ~target:ty (const menv v) in
+        let x = at_def_time (fun () -> expect_ty v.loc ~target:ty (const menv v)) in
         if List.exists (fun (k : const) -> k.kname = f) cls.classvars then error loc "%s is defined twice" f;
         cls.classvars <- cls.classvars @ [ { kname = f; kty = ty; kvalue = x; kint = (if ty = TInt then const_value x else None);
                                               kmod = cls.cmod; kruntime = None; kcls = Some cls } ];

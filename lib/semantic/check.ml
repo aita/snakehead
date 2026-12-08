@@ -132,6 +132,32 @@ let frame_summary_attribute loc (c : cls) attr =
   if is_frame_summary c && List.mem attr [ "end_lineno"; "colno"; "end_colno"; "locals" ] then
     traceback_not_yet loc (Printf.sprintf "FrameSummary.%s" attr)
 
+(* Each module's AST body, by C++ module name: another member's check may follow one of its
+   classes first (ensure_fields in an import cycle), and W.module_body must then be that
+   module's body (its names, its global declarations). Filled as each module's phases begin. *)
+let module_bodies : (string, A.stmt list) Hashtbl.t = Hashtbl.create 8
+
+(* A read of this module's variable where the def or class statement runs: a parameter's or a
+   field's default, a decorator. CPython would read it when the statement runs; Snakehead does
+   not support that yet. (A cycle declares its variables earlier, so the read is found to be the
+   module's own by its name rather than by the name's absence from the scope.) *)
+let def_time_var_read loc n =
+  let field = !Decl.in_field_default in
+  let where = if field then "a field's default" else "a default value" in
+  let read_later =
+    if field then Printf.sprintf "make the field with field(default_factory=lambda: %s), or default it to None and set it in __post_init__" n
+    else Printf.sprintf "read it in the body (a default of None, then `x = %s if x is None else x`)" n in
+  match W.final_value n with
+  | Some { desc = A.Tuple _; _ } ->
+    (* only a Final of a scalar is a constant (Ast_walk.final_scalar) *)
+    error loc "module variable %s read where the def or class statement runs (%s): not supported yet; %s is Final, but only a Final of an int, float, bool or str is a constant yet, so a tuple is a variable here: write the tuple itself in the default, or %s" n where n read_later
+  | Some _ ->
+    (* `NOREG: Final = Reg(-1)` is Final, but a call is computed when the module is
+       initialised, so it is a variable here *)
+    error loc "module variable %s read where the def or class statement runs (%s): not supported yet; %s is Final, but its value is not a constant of literals, names and operators (a call is computed when the module is initialised), so it is a variable here: %s" n where n read_later
+  | None ->
+    error loc "module variable %s read where the def or class statement runs (%s): not supported yet: make %s a Final constant, or %s" n where n read_later
+
 let rec check_expr fs ?expected (e : A.expr) : expr = widen (check_expr_ fs ?expected e)
 
 and check_expr_ fs ?expected (e : A.expr) : expr =
@@ -607,6 +633,8 @@ and check_name fs loc n =
       match Hashtbl.find_opt fs.menv.globals n with
       | Some (GConst { kty = TStr; kvalue = { e = Str _; _ } as v; _ }) -> { v with loc }   (* a str constant: its literal *)
       | Some (GConst k) -> mk (Const k) k.kty loc
+      | Some (GVar v) when !Decl.in_def_time && v.vglobal = Some !cur_mod && Hashtbl.mem (W.module_var_names ()) n ->
+        def_time_var_read loc n
       | Some (GVar v) -> mk (Local v) v.vty loc   (* a module variable *)
       | Some (GFunc f) when implicit_func f ->
         let call loc tys =
@@ -642,21 +670,7 @@ and check_name fs loc n =
         | _ when Hashtbl.mem (W.module_var_names ()) n && not (Hashtbl.mem pending_vars n) ->
           (* read where CPython runs it when the def or class statement runs: a parameter's default,
              a field's default, a decorator *)
-          let field = !Decl.in_field_default in
-          let where = if field then "a field's default" else "a default value" in
-          let read_later =
-            if field then Printf.sprintf "make the field with field(default_factory=lambda: %s), or default it to None and set it in __post_init__" n
-            else Printf.sprintf "read it in the body (a default of None, then `x = %s if x is None else x`)" n in
-          (match W.final_value n with
-          | Some { desc = A.Tuple _; _ } ->
-            (* only a Final of a scalar is a constant (Ast_walk.final_scalar) *)
-            error loc "module variable %s read where the def or class statement runs (%s): not supported yet; %s is Final, but only a Final of an int, float, bool or str is a constant yet, so a tuple is a variable here: write the tuple itself in the default, or %s" n where n read_later
-          | Some _ ->
-            (* `NOREG: Final = Reg(-1)` is Final, but a call is computed when the module is
-               initialised, so it is a variable here *)
-            error loc "module variable %s read where the def or class statement runs (%s): not supported yet; %s is Final, but its value is not a constant of literals, names and operators (a call is computed when the module is initialised), so it is a variable here: %s" n where n read_later
-          | None ->
-            error loc "module variable %s read where the def or class statement runs (%s): not supported yet: make %s a Final constant, or %s" n where n read_later)
+          def_time_var_read loc n
         | _ when Hashtbl.mem pending_vars n ->
           error loc "module variable %s is read here before its type is known (it is inferred from the module's initialisation): annotate it (%s: T = ...)" n n
         | _ when List.mem n fs.unbound ->
@@ -4211,10 +4225,47 @@ and ensure_fields menv (c : cls) ~reader =
       | _ -> error c.cloc "the field types of %s depend on each other" c.cname
     end else begin
       Hashtbl.add mctx.in_progress c.cname ();
-      (match find_method c "__init__" with
-       | Some m when m.mcls == c && implicit_meth m -> ()   (* its instance declares the fields *)
-       | Some m when m.mcls == c -> Implicit.touch (); m.mbody <- check_method menv c m
-       | _ -> ());
+      (* another module's check may follow the class first (an import cycle): its
+         __init__ is checked in the class's own module (its names and its file), and its
+         closures wait for that module's check_bodies *)
+      let menv = module_menv reader c.cmod in
+      let saved_mod = !cur_mod and saved_mc = mctx.method_closures and saved_c = mctx.closures in
+      let saved_body = !W.module_body in
+      let foreign = c.cmod <> "" && c.cmod <> saved_mod in
+      let restore () =
+        if foreign then begin
+          W.module_body := saved_body;
+          let rec drop k l = if k <= 0 then l else match l with [] -> [] | _ :: tl -> drop (k - 1) tl in
+          let added = drop (List.length saved_mc) mctx.method_closures in
+          if added <> [] then
+            let have = match Hashtbl.find_opt foreign_method_closures c.cmod with Some l -> l | None -> [] in
+            Hashtbl.replace foreign_method_closures c.cmod (added @ have);
+          mctx.method_closures <- saved_mc;
+          mctx.closures <- saved_c;
+          enter_mod saved_mod
+        end in
+      (* the class's module's names not bound yet: D9's hint where its __init__ reads one *)
+      let with_pending f =
+        if foreign then begin
+          let saved = Hashtbl.copy cycle_pending in
+          Hashtbl.reset cycle_pending;
+          (match Hashtbl.find_opt cycle_member_imports c.cmod with
+           | Some l -> List.iter (fun (local, md, py, x, final) ->
+               let known = match Hashtbl.find_opt pctx.module_globals md with Some g -> Hashtbl.mem g x | None -> false in
+               if not known then Hashtbl.replace cycle_pending local (py, x, final)) l
+           | None -> ());
+          Fun.protect ~finally:(fun () -> Hashtbl.reset cycle_pending; Hashtbl.iter (Hashtbl.replace cycle_pending) saved) f
+        end else f () in
+      Fun.protect ~finally:restore (fun () ->
+          if foreign then begin
+            enter_mod c.cmod;
+            W.module_body := (match Hashtbl.find_opt module_bodies c.cmod with Some b -> b | None -> saved_body)
+          end;
+          with_pending (fun () ->
+              match find_method c "__init__" with
+              | Some m when m.mcls == c && implicit_meth m -> ()   (* its instance declares the fields *)
+              | Some m when m.mcls == c -> Implicit.touch (); m.mbody <- check_method menv c m
+              | _ -> ()));
       Hashtbl.remove mctx.in_progress c.cname;
       Implicit.note_done c;
       c.fields_done <- true
@@ -6941,7 +6992,12 @@ let check_bodies ?(init = fun () -> ()) ?(reset = true) menv classes funcs ~clas
       (* a Protocol's methods are signatures only *)
       if cls.ckind <> CKProtocol then
         List.iter (fun m -> if m.mname <> "__init__" && not (implicit_meth m) && not (made_implicitly cls) then m.mbody <- check_method menv cls m) cls.methods) classes;
-  let method_closures = mctx.method_closures in
+  (* a cycle's other modules may have followed one of this module's classes first: its
+     __init__'s closures are this module's *)
+  let foreign = match Hashtbl.find_opt foreign_method_closures !cur_mod with
+    | Some l -> Hashtbl.remove foreign_method_closures !cur_mod; l
+    | None -> [] in
+  let method_closures = mctx.method_closures @ foreign in
   mctx.method_closures <- [];
   mctx.closures <- [];
   let closures = ref [] in
@@ -7527,6 +7583,7 @@ let module_phases ~mod_name ~file ~source ?(stubs : Project.stubspec list = []) 
     reset_module ();
     enter_mod mod_name;
     W.module_body := m.body;
+    Hashtbl.replace module_bodies mod_name m.body;
     (* a Final whose value names another module's variable is a variable *)
     let fg = Hashtbl.create 8 in
     List.iter (fun (n, g) -> match g with GVar _ -> Hashtbl.replace fg n () | _ -> ()) bindings;
@@ -7579,9 +7636,12 @@ let module_phases ~mod_name ~file ~source ?(stubs : Project.stubspec list = []) 
     value_structs !classes;
     two_phase_classes !classes;
     resolve_tags menv !classes in
-  let p4 () =
+  (* the module's variables, and the initialisation's statements: a module alone declares them
+     after its functions (a def's default cannot name one); a cycle's members declare them a
+     phase earlier, so that a default can read another member's variable, guarded at run time
+     (p3c) *)
+  let declare_init () =
     let menv = menv () in
-    funcs := declare_functions menv ~const:const_expr mod_name !ordered;
     let stmts = init_statements ~root m.body in
     (* the first module's main guard with statements of the initialisation after it: its call
        runs where the guard is, inside the initialisation, as in CPython (those statements run
@@ -7596,7 +7656,12 @@ let module_phases ~mod_name ~file ~source ?(stubs : Project.stubspec list = []) 
         let call = { A.s = A.Expr { desc = A.Call ({ desc = A.Name name; loc = gloc }, [], []); loc = gloc }; sloc = gloc } in
         let before, after = List.partition (fun (s : A.stmt) -> s.sloc.line < gloc.line) stmts in
         before @ (call :: after));
-    declare_module_vars menv mod_name !init_stmts;
+    declare_module_vars menv mod_name !init_stmts in
+  let p3c () = declare_init () in
+  let p4 () =
+    let menv = menv () in
+    funcs := declare_functions menv ~const:const_expr mod_name !ordered;
+    if not cyclic then declare_init ();
     declare_overloads menv ~const:const_expr m.body;
     let ef, cm = enum_functions menv ~const:const_expr mod_name !enum_methods in
     enum_funcs := ef;
@@ -7670,7 +7735,7 @@ let module_phases ~mod_name ~file ~source ?(stubs : Project.stubspec list = []) 
     m in
   let refreshed f () = refresh_bindings (); f () in
   if cyclic then
-    ([ p0; refreshed p1; refreshed p2; refreshed p3; refreshed p3b; refreshed p4; refreshed p5a; refreshed p5e; refreshed p5b ], refreshed finish)
+    ([ p0; refreshed p1; refreshed p2; refreshed p3; refreshed p3b; refreshed p3c; refreshed p4; refreshed p5a; refreshed p5e; refreshed p5b ], refreshed finish)
   else ([ p0; p1; p2; p3; p3b; p4; p5 ], finish)
 
 let check_module ~mod_name ~file ~source ?stubs ?bindings ~reachable ~root ?imports ?imported (m : A.module_) : module_ =
@@ -7711,6 +7776,9 @@ let check_cycle ~stubs (members : cycle_member list) : module_ list =
     List.iter (fun (local, (c, py, x, final)) ->
         let known = match Hashtbl.find_opt pctx.module_globals c with Some g -> Hashtbl.mem g x | None -> false in
         if not known then Hashtbl.replace cycle_pending local (py, x, final)) cm.cm_imports_of in
+  List.iter (fun (cm : cycle_member) ->
+      Hashtbl.replace cycle_member_imports cm.cm_mod
+        (List.map (fun (local, (c, py, x, final)) -> (local, c, py, x, final)) cm.cm_imports_of)) members;
   let runs = List.map (fun (cm : cycle_member) ->
       Syntax.Diag.file := cm.cm_display;
       let steps, finish =

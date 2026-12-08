@@ -138,7 +138,7 @@ The decisions of the plan:
 - **D6**: `from m import x` of a variable while `m` is still initialising copies the value, at a module's top and inside a function alike (the latter decided on the 4c review). A later rebinding is not seen.
 - **D7** (decided): the program's first module imported by its own name is rejected when compiling. CPython would run it twice.
 - **D8** (invisible): a cycle closed only by a function-level import is still one unit.
-- **D9** (decided): an unannotated variable typed from a member's variable that is not typed yet asks for a hint.
+- **D9** (decided): an unannotated variable typed from a member's variable that is not typed yet asks for a hint. A parameter's or a method's default that reads another member's annotated variable is compiled, and the read is checked where the def statement runs, as any read while that member is still initialising (4c).
 
 Differences from CPython that remain:
 

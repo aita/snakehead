@@ -292,15 +292,23 @@ constants, Enums, exceptions, generators and generic functions, as in one module
   components of the imports, at the top and inside functions (`Front.cycles`). A module alone
   is checked as before; a cycle's modules are checked together once its last module is loaded,
   phase by phase (`Check.check_cycle`, `Check.module_phases`): Enums and class names, then
-  bases, aliases and constants, then members, then the class checks, then signatures and
-  variables, then every member's initialisation, then every member's fields (from the
-  `__init__`s), then the bodies, then the per-module checks.
+  bases, aliases and constants, then members, then the class checks, then the module
+  variables, then signatures, then every member's initialisation, then every member's fields
+  (from the `__init__`s), then the bodies, then the per-module checks.
   Each member's checker state is saved between its phases. Before each phase a member sees
   the names the others have declared since; one used before its member declares it (an
   unannotated variable typed by a member checked later, in the order of initialisation) asks
-  for an annotation (`Context.cycle_not_ready`, D9 of the plan). Every member of
+  for an annotation (`Context.cycle_not_ready`, D9 of the plan). A
+  member's variables are declared before the members' signatures (a phase of their own,
+  `p3c`), so that a parameter's or a method's default may read another member's annotated
+  variable: the read is guarded where the def runs, as any read while that member is
+  initialising (4c below, `tests/cycles/paramdefault`). A default reading its *own* module's
+  variable is still rejected (`Decl.in_def_time`, as in a module alone). Every member of
   a cycle gets an initialisation function, even an empty one, which the others' imports run.
-  `snakehead check` accepts cycles.
+  Another member's initialisation may need a class's fields before that class's own module
+  reaches its fields phase: `Check.ensure_fields` checks the `__init__` in the class's own
+  module and file, and its method closures are appended by that module's own bodies
+  phase (`Context.foreign_method_closures`). `snakehead check` accepts cycles.
   - **One C++ unit per cycle** (4b, `Cycle_unit`, `Build.generate`). A cycle's members share
     one interface unit, `<first member>.cycle_` (`.cppm`, or `.hpp` in the header form; D4 of
     the plan, decided; a module of that name is rejected as a collision). Each member keeps

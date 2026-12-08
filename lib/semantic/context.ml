@@ -228,12 +228,18 @@ let match_narrowing : (A.expr * (int * ty) list) list ref = ref []
    of the module, by the generated module's name and the function's (Check.import_cffi). *)
 let cffi_funcs : (string * string, func) Hashtbl.t = Hashtbl.create 8
 
+(* In an import cycle, the method closures of a class another module's check followed
+   (Check.ensure_fields) before the class's own module checked its bodies: they belong to the
+   class's module, which appends them when its check_bodies runs (by C++ module name). *)
+let foreign_method_closures : (string, (func * cls) list) Hashtbl.t = Hashtbl.create 4
+
 let reset_module () =
   Hashtbl.reset cffi_funcs;
   mctx.closures <- [];
   mctx.method_closures <- [];
   mctx.lifted <- [];
-  Hashtbl.reset mctx.in_progress
+  Hashtbl.reset mctx.in_progress;
+  Hashtbl.reset foreign_method_closures
 
 (* The program: lives for one compilation. Ids stay unique across its modules. *)
 type program_ctx = {
@@ -272,6 +278,13 @@ let pending_vars : (string, unit) Hashtbl.t = Hashtbl.create 8
    declares the name in a later phase): the local name, and the member's Python name and its
    name, and whether it is a bare `Final`. Filled before each phase of the cycle's check (Check.check_cycle). *)
 let cycle_pending : (string, string * string * bool) Hashtbl.t = Hashtbl.create 4
+
+(* Each member's cross-module imports (Check.cycle_member.cm_imports_of), by C++ module name:
+   another module's check may follow one of its classes first, and a name not bound yet
+   must then get D9's hint rather than a bare "unknown name" (Check.ensure_fields). Filled by
+   Check.check_cycle. *)
+let cycle_member_imports : (string, (string * string * string * string * bool) list) Hashtbl.t =
+  Hashtbl.create 4
 
 (* A name the checker does not know, at [loc]: if it is such a name, an error that says why.
    D9: an unannotated variable typed from a member's variable that is not typed yet
