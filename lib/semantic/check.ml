@@ -7162,6 +7162,10 @@ let module_top menv ~mod_name ~stubs ~root (body : A.stmt list) =
         | Some name -> if root then main := Some (name, s.sloc)
         | None -> (
           match W.def_name s with
+          | Some (("__getattr__" | "__dir__") as n) ->
+            (* PEP 562: such a module answers names it has not bound; accepting it and ignoring
+               the function would make those reads fail at run time *)
+            error s.sloc "a module-level %s (PEP 562) is not supported yet: name the attributes it would answer, or read them where they are defined" n
           | Some n -> Hashtbl.replace defs n s
           | None -> ()))) body;
   (!host_imports, !all, !main, defs)

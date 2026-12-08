@@ -1585,9 +1585,8 @@ let cycle_guards st (cycles : unit_ list list) (checked : (unit_ * module_) list
       let v = Hashtbl.find by_cname md in
       match bound_line v x with
       | Some l when l >= at ->
-        (* a module-level __getattr__ (PEP 562) answers a name not bound yet *)
-        (not (List.mem "__getattr__" (bound_by v max_int)))
-        && (not (List.mem x (bound_by v at))) && (not (List.mem x (W.rebound_globals v.parsed.body)))
+        (* (a module-level __getattr__ is rejected:) *)
+        (not (List.mem x (bound_by v at))) && (not (List.mem x (W.rebound_globals v.parsed.body)))
         && (not (Hashtbl.mem st.units (v.pyname ^ "." ^ x))) && not (rebound st v.pyname x)
       | _ -> false)
     | _ -> false in

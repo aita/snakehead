@@ -231,7 +231,9 @@ constants, Enums, exceptions, generators and generic functions, as in one module
   program's; in C++ they begin with `__snk_` (`__snk_comp_12_8`), which no Python name
   becomes (a name with two leading underscores moves them to the end, `__x` -> `x__`). A
   comprehension's own variable `j` is `__snk_v_j_12_8` in C++. So a program may name its
-  variables anything, `_comp_12_8` too (tests/cases/hidden_names.py).
+  variables anything, `_comp_12_8` too (tests/cases/hidden_names.py). These generated names hold
+  `__`, which C++ reserves to the implementation; the supported compilers accept them, and the
+  visible module namespaces do not use `__` (`snk::`). Changing them is deferred.
 - **Program names in C++.** Each Python name has its own C++ name (`Names.cpp`). Most
   keep their spelling; a keyword takes a trailing underscore (`type` -> `type_`); a name C++
   reserves moves its leading underscores to the end (`_OFFSET` -> `OFFSET_`, `__x` -> `x__`).
@@ -375,7 +377,8 @@ constants, Enums, exceptions, generators and generic functions, as in one module
       its first iterable). `m` is running at a statement, and `x` is bound at its top only
       later (`bound_line`), by no statement up to the running one (in their blocks either),
       by no function (`global x`), and is no submodule; and `m` has no `__getattr__` of its own
-      (PEP 562, which answers a name not bound yet: `tests/warnings/init_getattr`). The first such read ends what is sure:
+      (PEP 562: a module-level `__getattr__` or `__dir__` is rejected, `tests/rejects/module_getattr.py`).
+      The first such read ends what is sure:
       the top stops there. The text names the module, the name and the line binding it
       (`tests/warnings/init_import`, `init_attr`; `init_maybe` gives none).
     - A read whose type can be copied is evaluated into a temporary after its guards
