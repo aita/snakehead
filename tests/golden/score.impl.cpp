@@ -124,7 +124,7 @@ void rename(snakehead::str s)
     ::snk::score::NAME = snakehead::shaded(s);
 }
 
-void bump_closure_29_4::operator()()
+void bump_closure_0::operator()()
 {
     static constexpr snakehead::Function fn_{"bump", "score.py", 29};
     SNK_FRAME(void);
@@ -132,7 +132,7 @@ void bump_closure_29_4::operator()()
     ::snk::score::TICKS += 10;
 }
 
-void bump_closure_29_4::trace_fields(snakehead::Tracer&) const {}
+void bump_closure_0::trace_fields(snakehead::Tracer&) const {}
 
 // L28: def counter() -> int:
 snakehead::Int counter()
@@ -140,7 +140,7 @@ snakehead::Int counter()
     static constexpr snakehead::Function fn_{"counter", "score.py", 28};
     SNK_FRAME(snakehead::Int);
     SNK_ENTER();
-    snakehead::fn<void()> bump = bump_closure_29_4{};
+    snakehead::fn<void()> bump = bump_closure_0{};
     bump();
     SNK_CHECK(33);
     return ::snk::score::TICKS;

@@ -17,7 +17,7 @@ import snakehead;
 
 namespace snk::finally_inner_loop {
 
-snakehead::Int first_closure_19_8::operator()(snakehead::list<snakehead::Int> xs)
+snakehead::Int first_closure_0::operator()(snakehead::list<snakehead::Int> xs)
 {
     static constexpr snakehead::Function fn_{"first", "finally_inner_loop.py", 19};
     SNK_FRAME(snakehead::Int);
@@ -29,7 +29,7 @@ snakehead::Int first_closure_19_8::operator()(snakehead::list<snakehead::Int> xs
     return -1;
 }
 
-void first_closure_19_8::trace_fields(snakehead::Tracer&) const {}
+void first_closure_0::trace_fields(snakehead::Tracer&) const {}
 
 // L5: def cleanup(items: list[int]) -> int:
 snakehead::Int cleanup(snakehead::list<snakehead::Int> items)
@@ -58,7 +58,7 @@ snakehead::Int cleanup(snakehead::list<snakehead::Int> items)
                 SNK_SAFEPOINT(16);
                 break;
             }
-            snakehead::fn<snakehead::Int(snakehead::list<snakehead::Int>)> first = first_closure_19_8{};
+            snakehead::fn<snakehead::Int(snakehead::list<snakehead::Int>)> first = first_closure_0{};
             // L24: total += first(items)
             snakehead::Int result_1 = first(items);
             SNK_CHECK(24);

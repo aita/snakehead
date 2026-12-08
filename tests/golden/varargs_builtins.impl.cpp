@@ -16,7 +16,7 @@ import snakehead;
 
 namespace snk::varargs_builtins {
 
-snakehead::Int lambda_closure_9_18::operator()(snakehead::Int __snk_key)
+snakehead::Int lambda_closure_0::operator()(snakehead::Int __snk_key)
 {
     static constexpr snakehead::Function fn_{"<lambda>", "varargs_builtins.py", 9};
     SNK_FRAME(snakehead::Int);
@@ -24,9 +24,9 @@ snakehead::Int lambda_closure_9_18::operator()(snakehead::Int __snk_key)
     return snakehead::abs_int(__snk_key);
 }
 
-void lambda_closure_9_18::trace_fields(snakehead::Tracer&) const {}
+void lambda_closure_0::trace_fields(snakehead::Tracer&) const {}
 
-bool lambda_closure_9_41::operator()(snakehead::Int v)
+bool lambda_closure_1::operator()(snakehead::Int v)
 {
     static constexpr snakehead::Function fn_{"<lambda>", "varargs_builtins.py", 9};
     SNK_FRAME(bool);
@@ -34,7 +34,7 @@ bool lambda_closure_9_41::operator()(snakehead::Int v)
     return v > 0;
 }
 
-void lambda_closure_9_41::trace_fields(snakehead::Tracer&) const {}
+void lambda_closure_1::trace_fields(snakehead::Tracer&) const {}
 
 // L5: def describe(*xs: int) -> None:
 void describe(snakehead::tuple_of<snakehead::Int> xs)
@@ -66,7 +66,7 @@ void describe(snakehead::tuple_of<snakehead::Int> xs)
     snakehead::list<snakehead::Int> __snk_comp_9_14;
     snakehead::Int __snk_elt_9_14;
     // L9: map(abs, xs)), list(filter(lambda v: v > 0, xs)))
-    snakehead::fn<snakehead::Int(snakehead::Int)> tmp_5 = lambda_closure_9_18{};
+    snakehead::fn<snakehead::Int(snakehead::Int)> tmp_5 = lambda_closure_0{};
     snakehead::Iterator<snakehead::Int>* generator_2 = snakehead::map_iter(tmp_5,
                                                                            snakehead::iter_list(xs));
     while (generator_2->next(__snk_elt_9_14)) {
@@ -78,7 +78,7 @@ void describe(snakehead::tuple_of<snakehead::Int> xs)
     snakehead::list<snakehead::Int> __snk_comp_9_34;
     snakehead::Int __snk_elt_9_34;
     // L9: filter(lambda v: v > 0, xs)))
-    snakehead::fn<bool(snakehead::Int)> tmp_7 = lambda_closure_9_41{};
+    snakehead::fn<bool(snakehead::Int)> tmp_7 = lambda_closure_1{};
     snakehead::Iterator<snakehead::Int>* generator_3 = snakehead::filter_iter(tmp_7,
                                                                               snakehead::iter_list(xs));
     while (generator_3->next(__snk_elt_9_34)) {

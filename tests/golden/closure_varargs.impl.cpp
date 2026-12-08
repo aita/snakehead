@@ -16,8 +16,8 @@ import snakehead;
 
 namespace snk::closure_varargs {
 
-snakehead::str f_closure_8_4::operator()(snakehead::Int a, snakehead::tuple_of<snakehead::Int> rest,
-                                         snakehead::Int k, snakehead::str m)
+snakehead::str f_closure_0::operator()(snakehead::Int a, snakehead::tuple_of<snakehead::Int> rest,
+                                       snakehead::Int k, snakehead::str m)
 {
     static constexpr snakehead::Function fn_{"f", "closure_varargs.py", 8};
     SNK_FRAME(snakehead::str);
@@ -25,7 +25,7 @@ snakehead::str f_closure_8_4::operator()(snakehead::Int a, snakehead::tuple_of<s
     return snakehead::format(a, " ", snakehead::list_sum(rest), " ", k, " ", m);
 }
 
-void f_closure_8_4::trace_fields(snakehead::Tracer&) const {}
+void f_closure_0::trace_fields(snakehead::Tracer&) const {}
 
 // L5: def outer(base: int) -> None:
 void outer(snakehead::Int base)
@@ -36,7 +36,7 @@ void outer(snakehead::Int base)
     snakehead::Int scale = base * 2;
     snakehead::Int f_k_default = scale;
     snakehead::fn<snakehead::str(snakehead::Int, snakehead::tuple_of<snakehead::Int>,
-                                 snakehead::Int, snakehead::str)> f = f_closure_8_4{};
+                                 snakehead::Int, snakehead::str)> f = f_closure_0{};
     // L11: print(f(1))
     snakehead::str result_1 = f(snakehead::Int(1), snakehead::tuple_of<snakehead::Int>(),
                                 f_k_default, "x");

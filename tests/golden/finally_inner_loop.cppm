@@ -18,7 +18,7 @@ import snakehead;
 export namespace snk::finally_inner_loop {
 
 // L19: def first(xs: list[int]) -> int:
-struct first_closure_19_8 {
+struct first_closure_0 {
     snakehead::Int operator()(snakehead::list<snakehead::Int> xs);
 
     void trace_fields(snakehead::Tracer&) const;

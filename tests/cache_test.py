@@ -291,7 +291,7 @@ def main() -> int:
     stages = [s["stage"] for s in after["stages"]]
     jobs = [j["job"] for j in after["jobs"]]
     problems = []
-    if changed(old, new) != [("animals", "animals::Animal::speak")]:
+    if changed(old, new) != [("animals", "snk::animals::Animal::speak")]:
         problems.append(f"the functions whose digest changed: {changed(old, new)}")
     if not {"parse", "check", "lower", "emit", "program", "compile", "link", "other"} <= set(stages):
         problems.append(f"stages {stages}")
@@ -309,18 +309,46 @@ def main() -> int:
     if problems:
         failed += 1
         print("FAIL --timings: " + "; ".join(problems))
-    # a line moved above every function of animals.py: the comment lines (file.py:N) move, and
-    # since every function of the program holds its def line (its fn_ for the traceback, C1
-    # part 4) and its tests' lines, animals.py's functions change; no other module's functions
-    # change (COMPILER.md "Timings")
+    # a line moved above every function of animals.py: no function's digest changes. The code
+    # carries Python lines (every function's fn_ for the traceback, C1 part 4) and each
+    # test's line, but the digests print those as 0; the comment lines (file.py:N) move and are
+    # dropped (COMPILER.md "Timings", B6)
     moved, _ = timed(lambda text: "\n" + text)
     moved_changed = changed(new, digests(moved))
-    problems = [f"{m}: {n}" for m, n in moved_changed if m != "animals"]
     rows.append(f"| --timings: a line moved above animals.py's functions | "
-                f"{f'{len(moved_changed)} changed in animals, none elsewhere' if not problems else 'WRONG'} | | |")
-    if problems:
+                f"{'no digest changed' if not moved_changed else 'WRONG'} | | |")
+    if moved_changed:
         failed += 1
-        print("FAIL --timings, a moved line changed: " + "; ".join(problems))
+        print("FAIL --timings, a moved line changed: " + "; ".join(f"{m}: {n}" for m, n in moved_changed))
+    # the code lowering names from a place: a closure struct, a comprehension temporary and a
+    # for/else flag; a line moved above them changes no digest either (B6)
+    digests_src = work / "digests"
+    shutil.copytree(ROOT / "tests" / "cache" / "digests", digests_src)
+    digests_file = digests_src / "digests.py"
+    digests_out = work / "digests_build"
+
+    def digests_of() -> dict[tuple[str, str], str] | None:
+        r = subprocess.run([str(args.snakehead), "build", str(digests_file), "--cc", args.cc,
+                            "-o", str(digests_out), "--timings", *form], capture_output=True, text=True, env=env)
+        if r.returncode != 0:
+            print("FAIL --timings, digests program: build failed:\n" + r.stderr)
+            return None
+        report = next(digests_out.glob("*-dev/*.timings.json"))
+        return digests(json.loads(report.read_text(encoding="utf-8")))
+
+    before_d = digests_of()
+    digests_file.write_text("\n" + digests_file.read_text(encoding="utf-8"), encoding="utf-8")
+    after_d = digests_of()
+    if before_d is None or after_d is None:
+        failed += 1
+    else:
+        named_changed = changed(before_d, after_d)
+        rows.append(f"| --timings: a line moved above closures and comprehensions | "
+                    f"{'no digest changed' if not named_changed else 'WRONG'} | | |")
+        if named_changed:
+            failed += 1
+            print("FAIL --timings, a moved line changed closures/comprehensions: "
+                  + "; ".join(f"{m}: {n}" for m, n in named_changed))
     # an import cycle (PR 4b): its modules share one unit (right.cycle_.cppm, after right,
     # the cycle's first module in the program's order), each keeps its implementation unit and a
     # forwarding module (or its source and a forwarding header). A body in one module of the

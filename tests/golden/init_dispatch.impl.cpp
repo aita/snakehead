@@ -77,7 +77,7 @@ const snakehead::Descriptor Derived::descriptor{"Derived", &Base::descriptor, &D
                                                 snakehead::object_offset_of<Derived>, 1,
                                                 snakehead::ancestors<Base>};
 
-void grow_closure_35_8::trace_fields(snakehead::Tracer& t) const
+void grow_closure_0::trace_fields(snakehead::Tracer& t) const
 {
     snakehead::trace(t, this->self_);
 }
@@ -95,7 +95,7 @@ void Widget::init_(snakehead::Int n)
     snakehead::str label_of_1 = ::snk::init_dispatch::label_of(this);
     SNK_CHECK(33);
     label = snakehead::shaded(label_of_1);
-    snakehead::fn<snakehead::Int(snakehead::Int)> grow = grow_closure_35_8{this};
+    snakehead::fn<snakehead::Int(snakehead::Int)> grow = grow_closure_0{this};
     // L38: self.size = grow(n)
     snakehead::Int result_1 = grow(n);
     SNK_CHECK(38);
@@ -520,7 +520,7 @@ const snakehead::Descriptor FromComprehension::descriptor{"FromComprehension", &
                                                           1, snakehead::ancestors<Counted>};
 
 // L35: def grow(k: int) -> int:
-snakehead::Int grow_closure_35_8::operator()(snakehead::Int k)
+snakehead::Int grow_closure_0::operator()(snakehead::Int k)
 {
     static constexpr snakehead::Function fn_{"grow", "init_dispatch.py", 35};
     SNK_FRAME(snakehead::Int);

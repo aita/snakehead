@@ -52,7 +52,7 @@ snakehead::Int index_signature(snakehead::list<snakehead::Int> idx);
 snakehead::list<double> make(snakehead::str kind, snakehead::Int n, snakehead::Int seed);
 
 // L85: lambda s:
-struct lambda_closure_85_28 {
+struct lambda_closure_0 {
     snakehead::list<double> keys;
     snakehead::list<snakehead::str> names;
     double operator()(snakehead::str s);
@@ -61,7 +61,7 @@ struct lambda_closure_85_28 {
 };
 
 // L86: lambda s:
-struct lambda_closure_86_28 {
+struct lambda_closure_1 {
     snakehead::list<double> keys;
     snakehead::list<snakehead::str> names;
     double operator()(snakehead::str s);
@@ -70,7 +70,7 @@ struct lambda_closure_86_28 {
 };
 
 // L88: lambda i:
-struct lambda_closure_88_17 {
+struct lambda_closure_2 {
     snakehead::list<double> keys;
     double operator()(snakehead::Int i);
 
@@ -78,35 +78,35 @@ struct lambda_closure_88_17 {
 };
 
 // L92: len
-struct lambda_closure_92_28 {
+struct lambda_closure_3 {
     snakehead::Int operator()(snakehead::str __snk_key);
 
     void trace_fields(snakehead::Tracer&) const;
 };
 
 // L92: len
-struct lambda_closure_92_66 {
+struct lambda_closure_4 {
     snakehead::Int operator()(snakehead::str __snk_key);
 
     void trace_fields(snakehead::Tracer&) const;
 };
 
 // L94: lambda p:
-struct lambda_closure_94_28 {
+struct lambda_closure_5 {
     snakehead::Int operator()(std::pair<snakehead::Int, snakehead::str> p);
 
     void trace_fields(snakehead::Tracer&) const;
 };
 
 // L99: lambda x:
-struct lambda_closure_99_44 {
+struct lambda_closure_6 {
     double operator()(double x);
 
     void trace_fields(snakehead::Tracer&) const;
 };
 
 // L99: lambda x:
-struct lambda_closure_99_71 {
+struct lambda_closure_7 {
     double operator()(double x);
 
     void trace_fields(snakehead::Tracer&) const;
@@ -116,7 +116,7 @@ struct lambda_closure_99_71 {
 void small_cases();
 
 // L113: lambda i:
-struct lambda_closure_113_25 {
+struct lambda_closure_8 {
     snakehead::Cell<snakehead::list<double>>* xs;
     double operator()(snakehead::Int i);
 
@@ -124,7 +124,7 @@ struct lambda_closure_113_25 {
 };
 
 // L116: lambda i:
-struct lambda_closure_116_25 {
+struct lambda_closure_9 {
     snakehead::Cell<snakehead::list<double>>* xs;
     double operator()(snakehead::Int i);
 

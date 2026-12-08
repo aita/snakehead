@@ -89,7 +89,7 @@ template <class T> T first_of(snakehead::list<T> xs, snakehead::fn<bool(T)> test
 }
 
 // L72: def capped(x: int) -> int:
-struct capped_closure_72_4 {
+struct capped_closure_0 {
     snakehead::Int limit;
     snakehead::Int operator()(snakehead::Int x);
 
@@ -97,14 +97,14 @@ struct capped_closure_72_4 {
 };
 
 // L76: lambda x:
-struct lambda_closure_76_45 {
+struct lambda_closure_1 {
     snakehead::Int operator()(snakehead::Int x);
 
     void trace_fields(snakehead::Tracer&) const;
 };
 
 // L80: def flaky() -> None:
-struct flaky_closure_80_4 {
+struct flaky_closure_2 {
     snakehead::Cell<snakehead::Int>* attempts;
     void operator()();
 
@@ -112,14 +112,14 @@ struct flaky_closure_80_4 {
 };
 
 // L93: lambda x:
-struct lambda_closure_93_30 {
+struct lambda_closure_3 {
     bool operator()(snakehead::Int x);
 
     void trace_fields(snakehead::Tracer&) const;
 };
 
 // L94: lambda s:
-struct lambda_closure_94_31 {
+struct lambda_closure_4 {
     bool operator()(snakehead::str s);
 
     void trace_fields(snakehead::Tracer&) const;

@@ -42,98 +42,98 @@ snakehead::Int score(Unit* u);
 snakehead::Int by_len(snakehead::str s);
 
 // L48: len
-struct lambda_closure_48_19 {
+struct lambda_closure_0 {
     snakehead::Int operator()(snakehead::str __snk_key);
 
     void trace_fields(snakehead::Tracer&) const;
 };
 
 // L50: lambda w:
-struct lambda_closure_50_19 {
+struct lambda_closure_1 {
     snakehead::str operator()(snakehead::str w);
 
     void trace_fields(snakehead::Tracer&) const;
 };
 
 // L52: lambda w:
-struct lambda_closure_52_69 {
+struct lambda_closure_2 {
     std::pair<snakehead::Int, snakehead::str> operator()(snakehead::str w);
 
     void trace_fields(snakehead::Tracer&) const;
 };
 
 // L54: lambda u:
-struct lambda_closure_54_45 {
+struct lambda_closure_3 {
     snakehead::Int operator()(Unit* u);
 
     void trace_fields(snakehead::Tracer&) const;
 };
 
 // L55: lambda u:
-struct lambda_closure_55_45 {
+struct lambda_closure_4 {
     double operator()(Unit* u);
 
     void trace_fields(snakehead::Tracer&) const;
 };
 
 // L56: lambda u:
-struct lambda_closure_56_53 {
+struct lambda_closure_5 {
     double operator()(Unit* u);
 
     void trace_fields(snakehead::Tracer&) const;
 };
 
 // L57: lambda u:
-struct lambda_closure_57_25 {
+struct lambda_closure_6 {
     snakehead::Int operator()(Unit* u);
 
     void trace_fields(snakehead::Tracer&) const;
 };
 
 // L57: lambda u:
-struct lambda_closure_57_62 {
+struct lambda_closure_7 {
     snakehead::Int operator()(Unit* u);
 
     void trace_fields(snakehead::Tracer&) const;
 };
 
 // L60: lambda u:
-struct lambda_closure_60_26 {
+struct lambda_closure_8 {
     snakehead::Int operator()(Unit* u);
 
     void trace_fields(snakehead::Tracer&) const;
 };
 
 // L62: len
-struct lambda_closure_62_76 {
+struct lambda_closure_9 {
     snakehead::Int operator()(snakehead::str __snk_key);
 
     void trace_fields(snakehead::Tracer&) const;
 };
 
 // L62: len
-struct lambda_closure_62_107 {
+struct lambda_closure_10 {
     snakehead::Int operator()(snakehead::str __snk_key);
 
     void trace_fields(snakehead::Tracer&) const;
 };
 
 // L63: lambda x:
-struct lambda_closure_63_27 {
+struct lambda_closure_11 {
     snakehead::Int operator()(snakehead::Int x);
 
     void trace_fields(snakehead::Tracer&) const;
 };
 
 // L63: lambda v:
-struct lambda_closure_63_60 {
+struct lambda_closure_12 {
     double operator()(double v);
 
     void trace_fields(snakehead::Tracer&) const;
 };
 
 // L74: lambda z:
-struct lambda_closure_74_16 {
+struct lambda_closure_13 {
     snakehead::list<snakehead::Int> zs;
     snakehead::Int operator()(snakehead::Int z);
 

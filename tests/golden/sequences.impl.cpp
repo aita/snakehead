@@ -61,7 +61,7 @@ snakehead::Int by_len(snakehead::str s)
     return snakehead::len(s);
 }
 
-snakehead::Int lambda_closure_48_19::operator()(snakehead::str __snk_key)
+snakehead::Int lambda_closure_0::operator()(snakehead::str __snk_key)
 {
     static constexpr snakehead::Function fn_{"<lambda>", "sequences.py", 48};
     SNK_FRAME(snakehead::Int);
@@ -69,9 +69,9 @@ snakehead::Int lambda_closure_48_19::operator()(snakehead::str __snk_key)
     return snakehead::len(__snk_key);
 }
 
-void lambda_closure_48_19::trace_fields(snakehead::Tracer&) const {}
+void lambda_closure_0::trace_fields(snakehead::Tracer&) const {}
 
-snakehead::str lambda_closure_50_19::operator()(snakehead::str w)
+snakehead::str lambda_closure_1::operator()(snakehead::str w)
 {
     static constexpr snakehead::Function fn_{"<lambda>", "sequences.py", 50};
     SNK_FRAME(snakehead::str);
@@ -79,9 +79,9 @@ snakehead::str lambda_closure_50_19::operator()(snakehead::str w)
     return w[-1];
 }
 
-void lambda_closure_50_19::trace_fields(snakehead::Tracer&) const {}
+void lambda_closure_1::trace_fields(snakehead::Tracer&) const {}
 
-std::pair<snakehead::Int, snakehead::str> lambda_closure_52_69::operator()(snakehead::str w)
+std::pair<snakehead::Int, snakehead::str> lambda_closure_2::operator()(snakehead::str w)
 {
     static constexpr snakehead::Function fn_{"<lambda>", "sequences.py", 52};
     SNK_FRAME(std::pair<snakehead::Int, snakehead::str>);
@@ -89,9 +89,9 @@ std::pair<snakehead::Int, snakehead::str> lambda_closure_52_69::operator()(snake
     return {snakehead::len(w), w};
 }
 
-void lambda_closure_52_69::trace_fields(snakehead::Tracer&) const {}
+void lambda_closure_2::trace_fields(snakehead::Tracer&) const {}
 
-snakehead::Int lambda_closure_54_45::operator()(Unit* u)
+snakehead::Int lambda_closure_3::operator()(Unit* u)
 {
     static constexpr snakehead::Function fn_{"<lambda>", "sequences.py", 54};
     SNK_FRAME(snakehead::Int);
@@ -99,9 +99,9 @@ snakehead::Int lambda_closure_54_45::operator()(Unit* u)
     return u->hp;
 }
 
-void lambda_closure_54_45::trace_fields(snakehead::Tracer&) const {}
+void lambda_closure_3::trace_fields(snakehead::Tracer&) const {}
 
-double lambda_closure_55_45::operator()(Unit* u)
+double lambda_closure_4::operator()(Unit* u)
 {
     static constexpr snakehead::Function fn_{"<lambda>", "sequences.py", 55};
     SNK_FRAME(double);
@@ -109,9 +109,9 @@ double lambda_closure_55_45::operator()(Unit* u)
     return u->speed;
 }
 
-void lambda_closure_55_45::trace_fields(snakehead::Tracer&) const {}
+void lambda_closure_4::trace_fields(snakehead::Tracer&) const {}
 
-double lambda_closure_56_53::operator()(Unit* u)
+double lambda_closure_5::operator()(Unit* u)
 {
     static constexpr snakehead::Function fn_{"<lambda>", "sequences.py", 56};
     SNK_FRAME(double);
@@ -119,9 +119,9 @@ double lambda_closure_56_53::operator()(Unit* u)
     return u->speed;
 }
 
-void lambda_closure_56_53::trace_fields(snakehead::Tracer&) const {}
+void lambda_closure_5::trace_fields(snakehead::Tracer&) const {}
 
-snakehead::Int lambda_closure_57_25::operator()(Unit* u)
+snakehead::Int lambda_closure_6::operator()(Unit* u)
 {
     static constexpr snakehead::Function fn_{"<lambda>", "sequences.py", 57};
     SNK_FRAME(snakehead::Int);
@@ -129,9 +129,9 @@ snakehead::Int lambda_closure_57_25::operator()(Unit* u)
     return u->hp;
 }
 
-void lambda_closure_57_25::trace_fields(snakehead::Tracer&) const {}
+void lambda_closure_6::trace_fields(snakehead::Tracer&) const {}
 
-snakehead::Int lambda_closure_57_62::operator()(Unit* u)
+snakehead::Int lambda_closure_7::operator()(Unit* u)
 {
     static constexpr snakehead::Function fn_{"<lambda>", "sequences.py", 57};
     SNK_FRAME(snakehead::Int);
@@ -139,9 +139,9 @@ snakehead::Int lambda_closure_57_62::operator()(Unit* u)
     return u->hp;
 }
 
-void lambda_closure_57_62::trace_fields(snakehead::Tracer&) const {}
+void lambda_closure_7::trace_fields(snakehead::Tracer&) const {}
 
-snakehead::Int lambda_closure_60_26::operator()(Unit* u)
+snakehead::Int lambda_closure_8::operator()(Unit* u)
 {
     static constexpr snakehead::Function fn_{"<lambda>", "sequences.py", 60};
     SNK_FRAME(snakehead::Int);
@@ -149,9 +149,9 @@ snakehead::Int lambda_closure_60_26::operator()(Unit* u)
     return u->hp;
 }
 
-void lambda_closure_60_26::trace_fields(snakehead::Tracer&) const {}
+void lambda_closure_8::trace_fields(snakehead::Tracer&) const {}
 
-snakehead::Int lambda_closure_62_76::operator()(snakehead::str __snk_key)
+snakehead::Int lambda_closure_9::operator()(snakehead::str __snk_key)
 {
     static constexpr snakehead::Function fn_{"<lambda>", "sequences.py", 62};
     SNK_FRAME(snakehead::Int);
@@ -159,9 +159,9 @@ snakehead::Int lambda_closure_62_76::operator()(snakehead::str __snk_key)
     return snakehead::len(__snk_key);
 }
 
-void lambda_closure_62_76::trace_fields(snakehead::Tracer&) const {}
+void lambda_closure_9::trace_fields(snakehead::Tracer&) const {}
 
-snakehead::Int lambda_closure_62_107::operator()(snakehead::str __snk_key)
+snakehead::Int lambda_closure_10::operator()(snakehead::str __snk_key)
 {
     static constexpr snakehead::Function fn_{"<lambda>", "sequences.py", 62};
     SNK_FRAME(snakehead::Int);
@@ -169,9 +169,9 @@ snakehead::Int lambda_closure_62_107::operator()(snakehead::str __snk_key)
     return snakehead::len(__snk_key);
 }
 
-void lambda_closure_62_107::trace_fields(snakehead::Tracer&) const {}
+void lambda_closure_10::trace_fields(snakehead::Tracer&) const {}
 
-snakehead::Int lambda_closure_63_27::operator()(snakehead::Int x)
+snakehead::Int lambda_closure_11::operator()(snakehead::Int x)
 {
     static constexpr snakehead::Function fn_{"<lambda>", "sequences.py", 63};
     SNK_FRAME(snakehead::Int);
@@ -179,9 +179,9 @@ snakehead::Int lambda_closure_63_27::operator()(snakehead::Int x)
     return -x;
 }
 
-void lambda_closure_63_27::trace_fields(snakehead::Tracer&) const {}
+void lambda_closure_11::trace_fields(snakehead::Tracer&) const {}
 
-double lambda_closure_63_60::operator()(double v)
+double lambda_closure_12::operator()(double v)
 {
     static constexpr snakehead::Function fn_{"<lambda>", "sequences.py", 63};
     SNK_FRAME(double);
@@ -189,9 +189,9 @@ double lambda_closure_63_60::operator()(double v)
     return v * v;
 }
 
-void lambda_closure_63_60::trace_fields(snakehead::Tracer&) const {}
+void lambda_closure_12::trace_fields(snakehead::Tracer&) const {}
 
-snakehead::Int lambda_closure_74_16::operator()(snakehead::Int z)
+snakehead::Int lambda_closure_13::operator()(snakehead::Int z)
 {
     static constexpr snakehead::Function fn_{"<lambda>", "sequences.py", 74};
     SNK_FRAME(snakehead::Int);
@@ -199,7 +199,7 @@ snakehead::Int lambda_closure_74_16::operator()(snakehead::Int z)
     return snakehead::len(zs);
 }
 
-void lambda_closure_74_16::trace_fields(snakehead::Tracer& t) const
+void lambda_closure_13::trace_fields(snakehead::Tracer& t) const
 {
     snakehead::trace(t, this->zs);
 }
@@ -275,18 +275,17 @@ void main()
     SNK_CHECK(45);
     snakehead::print(ys);
     snakehead::list<snakehead::str> words{"pear", "fig", "banana", "kiwi", "apple"};
-    words.sort_by(lambda_closure_48_19{}, false);
+    words.sort_by(lambda_closure_0{}, false);
     SNK_CHECK(48);
     snakehead::print(words);
-    words.sort_by(lambda_closure_50_19{}, true);
+    words.sort_by(lambda_closure_1{}, true);
     SNK_CHECK(50);
     snakehead::print(words);
     // L52: print(sorted(words, key=by_len), sorted(words, reverse=True, key=lambda w: (len(w), w)), words)
     snakehead::list<snakehead::str> tmp_17 = snakehead::sorted_by(words, ::snk::sequences::by_len,
                                                                   false);
     SNK_CHECK(52);
-    snakehead::list<snakehead::str> tmp_18 = snakehead::sorted_by(words, lambda_closure_52_69{},
-                                                                  true);
+    snakehead::list<snakehead::str> tmp_18 = snakehead::sorted_by(words, lambda_closure_2{}, true);
     SNK_CHECK(52);
     snakehead::print(tmp_17, tmp_18, words);
     snakehead::list<Unit*> units{snakehead::init(snakehead::make<Unit>(), "a", 5, 1.5),
@@ -296,7 +295,7 @@ void main()
     // L54: print([u.name for u in sorted(units, key=lambda u: u.hp)])
     snakehead::list<snakehead::str> __snk_comp_54_10;
     // L54: [u.name for u in sorted(units, key=lambda u: u.hp)])
-    snakehead::list<Unit*> tmp_19 = snakehead::sorted_by(units, lambda_closure_54_45{}, false);
+    snakehead::list<Unit*> tmp_19 = snakehead::sorted_by(units, lambda_closure_3{}, false);
     SNK_CHECK(54);
     for (Unit* __snk_v_u_54_10 : tmp_19) {
         SNK_SAFEPOINT(54);
@@ -306,7 +305,7 @@ void main()
     // L55: print([u.name for u in sorted(units, key=lambda u: u.speed, reverse=True)])
     snakehead::list<snakehead::str> __snk_comp_55_10;
     // L55: [u.name for u in sorted(units, key=lambda u: u.speed, reverse=True)])
-    snakehead::list<Unit*> tmp_20 = snakehead::sorted_by(units, lambda_closure_55_45{}, true);
+    snakehead::list<Unit*> tmp_20 = snakehead::sorted_by(units, lambda_closure_4{}, true);
     SNK_CHECK(55);
     for (Unit* __snk_v_u_55_10 : tmp_20) {
         SNK_SAFEPOINT(55);
@@ -317,21 +316,21 @@ void main()
     Unit* tmp_21 = snakehead::list_max_by(units, ::snk::sequences::score);
     SNK_CHECK(56);
     snakehead::str tmp_22 = tmp_21->name;
-    Unit* tmp_23 = snakehead::list_min_by(units, lambda_closure_56_53{});
+    Unit* tmp_23 = snakehead::list_min_by(units, lambda_closure_5{});
     SNK_CHECK(56);
     snakehead::str tmp_24 = tmp_23->name;
     snakehead::print(tmp_22, tmp_24);
     // L57: print(max(units, key=lambda u: u.hp).name, min(units, key=lambda u: u.hp).name)
-    Unit* tmp_25 = snakehead::list_max_by(units, lambda_closure_57_25{});
+    Unit* tmp_25 = snakehead::list_max_by(units, lambda_closure_6{});
     SNK_CHECK(57);
     snakehead::str tmp_26 = tmp_25->name;
-    Unit* tmp_27 = snakehead::list_min_by(units, lambda_closure_57_62{});
+    Unit* tmp_27 = snakehead::list_min_by(units, lambda_closure_7{});
     SNK_CHECK(57);
     snakehead::str tmp_28 = tmp_27->name;
     snakehead::print(tmp_26, tmp_28);
     snakehead::list<Unit*> empty;
     snakehead::list<snakehead::Int> noints;
-    Unit* best = snakehead::list_max_by(empty, lambda_closure_60_26{}, nullptr);
+    Unit* best = snakehead::list_max_by(empty, lambda_closure_8{}, nullptr);
     SNK_CHECK(60);
     // L61: print(best is None, max(empty, default=units[0], key=score).name)
     Unit* tmp_29 = snakehead::list_max_by(empty, ::snk::sequences::score, units[0]);
@@ -340,15 +339,15 @@ void main()
     // L62: print(min([3, 1, 2], default=0), max(noints, default=7), min(words, key=len), max("ab", "c", "de", key=len))
     snakehead::Int tmp_30 = snakehead::list_min_or(snakehead::list<snakehead::Int>{3, 1, 2}, 0);
     snakehead::Int tmp_31 = snakehead::list_max_or(noints, 7);
-    snakehead::str tmp_32 = snakehead::list_min_by(words, lambda_closure_62_76{});
+    snakehead::str tmp_32 = snakehead::list_min_by(words, lambda_closure_9{});
     SNK_CHECK(62);
-    snakehead::str tmp_33 = snakehead::max_by(lambda_closure_62_107{}, "ab", "c", "de");
+    snakehead::str tmp_33 = snakehead::max_by(lambda_closure_10{}, "ab", "c", "de");
     SNK_CHECK(62);
     snakehead::print(tmp_30, tmp_31, tmp_32, tmp_33);
     // L63: print(max(3, 1, 2, key=lambda x: -x), min(2.5, 1.5, key=lambda v: v * v))
-    snakehead::Int tmp_34 = snakehead::max_by(lambda_closure_63_27{}, 3, 1, 2);
+    snakehead::Int tmp_34 = snakehead::max_by(lambda_closure_11{}, 3, 1, 2);
     SNK_CHECK(63);
-    double tmp_35 = snakehead::min_by(lambda_closure_63_60{}, 2.5, 1.5);
+    double tmp_35 = snakehead::min_by(lambda_closure_12{}, 2.5, 1.5);
     SNK_CHECK(63);
     snakehead::print(tmp_34, tmp_35);
     snakehead::list<double> fs = snakehead::list<double>{0.1} * 10;
@@ -388,7 +387,7 @@ void main()
         }
     }
     snakehead::list<snakehead::Int> zs{5, 3};
-    zs.sort_by(lambda_closure_74_16{zs}, false);
+    zs.sort_by(lambda_closure_13{zs}, false);
     SNK_CHECK(74);
     snakehead::print(zs);
     if (snakehead::len(snakehead::sys::argv) > 0) {

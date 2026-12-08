@@ -17,21 +17,21 @@ import textwrap;
 export namespace snk::std_textwrap {
 
 // L12: lambda line:
-struct lambda_closure_12_56 {
+struct lambda_closure_0 {
     bool operator()(snakehead::str line);
 
     void trace_fields(snakehead::Tracer&) const;
 };
 
 // L13: lambda line:
-struct lambda_closure_13_42 {
+struct lambda_closure_1 {
     bool operator()(snakehead::str line);
 
     void trace_fields(snakehead::Tracer&) const;
 };
 
 // L13: lambda line:
-struct lambda_closure_13_101 {
+struct lambda_closure_2 {
     bool operator()(snakehead::str line);
 
     void trace_fields(snakehead::Tracer&) const;

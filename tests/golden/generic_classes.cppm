@@ -407,7 +407,7 @@ template <class T> Stack<T>* fill(Stack<T>* s, snakehead::list<T> xs)
 }
 
 // L70: lambda x:
-struct lambda_closure_70_12 {
+struct lambda_closure_0 {
     snakehead::Int operator()(snakehead::Int x);
 
     void trace_fields(snakehead::Tracer&) const;

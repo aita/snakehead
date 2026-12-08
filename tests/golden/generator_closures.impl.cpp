@@ -18,7 +18,7 @@ import snakehead;
 
 namespace snk::generator_closures {
 
-void add_closure_10_4::operator()(snakehead::Int k)
+void add_closure_0::operator()(snakehead::Int k)
 {
     static constexpr snakehead::Function fn_{"add", "generator_closures.py", 10};
     SNK_FRAME(void);
@@ -26,7 +26,7 @@ void add_closure_10_4::operator()(snakehead::Int k)
     total->value += k;
 }
 
-void add_closure_10_4::trace_fields(snakehead::Tracer& t) const
+void add_closure_0::trace_fields(snakehead::Tracer& t) const
 {
     snakehead::trace(t, this->total);
 }
@@ -46,7 +46,7 @@ bool counter::__snk_step(snakehead::Int& out)
     case 0:
         total = snakehead::make<snakehead::Cell<snakehead::Int>>();
         total->value = 0;
-        add = add_closure_10_4{total};
+        add = add_closure_0{total};
         for (i = 0; i < n; i++) {
             if (!SNK_POLL()) {
                 state = -1;
@@ -112,7 +112,7 @@ const snakehead::Descriptor counter::descriptor{"counter", nullptr, &counter::gc
                                                 snakehead::Kind::Class, 0,
                                                 snakehead::object_offset_of<counter>};
 
-snakehead::Int lambda_closure_21_30::operator()()
+snakehead::Int lambda_closure_1::operator()()
 {
     static constexpr snakehead::Function fn_{"<lambda>", "generator_closures.py", 21};
     SNK_FRAME(snakehead::Int);
@@ -120,7 +120,7 @@ snakehead::Int lambda_closure_21_30::operator()()
     return seen->value * 10;
 }
 
-void lambda_closure_21_30::trace_fields(snakehead::Tracer& t) const
+void lambda_closure_1::trace_fields(snakehead::Tracer& t) const
 {
     snakehead::trace(t, this->seen);
 }
@@ -140,7 +140,7 @@ bool watcher::__snk_step(snakehead::fn<snakehead::Int()>& out)
     case 0:
         seen = snakehead::make<snakehead::Cell<snakehead::Int>>();
         seen->value = 1;
-        peek = lambda_closure_21_30{seen};
+        peek = lambda_closure_1{seen};
         // L22: yield peek
         out = peek;
         state = 1;

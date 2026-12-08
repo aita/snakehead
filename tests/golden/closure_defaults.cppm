@@ -21,7 +21,7 @@ export namespace snk::closure_defaults {
 snakehead::Int trace(snakehead::str label, snakehead::Int n);
 
 // L15: def g(k: int, m: int = n * 10) -> int:
-struct g_closure_15_4 {
+struct g_closure_0 {
     snakehead::Int operator()(snakehead::Int k, snakehead::Int m);
 
     void trace_fields(snakehead::Tracer&) const;
@@ -31,7 +31,7 @@ struct g_closure_15_4 {
 snakehead::Int computed_defaults(snakehead::list<snakehead::Int> xs);
 
 // L25: def scaled(x: int, by: int = i + 1) -> int:
-struct scaled_closure_25_8 {
+struct scaled_closure_1 {
     snakehead::Int operator()(snakehead::Int x, snakehead::Int by);
 
     void trace_fields(snakehead::Tracer&) const;
@@ -41,14 +41,14 @@ struct scaled_closure_25_8 {
 snakehead::list<snakehead::Int> defaults_per_def();
 
 // L32: def add(k: int, extra: int = base * 2) -> int:
-struct add_closure_32_4 {
+struct add_closure_2 {
     snakehead::Int operator()(snakehead::Int k, snakehead::Int extra);
 
     void trace_fields(snakehead::Tracer&) const;
 };
 
 // L35: def later() -> int:
-struct later_closure_35_4 {
+struct later_closure_3 {
     snakehead::fn<snakehead::Int(snakehead::Int, snakehead::Int)> add;
     snakehead::Int add_extra_default;
     snakehead::Int operator()();
@@ -60,7 +60,7 @@ struct later_closure_35_4 {
 snakehead::fn<snakehead::Int()> default_read_in_closure(snakehead::Int base);
 
 // L42: def three(a: int, b: int, c: int = 0) -> int:
-struct three_closure_42_4 {
+struct three_closure_4 {
     snakehead::Int operator()(snakehead::Int a, snakehead::Int b, snakehead::Int c = 0);
 
     void trace_fields(snakehead::Tracer&) const;

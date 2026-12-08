@@ -15,6 +15,7 @@ let rec map_expr f (e : C.expr) : C.expr =
   let m = map_expr f in
   match e with
   | C.Id s -> C.Id (f s)
+  | C.Line l -> C.Line l
   | C.Call (g, xs) -> C.Call (m g, List.map m xs)
   | C.Bin (op, a, b) -> C.Bin (op, m a, m b)
   | C.Un (op, a) -> C.Un (op, m a)

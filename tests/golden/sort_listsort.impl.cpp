@@ -133,7 +133,7 @@ snakehead::list<double> make(snakehead::str kind, snakehead::Int n, snakehead::I
     return out_;
 }
 
-double lambda_closure_85_28::operator()(snakehead::str s)
+double lambda_closure_0::operator()(snakehead::str s)
 {
     static constexpr snakehead::Function fn_{"<lambda>", "sort_listsort.py", 85};
     SNK_FRAME(double);
@@ -144,13 +144,13 @@ double lambda_closure_85_28::operator()(snakehead::str s)
     return keys[tmp_1];
 }
 
-void lambda_closure_85_28::trace_fields(snakehead::Tracer& t) const
+void lambda_closure_0::trace_fields(snakehead::Tracer& t) const
 {
     snakehead::trace(t, this->keys);
     snakehead::trace(t, this->names);
 }
 
-double lambda_closure_86_28::operator()(snakehead::str s)
+double lambda_closure_1::operator()(snakehead::str s)
 {
     static constexpr snakehead::Function fn_{"<lambda>", "sort_listsort.py", 86};
     SNK_FRAME(double);
@@ -161,13 +161,13 @@ double lambda_closure_86_28::operator()(snakehead::str s)
     return keys[tmp_1];
 }
 
-void lambda_closure_86_28::trace_fields(snakehead::Tracer& t) const
+void lambda_closure_1::trace_fields(snakehead::Tracer& t) const
 {
     snakehead::trace(t, this->keys);
     snakehead::trace(t, this->names);
 }
 
-double lambda_closure_88_17::operator()(snakehead::Int i)
+double lambda_closure_2::operator()(snakehead::Int i)
 {
     static constexpr snakehead::Function fn_{"<lambda>", "sort_listsort.py", 88};
     SNK_FRAME(double);
@@ -175,12 +175,12 @@ double lambda_closure_88_17::operator()(snakehead::Int i)
     return keys[i];
 }
 
-void lambda_closure_88_17::trace_fields(snakehead::Tracer& t) const
+void lambda_closure_2::trace_fields(snakehead::Tracer& t) const
 {
     snakehead::trace(t, this->keys);
 }
 
-snakehead::Int lambda_closure_92_28::operator()(snakehead::str __snk_key)
+snakehead::Int lambda_closure_3::operator()(snakehead::str __snk_key)
 {
     static constexpr snakehead::Function fn_{"<lambda>", "sort_listsort.py", 92};
     SNK_FRAME(snakehead::Int);
@@ -188,9 +188,9 @@ snakehead::Int lambda_closure_92_28::operator()(snakehead::str __snk_key)
     return snakehead::len(__snk_key);
 }
 
-void lambda_closure_92_28::trace_fields(snakehead::Tracer&) const {}
+void lambda_closure_3::trace_fields(snakehead::Tracer&) const {}
 
-snakehead::Int lambda_closure_92_66::operator()(snakehead::str __snk_key)
+snakehead::Int lambda_closure_4::operator()(snakehead::str __snk_key)
 {
     static constexpr snakehead::Function fn_{"<lambda>", "sort_listsort.py", 92};
     SNK_FRAME(snakehead::Int);
@@ -198,9 +198,9 @@ snakehead::Int lambda_closure_92_66::operator()(snakehead::str __snk_key)
     return snakehead::len(__snk_key);
 }
 
-void lambda_closure_92_66::trace_fields(snakehead::Tracer&) const {}
+void lambda_closure_4::trace_fields(snakehead::Tracer&) const {}
 
-snakehead::Int lambda_closure_94_28::operator()(std::pair<snakehead::Int, snakehead::str> p)
+snakehead::Int lambda_closure_5::operator()(std::pair<snakehead::Int, snakehead::str> p)
 {
     static constexpr snakehead::Function fn_{"<lambda>", "sort_listsort.py", 94};
     SNK_FRAME(snakehead::Int);
@@ -208,9 +208,9 @@ snakehead::Int lambda_closure_94_28::operator()(std::pair<snakehead::Int, snakeh
     return std::get<0>(p);
 }
 
-void lambda_closure_94_28::trace_fields(snakehead::Tracer&) const {}
+void lambda_closure_5::trace_fields(snakehead::Tracer&) const {}
 
-double lambda_closure_99_44::operator()(double x)
+double lambda_closure_6::operator()(double x)
 {
     static constexpr snakehead::Function fn_{"<lambda>", "sort_listsort.py", 99};
     SNK_FRAME(double);
@@ -218,9 +218,9 @@ double lambda_closure_99_44::operator()(double x)
     return -x;
 }
 
-void lambda_closure_99_44::trace_fields(snakehead::Tracer&) const {}
+void lambda_closure_6::trace_fields(snakehead::Tracer&) const {}
 
-double lambda_closure_99_71::operator()(double x)
+double lambda_closure_7::operator()(double x)
 {
     static constexpr snakehead::Function fn_{"<lambda>", "sort_listsort.py", 99};
     SNK_FRAME(double);
@@ -228,7 +228,7 @@ double lambda_closure_99_71::operator()(double x)
     return -x;
 }
 
-void lambda_closure_99_71::trace_fields(snakehead::Tracer&) const {}
+void lambda_closure_7::trace_fields(snakehead::Tracer&) const {}
 
 // L63: def small_cases() -> None:
 void small_cases()
@@ -268,13 +268,13 @@ void small_cases()
     snakehead::list<double> keys{2.0, nan, 1.0, nan, 0.0, 1.0};
     // L85: print(sorted(names, key=lambda s: keys[names.index(s)]))
     snakehead::list<snakehead::str> tmp_1 = snakehead::sorted_by(names,
-                                                                 lambda_closure_85_28{keys, names},
+                                                                 lambda_closure_0{keys, names},
                                                                  false);
     SNK_CHECK(85);
     snakehead::print(tmp_1);
     // L86: print(sorted(names, key=lambda s: keys[names.index(s)], reverse=True))
     snakehead::list<snakehead::str> tmp_2 = snakehead::sorted_by(names,
-                                                                 lambda_closure_86_28{keys, names},
+                                                                 lambda_closure_1{keys, names},
                                                                  true);
     SNK_CHECK(86);
     snakehead::print(tmp_2);
@@ -283,17 +283,15 @@ void small_cases()
         __snk_comp_87_10.append(__snk_v_i_87_10);
     }
     snakehead::list<snakehead::Int> idx = __snk_comp_87_10;
-    idx.sort_by(lambda_closure_88_17{keys}, false);
+    idx.sort_by(lambda_closure_2{keys}, false);
     SNK_CHECK(88);
     snakehead::print(idx);
     snakehead::list<snakehead::str> words{"pear", "fig", "apple", "kiwi", "plum", "date", "lime",
                                           "banana"};
     // L92: print(sorted(words, key=len, reverse=True), sorted(words, key=len))
-    snakehead::list<snakehead::str> tmp_3 = snakehead::sorted_by(words, lambda_closure_92_28{},
-                                                                 true);
+    snakehead::list<snakehead::str> tmp_3 = snakehead::sorted_by(words, lambda_closure_3{}, true);
     SNK_CHECK(92);
-    snakehead::list<snakehead::str> tmp_4 = snakehead::sorted_by(words, lambda_closure_92_66{},
-                                                                 false);
+    snakehead::list<snakehead::str> tmp_4 = snakehead::sorted_by(words, lambda_closure_4{}, false);
     SNK_CHECK(92);
     snakehead::print(tmp_3, tmp_4);
     snakehead::list<std::pair<snakehead::Int, snakehead::str>> pairs{std::pair<snakehead::Int,
@@ -310,7 +308,7 @@ void small_cases()
                                                                      snakehead::str>{1, "u"}};
     // L94: print(sorted(pairs, key=lambda p: p[0], reverse=True))
     snakehead::list<std::pair<snakehead::Int, snakehead::str>> tmp_5 = snakehead::sorted_by(pairs,
-                                                                                            lambda_closure_94_28{},
+                                                                                            lambda_closure_5{},
                                                                                             true);
     SNK_CHECK(94);
     snakehead::print(tmp_5);
@@ -329,9 +327,9 @@ void small_cases()
         SNK_CHECK(99);
         double tmp_7 = snakehead::list_max(xs);
         SNK_CHECK(99);
-        double tmp_8 = snakehead::list_min_by(xs, lambda_closure_99_44{});
+        double tmp_8 = snakehead::list_min_by(xs, lambda_closure_6{});
         SNK_CHECK(99);
-        double tmp_9 = snakehead::list_max_by(xs, lambda_closure_99_71{});
+        double tmp_9 = snakehead::list_max_by(xs, lambda_closure_7{});
         SNK_CHECK(99);
         snakehead::print(tmp_6, tmp_7, tmp_8, tmp_9);
     }
@@ -341,7 +339,7 @@ void small_cases()
                      snakehead::max_of<double>(snakehead::max_of<double>(1.0, nan), 2.0));
 }
 
-double lambda_closure_113_25::operator()(snakehead::Int i)
+double lambda_closure_8::operator()(snakehead::Int i)
 {
     static constexpr snakehead::Function fn_{"<lambda>", "sort_listsort.py", 113};
     SNK_FRAME(double);
@@ -349,12 +347,12 @@ double lambda_closure_113_25::operator()(snakehead::Int i)
     return xs->value[i];
 }
 
-void lambda_closure_113_25::trace_fields(snakehead::Tracer& t) const
+void lambda_closure_8::trace_fields(snakehead::Tracer& t) const
 {
     snakehead::trace(t, this->xs);
 }
 
-double lambda_closure_116_25::operator()(snakehead::Int i)
+double lambda_closure_9::operator()(snakehead::Int i)
 {
     static constexpr snakehead::Function fn_{"<lambda>", "sort_listsort.py", 116};
     SNK_FRAME(double);
@@ -362,7 +360,7 @@ double lambda_closure_116_25::operator()(snakehead::Int i)
     return xs->value[i];
 }
 
-void lambda_closure_116_25::trace_fields(snakehead::Tracer& t) const
+void lambda_closure_9::trace_fields(snakehead::Tracer& t) const
 {
     snakehead::trace(t, this->xs);
 }
@@ -410,7 +408,7 @@ void big_cases()
                 }
             }
             snakehead::list<snakehead::Int> idx = __snk_comp_112_18;
-            idx.sort_by(lambda_closure_113_25{xs}, false);
+            idx.sort_by(lambda_closure_8{xs}, false);
             SNK_CHECK(113);
             // L114: row.append(index_signature(idx))
             snakehead::Int index_signature_1 = ::snk::sort_listsort::index_signature(idx);
@@ -427,7 +425,7 @@ void big_cases()
                 }
             }
             idx = __snk_comp_115_18;
-            idx.sort_by(lambda_closure_116_25{xs}, true);
+            idx.sort_by(lambda_closure_9{xs}, true);
             SNK_CHECK(116);
             // L117: row.append(index_signature(idx))
             snakehead::Int index_signature_2 = ::snk::sort_listsort::index_signature(idx);

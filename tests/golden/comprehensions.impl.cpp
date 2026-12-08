@@ -252,7 +252,7 @@ snakehead::Int check(snakehead::Int x)
     return x;
 }
 
-snakehead::list<snakehead::Int> lambda_closure_79_36::operator()(snakehead::Int n)
+snakehead::list<snakehead::Int> lambda_closure_0::operator()(snakehead::Int n)
 {
     static constexpr snakehead::Function fn_{"<lambda>", "comprehensions.py", 79};
     SNK_FRAME(snakehead::list<snakehead::Int>);
@@ -268,7 +268,7 @@ snakehead::list<snakehead::Int> lambda_closure_79_36::operator()(snakehead::Int 
     return __snk_comp_79_46;
 }
 
-void lambda_closure_79_36::trace_fields(snakehead::Tracer& t) const
+void lambda_closure_0::trace_fields(snakehead::Tracer& t) const
 {
     snakehead::trace(t, this->ws);
 }
@@ -612,7 +612,7 @@ void main()
             snakehead::print("bad2");
         })));
     SNK_PASS
-    snakehead::fn<snakehead::list<snakehead::Int>(snakehead::Int)> f = lambda_closure_79_36{ws};
+    snakehead::fn<snakehead::list<snakehead::Int>(snakehead::Int)> f = lambda_closure_0{ws};
     // L80: print(f(2), [g for g in gen(ws)])
     snakehead::list<snakehead::Int> result_1 = f(snakehead::Int(2));
     SNK_CHECK(80);

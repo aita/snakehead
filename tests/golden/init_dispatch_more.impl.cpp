@@ -19,7 +19,7 @@ import snakehead;
 
 namespace snk::init_dispatch_more {
 
-void lambda_closure_13_34::trace_fields(snakehead::Tracer& t) const
+void lambda_closure_0::trace_fields(snakehead::Tracer& t) const
 {
     snakehead::trace(t, this->self_);
 }
@@ -32,7 +32,7 @@ void Lam::init_(snakehead::Int n)
     SNK_ENTER();
     this->n = n;
     out_ = 0;
-    snakehead::fn<snakehead::Int(snakehead::Int)> f = lambda_closure_13_34{this};
+    snakehead::fn<snakehead::Int(snakehead::Int)> f = lambda_closure_0{this};
     // L14: self.out = f(n)
     snakehead::Int result_1 = f(n);
     SNK_CHECK(14);
@@ -280,7 +280,7 @@ const snakehead::Descriptor Tip::descriptor{"Tip", &Mid::descriptor, &Tip::gc_ty
                                             snakehead::ancestors<Root, Mid>};
 
 // L13: lambda k:
-snakehead::Int lambda_closure_13_34::operator()(snakehead::Int k)
+snakehead::Int lambda_closure_0::operator()(snakehead::Int k)
 {
     static constexpr snakehead::Function fn_{"<lambda>", "init_dispatch_more.py", 13};
     SNK_FRAME(snakehead::Int);

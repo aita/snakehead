@@ -89,7 +89,7 @@ const snakehead::Descriptor squares::descriptor{"squares", nullptr, &squares::gc
                                                 snakehead::Kind::Class, 0,
                                                 snakehead::object_offset_of<squares>};
 
-snakehead::Int lambda_closure_30_44::operator()(snakehead::Int a, snakehead::Int b)
+snakehead::Int lambda_closure_0::operator()(snakehead::Int a, snakehead::Int b)
 {
     static constexpr snakehead::Function fn_{"<lambda>", "std_itertools.py", 30};
     SNK_FRAME(snakehead::Int);
@@ -97,9 +97,9 @@ snakehead::Int lambda_closure_30_44::operator()(snakehead::Int a, snakehead::Int
     return a * b;
 }
 
-void lambda_closure_30_44::trace_fields(snakehead::Tracer&) const {}
+void lambda_closure_0::trace_fields(snakehead::Tracer&) const {}
 
-bool lambda_closure_33_42::operator()(snakehead::Int x)
+bool lambda_closure_1::operator()(snakehead::Int x)
 {
     static constexpr snakehead::Function fn_{"<lambda>", "std_itertools.py", 33};
     SNK_FRAME(bool);
@@ -107,9 +107,9 @@ bool lambda_closure_33_42::operator()(snakehead::Int x)
     return x < 5;
 }
 
-void lambda_closure_33_42::trace_fields(snakehead::Tracer&) const {}
+void lambda_closure_1::trace_fields(snakehead::Tracer&) const {}
 
-bool lambda_closure_34_42::operator()(snakehead::Int x)
+bool lambda_closure_2::operator()(snakehead::Int x)
 {
     static constexpr snakehead::Function fn_{"<lambda>", "std_itertools.py", 34};
     SNK_FRAME(bool);
@@ -117,9 +117,9 @@ bool lambda_closure_34_42::operator()(snakehead::Int x)
     return x < 5;
 }
 
-void lambda_closure_34_42::trace_fields(snakehead::Tracer&) const {}
+void lambda_closure_2::trace_fields(snakehead::Tracer&) const {}
 
-bool lambda_closure_35_44::operator()(snakehead::Int x)
+bool lambda_closure_3::operator()(snakehead::Int x)
 {
     static constexpr snakehead::Function fn_{"<lambda>", "std_itertools.py", 35};
     SNK_FRAME(bool);
@@ -127,9 +127,9 @@ bool lambda_closure_35_44::operator()(snakehead::Int x)
     return x % 2 == 0;
 }
 
-void lambda_closure_35_44::trace_fields(snakehead::Tracer&) const {}
+void lambda_closure_3::trace_fields(snakehead::Tracer&) const {}
 
-snakehead::Int lambda_closure_48_88::operator()(snakehead::Int x)
+snakehead::Int lambda_closure_4::operator()(snakehead::Int x)
 {
     static constexpr snakehead::Function fn_{"<lambda>", "std_itertools.py", 48};
     SNK_FRAME(snakehead::Int);
@@ -137,9 +137,9 @@ snakehead::Int lambda_closure_48_88::operator()(snakehead::Int x)
     return x % 2;
 }
 
-void lambda_closure_48_88::trace_fields(snakehead::Tracer&) const {}
+void lambda_closure_4::trace_fields(snakehead::Tracer&) const {}
 
-double lambda_closure_66_87::operator()(double x)
+double lambda_closure_5::operator()(double x)
 {
     static constexpr snakehead::Function fn_{"<lambda>", "std_itertools.py", 66};
     SNK_FRAME(double);
@@ -147,7 +147,7 @@ double lambda_closure_66_87::operator()(double x)
     return x * nan;
 }
 
-void lambda_closure_66_87::trace_fields(snakehead::Tracer& t) const
+void lambda_closure_5::trace_fields(snakehead::Tracer& t) const
 {
     snakehead::trace(t, this->nan);
 }
@@ -353,7 +353,7 @@ void main()
     snakehead::Iterator<snakehead::Int>* iterable_1 = snakehead::iter_list(snakehead::list<snakehead::Int>{1,
                                                                                                            2,
                                                                                                            3});
-    snakehead::fn<snakehead::Int(snakehead::Int, snakehead::Int)> func = lambda_closure_30_44{};
+    snakehead::fn<snakehead::Int(snakehead::Int, snakehead::Int)> func = lambda_closure_0{};
     ::snk::itertools::accumulate<snakehead::Int>* accumulate_5 = snakehead::make<::snk::itertools::accumulate<snakehead::Int>>(iterable_1,
                                                                                                                                func,
                                                                                                                                std::variant<snakehead::Int,
@@ -432,7 +432,7 @@ void main()
     snakehead::list<snakehead::Int> __snk_comp_33_10;
     snakehead::Int __snk_v_x_33_10;
     // L33: [x for x in itertools.takewhile(lambda x: x < 5, [1, 4, 6, 3])])
-    snakehead::fn<bool(snakehead::Int)> predicate = lambda_closure_33_42{};
+    snakehead::fn<bool(snakehead::Int)> predicate = lambda_closure_1{};
     ::snk::itertools::takewhile<snakehead::Int>* takewhile_1 = snakehead::make<::snk::itertools::takewhile<snakehead::Int>>(predicate,
                                                                                                                             snakehead::iter_list(snakehead::list<snakehead::Int>{1, 4, 6, 3}));
     snakehead::try_(
@@ -453,7 +453,7 @@ void main()
     snakehead::list<snakehead::Int> __snk_comp_34_10;
     snakehead::Int __snk_v_x_34_10;
     // L34: [x for x in itertools.dropwhile(lambda x: x < 5, [1, 4, 6, 3])])
-    snakehead::fn<bool(snakehead::Int)> predicate_1 = lambda_closure_34_42{};
+    snakehead::fn<bool(snakehead::Int)> predicate_1 = lambda_closure_2{};
     ::snk::itertools::dropwhile<snakehead::Int>* dropwhile_1 = snakehead::make<::snk::itertools::dropwhile<snakehead::Int>>(predicate_1,
                                                                                                                             snakehead::iter_list(snakehead::list<snakehead::Int>{1, 4, 6, 3}));
     snakehead::try_(
@@ -474,7 +474,7 @@ void main()
     snakehead::list<snakehead::Int> __snk_comp_35_10;
     snakehead::Int __snk_v_x_35_10;
     // L35: [x for x in itertools.filterfalse(lambda x: x % 2 == 0, range_list(10))])
-    snakehead::fn<bool(snakehead::Int)> predicate_2 = lambda_closure_35_44{};
+    snakehead::fn<bool(snakehead::Int)> predicate_2 = lambda_closure_3{};
     snakehead::list<snakehead::Int> range_list_1 = ::snk::std_itertools::range_list(10);
     SNK_CHECK(35);
     snakehead::Iterator<snakehead::Int>* iterable_2 = snakehead::iter_list(range_list_1);
@@ -746,7 +746,7 @@ void main()
                                                                                                            5,
                                                                                                            7,
                                                                                                            9});
-    snakehead::fn<snakehead::Int(snakehead::Int)> key = lambda_closure_48_88{};
+    snakehead::fn<snakehead::Int(snakehead::Int)> key = lambda_closure_4{};
     snakehead::Iterator<std::pair<snakehead::Int, snakehead::Iterator<snakehead::Int>*>>* generator_16 = ::snk::itertools::groupby<snakehead::Int>(iterable_3,
                                                                                                                                                    key);
     snakehead::try_(
@@ -1048,7 +1048,7 @@ void main()
     snakehead::Iterator<double>* iterable_4 = snakehead::iter_list(snakehead::list<double>{0.5, 1.5,
                                                                                            2.5,
                                                                                            3.5});
-    snakehead::fn<double(double)> key_1 = lambda_closure_66_87{nan};
+    snakehead::fn<double(double)> key_1 = lambda_closure_5{nan};
     snakehead::Iterator<std::pair<double, snakehead::Iterator<double>*>>* generator_33 = ::snk::itertools::groupby<double>(iterable_4,
                                                                                                                            key_1);
     snakehead::try_(

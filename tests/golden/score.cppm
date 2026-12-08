@@ -62,7 +62,7 @@ void add(snakehead::Int n);
 void rename(snakehead::str s);
 
 // L29: def bump() -> None:
-struct bump_closure_29_4 {
+struct bump_closure_0 {
     void operator()();
 
     void trace_fields(snakehead::Tracer&) const;

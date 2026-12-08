@@ -24,9 +24,16 @@ let bin_prec = function
 (* A Lined operand's mark in the text of a line: the line breaks there (line). *)
 let mark_start = '\001' and mark_end = '\002'
 
+(* Whether the Python source lines the generated code carries for error messages print as
+   themselves (a build) or as 0 (the function digests of --timings, which must not change when
+   a line moves above a function: B6). Lowering's error lines and the tests' traceback
+   lines are the same kind of constant. *)
+let src_lines = ref true
+
 let rec prec = function
   | Lined (_, e) -> prec e
   | Id s -> if String.length s > 0 && s.[0] = '-' then 14 else 16
+  | Line _ -> 16
   | Call _ | Dot _ | Arrow _ | Index _ | Braced _ | Post _ -> 15
   | Un _ -> 14
   | Bin (op, _, _) -> bin_prec op
@@ -48,6 +55,7 @@ let rec clarify op (x : expr) =
 let rec expr e =
   match e with
   | Id s -> s
+  | Line l -> string_of_int (if !src_lines then l else 0)
   | Call (f, args) -> postfix f ^ "(" ^ String.concat ", " (List.map expr args) ^ ")"
   | Dot (b, m) -> postfix b ^ "." ^ m
   | Arrow (b, m) -> postfix b ^ "->" ^ m
@@ -206,11 +214,12 @@ let frame_of id = Hashtbl.find_opt frames id
    lower_generator), which is part of the generator's frame as a guard's lambda is part of its
    function's. *)
 let fn_constant (body : stmt list) =
+  let line_of = function Id s -> int_of_string_opt s | Line l -> Some l | _ -> None in
   List.find_map (fun (x : stmt) ->
       match x.st with
-      | Decl (t, "fn_", Brace [ Id name; _; Id def ]) when String.length name >= 2 ->
+      | Decl (t, "fn_", Brace [ Id name; _; def ]) when String.length name >= 2 ->
         Option.map (fun d -> (String.sub name 1 (String.length name - 2), d, String.starts_with ~prefix:"[[maybe_unused]]" t))
-          (int_of_string_opt def)
+          (line_of def)
       | _ -> None) body
 
 let plain_line o indent text =
@@ -285,14 +294,23 @@ let macro_arg text =
 
 (* The frame and line a with_ gives its runtime for an entry (snk_fn_: this frame's, null in a
    library frame); none at line 0. *)
-let with_at l = if l > 0 then Printf.sprintf "snk_fn_, %d, " l else ""
+let with_at l =
+  let l = if !src_lines then l else 0 in
+  if l > 0 then Printf.sprintf "snk_fn_, %d, " l else ""
 
 let rec stmt o ind (x : stmt) =
   (match x.st with Comment _ | Blank -> () | _ -> record o x.src);
   match x.st with
   | Comment ls -> List.iter (fun l -> line o ind (comment_line l)) ls
   | Blank -> line o 0 ""
-  | Decl (t, n, i) -> line o ind (t ^ " " ^ n ^ init_text i ^ ";")
+  | Decl (t, n, i) ->
+    (* a function's fn_ is {name, file, line}: its line is a source position like a Line's *)
+    let i = if not !src_lines && n = "fn_" then
+        match i with
+        | Brace (a :: b :: _ :: rest) -> Brace (a :: b :: Id "0" :: rest)
+        | _ -> i
+      else i in
+    line o ind (t ^ " " ^ n ^ init_text i ^ ";")
   | ExprS e -> line o ind (expr e ^ ";")
   | Return None -> line o ind "return;"
   | Return (Some e) -> line o ind ("return " ^ expr e ^ ";")
@@ -301,11 +319,11 @@ let rec stmt o ind (x : stmt) =
   | Check (c, body) ->
     line o ind ("if (" ^ expr c ^ ")");
     stmt o (ind + 1) body
-  | Test (TCheck l) -> line o ind (Printf.sprintf "SNK_CHECK(%d);" l)
-  | Test (TRequire (ok, l)) -> line o ind (Printf.sprintf "SNK_REQUIRE(%s, %d);" (macro_arg (expr ok)) l)
+  | Test (TCheck l) -> line o ind (Printf.sprintf "SNK_CHECK(%d);" (if !src_lines then l else 0))
+  | Test (TRequire (ok, l)) -> line o ind (Printf.sprintf "SNK_REQUIRE(%s, %d);" (macro_arg (expr ok)) (if !src_lines then l else 0))
   | Test TPass -> line o ind "SNK_PASS"
-  | Test (TSafepoint l) -> line o ind (Printf.sprintf "SNK_SAFEPOINT(%d);" l)
-  | Test (TRaise (x, l)) -> line o ind (Printf.sprintf "SNK_RAISE(%s, %d);" (macro_arg (expr x)) l)
+  | Test (TSafepoint l) -> line o ind (Printf.sprintf "SNK_SAFEPOINT(%d);" (if !src_lines then l else 0))
+  | Test (TRaise (x, l)) -> line o ind (Printf.sprintf "SNK_RAISE(%s, %d);" (macro_arg (expr x)) (if !src_lines then l else 0))
   | If (c, b, e) ->
     line o ind ("if (" ^ expr c ^ ") {");
     block o (ind + 1) b;
@@ -490,6 +508,38 @@ let file ?(implementation = false) (f : file) =
   List.iter (fun d -> line o 0 ""; decl o 0 d) f.decls;
   (Buffer.contents o.buf, List.rev o.records)
 
+(* The locals the compiler made for the function (`__snk_comp_39_15`, `__snk_v_x_39_15`), by
+   their first appearance in its text, so that the name no longer holds the Python line. The
+   order is the code's, not the file's: moving a line above the function leaves it alone. The
+   scanner skips string literals (a program string may contain such a name), so a changed
+   literal still changes the digest. *)
+let canonical_hidden text =
+  let buf = Buffer.create (String.length text) in
+  let tbl = Hashtbl.create 8 and next = ref 0 in
+  let n = String.length text in
+  let ident_char c = (c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z') || (c >= '0' && c <= '9') || c = '_' in
+  let canon s =
+    match Hashtbl.find_opt tbl s with
+    | Some c -> c
+    | None -> let c = Printf.sprintf "__snk_%d" !next in incr next; Hashtbl.add tbl s c; c in
+  let i = ref 0 and in_str = ref false and esc = ref false in
+  while !i < n do
+    let c = text.[!i] in
+    if !in_str then begin
+      Buffer.add_char buf c;
+      (if !esc then esc := false else if c = '\\' then esc := true else if c = '"' then in_str := false);
+      incr i
+    end else if c = '"' then (Buffer.add_char buf c; in_str := true; incr i)
+    else if c = '_' && !i + 6 <= n && String.sub text !i 6 = "__snk_"
+            && (!i = 0 || not (ident_char text.[!i - 1])) then begin
+      let j = ref (!i + 1) in
+      while !j < n && ident_char text.[!j] do incr j done;
+      Buffer.add_string buf (canon (String.sub text !i (!j - !i)));
+      i := !j
+    end else (Buffer.add_char buf c; incr i)
+  done;
+  Buffer.contents buf
+
 (* Each function of [f] (namespace-scope functions and member functions, by their qualified C++
    name, in the file's order) with a digest of its C++ text, its comment lines dropped (the
    `// file.py:N` lines among them, so re-wrapping a Python statement changes no digest of a
@@ -497,24 +547,36 @@ let file ?(implementation = false) (f : file) =
    snakehead build --timings writes them (the per-function grain that
    B6's cache keeps).
 
-   Not independent of where the function is: lowering puts Python lines and columns into code
-   (every function's fn_ holds its def line and each test its line, for the traceback; closure
-   and lambda structs such as lambda_closure_76_15, comprehension temporaries
-   such as __snk_comp_72_13, the line constants passed to the assert, enum lookup and overflow
-   helpers), so a line moved above a function changes the digest of a function using them. B6
-   starts by naming those by their position inside the function. A class template's members
-   get two spellings of the class: the bare name in the class (Tagged::trace_fields), the
-   template's arguments outside it (Tagged<T>::init_, a namespace-scope definition). *)
+   Independent of where the function is (B6): the Python source lines the code carries are
+   printed as 0 (Emit.src_lines: every function's fn_, each test's traceback line, and a Line
+   the assert, enum-lookup and overflow helpers take); the locals the compiler made are named
+   by their first appearance in the function (canonical_hidden), not by their line; and a
+   closure's struct is named by an ordinal within the module (Cnames.closure_struct). A class
+   template's member gets one spelling, the class without its type arguments, whether it is
+   defined in the class (Tagged::trace_fields) or outside it (Tagged<T>::init_). *)
 let function_digests (f : file) : (string * string) list =
   let digest (fn : func) =
     let o = { buf = Buffer.create 256; line = 1; records = [] } in
-    func o 0 ~inline:false { fn with comment = [] };
+    let saved = !src_lines in
+    src_lines := false;
+    Fun.protect ~finally:(fun () -> src_lines := saved) (fun () ->
+        func o 0 ~inline:false { fn with comment = [] });
     let lines = String.split_on_char '\n' (Buffer.contents o.buf) in
     let code l = not (String.starts_with ~prefix:"//" (String.trim l)) in
-    Digest.to_hex (Digest.string (String.concat "\n" (List.filter code lines))) in
+    Digest.to_hex (Digest.string (canonical_hidden (String.concat "\n" (List.filter code lines)))) in
   let first_word s = match String.split_on_char ' ' s with w :: _ -> w | [] -> s in
+  (* a class template's member defined outside its class names the class `Tagged<T>`; the
+     member defined inside it names it `Tagged`. The digest's key uses the bare name, so that
+     the two spellings are one function (B6). *)
+  let bare_template s =
+    match (String.index_opt s '<', String.index_opt s ':') with
+    | Some lt, Some co when lt < co -> (
+      match String.index_from_opt s lt '>' with
+      | Some gt -> String.sub s 0 lt ^ String.sub s (gt + 1) (String.length s - gt - 1)
+      | None -> s)
+    | _ -> s in
   let rec go scope acc = function
-    | DFunc fn -> (scope ^ fn.name, digest fn) :: acc
+    | DFunc fn -> (scope ^ bare_template fn.name, digest fn) :: acc
     | DStruct (_, name, _, members, _) ->
       let name = if String.starts_with ~prefix:"template <" name then String.trim (String.sub name (String.index name '>' + 1) (String.length name - String.index name '>' - 1)) else name in
       let cls = scope ^ first_word name ^ "::" in

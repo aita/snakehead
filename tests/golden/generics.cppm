@@ -160,49 +160,49 @@ template <class T> snakehead::list<T> reversed_copy(snakehead::list<T> xs)
 }
 
 // L73: lambda x:
-struct lambda_closure_73_25 {
+struct lambda_closure_0 {
     snakehead::Int operator()(snakehead::Int x);
 
     void trace_fields(snakehead::Tracer&) const;
 };
 
 // L73: lambda x:
-struct lambda_closure_73_59 {
+struct lambda_closure_1 {
     snakehead::str operator()(snakehead::Int x);
 
     void trace_fields(snakehead::Tracer&) const;
 };
 
 // L74: lambda s:
-struct lambda_closure_74_34 {
+struct lambda_closure_2 {
     snakehead::Int operator()(snakehead::str s);
 
     void trace_fields(snakehead::Tracer&) const;
 };
 
 // L76: lambda u:
-struct lambda_closure_76_24 {
+struct lambda_closure_3 {
     bool operator()(Unit* u);
 
     void trace_fields(snakehead::Tracer&) const;
 };
 
 // L77: lambda u:
-struct lambda_closure_77_38 {
+struct lambda_closure_4 {
     snakehead::str operator()(Unit* u);
 
     void trace_fields(snakehead::Tracer&) const;
 };
 
 // L85: lambda u:
-struct lambda_closure_85_32 {
+struct lambda_closure_5 {
     snakehead::Int operator()(Unit* u);
 
     void trace_fields(snakehead::Tracer&) const;
 };
 
 // L87: lambda x:
-struct lambda_closure_87_42 {
+struct lambda_closure_6 {
     bool operator()(snakehead::Int x);
 
     void trace_fields(snakehead::Tracer&) const;

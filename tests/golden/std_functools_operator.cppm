@@ -23,7 +23,7 @@ import string;
 export namespace snk::std_functools_operator {
 
 // L12: lambda a, b:
-struct lambda_closure_12_72 {
+struct lambda_closure_0 {
     snakehead::Int operator()(snakehead::Int a, snakehead::Int b);
 
     void trace_fields(snakehead::Tracer&) const;

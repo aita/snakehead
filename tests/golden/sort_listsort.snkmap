@@ -179,59 +179,59 @@ f 224 229 99 <lambda>
 288 89 print(idx)
 289 91 words = ["pear", "fig", "apple", "kiwi", "plum", "date", "lime", "banana"]
 292 92 print(sorted(words, key=len, reverse=True), sorted(words, key=len))
-299 93 pairs = [(1, "x"), (0, "y"), (1, "z"), (0, "w"), (2, "v"), (1, "u")]
-312 94 print(sorted(pairs, key=lambda p: p[0], reverse=True))
-317 95 print(sorted([True, False, True, False], reverse=True), sorted([3, 1, 2, 1, 3], reverse=True))
-319 97 scans: list[list[float]] = [[nan, 1.0, 2.0], [1.0, nan, 2.0], [2.0, 1.0, nan], [nan, nan], [1.0, 2.0, 1.0]]
-324 98 for xs in scans:
-328 99 print(min(xs), max(xs), min(xs, key=lambda x: -x), max(xs, key=lambda x: -x))
-338 100 print(min(nan, 1.0), min(1.0, nan), max(nan, 1.0), max(1.0, nan), min(2.0, nan, 1.0), max(1.0, nan, 2.0))
-f 235 342 63 small_cases
-344 113 idx.sort(key=lambda i: xs[i])
-f 345 350 113 <lambda>
-357 116 idx.sort(key=lambda i: xs[i], reverse=True)
-f 358 363 116 <lambda>
-371 103 def big_cases() -> None:
-377 104 sizes = [0, 1, 2, 3, 5, 10, 31, 32, 33, 63, 64, 65, 100, 127, 128, 129, 255, 256, 257, 500,
-379 106 for kind in ["random", "dups", "sorted", "reversed", "sawtooth", "nan", "nan_dups"]:
-383 107 row: list[int] = []
-384 108 for n in sizes:
-387 109 xs = make(kind, n, 7 * n + len(kind))
-393 110 row.append(signature(sorted(xs)))
-398 111 row.append(signature(sorted(xs, reverse=True)))
-402 112 idx = [i for i in range(n)]
-413 113 idx.sort(key=lambda i: xs[i])
-416 114 row.append(index_signature(idx))
-419 115 idx = [i for i in range(n)]
-430 116 idx.sort(key=lambda i: xs[i], reverse=True)
-433 117 row.append(index_signature(idx))
-436 118 ys = list(xs)
-437 119 ys.sort()
-439 120 row.append(signature(ys))
-443 121 print(kind, row)
-f 372 445 103 big_cases
-448 124 def heapq_cases() -> None:
-454 125 nan = float("nan")
-456 126 xs = [3.0, nan, 1.0, 2.0, nan, 0.5]
-458 127 print(heapq.nsmallest(1, xs), heapq.nlargest(1, xs), heapq.nsmallest(6, xs), heapq.nlargest(9, xs))
-472 128 print(heapq.nsmallest(1, [nan, 1.0]), heapq.nlargest(1, [nan, 1.0]), heapq.nsmallest(0, xs))
-483 131 ys = [3.0, float("nan"), 1.0, 2.0]
-487 132 print(heapq.nsmallest(2, ys), heapq.nlargest(2, ys), heapq.nsmallest(3, [2, 1, 2, 1]))
-497 133 g = Lcg(11)
-499 134 total = 0
-500 135 for _ in range(2000):
-506 136 size = 2 + g.next() % 90
-509 137 zs: list[float] = []
-510 138 for _ in range(size):
-516 139 zs.append(float("nan") if g.next() % 10 == 0 else float(g.next() % 7))
-532 140 n = 2 + g.next() % size
-536 141 small = signature(heapq.nsmallest(n, zs))
-542 142 large = signature(heapq.nlargest(n, zs))
-547 143 total = (total * 31 + small * 7 + large) % 1000000007
-550 144 print("heap paths", total)
-f 449 551 124 heapq_cases
-554 147 def main() -> None:
-559 148 small_cases()
-561 149 heapq_cases()
-563 150 big_cases()
-f 555 565 147 main
+297 93 pairs = [(1, "x"), (0, "y"), (1, "z"), (0, "w"), (2, "v"), (1, "u")]
+310 94 print(sorted(pairs, key=lambda p: p[0], reverse=True))
+315 95 print(sorted([True, False, True, False], reverse=True), sorted([3, 1, 2, 1, 3], reverse=True))
+317 97 scans: list[list[float]] = [[nan, 1.0, 2.0], [1.0, nan, 2.0], [2.0, 1.0, nan], [nan, nan], [1.0, 2.0, 1.0]]
+322 98 for xs in scans:
+326 99 print(min(xs), max(xs), min(xs, key=lambda x: -x), max(xs, key=lambda x: -x))
+336 100 print(min(nan, 1.0), min(1.0, nan), max(nan, 1.0), max(1.0, nan), min(2.0, nan, 1.0), max(1.0, nan, 2.0))
+f 235 340 63 small_cases
+342 113 idx.sort(key=lambda i: xs[i])
+f 343 348 113 <lambda>
+355 116 idx.sort(key=lambda i: xs[i], reverse=True)
+f 356 361 116 <lambda>
+369 103 def big_cases() -> None:
+375 104 sizes = [0, 1, 2, 3, 5, 10, 31, 32, 33, 63, 64, 65, 100, 127, 128, 129, 255, 256, 257, 500,
+377 106 for kind in ["random", "dups", "sorted", "reversed", "sawtooth", "nan", "nan_dups"]:
+381 107 row: list[int] = []
+382 108 for n in sizes:
+385 109 xs = make(kind, n, 7 * n + len(kind))
+391 110 row.append(signature(sorted(xs)))
+396 111 row.append(signature(sorted(xs, reverse=True)))
+400 112 idx = [i for i in range(n)]
+411 113 idx.sort(key=lambda i: xs[i])
+414 114 row.append(index_signature(idx))
+417 115 idx = [i for i in range(n)]
+428 116 idx.sort(key=lambda i: xs[i], reverse=True)
+431 117 row.append(index_signature(idx))
+434 118 ys = list(xs)
+435 119 ys.sort()
+437 120 row.append(signature(ys))
+441 121 print(kind, row)
+f 370 443 103 big_cases
+446 124 def heapq_cases() -> None:
+452 125 nan = float("nan")
+454 126 xs = [3.0, nan, 1.0, 2.0, nan, 0.5]
+456 127 print(heapq.nsmallest(1, xs), heapq.nlargest(1, xs), heapq.nsmallest(6, xs), heapq.nlargest(9, xs))
+470 128 print(heapq.nsmallest(1, [nan, 1.0]), heapq.nlargest(1, [nan, 1.0]), heapq.nsmallest(0, xs))
+481 131 ys = [3.0, float("nan"), 1.0, 2.0]
+485 132 print(heapq.nsmallest(2, ys), heapq.nlargest(2, ys), heapq.nsmallest(3, [2, 1, 2, 1]))
+495 133 g = Lcg(11)
+497 134 total = 0
+498 135 for _ in range(2000):
+504 136 size = 2 + g.next() % 90
+507 137 zs: list[float] = []
+508 138 for _ in range(size):
+514 139 zs.append(float("nan") if g.next() % 10 == 0 else float(g.next() % 7))
+530 140 n = 2 + g.next() % size
+534 141 small = signature(heapq.nsmallest(n, zs))
+540 142 large = signature(heapq.nlargest(n, zs))
+545 143 total = (total * 31 + small * 7 + large) % 1000000007
+548 144 print("heap paths", total)
+f 447 549 124 heapq_cases
+552 147 def main() -> None:
+557 148 small_cases()
+559 149 heapq_cases()
+561 150 big_cases()
+f 553 563 147 main

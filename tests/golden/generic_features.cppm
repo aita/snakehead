@@ -208,14 +208,14 @@ template <class T, class U> U apply(snakehead::fn<U(T)> f, T x)
 
 // L79: def count(y: T) -> int:
 template <class T>
-struct count_closure_79_4 {
+struct count_closure_0 {
     snakehead::list<T> xs;
     snakehead::Int operator()(T y);
 
     void trace_fields(snakehead::Tracer& t) const;
 };
 
-template <class T> snakehead::Int count_closure_79_4<T>::operator()(T y)
+template <class T> snakehead::Int count_closure_0<T>::operator()(T y)
 {
     static constexpr snakehead::Function fn_{"count", "generic_features.py", 79};
     SNK_FRAME(snakehead::Int);
@@ -226,7 +226,7 @@ template <class T> snakehead::Int count_closure_79_4<T>::operator()(T y)
     return snakehead::len(pad_1);
 }
 
-template <class T> void count_closure_79_4<T>::trace_fields(snakehead::Tracer& t) const
+template <class T> void count_closure_0<T>::trace_fields(snakehead::Tracer& t) const
 {
     snakehead::trace(t, this->xs);
 }
@@ -237,20 +237,20 @@ template <class T> snakehead::fn<snakehead::Int(T)> counter_of(snakehead::list<T
     static constexpr snakehead::Function fn_{"counter_of", "generic_features.py", 78};
     SNK_FRAME(snakehead::fn<snakehead::Int(T)>);
     SNK_ENTER();
-    snakehead::fn<snakehead::Int(T)> count = count_closure_79_4<T>{xs};
+    snakehead::fn<snakehead::Int(T)> count = count_closure_0<T>{xs};
     return count;
 }
 
 // L87: lambda v:
 template <class T>
-struct lambda_closure_87_33 {
+struct lambda_closure_1 {
     snakehead::fn<T(T)> f;
     T operator()(T v);
 
     void trace_fields(snakehead::Tracer& t) const;
 };
 
-template <class T> T lambda_closure_87_33<T>::operator()(T v)
+template <class T> T lambda_closure_1<T>::operator()(T v)
 {
     static constexpr snakehead::Function fn_{"<lambda>", "generic_features.py", 87};
     SNK_FRAME(T);
@@ -261,7 +261,7 @@ template <class T> T lambda_closure_87_33<T>::operator()(T v)
     return result_1;
 }
 
-template <class T> void lambda_closure_87_33<T>::trace_fields(snakehead::Tracer& t) const
+template <class T> void lambda_closure_1<T>::trace_fields(snakehead::Tracer& t) const
 {
     snakehead::trace(t, this->f);
 }
@@ -276,7 +276,7 @@ template <class T> snakehead::list<T> map_with(snakehead::list<T> xs, snakehead:
     snakehead::list<T> out_;
     for (T x : xs) {
         SNK_SAFEPOINT(86);
-        snakehead::fn<T(T)> step = lambda_closure_87_33<T>{f};
+        snakehead::fn<T(T)> step = lambda_closure_1<T>{f};
         T y = x;
         for (std::int64_t _ = 0; _ < times; ) {
             SNK_SAFEPOINT(89);
@@ -294,14 +294,14 @@ template <class T> snakehead::list<T> map_with(snakehead::list<T> xs, snakehead:
 }
 
 // L125: lambda v:
-struct lambda_closure_125_27 {
+struct lambda_closure_2 {
     snakehead::Int operator()(snakehead::Int v);
 
     void trace_fields(snakehead::Tracer&) const;
 };
 
 // L125: lambda s:
-struct lambda_closure_125_64 {
+struct lambda_closure_3 {
     snakehead::str operator()(snakehead::str s);
 
     void trace_fields(snakehead::Tracer&) const;

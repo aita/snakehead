@@ -208,7 +208,7 @@ void main()
     snakehead::print(load_1, load_2);
 }
 
-snakehead::Int lambda_closure_21_29::operator()(snakehead::Int n)
+snakehead::Int lambda_closure_0::operator()(snakehead::Int n)
 {
     static constexpr snakehead::Function fn_{"<lambda>", "initorder.py", 21};
     SNK_FRAME(snakehead::Int);
@@ -216,9 +216,9 @@ snakehead::Int lambda_closure_21_29::operator()(snakehead::Int n)
     return n * 2;
 }
 
-void lambda_closure_21_29::trace_fields(snakehead::Tracer&) const {}
+void lambda_closure_0::trace_fields(snakehead::Tracer&) const {}
 
-snakehead::Int lambda_closure_54_47::operator()()
+snakehead::Int lambda_closure_1::operator()()
 {
     static constexpr snakehead::Function fn_{"<lambda>", "initorder.py", 54};
     SNK_FRAME(snakehead::Int);
@@ -226,9 +226,9 @@ snakehead::Int lambda_closure_54_47::operator()()
     return snakehead::len(::snk::initorder::STATE);
 }
 
-void lambda_closure_54_47::trace_fields(snakehead::Tracer&) const {}
+void lambda_closure_1::trace_fields(snakehead::Tracer&) const {}
 
-snakehead::Int lambda_closure_58_37::operator()(Point* p)
+snakehead::Int lambda_closure_2::operator()(Point* p)
 {
     static constexpr snakehead::Function fn_{"<lambda>", "initorder.py", 58};
     SNK_FRAME(snakehead::Int);
@@ -236,7 +236,7 @@ snakehead::Int lambda_closure_58_37::operator()(Point* p)
     return p->v;
 }
 
-void lambda_closure_58_37::trace_fields(snakehead::Tracer&) const {}
+void lambda_closure_2::trace_fields(snakehead::Tracer&) const {}
 
 // initorder.py's top, which the initialisation runs.
 void __snk_top()
@@ -252,7 +252,7 @@ void __snk_top()
     ::snk::initorder::count = snakehead::shaded(snakehead::list<snakehead::Int>{1, 2, 3});
     ::snk::initorder::BASE = 3;
     ::snk::initorder::NEXT = ::snk::initorder::BASE + 1;
-    ::snk::initorder::PICK = snakehead::shaded(lambda_closure_21_29{});
+    ::snk::initorder::PICK = snakehead::shaded(lambda_closure_0{});
     ::snk::initorder::DOUBLE = ::snk::sizes::SIZE * 2;
     ::snk::initorder::TRIPLE = ::snk::sizes::SIZE * 3;
     ::snk::initorder::NOTHING = snakehead::shaded(std::variant<snakehead::list<snakehead::Int>,
@@ -264,7 +264,7 @@ void __snk_top()
     ::snk::initorder::KINDS = snakehead::shaded(tmp_1);
     SNK_CHECK(25);
     ::snk::initorder::HANDLERS = snakehead::shaded(snakehead::dict<snakehead::str,
-                                                   snakehead::fn<snakehead::Int()>>{{"a", lambda_closure_54_47{}}});
+                                                   snakehead::fn<snakehead::Int()>>{{"a", lambda_closure_1{}}});
     ::snk::initorder::CALLBACKS = snakehead::shaded(snakehead::list<snakehead::fn<snakehead::Int()>>{::snk::initorder::helper});
     // L56: ONE = Point(1)
     Point* point_1 = snakehead::init(snakehead::make<Point>(), 1);
@@ -277,7 +277,7 @@ void __snk_top()
     Point* point_2 = snakehead::init(snakehead::make<Point>(), 2);
     SNK_CHECK(58);
     snakehead::list<Point*> tmp_2 = snakehead::list<Point*>{point_2, ::snk::initorder::ONE};
-    snakehead::fn<snakehead::Int(Point*)> tmp_3 = lambda_closure_58_37{};
+    snakehead::fn<snakehead::Int(Point*)> tmp_3 = lambda_closure_2{};
     snakehead::list<Point*> tmp_4 = snakehead::sorted_by(tmp_2, tmp_3, false);
     SNK_CHECK(58);
     ::snk::initorder::SORTED = snakehead::shaded(tmp_4);

@@ -26,7 +26,7 @@ std::pair<snakehead::Int, snakehead::Int> assigned_inside();
 struct Button;
 
 // L82: lambda:
-struct lambda_closure_82_43 {
+struct lambda_closure_12 {
     Button* self_;
     snakehead::str operator()();
     void trace_fields(snakehead::Tracer& t) const;
@@ -67,7 +67,7 @@ struct Vec {
 };
 
 // L95: lambda k:
-struct lambda_closure_95_15 {
+struct lambda_closure_13 {
     Vec self_;
     Vec operator()(double k);
 
@@ -102,7 +102,7 @@ struct Savings : Account {
 };
 
 // L13: def bump() -> int:
-struct bump_closure_13_4 {
+struct bump_closure_0 {
     snakehead::Cell<snakehead::Int>* count;
     snakehead::Int operator()();
 
@@ -110,7 +110,7 @@ struct bump_closure_13_4 {
 };
 
 // L18: def peek() -> int:
-struct peek_closure_18_4 {
+struct peek_closure_1 {
     snakehead::Cell<snakehead::Int>* count;
     snakehead::Int operator()();
 
@@ -121,7 +121,7 @@ struct peek_closure_18_4 {
 std::pair<snakehead::fn<snakehead::Int()>, snakehead::fn<snakehead::Int()>> make_counter(snakehead::Int start);
 
 // L26: def add(s: str) -> str:
-struct add_closure_26_4 {
+struct add_closure_2 {
     snakehead::Cell<snakehead::str>* text;
     snakehead::str operator()(snakehead::str s);
 
@@ -132,7 +132,7 @@ struct add_closure_26_4 {
 snakehead::fn<snakehead::str(snakehead::str)> running_text();
 
 // L38: lambda:
-struct lambda_closure_38_27 {
+struct lambda_closure_3 {
     snakehead::Cell<snakehead::Int>* x;
     snakehead::Int operator()();
 
@@ -143,7 +143,7 @@ struct lambda_closure_38_27 {
 snakehead::list<snakehead::Int> late_binding();
 
 // L45: def fact(k: int) -> int:
-struct fact_closure_45_4 {
+struct fact_closure_4 {
     snakehead::Cell<snakehead::fn<snakehead::Int(snakehead::Int)>>* fact;
     snakehead::Int operator()(snakehead::Int k);
 
@@ -154,7 +154,7 @@ struct fact_closure_45_4 {
 snakehead::Int factorial(snakehead::Int n);
 
 // L55: def fib(k: int) -> int:
-struct fib_closure_55_4 {
+struct fib_closure_5 {
     snakehead::dict<snakehead::Int, snakehead::Int> memo;
     snakehead::Cell<snakehead::fn<snakehead::Int(snakehead::Int)>>* fib;
     snakehead::Int operator()(snakehead::Int k);
@@ -166,7 +166,7 @@ struct fib_closure_55_4 {
 snakehead::Int fib_memo(snakehead::Int n);
 
 // L67: def greet(name: str, greeting: str = "hello", times: int = 1) -> str:
-struct greet_closure_67_4 {
+struct greet_closure_6 {
     snakehead::str operator()(snakehead::str name, snakehead::str greeting = "hello",
                               snakehead::Int times = 1);
 
@@ -180,7 +180,7 @@ snakehead::list<snakehead::str> greet_all(snakehead::list<snakehead::str> names)
 snakehead::Int apply_twice(snakehead::fn<snakehead::Int(snakehead::Int)> f, snakehead::Int x);
 
 // L148: def remember(k: int) -> None:
-struct remember_closure_148_4 {
+struct remember_closure_7 {
     snakehead::list<snakehead::Int> seen;
     void operator()(snakehead::Int k);
 
@@ -188,7 +188,7 @@ struct remember_closure_148_4 {
 };
 
 // L154: def add_seen() -> None:
-struct add_seen_closure_154_4 {
+struct add_seen_closure_8 {
     snakehead::list<snakehead::Int> seen;
     snakehead::Cell<snakehead::Int>* total;
     void operator()();
@@ -200,7 +200,7 @@ struct add_seen_closure_154_4 {
 void main();
 
 // L169: def setk(v: int) -> None:
-struct setk_closure_169_4 {
+struct setk_closure_9 {
     snakehead::Cell<snakehead::Int>* k;
     void operator()(snakehead::Int v);
 
@@ -208,7 +208,7 @@ struct setk_closure_169_4 {
 };
 
 // L174: def deep() -> None:
-struct deep_closure_174_8 {
+struct deep_closure_10 {
     snakehead::Cell<snakehead::Int>* total;
     void operator()();
 
@@ -216,7 +216,7 @@ struct deep_closure_174_8 {
 };
 
 // L173: def outer() -> int:
-struct outer_closure_173_4 {
+struct outer_closure_11 {
     snakehead::Cell<snakehead::Int>* total;
     snakehead::Int operator()();
 

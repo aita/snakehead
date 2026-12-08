@@ -1838,7 +1838,7 @@ snakehead::str _contextmanager_tag()
 
 namespace snk::contextlib_contextmanager {
 
-snakehead::Generator<snakehead::Int, snakehead::NoneType, snakehead::NoneType>* _contextmanager_plain_closure_109_5::operator()()
+snakehead::Generator<snakehead::Int, snakehead::NoneType, snakehead::NoneType>* _contextmanager_plain_closure_0::operator()()
 {
     static constexpr snakehead::Function fn_{"_contextmanager_plain",
                                              "contextlib_contextmanager.py", 109};
@@ -1847,9 +1847,9 @@ snakehead::Generator<snakehead::Int, snakehead::NoneType, snakehead::NoneType>* 
     return snakehead::make<::snk::contextlib_contextmanager::_contextmanager_plain_gen>();
 }
 
-void _contextmanager_plain_closure_109_5::trace_fields(snakehead::Tracer&) const {}
+void _contextmanager_plain_closure_0::trace_fields(snakehead::Tracer&) const {}
 
-::snk::contextlib::GeneratorContextManager_<snakehead::Int>* plain_closure_110_4::operator()()
+::snk::contextlib::GeneratorContextManager_<snakehead::Int>* plain_closure_1::operator()()
 {
     static constexpr snakehead::Function fn_{"plain", "contextlib_contextmanager.py", 110};
     SNK_FRAME(::snk::contextlib::GeneratorContextManager_<snakehead::Int>*);
@@ -1866,12 +1866,12 @@ void _contextmanager_plain_closure_109_5::trace_fields(snakehead::Tracer&) const
                            result_1);
 }
 
-void plain_closure_110_4::trace_fields(snakehead::Tracer& t) const
+void plain_closure_1::trace_fields(snakehead::Tracer& t) const
 {
     snakehead::trace(t, this->_contextmanager_plain);
 }
 
-snakehead::Generator<snakehead::str, snakehead::NoneType, snakehead::NoneType>* _contextmanager_captured_closure_117_5::operator()(snakehead::Int n)
+snakehead::Generator<snakehead::str, snakehead::NoneType, snakehead::NoneType>* _contextmanager_captured_closure_2::operator()(snakehead::Int n)
 {
     static constexpr snakehead::Function fn_{"_contextmanager_captured",
                                              "contextlib_contextmanager.py", 117};
@@ -1881,12 +1881,12 @@ snakehead::Generator<snakehead::str, snakehead::NoneType, snakehead::NoneType>* 
                                                                                            n);
 }
 
-void _contextmanager_captured_closure_117_5::trace_fields(snakehead::Tracer& t) const
+void _contextmanager_captured_closure_2::trace_fields(snakehead::Tracer& t) const
 {
     snakehead::trace(t, this->prefix);
 }
 
-::snk::contextlib::GeneratorContextManager_<snakehead::str>* captured_closure_118_4::operator()(snakehead::Int n)
+::snk::contextlib::GeneratorContextManager_<snakehead::str>* captured_closure_3::operator()(snakehead::Int n)
 {
     static constexpr snakehead::Function fn_{"captured", "contextlib_contextmanager.py", 118};
     SNK_FRAME(::snk::contextlib::GeneratorContextManager_<snakehead::str>*);
@@ -1902,7 +1902,7 @@ void _contextmanager_captured_closure_117_5::trace_fields(snakehead::Tracer& t) 
                            result_1);
 }
 
-void captured_closure_118_4::trace_fields(snakehead::Tracer& t) const
+void captured_closure_3::trace_fields(snakehead::Tracer& t) const
 {
     snakehead::trace(t, this->_contextmanager_captured);
 }
@@ -1913,10 +1913,10 @@ void nested(snakehead::str prefix)
     static constexpr snakehead::Function fn_{"nested", "contextlib_contextmanager.py", 108};
     SNK_FRAME(void);
     SNK_ENTER();
-    snakehead::fn<snakehead::Generator<snakehead::Int, snakehead::NoneType, snakehead::NoneType>*()> _contextmanager_plain = _contextmanager_plain_closure_109_5{};
-    snakehead::fn<::snk::contextlib::GeneratorContextManager_<snakehead::Int>*()> plain = plain_closure_110_4{_contextmanager_plain};
-    snakehead::fn<snakehead::Generator<snakehead::str, snakehead::NoneType, snakehead::NoneType>*(snakehead::Int)> _contextmanager_captured = _contextmanager_captured_closure_117_5{prefix};
-    snakehead::fn<::snk::contextlib::GeneratorContextManager_<snakehead::str>*(snakehead::Int)> captured = captured_closure_118_4{_contextmanager_captured};
+    snakehead::fn<snakehead::Generator<snakehead::Int, snakehead::NoneType, snakehead::NoneType>*()> _contextmanager_plain = _contextmanager_plain_closure_0{};
+    snakehead::fn<::snk::contextlib::GeneratorContextManager_<snakehead::Int>*()> plain = plain_closure_1{_contextmanager_plain};
+    snakehead::fn<snakehead::Generator<snakehead::str, snakehead::NoneType, snakehead::NoneType>*(snakehead::Int)> _contextmanager_captured = _contextmanager_captured_closure_2{prefix};
+    snakehead::fn<::snk::contextlib::GeneratorContextManager_<snakehead::str>*(snakehead::Int)> captured = captured_closure_3{_contextmanager_captured};
     // L124: with plain() as p:
     //           print(p)
     ::snk::contextlib::GeneratorContextManager_<snakehead::Int>* result_1 = plain();

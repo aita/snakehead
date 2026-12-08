@@ -48,7 +48,7 @@ struct W : snakehead::Object {
 struct K;
 
 // L34: def f() -> int:
-struct f_closure_34_8 {
+struct f_closure_0 {
     K* self_;
     snakehead::Int __snk_u_self_;
     snakehead::Int operator()();

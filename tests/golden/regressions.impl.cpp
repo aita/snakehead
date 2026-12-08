@@ -594,7 +594,7 @@ snakehead::Int with_plain()
     return inside * 10 + p->depth;
 }
 
-snakehead::Int lambda_closure_165_18::operator()(snakehead::Int x)
+snakehead::Int lambda_closure_0::operator()(snakehead::Int x)
 {
     static constexpr snakehead::Function fn_{"<lambda>", "regressions.py", 165};
     SNK_FRAME(snakehead::Int);
@@ -602,7 +602,7 @@ snakehead::Int lambda_closure_165_18::operator()(snakehead::Int x)
     return x * 2;
 }
 
-void lambda_closure_165_18::trace_fields(snakehead::Tracer&) const {}
+void lambda_closure_0::trace_fields(snakehead::Tracer&) const {}
 
 // L144: def main() -> None:
 void main()
@@ -689,7 +689,7 @@ void main()
     snakehead::Int grab_1 = grabber_obj.make()->grab(snakehead::make<Runner>());
     SNK_CHECK(164);
     snakehead::print(grab_1);
-    Relay* relay = snakehead::init(relay_obj.make(), lambda_closure_165_18{}, 4);
+    Relay* relay = snakehead::init(relay_obj.make(), lambda_closure_0{}, 4);
     SNK_CHECK(165);
     snakehead::print(relay->y, relay->z);
 }
@@ -706,7 +706,7 @@ snakehead::Int apply_int(snakehead::fn<snakehead::Int(snakehead::Int)> f, snakeh
     return result_1;
 }
 
-snakehead::Int lambda_closure_185_18::operator()(snakehead::Int v)
+snakehead::Int lambda_closure_1::operator()(snakehead::Int v)
 {
     static constexpr snakehead::Function fn_{"<lambda>", "regressions.py", 185};
     SNK_FRAME(snakehead::Int);
@@ -714,9 +714,9 @@ snakehead::Int lambda_closure_185_18::operator()(snakehead::Int v)
     return v + 1;
 }
 
-void lambda_closure_185_18::trace_fields(snakehead::Tracer&) const {}
+void lambda_closure_1::trace_fields(snakehead::Tracer&) const {}
 
-snakehead::Int lambda_closure_186_20::operator()(snakehead::Int v)
+snakehead::Int lambda_closure_2::operator()(snakehead::Int v)
 {
     static constexpr snakehead::Function fn_{"<lambda>", "regressions.py", 186};
     SNK_FRAME(snakehead::Int);
@@ -724,9 +724,9 @@ snakehead::Int lambda_closure_186_20::operator()(snakehead::Int v)
     return v * 2;
 }
 
-void lambda_closure_186_20::trace_fields(snakehead::Tracer&) const {}
+void lambda_closure_2::trace_fields(snakehead::Tracer&) const {}
 
-snakehead::Int lambda_closure_187_19::operator()(snakehead::Int v)
+snakehead::Int lambda_closure_3::operator()(snakehead::Int v)
 {
     static constexpr snakehead::Function fn_{"<lambda>", "regressions.py", 187};
     SNK_FRAME(snakehead::Int);
@@ -734,9 +734,9 @@ snakehead::Int lambda_closure_187_19::operator()(snakehead::Int v)
     return v - 1;
 }
 
-void lambda_closure_187_19::trace_fields(snakehead::Tracer&) const {}
+void lambda_closure_3::trace_fields(snakehead::Tracer&) const {}
 
-snakehead::Int lambda_closure_187_50::operator()(snakehead::Int v)
+snakehead::Int lambda_closure_4::operator()(snakehead::Int v)
 {
     static constexpr snakehead::Function fn_{"<lambda>", "regressions.py", 187};
     SNK_FRAME(snakehead::Int);
@@ -744,9 +744,9 @@ snakehead::Int lambda_closure_187_50::operator()(snakehead::Int v)
     return v * 3;
 }
 
-void lambda_closure_187_50::trace_fields(snakehead::Tracer&) const {}
+void lambda_closure_4::trace_fields(snakehead::Tracer&) const {}
 
-snakehead::Int lambda_closure_188_19::operator()(snakehead::Int v)
+snakehead::Int lambda_closure_5::operator()(snakehead::Int v)
 {
     static constexpr snakehead::Function fn_{"<lambda>", "regressions.py", 188};
     SNK_FRAME(snakehead::Int);
@@ -754,9 +754,9 @@ snakehead::Int lambda_closure_188_19::operator()(snakehead::Int v)
     return v + 7;
 }
 
-void lambda_closure_188_19::trace_fields(snakehead::Tracer&) const {}
+void lambda_closure_5::trace_fields(snakehead::Tracer&) const {}
 
-snakehead::Int lambda_closure_190_27::operator()(snakehead::Int v)
+snakehead::Int lambda_closure_6::operator()(snakehead::Int v)
 {
     static constexpr snakehead::Function fn_{"<lambda>", "regressions.py", 190};
     SNK_FRAME(snakehead::Int);
@@ -764,9 +764,9 @@ snakehead::Int lambda_closure_190_27::operator()(snakehead::Int v)
     return v;
 }
 
-void lambda_closure_190_27::trace_fields(snakehead::Tracer&) const {}
+void lambda_closure_6::trace_fields(snakehead::Tracer&) const {}
 
-snakehead::Int lambda_closure_192_27::operator()(snakehead::Int v)
+snakehead::Int lambda_closure_7::operator()(snakehead::Int v)
 {
     static constexpr snakehead::Function fn_{"<lambda>", "regressions.py", 192};
     SNK_FRAME(snakehead::Int);
@@ -774,7 +774,7 @@ snakehead::Int lambda_closure_192_27::operator()(snakehead::Int v)
     return v * 10;
 }
 
-void lambda_closure_192_27::trace_fields(snakehead::Tracer&) const {}
+void lambda_closure_7::trace_fields(snakehead::Tracer&) const {}
 
 // L181: def checked_once() -> None:
 void checked_once()
@@ -784,28 +784,28 @@ void checked_once()
     SNK_ENTER();
     snakehead::stack<Bag> bag_obj;
     // L185: y = apply_int(lambda v: v + 1, 3) | 4
-    snakehead::Int apply_int_1 = ::snk::regressions::apply_int(lambda_closure_185_18{}, 3);
+    snakehead::Int apply_int_1 = ::snk::regressions::apply_int(lambda_closure_1{}, 3);
     SNK_CHECK(185);
     snakehead::Int y = apply_int_1 | 4;
     // L186: xs = [apply_int(lambda v: v * 2, 5), 1]
-    snakehead::Int apply_int_2 = ::snk::regressions::apply_int(lambda_closure_186_20{}, 5);
+    snakehead::Int apply_int_2 = ::snk::regressions::apply_int(lambda_closure_2{}, 5);
     SNK_CHECK(186);
     snakehead::list<snakehead::Int> xs{apply_int_2, 1};
     // L187: d = {apply_int(lambda v: v - 1, 3): apply_int(lambda v: v * 3, 2)}
-    snakehead::Int apply_int_3 = ::snk::regressions::apply_int(lambda_closure_187_19{}, 3);
+    snakehead::Int apply_int_3 = ::snk::regressions::apply_int(lambda_closure_3{}, 3);
     SNK_CHECK(187);
-    snakehead::Int apply_int_4 = ::snk::regressions::apply_int(lambda_closure_187_50{}, 2);
+    snakehead::Int apply_int_4 = ::snk::regressions::apply_int(lambda_closure_4{}, 2);
     SNK_CHECK(187);
     snakehead::dict<snakehead::Int, snakehead::Int> d = snakehead::dict<snakehead::Int, snakehead::Int>{{apply_int_3,
                                                                                                          apply_int_4}};
     // L188: s = {apply_int(lambda v: v + 7, 0)}
-    snakehead::Int apply_int_5 = ::snk::regressions::apply_int(lambda_closure_188_19{}, 0);
+    snakehead::Int apply_int_5 = ::snk::regressions::apply_int(lambda_closure_5{}, 0);
     SNK_CHECK(188);
     snakehead::set<snakehead::Int> s = snakehead::set<snakehead::Int>{apply_int_5};
     snakehead::Int total = 0;
     // L190: for k, v in {apply_int(lambda v: v, 1): 2}.items():
     //           total += k + v
-    snakehead::Int apply_int_6 = ::snk::regressions::apply_int(lambda_closure_190_27{}, 1);
+    snakehead::Int apply_int_6 = ::snk::regressions::apply_int(lambda_closure_6{}, 1);
     SNK_CHECK(190);
     for (auto [k, v] : snakehead::dict<snakehead::Int, snakehead::Int>{{apply_int_6, 2}}.items()) {
         SNK_SAFEPOINT(190);
@@ -813,7 +813,7 @@ void checked_once()
     }
     // L192: for n in Bag(apply_int(lambda v: v * 10, 1)).items():
     //           total += n
-    snakehead::Int apply_int_7 = ::snk::regressions::apply_int(lambda_closure_192_27{}, 1);
+    snakehead::Int apply_int_7 = ::snk::regressions::apply_int(lambda_closure_7{}, 1);
     SNK_CHECK(192);
     Bag* bag_1 = snakehead::init(bag_obj.make(), apply_int_7);
     SNK_CHECK(192);

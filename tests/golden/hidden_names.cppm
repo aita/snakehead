@@ -134,7 +134,7 @@ void reversed_start(snakehead::Int a, snakehead::Int n);
 void any_all(snakehead::list<snakehead::Int> xs);
 
 // L74: len
-struct lambda_closure_74_25 {
+struct lambda_closure_0 {
     snakehead::Int operator()(snakehead::str __snk_key);
 
     void trace_fields(snakehead::Tracer&) const;

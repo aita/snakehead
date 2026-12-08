@@ -864,22 +864,34 @@ runs, and `Driver.Timings` reports them at the end of the build:
   comment lines dropped (`Cppgen.Emit.function_digests`; the `// file.py:N` lines go, so
   re-wrapping a Python statement changes no digest of a function whose code holds no Python
   line, although it moves the lines of what follows; see the next point). Two builds' files
-  say which functions an edit changed: the per-function grain that B6's cache is to keep
-  (step 1), measurable now. `tests/cache_test.py` checks that a method's body edit
-  changes that function's digest alone, and that a line moved above a module's functions
-  changes no other module's digests.
-- **The digests still depend on where a function is (a B6 design input).** Lowering puts Python
-  lines and columns into code, not only into comments: every function's `fn_` (its def line)
-  and each test's line since C1 part 4, closure and lambda structs
-  (`lambda_closure_76_15`), comprehension temporaries (`__snk_comp_72_13`), and the line
-  constants passed to the assert, enum lookup and overflow helpers (`lexpr.ml`). One blank line
-  at the top of `tests/cases/closures.py` changes 39 of its 50 entries: 30 closure members
-  renamed (their structs' names hold the line) and 9 functions whose digest changed. B6's first part names these by
-  their position inside the function (and keeps the line for the error message elsewhere), so
-  that a function's digest is its code alone. Also for B6: a class template's members get two
-  spellings of the class, the bare name for one defined in the class and the template's
-  arguments for one defined outside it (`generic_classes.py` gives `Tagged::trace_fields`
-  beside `Tagged<T>::init_`); B6's keys are to use one.
+  say which functions an edit changed: the per-function grain that B6's cache keeps (
+  step 1). `tests/cache_test.py` checks that a method's body edit changes that function's
+  digest alone, and that a line moved above a module's functions changes no digest at all.
+- **The digest is independent of where the function is (B6, part 1).** Lowering
+  puts Python lines and columns into the generated code, not only into comments: every
+  function's `fn_` (its def line) and each test's line since C1 part 4, closure and lambda
+  structs (`lambda_closure_76_15`), comprehension temporaries (`__snk_comp_72_13`), and the
+  line constants the assert, enum lookup and overflow helpers take (`lexpr.ml`, `lctx.ml`).
+  The digests now drop the positions:
+  - a Python line the code carries only for an error is a `Cpp.Line` (or a test's line, or the
+    `fn_`'s) and `Cppgen.Emit.src_lines` prints it as 0 for a digest;
+  - a closure's struct is named by an ordinal within the module (`Cnames.closure_struct`,
+    `lambda_closure_0`) instead of its line and column, so the generated C++ is stable too;
+  - the locals the compiler makes (`__snk_...`) are named by their first appearance in the
+    function's code (`Cppgen.Emit.canonical_hidden`), not by their line;
+  - a class template's member gets one key whether defined in the class (`Tagged::trace_fields`)
+    or outside it (`Tagged<T>::init_`).
+
+  Measured: one blank line above `tests/cases/closures.py` changed 16 functions' digests and
+  renamed 30 closure entries (46 of its 50 entries) before; now 0. (COMPILER.md's earlier note
+  said 39, from a smaller closure set.) A copy of
+  `tests/cache/digests` (a closure, a comprehension, a for/else and a generic class) also
+  changes no digest when a line is added above it, and `cache_test` checks both.
+- **What B6 has still to build.** The disk cache of each module's checked state (S6b), which
+  makes an edit recheck only the modules it concerns, is not built: the digest above is its
+  per-function key, but the front end still parses, checks and lowers every module. That cache
+  needs the cross-module relinking of S6b and the record of the facts a function's lowering
+  reads; the plan is discussed.
 - A build that finds nothing changed reports `inputs`, `other` and the total, and overwrites
   the JSON with empty `functions` (compare files from two builds that did generate).
 - Off, a stage is a call of its function. On, the functions' digests emit each function a
@@ -7577,6 +7589,19 @@ the C++ path. Step S7 is a direction, decided only if S1 to S6 fall short.
       qualified name), and loading links it to the entity of the module that defines it, which
       is loaded or checked first (the import order). This relinking is the main new code.
     - A resident `snakehead watch` can come later on top of the same cache, keeping it in memory.
+  - **Built (B6, part 1).** The per-function digest that the cache's keys need is
+    independent of where a function is: a line moved above `tests/cases/closures.py` used to
+    change 16 functions' digests and rename 30 closure entries, and now changes none. The
+    change is described under "Timings". The cache itself (the disk state, cross-module
+    relinking, the facts-read record, inference per component) is not built; it is the next
+    part of B6, discussed.
+  - **Where an edit's time goes now** (Windows, clang 18.1.7, `tools/buildbench.py --generate`
+    wide 100 modules, default jobs, `build --timings`; one run): an edit that compiles one
+    implementation unit takes 1.35 s. The front end is 0.52 s (parse 0.16, check 0.05,
+    analyses 0.08, lower 0.09, emit 0.03, program 0.12), the key plan 0.13 s (every unit's
+    import closure), the compile 0.29 s and the link 0.21 s. So skipping `lower` and `emit`
+    alone saves 0.12 s; the rest of the front end (parse, check, analyses, program) is what
+    S6b's cache must remove, and `plan` is the next thing to look at on Windows.
 - **Inference without a fixed cap of runs.** A program whose inference needs more than 500 runs
   stops with "type inference did not settle". The generated program of "Inference" stops there
   at 160 groups (6.7k lines), and its time grows with the square of the records. The restarts

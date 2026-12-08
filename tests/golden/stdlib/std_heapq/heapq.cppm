@@ -559,7 +559,7 @@ namespace snk::heapq {
 
 // L134: lambda e:
 template <class T>
-struct lambda_closure_134_66 {
+struct lambda_closure_0 {
     snakehead::list<T> values;
     snakehead::list<snakehead::Int> orders;
     std::pair<T, snakehead::Int> operator()(snakehead::Int e);
@@ -567,12 +567,12 @@ struct lambda_closure_134_66 {
     void trace_fields(snakehead::Tracer& t) const;
 };
 
-template <class T> std::pair<T, snakehead::Int> lambda_closure_134_66<T>::operator()(snakehead::Int e)
+template <class T> std::pair<T, snakehead::Int> lambda_closure_0<T>::operator()(snakehead::Int e)
 {
     return {values[e], orders[e]};
 }
 
-template <class T> void lambda_closure_134_66<T>::trace_fields(snakehead::Tracer& t) const
+template <class T> void lambda_closure_0<T>::trace_fields(snakehead::Tracer& t) const
 {
     snakehead::trace(t, this->values);
     snakehead::trace(t, this->orders);
@@ -580,19 +580,19 @@ template <class T> void lambda_closure_134_66<T>::trace_fields(snakehead::Tracer
 
 // L139: lambda e:
 template <class T>
-struct lambda_closure_139_21 {
+struct lambda_closure_1 {
     snakehead::list<double> rank;
     double operator()(snakehead::Int e);
 
     void trace_fields(snakehead::Tracer& t) const;
 };
 
-template <class T> double lambda_closure_139_21<T>::operator()(snakehead::Int e)
+template <class T> double lambda_closure_1<T>::operator()(snakehead::Int e)
 {
     return rank[e];
 }
 
-template <class T> void lambda_closure_139_21<T>::trace_fields(snakehead::Tracer& t) const
+template <class T> void lambda_closure_1<T>::trace_fields(snakehead::Tracer& t) const
 {
     snakehead::trace(t, this->rank);
 }
@@ -617,7 +617,7 @@ template <class T> snakehead::list<T> _sorted_entries(snakehead::list<snakehead:
         }
     }
     snakehead::list<snakehead::Int> ranked = snakehead::sorted_by(__snk_comp_134_20,
-                                                                  lambda_closure_134_66<T>{values, orders},
+                                                                  lambda_closure_0<T>{values, orders},
                                                                   false);
     SNK_CHECK(134);
     snakehead::list<double> __snk_comp_135_11;
@@ -636,7 +636,7 @@ template <class T> snakehead::list<T> _sorted_entries(snakehead::list<snakehead:
         __snk_comp_138_14.append(__snk_v_e_138_14);
     }
     snakehead::list<snakehead::Int> entries = __snk_comp_138_14;
-    entries.sort_by(lambda_closure_139_21<T>{rank}, reverse);
+    entries.sort_by(lambda_closure_1<T>{rank}, reverse);
     SNK_CHECK(139);
     snakehead::list<T> __snk_comp_140_11;
     for (snakehead::Int __snk_v_e_140_11 : entries) {

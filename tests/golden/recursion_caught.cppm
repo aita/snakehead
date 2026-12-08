@@ -139,7 +139,7 @@ snakehead::Int apply(snakehead::fn<snakehead::Int(snakehead::Int)> f, snakehead:
 snakehead::Int via(snakehead::Int n);
 
 // L64: lambda n:
-struct lambda_closure_64_14 {
+struct lambda_closure_0 {
     snakehead::Int operator()(snakehead::Int n);
 
     void trace_fields(snakehead::Tracer&) const;
@@ -149,7 +149,7 @@ struct lambda_closure_64_14 {
 void through_value();
 
 // L72: def deep(n: int) -> int:
-struct deep_closure_72_4 {
+struct deep_closure_1 {
     snakehead::Cell<snakehead::fn<snakehead::Int(snakehead::Int)>>* deep;
     snakehead::list<snakehead::str> log;
     snakehead::Int operator()(snakehead::Int n);
@@ -167,7 +167,7 @@ void generators();
 snakehead::Int key(snakehead::Int n);
 
 // L108: lambda n:
-struct lambda_closure_108_32 {
+struct lambda_closure_2 {
     snakehead::Int operator()(snakehead::Int n);
 
     void trace_fields(snakehead::Tracer&) const;

@@ -26,8 +26,19 @@ let union_text name c = union_helper := true; C.Call (C.Id name, [ c ])
    *)
 let hidden_cpp s = Semantic.Names.cpp (Semantic.Names.hidden s)
 
-(* A closure's C++ struct: its name and line make it unique in the module. *)
-let closure_struct (f : func) = Printf.sprintf "%s_closure_%d_%d" (Semantic.Context.func_cname f) f.floc_.line f.floc_.col
+(* A closure's C++ struct: an ordinal within the module, so that moving a line above the
+   function that makes it changes no name (B6: a function's digest is its code alone).
+   The ordinals are set per module from the closures the checker collected (Decls.lower_module,
+   set_closure_names); a closure not among them keeps its own line and column, which still
+   makes it unique in the module. *)
+let closure_names : (func * string) list ref = ref []
+
+let set_closure_names xs = closure_names := xs
+
+let closure_struct (f : func) =
+  match List.find_opt (fun (g, _) -> g == f) !closure_names with
+  | Some (_, n) -> n
+  | None -> Printf.sprintf "%s_closure_%d_%d" (Semantic.Context.func_cname f) f.floc_.line f.floc_.col
 
 (* `<T, U>` after the name of a template made inside a generic function (its parameters) *)
 let template_args (tps : Syntax.Ast.type_param list) =

@@ -462,8 +462,8 @@ snakehead::Int order(snakehead::str tag)
     return snakehead::len(tag);
 }
 
-snakehead::Int add_closure_124_4::operator()(snakehead::tuple_of<snakehead::Int> xs,
-                                             snakehead::Int extra)
+snakehead::Int add_closure_0::operator()(snakehead::tuple_of<snakehead::Int> xs,
+                                         snakehead::Int extra)
 {
     static constexpr snakehead::Function fn_{"add", "varargs.py", 124};
     SNK_FRAME(snakehead::Int);
@@ -471,7 +471,7 @@ snakehead::Int add_closure_124_4::operator()(snakehead::tuple_of<snakehead::Int>
     return base + snakehead::list_sum(xs) + extra;
 }
 
-void add_closure_124_4::trace_fields(snakehead::Tracer& t) const
+void add_closure_0::trace_fields(snakehead::Tracer& t) const
 {
     snakehead::trace(t, this->base);
 }
@@ -484,7 +484,7 @@ void nested()
     SNK_ENTER();
     snakehead::Int base = 100;
     snakehead::fn<snakehead::Int(snakehead::tuple_of<snakehead::Int>,
-                                 snakehead::Int)> add = add_closure_124_4{base};
+                                 snakehead::Int)> add = add_closure_0{base};
     // L127: print(add(), add(1, 2), add(1, 2, extra=3), add(*[4, 5]))
     snakehead::Int result_1 = add(snakehead::tuple_of<snakehead::Int>(), snakehead::Int(0));
     SNK_CHECK(127);

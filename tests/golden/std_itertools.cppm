@@ -46,42 +46,42 @@ struct squares final : snakehead::Generator<snakehead::Int, snakehead::NoneType,
 };
 
 // L30: lambda a, b:
-struct lambda_closure_30_44 {
+struct lambda_closure_0 {
     snakehead::Int operator()(snakehead::Int a, snakehead::Int b);
 
     void trace_fields(snakehead::Tracer&) const;
 };
 
 // L33: lambda x:
-struct lambda_closure_33_42 {
+struct lambda_closure_1 {
     bool operator()(snakehead::Int x);
 
     void trace_fields(snakehead::Tracer&) const;
 };
 
 // L34: lambda x:
-struct lambda_closure_34_42 {
+struct lambda_closure_2 {
     bool operator()(snakehead::Int x);
 
     void trace_fields(snakehead::Tracer&) const;
 };
 
 // L35: lambda x:
-struct lambda_closure_35_44 {
+struct lambda_closure_3 {
     bool operator()(snakehead::Int x);
 
     void trace_fields(snakehead::Tracer&) const;
 };
 
 // L48: lambda x:
-struct lambda_closure_48_88 {
+struct lambda_closure_4 {
     snakehead::Int operator()(snakehead::Int x);
 
     void trace_fields(snakehead::Tracer&) const;
 };
 
 // L66: lambda x:
-struct lambda_closure_66_87 {
+struct lambda_closure_5 {
     double nan;
     double operator()(double x);
 

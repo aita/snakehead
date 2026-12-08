@@ -54,21 +54,21 @@ void lookups();
 void percent();
 
 // L95: lambda q:
-struct lambda_closure_95_16 {
+struct lambda_closure_0 {
     std::pair<double, snakehead::Int> operator()(std::pair<double, snakehead::Int> q);
 
     void trace_fields(snakehead::Tracer&) const;
 };
 
 // L97: lambda q:
-struct lambda_closure_97_25 {
+struct lambda_closure_1 {
     snakehead::Int operator()(std::pair<double, snakehead::Int> q);
 
     void trace_fields(snakehead::Tracer&) const;
 };
 
 // L100: lambda q:
-struct lambda_closure_100_23 {
+struct lambda_closure_2 {
     double operator()(std::pair<double, snakehead::Int> q);
 
     void trace_fields(snakehead::Tracer&) const;

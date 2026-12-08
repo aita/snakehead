@@ -199,7 +199,7 @@ let with_frame ?(hidden = false) ?(enter = false) ?(poll = false) ?(onward = fal
     let body = frame_lambdas ~lib body in
     let fn = if lib then []
       else [ C.s (C.Decl ("static constexpr snakehead::Function", "fn_",
-                          C.Brace [ C.Id (c_string name); C.Id (c_string m.file); C.Id (string_of_int line) ])) ] in
+                          C.Brace [ C.Id (c_string name); C.Id (c_string m.file); C.Line line ])) ] in
     let onward = if onward then [ C.s (C.Decl ("snakehead::runtime_called", "snk_onward_", C.NoInit)) ] else [] in
     let enter = if enter then [ C.s (C.ExprS (C.Call (C.Id (if poll then "SNK_ENTER_POLL" else "SNK_ENTER"), []))) ] else [] in
     fn @ (if enter <> [] || direct_test body then [ frame_line ~lib ret ] else []) @ onward @ enter @ body
@@ -353,7 +353,7 @@ let lower_generator ?(deferred = false) (m : module_) src (f : func) : C.decl li
   let gfn = if Semantic.Stdmods.is_std_module m.mod_name then []
     else [ C.s (C.Decl ("[[maybe_unused]] static constexpr snakehead::Function", "fn_",
                         C.Brace [ C.Id (c_string (Option.value (Syntax.Ctxmgr.source_name f.name f.floc_.line) ~default:f.name));
-                                  C.Id (c_string m.file); C.Id (string_of_int f.floc_.line) ])) ] in
+                                  C.Id (c_string m.file); C.Line f.floc_.line ])) ] in
   (* the regions' members, by region: their bodies are machines too, which need the same
      treatment *)
   let extra = List.stable_sort (fun (a, _, _) (b, _, _) -> compare a b) shared.members
@@ -1176,6 +1176,18 @@ let lower_module ?entry ?runner ?(program_file = "") ?(hand_written_main = false
   fixed_helper := false;
   Reflect_tables.reset ();
   union_helper := false;
+  (* each closure's struct name: an ordinal within the module, in the order the checker
+     collected them, so that it does not hold a line (B6) *)
+  let seen = ref [] and n = ref 0 in
+  let closure_funcs = List.map fst m.closures @ List.map fst m.method_closures in
+  Cnames.set_closure_names (List.filter_map (fun (f : func) ->
+      if List.exists (fun (g, _) -> g == f) !seen then None
+      else begin
+        let name = Printf.sprintf "%s_closure_%d" (Semantic.Context.func_cname f) !n in
+        incr n;
+        seen := (f, name) :: !seen;
+        Some (f, name)
+      end) closure_funcs);
   let src = source_of m in
   let ns = namespace_of m.mod_name in
   let order = Module_order.plan m in

@@ -141,7 +141,7 @@ const snakehead::Descriptor Labeler::descriptor{"Labeler", nullptr, &Labeler::gc
                                                 snakehead::Kind::Class, 0,
                                                 snakehead::object_offset_of<Labeler>};
 
-snakehead::Int lambda_closure_125_27::operator()(snakehead::Int v)
+snakehead::Int lambda_closure_2::operator()(snakehead::Int v)
 {
     static constexpr snakehead::Function fn_{"<lambda>", "generic_features.py", 125};
     SNK_FRAME(snakehead::Int);
@@ -149,9 +149,9 @@ snakehead::Int lambda_closure_125_27::operator()(snakehead::Int v)
     return v * 3;
 }
 
-void lambda_closure_125_27::trace_fields(snakehead::Tracer&) const {}
+void lambda_closure_2::trace_fields(snakehead::Tracer&) const {}
 
-snakehead::str lambda_closure_125_64::operator()(snakehead::str s)
+snakehead::str lambda_closure_3::operator()(snakehead::str s)
 {
     static constexpr snakehead::Function fn_{"<lambda>", "generic_features.py", 125};
     SNK_FRAME(snakehead::str);
@@ -159,7 +159,7 @@ snakehead::str lambda_closure_125_64::operator()(snakehead::str s)
     return s + "!";
 }
 
-void lambda_closure_125_64::trace_fields(snakehead::Tracer&) const {}
+void lambda_closure_3::trace_fields(snakehead::Tracer&) const {}
 
 // L109: def main() -> None:
 void main()
@@ -256,13 +256,13 @@ void main()
     snakehead::print(result_2, result_3);
     // L125: print(map_with([1, 2], lambda v: v * 3, 2), map_with(["x"], lambda s: s + "!", 3))
     snakehead::list<snakehead::Int> xs = snakehead::list<snakehead::Int>{1, 2};
-    snakehead::fn<snakehead::Int(snakehead::Int)> f = lambda_closure_125_27{};
+    snakehead::fn<snakehead::Int(snakehead::Int)> f = lambda_closure_2{};
     snakehead::list<snakehead::Int> map_with_1 = ::snk::generic_features::map_with<snakehead::Int>(xs,
                                                                                                    f,
                                                                                                    2);
     SNK_CHECK(125);
     snakehead::list<snakehead::str> xs_1 = snakehead::list<snakehead::str>{"x"};
-    snakehead::fn<snakehead::str(snakehead::str)> f_1 = lambda_closure_125_64{};
+    snakehead::fn<snakehead::str(snakehead::str)> f_1 = lambda_closure_3{};
     snakehead::list<snakehead::str> map_with_2 = ::snk::generic_features::map_with<snakehead::str>(xs_1,
                                                                                                    f_1,
                                                                                                    3);

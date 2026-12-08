@@ -241,7 +241,7 @@ snakehead::Int field_or_local(Link* head, bool fresh);
 snakehead::Int with_plain();
 
 // L165: lambda x:
-struct lambda_closure_165_18 {
+struct lambda_closure_0 {
     snakehead::Int operator()(snakehead::Int x);
 
     void trace_fields(snakehead::Tracer&) const;
@@ -254,49 +254,49 @@ void main();
 snakehead::Int apply_int(snakehead::fn<snakehead::Int(snakehead::Int)> f, snakehead::Int x);
 
 // L185: lambda v:
-struct lambda_closure_185_18 {
+struct lambda_closure_1 {
     snakehead::Int operator()(snakehead::Int v);
 
     void trace_fields(snakehead::Tracer&) const;
 };
 
 // L186: lambda v:
-struct lambda_closure_186_20 {
+struct lambda_closure_2 {
     snakehead::Int operator()(snakehead::Int v);
 
     void trace_fields(snakehead::Tracer&) const;
 };
 
 // L187: lambda v:
-struct lambda_closure_187_19 {
+struct lambda_closure_3 {
     snakehead::Int operator()(snakehead::Int v);
 
     void trace_fields(snakehead::Tracer&) const;
 };
 
 // L187: lambda v:
-struct lambda_closure_187_50 {
+struct lambda_closure_4 {
     snakehead::Int operator()(snakehead::Int v);
 
     void trace_fields(snakehead::Tracer&) const;
 };
 
 // L188: lambda v:
-struct lambda_closure_188_19 {
+struct lambda_closure_5 {
     snakehead::Int operator()(snakehead::Int v);
 
     void trace_fields(snakehead::Tracer&) const;
 };
 
 // L190: lambda v:
-struct lambda_closure_190_27 {
+struct lambda_closure_6 {
     snakehead::Int operator()(snakehead::Int v);
 
     void trace_fields(snakehead::Tracer&) const;
 };
 
 // L192: lambda v:
-struct lambda_closure_192_27 {
+struct lambda_closure_7 {
     snakehead::Int operator()(snakehead::Int v);
 
     void trace_fields(snakehead::Tracer&) const;

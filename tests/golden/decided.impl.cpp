@@ -394,8 +394,8 @@ void assigned_fields()
     snakehead::print(tested_again_1, tested_again_2);
 }
 
-std::pair<snakehead::Int, snakehead::Int> lambda_closure_104_53::operator()(std::pair<snakehead::Int,
-                                                                            snakehead::Int> k)
+std::pair<snakehead::Int, snakehead::Int> lambda_closure_0::operator()(std::pair<snakehead::Int,
+                                                                       snakehead::Int> k)
 {
     static constexpr snakehead::Function fn_{"<lambda>", "decided.py", 104};
     SNK_FRAME(std::pair<snakehead::Int, snakehead::Int>);
@@ -403,7 +403,7 @@ std::pair<snakehead::Int, snakehead::Int> lambda_closure_104_53::operator()(std:
     return k;
 }
 
-void lambda_closure_104_53::trace_fields(snakehead::Tracer&) const {}
+void lambda_closure_0::trace_fields(snakehead::Tracer&) const {}
 
 // L91: def sorted_without_key() -> None:
 void sorted_without_key()
@@ -456,7 +456,7 @@ void sorted_without_key()
                                  snakehead::Int>{snakehead::Int(__snk_v_n_104_17) % 3, __snk_v_n_104_17});
     }
     snakehead::list<std::pair<snakehead::Int, snakehead::Int>> tmp_3 = snakehead::sorted_by(__snk_comp_104_17,
-                                                                                            lambda_closure_104_53{},
+                                                                                            lambda_closure_0{},
                                                                                             false);
     SNK_CHECK(104);
     snakehead::list<std::pair<snakehead::Int, snakehead::Int>> __snk_comp_104_74;

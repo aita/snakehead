@@ -355,7 +355,7 @@ let builtin_call (e : expr) (b : builtin) (args : expr list) (cargs : C.expr lis
       C.Call (C.Id "snakehead::assertion_fault", [ C.Call (C.Id "snakehead::str", [ m ]) ])
     | _ ->
       (* no message: the text from a helper that is not inlined, so the error is reported at this line *)
-      let line = C.Id (string_of_int e.loc.line) in
+      let line = C.Line e.loc.line in
       C.Call (C.Id "snakehead::fault",
               [ C.Id "snakehead::FaultKind::AssertionError"; C.Call (C.Id "snakehead::assertion_text", [ line ]) ]))
   | CForm, EnumAll en -> C.Call (C.Id "enum_members_", [ C.Id (enum_cpp en ^ "{}") ])
@@ -554,7 +554,7 @@ and lexpr_shape fx sx ?(text = false) (e : expr) : C.stmt list * C.expr * ik =
     let error = [ C.s (C.ExprS (C.Call (C.Id "snakehead::fault",
                                         [ C.Id (if by_name then "snakehead::FaultKind::KeyError" else "snakehead::FaultKind::ValueError");
                                           C.Call (C.Id (if by_name then "enum_missing_name_" else "enum_missing_"),
-                                                  [ C.Id (n ^ "{}"); cv; C.Id (string_of_int e.loc.line) ]) ]))) ] in
+                                                  [ C.Id (n ^ "{}"); cv; C.Line e.loc.line ]) ]))) ] in
     (* a Flag's helpers give the value itself (-1 for none), others the member's position *)
     let at_ty = if is_flag en then (need "cstdint"; "std::int64_t") else "int" in
     (px @ pv @ [ C.s (C.Decl (at_ty, at, C.Eq (C.Call (C.Id (if by_name then "enum_name_index_" else "enum_index_"), [ C.Id (n ^ "{}"); cv ]))));
@@ -1007,7 +1007,7 @@ and lstore_fixed fx sx k (x : expr) =
   let overflow v =
     fixed_helper := true;
     [ C.s (C.ExprS (C.Call (C.Id "snakehead::fault", [ C.Id "snakehead::FaultKind::OverflowError";
-                                                   C.Call (C.Id "fixed_overflow_", [ v; C.Id (c_string (fixed_name k)); C.Id (string_of_int x.loc.line) ]) ]))) ] in
+                                                   C.Call (C.Id "fixed_overflow_", [ v; C.Id (c_string (fixed_name k)); C.Line x.loc.line ]) ]))) ] in
   match k with
   | F64 -> let pre, c = lexpr fx sx x in (pre, c, KNone)
   | F32 -> (

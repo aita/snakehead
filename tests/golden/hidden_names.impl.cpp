@@ -400,7 +400,7 @@ void any_all(snakehead::list<snakehead::Int> xs)
     snakehead::print(__snk_comp_68_10, __snk_comp_68_25, _elt);
 }
 
-snakehead::Int lambda_closure_74_25::operator()(snakehead::str __snk_key)
+snakehead::Int lambda_closure_0::operator()(snakehead::str __snk_key)
 {
     static constexpr snakehead::Function fn_{"<lambda>", "hidden_names.py", 74};
     SNK_FRAME(snakehead::Int);
@@ -408,7 +408,7 @@ snakehead::Int lambda_closure_74_25::operator()(snakehead::str __snk_key)
     return snakehead::len(__snk_key);
 }
 
-void lambda_closure_74_25::trace_fields(snakehead::Tracer&) const {}
+void lambda_closure_0::trace_fields(snakehead::Tracer&) const {}
 
 // L71: def sort_key(xs: list[str]) -> None:
 void sort_key(snakehead::list<snakehead::str> xs)
@@ -418,7 +418,7 @@ void sort_key(snakehead::list<snakehead::str> xs)
     SNK_ENTER();
     snakehead::str _key = "k";
     // L74: print(sorted(xs, key=len), _key)
-    snakehead::list<snakehead::str> tmp_1 = snakehead::sorted_by(xs, lambda_closure_74_25{}, false);
+    snakehead::list<snakehead::str> tmp_1 = snakehead::sorted_by(xs, lambda_closure_0{}, false);
     SNK_CHECK(74);
     snakehead::print(tmp_1, _key);
 }

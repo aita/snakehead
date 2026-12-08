@@ -339,7 +339,7 @@ void closing()
     snakehead::print("after map");
 }
 
-snakehead::list<snakehead::Int> bump_closure_54_4::operator()()
+snakehead::list<snakehead::Int> bump_closure_0::operator()()
 {
     static constexpr snakehead::Function fn_{"bump", "enumerate_zip.py", 54};
     SNK_FRAME(snakehead::list<snakehead::Int>);
@@ -348,7 +348,7 @@ snakehead::list<snakehead::Int> bump_closure_54_4::operator()()
     return snakehead::list<snakehead::Int>{7, 8};
 }
 
-void bump_closure_54_4::trace_fields(snakehead::Tracer& t) const
+void bump_closure_0::trace_fields(snakehead::Tracer& t) const
 {
     snakehead::trace(t, this->n);
 }
@@ -361,7 +361,7 @@ void start_cell()
     SNK_ENTER();
     snakehead::Cell<snakehead::Int>* n = snakehead::make<snakehead::Cell<snakehead::Int>>();
     n->value = 10;
-    snakehead::fn<snakehead::list<snakehead::Int>()> bump = bump_closure_54_4{n};
+    snakehead::fn<snakehead::list<snakehead::Int>()> bump = bump_closure_0{n};
     std::pair<snakehead::Int, snakehead::Int> __snk_item60_8;
     // L60: for i, v in enumerate(bump(), n):
     //          print(i, v)

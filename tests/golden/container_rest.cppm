@@ -328,7 +328,7 @@ void no_key();
 void empty();
 
 // L121: len
-struct lambda_closure_121_56 {
+struct lambda_closure_0 {
     snakehead::Int operator()(snakehead::str __snk_key);
 
     void trace_fields(snakehead::Tracer&) const;

@@ -98,7 +98,7 @@ snakehead::Int noisy(snakehead::Int x);
 snakehead::Int check(snakehead::Int x);
 
 // L79: lambda n:
-struct lambda_closure_79_36 {
+struct lambda_closure_0 {
     snakehead::list<snakehead::Int> ws;
     snakehead::list<snakehead::Int> operator()(snakehead::Int n);
 

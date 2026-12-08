@@ -239,7 +239,7 @@ snakehead::Int double_(snakehead::Int x);
 bool is_even(snakehead::Int x);
 
 // L65: str
-struct lambda_closure_65_95 {
+struct lambda_closure_0 {
     snakehead::str operator()(snakehead::Int __snk_key);
 
     void trace_fields(snakehead::Tracer&) const;
@@ -264,56 +264,56 @@ void hashing();
 void classes();
 
 // L132: str
-struct lambda_closure_132_42 {
+struct lambda_closure_1 {
     snakehead::str operator()(snakehead::Int __snk_key);
 
     void trace_fields(snakehead::Tracer&) const;
 };
 
 // L132: lambda a, b:
-struct lambda_closure_132_84 {
+struct lambda_closure_2 {
     snakehead::Int operator()(snakehead::Int a, snakehead::Int b);
 
     void trace_fields(snakehead::Tracer&) const;
 };
 
 // L133: lambda s:
-struct lambda_closure_133_86 {
+struct lambda_closure_3 {
     snakehead::str operator()(snakehead::str s);
 
     void trace_fields(snakehead::Tracer&) const;
 };
 
 // L134: abs
-struct lambda_closure_134_18 {
+struct lambda_closure_4 {
     snakehead::Int operator()(snakehead::Int __snk_key);
 
     void trace_fields(snakehead::Tracer&) const;
 };
 
 // L135: str
-struct lambda_closure_135_24 {
+struct lambda_closure_5 {
     snakehead::str operator()(snakehead::Int __snk_key);
 
     void trace_fields(snakehead::Tracer&) const;
 };
 
 // L135: str.upper
-struct lambda_closure_135_83 {
+struct lambda_closure_6 {
     snakehead::str operator()(snakehead::str __snk_key);
 
     void trace_fields(snakehead::Tracer&) const;
 };
 
 // L136: len
-struct lambda_closure_136_66 {
+struct lambda_closure_7 {
     snakehead::Int operator()(snakehead::str __snk_key);
 
     void trace_fields(snakehead::Tracer&) const;
 };
 
 // L138: str.upper
-struct lambda_closure_138_20 {
+struct lambda_closure_8 {
     snakehead::str operator()(snakehead::str __snk_key);
 
     void trace_fields(snakehead::Tracer&) const;

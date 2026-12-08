@@ -170,40 +170,40 @@ struct Holder;
 
 // L37: def same() -> T:
 template <class T>
-struct same_closure_37_8 {
+struct same_closure_0 {
     T x;
     T operator()();
     void trace_fields(snakehead::Tracer& t) const;
 };
 
-template <class T> void same_closure_37_8<T>::trace_fields(snakehead::Tracer& t) const
+template <class T> void same_closure_0<T>::trace_fields(snakehead::Tracer& t) const
 {
     snakehead::trace(t, this->x);
 }
 
 // L42: lambda:
 template <class T>
-struct lambda_closure_42_15 {
+struct lambda_closure_1 {
     T x;
     snakehead::list<T> operator()();
     void trace_fields(snakehead::Tracer& t) const;
 };
 
-template <class T> void lambda_closure_42_15<T>::trace_fields(snakehead::Tracer& t) const
+template <class T> void lambda_closure_1<T>::trace_fields(snakehead::Tracer& t) const
 {
     snakehead::trace(t, this->x);
 }
 
 // L45: def bump() -> None:
 template <class T>
-struct bump_closure_45_8 {
+struct bump_closure_2 {
     Holder* self_;
     snakehead::list<T> xs;
     void operator()();
     void trace_fields(snakehead::Tracer& t) const;
 };
 
-template <class T> void bump_closure_45_8<T>::trace_fields(snakehead::Tracer& t) const
+template <class T> void bump_closure_2<T>::trace_fields(snakehead::Tracer& t) const
 {
     snakehead::trace(t, this->self_);
     snakehead::trace(t, this->xs);
@@ -224,7 +224,7 @@ struct Holder : snakehead::Object {
         static constexpr snakehead::Function fn_{"apply", "generic_class_more.py", 36};
         SNK_FRAME(T);
         SNK_ENTER();
-        snakehead::fn<T()> same = same_closure_37_8<T>{x};
+        snakehead::fn<T()> same = same_closure_0<T>{x};
         // L39: return same()
         T result_1 = same();
         SNK_CHECK(39);
@@ -237,7 +237,7 @@ struct Holder : snakehead::Object {
         static constexpr snakehead::Function fn_{"maker", "generic_class_more.py", 41};
         SNK_FRAME(snakehead::fn<snakehead::list<T>()>);
         SNK_ENTER();
-        return lambda_closure_42_15<T>{x};
+        return lambda_closure_1<T>{x};
     }
 
     // L44: def counted[T](self, xs: list[T]) -> int:
@@ -246,7 +246,7 @@ struct Holder : snakehead::Object {
         static constexpr snakehead::Function fn_{"counted", "generic_class_more.py", 44};
         SNK_FRAME(snakehead::Int);
         SNK_ENTER();
-        snakehead::fn<void()> bump = bump_closure_45_8<T>{this, xs};
+        snakehead::fn<void()> bump = bump_closure_2<T>{this, xs};
         bump();
         SNK_CHECK(47);
         return n;
@@ -259,27 +259,27 @@ template <class T> struct Box;
 
 // L56: lambda:
 template <class T>
-struct lambda_closure_56_15 {
+struct lambda_closure_3 {
     Box<T>* self_;
     T operator()();
     void trace_fields(snakehead::Tracer& t) const;
 };
 
-template <class T> void lambda_closure_56_15<T>::trace_fields(snakehead::Tracer& t) const
+template <class T> void lambda_closure_3<T>::trace_fields(snakehead::Tracer& t) const
 {
     snakehead::trace(t, this->self_);
 }
 
 // L59: def both() -> tuple[T, U]:
 template <class T, class U>
-struct both_closure_59_8 {
+struct both_closure_4 {
     Box<T>* self_;
     U other;
     std::pair<T, U> operator()();
     void trace_fields(snakehead::Tracer& t) const;
 };
 
-template <class T, class U> void both_closure_59_8<T, U>::trace_fields(snakehead::Tracer& t) const
+template <class T, class U> void both_closure_4<T, U>::trace_fields(snakehead::Tracer& t) const
 {
     snakehead::trace(t, this->self_);
     snakehead::trace(t, this->other);
@@ -304,7 +304,7 @@ struct Box : snakehead::Object {
         static constexpr snakehead::Function fn_{"pair_with", "generic_class_more.py", 58};
         SNK_FRAME(snakehead::fn<std::pair<T, U>()>);
         SNK_ENTER();
-        snakehead::fn<std::pair<T, U>()> both = both_closure_59_8<T, U>{this, other};
+        snakehead::fn<std::pair<T, U>()> both = both_closure_4<T, U>{this, other};
         return both;
     }
 
@@ -326,7 +326,7 @@ template <class T> snakehead::fn<T()> Box<T>::getter()
     static constexpr snakehead::Function fn_{"getter", "generic_class_more.py", 55};
     SNK_FRAME(snakehead::fn<T()>);
     SNK_ENTER();
-    return lambda_closure_56_15<T>{this};
+    return lambda_closure_3<T>{this};
 }
 
 template <class T> void Box<T>::trace_fields(snakehead::Tracer& t) const
@@ -343,7 +343,7 @@ template <class T> const snakehead::Descriptor Box<T>::descriptor{"Box", nullptr
                                                                   snakehead::Kind::Class, 0,
                                                                   snakehead::object_offset_of<Box<T>>};
 // L37: def same() -> T:
-template <class T> T same_closure_37_8<T>::operator()()
+template <class T> T same_closure_0<T>::operator()()
 {
     static constexpr snakehead::Function fn_{"same", "generic_class_more.py", 37};
     SNK_FRAME(T);
@@ -351,7 +351,7 @@ template <class T> T same_closure_37_8<T>::operator()()
     return x;
 }
 // L42: lambda:
-template <class T> snakehead::list<T> lambda_closure_42_15<T>::operator()()
+template <class T> snakehead::list<T> lambda_closure_1<T>::operator()()
 {
     static constexpr snakehead::Function fn_{"<lambda>", "generic_class_more.py", 42};
     SNK_FRAME(snakehead::list<T>);
@@ -359,7 +359,7 @@ template <class T> snakehead::list<T> lambda_closure_42_15<T>::operator()()
     return snakehead::list<T>{x, x};
 }
 // L45: def bump() -> None:
-template <class T> void bump_closure_45_8<T>::operator()()
+template <class T> void bump_closure_2<T>::operator()()
 {
     static constexpr snakehead::Function fn_{"bump", "generic_class_more.py", 45};
     SNK_FRAME(void);
@@ -367,7 +367,7 @@ template <class T> void bump_closure_45_8<T>::operator()()
     self_->n += snakehead::len(xs);
 }
 // L56: lambda:
-template <class T> T lambda_closure_56_15<T>::operator()()
+template <class T> T lambda_closure_3<T>::operator()()
 {
     static constexpr snakehead::Function fn_{"<lambda>", "generic_class_more.py", 56};
     SNK_FRAME(T);
@@ -375,7 +375,7 @@ template <class T> T lambda_closure_56_15<T>::operator()()
     return self_->item;
 }
 // L59: def both() -> tuple[T, U]:
-template <class T, class U> std::pair<T, U> both_closure_59_8<T, U>::operator()()
+template <class T, class U> std::pair<T, U> both_closure_4<T, U>::operator()()
 {
     static constexpr snakehead::Function fn_{"both", "generic_class_more.py", 59};
     SNK_FRAME(std::pair<T, U>);

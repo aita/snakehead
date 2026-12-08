@@ -230,7 +230,7 @@ std::variant<snakehead::Int, snakehead::str, std::monostate> maybe(snakehead::In
     return std::variant<snakehead::Int, snakehead::str, std::monostate>{std::in_place_index<2>};
 }
 
-snakehead::str lambda_closure_104_30::operator()(snakehead::Any x)
+snakehead::str lambda_closure_0::operator()(snakehead::Any x)
 {
     static constexpr snakehead::Function fn_{"<lambda>", "any_features.py", 104};
     SNK_FRAME(snakehead::str);
@@ -247,9 +247,9 @@ snakehead::str lambda_closure_104_30::operator()(snakehead::Any x)
     return value_1;
 }
 
-void lambda_closure_104_30::trace_fields(snakehead::Tracer&) const {}
+void lambda_closure_0::trace_fields(snakehead::Tracer&) const {}
 
-void note_closure_109_4::operator()(snakehead::Any v)
+void note_closure_1::operator()(snakehead::Any v)
 {
     static constexpr snakehead::Function fn_{"note", "any_features.py", 109};
     SNK_FRAME(void);
@@ -260,7 +260,7 @@ void note_closure_109_4::operator()(snakehead::Any v)
     seen.append(kind_of_1);
 }
 
-void note_closure_109_4::trace_fields(snakehead::Tracer& t) const
+void note_closure_1::trace_fields(snakehead::Tracer& t) const
 {
     snakehead::trace(t, this->seen);
 }
@@ -324,7 +324,7 @@ void main()
         snakehead::print(name, tmp_4);
     }
     snakehead::fn<snakehead::str(snakehead::Any)> f = ::snk::any_features::kind_of;
-    snakehead::fn<snakehead::str(snakehead::Any)> g = lambda_closure_104_30{};
+    snakehead::fn<snakehead::str(snakehead::Any)> g = lambda_closure_0{};
     // L105: print(f(1.5), f([1]), g(2), g("s"), g(None))
     snakehead::str result_1 = f(snakehead::box(1.5));
     SNK_CHECK(105);
@@ -338,7 +338,7 @@ void main()
     SNK_CHECK(105);
     snakehead::print(result_1, result_2, result_3, result_4, result_5);
     snakehead::list<snakehead::str> seen;
-    snakehead::fn<void(snakehead::Any)> note = note_closure_109_4{seen};
+    snakehead::fn<void(snakehead::Any)> note = note_closure_1{seen};
     snakehead::Any v;
     ::snk::any_features::values* values_1 = snakehead::make<::snk::any_features::values>();
     while (values_1->__snk_next(v)) {

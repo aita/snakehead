@@ -79,7 +79,7 @@ const snakehead::Descriptor W::descriptor{"W", nullptr, &W::gc_type, "__main__",
                                           snakehead::Kind::Class, 0,
                                           snakehead::object_offset_of<W>};
 
-void f_closure_34_8::trace_fields(snakehead::Tracer& t) const
+void f_closure_0::trace_fields(snakehead::Tracer& t) const
 {
     snakehead::trace(t, this->self_);
     snakehead::trace(t, this->__snk_u_self_);
@@ -101,7 +101,7 @@ snakehead::fn<snakehead::Int()> K::make()
     SNK_FRAME(snakehead::fn<snakehead::Int()>);
     SNK_ENTER();
     snakehead::Int __snk_u_self_ = 10;
-    snakehead::fn<snakehead::Int()> f = f_closure_34_8{this, __snk_u_self_};
+    snakehead::fn<snakehead::Int()> f = f_closure_0{this, __snk_u_self_};
     return f;
 }
 
@@ -182,7 +182,7 @@ const snakehead::Descriptor P::descriptor{"P", nullptr, &P::gc_type, "__main__",
                                           snakehead::object_offset_of<P>};
 
 // L34: def f() -> int:
-snakehead::Int f_closure_34_8::operator()()
+snakehead::Int f_closure_0::operator()()
 {
     static constexpr snakehead::Function fn_{"f", "member_spellings.py", 34};
     SNK_FRAME(snakehead::Int);

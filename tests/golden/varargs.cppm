@@ -198,7 +198,7 @@ snakehead::str head_tail(snakehead::Int first, snakehead::tuple_of<snakehead::In
 snakehead::Int order(snakehead::str tag);
 
 // L124: def add(*xs: int, extra: int = 0) -> int:
-struct add_closure_124_4 {
+struct add_closure_0 {
     snakehead::Int base;
     snakehead::Int operator()(snakehead::tuple_of<snakehead::Int> xs, snakehead::Int extra = 0);
 

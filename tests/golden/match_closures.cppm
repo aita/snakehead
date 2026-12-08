@@ -18,7 +18,7 @@ import snakehead;
 export namespace snk::match_closures {
 
 // L11: lambda:
-struct lambda_closure_11_26 {
+struct lambda_closure_0 {
     snakehead::Cell<snakehead::Int>* n;
     snakehead::str operator()();
 
@@ -26,7 +26,7 @@ struct lambda_closure_11_26 {
 };
 
 // L13: lambda:
-struct lambda_closure_13_26 {
+struct lambda_closure_1 {
     snakehead::Cell<snakehead::str>* s;
     snakehead::str operator()();
 

@@ -16,7 +16,7 @@ import textwrap;
 
 namespace snk::std_textwrap {
 
-bool lambda_closure_12_56::operator()(snakehead::str line)
+bool lambda_closure_0::operator()(snakehead::str line)
 {
     static constexpr snakehead::Function fn_{"<lambda>", "std_textwrap.py", 12};
     SNK_FRAME(bool);
@@ -24,9 +24,9 @@ bool lambda_closure_12_56::operator()(snakehead::str line)
     return line.startswith("t");
 }
 
-void lambda_closure_12_56::trace_fields(snakehead::Tracer&) const {}
+void lambda_closure_0::trace_fields(snakehead::Tracer&) const {}
 
-bool lambda_closure_13_42::operator()(snakehead::str line)
+bool lambda_closure_1::operator()(snakehead::str line)
 {
     static constexpr snakehead::Function fn_{"<lambda>", "std_textwrap.py", 13};
     SNK_FRAME(bool);
@@ -34,9 +34,9 @@ bool lambda_closure_13_42::operator()(snakehead::str line)
     return true;
 }
 
-void lambda_closure_13_42::trace_fields(snakehead::Tracer&) const {}
+void lambda_closure_1::trace_fields(snakehead::Tracer&) const {}
 
-bool lambda_closure_13_101::operator()(snakehead::str line)
+bool lambda_closure_2::operator()(snakehead::str line)
 {
     static constexpr snakehead::Function fn_{"<lambda>", "std_textwrap.py", 13};
     SNK_FRAME(bool);
@@ -44,7 +44,7 @@ bool lambda_closure_13_101::operator()(snakehead::str line)
     return true;
 }
 
-void lambda_closure_13_101::trace_fields(snakehead::Tracer&) const {}
+void lambda_closure_2::trace_fields(snakehead::Tracer&) const {}
 
 // L6: def main() -> None:
 void main()
@@ -95,8 +95,7 @@ void main()
     snakehead::str tmp_10 = snakehead::repr(indent_2);
     snakehead::print(tmp_9, tmp_10);
     // L12: print(repr(textwrap.indent("one\ntwo\nthree", "# ", lambda line: line.startswith("t"))), repr(textwrap.indent("", "x")))
-    snakehead::str indent_3 = ::snk::textwrap::indent("one\ntwo\nthree", "# ",
-                                                      lambda_closure_12_56{});
+    snakehead::str indent_3 = ::snk::textwrap::indent("one\ntwo\nthree", "# ", lambda_closure_0{});
     SNK_CHECK(12);
     snakehead::str tmp_11 = snakehead::repr(indent_3);
     snakehead::str indent_4 = ::snk::textwrap::indent("", "x", nullptr);
@@ -104,10 +103,10 @@ void main()
     snakehead::str tmp_12 = snakehead::repr(indent_4);
     snakehead::print(tmp_11, tmp_12);
     // L13: print(repr(textwrap.indent("x\n", "", lambda line: True)), repr(textwrap.indent("  \n\t\n", "-", lambda line: True)))
-    snakehead::str indent_5 = ::snk::textwrap::indent("x\n", "", lambda_closure_13_42{});
+    snakehead::str indent_5 = ::snk::textwrap::indent("x\n", "", lambda_closure_1{});
     SNK_CHECK(13);
     snakehead::str tmp_13 = snakehead::repr(indent_5);
-    snakehead::str indent_6 = ::snk::textwrap::indent("  \n\t\n", "-", lambda_closure_13_101{});
+    snakehead::str indent_6 = ::snk::textwrap::indent("  \n\t\n", "-", lambda_closure_2{});
     SNK_CHECK(13);
     snakehead::str tmp_14 = snakehead::repr(indent_6);
     snakehead::print(tmp_13, tmp_14);

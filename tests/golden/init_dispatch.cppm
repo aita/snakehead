@@ -53,7 +53,7 @@ struct Derived : Base {
 struct Widget;
 
 // L35: def grow(k: int) -> int:
-struct grow_closure_35_8 {
+struct grow_closure_0 {
     Widget* self_;
     snakehead::Int operator()(snakehead::Int k);
     void trace_fields(snakehead::Tracer& t) const;

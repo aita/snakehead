@@ -51,7 +51,7 @@ void pairs()
     snakehead::print(__snk_u___1, case_, __snk_u_case_);
 }
 
-snakehead::Int inner_closure_44_4::operator()()
+snakehead::Int inner_closure_0::operator()()
 {
     static constexpr snakehead::Function fn_{"inner", "name_spellings.py", 44};
     SNK_FRAME(snakehead::Int);
@@ -59,7 +59,7 @@ snakehead::Int inner_closure_44_4::operator()()
     return n__ * 10 + __snk_u_n__;
 }
 
-void inner_closure_44_4::trace_fields(snakehead::Tracer& t) const
+void inner_closure_0::trace_fields(snakehead::Tracer& t) const
 {
     snakehead::trace(t, this->__snk_u_n__);
     snakehead::trace(t, this->n__);
@@ -73,7 +73,7 @@ void nested()
     SNK_ENTER();
     snakehead::Int n__ = 1;
     snakehead::Int __snk_u_n__ = 2;
-    snakehead::fn<snakehead::Int()> inner = inner_closure_44_4{__snk_u_n__, n__};
+    snakehead::fn<snakehead::Int()> inner = inner_closure_0{__snk_u_n__, n__};
     // L47: print(inner())
     snakehead::Int result_1 = inner();
     SNK_CHECK(47);

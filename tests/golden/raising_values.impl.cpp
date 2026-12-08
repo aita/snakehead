@@ -167,7 +167,7 @@ snakehead::str run(snakehead::fn<void()> action)
     return result;
 }
 
-snakehead::Int capped_closure_72_4::operator()(snakehead::Int x)
+snakehead::Int capped_closure_0::operator()(snakehead::Int x)
 {
     static constexpr snakehead::Function fn_{"capped", "raising_values.py", 72};
     SNK_FRAME(snakehead::Int);
@@ -181,12 +181,12 @@ snakehead::Int capped_closure_72_4::operator()(snakehead::Int x)
     return x;
 }
 
-void capped_closure_72_4::trace_fields(snakehead::Tracer& t) const
+void capped_closure_0::trace_fields(snakehead::Tracer& t) const
 {
     snakehead::trace(t, this->limit);
 }
 
-snakehead::Int lambda_closure_76_45::operator()(snakehead::Int x)
+snakehead::Int lambda_closure_1::operator()(snakehead::Int x)
 {
     static constexpr snakehead::Function fn_{"<lambda>", "raising_values.py", 76};
     SNK_FRAME(snakehead::Int);
@@ -194,9 +194,9 @@ snakehead::Int lambda_closure_76_45::operator()(snakehead::Int x)
     return x - 1;
 }
 
-void lambda_closure_76_45::trace_fields(snakehead::Tracer&) const {}
+void lambda_closure_1::trace_fields(snakehead::Tracer&) const {}
 
-void flaky_closure_80_4::operator()()
+void flaky_closure_2::operator()()
 {
     static constexpr snakehead::Function fn_{"flaky", "raising_values.py", 80};
     SNK_FRAME(void);
@@ -208,12 +208,12 @@ void flaky_closure_80_4::operator()()
     }
 }
 
-void flaky_closure_80_4::trace_fields(snakehead::Tracer& t) const
+void flaky_closure_2::trace_fields(snakehead::Tracer& t) const
 {
     snakehead::trace(t, this->attempts);
 }
 
-bool lambda_closure_93_30::operator()(snakehead::Int x)
+bool lambda_closure_3::operator()(snakehead::Int x)
 {
     static constexpr snakehead::Function fn_{"<lambda>", "raising_values.py", 93};
     SNK_FRAME(bool);
@@ -221,9 +221,9 @@ bool lambda_closure_93_30::operator()(snakehead::Int x)
     return x > 4;
 }
 
-void lambda_closure_93_30::trace_fields(snakehead::Tracer&) const {}
+void lambda_closure_3::trace_fields(snakehead::Tracer&) const {}
 
-bool lambda_closure_94_31::operator()(snakehead::str s)
+bool lambda_closure_4::operator()(snakehead::str s)
 {
     static constexpr snakehead::Function fn_{"<lambda>", "raising_values.py", 94};
     SNK_FRAME(bool);
@@ -231,7 +231,7 @@ bool lambda_closure_94_31::operator()(snakehead::str s)
     return s == "z";
 }
 
-void lambda_closure_94_31::trace_fields(snakehead::Tracer&) const {}
+void lambda_closure_4::trace_fields(snakehead::Tracer&) const {}
 
 // L64: def main() -> None:
 void main()
@@ -258,10 +258,10 @@ void main()
         }));
     SNK_PASS
     snakehead::Int limit = 10;
-    snakehead::fn<snakehead::Int(snakehead::Int)> capped = capped_closure_72_4{limit};
+    snakehead::fn<snakehead::Int(snakehead::Int)> capped = capped_closure_0{limit};
     // L76: print(apply_all([check_positive, capped, lambda x: x - 1], 20))
     snakehead::fn<snakehead::Int(snakehead::Int)> tmp_1 = ::snk::raising_values::check_positive;
-    snakehead::fn<snakehead::Int(snakehead::Int)> tmp_2 = lambda_closure_76_45{};
+    snakehead::fn<snakehead::Int(snakehead::Int)> tmp_2 = lambda_closure_1{};
     snakehead::list<snakehead::Int> apply_all_1 = ::snk::raising_values::apply_all(snakehead::list<snakehead::fn<snakehead::Int(snakehead::Int)>>{tmp_1, capped, tmp_2},
                                                                                    20);
     SNK_CHECK(76);
@@ -272,7 +272,7 @@ void main()
     SNK_CHECK(77);
     snakehead::print(apply_all_2);
     attempts->value = 0;
-    snakehead::fn<void()> flaky = flaky_closure_80_4{attempts};
+    snakehead::fn<void()> flaky = flaky_closure_2{attempts};
     // L85: print(run(flaky), run(flaky), attempts)
     snakehead::str run_1 = ::snk::raising_values::run(flaky);
     SNK_CHECK(85);
@@ -301,13 +301,13 @@ void main()
     SNK_PASS
     // L93: print(first_of([1, 5, 9], lambda x: x > 4))
     snakehead::list<snakehead::Int> xs = snakehead::list<snakehead::Int>{1, 5, 9};
-    snakehead::fn<bool(snakehead::Int)> test = lambda_closure_93_30{};
+    snakehead::fn<bool(snakehead::Int)> test = lambda_closure_3{};
     snakehead::Int first_of_1 = ::snk::raising_values::first_of<snakehead::Int>(xs, test);
     SNK_CHECK(93);
     snakehead::print(first_of_1);
     // L94: print(first_of(["a", "b"], lambda s: s == "z"))
     snakehead::list<snakehead::str> xs_1 = snakehead::list<snakehead::str>{"a", "b"};
-    snakehead::fn<bool(snakehead::str)> test_1 = lambda_closure_94_31{};
+    snakehead::fn<bool(snakehead::str)> test_1 = lambda_closure_4{};
     snakehead::str first_of_2 = ::snk::raising_values::first_of<snakehead::str>(xs_1, test_1);
     SNK_CHECK(94);
     snakehead::print(first_of_2);

@@ -699,14 +699,14 @@ snakehead::str _contextmanager_tag();
 export namespace snk::contextlib_contextmanager {
 
 // L109: contextmanager def plain() -> Iterator[int]:
-struct _contextmanager_plain_closure_109_5 {
+struct _contextmanager_plain_closure_0 {
     snakehead::Generator<snakehead::Int, snakehead::NoneType, snakehead::NoneType>* operator()();
 
     void trace_fields(snakehead::Tracer&) const;
 };
 
 // L110: def plain() -> Iterator[int]:
-struct plain_closure_110_4 {
+struct plain_closure_1 {
     snakehead::fn<snakehead::Generator<snakehead::Int, snakehead::NoneType, snakehead::NoneType>*()> _contextmanager_plain;
     ::snk::contextlib::GeneratorContextManager_<snakehead::Int>* operator()();
 
@@ -714,7 +714,7 @@ struct plain_closure_110_4 {
 };
 
 // L117: contextmanager def captured(n: int) -> Iterator[str]:
-struct _contextmanager_captured_closure_117_5 {
+struct _contextmanager_captured_closure_2 {
     snakehead::str prefix;
     snakehead::Generator<snakehead::str, snakehead::NoneType, snakehead::NoneType>* operator()(snakehead::Int n);
 
@@ -722,7 +722,7 @@ struct _contextmanager_captured_closure_117_5 {
 };
 
 // L118: def captured(n: int) -> Iterator[str]:
-struct captured_closure_118_4 {
+struct captured_closure_3 {
     snakehead::fn<snakehead::Generator<snakehead::str, snakehead::NoneType, snakehead::NoneType>*(snakehead::Int)> _contextmanager_captured;
     ::snk::contextlib::GeneratorContextManager_<snakehead::str>* operator()(snakehead::Int n);
 

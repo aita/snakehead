@@ -22,7 +22,7 @@ import string;
 
 namespace snk::std_functools_operator {
 
-snakehead::Int lambda_closure_12_72::operator()(snakehead::Int a, snakehead::Int b)
+snakehead::Int lambda_closure_0::operator()(snakehead::Int a, snakehead::Int b)
 {
     static constexpr snakehead::Function fn_{"<lambda>", "std_functools_operator.py", 12};
     SNK_FRAME(snakehead::Int);
@@ -30,7 +30,7 @@ snakehead::Int lambda_closure_12_72::operator()(snakehead::Int a, snakehead::Int
     return a > b ? a : b;
 }
 
-void lambda_closure_12_72::trace_fields(snakehead::Tracer&) const {}
+void lambda_closure_0::trace_fields(snakehead::Tracer&) const {}
 
 // L10: def main() -> None:
 void main()
@@ -48,7 +48,7 @@ void main()
                                                                        snakehead::iter_list(xs),
                                                                        snakehead::tuple_of<snakehead::Int>{1});
     SNK_CHECK(12);
-    snakehead::fn<snakehead::Int(snakehead::Int, snakehead::Int)> function = lambda_closure_12_72{};
+    snakehead::fn<snakehead::Int(snakehead::Int, snakehead::Int)> function = lambda_closure_0{};
     snakehead::Int reduce_3 = ::snk::functools::reduce<snakehead::Int>(function,
                                                                        snakehead::iter_list(xs),
                                                                        snakehead::tuple_of<snakehead::Int>());

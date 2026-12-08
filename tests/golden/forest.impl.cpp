@@ -196,7 +196,7 @@ void check_link(tree::TreeNode* p, tree::TreeNode* c)
     }
 }
 
-void on_linked_closure_67_4::operator()(tree::TreeNode* p, tree::TreeNode* c)
+void on_linked_closure_0::operator()(tree::TreeNode* p, tree::TreeNode* c)
 {
     static constexpr snakehead::Function fn_{"on_linked", "forest.py", 67};
     SNK_FRAME(void);
@@ -217,7 +217,7 @@ void on_linked_closure_67_4::operator()(tree::TreeNode* p, tree::TreeNode* c)
     }
 }
 
-void on_linked_closure_67_4::trace_fields(snakehead::Tracer& t) const
+void on_linked_closure_0::trace_fields(snakehead::Tracer& t) const
 {
     snakehead::trace(t, this->log);
 }
@@ -235,7 +235,7 @@ void install()
     SNK_CHECK(64);
     Log* log = snakehead::init(snakehead::make<Log>());
     SNK_CHECK(65);
-    snakehead::fn<void(tree::TreeNode*, tree::TreeNode*)> on_linked = on_linked_closure_67_4{log};
+    snakehead::fn<void(tree::TreeNode*, tree::TreeNode*)> on_linked = on_linked_closure_0{log};
     snakehead::host_call(tree::on_link, on_linked);
     SNK_CHECK(75);
 }

@@ -3,6 +3,11 @@
 
 type expr =
   | Id of string  (** a name or a literal *)
+  | Line of int
+      (** a Python source line the generated code passes only so that an error is reported
+          there (a traceback entry, an assertion's or an overflow's line). Printed as the
+          number; the function digests of `--timings` print 0 instead, so that moving a line
+          above a function changes no digest of it (B6). *)
   | Call of expr * expr list
   | Bin of string * expr * expr
   | Un of string * expr

@@ -22,7 +22,7 @@ export namespace snk::init_dispatch_more {
 struct Lam;
 
 // L13: lambda k:
-struct lambda_closure_13_34 {
+struct lambda_closure_0 {
     Lam* self_;
     snakehead::Int operator()(snakehead::Int k);
     void trace_fields(snakehead::Tracer& t) const;

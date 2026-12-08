@@ -232,7 +232,7 @@ bool is_even(snakehead::Int x)
     return x % 2 == 0;
 }
 
-snakehead::str lambda_closure_65_95::operator()(snakehead::Int __snk_key)
+snakehead::str lambda_closure_0::operator()(snakehead::Int __snk_key)
 {
     static constexpr snakehead::Function fn_{"<lambda>", "builtins_more.py", 65};
     SNK_FRAME(snakehead::str);
@@ -240,7 +240,7 @@ snakehead::str lambda_closure_65_95::operator()(snakehead::Int __snk_key)
     return snakehead::to_str(__snk_key);
 }
 
-void lambda_closure_65_95::trace_fields(snakehead::Tracer&) const {}
+void lambda_closure_0::trace_fields(snakehead::Tracer&) const {}
 
 // L59: def generator_values() -> None:
 void generator_values()
@@ -357,7 +357,7 @@ void generator_values()
     snakehead::list<snakehead::str> __snk_comp_65_91;
     snakehead::str __snk_elt_65_91;
     // L65: map(str, numbers(2))))
-    snakehead::fn<snakehead::str(snakehead::Int)> tmp_6 = lambda_closure_65_95{};
+    snakehead::fn<snakehead::str(snakehead::Int)> tmp_6 = lambda_closure_0{};
     snakehead::Iterator<snakehead::Int>* numbers_5 = snakehead::make<::snk::builtins_more::numbers>(2);
     snakehead::Iterator<snakehead::str>* generator_4 = snakehead::map_iter(tmp_6, numbers_5);
     snakehead::try_(
@@ -685,7 +685,7 @@ void classes()
     snakehead::print(true, false, true, true);
 }
 
-snakehead::str lambda_closure_132_42::operator()(snakehead::Int __snk_key)
+snakehead::str lambda_closure_1::operator()(snakehead::Int __snk_key)
 {
     static constexpr snakehead::Function fn_{"<lambda>", "builtins_more.py", 132};
     SNK_FRAME(snakehead::str);
@@ -693,9 +693,9 @@ snakehead::str lambda_closure_132_42::operator()(snakehead::Int __snk_key)
     return snakehead::to_str(__snk_key);
 }
 
-void lambda_closure_132_42::trace_fields(snakehead::Tracer&) const {}
+void lambda_closure_1::trace_fields(snakehead::Tracer&) const {}
 
-snakehead::Int lambda_closure_132_84::operator()(snakehead::Int a, snakehead::Int b)
+snakehead::Int lambda_closure_2::operator()(snakehead::Int a, snakehead::Int b)
 {
     static constexpr snakehead::Function fn_{"<lambda>", "builtins_more.py", 132};
     SNK_FRAME(snakehead::Int);
@@ -703,9 +703,9 @@ snakehead::Int lambda_closure_132_84::operator()(snakehead::Int a, snakehead::In
     return a * b;
 }
 
-void lambda_closure_132_84::trace_fields(snakehead::Tracer&) const {}
+void lambda_closure_2::trace_fields(snakehead::Tracer&) const {}
 
-snakehead::str lambda_closure_133_86::operator()(snakehead::str s)
+snakehead::str lambda_closure_3::operator()(snakehead::str s)
 {
     static constexpr snakehead::Function fn_{"<lambda>", "builtins_more.py", 133};
     SNK_FRAME(snakehead::str);
@@ -713,9 +713,9 @@ snakehead::str lambda_closure_133_86::operator()(snakehead::str s)
     return s;
 }
 
-void lambda_closure_133_86::trace_fields(snakehead::Tracer&) const {}
+void lambda_closure_3::trace_fields(snakehead::Tracer&) const {}
 
-snakehead::Int lambda_closure_134_18::operator()(snakehead::Int __snk_key)
+snakehead::Int lambda_closure_4::operator()(snakehead::Int __snk_key)
 {
     static constexpr snakehead::Function fn_{"<lambda>", "builtins_more.py", 134};
     SNK_FRAME(snakehead::Int);
@@ -723,9 +723,9 @@ snakehead::Int lambda_closure_134_18::operator()(snakehead::Int __snk_key)
     return snakehead::abs_int(__snk_key);
 }
 
-void lambda_closure_134_18::trace_fields(snakehead::Tracer&) const {}
+void lambda_closure_4::trace_fields(snakehead::Tracer&) const {}
 
-snakehead::str lambda_closure_135_24::operator()(snakehead::Int __snk_key)
+snakehead::str lambda_closure_5::operator()(snakehead::Int __snk_key)
 {
     static constexpr snakehead::Function fn_{"<lambda>", "builtins_more.py", 135};
     SNK_FRAME(snakehead::str);
@@ -733,9 +733,9 @@ snakehead::str lambda_closure_135_24::operator()(snakehead::Int __snk_key)
     return snakehead::to_str(__snk_key);
 }
 
-void lambda_closure_135_24::trace_fields(snakehead::Tracer&) const {}
+void lambda_closure_5::trace_fields(snakehead::Tracer&) const {}
 
-snakehead::str lambda_closure_135_83::operator()(snakehead::str __snk_key)
+snakehead::str lambda_closure_6::operator()(snakehead::str __snk_key)
 {
     static constexpr snakehead::Function fn_{"<lambda>", "builtins_more.py", 135};
     SNK_FRAME(snakehead::str);
@@ -743,9 +743,9 @@ snakehead::str lambda_closure_135_83::operator()(snakehead::str __snk_key)
     return __snk_key.upper();
 }
 
-void lambda_closure_135_83::trace_fields(snakehead::Tracer&) const {}
+void lambda_closure_6::trace_fields(snakehead::Tracer&) const {}
 
-snakehead::Int lambda_closure_136_66::operator()(snakehead::str __snk_key)
+snakehead::Int lambda_closure_7::operator()(snakehead::str __snk_key)
 {
     static constexpr snakehead::Function fn_{"<lambda>", "builtins_more.py", 136};
     SNK_FRAME(snakehead::Int);
@@ -753,9 +753,9 @@ snakehead::Int lambda_closure_136_66::operator()(snakehead::str __snk_key)
     return snakehead::len(__snk_key);
 }
 
-void lambda_closure_136_66::trace_fields(snakehead::Tracer&) const {}
+void lambda_closure_7::trace_fields(snakehead::Tracer&) const {}
 
-snakehead::str lambda_closure_138_20::operator()(snakehead::str __snk_key)
+snakehead::str lambda_closure_8::operator()(snakehead::str __snk_key)
 {
     static constexpr snakehead::Function fn_{"<lambda>", "builtins_more.py", 138};
     SNK_FRAME(snakehead::str);
@@ -763,7 +763,7 @@ snakehead::str lambda_closure_138_20::operator()(snakehead::str __snk_key)
     return __snk_key.upper();
 }
 
-void lambda_closure_138_20::trace_fields(snakehead::Tracer&) const {}
+void lambda_closure_8::trace_fields(snakehead::Tracer&) const {}
 
 // L113: def iterators() -> None:
 void iterators()
@@ -939,7 +939,7 @@ void iterators()
     snakehead::list<snakehead::str> __snk_comp_132_38;
     snakehead::str __snk_elt_132_38;
     // L132: map(str, xs)), sum(map(double, xs)), list(map(lambda a, b: a * b, xs, [1, 2, 3])))
-    snakehead::fn<snakehead::str(snakehead::Int)> tmp_1 = lambda_closure_132_42{};
+    snakehead::fn<snakehead::str(snakehead::Int)> tmp_1 = lambda_closure_1{};
     snakehead::Iterator<snakehead::str>* generator_7 = snakehead::map_iter(tmp_1,
                                                                            snakehead::iter_list(xs));
     while (generator_7->next(__snk_elt_132_38)) {
@@ -961,7 +961,7 @@ void iterators()
     snakehead::list<snakehead::Int> __snk_comp_132_80;
     snakehead::Int __snk_elt_132_80;
     // L132: map(lambda a, b: a * b, xs, [1, 2, 3])))
-    snakehead::fn<snakehead::Int(snakehead::Int, snakehead::Int)> tmp_3 = lambda_closure_132_84{};
+    snakehead::fn<snakehead::Int(snakehead::Int, snakehead::Int)> tmp_3 = lambda_closure_2{};
     snakehead::Iterator<snakehead::Int>* generator_9 = snakehead::map_iter(tmp_3,
                                                                            snakehead::iter_list(xs),
                                                                            snakehead::iter_list(snakehead::list<snakehead::Int>{1, 2, 3}));
@@ -998,7 +998,7 @@ void iterators()
     snakehead::list<snakehead::str> __snk_comp_133_79;
     snakehead::str __snk_elt_133_79;
     // L133: filter(lambda s: s, ["", "a", "", "b"])))
-    snakehead::fn<snakehead::str(snakehead::str)> tmp_4 = lambda_closure_133_86{};
+    snakehead::fn<snakehead::str(snakehead::str)> tmp_4 = lambda_closure_3{};
     snakehead::Iterator<snakehead::str>* generator_12 = snakehead::filter_iter(tmp_4,
                                                                                snakehead::iter_list(snakehead::list<snakehead::str>{"", "a", "", "b"}));
     while (generator_12->next(__snk_elt_133_79)) {
@@ -1011,7 +1011,7 @@ void iterators()
     snakehead::list<snakehead::Int> __snk_comp_134_14;
     snakehead::Int __snk_elt_134_14;
     // L134: map(abs, [-7, 3, -2])), min(filter(is_even, xs)), any(map(is_even, xs)), all(map(is_even, xs)))
-    snakehead::fn<snakehead::Int(snakehead::Int)> tmp_5 = lambda_closure_134_18{};
+    snakehead::fn<snakehead::Int(snakehead::Int)> tmp_5 = lambda_closure_4{};
     snakehead::Iterator<snakehead::Int>* generator_13 = snakehead::map_iter(tmp_5,
                                                                             snakehead::iter_list(snakehead::list<snakehead::Int>{-7, 3, -2}));
     while (generator_13->next(__snk_elt_134_14)) {
@@ -1064,7 +1064,7 @@ void iterators()
     snakehead::list<snakehead::str> __snk_comp_135_20;
     snakehead::str __snk_elt_135_20;
     // L135: map(str, xs)), sorted(set(map(double, [1, 1, 2]))), sorted(map(str.upper, ["b", "a"])))
-    snakehead::fn<snakehead::str(snakehead::Int)> tmp_8 = lambda_closure_135_24{};
+    snakehead::fn<snakehead::str(snakehead::Int)> tmp_8 = lambda_closure_5{};
     snakehead::Iterator<snakehead::str>* generator_17 = snakehead::map_iter(tmp_8,
                                                                             snakehead::iter_list(xs));
     while (generator_17->next(__snk_elt_135_20)) {
@@ -1087,7 +1087,7 @@ void iterators()
     snakehead::list<snakehead::str> __snk_comp_135_79;
     snakehead::str __snk_elt_135_79;
     // L135: map(str.upper, ["b", "a"])))
-    snakehead::fn<snakehead::str(snakehead::str)> tmp_11 = lambda_closure_135_83{};
+    snakehead::fn<snakehead::str(snakehead::str)> tmp_11 = lambda_closure_6{};
     snakehead::Iterator<snakehead::str>* generator_19 = snakehead::map_iter(tmp_11,
                                                                             snakehead::iter_list(snakehead::list<snakehead::str>{"b", "a"}));
     while (generator_19->next(__snk_elt_135_79)) {
@@ -1113,7 +1113,7 @@ void iterators()
     snakehead::list<snakehead::Int> __snk_comp_136_62;
     snakehead::Int __snk_elt_136_62;
     // L136: map(len, ["a", "bb", "ccc"])))
-    snakehead::fn<snakehead::Int(snakehead::str)> tmp_15 = lambda_closure_136_66{};
+    snakehead::fn<snakehead::Int(snakehead::str)> tmp_15 = lambda_closure_7{};
     snakehead::Iterator<snakehead::Int>* generator_21 = snakehead::map_iter(tmp_15,
                                                                             snakehead::iter_list(snakehead::list<snakehead::str>{"a", "bb", "ccc"}));
     while (generator_21->next(__snk_elt_136_62)) {
@@ -1126,7 +1126,7 @@ void iterators()
     snakehead::str word;
     // L138: for word in map(str.upper, ["x", "y"]):
     //           words.append(word)
-    snakehead::fn<snakehead::str(snakehead::str)> tmp_16 = lambda_closure_138_20{};
+    snakehead::fn<snakehead::str(snakehead::str)> tmp_16 = lambda_closure_8{};
     snakehead::Iterator<snakehead::str>* generator_22 = snakehead::map_iter(tmp_16,
                                                                             snakehead::iter_list(snakehead::list<snakehead::str>{"x", "y"}));
     while (generator_22->next(word)) {

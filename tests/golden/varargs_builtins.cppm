@@ -17,14 +17,14 @@ import snakehead;
 export namespace snk::varargs_builtins {
 
 // L9: abs
-struct lambda_closure_9_18 {
+struct lambda_closure_0 {
     snakehead::Int operator()(snakehead::Int __snk_key);
 
     void trace_fields(snakehead::Tracer&) const;
 };
 
 // L9: lambda v:
-struct lambda_closure_9_41 {
+struct lambda_closure_1 {
     bool operator()(snakehead::Int v);
 
     void trace_fields(snakehead::Tracer&) const;

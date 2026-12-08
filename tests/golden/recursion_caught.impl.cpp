@@ -422,7 +422,7 @@ snakehead::Int via(snakehead::Int n)
     return apply_1;
 }
 
-snakehead::Int lambda_closure_64_14::operator()(snakehead::Int n)
+snakehead::Int lambda_closure_0::operator()(snakehead::Int n)
 {
     static constexpr snakehead::Function fn_{"<lambda>", "recursion_caught.py", 64};
     SNK_FRAME(snakehead::Int);
@@ -433,7 +433,7 @@ snakehead::Int lambda_closure_64_14::operator()(snakehead::Int n)
     return via_1;
 }
 
-void lambda_closure_64_14::trace_fields(snakehead::Tracer&) const {}
+void lambda_closure_0::trace_fields(snakehead::Tracer&) const {}
 
 // L58: def through_value() -> None:
 void through_value()
@@ -454,7 +454,7 @@ void through_value()
     snakehead::try_(
         [&] {
             SNK_FRAME(void);
-            ::snk::recursion_caught::apply(lambda_closure_64_14{}, 0);
+            ::snk::recursion_caught::apply(lambda_closure_0{}, 0);
             SNK_CHECK(64);
         },
         snakehead::quiet(snakehead::except<snakehead::RecursionError>([&](snakehead::RecursionError*) {
@@ -463,7 +463,7 @@ void through_value()
     SNK_PASS
 }
 
-snakehead::Int deep_closure_72_4::operator()(snakehead::Int n)
+snakehead::Int deep_closure_1::operator()(snakehead::Int n)
 {
     static constexpr snakehead::Function fn_{"deep", "recursion_caught.py", 72};
     SNK_FRAME(snakehead::Int);
@@ -486,7 +486,7 @@ snakehead::Int deep_closure_72_4::operator()(snakehead::Int n)
     return result;
 }
 
-void deep_closure_72_4::trace_fields(snakehead::Tracer& t) const
+void deep_closure_1::trace_fields(snakehead::Tracer& t) const
 {
     snakehead::trace(t, this->deep);
     snakehead::trace(t, this->log);
@@ -500,7 +500,7 @@ void cleanup()
     SNK_ENTER();
     snakehead::Cell<snakehead::fn<snakehead::Int(snakehead::Int)>>* deep = snakehead::make<snakehead::Cell<snakehead::fn<snakehead::Int(snakehead::Int)>>>();
     snakehead::list<snakehead::str> log;
-    deep->value = snakehead::shaded(deep_closure_72_4{deep, log});
+    deep->value = snakehead::shaded(deep_closure_1{deep, log});
     snakehead::try_(
         [&] {
             SNK_FRAME(void);
@@ -555,7 +555,7 @@ snakehead::Int key(snakehead::Int n)
     return value_1;
 }
 
-snakehead::Int lambda_closure_108_32::operator()(snakehead::Int n)
+snakehead::Int lambda_closure_2::operator()(snakehead::Int n)
 {
     static constexpr snakehead::Function fn_{"<lambda>", "recursion_caught.py", 108};
     SNK_FRAME(snakehead::Int);
@@ -563,7 +563,7 @@ snakehead::Int lambda_closure_108_32::operator()(snakehead::Int n)
     return -n;
 }
 
-void lambda_closure_108_32::trace_fields(snakehead::Tracer&) const {}
+void lambda_closure_2::trace_fields(snakehead::Tracer&) const {}
 
 // L103: def key_function() -> None:
 void key_function()
@@ -587,7 +587,7 @@ void key_function()
     SNK_PASS
     // L108: print(sorted([3, 1, 4], key=lambda n: -n))
     snakehead::list<snakehead::Int> tmp_2 = snakehead::list<snakehead::Int>{3, 1, 4};
-    snakehead::fn<snakehead::Int(snakehead::Int)> tmp_3 = lambda_closure_108_32{};
+    snakehead::fn<snakehead::Int(snakehead::Int)> tmp_3 = lambda_closure_2{};
     snakehead::list<snakehead::Int> tmp_4 = snakehead::sorted_by(tmp_2, tmp_3, false);
     SNK_CHECK(108);
     snakehead::print(tmp_4);

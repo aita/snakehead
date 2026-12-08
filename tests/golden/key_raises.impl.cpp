@@ -91,7 +91,7 @@ snakehead::Int deep_key(snakehead::Int n)
     return value_1;
 }
 
-snakehead::Int lambda_closure_47_16::operator()(snakehead::Int n)
+snakehead::Int lambda_closure_0::operator()(snakehead::Int n)
 {
     static constexpr snakehead::Function fn_{"<lambda>", "key_raises.py", 47};
     SNK_FRAME(snakehead::Int);
@@ -99,7 +99,7 @@ snakehead::Int lambda_closure_47_16::operator()(snakehead::Int n)
     return -n;
 }
 
-void lambda_closure_47_16::trace_fields(snakehead::Tracer&) const {}
+void lambda_closure_0::trace_fields(snakehead::Tracer&) const {}
 
 // L21: def sorts() -> None:
 void sorts()
@@ -175,7 +175,7 @@ void sorts()
             snakehead::print("max: ValueError");
         })));
     SNK_PASS
-    xs.sort_by(lambda_closure_47_16{}, false);
+    xs.sort_by(lambda_closure_0{}, false);
     SNK_CHECK(47);
     snakehead::print("sorted after", xs);
 }

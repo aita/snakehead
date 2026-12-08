@@ -49,7 +49,7 @@ struct Oops : snakehead::Exception {
 };
 
 // L11: lambda:
-struct lambda_closure_11_19 {
+struct lambda_closure_0 {
     snakehead::Cell<snakehead::Int>* i;
     snakehead::Int operator()();
 
@@ -60,7 +60,7 @@ struct lambda_closure_11_19 {
 snakehead::list<snakehead::fn<snakehead::Int()>> loop_lambdas();
 
 // L18: lambda:
-struct lambda_closure_18_19 {
+struct lambda_closure_1 {
     snakehead::Cell<snakehead::str>* w;
     snakehead::str operator()();
 
@@ -71,14 +71,14 @@ struct lambda_closure_18_19 {
 snakehead::list<snakehead::fn<snakehead::str()>> loop_over_list(snakehead::list<snakehead::str> words);
 
 // L23: lambda:
-struct lambda_closure_23_30 {
+struct lambda_closure_2 {
     snakehead::str operator()();
 
     void trace_fields(snakehead::Tracer&) const;
 };
 
 // L25: lambda:
-struct lambda_closure_25_15 {
+struct lambda_closure_3 {
     snakehead::Cell<snakehead::str>* name;
     snakehead::Cell<snakehead::Int>* n;
     snakehead::str operator()();
@@ -91,7 +91,7 @@ snakehead::fn<snakehead::str()> loop_pairs(snakehead::list<std::pair<snakehead::
                                            snakehead::Int>> pairs);
 
 // L32: def peek() -> int:
-struct peek_closure_32_8 {
+struct peek_closure_4 {
     snakehead::Cell<snakehead::Int>* i;
     snakehead::Int operator()();
 
@@ -102,7 +102,7 @@ struct peek_closure_32_8 {
 snakehead::list<snakehead::Int> seen_while_looping();
 
 // L39: def bump() -> int:
-struct bump_closure_39_4 {
+struct bump_closure_5 {
     snakehead::Cell<snakehead::Int>* n;
     snakehead::Int operator()();
 
@@ -113,7 +113,7 @@ struct bump_closure_39_4 {
 snakehead::fn<snakehead::Int()> counter(snakehead::Int n_arg);
 
 // L47: lambda:
-struct lambda_closure_47_29 {
+struct lambda_closure_6 {
     snakehead::Cell<snakehead::Int>* n;
     snakehead::Int operator()();
 
@@ -124,7 +124,7 @@ struct lambda_closure_47_29 {
 snakehead::fn<snakehead::Int()> rebound_parameter(snakehead::Int n_arg);
 
 // L54: lambda:
-struct lambda_closure_54_29 {
+struct lambda_closure_7 {
     snakehead::Cell<snakehead::Int>* b;
     snakehead::Cell<snakehead::Int>* a;
     snakehead::Int operator()();
@@ -136,14 +136,14 @@ struct lambda_closure_54_29 {
 snakehead::fn<snakehead::Int()> unpacked();
 
 // L73: lambda:
-struct lambda_closure_73_29 {
+struct lambda_closure_8 {
     snakehead::str operator()();
 
     void trace_fields(snakehead::Tracer&) const;
 };
 
 // L76: lambda:
-struct lambda_closure_76_18 {
+struct lambda_closure_9 {
     snakehead::Cell<Box*>* b;
     snakehead::str operator()();
 
@@ -157,7 +157,7 @@ snakehead::fn<snakehead::str()> with_targets();
 void fail(snakehead::Int code);
 
 // L96: lambda:
-struct lambda_closure_96_38 {
+struct lambda_closure_10 {
     snakehead::Cell<Oops*>* e;
     snakehead::Int operator()();
 
@@ -168,7 +168,7 @@ struct lambda_closure_96_38 {
 snakehead::list<snakehead::Int> except_targets();
 
 // L103: def add(k: int) -> None:
-struct add_closure_103_4 {
+struct add_closure_11 {
     snakehead::Cell<snakehead::Int>* total;
     void operator()(snakehead::Int k);
 

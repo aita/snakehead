@@ -41,7 +41,7 @@ double lazy_root(double x);
 snakehead::Int lazy_module(snakehead::Int n);
 
 // L49: def inner(k: int) -> int:
-struct inner_closure_49_4 {
+struct inner_closure_0 {
     snakehead::Int n;
     snakehead::Int operator()(snakehead::Int k);
 

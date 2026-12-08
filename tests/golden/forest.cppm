@@ -95,7 +95,7 @@ struct Log : snakehead::Object {
 void check_link(tree::TreeNode* p, tree::TreeNode* c);
 
 // L67: def on_linked(p: TreeNode, c: TreeNode) -> None:
-struct on_linked_closure_67_4 {
+struct on_linked_closure_0 {
     Log* log;
     void operator()(tree::TreeNode* p, tree::TreeNode* c);
 

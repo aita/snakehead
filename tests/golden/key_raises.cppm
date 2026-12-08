@@ -43,7 +43,7 @@ snakehead::Int deep(snakehead::Int n);
 snakehead::Int deep_key(snakehead::Int n);
 
 // L47: lambda n:
-struct lambda_closure_47_16 {
+struct lambda_closure_0 {
     snakehead::Int operator()(snakehead::Int n);
 
     void trace_fields(snakehead::Tracer&) const;

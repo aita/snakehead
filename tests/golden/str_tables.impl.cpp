@@ -293,8 +293,7 @@ void percent()
     snakehead::print(__snk_formatted_85_10);
 }
 
-std::pair<double, snakehead::Int> lambda_closure_95_16::operator()(std::pair<double,
-                                                                   snakehead::Int> q)
+std::pair<double, snakehead::Int> lambda_closure_0::operator()(std::pair<double, snakehead::Int> q)
 {
     static constexpr snakehead::Function fn_{"<lambda>", "str_tables.py", 95};
     SNK_FRAME(std::pair<double, snakehead::Int>);
@@ -302,9 +301,9 @@ std::pair<double, snakehead::Int> lambda_closure_95_16::operator()(std::pair<dou
     return {std::get<0>(q), std::get<1>(q)};
 }
 
-void lambda_closure_95_16::trace_fields(snakehead::Tracer&) const {}
+void lambda_closure_0::trace_fields(snakehead::Tracer&) const {}
 
-snakehead::Int lambda_closure_97_25::operator()(std::pair<double, snakehead::Int> q)
+snakehead::Int lambda_closure_1::operator()(std::pair<double, snakehead::Int> q)
 {
     static constexpr snakehead::Function fn_{"<lambda>", "str_tables.py", 97};
     SNK_FRAME(snakehead::Int);
@@ -312,9 +311,9 @@ snakehead::Int lambda_closure_97_25::operator()(std::pair<double, snakehead::Int
     return -std::get<1>(q);
 }
 
-void lambda_closure_97_25::trace_fields(snakehead::Tracer&) const {}
+void lambda_closure_1::trace_fields(snakehead::Tracer&) const {}
 
-double lambda_closure_100_23::operator()(std::pair<double, snakehead::Int> q)
+double lambda_closure_2::operator()(std::pair<double, snakehead::Int> q)
 {
     static constexpr snakehead::Function fn_{"<lambda>", "str_tables.py", 100};
     SNK_FRAME(double);
@@ -322,7 +321,7 @@ double lambda_closure_100_23::operator()(std::pair<double, snakehead::Int> q)
     return std::get<0>(q) * snakehead::to_float(std::get<1>(q));
 }
 
-void lambda_closure_100_23::trace_fields(snakehead::Tracer&) const {}
+void lambda_closure_2::trace_fields(snakehead::Tracer&) const {}
 
 // L88: def indexing() -> None:
 void indexing()
@@ -348,12 +347,12 @@ void indexing()
                                                           std::pair<double, snakehead::Int>{0.5, 3},
                                                           std::pair<double,
                                                           snakehead::Int>{1.5, 1}};
-    ps.sort_by(lambda_closure_95_16{}, false);
+    ps.sort_by(lambda_closure_0{}, false);
     SNK_CHECK(95);
     snakehead::print(ps);
     // L97: print(sorted(ps, key=lambda q: -q[1]))
     snakehead::list<std::pair<double, snakehead::Int>> tmp_2 = snakehead::sorted_by(ps,
-                                                                                    lambda_closure_97_25{},
+                                                                                    lambda_closure_1{},
                                                                                     false);
     SNK_CHECK(97);
     snakehead::print(tmp_2);
@@ -371,7 +370,7 @@ void indexing()
                                                                                  false);
     SNK_CHECK(99);
     snakehead::print(tmp_6);
-    std::pair<double, snakehead::Int> best = snakehead::list_max_by(ps, lambda_closure_100_23{});
+    std::pair<double, snakehead::Int> best = snakehead::list_max_by(ps, lambda_closure_2{});
     SNK_CHECK(100);
     snakehead::print(std::get<0>(best) + snakehead::to_float(std::get<1>(best)));
     snakehead::Int k = 2;

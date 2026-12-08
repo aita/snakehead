@@ -17,7 +17,7 @@ import snakehead;
 
 namespace snk::match_closures {
 
-snakehead::str lambda_closure_11_26::operator()()
+snakehead::str lambda_closure_0::operator()()
 {
     static constexpr snakehead::Function fn_{"<lambda>", "match_closures.py", 11};
     SNK_FRAME(snakehead::str);
@@ -25,12 +25,12 @@ snakehead::str lambda_closure_11_26::operator()()
     return snakehead::format("int ", n->value);
 }
 
-void lambda_closure_11_26::trace_fields(snakehead::Tracer& t) const
+void lambda_closure_0::trace_fields(snakehead::Tracer& t) const
 {
     snakehead::trace(t, this->n);
 }
 
-snakehead::str lambda_closure_13_26::operator()()
+snakehead::str lambda_closure_1::operator()()
 {
     static constexpr snakehead::Function fn_{"<lambda>", "match_closures.py", 13};
     SNK_FRAME(snakehead::str);
@@ -38,7 +38,7 @@ snakehead::str lambda_closure_13_26::operator()()
     return "str " + s->value;
 }
 
-void lambda_closure_13_26::trace_fields(snakehead::Tracer& t) const
+void lambda_closure_1::trace_fields(snakehead::Tracer& t) const
 {
     snakehead::trace(t, this->s);
 }
@@ -56,10 +56,10 @@ void describe_all(snakehead::list<std::variant<snakehead::Int, snakehead::str>> 
         SNK_SAFEPOINT(8);
         if (x.index() == 0) {
             n->value = *std::get_if<0>(&x);
-            fs.append(lambda_closure_11_26{n});
+            fs.append(lambda_closure_0{n});
         } else {
             s->value = snakehead::shaded(*std::get_if<1>(&x));
-            fs.append(lambda_closure_13_26{s});
+            fs.append(lambda_closure_1{s});
         }
     }
     for (snakehead::fn<snakehead::str()> g : fs) {

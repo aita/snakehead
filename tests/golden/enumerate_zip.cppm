@@ -104,7 +104,7 @@ snakehead::Int plus(snakehead::Int a, snakehead::Int b);
 void closing();
 
 // L54: def bump() -> list[int]:
-struct bump_closure_54_4 {
+struct bump_closure_0 {
     snakehead::Cell<snakehead::Int>* n;
     snakehead::list<snakehead::Int> operator()();
 

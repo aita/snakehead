@@ -19,7 +19,7 @@ import snakehead;
 export namespace snk::generator_closures {
 
 // L10: def add(k: int) -> None:
-struct add_closure_10_4 {
+struct add_closure_0 {
     snakehead::Cell<snakehead::Int>* total;
     void operator()(snakehead::Int k);
 
@@ -53,7 +53,7 @@ struct counter final : snakehead::Generator<snakehead::Int, snakehead::NoneType,
 };
 
 // L21: lambda:
-struct lambda_closure_21_30 {
+struct lambda_closure_1 {
     snakehead::Cell<snakehead::Int>* seen;
     snakehead::Int operator()();
 

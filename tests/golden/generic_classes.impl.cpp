@@ -70,7 +70,7 @@ const snakehead::Descriptor Tag::descriptor{"Tag", nullptr, &Tag::gc_type, "__ma
                                             snakehead::Kind::Class, 0,
                                             snakehead::object_offset_of<Tag>};
 
-snakehead::Int lambda_closure_70_12::operator()(snakehead::Int x)
+snakehead::Int lambda_closure_0::operator()(snakehead::Int x)
 {
     static constexpr snakehead::Function fn_{"<lambda>", "generic_classes.py", 70};
     SNK_FRAME(snakehead::Int);
@@ -78,7 +78,7 @@ snakehead::Int lambda_closure_70_12::operator()(snakehead::Int x)
     return x * 10;
 }
 
-void lambda_closure_70_12::trace_fields(snakehead::Tracer&) const {}
+void lambda_closure_0::trace_fields(snakehead::Tracer&) const {}
 
 // L67: def main() -> None:
 void main()
@@ -98,7 +98,7 @@ void main()
     SNK_CHECK(68);
     b->put(4);
     SNK_CHECK(69);
-    b->apply(lambda_closure_70_12{});
+    b->apply(lambda_closure_0{});
     SNK_CHECK(70);
     // L71: print(b.get(), b.history, unbox(b))
     snakehead::Int get_1 = b->get();

@@ -226,7 +226,7 @@ void empty()
     snakehead::print(false, true, 0, 0, 0, 0, false, true);
 }
 
-snakehead::Int lambda_closure_121_56::operator()(snakehead::str __snk_key)
+snakehead::Int lambda_closure_0::operator()(snakehead::str __snk_key)
 {
     static constexpr snakehead::Function fn_{"<lambda>", "container_rest.py", 121};
     SNK_FRAME(snakehead::Int);
@@ -234,7 +234,7 @@ snakehead::Int lambda_closure_121_56::operator()(snakehead::str __snk_key)
     return snakehead::len(__snk_key);
 }
 
-void lambda_closure_121_56::trace_fields(snakehead::Tracer&) const {}
+void lambda_closure_0::trace_fields(snakehead::Tracer&) const {}
 
 // L110: def chains() -> None:
 void chains()
@@ -376,7 +376,7 @@ void chains()
     if (chain_9) {
         chain_9 = tmp_12 <= "ab";
         if (chain_9) {
-            snakehead::str tmp_13 = snakehead::list_max_by(words, lambda_closure_121_56{});
+            snakehead::str tmp_13 = snakehead::list_max_by(words, lambda_closure_0{});
             SNK_CHECK(121);
             chain_9 = "ab" < tmp_13;
         }

@@ -134,7 +134,7 @@ let when_ c (stmts : C.stmt list) : C.stmt =
 (* A generator machine's traceback entry at a Python line (entries): what SNK_CHECK, SNK_REQUIRE
    and SNK_RAISE add in a framed function. *)
 let tb_entry fx line : C.stmt list =
-  if fx.entries && line > 0 then [ C.s (C.ExprS (C.Call (C.Id "snakehead::tb_here", [ C.Id "&fn_"; C.Id (string_of_int line) ]))) ]
+  if fx.entries && line > 0 then [ C.s (C.ExprS (C.Call (C.Id "snakehead::tb_here", [ C.Id "&fn_"; C.Line line ]))) ]
   else []
 
 (* The test after a call, or an operation only the flag reports: SNK_CHECK at the line being

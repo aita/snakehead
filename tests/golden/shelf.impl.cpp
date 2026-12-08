@@ -92,7 +92,7 @@ snakehead::Int lazy_module(snakehead::Int n)
     return double_1 + triple_1;
 }
 
-snakehead::Int inner_closure_49_4::operator()(snakehead::Int k)
+snakehead::Int inner_closure_0::operator()(snakehead::Int k)
 {
     static constexpr snakehead::Function fn_{"inner", "shelf.py", 49};
     SNK_FRAME(snakehead::Int);
@@ -103,7 +103,7 @@ snakehead::Int inner_closure_49_4::operator()(snakehead::Int k)
     return mix_1;
 }
 
-void inner_closure_49_4::trace_fields(snakehead::Tracer& t) const
+void inner_closure_0::trace_fields(snakehead::Tracer& t) const
 {
     snakehead::trace(t, this->n);
 }
@@ -114,7 +114,7 @@ snakehead::Int nested(snakehead::Int n)
     static constexpr snakehead::Function fn_{"nested", "shelf.py", 46};
     SNK_FRAME(snakehead::Int);
     SNK_ENTER();
-    snakehead::fn<snakehead::Int(snakehead::Int)> inner = inner_closure_49_4{n};
+    snakehead::fn<snakehead::Int(snakehead::Int)> inner = inner_closure_0{n};
     // L52: return inner(1)
     snakehead::Int result_1 = inner(snakehead::Int(1));
     SNK_CHECK(52);

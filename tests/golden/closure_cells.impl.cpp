@@ -21,7 +21,7 @@ import snakehead;
 
 namespace snk::closure_cells {
 
-void lambda_closure_82_43::trace_fields(snakehead::Tracer& t) const
+void lambda_closure_12::trace_fields(snakehead::Tracer& t) const
 {
     snakehead::trace(t, this->self_);
 }
@@ -34,7 +34,7 @@ void Button::init_(snakehead::str label)
     SNK_ENTER();
     this->label = snakehead::shaded(label);
     clicks = 0;
-    on_click = snakehead::shaded(lambda_closure_82_43{this});
+    on_click = snakehead::shaded(lambda_closure_12{this});
 }
 
 // L84: def click(self) -> str:
@@ -79,7 +79,7 @@ const snakehead::Descriptor Vec::descriptor{"Vec", nullptr, nullptr, "__main__",
                                             snakehead::type_id("__main__", "Vec"),
                                             snakehead::Kind::Value};
 
-Vec lambda_closure_95_15::operator()(double k)
+Vec lambda_closure_13::operator()(double k)
 {
     static constexpr snakehead::Function fn_{"<lambda>", "closure_cells.py", 95};
     SNK_FRAME(Vec);
@@ -87,7 +87,7 @@ Vec lambda_closure_95_15::operator()(double k)
     return {self_.x * k, self_.y * k};
 }
 
-void lambda_closure_95_15::trace_fields(snakehead::Tracer& t) const
+void lambda_closure_13::trace_fields(snakehead::Tracer& t) const
 {
     snakehead::trace(t, this->self_);
 }
@@ -150,7 +150,7 @@ const snakehead::Descriptor Savings::descriptor{"Savings", &Account::descriptor,
                                                 snakehead::ancestors<Account>};
 
 // L82: lambda:
-snakehead::str lambda_closure_82_43::operator()()
+snakehead::str lambda_closure_12::operator()()
 {
     static constexpr snakehead::Function fn_{"<lambda>", "closure_cells.py", 82};
     SNK_FRAME(snakehead::str);
@@ -164,7 +164,7 @@ snakehead::fn<Vec(double)> Vec::scaler() const
     static constexpr snakehead::Function fn_{"scaler", "closure_cells.py", 94};
     SNK_FRAME(snakehead::fn<Vec(double)>);
     SNK_ENTER();
-    return lambda_closure_95_15{*this};
+    return lambda_closure_13{*this};
 }
 
 // L97: def dot(self, other: "Vec") -> float:
@@ -176,7 +176,7 @@ double Vec::dot(const Vec& other) const
     return x * other.x + y * other.y;
 }
 
-snakehead::Int bump_closure_13_4::operator()()
+snakehead::Int bump_closure_0::operator()()
 {
     static constexpr snakehead::Function fn_{"bump", "closure_cells.py", 13};
     SNK_FRAME(snakehead::Int);
@@ -185,12 +185,12 @@ snakehead::Int bump_closure_13_4::operator()()
     return count->value;
 }
 
-void bump_closure_13_4::trace_fields(snakehead::Tracer& t) const
+void bump_closure_0::trace_fields(snakehead::Tracer& t) const
 {
     snakehead::trace(t, this->count);
 }
 
-snakehead::Int peek_closure_18_4::operator()()
+snakehead::Int peek_closure_1::operator()()
 {
     static constexpr snakehead::Function fn_{"peek", "closure_cells.py", 18};
     SNK_FRAME(snakehead::Int);
@@ -198,7 +198,7 @@ snakehead::Int peek_closure_18_4::operator()()
     return count->value;
 }
 
-void peek_closure_18_4::trace_fields(snakehead::Tracer& t) const
+void peek_closure_1::trace_fields(snakehead::Tracer& t) const
 {
     snakehead::trace(t, this->count);
 }
@@ -211,12 +211,12 @@ std::pair<snakehead::fn<snakehead::Int()>, snakehead::fn<snakehead::Int()>> make
     SNK_ENTER();
     snakehead::Cell<snakehead::Int>* count = snakehead::make<snakehead::Cell<snakehead::Int>>();
     count->value = start;
-    snakehead::fn<snakehead::Int()> bump = bump_closure_13_4{count};
-    snakehead::fn<snakehead::Int()> peek = peek_closure_18_4{count};
+    snakehead::fn<snakehead::Int()> bump = bump_closure_0{count};
+    snakehead::fn<snakehead::Int()> peek = peek_closure_1{count};
     return {bump, peek};
 }
 
-snakehead::str add_closure_26_4::operator()(snakehead::str s)
+snakehead::str add_closure_2::operator()(snakehead::str s)
 {
     static constexpr snakehead::Function fn_{"add", "closure_cells.py", 26};
     SNK_FRAME(snakehead::str);
@@ -229,7 +229,7 @@ snakehead::str add_closure_26_4::operator()(snakehead::str s)
     return text->value;
 }
 
-void add_closure_26_4::trace_fields(snakehead::Tracer& t) const
+void add_closure_2::trace_fields(snakehead::Tracer& t) const
 {
     snakehead::trace(t, this->text);
 }
@@ -242,11 +242,11 @@ snakehead::fn<snakehead::str(snakehead::str)> running_text()
     SNK_ENTER();
     snakehead::Cell<snakehead::str>* text = snakehead::make<snakehead::Cell<snakehead::str>>();
     text->value = snakehead::shaded("");
-    snakehead::fn<snakehead::str(snakehead::str)> add = add_closure_26_4{text};
+    snakehead::fn<snakehead::str(snakehead::str)> add = add_closure_2{text};
     return add;
 }
 
-snakehead::Int lambda_closure_38_27::operator()()
+snakehead::Int lambda_closure_3::operator()()
 {
     static constexpr snakehead::Function fn_{"<lambda>", "closure_cells.py", 38};
     SNK_FRAME(snakehead::Int);
@@ -254,7 +254,7 @@ snakehead::Int lambda_closure_38_27::operator()()
     return x->value * 10;
 }
 
-void lambda_closure_38_27::trace_fields(snakehead::Tracer& t) const
+void lambda_closure_3::trace_fields(snakehead::Tracer& t) const
 {
     snakehead::trace(t, this->x);
 }
@@ -267,7 +267,7 @@ snakehead::list<snakehead::Int> late_binding()
     SNK_ENTER();
     snakehead::Cell<snakehead::Int>* x = snakehead::make<snakehead::Cell<snakehead::Int>>();
     x->value = 1;
-    snakehead::fn<snakehead::Int()> f = lambda_closure_38_27{x};
+    snakehead::fn<snakehead::Int()> f = lambda_closure_3{x};
     // L39: first = f()
     snakehead::Int result_1 = f();
     SNK_CHECK(39);
@@ -279,7 +279,7 @@ snakehead::list<snakehead::Int> late_binding()
     return snakehead::list<snakehead::Int>{first, result_2};
 }
 
-snakehead::Int fact_closure_45_4::operator()(snakehead::Int k)
+snakehead::Int fact_closure_4::operator()(snakehead::Int k)
 {
     static constexpr snakehead::Function fn_{"fact", "closure_cells.py", 45};
     SNK_FRAME(snakehead::Int);
@@ -293,7 +293,7 @@ snakehead::Int fact_closure_45_4::operator()(snakehead::Int k)
     return k * result_1;
 }
 
-void fact_closure_45_4::trace_fields(snakehead::Tracer& t) const
+void fact_closure_4::trace_fields(snakehead::Tracer& t) const
 {
     snakehead::trace(t, this->fact);
 }
@@ -305,14 +305,14 @@ snakehead::Int factorial(snakehead::Int n)
     SNK_FRAME(snakehead::Int);
     SNK_ENTER();
     snakehead::Cell<snakehead::fn<snakehead::Int(snakehead::Int)>>* fact = snakehead::make<snakehead::Cell<snakehead::fn<snakehead::Int(snakehead::Int)>>>();
-    fact->value = snakehead::shaded(fact_closure_45_4{fact});
+    fact->value = snakehead::shaded(fact_closure_4{fact});
     // L49: return fact(n)
     snakehead::Int result_1 = fact->value(n);
     SNK_CHECK(49);
     return result_1;
 }
 
-snakehead::Int fib_closure_55_4::operator()(snakehead::Int k)
+snakehead::Int fib_closure_5::operator()(snakehead::Int k)
 {
     static constexpr snakehead::Function fn_{"fib", "closure_cells.py", 55};
     SNK_FRAME(snakehead::Int);
@@ -333,7 +333,7 @@ snakehead::Int fib_closure_55_4::operator()(snakehead::Int k)
     return r;
 }
 
-void fib_closure_55_4::trace_fields(snakehead::Tracer& t) const
+void fib_closure_5::trace_fields(snakehead::Tracer& t) const
 {
     snakehead::trace(t, this->memo);
     snakehead::trace(t, this->fib);
@@ -347,15 +347,15 @@ snakehead::Int fib_memo(snakehead::Int n)
     SNK_ENTER();
     snakehead::Cell<snakehead::fn<snakehead::Int(snakehead::Int)>>* fib = snakehead::make<snakehead::Cell<snakehead::fn<snakehead::Int(snakehead::Int)>>>();
     snakehead::dict<snakehead::Int, snakehead::Int> memo;
-    fib->value = snakehead::shaded(fib_closure_55_4{memo, fib});
+    fib->value = snakehead::shaded(fib_closure_5{memo, fib});
     // L63: return fib(n)
     snakehead::Int result_1 = fib->value(n);
     SNK_CHECK(63);
     return result_1;
 }
 
-snakehead::str greet_closure_67_4::operator()(snakehead::str name, snakehead::str greeting,
-                                              snakehead::Int times)
+snakehead::str greet_closure_6::operator()(snakehead::str name, snakehead::str greeting,
+                                           snakehead::Int times)
 {
     static constexpr snakehead::Function fn_{"greet", "closure_cells.py", 67};
     SNK_FRAME(snakehead::str);
@@ -363,7 +363,7 @@ snakehead::str greet_closure_67_4::operator()(snakehead::str name, snakehead::st
     return (greeting + " " + name + "! ") * times;
 }
 
-void greet_closure_67_4::trace_fields(snakehead::Tracer&) const {}
+void greet_closure_6::trace_fields(snakehead::Tracer&) const {}
 
 // L66: def greet_all(names: list[str]) -> list[str]:
 snakehead::list<snakehead::str> greet_all(snakehead::list<snakehead::str> names)
@@ -372,7 +372,7 @@ snakehead::list<snakehead::str> greet_all(snakehead::list<snakehead::str> names)
     SNK_FRAME(snakehead::list<snakehead::str>);
     SNK_ENTER();
     snakehead::fn<snakehead::str(snakehead::str, snakehead::str,
-                                 snakehead::Int)> greet = greet_closure_67_4{};
+                                 snakehead::Int)> greet = greet_closure_6{};
     snakehead::list<snakehead::str> out_;
     for (snakehead::str n : names) {
         SNK_SAFEPOINT(70);
@@ -410,7 +410,7 @@ snakehead::Int apply_twice(snakehead::fn<snakehead::Int(snakehead::Int)> f, snak
     return result_1;
 }
 
-void remember_closure_148_4::operator()(snakehead::Int k)
+void remember_closure_7::operator()(snakehead::Int k)
 {
     static constexpr snakehead::Function fn_{"remember", "closure_cells.py", 148};
     SNK_FRAME(void);
@@ -418,12 +418,12 @@ void remember_closure_148_4::operator()(snakehead::Int k)
     seen.append(k);
 }
 
-void remember_closure_148_4::trace_fields(snakehead::Tracer& t) const
+void remember_closure_7::trace_fields(snakehead::Tracer& t) const
 {
     snakehead::trace(t, this->seen);
 }
 
-void add_seen_closure_154_4::operator()()
+void add_seen_closure_8::operator()()
 {
     static constexpr snakehead::Function fn_{"add_seen", "closure_cells.py", 154};
     SNK_FRAME(void);
@@ -434,7 +434,7 @@ void add_seen_closure_154_4::operator()()
     }
 }
 
-void add_seen_closure_154_4::trace_fields(snakehead::Tracer& t) const
+void add_seen_closure_8::trace_fields(snakehead::Tracer& t) const
 {
     snakehead::trace(t, this->seen);
     snakehead::trace(t, this->total);
@@ -532,7 +532,7 @@ void main()
     SNK_CHECK(145);
     snakehead::print(result_11);
     snakehead::list<snakehead::Int> seen;
-    snakehead::fn<void(snakehead::Int)> remember = remember_closure_148_4{seen};
+    snakehead::fn<void(snakehead::Int)> remember = remember_closure_7{seen};
     for (std::int64_t i = 0; i < 3; ) {
         SNK_SAFEPOINT(150);
         const std::int64_t i_end_1 = snakehead::range_block_end(i, 3, 1);
@@ -542,7 +542,7 @@ void main()
         }
     }
     total->value = 0;
-    snakehead::fn<void()> add_seen = add_seen_closure_154_4{seen, total};
+    snakehead::fn<void()> add_seen = add_seen_closure_8{seen, total};
     add_seen();
     SNK_CHECK(158);
     // L159: print(assigned_inside())
@@ -552,7 +552,7 @@ void main()
     snakehead::print(seen, total->value, seen[total->value]);
 }
 
-void setk_closure_169_4::operator()(snakehead::Int v)
+void setk_closure_9::operator()(snakehead::Int v)
 {
     static constexpr snakehead::Function fn_{"setk", "closure_cells.py", 169};
     SNK_FRAME(void);
@@ -560,12 +560,12 @@ void setk_closure_169_4::operator()(snakehead::Int v)
     k->value = v;
 }
 
-void setk_closure_169_4::trace_fields(snakehead::Tracer& t) const
+void setk_closure_9::trace_fields(snakehead::Tracer& t) const
 {
     snakehead::trace(t, this->k);
 }
 
-void deep_closure_174_8::operator()()
+void deep_closure_10::operator()()
 {
     static constexpr snakehead::Function fn_{"deep", "closure_cells.py", 174};
     SNK_FRAME(void);
@@ -573,23 +573,23 @@ void deep_closure_174_8::operator()()
     total->value = 7;
 }
 
-void deep_closure_174_8::trace_fields(snakehead::Tracer& t) const
+void deep_closure_10::trace_fields(snakehead::Tracer& t) const
 {
     snakehead::trace(t, this->total);
 }
 
-snakehead::Int outer_closure_173_4::operator()()
+snakehead::Int outer_closure_11::operator()()
 {
     static constexpr snakehead::Function fn_{"outer", "closure_cells.py", 173};
     SNK_FRAME(snakehead::Int);
     SNK_ENTER();
-    snakehead::fn<void()> deep = deep_closure_174_8{total};
+    snakehead::fn<void()> deep = deep_closure_10{total};
     deep();
     SNK_CHECK(177);
     return total->value;
 }
 
-void outer_closure_173_4::trace_fields(snakehead::Tracer& t) const
+void outer_closure_11::trace_fields(snakehead::Tracer& t) const
 {
     snakehead::trace(t, this->total);
 }
@@ -604,8 +604,8 @@ std::pair<snakehead::Int, snakehead::Int> assigned_inside()
     snakehead::Cell<snakehead::Int>* total = snakehead::make<snakehead::Cell<snakehead::Int>>();
     k->value = 1;
     total->value = 0;
-    snakehead::fn<void(snakehead::Int)> setk = setk_closure_169_4{k};
-    snakehead::fn<snakehead::Int()> outer = outer_closure_173_4{total};
+    snakehead::fn<void(snakehead::Int)> setk = setk_closure_9{k};
+    snakehead::fn<snakehead::Int()> outer = outer_closure_11{total};
     setk(snakehead::Int(5));
     SNK_CHECK(179);
     // L180: return (k, outer() + total)

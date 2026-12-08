@@ -173,7 +173,7 @@ struct avg_gen final : snakehead::Generator<double, double, snakehead::NoneType>
 export namespace snk::generator_nested {
 
 // L11: def each(extra: int) -> Iterator[int]:
-struct each_closure_11_4 {
+struct each_closure_0 {
     snakehead::list<snakehead::Int> xs;
     snakehead::Int offset;
     snakehead::Int k;
@@ -186,7 +186,7 @@ struct each_closure_11_4 {
 snakehead::list<snakehead::Int> scaled(snakehead::list<snakehead::Int> xs, snakehead::Int k);
 
 // L21: def walk() -> Iterator[str]:
-struct walk_closure_21_4 {
+struct walk_closure_1 {
     snakehead::list<snakehead::str> xs;
     snakehead::str label;
     snakehead::Iterator<snakehead::str>* operator()();
@@ -198,7 +198,7 @@ struct walk_closure_21_4 {
 void first_two(snakehead::list<snakehead::str> xs);
 
 // L37: def count(n: int) -> Iterator[int]:
-struct count_closure_37_4 {
+struct count_closure_2 {
     snakehead::Int start;
     snakehead::Iterator<snakehead::Int>* operator()(snakehead::Int n);
 
@@ -209,7 +209,7 @@ struct count_closure_37_4 {
 snakehead::fn<snakehead::Iterator<snakehead::Int>*(snakehead::Int)> make_counter(snakehead::Int start);
 
 // L48: def inner() -> Iterator[str]:
-struct inner_closure_48_8 {
+struct inner_closure_3 {
     snakehead::list<snakehead::str> names;
     snakehead::str prefix;
     snakehead::Iterator<snakehead::str>* operator()();
@@ -218,7 +218,7 @@ struct inner_closure_48_8 {
 };
 
 // L47: def middle() -> None:
-struct middle_closure_47_4 {
+struct middle_closure_4 {
     snakehead::list<snakehead::str> names;
     snakehead::str prefix;
     void operator()();
@@ -230,7 +230,7 @@ struct middle_closure_47_4 {
 void outer(snakehead::list<snakehead::str> names);
 
 // L61: def avg() -> Generator[float, float, None]:
-struct avg_closure_61_4 {
+struct avg_closure_5 {
     double scale;
     snakehead::Generator<double, double, snakehead::NoneType>* operator()();
 

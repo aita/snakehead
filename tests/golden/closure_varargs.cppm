@@ -17,7 +17,7 @@ import snakehead;
 export namespace snk::closure_varargs {
 
 // L8: def f(a: int, /, *rest: int, k: int = scale, m: str = "x") -> str:
-struct f_closure_8_4 {
+struct f_closure_0 {
     snakehead::str operator()(snakehead::Int a, snakehead::tuple_of<snakehead::Int> rest,
                               snakehead::Int k, snakehead::str m = "x");
 

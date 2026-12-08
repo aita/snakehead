@@ -197,7 +197,7 @@ snakehead::str tested_again(Box* b, std::variant<snakehead::Int, std::monostate>
 void assigned_fields();
 
 // L104: lambda k:
-struct lambda_closure_104_53 {
+struct lambda_closure_0 {
     std::pair<snakehead::Int, snakehead::Int> operator()(std::pair<snakehead::Int,
                                                          snakehead::Int> k);
 

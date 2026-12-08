@@ -144,14 +144,14 @@ snakehead::Any tag(snakehead::Int n);
 std::variant<snakehead::Int, snakehead::str, std::monostate> maybe(snakehead::Int n);
 
 // L104: lambda x:
-struct lambda_closure_104_30 {
+struct lambda_closure_0 {
     snakehead::str operator()(snakehead::Any x);
 
     void trace_fields(snakehead::Tracer&) const;
 };
 
 // L109: def note(v: Any) -> None:
-struct note_closure_109_4 {
+struct note_closure_1 {
     snakehead::list<snakehead::str> seen;
     void operator()(snakehead::Any v);
 

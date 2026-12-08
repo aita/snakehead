@@ -51,21 +51,21 @@ struct Button : snakehead::Object {
 struct Counter;
 
 // L76: lambda x:
-struct lambda_closure_76_15 {
+struct lambda_closure_11 {
     Counter* self_;
     snakehead::Int operator()(snakehead::Int x);
     void trace_fields(snakehead::Tracer& t) const;
 };
 
 // L79: def bump(x: int) -> None:
-struct bump_closure_79_8 {
+struct bump_closure_12 {
     Counter* self_;
     void operator()(snakehead::Int x);
     void trace_fields(snakehead::Tracer& t) const;
 };
 
 // L88: lambda:
-struct lambda_closure_88_39 {
+struct lambda_closure_13 {
     Counter* self_;
     snakehead::str name;
     snakehead::str prefix;
@@ -74,7 +74,7 @@ struct lambda_closure_88_39 {
 };
 
 // L87: def show(name: str) -> str:
-struct show_closure_87_8 {
+struct show_closure_14 {
     Counter* self_;
     snakehead::str prefix;
     snakehead::str operator()(snakehead::str name);
@@ -111,7 +111,7 @@ snakehead::list<snakehead::Int> apply_all(snakehead::list<snakehead::fn<snakehea
                                           snakehead::Int x);
 
 // L28: def add(x: int) -> int:
-struct add_closure_28_4 {
+struct add_closure_0 {
     snakehead::Int n;
     snakehead::Int operator()(snakehead::Int x);
 
@@ -122,7 +122,7 @@ struct add_closure_28_4 {
 snakehead::fn<snakehead::Int(snakehead::Int)> make_adder(snakehead::Int n);
 
 // L34: lambda v:
-struct lambda_closure_34_11 {
+struct lambda_closure_1 {
     double k;
     double operator()(double v);
 
@@ -133,7 +133,7 @@ struct lambda_closure_34_11 {
 snakehead::fn<double(double)> make_scaler(double k);
 
 // L38: lambda x:
-struct lambda_closure_38_11 {
+struct lambda_closure_2 {
     snakehead::fn<snakehead::Int(snakehead::Int)> g;
     snakehead::fn<snakehead::Int(snakehead::Int)> f;
     snakehead::Int operator()(snakehead::Int x);
@@ -149,7 +149,7 @@ snakehead::fn<snakehead::Int(snakehead::Int)> compose(snakehead::fn<snakehead::I
 snakehead::Int count_if(snakehead::list<Item*> items, snakehead::fn<bool(Item*)> test);
 
 // L53: def inner(j: int) -> str:
-struct inner_closure_53_8 {
+struct inner_closure_3 {
     snakehead::str sep;
     snakehead::str prefix;
     snakehead::str operator()(snakehead::Int j);
@@ -158,7 +158,7 @@ struct inner_closure_53_8 {
 };
 
 // L52: def text(i: int) -> str:
-struct text_closure_52_4 {
+struct text_closure_4 {
     snakehead::str sep;
     snakehead::str prefix;
     snakehead::str operator()(snakehead::Int i);
@@ -173,7 +173,7 @@ snakehead::fn<snakehead::str(snakehead::Int)> make_counter_text(snakehead::str p
 void say_hello();
 
 // L98: lambda i:
-struct lambda_closure_98_11 {
+struct lambda_closure_5 {
     snakehead::list<snakehead::Int> xs;
     snakehead::Int operator()(snakehead::Int i);
 
@@ -184,14 +184,14 @@ struct lambda_closure_98_11 {
 snakehead::fn<snakehead::Int(snakehead::Int)> pick(snakehead::list<snakehead::Int> xs);
 
 // L104: lambda x:
-struct lambda_closure_104_35 {
+struct lambda_closure_6 {
     snakehead::Int operator()(snakehead::Int x);
 
     void trace_fields(snakehead::Tracer&) const;
 };
 
 // L111: lambda it:
-struct lambda_closure_111_26 {
+struct lambda_closure_7 {
     snakehead::Int limit;
     bool operator()(Item* it);
 
@@ -199,14 +199,14 @@ struct lambda_closure_111_26 {
 };
 
 // L111: lambda it:
-struct lambda_closure_111_72 {
+struct lambda_closure_8 {
     bool operator()(Item* it);
 
     void trace_fields(snakehead::Tracer&) const;
 };
 
 // L117: lambda:
-struct lambda_closure_117_24 {
+struct lambda_closure_9 {
     snakehead::str greeting;
     void operator()();
 
@@ -214,7 +214,7 @@ struct lambda_closure_117_24 {
 };
 
 // L119: lambda x:
-struct lambda_closure_119_30 {
+struct lambda_closure_10 {
     snakehead::Int operator()(snakehead::Int x);
 
     void trace_fields(snakehead::Tracer&) const;

@@ -136,21 +136,21 @@ snakehead::Int log(snakehead::str what);
 void main();
 
 // L21: lambda n:
-struct lambda_closure_21_29 {
+struct lambda_closure_0 {
     snakehead::Int operator()(snakehead::Int n);
 
     void trace_fields(snakehead::Tracer&) const;
 };
 
 // L54: lambda:
-struct lambda_closure_54_47 {
+struct lambda_closure_1 {
     snakehead::Int operator()();
 
     void trace_fields(snakehead::Tracer&) const;
 };
 
 // L58: lambda p:
-struct lambda_closure_58_37 {
+struct lambda_closure_2 {
     snakehead::Int operator()(Point* p);
 
     void trace_fields(snakehead::Tracer&) const;

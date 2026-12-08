@@ -31,7 +31,7 @@ constexpr std::int64_t __snk_u_OFFSET_ = 4;
 void pairs();
 
 // L44: def inner() -> int:
-struct inner_closure_44_4 {
+struct inner_closure_0 {
     snakehead::Int __snk_u_n__;
     snakehead::Int n__;
     snakehead::Int operator()();
