@@ -1,0 +1,16 @@
+Box.__init__: noraise; noalloc
+Box.twice: noraise; noalloc
+Box.bump: noraise; noalloc
+Box.show: noraise; may allocate: line 21 allocates a str
+Box.label: noraise; noalloc
+Acc.__init__: noraise; may allocate: line 29 allocates a list
+Acc.add: noraise; may allocate: line 32 appends to a list, which can allocate
+Acc.sum2: may raise IndexError; may allocate: line 36 allocates a list
+Grid.__init__: noraise; noalloc
+Grid.total: noraise; noalloc
+Show.__init__: noraise; may allocate: line 53 allocates a str
+Show.doubled: noraise; noalloc
+Show.show: noraise; noalloc
+Pair.total: noraise; noalloc
+Pair.twice: noraise; noalloc
+main: may raise IndexError; may allocate: line 77 calls Box.show, which allocates a str (line 21)

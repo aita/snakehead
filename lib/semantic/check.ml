@@ -20,6 +20,14 @@ open Decl
 
 let error = Syntax.Diag.error
 
+(* Soft operators: while a generic class's body is checked to discover the class's
+   fields, an operator of a constrained type parameter with a constant yields the type
+   parameter, as it does for each of its types; a body that needs this is then checked once
+   per combination (monomorphise_method), where the operator's operands are concrete.
+   soft_relaxed records that the body being checked needed it. *)
+let soft_ops = ref false
+let soft_relaxed = ref false
+
 (* what the lowering uses of the checker *)
 let new_var = new_var
 let const_value = const_value
@@ -1017,6 +1025,23 @@ and check_binop fs loc op (a : expr) (b : expr) =
             (match op with A.Add -> "+" | A.Sub -> "-" | A.Mult -> "*" | A.FloorDiv -> "//" | _ -> "%") (ty_name c) (ty_name r.ty) (ty_name c)) cs;
     mk (Arith (op, a, b)) a.ty loc
     end
+  | TVar n, _
+    when !soft_ops && (match bound_of n with Some (TConstraints cs) -> List.for_all (fun c -> c = TInt || c = TFloat) cs | _ -> false) ->
+    (* a constrained type parameter and a constant, while a generic class's fields are found:
+       the type the operator keeps for each of its types; the check for each combination
+       is monomorphise_method's *)
+    soft_relaxed := true;
+    (match op with
+     | A.Div -> mk (Arith (op, a, b)) TFloat loc
+     | A.Add | A.Sub | A.Mult | A.FloorDiv | A.Mod -> mk (Arith (op, a, b)) (TVar n) loc
+     | _ -> error loc "only + - * / // %% are supported yet on a value of the constrained type parameter %s" (ty_name a.ty))
+  | _, TVar n
+    when !soft_ops && (match bound_of n with Some (TConstraints cs) -> List.for_all (fun c -> c = TInt || c = TFloat) cs | _ -> false) ->
+    soft_relaxed := true;
+    (match op with
+     | A.Div -> mk (Arith (op, a, b)) TFloat loc
+     | A.Add | A.Sub | A.Mult | A.FloorDiv | A.Mod -> mk (Arith (op, a, b)) (TVar n) loc
+     | _ -> error loc "only + - * / // %% are supported yet on a value of the constrained type parameter %s" (ty_name b.ty))
   | TVar _, _ | _, TVar _ -> error loc "operators on a value of a type parameter are not supported (give it a bound: def f[T: int])"
   | TInt, TInt -> int_binop loc op a b
   | (TInt | TFloat), (TInt | TFloat) -> (
@@ -1770,6 +1795,15 @@ and dataclass_fn fs loc n (args : A.expr list) (kws : A.keyword list) =
     call_builtin_ DictLit (TDict (TStr, vt)) loc items (List.mapi (fun i _ -> i) items)
   | _ -> assert false
 
+(* A value of a constrained type parameter of int and float, while a generic class's fields are
+   found: an operator or builtin with it keeps a symbolic type there, and the body is
+   checked once per combination. *)
+and soft_number (x : expr) =
+  match x.ty with
+  | TVar n when !soft_ops
+                && (match bound_of n with Some (TConstraints cs) -> List.for_all (fun c -> c = TInt || c = TFloat) cs | _ -> false) -> Some n
+  | _ -> None
+
 (* A call of a builtin function [n] (no local or global hides it): its handler. *)
 and call_builtin_fn fs loc n args kws =
   let one () = match simple_args fs loc n args kws 1 with [ x ] -> x | _ -> assert false in
@@ -1789,8 +1823,16 @@ and call_builtin_fn fs loc n args kws =
   | "int" when List.length args <> 1 || kws <> [] -> int_base_call fs loc args kws
   | "int" -> int_of loc (one ())
   | "float" -> float_of loc (one ())
-  | "abs" -> abs_of loc (one ())
-  | "str" -> str_builtin loc (one ())
+  | "abs" -> (
+    let x = one () in
+    match soft_number x with
+    | Some n -> soft_relaxed := true; mk (Call (Builtin { bk = Abs; info = info_of Abs (TVar n) }, [ x ], [ 0 ])) (TVar n) loc
+    | None -> abs_of loc x)
+  | "str" -> (
+    let x = one () in
+    match soft_number x with
+    | Some _ -> soft_relaxed := true; mk (Call (Builtin { bk = StrOf; info = info_of StrOf TStr }, [ x ], [ 0 ])) TStr loc
+    | None -> str_builtin loc x)
   | "repr" -> repr_of loc (one ())
   | "bool" -> bool_of loc (one ())
   | "ord" -> ord_of loc (one ())
@@ -4359,7 +4401,7 @@ and ensure_fields menv (c : cls) ~reader =
   if not c.fields_done then begin
     if Hashtbl.mem mctx.in_progress c.cname then begin
       match reader.self_cls with
-      | Some s when s == c -> ()   (* reading its own fields in __init__: they exist only once assigned *)
+      | Some s when generic_of s == c -> ()   (* reading its own fields in __init__: they exist only once assigned (an instance of it too: a constrained class's combination) *)
       | _ -> error c.cloc "the field types of %s depend on each other" c.cname
     end else begin
       Hashtbl.add mctx.in_progress c.cname ();
@@ -6867,23 +6909,53 @@ and check_method menv (c : cls) (m : meth) : stmt list =
                            (CFunc "snakehead::exception_with<snakehead::NotImplementedError>")) (TClass c) loc args in
         [ mk_stmt (Raise (Some x, None)) loc ]
       | _ ->
-        let template () =
-          with_body_context menv (c.tparams @ m.mast.type_params) (fun () -> share_targets (check_block fs m.mast.body)) in
-        let bounds = type_param_bounds menv m.mast.type_params in
-        let constrained = List.filter_map (fun (t : A.type_param) ->
-            match List.assoc_opt t.tname bounds with Some (TConstraints ts) -> Some (t.tname, ts) | _ -> None) m.mast.type_params in
+        let run ?(soft = false) () =
+          let saved_ops = !soft_ops and saved_rel = !soft_relaxed in
+          soft_ops := soft;
+          if soft then soft_relaxed := false;
+          let finish () =
+            let rel = !soft_relaxed in
+            soft_ops := saved_ops; soft_relaxed := saved_rel; rel in
+          let body =
+            try with_body_context menv (c.tparams @ m.mast.type_params)
+                  (fun () -> share_targets (check_block fs m.mast.body))
+            with e -> ignore (finish ()); raise e in
+          (body, finish ()) in
+        let constrained_of tps =
+          let bounds = type_param_bounds menv tps in
+          List.filter_map (fun (t : A.type_param) ->
+              match List.assoc_opt t.tname bounds with Some (TConstraints ts) -> Some (t.tname, ts) | _ -> None) tps in
+        let cconstrained = constrained_of c.tparams in
+        let mconstrained = constrained_of m.mast.type_params in
         let inside (l : A.loc) = l.line >= m.mloc.line && l.line <= m.mloc.end_line in
-        (* a method of a non-generic class whose own type parameters are all constrained: as for
-           a function (D4), checked once per combination of them; a generic class's
-           parameters need the class-template strategy *)
-        if c.tparams <> [] || constrained = [] || List.length constrained <> List.length m.mast.type_params then template ()
+        let restore (cl, mc, inst) =
+          mctx.closures <- cl; mctx.method_closures <- mc; pctx.instances <- inst in
+        if c.tparams <> [] then begin
+          (* a generic class whose own type parameters are all constrained (and a method's
+             own ones, if it has any, all constrained). The class's fields are found with the
+             type parameters as they are (an operator of a constrained one with a constant keeps
+             it, soft_ops); a body that needs such an operator is checked once per combination of
+             the constrained parameters, each an explicit specialisation of the member template.
+             A generic class with an unconstrained parameter cannot be specialised so (C++ has no
+             partial specialisation of a member): it stays a template and is rejected where it
+             needs a per-type operation. *)
+          if List.length cconstrained <> List.length c.tparams
+             || List.length mconstrained <> List.length m.mast.type_params then fst (run ())
+          else begin
+            let saved = (mctx.closures, mctx.method_closures, pctx.instances) in
+            let body, relaxed =
+              try let b, rel = run ~soft:true () in (Some b, rel)
+              with Syntax.Diag.Error (l, _) when inside l -> (None, true) in
+            match body with
+            | Some b when not relaxed -> b
+            | _ -> restore saved; monomorphise_method menv c m (cconstrained @ mconstrained)
+          end
+        end
+        else if mconstrained = [] || List.length mconstrained <> List.length m.mast.type_params then fst (run ())
         else begin
           let saved = (mctx.closures, mctx.method_closures, pctx.instances) in
-          try template ()
-          with Syntax.Diag.Error (l, _) when inside l ->
-            let cl, mc, inst = saved in
-            mctx.closures <- cl; mctx.method_closures <- mc; pctx.instances <- inst;
-            monomorphise_method menv c m constrained
+          try fst (run ())
+          with Syntax.Diag.Error (l, _) when inside l -> restore saved; monomorphise_method menv c m mconstrained
         end)
 
 (* A generic function whose type parameters are all constrained, checked once per combination
@@ -6894,7 +6966,7 @@ and check_method menv (c : cls) (m : meth) : stmt list =
    constrained form does not take (`x * 2` on `T: (int, float)`). The function's own body is
    then the instances' bodies one after the other, each starting from the parameters, for the
    passes after the checker (effects, escapes, levels), which see every path. *)
-and monomorphise menv (f : func) (cs : (string * ty list) list) : stmt list =
+and monomorphise menv (f : func) (cs : (string * ty list) list) (keep : A.type_param list) : stmt list =
   let rec combos = function
     | [] -> [ [] ]
     | (n, ts) :: rest -> List.concat_map (fun t -> List.map (fun c -> (n, t) :: c) (combos rest)) ts in
@@ -6911,8 +6983,9 @@ and monomorphise menv (f : func) (cs : (string * ty list) list) : stmt list =
           List.iter (fun (n, g) -> match g with Some g -> Hashtbl.replace menv.globals n g | None -> Hashtbl.remove menv.globals n) saved)
           (fun () ->
              let fs = make_scope ~function_scope:true menv ~self_cls:None ~ret:fsig.ret ~in_init:false ~gen_elt:generator params f.fast.body in
-             with_body_context menv [] (fun () -> share_targets (check_block fs f.fast.body))) in
-      let g = make_func ?fdoc:f.fdoc ?fcname:f.fcname ?generator ~fmod:f.fmod ~name:f.name ~fsig ~floc:f.floc_ ~body { f.fast with type_params = [] } in
+             with_body_context menv keep (fun () -> share_targets (check_block fs f.fast.body))) in
+      (* an unconstrained type parameter stays a template parameter of the combination *)
+      let g = make_func ?fdoc:f.fdoc ?fcname:f.fcname ?generator ~fmod:f.fmod ~name:f.name ~fsig ~floc:f.floc_ ~body { f.fast with type_params = keep } in
       (List.map snd binding, g)) (combos cs) in
   Implicit.touch ();
   f.mono <- instances;
@@ -6934,12 +7007,17 @@ and monomorphise_method menv (c : cls) (m : meth) (cs : (string * ty list) list)
       let rec subst = function TVar n when List.mem_assoc n binding -> List.assoc n binding | t -> map_ty subst t in
       let params = List.map (fun p -> { p with pty = subst p.pty; pvar = new_var p.pname (subst p.pty) }) m.msig.params in
       let msig = { params; ret = subst m.msig.ret } in
+      (* a generic class's method: self is the instance the combination makes (Box[int]), so
+         that a field of a type parameter is read as that combination's type *)
+      let self_cls =
+        if c.tparams = [] then c
+        else instantiate c (List.map (fun (t : A.type_param) -> subst (TVar t.tname)) c.tparams) in
       let saved = List.map (fun (n, _) -> (n, Hashtbl.find_opt menv.globals n)) binding in
       List.iter (fun (n, t) -> Hashtbl.replace menv.globals n (GAlias t)) binding;
       let body = Fun.protect ~finally:(fun () ->
           List.iter (fun (n, g) -> match g with Some g -> Hashtbl.replace menv.globals n g | None -> Hashtbl.remove menv.globals n) saved)
           (fun () ->
-             let fs = make_scope ~function_scope:true menv ~self_cls:(Some c) ~ret:msig.ret ~in_init:(m.mname = "__init__") ~gen_elt:None params m.mast.body in
+             let fs = make_scope ~function_scope:true menv ~self_cls:(Some self_cls) ~ret:msig.ret ~in_init:(m.mname = "__init__") ~gen_elt:None params m.mast.body in
              with_body_context menv [] (fun () -> share_targets (check_block fs m.mast.body))) in
       let g = { m with msig; mbody = body; mast = { m.mast with type_params = [] } } in
       (List.map snd binding, g)) (combos cs) in
@@ -6964,14 +7042,19 @@ and check_function menv (f : func) : stmt list =
   let bounds = type_param_bounds menv f.fast.type_params in
   let constrained = List.filter_map (fun (t : A.type_param) ->
       match List.assoc_opt t.tname bounds with Some (TConstraints ts) -> Some (t.tname, ts) | _ -> None) f.fast.type_params in
+  (* the type parameters that are not constrained stay template parameters of every combination:
+     C++ has no partial specialisation of a function template, so such a function is
+     written as overloads (one per combination of the constrained ones) with these as template
+     parameters, and the function template forwards to them (Lower.decls) *)
+  let keep = List.filter (fun (t : A.type_param) -> not (List.mem_assoc t.tname constrained)) f.fast.type_params in
   let inside (l : A.loc) = l.line >= f.floc_.line && l.line <= f.floc_.end_line in
-  if constrained = [] || List.length constrained <> List.length f.fast.type_params then template ()
+  if constrained = [] || (keep <> [] && (f.generator <> None || f.fast.is_async)) then template ()
   else begin
     let saved = (mctx.closures, pctx.instances) in
     try template ()
     with Syntax.Diag.Error (l, _) when inside l ->
       mctx.closures <- fst saved; pctx.instances <- snd saved;
-      monomorphise menv f constrained
+      monomorphise menv f constrained keep
   end
 
 (* A constant expression (folded from literals and other constants). *)

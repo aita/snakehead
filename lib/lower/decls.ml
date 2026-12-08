@@ -266,18 +266,40 @@ let lower_func (m : module_) src (f : func) : C.decl =
 
 (* A constrained generic function checked once per combination of its constraints (Hir.func.mono):
    the function template declared, then an explicit specialisation for each combination with its
-   own body, so that calls (which name their type arguments) are as for any generic function. *)
+   own body, so that calls (which name their type arguments) are as for any generic function.
+   With a type parameter that is not constrained, C++ has no partial specialisation of a
+   function template: each combination is an overload with the constrained parameters concrete
+   and the others still template parameters (a hidden name), and the function template forwards
+   to it, so calls stay as they are. *)
 let lower_mono (m : module_) src (f : func) : C.decl list =
   let decl = match lower_func m src { f with body = [] } with
     | C.DFunc d -> C.DText (d.prefix ^ Cppgen.Emit.signature { d with body = [] } ^ ";")
     | d -> d in
-  let specs = List.map (fun (tys, (g : func)) ->
-      g.raises <- f.raises; g.fails <- f.fails; g.unsafe <- f.unsafe;
-      match lower_func m src g with
-      | C.DFunc d ->
-        C.DFunc { d with comment = []; name = func_decl_cpp f ^ "<" ^ String.concat ", " (List.map cty tys) ^ ">"; prefix = "template <> inline " }
-      | d -> d) f.mono in
-  decl :: List.concat_map (fun d -> [ C.DBlank; d ]) specs
+  let partial = match f.mono with (_, g) :: _ -> g.fast.type_params <> [] | [] -> false in
+  if not partial then
+    let specs = List.map (fun (tys, (g : func)) ->
+        g.raises <- f.raises; g.fails <- f.fails; g.unsafe <- f.unsafe;
+        match lower_func m src g with
+        | C.DFunc d ->
+          C.DFunc { d with comment = []; name = func_decl_cpp f ^ "<" ^ String.concat ", " (List.map cty tys) ^ ">"; prefix = "template <> inline " }
+        | d -> d) f.mono in
+    decl :: List.concat_map (fun d -> [ C.DBlank; d ]) specs
+  else begin
+    let helper = Semantic.Names.cpp (Semantic.Names.hidden (f.name ^ "_mono")) in
+    let overloads = List.map (fun (_tys, (g : func)) ->
+        g.raises <- f.raises; g.fails <- f.fails; g.unsafe <- f.unsafe;
+        match lower_func m src g with
+        | C.DFunc d -> C.DFunc { d with comment = []; name = helper; prefix = template_prefix g ^ "inline " }
+        | d -> d) f.mono in
+    (* the function template forwards to the overload the constrained types pick *)
+    let params = param_decls ~by_value:(assigned_params f.fsig.params []) ~defaults:false f.fsig.params in
+    let args = String.concat ", " (List.map (fun (p : param) -> p.pvar.cname_) f.fsig.params) in
+    let call = helper ^ "(" ^ args ^ ")" in
+    let body = if f.fsig.ret = TNone then call ^ ";" else "return " ^ call ^ ";" in
+    let fwd = C.DText (Printf.sprintf "%sinline %s %s(%s) { %s }"
+                         (template_prefix f) (cty f.fsig.ret) (func_decl_cpp f) (String.concat ", " params) body) in
+    decl :: [ C.DBlank ] @ List.concat_map (fun d -> [ d; C.DBlank ]) overloads @ [ fwd ]
+  end
 
 (* The collector's view of a struct: each field through snakehead::trace (this->, as a field may be
    named t), the base class's fields first. *)
@@ -612,7 +634,10 @@ let lower_method_one ?(out_of_line = false) (m : module_) src (c : cls) (me : me
    (Hir.meth.mmono): the member template declared in the struct, then an explicit
    specialisation of it for each combination with its own body, so that calls (which name
    their type arguments) are as for any generic method. The specialisations are defined after
-   the class, as an out-of-line method is. *)
+   the class, as an out-of-line method is. For a generic class's method the combination
+   names the class's type arguments (the first ones, all of its parameters: Box<Int>), which
+   specialises a non-template member (template <> Int Box<Int>::twice()); a method's own type
+   arguments, if any, come after them (template <> template <> Int Box<Int>::twice<Int>()). *)
 let lower_method ?(out_of_line = false) (m : module_) src (c : cls) (me : meth) : C.member * C.decl list =
   if me.mmono = [] then lower_method_one ~out_of_line m src c me
   else begin
@@ -622,12 +647,20 @@ let lower_method ?(out_of_line = false) (m : module_) src (c : cls) (me : meth) 
     let qual = (if c.value then " const" else if overrides_host c me then " override" else "") in
     let decl = C.MText (Printf.sprintf "%s%s %s(%s)%s;" prefix (cty me.msig.ret) (method_cpp_name me)
                           (String.concat ", " params) qual) in
+    let ncls = List.length c.tparams in
     let defs = List.concat_map (fun (tys, (g : meth)) ->
+        let rec take k l = if k <= 0 then [] else match l with [] -> [] | x :: tl -> x :: take (k - 1) tl in
+        let rec drop k l = if k <= 0 then l else match l with [] -> [] | _ :: tl -> drop (k - 1) tl in
+        let ctys = take ncls tys in                       (* the class's type arguments: all of them *)
+        let mtys = drop ncls tys in                       (* the method's own *)
+        let inst = if ctys = [] then cls_cpp c
+          else cls_name c ^ "<" ^ String.concat ", " (List.map cty ctys) ^ ">" in
         let _, ds = lower_method_one ~out_of_line:true m src c g in
         List.filter_map (function
             | C.DFunc d -> Some (C.DFunc { d with
-                name = cls_cpp c ^ "::" ^ method_cpp_name me ^ "<" ^ String.concat ", " (List.map cty tys) ^ ">";
-                prefix = "template <> inline " })
+                name = inst ^ "::" ^ method_cpp_name me
+                       ^ (if mtys = [] then "" else "<" ^ String.concat ", " (List.map cty mtys) ^ ">");
+                prefix = (if ncls = 0 || mtys = [] then "template <> inline " else "template <> template <> inline ") })
             | _ -> None) ds) me.mmono in
     (decl, defs)
   end

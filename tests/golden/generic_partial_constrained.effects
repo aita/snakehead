@@ -1,0 +1,12 @@
+twice: noraise; noalloc
+total: may raise IndexError; noalloc
+countdown: noraise; noalloc
+scaled: noraise; noalloc
+bumped: noraise; noalloc
+withargs: may raise IndexError; noalloc
+append_twice: noraise; may allocate: line 40 appends to a list, which can allocate
+closed: noraise; may allocate: line 44 makes a function value, which allocates
+keep: noraise; noalloc
+main: may raise IndexError; may allocate: line 54 allocates a list
+lambda (line 44): noraise; noalloc
+lambda (line 44): noraise; noalloc

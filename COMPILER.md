@@ -2080,10 +2080,38 @@ are rejected.
   (`tests/cases/generic_constrained_closure.py`, `tests/cases/generic_constrained_generator.py`).
   An unannotated lambda whose type the constrained parameter changes needs a hint
   (`f: Callable[[T], T] = lambda ...`): inference cannot write one signature for both
-  combinations (`tests/rejects/constrained_mono_closure_hint.py`). Not yet: methods and
-  constructors whose constrained type parameters are the generic class's own (it needs a
-  class-template specialisation), and type parameters that are not all constrained
-  (C++ has no partial specialisation of a function template).
+  combinations (`tests/rejects/constrained_mono_closure_hint.py`).
+- A generic class whose own type parameters are all constrained works the same way: a
+  method or constructor that needs an operator of a class parameter with a constant
+  (`self.x = x * 2`) is checked once per combination of the class's constraints, each
+  combination an explicit specialisation of the member template with the class's type
+  arguments (`template <> inline snakehead::Int Box<snakehead::Int>::twice()`); the class
+  template's fields, written in its type parameters, give each instantiation its own field
+  layout and its own `gc_type` and `descriptor`, so `type(Box(3))` is
+  `Box<snakehead::Int>`'s descriptor and `type(Box(1.5))` `Box<double>`'s: two combinations
+  are different classes to `type()` and `is` (CPython's generic class is one class at run
+  time; recorded). The class's fields are found with the type parameters
+  as they are (an operator of a constrained one with a constant keeps it there), and a body
+  that needs no such operator stays one template. A method that calls a specialised one
+  instantiates it for the combination's types
+  (`tests/cases/generic_class_constrained.py`).
+- With only some type parameters constrained the function is written as overloads, one
+  per combination of the constrained ones, with the unconstrained ones still template
+  parameters (`template <class U> snakehead::Int __snk_twice_mono(snakehead::Int x, U y)`);
+  the function template forwards to the overload the constrained types pick
+  (`template <class T, class U> T twice(T x, U y) { return __snk_twice_mono(x, y); }`), so
+  calls and function values still name all the type arguments. A body that checks with the
+  type parameters as they are stays one template
+  (`tests/cases/generic_partial_constrained.py`).
+  Not yet: a method with a constrained type parameter of its own on a generic class with an
+  unconstrained one (`class Holder[A]` with `def twice[U: (int, float)]`), and its converse, a
+  generic method that needs a constrained class parameter concrete but has a type parameter of
+  its own that stays generic, and a generator or async def with only some parameters
+  constrained: C++ has no partial specialisation of a member function template or of a class
+  template, so these need overloads for methods too
+  (`tests/rejects/constrained_generic_class_param.py`,
+  `tests/rejects/generic_method_on_constrained_class.py`,
+  `tests/rejects/partial_generic_generator.py`).
 - A generic function as a value where a function type is expected
   (`f: Callable[[list[int]], int] = first`): its type arguments from that type.
 - Closures in a generic function: their structs are templates of its type parameters; in one
