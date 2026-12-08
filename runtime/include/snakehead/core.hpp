@@ -1013,6 +1013,18 @@ Flat flat_union(const std::variant<Inner, std::monostate>& n)
         return Flat{x};
 }
 
+// t + u of two fixed tuples: their items joined in order. A pair is a std::pair in the
+// generated code and a std::tuple in the result, except a two-item one, which is a pair.
+template <class A, class B>
+auto tuple_concat(const A& a, const B& b)
+{
+    auto t = std::tuple_cat(a, b);
+    if constexpr (std::tuple_size_v<decltype(t)> == 2)
+        return std::pair{std::get<0>(t), std::get<1>(t)};
+    else
+        return t;
+}
+
 // A field narrowed by isinstance(): the member it holds, read again where it is used. A call
 // since the test may have stored another member (Python's typing does not see it): a fault.
 template <std::size_t K, class... Ts>

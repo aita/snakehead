@@ -867,7 +867,7 @@ and lower_class_ ?(out_of_line = false) (m : module_) src (c : cls) : C.decl lis
   let ctor =
     if c.value then None   (* an aggregate: built with braces *)
     else if is_typeddict c then Some (Structural.td_ctor c)
-    else if c.dataclass && c.two_phase then Some (dc_init_method c)   (* a method: init_ *)
+    else if c.dataclass && c.two_phase && not c.dnoinit then Some (dc_init_method c)   (* a method: init_ *)
     else None
   in
   (* a script class's field zeroes itself ({}): its cell's zeroing before the constructor is

@@ -127,6 +127,8 @@ and cls = {
   mutable dinit : meth option;
       (** the __init__ @dataclass generates, as the method a subclass's super().__init__(...)
           calls (it is in no method list) *)
+  mutable dnoinit : bool;
+      (** @dataclass(init=False): no __init__ is generated; the class writes its own *)
   mutable ordered : bool;  (** a dataclass compared with < <= > >=: needs lt_ and the others *)
   mutable hashed : bool;  (** a dataclass hashed by its fields as a key or element: needs hash_key *)
   mutable ckind : ckind;  (** a NamedTuple, a TypedDict or a Protocol: what its class syntax declares *)

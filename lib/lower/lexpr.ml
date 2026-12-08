@@ -652,6 +652,11 @@ and lexpr_shape fx sx ?(text = false) (e : expr) : C.stmt list * C.expr * ik =
     let cb = if kb = KInt then C.Call (C.Dot (cb, "value"), []) else cb in
     let k = match e.ty with TFixed k -> k | _ -> assert false in
     (pre, fixed_arith k op ca cb, KNone)
+  | Arith (Syntax.Ast.Add, a, b) when (match e.ty with TTuple _ -> true | _ -> false) ->
+    (* t + u of two fixed tuples: their items joined (snakehead::tuple_concat) *)
+    let pre, xs = seq_k fx sx [ (a, "", false); (b, "", false) ] in
+    let ca, cb = match xs with [ (x, _); (y, _) ] -> (x, y) | _ -> assert false in
+    (pre, C.Call (C.Id "snakehead::tuple_concat", [ ca; cb ]), KNone)
   | Arith (Syntax.Ast.BitAnd, a, b) when masked_shift e a b <> None ->
     (* (x << n) & mask, the mask a constant that is not negative (Python's way to keep 32 bits
        of a shift): the mask's bits are below any overflow of x << n, so the shift is not

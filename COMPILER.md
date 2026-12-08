@@ -2908,8 +2908,10 @@ compares `x` with each item by `==` (`snakehead::py_contains`); a tuple of sever
 is rejected, and a u64 is not looked up there yet. The order comparisons `<`, `<=`, `>`, `>=`
 of two tuples of one type compare the items in turn (`std::pair`'s and `std::tuple`'s
 lexicographic order) when the items are ints, floats, strs, bools or such tuples; a float item
-is one of the container-comparison warnings (a nan; "Warnings"). Concatenation (`t + u`) is not
-supported yet. `tests/cases/tuple_values.py` covers these, `tests/rejects/tuple_*.py` the
+is one of the container-comparison warnings (a nan; "Warnings"). Concatenation `t + u` of two
+fixed tuples is their items joined in order, of any item types (`snakehead::tuple_concat`: a
+`std::tuple_cat`, a two-item result made a `std::pair` as a fixed two-item tuple is).
+`tests/cases/tuple_values.py` and `tuple_concat.py` cover these, `tests/rejects/tuple_*.py` the
 rejects.
 
 ## Dicts and sets
@@ -2922,6 +2924,18 @@ to agree with equality: `-0.0` and `0.0` are one key, as in CPython. A nan key o
 or in a tuple) is a ValueError fault: CPython finds one only as the same float object, which
 compiled code cannot tell. The check is inlined in each dict and set method that takes a key,
 so the fault is reported at the Python line.
+
+A dict's methods are `d[k]`, `d[k] = v`, `del d[k]`, `k in d`, `len(d)`, `d.get(k, default)`,
+`d.pop(k)`/`d.pop(k, default)`, `d.setdefault(k, v)`, `d.clear()`, iteration over its keys and
+`d.items()` in a `for`. Also `d.get(k)`, None when the key is absent (`snakehead::dict::
+get_or_none`: the value type's null pointer where it is an object, else a `T | None` union in a
+std::variant, so only a value type that `Types.union_ty` admits — a union value type needs a
+default), `d.update(other)` (another dict's entries copied in, in its order) and `d.copy()` (a
+new dict). A set's are `s.add`, `s.remove`, `s.discard`, `s.clear`, `s | s2`, `s & s2`, `s - s2`
+and `sorted(s)`. A list, a set, a frozenset or a `tuple[T, ...]` makes a set (`set(xs)`, a copy
+for a set; `snakehead::set_of`), `set()` and `dict()` are empty where their type is annotated,
+and `dict(d)` copies a dict. `d.keys()` and `d.values()` outside a `for` are not supported yet
+(their CPython views are live).
 
 Dicts and sets cross the host boundary as themselves, without a copy (The host API and the
 project file; SPEC.md 5.2 B13–B16).
@@ -3219,7 +3233,11 @@ their facts in `Builtin_facts` (`tests/cases/builtins_more.py`):
   - `@dataclass(eq=, order=, frozen=, unsafe_hash=, repr=, kw_only=)`. `slots=True` and
     `match_args=` are accepted and change nothing: `__slots__` only stops attributes outside
     the fields from being added, which the subset never does, and there is no `match`.
-    `init=False` is rejected yet. `order=True` gives `< <= > >=` (members `lt_`, `le_`, `gt_`,
+    `init=False` generates no `__init__`; the class writes its own, which the checker and the
+    lowering handle as any class's (`cls.dnoinit`; no `dinit`), and the generated `repr`/`eq`/
+    ordering and `fields()` still see the fields. Without its own `__init__` it is rejected
+    (CPython would give object's constructor, which leaves every field unset).
+    `order=True` gives `< <= > >=` (members `lt_`, `le_`, `gt_`,
     `ge_`), the fields compared as a tuple: the first that differs by `==` decides, all equal
     gives `<=` and `>=`; fields of ints, floats, bools, strs, fixed-width numbers, IntEnums and
     other ordered dataclasses. `eq=False` keeps object identity for `==`.
@@ -4274,9 +4292,11 @@ python tools/unicode_tables.py --check              # the Unicode tables are wha
   for`, `async with`, script classes with `__await__` (only host awaitables and coroutines are
   awaited), and awaitables other than host classes deriving from `snakehead::Awaitable` (the
   core's own Futures, generic `Future[T]`, are SPEC.md 9.5 S2).
-- dict and set beyond the supported part: set iteration other than `sorted(s)` and printing a
-  set (CPython's set order is its hash order), dataclasses
-  hashed by their fields with float or fixed-width fields, or with subclasses, as keys.
+- dict and set beyond the supported part: `d.keys()` and `d.values()` as values (CPython's views
+  are live; awaiting the decision on a copy), set iteration other than `sorted(s)` and
+  printing a set (CPython's set order is its hash order),
+  dataclasses hashed by their fields with float or fixed-width fields, or with subclasses, as
+  keys.
 - str: `str.format()` and `%` of a template that is not a literal.
 - Generator expressions other than as the one argument of `sum`, `min`, `max`, `any`, `all`,
   `sorted`, `list`, `set` or `str.join` (for example `for x in (... for ...)` or one assigned to a
@@ -4315,8 +4335,8 @@ python tools/unicode_tables.py --check              # the Unicode tables are wha
   CPython falls back to identity). A float field that is nan makes two dataclasses unequal
   even when CPython finds the same float object in both (its identity check); the same object
   is equal to itself.
-- Dataclasses beyond the supported part: `@dataclass(init=False)` (and an `__init__` of a
-  dataclass's own), `field(metadata=...)`, `fields()` (no run-time description of a class), a
+- Dataclasses beyond the supported part: `@dataclass(init=False)` without an `__init__` of the
+  class's own, `field(metadata=...)`, `fields()` (no run-time description of a class), a
   default factory outside `__init__` other than a literal, an InitVar with a factory or in a
   frozen dataclass, `asdict()` of fields of several types (a dict of mixed values) or of
   fields it would copy deeply, `astuple()` of lists, dicts and other objects, `replace()`,

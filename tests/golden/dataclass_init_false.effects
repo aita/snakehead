@@ -1,0 +1,5 @@
+Temp.__init__: noraise; noalloc
+Temp.fahrenheit: noraise; noalloc
+Range.__init__: may raise ValueError; noalloc
+Range.size: noraise; noalloc
+main: may raise ValueError; may allocate: line 42 allocates a str

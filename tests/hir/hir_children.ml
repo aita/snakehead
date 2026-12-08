@@ -17,7 +17,7 @@ let cls =
   { cname = "C"; cloc = loc; cbuiltin = false; chost = None; base = None; dataclass = false; frozen = false; value = false;
     fields = []; methods = []; fields_done = true; decorators = []; doc = None; printed = false; compared = false;
     host_export = false; cmod = "m"; two_phase = false; init_skipped = false; skips_base_init = false; maybe_unset = []; tparams = []; targs = []; origin = None;
-    deq = true; dorder = false; dhash = false; drepr = true; dfields = []; classvars = []; subclasses = []; dinit = None;
+    deq = true; dorder = false; dhash = false; drepr = true; dfields = []; classvars = []; subclasses = []; dinit = None; dnoinit = false;
     ordered = false; hashed = false; ckind = CKPlain; dslots = false; dstr = None; dstr_used = false; dfmt = None;
     dfmt_used = false }
 

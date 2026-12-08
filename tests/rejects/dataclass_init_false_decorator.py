@@ -1,4 +1,4 @@
-# error: 5:12: @dataclass(init=False) is not supported yet
+# error: 6:1: @dataclass(init=False) without its own __init__ is not supported yet
 from dataclasses import dataclass
 
 

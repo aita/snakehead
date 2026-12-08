@@ -334,6 +334,31 @@ frozenset<T> frozenset_of(const set<T>& s)
     return out;
 }
 
+// set(xs) of a list, set(s) of a set (a copy) or a frozenset: a nan element is a ValueError
+// fault, as in a set's add
+template <class T>
+set<T> set_of(const list<T>& xs)
+{
+    set<T> out;
+    for (std::int64_t i = 0; i < xs.size().value(); ++i)
+        out.add(xs.unchecked(i));
+    return out;
+}
+template <class T>
+set<T> set_of(const set<T>& s)
+{
+    set<T> out;
+    s.each_([&](const T& item) { out.add(item); });
+    return out;
+}
+template <class T>
+set<T> set_of(const frozenset<T>& s)
+{
+    set<T> out;
+    s.each([&](const T& item) { out.add(item); });
+    return out;
+}
+
 // A frozenset as a dict key or a set's element: equal sets hash alike whatever their order.
 template <class T>
 std::uint64_t hash_key(const frozenset<T>& s)

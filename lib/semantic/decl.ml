@@ -647,7 +647,7 @@ let class_header menv (cls, (c : A.classdef), (s : A.stmt)) =
                subset never does; there is no match statement for __match_args__ *)
             | Some "slots" -> cls.dslots <- flag ()   (* vars() of one is CPython's TypeError *)
             | Some "match_args" -> ignore (flag ())
-            | Some "init" -> if not (flag ()) then error k.kloc "@dataclass(init=False) is not supported yet: write the fields' defaults instead"
+            | Some "init" -> cls.dnoinit <- not (flag ())
             | Some a -> error k.kloc "@dataclass(%s=...) is not supported" a
             | None -> error k.kloc "** arguments are not supported") kws
       | _ -> error d.loc "unsupported class decorator") c.cdecorators);
@@ -1097,7 +1097,12 @@ let class_members menv ~const (cls, (c : A.classdef), (_ : A.stmt)) =
       | _ -> error s.sloc "unsupported statement in a class body") c.cbody) in
   (match cls.ckind with CKTypedDict nr -> cls.ckind <- CKTypedDict (List.filter (( <> ) "") nr) | _ -> ());
   if cls.dataclass then begin
-    if List.exists (fun m -> m.mname = "__init__") cls.methods then error cls.cloc "a dataclass with its own __init__ is not supported";
+    let own_init = List.exists (fun m -> m.mname = "__init__") cls.methods in
+    if own_init && not cls.dnoinit then error cls.cloc "a dataclass with its own __init__ is not supported";
+    (* @dataclass(init=False) generates no __init__; the class's own makes the object. Without
+       one, CPython gives object's constructor, which leaves every field unset *)
+    if cls.dnoinit && not own_init then
+      error cls.cloc "@dataclass(init=False) without its own __init__ is not supported yet: write __init__, or leave init=True";
     (* a NamedTuple's fields are names with types and maybe defaults *)
     if cls.ckind = CKNamedTuple then
       List.iter (fun (f : field) ->
@@ -1105,7 +1110,10 @@ let class_members menv ~const (cls, (c : A.classdef), (_ : A.stmt)) =
           if o.finitvar || o.ffactory <> None || not o.finit || o.fkw_only || not o.frepr || not o.fcompare || o.fhash <> None then
             error f.floc "a NamedTuple's field takes a plain default only (no field(), InitVar or KW_ONLY)") !own;
     dc_fields_of cls !own;
-    cls.fields_done <- true;
+    (* a dataclass whose fields are declared has its __init__ generated, so nothing checks a
+       body; with init=False the body is the class's own, which ensure_fields checks (its
+       assignments then write fields that already exist) *)
+    cls.fields_done <- not cls.dnoinit;
     (* an explicit __hash__ wins over the generated one; with unsafe_hash it is CPython's TypeError *)
     if List.exists (fun m -> m.mname = "__hash__") cls.methods then begin
       if List.memq cls !dc_unsafe_hash then error cls.cloc "Cannot overwrite attribute __hash__ in class %s (unsafe_hash=True)" cls.cname;
@@ -1122,7 +1130,7 @@ let class_members menv ~const (cls, (c : A.classdef), (_ : A.stmt)) =
       error cls.cloc "%s inherits a __repr__ written in a base class, which the __repr__ @dataclass generates would replace: not supported yet (write repr=False, or a __repr__ here)" cls.cname;
     if cls.deq && inherited "__eq__" then
       error cls.cloc "%s inherits an __eq__ written in a base class, which the __eq__ @dataclass generates would replace: not supported yet (write eq=False, or an __eq__ here)" cls.cname;
-    cls.dinit <- Some (dc_init_meth cls)
+    if not cls.dnoinit then cls.dinit <- Some (dc_init_meth cls)
   end;
   base_init_shape cls;
   text_defaults cls;

@@ -983,6 +983,7 @@ and check_binop fs loc op (a : expr) (b : expr) =
     | Str s -> percent_format loc s b
     | _ -> error loc "%% formatting needs a literal format string here")
   | TList x, TList y when op = A.Add && equal_ty x y -> mk (Arith (A.Add, a, b)) a.ty loc
+  | TTuple xs, TTuple ys when op = A.Add -> mk (Arith (A.Add, a, b)) (TTuple (xs @ ys)) loc
   | TList _, TInt when op = A.Mult -> mk (Arith (A.Mult, a, b)) a.ty loc
   | TInt, TList _ when op = A.Mult -> mk (Arith (A.Mult, a, b)) b.ty loc
   | TStr, TInt | TInt, TStr when op = A.Mult -> mk (Arith (A.Mult, a, b)) TStr loc
@@ -1781,7 +1782,7 @@ and call_builtin_fn fs loc n args kws =
     Bytes_check.construct (fun ?expected a -> check_expr fs ?expected a) loc t (List.map source args) kws
   | "list" when kws = [] && List.length args = 1 -> (
     match as_seq (check_expr fs (List.hd args)) with
-    | { ty = TList _; _ } as x -> call_rt (container_method_info x.ty "copy" ~ret:x.ty ~writes:false ~fails:false) x.ty loc [ x ]
+    | { ty = TList _; _ } as x -> call_rt (container_method_info x.ty "copy" ~nargs:0 ~ret:x.ty ~writes:false ~fails:false) x.ty loc [ x ]
     | { ty = TBytes | TByteArray; _ } as x -> Bytes_check.to_list loc x
     | x -> error loc "list() of a %s is not supported yet" (ty_name x.ty))
   | "tuple" when kws = [] && args = [] -> mk (TupleLit []) (TTuple []) loc
@@ -1791,6 +1792,23 @@ and call_builtin_fn fs loc n args kws =
     | TTuple _ | TTupleOf _ -> x
     | TList t -> call_rt (runtime ~allocates:"copies the items into a tuple" (CFunc "snakehead::to_tuple")) (TTupleOf t) loc [ x ]
     | t -> error loc "tuple() of a %s is not supported yet" (ty_name t))
+  | "set" when kws = [] && List.length args = 1 -> (
+    (* set(xs) of a list or tuple[T, ...], set(s) of a set (a copy) or a frozenset *)
+    let a = List.hd args in
+    let x = as_seq (check_expr fs (as_list_arg fs a)) in
+    no_any x "passing it to set()";
+    match x.ty with
+    | TList t | TSet t | TFrozenSet t ->
+      require_hashable `Elt a.loc t;
+      call_rt (runtime ~fails:true ~allocates:"allocates a set" (CFunc "snakehead::set_of")) (TSet t) loc [ x ]
+    | t -> error loc "set() of a %s is not supported yet" (ty_name t))
+  | "dict" when kws = [] && List.length args = 1 -> (
+    (* dict(d): a copy of a dict *)
+    let x = check_expr fs (List.hd args) in
+    no_any x "passing it to dict()";
+    match x.ty with
+    | TDict _ -> call_rt (container_method_info x.ty "copy" ~nargs:0 ~ret:x.ty ~writes:false ~fails:false) x.ty loc [ x ]
+    | t -> error loc "dict() of a %s is not supported yet" (ty_name t))
   | "range" -> error loc "range() is supported only in a for loop"
   | "super" -> error loc "super() is supported only as super().__init__() in __init__ and super().m(...) in a method"
   | "type" -> error loc "type() takes one argument here (type(x)); making a class with it is not supported"
@@ -3274,7 +3292,7 @@ and container_method_call fs loc (b : expr) (t : ty) attr args (kws : A.keyword 
   let kws = if t = TStr then [] else kws in
   let xs = if t = TStr && attr = "join" then List.map (as_list_arg fs) args else args in
   if kws <> [] then error loc "%s.%s() takes no keyword arguments here" (ty_name t) attr;
-  match container_method t attr (List.length xs) with
+  match container_method ~loc t attr (List.length xs) with
   | None when (match t with TList (TClass c) -> is_frame_summary c | _ -> false) && List.mem attr [ "format"; "format_frame_summary" ] ->
     traceback_not_yet ~hint:"extract_tb gives a list[FrameSummary]; format_tb formats it" loc (Printf.sprintf "StackSummary.%s" attr)
   | None -> error loc "%s.%s() with %d argument(s) is not supported yet" (ty_name t) attr (List.length xs)
@@ -3303,7 +3321,7 @@ and container_method_call fs loc (b : expr) (t : ty) attr args (kws : A.keyword 
        (* xs.count(m), d.get(m, v)...: a u64 compared by its value, as `in` does *)
        call_rt (runtime ~fails ~writes ~level:(if writes then Heap else Pure) (CFunc ("snakehead::" ^ attr ^ "_u64"))) ret loc
          (b :: unwiden x :: rest)
-     | _ -> call_rt (container_method_info t attr ~ret ~writes ~fails) ret loc (b :: xs'))
+     | _ -> call_rt (container_method_info t attr ~nargs:(List.length xs) ~ret ~writes ~fails) ret loc (b :: xs'))
 
 (* g.send(x), g.throw(e), g.close() of a generator *)
 and generator_method_call fs loc (b : expr) (y : ty) (t : ty) attr (args : A.expr list) kws =
@@ -4937,7 +4955,7 @@ and comp_append fs (cs : comp_state) loc =
   let target = mk (Local res) res.vty loc in
   let stmt = match (res.vty, xs) with
     | TList t, [ x ] -> ExprStmt (call_builtin Append TNone loc [ target; expect_ty x.loc ~target:t x ])
-    | TSet t, [ x ] -> ExprStmt (call_rt_ (container_method_info res.vty "add" ~ret:TNone ~writes:true ~fails:false) TNone loc [ target; expect_ty x.loc ~target:t x ] [ 0; 1 ])
+    | TSet t, [ x ] -> ExprStmt (call_rt_ (container_method_info res.vty "add" ~nargs:1 ~ret:TNone ~writes:true ~fails:false) TNone loc [ target; expect_ty x.loc ~target:t x ] [ 0; 1 ])
     | TDict (kt, vt), [ k; v ] ->
       (* the key, then the value, as CPython evaluates them *)
       ExprStmt (call_builtin_ DictSet TNone loc [ target; expect_ty k.loc ~target:kt k; expect_ty v.loc ~target:vt v ] [ 0; 1; 2 ])

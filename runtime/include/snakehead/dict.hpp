@@ -217,6 +217,39 @@ public:
         return at < 0 ? otherwise : o_->table.entries[static_cast<std::size_t>(at)].value;
     }
 
+    // d.get(key): None when the key is absent. An object's None is the null pointer (V
+    // itself); a value's is a std::variant with std::monostate (as a `T | None` union is).
+    SNAKEHEAD_INLINE auto get_or_none(const K& key) const
+        -> std::conditional_t<std::is_pointer_v<V>, V, std::variant<V, std::monostate>>
+    {
+        check_key(key);
+        const std::int64_t at = o_->table.find(key);
+        if constexpr (std::is_pointer_v<V>)
+            return at < 0 ? V{} : o_->table.entries[static_cast<std::size_t>(at)].value;
+        else {
+            if (at < 0)
+                return std::monostate{};
+            return o_->table.entries[static_cast<std::size_t>(at)].value;
+        }
+    }
+
+    // d.copy(): a new dict with the same entries
+    SNAKEHEAD_INLINE dict copy() const
+    {
+        dict out;
+        for (auto [key, value] : items())
+            out.set(key, value);
+        return out;
+    }
+
+    // d.update(other): other's entries copied in, in its order; a key already here keeps its
+    // position and takes other's value
+    SNAKEHEAD_INLINE void update(const dict& other) const
+    {
+        for (auto [key, value] : other.items())
+            set(key, std::move(value));
+    }
+
     // d.pop(key): a KeyError fault when absent
     SNAKEHEAD_INLINE V pop(const K& key) const
     {

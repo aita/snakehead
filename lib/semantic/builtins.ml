@@ -316,10 +316,31 @@ let rec mark_compared (t : ty) =
   | TTuple ts | TUnion ts -> List.iter mark_compared ts
   | _ -> ()
 
+(* A type whose value is a C++ pointer: None is a null pointer in it too (Types.is_reference,
+   without a function value, which is a C++ object of the runtime's fn<>). *)
+let rec pointer_reference = function
+  | TClass c -> not c.value
+  | TExcType | TTraceback | TIter _ | TGen _ | TCoro _ | TJob _ -> true
+  | TOptional t -> pointer_reference t
+  | _ -> false
+
+(* The result of d.get(k): the value's type with None. An object type is the same pointer
+   (TOptional); a value is a union with None (a std::variant in C++). Only the value types
+   Types.union_ty admits, and objects, have a representation the runtime can return. *)
+let get_optional loc (v : ty) =
+  if pointer_reference v then union_ty loc [ (loc, v); (loc, TNone) ]
+  else
+    match v with
+    | TInt | TFloat | TBool | TStr | TList _ | TDict _ | TSet _ | TFrozenSet _ | TTuple _ | TClass _ | TEnum _ ->
+      union_ty loc [ (loc, v); (loc, TNone) ]
+    | _ ->
+      error loc "get() with one argument of a dict whose values are %s is not supported yet: pass a default (d.get(k, default))"
+        (ty_name v)
+
 (* The methods of dict, set and str Snakehead supports: by receiver, name and number of
    arguments, their parameter types, result, whether they write the receiver and
    whether they can fail. *)
-let container_method t name nargs =
+let container_method ~loc t name nargs =
   match (t, name, nargs) with
   | TList t, "pop", 0 -> Some ([], t, true, true)
   | TList t, "pop", 1 -> Some ([ TInt ], t, true, true)
@@ -330,7 +351,10 @@ let container_method t name nargs =
   | TList t, "count", 1 -> Some ([ t ], TInt, false, false)
   | TList _, ("clear" | "reverse"), 0 -> Some ([], TNone, true, false)
   | TList t, "copy", 0 -> Some ([], TList t, false, false)
+  | TDict (k, v), "get", 1 -> Some ([ k ], get_optional loc v, false, false)
   | TDict (k, v), "get", 2 -> Some ([ k; v ], v, false, false)
+  | TDict (k, v), "update", 1 -> Some ([ TDict (k, v) ], TNone, true, false)
+  | TDict (k, v), "copy", 0 -> Some ([], TDict (k, v), false, false)
   | TDict (k, v), "pop", 1 -> Some ([ k ], v, true, true)
   | TDict (k, v), "pop", 2 -> Some ([ k; v ], v, true, false)
   | TDict (k, v), "setdefault", 2 -> Some ([ k; v ], v, true, false)
@@ -383,15 +407,20 @@ let container_arg_read t name nargs i =
 
 (* The facts of a container method container_method accepts: what it allocates, and its C++
    name (str.isdigit() is isdigit_: the C library may define the names as macros). *)
-let container_method_info t name ~ret ~writes ~fails =
+let container_method_info t name ~nargs ~ret ~writes ~fails =
   let allocates = match (t, name) with
     | TDict _, "setdefault" -> Some "can insert into a dict, which can allocate"
+    | TDict _, "update" -> Some "can insert into a dict, which can allocate"
+    | TDict _, "copy" -> Some "allocates a dict"
     | TSet _, "add" -> Some "adds to a set, which can allocate"
     | TList _, ("insert" | "extend") -> Some "grows a list, which can allocate"
     | TList _, "copy" -> Some "allocates a list"
     | TStr, _ -> str_or_list ret
     | _ -> None in
-  let cpp = if t = TStr && String.length name > 2 && String.sub name 0 2 = "is" then name ^ "_" else name in
+  let cpp = match (t, name, nargs) with
+    | TDict _, "get", 1 -> "get_or_none"   (* d.get(k): None when the key is absent *)
+    | _ when t = TStr && String.length name > 2 && String.sub name 0 2 = "is" -> name ^ "_"
+    | _ -> name in
   method_fact ?allocates ~writes ~fails cpp
 
 let base_exception menv = match Hashtbl.find menv.globals "BaseException" with GClass c -> c | _ -> assert false
