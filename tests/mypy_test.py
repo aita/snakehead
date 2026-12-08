@@ -40,6 +40,10 @@ def main() -> int:
     # (tests/modules/shelf also finds modules in tests/modules/shared, as its snakehead.build says)
     search_paths = {"shelf": [ROOT / "tests" / "modules" / "shared"]}
     for d in sorted(p for p in (ROOT / "tests" / "modules").iterdir() if p.is_dir()):
+        if d.name == "shadow":
+            continue   # a module beside the program shadows the standard one on purpose;
+                       # mypy refuses a file named like typing/random, so this program is checked
+                       # by the compiler and the corpus, not here
         groups.append((d.relative_to(ROOT).as_posix(), sorted(d.rglob("*.py")), d, search_paths.get(d.name, [])))
     # import cycles, each from its own directory too (not the one without hints, which
     # cycles_test.py checks the inferred hints of)

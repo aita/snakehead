@@ -1,5 +1,5 @@
 Scope.__enter__: noraise; noalloc
 Scope.__exit__: noraise; noalloc
-scoped: noraise; may allocate: line 21 is a generator, whose call allocates its frame
-catching: may raise BaseException; may allocate: line 26 is a generator, whose call allocates its frame
-main: may raise BaseException, StopIteration, ValueError, SystemExit; may allocate: line 35 creates a generator, which allocates its frame
+scoped: noraise; may allocate: line 22 is a generator, whose call allocates its frame
+catching: may raise BaseException; may allocate: line 27 is a generator, whose call allocates its frame
+main: may raise BaseException, StopIteration, ValueError, SystemExit; may allocate: line 36 creates a generator, which allocates its frame

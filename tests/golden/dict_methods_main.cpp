@@ -9,5 +9,5 @@ static constexpr snakehead::Function snk_module_{"<module>", "dict_methods.py", 
 
 int main(int argc, char** argv)
 {
-    return snakehead::run_main(snk::dict_methods::main, argc, argv, &snk_module_, 88);
+    return snakehead::run_main(snk::dict_methods::main, argc, argv, &snk_module_, 89);
 }

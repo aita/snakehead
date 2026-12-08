@@ -51,8 +51,8 @@ std::string union_repr_(const std::variant<Ts...>& v)
 
 export namespace snk::dict_methods {
 
-// L10: @dataclass(frozen=True)
-// L11: class Point:
+// L11: @dataclass(frozen=True)
+// L12: class Point:
 struct Point {
     static const snakehead::Descriptor descriptor;
     snakehead::Int x;
@@ -64,19 +64,19 @@ struct Point {
     void trace_fields(snakehead::Tracer& t) const;
 };
 
-// L16: class Box:
+// L17: class Box:
 struct Box : snakehead::Object {
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
     snakehead::Int n{};
 
-    // L17: def __init__(self, n: int) -> None:
+    // L18: def __init__(self, n: int) -> None:
     void init_(snakehead::Int n);
 
     void trace_fields(snakehead::Tracer& t) const;
 };
 
-// L21: def gen(n: int):
+// L22: def gen(n: int) -> Iterator[int]:
 // A generator: a state machine on the heap; `state` says where next() resumes.
 struct gen final : snakehead::Generator<snakehead::Int, snakehead::NoneType, snakehead::NoneType> {
     static const snakehead::GcType gc_type;
@@ -100,7 +100,7 @@ struct gen final : snakehead::Generator<snakehead::Int, snakehead::NoneType, sna
     void trace_fields(snakehead::Tracer& t) const;
 };
 
-// L28: def main() -> None:
+// L29: def main() -> None:
 void main();
 
 }  // namespace snk::dict_methods

@@ -22,26 +22,26 @@ import snakehead;
 
 export namespace snk::generator_finally_suspends {
 
-// L13: class Scope:
+// L14: class Scope:
 struct Scope : snakehead::Object {
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
     snakehead::str name{};
 
-    // L14: def __init__(self, name: str) -> None:
+    // L15: def __init__(self, name: str) -> None:
     void init_(snakehead::str name);
 
-    // L17: def __enter__(self) -> "Scope":
+    // L18: def __enter__(self) -> "Scope":
     Scope* enter_();
 
-    // L21: def __exit__(self, exc_type: type[BaseException] | None, exc: BaseException | None, tb: TracebackType | None) -> bool:
+    // L22: def __exit__(self, exc_type: type[BaseException] | None, exc: BaseException | None, tb: TracebackType | None) -> Literal[False]:
     bool exit_(const snakehead::Descriptor* exc_type, snakehead::BaseException* exc,
                snakehead::Traceback*);
 
     void trace_fields(snakehead::Tracer& t) const;
 };
 
-// L30: def index_through_finally(xs: list[int]) -> Iterator[int]:
+// L31: def index_through_finally(xs: list[int]) -> Iterator[int]:
 // A generator: a state machine on the heap; `state` says where next() resumes.
 struct index_through_finally final : snakehead::Generator<snakehead::Int, snakehead::NoneType, snakehead::NoneType> {
     static const snakehead::GcType gc_type;
@@ -57,10 +57,10 @@ struct index_through_finally final : snakehead::Generator<snakehead::Int, snakeh
 
     explicit index_through_finally(snakehead::list<snakehead::Int> xs);
 
-    // L31: try (finally): the body, to its next yield (false when it ends)
+    // L32: try (finally): the body, to its next yield (false when it ends)
     bool body_1(snakehead::Int& out);
 
-    // L31: finally: (when an error that stays a fault unwinds the try, without suspending at its yields)
+    // L32: finally: (when an error that stays a fault unwinds the try, without suspending at its yields)
     void finally_1();
 
     // The machine: runs to the next yield (true) or to the end (false).
@@ -78,7 +78,7 @@ struct index_through_finally final : snakehead::Generator<snakehead::Int, snakeh
     void trace_fields(snakehead::Tracer& t) const;
 };
 
-// L40: def raise_through_finally() -> Iterator[int]:
+// L41: def raise_through_finally() -> Iterator[int]:
 // A generator: a state machine on the heap; `state` says where next() resumes.
 struct raise_through_finally final : snakehead::Generator<snakehead::Int, snakehead::NoneType, snakehead::NoneType> {
     static const snakehead::GcType gc_type;
@@ -93,10 +93,10 @@ struct raise_through_finally final : snakehead::Generator<snakehead::Int, snakeh
 
     raise_through_finally();
 
-    // L41: try (finally): the body, to its next yield (false when it ends)
+    // L42: try (finally): the body, to its next yield (false when it ends)
     bool body_1(snakehead::Int& out);
 
-    // L41: finally: (when an error that stays a fault unwinds the try, without suspending at its yields)
+    // L42: finally: (when an error that stays a fault unwinds the try, without suspending at its yields)
     void finally_1();
 
     // The machine: runs to the next yield (true) or to the end (false).
@@ -114,7 +114,7 @@ struct raise_through_finally final : snakehead::Generator<snakehead::Int, snakeh
     void trace_fields(snakehead::Tracer& t) const;
 };
 
-// L49: def nested(xs: list[int]) -> Iterator[int]:
+// L50: def nested(xs: list[int]) -> Iterator[int]:
 // A generator: a state machine on the heap; `state` says where next() resumes.
 struct nested final : snakehead::Generator<snakehead::Int, snakehead::NoneType, snakehead::NoneType> {
     static const snakehead::GcType gc_type;
@@ -134,16 +134,16 @@ struct nested final : snakehead::Generator<snakehead::Int, snakehead::NoneType, 
 
     explicit nested(snakehead::list<snakehead::Int> xs);
 
-    // L50: try (finally): the body, to its next yield (false when it ends)
+    // L51: try (finally): the body, to its next yield (false when it ends)
     bool body_1(snakehead::Int& out);
 
-    // L50: finally: (when an error that stays a fault unwinds the try, without suspending at its yields)
+    // L51: finally: (when an error that stays a fault unwinds the try, without suspending at its yields)
     void finally_1();
 
-    // L51: try (finally): the body, to its next yield (false when it ends)
+    // L52: try (finally): the body, to its next yield (false when it ends)
     bool body_2(snakehead::Int& out);
 
-    // L51: finally: (when an error that stays a fault unwinds the try, without suspending at its yields)
+    // L52: finally: (when an error that stays a fault unwinds the try, without suspending at its yields)
     void finally_2();
 
     // The machine: runs to the next yield (true) or to the end (false).
@@ -161,7 +161,7 @@ struct nested final : snakehead::Generator<snakehead::Int, snakehead::NoneType, 
     void trace_fields(snakehead::Tracer& t) const;
 };
 
-// L61: def caught(xs: list[int]) -> Iterator[int]:
+// L62: def caught(xs: list[int]) -> Iterator[int]:
 // A generator: a state machine on the heap; `state` says where next() resumes.
 struct caught final : snakehead::Generator<snakehead::Int, snakehead::NoneType, snakehead::NoneType> {
     static const snakehead::GcType gc_type;
@@ -177,7 +177,7 @@ struct caught final : snakehead::Generator<snakehead::Int, snakehead::NoneType, 
 
     explicit caught(snakehead::list<snakehead::Int> xs);
 
-    // L63: try (except): the body, to its next yield (false when it ends)
+    // L64: try (except): the body, to its next yield (false when it ends)
     bool body_1(snakehead::Int& out);
 
     // The machine: runs to the next yield (true) or to the end (false).
@@ -195,7 +195,7 @@ struct caught final : snakehead::Generator<snakehead::Int, snakehead::NoneType, 
     void trace_fields(snakehead::Tracer& t) const;
 };
 
-// L70: def with_error(xs: list[int]) -> Iterator[int]:
+// L71: def with_error(xs: list[int]) -> Iterator[int]:
 // A generator: a state machine on the heap; `state` says where next() resumes.
 struct with_error final : snakehead::Generator<snakehead::Int, snakehead::NoneType, snakehead::NoneType> {
     static const snakehead::GcType gc_type;
@@ -211,7 +211,7 @@ struct with_error final : snakehead::Generator<snakehead::Int, snakehead::NoneTy
 
     explicit with_error(snakehead::list<snakehead::Int> xs);
 
-    // L71: with: the body, to its next yield (false when it ends)
+    // L72: with: the body, to its next yield (false when it ends)
     bool body_1(snakehead::Int& out);
 
     // The machine: runs to the next yield (true) or to the end (false).
@@ -229,7 +229,7 @@ struct with_error final : snakehead::Generator<snakehead::Int, snakehead::NoneTy
     void trace_fields(snakehead::Tracer& t) const;
 };
 
-// L76: def leaf() -> Iterator[int]:
+// L77: def leaf() -> Iterator[int]:
 // A generator: a state machine on the heap; `state` says where next() resumes.
 struct leaf final : snakehead::Generator<snakehead::Int, snakehead::NoneType, snakehead::NoneType> {
     static const snakehead::GcType gc_type;
@@ -244,10 +244,10 @@ struct leaf final : snakehead::Generator<snakehead::Int, snakehead::NoneType, sn
 
     leaf();
 
-    // L77: try (finally): the body, to its next yield (false when it ends)
+    // L78: try (finally): the body, to its next yield (false when it ends)
     bool body_1(snakehead::Int& out);
 
-    // L77: finally: (when an error that stays a fault unwinds the try)
+    // L78: finally: (when an error that stays a fault unwinds the try)
     void finally_1();
 
     // The machine: runs to the next yield (true) or to the end (false).
@@ -265,7 +265,7 @@ struct leaf final : snakehead::Generator<snakehead::Int, snakehead::NoneType, sn
     void trace_fields(snakehead::Tracer& t) const;
 };
 
-// L84: def looping(xs: list[int]) -> Iterator[int]:
+// L85: def looping(xs: list[int]) -> Iterator[int]:
 // A generator: a state machine on the heap; `state` says where next() resumes.
 struct looping final : snakehead::Generator<snakehead::Int, snakehead::NoneType, snakehead::NoneType> {
     static const snakehead::GcType gc_type;
@@ -284,10 +284,10 @@ struct looping final : snakehead::Generator<snakehead::Int, snakehead::NoneType,
 
     explicit looping(snakehead::list<snakehead::Int> xs);
 
-    // L85: try (except): the body, to its next yield (false when it ends)
+    // L86: try (except): the body, to its next yield (false when it ends)
     bool body_1(snakehead::Int& out);
 
-    // L86: for: the body, to its next yield (false when it ends)
+    // L87: for: the body, to its next yield (false when it ends)
     bool body_2(snakehead::Int& out);
 
     // The machine: runs to the next yield (true) or to the end (false).
@@ -305,7 +305,7 @@ struct looping final : snakehead::Generator<snakehead::Int, snakehead::NoneType,
     void trace_fields(snakehead::Tracer& t) const;
 };
 
-// L93: def inner(n: int) -> Generator[int, None, int]:
+// L94: def inner(n: int) -> Generator[int, None, int]:
 // A generator: a state machine on the heap; `state` says where next() resumes.
 struct inner final : snakehead::Generator<snakehead::Int, snakehead::NoneType, snakehead::Int> {
     static const snakehead::GcType gc_type;
@@ -328,7 +328,7 @@ struct inner final : snakehead::Generator<snakehead::Int, snakehead::NoneType, s
     void trace_fields(snakehead::Tracer& t) const;
 };
 
-// L99: def delegating_finally(xs: list[int]) -> Iterator[int]:
+// L100: def delegating_finally(xs: list[int]) -> Iterator[int]:
 // A generator: a state machine on the heap; `state` says where next() resumes.
 struct delegating_finally final : snakehead::Generator<snakehead::Int, snakehead::NoneType, snakehead::NoneType> {
     static const snakehead::GcType gc_type;
@@ -346,10 +346,10 @@ struct delegating_finally final : snakehead::Generator<snakehead::Int, snakehead
 
     explicit delegating_finally(snakehead::list<snakehead::Int> xs);
 
-    // L100: try (finally): the body, to its next yield (false when it ends)
+    // L101: try (finally): the body, to its next yield (false when it ends)
     bool body_1(snakehead::Int& out);
 
-    // L100: finally: (when an error that stays a fault unwinds the try, without suspending at its yields)
+    // L101: finally: (when an error that stays a fault unwinds the try, without suspending at its yields)
     void finally_1();
 
     // The machine: runs to the next yield (true) or to the end (false).
@@ -367,7 +367,7 @@ struct delegating_finally final : snakehead::Generator<snakehead::Int, snakehead
     void trace_fields(snakehead::Tracer& t) const;
 };
 
-// L107: def finished_after(xs: list[int]) -> Generator[int, None, None]:
+// L108: def finished_after(xs: list[int]) -> Generator[int, None, None]:
 // A generator: a state machine on the heap; `state` says where next() resumes.
 struct finished_after final : snakehead::Generator<snakehead::Int, snakehead::NoneType, snakehead::NoneType> {
     static const snakehead::GcType gc_type;
@@ -390,7 +390,7 @@ struct finished_after final : snakehead::Generator<snakehead::Int, snakehead::No
     void trace_fields(snakehead::Tracer& t) const;
 };
 
-// L112: def main() -> None:
+// L113: def main() -> None:
 void main();
 
 }  // namespace snk::generator_finally_suspends

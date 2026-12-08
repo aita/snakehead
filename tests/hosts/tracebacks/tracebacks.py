@@ -4,6 +4,7 @@ the traceback module): each entry's function and line, outermost first (review).
 """
 from collections.abc import Iterator
 from types import TracebackType
+from typing import Literal
 
 
 def g() -> Iterator[int]:
@@ -34,7 +35,7 @@ class EnterRaises:
         raise LookupError("enter")
 
     def __exit__(self, exc_type: type[BaseException] | None, exc: BaseException | None,
-                 tb: TracebackType | None) -> bool:
+                 tb: TracebackType | None) -> Literal[False]:
         return False
 
 

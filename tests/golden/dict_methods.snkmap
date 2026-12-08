@@ -1,68 +1,68 @@
 snakehead-sourcemap 1
 file dict_methods.cppm dict_methods.py
-0 88 main()
-56 11 class Point:
-68 16 class Box:
-81 21 def gen(n: int):
+0 89 main()
+56 12 class Point:
+68 17 class Box:
+81 22 def gen(n: int) -> Iterator[int]:
 file dict_methods.impl.cpp dict_methods.py
-0 88 main()
+0 89 main()
 g 27
-42 17 def __init__(self, n: int) -> None:
-47 18 self.n = n
-f 43 48 17 __init__
-74 22 i = 0
-75 23 while i < n:
-81 24 yield i
-90 25 i += 1
-c 66 95 21 gen
-134 28 def main() -> None:
-139 29 counts: dict[str, int] = {"a": 1, "b": 2}
-141 30 print(counts.get("a"), counts.get("z"))
-142 31 missing = counts.get("z")
-143 32 if missing is None:
-144 33 print("missing")
-146 34 found = counts.get("b")
-147 35 if found is not None:
-148 36 print("found", found + 10)
-151 38 boxes: dict[str, Box] = {"b": Box(3)}
-155 39 box = boxes.get("b")
-156 40 if box is not None:
-157 41 print(box.n)
-159 42 print(boxes.get("q") is None)
-160 44 names: dict[str, str] = {"a": "x"}
-162 45 a = names.get("a")
-163 46 if a is not None:
-164 47 print(a.upper())
-166 48 print(names.get("z") is None)
-167 49 points: dict[str, Point] = {"p": Point(1, 2)}
-169 50 p = points.get("p")
-170 51 if p is not None:
-171 52 print(p)
-173 53 print(points.get("q") is None)
-174 54 lists: dict[str, list[int]] = {"l": [1, 2]}
-176 55 l = lists.get("l")
-177 56 if l is not None:
-178 57 print(l, len(l))
-180 58 print(lists.get("m") is None)
-181 60 d: dict[str, int] = {"a": 1, "b": 2}
-183 61 d.update({"b": 20, "c": 3})
-184 62 print(d)
-185 64 e = d.copy()
-186 65 e["a"] = 100
-187 66 e["z"] = 9
-188 67 print(d, e)
-189 69 xs = [3, 1, 2, 1]
-190 70 s = set(xs)
-192 71 print(sorted(s), len(s))
-193 72 xs.append(9)
-195 73 print(sorted(s), sorted(set(xs)))
-200 74 print(sorted(set(s)), sorted(set(frozenset([5, 6]))), sorted(set(tuple(xs))))
-213 75 print(sorted(set(gen(4))))
-222 77 empty: set[int] = set()
-223 78 ed: dict[str, int] = dict()
-224 79 print(sorted(empty), len(empty), ed, len(ed))
-225 81 base: dict[str, int] = {"a": 1}
-227 82 other = dict(base)
-228 83 other["b"] = 2
-229 84 print(base, other)
-f 135 230 28 main
+42 18 def __init__(self, n: int) -> None:
+47 19 self.n = n
+f 43 48 18 __init__
+74 23 i = 0
+75 24 while i < n:
+81 25 yield i
+90 26 i += 1
+c 66 95 22 gen
+134 29 def main() -> None:
+139 30 counts: dict[str, int] = {"a": 1, "b": 2}
+141 31 print(counts.get("a"), counts.get("z"))
+142 32 missing = counts.get("z")
+143 33 if missing is None:
+144 34 print("missing")
+146 35 found = counts.get("b")
+147 36 if found is not None:
+148 37 print("found", found + 10)
+151 39 boxes: dict[str, Box] = {"b": Box(3)}
+155 40 box = boxes.get("b")
+156 41 if box is not None:
+157 42 print(box.n)
+159 43 print(boxes.get("q") is None)
+160 45 names: dict[str, str] = {"a": "x"}
+162 46 a = names.get("a")
+163 47 if a is not None:
+164 48 print(a.upper())
+166 49 print(names.get("z") is None)
+167 50 points: dict[str, Point] = {"p": Point(1, 2)}
+169 51 p = points.get("p")
+170 52 if p is not None:
+171 53 print(p)
+173 54 print(points.get("q") is None)
+174 55 lists: dict[str, list[int]] = {"l": [1, 2]}
+176 56 l = lists.get("l")
+177 57 if l is not None:
+178 58 print(l, len(l))
+180 59 print(lists.get("m") is None)
+181 61 d: dict[str, int] = {"a": 1, "b": 2}
+183 62 d.update({"b": 20, "c": 3})
+184 63 print(d)
+185 65 e = d.copy()
+186 66 e["a"] = 100
+187 67 e["z"] = 9
+188 68 print(d, e)
+189 70 xs = [3, 1, 2, 1]
+190 71 s = set(xs)
+192 72 print(sorted(s), len(s))
+193 73 xs.append(9)
+195 74 print(sorted(s), sorted(set(xs)))
+200 75 print(sorted(set(s)), sorted(set(frozenset([5, 6]))), sorted(set(tuple(xs))))
+213 76 print(sorted(set(gen(4))))
+222 78 empty: set[int] = set()
+223 79 ed: dict[str, int] = dict()
+224 80 print(sorted(empty), len(empty), ed, len(ed))
+225 82 base: dict[str, int] = {"a": 1}
+227 83 other = dict(base)
+228 84 other["b"] = 2
+229 85 print(base, other)
+f 135 230 29 main

@@ -9,5 +9,5 @@ static constexpr snakehead::Function snk_module_{"<module>", "generator_dropped_
 
 int main(int argc, char** argv)
 {
-    return snakehead::run_main(snk::generator_dropped_exit::main, argc, argv, &snk_module_, 46);
+    return snakehead::run_main(snk::generator_dropped_exit::main, argc, argv, &snk_module_, 47);
 }

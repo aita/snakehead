@@ -18,20 +18,20 @@ import snakehead;
 
 namespace snk::generator_dropped_exit {
 
-// L11: def __enter__(self) -> "Scope":
+// L12: def __enter__(self) -> "Scope":
 Scope* Scope::enter_()
 {
-    static constexpr snakehead::Function fn_{"__enter__", "generator_dropped_exit.py", 11};
+    static constexpr snakehead::Function fn_{"__enter__", "generator_dropped_exit.py", 12};
     SNK_FRAME(Scope*);
     SNK_ENTER();
     snakehead::print("enter");
     return this;
 }
 
-// L15: def __exit__(self, exc_type: type[BaseException] | None, exc: BaseException | None, tb: TracebackType | None) -> bool:
+// L16: def __exit__(self, exc_type: type[BaseException] | None, exc: BaseException | None, tb: TracebackType | None) -> Literal[False]:
 bool Scope::exit_(snakehead::BaseException* exc)
 {
-    static constexpr snakehead::Function fn_{"__exit__", "generator_dropped_exit.py", 15};
+    static constexpr snakehead::Function fn_{"__exit__", "generator_dropped_exit.py", 16};
     SNK_FRAME(bool);
     SNK_ENTER();
     snakehead::print("exit", snakehead::is<snakehead::GeneratorExit>(exc));
@@ -49,20 +49,20 @@ const snakehead::Descriptor Scope::descriptor{"Scope", nullptr, &Scope::gc_type,
 
 scoped::scoped() {}
 
-// L22: with: the body, to its next yield (false when it ends)
+// L23: with: the body, to its next yield (false when it ends)
 bool scoped::body_1(snakehead::Int& out)
 {
     [[maybe_unused]] static constexpr snakehead::Function fn_{"scoped", "generator_dropped_exit.py",
-                                                              21};
+                                                              22};
     switch (tstate_1) {
     case 0:
-        // L23: yield 1
+        // L24: yield 1
         out = 1;
         tstate_1 = 1;
         return true;
     case 1:;
         if (snakehead::raised()) {
-            snakehead::tb_here(&fn_, 23);
+            snakehead::tb_here(&fn_, 24);
             tstate_1 = 0;
             return false;
         }
@@ -75,18 +75,18 @@ bool scoped::body_1(snakehead::Int& out)
 bool scoped::__snk_step(snakehead::Int& out)
 {
     [[maybe_unused]] static constexpr snakehead::Function fn_{"scoped", "generator_dropped_exit.py",
-                                                              21};
+                                                              22};
     const int __snk_resume = state;
     state = snakehead::running_state;
     switch (__snk_resume) {
     case snakehead::running_state:
         return snakehead::detail::already_running();
     case 0:
-        // L22: with Scope():
+        // L23: with Scope():
         with_1 = snakehead::make<Scope>();
         with_1->enter_();
         if (snakehead::raised()) {
-            snakehead::tb_here(&fn_, 22);
+            snakehead::tb_here(&fn_, 23);
             state = -1;
             return snakehead::raised_out(this);
         }
@@ -152,20 +152,20 @@ const snakehead::Descriptor scoped::descriptor{"scoped", nullptr, &scoped::gc_ty
 
 catching::catching() {}
 
-// L27: try (except): the body, to its next yield (false when it ends)
+// L28: try (except): the body, to its next yield (false when it ends)
 bool catching::body_1(snakehead::Int& out)
 {
     [[maybe_unused]] static constexpr snakehead::Function fn_{"catching",
-                                                              "generator_dropped_exit.py", 26};
+                                                              "generator_dropped_exit.py", 27};
     switch (tstate_1) {
     case 0:
-        // L28: yield 1
+        // L29: yield 1
         out = 1;
         tstate_1 = 1;
         return true;
     case 1:;
         if (snakehead::raised()) {
-            snakehead::tb_here(&fn_, 28);
+            snakehead::tb_here(&fn_, 29);
             tstate_1 = 0;
             return false;
         }
@@ -178,25 +178,25 @@ bool catching::body_1(snakehead::Int& out)
 bool catching::__snk_step(snakehead::Int& out)
 {
     [[maybe_unused]] static constexpr snakehead::Function fn_{"catching",
-                                                              "generator_dropped_exit.py", 26};
+                                                              "generator_dropped_exit.py", 27};
     const int __snk_resume = state;
     state = snakehead::running_state;
     switch (__snk_resume) {
     case snakehead::running_state:
         return snakehead::detail::already_running();
     case 0:
-        // L27: try:
+        // L28: try:
     case 1:;
         if (snakehead::region_step(this, tstate_1, hexc_1, [&] { return body_1(out); }, [] {})) {
             state = 1;
             return true;
         }
         if (snakehead::raised_is<snakehead::BaseException>()) {
-            // L29: except BaseException as e:
+            // L30: except BaseException as e:
             e = snakehead::take_raised<snakehead::BaseException>();
             snakehead::generator_handle(this, e, hprev_1);
             snakehead::print("caught", snakehead::type_attr_name(snakehead::type_of(e)));
-            // L31: raise
+            // L32: raise
             snakehead::raise(e);
             state = -1;
             return snakehead::raised_out(this);
@@ -257,27 +257,27 @@ const snakehead::Descriptor catching::descriptor{"catching", nullptr, &catching:
                                                  0, snakehead::Kind::Class, 0,
                                                  snakehead::object_offset_of<catching>};
 
-// L34: def main() -> None:
+// L35: def main() -> None:
 void main()
 {
-    static constexpr snakehead::Function fn_{"main", "generator_dropped_exit.py", 34};
+    static constexpr snakehead::Function fn_{"main", "generator_dropped_exit.py", 35};
     SNK_FRAME(void);
     SNK_ENTER();
     snakehead::Iterator<snakehead::Int>* s = snakehead::make<::snk::generator_dropped_exit::scoped>();
-    // L36: print(next(s))
+    // L37: print(next(s))
     snakehead::Int tmp_1 = snakehead::next_or_stop(s);
-    SNK_CHECK(36);
+    SNK_CHECK(37);
     snakehead::print(tmp_1);
     snakehead::Iterator<snakehead::Int>* c = snakehead::make<::snk::generator_dropped_exit::catching>();
-    // L38: print(next(c))
+    // L39: print(next(c))
     snakehead::Int tmp_2 = snakehead::next_or_stop(c);
-    SNK_CHECK(38);
+    SNK_CHECK(39);
     snakehead::print(tmp_2);
     snakehead::try_(
         [&] {
             SNK_FRAME(void);
-            // L40: sys.exit(3)
-            SNK_RAISE(snakehead::system_exit(snakehead::box(snakehead::Int(3))), 40);
+            // L41: sys.exit(3)
+            SNK_RAISE(snakehead::system_exit(snakehead::box(snakehead::Int(3))), 41);
         },
         snakehead::finally([&] {
             snakehead::print("finally of main");

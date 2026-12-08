@@ -8,6 +8,7 @@ first made of main's: made later, CPython would close it before the others); one
 started, or finished, runs nothing; a finally that raises is reported and dropped."""
 from collections.abc import Iterator
 from types import TracebackType
+from typing import Literal
 
 
 class Scope:
@@ -19,7 +20,7 @@ class Scope:
         return self
 
     def __exit__(self, exc_type: type[BaseException] | None, exc: BaseException | None,
-                 tb: TracebackType | None) -> bool:
+                 tb: TracebackType | None) -> Literal[False]:
         print("exit", self.name, isinstance(exc, GeneratorExit))
         return False
 

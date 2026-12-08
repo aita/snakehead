@@ -10,5 +10,5 @@ static constexpr snakehead::Function snk_module_{"<module>", "generator_finally_
 int main(int argc, char** argv)
 {
     return snakehead::run_main(snk::generator_finally_suspends::main, argc, argv, &snk_module_,
-                               163);
+                               164);
 }

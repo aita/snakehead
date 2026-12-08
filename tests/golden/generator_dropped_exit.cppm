@@ -18,21 +18,21 @@ import snakehead;
 
 export namespace snk::generator_dropped_exit {
 
-// L10: class Scope:
+// L11: class Scope:
 struct Scope : snakehead::Object {
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
 
-    // L11: def __enter__(self) -> "Scope":
+    // L12: def __enter__(self) -> "Scope":
     Scope* enter_();
 
-    // L15: def __exit__(self, exc_type: type[BaseException] | None, exc: BaseException | None, tb: TracebackType | None) -> bool:
+    // L16: def __exit__(self, exc_type: type[BaseException] | None, exc: BaseException | None, tb: TracebackType | None) -> Literal[False]:
     bool exit_(snakehead::BaseException* exc);
 
     void trace_fields(snakehead::Tracer&) const;
 };
 
-// L21: def scoped() -> Iterator[int]:
+// L22: def scoped() -> Iterator[int]:
 // A generator: a state machine on the heap; `state` says where next() resumes.
 struct scoped final : snakehead::Generator<snakehead::Int, snakehead::NoneType, snakehead::NoneType> {
     static const snakehead::GcType gc_type;
@@ -46,7 +46,7 @@ struct scoped final : snakehead::Generator<snakehead::Int, snakehead::NoneType, 
 
     scoped();
 
-    // L22: with: the body, to its next yield (false when it ends)
+    // L23: with: the body, to its next yield (false when it ends)
     bool body_1(snakehead::Int& out);
 
     // The machine: runs to the next yield (true) or to the end (false).
@@ -64,7 +64,7 @@ struct scoped final : snakehead::Generator<snakehead::Int, snakehead::NoneType, 
     void trace_fields(snakehead::Tracer& t) const;
 };
 
-// L26: def catching() -> Iterator[int]:
+// L27: def catching() -> Iterator[int]:
 // A generator: a state machine on the heap; `state` says where next() resumes.
 struct catching final : snakehead::Generator<snakehead::Int, snakehead::NoneType, snakehead::NoneType> {
     static const snakehead::GcType gc_type;
@@ -79,7 +79,7 @@ struct catching final : snakehead::Generator<snakehead::Int, snakehead::NoneType
 
     catching();
 
-    // L27: try (except): the body, to its next yield (false when it ends)
+    // L28: try (except): the body, to its next yield (false when it ends)
     bool body_1(snakehead::Int& out);
 
     // The machine: runs to the next yield (true) or to the end (false).
@@ -97,7 +97,7 @@ struct catching final : snakehead::Generator<snakehead::Int, snakehead::NoneType
     void trace_fields(snakehead::Tracer& t) const;
 };
 
-// L34: def main() -> None:
+// L35: def main() -> None:
 void main();
 
 }  // namespace snk::generator_dropped_exit

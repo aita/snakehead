@@ -23,19 +23,19 @@ import snakehead;
 
 export namespace snk::generator_dropped {
 
-// L13: class Scope:
+// L14: class Scope:
 struct Scope : snakehead::Object {
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
     snakehead::str name{};
 
-    // L14: def __init__(self, name: str) -> None:
+    // L15: def __init__(self, name: str) -> None:
     void init_(snakehead::str name);
 
-    // L17: def __enter__(self) -> "Scope":
+    // L18: def __enter__(self) -> "Scope":
     Scope* enter_();
 
-    // L21: def __exit__(self, exc_type: type[BaseException] | None, exc: BaseException | None, tb: TracebackType | None) -> bool:
+    // L22: def __exit__(self, exc_type: type[BaseException] | None, exc: BaseException | None, tb: TracebackType | None) -> Literal[False]:
     bool exit_(snakehead::BaseException* exc);
 
     void trace_fields(snakehead::Tracer& t) const;
@@ -44,7 +44,7 @@ struct Scope : snakehead::Object {
 inline snakehead::Iterator<snakehead::Int>* first{};
 inline snakehead::Iterator<snakehead::Int>* second{};
 
-// L27: def counted(name: str) -> Iterator[int]:
+// L28: def counted(name: str) -> Iterator[int]:
 // A generator: a state machine on the heap; `state` says where next() resumes.
 struct counted final : snakehead::Generator<snakehead::Int, snakehead::NoneType, snakehead::NoneType> {
     static const snakehead::GcType gc_type;
@@ -61,10 +61,10 @@ struct counted final : snakehead::Generator<snakehead::Int, snakehead::NoneType,
 
     explicit counted(snakehead::str name);
 
-    // L28: try (finally): the body, to its next yield (false when it ends)
+    // L29: try (finally): the body, to its next yield (false when it ends)
     bool body_1(snakehead::Int& out);
 
-    // L28: finally: (when an error that stays a fault unwinds the try)
+    // L29: finally: (when an error that stays a fault unwinds the try)
     void finally_1();
 
     // The machine: runs to the next yield (true) or to the end (false).
@@ -82,7 +82,7 @@ struct counted final : snakehead::Generator<snakehead::Int, snakehead::NoneType,
     void trace_fields(snakehead::Tracer& t) const;
 };
 
-// L35: def scoped(name: str) -> Iterator[int]:
+// L36: def scoped(name: str) -> Iterator[int]:
 // A generator: a state machine on the heap; `state` says where next() resumes.
 struct scoped final : snakehead::Generator<snakehead::Int, snakehead::NoneType, snakehead::NoneType> {
     static const snakehead::GcType gc_type;
@@ -98,7 +98,7 @@ struct scoped final : snakehead::Generator<snakehead::Int, snakehead::NoneType, 
 
     explicit scoped(snakehead::str name);
 
-    // L37: with: the body, to its next yield (false when it ends)
+    // L38: with: the body, to its next yield (false when it ends)
     bool body_1(snakehead::Int& out);
 
     // The machine: runs to the next yield (true) or to the end (false).
@@ -116,7 +116,7 @@ struct scoped final : snakehead::Generator<snakehead::Int, snakehead::NoneType, 
     void trace_fields(snakehead::Tracer& t) const;
 };
 
-// L43: def outer(name: str) -> Iterator[int]:
+// L44: def outer(name: str) -> Iterator[int]:
 // A generator: a state machine on the heap; `state` says where next() resumes.
 struct outer final : snakehead::Generator<snakehead::Int, snakehead::NoneType, snakehead::NoneType> {
     static const snakehead::GcType gc_type;
@@ -133,10 +133,10 @@ struct outer final : snakehead::Generator<snakehead::Int, snakehead::NoneType, s
 
     explicit outer(snakehead::str name);
 
-    // L44: try (finally): the body, to its next yield (false when it ends)
+    // L45: try (finally): the body, to its next yield (false when it ends)
     bool body_1(snakehead::Int& out);
 
-    // L44: finally: (when an error that stays a fault unwinds the try)
+    // L45: finally: (when an error that stays a fault unwinds the try)
     void finally_1();
 
     // The machine: runs to the next yield (true) or to the end (false).
@@ -154,7 +154,7 @@ struct outer final : snakehead::Generator<snakehead::Int, snakehead::NoneType, s
     void trace_fields(snakehead::Tracer& t) const;
 };
 
-// L50: def looping(name: str) -> Iterator[int]:
+// L51: def looping(name: str) -> Iterator[int]:
 // A generator: a state machine on the heap; `state` says where next() resumes.
 struct looping final : snakehead::Generator<snakehead::Int, snakehead::NoneType, snakehead::NoneType> {
     static const snakehead::GcType gc_type;
@@ -174,13 +174,13 @@ struct looping final : snakehead::Generator<snakehead::Int, snakehead::NoneType,
 
     explicit looping(snakehead::str name);
 
-    // L51: try (finally): the body, to its next yield (false when it ends)
+    // L52: try (finally): the body, to its next yield (false when it ends)
     bool body_1(snakehead::Int& out);
 
-    // L51: finally: (when an error that stays a fault unwinds the try)
+    // L52: finally: (when an error that stays a fault unwinds the try)
     void finally_1();
 
-    // L52: for: the body, to its next yield (false when it ends)
+    // L53: for: the body, to its next yield (false when it ends)
     bool body_2(snakehead::Int& out);
 
     // The machine: runs to the next yield (true) or to the end (false).
@@ -198,7 +198,7 @@ struct looping final : snakehead::Generator<snakehead::Int, snakehead::NoneType,
     void trace_fields(snakehead::Tracer& t) const;
 };
 
-// L58: def holder(name: str) -> Iterator[int]:
+// L59: def holder(name: str) -> Iterator[int]:
 // A generator: a state machine on the heap; `state` says where next() resumes.
 struct holder final : snakehead::Generator<snakehead::Int, snakehead::NoneType, snakehead::NoneType> {
     static const snakehead::GcType gc_type;
@@ -216,10 +216,10 @@ struct holder final : snakehead::Generator<snakehead::Int, snakehead::NoneType, 
 
     explicit holder(snakehead::str name);
 
-    // L61: try (finally): the body, to its next yield (false when it ends)
+    // L62: try (finally): the body, to its next yield (false when it ends)
     bool body_1(snakehead::Int& out);
 
-    // L61: finally: (when an error that stays a fault unwinds the try)
+    // L62: finally: (when an error that stays a fault unwinds the try)
     void finally_1();
 
     // The machine: runs to the next yield (true) or to the end (false).
@@ -237,7 +237,7 @@ struct holder final : snakehead::Generator<snakehead::Int, snakehead::NoneType, 
     void trace_fields(snakehead::Tracer& t) const;
 };
 
-// L67: def caught(name: str) -> Iterator[int]:
+// L68: def caught(name: str) -> Iterator[int]:
 // A generator: a state machine on the heap; `state` says where next() resumes.
 struct caught final : snakehead::Generator<snakehead::Int, snakehead::NoneType, snakehead::NoneType> {
     static const snakehead::GcType gc_type;
@@ -252,7 +252,7 @@ struct caught final : snakehead::Generator<snakehead::Int, snakehead::NoneType, 
 
     explicit caught(snakehead::str name);
 
-    // L68: try (except): the body, to its next yield (false when it ends)
+    // L69: try (except): the body, to its next yield (false when it ends)
     bool body_1(snakehead::Int& out);
 
     // The machine: runs to the next yield (true) or to the end (false).
@@ -270,7 +270,7 @@ struct caught final : snakehead::Generator<snakehead::Int, snakehead::NoneType, 
     void trace_fields(snakehead::Tracer& t) const;
 };
 
-// L75: def fragile() -> Iterator[int]:
+// L76: def fragile() -> Iterator[int]:
 // A generator: a state machine on the heap; `state` says where next() resumes.
 struct fragile final : snakehead::Generator<snakehead::Int, snakehead::NoneType, snakehead::NoneType> {
     static const snakehead::GcType gc_type;
@@ -285,10 +285,10 @@ struct fragile final : snakehead::Generator<snakehead::Int, snakehead::NoneType,
 
     fragile();
 
-    // L76: try (finally): the body, to its next yield (false when it ends)
+    // L77: try (finally): the body, to its next yield (false when it ends)
     bool body_1(snakehead::Int& out);
 
-    // L76: finally: (when an error that stays a fault unwinds the try)
+    // L77: finally: (when an error that stays a fault unwinds the try)
     void finally_1();
 
     // The machine: runs to the next yield (true) or to the end (false).
@@ -306,7 +306,7 @@ struct fragile final : snakehead::Generator<snakehead::Int, snakehead::NoneType,
     void trace_fields(snakehead::Tracer& t) const;
 };
 
-// L87: def main() -> None:
+// L88: def main() -> None:
 void main();
 
 // The module variables that hold references: roots of the collector.
@@ -322,7 +322,7 @@ void __snk_top();
 // The module's initialisation (generator_dropped.py's top): it runs once, at the first import of the module (again after one that raised).
 void __snk_init();
 
-// L87: def main() -> None:
+// L88: def main() -> None:
 void __snk_start();
 
 }  // namespace snk::generator_dropped

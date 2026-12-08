@@ -4,6 +4,7 @@ d.get(k) is None when the key is absent (an object type's pointer, or an int | N
 value), update() copies another dict's entries in, copy() makes a new dict, set(xs) makes a set
 of a list, a set or a frozenset, and dict(d) copies a dict. A get() of a dict whose values are a
 union needs a default (tests/rejects/dict_get_union.py)."""
+from collections.abc import Iterator
 from dataclasses import dataclass
 
 
@@ -18,7 +19,7 @@ class Box:
         self.n = n
 
 
-def gen(n: int):
+def gen(n: int) -> Iterator[int]:
     i = 0
     while i < n:
         yield i

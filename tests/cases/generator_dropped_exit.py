@@ -5,6 +5,7 @@ GeneratorExit."""
 import sys
 from collections.abc import Iterator
 from types import TracebackType
+from typing import Literal
 
 
 class Scope:
@@ -13,7 +14,7 @@ class Scope:
         return self
 
     def __exit__(self, exc_type: type[BaseException] | None, exc: BaseException | None,
-                 tb: TracebackType | None) -> bool:
+                 tb: TracebackType | None) -> Literal[False]:
         print("exit", isinstance(exc, GeneratorExit))
         return False
 
