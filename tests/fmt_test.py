@@ -67,6 +67,12 @@ def cli_checks(snakehead: Path, tmp: Path) -> list[str]:
     r = subprocess.run([str(snakehead), "fmt", "--no-infer", str(broken), str(messy)], capture_output=True, text=True)
     if r.returncode == 0 or "error:" not in r.stderr or broken.read_text() != "x = (\n" or messy.read_text() != "x = 1\n":
         problems.append(f"a file that does not parse: exit {r.returncode}, {r.stderr!r}")
+    # lines ending in a bare CR: the lexer counts it as a newline, so the formatter must too
+    cr = tmp / "cr.py"
+    cr.write_bytes(b"print(1)\rprint(2)\r")
+    r = subprocess.run([str(snakehead), "fmt", "--no-infer", str(cr)], capture_output=True, text=True)
+    if r.returncode != 0 or cr.read_bytes() != b"print(1)\nprint(2)\n":
+        problems.append(f"a file with CR line endings: exit {r.returncode}, {cr.read_bytes()!r}")
     return problems
 
 

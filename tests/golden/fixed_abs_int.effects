@@ -1,0 +1,2 @@
+$init: noraise; may allocate: line 12 allocates a str
+$start: noraise; may allocate: line 6 calls $init, which allocates a str (line 12)

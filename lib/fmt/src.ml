@@ -64,7 +64,11 @@ let add_tokens s (toks : Lexer.tok array) =
 
 let make text (toks : Lexer.tok array) (comments : Lexer.comment list) =
   let starts = ref [ 0 ] in
-  String.iteri (fun i c -> if c = '\n' then starts := (i + 1) :: !starts) text;
+  (* the lexer counts a lone '\r' as a newline too (newline_at): the table must agree, or
+     every offset after it is taken from the wrong line *)
+  String.iteri (fun i c ->
+      if c = '\n' || (c = '\r' && (i + 1 >= String.length text || text.[i + 1] <> '\n')) then
+        starts := (i + 1) :: !starts) text;
   let line_starts = Array.of_list (List.rev !starts) in
   let s = { text; line_starts; toks = [||]; matching = [||]; by_start = Hashtbl.create 1024;
             by_end = Hashtbl.create 1024; comments = [||] } in

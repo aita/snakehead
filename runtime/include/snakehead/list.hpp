@@ -579,7 +579,7 @@ template <class T>
 T list_min(const list<T>& xs)
 {
     if (xs.size().value() == 0) [[unlikely]]
-        fault(FaultKind::ValueError, "min() arg is an empty sequence");
+        fault(FaultKind::ValueError, "min() iterable argument is empty");
     T best = xs.unchecked(0);
     detail::check_tuple_nan(best);
     for (std::int64_t i = 1; i < xs.size().value(); ++i)
@@ -591,7 +591,7 @@ template <class T>
 T list_max(const list<T>& xs)
 {
     if (xs.size().value() == 0) [[unlikely]]
-        fault(FaultKind::ValueError, "max() arg is an empty sequence");
+        fault(FaultKind::ValueError, "max() iterable argument is empty");
     T best = xs.unchecked(0);
     detail::check_tuple_nan(best);
     for (std::int64_t i = 1; i < xs.size().value(); ++i)

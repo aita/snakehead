@@ -641,6 +641,24 @@ let build (t : Toolchain.t) ?(project = Semantic.Project.empty) ?runtime ?(expla
        C++ (its sources, the headers beside them and the hand-written main) *)
     let env_key = String.concat "\n" (List.filteri (fun i _ -> i < 7) opts @ List.map2 (fun r s -> r ^ " " ^ s) runtime_objs runtime_stamps) in
     let traces = List.filter_map (fun (sp : Semantic.Project.stubspec) -> sp.trace_output) project.stubs in
+    (* two units must not write one object: the linker would drop one (the header form rejects
+       the file-name collision of a <program>_main module; the module form names the files apart
+       but not the objects) *)
+    let objects = ref [] in
+    let note obj what =
+      match List.assoc_opt obj !objects with
+      | Some other -> failwith (Printf.sprintf "two units would write the same object file %s: %s and %s" obj other what)
+      | None -> objects := (obj, what) :: !objects in
+    List.iter (fun (name, file) ->
+        if modules then
+          if Filename.check_suffix file ".cppm" then note (o name) ("the interface of module " ^ name)
+          else note (o (name ^ "-impl")) ("the implementation of module " ^ name)
+        else if Filename.check_suffix file ".cpp" then note (o name) ("module " ^ name)) module_files;
+    (match main_cpp, project.main with
+     | Some _, _ -> note (o (g.program ^ "_main")) "the entry point"
+     | None, Some m -> note (obj_of m) ("the main " ^ m)
+     | None, None -> ());
+    List.iter (fun src -> note (obj_of src) ("the host source " ^ src)) (project.sources @ traces);
     let host_key = Summary.digest (String.concat "\n"
         (List.map file_digest (project.sources @ traces @ Option.to_list project.main) @ List.map dir_digest host_includes)) in
     let key parts = Summary.digest (String.concat "\n" (env_key :: host_key :: parts)) in

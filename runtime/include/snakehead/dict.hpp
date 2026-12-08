@@ -605,7 +605,7 @@ SNAKEHEAD_INLINE dict<Int, V> str_maketrans(const dict<str, V>& d)
 {
     dict<Int, V> out;
     if (!detail::maketrans_keys(out, d)) [[unlikely]]
-        fault(FaultKind::ValueError, "string keys in translate table must be of length 1");
+        fault(FaultKind::ValueError, "string keys in translatetable must be of length 1");
     return out;
 }
 template <class V>

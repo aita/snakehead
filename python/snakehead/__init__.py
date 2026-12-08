@@ -153,102 +153,116 @@ class _FixedInt(int):
     def __add__(self, other: int, /) -> Self:
         if not isinstance(other, int):
             return NotImplemented
-        return type(self)(int(self) + other)
+        return type(self)(int.__index__(self) + other)
 
     def __radd__(self, other: int, /) -> Self:
         if not isinstance(other, int):
             return NotImplemented
-        return type(self)(other + int(self))
+        return type(self)(other + int.__index__(self))
 
     def __sub__(self, other: int, /) -> Self:
         if not isinstance(other, int):
             return NotImplemented
-        return type(self)(int(self) - other)
+        return type(self)(int.__index__(self) - other)
 
     def __rsub__(self, other: int, /) -> Self:
         if not isinstance(other, int):
             return NotImplemented
-        return type(self)(other - int(self))
+        return type(self)(other - int.__index__(self))
 
     def __mul__(self, other: int, /) -> Self:
         if not isinstance(other, int):
             return NotImplemented
-        return type(self)(int(self) * other)
+        return type(self)(int.__index__(self) * other)
 
     def __rmul__(self, other: int, /) -> Self:
         if not isinstance(other, int):
             return NotImplemented
-        return type(self)(other * int(self))
+        return type(self)(other * int.__index__(self))
 
     def __floordiv__(self, other: int, /) -> Self:
         if not isinstance(other, int):
             return NotImplemented
-        return type(self)(int(self) // int(type(self)(other)))
+        return type(self)(int.__index__(self) // int.__index__(type(self)(other)))
 
     def __rfloordiv__(self, other: int, /) -> Self:
         if not isinstance(other, int):
             return NotImplemented
-        return type(self)(int(type(self)(other)) // int(self))
+        return type(self)(int.__index__(type(self)(other)) // int.__index__(self))
 
     def __mod__(self, other: int, /) -> Self:
         if not isinstance(other, int):
             return NotImplemented
-        return type(self)(int(self) % int(type(self)(other)))
+        return type(self)(int.__index__(self) % int.__index__(type(self)(other)))
 
     def __rmod__(self, other: int, /) -> Self:
         if not isinstance(other, int):
             return NotImplemented
-        return type(self)(int(type(self)(other)) % int(self))
+        return type(self)(int.__index__(type(self)(other)) % int.__index__(self))
 
     def __and__(self, other: int, /) -> Self:
         if not isinstance(other, int):
             return NotImplemented
-        return type(self)(int(self) & other)
+        return type(self)(int.__index__(self) & other)
 
     def __rand__(self, other: int, /) -> Self:
         if not isinstance(other, int):
             return NotImplemented
-        return type(self)(other & int(self))
+        return type(self)(other & int.__index__(self))
 
     def __or__(self, other: int, /) -> Self:
         if not isinstance(other, int):
             return NotImplemented
-        return type(self)(int(self) | other)
+        return type(self)(int.__index__(self) | other)
 
     def __ror__(self, other: int, /) -> Self:
         if not isinstance(other, int):
             return NotImplemented
-        return type(self)(other | int(self))
+        return type(self)(other | int.__index__(self))
 
     def __xor__(self, other: int, /) -> Self:
         if not isinstance(other, int):
             return NotImplemented
-        return type(self)(int(self) ^ other)
+        return type(self)(int.__index__(self) ^ other)
 
     def __rxor__(self, other: int, /) -> Self:
         if not isinstance(other, int):
             return NotImplemented
-        return type(self)(other ^ int(self))
+        return type(self)(other ^ int.__index__(self))
 
     # a << n and a >> n: the type of a (int << u8 is int's, so there is no __rlshift__)
     def __lshift__(self, other: int, /) -> Self:
         if other < 0:
             raise ValueError("negative shift count")
-        return type(self)(0 if other >= self.bits else int(self) << other)
+        return type(self)(0 if other >= self.bits else int.__index__(self) << other)
 
     def __rshift__(self, other: int, /) -> Self:
         if other < 0:
             raise ValueError("negative shift count")
-        return type(self)(int(self) >> other)
+        return type(self)(int.__index__(self) >> other)
 
     def __neg__(self) -> Self:
-        return type(self)(-int(self))
+        return type(self)(-int.__index__(self))
 
     def __pos__(self) -> Self:
         return self
 
     def __invert__(self) -> Self:
-        return type(self)(~int(self))
+        return type(self)(~int.__index__(self))
+
+    def __int__(self) -> int:
+        """int(x) as compiled code gives it: a u64 above 2**63 - 1 does not fit an int (3.3)."""
+        v = int.__index__(self)
+        if not self.signed and v >= 1 << 63:
+            raise OverflowError("a u64 value above 2**63 - 1 does not fit in an int")
+        return v
+
+    def __abs__(self) -> int:
+        """abs(x) as a plain int, as compiled code gives it (int's arithmetic wraps)."""
+        v = int.__index__(self)
+        if not self.signed and v >= 1 << 63:
+            raise OverflowError("a u64 value above 2**63 - 1 does not fit in an int")
+        return _wrap(abs(v), 64, True)
 
 
 class i8(_FixedInt):

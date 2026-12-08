@@ -208,7 +208,7 @@ def _field(o: object, name: str) -> tuple[_Type, dataclasses.Field[Any]]:
             return _classify(_hints(cls)[name]), f
     if not hasattr(o, name):
         raise _absent(o, name)
-    raise TypeError(f"'{name}' of '{cls.__name__}' has no class-body annotation, or is not a field: "
+    raise TypeError(f"'{name}' of '{cls.__name__}' has no class-body annotation: "
                     "reflect.get() and reflect.set() read annotated fields (M5)")
 
 
@@ -285,14 +285,16 @@ def set(o: object, name: str, value: Any) -> None:  # noqa: A001 (the design's n
     if not found:
         if not hasattr(o, name):
             raise AttributeError(f"'{cls.__name__}' object has no attribute '{name}' (setattr() cannot add an attribute in compiled code:)")
-        raise TypeError(f"'{name}' of '{cls.__name__}' has no class-body annotation, or is not a field (M5)")
+        raise TypeError(f"'{name}' of '{cls.__name__}' has no class-body annotation: "
+                        "reflect.get() and reflect.set() read annotated fields (M5)")
     if cls.__dataclass_params__.frozen:  # type: ignore[attr-defined]
         raise dataclasses.FrozenInstanceError(f"cannot assign to field '{name}'")
     ann = _hints(cls)[name]
     ty = _classify(ann)
     if ty.opaque or ty.literal or ty.kind is Kind.ENUM:
         raise TypeError(f"field '{name}' of '{cls.__name__}' is of a type reflection writes by name from step 2 on (4.3)")
-    wrong = TypeError(f"field '{name}' of '{cls.__name__}' does not take a value of type {type(value).__name__} (R4)")
+    wrong = TypeError(f"field '{name}' of '{cls.__name__}' does not take a value of type {type(value).__name__} "
+                      "(setattr() stores without converting; reflect.set() converts where both sides do: R4)")
     v: Any = value
     k = ty.kind
     base = typing.get_args(ann)[0] if typing.get_origin(ann) is typing.Annotated else ann

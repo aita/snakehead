@@ -1131,6 +1131,11 @@ let rec suite ~kind ~depth ~start ~limit (stmts : stmt list) : D.t =
           | K_other when is_def s && leading = [] -> add D.empty_line
           | _ -> ()));
       add (leading_comments leading);
+      (match List.rev leading with
+       | [] -> ()
+       | (c : Src.comment) :: _ ->
+         let lines = if real_s then Src.newlines_after !src c.stop else 1 in
+         if lines > 1 then add (empty_lines top lines));
       let next = if i + 1 < n then stmt_first arr.(i + 1) else limit in
       let is_doc = i = 0 && (kind = K_top || kind = K_class || kind = K_func) && is_docstring_stmt s in
       let d, e = stmt ~depth ~limit:next ~doc:is_doc s in

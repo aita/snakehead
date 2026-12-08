@@ -173,7 +173,7 @@ SNAKEHEAD_INLINE Int ipow(Int a, Int n)
 {
     if (n.value() < 0) [[unlikely]] {
         if (a.value() == 0)
-            fault(FaultKind::ZeroDivisionError, "0.0 cannot be raised to a negative power");
+            fault(FaultKind::ZeroDivisionError, "zero to a negative power");
         fault(FaultKind::ValueError, "an int to a negative power (CPython gives a float)");
     }
     return ipow(a, n.value());

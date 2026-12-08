@@ -73,6 +73,42 @@ def ast_compare_paths(snakehead: Path) -> int:
     return failed
 
 
+def object_collisions(snakehead: Path) -> int:
+    """Two units that would write one object file are refused, in both the module and the header
+    form: the linker would drop one (a source basename twice, or a module named <program>_main
+    beside the entry point)."""
+    if not shutil.which("clang++"):
+        return 0
+    failed = 0
+    with tempfile.TemporaryDirectory() as tmp:
+        t = Path(tmp)
+        (t / "a").mkdir()
+        (t / "b").mkdir()
+        (t / "snakehead.build").write_text('build(main="main.cpp")\nsources("a/util.cpp")\nsources("b/util.cpp")\n',
+                                           encoding="utf-8")
+        (t / "main.cpp").write_text("int one();\nint two();\nint main() { return one() + two(); }\n", encoding="utf-8")
+        (t / "a/util.cpp").write_text("int one() { return 1; }\n", encoding="utf-8")
+        (t / "b/util.cpp").write_text("int two() { return 2; }\n", encoding="utf-8")
+        (t / "prog.py").write_text("def f() -> int:\n    return 1\n", encoding="utf-8")
+        r = subprocess.run([str(snakehead), "build", "prog.py", "--cc", "clang", "-o", str(t / "out")],
+                           capture_output=True, text=True, cwd=t, stdin=subprocess.DEVNULL)
+        if r.returncode == 0 or "same object file" not in r.stderr:
+            print(f"FAIL two host sources named util.cpp: exit {r.returncode}, {r.stderr!r}")
+            failed += 1
+    with tempfile.TemporaryDirectory() as tmp:
+        t = Path(tmp)
+        (t / "hello.py").write_text(
+            "from hello_main import f\n\n\ndef main() -> None:\n    print(f())\n\n\n"
+            "if __name__ == \"__main__\":\n    main()\n", encoding="utf-8")
+        (t / "hello_main.py").write_text("def f() -> int:\n    return 42\n", encoding="utf-8")
+        r = subprocess.run([str(snakehead), "build", "hello.py", "--cc", "clang", "-o", str(t / "out")],
+                           capture_output=True, text=True, cwd=t, stdin=subprocess.DEVNULL)
+        if r.returncode == 0 or "same object file" not in r.stderr:
+            print(f"FAIL a module named hello_main beside the entry point: exit {r.returncode}, {r.stderr!r}")
+            failed += 1
+    return failed
+
+
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("--snakehead", type=Path, default=ROOT / "_build" / "default" / "bin" / "main.exe")
@@ -87,6 +123,7 @@ def main() -> int:
     print(f"{len(CASES) - failed} of {len(CASES)} command-line errors as expected")
     failed += quiet_build(args.snakehead)
     failed += ast_compare_paths(args.snakehead)
+    failed += object_collisions(args.snakehead)
     return 1 if failed else 0
 
 

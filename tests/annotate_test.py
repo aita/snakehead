@@ -45,7 +45,19 @@ def code_lines(d: Path) -> list[str]:
             for ln in f.read_text(encoding="utf-8").splitlines():
                 s = ln.strip()
                 if s and not s.startswith("//"):
-                    out.append(re.sub(r"_\d+_\d+\b", "_L_C", re.sub(r"\s*//.*$", "", ln)))
+                    line = re.sub(r"_\d+_\d+\b", "_L_C", re.sub(r"\s*//.*$", "", ln))
+                    # the Python line numbers move when a hint line (or the future import)
+                    # is inserted; the lowering comparison ignores them (golden/corpus check them)
+                    line = re.sub(r'(\bFunction fn_\{"[^"]*", "[^"]*", )\d+', r"\1L", line)
+                    line = re.sub(r"\b(SNK_(?:SAFEPOINT|CHECK))\(\d+\)", r"\1(L)", line)
+                    # location arguments of the runtime's helpers: a Python line
+                    for marker in ("snakehead::tb_here(", "snakehead::run_main("):
+                        if marker in line:
+                            at = line.rfind(", ")
+                            close = line.find(")", at + 2)
+                            if at >= 0 and close > 0 and line[at + 2:close].isdigit():
+                                line = line[:at] + ", L" + line[close:]
+                    out.append(line)
     return out
 
 
