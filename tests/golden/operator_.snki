@@ -27,4 +27,6 @@ def contains[T](a: list[T], b: T) -> bool: noalloc
 def countOf[T](a: list[T], b: T) -> int: noalloc
 def indexOf[T](a: list[T], b: T) -> int: may raise ValueError; noalloc
 def getitem[T](a: list[T], b: int) -> T: may raise IndexError; noalloc
-cpp-interface 18d36080849169262b4d8804b431b337
+def setitem[T](a: list[T], b: int, c: T) -> None: may raise IndexError; noalloc; escapes c
+def delitem[T](a: list[T], b: int) -> None: may raise IndexError, KeyError, ValueError; noalloc; escapes a, b
+cpp-interface 64a8268f9cb4e96450942ef975e70111

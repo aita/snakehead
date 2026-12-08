@@ -162,21 +162,33 @@ void main()
                                                                          0);
     SNK_CHECK(30);
     snakehead::print(indexOf_1, indexOf_2, getitem_1, getitem_2);
-    // L31: print(string.capwords("hello  world  "), string.capwords("a-b--c", "-"), string.capwords(" mIxed\tcase\n"), repr(string.capwords("")))
+    snakehead::list<snakehead::Int> stored{10, 20, 30};
+    ::snk::operator_::setitem<snakehead::Int>(stored, 0, 5);
+    SNK_CHECK(32);
+    ::snk::operator_::setitem<snakehead::Int>(stored, -1, 7);
+    SNK_CHECK(33);
+    snakehead::print(stored);
+    ::snk::operator_::delitem<snakehead::Int>(stored, 1);
+    SNK_CHECK(35);
+    snakehead::print(stored);
+    ::snk::operator_::setitem<snakehead::Int>(stored, 0, stored[1]);
+    SNK_CHECK(37);
+    snakehead::print(stored);
+    // L39: print(string.capwords("hello  world  "), string.capwords("a-b--c", "-"), string.capwords(" mIxed\tcase\n"), repr(string.capwords("")))
     snakehead::str capwords_1 = ::snk::string::capwords("hello  world  ",
                                                         std::variant<snakehead::str,
                                                         std::monostate>{std::in_place_index<1>});
-    SNK_CHECK(31);
+    SNK_CHECK(39);
     snakehead::str capwords_2 = ::snk::string::capwords("a-b--c", std::variant<snakehead::str,
                                                         std::monostate>{std::in_place_index<0>, "-"});
-    SNK_CHECK(31);
+    SNK_CHECK(39);
     snakehead::str capwords_3 = ::snk::string::capwords(" mIxed\tcase\n",
                                                         std::variant<snakehead::str,
                                                         std::monostate>{std::in_place_index<1>});
-    SNK_CHECK(31);
+    SNK_CHECK(39);
     snakehead::str capwords_4 = ::snk::string::capwords("", std::variant<snakehead::str,
                                                         std::monostate>{std::in_place_index<1>});
-    SNK_CHECK(31);
+    SNK_CHECK(39);
     snakehead::print(capwords_1, capwords_2, capwords_3, snakehead::repr(capwords_4));
 }
 

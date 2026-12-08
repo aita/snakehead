@@ -28,6 +28,14 @@ def main() -> None:
     print(operator.contains([1, 2], 2), operator.contains(["a"], "b"), operator.contains([(1, "a")], (1, "a")))
     print(operator.countOf([1, 2, 1], 1), operator.countOf(["x"], "y"), operator.countOf([0.0, -0.0], 0.0))
     print(operator.indexOf([1, 2, 2], 2), operator.indexOf(["a", "b"], "a"), operator.getitem([1, 2, 3], -1), operator.getitem(["a"], 0))
+    stored = [10, 20, 30]
+    operator.setitem(stored, 0, 5)
+    operator.setitem(stored, -1, 7)
+    print(stored)
+    operator.delitem(stored, 1)
+    print(stored)
+    operator.setitem(stored, 0, stored[1])
+    print(stored)
     print(string.capwords("hello  world  "), string.capwords("a-b--c", "-"), string.capwords(" mIxed\tcase\n"), repr(string.capwords("")))
 
 

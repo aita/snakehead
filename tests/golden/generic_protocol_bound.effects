@@ -1,0 +1,8 @@
+_SupportsClose.close: noraise; noalloc
+_Resource.__init__: noraise; noalloc
+_Resource.close: noraise; noalloc
+keep: noraise; noalloc
+closing.__init__: noraise; noalloc
+closing.__enter__: noraise; noalloc
+closing.__exit__: noraise; noalloc
+main: noraise; may allocate: line 40 allocates a _Resource object (it escapes: passed to closing(), which keeps it at line 41)

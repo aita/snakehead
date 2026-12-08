@@ -735,6 +735,10 @@ and check_attribute fs loc (base : A.expr) attr =
   | A.Name m -> (
     match global_of fs m with
     | Some (GModule MSys) when attr = "argv" -> builtin_const SysArgv (TList TStr) loc (mk None_ TNone loc)
+    | Some (GModule MSys) when attr = "maxsize" ->
+      (* an int is 64 bits (SPEC.md 3.3), so the largest list index and int is 2**63 - 1, as
+         CPython's sys.maxsize is on a 64-bit build *)
+      mk (Int Int64.max_int) TInt loc
     | Some (GModule (MCffi (cm, true))) when Hashtbl.mem cffi_funcs (cm, attr) ->
       error loc "the C function %s.%s can only be called here (a C function as a value comes later)" m attr
     | Some (GModule (MCffi (cm, true))) -> cffi_unknown loc cm m attr

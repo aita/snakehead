@@ -1,5 +1,5 @@
 [../../stdlib/heapq.py]
-heappush_max: may raise IndexError; may allocate: line 188 appends to a list, which can allocate
+heappush_max: may raise IndexError; may allocate: line 192 appends to a list, which can allocate
 heappop_max: may raise IndexError, KeyError, ValueError; noalloc
 heapreplace_max: may raise IndexError; noalloc
 heappushpop_max: may raise IndexError; noalloc

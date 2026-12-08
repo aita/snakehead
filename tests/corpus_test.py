@@ -134,6 +134,9 @@ PROGRAMS += [
     ("timeclash", "tests/modules/timeclash/timeclash.py", "tests/modules/timeclash/timeclash.py", []),
     # a module named snakehead_impl, which the runtime's implementation unit is built as
     ("implclash", "tests/modules/implclash/implclash.py", "tests/modules/implclash/implclash.py", []),
+    # statistics from stdlib/statistics.py: in a directory of its own, since CPython's statistics
+    # imports fractions and numbers, and tests/cases/numbers.py would shadow numbers for a case
+    ("std_statistics", "tests/modules/std_statistics/std_statistics.py", "tests/modules/std_statistics/std_statistics.py", []),
     # modules named like the C library's dup2, getpid and stdout (namespaces at global scope)
     ("libcnames", "tests/modules/libcnames/libcnames.py", "tests/modules/libcnames/libcnames.py", []),
     # class hierarchies across modules: downcasts, type(x), hasattr/getattr/setattr

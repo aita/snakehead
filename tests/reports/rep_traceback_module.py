@@ -1,8 +1,8 @@
 """The traceback module (SPEC.md 4.2) against CPython: __traceback__ (tb_lineno, tb_next) of an
 error that jumped through three frames and of a raise through a recursion, extract_tb,
-format_tb, format_exception (limit, chain, a cause), format_exc and print_exc. stdout shows the
-lines without paths or caret lines (8.1 item 4); print_exc and print_exception write to stderr,
-which the report normalizer compares."""
+format_tb, format_exception (limit, chain, a cause), format_exc, print_exc, print_tb and
+print_list. stdout shows the lines without paths or caret lines (8.1 item 4); print_exc,
+print_exception, print_tb and print_list write to stderr, which the report normalizer compares."""
 import traceback
 
 
@@ -54,6 +54,8 @@ def main() -> None:
         show(traceback.format_exception(e))
         show(traceback.format_exc().split("\n"))
         traceback.print_exc()
+        traceback.print_tb(e.__traceback__)
+        traceback.print_list(traceback.extract_tb(e.__traceback__))
     try:
         raiser(6)
     except Bad as e:

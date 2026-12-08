@@ -8,10 +8,10 @@
 //
 // Each is typed for the values Snakehead's operators take: + of ints, floats and strs; - * / // % of
 // ints and floats; comparisons of snakehead.Ordered values; the bitwise operators of ints; contains,
-// countOf, indexOf and getitem of lists. Not yet (COMPILER.md, Not yet): itemgetter, attrgetter
-// and methodcaller (their results' types depend on the arguments' values), pow (an int to a
-// negative int is a float), the functions of other types (concat, is_, is_not, not_, truth, the
-// sequence functions of other sequences, setitem, delitem) and the in-place forms.
+// countOf, indexOf, getitem, setitem and delitem of lists. Not yet (COMPILER.md, Not yet):
+// itemgetter, attrgetter and methodcaller (their results' types depend on the arguments' values),
+// pow (an int to a negative int is a float), the functions of other types (concat, is_, is_not,
+// not_, truth, the sequence functions of other sequences) and the in-place forms.
 module;
 
 #include "snakehead/check.hpp"

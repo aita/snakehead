@@ -2,10 +2,10 @@
 
 Each is typed for the values Snakehead's operators take: + of ints, floats and strs; - * / // % of
 ints and floats; comparisons of snakehead.Ordered values; the bitwise operators of ints; contains,
-countOf, indexOf and getitem of lists. Not yet (COMPILER.md, Not yet): itemgetter, attrgetter
-and methodcaller (their results' types depend on the arguments' values), pow (an int to a
-negative int is a float), the functions of other types (concat, is_, is_not, not_, truth, the
-sequence functions of other sequences, setitem, delitem) and the in-place forms.
+countOf, indexOf, getitem, setitem and delitem of lists. Not yet (COMPILER.md, Not yet):
+itemgetter, attrgetter and methodcaller (their results' types depend on the arguments' values),
+pow (an int to a negative int is a float), the functions of other types (concat, is_, is_not,
+not_, truth, the sequence functions of other sequences) and the in-place forms.
 """
 
 from snakehead import Ordered
@@ -13,7 +13,7 @@ from snakehead import Ordered
 __all__ = [
     "lt", "le", "eq", "ne", "ge", "gt", "add", "sub", "mul", "truediv", "floordiv", "mod", "neg",
     "and_", "or_", "xor", "invert", "lshift", "rshift", "index", "pos", "abs", "contains",
-    "countOf", "indexOf", "getitem",
+    "countOf", "indexOf", "getitem", "setitem", "delitem",
 ]
 
 
@@ -155,3 +155,13 @@ def indexOf[T: Ordered](a: list[T], b: T, /) -> int:
 def getitem[T](a: list[T], b: int, /) -> T:
     """a[b]"""
     return a[b]
+
+
+def setitem[T](a: list[T], b: int, c: T, /) -> None:
+    """a[b] = c"""
+    a[b] = c
+
+
+def delitem[T](a: list[T], b: int, /) -> None:
+    """del a[b]"""
+    del a[b]

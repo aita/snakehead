@@ -15,10 +15,10 @@
 // overload of __init__ giving a nullcontext[None]; overloaded methods and None as a type argument
 // are not supported yet).
 //
-// Narrower than typeshed: closing takes and gives a _SupportsClose (a type parameter bounded by
-// a Protocol is not supported yet), whose close() returns None where typeshed's returns object
-// (`object` is not a type annotations may name yet, and a Protocol method's result must be the
-// same as the implementation's). Not yet (SPEC.md 3.4): ExitStack,
+// Narrower than typeshed: closing takes a _SupportsClose (a Protocol whose close() returns None
+// where typeshed's returns object: `object` is not a type annotations may name yet, and a
+// Protocol method's result must be the same as the implementation's) and keeps its argument's
+// type. Not yet (SPEC.md 3.4): ExitStack,
 // the async forms (with async with), redirect_stdout and redirect_stderr, chdir,
 // AbstractContextManager, ContextDecorator (a context manager as a function decorator), and
 // suppress of an ExceptionGroup's members.
@@ -91,29 +91,69 @@ template <class T> const snakehead::Descriptor SupportsClose_of_<T>::descriptor{
 template <class T>
 concept SupportsClose__protocol = requires(T x) { x->close(); };
 
-// L180: class closing:
+// L180: class closing[T: _SupportsClose]:
 // Context to automatically close something at the end of a block:
 //
 // with closing(<module>.open(<arguments>)) as f:
 // <block>
+//
+// It keeps its argument's type: `as f` gives what was passed.
+template <class T>
 struct closing : snakehead::Object {
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
-    snakehead::member<SupportsClose_> thing{};
+    T thing{};
 
-    // L187: def __init__(self, thing: _SupportsClose) -> None:
-    void init_(SupportsClose_* thing);
+    // L188: def __init__(self, thing: T) -> None:
+    void init_(T thing);
 
-    // L190: def __enter__(self) -> _SupportsClose:
-    SupportsClose_* enter_();
+    // L191: def __enter__(self) -> T:
+    T enter_();
 
-    // L193: def __exit__(self, typ: type[BaseException] | None, value: BaseException | None, traceback: TracebackType | None) -> None:
+    // L194: def __exit__(self, typ: type[BaseException] | None, value: BaseException | None, traceback: TracebackType | None) -> None:
     bool exit_(snakehead::BaseException*);
 
     void trace_fields(snakehead::Tracer& t) const;
 };
 
-// L198: class nullcontext[T]:
+// L188: def __init__(self, thing: T) -> None:
+template <class T> void closing<T>::init_(T thing)
+{
+    this->thing = snakehead::shaded(thing);
+}
+
+// L191: def __enter__(self) -> T:
+template <class T> T closing<T>::enter_()
+{
+    return thing;
+}
+
+// L194: def __exit__(self, typ: type[BaseException] | None, value: BaseException | None, traceback: TracebackType | None) -> None:
+template <class T> bool closing<T>::exit_(snakehead::BaseException*)
+{
+    SNK_LIB_FRAME(bool);
+    thing->close();
+    SNK_CHECK(196);
+    return false;
+}
+
+template <class T> void closing<T>::trace_fields(snakehead::Tracer& t) const
+{
+    snakehead::trace(t, this->thing);
+}
+
+template <class T> const snakehead::GcType closing<T>::gc_type{sizeof(closing<T>),
+                                                               &snakehead::trace_object<closing<T>>,
+                                                               nullptr, false, 0,
+                                                               &closing<T>::descriptor};
+template <class T> const snakehead::Descriptor closing<T>::descriptor{"contextlib.closing", nullptr,
+                                                                      &closing<T>::gc_type,
+                                                                      "contextlib",
+                                                                      snakehead::type_id("contextlib", "closing"),
+                                                                      snakehead::Kind::Class, 0,
+                                                                      snakehead::object_offset_of<closing<T>>};
+
+// L199: class nullcontext[T]:
 // Context manager that does no additional processing: a stand-in for an optional
 // context manager (`cm = optional_cm if condition else nullcontext()`).
 template <class T>
@@ -122,31 +162,31 @@ struct nullcontext : snakehead::Object {
     static const snakehead::Descriptor descriptor;
     T enter_result{};
 
-    // L202: def __init__(self, enter_result: T) -> None:
+    // L203: def __init__(self, enter_result: T) -> None:
     void init_(T enter_result);
 
-    // L205: def __enter__(self) -> T:
+    // L206: def __enter__(self) -> T:
     T enter_();
 
-    // L208: def __exit__(self, typ: type[BaseException] | None, value: BaseException | None, traceback: TracebackType | None) -> None:
+    // L209: def __exit__(self, typ: type[BaseException] | None, value: BaseException | None, traceback: TracebackType | None) -> None:
     bool exit_(snakehead::BaseException*);
 
     void trace_fields(snakehead::Tracer& t) const;
 };
 
-// L202: def __init__(self, enter_result: T) -> None:
+// L203: def __init__(self, enter_result: T) -> None:
 template <class T> void nullcontext<T>::init_(T enter_result)
 {
     this->enter_result = snakehead::shaded(enter_result);
 }
 
-// L205: def __enter__(self) -> T:
+// L206: def __enter__(self) -> T:
 template <class T> T nullcontext<T>::enter_()
 {
     return enter_result;
 }
 
-// L208: def __exit__(self, typ: type[BaseException] | None, value: BaseException | None, traceback: TracebackType | None) -> None:
+// L209: def __exit__(self, typ: type[BaseException] | None, value: BaseException | None, traceback: TracebackType | None) -> None:
 template <class T> bool nullcontext<T>::exit_(snakehead::BaseException*)
 {
     return false;
@@ -169,22 +209,22 @@ template <class T> const snakehead::Descriptor nullcontext<T>::descriptor{"conte
                                                                           snakehead::Kind::Class, 0,
                                                                           snakehead::object_offset_of<nullcontext<T>>};
 
-// L213: class _NullContext:
+// L214: class _NullContext:
 // nullcontext() with no argument (Syntax.Ctxmgr): its __enter__ gives None.
 struct NullContext_ : snakehead::Object {
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
 
-    // L216: def __enter__(self) -> None:
+    // L217: def __enter__(self) -> None:
     void enter_();
 
-    // L219: def __exit__(self, typ: type[BaseException] | None, value: BaseException | None, traceback: TracebackType | None) -> None:
+    // L220: def __exit__(self, typ: type[BaseException] | None, value: BaseException | None, traceback: TracebackType | None) -> None:
     bool exit_(snakehead::BaseException*);
 
     void trace_fields(snakehead::Tracer&) const;
 };
 
-// L224: class suppress:
+// L225: class suppress:
 // Context manager to suppress the specified exceptions: after one is suppressed,
 // execution proceeds with the next statement after the with statement.
 //
@@ -195,13 +235,13 @@ struct suppress : snakehead::Object {
     static const snakehead::Descriptor descriptor;
     snakehead::tuple_of<const snakehead::Descriptor*> _exceptions{};
 
-    // L232: def __init__(self, *exceptions: type[BaseException]) -> None:
+    // L233: def __init__(self, *exceptions: type[BaseException]) -> None:
     void init_(snakehead::tuple_of<const snakehead::Descriptor*> exceptions);
 
-    // L235: def __enter__(self) -> None:
+    // L236: def __enter__(self) -> None:
     void enter_();
 
-    // L238: def __exit__(self, exctype: type[BaseException] | None, excinst: BaseException | None, exctb: TracebackType | None) -> bool:
+    // L239: def __exit__(self, exctype: type[BaseException] | None, excinst: BaseException | None, exctb: TracebackType | None) -> bool:
     bool exit_(const snakehead::Descriptor* exctype, snakehead::BaseException*,
                snakehead::Traceback*);
 

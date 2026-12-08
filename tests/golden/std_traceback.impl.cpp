@@ -414,6 +414,43 @@ void main()
                                                                      std::monostate>{std::in_place_index<0>, "  x = 1\n  y = 2"});
     SNK_CHECK(112);
     snakehead::print(snakehead::str(union_repr_(framesummary_4->line)));
+    // L113: print(traceback.format_list([made, traceback.FrameSummary("g.py", 7, "h")]))
+    ::snk::traceback::FrameSummary* framesummary_5 = snakehead::init(snakehead::make<::snk::traceback::FrameSummary>(),
+                                                                     "g.py",
+                                                                     std::variant<snakehead::Int,
+                                                                     std::monostate>{std::in_place_index<0>, 7},
+                                                                     "h",
+                                                                     std::variant<snakehead::str,
+                                                                     std::monostate>{std::in_place_index<1>});
+    SNK_CHECK(113);
+    snakehead::print(::snk::traceback::format_list(snakehead::list<::snk::traceback::FrameSummary*>{made,
+                                                                                                    framesummary_5}));
+    snakehead::print(::snk::traceback::format_list(snakehead::list<::snk::traceback::FrameSummary*>()));
+    // L115: print(traceback.format_exception_only(ValueError("plain")))
+    snakehead::list<snakehead::str> format_exception_only_1 = ::snk::traceback::format_exception_only(snakehead::exception_with<snakehead::ValueError>(snakehead::box(snakehead::str("plain"))));
+    SNK_CHECK(115);
+    snakehead::print(format_exception_only_1);
+    // L116: print(traceback.format_exception_only(None))
+    snakehead::list<snakehead::str> format_exception_only_2 = ::snk::traceback::format_exception_only(nullptr);
+    SNK_CHECK(116);
+    snakehead::print(format_exception_only_2);
+    snakehead::try_(
+        [&] {
+            SNK_FRAME(void);
+            // L118: raise Tagged(9)
+            Tagged* tagged_2 = snakehead::init(snakehead::make<Tagged>(), 9);
+            SNK_CHECK(118);
+            SNK_RAISE(tagged_2, 118);
+        },
+        snakehead::except<Tagged>([&](Tagged* tagged) {
+            SNK_FRAME(void);
+            snakehead::exception_add_note(tagged, "one\n\ntwo");
+            // L121: print(traceback.format_exception_only(tagged))
+            snakehead::list<snakehead::str> format_exception_only_3 = ::snk::traceback::format_exception_only(tagged);
+            SNK_CHECK(121);
+            snakehead::print(format_exception_only_3);
+        }));
+    SNK_PASS
 }
 
 // std_traceback.py's top, which the initialisation runs.

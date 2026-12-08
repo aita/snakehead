@@ -264,8 +264,8 @@ void main()
     snakehead::stack<::snk::contextlib::suppress> suppress_obj_7;
     snakehead::stack<::snk::contextlib::suppress> suppress_obj_8;
     snakehead::stack<::snk::contextlib::suppress> suppress_obj_9;
-    snakehead::stack<::snk::contextlib::closing> closing_obj;
-    snakehead::stack<::snk::contextlib::closing> closing_obj_1;
+    snakehead::stack<::snk::contextlib::closing<Resource*>> closing_obj;
+    snakehead::stack<::snk::contextlib::closing<Resource*>> closing_obj_1;
     snakehead::stack<::snk::contextlib::NullContext_> _nullcontext_obj;
     snakehead::stack<::snk::contextlib::nullcontext<snakehead::Int>> nullcontext_obj;
     snakehead::stack<::snk::contextlib::nullcontext<snakehead::str>> nullcontext_obj_1;
@@ -377,9 +377,8 @@ void main()
     snakehead::print(__snk_comp_87_15);
     Resource* r = snakehead::init(snakehead::make<Resource>(), "a");
     SNK_CHECK(88);
-    snakehead::with_(snk_fn_, 89, snakehead::init(closing_obj.make(),
-                                                  snakehead::make<::snk::contextlib::SupportsClose_of_<Resource*>>(r)), [&](::snk::contextlib::SupportsClose_*) {
-        snakehead::print("using", r->name);
+    snakehead::with_(snk_fn_, 89, snakehead::init(closing_obj.make(), r), [&](Resource* same) {
+        snakehead::print("using", same->name, snakehead::same_object(same, r));
     });
     SNK_PASS
     snakehead::print(r->closed);
@@ -391,7 +390,7 @@ void main()
             Resource* resource_1 = snakehead::init(snakehead::make<Resource>(), "b");
             SNK_CHECK(93);
             snakehead::with_(snk_fn_, 93, snakehead::init(closing_obj_1.make(),
-                                                          snakehead::make<::snk::contextlib::SupportsClose_of_<Resource*>>(resource_1)), [&](::snk::contextlib::SupportsClose_*) {
+                                                          resource_1), [&](Resource*) {
                 SNK_FRAME(void);
                 // L94: raise KeyError("b")
                 SNK_RAISE(snakehead::exception_with<snakehead::KeyError>(snakehead::box(snakehead::str("b"))),

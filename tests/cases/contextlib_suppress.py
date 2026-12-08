@@ -86,8 +86,8 @@ def main() -> None:
         raise SystemExit(3)
     print(list(lookups()))
     r = Resource("a")
-    with closing(r):
-        print("using", r.name)
+    with closing(r) as same:
+        print("using", same.name, same is r)
     print(r.closed)
     try:
         with closing(Resource("b")):

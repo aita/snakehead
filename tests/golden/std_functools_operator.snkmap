@@ -51,6 +51,10 @@ file operator_.cppm ../../stdlib/operator.py
 201 152 raise ValueError("sequence.index(x): x not in sequence")
 207 155 def getitem[T](a: list[T], b: int, /) -> T:
 209 157 return a[b]
+214 160 def setitem[T](a: list[T], b: int, c: T, /) -> None:
+216 162 a[b] = c
+221 165 def delitem[T](a: list[T], b: int, /) -> None:
+224 167 del a[b]
 file operator_.impl.cpp ../../stdlib/operator.py
 27 85 def and_(a: int, b: int, /) -> int:
 29 87 return a & b
@@ -113,10 +117,10 @@ file itertools.cppm ../../stdlib/itertools.py
 261 296 return []
 file itertools.impl.cpp ../../stdlib/itertools.py
 file std_functools_operator.cppm std_functools_operator.py
-0 35 main()
+0 43 main()
 26 12 print(reduce(operator.add, xs), reduce(operator.mul, xs, 1), reduce(lambda a, b: a if a > b else b, xs))
 file std_functools_operator.impl.cpp std_functools_operator.py
-0 35 main()
+0 43 main()
 25 12 print(reduce(operator.add, xs), reduce(operator.mul, xs, 1), reduce(lambda a, b: a if a > b else b, xs))
 f 26 31 12 <lambda>
 36 10 def main() -> None:
@@ -142,5 +146,13 @@ l 94 96
 144 28 print(operator.contains([1, 2], 2), operator.contains(["a"], "b"), operator.contains([(1, "a")], (1, "a")))
 148 29 print(operator.countOf([1, 2, 1], 1), operator.countOf(["x"], "y"), operator.countOf([0.0, -0.0], 0.0))
 152 30 print(operator.indexOf([1, 2, 2], 2), operator.indexOf(["a", "b"], "a"), operator.getitem([1, 2, 3], -1), operator.getitem(["a"], 0))
-166 31 print(string.capwords("hello  world  "), string.capwords("a-b--c", "-"), string.capwords(" mIxed\tcase\n"), repr(string.capwords("")))
-f 37 181 10 main
+165 31 stored = [10, 20, 30]
+166 32 operator.setitem(stored, 0, 5)
+168 33 operator.setitem(stored, -1, 7)
+170 34 print(stored)
+171 35 operator.delitem(stored, 1)
+173 36 print(stored)
+174 37 operator.setitem(stored, 0, stored[1])
+176 38 print(stored)
+178 39 print(string.capwords("hello  world  "), string.capwords("a-b--c", "-"), string.capwords(" mIxed\tcase\n"), repr(string.capwords("")))
+f 37 193 10 main

@@ -4,9 +4,9 @@ imports
 class _SupportsClose: heap
   def close() -> None: virtual; noalloc; overridden in contextlib_suppress.Resource
 class closing: heap
-  field thing: _SupportsClose
-  def __init__(thing: _SupportsClose) -> None: noalloc; escapes thing
-  def __enter__() -> _SupportsClose: noalloc
+  field thing: T
+  def __init__(thing: T) -> None: noalloc; escapes thing
+  def __enter__() -> T: noalloc
   def __exit__(typ: type[BaseException] | None, value: BaseException | None, traceback: TracebackType | None) -> None: may raise RecursionError; noalloc
 class nullcontext: heap
   field enter_result: T
@@ -21,4 +21,4 @@ class suppress: heap
   def __init__(exceptions: tuple[type[BaseException], ...]) -> None: noalloc; escapes exceptions
   def __enter__() -> None: noalloc
   def __exit__(exctype: type[BaseException] | None, excinst: BaseException | None, exctb: TracebackType | None) -> bool: noalloc; escapes exctype
-cpp-interface b9c92a755543bd07e33ee97379997639
+cpp-interface 5305afcf4cfb5c761ff05d758d95d4d3

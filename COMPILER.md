@@ -667,12 +667,14 @@ supported module is Snakehead source shipped with the compiler in `stdlib/` (`St
     `groupby` compares keys as CPython does, the same object first and then `==`: a key is
     the same object as the group's only while no element was read since the group began, so
     a nan key ends its group as in CPython. Known gap: a list holding one nan object several
-    times in a row is one group in CPython (identity) and one group per element compiled.
+    times in a row is one group in CPython (identity) and one group per element compiled; the
+    same holds when the key function returns one shared nan object (`key=lambda x: nan`).
   - `functools`: `reduce`.
   - `operator`: `lt`, `le`, `eq`, `ne`, `ge`, `gt`, `add`, `sub`, `mul`, `truediv`, `floordiv`,
     `mod`, `neg`, `pos`, `abs`, `and_`, `or_`, `xor`, `invert`, `lshift`, `rshift`, `index`,
     typed for the values snakehead's operators take; `contains`, `countOf`, `indexOf` (CPython's
-    ValueError) and `getitem` of lists. Known gap: `contains`, `countOf` and `indexOf` compare
+    ValueError), and `getitem`, `setitem` and `delitem` of lists. Known gap: `contains`,
+    `countOf` and `indexOf` compare
     with `==` alone, where CPython also matches the object itself, which only a nan shows
     (`operator.contains([x], x)` of a nan `x` is True in CPython and False compiled).
   - `abc`: `ABC` and `@abstractmethod` (the compiler knows the decorator). Instantiating a
@@ -681,6 +683,8 @@ supported module is Snakehead source shipped with the compiler in `stdlib/` (`St
     An abstract method's body may only say that it is abstract (`...`, `pass`, a docstring,
     `raise NotImplementedError`); compiled, it is a NotImplementedError fault.
   - `string`: the constants, `capwords` and `Template` (the default pattern; Standard modules).
+  - `statistics`: `median_low`, `median_high`, `mode`, `multimode`, `fmean` and
+    `StatisticsError` (a `stdlib/` module; Standard modules).
   - `textwrap`: `dedent` and `indent`, CPython 3.14's code.
 - **Unsupported modules** : importing `os`, `io`, `pathlib`, `subprocess`, `socket`,
   `shutil`, `tempfile`, `signal`, `asyncio`, `threading`, `multiprocessing` or `concurrent`
@@ -740,26 +744,37 @@ which compiled floats have no twin of), and `dataclasses.replace()`, `asdict()` 
 beyond the supported part (Dataclasses, below), which are rejected at compile time. Catching an exception a standard function raises is not possible yet (a fault),
 so the exceptions are compared by `tests/expect/stdlib`.
 
+`sys.maxsize`, `operator.setitem`/`delitem` of lists, traceback's
+`format_exception_only`/`format_list`/`print_tb`/`print_list`, `closing` keeping its argument's
+type (a type parameter bounded by a Protocol), and a `stdlib/statistics.py` with `median_low`,
+`median_high`, `mode`, `multimode`, `fmean` and `StatisticsError` are in. The statistics
+functions that wait for generic overloads, ints past 64 bits or the arguments' types (`mean`,
+`variance`, `median`, `quantiles`) are the table's compiler column; mode and multimode take the
+values a dict keys on, not every hashable value. A type parameter's bound is now walked by
+reachability (`W.names_in_stmt`), so a class named only as a bound is declared; before, an
+imported module's generic function or class with such a bound was "unknown type" unless its
+module was the root.
+
 | Module | Works | Narrower | Missing: compiler (what for) | Missing: stdlib |
 |---|---|---|---|---|
 | `typing`, `dataclasses`, `enum`, `collections.abc` | the language-support parts (their own sections), `Flag` | `replace`, `asdict`, `astuple` (of a variable, of a class without subclasses; `asdict` of fields of one type, `astuple` of no lists, dicts or other objects: Dataclasses, beyond the supported part) | `types.SimpleNamespace` (no class for it) | |
 | `math` | every function and constant but `prod` and `sumprod` (a `stdlib/` module, libm through `@cpp`) | `dist`, `fsum` (floats); `factorial`, `comb`, `perm`, `gcd`, `lcm` (64-bit results) | `prod`, `sumprod` (an int or a float result by the arguments' types: generic overloads); `floor`, `ceil`, `trunc`, `log` as values (an overloaded function as a value) | |
 | `random` | `seed(int)`, `random()` (CPython's MT19937, seeding and conversion: bit-identical) | | `getrandbits`, `randint`, `randrange`, `choice`, `choices`, `shuffle`, `sample`, `uniform`, `triangular`, `gauss`, `normalvariate`, `lognormvariate`, `expovariate`, `vonmisesvariate`, `gammavariate`, `betavariate`, `paretovariate`, `weibullvariate`, `binomialvariate`, `getstate`/`setstate`, `Random`, `seed(str)` (the checker's module still: it moves to `stdlib/` as `math` did, its Mersenne Twister core through `@cpp`; `getrandbits` past 64 bits and `seed()` of a str or a large int need ints past 64 bits) | |
 | `time` | `perf_counter`, `perf_counter_ns`, `monotonic`, `monotonic_ns`, `time`, `time_ns`, `sleep` | | | |
-| `sys` | `argv`, `print(file=sys.stderr)`, `print(file=sys.stdout)` | | `exit`, `maxsize`, `float_info` (the checker's module still; `exit` raises SystemExit) | |
+| `sys` | `argv`, `maxsize`, `print(file=sys.stderr)`, `print(file=sys.stdout)` | `maxsize` is `2**63 - 1` (an int is 64 bits) | `exit` as a value (a statement is supported: it raises SystemExit), `float_info` (the checker's module still; `float_info` needs a struct) | |
 | `collections` | | | `deque`, `defaultdict`, `Counter`, `OrderedDict` (the loader takes `collections` as the compiler's own for `collections.abc`; dunder methods of user classes: `__len__`, `__iter__`, `__getitem__`, `__contains__`) | |
 | `heapq` | `heappush`, `heappop`, `heapify`, `heapreplace`, `heappushpop`, `nsmallest`, `nlargest`, `merge`, the max-heap functions | | `key=` of `nsmallest`, `nlargest`, `merge` (generic overloads) | |
 | `bisect` | `bisect_left`, `bisect_right`, `bisect`, `insort_left`, `insort_right`, `insort` | lists of `snakehead.Ordered` | `key=` (generic overloads); tuples and other sequences (a `Sequence[T]` parameter) | |
 | `itertools` | `count`, `cycle`, `repeat`, `chain`, `islice`, `accumulate`, `pairwise`, `batched`, `takewhile`, `dropwhile`, `filterfalse`, `compress`, `tee` (indexed: unpacking `tuple[Iterator[T], ...]` waits on the compiler), `permutations`, `combinations`, `combinations_with_replacement`, `product` (one element type) | `groupby` (key of the elements' type), `zip_longest` (two iterables of one type) | `chain.from_iterable` (an attribute of a function), `starmap` and `zip_longest` of other arities (variadic types), `product` of several element types, `groupby` with a key of another type (generic overloads), `filterfalse(None, ...)` (truth of a type parameter), `count` of floats | |
 | `functools` | `reduce` | | `reduce` with an initial value of another type (generic overloads), `partial` (ParamSpec), `cache`, `lru_cache`, `wraps` (function decorators), `total_ordering` (class decorators), `cmp_to_key` (a sort key that is an object with `__lt__`) | |
 | `abc` | `ABC`, `abstractmethod` | | abstract properties (method decorators), `ABCMeta`, `register()` | |
-| `operator` | the operator functions above | `contains`, `countOf`, `indexOf`, `getitem` (lists) | `itemgetter`, `attrgetter`, `methodcaller` (types from argument values), `pow` (an int to a negative int is a float: a result type of its own), `not_`, `truth` (truth of a type parameter), `is_`, `is_not` (identity), `concat` and the functions of other sequences (overloads), the in-place forms | |
+| `operator` | the operator functions above | `contains`, `countOf`, `indexOf`, `getitem`, `setitem`, `delitem` (lists) | `itemgetter`, `attrgetter`, `methodcaller` (types from argument values), `pow` (an int to a negative int is a float: a result type of its own), `not_`, `truth` (truth of a type parameter), `is_`, `is_not` (identity), `concat` and the functions of other sequences (overloads), the in-place forms | |
 | `string` | the constants, `capwords`, `Template` (the default pattern) | `Template`'s pattern is fixed (it is `@final`, so a subclass overriding `delimiter`, `idpattern`, `braceidpattern`, `flags` or `pattern` is a compile-time error) and its mapping a positional `dict[str, str]` (no `**kws`) | | |
-| `contextlib` | `contextmanager` (a decorator the compiler knows, below), `suppress`, `nullcontext`, `closing` (C7) | `closing` takes and gives a `_SupportsClose` (a Protocol whose `close()` returns None, where typeshed's returns object), not its argument's type; a list of exception classes (`[KeyError, ValueError]`) has no type (mypy: `list[type[Exception]]`); `with m as x` where `__enter__` gives None (`suppress`, `nullcontext()`, `Iterator[None]`); a @contextmanager function without its result annotated | `closing` keeping its argument's type (a type parameter bounded by a Protocol); `nullcontext[None]` as a type (None as a type argument); `AbstractContextManager`, `ContextDecorator` (function decorators); the decorator's ParamSpec | `ExitStack`, the async forms, `redirect_stdout`, `redirect_stderr`, `chdir`; `suppress` of an ExceptionGroup's members |
-| `traceback` | `format_exception`, `format_exc`, `print_exception`, `print_exc`, `format_tb`, `extract_tb`, `FrameSummary` (E3) | the forms taking the exception alone; no `file=` (stderr), `chain` of `print_exc` keyword-only; `extract_tb` gives a `list[FrameSummary]` | `StackSummary` (a list subclass), unpacking or indexing a `FrameSummary` | `format_exception_only`, `format_list`, `print_tb`, `print_list`, `print_last`, the stack functions, `clear_frames`, `TracebackException` |
+| `contextlib` | `contextmanager` (a decorator the compiler knows, below), `suppress`, `nullcontext`, `closing` (C7) | `closing` takes a `_SupportsClose` (a Protocol whose `close()` returns None, where typeshed's returns object) and keeps its argument's type; a list of exception classes (`[KeyError, ValueError]`) has no type (mypy: `list[type[Exception]]`); `with m as x` where `__enter__` gives None (`suppress`, `nullcontext()`, `Iterator[None]`); a @contextmanager function without its result annotated | `nullcontext[None]` as a type (None as a type argument); `AbstractContextManager`, `ContextDecorator` (function decorators); the decorator's ParamSpec | `ExitStack`, the async forms, `redirect_stdout`, `redirect_stderr`, `chdir`; `suppress` of an ExceptionGroup's members |
+| `traceback` | `format_exception`, `format_exc`, `format_exception_only`, `format_tb`, `format_list`, `print_exception`, `print_exc`, `print_tb`, `print_list`, `extract_tb`, `FrameSummary` (E3) | the forms taking the exception alone; no `file=` (stderr), `chain` of `print_exc` keyword-only; `format_exception_only` takes an exception, not its class; `format_list` and `print_list` take `extract_tb`'s list; `extract_tb` gives a `list[FrameSummary]` | `StackSummary` (a list subclass), unpacking or indexing a `FrameSummary` | `print_last` (it reads `sys.last_exc`), the stack functions, `clear_frames`, `TracebackException` |
 | `copy` | | | `copy` (a function of every container type: overloads), `deepcopy` (reflection) | |
 | `textwrap` | `dedent`, `indent` | | `wrap`, `fill`, `shorten` (CPython splits words with `re`, tier 3) | |
-| `statistics` | | | `mean`, `variance`, `stdev`, `pvariance`, `pstdev` (CPython's exact sums of fractions: ints past 64 bits), `fmean` (`math.fsum`), `quantiles`, `median` (an int or a float result: overloads); `median_low`, `median_high`, `mode`, `multimode` are simple, but their `StatisticsError` derives from `ValueError` ("unknown base class ValueError": an exception class deriving from a built-in one other than `Exception`) | |
+| `statistics` | `median_low`, `median_high`, `mode`, `multimode`, `fmean`, `StatisticsError` (a `stdlib/` module) | `mode` and `multimode` take the values a dict keys on (ints, floats, strs, bools), not every hashable value; `fmean` has no weights | `mean`, `variance`, `stdev`, `pvariance`, `pstdev` (CPython's exact sums of fractions: ints past 64 bits), `median` (an int or a float result: overloads), `quantiles` (a type by the arguments) | |
 | `json` | | | `loads`, `dumps` (values as `Any`) | |
 
 ## The build cache

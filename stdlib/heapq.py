@@ -33,7 +33,9 @@ def heappush[T: Ordered](heap: list[T], item: T, /) -> None:
 
 def heappop[T: Ordered](heap: list[T], /) -> T:
     """Pop the smallest item off the heap, maintaining the heap invariant."""
-    lastelt = heap.pop()  # an empty heap: IndexError, as CPython's
+    if len(heap) == 0:
+        raise IndexError("index out of range")  # CPython's _heapq message
+    lastelt = heap.pop()
     if heap:
         returnitem = heap[0]
         heap[0] = lastelt
@@ -44,7 +46,9 @@ def heappop[T: Ordered](heap: list[T], /) -> T:
 
 def heapreplace[T: Ordered](heap: list[T], item: T, /) -> T:
     """Pop and return the current smallest value, and add the new item."""
-    returnitem = heap[0]  # an empty heap: IndexError, as CPython's
+    if len(heap) == 0:
+        raise IndexError("index out of range")  # CPython's _heapq message
+    returnitem = heap[0]
     heap[0] = item
     _siftup(heap, 0)
     return returnitem
@@ -191,7 +195,9 @@ def heappush_max[T: Ordered](heap: list[T], item: T, /) -> None:
 
 def heappop_max[T: Ordered](heap: list[T], /) -> T:
     """Pop the largest item off the max heap, maintaining the heap invariant."""
-    lastelt = heap.pop()  # an empty heap: IndexError, as CPython's
+    if len(heap) == 0:
+        raise IndexError("index out of range")  # CPython's _heapq message
+    lastelt = heap.pop()
     if heap:
         returnitem = heap[0]
         heap[0] = lastelt
@@ -202,7 +208,9 @@ def heappop_max[T: Ordered](heap: list[T], /) -> T:
 
 def heapreplace_max[T: Ordered](heap: list[T], item: T, /) -> T:
     """Pop and return the current largest value, and add the new item."""
-    returnitem = heap[0]  # an empty heap: IndexError, as CPython's
+    if len(heap) == 0:
+        raise IndexError("index out of range")  # CPython's _heapq message
+    returnitem = heap[0]
     heap[0] = item
     _siftup_max(heap, 0)
     return returnitem

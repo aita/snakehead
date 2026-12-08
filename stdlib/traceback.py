@@ -1,8 +1,9 @@
 # mypy: disable-error-code="empty-body"
 """traceback (E3, SPEC.md 4.2): the supported part of CPython's traceback module.
 
-format_exception, format_exc, print_exception, print_exc, format_tb and extract_tb, with
-FrameSummary (its filename, lineno, name and line). The text is CPython 3.14's, less what SPEC.md
+format_exception, format_exc, print_exception, print_exc, format_tb, extract_tb,
+format_exception_only, format_list, print_tb and print_list, with FrameSummary (its filename,
+lineno, name and line). The text is CPython 3.14's, less what SPEC.md
 8.1 item 4 allows: no caret lines, the file named as tracebacks name it, and one source line for
 a statement over several. A frame is one of user code (4.8): the standard modules' and the
 runtime's are not shown. The entries come from the exception's __traceback__ (tb_next and
@@ -11,14 +12,16 @@ a script cannot read tb_frame. str(e) is the class's own __str__ where it has on
 "<exception str() failed>" when that raises, as CPython's _safe_string.
 
 Narrower than typeshed: the forms taking the exception alone (format_exception(exc, /, *, limit,
-chain), not (type, value, tb)); no `file` argument (print_exc and print_exception write to
-sys.stderr; `chain` is keyword-only, so that a positional `file` is not taken for it); extract_tb
-gives a list[FrameSummary] (StackSummary, a list subclass, is not supported yet);
-sys.tracebacklimit is not read; a FrameSummary made by a script without a line has "" (no
-linecache), and is not unpacked or indexed as a tuple (it compares equal to one, as CPython's). Not
-yet (SPEC.md 4.2: rejected until asked for): format_exception_only, format_list, print_tb,
-print_list, print_last, the stack functions (extract_stack, format_stack, print_stack, walk_stack,
-walk_tb), clear_frames, TracebackException and StackSummary.
+chain), not (type, value, tb)); no `file` argument (print_exc, print_exception, print_tb and
+print_list write to sys.stderr; `chain` is keyword-only, so that a positional `file` is not
+taken for it); format_exception_only takes an exception, not its class; format_list and
+print_list take the list extract_tb gives; extract_tb gives a list[FrameSummary]
+(StackSummary, a list subclass, is not supported yet); sys.tracebacklimit is not read; a
+FrameSummary made by a script without a line has "" (no linecache), and is not unpacked or
+indexed as a tuple (it compares equal to one, as CPython's). Not yet (SPEC.md 4.2: rejected
+until asked for): print_last (it reads sys.last_exc), the stack functions (extract_stack,
+format_stack, print_stack, walk_stack, walk_tb), clear_frames, TracebackException and
+StackSummary.
 
 The formatting follows CPython 3.14's Lib/traceback.py (StackSummary.format,
 TracebackException's chain and format_exception_only). Copyright (c) 2001 Python Software
@@ -34,7 +37,8 @@ from types import TracebackType
 
 from snakehead import cpp
 
-__all__ = ["FrameSummary", "extract_tb", "format_exc", "format_exception", "format_tb", "print_exc", "print_exception"]
+__all__ = ["FrameSummary", "extract_tb", "format_exc", "format_exception", "format_exception_only",
+           "format_list", "format_tb", "print_exc", "print_exception", "print_list", "print_tb"]
 
 # CPython's _RECURSIVE_CUTOFF: a frame repeated more often in a row is counted instead
 _RECURSIVE_CUTOFF = 3
@@ -149,6 +153,17 @@ def format_tb(tb: TracebackType | None, limit: int | None = None) -> list[str]:
     return _format_frames(extract_tb(tb, limit))
 
 
+def format_list(extracted_list: list[FrameSummary], /) -> list[str]:
+    """The frames of an already extracted list, a string each, as the report shows them."""
+    return _format_frames(extracted_list)
+
+
+def format_exception_only(exc: BaseException | None, /) -> list[str]:
+    """The last line of exc as the report writes it, then its notes, a line each ("NoneType:
+    None\\n" for None). Narrower than CPython's: an exception, not its class."""
+    return _exception_only(exc)
+
+
 def _exception_only(exc: BaseException | None) -> list[str]:
     """TracebackException.format_exception_only: the last line, then the notes, a line each."""
     if exc is None:
@@ -226,3 +241,15 @@ def print_exception(exc: BaseException | None, /, *, limit: int | None = None, c
 def print_exc(limit: int | None = None, *, chain: bool = True) -> None:
     """print_exception of the exception being handled."""
     print_exception(sys.exception(), limit=limit, chain=chain)
+
+
+def print_tb(tb: TracebackType | None, limit: int | None = None) -> None:
+    """format_tb's text, written to sys.stderr."""
+    for part in format_tb(tb, limit):
+        print(part, end="", file=sys.stderr)
+
+
+def print_list(extracted_list: list[FrameSummary], /) -> None:
+    """format_list's text, written to sys.stderr."""
+    for part in format_list(extracted_list):
+        print(part, end="", file=sys.stderr)

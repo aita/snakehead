@@ -15,10 +15,10 @@
 // overload of __init__ giving a nullcontext[None]; overloaded methods and None as a type argument
 // are not supported yet).
 //
-// Narrower than typeshed: closing takes and gives a _SupportsClose (a type parameter bounded by
-// a Protocol is not supported yet), whose close() returns None where typeshed's returns object
-// (`object` is not a type annotations may name yet, and a Protocol method's result must be the
-// same as the implementation's). Not yet (SPEC.md 3.4): ExitStack,
+// Narrower than typeshed: closing takes a _SupportsClose (a Protocol whose close() returns None
+// where typeshed's returns object: `object` is not a type annotations may name yet, and a
+// Protocol method's result must be the same as the implementation's) and keeps its argument's
+// type. Not yet (SPEC.md 3.4): ExitStack,
 // the async forms (with async with), redirect_stdout and redirect_stderr, chdir,
 // AbstractContextManager, ContextDecorator (a context manager as a function decorator), and
 // suppress of an ExceptionGroup's members.
@@ -41,44 +41,10 @@ import snakehead;
 
 namespace snk::contextlib {
 
-// L187: def __init__(self, thing: _SupportsClose) -> None:
-void closing::init_(SupportsClose_* thing)
-{
-    this->thing = thing;
-}
-
-// L190: def __enter__(self) -> _SupportsClose:
-SupportsClose_* closing::enter_()
-{
-    return thing;
-}
-
-// L193: def __exit__(self, typ: type[BaseException] | None, value: BaseException | None, traceback: TracebackType | None) -> None:
-bool closing::exit_(snakehead::BaseException*)
-{
-    SNK_LIB_FRAME(bool);
-    thing->close();
-    SNK_CHECK(195);
-    return false;
-}
-
-void closing::trace_fields(snakehead::Tracer& t) const
-{
-    snakehead::trace(t, this->thing);
-}
-
-const snakehead::GcType closing::gc_type{sizeof(closing), &snakehead::trace_object<closing>,
-                                         nullptr, false, 0, &closing::descriptor};
-const snakehead::Descriptor closing::descriptor{"contextlib.closing", nullptr, &closing::gc_type,
-                                                "contextlib",
-                                                snakehead::type_id("contextlib", "closing"),
-                                                snakehead::Kind::Class, 0,
-                                                snakehead::object_offset_of<closing>};
-
-// L216: def __enter__(self) -> None:
+// L217: def __enter__(self) -> None:
 void NullContext_::enter_() {}
 
-// L219: def __exit__(self, typ: type[BaseException] | None, value: BaseException | None, traceback: TracebackType | None) -> None:
+// L220: def __exit__(self, typ: type[BaseException] | None, value: BaseException | None, traceback: TracebackType | None) -> None:
 bool NullContext_::exit_(snakehead::BaseException*)
 {
     return false;
@@ -95,16 +61,16 @@ const snakehead::Descriptor NullContext_::descriptor{"contextlib._NullContext", 
                                                      snakehead::Kind::Class, 0,
                                                      snakehead::object_offset_of<NullContext_>};
 
-// L232: def __init__(self, *exceptions: type[BaseException]) -> None:
+// L233: def __init__(self, *exceptions: type[BaseException]) -> None:
 void suppress::init_(snakehead::tuple_of<const snakehead::Descriptor*> exceptions)
 {
     _exceptions = snakehead::shaded(exceptions);
 }
 
-// L235: def __enter__(self) -> None:
+// L236: def __enter__(self) -> None:
 void suppress::enter_() {}
 
-// L238: def __exit__(self, exctype: type[BaseException] | None, excinst: BaseException | None, exctb: TracebackType | None) -> bool:
+// L239: def __exit__(self, exctype: type[BaseException] | None, excinst: BaseException | None, exctb: TracebackType | None) -> bool:
 bool suppress::exit_(const snakehead::Descriptor* exctype, snakehead::BaseException*,
                      snakehead::Traceback*)
 {

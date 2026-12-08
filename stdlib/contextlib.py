@@ -9,10 +9,10 @@ use of it is a compile-time error. nullcontext() with no argument is _NullContex
 overload of __init__ giving a nullcontext[None]; overloaded methods and None as a type argument
 are not supported yet).
 
-Narrower than typeshed: closing takes and gives a _SupportsClose (a type parameter bounded by
-a Protocol is not supported yet), whose close() returns None where typeshed's returns object
-(`object` is not a type annotations may name yet, and a Protocol method's result must be the
-same as the implementation's). Not yet (SPEC.md 3.4): ExitStack,
+Narrower than typeshed: closing takes a _SupportsClose (a Protocol whose close() returns None
+where typeshed's returns object: `object` is not a type annotations may name yet, and a
+Protocol method's result must be the same as the implementation's) and keeps its argument's
+type. Not yet (SPEC.md 3.4): ExitStack,
 the async forms (with async with), redirect_stdout and redirect_stderr, chdir,
 AbstractContextManager, ContextDecorator (a context manager as a function decorator), and
 suppress of an ExceptionGroup's members.
@@ -177,17 +177,18 @@ class _SupportsClose(Protocol):
     def close(self) -> None: ...
 
 
-class closing:
+class closing[T: _SupportsClose]:
     """Context to automatically close something at the end of a block:
 
         with closing(<module>.open(<arguments>)) as f:
             <block>
-    """
 
-    def __init__(self, thing: _SupportsClose) -> None:
+    It keeps its argument's type: `as f` gives what was passed."""
+
+    def __init__(self, thing: T) -> None:
         self.thing = thing
 
-    def __enter__(self) -> _SupportsClose:
+    def __enter__(self) -> T:
         return self.thing
 
     def __exit__(self, typ: type[BaseException] | None, value: BaseException | None,

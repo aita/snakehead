@@ -110,6 +110,15 @@ def main() -> None:
     made = traceback.FrameSummary("f.py", 3, "g")
     print(repr(made.line), repr(traceback.FrameSummary("f.py", None, "g").line))
     print(repr(traceback.FrameSummary("f.py", 3, "g", line="  x = 1\n  y = 2").line))
+    print(traceback.format_list([made, traceback.FrameSummary("g.py", 7, "h")]))
+    print(traceback.format_list([]))
+    print(traceback.format_exception_only(ValueError("plain")))
+    print(traceback.format_exception_only(None))
+    try:
+        raise Tagged(9)
+    except Tagged as tagged:
+        tagged.add_note("one\n\ntwo")
+        print(traceback.format_exception_only(tagged))
 
 
 if __name__ == "__main__":

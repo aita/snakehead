@@ -606,8 +606,15 @@ let rec names_in_stmt acc (s : A.stmt) =
     List.iter e a.defaults
   in
   match s.s with
-  | A.FunctionDef f -> args f.fargs; Option.iter e f.returns; List.iter e f.decorators; b f.body
-  | A.ClassDef c -> List.iter e c.bases; List.iter e c.cdecorators; b c.cbody
+  | A.FunctionDef f ->
+    (* a type parameter's bound is a name the definition refers to: the class it names is
+       reached, so it is declared, as any annotation's is (a class used only as a bound of an
+       imported module's generic function or class was an unknown type) *)
+    List.iter (fun (t : A.type_param) -> Option.iter e t.tbound) f.type_params;
+    args f.fargs; Option.iter e f.returns; List.iter e f.decorators; b f.body
+  | A.ClassDef c ->
+    List.iter (fun (t : A.type_param) -> Option.iter e t.tbound) c.ctype_params;
+    List.iter e c.bases; List.iter e c.cdecorators; b c.cbody
   | A.Return v -> Option.iter e v
   | A.Delete ts -> List.iter e ts
   | A.Assign (ts, v) -> List.iter e ts; e v
