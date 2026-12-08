@@ -3878,10 +3878,16 @@ handling of the above exception, another exception occurred:", then the second (
   `cpython-diff` warning at the site (Warnings): `x: float = 2; print(x)` prints `2.0` where
   CPython prints `2`; an int above 2**53 loses its low digits, which CPython keeps.
 
-- A generator suspended inside `try`/`finally` or `with` and then dropped unfinished never runs
-  that `finally` (or `__exit__`): compiled objects are freed by the collector, which runs no
-  user code, where CPython closes the generator when its last reference goes. A `for` loop left
-  early still calls `close()` (SPEC.md 5.2 A8).
+- A generator suspended inside `try`/`finally` or `with` and then dropped unfinished runs that
+  `finally` (or `__exit__`) later than CPython: without reference counting, Snakehead closes it
+  when the collector reclaims it (under a host) or at a stand-alone program's end, where CPython
+  closes it as its last reference goes (SPEC.md 5.2 A8, 8.1 item 1). **A generator a named
+  variable still holds when its function returns** (`g = gen()`, then `break` out of `for x in
+  g`) is not closed at that return: its `finally` runs at the collection or the program's
+  end, or never within the program's lifetime, and CPython's `Exception ignored in: <generator
+  ...>` report for an exception it raises appears at that later point or not at all. A `for` loop
+  whose only iterator is the generated object (`for x in gen()`) still calls `close()` at once,
+  as CPython does (5.2 A8; `tests/cases/generator_scope_exit.py` pins both sides).
 - A conversion to int past 64 bits (`int(1e300)`, until C9), which stays a fault no except clause
   catches, runs a generator's `finally` to its end without suspending at a `yield` in it; every exception,
   an operation's error included, suspends there as in CPython (C3).

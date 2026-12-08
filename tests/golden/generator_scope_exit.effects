@@ -1,0 +1,4 @@
+gen: noraise; may allocate: line 10 is a generator, whose call allocates its frame
+main: may raise ValueError; may allocate: line 19 creates a generator, which allocates its frame
+$init: may raise ValueError; may allocate: line 26 calls main, which creates a generator, which allocates its frame (line 19)
+$start: may raise ValueError; may allocate: line 26 calls $init, which calls main, which creates a generator, which allocates its frame (line 19)

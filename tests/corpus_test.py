@@ -308,6 +308,16 @@ KNOWN_MESSAGES: dict[str, str] = {
 }
 
 
+# Known stdout differences (SPEC.md 8.1 item 1): the compiled program prints the tuple's first
+# string and CPython its second, both checked exactly, where the order of a generator's close
+# differs. The case's docstring says why.
+KNOWN_STDOUT: dict[str, tuple[str, str]] = {
+    # a generator a named variable still holds is closed at the program's end, not when the
+    # function holding the variable returns, so "closed" comes after the module's last statement
+    "generator_scope_exit": ("after loop\nmodule end\nclosed\n", "after loop\nclosed\nmodule end\n"),
+}
+
+
 def without_message(report: str, exc: str | None) -> str:
     """[report] less its exception's last line (KNOWN_MESSAGES)."""
     return "\n".join(l for l in report.splitlines() if not (exc and l.startswith(exc + ":")))
@@ -422,17 +432,22 @@ def main() -> int:
             message_known = (program in KNOWN_MESSAGES and report != py_report
                              and without_message(report, exception_type(py.stderr))
                              == without_message(py_report, exception_type(py.stderr)))
-            same = (r.stdout == py.stdout, r.returncode == py.returncode,
+            # a documented stdout difference (SPEC.md 8.1 item 1): both sides are pinned
+            known_stdout = KNOWN_STDOUT.get(program)
+            stdout_known = known_stdout is not None and (r.stdout, py.stdout) == known_stdout
+            same = (r.stdout == py.stdout or stdout_known, r.returncode == py.returncode,
                     exception_type(r.stderr) == exception_type(py.stderr), report == py_report or message_known)
             ok = ok and all(same)
             exc = exception_type(py.stderr) or "none"
+            stdout_text = ("same" if r.stdout == py.stdout
+                           else "known difference (SPEC.md 8.1 item 1)" if stdout_known else "DIFFERENT")
             report_text = "" if not compared or not py_report else (
                 "known difference (CodeView)" if known and same[3]
                 else f"known difference ({KNOWN_MESSAGES[program]})" if message_known
                 else "same" if same[3] else f"DIFFERENT ({first_difference(report, py_report)})")
             if compared and not same[3]:
                 sys.stderr.write(f"--- {program} ({label}): the report\n{report}\n--- CPython's\n{py_report}\n")
-            rows.append(f"| {program} | {label} | {'same' if same[0] else 'DIFFERENT'} | "
+            rows.append(f"| {program} | {label} | {stdout_text} | "
                         f"{'same' if same[1] else 'DIFFERENT'} ({r.returncode}) | "
                         f"{'same' if same[2] else 'DIFFERENT'} ({exc}) | {report_text} |")
     if args.no_modules:
