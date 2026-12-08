@@ -6896,6 +6896,10 @@ let import_module menv ~stub_for (names : A.alias list) =
       let r = match a.aname with
         | "random" -> MRandom | "sys" -> MSys
         | "dataclasses" -> error a.alias_loc "import dataclasses: write `from dataclasses import dataclass, field, ...`"
+        | n when List.mem (List.hd (String.split_on_char '.' n)) [ "snakehead"; "sys" ] ->
+          (* the support package and sys are the runtime's: a module of the program's name cannot take them *)
+          error a.alias_loc "import %s: the name %s is reserved by the runtime; rename the program's module"
+            n (List.hd (String.split_on_char '.' n))
         | n ->
           if stub_for n <> None then error a.alias_loc "import %s: write `from %s import name` for a host API" n n
           else error a.alias_loc "import %s: only math, random, sys, time and host APIs (stubs in snakehead.build) can be imported, besides the program's own modules (no %s.py beside it)" n n in
@@ -6960,7 +6964,11 @@ let import_names menv modname (names : A.alias list) =
         error a.alias_loc "from enum import %s is not supported yet (only Enum, IntEnum, StrEnum, Flag, IntFlag and auto)" a.aname;
       if not ok || a.asname <> None then begin
         let builtin = List.mem (List.hd (String.split_on_char '.' modname)) [ "random"; "sys"; "typing"; "dataclasses"; "collections"; "enum"; "types"; "snakehead" ] in
-        if builtin then error a.alias_loc "from %s import %s is not supported (a host API needs its stub in snakehead.build)" modname a.aname
+        if modname = "snakehead" then
+          if a.aname = "cpp" then
+            error a.alias_loc "from snakehead import cpp: cpp is for a standard module's own code only (a program's host functions come from snakehead.build)"
+          else error a.alias_loc "from snakehead import %s: the support package has no %s" a.aname a.aname
+        else if builtin then error a.alias_loc "from %s import %s is not supported (a host API needs its stub in snakehead.build)" modname a.aname
         else error a.alias_loc "from %s import %s: no module %s beside the program, and no host API stub for it in snakehead.build" modname a.aname modname
       end;
       Hashtbl.replace menv.globals a.aname (GTyping a.aname)) names

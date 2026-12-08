@@ -171,6 +171,11 @@ constants, Enums, exceptions, generators and generic functions, as in one module
   standard modules (math, time, ...) too. An import of random or sys, the checker's own modules,
   inside a function becomes one at the module's top under a name of the function's own; `import
   random as r` works at the top too.
+- **Shadowing.** A module beside the program shadows the standard module of the same name, as
+  CPython's `sys.path[0]` does: `random.py` next to the entry is the program's `random`, and
+  `typing.py` shadows the typing names. `sys` and `snakehead` stay the runtime's (`sys` is
+  already imported at startup in CPython too; `snakehead` is the support package a program takes
+  its decorators and types from): a program module of either name is rejected as reserved.
 - **`__name__`** is a str constant of each module: `"__main__"` in the first module (a
   package's `__main__.py` too, as `python -m package` runs it), the dotted name in the others
   (`"geometry.vec"`). `m.__name__` of an imported module (`import pkg.m as m`, `from . import

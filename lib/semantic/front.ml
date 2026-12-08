@@ -114,11 +114,6 @@ type state = { root_dir : string; root_py : string  (** the first module's Pytho
    (settle). *)
 exception Defer
 
-let is_builtin st n =
-  List.mem (List.hd (String.split_on_char '.' n)) builtin_modules
-  || List.exists (fun (sp : Project.stubspec) -> sp.module_name = n) st.stubs
-  || Ffi.is_module n  (* a module a cffi build file generates (snakehead.ffi) *)
-
 let is_stub st n = List.exists (fun (sp : Project.stubspec) -> sp.module_name = n) st.stubs
 
 (* Where module [pyname] would be in each directory of the search path, in order. *)
@@ -137,6 +132,18 @@ let find_file st pyname =
 (* A directory of modules without __init__.py: a namespace package, which defines nothing. *)
 let is_namespace st pyname =
   List.exists (fun base -> Sys.file_exists base && Sys.is_directory base) (candidates st pyname)
+
+(* A module Snakehead provides itself. "sys" always: CPython has it in sys.modules from startup,
+   so a sibling sys.py does not shadow it; "snakehead" always: the support package (a sibling
+   would hide the decorators and types a program needs). The other standard modules only when no
+   module of the program's own has that name: a random.py beside the program shadows the
+   standard random, as CPython's sys.path[0] does. *)
+let is_builtin st n =
+  let first = List.hd (String.split_on_char '.' n) in
+  let reserved = first = "sys" || first = "snakehead" in
+  (List.mem first builtin_modules && (reserved || (find_file st n = None && not (is_namespace st n))))
+  || List.exists (fun (sp : Project.stubspec) -> sp.module_name = n) st.stubs
+  || Ffi.is_module n  (* a module a cffi build file generates (snakehead.ffi) *)
 
 let rel_path pyname is_pkg =
   let parts = String.split_on_char '.' pyname in

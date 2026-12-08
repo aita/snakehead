@@ -1,4 +1,4 @@
-# error: 2:23: from snakehead import cpp is not supported (a host API needs its stub in snakehead.build)
+# error: 2:23: from snakehead import cpp: cpp is for a standard module's own code only (a program's host functions come from snakehead.build)
 from snakehead import cpp
 
 

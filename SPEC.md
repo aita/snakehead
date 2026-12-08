@@ -147,6 +147,7 @@ Differences from CPython that remain:
   - the program's first module imported by its own name (D7);
   - D9's variables.
 - **Run-time.**
+  - A module beside the program shadows a standard module of the same name, as CPython's `sys.path[0]` does; `sys` and `snakehead` are the runtime's, and a program module of either name is rejected.
   - The message names the path relative to the project, not the absolute path (D3).
   - A module named like a standard-library module that Snakehead does not provide gets the shadowing form, not CPython's third form (provisional).
   - A function reads `m.x`, or a name bound by `from m import x` at its module's top. If it runs while that import statement has not finished in its own module, CPython raises `NameError` for the name not yet bound there. Here the check is the read module's own, so it raises `AttributeError` (or `ImportError`) for `m`, or finds the value bound (provisional; a check of the reader's own import would close it).

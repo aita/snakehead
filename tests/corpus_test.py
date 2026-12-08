@@ -117,6 +117,8 @@ PROGRAMS += [(f"infer_{p.stem}", f"tests/infer/{p.name}", f"tests/infer/{p.name}
 # package (python -m arcade), and two modules against a host API (snakehead.build)
 PROGRAMS += [
     ("zoo", "tests/modules/zoo/zoo.py", "tests/modules/zoo/zoo.py", []),
+    # a module beside the program shadows the standard one of that name
+    ("shadow", "tests/modules/shadow/shadow.py", "tests/modules/shadow/shadow.py", []),
     ("arcade", "tests/modules/arcade/arcade", "tests/modules/arcade/arcade", []),
     # python -m launch: the package's __init__.py runs before __main__.py, which imports nothing of it
     ("launch", "tests/modules/mainpkg/launch", "tests/modules/mainpkg/launch", []),
