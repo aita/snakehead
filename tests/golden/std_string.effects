@@ -1,0 +1,15 @@
+[../../stdlib/string.py]
+_is_id_start: noraise; noalloc
+_is_id_cont: noraise; noalloc
+Template.__init__: noraise; noalloc
+Template._invalid: may raise ValueError; may allocate: line 71 allocates a str
+Template._match: may raise IndexError; may allocate: line 87 allocates a str
+Template._substitute: may raise IndexError, ValueError, KeyError; may allocate: line 108 allocates a list
+Template.substitute: may raise IndexError, ValueError, KeyError; may allocate: line 138 allocates a dict
+Template.safe_substitute: may raise IndexError, ValueError, KeyError; may allocate: line 144 allocates a dict
+Template.is_valid: may raise IndexError; may allocate: line 155 calls Template._match, which allocates a str (line 87)
+Template.get_identifiers: may raise IndexError; may allocate: line 163 allocates a list
+[std_string.py]
+substitution: may raise IndexError, ValueError, KeyError; may allocate: line 12 allocates a dict
+validity_and_ids: may raise IndexError; may allocate: line 37 allocates a list
+main: may raise IndexError, ValueError, KeyError; may allocate: line 47 calls substitution, which allocates a dict (line 12)

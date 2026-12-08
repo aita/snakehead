@@ -68,10 +68,10 @@ file operator_.impl.cpp ../../stdlib/operator.py
 71 117 return a
 file string.cppm ../../stdlib/string.py
 file string.impl.cpp ../../stdlib/string.py
-22 16 def capwords(s: str, sep: str | None = None) -> str:
-26 19 words = s.split() if sep is None else s.split(sep)
-35 20 joiner = " " if sep is None or sep == "" else sep
-38 21 return joiner.join([w.capitalize() for w in words])
+37 32 def capwords(s: str, sep: str | None = None) -> str:
+41 35 words = s.split() if sep is None else s.split(sep)
+50 36 joiner = " " if sep is None or sep == "" else sep
+53 37 return joiner.join([w.capitalize() for w in words])
 file functools.cppm ../../stdlib/functools.py
 39 21 def reduce[T](function: Callable[[T, T], T], iterable: Iterable[T], /, *args: T) -> T:
 43 26 if len(args) > 1:

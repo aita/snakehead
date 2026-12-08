@@ -677,7 +677,7 @@ supported module is Snakehead source shipped with the compiler in `stdlib/` (`St
     with its message (the names sorted); as mypy, whether or not the class derives from ABC.
     An abstract method's body may only say that it is abstract (`...`, `pass`, a docstring,
     `raise NotImplementedError`); compiled, it is a NotImplementedError fault.
-  - `string`: the constants and `capwords`.
+  - `string`: the constants, `capwords` and `Template` (the default pattern; Standard modules).
   - `textwrap`: `dedent` and `indent`, CPython 3.14's code.
 - **Unsupported modules** : importing `os`, `io`, `pathlib`, `subprocess`, `socket`,
   `shutil`, `tempfile`, `signal`, `asyncio`, `threading`, `multiprocessing` or `concurrent`
@@ -751,7 +751,7 @@ so the exceptions are compared by `tests/expect/stdlib`.
 | `functools` | `reduce` | | `reduce` with an initial value of another type (generic overloads), `partial` (ParamSpec), `cache`, `lru_cache`, `wraps` (function decorators), `total_ordering` (class decorators), `cmp_to_key` (a sort key that is an object with `__lt__`) | |
 | `abc` | `ABC`, `abstractmethod` | | abstract properties (method decorators), `ABCMeta`, `register()` | |
 | `operator` | the operator functions above | `contains`, `countOf`, `indexOf`, `getitem` (lists) | `itemgetter`, `attrgetter`, `methodcaller` (types from argument values), `pow` (an int to a negative int is a float: a result type of its own), `not_`, `truth` (truth of a type parameter), `is_`, `is_not` (identity), `concat` and the functions of other sequences (overloads), the in-place forms | |
-| `string` | the constants, `capwords` | | `Template` (tier 2) | |
+| `string` | the constants, `capwords`, `Template` (the default pattern) | `Template`'s pattern is fixed (it is `@final`, so a subclass overriding `delimiter`, `idpattern`, `braceidpattern`, `flags` or `pattern` is a compile-time error) and its mapping a positional `dict[str, str]` (no `**kws`) | | |
 | `contextlib` | `contextmanager` (a decorator the compiler knows, below), `suppress`, `nullcontext`, `closing` (C7) | `closing` takes and gives a `_SupportsClose` (a Protocol whose `close()` returns None, where typeshed's returns object), not its argument's type; a list of exception classes (`[KeyError, ValueError]`) has no type (mypy: `list[type[Exception]]`); `with m as x` where `__enter__` gives None (`suppress`, `nullcontext()`, `Iterator[None]`); a @contextmanager function without its result annotated | `closing` keeping its argument's type (a type parameter bounded by a Protocol); `nullcontext[None]` as a type (None as a type argument); `AbstractContextManager`, `ContextDecorator` (function decorators); the decorator's ParamSpec | `ExitStack`, the async forms, `redirect_stdout`, `redirect_stderr`, `chdir`; `suppress` of an ExceptionGroup's members |
 | `traceback` | `format_exception`, `format_exc`, `print_exception`, `print_exc`, `format_tb`, `extract_tb`, `FrameSummary` (E3) | the forms taking the exception alone; no `file=` (stderr), `chain` of `print_exc` keyword-only; `extract_tb` gives a `list[FrameSummary]` | `StackSummary` (a list subclass), unpacking or indexing a `FrameSummary` | `format_exception_only`, `format_list`, `print_tb`, `print_list`, `print_last`, the stack functions, `clear_frames`, `TracebackException` |
 | `copy` | | | `copy` (a function of every container type: overloads), `deepcopy` (reflection) | |
@@ -4342,10 +4342,10 @@ python tools/unicode_tables.py --check              # the Unicode tables are wha
   `operator.itemgetter`, `attrgetter`, `methodcaller` (their types depend on the arguments'
   values) and operator's functions of other types (`concat`, `is_`, `not_`, `truth`, `pow`, the
   in-place forms). `abc.ABCMeta`, `register()`, abstract properties and class methods.
-  `string.Template` (tier 2). The rest list, `math`, `random`, `time` and
-  `sys` included, is in the table under Standard modules. A fault in a standard module is
-  reported at its own line, not the caller's as CPython's C modules are. An iterator the
-  modules make holds a generator it was given open where CPython closes it when dropped.
+  The rest list, `math`, `random`, `time` and `sys` included, is in the table under
+  Standard modules. A fault in a standard module is reported at its own line, not the caller's
+  as CPython's C modules are. An iterator the modules make holds a generator it was given open
+  where CPython closes it when dropped.
 - Generators beyond the supported part: a suspension evaluated only sometimes (in a later
   operand of `and`, `or` or a comparison chain, a branch of a conditional expression, an
   assert's message), in an assignment target or a format spec, or in the condition of a while

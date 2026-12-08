@@ -4,7 +4,22 @@
 // line and signature; a statement carries its Python line only where the C++
 // does not read like the Python.
 //
-// string: the constants (CPython 3.14's values) and capwords(). Template comes later.
+// string: the constants (CPython 3.14's values), capwords() and Template.
+//
+// Template is CPython 3.14's for its default pattern: `$identifier`, `${identifier}` and `$$`,
+// with ids of ASCII letters, digits and underscores (`[_a-z][_a-z0-9]*`, case does not matter).
+// CPython compiles a regular expression (Lib/string/__init__.py); here a hand-written scanner
+// follows the same pattern, so what matches and where is the same. Narrower than CPython: the
+// pattern is fixed, so Template is `@final` and subclassing it (to override `delimiter`,
+// `idpattern`, `braceidpattern`, `flags` or `pattern`) is a compile-time error rather than a
+// silent difference; the mapping is a `dict[str, str]` passed positionally (CPython also takes
+// keyword arguments, any Mapping, and converts the value with str()).
+//
+// Template's behaviour and messages are CPython 3.14's Lib/string/__init__.py. Copyright (c)
+// 2001 Python Software Foundation; All Rights Reserved. Used under the PSF License Agreement,
+// with the rest of CPython's LICENSE (stdlib/LICENSE-CPYTHON in this repository).
+// Changes: a scanner over the default pattern instead of the compiled regular expression, the
+// dict-only positional signature, and the subclass recompilation left out.
 module;
 
 #include <variant>
@@ -16,30 +31,30 @@ import snakehead;
 
 namespace snk::string {
 
-// L16: def capwords(s: str, sep: str | None = None) -> str:
+// L32: def capwords(s: str, sep: str | None = None) -> str:
 // s split by sep (by runs of whitespace when it is None), each word capitalized, joined by
 // sep (a space when it is None or empty).
 snakehead::str capwords(snakehead::str s, std::variant<snakehead::str, std::monostate> sep)
 {
     SNK_LIB_FRAME(snakehead::str);
-    // L19: words = s.split() if sep is None else s.split(sep)
+    // L35: words = s.split() if sep is None else s.split(sep)
     snakehead::list<snakehead::str> value_1;
     if (sep.index() == 1) {
         value_1 = s.split();
     } else {
         snakehead::list<snakehead::str> tmp_1 = s.split(*std::get_if<0>(&sep));
-        SNK_CHECK(19);
+        SNK_CHECK(35);
         value_1 = tmp_1;
     }
     snakehead::list<snakehead::str> words = value_1;
     snakehead::str joiner = sep.index() == 1 ||
                             *std::get_if<0>(&sep) == "" ? " " : *std::get_if<0>(&sep);
-    // L21: return joiner.join([w.capitalize() for w in words])
-    snakehead::list<snakehead::str> __snk_comp_21_23;
-    for (snakehead::str __snk_v_w_21_23 : words) {
-        __snk_comp_21_23.append(__snk_v_w_21_23.capitalize());
+    // L37: return joiner.join([w.capitalize() for w in words])
+    snakehead::list<snakehead::str> __snk_comp_37_23;
+    for (snakehead::str __snk_v_w_37_23 : words) {
+        __snk_comp_37_23.append(__snk_v_w_37_23.capitalize());
     }
-    return joiner.join(__snk_comp_21_23);
+    return joiner.join(__snk_comp_37_23);
 }
 
 }  // namespace snk::string

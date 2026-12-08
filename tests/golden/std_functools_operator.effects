@@ -26,7 +26,7 @@ countOf: noraise; noalloc
 indexOf: may raise ValueError; noalloc
 getitem: may raise IndexError; noalloc
 [../../stdlib/string.py]
-capwords: may raise ValueError; may allocate: line 19 allocates a list
+capwords: may raise ValueError; may allocate: line 35 allocates a list
 [../../stdlib/functools.py]
 reduce: may raise TypeError, IndexError, ValueError; may allocate: line 32 calls _take, which allocates a list (line 43)
 _take: may raise ValueError, IndexError; may allocate: line 43 allocates a list
