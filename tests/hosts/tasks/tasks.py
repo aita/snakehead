@@ -45,6 +45,12 @@ class Counter:
             self.ticks.append(woke)
         return len(self.ticks)
 
+    async def double[T: (int, float)](self, x: T) -> T:
+        # a constrained generic async method: checked once per constraint
+        woke = await sleep(1)
+        self.ticks.append(woke)
+        return x * 2
+
 
 async def nap(n: int) -> int:
     woke = await sleep(n)
@@ -184,6 +190,12 @@ async def twice[T](x: T) -> list[T]:
     return [x, x]
 
 
+async def scaled[T: (int, float)](x: T) -> T:
+    # a constrained generic coroutine: checked once per constraint
+    await sleep(1)
+    return x * 2
+
+
 async def scorer(sc: Score) -> None:
     # awaits inside larger expressions: operands, arguments, an f-string, an augmented
     # assignment to a field (read before the task waits), a condition
@@ -205,6 +217,9 @@ async def scorer(sc: Score) -> None:
         w = await sleep(1)
         print("scorer finally", w, frame())
     print("scorer twice", await twice("ab"), await twice(3), frame())
+    print("scorer scaled", await scaled(2), await scaled(1.5), frame())
+    cc = Counter()
+    print("scorer counter", await cc.double(3), await cc.double(2.5), cc.ticks, frame())
 
 
 async def meddler(sc: Score) -> None:

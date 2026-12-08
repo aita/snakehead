@@ -2003,13 +2003,26 @@ are rejected.
   are stays one template. A method of a non-generic class works the same way: its
   combinations are explicit specialisations of the member template
   (`template <> inline snakehead::Int Calc::twice<snakehead::Int>(snakehead::Int x)`,
-  `Hir.meth.mmono`). Not yet: closures inside such a function or method
-  (`tests/rejects/constrained_mono_closure.py`, `tests/rejects/constrained_mono_method_closure.py`),
-  generators or async ones, methods of a generic class, and type parameters that are not all
-  constrained.
+  `Hir.meth.mmono`). A generator or an async def works the same way when all its type
+  parameters are constrained: each combination is an explicit specialisation of the
+  generator's class template (`template <> struct doubles<snakehead::Int>`, with its own
+  `gc_type` and `descriptor`), and calls are as for any generic generator
+  (`snakehead::make<doubles<snakehead::Int>>`); a generator method of a non-generic class is
+  the generator function the checker makes of it (Decl.generator_method_functions). A closure
+  inside such a function or method (a lambda, or a nested def) is checked per
+  combination too, and each combination's closure struct has its own name
+  (`tests/cases/generic_constrained_closure.py`, `tests/cases/generic_constrained_generator.py`).
+  An unannotated lambda whose type the constrained parameter changes needs a hint
+  (`f: Callable[[T], T] = lambda ...`): inference cannot write one signature for both
+  combinations (`tests/rejects/constrained_mono_closure_hint.py`). Not yet: methods and
+  constructors whose constrained type parameters are the generic class's own (it needs a
+  class-template specialisation), and type parameters that are not all constrained
+  (C++ has no partial specialisation of a function template).
 - A generic function as a value where a function type is expected
   (`f: Callable[[list[int]], int] = first`): its type arguments from that type.
-- Closures in a generic function: their structs are templates of its type parameters.
+- Closures in a generic function: their structs are templates of its type parameters; in one
+  checked once per constraint, each combination's is an ordinary struct of that combination's
+  types.
 - Generic methods (`def tag[T](self, x: T)`): C++ member templates, which cannot be virtual, so
   one cannot be overridden.
 - Generic classes: the type parameters are in scope in the fields and methods; an instance is

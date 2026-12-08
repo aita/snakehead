@@ -1,0 +1,87 @@
+snakehead-sourcemap 1
+file generic_constrained_generator.cppm generic_constrained_generator.py
+0 62 main()
+26 31 class Seq:
+39 10 def doubles[T: (int, float)](x: T) -> Iterator[T]:
+95 15 def labelled[T: (int, float)](xs: list[T]) -> Generator[T, None, T]:
+157 21 def chained[T: (int, float)](x: T) -> Iterator[T]:
+215 26 def sums[T: (int, float), U: (int, float)](a: T, b: U) -> Iterator[tuple[T, U]]:
+329 32 def items[T: (int, float)](self, x: T) -> Iterator[T]:
+f 385 390 32 items
+file generic_constrained_generator.impl.cpp generic_constrained_generator.py
+0 62 main()
+47 11 yield x * 2
+57 12 yield x + 1
+c 36 69 10 doubles
+125 11 yield x * 2
+135 12 yield x + 1
+c 114 147 10 doubles
+200 16 for x in xs:
+210 17 yield x * 2
+221 18 return xs[0]
+c 190 227 15 labelled
+285 16 for x in xs:
+295 17 yield x * 2
+306 18 return xs[0]
+c 275 312 15 labelled
+369 22 yield from doubles(x)
+381 23 yield x - 1
+c 358 393 21 chained
+450 22 yield from doubles(x)
+462 23 yield x - 1
+c 439 474 21 chained
+534 27 yield (a * 2, b + 1)
+544 28 yield (a - 1, b * 3)
+c 523 556 26 sums
+618 27 yield (a * 2, b + 1)
+628 28 yield (a - 1, b * 3)
+c 607 640 26 sums
+700 27 yield (a * 2, b + 1)
+710 28 yield (a - 1, b * 3)
+c 689 722 26 sums
+782 27 yield (a * 2, b + 1)
+792 28 yield (a - 1, b * 3)
+c 771 804 26 sums
+861 33 yield x * 2
+871 34 yield x * 3
+c 850 883 32 Seq_items
+940 33 yield x * 2
+950 34 yield x * 3
+c 929 962 32 Seq_items
+1004 37 def main() -> None:
+1010 38 for a in doubles(2):
+1013 39 print(a)
+1015 38 for a in doubles(2):
+1017 40 for b in doubles(1.5):
+1020 41 print(b)
+1022 40 for b in doubles(1.5):
+1024 42 for c in labelled([1, 2]):
+1028 43 print(c)
+1030 42 for c in labelled([1, 2]):
+1032 44 for d in labelled([0.5, 1.5]):
+1036 45 print(d)
+1038 44 for d in labelled([0.5, 1.5]):
+1040 46 for e in chained(5):
+1043 47 print(e)
+1045 46 for e in chained(5):
+1047 48 for f in chained(2.5):
+1050 49 print(f)
+1052 48 for f in chained(2.5):
+1053 50 s = Seq()
+1057 51 for g in s.items(3):
+1065 52 print(g)
+l 1061 1067
+l 1068 1070
+1071 51 for g in s.items(3):
+1075 53 for h in s.items(1.5):
+1083 54 print(h)
+l 1079 1085
+l 1086 1088
+1089 53 for h in s.items(1.5):
+1091 55 for i in sums(1, 2):
+1095 56 print(i)
+1097 55 for i in sums(1, 2):
+1099 57 for j in sums(1.5, 0.5):
+1103 58 print(j)
+1105 57 for j in sums(1.5, 0.5):
+f 1005 1106 37 main

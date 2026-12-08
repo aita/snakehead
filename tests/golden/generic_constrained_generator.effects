@@ -1,0 +1,7 @@
+doubles: noraise; may allocate: line 10 is a generator, whose call allocates its frame
+labelled: may raise IndexError; may allocate: line 15 is a generator, whose call allocates its frame
+chained: noraise; may allocate: line 21 is a generator, whose call allocates its frame
+sums: noraise; may allocate: line 26 is a generator, whose call allocates its frame
+Seq.items: noraise; noalloc
+main: may raise IndexError, ValueError; may allocate: line 42 allocates a list
+Seq_items: noraise; may allocate: line 32 is a generator, whose call allocates its frame

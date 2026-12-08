@@ -6819,22 +6819,21 @@ and monomorphise menv (f : func) (cs : (string * ty list) list) : stmt list =
   let rec combos = function
     | [] -> [ [] ]
     | (n, ts) :: rest -> List.concat_map (fun t -> List.map (fun c -> (n, t) :: c) (combos rest)) ts in
-  let saved_closures = mctx.closures in
   let instances = List.map (fun binding ->
       let rec subst = function TVar n when List.mem_assoc n binding -> List.assoc n binding | t -> map_ty subst t in
       let params = List.map (fun p -> { p with pty = subst p.pty; pvar = new_var p.pname (subst p.pty) }) f.fsig.params in
       let fsig = { params; ret = subst f.fsig.ret } in
+      (* a generator's element type (and an async def's awaitable) is per combination too *)
+      let generator = Option.map subst f.generator in
       (* the type parameters' names read as their types in the body's annotations *)
       let saved = List.map (fun (n, _) -> (n, Hashtbl.find_opt menv.globals n)) binding in
       List.iter (fun (n, t) -> Hashtbl.replace menv.globals n (GAlias t)) binding;
       let body = Fun.protect ~finally:(fun () ->
           List.iter (fun (n, g) -> match g with Some g -> Hashtbl.replace menv.globals n g | None -> Hashtbl.remove menv.globals n) saved)
           (fun () ->
-             let fs = make_scope ~function_scope:true menv ~self_cls:None ~ret:fsig.ret ~in_init:false ~gen_elt:None params f.fast.body in
+             let fs = make_scope ~function_scope:true menv ~self_cls:None ~ret:fsig.ret ~in_init:false ~gen_elt:generator params f.fast.body in
              with_body_context menv [] (fun () -> share_targets (check_block fs f.fast.body))) in
-      if mctx.closures != saved_closures then
-        error f.floc_ "a closure in %s, a constrained generic function checked once per constraint, is not supported yet" f.name;
-      let g = make_func ?fdoc:f.fdoc ?fcname:f.fcname ~fmod:f.fmod ~name:f.name ~fsig ~floc:f.floc_ ~body { f.fast with type_params = [] } in
+      let g = make_func ?fdoc:f.fdoc ?fcname:f.fcname ?generator ~fmod:f.fmod ~name:f.name ~fsig ~floc:f.floc_ ~body { f.fast with type_params = [] } in
       (List.map snd binding, g)) (combos cs) in
   Implicit.touch ();
   f.mono <- instances;
@@ -6852,7 +6851,6 @@ and monomorphise_method menv (c : cls) (m : meth) (cs : (string * ty list) list)
   let rec combos = function
     | [] -> [ [] ]
     | (n, ts) :: rest -> List.concat_map (fun t -> List.map (fun c -> (n, t) :: c) (combos rest)) ts in
-  let saved_closures = (mctx.closures, mctx.method_closures) in
   let instances = List.map (fun binding ->
       let rec subst = function TVar n when List.mem_assoc n binding -> List.assoc n binding | t -> map_ty subst t in
       let params = List.map (fun p -> { p with pty = subst p.pty; pvar = new_var p.pname (subst p.pty) }) m.msig.params in
@@ -6864,8 +6862,6 @@ and monomorphise_method menv (c : cls) (m : meth) (cs : (string * ty list) list)
           (fun () ->
              let fs = make_scope ~function_scope:true menv ~self_cls:(Some c) ~ret:msig.ret ~in_init:(m.mname = "__init__") ~gen_elt:None params m.mast.body in
              with_body_context menv [] (fun () -> share_targets (check_block fs m.mast.body))) in
-      if mctx.closures != fst saved_closures || mctx.method_closures != snd saved_closures then
-        error m.mloc "a closure in %s, a constrained generic method checked once per constraint, is not supported yet" m.mname;
       let g = { m with msig; mbody = body; mast = { m.mast with type_params = [] } } in
       (List.map snd binding, g)) (combos cs) in
   Implicit.touch ();
@@ -6890,7 +6886,7 @@ and check_function menv (f : func) : stmt list =
   let constrained = List.filter_map (fun (t : A.type_param) ->
       match List.assoc_opt t.tname bounds with Some (TConstraints ts) -> Some (t.tname, ts) | _ -> None) f.fast.type_params in
   let inside (l : A.loc) = l.line >= f.floc_.line && l.line <= f.floc_.end_line in
-  if constrained = [] || List.length constrained <> List.length f.fast.type_params || f.generator <> None || f.fast.is_async then template ()
+  if constrained = [] || List.length constrained <> List.length f.fast.type_params then template ()
   else begin
     let saved = (mctx.closures, pctx.instances) in
     try template ()

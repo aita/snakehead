@@ -305,8 +305,10 @@ let lower_closure ?(out_of_line = false) (m : module_) src (f : func) : C.decl *
   else (C.DStruct (header_comment src ~decorators:[] f.floc_, struct_name, None, fields @ [ C.MFunc call; C.MBlank; trace_method fields ],
                    Some (def_id m f.floc_)), [])
 
-(* A generator: a heap object whose next() is a switch-based state machine. *)
-let lower_generator ?(deferred = false) (m : module_) src (f : func) : C.decl list * C.decl list =
+(* A generator: a heap object whose next() is a switch-based state machine. With [specialise]
+   (the type arguments of a combination of a constrained generic generator), the state
+   machine is an explicit specialisation of the generator's class template. *)
+let lower_generator ?(deferred = false) ?(specialise : ty list option = None) (m : module_) src (f : func) : C.decl list * C.decl list =
   let elt = Option.get f.generator in
   let closes = gen_closes f in
   let base_y, base_s, base_r = match f.fsig.ret with
@@ -386,11 +388,19 @@ let lower_generator ?(deferred = false) (m : module_) src (f : func) : C.decl li
   let locals = List.fold_left (fun acc (v : var) ->
       if List.exists (fun (w : var) -> w.cname_ = v.cname_ && var_ty w = var_ty v) acc then acc else acc @ [ v ]) [] locals in
   let gname = func_decl_cpp f in
-  (* a generic generator: a class template of its type parameters *)
-  let head = template_prefix f in
-  let gtype = match f.fast.type_params with
-    | [] -> gname
-    | tps -> gname ^ "<" ^ String.concat ", " (List.map (fun (t : Syntax.Ast.type_param) -> Semantic.Names.cpp t.tname) tps) ^ ">" in
+  (* a generic generator: a class template of its type parameters; a combination of a
+     constrained one: an explicit specialisation, `template <> struct G<Int>` *)
+  let head, struct_name, gtype =
+    match specialise with
+    | Some tys ->
+      let name = gname ^ "<" ^ String.concat ", " (List.map cty tys) ^ ">" in
+      ("template <> ", "template <> " ^ name, name)
+    | None ->
+      let head = template_prefix f in
+      let gtype = match f.fast.type_params with
+        | [] -> gname
+        | tps -> gname ^ "<" ^ String.concat ", " (List.map (fun (t : Syntax.Ast.type_param) -> Semantic.Names.cpp t.tname) tps) ^ ">" in
+      (head, head ^ gname, gtype) in
   (match Semantic.Cpp_shape.generator_member_clash f with
    | Some v -> internal "the local %s of generator %s is named as a member of its struct (Restrictions rejects it)" v.vname f.name
    | None -> ());
@@ -474,10 +484,13 @@ let lower_generator ?(deferred = false) (m : module_) src (f : func) : C.decl li
           | C.MFunc fn ->
             let qual = if fn.qual = " override" then "" else fn.qual in
             (C.MText (Printf.sprintf "%s %s(%s)%s;" fn.ret fn.name (String.concat ", " fn.params) fn.qual) :: ms,
-             C.DBlank :: C.DFunc { fn with name = gtype ^ "::" ^ fn.name; qual; prefix = head ^ fn.prefix } :: ds)
+             C.DBlank :: C.DFunc { fn with name = gtype ^ "::" ^ fn.name; qual;
+                                    (* a full specialisation's out-of-line member has no
+                                       `template <>` of its own *)
+                                    prefix = (match specialise with Some _ -> fn.prefix | None -> head ^ fn.prefix) } :: ds)
           | C.MBlank -> (ms, ds)
           | mem -> (mem :: ms, ds)) funcs ([], []) in
-  ([ C.DStruct (comment, head ^ gname ^ " final", Some base,
+  ([ C.DStruct (comment, struct_name ^ " final", Some base,
                (C.MText "static const snakehead::GcType gc_type;"
                 :: C.MText "static const snakehead::Descriptor descriptor;"
                 :: C.MText (Printf.sprintf "static constexpr bool handles_exc = %b;" shared.handles)
@@ -495,10 +508,22 @@ let lower_generator ?(deferred = false) (m : module_) src (f : func) : C.decl li
     (* rescan: a generator's fields change without the write barrier, so a mark traces it again
        at its end *)
     C.DText (Printf.sprintf "%sconst snakehead::GcType %s::gc_type{sizeof(%s), &snakehead::trace_object<%s>, nullptr, true, 0, &%s::descriptor%s};"
-               head gtype gtype gtype gtype
+               (match specialise with Some _ -> "" | None -> head) gtype gtype gtype gtype
                (if closes then Printf.sprintf ", nullptr, false, nullptr, &snakehead::keep_suspended<%s>" gtype else ""));
     C.DText (Printf.sprintf "%sconst snakehead::Descriptor %s::descriptor{\"%s\", nullptr, &%s::gc_type, nullptr, 0, snakehead::Kind::Class, 0, snakehead::object_offset_of<%s>};"
-               head gtype f.name gtype gtype) ], defs)
+               (match specialise with Some _ -> "" | None -> head) gtype f.name gtype gtype) ], defs)
+
+(* A constrained generic generator (or async function) checked once per combination of its
+   constraints (Hir.func.mono): the generator's class template declared, then an explicit
+   specialisation of the state machine per combination, so that calls (snakehead::make<Name<Int>>)
+   are as for any generic generator. *)
+let lower_mono_generator ?(deferred = false) (m : module_) src (f : func) : C.decl list * C.decl list =
+  let primary = C.DText (Printf.sprintf "%sstruct %s;" (template_head f.fast.type_params) (func_decl_cpp f)) in
+  let parts = List.map (fun (tys, (g : func)) ->
+      g.raises <- f.raises; g.fails <- f.fails; g.unsafe <- f.unsafe;
+      lower_generator ~deferred ~specialise:(Some tys) m src g) f.mono in
+  (primary :: List.concat_map (fun (ds, _) -> C.DBlank :: ds) parts,
+   List.concat_map snd parts)
 
 (* -- classes ---------------------------------------------------------------------- *)
 
@@ -1277,10 +1302,16 @@ let lower_module ?entry ?runner ?(program_file = "") ?(hand_written_main = false
           let closures = List.filter_map (fun ((c : func), (o : func)) ->
               if o == f then Some [ fst (lower_closure m src c); C.DBlank ] else None) m.closures in
           let fwd = if (match first_gen with Some g -> g == f | None -> false) && made_later <> [] then
-              List.map (fun (g : func) -> C.DText (Printf.sprintf "struct %s;" (func_decl_cpp g))) made_later @ [ C.DBlank ] else [] in
+              List.concat_map (fun (g : func) ->
+                  if g.mono <> [] then
+                    C.DText (Printf.sprintf "%sstruct %s;" (template_head g.fast.type_params) (func_decl_cpp g))
+                    :: List.map (fun (tys, _) -> C.DText (Printf.sprintf "template <> struct %s<%s>;"
+                                                          (func_decl_cpp g) (String.concat ", " (List.map cty tys)))) g.mono
+                  else [ C.DText (Printf.sprintf "struct %s;" (func_decl_cpp g)) ]) made_later @ [ C.DBlank ] else [] in
           List.concat closures @ fwd
           @ (if f.generator <> None then begin
-              let ds, defs = lower_generator ~deferred:(List.memq f deferred) m src f in
+              let ds, defs = if f.mono <> [] then lower_mono_generator ~deferred:(List.memq f deferred) m src f
+                             else lower_generator ~deferred:(List.memq f deferred) m src f in
               gen_defs := !gen_defs @ defs;
               ds @ (if (match last_gen with Some g -> g == f | None -> false) then !gen_defs else [])
             end else if f.mono <> [] then lower_mono m src f

@@ -45,9 +45,13 @@ let is_member_definition (f : func) = contains f.name "::"
 
 (* The definition of a heap class's collector type (`const snakehead::GcType C::gc_type{...}`) and
    of its descriptor (`const snakehead::Descriptor C::descriptor{...}`), which follows it: one, in
-   the source, unless the class is a template. *)
-let is_gc_type_definition t = String.starts_with ~prefix:"const snakehead::GcType " t
-let is_descriptor_definition t = String.starts_with ~prefix:"const snakehead::Descriptor " t
+   the source, unless the class is a template. An explicit specialisation's (`template <> ...`)
+   is one definition, so it goes to the source too. *)
+let without_specialization_prefix t =
+  if String.starts_with ~prefix:"template <> " t then String.sub t (String.length "template <> ") (String.length t - String.length "template <> ")
+  else t
+let is_gc_type_definition t = String.starts_with ~prefix:"const snakehead::GcType " (without_specialization_prefix t)
+let is_descriptor_definition t = String.starts_with ~prefix:"const snakehead::Descriptor " (without_specialization_prefix t)
 
 (* snakehead.ffi's libraries and symbols (Lowering.Ffi_cpp: `void* const ffi_lib_x_ = ...`),
    looked up when the program starts, defined once, in the source; and the pointers the C
@@ -150,6 +154,24 @@ let split_template_struct (comment, name, base, members, src) : decl list * decl
       | m -> [ m ]) members in
   (DStruct (comment, name, base, members, src) :: List.rev !moved @ (if !moved = [] then [] else [ DBlank ]), [])
 
+(* An explicit specialisation of a class template (`template <> struct C<Int>`, of a
+   constrained generic generator): an ordinary class definition, not a template, so its member
+   functions move out of it as a normal class's do, named `C<Int>::f`. *)
+let split_specialization_struct (comment, name, base, members, src) : decl list * decl list =
+  let after = String.trim (without_specialization_prefix name) in
+  (* the class is the name with its type arguments; those may hold spaces after commas
+     (`C<Int, double>`), so take up to the last `>` rather than the first word *)
+  let cls = match String.rindex_opt after '>' with
+    | Some k -> String.trim (String.sub after 0 (k + 1))
+    | None -> after in
+  let moved = ref [] in
+  let members = List.concat_map (function
+      | MFunc f when not (copied f) ->
+        moved := DFunc (member_definition cls f) :: DBlank :: !moved;
+        member_declaration f
+      | m -> [ m ]) members in
+  ([ DStruct (comment, name, base, members, src) ], List.rev !moved)
+
 (* What a declaration leaves in the header, and what it puts in the source. With [members]
    false a class keeps its member functions defined inside it (implicitly inline): a release
    build without link-time optimisation then still inlines a method into other modules
@@ -169,6 +191,8 @@ let rec split_decl ?(members = true) ?(templates = members) d : decl list * decl
   | DText t when is_ffi_definition t -> ([], [ d ])
   | DText t when String.starts_with ~prefix:"constexpr " t -> ([ DText ("inline " ^ t) ], [])
   | DStruct (comment, name, base, ms, src) when members && not (is_template_struct name) -> split_struct (comment, name, base, ms, src)
+  | DStruct (comment, name, base, ms, src) when members && String.starts_with ~prefix:"template <> " name ->
+    split_specialization_struct (comment, name, base, ms, src)
   | DStruct (comment, name, base, ms, src) when templates && String.starts_with ~prefix:"template <" name ->
     split_template_struct (comment, name, base, ms, src)
   | DNamespace (n, _, ds) ->
