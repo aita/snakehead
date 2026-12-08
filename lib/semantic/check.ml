@@ -3649,18 +3649,23 @@ and format_field (loc : A.loc) (v' : expr) conv spec : fpart =
   | (`Lit _ | `Dyn _) when own_format <> None ->
     let spec = match spec with `Lit s -> mk (Str s) TStr v'.loc | `Dyn parts -> mk (Format parts) TStr v'.loc | `None -> assert false in
     FValue (mk (Call (Method (Option.get own_format), [ v'; spec ], [ 0; 1 ])) TStr loc)
-  | `Lit s
-    when String.length s >= 3 && s.[0] = '.' && s.[String.length s - 1] = 'f'
-         && String.for_all (fun c -> c >= '0' && c <= '9') (String.sub s 1 (String.length s - 2)) ->
-    if v'.ty <> TFloat && v'.ty <> TInt then error loc "the format .Nf needs a number";
-    (match int_of_string_opt (String.sub s 1 (String.length s - 2)) with
-     | Some n when n <= 100 -> FFixed (to_float v', n)
-     | _ -> error loc "the precision of .Nf must be at most 100")
   | `Lit s ->
     (* Python's format-spec mini-language, checked here as CPython would check it *)
-    let fn = fn () in
-    (match Format_parse.spec_error v'.ty s with Some why -> error loc "format spec %S: %s" s why | None -> ());
-    FValue (call_rt_ (runtime ~allocates:"allocates a str" (CFunc fn)) TStr v'.loc [ as_u64 v'; mk (Str s) TStr v'.loc ] [ 0; 1 ])
+    let generic () =
+      let fn = fn () in
+      (match Format_parse.spec_error v'.ty s with Some why -> error loc "format spec %S: %s" s why | None -> ());
+      FValue (call_rt_ (runtime ~allocates:"allocates a str" (CFunc fn)) TStr v'.loc [ as_u64 v'; mk (Str s) TStr v'.loc ] [ 0; 1 ]) in
+    if String.length s >= 3 && s.[0] = '.' && s.[String.length s - 1] = 'f' then begin
+      let digits = String.sub s 1 (String.length s - 2) in
+      if String.for_all (fun c -> c >= '0' && c <= '9') digits then begin
+        (* the fixed-point fast path, for a small precision; a larger one is CPython's too *)
+        if v'.ty <> TFloat && v'.ty <> TInt then error loc "the format .Nf needs a number";
+        if String.length digits > 18 then error loc "Too many decimal digits in format string";
+        match int_of_string_opt digits with
+        | Some n when n <= 100 -> FFixed (to_float v', n)
+        | _ -> generic ()
+      end else generic ()
+    end else generic ()
   | `Dyn parts ->
     (* the value first, then the spec's fields, as CPython evaluates them; an invalid spec is
        CPython's ValueError *)
