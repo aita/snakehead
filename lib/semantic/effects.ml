@@ -314,7 +314,7 @@ let rec builtin_raises (b : builtin) =
     | EnumNamed _ -> [ key_error ]
     | StoreFixed _ -> [ overflow ]
     | GenOp _ | JobOp _ | JobSubmit -> []
-    | ParseInt | ParseFloat | Chr | PowMod -> [ value_error ]
+    | ParseInt | ParseIntBase | ParseFloat | Chr | PowMod -> [ value_error ]
     | FloatToInt | Round -> [ value_error; overflow ]
     | RoundDigits TFloat -> [ overflow ]
     | Ord -> [ type_error ]

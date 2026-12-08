@@ -1,0 +1,3 @@
+base_zero: may raise ValueError; noalloc
+parse: may raise ValueError; noalloc
+main: may raise ValueError; may allocate: line 19 allocates a list

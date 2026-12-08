@@ -430,6 +430,13 @@ let int_of loc (x : expr) =
     | _ -> x)
   | _ -> error loc "int() of a %s is not supported yet" (ty_name x.ty)
 
+(* int(s, base): base is an int (a constant the checker has already checked, or one the runtime
+   checks as CPython does) *)
+let int_base_of loc (base : expr) (x : expr) =
+  match x.ty with
+  | TStr -> call_builtin ParseIntBase TInt loc [ x; base ]
+  | _ -> error loc "int(s, base) takes a str, not a %s" (ty_name x.ty)
+
 let float_of loc (x : expr) =
   match x.ty with
   | TInt -> mk (ToFloat x) TFloat loc

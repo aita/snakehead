@@ -405,6 +405,15 @@ struct SetObject : Object {
     }
 };
 
+// A dict display's unpack ({**d}): other's entries merged into `into` in order, a key already
+// there taking other's value, as CPython's dict display does; `into` is given back.
+template <class K, class V>
+SNAKEHEAD_INLINE dict<K, V> dict_merged(dict<K, V> into, const dict<K, V>& other)
+{
+    into.update(other);
+    return into;
+}
+
 template <class T>
 const GcType SetObject<T>::gc_type = heap_type<SetObject<T>>();
 template <class T>

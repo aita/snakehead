@@ -316,6 +316,13 @@ let is_main_guard (s : A.stmt) =
 let main_guard (body : A.stmt list) =
   List.fold_left (fun acc (s : A.stmt) -> match is_main_guard s with Some m -> Some (m, s.sloc) | None -> acc) None body
 
+(* `if TYPE_CHECKING:`: CPython does not run the block (TYPE_CHECKING is False at run time), so
+   the checker reads it for types and the program does not emit it. *)
+let type_checking_block (s : A.stmt) =
+  match s.s with
+  | A.If ({ desc = A.Name "TYPE_CHECKING"; _ }, body, []) -> Some body
+  | _ -> None
+
 (* A module's __all__: the elements of the list or tuple it is assigned. *)
 let dunder_all (body : A.stmt list) =
   List.find_map (fun (s : A.stmt) ->

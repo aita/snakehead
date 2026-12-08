@@ -162,6 +162,9 @@ PROGRAMS += [
     # importing its own submodule (from . import inner), and names.kin's submodule importing
     # its sibling while the package is still loading (from . import b, import names.kin.b)
     ("names", "tests/modules/names/names", "tests/modules/names/names", []),
+    # `from typing import TYPE_CHECKING` and `if TYPE_CHECKING:`: a's import of shapes (and of
+    # b, which imports a) is for types only, so it does not run and is no run-time cycle
+    ("typechecking", "tests/modules/typechecking/tcheck_main.py", "tests/modules/typechecking/tcheck_main.py", []),
 ]
 
 # import cycles (PR 4b: one C++ unit per cycle, its modules initialised in CPython's order):

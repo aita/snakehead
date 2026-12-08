@@ -317,6 +317,8 @@ void append_code_point(std::string& out, char32_t c);   // UTF-8
 bool parse_float(std::string_view text, double& out);
 // int(s): 0 for a valid decimal literal (in out), 1 for an invalid one, 2 for one beyond 64 bits
 int parse_int(std::string_view text, std::int64_t& out);
+// int(s, base): as CPython's for a base in 2..36 or 0 (a prefix); 3 for a base it rejects
+int parse_int_base(std::string_view text, int base, std::int64_t& out);
 }  // namespace detail
 
 // ord(c)

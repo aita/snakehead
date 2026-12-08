@@ -1,0 +1,9 @@
+snakehead-interface 1
+module tcheck_b (tcheck_b.py)
+imports tcheck_a tcheck_shapes
+class B(tcheck_shapes.Shape): heap
+  field n: int
+  def __init__(n: int) -> None: may raise RecursionError; noalloc; escapes n
+  def text() -> str: may raise RecursionError; may allocate
+def $init() -> None: may raise RecursionError; noalloc
+cpp-interface d19cd919c9f1a011f4fcf6bde020470d

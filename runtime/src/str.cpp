@@ -1669,6 +1669,100 @@ int parse_int(std::string_view text, std::int64_t& out)
     return 0;
 }
 
+// The value of a digit c in a base up to 36, or -1 when c is not one.
+int digit_value(char c)
+{
+    if (c >= '0' && c <= '9')
+        return c - '0';
+    if (c >= 'a' && c <= 'z')
+        return c - 'a' + 10;
+    if (c >= 'A' && c <= 'Z')
+        return c - 'A' + 10;
+    return -1;
+}
+
+int parse_int_base(std::string_view text, int base, std::int64_t& out)
+{
+    if (base != 0 && (base < 2 || base > 36))
+        return 3;
+    if (!all_ascii(text)) {
+        const std::string ascii = ascii_digits(text);
+        if (ascii != text)
+            return parse_int_base(ascii, base, out);
+    }
+    const std::string_view t = strip_view(text, true, true, is_space);
+    std::size_t at = 0;
+    bool negative = false;
+    if (at < t.size() && (t[at] == '+' || t[at] == '-'))
+        negative = t[at++] == '-';
+    // base 0: a prefix names the base; without one, an initial 0 allows only zeros (CPython's
+    // "leading zeros in decimal integer literals are not permitted"). A base in 2..36 takes only
+    // the prefix that names it, as CPython does (so int("0b1", 16) is 177).
+    int effective = base == 0 ? 10 : base;
+    bool leading_zero_decimal = false;
+    bool after_prefix = false;
+    if (at + 1 < t.size() && t[at] == '0') {
+        const char p = t[at + 1];
+        if (base == 0 || base == 16) {
+            if (p == 'x' || p == 'X') {
+                effective = 16;
+                at += 2;
+                after_prefix = true;
+            }
+        }
+        if (!after_prefix && (base == 0 || base == 8) && (p == 'o' || p == 'O')) {
+            effective = 8;
+            at += 2;
+            after_prefix = true;
+        }
+        if (!after_prefix && (base == 0 || base == 2) && (p == 'b' || p == 'B')) {
+            effective = 2;
+            at += 2;
+            after_prefix = true;
+        }
+        if (!after_prefix && base == 0)
+            leading_zero_decimal = true;
+    }
+    // the magnitude, up to 2**63 (the most negative value)
+    const std::uint64_t limit = negative ? 9223372036854775808ULL : 9223372036854775807ULL;
+    std::uint64_t magnitude = 0;
+    bool overflow = false;
+    bool any_nonzero = false;
+    bool seen_digit = false;
+    bool last_was_digit = after_prefix;   // an underscore may follow the prefix
+    for (std::size_t i = at; i < t.size(); ++i) {
+        const char c = t[i];
+        if (c == '_') {
+            // only between two digits, or after a prefix, as in a literal
+            if (!last_was_digit || i + 1 == t.size())
+                return 1;
+            const int next = digit_value(t[i + 1]);
+            if (next < 0 || next >= effective)
+                return 1;
+            last_was_digit = false;
+            continue;
+        }
+        const int d = digit_value(c);
+        if (d < 0 || d >= effective)
+            return 1;
+        seen_digit = true;
+        if (d != 0)
+            any_nonzero = true;
+        const auto digit = static_cast<std::uint64_t>(d);
+        if (magnitude > (limit - digit) / static_cast<std::uint64_t>(effective))
+            overflow = true;   // keeps reading: a later bad character is still a ValueError
+        else
+            magnitude = magnitude * static_cast<std::uint64_t>(effective) + digit;
+        last_was_digit = true;
+    }
+    if (!seen_digit || (leading_zero_decimal && any_nonzero))
+        return 1;
+    if (overflow)
+        return 2;
+    out = negative ? static_cast<std::int64_t>(0 - magnitude) : static_cast<std::int64_t>(magnitude);
+    return 0;
+}
+
 bool parse_float(std::string_view text, double& out)
 {
     if (!all_ascii(text)) {

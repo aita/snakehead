@@ -1,0 +1,16 @@
+[tcheck_shapes.py]
+Shape.__init__: noraise; noalloc
+Shape.label: noraise; may allocate: line 10 allocates a str
+$init: noraise; noalloc
+[tcheck_b.py]
+B.__init__: noraise; noalloc
+B.text: noraise; may allocate: line 14 calls describe, which allocates a str (line 14)
+$init: noraise; noalloc
+[tcheck_a.py]
+describe: noraise; may allocate: line 14 calls Shape.label, which allocates a str (line 10)
+named: noraise; may allocate: line 18 calls B.text, which calls describe, which allocates a str (line 14)
+$init: noraise; noalloc
+[tcheck_main.py]
+main: noraise; may allocate: line 11 calls describe, which allocates a str (line 14)
+$init: noraise; noalloc
+$start: noraise; may allocate: line 10 calls main, which calls describe, which allocates a str (line 14)

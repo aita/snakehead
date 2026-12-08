@@ -1,0 +1,38 @@
+snakehead-sourcemap 1
+file int_base.cppm int_base.py
+0 43 main()
+file int_base.impl.cpp int_base.py
+0 43 main()
+23 10 def base_zero(s: str) -> int:
+29 11 return int(s, 0)
+f 24 32 10 base_zero
+35 14 def parse(s: str, base: int) -> int:
+41 15 return int(s, base)
+f 36 44 14 parse
+47 18 def main() -> None:
+53 19 for s in ["ff", "FF", "0xff", "0X_1", "1_0", " f "]:
+58 20 print(repr(s), int(s, BASE))
+63 21 for s in ["101", "0b101", "0B_1_0", "0b1_0"]:
+68 22 print(repr(s), int(s, 2))
+74 23 print(int("777", 8), int("0o777", 8), int("z", 36), int("Z", 36))
+84 24 print(int("0b1", 16))   # b is a hex digit, not a prefix
+87 25 for s in ["0x10", "0b10", "0o17", "10", "0", "00", "0_0", " 0x_1 "]:
+92 26 print(repr(s), base_zero(s))
+98 27 print(int(" 0xFF ", 16), int("-ff", 16), int("+0x1f", 0), int("-0b101", 0))
+108 28 print(int("0x7fffffffffffffff", 16), int("-0x8000000000000000", 0))
+114 29 print(int("ff", base=BASE), int("0x10", base=0))
+120 30 print(parse("ff", 16), parse("0x10", 0))
+125 31 try:
+129 32 print(parse("10", 1))
+l 126 132
+134 34 print("value", e)
+l 133 135
+136 31 try:
+137 35 for s in ["8", "0b2", "0x", "1__0", "_1", "0x_", "0123", "0o7"]:
+141 36 try:
+145 37 print(int(s, 0) if s != "0o7" else int(s, 16))
+l 142 156
+158 39 print("value", e)
+l 157 159
+160 36 try:
+f 48 162 18 main

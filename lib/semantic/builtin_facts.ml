@@ -26,6 +26,7 @@ let info_of (bk : bkind) (ret : ty) : info =
   | Print _ -> fact ~level:Ordered ~escape:ArgsPrinted CForm
   | Len -> fact ~escape:ArgsPrinted (CFunc "snakehead::len")
   | ParseInt -> fact ~fails:true (CFunc "snakehead::parse_int")
+  | ParseIntBase -> fact ~fails:true (CFunc "snakehead::parse_int_base")
   | FloatToInt -> fact ~fails:true (CFunc "snakehead::to_int")
   | Abs -> fact (CFunc "snakehead::abs")
   | RandomRandom -> fact ~level:Ordered (CFunc "snakehead::random::random")
@@ -37,6 +38,7 @@ let info_of (bk : bkind) (ret : ty) : info =
   | DictView view -> fact ~escape:in_container (CMethod view)   (* views: nothing allocated *)
   | Contains _ -> fact ~escape:ArgsPrinted CForm
   | DictLit -> fact ~allocates:"allocates a dict" CForm
+  | DictMerge -> fact ~allocates:"merges into a dict, which can allocate" ~level:Heap ~writes:true ~escape:in_container (CFunc "snakehead::dict_merged")
   | SetLit -> fact ~allocates:"allocates a set" CForm
   | DictSet -> fact ~allocates:"stores into a dict, which can allocate" ~level:Heap ~writes:true (CMethod "set")
   | DelItem -> fact ~fails:true ~level:Heap ~writes:true (CMethod "erase")

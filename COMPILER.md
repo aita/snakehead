@@ -171,6 +171,14 @@ constants, Enums, exceptions, generators and generic functions, as in one module
   standard modules (math, time, ...) too. An import of random or sys, the checker's own modules,
   inside a function becomes one at the module's top under a name of the function's own; `import
   random as r` works at the top too.
+- **`if TYPE_CHECKING:`** (`from typing import TYPE_CHECKING`): CPython does not run the
+  block (`TYPE_CHECKING` is `False` at run time, which the checker writes as the literal where
+  it is read), so the program does not emit it. Its imports bind their names for the checker —
+  a class another module defines may be named in annotations there while the import would make
+  a run-time cycle — and an import of one of the program's modules there is not a run-time
+  import: it leaves no marker and no read check in the module's initialisation, and the cycle
+  machinery (`Front.load`) does not take it for one. The block may hold imports only yet (other
+  statements are rejected). `tests/modules/typechecking` covers a type-only import in a cycle.
 - **Shadowing.** A module beside the program shadows the standard module of the same name, as
   CPython's `sys.path[0]` does: `random.py` next to the entry is the program's `random`, and
   `typing.py` shadows the typing names. `sys` and `snakehead` stay the runtime's (`sys` is
@@ -2626,7 +2634,10 @@ that needs the type expected to be checked (a lambda, an empty literal).
 - `abs()` of an int or a float; `abs()` of the most negative int wraps to itself.
 - `int(s)` and `float(s)` of a str take Python's syntax (surrounding whitespace, a sign,
   underscores between digits); another str is a ValueError fault with CPython's message, and an
-  int beyond 64 bits an OverflowError.
+  int beyond 64 bits an OverflowError. `int(s, base)` takes CPython's bases 2 to 36, and 0 with
+  a `0x`/`0o`/`0b` prefix (a prefix of another base is a digit only where that base has it, as
+  in CPython): a base that is a constant and not 0 or 2 to 36 is rejected where it is written;
+  another base is checked at run time, as CPython checks it (`tests/cases/int_base.py`).
 - `assert cond` and `assert cond, "message"`: a failed assert is an AssertionError fault; the
   message, a str, is made only then.
 - **Raising a built-in fault** (decision 2): `raise ValueError("bad")` in any module, and
@@ -2960,7 +2971,10 @@ default), `d.update(other)` (another dict's entries copied in, in its order) and
 new dict). A set's are `s.add`, `s.remove`, `s.discard`, `s.clear`, `s | s2`, `s & s2`, `s - s2`
 and `sorted(s)`. A list, a set, a frozenset or a `tuple[T, ...]` makes a set (`set(xs)`, a copy
 for a set; `snakehead::set_of`), `set()` and `dict()` are empty where their type is annotated,
-and `dict(d)` copies a dict. `d.keys()` and `d.values()` outside a `for` are not supported yet
+and `dict(d)` copies a dict. A dict display may unpack another dict (`{**d, "k": v}`): each
+unpacked dict is copied where it stands and its entries merged in source order, a later key
+winning, as CPython's display does (`snakehead::dict_merged`; `tests/cases/dict_unpack.py`).
+`d.keys()` and `d.values()` outside a `for` are not supported yet
 (their CPython views are live).
 
 Dicts and sets cross the host boundary as themselves, without a copy (The host API and the

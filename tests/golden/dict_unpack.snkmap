@@ -1,0 +1,20 @@
+snakehead-sourcemap 1
+file dict_unpack.cppm dict_unpack.py
+0 24 main()
+file dict_unpack.impl.cpp dict_unpack.py
+0 24 main()
+22 7 def main() -> None:
+27 8 a: dict[str, int] = {"a": 1, "b": 2}
+29 9 b: dict[str, int] = {"b": 20, "c": 30}
+31 10 print({**a})
+34 11 print({**a, **b})
+39 12 print({**a, "b": 9, **b})
+47 13 print({"x": 1, **a, "a": 100})
+55 14 inferred = {**a, "z": 5}
+61 15 print(inferred)
+62 16 numbers: dict[int, str] = {1: "one", 2: "two"}
+65 17 print({**numbers, 3: "three"})
+70 18 empty: dict[str, int] = {}
+72 19 print({**empty, **a})
+77 20 print({**a, "a": 7}["a"], {**b}["b"])
+f 23 85 7 main

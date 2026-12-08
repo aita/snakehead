@@ -1,0 +1,7 @@
+snakehead-interface 1
+module tcheck_main (tcheck_main.py)
+imports tcheck_a tcheck_b tcheck_shapes
+def main() -> None: may raise RecursionError; may allocate
+def $init() -> None: may raise RecursionError; noalloc
+def $start() -> None: may raise RecursionError; may allocate
+cpp-interface 010496d835bcd71f93efe1fa9f944dea

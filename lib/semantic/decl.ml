@@ -368,7 +368,7 @@ let is_overload_dec (d : A.expr) = match d.desc with A.Name "overload" | A.Attri
 (* What CPython runs when it imports the module, of every definition (reachable or not):
    module-level statements, class bodies, decorators, defaults. Only imports, definitions,
    constants, pure values and the main guard may be there. *)
-let module_shape (body : A.stmt list) =
+let module_shape ?(type_checking = false) (body : A.stmt list) =
   (* the last def of an overloaded name is its implementation *)
   let last = Hashtbl.create 8 in
   List.iter (fun (s : A.stmt) -> match s.s with A.FunctionDef f -> Hashtbl.replace last f.fname (s, f) | _ -> ()) body;
@@ -439,6 +439,12 @@ let module_shape (body : A.stmt list) =
       | A.Assign (_, v) | A.AnnAssign (_, _, Some v, _) ->
         if not (pure v || W.float_special v <> None) then error v.loc "a module-level value must be a constant expression"
       | A.If _ when W.is_main_guard s <> None -> ()
+      (* `if TYPE_CHECKING:`: checked for types, not run; the loader bound its imports *)
+      | A.If _ when type_checking && W.type_checking_block s <> None ->
+        List.iter (fun (st : A.stmt) ->
+            match st.s with
+            | A.Import _ | A.ImportFrom _ -> ()
+            | _ -> error st.sloc "an `if TYPE_CHECKING:` block may hold imports only yet") (Option.get (W.type_checking_block s))
       (* a statement of the module's top: the initialisation runs it (Check.module_init) *)
       | _ when W.is_module_statement ~first:(i = 0) s -> ()
       | _ -> error s.sloc "this statement at module level is not supported") body

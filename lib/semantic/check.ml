@@ -501,27 +501,76 @@ and fstring fs loc (parts : A.expr list) =
 
 (* {k: v, ...}: of the types expected, or of the first item's *)
 and dict_expr fs ?expected loc (ks : A.expr option list) (vs : A.expr list) =
-  let keys = List.map (function Some k -> k | None -> error loc "** in a dict literal is not supported") ks in
   let expected = match expected with
     | Some (TUnion ts) -> (match List.filter (function TDict _ -> true | _ -> false) ts with [ d ] -> Some d | _ -> expected)
     | Some TAny -> Some (TDict (TStr, TAny))   (* stored as Any: a dict[str, Any], the dict an Any can hold *)
     | _ -> expected in
-  match (expected, keys) with
-  | Some (TClass c), _ when is_typeddict c ->
+  if List.exists (function None -> true | _ -> false) ks then dict_unpack_lit fs ?expected loc ks vs
+  else
+  let keys = List.map (function Some k -> k | None -> assert false) ks in
+  match expected with
+  | Some (TClass c) when is_typeddict c ->
     (* {"title": "x", "year": 1} where a TypedDict is expected *)
     td_make fs loc c (List.map2 (fun (k : A.expr) v ->
         match k.desc with
         | A.Constant (A.Str n) -> (n, k.loc, v)
         | _ -> error k.loc "a TypedDict's keys are written as str literals") keys vs)
-  | Some (TDict (kt, vt)), _ -> dict_lit fs loc kt vt keys vs
-  | _, [] -> error loc "an empty dict needs a type: annotate the variable (d: dict[str, int] = {})"
-  | _, k :: _ ->
+  | Some (TDict (kt, vt)) -> dict_lit fs loc kt vt keys vs
+  | _ when keys = [] -> error loc "an empty dict needs a type: annotate the variable (d: dict[str, int] = {})"
+  | _ ->
+    let k = List.hd keys in
     (* the first item checked once: its types are the dict's ({u32(3): ...} a dict[u32, ...], as
        mypy infers) *)
     let k' = unwiden (check_expr fs k) in
     let v' = unwiden (check_expr fs (List.hd vs)) in
     require_hashable `Key k.loc k'.ty;
     dict_lit fs loc ~first:(k', v') k'.ty v'.ty keys vs
+
+(* {**d, "k": v, ...}: CPython copies the unpacked dict at its place and merges the entries in
+   order, a later key winning. Checked as a chain of merges: an empty dict, then each unpacked
+   dict's copy and each literal entry in source order, so an expression that changes a dict
+   unpacked before it is seen as CPython sees it. *)
+and dict_unpack_lit fs ?expected loc (ks : A.expr option list) (vs : A.expr list) =
+  let entries = List.combine ks vs in
+  let kt, vt, first = match expected with
+    | Some (TDict (kt, vt)) -> (kt, vt, None)
+    | Some (TClass c) when is_typeddict c ->
+      error loc "a dict display with ** cannot build a TypedDict: CPython makes a plain dict"
+    | _ -> (
+      match entries with
+      | (Some k, v) :: _ ->
+        (* its types are the dict's, as for a display without ** *)
+        let k' = unwiden (check_expr fs k) in
+        let v' = unwiden (check_expr fs v) in
+        require_hashable `Key k.loc k'.ty;
+        (k'.ty, v'.ty, Some (`Entry (k', v')))
+      | (None, v) :: _ -> (
+        let d' = check_expr fs v in
+        match d'.ty with
+        | TDict (kt, vt) -> (kt, vt, Some (`Unpack d'))
+        | TAny -> error v.loc "an Any value cannot be unpacked in a dict display: narrow it to a dict first"
+        | t -> error v.loc "unpacking ** in a dict display takes a dict, not a %s" (ty_name t))
+      | [] -> error loc "an empty dict needs a type: annotate the variable (d: dict[str, int] = {})") in
+  let dict = TDict (kt, vt) in
+  let acc = ref (call_builtin DictLit dict loc []) in
+  let merge other = acc := call_builtin DictMerge dict loc [ !acc; other ] in
+  List.iteri (fun i (k, v) ->
+      match k with
+      | Some k ->
+        let k', v' = match first with
+          | Some (`Entry (k0, v0)) when i = 0 -> (k0, v0)
+          | _ -> (check_expr fs ~expected:kt k, check_expr fs ~expected:vt v) in
+        let k' = expect_ty k.loc ~target:kt k' and v' = expect_ty v.loc ~target:vt v' in
+        merge (call_builtin DictLit dict loc [ k'; v' ])
+      | None ->
+        let d' = match first with
+          | Some (`Unpack d0) when i = 0 -> d0
+          | _ -> check_expr fs ~expected:dict v in
+        let d' = expect_ty v.loc ~target:dict d' in
+        (* the copy here, before the entries after it are evaluated, as CPython's unpack is *)
+        let copy = call_rt (container_method_info dict "copy" ~nargs:0 ~ret:dict ~writes:false ~fails:false) dict v.loc [ d' ] in
+        merge copy) entries;
+  !acc
 
 (* {a, b, ...} *)
 and set_lit fs ?expected loc (elts : A.expr list) =
@@ -654,6 +703,7 @@ and check_name fs loc n =
         mk (TypeRef (TClass c)) (TType (TClass c)) loc
       | Some (GClass _) | Some (GFunc _) -> error loc "%s can only be called here" n
       | Some (GModule _) -> error loc "module %s can only be used as module.name" n
+      | Some (GTyping "TYPE_CHECKING") -> mk (Bool false) TBool loc   (* typing.TYPE_CHECKING is False at run time *)
       | Some (GTyping _) -> error loc "%s is a typing name" n
       | Some (GAlias _) -> error loc "%s is a type alias: it can only be used in annotations" n
       | Some (GEnum _) ->
@@ -1732,6 +1782,7 @@ and call_builtin_fn fs loc n args kws =
   | "print" -> builtin_print fs loc args kws
   | "next" -> builtin_next fs loc args kws
   | "len" -> builtin_len fs loc args kws
+  | "int" when List.length args <> 1 || kws <> [] -> int_base_call fs loc args kws
   | "int" -> int_of loc (one ())
   | "float" -> float_of loc (one ())
   | "abs" -> abs_of loc (one ())
@@ -1835,6 +1886,30 @@ and call_builtin_fn fs loc n args kws =
     else if List.mem n python_builtin_exceptions then
       error loc "creating the built-in exception %s is not supported: define an exception class of your own (class E(Exception))" n
     else (cycle_not_ready loc n; error loc "unknown function %s" n)
+
+and int_base_call fs loc (args : A.expr list) (kws : A.keyword list) =
+  (* int(s, base): the base is a constant (0, or 2 to 36); CPython's other bases are a
+     ValueError, which this rejects where it is written *)
+  let positional, kbase =
+    match kws with
+    | [] -> (args, None)
+    | [ { arg = Some "base"; value; _ } ] -> (args, Some value)
+    | [ k ] -> error k.kloc "int() takes no keyword argument %s" (Option.value k.arg ~default:"**")
+    | _ -> error loc "int() takes one str, and its base (positionally or base=...)" in
+  let x, b = match (positional, kbase) with
+    | [ a; b ], None | [ a ], Some b -> (a, b)
+    | [], _ -> error loc "int() needs a str and a base"
+    | _ -> error loc "int() takes one str and a base" in
+  let x = enum_as_value (as_bound (check_expr fs x)) in
+  no_any x "passing it to int()";
+  let b' = as_bound (check_expr fs b) in
+  no_any b' "passing it to int()";
+  let base = match (b'.ty, const_value b') with
+    | TInt, Some n when not (n = 0L || (n >= 2L && n <= 36L)) ->
+      error b.loc "int(s, %Ld): base must be 0, or 2 to 36 (CPython raises ValueError: int() base must be >= 2 and <= 36, or 0)" n
+    | TInt, _ -> b'
+    | t, _ -> error b.loc "int(s, base): base must be an int, not a %s" (ty_name t) in
+  int_base_of loc base x
 
 and builtin_print fs loc args (kws : A.keyword list) =
   let stderr = ref false in
@@ -7032,7 +7107,7 @@ let import_names menv modname (names : A.alias list) =
       let ok = match (modname, a.aname) with
         | "collections.abc", "Callable" | "typing", "Callable"
         | "dataclasses", ("dataclass" | "field" | "InitVar" | "KW_ONLY" | "replace" | "astuple" | "asdict" | "fields" | "FrozenInstanceError")
-        | "typing", ("Final" | "ClassVar" | "Any" | "Annotated" | "Optional" | "Union" | "TypeAlias") | ("collections.abc" | "typing"), ("Iterator" | "Generator" | "Coroutine")
+        | "typing", ("Final" | "ClassVar" | "Any" | "Annotated" | "Optional" | "Union" | "TypeAlias" | "TYPE_CHECKING") | ("collections.abc" | "typing"), ("Iterator" | "Generator" | "Coroutine")
         | "types", "TracebackType" -> true
         | _, ("noalloc" | "noraise" | "reflect" | "jobs" | "narrow") when lang -> true
         | "typing", ("final" | "override") -> true
@@ -7200,9 +7275,10 @@ let check_type_ids () =
    (W.is_module_var; `X: Final = v` is X inferred, `X: Final[T] = v` is X: T, since nothing
    outside the module's top rebinds a variable) and the markers of its imports of the program's
    modules (W.import_marker), which run theirs. *)
-let init_statements ~root (body : A.stmt list) =
+let init_statements ?(type_checking = false) ~root (body : A.stmt list) =
   List.concat (List.mapi (fun i (s : A.stmt) ->
       if W.marker_module s <> None then [ s ]
+      else if type_checking && W.type_checking_block s <> None then []   (* read for types, not run *)
       else if W.is_main_guard s <> None then []   (* the generated main calls its function *)
       else match W.main_block s with
         | Some b -> if root then b else []   (* `if __name__ == "__main__":` runs in the first module only *)
@@ -7465,6 +7541,9 @@ let check_init_order ?(cyclic = false) ~(defs_at : (string, int) Hashtbl.t) ~(to
               | _ -> dunders eq_dunders ~deep:true y.ty);
              dunders ("__contains__" :: eq_dunders) ~deep:true c.ty
            | DictLit, _ -> List.iteri (fun i (y : expr) -> if i mod 2 = 0 then dunders key_dunders ~deep:true y.ty) xs
+           | DictMerge, _ :: ({ ty = TDict (k, _); _ } :: _) ->
+             (* update() hashes the source's keys again, as CPython's dict display does *)
+             dunders key_dunders ~deep:true k
            | (SetLit | Hash _), _ -> List.iter (fun (y : expr) -> dunders key_dunders ~deep:true y.ty) xs
            | (DictSet | DelItem), d :: k :: _ -> (match d.ty with TDict _ -> dunders key_dunders ~deep:true k.ty | _ -> ())
            | FrozenSetOf, _ -> List.iter (fun (y : expr) -> dunders key_dunders ~deep:true (elements y.ty)) xs
@@ -7726,7 +7805,8 @@ let module_phases ~mod_name ~file ~source ?(stubs : Project.stubspec list = []) 
     let host_imports, all, main, defs = module_top menv ~mod_name ~stubs ~root m.body in
     top := Some (host_imports, all, main, defs);
     (* nothing may run at import time that the compiled program would skip *)
-    module_shape m.body;
+    let type_checking = match Hashtbl.find_opt menv.globals "TYPE_CHECKING" with Some (GTyping "TYPE_CHECKING") -> true | _ -> false in
+    module_shape ~type_checking m.body;
     (* public names: __all__, or those not starting with _ *)
     (match all with
      | Some names ->
@@ -7773,7 +7853,8 @@ let module_phases ~mod_name ~file ~source ?(stubs : Project.stubspec list = []) 
      (p3c) *)
   let declare_init () =
     let menv = menv () in
-    let stmts = init_statements ~root m.body in
+    let type_checking = match Hashtbl.find_opt menv.globals "TYPE_CHECKING" with Some (GTyping "TYPE_CHECKING") -> true | _ -> false in
+    let stmts = init_statements ~type_checking ~root m.body in
     (* the first module's main guard with statements of the initialisation after it: its call
        runs where the guard is, inside the initialisation, as in CPython (those statements run
        after it) *)

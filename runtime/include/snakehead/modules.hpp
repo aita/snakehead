@@ -395,6 +395,28 @@ SNAKEHEAD_INLINE Int parse_int(const str& s)
     return value;
 }
 
+// int(s, base): CPython's syntax for a base in 2..36, or 0 with a 0x/0o/0b prefix; ValueError
+// otherwise, with CPython's messages; OverflowError beyond 64 bits, as for any int.
+SNAKEHEAD_INLINE Int parse_int_base(const str& s, Int base)
+{
+    std::int64_t value = 0;
+    const int status = detail::parse_int_base(s.view(), static_cast<int>(base.value()), value);
+    if (status == 1) [[unlikely]] {
+        fault_built(FaultKind::ValueError, [&] {
+            std::string message = "invalid literal for int() with base ";
+            message += std::to_string(base.value());
+            message += ": ";
+            message += repr(s).view();
+            return message;
+        });
+    }
+    if (status == 2) [[unlikely]]
+        fault_overflow();
+    if (status == 3) [[unlikely]]
+        fault(FaultKind::ValueError, "int() base must be >= 2 and <= 36, or 0");
+    return value;
+}
+
 // int(f) for a float: toward zero; nan is a ValueError and an infinity an OverflowError, as
 // CPython raises them; a value beyond 64 bits is an int's overflow (a fault until C9).
 SNAKEHEAD_INLINE Int to_int(double f)

@@ -393,6 +393,7 @@ and bkind =
   | Print of bool * bool  (** to stderr; with sep and end (print(sep=..., end=...)), the first two arguments *)
   | Len
   | ParseInt
+  | ParseIntBase  (** int(s, base): s, base; base is a constant the checker accepts *)
   | FloatToInt
   | Abs
   | RandomRandom
@@ -402,6 +403,7 @@ and bkind =
   | DictView of string  (** d.keys(), d.values(), d.items() *)
   | Contains of bool  (** container, x: `x in c`, negated for `not in`; evaluated x first *)
   | DictLit  (** k1, v1, k2, v2, ... *)
+  | DictMerge  (** into, other: a dict display's {**other}, merged into `into`, given back *)
   | SetLit
   | DictSet  (** d, k, v: d[k] = v (v evaluated first) *)
   | DelItem  (** d, k: del d[k] *)

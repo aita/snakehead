@@ -489,8 +489,24 @@ and load ?(again = false) st (u : unit_) =
          host functions *)
       Ffi.scan ~cname:u.cname ast.body;
       (* as parsed: a module of an import cycle may be read (its __all__, its `global`s) before
-         it is loaded *)
-      u.parsed <- ast;
+         it is loaded. An `if TYPE_CHECKING:` block's imports of the program's modules are not
+         run-time imports: they are left out here too, so the import-cycle simulation below does
+         not take them for ones. (The standard modules' stay: a second pass binds them again.) *)
+      let type_only (s : A.stmt) =
+        match s.s with
+        | A.Import aliases ->
+          let kept = List.filter (fun (a : A.alias) -> is_builtin st a.aname || find_file st a.aname = None) aliases in
+          if kept = [] then None else Some { s with s = A.Import kept }
+        | A.ImportFrom (modname, _, level) ->
+          let absolute = from_module u s modname level in
+          if is_builtin st absolute || find_file st absolute = None then Some s else None
+        | _ -> Some s in
+      let parsed = List.concat_map (fun (s : A.stmt) ->
+          match s.s with
+          | A.If (test, block, []) when (match test.desc with A.Name "TYPE_CHECKING" -> true | _ -> false) ->
+            [ { s with s = A.If (test, List.filter_map type_only block, []) } ]
+          | _ -> [ s ]) ast.body in
+      u.parsed <- { A.body = parsed };
       u.ast <- ast;
       ast
     end in
@@ -507,7 +523,7 @@ and load ?(again = false) st (u : unit_) =
     statement_defs u ast.body;
     Hashtbl.iter (Hashtbl.replace u.defs0) u.defs
   end;
-  let body = List.concat_map (fun (s : A.stmt) ->
+  let import_stmts (s : A.stmt) =
       match s.s with
       | A.Import aliases ->
         let markers = ref [] in
@@ -603,6 +619,23 @@ and load ?(again = false) st (u : unit_) =
                 | Some (Mod m) -> Hashtbl.remove u.names local; Hashtbl.replace u.aliases local m; None) names in
             subs () @ copies
         end
+      | _ -> [ s ] in
+  let body = List.concat_map (fun (s : A.stmt) ->
+      match s.s with
+      | A.Import _ | A.ImportFrom _ -> import_stmts s
+      | A.If (test, block, []) when (match test.desc with A.Name "TYPE_CHECKING" -> true | _ -> false) ->
+        (* `if TYPE_CHECKING:` (CPython does not run it): its imports bind their names for the
+           checker but none is run, so their markers are dropped. The standard modules' imports
+           move to the module's top, where the checker binds them (a typing name emits nothing);
+           the block stays, with its imports taken out, for the checker to read. *)
+        let hoisted = List.concat_map (fun (st : A.stmt) ->
+            match st.s with
+            | A.Import _ | A.ImportFrom _ ->
+              List.filter (fun (r : A.stmt) -> match r.s with A.Import _ | A.ImportFrom _ -> true | _ -> false)
+                (import_stmts st)
+            | _ -> []) block in
+        let rest = List.filter (fun (st : A.stmt) -> match st.s with A.Import _ | A.ImportFrom _ -> false | _ -> true) block in
+        hoisted @ [ { s with s = A.If (test, rest, []) } ]
       | _ -> [ s ]) ast.body in
   (* `python -m pkg` imports pkg (its __init__.py, and the packages above it) before it runs
      pkg/__main__.py: the program's first module, when it is a package's __main__, runs the

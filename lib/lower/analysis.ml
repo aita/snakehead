@@ -94,7 +94,7 @@ let first_length_change (body : stmt list) : string option =
       then found x.loc.line "takes the len() of an object";
       List.iter e xs
     | Call (Builtin { bk = Print _; _ }, xs, _) -> plain_args x.loc.line "prints" xs; List.iter e xs
-    | Call (Builtin { bk = ParseInt | FloatToInt | Abs | RandomRandom | RandomSeed | RangeLast; _ }, xs, _) ->
+    | Call (Builtin { bk = ParseInt | ParseIntBase | FloatToInt | Abs | RandomRandom | RandomSeed | RangeLast; _ }, xs, _) ->
       plain_args x.loc.line "passes" xs;
       List.iter e xs
     (* a call of the runtime's of Pure or Ordered level that allocates nothing, writes nothing
