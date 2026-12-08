@@ -1,8 +1,9 @@
-# expect: TypeError: reflection cannot answer for 'extra': 'Leaf' is not a closed class
-# expect-line: 24
-"""3.3, section 6: a script class deriving from a host (engine) class is not closed: CPython's
-binding may give its objects attributes no table lists, so an absent name faults rather than
-answer False. The script class's own fields are answered from its table."""
+# expect: AttributeError: 'Leaf' object has no attribute 'extra'
+# expect-line: 25
+"""SPEC.md 4.3 row 14: a script class deriving from a host (engine) class is not closed:
+CPython's binding may give its objects attributes no table lists, so an absent name raises
+AttributeError rather than answer False. The script class's own fields are answered from its
+table."""
 from tree import TreeNode
 
 

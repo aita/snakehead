@@ -1,7 +1,7 @@
-# expect: TypeError: 'hit' is a method of 'Enemy': setattr() would shadow it
+# expect: AttributeError: 'Enemy' object attribute 'hit' is read-only
 # expect-line: 19
-"""section 6: setattr() of a method's name shadows the method on CPython; compiled code
-faults."""
+"""SPEC.md 4.3 row 20: setattr() of a method's name shadows the method on CPython; compiled
+code raises CPython's AttributeError for a slots=True class."""
 from typing import Any
 
 

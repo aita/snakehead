@@ -1,7 +1,8 @@
-# expect: AttributeError: cannot assign to field 'name'
-# expect-line: 16
-"""section 6: setattr() into a frozen dataclass: CPython's FrozenInstanceError (an
-AttributeError), a fault in compiled code."""
+# expect: FrozenInstanceError: cannot assign to field 'name'
+# expect-line: 17
+# expect-cpython: FrozenInstanceError
+"""SPEC.md 4.3 row 20: setattr() into a frozen dataclass: CPython's
+dataclasses.FrozenInstanceError (an AttributeError) on both sides."""
 from dataclasses import dataclass
 
 

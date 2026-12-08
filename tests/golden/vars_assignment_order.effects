@@ -11,4 +11,4 @@ Mid.__init__: noraise; noalloc
 Leaf.__init__: noraise; noalloc
 names: may raise AttributeError, TypeError; may allocate: line 86 allocates a list
 show: may raise AttributeError, TypeError; may allocate: line 100 calls names, which allocates a list (line 86)
-main: may raise AttributeError, TypeError, IndexError; may allocate: line 104 allocates a Child object (its __init__ keeps self)
+main: may raise AttributeError, TypeError, IndexError, OverflowError; may allocate: line 104 allocates a Child object (its __init__ keeps self)

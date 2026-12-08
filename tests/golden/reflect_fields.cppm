@@ -123,7 +123,7 @@ inline constexpr snakehead::MemberRef Range_fields_[] = {{0, 0}, {0, 1}};
 inline constexpr snakehead::MemberRef Range_vars_[] = {{0, 0}, {0, 1}};
 inline constexpr snakehead::TypeTable Range_table_{reflect_pool_, Range_members_, Range_by_name_, 2,
                                                    nullptr, nullptr, Range_fields_, 2, Range_vars_,
-                                                   2, 5};
+                                                   2, 13};
 #if defined(__GNUC__) || defined(__clang__)
 #pragma GCC diagnostic pop
 #endif

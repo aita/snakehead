@@ -1,4 +1,4 @@
 Base.__init__: noraise; noalloc
 Lazy.__init__: noraise; noalloc
 Late.__init__: noraise; noalloc
-main: may raise AttributeError, TypeError; may allocate: line 44 allocates a str
+main: may raise AttributeError, TypeError, OverflowError; may allocate: line 44 allocates a str

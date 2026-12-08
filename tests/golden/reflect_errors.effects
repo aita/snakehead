@@ -1,0 +1,7 @@
+Packed.__post_init__: may raise ValueError, OverflowError; noalloc
+Packed.bump: noraise; noalloc
+Plain.__post_init__: noraise; noalloc
+Label.show: noraise; noalloc
+report: noraise; may allocate: line 54 allocates a str
+text: may raise TypeError, AttributeError; may allocate: line 59 allocates a str
+main: may raise ValueError, OverflowError, TypeError, AttributeError; may allocate: line 72 allocates a Packed object (it escapes: passed to a reflective call at line 79)

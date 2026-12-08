@@ -55,6 +55,10 @@ let overflow = find "OverflowError"
 let value_error = find "ValueError"
 let type_error = find "TypeError"
 let attribute_error = find "AttributeError"
+
+(* dataclasses.FrozenInstanceError: setattr() of a frozen dataclass (SPEC.md 4.3 row 20). Not
+   a name every module sees: `from dataclasses import FrozenInstanceError` binds it. *)
+let frozen_instance_error = builtin_class "FrozenInstanceError" (Some attribute_error)
 let runtime_error = find "RuntimeError"
 let recursion_error = find "RecursionError"
 let keyboard_interrupt = find "KeyboardInterrupt"

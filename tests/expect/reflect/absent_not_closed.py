@@ -1,8 +1,9 @@
-# expect: TypeError: reflection cannot answer for 'args': 'Problem' is not a closed class
-# expect-line: 17
-"""section 6: hasattr() of a name the table of a class that is not closed lacks. An
+# expect: AttributeError: 'Problem' object has no attribute 'args'
+# expect-line: 18
+"""SPEC.md 4.3 row 14: hasattr() of a name the table of a class that is not closed lacks. An
 exception class is not closed (CPython gives it args, add_note, with_traceback), so where the
-table cannot prove the name absent, compiled code faults instead of answering (P2)."""
+table cannot prove the name absent, compiled code raises AttributeError (catchable) instead of
+answering (P2); CPython answers True."""
 
 
 class Problem(Exception):

@@ -1,0 +1,97 @@
+snakehead-sourcemap 1
+file reflect_errors.cppm reflect_errors.py
+0 124 main()
+34 13 class Packed:
+76 26 class Plain:
+120 37 class Label:
+156 46 class Drone:
+file reflect_errors.impl.cpp reflect_errors.py
+0 124 main()
+33 18 def __post_init__(self, scale: float) -> None:
+39 19 self.n *= int(scale)
+f 34 42 18 __post_init__
+45 21 def bump(self) -> None:
+50 22 self.n += 1
+f 46 51 21 bump
+76 32 def __post_init__(self, tag: str, count: int | None, raw: int) -> None:
+82 33 self.n += raw
+f 78 83 32 __post_init__
+107 41 def show(self) -> str:
+112 42 return self.name
+f 108 113 41 show
+157 53 def report(what: str, e: Exception) -> None:
+162 54 print(what, type(e).__name__, isinstance(e, AttributeError), str(e))
+f 158 164 53 report
+167 57 def text(v: Any) -> str:
+172 58 if isinstance(v, bool):
+174 59 return "bool " + str(v)
+178 60 if isinstance(v, int):
+180 61 return "int " + str(v)
+184 62 if isinstance(v, float):
+186 63 return "float " + str(v)
+190 64 if isinstance(v, str):
+192 65 return "str " + v
+196 66 if v is None:
+197 67 return "None"
+199 68 return "other"
+f 168 200 57 text
+203 71 def main() -> None:
+208 72 p = Packed()
+210 73 d = Drone()
+211 74 lab = Label()
+212 75 pl = Plain()
+216 77 for n in ["n", "nope", "__dict__", "scale"]:
+220 78 try:
+223 79 v: Any = getattr(p, n)
+226 80 print("getattr", n, text(v))
+l 221 229
+232 82 report("getattr " + n, e)
+l 230 234
+235 78 try:
+237 83 for n in ["n", "nope", "scale", "bump", "LIMIT"]:
+242 84 print("hasattr", n, hasattr(p, n))
+246 86 for n in ["tag", "count", "raw"]:
+249 87 iv: Any = getattr(pl, n)
+252 88 print("initvar", n, text(iv), hasattr(pl, n))
+258 90 value: Any = 5
+259 91 for n in ["nope", "LIMIT", "bump", "scale"]:
+263 92 try:
+266 93 setattr(p, n, value)
+268 94 print("set", n)
+l 264 269
+272 96 report("setattr " + n, e)
+l 270 274
+275 92 try:
+277 98 for n in ["name", "size", "nope", "show"]:
+281 99 try:
+284 100 setattr(lab, n, value)
+l 282 286
+289 102 report("frozen " + n, e)
+l 287 291
+292 99 try:
+294 103 try:
+297 104 reflect.set(lab, "size", 2)
+l 295 299
+302 106 report("reflect.set frozen", e)
+l 300 304
+305 103 try:
+306 108 try:
+309 109 reflect.set(d, "small", 1e300)
+l 307 311
+313 111 print("reflect.set", type(e).__name__, str(e))
+l 312 315
+316 108 try:
+317 112 try:
+320 113 reflect.set(d, "hp", "x")
+l 318 322
+324 115 print("reflect.set", type(e).__name__, str(e))
+l 323 326
+327 112 try:
+328 116 try:
+331 117 reflect.set(d, "owner", lab)
+l 329 333
+335 119 print("reflect.set", type(e).__name__, str(e))
+l 334 337
+338 116 try:
+339 120 print(d.hp, d.speed, d.small, p.n)
+f 204 340 71 main

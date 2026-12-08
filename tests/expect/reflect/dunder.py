@@ -1,7 +1,7 @@
-# expect: TypeError: the dunder name '__dict__' is not read or written by name in compiled code
+# expect: AttributeError: 'Point' object has no attribute '__dict__'
 # expect-line: 15
-"""R12, section 6: a dunder name read by name (an attribute of object, or of the class, on
-CPython) faults."""
+"""SPEC.md 4.3 row 15: a dunder name read by name (an attribute of object, or of the class, on
+CPython) raises AttributeError in compiled code, where CPython answers."""
 
 
 class Point:

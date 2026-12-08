@@ -1,7 +1,8 @@
-# expect: AttributeError: 'Point' object has no attribute 'colour' (setattr() cannot add an attribute
-# expect-line: 15
-"""section 6: setattr() of a name the class does not have adds an attribute on CPython;
-compiled code faults (attributes added outside __init__ are out: SPEC 3.4)."""
+# expect: AttributeError: 'Point' object has no attribute 'colour' and no __dict__ for setting new attributes
+# expect-line: 16
+"""SPEC.md 4.3 row 20: setattr() of a name the class does not have adds an attribute on
+CPython; compiled code raises CPython's AttributeError for a slots=True class (attributes added
+outside __init__ are out: SPEC 3.4)."""
 
 
 class Point:

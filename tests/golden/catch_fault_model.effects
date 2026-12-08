@@ -13,5 +13,5 @@ lookup_error: noraise; noalloc
 not_str: noraise; noalloc
 two_args: noraise; noalloc
 call_val: noraise; noalloc
-attribute: may raise TypeError; may allocate: line 118 reflects on an object by name, which may allocate
-main: may raise TypeError; may allocate: line 125 allocates a list
+attribute: may raise TypeError, OverflowError; may allocate: line 118 reflects on an object by name, which may allocate
+main: may raise TypeError, OverflowError; may allocate: line 125 allocates a list

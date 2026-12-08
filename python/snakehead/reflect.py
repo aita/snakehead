@@ -16,6 +16,10 @@ both sides:
 
 Fields reflection reads by name from step 2 on (a `list[int]`, a union, a value struct...) are
 listed by `fields()`, and `get`/`set` of one raise `TypeError` here as compiled code does.
+The other errors are CPython's own where it has them (specification 4.3, rows 14 to 23): a name
+that is no attribute, a dunder name, `AttributeError`; a frozen dataclass,
+`dataclasses.FrozenInstanceError`; a value of another type, `TypeError: field 'n' of 'C' takes
+T, not U`.
 """
 from __future__ import annotations
 
@@ -198,10 +202,33 @@ def _absent(o: object, name: str) -> AttributeError:
     return AttributeError(f"'{type(o).__name__}' object has no attribute '{name}'")
 
 
+def _type_text(t: Any) -> str:
+    """A field's annotation as compiled code names it (reflect.cpp's field_type_text)."""
+    origin, args = typing.get_origin(t), typing.get_args(t)
+    if origin is typing.Annotated:
+        return _type_text(args[0])
+    if t is None or t is type(None):
+        return "None"
+    if t is Any:
+        return "Any"
+    if origin is typing.Union or origin is types.UnionType:
+        rest = [a for a in args if a is not type(None)]
+        if len(rest) == 1 and len(args) == 2:
+            return f"{_type_text(rest[0])} | None"
+        return "Any"
+    if origin is typing.Literal:
+        return _type_text(type(args[0]))
+    if origin is not None and isinstance(origin, type):
+        return f"{origin.__name__}[{', '.join(_type_text(a) for a in args)}]"
+    if isinstance(t, type):
+        return t.__name__
+    return str(t)
+
+
 def _field(o: object, name: str) -> tuple[_Type, dataclasses.Field[Any]]:
     """The annotated field [name] of o's class, as get and set read it (reflect.cpp's checks)."""
     if _is_dunder(name):
-        raise TypeError(f"the dunder name '{name}' is not read or written by name in compiled code (R12)")
+        raise _absent(o, name)
     cls = type(o)
     for f in _dataclass_fields(cls):
         if f.name == name:
@@ -278,23 +305,25 @@ def get_optional(o: object, name: str, t: type[T]) -> T | None:
 
 def set(o: object, name: str, value: Any) -> None:  # noqa: A001 (the design's name)
     """Field [name] of o written, converted: an int into a float field, a float into an f32."""
-    if _is_dunder(name):
-        raise TypeError(f"the dunder name '{name}' is not read or written by name in compiled code (R12)")
     cls = type(o)
+    # a frozen dataclass's own __setattr__ refuses every name, a field of one above it its own
+    params = getattr(cls, "__dataclass_params__", None)
+    own_frozen = params is not None and params.frozen and "__setattr__" in cls.__dict__
+    if own_frozen or any(f.name == name for k in cls.__mro__[1:] if _frozen_dataclass(k) for f in dataclasses.fields(k)):
+        raise dataclasses.FrozenInstanceError(f"cannot assign to field '{name}'")
+    if _is_dunder(name):
+        raise _absent(o, name)
     found = [f for f in _dataclass_fields(cls) if f.name == name]
     if not found:
         if not hasattr(o, name):
-            raise AttributeError(f"'{cls.__name__}' object has no attribute '{name}' (setattr() cannot add an attribute in compiled code:)")
+            raise AttributeError(f"'{cls.__name__}' object has no attribute '{name}' and no __dict__ for setting new attributes")
         raise TypeError(f"'{name}' of '{cls.__name__}' has no class-body annotation: "
                         "reflect.get() and reflect.set() read annotated fields (M5)")
-    if cls.__dataclass_params__.frozen:  # type: ignore[attr-defined]
-        raise dataclasses.FrozenInstanceError(f"cannot assign to field '{name}'")
     ann = _hints(cls)[name]
     ty = _classify(ann)
     if ty.opaque or ty.literal or ty.kind is Kind.ENUM:
         raise TypeError(f"field '{name}' of '{cls.__name__}' is of a type reflection writes by name from step 2 on (4.3)")
-    wrong = TypeError(f"field '{name}' of '{cls.__name__}' does not take a value of type {type(value).__name__} "
-                      "(setattr() stores without converting; reflect.set() converts where both sides do: R4)")
+    wrong = TypeError(f"field '{name}' of '{cls.__name__}' takes {_type_text(ann)}, not {type(value).__name__}")
     v: Any = value
     k = ty.kind
     base = typing.get_args(ann)[0] if typing.get_origin(ann) is typing.Annotated else ann
@@ -339,6 +368,11 @@ def set(o: object, name: str, value: Any) -> None:  # noqa: A001 (the design's n
         if type(value) is not dict:
             raise wrong
     setattr(o, name, v)
+
+
+def _frozen_dataclass(k: type) -> bool:
+    params = getattr(k, "__dataclass_params__", None)
+    return params is not None and bool(params.frozen) and "__dataclass_fields__" in k.__dict__
 
 
 def tag(f: FieldInfo, t: type[T]) -> T | None:

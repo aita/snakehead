@@ -1,7 +1,7 @@
-# expect: TypeError: 'LIMIT' is a ClassVar of 'Gauge': setattr() would shadow it per instance
+# expect: AttributeError: 'Gauge' object attribute 'LIMIT' is read-only
 # expect-line: 17
-"""section 6: setattr() of a ClassVar's name shadows it per instance on CPython; compiled
-code faults."""
+"""SPEC.md 4.3 row 20: setattr() of a ClassVar's name shadows it per instance on CPython;
+compiled code raises CPython's AttributeError for a slots=True class."""
 from typing import ClassVar
 
 

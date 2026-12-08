@@ -1,7 +1,7 @@
 // Snakehead runtime, reflection step 1 (reflect.hpp): lookup through the member tables,
-// reading and writing fields by name, and the messages of the faults the wrappers raise.
-// Nothing here faults: every function returns a Status, and the force-inlined wrapper in the
-// generated function faults there (P6).
+// reading and writing fields by name, and the messages of the exceptions the wrappers raise
+// (SPEC.md 4.3, rows 14 to 23). Nothing here raises: every function returns a Status, and the
+// force-inlined wrapper in the generated function raises there (P6).
 #ifndef SNAKEHEAD_IN_MODULE   // as a unit of the module, these are in its global module fragment
 #include <cmath>
 #include <cstdint>
@@ -24,6 +24,14 @@ const Descriptor FieldInfo::descriptor = describe<FieldInfo>("FieldInfo", "snake
 const GcType DcField::gc_type = heap_type<DcField>();
 const Descriptor DcField::descriptor = describe<DcField>("Field", "dataclasses", 0);
 
+}  // namespace reflect
+
+const GcType FrozenInstanceError::gc_type = heap_type<FrozenInstanceError>();
+const Descriptor FrozenInstanceError::descriptor =
+    describe<FrozenInstanceError, BaseException, Exception, AttributeError>("FrozenInstanceError", "dataclasses", 0);
+
+namespace reflect {
+
 namespace {
 
 struct Found {
@@ -32,8 +40,9 @@ struct Found {
     const Member* m = nullptr;
 };
 
-// the value a failed store was given, for the fault's message
+// the value a failed store was given, for the exception's message
 const Descriptor* last_value_type = nullptr;
+double last_float = 0.0;   // the float an f32 field could not hold
 
 bool is_dunder(std::string_view n)
 {
@@ -200,8 +209,10 @@ Status read_value(const FieldType* t, const char* p, bool enum_value, Any* out)
         case 6: *out = Any::of_int(*reinterpret_cast<const std::uint32_t*>(p)); return Status::ok;
         case 7: {
             const std::uint64_t v = *reinterpret_cast<const std::uint64_t*>(p);
-            if (v > static_cast<std::uint64_t>(INT64_MAX))
+            if (v > static_cast<std::uint64_t>(INT64_MAX)) {
+                last_value_type = nullptr;
                 return Status::overflow;   // no int holds it (a u64 read as an int: OverflowError)
+            }
             *out = Any::of_int(static_cast<std::int64_t>(v));
             return Status::ok;
         }
@@ -287,10 +298,13 @@ Status write_value(const FieldType* t, char* p, const Any& v, bool convert)
                 return Status::ok;
             }
             const float f = static_cast<float>(x);
+            if (std::isfinite(x) && !std::isfinite(f)) {
+                last_value_type = &float_type;
+                last_float = x;
+                return Status::overflow;      // f32(x) of a double beyond float32 (OverflowError)
+            }
             if (!convert && static_cast<double>(f) != x && !std::isnan(x))
                 return Status::not_float32;   // CPython would keep the double; compiled would round
-            if (std::isfinite(x) && !std::isfinite(f))
-                return Status::overflow;      // f32(x) of a double beyond float32 (OverflowError)
             *reinterpret_cast<float*>(p) = f;
             return Status::ok;
         }
@@ -351,6 +365,31 @@ Status read_classvar(const Member& m, Any* out)
     return read_value(m.type, static_cast<const char*>(m.value), false, out);
 }
 
+// An InitVar read by name (row 19): CPython finds the class default, a plain class attribute,
+// or has no attribute. A default that is not a constant the table holds (an int, a float, a bool,
+// a str or None) is not read by name yet.
+Status read_initvar(const Member& m, Any* out)
+{
+    if ((m.flags & MemberFlags::has_default) == 0)
+        return Status::absent;
+    const Tag* g = static_cast<const Tag*>(m.value);
+    if (g == nullptr)
+        return Status::unreadable;
+    if (g->type == &int_type)
+        *out = Any::of_int(g->i);
+    else if (g->type == &float_type)
+        *out = Any::of_float(g->f);
+    else if (g->type == &bool_type)
+        *out = Any::of_bool(g->i != 0);
+    else if (g->type == &StrObject::descriptor)
+        *out = box(str(std::string_view(static_cast<const char*>(g->p), g->len)));
+    else if (g->type == &none_type)
+        *out = Any();
+    else
+        return Status::unreadable;
+    return Status::ok;
+}
+
 }  // namespace
 
 Status hasattr_status(const Object* o, const str& name, bool* out)
@@ -378,7 +417,9 @@ Status hasattr_status(const Object* o, const str& name, bool* out)
         break;
     }
     case MemberKind::Property: return Status::property;   // CPython runs the getter (step 2)
-    case MemberKind::InitVar: return Status::initvar;
+    case MemberKind::InitVar:
+        *out = (f.m->flags & MemberFlags::has_default) != 0;   // the class default, or none (row 19)
+        return Status::ok;
     case MemberKind::ClassVar:
     case MemberKind::Method: break;
     }
@@ -405,7 +446,7 @@ Status getattr_status(const Object* o, const str& name, Any* out)
     case MemberKind::ClassVar: return read_classvar(*f.m, out);
     case MemberKind::Property: return Status::property;
     case MemberKind::Method: return Status::method;
-    case MemberKind::InitVar: return Status::initvar;
+    case MemberKind::InitVar: return read_initvar(*f.m, out);
     }
     return Status::unreadable;
 }
@@ -413,18 +454,19 @@ Status getattr_status(const Object* o, const str& name, Any* out)
 Status setattr_status(Object* o, const str& name, const Any& v, bool convert)
 {
     const std::string_view n = name.view();
+    const Descriptor* d = descriptor_of(o);
+    // a frozen dataclass's own __setattr__ refuses every name, before anything else (row 20)
+    if (d->members != nullptr && (d->members->flags & TypeTable::frozen) != 0)
+        return Status::frozen;
     if (is_dunder(n))
         return Status::dunder;
-    const Descriptor* d = descriptor_of(o);
     Found f;
-    if (!find(d, n, &f)) {
-        const Status s = absent(d);
-        return s == Status::absent ? Status::cannot_add : s;
-    }
+    if (!find(d, n, &f))
+        return Status::cannot_add;   // CPython adds it, or refuses it as a slots=True class does (row 20)
     switch (f.m->kind) {
     case MemberKind::Field:
         if ((f.m->flags & MemberFlags::frozen) != 0)
-            return Status::frozen;
+            return Status::frozen;   // a field of a frozen dataclass above it (its __setattr__)
         if (convert && (f.m->flags & MemberFlags::annotated) == 0)
             return Status::unannotated;
         {
@@ -433,10 +475,13 @@ Status setattr_status(Object* o, const str& name, const Any& v, bool convert)
                 mark_set(o, *f.m);
             return s;
         }
-    case MemberKind::ClassVar: return convert ? Status::not_field : Status::classvar_write;
+    case MemberKind::ClassVar: return convert ? Status::not_field : Status::read_only;
     case MemberKind::Property: return Status::property;
-    case MemberKind::Method: return convert ? Status::not_field : Status::method_write;
-    case MemberKind::InitVar: return convert ? Status::not_field : Status::initvar;
+    case MemberKind::Method: return convert ? Status::not_field : Status::read_only;
+    case MemberKind::InitVar:
+        if (convert)
+            return Status::not_field;
+        return (f.m->flags & MemberFlags::has_default) != 0 ? Status::read_only : Status::cannot_add;
     }
     return Status::unwritable;
 }
@@ -513,8 +558,11 @@ Status get_status(const Object* o, const str& name, Want want, bool optional, An
                 return Status::not_wanted;
             if (want.width == 8) {
                 const float r = static_cast<float>(x);   // f32(x): rounded, as on CPython
-                if (std::isfinite(x) && !std::isfinite(r))
+                if (std::isfinite(x) && !std::isfinite(r)) {
+                    last_value_type = &float_type;
+                    last_float = x;
                     return Status::overflow;
+                }
                 x = static_cast<double>(r);
             }
             *out = Any::of_float(x);
@@ -524,8 +572,10 @@ Status get_status(const Object* o, const str& name, Want want, bool optional, An
             return Status::not_wanted;
         {
             std::int64_t x;
-            if (!wrapped_int(v.int_value(), want.width, &x))
-                return Status::overflow;   // a u64 above 2**63 - 1, which no int holds
+            if (!wrapped_int(v.int_value(), want.width, &x)) {
+                last_value_type = nullptr;
+                return Status::overflow;
+            }   // a u64 above 2**63 - 1, which no int holds
             *out = Any::of_int(x);
         }
         return Status::ok;
@@ -687,45 +737,83 @@ const Tag* tag_find(const FieldInfo* f, const Descriptor* t, std::uint16_t* inde
 
 namespace detail {
 
-FaultKind fault_kind(Status s)
-{
-    switch (s) {
-    case Status::absent:
-    case Status::cannot_add:
-    case Status::frozen: return FaultKind::AttributeError;
-    case Status::overflow: return FaultKind::OverflowError;
-    default: return FaultKind::TypeError;
-    }
-}
-
 namespace {
 
+// The staged message, for the fatal error and FrozenInstanceError (fault_stage copies it too)
+thread_local std::string message;
+
+// A value's type, as type(v).__name__ gives it
 std::string type_text(const Descriptor* d)
 {
-    if (d == nullptr)
-        return "None";
+    if (d == nullptr || d == &none_type)
+        return "NoneType";
     return type_short_name(d);
+}
+
+// A field's type as its annotation spells it (row 21's "takes T")
+std::string field_type_text(const FieldType* t)
+{
+    static constexpr const char* fixed[] = {"i8", "i16", "i32", "i64", "u8", "u16", "u32", "u64", "f32", "f64"};
+    std::string n;
+    switch (t->kind) {
+    case snakehead::Kind::None: return "None";
+    case snakehead::Kind::Bool: n = "bool"; break;
+    case snakehead::Kind::Int: n = "int"; break;
+    case snakehead::Kind::Float: n = "float"; break;
+    case snakehead::Kind::Str: n = "str"; break;
+    case snakehead::Kind::Fixed: n = t->width < 10 ? fixed[t->width] : "float"; break;
+    case snakehead::Kind::List: n = "list[Any]"; break;
+    case snakehead::Kind::Dict: n = "dict[str, Any]"; break;
+    case snakehead::Kind::Any: n = "Any"; break;
+    default: n = t->cls != nullptr ? type_short_name(t->cls) : "object"; break;
+    }
+    return t->optional ? n + " | None" : n;
+}
+
+// The field [name] of o's class, for the message's type (null where there is none)
+const FieldType* field_type_of(const Object* o, std::string_view name)
+{
+    Found f;
+    if (o == nullptr || !find(descriptor_of(o), name, &f) || f.m->kind != MemberKind::Field)
+        return nullptr;
+    return f.m->type;
 }
 
 }  // namespace
 
-void stage(Status s, const Object* o, const str& name)
+const std::string& staged() { return message; }
+
+BaseException* frozen_error() { return exception_of<FrozenInstanceError>(message.data(), message.size()); }
+
+Outcome stage(Status s, const Object* o, const str& name, bool raw, FaultKind* kind)
 {
-    std::string m;
+    Outcome outcome = Outcome::raise;
+    *kind = FaultKind::TypeError;
+    std::string& m = message;
     {
         const std::string cls = o != nullptr ? std::string(type_short_name(descriptor_of(o))) : std::string(name.view());
         const std::string n(name.view());
         const std::string q = "'" + n + "'";
         switch (s) {
-        case Status::absent: m = "'" + cls + "' object has no attribute " + q; break;
-        case Status::cannot_add:
-            m = "'" + cls + "' object has no attribute " + q + " (setattr() cannot add an attribute in compiled code:)";
-            break;
+        // CPython's texts (rows 14, 15, 19, 20): every class is answered as a slots=True one
+        case Status::absent:
         case Status::absent_open:
-            m = "reflection cannot answer for " + q + ": '" + cls +
-                "' is not a closed class (CPython may give its objects attributes its table does not list: 3.4)";
+        case Status::dunder:
+            *kind = FaultKind::AttributeError;
+            m = "'" + cls + "' object has no attribute " + q;
             break;
-        case Status::dunder: m = "the dunder name " + q + " is not read or written by name in compiled code (R12)"; break;
+        case Status::cannot_add:
+            *kind = FaultKind::AttributeError;
+            m = "'" + cls + "' object has no attribute " + q + " and no __dict__ for setting new attributes";
+            break;
+        case Status::read_only:
+            *kind = FaultKind::AttributeError;
+            m = "'" + cls + "' object attribute " + q + " is read-only";
+            break;
+        case Status::frozen:
+            outcome = Outcome::frozen;
+            m = "cannot assign to field " + q;
+            break;
         case Status::maybe_unset:
             m = (o != nullptr && n.empty() ? "vars() of a '" + cls + "', some of whose fields"
                                            : "field " + q + " of '" + cls + "'") +
@@ -735,46 +823,66 @@ void stage(Status s, const Object* o, const str& name)
                                          "the compiled object does not record")
                            : std::string());
             break;
-        case Status::property: m = q + " is a property: reading it by name is reflection's step 2"; break;
-        case Status::method: m = q + " is a method: getattr() of a method (the bound method) is reflection's step 3"; break;
-        case Status::initvar: m = q + " is an InitVar of '" + cls + "': CPython would give the class default (4.3)"; break;
-        case Status::classvar_write: m = q + " is a ClassVar of '" + cls + "': setattr() would shadow it per instance"; break;
-        case Status::method_write: m = q + " is a method of '" + cls + "': setattr() would shadow it"; break;
-        case Status::frozen: m = "cannot assign to field " + q; break;
-        case Status::unreadable:
-            m = (n.empty() ? "vars() of a '" + cls + "' reaches a field" : "field " + q + " of '" + cls + "'") +
-                " whose type reflection reads by name from step 2 on (4.3)";
+        // the steps of 3.6 not built yet (rows 17 and 18): the fatal error for the raw calls
+        case Status::property:
+            outcome = Outcome::fatal;
+            m = q + " is a property of '" + cls + "': a property by name is not supported yet (reflection's step 2)";
             break;
-        case Status::unwritable: m = "field " + q + " of '" + cls + "' is of a type reflection writes by name from step 2 on (4.3)"; break;
-        case Status::wrong_type:
-            m = "field " + q + " of '" + cls + "' does not take a value of type " + type_text(last_value_type) +
-                " (setattr() stores without converting; reflect.set() converts where both sides do: R4)";
+        case Status::method:
+            outcome = Outcome::fatal;
+            m = q + " is a method of '" + cls + "': getattr() of a method, the bound method, is not supported yet (reflection's step 3)";
+            break;
+        case Status::unreadable:
+            if (raw)
+                outcome = Outcome::fatal;
+            if (raw)
+                m = (n.empty() ? "vars() of a '" + cls + "' reaches a field" : "field " + q + " of '" + cls + "' is") +
+                    " of a type reflection does not read by name yet (reflection's step 2)";
+            else
+                m = "field " + q + " of '" + cls + "' is of a type reflection reads by name from step 2 on (4.3)";
+            break;
+        case Status::unwritable:
+            if (raw)
+                outcome = Outcome::fatal;
+            m = "field " + q + " of '" + cls + "' is of a type reflection " +
+                (raw ? std::string("does not write by name yet (reflection's step 2)") : std::string("writes by name from step 2 on (4.3)"));
+            break;
+        // row 21: the same on both sides (snakehead.reflect's set raises it under CPython)
+        case Status::wrong_type: {
+            const FieldType* t = field_type_of(o, name.view());
+            m = "field " + q + " of '" + cls + "' takes " + (t != nullptr ? field_type_text(t) : std::string("another type")) +
+                ", not " + type_text(last_value_type);
+            break;
+        }
+        case Status::not_float32:
+            m = "field " + q + " of '" + cls + "' takes f32, not float: storing would round it (reflect.set() rounds, on both sides)";
+            break;
+        case Status::overflow:
+            *kind = FaultKind::OverflowError;
+            if (last_value_type == &float_type)
+                m = snakehead::to_text(last_float) + " does not fit in f32";
+            else
+                m = "field " + q + " of '" + cls + "' holds a u64 above 2**63 - 1, which an int does not hold here";
             break;
         case Status::not_wanted:
             m = "field " + q + " of '" + cls + "' holds a " + type_text(last_value_type) +
                 ", not the type reflect.get() asked for (only an int converts, to a float: 4.2)";
-            break;
-        case Status::overflow: m = "the value does not fit in field " + q + " of '" + cls + "'"; break;
-        case Status::not_float32:
-            m = "field " + q + " of '" + cls + "' is an f32, which would round this float (CPython keeps it): use reflect.set(), which rounds on both sides";
             break;
         case Status::unannotated:
             m = q + " of '" + cls + "' has no class-body annotation: reflect.get() and reflect.set() read annotated fields (M5)";
             break;
         case Status::not_field: m = q + " of '" + cls + "' is not a field"; break;
         case Status::is_none: m = "field " + q + " of '" + cls + "' is None: read it with reflect.get_optional()"; break;
+        // row 22: CPython's text
         case Status::no_vars:
-            m = "vars() of a '" + cls + "' is not supported: its __dict__ is not one the member table can give (R6)";
-            break;
-        case Status::slots:
-            m = "vars() of a '" + cls + "', a dataclass with slots=True or deriving from one: its fields are not all in a __dict__";
-            break;
+        case Status::slots: m = "vars() argument must have __dict__ attribute"; break;
         case Status::not_dataclass: m = "must be called with a dataclass type or instance"; break;
         case Status::no_table: m = "'" + cls + "' has no member table: reflection reads script classes (3.3)"; break;
         case Status::ok: m = "reflection"; break;
         }
     }
     fault_stage(m.data(), m.size());
+    return outcome;
 }
 
 }  // namespace detail

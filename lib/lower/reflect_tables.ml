@@ -186,10 +186,10 @@ let field_type_text t =
 
 (* MemberFlags (runtime/include/snakehead/reflect.hpp) *)
 let mf_annotated = 1 and mf_init = 2 and mf_repr = 4 and mf_compare = 8 and mf_hash = 16 and mf_kw_only = 32
-and mf_frozen = 64 and mf_maybe_unset = 128 and mf_hash_none = 1024
+and mf_frozen = 64 and mf_maybe_unset = 128 and mf_hash_none = 1024 and mf_has_default = 2048
 
 (* TypeTable's flags *)
-let tt_vars_ordered = 1 and tt_slots = 2 and tt_dataclass = 4
+let tt_vars_ordered = 1 and tt_slots = 2 and tt_dataclass = 4 and tt_frozen = 8
 
 (* A constant's C++ initialiser, as a value struct's field holds it. *)
 let rec tag_cpp (v : tagv) =
@@ -222,7 +222,23 @@ let depth (c : cls) = List.length (strict_ancestors c)
 type member = { mname_ : string; mkind : string; mflags : int; mtype : ty option; moffset : string; mtags : tagv list;
                 mmeta : (string * tagv) list; mvalue : string; mset : string option   (* a maybe_unset field: its set bit *);
                 morder : int option   (* a field of a class an order root derives from: its index in the record *);
-                mdef : int   (* a field some class gives a class default: how many words after its set bit its default bit is *) }
+                mdef : int   (* a field some class gives a class default: how many words after its set bit its default bit is *);
+                mdefault : tagv option   (* an InitVar's class default, where it is a constant reflection reads *) }
+
+(* An InitVar's default as a constant getattr() gives (SPEC.md 4.3 row 19): a literal int,
+   float, bool or str, or None; another default is answered by hasattr() only. *)
+let rec initvar_default (x : expr) =
+  match x.e with
+  | Int n -> Some (TagInt n)
+  | Neg { e = Int n; _ } -> Some (TagInt (Int64.neg n))
+  | Float (f, t) -> Some (TagFloat (f, t))
+  | Neg { e = Float (f, t); _ } -> Some (TagFloat (-.f, if t = "" then "" else "-" ^ t))
+  | Bool b -> Some (TagBool b)
+  | Str s -> Some (TagStr s)
+  | None_ -> Some TagNone
+  | Const k -> initvar_default k.kvalue
+  | Widen y | ToUnion (_, y) | WidenUnion y | ToFloat y -> initvar_default y
+  | _ -> None
 
 (* [c]'s own members, in declaration order: its fields (a dataclass's redefined ones too, and
    its InitVars), its ClassVars, its methods. *)
@@ -253,7 +269,7 @@ let members (c : cls) =
       | None -> None in
     { mname_ = mangle c f.fname; mkind = "Field"; mflags = flags; mtype = Some f.fty; moffset = offset owner f; mtags = o.ftags; mmeta = o.fmeta;
       mvalue = "nullptr"; mset; morder = order_index c f.fname;
-      mdef = (match bit_field c f.fname with Some (g, _) when is_defaultable g f.fname -> default_words g | _ -> 0) } in
+      mdef = (match bit_field c f.fname with Some (g, _) when is_defaultable g f.fname -> default_words g | _ -> 0); mdefault = None } in
   let own_fields =
     if c.dataclass then
       (* in the dataclass's order: new fields and redefinitions, then InitVars of its own *)
@@ -261,17 +277,18 @@ let members (c : cls) =
           let inherited = List.exists (fun (g : field) -> g.fname = f.fname && g == f) base_dfields in
           if inherited then None
           else if f.fopts.finitvar then
-            Some { mname_ = mangle c f.fname; mkind = "InitVar"; mflags = 0; mtype = Some f.fty; moffset = "0"; mtags = []; mmeta = [];
-                   mvalue = "nullptr"; mset = None; morder = None; mdef = 0 }
+            Some { mname_ = mangle c f.fname; mkind = "InitVar"; mflags = (if f.fdefault <> None then mf_has_default else 0);
+                   mtype = Some f.fty; moffset = "0"; mtags = []; mmeta = [];
+                   mvalue = "nullptr"; mset = None; morder = None; mdef = 0; mdefault = Option.bind f.fdefault initvar_default }
           else Some (field_member f)) c.dfields
       @ List.filter_map (fun (f : field) -> if List.exists (fun (g : field) -> g.fname = f.fname) c.dfields then None else Some (field_member f)) c.fields
     else List.map field_member c.fields in
   let classvars = List.map (fun (k : const) ->
       { mname_ = mangle c k.kname; mkind = "ClassVar"; mflags = 0; mtype = Some k.kty; moffset = "0"; mtags = []; mmeta = [];
-        mvalue = "&" ^ cn ^ "::" ^ Semantic.Names.cpp k.kname; mset = None; morder = None; mdef = 0 }) c.classvars in
+        mvalue = "&" ^ cn ^ "::" ^ Semantic.Names.cpp k.kname; mset = None; morder = None; mdef = 0; mdefault = None }) c.classvars in
   let methods = List.filter_map (fun m ->
       if is_dunder m.mname || List.exists (fun (k : const) -> k.kname = m.mname) c.classvars then None
-      else Some { mname_ = mangle c m.mname; mkind = "Method"; mflags = 0; mtype = None; moffset = "0"; mtags = []; mmeta = []; mvalue = "nullptr"; mset = None; morder = None; mdef = 0 })
+      else Some { mname_ = mangle c m.mname; mkind = "Method"; mflags = 0; mtype = None; moffset = "0"; mtags = []; mmeta = []; mvalue = "nullptr"; mset = None; morder = None; mdef = 0; mdefault = None })
       c.methods in
   List.filter (fun m -> not (is_dunder m.mname_)) (own_fields @ classvars) @ methods
 
@@ -305,6 +322,14 @@ let class_decls (c : cls) : C.decl list =
         let first_meta = List.length !metas in
         List.iter (fun (k, v) -> metas := !metas @ [ Printf.sprintf "{%d, %s}" (intern k) (tag_text ~value_name:"" v) ]) m.mmeta;
         (m, first_tag, first_meta)) ms in
+    (* the InitVars' constant defaults, after every member's tags (no member counts them) *)
+    let defaults = List.filter_map (fun m ->
+        match m.mdefault with
+        | Some v ->
+          let k = List.length !tags in
+          tags := !tags @ [ tag_text ~value_name:"" v ];
+          Some (m, k)
+        | None -> None) ms in
     let types_name = p ^ "_types_" in
     let typed = List.filter (fun m -> m.mtype <> None) ms in
     let type_index m = let rec go i = function [] -> -1 | x :: r -> if x == m then i else go (i + 1) r in go 0 typed in
@@ -314,7 +339,8 @@ let class_decls (c : cls) : C.decl list =
     let member_text (m, ft, fm) =
       Printf.sprintf "{%d, snakehead::MemberKind::%s, %d, %s, %s, %d, %d, %d, %d, %s%s}" (intern m.mname_) m.mkind m.mflags
         (match m.mtype with Some _ -> Printf.sprintf "&%s[%d]" types (type_index m) | None -> "nullptr")
-        m.moffset ft (List.length m.mtags) fm (List.length m.mmeta) m.mvalue
+        m.moffset ft (List.length m.mtags) fm (List.length m.mmeta)
+        (match List.assq_opt m defaults with Some k -> Printf.sprintf "&%s[%d]" tags_n k | None -> m.mvalue)
         (match (m.mset, m.morder, m.mdef) with
          | None, None, 0 -> ""
          | Some b, None, 0 -> ", " ^ b
@@ -340,7 +366,8 @@ let class_decls (c : cls) : C.decl list =
     let vars_n, vars_decl = arr "snakehead::MemberRef" (p ^ "_vars_") (if ordered then refs order else []) in
     let is_dc = List.exists (fun (k : cls) -> k.dataclass) (c :: strict_ancestors c) in
     let rec slots (k : cls) = k.dslots || (match k.base with Some b -> slots b | None -> false) in
-    let tflags = (if ordered then tt_vars_ordered else 0) lor (if slots c then tt_slots else 0) lor (if is_dc then tt_dataclass else 0) in
+    let tflags = (if ordered then tt_vars_ordered else 0) lor (if slots c then tt_slots else 0) lor (if is_dc then tt_dataclass else 0)
+                 lor (if c.dataclass && c.frozen then tt_frozen else 0) in
     (* an object that records the order its fields were first set in: where its record is *)
     let order_offset = match order_holder c with
       | Some l -> let ln = cls_cpp l in Printf.sprintf ", static_cast<std::int32_t>(offsetof(%s, fields_order_) - snakehead::object_offset_of<%s>)" ln ln

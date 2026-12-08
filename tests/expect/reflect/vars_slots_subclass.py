@@ -1,7 +1,8 @@
-# expect: TypeError: vars() of a 'Packed', a dataclass with slots=True or deriving from one
-# expect-line: 20
-"""section 6: vars() of a slots=True instance, its class known only at run time: CPython's
-answer leaves the slots out (or raises TypeError), so compiled code faults."""
+# expect: TypeError: vars() argument must have __dict__ attribute
+# expect-line: 21
+"""SPEC.md 4.3 row 22: vars() of a slots=True instance, its class known only at run time:
+CPython's answer leaves the slots out (or raises TypeError), so compiled code raises CPython's
+TypeError."""
 from dataclasses import dataclass
 
 

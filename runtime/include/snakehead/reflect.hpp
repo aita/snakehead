@@ -7,14 +7,19 @@
 // bases. Names are offsets into the defining module's string pool (N6).
 //
 // The operations come in two layers:
-//   - status functions (reflect.cpp), which read and write through the table and never fault:
+//   - status functions (reflect.cpp), which read and write through the table and never raise:
 //     they return a Status;
-//   - the force-inlined wrappers below, which generated code calls: they fault on a bad status
+//   - the force-inlined wrappers below, which generated code calls: they raise on a bad status
 //     there, so that the report names the Python line of the reflective call (P6, M10).
 //
-// What each name gives is 4.3's table: a value answer (hasattr's False, getattr's default)
-// only where CPython would give it (P2): an absent name of a `closed` class; everything the
-// table cannot prove faults.
+// What each name gives is SPEC.md 4.3's table, rows 14 to 23: a value answer (hasattr's False,
+// getattr's default) only where CPython would give it (P2): an absent name of a `closed` class.
+// Everything else the table cannot answer raises an ordinary exception (AttributeError,
+// TypeError, OverflowError, dataclasses.FrozenInstanceError), with CPython's text where CPython
+// has one; only the steps of 3.6 not built yet (a property or a method by name, a field kind not
+// read or written by name yet: rows 17 and 18) are the fatal error "a value the subset cannot
+// represent", and that only for the raw getattr/hasattr/setattr/vars (snakehead.reflect's
+// get/set raise TypeError there, as they do under CPython: P3).
 #pragma once
 
 #ifndef SNAKEHEAD_IN_MODULE   // as the module snakehead, these are in its global module fragment
@@ -49,6 +54,7 @@ struct MemberFlags {
     static constexpr std::uint16_t exported = 1 << 8;     // step 6
     static constexpr std::uint16_t stripped = 1 << 9;     // step 5
     static constexpr std::uint16_t hash_none = 1 << 10;   // field(hash=None), the default
+    static constexpr std::uint16_t has_default = 1 << 11; // an InitVar with a class default
 };
 
 // A field's type, as far as step 1 reads it. `width` is a Fixed type's (i8 ... u64 are 0 ... 7,
@@ -90,7 +96,7 @@ struct Member {
     std::uint32_t offset;    // Field: from the object's snakehead::Object part
     std::uint16_t first_tag, ntags;
     std::uint16_t first_meta, nmeta;
-    const void* value;   // ClassVar: its constant
+    const void* value;   // ClassVar: its constant; InitVar: its class default as a Tag, if a constant
     // A field that may be read before it is set (its class's fields_set_): the offset of
     // fields_set_ from the object's snakehead::Object part and the field's bit there, which a write
     // sets; -1 for every other member.
@@ -117,6 +123,7 @@ struct TypeTable {
     static constexpr std::uint16_t vars_ordered = 1;   // vars() has CPython's order
     static constexpr std::uint16_t slots = 2;          // @dataclass(slots=True): no __dict__
     static constexpr std::uint16_t dataclass = 4;      // it or a class above it is a dataclass
+    static constexpr std::uint16_t frozen = 8;         // a frozen dataclass itself: its __setattr__ refuses every name
     const char* pool;
     const Member* members;   // declaration order
     const std::uint16_t* by_name;   // indexes of members, sorted by name
@@ -134,6 +141,12 @@ struct TypeTable {
     std::int32_t order_offset = -1;
 };
 
+// dataclasses.FrozenInstanceError: what setattr() of a frozen dataclass raises (an AttributeError).
+struct FrozenInstanceError : AttributeError {
+    static const GcType gc_type;
+    static const Descriptor descriptor;
+};
+
 namespace reflect {
 
 // reflect.Kind: one member per snakehead::Kind, in its order (generated code names it as an Enum).
@@ -143,23 +156,21 @@ inline constexpr Descriptor Kind_type_{"Kind", nullptr, nullptr, "snakehead.refl
 // What a reflective operation found.
 enum class Status : std::uint8_t {
     ok,
-    absent,          // AttributeError: a closed class has no such attribute
-    cannot_add,      // setattr() of a name a closed class does not have: CPython adds it
-    absent_open,     // the class is not closed: CPython may have the attribute
-    dunder,          // R12
-    maybe_unset,     // 4.4
-    property,        // step 2
-    method,          // step 3 (getattr of a method gives the bound method)
-    initvar,         // CPython gives the class default
-    classvar_write,  // CPython would shadow it per instance
-    method_write,    // CPython would shadow the method
-    frozen,          // FrozenInstanceError
-    unreadable,      // a field kind step 1 does not read by name
-    unwritable,      // a field kind step 1 does not write by name
-    wrong_type,      // TypeError: a value of another type
+    absent,          // AttributeError: a closed class has no such attribute (CPython's answer)
+    cannot_add,      // AttributeError: setattr() of a name that is no field (row 20, as a slots=True class)
+    absent_open,     // AttributeError: the class is not closed, CPython may have it (row 14)
+    dunder,          // AttributeError: a dunder name by name (row 15)
+    maybe_unset,     // TypeError: a field without set bits that may not be set yet (4.4)
+    property,        // fatal until step 2 (row 17)
+    method,          // fatal until step 3: getattr of a method gives the bound method (row 17)
+    read_only,       // AttributeError: setattr() of a ClassVar, a method or an InitVar default (row 20)
+    frozen,          // dataclasses.FrozenInstanceError (row 20)
+    unreadable,      // a field kind not read by name yet: fatal for getattr/vars, TypeError for reflect.get (row 18)
+    unwritable,      // a field kind not written by name yet: fatal for setattr, TypeError for reflect.set (row 18)
+    wrong_type,      // TypeError: a value of another type (row 21)
     not_wanted,      // TypeError: reflect.get() of a field that holds another type than asked
-    overflow,        // OverflowError: out of a fixed-width type's range
-    not_float32,     // TypeError: a float a f32 field would round
+    overflow,        // OverflowError: a u64 no int holds, a float beyond f32's range (row 21)
+    not_float32,     // TypeError: a float a f32 field would round (row 21)
     unannotated,     // reflect.get/set of a field without a class-body annotation
     not_field,       // reflect.get/set of a member that is not a field
     is_none,         // reflect.get of a field holding None (get_optional reads it)
@@ -227,15 +238,29 @@ Status fields_status(const Descriptor* d, list<FieldInfo*>* out);
 const Tag* tag_find(const FieldInfo* f, const Descriptor* t, std::uint16_t* index);
 
 namespace detail {
-// The fault of a bad status: its message staged, then the fault's kind. Not inlined; the
-// wrappers below call it, then fault_staged, from the generated function.
-void stage(Status s, const Object* o, const str& name);
-FaultKind fault_kind(Status s);
+// What a bad status becomes.
+enum class Outcome : std::uint8_t { raise, frozen, fatal };
 
-[[noreturn]] SNAKEHEAD_INLINE void fail(Status s, const Object* o, const str& name)
+// The exception of a bad status: its message staged (fault_stage), and what to raise. Not
+// inlined; the wrappers below call it, then raise from the generated function, so that the
+// report names the Python line of the call (P6). `raw`: the call is getattr, hasattr, setattr
+// or vars(), whose steps not built yet are the fatal error (rows 17 and 18); snakehead.reflect's
+// functions raise TypeError there, as under CPython.
+Outcome stage(Status s, const Object* o, const str& name, bool raw, FaultKind* kind);
+// The staged message (for the fatal error and FrozenInstanceError)
+const std::string& staged();
+// A new dataclasses.FrozenInstanceError with the staged message
+BaseException* frozen_error();
+
+[[noreturn]] SNAKEHEAD_INLINE void fail(Status s, const Object* o, const str& name, bool raw = true)
 {
-    stage(s, o, name);
-    fault_staged(fault_kind(s));
+    FaultKind kind = FaultKind::TypeError;
+    switch (stage(s, o, name, raw, &kind)) {
+    case Outcome::fatal: fatal(Fatal::value, staged().c_str());
+    case Outcome::frozen: fault_again(FaultKind::AttributeError, staged().data(), staged().size(), frozen_error());
+    case Outcome::raise: break;
+    }
+    fault_staged(kind);
 }
 
 // A Fixed type's width code (as FieldType::width) of a C++ type, -1 for another.
@@ -316,7 +341,8 @@ SNAKEHEAD_INLINE Any getattr(const Object* o, const str& name)
     return out;
 }
 
-// getattr(o, name, default): the default only where a closed class has no such attribute
+// getattr(o, name, default): the default only where a closed class has no such attribute (or
+// an InitVar without a class default: CPython's AttributeError too)
 SNAKEHEAD_INLINE Any getattr_or(const Object* o, const str& name, const Any& otherwise)
 {
     Any out;
@@ -341,7 +367,7 @@ SNAKEHEAD_INLINE void set(Object* o, const str& name, const Any& v)
 {
     const Status s = setattr_status(o, name, v, true);
     if (s != Status::ok) [[unlikely]]
-        detail::fail(s, o, name);
+        detail::fail(s, o, name, false);
 }
 
 // reflect.get(o, name, T)
@@ -351,7 +377,7 @@ SNAKEHEAD_INLINE R get(const Object* o, const str& name, const Descriptor* t)
     Any v;
     const Status s = get_status(o, name, detail::want<T>(t), false, &v);
     if (s != Status::ok) [[unlikely]]
-        detail::fail(s, o, name);
+        detail::fail(s, o, name, false);
     return detail::unbox_as<T>(v);
 }
 
@@ -362,7 +388,7 @@ SNAKEHEAD_INLINE R get_optional(const Object* o, const str& name, const Descript
     Any v;
     const Status s = get_status(o, name, detail::want<T>(t), true, &v);
     if (s != Status::ok) [[unlikely]]
-        detail::fail(s, o, name);
+        detail::fail(s, o, name, false);
     if constexpr (std::is_pointer_v<R>)
         return v.is_none() ? nullptr : detail::unbox_as<T>(v);
     else
@@ -385,7 +411,7 @@ SNAKEHEAD_INLINE list<FieldInfo*> fields_of(const Descriptor* d)
     list<FieldInfo*> out;
     const Status s = fields_status(d, &out);
     if (s != Status::ok) [[unlikely]]
-        detail::fail(s, nullptr, str(d->name));
+        detail::fail(s, nullptr, str(d->name), false);
     return out;
 }
 SNAKEHEAD_INLINE list<FieldInfo*> fields(const Object* o) { return fields_of(descriptor_of(o)); }
@@ -396,7 +422,7 @@ SNAKEHEAD_INLINE tuple_of<DcField*> dc_fields_of(const Descriptor* d)
     tuple_of<DcField*> out;
     const Status s = dc_fields_status(d, &out);
     if (s != Status::ok) [[unlikely]]
-        detail::fail(s, nullptr, str(d->name));
+        detail::fail(s, nullptr, str(d->name), false);
     return out;
 }
 SNAKEHEAD_INLINE tuple_of<DcField*> dc_fields(const Object* o) { return dc_fields_of(descriptor_of(o)); }

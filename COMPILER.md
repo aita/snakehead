@@ -3576,16 +3576,31 @@ index) pairs into the classes of the object's display.
 **What a computed name gives** (`getattr(o, name)`, `getattr(o, name, default)`, `hasattr`,
 `setattr`): `o` must be an object of a class (not None, not a value struct, not a str or a number,
 not an `Any` that is not narrowed: rejected), looked up through its dynamic descriptor. The
-answers are 4.3's table: a set field gives its value boxed as `Any`; a ClassVar its value; a
-method `True` for `hasattr` and a fault for `getattr` (step 3); an absent name of a closed class
-`False`, the default, or CPython's AttributeError (`'P' object has no attribute 'z'`); every
-answer the table cannot prove faults (a class that is not closed, an
-InitVar, a dunder name, a field kind step 1 does not read: a typed container, a union, a value
-struct, an Enum in an `Any`). A `maybe_unset` field answers from the object's own bit in `fields_set_` (item 6): not set, `hasattr` is False and `getattr` CPython's AttributeError (or the default). `setattr` is a strict store (R4): the box's type must be the
-field's (a bool is not an int, an int not a float, a float an `f32` field would round faults),
-through the field's own store (the write barrier, a fixed-width range check); a frozen
-dataclass's field, a ClassVar, a method and an absent name fault. `except AttributeError` is
-rejected, as every fault is.
+answers are SPEC.md 4.3's table, rows 14 to 23 (V2): a set field gives its value boxed as
+`Any`; a ClassVar its value; an InitVar its class default where that is a literal int, float,
+bool or str, or None (the table's member points to it as a `Tag`; `MemberFlags::has_default`
+says there is one at all), else CPython's AttributeError (row 19); a method `True` for
+`hasattr`; an absent name of a closed class `False`, the default, or CPython's AttributeError
+(`'P' object has no attribute 'z'`). Every other answer the table cannot prove raises an
+ordinary, catchable exception: `AttributeError: 'C' object has no attribute 'n'` for a name a
+class that is not closed may have (row 14) and for a dunder name (row 15), where CPython would
+answer. The steps of 3.6 not built yet are the fatal error "a value the subset cannot represent"
+(`Fatal::value`, rows 17 and 18): `getattr` of a method (the bound method, step 3), a property by
+name, and a field kind step 1 does not read or write (a typed container, a union, a value
+struct, an Enum in an `Any`, an InitVar whose default is not a literal). A `maybe_unset` field
+answers from the object's own bit in `fields_set_` (item 6): not set, `hasattr` is False
+and `getattr` CPython's AttributeError (or the default). `setattr` is a strict store (R4)
+through the field's own store (the write barrier); every class is answered as CPython answers
+for a `slots=True` dataclass (row 20): a name that is no field is `AttributeError: 'C' object
+has no attribute 'n' and no __dict__ for setting new attributes`, a ClassVar, a method or an
+InitVar with a class default `AttributeError: 'C' object attribute 'n' is read-only`. A frozen
+dataclass (the object's own class: `TypeTable::frozen`) refuses every name, and a field of one
+above it is refused, with CPython's `dataclasses.FrozenInstanceError: cannot assign to field
+'n'` (an AttributeError; `from dataclasses import FrozenInstanceError` names it), before the
+value is looked at. A value of another type than the field's is `TypeError: field 'n' of 'C'
+takes T, not U` (a bool is not an int, an int not a float), a float an `f32` field would round
+`TypeError: field 'n' of 'C' takes f32, not float: storing would round it`, and a finite float
+beyond float32's range `OverflowError: 1e+300 does not fit in f32` (row 21).
 
 **`snakehead.reflect`** (`python/snakehead/reflect.py` under CPython, `Reflect_types` and the runtime
 compiled): `fields(x)` of a class or an object lists `reflect.FieldInfo`s (`name`, `kind`, a
@@ -3595,8 +3610,11 @@ Enum, a fixed-width type: a `type[T]` form; an int field read as a float convert
 name, v)` converts (an int into a float field, a float into `f32` by rounding, a range check
 for fixed-width ints); `tag(f, T)` and `tags(f, T)` give the field's
 `Annotated[...]` extras of type `T` exactly. Under CPython each checks what compiled code checks
-and raises the exception it faults with (P3): `tests/expect` files marked `# expect-cpython:`
-check that CPython stops with it at the same line.
+and raises the exception compiled code raises (P3), with the same text for row 21 (`takes T, not
+U`) and for a frozen dataclass: `tests/expect` files marked `# expect-cpython:` check that CPython
+stops with it at the same line, and `tests/cases/reflect_errors.py` catches them on both sides.
+Where compiled code stops with the fatal error for a raw `getattr` (a field kind not read by
+name yet), `reflect.get` and `reflect.set` raise TypeError, as they do under CPython.
 
 **`dataclasses.fields()`** of a dataclass or an object of one gives a tuple of `Field`s with
 `name`, `init`, `repr`, `compare`, `hash` (None unless given), `kw_only` and `metadata`. A class
@@ -3611,18 +3629,21 @@ fields' types exactly (CPython keeps `Range(0, 1)`'s ints, compiled code would h
 name, no call of script code): CPython iterates the live `__dict__`, compiled code a new
 `dict[str, Any]` made when the loop starts (R6). Of an object that is not complete (a late
 field, or a construction that may skip a base's `__init__`) it lists the fields set, in the
-order they were first set (above). It faults for a class that is not closed, a slots dataclass
-known only at run time, or a field step 1 does not read; `vars()` of a `slots=True` dataclass is
-rejected.
+order they were first set (above). For a class that is not closed, or a slots dataclass known
+only at run time, it raises CPython's `TypeError: vars() argument must have __dict__ attribute`
+(row 22); a field step 1 does not read is the fatal error (row 18); `vars()` of a `slots=True`
+dataclass is rejected.
 
-**Accessors and faults** (4.6, P6). The runtime's status functions (`runtime/src/reflect.cpp`)
-look names up and read and write fields without faulting; the force-inlined wrappers
-(`snakehead::reflect::getattr` ...) fault on a bad status in the generated function, so the report
-names the Python line of the reflective call (`# expect-line:` in `tests/expect/reflect`).
+**Accessors and errors** (4.6, P6). The runtime's status functions (`runtime/src/reflect.cpp`)
+look names up and read and write fields without raising; the force-inlined wrappers
+(`snakehead::reflect::getattr` ...) raise on a bad status in the generated function (or stop with
+the fatal error), so the report names the Python line of the reflective call (`# expect-line:`
+in `tests/expect/reflect`).
 
 **Effects and escape** (4.5). Every reflective call is a `Reflect` builtin: it counts as
-allocating, so `@noalloc` code that reaches one fails the build naming it; it may fault and
-raises nothing; every object it takes escapes, the receiver too (B2: steps 2 and 3 run code on
+allocating, so `@noalloc` code that reaches one fails the build naming it; it may raise
+AttributeError and TypeError, and `getattr`, `setattr` and snakehead.reflect's `get` and `set`
+OverflowError too; every object it takes escapes, the receiver too (B2: steps 2 and 3 run code on
 it), and so does a value `setattr` stores (`tests/escapes/reflect.py`, run under
 AddressSanitizer). A reflective write ends the narrowing of fields as a call does: a narrowed
 field is read again where it is used (`tests/expect/reflect/narrowing_ended.py`), and a

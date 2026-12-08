@@ -7024,7 +7024,7 @@ let import_names menv modname (names : A.alias list) =
   List.iter (fun (a : A.alias) ->
       let ok = match (modname, a.aname) with
         | "collections.abc", "Callable" | "typing", "Callable"
-        | "dataclasses", ("dataclass" | "field" | "InitVar" | "KW_ONLY" | "replace" | "astuple" | "asdict" | "fields")
+        | "dataclasses", ("dataclass" | "field" | "InitVar" | "KW_ONLY" | "replace" | "astuple" | "asdict" | "fields" | "FrozenInstanceError")
         | "typing", ("Final" | "ClassVar" | "Any" | "Annotated" | "Optional" | "Union" | "TypeAlias") | ("collections.abc" | "typing"), ("Iterator" | "Generator" | "Coroutine")
         | "types", "TracebackType" -> true
         | _, ("noalloc" | "noraise" | "reflect" | "jobs" | "narrow") when lang -> true
@@ -7052,7 +7052,9 @@ let import_names menv modname (names : A.alias list) =
         else if builtin then error a.alias_loc "from %s import %s is not supported (a host API needs its stub in snakehead.build)" modname a.aname
         else error a.alias_loc "from %s import %s: no module %s beside the program, and no host API stub for it in snakehead.build" modname a.aname modname
       end;
-      Hashtbl.replace menv.globals a.aname (GTyping a.aname)) names
+      if modname = "dataclasses" && a.aname = "FrozenInstanceError" then
+        Hashtbl.replace menv.globals a.aname (GClass Exceptions.frozen_instance_error)
+      else Hashtbl.replace menv.globals a.aname (GTyping a.aname)) names
 
 (* The module's top level, in order: its imports (into [menv]), __all__, the main guard (of the
    program's first module, [root]) and its definitions by name. Gives the host APIs it

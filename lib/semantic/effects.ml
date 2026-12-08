@@ -323,6 +323,9 @@ let rec builtin_raises (b : builtin) =
     | Hash _ | FrozenSetOf -> [ value_error ]   (* a nan *)
     | AnyGet _ -> [ type_error; attribute_error ]
     | Narrow _ -> [ type_error ]
+    (* SPEC.md 4.3 rows 14 to 23 *)
+    | Reflect (("setattr" | "set"), _) -> [ attribute_error; type_error; overflow ]   (* FrozenInstanceError is an AttributeError *)
+    | Reflect (("getattr" | "getattr_or" | "get" | "get_optional"), _) -> [ attribute_error; type_error; overflow ]
     | Reflect _ -> [ attribute_error; type_error ]
     | _ -> runtime_raises b.info.bcall
 
