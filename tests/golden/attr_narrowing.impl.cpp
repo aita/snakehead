@@ -248,8 +248,7 @@ snakehead::Int Top::speed()
     } else if (mode == "swim") {
         return 2;
     } else {
-        snakehead::fault(snakehead::FaultKind::AssertionError,
-                         snakehead::assertion_text(snakehead::str("Expected code to be unreachable"), 83));
+        snakehead::assertion_fault(snakehead::str("Expected code to be unreachable"));
         SNK_CHECK(83);
     }
 }

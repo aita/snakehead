@@ -82,7 +82,10 @@ RunEnd run_job_here(JobState* s, bool own_thread)
                 s->faulted = true;
                 s->fault_kind = ctx().fault.kind;
                 s->fault_uncatchable = detail::fault_uncatchable();
-                s->fault_message = ctx().fault.message != nullptr ? ctx().fault.message : "";
+                if (ctx().fault.message != nullptr)
+                    s->fault_message.assign(ctx().fault.message, ctx().fault.message_size);
+                else
+                    s->fault_message.clear();
                 s->fault_object = ctx().fault_object;   // (of the job's heap: adopted with it)
             }
             ctx().fault_object = nullptr;

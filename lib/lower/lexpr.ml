@@ -348,13 +348,16 @@ let builtin_call (e : expr) (b : builtin) (args : expr list) (cargs : C.expr lis
   | CForm, ReprOf -> C.Call (C.Id "snakehead::repr", cargs)
   (* an Enum's helpers take the enum type: Color{} picks the overload *)
   | CForm, EnumName -> C.Call (C.Id "snakehead::str", [ C.Call (C.Id "enum_name_", cargs) ])
-  | CForm, AssertFail ->
-    (* the text from a helper that is not inlined, so the error is reported at this line *)
-    let line = C.Id (string_of_int e.loc.line) in
-    let text = match cargs with
-      | [ m ] -> C.Call (C.Id "snakehead::assertion_text", [ C.Call (C.Id "snakehead::str", [ m ]); line ])
-      | _ -> C.Call (C.Id "snakehead::assertion_text", [ line ]) in
-    C.Call (C.Id "snakehead::fault", [ C.Id "snakehead::FaultKind::AssertionError"; text ])
+  | CForm, AssertFail -> (
+    match cargs with
+    | [ m ] ->
+      (* the message as the str holds it (a NUL is legal); inline, so located at this line *)
+      C.Call (C.Id "snakehead::assertion_fault", [ C.Call (C.Id "snakehead::str", [ m ]) ])
+    | _ ->
+      (* no message: the text from a helper that is not inlined, so the error is reported at this line *)
+      let line = C.Id (string_of_int e.loc.line) in
+      C.Call (C.Id "snakehead::fault",
+              [ C.Id "snakehead::FaultKind::AssertionError"; C.Call (C.Id "snakehead::assertion_text", [ line ]) ]))
   | CForm, EnumAll en -> C.Call (C.Id "enum_members_", [ C.Id (enum_cpp en ^ "{}") ])
   | CForm, (EnumOf _ | EnumNamed _ | StoreFixed _ | WrapFixed _) -> assert false   (* lowered by lexpr_k *)
   (* Any (snakehead::Any, runtime/include/snakehead/any.hpp): a value boxed, tested and read back *)

@@ -193,8 +193,7 @@ void main()
     snakehead::set<snakehead::Int> mods = __snk_comp_49_11;
     snakehead::print(squares_of, initials.sorted(), nested, snakehead::len(mods));
     if (!(snakehead::len(words) == 3)) {
-        snakehead::fault(snakehead::FaultKind::AssertionError,
-                         snakehead::assertion_text(snakehead::str("three words"), 51));
+        snakehead::assertion_fault(snakehead::str("three words"));
         SNK_CHECK(51);
     }
     if (!(x > 0)) {
@@ -202,8 +201,7 @@ void main()
         SNK_CHECK(52);
     }
     if (!(snakehead::len(snakehead::sys::argv) > 5)) {
-        snakehead::fault(snakehead::FaultKind::AssertionError,
-                         snakehead::assertion_text(snakehead::str("needs " + snakehead::to_str(snakehead::Int(5)) + " arguments"), 53));
+        snakehead::assertion_fault(snakehead::str("needs " + snakehead::to_str(snakehead::Int(5)) + " arguments"));
         SNK_CHECK(53);
     }
 }

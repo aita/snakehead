@@ -1,0 +1,14 @@
+snakehead-sourcemap 1
+file assert_nul_message.cppm assert_nul_message.py
+0 14 main()
+file assert_nul_message.impl.cpp assert_nul_message.py
+0 14 main()
+21 5 def main() -> None:
+26 6 try:
+29 7 assert False, "a\x00b"
+l 27 34
+36 9 print(repr(str(e)))
+37 10 print(len(str(e)))
+l 35 38
+39 6 try:
+f 22 40 5 main

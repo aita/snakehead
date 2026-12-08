@@ -1269,7 +1269,7 @@ namespace {
 
 // One traceback: where, then "IndexError: list index out of range" (or an uncaught exception's
 // type alone, and a fault's type alone when its message is empty, as `raise ValueError()`).
-std::string one_report(FaultKind kind, const char* message, void* address, const std::string& wfile,
+std::string one_report(FaultKind kind, std::string_view message, void* address, const std::string& wfile,
                        const std::string& woffset)
 {
     std::string text = "Traceback (most recent call last):\n";
@@ -1277,10 +1277,16 @@ std::string one_report(FaultKind kind, const char* message, void* address, const
         text += "  in " + wfile + " (wasm offset " + woffset + ")\n";
     else
         text += location_lines(address);
-    if (kind == FaultKind::Uncaught || *message == '\0')   // CPython: the type alone when str(e) is empty
-        text += kind == FaultKind::Uncaught ? message : kind_name(kind);   // (Uncaught: uncaught_message's)
+    if (kind == FaultKind::Uncaught || message.empty())   // CPython: the type alone when str(e) is empty
+    {
+        // (Uncaught: uncaught_message's)
+        if (kind == FaultKind::Uncaught)
+            text.append(message);
+        else
+            text += kind_name(kind);
+    }
     else
-        text += std::string(kind_name(kind)) + ": " + message;
+        text += std::string(kind_name(kind)) + ": " + std::string(message);
     return text + "\n";
 }
 
@@ -1298,15 +1304,15 @@ std::string fault_report_text()
     std::string text;
 #if defined(__EMSCRIPTEN__)
     if (c.fault.has_context)
-        text = one_report(c.fault.context_kind, context_text.c_str(), c.fault.context_address, context_wasm_file,
+        text = one_report(c.fault.context_kind, context_text, c.fault.context_address, context_wasm_file,
                           context_wasm_offset) +
                "\nDuring handling of the above exception, another exception occurred:\n\n";
-    text += one_report(c.fault.kind, c.fault.message, c.fault.address, wasm_file, wasm_offset);
+    text += one_report(c.fault.kind, std::string_view(c.fault.message, c.fault.message_size), c.fault.address, wasm_file, wasm_offset);
 #else
     if (c.fault.has_context)
-        text = one_report(c.fault.context_kind, context_text.c_str(), c.fault.context_address, none, none) +
+        text = one_report(c.fault.context_kind, context_text, c.fault.context_address, none, none) +
                "\nDuring handling of the above exception, another exception occurred:\n\n";
-    text += one_report(c.fault.kind, c.fault.message, c.fault.address, none, none);
+    text += one_report(c.fault.kind, std::string_view(c.fault.message, c.fault.message_size), c.fault.address, none, none);
 #endif
     return text;
 }
@@ -1336,7 +1342,7 @@ void write_unraisable(const char* heading, const BaseException* e)
     text += exception_text(e);
     text += "\n";
     std::fflush(stdout);
-    std::fputs(text.c_str(), stderr);
+    std::fwrite(text.data(), 1, text.size(), stderr);   // str(e) may hold a NUL
     std::fflush(stderr);
 }
 
@@ -1369,10 +1375,10 @@ void close_fault_ignored(const char* generator)
         return;
     }
 #if defined(__EMSCRIPTEN__)
-    const std::string text = one_report(c.fault.kind, c.fault.message, c.fault.address, wasm_file, wasm_offset);
+    const std::string text = one_report(c.fault.kind, std::string_view(c.fault.message, c.fault.message_size), c.fault.address, wasm_file, wasm_offset);
 #else
     const std::string none;
-    const std::string text = one_report(c.fault.kind, c.fault.message, c.fault.address, none, none);
+    const std::string text = one_report(c.fault.kind, std::string_view(c.fault.message, c.fault.message_size), c.fault.address, none, none);
 #endif
     std::fflush(stdout);
     std::fprintf(stderr, "%s%s", heading.c_str(), text.c_str());
@@ -1403,7 +1409,8 @@ int main_status(bool faulted)
         // CPython's report (4.8); stdout first, as CPython flushes it at exit
         std::fflush(stdout);
         const std::string text = faulted ? fault_report_text() : format_exception_text(ctx().raised);
-        std::fputs(text.c_str(), stderr);
+        // the bytes as they are: str(e) may hold a NUL
+        std::fwrite(text.data(), 1, text.size(), stderr);
         std::fflush(stderr);
         return 1;
     }

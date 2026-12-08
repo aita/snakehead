@@ -300,10 +300,14 @@ str type_attr_name(const Descriptor* d);
 str type_attr_module(const Descriptor* d);
 str type_repr(const Descriptor* d);
 
-// The text of a failed assert's AssertionError, for snakehead::fault. Not inlined, so that the
-// fault is reported at the assert's line; the line number, unused, keeps the C++ compiler
-// from merging the fault calls of two asserts into one.
-SNAKEHEAD_NOINLINE const char* assertion_text(const str& message, int line);
+// A failed assert with a message: its AssertionError text, as the str holds it (a NUL is kept).
+// Inline, so that the fault is reported at the assert's line.
+SNAKEHEAD_INLINE void assertion_fault(const str& message)
+{
+    fault_message(FaultKind::AssertionError, message.view().data(), message.view().size());
+}
+// A failed assert with no message. Not inlined, so that the fault is reported at the assert's
+// line; the line number, unused, keeps the C++ compiler from merging two asserts' fault calls.
 SNAKEHEAD_NOINLINE const char* assertion_text(int line);
 
 namespace detail {

@@ -359,8 +359,7 @@ snakehead::str asserts(snakehead::Int n)
         [&] {
             SNK_FRAME(void);
             if (!(n > 0)) {
-                snakehead::fault(snakehead::FaultKind::AssertionError,
-                                 snakehead::assertion_text(snakehead::str("must be positive"), 126));
+                snakehead::assertion_fault(snakehead::str("must be positive"));
                 SNK_CHECK(126);
             }
             result = "ok";

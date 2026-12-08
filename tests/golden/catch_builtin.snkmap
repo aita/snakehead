@@ -130,37 +130,37 @@ f 321 349 114 outer_catches
 352 124 def asserts(n: int) -> str:
 358 125 try:
 361 126 assert n > 0, "must be positive"
-366 127 return "ok"
-l 359 367
-369 129 return "assert"
-l 368 370
-371 125 try:
-f 353 373 124 asserts
-376 132 def main() -> None:
-381 133 d = {"a": 1}
-383 134 xs = [1, 2, 3]
-385 135 print(lookup(d, "a"), lookup(d, "b"))
-391 136 print(nested(xs, 1), nested(xs, 9))
-397 137 print(divide(7, 2), divide(7, 0))
-403 138 print(either(d, xs, "a", 0), either(d, xs, "b", 0), either(d, xs, "a", 5))
-411 139 print(anything(xs))
-415 140 print(broad("12"), broad("x"))
-421 141 print(checked(3), checked(0), checked(-1))
-429 142 print(cleanup(xs))
-433 143 print(managed(xs, False))
-437 144 print(managed(xs, True))
-441 145 print(outer_catches(d))
-445 146 print(asserts(1), asserts(-1))
-450 147 try:
-454 148 raise KeyError("k")
-l 451 456
-458 150 print("raised KeyError caught")
-l 457 459
-460 147 try:
-461 151 try:
-465 152 raise RuntimeError
-l 462 466
-468 154 print("raised RuntimeError caught")
-l 467 469
-470 151 try:
-f 377 471 132 main
+365 127 return "ok"
+l 359 366
+368 129 return "assert"
+l 367 369
+370 125 try:
+f 353 372 124 asserts
+375 132 def main() -> None:
+380 133 d = {"a": 1}
+382 134 xs = [1, 2, 3]
+384 135 print(lookup(d, "a"), lookup(d, "b"))
+390 136 print(nested(xs, 1), nested(xs, 9))
+396 137 print(divide(7, 2), divide(7, 0))
+402 138 print(either(d, xs, "a", 0), either(d, xs, "b", 0), either(d, xs, "a", 5))
+410 139 print(anything(xs))
+414 140 print(broad("12"), broad("x"))
+420 141 print(checked(3), checked(0), checked(-1))
+428 142 print(cleanup(xs))
+432 143 print(managed(xs, False))
+436 144 print(managed(xs, True))
+440 145 print(outer_catches(d))
+444 146 print(asserts(1), asserts(-1))
+449 147 try:
+453 148 raise KeyError("k")
+l 450 455
+457 150 print("raised KeyError caught")
+l 456 458
+459 147 try:
+460 151 try:
+464 152 raise RuntimeError
+l 461 465
+467 154 print("raised RuntimeError caught")
+l 466 468
+469 151 try:
+f 376 470 132 main

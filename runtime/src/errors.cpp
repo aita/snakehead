@@ -120,7 +120,7 @@ std::uint32_t detail::save_outer(bool for_job)
     OuterState& o = outer_states.emplace_back();
     o.fault = c.fault;
     if (c.fault.message != nullptr)
-        o.message = c.fault.message;
+        o.message.assign(c.fault.message, c.fault.message_size);
     o.context = context_text;
     o.raised = c.raised;
     o.fault_object = c.fault_object;
@@ -182,6 +182,7 @@ void detail::restore_outer(std::uint32_t level)
         // the message may have been in fault_text, which a fault inside overwrote
         fault_text = o.message;
         c.fault.message = fault_text.c_str();
+        c.fault.message_size = fault_text.size();
     }
     context_text = o.context;
     c.raised = o.raised;
@@ -887,14 +888,17 @@ bool entry_uncaught()
         // it was (its kind, message and place), with the fault it replaced or that was being
         // handled when it happened as the context
         c.fault.kind = e->fault_kind_;
-        fault_text = static_cast<const StrObject*>(e->fault_text_)->data();
+        const StrObject* kept = static_cast<const StrObject*>(e->fault_text_);
+        fault_text.assign(kept->data(), static_cast<std::size_t>(kept->size));
         c.fault.message = fault_text.c_str();
+        c.fault.message_size = fault_text.size();
         located_at(e, c.fault.address, false);
         const BaseException* x = e->context;
         c.fault.has_context = x != nullptr && x->fault_text_ != nullptr;
         if (c.fault.has_context) {
             c.fault.context_kind = x->fault_kind_;
-            context_text = static_cast<const StrObject*>(x->fault_text_)->data();
+            const StrObject* xtext = static_cast<const StrObject*>(x->fault_text_);
+            context_text.assign(xtext->data(), static_cast<std::size_t>(xtext->size));
             located_at(x, c.fault.context_address, true);
         }
         return true;
@@ -902,6 +906,7 @@ bool entry_uncaught()
     c.fault.has_context = false;   // (E3 reports a script exception's __context__)
     c.fault.kind = FaultKind::Uncaught;
     c.fault.message = descriptor_of(e)->name;
+    c.fault.message_size = std::strlen(c.fault.message);
 #if defined(__EMSCRIPTEN__)
     c.fault.address = nullptr;
     wasm_file = e->raised_in;   // where it was first raised, for fault_report
@@ -1012,17 +1017,17 @@ void locate(BaseException* e, [[maybe_unused]] void* address)
 
 // The fault's kind and message kept on its object (BaseException::fault_text_). Making the str
 // may fault (out of memory): that fault then has no object and replaces this one.
-void record_fault(BaseException* e, FaultKind kind, const char* message)
+void record_fault(BaseException* e, FaultKind kind, const char* message, std::size_t size)
 {
     if (making_fault_object || snakehead::gc::in_finalizer())
         return;
     making_fault_object = true;
     e->fault_kind_ = kind;
-    e->fault_text_ = shaded(static_cast<Object*>(str(std::string_view(message)).object()));
+    e->fault_text_ = shaded(static_cast<Object*>(str(std::string_view(message, size)).object()));
     making_fault_object = false;
 }
 
-BaseException* make_fault_object(FaultKind kind, const char* message, Object* args, BaseException* context)
+BaseException* make_fault_object(FaultKind kind, const char* message, std::size_t size, Object* args, BaseException* context)
 {
     if (making_fault_object || snakehead::gc::in_finalizer()) {
         // (a fault while making one jumps on from here: the flag is cleared for the next fault)
@@ -1036,16 +1041,17 @@ BaseException* make_fault_object(FaultKind kind, const char* message, Object* ar
     if (args != nullptr)
         e->args_ = shaded(args);
     else
-        set_text_args(e, message, std::strlen(message));
+        set_text_args(e, message, size);
     set_context(e, context);
     making_fault_object = false;
     return e;
 }
 
 // copy: the message is in a buffer of its caller's, copied into the fault's own. args: the
-// exception's args when they are not (message,) (a KeyError's key).
-[[noreturn]] void fault_at(FaultKind kind, const char* message, void* address, bool copy = false, Object* args = nullptr,
-                           BaseException* given = nullptr)
+// exception's args when they are not (message,) (a KeyError's key). size: the message's length;
+// a str may hold a NUL, so it is never taken from a C string.
+[[noreturn]] void fault_at_sized(FaultKind kind, const char* message, std::size_t size, void* address, bool copy = false,
+                                 Object* args = nullptr, BaseException* given = nullptr)
 {
     Context& c = ctx();
 #if defined(SNAKEHEAD_DEBUG)
@@ -1063,7 +1069,8 @@ BaseException* make_fault_object(FaultKind kind, const char* message, Object* ar
         c.fault.has_context = true;
         c.fault.context_kind = c.fault.kind;
         c.fault.context_address = c.fault.address;
-        context_text = c.fault.message;   // it may be fault_text: copied before that changes
+        if (c.fault.message != nullptr)   // it may be fault_text: copied before that changes
+            context_text.assign(c.fault.message, c.fault.message_size);
 #if defined(__EMSCRIPTEN__)
         context_wasm_file = wasm_file;
         context_wasm_offset = wasm_offset;
@@ -1071,13 +1078,14 @@ BaseException* make_fault_object(FaultKind kind, const char* message, Object* ar
     } else if (handled != nullptr && handled->fault_text_ != nullptr) {
         c.fault.has_context = true;
         c.fault.context_kind = handled->fault_kind_;
-        context_text = static_cast<const StrObject*>(handled->fault_text_)->data();
+        const StrObject* kept = static_cast<const StrObject*>(handled->fault_text_);
+        context_text.assign(kept->data(), static_cast<std::size_t>(kept->size));
         located_at(handled, c.fault.context_address, true);
     } else {
         c.fault.has_context = false;
     }
     if (copy) {
-        fault_text = message;
+        fault_text.assign(message, size);
         message = fault_text.c_str();
     }
     // the object, before the fault is recorded: making it may fault (out of memory), which then
@@ -1091,19 +1099,27 @@ BaseException* make_fault_object(FaultKind kind, const char* message, Object* ar
     if (object != nullptr)
         set_context(object, context);
     else
-        object = make_fault_object(kind, message, args, context);
+        object = make_fault_object(kind, message, size, args, context);
     if (object != nullptr)
-        record_fault(object, kind, message);
+        record_fault(object, kind, message, size);
     c.fault_object = object;
     c.fault.pending = true;
     c.fault.kind = kind;
     c.fault.message = message;
+    c.fault.message_size = size;
     c.fault.address = address;
 #if defined(__EMSCRIPTEN__)
     wasm_location();
     wasm_all_frames = false;
 #endif
     unwind();
+}
+
+// A message that is a C string (a literal, or a host API's): its length is strlen's.
+[[noreturn]] void fault_at(FaultKind kind, const char* message, void* address, bool copy = false, Object* args = nullptr,
+                           BaseException* given = nullptr)
+{
+    fault_at_sized(kind, message, message != nullptr ? std::strlen(message) : 0, address, copy, args, given);
 }
 
 }  // namespace
@@ -1153,7 +1169,7 @@ void fault_message(FaultKind kind, const char* text, std::size_t size)
 {
     // staged first: fault_text may still hold the message of a fault this one replaces
     staged_text.assign(text, size);
-    fault_at(kind, staged_text.c_str(), SNAKEHEAD_RETURN_ADDRESS(), true);
+    fault_at_sized(kind, staged_text.data(), staged_text.size(), SNAKEHEAD_RETURN_ADDRESS(), true);
 }
 
 void fault_stage(const char* text, std::size_t size)
@@ -1163,12 +1179,12 @@ void fault_stage(const char* text, std::size_t size)
 
 void fault_staged(FaultKind kind)
 {
-    fault_at(kind, staged_text.c_str(), SNAKEHEAD_RETURN_ADDRESS(), true);
+    fault_at_sized(kind, staged_text.data(), staged_text.size(), SNAKEHEAD_RETURN_ADDRESS(), true);
 }
 
 void fault_staged_args(FaultKind kind, Object* args)
 {
-    fault_at(kind, staged_text.c_str(), SNAKEHEAD_RETURN_ADDRESS(), true, args);
+    fault_at_sized(kind, staged_text.data(), staged_text.size(), SNAKEHEAD_RETURN_ADDRESS(), true, args);
 }
 
 void fault_missing_key(const char* key)
@@ -1179,14 +1195,14 @@ void fault_missing_key(const char* key)
         staged_text = repr_text(k);
         args = key_args(k);
     }
-    fault_at(FaultKind::KeyError, staged_text.c_str(), SNAKEHEAD_RETURN_ADDRESS(), true, args);
+    fault_at_sized(FaultKind::KeyError, staged_text.data(), staged_text.size(), SNAKEHEAD_RETURN_ADDRESS(), true, args);
 }
 
 void fault_again(FaultKind kind, const char* text, std::size_t size, BaseException* e, bool uncatchable)
 {
     staged_text.assign(text, size);
     next_fault_uncatchable = uncatchable;
-    fault_at(kind, staged_text.c_str(), SNAKEHEAD_RETURN_ADDRESS(), true, nullptr, e);
+    fault_at_sized(kind, staged_text.data(), staged_text.size(), SNAKEHEAD_RETURN_ADDRESS(), true, nullptr, e);
 }
 
 BaseException* detail::take_host_exception()
@@ -1292,7 +1308,7 @@ void detail::narrowed_fault(const Object* o, const Descriptor* to, const char* a
         message += "'";
         staged_text.assign(message);
     }
-    fault_at(FaultKind::AttributeError, staged_text.c_str(), SNAKEHEAD_RETURN_ADDRESS(), true);
+    fault_at_sized(FaultKind::AttributeError, staged_text.data(), staged_text.size(), SNAKEHEAD_RETURN_ADDRESS(), true);
 }
 
 // The return address where the program's own code called the generated method calling
@@ -1344,7 +1360,7 @@ void detail::unset_fault_in_caller(const Object* o, const char* attr)
         message += "'";
         staged_text.assign(message);
     }
-    fault_at(FaultKind::AttributeError, staged_text.c_str(), at, true);
+    fault_at_sized(FaultKind::AttributeError, staged_text.data(), staged_text.size(), at, true);
 }
 
 void fault_slice_size(std::int64_t given, std::int64_t positions)
@@ -1353,7 +1369,7 @@ void fault_slice_size(std::int64_t given, std::int64_t positions)
     const int n = std::snprintf(text, sizeof text, "attempt to assign sequence of size %lld to extended slice of size %lld",
                                 static_cast<long long>(given), static_cast<long long>(positions));
     staged_text.assign(text, static_cast<std::size_t>(n));
-    fault_at(FaultKind::ValueError, staged_text.c_str(), SNAKEHEAD_RETURN_ADDRESS(), true);
+    fault_at_sized(FaultKind::ValueError, staged_text.data(), staged_text.size(), SNAKEHEAD_RETURN_ADDRESS(), true);
 }
 
 void fault_overflow()

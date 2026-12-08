@@ -191,6 +191,7 @@ struct Recovery {
 struct FaultInfo {
     FaultKind kind;
     const char* message;
+    std::size_t message_size;   // the message's length: a str may hold a NUL
     void* address;   // the return address of the fault function
     // Set from a fault until a host entry catches it: a fault while it is set (in a cleanup
     // on the way out) replaces it, and the first becomes the report's context, as CPython's
@@ -252,7 +253,7 @@ inline constinit thread_local Context context = {
     .raised = nullptr,
     .handling = nullptr,
     .fault_object = nullptr,
-    .fault = {FaultKind::IndexError, nullptr, nullptr, false, false, FaultKind::IndexError, nullptr},
+    .fault = {FaultKind::IndexError, nullptr, 0, nullptr, false, false, FaultKind::IndexError, nullptr},
     .depth = 0,
     .depth_limit = 1000,
     .stopped = Fatal::none,

@@ -64,8 +64,7 @@ snakehead::Int speed(snakehead::str m)
     } else if (m == "slow") {
         return 1;
     } else {
-        snakehead::fault(snakehead::FaultKind::AssertionError,
-                         snakehead::assertion_text(snakehead::str("Expected code to be unreachable"), 26));
+        snakehead::assertion_fault(snakehead::str("Expected code to be unreachable"));
         SNK_CHECK(26);
     }
 }
@@ -95,8 +94,7 @@ snakehead::str shade(Color c)
     } else if (c == Color::BLUE) {
         return "cool";
     } else {
-        snakehead::fault(snakehead::FaultKind::AssertionError,
-                         snakehead::assertion_text(snakehead::str("Expected code to be unreachable"), 43));
+        snakehead::assertion_fault(snakehead::str("Expected code to be unreachable"));
         SNK_CHECK(43);
     }
 }

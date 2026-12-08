@@ -44,6 +44,6 @@ f 59 69 17 flags
 189 49 mods = {x % 3 for x in range(10)}
 194 50 print(squares_of, sorted(initials), nested, len(mods))
 195 51 assert len(words) == 3, "three words"
-200 52 assert x > 0
-204 53 assert len(sys.argv) > 5, "needs " + str(5) + " arguments"
-f 73 209 21 main
+199 52 assert x > 0
+203 53 assert len(sys.argv) > 5, "needs " + str(5) + " arguments"
+f 73 207 21 main
