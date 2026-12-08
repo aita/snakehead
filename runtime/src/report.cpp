@@ -947,8 +947,11 @@ std::vector<TracebackFrame> resolve(const std::vector<RawEntry>& entries, std::v
                 (*failed)[i] = true;
             if (j == 0)
                 leg_start = true;
-            // the run's last address: where the record's holder (a runtime frame) is followed by
-            // the program's frames, only the first of them is the run's (the guard's function)
+            // the run's last address: where the record's holder (a runtime frame) lies between the
+            // program's frames, only the first past it is the run's (the guard's function); the ones
+            // outside belong to the callers, whose own entries follow. When the holder is innermost,
+            // the program frames after it are the guard's function's inline chain (first, middle and
+            // inner in one physical frame): all of them are the run's.
             std::size_t end = chain.size();
             const bool last = e.bounded && j == e.count - 1;
             std::vector<InProgram> where(chain.size());
@@ -967,7 +970,7 @@ std::vector<TracebackFrame> resolve(const std::vector<RawEntry>& entries, std::v
                             bool before = false;   // a program frame inside the holder: the holder is a runtime frame between
                             for (std::size_t g = 0; g + 1 < f; ++g)
                                 before = before || in[g];
-                            if (before || e.count > 1) {
+                            if (before) {
                                 end = f + 1;
                                 break;
                             }
