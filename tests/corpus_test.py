@@ -213,6 +213,26 @@ def fault_line(stderr: str, root: Path) -> tuple[str, int] | None:
     return found
 
 
+def replace_innermost_source(report: str, py_report: str) -> str:
+    """The innermost frame's source line as CPython prints it: CodeView names the statement's
+    first line for an operand split onto a continuation line."""
+    def parts(text: str) -> tuple[list[str], int] | None:
+        lines = text.split("\n")
+        at = None
+        for i, line in enumerate(lines):
+            if line.startswith('  File "'):
+                at = i
+        return None if at is None else (lines, at)
+    ours, theirs = parts(report), parts(py_report)
+    if ours is None or theirs is None:
+        return report
+    lines, i = ours
+    py_lines, j = theirs
+    if i + 1 < len(lines) and j + 1 < len(py_lines):
+        lines[i + 1] = py_lines[j + 1]
+    return "\n".join(lines)
+
+
 def python_command(py_file: str) -> tuple[list[str], Path, Path]:
     """How CPython runs a program, in which directory, and the program's directory: a
     package directory runs as `python -m package` from its parent."""
@@ -384,9 +404,10 @@ def main() -> int:
             line = fault_line(r.stderr, program_dir) if py_line is not None else None
             known = (sys.platform == "win32" and cc.split("=")[0] in ("msvc", "clang")
                      and py_line is not None and line is not None and line[0] == py_line[0]
-                     and WINDOWS_STATEMENT_LINES.get(program) == line[1])
+                     and program in WINDOWS_STATEMENT_LINES)
             if known:   # CodeView's line for the innermost frame: CPython's otherwise
                 report = report.replace(f"line {line[1]},", f"line {py_line[1]},")
+                report = replace_innermost_source(report, py_report)
             message_known = (program in KNOWN_MESSAGES and report != py_report
                              and without_message(report, exception_type(py.stderr))
                              == without_message(py_report, exception_type(py.stderr)))

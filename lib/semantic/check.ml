@@ -5397,7 +5397,6 @@ and check_try fs loc (body : A.stmt list) (handlers : A.handler list) (orelse : 
         let cls = List.fold_left common_base (List.hd classes) (List.tl classes) in
         let var, saved = (match h.hname with
           | Some n ->
-            if Hashtbl.mem fs.local_names n then error h.hloc "%s is also an ordinary local variable" n;
             let v = new_var n (TClass cls) in
             let saved = fs.scoped in
             fs.scoped <- (n, v) :: fs.scoped;

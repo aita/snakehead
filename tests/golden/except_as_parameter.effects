@@ -1,0 +1,4 @@
+parse: noraise; may allocate: line 9 allocates a str
+main: noraise; may allocate: line 14 calls parse, which allocates a str (line 9)
+$init: noraise; may allocate: line 17 calls main, which calls parse, which allocates a str (line 9)
+$start: noraise; may allocate: line 17 calls $init, which calls main, which calls parse, which allocates a str (line 9)

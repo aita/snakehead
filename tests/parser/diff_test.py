@@ -54,7 +54,7 @@ def batch_differences(paths: list[Path]) -> list[str]:
         bad.write_text("def f(:\n", encoding="utf-8")
         listed = [*paths, bad]
         lst = Path(tmp) / "files.txt"
-        lst.write_text("".join(f"{p}\n" for p in listed), encoding="utf-8")
+        lst.write_bytes("".join(f"{p}\n" for p in listed).encode("utf-8"))   # no CRLF on Windows
         r = subprocess.run([sys.executable, "-I", str(HERE / "ast_dump.py"), "--batch", str(lst)], capture_output=True)
         lines = r.stdout.decode("ascii").split("\n")
         out = []
@@ -106,7 +106,10 @@ def main() -> int:
     # a program of several modules: every module compared, by one CPython
     program = ROOT / "tests" / "modules" / "zoo" / "zoo.py"
     if not args.paths and program.exists():
-        r = subprocess.run([str(args.snakehead), "check", str(program)], capture_output=True, text=True)
+        # the trees, not the warnings: a cpython-may-diff warning is warnings_test's business
+        r = subprocess.run([str(args.snakehead), "check", str(program),
+                            "--no-cpython-diff-warnings", "--no-cpython-may-diff-warnings",
+                            "--no-always-raises-warnings"], capture_output=True, text=True)
         if r.returncode != 0 or r.stdout.strip() != f"{program}: ok" or r.stderr.strip():
             problems.append(f"snakehead check {program}: exit status {r.returncode}\n{r.stdout}{r.stderr}")
     for p in problems:

@@ -533,7 +533,7 @@ bool ascii_digit(char c) { return c >= '0' && c <= '9'; }
 char to_upper(char c) { return ascii_lower(c) ? static_cast<char>(c - 32) : c; }
 char to_lower(char c) { return ascii_upper(c) ? static_cast<char>(c + 32) : c; }
 
-std::string repeated(const std::string& unit, std::int64_t n)
+std::string repeated(std::string_view unit, std::int64_t n)
 {
     std::string out;
     for (std::int64_t k = 0; k < n; ++k)
@@ -816,7 +816,7 @@ bool str::isascii_() const
 
 // left and right padding to a width in code points; CPython's center puts the odd one on the
 // left when the width is odd
-str str::padded(Int width, const char* fill, char how) const
+str str::padded(Int width, std::string_view fill, char how) const
 {
     const std::int64_t total = width.value() - size().value();
     if (total <= 0)
@@ -1336,7 +1336,7 @@ std::string sign_of(const Spec& p, bool negative)
 
 }  // namespace
 
-str format_float(double v, const char* spec_text)
+str format_float(double v, std::string_view spec_text)
 {
     const Spec p = parse_spec(spec_text);
     bool negative = std::signbit(v) && !std::isnan(v);
@@ -1465,7 +1465,7 @@ str format_magnitude(const Spec& p, bool negative, std::uint64_t m)
 
 }   // namespace
 
-str format_int(Int v, const char* spec_text)
+str format_int(Int v, std::string_view spec_text)
 {
     const Spec p = parse_spec(spec_text);
     switch (p.type) {
@@ -1484,7 +1484,7 @@ str format_int(Int v, const char* spec_text)
                             negative ? std::uint64_t(0) - static_cast<std::uint64_t>(v.value()) : static_cast<std::uint64_t>(v.value()));
 }
 
-str format_u64(std::uint64_t v, const char* spec_text)
+str format_u64(std::uint64_t v, std::string_view spec_text)
 {
     const Spec p = parse_spec(spec_text);
     switch (p.type) {
@@ -1498,14 +1498,20 @@ str format_u64(std::uint64_t v, const char* spec_text)
     return format_magnitude(p, false, v);
 }
 
-str format_str(const str& s, const char* spec_text)
+str format_int(Int v, const char* spec) { return format_int(v, std::string_view(spec)); }
+str format_u64(std::uint64_t v, const char* spec) { return format_u64(v, std::string_view(spec)); }
+str format_float(double v, const char* spec) { return format_float(v, std::string_view(spec)); }
+str format_str(const str& s, const char* spec) { return format_str(s, std::string_view(spec)); }
+str format_bool(bool v, const char* spec) { return format_bool(v, std::string_view(spec)); }
+
+str format_str(const str& s, std::string_view spec_text)
 {
     const Spec p = parse_spec(spec_text, '<');
     const str body = p.precision >= 0 ? s.slice(0, p.precision) : s;
     return str(padded(p, "", body.text(), '<'));
 }
 
-str format_bool(bool v, const char* spec_text)
+str format_bool(bool v, std::string_view spec_text)
 {
     return format_int(v ? 1 : 0, spec_text);
 }

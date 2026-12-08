@@ -228,16 +228,16 @@ public:
     }
 
 private:
-    SNAKEHEAD_INLINE static const char* fill_char(const str& fill)
+    SNAKEHEAD_INLINE static std::string_view fill_char(const str& fill)
     {
         if (fill.size().value() != 1) [[unlikely]]
             fault(FaultKind::TypeError, "The fill character must be exactly one character long");
-        return fill.view().data();   // NUL-terminated
+        return fill.view();
     }
     inline bool all_ascii() const { return o_ == nullptr || o_->length == static_cast<std::int64_t>(o_->size); }
     bool all_have(std::uint16_t properties) const;   // non-empty, each code point one of them
     bool cased_as(std::uint16_t cased, std::uint16_t other) const;
-    str padded(Int width, const char* fill, char how) const;
+    str padded(Int width, std::string_view fill, char how) const;
 
     StrObject* o_;
 };
@@ -333,11 +333,17 @@ str chr_unchecked(std::int64_t code);
 
 // f"{x:spec}": Python's format-spec mini-language, for a spec the compiler has checked
 // ([[fill]align][sign][z][#][0][width][,|_][.precision][type]).
+str format_int(Int v, std::string_view spec);
+str format_u64(std::uint64_t v, std::string_view spec);   // a u64, its whole range
+str format_float(double v, std::string_view spec);
+str format_str(const str& s, std::string_view spec);
+str format_bool(bool v, std::string_view spec);   // as an int, as bool.__format__ does with a spec
+// a literal spec (no NUL): exact, so that a literal is not ambiguous with the str overload
 str format_int(Int v, const char* spec);
-str format_u64(std::uint64_t v, const char* spec);   // a u64, its whole range
+str format_u64(std::uint64_t v, const char* spec);
 str format_float(double v, const char* spec);
 str format_str(const str& s, const char* spec);
-str format_bool(bool v, const char* spec);   // as an int, as bool.__format__ does with a spec
+str format_bool(bool v, const char* spec);
 // The format spec of a % conversion with a * width or precision ("%*d" % (w, x)): its flags
 // as written ("-+ #0"), the conversion character, the spec's type ("" for %s), the width (a
 // negative one left-aligns, as the - flag) and the precision if it has one (a negative one is 0).
@@ -358,27 +364,27 @@ SNAKEHEAD_INLINE void check_spec(char kind, const str& spec)
 SNAKEHEAD_INLINE str format_int(Int v, const str& spec)
 {
     check_spec('i', spec);
-    return format_int(v, spec.text().c_str());
+    return format_int(v, spec.view());
 }
 SNAKEHEAD_INLINE str format_u64(std::uint64_t v, const str& spec)
 {
     check_spec('i', spec);
-    return format_u64(v, spec.text().c_str());
+    return format_u64(v, spec.view());
 }
 SNAKEHEAD_INLINE str format_float(double v, const str& spec)
 {
     check_spec('f', spec);
-    return format_float(v, spec.text().c_str());
+    return format_float(v, spec.view());
 }
 SNAKEHEAD_INLINE str format_str(const str& s, const str& spec)
 {
     check_spec('s', spec);
-    return format_str(s, spec.text().c_str());
+    return format_str(s, spec.view());
 }
 SNAKEHEAD_INLINE str format_bool(bool v, const str& spec)
 {
     check_spec('i', spec);
-    return spec.view().empty() ? str(v ? "True" : "False") : format_bool(v, spec.text().c_str());
+    return spec.view().empty() ? str(v ? "True" : "False") : format_bool(v, spec.view());
 }
 // chr(i)
 SNAKEHEAD_INLINE str chr(Int code)
