@@ -1308,12 +1308,60 @@ void fault_store_index(std::int64_t, std::int64_t)
 }
 
 // located at the caller (narrowed_as and attr_as are inlined into the generated function)
+void detail::narrowed_type_fault(NarrowForm form, const char* name, const char* expected, const char* names, std::size_t index,
+                                 const char* object_name)
+{
+    {   // destroyed before the fault's longjmp, which skips no destructor (4.3)
+        std::string got;
+        if (object_name != nullptr) {
+            got = object_name;
+        } else if (names != nullptr) {
+            // the index-th of "int|str|NoneType"
+            const char* p = names;
+            for (std::size_t i = 0; i < index && *p != '\0'; ++p)
+                if (*p == '|')
+                    ++i;
+            const char* end = std::strchr(p, '|');
+            got.assign(p, end != nullptr ? static_cast<std::size_t>(end - p) : std::strlen(p));
+        } else {
+            got = "another type";
+        }
+        std::string message;
+        if (form == NarrowForm::overload) {
+            message = name;
+            message += "() returned ";
+            message += got == "NoneType" ? "None" : got;   // a value, not its type
+            message += ", but the overload chosen for this call gives ";
+            message += expected;
+        } else {
+            if (name != nullptr) {
+                message = name;
+                message += ": ";
+            }
+            message += "expected ";
+            message += expected;
+            message += ", got ";
+            message += got;
+        }
+        staged_text.assign(message);
+    }
+    fault_at(FaultKind::TypeError, staged_text.c_str(), SNAKEHEAD_RETURN_ADDRESS(), true);
+}
+
+void detail::none_store_fault(const char* attr)
+{
+    {   // destroyed before the fault's longjmp, which skips no destructor (4.3)
+        std::string message = "'NoneType' object has no attribute '";
+        message += attr;
+        message += "' and no __dict__ for setting new attributes";
+        staged_text.assign(message);
+    }
+    fault_at(FaultKind::AttributeError, staged_text.c_str(), SNAKEHEAD_RETURN_ADDRESS(), true);
+}
+
 void detail::narrowed_fault(const Object* o, const Descriptor* to, const char* attr)
 {
     (void)to;
-    if (attr == nullptr)
-        fault_at(FaultKind::TypeError, "a field narrowed by isinstance() holds another type where it is read",
-                 SNAKEHEAD_RETURN_ADDRESS());
     {   // destroyed before the fault's longjmp, which skips no destructor (4.3)
         std::string message = "'";
         message += type_name(o);

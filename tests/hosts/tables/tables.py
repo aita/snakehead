@@ -48,7 +48,7 @@ def row_count(grid: dict[tuple[int, int], str], y: int) -> int:
 
 def weigh(table: dict[float, float], at: float) -> float:
     if at != at:
-        raise ValueError("a nan as a dict key or set element (CPython finds one only as the same float object)")
+        raise ValueError("cannot use a nan as a dict key or a set element")
     return table.get(at, 0.0)
 
 

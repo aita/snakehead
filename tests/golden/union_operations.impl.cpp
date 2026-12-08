@@ -94,9 +94,9 @@ void Counter::bump()
         count = std::variant<snakehead::Int, std::monostate>{std::in_place_index<0>, 0};
     }
     count = std::variant<snakehead::Int, std::monostate>{std::in_place_index<0>,
-                                                         snakehead::narrowed_member<0>(count) + 1};
+                                                         snakehead::narrowed_member<0>(count, "field 'count' of 'Counter'", "int", "int|NoneType") + 1};
     count = std::variant<snakehead::Int, std::monostate>{std::in_place_index<0>,
-                                                         snakehead::narrowed_member<0>(count) * 2};
+                                                         snakehead::narrowed_member<0>(count, "field 'count' of 'Counter'", "int", "int|NoneType") * 2};
 }
 
 // L37: def relabel(self) -> None:
@@ -107,10 +107,10 @@ void Counter::relabel()
     SNK_ENTER();
     if (label.index() == 1) {
         label = snakehead::shaded(std::variant<snakehead::Int,
-                                  snakehead::str>{std::in_place_index<1>, snakehead::narrowed_member<1>(label) + "!"});
+                                  snakehead::str>{std::in_place_index<1>, snakehead::narrowed_member<1>(label, "field 'label' of 'Counter'", "str", "int|str") + "!"});
     } else {
         label = snakehead::shaded(std::variant<snakehead::Int,
-                                  snakehead::str>{std::in_place_index<0>, snakehead::narrowed_member<0>(label) + 10});
+                                  snakehead::str>{std::in_place_index<0>, snakehead::narrowed_member<0>(label, "field 'label' of 'Counter'", "int", "int|str") + 10});
     }
 }
 
@@ -121,8 +121,8 @@ snakehead::str Counter::drop_first()
     SNK_FRAME(snakehead::str);
     SNK_ENTER();
     if (head != nullptr) {
-        snakehead::str name = snakehead::not_none(head)->name;
-        head = snakehead::not_none(head)->next;
+        snakehead::str name = snakehead::not_none_attr(head, "name")->name;
+        head = snakehead::not_none_attr(head, "next")->next;
         return name;
     }
     return "-";
@@ -262,7 +262,8 @@ void main()
     SNK_CHECK(80);
     c->relabel();
     SNK_CHECK(81);
-    snakehead::print(snakehead::narrowed_member<1>(c->label));
+    snakehead::print(snakehead::narrowed_member<1>(c->label, "field 'label' of 'Counter'", "str",
+                                                   "int|str"));
     // L83: c.head = Node("a", Node("b", None))
     Node* node_1 = snakehead::init(snakehead::make<Node>(), "b", nullptr);
     SNK_CHECK(83);

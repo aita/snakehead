@@ -63,21 +63,21 @@ f 158 197 45 area
 245 78 case list(xs):
 248 79 return f"list of {len(xs)}"
 249 80 case dict(d):
-252 81 return f"dict of {len(d)}"
-253 82 case Circle(r=r):
-258 83 return f"circle {r}"
-259 84 case Shape(name=nm):
-264 85 return f"shape {nm}"
-266 87 return "something else"
-271 63 match x:
-f 201 272 62 describe
-275 90 def main() -> None:
-281 91 shapes: list[Shape] = [Circle(1.0), Rect("rect", 2.0, 3.0), Square(4.0), Rect("wide", 200.0, 1.0), Shape("blob")]
-289 92 for s in shapes:
-292 93 print(s.name, area(s))
-298 94 values: list[Any] = [None, True, False, -3, 7, 1.5, "hi", [1, "a"], {"k": 2}, Circle(2.0), Square(1.0), Shape("x")]
-318 95 for v in values:
-321 96 print(describe(v))
-325 97 for p in [Pair(0, "a"), Pair(9, "x"), Pair(2, "x")]:
-330 98 print(pair_text(p))
-f 276 334 90 main
+253 81 return f"dict of {len(d)}"
+254 82 case Circle(r=r):
+259 83 return f"circle {r}"
+260 84 case Shape(name=nm):
+265 85 return f"shape {nm}"
+267 87 return "something else"
+272 63 match x:
+f 201 273 62 describe
+276 90 def main() -> None:
+282 91 shapes: list[Shape] = [Circle(1.0), Rect("rect", 2.0, 3.0), Square(4.0), Rect("wide", 200.0, 1.0), Shape("blob")]
+290 92 for s in shapes:
+293 93 print(s.name, area(s))
+299 94 values: list[Any] = [None, True, False, -3, 7, 1.5, "hi", [1, "a"], {"k": 2}, Circle(2.0), Square(1.0), Shape("x")]
+319 95 for v in values:
+322 96 print(describe(v))
+326 97 for p in [Pair(0, "a"), Pair(9, "x"), Pair(2, "x")]:
+331 98 print(pair_text(p))
+f 277 335 90 main

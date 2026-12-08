@@ -1,0 +1,65 @@
+snakehead-sourcemap 1
+file nonlocal_narrowed.cppm nonlocal_narrowed.py
+0 69 main()
+52 6 class Node:
+64 11 class Big(Node):
+76 20 def clear() -> None:
+87 36 def clear() -> None:
+98 52 def change() -> None:
+file nonlocal_narrowed.impl.cpp nonlocal_narrowed.py
+0 69 main()
+24 7 def __init__(self, v: int) -> None:
+29 8 self.v = v
+f 25 30 7 __init__
+45 12 def __init__(self, v: int) -> None:
+50 13 super().__init__(v)
+52 14 self.w = v * 2
+f 46 53 12 __init__
+69 20 def clear() -> None:
+74 22 n = None
+f 70 75 20 clear
+83 17 def none_again() -> None:
+90 18 n: Node | None = Node(1)
+94 20 def clear() -> None:
+95 24 if n is not None:
+96 25 print(n.v)
+97 26 clear()
+99 27 try:
+101 28 print(n.v)
+l 100 102
+104 30 print("AttributeError:", e)
+l 103 105
+106 27 try:
+f 84 108 17 none_again
+110 36 def clear() -> None:
+115 38 m = None
+f 111 116 36 clear
+124 33 def subclass_again() -> None:
+131 34 m: Node | None = Big(2)
+135 36 def clear() -> None:
+136 40 if isinstance(m, Big):
+137 41 print(m.w)
+138 42 clear()
+140 43 try:
+142 44 print(m.w)
+l 141 144
+146 46 print("AttributeError:", e)
+l 145 147
+148 43 try:
+f 125 150 33 subclass_again
+152 52 def change() -> None:
+157 54 u = "three"
+f 153 159 52 change
+167 49 def union_again() -> None:
+173 50 u: int | str = 3
+175 52 def change() -> None:
+176 56 if isinstance(u, int):
+177 57 print(u + 1)
+178 58 change()
+181 59 print(u)
+f 168 182 49 union_again
+185 62 def main() -> None:
+190 63 none_again()
+192 64 subclass_again()
+194 65 union_again()
+f 186 196 62 main

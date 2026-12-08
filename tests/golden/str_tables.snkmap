@@ -92,16 +92,16 @@ f 317 322 100 <lambda>
 352 96 print(ps)
 354 97 print(sorted(ps, key=lambda q: -q[1]))
 360 98 print(sorted(ps), min(ps), max(ps))
-368 99 print(sorted([(-0.0, "b"), (0.0, "a"), (-1.5, "z")]))
-373 100 best = max(ps, key=lambda q: q[0] * q[1])
-375 101 print(best[0] + best[1])
-376 102 k = 2
-378 103 print(u[k] + u[k - 3])
-f 328 383 88 indexing
-386 106 def main() -> None:
-391 107 translating()
-393 108 mapping()
-395 109 lookups()
-397 110 percent()
-399 111 indexing()
-f 387 401 106 main
+366 99 print(sorted([(-0.0, "b"), (0.0, "a"), (-1.5, "z")]))
+369 100 best = max(ps, key=lambda q: q[0] * q[1])
+371 101 print(best[0] + best[1])
+372 102 k = 2
+374 103 print(u[k] + u[k - 3])
+f 328 379 88 indexing
+382 106 def main() -> None:
+387 107 translating()
+389 108 mapping()
+391 109 lookups()
+393 110 percent()
+395 111 indexing()
+f 383 397 106 main

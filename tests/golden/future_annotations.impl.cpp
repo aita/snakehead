@@ -180,7 +180,7 @@ Node* Node::add(snakehead::Int value)
     Node* child = snakehead::init(snakehead::make<Node>(), value, tree, snakehead::list<Node*>());
     children.append(child);
     if (tree != nullptr) {
-        snakehead::not_none(tree)->grew();
+        snakehead::not_none_attr(tree, "grew")->grew();
         SNK_CHECK(22);
     }
     return child;

@@ -964,16 +964,63 @@ struct variant_has;
 template <class T, class... Ts>
 struct variant_has<T, std::variant<Ts...>> : std::bool_constant<(std::is_same_v<T, Ts> || ...)> {};
 
-template <class Target, class... Ts>
-Target union_cast(const std::variant<Ts...>& v)
+namespace detail {
+// The TypeError of a narrowed value that holds another type where it is read (SPEC.md 4.3 rows
+// 10, 11 and 12), at the line of the generated code that calls it (inlined there):
+//   form narrowed: "[name: ]expected E, got G" (name: "field 'n' of 'C'", or null);
+//   form overload: "name() returned G, but the overload chosen for this call gives E" (None for NoneType).
+// G is object_name when it is not null (an object's class, NoneType), otherwise the index-th
+// of names, the members' names as the compiler writes them ("int|str|NoneType").
+enum class NarrowForm : std::uint8_t { narrowed, overload };
+[[noreturn]] SNAKEHEAD_COLD void narrowed_type_fault(NarrowForm form, const char* name, const char* expected, const char* names,
+                                                     std::size_t index, const char* object_name);
+// the class of the object a union holds (its own, a subclass's), or null for another member
+template <class... Ts>
+const char* held_object_name(const std::variant<Ts...>& v)
 {
+    return std::visit([](const auto& x) -> const char* {
+        if constexpr (std::is_pointer_v<std::decay_t<decltype(x)>>)
+            return x != nullptr ? type_short_name(descriptor_of(x)) : "NoneType";
+        else
+            return nullptr;
+    }, v);
+}
+}  // namespace detail
+
+// A union (a local, or a field read again) narrowed to some of its members, as the union of
+// those. A field may hold another member by then (a call since the test): a TypeError (4.3 row
+// 10), its text from where (the field), expected (the narrowed members) and names (all of
+// them); a local cannot, and a generator's slot (generators.hpp) passes none.
+template <class Target, class... Ts>
+SNAKEHEAD_INLINE Target union_cast(const std::variant<Ts...>& v, const char* where = nullptr, const char* expected = "the narrowed type",
+                                   const char* names = nullptr, detail::NarrowForm form = detail::NarrowForm::narrowed)
+{
+    static constexpr bool kept[] = {variant_has<Ts, Target>::value...};
+    if (!kept[v.index()]) [[unlikely]]
+        detail::narrowed_type_fault(form, where, expected, names, v.index(), detail::held_object_name(v));
     return std::visit([](const auto& x) -> Target {
         using X = std::decay_t<decltype(x)>;
         if constexpr (variant_has<X, Target>::value)
             return Target{std::in_place_type<X>, x};
         else
-            fault(FaultKind::TypeError, "a union holds a member its narrowing ruled out");
+            return Target{};   // not reached: tested above
     }, v);
+}
+// A union as a union holding every one of its members (and maybe more): it cannot fail, which
+// the compiler checks.
+template <class Target, class... Ts>
+Target widen_union(const std::variant<Ts...>& v)
+{
+    static_assert((variant_has<Ts, Target>::value && ...), "widen_union: a member the target union does not hold");
+    return std::visit([](const auto& x) -> Target { return Target{std::in_place_type<std::decay_t<decltype(x)>>, x}; }, v);
+}
+
+// An overloaded function's implementation result (a union) as the union the chosen overload
+// gives: another member is a TypeError (4.3 row 12)
+template <class Target, class... Ts>
+SNAKEHEAD_INLINE Target overload_cast(const std::variant<Ts...>& v, const char* function, const char* expected, const char* names)
+{
+    return union_cast<Target>(v, function, expected, names, detail::NarrowForm::overload);
 }
 
 // A generic function's `T | None` parameter (std::variant<T, std::monostate>) where the call
@@ -1026,30 +1073,33 @@ auto tuple_concat(const A& a, const B& b)
 }
 
 // A field narrowed by isinstance(): the member it holds, read again where it is used. A call
-// since the test may have stored another member (Python's typing does not see it): a fault.
+// since the test may have stored another member (Python's typing does not see it): a TypeError
+// (SPEC.md 4.3 row 10), "field 'n' of 'C': expected T, got U" (where, expected, names: as
+// union_cast's).
 template <std::size_t K, class... Ts>
-SNAKEHEAD_INLINE const auto& narrowed_member(const std::variant<Ts...>& v)
+SNAKEHEAD_INLINE const auto& narrowed_member(const std::variant<Ts...>& v, const char* where, const char* expected, const char* names)
 {
     if (v.index() != K) [[unlikely]]
-        fault(FaultKind::TypeError, "a field narrowed by isinstance() holds another type where it is read");
+        detail::narrowed_type_fault(detail::NarrowForm::narrowed, where, expected, names, v.index(), detail::held_object_name(v));
     return *std::get_if<K>(&v);
 }
 
 // The result of an overloaded function's implementation (its own, wider type) as what the
 // overload called gives: one member of its union, or its object where it may be None. The
-// implementation returning another is a fault (CPython's typing does not check it either).
+// implementation returning another is a TypeError (SPEC.md 4.3 row 12; CPython's typing does
+// not check it): "f() returned U, but the overload chosen for this call gives T".
 template <std::size_t K, class... Ts>
-SNAKEHEAD_INLINE auto overload_member(std::variant<Ts...> v)
+SNAKEHEAD_INLINE auto overload_member(std::variant<Ts...> v, const char* function, const char* expected, const char* names)
 {
     if (v.index() != K) [[unlikely]]
-        fault(FaultKind::TypeError, "an overloaded function's implementation returned another type than its overload gives");
+        detail::narrowed_type_fault(detail::NarrowForm::overload, function, expected, names, v.index(), detail::held_object_name(v));
     return std::move(*std::get_if<K>(&v));
 }
 template <class T>
-SNAKEHEAD_INLINE T* overload_not_none(T* p)
+SNAKEHEAD_INLINE T* overload_not_none(T* p, const char* function, const char* expected)
 {
     if (p == nullptr) [[unlikely]]
-        fault(FaultKind::TypeError, "an overloaded function's implementation returned None where its overload gives an object");
+        detail::narrowed_type_fault(detail::NarrowForm::overload, function, expected, nullptr, 0, "NoneType");
     return p;
 }
 
@@ -1110,18 +1160,28 @@ inline const char* type_name(const Object* o) { return type_short_name(type_of(o
 
 namespace detail {
 [[noreturn]] SNAKEHEAD_COLD void narrowed_fault(const Object* o, const Descriptor* to, const char* attr);
+[[noreturn]] SNAKEHEAD_COLD void none_store_fault(const char* attr);
 // CPython's AttributeError for field attr of o, reported at the caller of the generated method
 // that calls this (a dataclass's, not inlined: CPython's traceback ends at its caller).
 [[noreturn]] SNAKEHEAD_COLD void unset_fault_in_caller(const Object* o, const char* attr);
 }  // namespace detail
 
 // A field narrowed by isinstance() to T, read again where it is used: a call since the test may
-// have stored another object (Python's typing does not see it): a TypeError fault.
+// have stored another object (Python's typing does not see it): a TypeError (SPEC.md 4.3 row
+// 10), "field 'n' of 'C': expected T, got U" (where: the field).
+// Read for its attribute attr (store: to store it), None by then is CPython's AttributeError
+// instead ('NoneType' object has no attribute 'attr'), as not_none_attr's.
 template <class T, class U>
-SNAKEHEAD_INLINE T* narrowed_as(U* o)
+SNAKEHEAD_INLINE T* narrowed_as(U* o, const char* where, const char* attr = nullptr, bool store = false)
 {
-    if (!is<T>(o)) [[unlikely]]
-        detail::narrowed_fault(o, &T::descriptor, nullptr);
+    if (!is<T>(o)) [[unlikely]] {
+        if (o == nullptr && attr != nullptr) {
+            if (store)
+                detail::none_store_fault(attr);
+            detail::narrowed_fault(nullptr, nullptr, attr);
+        }
+        detail::narrowed_type_fault(detail::NarrowForm::narrowed, where, type_short_name(&T::descriptor), nullptr, 0, type_name(o));
+    }
     return static_cast<T*>(o);
 }
 
@@ -1399,18 +1459,47 @@ template <class T>
 using member = snakehead::gc::Ref<T>;
 
 // A field narrowed by `is not None`, read again where it is used: None by then (a call since
-// the test stored it) is an AttributeError fault, as CPython's attribute access of None.
+// the test stored it). Passed on or stored, a TypeError (SPEC.md 4.3 row 11), "field 'n' of 'C':
+// expected T, got NoneType" (where: the field, expected: T's name); read for its attribute or
+// method attr (not_none_attr), CPython's AttributeError: 'NoneType' object has no attribute 'attr'
+// (not_none_store: CPython's text for a store).
 template <class T>
-SNAKEHEAD_INLINE T* not_none(T* p)
+SNAKEHEAD_INLINE T* not_none(T* p, const char* where, const char* expected)
 {
     if (p == nullptr) [[unlikely]]
-        fault(FaultKind::AttributeError, "'NoneType' object has no attribute (a field tested not None is None again)");
+        detail::narrowed_type_fault(detail::NarrowForm::narrowed, where, expected, nullptr, 0, "NoneType");
     return p;
 }
 template <class T>
-SNAKEHEAD_INLINE T* not_none(const member<T>& p)
+SNAKEHEAD_INLINE T* not_none(const member<T>& p, const char* where, const char* expected)
 {
-    return not_none(static_cast<T*>(p));
+    return not_none(static_cast<T*>(p), where, expected);
+}
+template <class T>
+SNAKEHEAD_INLINE T* not_none_attr(T* p, const char* attr)
+{
+    if (p == nullptr) [[unlikely]]
+        detail::narrowed_fault(nullptr, nullptr, attr);
+    return p;
+}
+template <class T>
+SNAKEHEAD_INLINE T* not_none_attr(const member<T>& p, const char* attr)
+{
+    return not_none_attr(static_cast<T*>(p), attr);
+}
+// ... and to store its attribute attr: 'NoneType' object has no attribute 'attr' and no
+// __dict__ for setting new attributes, CPython's text for a store
+template <class T>
+SNAKEHEAD_INLINE T* not_none_store(T* p, const char* attr)
+{
+    if (p == nullptr) [[unlikely]]
+        detail::none_store_fault(attr);
+    return p;
+}
+template <class T>
+SNAKEHEAD_INLINE T* not_none_store(const member<T>& p, const char* attr)
+{
+    return not_none_store(static_cast<T*>(p), attr);
 }
 
 // The end of a match statement whose every case returns (or raises), which the C++ compiler

@@ -66,7 +66,7 @@ snakehead::Int Node::data_or(snakehead::Int default_)
     SNK_ENTER();
     if (snakehead::any_is_int(data)) {
         // L27: return self.data
-        snakehead::Int tmp_1 = snakehead::unbox_int(data);
+        snakehead::Int tmp_1 = snakehead::unbox_int(data, "field 'data' of 'Node'");
         SNK_CHECK(27);
         return tmp_1;
     }
@@ -287,7 +287,7 @@ void main()
     snakehead::print(tmp_1, kind_of_1, kind_of_2);
     if (snakehead::any_is_int(e->payload)) {
         // L88: print("payload", e.payload * 7)
-        snakehead::Int tmp_2 = snakehead::unbox_int(e->payload);
+        snakehead::Int tmp_2 = snakehead::unbox_int(e->payload, "field 'payload' of 'Event'");
         SNK_CHECK(88);
         snakehead::print("payload", tmp_2 * 7);
     }
@@ -310,7 +310,7 @@ void main()
     SNK_CHECK(94);
     if (snakehead::any_is_object<Node>(n->data)) {
         // L96: print("child", n.data.label)
-        Node* tmp_3 = snakehead::unbox_object<Node>(n->data);
+        Node* tmp_3 = snakehead::unbox_object<Node>(n->data, "field 'data' of 'Node'");
         SNK_CHECK(96);
         snakehead::print("child", tmp_3->label);
     }
@@ -319,7 +319,7 @@ void main()
     auto [name, value] = pair;
     if (snakehead::any_is_int(value)) {
         // L101: print(name, value)
-        snakehead::Int tmp_4 = snakehead::unbox_int(value);
+        snakehead::Int tmp_4 = snakehead::unbox_int(value, nullptr);
         SNK_CHECK(101);
         snakehead::print(name, tmp_4);
     }
@@ -352,7 +352,7 @@ void main()
     SNK_CHECK(116);
     if (snakehead::any_is_int(k)) {
         // L118: print("kept", k)
-        snakehead::Int tmp_5 = snakehead::unbox_int(k);
+        snakehead::Int tmp_5 = snakehead::unbox_int(k, nullptr);
         SNK_CHECK(118);
         snakehead::print("kept", tmp_5);
     }
@@ -363,7 +363,7 @@ void main()
     SNK_CHECK(120);
     if (snakehead::any_is_str(held)) {
         // L122: print(held)
-        snakehead::str tmp_6 = snakehead::unbox_str(held);
+        snakehead::str tmp_6 = snakehead::unbox_str(held, nullptr);
         SNK_CHECK(122);
         snakehead::print(tmp_6);
     }
@@ -399,7 +399,7 @@ void main()
             bools += 1;
         } else if (snakehead::any_is_int(x)) {
             // L135: ints += x + 1
-            snakehead::Int tmp_7 = snakehead::unbox_int(x);
+            snakehead::Int tmp_7 = snakehead::unbox_int(x, nullptr);
             SNK_CHECK(135);
             ints += tmp_7 + 1;
         }
@@ -427,7 +427,7 @@ void main()
         SNK_SAFEPOINT(149);
         if (snakehead::any_is_int(__snk_v_x_149_12) && !snakehead::any_is_bool(__snk_v_x_149_12)) {
             // L149: [x * 2 for x in mixed if isinstance(x, int) and not isinstance(x, bool)]
-            snakehead::Int tmp_8 = snakehead::unbox_int(__snk_v_x_149_12);
+            snakehead::Int tmp_8 = snakehead::unbox_int(__snk_v_x_149_12, nullptr);
             SNK_CHECK(149);
             __snk_comp_149_12.append(tmp_8 * 2);
         }

@@ -23,7 +23,7 @@ through_union: may raise AttributeError; noalloc
 chained: may raise AttributeError; noalloc
 Node.__init__: noraise; noalloc
 Cursor.__init__: noraise; noalloc
-Cursor.walk_to_end: may raise AttributeError; noalloc
+Cursor.walk_to_end: may raise TypeError; noalloc
 leaf_else: may raise AttributeError; noalloc
 assigned_path: may raise AttributeError; may allocate: line 165 allocates a Leaf object (it escapes: stored in a field at line 165)
 survives_plain_code: noraise; may allocate: line 174 allocates a str

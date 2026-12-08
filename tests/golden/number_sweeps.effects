@@ -1,6 +1,6 @@
 quotient: may raise ZeroDivisionError; noalloc
 float_quotient: may raise ZeroDivisionError; noalloc
 compare: noraise; noalloc
-main: may raise ZeroDivisionError, OverflowError, ValueError; may allocate: line 44 allocates a list
+main: may raise ZeroDivisionError, OverflowError; may allocate: line 44 allocates a list
 $init: may raise ValueError; may allocate: line 8 allocates a list
 $start: may raise ValueError, ZeroDivisionError, OverflowError; may allocate: line 35 calls $init, which allocates a list (line 8)

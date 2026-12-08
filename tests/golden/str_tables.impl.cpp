@@ -358,28 +358,24 @@ void indexing()
     snakehead::print(tmp_2);
     // L98: print(sorted(ps), min(ps), max(ps))
     snakehead::list<std::pair<double, snakehead::Int>> tmp_3 = snakehead::sorted(ps, false);
-    SNK_CHECK(98);
     std::pair<double, snakehead::Int> tmp_4 = snakehead::list_min(ps);
     SNK_CHECK(98);
     std::pair<double, snakehead::Int> tmp_5 = snakehead::list_max(ps);
     SNK_CHECK(98);
     snakehead::print(tmp_3, tmp_4, tmp_5);
-    // L99: print(sorted([(-0.0, "b"), (0.0, "a"), (-1.5, "z")]))
-    snakehead::list<std::pair<double, snakehead::str>> tmp_6 = snakehead::sorted(snakehead::list<std::pair<double,
-                                                                                 snakehead::str>>{std::pair<double, snakehead::str>{-0.0, "b"}, std::pair<double, snakehead::str>{0.0, "a"}, std::pair<double, snakehead::str>{-1.5, "z"}},
-                                                                                 false);
-    SNK_CHECK(99);
-    snakehead::print(tmp_6);
+    snakehead::print(snakehead::sorted(snakehead::list<std::pair<double,
+                                       snakehead::str>>{std::pair<double, snakehead::str>{-0.0, "b"}, std::pair<double, snakehead::str>{0.0, "a"}, std::pair<double, snakehead::str>{-1.5, "z"}},
+                                       false));
     std::pair<double, snakehead::Int> best = snakehead::list_max_by(ps, lambda_closure_2{});
     SNK_CHECK(100);
     snakehead::print(std::get<0>(best) + snakehead::to_float(std::get<1>(best)));
     snakehead::Int k = 2;
     // L103: print(u[k] + u[k - 3])
-    snakehead::Int tmp_7 = snakehead::tuple_index(u, k);
+    snakehead::Int tmp_6 = snakehead::tuple_index(u, k);
     SNK_CHECK(103);
-    snakehead::Int tmp_8 = snakehead::tuple_index(u, k - 3);
+    snakehead::Int tmp_7 = snakehead::tuple_index(u, k - 3);
     SNK_CHECK(103);
-    snakehead::print(tmp_7 + tmp_8);
+    snakehead::print(tmp_6 + tmp_7);
 }
 
 // L106: def main() -> None:

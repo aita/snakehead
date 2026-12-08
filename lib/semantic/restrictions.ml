@@ -227,7 +227,7 @@ let private_names (m : module_) =
     ty x.ty;
     match x.e with
     | Call ((Func f | Generic (f, _)), _, _) | FuncRef f | GenericRef (f, _) -> func_ f
-    | Call (Ctor (c, _), _, _) | InstanceOf (_, c) | NarrowedAs (_, c, _) -> cls_ c
+    | Call (Ctor (c, _), _, _) | InstanceOf (_, c) | NarrowedAs (_, c, _, _) -> cls_ c
     | BoundMethod (_, me) -> cls_ me.mcls
     | Const { kruntime = None; kmod; kname; _ } -> name kmod kname
     | EnumMember (en, _) -> name en.emod en.ename

@@ -209,20 +209,20 @@ snakehead::str describe(snakehead::Any x)
         // L66: True:
         bool and_1 = snakehead::any_is_bool(x);
         if (and_1) {
-            bool tmp_1 = snakehead::unbox_bool(x);
+            bool tmp_1 = snakehead::unbox_bool(x, nullptr);
             SNK_CHECK(66);
             and_1 = tmp_1;
         }
         if (and_1) {
             return "yes";
         } else if (snakehead::any_is_bool(x)) {
-            bool b = snakehead::unbox_bool(x);
+            bool b = snakehead::unbox_bool(x, nullptr);
             SNK_CHECK(68);
             return snakehead::format("bool ", b);
         } else {
             snakehead::Int n;
             if (snakehead::any_is_int(x)) {
-                n = snakehead::unbox_int(x);
+                n = snakehead::unbox_int(x, nullptr);
                 SNK_CHECK(70);
                 if (n < 0) {
                     __snk_matched_63_4 = true;
@@ -231,34 +231,35 @@ snakehead::str describe(snakehead::Any x)
             }
             if (!__snk_matched_63_4) {
                 if (snakehead::any_is_int(x)) {
-                    n = snakehead::unbox_int(x);
+                    n = snakehead::unbox_int(x, nullptr);
                     SNK_CHECK(72);
                     return snakehead::format("int ", n + 1);
                 } else if (snakehead::any_is_float(x)) {
-                    double v = snakehead::unbox_float(x);
+                    double v = snakehead::unbox_float(x, nullptr);
                     SNK_CHECK(74);
                     return snakehead::format("float ", v * 2.0);
                 } else if (snakehead::any_is_str(x)) {
-                    snakehead::str t = snakehead::unbox_str(x);
+                    snakehead::str t = snakehead::unbox_str(x, nullptr);
                     SNK_CHECK(76);
                     return snakehead::format("str ", t.upper());
                 } else if (snakehead::any_is_list(x)) {
-                    snakehead::list<snakehead::Any> xs = snakehead::unbox_list(x);
+                    snakehead::list<snakehead::Any> xs = snakehead::unbox_list(x, nullptr);
                     SNK_CHECK(78);
                     return snakehead::format("list of ", snakehead::len(xs));
                 } else if (snakehead::any_is_dict(x)) {
-                    snakehead::dict<snakehead::str, snakehead::Any> d = snakehead::unbox_dict(x);
+                    snakehead::dict<snakehead::str, snakehead::Any> d = snakehead::unbox_dict(x,
+                                                                                              nullptr);
                     SNK_CHECK(80);
                     return snakehead::format("dict of ", snakehead::len(d));
                 } else if (snakehead::any_is_object<Circle>(x)) {
                     // L82: r):
-                    Circle* tmp_2 = snakehead::unbox_object<Circle>(x);
+                    Circle* tmp_2 = snakehead::unbox_object<Circle>(x, nullptr);
                     SNK_CHECK(82);
                     double r = tmp_2->r;
                     return snakehead::format("circle ", r);
                 } else if (snakehead::any_is_object<Shape>(x)) {
                     // L84: nm):
-                    Shape* tmp_3 = snakehead::unbox_object<Shape>(x);
+                    Shape* tmp_3 = snakehead::unbox_object<Shape>(x, nullptr);
                     SNK_CHECK(84);
                     snakehead::str nm = tmp_3->name;
                     return snakehead::format("shape ", nm);

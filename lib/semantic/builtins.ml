@@ -86,10 +86,9 @@ let builtin_const k ty loc v =
   mk (Const { kname = name; kty = ty; kvalue = v; kint = None; kmod = ""; kruntime = Some k; kcls = None }) ty loc
 
 (* What a key function may give: values compared with < as CPython compares them. A tuple
-   holding a float compares as CPython's while it holds no nan; one with a nan fails
-   (snakehead::detail::check_tuple_nan: CPython compares tuples with == first, which takes the same
-   nan object as equal to itself). A type parameter bound by snakehead.Ordered stands for one of
-   those (or a fixed-width number). *)
+   holding a float compares by value (snakehead::detail::py_lt, SPEC.md 4.3 row 8: CPython takes
+   the same nan object as equal to itself first). A type parameter bound by snakehead.Ordered
+   stands for one of those (or a fixed-width number). *)
 let key_comparable =
   let ordered_param = function TVar n -> bound_of n = Some TOrdered | _ -> false in
   function
@@ -102,16 +101,6 @@ let key_comparable =
    orders them, which are those a key may give (a missing key is the identity) and fixed-width
    numbers. *)
 let sortable = function TFixed _ -> true | t -> key_comparable t
-
-(* Sorting such elements may fail: a tuple holding a nan (runtime detail::check_tuple_nan, the
-   interim gap until SPEC.md 4.3 row 8 compares them by value). A type parameter bound by
-   snakehead.Ordered may stand for a float, or for a tuple holding one, alone or as a tuple's
-   item. *)
-let tuple_with_float =
-  let ordered_param = function TVar n -> bound_of n = Some TOrdered | _ -> false in
-  function
-  | TTuple ts -> List.exists (fun t -> t = TFloat || ordered_param t) ts
-  | t -> ordered_param t
 
 (* str() and repr() of a type object (type(x)): <class 'mod.C'>, as CPython writes it. *)
 let type_repr loc (x : expr) =
@@ -184,7 +173,7 @@ let exc_text ~repr loc (x : expr) =
                   (if repr then "repr" else "str") c.cname (List.hd ks).cname name);
         List.fold_right (fun (k : cls) rest ->
             let m = Option.get (find_method k name) in
-            let as_k = mk (NarrowedAs (x, k, None)) (TClass k) loc in
+            let as_k = mk (NarrowedAs (x, k, None, Passed)) (TClass k) loc in
             mk (IfExp (mk (InstanceOf (x, k)) TBool loc, mk (Call (Method m, [ as_k ], [ 0 ])) TStr loc, rest)) TStr loc)
           ks (rt false)))
   | TOptional (TClass c) ->

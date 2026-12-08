@@ -717,7 +717,7 @@ and check_attribute fs loc (base : A.expr) attr =
   | _ -> field_access fs loc (check_expr fs base) attr
 
 and field_access fs loc (b : expr) attr =
-  let b = as_bound b in
+  let b = attribute_read (as_bound b) attr in
   match b.ty with
   | TClass c when is_typeddict c ->
     error loc "a TypedDict's keys are read as d[\"%s\"] (it has no attribute %s)" attr attr
@@ -787,6 +787,14 @@ and field_access fs loc (b : expr) attr =
     | "value" -> call_builtin EnumValue (enum_value_ty en) loc [ b ]
     | _ -> error loc "%s has no attribute %s (an Enum member has .name and .value)" en.ename attr)
   | t -> error loc "%s has no attribute %s" (ty_name t) attr
+
+(* A field narrowed by `is not None` read for its attribute or method [attr]: None by then is
+   CPython's AttributeError, which names it (SPEC.md 4.3 row 11) *)
+and attribute_read (b : expr) attr =
+  match b.e with
+  | NotNone (y, Passed) -> { b with e = NotNone (y, Attr attr) }
+  | NarrowedAs (y, d, None, Passed) -> { b with e = NarrowedAs (y, d, None, Attr attr) }
+  | _ -> b
 
 (* Whether the function being checked is a generator (its body yields) *)
 and generator_body fs = W.contains_yield fs.body_ast
@@ -1003,9 +1011,9 @@ and check_compare_ fs loc (a : A.expr) ops cs =
     (* a value narrowed already (`a.next = b`, then `if a.next is not None`) is tested as itself,
        as mypy does *)
     let x = match x.e with
-      | NotNone ({ e = Field _; _ } as y) | UnionGet (({ e = Field _ | Local _; _ } as y), _) -> y
+      | NotNone (({ e = Field _; _ } as y), _) | UnionGet (({ e = Field _ | Local _; _ } as y), _) -> y
       | Call (Builtin { bk = AnyGet _; _ }, [ y ], _) -> y   (* an Any narrowed already: the box *)
-      | NarrowedAs (({ e = Field _; _ } as y), _, None) -> y
+      | NarrowedAs (({ e = Field _; _ } as y), _, None, _) -> y
       | Local v when (match v.vty with TOptional _ -> true | TUnion ts -> List.mem TNone ts | _ -> false) ->
         { x with ty = v.vty }
       | _ -> x in
@@ -1198,7 +1206,7 @@ and check_chain fs loc (a : A.expr) ops (cs : A.expr list) =
     (* tuple order: field by field *)
     if not (equal_ty x.ty y.ty) then error loc "comparing %s and %s is not supported" (ty_name x.ty) (ty_name y.ty);
     if not (nt_ordered (generic_of c)) then
-      error loc "ordering %s is supported when its fields are ints, strs or bools yet (CPython compares a float with == first, which a nan fails)" c.cname;
+      error loc "ordering %s is supported when its fields are ints, floats, strs or bools yet" c.cname;
     Hashtbl.replace nt_order_used (c.cmod, c.cname, (match op with A.Lt -> "lt_" | A.LtE -> "le_" | A.Gt -> "gt_" | _ -> "ge_")) ();
     mk (Compare (op, x, y)) TBool loc
   | [ (A.Lt | A.LtE | A.Gt | A.GtE) as op ], [ ({ ty = TClass c; _ } as x); y ] when c.dataclass ->
@@ -2237,7 +2245,7 @@ and builtin_sorted fs loc args kws =
     let key, reverse, order = sort_kws fs loc t kws in
     call_rt_ (runtime ~fails:true ~allocates:"allocates a list" (CFunc "snakehead::sorted_by")) (TList t) loc [ x; Option.get key; reverse ] (0 :: order)
   | [ ({ ty = TList t; _ } as x) ] when sortable t ->
-    call_rt (runtime ~fails:(tuple_with_float t) ~allocates:"allocates a list" (CFunc "snakehead::sorted")) (TList t) loc [ x; sort_reverse fs loc kws ]
+    call_rt (runtime ~allocates:"allocates a list" (CFunc "snakehead::sorted")) (TList t) loc [ x; sort_reverse fs loc kws ]
   | [ x ] -> error loc "sorted() of a %s is not supported yet" (ty_name x.ty)
   | _ -> assert false
 
@@ -2415,7 +2423,7 @@ and attr_builtin_const fs loc n (args : A.expr list) =
     | "hasattr", _ -> plain_obj (); is_set ~opt:optional
     | _, Some d when optional ->
       plain_obj ();
-      let v = field_access fs loc (mk (NotNone x) (TClass c) loc) attr in
+      let v = field_access fs loc (mk (NotNone (x, Passed)) (TClass c) loc) attr in
       let d = expect_ty d.loc ~target:v.ty (check_expr fs ~expected:v.ty d) in
       if not (plain_read d) then error d.loc "getattr()'s default is supported as a name, a field or a literal yet";
       mk (IfExp (is_set ~opt:true, v, d)) v.ty loc
@@ -2438,14 +2446,14 @@ and attr_builtin_const fs loc n (args : A.expr list) =
     let of_sub d =
       let i = mk (InstanceOf (x, d)) TBool loc in
       match find_field d attr with
-      | Some f -> mk (And [ i; mk (HasField (mk (NarrowedAs (x, d, None)) (TClass d) loc, f, false)) TBool loc ]) TBool loc
+      | Some f -> mk (And [ i; mk (HasField (mk (NarrowedAs (x, d, None, Passed)) (TClass d) loc, f, false)) TBool loc ]) TBool loc
       | None -> i in
     match (n, ds, default) with
     | "hasattr", [ d ], _ -> of_sub d
     | "hasattr", _, _ -> mk (Or (List.map of_sub ds)) TBool loc
-    | _, [ d ], None -> field_access fs loc (mk (NarrowedAs (x, d, Some attr)) (TClass d) loc) attr
+    | _, [ d ], None -> field_access fs loc (mk (NarrowedAs (x, d, Some attr, Passed)) (TClass d) loc) attr
     | _, [ d ], Some dflt ->
-      let v = field_access fs loc (mk (NarrowedAs (x, d, Some attr)) (TClass d) loc) attr in
+      let v = field_access fs loc (mk (NarrowedAs (x, d, Some attr, Passed)) (TClass d) loc) attr in
       let dv = expect_ty dflt.loc ~target:v.ty (check_expr fs ~expected:v.ty dflt) in
       if not (plain_read dv) then error dflt.loc "getattr()'s default is supported as a name, a field or a literal yet";
       mk (IfExp (of_sub d, v, dv)) v.ty loc
@@ -2476,7 +2484,7 @@ and setattr_stmt fs loc (o : A.expr) attr (v : A.expr) =
       | Some fld ->
         if d.frozen then error loc "%s is frozen" d.cname;
         fs.narrowed <- drop_field attr fs.narrowed;
-        let obj = mk (NarrowedAs (x, d, Some attr)) (TClass d) loc in
+        let obj = mk (NarrowedAs (x, d, Some attr, Passed)) (TClass d) loc in
         let fty = member_ty d fld.fty in
         let value = expect_ty v.loc ~target:fty (check_expr fs ~expected:fty v) in
         [ mk_stmt (SetField (obj, d, fld, value)) loc ]
@@ -2779,7 +2787,7 @@ and plain_read (y : expr) =
   match y.e with
   | Local _ | Self | Const _ | Int _ | Float _ | Bool _ | Str _ | None_ | EnumMember _ -> true
   | Field (o, _, _) -> plain_read o
-  | Widen z | UnionGet (z, _) | NotNone z | NarrowedAs (z, _, None) -> plain_read z
+  | Widen z | UnionGet (z, _) | NotNone (z, _) | NarrowedAs (z, _, None, _) -> plain_read z
   | Neg { e = Int _ | Float _; _ } -> true
   | _ -> false
 
@@ -3040,7 +3048,7 @@ and cffi_ffi loc m attr =
 
 (* A call of method [attr] of [b] (checked; [f] is the call's function, b.attr). *)
 and method_call fs loc (f : A.expr) (b : expr) attr args kws =
-  let b = as_bound b in
+  let b = attribute_read (as_bound b) attr in
   let kws = match b.ty with TList _ when attr = "sort" -> no_none_key kws | _ -> kws in
   (* an IntEnum or StrEnum member has its value's methods too *)
   let b = match b.ty with
@@ -3078,7 +3086,7 @@ and method_call fs loc (f : A.expr) (b : expr) attr args kws =
     if args <> [] then error loc "sort() takes no positional arguments";
     if not (sortable t) then error loc "sorting a list[%s] is not supported" (ty_name t);
     let reverse = sort_reverse fs loc kws in
-    call_rt (method_fact ~allocates:"sorts a list, which can allocate (the merge area)" ~writes:true ~fails:(tuple_with_float t) "sort") TNone loc
+    call_rt (method_fact ~allocates:"sorts a list, which can allocate (the merge area)" ~writes:true ~fails:false "sort") TNone loc
       [ b; reverse ]
   | TStr when (attr = "startswith" || attr = "endswith") && kws = []
               && (match args with [ { desc = A.Tuple _; _ } ] -> true | _ -> false) ->
@@ -6529,7 +6537,7 @@ and assign_field fs loc (target : A.expr) f (value : A.expr) =
   let t = check_expr_ fs target in
   (* the field itself, not what a narrowing reads it as *)
   let t = match t.e with
-    | NotNone x | UnionGet (({ e = Field _; _ } as x), _) | NarrowedAs (x, _, None)
+    | NotNone (x, _) | UnionGet (({ e = Field _; _ } as x), _) | NarrowedAs (x, _, None, _)
     | Call (Builtin { bk = AnyGet _; _ }, [ ({ e = Field _; _ } as x) ], _) -> x
     | _ -> t in
   let prop_set () =
@@ -6554,6 +6562,11 @@ and assign_field fs loc (target : A.expr) f (value : A.expr) =
     (match (narrow_key t, assigned_narrowing fty given) with
      | Some id, Some n -> fs.narrowed <- (id, n) :: fs.narrowed
      | _ -> ());
+    (* through a field tested `is not None` that is None again: CPython's AttributeError of a store *)
+    let obj = match obj.e with
+      | NotNone (y, Attr a) -> { obj with e = NotNone (y, AttrStore a) }
+      | NarrowedAs (y, d, None, Attr a) -> { obj with e = NarrowedAs (y, d, None, AttrStore a) }
+      | _ -> obj in
     one (SetField (obj, c, fld, x))
   | Const { kcls = Some _; kname; _ } -> error loc "%s is a ClassVar: assigning it is not supported (it is a constant of the class)" kname
   | Call (Method m, [ obj ], _) when is_host_property m && host_setter m <> None ->

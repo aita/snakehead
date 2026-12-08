@@ -39,51 +39,12 @@ struct ListSlot<bool> {
     static inline const bool& get(const type& s) { return s.v; }
 };
 
-// A tuple holding a float (a sort key, an element sorted, min/max): CPython compares tuples item
-// by item, first by ==, where it takes the same float object as equal to itself even when it is
-// a nan. Which objects are the same is not known here, so a nan in one faults. (A float alone
-// with a nan needs no fault: CPython's sort and min_max use only <, and listsort.hpp makes the
-// same comparisons.)
-template <class X>
-constexpr bool tuple_with_float_v = false;
-template <class A, class B>
-constexpr bool tuple_with_float_v<std::pair<A, B>> = std::is_floating_point_v<A> || std::is_floating_point_v<B>;
-template <class... Ts>
-constexpr bool tuple_with_float_v<std::tuple<Ts...>> = (std::is_floating_point_v<Ts> || ...);
-template <class X>
-bool nan_in(const X& x)
-{
-    if constexpr (std::is_floating_point_v<X>)
-        return std::isnan(x);
-    else
-        return false;
-}
-template <class A, class B>
-bool nan_in(const std::pair<A, B>& p)
-{
-    return nan_in(p.first) || nan_in(p.second);
-}
-template <class... Ts>
-bool nan_in(const std::tuple<Ts...>& t)
-{
-    return std::apply([](const auto&... x) { return (nan_in(x) || ...); }, t);
-}
-inline constexpr const char* tuple_nan_text =
-    "comparing tuples with a nan (CPython compares their items with == first, where a nan equals itself only as the same float object, which compiled code cannot tell)";
-template <class X>
-SNAKEHEAD_INLINE bool has_tuple_nan(const X& x)
-{
-    if constexpr (tuple_with_float_v<X>)
-        return nan_in(x);
-    else
-        return false;
-}
-template <class X>
-SNAKEHEAD_INLINE void check_tuple_nan(const X& x)
-{
-    if (has_tuple_nan(x)) [[unlikely]]
-        fault(FaultKind::ValueError, tuple_nan_text);
-}
+// Tuples (a sort key, an element sorted, min/max) compare by value (SPEC.md 4.3 row 8): under
+// C++20, std::pair's and std::tuple's < go through <=>, which stops at the first items that are
+// not equal, an unordered nan included, so (nan, 1) < (nan, 2) is False, as CPython answers for
+// two nan objects. CPython takes the same float object as equal to itself first, which compiled
+// code cannot tell (8.1 item 13). A float alone: CPython's sort and min_max use only <, and
+// listsort.hpp makes the same comparisons.
 }  // namespace detail
 
 namespace detail {
@@ -246,14 +207,10 @@ public:
 
     // xs.sort(), xs.sort(reverse=True): CPython's sort (listsort.hpp), so its comparisons and
     // the order of a float list with a nan are CPython's. With reverse=True the list is reversed,
-    // sorted and reversed again, as CPython does it (equal elements keep their order). A tuple
-    // holding a nan faults (detail::check_tuple_nan), before anything moves.
+    // sorted and reversed again, as CPython does it (equal elements keep their order). Tuples
+    // compare by value (row 8).
     void sort(bool descending = false) const
     {
-        if constexpr (detail::tuple_with_float_v<T>) {
-            for (auto& s : o_->items)
-                detail::check_tuple_nan(Slot::get(s));
-        }
         moving();
         auto& v = o_->items;
         const auto n = static_cast<std::ptrdiff_t>(v.size());
@@ -361,8 +318,8 @@ public:
     // adds to it is a ValueError, raised after the sort, the list sorted); then CPython's sort of
     // the keys, the elements moved with them, reversed before and after for reverse=True as in
     // sort(). A key that raises leaves the list as it was, its exception pending (the caller
-    // tests). A tuple key holding a nan faults, the list as it was. The faults come after
-    // sort_keyed_ has returned, so they skip none of its vectors (SPEC.md 5.2 I1).
+    // tests). Tuple keys compare by value (row 8). The fault comes after sort_keyed_ has
+    // returned, so it skips none of its vectors (SPEC.md 5.2 I1).
     template <class F>
     void sort_by(F key, bool descending = false) const
     {
@@ -390,12 +347,6 @@ public:
             if (raised()) [[unlikely]] {
                 put_back();
                 return nullptr;
-            }
-        }
-        for (const K& k : keys) {
-            if (detail::has_tuple_nan(k)) [[unlikely]] {
-                put_back();
-                return detail::tuple_nan_text;
             }
         }
         const auto n = static_cast<std::ptrdiff_t>(items.size());
@@ -573,17 +524,15 @@ list<T> sorted_by(const list<T>& xs, F key, bool descending = false)
 
 // min(xs) and max(xs) as CPython's min_max walks them: the first element, replaced by a
 // later one that compares less (min) or greater (max), so a float nan is the result only
-// where it is first; ValueError on an empty list. A tuple holding a nan faults
-// (detail::check_tuple_nan).
+// where it is first; ValueError on an empty list. Tuples compare by value (row 8).
 template <class T>
 T list_min(const list<T>& xs)
 {
     if (xs.size().value() == 0) [[unlikely]]
         fault(FaultKind::ValueError, "min() iterable argument is empty");
     T best = xs.unchecked(0);
-    detail::check_tuple_nan(best);
     for (std::int64_t i = 1; i < xs.size().value(); ++i)
-        if (detail::check_tuple_nan(xs.unchecked(i)), xs.unchecked(i) < best)
+        if (xs.unchecked(i) < best)
             best = xs.unchecked(i);
     return best;
 }
@@ -593,9 +542,8 @@ T list_max(const list<T>& xs)
     if (xs.size().value() == 0) [[unlikely]]
         fault(FaultKind::ValueError, "max() iterable argument is empty");
     T best = xs.unchecked(0);
-    detail::check_tuple_nan(best);
     for (std::int64_t i = 1; i < xs.size().value(); ++i)
-        if (detail::check_tuple_nan(xs.unchecked(i)), best < xs.unchecked(i))
+        if (best < xs.unchecked(i))
             best = xs.unchecked(i);
     return best;
 }
@@ -626,13 +574,11 @@ T list_min_by_(const list<T>& xs, F key)
     auto best_key = key(best);
     if (raised()) [[unlikely]]
         return best;   // the key raised: pending, the caller tests
-    detail::check_tuple_nan(best_key);
     for (std::int64_t i = 1; i < xs.size().value(); ++i) {
         T x = xs.unchecked(i);
         auto k = key(x);
         if (raised()) [[unlikely]]
             return best;
-        detail::check_tuple_nan(k);
         if (k < best_key) {
             best = x;
             best_key = k;
@@ -647,13 +593,11 @@ T list_max_by_(const list<T>& xs, F key)
     auto best_key = key(best);
     if (raised()) [[unlikely]]
         return best;   // the key raised: pending, the caller tests
-    detail::check_tuple_nan(best_key);
     for (std::int64_t i = 1; i < xs.size().value(); ++i) {
         T x = xs.unchecked(i);
         auto k = key(x);
         if (raised()) [[unlikely]]
             return best;
-        detail::check_tuple_nan(k);
         if (best_key < k) {
             best = x;
             best_key = k;
@@ -697,8 +641,7 @@ T list_max_or(const list<T>& xs, std::type_identity_t<T> fallback)
 }
 
 // min(a, b, c, key=f) and max(...): each key once, in order. The key may return a tuple
-// holding a float (builtins.ml, key_comparable), so a nan in it faults as in list_min_by: the
-// interim gap of sort's tuple check (COMPILER.md), until SPEC 4.3 row 8 compares them by value.
+// holding a float (builtins.ml, key_comparable), compared by value (row 8).
 template <class F, class T, class... Ts>
 T min_by(F key, T first, Ts... rest)
 {
@@ -706,14 +649,12 @@ T min_by(F key, T first, Ts... rest)
     auto best_key = key(best);
     if (raised()) [[unlikely]]
         return best;   // the key raised: pending, the caller tests
-    detail::check_tuple_nan(best_key);
     ([&](T x) {
         if (raised()) [[unlikely]]
             return;    // an earlier key raised: no more calls
         auto k = key(x);
         if (raised()) [[unlikely]]
             return;
-        detail::check_tuple_nan(k);
         if (k < best_key) {
             best = x;
             best_key = k;
@@ -728,14 +669,12 @@ T max_by(F key, T first, Ts... rest)
     auto best_key = key(best);
     if (raised()) [[unlikely]]
         return best;   // the key raised: pending, the caller tests
-    detail::check_tuple_nan(best_key);
     ([&](T x) {
         if (raised()) [[unlikely]]
             return;    // an earlier key raised: no more calls
         auto k = key(x);
         if (raised()) [[unlikely]]
             return;
-        detail::check_tuple_nan(k);
         if (best_key < k) {
             best = x;
             best_key = k;

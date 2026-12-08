@@ -230,13 +230,13 @@ snakehead::str show(snakehead::Any v)
     }
     if (snakehead::any_is_int(v)) {
         // L25: return f"int {v}"
-        snakehead::Int tmp_1 = snakehead::unbox_int(v);
+        snakehead::Int tmp_1 = snakehead::unbox_int(v, nullptr);
         SNK_CHECK(25);
         return snakehead::format("int ", tmp_1);
     }
     if (snakehead::any_is_str(v)) {
         // L27: return f"str {v}"
-        snakehead::str tmp_2 = snakehead::unbox_str(v);
+        snakehead::str tmp_2 = snakehead::unbox_str(v, nullptr);
         SNK_CHECK(27);
         return snakehead::format("str ", tmp_2);
     }

@@ -323,17 +323,21 @@ and edesc =
   | IsInstance of expr * int  (** isinstance(x, T): x, a union, holds the member with this index *)
   | InstanceOf of expr * cls
       (** isinstance(x, C) of an object (or None): x is not None and its type is C or derives from it *)
-  | NarrowedAs of expr * cls * string option
+  | NarrowedAs of expr * cls * string option * none_use
       (** a field narrowed by isinstance() to a subclass, read again as it: a TypeError if it
-          holds another object by now; with an attribute's name, an object read for an attribute
-          only that subclass has (getattr): CPython's AttributeError otherwise *)
+          holds another object by now (4.3 row 10), or None where its use (the last part) reads
+          or stores an attribute: CPython's AttributeError, as NotNone's; with an attribute's
+          name (the third part), an object read for an attribute only that subclass has
+          (getattr): CPython's AttributeError otherwise *)
   | TypeOf of expr  (** type(x) *)
   | TypeRef of ty  (** a class (or a built-in type) named as a value: int, Shape *)
   | Closure of func  (** a nested def or a lambda, with the outer locals it reads (captures) *)
   | FuncRef of func  (** a module function as a value *)
   | GenericRef of func * ty list  (** a generic function as a value, with its type arguments *)
   | BoundMethod of expr * meth  (** obj.method as a value: the object is read now *)
-  | NotNone of expr  (** a field narrowed by `is not None`, read again: an AttributeError if None by now *)
+  | NotNone of expr * none_use
+      (** a field narrowed by `is not None`, read again: None by now raises as its use says
+          (SPEC.md 4.3 row 11) *)
   | HasField of expr * field * bool
       (** hasattr(x, "f") of a field of x's class (item 6): whether it is set, which only a
           field that may be read before it is set (checked_field) can be not; with true, x may be
@@ -351,6 +355,12 @@ and edesc =
   | Bytes of string  (** a bytes literal: its bytes *)
 
 and fpart = FLit of string | FValue of expr | FFixed of expr * int
+
+(* What a narrowed field read again (NotNone) is used for, which decides what None raises then *)
+and none_use =
+  | Passed  (** passed on or stored: a TypeError (4.3 row 11) *)
+  | Attr of string  (** its attribute or method read: CPython's AttributeError *)
+  | AttrStore of string  (** its attribute stored: CPython's AttributeError for a store *)
 
 and const = {
   kname : string;
@@ -855,11 +865,11 @@ let td_required c name = match (generic_of c).ckind with CKTypedDict nr -> not (
    class (module and name): only those are generated. Lifetime: one program. *)
 let nt_order_used : (string * string * string, unit) Hashtbl.t = Hashtbl.create 8
 
-(* A NamedTuple whose fields order it as a tuple does (<, <=, >, >=): ints, strs and bools, or
-   Literals of them (a float is not among them: CPython compares items with == first, which a
-   nan fails). *)
+(* A NamedTuple whose fields order it as a tuple does (<, <=, >, >=): ints, floats, strs and
+   bools, or Literals of them. A float compares by value (SPEC.md 4.3 row 8: a nan equals
+   nothing, where CPython takes the same nan object as equal to itself). *)
 let nt_ordered c =
-  is_namedtuple c && List.for_all (fun f -> match f.fty with TInt | TStr | TBool | TLiteral ((TInt | TStr | TBool), _) -> true | _ -> false) c.fields
+  is_namedtuple c && List.for_all (fun f -> match f.fty with TInt | TFloat | TStr | TBool | TLiteral ((TInt | TStr | TBool), _) -> true | _ -> false) c.fields
 
 
 (* The user classes a type names (their definitions), onto [acc]. *)
@@ -1108,7 +1118,7 @@ let children (x : expr) =
   | Closure _ | FuncRef _ | GenericRef _ | Comp _ -> []
   | Call (_, xs, _) | And xs | Or xs | ListLit xs | TupleLit xs | Chain (xs, _) -> xs
   | Field (y, _, _) | Neg y | Not y | ToFloat y | Widen y | ToUnion (_, y) | WidenUnion y | UnionCast y | UnionGet (y, _) | IsInstance (y, _) | Truth y | IsNone (y, _)
-  | BoundMethod (y, _) | NotNone y | InstanceOf (y, _) | NarrowedAs (y, _, _) | TypeOf y | HasField (y, _, _) -> [ y ]
+  | BoundMethod (y, _) | NotNone (y, _) | InstanceOf (y, _) | NarrowedAs (y, _, _, _) | TypeOf y | HasField (y, _, _) -> [ y ]
 
   | Arith (_, a, b) | Compare (_, a, b) | Index (a, b) | Operator (_, _, _, a, b) -> [ a; b ]
   | IfExp (a, b, c) -> [ a; b; c ]

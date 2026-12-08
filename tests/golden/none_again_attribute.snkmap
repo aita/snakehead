@@ -1,0 +1,50 @@
+snakehead-sourcemap 1
+file none_again_attribute.cppm none_again_attribute.py
+0 49 main()
+21 6 class Item:
+36 14 class Holder:
+file none_again_attribute.impl.cpp none_again_attribute.py
+0 49 main()
+21 7 def __init__(self, name: str) -> None:
+26 8 self.name = name
+f 22 27 7 __init__
+30 10 def describe(self) -> str:
+35 11 return "item " + self.name
+f 31 36 10 describe
+51 15 def __init__(self) -> None:
+57 16 self.item: Item | None = Item("a")
+f 52 60 15 __init__
+63 18 def clear(self) -> None:
+68 19 self.item = None
+f 64 69 18 clear
+84 22 def main() -> None:
+90 23 h = Holder()
+92 24 if h.item is not None:
+93 25 print(h.item.name)
+94 26 h.clear()
+96 27 try:
+98 28 print(h.item.name)
+l 97 99
+101 30 print("AttributeError:", e)
+l 100 102
+103 27 try:
+106 31 h.item = Item("b")
+109 32 if h.item is not None:
+111 33 print(h.item.describe())
+114 34 h.clear()
+116 35 try:
+120 36 print(h.item.describe())
+l 117 124
+126 38 print("AttributeError:", e)
+l 125 127
+128 35 try:
+131 39 h.item = Item("c")
+134 40 if h.item is not None:
+135 41 h.clear()
+137 42 try:
+139 43 h.item.name = "d"
+l 138 140
+142 45 print("AttributeError:", e)
+l 141 143
+144 42 try:
+f 85 146 22 main

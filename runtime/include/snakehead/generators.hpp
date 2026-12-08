@@ -551,7 +551,7 @@ template <class Target, class E>
 Target as_element(const E& v)
 {
     if constexpr (detail::is_variant_v<E> && !std::is_same_v<E, Target>)
-        return union_cast<Target>(v);
+        return widen_union<Target>(v);   // the inner members are among the outer ones
     else
         return v;
 }

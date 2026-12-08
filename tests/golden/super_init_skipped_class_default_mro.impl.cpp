@@ -914,7 +914,7 @@ void show(snakehead::str name, B* o)
     // L191: print("  by name", by_name if isinstance(by_name, str) else "", "protocol", y_of(o) if hasattr(o, "y") else "-")
     snakehead::str value_1;
     if (snakehead::any_is_str(by_name)) {
-        snakehead::str tmp_4 = snakehead::unbox_str(by_name);
+        snakehead::str tmp_4 = snakehead::unbox_str(by_name, nullptr);
         SNK_CHECK(191);
         value_1 = tmp_4;
     } else {
@@ -1010,8 +1010,8 @@ void main()
     Slots* o = snakehead::init(skipoverslots_obj.make());
     SNK_CHECK(211);
     snakehead::print("over slots", snakehead::field_is_readable(o, &Slots::fields_set_, 1, 1),
-                     snakehead::is<OverSlots>(o) && snakehead::field_is_readable(snakehead::narrowed_as<OverSlots, Slots>(o), &OverSlots::fields_set_, 0, 1),
-                     snakehead::is<OverSlots>(o) && snakehead::field_is_readable(snakehead::narrowed_as<OverSlots, Slots>(o), &OverSlots::fields_set_, 0, 1) ? snakehead::get_field_d(static_cast<OverSlots*>(o), &OverSlots::z, &OverSlots::fields_set_, 0, 1, "z") : snakehead::Int(-1));
+                     snakehead::is<OverSlots>(o) && snakehead::field_is_readable(snakehead::narrowed_as<OverSlots, Slots>(o, nullptr), &OverSlots::fields_set_, 0, 1),
+                     snakehead::is<OverSlots>(o) && snakehead::field_is_readable(snakehead::narrowed_as<OverSlots, Slots>(o, nullptr), &OverSlots::fields_set_, 0, 1) ? snakehead::get_field_d(static_cast<OverSlots*>(o), &OverSlots::z, &OverSlots::fields_set_, 0, 1, "z") : snakehead::Int(-1));
     Slots* g = snakehead::init(skipoverslotsagain_obj.make());
     SNK_CHECK(213);
     snakehead::print("over slots again", snakehead::field_is_readable(g, &Slots::fields_set_, 1, 1),

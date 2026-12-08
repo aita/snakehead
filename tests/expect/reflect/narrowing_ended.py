@@ -3,7 +3,7 @@
 # expect-cpython: AttributeError
 """4.5 (the review's test): a reflective write ends the narrowing of fields, as a call does.
 h.item was tested `is not None`; setattr() by name sets it to None; the read after reads the
-field again (snakehead::not_none), which faults where CPython raises AttributeError, at the same
+field again (snakehead::not_none_attr), which raises CPython's AttributeError, at the same
 line."""
 from typing import Any
 

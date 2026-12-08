@@ -64,8 +64,8 @@ f 157 174 55 describe
 261 80 c.relabel()
 263 81 c.relabel()
 265 82 print(c.label)
-267 83 c.head = Node("a", Node("b", None))
-273 84 print(c.drop_first(), c.drop_first(), c.drop_first())
-280 85 a = Tagged(1, [1, "x"])
-284 86 print(a == Tagged(1, [1, "x"]), a == Tagged("1", [1, "x"]), a == Tagged(1, ["1", "x"]), a != Tagged(None, []))
-f 178 288 65 main
+268 83 c.head = Node("a", Node("b", None))
+274 84 print(c.drop_first(), c.drop_first(), c.drop_first())
+281 85 a = Tagged(1, [1, "x"])
+285 86 print(a == Tagged(1, [1, "x"]), a == Tagged("1", [1, "x"]), a == Tagged(1, ["1", "x"]), a != Tagged(None, []))
+f 178 289 65 main

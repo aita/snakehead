@@ -82,7 +82,7 @@ let rec flows (e : expr) : value list =
   | Call (Ctor (c, site), _, _) when not c.value -> [ A site ]
   | IfExp (_, a, b) -> flows a @ flows b
   | Or xs | And xs -> List.concat_map flows xs
-  | ToUnion (_, x) | WidenUnion x | UnionCast x | UnionGet (x, _) | NotNone x | NarrowedAs (x, _, _) -> flows x
+  | ToUnion (_, x) | WidenUnion x | UnionCast x | UnionGet (x, _) | NotNone (x, _) | NarrowedAs (x, _, _, _) -> flows x
   (* an object boxed as Any, or read back from one, is the same object *)
   | Call (Builtin { bk = AnyBox | AnyGet _ | Narrow _; _ }, [ x ], _) -> flows x
   | _ -> []

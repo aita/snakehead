@@ -6,6 +6,6 @@ limits: noraise; noalloc
 negatives: noraise; noalloc
 counters: noraise; noalloc
 constants: noraise; noalloc
-floats: may raise OverflowError, ZeroDivisionError, ValueError; noalloc
+floats: may raise OverflowError, ZeroDivisionError; noalloc
 fixed: may raise OverflowError; noalloc
-main: may raise OverflowError, ZeroDivisionError, ValueError; noalloc
+main: may raise OverflowError, ZeroDivisionError; noalloc

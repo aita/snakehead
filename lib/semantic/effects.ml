@@ -279,8 +279,9 @@ let runtime_raises (call : bcpp) =
   | "remove" -> [ value_error; key_error ]
   | "contains" | "extend" -> [ value_error; type_error ]
   | "snakehead::list_fsum" -> []
-  | "snakehead::sorted" | "sort" | "snakehead::sorted_by" | "sort_by" | "snakehead::frozenset_of"
-  | "snakehead::hash_float" | "snakehead::hash_tuple" | "snakehead::hash_frozenset" -> [ value_error ]   (* a nan *)
+  | "snakehead::sorted" | "sort" -> []
+  | "snakehead::sorted_by" | "sort_by" -> [ value_error ]   (* list modified during sort *)
+  | "snakehead::frozenset_of" | "snakehead::hash_float" | "snakehead::hash_tuple" | "snakehead::hash_frozenset" -> [ value_error ]   (* a nan *)
   | "snakehead::py_contains" | "snakehead::py_count" -> []
   | _ when prefix "snakehead::overload_member" -> [ type_error ]
   | _ when prefix "snakehead::format_" -> [ value_error ]   (* a format spec it cannot apply *)
@@ -414,7 +415,7 @@ let arith_raises (op : Syntax.Ast.binop) (t : ty) (b : expr option) =
   | (Syntax.Ast.LShift | RShift), TInt -> count
   | Syntax.Ast.Pow, TInt when (match Option.bind b Types.const_value with Some c -> Int64.compare c 0L >= 0 | None -> false) -> []
   | Syntax.Ast.Pow, (TInt | TVar _) -> [ zero_division; value_error ]
-  | Syntax.Ast.Pow, TFloat -> [ overflow; zero_division; value_error ]
+  | Syntax.Ast.Pow, TFloat -> [ overflow; zero_division ]   (* a negative base to a fractional power: a nan (4.3 row 5) *)
   | (Syntax.Ast.Div | FloorDiv | Mod), _ -> divisor
   | (Syntax.Ast.LShift | RShift), TFixed _ -> count
   | _ -> []
@@ -461,9 +462,11 @@ let op_raises (e : expr) =
     | TDict (k, _) -> if hashes_float k then [ key_error; value_error ] else [ key_error ]   (* a nan key *)
     | TList _ | TStr | TTuple _ | TTupleOf _ | TBytes | TByteArray -> [ index_error ]
     | _ -> [ index_error; key_error ])
-  | UnionGet ({ e = Field _; _ }, _) -> [ type_error ]   (* a field holding another member again *)
+  | UnionGet ({ e = Field _ | Local { boxed = true; _ }; _ }, _) | UnionCast { e = Field _ | Local { boxed = true; _ }; _ }
+  | UnionCast { e = Call (Func _, _, _); _ } -> [ type_error ]   (* another member again; an overload's result *)
   | Widen { ty = TFixed U64; _ } -> [ overflow ]   (* above 2**63 - 1 *)
-  | NotNone _ -> [ attribute_error ]   (* None again *)
+  | NotNone (_, (Attr _ | AttrStore _)) -> [ attribute_error ]   (* None again, an attribute read or stored: CPython's *)
+  | NotNone (_, Passed) -> [ type_error ]   (* None again, passed on or stored (4.3 row 11) *)
   | Field (o, _, f) when checked o f -> [ attribute_error ]   (* not set yet *)
   | NarrowedAs _ -> [ type_error; attribute_error ]   (* another object again; no such attribute *)
   (* a built-in that hashes a nan into or out of a dict or set: a lookup, a store, `in`, a
@@ -596,11 +599,12 @@ let rec expr_fails (e : expr) =
   | Arith ((Syntax.Ast.Div | Mod | FloorDiv), a, b) -> expr_fails a || not (nonzero b)   (* by zero: an error *)
   | Arith (Syntax.Ast.Pow, _, _) -> true   (* overflow, zero to a negative power *)
   | Neg x -> expr_fails x
-  | UnionGet ({ e = Field _; _ }, _) -> true   (* a field holding another member again: TypeError *)
+  | UnionGet ({ e = Field _ | Local { boxed = true; _ }; _ }, _) | UnionCast { e = Field _ | Local { boxed = true; _ }; _ }
+  | UnionCast { e = Call (Func _, _, _); _ } -> true   (* another member again, an overload's result: TypeError *)
   | Widen { ty = TFixed U64; _ } -> true   (* above 2**63 - 1: OverflowError *)
   | Operator (_, _, m, a, b) -> m.mfails || any [ a; b ]
   | CallValue _ -> true   (* whatever function it holds may fail *)
-  | NotNone _ -> true   (* None again: AttributeError *)
+  | NotNone _ -> true   (* None again: AttributeError or TypeError *)
   | Field (o, _, f) when checked o f -> true   (* not set yet: AttributeError *)
   | HasField _ -> false   (* a test of a set bit; its object is a name, or narrowed where an isinstance() test before it holds *)
   | NarrowedAs _ -> true   (* another object again: TypeError; no such attribute: AttributeError *)

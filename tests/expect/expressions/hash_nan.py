@@ -1,4 +1,4 @@
-# expect: ValueError: hash() of a nan
+# expect: ValueError: cannot hash a nan
 import sys
 
 

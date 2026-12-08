@@ -1,0 +1,12 @@
+snakehead-interface 1
+module nan_tuples_by_value (nan_tuples_by_value.py)
+imports math
+class Vec: value dataclass frozen
+  field x: float
+  field y: float
+  dataclass eq repr; init(x: float, y: float)
+def nan() -> float: may raise ValueError, RecursionError; noalloc
+def main() -> None: may raise ValueError, OverflowError, RecursionError; may allocate
+def $init() -> None: may raise ValueError, RecursionError; noalloc
+def $start() -> None: may raise ValueError, RecursionError, OverflowError; may allocate
+cpp-interface 2fd37515121a31537485c59d9bc5e683

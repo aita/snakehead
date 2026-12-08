@@ -58,7 +58,8 @@ void main()
     SNK_CHECK(41);
     Holder<double>* h = snakehead::init(holder_obj.make(), box_3);
     SNK_CHECK(41);
-    snakehead::print(h->b == nullptr, h->b != nullptr ? snakehead::not_none(h->b)->v : 0.0);
+    snakehead::print(h->b == nullptr,
+                     h->b != nullptr ? snakehead::not_none_attr(h->b, "v")->v : 0.0);
 }
 
 }  // namespace snk::generic_optional_param

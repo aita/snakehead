@@ -1,0 +1,5 @@
+Item.__init__: noraise; noalloc
+Item.describe: noraise; may allocate: line 11 allocates a str
+Holder.__init__: noraise; may allocate: line 16 allocates a Item object (it escapes: stored in a field at line 16)
+Holder.clear: noraise; noalloc
+main: may raise AttributeError; may allocate: line 23 calls Holder.__init__, which allocates a Item object (it escapes: stored in a field at line 16) (line 16)

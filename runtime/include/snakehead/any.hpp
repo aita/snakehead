@@ -152,57 +152,60 @@ bool any_is_object(const Any& a)
 
 // -- reading a narrowed box ----------------------------------------------------------------
 
+// An Any narrowed by isinstance() (a local, or a field read again) holding another type where it
+// is read (a call since the test changed the field): a TypeError (SPEC.md 4.3 row 10),
+// "[where: ]expected T, got U" (where: "field 'n' of 'C'" for a field, null otherwise).
 namespace detail {
-// Inlined, as fault() takes its caller's return address for the line it reports.
-[[noreturn]] SNAKEHEAD_INLINE void unbox_fault(const Any& a)
+// Inlined, as the fault takes its caller's return address for the line it reports.
+[[noreturn]] SNAKEHEAD_INLINE void unbox_fault(const Any& a, const char* expected, const char* where)
 {
-    if (a.type() == &bool_type)
+    if (a.type() == &bool_type && std::strcmp(expected, "int") == 0)
         fault(FaultKind::TypeError, "a bool narrowed to int by isinstance(): test isinstance(x, bool) first (the value would lose its bool type)");
-    fault(FaultKind::TypeError, "an Any narrowed by isinstance() holds another type where it is read");
+    narrowed_type_fault(NarrowForm::narrowed, where, expected, nullptr, 0, a.is_none() ? "NoneType" : type_short_name(a.type()));
 }
 }  // namespace detail
 
-SNAKEHEAD_INLINE Int unbox_int(const Any& a)
+SNAKEHEAD_INLINE Int unbox_int(const Any& a, const char* where = nullptr)
 {
     if (a.type() != &int_type) [[unlikely]]
-        detail::unbox_fault(a);
+        detail::unbox_fault(a, "int", where);
     return a.int_value();
 }
-SNAKEHEAD_INLINE double unbox_float(const Any& a)
+SNAKEHEAD_INLINE double unbox_float(const Any& a, const char* where = nullptr)
 {
     if (a.type() != &float_type) [[unlikely]]
-        detail::unbox_fault(a);
+        detail::unbox_fault(a, "float", where);
     return a.float_value();
 }
-SNAKEHEAD_INLINE bool unbox_bool(const Any& a)
+SNAKEHEAD_INLINE bool unbox_bool(const Any& a, const char* where = nullptr)
 {
     if (a.type() != &bool_type) [[unlikely]]
-        detail::unbox_fault(a);
+        detail::unbox_fault(a, "bool", where);
     return a.bool_value();
 }
-SNAKEHEAD_INLINE str unbox_str(const Any& a)
+SNAKEHEAD_INLINE str unbox_str(const Any& a, const char* where = nullptr)
 {
     if (a.type() != &StrObject::descriptor) [[unlikely]]
-        detail::unbox_fault(a);
+        detail::unbox_fault(a, "str", where);
     return str::of_object(static_cast<StrObject*>(a.object()));
 }
-SNAKEHEAD_INLINE list<Any> unbox_list(const Any& a)
+SNAKEHEAD_INLINE list<Any> unbox_list(const Any& a, const char* where = nullptr)
 {
     if (a.type() != &ListObject<Any>::descriptor) [[unlikely]]
-        detail::unbox_fault(a);
+        detail::unbox_fault(a, "list", where);
     return list<Any>::of_object(static_cast<ListObject<Any>*>(a.object()));
 }
-SNAKEHEAD_INLINE dict<str, Any> unbox_dict(const Any& a)
+SNAKEHEAD_INLINE dict<str, Any> unbox_dict(const Any& a, const char* where = nullptr)
 {
     if (a.type() != &DictObject<str, Any>::descriptor) [[unlikely]]
-        detail::unbox_fault(a);
+        detail::unbox_fault(a, "dict", where);
     return dict<str, Any>::of_object(static_cast<DictObject<str, Any>*>(a.object()));
 }
 template <class T>
-SNAKEHEAD_INLINE T* unbox_object(const Any& a)
+SNAKEHEAD_INLINE T* unbox_object(const Any& a, const char* where = nullptr)
 {
     if (!any_is_object<T>(a)) [[unlikely]]
-        detail::unbox_fault(a);
+        detail::unbox_fault(a, type_short_name(&T::descriptor), where);
     return static_cast<T*>(a.object());
 }
 

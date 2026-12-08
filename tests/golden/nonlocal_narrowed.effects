@@ -1,0 +1,9 @@
+Node.__init__: noraise; noalloc
+Big.__init__: noraise; noalloc
+none_again: may raise AttributeError; may allocate: line 18 allocates a Node object (it escapes: stored in a variable a closure shares at line 18)
+subclass_again: may raise TypeError, AttributeError; may allocate: line 34 allocates a Big object (it escapes: stored in a variable a closure shares at line 34)
+union_again: may raise TypeError; may allocate: line 52 makes a function value, which allocates
+main: may raise AttributeError, TypeError; may allocate: line 63 calls none_again, which allocates a Node object (it escapes: stored in a variable a closure shares at line 18) (line 18)
+clear (line 20): noraise; noalloc
+clear (line 36): noraise; noalloc
+change (line 52): noraise; noalloc

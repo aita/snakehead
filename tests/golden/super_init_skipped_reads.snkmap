@@ -31,19 +31,19 @@ f 83 93 26 __init__
 137 40 x: Base = Late(1)
 139 41 y: Base = Late(0)
 142 42 print(hasattr(x, "extra"), hasattr(y, "extra"), getattr(x, "extra", -1), getattr(y, "extra", -1))
-152 44 name = "la" + "bel"
-153 45 ok = Base(1)
-155 46 v = getattr(ok, name)
-157 47 if isinstance(v, str):
-159 48 print(v)
-165 49 for k, w in vars(ok).items():
-169 50 print(k)
-171 51 c = Lazy(False)
-173 52 u = getattr(c, "n" + "", -1)
-176 53 if isinstance(u, int):
-178 54 print(hasattr(c, name), u)
-184 55 setattr(c, "n", 9)
-185 56 print(c.n, hasattr(c, "n"))
-187 57 setattr(c, name, "dyn")
-189 58 print(c.label, hasattr(c, "label"))
-f 111 191 33 main
+154 44 name = "la" + "bel"
+155 45 ok = Base(1)
+157 46 v = getattr(ok, name)
+159 47 if isinstance(v, str):
+161 48 print(v)
+167 49 for k, w in vars(ok).items():
+171 50 print(k)
+173 51 c = Lazy(False)
+175 52 u = getattr(c, "n" + "", -1)
+178 53 if isinstance(u, int):
+180 54 print(hasattr(c, name), u)
+186 55 setattr(c, "n", 9)
+187 56 print(c.n, hasattr(c, "n"))
+189 57 setattr(c, name, "dyn")
+191 58 print(c.label, hasattr(c, "label"))
+f 111 193 33 main

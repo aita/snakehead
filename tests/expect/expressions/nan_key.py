@@ -1,4 +1,4 @@
-# expect: ValueError: a nan as a dict key or set element
+# expect: ValueError: cannot use a nan as a dict key or a set element
 import math
 
 

@@ -97,6 +97,32 @@ let cpython_diffs (p : program) =
     | TTuple ts -> List.exists holds_float ts
     | TTupleOf t | TList t -> holds_float t
     | _ -> false in
+  (* a tuple holding a float, which CPython compares with an identity test first (4.3 row 8),
+     or a NamedTuple (a tuple) or a dataclass ordered as a tuple of its fields with one *)
+  let rec tuple_float = function
+    | TTuple ts -> List.exists holds_float ts || List.exists tuple_float ts
+    | TTupleOf t -> holds_float t
+    | TClass c when is_namedtuple c -> List.exists (fun (f : field) -> holds_float f.fty || tuple_float f.fty) c.fields
+    | TClass c when c.dataclass ->
+      List.exists (fun (f : field) -> f.fopts.fcompare && (holds_float f.fty || tuple_float f.fty)) (dc_fields c)
+    | _ -> false in
+  let row8 loc =
+    may loc ~hint:"compare the floats themselves, testing math.isnan() first"
+      "comparing tuples of floats compares a nan by value, where CPython finds the same nan object equal (SPEC.md 4.3 row 8)" in
+  let row8a loc =
+    may loc ~hint:"compare the floats themselves, testing math.isnan() first"
+      "comparing floats compares a nan by value, where CPython finds the same nan object (SPEC.md 4.3 row 8a)" in
+  (* a float base [base] (its value when constant) to the power [b]: maybe negative and fractional *)
+  let frac_pow base (b : expr) =
+    b.ty = TFloat
+    && (match (b.e, Builtins.const_float b) with
+        | ToFloat _, _ -> false
+        | _, Some f -> Float.of_int (truncate f) <> f
+        | _, None -> true)
+    && (match base with Some f -> f < 0.0 | None -> true) in
+  let row5 loc =
+    may loc ~hint:"use math.sqrt() or math.pow(), which raise ValueError as CPython's do, or test the base first"
+      "a negative float to a fractional power is a nan, where CPython gives a complex number (SPEC.md 4.3 row 5)" in
   let rec has_str = function
     | TStr -> true
     | TTuple ts -> List.exists has_str ts
@@ -126,20 +152,26 @@ let cpython_diffs (p : program) =
       (* 8.1 item 11: once per module *)
       may ~once:("math-ulp:" ^ !Syntax.Diag.file) x.loc ~hint:"compare the results with math.isclose(), not =="
         "math.sin and math.cos come from the platform's libm, which can be an ulp off CPython's results"
-    | Arith (Syntax.Ast.Pow, a, b) when a.ty = TFloat && b.ty = TFloat
-                                       && (match (b.e, Builtins.const_float b) with
-                                           | ToFloat _, _ -> false
-                                           | _, Some f -> Float.of_int (truncate f) <> f
-                                           | _, None -> true)
-                                       && (match Builtins.const_float a with Some f -> f < 0.0 | None -> true) ->
-      may x.loc ~hint:"use math.sqrt() or math.pow(), which raise ValueError as CPython's do, or test the base first"
-        "a negative float to a fractional power is a nan, where CPython gives a complex number (SPEC.md 4.3 row 5)"
+    | Arith (Syntax.Ast.Pow, a, b) when a.ty = TFloat && frac_pow (Builtins.const_float a) b -> row5 x.loc
     | Compare (_, a, _) when (match a.ty with TTuple _ | TTupleOf _ | TList _ -> holds_float a.ty | _ -> false) ->
       may x.loc ~hint:"compare the floats themselves, testing math.isnan() first"
         "comparing containers of floats compares a nan by value, where CPython finds the same nan object equal (SPEC.md 4.3 rows 8, 8a)"
     | Chain (a :: _, _) when (match a.ty with TTuple _ | TTupleOf _ | TList _ -> holds_float a.ty | _ -> false) ->
       may x.loc ~hint:"compare the floats themselves, testing math.isnan() first"
         "comparing containers of floats compares a nan by value, where CPython finds the same nan object equal (SPEC.md 4.3 rows 8, 8a)"
+    | Call (Builtin { bk = Runtime; info = { bcall = (CFunc n | CMethod n); _ } }, args, _)
+      when List.mem n [ "snakehead::sorted"; "snakehead::sorted_by"; "sort"; "sort_by"; "snakehead::list_min"; "snakehead::list_max";
+                        "snakehead::list_min_or"; "snakehead::list_max_or"; "snakehead::list_min_by"; "snakehead::list_max_by";
+                        "snakehead::min_by"; "snakehead::max_by" ]
+           && List.exists (fun (a : expr) -> match a.ty with TList t -> tuple_float t | TFunc (_, r) -> tuple_float r | _ -> false) args ->
+      (* sort, sorted, min, max of tuples holding floats, or by such keys *)
+      row8 x.loc
+    | Call (Builtin { bk = Runtime; info = { bcall = (CFunc n | CMethod n); _ } }, ({ ty = TList t; _ } :: _), _)
+      when List.mem n [ "index"; "count"; "remove"; "snakehead::py_index"; "snakehead::py_count"; "snakehead::py_remove" ] && holds_float t ->
+      row8a x.loc
+    | Compare ((Syntax.Ast.Eq | NotEq), a, _) when (match a.ty with TDict (_, v) -> holds_float v | TClass c -> is_namedtuple c && tuple_float a.ty | _ -> false) ->
+      row8a x.loc
+    | Compare ((Syntax.Ast.Lt | LtE | Gt | GtE), a, _) when (match a.ty with TClass _ -> tuple_float a.ty | _ -> false) -> row8 x.loc
     | Call (Func fn, _, _) when fn.fmod = "traceback" && List.mem fn.name [ "format_exception"; "format_exc"; "format_tb"; "extract_tb"; "print_exception"; "print_exc" ] ->
       (* 8.1 item 4: once per module *)
       may ~once:("traceback-text:" ^ !Syntax.Diag.file) x.loc
@@ -155,7 +187,14 @@ let cpython_diffs (p : program) =
       may x.loc ~hint:"compare the floats themselves, testing math.isnan() first"
         "`in` on floats compares a nan by value, where CPython finds the same nan object (SPEC.md 4.3 row 8a)"
     | _ -> () in
-  let body (b : stmt list) = List.iter (iter_stmt (fun s -> List.iter (iter_expr exprs) (stmt_exprs s))) b in
+  let stmt (st : stmt) =
+    (match st.s with
+     | AugLocal (v, Syntax.Ast.Pow, b) when v.vty = TFloat && frac_pow None b -> row5 st.sloc
+     | AugField (_, _, f, Syntax.Ast.Pow, b) when f.fty = TFloat && frac_pow None b -> row5 st.sloc
+     | AugIndex ({ ty = TList TFloat; _ }, _, Syntax.Ast.Pow, b) when frac_pow None b -> row5 st.sloc
+     | _ -> ());
+    List.iter (iter_expr exprs) (stmt_exprs st) in
+  let body (b : stmt list) = List.iter (iter_stmt stmt) b in
   (* a method's warning once, under its own name: a generator method's or an Enum's method's
      function (Tree_walk) and the method itself (Tree.walk) are both on a cycle *)
   let recursion_warned = Hashtbl.create 16 in

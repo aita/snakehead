@@ -1,0 +1,4 @@
+Circle.__init__: noraise; noalloc
+Holder.__init__: noraise; may allocate: line 17 allocates a Circle object (it escapes: stored in a field at line 17)
+Holder.clear: noraise; noalloc
+main: may raise TypeError, AttributeError; may allocate: line 24 calls Holder.__init__, which allocates a Circle object (it escapes: stored in a field at line 17) (line 17)

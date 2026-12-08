@@ -293,6 +293,38 @@ let any_form prefix (t : ty) =
     prefix ^ "_object<" ^ String.sub p 0 (String.length p - 1) ^ ">"   (* the class, not its pointer *)
   | _ -> internal "an Any narrowed to a %s (Types.unboxable rejects it)" (ty_name t)
 
+(* The texts of SPEC.md 4.3 rows 10 to 12 (a narrowed value holding another type where it is
+   read; an overload's implementation returning another type): a type's name as CPython's
+   __name__ writes it, a union's members joined by " | " (the narrowed members); the members
+   of a union as the runtime picks the one it holds ("int|str|NoneType"); and where a field is
+   read, "field 'n' of 'C'" (nullptr for anything else). *)
+let rec py_type_name (t : ty) =
+  match t with
+  | TInt -> "int" | TFloat -> "float" | TBool -> "bool" | TStr -> "str" | TNone -> "NoneType"
+  | TBytes -> "bytes" | TByteArray -> "bytearray"
+  | TList _ -> "list" | TDict _ -> "dict" | TSet _ -> "set" | TFrozenSet _ -> "frozenset"
+  | TTuple _ | TTupleOf _ -> "tuple"
+  | TFixed k -> if fixed_is_float k then "float" else "int"   (* what CPython holds *)
+  | TLiteral (b, _) -> py_type_name b
+  | TFunc _ -> "function"
+  | TClass c -> c.cname
+  | TOptional t -> py_type_name t ^ " | NoneType"
+  | TEnum en -> en.ename
+  | TUnion ts -> String.concat " | " (List.map py_type_name ts)
+  | t -> ty_name t
+
+let narrow_expected t = C.Id (c_string (py_type_name t))
+
+let union_names (t : ty) =
+  match t with
+  | TUnion ts -> C.Id (c_string (String.concat "|" (List.map py_type_name ts)))
+  | _ -> C.Id "nullptr"
+
+let field_where (x : expr) =
+  match x.e with
+  | Field (_, c, f) -> C.Id (c_string (Printf.sprintf "field '%s' of '%s'" f.fname c.cname))
+  | _ -> C.Id "nullptr"
+
 (* A value boxed as an Any (snakehead::box): its C++ [c] of int kind [k] *)
 let box_value (x : expr) ((c : C.expr), k) =
   match x.ty with
@@ -310,6 +342,12 @@ let box_value (x : expr) ((c : C.expr), k) =
 let builtin_call (e : expr) (b : builtin) (args : expr list) (cargs : C.expr list) (kargs : (C.expr * ik) list) =
   let first_ty = match args with a :: _ -> a.ty | [] -> TNone in
   match (b.info.bcall, b.bk) with
+  | CFunc n, _ when String.starts_with ~prefix:"snakehead::overload_" n ->
+    (* an overloaded function's result as its chosen overload gives it (SPEC.md 4.3 row 12): the
+       function's name and the types, for the TypeError's text *)
+    let fname = match args with { e = Call (Func fn, _, _); _ } :: _ -> fn.name | _ -> internal "%s of no call" n in
+    let names = if n = "snakehead::overload_not_none" then [] else [ union_names first_ty ] in
+    C.Call (C.Id n, cargs @ [ C.Id (c_string fname); narrow_expected e.ty ] @ names)
   | CFunc n, _ -> C.Call (C.Id n, cargs)
   | CMethod n, _ -> C.Call (C.Dot (List.hd cargs, n), List.tl cargs)
   (* a union printed: its text is chosen by the member it holds *)
@@ -363,7 +401,7 @@ let builtin_call (e : expr) (b : builtin) (args : expr list) (cargs : C.expr lis
   (* Any (snakehead::Any, runtime/include/snakehead/any.hpp): a value boxed, tested and read back *)
   | CForm, AnyBox -> box_value (List.hd args) (List.hd kargs)
   | CForm, AnyIs t -> C.Call (C.Id (any_form "snakehead::any_is" t), cargs)
-  | CForm, AnyGet t -> C.Call (C.Id (any_form "snakehead::unbox" t), cargs)
+  | CForm, AnyGet t -> C.Call (C.Id (any_form "snakehead::unbox" t), cargs @ (match args with [ x ] -> [ field_where x ] | _ -> []))
   (* snakehead.narrow(T, x) (runtime/include/snakehead/any.hpp): by what x is *)
   | CForm, Narrow t -> (
     match first_ty with
@@ -523,11 +561,17 @@ and lexpr_shape fx sx ?(text = false) (e : expr) : C.stmt list * C.expr * ik =
   | InstanceOf (x, k) ->
     let pre, c = lexpr fx sx x in
     (pre, C.Call (C.Id ("snakehead::is<" ^ desc_owner k ^ ">"), [ c ]), KNone)
-  | NarrowedAs (x, k, attr) ->
+  | NarrowedAs (x, k, attr, use) ->
     let pre, c = lexpr fx sx x in
     let from = match x.ty with TClass b | TOptional (TClass b) -> desc_owner b | _ -> "snakehead::Object" in
     (match attr with
-     | None -> (pre, C.Call (C.Id (Printf.sprintf "snakehead::narrowed_as<%s, %s>" (desc_owner k) from), [ c ]), KNone)
+     | None ->
+       (* None read for its attribute: CPython's AttributeError (a store's text for a store) *)
+       let none_attr = match use with
+         | Attr a -> [ C.Id (c_string a); C.Id "false" ]
+         | AttrStore a -> [ C.Id (c_string a); C.Id "true" ]
+         | Passed -> [] in
+       (pre, C.Call (C.Id (Printf.sprintf "snakehead::narrowed_as<%s, %s>" (desc_owner k) from), [ c; field_where x ] @ none_attr), KNone)
      | Some a -> (pre, C.Call (C.Id (Printf.sprintf "snakehead::attr_as<%s, %s>" (desc_owner k) from), [ c; C.Id (c_string a) ]), KNone))
   | Const { kruntime = Some r; _ } -> ([], C.Id (runtime_const_cpp r), KNone)
   | Const { kcls = Some c; kname; _ } ->
@@ -604,10 +648,19 @@ and lexpr_shape fx sx ?(text = false) (e : expr) : C.stmt list * C.expr * ik =
     let t = fresh_temp fx "result" in
     (pre @ [ C.s (C.Decl (temp_ty e k, t, C.Eq call)); check_stmt fx sx ], C.Id t, k)
   | CallValue _ -> lcall_value fx sx e
-  | UnionCast x ->
-    (* a union narrowed to some of its members, as the union of those *)
+  | UnionCast ({ e = Call (Func fn, _, _); _ } as x) ->
+    (* an overloaded function's result as the union its chosen overload gives (Check: a call
+       is cast only there) *)
     let pre, c = lexpr fx sx x in
-    (pre, C.Call (C.Id ("snakehead::union_cast<" ^ cty e.ty ^ ">"), [ c ]), KNone)
+    (pre, C.Call (C.Id ("snakehead::overload_cast<" ^ cty e.ty ^ ">"), [ c; C.Id (c_string fn.name); narrow_expected e.ty; union_names x.ty ]), KNone)
+  | UnionCast x ->
+    (* a union narrowed to some of its members, as the union of those; a field read again may
+       hold another member by now *)
+    let pre, c = lexpr fx sx x in
+    let args = match x.e with
+      | Field _ | Local { boxed = true; _ } -> [ c; field_where x; narrow_expected e.ty; union_names x.ty ]
+      | _ -> [ c ] in
+    (pre, C.Call (C.Id ("snakehead::union_cast<" ^ cty e.ty ^ ">"), args), KNone)
   | WidenUnion x | ToUnion (_, ({ ty = TUnion _; _ } as x)) ->
     (* from a union of some of the members: the member it holds (C++ types of members differ) *)
     let pre, c = lexpr fx sx x in
@@ -618,13 +671,18 @@ and lexpr_shape fx sx ?(text = false) (e : expr) : C.stmt list * C.expr * ik =
     let pre, c = lexpr fx sx x in
     let tag = C.Id (Printf.sprintf "std::in_place_index<%d>" k) in
     (pre, C.Braced (Some (cty e.ty), (if x.ty = TNone then [ tag ] else [ tag; c ])), KNone)
-  | NotNone x ->
+  | NotNone (x, ((Attr a | AttrStore a) as use)) ->
+    (* read for its attribute a, or to store it: None again is CPython's AttributeError *)
     let pre, c = lexpr fx sx x in
-    (pre, C.Call (C.Id "snakehead::not_none", [ c ]), KNone)
-  | UnionGet (({ e = Field _; _ } as x), k) ->
-    (* a field: read again, it may hold another member by now *)
+    let f = match use with AttrStore _ -> "snakehead::not_none_store" | _ -> "snakehead::not_none_attr" in
+    (pre, C.Call (C.Id f, [ c; C.Id (c_string a) ]), KNone)
+  | NotNone (x, Passed) ->
     let pre, c = lexpr fx sx x in
-    (pre, C.Call (C.Id (Printf.sprintf "snakehead::narrowed_member<%d>" k), [ c ]), int_k e)
+    (pre, C.Call (C.Id "snakehead::not_none", [ c; field_where x; narrow_expected e.ty ]), KNone)
+  | UnionGet (({ e = Field _ | Local { boxed = true; _ }; _ } as x), k) ->
+    (* a field, or a local a nested function assigns: read again, it may hold another member by now *)
+    let pre, c = lexpr fx sx x in
+    (pre, C.Call (C.Id (Printf.sprintf "snakehead::narrowed_member<%d>" k), [ c; field_where x; narrow_expected e.ty; union_names x.ty ]), int_k e)
   | UnionGet (x, k) ->
     (* narrowed by a test of this member: it is there *)
     let pre, c = lexpr fx sx x in

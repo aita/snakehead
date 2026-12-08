@@ -111,14 +111,14 @@ and needs_pre (x : expr) =
   | Comp _ -> true
   | Int _ | Float _ | Bool _ | Str _ | Bytes _ | None_ | Local _ | Const _ | Self | EnumMember _ | FuncRef _ | GenericRef _ | Closure _
   | TypeRef _ -> false
-  | InstanceOf (a, _) | NarrowedAs (a, _, _) | TypeOf a | HasField (a, _, _) -> needs_pre a
+  | InstanceOf (a, _) | NarrowedAs (a, _, _, _) | TypeOf a | HasField (a, _, _) -> needs_pre a
   | Field (o, _, _) | BoundMethod (o, _) -> needs_pre o
   | Call (Builtin { bk = EnumOf _ | EnumNamed _; _ }, [ _ ], _) -> true
   | Call (Builtin { bk = StoreFixed k; _ }, [ a ], _) -> store_needs_pre k a
   | Call (Builtin { bk = WrapFixed _; _ }, [ a ], _) -> needs_pre a
   | CallValue (c, xs, _) -> Effects.value_raises c.ty <> [] || seq_needs_pre (c :: xs)
   | ToFloat { e = Int _; _ } -> false
-  | UnionCast a | WidenUnion a | ToUnion (_, a) | NotNone a | UnionGet (a, _) | IsInstance (a, _) | Widen a | Neg a | Not a
+  | UnionCast a | WidenUnion a | ToUnion (_, a) | NotNone (a, _) | UnionGet (a, _) | IsInstance (a, _) | Widen a | Neg a | Not a
   | Truth a | IsNone (a, _) | ToFloat a -> needs_pre a
   | Call (callee, args, order) -> args_need_pre callee args order || (Effects.callee_raises callee <> [] && x.ty <> TNone)
   | Arith _ when x.ty = TInt && Types.const_value x <> None -> false   (* folded, or literal operands *)

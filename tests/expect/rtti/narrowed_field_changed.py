@@ -1,7 +1,8 @@
-# expect: TypeError: a field narrowed by isinstance() holds another type where it is read
+# expect: TypeError: field 'item' of 'Holder': expected Circle, got Shape
 """A field narrowed by isinstance() to a subclass, changed by a call before it is read again:
 Python's typing does not see the call, and CPython would read the other object; Snakehead reads a
-narrowed field again through its descriptor (snakehead::narrowed_as), which faults."""
+narrowed field again through its descriptor (snakehead::narrowed_as): a TypeError (SPEC.md 4.3
+row 10)."""
 
 
 class Shape:

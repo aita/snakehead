@@ -246,19 +246,19 @@ void inspect_rows(Drone* obj)
             if (snakehead::any_is_bool(v)) {
                 // L75: print(f.name, "bool", v)
                 snakehead::str tmp_8 = f->name;
-                bool tmp_9 = snakehead::unbox_bool(v);
+                bool tmp_9 = snakehead::unbox_bool(v, nullptr);
                 SNK_CHECK(75);
                 snakehead::print(tmp_8, "bool", tmp_9);
             } else if (snakehead::any_is_int(v)) {
                 // L77: print(f.name, "int", v)
                 snakehead::str tmp_10 = f->name;
-                snakehead::Int tmp_11 = snakehead::unbox_int(v);
+                snakehead::Int tmp_11 = snakehead::unbox_int(v, nullptr);
                 SNK_CHECK(77);
                 snakehead::print(tmp_10, "int", tmp_11);
             } else if (snakehead::any_is_str(v)) {
                 // L79: print(f.name, "str", v)
                 snakehead::str tmp_12 = f->name;
-                snakehead::str tmp_13 = snakehead::unbox_str(v);
+                snakehead::str tmp_13 = snakehead::unbox_str(v, nullptr);
                 SNK_CHECK(79);
                 snakehead::print(tmp_12, "str", tmp_13);
             } else {
@@ -309,12 +309,12 @@ void names(Point* p)
         SNK_SAFEPOINT(93);
         if (snakehead::any_is_int(v)) {
             // L95: print(" ", k, "=", v)
-            snakehead::Int tmp_2 = snakehead::unbox_int(v);
+            snakehead::Int tmp_2 = snakehead::unbox_int(v, nullptr);
             SNK_CHECK(95);
             snakehead::print(" ", k, "=", tmp_2);
         } else if (snakehead::any_is_str(v)) {
             // L97: print(" ", k, "=", repr(v))
-            snakehead::str tmp_3 = snakehead::unbox_str(v);
+            snakehead::str tmp_3 = snakehead::unbox_str(v, nullptr);
             SNK_CHECK(97);
             snakehead::print(" ", k, "=", snakehead::repr(tmp_3));
         }
@@ -347,7 +347,7 @@ void main()
     SNK_CHECK(109);
     if (snakehead::any_is_int(lim)) {
         // L111: print("LIMIT", lim)
-        snakehead::Int tmp_2 = snakehead::unbox_int(lim);
+        snakehead::Int tmp_2 = snakehead::unbox_int(lim, nullptr);
         SNK_CHECK(111);
         snakehead::print("LIMIT", tmp_2);
     }
@@ -357,7 +357,7 @@ void main()
     SNK_CHECK(113);
     if (snakehead::any_is_str(missing)) {
         // L115: print("default", missing)
-        snakehead::str tmp_3 = snakehead::unbox_str(missing);
+        snakehead::str tmp_3 = snakehead::unbox_str(missing, nullptr);
         SNK_CHECK(115);
         snakehead::print("default", tmp_3);
     }
@@ -369,7 +369,7 @@ void main()
     SNK_CHECK(119);
     if (snakehead::any_is_int(hp_box)) {
         // L121: print("hp boxed", hp_box + 1)
-        snakehead::Int tmp_4 = snakehead::unbox_int(hp_box);
+        snakehead::Int tmp_4 = snakehead::unbox_int(hp_box, nullptr);
         SNK_CHECK(121);
         snakehead::print("hp boxed", tmp_4 + 1);
     }
@@ -390,7 +390,7 @@ void main()
             bool tmp_9 = f->compare;
             bool tmp_10 = f->kw_only;
             snakehead::Int tmp_11 = snakehead::len(f->metadata);
-            snakehead::str tmp_12 = snakehead::unbox_str(doc);
+            snakehead::str tmp_12 = snakehead::unbox_str(doc, nullptr);
             SNK_CHECK(127);
             snakehead::print(tmp_6, tmp_7, tmp_8, tmp_9, tmp_10, tmp_11, tmp_12);
         }
@@ -453,7 +453,7 @@ void main()
     SNK_CHECK(143);
     if (snakehead::any_is_float(rk)) {
         // L145: print("range_km", rk)
-        double tmp_21 = snakehead::unbox_float(rk);
+        double tmp_21 = snakehead::unbox_float(rk, nullptr);
         SNK_CHECK(145);
         snakehead::print("range_km", tmp_21);
     }
@@ -489,7 +489,7 @@ void main()
     SNK_CHECK(155);
     if (snakehead::any_is_int(pin)) {
         // L157: print("pin", pin)
-        snakehead::Int tmp_23 = snakehead::unbox_int(pin);
+        snakehead::Int tmp_23 = snakehead::unbox_int(pin, nullptr);
         SNK_CHECK(157);
         snakehead::print("pin", tmp_23);
     }
@@ -512,7 +512,7 @@ void main()
     snakehead::Any cargo = snakehead::box(d->cargo);
     if (snakehead::any_is_list(cargo)) {
         // L169: cargo.append(1)
-        snakehead::list<snakehead::Any> tmp_24 = snakehead::unbox_list(cargo);
+        snakehead::list<snakehead::Any> tmp_24 = snakehead::unbox_list(cargo, nullptr);
         SNK_CHECK(169);
         tmp_24.append(snakehead::box(snakehead::Int(1)));
     }

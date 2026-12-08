@@ -527,12 +527,12 @@ SNAKEHEAD_INLINE void check_key(const K&)
 SNAKEHEAD_INLINE void check_key(double v)
 {
     if (v != v) [[unlikely]]
-        fault(FaultKind::ValueError, "a nan as a dict key or set element (CPython finds one only as the same float object)");
+        fault(FaultKind::ValueError, "cannot use a nan as a dict key or a set element");
 }
 SNAKEHEAD_INLINE void check_key(float v)
 {
     if (v != v) [[unlikely]]
-        fault(FaultKind::ValueError, "a nan as a dict key or set element (CPython finds one only as the same float object)");
+        fault(FaultKind::ValueError, "cannot use a nan as a dict key or a set element");
 }
 template <class A, class B>
 SNAKEHEAD_INLINE void check_key(const std::pair<A, B>& p);

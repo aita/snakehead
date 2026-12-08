@@ -38,5 +38,5 @@ f 99 115 49 parse
 145 64 print(maybe is None, find("x", missing_ok=False))
 149 65 print(scale(2), scale(1.5), scale(2, by=10), scale(x=0.5, by=4))
 175 66 v = parse("12", True)
-181 67 print(v, parse(7) + 1, parse(text="ab", as_int=False))
-f 119 193 57 main
+184 67 print(v, parse(7) + 1, parse(text="ab", as_int=False))
+f 119 196 57 main

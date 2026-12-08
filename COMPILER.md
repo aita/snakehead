@@ -2052,8 +2052,16 @@ that may be null; any other union, `int | str`, `int | None`, `list[int] | None`
   of any name on the path (of any object: `m.leaf = None` may be `self.mid.leaf`, `self.mid =
   m` changes what `self.mid.leaf` is), or to the local it starts from, ends it. A call in
   between may change the field without Python's typing seeing it, so each read of a narrowed
-  field checks it again (the whole path read again): None by then is an AttributeError fault
-  (`snakehead::not_none`), another member a TypeError fault (`snakehead::narrowed_member`).
+  field checks it again (the whole path read again), as SPEC.md 4.3 rows 10 and 11 decide: None
+  by then is CPython's AttributeError where an attribute or a method of it is read
+  (`snakehead::not_none_attr`; `not_none_store` with CPython's text for a store), and a TypeError
+  where it is only passed on or stored (`snakehead::not_none`: `field 'n' of 'C': expected T, got
+  NoneType`); another member is a TypeError (`snakehead::narrowed_member`: `field 'n' of 'C':
+  expected int, got str`). The HIR's `NotNone` carries the use (`Hir.none_use`), which
+  `Check.attribute_read` sets where an attribute is read; the lowering writes the field's name,
+  its class and the members' names (CPython's `__name__`) into the call, and the runtime picks
+  the member held (an object's own class), the text built by one cold function
+  (`detail::narrowed_type_fault`) at the caller's line.
 - An assignment to a field narrows it to the value's type, as mypy does: after `self.kids = []`
   (a `list[Node] | None` field) or `if self.kids is None: self.kids = []`, `self.kids.append(k)`
   is accepted, each read checked again as above. The narrowing ends where a test's would: at an
@@ -2074,7 +2082,8 @@ that may be null; any other union, `int | str`, `int | None`, `list[int] | None`
   types (int and float) is rejected.
 - A local narrowed to some of its members converts to the union of those where it is expected
   (`snakehead::union_cast`): `x: int | str | None`, after `if x is not None:`, passed as an
-  `int | str`.
+  `int | str`. A field so narrowed is checked again there: another member by then is a TypeError
+  (`field 'v' of 'Box': expected int | str, got NoneType`).
 - `isinstance(x, (A, B))` tests each type and narrows to those members.
 - `print`, `str()`, `repr()` and f-strings show the member it holds, as CPython does; so do
   containers of unions (`[1, 'two']`).
@@ -2194,7 +2203,8 @@ a union of `Any` with other types is rejected.
   rejected too (narrow it to a class first). Where the test fails the value stays an `Any`. A
   narrowed `Any` reads as its `T` (`snakehead::unbox_int` ...), the tag itself checked again (a
   `list[Any]` only, by `ListObject<Any>`'s descriptor): a field may
-  have changed since its test (a TypeError fault, as for unions), and `isinstance(True, int)`
+  have changed since its test (a TypeError, as for unions: `field 'v' of 'Box': expected int,
+  got str`, SPEC.md 4.3 row 10), and `isinstance(True, int)`
   holds, as in CPython, but a bool read as an int would print as 1 where CPython prints True,
   so it is a TypeError fault (`tests/expect/any`); test `isinstance(x, bool)` first.
   `isinstance(x, (A, B))` of an `Any` tests without narrowing.
@@ -2216,7 +2226,8 @@ a union of `Any` with other types is rejected.
 - **Overloads.** An implementation may return `Any` under overloads that give an `int`, a
   `float`, a `bool`, a `str`, a `list[Any]`, a `dict[str, Any]`, a class or `Any`: a call reads
   the box as the overload's type (`snakehead::unbox_int` ...), its tag checked, so an implementation
-  returning another type than its overload says is a TypeError fault, as for a union result.
+  returning another type than its overload says is a TypeError, as for a union result (with
+  row 10's text here, `expected int, got str`).
   An overload giving another type (a tuple, `None`...) under an `Any` result is rejected.
   An `Any` argument picks no overload until it is narrowed: it fits no concrete parameter.
 
@@ -2409,8 +2420,8 @@ when every field is a value, an immutable heap object otherwise. It adds a tuple
   `std::tuple`; `len(p)` is its number of fields.
 - `==` is the dataclass `eq_`; `<`, `<=`, `>`, `>=` are the methods `lt_`, `le_`, `gt_`,
   `ge_` (generated only where used): the first field that differs decides, as in tuple
-  comparison. Only for fields of ints, strs and bools: CPython compares items with `==` first,
-  which a nan fails.
+  comparison. For fields of ints, floats, strs and bools: a float compares by value (SPEC.md 4.3
+  row 8; CPython takes the same nan object as equal to itself first).
 - It is a dict key and a set element when its fields are ints, strs, bools or Enums:
   `hash_key` and `key_equal` of its `as_tuple_`.
 - Its repr is the dataclass's, `Point(x=1, y=2)`, which is CPython's; `p._replace(y=3)` makes
@@ -2536,9 +2547,10 @@ part of it. A call checks its arguments once, then takes the first overload that
 as mypy does, which gives the call's type. The call is the implementation's: the arguments are
 converted to its parameters (`int` to `int | str`), and the result from its type to the
 overload's: `snakehead::overload_member<0>(double_(...))` for a member of its union,
-`snakehead::overload_not_none(find(...))` for an object that may be None, `snakehead::union_cast` for a
-smaller union. An implementation returning another member than its overload says is a
-TypeError fault, which CPython would not notice.
+`snakehead::overload_not_none(find(...))` for an object that may be None, `snakehead::overload_cast` for a
+smaller union, each given the function's name and the types' names. An implementation returning
+another member than its overload says is a TypeError, which CPython would not notice (SPEC.md 4.3
+row 12): `pick() returned str, but the overload chosen for this call gives int`.
 
 Not yet: overloaded methods, generic overloads, an overloaded function as a value, an argument
 that needs the type expected to be checked (a lambda, an empty literal).
@@ -2557,7 +2569,8 @@ that needs the type expected to be checked (a lambda, an empty literal).
   program runs is an int, and a negative `n` there is a ValueError fault: CPython gives a float,
   which an int expression cannot hold (SPEC.md 3.1; `0 ** -n` is CPython's own
   ZeroDivisionError). Write `float(a) ** n` for a float. A negative float to a fractional power is a
-  ValueError fault (CPython gives a complex number); 0.0 to a negative power a
+  nan, with no error (CPython gives a complex number; SPEC.md 4.3 row 5, which the warning
+  `cpython-may-diff` points out; `math.pow` and `math.sqrt` keep CPython's ValueError); 0.0 to a negative power a
   ZeroDivisionError; a result beyond double an OverflowError.
 - `& | ^ ~ << >>` on ints, and their augmented forms. A negative shift count is a ValueError
   (CPython's); `<<` keeps the low 64 bits (`x << 64` is 0), `>>` by 63 or more leaves the sign.
@@ -2672,22 +2685,20 @@ strs and bools sorts in CPython's order. `remove`, `index` and `count` on datacl
   (equal elements keep their order). `min()` and `max()` walk the elements as CPython's
   `min_max` does (the first kept, replaced only by one that compares less, or greater), so a
   nan is the result only where it comes first. A tuple holding a nan, as an element or a key,
-  still faults (below), an interim gap. This settles SPEC.md 4.3 row 9 (the nan sort).
+  compares by value (below). This settles SPEC.md 4.3 row 9 (the nan sort).
 - `sort(key=f, reverse=...)` and `sorted(xs, key=f, reverse=...)`: the keys computed first, once
   each and in order, while the list is empty (CPython empties it during a sort: a key that looks
   at it sees no elements, one that adds to it is a ValueError), then CPython's sort by them. `f` is
   a lambda, a function, a function value, or `len`, `abs`, `str`, `int`, `float`, `ord`, `repr`
   or `str.lower` and the like (the compiler writes the lambda); a closure is passed as its
   struct, so it is not allocated. Keys are ints, floats, strs, bools, or tuples of them; a nan
-  float key sorts in CPython's order (above). **Interim gap:** a tuple holding a nan, as an
-  element or a key, faults, for `min()` and `max()` (one list, or several values with `key=`)
-  too (`snakehead::detail::check_tuple_nan`, ValueError "comparing tuples with a nan"). This is
-  not the rule: SPEC.md 4.3 row 8 (outcome (c)) compares such tuples by value, with no error,
-  and removing the fault is all that change needs: under C++20, `std::pair` and `std::tuple`
-  compare through `<=>`, which stops at the first item that is not equal, an unordered nan
-  included, so their `<` and `==` already compare by value as row 8 says (`(nan, 1) <
-  (3.0, 2)` is False, as in CPython). Only CPython's identity shortcut (the same nan object
-  equal to itself) is left out, which is 8.1 item 13.
+  float key sorts in CPython's order (above). A tuple holding a nan, as an element or a key, for
+  `min()` and `max()` too, compares by value with no error (SPEC.md 4.3 row 8, V1): under
+  C++20, `std::pair` and `std::tuple` compare through `<=>`, which stops at the first item that
+  is not equal, an unordered nan included, so their `<` and `==` compare by value (`(nan, 1) <
+  (nan, 2)` is False, as CPython answers for two nan objects; `tests/runtime/nan_by_value.cpp`).
+  Only CPython's identity shortcut (the same nan object equal to itself) is left out, which is
+  8.1 item 13.
 - `min(xs, key=f)`, `max(xs, key=f)`, `min(a, b, key=f)`, `default=` (of the elements' type, or
   `None` for objects): the key of each element once, in order; elements of any type.
 - `sum(xs)` and `sum(xs, start)` of ints and of floats. Floats are added as CPython 3.12 and
@@ -2978,7 +2989,9 @@ their facts in `Builtin_facts` (`tests/cases/builtins_more.py`):
   +-314159, tuples by CPython's xxHash-based combination, frozensets by its shuffled exclusive
   or, a plain Enum member by its name's hash, an IntEnum or StrEnum member by its value's, an
   object by its own `__hash__` (-1 made -2, as CPython makes it). `hash()` of a nan is a
-  ValueError fault: CPython hashes the float object's identity, which compiled code has not.
+  ValueError, `cannot hash a nan` (SPEC.md 4.3 row 7): CPython hashes the float object's
+  identity, which compiled code has not; a nan as a dict key or a set element is `cannot use a
+  nan as a dict key or a set element`.
   **A str is hashed as CPython hashes it under `PYTHONHASHSEED=0`** (SipHash-1-3 of its code
   points as CPython stores them, one, two or four bytes each, with a key of zeros): CPython's
   own key is random per process, so a program printing a str's hash gives another number
@@ -3385,9 +3398,13 @@ a subclass of `B`, is `snakehead::is<C>(x)` (not None, and the descriptor test);
 (C, D))` tests each; `type(x) is C` (`==`, `is not`, `!=`) compares descriptors,
 `snakehead::type_of(x) == &C::descriptor`. They narrow `x` as mypy does (in an `if` and its `else`,
 after `and`, `or` and `not`, after a body that leaves): a local reads as `static_cast<C*>(x)`, a
-field is read again through `snakehead::narrowed_as<C, B>(x)`, which checks it once more (a call
-since the test may have stored another object: a TypeError fault, as `snakehead::narrowed_member`
-for unions). `isinstance(x, (C, D))` narrows to the nearest class both derive from when that is
+field is read again through `snakehead::narrowed_as<C, B>(x, where)`, which checks it once more (a
+call since the test may have stored another object: a TypeError, `field 'item' of 'Holder':
+expected Circle, got Shape`, as `snakehead::narrowed_member` for unions; a field that is None
+by then and has an attribute read or stored is CPython's AttributeError, the attribute's name
+passed as a third argument). A local a nested function assigns (`nonlocal`, a cell) is read the
+same way as a field: `narrowed_as`, `not_none`, `narrowed_member` and `union_cast` with their
+checks, since any call may have stored another value in it. `isinstance(x, (C, D))` narrows to the nearest class both derive from when that is
 below `B`. This covers host classes and script subclasses of host classes (the host's class is a
 `B` like any other). `isinstance(x, B)` of a `B` is true (of a `B | None`, `x is not None`);
 `isinstance(x, D)` of an unrelated class is false (single inheritance), rejected when `x` is not
@@ -4438,9 +4455,9 @@ outward as the fault it was (`raise_onward`: one cold branch). A missing class t
 the `--effects` report and what `@noraise` accepts. In a generator's body the net is
 `onward_unless_closing()`, which leaves pending the `GeneratorExit` that `close()` delivers at a
 yield (Effects does not count it); the net also follows a loop over a generator. Snakehead's own errors, not CPython's: a nan
-hashed (`hash()`, a dict key, a set or frozenset element, alone or in a tuple) raises ValueError,
-and so does a tuple holding a nan compared by `sorted`, `list.sort`, `min` or `max` (CPython
-tells a nan by its object, which compiled code cannot). `sum()` of floats without a float start is a
+hashed (`hash()`, a dict key, a set or frozenset element, alone or in a tuple) raises ValueError
+(CPython tells a nan by its object, which compiled code cannot); a tuple holding a nan compared by
+`sorted`, `list.sort`, `min` or `max` compares by value, with no error (since V1). `sum()` of floats without a float start is a
 compile error that says `sum(xs, 0.0)` (SPEC.md 4.3 row 6), so its empty case raises nothing. **Part 3:** "fault" is
 out of the compiler: the flag that an operation can fail (one of its raise set's classes, or a
 conversion to int past 64 bits) is `fails` (`mfails`, `bfails`, `expr_fails`, ...), a standard module's

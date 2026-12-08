@@ -356,10 +356,13 @@ double held(Holder* h)
     SNK_FRAME(double);
     SNK_ENTER();
     if (snakehead::is<Square>(h->item)) {
-        return snakehead::narrowed_as<Square, Shape>(h->item)->side;
+        return snakehead::narrowed_as<Square, Shape>(h->item, "field 'item' of 'Holder'", "side",
+                                                     false)->side;
     }
-    if (snakehead::is<Circle>(h->item) && snakehead::narrowed_as<Circle, Shape>(h->item)->r > 1.0) {
-        return snakehead::narrowed_as<Circle, Shape>(h->item)->r;
+    if (snakehead::is<Circle>(h->item) && snakehead::narrowed_as<Circle,
+        Shape>(h->item, "field 'item' of 'Holder'", "r", false)->r > 1.0) {
+        return snakehead::narrowed_as<Circle, Shape>(h->item, "field 'item' of 'Holder'", "r",
+                                                     false)->r;
     }
     return -1.0;
 }

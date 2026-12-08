@@ -65,11 +65,11 @@ let expr_samples =
     (Index (l 1, l 2), [ 1; 2 ]); (ListLit [ l 1; l 2 ], [ 1; 2 ]); (TupleLit [ l 1; l 2 ], [ 1; 2 ]);
     (Format [ FLit "a"; FValue (l 1); FFixed (l 2, 3) ], [ 1; 2 ]); (ToFloat (l 1), [ 1 ]); (Widen (l 1), [ 1 ]);
     (ToUnion (0, l 1), [ 1 ]); (WidenUnion (l 1), [ 1 ]); (UnionCast (l 1), [ 1 ]); (UnionGet (l 1, 0), [ 1 ]); (IsInstance (l 1, 0), [ 1 ]); (Closure func, []);
-    (FuncRef func, []); (GenericRef (func, [ TInt ]), []); (BoundMethod (l 1, meth), [ 1 ]); (NotNone (l 1), [ 1 ]);
+    (FuncRef func, []); (GenericRef (func, [ TInt ]), []); (BoundMethod (l 1, meth), [ 1 ]); (NotNone (l 1, Passed), [ 1 ]);
     (CallValue (l 1, [ l 2; l 3 ], [ 0; 1 ]), [ 1; 2; 3 ]); (Truth (l 1), [ 1 ]); (IsNone (l 1, true), [ 1 ]);
     (Operator ("__add__", cls, meth, l 1, l 2), [ 1; 2 ]); (EnumMember (enum, 0), []);
     (Comp ([ stmt 1 (ExprStmt (l 1)) ], var 2), []);
-    (InstanceOf (l 1, cls), [ 1 ]); (NarrowedAs (l 1, cls, Some "a"), [ 1 ]); (TypeOf (l 1), [ 1 ]); (TypeRef TInt, []);
+    (InstanceOf (l 1, cls), [ 1 ]); (NarrowedAs (l 1, cls, Some "a", Passed), [ 1 ]); (TypeOf (l 1), [ 1 ]); (TypeRef TInt, []);
     (Pack [ (l 1, false); (l 2, true) ], [ 1; 2 ]); (HasField (l 1, field, false), [ 1 ]); (Bytes "b", []) ]
 
 let stmt_tag (s : sdesc) =

@@ -111,7 +111,7 @@ inline Int hash_u64(std::uint64_t v) { return static_cast<std::int64_t>(v % ((st
 SNAKEHEAD_INLINE Int hash_float(double v)
 {
     if (std::isnan(v)) [[unlikely]]
-        fault(FaultKind::ValueError, "hash() of a nan: CPython hashes the float object's identity");
+        fault(FaultKind::ValueError, "cannot hash a nan");
     return detail::hash_double(v);
 }
 Int hash_str(const str& s);

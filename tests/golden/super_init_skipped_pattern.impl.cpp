@@ -261,7 +261,7 @@ snakehead::str of_any(snakehead::Any v)
     SNK_ENTER();
     bool __snk_matched_63_4 = false;
     if (snakehead::any_is_object<Say>(v)) {
-        Say* __snk_part_object_64_13 = snakehead::unbox_object<Say>(v);
+        Say* __snk_part_object_64_13 = snakehead::unbox_object<Say>(v, nullptr);
         SNK_CHECK(64);
         if (snakehead::field_is_set(__snk_part_object_64_13, &Say::fields_set_, 0)) {
             snakehead::Int m = snakehead::get_field(__snk_part_object_64_13, &Say::n,

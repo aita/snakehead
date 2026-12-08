@@ -43,7 +43,7 @@ snakehead::str Node::describe()
     SNK_FRAME(snakehead::str);
     SNK_ENTER();
     if (next != nullptr) {
-        return name + "->" + snakehead::not_none(next)->name;
+        return name + "->" + snakehead::not_none_attr(next, "name")->name;
     }
     return name + "->end";
 }
@@ -55,9 +55,13 @@ snakehead::str Node::value_text()
     SNK_FRAME(snakehead::str);
     SNK_ENTER();
     if (value.index() == 0) {
-        return "int " + snakehead::to_str(snakehead::narrowed_member<0>(value) + 1);
+        return "int " + snakehead::to_str(snakehead::narrowed_member<0>(value,
+                                                                        "field 'value' of 'Node'",
+                                                                        "int",
+                                                                        "int|str|NoneType") + 1);
     } else if (value.index() == 1) {
-        return "str " + snakehead::narrowed_member<1>(value).upper();
+        return "str " + snakehead::narrowed_member<1>(value, "field 'value' of 'Node'", "str",
+                                                      "int|str|NoneType").upper();
     }
     return "nothing";
 }
@@ -219,8 +223,9 @@ void main()
     snakehead::str value_text_3 = node_1->value_text();
     SNK_CHECK(74);
     snakehead::print(value_text_1, value_text_2, value_text_3);
-    if (a->next != nullptr && snakehead::not_none(a->next)->value.index() != 2) {
-        snakehead::print("next has", union_text_(snakehead::not_none(a->next)->value));
+    if (a->next != nullptr && snakehead::not_none_attr(a->next, "value")->value.index() != 2) {
+        snakehead::print("next has",
+                         union_text_(snakehead::not_none_attr(a->next, "value")->value));
     }
     // L77: print(first_word(a), first_word(b), first_word(Node("z")))
     snakehead::str first_word_1 = ::snk::union_features::first_word(a);
@@ -303,7 +308,7 @@ void main()
     if (a->next != nullptr) {
         a->unlink();
         SNK_CHECK(93);
-        snakehead::print(snakehead::not_none(a->next)->name);
+        snakehead::print(snakehead::not_none_attr(a->next, "name")->name);
     }
 }
 

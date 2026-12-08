@@ -76,10 +76,7 @@ template <class T> snakehead::list<T> nsmallest(snakehead::Int n, snakehead::Ite
         return value_1;
     }
     if (n >= snakehead::len(items)) {
-        // L81: return sorted(items)[:n]
-        snakehead::list<T> tmp_2 = snakehead::sorted(items, false);
-        SNK_CHECK(81);
-        return tmp_2.slice(0, n);
+        return snakehead::sorted(items, false).slice(0, n);
     }
     snakehead::list<T> values = items.slice(0, n);
     snakehead::list<snakehead::Int> __snk_comp_83_13;
@@ -155,10 +152,7 @@ template <class T> snakehead::list<T> nlargest(snakehead::Int n, snakehead::Iter
         return value_1;
     }
     if (n >= snakehead::len(items)) {
-        // L110: return sorted(items, reverse=True)[:n]
-        snakehead::list<T> tmp_2 = snakehead::sorted(items, true);
-        SNK_CHECK(110);
-        return tmp_2.slice(0, n);
+        return snakehead::sorted(items, true).slice(0, n);
     }
     snakehead::list<T> values = items.slice(0, n);
     snakehead::list<snakehead::Int> __snk_comp_112_13;

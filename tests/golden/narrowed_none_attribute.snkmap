@@ -1,0 +1,38 @@
+snakehead-sourcemap 1
+file narrowed_none_attribute.cppm narrowed_none_attribute.py
+0 42 main()
+21 6 class Shape:
+29 10 class Circle(Shape):
+41 15 class Holder:
+file narrowed_none_attribute.impl.cpp narrowed_none_attribute.py
+0 42 main()
+30 11 def __init__(self, r: float) -> None:
+35 12 self.r = r
+f 31 36 11 __init__
+53 16 def __init__(self) -> None:
+59 17 self.item: Shape | None = Circle(2.0)
+f 54 62 16 __init__
+65 19 def clear(self) -> None:
+70 20 self.item = None
+f 66 71 19 clear
+86 23 def main() -> None:
+92 24 h = Holder()
+94 25 if isinstance(h.item, Circle):
+95 26 print(h.item.r)
+97 27 h.clear()
+99 28 try:
+101 29 print(h.item.r)
+l 100 103
+105 31 print("AttributeError:", e)
+l 104 106
+107 28 try:
+110 32 h.item = Circle(3.0)
+113 33 if isinstance(h.item, Circle):
+114 34 h.clear()
+116 35 try:
+118 36 h.item.r = 1.0
+l 117 120
+122 38 print("AttributeError:", e)
+l 121 123
+124 35 try:
+f 87 126 23 main

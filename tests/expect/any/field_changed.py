@@ -1,6 +1,6 @@
-# expect: TypeError: an Any narrowed by isinstance() holds another type where it is read
+# expect: TypeError: field 'v' of 'Box': expected int, got str
 """A field of type Any narrowed by isinstance, then changed by a call before it is read
-(mypy does not see it either): read again, it is a fault."""
+(mypy does not see it either): read again, it is a TypeError (SPEC.md 4.3 row 10)."""
 from typing import Any
 
 

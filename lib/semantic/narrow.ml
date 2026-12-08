@@ -36,7 +36,7 @@ let rec narrow_key (x : expr) =
   | Local v -> Some v.vid
   | Field ({ e = Self; _ }, _, f) -> Some (path_id 0 f.fname)
   | Field (b, _, f) -> Option.map (fun k -> path_id k f.fname) (base_key b)
-  | NarrowedAs (y, _, None) | NotNone y -> narrow_key y   (* a narrowed field, tested again *)
+  | NarrowedAs (y, _, None, _) | NotNone (y, _) -> narrow_key y   (* a narrowed field, tested again *)
   | _ -> None
 
 (* the key of an object a path goes through: also a union narrowed to one member (`x.f` of an
@@ -339,6 +339,11 @@ let local_expr fs (v : var) loc =
     (* narrowed to one member: that member's value *)
     mk (UnionGet (mk (Local v) v.vty loc, member_index ts ty)) ty loc
   | TAny, t when t <> TAny -> any_get (mk (Local v) TAny loc) t
+  (* a local in a cell that a nested function assigns (nonlocal): a call may have changed it, so
+     it is read again with a check, as a narrowed field is (SPEC.md 4.3 rows 10, 11) *)
+  | (TClass b | TOptional (TClass b)), TClass d when v.boxed && d != b && not d.value ->
+    mk (NarrowedAs (mk (Local v) v.vty loc, d, None, Passed)) ty loc
+  | TOptional (TClass b), TClass d when v.boxed && d == b -> mk (NotNone (mk (Local v) v.vty loc, Passed)) ty loc
   | _ -> mk (Local v) ty loc
 
 (* A field read where a test narrowed it: as the member left (an `is not None` one checked
@@ -358,8 +363,8 @@ let narrowed_field fs (x : expr) =
     match (List.assoc_opt id fs.narrowed, x.ty) with
     | Some (TClass d), (TClass b | TOptional (TClass b)) when d != b && not d.value ->
       (* narrowed to a subclass by isinstance() or `type(x) is C`: checked again where it is read *)
-      mk (NarrowedAs (x, d, None)) (TClass d) x.loc
-    | Some t, TOptional _ -> mk (NotNone x) t x.loc
+      mk (NarrowedAs (x, d, None, Passed)) (TClass d) x.loc
+    | Some t, TOptional _ -> mk (NotNone (x, Passed)) t x.loc
     | Some (TUnion _ as t), TUnion _ -> fctx.narrowed_reads <- (x, t) :: fctx.narrowed_reads; x
     | Some t, TUnion ts ->
       mk (UnionGet (x, member_index ts t)) t x.loc

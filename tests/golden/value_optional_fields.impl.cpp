@@ -122,7 +122,9 @@ snakehead::str describe(Mem* m)
     if (m->base.index() == 1) {
         return "no base";
     }
-    return "base " + snakehead::to_str(snakehead::narrowed_member<0>(m->base).num);
+    return "base " + snakehead::to_str(snakehead::narrowed_member<0>(m->base,
+                                                                     "field 'base' of 'Mem'", "Reg",
+                                                                     "Reg|NoneType").num);
 }
 
 // L35: def main() -> None:
