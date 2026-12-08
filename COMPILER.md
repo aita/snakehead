@@ -2974,8 +2974,9 @@ for a set; `snakehead::set_of`), `set()` and `dict()` are empty where their type
 and `dict(d)` copies a dict. A dict display may unpack another dict (`{**d, "k": v}`): each
 unpacked dict is copied where it stands and its entries merged in source order, a later key
 winning, as CPython's display does (`snakehead::dict_merged`; `tests/cases/dict_unpack.py`).
-`d.keys()` and `d.values()` outside a `for` are not supported yet
-(their CPython views are live).
+`d.keys()` and `d.values()` outside a `for` give list snapshots in insertion order
+(`snakehead::dict::keys_list`/`values_list`); CPython's views are live, so an entry added
+after the call is not in the snapshot (a documented difference).
 
 Dicts and sets cross the host boundary as themselves, without a copy (The host API and the
 project file; SPEC.md 5.2 B13–B16).

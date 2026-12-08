@@ -350,6 +350,23 @@ public:
 public:
     void trace_fields(Tracer& t) const { t.mark(o_); }
 
+    // d.keys()/d.values() outside a for loop: a list snapshot, in insertion order.
+    // (CPython's views are live; a snapshot is the documented difference.)
+    list<K> keys_list() const
+    {
+        list<K> out;
+        for (auto [key, value] : items())
+            out.append(key);
+        return out;
+    }
+    list<V> values_list() const
+    {
+        list<V> out;
+        for (auto [key, value] : items())
+            out.append(value);
+        return out;
+    }
+
     // Its heap object, and a dict of one: how snakehead::Any holds a dict[str, Any].
     DictObject<K, V>* object() const { return o_; }
     static dict of_object(DictObject<K, V>* o) { return dict(o, detail::Adopt{}); }

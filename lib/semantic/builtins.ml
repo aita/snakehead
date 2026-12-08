@@ -347,6 +347,8 @@ let container_method ~loc t name nargs =
   | TDict (k, v), "pop", 1 -> Some ([ k ], v, true, true)
   | TDict (k, v), "pop", 2 -> Some ([ k; v ], v, true, false)
   | TDict (k, v), "setdefault", 2 -> Some ([ k; v ], v, true, false)
+  | TDict (k, _), "keys", 0 -> Some ([], TList k, false, false)   (* a snapshot list *)
+  | TDict (_, v), "values", 0 -> Some ([], TList v, false, false)
   | TDict _, "clear", 0 -> Some ([], TNone, true, false)
   | TSet t, "add", 1 -> Some ([ t ], TNone, true, false)
   | TSet t, "remove", 1 -> Some ([ t ], TNone, true, true)
@@ -401,6 +403,7 @@ let container_method_info t name ~nargs ~ret ~writes ~fails =
     | TDict _, "setdefault" -> Some "can insert into a dict, which can allocate"
     | TDict _, "update" -> Some "can insert into a dict, which can allocate"
     | TDict _, "copy" -> Some "allocates a dict"
+    | TDict _, ("keys" | "values") -> Some "allocates a list (a snapshot; CPython's view is live)"
     | TSet _, "add" -> Some "adds to a set, which can allocate"
     | TList _, ("insert" | "extend") -> Some "grows a list, which can allocate"
     | TList _, "copy" -> Some "allocates a list"
@@ -408,6 +411,7 @@ let container_method_info t name ~nargs ~ret ~writes ~fails =
     | _ -> None in
   let cpp = match (t, name, nargs) with
     | TDict _, "get", 1 -> "get_or_none"   (* d.get(k): None when the key is absent *)
+    | TDict _, ("keys" | "values"), 0 -> name ^ "_list"   (* a snapshot list, not the live view *)
     | _ when t = TStr && String.length name > 2 && String.sub name 0 2 = "is" -> name ^ "_"
     | _ -> name in
   method_fact ?allocates ~writes ~fails cpp

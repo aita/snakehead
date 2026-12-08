@@ -139,6 +139,7 @@ void main()
     snakehead::dict<snakehead::str, snakehead::Int> counts = snakehead::dict<snakehead::str, snakehead::Int>{{"a", 1},
                                                                                                              {"b", 2}};
     snakehead::print(union_text_(counts.get_or_none("a")), union_text_(counts.get_or_none("z")));
+    snakehead::print(counts.keys_list().copy(), counts.values_list().copy());
     std::variant<snakehead::Int, std::monostate> missing = counts.get_or_none("z");
     if (missing.index() == 1) {
         snakehead::print("missing");
@@ -147,9 +148,9 @@ void main()
     if (found.index() != 1) {
         snakehead::print("found", *std::get_if<0>(&found) + 10);
     }
-    // L39: boxes: dict[str, Box] = {"b": Box(3)}
+    // L41: boxes: dict[str, Box] = {"b": Box(3)}
     Box* box_1 = snakehead::init(snakehead::make<Box>(), 3);
-    SNK_CHECK(39);
+    SNK_CHECK(41);
     snakehead::dict<snakehead::str, Box*> boxes = snakehead::dict<snakehead::str, Box*>{{"b",
                                                                                          box_1}};
     Box* box = boxes.get_or_none("b");
@@ -188,37 +189,37 @@ void main()
     snakehead::print(d, e);
     snakehead::list<snakehead::Int> xs{3, 1, 2, 1};
     snakehead::set<snakehead::Int> s = snakehead::set_of(xs);
-    SNK_CHECK(71);
+    SNK_CHECK(73);
     snakehead::print(s.sorted(), snakehead::len(s));
     xs.append(9);
-    // L74: print(sorted(s), sorted(set(xs)))
+    // L76: print(sorted(s), sorted(set(xs)))
     snakehead::list<snakehead::Int> tmp_1 = s.sorted();
     snakehead::set<snakehead::Int> tmp_2 = snakehead::set_of(xs);
-    SNK_CHECK(74);
+    SNK_CHECK(76);
     snakehead::print(tmp_1, tmp_2.sorted());
-    // L75: print(sorted(set(s)), sorted(set(frozenset([5, 6]))), sorted(set(tuple(xs))))
+    // L77: print(sorted(set(s)), sorted(set(frozenset([5, 6]))), sorted(set(tuple(xs))))
     snakehead::set<snakehead::Int> tmp_3 = snakehead::set_of(s);
-    SNK_CHECK(75);
+    SNK_CHECK(77);
     snakehead::list<snakehead::Int> tmp_4 = tmp_3.sorted();
     snakehead::frozenset<snakehead::Int> tmp_5 = snakehead::frozenset_of(snakehead::list<snakehead::Int>{5,
                                                                                                          6});
-    SNK_CHECK(75);
+    SNK_CHECK(77);
     snakehead::set<snakehead::Int> tmp_6 = snakehead::set_of(tmp_5);
-    SNK_CHECK(75);
+    SNK_CHECK(77);
     snakehead::list<snakehead::Int> tmp_7 = tmp_6.sorted();
     snakehead::set<snakehead::Int> tmp_8 = snakehead::set_of(snakehead::to_tuple(xs));
-    SNK_CHECK(75);
+    SNK_CHECK(77);
     snakehead::print(tmp_4, tmp_7, tmp_8.sorted());
-    // L76: print(sorted(set(gen(4))))
-    snakehead::set<snakehead::Int> __snk_comp_76_17;
-    snakehead::Int __snk_elt_76_17;
+    // L78: print(sorted(set(gen(4))))
+    snakehead::set<snakehead::Int> __snk_comp_78_17;
+    snakehead::Int __snk_elt_78_17;
     ::snk::dict_methods::gen* gen_1 = snakehead::make<::snk::dict_methods::gen>(4);
-    while (gen_1->__snk_next(__snk_elt_76_17)) {
-        SNK_SAFEPOINT(76);
-        __snk_comp_76_17.add(__snk_elt_76_17);
+    while (gen_1->__snk_next(__snk_elt_78_17)) {
+        SNK_SAFEPOINT(78);
+        __snk_comp_78_17.add(__snk_elt_78_17);
     }
-    SNK_CHECK(76);
-    snakehead::print(__snk_comp_76_17.sorted());
+    SNK_CHECK(78);
+    snakehead::print(__snk_comp_78_17.sorted());
     snakehead::set<snakehead::Int> empty;
     snakehead::dict<snakehead::str, snakehead::Int> ed;
     snakehead::print(empty.sorted(), snakehead::len(empty), ed, snakehead::len(ed));

@@ -29,6 +29,8 @@ def gen(n: int) -> Iterator[int]:
 def main() -> None:
     counts: dict[str, int] = {"a": 1, "b": 2}
     print(counts.get("a"), counts.get("z"))
+    # keys()/values() outside a for loop: lists in insertion order (CPython's are live views)
+    print(list(counts.keys()), list(counts.values()))
     missing = counts.get("z")
     if missing is None:
         print("missing")
