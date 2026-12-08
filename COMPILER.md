@@ -2001,7 +2001,9 @@ results, locals, fields and list elements may hold one, and calling it calls the
   value). A parameter that is shared is passed as `<name>_arg` and put in its cell when the
   function starts. The `nonlocal` names the nested functions declare are found in a pre-pass
   over the body before it is checked, so a read written before the nested `def` in source
-  order is through the cell too (and a narrowed read there is checked). A variable of a
+  order is through the cell too (and a narrowed read there is checked). An except
+  clause's `as` name is one of the function's bindings for that pre-pass too, so a nested
+  function's `nonlocal` of it makes it a cell from the handler's start. A variable of a
   generator cannot be shared yet. `nonlocal` is part of the subset (SPEC.md 3.4).
 - A nested function may call itself: its name is declared before its body and shared (its cell
   is set once the function is made).

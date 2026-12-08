@@ -5636,6 +5636,10 @@ and check_try fs loc (body : A.stmt list) (handlers : A.handler list) (orelse : 
         let var, saved = (match h.hname with
           | Some n ->
             let v = new_var n (TClass cls) in
+            (* a nested function of this clause writes it with `nonlocal`: a cell from the
+               handler's start, so that a read before that def in source order is checked too
+               *)
+            if List.mem n (W.nested_nonlocals h.hbody) then v.boxed <- true;
             let saved = fs.scoped in
             fs.scoped <- (n, v) :: fs.scoped;
             (Some v, saved)

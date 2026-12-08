@@ -408,6 +408,20 @@ let assigned_names (body : A.stmt list) =
   List.iter stmt body;
   names
 
+(* The names an except clause binds with `as` in a function's own body (a nested def's or
+   class's body is a scope of its own, as for assigned_names). *)
+let handler_names (body : A.stmt list) =
+  let names = Hashtbl.create 4 in
+  let rec stmt (s : A.stmt) =
+    (match s.s with
+     | A.Try (_, hs, _, _) ->
+       List.iter (fun (h : A.handler) -> Option.iter (fun n -> Hashtbl.replace names n ()) h.hname) hs
+     | _ -> ());
+    List.iter (List.iter stmt) (blocks s)
+  in
+  List.iter stmt body;
+  names
+
 (* The field names a body assigns (self.x = ..., p.y += ...). *)
 let rec assigned_fields (body : A.stmt list) =
   let rec target (e : A.expr) =
@@ -544,7 +558,8 @@ let rec nonlocal_names (body : A.stmt list) =
       | _ -> List.concat_map nonlocal_names (blocks s)) body
 
 (* The names a function binds in its own body, as a scope that a `nonlocal` may refer to: its
-   parameters and every name its body assigns, less those it declares nonlocal or global. *)
+   parameters, every name its body assigns and every `except ... as` name, less those it
+   declares nonlocal or global. *)
 let scope_bindings (f : A.funcdef) =
   let s = Hashtbl.create 8 in
   let add n = Hashtbl.replace s n () in
@@ -554,6 +569,7 @@ let scope_bindings (f : A.funcdef) =
   List.iter (fun (a : A.arg) -> add a.name) f.fargs.kwonlyargs;
   Option.iter (fun (a : A.arg) -> add a.name) f.fargs.kwarg;
   Hashtbl.iter (fun n () -> add n) (assigned_names f.body);
+  Hashtbl.iter (fun n () -> add n) (handler_names f.body);
   List.iter (fun n -> Hashtbl.remove s n) (nonlocal_names f.body);
   List.iter (fun (n, _) -> Hashtbl.remove s n) (global_decls f.body);
   s

@@ -1,13 +1,19 @@
 Node.__init__: noraise; noalloc
 Big.__init__: noraise; noalloc
-none_again: may raise AttributeError; may allocate: line 19 allocates a Node object (it escapes: stored in a variable a closure shares at line 19)
-subclass_again: may raise TypeError, AttributeError; may allocate: line 35 allocates a Big object (it escapes: stored in a variable a closure shares at line 35)
-union_again: may raise TypeError; may allocate: line 53 makes a function value, which allocates
-loop_before_def: noraise; may allocate: line 64 allocates a Node object (it escapes: stored in a variable a closure shares at line 64)
-loop_before_def_subclass: may raise TypeError; may allocate: line 80 allocates a Big object (it escapes: stored in a variable a closure shares at line 80)
-main: may raise AttributeError, TypeError; may allocate: line 96 calls none_again, which allocates a Node object (it escapes: stored in a variable a closure shares at line 19) (line 19)
-clear (line 21): noraise; noalloc
-clear (line 37): noraise; noalloc
-change (line 53): noraise; noalloc
-clear (line 72): noraise; noalloc
-clear (line 88): noraise; noalloc
+AppError.__init__: noraise; noalloc
+BigError.__init__: noraise; noalloc
+none_again: may raise AttributeError; may allocate: line 33 allocates a Node object (it escapes: stored in a variable a closure shares at line 33)
+subclass_again: may raise TypeError, AttributeError; may allocate: line 49 allocates a Big object (it escapes: stored in a variable a closure shares at line 49)
+union_again: may raise TypeError; may allocate: line 67 makes a function value, which allocates
+loop_before_def: noraise; may allocate: line 78 allocates a Node object (it escapes: stored in a variable a closure shares at line 78)
+loop_before_def_subclass: may raise TypeError; may allocate: line 94 allocates a Big object (it escapes: stored in a variable a closure shares at line 94)
+handler_before_def: may raise AttributeError, TypeError; may allocate: line 116 makes a function value, which allocates
+handler_loop_before_def: noraise; may allocate: line 140 makes a function value, which allocates
+main: may raise AttributeError, TypeError; may allocate: line 148 calls none_again, which allocates a Node object (it escapes: stored in a variable a closure shares at line 33) (line 33)
+clear (line 35): noraise; noalloc
+clear (line 51): noraise; noalloc
+change (line 67): noraise; noalloc
+clear (line 86): noraise; noalloc
+clear (line 102): noraise; noalloc
+clear (line 116): noraise; may allocate: line 118 allocates a AppError object (an exception)
+clear (line 140): noraise; may allocate: line 142 allocates a AppError object (an exception)

@@ -8,8 +8,11 @@
 // `nonlocal` (Python's typing does not see the call): read again where it is used, so that an
 // attribute read is CPython's AttributeError, catchable. The read of the second loop iteration
 // comes before the nested def in source order: the local is a cell from its declaration.
+// An `except ... as e` target is a cell from the handler's start when a nested function writes it
+// with `nonlocal`, so the read before that def is checked too.
 module;
 
+#include <cstdint>
 #include <string>
 #include <type_traits>
 #include <variant>
@@ -21,10 +24,10 @@ import snakehead;
 
 namespace snk::nonlocal_narrowed {
 
-// L8: def __init__(self, v: int) -> None:
+// L10: def __init__(self, v: int) -> None:
 void Node::init_(snakehead::Int v)
 {
-    static constexpr snakehead::Function fn_{"__init__", "nonlocal_narrowed.py", 8};
+    static constexpr snakehead::Function fn_{"__init__", "nonlocal_narrowed.py", 10};
     SNK_FRAME(void);
     SNK_ENTER();
     this->v = v;
@@ -42,14 +45,14 @@ const snakehead::Descriptor Node::descriptor{"Node", nullptr, &Node::gc_type, "_
                                              snakehead::Kind::Class, 0,
                                              snakehead::object_offset_of<Node>};
 
-// L13: def __init__(self, v: int) -> None:
+// L15: def __init__(self, v: int) -> None:
 void Big::init_(snakehead::Int v)
 {
-    static constexpr snakehead::Function fn_{"__init__", "nonlocal_narrowed.py", 13};
+    static constexpr snakehead::Function fn_{"__init__", "nonlocal_narrowed.py", 15};
     SNK_FRAME(void);
     SNK_ENTER();
     Node::init_(v);
-    SNK_CHECK(14);
+    SNK_CHECK(16);
     w = v * 2;
 }
 
@@ -67,9 +70,62 @@ const snakehead::Descriptor Big::descriptor{"Big", &Node::descriptor, &Big::gc_t
                                             snakehead::object_offset_of<Big>, 1,
                                             snakehead::ancestors<Node>};
 
+// L21: def __init__(self, v: int) -> None:
+void AppError::init_(snakehead::Int v)
+{
+    static constexpr snakehead::Function fn_{"__init__", "nonlocal_narrowed.py", 21};
+    SNK_FRAME(void);
+    SNK_ENTER();
+    snakehead::set_exception_args(this, snakehead::box(v));
+    this->v = v;
+}
+
+void AppError::trace_fields(snakehead::Tracer& t) const
+{
+    snakehead::trace(t, this->v);
+}
+
+const snakehead::GcType AppError::gc_type{sizeof(AppError), &snakehead::trace_object<AppError>,
+                                          nullptr, false, 0, &AppError::descriptor};
+const snakehead::Descriptor AppError::descriptor{"AppError", &snakehead::Exception::descriptor,
+                                                 &AppError::gc_type, "__main__",
+                                                 snakehead::type_id("__main__", "AppError"),
+                                                 snakehead::Kind::Class, 0,
+                                                 snakehead::object_offset_of<AppError>, 2,
+                                                 snakehead::ancestors<snakehead::BaseException,
+                                                 snakehead::Exception>};
+
+// L27: def __init__(self, v: int) -> None:
+void BigError::init_(snakehead::Int v)
+{
+    static constexpr snakehead::Function fn_{"__init__", "nonlocal_narrowed.py", 27};
+    SNK_FRAME(void);
+    SNK_ENTER();
+    AppError::init_(v);
+    SNK_CHECK(28);
+    snakehead::set_field(this, &BigError::w, &BigError::fields_set_, 0) = v * 2;
+}
+
+void BigError::trace_fields(snakehead::Tracer& t) const
+{
+    AppError::trace_fields(t);
+    snakehead::trace(t, this->w);
+}
+
+const snakehead::GcType BigError::gc_type{sizeof(BigError), &snakehead::trace_object<BigError>,
+                                          AppError::gc_type.finalize, false, 0,
+                                          &BigError::descriptor};
+const snakehead::Descriptor BigError::descriptor{"BigError", &AppError::descriptor,
+                                                 &BigError::gc_type, "__main__",
+                                                 snakehead::type_id("__main__", "BigError"),
+                                                 snakehead::Kind::Class, 0,
+                                                 snakehead::object_offset_of<BigError>, 3,
+                                                 snakehead::ancestors<snakehead::BaseException,
+                                                 snakehead::Exception, AppError>};
+
 void clear_closure_0::operator()()
 {
-    static constexpr snakehead::Function fn_{"clear", "nonlocal_narrowed.py", 21};
+    static constexpr snakehead::Function fn_{"clear", "nonlocal_narrowed.py", 35};
     SNK_FRAME(void);
     SNK_ENTER();
     n->value = snakehead::shaded(nullptr);
@@ -80,23 +136,23 @@ void clear_closure_0::trace_fields(snakehead::Tracer& t) const
     snakehead::trace(t, this->n);
 }
 
-// L18: def none_again() -> None:
+// L32: def none_again() -> None:
 void none_again()
 {
-    static constexpr snakehead::Function fn_{"none_again", "nonlocal_narrowed.py", 18};
+    static constexpr snakehead::Function fn_{"none_again", "nonlocal_narrowed.py", 32};
     SNK_FRAME(void);
     SNK_ENTER();
     snakehead::Cell<Node*>* n = snakehead::make<snakehead::Cell<Node*>>();
-    // L19: n: Node | None = Node(1)
+    // L33: n: Node | None = Node(1)
     Node* node_1 = snakehead::init(snakehead::make<Node>(), 1);
-    SNK_CHECK(19);
+    SNK_CHECK(33);
     n->value = snakehead::shaded(node_1);
-    SNK_CHECK(19);
+    SNK_CHECK(33);
     snakehead::fn<void()> clear = clear_closure_0{n};
     if (n->value != nullptr) {
         snakehead::print(snakehead::not_none_attr(n->value, "v")->v);
         clear();
-        SNK_CHECK(27);
+        SNK_CHECK(41);
         snakehead::try_(
             [&] {
                 snakehead::print(snakehead::not_none_attr(n->value, "v")->v);
@@ -110,7 +166,7 @@ void none_again()
 
 void clear_closure_1::operator()()
 {
-    static constexpr snakehead::Function fn_{"clear", "nonlocal_narrowed.py", 37};
+    static constexpr snakehead::Function fn_{"clear", "nonlocal_narrowed.py", 51};
     SNK_FRAME(void);
     SNK_ENTER();
     m->value = snakehead::shaded(nullptr);
@@ -121,23 +177,23 @@ void clear_closure_1::trace_fields(snakehead::Tracer& t) const
     snakehead::trace(t, this->m);
 }
 
-// L34: def subclass_again() -> None:
+// L48: def subclass_again() -> None:
 void subclass_again()
 {
-    static constexpr snakehead::Function fn_{"subclass_again", "nonlocal_narrowed.py", 34};
+    static constexpr snakehead::Function fn_{"subclass_again", "nonlocal_narrowed.py", 48};
     SNK_FRAME(void);
     SNK_ENTER();
     snakehead::Cell<Node*>* m = snakehead::make<snakehead::Cell<Node*>>();
-    // L35: m: Node | None = Big(2)
+    // L49: m: Node | None = Big(2)
     Big* big_1 = snakehead::init(snakehead::make<Big>(), 2);
-    SNK_CHECK(35);
+    SNK_CHECK(49);
     m->value = snakehead::shaded(big_1);
-    SNK_CHECK(35);
+    SNK_CHECK(49);
     snakehead::fn<void()> clear = clear_closure_1{m};
     if (snakehead::is<Big>(m->value)) {
         snakehead::print(snakehead::narrowed_as<Big, Node>(m->value, nullptr, "w", false)->w);
         clear();
-        SNK_CHECK(43);
+        SNK_CHECK(57);
         snakehead::try_(
             [&] {
                 snakehead::print(snakehead::narrowed_as<Big,
@@ -152,7 +208,7 @@ void subclass_again()
 
 void change_closure_2::operator()()
 {
-    static constexpr snakehead::Function fn_{"change", "nonlocal_narrowed.py", 53};
+    static constexpr snakehead::Function fn_{"change", "nonlocal_narrowed.py", 67};
     SNK_FRAME(void);
     SNK_ENTER();
     u->value = snakehead::shaded(std::variant<snakehead::Int,
@@ -164,10 +220,10 @@ void change_closure_2::trace_fields(snakehead::Tracer& t) const
     snakehead::trace(t, this->u);
 }
 
-// L50: def union_again() -> None:
+// L64: def union_again() -> None:
 void union_again()
 {
-    static constexpr snakehead::Function fn_{"union_again", "nonlocal_narrowed.py", 50};
+    static constexpr snakehead::Function fn_{"union_again", "nonlocal_narrowed.py", 64};
     SNK_FRAME(void);
     SNK_ENTER();
     snakehead::Cell<std::variant<snakehead::Int, snakehead::str>>* u = snakehead::make<snakehead::Cell<std::variant<snakehead::Int, snakehead::str>>>();
@@ -177,14 +233,14 @@ void union_again()
     if (u->value.index() == 0) {
         snakehead::print(snakehead::narrowed_member<0>(u->value, nullptr, "int", "int|str") + 1);
         change();
-        SNK_CHECK(59);
+        SNK_CHECK(73);
     }
     snakehead::print(union_text_(u->value));
 }
 
 void clear_closure_3::operator()()
 {
-    static constexpr snakehead::Function fn_{"clear", "nonlocal_narrowed.py", 72};
+    static constexpr snakehead::Function fn_{"clear", "nonlocal_narrowed.py", 86};
     SNK_FRAME(void);
     SNK_ENTER();
     n->value = snakehead::shaded(nullptr);
@@ -195,22 +251,22 @@ void clear_closure_3::trace_fields(snakehead::Tracer& t) const
     snakehead::trace(t, this->n);
 }
 
-// L63: def loop_before_def() -> None:
+// L77: def loop_before_def() -> None:
 void loop_before_def()
 {
-    static constexpr snakehead::Function fn_{"loop_before_def", "nonlocal_narrowed.py", 63};
+    static constexpr snakehead::Function fn_{"loop_before_def", "nonlocal_narrowed.py", 77};
     SNK_FRAME(void);
     SNK_ENTER();
     snakehead::Cell<Node*>* n = snakehead::make<snakehead::Cell<Node*>>();
-    // L64: n: Node | None = Node(3)
+    // L78: n: Node | None = Node(3)
     Node* node_1 = snakehead::init(snakehead::make<Node>(), 3);
-    SNK_CHECK(64);
+    SNK_CHECK(78);
     n->value = snakehead::shaded(node_1);
-    SNK_CHECK(64);
+    SNK_CHECK(78);
     if (n->value != nullptr) {
         snakehead::Int i = 0;
         while (i < 2) {
-            SNK_SAFEPOINT(67);
+            SNK_SAFEPOINT(81);
             snakehead::try_(
                 [&] {
                     snakehead::print(snakehead::not_none_attr(n->value, "v")->v);
@@ -221,7 +277,7 @@ void loop_before_def()
             snakehead::onward_if_raised();
             snakehead::fn<void()> clear = clear_closure_3{n};
             clear();
-            SNK_CHECK(75);
+            SNK_CHECK(89);
             i += 1;
         }
     }
@@ -229,7 +285,7 @@ void loop_before_def()
 
 void clear_closure_4::operator()()
 {
-    static constexpr snakehead::Function fn_{"clear", "nonlocal_narrowed.py", 88};
+    static constexpr snakehead::Function fn_{"clear", "nonlocal_narrowed.py", 102};
     SNK_FRAME(void);
     SNK_ENTER();
     m->value = snakehead::shaded(nullptr);
@@ -240,23 +296,23 @@ void clear_closure_4::trace_fields(snakehead::Tracer& t) const
     snakehead::trace(t, this->m);
 }
 
-// L79: def loop_before_def_subclass() -> None:
+// L93: def loop_before_def_subclass() -> None:
 void loop_before_def_subclass()
 {
     static constexpr snakehead::Function fn_{"loop_before_def_subclass", "nonlocal_narrowed.py",
-                                             79};
+                                             93};
     SNK_FRAME(void);
     SNK_ENTER();
     snakehead::Cell<Node*>* m = snakehead::make<snakehead::Cell<Node*>>();
-    // L80: m: Node | None = Big(4)
+    // L94: m: Node | None = Big(4)
     Big* big_1 = snakehead::init(snakehead::make<Big>(), 4);
-    SNK_CHECK(80);
+    SNK_CHECK(94);
     m->value = snakehead::shaded(big_1);
-    SNK_CHECK(80);
+    SNK_CHECK(94);
     if (snakehead::is<Big>(m->value)) {
         snakehead::Int i = 0;
         while (i < 2) {
-            SNK_SAFEPOINT(83);
+            SNK_SAFEPOINT(97);
             snakehead::try_(
                 [&] {
                     snakehead::print(snakehead::narrowed_as<Big,
@@ -268,28 +324,152 @@ void loop_before_def_subclass()
             SNK_PASS
             snakehead::fn<void()> clear = clear_closure_4{m};
             clear();
-            SNK_CHECK(91);
+            SNK_CHECK(105);
             i += 1;
         }
     }
 }
 
-// L95: def main() -> None:
+void clear_closure_5::operator()()
+{
+    static constexpr snakehead::Function fn_{"clear", "nonlocal_narrowed.py", 116};
+    SNK_FRAME(void);
+    SNK_ENTER();
+    // L118: e = AppError(2)
+    AppError* apperror_1 = snakehead::init(snakehead::make<AppError>(), 2);
+    SNK_CHECK(118);
+    e->value = snakehead::shaded(apperror_1);
+    SNK_CHECK(118);
+}
+
+void clear_closure_5::trace_fields(snakehead::Tracer& t) const
+{
+    snakehead::trace(t, this->e);
+}
+
+// L109: def handler_before_def() -> None:
+void handler_before_def()
+{
+    static constexpr snakehead::Function fn_{"handler_before_def", "nonlocal_narrowed.py", 109};
+    SNK_FRAME(void);
+    SNK_ENTER();
+    snakehead::Cell<AppError*>* e = snakehead::make<snakehead::Cell<AppError*>>();
+    snakehead::try_(
+        [&] {
+            SNK_FRAME(void);
+            // L111: raise BigError(1)
+            BigError* bigerror_1 = snakehead::init(snakehead::make<BigError>(), 1);
+            SNK_CHECK(111);
+            SNK_RAISE(bigerror_1, 111);
+        },
+        snakehead::except<AppError>([&](AppError* e_value) {
+            SNK_FRAME(void);
+            e->value = snakehead::shaded(e_value);
+            if (snakehead::is<BigError>(e->value)) {
+                snakehead::print(snakehead::get_field(snakehead::narrowed_as<BigError,
+                                                      AppError>(e->value, nullptr, "w", false),
+                                                      &BigError::w, &BigError::fields_set_, 0,
+                                                      "w"));
+                snakehead::fn<void()> clear = clear_closure_5{e};
+                clear();
+                SNK_CHECK(120);
+                snakehead::try_(
+                    [&] {
+                        snakehead::print(snakehead::get_field(snakehead::narrowed_as<BigError,
+                                                              AppError>(e->value, nullptr, "w", false),
+                                                              &BigError::w, &BigError::fields_set_,
+                                                              0, "w"));
+                    },
+                    snakehead::quiet(snakehead::except_as<snakehead::Exception, snakehead::AttributeError, snakehead::TypeError>([&](snakehead::Exception*) {
+                        snakehead::print("caught");
+                    })));
+                snakehead::onward_if_raised();
+            }
+        }));
+    SNK_PASS
+}
+
+void clear_closure_6::operator()()
+{
+    static constexpr snakehead::Function fn_{"clear", "nonlocal_narrowed.py", 140};
+    SNK_FRAME(void);
+    SNK_ENTER();
+    // L142: e = AppError(4)
+    AppError* apperror_1 = snakehead::init(snakehead::make<AppError>(), 4);
+    SNK_CHECK(142);
+    e->value = snakehead::shaded(apperror_1);
+    SNK_CHECK(142);
+}
+
+void clear_closure_6::trace_fields(snakehead::Tracer& t) const
+{
+    snakehead::trace(t, this->e);
+}
+
+// L129: def handler_loop_before_def() -> None:
+void handler_loop_before_def()
+{
+    static constexpr snakehead::Function fn_{"handler_loop_before_def", "nonlocal_narrowed.py",
+                                             129};
+    SNK_FRAME(void);
+    SNK_ENTER();
+    snakehead::Cell<AppError*>* e = snakehead::make<snakehead::Cell<AppError*>>();
+    snakehead::try_(
+        [&] {
+            SNK_FRAME(void);
+            // L131: raise BigError(3)
+            BigError* bigerror_1 = snakehead::init(snakehead::make<BigError>(), 3);
+            SNK_CHECK(131);
+            SNK_RAISE(bigerror_1, 131);
+        },
+        snakehead::except<AppError>([&](AppError* e_value) {
+            SNK_FRAME(void);
+            e->value = snakehead::shaded(e_value);
+            if (snakehead::is<BigError>(e->value)) {
+                snakehead::Int i = 0;
+                while (i < 2) {
+                    SNK_SAFEPOINT(135);
+                    snakehead::try_(
+                        [&] {
+                            snakehead::print(snakehead::get_field(snakehead::narrowed_as<BigError,
+                                                                  AppError>(e->value, nullptr, "w", false),
+                                                                  &BigError::w,
+                                                                  &BigError::fields_set_, 0, "w"));
+                        },
+                        snakehead::quiet(snakehead::except_as<snakehead::Exception, snakehead::AttributeError, snakehead::TypeError>([&](snakehead::Exception*) {
+                            snakehead::print("caught");
+                        })));
+                    snakehead::onward_if_raised();
+                    snakehead::fn<void()> clear = clear_closure_6{e};
+                    clear();
+                    SNK_CHECK(143);
+                    i += 1;
+                }
+            }
+        }));
+    SNK_PASS
+}
+
+// L147: def main() -> None:
 void main()
 {
-    static constexpr snakehead::Function fn_{"main", "nonlocal_narrowed.py", 95};
+    static constexpr snakehead::Function fn_{"main", "nonlocal_narrowed.py", 147};
     SNK_FRAME(void);
     SNK_ENTER();
     ::snk::nonlocal_narrowed::none_again();
-    SNK_CHECK(96);
+    SNK_CHECK(148);
     ::snk::nonlocal_narrowed::subclass_again();
-    SNK_CHECK(97);
+    SNK_CHECK(149);
     ::snk::nonlocal_narrowed::union_again();
-    SNK_CHECK(98);
+    SNK_CHECK(150);
     ::snk::nonlocal_narrowed::loop_before_def();
-    SNK_CHECK(99);
+    SNK_CHECK(151);
     ::snk::nonlocal_narrowed::loop_before_def_subclass();
-    SNK_CHECK(100);
+    SNK_CHECK(152);
+    ::snk::nonlocal_narrowed::handler_before_def();
+    SNK_CHECK(153);
+    ::snk::nonlocal_narrowed::handler_loop_before_def();
+    SNK_CHECK(154);
 }
 
 }  // namespace snk::nonlocal_narrowed

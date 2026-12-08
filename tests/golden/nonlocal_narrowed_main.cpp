@@ -9,5 +9,5 @@ static constexpr snakehead::Function snk_module_{"<module>", "nonlocal_narrowed.
 
 int main(int argc, char** argv)
 {
-    return snakehead::run_main(snk::nonlocal_narrowed::main, argc, argv, &snk_module_, 104);
+    return snakehead::run_main(snk::nonlocal_narrowed::main, argc, argv, &snk_module_, 158);
 }
