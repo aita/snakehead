@@ -40,6 +40,11 @@ let closure_struct (f : func) =
   | Some (_, n) -> n
   | None -> Printf.sprintf "%s_closure_%d_%d" (Semantic.Context.func_cname f) f.floc_.line f.floc_.col
 
+(* A closure's ordinal within the module, if it has one: a stable identity for the facts its
+   lowering reads (B6). *)
+let closure_ordinal (f : func) =
+  Option.map snd (List.find_opt (fun (g, _) -> g == f) !closure_names)
+
 (* `<T, U>` after the name of a template made inside a generic function (its parameters) *)
 let template_args (tps : Syntax.Ast.type_param list) =
   match tps with

@@ -26,6 +26,9 @@ type generated = {
   root_name : string;  (** the first module's C++ name *)
   functions : (string * (string * string) list) list;
       (** with --timings, each module's functions and their digests (Cppgen.Emit.function_digests); else none *)
+  facts : (string * (string * int * string) list) list;
+      (** with --timings, each module's recorded fact reads by owner: its count and a digest of
+          the sorted record (Semantic.Facts, B6); else none *)
 }
 
 let is_module_interface f = Filename.check_suffix f ".cppm" || Filename.check_suffix f ".ixx"
@@ -179,10 +182,15 @@ let generate ?(project = Semantic.Project.empty) ?(modules = true) ?(split_membe
         with Cppgen.Cycle_unit.Order msg -> cycle_error ms msg in
       let text, records = Cppgen.Emit.file f in
       (u, ms, text, records)) cycles in
-  (* snakehead build --timings: each function's digest, per module *)
-  let functions = if not !Syntax.Timing.enabled then []
+  (* snakehead build --timings: each function's digest, per module, and the facts its lowering
+     read (B6) *)
+  let functions, facts = if not !Syntax.Timing.enabled then ([], [])
     else Syntax.Timing.phase "digests" (fun () ->
-        List.map (fun ((m : Hir.module_), (out : Lowering.Decls.output), _) -> (m.mod_name, Cppgen.Emit.function_digests out.cppm)) lowered) in
+        (List.map (fun ((m : Hir.module_), (out : Lowering.Decls.output), _) -> (m.mod_name, Cppgen.Emit.function_digests out.cppm)) lowered,
+         List.map (fun ((m : Hir.module_), (out : Lowering.Decls.output), _) ->
+             (m.mod_name, List.map (fun (owner, reads) ->
+                 (owner, List.length reads,
+                  Summary.digest (String.concat "\n" (List.map (fun (k, v) -> k ^ "=" ^ v) reads)))) out.facts)) lowered)) in
   (* the whole program's part: main, the source map, the interface summaries *)
   Syntax.Timing.phase "program" @@ fun () ->
   let main_text = List.find_map (fun (_, _, _, _, (o : Lowering.Decls.output), _) ->
@@ -230,7 +238,7 @@ let generate ?(project = Semantic.Project.empty) ?(modules = true) ?(split_membe
     header_dirs = List.sort_uniq compare header_dirs;
     summaries = List.map (fun ((m : Hir.module_), _, _, _, _, _) -> (m.mod_name, Summary.make ~interface:(interface m.mod_name) m)) outs;
     imports = unit_imports;
-    root_name = p.root.mod_name; functions }
+    root_name = p.root.mod_name; functions; facts }
 
 (* Write [text] to [path] unless it holds it already (its time then stays). *)
 let write_if_changed path text =
@@ -619,6 +627,7 @@ let build (t : Toolchain.t) ?(project = Semantic.Project.empty) ?runtime ?(expla
       | Some (files, dirs, old_opts, text) -> old_opts = opts && Sys.file_exists exe && inputs_text ~files ~dirs ~opts = text
       | None -> false) in
   let functions = ref [] in
+  let facts = ref [] in
   let exe = if unchanged then exe
   else begin
     if Sys.file_exists inputs_file then Sys.remove inputs_file;
@@ -817,12 +826,13 @@ let build (t : Toolchain.t) ?(project = Semantic.Project.empty) ?runtime ?(expla
     Toolchain.write_file inputs_file (inputs_text ~files ~dirs ~opts);
     Syntax.Timing.since "record" record_start;
     functions := g.functions;
+    facts := g.facts;
     exe
   end in
   write_notices ~runtime ~project dir;
   copy_ffi_libraries dir;
   if !Syntax.Timing.enabled then
-    Timings.report ~dir ~program:prog_name ~unchanged ~functions:!functions
+    Timings.report ~dir ~program:prog_name ~unchanged ~functions:!functions ~facts:!facts
       ~context:[ ("toolchain", t.name); ("compiler", compiler); ("profile", Toolchain.profile_name t.profile);
                  ("debug", string_of_bool t.debug); ("lto", string_of_bool (Toolchain.lto t));
                  ("form", if modules then "modules" else "headers") ];

@@ -1,0 +1,80 @@
+(* The whole-program facts a function's lowering reads (B6, the disk cache of checked
+   state).
+
+   Lowering is not a function of a module's own checked HIR alone: it also reads facts the
+   checker and the whole-program analyses left on other modules and in global tables — whether a
+   callee may raise and what (Semantic.Effects.callee_raises), whether it counts its depth or its
+   entry is a safe point (counts_func, polls_at_entry_func, the recursive set), whether a class's
+   fields may be read before they are set (Semantic.Unset), whether a statement's loop polls, and
+   the type-to-raises map a function value is called through (Effects.value_raises). A cache that
+   skips lowering a module whose own HIR is unchanged is sound only if the facts its lowering
+   read are unchanged too, so the cache's key is the module's HIR digest *and* this record.
+
+   The record is a list of (kind, id, value) reads, grouped by the function, method or class
+   whose lowering made them (the owner). [kind] names the fact ("raises", "counts", "recursive",
+   "polls", "fails", "value-raises", "unset-order", ...); [id] identifies the entity by a name
+   that does not move (a function's module and C++ name, a Hir.meth_key, a class's qualified
+   name, a statement id) and [value] is the fact as the lowering read it, so that two records can
+   be compared for equality. The values are
+   the lowering's own: a record read on one build can be re-derived on another by reading the
+   same facts from the freshly checked program (that re-derivation, and the cache format, are the
+   next part of B6; this module only records).
+
+   Recording is off unless [start] is called (Lowering.Decls does so when --timings is on), so an
+   ordinary build pays a flag test per accessor and nothing else. *)
+
+open Hir
+
+(* Whether a lowering is recording now. *)
+let enabled = ref false
+
+(* The owners whose lowering is running, innermost first: a function's, method's or class's
+   stable key, or "module" at a module's top level (outside a function or class). *)
+let owners : string list ref = ref []
+
+(* (owner, kind, id) -> value, and the order the reads first came in, so a record is stable
+   whatever order lowering visits the entities in. *)
+let values : (string * string * string, string) Hashtbl.t = Hashtbl.create 256
+let order : (string * string * string) list ref = ref []
+
+let reset () =
+  Hashtbl.reset values;
+  order := [];
+  owners := []
+
+(* Begin recording a module's lowering. *)
+let start () =
+  enabled := true;
+  reset ()
+
+(* End it; [take] must have been called first. *)
+let stop () = enabled := false
+
+let current_owner () = match !owners with o :: _ -> o | [] -> "module"
+
+(* A function, method or class whose lowering is about to run. *)
+let enter owner = if !enabled then owners := owner :: !owners
+let leave () = match !owners with _ :: t -> owners := t | [] -> ()
+
+(* Lowering read the fact [kind] of entity [id]: it is [value ()], computed only when recording
+   (the notes sit in hot accessors the checker and the analyses also call). The first read of one
+   fact under one owner is kept; a later one (the same fact, read again) does not change it. *)
+let note kind id value =
+  if !enabled then begin
+    let key = (current_owner (), kind, id) in
+    if not (Hashtbl.mem values key) then begin
+      Hashtbl.replace values key (value ());
+      order := key :: !order
+    end
+  end
+
+(* The module's record, in a deterministic order: by owner, then kind and id, so a digest of it
+   is independent of the order lowering happened to read the facts in. *)
+let take () : (string * (string * string) list) list =
+  let sorted =
+    List.sort compare
+      (List.rev_map (fun ((o, k, i) as key) -> (o, k, i, Hashtbl.find values key)) !order) in
+  let owners = List.sort_uniq compare (List.map (fun (o, _, _, _) -> o) sorted) in
+  List.map (fun o ->
+      let reads = List.filter_map (fun (o', k, i, v) -> if o' = o then Some (k ^ ":" ^ i, v) else None) sorted in
+      (o, List.sort compare reads)) owners

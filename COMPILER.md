@@ -903,11 +903,51 @@ runs, and `Driver.Timings` reports them at the end of the build:
   said 39, from a smaller closure set.) A copy of
   `tests/cache/digests` (a closure, a comprehension, a for/else and a generic class) also
   changes no digest when a line is added above it, and `cache_test` checks both.
-- **What B6 has still to build.** The disk cache of each module's checked state (S6b), which
-  makes an edit recheck only the modules it concerns, is not built: the digest above is its
-  per-function key, but the front end still parses, checks and lowers every module. That cache
-  needs the cross-module relinking of S6b and the record of the facts a function's lowering
-  reads; the plan is discussed.
+- **The facts a lowering reads are recorded (B6, part 3).** Lowering is not a
+  function of a module's own checked HIR: it also reads whole-program facts — whether a callee
+  may raise and what, whether it counts its depth or its entry is a safe point, whether a loop
+  polls, whether a class's fields may be read before they are set, whether a heap object's frame
+  escapes — that live in other modules and in global tables. `Semantic.Facts` records, per
+  function, method and class, each such fact its lowering read, with the fact's
+  value. The record is the second half of a lower+emit cache's key (the first is the module's
+  own digest).
+  - **What is recorded:** `Effects`' `recursive`, `counts`, `polls-at-entry`, `polls`,
+    `generated-recursive`, `raises`, `fails` and `value-raises`, the global raise tables it
+    reads through a value's type (`fn-raises`, `generator-raises`, `job-raises`), `Unset`'s
+    `init`, `fields`, `complete`, `chain`, `order-root`, `order-cap`, `order-index`,
+    `layout-index`, `above-root-order` and `class-attribute-only`, and `Escape`'s
+    `escape-frame`. The notes are calls inside those accessors, so a fact read by a path nobody
+    enumerated is still recorded if it goes through one of them.
+  - **The owners and ids are names, not positions.** A function's owner is its module and
+    C++ name, a method's `meth_key`, a class's qualified name, a closure's ordinal within the
+    module (part 1's `Cnames.closure_struct`); a fact's id is likewise stable, so moving a
+    line changes no record. A fact's value is the lowering's own rendering, with exception
+    lists sorted, so two records compare as text.
+  - **Observable with `--timings`:** the JSON's `facts` holds, per module and owner, the size of
+    the record and a digest of it (sorted, so independent of read order). Recording is off in
+    an ordinary build (a flag test per accessor); a `--timings` build pays for the notes and the
+    digest. `tests/cache_test.py` checks that a line added above `tests/cache/farm`'s functions
+    changes no record, and that an edit making `util.scale` raise changes `util.scale`'s record
+    and its caller `farm.main`'s, and no unrelated method's.
+- **What B6 has still to build.** The disk cache itself — rechecking only the modules an edit
+  concerns, and skipping a module's lowering and emission when its HIR and the facts its
+  lowering read are unchanged — is not built, and a lowering cache is not enabled on the record
+  above. Three things remain, and the first two are the design to settle:
+  1. **A resolver.** The cache entry stores the record; on the next build each recorded value
+     must be re-derived from the freshly checked program *without lowering* (find the entity by
+     its stable id and call the same accessor; recompute the global-table digests). Every
+     recorded kind needs such a lookup; `value-raises` is the exception (it is implied by
+     `fn-raises`, recorded beside it, since a type is not reconstructible from its name).
+  2. **Coverage.** Some facts lowering reads are not yet recorded: `Cpp_shape`'s
+     `is_rebound`/`stable` (a module variable another body rebinds), constants'
+     values, `Effects.runtime_text`, and reflection's type facts. They must be recorded (or
+     proved irrelevant) before any key is trusted.
+  3. **The format and relinking.** OCaml's `Marshal` of each module's emitted files and record
+     under `<build dir>/<toolchain>-<profile>/front/`, keyed by the executable's digest, the
+     module's source digest, the generation options and the record; a file that does not read
+     back is a miss; an import cycle's modules and the root (whose lowering makes `main`) are
+     not cached. The conservative fallback is to lower whenever anything is in doubt. This is
+     the design decision the PR asks to confirm. See point 2.
 - A build that finds nothing changed reports `inputs`, `other` and the total, and overwrites
   the JSON with empty `functions` (compare files from two builds that did generate).
 - Off, a stage is a call of its function. On, the functions' digests emit each function a
@@ -7732,6 +7772,26 @@ the C++ path. Step S7 is a direction, decided only if S1 to S6 fall short.
     summaries leave out the recursion and safe-point facts (`counts_func`, `polls_at_entry_*`)
     and the unset facts that lowering reads, so a change there would not invalidate the
     module. It needs the facts-read record (point 2) before it can be safe.
+  - **Built (B6, part 3).** The facts-read record itself: `Semantic.Facts` records,
+    per function, method and class, each whole-program fact its lowering read and the value it
+    read (the recursion/counts/safe-point facts, raises and fails of callees, a loop's poll, a
+    value's raises through its type, the global raise tables, unset and escape-frame facts). The
+    `--timings` JSON's `facts` holds each module's records by owner: the record's size and a
+    digest of it. The owners and the ids are stable names (a function's module and C++ name, a
+    method's `meth_key`, a class's qualified name, a closure's ordinal), so a line moved above a
+    function changes no record; a fact that changes (a callee now raises) changes the records of
+    the lowerings that read it. `tests/cache_test.py` checks both on a copy of `tests/cache/farm`.
+    The details are under "Timings".
+
+    Measured on `tools/buildbench.py --generate`'s wide 100-module program (Windows 11, clang
+    18.1.7, `build --timings -j 4`, four edits, medians, the record on and then off on the same
+    program): `lower` 0.111 → 0.128 s and `digests` 0.014 → 0.017 s with the record on, so about
+    0.02 s more per edit on 1311 owner-records; an ordinary build (recording off) pays a flag
+    test per accessor. The cache
+    is not enabled: its key also needs a resolver that re-derives each recorded value from the
+    freshly checked program without lowering, and the record does not yet cover
+    `Cpp_shape`'s rebound-variable facts, constants, `Effects.runtime_text` or reflection.
+    Those and the cache format are the next part;.
   - **Where an edit's time goes now** (Windows, clang 18.1.7, `tools/buildbench.py --generate`
     wide 100 modules, default jobs, `build --timings`; one run): an edit that compiles one
     implementation unit takes 1.35 s. The front end is 0.52 s (parse 0.16, check 0.05,

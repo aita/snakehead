@@ -21,12 +21,17 @@
      builds' files say which functions an edit changed: the per-function grain B6's cache is to
      keep. Empty when the build found nothing changed and generated nothing: such a build
      overwrites the file too.
+   - "facts": each lowering's record of the whole-program facts it read (B6,
+     Semantic.Facts), by module and owner (a function's, method's or class's stable key): the
+     size of the record and a digest of it (sorted, so independent of read order). A lowering
+     cache's key is the module's own digest and this one; two builds' files say which records an
+     edit changed. Empty unless the build lowered (as "functions").
 
    The total is the build's wall-clock time from its start to the notices written. *)
 
 let json_float f = `Float (Float.round (f *. 1e6) /. 1e6)
 
-let report ~dir ~program ~unchanged ~functions ~context =
+let report ~dir ~program ~unchanged ~functions ~facts ~context =
   let total = Syntax.Timing.now () -. !Syntax.Timing.start in
   let stages = List.map (fun (n, r) -> (n, !r)) !Syntax.Timing.phases in
   let stages = stages @ [ ("other", Float.max 0.0 (total -. List.fold_left (fun acc (_, s) -> acc +. s) 0.0 stages)) ] in
@@ -44,7 +49,14 @@ let report ~dir ~program ~unchanged ~functions ~context =
       ("jobs", `List (List.map (fun (l, start, s, status) ->
            `Assoc [ ("job", `String l); ("start", json_float start); ("seconds", json_float s); ("status", `Int status) ]) jobs));
       ("functions", `Assoc (List.map (fun (m, fs) ->
-           (m, `List (List.map (fun (n, d) -> `Assoc [ ("name", `String n); ("digest", `String d) ]) fs))) functions)) ] in
+           (m, `List (List.map (fun (n, d) -> `Assoc [ ("name", `String n); ("digest", `String d) ]) fs))) functions));
+      (* B6: the whole-program facts each function's, method's or class's lowering read, by
+         owner, with the size of the record and a digest of it (sorted, so independent of the
+         order lowering read them in). Two builds' files say which lowering would have to run
+         again were the lowered C++ cached. *)
+      ("facts", `Assoc (List.map (fun (m, fs) ->
+           (m, `List (List.map (fun (owner, count, d) ->
+                `Assoc [ ("owner", `String owner); ("count", `Int count); ("digest", `String d) ]) fs))) facts)) ] in
   Toolchain.write_file_atomic file (Yojson.Safe.pretty_to_string json ^ "\n");
   let line name s extra = prerr_endline (Printf.sprintf "  %-10s %8.3f%s" name s extra) in
   prerr_endline ("timings (seconds)" ^ if unchanged then ", nothing changed:" else ":");

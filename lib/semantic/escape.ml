@@ -27,7 +27,10 @@ let frame_sites : (int, unit) Hashtbl.t = Hashtbl.create 16
 let heap_reasons : (int, string) Hashtbl.t = Hashtbl.create 16
 let reports : (string * loc * string * string) list ref = ref []
 
-let is_frame (site : int) = Hashtbl.mem frame_sites site
+let is_frame (site : int) =
+  let r = Hashtbl.mem frame_sites site in
+  (* B6: a whole-program fact the lowering reads (Lexpr's `new`: a heap object's frame) *)
+  Facts.note "escape-frame" (string_of_int site) (fun () -> if r then "1" else "0"); r
 
 (* Why a site's object is on the heap (for the @noalloc message), if it is. *)
 let heap_reason (site : int) = Hashtbl.find_opt heap_reasons site

@@ -13,8 +13,26 @@ open Hir
 let recursive : (string, unit) Hashtbl.t = Hashtbl.create 8
 
 
-let is_recursive_func (f : func) = Hashtbl.mem recursive (func_key f)
-let is_recursive_meth (m : meth) = Hashtbl.mem recursive (meth_key m)
+(* B6: the facts a function's lowering reads are recorded here (Facts), off unless a
+   lowering that is being timed or cached turns recording on. [fact_names] renders an exception
+   class list as the record's value; the global tables below are recorded by their digest. *)
+let fact_names cs = String.concat "," (List.sort compare (List.map exc_type_name cs))
+let fact_digest s = Digest.to_hex (Digest.string s)
+let fact_bool b = if b then "1" else "0"
+
+(* The record's identity of a function is position-independent, like the digest of its C++
+   (B6 part 1): its module and C++ name, not Hir.func_key's line and column. Two closures
+   that share a name in one module share a record (a superset, which only makes a key more
+   conservative); a method's meth_key is already stable. *)
+let fact_func_key (f : func) = "f:" ^ f.fmod ^ ":" ^ Context.func_cname f
+
+let is_recursive_func (f : func) =
+  let r = Hashtbl.mem recursive (func_key f) in
+  Facts.note "recursive" (fact_func_key f) (fun () -> fact_bool r); r
+
+let is_recursive_meth (m : meth) =
+  let r = Hashtbl.mem recursive (meth_key m) in
+  Facts.note "recursive" (meth_key m) (fun () -> fact_bool r); r
 
 (* Whether a function or method counts its depth (SPEC.md 4.3, C1 part 4): every
    activation of the program's code does, the module's top and each generator's resumption
@@ -23,12 +41,15 @@ let is_recursive_meth (m : meth) = Hashtbl.mem recursive (meth_key m)
    functions and methods, what the compiler makes, such as $start), but for a function of
    stdlib/ on a cycle of calls, which counts as before rather than run out of native stack. *)
 let counts_func (f : func) =
-  f.extern = None
-  && (Hashtbl.fold (fun _ (g : func) acc -> acc || g == f) Context.mod_inits false || not (Names.is_hidden f.name))
-  && ((not (Stdmods.is_std_module f.fmod)) || is_recursive_func f)
+  let r =
+    f.extern = None
+    && (Hashtbl.fold (fun _ (g : func) acc -> acc || g == f) Context.mod_inits false || not (Names.is_hidden f.name))
+    && ((not (Stdmods.is_std_module f.fmod)) || is_recursive_func f) in
+  Facts.note "counts" (fact_func_key f) (fun () -> fact_bool r); r
 
 let counts_meth (m : meth) =
-  m.mhost = None && ((not (Stdmods.is_std_module m.mcls.cmod)) || is_recursive_meth m)
+  let r = m.mhost = None && ((not (Stdmods.is_std_module m.mcls.cmod)) || is_recursive_meth m) in
+  Facts.note "counts" (meth_key m) (fun () -> fact_bool r); r
 
 (* The loops that poll for an interrupt (SPEC.md 4.6, C8): every loop of a function or
    method that counts its depth (its back edge is a safe point, as the entry of such a function
@@ -38,7 +59,9 @@ let counts_meth (m : meth) =
    before the raise sets (mark_polling_loops); the lowering reads it (polls). *)
 let polling_loops : (int, unit) Hashtbl.t = Hashtbl.create 64
 
-let polls (s : stmt) = Hashtbl.mem polling_loops s.id
+let polls (s : stmt) =
+  let r = Hashtbl.mem polling_loops s.id in
+  Facts.note "polls" (string_of_int s.id) (fun () -> fact_bool r); r
 
 (* The steps of a block of a strip-mined range loop (snakehead::poll_block_steps, interrupt.hpp):
    a loop over a range polls once per block (lstmt.ml, lfor_range). A leaf range loop of
@@ -81,8 +104,13 @@ let mark_polling_loops (body : stmt list) =
    edge, so only a recursion needs its entry polled: a chain of calls without a cycle ends or
    reaches a loop (where the interrupt arrives is a listed difference, 8.1 item 7). Such an entry
    may raise KeyboardInterrupt beside RecursionError. *)
-let polls_at_entry_func (f : func) = counts_func f && is_recursive_func f
-let polls_at_entry_meth (m : meth) = counts_meth m && is_recursive_meth m
+let polls_at_entry_func (f : func) =
+  let r = counts_func f && is_recursive_func f in
+  Facts.note "polls-at-entry" (fact_func_key f) (fun () -> fact_bool r); r
+
+let polls_at_entry_meth (m : meth) =
+  let r = counts_meth m && is_recursive_meth m in
+  Facts.note "polls-at-entry" (meth_key m) (fun () -> fact_bool r); r
 
 (* The classes the claims and the effects report leave out (4.5): those of the depth count and
    the safe points, RecursionError (4.3) and KeyboardInterrupt (4.6). *)
@@ -170,7 +198,10 @@ let generated_node (c : cls) name =
   end
 
 (* Whether the generated [name] of [c] is on a cycle (it counts its depth: Lower.Decls). *)
-let is_recursive_generated (c : cls) name = Hashtbl.mem recursive (generated_key c name)
+let is_recursive_generated (c : cls) name =
+  let k = generated_key c name in
+  let r = Hashtbl.mem recursive k in
+  Facts.note "generated-recursive" k (fun () -> fact_bool r); r
 
 (* What the runtime runs for [name] on an object of [c], for the recursion test: the method
    (runtime_dunder), or the one the dataclass generates, its own or a subclass's (the object may
@@ -234,8 +265,12 @@ let pep479 (r : cls list) =
    its type may be running already (ValueError, "generator already executing"). *)
 let resumed_raises (g : expr) =
   match g.e with
-  | Call ((Func ({ generator = Some _; _ } as f) | Generic (({ generator = Some _; _ } as f), _)), _, _) -> f.raises
-  | _ -> union !any_generator_raises [ Exceptions.value_error ]
+  | Call ((Func ({ generator = Some _; _ } as f) | Generic (({ generator = Some _; _ } as f), _)), _, _) ->
+    Facts.note "resumed-raises" (fact_func_key f) (fun () -> fact_names f.raises);
+    f.raises
+  | _ ->
+    Facts.note "generator-raises" "-" (fun () -> fact_digest (fact_names !any_generator_raises));
+    union !any_generator_raises [ Exceptions.value_error ]
 
 (* What a call of a function value may raise flows through its type: each function type the
    program makes values of (closures, functions, bound methods) with the user exceptions those
@@ -244,7 +279,20 @@ let resumed_raises (g : expr) =
    type (a generic function calls whatever it is passed). *)
 let fn_raises : (ty * cls list) list ref = ref []
 
-let value_raises (t : ty) = List.fold_left (fun acc (t', rs) -> if ty_match t t' then union acc rs else acc) [] !fn_raises
+(* The whole-program raise tables a lowering reads through a value's type or a generator's
+   resumption: recorded as one digest each, since a record re-derived later reads the same
+   tables (B6). *)
+let note_raise_tables () =
+  Facts.note "fn-raises" "-" (fun () ->
+      fact_digest (String.concat "\n"
+                     (List.sort compare (List.map (fun (t, cs) -> ty_name t ^ "=" ^ fact_names cs) !fn_raises))));
+  Facts.note "generator-raises" "-" (fun () -> fact_digest (fact_names !any_generator_raises));
+  Facts.note "job-raises" "-" (fun () -> fact_digest (fact_names !job_raises))
+
+let value_raises (t : ty) =
+  note_raise_tables ();
+  let r = List.fold_left (fun acc (t', rs) -> if ty_match t t' then union acc rs else acc) [] !fn_raises in
+  Facts.note "value-raises" (ty_name t) (fun () -> fact_names r); r
 
 (* The classes the runtime's own functions raise, by their C++ name (Hir.builtin_info.bcall), as
    CPython's do (C1 part 2). Int arithmetic raises none: it wraps (SPEC.md 3.3).
@@ -329,15 +377,15 @@ let rec builtin_raises (b : builtin) =
     | Reflect _ -> [ attribute_error; type_error ]
     | _ -> runtime_raises b.info.bcall
 
-and callee_raises = function
+and callee_raises_raw = function
   | Func { generator = Some _; _ } | Generic ({ generator = Some _; _ }, _) -> []   (* making it runs nothing *)
   | Func { extern = Some _; _ } | Generic ({ extern = Some _; _ }, _) -> host_raised ()   (* what the host raised *)
   | Func f | Generic (f, _) -> f.raises
   | Method m ->
     let own = if m.mhost <> None then host_own_raises m else m.mraises in   (* what the host raised *)
-    let own = List.fold_left (fun acc o -> union acc (callee_raises (Method o))) own m.moverrides in
+    let own = List.fold_left (fun acc o -> union acc (callee_raises_raw (Method o))) own m.moverrides in
     (* a default __format__ or __str__: what it runs, with that method's overrides *)
-    List.fold_left (fun acc n -> match n with Callgraph.V r when r != m -> union acc (callee_raises (Method r)) | _ -> acc) own (default_runs m)
+    List.fold_left (fun acc n -> match n with Callgraph.V r when r != m -> union acc (callee_raises_raw (Method r)) | _ -> acc) own (default_runs m)
   | GenericMethod (m, _) | Super m -> m.mraises   (* never virtual *)
   | Ctor (c, _) -> ( match ctor_meth c with Some m -> m.mraises | None -> [])
   (* each may find the generator running (ValueError) *)
@@ -360,12 +408,29 @@ let note_runtime_text (c : cls) ~formatted loc =
   if not (List.exists (fun (k, f, l, _) -> k == c && f = formatted && l = loc) !runtime_text) then
     runtime_text := (c, formatted, loc, !cur_mod) :: !runtime_text
 
-let callee_fails = function
+(* What a callee may raise or fail, recorded for the lowering that read it (B6): the key
+   is the callee's entity, the value its fact. The raw forms above are the computation; these
+   wrappers are what the rest of the compiler calls. *)
+let callee_key (c : callee) =
+  match c with
+  | Func f | Generic (f, _) -> fact_func_key f
+  | Method m | GenericMethod (m, _) | Super m -> meth_key m
+  | Ctor (k, _) -> "c:" ^ k.cmod ^ "." ^ k.cname
+  | Builtin _ -> "-"
+
+let callee_raises c =
+  let r = callee_raises_raw c in
+  (match c with Builtin _ -> note_raise_tables () | _ -> Facts.note "raises" (callee_key c) (fun () -> fact_names r));
+  r
+
+let callee_fails_raw = function
   | Builtin b -> b.info.bfails
   | Func f | Generic (f, _) -> f.fails || f.extern <> None
   | Method m -> m.mfails || List.exists (fun o -> o.mfails) m.moverrides
   | GenericMethod (m, _) | Super m -> m.mfails
   | Ctor (c, _) -> ( match ctor_meth c with Some m -> m.mfails | None -> false)
+
+let callee_fails c = let r = callee_fails_raw c in Facts.note "fails" (callee_key c) (fun () -> fact_bool r); r
 
 (* A divisor known not to be zero (a constant). *)
 let rec nonzero (e : expr) =

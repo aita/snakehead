@@ -13,6 +13,25 @@ open Enum_cpp
 module C = Cppgen.Cpp
 module An = Analysis
 
+(* -- the facts a function's lowering reads (B6) -------------------------------- *)
+
+(* The owner a fact read during lowering is recorded under (Semantic.Facts): a function's,
+   method's or class's stable key, not a position. A closure is named by its ordinal within the
+   module (Cnames); a function or method by its C++ name. *)
+let fact_owner_func (f : func) =
+  match closure_ordinal f with
+  | Some n -> "f:" ^ f.fmod ^ ":" ^ n
+  | None -> "f:" ^ f.fmod ^ ":" ^ Semantic.Context.func_cname f
+
+let fact_owner_meth (me : meth) = meth_key me
+let fact_owner_class (c : cls) = let g = generic_of c in "c:" ^ g.cmod ^ "." ^ g.cname
+
+(* Run [f]'s lowering with [key] as the owner of the facts it reads. Recording itself is off
+   unless the build is timed (Semantic.Facts.start in lower_module). *)
+let in_fact_scope key f =
+  Semantic.Facts.enter key;
+  Fun.protect ~finally:Semantic.Facts.leave f
+
 (* -- per-function setup ----------------------------------------------------------- *)
 
 (* The variables a body mentions, its handlers' included (Semantic.Cpp_shape). *)
@@ -234,6 +253,7 @@ let template_head (tps : Syntax.Ast.type_param list) =
 let template_prefix (f : func) = template_head f.fast.type_params
 
 let lower_func (m : module_) src (f : func) : C.decl =
+  in_fact_scope (fact_owner_func f) @@ fun () ->
   let fx = make_fctx m src ~ret:f.fsig.ret ~self_cls:None ~params:f.fsig.params ~body:f.body ~gen:None ~is_exit:false in
   let body = finish_body fx (lblock fx top_sx f.body) in
   let name, line = if !Lctx.init_of <> None then ("<module>", 1) else (f.name, f.floc_.line) in
@@ -277,6 +297,7 @@ let trace_method ?base ?host_base (members : C.member list) =
    are read only, so copying them when the closure is made reads what CPython reads when it
    runs. Made into a snakehead::fn (a heap object holding the struct) where it is stored. *)
 let lower_closure ?(out_of_line = false) (m : module_) src (f : func) : C.decl * C.decl list =
+  in_fact_scope (fact_owner_func f) @@ fun () ->
   let as_params = List.map (fun (v : var) -> { pname = v.vname; pty = v.vty; pdefault = None; pvar = v; pkind = Positional }) f.captures in
   let fx = make_fctx ~captured:f.captures m src ~ret:f.fsig.ret ~self_cls:f.captures_self ~params:(f.fsig.params @ as_params) ~body:f.body ~gen:None ~is_exit:false in
   (* in a method: self is the field self_ *)
@@ -309,6 +330,7 @@ let lower_closure ?(out_of_line = false) (m : module_) src (f : func) : C.decl *
    (the type arguments of a combination of a constrained generic generator), the state
    machine is an explicit specialisation of the generator's class template. *)
 let lower_generator ?(deferred = false) ?(specialise : ty list option = None) (m : module_) src (f : func) : C.decl list * C.decl list =
+  in_fact_scope (fact_owner_func f) @@ fun () ->
   let elt = Option.get f.generator in
   let closes = gen_closes f in
   let base_y, base_s, base_r = match f.fsig.ret with
@@ -548,6 +570,7 @@ let overrides_host (c : cls) (me : meth) =
   | None -> false
 
 let lower_method_one ?(out_of_line = false) (m : module_) src (c : cls) (me : meth) : C.member * C.decl list =
+  in_fact_scope (fact_owner_meth me) @@ fun () ->
   let is_exit = me.mname = "__exit__" in
   let fx = make_fctx m src ~ret:me.msig.ret ~self_cls:(Some c) ~params:me.msig.params ~body:me.mbody ~gen:None ~is_exit in
   in_init := me.mname = "__init__";
@@ -883,6 +906,7 @@ let generated_method (m : C.member) =
   | x -> x
 
 let rec lower_class ?(out_of_line = false) (m : module_) src (c : cls) : C.decl list * C.decl list =
+  in_fact_scope (fact_owner_class c) @@ fun () ->
   if is_protocol c then (Protocol_cpp.lower_protocol src c, []) else lower_class_ ~out_of_line m src c
 
 and lower_class_ ?(out_of_line = false) (m : module_) src (c : cls) : C.decl list * C.decl list =
@@ -1157,6 +1181,7 @@ let var_decl (v : var) =
    imports runs it once), registers the variables that hold references as roots of the
    collector, then runs the module's top (Check.module_init). *)
 let lower_init (m : module_) src (f : func) (vars : var list) : C.decl list =
+  in_fact_scope (fact_owner_func f) @@ fun () ->
   let traced = List.filter (fun (v : var) -> holds_references v.vty) vars in
   let tracer_name = Semantic.Names.cpp (Semantic.Names.hidden "trace") in
   (* hidden: a module variable that is a root may itself be named t *)
@@ -1197,7 +1222,13 @@ let lower_init (m : module_) src (f : func) (vars : var list) : C.decl list =
 
 (* -- the module ------------------------------------------------------------------- *)
 
-type output = { cppm : C.file; main_cpp : C.file option }
+type output = {
+  cppm : C.file;
+  main_cpp : C.file option;
+  facts : (string * (string * string) list) list;
+      (** B6: the whole-program facts lowering read, by the function, method or class whose
+          lowering read them (Semantic.Facts); empty unless the build is timed. *)
+}
 
 let split_cpp_name s =
   match String.rindex_opt s ':' with
@@ -1219,6 +1250,9 @@ let guard_call_line (m : module_) =
 (* [entry]: the C++ function the generated main calls (snakehead.build's build(entry=...));
    without it, the module's `main`; with build(main=...) no main is generated. *)
 let lower_module ?entry ?runner ?(program_file = "") ?(hand_written_main = false) (m : module_) : output =
+  (* B6: with --timings, record the whole-program facts the lowering reads, so that a
+     lowering cache's key can include them (Semantic.Facts). *)
+  if !Syntax.Timing.enabled then Semantic.Facts.start ();
   Hashtbl.reset includes;
   uses_tests := false;
   Hashtbl.reset used_modules;
@@ -1463,7 +1497,8 @@ let lower_module ?entry ?runner ?(program_file = "") ?(hand_written_main = false
                                                                                        | Some l -> [ C.Id "&snk_module_"; C.Id (string_of_int l) ]
                                                                                        | None -> []))))) ] } ] }
   in
-  { cppm; main_cpp }
+  let facts = if !Syntax.Timing.enabled then (let r = Semantic.Facts.take () in Semantic.Facts.stop (); r) else [] in
+  { cppm; main_cpp; facts }
 
 (* The source map (specification 7.5): `file <C++ file> <Python file>`, then
    `<C++ line> <Python line> <Python source>` records, and the frame records of E3: `f`

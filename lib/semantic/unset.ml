@@ -23,7 +23,17 @@
 
 open Hir
 
-let own_init (c : cls) = List.find_opt (fun m -> m.mname = "__init__") c.methods
+(* B6: lowering records the facts it reads here (Facts; off unless recording). An unset
+   fact is a class's, keyed by its qualified name, its value rendered as text. *)
+let fact_class (c : cls) = let g = generic_of c in g.cmod ^ "." ^ g.cname
+let rbool b = if b then "1" else "0"
+let rint n = string_of_int n
+let ropt f = function None -> "" | Some x -> f x
+let rlist xs = String.concat "," xs
+
+let own_init (c : cls) =
+  let r = List.find_opt (fun m -> m.mname = "__init__") c.methods in
+  Facts.note "init" (fact_class c) (fun () -> match r with None -> "" | Some m -> Hir.meth_key m); r
 
 (* The base's __init__ called from [c]'s: super().__init__(...), a call of init_ on self. *)
 let is_base_init (s : stmt) =
@@ -82,7 +92,8 @@ let late_fields (c : cls) =
 (* The fields of [c]'s own that may be read before they are set, in field order: its late
    fields, or every field when a subclass's __init__ may not call [c]'s (item 6). *)
 let fields (c : cls) =
-  if c.init_skipped then List.map (fun (f : field) -> f.fname) c.fields else late_fields c
+  let r = if c.init_skipped then List.map (fun (f : field) -> f.fname) c.fields else late_fields c in
+  Facts.note "unset-fields" (fact_class c) (fun () -> rlist r); r
 
 (* A dataclass field outside __init__ (init=False) with a constant default, seen from [c]:
    CPython's generated __init__ does not assign it (the class attribute serves), so it is in an
@@ -93,7 +104,8 @@ let class_attribute_only (c : cls) name =
     match List.find_opt (fun (f : field) -> f.fname = name && not f.fopts.finitvar) g.dfields with
     | Some f when g.dataclass -> (not f.fopts.finit) && f.fdefault <> None && f.fopts.ffactory = None
     | _ -> (match g.base with Some b when not b.cbuiltin && b.chost = None -> go b | _ -> false) in
-  go c
+  let r = go c in
+  Facts.note "class-attribute-only" (fact_class c ^ "." ^ name) (fun () -> rbool r); r
 
 (* Whether every object of [d] has each of its fields once it is made (reflection's `complete`,
    which vars() needs): no class of its chain has a late field, nor a field outside __init__
@@ -106,7 +118,8 @@ let complete (d : cls) =
     && match k.base with
     | Some b when not b.cbuiltin && b.chost = None -> go (generic_of b) (skipped || k.skips_base_init)
     | _ -> true in
-  go d false
+  let r = go d false in
+  Facts.note "unset-complete" (fact_class d) (fun () -> rbool r); r
 
 (* -- the order of first assignment --------------------------
 
@@ -133,13 +146,16 @@ let complete (d : cls) =
 (* [c] and the classes above it, each the generic class, bottom up (not a builtin or host one) *)
 let rec chain (c : cls) =
   let g = generic_of c in
-  g :: (match g.base with Some b when not b.cbuiltin && b.chost = None -> chain b | _ -> [])
+  let r = g :: (match g.base with Some b when not b.cbuiltin && b.chost = None -> chain b | _ -> []) in
+  Facts.note "unset-chain" (fact_class c) (fun () -> rlist (List.map (fun (k : cls) -> k.cmod ^ "." ^ k.cname) r)); r
 
 (* The topmost class of [c]'s chain that has set bits: the one whose objects hold the record.
    Only a program that reflects keeps records: vars() is reflection (R2). *)
 let order_root (c : cls) =
-  if not !program_reflects then None
-  else List.fold_left (fun acc (k : cls) -> if k.maybe_unset <> [] then Some k else acc) None (chain c)
+  let r =
+    if not !program_reflects then None
+    else List.fold_left (fun acc (k : cls) -> if k.maybe_unset <> [] then Some k else acc) None (chain c) in
+  Facts.note "unset-order-root" (fact_class c) (fun () -> match r with None -> "" | Some k -> k.cmod ^ "." ^ k.cname); r
 
 (* The fields of an object of [c]: every class's of its chain. *)
 let layout_size (c : cls) = List.fold_left (fun n (k : cls) -> n + List.length k.fields) 0 (chain c)
@@ -147,22 +163,28 @@ let layout_size (c : cls) = List.fold_left (fun n (k : cls) -> n + List.length k
 (* The index of field [name] of [c] in the record: the fields of the classes above the class that
    declares it, then its place among that class's own. *)
 let layout_index (c : cls) name =
-  match field_owner c name with
-  | None -> None
-  | Some g -> (
-    match List.find_index (fun (f : field) -> f.fname = name) g.fields with
-    | Some i -> Some (layout_size g - List.length g.fields + i)
-    | None -> None)
+  let r =
+    match field_owner c name with
+    | None -> None
+    | Some g -> (
+      match List.find_index (fun (f : field) -> f.fname = name) g.fields with
+      | Some i -> Some (layout_size g - List.length g.fields + i)
+      | None -> None) in
+  Facts.note "unset-layout-index" (fact_class c ^ "." ^ name) (fun () -> ropt rint r); r
 
 (* The order roots and the size of their records: the largest layout among the root and the
    classes below it (Unset.classes). *)
 let order_caps : (cls * int) list ref = ref []
 
-let order_cap (c : cls) = match List.find_opt (fun (k, _) -> k == generic_of c) !order_caps with Some (_, n) -> n | None -> 0
+let order_cap (c : cls) =
+  let r = match List.find_opt (fun (k, _) -> k == generic_of c) !order_caps with Some (_, n) -> n | None -> 0 in
+  Facts.note "unset-order-cap" (fact_class c) (fun () -> rint r); r
 
 (* The index of field [name] in the record of an object whose class is [c] (statically): where
    [c] is at or below an order root. *)
-let order_index (c : cls) name = if order_root c = None then None else layout_index c name
+let order_index (c : cls) name =
+  let r = if order_root c = None then None else layout_index c name in
+  Facts.note "unset-order-index" (fact_class c ^ "." ^ name) (fun () -> ropt rint r); r
 
 (* The order in which making an object of [c], a class whose construction skips no __init__
    above it and has no late field, first assigns the fields of its chain: __init__'s top-level
@@ -191,9 +213,11 @@ let init_order (c : cls) =
 (* The record indexes of the fields of the classes above order root [l], in the order their
    construction assigns them: stamped at once where [l]'s __init__ calls super().__init__(). *)
 let above_root_order (l : cls) =
-  match (generic_of l).base with
-  | Some b when not b.cbuiltin && b.chost = None -> List.filter_map (fun n -> layout_index b n) (init_order b)
-  | _ -> []
+  let r =
+    match (generic_of l).base with
+    | Some b when not b.cbuiltin && b.chost = None -> List.filter_map (fun n -> layout_index b n) (init_order b)
+    | _ -> [] in
+  Facts.note "unset-above-root-order" (fact_class l) (fun () -> rlist (List.map rint r)); r
 
 (* Every expression of the program's functions and methods (closures', comprehensions'), with
    the module entered. *)

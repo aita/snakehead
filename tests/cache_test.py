@@ -349,6 +349,66 @@ def main() -> int:
             failed += 1
             print("FAIL --timings, a moved line changed closures/comprehensions: "
                   + "; ".join(f"{m}: {n}" for m, n in named_changed))
+    # snakehead build --timings: the whole-program facts each function's, method's or class's
+    # lowering read (B6, Semantic.Facts). A lower+emit cache's key is the module's own
+    # digest and this record, so: a line moved above a module's functions changes no record (an
+    # owner is a name, not a position, and a fact is a value, not a line), and an edit that
+    # changes a fact (what a callee may raise) changes the record of that callee's lowering and
+    # of every function whose lowering read it, while an unrelated method's record stays.
+    facts_src = work / "facts"
+    shutil.copytree(ROOT / "tests" / "cache" / "farm", facts_src)
+    facts_file = facts_src / "farm.py"
+
+    def facts_of(out: Path) -> dict[tuple[str, str], str] | None:
+        shutil.rmtree(out, ignore_errors=True)
+        r = subprocess.run([str(args.snakehead), "build", str(facts_file), "--cc", args.cc,
+                            "-o", str(out), "--timings", *form], capture_output=True, text=True, env=env)
+        if r.returncode != 0:
+            print("FAIL --timings, facts: build failed:\n" + r.stderr)
+            return None
+        report = next(out.glob("*-dev/farm.timings.json"))
+        t = json.loads(report.read_text(encoding="utf-8"))
+        return {(m, f["owner"]): f["digest"] for m, fs in t["facts"].items() for f in fs}
+
+    facts_before = facts_of(work / "facts_b1")
+    (facts_src / "animals.py").write_text("\n" + (facts_src / "animals.py").read_text(encoding="utf-8"), encoding="utf-8")
+    facts_moved = facts_of(work / "facts_b2")
+    def edit_facts(name: str, old: str, new: str) -> None:
+        f = facts_src / name
+        text = f.read_text(encoding="utf-8")
+        if old not in text:
+            raise SystemExit(f"--timings, facts: {old!r} not in {name}")
+        f.write_text(text.replace(old, new, 1), encoding="utf-8")
+    edit_facts("util.py", "    return n * 2",
+               "    n = n * 2\n    if n < 0:\n        raise Negative()\n    return n")
+    facts_raised = facts_of(work / "facts_b3")
+    if facts_before is None or facts_moved is None or facts_raised is None:
+        failed += 1
+    else:
+        moved_changed = changed(facts_before, facts_moved)
+        raised_changed = changed(facts_before, facts_raised)
+        rows.append(f"| --timings: facts read, a line moved above animals.py | "
+                    f"{'no record changed' if not moved_changed else 'WRONG'} | | |")
+        if not facts_before:
+            failed += 1
+            print("FAIL --timings, facts: no record was written")
+        if moved_changed:
+            failed += 1
+            print("FAIL --timings, facts, a moved line changed: "
+                  + "; ".join(f"{m}: {o}" for m, o in moved_changed))
+        # the callee's and its caller's records (farm.main calls util.scale); not the method's
+        # of an unrelated module (animals.Animal.speak)
+        want_changed = {("util", "f:util:scale"), ("farm", "f:farm:main")}
+        if not want_changed <= set(raised_changed):
+            failed += 1
+            print(f"FAIL --timings, facts, a callee now raises: changed {raised_changed}, expected {want_changed} among them")
+        unrelated = [k for k in raised_changed if k[0] == "animals" and k[1].endswith("Animal.speak")]
+        if unrelated:
+            failed += 1
+            print(f"FAIL --timings, facts, an unrelated method's record changed: {unrelated}")
+        rows.append("| --timings: facts read, a callee now raises | "
+                    + ("its and its caller's record changed, not an unrelated method's" if not unrelated else "WRONG")
+                    + " | | |")
     # an import cycle (PR 4b): its modules share one unit (right.cycle_.cppm, after right,
     # the cycle's first module in the program's order), each keeps its implementation unit and a
     # forwarding module (or its source and a forwarding header). A body in one module of the
