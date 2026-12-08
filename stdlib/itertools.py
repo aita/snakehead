@@ -36,10 +36,6 @@ __all__ = [
     "combinations", "combinations_with_replacement", "zip_longest", "groupby",
 ]
 
-# islice()'s "not given" (CPython takes the arguments by position, and a negative one is an error)
-_MISSING: Final = -9223372036854775807 - 1
-
-
 def _as_tuple[T](*items: T) -> tuple[T, ...]:
     return items
 
@@ -238,14 +234,24 @@ def zip_longest[T](a: Iterable[T], b: Iterable[T], /, *, fillvalue: T | None = N
         yield (x, y)
 
 
-def islice[T](iterable: Iterable[T], start: int | None, stop: int | None = -9223372036854775807 - 1, step: int | None = None, /) -> Iterator[T]:
+def islice[T](iterable: Iterable[T], /, *args: int | None) -> Iterator[T]:
     """islice(iterable, stop) or islice(iterable, start, stop[, step]): the elements at those
     positions, as a slice takes them (none of them negative)."""
-    if stop == _MISSING:
-        stop = start
-        start = None
+    # the arity is counted, not carried by a value the argument type can hold: every
+    # 64-bit int is a real stop, including -2**63
+    count = len(args)
+    if count < 1:
+        raise TypeError(f"islice expected at least 2 arguments, got {count + 1}")
+    if count > 3:
+        raise TypeError(f"islice expected at most 4 arguments, got {count + 1}")
+    start: int | None = None if count == 1 else args[0]
+    stop: int | None = args[0] if count == 1 else args[1]
+    step: int | None = None if count < 3 else args[2]
     if stop is not None and stop < 0:
-        raise ValueError("Stop argument for islice() must be None or an integer: 0 <= x <= sys.maxsize.")
+        # CPython 3.14's messages: -1 (its internal "not given") says Stop, the rest say Indices
+        if stop == -1:
+            raise ValueError("Stop argument for islice() must be None or an integer: 0 <= x <= sys.maxsize.")
+        raise ValueError("Indices for islice() must be None or an integer: 0 <= x <= sys.maxsize.")
     first = 0 if start is None else start
     by = 1 if step is None else step
     if first < 0:

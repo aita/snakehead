@@ -167,13 +167,11 @@ void main()
     snakehead::Int tmp_3 = snakehead::next_or_stop(c);
     SNK_CHECK(17);
     snakehead::print(tmp_1, tmp_2, tmp_3);
-    snakehead::Iterator<snakehead::Int>* first = ::itertools::islice<snakehead::Int>(snakehead::make<::std_itertools::squares>(),
-                                                                                     std::variant<snakehead::Int,
-                                                                                     std::monostate>{std::in_place_index<0>, 5},
-                                                                                     std::variant<snakehead::Int,
-                                                                                     std::monostate>{std::in_place_index<0>, (-std::int64_t{9223372036854775807} - 1)},
-                                                                                     std::variant<snakehead::Int,
-                                                                                     std::monostate>{std::in_place_index<1>});
+    // L18: first = islice(squares(), 5)
+    snakehead::Iterator<snakehead::Int>* iterable = snakehead::make<::std_itertools::squares>();
+    snakehead::Iterator<snakehead::Int>* first = ::itertools::islice<snakehead::Int>(iterable,
+                                                                                     snakehead::tuple_of<std::variant<snakehead::Int,
+                                                                                     std::monostate>>{std::variant<snakehead::Int, std::monostate>{std::in_place_index<0>, 5}});
     SNK_CHECK(18);
     // L19: print([x for x in first])
     snakehead::list<snakehead::Int> __snk_comp_19_10;
@@ -187,12 +185,8 @@ void main()
     SNK_CHECK(19);
     snakehead::print(__snk_comp_19_10);
     snakehead::Iterator<snakehead::Int>* some = ::itertools::islice<snakehead::Int>(snakehead::iter_list(snakehead::list<snakehead::Int>{1, 2, 3, 4, 5, 6, 7, 8, 9}),
-                                                                                    std::variant<snakehead::Int,
-                                                                                    std::monostate>{std::in_place_index<0>, 2},
-                                                                                    std::variant<snakehead::Int,
-                                                                                    std::monostate>{std::in_place_index<0>, 8},
-                                                                                    std::variant<snakehead::Int,
-                                                                                    std::monostate>{std::in_place_index<0>, 3});
+                                                                                    snakehead::tuple_of<std::variant<snakehead::Int,
+                                                                                    std::monostate>>{std::variant<snakehead::Int, std::monostate>{std::in_place_index<0>, 2}, std::variant<snakehead::Int, std::monostate>{std::in_place_index<0>, 8}, std::variant<snakehead::Int, std::monostate>{std::in_place_index<0>, 3}});
     SNK_CHECK(20);
     // L21: print([x for x in some])
     snakehead::list<snakehead::Int> __snk_comp_21_10;
@@ -206,12 +200,8 @@ void main()
     SNK_CHECK(21);
     snakehead::print(__snk_comp_21_10);
     snakehead::Iterator<snakehead::str>* tail = ::itertools::islice<snakehead::str>(snakehead::iter_list(snakehead::str("abcdefg").chars()),
-                                                                                    std::variant<snakehead::Int,
-                                                                                    std::monostate>{std::in_place_index<0>, 4},
-                                                                                    std::variant<snakehead::Int,
-                                                                                    std::monostate>{std::in_place_index<1>},
-                                                                                    std::variant<snakehead::Int,
-                                                                                    std::monostate>{std::in_place_index<1>});
+                                                                                    snakehead::tuple_of<std::variant<snakehead::Int,
+                                                                                    std::monostate>>{std::variant<snakehead::Int, std::monostate>{std::in_place_index<0>, 4}, std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>}});
     SNK_CHECK(22);
     // L23: print([x for x in tail])
     snakehead::list<snakehead::str> __snk_comp_23_10;
@@ -360,11 +350,11 @@ void main()
     snakehead::list<snakehead::Int> __snk_comp_30_10;
     snakehead::Int __snk_v_x_30_10;
     // L30: [x for x in accumulate([1, 2, 3], lambda a, b: a * b)])
-    snakehead::Iterator<snakehead::Int>* iterable = snakehead::iter_list(snakehead::list<snakehead::Int>{1,
-                                                                                                         2,
-                                                                                                         3});
+    snakehead::Iterator<snakehead::Int>* iterable_1 = snakehead::iter_list(snakehead::list<snakehead::Int>{1,
+                                                                                                           2,
+                                                                                                           3});
     snakehead::fn<snakehead::Int(snakehead::Int, snakehead::Int)> func = lambda_closure_30_44{};
-    ::itertools::accumulate<snakehead::Int>* accumulate_5 = snakehead::make<::itertools::accumulate<snakehead::Int>>(iterable,
+    ::itertools::accumulate<snakehead::Int>* accumulate_5 = snakehead::make<::itertools::accumulate<snakehead::Int>>(iterable_1,
                                                                                                                      func,
                                                                                                                      std::variant<snakehead::Int,
                                                                                                                      std::monostate>{std::in_place_index<1>});
@@ -487,9 +477,9 @@ void main()
     snakehead::fn<bool(snakehead::Int)> predicate_2 = lambda_closure_35_44{};
     snakehead::list<snakehead::Int> range_list_1 = ::std_itertools::range_list(10);
     SNK_CHECK(35);
-    snakehead::Iterator<snakehead::Int>* iterable_1 = snakehead::iter_list(range_list_1);
+    snakehead::Iterator<snakehead::Int>* iterable_2 = snakehead::iter_list(range_list_1);
     ::itertools::filterfalse<snakehead::Int>* filterfalse_1 = snakehead::make<::itertools::filterfalse<snakehead::Int>>(predicate_2,
-                                                                                                                        iterable_1);
+                                                                                                                        iterable_2);
     snakehead::try_(
         [&] {
             SNK_FRAME(void);
@@ -749,7 +739,7 @@ void main()
     snakehead::list<std::pair<snakehead::Int, snakehead::list<snakehead::Int>>> __snk_comp_48_10;
     std::pair<snakehead::Int, snakehead::Iterator<snakehead::Int>*> __snk_item48_35_48_10;
     // L48: [(k, [x for x in g]) for k, g in itertools.groupby([1, 3, 2, 4, 5, 7, 9], key=lambda x: x % 2)])
-    snakehead::Iterator<snakehead::Int>* iterable_2 = snakehead::iter_list(snakehead::list<snakehead::Int>{1,
+    snakehead::Iterator<snakehead::Int>* iterable_3 = snakehead::iter_list(snakehead::list<snakehead::Int>{1,
                                                                                                            3,
                                                                                                            2,
                                                                                                            4,
@@ -757,7 +747,7 @@ void main()
                                                                                                            7,
                                                                                                            9});
     snakehead::fn<snakehead::Int(snakehead::Int)> key = lambda_closure_48_88{};
-    snakehead::Iterator<std::pair<snakehead::Int, snakehead::Iterator<snakehead::Int>*>>* generator_16 = ::itertools::groupby<snakehead::Int>(iterable_2,
+    snakehead::Iterator<std::pair<snakehead::Int, snakehead::Iterator<snakehead::Int>*>>* generator_16 = ::itertools::groupby<snakehead::Int>(iterable_3,
                                                                                                                                               key);
     snakehead::try_(
         [&] {
@@ -1055,11 +1045,11 @@ void main()
     snakehead::list<snakehead::Int> __snk_comp_66_10;
     std::pair<double, snakehead::Iterator<double>*> __snk_item66_35_66_10;
     // L66: [len([x for x in g]) for _, g in itertools.groupby([0.5, 1.5, 2.5, 3.5], key=lambda x: x * nan)])
-    snakehead::Iterator<double>* iterable_3 = snakehead::iter_list(snakehead::list<double>{0.5, 1.5,
+    snakehead::Iterator<double>* iterable_4 = snakehead::iter_list(snakehead::list<double>{0.5, 1.5,
                                                                                            2.5,
                                                                                            3.5});
     snakehead::fn<double(double)> key_1 = lambda_closure_66_87{nan};
-    snakehead::Iterator<std::pair<double, snakehead::Iterator<double>*>>* generator_33 = ::itertools::groupby<double>(iterable_3,
+    snakehead::Iterator<std::pair<double, snakehead::Iterator<double>*>>* generator_33 = ::itertools::groupby<double>(iterable_4,
                                                                                                                       key_1);
     snakehead::try_(
         [&] {
@@ -1163,13 +1153,10 @@ void main()
     snakehead::list<std::pair<std::variant<snakehead::Int, std::monostate>, std::variant<snakehead::Int, std::monostate>>> __snk_comp_71_10;
     std::pair<std::variant<snakehead::Int, std::monostate>, std::variant<snakehead::Int, std::monostate>> __snk_v_p_71_10;
     // L71: [p for p in itertools.zip_longest(islice(itertools.count(), 3), [10], fillvalue=-1)])
-    snakehead::Iterator<snakehead::Int>* islice_1 = ::itertools::islice<snakehead::Int>(snakehead::make<::itertools::count>(0, 1),
-                                                                                        std::variant<snakehead::Int,
-                                                                                        std::monostate>{std::in_place_index<0>, 3},
-                                                                                        std::variant<snakehead::Int,
-                                                                                        std::monostate>{std::in_place_index<0>, (-std::int64_t{9223372036854775807} - 1)},
-                                                                                        std::variant<snakehead::Int,
-                                                                                        std::monostate>{std::in_place_index<1>});
+    snakehead::Iterator<snakehead::Int>* iterable_5 = snakehead::make<::itertools::count>(0, 1);
+    snakehead::Iterator<snakehead::Int>* islice_1 = ::itertools::islice<snakehead::Int>(iterable_5,
+                                                                                        snakehead::tuple_of<std::variant<snakehead::Int,
+                                                                                        std::monostate>>{std::variant<snakehead::Int, std::monostate>{std::in_place_index<0>, 3}});
     SNK_CHECK(71);
     ::itertools::zip_longest<snakehead::Int>* zip_longest_5 = snakehead::make<::itertools::zip_longest<snakehead::Int>>(islice_1,
                                                                                                                         snakehead::iter_list(snakehead::list<snakehead::Int>{10}),

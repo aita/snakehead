@@ -1,0 +1,76 @@
+snakehead-sourcemap 1
+file itertools.cppm ../../stdlib/itertools.py
+53 46 def count(start: int = 0, step: int = 1) -> Iterator[int]:
+82 264 def _islice[T](it: Iterator[T], start: int, stop: int, step: int) -> Iterator[T]:
+134 266 taken = 0
+135 267 at = start
+136 268 while True:
+137 269 while taken < at:
+138 270 skipped = _advance(it)
+143 271 if not skipped:
+144 272 return
+147 273 taken += 1
+149 274 if stop != -1 and taken >= stop:
+150 275 return
+153 276 found = _take(it)
+158 277 if len(found) == 0:
+159 278 return
+162 279 taken += 1
+163 280 old = at
+164 281 at += step
+165 282 if at < old or (stop != -1 and at > stop):
+166 283 at = stop
+169 284 yield found[0]
+230 237 def islice[T](iterable: Iterable[T], /, *args: int | None) -> Iterator[T]:
+235 242 count = len(args)
+236 243 if count < 1:
+238 244 raise TypeError(f"islice expected at least 2 arguments, got {count + 1}")
+241 245 if count > 3:
+243 246 raise TypeError(f"islice expected at most 4 arguments, got {count + 1}")
+246 247 start: int | None = None if count == 1 else args[0]
+247 248 stop: int | None = args[0] if count == 1 else args[1]
+248 249 step: int | None = None if count < 3 else args[2]
+249 250 if stop is not None and stop < 0:
+250 252 if stop == -1:
+252 253 raise ValueError("Stop argument for islice() must be None or an integer: 0 <= x <= sys.maxsize.")
+256 254 raise ValueError("Indices for islice() must be None or an integer: 0 <= x <= sys.maxsize.")
+259 255 first = 0 if start is None else start
+260 256 by = 1 if step is None else step
+261 257 if first < 0:
+263 258 raise ValueError("Indices for islice() must be None or an integer: 0 <= x <= sys.maxsize.")
+266 259 if by < 1:
+268 260 raise ValueError("Step for islice() must be a positive integer or None.")
+271 261 return _islice(iter(iterable), first, -1 if stop is None else stop, by)
+281 287 def _advance[T](it: Iterator[T]) -> bool:
+287 288 for _ in it:
+289 289 return True
+291 288 for _ in it:
+292 290 return False
+296 293 def _take[T](it: Iterator[T]) -> list[T]:
+302 294 for x in it:
+304 295 return [x]
+306 294 for x in it:
+307 296 return []
+file itertools.impl.cpp ../../stdlib/itertools.py
+54 48 n = start
+55 49 while True:
+57 50 yield n
+65 51 n += step
+file std_islice_stop_min.cppm std_islice_stop_min.py
+0 18 main()
+file std_islice_stop_min.impl.cpp std_islice_stop_min.py
+0 18 main()
+23 7 def main() -> None:
+28 8 xs: list[int] = [1, 2, 3]
+29 9 stop: int = -9223372036854775807 - 1
+30 10 try:
+36 11 for x in islice(xs, 0, stop):
+46 12 print(x)
+l 42 48
+l 49 51
+52 11 for x in islice(xs, 0, stop):
+l 31 53
+55 14 print("ValueError", e)
+l 54 56
+57 10 try:
+f 24 58 7 main

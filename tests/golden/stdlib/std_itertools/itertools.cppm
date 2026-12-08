@@ -48,9 +48,7 @@ template <class T> snakehead::tuple_of<T> _as_tuple(snakehead::tuple_of<T> items
 template <class T> bool _advance(snakehead::Iterator<T>* it);
 template <class T> snakehead::list<T> _take(snakehead::Iterator<T>* it);
 
-constexpr std::int64_t MISSING_ = (-std::int64_t{9223372036854775807} - 1);
-
-// L162: class _GroupBy[T: Ordered]:
+// L158: class _GroupBy[T: Ordered]:
 // CPython's groupby object: the current value (empty once a group handed it out, CPython's
 // currvalue = NULL) and its key, the key of the group being read, and the current group's
 // number (CPython's currgrouper), which a group checks so that an old group stops.
@@ -102,7 +100,7 @@ template <class T> const snakehead::Descriptor GroupBy_<T>::descriptor{"itertool
                                                                        snakehead::Kind::Class, 0,
                                                                        snakehead::object_offset_of<GroupBy_<T>>};
 
-// L325: class _TeeData[T]:
+// L331: class _TeeData[T]:
 // The elements tee()'s iterators have read, each kept until every iterator has it (here:
 // kept; CPython frees them in links of 57).
 template <class T>
@@ -145,7 +143,7 @@ template <class T> const snakehead::Descriptor TeeData_<T>::descriptor{"itertool
 
 export namespace itertools {
 
-// L50: def count(start: int = 0, step: int = 1) -> Iterator[int]:
+// L46: def count(start: int = 0, step: int = 1) -> Iterator[int]:
 // start, start + step, start + 2 * step, ...
 // A generator: a state machine on the heap; `state` says where next() resumes.
 struct count final : snakehead::Generator<snakehead::Int, snakehead::NoneType, snakehead::NoneType> {
@@ -171,7 +169,7 @@ struct count final : snakehead::Generator<snakehead::Int, snakehead::NoneType, s
     void trace_fields(snakehead::Tracer& t) const;
 };
 
-// L58: def cycle[T](iterable: Iterable[T], /) -> Iterator[T]:
+// L54: def cycle[T](iterable: Iterable[T], /) -> Iterator[T]:
 // The elements of iterable, then the same again, endlessly (none if it is empty).
 // A generator: a state machine on the heap; `state` says where next() resumes.
 template <class T>
@@ -195,7 +193,7 @@ struct cycle final : snakehead::Generator<T, snakehead::NoneType, snakehead::Non
 
     explicit cycle(snakehead::Iterator<T>* iterable);
 
-    // L61: for: the body, to its next yield (false when it ends)
+    // L57: for: the body, to its next yield (false when it ends)
     bool body_1(T& out);
 
     // The machine: runs to the next yield (true) or to the end (false).
@@ -215,13 +213,13 @@ struct cycle final : snakehead::Generator<T, snakehead::NoneType, snakehead::Non
 
 template <class T> cycle<T>::cycle(snakehead::Iterator<T>* iterable) : iterable(iterable) {}
 
-// L61: for: the body, to its next yield (false when it ends)
+// L57: for: the body, to its next yield (false when it ends)
 template <class T> bool cycle<T>::body_1(T& out)
 {
     switch (tstate_1) {
     case 0:
         while (generator_1->next(element)) {
-            // L62: yield element
+            // L58: yield element
             out = element;
             tstate_1 = 1;
             return true;
@@ -251,7 +249,7 @@ template <class T> bool cycle<T>::__snk_step(T& out)
         return snakehead::detail::already_running();
     case 0:
         saved = snakehead::list<T>();
-        // L61: for element in iterable:
+        // L57: for element in iterable:
         generator_1 = iterable;
     case 1:;
         if (snakehead::region_step(this, tstate_1, hexc_1, [&] { return body_1(out); }, [] {})) {
@@ -268,7 +266,7 @@ template <class T> bool cycle<T>::__snk_step(T& out)
             while (element_it_1 != element_seq_1.end()) {
                 element = *element_it_1;
                 ++element_it_1;
-                // L66: yield element
+                // L62: yield element
                 out = element;
                 state = 2;
                 return true;
@@ -332,7 +330,7 @@ template <class T> const snakehead::Descriptor cycle<T>::descriptor{"cycle", nul
                                                                     snakehead::Kind::Class, 0,
                                                                     snakehead::object_offset_of<cycle<T>>};
 
-// L69: def repeat[T](object: T, times: int | None = None) -> Iterator[T]:
+// L65: def repeat[T](object: T, times: int | None = None) -> Iterator[T]:
 // object, times times (a negative count is none), or endlessly.
 // A generator: a state machine on the heap; `state` says where next() resumes.
 template <class T>
@@ -381,7 +379,7 @@ template <class T> bool repeat<T>::__snk_step(T& out)
     case 0:
         if (times.index() == 1) {
             while (true) {
-                // L73: yield object
+                // L69: yield object
                 out = object;
                 state = 1;
                 return true;
@@ -393,7 +391,7 @@ template <class T> bool repeat<T>::__snk_step(T& out)
             }
         } else {
             for (_ = 0; _ < *std::get_if<0>(&times); _++) {
-                // L76: yield object
+                // L72: yield object
                 out = object;
                 state = 2;
                 return true;
@@ -443,7 +441,7 @@ template <class T> const snakehead::Descriptor repeat<T>::descriptor{"repeat", n
                                                                      0, snakehead::Kind::Class, 0,
                                                                      snakehead::object_offset_of<repeat<T>>};
 
-// L82: def accumulate[T: (int, float, str)](iterable: Iterable[T], func: Callable[[T, T], T] | None = None, *, initial: T | None = None) -> Iterator[T]:
+// L78: def accumulate[T: (int, float, str)](iterable: Iterable[T], func: Callable[[T, T], T] | None = None, *, initial: T | None = None) -> Iterator[T]:
 // Running totals (with +, or func), starting from initial when it is given.
 // A generator: a state machine on the heap; `state` says where next() resumes.
 template <class T>
@@ -473,7 +471,7 @@ struct accumulate final : snakehead::Generator<T, snakehead::NoneType, snakehead
                std::variant<T, std::monostate> initial = std::variant<T,
                std::monostate>{std::in_place_index<1>});
 
-    // L94: for: the body, to its next yield (false when it ends)
+    // L90: for: the body, to its next yield (false when it ends)
     bool body_1(T& out);
 
     // The machine: runs to the next yield (true) or to the end (false).
@@ -500,13 +498,13 @@ template <class T> accumulate<T>::accumulate(snakehead::Iterator<T>* iterable,
 {
 }
 
-// L94: for: the body, to its next yield (false when it ends)
+// L90: for: the body, to its next yield (false when it ends)
 template <class T> bool accumulate<T>::body_1(T& out)
 {
     switch (tstate_1) {
     case 0:
         while (generator_1->next(element)) {
-            // L95: total = total + element if func is None else func(total, element)
+            // L91: total = total + element if func is None else func(total, element)
             if (func == nullptr) {
                 value_1 = total + element;
             } else {
@@ -518,7 +516,7 @@ template <class T> bool accumulate<T>::body_1(T& out)
                 value_1 = result_1;
             }
             total = value_1;
-            // L96: yield total
+            // L92: yield total
             out = total;
             tstate_1 = 1;
             return true;
@@ -561,7 +559,7 @@ template <class T> bool accumulate<T>::__snk_step(T& out)
             }
             total = first[0];
         }
-        // L93: yield total
+        // L89: yield total
         out = total;
         state = 1;
         return true;
@@ -570,7 +568,7 @@ template <class T> bool accumulate<T>::__snk_step(T& out)
             state = -1;
             return snakehead::raised_out(this);
         }
-        // L94: for element in it:
+        // L90: for element in it:
         generator_1 = it;
     case 2:;
         if (snakehead::region_step(this, tstate_1, hexc_1, [&] { return body_1(out); }, [] {})) {
@@ -643,7 +641,7 @@ template <class T> const snakehead::Descriptor accumulate<T>::descriptor{"accumu
 
 namespace itertools {
 
-// L106: def _batched[T](it: Iterator[T], n: int, strict: bool) -> Iterator[tuple[T, ...]]:
+// L102: def _batched[T](it: Iterator[T], n: int, strict: bool) -> Iterator[tuple[T, ...]]:
 // A generator: a state machine on the heap; `state` says where next() resumes.
 template <class T>
 struct _batched final : snakehead::Generator<snakehead::tuple_of<T>, snakehead::NoneType, snakehead::NoneType> {
@@ -666,7 +664,7 @@ struct _batched final : snakehead::Generator<snakehead::tuple_of<T>, snakehead::
 
     _batched(snakehead::Iterator<T>* it, snakehead::Int n, bool strict);
 
-    // L108: for: the body, to its next yield (false when it ends)
+    // L104: for: the body, to its next yield (false when it ends)
     bool body_1(snakehead::tuple_of<T>& out);
 
     // The machine: runs to the next yield (true) or to the end (false).
@@ -691,7 +689,7 @@ template <class T> _batched<T>::_batched(snakehead::Iterator<T>* it, snakehead::
 {
 }
 
-// L108: for: the body, to its next yield (false when it ends)
+// L104: for: the body, to its next yield (false when it ends)
 template <class T> bool _batched<T>::body_1(snakehead::tuple_of<T>& out)
 {
     switch (tstate_1) {
@@ -699,7 +697,7 @@ template <class T> bool _batched<T>::body_1(snakehead::tuple_of<T>& out)
         while (generator_1->next(element)) {
             batch.append(element);
             if (snakehead::len(batch) == n) {
-                // L111: yield _as_tuple(*batch)
+                // L107: yield _as_tuple(*batch)
                 out = ::itertools::_as_tuple<T>(snakehead::tuple_of<T>::of(snakehead::spread(batch)));
                 tstate_1 = 1;
                 return true;
@@ -730,7 +728,7 @@ template <class T> bool _batched<T>::__snk_step(snakehead::tuple_of<T>& out)
         return snakehead::detail::already_running();
     case 0:
         batch = snakehead::list<T>();
-        // L108: for element in it:
+        // L104: for element in it:
         generator_1 = it;
     case 1:;
         if (snakehead::region_step(this, tstate_1, hexc_1, [&] { return body_1(out); }, [] {})) {
@@ -743,12 +741,12 @@ template <class T> bool _batched<T>::__snk_step(snakehead::tuple_of<T>& out)
         }
         if (snakehead::len(batch) != 0) {
             if (strict) {
-                // L115: raise ValueError("batched(): incomplete batch")
+                // L111: raise ValueError("batched(): incomplete batch")
                 snakehead::raise(snakehead::exception_with<snakehead::ValueError>(snakehead::box(snakehead::str("batched(): incomplete batch"))));
                 state = -1;
                 return snakehead::raised_out(this);
             }
-            // L116: yield _as_tuple(*batch)
+            // L112: yield _as_tuple(*batch)
             out = ::itertools::_as_tuple<T>(snakehead::tuple_of<T>::of(snakehead::spread(batch)));
             state = 2;
             return true;
@@ -816,7 +814,7 @@ template <class T> const snakehead::Descriptor _batched<T>::descriptor{"_batched
 
 export namespace itertools {
 
-// L119: def chain[T](*iterables: Iterable[T]) -> Iterator[T]:
+// L115: def chain[T](*iterables: Iterable[T]) -> Iterator[T]:
 // The elements of each iterable in turn.
 // A generator: a state machine on the heap; `state` says where next() resumes.
 template <class T>
@@ -840,7 +838,7 @@ struct chain final : snakehead::Generator<T, snakehead::NoneType, snakehead::Non
 
     explicit chain(snakehead::tuple_of<snakehead::Iterator<T>*> iterables);
 
-    // L122: for: the body, to its next yield (false when it ends)
+    // L118: for: the body, to its next yield (false when it ends)
     bool body_1(T& out);
 
     // The machine: runs to the next yield (true) or to the end (false).
@@ -863,13 +861,13 @@ template <class T> chain<T>::chain(snakehead::tuple_of<snakehead::Iterator<T>*> 
 {
 }
 
-// L122: for: the body, to its next yield (false when it ends)
+// L118: for: the body, to its next yield (false when it ends)
 template <class T> bool chain<T>::body_1(T& out)
 {
     switch (tstate_1) {
     case 0:
         while (generator_1->next(element)) {
-            // L123: yield element
+            // L119: yield element
             out = element;
             tstate_1 = 1;
             return true;
@@ -902,7 +900,7 @@ template <class T> bool chain<T>::__snk_step(T& out)
         while (it_it_1 != it_seq_1.end()) {
             it = *it_it_1;
             ++it_it_1;
-            // L122: for element in it:
+            // L118: for element in it:
             generator_1 = it;
         case 1:;
             if (snakehead::region_step(this, tstate_1, hexc_1, [&] { return body_1(out); },
@@ -968,7 +966,7 @@ template <class T> const snakehead::Descriptor chain<T>::descriptor{"chain", nul
                                                                     snakehead::Kind::Class, 0,
                                                                     snakehead::object_offset_of<chain<T>>};
 
-// L126: def compress[T](data: Iterable[T], selectors: Iterable[bool]) -> Iterator[T]:
+// L122: def compress[T](data: Iterable[T], selectors: Iterable[bool]) -> Iterator[T]:
 // The elements of data whose selector is true, until either ends.
 // A generator: a state machine on the heap; `state` says where next() resumes.
 template <class T>
@@ -993,7 +991,7 @@ struct compress final : snakehead::Generator<T, snakehead::NoneType, snakehead::
 
     compress(snakehead::Iterator<T>* data, snakehead::Iterator<bool>* selectors);
 
-    // L129: for: the body, to its next yield (false when it ends)
+    // L125: for: the body, to its next yield (false when it ends)
     bool body_1(T& out);
 
     // The machine: runs to the next yield (true) or to the end (false).
@@ -1018,7 +1016,7 @@ template <class T> compress<T>::compress(snakehead::Iterator<T>* data,
 {
 }
 
-// L129: for: the body, to its next yield (false when it ends)
+// L125: for: the body, to its next yield (false when it ends)
 template <class T> bool compress<T>::body_1(T& out)
 {
     switch (tstate_1) {
@@ -1040,7 +1038,7 @@ template <class T> bool compress<T>::body_1(T& out)
                 return false;
             }
             if (*std::get_if<0>(&s)) {
-                // L134: yield d
+                // L130: yield d
                 out = d;
                 tstate_1 = 1;
                 return true;
@@ -1070,7 +1068,7 @@ template <class T> bool compress<T>::__snk_step(T& out)
         return snakehead::detail::already_running();
     case 0:
         flags = selectors;
-        // L129: for d in data:
+        // L125: for d in data:
         generator_1 = data;
     case 1:;
         if (snakehead::region_step(this, tstate_1, hexc_1, [&] { return body_1(out); }, [] {})) {
@@ -1146,7 +1144,7 @@ template <class T> const snakehead::Descriptor compress<T>::descriptor{"compress
                                                                        snakehead::Kind::Class, 0,
                                                                        snakehead::object_offset_of<compress<T>>};
 
-// L137: def dropwhile[T](predicate: Callable[[T], bool], iterable: Iterable[T], /) -> Iterator[T]:
+// L133: def dropwhile[T](predicate: Callable[[T], bool], iterable: Iterable[T], /) -> Iterator[T]:
 // The elements from the first for which predicate is false.
 // A generator: a state machine on the heap; `state` says where next() resumes.
 template <class T>
@@ -1173,10 +1171,10 @@ struct dropwhile final : snakehead::Generator<T, snakehead::NoneType, snakehead:
 
     dropwhile(snakehead::fn<bool(T)> predicate, snakehead::Iterator<T>* iterable);
 
-    // L140: for: the body, to its next yield (false when it ends)
+    // L136: for: the body, to its next yield (false when it ends)
     bool body_1(T& out);
 
-    // L144: for: the body, to its next yield (false when it ends)
+    // L140: for: the body, to its next yield (false when it ends)
     bool body_2(T& out);
 
     // The machine: runs to the next yield (true) or to the end (false).
@@ -1201,13 +1199,13 @@ template <class T> dropwhile<T>::dropwhile(snakehead::fn<bool(T)> predicate,
 {
 }
 
-// L140: for: the body, to its next yield (false when it ends)
+// L136: for: the body, to its next yield (false when it ends)
 template <class T> bool dropwhile<T>::body_1(T& out)
 {
     switch (tstate_1) {
     case 0:
         while (generator_1->next(x)) {
-            // L141: if not predicate(x):
+            // L137: if not predicate(x):
             //           yield x
             //           break
             result_1 = predicate(x);
@@ -1216,7 +1214,7 @@ template <class T> bool dropwhile<T>::body_1(T& out)
                 return false;
             }
             if (!result_1) {
-                // L142: yield x
+                // L138: yield x
                 out = x;
                 tstate_1 = 1;
                 return true;
@@ -1237,13 +1235,13 @@ template <class T> bool dropwhile<T>::body_1(T& out)
     return false;
 }
 
-// L144: for: the body, to its next yield (false when it ends)
+// L140: for: the body, to its next yield (false when it ends)
 template <class T> bool dropwhile<T>::body_2(T& out)
 {
     switch (tstate_2) {
     case 0:
         while (generator_2->next(x)) {
-            // L145: yield x
+            // L141: yield x
             out = x;
             tstate_2 = 1;
             return true;
@@ -1272,7 +1270,7 @@ template <class T> bool dropwhile<T>::__snk_step(T& out)
         return snakehead::detail::already_running();
     case 0:
         it = iterable;
-        // L140: for x in it:
+        // L136: for x in it:
         generator_1 = it;
     case 1:;
         if (snakehead::region_step(this, tstate_1, hexc_1, [&] { return body_1(out); }, [] {})) {
@@ -1283,7 +1281,7 @@ template <class T> bool dropwhile<T>::__snk_step(T& out)
             state = -1;
             return snakehead::raised_out(this);
         }
-        // L144: for x in it:
+        // L140: for x in it:
         generator_2 = it;
     case 2:;
         if (snakehead::region_step(this, tstate_2, hexc_2, [&] { return body_2(out); }, [] {})) {
@@ -1352,7 +1350,7 @@ template <class T> const snakehead::Descriptor dropwhile<T>::descriptor{"dropwhi
                                                                         snakehead::Kind::Class, 0,
                                                                         snakehead::object_offset_of<dropwhile<T>>};
 
-// L148: def filterfalse[T](predicate: Callable[[T], bool], iterable: Iterable[T], /) -> Iterator[T]:
+// L144: def filterfalse[T](predicate: Callable[[T], bool], iterable: Iterable[T], /) -> Iterator[T]:
 // The elements for which predicate is false.
 // A generator: a state machine on the heap; `state` says where next() resumes.
 template <class T>
@@ -1375,7 +1373,7 @@ struct filterfalse final : snakehead::Generator<T, snakehead::NoneType, snakehea
 
     filterfalse(snakehead::fn<bool(T)> predicate, snakehead::Iterator<T>* iterable);
 
-    // L150: for: the body, to its next yield (false when it ends)
+    // L146: for: the body, to its next yield (false when it ends)
     bool body_1(T& out);
 
     // The machine: runs to the next yield (true) or to the end (false).
@@ -1400,13 +1398,13 @@ template <class T> filterfalse<T>::filterfalse(snakehead::fn<bool(T)> predicate,
 {
 }
 
-// L150: for: the body, to its next yield (false when it ends)
+// L146: for: the body, to its next yield (false when it ends)
 template <class T> bool filterfalse<T>::body_1(T& out)
 {
     switch (tstate_1) {
     case 0:
         while (generator_1->next(x)) {
-            // L151: if not predicate(x):
+            // L147: if not predicate(x):
             //           yield x
             result_1 = predicate(x);
             if (snakehead::raised()) {
@@ -1414,7 +1412,7 @@ template <class T> bool filterfalse<T>::body_1(T& out)
                 return false;
             }
             if (!result_1) {
-                // L152: yield x
+                // L148: yield x
                 out = x;
                 tstate_1 = 1;
                 return true;
@@ -1443,7 +1441,7 @@ template <class T> bool filterfalse<T>::__snk_step(T& out)
     case snakehead::running_state:
         return snakehead::detail::already_running();
     case 0:
-        // L150: for x in iterable:
+        // L146: for x in iterable:
         generator_1 = iterable;
     case 1:;
         if (snakehead::region_step(this, tstate_1, hexc_1, [&] { return body_1(out); }, [] {})) {
@@ -1507,7 +1505,7 @@ template <class T> const snakehead::Descriptor filterfalse<T>::descriptor{"filte
                                                                           snakehead::Kind::Class, 0,
                                                                           snakehead::object_offset_of<filterfalse<T>>};
 
-// L215: def zip_longest[T](a: Iterable[T], b: Iterable[T], /, *, fillvalue: T | None = None) -> Iterator[tuple[T | None, T | None]]:
+// L211: def zip_longest[T](a: Iterable[T], b: Iterable[T], /, *, fillvalue: T | None = None) -> Iterator[tuple[T | None, T | None]]:
 // Pairs of the elements of a and b, until both end; the one ended first gives fillvalue.
 // A generator: a state machine on the heap; `state` says where next() resumes.
 template <class T>
@@ -1602,7 +1600,7 @@ template <class T> bool zip_longest<T>::__snk_step(std::pair<std::variant<T, std
                 state = -1;
                 return false;
             }
-            // L238: yield (x, y)
+            // L234: yield (x, y)
             out = std::pair<std::variant<T, std::monostate>, std::variant<T, std::monostate>>{x, y};
             state = 1;
             return true;
@@ -1667,7 +1665,7 @@ template <class T> const snakehead::Descriptor zip_longest<T>::descriptor{"zip_l
 
 namespace itertools {
 
-// L258: def _islice[T](it: Iterator[T], start: int, stop: int, step: int) -> Iterator[T]:
+// L264: def _islice[T](it: Iterator[T], start: int, stop: int, step: int) -> Iterator[T]:
 // A generator: a state machine on the heap; `state` says where next() resumes.
 template <class T>
 struct _islice final : snakehead::Generator<T, snakehead::NoneType, snakehead::NoneType> {
@@ -1755,7 +1753,7 @@ template <class T> bool _islice<T>::__snk_step(T& out)
             if (at < old || stop != -1 && at > stop) {
                 at = stop;
             }
-            // L278: yield found[0]
+            // L284: yield found[0]
             out = found[0];
             state = 1;
             return true;
@@ -1814,7 +1812,7 @@ template <class T> const snakehead::Descriptor _islice<T>::descriptor{"_islice",
 
 export namespace itertools {
 
-// L293: def pairwise[T](iterable: Iterable[T], /) -> Iterator[tuple[T, T]]:
+// L299: def pairwise[T](iterable: Iterable[T], /) -> Iterator[tuple[T, T]]:
 // Successive overlapping pairs: (s0, s1), (s1, s2), ...
 // A generator: a state machine on the heap; `state` says where next() resumes.
 template <class T>
@@ -1838,7 +1836,7 @@ struct pairwise final : snakehead::Generator<std::pair<T, T>, snakehead::NoneTyp
 
     explicit pairwise(snakehead::Iterator<T>* iterable);
 
-    // L300: for: the body, to its next yield (false when it ends)
+    // L306: for: the body, to its next yield (false when it ends)
     bool body_1(std::pair<T, T>& out);
 
     // The machine: runs to the next yield (true) or to the end (false).
@@ -1858,13 +1856,13 @@ struct pairwise final : snakehead::Generator<std::pair<T, T>, snakehead::NoneTyp
 
 template <class T> pairwise<T>::pairwise(snakehead::Iterator<T>* iterable) : iterable(iterable) {}
 
-// L300: for: the body, to its next yield (false when it ends)
+// L306: for: the body, to its next yield (false when it ends)
 template <class T> bool pairwise<T>::body_1(std::pair<T, T>& out)
 {
     switch (tstate_1) {
     case 0:
         while (generator_1->next(b)) {
-            // L301: yield (a, b)
+            // L307: yield (a, b)
             out = std::pair<T, T>{a, b};
             tstate_1 = 1;
             return true;
@@ -1904,7 +1902,7 @@ template <class T> bool pairwise<T>::__snk_step(std::pair<T, T>& out)
             return false;
         }
         a = first[0];
-        // L300: for b in it:
+        // L306: for b in it:
         generator_1 = it;
     case 1:;
         if (snakehead::region_step(this, tstate_1, hexc_1, [&] { return body_1(out); }, [] {})) {
@@ -1969,7 +1967,7 @@ template <class T> const snakehead::Descriptor pairwise<T>::descriptor{"pairwise
                                                                        snakehead::Kind::Class, 0,
                                                                        snakehead::object_offset_of<pairwise<T>>};
 
-// L305: def takewhile[T](predicate: Callable[[T], bool], iterable: Iterable[T], /) -> Iterator[T]:
+// L311: def takewhile[T](predicate: Callable[[T], bool], iterable: Iterable[T], /) -> Iterator[T]:
 // The elements as long as predicate is true for them.
 // A generator: a state machine on the heap; `state` says where next() resumes.
 template <class T>
@@ -1992,7 +1990,7 @@ struct takewhile final : snakehead::Generator<T, snakehead::NoneType, snakehead:
 
     takewhile(snakehead::fn<bool(T)> predicate, snakehead::Iterator<T>* iterable);
 
-    // L307: for: the body, to its next yield (false when it ends)
+    // L313: for: the body, to its next yield (false when it ends)
     bool body_1(T& out);
 
     // The machine: runs to the next yield (true) or to the end (false).
@@ -2017,13 +2015,13 @@ template <class T> takewhile<T>::takewhile(snakehead::fn<bool(T)> predicate,
 {
 }
 
-// L307: for: the body, to its next yield (false when it ends)
+// L313: for: the body, to its next yield (false when it ends)
 template <class T> bool takewhile<T>::body_1(T& out)
 {
     switch (tstate_1) {
     case 0:
         while (generator_1->next(x)) {
-            // L308: if predicate(x):
+            // L314: if predicate(x):
             //           yield x
             //       else:
             //           break
@@ -2033,7 +2031,7 @@ template <class T> bool takewhile<T>::body_1(T& out)
                 return false;
             }
             if (result_1) {
-                // L309: yield x
+                // L315: yield x
                 out = x;
                 tstate_1 = 1;
                 return true;
@@ -2064,7 +2062,7 @@ template <class T> bool takewhile<T>::__snk_step(T& out)
     case snakehead::running_state:
         return snakehead::detail::already_running();
     case 0:
-        // L307: for x in iterable:
+        // L313: for x in iterable:
         generator_1 = iterable;
     case 1:;
         if (snakehead::region_step(this, tstate_1, hexc_1, [&] { return body_1(out); }, [] {})) {
@@ -2132,7 +2130,7 @@ template <class T> const snakehead::Descriptor takewhile<T>::descriptor{"takewhi
 
 namespace itertools {
 
-// L363: def _product[T](given: list[list[T]], repeat: int) -> Iterator[tuple[T, ...]]:
+// L369: def _product[T](given: list[list[T]], repeat: int) -> Iterator[tuple[T, ...]]:
 // A generator: a state machine on the heap; `state` says where next() resumes.
 template <class T>
 struct _product final : snakehead::Generator<snakehead::tuple_of<T>, snakehead::NoneType, snakehead::NoneType> {
@@ -2232,7 +2230,7 @@ template <class T> bool _product<T>::__snk_step(snakehead::tuple_of<T>& out)
         while (prod_it_1 != prod_seq_1.end()) {
             prod = *prod_it_1;
             ++prod_it_1;
-            // L376: yield _as_tuple(*prod)
+            // L382: yield _as_tuple(*prod)
             out = ::itertools::_as_tuple<T>(snakehead::tuple_of<T>::of(snakehead::spread(prod)));
             state = 1;
             return true;
@@ -2300,7 +2298,7 @@ template <class T> const snakehead::Descriptor _product<T>::descriptor{"_product
                                                                        snakehead::Kind::Class, 0,
                                                                        snakehead::object_offset_of<_product<T>>};
 
-// L389: def _permutations[T](pool: list[T], r: int) -> Iterator[tuple[T, ...]]:
+// L395: def _permutations[T](pool: list[T], r: int) -> Iterator[tuple[T, ...]]:
 // A generator: a state machine on the heap; `state` says where next() resumes.
 template <class T>
 struct _permutations final : snakehead::Generator<snakehead::tuple_of<T>, snakehead::NoneType, snakehead::NoneType> {
@@ -2314,22 +2312,22 @@ struct _permutations final : snakehead::Generator<snakehead::tuple_of<T>, snakeh
     snakehead::list<T> pool;
     snakehead::Int r;
     snakehead::Int n;
-    std::int64_t __snk_v_i_394_14 = 0;
-    snakehead::list<snakehead::Int> __snk_comp_394_14;
+    std::int64_t __snk_v_i_400_14 = 0;
+    snakehead::list<snakehead::Int> __snk_comp_400_14;
     snakehead::list<snakehead::Int> indices;
-    std::int64_t __snk_v_i_395_13 = 0;
-    snakehead::list<snakehead::Int> __snk_comp_395_13;
+    std::int64_t __snk_v_i_401_13 = 0;
+    snakehead::list<snakehead::Int> __snk_comp_401_13;
     snakehead::list<snakehead::Int> cycles;
-    std::int64_t __snk_v_k_396_21 = 0;
-    snakehead::list<T> __snk_comp_396_21;
+    std::int64_t __snk_v_k_402_21 = 0;
+    snakehead::list<T> __snk_comp_402_21;
     bool found;
     std::int64_t i = 0;
     snakehead::Int moved;
     std::int64_t k = 0;
     snakehead::Int j;
     snakehead::Int swapped;
-    std::int64_t __snk_v_k_412_33 = 0;
-    snakehead::list<T> __snk_comp_412_33;
+    std::int64_t __snk_v_k_418_33 = 0;
+    snakehead::list<T> __snk_comp_418_33;
     snakehead::Int i_from_1;
     snakehead::Int i_to_1;
     snakehead::Int i_by_1;
@@ -2369,22 +2367,22 @@ template <class T> bool _permutations<T>::__snk_step(snakehead::tuple_of<T>& out
             state = -1;
             return false;
         }
-        __snk_comp_394_14 = snakehead::list<snakehead::Int>();
-        for (__snk_v_i_394_14 = 0; __snk_v_i_394_14 < n; __snk_v_i_394_14++) {
-            __snk_comp_394_14.append(__snk_v_i_394_14);
+        __snk_comp_400_14 = snakehead::list<snakehead::Int>();
+        for (__snk_v_i_400_14 = 0; __snk_v_i_400_14 < n; __snk_v_i_400_14++) {
+            __snk_comp_400_14.append(__snk_v_i_400_14);
         }
-        indices = __snk_comp_394_14;
-        __snk_comp_395_13 = snakehead::list<snakehead::Int>();
-        for (__snk_v_i_395_13 = 0; __snk_v_i_395_13 < r; __snk_v_i_395_13++) {
-            __snk_comp_395_13.append(n - __snk_v_i_395_13);
+        indices = __snk_comp_400_14;
+        __snk_comp_401_13 = snakehead::list<snakehead::Int>();
+        for (__snk_v_i_401_13 = 0; __snk_v_i_401_13 < r; __snk_v_i_401_13++) {
+            __snk_comp_401_13.append(n - __snk_v_i_401_13);
         }
-        cycles = __snk_comp_395_13;
-        // L396: yield _as_tuple(*[pool[indices[k]] for k in range(r)])
-        __snk_comp_396_21 = snakehead::list<T>();
-        for (__snk_v_k_396_21 = 0; __snk_v_k_396_21 < r; __snk_v_k_396_21++) {
-            __snk_comp_396_21.append(pool[indices[__snk_v_k_396_21]]);
+        cycles = __snk_comp_401_13;
+        // L402: yield _as_tuple(*[pool[indices[k]] for k in range(r)])
+        __snk_comp_402_21 = snakehead::list<T>();
+        for (__snk_v_k_402_21 = 0; __snk_v_k_402_21 < r; __snk_v_k_402_21++) {
+            __snk_comp_402_21.append(pool[indices[__snk_v_k_402_21]]);
         }
-        out = ::itertools::_as_tuple<T>(snakehead::tuple_of<T>::of(snakehead::spread(__snk_comp_396_21)));
+        out = ::itertools::_as_tuple<T>(snakehead::tuple_of<T>::of(snakehead::spread(__snk_comp_402_21)));
         state = 1;
         return true;
     case 1:;
@@ -2394,7 +2392,7 @@ template <class T> bool _permutations<T>::__snk_step(snakehead::tuple_of<T>& out
         }
         while (n != 0) {
             found = false;
-            // L399: for i in reversed(range(r)):
+            // L405: for i in reversed(range(r)):
             //           cycles[i] -= 1
             //           if cycles[i] == 0:
             //               moved = indices[i]
@@ -2429,12 +2427,12 @@ template <class T> bool _permutations<T>::__snk_step(snakehead::tuple_of<T>& out
                     swapped = indices[i];
                     indices.store(i) = indices[n - j];
                     indices.store(n - j) = swapped;
-                    // L412: yield _as_tuple(*[pool[indices[k]] for k in range(r)])
-                    __snk_comp_412_33 = snakehead::list<T>();
-                    for (__snk_v_k_412_33 = 0; __snk_v_k_412_33 < r; __snk_v_k_412_33++) {
-                        __snk_comp_412_33.append(pool[indices[__snk_v_k_412_33]]);
+                    // L418: yield _as_tuple(*[pool[indices[k]] for k in range(r)])
+                    __snk_comp_418_33 = snakehead::list<T>();
+                    for (__snk_v_k_418_33 = 0; __snk_v_k_418_33 < r; __snk_v_k_418_33++) {
+                        __snk_comp_418_33.append(pool[indices[__snk_v_k_418_33]]);
                     }
-                    out = ::itertools::_as_tuple<T>(snakehead::tuple_of<T>::of(snakehead::spread(__snk_comp_412_33)));
+                    out = ::itertools::_as_tuple<T>(snakehead::tuple_of<T>::of(snakehead::spread(__snk_comp_418_33)));
                     state = 2;
                     return true;
                 case 2:;
@@ -2479,22 +2477,22 @@ template <class T> void _permutations<T>::trace_fields(snakehead::Tracer& t) con
     snakehead::trace(t, this->pool);
     snakehead::trace(t, this->r);
     snakehead::trace(t, this->n);
-    snakehead::trace(t, this->__snk_v_i_394_14);
-    snakehead::trace(t, this->__snk_comp_394_14);
+    snakehead::trace(t, this->__snk_v_i_400_14);
+    snakehead::trace(t, this->__snk_comp_400_14);
     snakehead::trace(t, this->indices);
-    snakehead::trace(t, this->__snk_v_i_395_13);
-    snakehead::trace(t, this->__snk_comp_395_13);
+    snakehead::trace(t, this->__snk_v_i_401_13);
+    snakehead::trace(t, this->__snk_comp_401_13);
     snakehead::trace(t, this->cycles);
-    snakehead::trace(t, this->__snk_v_k_396_21);
-    snakehead::trace(t, this->__snk_comp_396_21);
+    snakehead::trace(t, this->__snk_v_k_402_21);
+    snakehead::trace(t, this->__snk_comp_402_21);
     snakehead::trace(t, this->found);
     snakehead::trace(t, this->i);
     snakehead::trace(t, this->moved);
     snakehead::trace(t, this->k);
     snakehead::trace(t, this->j);
     snakehead::trace(t, this->swapped);
-    snakehead::trace(t, this->__snk_v_k_412_33);
-    snakehead::trace(t, this->__snk_comp_412_33);
+    snakehead::trace(t, this->__snk_v_k_418_33);
+    snakehead::trace(t, this->__snk_comp_418_33);
     snakehead::trace(t, this->i_from_1);
     snakehead::trace(t, this->i_to_1);
     snakehead::trace(t, this->i_by_1);
@@ -2513,7 +2511,7 @@ template <class T> const snakehead::Descriptor _permutations<T>::descriptor{"_pe
                                                                             0,
                                                                             snakehead::object_offset_of<_permutations<T>>};
 
-// L426: def _combinations[T](pool: list[T], r: int) -> Iterator[tuple[T, ...]]:
+// L432: def _combinations[T](pool: list[T], r: int) -> Iterator[tuple[T, ...]]:
 // A generator: a state machine on the heap; `state` says where next() resumes.
 template <class T>
 struct _combinations final : snakehead::Generator<snakehead::tuple_of<T>, snakehead::NoneType, snakehead::NoneType> {
@@ -2527,24 +2525,24 @@ struct _combinations final : snakehead::Generator<snakehead::tuple_of<T>, snakeh
     snakehead::list<T> pool;
     snakehead::Int r;
     snakehead::Int n;
-    std::int64_t __snk_v_i_430_14 = 0;
-    snakehead::list<snakehead::Int> __snk_comp_430_14;
+    std::int64_t __snk_v_i_436_14 = 0;
+    snakehead::list<snakehead::Int> __snk_comp_436_14;
     snakehead::list<snakehead::Int> indices;
-    snakehead::Int __snk_v_i_431_21;
-    snakehead::list<T> __snk_comp_431_21;
+    snakehead::Int __snk_v_i_437_21;
+    snakehead::list<T> __snk_comp_437_21;
     snakehead::Int found;
     std::int64_t i = 0;
     std::int64_t j = 0;
-    snakehead::Int __snk_v_i_443_25;
-    snakehead::list<T> __snk_comp_443_25;
-    snakehead::list<snakehead::Int> __snk_v_i_431_21_seq_1;
-    snakehead::iterator_of<snakehead::list<snakehead::Int>> __snk_v_i_431_21_it_1;
+    snakehead::Int __snk_v_i_449_25;
+    snakehead::list<T> __snk_comp_449_25;
+    snakehead::list<snakehead::Int> __snk_v_i_437_21_seq_1;
+    snakehead::iterator_of<snakehead::list<snakehead::Int>> __snk_v_i_437_21_it_1;
     snakehead::Int i_from_1;
     snakehead::Int i_to_1;
     snakehead::Int i_by_1;
     std::uint64_t i_left_1;
-    snakehead::list<snakehead::Int> __snk_v_i_443_25_seq_1;
-    snakehead::iterator_of<snakehead::list<snakehead::Int>> __snk_v_i_443_25_it_1;
+    snakehead::list<snakehead::Int> __snk_v_i_449_25_seq_1;
+    snakehead::iterator_of<snakehead::list<snakehead::Int>> __snk_v_i_449_25_it_1;
 
     _combinations(snakehead::list<T> pool, snakehead::Int r);
 
@@ -2580,21 +2578,21 @@ template <class T> bool _combinations<T>::__snk_step(snakehead::tuple_of<T>& out
             state = -1;
             return false;
         }
-        __snk_comp_430_14 = snakehead::list<snakehead::Int>();
-        for (__snk_v_i_430_14 = 0; __snk_v_i_430_14 < r; __snk_v_i_430_14++) {
-            __snk_comp_430_14.append(__snk_v_i_430_14);
+        __snk_comp_436_14 = snakehead::list<snakehead::Int>();
+        for (__snk_v_i_436_14 = 0; __snk_v_i_436_14 < r; __snk_v_i_436_14++) {
+            __snk_comp_436_14.append(__snk_v_i_436_14);
         }
-        indices = __snk_comp_430_14;
-        // L431: yield _as_tuple(*[pool[i] for i in indices])
-        __snk_comp_431_21 = snakehead::list<T>();
-        __snk_v_i_431_21_seq_1 = indices;
-        __snk_v_i_431_21_it_1 = __snk_v_i_431_21_seq_1.begin();
-        while (__snk_v_i_431_21_it_1 != __snk_v_i_431_21_seq_1.end()) {
-            __snk_v_i_431_21 = *__snk_v_i_431_21_it_1;
-            ++__snk_v_i_431_21_it_1;
-            __snk_comp_431_21.append(pool[__snk_v_i_431_21]);
+        indices = __snk_comp_436_14;
+        // L437: yield _as_tuple(*[pool[i] for i in indices])
+        __snk_comp_437_21 = snakehead::list<T>();
+        __snk_v_i_437_21_seq_1 = indices;
+        __snk_v_i_437_21_it_1 = __snk_v_i_437_21_seq_1.begin();
+        while (__snk_v_i_437_21_it_1 != __snk_v_i_437_21_seq_1.end()) {
+            __snk_v_i_437_21 = *__snk_v_i_437_21_it_1;
+            ++__snk_v_i_437_21_it_1;
+            __snk_comp_437_21.append(pool[__snk_v_i_437_21]);
         }
-        out = ::itertools::_as_tuple<T>(snakehead::tuple_of<T>::of(snakehead::spread(__snk_comp_431_21)));
+        out = ::itertools::_as_tuple<T>(snakehead::tuple_of<T>::of(snakehead::spread(__snk_comp_437_21)));
         state = 1;
         return true;
     case 1:;
@@ -2604,7 +2602,7 @@ template <class T> bool _combinations<T>::__snk_step(snakehead::tuple_of<T>& out
         }
         while (true) {
             found = -1;
-            // L434: for i in reversed(range(r)):
+            // L440: for i in reversed(range(r)):
             //           if indices[i] != i + n - r:
             //               found = i
             //               break
@@ -2627,16 +2625,16 @@ template <class T> bool _combinations<T>::__snk_step(snakehead::tuple_of<T>& out
             for (j = (found + 1).value(); j < r; j++) {
                 indices.store(j) = indices[snakehead::Int(j) - 1] + 1;
             }
-            // L443: yield _as_tuple(*[pool[i] for i in indices])
-            __snk_comp_443_25 = snakehead::list<T>();
-            __snk_v_i_443_25_seq_1 = indices;
-            __snk_v_i_443_25_it_1 = __snk_v_i_443_25_seq_1.begin();
-            while (__snk_v_i_443_25_it_1 != __snk_v_i_443_25_seq_1.end()) {
-                __snk_v_i_443_25 = *__snk_v_i_443_25_it_1;
-                ++__snk_v_i_443_25_it_1;
-                __snk_comp_443_25.append(pool[__snk_v_i_443_25]);
+            // L449: yield _as_tuple(*[pool[i] for i in indices])
+            __snk_comp_449_25 = snakehead::list<T>();
+            __snk_v_i_449_25_seq_1 = indices;
+            __snk_v_i_449_25_it_1 = __snk_v_i_449_25_seq_1.begin();
+            while (__snk_v_i_449_25_it_1 != __snk_v_i_449_25_seq_1.end()) {
+                __snk_v_i_449_25 = *__snk_v_i_449_25_it_1;
+                ++__snk_v_i_449_25_it_1;
+                __snk_comp_449_25.append(pool[__snk_v_i_449_25]);
             }
-            out = ::itertools::_as_tuple<T>(snakehead::tuple_of<T>::of(snakehead::spread(__snk_comp_443_25)));
+            out = ::itertools::_as_tuple<T>(snakehead::tuple_of<T>::of(snakehead::spread(__snk_comp_449_25)));
             state = 2;
             return true;
         case 2:;
@@ -2673,24 +2671,24 @@ template <class T> void _combinations<T>::trace_fields(snakehead::Tracer& t) con
     snakehead::trace(t, this->pool);
     snakehead::trace(t, this->r);
     snakehead::trace(t, this->n);
-    snakehead::trace(t, this->__snk_v_i_430_14);
-    snakehead::trace(t, this->__snk_comp_430_14);
+    snakehead::trace(t, this->__snk_v_i_436_14);
+    snakehead::trace(t, this->__snk_comp_436_14);
     snakehead::trace(t, this->indices);
-    snakehead::trace(t, this->__snk_v_i_431_21);
-    snakehead::trace(t, this->__snk_comp_431_21);
+    snakehead::trace(t, this->__snk_v_i_437_21);
+    snakehead::trace(t, this->__snk_comp_437_21);
     snakehead::trace(t, this->found);
     snakehead::trace(t, this->i);
     snakehead::trace(t, this->j);
-    snakehead::trace(t, this->__snk_v_i_443_25);
-    snakehead::trace(t, this->__snk_comp_443_25);
-    snakehead::trace(t, this->__snk_v_i_431_21_seq_1);
-    snakehead::trace(t, this->__snk_v_i_431_21_it_1);
+    snakehead::trace(t, this->__snk_v_i_449_25);
+    snakehead::trace(t, this->__snk_comp_449_25);
+    snakehead::trace(t, this->__snk_v_i_437_21_seq_1);
+    snakehead::trace(t, this->__snk_v_i_437_21_it_1);
     snakehead::trace(t, this->i_from_1);
     snakehead::trace(t, this->i_to_1);
     snakehead::trace(t, this->i_by_1);
     snakehead::trace(t, this->i_left_1);
-    snakehead::trace(t, this->__snk_v_i_443_25_seq_1);
-    snakehead::trace(t, this->__snk_v_i_443_25_it_1);
+    snakehead::trace(t, this->__snk_v_i_449_25_seq_1);
+    snakehead::trace(t, this->__snk_v_i_449_25_it_1);
 }
 
 template <class T> const snakehead::GcType _combinations<T>::gc_type{sizeof(_combinations<T>),
@@ -2705,7 +2703,7 @@ template <class T> const snakehead::Descriptor _combinations<T>::descriptor{"_co
                                                                             0,
                                                                             snakehead::object_offset_of<_combinations<T>>};
 
-// L453: def _combinations_with_replacement[T](pool: list[T], r: int) -> Iterator[tuple[T, ...]]:
+// L459: def _combinations_with_replacement[T](pool: list[T], r: int) -> Iterator[tuple[T, ...]]:
 // A generator: a state machine on the heap; `state` says where next() resumes.
 template <class T>
 struct _combinations_with_replacement final : snakehead::Generator<snakehead::tuple_of<T>, snakehead::NoneType, snakehead::NoneType> {
@@ -2719,25 +2717,25 @@ struct _combinations_with_replacement final : snakehead::Generator<snakehead::tu
     snakehead::list<T> pool;
     snakehead::Int r;
     snakehead::Int n;
-    std::int64_t __snk_v___457_14 = 0;
-    snakehead::list<snakehead::Int> __snk_comp_457_14;
+    std::int64_t __snk_v___463_14 = 0;
+    snakehead::list<snakehead::Int> __snk_comp_463_14;
     snakehead::list<snakehead::Int> indices;
-    snakehead::Int __snk_v_i_458_21;
-    snakehead::list<T> __snk_comp_458_21;
+    snakehead::Int __snk_v_i_464_21;
+    snakehead::list<T> __snk_comp_464_21;
     snakehead::Int found;
     std::int64_t i = 0;
     snakehead::Int v;
     std::int64_t j = 0;
-    snakehead::Int __snk_v_i_470_25;
-    snakehead::list<T> __snk_comp_470_25;
-    snakehead::list<snakehead::Int> __snk_v_i_458_21_seq_1;
-    snakehead::iterator_of<snakehead::list<snakehead::Int>> __snk_v_i_458_21_it_1;
+    snakehead::Int __snk_v_i_476_25;
+    snakehead::list<T> __snk_comp_476_25;
+    snakehead::list<snakehead::Int> __snk_v_i_464_21_seq_1;
+    snakehead::iterator_of<snakehead::list<snakehead::Int>> __snk_v_i_464_21_it_1;
     snakehead::Int i_from_1;
     snakehead::Int i_to_1;
     snakehead::Int i_by_1;
     std::uint64_t i_left_1;
-    snakehead::list<snakehead::Int> __snk_v_i_470_25_seq_1;
-    snakehead::iterator_of<snakehead::list<snakehead::Int>> __snk_v_i_470_25_it_1;
+    snakehead::list<snakehead::Int> __snk_v_i_476_25_seq_1;
+    snakehead::iterator_of<snakehead::list<snakehead::Int>> __snk_v_i_476_25_it_1;
 
     _combinations_with_replacement(snakehead::list<T> pool, snakehead::Int r);
 
@@ -2774,21 +2772,21 @@ template <class T> bool _combinations_with_replacement<T>::__snk_step(snakehead:
             state = -1;
             return false;
         }
-        __snk_comp_457_14 = snakehead::list<snakehead::Int>();
-        for (__snk_v___457_14 = 0; __snk_v___457_14 < r; __snk_v___457_14++) {
-            __snk_comp_457_14.append(0);
+        __snk_comp_463_14 = snakehead::list<snakehead::Int>();
+        for (__snk_v___463_14 = 0; __snk_v___463_14 < r; __snk_v___463_14++) {
+            __snk_comp_463_14.append(0);
         }
-        indices = __snk_comp_457_14;
-        // L458: yield _as_tuple(*[pool[i] for i in indices])
-        __snk_comp_458_21 = snakehead::list<T>();
-        __snk_v_i_458_21_seq_1 = indices;
-        __snk_v_i_458_21_it_1 = __snk_v_i_458_21_seq_1.begin();
-        while (__snk_v_i_458_21_it_1 != __snk_v_i_458_21_seq_1.end()) {
-            __snk_v_i_458_21 = *__snk_v_i_458_21_it_1;
-            ++__snk_v_i_458_21_it_1;
-            __snk_comp_458_21.append(pool[__snk_v_i_458_21]);
+        indices = __snk_comp_463_14;
+        // L464: yield _as_tuple(*[pool[i] for i in indices])
+        __snk_comp_464_21 = snakehead::list<T>();
+        __snk_v_i_464_21_seq_1 = indices;
+        __snk_v_i_464_21_it_1 = __snk_v_i_464_21_seq_1.begin();
+        while (__snk_v_i_464_21_it_1 != __snk_v_i_464_21_seq_1.end()) {
+            __snk_v_i_464_21 = *__snk_v_i_464_21_it_1;
+            ++__snk_v_i_464_21_it_1;
+            __snk_comp_464_21.append(pool[__snk_v_i_464_21]);
         }
-        out = ::itertools::_as_tuple<T>(snakehead::tuple_of<T>::of(snakehead::spread(__snk_comp_458_21)));
+        out = ::itertools::_as_tuple<T>(snakehead::tuple_of<T>::of(snakehead::spread(__snk_comp_464_21)));
         state = 1;
         return true;
     case 1:;
@@ -2798,7 +2796,7 @@ template <class T> bool _combinations_with_replacement<T>::__snk_step(snakehead:
         }
         while (true) {
             found = -1;
-            // L461: for i in reversed(range(r)):
+            // L467: for i in reversed(range(r)):
             //           if indices[i] != n - 1:
             //               found = i
             //               break
@@ -2821,16 +2819,16 @@ template <class T> bool _combinations_with_replacement<T>::__snk_step(snakehead:
             for (j = found.value(); j < r; j++) {
                 indices.store(j) = v;
             }
-            // L470: yield _as_tuple(*[pool[i] for i in indices])
-            __snk_comp_470_25 = snakehead::list<T>();
-            __snk_v_i_470_25_seq_1 = indices;
-            __snk_v_i_470_25_it_1 = __snk_v_i_470_25_seq_1.begin();
-            while (__snk_v_i_470_25_it_1 != __snk_v_i_470_25_seq_1.end()) {
-                __snk_v_i_470_25 = *__snk_v_i_470_25_it_1;
-                ++__snk_v_i_470_25_it_1;
-                __snk_comp_470_25.append(pool[__snk_v_i_470_25]);
+            // L476: yield _as_tuple(*[pool[i] for i in indices])
+            __snk_comp_476_25 = snakehead::list<T>();
+            __snk_v_i_476_25_seq_1 = indices;
+            __snk_v_i_476_25_it_1 = __snk_v_i_476_25_seq_1.begin();
+            while (__snk_v_i_476_25_it_1 != __snk_v_i_476_25_seq_1.end()) {
+                __snk_v_i_476_25 = *__snk_v_i_476_25_it_1;
+                ++__snk_v_i_476_25_it_1;
+                __snk_comp_476_25.append(pool[__snk_v_i_476_25]);
             }
-            out = ::itertools::_as_tuple<T>(snakehead::tuple_of<T>::of(snakehead::spread(__snk_comp_470_25)));
+            out = ::itertools::_as_tuple<T>(snakehead::tuple_of<T>::of(snakehead::spread(__snk_comp_476_25)));
             state = 2;
             return true;
         case 2:;
@@ -2867,25 +2865,25 @@ template <class T> void _combinations_with_replacement<T>::trace_fields(snakehea
     snakehead::trace(t, this->pool);
     snakehead::trace(t, this->r);
     snakehead::trace(t, this->n);
-    snakehead::trace(t, this->__snk_v___457_14);
-    snakehead::trace(t, this->__snk_comp_457_14);
+    snakehead::trace(t, this->__snk_v___463_14);
+    snakehead::trace(t, this->__snk_comp_463_14);
     snakehead::trace(t, this->indices);
-    snakehead::trace(t, this->__snk_v_i_458_21);
-    snakehead::trace(t, this->__snk_comp_458_21);
+    snakehead::trace(t, this->__snk_v_i_464_21);
+    snakehead::trace(t, this->__snk_comp_464_21);
     snakehead::trace(t, this->found);
     snakehead::trace(t, this->i);
     snakehead::trace(t, this->v);
     snakehead::trace(t, this->j);
-    snakehead::trace(t, this->__snk_v_i_470_25);
-    snakehead::trace(t, this->__snk_comp_470_25);
-    snakehead::trace(t, this->__snk_v_i_458_21_seq_1);
-    snakehead::trace(t, this->__snk_v_i_458_21_it_1);
+    snakehead::trace(t, this->__snk_v_i_476_25);
+    snakehead::trace(t, this->__snk_comp_476_25);
+    snakehead::trace(t, this->__snk_v_i_464_21_seq_1);
+    snakehead::trace(t, this->__snk_v_i_464_21_it_1);
     snakehead::trace(t, this->i_from_1);
     snakehead::trace(t, this->i_to_1);
     snakehead::trace(t, this->i_by_1);
     snakehead::trace(t, this->i_left_1);
-    snakehead::trace(t, this->__snk_v_i_470_25_seq_1);
-    snakehead::trace(t, this->__snk_v_i_470_25_it_1);
+    snakehead::trace(t, this->__snk_v_i_476_25_seq_1);
+    snakehead::trace(t, this->__snk_v_i_476_25_it_1);
 }
 
 template <class T> const snakehead::GcType _combinations_with_replacement<T>::gc_type{sizeof(_combinations_with_replacement<T>),
@@ -2906,7 +2904,7 @@ template <class T> const snakehead::Descriptor _combinations_with_replacement<T>
 
 export namespace itertools {
 
-// L192: def groups(self) -> Iterator[tuple[T, Iterator[T]]]:
+// L188: def groups(self) -> Iterator[tuple[T, Iterator[T]]]:
 // A generator: a state machine on the heap; `state` says where next() resumes.
 template <class T>
 struct GroupBy__groups final : snakehead::Generator<std::pair<T, snakehead::Iterator<T>*>, snakehead::NoneType, snakehead::NoneType> {
@@ -2952,7 +2950,7 @@ template <class T> bool GroupBy__groups<T>::__snk_step(std::pair<T, snakehead::I
     case 0:
         while (true) {
             self->id += 1;
-            // L196: while len(self.currkey) == 0 or (len(self.tgtkey) == 1 and self.same_key()):
+            // L192: while len(self.currkey) == 0 or (len(self.tgtkey) == 1 and self.same_key()):
             //           if not self.advance():
             //               return
             while (true) {
@@ -2971,7 +2969,7 @@ template <class T> bool GroupBy__groups<T>::__snk_step(std::pair<T, snakehead::I
                 }
                 if (!or_1)
                     break;
-                // L197: if not self.advance():
+                // L193: if not self.advance():
                 //           return
                 advance_1 = self->advance();
                 if (snakehead::raised()) {
@@ -2985,7 +2983,7 @@ template <class T> bool GroupBy__groups<T>::__snk_step(std::pair<T, snakehead::I
             }
             self->tgtkey = snakehead::shaded(snakehead::list<T>{self->currkey[0]});
             self->same = true;
-            // L201: yield (self.currkey[0], self.grouper(self.id))
+            // L197: yield (self.currkey[0], self.grouper(self.id))
             tmp_1 = self->currkey[0];
             grouper_1 = self->grouper(self->id);
             out = std::pair<T, snakehead::Iterator<T>*>{tmp_1, grouper_1};
@@ -3044,7 +3042,7 @@ template <class T> const snakehead::Descriptor GroupBy__groups<T>::descriptor{"_
                                                                               0,
                                                                               snakehead::object_offset_of<GroupBy__groups<T>>};
 
-// L203: def grouper(self, id: int) -> Iterator[T]:
+// L199: def grouper(self, id: int) -> Iterator[T]:
 // CPython's _grouper_next: an old group stops before it reads an element.
 // A generator: a state machine on the heap; `state` says where next() resumes.
 template <class T>
@@ -3093,7 +3091,7 @@ template <class T> bool GroupBy__grouper<T>::__snk_step(T& out)
         return snakehead::detail::already_running();
     case 0:
         while (self->id == id) {
-            // L206: if len(self.value) == 0 and not self.advance():
+            // L202: if len(self.value) == 0 and not self.advance():
             //           return
             and_1 = snakehead::len(self->value) == 0;
             if (and_1) {
@@ -3108,7 +3106,7 @@ template <class T> bool GroupBy__grouper<T>::__snk_step(T& out)
                 state = -1;
                 return false;
             }
-            // L208: if not self.same_key():
+            // L204: if not self.same_key():
             //           return
             same_key_1 = self->same_key();
             if (snakehead::raised()) {
@@ -3121,7 +3119,7 @@ template <class T> bool GroupBy__grouper<T>::__snk_step(T& out)
             }
             v = self->value[0];
             self->value = snakehead::shaded(snakehead::list<T>());
-            // L212: yield v
+            // L208: yield v
             out = v;
             state = 1;
             return true;
@@ -3176,7 +3174,7 @@ template <class T> const snakehead::Descriptor GroupBy__grouper<T>::descriptor{"
                                                                                0,
                                                                                snakehead::object_offset_of<GroupBy__grouper<T>>};
 
-// L343: def reader(self) -> Iterator[T]:
+// L349: def reader(self) -> Iterator[T]:
 // A generator: a state machine on the heap; `state` says where next() resumes.
 template <class T>
 struct TeeData__reader final : snakehead::Generator<T, snakehead::NoneType, snakehead::NoneType> {
@@ -3217,7 +3215,7 @@ template <class T> bool TeeData__reader<T>::__snk_step(T& out)
         return snakehead::detail::already_running();
     case 0:
         i = 0;
-        // L345: while self.fill(i):
+        // L351: while self.fill(i):
         //           yield self.values[i]
         //           i += 1
         while (true) {
@@ -3228,7 +3226,7 @@ template <class T> bool TeeData__reader<T>::__snk_step(T& out)
             }
             if (!fill_1)
                 break;
-            // L346: yield self.values[i]
+            // L352: yield self.values[i]
             out = self->values[i];
             state = 1;
             return true;
@@ -3285,7 +3283,7 @@ template <class T> const snakehead::Descriptor TeeData__reader<T>::descriptor{"_
 
 namespace itertools {
 
-// L167: def __init__(self, it: Iterator[T], key: Callable[[T], T] | None) -> None:
+// L163: def __init__(self, it: Iterator[T], key: Callable[[T], T] | None) -> None:
 template <class T> void GroupBy_<T>::init_(snakehead::Iterator<T>* it, snakehead::fn<T(T)> key)
 {
     this->it = snakehead::shaded(it);
@@ -3297,24 +3295,24 @@ template <class T> void GroupBy_<T>::init_(snakehead::Iterator<T>* it, snakehead
     id = 0;
 }
 
-// L178: def advance(self) -> bool:
+// L174: def advance(self) -> bool:
 template <class T> bool GroupBy_<T>::advance()
 {
     SNK_LIB_FRAME(bool);
     snakehead::list<T> got = ::itertools::_take<T>(it);
-    SNK_CHECK(179);
+    SNK_CHECK(175);
     if (snakehead::len(got) == 0) {
         return false;
     }
     value = snakehead::shaded(got);
     snakehead::fn<T(T)> k = key;
-    // L184: self.currkey = [got[0] if k is None else k(got[0])]
+    // L180: self.currkey = [got[0] if k is None else k(got[0])]
     T value_1;
     if (k == nullptr) {
         value_1 = got[0];
     } else {
         T result_1 = k(got[0]);
-        SNK_CHECK(184);
+        SNK_CHECK(180);
         value_1 = result_1;
     }
     currkey = snakehead::shaded(snakehead::list<T>{value_1});
@@ -3322,27 +3320,27 @@ template <class T> bool GroupBy_<T>::advance()
     return true;
 }
 
-// L188: def same_key(self) -> bool:
+// L184: def same_key(self) -> bool:
 // CPython's PyObject_RichCompareBool(tgtkey, currkey, Py_EQ): identity, then ==.
 template <class T> bool GroupBy_<T>::same_key()
 {
     return same || tgtkey[0] == currkey[0];
 }
 
-// L192: def groups(self) -> Iterator[tuple[T, Iterator[T]]]:
+// L188: def groups(self) -> Iterator[tuple[T, Iterator[T]]]:
 template <class T> snakehead::Iterator<std::pair<T, snakehead::Iterator<T>*>>* GroupBy_<T>::groups()
 {
     return snakehead::make<::itertools::GroupBy__groups<T>>(this);
 }
 
-// L203: def grouper(self, id: int) -> Iterator[T]:
+// L199: def grouper(self, id: int) -> Iterator[T]:
 // CPython's _grouper_next: an old group stops before it reads an element.
 template <class T> snakehead::Iterator<T>* GroupBy_<T>::grouper(snakehead::Int id)
 {
     return snakehead::make<::itertools::GroupBy__grouper<T>>(this, id);
 }
 
-// L329: def __init__(self, it: Iterator[T]) -> None:
+// L335: def __init__(self, it: Iterator[T]) -> None:
 template <class T> void TeeData_<T>::init_(snakehead::Iterator<T>* it)
 {
     this->it = snakehead::shaded(it);
@@ -3350,13 +3348,13 @@ template <class T> void TeeData_<T>::init_(snakehead::Iterator<T>* it)
     done = false;
 }
 
-// L334: def fill(self, i: int) -> bool:
+// L340: def fill(self, i: int) -> bool:
 template <class T> bool TeeData_<T>::fill(snakehead::Int i)
 {
     SNK_LIB_FRAME(bool);
     while (snakehead::len(values) <= i && !done) {
         snakehead::list<T> got = ::itertools::_take<T>(it);
-        SNK_CHECK(336);
+        SNK_CHECK(342);
         if (snakehead::len(got) == 0) {
             done = true;
         } else {
@@ -3366,13 +3364,13 @@ template <class T> bool TeeData_<T>::fill(snakehead::Int i)
     return i < snakehead::len(values);
 }
 
-// L343: def reader(self) -> Iterator[T]:
+// L349: def reader(self) -> Iterator[T]:
 template <class T> snakehead::Iterator<T>* TeeData_<T>::reader()
 {
     return snakehead::make<::itertools::TeeData__reader<T>>(this);
 }
 
-// L43: def _as_tuple[T](*items: T) -> tuple[T, ...]:
+// L39: def _as_tuple[T](*items: T) -> tuple[T, ...]:
 template <class T> snakehead::tuple_of<T> _as_tuple(snakehead::tuple_of<T> items)
 {
     return items;
@@ -3382,7 +3380,7 @@ template <class T> snakehead::tuple_of<T> _as_tuple(snakehead::tuple_of<T> items
 
 export namespace itertools {
 
-// L99: def batched[T](iterable: Iterable[T], n: int, *, strict: bool = False) -> Iterator[tuple[T, ...]]:
+// L95: def batched[T](iterable: Iterable[T], n: int, *, strict: bool = False) -> Iterator[tuple[T, ...]]:
 // The elements in tuples of n, the last one shorter (with strict, an error).
 template <class T> snakehead::Iterator<snakehead::tuple_of<T>>* batched(snakehead::Iterator<T>* iterable,
                                                                         snakehead::Int n,
@@ -3390,14 +3388,14 @@ template <class T> snakehead::Iterator<snakehead::tuple_of<T>>* batched(snakehea
 {
     SNK_LIB_FRAME(snakehead::Iterator<snakehead::tuple_of<T>>*);
     if (n < 1) {
-        // L102: raise ValueError("n must be at least one")
+        // L98: raise ValueError("n must be at least one")
         SNK_RAISE(snakehead::exception_with<snakehead::ValueError>(snakehead::box(snakehead::str("n must be at least one"))),
-                  102);
+                  98);
     }
     return snakehead::make<::itertools::_batched<T>>(iterable, n, strict);
 }
 
-// L155: def groupby[T: Ordered](iterable: Iterable[T], key: Callable[[T], T] | None = None) -> Iterator[tuple[T, Iterator[T]]]:
+// L151: def groupby[T: Ordered](iterable: Iterable[T], key: Callable[[T], T] | None = None) -> Iterator[tuple[T, Iterator[T]]]:
 // (key, group) for each run of consecutive elements with equal keys (the elements
 // themselves without key). A group is read from the shared iterator: advancing groupby()
 // ends the group before it, as CPython's does.
@@ -3407,40 +3405,49 @@ template <class T> snakehead::Iterator<std::pair<T, snakehead::Iterator<T>*>>* g
     return snakehead::init(snakehead::make<GroupBy_<T>>(), iterable, key)->groups();
 }
 
-// L241: def islice[T](iterable: Iterable[T], start: int | None, stop: int | None = -9223372036854775807 - 1, step: int | None = None, /) -> Iterator[T]:
+// L237: def islice[T](iterable: Iterable[T], /, *args: int | None) -> Iterator[T]:
 // islice(iterable, stop) or islice(iterable, start, stop[, step]): the elements at those
 // positions, as a slice takes them (none of them negative).
 template <class T> snakehead::Iterator<T>* islice(snakehead::Iterator<T>* iterable,
-                                                  std::variant<snakehead::Int,
-                                                  std::monostate> start,
-                                                  std::variant<snakehead::Int,
-                                                  std::monostate> stop = std::variant<snakehead::Int,
-                                                  std::monostate>{std::in_place_index<0>, (-std::int64_t{9223372036854775807} - 1)},
-                                                  std::variant<snakehead::Int,
-                                                  std::monostate> step = std::variant<snakehead::Int,
-                                                  std::monostate>{std::in_place_index<1>})
+                                                  snakehead::tuple_of<std::variant<snakehead::Int,
+                                                  std::monostate>> args)
 {
     SNK_LIB_FRAME(snakehead::Iterator<T>*);
-    if (stop == std::variant<snakehead::Int, std::monostate>{std::in_place_index<0>, MISSING_}) {
-        stop = start;
-        start = std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>};
+    snakehead::Int count = snakehead::len(args);
+    if (count < 1) {
+        // L244: raise TypeError(f"islice expected at least 2 arguments, got {count + 1}")
+        SNK_RAISE(snakehead::exception_with<snakehead::TypeError>(snakehead::box(snakehead::format("islice expected at least 2 arguments, got ", count + 1))),
+                  244);
     }
+    if (count > 3) {
+        // L246: raise TypeError(f"islice expected at most 4 arguments, got {count + 1}")
+        SNK_RAISE(snakehead::exception_with<snakehead::TypeError>(snakehead::box(snakehead::format("islice expected at most 4 arguments, got ", count + 1))),
+                  246);
+    }
+    std::variant<snakehead::Int, std::monostate> start = count == 1 ? std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>} : args[0];
+    std::variant<snakehead::Int, std::monostate> stop = count == 1 ? args[0] : args[1];
+    std::variant<snakehead::Int, std::monostate> step = count < 3 ? std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>} : args[2];
     if (stop.index() != 1 && *std::get_if<0>(&stop) < 0) {
-        // L248: raise ValueError("Stop argument for islice() must be None or an integer: 0 <= x <= sys.maxsize.")
-        SNK_RAISE(snakehead::exception_with<snakehead::ValueError>(snakehead::box(snakehead::str("Stop argument for islice() must be None or an integer: 0 <= x <= sys.maxsize."))),
-                  248);
+        if (*std::get_if<0>(&stop) == -1) {
+            // L253: raise ValueError("Stop argument for islice() must be None or an integer: 0 <= x <= sys.maxsize.")
+            SNK_RAISE(snakehead::exception_with<snakehead::ValueError>(snakehead::box(snakehead::str("Stop argument for islice() must be None or an integer: 0 <= x <= sys.maxsize."))),
+                      253);
+        }
+        // L254: raise ValueError("Indices for islice() must be None or an integer: 0 <= x <= sys.maxsize.")
+        SNK_RAISE(snakehead::exception_with<snakehead::ValueError>(snakehead::box(snakehead::str("Indices for islice() must be None or an integer: 0 <= x <= sys.maxsize."))),
+                  254);
     }
     snakehead::Int first = start.index() == 1 ? snakehead::Int(0) : *std::get_if<0>(&start);
     snakehead::Int by = step.index() == 1 ? snakehead::Int(1) : *std::get_if<0>(&step);
     if (first < 0) {
-        // L252: raise ValueError("Indices for islice() must be None or an integer: 0 <= x <= sys.maxsize.")
+        // L258: raise ValueError("Indices for islice() must be None or an integer: 0 <= x <= sys.maxsize.")
         SNK_RAISE(snakehead::exception_with<snakehead::ValueError>(snakehead::box(snakehead::str("Indices for islice() must be None or an integer: 0 <= x <= sys.maxsize."))),
-                  252);
+                  258);
     }
     if (by < 1) {
-        // L254: raise ValueError("Step for islice() must be a positive integer or None.")
+        // L260: raise ValueError("Step for islice() must be a positive integer or None.")
         SNK_RAISE(snakehead::exception_with<snakehead::ValueError>(snakehead::box(snakehead::str("Step for islice() must be a positive integer or None."))),
-                  254);
+                  260);
     }
     return snakehead::make<::itertools::_islice<T>>(iterable, first,
                                                     stop.index() == 1 ? snakehead::Int(-1) : *std::get_if<0>(&stop),
@@ -3451,33 +3458,33 @@ template <class T> snakehead::Iterator<T>* islice(snakehead::Iterator<T>* iterab
 
 namespace itertools {
 
-// L281: def _advance[T](it: Iterator[T]) -> bool:
+// L287: def _advance[T](it: Iterator[T]) -> bool:
 template <class T> bool _advance(snakehead::Iterator<T>* it)
 {
     SNK_LIB_FRAME(bool);
     T _;
-    // L282: for _ in it:
+    // L288: for _ in it:
     //           return True
     snakehead::Iterator<T>* generator_1 = it;
     while (generator_1->next(_)) {
         return true;
     }
-    SNK_CHECK(282);
+    SNK_CHECK(288);
     return false;
 }
 
-// L287: def _take[T](it: Iterator[T]) -> list[T]:
+// L293: def _take[T](it: Iterator[T]) -> list[T]:
 template <class T> snakehead::list<T> _take(snakehead::Iterator<T>* it)
 {
     SNK_LIB_FRAME(snakehead::list<T>);
     T x;
-    // L288: for x in it:
+    // L294: for x in it:
     //           return [x]
     snakehead::Iterator<T>* generator_1 = it;
     while (generator_1->next(x)) {
         return snakehead::list<T>{x};
     }
-    SNK_CHECK(288);
+    SNK_CHECK(294);
     return snakehead::list<T>();
 }
 
@@ -3485,16 +3492,16 @@ template <class T> snakehead::list<T> _take(snakehead::Iterator<T>* it)
 
 export namespace itertools {
 
-// L314: def tee[T](iterable: Iterable[T], n: int = 2, /) -> tuple[Iterator[T], ...]:
+// L320: def tee[T](iterable: Iterable[T], n: int = 2, /) -> tuple[Iterator[T], ...]:
 // n independent iterators over the elements of iterable.
 template <class T> snakehead::tuple_of<snakehead::Iterator<T>*> tee(snakehead::Iterator<T>* iterable,
                                                                     snakehead::Int n = 2)
 {
     SNK_LIB_FRAME(snakehead::tuple_of<snakehead::Iterator<T>*>);
     if (n < 0) {
-        // L317: raise ValueError("n must be >= 0")
+        // L323: raise ValueError("n must be >= 0")
         SNK_RAISE(snakehead::exception_with<snakehead::ValueError>(snakehead::box(snakehead::str("n must be >= 0"))),
-                  317);
+                  323);
     }
     TeeData_<T>* shared = snakehead::init(snakehead::make<TeeData_<T>>(), iterable);
     snakehead::list<snakehead::Iterator<T>*> its;
@@ -3504,34 +3511,34 @@ template <class T> snakehead::tuple_of<snakehead::Iterator<T>*> tee(snakehead::I
     return ::itertools::_as_tuple<snakehead::Iterator<T>*>(snakehead::tuple_of<snakehead::Iterator<T>*>::of(snakehead::spread(its)));
 }
 
-// L353: def product[T](*iterables: Iterable[T], repeat: int = 1) -> Iterator[tuple[T, ...]]:
+// L359: def product[T](*iterables: Iterable[T], repeat: int = 1) -> Iterator[tuple[T, ...]]:
 // The cartesian product of the iterables (each repeated repeat times), as tuples.
 template <class T> snakehead::Iterator<snakehead::tuple_of<T>>* product(snakehead::tuple_of<snakehead::Iterator<T>*> iterables,
                                                                         snakehead::Int repeat = 1)
 {
     SNK_LIB_FRAME(snakehead::Iterator<snakehead::tuple_of<T>>*);
     if (repeat < 0) {
-        // L356: raise ValueError("repeat argument cannot be negative")
+        // L362: raise ValueError("repeat argument cannot be negative")
         SNK_RAISE(snakehead::exception_with<snakehead::ValueError>(snakehead::box(snakehead::str("repeat argument cannot be negative"))),
-                  356);
+                  362);
     }
     snakehead::list<snakehead::list<T>> pools;
     for (snakehead::Iterator<T>* it : iterables) {
-        // L359: pools.append([x for x in it])
-        snakehead::list<T> __snk_comp_359_21;
-        T __snk_v_x_359_21;
-        // L359: [x for x in it])
+        // L365: pools.append([x for x in it])
+        snakehead::list<T> __snk_comp_365_21;
+        T __snk_v_x_365_21;
+        // L365: [x for x in it])
         snakehead::Iterator<T>* generator_1 = it;
-        while (generator_1->next(__snk_v_x_359_21)) {
-            __snk_comp_359_21.append(__snk_v_x_359_21);
+        while (generator_1->next(__snk_v_x_365_21)) {
+            __snk_comp_365_21.append(__snk_v_x_365_21);
         }
-        SNK_CHECK(359);
-        pools.append(__snk_comp_359_21);
+        SNK_CHECK(365);
+        pools.append(__snk_comp_365_21);
     }
     return snakehead::make<::itertools::_product<T>>(pools, repeat);
 }
 
-// L379: def permutations[T](iterable: Iterable[T], r: int | None = None) -> Iterator[tuple[T, ...]]:
+// L385: def permutations[T](iterable: Iterable[T], r: int | None = None) -> Iterator[tuple[T, ...]]:
 // The r-length orderings of the elements (all of them when r is None), as tuples.
 template <class T> snakehead::Iterator<snakehead::tuple_of<T>>* permutations(snakehead::Iterator<T>* iterable,
                                                                              std::variant<snakehead::Int,
@@ -3539,69 +3546,69 @@ template <class T> snakehead::Iterator<snakehead::tuple_of<T>>* permutations(sna
                                                                              std::monostate>{std::in_place_index<1>})
 {
     SNK_LIB_FRAME(snakehead::Iterator<snakehead::tuple_of<T>>*);
-    snakehead::list<T> __snk_comp_381_11;
-    T __snk_v_x_381_11;
-    // L381: [x for x in iterable]
+    snakehead::list<T> __snk_comp_387_11;
+    T __snk_v_x_387_11;
+    // L387: [x for x in iterable]
     snakehead::Iterator<T>* generator_1 = iterable;
-    while (generator_1->next(__snk_v_x_381_11)) {
-        __snk_comp_381_11.append(__snk_v_x_381_11);
+    while (generator_1->next(__snk_v_x_387_11)) {
+        __snk_comp_387_11.append(__snk_v_x_387_11);
     }
-    SNK_CHECK(381);
-    snakehead::list<T> pool = __snk_comp_381_11;
+    SNK_CHECK(387);
+    snakehead::list<T> pool = __snk_comp_387_11;
     snakehead::Int n = snakehead::len(pool);
     snakehead::Int k = r.index() == 1 ? n : *std::get_if<0>(&r);
     if (k < 0) {
-        // L385: raise ValueError("r must be non-negative")
+        // L391: raise ValueError("r must be non-negative")
         SNK_RAISE(snakehead::exception_with<snakehead::ValueError>(snakehead::box(snakehead::str("r must be non-negative"))),
-                  385);
+                  391);
     }
     return snakehead::make<::itertools::_permutations<T>>(pool, k);
 }
 
-// L419: def combinations[T](iterable: Iterable[T], r: int) -> Iterator[tuple[T, ...]]:
+// L425: def combinations[T](iterable: Iterable[T], r: int) -> Iterator[tuple[T, ...]]:
 // The r-length subsequences of the elements, in their order, as tuples.
 template <class T> snakehead::Iterator<snakehead::tuple_of<T>>* combinations(snakehead::Iterator<T>* iterable,
                                                                              snakehead::Int r)
 {
     SNK_LIB_FRAME(snakehead::Iterator<snakehead::tuple_of<T>>*);
     if (r < 0) {
-        // L422: raise ValueError("r must be non-negative")
+        // L428: raise ValueError("r must be non-negative")
         SNK_RAISE(snakehead::exception_with<snakehead::ValueError>(snakehead::box(snakehead::str("r must be non-negative"))),
-                  422);
+                  428);
     }
-    // L423: return _combinations([x for x in iterable], r)
-    snakehead::list<T> __snk_comp_423_25;
-    T __snk_v_x_423_25;
-    // L423: [x for x in iterable], r)
+    // L429: return _combinations([x for x in iterable], r)
+    snakehead::list<T> __snk_comp_429_25;
+    T __snk_v_x_429_25;
+    // L429: [x for x in iterable], r)
     snakehead::Iterator<T>* generator_1 = iterable;
-    while (generator_1->next(__snk_v_x_423_25)) {
-        __snk_comp_423_25.append(__snk_v_x_423_25);
+    while (generator_1->next(__snk_v_x_429_25)) {
+        __snk_comp_429_25.append(__snk_v_x_429_25);
     }
-    SNK_CHECK(423);
-    return snakehead::make<::itertools::_combinations<T>>(__snk_comp_423_25, r);
+    SNK_CHECK(429);
+    return snakehead::make<::itertools::_combinations<T>>(__snk_comp_429_25, r);
 }
 
-// L446: def combinations_with_replacement[T](iterable: Iterable[T], r: int) -> Iterator[tuple[T, ...]]:
+// L452: def combinations_with_replacement[T](iterable: Iterable[T], r: int) -> Iterator[tuple[T, ...]]:
 // The r-length subsequences of the elements, each element repeatable, as tuples.
 template <class T> snakehead::Iterator<snakehead::tuple_of<T>>* combinations_with_replacement(snakehead::Iterator<T>* iterable,
                                                                                               snakehead::Int r)
 {
     SNK_LIB_FRAME(snakehead::Iterator<snakehead::tuple_of<T>>*);
     if (r < 0) {
-        // L449: raise ValueError("r must be non-negative")
+        // L455: raise ValueError("r must be non-negative")
         SNK_RAISE(snakehead::exception_with<snakehead::ValueError>(snakehead::box(snakehead::str("r must be non-negative"))),
-                  449);
+                  455);
     }
-    // L450: return _combinations_with_replacement([x for x in iterable], r)
-    snakehead::list<T> __snk_comp_450_42;
-    T __snk_v_x_450_42;
-    // L450: [x for x in iterable], r)
+    // L456: return _combinations_with_replacement([x for x in iterable], r)
+    snakehead::list<T> __snk_comp_456_42;
+    T __snk_v_x_456_42;
+    // L456: [x for x in iterable], r)
     snakehead::Iterator<T>* generator_1 = iterable;
-    while (generator_1->next(__snk_v_x_450_42)) {
-        __snk_comp_450_42.append(__snk_v_x_450_42);
+    while (generator_1->next(__snk_v_x_456_42)) {
+        __snk_comp_456_42.append(__snk_v_x_456_42);
     }
-    SNK_CHECK(450);
-    return snakehead::make<::itertools::_combinations_with_replacement<T>>(__snk_comp_450_42, r);
+    SNK_CHECK(456);
+    return snakehead::make<::itertools::_combinations_with_replacement<T>>(__snk_comp_456_42, r);
 }
 
 }  // namespace itertools

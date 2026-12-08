@@ -1,7 +1,6 @@
 snakehead-interface 1
 module itertools (../../stdlib/itertools.py)
 imports 
-const _MISSING: int = -9223372036854775808
 def _as_tuple[T](items: tuple[T, ...]) -> tuple[T, ...]: noalloc; escapes items
 def count(start: int, step: int) -> Iterator[int]: generator; noalloc; escapes start, step
 def cycle[T](iterable: Iterator[T]) -> Iterator[T]: generator; may raise ValueError, IndexError, KeyboardInterrupt, RecursionError; may allocate; escapes iterable
@@ -28,7 +27,7 @@ class _GroupBy: heap
   def groups() -> Iterator[tuple[T, Iterator[T]]]: may allocate; escapes self
   def grouper(id: int) -> Iterator[T]: may allocate; escapes self, id
 def zip_longest[T](a: Iterator[T], b: Iterator[T], fillvalue: T | None) -> Iterator[tuple[T | None, T | None]]: generator; may raise ValueError, IndexError, KeyboardInterrupt, RecursionError; may allocate; escapes a, b, fillvalue
-def islice[T](iterable: Iterator[T], start: int | None, stop: int | None, step: int | None) -> Iterator[T]: may raise ValueError; may allocate; escapes iterable, start, stop, step
+def islice[T](iterable: Iterator[T], args: tuple[int | None, ...]) -> Iterator[T]: may raise TypeError, IndexError, ValueError; may allocate; escapes iterable
 def _islice[T](it: Iterator[T], start: int, stop: int, step: int) -> Iterator[T]: generator; may raise ValueError, IndexError, KeyboardInterrupt, RecursionError; may allocate; escapes it, start, stop, step
 def _advance[T](it: Iterator[T]) -> bool: may raise ValueError, IndexError, KeyboardInterrupt, RecursionError; noalloc
 def _take[T](it: Iterator[T]) -> list[T]: may raise ValueError, IndexError, KeyboardInterrupt, RecursionError; may allocate
@@ -53,4 +52,4 @@ def _combinations_with_replacement[T](pool: list[T], r: int) -> Iterator[tuple[T
 def _GroupBy_groups[T](self: _GroupBy[T]) -> Iterator[tuple[T, Iterator[T]]]: generator; may raise IndexError, ValueError, KeyboardInterrupt, RecursionError; may allocate; escapes self
 def _GroupBy_grouper[T](self: _GroupBy[T], id: int) -> Iterator[T]: generator; may raise ValueError, IndexError, KeyboardInterrupt, RecursionError; may allocate; escapes self, id
 def _TeeData_reader[T](self: _TeeData[T]) -> Iterator[T]: generator; may raise ValueError, IndexError, KeyboardInterrupt, RecursionError; may allocate; escapes self
-cpp-interface 658432ab34fccaef75e5b4a08702c350
+cpp-interface c5f94f72a080dc0920a5231a058f8976

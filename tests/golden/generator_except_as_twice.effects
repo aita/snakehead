@@ -1,0 +1,2 @@
+g: noraise; may allocate: line 7 is a generator, whose call allocates its frame
+main: noraise; may allocate: line 20 creates a generator, which allocates its frame

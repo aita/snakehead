@@ -55,6 +55,11 @@ and stmt_level ~init (s : stmt) =
   match s.s with
   (* xs += ys, xs *= n, d |= e change the container itself, which other names may hold *)
   | AugLocal (v, _, x) when (match v.vty with TList _ | TDict _ | TSet _ | TByteArray -> true | _ -> false) -> max_level Heap (e x)
+  (* A write to a module variable some function rebinds changes what a read of it sees, so the
+     body is not pure: a call of it can change such a read, which Python's order reads first.
+     Only a rebound variable: one assigned at the top alone cannot change after it. *)
+  | Assign (v, x) | AugLocal (v, _, x) when v.vglobal <> None && is_rebound v -> max_level Heap (e x)
+  | Unpack (vs, x) when List.exists (fun (v : var) -> v.vglobal <> None && is_rebound v) vs -> max_level Heap (e x)
   | Assign (_, x) | AugLocal (_, _, x) | Unpack (_, x) | ExprStmt x | Yield (x, _) -> e x
   | YieldFrom _ | Await _ -> Heap   (* the generator delegated to runs *)
   | SetField ({ e = Self; _ }, _, _, x) when init -> e x
@@ -62,6 +67,8 @@ and stmt_level ~init (s : stmt) =
   | SetIndex (l, i, x) | AugIndex (l, i, _, x) -> max_level Heap (max_level (e l) (max_level (e i) (e x)))
   | If (c, x, y) -> max_level (e c) (max_level (b x) (b y))
   | While (c, x) -> max_level (e c) (b x)
+  | ForRange (v, x, y, _, body) when v.vglobal <> None && is_rebound v -> max_level Heap (max_level (e x) (max_level (e y) (b body)))
+  | ForList (v, x, body) | ForIter (v, x, body) when v.vglobal <> None && is_rebound v -> max_level Heap (max_level (e x) (b body))
   | ForRange (_, x, y, _, body) -> max_level (e x) (max_level (e y) (b body))
   | ForList (_, x, body) | ForIter (_, x, body) -> max_level (e x) (b body)
   | Return x -> Option.fold ~none:Pure ~some:e x

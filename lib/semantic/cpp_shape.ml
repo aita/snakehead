@@ -337,6 +337,55 @@ let generator_member_clash (f : func) =
   let gname = Context.func_cname f in
   List.find_opt (fun (v : var) -> v.cname_ = gname || List.mem v.cname_ [ "next"; "state"; "sent"; "returned"; "type" ]) (locals @ pvars)
 
+(* A generator's locals become its struct's fields, where two variables of one C++ name and
+   different types (two `except E as e` of different exception classes) would be two
+   fields named alike. Give the later one a distinct C++ name; its Python name stays the same,
+   so reports and the source map do not change. Locals of one name and type stay one field, as
+   no two of them are bound at once. *)
+(* A type's key for that comparison, without looking into a class (its fields may hold a cycle):
+   the name with a class's module, and every type argument. *)
+let rec ty_key = function
+  | TClass c ->
+    let args = match c.targs with
+      | [] -> List.map (fun (p : Syntax.Ast.type_param) -> p.tname) c.tparams
+      | ts -> List.map ty_key ts in
+    c.cmod ^ "." ^ c.cname ^ "[" ^ String.concat "," args ^ "]"
+  | TOptional t -> ty_key t ^ "|None"
+  | TList t -> "list[" ^ ty_key t ^ "]"
+  | TDict (k, v) -> "dict[" ^ ty_key k ^ "," ^ ty_key v ^ "]"
+  | TSet t -> "set[" ^ ty_key t ^ "]"
+  | TFrozenSet t -> "frozenset[" ^ ty_key t ^ "]"
+  | TTuple ts -> "tuple[" ^ String.concat "," (List.map ty_key ts) ^ "]"
+  | TTupleOf t -> "tuple[" ^ ty_key t ^ ",...]"
+  | TIter t -> "Iterator[" ^ ty_key t ^ "]"
+  | TGen (a, b, r) -> "Generator[" ^ ty_key a ^ "," ^ ty_key b ^ "," ^ ty_key r ^ "]"
+  | TCoro t -> "Coroutine[" ^ ty_key t ^ "]"
+  | TJob t -> "Job[" ^ ty_key t ^ "]"
+  | TUnion ts -> "Union[" ^ String.concat "," (List.map ty_key ts) ^ "]"
+  | TFunc (a, r) -> "Callable[" ^ String.concat "," (List.map ty_key a) ^ "," ^ ty_key r ^ "]"
+  | TType t -> "type[" ^ ty_key t ^ "]"
+  | t -> ty_name t
+
+let unique_generator_locals (f : func) =
+  if f.generator <> None then begin
+    let seen = Hashtbl.create 8 in
+    let gname = Context.func_cname f in
+    let key (v : var) = ty_key v.vty ^ (if v.raw then "#raw" else "") ^ (if v.boxed then "#boxed" else "") in
+    let add (v : var) =
+      match Hashtbl.find_opt seen v.cname_ with
+      | None -> Hashtbl.replace seen v.cname_ (key v)
+      | Some k when k = key v -> ()
+      | Some _ ->
+        let rec pick i =
+          let n = Printf.sprintf "%s_%d" v.cname_ i in
+          if n = gname || Hashtbl.mem seen n then pick (i + 1) else n in
+        let n = pick 1 in
+        v.cname_ <- n;
+        Hashtbl.replace seen n (key v) in
+    List.iter add (List.map (fun p -> p.pvar) f.fsig.params);
+    List.sort (fun (a : var) b -> compare a.vid b.vid) (collect_vars [] f.body) |> List.iter add
+  end
+
 (* -- the order of a module's definitions ------------------------------------------ *)
 
 (* Generators in an order where one making another comes after it (its struct must be complete

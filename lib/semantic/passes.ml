@@ -198,6 +198,8 @@ let analyse (p : program) =
   Effects.raises_and_fails p;
   Escape.run p ~is_recursive:(function `F f -> Effects.is_recursive_func f | `M m -> Effects.is_recursive_meth m);
   Effects.claims_and_rules p;
+  (* before the lowering reads the C++ names: a generator's fields must differ *)
+  List.iter Cpp_shape.unique_generator_locals (program_funcs p);
   Levels.compute p;
   Restrictions.program p;
   List.iter (fun (m : module_) -> enter_mod m.mod_name; none_values m) p.modules;

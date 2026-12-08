@@ -2,7 +2,7 @@ snakehead-interface 1
 module std_itertools (std_itertools.py)
 imports itertools
 def squares() -> Iterator[int]: generator; may raise KeyboardInterrupt, RecursionError; noalloc
-def main() -> None: may raise StopIteration, ValueError, KeyboardInterrupt, IndexError, RecursionError; may allocate
+def main() -> None: may raise StopIteration, ValueError, TypeError, IndexError, KeyboardInterrupt, RecursionError; may allocate
 def larger(a: int, b: int) -> int: may raise RecursionError; noalloc; escapes a, b
 def range_list(n: int) -> list[int]: may raise KeyboardInterrupt, RecursionError; may allocate
 cpp-interface 5d6571a40b4ea3a0c61d2322a7bb5c27

@@ -3,4 +3,4 @@ module itertools (../../stdlib/itertools.py)
 imports 
 def accumulate[T](iterable: Iterator[T], func: Callable[[T, T], T] | None, initial: T | None) -> Iterator[T]: generator; may raise ValueError, IndexError, RecursionError; may allocate; escapes iterable, func, initial
 def _take[T](it: Iterator[T]) -> list[T]: may raise ValueError, IndexError, RecursionError; may allocate
-cpp-interface 25499adcc6e3134be7c05ce619c95913
+cpp-interface 0616fc35e0532c9ab846269c2726d2b6
