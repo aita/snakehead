@@ -28,8 +28,8 @@ getitem: may raise IndexError; noalloc
 [../../stdlib/string.py]
 capwords: may raise ValueError; may allocate: line 19 allocates a list
 [../../stdlib/functools.py]
-reduce: may raise ValueError, TypeError, IndexError; may allocate: line 26 calls _take, which allocates a list (line 39)
-_take: may raise ValueError, IndexError; may allocate: line 39 allocates a list
+reduce: may raise TypeError, IndexError, ValueError; may allocate: line 32 calls _take, which allocates a list (line 43)
+_take: may raise ValueError, IndexError; may allocate: line 43 allocates a list
 [../../stdlib/itertools.py]
 accumulate: may raise ValueError, IndexError; may allocate: line 78 is a generator, whose call allocates its frame
 _take: may raise ValueError, IndexError; may allocate: line 295 allocates a list

@@ -1,0 +1,6 @@
+snakehead-interface 1
+module functools_reduce_initial (functools_reduce_initial.py)
+imports functools
+def add(a: int, b: int) -> int: may raise RecursionError; noalloc
+def main() -> None: may raise TypeError, IndexError, ValueError, RecursionError; may allocate
+cpp-interface 2b5bd99df3c9ce41372fabb6ba41ac5b

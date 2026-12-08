@@ -135,8 +135,39 @@ void set_line_sink(LineSink sink, void* data)
     line_sink_data = data;
 }
 
+namespace {
+
+// CPython's stdout errors: a str may keep a lone surrogate (chr(0xD800)), which its utf-8 codec
+// rejects; the position is the code point's.
+void check_printable(const std::string& line)
+{
+    std::size_t at = 0, position = 0;
+    while (at < line.size()) {
+        const auto b = static_cast<unsigned char>(line[at]);
+        const std::size_t len = b < 0x80 ? 1 : b >= 0xF0 ? 4 : b >= 0xE0 ? 3 : 2;
+        char32_t c = b;
+        if (len > 1) {
+            c = b & (0x3F >> (len - 1));
+            for (std::size_t k = 1; k < len && at + k < line.size(); ++k)
+                c = (c << 6) | (static_cast<unsigned char>(line[at + k]) & 0x3F);
+        }
+        if (c >= 0xD800 && c <= 0xDFFF) {
+            char text[160];
+            const int n = std::snprintf(text, sizeof text,
+                "'utf-8' codec can't encode character '\\u%04x' in position %zu: surrogates not allowed",
+                static_cast<unsigned>(c), position);
+            fault_message(FaultKind::UnicodeEncodeError, text, static_cast<std::size_t>(n));
+        }
+        at += len;
+        ++position;
+    }
+}
+
+}  // namespace
+
 void write_line(std::FILE* stream, const std::string& line)
 {
+    check_printable(line);
     LineSink sink = nullptr;
     void* data = nullptr;
     {

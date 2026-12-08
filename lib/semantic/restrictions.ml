@@ -179,6 +179,13 @@ let method_ (me : meth) =
   end
 
 let cls (c : cls) =
+  (* a printed dataclass or NamedTuple with an Any field: the repr_ the compiler generates has
+     no text for an Any (the runtime has no dynamic one), so reject it where it is printed, not
+     let the generated C++ fail *)
+  if c.printed && c.dataclass && c.drepr && find_method c "__repr__" = None && not (is_typeddict c) then
+    List.iter (fun f -> match f.fty with
+        | TAny -> error f.floc "%s, printed, has a field of Any: narrow the field before printing the class (its generated __repr__ has no text for an Any)" c.cname
+        | _ -> ()) c.dfields;
   List.iter (fun f -> match f.fdefault with Some d -> outside ~top:false d | None -> ()) c.fields;
   (* a class made in two phases has its __init__ as the method init_ (every class with one but a
      value struct, which has none of its own) *)

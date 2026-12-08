@@ -1,0 +1,23 @@
+snakehead-sourcemap 1
+file keyerror_tuple_key.cppm keyerror_tuple_key.py
+0 21 main()
+file keyerror_tuple_key.impl.cpp keyerror_tuple_key.py
+0 21 main()
+22 5 def main() -> None:
+27 6 d: dict[tuple[int, int], int] = {(1, 2): 1}
+30 7 try:
+32 8 print(d[(2, 1)])
+l 31 33
+35 10 print(str(e))
+36 11 print(repr(e))
+l 34 37
+38 7 try:
+39 12 d3: dict[tuple[int, str, bool], int] = {(1, "a", True): 1}
+43 13 try:
+45 14 print(d3[(1, "b", False)])
+l 44 46
+48 16 print(str(e))
+49 17 print(repr(e))
+l 47 50
+51 13 try:
+f 23 52 5 main

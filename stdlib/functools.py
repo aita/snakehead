@@ -9,8 +9,8 @@ reduce() is adapted from CPython 3.14's Lib/functools.py (written by Nick Coghla
 Hettinger and Łukasz Langa; Copyright (C) 2006 Python Software Foundation). Copyright (c) 2001
 Python Software Foundation; All Rights Reserved. Used under the PSF License Agreement, with the
 rest of CPython's LICENSE (stdlib/LICENSE-CPYTHON in this repository). Changes: type
-annotations; the first element taken with a helper instead of next() and StopIteration, and None
-standing for "no initial value".
+annotations; the first element taken with a helper instead of next() and StopIteration, and the
+arity counted instead of a `None` sentinel.
 """
 
 from collections.abc import Callable, Iterable
@@ -18,17 +18,21 @@ from collections.abc import Callable, Iterable
 __all__ = ["reduce"]
 
 
-def reduce[T](function: Callable[[T, T], T], iterable: Iterable[T], initial: T | None = None, /) -> T:
+def reduce[T](function: Callable[[T, T], T], iterable: Iterable[T], /, *args: T) -> T:
     """function applied cumulatively from the left: reduce(f, [a, b, c]) is f(f(a, b), c); with
     initial, it starts from it (and gives it for an empty iterable)."""
+    # the initial is counted, not carried by None, which is a real initial in CPython;
+    # an initial of another type than the elements is not supported, and is a compile-time error
+    if len(args) > 1:
+        raise TypeError(f"reduce() takes at most 3 arguments ({len(args) + 2} given)")
     it = iter(iterable)
-    if initial is None:
+    if len(args) == 1:
+        value = args[0]
+    else:
         first = _take(it)
         if len(first) == 0:
             raise TypeError("reduce() of empty iterable with no initial value")
         value = first[0]
-    else:
-        value = initial
     for element in it:
         value = function(value, element)
     return value

@@ -108,6 +108,27 @@ inline Any box(const Object* o)
 {
     return o == nullptr ? Any() : Any::of_object(descriptor_of(o), const_cast<Object*>(o));
 }
+// A tuple key (dict[tuple[...], V] and the like): its elements boxed into a tuple, so that a
+// KeyError keeps the key itself and not its repr text. An element Any cannot box (a
+// frozenset) gives no box, and dict.hpp's key_args falls back to the repr.
+template <class... Ts>
+    requires ((requires (const Ts& x) { box(x); }) && ...)
+inline Any box(const std::tuple<Ts...>& t)
+{
+    tuple_of<Any> items;
+    std::apply([&](const auto&... xs) { (items.append(box(xs)), ...); }, t);
+    return Any::of_object(&tuple_type, items.object());
+}
+// a two-element tuple is a std::pair in the generated C++
+template <class A, class B>
+    requires ((requires (const A& x) { box(x); }) && (requires (const B& y) { box(y); }))
+inline Any box(const std::pair<A, B>& p)
+{
+    tuple_of<Any> items;
+    items.append(box(p.first));
+    items.append(box(p.second));
+    return Any::of_object(&tuple_type, items.object());
+}
 
 // x is obj: the box holds that very object (or both are None).
 inline bool any_is(const Any& a, const Any& b) { return a.type() == b.type() && a.object() == b.object() && (a.is_none() || a.object() != nullptr); }

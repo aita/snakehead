@@ -559,6 +559,20 @@ void any_repr_into(std::string& out, const Any& a, int depth)
             any_repr_into(out, v, depth + 1);
         }
         out += '}';
+    } else if (a.type() == &tuple_type) {
+        // a tuple key boxed by any.hpp's box(std::tuple): its elements as a tuple's repr
+        const auto items = list<Any>::of_object(static_cast<ListObject<Any>*>(a.object()));
+        out += '(';
+        bool first = true;
+        for (const Any& x : items) {
+            if (!first)
+                out += ", ";
+            first = false;
+            any_repr_into(out, x, depth + 1);
+        }
+        if (!first && items.size().value() == 1)
+            out += ",";
+        out += ')';
     } else if (a.object() != nullptr && is_instance(a.object(), &BaseException::descriptor)) {
         exception_repr_into(out, static_cast<const BaseException*>(a.object()));
     } else {

@@ -42,44 +42,37 @@ void main()
     // L12: print(reduce(operator.add, xs), reduce(operator.mul, xs, 1), reduce(lambda a, b: a if a > b else b, xs))
     snakehead::Int reduce_1 = ::functools::reduce<snakehead::Int>(::operator_::add<snakehead::Int>,
                                                                   snakehead::iter_list(xs),
-                                                                  std::variant<snakehead::Int,
-                                                                  std::monostate>{std::in_place_index<1>});
+                                                                  snakehead::tuple_of<snakehead::Int>());
     SNK_CHECK(12);
     snakehead::Int reduce_2 = ::functools::reduce<snakehead::Int>(::operator_::mul<snakehead::Int>,
                                                                   snakehead::iter_list(xs),
-                                                                  std::variant<snakehead::Int,
-                                                                  std::monostate>{std::in_place_index<0>, 1});
+                                                                  snakehead::tuple_of<snakehead::Int>{1});
     SNK_CHECK(12);
     snakehead::fn<snakehead::Int(snakehead::Int, snakehead::Int)> function = lambda_closure_12_72{};
     snakehead::Int reduce_3 = ::functools::reduce<snakehead::Int>(function,
                                                                   snakehead::iter_list(xs),
-                                                                  std::variant<snakehead::Int,
-                                                                  std::monostate>{std::in_place_index<1>});
+                                                                  snakehead::tuple_of<snakehead::Int>());
     SNK_CHECK(12);
     snakehead::print(reduce_1, reduce_2, reduce_3);
     // L13: print(reduce(operator.add, ["a", "b", "c"]), reduce(operator.sub, [10.0, 0.5], 1.0), reduce(operator.add, [7]))
     snakehead::str reduce_4 = ::functools::reduce<snakehead::str>(::operator_::add<snakehead::str>,
                                                                   snakehead::iter_list(snakehead::list<snakehead::str>{"a", "b", "c"}),
-                                                                  std::variant<snakehead::str,
-                                                                  std::monostate>{std::in_place_index<1>});
+                                                                  snakehead::tuple_of<snakehead::str>());
     SNK_CHECK(13);
     double reduce_5 = ::functools::reduce<double>(::operator_::sub<double>,
                                                   snakehead::iter_list(snakehead::list<double>{10.0, 0.5}),
-                                                  std::variant<double,
-                                                  std::monostate>{std::in_place_index<0>, 1.0});
+                                                  snakehead::tuple_of<double>{1.0});
     SNK_CHECK(13);
     snakehead::Int reduce_6 = ::functools::reduce<snakehead::Int>(::operator_::add<snakehead::Int>,
                                                                   snakehead::iter_list(snakehead::list<snakehead::Int>{7}),
-                                                                  std::variant<snakehead::Int,
-                                                                  std::monostate>{std::in_place_index<1>});
+                                                                  snakehead::tuple_of<snakehead::Int>());
     SNK_CHECK(13);
     snakehead::print(reduce_4, reduce_5, reduce_6);
     snakehead::list<snakehead::Int> empty;
     // L15: print(reduce(operator.add, empty, 0))
     snakehead::Int reduce_7 = ::functools::reduce<snakehead::Int>(::operator_::add<snakehead::Int>,
                                                                   snakehead::iter_list(empty),
-                                                                  std::variant<snakehead::Int,
-                                                                  std::monostate>{std::in_place_index<0>, 0});
+                                                                  snakehead::tuple_of<snakehead::Int>{0});
     SNK_CHECK(15);
     snakehead::print(reduce_7);
     // L16: print([x for x in accumulate(xs, operator.mul)])

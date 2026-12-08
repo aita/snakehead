@@ -1,0 +1,1 @@
+main: noraise; may allocate: line 6 allocates a dict

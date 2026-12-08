@@ -15,11 +15,10 @@
 // Hettinger and Łukasz Langa; Copyright (C) 2006 Python Software Foundation). Copyright (c) 2001
 // Python Software Foundation; All Rights Reserved. Used under the PSF License Agreement, with the
 // rest of CPython's LICENSE (stdlib/LICENSE-CPYTHON in this repository). Changes: type
-// annotations; the first element taken with a helper instead of next() and StopIteration, and None
-// standing for "no initial value".
+// annotations; the first element taken with a helper instead of next() and StopIteration, and the
+// arity counted instead of a `None` sentinel.
 module;
 
-#include <variant>
 #include "snakehead/check.hpp"
 
 module functools;
