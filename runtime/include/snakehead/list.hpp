@@ -834,6 +834,14 @@ private:
     }
 };
 
+// tuple(xs) of a list: a new tuple holding the items as they are then, as CPython's tuple()
+// copies them (a later change to the list does not reach it).
+template <class T>
+SNAKEHEAD_INLINE tuple_of<T> to_tuple(const list<T>& xs)
+{
+    return tuple_of<T>::of(spread(xs));
+}
+
 // sum(xs, start) of floats with a float start, as CPython 3.12 and later add them: Neumaier's
 // compensated sum from the start over every element, the compensation added at the end when it
 // is not zero and finite (the compiler rejects sum() of floats without a float start, SPEC.md 4.3

@@ -22,3 +22,5 @@ tests/warnings/may_diff.py:43:29: warning: may differ from CPython: `in` on floa
   hint: compare the floats themselves, testing math.isnan() first
 tests/warnings/may_diff.py:43:40: warning: may differ from CPython: comparing containers of floats compares a nan by value, where CPython finds the same nan object equal (SPEC.md 4.3 rows 8, 8a) [cpython-may-diff]
   hint: compare the floats themselves, testing math.isnan() first
+tests/warnings/may_diff.py:45:11: warning: may differ from CPython: `in` on floats compares a nan by value, where CPython finds the same nan object (SPEC.md 4.3 row 8a) [cpython-may-diff]
+  hint: compare the floats themselves, testing math.isnan() first

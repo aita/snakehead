@@ -148,6 +148,12 @@ let cpython_diffs (p : program) =
     | Call (Builtin { bk = Contains _; _ }, [ c; _ ], _) when (match c.ty with TList t | TTupleOf t -> holds_float t | TTuple ts -> List.exists holds_float ts | _ -> false) ->
       may x.loc ~hint:"compare the floats themselves, testing math.isnan() first"
         "`in` on floats compares a nan by value, where CPython finds the same nan object (SPEC.md 4.3 row 8a)"
+    | Call (Builtin { bk = Runtime; info = { bcall = CFunc "snakehead::py_contains"; _ } }, [ c; _ ], _)
+      when (match c.ty with TTuple ts -> List.exists holds_float ts | _ -> false) ->
+      (* x in t of a fixed tuple is a runtime call (Check.check_in), where a list's or a
+         tuple[T, ...]'s is the Contains built-in *)
+      may x.loc ~hint:"compare the floats themselves, testing math.isnan() first"
+        "`in` on floats compares a nan by value, where CPython finds the same nan object (SPEC.md 4.3 row 8a)"
     | _ -> () in
   let body (b : stmt list) = List.iter (iter_stmt (fun s -> List.iter (iter_expr exprs) (stmt_exprs s))) b in
   (* a method's warning once, under its own name: a generator method's or an Enum's method's

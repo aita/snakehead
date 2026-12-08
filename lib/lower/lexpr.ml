@@ -751,6 +751,12 @@ and lexpr_shape fx sx ?(text = false) (e : expr) : C.stmt list * C.expr * ik =
     let ca, cb = match xs with [ x; y ] -> (x, y) | _ -> assert false in
     let eq = C.Call ((if c.value then C.Dot (ca, "eq_") else C.Arrow (ca, "eq_")), [ cb ]) in
     (pre, (if op = NotEq then C.Un ("!", eq) else eq), KNone)
+  | Compare (((Lt | LtE | Gt | GtE) as op), ({ ty = TTuple _; _ } as a), b) ->
+    (* a tuple's order: C++'s lexicographic order of std::pair and std::tuple, which compares
+       the items with < as CPython does (a float item is a "may differ" at the checker) *)
+    let pre, xs = seq fx sx [ (a, "", false); (b, "", false) ] in
+    let ca, cb = match xs with [ x; y ] -> (x, y) | _ -> assert false in
+    (pre, C.Bin (cmp_text op, ca, cb), KNone)
   | Compare (op, ({ ty = TList _ | TDict _ | TSet _ | TTuple _; _ } as a), b) ->
     (* containers: as Python compares them (snakehead::py_eq) *)
     let pre, xs = seq fx sx [ (a, "", false); (b, "", false) ] in

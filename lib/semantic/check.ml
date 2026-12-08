@@ -1042,6 +1042,12 @@ and check_in fs loc op (a : A.expr) (c : A.expr) =
   let c' = check_expr fs c in
   no_any c' "testing membership in it";
   (match c'.ty with
+   | TTuple [] ->
+     (* x in (): never, whatever x is (its type is not read) *)
+     if not (plain_read x) then error a.loc "`in ()` is supported with a name, a field or a literal yet";
+     raise (Flag_in (mk (Bool (op = A.NotIn)) TBool loc))
+   | _ -> ());
+  (match c'.ty with
    | TEnum en when is_flag en ->
      (* a Flag value holds another when it has all its bits *)
      let x = expect_ty a.loc ~target:c'.ty x in
@@ -1054,21 +1060,30 @@ and check_in fs loc op (a : A.expr) (c : A.expr) =
     | TDict (k, _) -> k
     | TSet t | TFrozenSet t | TList t | TTupleOf t -> t
     | TStr -> TStr
+    | TTuple (t :: rest) when List.for_all (equal_ty t) rest -> t   (* a fixed tuple of one type *)
     | t -> error c.loc "`in` on a %s is not supported" (ty_name t) in
   if elt = TAny then
     error c.loc "`in` on a %s is not supported: its Any values must be narrowed before they are compared" (ty_name c'.ty);
   let c' = as_seq c' in
+  let in_fixed_tuple = match c'.ty with TTuple _ -> true | _ -> false in
+  if in_fixed_tuple && u64_as_int x then
+    error c.loc "`in` on a tuple with a u64 is not supported yet: compare int(x)";
   let x = expect_read a.loc ~target:elt x in
   if compared_by_eq elt && not (hashable elt && (match c'.ty with TSet _ | TFrozenSet _ | TDict _ -> true | _ -> false)) then begin
     (* compared by __eq__, as CPython does *)
     (match c'.ty with
-     | TList _ -> ()
+     | TList _ | TTuple _ -> ()
      | t -> error c.loc "`in` on a %s of objects compared by __eq__ is not supported yet (on a list it is)" (ty_name t));
     if not (eq_comparable elt) then error c.loc "`in` on a %s is not supported yet: an element's field cannot be compared as CPython does" (ty_name c'.ty);
     mark_compared elt;
     let has =
       if own_eq elt then call_rt_ (runtime ~fails:true ~level:Heap (CFunc "snakehead::py_contains")) TBool loc [ c'; x ] [ 1; 0 ]
       else call_rt_ (runtime (CFunc "snakehead::py_contains")) TBool loc [ c'; x ] [ 1; 0 ] in
+    raise (Flag_in (if op = A.NotIn then mk (Not has) TBool loc else has))
+  end;
+  if in_fixed_tuple then begin
+    (* x in (a, b): compared with each item by ==, as CPython's tuple containment does *)
+    let has = call_rt_ (runtime (CFunc "snakehead::py_contains")) TBool loc [ c'; x ] [ 1; 0 ] in
     raise (Flag_in (if op = A.NotIn then mk (Not has) TBool loc else has))
   end;
   if u64_as_int x then begin
@@ -1151,6 +1166,17 @@ and check_chain fs loc (a : A.expr) ops (cs : A.expr list) =
       error loc "== on %s, a dataclass with a subclass that has an __eq__ written there, is not supported yet" c.cname;
     if not (eq_comparable x.ty) then error loc "== on %s is not supported yet: a field's type cannot be compared as CPython does" c.cname;
     mark_compared x.ty;
+    mk (Compare (op, x, y)) TBool loc
+  | [ (A.Lt | A.LtE | A.Gt | A.GtE) as op ], [ ({ ty = TTuple ts; _ } as x); y ] ->
+    (* a tuple's order: item by item, as CPython compares them (a tuple of another length is
+       not ordered here yet) *)
+    if not (equal_ty x.ty y.ty) then error loc "comparing %s and %s is not supported" (ty_name x.ty) (ty_name y.ty);
+    let rec ordered = function
+      | TInt | TFloat | TStr | TBool | TLiteral ((TInt | TFloat | TStr | TBool), _) -> true
+      | TTuple us -> List.for_all ordered us
+      | _ -> false in
+    if not (List.for_all ordered ts) then
+      error loc "ordering %s is supported when its items are ints, floats, strs, bools or such tuples yet" (ty_name x.ty);
     mk (Compare (op, x, y)) TBool loc
   | [ (A.Eq | A.NotEq) as op ], [ ({ ty = TList _ | TDict _ | TSet _ | TTuple _; _ } as x); y ] ->
     (* lists, dicts and tuples item by item, sets by their elements, as CPython compares them *)
@@ -1758,6 +1784,13 @@ and call_builtin_fn fs loc n args kws =
     | { ty = TList _; _ } as x -> call_rt (container_method_info x.ty "copy" ~ret:x.ty ~writes:false ~fails:false) x.ty loc [ x ]
     | { ty = TBytes | TByteArray; _ } as x -> Bytes_check.to_list loc x
     | x -> error loc "list() of a %s is not supported yet" (ty_name x.ty))
+  | "tuple" when kws = [] && args = [] -> mk (TupleLit []) (TTuple []) loc
+  | "tuple" when kws = [] && List.length args = 1 -> (
+    let x = check_expr fs (List.hd args) in
+    match x.ty with
+    | TTuple _ | TTupleOf _ -> x
+    | TList t -> call_rt (runtime ~allocates:"copies the items into a tuple" (CFunc "snakehead::to_tuple")) (TTupleOf t) loc [ x ]
+    | t -> error loc "tuple() of a %s is not supported yet" (ty_name t))
   | "range" -> error loc "range() is supported only in a for loop"
   | "super" -> error loc "super() is supported only as super().__init__() in __init__ and super().m(...) in a method"
   | "type" -> error loc "type() takes one argument here (type(x)); making a class with it is not supported"

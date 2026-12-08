@@ -41,6 +41,8 @@ def main() -> None:
     print(hash(x) == hash(x), hash(1.5) == hash(1.5))
     xs = [1.0, x]
     print(xs == [1.0, 0.5], 2.0 in xs, (1.0, x) == (1.0, 0.5))
+    pair = (1.0, x)
+    print(2.0 in pair)
     print(sorted([3, 1]) == [1, 3])
 
 

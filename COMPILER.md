@@ -2873,6 +2873,17 @@ assigned, which is CPython's order. In `__init__` a field assigned so is declare
 right; an empty container there (`a = b = []`) is rejected, since its type would come from
 neither target. Starred targets (`first, *rest = xs`) are not supported yet. At a module's top both are rejected for now: a module variable is assigned one name at a time there (`tests/rejects/module_chained.py`).
 
+`tuple(x)` makes a tuple of a list's items as they are then (`snakehead::to_tuple`, which
+copies them: a later change to the list does not reach it), and of a tuple itself (the same
+value, as CPython gives it); `tuple()` is `()`. `x in t` of a fixed tuple of one item type
+compares `x` with each item by `==` (`snakehead::py_contains`); a tuple of several item types
+is rejected, and a u64 is not looked up there yet. The order comparisons `<`, `<=`, `>`, `>=`
+of two tuples of one type compare the items in turn (`std::pair`'s and `std::tuple`'s
+lexicographic order) when the items are ints, floats, strs, bools or such tuples; a float item
+is one of the container-comparison warnings (a nan; "Warnings"). Concatenation (`t + u`) is not
+supported yet. `tests/cases/tuple_values.py` covers these, `tests/rejects/tuple_*.py` the
+rejects.
+
 ## Dicts and sets
 
 Keys and elements are ints, floats, strs, bools, Enum members, fixed-width numbers, or tuples of

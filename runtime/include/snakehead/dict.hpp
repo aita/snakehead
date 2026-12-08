@@ -695,6 +695,21 @@ bool py_eq(const std::tuple<Ts...>& a, const std::tuple<Ts...>& b)
     }(std::index_sequence_for<Ts...>{});
 }
 
+// x in (a, b) of a tuple whose items are of one type, compared by == as CPython's tuple
+// containment is. The item type is not deduced from x, so that an int literal or a C string
+// converts to the tuple's item type, as a list's contains() takes it.
+template <class A>
+bool py_contains(const std::pair<A, A>& t, std::type_identity_t<A> x)
+{
+    return py_eq(t.first, x) || py_eq(t.second, x);
+}
+
+template <class A, class... Ts>
+bool py_contains(const std::tuple<A, Ts...>& t, std::type_identity_t<A> x)
+{
+    return std::apply([&](const auto&... e) { return (false || ... || py_eq(e, x)); }, t);
+}
+
 // sets: the same size, and each element of one in the other (by its hash and equality)
 template <class T>
 bool py_eq(const set<T>& a, const set<T>& b)
