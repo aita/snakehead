@@ -6745,7 +6745,25 @@ and check_method menv (c : cls) (m : meth) : stmt list =
         let x = call_rt (runtime ~allocates:"allocates a NotImplementedError" ~level:Heap ~escape:(ArgsStored "stored in the exception's args")
                            (CFunc "snakehead::exception_with<snakehead::NotImplementedError>")) (TClass c) loc args in
         [ mk_stmt (Raise (Some x, None)) loc ]
-      | _ -> with_body_context menv (c.tparams @ m.mast.type_params) (fun () -> share_targets (check_block fs m.mast.body)))
+      | _ ->
+        let template () =
+          with_body_context menv (c.tparams @ m.mast.type_params) (fun () -> share_targets (check_block fs m.mast.body)) in
+        let bounds = type_param_bounds menv m.mast.type_params in
+        let constrained = List.filter_map (fun (t : A.type_param) ->
+            match List.assoc_opt t.tname bounds with Some (TConstraints ts) -> Some (t.tname, ts) | _ -> None) m.mast.type_params in
+        let inside (l : A.loc) = l.line >= m.mloc.line && l.line <= m.mloc.end_line in
+        (* a method of a non-generic class whose own type parameters are all constrained: as for
+           a function (D4), checked once per combination of them; a generic class's
+           parameters need the class-template strategy *)
+        if c.tparams <> [] || constrained = [] || List.length constrained <> List.length m.mast.type_params then template ()
+        else begin
+          let saved = (mctx.closures, mctx.method_closures, pctx.instances) in
+          try template ()
+          with Syntax.Diag.Error (l, _) when inside l ->
+            let cl, mc, inst = saved in
+            mctx.closures <- cl; mctx.method_closures <- mc; pctx.instances <- inst;
+            monomorphise_method menv c m constrained
+        end)
 
 (* A generic function whose type parameters are all constrained, checked once per combination
    of the constraints (SPEC.md 3.2, mypy checks it so too):
@@ -6755,7 +6773,7 @@ and check_method menv (c : cls) (m : meth) : stmt list =
    constrained form does not take (`x * 2` on `T: (int, float)`). The function's own body is
    then the instances' bodies one after the other, each starting from the parameters, for the
    passes after the checker (effects, escapes, levels), which see every path. *)
-let rec monomorphise menv (f : func) (cs : (string * ty list) list) : stmt list =
+and monomorphise menv (f : func) (cs : (string * ty list) list) : stmt list =
   let rec combos = function
     | [] -> [ [] ]
     | (n, ts) :: rest -> List.concat_map (fun t -> List.map (fun c -> (n, t) :: c) (combos rest)) ts in
@@ -6781,6 +6799,38 @@ let rec monomorphise menv (f : func) (cs : (string * ty list) list) : stmt list 
   List.concat_map (fun (_, (g : func)) ->
       List.map2 (fun p (q : param) -> mk_stmt (Assign (q.pvar, mk (Local p.pvar) p.pty f.floc_)) f.floc_) f.fsig.params g.fsig.params
       @ g.body) instances
+
+(* The method form of [monomorphise]: a constrained generic method of a non-generic
+   class, checked once per combination of its constraints. Each combination is a meth of those
+   types (Hir.meth.mmono), which the lowering writes as an explicit specialisation of the
+   member template (template <> T C::m<T>(...)); the method's own body is the instances'
+   bodies one after the other, as for a function. The class's type parameters are not
+   substituted here: a generic class needs the class-template strategy. *)
+and monomorphise_method menv (c : cls) (m : meth) (cs : (string * ty list) list) : stmt list =
+  let rec combos = function
+    | [] -> [ [] ]
+    | (n, ts) :: rest -> List.concat_map (fun t -> List.map (fun c -> (n, t) :: c) (combos rest)) ts in
+  let saved_closures = (mctx.closures, mctx.method_closures) in
+  let instances = List.map (fun binding ->
+      let rec subst = function TVar n when List.mem_assoc n binding -> List.assoc n binding | t -> map_ty subst t in
+      let params = List.map (fun p -> { p with pty = subst p.pty; pvar = new_var p.pname (subst p.pty) }) m.msig.params in
+      let msig = { params; ret = subst m.msig.ret } in
+      let saved = List.map (fun (n, _) -> (n, Hashtbl.find_opt menv.globals n)) binding in
+      List.iter (fun (n, t) -> Hashtbl.replace menv.globals n (GAlias t)) binding;
+      let body = Fun.protect ~finally:(fun () ->
+          List.iter (fun (n, g) -> match g with Some g -> Hashtbl.replace menv.globals n g | None -> Hashtbl.remove menv.globals n) saved)
+          (fun () ->
+             let fs = make_scope menv ~self_cls:(Some c) ~ret:msig.ret ~in_init:(m.mname = "__init__") ~gen_elt:None params m.mast.body in
+             with_body_context menv [] (fun () -> share_targets (check_block fs m.mast.body))) in
+      if mctx.closures != fst saved_closures || mctx.method_closures != snd saved_closures then
+        error m.mloc "a closure in %s, a constrained generic method checked once per constraint, is not supported yet" m.mname;
+      let g = { m with msig; mbody = body; mast = { m.mast with type_params = [] } } in
+      (List.map snd binding, g)) (combos cs) in
+  Implicit.touch ();
+  m.mmono <- instances;
+  List.concat_map (fun (_, (g : meth)) ->
+      List.map2 (fun p (q : param) -> mk_stmt (Assign (q.pvar, mk (Local p.pvar) p.pty m.mloc)) m.mloc) m.msig.params g.msig.params
+      @ g.mbody) instances
 
 and check_function menv (f : func) : stmt list =
   match Stdmods.extern_of f with

@@ -212,6 +212,10 @@ and meth = {
   mhost : extern option;
       (** a host class's method (from a stub): its C++ name (Class::name) and @allocates, called
           through snakehead::host_call, or host_method_virtual (specification 5.2 B17, B18) *)
+  mutable mmono : (ty list * meth) list;
+      (** a constrained generic method checked once per combination of its constraints (the
+          method form of Hir.func.mono: each an explicit specialisation of the member template);
+          empty otherwise *)
 }
 
 and signature = { params : param list; ret : ty }

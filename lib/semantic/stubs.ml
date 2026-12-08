@@ -126,7 +126,7 @@ let read ~(signature : loc:A.loc -> menv -> A.funcdef -> is_method:bool -> signa
                 let cpp = cpp_name st.sloc f.decorators in
                 let setter = { mname = last_part cpp; mcls = cls; msig; mbody = []; mloc = st.sloc; mdoc = None; mast = f;
                                mraises = []; mfails = true; mvirtual = false; moverrides = []; mnoalloc = None; mnoraise = None;
-                               munsafe = None;
+                               munsafe = None; mmono = [];
                                mhost = Some { cpp; reenters = false; allocates = has_decorator "allocates" f.decorators } } in
                 let gcpp = (Option.get getter.mhost).cpp in
                 (* (a stub may be read again in one process: the same property's setter is replaced) *)
@@ -164,7 +164,7 @@ let read ~(signature : loc:A.loc -> menv -> A.funcdef -> is_method:bool -> signa
                                                  (* @noraise (SPEC.md 5.2 B5): the host's implementation
                                                     raises nothing, and every script override is checked *)
                                                  mnoalloc = None; mnoraise = (if has_decorator "noraise" f.decorators then Some st.sloc else None);
-                                                 munsafe = None; mhost } ])
+                                                 munsafe = None; mhost; mmono = [] } ])
             | A.AnnAssign ({ desc = A.Name n; _ }, ann, None, _) -> (
               (* a field: the C++ member of that name, read and written directly *)
               match ann_type ~signature ~loc:st.sloc senv ann with

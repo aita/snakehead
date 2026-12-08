@@ -1998,8 +1998,13 @@ are rejected.
   (`template <> inline snakehead::Int double_<snakehead::Int>(snakehead::Int x)`), so that calls and
   references name their type arguments as for any generic function. The passes after the
   checker see the instances' bodies in turn. A body that checks with the type parameters as they
-  are stays one template. Not yet: closures inside such a function
-  (`tests/rejects/constrained_mono_closure.py`), and generators or async ones.
+  are stays one template. A method of a non-generic class works the same way: its
+  combinations are explicit specialisations of the member template
+  (`template <> inline snakehead::Int Calc::twice<snakehead::Int>(snakehead::Int x)`,
+  `Hir.meth.mmono`). Not yet: closures inside such a function or method
+  (`tests/rejects/constrained_mono_closure.py`, `tests/rejects/constrained_mono_method_closure.py`),
+  generators or async ones, methods of a generic class, and type parameters that are not all
+  constrained.
 - A generic function as a value where a function type is expected
   (`f: Callable[[list[int]], int] = first`): its type arguments from that type.
 - Closures in a generic function: their structs are templates of its type parameters.

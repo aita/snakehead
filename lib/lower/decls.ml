@@ -522,7 +522,7 @@ let overrides_host (c : cls) (me : meth) =
   | Some bm -> bm.mvirtual
   | None -> false
 
-let lower_method ?(out_of_line = false) (m : module_) src (c : cls) (me : meth) : C.member * C.decl list =
+let lower_method_one ?(out_of_line = false) (m : module_) src (c : cls) (me : meth) : C.member * C.decl list =
   let is_exit = me.mname = "__exit__" in
   let fx = make_fctx m src ~ret:me.msig.ret ~self_cls:(Some c) ~params:me.msig.params ~body:me.mbody ~gen:None ~is_exit in
   in_init := me.mname = "__init__";
@@ -559,6 +559,30 @@ let lower_method ?(out_of_line = false) (m : module_) src (c : cls) (me : meth) 
        C.DFunc { f with name = cls_cpp c ^ "::" ^ f.name; params = params_def;
                         prefix = template_head c.tparams ^ template_head me.mast.type_params;
                         qual = (if c.value then " const" else "") } ])
+
+(* A constrained generic method checked once per combination of its constraints
+   (Hir.meth.mmono): the member template declared in the struct, then an explicit
+   specialisation of it for each combination with its own body, so that calls (which name
+   their type arguments) are as for any generic method. The specialisations are defined after
+   the class, as an out-of-line method is. *)
+let lower_method ?(out_of_line = false) (m : module_) src (c : cls) (me : meth) : C.member * C.decl list =
+  if me.mmono = [] then lower_method_one ~out_of_line m src c me
+  else begin
+    let prefix = template_head me.mast.type_params
+                 ^ (if me.mvirtual && c.chost = None && not (overrides_host c me) then "virtual " else "") in
+    let params = param_decls ~by_value:(assigned_params me.msig.params me.mbody) me.msig.params in
+    let qual = (if c.value then " const" else if overrides_host c me then " override" else "") in
+    let decl = C.MText (Printf.sprintf "%s%s %s(%s)%s;" prefix (cty me.msig.ret) (method_cpp_name me)
+                          (String.concat ", " params) qual) in
+    let defs = List.concat_map (fun (tys, (g : meth)) ->
+        let _, ds = lower_method_one ~out_of_line:true m src c g in
+        List.filter_map (function
+            | C.DFunc d -> Some (C.DFunc { d with
+                name = cls_cpp c ^ "::" ^ method_cpp_name me ^ "<" ^ String.concat ", " (List.map cty tys) ^ ">";
+                prefix = "template <> inline " })
+            | _ -> None) ds) me.mmono in
+    (decl, defs)
+  end
 
 (* -- dataclasses ------------------------------------------------------------------ *)
 
@@ -1000,7 +1024,8 @@ and lower_class_ ?(out_of_line = false) (m : module_) src (c : cls) : C.decl lis
       [ C.DText (Printf.sprintf "static const bool %s_str_registered_ = snakehead::register_exception_str(&%s::descriptor, [](snakehead::BaseException* e) -> snakehead::str { return static_cast<%s*>(e)->%s(); });"
                    var cn cn (method_cpp_name me)) ]
     | _ -> [] in
-  let defs = (if out_of_line then List.concat_map (fun me -> snd (lower_method ~out_of_line m src c me)) methods else []) in
+  let defs = List.concat_map (fun me ->
+      if out_of_line || me.mmono <> [] then snd (lower_method ~out_of_line m src c me) else []) methods in
   (* reflection's member table (step 1b), once the program reflects: before the
      descriptor, which points to it *)
   let table = Reflect_tables.class_decls c in

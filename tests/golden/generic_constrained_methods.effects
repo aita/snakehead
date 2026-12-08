@@ -1,0 +1,8 @@
+Calc.twice: noraise; noalloc
+Calc.scale: noraise; noalloc
+Calc.label: noraise; may allocate: line 15 allocates a str
+Calc.total: may raise IndexError; noalloc
+Calc.last_of: may raise IndexError; noalloc
+Counter.__init__: noraise; noalloc
+Counter.add: noraise; noalloc
+main: may raise IndexError; may allocate: line 40 calls Calc.label, which allocates a str (line 15)

@@ -774,7 +774,7 @@ let declare_method menv ~const cls (s : A.stmt) (f : A.funcdef) =
    | _ -> ());
   let m = { mname = f.fname; mcls = cls; msig; mbody = []; mloc = s.sloc; mdoc;
             mast = f; mraises = []; mfails = false; mvirtual = false; moverrides = [];
-            mnoalloc = claims.c_noalloc; mnoraise = claims.c_noraise; munsafe = None; mhost = None } in
+            mnoalloc = claims.c_noalloc; mnoraise = claims.c_noraise; munsafe = None; mhost = None; mmono = [] } in
   cls.methods <- cls.methods @ [ m ];
   !gen
 
@@ -997,7 +997,7 @@ let dc_init_meth (cls : cls) =
   let no_args = { A.posonlyargs = []; args = []; vararg = None; kwonlyargs = []; kw_defaults = []; kwarg = None; defaults = [] } in
   { mname = "__init__"; mcls = cls; msig = { params = dc_init_params cls; ret = TNone }; mbody = []; mloc = cls.cloc; mdoc = None;
     mast = { A.fname = "__init__"; fargs = no_args; body = []; decorators = []; returns = None; type_params = []; is_async = false };
-    mraises = []; mfails = false; mvirtual = false; moverrides = []; mnoalloc = None; mnoraise = None; munsafe = None; mhost = None }
+    mraises = []; mfails = false; mvirtual = false; moverrides = []; mnoalloc = None; mnoraise = None; munsafe = None; mhost = None; mmono = [] }
 
 (* The default __str__ and __format__ of [cls] (Hir.cls.dstr, dfmt), as object's: __str__ and
    __repr__ (and __format__) are one family of virtual methods on the class that first defines
@@ -1021,7 +1021,7 @@ let text_defaults (cls : cls) =
       let no_args = { A.posonlyargs = []; args = []; vararg = None; kwonlyargs = []; kw_defaults = []; kwarg = None; defaults = [] } in
       { mname = name; mcls = cls; msig = { params; ret = TStr }; mbody = []; mloc = cls.cloc; mdoc = None;
         mast = { A.fname = name; fargs = no_args; body = []; decorators = []; returns = None; type_params = []; is_async = false };
-        mraises = []; mfails = false; mvirtual = false; moverrides = []; mnoalloc = None; mnoraise = None; munsafe = None; mhost = None } in
+        mraises = []; mfails = false; mvirtual = false; moverrides = []; mnoalloc = None; mnoraise = None; munsafe = None; mhost = None; mmono = [] } in
     if repr_text cls && (not (own "__str__")) && not (List.exists (fun k -> repr_text k || find_method k "__str__" <> None) ups) then
       cls.dstr <- Some (made "__str__" []);
     if text cls && (not (own "__format__")) && not (List.exists text ups) then
