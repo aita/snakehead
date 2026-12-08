@@ -7692,13 +7692,51 @@ the C++ path. Step S7 is a direction, decided only if S1 to S6 fall short.
     change is described under "Timings". The cache itself (the disk state, cross-module
     relinking, the facts-read record, inference per component) is not built; it is the next
     part of B6, discussed.
+  - **Built (B6, part 2).** The key plan (the "plan" stage: the keys and what is up
+    to date) recomputed each unit's *whole* import closure, and each interface unit's digest
+    for every (unit, imported unit) pair, on every build, and re-read the runtime's newest
+    time twice. In the chain program that is O(N^2) (the closure is as deep as the program),
+    and at 400 modules it is the largest stage of an edit after the compile. Now each unit's
+    closure and each interface digest are computed once per build, the runtime's newest time
+    once, and a file's digest once (the runtime's, the collector's and Class's headers are
+    read once, not once per unit). The values are unchanged — the unit import graph is acyclic
+    (import cycles are merged into one unit), so the memoized closure is the same set, and
+    `deps_of` still sorts — so no object key changes and no object is left stale; the closure
+    and interface caches are per build and the file digests reset at its start. A back edge,
+    which no unit graph has, keeps the node itself (a superset of the deps). Measured on
+    Windows (clang 18.1.7, `build --timings`, `-j 4`, one function body edit, the plan stage;
+    the median of three edits, after one clean build):
+
+    | program | before | after |
+    |---|---|---|
+    | chain, 100 modules | 0.24 s | 0.11 s |
+    | chain, 200 modules | 0.82 s | 0.19 s |
+    | wide, 100 modules | 0.12 s | 0.11 s |
+
+    The wide program barely moves (its closure is shallow); the chain, whose closure is as deep
+    as the program, falls about 2 times at 100 and about 4 times at 200 modules, and the gap
+    grows with N. `tools/buildbench.py --no-rust --repeat 3 -j 4 -n 100 --shape chain` agrees on
+    the whole edit: 1.52 → 1.36 s (a function's body), 1.75 → 1.60 s (a method's body, `mod_0`),
+    1.40 → 1.25 s (`core`). The before figure grows with the square of the modules (0.24, 0.82:
+    about 3 s at 400 by that growth); the after figure grows with the modules it checks (0.11,
+    0.19), so the saving is the largest exactly where the 0.3 s criterion is judged. 400 modules
+    was not measured on this machine.
+
+    The rest of B6 — the per-module disk cache of checked state, and lowering/emission
+    skipped when a module's own HIR and the facts its lowering reads are unchanged — is not
+    built. Keying a lowering cache on the interface summaries alone would be unsound: the
+    summaries leave out the recursion and safe-point facts (`counts_func`, `polls_at_entry_*`)
+    and the unset facts that lowering reads, so a change there would not invalidate the
+    module. It needs the facts-read record (point 2) before it can be safe.
   - **Where an edit's time goes now** (Windows, clang 18.1.7, `tools/buildbench.py --generate`
     wide 100 modules, default jobs, `build --timings`; one run): an edit that compiles one
     implementation unit takes 1.35 s. The front end is 0.52 s (parse 0.16, check 0.05,
     analyses 0.08, lower 0.09, emit 0.03, program 0.12), the key plan 0.13 s (every unit's
     import closure), the compile 0.29 s and the link 0.21 s. So skipping `lower` and `emit`
     alone saves 0.12 s; the rest of the front end (parse, check, analyses, program) is what
-    S6b's cache must remove, and `plan` is the next thing to look at on Windows.
+    S6b's cache must remove. After B6 part 2 the plan is no longer the second cost (above); the
+    front end's stages (parse, check, analyses, program, lower and emit) are what remains for
+    the disk cache of checked state.
 - **Inference without a fixed cap of runs.** A program whose inference needs more than 500 runs
   stops with "type inference did not settle". The generated program of "Inference" stops there
   at 160 groups (6.7k lines), and its time grows with the square of the records. The restarts

@@ -391,6 +391,57 @@ def main() -> int:
     if stale:
         failed += 1
         print(f"FAIL the cycle broken: {', '.join(stale)} left in the build directory")
+    # a deep import chain: mod_i imports mod_{i-1}, and the program imports the last (B6:
+    # a unit's whole import closure and each interface digest are computed once per build, the
+    # plan's O(N^2) part). Every object is keyed by its whole closure, not only its direct
+    # import: a body edit in the middle recompiles that module's implementation unit alone, and
+    # a signature change there recompiles it and every module downstream of it, which read its
+    # interface through the closure.
+    nchain = 8
+    k = nchain // 2
+    chain_dir = work / "chain"
+    chain_dir.mkdir()
+    (chain_dir / "mod_0.py").write_text("def step_0(x: int) -> int:\n    return x + 0\n", encoding="utf-8")
+    for i in range(1, nchain):
+        (chain_dir / f"mod_{i}.py").write_text(
+            f"from mod_{i-1} import step_{i-1}\n\n\ndef step_{i}(x: int) -> int:\n    return step_{i-1}(x) + {i}\n",
+            encoding="utf-8")
+    chain_app = chain_dir / "app.py"
+    chain_app.write_text(f"from mod_{nchain - 1} import step_{nchain - 1}\n\n\nprint(step_{nchain - 1}(0))\n",
+                         encoding="utf-8")
+    chain_out = work / "chain_build"
+    def module_files(first: int) -> set[str]:
+        return {f"mod_{i}{suffix}" for i in range(first, nchain) for suffix in (".cppm", ".impl.cpp")}
+    chain_all = module_files(0) | {"app.cppm", "app.impl.cpp", "app_main.cpp"}
+    chain_downstream = module_files(k) | {"app.cppm", "app.impl.cpp", "app_main.cpp"}
+    chain_steps: list[tuple[str, list[tuple[str, str, str]], set[str]]] = [
+        (f"a chain of {nchain} modules: the first build", [], chain_all | {"(runtime)"}),
+        ("the chain: no change", [], set()),
+        (f"a body in the middle of the chain (mod_{k}.step_{k})",
+         [(f"mod_{k}.py", f"+ {k}\n", f"+ {k + 1}\n")], {f"mod_{k}.impl.cpp"}),
+        (f"a signature in the middle of the chain (mod_{k}.step_{k})",
+         [(f"mod_{k}.py", f"def step_{k}(x: int) -> int:", f"def step_{k}(x: int, y: int = 0) -> int:"),
+          (f"mod_{k}.py", f"+ {k + 1}\n", f"+ {k + 1} + y\n")], chain_downstream),
+    ]
+    for what, edits, expected in chain_steps:
+        for name, old, new in edits:
+            f = chain_dir / name
+            text = f.read_text(encoding="utf-8")
+            if old not in text:
+                raise SystemExit(f"{what}: {old!r} not in {name}")
+            f.write_text(text.replace(old, new, 1), encoding="utf-8")
+        compiled, linked, exe, elapsed = build(args.snakehead, args.cc, chain_app, chain_out, env, form)
+        py = subprocess.run([sys.executable, "-B", str(chain_app)], capture_output=True, text=True, env=py_env).stdout
+        got = run_exe(exe)
+        problems = []
+        if compiled != named(expected):
+            problems.append(f"compiled {sorted(compiled)}, expected {sorted(named(expected) or set())}")
+        if got != py:
+            problems.append(f"output {got!r}, CPython {py!r}")
+        if problems:
+            failed += 1
+            print(f"FAIL {what}: " + "; ".join(problems))
+        rows.append(f"| {what} | {', '.join(sorted(compiled)) or 'nothing'} | {'yes' if linked else 'no'} | {elapsed:.2f} |")
     # the parallel build (-j) prints as the serial one does
     serial = explain_lines(args.snakehead, args.cc, src, work / "build-j1", sp_env, form + ["-j", "1"])
     parallel = explain_lines(args.snakehead, args.cc, src, work / "build-j3", sp_env, form + ["-j", "3"])

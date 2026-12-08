@@ -354,9 +354,11 @@ let first_line s = match String.index_opt s '\n' with Some k -> String.sub s 0 k
    object with its stamp (what its <object>.key will hold: the key, and when it was built, a
    line that changes at each compile, so that the program's objects, keyed by it, are compiled
    again against a new BMI) and the jobs that compile those not up to date. *)
-let runtime_jobs ?(modules = true) (t : Toolchain.t) ~runtime ~dir =
+let runtime_jobs ?(modules = true) ?runtime_time (t : Toolchain.t) ~runtime ~dir =
   let include_dir = Filename.concat runtime "include" in
-  let newest = runtime_mtime runtime in
+  (* [runtime_time], when a build has it already: runtime_mtime walks the runtime's, the
+     collector's and Class's trees, and the build's keys and its objects want the same value *)
+  let newest = match runtime_time with Some t -> t | None -> runtime_mtime runtime in
   let units =
     if modules then [ ("modules/snakehead.cppm", true, [], ""); ("modules/snakehead_impl.cpp", false, [ runtime_bmi ], "") ]
     else
@@ -428,7 +430,22 @@ let stale_stubs (project : Semantic.Project.t) =
 
 (* -- the build cache (specification 7.6) ------------------------------------------- *)
 
-let file_digest f = if Sys.file_exists f && not (Sys.is_directory f) then Digest.to_hex (Digest.file f) else "-"
+(* A file's digest, kept for the build: the headers many units read (the runtime's, the
+   collector's, Class's) are read once, not once per unit, in the "what is up to date" check
+   that is most of the plan at 400 modules (B6). A build reads its inputs and its headers
+   and does not change them, so one value for the build is exact; [reset_file_digests] runs at
+   its start. *)
+let file_digest_cache : (string, string) Hashtbl.t = Hashtbl.create 256
+
+let reset_file_digests () = Hashtbl.reset file_digest_cache
+
+let file_digest f =
+  match Hashtbl.find_opt file_digest_cache f with
+  | Some d -> d
+  | None ->
+    let d = if Sys.file_exists f && not (Sys.is_directory f) then Digest.to_hex (Digest.file f) else "-" in
+    Hashtbl.replace file_digest_cache f d;
+    d
 
 (* A directory's entries, and the contents of the C++ files in it that a source may include. *)
 let dir_digest d =
@@ -555,6 +572,7 @@ let copy_ffi_libraries dir =
    every other kind. *)
 let build (t : Toolchain.t) ?(project = Semantic.Project.empty) ?runtime ?(explain = false) ?(modules = true) ?(shipping = false) ?jobs ~build_dir file =
   if !Syntax.Timing.enabled then Syntax.Timing.reset ();
+  reset_file_digests ();
   if shipping && project.main = None && project.runner = None then
     failwith "--shipping builds a program under a host (build(main=...) or build(runner=...) in snakehead.build): a stand-alone program keeps its interrupt checks (SPEC.md 4.6)";
   let project = if shipping then { project with defines = project.defines @ [ "SNAKEHEAD_NO_INTERRUPT_CHECKS" ] } else project in
@@ -567,6 +585,9 @@ let build (t : Toolchain.t) ?(project = Semantic.Project.empty) ?runtime ?(expla
      List.iter (fun (sp : Semantic.Project.stubspec) ->
          prerr_endline ("note: " ^ sp.output ^ " may be older than what it describes (snakehead stubgen --check)")) sps);
   let runtime = find_runtime ?runtime () in
+  (* the runtime's newest file: a key of every object, and the runtime's own; it walks three
+     trees, so one build reads it once *)
+  let runtime_time = runtime_mtime runtime in
   (* the shipping kind builds in a directory of its own, so that switching kinds throws neither cache away *)
   let dir = Filename.concat build_dir (Toolchain.dir_name t ^ if shipping then "-shipping" else "") in
   (* snakehead.ffi: a WebAssembly build links the C functions, a desktop build may look them up *)
@@ -591,7 +612,7 @@ let build (t : Toolchain.t) ?(project = Semantic.Project.empty) ?runtime ?(expla
                "libraries " ^ String.concat " " project.libraries;
                "snakeheadpath " ^ Option.value (Sys.getenv_opt "SNAKEHEADPATH") ~default:"";
                "snakehead " ^ file_digest Sys.executable_name;
-               "runtime " ^ Printf.sprintf "%.0f" (runtime_mtime runtime);
+               "runtime " ^ Printf.sprintf "%.0f" runtime_time;
                "source " ^ file ] in
   let unchanged = Syntax.Timing.phase "inputs" (fun () ->
       match previous_inputs inputs_file with
@@ -608,7 +629,7 @@ let build (t : Toolchain.t) ?(project = Semantic.Project.empty) ?runtime ?(expla
     let module_files, main_cpp, _, _ = Syntax.Timing.phase "write" (fun () -> write_generated ~summaries:true ~prune:true dir g) in
     (* the keys and what is up to date: --timings's "plan" *)
     let plan_start = Syntax.Timing.now () in
-    let runtime_objs, runtime_stamps, runtime_jobs = runtime_jobs ~modules t ~runtime ~dir in
+    let runtime_objs, runtime_stamps, runtime_jobs = runtime_jobs ~modules ~runtime_time t ~runtime ~dir in
     let include_dir = Filename.concat runtime "include" in
     let host_includes = List.sort_uniq compare (g.header_dirs @ List.map Filename.dirname project.sources
                                                  @ List.filter_map (fun (sp : Semantic.Project.stubspec) ->
@@ -662,10 +683,29 @@ let build (t : Toolchain.t) ?(project = Semantic.Project.empty) ?runtime ?(expla
     let host_key = Summary.digest (String.concat "\n"
         (List.map file_digest (project.sources @ traces @ Option.to_list project.main) @ List.map dir_digest host_includes)) in
     let key parts = Summary.digest (String.concat "\n" (env_key :: host_key :: parts)) in
-    (* the modules a module depends on: what it imports, directly or not *)
-    let rec closure acc n =
-      List.fold_left (fun acc d -> if List.mem d acc then acc else closure (d :: acc) d) acc
-        (Option.value (List.assoc_opt n g.imports) ~default:[]) in
+    (* The modules each unit depends on (what it imports, directly or not) and each interface
+       unit's digest, computed once per build: both are pure functions of the generated units.
+       Recomputing a unit's whole closure for every unit and every interface digest for every
+       (unit, imported unit) pair made the plan O(N^2) at 400 modules, its largest part after
+       the runtime's time (B6). The units' import graph is acyclic (import cycles are
+       merged into one unit), so a memo is safe; [visiting] guards a cycle anyway. *)
+    let closure_cache : (string, string list) Hashtbl.t = Hashtbl.create 64 in
+    let visiting : (string, unit) Hashtbl.t = Hashtbl.create 8 in
+    let rec closure n =
+      match Hashtbl.find_opt closure_cache n with
+      | Some l -> l
+      | None ->
+        Hashtbl.replace visiting n ();
+        let acc = List.concat_map (fun d ->
+            (* a back edge (no unit's import graph has one: cycles are merged into one unit)
+               keeps [d] itself, as the unmemoized walk did: a superset of the deps, never a
+               stale object *)
+            if Hashtbl.mem visiting d then [ d ] else d :: closure d)
+            (Option.value (List.assoc_opt n g.imports) ~default:[]) in
+        Hashtbl.remove visiting n;
+        let acc = List.sort_uniq compare acc in
+        Hashtbl.replace closure_cache n acc;
+        acc in
     (* what an object reads of the modules it imports: their interface units, or in the header
        form their headers (comments blanked, Summary.interface_digest). An object is a function
        of its own text and of what it reads; a fact of the whole program that changes an
@@ -673,7 +713,12 @@ let build (t : Toolchain.t) ?(project = Semantic.Project.empty) ?runtime ?(expla
        summaries' facts are not part of the key *)
     let interface_of d =
       if modules then List.assoc d g.cppms else (let _, h, _ = List.find (fun (n, _, _) -> n = d) g.headers in h) in
-    let deps_of names = List.map (fun d -> d ^ " " ^ Summary.interface_digest (interface_of d)) (List.sort compare names) in
+    let interface_digest_cache : (string, string) Hashtbl.t = Hashtbl.create 64 in
+    let interface_digest_of d =
+      match Hashtbl.find_opt interface_digest_cache d with
+      | Some x -> x
+      | None -> let x = Summary.interface_digest (interface_of d) in Hashtbl.replace interface_digest_cache d x; x in
+    let deps_of names = List.map (fun d -> d ^ " " ^ interface_digest_of d) (List.sort_uniq compare names) in
     (* the trace functions stubgen generated for host classes (SPEC.md 5.2 B3): module
        implementation units or ordinary sources, after the interfaces *)
     let interfaces, others = List.partition is_module_interface project.sources in
@@ -693,14 +738,14 @@ let build (t : Toolchain.t) ?(project = Semantic.Project.empty) ?runtime ?(expla
     let scripts =
       if modules then
         List.map (fun (name, file) ->
-            let imported = closure [] name in
+            let imported = closure name in
             if Filename.check_suffix file ".cppm" then
               compile ~key:(key (Summary.digest (List.assoc name g.cppms) :: deps_of imported)) ~interface:true ~bmi_name:(module_bmi name)
                 ~waits:((runtime_bmi :: host_bmis) @ List.map module_bmi imported) file (o name)
             else
               (* the implementation unit of its module, or of its import cycle's unit *)
               let owner = Option.value (List.assoc_opt name g.owners) ~default:name in
-              let imported = if owner = name then imported else closure [] owner in
+              let imported = if owner = name then imported else closure owner in
               compile ~key:(key (Summary.digest (List.assoc name g.impls) :: deps_of (owner :: imported)))
                 ~waits:((runtime_bmi :: host_bmis) @ List.map module_bmi (owner :: imported)) file (o (name ^ "-impl"))) module_files
       else
@@ -708,7 +753,7 @@ let build (t : Toolchain.t) ?(project = Semantic.Project.empty) ?runtime ?(expla
             if not (Filename.check_suffix file ".cpp") then None
             else
               let h, c = List.find_map (fun (n, h, c) -> if n = name then Option.map (fun c -> (h, c)) c else None) g.headers |> Option.get in
-              Some (compile ~key:(key (Summary.digest h :: Summary.digest c :: deps_of (closure [] name))) ~waits:[] file (o name))) module_files in
+              Some (compile ~key:(key (Summary.digest h :: Summary.digest c :: deps_of (closure name))) ~waits:[] file (o name))) module_files in
     let host_others = List.map (fun src -> compile ~key:(key [ src ]) ~waits:all_bmis src (obj_of src)) others in
     (* snakehead.ffi: the C translation unit of each generated module the program imports
        (Semantic.Ffi.c_unit), compiled as C with set_source's include directories and the
@@ -736,7 +781,7 @@ let build (t : Toolchain.t) ?(project = Semantic.Project.empty) ?runtime ?(expla
        defines them (Toolchain.link ~undefined) *)
     let undefined = List.sort_uniq compare (List.concat_map (fun (m : Semantic.Ffi.cmod) ->
         if Semantic.Ffi.looked_up m then List.map (fun (f : Semantic.Cdef.fn) -> f.name) m.fns else []) (Semantic.Ffi.used ())) in
-    let root_deps = deps_of (g.root_name :: closure [] g.root_name) in
+    let root_deps = deps_of (g.root_name :: closure g.root_name) in
     let main_obj = match (main_cpp, project.main) with
       | Some m, _ -> compile ~key:(key (Summary.digest (Option.get g.main_cpp) :: root_deps)) ~waits:all_bmis m (o (g.program ^ "_main"))
       | None, Some m -> compile ~key:(key (m :: root_deps)) ~waits:all_bmis m (obj_of m)
