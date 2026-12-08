@@ -727,7 +727,14 @@ and lexpr_shape fx sx ?(text = false) (e : expr) : C.stmt list * C.expr * ik =
   | Arith (op, a, b) -> (
     let pre, xs = seq_k fx sx [ (a, "", false); (b, "", false) ] in
     let (ca, ka), (cb, kb) = match xs with [ x; y ] -> (x, y) | _ -> assert false in
-    if e.ty = TInt then begin
+    if e.ty = TInt && Semantic.Check.const_value e = None && An.unchecked_arith e
+       && (match (op, ka, kb) with
+           | (Syntax.Ast.Add | Syntax.Ast.Sub), (KRaw | KLit), (KRaw | KLit) -> true
+           | _ -> false) then
+      (* a proven counter plus or minus a small literal cannot pass the 64-bit range: plain
+         std::int64_t arithmetic, without the checked snakehead::Int (R4) *)
+      (pre, C.Bin (binop_text op, ca, cb), KRaw)
+    else if e.ty = TInt then begin
       match Semantic.Check.const_value e with
       | Some v when ((not (mentions_const e)) && not (fits_int e)) || op = FloorDiv || op = Mod || op = LShift || op = RShift || op = Pow
                     || not (Semantic.Types.const_exact e) ->

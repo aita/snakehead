@@ -4,20 +4,28 @@
 // line and signature; a statement carries its Python line only where the C++
 // does not read like the Python.
 //
-// Range proofs (R1): which list indexes compile unchecked (xs.unchecked(i)).
+// Range proofs (R1, R2, R4): which list indexes compile unchecked (xs.unchecked(i)).
 //
 // Proven, and unchecked:
 // - a range() counter bounded by a length: range(len(xs)), range(len(xs) - c), range(a, n)
 // with a length alias n = len(xs) earlier in the same block, a counter of an outer loop;
 // - the counter plus or minus a constant, where it stays in range (xs[i + 1] under
 // range(len(xs) - 1), xs[i - 1] from 1);
-// - step -1 from len(xs) - 1, and reversed(range(...)).
+// - step -1 from len(xs) - 1, and reversed(range(...));
+// - a list field p.f (p self or a local not reassigned), where the loop's body changes no length
+// and stores no such field (R2);
+// - the counter arithmetic i + c of a proven counter and a small literal, in plain std::int64_t
+// (no overflow check), since a list's length is far below 2**63 (R4).
 //
 // Kept, though in range here: a negative start (xs[-1] wraps), a counter bounded by another
-// list, an append in the loop, an alias assigned twice, a step of 2, constant indexes. The kept
-// checks that raise IndexError, where CPython does, are in tests/expect/range_proofs (the index
-// may reach len(xs); a pop, clear, del, slice store or call between the alias and the loop or in
-// the loop's body; the list or the alias assigned again).
+// list, an append in the loop, an alias assigned twice, a step of 2, constant indexes. A field
+// path keeps its check where the loop stores the field (on any receiver of the class or a
+// subclass), assigns its local receiver, or calls a function or method (R3 covers calls).
+// Arithmetic that is not a proven counter plus a literal (i * 2, a step of 2) keeps its overflow
+// check. The kept checks that raise IndexError, where CPython does, are in
+// tests/expect/range_proofs (the index may reach len(xs); a pop, clear, del, slice store or call
+// between the alias and the loop or in the loop's body; the list or the alias assigned again; a
+// field stored in the loop).
 module;
 
 #include <cstdint>
@@ -29,52 +37,91 @@ import snakehead;
 
 export namespace snk::range_proofs {
 
-// L18: def pairs(xs: list[float]) -> float:
+// L112: class Bag:
+struct Bag : snakehead::Object {
+    static const snakehead::GcType gc_type;
+    static const snakehead::Descriptor descriptor;
+    snakehead::list<snakehead::Int> items{};
+
+    // L113: def __init__(self, items: list[int]) -> None:
+    void init_(snakehead::list<snakehead::Int> items);
+
+    // L116: def total(self) -> int:
+    snakehead::Int total();
+
+    // L123: def neighbours(self) -> int:
+    snakehead::Int neighbours();
+
+    // L130: def aliased(self) -> int:
+    snakehead::Int aliased();
+
+    // L138: def backwards(self) -> int:
+    snakehead::Int backwards();
+
+    void trace_fields(snakehead::Tracer& t) const;
+};
+
+// L26: def pairs(xs: list[float]) -> float:
 double pairs(snakehead::list<double> xs);
 
-// L29: def steps(xs: list[int]) -> int:
+// L37: def steps(xs: list[int]) -> int:
 snakehead::Int steps(snakehead::list<snakehead::Int> xs);
 
-// L37: def from_one(xs: list[int]) -> int:
+// L45: def from_one(xs: list[int]) -> int:
 snakehead::Int from_one(snakehead::list<snakehead::Int> xs);
 
-// L44: def backwards(xs: list[int]) -> int:
+// L52: def backwards(xs: list[int]) -> int:
 snakehead::Int backwards(snakehead::list<snakehead::Int> xs);
 
-// L51: def reversed_ranges(xs: list[int]) -> int:
+// L59: def reversed_ranges(xs: list[int]) -> int:
 snakehead::Int reversed_ranges(snakehead::list<snakehead::Int> xs);
 
-// L63: def doubled_then_summed(xs: list[int]) -> int:
+// L71: def doubled_then_summed(xs: list[int]) -> int:
 snakehead::Int doubled_then_summed(snakehead::list<snakehead::Int> xs);
 
-// L73: def prefix_pairs(xs: list[int]) -> int:
+// L81: def prefix_pairs(xs: list[int]) -> int:
 snakehead::Int prefix_pairs(snakehead::list<snakehead::Int> xs);
 
-// L82: def smooth(xs: list[int]) -> None:
+// L90: def smooth(xs: list[int]) -> None:
 void smooth(snakehead::list<snakehead::Int> xs);
 
-// L89: def rounds(xs: list[int]) -> int:
+// L97: def rounds(xs: list[int]) -> int:
 snakehead::Int rounds(snakehead::list<snakehead::Int> xs);
 
-// L105: def negative_start(xs: list[int]) -> int:
+// L145: def field_of_local(bag: Bag) -> int:
+snakehead::Int field_of_local(Bag* bag);
+
+// L156: def offsets(xs: list[int]) -> int:
+snakehead::Int offsets(snakehead::list<snakehead::Int> xs);
+
+// L164: def may_reach_end(xs: list[int]) -> int:
+snakehead::Int may_reach_end(snakehead::list<snakehead::Int> xs);
+
+// L173: def scaled(xs: list[int]) -> int:
+snakehead::Int scaled(snakehead::list<snakehead::Int> xs);
+
+// L181: def wide_counter(xs: list[int]) -> int:
+snakehead::Int wide_counter(snakehead::list<snakehead::Int> xs);
+
+// L194: def negative_start(xs: list[int]) -> int:
 snakehead::Int negative_start(snakehead::list<snakehead::Int> xs);
 
-// L113: def other_list(xs: list[int], ys: list[int]) -> int:
+// L202: def other_list(xs: list[int], ys: list[int]) -> int:
 snakehead::Int other_list(snakehead::list<snakehead::Int> xs, snakehead::list<snakehead::Int> ys);
 
-// L120: def append_in_loop(xs: list[int]) -> int:
+// L209: def append_in_loop(xs: list[int]) -> int:
 snakehead::Int append_in_loop(snakehead::list<snakehead::Int> xs);
 
-// L129: def alias_reassigned(xs: list[int], shrink: bool) -> int:
+// L218: def alias_reassigned(xs: list[int], shrink: bool) -> int:
 snakehead::Int alias_reassigned(snakehead::list<snakehead::Int> xs, bool shrink);
 
-// L139: def wide_step(xs: list[int]) -> int:
+// L228: def wide_step(xs: list[int]) -> int:
 snakehead::Int wide_step(snakehead::list<snakehead::Int> xs);
 
-// L146: def first(xs: list[int]) -> int:
+// L235: def first(xs: list[int]) -> int:
 snakehead::Int first(snakehead::list<snakehead::Int> xs);
 
-// L150: def main() -> None:
+// L239: def main() -> None:
 void main();
 
 }  // namespace snk::range_proofs

@@ -9,5 +9,5 @@ static constexpr snakehead::Function snk_module_{"<module>", "range_proofs.py", 
 
 int main(int argc, char** argv)
 {
-    return snakehead::run_main(snk::range_proofs::main, argc, argv, &snk_module_, 164);
+    return snakehead::run_main(snk::range_proofs::main, argc, argv, &snk_module_, 258);
 }

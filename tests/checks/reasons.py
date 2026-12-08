@@ -1,5 +1,6 @@
 """`snakehead check --checks`: each list index that keeps its bounds check, with why. The
-proven ones (pairs, steps, backwards, reversed, stores) are counted, not listed."""
+proven ones (pairs, steps, backwards, reversed, stores, the list field of Group.total) are
+counted, not listed."""
 import sys
 
 
@@ -15,8 +16,37 @@ class Group:
     def total(self) -> int:
         t = 0
         for i in range(len(self.items)):
-            t += self.items[i]  # a field: R2
+            t += self.items[i]  # a field: R2 (proven)
         return t
+
+
+class FieldKeeper:
+    def __init__(self) -> None:
+        self.items: list[int] = [1, 2, 3]
+
+    def shrink(self) -> None:
+        self.items.pop()
+
+    def kept(self, other: "FieldKeeper", shorter: list[int]) -> int:
+        t = 0
+        for i in range(len(self.items)):
+            self.shrink()
+            t += self.items[i]  # a call in the loop
+        for i in range(len(self.items)):
+            self.items = shorter
+            t += self.items[i]  # a store to the field
+        for i in range(len(self.items)):
+            other.items = shorter
+            t += self.items[i]  # a store through another receiver
+        return t
+
+
+def reassigned(first: Group, second: Group) -> int:
+    t = 0
+    for i in range(len(first.items)):
+        first = second
+        t += first.items[i]  # the local holding the field is assigned
+    return t
 
 
 def pairs(bodies: list[Body]) -> float:
@@ -90,6 +120,8 @@ def main() -> None:
     print(counter_escapes([1, 2]))
     if len(sys.argv) > 9:
         print(kept([1, 2], [3], False))  # for the report only: its first loop raises IndexError
+        print(FieldKeeper().kept(FieldKeeper(), [1]))  # for the report only
+        print(reassigned(Group(), Group()))  # for the report only
 
 
 if __name__ == "__main__":

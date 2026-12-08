@@ -1,14 +1,17 @@
-line 18, in Group.total: self.items[i]: the list is a field: only local lists are proven so far
-line 51, in kept: xs[i + 1]: the index may reach len(xs)
-line 52, in kept: ys[i]: the index is bounded by the length of `xs`, not of `ys`
-line 54, in kept: xs[i]: the index may be negative (its least value is -1)
-line 56, in kept: xs[i]: the step of `i`'s range() is not 1 or -1
-line 59, in kept: xs[i]: the body of `i`'s loop may change a list's length: line 58 calls shrink
-line 63, in kept: xs[i]: `n = len(xs)` may no longer hold: line 61 appends to `xs`
-line 68, in kept: xs[i]: `m` is not a length alias: it is assigned more than once
-line 70, in kept: xs[i]: `xs` is assigned in the body of `i`'s loop
-line 75, in kept: xs[k]: the index is not a range() counter, a constant, or one of them plus or minus a constant
-line 76, in kept: xs[0]: a constant index: the list's length is not known
-line 76, in kept: xs[t]: the index is not a range() counter, a constant, or one of them plus or minus a constant
-line 84, in counter_escapes: xs[i]: `i` is not a plain range() counter (it is assigned or read outside its loop)
-13 of 20 list indexes keep their bounds check
+line 34, in FieldKeeper.kept: self.items[i]: the body of `i`'s loop may change a list's length: line 33 calls FieldKeeper.shrink
+line 37, in FieldKeeper.kept: self.items[i]: the field `self.items` may be stored in the body of `i`'s loop
+line 40, in FieldKeeper.kept: self.items[i]: the field `self.items` may be stored in the body of `i`'s loop
+line 48, in reassigned: first.items[i]: `first` is assigned in the body of `i`'s loop
+line 81, in kept: xs[i + 1]: the index may reach len(xs)
+line 82, in kept: ys[i]: the index is bounded by the length of `xs`, not of `ys`
+line 84, in kept: xs[i]: the index may be negative (its least value is -1)
+line 86, in kept: xs[i]: the step of `i`'s range() is not 1 or -1
+line 89, in kept: xs[i]: the body of `i`'s loop may change a list's length: line 88 calls shrink
+line 93, in kept: xs[i]: `n = len(xs)` may no longer hold: line 91 appends to `xs`
+line 98, in kept: xs[i]: `m` is not a length alias: it is assigned more than once
+line 100, in kept: xs[i]: `xs` is assigned in the body of `i`'s loop
+line 105, in kept: xs[k]: the index is not a range() counter, a constant, or one of them plus or minus a constant
+line 106, in kept: xs[0]: a constant index: the list's length is not known
+line 106, in kept: xs[t]: the index is not a range() counter, a constant, or one of them plus or minus a constant
+line 114, in counter_escapes: xs[i]: `i` is not a plain range() counter (it is assigned or read outside its loop)
+16 of 24 list indexes keep their bounds check
