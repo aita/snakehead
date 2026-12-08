@@ -1,0 +1,4 @@
+f: may raise AssertionError; noalloc
+g: may raise AssertionError; may allocate: line 11 allocates a str
+$init: may raise AssertionError; may allocate: line 14 calls g, which allocates a str (line 11)
+$start: may raise AssertionError; may allocate: line 14 calls $init, which calls g, which allocates a str (line 11)

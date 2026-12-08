@@ -157,21 +157,21 @@ struct lambda_closure_58_37 {
 };
 
 // The module variables that hold references: roots of the collector.
-inline void __snk_trace(snakehead::Tracer& t, void*) noexcept
+inline void __snk_trace(snakehead::Tracer& __snk_tracer, void*) noexcept
 {
-    snakehead::trace(t, name);
-    snakehead::trace(t, count);
-    snakehead::trace(t, PICK);
-    snakehead::trace(t, NOTHING);
-    snakehead::trace(t, KINDS);
-    snakehead::trace(t, HANDLERS);
-    snakehead::trace(t, CALLBACKS);
-    snakehead::trace(t, ONE);
-    snakehead::trace(t, BY_NAME);
-    snakehead::trace(t, SORTED);
-    snakehead::trace(t, STATE);
-    snakehead::trace(t, LATE);
-    snakehead::trace(t, ORIGIN);
+    snakehead::trace(__snk_tracer, name);
+    snakehead::trace(__snk_tracer, count);
+    snakehead::trace(__snk_tracer, PICK);
+    snakehead::trace(__snk_tracer, NOTHING);
+    snakehead::trace(__snk_tracer, KINDS);
+    snakehead::trace(__snk_tracer, HANDLERS);
+    snakehead::trace(__snk_tracer, CALLBACKS);
+    snakehead::trace(__snk_tracer, ONE);
+    snakehead::trace(__snk_tracer, BY_NAME);
+    snakehead::trace(__snk_tracer, SORTED);
+    snakehead::trace(__snk_tracer, STATE);
+    snakehead::trace(__snk_tracer, LATE);
+    snakehead::trace(__snk_tracer, ORIGIN);
 }
 
 // initorder.py's top, which the initialisation runs.

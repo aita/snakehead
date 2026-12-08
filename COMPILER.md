@@ -1872,7 +1872,7 @@ order, with the order Python evaluates them in.
   CPython's errors at compile time (a missing keyword-only argument, a positional-only one
   passed by keyword, too many positional arguments). C++ default arguments are written only
   where every later parameter has one too.
-- Functions, methods (an override keeps its base's kinds and keyword-only names),
+- Functions, methods (an override keeps its base's kinds, keyword-only names and default values),
   constructors, generators and generator methods, nested functions and generic functions take
   them (a generic call infers its type parameters from the items of `*args` too; a spread
   there goes only to `*args`). A function with `*args` or keyword-only parameters is not a

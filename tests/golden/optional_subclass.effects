@@ -1,0 +1,4 @@
+to_base: noraise; noalloc
+main: noraise; may allocate: line 17 allocates a Sub object (it escapes: passed to to_base, which keeps it at line 17)
+$init: noraise; may allocate: line 21 calls main, which allocates a Sub object (it escapes: passed to to_base, which keeps it at line 17) (line 17)
+$start: noraise; may allocate: line 21 calls $init, which calls main, which allocates a Sub object (it escapes: passed to to_base, which keeps it at line 17) (line 17)

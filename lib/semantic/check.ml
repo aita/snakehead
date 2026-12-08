@@ -4271,7 +4271,13 @@ and declare_var fs (loc : A.loc) name ty =
     v
   | None ->
   match lookup_local fs name with
-  | Some v -> if not (equal_ty v.vty ty) then error loc "%s already has the type %s" name (ty_name v.vty) else v
+  | Some v ->
+    if not (equal_ty v.vty ty) then error loc "%s already has the type %s" name (ty_name v.vty) else begin
+      (* a binding here (an annotated assignment, a for target, an unpacking) ends a narrowing, as
+         assign_var does: the variable may hold another member of its union now *)
+      fs.narrowed <- List.filter (fun (id, _) -> id <> v.vid) fs.narrowed;
+      v
+    end
   | None ->
     let v = new_var name ty in
     Hashtbl.replace fs.vars name v;
@@ -5970,6 +5976,9 @@ and check_assert fs loc (test : A.expr) (msg : A.expr option) =
       if x.ty <> TStr then error m.loc "an assert message must be a str yet";
       x) msg in
   let fail = mk_stmt (ExprStmt (call_builtin AssertFail TNone loc (Option.to_list m))) loc in
+  (* a failed assert does not go on: the rest of the block sees what it narrows (SPEC.md 4.3) *)
+  let then_n, _ = narrowings fs c in
+  fs.narrowed <- then_n @ fs.narrowed;
   one (If (mk (Not c) TBool c.loc, [ fail ], []))
 
 (* del xs[a:b] and del xs[a:b:c] *)

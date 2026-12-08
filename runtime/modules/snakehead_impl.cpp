@@ -49,9 +49,15 @@ module;
 #endif
 #if defined(_WIN32)
 #define WIN32_LEAN_AND_MEAN
+#define NOMINMAX
 #include <windows.h>
 #include <dbghelp.h>
 #include <malloc.h>
+#endif
+// excpt.h (through <windows.h>) defines exception_code as _exception_code; errors.cpp's own
+// exception_code keeps its name.
+#ifdef exception_code
+#undef exception_code
 #endif
 // The collector (snakehead::gc), as in the interface (snakehead.cppm): in the global module fragment
 #if defined(SNAKEHEAD_DEBUG) && !defined(SNAKEHEAD_GC_DEBUG)

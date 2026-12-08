@@ -504,11 +504,7 @@ std::vector<std::string_view> bytes_split_whitespace(std::string_view s, std::in
         if (i >= n)
             break;
         if (static_cast<std::int64_t>(out.size()) >= maxsplit) {
-            // the rest, its trailing whitespace stripped
-            std::size_t end = n;
-            while (end > i && byte_is_space(static_cast<unsigned char>(s[end - 1])))
-                --end;
-            out.push_back(s.substr(i, end - i));
+            out.push_back(s.substr(i));   // the rest: CPython keeps its trailing whitespace
             break;
         }
         std::size_t j = i;

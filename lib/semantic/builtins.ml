@@ -536,12 +536,8 @@ and int_binop_ loc op (a : expr) (b : expr) =
   | A.Add | A.Sub | A.Mult ->
     (match (const_int a, const_int b) with Some x, Some y -> ignore (fold_int loc op x y) | _ -> ());
     mk (Arith (op, a, b)) TInt loc
-  | A.FloorDiv | A.Mod ->
-    (match const_int b with Some 0L -> error loc "division by zero" | _ -> ());
-    mk (Arith (op, a, b)) TInt loc
-  | A.Div ->
-    (match const_int b with Some 0L -> error loc "division by zero" | _ -> ());
-    mk (Arith (A.Div, a, b)) TFloat loc
+  | A.FloorDiv | A.Mod -> mk (Arith (op, a, b)) TInt loc   (* a zero divisor faults when it runs *)
+  | A.Div -> mk (Arith (A.Div, a, b)) TFloat loc
   | A.Pow -> (
     (* CPython's result is an int for an exponent >= 0 and a float for a negative one: the
        compiler must know which, so the exponent is a constant *)
@@ -552,8 +548,6 @@ and int_binop_ loc op (a : expr) (b : expr) =
       (* known only when it runs: an int, and a negative exponent (a float in CPython) is a
          ValueError *)
       mk (Arith (A.Pow, a, b)) TInt loc)
-  | A.LShift | A.RShift ->
-    (match const_int b with Some n when Int64.compare n 0L < 0 -> error loc "negative shift count" | _ -> ());
-    mk (Arith (op, a, b)) TInt loc
+  | A.LShift | A.RShift -> mk (Arith (op, a, b)) TInt loc   (* a negative count faults when it runs *)
   | A.BitAnd | A.BitOr | A.BitXor -> mk (Arith (op, a, b)) TInt loc
   | A.MatMult -> error loc "@ is not supported"

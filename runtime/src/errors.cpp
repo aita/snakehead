@@ -37,6 +37,12 @@
 #endif
 #endif
 
+// excpt.h (through <windows.h>) defines exception_code as _exception_code; this file's own
+// exception_code keeps its name. In the module build the macro comes from the global fragment.
+#ifdef exception_code
+#undef exception_code
+#endif
+
 #include "fault_state.hpp"
 
 #if defined(_MSC_VER) && !defined(__clang__)

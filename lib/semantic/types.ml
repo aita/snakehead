@@ -420,6 +420,7 @@ let rec assignable ~target (t : ty) =
   ||
   match (target, t) with
   | TOptional _, TNone -> true
+  | TOptional a, TOptional b -> assignable ~target:a b   (* Sub | None where Base | None *)
   | TOptional a, b -> assignable ~target:a b
   | TClass d, TClass c -> subclass c d   (* a subclass where its base is expected *)
   | TIter a, TGen (b, _, _) -> equal_ty a b   (* a generator is an iterator *)
@@ -855,8 +856,8 @@ let fold_int_wrapped loc op a b : (int64 * bool) option =
     Some (r, a <> 0L && (div r a <> b || (a = -1L && b = min_int)))
   | A.Mod when b = -1L -> Some (0L, false)   (* min_int % -1 too, as CPython gives *)
   | A.FloorDiv | A.Mod ->
-    if b = 0L then error loc "division by zero";
-    if a = min_int && b = -1L then Some (min_int, true)   (* -(min_int) wraps to itself *)
+    if b = 0L then None   (* a fault when it runs *)
+    else if a = min_int && b = -1L then Some (min_int, true)   (* -(min_int) wraps to itself *)
     else begin
       let q = div a b and r = rem a b in
       let adjust = r <> 0L && (r < 0L) <> (b < 0L) in

@@ -199,10 +199,10 @@ snakehead::str format_exc(std::variant<snakehead::Int,
                           std::monostate>{std::in_place_index<1>}, bool chain = true);
 
 // The module variables that hold references: roots of the collector.
-inline void __snk_trace(snakehead::Tracer& t, void*) noexcept
+inline void __snk_trace(snakehead::Tracer& __snk_tracer, void*) noexcept
 {
-    snakehead::trace(t, CAUSE_);
-    snakehead::trace(t, CONTEXT_);
+    snakehead::trace(__snk_tracer, CAUSE_);
+    snakehead::trace(__snk_tracer, CONTEXT_);
 }
 
 // ../../stdlib/traceback.py's top, which the initialisation runs.

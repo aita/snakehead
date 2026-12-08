@@ -112,10 +112,10 @@ struct reader final : snakehead::Generator<snakehead::Int, snakehead::NoneType, 
 void main();
 
 // The module variables that hold references: roots of the collector.
-inline void __snk_trace(snakehead::Tracer& t, void*) noexcept
+inline void __snk_trace(snakehead::Tracer& __snk_tracer, void*) noexcept
 {
-    snakehead::trace(t, saved);
-    snakehead::trace(t, later);
+    snakehead::trace(__snk_tracer, saved);
+    snakehead::trace(__snk_tracer, later);
 }
 
 // generator_dropped_uncaught.py's top, which the initialisation runs.

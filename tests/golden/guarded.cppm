@@ -48,11 +48,11 @@ inline snakehead::str TAG{};
 inline snakehead::str LAST{};
 
 // The module variables that hold references: roots of the collector.
-inline void __snk_trace(snakehead::Tracer& t, void*) noexcept
+inline void __snk_trace(snakehead::Tracer& __snk_tracer, void*) noexcept
 {
-    snakehead::trace(t, OPENED);
-    snakehead::trace(t, TAG);
-    snakehead::trace(t, LAST);
+    snakehead::trace(__snk_tracer, OPENED);
+    snakehead::trace(__snk_tracer, TAG);
+    snakehead::trace(__snk_tracer, LAST);
 }
 
 // guarded.py's top, which the initialisation runs.

@@ -1109,11 +1109,13 @@ let var_decl (v : var) =
 let lower_init (m : module_) src (f : func) (vars : var list) : C.decl list =
   let traced = List.filter (fun (v : var) -> holds_references v.vty) vars in
   let tracer_name = Semantic.Names.cpp (Semantic.Names.hidden "trace") in
+  (* hidden: a module variable that is a root may itself be named t *)
+  let tracer_param = Semantic.Names.cpp (Semantic.Names.hidden "tracer") in
   let tracer =
     if traced = [] then []
     else [ C.DFunc { comment = [ "The module variables that hold references: roots of the collector." ]; ret = "void"; name = tracer_name;
-                     params = [ "snakehead::Tracer& t"; "void*" ]; qual = " noexcept"; inits = []; fsrc = None; prefix = "inline ";
-                     body = List.map (fun (v : var) -> C.s (C.ExprS (C.Call (C.Id "snakehead::trace", [ C.Id "t"; C.Id v.cname_ ])))) traced };
+                     params = [ "snakehead::Tracer& " ^ tracer_param; "void*" ]; qual = " noexcept"; inits = []; fsrc = None; prefix = "inline ";
+                     body = List.map (fun (v : var) -> C.s (C.ExprS (C.Call (C.Id "snakehead::trace", [ C.Id tracer_param; C.Id v.cname_ ])))) traced };
            C.DBlank ] in
   let lowered = Lctx.init_of := Some m.mod_name; Fun.protect ~finally:(fun () -> Lctx.init_of := None) (fun () -> lower_func m src f) in
   match lowered with

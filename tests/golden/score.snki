@@ -8,4 +8,4 @@ def counter() -> int: may raise RecursionError; may allocate
 class Board: heap
   def reset() -> None: may raise RecursionError; may allocate
 def $init() -> None: may raise RecursionError; may allocate
-cpp-interface 8601ee2eb373c6058edd675b5fbb7275
+cpp-interface cd50892ab6da5477a5c8a5791f59d358

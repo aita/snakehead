@@ -14,6 +14,7 @@
 #include <cmath>
 #include <cstdint>
 #include <cstring>
+#include <limits>
 #include <vector>
 #endif
 
@@ -95,7 +96,7 @@ double norm(std::vector<double>& vec, double max, bool found_nan)
     if (std::isinf(max))
         return max;
     if (found_nan)
-        return NAN;
+        return std::numeric_limits<double>::quiet_NaN();
     if (max == 0.0 || n <= 1)
         return max;
     int max_e = 0;

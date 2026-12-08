@@ -42,15 +42,15 @@ inline snakehead::Int VAL{};
 void main();
 
 // The module variables that hold references: roots of the collector.
-inline void __snk_trace(snakehead::Tracer& t, void*) noexcept
+inline void __snk_trace(snakehead::Tracer& __snk_tracer, void*) noexcept
 {
-    snakehead::trace(t, NAMES);
-    snakehead::trace(t, w);
-    snakehead::trace(t, B);
-    snakehead::trace(t, C);
-    snakehead::trace(t, D);
-    snakehead::trace(t, WORDS);
-    snakehead::trace(t, MODE);
+    snakehead::trace(__snk_tracer, NAMES);
+    snakehead::trace(__snk_tracer, w);
+    snakehead::trace(__snk_tracer, B);
+    snakehead::trace(__snk_tracer, C);
+    snakehead::trace(__snk_tracer, D);
+    snakehead::trace(__snk_tracer, WORDS);
+    snakehead::trace(__snk_tracer, MODE);
 }
 
 // toplevel.py's top, which the initialisation runs.

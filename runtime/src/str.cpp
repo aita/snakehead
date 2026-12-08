@@ -53,6 +53,7 @@ OF OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
 #include <cstdio>
 #include <cstdlib>
 #include <cstring>
+#include <limits>
 #include <string>
 #include <string_view>
 #include <vector>
@@ -1189,10 +1190,18 @@ Spec parse_spec(std::string_view s, char default_align = '>')
         p.zero = true;
         ++i;
     }
+    // a width or precision may name more digits than 64 bits hold: saturate, never overflow
+    auto add_digit = [](std::int64_t& v, char c) {
+        const int d = c - '0';
+        if (v > (std::numeric_limits<std::int64_t>::max() - d) / 10)
+            v = std::numeric_limits<std::int64_t>::max();
+        else
+            v = v * 10 + d;
+    };
     if (i < s.size() && ascii_digit(s[i])) {
         p.width = 0;
         while (i < s.size() && ascii_digit(s[i]))
-            p.width = p.width * 10 + (s[i++] - '0');
+            add_digit(p.width, s[i++]);
     }
     if (i < s.size() && (s[i] == ',' || s[i] == '_'))
         p.group = s[i++];
@@ -1200,7 +1209,7 @@ Spec parse_spec(std::string_view s, char default_align = '>')
         ++i;
         p.precision = 0;
         while (i < s.size() && ascii_digit(s[i]))
-            p.precision = p.precision * 10 + (s[i++] - '0');
+            add_digit(p.precision, s[i++]);
     }
     if (i < s.size())
         p.type = s[i];
@@ -1249,14 +1258,24 @@ std::int64_t zero_group_width(const Spec& p, std::int64_t others)
     return p.group && p.fill == "0" && p.align == '=' && p.width > 0 ? p.width - others : 0;
 }
 
+// std::to_chars into a buffer sized from the precision: a fixed form writes at most 309 digits
+// before the point and `precision` after it, a scientific one `precision` and a short exponent
+std::string to_chars_float(double a, std::chars_format f, int precision)
+{
+    std::string buf(static_cast<std::size_t>(precision) + 400, '\0');
+    const auto r = std::to_chars(buf.data(), buf.data() + buf.size(), a, f, precision);
+    if (r.ec != std::errc())
+        return std::string();   // (the size above is enough: this is a bug if it happens)
+    buf.resize(static_cast<std::size_t>(r.ptr - buf.data()));
+    return buf;
+}
+
 // a float in 'g' form with p significant digits: CPython's rules for switching to e notation
 // (with none_type, those of a spec with a precision and no type); # keeps trailing zeros
 // and the point
 std::string g_form(double a, int p, bool alt, bool none_type)
 {
-    char buf[512];
-    auto r = std::to_chars(buf, buf + sizeof buf, a, std::chars_format::scientific, p - 1);
-    const std::string s(buf, r.ptr);   // "d.ddde+XX"
+    const std::string s = to_chars_float(a, std::chars_format::scientific, p - 1);   // "d.ddde+XX"
     const auto e_at = s.find('e');
     const int exponent = std::atoi(s.c_str() + e_at + 1);
     std::string digits = s.substr(0, e_at);
@@ -1324,11 +1343,9 @@ str format_float(double v, const char* spec_text)
     double a = std::fabs(v);
     std::string body;
     const bool upper = p.type == 'E' || p.type == 'F' || p.type == 'G';
-    char buf[512];
-    auto chars = [&](std::chars_format f, int precision) {
-        auto r = std::to_chars(buf, buf + sizeof buf, a, f, precision);
-        return std::string(buf, r.ptr);
-    };
+    auto chars = [&](std::chars_format f, int precision) { return to_chars_float(a, f, precision); };
+    if (p.precision > std::numeric_limits<int>::max())
+        fault_message(FaultKind::ValueError, "precision too big", sizeof "precision too big" - 1);
     if (std::isnan(a) || std::isinf(a)) {
         body = std::isnan(a) ? "nan" : "inf";
         if (p.type == '%')
@@ -1455,6 +1472,9 @@ str format_int(Int v, const char* spec_text)
     case 'e': case 'E': case 'f': case 'F': case 'g': case 'G': case '%':
         return format_float(static_cast<double>(v.value()), spec_text);   // CPython takes float(v)
     case 'c':
+        if (v.value() < 0 || v.value() > 0x10FFFF)
+            fault_message(FaultKind::OverflowError, "%c arg not in range(0x110000)",
+                          sizeof "%c arg not in range(0x110000)" - 1);
         return str(padded(p, "", chr_unchecked(v.value()).text(), '>'));
     default:
         break;
@@ -1679,7 +1699,7 @@ bool parse_float(std::string_view text, double& out)
     if (body == "inf" || body == "infinity") {
         value = HUGE_VAL;
     } else if (body == "nan") {
-        value = NAN;
+        value = std::numeric_limits<double>::quiet_NaN();   // positive, as CPython's float("nan")
     } else {
         // digits [. digits] [e [sign] digits], with a digit before or after the point;
         // then strtod, which rounds correctly (and gives inf or 0 past the range).

@@ -28,9 +28,9 @@ snakehead::Int grow(snakehead::bytearray ba);
 void main();
 
 // The module variables that hold references: roots of the collector.
-inline void __snk_trace(snakehead::Tracer& t, void*) noexcept
+inline void __snk_trace(snakehead::Tracer& __snk_tracer, void*) noexcept
 {
-    snakehead::trace(t, BUFFER);
+    snakehead::trace(__snk_tracer, BUFFER);
 }
 
 // bytearray_alias_grow.py's top, which the initialisation runs.

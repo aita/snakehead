@@ -45,11 +45,11 @@ snakehead::str report();
 void main();
 
 // The module variables that hold references: roots of the collector.
-inline void __snk_trace(snakehead::Tracer& t, void*) noexcept
+inline void __snk_trace(snakehead::Tracer& __snk_tracer, void*) noexcept
 {
-    snakehead::trace(t, MODE);
-    snakehead::trace(t, OTHER);
-    snakehead::trace(t, WHOLE);
+    snakehead::trace(__snk_tracer, MODE);
+    snakehead::trace(__snk_tracer, OTHER);
+    snakehead::trace(__snk_tracer, WHOLE);
 }
 
 // module_var_paths.py's top, which the initialisation runs.

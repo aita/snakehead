@@ -64,11 +64,11 @@ snakehead::Int counted();
 void main();
 
 // The module variables that hold references: roots of the collector.
-inline void __snk_trace(snakehead::Tracer& t, void*) noexcept
+inline void __snk_trace(snakehead::Tracer& __snk_tracer, void*) noexcept
 {
-    snakehead::trace(t, NAMES);
-    snakehead::trace(t, LOOKUP);
-    snakehead::trace(t, _hidden);
+    snakehead::trace(__snk_tracer, NAMES);
+    snakehead::trace(__snk_tracer, LOOKUP);
+    snakehead::trace(__snk_tracer, _hidden);
 }
 
 // tables.py's top, which the initialisation runs.

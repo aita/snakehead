@@ -16,9 +16,9 @@ export namespace counts {
 inline snakehead::list<snakehead::Int> COUNTS = snakehead::list<snakehead::Int>::of_object(nullptr);
 
 // The module variables that hold references: roots of the collector.
-inline void __snk_trace(snakehead::Tracer& t, void*) noexcept
+inline void __snk_trace(snakehead::Tracer& __snk_tracer, void*) noexcept
 {
-    snakehead::trace(t, COUNTS);
+    snakehead::trace(__snk_tracer, COUNTS);
 }
 
 // counts.py's top, which the initialisation runs.

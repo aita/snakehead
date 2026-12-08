@@ -18,6 +18,39 @@ let same_signature (a : signature) (b : signature) =
   && List.for_all2 (fun x y -> equal_ty x.pty y.pty && x.pkind = y.pkind && (x.pkind <> KwOnly || x.pname = y.pname)) a.params b.params
   && equal_ty a.ret b.ret
 
+(* Whether two constant expressions of a default value are the same value. *)
+let rec const_same (a : expr) (b : expr) =
+  match (a.e, b.e) with
+  | Int x, Int y -> x = y
+  | Float (x, _), Float (y, _) -> Int64.bits_of_float x = Int64.bits_of_float y
+  | Bool x, Bool y -> x = y
+  | Str x, Str y -> x = y
+  | None_, None_ -> true
+  | Const k, _ -> const_same k.kvalue b
+  | _, Const k -> const_same a k.kvalue
+  | Neg x, Neg y -> const_same x y
+  | ToFloat x, ToFloat y | Widen x, Widen y -> const_same x y
+  | ToUnion (i, x), ToUnion (j, y) -> i = j && const_same x y
+  | WidenUnion x, WidenUnion y -> const_same x y
+  | Arith (op, x1, x2), Arith (op', y1, y2) -> op = op' && const_same x1 y1 && const_same x2 y2
+  | Call (Builtin { bk = WrapFixed w1; _ }, [ x ], _),
+    Call (Builtin { bk = WrapFixed w2; _ }, [ y ], _) -> w1 = w2 && const_same x y
+  | Call (Builtin { bk = StoreFixed w1; _ }, [ x ], _),
+    Call (Builtin { bk = StoreFixed w2; _ }, [ y ], _) -> w1 = w2 && const_same x y
+  | TupleLit xs, TupleLit ys -> List.length xs = List.length ys && List.for_all2 const_same xs ys
+  | _ -> false
+
+(* An override keeps its base's defaults. A call through the base type fills a missing
+   argument with the static signature's default, so an override with another value (or none)
+   would silently disagree with CPython, which uses the override's. A base without a default
+   is safe: every call passes the argument. *)
+let defaults_compatible (base : signature) (over : signature) =
+  List.length base.params = List.length over.params
+  && List.for_all2 (fun (b : param) (o : param) ->
+      match b.pdefault with
+      | None -> true
+      | Some d -> (match o.pdefault with Some d' -> const_same d d' | None -> false)) base.params over.params
+
 (* The shape of a constant expression (Check.const_expr folds it): literals, names of
    constants, i32(3), operators on them, and tuples of them (a tuple is immutable, so one
    default value every call shares is still the same value). *)
@@ -725,6 +758,8 @@ let declare_method menv ~const cls (s : A.stmt) (f : A.funcdef) =
       | None -> ());
      if not bm.mvirtual then error s.sloc "%s.%s is not virtual: a script class cannot override it" bm.mcls.cname f.fname;
      if not (same_signature bm.msig msig) then error s.sloc "%s overrides %s.%s with a different signature" f.fname bm.mcls.cname f.fname
+     else if not (defaults_compatible bm.msig msig) then
+       error s.sloc "%s overrides %s.%s with different default argument values: a call through the host type would use the base's, where CPython uses the override's" f.fname bm.mcls.cname f.fname
    | _ -> ());
   let m = { mname = f.fname; mcls = cls; msig; mbody = []; mloc = s.sloc; mdoc;
             mast = f; mraises = []; mfails = false; mvirtual = false; moverrides = [];
@@ -1122,6 +1157,8 @@ let overrides classes =
               | Some bm when bm.mcls.chost = None ->
                 let implicit (s : signature) = List.exists (fun p -> Implicit.is_placeholder p.pty) s.params || Implicit.is_placeholder s.ret in
                 if not (same_signature bm.msig m.msig) && not (implicit bm.msig || implicit m.msig) then error m.mloc "%s overrides %s.%s with a different signature" m.mname bm.mcls.cname m.mname;
+                if not (defaults_compatible bm.msig m.msig) then
+                  error m.mloc "%s overrides %s.%s with different default argument values: a call through the base type would use the base's, where CPython uses the override's" m.mname bm.mcls.cname m.mname;
                 if bm.mast.type_params <> [] || m.mast.type_params <> [] then
                   error m.mloc "a generic method cannot be overridden yet (a C++ member template cannot be virtual)";
                 bm.mvirtual <- true;

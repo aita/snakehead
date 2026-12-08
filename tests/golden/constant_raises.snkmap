@@ -1,0 +1,36 @@
+snakehead-sourcemap 1
+file constant_raises.cppm constant_raises.py
+file constant_raises.impl.cpp constant_raises.py
+20 5 def main() -> None:
+26 6 try:
+28 7 x = 1 // 0
+29 8 print("no", x)
+l 27 30
+32 10 print("div", str(e))
+l 31 33
+34 6 try:
+35 11 try:
+37 12 x = 1 % 0
+38 13 print("no", x)
+l 36 39
+41 15 print("mod", str(e))
+l 40 42
+43 11 try:
+44 16 try:
+46 17 x = 1 << -1
+47 18 print("no", x)
+l 45 48
+50 20 print("shift", str(e))
+l 49 51
+52 16 try:
+53 21 a = 3
+54 22 try:
+56 23 x = a >> -2
+57 24 print("no", x)
+l 55 58
+60 26 print("rshift", str(e))
+l 59 61
+62 22 try:
+f 21 63 5 main
+66 29 main()
+f 67 73 1 <module>

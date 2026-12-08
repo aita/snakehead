@@ -41,11 +41,11 @@ void compare(snakehead::Int a, double x);
 void main();
 
 // The module variables that hold references: roots of the collector.
-inline void __snk_trace(snakehead::Tracer& t, void*) noexcept
+inline void __snk_trace(snakehead::Tracer& __snk_tracer, void*) noexcept
 {
-    snakehead::trace(t, INTS);
-    snakehead::trace(t, DIVISORS);
-    snakehead::trace(t, FLOATS);
+    snakehead::trace(__snk_tracer, INTS);
+    snakehead::trace(__snk_tracer, DIVISORS);
+    snakehead::trace(__snk_tracer, FLOATS);
 }
 
 // number_sweeps.py's top, which the initialisation runs.

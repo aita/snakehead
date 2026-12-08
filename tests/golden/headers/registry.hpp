@@ -37,13 +37,13 @@ snakehead::Int log(snakehead::str what);
 void bump();
 
 // The module variables that hold references: roots of the collector.
-inline void __snk_trace(snakehead::Tracer& t, void*) noexcept
+inline void __snk_trace(snakehead::Tracer& __snk_tracer, void*) noexcept
 {
-    snakehead::trace(t, EVENTS);
-    snakehead::trace(t, REGISTRY);
-    snakehead::trace(t, LEVELS);
-    snakehead::trace(t, items);
-    snakehead::trace(t, HERO);
+    snakehead::trace(__snk_tracer, EVENTS);
+    snakehead::trace(__snk_tracer, REGISTRY);
+    snakehead::trace(__snk_tracer, LEVELS);
+    snakehead::trace(__snk_tracer, items);
+    snakehead::trace(__snk_tracer, HERO);
 }
 
 // registry.py's top, which the initialisation runs.
