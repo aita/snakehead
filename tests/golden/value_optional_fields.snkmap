@@ -30,7 +30,7 @@ f 118 128 29 describe
 145 42 print(describe(m), describe(n), describe(n.with_base(Reg(5))), describe(m.with_base(None)))
 159 43 print(m == Mem(Reg(3), 8), m == n)
 161 44 s = Slot()
-163 45 print(s, s.reg is None)
-164 46 s.reg = Reg(7)
-165 47 print(s)
-f 132 166 35 main
+164 45 print(s, s.reg is None)
+167 46 s.reg = Reg(7)
+168 47 print(s)
+f 132 169 35 main

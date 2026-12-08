@@ -112,16 +112,16 @@ void main()
         snakehead::except<snakehead::ValueError>([&](snakehead::ValueError* e) {
             SNK_FRAME(void);
             // L39: print("again", e, handled())
-            snakehead::str tmp_1 = snakehead::exception_str(e);
-            snakehead::str handled_2 = ::snk::exception_reraise::handled();
+            snakehead::str __snk_print_arg2_39_8 = ::snk::exception_reraise::handled();
             SNK_CHECK(39);
-            snakehead::print("again", tmp_1, handled_2);
+            snakehead::str __snk_print_text1_39_8 = snakehead::exception_str(e);
+            snakehead::print("again", __snk_print_text1_39_8, __snk_print_arg2_39_8);
         }));
     SNK_PASS
     // L40: print(handled())
-    snakehead::str handled_3 = ::snk::exception_reraise::handled();
+    snakehead::str handled_2 = ::snk::exception_reraise::handled();
     SNK_CHECK(40);
-    snakehead::print(handled_3);
+    snakehead::print(handled_2);
     snakehead::try_(
         [&] {
             SNK_FRAME(void);
@@ -141,15 +141,15 @@ void main()
                 snakehead::except<snakehead::ValueError>([&](snakehead::ValueError*) {
                     SNK_FRAME(void);
                     // L47: print(handled())
-                    snakehead::str handled_4 = ::snk::exception_reraise::handled();
+                    snakehead::str handled_3 = ::snk::exception_reraise::handled();
                     SNK_CHECK(47);
-                    snakehead::print(handled_4);
+                    snakehead::print(handled_3);
                 }));
             SNK_PASS
             // L48: print(handled())
-            snakehead::str handled_5 = ::snk::exception_reraise::handled();
+            snakehead::str handled_4 = ::snk::exception_reraise::handled();
             SNK_CHECK(48);
-            snakehead::print(handled_5);
+            snakehead::print(handled_4);
         }));
     SNK_PASS
     snakehead::try_(
@@ -165,18 +165,18 @@ void main()
                 snakehead::finally([&] {
                     SNK_FRAME(void);
                     // L53: print(handled())
-                    snakehead::str handled_6 = ::snk::exception_reraise::handled();
+                    snakehead::str handled_5 = ::snk::exception_reraise::handled();
                     SNK_CHECK(53);
-                    snakehead::print(handled_6);
+                    snakehead::print(handled_5);
                 }));
             SNK_PASS
         },
         snakehead::except<snakehead::KeyError>([&](snakehead::KeyError*) {
             SNK_FRAME(void);
             // L55: print(handled())
-            snakehead::str handled_7 = ::snk::exception_reraise::handled();
+            snakehead::str handled_6 = ::snk::exception_reraise::handled();
             SNK_CHECK(55);
-            snakehead::print(handled_7);
+            snakehead::print(handled_6);
         }));
     SNK_PASS
     snakehead::try_(
@@ -201,10 +201,10 @@ void main()
         snakehead::except<snakehead::LookupError>([&](snakehead::LookupError* e) {
             SNK_FRAME(void);
             // L63: print(repr(e), e.__notes__)
-            snakehead::str tmp_2 = snakehead::exception_repr(e);
-            snakehead::list<snakehead::str> tmp_3 = snakehead::exception_notes(e);
+            snakehead::str tmp_1 = snakehead::exception_repr(e);
+            snakehead::list<snakehead::str> tmp_2 = snakehead::exception_notes(e);
             SNK_CHECK(63);
-            snakehead::print(tmp_2, tmp_3);
+            snakehead::print(tmp_1, tmp_2);
         }));
     SNK_PASS
     Note* n = snakehead::exception_with<Note>(snakehead::box(snakehead::str("with notes")));
@@ -212,9 +212,9 @@ void main()
         [&] {
             SNK_FRAME(void);
             // L66: print(n.__notes__)
-            snakehead::list<snakehead::str> tmp_4 = snakehead::exception_notes(n);
+            snakehead::list<snakehead::str> tmp_3 = snakehead::exception_notes(n);
             SNK_CHECK(66);
-            snakehead::print(tmp_4);
+            snakehead::print(tmp_3);
         },
         snakehead::except<snakehead::AttributeError>([&](snakehead::AttributeError* a) {
             snakehead::print("AttributeError:", snakehead::exception_str(a));
@@ -223,11 +223,11 @@ void main()
     snakehead::exception_add_note(n, "first");
     snakehead::exception_add_note(n, "second");
     // L71: print(n.__notes__, len(n.__notes__))
+    snakehead::list<snakehead::str> tmp_4 = snakehead::exception_notes(n);
+    SNK_CHECK(71);
     snakehead::list<snakehead::str> tmp_5 = snakehead::exception_notes(n);
     SNK_CHECK(71);
-    snakehead::list<snakehead::str> tmp_6 = snakehead::exception_notes(n);
-    SNK_CHECK(71);
-    snakehead::print(tmp_5, snakehead::len(tmp_6));
+    snakehead::print(tmp_4, snakehead::len(tmp_5));
     snakehead::try_(
         [&] {
             SNK_FRAME(void);
@@ -237,10 +237,10 @@ void main()
         snakehead::except<Note>([&](Note* caught) {
             SNK_FRAME(void);
             // L75: print(caught is n, caught.__notes__)
-            bool tmp_7 = snakehead::same_object(caught, n);
-            snakehead::list<snakehead::str> tmp_8 = snakehead::exception_notes(caught);
+            bool tmp_6 = snakehead::same_object(caught, n);
+            snakehead::list<snakehead::str> tmp_7 = snakehead::exception_notes(caught);
             SNK_CHECK(75);
-            snakehead::print(tmp_7, tmp_8);
+            snakehead::print(tmp_6, tmp_7);
         }));
     SNK_PASS
 }

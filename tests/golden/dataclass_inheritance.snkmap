@@ -79,5 +79,5 @@ f 471 480 92 show
 553 111 print(Shape("a", 3) in shapes)
 556 112 root = Node(1)
 557 113 leaf = Leaf(2, root, 0.5)
-558 114 print(leaf, leaf.parent, Leaf(3, leaf))
-f 484 560 96 main
+559 114 print(leaf, leaf.parent, Leaf(3, leaf))
+f 484 564 96 main

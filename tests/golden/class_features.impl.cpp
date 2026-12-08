@@ -244,7 +244,11 @@ void main()
     Item* a = snakehead::init(snakehead::make<Item>(), "  Apple ",
                               snakehead::list<snakehead::str>{"red"}, 0);
     SNK_CHECK(67);
-    snakehead::print(a->str_(), a->name, a->qty);
+    // L68: print(a, a.name, a.qty)
+    snakehead::str __snk_print_arg1_68_4 = a->name;
+    snakehead::Int __snk_print_arg2_68_4 = a->qty;
+    snakehead::str __snk_print_text0_68_4 = a->str_();
+    snakehead::print(__snk_print_text0_68_4, __snk_print_arg1_68_4, __snk_print_arg2_68_4);
     Item* b = snakehead::init(snakehead::make<Item>(), "apple",
                               snakehead::list<snakehead::str>{"red"}, 1);
     SNK_CHECK(69);
@@ -331,15 +335,18 @@ void main()
                      snakehead::init(point_obj_2.make(), 1, 2)->eq_(snakehead::init(point_obj_3.make(), 3, 0)));
     Money m{1234};
     // L90: print(m, repr(m), str(m), f"{m}", [m, Money(5)])
+    snakehead::str __snk_print_arg1_90_4 = snakehead::str(snakehead::repr_text(m));
+    snakehead::str __snk_print_arg2_90_4 = m.str_();
+    SNK_CHECK(90);
+    // L90: print(m, repr(m), str(m), f"{m}", [m, Money(5)])
     snakehead::str __str___1 = m.str_();
     SNK_CHECK(90);
-    snakehead::str tmp_9 = snakehead::str(snakehead::repr_text(m));
-    snakehead::str __str___2 = m.str_();
+    snakehead::str __snk_print_arg3_90_4 = snakehead::format(__str___1);
+    snakehead::list<Money> __snk_print_arg4_90_4{m, Money{5}};
+    snakehead::str __snk_print_text0_90_4 = m.str_();
     SNK_CHECK(90);
-    snakehead::str __str___3 = m.str_();
-    SNK_CHECK(90);
-    snakehead::print(__str___1, tmp_9, __str___2, snakehead::format(__str___3),
-                     snakehead::list<Money>{m, Money{5}});
+    snakehead::print(__snk_print_text0_90_4, __snk_print_arg1_90_4, __snk_print_arg2_90_4,
+                     __snk_print_arg3_90_4, __snk_print_arg4_90_4);
     // L91: items.remove(Item("pear", []))
     Item* item_7 = snakehead::init(snakehead::make<Item>(), "pear",
                                    snakehead::list<snakehead::str>(), 1);

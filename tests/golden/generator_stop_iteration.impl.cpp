@@ -497,11 +497,16 @@ void main()
             SNK_CHECK(62);
         },
         snakehead::except<snakehead::RuntimeError>([&](snakehead::RuntimeError* e) {
-            snakehead::print("RuntimeError:", snakehead::exception_str(e), "| cause",
-                             snakehead::type_attr_name(snakehead::type_of(snakehead::exception_cause(e))),
-                             "| context",
-                             snakehead::same_object(snakehead::exception_context(e), snakehead::exception_cause(e)),
-                             snakehead::exception_suppress_context(e));
+            // L65: print("RuntimeError:", e, "| cause", type(e.__cause__).__name__, "| context",
+            //            e.__context__ is e.__cause__, e.__suppress_context__)
+            snakehead::str __snk_print_arg3_65_8 = snakehead::type_attr_name(snakehead::type_of(snakehead::exception_cause(e)));
+            bool __snk_print_arg5_65_8 = snakehead::same_object(snakehead::exception_context(e),
+                                                                snakehead::exception_cause(e));
+            bool __snk_print_arg6_65_8 = snakehead::exception_suppress_context(e);
+            snakehead::str __snk_print_text1_65_8 = snakehead::exception_str(e);
+            snakehead::print("RuntimeError:", __snk_print_text1_65_8, "| cause",
+                             __snk_print_arg3_65_8, "| context", __snk_print_arg5_65_8,
+                             __snk_print_arg6_65_8);
         }));
     SNK_PASS
     snakehead::try_(
@@ -515,8 +520,11 @@ void main()
             SNK_CHECK(69);
         },
         snakehead::except<snakehead::RuntimeError>([&](snakehead::RuntimeError* e) {
-            snakehead::print("RuntimeError:", snakehead::exception_str(e), "| cause",
-                             snakehead::exception_repr_or_none(snakehead::exception_cause(e)));
+            // L72: print("RuntimeError:", e, "| cause", repr(e.__cause__))
+            snakehead::str __snk_print_arg3_72_8 = snakehead::exception_repr_or_none(snakehead::exception_cause(e));
+            snakehead::str __snk_print_text1_72_8 = snakehead::exception_str(e);
+            snakehead::print("RuntimeError:", __snk_print_text1_72_8, "| cause",
+                             __snk_print_arg3_72_8);
         }));
     SNK_PASS
     snakehead::Generator<snakehead::Int, snakehead::NoneType, snakehead::NoneType>* t = snakehead::make<::snk::generator_stop_iteration::thrown>();
@@ -532,8 +540,11 @@ void main()
             SNK_CHECK(77);
         },
         snakehead::except<snakehead::RuntimeError>([&](snakehead::RuntimeError* e) {
-            snakehead::print("RuntimeError:", snakehead::exception_str(e), "| cause",
-                             snakehead::exception_repr_or_none(snakehead::exception_cause(e)));
+            // L79: print("RuntimeError:", e, "| cause", repr(e.__cause__))
+            snakehead::str __snk_print_arg3_79_8 = snakehead::exception_repr_or_none(snakehead::exception_cause(e));
+            snakehead::str __snk_print_text1_79_8 = snakehead::exception_str(e);
+            snakehead::print("RuntimeError:", __snk_print_text1_79_8, "| cause",
+                             __snk_print_arg3_79_8);
         }));
     SNK_PASS
     snakehead::try_(

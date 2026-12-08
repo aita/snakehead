@@ -247,7 +247,10 @@ void make(snakehead::str name, double value)
             SNK_FRAME(void);
             Gauge* g = snakehead::init(gauge_obj.make(), name, value, "V");
             SNK_CHECK(63);
-            snakehead::print(g->str_(), g->history);
+            // L64: print(g, g.history)
+            snakehead::list<double> __snk_print_arg1_64_8 = g->history;
+            snakehead::str __snk_print_text0_64_8 = g->str_();
+            snakehead::print(__snk_print_text0_64_8, __snk_print_arg1_64_8);
         },
         snakehead::except<BadValue>([&](BadValue* e) {
             snakehead::print("error:", e->what);
@@ -270,13 +273,20 @@ void main()
     SNK_CHECK(71);
     Dial* d = snakehead::init(dial_obj.make(), "d", -5.0, 3);
     SNK_CHECK(72);
-    snakehead::print(d->str_(), d->history);
+    // L73: print(d, d.history)
+    snakehead::list<double> __snk_print_arg1_73_4 = d->history;
+    snakehead::str __snk_print_text0_73_4 = d->str_();
+    snakehead::print(__snk_print_text0_73_4, __snk_print_arg1_73_4);
     snakehead::try_(
         [&] {
             SNK_FRAME(void);
             Panel* p = snakehead::init(panel_obj.make(), "p", 2.0);
             SNK_CHECK(75);
-            snakehead::print(p->str_(), p->label, p->history);
+            // L76: print(p, p.label, p.history)
+            snakehead::str __snk_print_arg1_76_8 = p->label;
+            snakehead::list<double> __snk_print_arg2_76_8 = p->history;
+            snakehead::str __snk_print_text0_76_8 = p->str_();
+            snakehead::print(__snk_print_text0_76_8, __snk_print_arg1_76_8, __snk_print_arg2_76_8);
             snakehead::init(panel_obj_1.make(), "q", -2.0);
             SNK_CHECK(77);
         },

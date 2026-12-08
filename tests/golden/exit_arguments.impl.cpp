@@ -46,8 +46,13 @@ bool Manager::exit_(const snakehead::Descriptor* exc_type, snakehead::BaseExcept
         return false;
     }
     bool shown = tb != nullptr || snakehead::type_attr_name(exc_type) == "GeneratorExit";
-    snakehead::print(name, snakehead::type_repr(exc_type), snakehead::type_attr_name(exc_type),
-                     snakehead::exception_repr_or_none(exc), shown);
+    // L21: print(self.name, exc_type, exc_type.__name__, repr(exc), shown)
+    snakehead::str __snk_print_arg0_21_8 = name;
+    snakehead::str __snk_print_arg2_21_8 = snakehead::type_attr_name(exc_type);
+    snakehead::str __snk_print_arg3_21_8 = snakehead::exception_repr_or_none(exc);
+    snakehead::str __snk_print_text1_21_8 = snakehead::type_repr(exc_type);
+    snakehead::print(__snk_print_arg0_21_8, __snk_print_text1_21_8, __snk_print_arg2_21_8,
+                     __snk_print_arg3_21_8, shown);
     return name == "swallow";
 }
 

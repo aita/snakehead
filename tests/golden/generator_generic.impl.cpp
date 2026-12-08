@@ -171,9 +171,10 @@ void main()
     while (each_3->__snk_next(p)) {
         SNK_SAFEPOINT(65);
         // L66: print(p, p.x)
-        snakehead::str __str___1 = p->str_();
+        snakehead::Int __snk_print_arg1_66_8 = p->x;
+        snakehead::str __snk_print_text0_66_8 = p->str_();
         SNK_CHECK(66);
-        snakehead::print(__str___1, p->x);
+        snakehead::print(__snk_print_text0_66_8, __snk_print_arg1_66_8);
     }
     SNK_CHECK(65);
     snakehead::Int v;

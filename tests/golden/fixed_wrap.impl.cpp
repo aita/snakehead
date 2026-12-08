@@ -341,18 +341,20 @@ void main()
     std::uint64_t occ = b->occupied();
     SNK_CHECK(119);
     // L120: print(b, popcount(occ), popcount(~occ), lsb(b.black), squares(RANK_8)[-1])
-    snakehead::str __str___1 = b->str_();
-    snakehead::Int popcount_1 = ::snk::fixed_wrap::popcount(occ);
+    snakehead::Int __snk_print_arg1_120_4 = ::snk::fixed_wrap::popcount(occ);
     SNK_CHECK(120);
-    snakehead::Int popcount_2 = ::snk::fixed_wrap::popcount(snakehead::fixed_xor<std::uint64_t>(occ,
-                                                                                                static_cast<std::uint64_t>(std::uint64_t{18446744073709551615ULL})));
+    snakehead::Int __snk_print_arg2_120_4 = ::snk::fixed_wrap::popcount(snakehead::fixed_xor<std::uint64_t>(occ,
+                                                                                                            static_cast<std::uint64_t>(std::uint64_t{18446744073709551615ULL})));
     SNK_CHECK(120);
-    snakehead::Int lsb_1 = ::snk::fixed_wrap::lsb(b->black);
+    snakehead::Int __snk_print_arg3_120_4 = ::snk::fixed_wrap::lsb(b->black);
     SNK_CHECK(120);
+    // L120: print(b, popcount(occ), popcount(~occ), lsb(b.black), squares(RANK_8)[-1])
     snakehead::list<snakehead::Int> squares_1 = ::snk::fixed_wrap::squares(RANK_8);
     SNK_CHECK(120);
-    snakehead::Int tmp_1 = squares_1[-1];
-    snakehead::print(__str___1, popcount_1, popcount_2, lsb_1, tmp_1);
+    snakehead::Int __snk_print_arg4_120_4 = squares_1[-1];
+    snakehead::str __snk_print_text0_120_4 = b->str_();
+    snakehead::print(__snk_print_text0_120_4, __snk_print_arg1_120_4, __snk_print_arg2_120_4,
+                     __snk_print_arg3_120_4, __snk_print_arg4_120_4);
     // L121: print(squares(king_moves(0)), squares(king_moves(63)), popcount(king_moves(27)))
     std::uint64_t king_moves_1 = ::snk::fixed_wrap::king_moves(0);
     SNK_CHECK(121);
@@ -364,9 +366,9 @@ void main()
     SNK_CHECK(121);
     std::uint64_t king_moves_3 = ::snk::fixed_wrap::king_moves(27);
     SNK_CHECK(121);
-    snakehead::Int popcount_3 = ::snk::fixed_wrap::popcount(king_moves_3);
+    snakehead::Int popcount_1 = ::snk::fixed_wrap::popcount(king_moves_3);
     SNK_CHECK(121);
-    snakehead::print(squares_2, squares_3, popcount_3);
+    snakehead::print(squares_2, squares_3, popcount_1);
     std::uint64_t x = static_cast<std::uint64_t>(5);
     x = snakehead::fixed_sub<std::uint64_t>(x, static_cast<std::uint64_t>(7));
     x = snakehead::fixed_mul<std::uint64_t>(x, static_cast<std::uint64_t>(3));

@@ -299,20 +299,24 @@ void main()
     Labelled* lab = snakehead::init(snakehead::make<Labelled>(), 2.0, "box");
     SNK_CHECK(70);
     // L71: print(lab.describe(), lab.area(), lab, str(lab), repr(lab), f"[{lab}] {lab!r}", [lab])
-    snakehead::str describe_2 = lab->describe();
+    snakehead::str __snk_print_arg0_71_4 = lab->describe();
     SNK_CHECK(71);
-    double area_2 = lab->area();
+    double __snk_print_arg1_71_4 = lab->area();
     SNK_CHECK(71);
-    snakehead::str __str___1 = lab->str_();
+    snakehead::str __snk_print_arg3_71_4 = lab->str_();
     SNK_CHECK(71);
-    snakehead::str __str___2 = lab->str_();
-    SNK_CHECK(71);
-    snakehead::str tmp_1 = snakehead::str(repr_text(lab));
+    snakehead::str __snk_print_arg4_71_4 = snakehead::str(repr_text(lab));
+    // L71: print(lab.describe(), lab.area(), lab, str(lab), repr(lab), f"[{lab}] {lab!r}", [lab])
     snakehead::str __format___1 = lab->format_("");
     SNK_CHECK(71);
-    snakehead::print(describe_2, area_2, __str___1, __str___2, tmp_1,
-                     snakehead::format("[", __format___1, "] ", snakehead::str(repr_text(lab))),
-                     snakehead::list<Labelled*>{lab});
+    snakehead::str __snk_print_arg5_71_4 = snakehead::format("[", __format___1, "] ",
+                                                             snakehead::str(repr_text(lab)));
+    snakehead::list<Labelled*> __snk_print_arg6_71_4{lab};
+    snakehead::str __snk_print_text2_71_4 = lab->str_();
+    SNK_CHECK(71);
+    snakehead::print(__snk_print_arg0_71_4, __snk_print_arg1_71_4, __snk_print_text2_71_4,
+                     __snk_print_arg3_71_4, __snk_print_arg4_71_4, __snk_print_arg5_71_4,
+                     __snk_print_arg6_71_4);
     auto [p, q] = std::pair<Point*, Point*>{snakehead::init(snakehead::make<Point>(), 1, 2),
                                             snakehead::init(snakehead::make<Point>(), 1, 2)};
     snakehead::print(p->eq_(q), !p->eq_(q), p->eq_(snakehead::init(point_obj.make(), 2, 1)),
@@ -323,20 +327,23 @@ void main()
                                      snakehead::init(snakehead::make<Point>(), 1, 2),
                                      snakehead::init(snakehead::make<Point>(), 3, 4), 1.0);
     // L76: print(seg == other, seg != Segment(p, p), seg, repr(seg), [seg])
-    bool tmp_2 = !seg->eq_(snakehead::init(segment_obj_1.make(), p, p, 1.0));
-    snakehead::str __str___3 = seg->str_();
+    bool __snk_print_arg0_76_4 = seg->eq_(other);
+    bool __snk_print_arg1_76_4 = !seg->eq_(snakehead::init(segment_obj_1.make(), p, p, 1.0));
+    snakehead::str __snk_print_arg3_76_4 = snakehead::str(repr_text(seg));
+    snakehead::list<Segment*> __snk_print_arg4_76_4{seg};
+    snakehead::str __snk_print_text2_76_4 = seg->str_();
     SNK_CHECK(76);
-    snakehead::print(seg->eq_(other), tmp_2, __str___3, snakehead::str(repr_text(seg)),
-                     snakehead::list<Segment*>{seg});
+    snakehead::print(__snk_print_arg0_76_4, __snk_print_arg1_76_4, __snk_print_text2_76_4,
+                     __snk_print_arg3_76_4, __snk_print_arg4_76_4);
     // L77: nan_seg = Segment(p, q, float("nan"))
-    double tmp_3 = snakehead::parse_float("nan");
+    double tmp_1 = snakehead::parse_float("nan");
     SNK_CHECK(77);
-    Segment* nan_seg = snakehead::init(segment_obj_2.make(), p, q, tmp_3);
+    Segment* nan_seg = snakehead::init(segment_obj_2.make(), p, q, tmp_1);
     // L78: print(nan_seg == nan_seg, nan_seg == Segment(p, q, float("nan")))
-    double tmp_4 = snakehead::parse_float("nan");
+    double tmp_2 = snakehead::parse_float("nan");
     SNK_CHECK(78);
     snakehead::print(nan_seg->eq_(nan_seg),
-                     nan_seg->eq_(snakehead::init(segment_obj_3.make(), p, q, tmp_4)));
+                     nan_seg->eq_(snakehead::init(segment_obj_3.make(), p, q, tmp_2)));
     std::tuple<snakehead::Int, snakehead::str, double> t = std::tuple<snakehead::Int, snakehead::str, double>{1,
                                                                                                               "a",
                                                                                                               2.5};

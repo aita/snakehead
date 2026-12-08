@@ -37,7 +37,7 @@ let definite_assignment (p : program) =
    or as what a function returning None returns (a lambda's body). After the restrictions,
    whose messages say more of the cases they know (a raising call, a re-entering host call). *)
 let none_values (m : module_) =
-  let returns_none (x : expr) = match x.e with Call _ | CallValue _ -> x.ty = TNone | _ -> false in
+  let returns_none (x : expr) = match x.e with Call _ | CallValue _ | Comp _ -> x.ty = TNone | _ -> false in
   let rec operand (x : expr) =
     if returns_none x then
       Syntax.Diag.error x.loc "this call returns None, which is not a value: make the call a statement of its own";

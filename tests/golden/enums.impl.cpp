@@ -197,7 +197,11 @@ void main()
     snakehead::print(snakehead::list<Mode>{Mode::SAFE, Mode::FAST},
                      snakehead::format(snakehead::str(repr_text(Mode::FAST)), " ", Mode::SAFE));
     Order* o = snakehead::init(order_obj.make(), 7, Mode::FAST);
-    snakehead::print(o->str_(), o->mode == Mode::FAST, o->mode != Mode::SAFE);
+    // L126: print(o, o.mode == Mode.FAST, o.mode != Mode.SAFE)
+    bool __snk_print_arg1_126_4 = o->mode == Mode::FAST;
+    bool __snk_print_arg2_126_4 = o->mode != Mode::SAFE;
+    snakehead::str __snk_print_text0_126_4 = o->str_();
+    snakehead::print(__snk_print_text0_126_4, __snk_print_arg1_126_4, __snk_print_arg2_126_4);
     Tile t{2, Mode::SAFE};
     snakehead::print(t.x, t.kind, t.kind == Mode::SAFE);
     // L129: print(str(State.WALKING), State(10), Mode("safe"))

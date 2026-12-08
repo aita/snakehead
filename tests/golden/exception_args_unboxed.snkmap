@@ -23,9 +23,9 @@ l 107 109
 111 36 try:
 115 37 raise KindError(Kind.PARSE, (3, 4))
 l 112 120
-122 39 print(k.kind, k, repr(k), len(k.args))
-l 121 124
-125 36 try:
-f 94 126 31 main
-129 42 main()
-f 130 136 1 <module>
+123 39 print(k.kind, k, repr(k), len(k.args))
+l 121 129
+130 36 try:
+f 94 131 31 main
+134 42 main()
+f 135 141 1 <module>

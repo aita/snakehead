@@ -3081,7 +3081,11 @@ Besides those of the sections above (`print`, `len`, `abs`, `int`, `float`, `str
 their facts in `Builtin_facts` (`tests/cases/builtins_more.py`):
 
 - `print(..., sep=s, end=e)`: strs (or None, the default), evaluated after the values in the
-  order written (`snakehead::print_with`, `print_stderr_with` with `file=sys.stderr`). The text
+  order written (`snakehead::print_with`, `print_stderr_with` with `file=sys.stderr`). Every
+  argument is evaluated first, then each value is converted to its text in order (its `__str__`
+  where its class has one), as CPython does: where a conversion comes before an argument that
+  can have effects, the values are held in hidden locals first
+  (`tests/cases/print_argument_order.py`). The text
   goes to the stream as it is, so a line may be written in parts (`end=""`); a line sink
   (`set_line_sink`, a host collecting each thread's lines) gets a line once its newline is
   written. In the browser build without node each write is shown as a line of its own.

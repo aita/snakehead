@@ -505,10 +505,14 @@ void optional_fields_printed()
     snakehead::print(p->str_());
     snakehead::print(snakehead::list<Tree*>{a->parent, b->parent}, p->kids);
     // L148: print(Holder(Named("x")), Holder(None))
+    // L148: print(Holder(Named("x")), Holder(None))
     Named* named_1 = snakehead::init(snakehead::make<Named>(), "x");
     SNK_CHECK(148);
-    snakehead::print(snakehead::init(holder_obj.make(), named_1)->str_(),
-                     snakehead::init(holder_obj_1.make(), nullptr)->str_());
+    Holder* __snk_print_arg0_148_4 = snakehead::init(holder_obj.make(), named_1);
+    Holder* __snk_print_arg1_148_4 = snakehead::init(holder_obj_1.make(), nullptr);
+    snakehead::str __snk_print_text0_148_4 = __snk_print_arg0_148_4->str_();
+    snakehead::str __snk_print_text1_148_4 = __snk_print_arg1_148_4->str_();
+    snakehead::print(__snk_print_text0_148_4, __snk_print_text1_148_4);
     snakehead::list<Tree*> xs{nullptr, a};
     snakehead::print(xs, std::pair<Tree*, snakehead::Int>{a->parent, 3});
 }

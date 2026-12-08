@@ -96,20 +96,20 @@ void main()
     snakehead::print(tmp_5, tmp_6, total_2);
     Pair<snakehead::Int>* p = snakehead::init(pair_obj.make(), 2, 3);
     // L92: print(p, p.total(), p.twice())
-    snakehead::str __str___1 = p->str_();
-    snakehead::Int total_3 = p->total();
+    snakehead::Int __snk_print_arg1_92_4 = p->total();
     SNK_CHECK(92);
-    snakehead::Int twice_3 = p->twice();
+    snakehead::Int __snk_print_arg2_92_4 = p->twice();
     SNK_CHECK(92);
-    snakehead::print(__str___1, total_3, twice_3);
+    snakehead::str __snk_print_text0_92_4 = p->str_();
+    snakehead::print(__snk_print_text0_92_4, __snk_print_arg1_92_4, __snk_print_arg2_92_4);
     Pair<double>* q = snakehead::init(pair_obj_1.make(), 1.5, 2.5);
     // L94: print(q, q.total(), q.twice())
-    snakehead::str __str___2 = q->str_();
-    double total_4 = q->total();
+    double __snk_print_arg1_94_4 = q->total();
     SNK_CHECK(94);
-    double twice_4 = q->twice();
+    double __snk_print_arg2_94_4 = q->twice();
     SNK_CHECK(94);
-    snakehead::print(__str___2, total_4, twice_4);
+    snakehead::str __snk_print_text0_94_4 = q->str_();
+    snakehead::print(__snk_print_text0_94_4, __snk_print_arg1_94_4, __snk_print_arg2_94_4);
     Show<snakehead::Int>* s = snakehead::init(show_obj.make(), -3);
     SNK_CHECK(95);
     s->show();

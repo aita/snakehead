@@ -40,5 +40,5 @@ l 163 165
 166 39 try:
 167 44 x = Range(3)
 169 45 y = Range(3)
-171 46 print(x, y, x == y, x == r)
-f 125 172 33 main
+172 46 print(x, y, x == y, x == r)
+f 125 178 33 main

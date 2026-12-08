@@ -181,9 +181,13 @@ void tags()
                                                      snakehead::init(snakehead::make<Medal>(), "c", 3, "silver")};
     for (::snk::creatures::Tag* t : all_tags) {
         SNK_SAFEPOINT(60);
-        snakehead::print(t->str_(), snakehead::type_repr(snakehead::type_of(t)),
-                         t->eq_(snakehead::init(badge_obj.make(), "b", 2)), true,
-                         ::snk::creatures::Tag::KIND);
+        // L61: print(t, type(t), t == Badge("b", 2), hasattr(t, "KIND"), getattr(t, "KIND"))
+        const snakehead::Descriptor* __snk_print_arg1_61_8 = snakehead::type_of(t);
+        bool __snk_print_arg2_61_8 = t->eq_(snakehead::init(badge_obj.make(), "b", 2));
+        snakehead::str __snk_print_text0_61_8 = t->str_();
+        snakehead::str __snk_print_text1_61_8 = snakehead::type_repr(__snk_print_arg1_61_8);
+        snakehead::print(__snk_print_text0_61_8, __snk_print_text1_61_8, __snk_print_arg2_61_8,
+                         true, ::snk::creatures::Tag::KIND);
         if (snakehead::is<Medal>(t)) {
             snakehead::print("medal", static_cast<Medal*>(t)->metal, static_cast<Medal*>(t)->level);
         } else if (snakehead::is<::snk::creatures::Badge>(t)) {
@@ -195,9 +199,14 @@ void tags()
                          snakehead::is<Medal>(t));
     }
     ::snk::creatures::Spot s{1, 2};
-    snakehead::print(s, snakehead::type_repr(&::snk::creatures::Spot::descriptor),
-                     &::snk::creatures::Spot::descriptor == &::snk::creatures::Spot::descriptor,
-                     true, s.x, "creatures");
+    // L68: print(s, type(s), type(s) is Spot, hasattr(s, "y"), getattr(s, "x"), Spot.__module__)
+    const snakehead::Descriptor* __snk_print_arg1_68_4 = &::snk::creatures::Spot::descriptor;
+    bool __snk_print_arg2_68_4 = &::snk::creatures::Spot::descriptor == &::snk::creatures::Spot::descriptor;
+    bool __snk_print_arg3_68_4 = true;
+    snakehead::Int __snk_print_arg4_68_4 = s.x;
+    snakehead::str __snk_print_text1_68_4 = snakehead::type_repr(__snk_print_arg1_68_4);
+    snakehead::print(s, __snk_print_text1_68_4, __snk_print_arg2_68_4, __snk_print_arg3_68_4,
+                     __snk_print_arg4_68_4, "creatures");
 }
 
 // L71: def main() -> None:
@@ -233,10 +242,14 @@ void main()
         snakehead::str kind_1 = ::snk::creatures::kind(a);
         SNK_CHECK(74);
         snakehead::print(describe_1, "|", sound_1, "|", tricks_of_1, "|", kind_1);
-        snakehead::print(snakehead::type_repr(snakehead::type_of(a)),
-                         snakehead::type_attr_name(snakehead::type_of(a)),
-                         snakehead::type_of(a) == &Cat::descriptor,
-                         snakehead::is<::snk::creatures::Dog>(a));
+        // L75: print(type(a), type(a).__name__, type(a) is Cat, isinstance(a, Dog))
+        const snakehead::Descriptor* __snk_print_arg0_75_8 = snakehead::type_of(a);
+        snakehead::str __snk_print_arg1_75_8 = snakehead::type_attr_name(snakehead::type_of(a));
+        bool __snk_print_arg2_75_8 = snakehead::type_of(a) == &Cat::descriptor;
+        bool __snk_print_arg3_75_8 = snakehead::is<::snk::creatures::Dog>(a);
+        snakehead::str __snk_print_text0_75_8 = snakehead::type_repr(__snk_print_arg0_75_8);
+        snakehead::print(__snk_print_text0_75_8, __snk_print_arg1_75_8, __snk_print_arg2_75_8,
+                         __snk_print_arg3_75_8);
         ::snk::kinds::attributes(a);
         SNK_CHECK(76);
         snakehead::print(a->name);

@@ -1,0 +1,4 @@
+P.__init__: noraise; noalloc
+P.__str__: noraise; noalloc
+g: noraise; noalloc
+main: noraise; noalloc

@@ -488,11 +488,13 @@ void show(snakehead::Generator<snakehead::Int, snakehead::NoneType, snakehead::N
             SNK_CHECK(39);
         },
         snakehead::except<snakehead::ValueError>([&](snakehead::ValueError* x) {
-            snakehead::print(snakehead::type_attr_name(snakehead::type_of(x)),
-                             snakehead::exception_str(x), "| context",
-                             snakehead::exception_repr_or_none(snakehead::exception_context(x)),
-                             "| cause",
-                             snakehead::exception_repr_or_none(snakehead::exception_cause(x)));
+            // L41: print(type(x).__name__, x, "| context", repr(x.__context__), "| cause", repr(x.__cause__))
+            snakehead::str __snk_print_arg0_41_8 = snakehead::type_attr_name(snakehead::type_of(x));
+            snakehead::str __snk_print_arg3_41_8 = snakehead::exception_repr_or_none(snakehead::exception_context(x));
+            snakehead::str __snk_print_arg5_41_8 = snakehead::exception_repr_or_none(snakehead::exception_cause(x));
+            snakehead::str __snk_print_text1_41_8 = snakehead::exception_str(x);
+            snakehead::print(__snk_print_arg0_41_8, __snk_print_text1_41_8, "| context",
+                             __snk_print_arg3_41_8, "| cause", __snk_print_arg5_41_8);
         }));
     SNK_PASS
 }
@@ -618,8 +620,11 @@ void main()
             SNK_CHECK(79);
         },
         snakehead::except<snakehead::KeyError>([&](snakehead::KeyError* x) {
-            snakehead::print("KeyError", snakehead::exception_str(x), "| context",
-                             snakehead::exception_repr_or_none(snakehead::exception_context(x)));
+            // L81: print("KeyError", x, "| context", repr(x.__context__))
+            snakehead::str __snk_print_arg3_81_8 = snakehead::exception_repr_or_none(snakehead::exception_context(x));
+            snakehead::str __snk_print_text1_81_8 = snakehead::exception_str(x);
+            snakehead::print("KeyError", __snk_print_text1_81_8, "| context",
+                             __snk_print_arg3_81_8);
         }));
     SNK_PASS
 }

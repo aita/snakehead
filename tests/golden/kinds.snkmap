@@ -82,24 +82,24 @@ f 153 170 40 attributes
 173 58 def tags() -> None:
 179 59 all_tags: list[Tag] = [Tag("a"), Badge("b", 2), Medal("c", 3, "silver")]
 182 60 for t in all_tags:
-184 61 print(t, type(t), t == Badge("b", 2), hasattr(t, "KIND"), getattr(t, "KIND"))
-187 62 if isinstance(t, Medal):
-188 63 print("medal", t.metal, t.level)
-189 64 elif isinstance(t, Badge):
-190 65 print("badge", t.level)
-192 66 print(hasattr(t, "level"), getattr(t, "level", 0), hasattr(t, "metal"))
-197 67 s = Spot(1, 2)
-198 68 print(s, type(s), type(s) is Spot, hasattr(s, "y"), getattr(s, "x"), Spot.__module__)
-f 174 201 58 tags
-204 71 def main() -> None:
-210 72 zoo: list[Animal] = [Dog("rex", 3), Puppy("bit"), Cat("tom", 7), Lion("leo"), Animal("blob")]
-224 73 for a in zoo:
-227 74 print(describe(a), "|", a.sound(), "|", tricks_of(a), "|", kind(a))
-236 75 print(type(a), type(a).__name__, type(a) is Cat, isinstance(a, Dog))
-240 76 attributes(a)
-242 77 print(a.name)
-244 78 leo = zoo[3]
-245 79 print(getattr(leo, "mane"))
-246 80 print(Dog.__module__, Cat.__module__, Lion.__qualname__)
-247 81 tags()
-f 205 249 71 main
+185 61 print(t, type(t), t == Badge("b", 2), hasattr(t, "KIND"), getattr(t, "KIND"))
+191 62 if isinstance(t, Medal):
+192 63 print("medal", t.metal, t.level)
+193 64 elif isinstance(t, Badge):
+194 65 print("badge", t.level)
+196 66 print(hasattr(t, "level"), getattr(t, "level", 0), hasattr(t, "metal"))
+201 67 s = Spot(1, 2)
+203 68 print(s, type(s), type(s) is Spot, hasattr(s, "y"), getattr(s, "x"), Spot.__module__)
+f 174 210 58 tags
+213 71 def main() -> None:
+219 72 zoo: list[Animal] = [Dog("rex", 3), Puppy("bit"), Cat("tom", 7), Lion("leo"), Animal("blob")]
+233 73 for a in zoo:
+236 74 print(describe(a), "|", a.sound(), "|", tricks_of(a), "|", kind(a))
+246 75 print(type(a), type(a).__name__, type(a) is Cat, isinstance(a, Dog))
+253 76 attributes(a)
+255 77 print(a.name)
+257 78 leo = zoo[3]
+258 79 print(getattr(leo, "mane"))
+259 80 print(Dog.__module__, Cat.__module__, Lion.__qualname__)
+260 81 tags()
+f 214 262 71 main

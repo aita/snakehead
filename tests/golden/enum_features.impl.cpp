@@ -148,16 +148,19 @@ void main()
     SNK_CHECK(92);
     snakehead::print(Color_mix_1, Color_parse_2);
     // L93: print(Suit.HEARTS, repr(Suit.SPADES), [Suit.HEARTS, Suit.SPADES], f"{Suit.SPADES}", str(Suit.HEARTS))
-    snakehead::str Suit_str__1 = ::snk::enum_features::Suit_str_(Suit::HEARTS);
+    Suit __snk_print_arg0_93_4 = Suit::HEARTS;
+    snakehead::str __snk_print_arg1_93_4 = snakehead::str(repr_text(Suit::SPADES));
+    snakehead::list<Suit> __snk_print_arg2_93_4{Suit::HEARTS, Suit::SPADES};
+    // L93: print(Suit.HEARTS, repr(Suit.SPADES), [Suit.HEARTS, Suit.SPADES], f"{Suit.SPADES}", str(Suit.HEARTS))
+    snakehead::str Suit_str__1 = ::snk::enum_features::Suit_str_(Suit::SPADES);
     SNK_CHECK(93);
-    snakehead::str tmp_14 = snakehead::str(repr_text(Suit::SPADES));
-    snakehead::list<Suit> tmp_15 = snakehead::list<Suit>{Suit::HEARTS, Suit::SPADES};
-    snakehead::str Suit_str__2 = ::snk::enum_features::Suit_str_(Suit::SPADES);
+    snakehead::str __snk_print_arg3_93_4 = snakehead::format(Suit_str__1);
+    snakehead::str __snk_print_arg4_93_4 = ::snk::enum_features::Suit_str_(Suit::HEARTS);
     SNK_CHECK(93);
-    snakehead::str tmp_16 = snakehead::format(Suit_str__2);
-    snakehead::str Suit_str__3 = ::snk::enum_features::Suit_str_(Suit::HEARTS);
+    snakehead::str __snk_print_text0_93_4 = ::snk::enum_features::Suit_str_(__snk_print_arg0_93_4);
     SNK_CHECK(93);
-    snakehead::print(Suit_str__1, tmp_14, tmp_15, tmp_16, Suit_str__3);
+    snakehead::print(__snk_print_text0_93_4, __snk_print_arg1_93_4, __snk_print_arg2_93_4,
+                     __snk_print_arg3_93_4, __snk_print_arg4_93_4);
     // L94: print(Perm(8))
     std::int64_t member_6 = enum_index_(Perm{}, 8);
     if (member_6 < 0) {

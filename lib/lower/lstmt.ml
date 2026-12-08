@@ -227,6 +227,10 @@ and lstmt_ fx sx (s : stmt) : C.stmt list =
     | CallValue (c, _, _) when Semantic.Effects.value_raises c.ty <> [] ->
       let pre, ce, _ = lcall_value fx sx x in
       split pre [ C.s (C.ExprS ce); check_stmt fx sx ]
+    | Comp (b, _) ->
+      (* a statement's value is not read: a comprehension's loops (or a print() that held its
+         arguments before converting them) run for their effects only *)
+      split (lblock fx sx b) []
     | _ ->
       let pre, ce = lexpr fx sx x in
       split pre [ C.s (C.ExprS ce) ])

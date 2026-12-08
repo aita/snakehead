@@ -37,27 +37,27 @@ g 223
 239 61 def make(name: str, value: float) -> None:
 245 62 try:
 248 63 g = Gauge(name, value)
-250 64 print(g, g.history)
-l 246 251
-253 66 print("error:", e.what)
-l 252 254
-255 62 try:
-f 240 256 61 make
-259 69 def main() -> None:
-267 70 make("v", 1.5)
-269 71 make("w", -1.0)
-271 72 d = Dial("d", -5.0, 3)
-273 73 print(d, d.history)
-274 74 try:
-277 75 p = Panel("p", 2.0)
-279 76 print(p, p.label, p.history)
-280 77 Panel("q", -2.0)
-l 275 282
-284 79 print("error:", e.what)
-l 283 285
-286 74 try:
-287 80 b = Box(2, h=3)
-288 81 print(b, Box(1, h=2, depth=5), b == Box(2, h=3, depth=1))
-289 82 s = Spot(1, 2)
-290 83 print(s, s.z, s == Spot(1, 2))
-f 260 291 69 main
+251 64 print(g, g.history)
+l 246 254
+256 66 print("error:", e.what)
+l 255 257
+258 62 try:
+f 240 259 61 make
+262 69 def main() -> None:
+270 70 make("v", 1.5)
+272 71 make("w", -1.0)
+274 72 d = Dial("d", -5.0, 3)
+277 73 print(d, d.history)
+280 74 try:
+283 75 p = Panel("p", 2.0)
+286 76 print(p, p.label, p.history)
+290 77 Panel("q", -2.0)
+l 281 292
+294 79 print("error:", e.what)
+l 293 295
+296 74 try:
+297 80 b = Box(2, h=3)
+298 81 print(b, Box(1, h=2, depth=5), b == Box(2, h=3, depth=1))
+299 82 s = Spot(1, 2)
+300 83 print(s, s.z, s == Spot(1, 2))
+f 263 301 69 main

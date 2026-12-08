@@ -160,7 +160,10 @@ void main()
                      m->eq_(n));
     Slot* s = snakehead::init(snakehead::make<Slot>(), std::variant<Reg,
                               std::monostate>{std::in_place_index<1>});
-    snakehead::print(s->str_(), s->reg.index() == 1);
+    // L45: print(s, s.reg is None)
+    bool __snk_print_arg1_45_4 = s->reg.index() == 1;
+    snakehead::str __snk_print_text0_45_4 = s->str_();
+    snakehead::print(__snk_print_text0_45_4, __snk_print_arg1_45_4);
     s->reg = std::variant<Reg, std::monostate>{std::in_place_index<0>, Reg{7}};
     snakehead::print(s->str_());
 }

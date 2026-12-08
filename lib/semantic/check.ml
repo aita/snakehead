@@ -1970,21 +1970,84 @@ and builtin_print fs loc args (kws : A.keyword list) =
         seps := !seps @ [ (a, k.value) ]
       | Some a, _ -> error k.kloc "print(%s=...) is not supported yet" a
       | None, _ -> error k.kloc "** arguments are not supported") kws;
-  let xs = List.map (fun a -> let x = as_bound (check_expr fs a) in no_any x "printing it"; printable_check a.A.loc x.ty; via_str x) args in
-  if !seps = [] then call_builtin (Print (!stderr, false)) TNone loc xs
-  else begin
-    let checked = List.map (fun (a, (v : A.expr)) ->
-        let x = match v.desc with
-          | A.Constant A.None_ -> mk (Str (if a = "sep" then " " else "\n")) TStr v.loc
-          | _ -> check_expr fs v in
-        if x.ty <> TStr then error v.loc "print()'s %s must be a str or None (CPython raises TypeError)" a;
-        (a, x)) !seps in
-    let get a d = match List.assoc_opt a checked with Some x -> x | None -> mk (Str d) TStr loc in
-    let n = List.length xs in
-    (* evaluated: the values, then sep and end in the order they are written *)
-    let written = List.map (fun (a, _) -> if a = "sep" then 0 else 1) checked in
-    let order = List.init n (fun i -> i + 2) @ written @ List.filter (fun i -> not (List.mem i written)) [ 0; 1 ] in
-    call_builtin_ (Print (!stderr, true)) TNone loc (get "sep" " " :: get "end" "\n" :: xs) order
+  let simple (x : expr) =
+    match x.e with
+    | Local v -> not v.boxed
+    | Self | Int _ | Float _ | Bool _ | Str _ | Const _ | None_ -> true
+    | _ -> false in
+  (* the values, and the text print shows for each (a class's __str__, which is a call, where it
+     has one) *)
+  let vals = List.map (fun a ->
+      let x = as_bound (check_expr fs a) in no_any x "printing it"; printable_check a.A.loc x.ty; x) args in
+  let texts = List.map via_str vals in
+  let checked = List.map (fun (a, (v : A.expr)) ->
+      let x = match v.desc with
+        | A.Constant A.None_ -> mk (Str (if a = "sep" then " " else "\n")) TStr v.loc
+        | _ -> check_expr fs v in
+      if x.ty <> TStr then error v.loc "print()'s %s must be a str or None (CPython raises TypeError)" a;
+      (a, x)) !seps in
+  let n = List.length vals in
+  (* CPython evaluates every argument, and sep and end, first, then converts each value to text
+     in order. Where a conversion (a __str__ call) comes before an argument that can have
+     effects (another conversion, a call, sep= or end=), the direct call would let C++ run the
+     conversion first, or the conversions in another order: the values are held in hidden locals
+     first, then the texts. Zero- and one-argument print()s, and those with nothing to reorder,
+     keep the direct call. *)
+  let va = Array.of_list vals and ta = Array.of_list texts in
+  let needs_pre = ref false in
+  for i = 0 to n - 1 do
+    if not (ta.(i) == va.(i)) then begin
+      for j = i + 1 to n - 1 do
+        if (not (simple va.(j))) || not (ta.(j) == va.(j)) then needs_pre := true
+      done;
+      if List.exists (fun (_, x) -> not (simple x)) checked then needs_pre := true
+    end
+  done;
+  if not !needs_pre then begin
+    if !seps = [] then call_builtin (Print (!stderr, false)) TNone loc texts
+    else begin
+      let get a d = match List.assoc_opt a checked with Some x -> x | None -> mk (Str d) TStr loc in
+      (* evaluated: the values, then sep and end in the order they are written *)
+      let written = List.map (fun (a, _) -> if a = "sep" then 0 else 1) checked in
+      let order = List.init n (fun i -> i + 2) @ written @ List.filter (fun i -> not (List.mem i written)) [ 0; 1 ] in
+      call_builtin_ (Print (!stderr, true)) TNone loc (get "sep" " " :: get "end" "\n" :: texts) order
+    end
+  end else begin
+    let pre = ref [] in
+    let hold name cname (x : expr) =
+      let v = new_var name x.ty in
+      v.cname_ <- cname;
+      pre := !pre @ [ mk_stmt (Assign (v, x)) loc ];
+      mk (Local v) x.ty x.loc in
+    (* every value first, in order *)
+    let held = List.mapi (fun k x ->
+        if simple x then x else hold (Hidden.print_arg k) (Hidden.print_arg_cpp k loc) x) vals in
+    (* then sep and end, in the order they are written *)
+    let checked = List.map (fun (a, x) ->
+        (a, if simple x then x else hold (Hidden.print_sep a) (Hidden.print_sep_cpp a loc) x)) checked in
+    (* then each text, in order *)
+    let res = ref None in
+    let held_texts = List.mapi (fun k (v : expr) ->
+        let c = via_str v in
+        if c == v then c
+        else begin
+          let t = hold (Hidden.print_text k) (Hidden.print_text_cpp k loc) c in
+          (match t.e with Local tv -> res := Some tv | _ -> assert false);
+          t
+        end) held in
+    let call =
+      if !seps = [] then call_builtin (Print (!stderr, false)) TNone loc held_texts
+      else begin
+        let get a d = match List.assoc_opt a checked with Some x -> x | None -> mk (Str d) TStr loc in
+        (* all held: nothing is left for C++ to order *)
+        call_builtin_ (Print (!stderr, true)) TNone loc (get "sep" " " :: get "end" "\n" :: held_texts)
+          (List.init (n + 2) Fun.id)
+      end in
+    pre := !pre @ [ mk_stmt (ExprStmt call) loc ];
+    (* print is no value: the Comp's own (a text just made) is never read, but a Comp is how
+       statements before an expression are held (as with "...".format's arguments) *)
+    let v = match !res with Some v -> v | None -> assert false in
+    mk (Comp (!pre, v)) TNone loc
   end
 
 and builtin_next fs loc args kws =

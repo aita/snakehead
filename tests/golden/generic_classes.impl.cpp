@@ -173,7 +173,14 @@ void main()
                                                                                snakehead::list<snakehead::Int>{1, 2},
                                                                                5);
     q->value.append(3);
-    snakehead::print(p->str_(), q->str_(), p->key, q->value, q->count);
+    // L89: print(p, q, p.key, q.value, q.count)
+    snakehead::str __snk_print_arg2_89_4 = p->key;
+    snakehead::list<snakehead::Int> __snk_print_arg3_89_4 = q->value;
+    snakehead::Int __snk_print_arg4_89_4 = q->count;
+    snakehead::str __snk_print_text0_89_4 = p->str_();
+    snakehead::str __snk_print_text1_89_4 = q->str_();
+    snakehead::print(__snk_print_text0_89_4, __snk_print_text1_89_4, __snk_print_arg2_89_4,
+                     __snk_print_arg3_89_4, __snk_print_arg4_89_4);
     // L90: print(Tagged[int](3).tag.s)
     Tagged<snakehead::Int>* tagged_1 = snakehead::init(tagged_obj.make(), 3);
     SNK_CHECK(90);

@@ -250,7 +250,14 @@ void main()
     SNK_CHECK(73);
     b->items.append(snakehead::init(snakehead::make<Item>(), 2, 1.0));
     b->items.append(snakehead::init(snakehead::make<Item>(), 5, 0.25));
-    snakehead::print(b->size, snakehead::len(b->items), b->items[1]->str_(), b->opened);
+    // L76: print(b.size, len(b.items), b.items[1], b.opened)
+    snakehead::Int __snk_print_arg0_76_4 = b->size;
+    snakehead::Int __snk_print_arg1_76_4 = snakehead::len(b->items);
+    Item* __snk_print_arg2_76_4 = b->items[1];
+    bool __snk_print_arg3_76_4 = b->opened;
+    snakehead::str __snk_print_text2_76_4 = __snk_print_arg2_76_4->str_();
+    snakehead::print(__snk_print_arg0_76_4, __snk_print_arg1_76_4, __snk_print_text2_76_4,
+                     __snk_print_arg3_76_4);
     Shelf* s = snakehead::init(shelf_obj.make(), 3);
     SNK_CHECK(77);
     snakehead::print(s->total, s->boxes[2]->size);

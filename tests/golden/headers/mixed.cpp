@@ -230,7 +230,11 @@ void main()
     SNK_CHECK(74);
     Item* c = ::snk::mixed::make(5, 0.25, 7);
     SNK_CHECK(75);
-    snakehead::print(a->str_(), b->str_(), c->str_());
+    // L76: print(a, b, c)
+    snakehead::str __snk_print_text0_76_4 = a->str_();
+    snakehead::str __snk_print_text1_76_4 = b->str_();
+    snakehead::str __snk_print_text2_76_4 = c->str_();
+    snakehead::print(__snk_print_text0_76_4, __snk_print_text1_76_4, __snk_print_text2_76_4);
     // L77: print(tick("ab", 2) + tick("cde", 3) * tick("f", 1))
     snakehead::Int tick_1 = ::snk::mixed::tick("ab", 2);
     SNK_CHECK(77);

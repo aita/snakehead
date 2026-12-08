@@ -386,26 +386,30 @@ void main()
         snakehead::except<snakehead::Exception>([&](snakehead::Exception* caught) {
             SNK_FRAME(void);
             // L87: print(type(caught).__name__, caught, repr(caught))
-            snakehead::str tmp_4 = snakehead::type_attr_name(snakehead::type_of(caught));
+            snakehead::str __snk_print_arg0_87_8 = snakehead::type_attr_name(snakehead::type_of(caught));
+            // L87: print(type(caught).__name__, caught, repr(caught))
             snakehead::str value_1;
-            if (snakehead::is<Loud>(caught)) {
-                snakehead::str __str___1 = snakehead::narrowed_as<Loud, snakehead::Exception>(caught,
-                                                                                              nullptr)->str_();
-                SNK_CHECK(87);
-                value_1 = __str___1;
-            } else {
-                value_1 = snakehead::exception_str(caught);
-            }
-            snakehead::str value_2;
             if (snakehead::is<Shown>(caught)) {
                 snakehead::str __repr___1 = snakehead::narrowed_as<Shown, snakehead::Exception>(caught,
                                                                                                 nullptr)->repr_();
                 SNK_CHECK(87);
-                value_2 = __repr___1;
+                value_1 = __repr___1;
             } else {
-                value_2 = snakehead::exception_repr(caught);
+                value_1 = snakehead::exception_repr(caught);
             }
-            snakehead::print(tmp_4, value_1, value_2);
+            snakehead::str __snk_print_arg2_87_8 = value_1;
+            // L87: print(type(caught).__name__, caught, repr(caught))
+            snakehead::str value_2;
+            if (snakehead::is<Loud>(caught)) {
+                snakehead::str __str___1 = snakehead::narrowed_as<Loud, snakehead::Exception>(caught,
+                                                                                              nullptr)->str_();
+                SNK_CHECK(87);
+                value_2 = __str___1;
+            } else {
+                value_2 = snakehead::exception_str(caught);
+            }
+            snakehead::str __snk_print_text1_87_8 = value_2;
+            snakehead::print(__snk_print_arg0_87_8, __snk_print_text1_87_8, __snk_print_arg2_87_8);
             if (snakehead::is<Two>(caught)) {
                 snakehead::print(static_cast<Two*>(caught)->b,
                                  snakehead::len(snakehead::exception_args(static_cast<Two*>(caught))));
@@ -417,8 +421,11 @@ void main()
             snakehead::dict<snakehead::str, snakehead::Int>{{"a", 1}}["missing"];
         },
         snakehead::except<snakehead::KeyError>([&](snakehead::KeyError* k) {
-            snakehead::print(snakehead::exception_str(k), snakehead::exception_repr(k),
-                             snakehead::len(snakehead::exception_args(k)));
+            // L93: print(k, repr(k), len(k.args))
+            snakehead::str __snk_print_arg1_93_8 = snakehead::exception_repr(k);
+            snakehead::Int __snk_print_arg2_93_8 = snakehead::len(snakehead::exception_args(k));
+            snakehead::str __snk_print_text0_93_8 = snakehead::exception_str(k);
+            snakehead::print(__snk_print_text0_93_8, __snk_print_arg1_93_8, __snk_print_arg2_93_8);
         }));
     snakehead::onward_if_raised();
     snakehead::try_(
@@ -426,7 +433,10 @@ void main()
             snakehead::list<snakehead::Int>{1}[5];
         },
         snakehead::except<snakehead::IndexError>([&](snakehead::IndexError* i) {
-            snakehead::print(snakehead::exception_str(i), snakehead::exception_repr(i));
+            // L97: print(i, repr(i))
+            snakehead::str __snk_print_arg1_97_8 = snakehead::exception_repr(i);
+            snakehead::str __snk_print_text0_97_8 = snakehead::exception_str(i);
+            snakehead::print(__snk_print_text0_97_8, __snk_print_arg1_97_8);
         }));
     snakehead::onward_if_raised();
     snakehead::Int zero = snakehead::len(snakehead::exception_args(e)) - 2;
@@ -435,7 +445,10 @@ void main()
             snakehead::print(snakehead::floordiv(snakehead::Int(1), zero));
         },
         snakehead::except<snakehead::ZeroDivisionError>([&](snakehead::ZeroDivisionError* z) {
-            snakehead::print(snakehead::exception_str(z), snakehead::exception_repr(z));
+            // L102: print(z, repr(z))
+            snakehead::str __snk_print_arg1_102_8 = snakehead::exception_repr(z);
+            snakehead::str __snk_print_text0_102_8 = snakehead::exception_str(z);
+            snakehead::print(__snk_print_text0_102_8, __snk_print_arg1_102_8);
         }));
     snakehead::onward_if_raised();
 }

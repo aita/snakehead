@@ -88,25 +88,25 @@ f 219 317 84 kept
 339 118 b = Board(u64(0xFFFF), RANK_8 | u64(0x00FF000000000000))
 341 119 occ = b.occupied()
 344 120 print(b, popcount(occ), popcount(~occ), lsb(b.black), squares(RANK_8)[-1])
-357 121 print(squares(king_moves(0)), squares(king_moves(63)), popcount(king_moves(27)))
-370 122 x = u64(5)
-371 123 x -= 7
-372 124 x *= 3
-373 125 print(x, x // 2, x % 1000, x ^ ALL, -x, +x)
-377 126 y = u8(250)
-378 127 y += 10
-379 128 print(y, u8(200) * 2, u8(3) - 5, ~u8(0), u8(255) << 4, u8(255) >> 4)
-385 129 z = i8(127)
-386 130 z += 1
-387 131 print(z, -i8(-128), i8(-7) // 2, i8(-7) % 2, i8(-128) // -1, i8(-1) >> 10)
-393 132 print(i32(2147483647) + 1, i64(-9223372036854775807) - 2, u32(0) - 1, u16(65535) + 1)
-397 133 print(1 + u8(255), 3 - u16(5), 1 << u8(10), u32(7) / 2, u8(3) ** 2)
-402 134 print(int(h8 >> 1) + 1, int(u8(255)) * 2, f"{h8:x} {ALL}", str(RANK_8), repr(u64(9)))
-406 135 counts: list[u8] = [u8(254), u8(1)]
-408 136 counts[0] += 3
-409 137 print(counts, sorted([h8, u64(1), ALL]))
-411 138 d = Drone()
-412 139 reflect.set(d, "armour", (1 << 40) + 7)   # kept modulo 2**32, as i32(x) is
-415 140 print(d.armour, d)
-416 141 kept()
-f 321 418 113 main
+359 121 print(squares(king_moves(0)), squares(king_moves(63)), popcount(king_moves(27)))
+372 122 x = u64(5)
+373 123 x -= 7
+374 124 x *= 3
+375 125 print(x, x // 2, x % 1000, x ^ ALL, -x, +x)
+379 126 y = u8(250)
+380 127 y += 10
+381 128 print(y, u8(200) * 2, u8(3) - 5, ~u8(0), u8(255) << 4, u8(255) >> 4)
+387 129 z = i8(127)
+388 130 z += 1
+389 131 print(z, -i8(-128), i8(-7) // 2, i8(-7) % 2, i8(-128) // -1, i8(-1) >> 10)
+395 132 print(i32(2147483647) + 1, i64(-9223372036854775807) - 2, u32(0) - 1, u16(65535) + 1)
+399 133 print(1 + u8(255), 3 - u16(5), 1 << u8(10), u32(7) / 2, u8(3) ** 2)
+404 134 print(int(h8 >> 1) + 1, int(u8(255)) * 2, f"{h8:x} {ALL}", str(RANK_8), repr(u64(9)))
+408 135 counts: list[u8] = [u8(254), u8(1)]
+410 136 counts[0] += 3
+411 137 print(counts, sorted([h8, u64(1), ALL]))
+413 138 d = Drone()
+414 139 reflect.set(d, "armour", (1 << 40) + 7)   # kept modulo 2**32, as i32(x) is
+417 140 print(d.armour, d)
+418 141 kept()
+f 321 420 113 main

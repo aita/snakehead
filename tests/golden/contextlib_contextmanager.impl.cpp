@@ -1975,9 +1975,13 @@ void show(snakehead::BaseException* e)
     static constexpr snakehead::Function fn_{"show", "contextlib_contextmanager.py", 161};
     SNK_FRAME(void);
     SNK_ENTER();
-    snakehead::print(snakehead::type_attr_name(snakehead::type_of(e)), snakehead::exception_str(e),
-                     snakehead::exception_repr_or_none(snakehead::exception_context(e)),
-                     snakehead::exception_repr_or_none(snakehead::exception_cause(e)));
+    // L162: print(type(e).__name__, e, repr(e.__context__), repr(e.__cause__))
+    snakehead::str __snk_print_arg0_162_4 = snakehead::type_attr_name(snakehead::type_of(e));
+    snakehead::str __snk_print_arg2_162_4 = snakehead::exception_repr_or_none(snakehead::exception_context(e));
+    snakehead::str __snk_print_arg3_162_4 = snakehead::exception_repr_or_none(snakehead::exception_cause(e));
+    snakehead::str __snk_print_text1_162_4 = snakehead::exception_str(e);
+    snakehead::print(__snk_print_arg0_162_4, __snk_print_text1_162_4, __snk_print_arg2_162_4,
+                     __snk_print_arg3_162_4);
 }
 
 // L165: def main() -> None:

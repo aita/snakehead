@@ -663,9 +663,10 @@ void main()
     SNK_CHECK(171);
     snakehead::print(euros_text_1);
     // L172: print(e, [e])
-    snakehead::str __str___3 = e->str_();
+    snakehead::list<Euros*> __snk_print_arg1_172_4{e};
+    snakehead::str __snk_print_text0_172_4 = e->str_();
     SNK_CHECK(172);
-    snakehead::print(__str___3, snakehead::list<Euros*>{e});
+    snakehead::print(__snk_print_text0_172_4, __snk_print_arg1_172_4);
     Point* p = snakehead::init(snakehead::make<Point>(), 1, 2);
     Pixel* q = snakehead::init(snakehead::make<Pixel>(), 3, 4);
     // L176: print(point_text(p))
@@ -677,27 +678,33 @@ void main()
     SNK_CHECK(177);
     snakehead::print(point_text_2);
     // L178: print(p, q, [p, q])
-    snakehead::str __str___4 = p->str_();
+    snakehead::list<Point*> __snk_print_arg2_178_4{p, q};
+    snakehead::str __snk_print_text0_178_4 = p->str_();
     SNK_CHECK(178);
-    snakehead::str __str___5 = q->str_();
+    snakehead::str __snk_print_text1_178_4 = q->str_();
     SNK_CHECK(178);
-    snakehead::print(__str___4, __str___5, snakehead::list<Point*>{p, q});
+    snakehead::print(__snk_print_text0_178_4, __snk_print_text1_178_4, __snk_print_arg2_178_4);
     snakehead::print(Color::RED, snakehead::str(to_text(Color::GREEN)),
                      snakehead::str(repr_text(Color::RED)), snakehead::format(Color::RED),
                      snakehead::format(Color::GREEN), snakehead::list<Color>{Color::RED});
     // L181: print(Shade.DARK, str(Shade.DARK), repr(Shade.DARK), f"{Shade.DARK}", format(Shade.DARK, ""), [Shade.DARK])
+    Shade __snk_print_arg0_181_4 = Shade::DARK;
+    snakehead::str __snk_print_arg1_181_4 = ::snk::str_repr_family::Shade_str_(Shade::DARK);
+    SNK_CHECK(181);
+    snakehead::str __snk_print_arg2_181_4 = snakehead::str(repr_text(Shade::DARK));
+    // L181: print(Shade.DARK, str(Shade.DARK), repr(Shade.DARK), f"{Shade.DARK}", format(Shade.DARK, ""), [Shade.DARK])
     snakehead::str Shade_str__1 = ::snk::str_repr_family::Shade_str_(Shade::DARK);
     SNK_CHECK(181);
+    snakehead::str __snk_print_arg3_181_4 = snakehead::format(Shade_str__1);
+    // L181: print(Shade.DARK, str(Shade.DARK), repr(Shade.DARK), f"{Shade.DARK}", format(Shade.DARK, ""), [Shade.DARK])
     snakehead::str Shade_str__2 = ::snk::str_repr_family::Shade_str_(Shade::DARK);
     SNK_CHECK(181);
-    snakehead::str tmp_1 = snakehead::str(repr_text(Shade::DARK));
-    snakehead::str Shade_str__3 = ::snk::str_repr_family::Shade_str_(Shade::DARK);
+    snakehead::str __snk_print_arg4_181_4 = snakehead::format(Shade_str__2);
+    snakehead::list<Shade> __snk_print_arg5_181_4{Shade::DARK};
+    snakehead::str __snk_print_text0_181_4 = ::snk::str_repr_family::Shade_str_(__snk_print_arg0_181_4);
     SNK_CHECK(181);
-    snakehead::str tmp_2 = snakehead::format(Shade_str__3);
-    snakehead::str Shade_str__4 = ::snk::str_repr_family::Shade_str_(Shade::DARK);
-    SNK_CHECK(181);
-    snakehead::print(Shade_str__1, Shade_str__2, tmp_1, tmp_2, snakehead::format(Shade_str__4),
-                     snakehead::list<Shade>{Shade::DARK});
+    snakehead::print(__snk_print_text0_181_4, __snk_print_arg1_181_4, __snk_print_arg2_181_4,
+                     __snk_print_arg3_181_4, __snk_print_arg4_181_4, __snk_print_arg5_181_4);
     ::snk::str_repr_family::maybe(nullptr);
     SNK_CHECK(183);
     ::snk::str_repr_family::maybe(root_obj.make());

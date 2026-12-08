@@ -119,8 +119,13 @@ void main()
             SNK_RAISE(kinderror_1, 37);
         },
         snakehead::except<KindError>([&](KindError* k) {
-            snakehead::print(k->kind, snakehead::exception_str(k), snakehead::exception_repr(k),
-                             snakehead::len(snakehead::exception_args(k)));
+            // L39: print(k.kind, k, repr(k), len(k.args))
+            Kind __snk_print_arg0_39_8 = k->kind;
+            snakehead::str __snk_print_arg2_39_8 = snakehead::exception_repr(k);
+            snakehead::Int __snk_print_arg3_39_8 = snakehead::len(snakehead::exception_args(k));
+            snakehead::str __snk_print_text1_39_8 = snakehead::exception_str(k);
+            snakehead::print(__snk_print_arg0_39_8, __snk_print_text1_39_8, __snk_print_arg2_39_8,
+                             __snk_print_arg3_39_8);
         }));
     SNK_PASS
 }

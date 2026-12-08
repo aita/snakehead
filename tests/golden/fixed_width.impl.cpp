@@ -178,9 +178,12 @@ void main()
     Pixel* p = ::snk::fixed_width::brighter(snakehead::init(pixel_obj.make(), static_cast<std::uint8_t>(250), static_cast<std::uint8_t>(10), static_cast<std::uint8_t>(0), static_cast<float>(1.0)),
                                             10);
     SNK_CHECK(68);
-    snakehead::print(p->str_(),
-                     static_cast<std::int64_t>(snakehead::fixed_add<std::uint8_t>(p->r, p->g)),
-                     static_cast<double>(p->alpha));
+    // L69: print(p, p.r + p.g, p.alpha)
+    snakehead::Int __snk_print_arg1_69_4 = static_cast<std::int64_t>(snakehead::fixed_add<std::uint8_t>(p->r,
+                                                                                                        p->g));
+    double __snk_print_arg2_69_4 = static_cast<double>(p->alpha);
+    snakehead::str __snk_print_text0_69_4 = p->str_();
+    snakehead::print(__snk_print_text0_69_4, __snk_print_arg1_69_4, __snk_print_arg2_69_4);
     Cell c{static_cast<std::int16_t>(-3), static_cast<std::int16_t>(4)};
     snakehead::print(static_cast<std::int64_t>(snakehead::fixed_mul<std::int16_t>(c.x, c.y)),
                      static_cast<std::int64_t>(c.x), static_cast<std::int64_t>(c.y));

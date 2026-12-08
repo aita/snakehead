@@ -732,8 +732,14 @@ void self_holding_dataclass()
                               snakehead::list<Twig*>{snakehead::init(snakehead::make<Twig>(), 1, snakehead::list<Twig*>()), snakehead::init(snakehead::make<Twig>(), 2, snakehead::list<Twig*>{snakehead::init(snakehead::make<Twig>(), 3, snakehead::list<Twig*>())})});
     Twig* b = snakehead::init(twig_obj_1.make(), 0,
                               snakehead::list<Twig*>{snakehead::init(snakehead::make<Twig>(), 1, snakehead::list<Twig*>()), snakehead::init(snakehead::make<Twig>(), 2, snakehead::list<Twig*>{snakehead::init(snakehead::make<Twig>(), 3, snakehead::list<Twig*>())})});
-    snakehead::print(a->str_(), a->eq_(b), snakehead::py_contains(b->kids, a->kids[1]),
-                     snakehead::py_count(b->kids, snakehead::init(snakehead::make<Twig>(), 1, snakehead::list<Twig*>())));
+    // L237: print(a, a == b, a.kids[1] in b.kids, b.kids.count(Twig(1, [])))
+    bool __snk_print_arg1_237_4 = a->eq_(b);
+    bool __snk_print_arg2_237_4 = snakehead::py_contains(b->kids, a->kids[1]);
+    snakehead::Int __snk_print_arg3_237_4 = snakehead::py_count(b->kids,
+                                                                snakehead::init(snakehead::make<Twig>(), 1, snakehead::list<Twig*>()));
+    snakehead::str __snk_print_text0_237_4 = a->str_();
+    snakehead::print(__snk_print_text0_237_4, __snk_print_arg1_237_4, __snk_print_arg2_237_4,
+                     __snk_print_arg3_237_4);
     b->kids[1]->kids[0]->v = 4;
     snakehead::print(a->eq_(b), !a->eq_(b));
 }

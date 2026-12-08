@@ -25,13 +25,13 @@ f 102 116 26 names
 133 36 a: Pair = Maybe(True)
 135 37 b: Pair = Maybe(True)
 138 38 print(a, a == b, names(a))
-142 39 c: Pair = Maybe(False)
-145 40 print(hasattr(c, "x"), hasattr(c, "y"), names(c))
-150 41 c.y = "b"
-152 42 c.x = 1
-154 43 print(c, c == a, names(c))
-158 44 d: Pair = Maybe(False)
-160 45 d.y = "z"
-163 46 print(names(d))
-166 47 print(repr(d))
-f 120 167 33 main
+143 39 c: Pair = Maybe(False)
+146 40 print(hasattr(c, "x"), hasattr(c, "y"), names(c))
+151 41 c.y = "b"
+153 42 c.x = 1
+155 43 print(c, c == a, names(c))
+160 44 d: Pair = Maybe(False)
+162 45 d.y = "z"
+165 46 print(names(d))
+168 47 print(repr(d))
+f 120 169 33 main

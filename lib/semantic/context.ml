@@ -77,6 +77,21 @@ module Hidden = struct
 
   let arg_cpp k (loc : A.loc) = Names.cpp (h (Printf.sprintf "arg%d_%d_%d" k loc.line loc.col))
 
+  (* argument [k] of print(), held while the others are evaluated, and its text, made after
+     every argument was evaluated *)
+  let print_arg k = h (Printf.sprintf "print_arg%d" k)
+
+  let print_arg_cpp k (loc : A.loc) = Names.cpp (h (Printf.sprintf "print_arg%d_%d_%d" k loc.line loc.col))
+
+  let print_text k = h (Printf.sprintf "print_text%d" k)
+
+  let print_text_cpp k (loc : A.loc) = Names.cpp (h (Printf.sprintf "print_text%d_%d_%d" k loc.line loc.col))
+
+  (* sep= or end= of print(), held where it may have effects *)
+  let print_sep a = h (Printf.sprintf "print_%s" a)
+
+  let print_sep_cpp a (loc : A.loc) = Names.cpp (h (Printf.sprintf "print_%s_%d_%d" a loc.line loc.col))
+
   (* the text "...".format(...) gives when its arguments were evaluated first *)
   let formatted = h "formatted"
 

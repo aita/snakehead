@@ -276,18 +276,27 @@ void structural()
     snakehead::stack<Tank> tank_obj;
     Movie* m = movie_obj.make(snakehead::KeyOrder<1>{0}, "Alien");
     snakehead::str mode = "fast";
-    snakehead::print(snakehead::type_repr(&snakehead::dict_type),
-                     &snakehead::dict_type == &snakehead::dict_type,
-                     snakehead::type_repr(&snakehead::StrObject::descriptor),
-                     &snakehead::StrObject::descriptor == &snakehead::StrObject::descriptor);
+    // L77: print(type(m), type(m) is dict, type(mode), type(mode) is str)
+    const snakehead::Descriptor* __snk_print_arg0_77_4 = &snakehead::dict_type;
+    bool __snk_print_arg1_77_4 = &snakehead::dict_type == &snakehead::dict_type;
+    const snakehead::Descriptor* __snk_print_arg2_77_4 = &snakehead::StrObject::descriptor;
+    bool __snk_print_arg3_77_4 = &snakehead::StrObject::descriptor == &snakehead::StrObject::descriptor;
+    snakehead::str __snk_print_text0_77_4 = snakehead::type_repr(__snk_print_arg0_77_4);
+    snakehead::str __snk_print_text2_77_4 = snakehead::type_repr(__snk_print_arg2_77_4);
+    snakehead::print(__snk_print_text0_77_4, __snk_print_arg1_77_4, __snk_print_text2_77_4,
+                     __snk_print_arg3_77_4);
     snakehead::list<Unit*> units{snakehead::init(snakehead::make<Unit>(), "u"),
                                  snakehead::init(snakehead::make<Tank>(), "t", 9)};
     for (Unit* u : units) {
         SNK_SAFEPOINT(79);
-        snakehead::print(u->str_(), snakehead::type_attr_name(snakehead::type_of(u)),
-                         u->eq_(snakehead::init(tank_obj.make(), "t", 9)), true, Unit::LIMIT,
-                         snakehead::is<Tank>(u) ? snakehead::attr_as<Tank,
-                         Unit>(u, "armor")->armor : snakehead::Int(-1));
+        // L80: print(u, type(u).__name__, u == Tank("t", 9), hasattr(u, "LIMIT"), getattr(u, "LIMIT"), getattr(u, "armor", -1))
+        snakehead::str __snk_print_arg1_80_8 = snakehead::type_attr_name(snakehead::type_of(u));
+        bool __snk_print_arg2_80_8 = u->eq_(snakehead::init(tank_obj.make(), "t", 9));
+        snakehead::Int __snk_print_arg5_80_8 = snakehead::is<Tank>(u) ? snakehead::attr_as<Tank, Unit>(u,
+                                                                                                       "armor")->armor : snakehead::Int(-1);
+        snakehead::str __snk_print_text0_80_8 = u->str_();
+        snakehead::print(__snk_print_text0_80_8, __snk_print_arg1_80_8, __snk_print_arg2_80_8, true,
+                         Unit::LIMIT, __snk_print_arg5_80_8);
         if (snakehead::type_of(u) == &Tank::descriptor) {
             snakehead::print("armor", static_cast<Tank*>(u)->armor);
         }
@@ -417,10 +426,14 @@ void main()
         snakehead::print(describe_1, "|", exact_1, "|", either_1);
         ::snk::rtti::attributes(s);
         SNK_CHECK(139);
-        snakehead::print(snakehead::type_repr(snakehead::type_of(s)),
-                         snakehead::type_attr_name(snakehead::type_of(s)),
-                         snakehead::type_attr_name(snakehead::type_of(s)),
-                         snakehead::type_attr_module(snakehead::type_of(s)));
+        // L140: print(type(s), type(s).__name__, type(s).__qualname__, type(s).__module__)
+        const snakehead::Descriptor* __snk_print_arg0_140_8 = snakehead::type_of(s);
+        snakehead::str __snk_print_arg1_140_8 = snakehead::type_attr_name(snakehead::type_of(s));
+        snakehead::str __snk_print_arg2_140_8 = snakehead::type_attr_name(snakehead::type_of(s));
+        snakehead::str __snk_print_arg3_140_8 = snakehead::type_attr_module(snakehead::type_of(s));
+        snakehead::str __snk_print_text0_140_8 = snakehead::type_repr(__snk_print_arg0_140_8);
+        snakehead::print(__snk_print_text0_140_8, __snk_print_arg1_140_8, __snk_print_arg2_140_8,
+                         __snk_print_arg3_140_8);
         // L141: print(f"{type(s)} {s.area()}")
         snakehead::str tmp_1 = snakehead::type_repr(snakehead::type_of(s));
         double area_1 = s->area();
@@ -467,18 +480,35 @@ void main()
     bool b = true;
     snakehead::str text = "x";
     snakehead::list<snakehead::Int> xs{1, 2};
-    snakehead::print(snakehead::type_repr(&Point::descriptor),
-                     snakehead::type_attr_name(&Point::descriptor),
-                     &Point::descriptor == &Point::descriptor, snakehead::type_repr(&Color_type_),
-                     &Color_type_ == &Color_type_, snakehead::type_attr_name(&Color_type_));
-    snakehead::print(snakehead::type_repr(&snakehead::int_type),
-                     snakehead::type_repr(&snakehead::float_type),
-                     snakehead::type_repr(&snakehead::bool_type),
-                     snakehead::type_repr(&snakehead::StrObject::descriptor),
-                     snakehead::type_repr(&snakehead::list_type),
-                     snakehead::type_repr(&snakehead::none_type),
-                     &snakehead::bool_type == &snakehead::int_type,
-                     &snakehead::int_type == &snakehead::int_type);
+    // L154: print(type(p), type(p).__name__, type(p) is Point, type(c), type(c) is Color, type(c).__name__)
+    const snakehead::Descriptor* __snk_print_arg0_154_4 = &Point::descriptor;
+    snakehead::str __snk_print_arg1_154_4 = snakehead::type_attr_name(&Point::descriptor);
+    bool __snk_print_arg2_154_4 = &Point::descriptor == &Point::descriptor;
+    const snakehead::Descriptor* __snk_print_arg3_154_4 = &Color_type_;
+    bool __snk_print_arg4_154_4 = &Color_type_ == &Color_type_;
+    snakehead::str __snk_print_arg5_154_4 = snakehead::type_attr_name(&Color_type_);
+    snakehead::str __snk_print_text0_154_4 = snakehead::type_repr(__snk_print_arg0_154_4);
+    snakehead::str __snk_print_text3_154_4 = snakehead::type_repr(__snk_print_arg3_154_4);
+    snakehead::print(__snk_print_text0_154_4, __snk_print_arg1_154_4, __snk_print_arg2_154_4,
+                     __snk_print_text3_154_4, __snk_print_arg4_154_4, __snk_print_arg5_154_4);
+    // L155: print(type(n), type(f), type(b), type(text), type(xs), type(None), type(b) is int, type(n) is int)
+    const snakehead::Descriptor* __snk_print_arg0_155_4 = &snakehead::int_type;
+    const snakehead::Descriptor* __snk_print_arg1_155_4 = &snakehead::float_type;
+    const snakehead::Descriptor* __snk_print_arg2_155_4 = &snakehead::bool_type;
+    const snakehead::Descriptor* __snk_print_arg3_155_4 = &snakehead::StrObject::descriptor;
+    const snakehead::Descriptor* __snk_print_arg4_155_4 = &snakehead::list_type;
+    const snakehead::Descriptor* __snk_print_arg5_155_4 = &snakehead::none_type;
+    bool __snk_print_arg6_155_4 = &snakehead::bool_type == &snakehead::int_type;
+    bool __snk_print_arg7_155_4 = &snakehead::int_type == &snakehead::int_type;
+    snakehead::str __snk_print_text0_155_4 = snakehead::type_repr(__snk_print_arg0_155_4);
+    snakehead::str __snk_print_text1_155_4 = snakehead::type_repr(__snk_print_arg1_155_4);
+    snakehead::str __snk_print_text2_155_4 = snakehead::type_repr(__snk_print_arg2_155_4);
+    snakehead::str __snk_print_text3_155_4 = snakehead::type_repr(__snk_print_arg3_155_4);
+    snakehead::str __snk_print_text4_155_4 = snakehead::type_repr(__snk_print_arg4_155_4);
+    snakehead::str __snk_print_text5_155_4 = snakehead::type_repr(__snk_print_arg5_155_4);
+    snakehead::print(__snk_print_text0_155_4, __snk_print_text1_155_4, __snk_print_text2_155_4,
+                     __snk_print_text3_155_4, __snk_print_text4_155_4, __snk_print_text5_155_4,
+                     __snk_print_arg6_155_4, __snk_print_arg7_155_4);
     snakehead::print("Shape", "Cube", "__main__");
     ::snk::rtti::structural();
     SNK_CHECK(157);
