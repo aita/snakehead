@@ -1,6 +1,6 @@
-"""errors given when the program runs: only "strict" is supported, so where the codec meets
-an error another CPython handler raises LookupError where CPython applies it: a warning that it
-may differ. A literal errors gives none."""
+"""errors given when the program runs: Snakehead has "strict", "ignore", "replace" and
+"backslashreplace", so a computed handler naming another of CPython's gives a warning that it may
+differ. A literal handler gives none."""
 
 
 def main() -> None:

@@ -150,8 +150,79 @@ void fault_encode(const char* codec, const std::vector<char32_t>& points, std::s
     });
 }
 
-// One byte or a narrow code point: ASCII (limit 128) or Latin-1 (256)
-bytes encode_narrow(const str& s, char32_t limit, const char* codec, const char* why)
+// -- error handlers -----------------------------------------------------------------
+
+// The handlers Snakehead applies: CPython's "strict", "ignore", "replace" and
+// "backslashreplace". Any other name is looked up only when the codec meets an error (CPython
+// does the same), and is its LookupError then.
+enum class Handler : std::uint8_t { Strict, Ignore, Replace, BackslashReplace, Unknown };
+
+Handler handler_named(std::string_view h)
+{
+    if (h == "strict")
+        return Handler::Strict;
+    if (h == "ignore")
+        return Handler::Ignore;
+    if (h == "replace")
+        return Handler::Replace;
+    if (h == "backslashreplace")
+        return Handler::BackslashReplace;
+    return Handler::Unknown;
+}
+
+// CPython's LookupError for a handler it does not know; the fault is deferred, so the codec stops
+void fault_handler(std::string_view h)
+{
+    defer_built(FaultKind::LookupError, [&] { return "unknown error handler name '" + std::string(h) + "'"; });
+}
+
+// backslashreplace's escape of a byte a decoder could not take: \xNN
+void append_byte_escape(std::string& out, unsigned char b)
+{
+    char hex[5];
+    std::snprintf(hex, sizeof hex, "\\x%02x", static_cast<unsigned>(b));
+    out += hex;
+}
+
+// backslashreplace's escape of a code point an encoder could not take: \xNN, \uNNNN or \UNNNNNNNN
+void append_escape(std::string& out, char32_t c)
+{
+    char hex[12];
+    if (c < 0x100)
+        std::snprintf(hex, sizeof hex, "\\x%02x", static_cast<unsigned>(c));
+    else if (c < 0x10000)
+        std::snprintf(hex, sizeof hex, "\\u%04x", static_cast<unsigned>(c));
+    else
+        std::snprintf(hex, sizeof hex, "\\U%08x", static_cast<unsigned>(c));
+    out += hex;
+}
+
+// The UTF-8 form of a code point (a str's bytes are these already, but a handler keeps the
+// points that the codec can take)
+void append_utf8(std::string& out, char32_t c)
+{
+    if (c < 0x80)
+        out += static_cast<char>(c);
+    else if (c < 0x800) {
+        out += static_cast<char>(0xC0 | (c >> 6));
+        out += static_cast<char>(0x80 | (c & 0x3F));
+    } else if (c < 0x10000) {
+        out += static_cast<char>(0xE0 | (c >> 12));
+        out += static_cast<char>(0x80 | ((c >> 6) & 0x3F));
+        out += static_cast<char>(0x80 | (c & 0x3F));
+    } else {
+        out += static_cast<char>(0xF0 | (c >> 18));
+        out += static_cast<char>(0x80 | ((c >> 12) & 0x3F));
+        out += static_cast<char>(0x80 | ((c >> 6) & 0x3F));
+        out += static_cast<char>(0x80 | (c & 0x3F));
+    }
+}
+
+// One byte or a narrow code point: ASCII (limit 128) or Latin-1 (256), with an error handler:
+// a run of code points the codec cannot take is the error range (as in CPython's message), and
+// "replace" writes one '?' per code point of it, "backslashreplace" its escapes
+bytes encode_narrow_with(const str& s, char32_t limit, const char* codec, const char* why, Handler handler,
+                         std::string_view hname)
 {
     const std::string_view t = s.view();
     bool ascii = true;
@@ -162,15 +233,26 @@ bytes encode_narrow(const str& s, char32_t limit, const char* codec, const char*
     const std::vector<char32_t> points = points_of(t);
     std::string out;
     out.reserve(points.size());
-    for (std::size_t i = 0; i < points.size(); ++i) {
-        if (points[i] >= limit) {
-            std::size_t end = i + 1;
-            while (end < points.size() && points[end] >= limit)
-                ++end;
-            fault_encode(codec, points, i, end, why);
-            return bytes();
+    for (std::size_t i = 0; i < points.size();) {
+        if (points[i] < limit) {
+            out += static_cast<char>(points[i]);
+            ++i;
+            continue;
         }
-        out += static_cast<char>(points[i]);
+        std::size_t end = i + 1;
+        while (end < points.size() && points[end] >= limit)
+            ++end;
+        switch (handler) {
+        case Handler::Strict: fault_encode(codec, points, i, end, why); return bytes();
+        case Handler::Unknown: fault_handler(hname); return bytes();
+        case Handler::Ignore: break;
+        case Handler::Replace: out.append(end - i, '?'); break;
+        case Handler::BackslashReplace:
+            for (std::size_t k = i; k < end; ++k)
+                append_escape(out, points[k]);
+            break;
+        }
+        i = end;
     }
     return bytes(out);
 }
@@ -561,16 +643,33 @@ std::string bytes_repr(std::string_view s)
     return out;
 }
 
-// CPython's UTF-8 decoder: a sequence it rejects is reported from its first byte: a byte no
-// sequence starts with (invalid start byte), a sequence cut short by a byte that cannot follow
-// (invalid continuation byte, the bytes before that one), or by the end (unexpected end of data)
-str decode_utf8(std::string_view s)
+// The decoding with an error handler: CPython looks the handler up only when the codec
+// meets an error, then applies it. "strict" stages the codec's error, an unsupported handler its
+// LookupError (both stop, the fault deferred); "ignore" drops the error's bytes, "replace"
+// writes U+FFFD once for the error range, "backslashreplace" each of its bytes.
+str decode_utf8_with(std::string_view s, Handler handler, std::string_view hname)
 {
     const std::size_t n = s.size();
     const auto at = [&](std::size_t i) { return static_cast<unsigned char>(s[i]); };
+    std::string out;
+    out.reserve(n);
+    const auto failed = [&](std::size_t start, std::size_t end, const char* why) {
+        switch (handler) {
+        case Handler::Strict: fault_decode("utf-8", s, start, end, why); return false;
+        case Handler::Unknown: fault_handler(hname); return false;
+        case Handler::Ignore: break;
+        case Handler::Replace: out += "\xEF\xBF\xBD"; break;
+        case Handler::BackslashReplace:
+            for (std::size_t k = start; k < end; ++k)
+                append_byte_escape(out, at(k));
+            break;
+        }
+        return true;
+    };
     for (std::size_t i = 0; i < n;) {
         const unsigned char c = at(i);
         if (c < 0x80) {
+            out += s[i];
             ++i;
             continue;
         }
@@ -591,35 +690,66 @@ str decode_utf8(std::string_view s)
             else if (c == 0xF4)
                 hi = 0x8F;
         } else {
-            fault_decode("utf-8", s, i, i + 1, "invalid start byte");
-            return str();
+            if (!failed(i, i + 1, "invalid start byte"))
+                return str();
+            ++i;
+            continue;
         }
+        std::size_t end = i;
+        const char* why = nullptr;
         for (int k = 1; k <= need; ++k) {
             if (i + k >= n) {
-                fault_decode("utf-8", s, i, n, "unexpected end of data");
-                return str();
+                end = n;
+                why = "unexpected end of data";
+                break;
             }
             const unsigned char b = at(i + k);
             const bool ok = k == 1 ? (b >= lo && b <= hi) : (b >= 0x80 && b <= 0xBF);
             if (!ok) {
-                fault_decode("utf-8", s, i, i + k, "invalid continuation byte");
-                return str();
+                end = i + k;
+                why = "invalid continuation byte";
+                break;
             }
         }
-        i += static_cast<std::size_t>(need) + 1;
+        if (why == nullptr) {
+            out.append(s.data() + i, static_cast<std::size_t>(need) + 1);
+            i += static_cast<std::size_t>(need) + 1;
+            continue;
+        }
+        if (!failed(i, end, why))
+            return str();
+        i = end;
     }
-    return str(s);
+    return str(out);
 }
 
-str decode_ascii(std::string_view s)
+str decode_ascii_with(std::string_view s, Handler handler, std::string_view hname)
 {
-    for (std::size_t i = 0; i < s.size(); ++i)
-        if (static_cast<unsigned char>(s[i]) >= 0x80) {
-            fault_decode("ascii", s, i, i + 1, "ordinal not in range(128)");
-            return str();
+    std::string out;
+    out.reserve(s.size());
+    for (std::size_t i = 0; i < s.size(); ++i) {
+        const auto ch = static_cast<unsigned char>(s[i]);
+        if (ch < 0x80) {
+            out += static_cast<char>(ch);
+            continue;
         }
-    return str(s);
+        switch (handler) {
+        case Handler::Strict: fault_decode("ascii", s, i, i + 1, "ordinal not in range(128)"); return str();
+        case Handler::Unknown: fault_handler(hname); return str();
+        case Handler::Ignore: break;
+        case Handler::Replace: out += "\xEF\xBF\xBD"; break;
+        case Handler::BackslashReplace: append_byte_escape(out, ch); break;
+        }
+    }
+    return str(out);
 }
+
+// CPython's UTF-8 decoder: a sequence it rejects is reported from its first byte: a byte no
+// sequence starts with (invalid start byte), a sequence cut short by a byte that cannot follow
+// (invalid continuation byte, the bytes before that one), or by the end (unexpected end of data)
+str decode_utf8(std::string_view s) { return decode_utf8_with(s, Handler::Strict, "strict"); }
+
+str decode_ascii(std::string_view s) { return decode_ascii_with(s, Handler::Strict, "strict"); }
 
 str decode_latin1(std::string_view s)
 {
@@ -658,7 +788,7 @@ std::string repeat_bytes(std::string_view s, Int times, bool of_bytes)
     return out;
 }
 
-bytes encode_utf8(const str& s)
+bytes encode_utf8_with(const str& s, Handler handler, std::string_view hname)
 {
     const std::string_view t = s.view();
     // a lone surrogate (chr(0xD800)) is the three-byte form ED A0..BF xx
@@ -669,20 +799,43 @@ bytes encode_utf8(const str& s)
     if (!surrogate)
         return bytes(t);
     const std::vector<char32_t> points = points_of(t);
-    for (std::size_t i = 0; i < points.size(); ++i)
-        if (is_surrogate(points[i])) {
-            std::size_t end = i + 1;
-            while (end < points.size() && is_surrogate(points[end]))
-                ++end;
-            fault_encode("utf-8", points, i, end, "surrogates not allowed");
-            return bytes();
+    std::string out;
+    out.reserve(t.size());
+    for (std::size_t i = 0; i < points.size();) {
+        if (!is_surrogate(points[i])) {
+            append_utf8(out, points[i]);
+            ++i;
+            continue;
         }
-    return bytes(t);
+        std::size_t end = i + 1;
+        while (end < points.size() && is_surrogate(points[end]))
+            ++end;
+        switch (handler) {
+        case Handler::Strict: fault_encode("utf-8", points, i, end, "surrogates not allowed"); return bytes();
+        case Handler::Unknown: fault_handler(hname); return bytes();
+        case Handler::Ignore: break;
+        case Handler::Replace: out.append(end - i, '?'); break;
+        case Handler::BackslashReplace:
+            for (std::size_t k = i; k < end; ++k)
+                append_escape(out, points[k]);
+            break;
+        }
+        i = end;
+    }
+    return bytes(out);
 }
 
-bytes encode_ascii(const str& s) { return encode_narrow(s, 0x80, "ascii", "ordinal not in range(128)"); }
+bytes encode_utf8(const str& s) { return encode_utf8_with(s, Handler::Strict, "strict"); }
 
-bytes encode_latin1(const str& s) { return encode_narrow(s, 0x100, "latin-1", "ordinal not in range(256)"); }
+bytes encode_ascii(const str& s)
+{
+    return encode_narrow_with(s, 0x80, "ascii", "ordinal not in range(128)", Handler::Strict, "strict");
+}
+
+bytes encode_latin1(const str& s)
+{
+    return encode_narrow_with(s, 0x100, "latin-1", "ordinal not in range(256)", Handler::Strict, "strict");
+}
 
 // -- codecs named when the program runs ----------------------------------------------
 
@@ -768,42 +921,38 @@ Codec named_codec(const str& encoding, const str& errors)
     return c;
 }
 
-// The codec met an error (its fault deferred): CPython looks the error handler up only then, so
-// another name than "strict" (the only one Snakehead has) is its LookupError in place of the
-// codec's error
-void error_handler(const str& errors)
-{
-    const std::string_view h = errors.view();
-    if (deferred && h != "strict")
-        defer_built(FaultKind::LookupError, [&] { return "unknown error handler name '" + std::string(h) + "'"; });
-}
-
 }  // namespace
 
 bytes encode_named(const str& s, const str& encoding, const str& errors)
 {
-    bytes r;
-    switch (named_codec(encoding, errors)) {
-    case Codec::Utf8: r = detail::encode_utf8(s); break;
-    case Codec::Ascii: r = detail::encode_ascii(s); break;
-    case Codec::Latin1: r = detail::encode_latin1(s); break;
-    case Codec::Unknown: return r;
+    const Codec c = named_codec(encoding, errors);
+    if (c == Codec::Unknown)
+        return bytes();
+    const Handler h = handler_named(errors.view());
+    switch (c) {
+    case Codec::Utf8: return encode_utf8_with(s, h, errors.view());
+    case Codec::Ascii:
+        return encode_narrow_with(s, 0x80, "ascii", "ordinal not in range(128)", h, errors.view());
+    case Codec::Latin1:
+        return encode_narrow_with(s, 0x100, "latin-1", "ordinal not in range(256)", h, errors.view());
+    case Codec::Unknown: break;
     }
-    error_handler(errors);
-    return r;
+    return bytes();
 }
 
 str decode_named(std::string_view s, const str& encoding, const str& errors)
 {
-    str r;
-    switch (named_codec(encoding, errors)) {
-    case Codec::Utf8: r = detail::decode_utf8(s); break;
-    case Codec::Ascii: r = detail::decode_ascii(s); break;
-    case Codec::Latin1: r = detail::decode_latin1(s); break;
-    case Codec::Unknown: return r;
+    const Codec c = named_codec(encoding, errors);
+    if (c == Codec::Unknown)
+        return str();
+    const Handler h = handler_named(errors.view());
+    switch (c) {
+    case Codec::Utf8: return decode_utf8_with(s, h, errors.view());
+    case Codec::Ascii: return decode_ascii_with(s, h, errors.view());
+    case Codec::Latin1: return decode_latin1(s);   // never meets an error: the handler is not looked up
+    case Codec::Unknown: break;
     }
-    error_handler(errors);
-    return r;
+    return str();
 }
 
 }  // namespace detail

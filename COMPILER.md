@@ -2798,20 +2798,27 @@ handle). A `bytearray` is a growable buffer held by reference (`snakehead::ByteA
   - A computed name or errors is looked up when the program runs (`snakehead::encode_named`, `decode_named`), as CPython does: a
     NUL in the name or the errors is its ValueError (`embedded null character`); an unknown
     name its LookupError (`unknown encoding: NAME`); the error handler is looked up only when
-    the codec meets an error, and any other than "strict" is then the LookupError of an unknown
+    the codec meets an error, and an unsupported one is then the LookupError of an unknown
     handler (`unknown error handler name 'NAME'`), in place of the codec's error. Each is
     catchable.
+  - The handlers "strict" (the default), "ignore", "replace" and "backslashreplace" are applied,
+    for a literal `errors` too (which is compiled to the named path): "ignore" drops
+    the bytes or characters of the error range; "replace" writes one U+FFFD for a decode error,
+    and one `?` per character for an encode error; "backslashreplace" writes the `\xNN` of each
+    byte of a decode error, or each character's code point of an encode error (`\xNN`,
+    `\uNNNN` or `\UNNNNNNNN`). A run of code points is one encode error, as in CPython's message.
   - A literal name the runtime does not have is an error, as is one holding a NUL (
     on the review): CPython may have that codec (utf-16), and telling its names
     apart would need their list in the compiler (`tests/rejects/bytes_unknown_encoding.py`).
-  - A literal `errors` other than "strict" is an error (the other handlers are not supported
-    yet). A computed `errors` gets a `cpython-may-diff` warning (Warnings below):
+  - A literal `errors` naming a handler the runtime does not have is an error. A computed
+    `errors` gets a `cpython-may-diff` warning (Warnings below):
     `tests/warnings/codec_errors.py`.
   - Differences from CPython: CPython's other codecs (utf-16, cp1252, ...) are unknown here, so
     a computed name of one raises LookupError (`unknown encoding`) where CPython encodes, and
     its non-text codecs (rot13, base64) give CPython's other LookupError text; a computed
-    `errors` naming one of CPython's other handlers ("ignore", "replace", ...) raises
-    LookupError where the codec meets an error, where CPython applies it (`tests/expect/bytes`).
+    `errors` naming one of CPython's other handlers ("surrogateescape", "xmlcharrefreplace", ...)
+    raises LookupError where the codec meets an error, where CPython applies it
+    (`tests/expect/bytes/error_handler_unsupported.py`).
 - **Decoding and encoding errors**: decoding errors are CPython's UnicodeDecodeError (`'utf-8'
   codec can't decode byte 0xff in position 1: invalid start byte`, the range of bytes for a
   truncated sequence), encoding errors its UnicodeEncodeError (`characters in position a-b` for a
@@ -3704,7 +3711,8 @@ prog.py:4:16: warning: differs from CPython: an int where a float is expected is
   is not CPython's, at its outermost operation (`Types.warn_wrapped`, from `Builtins.int_binop`
   and unary minus: SPEC.md 8.1 item 20).
 - `cpython-may-diff`, by the checker: an `errors` of a codec given when the program runs
-  (`Bytes_check.codec_choice`; only "strict" is supported). By `Passes.cpython_diffs`
+  (`Bytes_check.codec_choice`; the handlers "strict", "ignore", "replace" and
+  "backslashreplace" are applied). By `Passes.cpython_diffs`
   after the analyses: a function or method on a
   cycle of script-to-script calls (`Effects.is_script_recursive_*`: the call graph's cycles
   without those through a host function that re-enters script code, which the depth counting

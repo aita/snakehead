@@ -96,8 +96,8 @@ str decode_ascii(std::string_view s);
 str decode_latin1(std::string_view s);
 // b.decode(encoding, errors) with a codec named when the program runs: the name looked up
 // as CPython's codec registry looks it up (LookupError for one not known), the error handler
-// only when the codec meets an error ("strict" alone: LookupError for any other), ValueError for
-// an embedded NUL in either
+// only when the codec meets an error ("strict", "ignore", "replace" and "backslashreplace" are
+// applied; any other name is LookupError then), ValueError for an embedded NUL in either
 str decode_named(std::string_view s, const str& encoding, const str& errors);
 std::int64_t compare_bytes(std::string_view a, std::string_view b);
 SNAKEHEAD_INLINE void check_separator(std::string_view separator)
