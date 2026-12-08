@@ -14,7 +14,7 @@ module reraise_uncaught;
 
 import snakehead;
 
-namespace reraise_uncaught {
+namespace snk::reraise_uncaught {
 
 // L5: def rethrow() -> None:
 void rethrow()
@@ -50,20 +50,20 @@ void main()
     SNK_FRAME(void);
     SNK_ENTER();
     // L16: print(check(1))
-    snakehead::Int check_1 = ::reraise_uncaught::check(1);
+    snakehead::Int check_1 = ::snk::reraise_uncaught::check(1);
     SNK_CHECK(16);
     snakehead::print(check_1);
     snakehead::try_(
         [&] {
             SNK_FRAME(void);
-            ::reraise_uncaught::check(5);
+            ::snk::reraise_uncaught::check(5);
             SNK_CHECK(18);
         },
         snakehead::except<snakehead::ValueError>([&](snakehead::ValueError* e) {
             SNK_FRAME(void);
             snakehead::print("seen", snakehead::exception_repr(e),
                              snakehead::exception_repr_or_none(snakehead::exception_cause(e)));
-            ::reraise_uncaught::rethrow();
+            ::snk::reraise_uncaught::rethrow();
             SNK_CHECK(21);
         }));
     SNK_PASS
@@ -75,7 +75,7 @@ void __snk_top()
     static constexpr snakehead::Function fn_{"<module>", "reraise_uncaught.py", 1};
     SNK_FRAME(void);
     SNK_ENTER();
-    ::reraise_uncaught::main();
+    ::snk::reraise_uncaught::main();
     SNK_CHECK(24);
 }
 
@@ -97,8 +97,8 @@ void __snk_init()
 void __snk_start()
 {
     SNK_LIB_FRAME(void);
-    ::reraise_uncaught::__snk_init();
+    ::snk::reraise_uncaught::__snk_init();
     SNK_CHECK(24);
 }
 
-}  // namespace reraise_uncaught
+}  // namespace snk::reraise_uncaught

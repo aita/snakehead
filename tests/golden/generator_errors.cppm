@@ -20,7 +20,7 @@ export module generator_errors;
 
 import snakehead;
 
-namespace generator_errors {
+namespace snk::generator_errors {
 
 template <class... Ts>
 std::string union_text_(const std::variant<Ts...>& v)
@@ -46,16 +46,16 @@ std::string union_repr_(const std::variant<Ts...>& v)
     }, v);
 }
 
-}  // namespace generator_errors
+}  // namespace snk::generator_errors
 
-export namespace generator_errors {
+export namespace snk::generator_errors {
 
 struct Point;
 void show(Point* p);
 
-}  // namespace generator_errors
+}  // namespace snk::generator_errors
 
-export namespace generator_errors {
+export namespace snk::generator_errors {
 
 // L9: class Point:
 struct Point : snakehead::Object {
@@ -253,4 +253,4 @@ void __snk_init();
 // L92: def main() -> None:
 void __snk_start();
 
-}  // namespace generator_errors
+}  // namespace snk::generator_errors

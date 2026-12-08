@@ -19,7 +19,7 @@ module decided;
 
 import snakehead;
 
-namespace decided {
+namespace snk::decided {
 
 // (the __init__ @dataclass generates)
 void Leaf::init_(snakehead::Int v)
@@ -137,7 +137,7 @@ snakehead::Int Box::guarded(bool fail)
             leaf = snakehead::init(snakehead::make<Leaf>(), 4);
             // L57: n = self.leaf.v + step(fail)
             snakehead::Int tmp_1 = snakehead::not_none(leaf)->v;
-            snakehead::Int step_1 = ::decided::step(fail);
+            snakehead::Int step_1 = ::snk::decided::step(fail);
             SNK_CHECK(57);
             n = tmp_1 + step_1;
         },
@@ -373,23 +373,23 @@ void assigned_fields()
     // L87: print(link(b, Box()), link(b, b))
     Box* box_1 = snakehead::init(snakehead::make<Box>());
     SNK_CHECK(87);
-    snakehead::Int link_1 = ::decided::link(b, box_1);
+    snakehead::Int link_1 = ::snk::decided::link(b, box_1);
     SNK_CHECK(87);
-    snakehead::Int link_2 = ::decided::link(b, b);
+    snakehead::Int link_2 = ::snk::decided::link(b, b);
     SNK_CHECK(87);
     snakehead::print(link_1, link_2);
     // L88: print(tested_again(b, 1, 2), tested_again(b, None, "x"))
-    snakehead::str tested_again_1 = ::decided::tested_again(b, std::variant<snakehead::Int,
-                                                            std::monostate>{std::in_place_index<0>, 1},
-                                                            std::variant<snakehead::Int,
-                                                            snakehead::str,
-                                                            std::monostate>{std::in_place_index<0>, 2});
+    snakehead::str tested_again_1 = ::snk::decided::tested_again(b, std::variant<snakehead::Int,
+                                                                 std::monostate>{std::in_place_index<0>, 1},
+                                                                 std::variant<snakehead::Int,
+                                                                 snakehead::str,
+                                                                 std::monostate>{std::in_place_index<0>, 2});
     SNK_CHECK(88);
-    snakehead::str tested_again_2 = ::decided::tested_again(b, std::variant<snakehead::Int,
-                                                            std::monostate>{std::in_place_index<1>},
-                                                            std::variant<snakehead::Int,
-                                                            snakehead::str,
-                                                            std::monostate>{std::in_place_index<1>, "x"});
+    snakehead::str tested_again_2 = ::snk::decided::tested_again(b, std::variant<snakehead::Int,
+                                                                 std::monostate>{std::in_place_index<1>},
+                                                                 std::variant<snakehead::Int,
+                                                                 snakehead::str,
+                                                                 std::monostate>{std::in_place_index<1>, "x"});
     SNK_CHECK(88);
     snakehead::print(tested_again_1, tested_again_2);
 }
@@ -543,17 +543,17 @@ void empty_branches()
     SNK_FRAME(void);
     SNK_ENTER();
     // L167: print(pick(3), pick(0))
-    snakehead::list<snakehead::Int> pick_1 = ::decided::pick(3);
+    snakehead::list<snakehead::Int> pick_1 = ::snk::decided::pick(3);
     SNK_CHECK(167);
-    snakehead::list<snakehead::Int> pick_2 = ::decided::pick(0);
+    snakehead::list<snakehead::Int> pick_2 = ::snk::decided::pick(0);
     SNK_CHECK(167);
     snakehead::print(pick_1, pick_2);
     // L168: print(table(0), table(2), nothing())
-    snakehead::dict<snakehead::str, snakehead::Int> table_1 = ::decided::table(0);
+    snakehead::dict<snakehead::str, snakehead::Int> table_1 = ::snk::decided::table(0);
     SNK_CHECK(168);
-    snakehead::dict<snakehead::str, snakehead::Int> table_2 = ::decided::table(2);
+    snakehead::dict<snakehead::str, snakehead::Int> table_2 = ::snk::decided::table(2);
     SNK_CHECK(168);
-    snakehead::list<snakehead::str> nothing_1 = ::decided::nothing();
+    snakehead::list<snakehead::str> nothing_1 = ::snk::decided::nothing();
     SNK_CHECK(168);
     snakehead::print(table_1, table_2, nothing_1);
     snakehead::Int n = 4;
@@ -576,14 +576,14 @@ void main()
     static constexpr snakehead::Function fn_{"main", "decided.py", 181};
     SNK_FRAME(void);
     SNK_ENTER();
-    ::decided::assigned_fields();
+    ::snk::decided::assigned_fields();
     SNK_CHECK(182);
-    ::decided::sorted_without_key();
+    ::snk::decided::sorted_without_key();
     SNK_CHECK(183);
-    ::decided::optional_fields_printed();
+    ::snk::decided::optional_fields_printed();
     SNK_CHECK(184);
-    ::decided::empty_branches();
+    ::snk::decided::empty_branches();
     SNK_CHECK(185);
 }
 
-}  // namespace decided
+}  // namespace snk::decided

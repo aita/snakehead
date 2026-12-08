@@ -18,17 +18,17 @@ namespace {
 void run()
 {
     snakehead::gc_test_mode(true);
-    snakehead::Handle<churn::State*> state(churn::new_state());
+    snakehead::Handle<snk::churn::State*> state(snk::churn::new_state());
     std::int64_t faulted = 0;
     for (std::int64_t i = 0; i < 300; i++) {
-        if (snakehead::guarded_call([&] { churn::step(state.get(), i); })) {
+        if (snakehead::guarded_call([&] { snk::churn::step(state.get(), i); })) {
             snakehead::print("faulted", snakehead::str(snakehead::fault_name()));
             return;
         }
         snakehead::collect_step();
         if (i % 10 == 0) {
             const std::int64_t k = (i / 10) % 2;
-            const bool f = snakehead::guarded_call([&] { churn::half_built(state.get(), k); });
+            const bool f = snakehead::guarded_call([&] { snk::churn::half_built(state.get(), k); });
             if (f != (k == 1) || (f && std::string_view(snakehead::fault_name()) != "IndexError")) {
                 snakehead::print("half-built: unexpected", snakehead::str(f ? snakehead::fault_name() : "no fault"));
                 return;
@@ -43,9 +43,9 @@ void run()
     snakehead::collect();
     snakehead::collect();
     snakehead::collect();
-    snakehead::str text = churn::report(state.get());
+    snakehead::str text = snk::churn::report(state.get());
     snakehead::print(text);
-    snakehead::print(snakehead::format("half-built: ", faulted, " faulted, ", churn::halves(state.get())));
+    snakehead::print(snakehead::format("half-built: ", faulted, " faulted, ", snk::churn::halves(state.get())));
     const snakehead::HeapStats s = snakehead::heap_stats();
     // 300 steps make about 30,000 objects; about 2,000 stay reachable
     snakehead::print(s.collections >= 1 && s.live_objects < 10000 ? "collector ok" : "collector kept too much");

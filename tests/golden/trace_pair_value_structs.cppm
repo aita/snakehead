@@ -20,7 +20,7 @@ export module trace_pair_value_structs;
 
 import snakehead;
 
-export namespace trace_pair_value_structs {
+export namespace snk::trace_pair_value_structs {
 
 // L8: @dataclass(frozen=True)
 // L9: class Reg:
@@ -56,4 +56,4 @@ struct Move : snakehead::Object {
 // L29: def main() -> None:
 void main();
 
-}  // namespace trace_pair_value_structs
+}  // namespace snk::trace_pair_value_structs

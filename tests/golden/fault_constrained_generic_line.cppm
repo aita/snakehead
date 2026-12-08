@@ -11,7 +11,7 @@ export module fault_constrained_generic_line;
 
 import snakehead;
 
-export namespace fault_constrained_generic_line {
+export namespace snk::fault_constrained_generic_line {
 
 template <class T> T scaled(T x, snakehead::Int limit);
 
@@ -44,4 +44,4 @@ template <> inline double scaled<double>(double x, snakehead::Int limit)
 // L11: def main() -> None:
 void main();
 
-}  // namespace fault_constrained_generic_line
+}  // namespace snk::fault_constrained_generic_line

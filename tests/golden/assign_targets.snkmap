@@ -56,10 +56,10 @@ f 91 121 26 scoped
 225 64 q = r = "same"
 227 65 print(q, r)
 228 66 m = k = noted(calls, "once", len(xs))
-232 67 print(m, k, calls)
-233 68 b.hits = xs[1] = noted(calls, "again", 7)
-237 69 print(b.hits, xs, calls)
-238 70 t1 = t2 = (1, 2)
-242 71 print(t1, t2)
-243 72 scoped()
-f 125 245 35 main
+233 67 print(m, k, calls)
+234 68 b.hits = xs[1] = noted(calls, "again", 7)
+238 69 print(b.hits, xs, calls)
+239 70 t1 = t2 = (1, 2)
+243 71 print(t1, t2)
+244 72 scoped()
+f 125 246 35 main

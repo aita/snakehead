@@ -17,7 +17,7 @@ module generator_send_type;
 
 import snakehead;
 
-namespace generator_send_type {
+namespace snk::generator_send_type {
 
 running_total::running_total() {}
 
@@ -328,7 +328,7 @@ void main()
     static constexpr snakehead::Function fn_{"main", "generator_send_type.py", 35};
     SNK_FRAME(void);
     SNK_ENTER();
-    snakehead::Generator<snakehead::Int, snakehead::Int, snakehead::NoneType>* g = snakehead::make<::generator_send_type::running_total>();
+    snakehead::Generator<snakehead::Int, snakehead::Int, snakehead::NoneType>* g = snakehead::make<::snk::generator_send_type::running_total>();
     // L37: print(next(g))
     snakehead::Int tmp_1 = snakehead::next_or_stop(g);
     SNK_CHECK(37);
@@ -349,7 +349,7 @@ void main()
             snakehead::print("TypeError from next()");
         })));
     SNK_PASS
-    snakehead::Generator<snakehead::Int, snakehead::Int, snakehead::NoneType>* a = snakehead::make<::generator_send_type::adder>();
+    snakehead::Generator<snakehead::Int, snakehead::Int, snakehead::NoneType>* a = snakehead::make<::snk::generator_send_type::adder>();
     // L45: print(next(a))
     snakehead::Int tmp_4 = snakehead::next_or_stop(a);
     SNK_CHECK(45);
@@ -374,7 +374,7 @@ void main()
     snakehead::try_(
         [&] {
             SNK_FRAME(void);
-            ::generator_send_type::running_total* running_total_1 = snakehead::make<::generator_send_type::running_total>();
+            ::snk::generator_send_type::running_total* running_total_1 = snakehead::make<::snk::generator_send_type::running_total>();
             while (running_total_1->__snk_next(v)) {
                 SNK_SAFEPOINT(53);
                 snakehead::print("loop", v);
@@ -385,7 +385,7 @@ void main()
             snakehead::print("TypeError from a for loop");
         })));
     SNK_PASS
-    snakehead::Generator<snakehead::str, std::variant<snakehead::str, std::monostate>, snakehead::NoneType>* m = snakehead::make<::generator_send_type::maybe>();
+    snakehead::Generator<snakehead::str, std::variant<snakehead::str, std::monostate>, snakehead::NoneType>* m = snakehead::make<::snk::generator_send_type::maybe>();
     // L59: print(next(m))
     snakehead::str tmp_7 = snakehead::next_or_stop(m);
     SNK_CHECK(59);
@@ -404,7 +404,7 @@ void main()
                                             std::monostate>{std::in_place_index<1>});
     SNK_CHECK(62);
     snakehead::print(tmp_10);
-    ::generator_send_type::plain* plain_1 = snakehead::make<::generator_send_type::plain>();
+    ::snk::generator_send_type::plain* plain_1 = snakehead::make<::snk::generator_send_type::plain>();
     while (plain_1->__snk_next(v)) {
         SNK_SAFEPOINT(64);
         snakehead::print("value", v);
@@ -418,7 +418,7 @@ void __snk_top()
     static constexpr snakehead::Function fn_{"<module>", "generator_send_type.py", 1};
     SNK_FRAME(void);
     SNK_ENTER();
-    ::generator_send_type::main();
+    ::snk::generator_send_type::main();
     SNK_CHECK(68);
 }
 
@@ -440,8 +440,8 @@ void __snk_init()
 void __snk_start()
 {
     SNK_LIB_FRAME(void);
-    ::generator_send_type::__snk_init();
+    ::snk::generator_send_type::__snk_init();
     SNK_CHECK(68);
 }
 
-}  // namespace generator_send_type
+}  // namespace snk::generator_send_type

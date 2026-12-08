@@ -17,7 +17,7 @@ module dataclass_phases;
 
 import snakehead;
 
-namespace dataclass_phases {
+namespace snk::dataclass_phases {
 
 // L10: def __init__(self, what: str) -> None:
 void BadValue::init_(snakehead::str what)
@@ -264,9 +264,9 @@ void main()
     snakehead::stack<Dial> dial_obj;
     snakehead::stack<Panel> panel_obj;
     snakehead::stack<Panel> panel_obj_1;
-    ::dataclass_phases::make("v", 1.5);
+    ::snk::dataclass_phases::make("v", 1.5);
     SNK_CHECK(70);
-    ::dataclass_phases::make("w", -1.0);
+    ::snk::dataclass_phases::make("w", -1.0);
     SNK_CHECK(71);
     Dial* d = snakehead::init(dial_obj.make(), "d", -5.0, 3);
     SNK_CHECK(72);
@@ -290,4 +290,4 @@ void main()
     snakehead::print(s, s.z, s.eq_(Spot{.x = 1, .y = 2}));
 }
 
-}  // namespace dataclass_phases
+}  // namespace snk::dataclass_phases

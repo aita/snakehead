@@ -15,7 +15,7 @@ export module launch;
 
 import snakehead;
 
-export namespace launch {
+export namespace snk::launch {
 
 inline snakehead::list<snakehead::str> STEPS = snakehead::list<snakehead::str>::of_object(nullptr);
 
@@ -31,4 +31,4 @@ void __snk_top();
 // The module's initialisation (launch/__init__.py's top): it runs once, at the first import of the module (again after one that raised).
 void __snk_init();
 
-}  // namespace launch
+}  // namespace snk::launch

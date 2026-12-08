@@ -18,7 +18,7 @@ module int_to_float;
 
 import snakehead;
 
-namespace int_to_float {
+namespace snk::int_to_float {
 
 // (the __init__ @dataclass generates)
 void Body::init_(double mass, std::variant<double, std::monostate> drag)
@@ -118,13 +118,13 @@ void main()
     double x = 2.0;
     x += 0.5;
     // L41: print(x, scale(3) * 1.0, scale(1.5, 4), half(0) + 0.0, half(5))
-    double scale_1 = ::int_to_float::scale(3.0, 2.0);
+    double scale_1 = ::snk::int_to_float::scale(3.0, 2.0);
     SNK_CHECK(41);
-    double scale_2 = ::int_to_float::scale(1.5, 4.0);
+    double scale_2 = ::snk::int_to_float::scale(1.5, 4.0);
     SNK_CHECK(41);
-    double half_1 = ::int_to_float::half(0);
+    double half_1 = ::snk::int_to_float::half(0);
     SNK_CHECK(41);
-    double half_2 = ::int_to_float::half(5);
+    double half_2 = ::snk::int_to_float::half(5);
     SNK_CHECK(41);
     snakehead::print(x, scale_1 * 1.0, scale_2, half_1 + 0.0, half_2);
     Mover* m = snakehead::init(mover_obj.make(), 1.0, 0.0);
@@ -154,9 +154,9 @@ void main()
                      snakehead::init(snakehead::make<Body>(), 1.0, std::variant<double, std::monostate>{std::in_place_index<1>})->mass + 0.0,
                      snakehead::init(snakehead::make<Body>(), 2.0, std::variant<double, std::monostate>{std::in_place_index<0>, 3.0})->drag.index() != 1);
     // L55: print(maybe(-1), maybe(4) is None)
-    std::variant<double, std::monostate> maybe_1 = ::int_to_float::maybe(-1);
+    std::variant<double, std::monostate> maybe_1 = ::snk::int_to_float::maybe(-1);
     SNK_CHECK(55);
-    std::variant<double, std::monostate> maybe_2 = ::int_to_float::maybe(4);
+    std::variant<double, std::monostate> maybe_2 = ::snk::int_to_float::maybe(4);
     SNK_CHECK(55);
     snakehead::print(union_text_(maybe_1), maybe_2.index() == 1);
     std::pair<double, double> t = std::pair<double, double>{1.0, 2.0};
@@ -166,4 +166,4 @@ void main()
     snakehead::print(y * 1.0);
 }
 
-}  // namespace int_to_float
+}  // namespace snk::int_to_float

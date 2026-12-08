@@ -16,7 +16,7 @@ module int_comparisons;
 
 import snakehead;
 
-namespace int_comparisons {
+namespace snk::int_comparisons {
 
 // L12: def same(n: int) -> bool:
 bool same(snakehead::Int n)
@@ -187,36 +187,36 @@ void main()
     SNK_ENTER();
     snakehead::Int n = std::int64_t{9007199254740992};
     // L82: print(same(n), same(n + 1), count_below(n - 2, n + 4, n + 1), count_range(n + 2))
-    bool same_1 = ::int_comparisons::same(n);
+    bool same_1 = ::snk::int_comparisons::same(n);
     SNK_CHECK(82);
-    bool same_2 = ::int_comparisons::same(n + 1);
+    bool same_2 = ::snk::int_comparisons::same(n + 1);
     SNK_CHECK(82);
-    snakehead::Int count_below_1 = ::int_comparisons::count_below(n - 2, n + 4, n + 1);
+    snakehead::Int count_below_1 = ::snk::int_comparisons::count_below(n - 2, n + 4, n + 1);
     SNK_CHECK(82);
-    snakehead::Int count_range_1 = ::int_comparisons::count_range(n + 2);
+    snakehead::Int count_range_1 = ::snk::int_comparisons::count_range(n + 2);
     SNK_CHECK(82);
     snakehead::print(same_1, same_2, count_below_1, count_range_1);
-    ::int_comparisons::literals(n);
+    ::snk::int_comparisons::literals(n);
     SNK_CHECK(83);
-    ::int_comparisons::literals(n + 2);
+    ::snk::int_comparisons::literals(n + 2);
     SNK_CHECK(84);
     snakehead::Int top = std::int64_t{9223372036854775807};
-    ::int_comparisons::limits(top, -top - 1);
+    ::snk::int_comparisons::limits(top, -top - 1);
     SNK_CHECK(86);
-    ::int_comparisons::negatives(-n);
+    ::snk::int_comparisons::negatives(-n);
     SNK_CHECK(87);
-    ::int_comparisons::negatives(-n - 1);
+    ::snk::int_comparisons::negatives(-n - 1);
     SNK_CHECK(88);
-    ::int_comparisons::counters(n + 1);
+    ::snk::int_comparisons::counters(n + 1);
     SNK_CHECK(89);
-    ::int_comparisons::constants(n);
+    ::snk::int_comparisons::constants(n);
     SNK_CHECK(90);
-    ::int_comparisons::constants(n + 1);
+    ::snk::int_comparisons::constants(n + 1);
     SNK_CHECK(91);
-    ::int_comparisons::floats(n, n + 1);
+    ::snk::int_comparisons::floats(n, n + 1);
     SNK_CHECK(92);
-    ::int_comparisons::fixed(top);
+    ::snk::int_comparisons::fixed(top);
     SNK_CHECK(93);
 }
 
-}  // namespace int_comparisons
+}  // namespace snk::int_comparisons

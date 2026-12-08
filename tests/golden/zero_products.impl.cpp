@@ -14,7 +14,7 @@ module zero_products;
 
 import snakehead;
 
-namespace zero_products {
+namespace snk::zero_products {
 
 // L6: def __init__(self, n: int) -> None:
 void Counter::init_(snakehead::Int n)
@@ -63,11 +63,11 @@ void main()
     Counter* c = snakehead::init(counter_obj.make(), 9);
     SNK_CHECK(20);
     // L21: print(total(xs), xs[1] * 0, 0 * xs[2], n * 0, 0 * n, c.n * 0, 0 * c.n)
-    snakehead::Int total_1 = ::zero_products::total(xs);
+    snakehead::Int total_1 = ::snk::zero_products::total(xs);
     SNK_CHECK(21);
     snakehead::print(total_1, xs[1] * 0, 0 * xs[2], n * 0, 0 * n, c->n * 0, 0 * c->n);
     snakehead::print(snakehead::str("ab") * 0 == "",
                      snakehead::len(snakehead::list<snakehead::Int>{1} * 0));
 }
 
-}  // namespace zero_products
+}  // namespace snk::zero_products

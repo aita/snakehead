@@ -18,7 +18,7 @@ import snakehead;
 import arcade;
 import arcade.board;
 
-export namespace arcade::rules {
+export namespace snk::arcade::rules {
 
 // L9: class Move(Enum):
 enum class Move { RIGHT, DOWN };
@@ -88,6 +88,6 @@ inline std::uint64_t hash_key(Move c) { return snakehead::hash_key(snakehead::In
 inline bool key_equal(Move a, Move b) { return a == b; }
 
 // L14: def walk(b: Board, moves: list[Move]) -> int:
-snakehead::Int walk(::arcade::board::Board* b, snakehead::list<Move> moves);
+snakehead::Int walk(::snk::arcade::board::Board* b, snakehead::list<Move> moves);
 
-}  // namespace arcade::rules
+}  // namespace snk::arcade::rules

@@ -18,7 +18,7 @@ export module init_dispatch;
 
 import snakehead;
 
-export namespace init_dispatch {
+export namespace snk::init_dispatch {
 
 struct Widget;
 snakehead::str label_of(Widget* w);
@@ -262,4 +262,4 @@ snakehead::Int grow_list(snakehead::list<snakehead::Int> xs);
 // L142: def main() -> None:
 void main();
 
-}  // namespace init_dispatch
+}  // namespace snk::init_dispatch

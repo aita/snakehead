@@ -17,9 +17,9 @@ export module std_heapq_max;
 import snakehead;
 import heapq;
 
-export namespace std_heapq_max {
+export namespace snk::std_heapq_max {
 
 // L8: def main() -> None:
 void main();
 
-}  // namespace std_heapq_max
+}  // namespace snk::std_heapq_max

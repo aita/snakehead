@@ -17,7 +17,7 @@ module raise_fault;
 import snakehead;
 import math;
 
-namespace raise_fault {
+namespace snk::raise_fault {
 
 void Empty::trace_fields(snakehead::Tracer&) const {}
 
@@ -106,20 +106,20 @@ void main()
     SNK_FRAME(void);
     SNK_ENTER();
     // L44: print(checked_sqrt(16.0))
-    double checked_sqrt_1 = ::raise_fault::checked_sqrt(16.0);
+    double checked_sqrt_1 = ::snk::raise_fault::checked_sqrt(16.0);
     SNK_CHECK(44);
     snakehead::print(checked_sqrt_1);
     // L45: print(kind(3), kind(0), kind(-2))
-    snakehead::str kind_1 = ::raise_fault::kind(3);
+    snakehead::str kind_1 = ::snk::raise_fault::kind(3);
     SNK_CHECK(45);
-    snakehead::str kind_2 = ::raise_fault::kind(0);
+    snakehead::str kind_2 = ::snk::raise_fault::kind(0);
     SNK_CHECK(45);
-    snakehead::str kind_3 = ::raise_fault::kind(-2);
+    snakehead::str kind_3 = ::snk::raise_fault::kind(-2);
     SNK_CHECK(45);
     snakehead::print(kind_1, kind_2, kind_3);
     // L46: print(pick({"a": 1, "b": 2}, "b"))
-    snakehead::Int pick_1 = ::raise_fault::pick(snakehead::dict<snakehead::str,
-                                                snakehead::Int>{{"a", 1}, {"b", 2}}, "b");
+    snakehead::Int pick_1 = ::snk::raise_fault::pick(snakehead::dict<snakehead::str,
+                                                     snakehead::Int>{{"a", 1}, {"b", 2}}, "b");
     SNK_CHECK(46);
     snakehead::print(pick_1);
     for (snakehead::list<snakehead::Int> xs : snakehead::list<snakehead::list<snakehead::Int>>{snakehead::list<snakehead::Int>{4, 5},
@@ -129,7 +129,7 @@ void main()
             [&] {
                 SNK_FRAME(void);
                 // L49: print(first(xs))
-                snakehead::Int first_1 = ::raise_fault::first(xs);
+                snakehead::Int first_1 = ::snk::raise_fault::first(xs);
                 SNK_CHECK(49);
                 snakehead::print(first_1);
             },
@@ -149,7 +149,7 @@ void __snk_top()
     static constexpr snakehead::Function fn_{"<module>", "raise_fault.py", 1};
     SNK_FRAME(void);
     SNK_ENTER();
-    ::math::__snk_init();
+    ::snk::math::__snk_init();
     SNK_CHECK(6);
 }
 
@@ -171,10 +171,10 @@ void __snk_init()
 void __snk_start()
 {
     SNK_LIB_FRAME(void);
-    ::raise_fault::__snk_init();
+    ::snk::raise_fault::__snk_init();
     SNK_CHECK(43);
-    ::raise_fault::main();
+    ::snk::raise_fault::main();
     SNK_CHECK(43);
 }
 
-}  // namespace raise_fault
+}  // namespace snk::raise_fault

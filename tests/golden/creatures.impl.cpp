@@ -16,7 +16,7 @@ module creatures;
 
 import snakehead;
 
-namespace creatures {
+namespace snk::creatures {
 
 // L8: def __init__(self, name: str) -> None:
 void Animal::init_(snakehead::str name)
@@ -218,4 +218,4 @@ snakehead::str kind(Animal* a)
            snakehead::type_attr_name(snakehead::type_of(a));
 }
 
-}  // namespace creatures
+}  // namespace snk::creatures

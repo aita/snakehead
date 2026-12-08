@@ -17,7 +17,7 @@ export module any_structural;
 
 import snakehead;
 
-export namespace any_structural {
+export namespace snk::any_structural {
 
 // L9: class Shape:
 struct Shape : snakehead::Object {
@@ -127,4 +127,4 @@ snakehead::Any mode_of(snakehead::str m);
 // L90: def main() -> None:
 void main();
 
-}  // namespace any_structural
+}  // namespace snk::any_structural

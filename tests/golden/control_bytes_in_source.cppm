@@ -11,9 +11,9 @@ export module control_bytes_in_source;
 
 import snakehead;
 
-export namespace control_bytes_in_source {
+export namespace snk::control_bytes_in_source {
 
 // L6: def main() -> None:
 void main();
 
-}  // namespace control_bytes_in_source
+}  // namespace snk::control_bytes_in_source

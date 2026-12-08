@@ -18,7 +18,7 @@ module recursion_caught;
 
 import snakehead;
 
-namespace recursion_caught {
+namespace snk::recursion_caught {
 
 // L29: def __init__(self) -> None:
 void Walker::init_()
@@ -73,7 +73,7 @@ snakehead::str Deep::repr_()
     // L116: return "Deep" + str(down(0) if self.n == 2 else self.n)
     snakehead::Int value_1;
     if (n == 2) {
-        snakehead::Int down_1 = ::recursion_caught::down(0);
+        snakehead::Int down_1 = ::snk::recursion_caught::down(0);
         SNK_CHECK(116);
         value_1 = down_1;
     } else {
@@ -92,7 +92,7 @@ bool Deep::eq_(Deep* other)
     // L119: return isinstance(other, Deep) and down(0) == other.n
     bool and_1 = true;
     if (and_1) {
-        snakehead::Int down_1 = ::recursion_caught::down(0);
+        snakehead::Int down_1 = ::snk::recursion_caught::down(0);
         SNK_CHECK(119);
         and_1 = down_1 == other->n;
     }
@@ -145,7 +145,7 @@ bool counting::__snk_step(snakehead::Int& out)
             return snakehead::raised_out(this);
         }
         // L87: yield from counting(n + 1)
-        inner_1 = snakehead::make<::recursion_caught::counting>(n + 1);
+        inner_1 = snakehead::make<::snk::recursion_caught::counting>(n + 1);
     case 2:;
         if (snakehead::delegate(inner_1, out)) {
             state = 2;
@@ -237,7 +237,7 @@ void closing::finally_1()
     [[maybe_unused]] static constexpr snakehead::Function fn_{"closing", "recursion_caught.py",
                                                               138};
     // L143: print("closed, then", helper(3))
-    snakehead::Int helper_1 = ::recursion_caught::helper(3);
+    snakehead::Int helper_1 = ::snk::recursion_caught::helper(3);
     if (snakehead::raised()) {
         snakehead::tb_here(&fn_, 143);
         return;
@@ -330,9 +330,9 @@ snakehead::Int down(snakehead::Int n)
     static constexpr snakehead::Function fn_{"down", "recursion_caught.py", 11};
     SNK_FRAME(snakehead::Int);
     SNK_ENTER_POLL();
-    ::recursion_caught::reached = n;
+    ::snk::recursion_caught::reached = n;
     // L14: return down(n + 1) + 1
-    snakehead::Int down_1 = ::recursion_caught::down(n + 1);
+    snakehead::Int down_1 = ::snk::recursion_caught::down(n + 1);
     SNK_CHECK(14);
     return down_1 + 1;
 }
@@ -346,21 +346,21 @@ void plain()
     snakehead::try_(
         [&] {
             SNK_FRAME(void);
-            ::recursion_caught::down(0);
+            ::snk::recursion_caught::down(0);
             SNK_CHECK(19);
         },
         snakehead::quiet(snakehead::except<snakehead::RecursionError>([&](snakehead::RecursionError*) {
-            snakehead::print("caught at", ::recursion_caught::reached);
+            snakehead::print("caught at", ::snk::recursion_caught::reached);
         })));
     SNK_PASS
     snakehead::try_(
         [&] {
             SNK_FRAME(void);
-            ::recursion_caught::down(0);
+            ::snk::recursion_caught::down(0);
             SNK_CHECK(23);
         },
         snakehead::except<snakehead::RecursionError>([&](snakehead::RecursionError* e) {
-            snakehead::print("again at", ::recursion_caught::reached,
+            snakehead::print("again at", ::snk::recursion_caught::reached,
                              snakehead::type_attr_name(snakehead::type_of(e)));
         }));
     SNK_PASS
@@ -417,7 +417,7 @@ snakehead::Int via(snakehead::Int n)
     SNK_FRAME(snakehead::Int);
     SNK_ENTER_POLL();
     // L55: return apply(via, n + 1)
-    snakehead::Int apply_1 = ::recursion_caught::apply(::recursion_caught::via, n + 1);
+    snakehead::Int apply_1 = ::snk::recursion_caught::apply(::snk::recursion_caught::via, n + 1);
     SNK_CHECK(55);
     return apply_1;
 }
@@ -428,7 +428,7 @@ snakehead::Int lambda_closure_64_14::operator()(snakehead::Int n)
     SNK_FRAME(snakehead::Int);
     SNK_ENTER_POLL();
     // L64: via(n), 0)
-    snakehead::Int via_1 = ::recursion_caught::via(n);
+    snakehead::Int via_1 = ::snk::recursion_caught::via(n);
     SNK_CHECK(64);
     return via_1;
 }
@@ -444,7 +444,7 @@ void through_value()
     snakehead::try_(
         [&] {
             SNK_FRAME(void);
-            ::recursion_caught::apply(::recursion_caught::via, 0);
+            ::snk::recursion_caught::apply(::snk::recursion_caught::via, 0);
             SNK_CHECK(60);
         },
         snakehead::quiet(snakehead::except<snakehead::RecursionError>([&](snakehead::RecursionError*) {
@@ -454,7 +454,7 @@ void through_value()
     snakehead::try_(
         [&] {
             SNK_FRAME(void);
-            ::recursion_caught::apply(lambda_closure_64_14{}, 0);
+            ::snk::recursion_caught::apply(lambda_closure_64_14{}, 0);
             SNK_CHECK(64);
         },
         snakehead::quiet(snakehead::except<snakehead::RecursionError>([&](snakehead::RecursionError*) {
@@ -524,7 +524,7 @@ void generators()
         [&] {
             SNK_FRAME(void);
             snakehead::Int v;
-            ::recursion_caught::counting* counting_1 = snakehead::make<::recursion_caught::counting>(0);
+            ::snk::recursion_caught::counting* counting_1 = snakehead::make<::snk::recursion_caught::counting>(0);
             while (counting_1->__snk_next(v)) {
                 SNK_SAFEPOINT(93);
                 last = v;
@@ -546,7 +546,7 @@ snakehead::Int key(snakehead::Int n)
     // L100: return down(0) if n == 2 else n
     snakehead::Int value_1;
     if (n == 2) {
-        snakehead::Int down_1 = ::recursion_caught::down(0);
+        snakehead::Int down_1 = ::snk::recursion_caught::down(0);
         SNK_CHECK(100);
         value_1 = down_1;
     } else {
@@ -576,7 +576,7 @@ void key_function()
             SNK_FRAME(void);
             // L105: print(sorted([3, 2, 1], key=key))
             snakehead::list<snakehead::Int> tmp_1 = snakehead::sorted_by(snakehead::list<snakehead::Int>{3, 2, 1},
-                                                                         ::recursion_caught::key,
+                                                                         ::snk::recursion_caught::key,
                                                                          false);
             SNK_CHECK(105);
             snakehead::print(tmp_1);
@@ -654,7 +654,7 @@ void close_runs_code()
     static constexpr snakehead::Function fn_{"close_runs_code", "recursion_caught.py", 150};
     SNK_FRAME(void);
     SNK_ENTER();
-    snakehead::Generator<snakehead::Int, snakehead::NoneType, snakehead::NoneType>* g = snakehead::make<::recursion_caught::closing>();
+    snakehead::Generator<snakehead::Int, snakehead::NoneType, snakehead::NoneType>* g = snakehead::make<::snk::recursion_caught::closing>();
     // L152: print(next(g))
     snakehead::Int tmp_1 = snakehead::next_or_stop(g);
     SNK_CHECK(152);
@@ -669,24 +669,24 @@ void main()
     static constexpr snakehead::Function fn_{"main", "recursion_caught.py", 156};
     SNK_FRAME(void);
     SNK_ENTER();
-    ::recursion_caught::plain();
+    ::snk::recursion_caught::plain();
     SNK_CHECK(157);
-    ::recursion_caught::method();
+    ::snk::recursion_caught::method();
     SNK_CHECK(158);
-    ::recursion_caught::through_value();
+    ::snk::recursion_caught::through_value();
     SNK_CHECK(159);
-    ::recursion_caught::cleanup();
+    ::snk::recursion_caught::cleanup();
     SNK_CHECK(160);
-    ::recursion_caught::generators();
+    ::snk::recursion_caught::generators();
     SNK_CHECK(161);
-    ::recursion_caught::key_function();
+    ::snk::recursion_caught::key_function();
     SNK_CHECK(162);
-    ::recursion_caught::dunders();
+    ::snk::recursion_caught::dunders();
     SNK_CHECK(163);
-    ::recursion_caught::close_runs_code();
+    ::snk::recursion_caught::close_runs_code();
     SNK_CHECK(164);
     // L165: print("after", helper(4))
-    snakehead::Int helper_1 = ::recursion_caught::helper(4);
+    snakehead::Int helper_1 = ::snk::recursion_caught::helper(4);
     SNK_CHECK(165);
     snakehead::print("after", helper_1);
 }
@@ -697,8 +697,8 @@ void __snk_top()
     static constexpr snakehead::Function fn_{"<module>", "recursion_caught.py", 1};
     SNK_FRAME(void);
     SNK_ENTER();
-    ::recursion_caught::reached = 0;
-    ::recursion_caught::main();
+    ::snk::recursion_caught::reached = 0;
+    ::snk::recursion_caught::main();
     SNK_CHECK(168);
 }
 
@@ -720,8 +720,8 @@ void __snk_init()
 void __snk_start()
 {
     SNK_LIB_FRAME(void);
-    ::recursion_caught::__snk_init();
+    ::snk::recursion_caught::__snk_init();
     SNK_CHECK(8);
 }
 
-}  // namespace recursion_caught
+}  // namespace snk::recursion_caught

@@ -17,7 +17,7 @@ module masked_shift;
 
 import snakehead;
 
-namespace masked_shift {
+namespace snk::masked_shift {
 
 // L16: def __init__(self, seed: int) -> None:
 void Rng::init_(snakehead::Int seed)
@@ -116,7 +116,7 @@ void main()
                                                                 70, 200}) {
             SNK_SAFEPOINT(48);
             // L49: print(x, n, masked(x, n))
-            snakehead::list<snakehead::Int> masked_1 = ::masked_shift::masked(x, n);
+            snakehead::list<snakehead::Int> masked_1 = ::snk::masked_shift::masked(x, n);
             SNK_CHECK(49);
             snakehead::print(x, n, masked_1);
         }
@@ -124,14 +124,14 @@ void main()
     snakehead::print(std::int64_t{4294959104}, 0, 0, 0, 0);
     snakehead::list<snakehead::Int> log;
     // L54: print((calls(log, 3) << calls(log, 4)) & M32, M32 & (calls(log, 5) << calls(log, 6)), log)
-    snakehead::Int calls_1 = ::masked_shift::calls(log, 3);
+    snakehead::Int calls_1 = ::snk::masked_shift::calls(log, 3);
     SNK_CHECK(54);
-    snakehead::Int calls_2 = ::masked_shift::calls(log, 4);
+    snakehead::Int calls_2 = ::snk::masked_shift::calls(log, 4);
     SNK_CHECK(54);
     snakehead::Int tmp_1 = snakehead::lshift_masked(calls_1, calls_2, std::int64_t{4294967295});
-    snakehead::Int calls_3 = ::masked_shift::calls(log, 5);
+    snakehead::Int calls_3 = ::snk::masked_shift::calls(log, 5);
     SNK_CHECK(54);
-    snakehead::Int calls_4 = ::masked_shift::calls(log, 6);
+    snakehead::Int calls_4 = ::snk::masked_shift::calls(log, 6);
     SNK_CHECK(54);
     snakehead::Int tmp_2 = snakehead::lshift_masked(calls_3, calls_4, std::int64_t{4294967295});
     snakehead::print(tmp_1, tmp_2, log);
@@ -177,7 +177,7 @@ void main()
             b = b_item_1;
             SNK_SAFEPOINT(65);
             // L66: print(a, b, mods(a, b))
-            snakehead::list<snakehead::Int> mods_1 = ::masked_shift::mods(a, b);
+            snakehead::list<snakehead::Int> mods_1 = ::snk::masked_shift::mods(a, b);
             SNK_CHECK(66);
             snakehead::print(a, b, mods_1);
         }
@@ -186,12 +186,12 @@ void main()
         b = b_item_2;
         SNK_SAFEPOINT(67);
         // L68: print(b, lowest(LOW, b), lowest(b, LOW))
-        snakehead::list<snakehead::Int> lowest_1 = ::masked_shift::lowest(LOW, b);
+        snakehead::list<snakehead::Int> lowest_1 = ::snk::masked_shift::lowest(LOW, b);
         SNK_CHECK(68);
-        snakehead::list<snakehead::Int> lowest_2 = ::masked_shift::lowest(b, LOW);
+        snakehead::list<snakehead::Int> lowest_2 = ::snk::masked_shift::lowest(b, LOW);
         SNK_CHECK(68);
         snakehead::print(b, lowest_1, lowest_2);
     }
 }
 
-}  // namespace masked_shift
+}  // namespace snk::masked_shift

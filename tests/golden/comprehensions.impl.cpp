@@ -16,7 +16,7 @@ module comprehensions;
 
 import snakehead;
 
-namespace comprehensions {
+namespace snk::comprehensions {
 
 void Bad::trace_fields(snakehead::Tracer&) const {}
 
@@ -372,7 +372,7 @@ void main()
     for (snakehead::Int __snk_v_x_51_10 : xs) {
         SNK_SAFEPOINT(51);
         // L51: any(noisy(x) > 3 for x in xs))
-        snakehead::Int noisy_1 = ::comprehensions::noisy(__snk_v_x_51_10);
+        snakehead::Int noisy_1 = ::snk::comprehensions::noisy(__snk_v_x_51_10);
         SNK_CHECK(51);
         if (noisy_1 > 3) {
             __snk_comp_51_10 = true;
@@ -385,7 +385,7 @@ void main()
     for (snakehead::Int __snk_v_x_52_10 : xs) {
         SNK_SAFEPOINT(52);
         // L52: all(noisy(x) < 4 for x in xs))
-        snakehead::Int noisy_2 = ::comprehensions::noisy(__snk_v_x_52_10);
+        snakehead::Int noisy_2 = ::snk::comprehensions::noisy(__snk_v_x_52_10);
         SNK_CHECK(52);
         if (!(noisy_2 < 4)) {
             __snk_comp_52_10 = false;
@@ -418,7 +418,7 @@ void main()
         for (snakehead::Int __snk_v_y_54_10 : snakehead::list<snakehead::Int>{5, 9}) {
             SNK_SAFEPOINT(54);
             // L54: any(x == y for x in xs for y in [5, 9] if noisy(x) > 0))
-            snakehead::Int noisy_3 = ::comprehensions::noisy(__snk_v_x_54_10);
+            snakehead::Int noisy_3 = ::snk::comprehensions::noisy(__snk_v_x_54_10);
             SNK_CHECK(54);
             if (noisy_3 > 0) {
                 if (__snk_v_x_54_10 == __snk_v_y_54_10) {
@@ -502,7 +502,7 @@ void main()
         for (snakehead::Int __snk_v_x_62_39 : xs) {
             SNK_SAFEPOINT(62);
             // L62: [noisy(x) for x in xs]
-            snakehead::Int noisy_4 = ::comprehensions::noisy(__snk_v_x_62_39);
+            snakehead::Int noisy_4 = ::snk::comprehensions::noisy(__snk_v_x_62_39);
             SNK_CHECK(62);
             __snk_comp_62_39.append(noisy_4);
         }
@@ -510,13 +510,13 @@ void main()
     }
     snakehead::list<snakehead::Int> ys = value_1;
     // L63: print(ys, noisy(1) + len([noisy(x) for x in [7, 8]]))
-    snakehead::Int noisy_5 = ::comprehensions::noisy(1);
+    snakehead::Int noisy_5 = ::snk::comprehensions::noisy(1);
     SNK_CHECK(63);
     snakehead::list<snakehead::Int> __snk_comp_63_29;
     for (snakehead::Int __snk_v_x_63_29 : snakehead::list<snakehead::Int>{7, 8}) {
         SNK_SAFEPOINT(63);
         // L63: [noisy(x) for x in [7, 8]]))
-        snakehead::Int noisy_6 = ::comprehensions::noisy(__snk_v_x_63_29);
+        snakehead::Int noisy_6 = ::snk::comprehensions::noisy(__snk_v_x_63_29);
         SNK_CHECK(63);
         __snk_comp_63_29.append(noisy_6);
     }
@@ -581,7 +581,7 @@ void main()
             for (snakehead::Int __snk_v_x_72_18 : ws) {
                 SNK_SAFEPOINT(72);
                 // L72: [check(x) for x in ws]))
-                snakehead::Int check_1 = ::comprehensions::check(__snk_v_x_72_18);
+                snakehead::Int check_1 = ::snk::comprehensions::check(__snk_v_x_72_18);
                 SNK_CHECK(72);
                 __snk_comp_72_18.append(check_1);
             }
@@ -599,7 +599,7 @@ void main()
             for (snakehead::Int __snk_v_x_76_14 : ws) {
                 SNK_SAFEPOINT(76);
                 // L76: any(check(x) > 3 for x in ws))
-                snakehead::Int check_2 = ::comprehensions::check(__snk_v_x_76_14);
+                snakehead::Int check_2 = ::snk::comprehensions::check(__snk_v_x_76_14);
                 SNK_CHECK(76);
                 if (check_2 > 3) {
                     __snk_comp_76_14 = true;
@@ -618,7 +618,7 @@ void main()
     SNK_CHECK(80);
     snakehead::list<snakehead::Int> __snk_comp_80_16;
     snakehead::Int __snk_v_g_80_16;
-    ::comprehensions::gen* gen_1 = snakehead::make<::comprehensions::gen>(ws);
+    ::snk::comprehensions::gen* gen_1 = snakehead::make<::snk::comprehensions::gen>(ws);
     while (gen_1->__snk_next(__snk_v_g_80_16)) {
         SNK_SAFEPOINT(80);
         __snk_comp_80_16.append(__snk_v_g_80_16);
@@ -673,4 +673,4 @@ void main()
     snakehead::print(__snk_comp_83_10, snakehead::list_sum(__snk_comp_83_56));
 }
 
-}  // namespace comprehensions
+}  // namespace snk::comprehensions

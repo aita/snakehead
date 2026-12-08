@@ -15,7 +15,7 @@ export module finally_inner_loop;
 
 import snakehead;
 
-export namespace finally_inner_loop {
+export namespace snk::finally_inner_loop {
 
 // L19: def first(xs: list[int]) -> int:
 struct first_closure_19_8 {
@@ -39,4 +39,4 @@ void __snk_init();
 // L42: print(cleanup([1, -2, 3, 20, 4])) print(cleanup([])) nested()
 void __snk_start();
 
-}  // namespace finally_inner_loop
+}  // namespace snk::finally_inner_loop

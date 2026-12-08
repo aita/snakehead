@@ -14,7 +14,7 @@ module generic_constrained_mono;
 
 import snakehead;
 
-namespace generic_constrained_mono {
+namespace snk::generic_constrained_mono {
 
 // L40: def main() -> None:
 void main()
@@ -23,58 +23,59 @@ void main()
     SNK_FRAME(void);
     SNK_ENTER();
     // L41: print(double(21), double(1.25))
-    snakehead::Int double_1 = ::generic_constrained_mono::double_<snakehead::Int>(21);
+    snakehead::Int double_1 = ::snk::generic_constrained_mono::double_<snakehead::Int>(21);
     SNK_CHECK(41);
-    double double_2 = ::generic_constrained_mono::double_<double>(1.25);
+    double double_2 = ::snk::generic_constrained_mono::double_<double>(1.25);
     SNK_CHECK(41);
     snakehead::print(double_1, double_2);
     // L42: print(halve(7), halve(7.0))
-    double halve_1 = ::generic_constrained_mono::halve<snakehead::Int>(7);
+    double halve_1 = ::snk::generic_constrained_mono::halve<snakehead::Int>(7);
     SNK_CHECK(42);
-    double halve_2 = ::generic_constrained_mono::halve<double>(7.0);
+    double halve_2 = ::snk::generic_constrained_mono::halve<double>(7.0);
     SNK_CHECK(42);
     snakehead::print(halve_1, halve_2);
     // L43: print(shout("hi"), shout(3))
-    snakehead::str shout_1 = ::generic_constrained_mono::shout<snakehead::str>("hi");
+    snakehead::str shout_1 = ::snk::generic_constrained_mono::shout<snakehead::str>("hi");
     SNK_CHECK(43);
-    snakehead::str shout_2 = ::generic_constrained_mono::shout<snakehead::Int>(3);
+    snakehead::str shout_2 = ::snk::generic_constrained_mono::shout<snakehead::Int>(3);
     SNK_CHECK(43);
     snakehead::print(shout_1, shout_2);
     // L44: print(total([1, 2, 3]), total([0.5, 0.25]))
-    snakehead::Int total_1 = ::generic_constrained_mono::total<snakehead::Int>(snakehead::list<snakehead::Int>{1,
-                                                                                                               2,
-                                                                                                               3});
+    snakehead::Int total_1 = ::snk::generic_constrained_mono::total<snakehead::Int>(snakehead::list<snakehead::Int>{1,
+                                                                                                                    2,
+                                                                                                                    3});
     SNK_CHECK(44);
-    double total_2 = ::generic_constrained_mono::total<double>(snakehead::list<double>{0.5, 0.25});
+    double total_2 = ::snk::generic_constrained_mono::total<double>(snakehead::list<double>{0.5,
+                                                                                            0.25});
     SNK_CHECK(44);
     snakehead::print(total_1, total_2);
     // L45: print(scaled(2, 3), scaled(2.5, 2), scaled(1, 0.5), scaled(0.5, 0.5))
-    double scaled_1 = ::generic_constrained_mono::scaled<snakehead::Int, snakehead::Int>(2, 3);
+    double scaled_1 = ::snk::generic_constrained_mono::scaled<snakehead::Int, snakehead::Int>(2, 3);
     SNK_CHECK(45);
-    double scaled_2 = ::generic_constrained_mono::scaled<double, snakehead::Int>(2.5, 2);
+    double scaled_2 = ::snk::generic_constrained_mono::scaled<double, snakehead::Int>(2.5, 2);
     SNK_CHECK(45);
-    double scaled_3 = ::generic_constrained_mono::scaled<snakehead::Int, double>(1, 0.5);
+    double scaled_3 = ::snk::generic_constrained_mono::scaled<snakehead::Int, double>(1, 0.5);
     SNK_CHECK(45);
-    double scaled_4 = ::generic_constrained_mono::scaled<double, double>(0.5, 0.5);
+    double scaled_4 = ::snk::generic_constrained_mono::scaled<double, double>(0.5, 0.5);
     SNK_CHECK(45);
     snakehead::print(scaled_1, scaled_2, scaled_3, scaled_4);
     // L46: print(countdown(3), countdown(2.5))
-    snakehead::Int countdown_1 = ::generic_constrained_mono::countdown<snakehead::Int>(3);
+    snakehead::Int countdown_1 = ::snk::generic_constrained_mono::countdown<snakehead::Int>(3);
     SNK_CHECK(46);
-    snakehead::Int countdown_2 = ::generic_constrained_mono::countdown<double>(2.5);
+    snakehead::Int countdown_2 = ::snk::generic_constrained_mono::countdown<double>(2.5);
     SNK_CHECK(46);
     snakehead::print(countdown_1, countdown_2);
     // L47: print(rem3(10), rem3(-7.5))
-    snakehead::Int rem3_1 = ::generic_constrained_mono::rem3<snakehead::Int>(10);
+    snakehead::Int rem3_1 = ::snk::generic_constrained_mono::rem3<snakehead::Int>(10);
     SNK_CHECK(47);
-    double rem3_2 = ::generic_constrained_mono::rem3<double>(-7.5);
+    double rem3_2 = ::snk::generic_constrained_mono::rem3<double>(-7.5);
     SNK_CHECK(47);
     snakehead::print(rem3_1, rem3_2);
-    snakehead::fn<snakehead::Int(snakehead::Int)> g = ::generic_constrained_mono::double_<snakehead::Int>;
+    snakehead::fn<snakehead::Int(snakehead::Int)> g = ::snk::generic_constrained_mono::double_<snakehead::Int>;
     // L49: print(g(4))
     snakehead::Int result_1 = g(snakehead::Int(4));
     SNK_CHECK(49);
     snakehead::print(result_1);
 }
 
-}  // namespace generic_constrained_mono
+}  // namespace snk::generic_constrained_mono

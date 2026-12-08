@@ -24,7 +24,7 @@ export module builtins_more;
 
 import snakehead;
 
-export namespace builtins_more {
+export namespace snk::builtins_more {
 
 // L20: class Color(Enum):
 enum class Color { RED, GREEN };
@@ -328,4 +328,4 @@ void frozensets();
 // L188: def main() -> None:
 void main();
 
-}  // namespace builtins_more
+}  // namespace snk::builtins_more

@@ -18,10 +18,10 @@ export module skipped;
 import snakehead;
 import parts;
 
-export namespace skipped {
+export namespace snk::skipped {
 
 // L9: class Maybe(Part):
-struct Maybe : ::parts::Part {
+struct Maybe : ::snk::parts::Part {
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
     bool ready{};
@@ -36,7 +36,7 @@ struct Maybe : ::parts::Part {
 };
 
 // L19: class Own(Part):
-struct Own : ::parts::Part {
+struct Own : ::snk::parts::Part {
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
 
@@ -49,4 +49,4 @@ struct Own : ::parts::Part {
 // L24: def main() -> None:
 void main();
 
-}  // namespace skipped
+}  // namespace snk::skipped

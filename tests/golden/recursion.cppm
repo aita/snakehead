@@ -14,7 +14,7 @@ export module recursion;
 
 import snakehead;
 
-export namespace recursion {
+export namespace snk::recursion {
 
 bool is_odd(snakehead::Int n);
 
@@ -53,4 +53,4 @@ snakehead::Int square(snakehead::Int n);
 // L52: def main() -> None:
 void main();
 
-}  // namespace recursion
+}  // namespace snk::recursion

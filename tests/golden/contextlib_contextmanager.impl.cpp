@@ -21,7 +21,7 @@ module contextlib_contextmanager;
 import snakehead;
 import contextlib;
 
-namespace contextlib_contextmanager {
+namespace snk::contextlib_contextmanager {
 
 void Account::trace_fields(snakehead::Tracer& t) const
 {
@@ -35,9 +35,9 @@ const snakehead::Descriptor Account::descriptor{"Account", nullptr, &Account::gc
                                                 snakehead::Kind::Class, 0,
                                                 snakehead::object_offset_of<Account>};
 
-}  // namespace contextlib_contextmanager
+}  // namespace snk::contextlib_contextmanager
 
-namespace contextlib_contextmanager {
+namespace snk::contextlib_contextmanager {
 
 _contextmanager_tag_2::_contextmanager_tag_2(snakehead::str name) : name(name) {}
 
@@ -1131,9 +1131,9 @@ const snakehead::Descriptor _contextmanager_short::descriptor{"_contextmanager_s
                                                               nullptr, 0, snakehead::Kind::Class, 0,
                                                               snakehead::object_offset_of<_contextmanager_short>};
 
-}  // namespace contextlib_contextmanager
+}  // namespace snk::contextlib_contextmanager
 
-namespace contextlib_contextmanager {
+namespace snk::contextlib_contextmanager {
 
 inside::inside() {}
 
@@ -1181,7 +1181,7 @@ bool inside::__snk_step(snakehead::str& out)
         return snakehead::detail::already_running();
     case 0:
         // L150: with tag("gen") as t:
-        tag_1 = ::contextlib_contextmanager::tag("gen");
+        tag_1 = ::snk::contextlib_contextmanager::tag("gen");
         if (snakehead::raised()) {
             snakehead::tb_here(&fn_, 150);
             state = -1;
@@ -1416,9 +1416,9 @@ const snakehead::Descriptor Account__contextmanager_transaction::descriptor{"Acc
                                                                             0,
                                                                             snakehead::object_offset_of<Account__contextmanager_transaction>};
 
-}  // namespace contextlib_contextmanager
+}  // namespace snk::contextlib_contextmanager
 
-namespace contextlib_contextmanager {
+namespace snk::contextlib_contextmanager {
 
 _contextmanager_plain_gen::_contextmanager_plain_gen() {}
 
@@ -1651,9 +1651,9 @@ const snakehead::Descriptor _contextmanager_captured_gen::descriptor{"_contextma
                                                                      snakehead::Kind::Class, 0,
                                                                      snakehead::object_offset_of<_contextmanager_captured_gen>};
 
-}  // namespace contextlib_contextmanager
+}  // namespace snk::contextlib_contextmanager
 
-namespace contextlib_contextmanager {
+namespace snk::contextlib_contextmanager {
 
 // L133: def __init__(self, balance: int) -> None:
 void Account::init_(snakehead::Int balance)
@@ -1671,15 +1671,15 @@ snakehead::Generator<snakehead::Int, snakehead::NoneType, snakehead::NoneType>* 
                                              "contextlib_contextmanager.py", 136};
     SNK_FRAME(snakehead::Generator<snakehead::Int, snakehead::NoneType, snakehead::NoneType>*);
     SNK_ENTER();
-    return snakehead::make<::contextlib_contextmanager::Account__contextmanager_transaction>(this,
-                                                                                             amount);
+    return snakehead::make<::snk::contextlib_contextmanager::Account__contextmanager_transaction>(this,
+                                                                                                  amount);
 }
 
 // L137: def transaction(self, amount: int) -> Iterator[int]:
-::contextlib::GeneratorContextManager_<snakehead::Int>* Account::transaction(snakehead::Int amount)
+::snk::contextlib::GeneratorContextManager_<snakehead::Int>* Account::transaction(snakehead::Int amount)
 {
     static constexpr snakehead::Function fn_{"transaction", "contextlib_contextmanager.py", 137};
-    SNK_FRAME(::contextlib::GeneratorContextManager_<snakehead::Int>*);
+    SNK_FRAME(::snk::contextlib::GeneratorContextManager_<snakehead::Int>*);
     SNK_ENTER();
     // L137: def transaction(self, amount: int) -> Iterator[int]:
     //           saved = self.balance
@@ -1693,136 +1693,136 @@ snakehead::Generator<snakehead::Int, snakehead::NoneType, snakehead::NoneType>* 
     //               print("transaction ends")
     snakehead::Generator<snakehead::Int, snakehead::NoneType, snakehead::NoneType>* _contextmanager_transaction_1 = _contextmanager_transaction(amount);
     SNK_CHECK(137);
-    return snakehead::init(snakehead::make<::contextlib::GeneratorContextManager_<snakehead::Int>>(),
+    return snakehead::init(snakehead::make<::snk::contextlib::GeneratorContextManager_<snakehead::Int>>(),
                            _contextmanager_transaction_1);
 }
 
 // L14: def tag(name: str) -> Iterator[str]:
 // Prints around the body.
-::contextlib::GeneratorContextManager_<snakehead::str>* tag(snakehead::str name)
+::snk::contextlib::GeneratorContextManager_<snakehead::str>* tag(snakehead::str name)
 {
     static constexpr snakehead::Function fn_{"tag", "contextlib_contextmanager.py", 14};
-    SNK_FRAME(::contextlib::GeneratorContextManager_<snakehead::str>*);
+    SNK_FRAME(::snk::contextlib::GeneratorContextManager_<snakehead::str>*);
     SNK_ENTER();
-    return snakehead::init(snakehead::make<::contextlib::GeneratorContextManager_<snakehead::str>>(),
-                           snakehead::make<::contextlib_contextmanager::_contextmanager_tag_2>(name));
+    return snakehead::init(snakehead::make<::snk::contextlib::GeneratorContextManager_<snakehead::str>>(),
+                           snakehead::make<::snk::contextlib_contextmanager::_contextmanager_tag_2>(name));
 }
 
 // L24: def swallow(*kinds: str) -> Iterator[None]:
-::contextlib::GeneratorContextManagerNone_* swallow(snakehead::tuple_of<snakehead::str> kinds)
+::snk::contextlib::GeneratorContextManagerNone_* swallow(snakehead::tuple_of<snakehead::str> kinds)
 {
     static constexpr snakehead::Function fn_{"swallow", "contextlib_contextmanager.py", 24};
-    SNK_FRAME(::contextlib::GeneratorContextManagerNone_*);
+    SNK_FRAME(::snk::contextlib::GeneratorContextManagerNone_*);
     SNK_ENTER();
-    return snakehead::init(snakehead::make<::contextlib::GeneratorContextManagerNone_>(),
-                           snakehead::make<::contextlib_contextmanager::_contextmanager_swallow>(kinds));
+    return snakehead::init(snakehead::make<::snk::contextlib::GeneratorContextManagerNone_>(),
+                           snakehead::make<::snk::contextlib_contextmanager::_contextmanager_swallow>(kinds));
 }
 
 // L32: def reraise() -> Iterator[int]:
-::contextlib::GeneratorContextManager_<snakehead::Int>* reraise()
+::snk::contextlib::GeneratorContextManager_<snakehead::Int>* reraise()
 {
     static constexpr snakehead::Function fn_{"reraise", "contextlib_contextmanager.py", 32};
-    SNK_FRAME(::contextlib::GeneratorContextManager_<snakehead::Int>*);
+    SNK_FRAME(::snk::contextlib::GeneratorContextManager_<snakehead::Int>*);
     SNK_ENTER();
-    return snakehead::init(snakehead::make<::contextlib::GeneratorContextManager_<snakehead::Int>>(),
-                           snakehead::make<::contextlib_contextmanager::_contextmanager_reraise>());
+    return snakehead::init(snakehead::make<::snk::contextlib::GeneratorContextManager_<snakehead::Int>>(),
+                           snakehead::make<::snk::contextlib_contextmanager::_contextmanager_reraise>());
 }
 
 // L41: def replace() -> Generator[int, None, None]:
-::contextlib::GeneratorContextManager_<snakehead::Int>* replace()
+::snk::contextlib::GeneratorContextManager_<snakehead::Int>* replace()
 {
     static constexpr snakehead::Function fn_{"replace", "contextlib_contextmanager.py", 41};
-    SNK_FRAME(::contextlib::GeneratorContextManager_<snakehead::Int>*);
+    SNK_FRAME(::snk::contextlib::GeneratorContextManager_<snakehead::Int>*);
     SNK_ENTER();
-    return snakehead::init(snakehead::make<::contextlib::GeneratorContextManager_<snakehead::Int>>(),
-                           snakehead::make<::contextlib_contextmanager::_contextmanager_replace>());
+    return snakehead::init(snakehead::make<::snk::contextlib::GeneratorContextManager_<snakehead::Int>>(),
+                           snakehead::make<::snk::contextlib_contextmanager::_contextmanager_replace>());
 }
 
 // L49: def other() -> Iterator[int]:
-::contextlib::GeneratorContextManager_<snakehead::Int>* other()
+::snk::contextlib::GeneratorContextManager_<snakehead::Int>* other()
 {
     static constexpr snakehead::Function fn_{"other", "contextlib_contextmanager.py", 49};
-    SNK_FRAME(::contextlib::GeneratorContextManager_<snakehead::Int>*);
+    SNK_FRAME(::snk::contextlib::GeneratorContextManager_<snakehead::Int>*);
     SNK_ENTER();
-    return snakehead::init(snakehead::make<::contextlib::GeneratorContextManager_<snakehead::Int>>(),
-                           snakehead::make<::contextlib_contextmanager::_contextmanager_other>());
+    return snakehead::init(snakehead::make<::snk::contextlib::GeneratorContextManager_<snakehead::Int>>(),
+                           snakehead::make<::snk::contextlib_contextmanager::_contextmanager_other>());
 }
 
 // L57: def maybe(give: bool) -> Iterator[int]:
-::contextlib::GeneratorContextManager_<snakehead::Int>* maybe(bool give)
+::snk::contextlib::GeneratorContextManager_<snakehead::Int>* maybe(bool give)
 {
     static constexpr snakehead::Function fn_{"maybe", "contextlib_contextmanager.py", 57};
-    SNK_FRAME(::contextlib::GeneratorContextManager_<snakehead::Int>*);
+    SNK_FRAME(::snk::contextlib::GeneratorContextManager_<snakehead::Int>*);
     SNK_ENTER();
-    return snakehead::init(snakehead::make<::contextlib::GeneratorContextManager_<snakehead::Int>>(),
-                           snakehead::make<::contextlib_contextmanager::_contextmanager_maybe>(give));
+    return snakehead::init(snakehead::make<::snk::contextlib::GeneratorContextManager_<snakehead::Int>>(),
+                           snakehead::make<::snk::contextlib_contextmanager::_contextmanager_maybe>(give));
 }
 
 // L63: def twice() -> Iterator[int]:
-::contextlib::GeneratorContextManager_<snakehead::Int>* twice()
+::snk::contextlib::GeneratorContextManager_<snakehead::Int>* twice()
 {
     static constexpr snakehead::Function fn_{"twice", "contextlib_contextmanager.py", 63};
-    SNK_FRAME(::contextlib::GeneratorContextManager_<snakehead::Int>*);
+    SNK_FRAME(::snk::contextlib::GeneratorContextManager_<snakehead::Int>*);
     SNK_ENTER();
-    return snakehead::init(snakehead::make<::contextlib::GeneratorContextManager_<snakehead::Int>>(),
-                           snakehead::make<::contextlib_contextmanager::_contextmanager_twice>());
+    return snakehead::init(snakehead::make<::snk::contextlib::GeneratorContextManager_<snakehead::Int>>(),
+                           snakehead::make<::snk::contextlib_contextmanager::_contextmanager_twice>());
 }
 
 // L69: def stubborn() -> Iterator[int]:
-::contextlib::GeneratorContextManager_<snakehead::Int>* stubborn()
+::snk::contextlib::GeneratorContextManager_<snakehead::Int>* stubborn()
 {
     static constexpr snakehead::Function fn_{"stubborn", "contextlib_contextmanager.py", 69};
-    SNK_FRAME(::contextlib::GeneratorContextManager_<snakehead::Int>*);
+    SNK_FRAME(::snk::contextlib::GeneratorContextManager_<snakehead::Int>*);
     SNK_ENTER();
-    return snakehead::init(snakehead::make<::contextlib::GeneratorContextManager_<snakehead::Int>>(),
-                           snakehead::make<::contextlib_contextmanager::_contextmanager_stubborn>());
+    return snakehead::init(snakehead::make<::snk::contextlib::GeneratorContextManager_<snakehead::Int>>(),
+                           snakehead::make<::snk::contextlib_contextmanager::_contextmanager_stubborn>());
 }
 
 // L78: def counted(start: int, step: int = 1, *, label: str = "n") -> Iterator[int]:
-::contextlib::GeneratorContextManager_<snakehead::Int>* counted(snakehead::Int start,
-                                                                snakehead::Int step,
-                                                                snakehead::str label)
+::snk::contextlib::GeneratorContextManager_<snakehead::Int>* counted(snakehead::Int start,
+                                                                     snakehead::Int step,
+                                                                     snakehead::str label)
 {
     static constexpr snakehead::Function fn_{"counted", "contextlib_contextmanager.py", 78};
-    SNK_FRAME(::contextlib::GeneratorContextManager_<snakehead::Int>*);
+    SNK_FRAME(::snk::contextlib::GeneratorContextManager_<snakehead::Int>*);
     SNK_ENTER();
-    return snakehead::init(snakehead::make<::contextlib::GeneratorContextManager_<snakehead::Int>>(),
-                           snakehead::make<::contextlib_contextmanager::_contextmanager_counted>(start, step, label));
+    return snakehead::init(snakehead::make<::snk::contextlib::GeneratorContextManager_<snakehead::Int>>(),
+                           snakehead::make<::snk::contextlib_contextmanager::_contextmanager_counted>(start, step, label));
 }
 
 // L89: def dotted() -> Iterator[str]:
-::contextlib::GeneratorContextManager_<snakehead::str>* dotted()
+::snk::contextlib::GeneratorContextManager_<snakehead::str>* dotted()
 {
     static constexpr snakehead::Function fn_{"dotted", "contextlib_contextmanager.py", 89};
-    SNK_FRAME(::contextlib::GeneratorContextManager_<snakehead::str>*);
+    SNK_FRAME(::snk::contextlib::GeneratorContextManager_<snakehead::str>*);
     SNK_ENTER();
-    return snakehead::init(snakehead::make<::contextlib::GeneratorContextManager_<snakehead::str>>(),
-                           snakehead::make<::contextlib_contextmanager::_contextmanager_dotted>());
+    return snakehead::init(snakehead::make<::snk::contextlib::GeneratorContextManager_<snakehead::str>>(),
+                           snakehead::make<::snk::contextlib_contextmanager::_contextmanager_dotted>());
 }
 
 // L94: def late_error() -> Iterator[int]:
-::contextlib::GeneratorContextManager_<snakehead::Int>* late_error()
+::snk::contextlib::GeneratorContextManager_<snakehead::Int>* late_error()
 {
     static constexpr snakehead::Function fn_{"late_error", "contextlib_contextmanager.py", 94};
-    SNK_FRAME(::contextlib::GeneratorContextManager_<snakehead::Int>*);
+    SNK_FRAME(::snk::contextlib::GeneratorContextManager_<snakehead::Int>*);
     SNK_ENTER();
-    return snakehead::init(snakehead::make<::contextlib::GeneratorContextManager_<snakehead::Int>>(),
-                           snakehead::make<::contextlib_contextmanager::_contextmanager_late_error>());
+    return snakehead::init(snakehead::make<::snk::contextlib::GeneratorContextManager_<snakehead::Int>>(),
+                           snakehead::make<::snk::contextlib_contextmanager::_contextmanager_late_error>());
 }
 
 // L100: def short() -> Generator[int]:
-::contextlib::GeneratorContextManager_<snakehead::Int>* short_()
+::snk::contextlib::GeneratorContextManager_<snakehead::Int>* short_()
 {
     static constexpr snakehead::Function fn_{"short", "contextlib_contextmanager.py", 100};
-    SNK_FRAME(::contextlib::GeneratorContextManager_<snakehead::Int>*);
+    SNK_FRAME(::snk::contextlib::GeneratorContextManager_<snakehead::Int>*);
     SNK_ENTER();
-    return snakehead::init(snakehead::make<::contextlib::GeneratorContextManager_<snakehead::Int>>(),
-                           snakehead::make<::contextlib_contextmanager::_contextmanager_short>());
+    return snakehead::init(snakehead::make<::snk::contextlib::GeneratorContextManager_<snakehead::Int>>(),
+                           snakehead::make<::snk::contextlib_contextmanager::_contextmanager_short>());
 }
 
-}  // namespace contextlib_contextmanager
+}  // namespace snk::contextlib_contextmanager
 
-namespace contextlib_contextmanager {
+namespace snk::contextlib_contextmanager {
 
 // L104: def _contextmanager_tag() -> str:
 snakehead::str _contextmanager_tag()
@@ -1834,9 +1834,9 @@ snakehead::str _contextmanager_tag()
     return "the program's own";
 }
 
-}  // namespace contextlib_contextmanager
+}  // namespace snk::contextlib_contextmanager
 
-namespace contextlib_contextmanager {
+namespace snk::contextlib_contextmanager {
 
 snakehead::Generator<snakehead::Int, snakehead::NoneType, snakehead::NoneType>* _contextmanager_plain_closure_109_5::operator()()
 {
@@ -1844,15 +1844,15 @@ snakehead::Generator<snakehead::Int, snakehead::NoneType, snakehead::NoneType>* 
                                              "contextlib_contextmanager.py", 109};
     SNK_FRAME(snakehead::Generator<snakehead::Int, snakehead::NoneType, snakehead::NoneType>*);
     SNK_ENTER();
-    return snakehead::make<::contextlib_contextmanager::_contextmanager_plain_gen>();
+    return snakehead::make<::snk::contextlib_contextmanager::_contextmanager_plain_gen>();
 }
 
 void _contextmanager_plain_closure_109_5::trace_fields(snakehead::Tracer&) const {}
 
-::contextlib::GeneratorContextManager_<snakehead::Int>* plain_closure_110_4::operator()()
+::snk::contextlib::GeneratorContextManager_<snakehead::Int>* plain_closure_110_4::operator()()
 {
     static constexpr snakehead::Function fn_{"plain", "contextlib_contextmanager.py", 110};
-    SNK_FRAME(::contextlib::GeneratorContextManager_<snakehead::Int>*);
+    SNK_FRAME(::snk::contextlib::GeneratorContextManager_<snakehead::Int>*);
     SNK_ENTER();
     // L110: def plain() -> Iterator[int]:
     //           print("plain enter")
@@ -1862,7 +1862,7 @@ void _contextmanager_plain_closure_109_5::trace_fields(snakehead::Tracer&) const
     //               print("plain exit")
     snakehead::Generator<snakehead::Int, snakehead::NoneType, snakehead::NoneType>* result_1 = _contextmanager_plain();
     SNK_CHECK(110);
-    return snakehead::init(snakehead::make<::contextlib::GeneratorContextManager_<snakehead::Int>>(),
+    return snakehead::init(snakehead::make<::snk::contextlib::GeneratorContextManager_<snakehead::Int>>(),
                            result_1);
 }
 
@@ -1877,7 +1877,8 @@ snakehead::Generator<snakehead::str, snakehead::NoneType, snakehead::NoneType>* 
                                              "contextlib_contextmanager.py", 117};
     SNK_FRAME(snakehead::Generator<snakehead::str, snakehead::NoneType, snakehead::NoneType>*);
     SNK_ENTER();
-    return snakehead::make<::contextlib_contextmanager::_contextmanager_captured_gen>(prefix, n);
+    return snakehead::make<::snk::contextlib_contextmanager::_contextmanager_captured_gen>(prefix,
+                                                                                           n);
 }
 
 void _contextmanager_captured_closure_117_5::trace_fields(snakehead::Tracer& t) const
@@ -1885,10 +1886,10 @@ void _contextmanager_captured_closure_117_5::trace_fields(snakehead::Tracer& t) 
     snakehead::trace(t, this->prefix);
 }
 
-::contextlib::GeneratorContextManager_<snakehead::str>* captured_closure_118_4::operator()(snakehead::Int n)
+::snk::contextlib::GeneratorContextManager_<snakehead::str>* captured_closure_118_4::operator()(snakehead::Int n)
 {
     static constexpr snakehead::Function fn_{"captured", "contextlib_contextmanager.py", 118};
-    SNK_FRAME(::contextlib::GeneratorContextManager_<snakehead::str>*);
+    SNK_FRAME(::snk::contextlib::GeneratorContextManager_<snakehead::str>*);
     SNK_ENTER();
     // L118: def captured(n: int) -> Iterator[str]:
     //           try:
@@ -1897,7 +1898,7 @@ void _contextmanager_captured_closure_117_5::trace_fields(snakehead::Tracer& t) 
     //               print(prefix, "caught", repr(e))
     snakehead::Generator<snakehead::str, snakehead::NoneType, snakehead::NoneType>* result_1 = _contextmanager_captured(n);
     SNK_CHECK(118);
-    return snakehead::init(snakehead::make<::contextlib::GeneratorContextManager_<snakehead::str>>(),
+    return snakehead::init(snakehead::make<::snk::contextlib::GeneratorContextManager_<snakehead::str>>(),
                            result_1);
 }
 
@@ -1913,12 +1914,12 @@ void nested(snakehead::str prefix)
     SNK_FRAME(void);
     SNK_ENTER();
     snakehead::fn<snakehead::Generator<snakehead::Int, snakehead::NoneType, snakehead::NoneType>*()> _contextmanager_plain = _contextmanager_plain_closure_109_5{};
-    snakehead::fn<::contextlib::GeneratorContextManager_<snakehead::Int>*()> plain = plain_closure_110_4{_contextmanager_plain};
+    snakehead::fn<::snk::contextlib::GeneratorContextManager_<snakehead::Int>*()> plain = plain_closure_110_4{_contextmanager_plain};
     snakehead::fn<snakehead::Generator<snakehead::str, snakehead::NoneType, snakehead::NoneType>*(snakehead::Int)> _contextmanager_captured = _contextmanager_captured_closure_117_5{prefix};
-    snakehead::fn<::contextlib::GeneratorContextManager_<snakehead::str>*(snakehead::Int)> captured = captured_closure_118_4{_contextmanager_captured};
+    snakehead::fn<::snk::contextlib::GeneratorContextManager_<snakehead::str>*(snakehead::Int)> captured = captured_closure_118_4{_contextmanager_captured};
     // L124: with plain() as p:
     //           print(p)
-    ::contextlib::GeneratorContextManager_<snakehead::Int>* result_1 = plain();
+    ::snk::contextlib::GeneratorContextManager_<snakehead::Int>* result_1 = plain();
     SNK_CHECK(124);
     snakehead::with_(snk_fn_, 124, result_1, [&](snakehead::Int p) {
         snakehead::print(p);
@@ -1926,7 +1927,7 @@ void nested(snakehead::str prefix)
     SNK_PASS
     // L126: with captured(1) as c:
     //           print(c)
-    ::contextlib::GeneratorContextManager_<snakehead::str>* result_2 = captured(snakehead::Int(1));
+    ::snk::contextlib::GeneratorContextManager_<snakehead::str>* result_2 = captured(snakehead::Int(1));
     SNK_CHECK(126);
     snakehead::with_(snk_fn_, 126, result_2, [&](snakehead::str c) {
         snakehead::print(c);
@@ -1934,7 +1935,7 @@ void nested(snakehead::str prefix)
     SNK_PASS
     // L128: with captured(2):
     //           raise KeyError(prefix)
-    ::contextlib::GeneratorContextManager_<snakehead::str>* result_3 = captured(snakehead::Int(2));
+    ::snk::contextlib::GeneratorContextManager_<snakehead::str>* result_3 = captured(snakehead::Int(2));
     SNK_CHECK(128);
     snakehead::with_(snk_fn_, 128, result_3, [&](snakehead::str) {
         SNK_FRAME(void);
@@ -1954,7 +1955,7 @@ snakehead::Int returns()
     bool returning = false;
     // L156: with tag("ret"):
     //           return 1
-    ::contextlib::GeneratorContextManager_<snakehead::str>* tag_1 = ::contextlib_contextmanager::tag("ret");
+    ::snk::contextlib::GeneratorContextManager_<snakehead::str>* tag_1 = ::snk::contextlib_contextmanager::tag("ret");
     SNK_CHECK(156);
     if (snakehead::with_(snk_fn_, 156, tag_1, [&](snakehead::str) {
         result = 1;
@@ -1987,7 +1988,7 @@ void main()
     SNK_ENTER();
     // L166: with tag("a") as a:
     //           print("body", a)
-    ::contextlib::GeneratorContextManager_<snakehead::str>* tag_1 = ::contextlib_contextmanager::tag("a");
+    ::snk::contextlib::GeneratorContextManager_<snakehead::str>* tag_1 = ::snk::contextlib_contextmanager::tag("a");
     SNK_CHECK(166);
     snakehead::with_(snk_fn_, 166, tag_1, [&](snakehead::str a) {
         snakehead::print("body", a);
@@ -1995,8 +1996,8 @@ void main()
     SNK_PASS
     // L168: with swallow("x", "y"):
     //           raise KeyError("k")
-    ::contextlib::GeneratorContextManagerNone_* swallow_1 = ::contextlib_contextmanager::swallow(snakehead::tuple_of<snakehead::str>{"x",
-                                                                                                                                     "y"});
+    ::snk::contextlib::GeneratorContextManagerNone_* swallow_1 = ::snk::contextlib_contextmanager::swallow(snakehead::tuple_of<snakehead::str>{"x",
+                                                                                                                                               "y"});
     SNK_CHECK(168);
     snakehead::with_(snk_fn_, 168, swallow_1, [&](void) {
         SNK_FRAME(void);
@@ -2012,7 +2013,7 @@ void main()
             // L172: with reraise() as one:
             //           print(one)
             //           raise ValueError("v")
-            ::contextlib::GeneratorContextManager_<snakehead::Int>* reraise_1 = ::contextlib_contextmanager::reraise();
+            ::snk::contextlib::GeneratorContextManager_<snakehead::Int>* reraise_1 = ::snk::contextlib_contextmanager::reraise();
             SNK_CHECK(172);
             snakehead::with_(snk_fn_, 172, reraise_1, [&](snakehead::Int one) {
                 SNK_FRAME(void);
@@ -2025,7 +2026,7 @@ void main()
         },
         snakehead::except<snakehead::ValueError>([&](snakehead::ValueError* e) {
             SNK_FRAME(void);
-            ::contextlib_contextmanager::show(e);
+            ::snk::contextlib_contextmanager::show(e);
             SNK_CHECK(176);
         }));
     SNK_PASS
@@ -2034,7 +2035,7 @@ void main()
             SNK_FRAME(void);
             // L178: with replace():
             //           raise ValueError("v2")
-            ::contextlib::GeneratorContextManager_<snakehead::Int>* replace_1 = ::contextlib_contextmanager::replace();
+            ::snk::contextlib::GeneratorContextManager_<snakehead::Int>* replace_1 = ::snk::contextlib_contextmanager::replace();
             SNK_CHECK(178);
             snakehead::with_(snk_fn_, 178, replace_1, [&](snakehead::Int) {
                 SNK_FRAME(void);
@@ -2046,7 +2047,7 @@ void main()
         },
         snakehead::except<snakehead::KeyError>([&](snakehead::KeyError* e) {
             SNK_FRAME(void);
-            ::contextlib_contextmanager::show(e);
+            ::snk::contextlib_contextmanager::show(e);
             SNK_CHECK(181);
         }));
     SNK_PASS
@@ -2055,7 +2056,7 @@ void main()
             SNK_FRAME(void);
             // L183: with other():
             //           raise ValueError("v3")
-            ::contextlib::GeneratorContextManager_<snakehead::Int>* other_1 = ::contextlib_contextmanager::other();
+            ::snk::contextlib::GeneratorContextManager_<snakehead::Int>* other_1 = ::snk::contextlib_contextmanager::other();
             SNK_CHECK(183);
             snakehead::with_(snk_fn_, 183, other_1, [&](snakehead::Int) {
                 SNK_FRAME(void);
@@ -2067,7 +2068,7 @@ void main()
         },
         snakehead::except<snakehead::TypeError>([&](snakehead::TypeError* e) {
             SNK_FRAME(void);
-            ::contextlib_contextmanager::show(e);
+            ::snk::contextlib_contextmanager::show(e);
             SNK_CHECK(186);
         }));
     SNK_PASS
@@ -2076,7 +2077,7 @@ void main()
             SNK_FRAME(void);
             // L188: with reraise():
             //           raise KeyError("not handled there")
-            ::contextlib::GeneratorContextManager_<snakehead::Int>* reraise_2 = ::contextlib_contextmanager::reraise();
+            ::snk::contextlib::GeneratorContextManager_<snakehead::Int>* reraise_2 = ::snk::contextlib_contextmanager::reraise();
             SNK_CHECK(188);
             snakehead::with_(snk_fn_, 188, reraise_2, [&](snakehead::Int) {
                 SNK_FRAME(void);
@@ -2088,7 +2089,7 @@ void main()
         },
         snakehead::except<snakehead::KeyError>([&](snakehead::KeyError* e) {
             SNK_FRAME(void);
-            ::contextlib_contextmanager::show(e);
+            ::snk::contextlib_contextmanager::show(e);
             SNK_CHECK(191);
         }));
     SNK_PASS
@@ -2097,7 +2098,7 @@ void main()
             SNK_FRAME(void);
             // L193: with maybe(False):
             //           print("not reached")
-            ::contextlib::GeneratorContextManager_<snakehead::Int>* maybe_1 = ::contextlib_contextmanager::maybe(false);
+            ::snk::contextlib::GeneratorContextManager_<snakehead::Int>* maybe_1 = ::snk::contextlib_contextmanager::maybe(false);
             SNK_CHECK(193);
             snakehead::with_(snk_fn_, 193, maybe_1, [&](snakehead::Int) {
                 snakehead::print("not reached");
@@ -2106,13 +2107,13 @@ void main()
         },
         snakehead::except<snakehead::RuntimeError>([&](snakehead::RuntimeError* e) {
             SNK_FRAME(void);
-            ::contextlib_contextmanager::show(e);
+            ::snk::contextlib_contextmanager::show(e);
             SNK_CHECK(196);
         }));
     SNK_PASS
     // L197: with maybe(True) as m:
     //           print(m)
-    ::contextlib::GeneratorContextManager_<snakehead::Int>* maybe_2 = ::contextlib_contextmanager::maybe(true);
+    ::snk::contextlib::GeneratorContextManager_<snakehead::Int>* maybe_2 = ::snk::contextlib_contextmanager::maybe(true);
     SNK_CHECK(197);
     snakehead::with_(snk_fn_, 197, maybe_2, [&](snakehead::Int m) {
         snakehead::print(m);
@@ -2123,7 +2124,7 @@ void main()
             SNK_FRAME(void);
             // L200: with twice() as w:
             //           print(w)
-            ::contextlib::GeneratorContextManager_<snakehead::Int>* twice_1 = ::contextlib_contextmanager::twice();
+            ::snk::contextlib::GeneratorContextManager_<snakehead::Int>* twice_1 = ::snk::contextlib_contextmanager::twice();
             SNK_CHECK(200);
             snakehead::with_(snk_fn_, 200, twice_1, [&](snakehead::Int w) {
                 snakehead::print(w);
@@ -2132,7 +2133,7 @@ void main()
         },
         snakehead::except<snakehead::RuntimeError>([&](snakehead::RuntimeError* e) {
             SNK_FRAME(void);
-            ::contextlib_contextmanager::show(e);
+            ::snk::contextlib_contextmanager::show(e);
             SNK_CHECK(203);
         }));
     SNK_PASS
@@ -2141,7 +2142,7 @@ void main()
             SNK_FRAME(void);
             // L205: with stubborn():
             //           raise ValueError("v4")
-            ::contextlib::GeneratorContextManager_<snakehead::Int>* stubborn_1 = ::contextlib_contextmanager::stubborn();
+            ::snk::contextlib::GeneratorContextManager_<snakehead::Int>* stubborn_1 = ::snk::contextlib_contextmanager::stubborn();
             SNK_CHECK(205);
             snakehead::with_(snk_fn_, 205, stubborn_1, [&](snakehead::Int) {
                 SNK_FRAME(void);
@@ -2153,7 +2154,7 @@ void main()
         },
         snakehead::except<snakehead::RuntimeError>([&](snakehead::RuntimeError* e) {
             SNK_FRAME(void);
-            ::contextlib_contextmanager::show(e);
+            ::snk::contextlib_contextmanager::show(e);
             SNK_CHECK(208);
         }));
     SNK_PASS
@@ -2162,7 +2163,7 @@ void main()
             SNK_FRAME(void);
             // L210: with tag("stop"):
             //           raise StopIteration(10)
-            ::contextlib::GeneratorContextManager_<snakehead::str>* tag_2 = ::contextlib_contextmanager::tag("stop");
+            ::snk::contextlib::GeneratorContextManager_<snakehead::str>* tag_2 = ::snk::contextlib_contextmanager::tag("stop");
             SNK_CHECK(210);
             snakehead::with_(snk_fn_, 210, tag_2, [&](snakehead::str) {
                 SNK_FRAME(void);
@@ -2181,7 +2182,7 @@ void main()
             SNK_FRAME(void);
             // L215: with late_error():
             //           print("late")
-            ::contextlib::GeneratorContextManager_<snakehead::Int>* late_error_1 = ::contextlib_contextmanager::late_error();
+            ::snk::contextlib::GeneratorContextManager_<snakehead::Int>* late_error_1 = ::snk::contextlib_contextmanager::late_error();
             SNK_CHECK(215);
             snakehead::with_(snk_fn_, 215, late_error_1, [&](snakehead::Int) {
                 snakehead::print("late");
@@ -2190,23 +2191,23 @@ void main()
         },
         snakehead::except<snakehead::IndexError>([&](snakehead::IndexError* e) {
             SNK_FRAME(void);
-            ::contextlib_contextmanager::show(e);
+            ::snk::contextlib_contextmanager::show(e);
             SNK_CHECK(218);
         }));
     SNK_PASS
     // L219: with counted(1) as c1, counted(2, 3, label="m") as c2:
     //           print(c1, c2)
-    ::contextlib::GeneratorContextManager_<snakehead::Int>* counted_1 = ::contextlib_contextmanager::counted(1,
-                                                                                                             1,
-                                                                                                             "n");
+    ::snk::contextlib::GeneratorContextManager_<snakehead::Int>* counted_1 = ::snk::contextlib_contextmanager::counted(1,
+                                                                                                                       1,
+                                                                                                                       "n");
     SNK_CHECK(219);
     snakehead::with_(snk_fn_, 219, counted_1, [&](snakehead::Int c1) {
         SNK_FRAME(void);
         // L219: with counted(1) as c1, counted(2, 3, label="m") as c2:
         //           print(c1, c2)
-        ::contextlib::GeneratorContextManager_<snakehead::Int>* counted_2 = ::contextlib_contextmanager::counted(2,
-                                                                                                                 3,
-                                                                                                                 "m");
+        ::snk::contextlib::GeneratorContextManager_<snakehead::Int>* counted_2 = ::snk::contextlib_contextmanager::counted(2,
+                                                                                                                           3,
+                                                                                                                           "m");
         SNK_CHECK(219);
         snakehead::with_(snk_fn_, 219, counted_2, [&](snakehead::Int c2) {
             snakehead::print(c1, c2);
@@ -2216,8 +2217,8 @@ void main()
     SNK_PASS
     // L221: with first(["x", "y"]) as f:
     //           print(f)
-    ::contextlib::GeneratorContextManager_<snakehead::str>* first_1 = ::contextlib_contextmanager::first<snakehead::str>(snakehead::list<snakehead::str>{"x",
-                                                                                                                                                         "y"});
+    ::snk::contextlib::GeneratorContextManager_<snakehead::str>* first_1 = ::snk::contextlib_contextmanager::first<snakehead::str>(snakehead::list<snakehead::str>{"x",
+                                                                                                                                                                   "y"});
     SNK_CHECK(221);
     snakehead::with_(snk_fn_, 221, first_1, [&](snakehead::str f) {
         snakehead::print(f);
@@ -2225,7 +2226,7 @@ void main()
     SNK_PASS
     // L223: with first([1.5]) as g:
     //           print(g)
-    ::contextlib::GeneratorContextManager_<double>* first_2 = ::contextlib_contextmanager::first<double>(snakehead::list<double>{1.5});
+    ::snk::contextlib::GeneratorContextManager_<double>* first_2 = ::snk::contextlib_contextmanager::first<double>(snakehead::list<double>{1.5});
     SNK_CHECK(223);
     snakehead::with_(snk_fn_, 223, first_2, [&](double g) {
         snakehead::print(g);
@@ -2233,7 +2234,7 @@ void main()
     SNK_PASS
     // L225: with dotted() as d:
     //           print(d)
-    ::contextlib::GeneratorContextManager_<snakehead::str>* dotted_1 = ::contextlib_contextmanager::dotted();
+    ::snk::contextlib::GeneratorContextManager_<snakehead::str>* dotted_1 = ::snk::contextlib_contextmanager::dotted();
     SNK_CHECK(225);
     snakehead::with_(snk_fn_, 225, dotted_1, [&](snakehead::str d) {
         snakehead::print(d);
@@ -2241,23 +2242,23 @@ void main()
     SNK_PASS
     // L227: with short() as sh:
     //           print(sh, _contextmanager_tag())
-    ::contextlib::GeneratorContextManager_<snakehead::Int>* short_1 = ::contextlib_contextmanager::short_();
+    ::snk::contextlib::GeneratorContextManager_<snakehead::Int>* short_1 = ::snk::contextlib_contextmanager::short_();
     SNK_CHECK(227);
     snakehead::with_(snk_fn_, 227, short_1, [&](snakehead::Int sh) {
         SNK_FRAME(void);
         // L228: print(sh, _contextmanager_tag())
-        snakehead::str _contextmanager_tag_1 = ::contextlib_contextmanager::_contextmanager_tag();
+        snakehead::str _contextmanager_tag_1 = ::snk::contextlib_contextmanager::_contextmanager_tag();
         SNK_CHECK(228);
         snakehead::print(sh, _contextmanager_tag_1);
     });
     SNK_PASS
-    ::contextlib_contextmanager::nested("n");
+    ::snk::contextlib_contextmanager::nested("n");
     SNK_CHECK(229);
     Account* acct = snakehead::init(snakehead::make<Account>(), 100);
     SNK_CHECK(230);
     // L231: with acct.transaction(30) as left:
     //           print("left", left)
-    ::contextlib::GeneratorContextManager_<snakehead::Int>* transaction_1 = acct->transaction(30);
+    ::snk::contextlib::GeneratorContextManager_<snakehead::Int>* transaction_1 = acct->transaction(30);
     SNK_CHECK(231);
     snakehead::with_(snk_fn_, 231, transaction_1, [&](snakehead::Int left) {
         snakehead::print("left", left);
@@ -2265,7 +2266,7 @@ void main()
     SNK_PASS
     // L233: with acct.transaction(50):
     //           raise ValueError("cancel")
-    ::contextlib::GeneratorContextManager_<snakehead::Int>* transaction_2 = acct->transaction(50);
+    ::snk::contextlib::GeneratorContextManager_<snakehead::Int>* transaction_2 = acct->transaction(50);
     SNK_CHECK(233);
     snakehead::with_(snk_fn_, 233, transaction_2, [&](snakehead::Int) {
         SNK_FRAME(void);
@@ -2278,13 +2279,13 @@ void main()
     // L236: with tag("outer"):
     //           with tag("inner") as i:
     //               print(i)
-    ::contextlib::GeneratorContextManager_<snakehead::str>* tag_3 = ::contextlib_contextmanager::tag("outer");
+    ::snk::contextlib::GeneratorContextManager_<snakehead::str>* tag_3 = ::snk::contextlib_contextmanager::tag("outer");
     SNK_CHECK(236);
     snakehead::with_(snk_fn_, 236, tag_3, [&](snakehead::str) {
         SNK_FRAME(void);
         // L237: with tag("inner") as i:
         //           print(i)
-        ::contextlib::GeneratorContextManager_<snakehead::str>* tag_4 = ::contextlib_contextmanager::tag("inner");
+        ::snk::contextlib::GeneratorContextManager_<snakehead::str>* tag_4 = ::snk::contextlib_contextmanager::tag("inner");
         SNK_CHECK(237);
         snakehead::with_(snk_fn_, 237, tag_4, [&](snakehead::str i) {
             snakehead::print(i);
@@ -2293,7 +2294,7 @@ void main()
     });
     SNK_PASS
     snakehead::str s;
-    ::contextlib_contextmanager::inside* inside_1 = snakehead::make<::contextlib_contextmanager::inside>();
+    ::snk::contextlib_contextmanager::inside* inside_1 = snakehead::make<::snk::contextlib_contextmanager::inside>();
     snakehead::try_(
         [&] {
             SNK_FRAME(void);
@@ -2308,7 +2309,7 @@ void main()
         }));
     SNK_PASS
     // L241: print(returns())
-    snakehead::Int returns_1 = ::contextlib_contextmanager::returns();
+    snakehead::Int returns_1 = ::snk::contextlib_contextmanager::returns();
     SNK_CHECK(241);
     snakehead::print(returns_1);
     for (std::int64_t k = 0; k < 3; k++) {
@@ -2321,7 +2322,7 @@ void main()
         //           if k == 2:
         //               break
         //           print("k", k)
-        ::contextlib::GeneratorContextManager_<snakehead::str>* tag_5 = ::contextlib_contextmanager::tag("loop" + snakehead::to_str(snakehead::Int(k)));
+        ::snk::contextlib::GeneratorContextManager_<snakehead::str>* tag_5 = ::snk::contextlib_contextmanager::tag("loop" + snakehead::to_str(snakehead::Int(k)));
         SNK_CHECK(243);
         if (snakehead::with_(snk_fn_, 243, tag_5, [&](snakehead::str) {
             if (k == 0) {
@@ -2345,7 +2346,7 @@ void main()
     }
     // L249: with tag("last"):
     //           raise ValueError("uncaught")
-    ::contextlib::GeneratorContextManager_<snakehead::str>* tag_6 = ::contextlib_contextmanager::tag("last");
+    ::snk::contextlib::GeneratorContextManager_<snakehead::str>* tag_6 = ::snk::contextlib_contextmanager::tag("last");
     SNK_CHECK(249);
     snakehead::with_(snk_fn_, 249, tag_6, [&](snakehead::str) {
         SNK_FRAME(void);
@@ -2362,7 +2363,7 @@ void __snk_top()
     static constexpr snakehead::Function fn_{"<module>", "contextlib_contextmanager.py", 1};
     SNK_FRAME(void);
     SNK_ENTER();
-    ::contextlib_contextmanager::main();
+    ::snk::contextlib_contextmanager::main();
     SNK_CHECK(253);
 }
 
@@ -2384,8 +2385,8 @@ void __snk_init()
 void __snk_start()
 {
     SNK_LIB_FRAME(void);
-    ::contextlib_contextmanager::__snk_init();
+    ::snk::contextlib_contextmanager::__snk_init();
     SNK_CHECK(1);
 }
 
-}  // namespace contextlib_contextmanager
+}  // namespace snk::contextlib_contextmanager

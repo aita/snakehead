@@ -24,7 +24,7 @@ module fixed_wrap;
 
 import snakehead;
 
-namespace fixed_wrap {
+namespace snk::fixed_wrap {
 
 // (the __init__ @dataclass generates)
 void Board::init_(std::uint64_t white, std::uint64_t black)
@@ -174,7 +174,7 @@ snakehead::list<snakehead::Int> squares(std::uint64_t bb)
     while (snakehead::cmp_ne(bb, 0)) {
         SNK_SAFEPOINT(67);
         // L68: out.append(lsb(bb))
-        snakehead::Int lsb_1 = ::fixed_wrap::lsb(bb);
+        snakehead::Int lsb_1 = ::snk::fixed_wrap::lsb(bb);
         SNK_CHECK(68);
         out_.append(lsb_1);
         bb = snakehead::fixed_and<std::uint64_t>(bb,
@@ -192,14 +192,14 @@ std::uint64_t king_moves(snakehead::Int sq)
     std::uint64_t k = snakehead::fixed_lshift<std::uint64_t>(static_cast<std::uint64_t>(1),
                                                              sq.value());
     // L75: ring = east(k) | west(k)
-    std::uint64_t east_1 = ::fixed_wrap::east(k);
+    std::uint64_t east_1 = ::snk::fixed_wrap::east(k);
     SNK_CHECK(75);
-    std::uint64_t west_1 = ::fixed_wrap::west(k);
+    std::uint64_t west_1 = ::snk::fixed_wrap::west(k);
     SNK_CHECK(75);
     std::uint64_t ring = snakehead::fixed_or<std::uint64_t>(east_1, west_1);
     std::uint64_t row = snakehead::fixed_or<std::uint64_t>(k, ring);
     // L77: return ring | north(row) | (row >> 8)
-    std::uint64_t north_1 = ::fixed_wrap::north(row);
+    std::uint64_t north_1 = ::snk::fixed_wrap::north(row);
     SNK_CHECK(77);
     return snakehead::fixed_or<std::uint64_t>(snakehead::fixed_or<std::uint64_t>(ring, north_1),
                                               snakehead::fixed_rshift<std::uint64_t>(row, 8));
@@ -235,7 +235,7 @@ void kept()
     // L90: print((u8(250) if c else u8(1)) + 10, pick(c) + 10, max(u8(200), u8(100)) + 100, min(u8(3), u8(9), u8(1)) - 2)
     std::int64_t tmp_1 = static_cast<std::int64_t>(snakehead::fixed_add<std::uint8_t>(c ? static_cast<std::uint8_t>(250) : static_cast<std::uint8_t>(1),
                                                                                       static_cast<std::uint8_t>(10)));
-    std::uint8_t pick_1 = ::fixed_wrap::pick(c);
+    std::uint8_t pick_1 = ::snk::fixed_wrap::pick(c);
     SNK_CHECK(90);
     snakehead::print(tmp_1,
                      static_cast<std::int64_t>(snakehead::fixed_add<std::uint8_t>(pick_1, static_cast<std::uint8_t>(10))),
@@ -329,11 +329,11 @@ void main()
                      snakehead::cmp_eq(ALL, static_cast<std::uint64_t>(std::uint64_t{18446744073709551615ULL})));
     std::uint64_t h8 = snakehead::fixed_lshift<std::uint64_t>(static_cast<std::uint64_t>(1), 63);
     // L117: print(h8, h8 << 1, north(RANK_8), west(h8), east(h8))
-    std::uint64_t north_1 = ::fixed_wrap::north(RANK_8);
+    std::uint64_t north_1 = ::snk::fixed_wrap::north(RANK_8);
     SNK_CHECK(117);
-    std::uint64_t west_1 = ::fixed_wrap::west(h8);
+    std::uint64_t west_1 = ::snk::fixed_wrap::west(h8);
     SNK_CHECK(117);
-    std::uint64_t east_1 = ::fixed_wrap::east(h8);
+    std::uint64_t east_1 = ::snk::fixed_wrap::east(h8);
     SNK_CHECK(117);
     snakehead::print(h8, snakehead::fixed_lshift<std::uint64_t>(h8, 1), north_1, west_1, east_1);
     Board* b = snakehead::init(board_obj.make(), static_cast<std::uint64_t>(65535),
@@ -342,29 +342,29 @@ void main()
     SNK_CHECK(119);
     // L120: print(b, popcount(occ), popcount(~occ), lsb(b.black), squares(RANK_8)[-1])
     snakehead::str __str___1 = b->str_();
-    snakehead::Int popcount_1 = ::fixed_wrap::popcount(occ);
+    snakehead::Int popcount_1 = ::snk::fixed_wrap::popcount(occ);
     SNK_CHECK(120);
-    snakehead::Int popcount_2 = ::fixed_wrap::popcount(snakehead::fixed_xor<std::uint64_t>(occ,
-                                                                                           static_cast<std::uint64_t>(std::uint64_t{18446744073709551615ULL})));
+    snakehead::Int popcount_2 = ::snk::fixed_wrap::popcount(snakehead::fixed_xor<std::uint64_t>(occ,
+                                                                                                static_cast<std::uint64_t>(std::uint64_t{18446744073709551615ULL})));
     SNK_CHECK(120);
-    snakehead::Int lsb_1 = ::fixed_wrap::lsb(b->black);
+    snakehead::Int lsb_1 = ::snk::fixed_wrap::lsb(b->black);
     SNK_CHECK(120);
-    snakehead::list<snakehead::Int> squares_1 = ::fixed_wrap::squares(RANK_8);
+    snakehead::list<snakehead::Int> squares_1 = ::snk::fixed_wrap::squares(RANK_8);
     SNK_CHECK(120);
     snakehead::Int tmp_1 = squares_1[-1];
     snakehead::print(__str___1, popcount_1, popcount_2, lsb_1, tmp_1);
     // L121: print(squares(king_moves(0)), squares(king_moves(63)), popcount(king_moves(27)))
-    std::uint64_t king_moves_1 = ::fixed_wrap::king_moves(0);
+    std::uint64_t king_moves_1 = ::snk::fixed_wrap::king_moves(0);
     SNK_CHECK(121);
-    snakehead::list<snakehead::Int> squares_2 = ::fixed_wrap::squares(king_moves_1);
+    snakehead::list<snakehead::Int> squares_2 = ::snk::fixed_wrap::squares(king_moves_1);
     SNK_CHECK(121);
-    std::uint64_t king_moves_2 = ::fixed_wrap::king_moves(63);
+    std::uint64_t king_moves_2 = ::snk::fixed_wrap::king_moves(63);
     SNK_CHECK(121);
-    snakehead::list<snakehead::Int> squares_3 = ::fixed_wrap::squares(king_moves_2);
+    snakehead::list<snakehead::Int> squares_3 = ::snk::fixed_wrap::squares(king_moves_2);
     SNK_CHECK(121);
-    std::uint64_t king_moves_3 = ::fixed_wrap::king_moves(27);
+    std::uint64_t king_moves_3 = ::snk::fixed_wrap::king_moves(27);
     SNK_CHECK(121);
-    snakehead::Int popcount_3 = ::fixed_wrap::popcount(king_moves_3);
+    snakehead::Int popcount_3 = ::snk::fixed_wrap::popcount(king_moves_3);
     SNK_CHECK(121);
     snakehead::print(squares_2, squares_3, popcount_3);
     std::uint64_t x = static_cast<std::uint64_t>(5);
@@ -413,8 +413,8 @@ void main()
                             snakehead::box(snakehead::Int(std::int64_t{1099511627783})));
     SNK_CHECK(139);
     snakehead::print(static_cast<std::int64_t>(d->armour), d->str_());
-    ::fixed_wrap::kept();
+    ::snk::fixed_wrap::kept();
     SNK_CHECK(141);
 }
 
-}  // namespace fixed_wrap
+}  // namespace snk::fixed_wrap

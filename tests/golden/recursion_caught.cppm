@@ -18,7 +18,7 @@ export module recursion_caught;
 
 import snakehead;
 
-export namespace recursion_caught {
+export namespace snk::recursion_caught {
 
 snakehead::Int down(snakehead::Int n);
 snakehead::Int helper(snakehead::Int n);
@@ -71,7 +71,7 @@ struct counting final : snakehead::Generator<snakehead::Int, snakehead::NoneType
     static constexpr bool handles_exc = false;
     static constexpr bool holds_exc = false;
     snakehead::Int n;
-    ::recursion_caught::counting* inner_1 = nullptr;
+    ::snk::recursion_caught::counting* inner_1 = nullptr;
 
     explicit counting(snakehead::Int n);
 
@@ -197,4 +197,4 @@ void __snk_init();
 // L8: reached = 0 def down(n: int) -> int:
 void __snk_start();
 
-}  // namespace recursion_caught
+}  // namespace snk::recursion_caught

@@ -18,7 +18,7 @@ export module number_sweeps;
 
 import snakehead;
 
-export namespace number_sweeps {
+export namespace snk::number_sweeps {
 
 inline snakehead::Int TOP{};
 inline snakehead::Int BOTTOM{};
@@ -57,4 +57,4 @@ void __snk_init();
 // L35: def main() -> None:
 void __snk_start();
 
-}  // namespace number_sweeps
+}  // namespace snk::number_sweeps

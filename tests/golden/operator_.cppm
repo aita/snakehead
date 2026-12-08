@@ -20,7 +20,7 @@ export module operator_;
 
 import snakehead;
 
-export namespace operator_ {
+export namespace snk::operator_ {
 
 // L20: def lt[T: Ordered](a: T, b: T, /) -> bool:
 // a < b
@@ -209,4 +209,4 @@ template <class T> T getitem(snakehead::list<T> a, snakehead::Int b)
     return a[b];
 }
 
-}  // namespace operator_
+}  // namespace snk::operator_

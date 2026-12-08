@@ -20,7 +20,7 @@ module typed_dicts;
 
 import snakehead;
 
-namespace typed_dicts {
+namespace snk::typed_dicts {
 
 // (made from a dict literal or keyword arguments: the keys given, in the order given)
 Movie::Movie(snakehead::KeyOrder<2> __snk_keys, snakehead::str title, snakehead::Int year)
@@ -194,13 +194,13 @@ void main()
     snakehead::stack<Shelf> shelf_obj;
     Movie* m = snakehead::make<Movie>(snakehead::KeyOrder<2>{0, 1}, "Alien", 1979);
     // L37: print(m, describe(m), len(m))
-    snakehead::str describe_1 = ::typed_dicts::describe(m);
+    snakehead::str describe_1 = ::snk::typed_dicts::describe(m);
     SNK_CHECK(37);
     snakehead::print(m, describe_1, snakehead::key_count(m));
-    Movie* n = ::typed_dicts::make("Heat");
+    Movie* n = ::snk::typed_dicts::make("Heat");
     SNK_CHECK(38);
     // L39: print(n, describe(n), "year" in n, "year" not in n, n.get("year"), n.get("year", 0))
-    snakehead::str describe_2 = ::typed_dicts::describe(n);
+    snakehead::str describe_2 = ::snk::typed_dicts::describe(n);
     SNK_CHECK(39);
     snakehead::print(n, describe_2, snakehead::has_key(n, 1), !snakehead::has_key(n, 1),
                      union_text_(snakehead::has_key(n, 1) ? std::variant<snakehead::Int, std::monostate>{std::in_place_index<0>, n->year} : std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>}),
@@ -229,7 +229,7 @@ void main()
                                   snakehead::list<Movie*>{m, snakehead::make<Movie>(snakehead::KeyOrder<2>{0}, "Dune", snakehead::Int{})});
     // L54: shelf["movies"].append(make("Moon"))
     snakehead::list<Movie*> tmp_3 = shelf->movies;
-    Movie* make_1 = ::typed_dicts::make("Moon");
+    Movie* make_1 = ::snk::typed_dicts::make("Moon");
     SNK_CHECK(54);
     tmp_3.append(make_1);
     snakehead::print(shelf, snakehead::len(shelf->movies));
@@ -239,4 +239,4 @@ void main()
     snakehead::print(tmp_4->year);
 }
 
-}  // namespace typed_dicts
+}  // namespace snk::typed_dicts

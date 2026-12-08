@@ -38,14 +38,14 @@ export module itertools;
 
 import snakehead;
 
-namespace itertools {
+namespace snk::itertools {
 
 template <class T> bool _advance(snakehead::Iterator<T>* it);
 template <class T> snakehead::list<T> _take(snakehead::Iterator<T>* it);
 
-}  // namespace itertools
+}  // namespace snk::itertools
 
-export namespace itertools {
+export namespace snk::itertools {
 
 // L46: def count(start: int = 0, step: int = 1) -> Iterator[int]:
 // start, start + step, start + 2 * step, ...
@@ -73,9 +73,9 @@ struct count final : snakehead::Generator<snakehead::Int, snakehead::NoneType, s
     void trace_fields(snakehead::Tracer& t) const;
 };
 
-}  // namespace itertools
+}  // namespace snk::itertools
 
-namespace itertools {
+namespace snk::itertools {
 
 // L264: def _islice[T](it: Iterator[T], start: int, stop: int, step: int) -> Iterator[T]:
 // A generator: a state machine on the heap; `state` says where next() resumes.
@@ -135,7 +135,7 @@ template <class T> bool _islice<T>::__snk_step(T& out)
         at = start;
         while (true) {
             while (taken < at) {
-                skipped = ::itertools::_advance<T>(it);
+                skipped = ::snk::itertools::_advance<T>(it);
                 if (snakehead::raised()) {
                     state = -1;
                     return snakehead::raised_out(this);
@@ -150,7 +150,7 @@ template <class T> bool _islice<T>::__snk_step(T& out)
                 state = -1;
                 return false;
             }
-            found = ::itertools::_take<T>(it);
+            found = ::snk::itertools::_take<T>(it);
             if (snakehead::raised()) {
                 state = -1;
                 return snakehead::raised_out(this);
@@ -220,9 +220,9 @@ template <class T> const snakehead::Descriptor _islice<T>::descriptor{"_islice",
                                                                       0, snakehead::Kind::Class, 0,
                                                                       snakehead::object_offset_of<_islice<T>>};
 
-}  // namespace itertools
+}  // namespace snk::itertools
 
-export namespace itertools {
+export namespace snk::itertools {
 
 // L237: def islice[T](iterable: Iterable[T], /, *args: int | None) -> Iterator[T]:
 // islice(iterable, stop) or islice(iterable, start, stop[, step]): the elements at those
@@ -268,14 +268,14 @@ template <class T> snakehead::Iterator<T>* islice(snakehead::Iterator<T>* iterab
         SNK_RAISE(snakehead::exception_with<snakehead::ValueError>(snakehead::box(snakehead::str("Step for islice() must be a positive integer or None."))),
                   260);
     }
-    return snakehead::make<::itertools::_islice<T>>(iterable, first,
-                                                    stop.index() == 1 ? snakehead::Int(-1) : *std::get_if<0>(&stop),
-                                                    by);
+    return snakehead::make<::snk::itertools::_islice<T>>(iterable, first,
+                                                         stop.index() == 1 ? snakehead::Int(-1) : *std::get_if<0>(&stop),
+                                                         by);
 }
 
-}  // namespace itertools
+}  // namespace snk::itertools
 
-namespace itertools {
+namespace snk::itertools {
 
 // L287: def _advance[T](it: Iterator[T]) -> bool:
 template <class T> bool _advance(snakehead::Iterator<T>* it)
@@ -307,4 +307,4 @@ template <class T> snakehead::list<T> _take(snakehead::Iterator<T>* it)
     return snakehead::list<T>();
 }
 
-}  // namespace itertools
+}  // namespace snk::itertools

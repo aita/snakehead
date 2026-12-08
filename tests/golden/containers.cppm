@@ -15,7 +15,7 @@ export module containers;
 
 import snakehead;
 
-export namespace containers {
+export namespace snk::containers {
 
 // L5: def word_counts(words: list[str]) -> dict[str, int]:
 snakehead::dict<snakehead::str, snakehead::Int> word_counts(snakehead::list<snakehead::str> words);
@@ -23,4 +23,4 @@ snakehead::dict<snakehead::str, snakehead::Int> word_counts(snakehead::list<snak
 // L15: def main() -> None:
 void main();
 
-}  // namespace containers
+}  // namespace snk::containers

@@ -16,7 +16,7 @@ module raising_values;
 
 import snakehead;
 
-namespace raising_values {
+namespace snk::raising_values {
 
 // L9: def __init__(self, why: str) -> None:
 void Stop::init_(snakehead::str why)
@@ -241,14 +241,15 @@ void main()
     SNK_ENTER();
     snakehead::Cell<snakehead::Int>* attempts = snakehead::make<snakehead::Cell<snakehead::Int>>();
     // L65: print(apply(check_positive, 3))
-    snakehead::Int apply_1 = ::raising_values::apply(::raising_values::check_positive, 3);
+    snakehead::Int apply_1 = ::snk::raising_values::apply(::snk::raising_values::check_positive, 3);
     SNK_CHECK(65);
     snakehead::print(apply_1);
     snakehead::try_(
         [&] {
             SNK_FRAME(void);
             // L67: print(apply(check_positive, -1))
-            snakehead::Int apply_2 = ::raising_values::apply(::raising_values::check_positive, -1);
+            snakehead::Int apply_2 = ::snk::raising_values::apply(::snk::raising_values::check_positive,
+                                                                  -1);
             SNK_CHECK(67);
             snakehead::print(apply_2);
         },
@@ -259,23 +260,23 @@ void main()
     snakehead::Int limit = 10;
     snakehead::fn<snakehead::Int(snakehead::Int)> capped = capped_closure_72_4{limit};
     // L76: print(apply_all([check_positive, capped, lambda x: x - 1], 20))
-    snakehead::fn<snakehead::Int(snakehead::Int)> tmp_1 = ::raising_values::check_positive;
+    snakehead::fn<snakehead::Int(snakehead::Int)> tmp_1 = ::snk::raising_values::check_positive;
     snakehead::fn<snakehead::Int(snakehead::Int)> tmp_2 = lambda_closure_76_45{};
-    snakehead::list<snakehead::Int> apply_all_1 = ::raising_values::apply_all(snakehead::list<snakehead::fn<snakehead::Int(snakehead::Int)>>{tmp_1, capped, tmp_2},
-                                                                              20);
+    snakehead::list<snakehead::Int> apply_all_1 = ::snk::raising_values::apply_all(snakehead::list<snakehead::fn<snakehead::Int(snakehead::Int)>>{tmp_1, capped, tmp_2},
+                                                                                   20);
     SNK_CHECK(76);
     snakehead::print(apply_all_1);
     // L77: print(apply_all([check_positive, capped], -5))
-    snakehead::list<snakehead::Int> apply_all_2 = ::raising_values::apply_all(snakehead::list<snakehead::fn<snakehead::Int(snakehead::Int)>>{::raising_values::check_positive, capped},
-                                                                              -5);
+    snakehead::list<snakehead::Int> apply_all_2 = ::snk::raising_values::apply_all(snakehead::list<snakehead::fn<snakehead::Int(snakehead::Int)>>{::snk::raising_values::check_positive, capped},
+                                                                                   -5);
     SNK_CHECK(77);
     snakehead::print(apply_all_2);
     attempts->value = 0;
     snakehead::fn<void()> flaky = flaky_closure_80_4{attempts};
     // L85: print(run(flaky), run(flaky), attempts)
-    snakehead::str run_1 = ::raising_values::run(flaky);
+    snakehead::str run_1 = ::snk::raising_values::run(flaky);
     SNK_CHECK(85);
-    snakehead::str run_2 = ::raising_values::run(flaky);
+    snakehead::str run_2 = ::snk::raising_values::run(flaky);
     SNK_CHECK(85);
     snakehead::print(run_1, run_2, attempts->value);
     Gate* g = snakehead::init(snakehead::make<Gate>(), 5);
@@ -284,7 +285,8 @@ void main()
     // L88: print(check(4), apply(g.pass_, 5))
     snakehead::Int result_1 = check(snakehead::Int(4));
     SNK_CHECK(88);
-    snakehead::Int apply_3 = ::raising_values::apply(snakehead::bind_method(g, &Gate::pass_), 5);
+    snakehead::Int apply_3 = ::snk::raising_values::apply(snakehead::bind_method(g, &Gate::pass_),
+                                                          5);
     SNK_CHECK(88);
     snakehead::print(result_1, apply_3);
     snakehead::try_(
@@ -300,15 +302,15 @@ void main()
     // L93: print(first_of([1, 5, 9], lambda x: x > 4))
     snakehead::list<snakehead::Int> xs = snakehead::list<snakehead::Int>{1, 5, 9};
     snakehead::fn<bool(snakehead::Int)> test = lambda_closure_93_30{};
-    snakehead::Int first_of_1 = ::raising_values::first_of<snakehead::Int>(xs, test);
+    snakehead::Int first_of_1 = ::snk::raising_values::first_of<snakehead::Int>(xs, test);
     SNK_CHECK(93);
     snakehead::print(first_of_1);
     // L94: print(first_of(["a", "b"], lambda s: s == "z"))
     snakehead::list<snakehead::str> xs_1 = snakehead::list<snakehead::str>{"a", "b"};
     snakehead::fn<bool(snakehead::str)> test_1 = lambda_closure_94_31{};
-    snakehead::str first_of_2 = ::raising_values::first_of<snakehead::str>(xs_1, test_1);
+    snakehead::str first_of_2 = ::snk::raising_values::first_of<snakehead::str>(xs_1, test_1);
     SNK_CHECK(94);
     snakehead::print(first_of_2);
 }
 
-}  // namespace raising_values
+}  // namespace snk::raising_values

@@ -16,7 +16,7 @@ export module member_spellings;
 
 import snakehead;
 
-export namespace member_spellings {
+export namespace snk::member_spellings {
 
 // L10: class W:
 struct W : snakehead::Object {
@@ -109,4 +109,4 @@ struct P : snakehead::Object {
 // L54: def run() -> None:
 void run();
 
-}  // namespace member_spellings
+}  // namespace snk::member_spellings

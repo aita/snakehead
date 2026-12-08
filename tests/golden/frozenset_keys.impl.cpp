@@ -16,7 +16,7 @@ module frozenset_keys;
 
 import snakehead;
 
-namespace frozenset_keys {
+namespace snk::frozenset_keys {
 
 // L6: def main() -> None:
 void main()
@@ -47,4 +47,4 @@ void main()
     snakehead::print(keys, tmp_1, tmp_2 == tmp_3);
 }
 
-}  // namespace frozenset_keys
+}  // namespace snk::frozenset_keys

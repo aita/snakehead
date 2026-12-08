@@ -13,7 +13,7 @@ export module sizes;
 
 import snakehead;
 
-export namespace sizes {
+export namespace snk::sizes {
 
 inline snakehead::Int SIZE{};
 
@@ -23,4 +23,4 @@ void __snk_top();
 // The module's initialisation (sizes.py's top): it runs once, at the first import of the module (again after one that raised).
 void __snk_init();
 
-}  // namespace sizes
+}  // namespace snk::sizes

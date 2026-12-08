@@ -25,14 +25,14 @@ export module vars_assignment_order;
 
 import snakehead;
 
-namespace vars_assignment_order {
+namespace snk::vars_assignment_order {
 
 // reflection's string pool: the names in this module's member tables (N6)
 inline constexpr char reflect_pool_[] = "first\000hook\000late\000after\000x\000label\000y\000ready\000k\000mine\000r\000m\000leaf\000";
 
-}  // namespace vars_assignment_order
+}  // namespace snk::vars_assignment_order
 
-export namespace vars_assignment_order {
+export namespace snk::vars_assignment_order {
 
 // L12: class Base:
 struct Base : snakehead::Object {
@@ -338,4 +338,4 @@ void show(snakehead::str name, std::variant<Base*, Point*, Root*> o);
 // L103: def main() -> None:
 void main();
 
-}  // namespace vars_assignment_order
+}  // namespace snk::vars_assignment_order

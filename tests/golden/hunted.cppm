@@ -20,7 +20,7 @@ export module hunted;
 
 import snakehead;
 
-export namespace hunted {
+export namespace snk::hunted {
 
 // L12: class Perm(Flag):
 enum class Perm : std::int64_t { R = 1, W = 2, X = 4 };
@@ -249,9 +249,9 @@ snakehead::to_text(enum_value_(c)) +
 inline std::uint64_t hash_key(Bits c) { return snakehead::hash_key(snakehead::Int(static_cast<std::int64_t>(c))); }
 inline bool key_equal(Bits a, Bits b) { return a == b; }
 
-}  // namespace hunted
+}  // namespace snk::hunted
 
-namespace hunted {
+namespace snk::hunted {
 
 template <class... Ts>
 std::string union_text_(const std::variant<Ts...>& v)
@@ -277,9 +277,9 @@ std::string union_repr_(const std::variant<Ts...>& v)
     }, v);
 }
 
-}  // namespace hunted
+}  // namespace snk::hunted
 
-export namespace hunted {
+export namespace snk::hunted {
 
 constexpr std::int64_t LOWEST = (-std::int64_t{9223372036854775807} - 1);
 
@@ -427,7 +427,7 @@ struct accumulate_twice final : snakehead::Generator<snakehead::Int, std::varian
     static const snakehead::Descriptor descriptor;
     static constexpr bool handles_exc = false;
     static constexpr bool holds_exc = false;
-    ::hunted::accumulate* inner_1 = nullptr;
+    ::snk::hunted::accumulate* inner_1 = nullptr;
 
     accumulate_twice();
 
@@ -509,4 +509,4 @@ void constant_indexes();
 // L285: def main() -> None:
 void main();
 
-}  // namespace hunted
+}  // namespace snk::hunted

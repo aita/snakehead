@@ -13,7 +13,7 @@ export module state_;
 
 import snakehead;
 
-export namespace state_ {
+export namespace snk::state_ {
 
 // L4: class Flaky(Exception):
 struct Flaky : snakehead::Exception {
@@ -37,4 +37,4 @@ void __snk_top();
 // The module's initialisation (state.py's top): it runs once, at the first import of the module (again after one that raised).
 void __snk_init();
 
-}  // namespace state_
+}  // namespace snk::state_

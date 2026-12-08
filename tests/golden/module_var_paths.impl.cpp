@@ -15,7 +15,7 @@ module module_var_paths;
 
 import snakehead;
 
-namespace module_var_paths {
+namespace snk::module_var_paths {
 
 void Skip::trace_fields(snakehead::Tracer&) const {}
 
@@ -48,10 +48,11 @@ snakehead::str report()
     static constexpr snakehead::Function fn_{"report", "module_var_paths.py", 32};
     SNK_FRAME(snakehead::str);
     SNK_ENTER();
-    return snakehead::format(snakehead::module_var(::module_var_paths::MODE, ::module_var_paths::__snk_set_MODE, snakehead::FaultKind::NameError, "name 'MODE' is not defined"),
+    return snakehead::format(snakehead::module_var(::snk::module_var_paths::MODE, ::snk::module_var_paths::__snk_set_MODE, snakehead::FaultKind::NameError, "name 'MODE' is not defined"),
                              " ",
-                             snakehead::module_var(::module_var_paths::ITEM, ::module_var_paths::__snk_set_ITEM, snakehead::FaultKind::NameError, "name 'ITEM' is not defined"),
-                             " ", ::module_var_paths::VALUE, " ", ::module_var_paths::WHOLE);
+                             snakehead::module_var(::snk::module_var_paths::ITEM, ::snk::module_var_paths::__snk_set_ITEM, snakehead::FaultKind::NameError, "name 'ITEM' is not defined"),
+                             " ", ::snk::module_var_paths::VALUE, " ",
+                             ::snk::module_var_paths::WHOLE);
 }
 
 // L36: def main() -> None:
@@ -61,9 +62,9 @@ void main()
     SNK_FRAME(void);
     SNK_ENTER();
     // L37: print(report(), CFG)
-    snakehead::str report_1 = ::module_var_paths::report();
+    snakehead::str report_1 = ::snk::module_var_paths::report();
     SNK_CHECK(37);
-    snakehead::print(report_1, ::module_var_paths::CFG);
+    snakehead::print(report_1, ::snk::module_var_paths::CFG);
 }
 
 // module_var_paths.py's top, which the initialisation runs.
@@ -73,36 +74,36 @@ void __snk_top()
     SNK_FRAME(void);
     SNK_ENTER();
     if (snakehead::len(snakehead::sys::argv) < 100) {
-        ::module_var_paths::MODE = snakehead::shaded("short");
-        ::module_var_paths::__snk_set_MODE = true;
+        ::snk::module_var_paths::MODE = snakehead::shaded("short");
+        ::snk::module_var_paths::__snk_set_MODE = true;
     } else {
-        ::module_var_paths::OTHER = snakehead::shaded("long");
-        ::module_var_paths::__snk_set_OTHER = true;
+        ::snk::module_var_paths::OTHER = snakehead::shaded("long");
+        ::snk::module_var_paths::__snk_set_OTHER = true;
     }
     for (snakehead::Int ITEM_item_1 : snakehead::list<snakehead::Int>{1, 2, 3}) {
-        ::module_var_paths::ITEM = ITEM_item_1;
+        ::snk::module_var_paths::ITEM = ITEM_item_1;
         SNK_SAFEPOINT(21);
-        ::module_var_paths::__snk_set_ITEM = true;
+        ::snk::module_var_paths::__snk_set_ITEM = true;
     }
     snakehead::try_(
         [&] {
             SNK_FRAME(void);
             // L24: VALUE: int = parse("x")
-            snakehead::Int parse_1 = ::module_var_paths::parse("x");
+            snakehead::Int parse_1 = ::snk::module_var_paths::parse("x");
             SNK_CHECK(24);
-            ::module_var_paths::VALUE = parse_1;
+            ::snk::module_var_paths::VALUE = parse_1;
             SNK_CHECK(24);
         },
         snakehead::quiet(snakehead::except<Skip>([&](Skip*) {
-            ::module_var_paths::VALUE = -1;
+            ::snk::module_var_paths::VALUE = -1;
         })));
     SNK_PASS
-    ::module_var_paths::WHOLE = snakehead::shaded(snakehead::list<snakehead::Int>());
+    ::snk::module_var_paths::WHOLE = snakehead::shaded(snakehead::list<snakehead::Int>());
     if (snakehead::len(snakehead::sys::argv) >= 0) {
-        ::module_var_paths::WHOLE.append(1);
+        ::snk::module_var_paths::WHOLE.append(1);
     }
-    ::module_var_paths::CFG = 3;
-    ::module_var_paths::main();
+    ::snk::module_var_paths::CFG = 3;
+    ::snk::module_var_paths::main();
     SNK_CHECK(42);
 }
 
@@ -129,8 +130,8 @@ void __snk_init()
 void __snk_start()
 {
     SNK_LIB_FRAME(void);
-    ::module_var_paths::__snk_init();
+    ::snk::module_var_paths::__snk_init();
     SNK_CHECK(17);
 }
 
-}  // namespace module_var_paths
+}  // namespace snk::module_var_paths

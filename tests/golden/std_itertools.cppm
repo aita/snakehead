@@ -17,7 +17,7 @@ export module std_itertools;
 import snakehead;
 import itertools;
 
-export namespace std_itertools {
+export namespace snk::std_itertools {
 
 snakehead::Int larger(snakehead::Int a, snakehead::Int b);
 snakehead::list<snakehead::Int> range_list(snakehead::Int n);
@@ -97,4 +97,4 @@ snakehead::Int larger(snakehead::Int a, snakehead::Int b);
 // L78: def range_list(n: int) -> list[int]:
 snakehead::list<snakehead::Int> range_list(snakehead::Int n);
 
-}  // namespace std_itertools
+}  // namespace snk::std_itertools

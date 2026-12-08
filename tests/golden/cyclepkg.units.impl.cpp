@@ -15,7 +15,7 @@ module cyclepkg.units.cycle_;
 import snakehead;
 import cyclepkg;
 
-namespace cyclepkg::units {
+namespace snk::cyclepkg::units {
 
 // L7: def __init__(self, name: str) -> None:
 void Unit::init_(snakehead::str name)
@@ -27,7 +27,7 @@ void Unit::init_(snakehead::str name)
 }
 
 // L10: def place(self, w: world.World) -> None:
-void Unit::place(::cyclepkg::world::World* w)
+void Unit::place(::snk::cyclepkg::world::World* w)
 {
     static constexpr snakehead::Function fn_{"place", "cyclepkg/units.py", 10};
     SNK_FRAME(void);
@@ -55,7 +55,7 @@ void __snk_top()
     static constexpr snakehead::Function fn_{"<module>", "cyclepkg/units.py", 1};
     SNK_FRAME(void);
     SNK_ENTER();
-    ::cyclepkg::world::__snk_init();
+    ::snk::cyclepkg::world::__snk_init();
     SNK_CHECK(3);
 }
 
@@ -73,4 +73,4 @@ void __snk_init()
     }
 }
 
-}  // namespace cyclepkg::units
+}  // namespace snk::cyclepkg::units

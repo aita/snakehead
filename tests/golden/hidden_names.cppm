@@ -19,13 +19,13 @@ export module hidden_names;
 
 import snakehead;
 
-namespace hidden_names {
+namespace snk::hidden_names {
 
 snakehead::str _key_value();
 
-}  // namespace hidden_names
+}  // namespace snk::hidden_names
 
-export namespace hidden_names {
+export namespace snk::hidden_names {
 
 // L77: @dataclass
 // L78: class Point:
@@ -96,7 +96,7 @@ struct outer final : snakehead::Generator<snakehead::Int, snakehead::NoneType, s
     static constexpr bool holds_exc = false;
     snakehead::str result_145_12;
     snakehead::str __snk_result_145_12;
-    ::hidden_names::inner* inner_1 = nullptr;
+    ::snk::hidden_names::inner* inner_1 = nullptr;
 
     outer();
 
@@ -147,16 +147,16 @@ void sort_key(snakehead::list<snakehead::str> xs);
 void subject_and_parts(Point* p, std::pair<snakehead::Int, snakehead::Int> q,
                        snakehead::dict<snakehead::str, snakehead::Int> d);
 
-}  // namespace hidden_names
+}  // namespace snk::hidden_names
 
-namespace hidden_names {
+namespace snk::hidden_names {
 
 // L109: def _key_value() -> str:
 snakehead::str _key_value();
 
-}  // namespace hidden_names
+}  // namespace snk::hidden_names
 
-export namespace hidden_names {
+export namespace snk::hidden_names {
 
 // L116: def new_spellings() -> None:
 void new_spellings();
@@ -173,4 +173,4 @@ void nested_parts(snakehead::list<snakehead::list<snakehead::Int>> xs);
 // L163: def main() -> None:
 void main();
 
-}  // namespace hidden_names
+}  // namespace snk::hidden_names

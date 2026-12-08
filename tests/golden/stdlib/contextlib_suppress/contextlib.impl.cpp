@@ -39,7 +39,7 @@ module contextlib;
 
 import snakehead;
 
-namespace contextlib {
+namespace snk::contextlib {
 
 // L187: def __init__(self, thing: _SupportsClose) -> None:
 void closing::init_(SupportsClose_* thing)
@@ -132,4 +132,4 @@ const snakehead::Descriptor suppress::descriptor{"contextlib.suppress", nullptr,
                                                  snakehead::Kind::Class, 0,
                                                  snakehead::object_offset_of<suppress>};
 
-}  // namespace contextlib
+}  // namespace snk::contextlib

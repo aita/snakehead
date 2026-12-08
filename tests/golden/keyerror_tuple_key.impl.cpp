@@ -16,7 +16,7 @@ module keyerror_tuple_key;
 
 import snakehead;
 
-namespace keyerror_tuple_key {
+namespace snk::keyerror_tuple_key {
 
 // L5: def main() -> None:
 void main()
@@ -51,4 +51,4 @@ void main()
     snakehead::onward_if_raised();
 }
 
-}  // namespace keyerror_tuple_key
+}  // namespace snk::keyerror_tuple_key

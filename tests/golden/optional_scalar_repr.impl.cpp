@@ -20,7 +20,7 @@ module optional_scalar_repr;
 
 import snakehead;
 
-namespace optional_scalar_repr {
+namespace snk::optional_scalar_repr {
 
 // (the __init__ @dataclass generates)
 void A::init_(std::variant<double, std::monostate> score, std::variant<snakehead::Int,
@@ -156,33 +156,33 @@ void run()
                      snakehead::init(snakehead::make<Span>(), std::pair<snakehead::Int, snakehead::Int>{2, 3}, "span")->str_(),
                      snakehead::init(snakehead::make<Span>(), std::pair<snakehead::Int, snakehead::Int>{0, 1}, "x")->str_());
     // L40: print(pair(), pair((3, 4)))
-    snakehead::Int pair_1 = ::optional_scalar_repr::pair(std::pair<snakehead::Int,
-                                                         snakehead::Int>{1, 2});
+    snakehead::Int pair_1 = ::snk::optional_scalar_repr::pair(std::pair<snakehead::Int,
+                                                              snakehead::Int>{1, 2});
     SNK_CHECK(40);
-    snakehead::Int pair_2 = ::optional_scalar_repr::pair(std::pair<snakehead::Int,
-                                                         snakehead::Int>{3, 4});
+    snakehead::Int pair_2 = ::snk::optional_scalar_repr::pair(std::pair<snakehead::Int,
+                                                              snakehead::Int>{3, 4});
     SNK_CHECK(40);
     snakehead::print(pair_1, pair_2);
     // L41: print(label(), label(("y", 1, 2.0), "-"))
-    snakehead::str label_1 = ::optional_scalar_repr::label(std::tuple<snakehead::str,
-                                                           snakehead::Int, double>{"x", -3, 0.5},
-                                                           ":");
+    snakehead::str label_1 = ::snk::optional_scalar_repr::label(std::tuple<snakehead::str,
+                                                                snakehead::Int,
+                                                                double>{"x", -3, 0.5}, ":");
     SNK_CHECK(41);
-    snakehead::str label_2 = ::optional_scalar_repr::label(std::tuple<snakehead::str,
-                                                           snakehead::Int, double>{"y", 1, 2.0},
-                                                           "-");
+    snakehead::str label_2 = ::snk::optional_scalar_repr::label(std::tuple<snakehead::str,
+                                                                snakehead::Int,
+                                                                double>{"y", 1, 2.0}, "-");
     SNK_CHECK(41);
     snakehead::print(label_1, label_2);
     // L42: print(nested(), nested(((0, 0), False)))
-    snakehead::str nested_1 = ::optional_scalar_repr::nested(std::pair<std::pair<snakehead::Int,
-                                                             snakehead::Int>,
-                                                             bool>{std::pair<snakehead::Int, snakehead::Int>{1, 2}, true});
+    snakehead::str nested_1 = ::snk::optional_scalar_repr::nested(std::pair<std::pair<snakehead::Int,
+                                                                  snakehead::Int>,
+                                                                  bool>{std::pair<snakehead::Int, snakehead::Int>{1, 2}, true});
     SNK_CHECK(42);
-    snakehead::str nested_2 = ::optional_scalar_repr::nested(std::pair<std::pair<snakehead::Int,
-                                                             snakehead::Int>,
-                                                             bool>{std::pair<snakehead::Int, snakehead::Int>{0, 0}, false});
+    snakehead::str nested_2 = ::snk::optional_scalar_repr::nested(std::pair<std::pair<snakehead::Int,
+                                                                  snakehead::Int>,
+                                                                  bool>{std::pair<snakehead::Int, snakehead::Int>{0, 0}, false});
     SNK_CHECK(42);
     snakehead::print(nested_1, nested_2);
 }
 
-}  // namespace optional_scalar_repr
+}  // namespace snk::optional_scalar_repr

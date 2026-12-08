@@ -21,7 +21,7 @@ export module locals;
 
 import snakehead;
 
-export namespace locals {
+export namespace snk::locals {
 
 // L11: class Node:
 struct Node : snakehead::Object {
@@ -57,4 +57,4 @@ snakehead::Int first_value(Node* node);
 // L70: def main() -> None:
 void main();
 
-}  // namespace locals
+}  // namespace snk::locals

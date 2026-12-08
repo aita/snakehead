@@ -24,7 +24,7 @@ module regions;
 
 import snakehead;
 
-namespace regions {
+namespace snk::regions {
 
 // L18: def __init__(self, seed: int) -> None:
 void Payload::init_(snakehead::Int seed)
@@ -623,7 +623,7 @@ bool outer::body_1(snakehead::Int& out)
     switch (tstate_1) {
     case 0:
         // L80: for v in inner(seed):
-        inner_1 = snakehead::make<::regions::inner>(seed);
+        inner_1 = snakehead::make<::snk::regions::inner>(seed);
     case 1:;
         if (snakehead::region_step(this, tstate_2, hexc_2, [&] { return body_2(out); },
                                    [&] { snakehead::close_generator(inner_1); })) {
@@ -946,7 +946,7 @@ bool nest::body_1(snakehead::Int& out)
     switch (tstate_1) {
     case 0:
         // L117: yield from dropped(seed, sink)
-        inner_1 = snakehead::make<::regions::dropped>(seed, sink);
+        inner_1 = snakehead::make<::snk::regions::dropped>(seed, sink);
     case 1:;
         if (snakehead::delegate(inner_1, out)) {
             tstate_1 = 1;
@@ -1226,4 +1226,4 @@ snakehead::Int churn(snakehead::Int r)
     return total;
 }
 
-}  // namespace regions
+}  // namespace snk::regions

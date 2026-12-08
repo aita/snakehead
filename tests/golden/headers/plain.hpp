@@ -14,7 +14,7 @@
 #include "shapes_a.hpp"
 #include "shapes_b.hpp"
 
-namespace plain {
+namespace snk::plain {
 
 // L7: def main() -> None:
 void main();
@@ -28,4 +28,4 @@ void __snk_init();
 // L7: def main() -> None:
 void __snk_start();
 
-}  // namespace plain
+}  // namespace snk::plain

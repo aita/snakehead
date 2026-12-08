@@ -15,7 +15,7 @@ module exception_reraise;
 
 import snakehead;
 
-namespace exception_reraise {
+namespace snk::exception_reraise {
 
 void Note::trace_fields(snakehead::Tracer&) const {}
 
@@ -68,7 +68,7 @@ void main()
                 },
                 snakehead::except<snakehead::KeyError>([&](snakehead::KeyError*) {
                     SNK_FRAME(void);
-                    ::exception_reraise::again();
+                    ::snk::exception_reraise::again();
                     SNK_CHECK(25);
                 }));
             SNK_PASS
@@ -80,7 +80,7 @@ void main()
     snakehead::try_(
         [&] {
             SNK_FRAME(void);
-            ::exception_reraise::again();
+            ::snk::exception_reraise::again();
             SNK_CHECK(29);
         },
         snakehead::except<snakehead::RuntimeError>([&](snakehead::RuntimeError* e) {
@@ -100,7 +100,7 @@ void main()
                 snakehead::except<snakehead::ValueError>([&](snakehead::ValueError*) {
                     SNK_FRAME(void);
                     // L36: print(handled())
-                    snakehead::str handled_1 = ::exception_reraise::handled();
+                    snakehead::str handled_1 = ::snk::exception_reraise::handled();
                     SNK_CHECK(36);
                     snakehead::print(handled_1);
                     // L37: raise
@@ -113,13 +113,13 @@ void main()
             SNK_FRAME(void);
             // L39: print("again", e, handled())
             snakehead::str tmp_1 = snakehead::exception_str(e);
-            snakehead::str handled_2 = ::exception_reraise::handled();
+            snakehead::str handled_2 = ::snk::exception_reraise::handled();
             SNK_CHECK(39);
             snakehead::print("again", tmp_1, handled_2);
         }));
     SNK_PASS
     // L40: print(handled())
-    snakehead::str handled_3 = ::exception_reraise::handled();
+    snakehead::str handled_3 = ::snk::exception_reraise::handled();
     SNK_CHECK(40);
     snakehead::print(handled_3);
     snakehead::try_(
@@ -141,13 +141,13 @@ void main()
                 snakehead::except<snakehead::ValueError>([&](snakehead::ValueError*) {
                     SNK_FRAME(void);
                     // L47: print(handled())
-                    snakehead::str handled_4 = ::exception_reraise::handled();
+                    snakehead::str handled_4 = ::snk::exception_reraise::handled();
                     SNK_CHECK(47);
                     snakehead::print(handled_4);
                 }));
             SNK_PASS
             // L48: print(handled())
-            snakehead::str handled_5 = ::exception_reraise::handled();
+            snakehead::str handled_5 = ::snk::exception_reraise::handled();
             SNK_CHECK(48);
             snakehead::print(handled_5);
         }));
@@ -165,7 +165,7 @@ void main()
                 snakehead::finally([&] {
                     SNK_FRAME(void);
                     // L53: print(handled())
-                    snakehead::str handled_6 = ::exception_reraise::handled();
+                    snakehead::str handled_6 = ::snk::exception_reraise::handled();
                     SNK_CHECK(53);
                     snakehead::print(handled_6);
                 }));
@@ -174,7 +174,7 @@ void main()
         snakehead::except<snakehead::KeyError>([&](snakehead::KeyError*) {
             SNK_FRAME(void);
             // L55: print(handled())
-            snakehead::str handled_7 = ::exception_reraise::handled();
+            snakehead::str handled_7 = ::snk::exception_reraise::handled();
             SNK_CHECK(55);
             snakehead::print(handled_7);
         }));
@@ -251,7 +251,7 @@ void __snk_top()
     static constexpr snakehead::Function fn_{"<module>", "exception_reraise.py", 1};
     SNK_FRAME(void);
     SNK_ENTER();
-    ::exception_reraise::main();
+    ::snk::exception_reraise::main();
     SNK_CHECK(78);
 }
 
@@ -273,8 +273,8 @@ void __snk_init()
 void __snk_start()
 {
     SNK_LIB_FRAME(void);
-    ::exception_reraise::__snk_init();
+    ::snk::exception_reraise::__snk_init();
     SNK_CHECK(78);
 }
 
-}  // namespace exception_reraise
+}  // namespace snk::exception_reraise

@@ -17,9 +17,9 @@ import arcade;
 import arcade.board;
 import arcade.rules;
 
-export namespace arcade::__snk_u_main {
+export namespace snk::arcade::__snk_u_main {
 
 // L9: def main() -> None:
 void main();
 
-}  // namespace arcade::__snk_u_main
+}  // namespace snk::arcade::__snk_u_main

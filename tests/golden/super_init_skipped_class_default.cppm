@@ -22,14 +22,14 @@ export module super_init_skipped_class_default;
 
 import snakehead;
 
-namespace super_init_skipped_class_default {
+namespace snk::super_init_skipped_class_default {
 
 // reflection's string pool: the names in this module's member tables (N6)
 inline constexpr char reflect_pool_[] = "x\000y\000ready\000w\000tags\000s\000f\000g\000z\000";
 
-}  // namespace super_init_skipped_class_default
+}  // namespace snk::super_init_skipped_class_default
 
-export namespace super_init_skipped_class_default {
+export namespace snk::super_init_skipped_class_default {
 
 // L13: @dataclass
 // L14: class Pair:
@@ -237,4 +237,4 @@ snakehead::list<snakehead::str> pnames(Point* p);
 // L77: def main() -> None:
 void main();
 
-}  // namespace super_init_skipped_class_default
+}  // namespace snk::super_init_skipped_class_default

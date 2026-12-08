@@ -18,7 +18,7 @@ export module protocols;
 
 import snakehead;
 
-export namespace protocols {
+export namespace snk::protocols {
 
 // L11: class Shape(Protocol):
 struct Shape : snakehead::Object {
@@ -277,4 +277,4 @@ template <Shape_protocol Shape_s> double safe_area(Shape_s s)
 // L104: def main() -> None:
 void main();
 
-}  // namespace protocols
+}  // namespace snk::protocols

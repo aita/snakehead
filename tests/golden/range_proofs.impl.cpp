@@ -27,7 +27,7 @@ module range_proofs;
 
 import snakehead;
 
-namespace range_proofs {
+namespace snk::range_proofs {
 
 // L18: def pairs(xs: list[float]) -> float:
 double pairs(snakehead::list<double> xs)
@@ -358,85 +358,91 @@ void main()
     SNK_FRAME(void);
     SNK_ENTER();
     // L151: print(pairs([1.0, 2.0, 3.0, 4.0]), pairs([]), pairs([5.0]))
-    double pairs_1 = ::range_proofs::pairs(snakehead::list<double>{1.0, 2.0, 3.0, 4.0});
+    double pairs_1 = ::snk::range_proofs::pairs(snakehead::list<double>{1.0, 2.0, 3.0, 4.0});
     SNK_CHECK(151);
-    double pairs_2 = ::range_proofs::pairs(snakehead::list<double>());
+    double pairs_2 = ::snk::range_proofs::pairs(snakehead::list<double>());
     SNK_CHECK(151);
-    double pairs_3 = ::range_proofs::pairs(snakehead::list<double>{5.0});
+    double pairs_3 = ::snk::range_proofs::pairs(snakehead::list<double>{5.0});
     SNK_CHECK(151);
     snakehead::print(pairs_1, pairs_2, pairs_3);
     // L152: print(steps([1, 4, 9, 16]), steps([]), steps([7]))
-    snakehead::Int steps_1 = ::range_proofs::steps(snakehead::list<snakehead::Int>{1, 4, 9, 16});
+    snakehead::Int steps_1 = ::snk::range_proofs::steps(snakehead::list<snakehead::Int>{1, 4, 9,
+                                                                                        16});
     SNK_CHECK(152);
-    snakehead::Int steps_2 = ::range_proofs::steps(snakehead::list<snakehead::Int>());
+    snakehead::Int steps_2 = ::snk::range_proofs::steps(snakehead::list<snakehead::Int>());
     SNK_CHECK(152);
-    snakehead::Int steps_3 = ::range_proofs::steps(snakehead::list<snakehead::Int>{7});
+    snakehead::Int steps_3 = ::snk::range_proofs::steps(snakehead::list<snakehead::Int>{7});
     SNK_CHECK(152);
     snakehead::print(steps_1, steps_2, steps_3);
     // L153: print(from_one([1, 2, 3]), from_one([]), backwards([1, 2, 3]), backwards([]))
-    snakehead::Int from_one_1 = ::range_proofs::from_one(snakehead::list<snakehead::Int>{1, 2, 3});
+    snakehead::Int from_one_1 = ::snk::range_proofs::from_one(snakehead::list<snakehead::Int>{1, 2,
+                                                                                              3});
     SNK_CHECK(153);
-    snakehead::Int from_one_2 = ::range_proofs::from_one(snakehead::list<snakehead::Int>());
+    snakehead::Int from_one_2 = ::snk::range_proofs::from_one(snakehead::list<snakehead::Int>());
     SNK_CHECK(153);
-    snakehead::Int backwards_1 = ::range_proofs::backwards(snakehead::list<snakehead::Int>{1, 2,
-                                                                                           3});
+    snakehead::Int backwards_1 = ::snk::range_proofs::backwards(snakehead::list<snakehead::Int>{1,
+                                                                                                2,
+                                                                                                3});
     SNK_CHECK(153);
-    snakehead::Int backwards_2 = ::range_proofs::backwards(snakehead::list<snakehead::Int>());
+    snakehead::Int backwards_2 = ::snk::range_proofs::backwards(snakehead::list<snakehead::Int>());
     SNK_CHECK(153);
     snakehead::print(from_one_1, from_one_2, backwards_1, backwards_2);
     // L154: print(reversed_ranges([1, 2, 3]), reversed_ranges([]), prefix_pairs([3, 1, 2, 5]))
-    snakehead::Int reversed_ranges_1 = ::range_proofs::reversed_ranges(snakehead::list<snakehead::Int>{1,
-                                                                                                       2,
-                                                                                                       3});
+    snakehead::Int reversed_ranges_1 = ::snk::range_proofs::reversed_ranges(snakehead::list<snakehead::Int>{1,
+                                                                                                            2,
+                                                                                                            3});
     SNK_CHECK(154);
-    snakehead::Int reversed_ranges_2 = ::range_proofs::reversed_ranges(snakehead::list<snakehead::Int>());
+    snakehead::Int reversed_ranges_2 = ::snk::range_proofs::reversed_ranges(snakehead::list<snakehead::Int>());
     SNK_CHECK(154);
-    snakehead::Int prefix_pairs_1 = ::range_proofs::prefix_pairs(snakehead::list<snakehead::Int>{3,
-                                                                                                 1,
-                                                                                                 2,
-                                                                                                 5});
+    snakehead::Int prefix_pairs_1 = ::snk::range_proofs::prefix_pairs(snakehead::list<snakehead::Int>{3,
+                                                                                                      1,
+                                                                                                      2,
+                                                                                                      5});
     SNK_CHECK(154);
     snakehead::print(reversed_ranges_1, reversed_ranges_2, prefix_pairs_1);
     snakehead::list<snakehead::Int> ys{1, 2, 3};
-    ::range_proofs::smooth(ys);
+    ::snk::range_proofs::smooth(ys);
     SNK_CHECK(156);
     // L157: print(ys, rounds([1, 2, 3]), rounds([]))
-    snakehead::Int rounds_1 = ::range_proofs::rounds(snakehead::list<snakehead::Int>{1, 2, 3});
+    snakehead::Int rounds_1 = ::snk::range_proofs::rounds(snakehead::list<snakehead::Int>{1, 2, 3});
     SNK_CHECK(157);
-    snakehead::Int rounds_2 = ::range_proofs::rounds(snakehead::list<snakehead::Int>());
+    snakehead::Int rounds_2 = ::snk::range_proofs::rounds(snakehead::list<snakehead::Int>());
     SNK_CHECK(157);
     snakehead::print(ys, rounds_1, rounds_2);
     // L158: print(negative_start([1, 2, 3]), other_list([1, 2], [5, 6, 7]), append_in_loop([1, 2]))
-    snakehead::Int negative_start_1 = ::range_proofs::negative_start(snakehead::list<snakehead::Int>{1,
-                                                                                                     2,
-                                                                                                     3});
+    snakehead::Int negative_start_1 = ::snk::range_proofs::negative_start(snakehead::list<snakehead::Int>{1,
+                                                                                                          2,
+                                                                                                          3});
     SNK_CHECK(158);
-    snakehead::Int other_list_1 = ::range_proofs::other_list(snakehead::list<snakehead::Int>{1, 2},
-                                                             snakehead::list<snakehead::Int>{5, 6, 7});
+    snakehead::Int other_list_1 = ::snk::range_proofs::other_list(snakehead::list<snakehead::Int>{1, 2},
+                                                                  snakehead::list<snakehead::Int>{5, 6, 7});
     SNK_CHECK(158);
-    snakehead::Int append_in_loop_1 = ::range_proofs::append_in_loop(snakehead::list<snakehead::Int>{1,
-                                                                                                     2});
+    snakehead::Int append_in_loop_1 = ::snk::range_proofs::append_in_loop(snakehead::list<snakehead::Int>{1,
+                                                                                                          2});
     SNK_CHECK(158);
     snakehead::print(negative_start_1, other_list_1, append_in_loop_1);
     // L159: print(alias_reassigned([1, 2, 3], False), alias_reassigned([1, 2, 3], True), wide_step([1, 2, 3, 4, 5]))
-    snakehead::Int alias_reassigned_1 = ::range_proofs::alias_reassigned(snakehead::list<snakehead::Int>{1, 2, 3},
-                                                                         false);
+    snakehead::Int alias_reassigned_1 = ::snk::range_proofs::alias_reassigned(snakehead::list<snakehead::Int>{1, 2, 3},
+                                                                              false);
     SNK_CHECK(159);
-    snakehead::Int alias_reassigned_2 = ::range_proofs::alias_reassigned(snakehead::list<snakehead::Int>{1, 2, 3},
-                                                                         true);
+    snakehead::Int alias_reassigned_2 = ::snk::range_proofs::alias_reassigned(snakehead::list<snakehead::Int>{1, 2, 3},
+                                                                              true);
     SNK_CHECK(159);
-    snakehead::Int wide_step_1 = ::range_proofs::wide_step(snakehead::list<snakehead::Int>{1, 2, 3,
-                                                                                           4, 5});
+    snakehead::Int wide_step_1 = ::snk::range_proofs::wide_step(snakehead::list<snakehead::Int>{1,
+                                                                                                2,
+                                                                                                3,
+                                                                                                4,
+                                                                                                5});
     SNK_CHECK(159);
     snakehead::print(alias_reassigned_1, alias_reassigned_2, wide_step_1);
     // L160: print(first([4, 5, 6]), doubled_then_summed([1, 2, 3]))
-    snakehead::Int first_1 = ::range_proofs::first(snakehead::list<snakehead::Int>{4, 5, 6});
+    snakehead::Int first_1 = ::snk::range_proofs::first(snakehead::list<snakehead::Int>{4, 5, 6});
     SNK_CHECK(160);
-    snakehead::Int doubled_then_summed_1 = ::range_proofs::doubled_then_summed(snakehead::list<snakehead::Int>{1,
-                                                                                                               2,
-                                                                                                               3});
+    snakehead::Int doubled_then_summed_1 = ::snk::range_proofs::doubled_then_summed(snakehead::list<snakehead::Int>{1,
+                                                                                                                    2,
+                                                                                                                    3});
     SNK_CHECK(160);
     snakehead::print(first_1, doubled_then_summed_1);
 }
 
-}  // namespace range_proofs
+}  // namespace snk::range_proofs

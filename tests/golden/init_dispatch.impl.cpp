@@ -18,7 +18,7 @@ module init_dispatch;
 
 import snakehead;
 
-namespace init_dispatch {
+namespace snk::init_dispatch {
 
 // L11: def __init__(self) -> None:
 void Base::init_()
@@ -92,7 +92,7 @@ void Widget::init_(snakehead::Int n)
     label = snakehead::shaded("");
     size = 0;
     // L33: self.label = label_of(self)
-    snakehead::str label_of_1 = ::init_dispatch::label_of(this);
+    snakehead::str label_of_1 = ::snk::init_dispatch::label_of(this);
     SNK_CHECK(33);
     label = snakehead::shaded(label_of_1);
     snakehead::fn<snakehead::Int(snakehead::Int)> grow = grow_closure_35_8{this};
@@ -420,7 +420,7 @@ void Box::init_(snakehead::list<snakehead::Int> xs)
     SNK_ENTER();
     // L124: self.n = xs[0] + grow_list(xs)
     snakehead::Int tmp_1 = xs[0];
-    snakehead::Int grow_list_1 = ::init_dispatch::grow_list(xs);
+    snakehead::Int grow_list_1 = ::snk::init_dispatch::grow_list(xs);
     SNK_CHECK(124);
     n = tmp_1 + grow_list_1;
 }
@@ -466,7 +466,7 @@ void FromOrder::init_(snakehead::list<snakehead::Int> xs)
     SNK_ENTER();
     // L134: super().__init__(xs[0] + grow_list(xs))
     snakehead::Int tmp_1 = xs[0];
-    snakehead::Int grow_list_1 = ::init_dispatch::grow_list(xs);
+    snakehead::Int grow_list_1 = ::snk::init_dispatch::grow_list(xs);
     SNK_CHECK(134);
     Counted::init_(tmp_1 + grow_list_1);
     SNK_CHECK(134);
@@ -630,4 +630,4 @@ void main()
     snakehead::print(tmp_11, tmp_12, tmp_13);
 }
 
-}  // namespace init_dispatch
+}  // namespace snk::init_dispatch

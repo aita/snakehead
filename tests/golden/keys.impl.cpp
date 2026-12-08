@@ -19,7 +19,7 @@ module keys;
 
 import snakehead;
 
-namespace keys {
+namespace snk::keys {
 
 // L11: def main() -> None:
 void main()
@@ -105,4 +105,4 @@ void main()
     snakehead::print(sq, sq.setdefault(9.5, 0), sq);
 }
 
-}  // namespace keys
+}  // namespace snk::keys

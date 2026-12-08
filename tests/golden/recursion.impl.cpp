@@ -14,7 +14,7 @@ module recursion;
 
 import snakehead;
 
-namespace recursion {
+namespace snk::recursion {
 
 // L6: def __init__(self, depth: int) -> None:
 void Tree::init_(snakehead::Int depth)
@@ -75,11 +75,11 @@ Tree* build(snakehead::Int depth)
     SNK_CHECK(23);
     if (depth > 0) {
         // L25: t.left = build(depth - 1)
-        Tree* build_1 = ::recursion::build(depth - 1);
+        Tree* build_1 = ::snk::recursion::build(depth - 1);
         SNK_CHECK(25);
         t->left = build_1;
         // L26: t.right = build(depth - 1)
-        Tree* build_2 = ::recursion::build(depth - 1);
+        Tree* build_2 = ::snk::recursion::build(depth - 1);
         SNK_CHECK(26);
         t->right = build_2;
     }
@@ -96,9 +96,9 @@ snakehead::Int fib(snakehead::Int n)
         return n;
     }
     // L33: return fib(n - 1) + fib(n - 2)
-    snakehead::Int fib_1 = ::recursion::fib(n - 1);
+    snakehead::Int fib_1 = ::snk::recursion::fib(n - 1);
     SNK_CHECK(33);
-    snakehead::Int fib_2 = ::recursion::fib(n - 2);
+    snakehead::Int fib_2 = ::snk::recursion::fib(n - 2);
     SNK_CHECK(33);
     return fib_1 + fib_2;
 }
@@ -113,7 +113,7 @@ bool is_even(snakehead::Int n)
         return true;
     }
     // L39: return is_odd(n - 1)
-    bool is_odd_1 = ::recursion::is_odd(n - 1);
+    bool is_odd_1 = ::snk::recursion::is_odd(n - 1);
     SNK_CHECK(39);
     return is_odd_1;
 }
@@ -128,7 +128,7 @@ bool is_odd(snakehead::Int n)
         return false;
     }
     // L45: return is_even(n - 1)
-    bool is_even_1 = ::recursion::is_even(n - 1);
+    bool is_even_1 = ::snk::recursion::is_even(n - 1);
     SNK_CHECK(45);
     return is_even_1;
 }
@@ -149,21 +149,21 @@ void main()
     SNK_FRAME(void);
     SNK_ENTER();
     // L53: print(fib(20), is_even(10), is_odd(7), square(9))
-    snakehead::Int fib_1 = ::recursion::fib(20);
+    snakehead::Int fib_1 = ::snk::recursion::fib(20);
     SNK_CHECK(53);
-    bool is_even_1 = ::recursion::is_even(10);
+    bool is_even_1 = ::snk::recursion::is_even(10);
     SNK_CHECK(53);
-    bool is_odd_1 = ::recursion::is_odd(7);
+    bool is_odd_1 = ::snk::recursion::is_odd(7);
     SNK_CHECK(53);
-    snakehead::Int square_1 = ::recursion::square(9);
+    snakehead::Int square_1 = ::snk::recursion::square(9);
     SNK_CHECK(53);
     snakehead::print(fib_1, is_even_1, is_odd_1, square_1);
     // L54: print(build(6).size())
-    Tree* build_1 = ::recursion::build(6);
+    Tree* build_1 = ::snk::recursion::build(6);
     SNK_CHECK(54);
     snakehead::Int size_1 = build_1->size();
     SNK_CHECK(54);
     snakehead::print(size_1);
 }
 
-}  // namespace recursion
+}  // namespace snk::recursion

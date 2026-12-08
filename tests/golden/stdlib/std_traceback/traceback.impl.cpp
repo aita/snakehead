@@ -45,7 +45,7 @@ module traceback;
 
 import snakehead;
 
-namespace traceback {
+namespace snk::traceback {
 
 // L76: def __init__(self, filename: str, lineno: int | None, name: str, *, line: str | None = None) -> None:
 void FrameSummary::init_(snakehead::str filename, std::variant<snakehead::Int,
@@ -104,9 +104,9 @@ const snakehead::Descriptor FrameSummary::descriptor{"traceback.FrameSummary", n
                                                      snakehead::Kind::Class, 0,
                                                      snakehead::object_offset_of<FrameSummary>};
 
-}  // namespace traceback
+}  // namespace snk::traceback
 
-namespace traceback {
+namespace snk::traceback {
 
 // L44: def _tb_name(tb: TracebackType, /) -> str:
 // The name of the entry's function ("<module>" for a module's top).
@@ -143,9 +143,9 @@ snakehead::str _safe_str(snakehead::BaseException* exc)
     return snakehead::exception_report_str(exc);
 }
 
-}  // namespace traceback
+}  // namespace snk::traceback
 
-namespace traceback {
+namespace snk::traceback {
 
 // L100: def extract_tb(tb: TracebackType | None, limit: int | None = None) -> list[FrameSummary]:
 // The frames of the traceback tb, outermost first: the first limit of them (a negative
@@ -176,9 +176,9 @@ snakehead::list<FrameSummary*> extract_tb(snakehead::Traceback* tb, std::variant
     return frames;
 }
 
-}  // namespace traceback
+}  // namespace snk::traceback
 
-namespace traceback {
+namespace snk::traceback {
 
 // L112: def _format_frame(frame: FrameSummary) -> str:
 // StackSummary.format_frame_summary, without colours or carets.
@@ -196,7 +196,7 @@ snakehead::str _format_frame(FrameSummary* frame)
 // L121: def _repeated(count: int) -> str:
 snakehead::str _repeated(snakehead::Int count)
 {
-    count -= ::traceback::RECURSIVE_CUTOFF_;
+    count -= ::snk::traceback::RECURSIVE_CUTOFF_;
     return snakehead::format("  [Previous line repeated ", count, " more time",
                              count > 1 ? "s" : "", "]\n");
 }
@@ -211,27 +211,27 @@ snakehead::list<snakehead::str> _format_frames(snakehead::list<FrameSummary*> fr
     snakehead::Int count = 0;
     for (FrameSummary* frame : frames) {
         if (last == nullptr || last->filename != frame->filename || last->lineno != frame->lineno || last->name != frame->name) {
-            if (count > ::traceback::RECURSIVE_CUTOFF_) {
-                result.append(::traceback::_repeated(count));
+            if (count > ::snk::traceback::RECURSIVE_CUTOFF_) {
+                result.append(::snk::traceback::_repeated(count));
             }
             last = frame;
             count = 0;
         }
         count += 1;
-        if (count > ::traceback::RECURSIVE_CUTOFF_) {
+        if (count > ::snk::traceback::RECURSIVE_CUTOFF_) {
             continue;
         }
-        result.append(::traceback::_format_frame(frame));
+        result.append(::snk::traceback::_format_frame(frame));
     }
-    if (count > ::traceback::RECURSIVE_CUTOFF_) {
-        result.append(::traceback::_repeated(count));
+    if (count > ::snk::traceback::RECURSIVE_CUTOFF_) {
+        result.append(::snk::traceback::_repeated(count));
     }
     return result;
 }
 
-}  // namespace traceback
+}  // namespace snk::traceback
 
-namespace traceback {
+namespace snk::traceback {
 
 // L147: def format_tb(tb: TracebackType | None, limit: int | None = None) -> list[str]:
 // The frames of the traceback tb, a string each, as the report shows them.
@@ -240,14 +240,14 @@ snakehead::list<snakehead::str> format_tb(snakehead::Traceback* tb, std::variant
 {
     SNK_LIB_FRAME(snakehead::list<snakehead::str>);
     // L149: return _format_frames(extract_tb(tb, limit))
-    snakehead::list<FrameSummary*> extract_tb_1 = ::traceback::extract_tb(tb, limit);
+    snakehead::list<FrameSummary*> extract_tb_1 = ::snk::traceback::extract_tb(tb, limit);
     SNK_CHECK(149);
-    return ::traceback::_format_frames(extract_tb_1);
+    return ::snk::traceback::_format_frames(extract_tb_1);
 }
 
-}  // namespace traceback
+}  // namespace snk::traceback
 
-namespace traceback {
+namespace snk::traceback {
 
 // L152: def _exception_only(exc: BaseException | None) -> list[str]:
 // TracebackException.format_exception_only: the last line, then the notes, a line each.
@@ -295,9 +295,9 @@ bool _seen_in(snakehead::BaseException* exc, snakehead::list<snakehead::BaseExce
     return false;
 }
 
-}  // namespace traceback
+}  // namespace snk::traceback
 
-namespace traceback {
+namespace snk::traceback {
 
 // L179: def format_exception(exc: BaseException | None, /, *, limit: int | None = None, chain: bool = True) -> list[str]:
 // The report CPython writes for exc uncaught, as a list of strings (each ending in a newline;
@@ -318,14 +318,14 @@ snakehead::list<snakehead::str> format_exception(snakehead::BaseException* exc,
     while (chain) {
         snakehead::BaseException* cause = snakehead::exception_cause(e);
         snakehead::BaseException* context = snakehead::exception_context(e);
-        if (cause != nullptr && !::traceback::_seen_in(cause, seen)) {
+        if (cause != nullptr && !::snk::traceback::_seen_in(cause, seen)) {
             links.append(std::pair<snakehead::str,
-                         snakehead::BaseException*>{::traceback::CAUSE_, cause});
+                         snakehead::BaseException*>{::snk::traceback::CAUSE_, cause});
             e = cause;
-        } else if (cause == nullptr && context != nullptr && !snakehead::exception_suppress_context(e) && !::traceback::_seen_in(context,
-                                                                                                                                 seen)) {
+        } else if (cause == nullptr && context != nullptr && !snakehead::exception_suppress_context(e) && !::snk::traceback::_seen_in(context,
+                                                                                                                                      seen)) {
             links.append(std::pair<snakehead::str,
-                         snakehead::BaseException*>{::traceback::CONTEXT_, context});
+                         snakehead::BaseException*>{::snk::traceback::CONTEXT_, context});
             e = context;
         } else {
             break;
@@ -336,16 +336,16 @@ snakehead::list<snakehead::str> format_exception(snakehead::BaseException* exc,
     for (std::int64_t k = (snakehead::len(links) - 1).value(); k > -1; k--) {
         snakehead::BaseException* exc_k = std::get<1>(links[k]);
         // L205: frames = _format_frames(extract_tb(exc_k.__traceback__, limit))
-        snakehead::list<FrameSummary*> extract_tb_1 = ::traceback::extract_tb(snakehead::exception_traceback_read(exc_k),
-                                                                              limit);
+        snakehead::list<FrameSummary*> extract_tb_1 = ::snk::traceback::extract_tb(snakehead::exception_traceback_read(exc_k),
+                                                                                   limit);
         SNK_CHECK(205);
-        snakehead::list<snakehead::str> frames = ::traceback::_format_frames(extract_tb_1);
+        snakehead::list<snakehead::str> frames = ::snk::traceback::_format_frames(extract_tb_1);
         if (snakehead::len(frames) != 0) {
             out_.append("Traceback (most recent call last):\n");
             out_.extend(frames);
         }
         // L209: out.extend(_exception_only(exc_k))
-        snakehead::list<snakehead::str> _exception_only_1 = ::traceback::_exception_only(exc_k);
+        snakehead::list<snakehead::str> _exception_only_1 = ::snk::traceback::_exception_only(exc_k);
         SNK_CHECK(209);
         out_.extend(_exception_only_1);
         if (k > 0) {
@@ -361,9 +361,9 @@ snakehead::str format_exc(std::variant<snakehead::Int, std::monostate> limit, bo
 {
     SNK_LIB_FRAME(snakehead::str);
     // L217: return "".join(format_exception(sys.exception(), limit=limit, chain=chain))
-    snakehead::list<snakehead::str> format_exception_1 = ::traceback::format_exception(snakehead::handling(),
-                                                                                       limit,
-                                                                                       chain);
+    snakehead::list<snakehead::str> format_exception_1 = ::snk::traceback::format_exception(snakehead::handling(),
+                                                                                            limit,
+                                                                                            chain);
     SNK_CHECK(217);
     return snakehead::str("").join(format_exception_1);
 }
@@ -371,9 +371,9 @@ snakehead::str format_exc(std::variant<snakehead::Int, std::monostate> limit, bo
 // ../../stdlib/traceback.py's top, which the initialisation runs.
 void __snk_top()
 {
-    ::traceback::RECURSIVE_CUTOFF_ = 3;
-    ::traceback::CAUSE_ = snakehead::shaded("\nThe above exception was the direct cause of the following exception:\n\n");
-    ::traceback::CONTEXT_ = snakehead::shaded("\nDuring handling of the above exception, another exception occurred:\n\n");
+    ::snk::traceback::RECURSIVE_CUTOFF_ = 3;
+    ::snk::traceback::CAUSE_ = snakehead::shaded("\nThe above exception was the direct cause of the following exception:\n\n");
+    ::snk::traceback::CONTEXT_ = snakehead::shaded("\nDuring handling of the above exception, another exception occurred:\n\n");
 }
 
 // The module's initialisation (../../stdlib/traceback.py's top): it runs once, at the first import of the module (again after one that raised).
@@ -395,4 +395,4 @@ void __snk_init()
     }
 }
 
-}  // namespace traceback
+}  // namespace snk::traceback

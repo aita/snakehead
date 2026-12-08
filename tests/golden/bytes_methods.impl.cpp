@@ -15,7 +15,7 @@ module bytes_methods;
 
 import snakehead;
 
-namespace bytes_methods {
+namespace snk::bytes_methods {
 
 // L4: def describe(data: bytes) -> str:
 snakehead::str describe(snakehead::bytes data)
@@ -63,8 +63,8 @@ void main()
     SNK_CHECK(16);
     snakehead::print(tmp_8.decode_latin1());
     // L17: print(describe(b"\x00\x10\xab\xff"), b"".hex())
-    snakehead::str describe_1 = ::bytes_methods::describe(snakehead::bytes(std::string_view("\000\020\253\377",
-                                                                                            4)));
+    snakehead::str describe_1 = ::snk::bytes_methods::describe(snakehead::bytes(std::string_view("\000\020\253\377",
+                                                                                                 4)));
     SNK_CHECK(17);
     snakehead::print(describe_1, snakehead::bytes(std::string_view("", 0)).hex());
     // L18: print(bytes.fromhex("de ad BE EF"), bytes.fromhex(""), bytearray.fromhex(" 01 02 "))
@@ -242,4 +242,4 @@ void main()
     snakehead::print(tmp_47, tmp_48);
 }
 
-}  // namespace bytes_methods
+}  // namespace snk::bytes_methods

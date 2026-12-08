@@ -24,17 +24,17 @@ void run()
 {
     snakehead::gc_test_mode(true);
     tree::install();
-    if (snakehead::guarded_call([] { forest::install(); })) {
+    if (snakehead::guarded_call([] { snk::forest::install(); })) {
         snakehead::print("install faulted", snakehead::str(snakehead::fault_name()));
         return;
     }
     snakehead::Handle<tree::TreeNode*> root(nullptr);
-    if (snakehead::guarded_call([&] { root = forest::build(40); })) {
+    if (snakehead::guarded_call([&] { root = snk::forest::build(40); })) {
         snakehead::print("build faulted", snakehead::str(snakehead::fault_name()));
         return;
     }
     for (std::int64_t i = 0; i < 120; i++) {
-        if (snakehead::guarded_call([&] { forest::step(root.get(), i); })) {
+        if (snakehead::guarded_call([&] { snk::forest::step(root.get(), i); })) {
             snakehead::print("step faulted", snakehead::str(snakehead::fault_name()));
             return;
         }
@@ -51,21 +51,21 @@ void run()
     // collection frees that floating garbage
     snakehead::collect();
     snakehead::collect();
-    if (snakehead::guarded_call([&] { forest::report(root.get()); }))
+    if (snakehead::guarded_call([&] { snk::forest::report(root.get()); }))
         snakehead::print("report faulted", snakehead::str(snakehead::fault_name()));
-    if (snakehead::guarded_call([&] { forest::downcasts(root.get()); }))
+    if (snakehead::guarded_call([&] { snk::forest::downcasts(root.get()); }))
         snakehead::print("downcasts faulted", snakehead::str(snakehead::fault_name()));
     // a host-class pointer narrowed to the script's subclass by the host: its descriptor
     // (snakehead::is<T>, snakehead::as<T>: a checked static_cast; snakehead::type_name)
     {
         tree::TreeNode* r = root.get();
-        forest::Item* item = snakehead::as<forest::Item>(r);
-        snakehead::print(snakehead::format("host: ", snakehead::str(snakehead::type_name(r)), " is Item ", snakehead::is<forest::Item>(r),
+        snk::forest::Item* item = snakehead::as<snk::forest::Item>(r);
+        snakehead::print(snakehead::format("host: ", snakehead::str(snakehead::type_name(r)), " is Item ", snakehead::is<snk::forest::Item>(r),
                                    ", name ", item != nullptr ? item->name : snakehead::str("?")));
     }
-    if (snakehead::guarded_call([] { forest::boundary(); }))
+    if (snakehead::guarded_call([] { snk::forest::boundary(); }))
         snakehead::print("boundary faulted", snakehead::str(snakehead::fault_name()));
-    if (snakehead::guarded_call([] { forest::shrinking(); }))
+    if (snakehead::guarded_call([] { snk::forest::shrinking(); }))
         snakehead::print(snakehead::format("shrinking: ", snakehead::str(snakehead::fault_name())));
     else
         snakehead::print("shrinking: returned");

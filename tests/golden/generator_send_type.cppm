@@ -17,7 +17,7 @@ export module generator_send_type;
 
 import snakehead;
 
-export namespace generator_send_type {
+export namespace snk::generator_send_type {
 
 // L8: def running_total() -> Generator[int, int, None]:
 // A generator: a state machine on the heap; `state` says where next() resumes.
@@ -124,4 +124,4 @@ void __snk_init();
 // L68: main()
 void __snk_start();
 
-}  // namespace generator_send_type
+}  // namespace snk::generator_send_type

@@ -18,7 +18,7 @@ export module objects;
 
 import snakehead;
 
-export namespace objects {
+export namespace snk::objects {
 
 // L9: class Shape:
 struct Shape : snakehead::Object {
@@ -158,4 +158,4 @@ struct Vec {
 // L67: def main() -> None:
 void main();
 
-}  // namespace objects
+}  // namespace snk::objects

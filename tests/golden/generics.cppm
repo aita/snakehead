@@ -18,7 +18,7 @@ export module generics;
 
 import snakehead;
 
-export namespace generics {
+export namespace snk::generics {
 
 // L10: @dataclass
 // L11: class Unit:
@@ -136,9 +136,9 @@ template <class T> snakehead::list<T> ends(snakehead::list<T> xs)
     SNK_FRAME(snakehead::list<T>);
     SNK_ENTER();
     // L58: return [first(xs), last(xs)]
-    T first_1 = ::generics::first<T>(xs);
+    T first_1 = ::snk::generics::first<T>(xs);
     SNK_CHECK(58);
-    T last_1 = ::generics::last<T>(xs);
+    T last_1 = ::snk::generics::last<T>(xs);
     SNK_CHECK(58);
     return snakehead::list<T>{first_1, last_1};
 }
@@ -211,4 +211,4 @@ struct lambda_closure_87_42 {
 // L70: def main() -> None:
 void main();
 
-}  // namespace generics
+}  // namespace snk::generics

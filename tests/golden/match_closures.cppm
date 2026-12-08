@@ -15,7 +15,7 @@ export module match_closures;
 
 import snakehead;
 
-export namespace match_closures {
+export namespace snk::match_closures {
 
 // L11: lambda:
 struct lambda_closure_11_26 {
@@ -39,4 +39,4 @@ void describe_all(snakehead::list<std::variant<snakehead::Int, snakehead::str>> 
 // L18: def main() -> None:
 void main();
 
-}  // namespace match_closures
+}  // namespace snk::match_closures

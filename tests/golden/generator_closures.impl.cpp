@@ -16,7 +16,7 @@ module generator_closures;
 
 import snakehead;
 
-namespace generator_closures {
+namespace snk::generator_closures {
 
 void add_closure_10_4::operator()(snakehead::Int k)
 {
@@ -211,7 +211,7 @@ void main()
     SNK_FRAME(void);
     SNK_ENTER();
     snakehead::Int t;
-    ::generator_closures::counter* counter_1 = snakehead::make<::generator_closures::counter>(4);
+    ::snk::generator_closures::counter* counter_1 = snakehead::make<::snk::generator_closures::counter>(4);
     while (counter_1->__snk_next(t)) {
         SNK_SAFEPOINT(29);
         snakehead::print("total", t);
@@ -219,7 +219,7 @@ void main()
     SNK_CHECK(29);
     snakehead::list<snakehead::fn<snakehead::Int()>> peeks;
     snakehead::fn<snakehead::Int()> p;
-    ::generator_closures::watcher* watcher_1 = snakehead::make<::generator_closures::watcher>();
+    ::snk::generator_closures::watcher* watcher_1 = snakehead::make<::snk::generator_closures::watcher>();
     while (watcher_1->__snk_next(p)) {
         SNK_SAFEPOINT(32);
         // L33: print("peek now", p())
@@ -239,4 +239,4 @@ void main()
     }
 }
 
-}  // namespace generator_closures
+}  // namespace snk::generator_closures

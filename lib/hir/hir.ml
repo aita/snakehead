@@ -640,8 +640,15 @@ let enter_mod m =
   cur_mod := m;
   match Hashtbl.find_opt mod_files m with Some f -> Syntax.Diag.file := f | None -> ()
 
-(* The C++ namespace of a module: its dotted name with :: *)
-let namespace_of m = String.concat "::" (String.split_on_char '.' m)
+(* The C++ namespace of a module: its dotted C++ module name under the program's own root
+   namespace "snk". A C or C++ library declares its names at global scope (dup2 in
+   <unistd.h>, the macro errno): a namespace spelled as the Python module is named would meet
+   them, while one under "snk" meets none. "snk" holds no "__" (C++ reserves those names) and
+   is not the runtime's "snakehead" (a module named str would be snakehead::str, the runtime's
+   class). The dotted name stays: snk::geometry::vec. *)
+let namespace_of m =
+  let dotted = String.concat "::" (String.split_on_char '.' m) in
+  if dotted = "" then "snk" else "snk::" ^ dotted
 
 (* -- helpers ---------------------------------------------------------------------- *)
 

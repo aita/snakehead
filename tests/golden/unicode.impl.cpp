@@ -20,7 +20,7 @@ module unicode;
 
 import snakehead;
 
-namespace unicode {
+namespace snk::unicode {
 
 // L14: def mix(h: int, s: str) -> int:
 snakehead::Int mix(snakehead::Int h, snakehead::str s)
@@ -71,20 +71,20 @@ snakehead::Int block(snakehead::Int start, snakehead::Int stop)
             for (snakehead::str s : snakehead::list<snakehead::str>{ch, "A" + ch, ch + "Σ",
                                                                     "AΣ" + ch, "a" + ch + "b"}) {
                 SNK_SAFEPOINT(33);
-                h = ::unicode::mix(h, s.upper());
+                h = ::snk::unicode::mix(h, s.upper());
                 SNK_CHECK(34);
-                h = ::unicode::mix(h, s.lower());
+                h = ::snk::unicode::mix(h, s.lower());
                 SNK_CHECK(35);
-                h = ::unicode::mix(h, s.title());
+                h = ::snk::unicode::mix(h, s.title());
                 SNK_CHECK(36);
-                h = ::unicode::mix(h, s.capitalize());
+                h = ::snk::unicode::mix(h, s.capitalize());
                 SNK_CHECK(37);
-                h = ::unicode::mix(h, s.swapcase());
+                h = ::snk::unicode::mix(h, s.swapcase());
                 SNK_CHECK(38);
-                h = ::unicode::mix(h, s.casefold());
+                h = ::snk::unicode::mix(h, s.casefold());
                 SNK_CHECK(39);
                 // L40: h = (h * 8191 + flags(s)) % MODULUS
-                snakehead::Int flags_1 = ::unicode::flags(s);
+                snakehead::Int flags_1 = ::snk::unicode::flags(s);
                 SNK_CHECK(40);
                 h = (h * 8191 + flags_1) % MODULUS;
             }
@@ -131,7 +131,7 @@ void main()
         snakehead::print(snakehead::repr(w), w.upper(), w.lower(), w.title(), w.capitalize(),
                          w.swapcase(), w.casefold());
         // L69: print("   ", flags(w), len(w.upper()), len(w.lower()), w.upper().lower() == w.lower())
-        snakehead::Int flags_1 = ::unicode::flags(w);
+        snakehead::Int flags_1 = ::snk::unicode::flags(w);
         SNK_CHECK(69);
         snakehead::print("   ", flags_1, snakehead::len(w.upper()), snakehead::len(w.lower()),
                          w.upper().lower() == w.lower());
@@ -144,7 +144,7 @@ void main()
         bool tmp_3 = d.isnumeric_();
         bool tmp_4 = d.isalnum_();
         bool tmp_5 = d.isalpha_();
-        snakehead::Int flags_2 = ::unicode::flags(d);
+        snakehead::Int flags_2 = ::snk::unicode::flags(d);
         SNK_CHECK(71);
         snakehead::print(d, tmp_1, tmp_2, tmp_3, tmp_4, tmp_5, flags_2);
     }
@@ -169,11 +169,11 @@ void main()
         for (; k < k_end_1; k++) {
             // L78: print(starts[k], block(starts[k], stops[k]))
             snakehead::Int tmp_6 = starts[k];
-            snakehead::Int block_1 = ::unicode::block(starts[k], stops[k]);
+            snakehead::Int block_1 = ::snk::unicode::block(starts[k], stops[k]);
             SNK_CHECK(78);
             snakehead::print(tmp_6, block_1);
         }
     }
 }
 
-}  // namespace unicode
+}  // namespace snk::unicode

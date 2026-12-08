@@ -14,7 +14,7 @@ export module lazy;
 import snakehead;
 import registry;
 
-export namespace lazy {
+export namespace snk::lazy {
 
 inline snakehead::list<snakehead::Int> calls = snakehead::list<snakehead::Int>::of_object(nullptr);
 
@@ -33,4 +33,4 @@ void __snk_top();
 // The module's initialisation (lazy.py's top): it runs once, at the first import of the module (again after one that raised).
 void __snk_init();
 
-}  // namespace lazy
+}  // namespace snk::lazy

@@ -17,7 +17,7 @@ export module raise_fault;
 import snakehead;
 import math;
 
-export namespace raise_fault {
+export namespace snk::raise_fault {
 
 // L9: class Empty(Exception):
 struct Empty : snakehead::Exception {
@@ -51,4 +51,4 @@ void __snk_init();
 // L43: def main() -> None:
 void __snk_start();
 
-}  // namespace raise_fault
+}  // namespace snk::raise_fault

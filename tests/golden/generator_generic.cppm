@@ -19,7 +19,7 @@ export module generator_generic;
 
 import snakehead;
 
-export namespace generator_generic {
+export namespace snk::generator_generic {
 
 template <class T> struct Bag;
 
@@ -585,7 +585,7 @@ struct again final : snakehead::Generator<snakehead::Int, snakehead::NoneType, s
     static constexpr bool holds_exc = false;
     snakehead::list<snakehead::Int> xs;
     snakehead::Int r;
-    ::generator_generic::last_of<snakehead::Int>* inner_1 = nullptr;
+    ::snk::generator_generic::last_of<snakehead::Int>* inner_1 = nullptr;
 
     explicit again(snakehead::list<snakehead::Int> xs);
 
@@ -837,7 +837,7 @@ template <class T> snakehead::Iterator<T>* Bag<T>::each()
     static constexpr snakehead::Function fn_{"each", "generator_generic.py", 45};
     SNK_FRAME(snakehead::Iterator<T>*);
     SNK_ENTER();
-    return snakehead::make<::generator_generic::Bag_each<T>>(this);
+    return snakehead::make<::snk::generator_generic::Bag_each<T>>(this);
 }
 
 // L49: def twice(self, n: int) -> Iterator[T]:
@@ -846,10 +846,10 @@ template <class T> snakehead::Iterator<T>* Bag<T>::twice(snakehead::Int n)
     static constexpr snakehead::Function fn_{"twice", "generator_generic.py", 49};
     SNK_FRAME(snakehead::Iterator<T>*);
     SNK_ENTER();
-    return snakehead::make<::generator_generic::Bag_twice<T>>(this, n);
+    return snakehead::make<::snk::generator_generic::Bag_twice<T>>(this, n);
 }
 
 // L60: def main() -> None:
 void main();
 
-}  // namespace generator_generic
+}  // namespace snk::generator_generic

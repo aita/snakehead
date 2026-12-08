@@ -13,7 +13,7 @@ export module reraise_nothing;
 
 import snakehead;
 
-export namespace reraise_nothing {
+export namespace snk::reraise_nothing {
 
 // L4: def rethrow() -> None:
 void rethrow();
@@ -30,4 +30,4 @@ void __snk_init();
 // L17: main()
 void __snk_start();
 
-}  // namespace reraise_nothing
+}  // namespace snk::reraise_nothing

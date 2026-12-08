@@ -21,7 +21,7 @@ module std_traceback;
 import snakehead;
 import traceback;
 
-namespace std_traceback {
+namespace snk::std_traceback {
 
 // L11: def __init__(self, n: int) -> None:
 void Tagged::init_(snakehead::Int n)
@@ -76,7 +76,7 @@ bool Watch::exit_(const snakehead::Descriptor*, snakehead::BaseException*, snake
     SNK_FRAME(bool);
     SNK_ENTER();
     // L65: print("exit", lines(tb))
-    snakehead::list<snakehead::Int> lines_1 = ::std_traceback::lines(tb);
+    snakehead::list<snakehead::Int> lines_1 = ::snk::std_traceback::lines(tb);
     SNK_CHECK(65);
     snakehead::print("exit", lines_1);
     return true;
@@ -121,7 +121,7 @@ snakehead::Int through(snakehead::dict<snakehead::str, snakehead::Int> d, snakeh
     static constexpr snakehead::Function fn_{"through", "std_traceback.py", 31};
     SNK_FRAME(snakehead::Int);
     SNK_ENTER();
-    snakehead::Int v = ::std_traceback::lookup(d, k);
+    snakehead::Int v = ::snk::std_traceback::lookup(d, k);
     SNK_CHECK(32);
     return v + 1;
 }
@@ -135,7 +135,7 @@ void reraise()
     snakehead::try_(
         [&] {
             SNK_FRAME(void);
-            ::std_traceback::through(snakehead::dict<snakehead::str, snakehead::Int>(), "a");
+            ::snk::std_traceback::through(snakehead::dict<snakehead::str, snakehead::Int>(), "a");
             SNK_CHECK(38);
         },
         snakehead::except<snakehead::KeyError>([&](snakehead::KeyError*) {
@@ -207,7 +207,7 @@ void main()
         snakehead::except<snakehead::ValueError>([&](snakehead::ValueError* e) {
             SNK_FRAME(void);
             // L73: print("same frame", lines(e.__traceback__))
-            snakehead::list<snakehead::Int> lines_1 = ::std_traceback::lines(snakehead::exception_traceback_read(e));
+            snakehead::list<snakehead::Int> lines_1 = ::snk::std_traceback::lines(snakehead::exception_traceback_read(e));
             SNK_CHECK(73);
             snakehead::print("same frame", lines_1);
         }));
@@ -215,79 +215,80 @@ void main()
     snakehead::try_(
         [&] {
             SNK_FRAME(void);
-            ::std_traceback::through(snakehead::dict<snakehead::str, snakehead::Int>{{"b", 1}},
-                                     "a");
+            ::snk::std_traceback::through(snakehead::dict<snakehead::str, snakehead::Int>{{"b", 1}},
+                                          "a");
             SNK_CHECK(75);
         },
         snakehead::except<snakehead::KeyError>([&](snakehead::KeyError* e) {
             SNK_FRAME(void);
             // L77: print("jumped", lines(e.__traceback__))
-            snakehead::list<snakehead::Int> lines_2 = ::std_traceback::lines(snakehead::exception_traceback_read(e));
+            snakehead::list<snakehead::Int> lines_2 = ::snk::std_traceback::lines(snakehead::exception_traceback_read(e));
             SNK_CHECK(77);
             snakehead::print("jumped", lines_2);
             snakehead::Traceback* tb = snakehead::exception_traceback_read(e);
-            snakehead::list<::traceback::FrameSummary*> frames = ::traceback::extract_tb(tb,
-                                                                                         std::variant<snakehead::Int,
-                                                                                         std::monostate>{std::in_place_index<1>});
+            snakehead::list<::snk::traceback::FrameSummary*> frames = ::snk::traceback::extract_tb(tb,
+                                                                                                   std::variant<snakehead::Int,
+                                                                                                   std::monostate>{std::in_place_index<1>});
             SNK_CHECK(79);
             // L80: print([f.name for f in frames], [f.lineno for f in frames], [f.line for f in frames])
             snakehead::list<snakehead::str> __snk_comp_80_14;
-            for (::traceback::FrameSummary* __snk_v_f_80_14 : frames) {
+            for (::snk::traceback::FrameSummary* __snk_v_f_80_14 : frames) {
                 SNK_SAFEPOINT(80);
                 __snk_comp_80_14.append(__snk_v_f_80_14->name);
             }
             snakehead::list<std::variant<snakehead::Int, std::monostate>> __snk_comp_80_40;
-            for (::traceback::FrameSummary* __snk_v_f_80_40 : frames) {
+            for (::snk::traceback::FrameSummary* __snk_v_f_80_40 : frames) {
                 SNK_SAFEPOINT(80);
                 __snk_comp_80_40.append(__snk_v_f_80_40->lineno);
             }
             snakehead::list<std::variant<snakehead::str, std::monostate>> __snk_comp_80_68;
-            for (::traceback::FrameSummary* __snk_v_f_80_68 : frames) {
+            for (::snk::traceback::FrameSummary* __snk_v_f_80_68 : frames) {
                 SNK_SAFEPOINT(80);
                 __snk_comp_80_68.append(__snk_v_f_80_68->line);
             }
             snakehead::print(__snk_comp_80_14, __snk_comp_80_40, __snk_comp_80_68);
             // L81: print(no_paths(traceback.format_tb(tb)))
-            snakehead::list<snakehead::str> format_tb_1 = ::traceback::format_tb(tb,
-                                                                                 std::variant<snakehead::Int,
-                                                                                 std::monostate>{std::in_place_index<1>});
+            snakehead::list<snakehead::str> format_tb_1 = ::snk::traceback::format_tb(tb,
+                                                                                      std::variant<snakehead::Int,
+                                                                                      std::monostate>{std::in_place_index<1>});
             SNK_CHECK(81);
-            snakehead::list<snakehead::str> no_paths_1 = ::std_traceback::no_paths(format_tb_1);
+            snakehead::list<snakehead::str> no_paths_1 = ::snk::std_traceback::no_paths(format_tb_1);
             SNK_CHECK(81);
             snakehead::print(no_paths_1);
             // L82: print(no_paths(traceback.format_tb(tb, limit=1)))
-            snakehead::list<snakehead::str> format_tb_2 = ::traceback::format_tb(tb,
-                                                                                 std::variant<snakehead::Int,
-                                                                                 std::monostate>{std::in_place_index<0>, 1});
+            snakehead::list<snakehead::str> format_tb_2 = ::snk::traceback::format_tb(tb,
+                                                                                      std::variant<snakehead::Int,
+                                                                                      std::monostate>{std::in_place_index<0>, 1});
             SNK_CHECK(82);
-            snakehead::list<snakehead::str> no_paths_2 = ::std_traceback::no_paths(format_tb_2);
+            snakehead::list<snakehead::str> no_paths_2 = ::snk::std_traceback::no_paths(format_tb_2);
             SNK_CHECK(82);
             snakehead::print(no_paths_2);
             // L83: print(no_paths(traceback.format_tb(tb, limit=-1)))
-            snakehead::list<snakehead::str> format_tb_3 = ::traceback::format_tb(tb,
-                                                                                 std::variant<snakehead::Int,
-                                                                                 std::monostate>{std::in_place_index<0>, -1});
+            snakehead::list<snakehead::str> format_tb_3 = ::snk::traceback::format_tb(tb,
+                                                                                      std::variant<snakehead::Int,
+                                                                                      std::monostate>{std::in_place_index<0>, -1});
             SNK_CHECK(83);
-            snakehead::list<snakehead::str> no_paths_3 = ::std_traceback::no_paths(format_tb_3);
+            snakehead::list<snakehead::str> no_paths_3 = ::snk::std_traceback::no_paths(format_tb_3);
             SNK_CHECK(83);
             snakehead::print(no_paths_3);
             snakehead::print(snakehead::str(repr_text(frames[-1])).replace(frames[-1]->filename,
                                                                            "..."));
-            ::traceback::FrameSummary* last = frames[-1];
+            ::snk::traceback::FrameSummary* last = frames[-1];
             // L86: print(last == traceback.FrameSummary(last.filename, last.lineno, "lookup", line="other"))
-            ::traceback::FrameSummary* framesummary_1 = snakehead::init(snakehead::make<::traceback::FrameSummary>(),
-                                                                        last->filename,
-                                                                        last->lineno, "lookup",
-                                                                        std::variant<snakehead::str,
-                                                                        std::monostate>{std::in_place_index<0>, "other"});
+            ::snk::traceback::FrameSummary* framesummary_1 = snakehead::init(snakehead::make<::snk::traceback::FrameSummary>(),
+                                                                             last->filename,
+                                                                             last->lineno, "lookup",
+                                                                             std::variant<snakehead::str,
+                                                                             std::monostate>{std::in_place_index<0>, "other"});
             SNK_CHECK(86);
             snakehead::print(last->eq_(framesummary_1));
             // L87: print(last != traceback.FrameSummary(last.filename, last.lineno, "through"), last.line)
-            ::traceback::FrameSummary* framesummary_2 = snakehead::init(snakehead::make<::traceback::FrameSummary>(),
-                                                                        last->filename,
-                                                                        last->lineno, "through",
-                                                                        std::variant<snakehead::str,
-                                                                        std::monostate>{std::in_place_index<1>});
+            ::snk::traceback::FrameSummary* framesummary_2 = snakehead::init(snakehead::make<::snk::traceback::FrameSummary>(),
+                                                                             last->filename,
+                                                                             last->lineno,
+                                                                             "through",
+                                                                             std::variant<snakehead::str,
+                                                                             std::monostate>{std::in_place_index<1>});
             SNK_CHECK(87);
             snakehead::print(!last->eq_(framesummary_2), union_text_(last->line));
         }));
@@ -295,34 +296,34 @@ void main()
     snakehead::try_(
         [&] {
             SNK_FRAME(void);
-            ::std_traceback::reraise();
+            ::snk::std_traceback::reraise();
             SNK_CHECK(89);
         },
         snakehead::except<snakehead::KeyError>([&](snakehead::KeyError* e) {
             SNK_FRAME(void);
             // L91: print("bare raise", lines(e.__traceback__))
-            snakehead::list<snakehead::Int> lines_3 = ::std_traceback::lines(snakehead::exception_traceback_read(e));
+            snakehead::list<snakehead::Int> lines_3 = ::snk::std_traceback::lines(snakehead::exception_traceback_read(e));
             SNK_CHECK(91);
             snakehead::print("bare raise", lines_3);
             snakehead::try_(
                 [&] {
                     SNK_FRAME(void);
-                    ::std_traceback::raise_again(e);
+                    ::snk::std_traceback::raise_again(e);
                     SNK_CHECK(93);
                 },
                 snakehead::except<snakehead::KeyError>([&](snakehead::KeyError* again) {
                     SNK_FRAME(void);
                     // L95: print("raise e", lines(again.__traceback__))
-                    snakehead::list<snakehead::Int> lines_4 = ::std_traceback::lines(snakehead::exception_traceback_read(again));
+                    snakehead::list<snakehead::Int> lines_4 = ::snk::std_traceback::lines(snakehead::exception_traceback_read(again));
                     SNK_CHECK(95);
                     snakehead::print("raise e", lines_4);
                     // L96: print(no_paths(traceback.format_exception(again)))
-                    snakehead::list<snakehead::str> format_exception_1 = ::traceback::format_exception(again,
-                                                                                                       std::variant<snakehead::Int,
-                                                                                                       std::monostate>{std::in_place_index<1>},
-                                                                                                       true);
+                    snakehead::list<snakehead::str> format_exception_1 = ::snk::traceback::format_exception(again,
+                                                                                                            std::variant<snakehead::Int,
+                                                                                                            std::monostate>{std::in_place_index<1>},
+                                                                                                            true);
                     SNK_CHECK(96);
-                    snakehead::list<snakehead::str> no_paths_4 = ::std_traceback::no_paths(format_exception_1);
+                    snakehead::list<snakehead::str> no_paths_4 = ::snk::std_traceback::no_paths(format_exception_1);
                     SNK_CHECK(96);
                     snakehead::print(no_paths_4);
                 }));
@@ -331,7 +332,7 @@ void main()
     SNK_PASS
     snakehead::with_(snk_fn_, 97, snakehead::make<Watch>(), [&](Watch*) {
         SNK_FRAME(void);
-        ::std_traceback::through(snakehead::dict<snakehead::str, snakehead::Int>(), "z");
+        ::snk::std_traceback::through(snakehead::dict<snakehead::str, snakehead::Int>(), "z");
         SNK_CHECK(98);
     });
     SNK_PASS
@@ -347,66 +348,70 @@ void main()
             SNK_FRAME(void);
             snakehead::exception_add_note(t, "first\nsecond");
             // L103: print(no_paths(traceback.format_exception(t)))
-            snakehead::list<snakehead::str> format_exception_2 = ::traceback::format_exception(t,
-                                                                                               std::variant<snakehead::Int,
-                                                                                               std::monostate>{std::in_place_index<1>},
-                                                                                               true);
+            snakehead::list<snakehead::str> format_exception_2 = ::snk::traceback::format_exception(t,
+                                                                                                    std::variant<snakehead::Int,
+                                                                                                    std::monostate>{std::in_place_index<1>},
+                                                                                                    true);
             SNK_CHECK(103);
-            snakehead::list<snakehead::str> no_paths_5 = ::std_traceback::no_paths(format_exception_2);
+            snakehead::list<snakehead::str> no_paths_5 = ::snk::std_traceback::no_paths(format_exception_2);
             SNK_CHECK(103);
             snakehead::print(no_paths_5);
             snakehead::print(snakehead::exception_traceback_read(snakehead::with_traceback(t,
                                                                                            nullptr)) == nullptr);
             snakehead::with_traceback(t, nullptr);
             // L106: print(lines(t.__traceback__))
-            snakehead::list<snakehead::Int> lines_5 = ::std_traceback::lines(snakehead::exception_traceback_read(t));
+            snakehead::list<snakehead::Int> lines_5 = ::snk::std_traceback::lines(snakehead::exception_traceback_read(t));
             SNK_CHECK(106);
             snakehead::print(lines_5);
             // L107: print(no_paths(traceback.format_exception(t)))
-            snakehead::list<snakehead::str> format_exception_3 = ::traceback::format_exception(t,
-                                                                                               std::variant<snakehead::Int,
-                                                                                               std::monostate>{std::in_place_index<1>},
-                                                                                               true);
+            snakehead::list<snakehead::str> format_exception_3 = ::snk::traceback::format_exception(t,
+                                                                                                    std::variant<snakehead::Int,
+                                                                                                    std::monostate>{std::in_place_index<1>},
+                                                                                                    true);
             SNK_CHECK(107);
-            snakehead::list<snakehead::str> no_paths_6 = ::std_traceback::no_paths(format_exception_3);
+            snakehead::list<snakehead::str> no_paths_6 = ::snk::std_traceback::no_paths(format_exception_3);
             SNK_CHECK(107);
             snakehead::print(no_paths_6);
         }));
     SNK_PASS
     // L108: print(repr(traceback.format_exc()))
-    snakehead::str format_exc_1 = ::traceback::format_exc(std::variant<snakehead::Int,
-                                                          std::monostate>{std::in_place_index<1>},
-                                                          true);
+    snakehead::str format_exc_1 = ::snk::traceback::format_exc(std::variant<snakehead::Int,
+                                                               std::monostate>{std::in_place_index<1>},
+                                                               true);
     SNK_CHECK(108);
     snakehead::print(snakehead::repr(format_exc_1));
     // L109: print(traceback.format_exception(None))
-    snakehead::list<snakehead::str> format_exception_4 = ::traceback::format_exception(nullptr,
-                                                                                       std::variant<snakehead::Int,
-                                                                                       std::monostate>{std::in_place_index<1>},
-                                                                                       true);
+    snakehead::list<snakehead::str> format_exception_4 = ::snk::traceback::format_exception(nullptr,
+                                                                                            std::variant<snakehead::Int,
+                                                                                            std::monostate>{std::in_place_index<1>},
+                                                                                            true);
     SNK_CHECK(109);
     snakehead::print(format_exception_4);
-    ::traceback::FrameSummary* made = snakehead::init(snakehead::make<::traceback::FrameSummary>(),
-                                                      "f.py", std::variant<snakehead::Int,
-                                                      std::monostate>{std::in_place_index<0>, 3},
-                                                      "g", std::variant<snakehead::str,
-                                                      std::monostate>{std::in_place_index<1>});
+    ::snk::traceback::FrameSummary* made = snakehead::init(snakehead::make<::snk::traceback::FrameSummary>(),
+                                                           "f.py", std::variant<snakehead::Int,
+                                                           std::monostate>{std::in_place_index<0>, 3},
+                                                           "g", std::variant<snakehead::str,
+                                                           std::monostate>{std::in_place_index<1>});
     SNK_CHECK(110);
     // L111: print(repr(made.line), repr(traceback.FrameSummary("f.py", None, "g").line))
     snakehead::str tmp_1 = snakehead::str(union_repr_(made->line));
-    ::traceback::FrameSummary* framesummary_3 = snakehead::init(snakehead::make<::traceback::FrameSummary>(),
-                                                                "f.py", std::variant<snakehead::Int,
-                                                                std::monostate>{std::in_place_index<1>},
-                                                                "g", std::variant<snakehead::str,
-                                                                std::monostate>{std::in_place_index<1>});
+    ::snk::traceback::FrameSummary* framesummary_3 = snakehead::init(snakehead::make<::snk::traceback::FrameSummary>(),
+                                                                     "f.py",
+                                                                     std::variant<snakehead::Int,
+                                                                     std::monostate>{std::in_place_index<1>},
+                                                                     "g",
+                                                                     std::variant<snakehead::str,
+                                                                     std::monostate>{std::in_place_index<1>});
     SNK_CHECK(111);
     snakehead::print(tmp_1, snakehead::str(union_repr_(framesummary_3->line)));
     // L112: print(repr(traceback.FrameSummary("f.py", 3, "g", line="  x = 1\n  y = 2").line))
-    ::traceback::FrameSummary* framesummary_4 = snakehead::init(snakehead::make<::traceback::FrameSummary>(),
-                                                                "f.py", std::variant<snakehead::Int,
-                                                                std::monostate>{std::in_place_index<0>, 3},
-                                                                "g", std::variant<snakehead::str,
-                                                                std::monostate>{std::in_place_index<0>, "  x = 1\n  y = 2"});
+    ::snk::traceback::FrameSummary* framesummary_4 = snakehead::init(snakehead::make<::snk::traceback::FrameSummary>(),
+                                                                     "f.py",
+                                                                     std::variant<snakehead::Int,
+                                                                     std::monostate>{std::in_place_index<0>, 3},
+                                                                     "g",
+                                                                     std::variant<snakehead::str,
+                                                                     std::monostate>{std::in_place_index<0>, "  x = 1\n  y = 2"});
     SNK_CHECK(112);
     snakehead::print(snakehead::str(union_repr_(framesummary_4->line)));
 }
@@ -417,7 +422,7 @@ void __snk_top()
     static constexpr snakehead::Function fn_{"<module>", "std_traceback.py", 1};
     SNK_FRAME(void);
     SNK_ENTER();
-    ::traceback::__snk_init();
+    ::snk::traceback::__snk_init();
 }
 
 // The module's initialisation (std_traceback.py's top): it runs once, at the first import of the module (again after one that raised).
@@ -438,10 +443,10 @@ void __snk_init()
 void __snk_start()
 {
     SNK_LIB_FRAME(void);
-    ::std_traceback::__snk_init();
+    ::snk::std_traceback::__snk_init();
     SNK_CHECK(69);
-    ::std_traceback::main();
+    ::snk::std_traceback::main();
     SNK_CHECK(69);
 }
 
-}  // namespace std_traceback
+}  // namespace snk::std_traceback

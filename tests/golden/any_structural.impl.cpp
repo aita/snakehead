@@ -17,7 +17,7 @@ module any_structural;
 
 import snakehead;
 
-namespace any_structural {
+namespace snk::any_structural {
 
 // L10: def __init__(self, name: str) -> None:
 void Shape::init_(snakehead::str name)
@@ -323,16 +323,16 @@ void main()
     for (snakehead::Any t : things) {
         SNK_SAFEPOINT(93);
         // L94: print(classify(t))
-        snakehead::str classify_1 = ::any_structural::classify(t);
+        snakehead::str classify_1 = ::snk::any_structural::classify(t);
         SNK_CHECK(94);
         snakehead::print(classify_1);
     }
     // L95: print(shape_name(things[0]), shape_name(things[1]), shape_name(things[3]))
-    snakehead::str shape_name_1 = ::any_structural::shape_name(things[0]);
+    snakehead::str shape_name_1 = ::snk::any_structural::shape_name(things[0]);
     SNK_CHECK(95);
-    snakehead::str shape_name_2 = ::any_structural::shape_name(things[1]);
+    snakehead::str shape_name_2 = ::snk::any_structural::shape_name(things[1]);
     SNK_CHECK(95);
-    snakehead::str shape_name_3 = ::any_structural::shape_name(things[3]);
+    snakehead::str shape_name_3 = ::snk::any_structural::shape_name(things[3]);
     SNK_CHECK(95);
     snakehead::print(shape_name_1, shape_name_2, shape_name_3);
     snakehead::Any keep = snakehead::Any();
@@ -345,7 +345,7 @@ void main()
         keep = first;
     }
     // L102: print(classify(keep))
-    snakehead::str classify_2 = ::any_structural::classify(keep);
+    snakehead::str classify_2 = ::snk::any_structural::classify(keep);
     SNK_CHECK(102);
     snakehead::print(classify_2);
     snakehead::Any v = snakehead::box(snakehead::init(release_obj.make(), 3, 1,
@@ -363,7 +363,7 @@ void main()
         snakehead::print(tmp_5, tmp_7,
                          tmp_8->eq_(snakehead::init(release_obj_1.make(), 3, 1, snakehead::list<snakehead::str>(), "")));
     }
-    snakehead::Any m = ::any_structural::mode_of("w");
+    snakehead::Any m = ::snk::any_structural::mode_of("w");
     SNK_CHECK(108);
     if (snakehead::any_is_str(m)) {
         // L110: print("mode", m)
@@ -372,16 +372,16 @@ void main()
         snakehead::print("mode", tmp_9);
     }
     // L112: n = parse("41", True)
-    snakehead::Any parse_1 = ::any_structural::parse("41", true);
+    snakehead::Any parse_1 = ::snk::any_structural::parse("41", true);
     SNK_CHECK(112);
     snakehead::Int n = snakehead::unbox_int(parse_1);
     SNK_CHECK(112);
     // L113: s = parse("41", False)
-    snakehead::Any parse_2 = ::any_structural::parse("41", false);
+    snakehead::Any parse_2 = ::snk::any_structural::parse("41", false);
     SNK_CHECK(113);
     snakehead::str s = snakehead::unbox_str(parse_2);
     SNK_CHECK(113);
     snakehead::print(n + 1, s + "!");
 }
 
-}  // namespace any_structural
+}  // namespace snk::any_structural

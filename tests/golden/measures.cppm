@@ -14,7 +14,7 @@ export module measures;
 
 import snakehead;
 
-export namespace measures {
+export namespace snk::measures {
 
 constexpr double UNIT = 1.5;
 
@@ -33,4 +33,4 @@ struct Box {
 // L9: def area(w: float, h: float) -> float:
 double area(double w, double h);
 
-}  // namespace measures
+}  // namespace snk::measures

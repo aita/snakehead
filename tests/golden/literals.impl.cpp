@@ -18,7 +18,7 @@ module literals;
 
 import snakehead;
 
-namespace literals {
+namespace snk::literals {
 
 // (the __init__ @dataclass generates)
 void Job::init_(snakehead::str name, snakehead::str mode)
@@ -150,24 +150,24 @@ void main()
     SNK_ENTER();
     snakehead::str m = "fast";
     // L75: print(m, speed(m), speed("slow"))
-    snakehead::Int speed_1 = ::literals::speed(m);
+    snakehead::Int speed_1 = ::snk::literals::speed(m);
     SNK_CHECK(75);
-    snakehead::Int speed_2 = ::literals::speed("slow");
+    snakehead::Int speed_2 = ::snk::literals::speed("slow");
     SNK_CHECK(75);
     snakehead::print(m, speed_1, speed_2);
-    snakehead::str x = ::literals::pick(5);
+    snakehead::str x = ::snk::literals::pick(5);
     SNK_CHECK(76);
     // L77: print(x, speed(x))
-    snakehead::Int speed_3 = ::literals::speed(x);
+    snakehead::Int speed_3 = ::snk::literals::speed(x);
     SNK_CHECK(77);
     snakehead::print(x, speed_3);
-    x = ::literals::pick(1);
+    x = ::snk::literals::pick(1);
     SNK_CHECK(78);
     snakehead::print(x, snakehead::len(x), x.upper());
     for (Color c : enum_members_(Color{})) {
         SNK_SAFEPOINT(80);
         // L81: print(shade(c))
-        snakehead::str shade_1 = ::literals::shade(c);
+        snakehead::str shade_1 = ::snk::literals::shade(c);
         SNK_CHECK(81);
         snakehead::print(shade_1);
     }
@@ -176,28 +176,28 @@ void main()
         // L83: print(dice(1) if d == 1 else dice(6))
         snakehead::str value_1;
         if (d == 1) {
-            snakehead::str dice_1 = ::literals::dice(1);
+            snakehead::str dice_1 = ::snk::literals::dice(1);
             SNK_CHECK(83);
             value_1 = dice_1;
         } else {
-            snakehead::str dice_2 = ::literals::dice(6);
+            snakehead::str dice_2 = ::snk::literals::dice(6);
             SNK_CHECK(83);
             value_1 = dice_2;
         }
         snakehead::print(value_1);
     }
     // L84: print(warm(Color.RED), warm(Color.GREEN), flag(True))
-    bool warm_1 = ::literals::warm(Color::RED);
+    bool warm_1 = ::snk::literals::warm(Color::RED);
     SNK_CHECK(84);
-    bool warm_2 = ::literals::warm(Color::GREEN);
+    bool warm_2 = ::snk::literals::warm(Color::GREEN);
     SNK_CHECK(84);
-    snakehead::str flag_1 = ::literals::flag(true);
+    snakehead::str flag_1 = ::snk::literals::flag(true);
     SNK_CHECK(84);
     snakehead::print(warm_1, warm_2, flag_1);
     // L85: print(first_word("b"), first_word("c"))
-    snakehead::str first_word_1 = ::literals::first_word("b");
+    snakehead::str first_word_1 = ::snk::literals::first_word("b");
     SNK_CHECK(85);
-    snakehead::str first_word_2 = ::literals::first_word("c");
+    snakehead::str first_word_2 = ::snk::literals::first_word("c");
     SNK_CHECK(85);
     snakehead::print(first_word_1, first_word_2);
     Job* j = snakehead::init(snakehead::make<Job>(), "build", "slow");
@@ -205,7 +205,7 @@ void main()
     j->mode = snakehead::shaded("fast");
     // L89: print(j.mode, speed(j.mode))
     snakehead::str tmp_1 = j->mode;
-    snakehead::Int speed_4 = ::literals::speed(j->mode);
+    snakehead::Int speed_4 = ::snk::literals::speed(j->mode);
     SNK_CHECK(89);
     snakehead::print(tmp_1, speed_4);
     snakehead::list<snakehead::str> modes{"fast", "slow"};
@@ -215,7 +215,7 @@ void main()
     for (snakehead::str __snk_v_k_92_17 : modes) {
         SNK_SAFEPOINT(92);
         // L92: [speed(k) for k in modes])
-        snakehead::Int speed_5 = ::literals::speed(__snk_v_k_92_17);
+        snakehead::Int speed_5 = ::snk::literals::speed(__snk_v_k_92_17);
         SNK_CHECK(92);
         __snk_comp_92_17.append(speed_5);
     }
@@ -230,4 +230,4 @@ void main()
     snakehead::print(choice);
 }
 
-}  // namespace literals
+}  // namespace snk::literals

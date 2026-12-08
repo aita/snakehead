@@ -17,9 +17,9 @@ export module std_islice_stop_min;
 import snakehead;
 import itertools;
 
-export namespace std_islice_stop_min {
+export namespace snk::std_islice_stop_min {
 
 // L7: def main() -> None:
 void main();
 
-}  // namespace std_islice_stop_min
+}  // namespace snk::std_islice_stop_min

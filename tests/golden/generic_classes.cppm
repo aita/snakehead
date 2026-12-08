@@ -17,7 +17,7 @@ export module generic_classes;
 
 import snakehead;
 
-export namespace generic_classes {
+export namespace snk::generic_classes {
 
 struct Tag;
 
@@ -416,4 +416,4 @@ struct lambda_closure_70_12 {
 // L67: def main() -> None:
 void main();
 
-}  // namespace generic_classes
+}  // namespace snk::generic_classes

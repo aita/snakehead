@@ -139,10 +139,10 @@ f 564 587 153 nested_parts
 616 173 sort_key(["ccc", "a", "bb"])
 618 174 subject_and_parts(Point(0, 3), (0, 9), {"a": 1, "b": 2})
 623 175 subject_and_parts(Point(5, 0), (1, 2), {"b": 2})
-627 176 subject_and_parts(Point(5, 5), (1, 2), {"a": 2})
-631 177 new_spellings()
-633 178 gen_item()
-635 179 suspend_result()
-637 180 nested_parts([[1, 2], [3]])
-640 181 nested_parts([[1], [3]])
-f 591 643 163 main
+628 176 subject_and_parts(Point(5, 5), (1, 2), {"a": 2})
+633 177 new_spellings()
+635 178 gen_item()
+637 179 suspend_result()
+639 180 nested_parts([[1, 2], [3]])
+642 181 nested_parts([[1], [3]])
+f 591 645 163 main

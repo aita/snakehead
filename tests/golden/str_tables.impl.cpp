@@ -18,7 +18,7 @@ module str_tables;
 
 import snakehead;
 
-namespace str_tables {
+namespace snk::str_tables {
 
 // (the __init__ @dataclass generates)
 void Point::init_(snakehead::Int x, double y, snakehead::str name)
@@ -60,7 +60,7 @@ std::pair<snakehead::Int, snakehead::str> pair(snakehead::Int a)
     SNK_ENTER();
     snakehead::print("pair", a);
     // L20: return (a, label(a))
-    snakehead::str label_1 = ::str_tables::label(a);
+    snakehead::str label_1 = ::snk::str_tables::label(a);
     SNK_CHECK(20);
     return {a, label_1};
 }
@@ -269,7 +269,7 @@ void percent()
     snakehead::print(snakehead::format(tmp_8, "|", tmp_9, "|", tmp_10, "|"));
     snakehead::Int width = 7;
     // L80: print("[%*s]" % (width, label(1)))
-    snakehead::str __snk_arg2_80_10 = ::str_tables::label(1);
+    snakehead::str __snk_arg2_80_10 = ::snk::str_tables::label(1);
     SNK_CHECK(80);
     // L80: "[%*s]" % (width, label(1)))
     snakehead::str tmp_11 = snakehead::format_str(__snk_arg2_80_10,
@@ -286,7 +286,7 @@ void percent()
     snakehead::print(snakehead::format(std::get<0>(names), ", ", std::get<1>(names), " and ",
                                        std::get<2>(names)));
     // L85: print("%d:%s" % pair(4))
-    std::pair<snakehead::Int, snakehead::str> __snk_arg0_85_10 = ::str_tables::pair(4);
+    std::pair<snakehead::Int, snakehead::str> __snk_arg0_85_10 = ::snk::str_tables::pair(4);
     SNK_CHECK(85);
     snakehead::str __snk_formatted_85_10 = snakehead::format(snakehead::format_int(std::get<0>(__snk_arg0_85_10), "d"),
                                                              ":", std::get<1>(__snk_arg0_85_10));
@@ -389,16 +389,16 @@ void main()
     static constexpr snakehead::Function fn_{"main", "str_tables.py", 106};
     SNK_FRAME(void);
     SNK_ENTER();
-    ::str_tables::translating();
+    ::snk::str_tables::translating();
     SNK_CHECK(107);
-    ::str_tables::mapping();
+    ::snk::str_tables::mapping();
     SNK_CHECK(108);
-    ::str_tables::lookups();
+    ::snk::str_tables::lookups();
     SNK_CHECK(109);
-    ::str_tables::percent();
+    ::snk::str_tables::percent();
     SNK_CHECK(110);
-    ::str_tables::indexing();
+    ::snk::str_tables::indexing();
     SNK_CHECK(111);
 }
 
-}  // namespace str_tables
+}  // namespace snk::str_tables

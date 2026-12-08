@@ -12,7 +12,7 @@ export module stage.lights;
 import snakehead;
 import stage;
 
-export namespace stage::lights {
+export namespace snk::stage::lights {
 
 inline snakehead::Int BRIGHT{};
 
@@ -22,4 +22,4 @@ void __snk_top();
 // The module's initialisation (stage/lights.py's top): it runs once, at the first import of the module (again after one that raised).
 void __snk_init();
 
-}  // namespace stage::lights
+}  // namespace snk::stage::lights

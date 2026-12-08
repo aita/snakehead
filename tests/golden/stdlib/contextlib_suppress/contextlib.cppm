@@ -39,7 +39,7 @@ export module contextlib;
 
 import snakehead;
 
-export namespace contextlib {
+export namespace snk::contextlib {
 
 // L174: class _SupportsClose(Protocol):
 // What closing() takes: an object with a close() method.
@@ -208,4 +208,4 @@ struct suppress : snakehead::Object {
     void trace_fields(snakehead::Tracer& t) const;
 };
 
-}  // namespace contextlib
+}  // namespace snk::contextlib

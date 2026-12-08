@@ -20,16 +20,16 @@
 #include "geometry.vec.hpp"
 #include "inventory.hpp"
 
-namespace zoo {
+namespace snk::zoo {
 
 // L20: class Circle(Shape):
-struct Circle : ::geometry::shapes::Shape {
+struct Circle : ::snk::geometry::shapes::Shape {
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
     double radius{};
 
     // L21: def __init__(self, at: Vec, radius: float) -> None:
-    void init_(const ::geometry::vec::Vec& at, double radius);
+    void init_(const ::snk::geometry::vec::Vec& at, double radius);
 
     // L25: def area(self) -> float:
     double area() override;
@@ -45,13 +45,13 @@ struct guarded final : snakehead::Generator<snakehead::Int, snakehead::NoneType,
     static constexpr bool handles_exc = false;
     static constexpr bool holds_exc = true;
     void close_dropped() override { snakehead::close_generator(this); }
-    snakehead::list<::inventory::Stock*> stocks;
+    snakehead::list<::snk::inventory::Stock*> stocks;
     snakehead::Int c;
-    ::inventory::guarded* guarded_1 = nullptr;
+    ::snk::inventory::guarded* guarded_1 = nullptr;
     int tstate_1 = 0;
     snakehead::BaseException* hexc_1 = nullptr;
 
-    explicit guarded(snakehead::list<::inventory::Stock*> stocks);
+    explicit guarded(snakehead::list<::snk::inventory::Stock*> stocks);
 
     // L72: for: the body, to its next yield (false when it ends)
     bool body_1(snakehead::Int& out);
@@ -76,9 +76,9 @@ struct guarded final : snakehead::Generator<snakehead::Int, snakehead::NoneType,
 snakehead::Int capped(snakehead::Int n);
 
 // L34: def take_all(stocks: list[Stock], n: int) -> int:
-snakehead::Int take_all(snakehead::list<::inventory::Stock*> stocks, snakehead::Int n);
+snakehead::Int take_all(snakehead::list<::snk::inventory::Stock*> stocks, snakehead::Int n);
 
 // L44: def main() -> None:
 void main();
 
-}  // namespace zoo
+}  // namespace snk::zoo

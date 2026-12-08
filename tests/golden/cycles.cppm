@@ -19,7 +19,7 @@ export module cycles;
 import snakehead;
 import walker;
 
-export namespace cycles {
+export namespace snk::cycles {
 
 snakehead::Int pong(snakehead::Int n);
 
@@ -32,7 +32,7 @@ struct Other : snakehead::Exception {
 };
 
 // L14: class Deep(Node):
-struct Deep : ::walker::Node {
+struct Deep : ::snk::walker::Node {
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
 
@@ -43,7 +43,7 @@ struct Deep : ::walker::Node {
 };
 
 // L19: class Shallow(Node):
-struct Shallow : ::walker::Node {
+struct Shallow : ::snk::walker::Node {
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
 
@@ -96,4 +96,4 @@ snakehead::Int caller(snakehead::Int n);
 // L65: def main() -> None:
 void main();
 
-}  // namespace cycles
+}  // namespace snk::cycles

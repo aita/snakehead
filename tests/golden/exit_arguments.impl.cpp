@@ -14,7 +14,7 @@ module exit_arguments;
 
 import snakehead;
 
-namespace exit_arguments {
+namespace snk::exit_arguments {
 
 // L8: def __init__(self, name: str) -> None:
 void Manager::init_(snakehead::str name)
@@ -260,7 +260,7 @@ void main()
     });
     SNK_PASS
     snakehead::Int n;
-    ::exit_arguments::numbers* numbers_1 = snakehead::make<::exit_arguments::numbers>();
+    ::snk::exit_arguments::numbers* numbers_1 = snakehead::make<::snk::exit_arguments::numbers>();
     snakehead::try_(
         [&] {
             SNK_FRAME(void);
@@ -274,7 +274,7 @@ void main()
             snakehead::close_generator(numbers_1);
         }));
     SNK_PASS
-    snakehead::Generator<snakehead::Int, snakehead::NoneType, snakehead::NoneType>* g = snakehead::make<::exit_arguments::numbers>();
+    snakehead::Generator<snakehead::Int, snakehead::NoneType, snakehead::NoneType>* g = snakehead::make<::snk::exit_arguments::numbers>();
     // L56: print(next(g))
     snakehead::Int tmp_1 = snakehead::next_or_stop(g);
     SNK_CHECK(56);
@@ -289,7 +289,7 @@ void __snk_top()
     static constexpr snakehead::Function fn_{"<module>", "exit_arguments.py", 1};
     SNK_FRAME(void);
     SNK_ENTER();
-    ::exit_arguments::main();
+    ::snk::exit_arguments::main();
     SNK_CHECK(60);
 }
 
@@ -311,8 +311,8 @@ void __snk_init()
 void __snk_start()
 {
     SNK_LIB_FRAME(void);
-    ::exit_arguments::__snk_init();
+    ::snk::exit_arguments::__snk_init();
     SNK_CHECK(60);
 }
 
-}  // namespace exit_arguments
+}  // namespace snk::exit_arguments

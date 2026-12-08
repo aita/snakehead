@@ -15,7 +15,7 @@ module fixed_abs_int;
 
 import snakehead;
 
-namespace fixed_abs_int {
+namespace snk::fixed_abs_int {
 
 // fixed_abs_int.py's top, which the initialisation runs.
 void __snk_top()
@@ -27,11 +27,11 @@ void __snk_top()
                      snakehead::abs_int(static_cast<std::int64_t>(static_cast<std::int32_t>(-2147483648))),
                      snakehead::abs_int(static_cast<std::int64_t>(static_cast<std::uint8_t>(200))));
     snakehead::print(snakehead::abs_int(static_cast<std::int64_t>(INT64_MIN)));
-    ::fixed_abs_int::big = snakehead::fixed_sub<std::uint64_t>(static_cast<std::uint64_t>(0),
-                                                               static_cast<std::uint64_t>(1));
+    ::snk::fixed_abs_int::big = snakehead::fixed_sub<std::uint64_t>(static_cast<std::uint64_t>(0),
+                                                                    static_cast<std::uint64_t>(1));
     snakehead::try_(
         [&] {
-            snakehead::print(snakehead::widen_u64(::fixed_abs_int::big));
+            snakehead::print(snakehead::widen_u64(::snk::fixed_abs_int::big));
         },
         snakehead::except<snakehead::OverflowError>([&](snakehead::OverflowError* e) {
             snakehead::print("int", snakehead::exception_str(e));
@@ -39,7 +39,7 @@ void __snk_top()
     snakehead::onward_if_raised();
     snakehead::try_(
         [&] {
-            snakehead::print(snakehead::abs_int(snakehead::widen_u64(::fixed_abs_int::big)));
+            snakehead::print(snakehead::abs_int(snakehead::widen_u64(::snk::fixed_abs_int::big)));
         },
         snakehead::except<snakehead::OverflowError>([&](snakehead::OverflowError* e) {
             snakehead::print("abs", snakehead::exception_str(e));
@@ -65,8 +65,8 @@ void __snk_init()
 void __snk_start()
 {
     SNK_LIB_FRAME(void);
-    ::fixed_abs_int::__snk_init();
+    ::snk::fixed_abs_int::__snk_init();
     SNK_CHECK(6);
 }
 
-}  // namespace fixed_abs_int
+}  // namespace snk::fixed_abs_int

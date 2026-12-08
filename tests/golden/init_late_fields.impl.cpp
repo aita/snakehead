@@ -24,7 +24,7 @@ module init_late_fields;
 
 import snakehead;
 
-namespace init_late_fields {
+namespace snk::init_late_fields {
 
 void Refused::trace_fields(snakehead::Tracer&) const {}
 
@@ -277,4 +277,4 @@ void main()
                      snakehead::len(seen));
 }
 
-}  // namespace init_late_fields
+}  // namespace snk::init_late_fields

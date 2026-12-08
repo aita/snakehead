@@ -14,7 +14,7 @@ export module zero_products;
 
 import snakehead;
 
-export namespace zero_products {
+export namespace snk::zero_products {
 
 // L5: class Counter:
 struct Counter : snakehead::Object {
@@ -34,4 +34,4 @@ snakehead::Int total(snakehead::list<snakehead::Int> xs);
 // L17: def main() -> None:
 void main();
 
-}  // namespace zero_products
+}  // namespace snk::zero_products

@@ -15,7 +15,7 @@ module tally;
 
 import snakehead;
 
-namespace tally {
+namespace snk::tally {
 
 // L7: def _square(i: int) -> int:
 snakehead::Int _square(snakehead::Int i)
@@ -26,9 +26,9 @@ snakehead::Int _square(snakehead::Int i)
     return i * i;
 }
 
-}  // namespace tally
+}  // namespace snk::tally
 
-namespace tally {
+namespace snk::tally {
 
 // L11: def main() -> None:
 void main()
@@ -41,7 +41,7 @@ void main()
         const std::int64_t i_end_1 = snakehead::range_block_end(i, 10, 1);
         for (; i < i_end_1; i++) {
             // L13: add(_square(i))
-            snakehead::Int _square_1 = ::tally::_square(i);
+            snakehead::Int _square_1 = ::snk::tally::_square(i);
             SNK_CHECK(13);
             snakehead::host_call(counter::add, _square_1.value());
             SNK_CHECK(13);
@@ -76,4 +76,4 @@ void main()
     snakehead::print(share_2);
 }
 
-}  // namespace tally
+}  // namespace snk::tally

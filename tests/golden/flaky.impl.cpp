@@ -15,7 +15,7 @@ module flaky;
 import snakehead;
 import state_;
 
-namespace flaky {
+namespace snk::flaky {
 
 // L6: def check() -> int:
 snakehead::Int check()
@@ -23,12 +23,12 @@ snakehead::Int check()
     static constexpr snakehead::Function fn_{"check", "flaky.py", 6};
     SNK_FRAME(snakehead::Int);
     SNK_ENTER();
-    ::state_::TRIES.append(1);
-    if (snakehead::len(::state_::TRIES) == 1) {
+    ::snk::state_::TRIES.append(1);
+    if (snakehead::len(::snk::state_::TRIES) == 1) {
         // L9: raise state.Flaky()
-        SNK_RAISE(snakehead::make<::state_::Flaky>(), 9);
+        SNK_RAISE(snakehead::make<::snk::state_::Flaky>(), 9);
     }
-    return snakehead::len(::state_::TRIES);
+    return snakehead::len(::snk::state_::TRIES);
 }
 
 // flaky.py's top, which the initialisation runs.
@@ -37,12 +37,12 @@ void __snk_top()
     static constexpr snakehead::Function fn_{"<module>", "flaky.py", 1};
     SNK_FRAME(void);
     SNK_ENTER();
-    ::state_::__snk_init();
+    ::snk::state_::__snk_init();
     SNK_CHECK(3);
     // L13: VALUE = check()
-    snakehead::Int check_1 = ::flaky::check();
+    snakehead::Int check_1 = ::snk::flaky::check();
     SNK_CHECK(13);
-    ::flaky::VALUE = check_1;
+    ::snk::flaky::VALUE = check_1;
     SNK_CHECK(13);
 }
 
@@ -60,4 +60,4 @@ void __snk_init()
     }
 }
 
-}  // namespace flaky
+}  // namespace snk::flaky

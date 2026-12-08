@@ -17,7 +17,7 @@ export module for_tuple_items;
 
 import snakehead;
 
-namespace for_tuple_items {
+namespace snk::for_tuple_items {
 
 template <class... Ts>
 std::string union_text_(const std::variant<Ts...>& v)
@@ -43,9 +43,9 @@ std::string union_repr_(const std::variant<Ts...>& v)
     }, v);
 }
 
-}  // namespace for_tuple_items
+}  // namespace snk::for_tuple_items
 
-export namespace for_tuple_items {
+export namespace snk::for_tuple_items {
 
 // L5: class R:
 struct R : snakehead::Object {
@@ -73,4 +73,4 @@ snakehead::Int total(snakehead::Int a, snakehead::Int b, snakehead::Int c);
 // L21: def main() -> None:
 void main();
 
-}  // namespace for_tuple_items
+}  // namespace snk::for_tuple_items

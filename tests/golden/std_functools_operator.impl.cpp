@@ -20,7 +20,7 @@ import itertools;
 import operator_;
 import string;
 
-namespace std_functools_operator {
+namespace snk::std_functools_operator {
 
 snakehead::Int lambda_closure_12_72::operator()(snakehead::Int a, snakehead::Int b)
 {
@@ -40,48 +40,48 @@ void main()
     SNK_ENTER();
     snakehead::list<snakehead::Int> xs{3, 1, 4, 1, 5, 9, 2, 6};
     // L12: print(reduce(operator.add, xs), reduce(operator.mul, xs, 1), reduce(lambda a, b: a if a > b else b, xs))
-    snakehead::Int reduce_1 = ::functools::reduce<snakehead::Int>(::operator_::add<snakehead::Int>,
-                                                                  snakehead::iter_list(xs),
-                                                                  snakehead::tuple_of<snakehead::Int>());
+    snakehead::Int reduce_1 = ::snk::functools::reduce<snakehead::Int>(::snk::operator_::add<snakehead::Int>,
+                                                                       snakehead::iter_list(xs),
+                                                                       snakehead::tuple_of<snakehead::Int>());
     SNK_CHECK(12);
-    snakehead::Int reduce_2 = ::functools::reduce<snakehead::Int>(::operator_::mul<snakehead::Int>,
-                                                                  snakehead::iter_list(xs),
-                                                                  snakehead::tuple_of<snakehead::Int>{1});
+    snakehead::Int reduce_2 = ::snk::functools::reduce<snakehead::Int>(::snk::operator_::mul<snakehead::Int>,
+                                                                       snakehead::iter_list(xs),
+                                                                       snakehead::tuple_of<snakehead::Int>{1});
     SNK_CHECK(12);
     snakehead::fn<snakehead::Int(snakehead::Int, snakehead::Int)> function = lambda_closure_12_72{};
-    snakehead::Int reduce_3 = ::functools::reduce<snakehead::Int>(function,
-                                                                  snakehead::iter_list(xs),
-                                                                  snakehead::tuple_of<snakehead::Int>());
+    snakehead::Int reduce_3 = ::snk::functools::reduce<snakehead::Int>(function,
+                                                                       snakehead::iter_list(xs),
+                                                                       snakehead::tuple_of<snakehead::Int>());
     SNK_CHECK(12);
     snakehead::print(reduce_1, reduce_2, reduce_3);
     // L13: print(reduce(operator.add, ["a", "b", "c"]), reduce(operator.sub, [10.0, 0.5], 1.0), reduce(operator.add, [7]))
-    snakehead::str reduce_4 = ::functools::reduce<snakehead::str>(::operator_::add<snakehead::str>,
-                                                                  snakehead::iter_list(snakehead::list<snakehead::str>{"a", "b", "c"}),
-                                                                  snakehead::tuple_of<snakehead::str>());
+    snakehead::str reduce_4 = ::snk::functools::reduce<snakehead::str>(::snk::operator_::add<snakehead::str>,
+                                                                       snakehead::iter_list(snakehead::list<snakehead::str>{"a", "b", "c"}),
+                                                                       snakehead::tuple_of<snakehead::str>());
     SNK_CHECK(13);
-    double reduce_5 = ::functools::reduce<double>(::operator_::sub<double>,
-                                                  snakehead::iter_list(snakehead::list<double>{10.0, 0.5}),
-                                                  snakehead::tuple_of<double>{1.0});
+    double reduce_5 = ::snk::functools::reduce<double>(::snk::operator_::sub<double>,
+                                                       snakehead::iter_list(snakehead::list<double>{10.0, 0.5}),
+                                                       snakehead::tuple_of<double>{1.0});
     SNK_CHECK(13);
-    snakehead::Int reduce_6 = ::functools::reduce<snakehead::Int>(::operator_::add<snakehead::Int>,
-                                                                  snakehead::iter_list(snakehead::list<snakehead::Int>{7}),
-                                                                  snakehead::tuple_of<snakehead::Int>());
+    snakehead::Int reduce_6 = ::snk::functools::reduce<snakehead::Int>(::snk::operator_::add<snakehead::Int>,
+                                                                       snakehead::iter_list(snakehead::list<snakehead::Int>{7}),
+                                                                       snakehead::tuple_of<snakehead::Int>());
     SNK_CHECK(13);
     snakehead::print(reduce_4, reduce_5, reduce_6);
     snakehead::list<snakehead::Int> empty;
     // L15: print(reduce(operator.add, empty, 0))
-    snakehead::Int reduce_7 = ::functools::reduce<snakehead::Int>(::operator_::add<snakehead::Int>,
-                                                                  snakehead::iter_list(empty),
-                                                                  snakehead::tuple_of<snakehead::Int>{0});
+    snakehead::Int reduce_7 = ::snk::functools::reduce<snakehead::Int>(::snk::operator_::add<snakehead::Int>,
+                                                                       snakehead::iter_list(empty),
+                                                                       snakehead::tuple_of<snakehead::Int>{0});
     SNK_CHECK(15);
     snakehead::print(reduce_7);
     // L16: print([x for x in accumulate(xs, operator.mul)])
     snakehead::list<snakehead::Int> __snk_comp_16_10;
     snakehead::Int __snk_v_x_16_10;
-    ::itertools::accumulate<snakehead::Int>* accumulate_1 = snakehead::make<::itertools::accumulate<snakehead::Int>>(snakehead::iter_list(xs),
-                                                                                                                     ::operator_::mul<snakehead::Int>,
-                                                                                                                     std::variant<snakehead::Int,
-                                                                                                                     std::monostate>{std::in_place_index<1>});
+    ::snk::itertools::accumulate<snakehead::Int>* accumulate_1 = snakehead::make<::snk::itertools::accumulate<snakehead::Int>>(snakehead::iter_list(xs),
+                                                                                                                               ::snk::operator_::mul<snakehead::Int>,
+                                                                                                                               std::variant<snakehead::Int,
+                                                                                                                               std::monostate>{std::in_place_index<1>});
     snakehead::try_(
         [&] {
             SNK_FRAME(void);
@@ -96,82 +96,88 @@ void main()
         }));
     SNK_PASS
     snakehead::print(__snk_comp_16_10);
-    snakehead::print(::operator_::lt<snakehead::Int>(1, 2),
-                     ::operator_::le<snakehead::str>("b", "a"), ::operator_::eq<double>(2.0, 2.0),
-                     ::operator_::ne<std::pair<snakehead::Int,
+    snakehead::print(::snk::operator_::lt<snakehead::Int>(1, 2),
+                     ::snk::operator_::le<snakehead::str>("b", "a"),
+                     ::snk::operator_::eq<double>(2.0, 2.0),
+                     ::snk::operator_::ne<std::pair<snakehead::Int,
                      snakehead::str>>(std::pair<snakehead::Int, snakehead::str>{1, "a"}, std::pair<snakehead::Int, snakehead::str>{1, "b"}));
-    snakehead::print(::operator_::ge<snakehead::Int>(3, 3), ::operator_::gt<double>(-1.5, -2.5));
-    snakehead::print(::operator_::add<snakehead::Int>(2, 3), ::operator_::add<double>(0.5, 0.25),
-                     ::operator_::add<snakehead::str>("x", "y"),
-                     ::operator_::sub<snakehead::Int>(7, 10), ::operator_::mul<double>(2.5, 4.0));
+    snakehead::print(::snk::operator_::ge<snakehead::Int>(3, 3),
+                     ::snk::operator_::gt<double>(-1.5, -2.5));
+    snakehead::print(::snk::operator_::add<snakehead::Int>(2, 3),
+                     ::snk::operator_::add<double>(0.5, 0.25),
+                     ::snk::operator_::add<snakehead::str>("x", "y"),
+                     ::snk::operator_::sub<snakehead::Int>(7, 10),
+                     ::snk::operator_::mul<double>(2.5, 4.0));
     // L20: print(operator.truediv(7, 2), operator.truediv(1.0, 4.0), operator.floordiv(-7, 2), operator.mod(-7, 3), operator.mod(7.5, -2.0))
-    double truediv_1 = ::operator_::truediv<snakehead::Int>(7, 2);
+    double truediv_1 = ::snk::operator_::truediv<snakehead::Int>(7, 2);
     SNK_CHECK(20);
-    double truediv_2 = ::operator_::truediv<double>(1.0, 4.0);
+    double truediv_2 = ::snk::operator_::truediv<double>(1.0, 4.0);
     SNK_CHECK(20);
-    snakehead::Int floordiv_1 = ::operator_::floordiv<snakehead::Int>(-7, 2);
+    snakehead::Int floordiv_1 = ::snk::operator_::floordiv<snakehead::Int>(-7, 2);
     SNK_CHECK(20);
-    snakehead::Int mod_1 = ::operator_::mod<snakehead::Int>(-7, 3);
+    snakehead::Int mod_1 = ::snk::operator_::mod<snakehead::Int>(-7, 3);
     SNK_CHECK(20);
-    double mod_2 = ::operator_::mod<double>(7.5, -2.0);
+    double mod_2 = ::snk::operator_::mod<double>(7.5, -2.0);
     SNK_CHECK(20);
     snakehead::print(truediv_1, truediv_2, floordiv_1, mod_1, mod_2);
-    snakehead::print(::operator_::neg<snakehead::Int>(5), ::operator_::neg<double>(-0.0),
-                     ::operator_::and_(12, 10), ::operator_::or_(12, 10),
-                     ::operator_::xor_(12, 10));
+    snakehead::print(::snk::operator_::neg<snakehead::Int>(5), ::snk::operator_::neg<double>(-0.0),
+                     ::snk::operator_::and_(12, 10), ::snk::operator_::or_(12, 10),
+                     ::snk::operator_::xor_(12, 10));
     // L22: print(operator.invert(5), operator.lshift(1, 10), operator.rshift(-1024, 3), operator.index(42))
-    snakehead::Int invert_1 = ::operator_::invert(5);
-    snakehead::Int lshift_1 = ::operator_::lshift(1, 10);
+    snakehead::Int invert_1 = ::snk::operator_::invert(5);
+    snakehead::Int lshift_1 = ::snk::operator_::lshift(1, 10);
     SNK_CHECK(22);
-    snakehead::Int rshift_1 = ::operator_::rshift(-1024, 3);
+    snakehead::Int rshift_1 = ::snk::operator_::rshift(-1024, 3);
     SNK_CHECK(22);
-    snakehead::print(invert_1, lshift_1, rshift_1, ::operator_::index(42));
+    snakehead::print(invert_1, lshift_1, rshift_1, ::snk::operator_::index(42));
     snakehead::print("abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ", "0123456789",
                      "0123456789abcdefABCDEF", "01234567");
     snakehead::print(snakehead::repr(" \t\n\r\013\014"), "!\"#$%&'()*+,-./:;<=>?@[\\]^_`{|}~",
                      snakehead::len("0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ!\"#$%&'()*+,-./:;<=>?@[\\]^_`{|}~ \t\n\r\013\014"));
     snakehead::print(snakehead::str("abcdefghijklmnopqrstuvwxyz").upper() == "ABCDEFGHIJKLMNOPQRSTUVWXYZ");
-    snakehead::print(::operator_::pos<snakehead::Int>(-3), ::operator_::pos<double>(2.5),
-                     ::operator_::pos<double>(-0.0), ::operator_::abs<snakehead::Int>(-3),
-                     ::operator_::abs<snakehead::Int>(0), ::operator_::abs<double>(-0.0),
-                     ::operator_::abs<double>(-2.5));
-    snakehead::print(::operator_::abs<double>(0.0), ::operator_::abs<double>(1.0 - 1.0),
-                     ::operator_::abs<double>(-0.0) + 0.0);
-    snakehead::print(::operator_::contains<snakehead::Int>(snakehead::list<snakehead::Int>{1, 2}, 2),
-                     ::operator_::contains<snakehead::str>(snakehead::list<snakehead::str>{"a"}, "b"),
-                     ::operator_::contains<std::pair<snakehead::Int,
+    snakehead::print(::snk::operator_::pos<snakehead::Int>(-3), ::snk::operator_::pos<double>(2.5),
+                     ::snk::operator_::pos<double>(-0.0), ::snk::operator_::abs<snakehead::Int>(-3),
+                     ::snk::operator_::abs<snakehead::Int>(0), ::snk::operator_::abs<double>(-0.0),
+                     ::snk::operator_::abs<double>(-2.5));
+    snakehead::print(::snk::operator_::abs<double>(0.0), ::snk::operator_::abs<double>(1.0 - 1.0),
+                     ::snk::operator_::abs<double>(-0.0) + 0.0);
+    snakehead::print(::snk::operator_::contains<snakehead::Int>(snakehead::list<snakehead::Int>{1, 2}, 2),
+                     ::snk::operator_::contains<snakehead::str>(snakehead::list<snakehead::str>{"a"}, "b"),
+                     ::snk::operator_::contains<std::pair<snakehead::Int,
                      snakehead::str>>(snakehead::list<std::pair<snakehead::Int, snakehead::str>>{std::pair<snakehead::Int, snakehead::str>{1, "a"}}, std::pair<snakehead::Int, snakehead::str>{1, "a"}));
-    snakehead::print(::operator_::countOf<snakehead::Int>(snakehead::list<snakehead::Int>{1, 2, 1}, 1),
-                     ::operator_::countOf<snakehead::str>(snakehead::list<snakehead::str>{"x"}, "y"),
-                     ::operator_::countOf<double>(snakehead::list<double>{0.0, -0.0}, 0.0));
+    snakehead::print(::snk::operator_::countOf<snakehead::Int>(snakehead::list<snakehead::Int>{1, 2, 1}, 1),
+                     ::snk::operator_::countOf<snakehead::str>(snakehead::list<snakehead::str>{"x"}, "y"),
+                     ::snk::operator_::countOf<double>(snakehead::list<double>{0.0, -0.0}, 0.0));
     // L30: print(operator.indexOf([1, 2, 2], 2), operator.indexOf(["a", "b"], "a"), operator.getitem([1, 2, 3], -1), operator.getitem(["a"], 0))
-    snakehead::Int indexOf_1 = ::operator_::indexOf<snakehead::Int>(snakehead::list<snakehead::Int>{1, 2, 2},
-                                                                    2);
+    snakehead::Int indexOf_1 = ::snk::operator_::indexOf<snakehead::Int>(snakehead::list<snakehead::Int>{1, 2, 2},
+                                                                         2);
     SNK_CHECK(30);
-    snakehead::Int indexOf_2 = ::operator_::indexOf<snakehead::str>(snakehead::list<snakehead::str>{"a", "b"},
-                                                                    "a");
+    snakehead::Int indexOf_2 = ::snk::operator_::indexOf<snakehead::str>(snakehead::list<snakehead::str>{"a", "b"},
+                                                                         "a");
     SNK_CHECK(30);
-    snakehead::Int getitem_1 = ::operator_::getitem<snakehead::Int>(snakehead::list<snakehead::Int>{1, 2, 3},
-                                                                    -1);
+    snakehead::Int getitem_1 = ::snk::operator_::getitem<snakehead::Int>(snakehead::list<snakehead::Int>{1, 2, 3},
+                                                                         -1);
     SNK_CHECK(30);
-    snakehead::str getitem_2 = ::operator_::getitem<snakehead::str>(snakehead::list<snakehead::str>{"a"},
-                                                                    0);
+    snakehead::str getitem_2 = ::snk::operator_::getitem<snakehead::str>(snakehead::list<snakehead::str>{"a"},
+                                                                         0);
     SNK_CHECK(30);
     snakehead::print(indexOf_1, indexOf_2, getitem_1, getitem_2);
     // L31: print(string.capwords("hello  world  "), string.capwords("a-b--c", "-"), string.capwords(" mIxed\tcase\n"), repr(string.capwords("")))
-    snakehead::str capwords_1 = ::string::capwords("hello  world  ", std::variant<snakehead::str,
-                                                   std::monostate>{std::in_place_index<1>});
+    snakehead::str capwords_1 = ::snk::string::capwords("hello  world  ",
+                                                        std::variant<snakehead::str,
+                                                        std::monostate>{std::in_place_index<1>});
     SNK_CHECK(31);
-    snakehead::str capwords_2 = ::string::capwords("a-b--c", std::variant<snakehead::str,
-                                                   std::monostate>{std::in_place_index<0>, "-"});
+    snakehead::str capwords_2 = ::snk::string::capwords("a-b--c", std::variant<snakehead::str,
+                                                        std::monostate>{std::in_place_index<0>, "-"});
     SNK_CHECK(31);
-    snakehead::str capwords_3 = ::string::capwords(" mIxed\tcase\n", std::variant<snakehead::str,
-                                                   std::monostate>{std::in_place_index<1>});
+    snakehead::str capwords_3 = ::snk::string::capwords(" mIxed\tcase\n",
+                                                        std::variant<snakehead::str,
+                                                        std::monostate>{std::in_place_index<1>});
     SNK_CHECK(31);
-    snakehead::str capwords_4 = ::string::capwords("", std::variant<snakehead::str,
-                                                   std::monostate>{std::in_place_index<1>});
+    snakehead::str capwords_4 = ::snk::string::capwords("", std::variant<snakehead::str,
+                                                        std::monostate>{std::in_place_index<1>});
     SNK_CHECK(31);
     snakehead::print(capwords_1, capwords_2, capwords_3, snakehead::repr(capwords_4));
 }
 
-}  // namespace std_functools_operator
+}  // namespace snk::std_functools_operator

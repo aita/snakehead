@@ -36,28 +36,17 @@ let identifier base =
 
 let module_name file = identifier (Filename.remove_extension (Filename.basename file))
 
-(* Names the C library declares at global scope through the headers generated code includes
-   (<ctime>, <cstdlib>, <cstdio>, <cmath>, <cstring>, <csignal>, POSIX's <unistd.h>): a
-   namespace of the same name would clash with them (the standard module time is the C++ module
-   __snk_u_time). *)
-let c_globals =
-  [ "time"; "clock"; "difftime"; "mktime"; "exit"; "abort"; "abs"; "labs"; "div"; "rand"; "srand"; "random"; "srandom";
-    "malloc"; "free"; "calloc"; "realloc"; "atexit"; "system"; "getenv"; "qsort"; "bsearch"; "remove"; "rename"; "printf";
-    "puts"; "signal"; "raise"; "sqrt"; "sin"; "cos"; "tan"; "exp"; "log"; "pow"; "floor"; "ceil"; "fabs"; "round";
-    "trunc"; "strlen"; "strcpy"; "memcpy"; "memset"; "select"; "sleep"; "read"; "write"; "open"; "close"; "stat";
-    "index"; "link"; "unlink"; "wait"; "kill"; "pipe"; "fork"; "dup" ]
-
 (* The C++ name of a module whose own name the C++ side cannot use: "__snk_u_" and the name, the
    form Names.cpp gives a Python name it must escape and which no Python module's name becomes
    (a module time_.py is time_, not this: the standard module time and a module of the program
    named time_ would be one namespace). *)
 let escaped s = "__snk_u_" ^ s
 
-(* A top-level module's C++ name: its namespace is at global scope, where `main` is the entry
-   point's (main.py is the C++ module __snk_u_main), the object of the runtime's implementation
-   unit is (snakehead_impl.py would be built to the same snakehead_impl.o:) and the C
-   library's names are (c_globals). *)
-let top_level s = if s = "main" || s = "snakehead_impl" || List.mem s c_globals then escaped s else s
+(* A top-level module's C++ name: main.py's would be the entry point's file and module (main.py is
+   the C++ module __snk_u_main), and snakehead_impl.py would be built to the object of the
+   runtime's implementation unit (snakehead_impl.o:). Its namespace is apart from the C
+   library's names in any case (Hir.namespace_of). *)
+let top_level s = if s = "main" || s = "snakehead_impl" then escaped s else s
 
 (* A dotted Python module name as a C++ module name: each part an identifier, without the
    double underscores C++ reserves (a package's __main__ is __snk_u_main). *)

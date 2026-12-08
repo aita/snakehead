@@ -15,9 +15,9 @@ namespace {
 
 // make<T>() alone of a class with an __init__ gives no T*: only snakehead::init takes what it gives,
 // so host code cannot skip the __init__. Host code that did fails to compile.
-static_assert(!std::is_convertible_v<decltype(snakehead::make<reentry::Mover>()), reentry::Mover*>,
+static_assert(!std::is_convertible_v<decltype(snakehead::make<snk::reentry::Mover>()), snk::reentry::Mover*>,
               "snakehead::make<T>() of a class with an __init__ must go through snakehead::init");
-static_assert(std::is_same_v<decltype(snakehead::init(snakehead::make<reentry::Mover>(), std::int64_t(0))), reentry::Mover*>);
+static_assert(std::is_same_v<decltype(snakehead::init(snakehead::make<snk::reentry::Mover>(), std::int64_t(0))), snk::reentry::Mover*>);
 
 void run()
 {
@@ -26,7 +26,7 @@ void run()
     bool per_entry = snakehead::len(snakehead::sys::argv) > 3 && snakehead::sys::argv[3].text() == "entry";
     snakehead::list<host::Node*> movers;
     for (std::int64_t i = 0; i < count; i++)
-        movers.append(snakehead::init(snakehead::make<reentry::Mover>(), i));   // made in two phases
+        movers.append(snakehead::init(snakehead::make<snk::reentry::Mover>(), i));   // made in two phases
     std::uint64_t allocations_before = snakehead::ctx().allocations;
     double start = snakehead::time::perf_counter();
     for (std::int64_t f = 0; f < frames; f++)
@@ -36,7 +36,7 @@ void run()
     double sx = 0.0;
     snakehead::Int hits = 0;
     for (host::Node* n : movers) {
-        auto* m = static_cast<reentry::Mover*>(n);
+        auto* m = static_cast<snk::reentry::Mover*>(n);
         sx += m->x + m->y;
         hits += m->hits;
     }

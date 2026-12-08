@@ -13,7 +13,7 @@ export module stage;
 
 import snakehead;
 
-export namespace stage {
+export namespace snk::stage {
 
 inline snakehead::list<snakehead::str> OPENED_AT = snakehead::list<snakehead::str>::of_object(nullptr);
 
@@ -29,4 +29,4 @@ void __snk_top();
 // The module's initialisation (stage/__init__.py's top): it runs once, at the first import of the module (again after one that raised).
 void __snk_init();
 
-}  // namespace stage
+}  // namespace snk::stage

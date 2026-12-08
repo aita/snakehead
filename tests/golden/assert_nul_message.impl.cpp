@@ -15,7 +15,7 @@ module assert_nul_message;
 
 import snakehead;
 
-namespace assert_nul_message {
+namespace snk::assert_nul_message {
 
 // L5: def main() -> None:
 void main()
@@ -39,4 +39,4 @@ void main()
     snakehead::onward_if_raised();
 }
 
-}  // namespace assert_nul_message
+}  // namespace snk::assert_nul_message

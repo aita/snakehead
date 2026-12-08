@@ -17,7 +17,7 @@ export module super_calls;
 
 import snakehead;
 
-export namespace super_calls {
+export namespace snk::super_calls {
 
 struct Mover;
 struct Entity;
@@ -132,4 +132,4 @@ struct Mover_parts final : snakehead::Generator<snakehead::str, snakehead::NoneT
 // L67: def main() -> None:
 void main();
 
-}  // namespace super_calls
+}  // namespace snk::super_calls

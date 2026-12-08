@@ -12,19 +12,19 @@ export module cyclepkg.units.cycle_;
 import snakehead;
 import cyclepkg;
 
-export namespace cyclepkg::units {
+export namespace snk::cyclepkg::units {
 
 struct Unit;
 
-}  // namespace cyclepkg::units
+}  // namespace snk::cyclepkg::units
 
-export namespace cyclepkg::world {
+export namespace snk::cyclepkg::world {
 
 struct World;
 
-}  // namespace cyclepkg::world
+}  // namespace snk::cyclepkg::world
 
-export namespace cyclepkg::units {
+export namespace snk::cyclepkg::units {
 
 // L6: class Unit:
 struct Unit : snakehead::Object {
@@ -36,7 +36,7 @@ struct Unit : snakehead::Object {
     void init_(snakehead::str name);
 
     // L10: def place(self, w: world.World) -> None:
-    void place(::cyclepkg::world::World* w);
+    void place(::snk::cyclepkg::world::World* w);
 
     void trace_fields(snakehead::Tracer& t) const;
 };
@@ -47,24 +47,24 @@ void __snk_top();
 // The module's initialisation (cyclepkg/units.py's top): it runs once, at the first import of the module (again after one that raised).
 void __snk_init();
 
-}  // namespace cyclepkg::units
+}  // namespace snk::cyclepkg::units
 
-export namespace cyclepkg::world {
+export namespace snk::cyclepkg::world {
 
 // L6: class World:
 struct World : snakehead::Object {
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
-    snakehead::list<::cyclepkg::units::Unit*> units{};
+    snakehead::list<::snk::cyclepkg::units::Unit*> units{};
 
     // L7: def __init__(self) -> None:
     void init_();
 
     // L10: def add(self, u: Unit) -> None:
-    void add(::cyclepkg::units::Unit* u);
+    void add(::snk::cyclepkg::units::Unit* u);
 
     // L13: def spawn(self, name: str) -> Unit:
-    ::cyclepkg::units::Unit* spawn(snakehead::str name);
+    ::snk::cyclepkg::units::Unit* spawn(snakehead::str name);
 
     // L18: def names(self) -> str:
     snakehead::str names();
@@ -78,4 +78,4 @@ void __snk_top();
 // The module's initialisation (cyclepkg/world.py's top): it runs once, at the first import of the module (again after one that raised).
 void __snk_init();
 
-}  // namespace cyclepkg::world
+}  // namespace snk::cyclepkg::world

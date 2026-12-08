@@ -21,7 +21,7 @@ export module container_rest;
 
 import snakehead;
 
-export namespace container_rest {
+export namespace snk::container_rest {
 
 // L28: class Color(Flag):
 enum class Color : std::int64_t { BLUE = 4, RED = 1, GREEN = 2, PURPLE = 5 };
@@ -343,4 +343,4 @@ void flags();
 // L134: def main() -> None:
 void main();
 
-}  // namespace container_rest
+}  // namespace snk::container_rest

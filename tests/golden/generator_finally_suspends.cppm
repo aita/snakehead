@@ -20,7 +20,7 @@ export module generator_finally_suspends;
 
 import snakehead;
 
-export namespace generator_finally_suspends {
+export namespace snk::generator_finally_suspends {
 
 // L13: class Scope:
 struct Scope : snakehead::Object {
@@ -278,7 +278,7 @@ struct looping final : snakehead::Generator<snakehead::Int, snakehead::NoneType,
     int tstate_1 = 0;
     snakehead::BaseException* hexc_1 = nullptr;
     snakehead::BaseException* hprev_1 = nullptr;
-    ::generator_finally_suspends::leaf* leaf_1 = nullptr;
+    ::snk::generator_finally_suspends::leaf* leaf_1 = nullptr;
     int tstate_2 = 0;
     snakehead::BaseException* hexc_2 = nullptr;
 
@@ -342,7 +342,7 @@ struct delegating_finally final : snakehead::Generator<snakehead::Int, snakehead
     snakehead::BaseException* hexc_1 = nullptr;
     snakehead::BaseException* held_1 = nullptr;
     snakehead::BaseException* fprev_1 = nullptr;
-    ::generator_finally_suspends::inner* inner_1 = nullptr;
+    ::snk::generator_finally_suspends::inner* inner_1 = nullptr;
 
     explicit delegating_finally(snakehead::list<snakehead::Int> xs);
 
@@ -393,4 +393,4 @@ struct finished_after final : snakehead::Generator<snakehead::Int, snakehead::No
 // L112: def main() -> None:
 void main();
 
-}  // namespace generator_finally_suspends
+}  // namespace snk::generator_finally_suspends

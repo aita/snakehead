@@ -16,7 +16,7 @@ module text;
 
 import snakehead;
 
-namespace text {
+namespace snk::text {
 
 // L8: def main() -> None:
 void main()
@@ -117,4 +117,4 @@ void main()
     snakehead::print(s[snakehead::len(snakehead::sys::argv) + 100]);
 }
 
-}  // namespace text
+}  // namespace snk::text

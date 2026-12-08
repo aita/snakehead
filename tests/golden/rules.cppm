@@ -14,7 +14,7 @@ export module rules;
 import snakehead;
 import registry;
 
-export namespace rules {
+export namespace snk::rules {
 
 inline snakehead::dict<snakehead::str, snakehead::Int> RULES = snakehead::dict<snakehead::str, snakehead::Int>::of_object(nullptr);
 inline snakehead::Int DONE{};
@@ -34,4 +34,4 @@ void __snk_top();
 // The module's initialisation (rules.py's top): it runs once, at the first import of the module (again after one that raised).
 void __snk_init();
 
-}  // namespace rules
+}  // namespace snk::rules

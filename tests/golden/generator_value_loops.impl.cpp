@@ -16,7 +16,7 @@ module generator_value_loops;
 
 import snakehead;
 
-namespace generator_value_loops {
+namespace snk::generator_value_loops {
 
 void Shape::trace_fields(snakehead::Tracer&) const {}
 
@@ -607,7 +607,7 @@ snakehead::Iterator<snakehead::Int>* Shape::corners()
     static constexpr snakehead::Function fn_{"corners", "generator_value_loops.py", 8};
     SNK_FRAME(snakehead::Iterator<snakehead::Int>*);
     SNK_ENTER();
-    return snakehead::make<::generator_value_loops::Shape_corners>(this);
+    return snakehead::make<::snk::generator_value_loops::Shape_corners>(this);
 }
 
 // L16: def corners(self) -> Iterator[int]:
@@ -616,7 +616,7 @@ snakehead::Iterator<snakehead::Int>* Square::corners()
     static constexpr snakehead::Function fn_{"corners", "generator_value_loops.py", 16};
     SNK_FRAME(snakehead::Iterator<snakehead::Int>*);
     SNK_ENTER();
-    return snakehead::make<::generator_value_loops::Square_corners>(this);
+    return snakehead::make<::snk::generator_value_loops::Square_corners>(this);
 }
 
 // L45: def main() -> None:
@@ -625,9 +625,9 @@ void main()
     static constexpr snakehead::Function fn_{"main", "generator_value_loops.py", 45};
     SNK_FRAME(void);
     SNK_ENTER();
-    snakehead::Generator<snakehead::Int, snakehead::NoneType, snakehead::NoneType>* src = snakehead::make<::generator_value_loops::count>(4);
+    snakehead::Generator<snakehead::Int, snakehead::NoneType, snakehead::NoneType>* src = snakehead::make<::snk::generator_value_loops::count>(4);
     snakehead::Int v;
-    ::generator_value_loops::doubled* doubled_1 = snakehead::make<::generator_value_loops::doubled>(src);
+    ::snk::generator_value_loops::doubled* doubled_1 = snakehead::make<::snk::generator_value_loops::doubled>(src);
     snakehead::try_(
         [&] {
             SNK_FRAME(void);
@@ -647,7 +647,7 @@ void main()
     snakehead::print("left", tmp_1);
     snakehead::list<Shape*> shapes{snakehead::make<Shape>(), snakehead::make<Square>()};
     snakehead::Int c;
-    ::generator_value_loops::all_corners* all_corners_1 = snakehead::make<::generator_value_loops::all_corners>(shapes);
+    ::snk::generator_value_loops::all_corners* all_corners_1 = snakehead::make<::snk::generator_value_loops::all_corners>(shapes);
     snakehead::try_(
         [&] {
             SNK_FRAME(void);
@@ -661,7 +661,7 @@ void main()
             snakehead::close_generator(all_corners_1);
         }));
     SNK_PASS
-    ::generator_value_loops::all_corners* all_corners_2 = snakehead::make<::generator_value_loops::all_corners>(shapes);
+    ::snk::generator_value_loops::all_corners* all_corners_2 = snakehead::make<::snk::generator_value_loops::all_corners>(shapes);
     snakehead::try_(
         [&] {
             SNK_FRAME(void);
@@ -679,4 +679,4 @@ void main()
     snakehead::print("end");
 }
 
-}  // namespace generator_value_loops
+}  // namespace snk::generator_value_loops

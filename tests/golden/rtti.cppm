@@ -20,7 +20,7 @@ export module rtti;
 
 import snakehead;
 
-export namespace rtti {
+export namespace snk::rtti {
 
 // L54: class Color(Enum):
 enum class Color { RED, GREEN };
@@ -244,4 +244,4 @@ void attributes(Shape* s);
 // L135: def main() -> None:
 void main();
 
-}  // namespace rtti
+}  // namespace snk::rtti

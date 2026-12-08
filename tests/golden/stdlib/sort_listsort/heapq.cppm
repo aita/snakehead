@@ -29,7 +29,7 @@ export module heapq;
 
 import snakehead;
 
-namespace heapq {
+namespace snk::heapq {
 
 template <class T> snakehead::list<T> _sorted_entries(snakehead::list<snakehead::Int> h,
                                                       snakehead::list<T> values,
@@ -39,9 +39,9 @@ template <class T> void _merge_siftup(snakehead::list<snakehead::Int> h, snakehe
                                       snakehead::list<T> values,
                                       snakehead::list<snakehead::Int> orders, bool reverse);
 
-}  // namespace heapq
+}  // namespace snk::heapq
 
-export namespace heapq {
+export namespace snk::heapq {
 
 // L70: def nsmallest[T: Ordered](n: int, iterable: Iterable[T]) -> list[T]:
 // The n smallest elements, by CPython's nsmallest: min() for n == 1, sorted(iterable)[:n]
@@ -100,7 +100,7 @@ template <class T> snakehead::list<T> nsmallest(snakehead::Int n, snakehead::Ite
     std::uint64_t i_left_1 = snakehead::range_count(i_from_1, i_to_1, i_by_1);
     for (std::int64_t i = snakehead::range_last(i_from_1, i_to_1,
                                                 i_by_1).value(); i_left_1-- != 0; i = snakehead::range_next(i, -1)) {
-        ::heapq::_merge_siftup<T>(h, i, values, orders, true);
+        ::snk::heapq::_merge_siftup<T>(h, i, values, orders, true);
         SNK_CHECK(86);
     }
     T top = values[h[0]];
@@ -109,14 +109,15 @@ template <class T> snakehead::list<T> nsmallest(snakehead::Int n, snakehead::Ite
         if (elem < top) {
             values.store(h[0]) = snakehead::shaded(elem);
             orders.store(h[0]) = order;
-            ::heapq::_merge_siftup<T>(h, 0, values, orders, true);
+            ::snk::heapq::_merge_siftup<T>(h, 0, values, orders, true);
             SNK_CHECK(93);
             top = values[h[0]];
             order += 1;
         }
     }
     // L96: return _sorted_entries(h, values, orders, False)
-    snakehead::list<T> _sorted_entries_1 = ::heapq::_sorted_entries<T>(h, values, orders, false);
+    snakehead::list<T> _sorted_entries_1 = ::snk::heapq::_sorted_entries<T>(h, values, orders,
+                                                                            false);
     SNK_CHECK(96);
     return _sorted_entries_1;
 }
@@ -178,7 +179,7 @@ template <class T> snakehead::list<T> nlargest(snakehead::Int n, snakehead::Iter
     std::uint64_t i_left_1 = snakehead::range_count(i_from_1, i_to_1, i_by_1);
     for (std::int64_t i = snakehead::range_last(i_from_1, i_to_1,
                                                 i_by_1).value(); i_left_1-- != 0; i = snakehead::range_next(i, -1)) {
-        ::heapq::_merge_siftup<T>(h, i, values, orders, false);
+        ::snk::heapq::_merge_siftup<T>(h, i, values, orders, false);
         SNK_CHECK(115);
     }
     T top = values[h[0]];
@@ -187,21 +188,22 @@ template <class T> snakehead::list<T> nlargest(snakehead::Int n, snakehead::Iter
         if (top < elem) {
             values.store(h[0]) = snakehead::shaded(elem);
             orders.store(h[0]) = order;
-            ::heapq::_merge_siftup<T>(h, 0, values, orders, false);
+            ::snk::heapq::_merge_siftup<T>(h, 0, values, orders, false);
             SNK_CHECK(122);
             top = values[h[0]];
             order -= 1;
         }
     }
     // L125: return _sorted_entries(h, values, orders, True)
-    snakehead::list<T> _sorted_entries_1 = ::heapq::_sorted_entries<T>(h, values, orders, true);
+    snakehead::list<T> _sorted_entries_1 = ::snk::heapq::_sorted_entries<T>(h, values, orders,
+                                                                            true);
     SNK_CHECK(125);
     return _sorted_entries_1;
 }
 
-}  // namespace heapq
+}  // namespace snk::heapq
 
-namespace heapq {
+namespace snk::heapq {
 
 // L134: lambda e:
 template <class T>
@@ -318,7 +320,8 @@ template <class T> void _merge_siftdown(snakehead::list<snakehead::Int> h, snake
         //           h[pos] = parent
         //           pos = parentpos
         //           continue
-        bool _merge_before_1 = ::heapq::_merge_before<T>(values, orders, newitem, parent, reverse);
+        bool _merge_before_1 = ::snk::heapq::_merge_before<T>(values, orders, newitem, parent,
+                                                              reverse);
         SNK_CHECK(308);
         if (_merge_before_1) {
             h.store(pos) = parent;
@@ -346,8 +349,8 @@ template <class T> void _merge_siftup(snakehead::list<snakehead::Int> h, snakehe
         //           childpos = rightpos
         bool and_1 = rightpos < endpos;
         if (and_1) {
-            bool _merge_before_1 = ::heapq::_merge_before<T>(values, orders, h[childpos],
-                                                             h[rightpos], reverse);
+            bool _merge_before_1 = ::snk::heapq::_merge_before<T>(values, orders, h[childpos],
+                                                                  h[rightpos], reverse);
             SNK_CHECK(323);
             and_1 = !_merge_before_1;
         }
@@ -359,8 +362,8 @@ template <class T> void _merge_siftup(snakehead::list<snakehead::Int> h, snakehe
         childpos = 2 * pos + 1;
     }
     h.store(pos) = newitem;
-    ::heapq::_merge_siftdown<T>(h, startpos, pos, values, orders, reverse);
+    ::snk::heapq::_merge_siftdown<T>(h, startpos, pos, values, orders, reverse);
     SNK_CHECK(329);
 }
 
-}  // namespace heapq
+}  // namespace snk::heapq

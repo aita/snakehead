@@ -21,7 +21,7 @@ import guarded;
 import stage;
 import stage.lights;
 
-export namespace toplevel {
+export namespace snk::toplevel {
 
 inline snakehead::Int TOTAL{};
 inline snakehead::Int i{};
@@ -62,4 +62,4 @@ void __snk_init();
 // L4: import counts import guarded import stage.lights from counts import COUNTS print("top starts") TOTAL = 0 for i in range(4):
 void __snk_start();
 
-}  // namespace toplevel
+}  // namespace snk::toplevel

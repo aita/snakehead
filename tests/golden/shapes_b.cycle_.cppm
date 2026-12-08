@@ -11,19 +11,19 @@ export module shapes_b.cycle_;
 
 import snakehead;
 
-export namespace shapes_b {
+export namespace snk::shapes_b {
 
 struct Square;
 
-}  // namespace shapes_b
+}  // namespace snk::shapes_b
 
-export namespace shapes_a {
+export namespace snk::shapes_a {
 
 struct Shape;
 
-}  // namespace shapes_a
+}  // namespace snk::shapes_a
 
-export namespace shapes_a {
+export namespace snk::shapes_a {
 
 // L6: class Shape:
 struct Shape : snakehead::Object {
@@ -40,7 +40,7 @@ inline snakehead::list<Shape*> registry = snakehead::list<Shape*>::of_object(nul
 inline snakehead::Int count{};
 
 // L17: def make_square(n: int) -> shapes_b.Square:
-::shapes_b::Square* make_square(snakehead::Int n);
+::snk::shapes_b::Square* make_square(snakehead::Int n);
 
 // L25: def describe(s: Shape) -> str:
 snakehead::str describe(Shape* s);
@@ -60,12 +60,12 @@ void __snk_top();
 // The module's initialisation (shapes_a.py's top): it runs once, at the first import of the module (again after one that raised).
 void __snk_init();
 
-}  // namespace shapes_a
+}  // namespace snk::shapes_a
 
-export namespace shapes_b {
+export namespace snk::shapes_b {
 
 // L9: class Square(Shape):
-struct Square : ::shapes_a::Shape {
+struct Square : ::snk::shapes_a::Shape {
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
     snakehead::Int side{};
@@ -80,7 +80,7 @@ struct Square : ::shapes_a::Shape {
 };
 
 // L17: def label(s: Shape) -> str:
-snakehead::str label(::shapes_a::Shape* s);
+snakehead::str label(::snk::shapes_a::Shape* s);
 
 // shapes_b.py's top, which the initialisation runs.
 void __snk_top();
@@ -88,4 +88,4 @@ void __snk_top();
 // The module's initialisation (shapes_b.py's top): it runs once, at the first import of the module (again after one that raised).
 void __snk_init();
 
-}  // namespace shapes_b
+}  // namespace snk::shapes_b

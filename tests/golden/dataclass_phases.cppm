@@ -17,7 +17,7 @@ export module dataclass_phases;
 
 import snakehead;
 
-export namespace dataclass_phases {
+export namespace snk::dataclass_phases {
 
 // L9: class BadValue(Exception):
 struct BadValue : snakehead::Exception {
@@ -142,4 +142,4 @@ void make(snakehead::str name, double value);
 // L69: def main() -> None:
 void main();
 
-}  // namespace dataclass_phases
+}  // namespace snk::dataclass_phases

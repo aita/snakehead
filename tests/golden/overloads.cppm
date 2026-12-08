@@ -20,7 +20,7 @@ export module overloads;
 
 import snakehead;
 
-namespace overloads {
+namespace snk::overloads {
 
 template <class... Ts>
 std::string union_text_(const std::variant<Ts...>& v)
@@ -46,9 +46,9 @@ std::string union_repr_(const std::variant<Ts...>& v)
     }, v);
 }
 
-}  // namespace overloads
+}  // namespace snk::overloads
 
-export namespace overloads {
+export namespace snk::overloads {
 
 // L10: @dataclass
 // L11: class Box:
@@ -88,4 +88,4 @@ std::variant<double, snakehead::Int, snakehead::str> parse(std::variant<snakehea
 // L57: def main() -> None:
 void main();
 
-}  // namespace overloads
+}  // namespace snk::overloads

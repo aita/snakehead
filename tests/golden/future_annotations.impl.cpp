@@ -16,7 +16,7 @@ module future_annotations;
 
 import snakehead;
 
-namespace future_annotations {
+namespace snk::future_annotations {
 
 // (the __init__ @dataclass generates)
 void Node::init_(snakehead::Int value, Tree* tree, snakehead::list<Node*> children)
@@ -68,7 +68,7 @@ Node* Tree::deepest()
     SNK_ENTER();
     Node* best = root;
     Node* n;
-    ::future_annotations::Node_walk* Node_walk_1 = snakehead::make<::future_annotations::Node_walk>(root);
+    ::snk::future_annotations::Node_walk* Node_walk_1 = snakehead::make<::snk::future_annotations::Node_walk>(root);
     while (Node_walk_1->__snk_next(n)) {
         SNK_SAFEPOINT(44);
         if (n->value > best->value) {
@@ -192,7 +192,7 @@ snakehead::Iterator<Node*>* Node::walk()
     static constexpr snakehead::Function fn_{"walk", "future_annotations.py", 25};
     SNK_FRAME(snakehead::Iterator<Node*>*);
     SNK_ENTER();
-    return snakehead::make<::future_annotations::Node_walk>(this);
+    return snakehead::make<::snk::future_annotations::Node_walk>(this);
 }
 
 // L50: def build(values: list[int]) -> Tree:
@@ -231,7 +231,7 @@ snakehead::Int total(Tree* tree)
     // L59: return sum(n.value for n in tree.root.walk())
     snakehead::list<snakehead::Int> __snk_comp_59_14;
     Node* __snk_v_n_59_14;
-    ::future_annotations::Node_walk* Node_walk_1 = snakehead::make<::future_annotations::Node_walk>(tree->root);
+    ::snk::future_annotations::Node_walk* Node_walk_1 = snakehead::make<::snk::future_annotations::Node_walk>(tree->root);
     while (Node_walk_1->__snk_next(__snk_v_n_59_14)) {
         SNK_SAFEPOINT(59);
         __snk_comp_59_14.append(__snk_v_n_59_14->value);
@@ -250,7 +250,7 @@ snakehead::Int depth(Node* node)
     for (Node* c : node->children) {
         SNK_SAFEPOINT(64);
         // L65: d = max(d, 1 + depth(c))
-        snakehead::Int depth_1 = ::future_annotations::depth(c);
+        snakehead::Int depth_1 = ::snk::future_annotations::depth(c);
         SNK_CHECK(65);
         d = snakehead::max_of<snakehead::Int>(d, 1 + depth_1);
     }
@@ -263,24 +263,24 @@ void main()
     static constexpr snakehead::Function fn_{"main", "future_annotations.py", 69};
     SNK_FRAME(void);
     SNK_ENTER();
-    Tree* tree = ::future_annotations::build(snakehead::list<snakehead::Int>{4, 1, 6, 3, 8});
+    Tree* tree = ::snk::future_annotations::build(snakehead::list<snakehead::Int>{4, 1, 6, 3, 8});
     SNK_CHECK(70);
     // L71: print(tree.count, total(tree))
     snakehead::Int tmp_1 = tree->count;
-    snakehead::Int total_1 = ::future_annotations::total(tree);
+    snakehead::Int total_1 = ::snk::future_annotations::total(tree);
     SNK_CHECK(71);
     snakehead::print(tmp_1, total_1);
     // L72: print(tree.deepest().value, depth(tree.root))
     Node* deepest_1 = tree->deepest();
     SNK_CHECK(72);
     snakehead::Int tmp_2 = deepest_1->value;
-    snakehead::Int depth_1 = ::future_annotations::depth(tree->root);
+    snakehead::Int depth_1 = ::snk::future_annotations::depth(tree->root);
     SNK_CHECK(72);
     snakehead::print(tmp_2, depth_1);
     // L73: print([n.value for n in tree.root.walk()])
     snakehead::list<snakehead::Int> __snk_comp_73_10;
     Node* __snk_v_n_73_10;
-    ::future_annotations::Node_walk* Node_walk_1 = snakehead::make<::future_annotations::Node_walk>(tree->root);
+    ::snk::future_annotations::Node_walk* Node_walk_1 = snakehead::make<::snk::future_annotations::Node_walk>(tree->root);
     while (Node_walk_1->__snk_next(__snk_v_n_73_10)) {
         SNK_SAFEPOINT(73);
         __snk_comp_73_10.append(__snk_v_n_73_10->value);
@@ -289,4 +289,4 @@ void main()
     snakehead::print(__snk_comp_73_10);
 }
 
-}  // namespace future_annotations
+}  // namespace snk::future_annotations

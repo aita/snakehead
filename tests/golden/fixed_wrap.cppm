@@ -24,14 +24,14 @@ export module fixed_wrap;
 
 import snakehead;
 
-namespace fixed_wrap {
+namespace snk::fixed_wrap {
 
 // reflection's string pool: the names in this module's member tables (N6)
 inline constexpr char reflect_pool_[] = "white\000black\000occupied\000armour\000";
 
-}  // namespace fixed_wrap
+}  // namespace snk::fixed_wrap
 
-export namespace fixed_wrap {
+export namespace snk::fixed_wrap {
 
 constexpr std::uint64_t FILE_A = static_cast<std::uint64_t>(72340172838076673);
 constexpr std::uint64_t FILE_H = std::uint64_t{9259542123273814144ULL};
@@ -151,4 +151,4 @@ void kept();
 // L113: def main() -> None:
 void main();
 
-}  // namespace fixed_wrap
+}  // namespace snk::fixed_wrap

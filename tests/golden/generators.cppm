@@ -18,7 +18,7 @@ export module generators;
 
 import snakehead;
 
-export namespace generators {
+export namespace snk::generators {
 
 snakehead::Int check(snakehead::Int x);
 
@@ -189,7 +189,7 @@ struct shifted final : snakehead::Generator<snakehead::Int, snakehead::NoneType,
     static constexpr bool holds_exc = false;
     snakehead::Int n;
     snakehead::Int s;
-    ::generators::squares* squares_1 = nullptr;
+    ::snk::generators::squares* squares_1 = nullptr;
 
     explicit shifted(snakehead::Int n);
 
@@ -434,4 +434,4 @@ snakehead::Int check(snakehead::Int x);
 // L154: def main() -> None:
 void main();
 
-}  // namespace generators
+}  // namespace snk::generators

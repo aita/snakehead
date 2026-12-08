@@ -22,7 +22,7 @@ export module match_statements;
 
 import snakehead;
 
-export namespace match_statements {
+export namespace snk::match_statements {
 
 // L10: class Color(Enum):
 enum class Color { RED, GREEN, BLUE };
@@ -192,4 +192,4 @@ snakehead::list<snakehead::str> rows(snakehead::list<std::pair<snakehead::str,
 // L224: def main() -> None:
 void main();
 
-}  // namespace match_statements
+}  // namespace snk::match_statements

@@ -23,7 +23,7 @@ export module classes;
 
 import snakehead;
 
-export namespace classes {
+export namespace snk::classes {
 
 // L15: @dataclass(frozen=True)
 // L16: class P:
@@ -132,4 +132,4 @@ struct Cursor : snakehead::Object {
 // L70: def main() -> None:
 void main();
 
-}  // namespace classes
+}  // namespace snk::classes

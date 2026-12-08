@@ -14,7 +14,7 @@ module fault_order;
 
 import snakehead;
 
-namespace fault_order {
+namespace snk::fault_order {
 
 // L5: def say(v: int) -> int:
 snakehead::Int say(snakehead::Int v)
@@ -34,9 +34,9 @@ void main()
     SNK_ENTER();
     snakehead::list<snakehead::Int> ys{1, 2};
     // L12: print(say(1) + ys[5])
-    snakehead::Int say_1 = ::fault_order::say(1);
+    snakehead::Int say_1 = ::snk::fault_order::say(1);
     SNK_CHECK(12);
     snakehead::print(say_1 + ys[5]);
 }
 
-}  // namespace fault_order
+}  // namespace snk::fault_order

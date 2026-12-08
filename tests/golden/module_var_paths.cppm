@@ -15,7 +15,7 @@ export module module_var_paths;
 
 import snakehead;
 
-export namespace module_var_paths {
+export namespace snk::module_var_paths {
 
 // L7: class Skip(Exception):
 struct Skip : snakehead::Exception {
@@ -61,4 +61,4 @@ void __snk_init();
 // L17: if len(sys.argv) < 100:
 void __snk_start();
 
-}  // namespace module_var_paths
+}  // namespace snk::module_var_paths

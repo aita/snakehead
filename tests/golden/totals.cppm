@@ -15,7 +15,7 @@ export module totals;
 
 import snakehead;
 
-export namespace totals {
+export namespace snk::totals {
 
 // L5: class Tally:
 struct Tally : snakehead::Object {
@@ -33,4 +33,4 @@ struct Tally : snakehead::Object {
     void trace_fields(snakehead::Tracer& t) const;
 };
 
-}  // namespace totals
+}  // namespace snk::totals

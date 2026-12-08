@@ -16,7 +16,7 @@ export module two_phase;
 
 import snakehead;
 
-export namespace two_phase {
+export namespace snk::two_phase {
 
 // L8: class BadSize(Exception):
 struct BadSize : snakehead::Exception {
@@ -126,4 +126,4 @@ snakehead::Int make_grid(snakehead::Int n);
 // L66: def main() -> None:
 void main();
 
-}  // namespace two_phase
+}  // namespace snk::two_phase

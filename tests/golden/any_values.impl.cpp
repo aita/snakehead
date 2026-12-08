@@ -14,7 +14,7 @@ module any_values;
 
 import snakehead;
 
-namespace any_values {
+namespace snk::any_values {
 
 // L7: def __init__(self, name: str) -> None:
 void Shape::init_(snakehead::str name)
@@ -146,7 +146,7 @@ snakehead::str describe(snakehead::Any v)
         for (snakehead::Any __snk_v_x_40_49 : tmp_7) {
             SNK_SAFEPOINT(40);
             // L40: [describe(x) for x in v])
-            snakehead::str describe_1 = ::any_values::describe(__snk_v_x_40_49);
+            snakehead::str describe_1 = ::snk::any_values::describe(__snk_v_x_40_49);
             SNK_CHECK(40);
             __snk_comp_40_49.append(describe_1);
         }
@@ -164,7 +164,7 @@ snakehead::str describe(snakehead::Any v)
             // L42: [k + "=" + describe(v[k]) for k in v])
             snakehead::dict<snakehead::str, snakehead::Any> tmp_10 = snakehead::unbox_dict(v);
             SNK_CHECK(42);
-            snakehead::str describe_2 = ::any_values::describe(tmp_10[__snk_v_k_42_35]);
+            snakehead::str describe_2 = ::snk::any_values::describe(tmp_10[__snk_v_k_42_35]);
             SNK_CHECK(42);
             __snk_comp_42_35.append(__snk_v_k_42_35 + "=" + describe_2);
         }
@@ -243,19 +243,19 @@ void main()
     for (snakehead::Any x : xs) {
         SNK_SAFEPOINT(69);
         // L70: print(describe(x))
-        snakehead::str describe_1 = ::any_values::describe(x);
+        snakehead::str describe_1 = ::snk::any_values::describe(x);
         SNK_CHECK(70);
         snakehead::print(describe_1);
     }
     xs.append(snakehead::box(snakehead::dict<snakehead::str,
                              snakehead::Any>{{"k", snakehead::box(snakehead::Int(1))}, {"j", snakehead::box(snakehead::list<snakehead::Any>{snakehead::Any()})}}));
     // L72: print(describe(xs[-1]))
-    snakehead::str describe_2 = ::any_values::describe(xs[-1]);
+    snakehead::str describe_2 = ::snk::any_values::describe(xs[-1]);
     SNK_CHECK(72);
     snakehead::print(describe_2);
     // L73: print(len(xs), total(xs))
     snakehead::Int tmp_1 = snakehead::len(xs);
-    snakehead::Int total_1 = ::any_values::total(xs);
+    snakehead::Int total_1 = ::snk::any_values::total(xs);
     SNK_CHECK(73);
     snakehead::print(tmp_1, total_1);
     snakehead::dict<snakehead::str, snakehead::Any> config = snakehead::dict<snakehead::str, snakehead::Any>{{"width", snakehead::box(snakehead::Int(640))},
@@ -285,7 +285,7 @@ void main()
     for (auto [key, value] : config.items()) {
         SNK_SAFEPOINT(85);
         // L86: print(key, describe(value))
-        snakehead::str describe_3 = ::any_values::describe(value);
+        snakehead::str describe_3 = ::snk::any_values::describe(value);
         SNK_CHECK(86);
         snakehead::print(key, describe_3);
     }
@@ -313,7 +313,7 @@ void main()
         SNK_CHECK(97);
         snakehead::print("side", tmp_6->side);
     }
-    snakehead::Any a = ::any_values::first(xs);
+    snakehead::Any a = ::snk::any_values::first(xs);
     SNK_CHECK(99);
     if (snakehead::any_is_int(a)) {
         // L101: print("first", a)
@@ -322,13 +322,13 @@ void main()
         snakehead::print("first", tmp_7);
     }
     // L102: print(describe(bump(5)), describe(bump("x")))
-    snakehead::Any bump_1 = ::any_values::bump(snakehead::box(snakehead::Int(5)));
+    snakehead::Any bump_1 = ::snk::any_values::bump(snakehead::box(snakehead::Int(5)));
     SNK_CHECK(102);
-    snakehead::str describe_4 = ::any_values::describe(bump_1);
+    snakehead::str describe_4 = ::snk::any_values::describe(bump_1);
     SNK_CHECK(102);
-    snakehead::Any bump_2 = ::any_values::bump(snakehead::box(snakehead::str("x")));
+    snakehead::Any bump_2 = ::snk::any_values::bump(snakehead::box(snakehead::str("x")));
     SNK_CHECK(102);
-    snakehead::str describe_5 = ::any_values::describe(bump_2);
+    snakehead::str describe_5 = ::snk::any_values::describe(bump_2);
     SNK_CHECK(102);
     snakehead::print(describe_4, describe_5);
     snakehead::list<snakehead::Any> nested{snakehead::box(snakehead::list<snakehead::Any>{snakehead::box(snakehead::Int(1)),
@@ -355,9 +355,9 @@ void main()
         cur = tmp_9[-1];
     }
     // L110: print("depth", depth, describe(cur))
-    snakehead::str describe_6 = ::any_values::describe(cur);
+    snakehead::str describe_6 = ::snk::any_values::describe(cur);
     SNK_CHECK(110);
     snakehead::print("depth", depth, describe_6);
 }
 
-}  // namespace any_values
+}  // namespace snk::any_values

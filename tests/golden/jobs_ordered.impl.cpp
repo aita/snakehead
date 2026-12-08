@@ -17,7 +17,7 @@ module jobs_ordered;
 
 import snakehead;
 
-namespace jobs_ordered {
+namespace snk::jobs_ordered {
 
 // L10: def __init__(self, n: int) -> None:
 void Odd::init_(snakehead::Int n)
@@ -85,12 +85,12 @@ void main()
     SNK_FRAME(void);
     SNK_ENTER();
     snakehead::print_with(" ", ": ", "main");
-    snakehead::Job<snakehead::list<snakehead::Int>>* a = snakehead::submit_job(+[](snakehead::str a0, snakehead::Int a1) -> snakehead::list<snakehead::Int> { return ::jobs_ordered::count(a0, a1); },
+    snakehead::Job<snakehead::list<snakehead::Int>>* a = snakehead::submit_job(+[](snakehead::str a0, snakehead::Int a1) -> snakehead::list<snakehead::Int> { return ::snk::jobs_ordered::count(a0, a1); },
                                                                                "a", 3);
     snakehead::print("submitted a", a->done());
     snakehead::list<snakehead::Job<snakehead::list<snakehead::Int>>*> __snk_comp_35_9;
     for (std::int64_t __snk_v_k_35_9 = 0; __snk_v_k_35_9 < 3; __snk_v_k_35_9++) {
-        __snk_comp_35_9.append(snakehead::submit_job(+[](snakehead::str a0, snakehead::Int a1) -> snakehead::list<snakehead::Int> { return ::jobs_ordered::count(a0, a1); },
+        __snk_comp_35_9.append(snakehead::submit_job(+[](snakehead::str a0, snakehead::Int a1) -> snakehead::list<snakehead::Int> { return ::snk::jobs_ordered::count(a0, a1); },
                                                      snakehead::format("b", __snk_v_k_35_9),
                                                      snakehead::Int(__snk_v_k_35_9) + 1));
     }
@@ -98,7 +98,7 @@ void main()
     snakehead::list<snakehead::Job<snakehead::Int>*> __snk_comp_36_9;
     for (snakehead::Int __snk_v_n_36_9 : snakehead::list<snakehead::Int>{4, 7, 10}) {
         SNK_SAFEPOINT(36);
-        __snk_comp_36_9.append(snakehead::submit_job(+[](snakehead::Int a0) -> snakehead::Int { return ::jobs_ordered::check(a0); },
+        __snk_comp_36_9.append(snakehead::submit_job(+[](snakehead::Int a0) -> snakehead::Int { return ::snk::jobs_ordered::check(a0); },
                                                      __snk_v_n_36_9));
     }
     snakehead::list<snakehead::Job<snakehead::Int>*> cs = __snk_comp_36_9;
@@ -139,4 +139,4 @@ void main()
     snakehead::print(tmp_3);
 }
 
-}  // namespace jobs_ordered
+}  // namespace snk::jobs_ordered

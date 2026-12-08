@@ -14,7 +14,7 @@ module generator_except_as_twice;
 
 import snakehead;
 
-namespace generator_except_as_twice {
+namespace snk::generator_except_as_twice {
 
 g::g() {}
 
@@ -107,7 +107,7 @@ void main()
     SNK_FRAME(void);
     SNK_ENTER();
     snakehead::Int v;
-    ::generator_except_as_twice::g* g_1 = snakehead::make<::generator_except_as_twice::g>();
+    ::snk::generator_except_as_twice::g* g_1 = snakehead::make<::snk::generator_except_as_twice::g>();
     while (g_1->__snk_next(v)) {
         SNK_SAFEPOINT(20);
         snakehead::print(v);
@@ -115,4 +115,4 @@ void main()
     SNK_CHECK(20);
 }
 
-}  // namespace generator_except_as_twice
+}  // namespace snk::generator_except_as_twice

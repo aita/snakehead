@@ -14,7 +14,7 @@ export module closure_varargs;
 
 import snakehead;
 
-export namespace closure_varargs {
+export namespace snk::closure_varargs {
 
 // L8: def f(a: int, /, *rest: int, k: int = scale, m: str = "x") -> str:
 struct f_closure_8_4 {
@@ -30,4 +30,4 @@ void outer(snakehead::Int base);
 // L18: def main() -> None:
 void main();
 
-}  // namespace closure_varargs
+}  // namespace snk::closure_varargs

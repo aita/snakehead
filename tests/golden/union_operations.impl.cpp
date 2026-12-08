@@ -19,7 +19,7 @@ module union_operations;
 
 import snakehead;
 
-namespace union_operations {
+namespace snk::union_operations {
 
 // (the __init__ @dataclass generates)
 void Tagged::init_(std::variant<snakehead::Int, snakehead::str, std::monostate> tag,
@@ -180,30 +180,30 @@ void main()
     SNK_FRAME(void);
     SNK_ENTER();
     // L66: print(same(1, 1), same(1, "1"), same("a", "a"), same("a", "b"), same(2, 3))
-    bool same_1 = ::union_operations::same(std::variant<snakehead::Int,
-                                           snakehead::str>{std::in_place_index<0>, 1},
-                                           std::variant<snakehead::Int,
-                                           snakehead::str>{std::in_place_index<0>, 1});
+    bool same_1 = ::snk::union_operations::same(std::variant<snakehead::Int,
+                                                snakehead::str>{std::in_place_index<0>, 1},
+                                                std::variant<snakehead::Int,
+                                                snakehead::str>{std::in_place_index<0>, 1});
     SNK_CHECK(66);
-    bool same_2 = ::union_operations::same(std::variant<snakehead::Int,
-                                           snakehead::str>{std::in_place_index<0>, 1},
-                                           std::variant<snakehead::Int,
-                                           snakehead::str>{std::in_place_index<1>, "1"});
+    bool same_2 = ::snk::union_operations::same(std::variant<snakehead::Int,
+                                                snakehead::str>{std::in_place_index<0>, 1},
+                                                std::variant<snakehead::Int,
+                                                snakehead::str>{std::in_place_index<1>, "1"});
     SNK_CHECK(66);
-    bool same_3 = ::union_operations::same(std::variant<snakehead::Int,
-                                           snakehead::str>{std::in_place_index<1>, "a"},
-                                           std::variant<snakehead::Int,
-                                           snakehead::str>{std::in_place_index<1>, "a"});
+    bool same_3 = ::snk::union_operations::same(std::variant<snakehead::Int,
+                                                snakehead::str>{std::in_place_index<1>, "a"},
+                                                std::variant<snakehead::Int,
+                                                snakehead::str>{std::in_place_index<1>, "a"});
     SNK_CHECK(66);
-    bool same_4 = ::union_operations::same(std::variant<snakehead::Int,
-                                           snakehead::str>{std::in_place_index<1>, "a"},
-                                           std::variant<snakehead::Int,
-                                           snakehead::str>{std::in_place_index<1>, "b"});
+    bool same_4 = ::snk::union_operations::same(std::variant<snakehead::Int,
+                                                snakehead::str>{std::in_place_index<1>, "a"},
+                                                std::variant<snakehead::Int,
+                                                snakehead::str>{std::in_place_index<1>, "b"});
     SNK_CHECK(66);
-    bool same_5 = ::union_operations::same(std::variant<snakehead::Int,
-                                           snakehead::str>{std::in_place_index<0>, 2},
-                                           std::variant<snakehead::Int,
-                                           snakehead::str>{std::in_place_index<0>, 3});
+    bool same_5 = ::snk::union_operations::same(std::variant<snakehead::Int,
+                                                snakehead::str>{std::in_place_index<0>, 2},
+                                                std::variant<snakehead::Int,
+                                                snakehead::str>{std::in_place_index<0>, 3});
     SNK_CHECK(66);
     snakehead::print(same_1, same_2, same_3, same_4, same_5);
     snakehead::list<std::variant<snakehead::Int, snakehead::str, std::monostate>> keys{std::variant<snakehead::Int,
@@ -229,7 +229,7 @@ void main()
     for (std::variant<snakehead::Int, snakehead::str, std::monostate> __snk_v_k_68_10 : keys) {
         SNK_SAFEPOINT(68);
         // L68: [describe(k) for k in keys])
-        snakehead::str describe_1 = ::union_operations::describe(__snk_v_k_68_10);
+        snakehead::str describe_1 = ::snk::union_operations::describe(__snk_v_k_68_10);
         SNK_CHECK(68);
         __snk_comp_68_10.append(describe_1);
     }
@@ -287,4 +287,4 @@ void main()
                      !a->eq_(snakehead::init(snakehead::make<Tagged>(), std::variant<snakehead::Int, snakehead::str, std::monostate>{std::in_place_index<2>}, snakehead::list<std::variant<snakehead::Int, snakehead::str>>())));
 }
 
-}  // namespace union_operations
+}  // namespace snk::union_operations

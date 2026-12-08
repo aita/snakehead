@@ -17,7 +17,7 @@ module generator_dropped_fault;
 
 import snakehead;
 
-namespace generator_dropped_fault {
+namespace snk::generator_dropped_fault {
 
 indexing::indexing(snakehead::list<snakehead::Int> xs) : xs(xs) {}
 
@@ -365,23 +365,23 @@ void main()
     static constexpr snakehead::Function fn_{"main", "generator_dropped_fault.py", 34};
     SNK_FRAME(void);
     SNK_ENTER();
-    snakehead::Iterator<snakehead::Int>* a = snakehead::make<::generator_dropped_fault::calm>("first");
+    snakehead::Iterator<snakehead::Int>* a = snakehead::make<::snk::generator_dropped_fault::calm>("first");
     // L36: print(next(a))
     snakehead::Int tmp_1 = snakehead::next_or_stop(a);
     SNK_CHECK(36);
     snakehead::print(tmp_1);
-    snakehead::Iterator<snakehead::Int>* d = snakehead::make<::generator_dropped_fault::dividing>(0);
+    snakehead::Iterator<snakehead::Int>* d = snakehead::make<::snk::generator_dropped_fault::dividing>(0);
     // L38: print(next(d))
     snakehead::Int tmp_2 = snakehead::next_or_stop(d);
     SNK_CHECK(38);
     snakehead::print(tmp_2);
-    snakehead::Iterator<snakehead::Int>* c = snakehead::make<::generator_dropped_fault::calm>("between");
+    snakehead::Iterator<snakehead::Int>* c = snakehead::make<::snk::generator_dropped_fault::calm>("between");
     // L40: print(next(c))
     snakehead::Int tmp_3 = snakehead::next_or_stop(c);
     SNK_CHECK(40);
     snakehead::print(tmp_3);
-    snakehead::Iterator<snakehead::Int>* i = snakehead::make<::generator_dropped_fault::indexing>(snakehead::list<snakehead::Int>{1,
-                                                                                                                                  2});
+    snakehead::Iterator<snakehead::Int>* i = snakehead::make<::snk::generator_dropped_fault::indexing>(snakehead::list<snakehead::Int>{1,
+                                                                                                                                       2});
     // L42: print(next(i))
     snakehead::Int tmp_4 = snakehead::next_or_stop(i);
     SNK_CHECK(42);
@@ -389,4 +389,4 @@ void main()
     snakehead::print("main ends");
 }
 
-}  // namespace generator_dropped_fault
+}  // namespace snk::generator_dropped_fault

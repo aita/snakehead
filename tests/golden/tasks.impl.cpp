@@ -28,7 +28,7 @@ module tasks;
 import snakehead;
 import mockcore;
 
-namespace tasks {
+namespace snk::tasks {
 
 // L21: def __init__(self, code: int) -> None:
 void Oops::init_(snakehead::Int code)
@@ -591,7 +591,7 @@ bool walker::__snk_step(snakehead::Awaitable*& out)
         }
         snakehead::print("walker starts", frame_1);
         // L70: w = await nap(2)
-        awaited_1 = snakehead::make<::tasks::nap>(2);
+        awaited_1 = snakehead::make<::snk::tasks::nap>(2);
     case 1:;
         if (snakehead::delegate(awaited_1, out)) {
             state = 1;
@@ -612,7 +612,8 @@ bool walker::__snk_step(snakehead::Awaitable*& out)
         }
         snakehead::print("walker woke", w, frame_2);
         // L72: texts = await load_all(["ab", "c"])
-        awaited_2 = snakehead::make<::tasks::load_all>(snakehead::list<snakehead::str>{"ab", "c"});
+        awaited_2 = snakehead::make<::snk::tasks::load_all>(snakehead::list<snakehead::str>{"ab",
+                                                                                            "c"});
     case 2:;
         if (snakehead::delegate(awaited_2, out)) {
             state = 2;
@@ -663,7 +664,7 @@ bool walker::__snk_step(snakehead::Awaitable*& out)
             return snakehead::raised_out(this);
         }
         // L77: n = await c.tick(2)
-        awaited_3 = snakehead::make<::tasks::Counter_tick>(c, 2);
+        awaited_3 = snakehead::make<::snk::tasks::Counter_tick>(c, 2);
     case 4:;
         if (snakehead::delegate(awaited_3, out)) {
             state = 4;
@@ -676,7 +677,8 @@ bool walker::__snk_step(snakehead::Awaitable*& out)
         }
         n = awaited_3->returned;
         snakehead::print("walker ticked", n, c->ticks);
-        snakehead::host_call_allocating(mockcore::spawn, snakehead::make<::tasks::child>("late"));
+        snakehead::host_call_allocating(mockcore::spawn,
+                                        snakehead::make<::snk::tasks::child>("late"));
         if (snakehead::raised()) {
             snakehead::tb_here(&fn_, 79);
             state = -1;
@@ -2015,7 +2017,7 @@ bool spawner::__snk_step(snakehead::Awaitable*& out)
         return snakehead::detail::already_running();
     case 0:
         t = snakehead::host_call_allocating(mockcore::spawn,
-                                            snakehead::make<::tasks::quick>("never"));
+                                            snakehead::make<::snk::tasks::quick>("never"));
         if (snakehead::raised()) {
             snakehead::tb_here(&fn_, 168);
             state = -1;
@@ -2028,7 +2030,7 @@ bool spawner::__snk_step(snakehead::Awaitable*& out)
             return snakehead::raised_out(this);
         }
         snakehead::host_call_allocating(mockcore::spawn,
-                                        snakehead::make<::tasks::waiter>("w-never", t));
+                                        snakehead::make<::snk::tasks::waiter>("w-never", t));
         if (snakehead::raised()) {
             snakehead::tb_here(&fn_, 170);
             state = -1;
@@ -2166,7 +2168,7 @@ bool scorer::body_2(snakehead::Awaitable*& out)
     switch (tstate_2) {
     case 0:
         // L200: await failing(3)
-        awaited_12 = snakehead::make<::tasks::failing>(3);
+        awaited_12 = snakehead::make<::snk::tasks::failing>(3);
     case 1:;
         if (snakehead::delegate(awaited_12, out)) {
             tstate_2 = 1;
@@ -2193,7 +2195,7 @@ bool scorer::__snk_step(snakehead::Awaitable*& out)
         return snakehead::detail::already_running();
     case 0:
         // L190: await nap(1) + await nap(1)
-        awaited_9 = snakehead::make<::tasks::nap>(1);
+        awaited_9 = snakehead::make<::snk::tasks::nap>(1);
     case 1:;
         if (snakehead::delegate(awaited_9, out)) {
             state = 1;
@@ -2206,7 +2208,7 @@ bool scorer::__snk_step(snakehead::Awaitable*& out)
         }
         awaited_1 = awaited_9->returned;
         // L190: await nap(1)
-        awaited_10 = snakehead::make<::tasks::nap>(1);
+        awaited_10 = snakehead::make<::snk::tasks::nap>(1);
     case 2:;
         if (snakehead::delegate(awaited_10, out)) {
             state = 2;
@@ -2298,7 +2300,7 @@ bool scorer::__snk_step(snakehead::Awaitable*& out)
         }
         snakehead::print("scorer points", tmp_1, tmp_2, frame_3);
         // L195: await load_all(["q"])) == 1:
-        awaited_11 = snakehead::make<::tasks::load_all>(snakehead::list<snakehead::str>{"q"});
+        awaited_11 = snakehead::make<::snk::tasks::load_all>(snakehead::list<snakehead::str>{"q"});
     case 5:;
         if (snakehead::delegate(awaited_11, out)) {
             state = 5;
@@ -2410,7 +2412,7 @@ bool scorer::__snk_step(snakehead::Awaitable*& out)
             return snakehead::raised_out(this);
         }
         // L207: await twice("ab"), await twice(3), frame())
-        awaited_13 = snakehead::make<::tasks::twice<snakehead::str>>("ab");
+        awaited_13 = snakehead::make<::snk::tasks::twice<snakehead::str>>("ab");
     case 9:;
         if (snakehead::delegate(awaited_13, out)) {
             state = 9;
@@ -2423,7 +2425,7 @@ bool scorer::__snk_step(snakehead::Awaitable*& out)
         }
         awaited_7 = awaited_13->returned;
         // L207: await twice(3), frame())
-        awaited_14 = snakehead::make<::tasks::twice<snakehead::Int>>(3);
+        awaited_14 = snakehead::make<::snk::tasks::twice<snakehead::Int>>(3);
     case 10:;
         if (snakehead::delegate(awaited_14, out)) {
             state = 10;
@@ -2642,7 +2644,7 @@ snakehead::Coroutine<snakehead::Int>* Counter::tick(snakehead::Int n)
     static constexpr snakehead::Function fn_{"tick", "tasks.py", 42};
     SNK_FRAME(snakehead::Coroutine<snakehead::Int>*);
     SNK_ENTER();
-    return snakehead::make<::tasks::Counter_tick>(this, n);
+    return snakehead::make<::snk::tasks::Counter_tick>(this, n);
 }
 
 // L224: def host_exceptions() -> None:
@@ -2698,73 +2700,77 @@ void setup()
     static constexpr snakehead::Function fn_{"setup", "tasks.py", 242};
     SNK_FRAME(void);
     SNK_ENTER();
-    ::tasks::host_exceptions();
+    ::snk::tasks::host_exceptions();
     SNK_CHECK(243);
-    snakehead::host_call_allocating(mockcore::spawn, snakehead::make<::tasks::walker>());
+    snakehead::host_call_allocating(mockcore::spawn, snakehead::make<::snk::tasks::walker>());
     SNK_CHECK(244);
     mockcore::Task* f = snakehead::host_call_allocating(mockcore::spawn,
-                                                        snakehead::make<::tasks::failing>(7));
+                                                        snakehead::make<::snk::tasks::failing>(7));
     SNK_CHECK(245);
-    snakehead::host_call_allocating(mockcore::spawn, snakehead::make<::tasks::waiter>("w-fail", f));
+    snakehead::host_call_allocating(mockcore::spawn,
+                                    snakehead::make<::snk::tasks::waiter>("w-fail", f));
     SNK_CHECK(246);
     snakehead::list<snakehead::BaseException*> seen_fail;
     snakehead::host_call_allocating(mockcore::spawn,
-                                    snakehead::make<::tasks::witness>("x-fail-1", f, seen_fail));
+                                    snakehead::make<::snk::tasks::witness>("x-fail-1", f, seen_fail));
     SNK_CHECK(248);
     snakehead::host_call_allocating(mockcore::spawn,
-                                    snakehead::make<::tasks::witness>("x-fail-2", f, seen_fail));
+                                    snakehead::make<::snk::tasks::witness>("x-fail-2", f, seen_fail));
     SNK_CHECK(249);
     mockcore::Task* g = snakehead::host_call_allocating(mockcore::spawn,
-                                                        snakehead::make<::tasks::faulting>(snakehead::list<snakehead::Int>{1, 2}));
+                                                        snakehead::make<::snk::tasks::faulting>(snakehead::list<snakehead::Int>{1, 2}));
     SNK_CHECK(250);
     snakehead::host_call_allocating(mockcore::spawn,
-                                    snakehead::make<::tasks::waiter>("w-fault", g));
+                                    snakehead::make<::snk::tasks::waiter>("w-fault", g));
     SNK_CHECK(251);
     mockcore::Task* s = snakehead::host_call_allocating(mockcore::spawn,
-                                                        snakehead::make<::tasks::sleeper>());
+                                                        snakehead::make<::snk::tasks::sleeper>());
     SNK_CHECK(252);
     snakehead::host_call_allocating(mockcore::spawn,
-                                    snakehead::make<::tasks::waiter>("w-cancel", s));
+                                    snakehead::make<::snk::tasks::waiter>("w-cancel", s));
     SNK_CHECK(253);
     snakehead::list<snakehead::BaseException*> seen_cancel;
     snakehead::host_call_allocating(mockcore::spawn,
-                                    snakehead::make<::tasks::witness>("x-cancel-1", s, seen_cancel));
+                                    snakehead::make<::snk::tasks::witness>("x-cancel-1", s, seen_cancel));
     SNK_CHECK(255);
     snakehead::host_call_allocating(mockcore::spawn,
-                                    snakehead::make<::tasks::witness>("x-cancel-2", s, seen_cancel));
+                                    snakehead::make<::snk::tasks::witness>("x-cancel-2", s, seen_cancel));
     SNK_CHECK(256);
-    snakehead::host_call_allocating(mockcore::spawn, snakehead::make<::tasks::canceller>(s, 2));
+    snakehead::host_call_allocating(mockcore::spawn,
+                                    snakehead::make<::snk::tasks::canceller>(s, 2));
     SNK_CHECK(257);
     mockcore::Task* sw = snakehead::host_call_allocating(mockcore::spawn,
-                                                         snakehead::make<::tasks::swallower>());
+                                                         snakehead::make<::snk::tasks::swallower>());
     SNK_CHECK(258);
     snakehead::host_call_allocating(mockcore::spawn,
-                                    snakehead::make<::tasks::waiter>("w-swallow", sw));
+                                    snakehead::make<::snk::tasks::waiter>("w-swallow", sw));
     SNK_CHECK(259);
-    snakehead::host_call_allocating(mockcore::spawn, snakehead::make<::tasks::canceller>(sw, 1));
+    snakehead::host_call_allocating(mockcore::spawn,
+                                    snakehead::make<::snk::tasks::canceller>(sw, 1));
     SNK_CHECK(260);
     mockcore::Task* st = snakehead::host_call_allocating(mockcore::spawn,
-                                                         snakehead::make<::tasks::stubborn>());
+                                                         snakehead::make<::snk::tasks::stubborn>());
     SNK_CHECK(261);
-    snakehead::host_call_allocating(mockcore::spawn, snakehead::make<::tasks::canceller>(st, 1));
+    snakehead::host_call_allocating(mockcore::spawn,
+                                    snakehead::make<::snk::tasks::canceller>(st, 1));
     SNK_CHECK(262);
-    snakehead::host_call_allocating(mockcore::spawn, snakehead::make<::tasks::bad_fetch>());
+    snakehead::host_call_allocating(mockcore::spawn, snakehead::make<::snk::tasks::bad_fetch>());
     SNK_CHECK(263);
     mockcore::Task* q = snakehead::host_call_allocating(mockcore::spawn,
-                                                        snakehead::make<::tasks::quick>("first"));
+                                                        snakehead::make<::snk::tasks::quick>("first"));
     SNK_CHECK(264);
     snakehead::host_call([](const auto& o, auto... a) { return o->cancel(a...); }, q);
     SNK_CHECK(265);
     snakehead::host_call_allocating(mockcore::spawn,
-                                    snakehead::make<::tasks::waiter>("w-quick", q));
+                                    snakehead::make<::snk::tasks::waiter>("w-quick", q));
     SNK_CHECK(266);
-    snakehead::host_call_allocating(mockcore::spawn, snakehead::make<::tasks::spawner>());
+    snakehead::host_call_allocating(mockcore::spawn, snakehead::make<::snk::tasks::spawner>());
     SNK_CHECK(267);
     Score* sc = snakehead::init(snakehead::make<Score>());
     SNK_CHECK(268);
-    snakehead::host_call_allocating(mockcore::spawn, snakehead::make<::tasks::scorer>(sc));
+    snakehead::host_call_allocating(mockcore::spawn, snakehead::make<::snk::tasks::scorer>(sc));
     SNK_CHECK(269);
-    snakehead::host_call_allocating(mockcore::spawn, snakehead::make<::tasks::meddler>(sc));
+    snakehead::host_call_allocating(mockcore::spawn, snakehead::make<::snk::tasks::meddler>(sc));
     SNK_CHECK(270);
 }
 
@@ -2782,4 +2788,4 @@ snakehead::Int churn(snakehead::Int r)
     return snakehead::len(junk);
 }
 
-}  // namespace tasks
+}  // namespace snk::tasks

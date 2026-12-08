@@ -16,7 +16,7 @@ module bytes_codec_handlers;
 
 import snakehead;
 
-namespace bytes_codec_handlers {
+namespace snk::bytes_codec_handlers {
 
 // L6: def decoded(b: bytes, enc: str, errors: str) -> None:
 void decoded(snakehead::bytes b, snakehead::str enc, snakehead::str errors)
@@ -81,7 +81,7 @@ void main()
                                                                                 "strict"}) {
                 errors = errors_item_1;
                 SNK_SAFEPOINT(24);
-                ::bytes_codec_handlers::decoded(b, enc, errors);
+                ::snk::bytes_codec_handlers::decoded(b, enc, errors);
                 SNK_CHECK(25);
             }
         }
@@ -103,7 +103,7 @@ void main()
                                                                                 "strict"}) {
                 errors = errors_item_2;
                 SNK_SAFEPOINT(28);
-                ::bytes_codec_handlers::encoded(s, enc, errors);
+                ::snk::bytes_codec_handlers::encoded(s, enc, errors);
                 SNK_CHECK(29);
             }
         }
@@ -155,17 +155,17 @@ void main()
                                                                         snakehead::str("backslash") + snakehead::str("replace")}) {
         errors = errors_item_3;
         SNK_SAFEPOINT(43);
-        ::bytes_codec_handlers::decoded(snakehead::bytes(std::string_view("a\377b", 3)), "utf-8",
-                                        errors);
+        ::snk::bytes_codec_handlers::decoded(snakehead::bytes(std::string_view("a\377b", 3)),
+                                             "utf-8", errors);
         SNK_CHECK(44);
-        ::bytes_codec_handlers::decoded(snakehead::bytes(std::string_view("a\377b", 3)), "ascii",
-                                        errors);
+        ::snk::bytes_codec_handlers::decoded(snakehead::bytes(std::string_view("a\377b", 3)),
+                                             "ascii", errors);
         SNK_CHECK(45);
-        ::bytes_codec_handlers::encoded("café", "ascii", errors);
+        ::snk::bytes_codec_handlers::encoded("café", "ascii", errors);
         SNK_CHECK(46);
-        ::bytes_codec_handlers::encoded("caf€", "latin-1", errors);
+        ::snk::bytes_codec_handlers::encoded("caf€", "latin-1", errors);
         SNK_CHECK(47);
     }
 }
 
-}  // namespace bytes_codec_handlers
+}  // namespace snk::bytes_codec_handlers

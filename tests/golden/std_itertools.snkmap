@@ -480,10 +480,10 @@ l 1099 1101
 1105 69 print([p for p in itertools.zip_longest([1, 2, 3], [4], fillvalue=0)], [p for p in itertools.zip_longest("ab", "wxyz")])
 1129 70 print([p for p in itertools.zip_longest(none, [5])], [p for p in itertools.zip_longest(none, none)])
 1153 71 print([p for p in itertools.zip_longest(islice(itertools.count(), 3), [10], fillvalue=-1)])
-f 157 1171 15 main
-1174 74 def larger(a: int, b: int) -> int:
-1179 75 return a if a > b else b
-f 1175 1180 74 larger
-1183 78 def range_list(n: int) -> list[int]:
-1188 79 return [i for i in range(n)]
-f 1184 1198 78 range_list
+f 157 1172 15 main
+1175 74 def larger(a: int, b: int) -> int:
+1180 75 return a if a > b else b
+f 1176 1181 74 larger
+1184 78 def range_list(n: int) -> list[int]:
+1189 79 return [i for i in range(n)]
+f 1185 1199 78 range_list

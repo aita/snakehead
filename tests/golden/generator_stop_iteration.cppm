@@ -16,7 +16,7 @@ export module generator_stop_iteration;
 
 import snakehead;
 
-export namespace generator_stop_iteration {
+export namespace snk::generator_stop_iteration {
 
 snakehead::Int helper(snakehead::Iterator<snakehead::Int>* it);
 
@@ -161,4 +161,4 @@ snakehead::Int helper(snakehead::Iterator<snakehead::Int>* it);
 // L60: def main() -> None:
 void main();
 
-}  // namespace generator_stop_iteration
+}  // namespace snk::generator_stop_iteration

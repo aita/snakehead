@@ -20,7 +20,7 @@ module named_tuples;
 
 import snakehead;
 
-namespace named_tuples {
+namespace snk::named_tuples {
 
 // (the __repr__ @dataclass generates)
 snakehead::str Point::repr_() const
@@ -289,7 +289,7 @@ void main()
     snakehead::print(p.eq_(Point{3, -4}), !p.eq_(q), p.lt_(q), q.lt_(p), p.le_(p), q.ge_(p),
                      p.gt_(q));
     // L47: print(shift(p, 2), p._replace(y=9))
-    Point shift_1 = ::named_tuples::shift(p, 2);
+    Point shift_1 = ::snk::named_tuples::shift(p, 2);
     SNK_CHECK(47);
     snakehead::print(shift_1, Point{p.x, 9});
     snakehead::list<Point> points{Point{2, 1}, Point{1, 5}, Point{2, 0}};
@@ -322,4 +322,4 @@ void main()
     snakehead::print(snakehead::len(marks), marks.contains(Marked{Point{1, 0}, 0}));
 }
 
-}  // namespace named_tuples
+}  // namespace snk::named_tuples

@@ -16,7 +16,7 @@ module std_heapq;
 import snakehead;
 import heapq;
 
-namespace std_heapq {
+namespace snk::std_heapq {
 
 sevens::sevens(snakehead::Int n) : n(n) {}
 
@@ -97,7 +97,7 @@ snakehead::list<snakehead::Int> drain(snakehead::list<snakehead::Int> h)
     while (snakehead::len(h) != 0) {
         SNK_SAFEPOINT(10);
         // L11: out.append(heappop(h))
-        snakehead::Int heappop_1 = ::heapq::heappop<snakehead::Int>(h);
+        snakehead::Int heappop_1 = ::snk::heapq::heappop<snakehead::Int>(h);
         SNK_CHECK(11);
         out_.append(heappop_1);
     }
@@ -113,103 +113,107 @@ void main()
     snakehead::list<snakehead::Int> h;
     for (snakehead::Int x : snakehead::list<snakehead::Int>{5, 3, 8, 1, 9, 2, 7}) {
         SNK_SAFEPOINT(17);
-        ::heapq::heappush<snakehead::Int>(h, x);
+        ::snk::heapq::heappush<snakehead::Int>(h, x);
         SNK_CHECK(18);
     }
     snakehead::print(h);
     // L20: print(drain(h))
-    snakehead::list<snakehead::Int> drain_1 = ::std_heapq::drain(h);
+    snakehead::list<snakehead::Int> drain_1 = ::snk::std_heapq::drain(h);
     SNK_CHECK(20);
     snakehead::print(drain_1);
     snakehead::list<snakehead::Int> xs{9, 4, 7, 1, 8, 2, 6, 3, 5, 0};
-    ::heapq::heapify<snakehead::Int>(xs);
+    ::snk::heapq::heapify<snakehead::Int>(xs);
     SNK_CHECK(22);
     snakehead::print(xs);
     // L24: print(heapq.heappushpop(xs, -1), heapq.heappushpop(xs, 10), xs)
-    snakehead::Int heappushpop_1 = ::heapq::heappushpop<snakehead::Int>(xs, -1);
+    snakehead::Int heappushpop_1 = ::snk::heapq::heappushpop<snakehead::Int>(xs, -1);
     SNK_CHECK(24);
-    snakehead::Int heappushpop_2 = ::heapq::heappushpop<snakehead::Int>(xs, 10);
+    snakehead::Int heappushpop_2 = ::snk::heapq::heappushpop<snakehead::Int>(xs, 10);
     SNK_CHECK(24);
     snakehead::print(heappushpop_1, heappushpop_2, xs);
     // L25: print(heapq.heapreplace(xs, 4), xs)
-    snakehead::Int heapreplace_1 = ::heapq::heapreplace<snakehead::Int>(xs, 4);
+    snakehead::Int heapreplace_1 = ::snk::heapq::heapreplace<snakehead::Int>(xs, 4);
     SNK_CHECK(25);
     snakehead::print(heapreplace_1, xs);
     // L26: print(heapq.nsmallest(3, [5, 1, 4, 1, 5, 9, 2, 6]), heapq.nlargest(3, [5, 1, 4, 1, 5, 9, 2, 6]))
-    snakehead::list<snakehead::Int> nsmallest_1 = ::heapq::nsmallest<snakehead::Int>(3,
-                                                                                     snakehead::iter_list(snakehead::list<snakehead::Int>{5, 1, 4, 1, 5, 9, 2, 6}));
+    snakehead::list<snakehead::Int> nsmallest_1 = ::snk::heapq::nsmallest<snakehead::Int>(3,
+                                                                                          snakehead::iter_list(snakehead::list<snakehead::Int>{5, 1, 4, 1, 5, 9, 2, 6}));
     SNK_CHECK(26);
-    snakehead::list<snakehead::Int> nlargest_1 = ::heapq::nlargest<snakehead::Int>(3,
-                                                                                   snakehead::iter_list(snakehead::list<snakehead::Int>{5, 1, 4, 1, 5, 9, 2, 6}));
+    snakehead::list<snakehead::Int> nlargest_1 = ::snk::heapq::nlargest<snakehead::Int>(3,
+                                                                                        snakehead::iter_list(snakehead::list<snakehead::Int>{5, 1, 4, 1, 5, 9, 2, 6}));
     SNK_CHECK(26);
     snakehead::print(nsmallest_1, nlargest_1);
     // L27: print(heapq.nsmallest(0, [1]), heapq.nlargest(10, [3, 1, 2]))
-    snakehead::list<snakehead::Int> nsmallest_2 = ::heapq::nsmallest<snakehead::Int>(0,
-                                                                                     snakehead::iter_list(snakehead::list<snakehead::Int>{1}));
+    snakehead::list<snakehead::Int> nsmallest_2 = ::snk::heapq::nsmallest<snakehead::Int>(0,
+                                                                                          snakehead::iter_list(snakehead::list<snakehead::Int>{1}));
     SNK_CHECK(27);
-    snakehead::list<snakehead::Int> nlargest_2 = ::heapq::nlargest<snakehead::Int>(10,
-                                                                                   snakehead::iter_list(snakehead::list<snakehead::Int>{3, 1, 2}));
+    snakehead::list<snakehead::Int> nlargest_2 = ::snk::heapq::nlargest<snakehead::Int>(10,
+                                                                                        snakehead::iter_list(snakehead::list<snakehead::Int>{3, 1, 2}));
     SNK_CHECK(27);
     snakehead::print(nsmallest_2, nlargest_2);
     snakehead::list<std::pair<snakehead::Int, snakehead::str>> tasks;
-    ::heapq::heappush<std::pair<snakehead::Int, snakehead::str>>(tasks, std::pair<snakehead::Int,
-                                                                 snakehead::str>{3, "write"});
+    ::snk::heapq::heappush<std::pair<snakehead::Int, snakehead::str>>(tasks,
+                                                                      std::pair<snakehead::Int,
+                                                                      snakehead::str>{3, "write"});
     SNK_CHECK(30);
-    ::heapq::heappush<std::pair<snakehead::Int, snakehead::str>>(tasks, std::pair<snakehead::Int,
-                                                                 snakehead::str>{1, "plan"});
+    ::snk::heapq::heappush<std::pair<snakehead::Int, snakehead::str>>(tasks,
+                                                                      std::pair<snakehead::Int,
+                                                                      snakehead::str>{1, "plan"});
     SNK_CHECK(31);
-    ::heapq::heappush<std::pair<snakehead::Int, snakehead::str>>(tasks, std::pair<snakehead::Int,
-                                                                 snakehead::str>{2, "test"});
+    ::snk::heapq::heappush<std::pair<snakehead::Int, snakehead::str>>(tasks,
+                                                                      std::pair<snakehead::Int,
+                                                                      snakehead::str>{2, "test"});
     SNK_CHECK(32);
-    ::heapq::heappush<std::pair<snakehead::Int, snakehead::str>>(tasks, std::pair<snakehead::Int,
-                                                                 snakehead::str>{1, "eat"});
+    ::snk::heapq::heappush<std::pair<snakehead::Int, snakehead::str>>(tasks,
+                                                                      std::pair<snakehead::Int,
+                                                                      snakehead::str>{1, "eat"});
     SNK_CHECK(33);
     while (snakehead::len(tasks) != 0) {
         SNK_SAFEPOINT(34);
-        auto [prio, name] = ::heapq::heappop<std::pair<snakehead::Int, snakehead::str>>(tasks);
+        auto [prio, name] = ::snk::heapq::heappop<std::pair<snakehead::Int, snakehead::str>>(tasks);
         SNK_CHECK(35);
         snakehead::print(prio, name);
     }
     snakehead::list<snakehead::str> words{"pear", "fig", "apple", "kiwi"};
-    ::heapq::heapify<snakehead::str>(words);
+    ::snk::heapq::heapify<snakehead::str>(words);
     SNK_CHECK(38);
     // L39: print(heappop(words), words)
-    snakehead::str heappop_1 = ::heapq::heappop<snakehead::str>(words);
+    snakehead::str heappop_1 = ::snk::heapq::heappop<snakehead::str>(words);
     SNK_CHECK(39);
     snakehead::print(heappop_1, words);
     snakehead::list<double> fs{2.5, -1.0, 0.5, -0.0, 0.0};
-    ::heapq::heapify<double>(fs);
+    ::snk::heapq::heapify<double>(fs);
     SNK_CHECK(41);
     // L42: print(fs, heappop(fs), fs, heapq.heapreplace(fs, 9.5), fs)
-    double heappop_2 = ::heapq::heappop<double>(fs);
+    double heappop_2 = ::snk::heapq::heappop<double>(fs);
     SNK_CHECK(42);
-    double heapreplace_2 = ::heapq::heapreplace<double>(fs, 9.5);
+    double heapreplace_2 = ::snk::heapq::heapreplace<double>(fs, 9.5);
     SNK_CHECK(42);
     snakehead::print(fs, heappop_2, fs, heapreplace_2, fs);
     snakehead::list<snakehead::Int> empty;
     // L44: print(heapq.heappushpop(empty, 4), empty)
-    snakehead::Int heappushpop_3 = ::heapq::heappushpop<snakehead::Int>(empty, 4);
+    snakehead::Int heappushpop_3 = ::snk::heapq::heappushpop<snakehead::Int>(empty, 4);
     SNK_CHECK(44);
     snakehead::print(heappushpop_3, empty);
     // L46: print(heapq.nsmallest(3, sevens(10)), heapq.nlargest(2, sevens(10)), heapq.nsmallest(2, "hello"), heapq.nlargest(5, iter([3, 1])))
-    snakehead::list<snakehead::Int> nsmallest_3 = ::heapq::nsmallest<snakehead::Int>(3,
-                                                                                     snakehead::make<::std_heapq::sevens>(10));
+    snakehead::list<snakehead::Int> nsmallest_3 = ::snk::heapq::nsmallest<snakehead::Int>(3,
+                                                                                          snakehead::make<::snk::std_heapq::sevens>(10));
     SNK_CHECK(46);
-    snakehead::list<snakehead::Int> nlargest_3 = ::heapq::nlargest<snakehead::Int>(2,
-                                                                                   snakehead::make<::std_heapq::sevens>(10));
+    snakehead::list<snakehead::Int> nlargest_3 = ::snk::heapq::nlargest<snakehead::Int>(2,
+                                                                                        snakehead::make<::snk::std_heapq::sevens>(10));
     SNK_CHECK(46);
-    snakehead::list<snakehead::str> nsmallest_4 = ::heapq::nsmallest<snakehead::str>(2,
-                                                                                     snakehead::iter_list(snakehead::str("hello").chars()));
+    snakehead::list<snakehead::str> nsmallest_4 = ::snk::heapq::nsmallest<snakehead::str>(2,
+                                                                                          snakehead::iter_list(snakehead::str("hello").chars()));
     SNK_CHECK(46);
-    snakehead::list<snakehead::Int> nlargest_4 = ::heapq::nlargest<snakehead::Int>(5,
-                                                                                   snakehead::iter_list(snakehead::list<snakehead::Int>{3, 1}));
+    snakehead::list<snakehead::Int> nlargest_4 = ::snk::heapq::nlargest<snakehead::Int>(5,
+                                                                                        snakehead::iter_list(snakehead::list<snakehead::Int>{3, 1}));
     SNK_CHECK(46);
     snakehead::print(nsmallest_3, nlargest_3, nsmallest_4, nlargest_4);
     // L48: print([x for x in heapq.merge([1, 4, 7], [2, 5], [3], empty, [0, 9])])
     snakehead::list<snakehead::Int> __snk_comp_48_10;
     snakehead::Int __snk_v_x_48_10;
-    ::heapq::merge<snakehead::Int>* merge_1 = snakehead::make<::heapq::merge<snakehead::Int>>(snakehead::tuple_of<snakehead::Iterator<snakehead::Int>*>{snakehead::iter_list(snakehead::list<snakehead::Int>{1, 4, 7}), snakehead::iter_list(snakehead::list<snakehead::Int>{2, 5}), snakehead::iter_list(snakehead::list<snakehead::Int>{3}), snakehead::iter_list(empty), snakehead::iter_list(snakehead::list<snakehead::Int>{0, 9})},
-                                                                                              false);
+    ::snk::heapq::merge<snakehead::Int>* merge_1 = snakehead::make<::snk::heapq::merge<snakehead::Int>>(snakehead::tuple_of<snakehead::Iterator<snakehead::Int>*>{snakehead::iter_list(snakehead::list<snakehead::Int>{1, 4, 7}), snakehead::iter_list(snakehead::list<snakehead::Int>{2, 5}), snakehead::iter_list(snakehead::list<snakehead::Int>{3}), snakehead::iter_list(empty), snakehead::iter_list(snakehead::list<snakehead::Int>{0, 9})},
+                                                                                                        false);
     snakehead::try_(
         [&] {
             SNK_FRAME(void);
@@ -227,8 +231,8 @@ void main()
     // L49: print([x for x in heapq.merge([7, 4], [5, 2], empty, [9], reverse=True)], [x for x in heapq.merge(empty)])
     snakehead::list<snakehead::Int> __snk_comp_49_10;
     snakehead::Int __snk_v_x_49_10;
-    ::heapq::merge<snakehead::Int>* merge_2 = snakehead::make<::heapq::merge<snakehead::Int>>(snakehead::tuple_of<snakehead::Iterator<snakehead::Int>*>{snakehead::iter_list(snakehead::list<snakehead::Int>{7, 4}), snakehead::iter_list(snakehead::list<snakehead::Int>{5, 2}), snakehead::iter_list(empty), snakehead::iter_list(snakehead::list<snakehead::Int>{9})},
-                                                                                              true);
+    ::snk::heapq::merge<snakehead::Int>* merge_2 = snakehead::make<::snk::heapq::merge<snakehead::Int>>(snakehead::tuple_of<snakehead::Iterator<snakehead::Int>*>{snakehead::iter_list(snakehead::list<snakehead::Int>{7, 4}), snakehead::iter_list(snakehead::list<snakehead::Int>{5, 2}), snakehead::iter_list(empty), snakehead::iter_list(snakehead::list<snakehead::Int>{9})},
+                                                                                                        true);
     snakehead::try_(
         [&] {
             SNK_FRAME(void);
@@ -244,8 +248,8 @@ void main()
     SNK_PASS
     snakehead::list<snakehead::Int> __snk_comp_49_78;
     snakehead::Int __snk_v_x_49_78;
-    ::heapq::merge<snakehead::Int>* merge_3 = snakehead::make<::heapq::merge<snakehead::Int>>(snakehead::tuple_of<snakehead::Iterator<snakehead::Int>*>{snakehead::iter_list(empty)},
-                                                                                              false);
+    ::snk::heapq::merge<snakehead::Int>* merge_3 = snakehead::make<::snk::heapq::merge<snakehead::Int>>(snakehead::tuple_of<snakehead::Iterator<snakehead::Int>*>{snakehead::iter_list(empty)},
+                                                                                                        false);
     snakehead::try_(
         [&] {
             SNK_FRAME(void);
@@ -263,8 +267,8 @@ void main()
     // L50: print([x for x in heapq.merge(["a", "c"], ["b"], "ad")], [x for x in heapq.merge(sevens(4), [2, 3])])
     snakehead::list<snakehead::str> __snk_comp_50_10;
     snakehead::str __snk_v_x_50_10;
-    ::heapq::merge<snakehead::str>* merge_4 = snakehead::make<::heapq::merge<snakehead::str>>(snakehead::tuple_of<snakehead::Iterator<snakehead::str>*>{snakehead::iter_list(snakehead::list<snakehead::str>{"a", "c"}), snakehead::iter_list(snakehead::list<snakehead::str>{"b"}), snakehead::iter_list(snakehead::str("ad").chars())},
-                                                                                              false);
+    ::snk::heapq::merge<snakehead::str>* merge_4 = snakehead::make<::snk::heapq::merge<snakehead::str>>(snakehead::tuple_of<snakehead::Iterator<snakehead::str>*>{snakehead::iter_list(snakehead::list<snakehead::str>{"a", "c"}), snakehead::iter_list(snakehead::list<snakehead::str>{"b"}), snakehead::iter_list(snakehead::str("ad").chars())},
+                                                                                                        false);
     snakehead::try_(
         [&] {
             SNK_FRAME(void);
@@ -281,9 +285,9 @@ void main()
     snakehead::list<snakehead::Int> __snk_comp_50_61;
     snakehead::Int __snk_v_x_50_61;
     // L50: [x for x in heapq.merge(sevens(4), [2, 3])])
-    snakehead::Iterator<snakehead::Int>* sevens_1 = snakehead::make<::std_heapq::sevens>(4);
-    ::heapq::merge<snakehead::Int>* merge_5 = snakehead::make<::heapq::merge<snakehead::Int>>(snakehead::tuple_of<snakehead::Iterator<snakehead::Int>*>{sevens_1, snakehead::iter_list(snakehead::list<snakehead::Int>{2, 3})},
-                                                                                              false);
+    snakehead::Iterator<snakehead::Int>* sevens_1 = snakehead::make<::snk::std_heapq::sevens>(4);
+    ::snk::heapq::merge<snakehead::Int>* merge_5 = snakehead::make<::snk::heapq::merge<snakehead::Int>>(snakehead::tuple_of<snakehead::Iterator<snakehead::Int>*>{sevens_1, snakehead::iter_list(snakehead::list<snakehead::Int>{2, 3})},
+                                                                                                        false);
     snakehead::try_(
         [&] {
             SNK_FRAME(void);
@@ -301,8 +305,8 @@ void main()
     // L51: print([x for x in heapq.merge([0.0, 1.0], [-0.0, 1.0], [0.0])], [x for x in heapq.merge([-0.0], [0.0], reverse=True)])
     snakehead::list<double> __snk_comp_51_10;
     double __snk_v_x_51_10;
-    ::heapq::merge<double>* merge_6 = snakehead::make<::heapq::merge<double>>(snakehead::tuple_of<snakehead::Iterator<double>*>{snakehead::iter_list(snakehead::list<double>{0.0, 1.0}), snakehead::iter_list(snakehead::list<double>{-0.0, 1.0}), snakehead::iter_list(snakehead::list<double>{0.0})},
-                                                                              false);
+    ::snk::heapq::merge<double>* merge_6 = snakehead::make<::snk::heapq::merge<double>>(snakehead::tuple_of<snakehead::Iterator<double>*>{snakehead::iter_list(snakehead::list<double>{0.0, 1.0}), snakehead::iter_list(snakehead::list<double>{-0.0, 1.0}), snakehead::iter_list(snakehead::list<double>{0.0})},
+                                                                                        false);
     snakehead::try_(
         [&] {
             SNK_FRAME(void);
@@ -318,8 +322,8 @@ void main()
     SNK_PASS
     snakehead::list<double> __snk_comp_51_68;
     double __snk_v_x_51_68;
-    ::heapq::merge<double>* merge_7 = snakehead::make<::heapq::merge<double>>(snakehead::tuple_of<snakehead::Iterator<double>*>{snakehead::iter_list(snakehead::list<double>{-0.0}), snakehead::iter_list(snakehead::list<double>{0.0})},
-                                                                              true);
+    ::snk::heapq::merge<double>* merge_7 = snakehead::make<::snk::heapq::merge<double>>(snakehead::tuple_of<snakehead::Iterator<double>*>{snakehead::iter_list(snakehead::list<double>{-0.0}), snakehead::iter_list(snakehead::list<double>{0.0})},
+                                                                                        true);
     snakehead::try_(
         [&] {
             SNK_FRAME(void);
@@ -337,9 +341,9 @@ void main()
     // L52: print([t for t in heapq.merge([(1, "b"), (2, "a")], [(1, "a"), (3, "c")])])
     snakehead::list<std::pair<snakehead::Int, snakehead::str>> __snk_comp_52_10;
     std::pair<snakehead::Int, snakehead::str> __snk_v_t_52_10;
-    ::heapq::merge<std::pair<snakehead::Int, snakehead::str>>* merge_8 = snakehead::make<::heapq::merge<std::pair<snakehead::Int, snakehead::str>>>(snakehead::tuple_of<snakehead::Iterator<std::pair<snakehead::Int,
-                                                                                                                                                    snakehead::str>>*>{snakehead::iter_list(snakehead::list<std::pair<snakehead::Int, snakehead::str>>{std::pair<snakehead::Int, snakehead::str>{1, "b"}, std::pair<snakehead::Int, snakehead::str>{2, "a"}}), snakehead::iter_list(snakehead::list<std::pair<snakehead::Int, snakehead::str>>{std::pair<snakehead::Int, snakehead::str>{1, "a"}, std::pair<snakehead::Int, snakehead::str>{3, "c"}})},
-                                                                                                                                                    false);
+    ::snk::heapq::merge<std::pair<snakehead::Int, snakehead::str>>* merge_8 = snakehead::make<::snk::heapq::merge<std::pair<snakehead::Int, snakehead::str>>>(snakehead::tuple_of<snakehead::Iterator<std::pair<snakehead::Int,
+                                                                                                                                                              snakehead::str>>*>{snakehead::iter_list(snakehead::list<std::pair<snakehead::Int, snakehead::str>>{std::pair<snakehead::Int, snakehead::str>{1, "b"}, std::pair<snakehead::Int, snakehead::str>{2, "a"}}), snakehead::iter_list(snakehead::list<std::pair<snakehead::Int, snakehead::str>>{std::pair<snakehead::Int, snakehead::str>{1, "a"}, std::pair<snakehead::Int, snakehead::str>{3, "c"}})},
+                                                                                                                                                              false);
     snakehead::try_(
         [&] {
             SNK_FRAME(void);
@@ -357,8 +361,8 @@ void main()
     // L53: print([x for x in heapq.merge([3, 1], [2])])
     snakehead::list<snakehead::Int> __snk_comp_53_10;
     snakehead::Int __snk_v_x_53_10;
-    ::heapq::merge<snakehead::Int>* merge_9 = snakehead::make<::heapq::merge<snakehead::Int>>(snakehead::tuple_of<snakehead::Iterator<snakehead::Int>*>{snakehead::iter_list(snakehead::list<snakehead::Int>{3, 1}), snakehead::iter_list(snakehead::list<snakehead::Int>{2})},
-                                                                                              false);
+    ::snk::heapq::merge<snakehead::Int>* merge_9 = snakehead::make<::snk::heapq::merge<snakehead::Int>>(snakehead::tuple_of<snakehead::Iterator<snakehead::Int>*>{snakehead::iter_list(snakehead::list<snakehead::Int>{3, 1}), snakehead::iter_list(snakehead::list<snakehead::Int>{2})},
+                                                                                                        false);
     snakehead::try_(
         [&] {
             SNK_FRAME(void);
@@ -375,4 +379,4 @@ void main()
     snakehead::print(__snk_comp_53_10);
 }
 
-}  // namespace std_heapq
+}  // namespace snk::std_heapq

@@ -14,7 +14,7 @@ export module global_aug_order;
 
 import snakehead;
 
-export namespace global_aug_order {
+export namespace snk::global_aug_order {
 
 // L5: class C:
 struct C : snakehead::Object {
@@ -57,4 +57,4 @@ void __snk_init();
 // L10: gx:
 void __snk_start();
 
-}  // namespace global_aug_order
+}  // namespace snk::global_aug_order

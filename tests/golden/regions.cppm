@@ -24,7 +24,7 @@ export module regions;
 
 import snakehead;
 
-export namespace regions {
+export namespace snk::regions {
 
 // L17: class Payload:
 struct Payload : snakehead::Object {
@@ -229,7 +229,7 @@ struct outer final : snakehead::Generator<snakehead::Int, snakehead::NoneType, s
     snakehead::BaseException* hexc_1 = nullptr;
     snakehead::BaseException* held_1 = nullptr;
     snakehead::BaseException* fprev_1 = nullptr;
-    ::regions::inner* inner_1 = nullptr;
+    ::snk::regions::inner* inner_1 = nullptr;
     int tstate_2 = 0;
     snakehead::BaseException* hexc_2 = nullptr;
 
@@ -320,7 +320,7 @@ struct nest final : snakehead::Generator<snakehead::Int, snakehead::NoneType, sn
     void close_dropped() override { snakehead::close_generator(this); }
     snakehead::Int seed;
     Saved* sink = nullptr;
-    ::regions::dropped* inner_1 = nullptr;
+    ::snk::regions::dropped* inner_1 = nullptr;
     int tstate_1 = 0;
     snakehead::BaseException* hexc_1 = nullptr;
     snakehead::BaseException* held_1 = nullptr;
@@ -404,4 +404,4 @@ Payload* garbage(snakehead::Int seed);
 // Garbage for the collector.
 snakehead::Int churn(snakehead::Int r);
 
-}  // namespace regions
+}  // namespace snk::regions

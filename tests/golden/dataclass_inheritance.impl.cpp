@@ -18,7 +18,7 @@ module dataclass_inheritance;
 
 import snakehead;
 
-namespace dataclass_inheritance {
+namespace snk::dataclass_inheritance {
 
 // L10: def describe(self) -> str:
 snakehead::str Named::describe()
@@ -508,7 +508,7 @@ void main()
     SNK_CHECK(101);
     for (Shape* x : snakehead::list<Shape*>{s, p, q, t, lab}) {
         SNK_SAFEPOINT(102);
-        ::dataclass_inheritance::show(x);
+        ::snk::dataclass_inheritance::show(x);
         SNK_CHECK(103);
     }
     Plain* pl = snakehead::init(plain_obj.make(), "plain", 3, "red", 2.0, 1.0);
@@ -559,4 +559,4 @@ void main()
                      snakehead::init(leaf_obj.make(), 3, leaf, 0.0)->str_());
 }
 
-}  // namespace dataclass_inheritance
+}  // namespace snk::dataclass_inheritance

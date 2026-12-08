@@ -21,7 +21,7 @@ export module generator_dropped;
 
 import snakehead;
 
-export namespace generator_dropped {
+export namespace snk::generator_dropped {
 
 // L13: class Scope:
 struct Scope : snakehead::Object {
@@ -125,7 +125,7 @@ struct outer final : snakehead::Generator<snakehead::Int, snakehead::NoneType, s
     static constexpr bool holds_exc = true;
     void close_dropped() override { snakehead::close_generator(this); }
     snakehead::str name;
-    ::generator_dropped::counted* inner_1 = nullptr;
+    ::snk::generator_dropped::counted* inner_1 = nullptr;
     int tstate_1 = 0;
     snakehead::BaseException* hexc_1 = nullptr;
     snakehead::BaseException* held_1 = nullptr;
@@ -168,7 +168,7 @@ struct looping final : snakehead::Generator<snakehead::Int, snakehead::NoneType,
     snakehead::BaseException* hexc_1 = nullptr;
     snakehead::BaseException* held_1 = nullptr;
     snakehead::BaseException* fprev_1 = nullptr;
-    ::generator_dropped::counted* counted_1 = nullptr;
+    ::snk::generator_dropped::counted* counted_1 = nullptr;
     int tstate_2 = 0;
     snakehead::BaseException* hexc_2 = nullptr;
 
@@ -325,4 +325,4 @@ void __snk_init();
 // L87: def main() -> None:
 void __snk_start();
 
-}  // namespace generator_dropped
+}  // namespace snk::generator_dropped

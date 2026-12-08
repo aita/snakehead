@@ -20,7 +20,7 @@ export module init_raises_midway;
 
 import snakehead;
 
-export namespace init_raises_midway {
+export namespace snk::init_raises_midway {
 
 // L9: class Refused(Exception):
 struct Refused : snakehead::Exception {
@@ -72,4 +72,4 @@ Part* build(snakehead::str name, snakehead::Int size, snakehead::list<Part*> see
 // L49: def main() -> None:
 void main();
 
-}  // namespace init_raises_midway
+}  // namespace snk::init_raises_midway

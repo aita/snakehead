@@ -16,7 +16,7 @@ module frames;
 
 import snakehead;
 
-namespace frames {
+namespace snk::frames {
 
 // (the __init__ @dataclass generates)
 void Vec::init_(double x, double y)
@@ -151,7 +151,7 @@ snakehead::Int depth(snakehead::Int n)
         return tmp_1;
     }
     // L50: return depth(n - 1) + int(v.y)
-    snakehead::Int depth_1 = ::frames::depth(n - 1);
+    snakehead::Int depth_1 = ::snk::frames::depth(n - 1);
     SNK_CHECK(50);
     snakehead::Int tmp_2 = snakehead::to_int(v->y);
     SNK_CHECK(50);
@@ -175,7 +175,7 @@ void main()
         const std::int64_t i_end_1 = snakehead::range_block_end(i, 5, 1);
         for (; i < i_end_1; i++) {
             Vec* v = snakehead::init(vec_obj.make(), static_cast<double>(i), 2.0);
-            ::frames::scale(v, 0.5);
+            ::snk::frames::scale(v, 0.5);
             SNK_CHECK(57);
             // L58: acc += v.length2()
             double length2_1 = v->length2();
@@ -186,7 +186,7 @@ void main()
     snakehead::print(acc);
     Vec* a = snakehead::init(vec_obj_1.make(), 1.0, 1.0);
     Vec* b = a;
-    ::frames::scale(b, 3.0);
+    ::snk::frames::scale(b, 3.0);
     SNK_CHECK(62);
     snakehead::print(a->x, b->y);
     double shapes = 0.0;
@@ -201,7 +201,7 @@ void main()
                 SNK_CHECK(68);
             }
             // L69: shapes += total_area(s)
-            double total_area_1 = ::frames::total_area(s);
+            double total_area_1 = ::snk::frames::total_area(s);
             SNK_CHECK(69);
             shapes += total_area_1;
             // L70: print(k, s.area())
@@ -211,9 +211,9 @@ void main()
         }
     }
     // L71: print(shapes, dist2(0.0, 0.0, 3.0, 4.0), depth(5))
-    double dist2_1 = ::frames::dist2(0.0, 0.0, 3.0, 4.0);
+    double dist2_1 = ::snk::frames::dist2(0.0, 0.0, 3.0, 4.0);
     SNK_CHECK(71);
-    snakehead::Int depth_1 = ::frames::depth(5);
+    snakehead::Int depth_1 = ::snk::frames::depth(5);
     SNK_CHECK(71);
     snakehead::print(shapes, dist2_1, depth_1);
     snakehead::list<snakehead::Int> xs{1, 2, 3};
@@ -229,4 +229,4 @@ void main()
     snakehead::print(xs[tmp_2]);
 }
 
-}  // namespace frames
+}  // namespace snk::frames

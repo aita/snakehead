@@ -18,7 +18,7 @@ export module dataclass_inheritance;
 
 import snakehead;
 
-export namespace dataclass_inheritance {
+export namespace snk::dataclass_inheritance {
 
 // L9: class Named:
 struct Named : snakehead::Object {
@@ -254,4 +254,4 @@ void show(Shape* s);
 // L96: def main() -> None:
 void main();
 
-}  // namespace dataclass_inheritance
+}  // namespace snk::dataclass_inheritance

@@ -40,7 +40,7 @@ module itertools;
 
 import snakehead;
 
-namespace itertools {
+namespace snk::itertools {
 
 count::count(snakehead::Int start, snakehead::Int step) : start(start), step(step) {}
 
@@ -102,4 +102,4 @@ const snakehead::Descriptor count::descriptor{"count", nullptr, &count::gc_type,
                                               snakehead::Kind::Class, 0,
                                               snakehead::object_offset_of<count>};
 
-}  // namespace itertools
+}  // namespace snk::itertools

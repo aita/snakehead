@@ -15,7 +15,7 @@ module launch;
 
 import snakehead;
 
-namespace launch {
+namespace snk::launch {
 
 // launch/__init__.py's top, which the initialisation runs.
 void __snk_top()
@@ -24,7 +24,7 @@ void __snk_top()
     SNK_FRAME(void);
     SNK_ENTER();
     snakehead::print("launch: __init__ runs first");
-    ::launch::STEPS = snakehead::shaded(snakehead::list<snakehead::str>{"init"});
+    ::snk::launch::STEPS = snakehead::shaded(snakehead::list<snakehead::str>{"init"});
 }
 
 // The module's initialisation (launch/__init__.py's top): it runs once, at the first import of the module (again after one that raised).
@@ -46,4 +46,4 @@ void __snk_init()
     }
 }
 
-}  // namespace launch
+}  // namespace snk::launch

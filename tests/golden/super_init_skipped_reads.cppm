@@ -23,14 +23,14 @@ export module super_init_skipped_reads;
 
 import snakehead;
 
-namespace super_init_skipped_reads {
+namespace snk::super_init_skipped_reads {
 
 // reflection's string pool: the names in this module's member tables (N6)
 inline constexpr char reflect_pool_[] = "n\000label\000ready\000extra\000";
 
-}  // namespace super_init_skipped_reads
+}  // namespace snk::super_init_skipped_reads
 
-export namespace super_init_skipped_reads {
+export namespace snk::super_init_skipped_reads {
 
 // L12: class Base:
 struct Base : snakehead::Object {
@@ -132,4 +132,4 @@ inline constexpr snakehead::TypeTable Late_table_{reflect_pool_, Late_members_, 
 // L33: def main() -> None:
 void main();
 
-}  // namespace super_init_skipped_reads
+}  // namespace snk::super_init_skipped_reads

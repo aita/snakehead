@@ -23,7 +23,7 @@ module super_init_skipped_reads;
 
 import snakehead;
 
-namespace super_init_skipped_reads {
+namespace snk::super_init_skipped_reads {
 
 // L13: def __init__(self, n: int) -> None:
 void Base::init_(snakehead::Int n)
@@ -190,4 +190,4 @@ void main()
                      snakehead::field_is_set(c, &Base::fields_set_, 1));
 }
 
-}  // namespace super_init_skipped_reads
+}  // namespace snk::super_init_skipped_reads

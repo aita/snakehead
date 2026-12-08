@@ -14,7 +14,7 @@ module closure_varargs;
 
 import snakehead;
 
-namespace closure_varargs {
+namespace snk::closure_varargs {
 
 snakehead::str f_closure_8_4::operator()(snakehead::Int a, snakehead::tuple_of<snakehead::Int> rest,
                                          snakehead::Int k, snakehead::str m)
@@ -67,8 +67,8 @@ void main()
     static constexpr snakehead::Function fn_{"main", "closure_varargs.py", 18};
     SNK_FRAME(void);
     SNK_ENTER();
-    ::closure_varargs::outer(10);
+    ::snk::closure_varargs::outer(10);
     SNK_CHECK(19);
 }
 
-}  // namespace closure_varargs
+}  // namespace snk::closure_varargs

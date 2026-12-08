@@ -15,7 +15,7 @@ export module system_exit_alias;
 
 import snakehead;
 
-export namespace system_exit_alias {
+export namespace snk::system_exit_alias {
 
 // L6: def plus_one(v: int | None) -> int:
 snakehead::Int plus_one(std::variant<snakehead::Int, std::monostate> v);
@@ -29,4 +29,4 @@ void __snk_init();
 // L12: print(plus_one(1)) print(plus_one(None)) print("not reached")
 void __snk_start();
 
-}  // namespace system_exit_alias
+}  // namespace snk::system_exit_alias

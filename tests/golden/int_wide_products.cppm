@@ -17,7 +17,7 @@ export module int_wide_products;
 
 import snakehead;
 
-export namespace int_wide_products {
+export namespace snk::int_wide_products {
 
 constexpr std::int64_t GOLDEN = std::int64_t{2654435761};
 
@@ -27,4 +27,4 @@ snakehead::Int mix(snakehead::Int seed);
 // L16: def main() -> None:
 void main();
 
-}  // namespace int_wide_products
+}  // namespace snk::int_wide_products

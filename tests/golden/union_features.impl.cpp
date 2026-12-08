@@ -22,7 +22,7 @@ module union_features;
 
 import snakehead;
 
-namespace union_features {
+namespace snk::union_features {
 
 // L16: def __init__(self, name: str) -> None:
 void Node::init_(snakehead::str name)
@@ -145,8 +145,8 @@ snakehead::str kind(std::variant<double, snakehead::Int, snakehead::str, std::mo
         return "numeric " + snakehead::str(union_text_(x));
     }
     // L48: return show(x)
-    snakehead::str show_1 = ::union_features::show(std::variant<snakehead::Int,
-                                                   snakehead::str>{std::in_place_index<1>, *std::get_if<2>(&x)});
+    snakehead::str show_1 = ::snk::union_features::show(std::variant<snakehead::Int,
+                                                        snakehead::str>{std::in_place_index<1>, *std::get_if<2>(&x)});
     SNK_CHECK(48);
     return show_1;
 }
@@ -176,8 +176,8 @@ snakehead::str first_word(Node* n)
     std::variant<snakehead::Int, snakehead::str, std::monostate> v = n->value;
     if (v.index() != 2) {
         // L62: return show(v)
-        snakehead::str show_1 = ::union_features::show(snakehead::union_cast<std::variant<snakehead::Int,
-                                                       snakehead::str>>(v));
+        snakehead::str show_1 = ::snk::union_features::show(snakehead::union_cast<std::variant<snakehead::Int,
+                                                            snakehead::str>>(v));
         SNK_CHECK(62);
         return show_1;
     }
@@ -223,31 +223,31 @@ void main()
         snakehead::print("next has", union_text_(snakehead::not_none(a->next)->value));
     }
     // L77: print(first_word(a), first_word(b), first_word(Node("z")))
-    snakehead::str first_word_1 = ::union_features::first_word(a);
+    snakehead::str first_word_1 = ::snk::union_features::first_word(a);
     SNK_CHECK(77);
-    snakehead::str first_word_2 = ::union_features::first_word(b);
+    snakehead::str first_word_2 = ::snk::union_features::first_word(b);
     SNK_CHECK(77);
     Node* node_2 = snakehead::init(snakehead::make<Node>(), "z");
     SNK_CHECK(77);
-    snakehead::str first_word_3 = ::union_features::first_word(node_2);
+    snakehead::str first_word_3 = ::snk::union_features::first_word(node_2);
     SNK_CHECK(77);
     snakehead::print(first_word_1, first_word_2, first_word_3);
     // L78: print(kind(3), kind(2.5), kind("s"), kind(None))
-    snakehead::str kind_1 = ::union_features::kind(std::variant<double, snakehead::Int,
-                                                   snakehead::str,
-                                                   std::monostate>{std::in_place_index<1>, 3});
+    snakehead::str kind_1 = ::snk::union_features::kind(std::variant<double, snakehead::Int,
+                                                        snakehead::str,
+                                                        std::monostate>{std::in_place_index<1>, 3});
     SNK_CHECK(78);
-    snakehead::str kind_2 = ::union_features::kind(std::variant<double, snakehead::Int,
-                                                   snakehead::str,
-                                                   std::monostate>{std::in_place_index<0>, 2.5});
+    snakehead::str kind_2 = ::snk::union_features::kind(std::variant<double, snakehead::Int,
+                                                        snakehead::str,
+                                                        std::monostate>{std::in_place_index<0>, 2.5});
     SNK_CHECK(78);
-    snakehead::str kind_3 = ::union_features::kind(std::variant<double, snakehead::Int,
-                                                   snakehead::str,
-                                                   std::monostate>{std::in_place_index<2>, "s"});
+    snakehead::str kind_3 = ::snk::union_features::kind(std::variant<double, snakehead::Int,
+                                                        snakehead::str,
+                                                        std::monostate>{std::in_place_index<2>, "s"});
     SNK_CHECK(78);
-    snakehead::str kind_4 = ::union_features::kind(std::variant<double, snakehead::Int,
-                                                   snakehead::str,
-                                                   std::monostate>{std::in_place_index<3>});
+    snakehead::str kind_4 = ::snk::union_features::kind(std::variant<double, snakehead::Int,
+                                                        snakehead::str,
+                                                        std::monostate>{std::in_place_index<3>});
     SNK_CHECK(78);
     snakehead::print(kind_1, kind_2, kind_3, kind_4);
     snakehead::list<std::variant<snakehead::Int, snakehead::str>> mixed{std::variant<snakehead::Int,
@@ -257,7 +257,7 @@ void main()
                                                                         std::variant<snakehead::Int,
                                                                         snakehead::str>{std::in_place_index<0>, 3}};
     // L80: print(mixed, total(mixed))
-    snakehead::Int total_1 = ::union_features::total(mixed);
+    snakehead::Int total_1 = ::snk::union_features::total(mixed);
     SNK_CHECK(80);
     snakehead::print(mixed, total_1);
     snakehead::list<std::variant<snakehead::Int, std::monostate>> maybe{std::variant<snakehead::Int,
@@ -307,4 +307,4 @@ void main()
     }
 }
 
-}  // namespace union_features
+}  // namespace snk::union_features

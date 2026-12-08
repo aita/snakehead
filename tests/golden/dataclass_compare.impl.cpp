@@ -20,7 +20,7 @@ module dataclass_compare;
 
 import snakehead;
 
-namespace dataclass_compare {
+namespace snk::dataclass_compare {
 
 // (the __repr__ @dataclass generates)
 snakehead::str Card::repr_() const
@@ -491,4 +491,4 @@ void main()
                      snakehead::init(snakehead::make<Group>(), snakehead::set<snakehead::str>(), std::variant<snakehead::Int, snakehead::str>{std::in_place_index<0>, 1}, g3)->eq_(snakehead::init(snakehead::make<Group>(), snakehead::set<snakehead::str>(), std::variant<snakehead::Int, snakehead::str>{std::in_place_index<0>, 1}, g1)));
 }
 
-}  // namespace dataclass_compare
+}  // namespace snk::dataclass_compare

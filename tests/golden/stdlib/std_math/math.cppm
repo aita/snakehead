@@ -38,7 +38,7 @@ export module math;
 
 import snakehead;
 
-export namespace math {
+export namespace snk::math {
 
 inline double inf{};
 inline double nan{};
@@ -47,16 +47,16 @@ constexpr double pi = 3.141592653589793;
 constexpr double e = 2.718281828459045;
 constexpr double tau = 6.283185307179586;
 
-}  // namespace math
+}  // namespace snk::math
 
-namespace math {
+namespace snk::math {
 
 constexpr double DEG_TO_RAD_ = pi / 180.0;
 constexpr double RAD_TO_DEG_ = 180.0 / pi;
 
-}  // namespace math
+}  // namespace snk::math
 
-export namespace math {
+export namespace snk::math {
 
 // L52: def sqrt(x: float, /) -> float:
 // The square root of x.
@@ -78,16 +78,16 @@ double exp2(double x);
 // exp(x) - 1, accurate for a small x.
 double expm1(double x);
 
-}  // namespace math
+}  // namespace snk::math
 
-namespace math {
+namespace snk::math {
 
 // L82: def _log(x: float, /) -> float:
 double _log(double x);
 
-}  // namespace math
+}  // namespace snk::math
 
-export namespace math {
+export namespace snk::math {
 
 // L89: def log(x: float, base: float | None = None, /) -> float:
 // The natural logarithm of x, or the logarithm of x to the base.
@@ -178,16 +178,16 @@ double hypot(snakehead::tuple_of<double> coordinates);
 // The Euclidean distance between the points p and q, of one dimension each.
 double dist(snakehead::Iterator<double>* p, snakehead::Iterator<double>* q);
 
-}  // namespace math
+}  // namespace snk::math
 
-namespace math {
+namespace snk::math {
 
 // L249: def _vector_norm(vec: list[float], biggest: float, found_nan: bool, /) -> float:
 double _vector_norm(snakehead::list<double> vec, double biggest, bool found_nan);
 
-}  // namespace math
+}  // namespace snk::math
 
-export namespace math {
+export namespace snk::math {
 
 // L256: def erf(x: float, /) -> float:
 // The error function at x.
@@ -205,9 +205,9 @@ double gamma(double x);
 // The natural logarithm of the absolute value of the gamma function at x.
 double lgamma(double x);
 
-}  // namespace math
+}  // namespace snk::math
 
-namespace math {
+namespace snk::math {
 
 // L283: def _floor(x: float, /) -> int:
 snakehead::Int _floor(double x);
@@ -218,9 +218,9 @@ snakehead::Int _ceil(double x);
 // L291: def _trunc(x: float, /) -> int:
 snakehead::Int _trunc(double x);
 
-}  // namespace math
+}  // namespace snk::math
 
-export namespace math {
+export namespace snk::math {
 
 // L302: def floor(x: int | float, /) -> int:
 // The largest int not above x.
@@ -254,9 +254,9 @@ double remainder(double x, double y);
 // x * (2 ** i).
 double ldexp(double x, snakehead::Int i);
 
-}  // namespace math
+}  // namespace snk::math
 
-namespace math {
+namespace snk::math {
 
 // L368: def _frexp_mantissa(x: float, /) -> float:
 double _frexp_mantissa(double x);
@@ -264,17 +264,17 @@ double _frexp_mantissa(double x);
 // L372: def _frexp_exponent(x: float, /) -> int:
 snakehead::Int _frexp_exponent(double x);
 
-}  // namespace math
+}  // namespace snk::math
 
-export namespace math {
+export namespace snk::math {
 
 // L375: def frexp(x: float, /) -> tuple[float, int]:
 // (m, e) with x == m * 2 ** e and 0.5 <= abs(m) < 1; (x, 0) for a zero, an infinity, a nan.
 std::pair<double, snakehead::Int> frexp(double x);
 
-}  // namespace math
+}  // namespace snk::math
 
-namespace math {
+namespace snk::math {
 
 // L381: def _modf_fraction(x: float, /) -> float:
 double _modf_fraction(double x);
@@ -282,17 +282,17 @@ double _modf_fraction(double x);
 // L385: def _modf_integer(x: float, /) -> float:
 double _modf_integer(double x);
 
-}  // namespace math
+}  // namespace snk::math
 
-export namespace math {
+export namespace snk::math {
 
 // L388: def modf(x: float, /) -> tuple[float, float]:
 // The fractional and the integer part of x, both with the sign of x.
 std::pair<double, double> modf(double x);
 
-}  // namespace math
+}  // namespace snk::math
 
-namespace math {
+namespace snk::math {
 
 // L394: def _nextafter(x: float, y: float, /) -> float:
 double _nextafter(double x, double y);
@@ -300,9 +300,9 @@ double _nextafter(double x, double y);
 // L398: def _nextafter_steps(x: float, y: float, steps: int, /) -> float:
 double _nextafter_steps(double x, double y, snakehead::Int steps);
 
-}  // namespace math
+}  // namespace snk::math
 
-export namespace math {
+export namespace snk::math {
 
 // L401: def nextafter(x: float, y: float, /, *, steps: int | None = None) -> float:
 // The float after x toward y (steps of them).
@@ -346,17 +346,17 @@ snakehead::Int gcd(snakehead::tuple_of<snakehead::Int> integers);
 // The least common multiple of the integers (1 for none, 0 if one is zero).
 snakehead::Int lcm(snakehead::tuple_of<snakehead::Int> integers);
 
-}  // namespace math
+}  // namespace snk::math
 
-namespace math {
+namespace snk::math {
 
 // L551: def _bit_length(n: int) -> int:
 // n.bit_length() of an n >= 0.
 snakehead::Int _bit_length(snakehead::Int n);
 
-}  // namespace math
+}  // namespace snk::math
 
-export namespace math {
+export namespace snk::math {
 
 // L560: def isqrt(n: int, /) -> int:
 // The integer square root of n: the largest a with a * a <= n.
@@ -378,4 +378,4 @@ void __snk_top();
 // The module's initialisation (../../stdlib/math.py's top): it runs once, at the first import of the module (again after one that raised).
 void __snk_init();
 
-}  // namespace math
+}  // namespace snk::math

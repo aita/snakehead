@@ -20,7 +20,7 @@ export module optional_scalar_repr;
 
 import snakehead;
 
-namespace optional_scalar_repr {
+namespace snk::optional_scalar_repr {
 
 template <class... Ts>
 std::string union_text_(const std::variant<Ts...>& v)
@@ -46,9 +46,9 @@ std::string union_repr_(const std::variant<Ts...>& v)
     }, v);
 }
 
-}  // namespace optional_scalar_repr
+}  // namespace snk::optional_scalar_repr
 
-export namespace optional_scalar_repr {
+export namespace snk::optional_scalar_repr {
 
 // L8: @dataclass
 // L9: class A:
@@ -116,4 +116,4 @@ snakehead::str nested(std::pair<std::pair<snakehead::Int, snakehead::Int>,
 // L34: def run() -> None:
 void run();
 
-}  // namespace optional_scalar_repr
+}  // namespace snk::optional_scalar_repr

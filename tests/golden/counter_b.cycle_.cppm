@@ -11,7 +11,7 @@ export module counter_b.cycle_;
 
 import snakehead;
 
-export namespace counter_b {
+export namespace snk::counter_b {
 
 inline snakehead::Int count{};
 inline snakehead::Int first{};
@@ -25,9 +25,9 @@ void __snk_top();
 // The module's initialisation (counter_b.py's top): it runs once, at the first import of the module (again after one that raised).
 void __snk_init();
 
-}  // namespace counter_b
+}  // namespace snk::counter_b
 
-export namespace counter_a {
+export namespace snk::counter_a {
 
 inline snakehead::Int count{};
 inline snakehead::Int seen{};
@@ -38,4 +38,4 @@ void __snk_top();
 // The module's initialisation (counter_a.py's top): it runs once, at the first import of the module (again after one that raised).
 void __snk_init();
 
-}  // namespace counter_a
+}  // namespace snk::counter_a

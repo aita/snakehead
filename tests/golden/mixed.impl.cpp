@@ -17,7 +17,7 @@ module mixed;
 
 import snakehead;
 
-namespace mixed {
+namespace snk::mixed {
 
 // (the __init__ @dataclass generates)
 void Item::init_(snakehead::Int name_len, double weight, snakehead::Int tag)
@@ -232,30 +232,30 @@ void main()
     static constexpr snakehead::Function fn_{"main", "mixed.py", 72};
     SNK_FRAME(void);
     SNK_ENTER();
-    Item* a = ::mixed::make(3, 2.5, 7);
+    Item* a = ::snk::mixed::make(3, 2.5, 7);
     SNK_CHECK(73);
-    Item* b = ::mixed::make(4, 2.5, 9);
+    Item* b = ::snk::mixed::make(4, 2.5, 9);
     SNK_CHECK(74);
-    Item* c = ::mixed::make(5, 0.25, 7);
+    Item* c = ::snk::mixed::make(5, 0.25, 7);
     SNK_CHECK(75);
     snakehead::print(a->str_(), b->str_(), c->str_());
     // L77: print(tick("ab", 2) + tick("cde", 3) * tick("f", 1))
-    snakehead::Int tick_1 = ::mixed::tick("ab", 2);
+    snakehead::Int tick_1 = ::snk::mixed::tick("ab", 2);
     SNK_CHECK(77);
-    snakehead::Int tick_2 = ::mixed::tick("cde", 3);
+    snakehead::Int tick_2 = ::snk::mixed::tick("cde", 3);
     SNK_CHECK(77);
-    snakehead::Int tick_3 = ::mixed::tick("f", 1);
+    snakehead::Int tick_3 = ::snk::mixed::tick("f", 1);
     SNK_CHECK(77);
     snakehead::print(tick_1 + tick_2 * tick_3);
     // L78: print(length(chain(5)), length(None))
-    Node* chain_1 = ::mixed::chain(5);
+    Node* chain_1 = ::snk::mixed::chain(5);
     SNK_CHECK(78);
-    snakehead::Int length_1 = ::mixed::length(chain_1);
+    snakehead::Int length_1 = ::snk::mixed::length(chain_1);
     SNK_CHECK(78);
-    snakehead::Int length_2 = ::mixed::length(nullptr);
+    snakehead::Int length_2 = ::snk::mixed::length(nullptr);
     SNK_CHECK(78);
     snakehead::print(length_1, length_2);
-    auto [lo, hi] = ::mixed::minmax(snakehead::list<snakehead::Int>{5, -3, 9, 0, 9, -7});
+    auto [lo, hi] = ::snk::mixed::minmax(snakehead::list<snakehead::Int>{5, -3, 9, 0, 9, -7});
     SNK_CHECK(79);
     snakehead::print("minmax", lo, hi);
     for (snakehead::Int x : snakehead::list<snakehead::Int>{-7, -1, 0, 1, 7}) {
@@ -264,7 +264,7 @@ void main()
                          snakehead::floordiv(-x, snakehead::Int(3)), x % -4);
     }
     snakehead::Int v;
-    ::mixed::evens* evens_1 = snakehead::make<::mixed::evens>(7);
+    ::snk::mixed::evens* evens_1 = snakehead::make<::snk::mixed::evens>(7);
     while (evens_1->__snk_next(v)) {
         SNK_SAFEPOINT(83);
         snakehead::print("even", v);
@@ -299,4 +299,4 @@ void main()
     snakehead::print("flag", flag, !flag);
 }
 
-}  // namespace mixed
+}  // namespace snk::mixed

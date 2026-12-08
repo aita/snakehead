@@ -15,7 +15,7 @@ export module generator_throw_context;
 
 import snakehead;
 
-export namespace generator_throw_context {
+export namespace snk::generator_throw_context {
 
 // L7: def in_except() -> Generator[int, None, None]:
 // A generator: a state machine on the heap; `state` says where next() resumes.
@@ -116,7 +116,7 @@ struct outer final : snakehead::Generator<snakehead::Int, snakehead::NoneType, s
     int tstate_1 = 0;
     snakehead::BaseException* hexc_1 = nullptr;
     snakehead::BaseException* hprev_1 = nullptr;
-    ::generator_throw_context::inner* inner_1 = nullptr;
+    ::snk::generator_throw_context::inner* inner_1 = nullptr;
 
     outer();
 
@@ -176,4 +176,4 @@ void __snk_init();
 // L84: main()
 void __snk_start();
 
-}  // namespace generator_throw_context
+}  // namespace snk::generator_throw_context

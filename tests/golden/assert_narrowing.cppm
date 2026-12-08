@@ -14,7 +14,7 @@ export module assert_narrowing;
 
 import snakehead;
 
-export namespace assert_narrowing {
+export namespace snk::assert_narrowing {
 
 // L4: def f(x: int | None) -> int:
 snakehead::Int f(std::variant<snakehead::Int, std::monostate> x);
@@ -31,4 +31,4 @@ void __snk_init();
 // L14: print(f(1), g("hi"))
 void __snk_start();
 
-}  // namespace assert_narrowing
+}  // namespace snk::assert_narrowing

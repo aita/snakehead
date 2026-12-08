@@ -21,7 +21,7 @@ module ints;
 
 import snakehead;
 
-namespace ints {
+namespace snk::ints {
 
 // L16: def triangle(n: int) -> int:
 snakehead::Int triangle(snakehead::Int n)
@@ -131,20 +131,21 @@ void main()
     SNK_FRAME(void);
     SNK_ENTER();
     // L58: print(triangle(LIMIT), mixed(5), weighted([3, 1, 4, 1, 5]))
-    snakehead::Int triangle_1 = ::ints::triangle(LIMIT);
+    snakehead::Int triangle_1 = ::snk::ints::triangle(LIMIT);
     SNK_CHECK(58);
-    double mixed_1 = ::ints::mixed(5);
+    double mixed_1 = ::snk::ints::mixed(5);
     SNK_CHECK(58);
-    snakehead::Int weighted_1 = ::ints::weighted(snakehead::list<snakehead::Int>{3, 1, 4, 1, 5});
+    snakehead::Int weighted_1 = ::snk::ints::weighted(snakehead::list<snakehead::Int>{3, 1, 4, 1,
+                                                                                      5});
     SNK_CHECK(58);
     snakehead::print(triangle_1, mixed_1, weighted_1);
-    ::ints::floors();
+    ::snk::ints::floors();
     SNK_CHECK(59);
     // L60: print(last_index([2, 7, 2, 9], 2), countdown(10), LIMIT * 2)
-    snakehead::Int last_index_1 = ::ints::last_index(snakehead::list<snakehead::Int>{2, 7, 2, 9},
-                                                     2);
+    snakehead::Int last_index_1 = ::snk::ints::last_index(snakehead::list<snakehead::Int>{2, 7, 2, 9},
+                                                          2);
     SNK_CHECK(60);
-    snakehead::Int countdown_1 = ::ints::countdown(10);
+    snakehead::Int countdown_1 = ::snk::ints::countdown(10);
     SNK_CHECK(60);
     snakehead::print(last_index_1, countdown_1, LIMIT * 2);
     snakehead::Int k = -7;
@@ -154,4 +155,4 @@ void main()
     }
 }
 
-}  // namespace ints
+}  // namespace snk::ints

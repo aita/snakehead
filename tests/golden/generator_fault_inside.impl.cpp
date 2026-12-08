@@ -16,7 +16,7 @@ module generator_fault_inside;
 
 import snakehead;
 
-namespace generator_fault_inside {
+namespace snk::generator_fault_inside {
 
 // L9: def __init__(self, name: str) -> None:
 void Scope::init_(snakehead::str name)
@@ -267,7 +267,7 @@ bool middle::body_1(snakehead::Int& out)
     switch (tstate_1) {
     case 0:
         // L35: for v in inner(xs):
-        inner_1 = snakehead::make<::generator_fault_inside::inner>(xs);
+        inner_1 = snakehead::make<::snk::generator_fault_inside::inner>(xs);
     case 1:;
         if (snakehead::region_step(this, tstate_2, hexc_2, [&] { return body_2(out); },
                                    [&] { snakehead::close_generator(inner_1); })) {
@@ -461,8 +461,8 @@ void main()
         [&] {
             SNK_FRAME(void);
             snakehead::Int m;
-            ::generator_fault_inside::middle* middle_1 = snakehead::make<::generator_fault_inside::middle>(snakehead::list<snakehead::Int>{1,
-                                                                                                                                           2});
+            ::snk::generator_fault_inside::middle* middle_1 = snakehead::make<::snk::generator_fault_inside::middle>(snakehead::list<snakehead::Int>{1,
+                                                                                                                                                     2});
             snakehead::try_(
                 [&] {
                     SNK_FRAME(void);
@@ -483,4 +483,4 @@ void main()
     SNK_PASS
 }
 
-}  // namespace generator_fault_inside
+}  // namespace snk::generator_fault_inside

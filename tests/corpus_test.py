@@ -132,6 +132,8 @@ PROGRAMS += [
     ("timeclash", "tests/modules/timeclash/timeclash.py", "tests/modules/timeclash/timeclash.py", []),
     # a module named snakehead_impl, which the runtime's implementation unit is built as
     ("implclash", "tests/modules/implclash/implclash.py", "tests/modules/implclash/implclash.py", []),
+    # modules named like the C library's dup2, getpid and stdout (namespaces at global scope)
+    ("libcnames", "tests/modules/libcnames/libcnames.py", "tests/modules/libcnames/libcnames.py", []),
     # class hierarchies across modules: downcasts, type(x), hasattr/getattr/setattr
     ("kinds", "tests/modules/kinds/kinds.py", "tests/modules/kinds/kinds.py", []),
     # super().__init__ of another module's base class skipped (item 6)

@@ -18,7 +18,7 @@ std::uint64_t steps = 0;
 
 std::int64_t one_tree(std::int64_t d)
 {
-    const std::int64_t r = bintrees::one(d).value();
+    const std::int64_t r = snk::bintrees::one(d).value();
     snakehead::collect_step();
     steps++;
     return r;
@@ -31,7 +31,7 @@ void run()
     const double start = snakehead::time::perf_counter();
     const std::int64_t stretch = max_depth + 1;
     snakehead::print(snakehead::format("stretch tree of depth ", stretch, "\t check: ", one_tree(stretch)));
-    snakehead::Handle<bintrees::Node*> long_lived(bintrees::make(max_depth));
+    snakehead::Handle<snk::bintrees::Node*> long_lived(snk::bintrees::make(max_depth));
     for (std::int64_t d = min_depth; d <= max_depth; d += 2) {
         const std::int64_t iters = std::int64_t{1} << (max_depth - d + min_depth);
         std::int64_t total = 0;
@@ -40,7 +40,7 @@ void run()
         snakehead::print(snakehead::format(iters, "\t trees of depth ", d, "\t check: ", total));
     }
     snakehead::print(snakehead::format("long lived tree of depth ", max_depth, "\t check: ",
-                                       bintrees::check(long_lived.get()).value()));
+                                       snk::bintrees::check(long_lived.get()).value()));
     const double elapsed = snakehead::time::perf_counter() - start;
     const snakehead::HeapStats s = snakehead::heap_stats();
     std::fprintf(stderr, "time: %.4f s\n", elapsed);

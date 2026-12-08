@@ -16,7 +16,7 @@ export module future_annotations;
 
 import snakehead;
 
-export namespace future_annotations {
+export namespace snk::future_annotations {
 
 struct Node;
 struct Tree;
@@ -96,4 +96,4 @@ snakehead::Int depth(Node* node);
 // L69: def main() -> None:
 void main();
 
-}  // namespace future_annotations
+}  // namespace snk::future_annotations

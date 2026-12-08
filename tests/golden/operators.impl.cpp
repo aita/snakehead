@@ -17,7 +17,7 @@ module operators;
 
 import snakehead;
 
-namespace operators {
+namespace snk::operators {
 
 // L8: def squares(n: int) -> list[int]:
 snakehead::list<snakehead::Int> squares(snakehead::Int n)
@@ -95,15 +95,15 @@ void main()
     f = snakehead::fpow(f, 2.0);
     snakehead::print(x, f);
     // L37: print(squares(5), evens_of([1, 2, 3, 4, 6]), flags(0b10110001))
-    snakehead::list<snakehead::Int> squares_1 = ::operators::squares(5);
+    snakehead::list<snakehead::Int> squares_1 = ::snk::operators::squares(5);
     SNK_CHECK(37);
-    snakehead::list<snakehead::Int> evens_of_1 = ::operators::evens_of(snakehead::list<snakehead::Int>{1,
-                                                                                                       2,
-                                                                                                       3,
-                                                                                                       4,
-                                                                                                       6});
+    snakehead::list<snakehead::Int> evens_of_1 = ::snk::operators::evens_of(snakehead::list<snakehead::Int>{1,
+                                                                                                            2,
+                                                                                                            3,
+                                                                                                            4,
+                                                                                                            6});
     SNK_CHECK(37);
-    snakehead::list<snakehead::Int> flags_1 = ::operators::flags(177);
+    snakehead::list<snakehead::Int> flags_1 = ::snk::operators::flags(177);
     SNK_CHECK(37);
     snakehead::print(squares_1, evens_of_1, flags_1);
     snakehead::list<snakehead::str> words{"apple", "fig", "banana"};
@@ -206,4 +206,4 @@ void main()
     }
 }
 
-}  // namespace operators
+}  // namespace snk::operators

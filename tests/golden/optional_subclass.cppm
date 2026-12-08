@@ -13,7 +13,7 @@ export module optional_subclass;
 
 import snakehead;
 
-export namespace optional_subclass {
+export namespace snk::optional_subclass {
 
 // L4: class Base:
 struct Base : snakehead::Object {
@@ -46,4 +46,4 @@ void __snk_init();
 // L21: main()
 void __snk_start();
 
-}  // namespace optional_subclass
+}  // namespace snk::optional_subclass

@@ -13,7 +13,7 @@ export module launch.parts;
 
 import snakehead;
 
-export namespace launch::parts {
+export namespace snk::launch::parts {
 
 // L5: def describe(n: int) -> str:
 snakehead::str describe(snakehead::Int n);
@@ -24,4 +24,4 @@ void __snk_top();
 // The module's initialisation (launch/parts.py's top): it runs once, at the first import of the module (again after one that raised).
 void __snk_init();
 
-}  // namespace launch::parts
+}  // namespace snk::launch::parts

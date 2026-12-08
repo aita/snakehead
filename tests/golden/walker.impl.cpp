@@ -15,7 +15,7 @@ module walker;
 
 import snakehead;
 
-namespace walker {
+namespace snk::walker {
 
 void Bad::trace_fields(snakehead::Tracer&) const {}
 
@@ -88,7 +88,7 @@ snakehead::Int countdown(snakehead::Int n)
         return 0;
     }
     // L29: return countdown(n - 1)
-    snakehead::Int countdown_1 = ::walker::countdown(n - 1);
+    snakehead::Int countdown_1 = ::snk::walker::countdown(n - 1);
     SNK_CHECK(29);
     return countdown_1;
 }
@@ -109,11 +109,11 @@ snakehead::Int twice(snakehead::Int n)
     SNK_FRAME(snakehead::Int);
     SNK_ENTER();
     // L37: return leaf(leaf(n))
-    snakehead::Int leaf_1 = ::walker::leaf(n);
+    snakehead::Int leaf_1 = ::snk::walker::leaf(n);
     SNK_CHECK(37);
-    snakehead::Int leaf_2 = ::walker::leaf(leaf_1);
+    snakehead::Int leaf_2 = ::snk::walker::leaf(leaf_1);
     SNK_CHECK(37);
     return leaf_2;
 }
 
-}  // namespace walker
+}  // namespace snk::walker

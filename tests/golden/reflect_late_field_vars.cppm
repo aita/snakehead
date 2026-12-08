@@ -21,14 +21,14 @@ export module reflect_late_field_vars;
 
 import snakehead;
 
-namespace reflect_late_field_vars {
+namespace snk::reflect_late_field_vars {
 
 // reflection's string pool: the names in this module's member tables (N6)
 inline constexpr char reflect_pool_[] = "ready\000announce\000late\000";
 
-}  // namespace reflect_late_field_vars
+}  // namespace snk::reflect_late_field_vars
 
-export namespace reflect_late_field_vars {
+export namespace snk::reflect_late_field_vars {
 
 // L10: class Base:
 struct Base : snakehead::Object {
@@ -98,4 +98,4 @@ inline constexpr snakehead::TypeTable Child_table_{reflect_pool_, Child_members_
 // L30: def main() -> None:
 void main();
 
-}  // namespace reflect_late_field_vars
+}  // namespace snk::reflect_late_field_vars

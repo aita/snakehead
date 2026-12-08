@@ -14,7 +14,7 @@ export module system_exit_message;
 
 import snakehead;
 
-export namespace system_exit_message {
+export namespace snk::system_exit_message {
 
 // L6: def main() -> None:
 void main();
@@ -28,4 +28,4 @@ void __snk_init();
 // L14: main()
 void __snk_start();
 
-}  // namespace system_exit_message
+}  // namespace snk::system_exit_message

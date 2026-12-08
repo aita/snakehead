@@ -1,5 +1,5 @@
 snakehead-interface 1
-module __snk_u_time (../../stdlib/time.py)
+module time (../../stdlib/time.py)
 imports 
 def perf_counter() -> float: noalloc
 def perf_counter_ns() -> int: noalloc
@@ -8,4 +8,4 @@ def monotonic_ns() -> int: noalloc
 def time() -> float: noalloc
 def time_ns() -> int: noalloc
 def sleep(secs: float | int) -> None: may raise ValueError, OverflowError; noalloc
-cpp-interface fd8e9fed9929c6aa2d3229b6f4b28609
+cpp-interface 18054d1190e8c4cb46d4027f98d5dfdf

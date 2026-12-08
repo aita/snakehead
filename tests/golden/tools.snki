@@ -9,4 +9,4 @@ class Counter: heap
   def __init__(n: int) -> None: may raise RecursionError; noalloc; escapes n
   def bump() -> int: may raise RecursionError; noalloc
 def lookup(key: str) -> int: may raise KeyError, RecursionError; may allocate
-cpp-interface e9f9ac16936654ee214dabb41bfee765
+cpp-interface 810008627b4917a35bc08278e14800d2

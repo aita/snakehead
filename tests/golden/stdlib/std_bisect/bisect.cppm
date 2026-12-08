@@ -24,7 +24,7 @@ export module bisect;
 
 import snakehead;
 
-export namespace bisect {
+export namespace snk::bisect {
 
 // L19: def bisect_right[T: Ordered](a: list[T], x: T, lo: int = 0, hi: int | None = None) -> int:
 // The index where to insert x in the sorted list a, after the items equal to x.
@@ -87,7 +87,7 @@ template <class T> void insort_right(snakehead::list<T> a, T x, snakehead::Int l
 {
     SNK_LIB_FRAME(void);
     // L49: a.insert(bisect_right(a, x, lo, hi), x)
-    snakehead::Int bisect_right_1 = ::bisect::bisect_right<T>(a, x, lo, hi);
+    snakehead::Int bisect_right_1 = ::snk::bisect::bisect_right<T>(a, x, lo, hi);
     SNK_CHECK(49);
     a.insert(bisect_right_1, x);
 }
@@ -101,7 +101,7 @@ template <class T> void insort_left(snakehead::list<T> a, T x, snakehead::Int lo
 {
     SNK_LIB_FRAME(void);
     // L54: a.insert(bisect_left(a, x, lo, hi), x)
-    snakehead::Int bisect_left_1 = ::bisect::bisect_left<T>(a, x, lo, hi);
+    snakehead::Int bisect_left_1 = ::snk::bisect::bisect_left<T>(a, x, lo, hi);
     SNK_CHECK(54);
     a.insert(bisect_left_1, x);
 }
@@ -115,7 +115,7 @@ template <class T> snakehead::Int bisect(snakehead::list<T> a, T x, snakehead::I
 {
     SNK_LIB_FRAME(snakehead::Int);
     // L59: return bisect_right(a, x, lo, hi)
-    snakehead::Int bisect_right_1 = ::bisect::bisect_right<T>(a, x, lo, hi);
+    snakehead::Int bisect_right_1 = ::snk::bisect::bisect_right<T>(a, x, lo, hi);
     SNK_CHECK(59);
     return bisect_right_1;
 }
@@ -128,8 +128,8 @@ template <class T> void insort(snakehead::list<T> a, T x, snakehead::Int lo = 0,
                                std::monostate>{std::in_place_index<1>})
 {
     SNK_LIB_FRAME(void);
-    ::bisect::insort_right<T>(a, x, lo, hi);
+    ::snk::bisect::insort_right<T>(a, x, lo, hi);
     SNK_CHECK(64);
 }
 
-}  // namespace bisect
+}  // namespace snk::bisect

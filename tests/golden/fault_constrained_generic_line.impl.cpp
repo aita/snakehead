@@ -11,7 +11,7 @@ module fault_constrained_generic_line;
 
 import snakehead;
 
-namespace fault_constrained_generic_line {
+namespace snk::fault_constrained_generic_line {
 
 // L11: def main() -> None:
 void main()
@@ -20,15 +20,15 @@ void main()
     SNK_FRAME(void);
     SNK_ENTER();
     // L12: print(scaled(2, 3), scaled(1.5, 2))
-    snakehead::Int scaled_1 = ::fault_constrained_generic_line::scaled<snakehead::Int>(2, 3);
+    snakehead::Int scaled_1 = ::snk::fault_constrained_generic_line::scaled<snakehead::Int>(2, 3);
     SNK_CHECK(12);
-    double scaled_2 = ::fault_constrained_generic_line::scaled<double>(1.5, 2);
+    double scaled_2 = ::snk::fault_constrained_generic_line::scaled<double>(1.5, 2);
     SNK_CHECK(12);
     snakehead::print(scaled_1, scaled_2);
     // L13: print(scaled(2.5, -1))
-    double scaled_3 = ::fault_constrained_generic_line::scaled<double>(2.5, -1);
+    double scaled_3 = ::snk::fault_constrained_generic_line::scaled<double>(2.5, -1);
     SNK_CHECK(13);
     snakehead::print(scaled_3);
 }
 
-}  // namespace fault_constrained_generic_line
+}  // namespace snk::fault_constrained_generic_line

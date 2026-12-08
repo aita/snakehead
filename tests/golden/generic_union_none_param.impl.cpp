@@ -19,7 +19,7 @@ module generic_union_none_param;
 
 import snakehead;
 
-namespace generic_union_none_param {
+namespace snk::generic_union_none_param {
 
 // L51: def __init__(self, v: int) -> None:
 void Node::init_(snakehead::Int v)
@@ -117,178 +117,178 @@ void main()
     SNK_FRAME(void);
     SNK_ENTER();
     // L68: print(opt(3, 4))
-    snakehead::Int opt_1 = ::generic_union_none_param::opt<snakehead::Int>(std::variant<snakehead::Int,
-                                                                           std::monostate>{std::in_place_index<0>, 3},
-                                                                           4);
+    snakehead::Int opt_1 = ::snk::generic_union_none_param::opt<snakehead::Int>(std::variant<snakehead::Int,
+                                                                                std::monostate>{std::in_place_index<0>, 3},
+                                                                                4);
     SNK_CHECK(68);
     snakehead::print(opt_1);
     // L69: print(opt(None, "z"))
-    snakehead::str opt_2 = ::generic_union_none_param::opt<snakehead::str>(std::variant<snakehead::str,
-                                                                           std::monostate>{std::in_place_index<1>},
-                                                                           "z");
+    snakehead::str opt_2 = ::snk::generic_union_none_param::opt<snakehead::str>(std::variant<snakehead::str,
+                                                                                std::monostate>{std::in_place_index<1>},
+                                                                                "z");
     SNK_CHECK(69);
     snakehead::print(opt_2);
     // L70: print(opt("a", "b"))
-    snakehead::str opt_3 = ::generic_union_none_param::opt<snakehead::str>(std::variant<snakehead::str,
-                                                                           std::monostate>{std::in_place_index<0>, "a"},
-                                                                           "b");
+    snakehead::str opt_3 = ::snk::generic_union_none_param::opt<snakehead::str>(std::variant<snakehead::str,
+                                                                                std::monostate>{std::in_place_index<0>, "a"},
+                                                                                "b");
     SNK_CHECK(70);
     snakehead::print(opt_3);
     // L71: print(opt(maybe(5), 7), opt(maybe(1), 7))
-    std::variant<snakehead::Int, std::monostate> maybe_1 = ::generic_union_none_param::maybe(5);
+    std::variant<snakehead::Int, std::monostate> maybe_1 = ::snk::generic_union_none_param::maybe(5);
     SNK_CHECK(71);
-    snakehead::Int opt_4 = ::generic_union_none_param::opt<snakehead::Int>(maybe_1, 7);
+    snakehead::Int opt_4 = ::snk::generic_union_none_param::opt<snakehead::Int>(maybe_1, 7);
     SNK_CHECK(71);
-    std::variant<snakehead::Int, std::monostate> maybe_2 = ::generic_union_none_param::maybe(1);
+    std::variant<snakehead::Int, std::monostate> maybe_2 = ::snk::generic_union_none_param::maybe(1);
     SNK_CHECK(71);
-    snakehead::Int opt_5 = ::generic_union_none_param::opt<snakehead::Int>(maybe_2, 7);
+    snakehead::Int opt_5 = ::snk::generic_union_none_param::opt<snakehead::Int>(maybe_2, 7);
     SNK_CHECK(71);
     snakehead::print(opt_4, opt_5);
     // L72: print(lst([5], 0))
-    snakehead::Int lst_1 = ::generic_union_none_param::lst<snakehead::Int>(std::variant<snakehead::list<snakehead::Int>,
-                                                                           std::monostate>{std::in_place_index<0>, snakehead::list<snakehead::Int>{5}},
-                                                                           0);
+    snakehead::Int lst_1 = ::snk::generic_union_none_param::lst<snakehead::Int>(std::variant<snakehead::list<snakehead::Int>,
+                                                                                std::monostate>{std::in_place_index<0>, snakehead::list<snakehead::Int>{5}},
+                                                                                0);
     SNK_CHECK(72);
     snakehead::print(lst_1);
     // L73: print(lst(None, 1.5))
-    double lst_2 = ::generic_union_none_param::lst<double>(std::variant<snakehead::list<double>,
-                                                           std::monostate>{std::in_place_index<1>},
-                                                           1.5);
+    double lst_2 = ::snk::generic_union_none_param::lst<double>(std::variant<snakehead::list<double>,
+                                                                std::monostate>{std::in_place_index<1>},
+                                                                1.5);
     SNK_CHECK(73);
     snakehead::print(lst_2);
     snakehead::list<snakehead::str> empty;
     // L75: print(lst(empty, "empty"))
-    snakehead::str lst_3 = ::generic_union_none_param::lst<snakehead::str>(std::variant<snakehead::list<snakehead::str>,
-                                                                           std::monostate>{std::in_place_index<0>, empty},
-                                                                           "empty");
+    snakehead::str lst_3 = ::snk::generic_union_none_param::lst<snakehead::str>(std::variant<snakehead::list<snakehead::str>,
+                                                                                std::monostate>{std::in_place_index<0>, empty},
+                                                                                "empty");
     SNK_CHECK(75);
     snakehead::print(lst_3);
     std::variant<snakehead::list<snakehead::str>, std::monostate> words = std::variant<snakehead::list<snakehead::str>, std::monostate>{std::in_place_index<0>,
                                                                                                                                         snakehead::list<snakehead::str>{"x", "y"}};
     // L77: print(lst(words, "none"))
-    snakehead::str lst_4 = ::generic_union_none_param::lst<snakehead::str>(words, "none");
+    snakehead::str lst_4 = ::snk::generic_union_none_param::lst<snakehead::str>(words, "none");
     SNK_CHECK(77);
     snakehead::print(lst_4);
     // L78: print(opt(is_or_s(2), is_or_s(1)), opt(is_or_s(0), is_or_s(5)))
-    std::variant<snakehead::Int, snakehead::str> is_or_s_1 = ::generic_union_none_param::is_or_s(2);
+    std::variant<snakehead::Int, snakehead::str> is_or_s_1 = ::snk::generic_union_none_param::is_or_s(2);
     SNK_CHECK(78);
     std::variant<snakehead::Int, snakehead::str, std::monostate> x = std::visit([](const auto& x) { return std::variant<snakehead::Int, snakehead::str, std::monostate>{std::in_place_type<std::decay_t<decltype(x)>>, x}; },
                                                                                 is_or_s_1);
-    std::variant<snakehead::Int, snakehead::str> is_or_s_2 = ::generic_union_none_param::is_or_s(1);
+    std::variant<snakehead::Int, snakehead::str> is_or_s_2 = ::snk::generic_union_none_param::is_or_s(1);
     SNK_CHECK(78);
-    std::variant<snakehead::Int, snakehead::str> opt_6 = ::generic_union_none_param::opt<std::variant<snakehead::Int, snakehead::str>>(snakehead::nest_union<std::variant<std::variant<snakehead::Int,
-                                                                                                                                       snakehead::str>,
-                                                                                                                                       std::monostate>>(x),
-                                                                                                                                       is_or_s_2);
+    std::variant<snakehead::Int, snakehead::str> opt_6 = ::snk::generic_union_none_param::opt<std::variant<snakehead::Int, snakehead::str>>(snakehead::nest_union<std::variant<std::variant<snakehead::Int,
+                                                                                                                                            snakehead::str>,
+                                                                                                                                            std::monostate>>(x),
+                                                                                                                                            is_or_s_2);
     SNK_CHECK(78);
-    std::variant<snakehead::Int, snakehead::str> is_or_s_3 = ::generic_union_none_param::is_or_s(0);
+    std::variant<snakehead::Int, snakehead::str> is_or_s_3 = ::snk::generic_union_none_param::is_or_s(0);
     SNK_CHECK(78);
     std::variant<snakehead::Int, snakehead::str, std::monostate> x_1 = std::visit([](const auto& x) { return std::variant<snakehead::Int, snakehead::str, std::monostate>{std::in_place_type<std::decay_t<decltype(x)>>, x}; },
                                                                                   is_or_s_3);
-    std::variant<snakehead::Int, snakehead::str> is_or_s_4 = ::generic_union_none_param::is_or_s(5);
+    std::variant<snakehead::Int, snakehead::str> is_or_s_4 = ::snk::generic_union_none_param::is_or_s(5);
     SNK_CHECK(78);
-    std::variant<snakehead::Int, snakehead::str> opt_7 = ::generic_union_none_param::opt<std::variant<snakehead::Int, snakehead::str>>(snakehead::nest_union<std::variant<std::variant<snakehead::Int,
-                                                                                                                                       snakehead::str>,
-                                                                                                                                       std::monostate>>(x_1),
-                                                                                                                                       is_or_s_4);
+    std::variant<snakehead::Int, snakehead::str> opt_7 = ::snk::generic_union_none_param::opt<std::variant<snakehead::Int, snakehead::str>>(snakehead::nest_union<std::variant<std::variant<snakehead::Int,
+                                                                                                                                            snakehead::str>,
+                                                                                                                                            std::monostate>>(x_1),
+                                                                                                                                            is_or_s_4);
     SNK_CHECK(78);
     snakehead::print(union_text_(opt_6), union_text_(opt_7));
     // L79: print(first(is_or_s(2)), first(is_or_s(0)))
-    std::variant<snakehead::Int, snakehead::str> is_or_s_5 = ::generic_union_none_param::is_or_s(2);
+    std::variant<snakehead::Int, snakehead::str> is_or_s_5 = ::snk::generic_union_none_param::is_or_s(2);
     SNK_CHECK(79);
-    std::variant<snakehead::Int, snakehead::str, std::monostate> first_1 = snakehead::flat_union<std::variant<snakehead::Int, snakehead::str, std::monostate>>(::generic_union_none_param::first<std::variant<snakehead::Int,
+    std::variant<snakehead::Int, snakehead::str, std::monostate> first_1 = snakehead::flat_union<std::variant<snakehead::Int, snakehead::str, std::monostate>>(::snk::generic_union_none_param::first<std::variant<snakehead::Int,
                                                                                                                                                                snakehead::str>>(snakehead::nest_union<std::variant<std::variant<snakehead::Int, snakehead::str>, std::monostate>>(std::visit([](const auto& x) { return std::variant<snakehead::Int, snakehead::str, std::monostate>{std::in_place_type<std::decay_t<decltype(x)>>, x}; }, is_or_s_5))));
     SNK_CHECK(79);
-    std::variant<snakehead::Int, snakehead::str> is_or_s_6 = ::generic_union_none_param::is_or_s(0);
+    std::variant<snakehead::Int, snakehead::str> is_or_s_6 = ::snk::generic_union_none_param::is_or_s(0);
     SNK_CHECK(79);
-    std::variant<snakehead::Int, snakehead::str, std::monostate> first_2 = snakehead::flat_union<std::variant<snakehead::Int, snakehead::str, std::monostate>>(::generic_union_none_param::first<std::variant<snakehead::Int,
+    std::variant<snakehead::Int, snakehead::str, std::monostate> first_2 = snakehead::flat_union<std::variant<snakehead::Int, snakehead::str, std::monostate>>(::snk::generic_union_none_param::first<std::variant<snakehead::Int,
                                                                                                                                                                snakehead::str>>(snakehead::nest_union<std::variant<std::variant<snakehead::Int, snakehead::str>, std::monostate>>(std::visit([](const auto& x) { return std::variant<snakehead::Int, snakehead::str, std::monostate>{std::in_place_type<std::decay_t<decltype(x)>>, x}; }, is_or_s_6))));
     SNK_CHECK(79);
     snakehead::print(union_text_(first_1), union_text_(first_2));
     // L80: print(later(maybe(1), maybe(5)), later(maybe(1), maybe(0)))
-    std::variant<snakehead::Int, std::monostate> maybe_3 = ::generic_union_none_param::maybe(1);
+    std::variant<snakehead::Int, std::monostate> maybe_3 = ::snk::generic_union_none_param::maybe(1);
     SNK_CHECK(80);
-    std::variant<snakehead::Int, std::monostate> maybe_4 = ::generic_union_none_param::maybe(5);
+    std::variant<snakehead::Int, std::monostate> maybe_4 = ::snk::generic_union_none_param::maybe(5);
     SNK_CHECK(80);
-    std::variant<snakehead::Int, std::monostate> later_1 = ::generic_union_none_param::later<std::variant<snakehead::Int, std::monostate>>(maybe_3,
-                                                                                                                                           snakehead::nest_union<std::variant<std::variant<snakehead::Int,
-                                                                                                                                           std::monostate>,
-                                                                                                                                           std::monostate>>(maybe_4));
+    std::variant<snakehead::Int, std::monostate> later_1 = ::snk::generic_union_none_param::later<std::variant<snakehead::Int, std::monostate>>(maybe_3,
+                                                                                                                                                snakehead::nest_union<std::variant<std::variant<snakehead::Int,
+                                                                                                                                                std::monostate>,
+                                                                                                                                                std::monostate>>(maybe_4));
     SNK_CHECK(80);
-    std::variant<snakehead::Int, std::monostate> maybe_5 = ::generic_union_none_param::maybe(1);
+    std::variant<snakehead::Int, std::monostate> maybe_5 = ::snk::generic_union_none_param::maybe(1);
     SNK_CHECK(80);
-    std::variant<snakehead::Int, std::monostate> maybe_6 = ::generic_union_none_param::maybe(0);
+    std::variant<snakehead::Int, std::monostate> maybe_6 = ::snk::generic_union_none_param::maybe(0);
     SNK_CHECK(80);
-    std::variant<snakehead::Int, std::monostate> later_2 = ::generic_union_none_param::later<std::variant<snakehead::Int, std::monostate>>(maybe_5,
-                                                                                                                                           snakehead::nest_union<std::variant<std::variant<snakehead::Int,
-                                                                                                                                           std::monostate>,
-                                                                                                                                           std::monostate>>(maybe_6));
+    std::variant<snakehead::Int, std::monostate> later_2 = ::snk::generic_union_none_param::later<std::variant<snakehead::Int, std::monostate>>(maybe_5,
+                                                                                                                                                snakehead::nest_union<std::variant<std::variant<snakehead::Int,
+                                                                                                                                                std::monostate>,
+                                                                                                                                                std::monostate>>(maybe_6));
     SNK_CHECK(80);
     snakehead::print(union_text_(later_1), union_text_(later_2));
     // L81: print(node_text(later(maybe_node(1), maybe_node(5))), node_text(later(maybe_node(4), maybe_node(0))))
-    Node* maybe_node_1 = ::generic_union_none_param::maybe_node(1);
+    Node* maybe_node_1 = ::snk::generic_union_none_param::maybe_node(1);
     SNK_CHECK(81);
-    Node* maybe_node_2 = ::generic_union_none_param::maybe_node(5);
+    Node* maybe_node_2 = ::snk::generic_union_none_param::maybe_node(5);
     SNK_CHECK(81);
-    Node* later_3 = ::generic_union_none_param::later<Node*>(maybe_node_1,
-                                                             snakehead::nest_union<std::variant<Node*,
-                                                             std::monostate>>(maybe_node_2));
+    Node* later_3 = ::snk::generic_union_none_param::later<Node*>(maybe_node_1,
+                                                                  snakehead::nest_union<std::variant<Node*,
+                                                                  std::monostate>>(maybe_node_2));
     SNK_CHECK(81);
-    snakehead::str node_text_1 = ::generic_union_none_param::node_text(later_3);
+    snakehead::str node_text_1 = ::snk::generic_union_none_param::node_text(later_3);
     SNK_CHECK(81);
-    Node* maybe_node_3 = ::generic_union_none_param::maybe_node(4);
+    Node* maybe_node_3 = ::snk::generic_union_none_param::maybe_node(4);
     SNK_CHECK(81);
-    Node* maybe_node_4 = ::generic_union_none_param::maybe_node(0);
+    Node* maybe_node_4 = ::snk::generic_union_none_param::maybe_node(0);
     SNK_CHECK(81);
-    Node* later_4 = ::generic_union_none_param::later<Node*>(maybe_node_3,
-                                                             snakehead::nest_union<std::variant<Node*,
-                                                             std::monostate>>(maybe_node_4));
+    Node* later_4 = ::snk::generic_union_none_param::later<Node*>(maybe_node_3,
+                                                                  snakehead::nest_union<std::variant<Node*,
+                                                                  std::monostate>>(maybe_node_4));
     SNK_CHECK(81);
-    snakehead::str node_text_2 = ::generic_union_none_param::node_text(later_4);
+    snakehead::str node_text_2 = ::snk::generic_union_none_param::node_text(later_4);
     SNK_CHECK(81);
     snakehead::print(node_text_1, node_text_2);
     // L82: print(node_text(first(maybe_node(3))), node_text(first(maybe_node(0))))
-    Node* maybe_node_5 = ::generic_union_none_param::maybe_node(3);
+    Node* maybe_node_5 = ::snk::generic_union_none_param::maybe_node(3);
     SNK_CHECK(82);
-    Node* first_3 = snakehead::flat_union<Node*>(::generic_union_none_param::first<Node*>(snakehead::nest_union<std::variant<Node*,
-                                                                                          std::monostate>>(maybe_node_5)));
+    Node* first_3 = snakehead::flat_union<Node*>(::snk::generic_union_none_param::first<Node*>(snakehead::nest_union<std::variant<Node*,
+                                                                                               std::monostate>>(maybe_node_5)));
     SNK_CHECK(82);
-    snakehead::str node_text_3 = ::generic_union_none_param::node_text(first_3);
+    snakehead::str node_text_3 = ::snk::generic_union_none_param::node_text(first_3);
     SNK_CHECK(82);
-    Node* maybe_node_6 = ::generic_union_none_param::maybe_node(0);
+    Node* maybe_node_6 = ::snk::generic_union_none_param::maybe_node(0);
     SNK_CHECK(82);
-    Node* first_4 = snakehead::flat_union<Node*>(::generic_union_none_param::first<Node*>(snakehead::nest_union<std::variant<Node*,
-                                                                                          std::monostate>>(maybe_node_6)));
+    Node* first_4 = snakehead::flat_union<Node*>(::snk::generic_union_none_param::first<Node*>(snakehead::nest_union<std::variant<Node*,
+                                                                                               std::monostate>>(maybe_node_6)));
     SNK_CHECK(82);
-    snakehead::str node_text_4 = ::generic_union_none_param::node_text(first_4);
+    snakehead::str node_text_4 = ::snk::generic_union_none_param::node_text(first_4);
     SNK_CHECK(82);
     snakehead::print(node_text_3, node_text_4);
     // L83: print(opt(is_s_or_none(3), 0), opt(is_s_or_none(1), 0), opt(is_s_or_none(0), "d"))
-    std::variant<snakehead::Int, snakehead::str, std::monostate> is_s_or_none_1 = ::generic_union_none_param::is_s_or_none(3);
+    std::variant<snakehead::Int, snakehead::str, std::monostate> is_s_or_none_1 = ::snk::generic_union_none_param::is_s_or_none(3);
     SNK_CHECK(83);
-    std::variant<snakehead::Int, snakehead::str> opt_8 = ::generic_union_none_param::opt<std::variant<snakehead::Int, snakehead::str>>(snakehead::nest_union<std::variant<std::variant<snakehead::Int,
-                                                                                                                                       snakehead::str>,
-                                                                                                                                       std::monostate>>(is_s_or_none_1),
-                                                                                                                                       std::variant<snakehead::Int,
-                                                                                                                                       snakehead::str>{std::in_place_index<0>, 0});
+    std::variant<snakehead::Int, snakehead::str> opt_8 = ::snk::generic_union_none_param::opt<std::variant<snakehead::Int, snakehead::str>>(snakehead::nest_union<std::variant<std::variant<snakehead::Int,
+                                                                                                                                            snakehead::str>,
+                                                                                                                                            std::monostate>>(is_s_or_none_1),
+                                                                                                                                            std::variant<snakehead::Int,
+                                                                                                                                            snakehead::str>{std::in_place_index<0>, 0});
     SNK_CHECK(83);
-    std::variant<snakehead::Int, snakehead::str, std::monostate> is_s_or_none_2 = ::generic_union_none_param::is_s_or_none(1);
+    std::variant<snakehead::Int, snakehead::str, std::monostate> is_s_or_none_2 = ::snk::generic_union_none_param::is_s_or_none(1);
     SNK_CHECK(83);
-    std::variant<snakehead::Int, snakehead::str> opt_9 = ::generic_union_none_param::opt<std::variant<snakehead::Int, snakehead::str>>(snakehead::nest_union<std::variant<std::variant<snakehead::Int,
-                                                                                                                                       snakehead::str>,
-                                                                                                                                       std::monostate>>(is_s_or_none_2),
-                                                                                                                                       std::variant<snakehead::Int,
-                                                                                                                                       snakehead::str>{std::in_place_index<0>, 0});
+    std::variant<snakehead::Int, snakehead::str> opt_9 = ::snk::generic_union_none_param::opt<std::variant<snakehead::Int, snakehead::str>>(snakehead::nest_union<std::variant<std::variant<snakehead::Int,
+                                                                                                                                            snakehead::str>,
+                                                                                                                                            std::monostate>>(is_s_or_none_2),
+                                                                                                                                            std::variant<snakehead::Int,
+                                                                                                                                            snakehead::str>{std::in_place_index<0>, 0});
     SNK_CHECK(83);
-    std::variant<snakehead::Int, snakehead::str, std::monostate> is_s_or_none_3 = ::generic_union_none_param::is_s_or_none(0);
+    std::variant<snakehead::Int, snakehead::str, std::monostate> is_s_or_none_3 = ::snk::generic_union_none_param::is_s_or_none(0);
     SNK_CHECK(83);
-    std::variant<snakehead::Int, snakehead::str> opt_10 = ::generic_union_none_param::opt<std::variant<snakehead::Int, snakehead::str>>(snakehead::nest_union<std::variant<std::variant<snakehead::Int,
-                                                                                                                                        snakehead::str>,
-                                                                                                                                        std::monostate>>(is_s_or_none_3),
-                                                                                                                                        std::variant<snakehead::Int,
-                                                                                                                                        snakehead::str>{std::in_place_index<1>, "d"});
+    std::variant<snakehead::Int, snakehead::str> opt_10 = ::snk::generic_union_none_param::opt<std::variant<snakehead::Int, snakehead::str>>(snakehead::nest_union<std::variant<std::variant<snakehead::Int,
+                                                                                                                                             snakehead::str>,
+                                                                                                                                             std::monostate>>(is_s_or_none_3),
+                                                                                                                                             std::variant<snakehead::Int,
+                                                                                                                                             snakehead::str>{std::in_place_index<1>, "d"});
     SNK_CHECK(83);
     snakehead::print(union_text_(opt_8), union_text_(opt_9), union_text_(opt_10));
 }
 
-}  // namespace generic_union_none_param
+}  // namespace snk::generic_union_none_param

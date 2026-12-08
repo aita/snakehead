@@ -12,7 +12,7 @@
 #include "shapes_a.hpp"
 #include "plain.hpp"
 
-namespace plain {
+namespace snk::plain {
 
 // L7: def main() -> None:
 void main()
@@ -21,19 +21,19 @@ void main()
     SNK_FRAME(void);
     SNK_ENTER();
     // L8: print(shapes_a.describe(shapes_a.make_square(3)))
-    ::shapes_b::Square* make_square_1 = ::shapes_a::make_square(3);
+    ::snk::shapes_b::Square* make_square_1 = ::snk::shapes_a::make_square(3);
     SNK_CHECK(8);
-    snakehead::str describe_1 = ::shapes_a::describe(make_square_1);
+    snakehead::str describe_1 = ::snk::shapes_a::describe(make_square_1);
     SNK_CHECK(8);
     snakehead::print(describe_1);
     // L9: print(shapes_a.describe(shapes_a.make_square(2)))
-    ::shapes_b::Square* make_square_2 = ::shapes_a::make_square(2);
+    ::snk::shapes_b::Square* make_square_2 = ::snk::shapes_a::make_square(2);
     SNK_CHECK(9);
-    snakehead::str describe_2 = ::shapes_a::describe(make_square_2);
+    snakehead::str describe_2 = ::snk::shapes_a::describe(make_square_2);
     SNK_CHECK(9);
     snakehead::print(describe_2);
     // L10: print(shapes_a.total_area())
-    snakehead::Int total_area_1 = ::shapes_a::total_area();
+    snakehead::Int total_area_1 = ::snk::shapes_a::total_area();
     SNK_CHECK(10);
     snakehead::print(total_area_1);
 }
@@ -44,7 +44,7 @@ void __snk_top()
     static constexpr snakehead::Function fn_{"<module>", "plain.py", 1};
     SNK_FRAME(void);
     SNK_ENTER();
-    ::shapes_a::__snk_init();
+    ::snk::shapes_a::__snk_init();
     SNK_CHECK(4);
 }
 
@@ -66,10 +66,10 @@ void __snk_init()
 void __snk_start()
 {
     SNK_LIB_FRAME(void);
-    ::plain::__snk_init();
+    ::snk::plain::__snk_init();
     SNK_CHECK(7);
-    ::plain::main();
+    ::snk::plain::main();
     SNK_CHECK(7);
 }
 
-}  // namespace plain
+}  // namespace snk::plain

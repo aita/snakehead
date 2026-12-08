@@ -16,7 +16,7 @@ export module exception_objects;
 
 import snakehead;
 
-export namespace exception_objects {
+export namespace snk::exception_objects {
 
 // L7: class Bad(ValueError):
 struct Bad : snakehead::ValueError {
@@ -118,4 +118,4 @@ void __snk_init();
 // L105: main()
 void __snk_start();
 
-}  // namespace exception_objects
+}  // namespace snk::exception_objects

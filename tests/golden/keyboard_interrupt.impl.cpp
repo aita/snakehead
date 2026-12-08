@@ -16,7 +16,7 @@ module keyboard_interrupt;
 
 import snakehead;
 
-namespace keyboard_interrupt {
+namespace snk::keyboard_interrupt {
 
 void Stop::trace_fields(snakehead::Tracer&) const {}
 
@@ -63,7 +63,7 @@ snakehead::str guarded(snakehead::Int n)
         [&] {
             SNK_FRAME(void);
             // L21: return str(work(n))
-            snakehead::Int work_1 = ::keyboard_interrupt::work(n);
+            snakehead::Int work_1 = ::snk::keyboard_interrupt::work(n);
             SNK_CHECK(21);
             result = snakehead::to_str(work_1);
         },
@@ -87,7 +87,7 @@ void main()
         [&] {
             SNK_FRAME(void);
             // L30: print(guarded(10))
-            snakehead::str guarded_1 = ::keyboard_interrupt::guarded(10);
+            snakehead::str guarded_1 = ::snk::keyboard_interrupt::guarded(10);
             SNK_CHECK(30);
             snakehead::print(guarded_1);
         },
@@ -98,7 +98,7 @@ void main()
         }));
     SNK_PASS
     // L33: print(guarded(2))
-    snakehead::str guarded_2 = ::keyboard_interrupt::guarded(2);
+    snakehead::str guarded_2 = ::snk::keyboard_interrupt::guarded(2);
     SNK_CHECK(33);
     snakehead::print(guarded_2);
     snakehead::try_(
@@ -112,7 +112,7 @@ void main()
         }));
     snakehead::onward_if_raised();
     // L38: print(work(5))
-    snakehead::Int work_1 = ::keyboard_interrupt::work(5);
+    snakehead::Int work_1 = ::snk::keyboard_interrupt::work(5);
     SNK_CHECK(38);
     snakehead::print(work_1);
 }
@@ -123,7 +123,7 @@ void __snk_top()
     static constexpr snakehead::Function fn_{"<module>", "keyboard_interrupt.py", 1};
     SNK_FRAME(void);
     SNK_ENTER();
-    ::keyboard_interrupt::main();
+    ::snk::keyboard_interrupt::main();
     SNK_CHECK(41);
 }
 
@@ -145,8 +145,8 @@ void __snk_init()
 void __snk_start()
 {
     SNK_LIB_FRAME(void);
-    ::keyboard_interrupt::__snk_init();
+    ::snk::keyboard_interrupt::__snk_init();
     SNK_CHECK(41);
 }
 
-}  // namespace keyboard_interrupt
+}  // namespace snk::keyboard_interrupt

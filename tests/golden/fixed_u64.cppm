@@ -16,7 +16,7 @@ export module fixed_u64;
 
 import snakehead;
 
-export namespace fixed_u64 {
+export namespace snk::fixed_u64 {
 
 // L9: @dataclass
 // L10: class Counter:
@@ -47,4 +47,4 @@ void bump(Counter* c, snakehead::Int n);
 // L23: def main() -> None:
 void main();
 
-}  // namespace fixed_u64
+}  // namespace snk::fixed_u64

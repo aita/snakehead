@@ -14,7 +14,7 @@ export module fault_order;
 
 import snakehead;
 
-export namespace fault_order {
+export namespace snk::fault_order {
 
 // L5: def say(v: int) -> int:
 snakehead::Int say(snakehead::Int v);
@@ -22,4 +22,4 @@ snakehead::Int say(snakehead::Int v);
 // L10: def main() -> None:
 void main();
 
-}  // namespace fault_order
+}  // namespace snk::fault_order

@@ -16,9 +16,9 @@ export module text;
 
 import snakehead;
 
-export namespace text {
+export namespace snk::text {
 
 // L8: def main() -> None:
 void main();
 
-}  // namespace text
+}  // namespace snk::text

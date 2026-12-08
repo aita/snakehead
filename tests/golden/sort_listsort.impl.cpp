@@ -23,7 +23,7 @@ module sort_listsort;
 import snakehead;
 import heapq;
 
-namespace sort_listsort {
+namespace snk::sort_listsort {
 
 // L16: def __init__(self, seed: int) -> None:
 void Lcg::init_(snakehead::Int seed)
@@ -384,19 +384,19 @@ void big_cases()
         for (snakehead::Int n : sizes) {
             SNK_SAFEPOINT(108);
             // L109: xs = make(kind, n, 7 * n + len(kind))
-            snakehead::list<double> make_1 = ::sort_listsort::make(kind, n,
-                                                                   7 * n + snakehead::len(kind));
+            snakehead::list<double> make_1 = ::snk::sort_listsort::make(kind, n,
+                                                                        7 * n + snakehead::len(kind));
             SNK_CHECK(109);
             xs->value = snakehead::shaded(make_1);
             SNK_CHECK(109);
             // L110: row.append(signature(sorted(xs)))
-            snakehead::Int signature_1 = ::sort_listsort::signature(snakehead::sorted(xs->value,
-                                                                                      false));
+            snakehead::Int signature_1 = ::snk::sort_listsort::signature(snakehead::sorted(xs->value,
+                                                                                           false));
             SNK_CHECK(110);
             row.append(signature_1);
             // L111: row.append(signature(sorted(xs, reverse=True)))
-            snakehead::Int signature_2 = ::sort_listsort::signature(snakehead::sorted(xs->value,
-                                                                                      true));
+            snakehead::Int signature_2 = ::snk::sort_listsort::signature(snakehead::sorted(xs->value,
+                                                                                           true));
             SNK_CHECK(111);
             row.append(signature_2);
             snakehead::list<snakehead::Int> __snk_comp_112_18;
@@ -413,7 +413,7 @@ void big_cases()
             idx.sort_by(lambda_closure_113_25{xs}, false);
             SNK_CHECK(113);
             // L114: row.append(index_signature(idx))
-            snakehead::Int index_signature_1 = ::sort_listsort::index_signature(idx);
+            snakehead::Int index_signature_1 = ::snk::sort_listsort::index_signature(idx);
             SNK_CHECK(114);
             row.append(index_signature_1);
             snakehead::list<snakehead::Int> __snk_comp_115_18;
@@ -430,13 +430,13 @@ void big_cases()
             idx.sort_by(lambda_closure_116_25{xs}, true);
             SNK_CHECK(116);
             // L117: row.append(index_signature(idx))
-            snakehead::Int index_signature_2 = ::sort_listsort::index_signature(idx);
+            snakehead::Int index_signature_2 = ::snk::sort_listsort::index_signature(idx);
             SNK_CHECK(117);
             row.append(index_signature_2);
             snakehead::list<double> ys = xs->value.copy();
             ys.sort(false);
             // L120: row.append(signature(ys))
-            snakehead::Int signature_3 = ::sort_listsort::signature(ys);
+            snakehead::Int signature_3 = ::snk::sort_listsort::signature(ys);
             SNK_CHECK(120);
             row.append(signature_3);
         }
@@ -455,23 +455,28 @@ void heapq_cases()
     SNK_CHECK(125);
     snakehead::list<double> xs{3.0, nan, 1.0, 2.0, nan, 0.5};
     // L127: print(heapq.nsmallest(1, xs), heapq.nlargest(1, xs), heapq.nsmallest(6, xs), heapq.nlargest(9, xs))
-    snakehead::list<double> nsmallest_1 = ::heapq::nsmallest<double>(1, snakehead::iter_list(xs));
+    snakehead::list<double> nsmallest_1 = ::snk::heapq::nsmallest<double>(1,
+                                                                          snakehead::iter_list(xs));
     SNK_CHECK(127);
-    snakehead::list<double> nlargest_1 = ::heapq::nlargest<double>(1, snakehead::iter_list(xs));
+    snakehead::list<double> nlargest_1 = ::snk::heapq::nlargest<double>(1,
+                                                                        snakehead::iter_list(xs));
     SNK_CHECK(127);
-    snakehead::list<double> nsmallest_2 = ::heapq::nsmallest<double>(6, snakehead::iter_list(xs));
+    snakehead::list<double> nsmallest_2 = ::snk::heapq::nsmallest<double>(6,
+                                                                          snakehead::iter_list(xs));
     SNK_CHECK(127);
-    snakehead::list<double> nlargest_2 = ::heapq::nlargest<double>(9, snakehead::iter_list(xs));
+    snakehead::list<double> nlargest_2 = ::snk::heapq::nlargest<double>(9,
+                                                                        snakehead::iter_list(xs));
     SNK_CHECK(127);
     snakehead::print(nsmallest_1, nlargest_1, nsmallest_2, nlargest_2);
     // L128: print(heapq.nsmallest(1, [nan, 1.0]), heapq.nlargest(1, [nan, 1.0]), heapq.nsmallest(0, xs))
-    snakehead::list<double> nsmallest_3 = ::heapq::nsmallest<double>(1,
-                                                                     snakehead::iter_list(snakehead::list<double>{nan, 1.0}));
+    snakehead::list<double> nsmallest_3 = ::snk::heapq::nsmallest<double>(1,
+                                                                          snakehead::iter_list(snakehead::list<double>{nan, 1.0}));
     SNK_CHECK(128);
-    snakehead::list<double> nlargest_3 = ::heapq::nlargest<double>(1,
-                                                                   snakehead::iter_list(snakehead::list<double>{nan, 1.0}));
+    snakehead::list<double> nlargest_3 = ::snk::heapq::nlargest<double>(1,
+                                                                        snakehead::iter_list(snakehead::list<double>{nan, 1.0}));
     SNK_CHECK(128);
-    snakehead::list<double> nsmallest_4 = ::heapq::nsmallest<double>(0, snakehead::iter_list(xs));
+    snakehead::list<double> nsmallest_4 = ::snk::heapq::nsmallest<double>(0,
+                                                                          snakehead::iter_list(xs));
     SNK_CHECK(128);
     snakehead::print(nsmallest_3, nlargest_3, nsmallest_4);
     // L131: ys = [3.0, float("nan"), 1.0, 2.0]
@@ -479,12 +484,14 @@ void heapq_cases()
     SNK_CHECK(131);
     snakehead::list<double> ys{3.0, tmp_1, 1.0, 2.0};
     // L132: print(heapq.nsmallest(2, ys), heapq.nlargest(2, ys), heapq.nsmallest(3, [2, 1, 2, 1]))
-    snakehead::list<double> nsmallest_5 = ::heapq::nsmallest<double>(2, snakehead::iter_list(ys));
+    snakehead::list<double> nsmallest_5 = ::snk::heapq::nsmallest<double>(2,
+                                                                          snakehead::iter_list(ys));
     SNK_CHECK(132);
-    snakehead::list<double> nlargest_4 = ::heapq::nlargest<double>(2, snakehead::iter_list(ys));
+    snakehead::list<double> nlargest_4 = ::snk::heapq::nlargest<double>(2,
+                                                                        snakehead::iter_list(ys));
     SNK_CHECK(132);
-    snakehead::list<snakehead::Int> nsmallest_6 = ::heapq::nsmallest<snakehead::Int>(3,
-                                                                                     snakehead::iter_list(snakehead::list<snakehead::Int>{2, 1, 2, 1}));
+    snakehead::list<snakehead::Int> nsmallest_6 = ::snk::heapq::nsmallest<snakehead::Int>(3,
+                                                                                          snakehead::iter_list(snakehead::list<snakehead::Int>{2, 1, 2, 1}));
     SNK_CHECK(132);
     snakehead::print(nsmallest_5, nlargest_4, nsmallest_6);
     Lcg* g = snakehead::init(lcg_obj.make(), 11);
@@ -526,16 +533,16 @@ void heapq_cases()
             SNK_CHECK(140);
             snakehead::Int n = 2 + next_4 % size;
             // L141: small = signature(heapq.nsmallest(n, zs))
-            snakehead::list<double> nsmallest_7 = ::heapq::nsmallest<double>(n,
-                                                                             snakehead::iter_list(zs));
+            snakehead::list<double> nsmallest_7 = ::snk::heapq::nsmallest<double>(n,
+                                                                                  snakehead::iter_list(zs));
             SNK_CHECK(141);
-            snakehead::Int small = ::sort_listsort::signature(nsmallest_7);
+            snakehead::Int small = ::snk::sort_listsort::signature(nsmallest_7);
             SNK_CHECK(141);
             // L142: large = signature(heapq.nlargest(n, zs))
-            snakehead::list<double> nlargest_5 = ::heapq::nlargest<double>(n,
-                                                                           snakehead::iter_list(zs));
+            snakehead::list<double> nlargest_5 = ::snk::heapq::nlargest<double>(n,
+                                                                                snakehead::iter_list(zs));
             SNK_CHECK(142);
-            snakehead::Int large = ::sort_listsort::signature(nlargest_5);
+            snakehead::Int large = ::snk::sort_listsort::signature(nlargest_5);
             SNK_CHECK(142);
             total = (total * 31 + small * 7 + large) % 1000000007;
         }
@@ -549,12 +556,12 @@ void main()
     static constexpr snakehead::Function fn_{"main", "sort_listsort.py", 147};
     SNK_FRAME(void);
     SNK_ENTER();
-    ::sort_listsort::small_cases();
+    ::snk::sort_listsort::small_cases();
     SNK_CHECK(148);
-    ::sort_listsort::heapq_cases();
+    ::snk::sort_listsort::heapq_cases();
     SNK_CHECK(149);
-    ::sort_listsort::big_cases();
+    ::snk::sort_listsort::big_cases();
     SNK_CHECK(150);
 }
 
-}  // namespace sort_listsort
+}  // namespace snk::sort_listsort

@@ -15,7 +15,7 @@ export module generator_fault_outside;
 
 import snakehead;
 
-export namespace generator_fault_outside {
+export namespace snk::generator_fault_outside {
 
 // L8: class Scope:
 struct Scope : snakehead::Object {
@@ -89,7 +89,7 @@ struct stack final : snakehead::Generator<snakehead::Int, snakehead::NoneType, s
     int tstate_2 = 0;
     snakehead::BaseException* hexc_2 = nullptr;
     snakehead::BaseException* hprev_2 = nullptr;
-    ::generator_fault_outside::leaf* leaf_1 = nullptr;
+    ::snk::generator_fault_outside::leaf* leaf_1 = nullptr;
     int tstate_3 = 0;
     snakehead::BaseException* hexc_3 = nullptr;
     Scope* with_4 = nullptr;
@@ -131,4 +131,4 @@ struct stack final : snakehead::Generator<snakehead::Int, snakehead::NoneType, s
 // L42: def main() -> None:
 void main();
 
-}  // namespace generator_fault_outside
+}  // namespace snk::generator_fault_outside

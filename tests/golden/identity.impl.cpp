@@ -15,7 +15,7 @@ module identity;
 
 import snakehead;
 
-namespace identity {
+namespace snk::identity {
 
 // L7: def __init__(self, name: str) -> None:
 void Node::init_(snakehead::str name)
@@ -95,10 +95,10 @@ void main()
     snakehead::print(snakehead::same_object(a, b), !snakehead::same_object(a, b), a->eq_(b));
     // L32: print(a is a, root_of(leaf) is a, root_of(a) is a)
     bool tmp_1 = snakehead::same_object(a, a);
-    Node* root_of_1 = ::identity::root_of(leaf);
+    Node* root_of_1 = ::snk::identity::root_of(leaf);
     SNK_CHECK(32);
     bool tmp_2 = snakehead::same_object(root_of_1, a);
-    Node* root_of_2 = ::identity::root_of(a);
+    Node* root_of_2 = ::snk::identity::root_of(a);
     SNK_CHECK(32);
     snakehead::print(tmp_1, tmp_2, snakehead::same_object(root_of_2, a));
     Node* base = leaf;
@@ -127,4 +127,4 @@ void main()
                      !snakehead::same_object(r, q));
 }
 
-}  // namespace identity
+}  // namespace snk::identity

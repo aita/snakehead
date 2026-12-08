@@ -16,7 +16,7 @@ module catch_builtin;
 
 import snakehead;
 
-namespace catch_builtin {
+namespace snk::catch_builtin {
 
 void Codes::trace_fields(snakehead::Tracer&) const {}
 
@@ -111,7 +111,7 @@ snakehead::Int nested(snakehead::list<snakehead::Int> xs, snakehead::Int i)
         [&] {
             SNK_FRAME(void);
             // L41: return element(xs, i) * 2
-            snakehead::Int element_1 = ::catch_builtin::element(xs, i);
+            snakehead::Int element_1 = ::snk::catch_builtin::element(xs, i);
             SNK_CHECK(41);
             result = element_1 * 2;
         },
@@ -234,7 +234,7 @@ snakehead::str checked(snakehead::Int n)
         [&] {
             SNK_FRAME(void);
             // L87: return str(check(n))
-            snakehead::Int check_1 = ::catch_builtin::check(n);
+            snakehead::Int check_1 = ::snk::catch_builtin::check(n);
             SNK_CHECK(87);
             result = snakehead::to_str(check_1);
         },
@@ -381,69 +381,69 @@ void main()
                                                                                                          1}};
     snakehead::list<snakehead::Int> xs{1, 2, 3};
     // L135: print(lookup(d, "a"), lookup(d, "b"))
-    snakehead::Int lookup_1 = ::catch_builtin::lookup(d, "a");
+    snakehead::Int lookup_1 = ::snk::catch_builtin::lookup(d, "a");
     SNK_CHECK(135);
-    snakehead::Int lookup_2 = ::catch_builtin::lookup(d, "b");
+    snakehead::Int lookup_2 = ::snk::catch_builtin::lookup(d, "b");
     SNK_CHECK(135);
     snakehead::print(lookup_1, lookup_2);
     // L136: print(nested(xs, 1), nested(xs, 9))
-    snakehead::Int nested_1 = ::catch_builtin::nested(xs, 1);
+    snakehead::Int nested_1 = ::snk::catch_builtin::nested(xs, 1);
     SNK_CHECK(136);
-    snakehead::Int nested_2 = ::catch_builtin::nested(xs, 9);
+    snakehead::Int nested_2 = ::snk::catch_builtin::nested(xs, 9);
     SNK_CHECK(136);
     snakehead::print(nested_1, nested_2);
     // L137: print(divide(7, 2), divide(7, 0))
-    snakehead::Int divide_1 = ::catch_builtin::divide(7, 2);
+    snakehead::Int divide_1 = ::snk::catch_builtin::divide(7, 2);
     SNK_CHECK(137);
-    snakehead::Int divide_2 = ::catch_builtin::divide(7, 0);
+    snakehead::Int divide_2 = ::snk::catch_builtin::divide(7, 0);
     SNK_CHECK(137);
     snakehead::print(divide_1, divide_2);
     // L138: print(either(d, xs, "a", 0), either(d, xs, "b", 0), either(d, xs, "a", 5))
-    snakehead::Int either_1 = ::catch_builtin::either(d, xs, "a", 0);
+    snakehead::Int either_1 = ::snk::catch_builtin::either(d, xs, "a", 0);
     SNK_CHECK(138);
-    snakehead::Int either_2 = ::catch_builtin::either(d, xs, "b", 0);
+    snakehead::Int either_2 = ::snk::catch_builtin::either(d, xs, "b", 0);
     SNK_CHECK(138);
-    snakehead::Int either_3 = ::catch_builtin::either(d, xs, "a", 5);
+    snakehead::Int either_3 = ::snk::catch_builtin::either(d, xs, "a", 5);
     SNK_CHECK(138);
     snakehead::print(either_1, either_2, either_3);
     // L139: print(anything(xs))
-    snakehead::str anything_1 = ::catch_builtin::anything(xs);
+    snakehead::str anything_1 = ::snk::catch_builtin::anything(xs);
     SNK_CHECK(139);
     snakehead::print(anything_1);
     // L140: print(broad("12"), broad("x"))
-    snakehead::Int broad_1 = ::catch_builtin::broad("12");
+    snakehead::Int broad_1 = ::snk::catch_builtin::broad("12");
     SNK_CHECK(140);
-    snakehead::Int broad_2 = ::catch_builtin::broad("x");
+    snakehead::Int broad_2 = ::snk::catch_builtin::broad("x");
     SNK_CHECK(140);
     snakehead::print(broad_1, broad_2);
     // L141: print(checked(3), checked(0), checked(-1))
-    snakehead::str checked_1 = ::catch_builtin::checked(3);
+    snakehead::str checked_1 = ::snk::catch_builtin::checked(3);
     SNK_CHECK(141);
-    snakehead::str checked_2 = ::catch_builtin::checked(0);
+    snakehead::str checked_2 = ::snk::catch_builtin::checked(0);
     SNK_CHECK(141);
-    snakehead::str checked_3 = ::catch_builtin::checked(-1);
+    snakehead::str checked_3 = ::snk::catch_builtin::checked(-1);
     SNK_CHECK(141);
     snakehead::print(checked_1, checked_2, checked_3);
     // L142: print(cleanup(xs))
-    snakehead::Int cleanup_1 = ::catch_builtin::cleanup(xs);
+    snakehead::Int cleanup_1 = ::snk::catch_builtin::cleanup(xs);
     SNK_CHECK(142);
     snakehead::print(cleanup_1);
     // L143: print(managed(xs, False))
-    snakehead::Int managed_1 = ::catch_builtin::managed(xs, false);
+    snakehead::Int managed_1 = ::snk::catch_builtin::managed(xs, false);
     SNK_CHECK(143);
     snakehead::print(managed_1);
     // L144: print(managed(xs, True))
-    snakehead::Int managed_2 = ::catch_builtin::managed(xs, true);
+    snakehead::Int managed_2 = ::snk::catch_builtin::managed(xs, true);
     SNK_CHECK(144);
     snakehead::print(managed_2);
     // L145: print(outer_catches(d))
-    snakehead::Int outer_catches_1 = ::catch_builtin::outer_catches(d);
+    snakehead::Int outer_catches_1 = ::snk::catch_builtin::outer_catches(d);
     SNK_CHECK(145);
     snakehead::print(outer_catches_1);
     // L146: print(asserts(1), asserts(-1))
-    snakehead::str asserts_1 = ::catch_builtin::asserts(1);
+    snakehead::str asserts_1 = ::snk::catch_builtin::asserts(1);
     SNK_CHECK(146);
-    snakehead::str asserts_2 = ::catch_builtin::asserts(-1);
+    snakehead::str asserts_2 = ::snk::catch_builtin::asserts(-1);
     SNK_CHECK(146);
     snakehead::print(asserts_1, asserts_2);
     snakehead::try_(
@@ -469,4 +469,4 @@ void main()
     snakehead::onward_if_raised();
 }
 
-}  // namespace catch_builtin
+}  // namespace snk::catch_builtin

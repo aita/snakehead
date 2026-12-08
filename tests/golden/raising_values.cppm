@@ -16,7 +16,7 @@ export module raising_values;
 
 import snakehead;
 
-export namespace raising_values {
+export namespace snk::raising_values {
 
 // L8: class Stop(Exception):
 struct Stop : snakehead::Exception {
@@ -128,4 +128,4 @@ struct lambda_closure_94_31 {
 // L64: def main() -> None:
 void main();
 
-}  // namespace raising_values
+}  // namespace snk::raising_values

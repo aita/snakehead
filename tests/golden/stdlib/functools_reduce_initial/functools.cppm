@@ -25,13 +25,13 @@ export module functools;
 
 import snakehead;
 
-namespace functools {
+namespace snk::functools {
 
 template <class T> snakehead::list<T> _take(snakehead::Iterator<T>* it);
 
-}  // namespace functools
+}  // namespace snk::functools
 
-export namespace functools {
+export namespace snk::functools {
 
 // L21: def reduce[T](function: Callable[[T, T], T], iterable: Iterable[T], /, *args: T) -> T:
 // function applied cumulatively from the left: reduce(f, [a, b, c]) is f(f(a, b), c); with
@@ -50,7 +50,7 @@ template <class T> T reduce(snakehead::fn<T(T, T)> function, snakehead::Iterator
     if (snakehead::len(args) == 1) {
         value = args[0];
     } else {
-        snakehead::list<T> first = ::functools::_take<T>(it);
+        snakehead::list<T> first = ::snk::functools::_take<T>(it);
         SNK_CHECK(32);
         if (snakehead::len(first) == 0) {
             // L34: raise TypeError("reduce() of empty iterable with no initial value")
@@ -73,9 +73,9 @@ template <class T> T reduce(snakehead::fn<T(T, T)> function, snakehead::Iterator
     return value;
 }
 
-}  // namespace functools
+}  // namespace snk::functools
 
-namespace functools {
+namespace snk::functools {
 
 // L41: def _take[T](it: Iterable[T]) -> list[T]:
 template <class T> snakehead::list<T> _take(snakehead::Iterator<T>* it)
@@ -92,4 +92,4 @@ template <class T> snakehead::list<T> _take(snakehead::Iterator<T>* it)
     return snakehead::list<T>();
 }
 
-}  // namespace functools
+}  // namespace snk::functools

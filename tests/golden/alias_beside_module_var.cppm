@@ -17,7 +17,7 @@ export module alias_beside_module_var;
 
 import snakehead;
 
-export namespace alias_beside_module_var {
+export namespace snk::alias_beside_module_var {
 
 inline double scale{};
 inline snakehead::list<std::pair<double, double>> history = snakehead::list<std::pair<double, double>>::of_object(nullptr);
@@ -46,4 +46,4 @@ void __snk_init();
 // L24: def main() -> None:
 void __snk_start();
 
-}  // namespace alias_beside_module_var
+}  // namespace snk::alias_beside_module_var

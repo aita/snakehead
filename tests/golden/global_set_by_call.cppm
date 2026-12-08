@@ -15,7 +15,7 @@ export module global_set_by_call;
 
 import snakehead;
 
-export namespace global_set_by_call {
+export namespace snk::global_set_by_call {
 
 inline snakehead::Int X{};
 inline bool __snk_set_X{};
@@ -38,4 +38,4 @@ void __snk_init();
 // L20: def main() -> None:
 void __snk_start();
 
-}  // namespace global_set_by_call
+}  // namespace snk::global_set_by_call

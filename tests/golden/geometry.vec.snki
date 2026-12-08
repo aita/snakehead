@@ -11,4 +11,4 @@ class Vec: value dataclass frozen
   def scaled(k: float) -> Vec: may raise RecursionError; noalloc
 def dot(a: Vec, b: Vec) -> float: may raise RecursionError; noalloc
 def is_zero(v: Vec) -> bool: may raise RecursionError; noalloc
-cpp-interface 9fec8e834a425d00b571f738f5c8e99d
+cpp-interface 7353f4237017aae6999e77e4b5b9b16f

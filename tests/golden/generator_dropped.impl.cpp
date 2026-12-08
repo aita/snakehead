@@ -21,7 +21,7 @@ module generator_dropped;
 
 import snakehead;
 
-namespace generator_dropped {
+namespace snk::generator_dropped {
 
 // L14: def __init__(self, name: str) -> None:
 void Scope::init_(snakehead::str name)
@@ -309,7 +309,7 @@ bool outer::body_1(snakehead::Int& out)
     switch (tstate_1) {
     case 0:
         // L45: yield from counted(name + ".inner")
-        inner_1 = snakehead::make<::generator_dropped::counted>(name + ".inner");
+        inner_1 = snakehead::make<::snk::generator_dropped::counted>(name + ".inner");
     case 1:;
         if (snakehead::delegate(inner_1, out)) {
             tstate_1 = 1;
@@ -422,7 +422,7 @@ bool looping::body_1(snakehead::Int& out)
     switch (tstate_1) {
     case 0:
         // L52: for x in counted(name + ".loop"):
-        counted_1 = snakehead::make<::generator_dropped::counted>(name + ".loop");
+        counted_1 = snakehead::make<::snk::generator_dropped::counted>(name + ".loop");
     case 1:;
         if (snakehead::region_step(this, tstate_2, hexc_2, [&] { return body_2(out); },
                                    [&] { snakehead::close_generator(counted_1); })) {
@@ -605,7 +605,7 @@ bool holder::__snk_step(snakehead::Int& out)
     case snakehead::running_state:
         return snakehead::detail::already_running();
     case 0:
-        held = snakehead::make<::generator_dropped::counted>(name + ".held");
+        held = snakehead::make<::snk::generator_dropped::counted>(name + ".held");
         // L60: print("held", next(held, -1))
         tmp_1 = snakehead::next_or(held, -1);
         if (snakehead::raised()) {
@@ -911,18 +911,18 @@ void main()
     SNK_FRAME(void);
     SNK_ENTER();
     // L88: print(next(first), next(second))
-    snakehead::Int tmp_1 = snakehead::next_or_stop(::generator_dropped::first);
+    snakehead::Int tmp_1 = snakehead::next_or_stop(::snk::generator_dropped::first);
     SNK_CHECK(88);
-    snakehead::Int tmp_2 = snakehead::next_or_stop(::generator_dropped::second);
+    snakehead::Int tmp_2 = snakehead::next_or_stop(::snk::generator_dropped::second);
     SNK_CHECK(88);
     snakehead::print(tmp_1, tmp_2);
-    snakehead::Iterator<snakehead::Int>* h = snakehead::make<::generator_dropped::holder>("holder");
+    snakehead::Iterator<snakehead::Int>* h = snakehead::make<::snk::generator_dropped::holder>("holder");
     // L90: print(next(h))
     snakehead::Int tmp_3 = snakehead::next_or_stop(h);
     SNK_CHECK(90);
     snakehead::print(tmp_3);
-    snakehead::Iterator<snakehead::Int>* unstarted = snakehead::make<::generator_dropped::counted>("unstarted");
-    snakehead::Iterator<snakehead::Int>* done = snakehead::make<::generator_dropped::counted>("done");
+    snakehead::Iterator<snakehead::Int>* unstarted = snakehead::make<::snk::generator_dropped::counted>("unstarted");
+    snakehead::Iterator<snakehead::Int>* done = snakehead::make<::snk::generator_dropped::counted>("done");
     snakehead::Int _;
     // L93: for _ in done:
     //          pass
@@ -933,39 +933,39 @@ void main()
     SNK_CHECK(93);
     snakehead::print("made",
                      snakehead::len(snakehead::list<snakehead::Iterator<snakehead::Int>*>{unstarted}));
-    snakehead::Iterator<snakehead::Int>* a = snakehead::make<::generator_dropped::counted>("a");
+    snakehead::Iterator<snakehead::Int>* a = snakehead::make<::snk::generator_dropped::counted>("a");
     // L97: print(next(a), next(a))
     snakehead::Int tmp_4 = snakehead::next_or_stop(a);
     SNK_CHECK(97);
     snakehead::Int tmp_5 = snakehead::next_or_stop(a);
     SNK_CHECK(97);
     snakehead::print(tmp_4, tmp_5);
-    snakehead::Iterator<snakehead::Int>* s = snakehead::make<::generator_dropped::scoped>("s");
+    snakehead::Iterator<snakehead::Int>* s = snakehead::make<::snk::generator_dropped::scoped>("s");
     // L99: print(next(s))
     snakehead::Int tmp_6 = snakehead::next_or_stop(s);
     SNK_CHECK(99);
     snakehead::print(tmp_6);
-    snakehead::Iterator<snakehead::Int>* o = snakehead::make<::generator_dropped::outer>("o");
+    snakehead::Iterator<snakehead::Int>* o = snakehead::make<::snk::generator_dropped::outer>("o");
     // L101: print(next(o))
     snakehead::Int tmp_7 = snakehead::next_or_stop(o);
     SNK_CHECK(101);
     snakehead::print(tmp_7);
-    snakehead::Iterator<snakehead::Int>* lp = snakehead::make<::generator_dropped::looping>("lp");
+    snakehead::Iterator<snakehead::Int>* lp = snakehead::make<::snk::generator_dropped::looping>("lp");
     // L103: print(next(lp))
     snakehead::Int tmp_8 = snakehead::next_or_stop(lp);
     SNK_CHECK(103);
     snakehead::print(tmp_8);
-    snakehead::Iterator<snakehead::Int>* c = snakehead::make<::generator_dropped::caught>("c");
+    snakehead::Iterator<snakehead::Int>* c = snakehead::make<::snk::generator_dropped::caught>("c");
     // L105: print(next(c))
     snakehead::Int tmp_9 = snakehead::next_or_stop(c);
     SNK_CHECK(105);
     snakehead::print(tmp_9);
-    snakehead::Iterator<snakehead::Int>* f = snakehead::make<::generator_dropped::fragile>();
+    snakehead::Iterator<snakehead::Int>* f = snakehead::make<::snk::generator_dropped::fragile>();
     // L107: print(next(f))
     snakehead::Int tmp_10 = snakehead::next_or_stop(f);
     SNK_CHECK(107);
     snakehead::print(tmp_10);
-    snakehead::Iterator<snakehead::Int>* g = snakehead::make<::generator_dropped::counted>("loop value");
+    snakehead::Iterator<snakehead::Int>* g = snakehead::make<::snk::generator_dropped::counted>("loop value");
     snakehead::Int last = -1;
     snakehead::Int x;
     // L110: for x in g:
@@ -991,8 +991,8 @@ void __snk_top()
     static constexpr snakehead::Function fn_{"<module>", "generator_dropped.py", 1};
     SNK_FRAME(void);
     SNK_ENTER();
-    ::generator_dropped::first = snakehead::shaded(snakehead::make<::generator_dropped::counted>("global first"));
-    ::generator_dropped::second = snakehead::shaded(snakehead::make<::generator_dropped::scoped>("global second"));
+    ::snk::generator_dropped::first = snakehead::shaded(snakehead::make<::snk::generator_dropped::counted>("global first"));
+    ::snk::generator_dropped::second = snakehead::shaded(snakehead::make<::snk::generator_dropped::scoped>("global second"));
 }
 
 // The module's initialisation (generator_dropped.py's top): it runs once, at the first import of the module (again after one that raised).
@@ -1018,10 +1018,10 @@ void __snk_init()
 void __snk_start()
 {
     SNK_LIB_FRAME(void);
-    ::generator_dropped::__snk_init();
+    ::snk::generator_dropped::__snk_init();
     SNK_CHECK(87);
-    ::generator_dropped::main();
+    ::snk::generator_dropped::main();
     SNK_CHECK(87);
 }
 
-}  // namespace generator_dropped
+}  // namespace snk::generator_dropped

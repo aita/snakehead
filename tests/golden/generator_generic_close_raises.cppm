@@ -16,7 +16,7 @@ export module generator_generic_close_raises;
 
 import snakehead;
 
-export namespace generator_generic_close_raises {
+export namespace snk::generator_generic_close_raises {
 
 // L8: class Oops(Exception):
 struct Oops : snakehead::Exception {
@@ -203,4 +203,4 @@ template <class T> const snakehead::Descriptor fragile<T>::descriptor{"fragile",
 // L21: def main() -> None:
 void main();
 
-}  // namespace generator_generic_close_raises
+}  // namespace snk::generator_generic_close_raises

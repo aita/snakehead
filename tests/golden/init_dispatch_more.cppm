@@ -17,7 +17,7 @@ export module init_dispatch_more;
 
 import snakehead;
 
-export namespace init_dispatch_more {
+export namespace snk::init_dispatch_more {
 
 struct Lam;
 
@@ -254,4 +254,4 @@ struct Tip : Mid {
 // L91: def main() -> None:
 void main();
 
-}  // namespace init_dispatch_more
+}  // namespace snk::init_dispatch_more

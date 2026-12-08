@@ -11,7 +11,7 @@ export module fault_generic_method_line;
 
 import snakehead;
 
-export namespace fault_generic_method_line {
+export namespace snk::fault_generic_method_line {
 
 // L5: class Box:
 struct Box : snakehead::Object {
@@ -42,4 +42,4 @@ struct Box : snakehead::Object {
 // L15: def main() -> None:
 void main();
 
-}  // namespace fault_generic_method_line
+}  // namespace snk::fault_generic_method_line

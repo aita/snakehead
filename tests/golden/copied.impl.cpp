@@ -17,7 +17,7 @@ import snakehead;
 import counter_a;
 import counter_b;
 
-namespace copied {
+namespace snk::copied {
 
 // L8: def main() -> None:
 void main()
@@ -26,9 +26,9 @@ void main()
     SNK_FRAME(void);
     SNK_ENTER();
     // L9: print(counter_a.count, counter_a.seen, counter_b.current())
-    snakehead::Int current_1 = ::counter_b::current();
+    snakehead::Int current_1 = ::snk::counter_b::current();
     SNK_CHECK(9);
-    snakehead::print(::counter_a::count, ::counter_a::seen, current_1);
+    snakehead::print(::snk::counter_a::count, ::snk::counter_a::seen, current_1);
 }
 
 // copied.py's top, which the initialisation runs.
@@ -37,9 +37,9 @@ void __snk_top()
     static constexpr snakehead::Function fn_{"<module>", "copied.py", 1};
     SNK_FRAME(void);
     SNK_ENTER();
-    ::counter_a::__snk_init();
+    ::snk::counter_a::__snk_init();
     SNK_CHECK(4);
-    ::counter_b::__snk_init();
+    ::snk::counter_b::__snk_init();
     SNK_CHECK(5);
 }
 
@@ -61,10 +61,10 @@ void __snk_init()
 void __snk_start()
 {
     SNK_LIB_FRAME(void);
-    ::copied::__snk_init();
+    ::snk::copied::__snk_init();
     SNK_CHECK(8);
-    ::copied::main();
+    ::snk::copied::main();
     SNK_CHECK(8);
 }
 
-}  // namespace copied
+}  // namespace snk::copied

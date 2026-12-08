@@ -17,7 +17,7 @@ module super_calls;
 
 import snakehead;
 
-namespace super_calls {
+namespace snk::super_calls {
 
 // (object.__format__: str(self), for an empty spec)
 snakehead::str Entity::format_(snakehead::str)
@@ -327,7 +327,7 @@ snakehead::Iterator<snakehead::str>* Entity::parts()
     static constexpr snakehead::Function fn_{"parts", "super_calls.py", 27};
     SNK_FRAME(snakehead::Iterator<snakehead::str>*);
     SNK_ENTER();
-    return snakehead::make<::super_calls::Entity_parts>(this);
+    return snakehead::make<::snk::super_calls::Entity_parts>(this);
 }
 
 // L32: def __init__(self, name: str, speed: float) -> None:
@@ -372,7 +372,7 @@ snakehead::Iterator<snakehead::str>* Mover::parts()
     static constexpr snakehead::Function fn_{"parts", "super_calls.py", 44};
     SNK_FRAME(snakehead::Iterator<snakehead::str>*);
     SNK_ENTER();
-    return snakehead::make<::super_calls::Mover_parts>(this);
+    return snakehead::make<::snk::super_calls::Mover_parts>(this);
 }
 
 // L67: def main() -> None:
@@ -408,7 +408,7 @@ void main()
     SNK_CHECK(74);
     snakehead::print(__str___1, snakehead::format(__format___1));
     snakehead::str part;
-    ::super_calls::Mover_parts* Mover_parts_1 = snakehead::make<::super_calls::Mover_parts>(p);
+    ::snk::super_calls::Mover_parts* Mover_parts_1 = snakehead::make<::snk::super_calls::Mover_parts>(p);
     snakehead::try_(
         [&] {
             SNK_FRAME(void);
@@ -430,4 +430,4 @@ void main()
     snakehead::print(update_2, m->log);
 }
 
-}  // namespace super_calls
+}  // namespace snk::super_calls

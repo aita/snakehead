@@ -22,7 +22,7 @@ export module varargs;
 
 import snakehead;
 
-export namespace varargs {
+export namespace snk::varargs {
 
 struct Logger;
 
@@ -211,4 +211,4 @@ void nested();
 // L130: def main() -> None:
 void main();
 
-}  // namespace varargs
+}  // namespace snk::varargs

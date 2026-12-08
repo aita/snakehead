@@ -17,13 +17,13 @@ export module name_spellings;
 
 import snakehead;
 
-namespace name_spellings {
+namespace snk::name_spellings {
 
 constexpr std::int64_t OFFSET_ = 3;
 
-}  // namespace name_spellings
+}  // namespace snk::name_spellings
 
-export namespace name_spellings {
+export namespace snk::name_spellings {
 
 constexpr std::int64_t __snk_u_OFFSET_ = 4;
 
@@ -45,16 +45,16 @@ void nested();
 // L50: def params(__a: int, a__: int) -> int:
 snakehead::Int params(snakehead::Int a__, snakehead::Int __snk_u_a__);
 
-}  // namespace name_spellings
+}  // namespace snk::name_spellings
 
-namespace name_spellings {
+namespace snk::name_spellings {
 
 // L54: def _Foo() -> int:
 snakehead::Int Foo_();
 
-}  // namespace name_spellings
+}  // namespace snk::name_spellings
 
-export namespace name_spellings {
+export namespace snk::name_spellings {
 
 // L58: def Foo_() -> int:
 snakehead::Int __snk_u_Foo_();
@@ -62,4 +62,4 @@ snakehead::Int __snk_u_Foo_();
 // L62: def main() -> None:
 void main();
 
-}  // namespace name_spellings
+}  // namespace snk::name_spellings

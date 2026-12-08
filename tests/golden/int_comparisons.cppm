@@ -16,7 +16,7 @@ export module int_comparisons;
 
 import snakehead;
 
-export namespace int_comparisons {
+export namespace snk::int_comparisons {
 
 constexpr std::int64_t TWO53 = std::int64_t{9007199254740992};
 constexpr std::int64_t ODD = TWO53 + 1;
@@ -54,4 +54,4 @@ void fixed(snakehead::Int top);
 // L80: def main() -> None:
 void main();
 
-}  // namespace int_comparisons
+}  // namespace snk::int_comparisons

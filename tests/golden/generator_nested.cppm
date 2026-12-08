@@ -17,7 +17,7 @@ export module generator_nested;
 
 import snakehead;
 
-namespace generator_nested {
+namespace snk::generator_nested {
 
 // L11: def each(extra: int) -> Iterator[int]:
 // A generator: a state machine on the heap; `state` says where next() resumes.
@@ -168,9 +168,9 @@ struct avg_gen final : snakehead::Generator<double, double, snakehead::NoneType>
     void trace_fields(snakehead::Tracer& t) const;
 };
 
-}  // namespace generator_nested
+}  // namespace snk::generator_nested
 
-export namespace generator_nested {
+export namespace snk::generator_nested {
 
 // L11: def each(extra: int) -> Iterator[int]:
 struct each_closure_11_4 {
@@ -243,4 +243,4 @@ void averages();
 // L75: def main() -> None:
 void main();
 
-}  // namespace generator_nested
+}  // namespace snk::generator_nested

@@ -13,7 +13,7 @@ module state_;
 
 import snakehead;
 
-namespace state_ {
+namespace snk::state_ {
 
 void Flaky::trace_fields(snakehead::Tracer&) const {}
 
@@ -33,7 +33,7 @@ void __snk_top()
     static constexpr snakehead::Function fn_{"<module>", "state.py", 1};
     SNK_FRAME(void);
     SNK_ENTER();
-    ::state_::TRIES = snakehead::shaded(snakehead::list<snakehead::Int>());
+    ::snk::state_::TRIES = snakehead::shaded(snakehead::list<snakehead::Int>());
 }
 
 // The module's initialisation (state.py's top): it runs once, at the first import of the module (again after one that raised).
@@ -55,4 +55,4 @@ void __snk_init()
     }
 }
 
-}  // namespace state_
+}  // namespace snk::state_

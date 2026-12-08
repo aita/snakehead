@@ -14,9 +14,9 @@ export module geometry;
 import snakehead;
 import geometry.vec;
 
-export namespace geometry {
+export namespace snk::geometry {
 
 // L7: def unit_x() -> Vec:
-::geometry::vec::Vec unit_x();
+::snk::geometry::vec::Vec unit_x();
 
-}  // namespace geometry
+}  // namespace snk::geometry

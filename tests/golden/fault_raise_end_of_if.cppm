@@ -11,7 +11,7 @@ export module fault_raise_end_of_if;
 
 import snakehead;
 
-export namespace fault_raise_end_of_if {
+export namespace snk::fault_raise_end_of_if {
 
 // L5: class Box:
 struct Box : snakehead::Object {
@@ -88,4 +88,4 @@ template <class T> const snakehead::Descriptor Pair<T>::descriptor{"Pair", nullp
 // L26: def main() -> None:
 void main();
 
-}  // namespace fault_raise_end_of_if
+}  // namespace snk::fault_raise_end_of_if

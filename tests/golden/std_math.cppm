@@ -19,7 +19,7 @@ export module std_math;
 import snakehead;
 import math;
 
-export namespace std_math {
+export namespace snk::std_math {
 
 // L9: def show(x: float) -> str:
 snakehead::str show(double x);
@@ -60,4 +60,4 @@ void __snk_init();
 // L97: def main() -> None:
 void __snk_start();
 
-}  // namespace std_math
+}  // namespace snk::std_math

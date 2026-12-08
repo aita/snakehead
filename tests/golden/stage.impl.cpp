@@ -13,7 +13,7 @@ module stage;
 
 import snakehead;
 
-namespace stage {
+namespace snk::stage {
 
 // stage/__init__.py's top, which the initialisation runs.
 void __snk_top()
@@ -22,7 +22,7 @@ void __snk_top()
     SNK_FRAME(void);
     SNK_ENTER();
     snakehead::print("stage");
-    ::stage::OPENED_AT = snakehead::shaded(snakehead::list<snakehead::str>{"stage"});
+    ::snk::stage::OPENED_AT = snakehead::shaded(snakehead::list<snakehead::str>{"stage"});
 }
 
 // The module's initialisation (stage/__init__.py's top): it runs once, at the first import of the module (again after one that raised).
@@ -44,4 +44,4 @@ void __snk_init()
     }
 }
 
-}  // namespace stage
+}  // namespace snk::stage

@@ -15,7 +15,7 @@ module generator_fault_outside;
 
 import snakehead;
 
-namespace generator_fault_outside {
+namespace snk::generator_fault_outside {
 
 // L9: def __init__(self, name: str) -> None:
 void Scope::init_(snakehead::str name)
@@ -230,7 +230,7 @@ bool stack::body_2(snakehead::Int& out)
     switch (tstate_2) {
     case 0:
         // L32: for v in leaf():
-        leaf_1 = snakehead::make<::generator_fault_outside::leaf>();
+        leaf_1 = snakehead::make<::snk::generator_fault_outside::leaf>();
     case 1:;
         if (snakehead::region_step(this, tstate_3, hexc_3, [&] { return body_3(out); },
                                    [&] { snakehead::close_generator(leaf_1); })) {
@@ -420,7 +420,7 @@ void main()
     snakehead::list<snakehead::Int> xs{10};
     snakehead::Int k = 0;
     snakehead::Int s;
-    ::generator_fault_outside::stack* stack_1 = snakehead::make<::generator_fault_outside::stack>();
+    ::snk::generator_fault_outside::stack* stack_1 = snakehead::make<::snk::generator_fault_outside::stack>();
     snakehead::try_(
         [&] {
             SNK_FRAME(void);
@@ -437,4 +437,4 @@ void main()
     SNK_PASS
 }
 
-}  // namespace generator_fault_outside
+}  // namespace snk::generator_fault_outside

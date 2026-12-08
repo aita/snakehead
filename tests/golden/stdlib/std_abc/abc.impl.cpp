@@ -16,7 +16,7 @@ module abc;
 
 import snakehead;
 
-namespace abc {
+namespace snk::abc {
 
 void ABC::trace_fields(snakehead::Tracer&) const {}
 
@@ -27,4 +27,4 @@ const snakehead::Descriptor ABC::descriptor{"abc.ABC", nullptr, &ABC::gc_type, "
                                             snakehead::Kind::Class, 0,
                                             snakehead::object_offset_of<ABC>};
 
-}  // namespace abc
+}  // namespace snk::abc

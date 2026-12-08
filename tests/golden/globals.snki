@@ -5,4 +5,4 @@ def double() -> None: may raise RecursionError; noalloc
 def main() -> None: may raise RecursionError, KeyboardInterrupt; may allocate
 def $init() -> None: may raise RecursionError; may allocate
 def $start() -> None: may raise RecursionError, KeyboardInterrupt; may allocate
-cpp-interface 9ff6d0fd39bbc3e6312277aa82efb81f
+cpp-interface 1f869b0b0d891fc3a56be8246b54e1ee

@@ -12,19 +12,19 @@
 #include "snakehead/snakehead.hpp"
 #include "snakehead/check.hpp"
 
-namespace geometry::vec {
+namespace snk::geometry::vec {
 
 inline constexpr std::int64_t DIMENSIONS = 2;
 
-}  // namespace geometry::vec
+}  // namespace snk::geometry::vec
 
-namespace geometry::vec {
+namespace snk::geometry::vec {
 
 inline constexpr double EPSILON_ = 1e-9;
 
-}  // namespace geometry::vec
+}  // namespace snk::geometry::vec
 
-namespace geometry::vec {
+namespace snk::geometry::vec {
 
 // L9: @dataclass(frozen=True)
 // L10: class Vec:
@@ -48,4 +48,4 @@ double dot(const Vec& a, const Vec& b);
 // L25: def is_zero(v: Vec) -> bool:
 bool is_zero(const Vec& v);
 
-}  // namespace geometry::vec
+}  // namespace snk::geometry::vec

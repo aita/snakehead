@@ -8,7 +8,7 @@
 // another module.
 #include "inventory.hpp"
 
-namespace inventory {
+namespace snk::inventory {
 
 void StockError::trace_fields(snakehead::Tracer&) const {}
 
@@ -277,4 +277,4 @@ snakehead::str Kind_label(Kind self)
     return snakehead::str(enum_name_(self)).lower();
 }
 
-}  // namespace inventory
+}  // namespace snk::inventory

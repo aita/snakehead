@@ -13,7 +13,7 @@ module reraise_nothing;
 
 import snakehead;
 
-namespace reraise_nothing {
+namespace snk::reraise_nothing {
 
 // L4: def rethrow() -> None:
 void rethrow()
@@ -43,7 +43,7 @@ void main()
         snakehead::quiet(snakehead::except<snakehead::KeyError>([&](snakehead::KeyError*) {
         })));
     snakehead::onward_if_raised();
-    ::reraise_nothing::rethrow();
+    ::snk::reraise_nothing::rethrow();
     SNK_CHECK(14);
 }
 
@@ -53,7 +53,7 @@ void __snk_top()
     static constexpr snakehead::Function fn_{"<module>", "reraise_nothing.py", 1};
     SNK_FRAME(void);
     SNK_ENTER();
-    ::reraise_nothing::main();
+    ::snk::reraise_nothing::main();
     SNK_CHECK(17);
 }
 
@@ -75,8 +75,8 @@ void __snk_init()
 void __snk_start()
 {
     SNK_LIB_FRAME(void);
-    ::reraise_nothing::__snk_init();
+    ::snk::reraise_nothing::__snk_init();
     SNK_CHECK(17);
 }
 
-}  // namespace reraise_nothing
+}  // namespace snk::reraise_nothing

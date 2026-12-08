@@ -18,7 +18,7 @@ module range_limits;
 
 import snakehead;
 
-namespace range_limits {
+namespace snk::range_limits {
 
 // L13: def forward(start: int, stop: int, step: int) -> list[int]:
 snakehead::list<snakehead::Int> forward(snakehead::Int start, snakehead::Int stop,
@@ -201,57 +201,59 @@ void main()
     }
     snakehead::print(big);
     // L58: print(forward(HI - 7, HI, 3), forward(LO + 7, LO, -3))
-    snakehead::list<snakehead::Int> forward_1 = ::range_limits::forward(HI - 7, HI, 3);
+    snakehead::list<snakehead::Int> forward_1 = ::snk::range_limits::forward(HI - 7, HI, 3);
     SNK_CHECK(58);
-    snakehead::list<snakehead::Int> forward_2 = ::range_limits::forward(LO + 7, LO, -3);
+    snakehead::list<snakehead::Int> forward_2 = ::snk::range_limits::forward(LO + 7, LO, -3);
     SNK_CHECK(58);
     snakehead::print(forward_1, forward_2);
     // L59: print(forward(0, HI, 1), forward(-5, HI, 1), forward(5, LO, -1), forward(0, LO, -1))
-    snakehead::list<snakehead::Int> forward_3 = ::range_limits::forward(0, HI, 1);
+    snakehead::list<snakehead::Int> forward_3 = ::snk::range_limits::forward(0, HI, 1);
     SNK_CHECK(59);
-    snakehead::list<snakehead::Int> forward_4 = ::range_limits::forward(-5, HI, 1);
+    snakehead::list<snakehead::Int> forward_4 = ::snk::range_limits::forward(-5, HI, 1);
     SNK_CHECK(59);
-    snakehead::list<snakehead::Int> forward_5 = ::range_limits::forward(5, LO, -1);
+    snakehead::list<snakehead::Int> forward_5 = ::snk::range_limits::forward(5, LO, -1);
     SNK_CHECK(59);
-    snakehead::list<snakehead::Int> forward_6 = ::range_limits::forward(0, LO, -1);
+    snakehead::list<snakehead::Int> forward_6 = ::snk::range_limits::forward(0, LO, -1);
     SNK_CHECK(59);
     snakehead::print(forward_3, forward_4, forward_5, forward_6);
     // L60: print(backward(LO, LO + 5), backward(HI - 5, HI), backward(LO, LO + 1), backward(HI - 1, HI))
-    snakehead::list<snakehead::Int> backward_1 = ::range_limits::backward(LO, LO + 5);
+    snakehead::list<snakehead::Int> backward_1 = ::snk::range_limits::backward(LO, LO + 5);
     SNK_CHECK(60);
-    snakehead::list<snakehead::Int> backward_2 = ::range_limits::backward(HI - 5, HI);
+    snakehead::list<snakehead::Int> backward_2 = ::snk::range_limits::backward(HI - 5, HI);
     SNK_CHECK(60);
-    snakehead::list<snakehead::Int> backward_3 = ::range_limits::backward(LO, LO + 1);
+    snakehead::list<snakehead::Int> backward_3 = ::snk::range_limits::backward(LO, LO + 1);
     SNK_CHECK(60);
-    snakehead::list<snakehead::Int> backward_4 = ::range_limits::backward(HI - 1, HI);
+    snakehead::list<snakehead::Int> backward_4 = ::snk::range_limits::backward(HI - 1, HI);
     SNK_CHECK(60);
     snakehead::print(backward_1, backward_2, backward_3, backward_4);
     // L61: print(backward_by(HI, HI - 10, -1), backward_by(LO + 10, LO, -1))
-    snakehead::list<snakehead::Int> backward_by_1 = ::range_limits::backward_by(HI, HI - 10, -1);
+    snakehead::list<snakehead::Int> backward_by_1 = ::snk::range_limits::backward_by(HI, HI - 10,
+                                                                                     -1);
     SNK_CHECK(61);
-    snakehead::list<snakehead::Int> backward_by_2 = ::range_limits::backward_by(LO + 10, LO, -1);
+    snakehead::list<snakehead::Int> backward_by_2 = ::snk::range_limits::backward_by(LO + 10, LO,
+                                                                                     -1);
     SNK_CHECK(61);
     snakehead::print(backward_by_1, backward_by_2);
     // L62: print(backward_by(LO, LO + 9, 2), backward_by(HI - 9, HI, 2))
-    snakehead::list<snakehead::Int> backward_by_3 = ::range_limits::backward_by(LO, LO + 9, 2);
+    snakehead::list<snakehead::Int> backward_by_3 = ::snk::range_limits::backward_by(LO, LO + 9, 2);
     SNK_CHECK(62);
-    snakehead::list<snakehead::Int> backward_by_4 = ::range_limits::backward_by(HI - 9, HI, 2);
+    snakehead::list<snakehead::Int> backward_by_4 = ::snk::range_limits::backward_by(HI - 9, HI, 2);
     SNK_CHECK(62);
     snakehead::print(backward_by_3, backward_by_4);
     // L63: print(backward_by(LO + 5, HI, 9), backward_by(HI, LO, -9), backward_by(LO, HI, 9))
-    snakehead::list<snakehead::Int> backward_by_5 = ::range_limits::backward_by(LO + 5, HI, 9);
+    snakehead::list<snakehead::Int> backward_by_5 = ::snk::range_limits::backward_by(LO + 5, HI, 9);
     SNK_CHECK(63);
-    snakehead::list<snakehead::Int> backward_by_6 = ::range_limits::backward_by(HI, LO, -9);
+    snakehead::list<snakehead::Int> backward_by_6 = ::snk::range_limits::backward_by(HI, LO, -9);
     SNK_CHECK(63);
-    snakehead::list<snakehead::Int> backward_by_7 = ::range_limits::backward_by(LO, HI, 9);
+    snakehead::list<snakehead::Int> backward_by_7 = ::snk::range_limits::backward_by(LO, HI, 9);
     SNK_CHECK(63);
     snakehead::print(backward_by_5, backward_by_6, backward_by_7);
     // L64: print(backward(3, 3), backward_by(LO, LO, 2), backward_by(HI, HI, -1))
-    snakehead::list<snakehead::Int> backward_5 = ::range_limits::backward(3, 3);
+    snakehead::list<snakehead::Int> backward_5 = ::snk::range_limits::backward(3, 3);
     SNK_CHECK(64);
-    snakehead::list<snakehead::Int> backward_by_8 = ::range_limits::backward_by(LO, LO, 2);
+    snakehead::list<snakehead::Int> backward_by_8 = ::snk::range_limits::backward_by(LO, LO, 2);
     SNK_CHECK(64);
-    snakehead::list<snakehead::Int> backward_by_9 = ::range_limits::backward_by(HI, HI, -1);
+    snakehead::list<snakehead::Int> backward_by_9 = ::snk::range_limits::backward_by(HI, HI, -1);
     SNK_CHECK(64);
     snakehead::print(backward_5, backward_by_8, backward_by_9);
     snakehead::Int total = 0;
@@ -288,4 +290,4 @@ void main()
     snakehead::print(total);
 }
 
-}  // namespace range_limits
+}  // namespace snk::range_limits

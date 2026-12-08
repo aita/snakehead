@@ -13,7 +13,7 @@ module module_var_t;
 
 import snakehead;
 
-namespace module_var_t {
+namespace snk::module_var_t {
 
 // module_var_t.py's top, which the initialisation runs.
 void __snk_top()
@@ -21,9 +21,9 @@ void __snk_top()
     static constexpr snakehead::Function fn_{"<module>", "module_var_t.py", 1};
     SNK_FRAME(void);
     SNK_ENTER();
-    ::module_var_t::t = snakehead::shaded(snakehead::list<snakehead::Int>{1, 2, 3});
-    snakehead::print(::module_var_t::t);
-    snakehead::print(::module_var_t::t[0] + ::module_var_t::t[2]);
+    ::snk::module_var_t::t = snakehead::shaded(snakehead::list<snakehead::Int>{1, 2, 3});
+    snakehead::print(::snk::module_var_t::t);
+    snakehead::print(::snk::module_var_t::t[0] + ::snk::module_var_t::t[2]);
 }
 
 // The module's initialisation (module_var_t.py's top): it runs once, at the first import of the module (again after one that raised).
@@ -49,8 +49,8 @@ void __snk_init()
 void __snk_start()
 {
     SNK_LIB_FRAME(void);
-    ::module_var_t::__snk_init();
+    ::snk::module_var_t::__snk_init();
     SNK_CHECK(3);
 }
 
-}  // namespace module_var_t
+}  // namespace snk::module_var_t

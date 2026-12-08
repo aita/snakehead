@@ -14,7 +14,7 @@ module score;
 
 import snakehead;
 
-namespace score {
+namespace snk::score {
 
 void Board::trace_fields(snakehead::Tracer&) const {}
 
@@ -31,8 +31,8 @@ void Board::reset()
     static constexpr snakehead::Function fn_{"reset", "score.py", 38};
     SNK_FRAME(void);
     SNK_ENTER();
-    ::score::SCORE = 0;
-    ::score::HISTORY = snakehead::shaded(snakehead::list<snakehead::Int>{0});
+    ::snk::score::SCORE = 0;
+    ::snk::score::HISTORY = snakehead::shaded(snakehead::list<snakehead::Int>{0});
 }
 
 ticker::ticker(snakehead::Int n) : n(n) {}
@@ -52,9 +52,9 @@ bool ticker::__snk_step(snakehead::Int& out)
                 state = -1;
                 return snakehead::raised_out(this);
             }
-            ::score::TICKS += 1;
+            ::snk::score::TICKS += 1;
             // L25: yield TICKS
-            out = ::score::TICKS;
+            out = ::snk::score::TICKS;
             state = 1;
             return true;
         case 1:;
@@ -111,8 +111,8 @@ void add(snakehead::Int n)
     static constexpr snakehead::Function fn_{"add", "score.py", 10};
     SNK_FRAME(void);
     SNK_ENTER();
-    ::score::SCORE += n;
-    ::score::HISTORY.append(::score::SCORE);
+    ::snk::score::SCORE += n;
+    ::snk::score::HISTORY.append(::snk::score::SCORE);
 }
 
 // L16: def rename(s: str) -> None:
@@ -121,7 +121,7 @@ void rename(snakehead::str s)
     static constexpr snakehead::Function fn_{"rename", "score.py", 16};
     SNK_FRAME(void);
     SNK_ENTER();
-    ::score::NAME = snakehead::shaded(s);
+    ::snk::score::NAME = snakehead::shaded(s);
 }
 
 void bump_closure_29_4::operator()()
@@ -129,7 +129,7 @@ void bump_closure_29_4::operator()()
     static constexpr snakehead::Function fn_{"bump", "score.py", 29};
     SNK_FRAME(void);
     SNK_ENTER();
-    ::score::TICKS += 10;
+    ::snk::score::TICKS += 10;
 }
 
 void bump_closure_29_4::trace_fields(snakehead::Tracer&) const {}
@@ -143,7 +143,7 @@ snakehead::Int counter()
     snakehead::fn<void()> bump = bump_closure_29_4{};
     bump();
     SNK_CHECK(33);
-    return ::score::TICKS;
+    return ::snk::score::TICKS;
 }
 
 // score.py's top, which the initialisation runs.
@@ -152,10 +152,10 @@ void __snk_top()
     static constexpr snakehead::Function fn_{"<module>", "score.py", 1};
     SNK_FRAME(void);
     SNK_ENTER();
-    ::score::SCORE = 0;
-    ::score::HISTORY = snakehead::shaded(snakehead::list<snakehead::Int>());
-    ::score::NAME = snakehead::shaded("none");
-    ::score::TICKS = 0;
+    ::snk::score::SCORE = 0;
+    ::snk::score::HISTORY = snakehead::shaded(snakehead::list<snakehead::Int>());
+    ::snk::score::NAME = snakehead::shaded("none");
+    ::snk::score::TICKS = 0;
 }
 
 // The module's initialisation (score.py's top): it runs once, at the first import of the module (again after one that raised).
@@ -177,4 +177,4 @@ void __snk_init()
     }
 }
 
-}  // namespace score
+}  // namespace snk::score

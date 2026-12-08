@@ -13,7 +13,7 @@ module sizes;
 
 import snakehead;
 
-namespace sizes {
+namespace snk::sizes {
 
 // sizes.py's top, which the initialisation runs.
 void __snk_top()
@@ -21,7 +21,7 @@ void __snk_top()
     static constexpr snakehead::Function fn_{"<module>", "sizes.py", 1};
     SNK_FRAME(void);
     SNK_ENTER();
-    ::sizes::SIZE = 2;
+    ::snk::sizes::SIZE = 2;
 }
 
 // The module's initialisation (sizes.py's top): it runs once, at the first import of the module (again after one that raised).
@@ -38,4 +38,4 @@ void __snk_init()
     }
 }
 
-}  // namespace sizes
+}  // namespace snk::sizes

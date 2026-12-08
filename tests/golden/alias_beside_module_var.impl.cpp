@@ -17,7 +17,7 @@ module alias_beside_module_var;
 
 import snakehead;
 
-namespace alias_beside_module_var {
+namespace snk::alias_beside_module_var {
 
 // L14: def grow(v: Vec) -> Vec:
 std::pair<double, double> grow(std::pair<double, double> v)
@@ -25,9 +25,9 @@ std::pair<double, double> grow(std::pair<double, double> v)
     static constexpr snakehead::Function fn_{"grow", "alias_beside_module_var.py", 14};
     SNK_FRAME(std::pair<double, double>);
     SNK_ENTER();
-    std::pair<double, double> g = std::pair<double, double>{std::get<0>(v) * ::alias_beside_module_var::scale,
-                                                            std::get<1>(v) * ::alias_beside_module_var::scale};
-    ::alias_beside_module_var::history.append(g);
+    std::pair<double, double> g = std::pair<double, double>{std::get<0>(v) * ::snk::alias_beside_module_var::scale,
+                                                            std::get<1>(v) * ::snk::alias_beside_module_var::scale};
+    ::snk::alias_beside_module_var::history.append(g);
     return g;
 }
 
@@ -47,17 +47,17 @@ void main()
     SNK_FRAME(void);
     SNK_ENTER();
     // L25: print(grow((1.0, 2.0)), grow((0.5, 0.5)))
-    std::pair<double, double> grow_1 = ::alias_beside_module_var::grow(std::pair<double,
-                                                                       double>{1.0, 2.0});
+    std::pair<double, double> grow_1 = ::snk::alias_beside_module_var::grow(std::pair<double,
+                                                                            double>{1.0, 2.0});
     SNK_CHECK(25);
-    std::pair<double, double> grow_2 = ::alias_beside_module_var::grow(std::pair<double,
-                                                                       double>{0.5, 0.5});
+    std::pair<double, double> grow_2 = ::snk::alias_beside_module_var::grow(std::pair<double,
+                                                                            double>{0.5, 0.5});
     SNK_CHECK(25);
     snakehead::print(grow_1, grow_2);
     // L26: print(count(history), history)
-    snakehead::Int count_1 = ::alias_beside_module_var::count(::alias_beside_module_var::history);
+    snakehead::Int count_1 = ::snk::alias_beside_module_var::count(::snk::alias_beside_module_var::history);
     SNK_CHECK(26);
-    snakehead::print(count_1, ::alias_beside_module_var::history);
+    snakehead::print(count_1, ::snk::alias_beside_module_var::history);
 }
 
 // alias_beside_module_var.py's top, which the initialisation runs.
@@ -66,10 +66,10 @@ void __snk_top()
     static constexpr snakehead::Function fn_{"<module>", "alias_beside_module_var.py", 1};
     SNK_FRAME(void);
     SNK_ENTER();
-    ::alias_beside_module_var::scale = 2.0;
-    ::alias_beside_module_var::scale = ::alias_beside_module_var::scale * 1.5;
-    ::alias_beside_module_var::history = snakehead::shaded(snakehead::list<std::pair<double,
-                                                           double>>());
+    ::snk::alias_beside_module_var::scale = 2.0;
+    ::snk::alias_beside_module_var::scale = ::snk::alias_beside_module_var::scale * 1.5;
+    ::snk::alias_beside_module_var::history = snakehead::shaded(snakehead::list<std::pair<double,
+                                                                double>>());
 }
 
 // The module's initialisation (alias_beside_module_var.py's top): it runs once, at the first import of the module (again after one that raised).
@@ -95,10 +95,10 @@ void __snk_init()
 void __snk_start()
 {
     SNK_LIB_FRAME(void);
-    ::alias_beside_module_var::__snk_init();
+    ::snk::alias_beside_module_var::__snk_init();
     SNK_CHECK(24);
-    ::alias_beside_module_var::main();
+    ::snk::alias_beside_module_var::main();
     SNK_CHECK(24);
 }
 
-}  // namespace alias_beside_module_var
+}  // namespace snk::alias_beside_module_var

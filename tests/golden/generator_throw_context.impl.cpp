@@ -15,7 +15,7 @@ module generator_throw_context;
 
 import snakehead;
 
-namespace generator_throw_context {
+namespace snk::generator_throw_context {
 
 in_except::in_except() {}
 
@@ -341,7 +341,7 @@ bool outer::__snk_step(snakehead::Int& out)
             // L28: except KeyError:
             snakehead::generator_handle(this, snakehead::take_raised(), hprev_1);
             // L29: yield from inner()
-            inner_1 = snakehead::make<::generator_throw_context::inner>();
+            inner_1 = snakehead::make<::snk::generator_throw_context::inner>();
         case 2:;
             if (snakehead::delegate(inner_1, out)) {
                 state = 2;
@@ -504,24 +504,24 @@ void main()
     SNK_FRAME(void);
     SNK_ENTER();
     // L45: show(in_except(), ValueError("v"))
-    snakehead::Generator<snakehead::Int, snakehead::NoneType, snakehead::NoneType>* g_1 = snakehead::make<::generator_throw_context::in_except>();
+    snakehead::Generator<snakehead::Int, snakehead::NoneType, snakehead::NoneType>* g_1 = snakehead::make<::snk::generator_throw_context::in_except>();
     snakehead::ValueError* e = snakehead::exception_with<snakehead::ValueError>(snakehead::box(snakehead::str("v")));
-    ::generator_throw_context::show(g_1, e);
+    ::snk::generator_throw_context::show(g_1, e);
     SNK_CHECK(45);
     // L46: show(in_finally(), ValueError("w"))
-    snakehead::Generator<snakehead::Int, snakehead::NoneType, snakehead::NoneType>* g_2 = snakehead::make<::generator_throw_context::in_finally>();
+    snakehead::Generator<snakehead::Int, snakehead::NoneType, snakehead::NoneType>* g_2 = snakehead::make<::snk::generator_throw_context::in_finally>();
     snakehead::ValueError* e_1 = snakehead::exception_with<snakehead::ValueError>(snakehead::box(snakehead::str("w")));
-    ::generator_throw_context::show(g_2, e_1);
+    ::snk::generator_throw_context::show(g_2, e_1);
     SNK_CHECK(46);
     // L47: show(outer(), ValueError("x"))
-    snakehead::Generator<snakehead::Int, snakehead::NoneType, snakehead::NoneType>* g_3 = snakehead::make<::generator_throw_context::outer>();
+    snakehead::Generator<snakehead::Int, snakehead::NoneType, snakehead::NoneType>* g_3 = snakehead::make<::snk::generator_throw_context::outer>();
     snakehead::ValueError* e_2 = snakehead::exception_with<snakehead::ValueError>(snakehead::box(snakehead::str("x")));
-    ::generator_throw_context::show(g_3, e_2);
+    ::snk::generator_throw_context::show(g_3, e_2);
     SNK_CHECK(47);
     // L48: show(plain(), ValueError("y"))
-    snakehead::Generator<snakehead::Int, snakehead::NoneType, snakehead::NoneType>* g_4 = snakehead::make<::generator_throw_context::plain>();
+    snakehead::Generator<snakehead::Int, snakehead::NoneType, snakehead::NoneType>* g_4 = snakehead::make<::snk::generator_throw_context::plain>();
     snakehead::ValueError* e_3 = snakehead::exception_with<snakehead::ValueError>(snakehead::box(snakehead::str("y")));
-    ::generator_throw_context::show(g_4, e_3);
+    ::snk::generator_throw_context::show(g_4, e_3);
     SNK_CHECK(48);
     snakehead::try_(
         [&] {
@@ -533,16 +533,16 @@ void main()
         snakehead::except<snakehead::KeyError>([&](snakehead::KeyError*) {
             SNK_FRAME(void);
             // L52: show(plain(), ValueError("z"))
-            snakehead::Generator<snakehead::Int, snakehead::NoneType, snakehead::NoneType>* g_5 = snakehead::make<::generator_throw_context::plain>();
+            snakehead::Generator<snakehead::Int, snakehead::NoneType, snakehead::NoneType>* g_5 = snakehead::make<::snk::generator_throw_context::plain>();
             snakehead::ValueError* e_4 = snakehead::exception_with<snakehead::ValueError>(snakehead::box(snakehead::str("z")));
-            ::generator_throw_context::show(g_5, e_4);
+            ::snk::generator_throw_context::show(g_5, e_4);
             SNK_CHECK(52);
             // L53: show(in_except(), ValueError("u"))
-            snakehead::Generator<snakehead::Int, snakehead::NoneType, snakehead::NoneType>* g_6 = snakehead::make<::generator_throw_context::in_except>();
+            snakehead::Generator<snakehead::Int, snakehead::NoneType, snakehead::NoneType>* g_6 = snakehead::make<::snk::generator_throw_context::in_except>();
             snakehead::ValueError* e_5 = snakehead::exception_with<snakehead::ValueError>(snakehead::box(snakehead::str("u")));
-            ::generator_throw_context::show(g_6, e_5);
+            ::snk::generator_throw_context::show(g_6, e_5);
             SNK_CHECK(53);
-            snakehead::Generator<snakehead::Int, snakehead::NoneType, snakehead::NoneType>* g0 = snakehead::make<::generator_throw_context::plain>();
+            snakehead::Generator<snakehead::Int, snakehead::NoneType, snakehead::NoneType>* g0 = snakehead::make<::snk::generator_throw_context::plain>();
             snakehead::try_(
                 [&] {
                     SNK_FRAME(void);
@@ -555,7 +555,7 @@ void main()
                                      snakehead::exception_repr_or_none(snakehead::exception_context(x)));
                 }));
             SNK_PASS
-            snakehead::Generator<snakehead::Int, snakehead::NoneType, snakehead::NoneType>* g1 = snakehead::make<::generator_throw_context::plain>();
+            snakehead::Generator<snakehead::Int, snakehead::NoneType, snakehead::NoneType>* g1 = snakehead::make<::snk::generator_throw_context::plain>();
             snakehead::Int v;
             // L60: for v in g1:
             //          print(v)
@@ -602,10 +602,11 @@ void main()
             pre = made;
         }));
     snakehead::onward_if_raised();
-    ::generator_throw_context::show(snakehead::make<::generator_throw_context::plain>(), pre);
+    ::snk::generator_throw_context::show(snakehead::make<::snk::generator_throw_context::plain>(),
+                                         pre);
     SNK_CHECK(74);
     snakehead::KeyError* k = snakehead::exception_with<snakehead::KeyError>(snakehead::box(snakehead::str("again")));
-    snakehead::Generator<snakehead::Int, snakehead::NoneType, snakehead::NoneType>* g = snakehead::make<::generator_throw_context::in_except>();
+    snakehead::Generator<snakehead::Int, snakehead::NoneType, snakehead::NoneType>* g = snakehead::make<::snk::generator_throw_context::in_except>();
     // L77: print(next(g))
     snakehead::Int tmp_1 = snakehead::next_or_stop(g);
     SNK_CHECK(77);
@@ -629,7 +630,7 @@ void __snk_top()
     static constexpr snakehead::Function fn_{"<module>", "generator_throw_context.py", 1};
     SNK_FRAME(void);
     SNK_ENTER();
-    ::generator_throw_context::main();
+    ::snk::generator_throw_context::main();
     SNK_CHECK(84);
 }
 
@@ -651,8 +652,8 @@ void __snk_init()
 void __snk_start()
 {
     SNK_LIB_FRAME(void);
-    ::generator_throw_context::__snk_init();
+    ::snk::generator_throw_context::__snk_init();
     SNK_CHECK(84);
 }
 
-}  // namespace generator_throw_context
+}  // namespace snk::generator_throw_context

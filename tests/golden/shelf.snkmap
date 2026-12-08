@@ -79,10 +79,10 @@ f 113 122 46 nested
 132 56 print(RED, GREEN, mix(RED, GREEN), Shade.DARK, Shade.LIGHT.value)
 137 57 print(double(4), triple(2), Counter(3).bump(), tools.double(5))
 149 58 print(count_items([1, 2, 3]), shadowed(), lazy_area(2.0, 3.5), lazy_root(16.0), lazy_module(21), nested(4))
-163 59 print([tools * 2 for tools in range(3)], [measures for measures in "ab"])
-174 60 print(measures.UNIT, measures.area(1.0, 2.0), measures.Box(2.0).volume())
-179 61 tools.lookup("missing")
-f 126 181 55 main
-184 5 import math as m
-f 185 191 1 <module>
-208 55 def main() -> None:
+164 59 print([tools * 2 for tools in range(3)], [measures for measures in "ab"])
+175 60 print(measures.UNIT, measures.area(1.0, 2.0), measures.Box(2.0).volume())
+180 61 tools.lookup("missing")
+f 126 182 55 main
+185 5 import math as m
+f 186 192 1 <module>
+209 55 def main() -> None:

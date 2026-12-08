@@ -17,7 +17,7 @@ export module mixed;
 
 import snakehead;
 
-export namespace mixed {
+export namespace snk::mixed {
 
 constexpr std::int64_t LIMIT = 3 * 4;
 constexpr double SCALE = 0.5;
@@ -98,4 +98,4 @@ std::pair<snakehead::Int, snakehead::Int> minmax(snakehead::list<snakehead::Int>
 // L72: def main() -> None:
 void main();
 
-}  // namespace mixed
+}  // namespace snk::mixed

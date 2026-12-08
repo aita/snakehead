@@ -14,7 +14,7 @@ module string;
 
 import snakehead;
 
-namespace string {
+namespace snk::string {
 
 // L16: def capwords(s: str, sep: str | None = None) -> str:
 // s split by sep (by runs of whitespace when it is None), each word capitalized, joined by
@@ -42,4 +42,4 @@ snakehead::str capwords(snakehead::str s, std::variant<snakehead::str, std::mono
     return joiner.join(__snk_comp_21_23);
 }
 
-}  // namespace string
+}  // namespace snk::string

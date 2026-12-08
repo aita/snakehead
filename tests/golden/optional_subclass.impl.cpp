@@ -13,7 +13,7 @@ module optional_subclass;
 
 import snakehead;
 
-namespace optional_subclass {
+namespace snk::optional_subclass {
 
 void Base::trace_fields(snakehead::Tracer&) const {}
 
@@ -52,10 +52,10 @@ void main()
     static constexpr snakehead::Function fn_{"main", "optional_subclass.py", 16};
     SNK_FRAME(void);
     SNK_ENTER();
-    Base* b = ::optional_subclass::to_base(snakehead::make<Sub>());
+    Base* b = ::snk::optional_subclass::to_base(snakehead::make<Sub>());
     SNK_CHECK(17);
     // L18: print(b is not None, to_base(None) is None)
-    Base* to_base_1 = ::optional_subclass::to_base(nullptr);
+    Base* to_base_1 = ::snk::optional_subclass::to_base(nullptr);
     SNK_CHECK(18);
     snakehead::print(b != nullptr, to_base_1 == nullptr);
 }
@@ -66,7 +66,7 @@ void __snk_top()
     static constexpr snakehead::Function fn_{"<module>", "optional_subclass.py", 1};
     SNK_FRAME(void);
     SNK_ENTER();
-    ::optional_subclass::main();
+    ::snk::optional_subclass::main();
     SNK_CHECK(21);
 }
 
@@ -88,8 +88,8 @@ void __snk_init()
 void __snk_start()
 {
     SNK_LIB_FRAME(void);
-    ::optional_subclass::__snk_init();
+    ::snk::optional_subclass::__snk_init();
     SNK_CHECK(21);
 }
 
-}  // namespace optional_subclass
+}  // namespace snk::optional_subclass

@@ -16,7 +16,7 @@ export module colors;
 
 import snakehead;
 
-export namespace colors {
+export namespace snk::colors {
 
 // L10: class Shade(Enum):
 enum class Shade { LIGHT, DARK };
@@ -88,17 +88,17 @@ inline bool key_equal(Shade a, Shade b) { return a == b; }
 constexpr std::int64_t RED = 1;
 constexpr std::int64_t GREEN = 2;
 
-}  // namespace colors
+}  // namespace snk::colors
 
-namespace colors {
+namespace snk::colors {
 
 constexpr std::int64_t BASE_ = 10;
 
-}  // namespace colors
+}  // namespace snk::colors
 
-export namespace colors {
+export namespace snk::colors {
 
 // L15: def mix(a: int, b: int) -> int:
 snakehead::Int mix(snakehead::Int a, snakehead::Int b);
 
-}  // namespace colors
+}  // namespace snk::colors

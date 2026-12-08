@@ -14,10 +14,10 @@ export module std_abc;
 import snakehead;
 import abc;
 
-export namespace std_abc {
+export namespace snk::std_abc {
 
 // L8: class Shape(ABC):
-struct Shape : ::abc::ABC {
+struct Shape : ::snk::abc::ABC {
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
 
@@ -72,7 +72,7 @@ struct Circle : Shape {
 };
 
 // L43: class Named(abc.ABC):
-struct Named : ::abc::ABC {
+struct Named : ::snk::abc::ABC {
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
 
@@ -96,4 +96,4 @@ struct Tag : Named {
 // L53: def main() -> None:
 void main();
 
-}  // namespace std_abc
+}  // namespace snk::std_abc

@@ -129,9 +129,9 @@ f 481 498 121 nested
 693 155 xy = (3, 4)
 694 156 xyz = (1, 2, 3)
 698 157 print(point(*xy), point(*xyz), point(*xy, z=9), point(*(5, 6)), point(*[7, 8]))
-710 158 print(head_tail(*xy), head_tail(*xyz), head_tail(*xy, *nums), head_tail(0, *xy), head_tail(*[1]))
-725 159 shapes: list[Base] = [Base(), Child()]
-727 160 print([b.area() for b in shapes], [b.area(scale=3) for b in shapes])
-745 162 print(describe("order", float(order("ab")), float(order("cde")), scale=float(order("f"))))
-758 163 print(pick((1, 2), 2))
-f 502 761 130 main
+711 158 print(head_tail(*xy), head_tail(*xyz), head_tail(*xy, *nums), head_tail(0, *xy), head_tail(*[1]))
+727 159 shapes: list[Base] = [Base(), Child()]
+729 160 print([b.area() for b in shapes], [b.area(scale=3) for b in shapes])
+747 162 print(describe("order", float(order("ab")), float(order("cde")), scale=float(order("f"))))
+760 163 print(pick((1, 2), 2))
+f 502 763 130 main

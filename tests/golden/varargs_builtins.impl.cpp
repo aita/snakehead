@@ -14,7 +14,7 @@ module varargs_builtins;
 
 import snakehead;
 
-namespace varargs_builtins {
+namespace snk::varargs_builtins {
 
 snakehead::Int lambda_closure_9_18::operator()(snakehead::Int __snk_key)
 {
@@ -104,10 +104,10 @@ void main()
     static constexpr snakehead::Function fn_{"main", "varargs_builtins.py", 13};
     SNK_FRAME(void);
     SNK_ENTER();
-    ::varargs_builtins::describe(snakehead::tuple_of<snakehead::Int>{3, -1, 2, 3});
+    ::snk::varargs_builtins::describe(snakehead::tuple_of<snakehead::Int>{3, -1, 2, 3});
     SNK_CHECK(14);
-    ::varargs_builtins::describe(snakehead::tuple_of<snakehead::Int>{5, 4});
+    ::snk::varargs_builtins::describe(snakehead::tuple_of<snakehead::Int>{5, 4});
     SNK_CHECK(15);
 }
 
-}  // namespace varargs_builtins
+}  // namespace snk::varargs_builtins

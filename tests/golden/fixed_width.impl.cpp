@@ -18,7 +18,7 @@ module fixed_width;
 
 import snakehead;
 
-namespace fixed_width {
+namespace snk::fixed_width {
 
 // (the __init__ @dataclass generates)
 void Pixel::init_(std::uint8_t r, std::uint8_t g, std::uint8_t b, float alpha)
@@ -118,11 +118,11 @@ Pixel* brighter(Pixel* p, snakehead::Int by)
     SNK_FRAME(Pixel*);
     SNK_ENTER();
     // L46: return Pixel(channel(p.r, by), channel(p.g, by), channel(p.b, by), p.alpha)
-    std::uint8_t channel_1 = ::fixed_width::channel(p->r, by);
+    std::uint8_t channel_1 = ::snk::fixed_width::channel(p->r, by);
     SNK_CHECK(46);
-    std::uint8_t channel_2 = ::fixed_width::channel(p->g, by);
+    std::uint8_t channel_2 = ::snk::fixed_width::channel(p->g, by);
     SNK_CHECK(46);
-    std::uint8_t channel_3 = ::fixed_width::channel(p->b, by);
+    std::uint8_t channel_3 = ::snk::fixed_width::channel(p->b, by);
     SNK_CHECK(46);
     return snakehead::init(snakehead::make<Pixel>(), channel_1, channel_2, channel_3, p->alpha);
 }
@@ -175,8 +175,8 @@ void main()
                      static_cast<std::int64_t>(snakehead::fixed_add<std::int32_t>(snakehead::fixed_mul<std::int32_t>(u->hp, static_cast<std::int32_t>(2)), static_cast<std::int32_t>(1))),
                      snakehead::truediv(static_cast<std::int64_t>(u->hp), 4),
                      static_cast<std::int64_t>(snakehead::fixed_sub<std::int32_t>(LIMIT, u->hp)));
-    Pixel* p = ::fixed_width::brighter(snakehead::init(pixel_obj.make(), static_cast<std::uint8_t>(250), static_cast<std::uint8_t>(10), static_cast<std::uint8_t>(0), static_cast<float>(1.0)),
-                                       10);
+    Pixel* p = ::snk::fixed_width::brighter(snakehead::init(pixel_obj.make(), static_cast<std::uint8_t>(250), static_cast<std::uint8_t>(10), static_cast<std::uint8_t>(0), static_cast<float>(1.0)),
+                                            10);
     SNK_CHECK(68);
     snakehead::print(p->str_(),
                      static_cast<std::int64_t>(snakehead::fixed_add<std::uint8_t>(p->r, p->g)),
@@ -189,14 +189,14 @@ void main()
     xs.append(static_cast<std::int32_t>(static_cast<std::uint32_t>(snakehead::len(xs).value())));
     xs.store(0) = snakehead::fixed_add<std::int32_t>(xs[0], static_cast<std::int32_t>(100));
     // L75: print(xs, total(xs), len(xs))
-    snakehead::Int total_1 = ::fixed_width::total(xs);
+    snakehead::Int total_1 = ::snk::fixed_width::total(xs);
     SNK_CHECK(75);
     snakehead::print(xs, total_1, snakehead::len(xs));
     // L76: print(halve(u16(65535)), big(3), i8(-128), u32(4000000000) + 1)
-    std::uint16_t halve_1 = ::fixed_width::halve(static_cast<std::uint16_t>(65535));
+    std::uint16_t halve_1 = ::snk::fixed_width::halve(static_cast<std::uint16_t>(65535));
     SNK_CHECK(76);
     std::int64_t tmp_1 = static_cast<std::int64_t>(halve_1);
-    std::int64_t big_1 = ::fixed_width::big(3);
+    std::int64_t big_1 = ::snk::fixed_width::big(3);
     SNK_CHECK(76);
     snakehead::print(tmp_1, big_1, static_cast<std::int64_t>(static_cast<std::int8_t>(-128)),
                      static_cast<std::int64_t>(snakehead::fixed_add<std::uint32_t>(static_cast<std::uint32_t>(4000000000), static_cast<std::uint32_t>(1))));
@@ -214,4 +214,4 @@ void main()
     snakehead::print(static_cast<std::int64_t>(static_cast<std::int32_t>(static_cast<std::uint32_t>((2147483647 + snakehead::len(snakehead::sys::argv)).value()))));
 }
 
-}  // namespace fixed_width
+}  // namespace snk::fixed_width

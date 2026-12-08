@@ -21,7 +21,7 @@ module locals;
 
 import snakehead;
 
-namespace locals {
+namespace snk::locals {
 
 // L12: def __init__(self, value: int) -> None:
 void Node::init_(snakehead::Int value)
@@ -156,33 +156,34 @@ void main()
     SNK_FRAME(void);
     SNK_ENTER();
     // L71: print(sign(-3), sign(0), sign(8))
-    snakehead::str sign_1 = ::locals::sign(-3);
+    snakehead::str sign_1 = ::snk::locals::sign(-3);
     SNK_CHECK(71);
-    snakehead::str sign_2 = ::locals::sign(0);
+    snakehead::str sign_2 = ::snk::locals::sign(0);
     SNK_CHECK(71);
-    snakehead::str sign_3 = ::locals::sign(8);
+    snakehead::str sign_3 = ::snk::locals::sign(8);
     SNK_CHECK(71);
     snakehead::print(sign_1, sign_2, sign_3);
-    auto [lo, hi] = ::locals::bounds(snakehead::list<snakehead::Int>{4, -2, 9, 0});
+    auto [lo, hi] = ::snk::locals::bounds(snakehead::list<snakehead::Int>{4, -2, 9, 0});
     SNK_CHECK(72);
     // L73: print(lo, hi, last_even([1, 3, 4, 5]))
-    snakehead::Int last_even_1 = ::locals::last_even(snakehead::list<snakehead::Int>{1, 3, 4, 5});
+    snakehead::Int last_even_1 = ::snk::locals::last_even(snakehead::list<snakehead::Int>{1, 3, 4,
+                                                                                          5});
     SNK_CHECK(73);
     snakehead::print(lo, hi, last_even_1);
     // L74: print(total(chain(5)), total(None), first_value(None), first_value(chain(2)))
-    Node* chain_1 = ::locals::chain(5);
+    Node* chain_1 = ::snk::locals::chain(5);
     SNK_CHECK(74);
-    snakehead::Int total_1 = ::locals::total(chain_1);
+    snakehead::Int total_1 = ::snk::locals::total(chain_1);
     SNK_CHECK(74);
-    snakehead::Int total_2 = ::locals::total(nullptr);
+    snakehead::Int total_2 = ::snk::locals::total(nullptr);
     SNK_CHECK(74);
-    snakehead::Int first_value_1 = ::locals::first_value(nullptr);
+    snakehead::Int first_value_1 = ::snk::locals::first_value(nullptr);
     SNK_CHECK(74);
-    Node* chain_2 = ::locals::chain(2);
+    Node* chain_2 = ::snk::locals::chain(2);
     SNK_CHECK(74);
-    snakehead::Int first_value_2 = ::locals::first_value(chain_2);
+    snakehead::Int first_value_2 = ::snk::locals::first_value(chain_2);
     SNK_CHECK(74);
     snakehead::print(total_1, total_2, first_value_1, first_value_2);
 }
 
-}  // namespace locals
+}  // namespace snk::locals

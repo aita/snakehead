@@ -21,7 +21,7 @@ export module enum_features;
 
 import snakehead;
 
-export namespace enum_features {
+export namespace snk::enum_features {
 
 // L8: class Perm(Flag):
 enum class Perm : std::int64_t { R = 1, W = 2, X = 4, RW = 3 };
@@ -384,16 +384,16 @@ inline int enum_name_index_(Suit, const snakehead::str& name)
 
 snakehead::str Suit_str_(Suit self);
 snakehead::str Suit_repr_(Suit self);
-inline std::string to_text(Suit c) { return ::enum_features::Suit_str_(c).text(); }  // its __str__
+inline std::string to_text(Suit c) { return ::snk::enum_features::Suit_str_(c).text(); }  // its __str__
 
-inline std::string repr_text(Suit c) { return ::enum_features::Suit_repr_(c).text(); }  // its __repr__
+inline std::string repr_text(Suit c) { return ::snk::enum_features::Suit_repr_(c).text(); }  // its __repr__
 
 inline std::uint64_t hash_key(Suit c) { return snakehead::hash_key(snakehead::Int(static_cast<int>(c))); }
 inline bool key_equal(Suit a, Suit b) { return a == b; }
 
-}  // namespace enum_features
+}  // namespace snk::enum_features
 
-namespace enum_features {
+namespace snk::enum_features {
 
 template <class... Ts>
 std::string union_text_(const std::variant<Ts...>& v)
@@ -419,9 +419,9 @@ std::string union_repr_(const std::variant<Ts...>& v)
     }, v);
 }
 
-}  // namespace enum_features
+}  // namespace snk::enum_features
 
-export namespace enum_features {
+export namespace snk::enum_features {
 
 Color Color_parse(snakehead::str s);
 Color Color_first();
@@ -430,9 +430,9 @@ bool Color_warm(Color self);
 snakehead::str Color_mix(Color self, Color other);
 snakehead::str Suit_str_(Suit self);
 
-}  // namespace enum_features
+}  // namespace snk::enum_features
 
-export namespace enum_features {
+export namespace snk::enum_features {
 
 // L61: def describe(p: Perm) -> str:
 snakehead::str describe(Perm p);
@@ -461,4 +461,4 @@ snakehead::str Suit_str_(Suit self);
 // L57: def __repr__(self) -> str:
 snakehead::str Suit_repr_(Suit self);
 
-}  // namespace enum_features
+}  // namespace snk::enum_features

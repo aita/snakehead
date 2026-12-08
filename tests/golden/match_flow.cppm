@@ -21,7 +21,7 @@ export module match_flow;
 
 import snakehead;
 
-export namespace match_flow {
+export namespace snk::match_flow {
 
 // L10: class Level(IntEnum):
 enum class Level { LOW, HIGH };
@@ -262,4 +262,4 @@ snakehead::str level(Level lv);
 // L139: def main() -> None:
 void main();
 
-}  // namespace match_flow
+}  // namespace snk::match_flow

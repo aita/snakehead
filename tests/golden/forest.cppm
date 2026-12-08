@@ -25,7 +25,7 @@ export module forest;
 import snakehead;
 import tree;
 
-export namespace forest {
+export namespace snk::forest {
 
 // L17: class Payload:
 struct Payload : snakehead::Object {
@@ -139,4 +139,4 @@ void boundary();
 // end faults (SPEC.md 5.2 B9: a container may change in a host call).
 snakehead::Int shrinking();
 
-}  // namespace forest
+}  // namespace snk::forest

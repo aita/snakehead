@@ -14,7 +14,7 @@ export module except_as_parameter;
 
 import snakehead;
 
-export namespace except_as_parameter {
+export namespace snk::except_as_parameter {
 
 // L5: def parse(e: str) -> int:
 snakehead::Int parse(snakehead::str e);
@@ -31,4 +31,4 @@ void __snk_init();
 // L17: main()
 void __snk_start();
 
-}  // namespace except_as_parameter
+}  // namespace snk::except_as_parameter

@@ -21,7 +21,7 @@ module super_init_branches;
 
 import snakehead;
 
-namespace super_init_branches {
+namespace snk::super_init_branches {
 
 // L13: def __init__(self, code: int) -> None:
 void Bad::init_(snakehead::Int code)
@@ -523,7 +523,7 @@ void main()
     snakehead::print(snakehead::get_field(h, &Base::n, &Base::fields_set_, 0, "n"), h->on);
     snakehead::set_field(h, &Base::label, &Base::fields_set_, 1) = snakehead::shaded("late");
     // L165: print(show(h), Half(False).label)
-    snakehead::str show_1 = ::super_init_branches::show(h);
+    snakehead::str show_1 = ::snk::super_init_branches::show(h);
     SNK_CHECK(165);
     Half* half_1 = snakehead::init(half_obj_1.make(), false);
     SNK_CHECK(165);
@@ -532,7 +532,7 @@ void main()
     // L166: print(show(Matched("one")), Matched("two").n)
     Matched* matched_1 = snakehead::init(matched_obj.make(), "one");
     SNK_CHECK(166);
-    snakehead::str show_2 = ::super_init_branches::show(matched_1);
+    snakehead::str show_2 = ::snk::super_init_branches::show(matched_1);
     SNK_CHECK(166);
     Matched* matched_2 = snakehead::init(matched_obj_1.make(), "two");
     SNK_CHECK(166);
@@ -540,7 +540,7 @@ void main()
     // L167: print(show(Tried(4)), Tried(4).ok, Tried(-3).n, Tried(-3).ok)
     Tried* tried_1 = snakehead::init(tried_obj.make(), 4);
     SNK_CHECK(167);
-    snakehead::str show_3 = ::super_init_branches::show(tried_1);
+    snakehead::str show_3 = ::snk::super_init_branches::show(tried_1);
     SNK_CHECK(167);
     Tried* tried_2 = snakehead::init(tried_obj_1.make(), 4);
     SNK_CHECK(167);
@@ -555,7 +555,7 @@ void main()
     // L168: print(show(Within(3)), Within(3).extra)
     Within* within_1 = snakehead::init(within_obj.make(), 3);
     SNK_CHECK(168);
-    snakehead::str show_4 = ::super_init_branches::show(within_1);
+    snakehead::str show_4 = ::snk::super_init_branches::show(within_1);
     SNK_CHECK(168);
     Within* within_2 = snakehead::init(within_obj_1.make(), 3);
     SNK_CHECK(168);
@@ -586,7 +586,7 @@ void main()
     SNK_CHECK(170);
     snakehead::print(tmp_7, tmp_8, tmp_9,
                      snakehead::get_field(b_1, &A::a, &A::fields_set_, 0, "a"));
-    ::super_init_branches::churn(30000);
+    ::snk::super_init_branches::churn(30000);
     SNK_CHECK(171);
     // L172: print(Half(True).label)
     Half* half_2 = snakehead::init(half_obj_2.make(), true);
@@ -594,4 +594,4 @@ void main()
     snakehead::print(snakehead::get_field(half_2, &Base::label, &Base::fields_set_, 1, "label"));
 }
 
-}  // namespace super_init_branches
+}  // namespace snk::super_init_branches

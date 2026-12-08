@@ -14,7 +14,7 @@ export module contains_eq;
 
 import snakehead;
 
-export namespace contains_eq {
+export namespace snk::contains_eq {
 
 // L6: class Tag:
 struct Tag : snakehead::Object {
@@ -35,4 +35,4 @@ struct Tag : snakehead::Object {
 // L18: def main() -> None:
 void main();
 
-}  // namespace contains_eq
+}  // namespace snk::contains_eq

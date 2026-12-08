@@ -14,7 +14,7 @@ export module varargs_builtins;
 
 import snakehead;
 
-export namespace varargs_builtins {
+export namespace snk::varargs_builtins {
 
 // L9: abs
 struct lambda_closure_9_18 {
@@ -36,4 +36,4 @@ void describe(snakehead::tuple_of<snakehead::Int> xs);
 // L13: def main() -> None:
 void main();
 
-}  // namespace varargs_builtins
+}  // namespace snk::varargs_builtins

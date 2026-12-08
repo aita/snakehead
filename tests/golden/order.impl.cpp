@@ -20,7 +20,7 @@ module order;
 
 import snakehead;
 
-namespace order {
+namespace snk::order {
 
 // L13: def __init__(self) -> None:
 void Counter::init_()
@@ -105,27 +105,27 @@ void main()
     SNK_ENTER();
     snakehead::stack<Counter> counter_obj;
     // L41: print(pair(trace("a", 1), trace("b", 2)))
-    snakehead::Int trace_1 = ::order::trace("a", 1);
+    snakehead::Int trace_1 = ::snk::order::trace("a", 1);
     SNK_CHECK(41);
-    snakehead::Int trace_2 = ::order::trace("b", 2);
+    snakehead::Int trace_2 = ::snk::order::trace("b", 2);
     SNK_CHECK(41);
-    snakehead::Int pair_1 = ::order::pair(trace_1, trace_2);
+    snakehead::Int pair_1 = ::snk::order::pair(trace_1, trace_2);
     SNK_CHECK(41);
     snakehead::print(pair_1);
     // L42: print(pair(second=trace("c", 3), first=trace("d", 4)))
-    snakehead::Int trace_3 = ::order::trace("c", 3);
+    snakehead::Int trace_3 = ::snk::order::trace("c", 3);
     SNK_CHECK(42);
-    snakehead::Int trace_4 = ::order::trace("d", 4);
+    snakehead::Int trace_4 = ::snk::order::trace("d", 4);
     SNK_CHECK(42);
-    snakehead::Int pair_2 = ::order::pair(trace_4, trace_3);
+    snakehead::Int pair_2 = ::snk::order::pair(trace_4, trace_3);
     SNK_CHECK(42);
     snakehead::print(pair_2);
     // L43: print(trace("e", 5) - trace("f", 6) * trace("g", 7))
-    snakehead::Int trace_5 = ::order::trace("e", 5);
+    snakehead::Int trace_5 = ::snk::order::trace("e", 5);
     SNK_CHECK(43);
-    snakehead::Int trace_6 = ::order::trace("f", 6);
+    snakehead::Int trace_6 = ::snk::order::trace("f", 6);
     SNK_CHECK(43);
-    snakehead::Int trace_7 = ::order::trace("g", 7);
+    snakehead::Int trace_7 = ::snk::order::trace("g", 7);
     SNK_CHECK(43);
     snakehead::print(trace_5 - trace_6 * trace_7);
     Counter* c = snakehead::init(counter_obj.make());
@@ -150,13 +150,13 @@ void main()
         [&] {
             SNK_FRAME(void);
             // L49: ok = trace("h", 1) > 0 and must(trace("i", 0)) > 0
-            snakehead::Int trace_8 = ::order::trace("h", 1);
+            snakehead::Int trace_8 = ::snk::order::trace("h", 1);
             SNK_CHECK(49);
             bool and_1 = trace_8 > 0;
             if (and_1) {
-                snakehead::Int trace_9 = ::order::trace("i", 0);
+                snakehead::Int trace_9 = ::snk::order::trace("i", 0);
                 SNK_CHECK(49);
-                snakehead::Int must_1 = ::order::must(trace_9);
+                snakehead::Int must_1 = ::snk::order::must(trace_9);
                 SNK_CHECK(49);
                 and_1 = must_1 > 0;
             }
@@ -169,4 +169,4 @@ void main()
     SNK_PASS
 }
 
-}  // namespace order
+}  // namespace snk::order

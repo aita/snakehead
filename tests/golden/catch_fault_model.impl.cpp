@@ -19,7 +19,7 @@ module catch_fault_model;
 
 import snakehead;
 
-namespace catch_fault_model {
+namespace snk::catch_fault_model {
 
 void E::trace_fields(snakehead::Tracer&) const {}
 
@@ -191,7 +191,7 @@ snakehead::Int guarded(snakehead::Int n)
         [&] {
             SNK_FRAME(void);
             // L67: return check(n)
-            snakehead::Int check_1 = ::catch_fault_model::check(n);
+            snakehead::Int check_1 = ::snk::catch_fault_model::check(n);
             SNK_CHECK(67);
             result = check_1;
         },
@@ -365,72 +365,72 @@ void main()
     snakehead::list<snakehead::Int> empty{4};
     empty.clear();
     // L127: print(first(empty), first([4]))
-    snakehead::Int first_1 = ::catch_fault_model::first(empty);
+    snakehead::Int first_1 = ::snk::catch_fault_model::first(empty);
     SNK_CHECK(127);
-    snakehead::Int first_2 = ::catch_fault_model::first(snakehead::list<snakehead::Int>{4});
+    snakehead::Int first_2 = ::snk::catch_fault_model::first(snakehead::list<snakehead::Int>{4});
     SNK_CHECK(127);
     snakehead::print(first_1, first_2);
-    ::catch_fault_model::double_(snakehead::dict<snakehead::Int, snakehead::Int>{{1, 1}});
+    ::snk::catch_fault_model::double_(snakehead::dict<snakehead::Int, snakehead::Int>{{1, 1}});
     SNK_CHECK(128);
     // L129: print(third([1, 2]), third([1, 2, 3, 4]))
-    snakehead::Int third_1 = ::catch_fault_model::third(snakehead::list<snakehead::Int>{1, 2});
+    snakehead::Int third_1 = ::snk::catch_fault_model::third(snakehead::list<snakehead::Int>{1, 2});
     SNK_CHECK(129);
-    snakehead::Int third_2 = ::catch_fault_model::third(snakehead::list<snakehead::Int>{1, 2, 3,
-                                                                                        4});
+    snakehead::Int third_2 = ::snk::catch_fault_model::third(snakehead::list<snakehead::Int>{1, 2,
+                                                                                             3, 4});
     SNK_CHECK(129);
     snakehead::print(third_1, third_2);
     // L130: print(ratio(1.0, 0.0), ratio(1.0, 4.0))
-    double ratio_1 = ::catch_fault_model::ratio(1.0, 0.0);
+    double ratio_1 = ::snk::catch_fault_model::ratio(1.0, 0.0);
     SNK_CHECK(130);
-    double ratio_2 = ::catch_fault_model::ratio(1.0, 4.0);
+    double ratio_2 = ::snk::catch_fault_model::ratio(1.0, 4.0);
     SNK_CHECK(130);
     snakehead::print(ratio_1, ratio_2);
     // L131: print(guarded(-1), guarded(5))
-    snakehead::Int guarded_1 = ::catch_fault_model::guarded(-1);
+    snakehead::Int guarded_1 = ::snk::catch_fault_model::guarded(-1);
     SNK_CHECK(131);
-    snakehead::Int guarded_2 = ::catch_fault_model::guarded(5);
+    snakehead::Int guarded_2 = ::snk::catch_fault_model::guarded(5);
     SNK_CHECK(131);
     snakehead::print(guarded_1, guarded_2);
     // L132: print(sign(-3), sign(3))
-    snakehead::Int sign_1 = ::catch_fault_model::sign(-3);
+    snakehead::Int sign_1 = ::snk::catch_fault_model::sign(-3);
     SNK_CHECK(132);
-    snakehead::Int sign_2 = ::catch_fault_model::sign(3);
+    snakehead::Int sign_2 = ::snk::catch_fault_model::sign(3);
     SNK_CHECK(132);
     snakehead::print(sign_1, sign_2);
     // L133: print(typed())
-    snakehead::Int typed_1 = ::catch_fault_model::typed();
+    snakehead::Int typed_1 = ::snk::catch_fault_model::typed();
     SNK_CHECK(133);
     snakehead::print(typed_1);
     // L134: print(lookup_error())
-    snakehead::str lookup_error_1 = ::catch_fault_model::lookup_error();
+    snakehead::str lookup_error_1 = ::snk::catch_fault_model::lookup_error();
     SNK_CHECK(134);
     snakehead::print(lookup_error_1);
     // L135: print(not_str(3), two_args(4))
-    snakehead::str not_str_1 = ::catch_fault_model::not_str(3);
+    snakehead::str not_str_1 = ::snk::catch_fault_model::not_str(3);
     SNK_CHECK(135);
-    snakehead::str two_args_1 = ::catch_fault_model::two_args(4);
+    snakehead::str two_args_1 = ::snk::catch_fault_model::two_args(4);
     SNK_CHECK(135);
     snakehead::print(not_str_1, two_args_1);
     // L136: print(call_val(A()), call_val(B()))
     A* a_1 = snakehead::init(a_obj.make());
     SNK_CHECK(136);
-    snakehead::Int call_val_1 = ::catch_fault_model::call_val(a_1);
+    snakehead::Int call_val_1 = ::snk::catch_fault_model::call_val(a_1);
     SNK_CHECK(136);
     B* b_1 = snakehead::init(b_obj.make());
     SNK_CHECK(136);
-    snakehead::Int call_val_2 = ::catch_fault_model::call_val(b_1);
+    snakehead::Int call_val_2 = ::snk::catch_fault_model::call_val(b_1);
     SNK_CHECK(136);
     snakehead::print(call_val_1, call_val_2);
     // L137: attribute(A(), "n")
     A* a_2 = snakehead::init(snakehead::make<A>());
     SNK_CHECK(137);
-    ::catch_fault_model::attribute(a_2, "n");
+    ::snk::catch_fault_model::attribute(a_2, "n");
     SNK_CHECK(137);
     // L138: attribute(A(), "m")
     A* a_3 = snakehead::init(snakehead::make<A>());
     SNK_CHECK(138);
-    ::catch_fault_model::attribute(a_3, "m");
+    ::snk::catch_fault_model::attribute(a_3, "m");
     SNK_CHECK(138);
 }
 
-}  // namespace catch_fault_model
+}  // namespace snk::catch_fault_model

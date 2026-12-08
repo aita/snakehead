@@ -46,13 +46,13 @@ f 104 178 34 backward_by
 210 59 print(forward(0, HI, 1), forward(-5, HI, 1), forward(5, LO, -1), forward(0, LO, -1))
 220 60 print(backward(LO, LO + 5), backward(HI - 5, HI), backward(LO, LO + 1), backward(HI - 1, HI))
 230 61 print(backward_by(HI, HI - 10, -1), backward_by(LO + 10, LO, -1))
-236 62 print(backward_by(LO, LO + 9, 2), backward_by(HI - 9, HI, 2))
-242 63 print(backward_by(LO + 5, HI, 9), backward_by(HI, LO, -9), backward_by(LO, HI, 9))
-250 64 print(backward(3, 3), backward_by(LO, LO, 2), backward_by(HI, HI, -1))
-257 65 total = 0
-260 66 for i in reversed(range(LO, LO + 5)):
-270 67 total += 1
-275 68 for i in reversed(range(len(xs))):
-285 69 total += i
-288 70 print(total)
-f 182 289 51 main
+238 62 print(backward_by(LO, LO + 9, 2), backward_by(HI - 9, HI, 2))
+244 63 print(backward_by(LO + 5, HI, 9), backward_by(HI, LO, -9), backward_by(LO, HI, 9))
+252 64 print(backward(3, 3), backward_by(LO, LO, 2), backward_by(HI, HI, -1))
+259 65 total = 0
+262 66 for i in reversed(range(LO, LO + 5)):
+272 67 total += 1
+277 68 for i in reversed(range(len(xs))):
+287 69 total += i
+290 70 print(total)
+f 182 291 51 main

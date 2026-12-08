@@ -15,7 +15,7 @@ export module generator_close_raises;
 
 import snakehead;
 
-export namespace generator_close_raises {
+export namespace snk::generator_close_raises {
 
 // L7: class Oops(Exception):
 struct Oops : snakehead::Exception {
@@ -72,4 +72,4 @@ struct fragile final : snakehead::Generator<snakehead::Int, snakehead::NoneType,
 // L24: def main() -> None:
 void main();
 
-}  // namespace generator_close_raises
+}  // namespace snk::generator_close_raises

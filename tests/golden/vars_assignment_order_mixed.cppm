@@ -20,14 +20,14 @@ export module vars_assignment_order_mixed;
 
 import snakehead;
 
-namespace vars_assignment_order_mixed {
+namespace snk::vars_assignment_order_mixed {
 
 // reflection's string pool: the names in this module's member tables (N6)
 inline constexpr char reflect_pool_[] = "tag\000ping\000mid\000late\000a\000b\000";
 
-}  // namespace vars_assignment_order_mixed
+}  // namespace snk::vars_assignment_order_mixed
 
-export namespace vars_assignment_order_mixed {
+export namespace snk::vars_assignment_order_mixed {
 
 // L11: class HasTag(Protocol):
 struct HasTag : snakehead::Object {
@@ -268,4 +268,4 @@ snakehead::list<snakehead::str> names(Root* o);
 // L63: def main() -> None:
 void main();
 
-}  // namespace vars_assignment_order_mixed
+}  // namespace snk::vars_assignment_order_mixed

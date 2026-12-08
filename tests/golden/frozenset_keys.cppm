@@ -16,9 +16,9 @@ export module frozenset_keys;
 
 import snakehead;
 
-export namespace frozenset_keys {
+export namespace snk::frozenset_keys {
 
 // L6: def main() -> None:
 void main();
 
-}  // namespace frozenset_keys
+}  // namespace snk::frozenset_keys

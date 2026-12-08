@@ -11,7 +11,7 @@ module fault_continuation_line;
 
 import snakehead;
 
-namespace fault_continuation_line {
+namespace snk::fault_continuation_line {
 
 // L6: def pick(xs: list[int], i: int) -> int:
 snakehead::Int pick(snakehead::list<snakehead::Int> xs, snakehead::Int i)
@@ -38,13 +38,13 @@ void main()
             snakehead::floordiv(a, b));
     // L19: print(pick(xs,
     //                 2))
-    snakehead::Int pick_1 = ::fault_continuation_line::pick(xs, 2);
+    snakehead::Int pick_1 = ::snk::fault_continuation_line::pick(xs, 2);
     SNK_CHECK(19);
     snakehead::print(pick_1);
     // L21: print(pick(xs, 7))
-    snakehead::Int pick_2 = ::fault_continuation_line::pick(xs, 7);
+    snakehead::Int pick_2 = ::snk::fault_continuation_line::pick(xs, 7);
     SNK_CHECK(21);
     snakehead::print(pick_2);
 }
 
-}  // namespace fault_continuation_line
+}  // namespace snk::fault_continuation_line

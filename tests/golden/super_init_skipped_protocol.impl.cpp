@@ -21,7 +21,7 @@ module super_init_skipped_protocol;
 
 import snakehead;
 
-namespace super_init_skipped_protocol {
+namespace snk::super_init_skipped_protocol {
 
 // (the attributes: references to the object's own fields, and the set bits of those it may not have set)
 Named::Named(snakehead::str& name, snakehead::SetBit name_set) : name(name), name_set_(name_set) {}
@@ -190,15 +190,15 @@ void main()
     // L74: print(show(Lazy(True)), show(Plain()), show(Later()))
     Lazy* lazy_1 = snakehead::init(lazy_obj.make(), true);
     SNK_CHECK(74);
-    snakehead::str show_1 = ::super_init_skipped_protocol::show<Lazy*>(lazy_1);
+    snakehead::str show_1 = ::snk::super_init_skipped_protocol::show<Lazy*>(lazy_1);
     SNK_CHECK(74);
     Plain* plain_1 = snakehead::init(plain_obj.make());
     SNK_CHECK(74);
-    snakehead::str show_2 = ::super_init_skipped_protocol::show<Plain*>(plain_1);
+    snakehead::str show_2 = ::snk::super_init_skipped_protocol::show<Plain*>(plain_1);
     SNK_CHECK(74);
     Later* later_1 = snakehead::init(later_obj.make());
     SNK_CHECK(74);
-    snakehead::str show_3 = ::super_init_skipped_protocol::show<Later*>(later_1);
+    snakehead::str show_3 = ::snk::super_init_skipped_protocol::show<Later*>(later_1);
     SNK_CHECK(74);
     snakehead::print(show_1, show_2, show_3);
     // L75: a: Named = Lazy(True)
@@ -213,11 +213,11 @@ void main()
     snakehead::print(snakehead::proto_get(Named_name_(p), "name"));
     Lazy* late = snakehead::init(lazy_obj_1.make(), false);
     SNK_CHECK(79);
-    ::super_init_skipped_protocol::rename<Lazy*>(late, "set later");
+    ::snk::super_init_skipped_protocol::rename<Lazy*>(late, "set later");
     SNK_CHECK(80);
     // L81: print(late.name, show(late))
     snakehead::str tmp_1 = snakehead::get_field(late, &Base::name, &Base::fields_set_, 0, "name");
-    snakehead::str show_4 = ::super_init_skipped_protocol::show<Lazy*>(late);
+    snakehead::str show_4 = ::snk::super_init_skipped_protocol::show<Lazy*>(late);
     SNK_CHECK(81);
     snakehead::print(tmp_1, show_4);
     // L82: held: list[Labelled] = [Lazy(True), Plain(), Later()]
@@ -234,12 +234,12 @@ void main()
     for (Labelled* h : held) {
         SNK_SAFEPOINT(83);
         // L84: print(both(h), keep(h).name, show(h))
-        snakehead::str both_1 = ::super_init_skipped_protocol::both<Labelled*>(h);
+        snakehead::str both_1 = ::snk::super_init_skipped_protocol::both<Labelled*>(h);
         SNK_CHECK(84);
-        Named* keep_1 = ::super_init_skipped_protocol::keep<Labelled*>(h);
+        Named* keep_1 = ::snk::super_init_skipped_protocol::keep<Labelled*>(h);
         SNK_CHECK(84);
         snakehead::str tmp_2 = snakehead::proto_get(Named_name_(keep_1), "name");
-        snakehead::str show_5 = ::super_init_skipped_protocol::show<Labelled*>(h);
+        snakehead::str show_5 = ::snk::super_init_skipped_protocol::show<Labelled*>(h);
         SNK_CHECK(84);
         snakehead::print(both_1, tmp_2, show_5);
     }
@@ -252,4 +252,4 @@ void main()
                      snakehead::field_is_set(late, &Base::fields_set_, 1));
 }
 
-}  // namespace super_init_skipped_protocol
+}  // namespace snk::super_init_skipped_protocol

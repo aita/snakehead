@@ -24,7 +24,7 @@ export module init_late_fields;
 
 import snakehead;
 
-export namespace init_late_fields {
+export namespace snk::init_late_fields {
 
 // L14: class Refused(Exception):
 struct Refused : snakehead::Exception {
@@ -105,4 +105,4 @@ struct Grand : Child {
 // L66: def main() -> None:
 void main();
 
-}  // namespace init_late_fields
+}  // namespace snk::init_late_fields

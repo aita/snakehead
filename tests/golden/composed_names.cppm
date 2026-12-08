@@ -18,7 +18,7 @@ export module composed_names;
 
 import snakehead;
 
-export namespace composed_names {
+export namespace snk::composed_names {
 
 // L8: class Suit(Enum):
 enum class Suit { HEARTS, SPADES };
@@ -78,7 +78,7 @@ inline int enum_name_index_(Suit, const snakehead::str& name)
 }
 
 snakehead::str Suit_str_(Suit self);
-inline std::string to_text(Suit c) { return ::composed_names::Suit_str_(c).text(); }  // its __str__
+inline std::string to_text(Suit c) { return ::snk::composed_names::Suit_str_(c).text(); }  // its __str__
 
 inline std::string repr_text(Suit c)
 {
@@ -135,4 +135,4 @@ void main();
 // L12: def __str__(self) -> str:
 snakehead::str Suit_str_(Suit self);
 
-}  // namespace composed_names
+}  // namespace snk::composed_names

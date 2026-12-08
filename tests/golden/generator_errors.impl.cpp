@@ -20,7 +20,7 @@ module generator_errors;
 
 import snakehead;
 
-namespace generator_errors {
+namespace snk::generator_errors {
 
 // L10: def __init__(self, x: int) -> None:
 void Point::init_(snakehead::Int x)
@@ -249,7 +249,7 @@ bool points::__snk_step(snakehead::Int& out)
             state = -1;
             return snakehead::raised_out(this);
         }
-        ::generator_errors::show(p);
+        ::snk::generator_errors::show(p);
         if (snakehead::raised()) {
             snakehead::tb_here(&fn_, 33);
             state = -1;
@@ -270,7 +270,7 @@ bool points::__snk_step(snakehead::Int& out)
             state = -1;
             return snakehead::raised_out(this);
         }
-        ::generator_errors::show(p);
+        ::snk::generator_errors::show(p);
         if (snakehead::raised()) {
             snakehead::tb_here(&fn_, 35);
             state = -1;
@@ -412,7 +412,7 @@ bool selfish::__snk_step(snakehead::Int& out)
     case snakehead::running_state:
         return snakehead::detail::already_running();
     case 0:
-        g = ::generator_errors::holder->g;
+        g = ::snk::generator_errors::holder->g;
         if (g != nullptr) {
             snakehead::try_(
                 [&] {
@@ -674,7 +674,7 @@ void main()
     static constexpr snakehead::Function fn_{"main", "generator_errors.py", 92};
     SNK_FRAME(void);
     SNK_ENTER();
-    snakehead::Generator<snakehead::Int, snakehead::Int, snakehead::NoneType>* g = snakehead::make<::generator_errors::echo>();
+    snakehead::Generator<snakehead::Int, snakehead::Int, snakehead::NoneType>* g = snakehead::make<::snk::generator_errors::echo>();
     snakehead::try_(
         [&] {
             SNK_FRAME(void);
@@ -685,7 +685,7 @@ void main()
             snakehead::print("TypeError:", snakehead::exception_str(e));
         }));
     SNK_PASS
-    snakehead::Generator<snakehead::Int, snakehead::Int, snakehead::NoneType>* g2 = snakehead::make<::generator_errors::echo>();
+    snakehead::Generator<snakehead::Int, snakehead::Int, snakehead::NoneType>* g2 = snakehead::make<::snk::generator_errors::echo>();
     // L99: print(next(g2))
     snakehead::Int tmp_1 = snakehead::next_or_stop(g2);
     SNK_CHECK(99);
@@ -700,7 +700,7 @@ void main()
     snakehead::print(tmp_3);
     snakehead::close_by_hand(g2);
     SNK_CHECK(102);
-    snakehead::Generator<snakehead::str, snakehead::str, snakehead::NoneType>* w = snakehead::make<::generator_errors::words>();
+    snakehead::Generator<snakehead::str, snakehead::str, snakehead::NoneType>* w = snakehead::make<::snk::generator_errors::words>();
     // L105: print(next(w))
     snakehead::str tmp_4 = snakehead::next_or_stop(w);
     SNK_CHECK(105);
@@ -719,7 +719,7 @@ void main()
             snakehead::print("words done");
         })));
     SNK_PASS
-    snakehead::Generator<snakehead::Int, Point*, snakehead::NoneType>* p = snakehead::make<::generator_errors::points>();
+    snakehead::Generator<snakehead::Int, Point*, snakehead::NoneType>* p = snakehead::make<::snk::generator_errors::points>();
     // L113: print(next(p))
     snakehead::Int tmp_6 = snakehead::next_or_stop(p);
     SNK_CHECK(113);
@@ -743,7 +743,7 @@ void main()
             snakehead::print("points done");
         })));
     SNK_PASS
-    snakehead::Generator<snakehead::Int, std::variant<snakehead::Int, snakehead::str>, snakehead::NoneType>* ei = snakehead::make<::generator_errors::either>();
+    snakehead::Generator<snakehead::Int, std::variant<snakehead::Int, snakehead::str>, snakehead::NoneType>* ei = snakehead::make<::snk::generator_errors::either>();
     // L121: print(next(ei))
     snakehead::Int tmp_8 = snakehead::next_or_stop(ei);
     SNK_CHECK(121);
@@ -764,8 +764,8 @@ void main()
             snakehead::print("either done");
         })));
     SNK_PASS
-    snakehead::Generator<snakehead::Int, snakehead::Int, snakehead::NoneType>* s = snakehead::make<::generator_errors::selfish>();
-    ::generator_errors::holder->g = snakehead::shaded(s);
+    snakehead::Generator<snakehead::Int, snakehead::Int, snakehead::NoneType>* s = snakehead::make<::snk::generator_errors::selfish>();
+    ::snk::generator_errors::holder->g = snakehead::shaded(s);
     // L130: print(next(s))
     snakehead::Int tmp_10 = snakehead::next_or_stop(s);
     SNK_CHECK(130);
@@ -784,7 +784,7 @@ void main()
             snakehead::print("selfish done");
         })));
     SNK_PASS
-    snakehead::Generator<snakehead::Int, snakehead::NoneType, snakehead::NoneType>* st = snakehead::make<::generator_errors::stubborn>();
+    snakehead::Generator<snakehead::Int, snakehead::NoneType, snakehead::NoneType>* st = snakehead::make<::snk::generator_errors::stubborn>();
     // L138: print(next(st))
     snakehead::Int tmp_12 = snakehead::next_or_stop(st);
     SNK_CHECK(138);
@@ -813,7 +813,7 @@ void main()
             snakehead::print("stubborn done");
         })));
     SNK_PASS
-    snakehead::Generator<snakehead::Int, snakehead::Int, snakehead::NoneType>* fresh = snakehead::make<::generator_errors::echo>();
+    snakehead::Generator<snakehead::Int, snakehead::Int, snakehead::NoneType>* fresh = snakehead::make<::snk::generator_errors::echo>();
     snakehead::try_(
         [&] {
             SNK_FRAME(void);
@@ -846,7 +846,7 @@ void __snk_top()
     // L50: holder = Holder()
     Holder* holder_1 = snakehead::init(snakehead::make<Holder>());
     SNK_CHECK(50);
-    ::generator_errors::holder = snakehead::shaded(holder_1);
+    ::snk::generator_errors::holder = snakehead::shaded(holder_1);
     SNK_CHECK(50);
 }
 
@@ -873,10 +873,10 @@ void __snk_init()
 void __snk_start()
 {
     SNK_LIB_FRAME(void);
-    ::generator_errors::__snk_init();
+    ::snk::generator_errors::__snk_init();
     SNK_CHECK(92);
-    ::generator_errors::main();
+    ::snk::generator_errors::main();
     SNK_CHECK(92);
 }
 
-}  // namespace generator_errors
+}  // namespace snk::generator_errors

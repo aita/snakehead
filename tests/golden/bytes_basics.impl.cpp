@@ -15,7 +15,7 @@ module bytes_basics;
 
 import snakehead;
 
-namespace bytes_basics {
+namespace snk::bytes_basics {
 
 // L4: def show(label: str, b: bytes) -> None:
 void show(snakehead::str label, snakehead::bytes b)
@@ -47,7 +47,7 @@ void main()
     SNK_FRAME(void);
     SNK_ENTER();
     snakehead::bytes a = snakehead::bytes(std::string_view("hello", 5));
-    ::bytes_basics::show("a", a);
+    ::snk::bytes_basics::show("a", a);
     SNK_CHECK(17);
     // L18: print(a[0], a[-1], a[1:3], a[::-1], a[::2])
     snakehead::Int tmp_1 = a[0];
@@ -77,7 +77,7 @@ void main()
                      a.contains(snakehead::bytes(std::string_view("", 0))),
                      !a.contains(snakehead::bytes(std::string_view("xyz", 3))));
     // L25: print(total(a))
-    snakehead::Int total_1 = ::bytes_basics::total(a);
+    snakehead::Int total_1 = ::snk::bytes_basics::total(a);
     SNK_CHECK(25);
     snakehead::print(total_1);
     // L26: print(bytes(4), bytes([65, 66, 67]), bytes((1, 2)), bytes(), bytes(bytearray(b"xy")))
@@ -219,4 +219,4 @@ void main()
     snakehead::print(s);
 }
 
-}  // namespace bytes_basics
+}  // namespace snk::bytes_basics

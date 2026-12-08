@@ -20,7 +20,7 @@ export module reflect_fields;
 
 import snakehead;
 
-export namespace reflect_fields {
+export namespace snk::reflect_fields {
 
 // L11: class Team(Enum):
 enum class Team { RED, BLUE };
@@ -89,16 +89,16 @@ inline std::string repr_text(Team c)
 inline std::uint64_t hash_key(Team c) { return snakehead::hash_key(snakehead::Int(static_cast<int>(c))); }
 inline bool key_equal(Team a, Team b) { return a == b; }
 
-}  // namespace reflect_fields
+}  // namespace snk::reflect_fields
 
-namespace reflect_fields {
+namespace snk::reflect_fields {
 
 // reflection's string pool: the names in this module's member tables (N6)
 inline constexpr char reflect_pool_[] = "lo\000hi\000fast\000shown above the drone\000doc\000order\000speed\000label\000hp\000team\000armour\000cargo\000LIMIT\000describe\000range_km\000target\000x\000y\000note\000z\000tag\000_Secret__pin\000_hint\000pin\000";
 
-}  // namespace reflect_fields
+}  // namespace snk::reflect_fields
 
-export namespace reflect_fields {
+export namespace snk::reflect_fields {
 
 // L16: @dataclass(frozen=True)
 // L17: class Range:
@@ -332,4 +332,4 @@ void names(Point* p);
 // L100: def main() -> None:
 void main();
 
-}  // namespace reflect_fields
+}  // namespace snk::reflect_fields

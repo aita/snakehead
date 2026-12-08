@@ -14,7 +14,7 @@ export module score;
 
 import snakehead;
 
-export namespace score {
+export namespace snk::score {
 
 // L37: class Board:
 struct Board : snakehead::Object {
@@ -84,4 +84,4 @@ void __snk_top();
 // The module's initialisation (score.py's top): it runs once, at the first import of the module (again after one that raised).
 void __snk_init();
 
-}  // namespace score
+}  // namespace snk::score

@@ -19,7 +19,7 @@ export module system_exit;
 
 import snakehead;
 
-namespace system_exit {
+namespace snk::system_exit {
 
 template <class... Ts>
 std::string union_text_(const std::variant<Ts...>& v)
@@ -45,9 +45,9 @@ std::string union_repr_(const std::variant<Ts...>& v)
     }, v);
 }
 
-}  // namespace system_exit
+}  // namespace snk::system_exit
 
-export namespace system_exit {
+export namespace snk::system_exit {
 
 // L8: class Done(SystemExit):
 struct Done : snakehead::SystemExit {
@@ -75,4 +75,4 @@ void __snk_init();
 // L72: main() print("not reached")
 void __snk_start();
 
-}  // namespace system_exit
+}  // namespace snk::system_exit

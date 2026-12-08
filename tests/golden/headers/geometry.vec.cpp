@@ -7,7 +7,7 @@
 // A value dataclass and functions on it, used from other modules.
 #include "geometry.vec.hpp"
 
-namespace geometry::vec {
+namespace snk::geometry::vec {
 
 // L14: def __add__(self, o: "Vec") -> "Vec":
 Vec Vec::operator+(const Vec& o) const
@@ -55,4 +55,4 @@ bool is_zero(const Vec& v)
     return snakehead::abs(v.x) < EPSILON_ && snakehead::abs(v.y) < EPSILON_;
 }
 
-}  // namespace geometry::vec
+}  // namespace snk::geometry::vec

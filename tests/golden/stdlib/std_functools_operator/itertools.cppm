@@ -38,13 +38,13 @@ export module itertools;
 
 import snakehead;
 
-namespace itertools {
+namespace snk::itertools {
 
 template <class T> snakehead::list<T> _take(snakehead::Iterator<T>* it);
 
-}  // namespace itertools
+}  // namespace snk::itertools
 
-export namespace itertools {
+export namespace snk::itertools {
 
 // L78: def accumulate[T: (int, float, str)](iterable: Iterable[T], func: Callable[[T, T], T] | None = None, *, initial: T | None = None) -> Iterator[T]:
 // Running totals (with +, or func), starting from initial when it is given.
@@ -153,7 +153,7 @@ template <class T> bool accumulate<T>::__snk_step(T& out)
         if (initial.index() != 1) {
             total = *std::get_if<0>(&initial);
         } else {
-            first = ::itertools::_take<T>(it);
+            first = ::snk::itertools::_take<T>(it);
             if (snakehead::raised()) {
                 state = -1;
                 return snakehead::raised_out(this);
@@ -242,9 +242,9 @@ template <class T> const snakehead::Descriptor accumulate<T>::descriptor{"accumu
                                                                          snakehead::Kind::Class, 0,
                                                                          snakehead::object_offset_of<accumulate<T>>};
 
-}  // namespace itertools
+}  // namespace snk::itertools
 
-namespace itertools {
+namespace snk::itertools {
 
 // L293: def _take[T](it: Iterator[T]) -> list[T]:
 template <class T> snakehead::list<T> _take(snakehead::Iterator<T>* it)
@@ -261,4 +261,4 @@ template <class T> snakehead::list<T> _take(snakehead::Iterator<T>* it)
     return snakehead::list<T>();
 }
 
-}  // namespace itertools
+}  // namespace snk::itertools

@@ -16,7 +16,7 @@ export module closure_shared_targets;
 
 import snakehead;
 
-export namespace closure_shared_targets {
+export namespace snk::closure_shared_targets {
 
 // L59: class Box:
 struct Box : snakehead::Object {
@@ -181,4 +181,4 @@ snakehead::Int counted();
 // L113: def main() -> None:
 void main();
 
-}  // namespace closure_shared_targets
+}  // namespace snk::closure_shared_targets

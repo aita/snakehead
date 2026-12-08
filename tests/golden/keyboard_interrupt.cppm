@@ -16,7 +16,7 @@ export module keyboard_interrupt;
 
 import snakehead;
 
-export namespace keyboard_interrupt {
+export namespace snk::keyboard_interrupt {
 
 // L6: class Stop(KeyboardInterrupt):
 struct Stop : snakehead::KeyboardInterrupt {
@@ -44,4 +44,4 @@ void __snk_init();
 // L41: main()
 void __snk_start();
 
-}  // namespace keyboard_interrupt
+}  // namespace snk::keyboard_interrupt

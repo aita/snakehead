@@ -11,7 +11,7 @@ module guarded;
 
 import snakehead;
 
-namespace guarded {
+namespace snk::guarded {
 
 // L5: def __init__(self, why: str) -> None:
 void Oops::init_(snakehead::str why)
@@ -91,9 +91,9 @@ void __snk_top()
     Box* box_1 = snakehead::init(snakehead::make<Box>(), "b");
     SNK_CHECK(23);
     snakehead::with_(snk_fn_, 23, box_1, [&](Box* OPENED_1) {
-        ::guarded::OPENED = snakehead::shaded(OPENED_1);
-        snakehead::print("inside", ::guarded::OPENED->tag);
-        ::guarded::TAG = snakehead::shaded(::guarded::OPENED->tag);
+        ::snk::guarded::OPENED = snakehead::shaded(OPENED_1);
+        snakehead::print("inside", ::snk::guarded::OPENED->tag);
+        ::snk::guarded::TAG = snakehead::shaded(::snk::guarded::OPENED->tag);
     });
     SNK_PASS
     snakehead::try_(
@@ -108,7 +108,7 @@ void __snk_top()
             snakehead::print("caught", err->why);
         }));
     SNK_PASS
-    ::guarded::LAST = snakehead::shaded(::guarded::OPENED->tag + "!");
+    ::snk::guarded::LAST = snakehead::shaded(::snk::guarded::OPENED->tag + "!");
 }
 
 // The module's initialisation (guarded.py's top): it runs once, at the first import of the module (again after one that raised).
@@ -130,4 +130,4 @@ void __snk_init()
     }
 }
 
-}  // namespace guarded
+}  // namespace snk::guarded

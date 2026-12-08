@@ -39,50 +39,50 @@ f 146 154 47 as_int
 176 53 print(maybe(Square(3.0)) is not None)
 181 54 w = widen(4)
 184 55 print(describe(w), describe(cast(int | str | None, "x")))
-192 56 print(as_square(Square(1.5)).side)
-197 57 try:
-201 58 as_square(Circle(1.0))
-l 198 205
-207 60 print("TypeError:", e)
-l 206 208
-209 57 try:
-210 61 o: Shape | None = None
-211 62 try:
-214 63 narrow(Shape, o)
-l 212 216
-218 65 print("TypeError:", e)
-l 217 219
-220 62 try:
-221 66 box: Any = 41
-223 67 print(as_int(box) + 1)
-227 68 values: list[Any] = ["s", 2.5, None, [1], Square(1.0)]
-234 69 for a in values:
-236 70 try:
-239 71 as_int(a)
-l 237 241
-243 73 print("TypeError:", e)
-l 242 244
-245 70 try:
-247 74 s: Any = "text"
-249 75 print(narrow(str, s).upper(), narrow(float, 2.5) * 2)
-252 76 xs: Any = [1, "a"]
-255 77 print(len(narrow(list, xs)))
-258 78 u: int | str = "u"
-261 79 print(narrow(str, u) + "!")
-264 80 try:
-267 81 narrow(int, u)
-l 265 269
-271 83 print("TypeError:", e)
-l 270 272
-273 80 try:
-275 84 sq: Any = Square(2.0)
-279 85 print(narrow(Square, sq).area())
-284 86 try:
-287 87 narrow(Circle, sq)
-l 285 289
-291 89 print("TypeError:", e)
-l 290 292
-293 86 try:
-f 158 294 51 main
-297 92 main()
-f 298 304 1 <module>
+193 56 print(as_square(Square(1.5)).side)
+198 57 try:
+202 58 as_square(Circle(1.0))
+l 199 206
+208 60 print("TypeError:", e)
+l 207 209
+210 57 try:
+211 61 o: Shape | None = None
+212 62 try:
+215 63 narrow(Shape, o)
+l 213 217
+219 65 print("TypeError:", e)
+l 218 220
+221 62 try:
+222 66 box: Any = 41
+224 67 print(as_int(box) + 1)
+228 68 values: list[Any] = ["s", 2.5, None, [1], Square(1.0)]
+235 69 for a in values:
+237 70 try:
+240 71 as_int(a)
+l 238 242
+244 73 print("TypeError:", e)
+l 243 245
+246 70 try:
+248 74 s: Any = "text"
+250 75 print(narrow(str, s).upper(), narrow(float, 2.5) * 2)
+253 76 xs: Any = [1, "a"]
+256 77 print(len(narrow(list, xs)))
+259 78 u: int | str = "u"
+262 79 print(narrow(str, u) + "!")
+265 80 try:
+268 81 narrow(int, u)
+l 266 270
+272 83 print("TypeError:", e)
+l 271 273
+274 80 try:
+276 84 sq: Any = Square(2.0)
+280 85 print(narrow(Square, sq).area())
+285 86 try:
+288 87 narrow(Circle, sq)
+l 286 290
+292 89 print("TypeError:", e)
+l 291 293
+294 86 try:
+f 158 295 51 main
+298 92 main()
+f 299 305 1 <module>

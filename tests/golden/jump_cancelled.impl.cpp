@@ -17,7 +17,7 @@ module jump_cancelled;
 
 import snakehead;
 
-namespace jump_cancelled {
+namespace snk::jump_cancelled {
 
 void Stop::trace_fields(snakehead::Tracer&) const {}
 
@@ -118,7 +118,7 @@ bool gen::body_2(snakehead::Int& out)
 void gen::finally_2()
 {
     [[maybe_unused]] static constexpr snakehead::Function fn_{"gen", "jump_cancelled.py", 17};
-    ::jump_cancelled::fail();
+    ::snk::jump_cancelled::fail();
     if (snakehead::raised()) {
         snakehead::tb_here(&fn_, 24);
         return;
@@ -297,7 +297,7 @@ void gen_continue::finally_2()
 {
     [[maybe_unused]] static constexpr snakehead::Function fn_{"gen_continue", "jump_cancelled.py",
                                                               30};
-    ::jump_cancelled::fail();
+    ::snk::jump_cancelled::fail();
     if (snakehead::raised()) {
         snakehead::tb_here(&fn_, 38);
         return;
@@ -475,7 +475,7 @@ bool gen_with::body_2(snakehead::Int& out)
 void gen_with::finally_2()
 {
     [[maybe_unused]] static constexpr snakehead::Function fn_{"gen_with", "jump_cancelled.py", 107};
-    ::jump_cancelled::fail();
+    ::snk::jump_cancelled::fail();
     if (snakehead::raised()) {
         snakehead::tb_here(&fn_, 115);
         return;
@@ -657,7 +657,7 @@ void gen_with_continue::finally_2()
 {
     [[maybe_unused]] static constexpr snakehead::Function fn_{"gen_with_continue",
                                                               "jump_cancelled.py", 120};
-    ::jump_cancelled::fail();
+    ::snk::jump_cancelled::fail();
     if (snakehead::raised()) {
         snakehead::tb_here(&fn_, 127);
         return;
@@ -813,7 +813,7 @@ snakehead::Int plain()
                         },
                         snakehead::finally([&] {
                             SNK_FRAME(void);
-                            ::jump_cancelled::fail();
+                            ::snk::jump_cancelled::fail();
                             SNK_CHECK(51);
                         }));
                     SNK_PASS
@@ -855,7 +855,7 @@ snakehead::Int loop_break()
                     },
                     snakehead::finally([&] {
                         SNK_FRAME(void);
-                        ::jump_cancelled::fail();
+                        ::snk::jump_cancelled::fail();
                         SNK_CHECK(66);
                     }));
                 SNK_PASS
@@ -898,7 +898,7 @@ snakehead::Int with_return()
                     },
                     snakehead::finally([&] {
                         SNK_FRAME(void);
-                        ::jump_cancelled::fail();
+                        ::snk::jump_cancelled::fail();
                         SNK_CHECK(89);
                     }));
                 SNK_PASS
@@ -939,7 +939,7 @@ snakehead::Int with_break()
                 },
                 snakehead::finally([&] {
                     SNK_FRAME(void);
-                    ::jump_cancelled::fail();
+                    ::snk::jump_cancelled::fail();
                     SNK_CHECK(103);
                 }));
             SNK_PASS
@@ -962,7 +962,7 @@ void main()
     SNK_FRAME(void);
     SNK_ENTER();
     snakehead::Int g;
-    ::jump_cancelled::gen* gen_1 = snakehead::make<::jump_cancelled::gen>();
+    ::snk::jump_cancelled::gen* gen_1 = snakehead::make<::snk::jump_cancelled::gen>();
     snakehead::try_(
         [&] {
             SNK_FRAME(void);
@@ -976,7 +976,7 @@ void main()
             snakehead::close_generator(gen_1);
         }));
     SNK_PASS
-    ::jump_cancelled::gen_continue* gen_continue_1 = snakehead::make<::jump_cancelled::gen_continue>();
+    ::snk::jump_cancelled::gen_continue* gen_continue_1 = snakehead::make<::snk::jump_cancelled::gen_continue>();
     snakehead::try_(
         [&] {
             SNK_FRAME(void);
@@ -991,22 +991,22 @@ void main()
         }));
     SNK_PASS
     // L136: print("plain", plain())
-    snakehead::Int plain_1 = ::jump_cancelled::plain();
+    snakehead::Int plain_1 = ::snk::jump_cancelled::plain();
     SNK_CHECK(136);
     snakehead::print("plain", plain_1);
     // L137: print("loop_break", loop_break())
-    snakehead::Int loop_break_1 = ::jump_cancelled::loop_break();
+    snakehead::Int loop_break_1 = ::snk::jump_cancelled::loop_break();
     SNK_CHECK(137);
     snakehead::print("loop_break", loop_break_1);
     // L138: print("with_return", with_return())
-    snakehead::Int with_return_1 = ::jump_cancelled::with_return();
+    snakehead::Int with_return_1 = ::snk::jump_cancelled::with_return();
     SNK_CHECK(138);
     snakehead::print("with_return", with_return_1);
     // L139: print("with_break", with_break())
-    snakehead::Int with_break_1 = ::jump_cancelled::with_break();
+    snakehead::Int with_break_1 = ::snk::jump_cancelled::with_break();
     SNK_CHECK(139);
     snakehead::print("with_break", with_break_1);
-    ::jump_cancelled::gen_with* gen_with_1 = snakehead::make<::jump_cancelled::gen_with>();
+    ::snk::jump_cancelled::gen_with* gen_with_1 = snakehead::make<::snk::jump_cancelled::gen_with>();
     snakehead::try_(
         [&] {
             SNK_FRAME(void);
@@ -1020,7 +1020,7 @@ void main()
             snakehead::close_generator(gen_with_1);
         }));
     SNK_PASS
-    ::jump_cancelled::gen_with_continue* gen_with_continue_1 = snakehead::make<::jump_cancelled::gen_with_continue>();
+    ::snk::jump_cancelled::gen_with_continue* gen_with_continue_1 = snakehead::make<::snk::jump_cancelled::gen_with_continue>();
     snakehead::try_(
         [&] {
             SNK_FRAME(void);
@@ -1036,4 +1036,4 @@ void main()
     SNK_PASS
 }
 
-}  // namespace jump_cancelled
+}  // namespace snk::jump_cancelled

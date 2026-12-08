@@ -17,7 +17,7 @@ export module masked_shift;
 
 import snakehead;
 
-export namespace masked_shift {
+export namespace snk::masked_shift {
 
 constexpr std::int64_t M32 = std::int64_t{4294967295};
 constexpr std::int64_t M63 = std::int64_t{9223372036854775807};
@@ -56,4 +56,4 @@ snakehead::list<snakehead::Int> lowest(snakehead::Int a, snakehead::Int b);
 // L46: def main() -> None:
 void main();
 
-}  // namespace masked_shift
+}  // namespace snk::masked_shift

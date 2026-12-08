@@ -62,16 +62,16 @@ void advance(Slot<G>& s)
 void run()
 {
     snakehead::gc_test_mode(true);
-    Slot<regions::held> held{"held", snakehead::make<regions::held>(snakehead::Int(5))};
-    Slot<regions::scoped> scoped{"scoped", snakehead::make<regions::scoped>(snakehead::Int(7))};
-    Slot<regions::outer> outer{"outer", snakehead::make<regions::outer>(snakehead::Int(2))};
-    regions::Saved* made = nullptr;
-    if (snakehead::guarded_call([&] { made = regions::new_saved(); }))
+    Slot<snk::regions::held> held{"held", snakehead::make<snk::regions::held>(snakehead::Int(5))};
+    Slot<snk::regions::scoped> scoped{"scoped", snakehead::make<snk::regions::scoped>(snakehead::Int(7))};
+    Slot<snk::regions::outer> outer{"outer", snakehead::make<snk::regions::outer>(snakehead::Int(2))};
+    snk::regions::Saved* made = nullptr;
+    if (snakehead::guarded_call([&] { made = snk::regions::new_saved(); }))
         return;
-    snakehead::Handle<regions::Saved*> sink{made};
-    Slot<regions::dropped> dropped{"dropped", snakehead::make<regions::dropped>(snakehead::Int(11), sink.get())};
-    Slot<regions::nest> nest{"nest", snakehead::make<regions::nest>(snakehead::Int(13), sink.get())};
-    Slot<regions::faulty> faulty{"faulty", snakehead::make<regions::faulty>(snakehead::Int(17), sink.get())};
+    snakehead::Handle<snk::regions::Saved*> sink{made};
+    Slot<snk::regions::dropped> dropped{"dropped", snakehead::make<snk::regions::dropped>(snakehead::Int(11), sink.get())};
+    Slot<snk::regions::nest> nest{"nest", snakehead::make<snk::regions::nest>(snakehead::Int(13), sink.get())};
+    Slot<snk::regions::faulty> faulty{"faulty", snakehead::make<snk::regions::faulty>(snakehead::Int(17), sink.get())};
     std::int64_t churned = 0;
     for (std::int64_t r = 0; held.alive || scoped.alive || outer.alive || dropped.alive || nest.alive || faulty.alive; r++) {
         advance(held);
@@ -80,7 +80,7 @@ void run()
         advance(dropped);
         advance(nest);
         advance(faulty);
-        if (snakehead::guarded_call([&] { churned += regions::churn(r).value(); })) {
+        if (snakehead::guarded_call([&] { churned += snk::regions::churn(r).value(); })) {
             snakehead::print("churn faulted", snakehead::str(snakehead::fault_name()));
             return;
         }
@@ -102,7 +102,7 @@ void run()
             for (std::uint64_t round = 1; round <= 2; round++) {
                 if (snakehead::guarded_call([&] {
                         for (std::int64_t k = 0; k < 20000; k++)
-                            (void)regions::garbage(snakehead::Int(k));
+                            (void)snk::regions::garbage(snakehead::Int(k));
                     })) {
                     snakehead::print("garbage faulted", snakehead::str(snakehead::fault_name()));
                     return;
@@ -121,7 +121,7 @@ void run()
     snakehead::collect();
     snakehead::print("churned", churned);
     snakehead::Int saved = 0;
-    if (snakehead::guarded_call([&] { saved = regions::saved_total(sink.get()); }))
+    if (snakehead::guarded_call([&] { saved = snk::regions::saved_total(sink.get()); }))
         snakehead::print("saved_total faulted", snakehead::str(snakehead::fault_name()));
     snakehead::print("saved", saved);
     const snakehead::HeapStats s = snakehead::heap_stats();

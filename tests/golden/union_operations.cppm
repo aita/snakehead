@@ -19,7 +19,7 @@ export module union_operations;
 
 import snakehead;
 
-export namespace union_operations {
+export namespace snk::union_operations {
 
 // L8: class Color(Enum):
 enum class Color { RED, BLUE };
@@ -88,9 +88,9 @@ inline std::string repr_text(Color c)
 inline std::uint64_t hash_key(Color c) { return snakehead::hash_key(snakehead::Int(static_cast<int>(c))); }
 inline bool key_equal(Color a, Color b) { return a == b; }
 
-}  // namespace union_operations
+}  // namespace snk::union_operations
 
-namespace union_operations {
+namespace snk::union_operations {
 
 template <class... Ts>
 std::string union_text_(const std::variant<Ts...>& v)
@@ -116,9 +116,9 @@ std::string union_repr_(const std::variant<Ts...>& v)
     }, v);
 }
 
-}  // namespace union_operations
+}  // namespace snk::union_operations
 
-export namespace union_operations {
+export namespace snk::union_operations {
 
 // L13: @dataclass
 // L14: class Tagged:
@@ -184,4 +184,4 @@ snakehead::str describe(std::variant<snakehead::Int, snakehead::str, std::monost
 // L65: def main() -> None:
 void main();
 
-}  // namespace union_operations
+}  // namespace snk::union_operations

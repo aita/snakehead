@@ -15,7 +15,7 @@ export module functools_reduce_initial;
 import snakehead;
 import functools;
 
-export namespace functools_reduce_initial {
+export namespace snk::functools_reduce_initial {
 
 // L7: def add(a: int, b: int) -> int:
 snakehead::Int add(snakehead::Int a, snakehead::Int b);
@@ -23,4 +23,4 @@ snakehead::Int add(snakehead::Int a, snakehead::Int b);
 // L11: def main() -> None:
 void main();
 
-}  // namespace functools_reduce_initial
+}  // namespace snk::functools_reduce_initial

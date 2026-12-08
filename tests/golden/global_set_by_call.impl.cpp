@@ -15,7 +15,7 @@ module global_set_by_call;
 
 import snakehead;
 
-namespace global_set_by_call {
+namespace snk::global_set_by_call {
 
 // L6: def setx() -> None:
 void setx()
@@ -23,8 +23,8 @@ void setx()
     static constexpr snakehead::Function fn_{"setx", "global_set_by_call.py", 6};
     SNK_FRAME(void);
     SNK_ENTER();
-    ::global_set_by_call::X = 5;
-    ::global_set_by_call::__snk_set_X = true;
+    ::snk::global_set_by_call::X = 5;
+    ::snk::global_set_by_call::__snk_set_X = true;
 }
 
 // L11: def show() -> None:
@@ -34,7 +34,7 @@ void show()
     SNK_FRAME(void);
     SNK_ENTER();
     snakehead::print("X is",
-                     snakehead::module_var(::global_set_by_call::X, ::global_set_by_call::__snk_set_X, snakehead::FaultKind::NameError, "name 'X' is not defined"));
+                     snakehead::module_var(::snk::global_set_by_call::X, ::snk::global_set_by_call::__snk_set_X, snakehead::FaultKind::NameError, "name 'X' is not defined"));
 }
 
 // L20: def main() -> None:
@@ -43,7 +43,7 @@ void main()
     static constexpr snakehead::Function fn_{"main", "global_set_by_call.py", 20};
     SNK_FRAME(void);
     SNK_ENTER();
-    ::global_set_by_call::show();
+    ::snk::global_set_by_call::show();
     SNK_CHECK(21);
 }
 
@@ -53,12 +53,12 @@ void __snk_top()
     static constexpr snakehead::Function fn_{"<module>", "global_set_by_call.py", 1};
     SNK_FRAME(void);
     SNK_ENTER();
-    ::global_set_by_call::setx();
+    ::snk::global_set_by_call::setx();
     SNK_CHECK(15);
-    ::global_set_by_call::show();
+    ::snk::global_set_by_call::show();
     SNK_CHECK(16);
-    ::global_set_by_call::X = 1;
-    ::global_set_by_call::__snk_set_X = true;
+    ::snk::global_set_by_call::X = 1;
+    ::snk::global_set_by_call::__snk_set_X = true;
 }
 
 // The module's initialisation (global_set_by_call.py's top): it runs once, at the first import of the module (again after one that raised).
@@ -79,10 +79,10 @@ void __snk_init()
 void __snk_start()
 {
     SNK_LIB_FRAME(void);
-    ::global_set_by_call::__snk_init();
+    ::snk::global_set_by_call::__snk_init();
     SNK_CHECK(20);
-    ::global_set_by_call::main();
+    ::snk::global_set_by_call::main();
     SNK_CHECK(20);
 }
 
-}  // namespace global_set_by_call
+}  // namespace snk::global_set_by_call

@@ -15,7 +15,7 @@ export module stop_iteration_value;
 
 import snakehead;
 
-export namespace stop_iteration_value {
+export namespace snk::stop_iteration_value {
 
 // L6: def counted(n: int) -> Generator[int, None, int]:
 // A generator: a state machine on the heap; `state` says where next() resumes.
@@ -103,4 +103,4 @@ void __snk_init();
 // L74: main()
 void __snk_start();
 
-}  // namespace stop_iteration_value
+}  // namespace snk::stop_iteration_value

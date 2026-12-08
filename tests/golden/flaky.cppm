@@ -15,7 +15,7 @@ export module flaky;
 import snakehead;
 import state_;
 
-export namespace flaky {
+export namespace snk::flaky {
 
 inline snakehead::Int VALUE{};
 
@@ -28,4 +28,4 @@ void __snk_top();
 // The module's initialisation (flaky.py's top): it runs once, at the first import of the module (again after one that raised).
 void __snk_init();
 
-}  // namespace flaky
+}  // namespace snk::flaky

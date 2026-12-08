@@ -17,7 +17,7 @@ export module match_classes;
 
 import snakehead;
 
-export namespace match_classes {
+export namespace snk::match_classes {
 
 // L8: @dataclass
 // L9: class Shape:
@@ -99,4 +99,4 @@ snakehead::str describe(snakehead::Any x);
 // L90: def main() -> None:
 void main();
 
-}  // namespace match_classes
+}  // namespace snk::match_classes

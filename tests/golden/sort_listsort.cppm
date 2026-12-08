@@ -23,7 +23,7 @@ export module sort_listsort;
 import snakehead;
 import heapq;
 
-export namespace sort_listsort {
+export namespace snk::sort_listsort {
 
 // L13: class Lcg:
 // A small linear congruential generator (glibc's constants), the same in both runs.
@@ -140,4 +140,4 @@ void heapq_cases();
 // L147: def main() -> None:
 void main();
 
-}  // namespace sort_listsort
+}  // namespace snk::sort_listsort

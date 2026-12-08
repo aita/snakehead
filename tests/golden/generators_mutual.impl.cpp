@@ -16,7 +16,7 @@ module generators_mutual;
 
 import snakehead;
 
-namespace generators_mutual {
+namespace snk::generators_mutual {
 
 void Group::trace_fields(snakehead::Tracer& t) const
 {
@@ -86,7 +86,7 @@ bool ping::__snk_step(snakehead::Int& out)
     case 0:
         if (n > 0) {
             // L10: yield from pong(n - 1)
-            inner_1 = snakehead::make<::generators_mutual::pong>(n - 1);
+            inner_1 = snakehead::make<::snk::generators_mutual::pong>(n - 1);
         case 1:;
             if (snakehead::delegate(inner_1, out)) {
                 state = 1;
@@ -177,7 +177,7 @@ bool walk_group::body_1(snakehead::str& out)
                 return false;
             }
             // L34: for line in walk_item(it, depth + 1):
-            walk_item_1 = snakehead::make<::generators_mutual::walk_item>(it, depth + 1);
+            walk_item_1 = snakehead::make<::snk::generators_mutual::walk_item>(it, depth + 1);
         case 2:;
             if (snakehead::region_step(this, tstate_2, hexc_2, [&] { return body_2(out); },
                                        [&] { snakehead::close_generator(walk_item_1); })) {
@@ -347,7 +347,7 @@ bool pong::__snk_step(snakehead::Int& out)
             return snakehead::raised_out(this);
         }
         // L15: yield from ping(n)
-        inner_1 = snakehead::make<::generators_mutual::ping>(n);
+        inner_1 = snakehead::make<::snk::generators_mutual::ping>(n);
     case 2:;
         if (snakehead::delegate(inner_1, out)) {
             state = 2;
@@ -424,7 +424,7 @@ bool walk_item::__snk_step(snakehead::str& out)
                 return snakehead::raised_out(this);
             }
             // L43: yield from walk_group(g, depth + 1)
-            inner_1 = snakehead::make<::generators_mutual::walk_group>(g, depth + 1);
+            inner_1 = snakehead::make<::snk::generators_mutual::walk_group>(g, depth + 1);
         case 2:;
             if (snakehead::delegate(inner_1, out)) {
                 state = 2;
@@ -482,7 +482,7 @@ void main()
     SNK_FRAME(void);
     SNK_ENTER();
     snakehead::Int x;
-    ::generators_mutual::ping* ping_1 = snakehead::make<::generators_mutual::ping>(3);
+    ::snk::generators_mutual::ping* ping_1 = snakehead::make<::snk::generators_mutual::ping>(3);
     while (ping_1->__snk_next(x)) {
         SNK_SAFEPOINT(47);
         snakehead::print(x);
@@ -505,8 +505,8 @@ void main()
                                   snakehead::list<Item*>{item_3, item_4});
     SNK_CHECK(50);
     snakehead::str line;
-    ::generators_mutual::walk_group* walk_group_1 = snakehead::make<::generators_mutual::walk_group>(root,
-                                                                                                     0);
+    ::snk::generators_mutual::walk_group* walk_group_1 = snakehead::make<::snk::generators_mutual::walk_group>(root,
+                                                                                                               0);
     snakehead::try_(
         [&] {
             SNK_FRAME(void);
@@ -520,8 +520,8 @@ void main()
             snakehead::close_generator(walk_group_1);
         }));
     SNK_PASS
-    ::generators_mutual::walk_group* walk_group_2 = snakehead::make<::generators_mutual::walk_group>(root,
-                                                                                                     0);
+    ::snk::generators_mutual::walk_group* walk_group_2 = snakehead::make<::snk::generators_mutual::walk_group>(root,
+                                                                                                               0);
     snakehead::try_(
         [&] {
             SNK_FRAME(void);
@@ -538,4 +538,4 @@ void main()
     SNK_PASS
 }
 
-}  // namespace generators_mutual
+}  // namespace snk::generators_mutual

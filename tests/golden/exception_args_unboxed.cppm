@@ -19,7 +19,7 @@ export module exception_args_unboxed;
 
 import snakehead;
 
-export namespace exception_args_unboxed {
+export namespace snk::exception_args_unboxed {
 
 // L14: class Kind(Enum):
 enum class Kind { LEX, PARSE };
@@ -138,4 +138,4 @@ void __snk_init();
 // L42: main()
 void __snk_start();
 
-}  // namespace exception_args_unboxed
+}  // namespace snk::exception_args_unboxed

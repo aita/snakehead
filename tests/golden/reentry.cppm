@@ -19,7 +19,7 @@ export module reentry;
 import snakehead;
 import host;
 
-export namespace reentry {
+export namespace snk::reentry {
 
 // L11: class Mover(Node):
 struct Mover : host::Node {
@@ -44,4 +44,4 @@ struct Mover : host::Node {
     void trace_fields(snakehead::Tracer& t) const;
 };
 
-}  // namespace reentry
+}  // namespace snk::reentry

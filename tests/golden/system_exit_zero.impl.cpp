@@ -13,7 +13,7 @@ module system_exit_zero;
 
 import snakehead;
 
-namespace system_exit_zero {
+namespace snk::system_exit_zero {
 
 // L5: def check(xs: list[int]) -> int:
 snakehead::Int check(snakehead::list<snakehead::Int> xs)
@@ -35,11 +35,11 @@ void __snk_top()
     SNK_FRAME(void);
     SNK_ENTER();
     // L11: print(check([4]))
-    snakehead::Int check_1 = ::system_exit_zero::check(snakehead::list<snakehead::Int>{4});
+    snakehead::Int check_1 = ::snk::system_exit_zero::check(snakehead::list<snakehead::Int>{4});
     SNK_CHECK(11);
     snakehead::print(check_1);
     // L12: print(check([]))
-    snakehead::Int check_2 = ::system_exit_zero::check(snakehead::list<snakehead::Int>());
+    snakehead::Int check_2 = ::snk::system_exit_zero::check(snakehead::list<snakehead::Int>());
     SNK_CHECK(12);
     snakehead::print(check_2);
     snakehead::print("not reached");
@@ -63,8 +63,8 @@ void __snk_init()
 void __snk_start()
 {
     SNK_LIB_FRAME(void);
-    ::system_exit_zero::__snk_init();
+    ::snk::system_exit_zero::__snk_init();
     SNK_CHECK(11);
 }
 
-}  // namespace system_exit_zero
+}  // namespace snk::system_exit_zero

@@ -17,7 +17,7 @@ module match_classes;
 
 import snakehead;
 
-namespace match_classes {
+namespace snk::match_classes {
 
 // (the __init__ @dataclass generates)
 void Shape::init_(snakehead::str name)
@@ -290,7 +290,7 @@ void main()
         SNK_SAFEPOINT(92);
         // L93: print(s.name, area(s))
         snakehead::str tmp_1 = s->name;
-        double area_1 = ::match_classes::area(s);
+        double area_1 = ::snk::match_classes::area(s);
         SNK_CHECK(93);
         snakehead::print(tmp_1, area_1);
     }
@@ -318,7 +318,7 @@ void main()
     for (snakehead::Any v : values) {
         SNK_SAFEPOINT(95);
         // L96: print(describe(v))
-        snakehead::str describe_1 = ::match_classes::describe(v);
+        snakehead::str describe_1 = ::snk::match_classes::describe(v);
         SNK_CHECK(96);
         snakehead::print(describe_1);
     }
@@ -327,10 +327,10 @@ void main()
                                           snakehead::init(snakehead::make<Pair>(), 2, "x")}) {
         SNK_SAFEPOINT(97);
         // L98: print(pair_text(p))
-        snakehead::str pair_text_1 = ::match_classes::pair_text(p);
+        snakehead::str pair_text_1 = ::snk::match_classes::pair_text(p);
         SNK_CHECK(98);
         snakehead::print(pair_text_1);
     }
 }
 
-}  // namespace match_classes
+}  // namespace snk::match_classes

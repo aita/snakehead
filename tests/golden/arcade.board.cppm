@@ -15,7 +15,7 @@ export module arcade.board;
 import snakehead;
 import arcade;
 
-export namespace arcade::board {
+export namespace snk::arcade::board {
 
 // L5: class Board:
 struct Board : snakehead::Object {
@@ -38,4 +38,4 @@ struct Board : snakehead::Object {
     void trace_fields(snakehead::Tracer& t) const;
 };
 
-}  // namespace arcade::board
+}  // namespace snk::arcade::board

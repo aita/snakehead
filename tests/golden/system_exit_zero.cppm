@@ -13,7 +13,7 @@ export module system_exit_zero;
 
 import snakehead;
 
-export namespace system_exit_zero {
+export namespace snk::system_exit_zero {
 
 // L5: def check(xs: list[int]) -> int:
 snakehead::Int check(snakehead::list<snakehead::Int> xs);
@@ -27,4 +27,4 @@ void __snk_init();
 // L11: print(check([4])) print(check([])) print("not reached")
 void __snk_start();
 
-}  // namespace system_exit_zero
+}  // namespace snk::system_exit_zero

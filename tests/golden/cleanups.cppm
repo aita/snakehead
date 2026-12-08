@@ -15,7 +15,7 @@ export module cleanups;
 
 import snakehead;
 
-export namespace cleanups {
+export namespace snk::cleanups {
 
 void inner(snakehead::list<snakehead::Int> xs);
 
@@ -28,4 +28,4 @@ void inner(snakehead::list<snakehead::Int> xs);
 // L20: def main() -> None:
 void main();
 
-}  // namespace cleanups
+}  // namespace snk::cleanups

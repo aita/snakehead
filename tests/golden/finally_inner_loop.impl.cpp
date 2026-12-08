@@ -15,7 +15,7 @@ module finally_inner_loop;
 
 import snakehead;
 
-namespace finally_inner_loop {
+namespace snk::finally_inner_loop {
 
 snakehead::Int first_closure_19_8::operator()(snakehead::list<snakehead::Int> xs)
 {
@@ -110,16 +110,18 @@ void __snk_top()
     SNK_FRAME(void);
     SNK_ENTER();
     // L42: print(cleanup([1, -2, 3, 20, 4]))
-    snakehead::Int cleanup_1 = ::finally_inner_loop::cleanup(snakehead::list<snakehead::Int>{1, -2,
-                                                                                             3, 20,
-                                                                                             4});
+    snakehead::Int cleanup_1 = ::snk::finally_inner_loop::cleanup(snakehead::list<snakehead::Int>{1,
+                                                                                                  -2,
+                                                                                                  3,
+                                                                                                  20,
+                                                                                                  4});
     SNK_CHECK(42);
     snakehead::print(cleanup_1);
     // L43: print(cleanup([]))
-    snakehead::Int cleanup_2 = ::finally_inner_loop::cleanup(snakehead::list<snakehead::Int>());
+    snakehead::Int cleanup_2 = ::snk::finally_inner_loop::cleanup(snakehead::list<snakehead::Int>());
     SNK_CHECK(43);
     snakehead::print(cleanup_2);
-    ::finally_inner_loop::nested();
+    ::snk::finally_inner_loop::nested();
     SNK_CHECK(44);
 }
 
@@ -141,8 +143,8 @@ void __snk_init()
 void __snk_start()
 {
     SNK_LIB_FRAME(void);
-    ::finally_inner_loop::__snk_init();
+    ::snk::finally_inner_loop::__snk_init();
     SNK_CHECK(42);
 }
 
-}  // namespace finally_inner_loop
+}  // namespace snk::finally_inner_loop

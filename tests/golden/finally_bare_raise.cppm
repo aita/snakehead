@@ -14,7 +14,7 @@ export module finally_bare_raise;
 
 import snakehead;
 
-export namespace finally_bare_raise {
+export namespace snk::finally_bare_raise {
 
 // L5: def in_flight() -> None:
 void in_flight();
@@ -34,4 +34,4 @@ void __snk_init();
 // L38: main()
 void __snk_start();
 
-}  // namespace finally_bare_raise
+}  // namespace snk::finally_bare_raise

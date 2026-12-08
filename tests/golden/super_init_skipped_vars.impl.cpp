@@ -19,7 +19,7 @@ module super_init_skipped_vars;
 
 import snakehead;
 
-namespace super_init_skipped_vars {
+namespace snk::super_init_skipped_vars {
 
 // L9: def __init__(self, n: int) -> None:
 void Base::init_(snakehead::Int n)
@@ -153,39 +153,39 @@ void main()
     SNK_CHECK(42);
     Lazy* b = snakehead::init(snakehead::make<Lazy>(), false);
     SNK_CHECK(43);
-    ::super_init_skipped_vars::show(a);
+    ::snk::super_init_skipped_vars::show(a);
     SNK_CHECK(44);
-    ::super_init_skipped_vars::show(b);
+    ::snk::super_init_skipped_vars::show(b);
     SNK_CHECK(45);
     snakehead::set_field(b, &Base::n, &Base::fields_set_, 0, &Base::fields_order_, 0) = 9;
-    ::super_init_skipped_vars::show(b);
+    ::snk::super_init_skipped_vars::show(b);
     SNK_CHECK(47);
     Lazy* c = snakehead::init(snakehead::make<Lazy>(), false);
     SNK_CHECK(48);
     snakehead::set_field(c, &Base::label, &Base::fields_set_, 1, &Base::fields_order_,
                          1) = snakehead::shaded("direct");
-    ::super_init_skipped_vars::show(c);
+    ::snk::super_init_skipped_vars::show(c);
     SNK_CHECK(50);
     // L51: show(Patch(1))
     Patch* patch_1 = snakehead::init(snakehead::make<Patch>(), 1);
     SNK_CHECK(51);
-    ::super_init_skipped_vars::show(patch_1);
+    ::snk::super_init_skipped_vars::show(patch_1);
     SNK_CHECK(51);
     // L52: show(Patch(0))
     Patch* patch_2 = snakehead::init(snakehead::make<Patch>(), 0);
     SNK_CHECK(52);
-    ::super_init_skipped_vars::show(patch_2);
+    ::snk::super_init_skipped_vars::show(patch_2);
     SNK_CHECK(52);
     // L53: show(Top())
     Top* top_1 = snakehead::init(snakehead::make<Top>());
     SNK_CHECK(53);
-    ::super_init_skipped_vars::show(top_1);
+    ::snk::super_init_skipped_vars::show(top_1);
     SNK_CHECK(53);
     // L54: show(Base(2))
     Base* base_1 = snakehead::init(snakehead::make<Base>(), 2);
     SNK_CHECK(54);
-    ::super_init_skipped_vars::show(base_1);
+    ::snk::super_init_skipped_vars::show(base_1);
     SNK_CHECK(54);
 }
 
-}  // namespace super_init_skipped_vars
+}  // namespace snk::super_init_skipped_vars

@@ -14,7 +14,7 @@ module generic_class_bounds;
 
 import snakehead;
 
-namespace generic_class_bounds {
+namespace snk::generic_class_bounds {
 
 // L6: def __init__(self, name: str) -> None:
 void Shape::init_(snakehead::str name)
@@ -146,4 +146,4 @@ void main()
     snakehead::print(tmp_1, over_1, tmp_2, over_2);
 }
 
-}  // namespace generic_class_bounds
+}  // namespace snk::generic_class_bounds

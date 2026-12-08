@@ -21,7 +21,7 @@ import math;
 import measures;
 import tools;
 
-export namespace shelf {
+export namespace snk::shelf {
 
 // L13: def count_items(tools: list[int]) -> int:
 // A parameter named like an imported module: tools is the list here.
@@ -63,4 +63,4 @@ void __snk_init();
 // L55: def main() -> None:
 void __snk_start();
 
-}  // namespace shelf
+}  // namespace snk::shelf

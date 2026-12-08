@@ -17,7 +17,7 @@ export module bytes_codec_names;
 
 import snakehead;
 
-export namespace bytes_codec_names {
+export namespace snk::bytes_codec_names {
 
 // L7: def encode(s: str, enc: str, errors: str = "strict") -> None:
 void encode(snakehead::str s, snakehead::str enc, snakehead::str errors = "strict");
@@ -28,4 +28,4 @@ void decode(snakehead::bytes b, snakehead::str enc, snakehead::str errors = "str
 // L29: def main() -> None:
 void main();
 
-}  // namespace bytes_codec_names
+}  // namespace snk::bytes_codec_names

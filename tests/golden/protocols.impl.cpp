@@ -18,7 +18,7 @@ module protocols;
 
 import snakehead;
 
-namespace protocols {
+namespace snk::protocols {
 
 // (the attributes: references to the object's own fields)
 Shape::Shape(snakehead::str& name) : name(name) {}
@@ -239,13 +239,13 @@ void main()
     SNK_CHECK(105);
     Circle* c = snakehead::init(snakehead::make<Circle>(), "circle", 1.0);
     // L107: print(describe(sq), describe(c), label(sq), label(c))
-    snakehead::str describe_1 = ::protocols::describe<Square*>(sq);
+    snakehead::str describe_1 = ::snk::protocols::describe<Square*>(sq);
     SNK_CHECK(107);
-    snakehead::str describe_2 = ::protocols::describe<Circle*>(c);
+    snakehead::str describe_2 = ::snk::protocols::describe<Circle*>(c);
     SNK_CHECK(107);
-    snakehead::str label_1 = ::protocols::label<Square*>(sq);
+    snakehead::str label_1 = ::snk::protocols::label<Square*>(sq);
     SNK_CHECK(107);
-    snakehead::str label_2 = ::protocols::label<Circle*>(c);
+    snakehead::str label_2 = ::snk::protocols::label<Circle*>(c);
     SNK_CHECK(107);
     snakehead::print(describe_1, describe_2, label_1, label_2);
     Scene* scene = snakehead::init(scene_obj.make(), snakehead::make<Shape_of<Square*>>(sq));
@@ -258,12 +258,12 @@ void main()
     scene->add(snakehead::make<Shape_of<Ring*>>(ring_1));
     SNK_CHECK(110);
     // L111: print(total(scene.all), describe(scene.main))
-    double total_1 = ::protocols::total(scene->all);
+    double total_1 = ::snk::protocols::total(scene->all);
     SNK_CHECK(111);
-    snakehead::str describe_3 = ::protocols::describe<Shape*>(scene->main);
+    snakehead::str describe_3 = ::snk::protocols::describe<Shape*>(scene->main);
     SNK_CHECK(111);
     snakehead::print(total_1, describe_3);
-    Shape* g = ::protocols::grow<Circle*>(c);
+    Shape* g = ::snk::protocols::grow<Circle*>(c);
     SNK_CHECK(112);
     // L113: print(g.name, c.name, c.r, g.area())
     snakehead::str tmp_1 = g->name;
@@ -274,17 +274,17 @@ void main()
     snakehead::print(tmp_1, tmp_2, tmp_3, area_1);
     Shape* first = scene->all[0];
     // L115: print(label(first), describe(first))
-    snakehead::str label_3 = ::protocols::label<Shape*>(first);
+    snakehead::str label_3 = ::snk::protocols::label<Shape*>(first);
     SNK_CHECK(115);
-    snakehead::str describe_4 = ::protocols::describe<Shape*>(first);
+    snakehead::str describe_4 = ::snk::protocols::describe<Shape*>(first);
     SNK_CHECK(115);
     snakehead::print(label_3, describe_4);
     // L116: print(safe_area(Fragile()), safe_area(sq))
     Fragile* fragile_1 = snakehead::init(fragile_obj.make());
     SNK_CHECK(116);
-    double safe_area_1 = ::protocols::safe_area<Fragile*>(fragile_1);
+    double safe_area_1 = ::snk::protocols::safe_area<Fragile*>(fragile_1);
     SNK_CHECK(116);
-    double safe_area_2 = ::protocols::safe_area<Square*>(sq);
+    double safe_area_2 = ::snk::protocols::safe_area<Square*>(sq);
     SNK_CHECK(116);
     snakehead::print(safe_area_1, safe_area_2);
     // L117: shapes: list[Shape] = [Square(1.0), Fragile()]
@@ -295,9 +295,9 @@ void main()
     SNK_CHECK(117);
     snakehead::list<Shape*> shapes{shape_of_1, snakehead::make<Shape_of<Fragile*>>(fragile_2)};
     // L118: print(safe_area(shapes[1]), len(shapes))
-    double safe_area_3 = ::protocols::safe_area<Shape*>(shapes[1]);
+    double safe_area_3 = ::snk::protocols::safe_area<Shape*>(shapes[1]);
     SNK_CHECK(118);
     snakehead::print(safe_area_3, snakehead::len(shapes));
 }
 
-}  // namespace protocols
+}  // namespace snk::protocols

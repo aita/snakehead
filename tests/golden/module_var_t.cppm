@@ -13,7 +13,7 @@ export module module_var_t;
 
 import snakehead;
 
-export namespace module_var_t {
+export namespace snk::module_var_t {
 
 inline snakehead::list<snakehead::Int> t = snakehead::list<snakehead::Int>::of_object(nullptr);
 
@@ -32,4 +32,4 @@ void __snk_init();
 // L3: t:
 void __snk_start();
 
-}  // namespace module_var_t
+}  // namespace snk::module_var_t

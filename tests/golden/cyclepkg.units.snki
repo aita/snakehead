@@ -6,4 +6,4 @@ class Unit: heap
   def __init__(name: str) -> None: may raise RecursionError; noalloc; escapes name
   def place(w: World) -> None: may raise RecursionError; may allocate; escapes self
 def $init() -> None: may raise RecursionError; noalloc
-cpp-interface dcd391b99207a61c9b12cda3e0e9805a
+cpp-interface 494ebcffe83d768195bb00e03378c588

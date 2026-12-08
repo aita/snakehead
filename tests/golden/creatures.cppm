@@ -16,7 +16,7 @@ export module creatures;
 
 import snakehead;
 
-export namespace creatures {
+export namespace snk::creatures {
 
 // L7: class Animal:
 struct Animal : snakehead::Object {
@@ -124,4 +124,4 @@ snakehead::Int tricks_of(Animal* a);
 // L53: def kind(a: Animal) -> str:
 snakehead::str kind(Animal* a);
 
-}  // namespace creatures
+}  // namespace snk::creatures

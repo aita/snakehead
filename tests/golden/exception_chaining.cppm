@@ -15,7 +15,7 @@ export module exception_chaining;
 
 import snakehead;
 
-export namespace exception_chaining {
+export namespace snk::exception_chaining {
 
 // L15: class Exit:
 struct Exit : snakehead::Object {
@@ -49,4 +49,4 @@ void __snk_init();
 // L85: main()
 void __snk_start();
 
-}  // namespace exception_chaining
+}  // namespace snk::exception_chaining

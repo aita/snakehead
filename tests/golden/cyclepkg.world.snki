@@ -8,4 +8,4 @@ class World: heap
   def spawn(name: str) -> Unit: may raise RecursionError; may allocate; escapes name
   def names() -> str: may raise KeyboardInterrupt, RecursionError; may allocate
 def $init() -> None: may raise RecursionError; noalloc
-cpp-interface dcd391b99207a61c9b12cda3e0e9805a
+cpp-interface 494ebcffe83d768195bb00e03378c588

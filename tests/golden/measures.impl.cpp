@@ -14,7 +14,7 @@ module measures;
 
 import snakehead;
 
-namespace measures {
+namespace snk::measures {
 
 // L17: def volume(self) -> float:
 double Box::volume() const
@@ -42,4 +42,4 @@ double area(double w, double h)
     return w * h * UNIT;
 }
 
-}  // namespace measures
+}  // namespace snk::measures

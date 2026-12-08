@@ -16,11 +16,11 @@ module;
 #include <variant>
 #include "snakehead/check.hpp"
 
-module __snk_u_time;
+module time;
 
 import snakehead;
 
-namespace __snk_u_time {
+namespace snk::time {
 
 // L17: def perf_counter() -> float:
 // The monotonic clock, in seconds: for measuring intervals.
@@ -73,4 +73,4 @@ void sleep(std::variant<double, snakehead::Int> secs)
     SNK_CHECK(53);
 }
 
-}  // namespace __snk_u_time
+}  // namespace snk::time

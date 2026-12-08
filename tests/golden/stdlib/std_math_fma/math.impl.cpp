@@ -35,7 +35,7 @@ module math;
 
 import snakehead;
 
-namespace math {
+namespace snk::math {
 
 // L356: def fma(x: float, y: float, z: float, /) -> float:
 // x * y + z, rounded once.
@@ -64,12 +64,12 @@ void __snk_top()
     // L44: inf: Final = float("inf")
     double tmp_1 = snakehead::parse_float("inf");
     SNK_CHECK(44);
-    ::math::inf = tmp_1;
+    ::snk::math::inf = tmp_1;
     SNK_CHECK(44);
     // L45: nan: Final = float("nan")
     double tmp_2 = snakehead::parse_float("nan");
     SNK_CHECK(45);
-    ::math::nan = tmp_2;
+    ::snk::math::nan = tmp_2;
     SNK_CHECK(45);
 }
 
@@ -87,4 +87,4 @@ void __snk_init()
     }
 }
 
-}  // namespace math
+}  // namespace snk::math

@@ -17,7 +17,7 @@ module claims;
 
 import snakehead;
 
-namespace claims {
+namespace snk::claims {
 
 // L16: def __add__(self, other: "Vec") -> "Vec":
 Vec Vec::operator+(const Vec& other) const
@@ -175,9 +175,9 @@ snakehead::Int fib(snakehead::Int n)
         return n;
     }
     // L73: return fib(n - 1) + fib(n - 2)
-    snakehead::Int fib_1 = ::claims::fib(n - 1);
+    snakehead::Int fib_1 = ::snk::claims::fib(n - 1);
     SNK_CHECK(73);
-    snakehead::Int fib_2 = ::claims::fib(n - 2);
+    snakehead::Int fib_2 = ::snk::claims::fib(n - 2);
     SNK_CHECK(73);
     return fib_1 + fib_2;
 }
@@ -234,7 +234,7 @@ snakehead::Int at(snakehead::list<snakehead::Int> xs, snakehead::Int i)
         [&] {
             SNK_FRAME(void);
             // L100: return total(xs, i)
-            snakehead::Int total_1 = ::claims::total(xs, i);
+            snakehead::Int total_1 = ::snk::claims::total(xs, i);
             SNK_CHECK(100);
             result = total_1;
         },
@@ -265,33 +265,33 @@ void main()
     }
     snakehead::print(b->pos.x, b->pos.y, b->steps);
     // L110: print(clamp(3.5, 0.0, 1.0), clamp(-2.0, 0.0, 1.0), clamp(0.25, 0.0, 1.0))
-    double clamp_1 = ::claims::clamp(3.5, 0.0, 1.0);
+    double clamp_1 = ::snk::claims::clamp(3.5, 0.0, 1.0);
     SNK_CHECK(110);
-    double clamp_2 = ::claims::clamp(-2.0, 0.0, 1.0);
+    double clamp_2 = ::snk::claims::clamp(-2.0, 0.0, 1.0);
     SNK_CHECK(110);
-    double clamp_3 = ::claims::clamp(0.25, 0.0, 1.0);
+    double clamp_3 = ::snk::claims::clamp(0.25, 0.0, 1.0);
     SNK_CHECK(110);
     snakehead::print(clamp_1, clamp_2, clamp_3);
     // L111: print(fib(20))
-    snakehead::Int fib_1 = ::claims::fib(20);
+    snakehead::Int fib_1 = ::snk::claims::fib(20);
     SNK_CHECK(111);
     snakehead::print(fib_1);
     // L112: print(count_in({"a": 1, "b": 2}, ["a", "c", "b", "b"]))
-    snakehead::Int count_in_1 = ::claims::count_in(snakehead::dict<snakehead::str,
-                                                   snakehead::Int>{{"a", 1}, {"b", 2}},
-                                                   snakehead::list<snakehead::str>{"a", "c", "b", "b"});
+    snakehead::Int count_in_1 = ::snk::claims::count_in(snakehead::dict<snakehead::str,
+                                                        snakehead::Int>{{"a", 1}, {"b", 2}},
+                                                        snakehead::list<snakehead::str>{"a", "c", "b", "b"});
     SNK_CHECK(112);
     snakehead::print(count_in_1);
     // L113: print(count_safe({"a": 1, "b": 2}, ["a", "c", "b", "b"]))
-    snakehead::Int count_safe_1 = ::claims::count_safe(snakehead::dict<snakehead::str,
-                                                       snakehead::Int>{{"a", 1}, {"b", 2}},
-                                                       snakehead::list<snakehead::str>{"a", "c", "b", "b"});
+    snakehead::Int count_safe_1 = ::snk::claims::count_safe(snakehead::dict<snakehead::str,
+                                                            snakehead::Int>{{"a", 1}, {"b", 2}},
+                                                            snakehead::list<snakehead::str>{"a", "c", "b", "b"});
     SNK_CHECK(113);
     snakehead::print(count_safe_1);
     // L114: print(at([1, 2], 3), at([1, 2], 2))
-    snakehead::Int at_1 = ::claims::at(snakehead::list<snakehead::Int>{1, 2}, 3);
+    snakehead::Int at_1 = ::snk::claims::at(snakehead::list<snakehead::Int>{1, 2}, 3);
     SNK_CHECK(114);
-    snakehead::Int at_2 = ::claims::at(snakehead::list<snakehead::Int>{1, 2}, 2);
+    snakehead::Int at_2 = ::snk::claims::at(snakehead::list<snakehead::Int>{1, 2}, 2);
     SNK_CHECK(114);
     snakehead::print(at_1, at_2);
     Rock* r = snakehead::init(rock_obj.make(), Vec{1.0, 1.0}, Vec{-2.0, 0.5});
@@ -306,13 +306,13 @@ void main()
     snakehead::print(label_1, speed_1, label_2);
     snakehead::list<snakehead::Int> xs{1, 2, 3};
     // L118: print(total(xs, 3))
-    snakehead::Int total_1 = ::claims::total(xs, 3);
+    snakehead::Int total_1 = ::snk::claims::total(xs, 3);
     SNK_CHECK(118);
     snakehead::print(total_1);
     // L119: print(total(xs, 4))
-    snakehead::Int total_2 = ::claims::total(xs, 4);
+    snakehead::Int total_2 = ::snk::claims::total(xs, 4);
     SNK_CHECK(119);
     snakehead::print(total_2);
 }
 
-}  // namespace claims
+}  // namespace snk::claims

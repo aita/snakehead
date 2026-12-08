@@ -21,7 +21,7 @@ export module super_init_branches;
 
 import snakehead;
 
-export namespace super_init_branches {
+export namespace snk::super_init_branches {
 
 // L12: class Bad(Exception):
 struct Bad : snakehead::Exception {
@@ -256,4 +256,4 @@ void churn(snakehead::Int count);
 // L161: def main() -> None:
 void main();
 
-}  // namespace super_init_branches
+}  // namespace snk::super_init_branches

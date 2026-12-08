@@ -20,7 +20,7 @@ module vars_assignment_order_mixed;
 
 import snakehead;
 
-namespace vars_assignment_order_mixed {
+namespace snk::vars_assignment_order_mixed {
 
 // (the attributes: references to the object's own fields, and the set bits of those it may not have set)
 HasTag::HasTag(snakehead::str& tag, snakehead::SetBit tag_set) : tag(tag), tag_set_(tag_set) {}
@@ -216,25 +216,25 @@ void main()
     Leaf* b = snakehead::init(snakehead::make<Leaf>(), false);
     SNK_CHECK(65);
     // L66: print(names(a), names(b), names(Root()))
-    snakehead::list<snakehead::str> names_1 = ::vars_assignment_order_mixed::names(a);
+    snakehead::list<snakehead::str> names_1 = ::snk::vars_assignment_order_mixed::names(a);
     SNK_CHECK(66);
-    snakehead::list<snakehead::str> names_2 = ::vars_assignment_order_mixed::names(b);
+    snakehead::list<snakehead::str> names_2 = ::snk::vars_assignment_order_mixed::names(b);
     SNK_CHECK(66);
     Root* root_1 = snakehead::init(snakehead::make<Root>());
     SNK_CHECK(66);
-    snakehead::list<snakehead::str> names_3 = ::vars_assignment_order_mixed::names(root_1);
+    snakehead::list<snakehead::str> names_3 = ::snk::vars_assignment_order_mixed::names(root_1);
     SNK_CHECK(66);
     snakehead::print(names_1, names_2, names_3);
-    ::vars_assignment_order_mixed::retag<Leaf*>(b, "p");
+    ::snk::vars_assignment_order_mixed::retag<Leaf*>(b, "p");
     SNK_CHECK(67);
     // L68: print(names(b), b.tag)
-    snakehead::list<snakehead::str> names_4 = ::vars_assignment_order_mixed::names(b);
+    snakehead::list<snakehead::str> names_4 = ::snk::vars_assignment_order_mixed::names(b);
     SNK_CHECK(68);
     snakehead::print(names_4, snakehead::get_field(b, &Root::tag, &Root::fields_set_, 0, "tag"));
-    ::vars_assignment_order_mixed::retag<Leaf*>(a, "q");
+    ::snk::vars_assignment_order_mixed::retag<Leaf*>(a, "q");
     SNK_CHECK(69);
     // L70: print(names(a), a.tag)
-    snakehead::list<snakehead::str> names_5 = ::vars_assignment_order_mixed::names(a);
+    snakehead::list<snakehead::str> names_5 = ::snk::vars_assignment_order_mixed::names(a);
     SNK_CHECK(70);
     snakehead::print(names_5, snakehead::get_field(a, &Root::tag, &Root::fields_set_, 0, "tag"));
     Slot* s = snakehead::init(skips_obj.make(), true);
@@ -252,4 +252,4 @@ void main()
     snakehead::print(snakehead::str(repr_text(t)), s->eq_(t));
 }
 
-}  // namespace vars_assignment_order_mixed
+}  // namespace snk::vars_assignment_order_mixed

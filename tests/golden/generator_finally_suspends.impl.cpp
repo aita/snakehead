@@ -20,7 +20,7 @@ module generator_finally_suspends;
 
 import snakehead;
 
-namespace generator_finally_suspends {
+namespace snk::generator_finally_suspends {
 
 // L14: def __init__(self, name: str) -> None:
 void Scope::init_(snakehead::str name)
@@ -897,7 +897,7 @@ bool looping::body_1(snakehead::Int& out)
     switch (tstate_1) {
     case 0:
         // L86: for v in leaf():
-        leaf_1 = snakehead::make<::generator_finally_suspends::leaf>();
+        leaf_1 = snakehead::make<::snk::generator_finally_suspends::leaf>();
     case 1:;
         if (snakehead::region_step(this, tstate_2, hexc_2, [&] { return body_2(out); },
                                    [&] { snakehead::close_generator(leaf_1); })) {
@@ -1148,7 +1148,7 @@ void delegating_finally::finally_1()
                                                               "generator_finally_suspends.py", 99};
     // L103: r = yield from inner(len(xs))
     // (a fault is unwinding: the finally ends here, where it would suspend)
-    static_cast<void>(snakehead::make<::generator_finally_suspends::inner>(snakehead::len(xs)));
+    static_cast<void>(snakehead::make<::snk::generator_finally_suspends::inner>(snakehead::len(xs)));
     return;
 }
 
@@ -1174,7 +1174,7 @@ bool delegating_finally::__snk_step(snakehead::Int& out)
         snakehead::generator_handle(this, held_1, fprev_1);
         // finally:
         // L103: r = yield from inner(len(xs))
-        inner_1 = snakehead::make<::generator_finally_suspends::inner>(snakehead::len(xs));
+        inner_1 = snakehead::make<::snk::generator_finally_suspends::inner>(snakehead::len(xs));
     case 2:;
         if (snakehead::delegate(inner_1, out)) {
             state = 2;
@@ -1338,7 +1338,7 @@ void main()
     snakehead::try_(
         [&] {
             SNK_FRAME(void);
-            ::generator_finally_suspends::index_through_finally* index_through_finally_1 = snakehead::make<::generator_finally_suspends::index_through_finally>(snakehead::list<snakehead::Int>{7});
+            ::snk::generator_finally_suspends::index_through_finally* index_through_finally_1 = snakehead::make<::snk::generator_finally_suspends::index_through_finally>(snakehead::list<snakehead::Int>{7});
             snakehead::try_(
                 [&] {
                     SNK_FRAME(void);
@@ -1360,7 +1360,7 @@ void main()
     snakehead::try_(
         [&] {
             SNK_FRAME(void);
-            ::generator_finally_suspends::raise_through_finally* raise_through_finally_1 = snakehead::make<::generator_finally_suspends::raise_through_finally>();
+            ::snk::generator_finally_suspends::raise_through_finally* raise_through_finally_1 = snakehead::make<::snk::generator_finally_suspends::raise_through_finally>();
             snakehead::try_(
                 [&] {
                     SNK_FRAME(void);
@@ -1382,7 +1382,7 @@ void main()
     snakehead::try_(
         [&] {
             SNK_FRAME(void);
-            ::generator_finally_suspends::nested* nested_1 = snakehead::make<::generator_finally_suspends::nested>(snakehead::list<snakehead::Int>{1});
+            ::snk::generator_finally_suspends::nested* nested_1 = snakehead::make<::snk::generator_finally_suspends::nested>(snakehead::list<snakehead::Int>{1});
             snakehead::try_(
                 [&] {
                     SNK_FRAME(void);
@@ -1401,8 +1401,8 @@ void main()
             snakehead::print("nested IndexError:", snakehead::exception_str(e));
         }));
     SNK_PASS
-    ::generator_finally_suspends::caught* caught_1 = snakehead::make<::generator_finally_suspends::caught>(snakehead::list<snakehead::Int>{10,
-                                                                                                                                           20});
+    ::snk::generator_finally_suspends::caught* caught_1 = snakehead::make<::snk::generator_finally_suspends::caught>(snakehead::list<snakehead::Int>{10,
+                                                                                                                                                     20});
     while (caught_1->__snk_next(v)) {
         SNK_SAFEPOINT(131);
         snakehead::print("got", v);
@@ -1411,7 +1411,7 @@ void main()
     snakehead::try_(
         [&] {
             SNK_FRAME(void);
-            ::generator_finally_suspends::with_error* with_error_1 = snakehead::make<::generator_finally_suspends::with_error>(snakehead::list<snakehead::Int>{4});
+            ::snk::generator_finally_suspends::with_error* with_error_1 = snakehead::make<::snk::generator_finally_suspends::with_error>(snakehead::list<snakehead::Int>{4});
             snakehead::try_(
                 [&] {
                     SNK_FRAME(void);
@@ -1430,8 +1430,8 @@ void main()
             snakehead::print("with IndexError:", snakehead::exception_str(e));
         }));
     SNK_PASS
-    ::generator_finally_suspends::looping* looping_1 = snakehead::make<::generator_finally_suspends::looping>(snakehead::list<snakehead::Int>{0,
-                                                                                                                                              5});
+    ::snk::generator_finally_suspends::looping* looping_1 = snakehead::make<::snk::generator_finally_suspends::looping>(snakehead::list<snakehead::Int>{0,
+                                                                                                                                                        5});
     snakehead::try_(
         [&] {
             SNK_FRAME(void);
@@ -1448,8 +1448,8 @@ void main()
     snakehead::try_(
         [&] {
             SNK_FRAME(void);
-            ::generator_finally_suspends::delegating_finally* delegating_finally_1 = snakehead::make<::generator_finally_suspends::delegating_finally>(snakehead::list<snakehead::Int>{1,
-                                                                                                                                                                                       2});
+            ::snk::generator_finally_suspends::delegating_finally* delegating_finally_1 = snakehead::make<::snk::generator_finally_suspends::delegating_finally>(snakehead::list<snakehead::Int>{1,
+                                                                                                                                                                                                 2});
             snakehead::try_(
                 [&] {
                     SNK_FRAME(void);
@@ -1468,7 +1468,7 @@ void main()
             snakehead::print("delegating IndexError:", snakehead::exception_str(e));
         }));
     SNK_PASS
-    snakehead::Generator<snakehead::Int, snakehead::NoneType, snakehead::NoneType>* g = snakehead::make<::generator_finally_suspends::finished_after>(snakehead::list<snakehead::Int>{3});
+    snakehead::Generator<snakehead::Int, snakehead::NoneType, snakehead::NoneType>* g = snakehead::make<::snk::generator_finally_suspends::finished_after>(snakehead::list<snakehead::Int>{3});
     // L150: print(next(g))
     snakehead::Int tmp_1 = snakehead::next_or_stop(g);
     SNK_CHECK(150);
@@ -1497,4 +1497,4 @@ void main()
     SNK_CHECK(159);
 }
 
-}  // namespace generator_finally_suspends
+}  // namespace snk::generator_finally_suspends

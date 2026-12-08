@@ -20,7 +20,7 @@ module operator_;
 
 import snakehead;
 
-namespace operator_ {
+namespace snk::operator_ {
 
 // L85: def and_(a: int, b: int, /) -> int:
 // a & b
@@ -71,4 +71,4 @@ snakehead::Int index(snakehead::Int a)
     return a;
 }
 
-}  // namespace operator_
+}  // namespace snk::operator_

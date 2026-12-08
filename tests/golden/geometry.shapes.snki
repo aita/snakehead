@@ -13,4 +13,4 @@ class Square(Shape): heap
   def area() -> float: may raise RecursionError; noalloc
 def total_area(shapes: list[Shape]) -> float: may raise KeyboardInterrupt, RecursionError; noalloc
 def spread(shapes: list[Shape]) -> float: may raise RecursionError, KeyboardInterrupt; noalloc
-cpp-interface 5ac5f597c1cbbea83105cd8d8909f053
+cpp-interface 4a8c389538fd5baa85b79a889b0fc9b6

@@ -17,7 +17,7 @@ export module bytearray_alias_grow;
 
 import snakehead;
 
-export namespace bytearray_alias_grow {
+export namespace snk::bytearray_alias_grow {
 
 inline snakehead::bytearray BUFFER = snakehead::bytearray::of_object(nullptr);
 
@@ -42,4 +42,4 @@ void __snk_init();
 // L17: def main() -> None:
 void __snk_start();
 
-}  // namespace bytearray_alias_grow
+}  // namespace snk::bytearray_alias_grow

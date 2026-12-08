@@ -16,7 +16,7 @@ module generator_dropped_exit;
 
 import snakehead;
 
-namespace generator_dropped_exit {
+namespace snk::generator_dropped_exit {
 
 // L11: def __enter__(self) -> "Scope":
 Scope* Scope::enter_()
@@ -263,12 +263,12 @@ void main()
     static constexpr snakehead::Function fn_{"main", "generator_dropped_exit.py", 34};
     SNK_FRAME(void);
     SNK_ENTER();
-    snakehead::Iterator<snakehead::Int>* s = snakehead::make<::generator_dropped_exit::scoped>();
+    snakehead::Iterator<snakehead::Int>* s = snakehead::make<::snk::generator_dropped_exit::scoped>();
     // L36: print(next(s))
     snakehead::Int tmp_1 = snakehead::next_or_stop(s);
     SNK_CHECK(36);
     snakehead::print(tmp_1);
-    snakehead::Iterator<snakehead::Int>* c = snakehead::make<::generator_dropped_exit::catching>();
+    snakehead::Iterator<snakehead::Int>* c = snakehead::make<::snk::generator_dropped_exit::catching>();
     // L38: print(next(c))
     snakehead::Int tmp_2 = snakehead::next_or_stop(c);
     SNK_CHECK(38);
@@ -285,4 +285,4 @@ void main()
     SNK_PASS
 }
 
-}  // namespace generator_dropped_exit
+}  // namespace snk::generator_dropped_exit

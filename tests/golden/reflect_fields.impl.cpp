@@ -20,7 +20,7 @@ module reflect_fields;
 
 import snakehead;
 
-namespace reflect_fields {
+namespace snk::reflect_fields {
 
 void Range::trace_fields(snakehead::Tracer& t) const
 {
@@ -329,10 +329,10 @@ void main()
     SNK_ENTER();
     Drone* d = snakehead::init(snakehead::make<Drone>(), 100.0, "drone", 3, Team::RED,
                                static_cast<std::int32_t>(5), snakehead::list<snakehead::Any>());
-    ::reflect_fields::inspect_rows(d);
+    ::snk::reflect_fields::inspect_rows(d);
     SNK_CHECK(102);
-    ::reflect_fields::load(d, snakehead::dict<snakehead::str,
-                           snakehead::Any>{{"speed", snakehead::box(snakehead::Int(3))}, {"hp", snakehead::box(snakehead::Int(4))}, {"colour", snakehead::box(snakehead::str("red"))}, {"label", snakehead::box(snakehead::str("x1"))}});
+    ::snk::reflect_fields::load(d, snakehead::dict<snakehead::str,
+                                snakehead::Any>{{"speed", snakehead::box(snakehead::Int(3))}, {"hp", snakehead::box(snakehead::Int(4))}, {"colour", snakehead::box(snakehead::str("red"))}, {"label", snakehead::box(snakehead::str("x1"))}});
     SNK_CHECK(103);
     snakehead::print(d->speed, d->hp, d->label);
     for (snakehead::str n : snakehead::list<snakehead::str>{"hp", "LIMIT", "describe", "nothing"}) {
@@ -461,13 +461,13 @@ void main()
     // L149: names(Point(1, 2))
     Point* point_1 = snakehead::init(snakehead::make<Point>(), 1, 2);
     SNK_CHECK(149);
-    ::reflect_fields::names(point_1);
+    ::snk::reflect_fields::names(point_1);
     SNK_CHECK(149);
     snakehead::print("Point3");
     // L151: names(Point3(1, 2, 3))
     Point3* point3_1 = snakehead::init(snakehead::make<Point3>(), 1, 2, 3);
     SNK_CHECK(151);
-    ::reflect_fields::names(point3_1);
+    ::snk::reflect_fields::names(point3_1);
     SNK_CHECK(151);
     Secret* sc = snakehead::init(snakehead::make<Secret>());
     SNK_CHECK(153);
@@ -519,4 +519,4 @@ void main()
     snakehead::print("cargo", snakehead::len(d->cargo));
 }
 
-}  // namespace reflect_fields
+}  // namespace snk::reflect_fields

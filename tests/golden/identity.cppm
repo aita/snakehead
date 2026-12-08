@@ -15,7 +15,7 @@ export module identity;
 
 import snakehead;
 
-export namespace identity {
+export namespace snk::identity {
 
 // L6: class Node:
 struct Node : snakehead::Object {
@@ -47,4 +47,4 @@ Node* root_of(Node* n);
 // L26: def main() -> None:
 void main();
 
-}  // namespace identity
+}  // namespace snk::identity

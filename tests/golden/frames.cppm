@@ -16,7 +16,7 @@ export module frames;
 
 import snakehead;
 
-export namespace frames {
+export namespace snk::frames {
 
 // L9: @dataclass
 // L10: class Vec:
@@ -77,4 +77,4 @@ snakehead::Int depth(snakehead::Int n);
 // L53: def main() -> None:
 void main();
 
-}  // namespace frames
+}  // namespace snk::frames

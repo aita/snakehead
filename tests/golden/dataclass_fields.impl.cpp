@@ -20,7 +20,7 @@ module dataclass_fields;
 
 import snakehead;
 
-namespace dataclass_fields {
+namespace snk::dataclass_fields {
 
 // (the __init__ @dataclass generates)
 void Item::init_(snakehead::str name, Kind kind, double weight)
@@ -403,7 +403,7 @@ void main()
     snakehead::list<Item*> items = snakehead::list<Item*>();
     snakehead::set<snakehead::str> tags = snakehead::set<snakehead::str>();
     snakehead::dict<snakehead::str, snakehead::Int> counts = snakehead::dict<snakehead::str, snakehead::Int>();
-    snakehead::list<Item*> starter_items_1 = ::dataclass_fields::starter_items();
+    snakehead::list<Item*> starter_items_1 = ::snk::dataclass_fields::starter_items();
     SNK_CHECK(110);
     Inventory* a = snakehead::init(inventory_obj.make(), "ann", items, tags, counts,
                                    starter_items_1, snakehead::list<snakehead::Int>{0, 0, 0});
@@ -411,7 +411,7 @@ void main()
     snakehead::list<Item*> items_1 = snakehead::list<Item*>();
     snakehead::set<snakehead::str> tags_1 = snakehead::set<snakehead::str>();
     snakehead::dict<snakehead::str, snakehead::Int> counts_1 = snakehead::dict<snakehead::str, snakehead::Int>();
-    snakehead::list<Item*> starter_items_2 = ::dataclass_fields::starter_items();
+    snakehead::list<Item*> starter_items_2 = ::snk::dataclass_fields::starter_items();
     SNK_CHECK(111);
     Inventory* b = snakehead::init(inventory_obj_1.make(), "bob", items_1, tags_1, counts_1,
                                    starter_items_2, snakehead::list<snakehead::Int>{0, 0, 0});
@@ -441,7 +441,7 @@ void main()
     snakehead::set<snakehead::str> tags_2 = snakehead::set<snakehead::str>{"blue"};
     snakehead::dict<snakehead::str, snakehead::Int> counts_2 = snakehead::dict<snakehead::str, snakehead::Int>{{"x",
                                                                                                                 1}};
-    snakehead::list<Item*> starter_items_3 = ::dataclass_fields::starter_items();
+    snakehead::list<Item*> starter_items_3 = ::snk::dataclass_fields::starter_items();
     SNK_CHECK(124);
     Inventory* c = snakehead::init(inventory_obj_3.make(), "cy", items_2, tags_2, counts_2,
                                    starter_items_3, snakehead::list<snakehead::Int>{0, 0, 0});
@@ -498,4 +498,4 @@ void main()
                      snakehead::Int>{{"r", rgb->r}, {"g", rgb->g}, {"b", rgb->b}});
 }
 
-}  // namespace dataclass_fields
+}  // namespace snk::dataclass_fields

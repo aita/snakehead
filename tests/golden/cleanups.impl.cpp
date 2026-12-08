@@ -15,7 +15,7 @@ module cleanups;
 
 import snakehead;
 
-namespace cleanups {
+namespace snk::cleanups {
 
 // L6: def outer(xs: list[int], zero: int) -> None:
 void outer(snakehead::list<snakehead::Int> xs, snakehead::Int zero)
@@ -26,7 +26,7 @@ void outer(snakehead::list<snakehead::Int> xs, snakehead::Int zero)
     snakehead::try_(
         [&] {
             SNK_FRAME(void);
-            ::cleanups::inner(xs);
+            ::snk::cleanups::inner(xs);
             SNK_CHECK(8);
         },
         snakehead::finally([&] {
@@ -65,8 +65,8 @@ void main()
             snakehead::print("calm cleanup");
         }));
     snakehead::onward_if_raised();
-    ::cleanups::outer(snakehead::list<snakehead::Int>{1, 2}, 0);
+    ::snk::cleanups::outer(snakehead::list<snakehead::Int>{1, 2}, 0);
     SNK_CHECK(25);
 }
 
-}  // namespace cleanups
+}  // namespace snk::cleanups

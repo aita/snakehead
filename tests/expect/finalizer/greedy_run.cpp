@@ -8,7 +8,7 @@ namespace {
 
 void run()
 {
-    snakehead::guarded_call([] { greedy_drop::drop(); });
+    snakehead::guarded_call([] { snk::greedy_drop::drop(); });
     snakehead::collect();
     snakehead::print("not reached");
 }

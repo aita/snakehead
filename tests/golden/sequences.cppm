@@ -18,7 +18,7 @@ export module sequences;
 
 import snakehead;
 
-export namespace sequences {
+export namespace snk::sequences {
 
 // L9: @dataclass
 // L10: class Unit:
@@ -143,4 +143,4 @@ struct lambda_closure_74_16 {
 // L25: def main() -> None:
 void main();
 
-}  // namespace sequences
+}  // namespace snk::sequences

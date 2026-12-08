@@ -13,13 +13,13 @@ export module tools;
 
 import snakehead;
 
-namespace tools {
+namespace snk::tools {
 
 snakehead::Int helper(snakehead::Int n);
 
-}  // namespace tools
+}  // namespace snk::tools
 
-export namespace tools {
+export namespace snk::tools {
 
 // L17: class Counter:
 struct Counter : snakehead::Object {
@@ -42,18 +42,18 @@ snakehead::Int double_(snakehead::Int n);
 // L9: def triple(n: int) -> int:
 snakehead::Int triple(snakehead::Int n);
 
-}  // namespace tools
+}  // namespace snk::tools
 
-namespace tools {
+namespace snk::tools {
 
 // L13: def helper(n: int) -> int:
 snakehead::Int helper(snakehead::Int n);
 
-}  // namespace tools
+}  // namespace snk::tools
 
-export namespace tools {
+export namespace snk::tools {
 
 // L26: def lookup(key: str) -> int:
 snakehead::Int lookup(snakehead::str key);
 
-}  // namespace tools
+}  // namespace snk::tools

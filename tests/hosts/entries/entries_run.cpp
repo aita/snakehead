@@ -9,17 +9,17 @@ namespace {
 
 void run()
 {
-    for (tasks::Task* t : entries::tasks()) {
+    for (tasks::Task* t : snk::entries::tasks()) {
         if (snakehead::guarded_call([&] { t->run(); }))
             snakehead::print("entry:", snakehead::str(snakehead::fault_name()));
         else
             snakehead::print("entry: returned");
     }
-    if (snakehead::guarded_call([] { entries::raise_boom(); }))
+    if (snakehead::guarded_call([] { snk::entries::raise_boom(); }))
         snakehead::print("entry:", snakehead::str(snakehead::fault_name()));
     else
         snakehead::print("entry: returned");
-    entries::after();
+    snk::entries::after();
 }
 
 }  // namespace

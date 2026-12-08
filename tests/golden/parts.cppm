@@ -15,7 +15,7 @@ export module parts;
 
 import snakehead;
 
-export namespace parts {
+export namespace snk::parts {
 
 // L5: class Part:
 struct Part : snakehead::Object {
@@ -37,4 +37,4 @@ struct Part : snakehead::Object {
 // L15: def show(p: Part) -> str:
 snakehead::str show(Part* p);
 
-}  // namespace parts
+}  // namespace snk::parts

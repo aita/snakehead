@@ -15,9 +15,9 @@ export module assert_nul_message;
 
 import snakehead;
 
-export namespace assert_nul_message {
+export namespace snk::assert_nul_message {
 
 // L5: def main() -> None:
 void main();
 
-}  // namespace assert_nul_message
+}  // namespace snk::assert_nul_message

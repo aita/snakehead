@@ -15,7 +15,7 @@ module visibility;
 
 import snakehead;
 
-namespace visibility {
+namespace snk::visibility {
 
 // L10: def __init__(self, base: int) -> None:
 void Helper_::init_(snakehead::Int base)
@@ -56,9 +56,9 @@ snakehead::Int _shifted(snakehead::Int x)
     return x + OFFSET_;
 }
 
-}  // namespace visibility
+}  // namespace snk::visibility
 
-namespace visibility {
+namespace snk::visibility {
 
 // L21: def compute(x: int) -> int:
 snakehead::Int compute(snakehead::Int x)
@@ -68,7 +68,7 @@ snakehead::Int compute(snakehead::Int x)
     SNK_ENTER();
     snakehead::stack<Helper_> _helper_obj;
     // L22: return _Helper(_shifted(x)).apply(x)
-    snakehead::Int _shifted_1 = ::visibility::_shifted(x);
+    snakehead::Int _shifted_1 = ::snk::visibility::_shifted(x);
     SNK_CHECK(22);
     Helper_* _helper_1 = snakehead::init(_helper_obj.make(), _shifted_1);
     SNK_CHECK(22);
@@ -84,11 +84,11 @@ void main()
     SNK_FRAME(void);
     SNK_ENTER();
     // L26: print(compute(2), compute(-1))
-    snakehead::Int compute_1 = ::visibility::compute(2);
+    snakehead::Int compute_1 = ::snk::visibility::compute(2);
     SNK_CHECK(26);
-    snakehead::Int compute_2 = ::visibility::compute(-1);
+    snakehead::Int compute_2 = ::snk::visibility::compute(-1);
     SNK_CHECK(26);
     snakehead::print(compute_1, compute_2);
 }
 
-}  // namespace visibility
+}  // namespace snk::visibility

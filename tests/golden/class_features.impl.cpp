@@ -17,7 +17,7 @@ module class_features;
 
 import snakehead;
 
-namespace class_features {
+namespace snk::class_features {
 
 // (the __init__ @dataclass generates)
 void Item::init_(snakehead::str name, snakehead::list<snakehead::str> tags, snakehead::Int qty)
@@ -348,4 +348,4 @@ void main()
     SNK_CHECK(91);
 }
 
-}  // namespace class_features
+}  // namespace snk::class_features

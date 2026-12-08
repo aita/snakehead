@@ -18,7 +18,7 @@ export module range_limits;
 
 import snakehead;
 
-export namespace range_limits {
+export namespace snk::range_limits {
 
 constexpr std::int64_t LO = (-std::int64_t{9223372036854775807} - 1);
 constexpr std::int64_t HI = std::int64_t{9223372036854775807};
@@ -37,4 +37,4 @@ snakehead::list<snakehead::Int> backward_by(snakehead::Int start, snakehead::Int
 // L51: def main() -> None:
 void main();
 
-}  // namespace range_limits
+}  // namespace snk::range_limits

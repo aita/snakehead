@@ -21,7 +21,7 @@ module super_init_skipped_word_edges;
 
 import snakehead;
 
-namespace super_init_skipped_word_edges {
+namespace snk::super_init_skipped_word_edges {
 
 // L8: def __init__(self) -> None:
 void W64::init_()
@@ -1428,76 +1428,76 @@ void main()
                      snakehead::field_is_set(d, &W129::fields_set_, 128),
                      snakehead::field_is_set(d, &W129::fields_set_, 127));
     // L552: print(count(a), count(b), count(c), count(d))
-    std::tuple<snakehead::Int, snakehead::str, snakehead::str> count_1 = ::super_init_skipped_word_edges::count(std::variant<Base*,
-                                                                                                                W128*,
-                                                                                                                W129*,
-                                                                                                                W64*,
-                                                                                                                W65*>{std::in_place_index<3>, a});
+    std::tuple<snakehead::Int, snakehead::str, snakehead::str> count_1 = ::snk::super_init_skipped_word_edges::count(std::variant<Base*,
+                                                                                                                     W128*,
+                                                                                                                     W129*,
+                                                                                                                     W64*,
+                                                                                                                     W65*>{std::in_place_index<3>, a});
     SNK_CHECK(552);
-    std::tuple<snakehead::Int, snakehead::str, snakehead::str> count_2 = ::super_init_skipped_word_edges::count(std::variant<Base*,
-                                                                                                                W128*,
-                                                                                                                W129*,
-                                                                                                                W64*,
-                                                                                                                W65*>{std::in_place_index<4>, b});
+    std::tuple<snakehead::Int, snakehead::str, snakehead::str> count_2 = ::snk::super_init_skipped_word_edges::count(std::variant<Base*,
+                                                                                                                     W128*,
+                                                                                                                     W129*,
+                                                                                                                     W64*,
+                                                                                                                     W65*>{std::in_place_index<4>, b});
     SNK_CHECK(552);
-    std::tuple<snakehead::Int, snakehead::str, snakehead::str> count_3 = ::super_init_skipped_word_edges::count(std::variant<Base*,
-                                                                                                                W128*,
-                                                                                                                W129*,
-                                                                                                                W64*,
-                                                                                                                W65*>{std::in_place_index<1>, c});
+    std::tuple<snakehead::Int, snakehead::str, snakehead::str> count_3 = ::snk::super_init_skipped_word_edges::count(std::variant<Base*,
+                                                                                                                     W128*,
+                                                                                                                     W129*,
+                                                                                                                     W64*,
+                                                                                                                     W65*>{std::in_place_index<1>, c});
     SNK_CHECK(552);
-    std::tuple<snakehead::Int, snakehead::str, snakehead::str> count_4 = ::super_init_skipped_word_edges::count(std::variant<Base*,
-                                                                                                                W128*,
-                                                                                                                W129*,
-                                                                                                                W64*,
-                                                                                                                W65*>{std::in_place_index<2>, d});
+    std::tuple<snakehead::Int, snakehead::str, snakehead::str> count_4 = ::snk::super_init_skipped_word_edges::count(std::variant<Base*,
+                                                                                                                     W128*,
+                                                                                                                     W129*,
+                                                                                                                     W64*,
+                                                                                                                     W65*>{std::in_place_index<2>, d});
     SNK_CHECK(552);
     snakehead::print(count_1, count_2, count_3, count_4);
     // L553: print(count(LazyW64(True)), count(LazyW65(True)), count(LazyW128(True)), count(LazyW129(True)))
     LazyW64* lazyw64_1 = snakehead::init(snakehead::make<LazyW64>(), true);
     SNK_CHECK(553);
-    std::tuple<snakehead::Int, snakehead::str, snakehead::str> count_5 = ::super_init_skipped_word_edges::count(std::variant<Base*,
-                                                                                                                W128*,
-                                                                                                                W129*,
-                                                                                                                W64*,
-                                                                                                                W65*>{std::in_place_index<3>, lazyw64_1});
+    std::tuple<snakehead::Int, snakehead::str, snakehead::str> count_5 = ::snk::super_init_skipped_word_edges::count(std::variant<Base*,
+                                                                                                                     W128*,
+                                                                                                                     W129*,
+                                                                                                                     W64*,
+                                                                                                                     W65*>{std::in_place_index<3>, lazyw64_1});
     SNK_CHECK(553);
     LazyW65* lazyw65_1 = snakehead::init(snakehead::make<LazyW65>(), true);
     SNK_CHECK(553);
-    std::tuple<snakehead::Int, snakehead::str, snakehead::str> count_6 = ::super_init_skipped_word_edges::count(std::variant<Base*,
-                                                                                                                W128*,
-                                                                                                                W129*,
-                                                                                                                W64*,
-                                                                                                                W65*>{std::in_place_index<4>, lazyw65_1});
+    std::tuple<snakehead::Int, snakehead::str, snakehead::str> count_6 = ::snk::super_init_skipped_word_edges::count(std::variant<Base*,
+                                                                                                                     W128*,
+                                                                                                                     W129*,
+                                                                                                                     W64*,
+                                                                                                                     W65*>{std::in_place_index<4>, lazyw65_1});
     SNK_CHECK(553);
     LazyW128* lazyw128_1 = snakehead::init(snakehead::make<LazyW128>(), true);
     SNK_CHECK(553);
-    std::tuple<snakehead::Int, snakehead::str, snakehead::str> count_7 = ::super_init_skipped_word_edges::count(std::variant<Base*,
-                                                                                                                W128*,
-                                                                                                                W129*,
-                                                                                                                W64*,
-                                                                                                                W65*>{std::in_place_index<1>, lazyw128_1});
+    std::tuple<snakehead::Int, snakehead::str, snakehead::str> count_7 = ::snk::super_init_skipped_word_edges::count(std::variant<Base*,
+                                                                                                                     W128*,
+                                                                                                                     W129*,
+                                                                                                                     W64*,
+                                                                                                                     W65*>{std::in_place_index<1>, lazyw128_1});
     SNK_CHECK(553);
     LazyW129* lazyw129_1 = snakehead::init(snakehead::make<LazyW129>(), true);
     SNK_CHECK(553);
-    std::tuple<snakehead::Int, snakehead::str, snakehead::str> count_8 = ::super_init_skipped_word_edges::count(std::variant<Base*,
-                                                                                                                W128*,
-                                                                                                                W129*,
-                                                                                                                W64*,
-                                                                                                                W65*>{std::in_place_index<2>, lazyw129_1});
+    std::tuple<snakehead::Int, snakehead::str, snakehead::str> count_8 = ::snk::super_init_skipped_word_edges::count(std::variant<Base*,
+                                                                                                                     W128*,
+                                                                                                                     W129*,
+                                                                                                                     W64*,
+                                                                                                                     W65*>{std::in_place_index<2>, lazyw129_1});
     SNK_CHECK(553);
     snakehead::print(count_5, count_6, count_7, count_8);
     Late65* e = snakehead::init(snakehead::make<Late65>());
     SNK_CHECK(554);
     // L555: print(count(e), e.b64)
-    std::tuple<snakehead::Int, snakehead::str, snakehead::str> count_9 = ::super_init_skipped_word_edges::count(std::variant<Base*,
-                                                                                                                W128*,
-                                                                                                                W129*,
-                                                                                                                W64*,
-                                                                                                                W65*>{std::in_place_index<0>, e});
+    std::tuple<snakehead::Int, snakehead::str, snakehead::str> count_9 = ::snk::super_init_skipped_word_edges::count(std::variant<Base*,
+                                                                                                                     W128*,
+                                                                                                                     W129*,
+                                                                                                                     W64*,
+                                                                                                                     W65*>{std::in_place_index<0>, e});
     SNK_CHECK(555);
     snakehead::print(count_9,
                      snakehead::get_field(e, &Late65::b64, &Late65::fields_set_, 64, "b64"));
 }
 
-}  // namespace super_init_skipped_word_edges
+}  // namespace snk::super_init_skipped_word_edges

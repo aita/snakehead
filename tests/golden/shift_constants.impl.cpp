@@ -19,7 +19,7 @@ module shift_constants;
 
 import snakehead;
 
-namespace shift_constants {
+namespace snk::shift_constants {
 
 // L20: def hash32(x: int, n: int) -> int:
 snakehead::Int hash32(snakehead::Int x, snakehead::Int n)
@@ -50,13 +50,13 @@ void main()
     snakehead::print(5 ^ -1, 5 ^ 3, 12 & 10, 12 | 3, -4, 0, -1, std::int64_t{6917529027641081856});
     snakehead::print(0, 0, (-std::int64_t{9223372036854775807} - 1), -1);
     // L33: print(hash32(0x12345678, 8), hash32(-1, 4), masked(-3), masked(1 << 50))
-    snakehead::Int hash32_1 = ::shift_constants::hash32(305419896, 8);
+    snakehead::Int hash32_1 = ::snk::shift_constants::hash32(305419896, 8);
     SNK_CHECK(33);
-    snakehead::Int hash32_2 = ::shift_constants::hash32(-1, 4);
+    snakehead::Int hash32_2 = ::snk::shift_constants::hash32(-1, 4);
     SNK_CHECK(33);
-    snakehead::Int masked_1 = ::shift_constants::masked(-3);
+    snakehead::Int masked_1 = ::snk::shift_constants::masked(-3);
     SNK_CHECK(33);
-    snakehead::Int masked_2 = ::shift_constants::masked(std::int64_t{1125899906842624});
+    snakehead::Int masked_2 = ::snk::shift_constants::masked(std::int64_t{1125899906842624});
     SNK_CHECK(33);
     snakehead::print(hash32_1, hash32_2, masked_1, masked_2);
     snakehead::Int a = -1;
@@ -68,4 +68,4 @@ void main()
                      std::int64_t{1374389534720} & HIGH);
 }
 
-}  // namespace shift_constants
+}  // namespace snk::shift_constants

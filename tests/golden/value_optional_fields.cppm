@@ -19,7 +19,7 @@ export module value_optional_fields;
 
 import snakehead;
 
-namespace value_optional_fields {
+namespace snk::value_optional_fields {
 
 template <class... Ts>
 std::string union_text_(const std::variant<Ts...>& v)
@@ -45,9 +45,9 @@ std::string union_repr_(const std::variant<Ts...>& v)
     }, v);
 }
 
-}  // namespace value_optional_fields
+}  // namespace snk::value_optional_fields
 
-export namespace value_optional_fields {
+export namespace snk::value_optional_fields {
 
 // L10: @dataclass(frozen=True)
 // L11: class Reg:
@@ -113,4 +113,4 @@ snakehead::str describe(Mem* m);
 // L35: def main() -> None:
 void main();
 
-}  // namespace value_optional_fields
+}  // namespace snk::value_optional_fields

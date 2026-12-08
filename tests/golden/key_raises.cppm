@@ -15,7 +15,7 @@ export module key_raises;
 
 import snakehead;
 
-export namespace key_raises {
+export namespace snk::key_raises {
 
 void note(snakehead::str s);
 
@@ -70,4 +70,4 @@ void __snk_init();
 // L74: main()
 void __snk_start();
 
-}  // namespace key_raises
+}  // namespace snk::key_raises

@@ -3,8 +3,8 @@
    its sources as ordinary translation units) and reused;
    MSVC's environment (vcvars64.bat) is taken once and cached, as the step-0 tool did. *)
 
-(* -Wno-reserved-module-identifier: the C++ module of a standard module named like a C function
-   (time) or of main.py is "__snk_u_" and the name, which clang reserves (Front.escaped) *)
+(* -Wno-reserved-module-identifier: the C++ module of main.py (or of a module named
+   snakehead_impl) is "__snk_u_" and the name, which clang reserves (Front.escaped) *)
 let clang_flags = [ "-std=c++20"; "-ffp-contract=off"; "-fno-exceptions"; "-fno-rtti"; "-Wno-reserved-module-identifier" ]
 
 let msvc_flags =

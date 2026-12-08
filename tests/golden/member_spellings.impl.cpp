@@ -16,7 +16,7 @@ module member_spellings;
 
 import snakehead;
 
-namespace member_spellings {
+namespace snk::member_spellings {
 
 // (object.__str__: its __repr__)
 snakehead::str W::str_()
@@ -232,4 +232,4 @@ void run()
     snakehead::print(p, tmp_2, tmp_3, tmp_4, format__1);
 }
 
-}  // namespace member_spellings
+}  // namespace snk::member_spellings

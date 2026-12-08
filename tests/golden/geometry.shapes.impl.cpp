@@ -15,10 +15,10 @@ import snakehead;
 import geometry;
 import geometry.vec;
 
-namespace geometry::shapes {
+namespace snk::geometry::shapes {
 
 // L6: def __init__(self, name: str, at: Vec) -> None:
-void Shape::init_(snakehead::str name, const ::geometry::vec::Vec& at)
+void Shape::init_(snakehead::str name, const ::snk::geometry::vec::Vec& at)
 {
     static constexpr snakehead::Function fn_{"__init__", "geometry/shapes.py", 6};
     SNK_FRAME(void);
@@ -67,7 +67,7 @@ const snakehead::Descriptor Shape::descriptor{"geometry.shapes.Shape", nullptr, 
                                               snakehead::object_offset_of<Shape>};
 
 // L18: def __init__(self, at: Vec, side: float) -> None:
-void Square::init_(const ::geometry::vec::Vec& at, double side)
+void Square::init_(const ::snk::geometry::vec::Vec& at, double side)
 {
     static constexpr snakehead::Function fn_{"__init__", "geometry/shapes.py", 18};
     SNK_FRAME(void);
@@ -131,7 +131,7 @@ double spread(snakehead::list<Shape*> shapes)
         for (Shape* b : shapes) {
             SNK_SAFEPOINT(37);
             // L38: best = max(best, dot(a.at, b.at))
-            double dot_1 = ::geometry::vec::dot(a->at, b->at);
+            double dot_1 = ::snk::geometry::vec::dot(a->at, b->at);
             SNK_CHECK(38);
             best = snakehead::max_of<double>(best, dot_1);
         }
@@ -139,4 +139,4 @@ double spread(snakehead::list<Shape*> shapes)
     return best;
 }
 
-}  // namespace geometry::shapes
+}  // namespace snk::geometry::shapes

@@ -39,7 +39,7 @@ export module contextlib;
 
 import snakehead;
 
-export namespace contextlib {
+export namespace snk::contextlib {
 
 // L42: class _GeneratorContextManager[T]:
 // What a @contextmanager function gives: a context manager over its generator.
@@ -253,4 +253,4 @@ struct GeneratorContextManagerNone_ : snakehead::Object {
     void trace_fields(snakehead::Tracer& t) const;
 };
 
-}  // namespace contextlib
+}  // namespace snk::contextlib

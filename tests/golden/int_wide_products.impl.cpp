@@ -17,7 +17,7 @@ module int_wide_products;
 
 import snakehead;
 
-namespace int_wide_products {
+namespace snk::int_wide_products {
 
 // L12: def mix(seed: int) -> int:
 snakehead::Int mix(snakehead::Int seed)
@@ -40,9 +40,9 @@ void main()
                      x * snakehead::Int(-std::int64_t{2654435761}));
     snakehead::print(x * snakehead::Int(GOLDEN), snakehead::Int(GOLDEN) * x);
     // L20: print(mix(1), mix(12345))
-    snakehead::Int mix_1 = ::int_wide_products::mix(1);
+    snakehead::Int mix_1 = ::snk::int_wide_products::mix(1);
     SNK_CHECK(20);
-    snakehead::Int mix_2 = ::int_wide_products::mix(12345);
+    snakehead::Int mix_2 = ::snk::int_wide_products::mix(12345);
     SNK_CHECK(20);
     snakehead::print(mix_1, mix_2);
     for (std::int64_t i = std::int64_t{3000000000}; i < std::int64_t{3000000002}; i++) {
@@ -51,4 +51,4 @@ void main()
     }
 }
 
-}  // namespace int_wide_products
+}  // namespace snk::int_wide_products

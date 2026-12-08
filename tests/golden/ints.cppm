@@ -21,7 +21,7 @@ export module ints;
 
 import snakehead;
 
-export namespace ints {
+export namespace snk::ints {
 
 constexpr std::int64_t STEP = 3;
 constexpr std::int64_t LIMIT = STEP * 4 + 1;
@@ -47,4 +47,4 @@ snakehead::Int countdown(snakehead::Int n);
 // L57: def main() -> None:
 void main();
 
-}  // namespace ints
+}  // namespace snk::ints

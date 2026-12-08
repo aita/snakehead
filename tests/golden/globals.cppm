@@ -15,7 +15,7 @@ export module globals;
 import snakehead;
 import score;
 
-export namespace globals {
+export namespace snk::globals {
 
 inline snakehead::list<snakehead::Int> HISTORY = snakehead::list<snakehead::Int>::of_object(nullptr);
 inline snakehead::str NAME{};
@@ -44,4 +44,4 @@ void __snk_init();
 // L14: def main() -> None:
 void __snk_start();
 
-}  // namespace globals
+}  // namespace snk::globals

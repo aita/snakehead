@@ -16,7 +16,7 @@ module generator_generic_close_raises;
 
 import snakehead;
 
-namespace generator_generic_close_raises {
+namespace snk::generator_generic_close_raises {
 
 void Oops::trace_fields(snakehead::Tracer&) const {}
 
@@ -37,7 +37,7 @@ void main()
     SNK_FRAME(void);
     SNK_ENTER();
     snakehead::Int n;
-    ::generator_generic_close_raises::fragile<snakehead::Int>* fragile_1 = snakehead::make<::generator_generic_close_raises::fragile<snakehead::Int>>(3);
+    ::snk::generator_generic_close_raises::fragile<snakehead::Int>* fragile_1 = snakehead::make<::snk::generator_generic_close_raises::fragile<snakehead::Int>>(3);
     snakehead::try_(
         [&] {
             SNK_FRAME(void);
@@ -53,7 +53,7 @@ void main()
         }));
     SNK_PASS
     snakehead::str s;
-    ::generator_generic_close_raises::fragile<snakehead::str>* fragile_2 = snakehead::make<::generator_generic_close_raises::fragile<snakehead::str>>("a");
+    ::snk::generator_generic_close_raises::fragile<snakehead::str>* fragile_2 = snakehead::make<::snk::generator_generic_close_raises::fragile<snakehead::str>>("a");
     snakehead::try_(
         [&] {
             SNK_FRAME(void);
@@ -71,4 +71,4 @@ void main()
     snakehead::print("went on");
 }
 
-}  // namespace generator_generic_close_raises
+}  // namespace snk::generator_generic_close_raises

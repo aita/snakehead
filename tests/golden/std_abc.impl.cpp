@@ -14,7 +14,7 @@ module std_abc;
 import snakehead;
 import abc;
 
-namespace std_abc {
+namespace snk::std_abc {
 
 // L10: def area(self) -> float:
 double Shape::area()
@@ -55,16 +55,18 @@ snakehead::str Shape::describe()
 
 void Shape::trace_fields(snakehead::Tracer& t) const
 {
-    ::abc::ABC::trace_fields(t);
+    ::snk::abc::ABC::trace_fields(t);
 }
 
 const snakehead::GcType Shape::gc_type{sizeof(Shape), &snakehead::trace_object<Shape>,
-                                       ::abc::ABC::gc_type.finalize, false, 0, &Shape::descriptor};
-const snakehead::Descriptor Shape::descriptor{"Shape", &::abc::ABC::descriptor, &Shape::gc_type,
-                                              "__main__", snakehead::type_id("__main__", "Shape"),
+                                       ::snk::abc::ABC::gc_type.finalize, false, 0,
+                                       &Shape::descriptor};
+const snakehead::Descriptor Shape::descriptor{"Shape", &::snk::abc::ABC::descriptor,
+                                              &Shape::gc_type, "__main__",
+                                              snakehead::type_id("__main__", "Shape"),
                                               snakehead::Kind::Class, 0,
                                               snakehead::object_offset_of<Shape>, 1,
-                                              snakehead::ancestors<::abc::ABC>};
+                                              snakehead::ancestors<::snk::abc::ABC>};
 
 // L22: def __init__(self, side: float) -> None:
 void Square::init_(double side)
@@ -105,7 +107,7 @@ const snakehead::Descriptor Square::descriptor{"Square", &Shape::descriptor, &Sq
                                                "__main__", snakehead::type_id("__main__", "Square"),
                                                snakehead::Kind::Class, 0,
                                                snakehead::object_offset_of<Square>, 2,
-                                               snakehead::ancestors<::abc::ABC, Shape>};
+                                               snakehead::ancestors<::snk::abc::ABC, Shape>};
 
 // (the __init__ @dataclass generates)
 void Circle::init_(double r)
@@ -143,7 +145,7 @@ const snakehead::Descriptor Circle::descriptor{"Circle", &Shape::descriptor, &Ci
                                                "__main__", snakehead::type_id("__main__", "Circle"),
                                                snakehead::Kind::Class, 0,
                                                snakehead::object_offset_of<Circle>, 2,
-                                               snakehead::ancestors<::abc::ABC, Shape>};
+                                               snakehead::ancestors<::snk::abc::ABC, Shape>};
 
 // L45: def label(self) -> str:
 snakehead::str Named::label()
@@ -157,16 +159,18 @@ snakehead::str Named::label()
 
 void Named::trace_fields(snakehead::Tracer& t) const
 {
-    ::abc::ABC::trace_fields(t);
+    ::snk::abc::ABC::trace_fields(t);
 }
 
 const snakehead::GcType Named::gc_type{sizeof(Named), &snakehead::trace_object<Named>,
-                                       ::abc::ABC::gc_type.finalize, false, 0, &Named::descriptor};
-const snakehead::Descriptor Named::descriptor{"Named", &::abc::ABC::descriptor, &Named::gc_type,
-                                              "__main__", snakehead::type_id("__main__", "Named"),
+                                       ::snk::abc::ABC::gc_type.finalize, false, 0,
+                                       &Named::descriptor};
+const snakehead::Descriptor Named::descriptor{"Named", &::snk::abc::ABC::descriptor,
+                                              &Named::gc_type, "__main__",
+                                              snakehead::type_id("__main__", "Named"),
                                               snakehead::Kind::Class, 0,
                                               snakehead::object_offset_of<Named>, 1,
-                                              snakehead::ancestors<::abc::ABC>};
+                                              snakehead::ancestors<::snk::abc::ABC>};
 
 // L49: def label(self) -> str:
 snakehead::str Tag::label()
@@ -188,7 +192,7 @@ const snakehead::Descriptor Tag::descriptor{"Tag", &Named::descriptor, &Tag::gc_
                                             snakehead::type_id("__main__", "Tag"),
                                             snakehead::Kind::Class, 0,
                                             snakehead::object_offset_of<Tag>, 2,
-                                            snakehead::ancestors<::abc::ABC, Named>};
+                                            snakehead::ancestors<::snk::abc::ABC, Named>};
 
 // L53: def main() -> None:
 void main()
@@ -215,4 +219,4 @@ void main()
     snakehead::print(true);
 }
 
-}  // namespace std_abc
+}  // namespace snk::std_abc

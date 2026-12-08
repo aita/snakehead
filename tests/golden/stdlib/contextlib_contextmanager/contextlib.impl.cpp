@@ -39,7 +39,7 @@ module contextlib;
 
 import snakehead;
 
-namespace contextlib {
+namespace snk::contextlib {
 
 // L107: def __init__(self, gen: Generator[None, None, None]) -> None:
 void GeneratorContextManagerNone_::init_(snakehead::Generator<snakehead::NoneType,
@@ -193,4 +193,4 @@ const snakehead::Descriptor GeneratorContextManagerNone_::descriptor{"contextlib
                                                                      snakehead::Kind::Class, 0,
                                                                      snakehead::object_offset_of<GeneratorContextManagerNone_>};
 
-}  // namespace contextlib
+}  // namespace snk::contextlib

@@ -38,7 +38,7 @@ module math;
 
 import snakehead;
 
-namespace math {
+namespace snk::math {
 
 // L52: def sqrt(x: float, /) -> float:
 // The square root of x.
@@ -105,9 +105,9 @@ double expm1(double x)
     return tmp_1;
 }
 
-}  // namespace math
+}  // namespace snk::math
 
-namespace math {
+namespace snk::math {
 
 // L82: def _log(x: float, /) -> float:
 double _log(double x)
@@ -119,9 +119,9 @@ double _log(double x)
     return tmp_1;
 }
 
-}  // namespace math
+}  // namespace snk::math
 
-namespace math {
+namespace snk::math {
 
 // L89: def log(x: float, base: float | None = None, /) -> float:
 // The natural logarithm of x, or the logarithm of x to the base.
@@ -440,9 +440,9 @@ double dist(snakehead::Iterator<double>* p, snakehead::Iterator<double>* q)
     return snakehead::math::vector_norm(vec, biggest, found_nan);
 }
 
-}  // namespace math
+}  // namespace snk::math
 
-namespace math {
+namespace snk::math {
 
 // L249: def _vector_norm(vec: list[float], biggest: float, found_nan: bool, /) -> float:
 double _vector_norm(snakehead::list<double> vec, double biggest, bool found_nan)
@@ -450,9 +450,9 @@ double _vector_norm(snakehead::list<double> vec, double biggest, bool found_nan)
     return snakehead::math::vector_norm(vec, biggest, found_nan);
 }
 
-}  // namespace math
+}  // namespace snk::math
 
-namespace math {
+namespace snk::math {
 
 // L256: def erf(x: float, /) -> float:
 // The error function at x.
@@ -494,9 +494,9 @@ double lgamma(double x)
     return tmp_1;
 }
 
-}  // namespace math
+}  // namespace snk::math
 
-namespace math {
+namespace snk::math {
 
 // L283: def _floor(x: float, /) -> int:
 snakehead::Int _floor(double x)
@@ -528,9 +528,9 @@ snakehead::Int _trunc(double x)
     return tmp_1;
 }
 
-}  // namespace math
+}  // namespace snk::math
 
-namespace math {
+namespace snk::math {
 
 // L302: def floor(x: int | float, /) -> int:
 // The largest int not above x.
@@ -627,9 +627,9 @@ double ldexp(double x, snakehead::Int i)
     return tmp_1;
 }
 
-}  // namespace math
+}  // namespace snk::math
 
-namespace math {
+namespace snk::math {
 
 // L368: def _frexp_mantissa(x: float, /) -> float:
 double _frexp_mantissa(double x)
@@ -643,9 +643,9 @@ snakehead::Int _frexp_exponent(double x)
     return snakehead::math::frexp_exponent(x);
 }
 
-}  // namespace math
+}  // namespace snk::math
 
-namespace math {
+namespace snk::math {
 
 // L375: def frexp(x: float, /) -> tuple[float, int]:
 // (m, e) with x == m * 2 ** e and 0.5 <= abs(m) < 1; (x, 0) for a zero, an infinity, a nan.
@@ -654,9 +654,9 @@ std::pair<double, snakehead::Int> frexp(double x)
     return {snakehead::math::frexp_mantissa(x), snakehead::math::frexp_exponent(x)};
 }
 
-}  // namespace math
+}  // namespace snk::math
 
-namespace math {
+namespace snk::math {
 
 // L381: def _modf_fraction(x: float, /) -> float:
 double _modf_fraction(double x)
@@ -670,9 +670,9 @@ double _modf_integer(double x)
     return snakehead::math::modf_integer(x);
 }
 
-}  // namespace math
+}  // namespace snk::math
 
-namespace math {
+namespace snk::math {
 
 // L388: def modf(x: float, /) -> tuple[float, float]:
 // The fractional and the integer part of x, both with the sign of x.
@@ -681,9 +681,9 @@ std::pair<double, double> modf(double x)
     return {snakehead::math::modf_fraction(x), snakehead::math::modf_integer(x)};
 }
 
-}  // namespace math
+}  // namespace snk::math
 
-namespace math {
+namespace snk::math {
 
 // L394: def _nextafter(x: float, y: float, /) -> float:
 double _nextafter(double x, double y)
@@ -701,9 +701,9 @@ double _nextafter_steps(double x, double y, snakehead::Int steps)
     return tmp_1;
 }
 
-}  // namespace math
+}  // namespace snk::math
 
-namespace math {
+namespace snk::math {
 
 // L401: def nextafter(x: float, y: float, /, *, steps: int | None = None) -> float:
 // The float after x toward y (steps of them).
@@ -950,7 +950,7 @@ snakehead::Int lcm(snakehead::tuple_of<snakehead::Int> integers)
     for (snakehead::Int a_item_2 : integers) {
         a = a_item_2;
         // L546: q = r // gcd(r, a)
-        snakehead::Int gcd_1 = ::math::gcd(snakehead::tuple_of<snakehead::Int>{r, a});
+        snakehead::Int gcd_1 = ::snk::math::gcd(snakehead::tuple_of<snakehead::Int>{r, a});
         SNK_CHECK(546);
         snakehead::Int q = snakehead::floordiv(r, gcd_1);
         r = (q < 0 ? -q : q) * snakehead::abs_int(a);
@@ -958,9 +958,9 @@ snakehead::Int lcm(snakehead::tuple_of<snakehead::Int> integers)
     return r;
 }
 
-}  // namespace math
+}  // namespace snk::math
 
-namespace math {
+namespace snk::math {
 
 // L551: def _bit_length(n: int) -> int:
 // n.bit_length() of an n >= 0.
@@ -974,9 +974,9 @@ snakehead::Int _bit_length(snakehead::Int n)
     return bits;
 }
 
-}  // namespace math
+}  // namespace snk::math
 
-namespace math {
+namespace snk::math {
 
 // L560: def isqrt(n: int, /) -> int:
 // The integer square root of n: the largest a with a * a <= n.
@@ -991,7 +991,7 @@ snakehead::Int isqrt(snakehead::Int n)
     if (n == 0) {
         return 0;
     }
-    snakehead::Int c = snakehead::floordiv(::math::_bit_length(n) - 1, snakehead::Int(2));
+    snakehead::Int c = snakehead::floordiv(::snk::math::_bit_length(n) - 1, snakehead::Int(2));
     snakehead::Int a = 1;
     snakehead::Int d = 0;
     // L569: for s in reversed(range(_bit_length(c))):
@@ -999,7 +999,7 @@ snakehead::Int isqrt(snakehead::Int n)
     //           d = c >> s
     //           a = (a << d - prev - 1) + (n >> 2 * c - prev - d + 1) // a
     snakehead::Int s_from_1 = snakehead::Int(0);
-    snakehead::Int s_to_1 = ::math::_bit_length(c);
+    snakehead::Int s_to_1 = ::snk::math::_bit_length(c);
     snakehead::Int s_by_1 = snakehead::Int(1);
     std::uint64_t s_left_1 = snakehead::range_count(s_from_1, s_to_1, s_by_1);
     for (std::int64_t s = snakehead::range_last(s_from_1, s_to_1,
@@ -1076,7 +1076,7 @@ snakehead::Int perm(snakehead::Int n, std::variant<snakehead::Int, std::monostat
     SNK_LIB_FRAME(snakehead::Int);
     if (k.index() == 1) {
         // L620: return factorial(n)
-        snakehead::Int factorial_1 = ::math::factorial(n);
+        snakehead::Int factorial_1 = ::snk::math::factorial(n);
         SNK_CHECK(620);
         return factorial_1;
     }
@@ -1107,12 +1107,12 @@ void __snk_top()
     // L44: inf: Final = float("inf")
     double tmp_1 = snakehead::parse_float("inf");
     SNK_CHECK(44);
-    ::math::inf = tmp_1;
+    ::snk::math::inf = tmp_1;
     SNK_CHECK(44);
     // L45: nan: Final = float("nan")
     double tmp_2 = snakehead::parse_float("nan");
     SNK_CHECK(45);
-    ::math::nan = tmp_2;
+    ::snk::math::nan = tmp_2;
     SNK_CHECK(45);
 }
 
@@ -1130,4 +1130,4 @@ void __snk_init()
     }
 }
 
-}  // namespace math
+}  // namespace snk::math

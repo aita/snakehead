@@ -78,26 +78,26 @@ f 227 232 94 <lambda>
 244 65 print(apply(check_positive, 3))
 247 66 try:
 251 67 print(apply(check_positive, -1))
-l 248 254
-256 69 print("caught", e.why)
-l 255 257
-258 66 try:
-259 70 limit = 10
-260 72 def capped(x: int) -> int:
-262 76 print(apply_all([check_positive, capped, lambda x: x - 1], 20))
-269 77 print(apply_all([check_positive, capped], -5))
-273 78 attempts = 0
-274 80 def flaky() -> None:
-276 85 print(run(flaky), run(flaky), attempts)
-281 86 g = Gate(5)
-283 87 check = g.pass_
-285 88 print(check(4), apply(g.pass_, 5))
-290 89 try:
-293 90 check(6)
-l 291 295
-297 92 print("gate:", e.why)
-l 296 298
-299 89 try:
-301 93 print(first_of([1, 5, 9], lambda x: x > 4))
-307 94 print(first_of(["a", "b"], lambda s: s == "z"))
-f 238 312 64 main
+l 248 255
+257 69 print("caught", e.why)
+l 256 258
+259 66 try:
+260 70 limit = 10
+261 72 def capped(x: int) -> int:
+263 76 print(apply_all([check_positive, capped, lambda x: x - 1], 20))
+270 77 print(apply_all([check_positive, capped], -5))
+274 78 attempts = 0
+275 80 def flaky() -> None:
+277 85 print(run(flaky), run(flaky), attempts)
+282 86 g = Gate(5)
+284 87 check = g.pass_
+286 88 print(check(4), apply(g.pass_, 5))
+292 89 try:
+295 90 check(6)
+l 293 297
+299 92 print("gate:", e.why)
+l 298 300
+301 89 try:
+303 93 print(first_of([1, 5, 9], lambda x: x > 4))
+309 94 print(first_of(["a", "b"], lambda s: s == "z"))
+f 238 314 64 main

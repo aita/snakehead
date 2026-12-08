@@ -19,7 +19,7 @@ import pc;
 import pc.a;
 import pc.b;
 
-namespace pkgcycle {
+namespace snk::pkgcycle {
 
 // L9: def main() -> None:
 void main()
@@ -28,11 +28,11 @@ void main()
     SNK_FRAME(void);
     SNK_ENTER();
     // L10: print("main", pc.a.LIMIT, b.load(), b.read())
-    snakehead::Int load_1 = ::pc::b::load();
+    snakehead::Int load_1 = ::snk::pc::b::load();
     SNK_CHECK(10);
-    snakehead::Int read_1 = ::pc::b::read();
+    snakehead::Int read_1 = ::snk::pc::b::read();
     SNK_CHECK(10);
-    snakehead::print("main", ::pc::a::LIMIT, load_1, read_1);
+    snakehead::print("main", ::snk::pc::a::LIMIT, load_1, read_1);
 }
 
 // pkgcycle.py's top, which the initialisation runs.
@@ -41,9 +41,9 @@ void __snk_top()
     static constexpr snakehead::Function fn_{"<module>", "pkgcycle.py", 1};
     SNK_FRAME(void);
     SNK_ENTER();
-    ::pc::a::__snk_init();
+    ::snk::pc::a::__snk_init();
     SNK_CHECK(5);
-    ::pc::b::__snk_init();
+    ::snk::pc::b::__snk_init();
     SNK_CHECK(6);
 }
 
@@ -65,10 +65,10 @@ void __snk_init()
 void __snk_start()
 {
     SNK_LIB_FRAME(void);
-    ::pkgcycle::__snk_init();
+    ::snk::pkgcycle::__snk_init();
     SNK_CHECK(9);
-    ::pkgcycle::main();
+    ::snk::pkgcycle::main();
     SNK_CHECK(9);
 }
 
-}  // namespace pkgcycle
+}  // namespace snk::pkgcycle

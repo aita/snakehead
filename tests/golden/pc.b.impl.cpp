@@ -14,7 +14,7 @@ module pc.b.cycle_;
 import snakehead;
 import pc;
 
-namespace pc::b {
+namespace snk::pc::b {
 
 // L7: def load() -> int:
 snakehead::Int load()
@@ -22,20 +22,20 @@ snakehead::Int load()
     static constexpr snakehead::Function fn_{"load", "pc/b.py", 7};
     SNK_FRAME(snakehead::Int);
     SNK_ENTER();
-    ::pc::a::__snk_init();
+    ::snk::pc::a::__snk_init();
     SNK_CHECK(8);
-    if (::pc::a::__snk_at <= 4) {
+    if (::snk::pc::a::__snk_at <= 4) {
         // L8:     from pc.a import LIMIT
         SNK_RAISE(snakehead::exception_with<snakehead::ImportError>(snakehead::box(snakehead::str("cannot import name 'LIMIT' from partially initialized module 'pc.a' (most likely due to a circular import) (pc/a.py)"))),
                   8);
     }
     // L8: from pc.a import LIMIT
-    if (::pc::a::__snk_at <= 4) {
+    if (::snk::pc::a::__snk_at <= 4) {
         // L8: from pc.a import LIMIT
         SNK_RAISE(snakehead::exception_with<snakehead::AttributeError>(snakehead::box(snakehead::str("partially initialized module 'pc.a' from 'pc/a.py' has no attribute 'LIMIT' (most likely due to a circular import)"))),
                   8);
     }
-    snakehead::Int __snk_read8_4_2 = ::pc::a::LIMIT;
+    snakehead::Int __snk_read8_4_2 = ::snk::pc::a::LIMIT;
     snakehead::Int LIMIT = __snk_read8_4_2;
     return LIMIT;
 }
@@ -47,12 +47,12 @@ snakehead::Int read()
     SNK_FRAME(snakehead::Int);
     SNK_ENTER();
     // L13: return a.LIMIT
-    if (::pc::a::__snk_at <= 4) {
+    if (::snk::pc::a::__snk_at <= 4) {
         // L13: a.LIMIT
         SNK_RAISE(snakehead::exception_with<snakehead::AttributeError>(snakehead::box(snakehead::str("partially initialized module 'pc.a' from 'pc/a.py' has no attribute 'LIMIT' (most likely due to a circular import)"))),
                   13);
     }
-    snakehead::Int __snk_read13_11_1 = ::pc::a::LIMIT;
+    snakehead::Int __snk_read13_11_1 = ::snk::pc::a::LIMIT;
     return __snk_read13_11_1;
 }
 
@@ -62,14 +62,14 @@ void __snk_top()
     static constexpr snakehead::Function fn_{"<module>", "pc/b.py", 1};
     SNK_FRAME(void);
     SNK_ENTER();
-    ::pc::a::__snk_init();
+    ::snk::pc::a::__snk_init();
     SNK_CHECK(2);
     snakehead::print("b: start");
     snakehead::try_(
         [&] {
             SNK_FRAME(void);
             // L17: print(load())
-            snakehead::Int load_1 = ::pc::b::load();
+            snakehead::Int load_1 = ::snk::pc::b::load();
             SNK_CHECK(17);
             snakehead::print(load_1);
         },
@@ -81,7 +81,7 @@ void __snk_top()
         [&] {
             SNK_FRAME(void);
             // L21: print(read())
-            snakehead::Int read_1 = ::pc::b::read();
+            snakehead::Int read_1 = ::snk::pc::b::read();
             SNK_CHECK(21);
             snakehead::print(read_1);
         },
@@ -106,4 +106,4 @@ void __snk_init()
     }
 }
 
-}  // namespace pc::b
+}  // namespace snk::pc::b

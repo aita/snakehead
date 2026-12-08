@@ -14,7 +14,7 @@ module str_translate_fault;
 
 import snakehead;
 
-namespace str_translate_fault {
+namespace snk::str_translate_fault {
 
 // L5: def table(n: int) -> dict[int, int]:
 snakehead::dict<snakehead::Int, snakehead::Int> table(snakehead::Int n)
@@ -39,17 +39,17 @@ void main()
     SNK_FRAME(void);
     SNK_ENTER();
     // L10: print("abc".translate(table(0x110000)))
-    snakehead::dict<snakehead::Int, snakehead::Int> table_1 = ::str_translate_fault::table(1114112);
+    snakehead::dict<snakehead::Int, snakehead::Int> table_1 = ::snk::str_translate_fault::table(1114112);
     SNK_CHECK(10);
     snakehead::str tmp_1 = snakehead::str_translate("abc", table_1);
     SNK_CHECK(10);
     snakehead::print(tmp_1);
     // L11: print("xyz".translate(table(0x110000)))
-    snakehead::dict<snakehead::Int, snakehead::Int> table_2 = ::str_translate_fault::table(1114112);
+    snakehead::dict<snakehead::Int, snakehead::Int> table_2 = ::snk::str_translate_fault::table(1114112);
     SNK_CHECK(11);
     snakehead::str tmp_2 = snakehead::str_translate("xyz", table_2);
     SNK_CHECK(11);
     snakehead::print(tmp_2);
 }
 
-}  // namespace str_translate_fault
+}  // namespace snk::str_translate_fault

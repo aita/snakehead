@@ -17,7 +17,7 @@ export module any_features;
 
 import snakehead;
 
-export namespace any_features {
+export namespace snk::any_features {
 
 // L11: @dataclass
 // L12: class Event:
@@ -161,4 +161,4 @@ struct note_closure_109_4 {
 // L84: def main() -> None:
 void main();
 
-}  // namespace any_features
+}  // namespace snk::any_features

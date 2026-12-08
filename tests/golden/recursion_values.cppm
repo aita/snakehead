@@ -15,7 +15,7 @@ export module recursion_values;
 
 import snakehead;
 
-export namespace recursion_values {
+export namespace snk::recursion_values {
 
 snakehead::Int inc(snakehead::Int n);
 snakehead::Int apply_int(snakehead::fn<snakehead::Int(snakehead::Int)> f, snakehead::Int x);
@@ -79,4 +79,4 @@ snakehead::Int total(snakehead::list<Shape*> shapes);
 // L53: def main() -> None:
 void main();
 
-}  // namespace recursion_values
+}  // namespace snk::recursion_values

@@ -18,7 +18,7 @@ module contextlib_suppress;
 import snakehead;
 import contextlib;
 
-namespace contextlib_suppress {
+namespace snk::contextlib_suppress {
 
 void AppError::trace_fields(snakehead::Tracer&) const {}
 
@@ -173,7 +173,7 @@ bool lookups::__snk_step(snakehead::Int& out)
                 return snakehead::raised_out(this);
             }
             // L50: with suppress(IndexError):
-            with_1 = snakehead::init(snakehead::make<::contextlib::suppress>(),
+            with_1 = snakehead::init(snakehead::make<::snk::contextlib::suppress>(),
                                      snakehead::tuple_of<const snakehead::Descriptor*>{&snakehead::IndexError::descriptor});
             with_1->enter_();
         case 1:;
@@ -254,23 +254,23 @@ void main()
     static constexpr snakehead::Function fn_{"main", "contextlib_suppress.py", 55};
     SNK_FRAME(void);
     SNK_ENTER();
-    snakehead::stack<::contextlib::suppress> suppress_obj;
-    snakehead::stack<::contextlib::suppress> suppress_obj_1;
-    snakehead::stack<::contextlib::suppress> suppress_obj_2;
-    snakehead::stack<::contextlib::suppress> suppress_obj_3;
-    snakehead::stack<::contextlib::suppress> suppress_obj_4;
-    snakehead::stack<::contextlib::suppress> suppress_obj_5;
-    snakehead::stack<::contextlib::suppress> suppress_obj_6;
-    snakehead::stack<::contextlib::suppress> suppress_obj_7;
-    snakehead::stack<::contextlib::suppress> suppress_obj_8;
-    snakehead::stack<::contextlib::suppress> suppress_obj_9;
-    snakehead::stack<::contextlib::closing> closing_obj;
-    snakehead::stack<::contextlib::closing> closing_obj_1;
-    snakehead::stack<::contextlib::NullContext_> _nullcontext_obj;
-    snakehead::stack<::contextlib::nullcontext<snakehead::Int>> nullcontext_obj;
-    snakehead::stack<::contextlib::nullcontext<snakehead::str>> nullcontext_obj_1;
-    snakehead::stack<::contextlib::suppress> suppress_obj_10;
-    snakehead::stack<::contextlib::suppress> suppress_obj_11;
+    snakehead::stack<::snk::contextlib::suppress> suppress_obj;
+    snakehead::stack<::snk::contextlib::suppress> suppress_obj_1;
+    snakehead::stack<::snk::contextlib::suppress> suppress_obj_2;
+    snakehead::stack<::snk::contextlib::suppress> suppress_obj_3;
+    snakehead::stack<::snk::contextlib::suppress> suppress_obj_4;
+    snakehead::stack<::snk::contextlib::suppress> suppress_obj_5;
+    snakehead::stack<::snk::contextlib::suppress> suppress_obj_6;
+    snakehead::stack<::snk::contextlib::suppress> suppress_obj_7;
+    snakehead::stack<::snk::contextlib::suppress> suppress_obj_8;
+    snakehead::stack<::snk::contextlib::suppress> suppress_obj_9;
+    snakehead::stack<::snk::contextlib::closing> closing_obj;
+    snakehead::stack<::snk::contextlib::closing> closing_obj_1;
+    snakehead::stack<::snk::contextlib::NullContext_> _nullcontext_obj;
+    snakehead::stack<::snk::contextlib::nullcontext<snakehead::Int>> nullcontext_obj;
+    snakehead::stack<::snk::contextlib::nullcontext<snakehead::str>> nullcontext_obj_1;
+    snakehead::stack<::snk::contextlib::suppress> suppress_obj_10;
+    snakehead::stack<::snk::contextlib::suppress> suppress_obj_11;
     snakehead::with_(snk_fn_, 56, snakehead::init(suppress_obj.make(),
                                                   snakehead::tuple_of<const snakehead::Descriptor*>{&snakehead::KeyError::descriptor, &snakehead::IndexError::descriptor}), [&](void) {
         snakehead::dict<snakehead::str, snakehead::Int> d;
@@ -360,7 +360,7 @@ void main()
     // L87: print(list(lookups()))
     snakehead::list<snakehead::Int> __snk_comp_87_15;
     snakehead::Int __snk_elt_87_15;
-    ::contextlib_suppress::lookups* lookups_1 = snakehead::make<::contextlib_suppress::lookups>();
+    ::snk::contextlib_suppress::lookups* lookups_1 = snakehead::make<::snk::contextlib_suppress::lookups>();
     snakehead::try_(
         [&] {
             SNK_FRAME(void);
@@ -378,7 +378,7 @@ void main()
     Resource* r = snakehead::init(snakehead::make<Resource>(), "a");
     SNK_CHECK(88);
     snakehead::with_(snk_fn_, 89, snakehead::init(closing_obj.make(),
-                                                  snakehead::make<::contextlib::SupportsClose_of_<Resource*>>(r)), [&](::contextlib::SupportsClose_*) {
+                                                  snakehead::make<::snk::contextlib::SupportsClose_of_<Resource*>>(r)), [&](::snk::contextlib::SupportsClose_*) {
         snakehead::print("using", r->name);
     });
     SNK_PASS
@@ -391,7 +391,7 @@ void main()
             Resource* resource_1 = snakehead::init(snakehead::make<Resource>(), "b");
             SNK_CHECK(93);
             snakehead::with_(snk_fn_, 93, snakehead::init(closing_obj_1.make(),
-                                                          snakehead::make<::contextlib::SupportsClose_of_<Resource*>>(resource_1)), [&](::contextlib::SupportsClose_*) {
+                                                          snakehead::make<::snk::contextlib::SupportsClose_of_<Resource*>>(resource_1)), [&](::snk::contextlib::SupportsClose_*) {
                 SNK_FRAME(void);
                 // L94: raise KeyError("b")
                 SNK_RAISE(snakehead::exception_with<snakehead::KeyError>(snakehead::box(snakehead::str("b"))),
@@ -484,7 +484,7 @@ void __snk_top()
     static constexpr snakehead::Function fn_{"<module>", "contextlib_suppress.py", 1};
     SNK_FRAME(void);
     SNK_ENTER();
-    ::contextlib_suppress::main();
+    ::snk::contextlib_suppress::main();
     SNK_CHECK(117);
 }
 
@@ -506,8 +506,8 @@ void __snk_init()
 void __snk_start()
 {
     SNK_LIB_FRAME(void);
-    ::contextlib_suppress::__snk_init();
+    ::snk::contextlib_suppress::__snk_init();
     SNK_CHECK(1);
 }
 
-}  // namespace contextlib_suppress
+}  // namespace snk::contextlib_suppress

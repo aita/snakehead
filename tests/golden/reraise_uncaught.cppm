@@ -14,7 +14,7 @@ export module reraise_uncaught;
 
 import snakehead;
 
-export namespace reraise_uncaught {
+export namespace snk::reraise_uncaught {
 
 // L5: def rethrow() -> None:
 void rethrow();
@@ -34,4 +34,4 @@ void __snk_init();
 // L24: main()
 void __snk_start();
 
-}  // namespace reraise_uncaught
+}  // namespace snk::reraise_uncaught

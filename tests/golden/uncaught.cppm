@@ -14,7 +14,7 @@ export module uncaught;
 
 import snakehead;
 
-export namespace uncaught {
+export namespace snk::uncaught {
 
 // L5: class Shape:
 struct Shape : snakehead::Object {
@@ -62,4 +62,4 @@ snakehead::Int middle(snakehead::Int n);
 // L39: def main() -> None:
 void main();
 
-}  // namespace uncaught
+}  // namespace snk::uncaught

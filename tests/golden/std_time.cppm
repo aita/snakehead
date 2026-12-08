@@ -15,11 +15,11 @@ module;
 export module std_time;
 
 import snakehead;
-import __snk_u_time;
+import time;
 
-export namespace std_time {
+export namespace snk::std_time {
 
 // L8: def main() -> None:
 void main();
 
-}  // namespace std_time
+}  // namespace snk::std_time

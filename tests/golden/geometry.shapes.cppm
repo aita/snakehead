@@ -15,17 +15,17 @@ import snakehead;
 import geometry;
 import geometry.vec;
 
-export namespace geometry::shapes {
+export namespace snk::geometry::shapes {
 
 // L5: class Shape:
 struct Shape : snakehead::Object {
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
     snakehead::str name{};
-    ::geometry::vec::Vec at{};
+    ::snk::geometry::vec::Vec at{};
 
     // L6: def __init__(self, name: str, at: Vec) -> None:
-    void init_(snakehead::str name, const ::geometry::vec::Vec& at);
+    void init_(snakehead::str name, const ::snk::geometry::vec::Vec& at);
 
     // L10: def area(self) -> float:
     virtual double area();
@@ -43,7 +43,7 @@ struct Square : Shape {
     double side{};
 
     // L18: def __init__(self, at: Vec, side: float) -> None:
-    void init_(const ::geometry::vec::Vec& at, double side);
+    void init_(const ::snk::geometry::vec::Vec& at, double side);
 
     // L22: def area(self) -> float:
     double area() override;
@@ -58,4 +58,4 @@ double total_area(snakehead::list<Shape*> shapes);
 // The largest dot product of two positions.
 double spread(snakehead::list<Shape*> shapes);
 
-}  // namespace geometry::shapes
+}  // namespace snk::geometry::shapes

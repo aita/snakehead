@@ -15,7 +15,7 @@ export module parsing;
 
 import snakehead;
 
-export namespace parsing {
+export namespace snk::parsing {
 
 // L7: class Box:
 struct Box : snakehead::Object {
@@ -38,4 +38,4 @@ snakehead::str describe(Box* b);
 // L26: def main() -> None:
 void main();
 
-}  // namespace parsing
+}  // namespace snk::parsing

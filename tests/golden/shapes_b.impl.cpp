@@ -14,7 +14,7 @@ module shapes_b.cycle_;
 
 import snakehead;
 
-namespace shapes_b {
+namespace snk::shapes_b {
 
 // L10: def __init__(self, side: int) -> None:
 void Square::init_(snakehead::Int side)
@@ -36,27 +36,28 @@ snakehead::Int Square::area()
 
 void Square::trace_fields(snakehead::Tracer& t) const
 {
-    ::shapes_a::Shape::trace_fields(t);
+    ::snk::shapes_a::Shape::trace_fields(t);
     snakehead::trace(t, this->side);
 }
 
 const snakehead::GcType Square::gc_type{sizeof(Square), &snakehead::trace_object<Square>,
-                                        ::shapes_a::Shape::gc_type.finalize, false, 0,
+                                        ::snk::shapes_a::Shape::gc_type.finalize, false, 0,
                                         &Square::descriptor};
-const snakehead::Descriptor Square::descriptor{"shapes_b.Square", &::shapes_a::Shape::descriptor,
+const snakehead::Descriptor Square::descriptor{"shapes_b.Square",
+                                               &::snk::shapes_a::Shape::descriptor,
                                                &Square::gc_type, "shapes_b",
                                                snakehead::type_id("shapes_b", "Square"),
                                                snakehead::Kind::Class, 0,
                                                snakehead::object_offset_of<Square>, 1,
-                                               snakehead::ancestors<::shapes_a::Shape>};
+                                               snakehead::ancestors<::snk::shapes_a::Shape>};
 
 // L17: def label(s: Shape) -> str:
-snakehead::str label(::shapes_a::Shape* s)
+snakehead::str label(::snk::shapes_a::Shape* s)
 {
     static constexpr snakehead::Function fn_{"label", "shapes_b.py", 17};
     SNK_FRAME(snakehead::str);
     SNK_ENTER();
-    return "shape #" + snakehead::to_str(::shapes_a::count);
+    return "shape #" + snakehead::to_str(::snk::shapes_a::count);
 }
 
 // shapes_b.py's top, which the initialisation runs.
@@ -65,7 +66,7 @@ void __snk_top()
     static constexpr snakehead::Function fn_{"<module>", "shapes_b.py", 1};
     SNK_FRAME(void);
     SNK_ENTER();
-    ::shapes_a::__snk_init();
+    ::snk::shapes_a::__snk_init();
     SNK_CHECK(3);
     snakehead::print("shapes_b: start");
     snakehead::print("shapes_b: end");
@@ -85,4 +86,4 @@ void __snk_init()
     }
 }
 
-}  // namespace shapes_b
+}  // namespace snk::shapes_b

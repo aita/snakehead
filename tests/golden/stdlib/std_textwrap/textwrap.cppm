@@ -26,7 +26,7 @@ export module textwrap;
 
 import snakehead;
 
-export namespace textwrap {
+export namespace snk::textwrap {
 
 // L22: def dedent(text: str) -> str:
 // text without the whitespace every line begins with (tabs and spaces are not equal);
@@ -39,4 +39,4 @@ snakehead::str dedent(snakehead::str text);
 snakehead::str indent(snakehead::str text, snakehead::str prefix,
                       snakehead::fn<bool(snakehead::str)> predicate = nullptr);
 
-}  // namespace textwrap
+}  // namespace snk::textwrap

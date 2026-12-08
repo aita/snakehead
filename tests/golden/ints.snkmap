@@ -40,9 +40,9 @@ f 93 108 42 last_index
 f 112 125 50 countdown
 128 57 def main() -> None:
 134 58 print(triangle(LIMIT), mixed(5), weighted([3, 1, 4, 1, 5]))
-141 59 floors()
-144 60 print(last_index([2, 7, 2, 9], 2), countdown(10), LIMIT * 2)
-150 61 k = -7
-151 62 for i in range(-2, 3):
-152 63 print(abs(i), abs(k * i), abs(-LIMIT))
-f 129 155 57 main
+142 59 floors()
+145 60 print(last_index([2, 7, 2, 9], 2), countdown(10), LIMIT * 2)
+151 61 k = -7
+152 62 for i in range(-2, 3):
+153 63 print(abs(i), abs(k * i), abs(-LIMIT))
+f 129 156 57 main

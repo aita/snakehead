@@ -15,7 +15,7 @@ module key_raises;
 
 import snakehead;
 
-namespace key_raises {
+namespace snk::key_raises {
 
 // L56: def __enter__(self) -> None:
 void Quiet::enter_()
@@ -32,7 +32,7 @@ bool Quiet::exit_(snakehead::BaseException*)
     SNK_FRAME(bool);
     SNK_ENTER();
     // L61: return note("exit")
-    ::key_raises::note("exit");
+    ::snk::key_raises::note("exit");
     SNK_CHECK(61);
     return false;
     return false;
@@ -68,7 +68,7 @@ snakehead::Int deep(snakehead::Int n)
     SNK_FRAME(snakehead::Int);
     SNK_ENTER_POLL();
     // L14: return deep(n + 1)
-    snakehead::Int deep_1 = ::key_raises::deep(n + 1);
+    snakehead::Int deep_1 = ::snk::key_raises::deep(n + 1);
     SNK_CHECK(14);
     return deep_1;
 }
@@ -82,7 +82,7 @@ snakehead::Int deep_key(snakehead::Int n)
     // L18: return deep(0) if n == 1 else n
     snakehead::Int value_1;
     if (n == 1) {
-        snakehead::Int deep_1 = ::key_raises::deep(0);
+        snakehead::Int deep_1 = ::snk::key_raises::deep(0);
         SNK_CHECK(18);
         value_1 = deep_1;
     } else {
@@ -111,7 +111,7 @@ void sorts()
     snakehead::try_(
         [&] {
             SNK_FRAME(void);
-            xs.sort_by(::key_raises::key, false);
+            xs.sort_by(::snk::key_raises::key, false);
             SNK_CHECK(24);
         },
         snakehead::quiet(snakehead::except<snakehead::ValueError>([&](snakehead::ValueError*) {
@@ -121,7 +121,7 @@ void sorts()
     snakehead::try_(
         [&] {
             SNK_FRAME(void);
-            xs.sort_by(::key_raises::key, true);
+            xs.sort_by(::snk::key_raises::key, true);
             SNK_CHECK(28);
         },
         snakehead::quiet(snakehead::except<snakehead::ValueError>([&](snakehead::ValueError*) {
@@ -131,7 +131,7 @@ void sorts()
     snakehead::try_(
         [&] {
             SNK_FRAME(void);
-            xs.sort_by(::key_raises::deep_key, false);
+            xs.sort_by(::snk::key_raises::deep_key, false);
             SNK_CHECK(32);
         },
         snakehead::quiet(snakehead::except<snakehead::RecursionError>([&](snakehead::RecursionError*) {
@@ -142,7 +142,7 @@ void sorts()
         [&] {
             SNK_FRAME(void);
             // L36: print(sorted(xs, key=key))
-            snakehead::list<snakehead::Int> tmp_1 = snakehead::sorted_by(xs, ::key_raises::key,
+            snakehead::list<snakehead::Int> tmp_1 = snakehead::sorted_by(xs, ::snk::key_raises::key,
                                                                          false);
             SNK_CHECK(36);
             snakehead::print(tmp_1);
@@ -155,7 +155,7 @@ void sorts()
         [&] {
             SNK_FRAME(void);
             // L40: print(min(xs, key=key))
-            snakehead::Int tmp_2 = snakehead::list_min_by(xs, ::key_raises::key);
+            snakehead::Int tmp_2 = snakehead::list_min_by(xs, ::snk::key_raises::key);
             SNK_CHECK(40);
             snakehead::print(tmp_2);
         },
@@ -167,7 +167,7 @@ void sorts()
         [&] {
             SNK_FRAME(void);
             // L44: print(max(5, 2, 7, key=key))
-            snakehead::Int tmp_3 = snakehead::max_by(::key_raises::key, 5, 2, 7);
+            snakehead::Int tmp_3 = snakehead::max_by(::snk::key_raises::key, 5, 2, 7);
             SNK_CHECK(44);
             snakehead::print(tmp_3);
         },
@@ -208,9 +208,9 @@ void main()
     static constexpr snakehead::Function fn_{"main", "key_raises.py", 69};
     SNK_FRAME(void);
     SNK_ENTER();
-    ::key_raises::sorts();
+    ::snk::key_raises::sorts();
     SNK_CHECK(70);
-    ::key_raises::exits();
+    ::snk::key_raises::exits();
     SNK_CHECK(71);
 }
 
@@ -220,7 +220,7 @@ void __snk_top()
     static constexpr snakehead::Function fn_{"<module>", "key_raises.py", 1};
     SNK_FRAME(void);
     SNK_ENTER();
-    ::key_raises::main();
+    ::snk::key_raises::main();
     SNK_CHECK(74);
 }
 
@@ -242,8 +242,8 @@ void __snk_init()
 void __snk_start()
 {
     SNK_LIB_FRAME(void);
-    ::key_raises::__snk_init();
+    ::snk::key_raises::__snk_init();
     SNK_CHECK(74);
 }
 
-}  // namespace key_raises
+}  // namespace snk::key_raises

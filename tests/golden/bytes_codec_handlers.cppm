@@ -16,7 +16,7 @@ export module bytes_codec_handlers;
 
 import snakehead;
 
-export namespace bytes_codec_handlers {
+export namespace snk::bytes_codec_handlers {
 
 // L6: def decoded(b: bytes, enc: str, errors: str) -> None:
 void decoded(snakehead::bytes b, snakehead::str enc, snakehead::str errors);
@@ -27,4 +27,4 @@ void encoded(snakehead::str s, snakehead::str enc, snakehead::str errors);
 // L20: def main() -> None:
 void main();
 
-}  // namespace bytes_codec_handlers
+}  // namespace snk::bytes_codec_handlers

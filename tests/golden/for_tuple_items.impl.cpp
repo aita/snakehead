@@ -17,7 +17,7 @@ module for_tuple_items;
 
 import snakehead;
 
-namespace for_tuple_items {
+namespace snk::for_tuple_items {
 
 // L6: def __init__(self, n: int) -> None:
 void R::init_(snakehead::Int n)
@@ -73,7 +73,7 @@ void main()
     SNK_FRAME(void);
     SNK_ENTER();
     // L22: print(total(1, 2, 3))
-    snakehead::Int total_1 = ::for_tuple_items::total(1, 2, 3);
+    snakehead::Int total_1 = ::snk::for_tuple_items::total(1, 2, 3);
     SNK_CHECK(22);
     snakehead::print(total_1);
     for (snakehead::str s : snakehead::list<snakehead::str>{"a", "b"}) {
@@ -116,4 +116,4 @@ void main()
     snakehead::print(n);
 }
 
-}  // namespace for_tuple_items
+}  // namespace snk::for_tuple_items

@@ -19,7 +19,7 @@ module reentry;
 import snakehead;
 import host;
 
-namespace reentry {
+namespace snk::reentry {
 
 // L12: def __init__(self, i: int) -> None:
 void Mover::init_(snakehead::Int i)
@@ -84,4 +84,4 @@ const snakehead::Descriptor Mover::descriptor{"Mover", &host::Node::descriptor, 
                                               snakehead::object_offset_of<Mover>, 1,
                                               snakehead::ancestors<host::Node>};
 
-}  // namespace reentry
+}  // namespace snk::reentry

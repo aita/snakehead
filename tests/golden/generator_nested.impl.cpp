@@ -17,7 +17,7 @@ module generator_nested;
 
 import snakehead;
 
-namespace generator_nested {
+namespace snk::generator_nested {
 
 each_gen::each_gen(snakehead::list<snakehead::Int> xs, snakehead::Int offset, snakehead::Int k,
                    snakehead::Int extra)
@@ -465,16 +465,16 @@ const snakehead::Descriptor avg_gen::descriptor{"avg_gen", nullptr, &avg_gen::gc
                                                 snakehead::Kind::Class, 0,
                                                 snakehead::object_offset_of<avg_gen>};
 
-}  // namespace generator_nested
+}  // namespace snk::generator_nested
 
-namespace generator_nested {
+namespace snk::generator_nested {
 
 snakehead::Iterator<snakehead::Int>* each_closure_11_4::operator()(snakehead::Int extra)
 {
     static constexpr snakehead::Function fn_{"each", "generator_nested.py", 11};
     SNK_FRAME(snakehead::Iterator<snakehead::Int>*);
     SNK_ENTER();
-    return snakehead::make<::generator_nested::each_gen>(xs, offset, k, extra);
+    return snakehead::make<::snk::generator_nested::each_gen>(xs, offset, k, extra);
 }
 
 void each_closure_11_4::trace_fields(snakehead::Tracer& t) const
@@ -520,7 +520,7 @@ snakehead::Iterator<snakehead::str>* walk_closure_21_4::operator()()
     static constexpr snakehead::Function fn_{"walk", "generator_nested.py", 21};
     SNK_FRAME(snakehead::Iterator<snakehead::str>*);
     SNK_ENTER();
-    return snakehead::make<::generator_nested::walk_gen>(xs, label);
+    return snakehead::make<::snk::generator_nested::walk_gen>(xs, label);
 }
 
 void walk_closure_21_4::trace_fields(snakehead::Tracer& t) const
@@ -570,7 +570,7 @@ snakehead::Iterator<snakehead::Int>* count_closure_37_4::operator()(snakehead::I
     static constexpr snakehead::Function fn_{"count", "generator_nested.py", 37};
     SNK_FRAME(snakehead::Iterator<snakehead::Int>*);
     SNK_ENTER();
-    return snakehead::make<::generator_nested::count_gen>(start, n);
+    return snakehead::make<::snk::generator_nested::count_gen>(start, n);
 }
 
 void count_closure_37_4::trace_fields(snakehead::Tracer& t) const
@@ -593,7 +593,7 @@ snakehead::Iterator<snakehead::str>* inner_closure_48_8::operator()()
     static constexpr snakehead::Function fn_{"inner", "generator_nested.py", 48};
     SNK_FRAME(snakehead::Iterator<snakehead::str>*);
     SNK_ENTER();
-    return snakehead::make<::generator_nested::inner_gen>(names, prefix);
+    return snakehead::make<::snk::generator_nested::inner_gen>(names, prefix);
 }
 
 void inner_closure_48_8::trace_fields(snakehead::Tracer& t) const
@@ -651,7 +651,7 @@ snakehead::Generator<double, double, snakehead::NoneType>* avg_closure_61_4::ope
     static constexpr snakehead::Function fn_{"avg", "generator_nested.py", 61};
     SNK_FRAME(snakehead::Generator<double, double, snakehead::NoneType>*);
     SNK_ENTER();
-    return snakehead::make<::generator_nested::avg_gen>(scale);
+    return snakehead::make<::snk::generator_nested::avg_gen>(scale);
 }
 
 void avg_closure_61_4::trace_fields(snakehead::Tracer& t) const
@@ -692,13 +692,13 @@ void main()
     SNK_FRAME(void);
     SNK_ENTER();
     // L76: print(scaled([1, 2, 3], 2))
-    snakehead::list<snakehead::Int> scaled_1 = ::generator_nested::scaled(snakehead::list<snakehead::Int>{1, 2, 3},
-                                                                          2);
+    snakehead::list<snakehead::Int> scaled_1 = ::snk::generator_nested::scaled(snakehead::list<snakehead::Int>{1, 2, 3},
+                                                                               2);
     SNK_CHECK(76);
     snakehead::print(scaled_1);
-    ::generator_nested::first_two(snakehead::list<snakehead::str>{"a", "b", "c"});
+    ::snk::generator_nested::first_two(snakehead::list<snakehead::str>{"a", "b", "c"});
     SNK_CHECK(77);
-    snakehead::fn<snakehead::Iterator<snakehead::Int>*(snakehead::Int)> c = ::generator_nested::make_counter(10);
+    snakehead::fn<snakehead::Iterator<snakehead::Int>*(snakehead::Int)> c = ::snk::generator_nested::make_counter(10);
     SNK_CHECK(78);
     snakehead::Int v;
     // L79: for v in c(3):
@@ -718,10 +718,10 @@ void main()
             snakehead::close_generator(generator_1);
         }));
     SNK_CHECK(79);
-    ::generator_nested::outer(snakehead::list<snakehead::str>{"x", "y"});
+    ::snk::generator_nested::outer(snakehead::list<snakehead::str>{"x", "y"});
     SNK_CHECK(81);
-    ::generator_nested::averages();
+    ::snk::generator_nested::averages();
     SNK_CHECK(82);
 }
 
-}  // namespace generator_nested
+}  // namespace snk::generator_nested

@@ -11,7 +11,7 @@ module generic_optional_param;
 
 import snakehead;
 
-namespace generic_optional_param {
+namespace snk::generic_optional_param {
 
 // L35: def main() -> None:
 void main()
@@ -27,13 +27,13 @@ void main()
     // L36: print(get(Box(3), 0), get(None, "d"), get(Box("x"), "y"))
     Box<snakehead::Int>* box_1 = snakehead::init(box_obj.make(), 3);
     SNK_CHECK(36);
-    snakehead::Int get_1 = ::generic_optional_param::get<snakehead::Int>(box_1, 0);
+    snakehead::Int get_1 = ::snk::generic_optional_param::get<snakehead::Int>(box_1, 0);
     SNK_CHECK(36);
-    snakehead::str get_2 = ::generic_optional_param::get<snakehead::str>(nullptr, "d");
+    snakehead::str get_2 = ::snk::generic_optional_param::get<snakehead::str>(nullptr, "d");
     SNK_CHECK(36);
     Box<snakehead::str>* box_2 = snakehead::init(box_obj_1.make(), "x");
     SNK_CHECK(36);
-    snakehead::str get_3 = ::generic_optional_param::get<snakehead::str>(box_2, "y");
+    snakehead::str get_3 = ::snk::generic_optional_param::get<snakehead::str>(box_2, "y");
     SNK_CHECK(36);
     snakehead::print(get_1, get_2, get_3);
     // L37: n = Node(1, Node(2, Node(3)))
@@ -61,4 +61,4 @@ void main()
     snakehead::print(h->b == nullptr, h->b != nullptr ? snakehead::not_none(h->b)->v : 0.0);
 }
 
-}  // namespace generic_optional_param
+}  // namespace snk::generic_optional_param

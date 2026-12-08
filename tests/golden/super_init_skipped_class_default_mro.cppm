@@ -32,14 +32,14 @@ export module super_init_skipped_class_default_mro;
 
 import snakehead;
 
-namespace super_init_skipped_class_default_mro {
+namespace snk::super_init_skipped_class_default_mro {
 
 // reflection's string pool: the names in this module's member tables (N6)
 inline constexpr char reflect_pool_[] = "x\000y\000s\000z\000";
 
-}  // namespace super_init_skipped_class_default_mro
+}  // namespace snk::super_init_skipped_class_default_mro
 
-export namespace super_init_skipped_class_default_mro {
+export namespace snk::super_init_skipped_class_default_mro {
 
 // L23: class HasY(Protocol):
 struct HasY : snakehead::Object {
@@ -1120,4 +1120,4 @@ void show(snakehead::str name, B* o);
 // L194: def main() -> None:
 void main();
 
-}  // namespace super_init_skipped_class_default_mro
+}  // namespace snk::super_init_skipped_class_default_mro

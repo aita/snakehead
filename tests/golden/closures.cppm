@@ -16,7 +16,7 @@ export module closures;
 
 import snakehead;
 
-export namespace closures {
+export namespace snk::closures {
 
 // L10: @dataclass
 // L11: class Item:
@@ -223,4 +223,4 @@ struct lambda_closure_119_30 {
 // L101: def main() -> None:
 void main();
 
-}  // namespace closures
+}  // namespace snk::closures

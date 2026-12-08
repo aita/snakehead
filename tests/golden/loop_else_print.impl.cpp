@@ -16,7 +16,7 @@ module loop_else_print;
 
 import snakehead;
 
-namespace loop_else_print {
+namespace snk::loop_else_print {
 
 // L7: def find(xs: list[int], x: int) -> int:
 snakehead::Int find(snakehead::list<snakehead::Int> xs, snakehead::Int x)
@@ -71,13 +71,15 @@ void main()
     SNK_FRAME(void);
     SNK_ENTER();
     // L29: print(find([3, 1, 4], 4), find([3, 1, 4], 9))
-    snakehead::Int find_1 = ::loop_else_print::find(snakehead::list<snakehead::Int>{3, 1, 4}, 4);
+    snakehead::Int find_1 = ::snk::loop_else_print::find(snakehead::list<snakehead::Int>{3, 1, 4},
+                                                         4);
     SNK_CHECK(29);
-    snakehead::Int find_2 = ::loop_else_print::find(snakehead::list<snakehead::Int>{3, 1, 4}, 9);
+    snakehead::Int find_2 = ::snk::loop_else_print::find(snakehead::list<snakehead::Int>{3, 1, 4},
+                                                         9);
     SNK_CHECK(29);
     snakehead::print(find_1, find_2);
     // L30: print(first_square_above(10))
-    snakehead::Int first_square_above_1 = ::loop_else_print::first_square_above(10);
+    snakehead::Int first_square_above_1 = ::snk::loop_else_print::first_square_above(10);
     SNK_CHECK(30);
     snakehead::print(first_square_above_1);
     for (snakehead::list<snakehead::Int> row : snakehead::list<snakehead::list<snakehead::Int>>{snakehead::list<snakehead::Int>{1, 2},
@@ -143,4 +145,4 @@ void main()
     snakehead::print_with(" ", "", "last without newline");
 }
 
-}  // namespace loop_else_print
+}  // namespace snk::loop_else_print

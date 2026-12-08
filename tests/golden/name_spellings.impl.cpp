@@ -17,7 +17,7 @@ module name_spellings;
 
 import snakehead;
 
-namespace name_spellings {
+namespace snk::name_spellings {
 
 // L13: def pairs() -> None:
 void pairs()
@@ -89,9 +89,9 @@ snakehead::Int params(snakehead::Int a__, snakehead::Int __snk_u_a__)
     return a__ * 100 + __snk_u_a__;
 }
 
-}  // namespace name_spellings
+}  // namespace snk::name_spellings
 
-namespace name_spellings {
+namespace snk::name_spellings {
 
 // L54: def _Foo() -> int:
 snakehead::Int Foo_()
@@ -102,9 +102,9 @@ snakehead::Int Foo_()
     return 1;
 }
 
-}  // namespace name_spellings
+}  // namespace snk::name_spellings
 
-namespace name_spellings {
+namespace snk::name_spellings {
 
 // L58: def Foo_() -> int:
 snakehead::Int __snk_u_Foo_()
@@ -121,18 +121,18 @@ void main()
     static constexpr snakehead::Function fn_{"main", "name_spellings.py", 62};
     SNK_FRAME(void);
     SNK_ENTER();
-    ::name_spellings::pairs();
+    ::snk::name_spellings::pairs();
     SNK_CHECK(63);
-    ::name_spellings::nested();
+    ::snk::name_spellings::nested();
     SNK_CHECK(64);
     // L65: print(params(1, 2), _OFFSET, OFFSET_, _Foo(), Foo_())
-    snakehead::Int params_1 = ::name_spellings::params(1, 2);
+    snakehead::Int params_1 = ::snk::name_spellings::params(1, 2);
     SNK_CHECK(65);
-    snakehead::Int _Foo_1 = ::name_spellings::Foo_();
+    snakehead::Int _Foo_1 = ::snk::name_spellings::Foo_();
     SNK_CHECK(65);
-    snakehead::Int Foo__1 = ::name_spellings::__snk_u_Foo_();
+    snakehead::Int Foo__1 = ::snk::name_spellings::__snk_u_Foo_();
     SNK_CHECK(65);
     snakehead::print(params_1, OFFSET_, __snk_u_OFFSET_, _Foo_1, Foo__1);
 }
 
-}  // namespace name_spellings
+}  // namespace snk::name_spellings

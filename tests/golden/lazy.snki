@@ -3,4 +3,4 @@ module lazy (lazy.py)
 imports registry
 def made() -> list[int]: may raise RecursionError; may allocate
 def $init() -> None: may raise RecursionError; may allocate
-cpp-interface 35a524505c83e3768a83cd77053f6f17
+cpp-interface e1a02ac21270bfa840efee46496b23ab

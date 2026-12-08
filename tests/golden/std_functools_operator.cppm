@@ -20,7 +20,7 @@ import itertools;
 import operator_;
 import string;
 
-export namespace std_functools_operator {
+export namespace snk::std_functools_operator {
 
 // L12: lambda a, b:
 struct lambda_closure_12_72 {
@@ -32,4 +32,4 @@ struct lambda_closure_12_72 {
 // L10: def main() -> None:
 void main();
 
-}  // namespace std_functools_operator
+}  // namespace snk::std_functools_operator

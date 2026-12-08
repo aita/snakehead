@@ -15,16 +15,16 @@ export module tally;
 
 import snakehead;
 
-namespace tally {
+namespace snk::tally {
 
 // L7: def _square(i: int) -> int:
 snakehead::Int _square(snakehead::Int i);
 
-}  // namespace tally
+}  // namespace snk::tally
 
-export namespace tally {
+export namespace snk::tally {
 
 // L11: def main() -> None:
 void main();
 
-}  // namespace tally
+}  // namespace snk::tally

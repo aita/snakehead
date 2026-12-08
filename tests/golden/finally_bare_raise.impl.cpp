@@ -14,7 +14,7 @@ module finally_bare_raise;
 
 import snakehead;
 
-namespace finally_bare_raise {
+namespace snk::finally_bare_raise {
 
 // L5: def in_flight() -> None:
 void in_flight()
@@ -90,7 +90,7 @@ void main()
     snakehead::try_(
         [&] {
             SNK_FRAME(void);
-            ::finally_bare_raise::in_flight();
+            ::snk::finally_bare_raise::in_flight();
             SNK_CHECK(29);
         },
         snakehead::except<snakehead::ValueError>([&](snakehead::ValueError* v) {
@@ -101,7 +101,7 @@ void main()
     snakehead::try_(
         [&] {
             SNK_FRAME(void);
-            ::finally_bare_raise::nothing_in_flight();
+            ::snk::finally_bare_raise::nothing_in_flight();
             SNK_CHECK(33);
         },
         snakehead::except<snakehead::KeyError>([&](snakehead::KeyError* k) {
@@ -117,7 +117,7 @@ void __snk_top()
     static constexpr snakehead::Function fn_{"<module>", "finally_bare_raise.py", 1};
     SNK_FRAME(void);
     SNK_ENTER();
-    ::finally_bare_raise::main();
+    ::snk::finally_bare_raise::main();
     SNK_CHECK(38);
 }
 
@@ -139,8 +139,8 @@ void __snk_init()
 void __snk_start()
 {
     SNK_LIB_FRAME(void);
-    ::finally_bare_raise::__snk_init();
+    ::snk::finally_bare_raise::__snk_init();
     SNK_CHECK(38);
 }
 
-}  // namespace finally_bare_raise
+}  // namespace snk::finally_bare_raise

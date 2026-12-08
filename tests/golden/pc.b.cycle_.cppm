@@ -13,7 +13,7 @@ export module pc.b.cycle_;
 import snakehead;
 import pc;
 
-export namespace pc::b {
+export namespace snk::pc::b {
 
 // L7: def load() -> int:
 snakehead::Int load();
@@ -27,9 +27,9 @@ void __snk_top();
 // The module's initialisation (pc/b.py's top): it runs once, at the first import of the module (again after one that raised).
 void __snk_init();
 
-}  // namespace pc::b
+}  // namespace snk::pc::b
 
-export namespace pc::a {
+export namespace snk::pc::a {
 
 inline std::int64_t __snk_at{};
 inline snakehead::Int LIMIT{};
@@ -40,4 +40,4 @@ void __snk_top();
 // The module's initialisation (pc/a.py's top): it runs once, at the first import of the module (again after one that raised).
 void __snk_init();
 
-}  // namespace pc::a
+}  // namespace snk::pc::a

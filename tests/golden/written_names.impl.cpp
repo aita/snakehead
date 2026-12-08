@@ -19,7 +19,7 @@ module written_names;
 
 import snakehead;
 
-namespace written_names {
+namespace snk::written_names {
 
 // (made from a dict literal or keyword arguments: the keys given, in the order given)
 Words::Words(snakehead::KeyOrder<4> __snk_keys, snakehead::str text, snakehead::str sep,
@@ -356,7 +356,7 @@ void main()
     // L58: print(list(counter(3)))
     snakehead::list<snakehead::Int> __snk_comp_58_15;
     snakehead::Int __snk_elt_58_15;
-    ::written_names::counter* counter_1 = snakehead::make<::written_names::counter>(3);
+    ::snk::written_names::counter* counter_1 = snakehead::make<::snk::written_names::counter>(3);
     while (counter_1->__snk_next(__snk_elt_58_15)) {
         SNK_SAFEPOINT(58);
         __snk_comp_58_15.append(__snk_elt_58_15);
@@ -365,4 +365,4 @@ void main()
     snakehead::print(__snk_comp_58_15);
 }
 
-}  // namespace written_names
+}  // namespace snk::written_names

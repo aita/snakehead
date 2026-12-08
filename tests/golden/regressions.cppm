@@ -18,7 +18,7 @@ export module regressions;
 
 import snakehead;
 
-namespace regressions {
+namespace snk::regressions {
 
 [[gnu::noinline]] inline const char* fixed_overflow_(std::int64_t value, const char* type, int)
 {
@@ -34,17 +34,17 @@ namespace regressions {
     return message.c_str();
 }
 
-}  // namespace regressions
+}  // namespace snk::regressions
 
-export namespace regressions {
+export namespace snk::regressions {
 
 struct Runner;
 snakehead::Int trace(snakehead::str label, snakehead::Int v);
 void checked_once();
 
-}  // namespace regressions
+}  // namespace snk::regressions
 
-export namespace regressions {
+export namespace snk::regressions {
 
 // L9: class Stop(Exception):
 struct Stop : snakehead::Exception {
@@ -305,4 +305,4 @@ struct lambda_closure_192_27 {
 // L181: def checked_once() -> None:
 void checked_once();
 
-}  // namespace regressions
+}  // namespace snk::regressions

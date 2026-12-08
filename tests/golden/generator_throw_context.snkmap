@@ -80,15 +80,15 @@ l 584 600
 l 601 603
 604 67 try:
 605 74 show(plain(), pre)
-607 75 k = KeyError("again")
-608 76 g = in_except()
-610 77 print(next(g))
-613 78 try:
-616 79 g.throw(k)
-l 614 618
-620 81 print("KeyError", x, "| context", repr(x.__context__))
-l 619 622
-623 78 try:
-f 502 624 44 main
-627 84 main()
-f 628 634 1 <module>
+608 75 k = KeyError("again")
+609 76 g = in_except()
+611 77 print(next(g))
+614 78 try:
+617 79 g.throw(k)
+l 615 619
+621 81 print("KeyError", x, "| context", repr(x.__context__))
+l 620 623
+624 78 try:
+f 502 625 44 main
+628 84 main()
+f 629 635 1 <module>

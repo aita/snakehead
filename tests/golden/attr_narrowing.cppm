@@ -20,7 +20,7 @@ export module attr_narrowing;
 
 import snakehead;
 
-export namespace attr_narrowing {
+export namespace snk::attr_narrowing {
 
 // L8: class Gear(Enum):
 enum class Gear { LOW, HIGH };
@@ -284,4 +284,4 @@ void more(Top* t);
 // L218: def main() -> None:
 void main();
 
-}  // namespace attr_narrowing
+}  // namespace snk::attr_narrowing

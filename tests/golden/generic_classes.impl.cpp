@@ -17,7 +17,7 @@ module generic_classes;
 
 import snakehead;
 
-namespace generic_classes {
+namespace snk::generic_classes {
 
 // (the __init__ @dataclass generates)
 void Unit::init_(snakehead::str name)
@@ -104,7 +104,7 @@ void main()
     snakehead::Int get_1 = b->get();
     SNK_CHECK(71);
     snakehead::list<snakehead::Int> tmp_1 = b->history;
-    snakehead::Int unbox_1 = ::generic_classes::unbox<snakehead::Int>(b);
+    snakehead::Int unbox_1 = ::snk::generic_classes::unbox<snakehead::Int>(b);
     SNK_CHECK(71);
     snakehead::print(get_1, tmp_1, unbox_1);
     Box<snakehead::str>* s = snakehead::init(box_obj_1.make(), "hi");
@@ -160,8 +160,8 @@ void main()
     // L84: ints = fill(Stack[int](), [1, 2, 3])
     Stack<snakehead::Int>* stack_1 = snakehead::init(snakehead::make<Stack<snakehead::Int>>());
     SNK_CHECK(84);
-    Stack<snakehead::Int>* ints = ::generic_classes::fill<snakehead::Int>(stack_1,
-                                                                          snakehead::list<snakehead::Int>{1, 2, 3});
+    Stack<snakehead::Int>* ints = ::snk::generic_classes::fill<snakehead::Int>(stack_1,
+                                                                               snakehead::list<snakehead::Int>{1, 2, 3});
     SNK_CHECK(84);
     // L85: print(ints.pop(), ints.items)
     snakehead::Int pop_2 = ints->pop();
@@ -193,4 +193,4 @@ void main()
     snakehead::print(pop_3);
 }
 
-}  // namespace generic_classes
+}  // namespace snk::generic_classes

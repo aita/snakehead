@@ -20,7 +20,7 @@ export module dataclass_fields;
 
 import snakehead;
 
-export namespace dataclass_fields {
+export namespace snk::dataclass_fields {
 
 // L9: class Kind(Enum):
 enum class Kind { TOOL, FOOD };
@@ -297,4 +297,4 @@ snakehead::list<Item*> starter_items();
 // L109: def main() -> None:
 void main();
 
-}  // namespace dataclass_fields
+}  // namespace snk::dataclass_fields

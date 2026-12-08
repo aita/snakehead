@@ -11,7 +11,7 @@ module counts;
 
 import snakehead;
 
-namespace counts {
+namespace snk::counts {
 
 // counts.py's top, which the initialisation runs.
 void __snk_top()
@@ -19,8 +19,8 @@ void __snk_top()
     static constexpr snakehead::Function fn_{"<module>", "counts.py", 1};
     SNK_FRAME(void);
     SNK_ENTER();
-    ::counts::COUNTS = snakehead::shaded(snakehead::list<snakehead::Int>{0});
-    snakehead::print("counts", snakehead::len(::counts::COUNTS));
+    ::snk::counts::COUNTS = snakehead::shaded(snakehead::list<snakehead::Int>{0});
+    snakehead::print("counts", snakehead::len(::snk::counts::COUNTS));
 }
 
 // The module's initialisation (counts.py's top): it runs once, at the first import of the module (again after one that raised).
@@ -42,4 +42,4 @@ void __snk_init()
     }
 }
 
-}  // namespace counts
+}  // namespace snk::counts

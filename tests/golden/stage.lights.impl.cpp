@@ -12,7 +12,7 @@ module stage.lights;
 import snakehead;
 import stage;
 
-namespace stage::lights {
+namespace snk::stage::lights {
 
 // stage/lights.py's top, which the initialisation runs.
 void __snk_top()
@@ -20,10 +20,10 @@ void __snk_top()
     static constexpr snakehead::Function fn_{"<module>", "stage/lights.py", 1};
     SNK_FRAME(void);
     SNK_ENTER();
-    ::stage::__snk_init();
+    ::snk::stage::__snk_init();
     SNK_CHECK(1);
-    ::stage::OPENED_AT.append("lights");
-    ::stage::lights::BRIGHT = snakehead::len(::stage::OPENED_AT);
+    ::snk::stage::OPENED_AT.append("lights");
+    ::snk::stage::lights::BRIGHT = snakehead::len(::snk::stage::OPENED_AT);
 }
 
 // The module's initialisation (stage/lights.py's top): it runs once, at the first import of the module (again after one that raised).
@@ -40,4 +40,4 @@ void __snk_init()
     }
 }
 
-}  // namespace stage::lights
+}  // namespace snk::stage::lights

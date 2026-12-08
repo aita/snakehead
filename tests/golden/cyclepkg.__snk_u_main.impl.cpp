@@ -15,7 +15,7 @@ import snakehead;
 import cyclepkg;
 import cyclepkg.world;
 
-namespace cyclepkg::__snk_u_main {
+namespace snk::cyclepkg::__snk_u_main {
 
 // L5: def main() -> None:
 void main()
@@ -23,8 +23,8 @@ void main()
     static constexpr snakehead::Function fn_{"main", "cyclepkg/__main__.py", 5};
     SNK_FRAME(void);
     SNK_ENTER();
-    snakehead::stack<::cyclepkg::world::World> world_obj;
-    ::cyclepkg::world::World* w = snakehead::init(world_obj.make());
+    snakehead::stack<::snk::cyclepkg::world::World> world_obj;
+    ::snk::cyclepkg::world::World* w = snakehead::init(world_obj.make());
     SNK_CHECK(6);
     w->spawn("ant");
     SNK_CHECK(7);
@@ -42,7 +42,7 @@ void __snk_top()
     static constexpr snakehead::Function fn_{"<module>", "cyclepkg/__main__.py", 1};
     SNK_FRAME(void);
     SNK_ENTER();
-    ::cyclepkg::world::__snk_init();
+    ::snk::cyclepkg::world::__snk_init();
     SNK_CHECK(2);
 }
 
@@ -64,10 +64,10 @@ void __snk_init()
 void __snk_start()
 {
     SNK_LIB_FRAME(void);
-    ::cyclepkg::__snk_u_main::__snk_init();
+    ::snk::cyclepkg::__snk_u_main::__snk_init();
     SNK_CHECK(5);
-    ::cyclepkg::__snk_u_main::main();
+    ::snk::cyclepkg::__snk_u_main::main();
     SNK_CHECK(5);
 }
 
-}  // namespace cyclepkg::__snk_u_main
+}  // namespace snk::cyclepkg::__snk_u_main

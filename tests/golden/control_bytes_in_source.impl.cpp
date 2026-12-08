@@ -11,7 +11,7 @@ module control_bytes_in_source;
 
 import snakehead;
 
-namespace control_bytes_in_source {
+namespace snk::control_bytes_in_source {
 
 // L6: def main() -> None:
 void main()
@@ -50,4 +50,4 @@ void main()
     snakehead::print(tmp_2, tmp_3, tmp_4);
 }
 
-}  // namespace control_bytes_in_source
+}  // namespace snk::control_bytes_in_source

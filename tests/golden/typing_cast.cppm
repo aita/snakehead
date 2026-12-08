@@ -18,7 +18,7 @@ export module typing_cast;
 
 import snakehead;
 
-namespace typing_cast {
+namespace snk::typing_cast {
 
 template <class... Ts>
 std::string union_text_(const std::variant<Ts...>& v)
@@ -44,9 +44,9 @@ std::string union_repr_(const std::variant<Ts...>& v)
     }, v);
 }
 
-}  // namespace typing_cast
+}  // namespace snk::typing_cast
 
-export namespace typing_cast {
+export namespace snk::typing_cast {
 
 // L9: class Shape:
 struct Shape : snakehead::Object {
@@ -116,4 +116,4 @@ void __snk_init();
 // L92: main()
 void __snk_start();
 
-}  // namespace typing_cast
+}  // namespace snk::typing_cast

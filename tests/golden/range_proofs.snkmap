@@ -113,12 +113,12 @@ f 347 352 146 first
 355 150 def main() -> None:
 361 151 print(pairs([1.0, 2.0, 3.0, 4.0]), pairs([]), pairs([5.0]))
 369 152 print(steps([1, 4, 9, 16]), steps([]), steps([7]))
-377 153 print(from_one([1, 2, 3]), from_one([]), backwards([1, 2, 3]), backwards([]))
-388 154 print(reversed_ranges([1, 2, 3]), reversed_ranges([]), prefix_pairs([3, 1, 2, 5]))
-400 155 ys = [1, 2, 3]
-401 156 smooth(ys)
-404 157 print(ys, rounds([1, 2, 3]), rounds([]))
-410 158 print(negative_start([1, 2, 3]), other_list([1, 2], [5, 6, 7]), append_in_loop([1, 2]))
-422 159 print(alias_reassigned([1, 2, 3], False), alias_reassigned([1, 2, 3], True), wide_step([1, 2, 3, 4, 5]))
-433 160 print(first([4, 5, 6]), doubled_then_summed([1, 2, 3]))
-f 356 440 150 main
+378 153 print(from_one([1, 2, 3]), from_one([]), backwards([1, 2, 3]), backwards([]))
+391 154 print(reversed_ranges([1, 2, 3]), reversed_ranges([]), prefix_pairs([3, 1, 2, 5]))
+403 155 ys = [1, 2, 3]
+404 156 smooth(ys)
+407 157 print(ys, rounds([1, 2, 3]), rounds([]))
+413 158 print(negative_start([1, 2, 3]), other_list([1, 2], [5, 6, 7]), append_in_loop([1, 2]))
+425 159 print(alias_reassigned([1, 2, 3], False), alias_reassigned([1, 2, 3], True), wide_step([1, 2, 3, 4, 5]))
+439 160 print(first([4, 5, 6]), doubled_then_summed([1, 2, 3]))
+f 356 446 150 main

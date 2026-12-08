@@ -18,7 +18,7 @@ export module tuple_values;
 
 import snakehead;
 
-export namespace tuple_values {
+export namespace snk::tuple_values {
 
 // L8: @dataclass(frozen=True)
 // L9: class Point:
@@ -36,4 +36,4 @@ struct Point {
 // L14: def main() -> None:
 void main();
 
-}  // namespace tuple_values
+}  // namespace snk::tuple_values

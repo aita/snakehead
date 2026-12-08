@@ -32,7 +32,7 @@ module super_init_skipped_class_default_mro;
 
 import snakehead;
 
-namespace super_init_skipped_class_default_mro {
+namespace snk::super_init_skipped_class_default_mro {
 
 // (the attributes: references to the object's own fields, and the set bits of those it may not have set)
 HasY::HasY(snakehead::str& y, snakehead::SetBit y_set) : y(y), y_set_(y_set) {}
@@ -906,9 +906,9 @@ void show(snakehead::str name, B* o)
     SNK_CHECK(190);
     snakehead::str tmp_3 = snakehead::field_is_readable(o, &B::fields_set_, 1,
                                                         1) ? snakehead::get_field_d(o, &B::y, &B::fields_set_, 1, 1, "y") : "?";
-    snakehead::str shape_1 = ::super_init_skipped_class_default_mro::shape(o);
+    snakehead::str shape_1 = ::snk::super_init_skipped_class_default_mro::shape(o);
     SNK_CHECK(190);
-    snakehead::list<snakehead::str> names_b_1 = ::super_init_skipped_class_default_mro::names_b(o);
+    snakehead::list<snakehead::str> names_b_1 = ::snk::super_init_skipped_class_default_mro::names_b(o);
     SNK_CHECK(190);
     snakehead::print(name, tmp_1, tmp_2, y, tmp_3, shape_1, names_b_1);
     // L191: print("  by name", by_name if isinstance(by_name, str) else "", "protocol", y_of(o) if hasattr(o, "y") else "-")
@@ -922,7 +922,7 @@ void show(snakehead::str name, B* o)
     }
     snakehead::str value_2;
     if (snakehead::field_is_readable(o, &B::fields_set_, 1, 1)) {
-        snakehead::str y_of_1 = ::super_init_skipped_class_default_mro::y_of<B*>(o);
+        snakehead::str y_of_1 = ::snk::super_init_skipped_class_default_mro::y_of<B*>(o);
         SNK_CHECK(191);
         value_2 = y_of_1;
     } else {
@@ -945,7 +945,7 @@ void main()
     // L195: show("override", SkipOverride())
     SkipOverride* skipoverride_1 = snakehead::init(snakehead::make<SkipOverride>());
     SNK_CHECK(195);
-    ::super_init_skipped_class_default_mro::show("override", skipoverride_1);
+    ::snk::super_init_skipped_class_default_mro::show("override", skipoverride_1);
     SNK_CHECK(195);
     OverrideT* t = snakehead::init(skipoverride_obj.make());
     SNK_CHECK(196);
@@ -957,37 +957,37 @@ void main()
     // L200: show("redeclare", SkipRedeclare())
     SkipRedeclare* skipredeclare_1 = snakehead::init(snakehead::make<SkipRedeclare>());
     SNK_CHECK(200);
-    ::super_init_skipped_class_default_mro::show("redeclare", skipredeclare_1);
+    ::snk::super_init_skipped_class_default_mro::show("redeclare", skipredeclare_1);
     SNK_CHECK(200);
     // L201: show("factory", SkipFactory())
     SkipFactory* skipfactory_1 = snakehead::init(snakehead::make<SkipFactory>());
     SNK_CHECK(201);
-    ::super_init_skipped_class_default_mro::show("factory", skipfactory_1);
+    ::snk::super_init_skipped_class_default_mro::show("factory", skipfactory_1);
     SNK_CHECK(201);
     // L202: show("init=False", SkipInitFalse())
     SkipInitFalse* skipinitfalse_1 = snakehead::init(snakehead::make<SkipInitFalse>());
     SNK_CHECK(202);
-    ::super_init_skipped_class_default_mro::show("init=False", skipinitfalse_1);
+    ::snk::super_init_skipped_class_default_mro::show("init=False", skipinitfalse_1);
     SNK_CHECK(202);
     // L203: show("level2", SkipLevel2())
     SkipLevel2* skiplevel2_1 = snakehead::init(snakehead::make<SkipLevel2>());
     SNK_CHECK(203);
-    ::super_init_skipped_class_default_mro::show("level2", skiplevel2_1);
+    ::snk::super_init_skipped_class_default_mro::show("level2", skiplevel2_1);
     SNK_CHECK(203);
     // L204: show("level3", SkipLevel3())
     SkipLevel3* skiplevel3_1 = snakehead::init(snakehead::make<SkipLevel3>());
     SNK_CHECK(204);
-    ::super_init_skipped_class_default_mro::show("level3", skiplevel3_1);
+    ::snk::super_init_skipped_class_default_mro::show("level3", skiplevel3_1);
     SNK_CHECK(204);
     // L205: show("plain", SkipPlain())
     SkipPlain* skipplain_1 = snakehead::init(snakehead::make<SkipPlain>());
     SNK_CHECK(205);
-    ::super_init_skipped_class_default_mro::show("plain", skipplain_1);
+    ::snk::super_init_skipped_class_default_mro::show("plain", skipplain_1);
     SNK_CHECK(205);
     // L206: show("over plain", SkipOverPlain())
     SkipOverPlain* skipoverplain_1 = snakehead::init(snakehead::make<SkipOverPlain>());
     SNK_CHECK(206);
-    ::super_init_skipped_class_default_mro::show("over plain", skipoverplain_1);
+    ::snk::super_init_skipped_class_default_mro::show("over plain", skipoverplain_1);
     SNK_CHECK(206);
     B* sb = snakehead::init(snakehead::make<SkipSlotsOverB>());
     SNK_CHECK(207);
@@ -997,7 +997,7 @@ void main()
     SNK_CHECK(208);
     snakehead::str tmp_3 = snakehead::field_is_readable(sb, &B::fields_set_, 1,
                                                         1) ? snakehead::get_field_d(sb, &B::y, &B::fields_set_, 1, 1, "y") : "?";
-    snakehead::str shape_1 = ::super_init_skipped_class_default_mro::shape(sb);
+    snakehead::str shape_1 = ::snk::super_init_skipped_class_default_mro::shape(sb);
     SNK_CHECK(208);
     snakehead::print("slots over B", tmp_1, tmp_2, tmp_3, shape_1);
     Slots* s = snakehead::init(snakehead::make<SkipSlots>());
@@ -1021,15 +1021,15 @@ void main()
     snakehead::set_field(r, &B::x, &B::fields_set_, 0, &B::fields_order_, 0) = 1;
     // L217: print(repr(r), names_b(r))
     snakehead::str tmp_6 = snakehead::str(repr_text(r));
-    snakehead::list<snakehead::str> names_b_1 = ::super_init_skipped_class_default_mro::names_b(r);
+    snakehead::list<snakehead::str> names_b_1 = ::snk::super_init_skipped_class_default_mro::names_b(r);
     SNK_CHECK(217);
     snakehead::print(tmp_6, names_b_1);
     snakehead::touch_field(r, &B::y, &B::fields_set_, 1, 1, "y", &B::fields_order_, 1) += "!";
     // L219: print(repr(r), names_b(r))
     snakehead::str tmp_7 = snakehead::str(repr_text(r));
-    snakehead::list<snakehead::str> names_b_2 = ::super_init_skipped_class_default_mro::names_b(r);
+    snakehead::list<snakehead::str> names_b_2 = ::snk::super_init_skipped_class_default_mro::names_b(r);
     SNK_CHECK(219);
     snakehead::print(tmp_7, names_b_2);
 }
 
-}  // namespace super_init_skipped_class_default_mro
+}  // namespace snk::super_init_skipped_class_default_mro

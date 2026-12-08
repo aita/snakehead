@@ -4,4 +4,4 @@ imports heapq
 def drain(h: list[int]) -> list[int]: may raise IndexError, KeyError, ValueError, KeyboardInterrupt, RecursionError; may allocate
 def main() -> None: may raise KeyboardInterrupt, IndexError, KeyError, ValueError, RecursionError; may allocate
 def sevens(n: int) -> Iterator[int]: generator; may raise KeyboardInterrupt, RecursionError; noalloc; escapes n
-cpp-interface ac2cec1aedc746091c5662f5058bd6c0
+cpp-interface 1dd4aedfae3514b95c0cf8bca23e9e77

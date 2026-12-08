@@ -16,7 +16,7 @@ module lists;
 
 import snakehead;
 
-namespace lists {
+namespace snk::lists {
 
 // L7: def main() -> None:
 void main()
@@ -104,4 +104,4 @@ void main()
     }
 }
 
-}  // namespace lists
+}  // namespace snk::lists

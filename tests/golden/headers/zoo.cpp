@@ -17,15 +17,15 @@
 #include "inventory.hpp"
 #include "zoo.hpp"
 
-namespace zoo {
+namespace snk::zoo {
 
 // L21: def __init__(self, at: Vec, radius: float) -> None:
-void Circle::init_(const ::geometry::vec::Vec& at, double radius)
+void Circle::init_(const ::snk::geometry::vec::Vec& at, double radius)
 {
     static constexpr snakehead::Function fn_{"__init__", "zoo.py", 21};
     SNK_FRAME(void);
     SNK_ENTER();
-    ::geometry::shapes::Shape::init_("circle", at);
+    ::snk::geometry::shapes::Shape::init_("circle", at);
     SNK_CHECK(22);
     this->radius = radius;
 }
@@ -41,21 +41,22 @@ double Circle::area()
 
 void Circle::trace_fields(snakehead::Tracer& t) const
 {
-    ::geometry::shapes::Shape::trace_fields(t);
+    ::snk::geometry::shapes::Shape::trace_fields(t);
     snakehead::trace(t, this->radius);
 }
 
 const snakehead::GcType Circle::gc_type{sizeof(Circle), &snakehead::trace_object<Circle>,
-                                        ::geometry::shapes::Shape::gc_type.finalize, false, 0,
+                                        ::snk::geometry::shapes::Shape::gc_type.finalize, false, 0,
                                         &Circle::descriptor};
-const snakehead::Descriptor Circle::descriptor{"Circle", &::geometry::shapes::Shape::descriptor,
+const snakehead::Descriptor Circle::descriptor{"Circle",
+                                               &::snk::geometry::shapes::Shape::descriptor,
                                                &Circle::gc_type, "__main__",
                                                snakehead::type_id("__main__", "Circle"),
                                                snakehead::Kind::Class, 0,
                                                snakehead::object_offset_of<Circle>, 1,
-                                               snakehead::ancestors<::geometry::shapes::Shape>};
+                                               snakehead::ancestors<::snk::geometry::shapes::Shape>};
 
-guarded::guarded(snakehead::list<::inventory::Stock*> stocks) : stocks(stocks) {}
+guarded::guarded(snakehead::list<::snk::inventory::Stock*> stocks) : stocks(stocks) {}
 
 // L72: for: the body, to its next yield (false when it ends)
 bool guarded::body_1(snakehead::Int& out)
@@ -100,7 +101,7 @@ bool guarded::__snk_step(snakehead::Int& out)
         return snakehead::detail::already_running();
     case 0:
         // L72: for c in inventory.guarded(stocks):
-        guarded_1 = snakehead::make<::inventory::guarded>(stocks);
+        guarded_1 = snakehead::make<::snk::inventory::guarded>(stocks);
     case 1:;
         if (snakehead::region_step(this, tstate_1, hexc_1, [&] { return body_1(out); },
                                    [&] { snakehead::close_generator(guarded_1); })) {
@@ -172,21 +173,21 @@ snakehead::Int capped(snakehead::Int n)
     SNK_FRAME(snakehead::Int);
     SNK_ENTER();
     // L31: return clamp(n) + inventory.clamp(n - 1)
-    snakehead::Int clamp_1 = ::inventory::clamp(n);
+    snakehead::Int clamp_1 = ::snk::inventory::clamp(n);
     SNK_CHECK(31);
-    snakehead::Int clamp_2 = ::inventory::clamp(n - 1);
+    snakehead::Int clamp_2 = ::snk::inventory::clamp(n - 1);
     SNK_CHECK(31);
     return clamp_1 + clamp_2;
 }
 
 // L34: def take_all(stocks: list[Stock], n: int) -> int:
-snakehead::Int take_all(snakehead::list<::inventory::Stock*> stocks, snakehead::Int n)
+snakehead::Int take_all(snakehead::list<::snk::inventory::Stock*> stocks, snakehead::Int n)
 {
     static constexpr snakehead::Function fn_{"take_all", "zoo.py", 34};
     SNK_FRAME(snakehead::Int);
     SNK_ENTER();
     snakehead::Int failures = 0;
-    for (::inventory::Stock* s : stocks) {
+    for (::snk::inventory::Stock* s : stocks) {
         SNK_SAFEPOINT(36);
         snakehead::try_(
             [&] {
@@ -194,7 +195,7 @@ snakehead::Int take_all(snakehead::list<::inventory::Stock*> stocks, snakehead::
                 s->take(n);
                 SNK_CHECK(38);
             },
-            snakehead::quiet(snakehead::except<::inventory::StockError>([&](::inventory::StockError*) {
+            snakehead::quiet(snakehead::except<::snk::inventory::StockError>([&](::snk::inventory::StockError*) {
                 failures += 1;
             })));
         SNK_PASS
@@ -208,31 +209,32 @@ void main()
     static constexpr snakehead::Function fn_{"main", "zoo.py", 44};
     SNK_FRAME(void);
     SNK_ENTER();
-    snakehead::stack<::inventory::Stock> stock_obj;
-    ::geometry::vec::Vec a{1.0, 2.0};
+    snakehead::stack<::snk::inventory::Stock> stock_obj;
+    ::snk::geometry::vec::Vec a{1.0, 2.0};
     // L46: b = unit_x() + a.scaled(2.0)
-    ::geometry::vec::Vec unit_x_1 = ::geometry::unit_x();
+    ::snk::geometry::vec::Vec unit_x_1 = ::snk::geometry::unit_x();
     SNK_CHECK(46);
-    ::geometry::vec::Vec scaled_1 = a.scaled(2.0);
+    ::snk::geometry::vec::Vec scaled_1 = a.scaled(2.0);
     SNK_CHECK(46);
-    ::geometry::vec::Vec b = unit_x_1 + scaled_1;
+    ::snk::geometry::vec::Vec b = unit_x_1 + scaled_1;
     // L47: print(b.x, b.y, geometry.shapes.dot(a, b), vec_module.is_zero(Vec(0.0, 0.0)), vec_module.DIMENSIONS)
-    double dot_1 = ::geometry::vec::dot(a, b);
+    double dot_1 = ::snk::geometry::vec::dot(a, b);
     SNK_CHECK(47);
-    bool is_zero_1 = ::geometry::vec::is_zero(::geometry::vec::Vec{0.0, 0.0});
+    bool is_zero_1 = ::snk::geometry::vec::is_zero(::snk::geometry::vec::Vec{0.0, 0.0});
     SNK_CHECK(47);
-    snakehead::print(b.x, b.y, dot_1, is_zero_1, ::geometry::vec::DIMENSIONS);
+    snakehead::print(b.x, b.y, dot_1, is_zero_1, ::snk::geometry::vec::DIMENSIONS);
     // L48: shapes: list[Shape] = [Square(a, 2.0), Circle(b, 1.0), geometry.shapes.Square(Vec(0.0, 0.0), 0.5)]
-    ::geometry::shapes::Square* square_1 = snakehead::init(snakehead::make<::geometry::shapes::Square>(),
-                                                           a, 2.0);
+    ::snk::geometry::shapes::Square* square_1 = snakehead::init(snakehead::make<::snk::geometry::shapes::Square>(),
+                                                                a, 2.0);
     SNK_CHECK(48);
     Circle* circle_1 = snakehead::init(snakehead::make<Circle>(), b, 1.0);
     SNK_CHECK(48);
-    ::geometry::shapes::Square* square_2 = snakehead::init(snakehead::make<::geometry::shapes::Square>(),
-                                                           ::geometry::vec::Vec{0.0, 0.0}, 0.5);
+    ::snk::geometry::shapes::Square* square_2 = snakehead::init(snakehead::make<::snk::geometry::shapes::Square>(),
+                                                                ::snk::geometry::vec::Vec{0.0, 0.0},
+                                                                0.5);
     SNK_CHECK(48);
-    snakehead::list<::geometry::shapes::Shape*> shapes{square_1, circle_1, square_2};
-    for (::geometry::shapes::Shape* s : shapes) {
+    snakehead::list<::snk::geometry::shapes::Shape*> shapes{square_1, circle_1, square_2};
+    for (::snk::geometry::shapes::Shape* s : shapes) {
         SNK_SAFEPOINT(49);
         // L50: print(s.describe())
         snakehead::str describe_1 = s->describe();
@@ -240,22 +242,22 @@ void main()
         snakehead::print(describe_1);
     }
     // L51: print(total_area(shapes), geometry.shapes.spread(shapes))
-    double total_area_1 = ::geometry::shapes::total_area(shapes);
+    double total_area_1 = ::snk::geometry::shapes::total_area(shapes);
     SNK_CHECK(51);
-    double spread_1 = ::geometry::shapes::spread(shapes);
+    double spread_1 = ::snk::geometry::shapes::spread(shapes);
     SNK_CHECK(51);
     snakehead::print(total_area_1, spread_1);
     // L52: stocks = [Stock(Kind.FOOD, 3), Stock(inventory.Kind.TOY, 1)]
-    ::inventory::Stock* stock_1 = snakehead::init(snakehead::make<::inventory::Stock>(),
-                                                  ::inventory::Kind::FOOD, 3);
+    ::snk::inventory::Stock* stock_1 = snakehead::init(snakehead::make<::snk::inventory::Stock>(),
+                                                       ::snk::inventory::Kind::FOOD, 3);
     SNK_CHECK(52);
-    ::inventory::Stock* stock_2 = snakehead::init(snakehead::make<::inventory::Stock>(),
-                                                  ::inventory::Kind::TOY, 1);
+    ::snk::inventory::Stock* stock_2 = snakehead::init(snakehead::make<::snk::inventory::Stock>(),
+                                                       ::snk::inventory::Kind::TOY, 1);
     SNK_CHECK(52);
-    snakehead::list<::inventory::Stock*> stocks{stock_1, stock_2};
+    snakehead::list<::snk::inventory::Stock*> stocks{stock_1, stock_2};
     snakehead::list<snakehead::Int> __snk_comp_53_11;
     snakehead::Int __snk_v_c_53_11;
-    ::inventory::counts* counts_1 = snakehead::make<::inventory::counts>(stocks);
+    ::snk::inventory::counts* counts_1 = snakehead::make<::snk::inventory::counts>(stocks);
     while (counts_1->__snk_next(__snk_v_c_53_11)) {
         SNK_SAFEPOINT(53);
         __snk_comp_53_11.append(__snk_v_c_53_11);
@@ -263,36 +265,36 @@ void main()
     SNK_CHECK(53);
     snakehead::list<snakehead::Int> left = __snk_comp_53_11;
     // L54: print(take_all(stocks, 2), left)
-    snakehead::Int take_all_1 = ::zoo::take_all(stocks, 2);
+    snakehead::Int take_all_1 = ::snk::zoo::take_all(stocks, 2);
     SNK_CHECK(54);
     snakehead::print(take_all_1, left);
     // L55: print(Kind.FOOD.label(), Kind(2), inventory.Priority.HIGH + 1, Priority.LOW < Priority.HIGH)
-    snakehead::str Kind_label_1 = ::inventory::Kind_label(::inventory::Kind::FOOD);
+    snakehead::str Kind_label_1 = ::snk::inventory::Kind_label(::snk::inventory::Kind::FOOD);
     SNK_CHECK(55);
-    int member_1 = enum_index_(::inventory::Kind{}, 2);
+    int member_1 = enum_index_(::snk::inventory::Kind{}, 2);
     if (member_1 < 0) {
         snakehead::fault(snakehead::FaultKind::ValueError,
-                         enum_missing_(::inventory::Kind{}, 2, 55));
+                         enum_missing_(::snk::inventory::Kind{}, 2, 55));
     }
-    snakehead::print(Kind_label_1, static_cast<::inventory::Kind>(member_1),
-                     enum_value_(::inventory::Priority::HIGH) + 1,
-                     enum_value_(::inventory::Priority::LOW) < enum_value_(::inventory::Priority::HIGH));
+    snakehead::print(Kind_label_1, static_cast<::snk::inventory::Kind>(member_1),
+                     enum_value_(::snk::inventory::Priority::HIGH) + 1,
+                     enum_value_(::snk::inventory::Priority::LOW) < enum_value_(::snk::inventory::Priority::HIGH));
     // L56: print(inventory.pick([10, 20, 30], 4), inventory.pick(["a", "b"], 3), LIMIT, inventory.LIMIT)
-    snakehead::Int pick_1 = ::inventory::pick<snakehead::Int>(snakehead::list<snakehead::Int>{10, 20, 30},
-                                                              4);
+    snakehead::Int pick_1 = ::snk::inventory::pick<snakehead::Int>(snakehead::list<snakehead::Int>{10, 20, 30},
+                                                                   4);
     SNK_CHECK(56);
-    snakehead::str pick_2 = ::inventory::pick<snakehead::str>(snakehead::list<snakehead::str>{"a", "b"},
-                                                              3);
+    snakehead::str pick_2 = ::snk::inventory::pick<snakehead::str>(snakehead::list<snakehead::str>{"a", "b"},
+                                                                   3);
     SNK_CHECK(56);
-    snakehead::print(pick_1, pick_2, ::inventory::LIMIT, ::inventory::LIMIT);
+    snakehead::print(pick_1, pick_2, ::snk::inventory::LIMIT, ::snk::inventory::LIMIT);
     // L57: print(capped(9), capped(2))
-    snakehead::Int capped_1 = ::zoo::capped(9);
+    snakehead::Int capped_1 = ::snk::zoo::capped(9);
     SNK_CHECK(57);
-    snakehead::Int capped_2 = ::zoo::capped(2);
+    snakehead::Int capped_2 = ::snk::zoo::capped(2);
     SNK_CHECK(57);
     snakehead::print(capped_1, capped_2);
     snakehead::Int c;
-    ::inventory::guarded* guarded_1 = snakehead::make<::inventory::guarded>(stocks);
+    ::snk::inventory::guarded* guarded_1 = snakehead::make<::snk::inventory::guarded>(stocks);
     snakehead::try_(
         [&] {
             SNK_FRAME(void);
@@ -309,7 +311,7 @@ void main()
     SNK_PASS
     snakehead::list<snakehead::Int> __snk_comp_61_11;
     snakehead::Int __snk_v_c_61_11;
-    ::inventory::guarded* guarded_2 = snakehead::make<::inventory::guarded>(stocks);
+    ::snk::inventory::guarded* guarded_2 = snakehead::make<::snk::inventory::guarded>(stocks);
     snakehead::try_(
         [&] {
             SNK_FRAME(void);
@@ -325,7 +327,7 @@ void main()
     SNK_PASS
     snakehead::list<snakehead::Int> seen = __snk_comp_61_11;
     snakehead::print(snakehead::list_sum(seen));
-    ::zoo::guarded* guarded_3 = snakehead::make<::zoo::guarded>(stocks);
+    ::snk::zoo::guarded* guarded_3 = snakehead::make<::snk::zoo::guarded>(stocks);
     snakehead::try_(
         [&] {
             SNK_FRAME(void);
@@ -341,10 +343,11 @@ void main()
         }));
     SNK_PASS
     // L66: inventory.Stock(Kind.TOY, 0).take(1)
-    ::inventory::Stock* stock_3 = snakehead::init(stock_obj.make(), ::inventory::Kind::TOY, 0);
+    ::snk::inventory::Stock* stock_3 = snakehead::init(stock_obj.make(),
+                                                       ::snk::inventory::Kind::TOY, 0);
     SNK_CHECK(66);
     stock_3->take(1);
     SNK_CHECK(66);
 }
 
-}  // namespace zoo
+}  // namespace snk::zoo

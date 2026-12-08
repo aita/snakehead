@@ -15,7 +15,7 @@
 #include "snakehead/snakehead.hpp"
 #include "snakehead/check.hpp"
 
-namespace inventory {
+namespace snk::inventory {
 
 // L12: class Kind(Enum):
 enum class Kind { FOOD, TOY };
@@ -261,4 +261,4 @@ snakehead::Int clamp(snakehead::Int n);
 // L16: def label(self) -> str:
 snakehead::str Kind_label(Kind self);
 
-}  // namespace inventory
+}  // namespace snk::inventory

@@ -17,7 +17,7 @@ import snakehead;
 import counter_a;
 import counter_b;
 
-export namespace copied {
+export namespace snk::copied {
 
 // L8: def main() -> None:
 void main();
@@ -31,4 +31,4 @@ void __snk_init();
 // L8: def main() -> None:
 void __snk_start();
 
-}  // namespace copied
+}  // namespace snk::copied

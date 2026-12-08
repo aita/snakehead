@@ -20,7 +20,7 @@ module init_raises_midway;
 
 import snakehead;
 
-namespace init_raises_midway {
+namespace snk::init_raises_midway {
 
 // L10: def __init__(self, why: str) -> None:
 void Refused::init_(snakehead::str why)
@@ -167,7 +167,7 @@ void main()
         snakehead::try_(
             [&] {
                 SNK_FRAME(void);
-                p = ::init_raises_midway::build(name, size, seen);
+                p = ::snk::init_raises_midway::build(name, size, seen);
                 SNK_CHECK(53);
                 snakehead::print("made", p->name, p->size, p->parts);
             },
@@ -205,8 +205,8 @@ void main()
             snakehead::try_(
                 [&] {
                     SNK_FRAME(void);
-                    ::init_raises_midway::build("s" + snakehead::to_str(snakehead::Int(i)),
-                                                snakehead::Int(i) % 40, seen);
+                    ::snk::init_raises_midway::build("s" + snakehead::to_str(snakehead::Int(i)),
+                                                     snakehead::Int(i) % 40, seen);
                     SNK_CHECK(65);
                 },
                 snakehead::quiet(snakehead::except<Refused>([&](Refused*) {
@@ -236,4 +236,4 @@ void main()
     snakehead::print(tmp_1, refused, tmp_2, tmp_3);
 }
 
-}  // namespace init_raises_midway
+}  // namespace snk::init_raises_midway

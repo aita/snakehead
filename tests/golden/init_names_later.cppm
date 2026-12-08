@@ -15,7 +15,7 @@ export module init_names_later;
 
 import snakehead;
 
-export namespace init_names_later {
+export namespace snk::init_names_later {
 
 struct Tag;
 
@@ -86,4 +86,4 @@ struct numbers final : snakehead::Generator<snakehead::Int, snakehead::NoneType,
 // L31: def main() -> None:
 void main();
 
-}  // namespace init_names_later
+}  // namespace snk::init_names_later

@@ -17,8 +17,8 @@ namespace {
 
 void run()
 {
-    poison::Sample* sample = nullptr;
-    if (snakehead::guarded_call([&] { sample = poison::make(7); })) {
+    snk::poison::Sample* sample = nullptr;
+    if (snakehead::guarded_call([&] { sample = snk::poison::make(7); })) {
         snakehead::print("faulted", snakehead::str(snakehead::fault_name()));
         return;
     }
@@ -26,7 +26,7 @@ void run()
     snakehead::collect();
     const auto* bytes = reinterpret_cast<const unsigned char*>(sample);
     bool filled = true;
-    for (std::size_t i = sizeof(void*); i < sizeof(poison::Sample); ++i)
+    for (std::size_t i = sizeof(void*); i < sizeof(snk::poison::Sample); ++i)
         filled = filled && bytes[i] == 0xdb;
     snakehead::print(filled ? "freed cell poisoned" : "freed cell not poisoned");
 }

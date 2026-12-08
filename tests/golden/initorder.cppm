@@ -28,7 +28,7 @@ import flaky;
 import sizes;
 import state_;
 
-namespace initorder {
+namespace snk::initorder {
 
 template <class... Ts>
 std::string union_text_(const std::variant<Ts...>& v)
@@ -54,9 +54,9 @@ std::string union_repr_(const std::variant<Ts...>& v)
     }, v);
 }
 
-}  // namespace initorder
+}  // namespace snk::initorder
 
-export namespace initorder {
+export namespace snk::initorder {
 
 // L28: class Box:
 struct Box : snakehead::Object {
@@ -183,4 +183,4 @@ void __snk_init();
 // L89: def main() -> None:
 void __snk_start();
 
-}  // namespace initorder
+}  // namespace snk::initorder

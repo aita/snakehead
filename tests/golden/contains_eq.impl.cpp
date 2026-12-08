@@ -14,7 +14,7 @@ module contains_eq;
 
 import snakehead;
 
-namespace contains_eq {
+namespace snk::contains_eq {
 
 // L7: def __init__(self, name: str, log: list[str]) -> None:
 void Tag::init_(snakehead::str name, snakehead::list<snakehead::str> log)
@@ -102,4 +102,4 @@ void main()
     snakehead::print(__snk_comp_33_10, log);
 }
 
-}  // namespace contains_eq
+}  // namespace snk::contains_eq

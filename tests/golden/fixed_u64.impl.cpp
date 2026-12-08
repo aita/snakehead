@@ -16,7 +16,7 @@ module fixed_u64;
 
 import snakehead;
 
-namespace fixed_u64 {
+namespace snk::fixed_u64 {
 
 // (the __init__ @dataclass generates)
 void Counter::init_(std::uint64_t hits, std::uint64_t misses)
@@ -77,13 +77,13 @@ void main()
     snakehead::stack<Counter> counter_obj;
     Counter* c = snakehead::init(counter_obj.make(), static_cast<std::uint64_t>(5),
                                  static_cast<std::uint64_t>(0));
-    ::fixed_u64::bump(c, 10);
+    ::snk::fixed_u64::bump(c, 10);
     SNK_CHECK(25);
     c->misses = static_cast<std::uint64_t>(1099511627776);
     // L27: print(c.hits, c.misses, total(c), c)
     std::uint64_t tmp_1 = c->hits;
     std::uint64_t tmp_2 = c->misses;
-    snakehead::Int total_1 = ::fixed_u64::total(c);
+    snakehead::Int total_1 = ::snk::fixed_u64::total(c);
     SNK_CHECK(27);
     snakehead::print(tmp_1, tmp_2, total_1, c->str_());
     std::uint64_t big = static_cast<std::uint64_t>(9223372036854775807);
@@ -98,4 +98,4 @@ void main()
                      snakehead::fixed_add<std::uint64_t>(static_cast<std::uint64_t>(n.value()), static_cast<std::uint64_t>(4)));
 }
 
-}  // namespace fixed_u64
+}  // namespace snk::fixed_u64

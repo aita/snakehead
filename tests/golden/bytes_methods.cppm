@@ -15,7 +15,7 @@ export module bytes_methods;
 
 import snakehead;
 
-export namespace bytes_methods {
+export namespace snk::bytes_methods {
 
 // L4: def describe(data: bytes) -> str:
 snakehead::str describe(snakehead::bytes data);
@@ -23,4 +23,4 @@ snakehead::str describe(snakehead::bytes data);
 // L8: def main() -> None:
 void main();
 
-}  // namespace bytes_methods
+}  // namespace snk::bytes_methods

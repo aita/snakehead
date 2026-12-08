@@ -17,7 +17,7 @@ module notices;
 
 import snakehead;
 
-namespace notices {
+namespace snk::notices {
 
 // L11: def main() -> None:
 void main()
@@ -34,4 +34,4 @@ void main()
     snakehead::print(snakehead::len(text) > 1000);
 }
 
-}  // namespace notices
+}  // namespace snk::notices

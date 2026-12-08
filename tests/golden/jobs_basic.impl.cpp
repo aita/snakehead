@@ -18,7 +18,7 @@ module jobs_basic;
 
 import snakehead;
 
-namespace jobs_basic {
+namespace snk::jobs_basic {
 
 // (the __init__ @dataclass generates)
 void Tally::init_(snakehead::str name, snakehead::Int total, snakehead::list<snakehead::Int> parts)
@@ -182,21 +182,21 @@ void main()
     static constexpr snakehead::Function fn_{"main", "jobs_basic.py", 60};
     SNK_FRAME(void);
     SNK_ENTER();
-    snakehead::Job<snakehead::list<snakehead::Int>>* a = snakehead::submit_job(+[](snakehead::Int a0) -> snakehead::list<snakehead::Int> { return ::jobs_basic::squares(a0); },
+    snakehead::Job<snakehead::list<snakehead::Int>>* a = snakehead::submit_job(+[](snakehead::Int a0) -> snakehead::list<snakehead::Int> { return ::snk::jobs_basic::squares(a0); },
                                                                                10);
-    snakehead::Job<Tally*>* b = snakehead::submit_job(+[](snakehead::str a0, snakehead::Int a1, snakehead::Int a2) -> Tally* { return ::jobs_basic::tally(a0, a1, a2); },
+    snakehead::Job<Tally*>* b = snakehead::submit_job(+[](snakehead::str a0, snakehead::Int a1, snakehead::Int a2) -> Tally* { return ::snk::jobs_basic::tally(a0, a1, a2); },
                                                       "sum", 5, 3);
     snakehead::list<snakehead::Job<snakehead::Int>*> __snk_comp_63_9;
     for (snakehead::Int __snk_v_s_63_9 : snakehead::list<snakehead::Int>{6, 7, 27, 97}) {
         SNK_SAFEPOINT(63);
-        __snk_comp_63_9.append(snakehead::submit_job(+[](snakehead::Int a0, snakehead::Int a1) -> snakehead::Int { return ::jobs_basic::collatz(a0, a1); },
+        __snk_comp_63_9.append(snakehead::submit_job(+[](snakehead::Int a0, snakehead::Int a1) -> snakehead::Int { return ::snk::jobs_basic::collatz(a0, a1); },
                                                      __snk_v_s_63_9, LIMIT));
     }
     snakehead::list<snakehead::Job<snakehead::Int>*> cs = __snk_comp_63_9;
-    snakehead::Job<snakehead::str>* d = snakehead::submit_job(+[](std::pair<snakehead::str, snakehead::Int> a0, double a1) -> snakehead::str { return ::jobs_basic::label(a0, a1); },
+    snakehead::Job<snakehead::str>* d = snakehead::submit_job(+[](std::pair<snakehead::str, snakehead::Int> a0, double a1) -> snakehead::str { return ::snk::jobs_basic::label(a0, a1); },
                                                               std::pair<snakehead::str,
                                                               snakehead::Int>{"x", 4}, 2.5);
-    snakehead::Job<snakehead::NoneType>* e = snakehead::submit_job(+[](snakehead::Int a0) -> snakehead::NoneType { ::jobs_basic::nothing(a0); return {}; },
+    snakehead::Job<snakehead::NoneType>* e = snakehead::submit_job(+[](snakehead::Int a0) -> snakehead::NoneType { ::snk::jobs_basic::nothing(a0); return {}; },
                                                                    100);
     // L66: print(a.result())
     snakehead::list<snakehead::Int> tmp_1 = a->result();
@@ -238,7 +238,7 @@ void main()
                                                                                                                                           snakehead::Int>{"y", 2},
                                                                                                                                           std::pair<snakehead::str,
                                                                                                                                           snakehead::Int>{"z", 3}};
-    snakehead::Job<snakehead::str>* w = snakehead::submit_job(+[](snakehead::tuple_of<double> a0, snakehead::tuple_of<std::pair<snakehead::str, snakehead::Int>> a1) -> snakehead::str { return ::jobs_basic::weigh(a0, a1); },
+    snakehead::Job<snakehead::str>* w = snakehead::submit_job(+[](snakehead::tuple_of<double> a0, snakehead::tuple_of<std::pair<snakehead::str, snakehead::Int>> a1) -> snakehead::str { return ::snk::jobs_basic::weigh(a0, a1); },
                                                               xs, words);
     // L80: print(w.result())
     snakehead::str tmp_7 = w->result();
@@ -251,7 +251,7 @@ void main()
     bool tmp_8 = a->done();
     bool tmp_9 = b->done();
     snakehead::print(tmp_8, tmp_9);
-    snakehead::Job<snakehead::Int>* f = snakehead::submit_job(+[](snakehead::Int a0, snakehead::Int a1) -> snakehead::Int { return ::jobs_basic::collatz(a0, a1); },
+    snakehead::Job<snakehead::Int>* f = snakehead::submit_job(+[](snakehead::Int a0, snakehead::Int a1) -> snakehead::Int { return ::snk::jobs_basic::collatz(a0, a1); },
                                                               27, 10);
     for (std::int64_t _ = 0; _ < 2; _++) {
         snakehead::try_(
@@ -267,4 +267,4 @@ void main()
     }
 }
 
-}  // namespace jobs_basic
+}  // namespace snk::jobs_basic

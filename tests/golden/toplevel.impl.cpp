@@ -21,7 +21,7 @@ import guarded;
 import stage;
 import stage.lights;
 
-namespace toplevel {
+namespace snk::toplevel {
 
 // L36: def main() -> None:
 void main()
@@ -29,14 +29,15 @@ void main()
     static constexpr snakehead::Function fn_{"main", "toplevel.py", 36};
     SNK_FRAME(void);
     SNK_ENTER();
-    snakehead::print(::toplevel::TOTAL, ::toplevel::NAMES, ::toplevel::A, ::toplevel::B,
-                     ::toplevel::C, ::toplevel::D, ::toplevel::WORDS, ::toplevel::k,
-                     ::toplevel::MODE, ::toplevel::VAL,
-                     snakehead::module_var(::toplevel::i, ::toplevel::__snk_set_i, snakehead::FaultKind::NameError, "name 'i' is not defined"),
-                     snakehead::module_var(::toplevel::w, ::toplevel::__snk_set_w, snakehead::FaultKind::NameError, "name 'w' is not defined"));
-    snakehead::print(::counts::COUNTS, ::counts::COUNTS);
-    snakehead::print(::guarded::LAST, ::guarded::TAG);
-    snakehead::print(::stage::OPENED_AT, ::stage::lights::BRIGHT);
+    snakehead::print(::snk::toplevel::TOTAL, ::snk::toplevel::NAMES, ::snk::toplevel::A,
+                     ::snk::toplevel::B, ::snk::toplevel::C, ::snk::toplevel::D,
+                     ::snk::toplevel::WORDS, ::snk::toplevel::k, ::snk::toplevel::MODE,
+                     ::snk::toplevel::VAL,
+                     snakehead::module_var(::snk::toplevel::i, ::snk::toplevel::__snk_set_i, snakehead::FaultKind::NameError, "name 'i' is not defined"),
+                     snakehead::module_var(::snk::toplevel::w, ::snk::toplevel::__snk_set_w, snakehead::FaultKind::NameError, "name 'w' is not defined"));
+    snakehead::print(::snk::counts::COUNTS, ::snk::counts::COUNTS);
+    snakehead::print(::snk::guarded::LAST, ::snk::guarded::TAG);
+    snakehead::print(::snk::stage::OPENED_AT, ::snk::stage::lights::BRIGHT);
 }
 
 // toplevel.py's top, which the initialisation runs.
@@ -45,47 +46,47 @@ void __snk_top()
     static constexpr snakehead::Function fn_{"<module>", "toplevel.py", 1};
     SNK_FRAME(void);
     SNK_ENTER();
-    ::counts::__snk_init();
+    ::snk::counts::__snk_init();
     SNK_CHECK(4);
-    ::guarded::__snk_init();
+    ::snk::guarded::__snk_init();
     SNK_CHECK(5);
-    ::stage::__snk_init();
+    ::snk::stage::__snk_init();
     SNK_CHECK(6);
-    ::stage::lights::__snk_init();
+    ::snk::stage::lights::__snk_init();
     SNK_CHECK(6);
     snakehead::print("top starts");
-    ::toplevel::TOTAL = 0;
+    ::snk::toplevel::TOTAL = 0;
     for (std::int64_t i_i_1 = 0; i_i_1 < 4; i_i_1++) {
-        ::toplevel::i = i_i_1;
-        ::toplevel::__snk_set_i = true;
-        ::toplevel::TOTAL += ::toplevel::i;
+        ::snk::toplevel::i = i_i_1;
+        ::snk::toplevel::__snk_set_i = true;
+        ::snk::toplevel::TOTAL += ::snk::toplevel::i;
     }
-    ::toplevel::NAMES = snakehead::shaded(snakehead::list<snakehead::str>());
+    ::snk::toplevel::NAMES = snakehead::shaded(snakehead::list<snakehead::str>());
     for (snakehead::str w_item_1 : snakehead::list<snakehead::str>{"a", "bb", "ccc"}) {
-        ::toplevel::w = w_item_1;
+        ::snk::toplevel::w = w_item_1;
         SNK_SAFEPOINT(14);
-        ::toplevel::__snk_set_w = true;
-        ::toplevel::NAMES.append(::toplevel::w);
+        ::snk::toplevel::__snk_set_w = true;
+        ::snk::toplevel::NAMES.append(::snk::toplevel::w);
     }
     // L16: A, B = 1, "two"
     auto values_1 = std::pair<snakehead::Int, snakehead::str>{1, "two"};
-    ::toplevel::A = values_1.first;
-    ::toplevel::B = snakehead::shaded(values_1.second);
+    ::snk::toplevel::A = values_1.first;
+    ::snk::toplevel::B = snakehead::shaded(values_1.second);
     snakehead::list<snakehead::Int> __snk_chained17_0{0};
-    ::toplevel::C = snakehead::shaded(__snk_chained17_0);
-    ::toplevel::D = snakehead::shaded(__snk_chained17_0);
-    ::toplevel::WORDS = snakehead::shaded("x");
-    ::toplevel::WORDS += "yz";
-    ::toplevel::WORDS = snakehead::shaded(::toplevel::WORDS);
-    ::toplevel::k = 0;
-    while (::toplevel::k < 3) {
+    ::snk::toplevel::C = snakehead::shaded(__snk_chained17_0);
+    ::snk::toplevel::D = snakehead::shaded(__snk_chained17_0);
+    ::snk::toplevel::WORDS = snakehead::shaded("x");
+    ::snk::toplevel::WORDS += "yz";
+    ::snk::toplevel::WORDS = snakehead::shaded(::snk::toplevel::WORDS);
+    ::snk::toplevel::k = 0;
+    while (::snk::toplevel::k < 3) {
         SNK_SAFEPOINT(21);
-        ::toplevel::k += 1;
+        ::snk::toplevel::k += 1;
     }
-    if (::toplevel::TOTAL > 3) {
-        ::toplevel::MODE = snakehead::shaded("big");
+    if (::snk::toplevel::TOTAL > 3) {
+        ::snk::toplevel::MODE = snakehead::shaded("big");
     } else {
-        ::toplevel::MODE = snakehead::shaded("small");
+        ::snk::toplevel::MODE = snakehead::shaded("small");
     }
     snakehead::try_(
         [&] {
@@ -93,21 +94,21 @@ void __snk_top()
             // L28: VAL = int("12")
             snakehead::Int tmp_1 = snakehead::parse_int("12");
             SNK_CHECK(28);
-            ::toplevel::VAL = tmp_1;
+            ::snk::toplevel::VAL = tmp_1;
             SNK_CHECK(28);
         },
         snakehead::finally([&] {
             snakehead::print("finally");
         }));
     SNK_PASS
-    ::counts::COUNTS.append(::toplevel::TOTAL);
-    ::toplevel::C.append(1);
-    if (!(::toplevel::TOTAL == 6)) {
+    ::snk::counts::COUNTS.append(::snk::toplevel::TOTAL);
+    ::snk::toplevel::C.append(1);
+    if (!(::snk::toplevel::TOTAL == 6)) {
         snakehead::fault(snakehead::FaultKind::AssertionError, snakehead::assertion_text(33));
         SNK_CHECK(33);
     }
     snakehead::print("guard");
-    ::toplevel::main();
+    ::snk::toplevel::main();
     SNK_CHECK(45);
 }
 
@@ -134,8 +135,8 @@ void __snk_init()
 void __snk_start()
 {
     SNK_LIB_FRAME(void);
-    ::toplevel::__snk_init();
+    ::snk::toplevel::__snk_init();
     SNK_CHECK(4);
 }
 
-}  // namespace toplevel
+}  // namespace snk::toplevel

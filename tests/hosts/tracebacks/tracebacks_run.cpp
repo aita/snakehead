@@ -48,12 +48,12 @@ void show(const char* name, F&& f)
 
 void run()
 {
-    show("closing_loop", [] { tracebacks::closing_loop(); });
-    show("exit_raises", [] { tracebacks::exit_raises(); });
-    show("enter_raises", [] { tracebacks::enter_raises(); });
-    show("nested_with", [] { tracebacks::nested_with(); });
-    show("continuation_line", [] { (void)tracebacks::continuation_line(); });
-    show("recursion", [] { (void)tracebacks::recursion(); });
+    show("closing_loop", [] { snk::tracebacks::closing_loop(); });
+    show("exit_raises", [] { snk::tracebacks::exit_raises(); });
+    show("enter_raises", [] { snk::tracebacks::enter_raises(); });
+    show("nested_with", [] { snk::tracebacks::nested_with(); });
+    show("continuation_line", [] { (void)snk::tracebacks::continuation_line(); });
+    show("recursion", [] { (void)snk::tracebacks::recursion(); });
 }
 
 }  // namespace

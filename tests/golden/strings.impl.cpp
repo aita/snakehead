@@ -15,7 +15,7 @@ module strings;
 
 import snakehead;
 
-namespace strings {
+namespace snk::strings {
 
 // (the __init__ @dataclass generates)
 void Named::init_(snakehead::str name, snakehead::Int size)
@@ -115,4 +115,4 @@ void main()
     snakehead::print(tmp_7);
 }
 
-}  // namespace strings
+}  // namespace snk::strings

@@ -13,7 +13,7 @@ export module registry;
 
 import snakehead;
 
-export namespace registry {
+export namespace snk::registry {
 
 // L4: class Player:
 struct Player : snakehead::Object {
@@ -55,4 +55,4 @@ void __snk_top();
 // The module's initialisation (registry.py's top): it runs once, at the first import of the module (again after one that raised).
 void __snk_init();
 
-}  // namespace registry
+}  // namespace snk::registry

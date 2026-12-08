@@ -15,7 +15,7 @@ export module fixed_abs_int;
 
 import snakehead;
 
-export namespace fixed_abs_int {
+export namespace snk::fixed_abs_int {
 
 inline std::uint64_t big{};
 
@@ -28,4 +28,4 @@ void __snk_init();
 // L6: print(abs(i8(-128)), abs(i32(-2147483647 - 1)), abs(u8(200))) print(abs(i64(-9223372036854775807 - 1))) big = u64(0) - u64(1) try:
 void __snk_start();
 
-}  // namespace fixed_abs_int
+}  // namespace snk::fixed_abs_int

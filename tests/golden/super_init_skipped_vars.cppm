@@ -19,14 +19,14 @@ export module super_init_skipped_vars;
 
 import snakehead;
 
-namespace super_init_skipped_vars {
+namespace snk::super_init_skipped_vars {
 
 // reflection's string pool: the names in this module's member tables (N6)
 inline constexpr char reflect_pool_[] = "n\000label\000ready\000k\000top\000";
 
-}  // namespace super_init_skipped_vars
+}  // namespace snk::super_init_skipped_vars
 
-export namespace super_init_skipped_vars {
+export namespace snk::super_init_skipped_vars {
 
 // L8: class Base:
 struct Base : snakehead::Object {
@@ -159,4 +159,4 @@ void show(Base* o);
 // L41: def main() -> None:
 void main();
 
-}  // namespace super_init_skipped_vars
+}  // namespace snk::super_init_skipped_vars

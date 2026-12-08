@@ -20,9 +20,9 @@ namespace {
 void run()
 {
     snakehead::gc_test_mode(true);
-    snakehead::Handle<reflect_gc::State*> state(reflect_gc::new_state());
+    snakehead::Handle<snk::reflect_gc::State*> state(snk::reflect_gc::new_state());
     for (std::int64_t i = 0; i < 600; i++) {
-        if (snakehead::guarded_call([&] { reflect_gc::step(state.get(), i); })) {
+        if (snakehead::guarded_call([&] { snk::reflect_gc::step(state.get(), i); })) {
             snakehead::print("faulted", snakehead::str(snakehead::fault_name()));
             return;
         }
@@ -34,7 +34,7 @@ void run()
     const std::uint64_t during = snakehead::heap_stats().collections;
     snakehead::collect();
     snakehead::collect();
-    snakehead::print(reflect_gc::report(state.get()));
+    snakehead::print(snk::reflect_gc::report(state.get()));
     const snakehead::HeapStats s = snakehead::heap_stats();
     // 600 steps make about 4,000 objects; a few dozen stay reachable
     snakehead::print(during >= 10 && s.live_objects < 2000 ? "collector ok" : "collector kept too much");

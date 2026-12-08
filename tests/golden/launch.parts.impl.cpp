@@ -13,7 +13,7 @@ module launch.parts;
 
 import snakehead;
 
-namespace launch::parts {
+namespace snk::launch::parts {
 
 // L5: def describe(n: int) -> str:
 snakehead::str describe(snakehead::Int n)
@@ -47,4 +47,4 @@ void __snk_init()
     }
 }
 
-}  // namespace launch::parts
+}  // namespace snk::launch::parts

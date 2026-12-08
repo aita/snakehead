@@ -16,7 +16,7 @@ module generic_class_more;
 
 import snakehead;
 
-namespace generic_class_more {
+namespace snk::generic_class_more {
 
 // (the __init__ @dataclass generates)
 void Leaf::init_(snakehead::str name)
@@ -169,4 +169,4 @@ void main()
     snakehead::print(result_2, result_3);
 }
 
-}  // namespace generic_class_more
+}  // namespace snk::generic_class_more

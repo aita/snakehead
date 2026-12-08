@@ -16,7 +16,7 @@ export module std_bisect;
 import snakehead;
 import bisect;
 
-export namespace std_bisect {
+export namespace snk::std_bisect {
 
 // L7: def grade(score: int) -> str:
 snakehead::str grade(snakehead::Int score);
@@ -24,4 +24,4 @@ snakehead::str grade(snakehead::Int score);
 // L13: def main() -> None:
 void main();
 
-}  // namespace std_bisect
+}  // namespace snk::std_bisect

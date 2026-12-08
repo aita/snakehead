@@ -13,4 +13,4 @@ def values() -> None: may raise ValueError, OverflowError, KeyboardInterrupt, Re
 def main() -> None: may raise ValueError, OverflowError, RecursionError, ZeroDivisionError, IndexError, KeyboardInterrupt, MemoryError; may allocate
 def $init() -> None: may raise ValueError, RecursionError; noalloc
 def $start() -> None: may raise ValueError, RecursionError, OverflowError, ZeroDivisionError, IndexError, KeyboardInterrupt, MemoryError; may allocate
-cpp-interface 35cdedd35ef3cd7edb0b19c805f0ae34
+cpp-interface e3a2c537974b22b11da103eecf809123

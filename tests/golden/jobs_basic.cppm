@@ -18,7 +18,7 @@ export module jobs_basic;
 
 import snakehead;
 
-export namespace jobs_basic {
+export namespace snk::jobs_basic {
 
 constexpr std::int64_t LIMIT = 200;
 
@@ -71,4 +71,4 @@ void nothing(snakehead::Int n);
 // L60: def main() -> None:
 void main();
 
-}  // namespace jobs_basic
+}  // namespace snk::jobs_basic

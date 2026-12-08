@@ -15,7 +15,7 @@ module parts;
 
 import snakehead;
 
-namespace parts {
+namespace snk::parts {
 
 // L6: def __init__(self, n: int) -> None:
 void Part::init_(snakehead::Int n)
@@ -66,4 +66,4 @@ snakehead::str show(Part* p)
     return tmp_1 + snakehead::to_str(snakehead::get_field(p, &Part::n, &Part::fields_set_, 0, "n"));
 }
 
-}  // namespace parts
+}  // namespace snk::parts

@@ -15,7 +15,7 @@ export module strings;
 
 import snakehead;
 
-export namespace strings {
+export namespace snk::strings {
 
 // L6: @dataclass
 // L7: class Named:
@@ -43,4 +43,4 @@ struct Named : snakehead::Object {
 // L12: def main() -> None:
 void main();
 
-}  // namespace strings
+}  // namespace snk::strings

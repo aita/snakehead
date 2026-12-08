@@ -14,7 +14,7 @@ module assert_narrowing;
 
 import snakehead;
 
-namespace assert_narrowing {
+namespace snk::assert_narrowing {
 
 // L4: def f(x: int | None) -> int:
 snakehead::Int f(std::variant<snakehead::Int, std::monostate> x)
@@ -49,11 +49,11 @@ void __snk_top()
     SNK_FRAME(void);
     SNK_ENTER();
     // L14: print(f(1), g("hi"))
-    snakehead::Int f_1 = ::assert_narrowing::f(std::variant<snakehead::Int,
-                                               std::monostate>{std::in_place_index<0>, 1});
+    snakehead::Int f_1 = ::snk::assert_narrowing::f(std::variant<snakehead::Int,
+                                                    std::monostate>{std::in_place_index<0>, 1});
     SNK_CHECK(14);
-    snakehead::str g_1 = ::assert_narrowing::g(std::variant<snakehead::Int,
-                                               snakehead::str>{std::in_place_index<1>, "hi"});
+    snakehead::str g_1 = ::snk::assert_narrowing::g(std::variant<snakehead::Int,
+                                                    snakehead::str>{std::in_place_index<1>, "hi"});
     SNK_CHECK(14);
     snakehead::print(f_1, g_1);
 }
@@ -76,8 +76,8 @@ void __snk_init()
 void __snk_start()
 {
     SNK_LIB_FRAME(void);
-    ::assert_narrowing::__snk_init();
+    ::snk::assert_narrowing::__snk_init();
     SNK_CHECK(14);
 }
 
-}  // namespace assert_narrowing
+}  // namespace snk::assert_narrowing

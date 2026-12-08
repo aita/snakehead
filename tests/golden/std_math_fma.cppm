@@ -15,7 +15,7 @@ export module std_math_fma;
 import snakehead;
 import math;
 
-export namespace std_math_fma {
+export namespace snk::std_math_fma {
 
 // L8: def main() -> None:
 void main();
@@ -29,4 +29,4 @@ void __snk_init();
 // L8: def main() -> None:
 void __snk_start();
 
-}  // namespace std_math_fma
+}  // namespace snk::std_math_fma

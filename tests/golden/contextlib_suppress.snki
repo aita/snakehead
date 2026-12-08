@@ -18,4 +18,4 @@ def lookups() -> Generator[int, None, None]: generator; may raise IndexError, Ke
 def main() -> None: may raise KeyError, IndexError, DiskError, ValueError, ZeroDivisionError, SystemExit, KeyboardInterrupt, RecursionError; may allocate
 def $init() -> None: may raise KeyError, IndexError, DiskError, ValueError, ZeroDivisionError, SystemExit, KeyboardInterrupt, RecursionError; may allocate
 def $start() -> None: may raise KeyError, IndexError, DiskError, ValueError, ZeroDivisionError, SystemExit, KeyboardInterrupt, RecursionError; may allocate
-cpp-interface 6561e2b34c0d2c473c9f4103831b0739
+cpp-interface 40f051e6fac8dd54713a36c79ed3ac6b

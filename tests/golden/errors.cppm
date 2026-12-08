@@ -15,7 +15,7 @@ export module errors;
 
 import snakehead;
 
-export namespace errors {
+export namespace snk::errors {
 
 // L6: class Oops(Exception):
 struct Oops : snakehead::Exception {
@@ -77,4 +77,4 @@ snakehead::Int count_down(snakehead::Int n);
 // L94: def main() -> None:
 void main();
 
-}  // namespace errors
+}  // namespace snk::errors

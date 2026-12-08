@@ -16,7 +16,7 @@ export module abc;
 
 import snakehead;
 
-export namespace abc {
+export namespace snk::abc {
 
 // L14: class ABC:
 // The base of abstract classes: its subclasses' abstract methods must be implemented
@@ -35,4 +35,4 @@ template <class F> F abstractmethod(F funcobj)
     return funcobj;
 }
 
-}  // namespace abc
+}  // namespace snk::abc

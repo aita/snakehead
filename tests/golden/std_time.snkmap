@@ -1,6 +1,6 @@
 snakehead-sourcemap 1
-file __snk_u_time.cppm ../../stdlib/time.py
-file __snk_u_time.impl.cpp ../../stdlib/time.py
+file time.cppm ../../stdlib/time.py
+file time.impl.cpp ../../stdlib/time.py
 27 17 def perf_counter() -> float:
 34 23 def perf_counter_ns() -> int:
 41 29 def monotonic() -> float:

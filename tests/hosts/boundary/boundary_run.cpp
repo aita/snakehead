@@ -43,13 +43,13 @@ void show(const char* name, F&& f)
 void run()
 {
     snakehead::gc_test_mode(true);
-    show("classes", [] { boundary::classes(); });
-    show("overrides", [] { boundary::overrides(); });
-    show("handed_on", [] { boundary::handed_on(); });
+    show("classes", [] { snk::boundary::classes(); });
+    show("overrides", [] { snk::boundary::overrides(); });
+    show("handed_on", [] { snk::boundary::handed_on(); });
     snakehead::collect();
-    show("uncaught", [] { boundary::uncaught(); });
-    show("refused_finally", [] { boundary::refused_finally(); });
-    show("halted", [] { boundary::halted(); });
+    show("uncaught", [] { snk::boundary::uncaught(); });
+    show("refused_finally", [] { snk::boundary::refused_finally(); });
+    show("halted", [] { snk::boundary::halted(); });
     snakehead::collect();
 }
 

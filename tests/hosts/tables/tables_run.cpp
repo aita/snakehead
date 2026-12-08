@@ -38,19 +38,19 @@ void attempt(const char* name, void (*f)())
 void run()
 {
     snakehead::gc_test_mode(true);
-    if (!part("dicts", [] { ledger::dicts(); }) || !part("sets", [] { ledger::sets(); }) ||
-        !part("keep", [] { ledger::keep(); }) || !part("churn", [] { ledger::churn(); }))
+    if (!part("dicts", [] { snk::ledger::dicts(); }) || !part("sets", [] { snk::ledger::sets(); }) ||
+        !part("keep", [] { snk::ledger::keep(); }) || !part("churn", [] { snk::ledger::churn(); }))
         return;
     // the kept dict is reachable only through the host's Handle now
     snakehead::collect();
     snakehead::collect();
-    if (!part("check_kept", [] { ledger::check_kept(); }) || !part("shelves", [] { ledger::shelves(); }))
+    if (!part("check_kept", [] { snk::ledger::check_kept(); }) || !part("shelves", [] { snk::ledger::shelves(); }))
         return;
-    attempt("growing", [] { ledger::growing(); });
-    attempt("overfull", [] { ledger::overfull(); });
-    attempt("empty_audit", [] { ledger::empty_audit(); });
-    attempt("missing", [] { ledger::missing(); });
-    attempt("nan_key", [] { ledger::nan_key(); });
+    attempt("growing", [] { snk::ledger::growing(); });
+    attempt("overfull", [] { snk::ledger::overfull(); });
+    attempt("empty_audit", [] { snk::ledger::empty_audit(); });
+    attempt("missing", [] { snk::ledger::missing(); });
+    attempt("nan_key", [] { snk::ledger::nan_key(); });
     const snakehead::HeapStats s = snakehead::heap_stats();
     snakehead::print_stderr(snakehead::format("collections: ", static_cast<std::int64_t>(s.collections),
                                       ", live objects: ", static_cast<std::int64_t>(s.live_objects)));

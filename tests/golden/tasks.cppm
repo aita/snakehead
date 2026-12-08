@@ -28,7 +28,7 @@ export module tasks;
 import snakehead;
 import mockcore;
 
-export namespace tasks {
+export namespace snk::tasks {
 
 struct Counter;
 
@@ -230,13 +230,13 @@ struct walker final : snakehead::Generator<snakehead::Awaitable*, snakehead::Non
     Span* span_1 = nullptr;
     std::int64_t frame_4;
     mockcore::Sleep* sleep_1 = nullptr;
-    ::tasks::nap* awaited_1 = nullptr;
-    ::tasks::load_all* awaited_2 = nullptr;
+    ::snk::tasks::nap* awaited_1 = nullptr;
+    ::snk::tasks::load_all* awaited_2 = nullptr;
     Span* with_1 = nullptr;
     mockcore::Sleep* awaiting_1 = nullptr;
     int tstate_1 = 0;
     snakehead::BaseException* hexc_1 = nullptr;
-    ::tasks::Counter_tick* awaited_3 = nullptr;
+    ::snk::tasks::Counter_tick* awaited_3 = nullptr;
 
     walker();
 
@@ -780,23 +780,23 @@ struct scorer final : snakehead::Generator<snakehead::Awaitable*, snakehead::Non
     std::int64_t frame_9;
     snakehead::Int tmp_3;
     std::int64_t frame_6;
-    ::tasks::nap* awaited_9 = nullptr;
-    ::tasks::nap* awaited_10 = nullptr;
+    ::snk::tasks::nap* awaited_9 = nullptr;
+    ::snk::tasks::nap* awaited_10 = nullptr;
     mockcore::Fetch* awaiting_1 = nullptr;
     mockcore::Sleep* awaiting_2 = nullptr;
-    ::tasks::load_all* awaited_11 = nullptr;
+    ::snk::tasks::load_all* awaited_11 = nullptr;
     mockcore::Sleep* awaiting_3 = nullptr;
     int tstate_1 = 0;
     snakehead::BaseException* hexc_1 = nullptr;
     snakehead::BaseException* held_1 = nullptr;
     snakehead::BaseException* fprev_1 = nullptr;
-    ::tasks::failing* awaited_12 = nullptr;
+    ::snk::tasks::failing* awaited_12 = nullptr;
     int tstate_2 = 0;
     snakehead::BaseException* hexc_2 = nullptr;
     snakehead::BaseException* hprev_2 = nullptr;
     mockcore::Sleep* awaiting_4 = nullptr;
-    ::tasks::twice<snakehead::str>* awaited_13 = nullptr;
-    ::tasks::twice<snakehead::Int>* awaited_14 = nullptr;
+    ::snk::tasks::twice<snakehead::str>* awaited_13 = nullptr;
+    ::snk::tasks::twice<snakehead::Int>* awaited_14 = nullptr;
 
     explicit scorer(Score* sc);
 
@@ -862,4 +862,4 @@ void setup();
 // Garbage between frames.
 snakehead::Int churn(snakehead::Int r);
 
-}  // namespace tasks
+}  // namespace snk::tasks

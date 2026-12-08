@@ -15,7 +15,7 @@ module init_names_later;
 
 import snakehead;
 
-namespace init_names_later {
+namespace snk::init_names_later {
 
 void Bag::trace_fields(snakehead::Tracer& t) const
 {
@@ -153,7 +153,7 @@ void Bag::init_(snakehead::Int n, snakehead::Int step)
     static constexpr snakehead::Function fn_{"__init__", "init_names_later.py", 7};
     SNK_FRAME(void);
     SNK_ENTER();
-    items = snakehead::shaded(snakehead::make<::init_names_later::numbers>(n, step));
+    items = snakehead::shaded(snakehead::make<::snk::init_names_later::numbers>(n, step));
     // L9: self.tag = Tag("bag")
     Tag* tag_1 = snakehead::init(snakehead::make<Tag>(), "bag");
     SNK_CHECK(9);
@@ -203,4 +203,4 @@ void main()
     snakehead::print(take_5, s->count);
 }
 
-}  // namespace init_names_later
+}  // namespace snk::init_names_later

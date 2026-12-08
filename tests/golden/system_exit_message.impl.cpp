@@ -14,7 +14,7 @@ module system_exit_message;
 
 import snakehead;
 
-namespace system_exit_message {
+namespace snk::system_exit_message {
 
 // L6: def main() -> None:
 void main()
@@ -41,7 +41,7 @@ void __snk_top()
     static constexpr snakehead::Function fn_{"<module>", "system_exit_message.py", 1};
     SNK_FRAME(void);
     SNK_ENTER();
-    ::system_exit_message::main();
+    ::snk::system_exit_message::main();
     SNK_CHECK(14);
 }
 
@@ -63,8 +63,8 @@ void __snk_init()
 void __snk_start()
 {
     SNK_LIB_FRAME(void);
-    ::system_exit_message::__snk_init();
+    ::snk::system_exit_message::__snk_init();
     SNK_CHECK(14);
 }
 
-}  // namespace system_exit_message
+}  // namespace snk::system_exit_message

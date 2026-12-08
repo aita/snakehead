@@ -23,7 +23,7 @@ module classes;
 
 import snakehead;
 
-namespace classes {
+namespace snk::classes {
 
 // L20: def __add__(self, o: "P") -> "P":
 P P::operator+(const P& o) const
@@ -270,4 +270,4 @@ void main()
     snakehead::print(move_1);
 }
 
-}  // namespace classes
+}  // namespace snk::classes

@@ -16,7 +16,7 @@ export module catch_builtin;
 
 import snakehead;
 
-export namespace catch_builtin {
+export namespace snk::catch_builtin {
 
 // L8: class Codes(ValueError):
 struct Codes : snakehead::ValueError {
@@ -88,4 +88,4 @@ snakehead::str asserts(snakehead::Int n);
 // L132: def main() -> None:
 void main();
 
-}  // namespace catch_builtin
+}  // namespace snk::catch_builtin

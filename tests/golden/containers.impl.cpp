@@ -15,7 +15,7 @@ module containers;
 
 import snakehead;
 
-namespace containers {
+namespace snk::containers {
 
 // L5: def word_counts(words: list[str]) -> dict[str, int]:
 snakehead::dict<snakehead::str, snakehead::Int> word_counts(snakehead::list<snakehead::str> words)
@@ -41,12 +41,12 @@ void main()
     static constexpr snakehead::Function fn_{"main", "containers.py", 15};
     SNK_FRAME(void);
     SNK_ENTER();
-    snakehead::dict<snakehead::str, snakehead::Int> counts = ::containers::word_counts(snakehead::list<snakehead::str>{"b",
-                                                                                                                       "a",
-                                                                                                                       "b",
-                                                                                                                       "c",
-                                                                                                                       "a",
-                                                                                                                       "b"});
+    snakehead::dict<snakehead::str, snakehead::Int> counts = ::snk::containers::word_counts(snakehead::list<snakehead::str>{"b",
+                                                                                                                            "a",
+                                                                                                                            "b",
+                                                                                                                            "c",
+                                                                                                                            "a",
+                                                                                                                            "b"});
     SNK_CHECK(16);
     snakehead::Int n;
     for (std::pair<snakehead::str, snakehead::Int> __snk_item17_8 : counts.items()) {
@@ -101,4 +101,4 @@ void main()
     snakehead::print(squares[10]);
 }
 
-}  // namespace containers
+}  // namespace snk::containers

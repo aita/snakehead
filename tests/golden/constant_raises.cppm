@@ -14,7 +14,7 @@ export module constant_raises;
 
 import snakehead;
 
-export namespace constant_raises {
+export namespace snk::constant_raises {
 
 // L5: def main() -> None:
 void main();
@@ -28,4 +28,4 @@ void __snk_init();
 // L29: main()
 void __snk_start();
 
-}  // namespace constant_raises
+}  // namespace snk::constant_raises

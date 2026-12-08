@@ -16,7 +16,7 @@ module generator_dropped_uncaught;
 
 import snakehead;
 
-namespace generator_dropped_uncaught {
+namespace snk::generator_dropped_uncaught {
 
 // L9: def __init__(self, value: int) -> None:
 void Box::init_(snakehead::Int value)
@@ -68,7 +68,7 @@ void keeper::finally_1()
 {
     [[maybe_unused]] static constexpr snakehead::Function fn_{"keeper",
                                                               "generator_dropped_uncaught.py", 13};
-    ::generator_dropped_uncaught::saved.append(box);
+    ::snk::generator_dropped_uncaught::saved.append(box);
     snakehead::print("saved", box->value);
 }
 
@@ -279,15 +279,15 @@ void main()
     SNK_FRAME(void);
     SNK_ENTER();
     // L34: print(next(later))
-    snakehead::Int tmp_1 = snakehead::next_or_stop(::generator_dropped_uncaught::later);
+    snakehead::Int tmp_1 = snakehead::next_or_stop(::snk::generator_dropped_uncaught::later);
     SNK_CHECK(34);
     snakehead::print(tmp_1);
-    snakehead::Iterator<snakehead::Int>* k = snakehead::make<::generator_dropped_uncaught::keeper>(41);
+    snakehead::Iterator<snakehead::Int>* k = snakehead::make<::snk::generator_dropped_uncaught::keeper>(41);
     // L36: print(next(k))
     snakehead::Int tmp_2 = snakehead::next_or_stop(k);
     SNK_CHECK(36);
     snakehead::print(tmp_2);
-    snakehead::Iterator<snakehead::Int>* j = snakehead::make<::generator_dropped_uncaught::keeper>(42);
+    snakehead::Iterator<snakehead::Int>* j = snakehead::make<::snk::generator_dropped_uncaught::keeper>(42);
     // L38: print(next(j))
     snakehead::Int tmp_3 = snakehead::next_or_stop(j);
     SNK_CHECK(38);
@@ -303,8 +303,8 @@ void __snk_top()
     static constexpr snakehead::Function fn_{"<module>", "generator_dropped_uncaught.py", 1};
     SNK_FRAME(void);
     SNK_ENTER();
-    ::generator_dropped_uncaught::saved = snakehead::shaded(snakehead::list<Box*>());
-    ::generator_dropped_uncaught::later = snakehead::shaded(snakehead::make<::generator_dropped_uncaught::reader>(::generator_dropped_uncaught::saved));
+    ::snk::generator_dropped_uncaught::saved = snakehead::shaded(snakehead::list<Box*>());
+    ::snk::generator_dropped_uncaught::later = snakehead::shaded(snakehead::make<::snk::generator_dropped_uncaught::reader>(::snk::generator_dropped_uncaught::saved));
 }
 
 // The module's initialisation (generator_dropped_uncaught.py's top): it runs once, at the first import of the module (again after one that raised).
@@ -330,10 +330,10 @@ void __snk_init()
 void __snk_start()
 {
     SNK_LIB_FRAME(void);
-    ::generator_dropped_uncaught::__snk_init();
+    ::snk::generator_dropped_uncaught::__snk_init();
     SNK_CHECK(33);
-    ::generator_dropped_uncaught::main();
+    ::snk::generator_dropped_uncaught::main();
     SNK_CHECK(33);
 }
 
-}  // namespace generator_dropped_uncaught
+}  // namespace snk::generator_dropped_uncaught

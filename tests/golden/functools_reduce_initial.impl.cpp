@@ -15,7 +15,7 @@ module functools_reduce_initial;
 import snakehead;
 import functools;
 
-namespace functools_reduce_initial {
+namespace snk::functools_reduce_initial {
 
 // L7: def add(a: int, b: int) -> int:
 snakehead::Int add(snakehead::Int a, snakehead::Int b)
@@ -35,30 +35,30 @@ void main()
     snakehead::list<snakehead::Int> xs{1, 2};
     snakehead::list<snakehead::Int> ys;
     // L14: print(reduce(add, xs))
-    snakehead::Int reduce_1 = ::functools::reduce<snakehead::Int>(::functools_reduce_initial::add,
-                                                                  snakehead::iter_list(xs),
-                                                                  snakehead::tuple_of<snakehead::Int>());
+    snakehead::Int reduce_1 = ::snk::functools::reduce<snakehead::Int>(::snk::functools_reduce_initial::add,
+                                                                       snakehead::iter_list(xs),
+                                                                       snakehead::tuple_of<snakehead::Int>());
     SNK_CHECK(14);
     snakehead::print(reduce_1);
     // L15: print(reduce(add, xs, 0))
-    snakehead::Int reduce_2 = ::functools::reduce<snakehead::Int>(::functools_reduce_initial::add,
-                                                                  snakehead::iter_list(xs),
-                                                                  snakehead::tuple_of<snakehead::Int>{0});
+    snakehead::Int reduce_2 = ::snk::functools::reduce<snakehead::Int>(::snk::functools_reduce_initial::add,
+                                                                       snakehead::iter_list(xs),
+                                                                       snakehead::tuple_of<snakehead::Int>{0});
     SNK_CHECK(15);
     snakehead::print(reduce_2);
     // L16: print(reduce(add, ys, 0))
-    snakehead::Int reduce_3 = ::functools::reduce<snakehead::Int>(::functools_reduce_initial::add,
-                                                                  snakehead::iter_list(ys),
-                                                                  snakehead::tuple_of<snakehead::Int>{0});
+    snakehead::Int reduce_3 = ::snk::functools::reduce<snakehead::Int>(::snk::functools_reduce_initial::add,
+                                                                       snakehead::iter_list(ys),
+                                                                       snakehead::tuple_of<snakehead::Int>{0});
     SNK_CHECK(16);
     snakehead::print(reduce_3);
     snakehead::try_(
         [&] {
             SNK_FRAME(void);
             // L18: print(reduce(add, ys))
-            snakehead::Int reduce_4 = ::functools::reduce<snakehead::Int>(::functools_reduce_initial::add,
-                                                                          snakehead::iter_list(ys),
-                                                                          snakehead::tuple_of<snakehead::Int>());
+            snakehead::Int reduce_4 = ::snk::functools::reduce<snakehead::Int>(::snk::functools_reduce_initial::add,
+                                                                               snakehead::iter_list(ys),
+                                                                               snakehead::tuple_of<snakehead::Int>());
             SNK_CHECK(18);
             snakehead::print(reduce_4);
         },
@@ -70,9 +70,9 @@ void main()
         [&] {
             SNK_FRAME(void);
             // L22: print(reduce(add, xs, 0, 5))
-            snakehead::Int reduce_5 = ::functools::reduce<snakehead::Int>(::functools_reduce_initial::add,
-                                                                          snakehead::iter_list(xs),
-                                                                          snakehead::tuple_of<snakehead::Int>{0, 5});
+            snakehead::Int reduce_5 = ::snk::functools::reduce<snakehead::Int>(::snk::functools_reduce_initial::add,
+                                                                               snakehead::iter_list(xs),
+                                                                               snakehead::tuple_of<snakehead::Int>{0, 5});
             SNK_CHECK(22);
             snakehead::print(reduce_5);
         },
@@ -82,4 +82,4 @@ void main()
     SNK_PASS
 }
 
-}  // namespace functools_reduce_initial
+}  // namespace snk::functools_reduce_initial

@@ -16,7 +16,7 @@ export module generic_class_more;
 
 import snakehead;
 
-export namespace generic_class_more {
+export namespace snk::generic_class_more {
 
 // L9: @dataclass
 // L10: class Pair[A, B]:
@@ -386,4 +386,4 @@ template <class T, class U> std::pair<T, U> both_closure_59_8<T, U>::operator()(
 // L64: def main() -> None:
 void main();
 
-}  // namespace generic_class_more
+}  // namespace snk::generic_class_more

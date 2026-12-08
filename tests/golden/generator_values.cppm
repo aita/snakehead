@@ -20,7 +20,7 @@ export module generator_values;
 
 import snakehead;
 
-export namespace generator_values {
+export namespace snk::generator_values {
 
 struct Tree;
 struct Square;
@@ -208,7 +208,7 @@ struct delegating final : snakehead::Generator<double, double, snakehead::NoneTy
     static constexpr bool handles_exc = false;
     static constexpr bool holds_exc = false;
     snakehead::Int n;
-    ::generator_values::averager* inner_1 = nullptr;
+    ::snk::generator_values::averager* inner_1 = nullptr;
 
     delegating();
 
@@ -263,7 +263,7 @@ struct outer_catch final : snakehead::Generator<snakehead::Int, snakehead::NoneT
     static const snakehead::Descriptor descriptor;
     static constexpr bool handles_exc = false;
     static constexpr bool holds_exc = false;
-    ::generator_values::inner_catch* inner_1 = nullptr;
+    ::snk::generator_values::inner_catch* inner_1 = nullptr;
 
     outer_catch();
 
@@ -287,7 +287,7 @@ struct outer_close final : snakehead::Generator<snakehead::Int, snakehead::NoneT
     static constexpr bool handles_exc = true;
     static constexpr bool holds_exc = true;
     void close_dropped() override { snakehead::close_generator(this); }
-    ::generator_values::stubborn* inner_1 = nullptr;
+    ::snk::generator_values::stubborn* inner_1 = nullptr;
     int tstate_1 = 0;
     snakehead::BaseException* hexc_1 = nullptr;
     snakehead::BaseException* held_1 = nullptr;
@@ -328,7 +328,7 @@ struct chain final : snakehead::Generator<snakehead::Int, snakehead::NoneType, s
     snakehead::Int x;
     snakehead::list<snakehead::Int> x_seq_1;
     snakehead::iterator_of<snakehead::list<snakehead::Int>> x_it_1;
-    ::generator_values::count* inner_1 = nullptr;
+    ::snk::generator_values::count* inner_1 = nullptr;
 
     chain(snakehead::list<snakehead::Int> a, snakehead::list<snakehead::Int> b);
 
@@ -352,7 +352,7 @@ struct countdown final : snakehead::Generator<snakehead::Int, snakehead::NoneTyp
     static constexpr bool handles_exc = false;
     static constexpr bool holds_exc = false;
     snakehead::Int n;
-    ::generator_values::countdown* inner_1 = nullptr;
+    ::snk::generator_values::countdown* inner_1 = nullptr;
 
     explicit countdown(snakehead::Int n);
 
@@ -377,7 +377,7 @@ struct leaves final : snakehead::Generator<snakehead::str, snakehead::NoneType, 
     static constexpr bool holds_exc = false;
     snakehead::Int n;
     snakehead::str s;
-    ::generator_values::leaves* leaves_1 = nullptr;
+    ::snk::generator_values::leaves* leaves_1 = nullptr;
 
     explicit leaves(snakehead::Int n);
 
@@ -452,7 +452,7 @@ struct Tree_walk final : snakehead::Generator<snakehead::Int, snakehead::NoneTyp
     Tree* k = nullptr;
     snakehead::list<Tree*> k_seq_1;
     snakehead::iterator_of<snakehead::list<Tree*>> k_it_1;
-    ::generator_values::Tree_walk* inner_1 = nullptr;
+    ::snk::generator_values::Tree_walk* inner_1 = nullptr;
 
     explicit Tree_walk(Tree* self);
 
@@ -481,7 +481,7 @@ struct Tree_lines final : snakehead::Generator<snakehead::str, snakehead::NoneTy
     snakehead::str line;
     snakehead::list<Tree*> k_seq_1;
     snakehead::iterator_of<snakehead::list<Tree*>> k_it_1;
-    ::generator_values::Tree_lines* Tree_lines_1 = nullptr;
+    ::snk::generator_values::Tree_lines* Tree_lines_1 = nullptr;
 
     Tree_lines(Tree* self, snakehead::Int depth);
 
@@ -547,4 +547,4 @@ struct Square_corners final : snakehead::Generator<snakehead::Int, snakehead::No
 // L144: def main() -> None:
 void main();
 
-}  // namespace generator_values
+}  // namespace snk::generator_values

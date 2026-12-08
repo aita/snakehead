@@ -21,10 +21,10 @@ export module contextlib_contextmanager;
 import snakehead;
 import contextlib;
 
-export namespace contextlib_contextmanager {
+export namespace snk::contextlib_contextmanager {
 
 struct Account;
-::contextlib::GeneratorContextManager_<snakehead::str>* tag(snakehead::str name);
+::snk::contextlib::GeneratorContextManager_<snakehead::str>* tag(snakehead::str name);
 
 // L132: class Account:
 struct Account : snakehead::Object {
@@ -36,14 +36,14 @@ struct Account : snakehead::Object {
 
     snakehead::Generator<snakehead::Int, snakehead::NoneType, snakehead::NoneType>* _contextmanager_transaction(snakehead::Int amount);
 
-    ::contextlib::GeneratorContextManager_<snakehead::Int>* transaction(snakehead::Int amount);
+    ::snk::contextlib::GeneratorContextManager_<snakehead::Int>* transaction(snakehead::Int amount);
 
     void trace_fields(snakehead::Tracer& t) const;
 };
 
-}  // namespace contextlib_contextmanager
+}  // namespace snk::contextlib_contextmanager
 
-namespace contextlib_contextmanager {
+namespace snk::contextlib_contextmanager {
 
 // L13: contextmanager def tag(name: str) -> Iterator[str]:
 // Prints around the body.
@@ -477,9 +477,9 @@ struct _contextmanager_short final : snakehead::Generator<snakehead::Int, snakeh
     void trace_fields(snakehead::Tracer& t) const;
 };
 
-}  // namespace contextlib_contextmanager
+}  // namespace snk::contextlib_contextmanager
 
-export namespace contextlib_contextmanager {
+export namespace snk::contextlib_contextmanager {
 
 // L149: def inside() -> Generator[str, None, None]:
 // A generator: a state machine on the heap; `state` says where next() resumes.
@@ -490,8 +490,8 @@ struct inside final : snakehead::Generator<snakehead::str, snakehead::NoneType, 
     static constexpr bool holds_exc = true;
     void close_dropped() override { snakehead::close_generator(this); }
     snakehead::str t;
-    ::contextlib::GeneratorContextManager_<snakehead::str>* tag_1 = nullptr;
-    ::contextlib::GeneratorContextManager_<snakehead::str>* with_1 = nullptr;
+    ::snk::contextlib::GeneratorContextManager_<snakehead::str>* tag_1 = nullptr;
+    ::snk::contextlib::GeneratorContextManager_<snakehead::str>* with_1 = nullptr;
     int tstate_1 = 0;
     snakehead::BaseException* hexc_1 = nullptr;
 
@@ -560,9 +560,9 @@ struct Account__contextmanager_transaction final : snakehead::Generator<snakehea
     void trace_fields(snakehead::Tracer& t) const;
 };
 
-}  // namespace contextlib_contextmanager
+}  // namespace snk::contextlib_contextmanager
 
-namespace contextlib_contextmanager {
+namespace snk::contextlib_contextmanager {
 
 // L109: contextmanager def plain() -> Iterator[int]:
 // A generator: a state machine on the heap; `state` says where next() resumes.
@@ -634,69 +634,69 @@ struct _contextmanager_captured_gen final : snakehead::Generator<snakehead::str,
     void trace_fields(snakehead::Tracer& t) const;
 };
 
-}  // namespace contextlib_contextmanager
+}  // namespace snk::contextlib_contextmanager
 
-export namespace contextlib_contextmanager {
+export namespace snk::contextlib_contextmanager {
 
 // L14: def tag(name: str) -> Iterator[str]:
 // Prints around the body.
-::contextlib::GeneratorContextManager_<snakehead::str>* tag(snakehead::str name);
+::snk::contextlib::GeneratorContextManager_<snakehead::str>* tag(snakehead::str name);
 
 // L24: def swallow(*kinds: str) -> Iterator[None]:
-::contextlib::GeneratorContextManagerNone_* swallow(snakehead::tuple_of<snakehead::str> kinds);
+::snk::contextlib::GeneratorContextManagerNone_* swallow(snakehead::tuple_of<snakehead::str> kinds);
 
 // L32: def reraise() -> Iterator[int]:
-::contextlib::GeneratorContextManager_<snakehead::Int>* reraise();
+::snk::contextlib::GeneratorContextManager_<snakehead::Int>* reraise();
 
 // L41: def replace() -> Generator[int, None, None]:
-::contextlib::GeneratorContextManager_<snakehead::Int>* replace();
+::snk::contextlib::GeneratorContextManager_<snakehead::Int>* replace();
 
 // L49: def other() -> Iterator[int]:
-::contextlib::GeneratorContextManager_<snakehead::Int>* other();
+::snk::contextlib::GeneratorContextManager_<snakehead::Int>* other();
 
 // L57: def maybe(give: bool) -> Iterator[int]:
-::contextlib::GeneratorContextManager_<snakehead::Int>* maybe(bool give);
+::snk::contextlib::GeneratorContextManager_<snakehead::Int>* maybe(bool give);
 
 // L63: def twice() -> Iterator[int]:
-::contextlib::GeneratorContextManager_<snakehead::Int>* twice();
+::snk::contextlib::GeneratorContextManager_<snakehead::Int>* twice();
 
 // L69: def stubborn() -> Iterator[int]:
-::contextlib::GeneratorContextManager_<snakehead::Int>* stubborn();
+::snk::contextlib::GeneratorContextManager_<snakehead::Int>* stubborn();
 
 // L78: def counted(start: int, step: int = 1, *, label: str = "n") -> Iterator[int]:
-::contextlib::GeneratorContextManager_<snakehead::Int>* counted(snakehead::Int start,
-                                                                snakehead::Int step = 1,
-                                                                snakehead::str label = "n");
+::snk::contextlib::GeneratorContextManager_<snakehead::Int>* counted(snakehead::Int start,
+                                                                     snakehead::Int step = 1,
+                                                                     snakehead::str label = "n");
 
 // L84: def first[T](items: list[T]) -> Iterator[T]:
-template <class T> ::contextlib::GeneratorContextManager_<T>* first(snakehead::list<T> items)
+template <class T> ::snk::contextlib::GeneratorContextManager_<T>* first(snakehead::list<T> items)
 {
     static constexpr snakehead::Function fn_{"first", "contextlib_contextmanager.py", 84};
-    SNK_FRAME(::contextlib::GeneratorContextManager_<T>*);
+    SNK_FRAME(::snk::contextlib::GeneratorContextManager_<T>*);
     SNK_ENTER();
-    return snakehead::init(snakehead::make<::contextlib::GeneratorContextManager_<T>>(),
-                           snakehead::make<::contextlib_contextmanager::_contextmanager_first<T>>(items));
+    return snakehead::init(snakehead::make<::snk::contextlib::GeneratorContextManager_<T>>(),
+                           snakehead::make<::snk::contextlib_contextmanager::_contextmanager_first<T>>(items));
 }
 
 // L89: def dotted() -> Iterator[str]:
-::contextlib::GeneratorContextManager_<snakehead::str>* dotted();
+::snk::contextlib::GeneratorContextManager_<snakehead::str>* dotted();
 
 // L94: def late_error() -> Iterator[int]:
-::contextlib::GeneratorContextManager_<snakehead::Int>* late_error();
+::snk::contextlib::GeneratorContextManager_<snakehead::Int>* late_error();
 
 // L100: def short() -> Generator[int]:
-::contextlib::GeneratorContextManager_<snakehead::Int>* short_();
+::snk::contextlib::GeneratorContextManager_<snakehead::Int>* short_();
 
-}  // namespace contextlib_contextmanager
+}  // namespace snk::contextlib_contextmanager
 
-namespace contextlib_contextmanager {
+namespace snk::contextlib_contextmanager {
 
 // L104: def _contextmanager_tag() -> str:
 snakehead::str _contextmanager_tag();
 
-}  // namespace contextlib_contextmanager
+}  // namespace snk::contextlib_contextmanager
 
-export namespace contextlib_contextmanager {
+export namespace snk::contextlib_contextmanager {
 
 // L109: contextmanager def plain() -> Iterator[int]:
 struct _contextmanager_plain_closure_109_5 {
@@ -708,7 +708,7 @@ struct _contextmanager_plain_closure_109_5 {
 // L110: def plain() -> Iterator[int]:
 struct plain_closure_110_4 {
     snakehead::fn<snakehead::Generator<snakehead::Int, snakehead::NoneType, snakehead::NoneType>*()> _contextmanager_plain;
-    ::contextlib::GeneratorContextManager_<snakehead::Int>* operator()();
+    ::snk::contextlib::GeneratorContextManager_<snakehead::Int>* operator()();
 
     void trace_fields(snakehead::Tracer& t) const;
 };
@@ -724,7 +724,7 @@ struct _contextmanager_captured_closure_117_5 {
 // L118: def captured(n: int) -> Iterator[str]:
 struct captured_closure_118_4 {
     snakehead::fn<snakehead::Generator<snakehead::str, snakehead::NoneType, snakehead::NoneType>*(snakehead::Int)> _contextmanager_captured;
-    ::contextlib::GeneratorContextManager_<snakehead::str>* operator()(snakehead::Int n);
+    ::snk::contextlib::GeneratorContextManager_<snakehead::str>* operator()(snakehead::Int n);
 
     void trace_fields(snakehead::Tracer& t) const;
 };
@@ -750,4 +750,4 @@ void __snk_init();
 // L1: """@contextmanager (C7, SPEC.md 4.2): the body's exception thrown into the generator at its yield, which swallows it, lets it through, raises it again or raises another; a generator that does not yield or yields twice (RuntimeError); StopIteration from the body; return, break and continue out of the body; arguments, defaults, keyword-only and *args; a method; a generic function; @contextlib.contextmanager; nesting, several items, and use inside a generator; a @contextmanager function nested in a function, with and without captured locals; Generator[Y] with its defaults; a function of the program named like the generator the rewrite makes.""" import contextlib from collections.abc import Generator
 void __snk_start();
 
-}  // namespace contextlib_contextmanager
+}  // namespace snk::contextlib_contextmanager

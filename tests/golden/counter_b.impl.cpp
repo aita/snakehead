@@ -13,7 +13,7 @@ module counter_b.cycle_;
 
 import snakehead;
 
-namespace counter_b {
+namespace snk::counter_b {
 
 // L7: def current() -> int:
 snakehead::Int current()
@@ -21,7 +21,7 @@ snakehead::Int current()
     static constexpr snakehead::Function fn_{"current", "counter_b.py", 7};
     SNK_FRAME(snakehead::Int);
     SNK_ENTER();
-    return ::counter_b::count;
+    return ::snk::counter_b::count;
 }
 
 // counter_b.py's top, which the initialisation runs.
@@ -30,10 +30,10 @@ void __snk_top()
     static constexpr snakehead::Function fn_{"<module>", "counter_b.py", 1};
     SNK_FRAME(void);
     SNK_ENTER();
-    ::counter_a::__snk_init();
+    ::snk::counter_a::__snk_init();
     SNK_CHECK(2);
-    ::counter_b::count = ::counter_a::count;
-    ::counter_b::first = ::counter_b::count;
+    ::snk::counter_b::count = ::snk::counter_a::count;
+    ::snk::counter_b::first = ::snk::counter_b::count;
 }
 
 // The module's initialisation (counter_b.py's top): it runs once, at the first import of the module (again after one that raised).
@@ -50,4 +50,4 @@ void __snk_init()
     }
 }
 
-}  // namespace counter_b
+}  // namespace snk::counter_b

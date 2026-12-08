@@ -18,7 +18,7 @@ export module generator_expressions;
 
 import snakehead;
 
-export namespace generator_expressions {
+export namespace snk::generator_expressions {
 
 snakehead::str show(snakehead::Int a, snakehead::Int b, snakehead::Int c);
 
@@ -146,8 +146,8 @@ struct outer final : snakehead::Generator<snakehead::Int, snakehead::Int, snakeh
     snakehead::Int a;
     snakehead::Int returned_2;
     snakehead::str b;
-    ::generator_expressions::inner* inner_1 = nullptr;
-    ::generator_expressions::inner* inner_2 = nullptr;
+    ::snk::generator_expressions::inner* inner_1 = nullptr;
+    ::snk::generator_expressions::inner* inner_2 = nullptr;
 
     outer();
 
@@ -233,4 +233,4 @@ snakehead::str show(snakehead::Int a, snakehead::Int b, snakehead::Int c);
 // L102: def main() -> None:
 void main();
 
-}  // namespace generator_expressions
+}  // namespace snk::generator_expressions

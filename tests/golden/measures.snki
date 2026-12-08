@@ -7,4 +7,4 @@ class Box: value dataclass frozen
   field side: float
   dataclass eq hash repr; init(side: float)
   def volume() -> float: may raise RecursionError; noalloc
-cpp-interface 60e69e865ef56ab8240cc71bca2a601d
+cpp-interface 6d4bf7dbc7b9f2bd2ea5e09808ea3e40

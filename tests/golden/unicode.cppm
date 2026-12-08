@@ -20,7 +20,7 @@ export module unicode;
 
 import snakehead;
 
-export namespace unicode {
+export namespace snk::unicode {
 
 constexpr std::int64_t MODULUS = 1000000007;
 
@@ -36,4 +36,4 @@ snakehead::Int block(snakehead::Int start, snakehead::Int stop);
 // L44: def main() -> None:
 void main();
 
-}  // namespace unicode
+}  // namespace snk::unicode

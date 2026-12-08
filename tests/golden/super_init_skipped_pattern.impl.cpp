@@ -31,7 +31,7 @@ module super_init_skipped_pattern;
 
 import snakehead;
 
-namespace super_init_skipped_pattern {
+namespace snk::super_init_skipped_pattern {
 
 // L22: def __init__(self, n: int) -> None:
 void Say::init_(snakehead::Int n)
@@ -303,7 +303,7 @@ void main()
     for (std::variant<Say*, snakehead::Int> v : vs) {
         SNK_SAFEPOINT(108);
         // L109: print(first(v))
-        snakehead::str first_1 = ::super_init_skipped_pattern::first(v);
+        snakehead::str first_1 = ::snk::super_init_skipped_pattern::first(v);
         SNK_CHECK(109);
         snakehead::print(first_1);
     }
@@ -318,7 +318,7 @@ void main()
     for (Say* w : ws) {
         SNK_SAFEPOINT(111);
         // L112: print(last(w))
-        snakehead::str last_1 = ::super_init_skipped_pattern::last(w);
+        snakehead::str last_1 = ::snk::super_init_skipped_pattern::last(w);
         SNK_CHECK(112);
         snakehead::print(last_1);
     }
@@ -335,7 +335,7 @@ void main()
     for (Say* x : snakehead::list<Say*>{say_3, say_4, quiet_5, quiet_6}) {
         SNK_SAFEPOINT(113);
         // L114: print(again(x))
-        snakehead::str again_1 = ::super_init_skipped_pattern::again(x);
+        snakehead::str again_1 = ::snk::super_init_skipped_pattern::again(x);
         SNK_CHECK(114);
         snakehead::print(again_1);
     }
@@ -385,10 +385,10 @@ void main()
     for (snakehead::Any y : anys) {
         SNK_SAFEPOINT(132);
         // L133: print(of_any(y))
-        snakehead::str of_any_1 = ::super_init_skipped_pattern::of_any(y);
+        snakehead::str of_any_1 = ::snk::super_init_skipped_pattern::of_any(y);
         SNK_CHECK(133);
         snakehead::print(of_any_1);
     }
 }
 
-}  // namespace super_init_skipped_pattern
+}  // namespace snk::super_init_skipped_pattern

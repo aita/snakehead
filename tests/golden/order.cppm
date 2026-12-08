@@ -20,7 +20,7 @@ export module order;
 
 import snakehead;
 
-export namespace order {
+export namespace snk::order {
 
 // L12: class Counter:
 struct Counter : snakehead::Object {
@@ -57,4 +57,4 @@ snakehead::Int must(snakehead::Int v);
 // L40: def main() -> None:
 void main();
 
-}  // namespace order
+}  // namespace snk::order

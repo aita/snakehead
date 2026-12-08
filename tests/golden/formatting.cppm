@@ -20,7 +20,7 @@ export module formatting;
 
 import snakehead;
 
-export namespace formatting {
+export namespace snk::formatting {
 
 // L10: def noisy(x: int) -> int:
 snakehead::Int noisy(snakehead::Int x);
@@ -28,4 +28,4 @@ snakehead::Int noisy(snakehead::Int x);
 // L15: def main() -> None:
 void main();
 
-}  // namespace formatting
+}  // namespace snk::formatting

@@ -16,7 +16,7 @@ module exception_objects;
 
 import snakehead;
 
-namespace exception_objects {
+namespace snk::exception_objects {
 
 void Bad::trace_fields(snakehead::Tracer&) const {}
 
@@ -274,80 +274,80 @@ void main()
     static constexpr snakehead::Function fn_{"main", "exception_objects.py", 54};
     SNK_FRAME(void);
     SNK_ENTER();
-    ::exception_objects::show(snakehead::exception_with<snakehead::ValueError>(snakehead::box(snakehead::str("bad")),
-                                                                               snakehead::box(snakehead::Int(3))));
+    ::snk::exception_objects::show(snakehead::exception_with<snakehead::ValueError>(snakehead::box(snakehead::str("bad")),
+                                                                                    snakehead::box(snakehead::Int(3))));
     SNK_CHECK(55);
-    ::exception_objects::show(snakehead::exception_with<snakehead::ValueError>(snakehead::box(snakehead::str("bad"))));
+    ::snk::exception_objects::show(snakehead::exception_with<snakehead::ValueError>(snakehead::box(snakehead::str("bad"))));
     SNK_CHECK(56);
-    ::exception_objects::show(snakehead::exception_with<snakehead::ValueError>());
+    ::snk::exception_objects::show(snakehead::exception_with<snakehead::ValueError>());
     SNK_CHECK(57);
-    ::exception_objects::show(snakehead::exception_with<snakehead::ValueError>(snakehead::box(snakehead::str(""))));
+    ::snk::exception_objects::show(snakehead::exception_with<snakehead::ValueError>(snakehead::box(snakehead::str(""))));
     SNK_CHECK(58);
-    ::exception_objects::show(snakehead::exception_with<snakehead::KeyError>(snakehead::box(snakehead::str("k"))));
+    ::snk::exception_objects::show(snakehead::exception_with<snakehead::KeyError>(snakehead::box(snakehead::str("k"))));
     SNK_CHECK(59);
-    ::exception_objects::show(snakehead::exception_with<snakehead::KeyError>(snakehead::box(snakehead::str("k")),
-                                                                             snakehead::box(snakehead::Int(1))));
+    ::snk::exception_objects::show(snakehead::exception_with<snakehead::KeyError>(snakehead::box(snakehead::str("k")),
+                                                                                  snakehead::box(snakehead::Int(1))));
     SNK_CHECK(60);
-    ::exception_objects::show(snakehead::exception_with<snakehead::KeyError>());
+    ::snk::exception_objects::show(snakehead::exception_with<snakehead::KeyError>());
     SNK_CHECK(61);
-    ::exception_objects::show(snakehead::exception_with<snakehead::IndexError>(snakehead::box(snakehead::Int(7))));
+    ::snk::exception_objects::show(snakehead::exception_with<snakehead::IndexError>(snakehead::box(snakehead::Int(7))));
     SNK_CHECK(62);
-    ::exception_objects::show(snakehead::exception_with<Bad>(snakehead::box(snakehead::str("x"))));
+    ::snk::exception_objects::show(snakehead::exception_with<Bad>(snakehead::box(snakehead::str("x"))));
     SNK_CHECK(63);
-    ::exception_objects::show(snakehead::make<Bad>());
+    ::snk::exception_objects::show(snakehead::make<Bad>());
     SNK_CHECK(64);
-    ::exception_objects::show(snakehead::exception_with<Loud>(snakehead::box(snakehead::str("x"))));
+    ::snk::exception_objects::show(snakehead::exception_with<Loud>(snakehead::box(snakehead::str("x"))));
     SNK_CHECK(65);
-    ::exception_objects::show(snakehead::exception_with<Quiet>(snakehead::box(snakehead::str("q")),
-                                                               snakehead::box(snakehead::Int(2))));
+    ::snk::exception_objects::show(snakehead::exception_with<Quiet>(snakehead::box(snakehead::str("q")),
+                                                                    snakehead::box(snakehead::Int(2))));
     SNK_CHECK(66);
-    ::exception_objects::show(snakehead::exception_with<Shown>(snakehead::box(snakehead::str("s"))));
+    ::snk::exception_objects::show(snakehead::exception_with<Shown>(snakehead::box(snakehead::str("s"))));
     SNK_CHECK(67);
     // L68: show(Two(1, "x"))
     Two* two_1 = snakehead::init(snakehead::make<Two>(), 1, "x");
     SNK_CHECK(68);
-    ::exception_objects::show(two_1);
+    ::snk::exception_objects::show(two_1);
     SNK_CHECK(68);
     // L69: show(Keep(1))
     Keep* keep_1 = snakehead::init(snakehead::exception_new(snakehead::make<Keep>(), snakehead::box(snakehead::Int(1))),
                                    1, "d");
     SNK_CHECK(69);
-    ::exception_objects::show(keep_1);
+    ::snk::exception_objects::show(keep_1);
     SNK_CHECK(69);
     // L70: show(Keep(1, "z"))
     Keep* keep_2 = snakehead::init(snakehead::exception_new(snakehead::make<Keep>(), snakehead::box(snakehead::Int(1)), snakehead::box(snakehead::str("z"))),
                                    1, "z");
     SNK_CHECK(70);
-    ::exception_objects::show(keep_2);
+    ::snk::exception_objects::show(keep_2);
     SNK_CHECK(70);
     // L71: show(Keep(1, b="z"))
     Keep* keep_3 = snakehead::init(snakehead::exception_new(snakehead::make<Keep>(), snakehead::box(snakehead::Int(1))),
                                    1, "z");
     SNK_CHECK(71);
-    ::exception_objects::show(keep_3);
+    ::snk::exception_objects::show(keep_3);
     SNK_CHECK(71);
     // L72: show(Reset(5))
     Reset* reset_1 = snakehead::init(snakehead::make<Reset>(), 5);
     SNK_CHECK(72);
-    ::exception_objects::show(reset_1);
+    ::snk::exception_objects::show(reset_1);
     SNK_CHECK(72);
     // L73: show(Wide(2.5))
     Wide* wide_1 = snakehead::init(snakehead::make<Wide>(), 2.5);
     SNK_CHECK(73);
-    ::exception_objects::show(wide_1);
+    ::snk::exception_objects::show(wide_1);
     SNK_CHECK(73);
-    ::exception_objects::show(snakehead::exception_with<snakehead::ValueError>(snakehead::box(1.5),
-                                                                               snakehead::Any(),
-                                                                               snakehead::box(true),
-                                                                               snakehead::box(snakehead::list<snakehead::Any>{snakehead::box(snakehead::Int(1)), snakehead::box(snakehead::str("a")), snakehead::box(snakehead::dict<snakehead::str, snakehead::Any>{{"k", snakehead::box(snakehead::list<snakehead::Any>{snakehead::box(2.0)})}})}),
-                                                                               snakehead::box(snakehead::str("q\"uote"))));
+    ::snk::exception_objects::show(snakehead::exception_with<snakehead::ValueError>(snakehead::box(1.5),
+                                                                                    snakehead::Any(),
+                                                                                    snakehead::box(true),
+                                                                                    snakehead::box(snakehead::list<snakehead::Any>{snakehead::box(snakehead::Int(1)), snakehead::box(snakehead::str("a")), snakehead::box(snakehead::dict<snakehead::str, snakehead::Any>{{"k", snakehead::box(snakehead::list<snakehead::Any>{snakehead::box(2.0)})}})}),
+                                                                                    snakehead::box(snakehead::str("q\"uote"))));
     SNK_CHECK(74);
-    ::exception_objects::show(snakehead::exception_with<snakehead::RuntimeError>(snakehead::box(snakehead::exception_with<snakehead::ValueError>(snakehead::box(snakehead::str("inner"))))));
+    ::snk::exception_objects::show(snakehead::exception_with<snakehead::RuntimeError>(snakehead::box(snakehead::exception_with<snakehead::ValueError>(snakehead::box(snakehead::str("inner"))))));
     SNK_CHECK(75);
     // L76: show(RuntimeError(KeyError("inner"), 2))
     snakehead::Any tmp_1 = snakehead::box(snakehead::exception_with<snakehead::KeyError>(snakehead::box(snakehead::str("inner"))));
-    ::exception_objects::show(snakehead::exception_with<snakehead::RuntimeError>(tmp_1,
-                                                                                 snakehead::box(snakehead::Int(2))));
+    ::snk::exception_objects::show(snakehead::exception_with<snakehead::RuntimeError>(tmp_1,
+                                                                                      snakehead::box(snakehead::Int(2))));
     SNK_CHECK(76);
     snakehead::ValueError* e = snakehead::exception_with<snakehead::ValueError>(snakehead::box(snakehead::Int(2)),
                                                                                 snakehead::box(snakehead::str("two")));
@@ -436,7 +436,7 @@ void __snk_top()
     static constexpr snakehead::Function fn_{"<module>", "exception_objects.py", 1};
     SNK_FRAME(void);
     SNK_ENTER();
-    ::exception_objects::main();
+    ::snk::exception_objects::main();
     SNK_CHECK(105);
 }
 
@@ -458,8 +458,8 @@ void __snk_init()
 void __snk_start()
 {
     SNK_LIB_FRAME(void);
-    ::exception_objects::__snk_init();
+    ::snk::exception_objects::__snk_init();
     SNK_CHECK(105);
 }
 
-}  // namespace exception_objects
+}  // namespace snk::exception_objects

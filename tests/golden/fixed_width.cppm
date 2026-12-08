@@ -18,7 +18,7 @@ export module fixed_width;
 
 import snakehead;
 
-export namespace fixed_width {
+export namespace snk::fixed_width {
 
 constexpr std::int32_t LIMIT = static_cast<std::int32_t>(1000);
 
@@ -90,4 +90,4 @@ std::int64_t big(snakehead::Int n);
 // L64: def main() -> None:
 void main();
 
-}  // namespace fixed_width
+}  // namespace snk::fixed_width

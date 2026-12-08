@@ -22,7 +22,7 @@ module super_init_skipped_wide;
 
 import snakehead;
 
-namespace super_init_skipped_wide {
+namespace snk::super_init_skipped_wide {
 
 // (the attributes: references to the object's own fields, and the set bits of those it may not have set)
 HasF100::HasF100(snakehead::Int& f100, snakehead::SetBit f100_set) : f100(f100), f100_set_(f100_set)
@@ -726,20 +726,20 @@ void main()
             tmp_9, tmp_10,
             snakehead::get_field(b, &Wide::f128, &Wide::fields_set_, 128, "f128"));
     // L273: print(f100_of(a), describe(a), describe(b), describe(Wide(0)))
-    snakehead::Int f100_of_1 = ::super_init_skipped_wide::f100_of<Lazy*>(a);
+    snakehead::Int f100_of_1 = ::snk::super_init_skipped_wide::f100_of<Lazy*>(a);
     SNK_CHECK(273);
-    snakehead::str describe_1 = ::super_init_skipped_wide::describe(a);
+    snakehead::str describe_1 = ::snk::super_init_skipped_wide::describe(a);
     SNK_CHECK(273);
-    snakehead::str describe_2 = ::super_init_skipped_wide::describe(b);
+    snakehead::str describe_2 = ::snk::super_init_skipped_wide::describe(b);
     SNK_CHECK(273);
     Wide* wide_1 = snakehead::init(snakehead::make<Wide>(), 0);
     SNK_CHECK(273);
-    snakehead::str describe_3 = ::super_init_skipped_wide::describe(wide_1);
+    snakehead::str describe_3 = ::snk::super_init_skipped_wide::describe(wide_1);
     SNK_CHECK(273);
     snakehead::print(f100_of_1, describe_1, describe_2, describe_3);
     snakehead::set_field(b, &Wide::f129, &Wide::fields_set_, 129, &Wide::fields_order_, 129) = 0;
     // L275: print(describe(b))
-    snakehead::str describe_4 = ::super_init_skipped_wide::describe(b);
+    snakehead::str describe_4 = ::snk::super_init_skipped_wide::describe(b);
     SNK_CHECK(275);
     snakehead::print(describe_4);
     Late* c = snakehead::init(snakehead::make<Late>());
@@ -758,9 +758,9 @@ void main()
     snakehead::print(tmp_16,
                      snakehead::field_is_set(b, &Wide::fields_set_, 100) ? snakehead::get_field(b, &Wide::f100, &Wide::fields_set_, 100, "f100") : snakehead::Int(-1));
     // L279: print(f100_of(b))
-    snakehead::Int f100_of_2 = ::super_init_skipped_wide::f100_of<Lazy*>(b);
+    snakehead::Int f100_of_2 = ::snk::super_init_skipped_wide::f100_of<Lazy*>(b);
     SNK_CHECK(279);
     snakehead::print(f100_of_2);
 }
 
-}  // namespace super_init_skipped_wide
+}  // namespace snk::super_init_skipped_wide

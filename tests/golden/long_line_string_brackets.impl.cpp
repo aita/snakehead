@@ -14,7 +14,7 @@ module long_line_string_brackets;
 
 import snakehead;
 
-namespace long_line_string_brackets {
+namespace snk::long_line_string_brackets {
 
 // L5: def show(a: str, b: str) -> None:
 void show(snakehead::str a, snakehead::str b)
@@ -34,12 +34,12 @@ void main()
     snakehead::print("a message long enough to pass the C++ line width of one hundred columns (here, say)");
     snakehead::print("a message long enough to pass the C++ line width of one hundred columns {here, say} ok");
     snakehead::print("a message long enough to pass the C++ line width of one hundred columns \"(here, say)\" ok");
-    ::long_line_string_brackets::show("a message long enough to pass the C++ line width of one hundred (here, say, so)",
-                                      "(x, y)");
+    ::snk::long_line_string_brackets::show("a message long enough to pass the C++ line width of one hundred (here, say, so)",
+                                           "(x, y)");
     SNK_CHECK(13);
-    ::long_line_string_brackets::show("a message long enough to pass the C++ line width of one hundred columns ((here, say)",
-                                      ")");
+    ::snk::long_line_string_brackets::show("a message long enough to pass the C++ line width of one hundred columns ((here, say)",
+                                           ")");
     SNK_CHECK(14);
 }
 
-}  // namespace long_line_string_brackets
+}  // namespace snk::long_line_string_brackets

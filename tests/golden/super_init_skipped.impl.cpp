@@ -18,7 +18,7 @@ module super_init_skipped;
 
 import snakehead;
 
-namespace super_init_skipped {
+namespace snk::super_init_skipped {
 
 // L9: def __init__(self, n: int) -> None:
 void Base::init_(snakehead::Int n)
@@ -207,7 +207,7 @@ void main()
     Maybe* m = snakehead::init(maybe_obj.make(), 3, true);
     SNK_CHECK(53);
     // L54: print(show(m), m.ready)
-    snakehead::str show_1 = ::super_init_skipped::show(m);
+    snakehead::str show_1 = ::snk::super_init_skipped::show(m);
     SNK_CHECK(54);
     snakehead::print(show_1, m->ready);
     // L55: print(Maybe(4, False).ready)
@@ -217,13 +217,13 @@ void main()
     Retry* r = snakehead::init(retry_obj.make(), 3);
     SNK_CHECK(56);
     // L57: print(show(r), r.tries)
-    snakehead::str show_2 = ::super_init_skipped::show(r);
+    snakehead::str show_2 = ::snk::super_init_skipped::show(r);
     SNK_CHECK(57);
     snakehead::print(show_2, r->tries);
     // L58: print(show(Base(5)))
     Base* base_1 = snakehead::init(base_obj.make(), 5);
     SNK_CHECK(58);
-    snakehead::str show_3 = ::super_init_skipped::show(base_1);
+    snakehead::str show_3 = ::snk::super_init_skipped::show(base_1);
     SNK_CHECK(58);
     snakehead::print(show_3);
     Bare* b = snakehead::init(bare_obj.make());
@@ -231,7 +231,7 @@ void main()
     snakehead::print(snakehead::get_field(b, &Base::n, &Base::fields_set_, 0, "n"));
     snakehead::set_field(b, &Base::label, &Base::fields_set_, 1) = snakehead::shaded("set later");
     // L62: print(show(b))
-    snakehead::str show_4 = ::super_init_skipped::show(b);
+    snakehead::str show_4 = ::snk::super_init_skipped::show(b);
     SNK_CHECK(62);
     snakehead::print(show_4);
     Never* nv = snakehead::init(never_obj.make());
@@ -240,4 +240,4 @@ void main()
     snakehead::print(snakehead::get_field(nv, &Base::n, &Base::fields_set_, 0, "n"));
 }
 
-}  // namespace super_init_skipped
+}  // namespace snk::super_init_skipped

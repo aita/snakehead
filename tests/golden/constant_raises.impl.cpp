@@ -14,7 +14,7 @@ module constant_raises;
 
 import snakehead;
 
-namespace constant_raises {
+namespace snk::constant_raises {
 
 // L5: def main() -> None:
 void main()
@@ -68,7 +68,7 @@ void __snk_top()
     static constexpr snakehead::Function fn_{"<module>", "constant_raises.py", 1};
     SNK_FRAME(void);
     SNK_ENTER();
-    ::constant_raises::main();
+    ::snk::constant_raises::main();
     SNK_CHECK(29);
 }
 
@@ -90,8 +90,8 @@ void __snk_init()
 void __snk_start()
 {
     SNK_LIB_FRAME(void);
-    ::constant_raises::__snk_init();
+    ::snk::constant_raises::__snk_init();
     SNK_CHECK(29);
 }
 
-}  // namespace constant_raises
+}  // namespace snk::constant_raises

@@ -22,7 +22,7 @@ export module union_features;
 
 import snakehead;
 
-export namespace union_features {
+export namespace snk::union_features {
 
 // L10: class Color(Enum):
 enum class Color { RED, BLUE };
@@ -91,9 +91,9 @@ inline std::string repr_text(Color c)
 inline std::uint64_t hash_key(Color c) { return snakehead::hash_key(snakehead::Int(static_cast<int>(c))); }
 inline bool key_equal(Color a, Color b) { return a == b; }
 
-}  // namespace union_features
+}  // namespace snk::union_features
 
-namespace union_features {
+namespace snk::union_features {
 
 template <class... Ts>
 std::string union_text_(const std::variant<Ts...>& v)
@@ -119,9 +119,9 @@ std::string union_repr_(const std::variant<Ts...>& v)
     }, v);
 }
 
-}  // namespace union_features
+}  // namespace snk::union_features
 
-export namespace union_features {
+export namespace snk::union_features {
 
 // L15: class Node:
 struct Node : snakehead::Object {
@@ -185,4 +185,4 @@ snakehead::str first_word(Node* n);
 // L66: def main() -> None:
 void main();
 
-}  // namespace union_features
+}  // namespace snk::union_features

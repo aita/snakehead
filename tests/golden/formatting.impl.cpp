@@ -20,7 +20,7 @@ module formatting;
 
 import snakehead;
 
-namespace formatting {
+namespace snk::formatting {
 
 // L10: def noisy(x: int) -> int:
 snakehead::Int noisy(snakehead::Int x)
@@ -294,30 +294,30 @@ void main()
     snakehead::str __snk_formatted_51_77 = snakehead::format(__snk_arg0_51_77);
     snakehead::print(tmp_61, tmp_62, __snk_formatted_51_77);
     // L52: print("{} {} {}".format(noisy(1), noisy(2), noisy(3)), "{1} {0}".format(noisy(4), noisy(5)), "{a}{b}".format(b=noisy(6), a=noisy(7)))
-    snakehead::Int __snk_arg0_52_10 = ::formatting::noisy(1);
+    snakehead::Int __snk_arg0_52_10 = ::snk::formatting::noisy(1);
     SNK_CHECK(52);
-    snakehead::Int __snk_arg1_52_10 = ::formatting::noisy(2);
+    snakehead::Int __snk_arg1_52_10 = ::snk::formatting::noisy(2);
     SNK_CHECK(52);
-    snakehead::Int __snk_arg2_52_10 = ::formatting::noisy(3);
+    snakehead::Int __snk_arg2_52_10 = ::snk::formatting::noisy(3);
     SNK_CHECK(52);
     snakehead::str __snk_formatted_52_10 = snakehead::format(__snk_arg0_52_10, " ",
                                                              __snk_arg1_52_10, " ",
                                                              __snk_arg2_52_10);
-    snakehead::Int __snk_arg0_52_59 = ::formatting::noisy(4);
+    snakehead::Int __snk_arg0_52_59 = ::snk::formatting::noisy(4);
     SNK_CHECK(52);
-    snakehead::Int __snk_arg1_52_59 = ::formatting::noisy(5);
+    snakehead::Int __snk_arg1_52_59 = ::snk::formatting::noisy(5);
     SNK_CHECK(52);
     snakehead::str __snk_formatted_52_59 = snakehead::format(__snk_arg1_52_59, " ",
                                                              __snk_arg0_52_59);
-    snakehead::Int __snk_arg0_52_97 = ::formatting::noisy(6);
+    snakehead::Int __snk_arg0_52_97 = ::snk::formatting::noisy(6);
     SNK_CHECK(52);
-    snakehead::Int __snk_arg1_52_97 = ::formatting::noisy(7);
+    snakehead::Int __snk_arg1_52_97 = ::snk::formatting::noisy(7);
     SNK_CHECK(52);
     snakehead::str __snk_formatted_52_97 = snakehead::format(__snk_arg1_52_97, __snk_arg0_52_97);
     snakehead::print(__snk_formatted_52_10, __snk_formatted_52_59, __snk_formatted_52_97);
     // L53: print("%s=%d" % ("k", 7), "{0}{0}".format(noisy(8)))
     snakehead::str tmp_63 = snakehead::format("k", "=", snakehead::format_int(7, "d"));
-    snakehead::Int __snk_arg0_53_30 = ::formatting::noisy(8);
+    snakehead::Int __snk_arg0_53_30 = ::snk::formatting::noisy(8);
     SNK_CHECK(53);
     snakehead::str __snk_formatted_53_30 = snakehead::format(__snk_arg0_53_30, __snk_arg0_53_30);
     snakehead::print(tmp_63, __snk_formatted_53_30);
@@ -328,4 +328,4 @@ void main()
     snakehead::print(snakehead::format(tmp_64));
 }
 
-}  // namespace formatting
+}  // namespace snk::formatting

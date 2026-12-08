@@ -19,10 +19,10 @@ export module kinds;
 import snakehead;
 import creatures;
 
-export namespace kinds {
+export namespace snk::kinds {
 
 // L13: class Cat(Animal):
-struct Cat : ::creatures::Animal {
+struct Cat : ::snk::creatures::Animal {
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
     snakehead::Int lives{};
@@ -50,7 +50,7 @@ struct Lion : Cat {
 
 // L53: @dataclass
 // L54: class Medal(Badge):
-struct Medal : ::creatures::Badge {
+struct Medal : ::snk::creatures::Badge {
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
     snakehead::str metal{};
@@ -62,16 +62,16 @@ struct Medal : ::creatures::Badge {
     snakehead::str repr_() const override;
 
     // (the __eq__ @dataclass generates)
-    bool eq_(const ::creatures::Tag* __snk_other_) const override;
+    bool eq_(const ::snk::creatures::Tag* __snk_other_) const override;
 
     void trace_fields(snakehead::Tracer& t) const;
 };
 
 // L28: def describe(a: Animal) -> str:
-snakehead::str describe(::creatures::Animal* a);
+snakehead::str describe(::snk::creatures::Animal* a);
 
 // L40: def attributes(a: Animal) -> None:
-void attributes(::creatures::Animal* a);
+void attributes(::snk::creatures::Animal* a);
 
 // L58: def tags() -> None:
 void tags();
@@ -79,4 +79,4 @@ void tags();
 // L71: def main() -> None:
 void main();
 
-}  // namespace kinds
+}  // namespace snk::kinds

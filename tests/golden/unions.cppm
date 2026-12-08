@@ -21,7 +21,7 @@ export module unions;
 
 import snakehead;
 
-export namespace unions {
+export namespace snk::unions {
 
 // L10: class Kind(Enum):
 enum class Kind { RED, BLUE };
@@ -90,9 +90,9 @@ inline std::string repr_text(Kind c)
 inline std::uint64_t hash_key(Kind c) { return snakehead::hash_key(snakehead::Int(static_cast<int>(c))); }
 inline bool key_equal(Kind a, Kind b) { return a == b; }
 
-}  // namespace unions
+}  // namespace snk::unions
 
-namespace unions {
+namespace snk::unions {
 
 template <class... Ts>
 std::string union_text_(const std::variant<Ts...>& v)
@@ -118,9 +118,9 @@ std::string union_repr_(const std::variant<Ts...>& v)
     }, v);
 }
 
-}  // namespace unions
+}  // namespace snk::unions
 
-export namespace unions {
+export namespace snk::unions {
 
 // L15: @dataclass
 // L16: class Point:
@@ -181,4 +181,4 @@ std::variant<snakehead::str, std::monostate> first_word(snakehead::list<snakehea
 // L64: def main() -> None:
 void main();
 
-}  // namespace unions
+}  // namespace snk::unions

@@ -17,7 +17,7 @@ module std_heapq_max;
 import snakehead;
 import heapq;
 
-namespace std_heapq_max {
+namespace snk::std_heapq_max {
 
 // L8: def main() -> None:
 void main()
@@ -26,58 +26,58 @@ void main()
     SNK_FRAME(void);
     SNK_ENTER();
     snakehead::list<snakehead::Int> h{1, 5, 3, 8, 2, 9, 4};
-    ::heapq::heapify_max<snakehead::Int>(h);
+    ::snk::heapq::heapify_max<snakehead::Int>(h);
     SNK_CHECK(10);
     snakehead::print(h);
-    ::heapq::heappush_max<snakehead::Int>(h, 6);
+    ::snk::heapq::heappush_max<snakehead::Int>(h, 6);
     SNK_CHECK(12);
-    ::heapq::heappush_max<snakehead::Int>(h, 10);
+    ::snk::heapq::heappush_max<snakehead::Int>(h, 10);
     SNK_CHECK(13);
     snakehead::print(h);
     snakehead::list<snakehead::Int> out_;
     while (snakehead::len(h) != 0) {
         SNK_SAFEPOINT(16);
         // L17: out.append(heapq.heappop_max(h))
-        snakehead::Int heappop_max_1 = ::heapq::heappop_max<snakehead::Int>(h);
+        snakehead::Int heappop_max_1 = ::snk::heapq::heappop_max<snakehead::Int>(h);
         SNK_CHECK(17);
         out_.append(heappop_max_1);
     }
     snakehead::print(out_);
     h = snakehead::list<snakehead::Int>{7, 3, 5};
-    ::heapq::heapify_max<snakehead::Int>(h);
+    ::snk::heapq::heapify_max<snakehead::Int>(h);
     SNK_CHECK(20);
     // L21: print(heapq.heapreplace_max(h, 1), h, heapq.heappushpop_max(h, 9), h, heapq.heappushpop_max(h, 2), h)
-    snakehead::Int heapreplace_max_1 = ::heapq::heapreplace_max<snakehead::Int>(h, 1);
+    snakehead::Int heapreplace_max_1 = ::snk::heapq::heapreplace_max<snakehead::Int>(h, 1);
     SNK_CHECK(21);
-    snakehead::Int heappushpop_max_1 = ::heapq::heappushpop_max<snakehead::Int>(h, 9);
+    snakehead::Int heappushpop_max_1 = ::snk::heapq::heappushpop_max<snakehead::Int>(h, 9);
     SNK_CHECK(21);
-    snakehead::Int heappushpop_max_2 = ::heapq::heappushpop_max<snakehead::Int>(h, 2);
+    snakehead::Int heappushpop_max_2 = ::snk::heapq::heappushpop_max<snakehead::Int>(h, 2);
     SNK_CHECK(21);
     snakehead::print(heapreplace_max_1, h, heappushpop_max_1, h, heappushpop_max_2, h);
     snakehead::list<snakehead::Int> empty;
     // L23: print(heapq.heappushpop_max(empty, 4), empty)
-    snakehead::Int heappushpop_max_3 = ::heapq::heappushpop_max<snakehead::Int>(empty, 4);
+    snakehead::Int heappushpop_max_3 = ::snk::heapq::heappushpop_max<snakehead::Int>(empty, 4);
     SNK_CHECK(23);
     snakehead::print(heappushpop_max_3, empty);
     snakehead::list<snakehead::str> words{"pear", "fig", "apple", "kiwi"};
-    ::heapq::heapify_max<snakehead::str>(words);
+    ::snk::heapq::heapify_max<snakehead::str>(words);
     SNK_CHECK(25);
     // L26: print(heapq.heappop_max(words), words)
-    snakehead::str heappop_max_2 = ::heapq::heappop_max<snakehead::str>(words);
+    snakehead::str heappop_max_2 = ::snk::heapq::heappop_max<snakehead::str>(words);
     SNK_CHECK(26);
     snakehead::print(heappop_max_2, words);
     snakehead::list<double> fs{2.5, -1.0, 0.5, -0.0, 0.0};
-    ::heapq::heapify_max<double>(fs);
+    ::snk::heapq::heapify_max<double>(fs);
     SNK_CHECK(28);
     // L29: print(fs, heapq.heappop_max(fs), fs)
-    double heappop_max_3 = ::heapq::heappop_max<double>(fs);
+    double heappop_max_3 = ::snk::heapq::heappop_max<double>(fs);
     SNK_CHECK(29);
     snakehead::print(fs, heappop_max_3, fs);
     snakehead::list<std::pair<snakehead::Int, snakehead::str>> tasks;
     for (std::pair<snakehead::Int, snakehead::str> t : snakehead::list<std::pair<snakehead::Int,
          snakehead::str>>{std::pair<snakehead::Int, snakehead::str>{3, "write"}, std::pair<snakehead::Int, snakehead::str>{1, "plan"}, std::pair<snakehead::Int, snakehead::str>{3, "test"}, std::pair<snakehead::Int, snakehead::str>{2, "eat"}}) {
         SNK_SAFEPOINT(31);
-        ::heapq::heappush_max<std::pair<snakehead::Int, snakehead::str>>(tasks, t);
+        ::snk::heapq::heappush_max<std::pair<snakehead::Int, snakehead::str>>(tasks, t);
         SNK_CHECK(32);
     }
     // L33: print([heapq.heappop_max(tasks) for _ in range(4)])
@@ -88,7 +88,7 @@ void main()
                                                                               1);
         for (; __snk_v___33_10 < __snk_v___33_10_end_1; __snk_v___33_10++) {
             // L33: [heapq.heappop_max(tasks) for _ in range(4)])
-            std::pair<snakehead::Int, snakehead::str> heappop_max_4 = ::heapq::heappop_max<std::pair<snakehead::Int, snakehead::str>>(tasks);
+            std::pair<snakehead::Int, snakehead::str> heappop_max_4 = ::snk::heapq::heappop_max<std::pair<snakehead::Int, snakehead::str>>(tasks);
             SNK_CHECK(33);
             __snk_comp_33_10.append(heappop_max_4);
         }
@@ -96,4 +96,4 @@ void main()
     snakehead::print(__snk_comp_33_10);
 }
 
-}  // namespace std_heapq_max
+}  // namespace snk::std_heapq_max

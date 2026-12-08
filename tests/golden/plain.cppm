@@ -17,7 +17,7 @@ import snakehead;
 import shapes_a;
 import shapes_b;
 
-export namespace plain {
+export namespace snk::plain {
 
 // L7: def main() -> None:
 void main();
@@ -31,4 +31,4 @@ void __snk_init();
 // L7: def main() -> None:
 void __snk_start();
 
-}  // namespace plain
+}  // namespace snk::plain

@@ -17,7 +17,7 @@ import arcade;
 import arcade.board;
 import arcade.rules;
 
-namespace arcade::__snk_u_main {
+namespace snk::arcade::__snk_u_main {
 
 // L9: def main() -> None:
 void main()
@@ -25,12 +25,12 @@ void main()
     static constexpr snakehead::Function fn_{"main", "arcade/__main__.py", 9};
     SNK_FRAME(void);
     SNK_ENTER();
-    snakehead::stack<::arcade::board::Board> board_obj;
-    ::arcade::board::Board* b = snakehead::init(board_obj.make());
+    snakehead::stack<::snk::arcade::board::Board> board_obj;
+    ::snk::arcade::board::Board* b = snakehead::init(board_obj.make());
     SNK_CHECK(10);
     // L11: print(rules.walk(b, [Move.RIGHT, Move.DOWN, Move.DOWN, rules.Move.RIGHT]))
-    snakehead::Int walk_1 = ::arcade::rules::walk(b,
-                                                  snakehead::list<::arcade::rules::Move>{::arcade::rules::Move::RIGHT, ::arcade::rules::Move::DOWN, ::arcade::rules::Move::DOWN, ::arcade::rules::Move::RIGHT});
+    snakehead::Int walk_1 = ::snk::arcade::rules::walk(b,
+                                                       snakehead::list<::snk::arcade::rules::Move>{::snk::arcade::rules::Move::RIGHT, ::snk::arcade::rules::Move::DOWN, ::snk::arcade::rules::Move::DOWN, ::snk::arcade::rules::Move::RIGHT});
     SNK_CHECK(11);
     snakehead::print(walk_1);
     // L12: print(b.get(0, 1), b.get(2, 2), b.score())
@@ -47,4 +47,4 @@ void main()
     snakehead::print(get_3);
 }
 
-}  // namespace arcade::__snk_u_main
+}  // namespace snk::arcade::__snk_u_main

@@ -8,7 +8,7 @@
 #include "registry.hpp"
 #include "rules.hpp"
 
-namespace rules {
+namespace snk::rules {
 
 // L8: def rule_count() -> int:
 snakehead::Int rule_count()
@@ -16,7 +16,7 @@ snakehead::Int rule_count()
     static constexpr snakehead::Function fn_{"rule_count", "rules.py", 8};
     SNK_FRAME(snakehead::Int);
     SNK_ENTER();
-    return snakehead::len(::rules::RULES) + ::rules::DONE;
+    return snakehead::len(::snk::rules::RULES) + ::snk::rules::DONE;
 }
 
 // rules.py's top, which the initialisation runs.
@@ -25,14 +25,14 @@ void __snk_top()
     static constexpr snakehead::Function fn_{"<module>", "rules.py", 1};
     SNK_FRAME(void);
     SNK_ENTER();
-    ::registry::__snk_init();
+    ::snk::registry::__snk_init();
     SNK_CHECK(2);
-    ::rules::RULES = snakehead::shaded(snakehead::dict<snakehead::str,
-                                       snakehead::Int>{{"levels", snakehead::len(::registry::LEVELS)}, {"players", snakehead::len(::registry::REGISTRY)}});
+    ::snk::rules::RULES = snakehead::shaded(snakehead::dict<snakehead::str,
+                                            snakehead::Int>{{"levels", snakehead::len(::snk::registry::LEVELS)}, {"players", snakehead::len(::snk::registry::REGISTRY)}});
     // L5: DONE = registry.log("rules")
-    snakehead::Int log_1 = ::registry::log("rules");
+    snakehead::Int log_1 = ::snk::registry::log("rules");
     SNK_CHECK(5);
-    ::rules::DONE = log_1;
+    ::snk::rules::DONE = log_1;
     SNK_CHECK(5);
 }
 
@@ -55,4 +55,4 @@ void __snk_init()
     }
 }
 
-}  // namespace rules
+}  // namespace snk::rules

@@ -17,7 +17,7 @@ export module generator_dropped_fault;
 
 import snakehead;
 
-export namespace generator_dropped_fault {
+export namespace snk::generator_dropped_fault {
 
 // L9: def indexing(xs: list[int]) -> Iterator[int]:
 // A generator: a state machine on the heap; `state` says where next() resumes.
@@ -133,4 +133,4 @@ struct calm final : snakehead::Generator<snakehead::Int, snakehead::NoneType, sn
 // L34: def main() -> None:
 void main();
 
-}  // namespace generator_dropped_fault
+}  // namespace snk::generator_dropped_fault

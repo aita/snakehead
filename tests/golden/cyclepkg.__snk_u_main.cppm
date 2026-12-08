@@ -15,7 +15,7 @@ import snakehead;
 import cyclepkg;
 import cyclepkg.world;
 
-export namespace cyclepkg::__snk_u_main {
+export namespace snk::cyclepkg::__snk_u_main {
 
 // L5: def main() -> None:
 void main();
@@ -29,4 +29,4 @@ void __snk_init();
 // L5: def main() -> None:
 void __snk_start();
 
-}  // namespace cyclepkg::__snk_u_main
+}  // namespace snk::cyclepkg::__snk_u_main

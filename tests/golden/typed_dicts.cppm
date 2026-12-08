@@ -20,7 +20,7 @@ export module typed_dicts;
 
 import snakehead;
 
-namespace typed_dicts {
+namespace snk::typed_dicts {
 
 template <class... Ts>
 std::string union_text_(const std::variant<Ts...>& v)
@@ -46,9 +46,9 @@ std::string union_repr_(const std::variant<Ts...>& v)
     }, v);
 }
 
-}  // namespace typed_dicts
+}  // namespace snk::typed_dicts
 
-export namespace typed_dicts {
+export namespace snk::typed_dicts {
 
 // L9: class Movie(TypedDict):
 struct Movie : snakehead::Object {
@@ -115,4 +115,4 @@ Movie* make(snakehead::str title);
 // L35: def main() -> None:
 void main();
 
-}  // namespace typed_dicts
+}  // namespace snk::typed_dicts

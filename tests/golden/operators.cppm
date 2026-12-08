@@ -17,7 +17,7 @@ export module operators;
 
 import snakehead;
 
-export namespace operators {
+export namespace snk::operators {
 
 // L8: def squares(n: int) -> list[int]:
 snakehead::list<snakehead::Int> squares(snakehead::Int n);
@@ -31,4 +31,4 @@ snakehead::list<snakehead::Int> flags(snakehead::Int bits);
 // L21: def main() -> None:
 void main();
 
-}  // namespace operators
+}  // namespace snk::operators

@@ -8,7 +8,7 @@
 // this module is still initialising; a variable that shapes_b's function reads when called.
 #include "shapes_b.cycle_.hpp"
 
-namespace shapes_a {
+namespace snk::shapes_a {
 
 // L7: def area(self) -> int:
 snakehead::Int Shape::area()
@@ -29,15 +29,15 @@ const snakehead::Descriptor Shape::descriptor{"shapes_a.Shape", nullptr, &Shape:
                                               snakehead::object_offset_of<Shape>};
 
 // L17: def make_square(n: int) -> shapes_b.Square:
-::shapes_b::Square* make_square(snakehead::Int n)
+::snk::shapes_b::Square* make_square(snakehead::Int n)
 {
     static constexpr snakehead::Function fn_{"make_square", "shapes_a.py", 17};
-    SNK_FRAME(::shapes_b::Square*);
+    SNK_FRAME(::snk::shapes_b::Square*);
     SNK_ENTER();
-    ::shapes_a::count += 1;
-    ::shapes_b::Square* s = snakehead::init(snakehead::make<::shapes_b::Square>(), n);
+    ::snk::shapes_a::count += 1;
+    ::snk::shapes_b::Square* s = snakehead::init(snakehead::make<::snk::shapes_b::Square>(), n);
     SNK_CHECK(20);
-    ::shapes_a::registry.append(s);
+    ::snk::shapes_a::registry.append(s);
     return s;
 }
 
@@ -48,7 +48,7 @@ snakehead::str describe(Shape* s)
     SNK_FRAME(snakehead::str);
     SNK_ENTER();
     // L26: return shapes_b.label(s) + " of area " + str(s.area())
-    snakehead::str label_1 = ::shapes_b::label(s);
+    snakehead::str label_1 = ::snk::shapes_b::label(s);
     SNK_CHECK(26);
     snakehead::Int area_1 = s->area();
     SNK_CHECK(26);
@@ -62,7 +62,7 @@ snakehead::Int total_area()
     SNK_FRAME(snakehead::Int);
     SNK_ENTER();
     snakehead::Int total = 0;
-    for (Shape* s : ::shapes_a::registry) {
+    for (Shape* s : ::snk::shapes_a::registry) {
         SNK_SAFEPOINT(31);
         // L32: total += s.area()
         snakehead::Int area_1 = s->area();
@@ -79,10 +79,10 @@ void __snk_top()
     SNK_FRAME(void);
     SNK_ENTER();
     snakehead::print("shapes_a: start");
-    ::shapes_b::__snk_init();
+    ::snk::shapes_b::__snk_init();
     SNK_CHECK(11);
-    ::shapes_a::registry = snakehead::shaded(snakehead::list<Shape*>());
-    ::shapes_a::count = 0;
+    ::snk::shapes_a::registry = snakehead::shaded(snakehead::list<Shape*>());
+    ::snk::shapes_a::count = 0;
     snakehead::print("shapes_a: end");
 }
 
@@ -105,4 +105,4 @@ void __snk_init()
     }
 }
 
-}  // namespace shapes_a
+}  // namespace snk::shapes_a

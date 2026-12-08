@@ -17,7 +17,7 @@ module generator_regions;
 
 import snakehead;
 
-namespace generator_regions {
+namespace snk::generator_regions {
 
 // L11: def __init__(self, code: int) -> None:
 void Stop::init_(snakehead::Int code)
@@ -170,7 +170,7 @@ bool nested::body_2(snakehead::Int& out)
                 return false;
             }
             // L46: yield check(x)
-            check_1 = ::generator_regions::check(x);
+            check_1 = ::snk::generator_regions::check(x);
             if (snakehead::raised()) {
                 snakehead::tb_here(&fn_, 46);
                 tstate_2 = 0;
@@ -378,7 +378,7 @@ bool nested_except::body_3(snakehead::Int& out)
     switch (tstate_3) {
     case 0:
         // L58: yield check(x)
-        check_1 = ::generator_regions::check(x);
+        check_1 = ::snk::generator_regions::check(x);
         if (snakehead::raised()) {
             snakehead::tb_here(&fn_, 58);
             tstate_3 = 0;
@@ -524,7 +524,7 @@ bool scoped::body_1(snakehead::Int& out)
                 return false;
             }
             // L74: yield check(x)
-            check_1 = ::generator_regions::check(x);
+            check_1 = ::snk::generator_regions::check(x);
             if (snakehead::raised()) {
                 snakehead::tb_here(&fn_, 74);
                 tstate_1 = 0;
@@ -765,7 +765,7 @@ bool in_clauses::body_2(snakehead::str& out)
                                                               80};
     switch (tstate_2) {
     case 0:
-        ::generator_regions::check(x);
+        ::snk::generator_regions::check(x);
         if (snakehead::raised()) {
             snakehead::tb_here(&fn_, 82);
             tstate_2 = 0;
@@ -894,7 +894,7 @@ bool raising_finally::body_1(snakehead::Int& out)
     switch (tstate_1) {
     case 0:
         // L96: yield check(x)
-        check_1 = ::generator_regions::check(x);
+        check_1 = ::snk::generator_regions::check(x);
         if (snakehead::raised()) {
             snakehead::tb_here(&fn_, 96);
             tstate_1 = 0;
@@ -1305,7 +1305,7 @@ bool clause_jumps::body_1(snakehead::Int& out)
     switch (tstate_1) {
     case 0:
         // L130: yield check(x)
-        check_1 = ::generator_regions::check(x);
+        check_1 = ::snk::generator_regions::check(x);
         if (snakehead::raised()) {
             snakehead::tb_here(&fn_, 130);
             tstate_1 = 0;
@@ -1778,7 +1778,7 @@ bool outer::body_2(snakehead::Int& out)
     switch (tstate_2) {
     case 0:
         // L169: for b in inner("second"):
-        inner_2 = snakehead::make<::generator_regions::inner>("second");
+        inner_2 = snakehead::make<::snk::generator_regions::inner>("second");
     case 1:;
         if (snakehead::region_step(this, tstate_3, hexc_3, [&] { return body_3(out); },
                                    [&] { snakehead::close_generator(inner_2); })) {
@@ -1845,7 +1845,7 @@ bool outer::__snk_step(snakehead::Int& out)
         return snakehead::detail::already_running();
     case 0:
         // L164: for a in inner("first"):
-        inner_1 = snakehead::make<::generator_regions::inner>("first");
+        inner_1 = snakehead::make<::snk::generator_regions::inner>("first");
     case 1:;
         if (snakehead::region_step(this, tstate_1, hexc_1, [&] { return body_1(out); },
                                    [&] { snakehead::close_generator(inner_1); })) {
@@ -1948,7 +1948,7 @@ bool drain::__snk_step(snakehead::Int& out)
         return snakehead::detail::already_running();
     case 0:
         total = 0;
-        inner_1 = snakehead::make<::generator_regions::inner>("drain");
+        inner_1 = snakehead::make<::snk::generator_regions::inner>("drain");
         snakehead::try_(
             [&] {
                 while (inner_1->__snk_next(v)) {
@@ -1981,7 +1981,7 @@ bool drain::__snk_step(snakehead::Int& out)
             state = -1;
             return snakehead::raised_out(this);
         }
-        inner_2 = snakehead::make<::generator_regions::inner>("drain again");
+        inner_2 = snakehead::make<::snk::generator_regions::inner>("drain again");
         snakehead::try_(
             [&] {
                 while (inner_2->__snk_next(v)) {
@@ -2107,7 +2107,7 @@ bool deep::__snk_step(snakehead::Int& out)
         return snakehead::detail::already_running();
     case 0:
         // L189: for c in outer():
-        outer_1 = snakehead::make<::generator_regions::outer>();
+        outer_1 = snakehead::make<::snk::generator_regions::outer>();
     case 1:;
         if (snakehead::region_step(this, tstate_1, hexc_1, [&] { return body_1(out); },
                                    [&] { snakehead::close_generator(outer_1); })) {
@@ -2192,8 +2192,8 @@ void main()
     SNK_FRAME(void);
     SNK_ENTER();
     snakehead::Int n;
-    ::generator_regions::nested* nested_1 = snakehead::make<::generator_regions::nested>(snakehead::list<snakehead::Int>{5,
-                                                                                                                         6});
+    ::snk::generator_regions::nested* nested_1 = snakehead::make<::snk::generator_regions::nested>(snakehead::list<snakehead::Int>{5,
+                                                                                                                                   6});
     snakehead::try_(
         [&] {
             SNK_FRAME(void);
@@ -2207,8 +2207,8 @@ void main()
             snakehead::close_generator(nested_1);
         }));
     SNK_PASS
-    ::generator_regions::nested* nested_2 = snakehead::make<::generator_regions::nested>(snakehead::list<snakehead::Int>{5,
-                                                                                                                         6});
+    ::snk::generator_regions::nested* nested_2 = snakehead::make<::snk::generator_regions::nested>(snakehead::list<snakehead::Int>{5,
+                                                                                                                                   6});
     snakehead::try_(
         [&] {
             SNK_FRAME(void);
@@ -2228,9 +2228,9 @@ void main()
     snakehead::try_(
         [&] {
             SNK_FRAME(void);
-            ::generator_regions::nested* nested_3 = snakehead::make<::generator_regions::nested>(snakehead::list<snakehead::Int>{7,
-                                                                                                                                 -1,
-                                                                                                                                 8});
+            ::snk::generator_regions::nested* nested_3 = snakehead::make<::snk::generator_regions::nested>(snakehead::list<snakehead::Int>{7,
+                                                                                                                                           -1,
+                                                                                                                                           8});
             snakehead::try_(
                 [&] {
                     SNK_FRAME(void);
@@ -2249,9 +2249,9 @@ void main()
             snakehead::print("stopped", e->code);
         }));
     SNK_PASS
-    ::generator_regions::nested_except* nested_except_1 = snakehead::make<::generator_regions::nested_except>(snakehead::list<snakehead::Int>{1,
-                                                                                                                                              -2,
-                                                                                                                                              3});
+    ::snk::generator_regions::nested_except* nested_except_1 = snakehead::make<::snk::generator_regions::nested_except>(snakehead::list<snakehead::Int>{1,
+                                                                                                                                                        -2,
+                                                                                                                                                        3});
     snakehead::try_(
         [&] {
             SNK_FRAME(void);
@@ -2265,9 +2265,9 @@ void main()
             snakehead::close_generator(nested_except_1);
         }));
     SNK_PASS
-    ::generator_regions::nested_except* nested_except_2 = snakehead::make<::generator_regions::nested_except>(snakehead::list<snakehead::Int>{1,
-                                                                                                                                              -9,
-                                                                                                                                              3});
+    ::snk::generator_regions::nested_except* nested_except_2 = snakehead::make<::snk::generator_regions::nested_except>(snakehead::list<snakehead::Int>{1,
+                                                                                                                                                        -9,
+                                                                                                                                                        3});
     snakehead::try_(
         [&] {
             SNK_FRAME(void);
@@ -2281,8 +2281,8 @@ void main()
             snakehead::close_generator(nested_except_2);
         }));
     SNK_PASS
-    ::generator_regions::nested_except* nested_except_3 = snakehead::make<::generator_regions::nested_except>(snakehead::list<snakehead::Int>{1,
-                                                                                                                                              2});
+    ::snk::generator_regions::nested_except* nested_except_3 = snakehead::make<::snk::generator_regions::nested_except>(snakehead::list<snakehead::Int>{1,
+                                                                                                                                                        2});
     snakehead::try_(
         [&] {
             SNK_FRAME(void);
@@ -2297,8 +2297,8 @@ void main()
             snakehead::close_generator(nested_except_3);
         }));
     SNK_PASS
-    ::generator_regions::scoped* scoped_1 = snakehead::make<::generator_regions::scoped>(snakehead::list<snakehead::Int>{1, 2},
-                                                                                         false);
+    ::snk::generator_regions::scoped* scoped_1 = snakehead::make<::snk::generator_regions::scoped>(snakehead::list<snakehead::Int>{1, 2},
+                                                                                                   false);
     snakehead::try_(
         [&] {
             SNK_FRAME(void);
@@ -2312,8 +2312,8 @@ void main()
             snakehead::close_generator(scoped_1);
         }));
     SNK_PASS
-    ::generator_regions::scoped* scoped_2 = snakehead::make<::generator_regions::scoped>(snakehead::list<snakehead::Int>{1, -3, 2},
-                                                                                         true);
+    ::snk::generator_regions::scoped* scoped_2 = snakehead::make<::snk::generator_regions::scoped>(snakehead::list<snakehead::Int>{1, -3, 2},
+                                                                                                   true);
     snakehead::try_(
         [&] {
             SNK_FRAME(void);
@@ -2330,8 +2330,8 @@ void main()
     snakehead::try_(
         [&] {
             SNK_FRAME(void);
-            ::generator_regions::scoped* scoped_3 = snakehead::make<::generator_regions::scoped>(snakehead::list<snakehead::Int>{1, -4},
-                                                                                                 false);
+            ::snk::generator_regions::scoped* scoped_3 = snakehead::make<::snk::generator_regions::scoped>(snakehead::list<snakehead::Int>{1, -4},
+                                                                                                           false);
             snakehead::try_(
                 [&] {
                     SNK_FRAME(void);
@@ -2350,8 +2350,8 @@ void main()
             snakehead::print("scoped stopped", e->code);
         }));
     SNK_PASS
-    ::generator_regions::scoped* scoped_4 = snakehead::make<::generator_regions::scoped>(snakehead::list<snakehead::Int>{1, 2},
-                                                                                         false);
+    ::snk::generator_regions::scoped* scoped_4 = snakehead::make<::snk::generator_regions::scoped>(snakehead::list<snakehead::Int>{1, 2},
+                                                                                                   false);
     snakehead::try_(
         [&] {
             SNK_FRAME(void);
@@ -2368,8 +2368,8 @@ void main()
             snakehead::close_generator(scoped_4);
         }));
     SNK_PASS
-    ::generator_regions::scoped* scoped_5 = snakehead::make<::generator_regions::scoped>(snakehead::list<snakehead::Int>{1, 2},
-                                                                                         false);
+    ::snk::generator_regions::scoped* scoped_5 = snakehead::make<::snk::generator_regions::scoped>(snakehead::list<snakehead::Int>{1, 2},
+                                                                                                   false);
     snakehead::try_(
         [&] {
             SNK_FRAME(void);
@@ -2385,7 +2385,7 @@ void main()
         }));
     SNK_PASS
     snakehead::str s;
-    ::generator_regions::in_clauses* in_clauses_1 = snakehead::make<::generator_regions::in_clauses>(4);
+    ::snk::generator_regions::in_clauses* in_clauses_1 = snakehead::make<::snk::generator_regions::in_clauses>(4);
     snakehead::try_(
         [&] {
             SNK_FRAME(void);
@@ -2399,7 +2399,7 @@ void main()
             snakehead::close_generator(in_clauses_1);
         }));
     SNK_PASS
-    ::generator_regions::in_clauses* in_clauses_2 = snakehead::make<::generator_regions::in_clauses>(-4);
+    ::snk::generator_regions::in_clauses* in_clauses_2 = snakehead::make<::snk::generator_regions::in_clauses>(-4);
     snakehead::try_(
         [&] {
             SNK_FRAME(void);
@@ -2413,7 +2413,7 @@ void main()
             snakehead::close_generator(in_clauses_2);
         }));
     SNK_PASS
-    ::generator_regions::in_clauses* in_clauses_3 = snakehead::make<::generator_regions::in_clauses>(-4);
+    ::snk::generator_regions::in_clauses* in_clauses_3 = snakehead::make<::snk::generator_regions::in_clauses>(-4);
     snakehead::try_(
         [&] {
             SNK_FRAME(void);
@@ -2430,7 +2430,7 @@ void main()
             snakehead::close_generator(in_clauses_3);
         }));
     SNK_PASS
-    ::generator_regions::in_clauses* in_clauses_4 = snakehead::make<::generator_regions::in_clauses>(4);
+    ::snk::generator_regions::in_clauses* in_clauses_4 = snakehead::make<::snk::generator_regions::in_clauses>(4);
     snakehead::try_(
         [&] {
             SNK_FRAME(void);
@@ -2451,7 +2451,7 @@ void main()
         [&] {
             SNK_FRAME(void);
             snakehead::Int r;
-            ::generator_regions::raising_finally* raising_finally_1 = snakehead::make<::generator_regions::raising_finally>(-6);
+            ::snk::generator_regions::raising_finally* raising_finally_1 = snakehead::make<::snk::generator_regions::raising_finally>(-6);
             snakehead::try_(
                 [&] {
                     SNK_FRAME(void);
@@ -2471,7 +2471,7 @@ void main()
         }));
     SNK_PASS
     snakehead::Int b;
-    ::generator_regions::broad* broad_1 = snakehead::make<::generator_regions::broad>();
+    ::snk::generator_regions::broad* broad_1 = snakehead::make<::snk::generator_regions::broad>();
     snakehead::try_(
         [&] {
             SNK_FRAME(void);
@@ -2485,7 +2485,7 @@ void main()
             snakehead::close_generator(broad_1);
         }));
     SNK_PASS
-    ::generator_regions::broad* broad_2 = snakehead::make<::generator_regions::broad>();
+    ::snk::generator_regions::broad* broad_2 = snakehead::make<::snk::generator_regions::broad>();
     snakehead::try_(
         [&] {
             SNK_FRAME(void);
@@ -2501,11 +2501,11 @@ void main()
         }));
     SNK_PASS
     snakehead::Int j;
-    ::generator_regions::jumps* jumps_1 = snakehead::make<::generator_regions::jumps>(snakehead::list<snakehead::Int>{1,
-                                                                                                                      0,
-                                                                                                                      2,
-                                                                                                                      3,
-                                                                                                                      4});
+    ::snk::generator_regions::jumps* jumps_1 = snakehead::make<::snk::generator_regions::jumps>(snakehead::list<snakehead::Int>{1,
+                                                                                                                                0,
+                                                                                                                                2,
+                                                                                                                                3,
+                                                                                                                                4});
     snakehead::try_(
         [&] {
             SNK_FRAME(void);
@@ -2519,8 +2519,8 @@ void main()
             snakehead::close_generator(jumps_1);
         }));
     SNK_PASS
-    ::generator_regions::jumps* jumps_2 = snakehead::make<::generator_regions::jumps>(snakehead::list<snakehead::Int>{9,
-                                                                                                                      4});
+    ::snk::generator_regions::jumps* jumps_2 = snakehead::make<::snk::generator_regions::jumps>(snakehead::list<snakehead::Int>{9,
+                                                                                                                                4});
     snakehead::try_(
         [&] {
             SNK_FRAME(void);
@@ -2534,8 +2534,8 @@ void main()
             snakehead::close_generator(jumps_2);
         }));
     SNK_PASS
-    ::generator_regions::jumps* jumps_3 = snakehead::make<::generator_regions::jumps>(snakehead::list<snakehead::Int>{1,
-                                                                                                                      2});
+    ::snk::generator_regions::jumps* jumps_3 = snakehead::make<::snk::generator_regions::jumps>(snakehead::list<snakehead::Int>{1,
+                                                                                                                                2});
     snakehead::try_(
         [&] {
             SNK_FRAME(void);
@@ -2553,34 +2553,34 @@ void main()
         }));
     SNK_PASS
     snakehead::Int c;
-    ::generator_regions::clause_jumps* clause_jumps_1 = snakehead::make<::generator_regions::clause_jumps>(snakehead::list<snakehead::Int>{1,
-                                                                                                                                           -1,
-                                                                                                                                           2,
-                                                                                                                                           -2,
-                                                                                                                                           3});
+    ::snk::generator_regions::clause_jumps* clause_jumps_1 = snakehead::make<::snk::generator_regions::clause_jumps>(snakehead::list<snakehead::Int>{1,
+                                                                                                                                                     -1,
+                                                                                                                                                     2,
+                                                                                                                                                     -2,
+                                                                                                                                                     3});
     while (clause_jumps_1->__snk_next(c)) {
         SNK_SAFEPOINT(265);
         snakehead::print("clause_jumps", c);
     }
     SNK_CHECK(265);
-    ::generator_regions::clause_jumps* clause_jumps_2 = snakehead::make<::generator_regions::clause_jumps>(snakehead::list<snakehead::Int>{-3,
-                                                                                                                                           4});
+    ::snk::generator_regions::clause_jumps* clause_jumps_2 = snakehead::make<::snk::generator_regions::clause_jumps>(snakehead::list<snakehead::Int>{-3,
+                                                                                                                                                     4});
     while (clause_jumps_2->__snk_next(c)) {
         SNK_SAFEPOINT(267);
         snakehead::print("clause_jumps", c);
     }
     SNK_CHECK(267);
-    ::generator_regions::clause_jumps* clause_jumps_3 = snakehead::make<::generator_regions::clause_jumps>(snakehead::list<snakehead::Int>{7,
-                                                                                                                                           8});
+    ::snk::generator_regions::clause_jumps* clause_jumps_3 = snakehead::make<::snk::generator_regions::clause_jumps>(snakehead::list<snakehead::Int>{7,
+                                                                                                                                                     8});
     while (clause_jumps_3->__snk_next(c)) {
         SNK_SAFEPOINT(269);
         snakehead::print("clause_jumps", c);
     }
     SNK_CHECK(269);
     snakehead::Int w;
-    ::generator_regions::with_jumps* with_jumps_1 = snakehead::make<::generator_regions::with_jumps>(snakehead::list<snakehead::Int>{1,
-                                                                                                                                     2,
-                                                                                                                                     3});
+    ::snk::generator_regions::with_jumps* with_jumps_1 = snakehead::make<::snk::generator_regions::with_jumps>(snakehead::list<snakehead::Int>{1,
+                                                                                                                                               2,
+                                                                                                                                               3});
     snakehead::try_(
         [&] {
             SNK_FRAME(void);
@@ -2595,7 +2595,7 @@ void main()
         }));
     SNK_PASS
     snakehead::Int o;
-    ::generator_regions::outer* outer_1 = snakehead::make<::generator_regions::outer>();
+    ::snk::generator_regions::outer* outer_1 = snakehead::make<::snk::generator_regions::outer>();
     snakehead::try_(
         [&] {
             SNK_FRAME(void);
@@ -2609,7 +2609,7 @@ void main()
             snakehead::close_generator(outer_1);
         }));
     SNK_PASS
-    ::generator_regions::outer* outer_2 = snakehead::make<::generator_regions::outer>();
+    ::snk::generator_regions::outer* outer_2 = snakehead::make<::snk::generator_regions::outer>();
     snakehead::try_(
         [&] {
             SNK_FRAME(void);
@@ -2627,14 +2627,14 @@ void main()
         }));
     SNK_PASS
     snakehead::Int t;
-    ::generator_regions::drain* drain_1 = snakehead::make<::generator_regions::drain>();
+    ::snk::generator_regions::drain* drain_1 = snakehead::make<::snk::generator_regions::drain>();
     while (drain_1->__snk_next(t)) {
         SNK_SAFEPOINT(281);
         snakehead::print("drain", t);
     }
     SNK_CHECK(281);
     snakehead::Int d;
-    ::generator_regions::deep* deep_1 = snakehead::make<::generator_regions::deep>();
+    ::snk::generator_regions::deep* deep_1 = snakehead::make<::snk::generator_regions::deep>();
     snakehead::try_(
         [&] {
             SNK_FRAME(void);
@@ -2653,4 +2653,4 @@ void main()
     SNK_PASS
 }
 
-}  // namespace generator_regions
+}  // namespace snk::generator_regions

@@ -15,7 +15,7 @@ module totals;
 
 import snakehead;
 
-namespace totals {
+namespace snk::totals {
 
 // L6: def __init__(self, name: str) -> None:
 void Tally::init_(snakehead::str name)
@@ -58,4 +58,4 @@ const snakehead::Descriptor Tally::descriptor{"totals.Tally", nullptr, &Tally::g
                                               snakehead::Kind::Class, 0,
                                               snakehead::object_offset_of<Tally>};
 
-}  // namespace totals
+}  // namespace snk::totals

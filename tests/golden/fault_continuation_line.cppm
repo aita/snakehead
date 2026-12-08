@@ -11,7 +11,7 @@ export module fault_continuation_line;
 
 import snakehead;
 
-export namespace fault_continuation_line {
+export namespace snk::fault_continuation_line {
 
 // L6: def pick(xs: list[int], i: int) -> int:
 snakehead::Int pick(snakehead::list<snakehead::Int> xs, snakehead::Int i);
@@ -19,4 +19,4 @@ snakehead::Int pick(snakehead::list<snakehead::Int> xs, snakehead::Int i);
 // L12: def main() -> None:
 void main();
 
-}  // namespace fault_continuation_line
+}  // namespace snk::fault_continuation_line

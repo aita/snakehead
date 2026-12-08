@@ -18,7 +18,7 @@ export module contextlib_suppress;
 import snakehead;
 import contextlib;
 
-export namespace contextlib_suppress {
+export namespace snk::contextlib_suppress {
 
 // L11: class AppError(Exception):
 struct AppError : snakehead::Exception {
@@ -82,7 +82,7 @@ struct lookups final : snakehead::Generator<snakehead::Int, snakehead::NoneType,
     static constexpr bool holds_exc = true;
     void close_dropped() override { snakehead::close_generator(this); }
     std::int64_t i = 0;
-    ::contextlib::suppress* with_1 = nullptr;
+    ::snk::contextlib::suppress* with_1 = nullptr;
     int tstate_1 = 0;
     snakehead::BaseException* hexc_1 = nullptr;
 
@@ -118,4 +118,4 @@ void __snk_init();
 // L1: """contextlib's suppress, closing and nullcontext (C7, SPEC.md 4.2): suppress of several classes, of a base class catching its subclasses, of none, nested and inside a generator; closing() calling close() however the block ends; nullcontext() with and without a value; an exception class held in a type[BaseException] value and tested with issubclass().""" import sys from collections.abc import Generator from contextlib import closing
 void __snk_start();
 
-}  // namespace contextlib_suppress
+}  // namespace snk::contextlib_suppress

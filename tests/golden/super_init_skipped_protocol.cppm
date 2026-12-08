@@ -21,7 +21,7 @@ export module super_init_skipped_protocol;
 
 import snakehead;
 
-export namespace super_init_skipped_protocol {
+export namespace snk::super_init_skipped_protocol {
 
 // L11: class Named(Protocol):
 struct Named : snakehead::Object {
@@ -272,4 +272,4 @@ template <Labelled_protocol Labelled_x> Named* keep(Labelled_x x)
 // L73: def main() -> None:
 void main();
 
-}  // namespace super_init_skipped_protocol
+}  // namespace snk::super_init_skipped_protocol

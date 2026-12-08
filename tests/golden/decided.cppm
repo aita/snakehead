@@ -19,7 +19,7 @@ export module decided;
 
 import snakehead;
 
-namespace decided {
+namespace snk::decided {
 
 template <class... Ts>
 std::string union_text_(const std::variant<Ts...>& v)
@@ -45,15 +45,15 @@ std::string union_repr_(const std::variant<Ts...>& v)
     }, v);
 }
 
-}  // namespace decided
+}  // namespace snk::decided
 
-export namespace decided {
+export namespace snk::decided {
 
 snakehead::Int step(bool fail);
 
-}  // namespace decided
+}  // namespace snk::decided
 
-export namespace decided {
+export namespace snk::decided {
 
 // L6: @dataclass
 // L7: class Leaf:
@@ -225,4 +225,4 @@ void empty_branches();
 // L181: def main() -> None:
 void main();
 
-}  // namespace decided
+}  // namespace snk::decided

@@ -40,15 +40,15 @@ CASES = [
 
 
 def quiet_build(snakehead: Path) -> int:
-    """A build that imports time (the C++ module __snk_u_time, a name clang reserves) prints no
-    compiler warning (-Wno-reserved-module-identifier)."""
+    """A build of main.py (the C++ module __snk_u_main, a name clang reserves) prints no compiler
+    warning (-Wno-reserved-module-identifier)."""
     if not shutil.which("clang++"):
         return 0
     with tempfile.TemporaryDirectory() as tmp:
-        r = subprocess.run([str(snakehead), "build", "tests/modules/timeclash/timeclash.py", "--cc", "clang", "-o", tmp],
+        r = subprocess.run([str(snakehead), "build", "tests/modules/entry/main.py", "--cc", "clang", "-o", tmp],
                            capture_output=True, text=True, cwd=ROOT, stdin=subprocess.DEVNULL)
     if r.returncode != 0 or "warning" in r.stderr:
-        print(f"FAIL a build importing time: exit {r.returncode}, stderr: {r.stderr}")
+        print(f"FAIL a build of main.py: exit {r.returncode}, stderr: {r.stderr}")
         return 1
     return 0
 

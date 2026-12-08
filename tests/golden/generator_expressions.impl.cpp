@@ -18,7 +18,7 @@ module generator_expressions;
 
 import snakehead;
 
-namespace generator_expressions {
+namespace snk::generator_expressions {
 
 // L11: def __init__(self) -> None:
 void Box::init_()
@@ -158,7 +158,7 @@ bool summer::__snk_step(snakehead::Int& out)
             state = -1;
             return snakehead::raised_out(this);
         }
-        s = ::generator_expressions::show(operand_1, sent_2, box->n);
+        s = ::snk::generator_expressions::show(operand_1, sent_2, box->n);
         if (snakehead::raised()) {
             snakehead::tb_here(&fn_, 46);
             state = -1;
@@ -505,7 +505,7 @@ bool outer::__snk_step(snakehead::Int& out)
         return snakehead::detail::already_running();
     case 0:
         // L80: yield from inner(7))
-        inner_1 = snakehead::make<::generator_expressions::inner>(7);
+        inner_1 = snakehead::make<::snk::generator_expressions::inner>(7);
     case 1:;
         inner_1->sent = sent;
         sent = snakehead::none_value<decltype(sent)>();
@@ -521,7 +521,7 @@ bool outer::__snk_step(snakehead::Int& out)
         returned_1 = inner_1->returned;
         a = 1 + returned_1;
         // L81: yield from inner(8)))
-        inner_2 = snakehead::make<::generator_expressions::inner>(8);
+        inner_2 = snakehead::make<::snk::generator_expressions::inner>(8);
     case 2:;
         inner_2->sent = sent;
         sent = snakehead::none_value<decltype(sent)>();
@@ -864,7 +864,7 @@ void main()
     Box* box = snakehead::init(snakehead::make<Box>());
     SNK_CHECK(103);
     box->items.append(100);
-    snakehead::Generator<snakehead::Int, snakehead::Int, snakehead::Int>* g = snakehead::make<::generator_expressions::summer>(box);
+    snakehead::Generator<snakehead::Int, snakehead::Int, snakehead::Int>* g = snakehead::make<::snk::generator_expressions::summer>(box);
     // L106: print(next(g))
     snakehead::Int tmp_1 = snakehead::next_or_stop(g);
     SNK_CHECK(106);
@@ -937,7 +937,7 @@ void main()
             snakehead::print("done");
         })));
     SNK_PASS
-    snakehead::Generator<snakehead::Int, snakehead::Int, snakehead::str>* o = snakehead::make<::generator_expressions::outer>();
+    snakehead::Generator<snakehead::Int, snakehead::Int, snakehead::str>* o = snakehead::make<::snk::generator_expressions::outer>();
     // L132: print(next(o))
     snakehead::Int tmp_15 = snakehead::next_or_stop(o);
     SNK_CHECK(132);
@@ -956,7 +956,7 @@ void main()
             snakehead::print("outer done");
         })));
     SNK_PASS
-    snakehead::Generator<snakehead::str, snakehead::str, snakehead::NoneType>* w = snakehead::make<::generator_expressions::with_raise>();
+    snakehead::Generator<snakehead::str, snakehead::str, snakehead::NoneType>* w = snakehead::make<::snk::generator_expressions::with_raise>();
     // L140: print(next(w))
     snakehead::str tmp_17 = snakehead::next_or_stop(w);
     SNK_CHECK(140);
@@ -978,7 +978,7 @@ void main()
     // L147: c = calls(Box())
     Box* box_1 = snakehead::init(snakehead::make<Box>());
     SNK_CHECK(147);
-    snakehead::Generator<snakehead::Int, snakehead::Int, snakehead::NoneType>* c = snakehead::make<::generator_expressions::calls>(box_1);
+    snakehead::Generator<snakehead::Int, snakehead::Int, snakehead::NoneType>* c = snakehead::make<::snk::generator_expressions::calls>(box_1);
     // L148: print(next(c))
     snakehead::Int tmp_19 = snakehead::next_or_stop(c);
     SNK_CHECK(148);
@@ -1003,4 +1003,4 @@ void main()
     SNK_PASS
 }
 
-}  // namespace generator_expressions
+}  // namespace snk::generator_expressions

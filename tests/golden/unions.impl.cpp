@@ -21,7 +21,7 @@ module unions;
 
 import snakehead;
 
-namespace unions {
+namespace snk::unions {
 
 // (the __init__ @dataclass generates)
 void Point::init_(snakehead::Int x, snakehead::Int y)
@@ -171,28 +171,29 @@ void main()
     snakehead::stack<Point> point_obj;
     snakehead::stack<Circle> circle_obj;
     // L65: print(describe(None), describe(41), describe("hi"))
-    snakehead::str describe_1 = ::unions::describe(std::variant<snakehead::Int, snakehead::str,
-                                                   std::monostate>{std::in_place_index<2>});
+    snakehead::str describe_1 = ::snk::unions::describe(std::variant<snakehead::Int, snakehead::str,
+                                                        std::monostate>{std::in_place_index<2>});
     SNK_CHECK(65);
-    snakehead::str describe_2 = ::unions::describe(std::variant<snakehead::Int, snakehead::str,
-                                                   std::monostate>{std::in_place_index<0>, 41});
+    snakehead::str describe_2 = ::snk::unions::describe(std::variant<snakehead::Int, snakehead::str,
+                                                        std::monostate>{std::in_place_index<0>, 41});
     SNK_CHECK(65);
-    snakehead::str describe_3 = ::unions::describe(std::variant<snakehead::Int, snakehead::str,
-                                                   std::monostate>{std::in_place_index<1>, "hi"});
+    snakehead::str describe_3 = ::snk::unions::describe(std::variant<snakehead::Int, snakehead::str,
+                                                        std::monostate>{std::in_place_index<1>, "hi"});
     SNK_CHECK(65);
     snakehead::print(describe_1, describe_2, describe_3);
     // L66: print(size(Point(2, 3)), size(Circle(1.0)))
-    double size_1 = ::unions::size(std::variant<Circle*,
-                                   Point*>{std::in_place_index<1>, snakehead::init(point_obj.make(), 2, 3)});
+    double size_1 = ::snk::unions::size(std::variant<Circle*,
+                                        Point*>{std::in_place_index<1>, snakehead::init(point_obj.make(), 2, 3)});
     SNK_CHECK(66);
     Circle* circle_1 = snakehead::init(circle_obj.make(), 1.0);
     SNK_CHECK(66);
-    double size_2 = ::unions::size(std::variant<Circle*, Point*>{std::in_place_index<0>, circle_1});
+    double size_2 = ::snk::unions::size(std::variant<Circle*,
+                                        Point*>{std::in_place_index<0>, circle_1});
     SNK_CHECK(66);
     snakehead::print(size_1, size_2);
     for (snakehead::str t : snakehead::list<snakehead::str>{"12", "abc", "7"}) {
         SNK_SAFEPOINT(67);
-        std::variant<snakehead::Int, snakehead::str> p = ::unions::parse(t);
+        std::variant<snakehead::Int, snakehead::str> p = ::snk::unions::parse(t);
         SNK_CHECK(68);
         snakehead::print(union_text_(p), snakehead::str(union_repr_(p)),
                          snakehead::str(union_text_(p)),
@@ -201,14 +202,14 @@ void main()
             snakehead::print("big", *std::get_if<0>(&p) * 2);
         }
     }
-    std::variant<snakehead::str, std::monostate> w = ::unions::first_word(snakehead::list<snakehead::str>{"one",
-                                                                                                          "two"});
+    std::variant<snakehead::str, std::monostate> w = ::snk::unions::first_word(snakehead::list<snakehead::str>{"one",
+                                                                                                               "two"});
     SNK_CHECK(72);
     if (w.index() != 1) {
         snakehead::print(snakehead::len(*std::get_if<0>(&w)), *std::get_if<0>(&w));
     }
     // L75: print(first_word([]))
-    std::variant<snakehead::str, std::monostate> first_word_1 = ::unions::first_word(snakehead::list<snakehead::str>());
+    std::variant<snakehead::str, std::monostate> first_word_1 = ::snk::unions::first_word(snakehead::list<snakehead::str>());
     SNK_CHECK(75);
     snakehead::print(union_text_(first_word_1));
     Slot* s = snakehead::init(snakehead::make<Slot>());
@@ -258,4 +259,4 @@ void main()
     }
 }
 
-}  // namespace unions
+}  // namespace snk::unions

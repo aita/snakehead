@@ -16,7 +16,7 @@ module two_phase;
 
 import snakehead;
 
-namespace two_phase {
+namespace snk::two_phase {
 
 // L9: def __init__(self, size: int) -> None:
 void BadSize::init_(snakehead::Int size)
@@ -268,14 +268,14 @@ void main()
     SNK_CHECK(67);
     snakehead::Int area_1 = grid_1->area();
     SNK_CHECK(67);
-    snakehead::Int make_grid_1 = ::two_phase::make_grid(4);
+    snakehead::Int make_grid_1 = ::snk::two_phase::make_grid(4);
     SNK_CHECK(67);
     snakehead::print(area_1, make_grid_1);
     snakehead::try_(
         [&] {
             SNK_FRAME(void);
             // L69: print(make_grid(0))
-            snakehead::Int make_grid_2 = ::two_phase::make_grid(0);
+            snakehead::Int make_grid_2 = ::snk::two_phase::make_grid(0);
             SNK_CHECK(69);
             snakehead::print(make_grid_2);
         },
@@ -328,4 +328,4 @@ void main()
     snakehead::print(grid_2->cells[4]);
 }
 
-}  // namespace two_phase
+}  // namespace snk::two_phase

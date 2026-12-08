@@ -13,7 +13,7 @@ module tools;
 
 import snakehead;
 
-namespace tools {
+namespace snk::tools {
 
 // L18: def __init__(self, n: int) -> None:
 void Counter::init_(snakehead::Int n)
@@ -31,7 +31,7 @@ snakehead::Int Counter::bump()
     SNK_FRAME(snakehead::Int);
     SNK_ENTER();
     // L22: self.n = helper(self.n)
-    snakehead::Int helper_1 = ::tools::helper(n);
+    snakehead::Int helper_1 = ::snk::tools::helper(n);
     SNK_CHECK(22);
     n = helper_1;
     return n;
@@ -67,9 +67,9 @@ snakehead::Int triple(snakehead::Int n)
     return n * 3;
 }
 
-}  // namespace tools
+}  // namespace snk::tools
 
-namespace tools {
+namespace snk::tools {
 
 // L13: def helper(n: int) -> int:
 snakehead::Int helper(snakehead::Int n)
@@ -80,9 +80,9 @@ snakehead::Int helper(snakehead::Int n)
     return n + 1;
 }
 
-}  // namespace tools
+}  // namespace snk::tools
 
-namespace tools {
+namespace snk::tools {
 
 // L26: def lookup(key: str) -> int:
 snakehead::Int lookup(snakehead::str key)
@@ -95,4 +95,4 @@ snakehead::Int lookup(snakehead::str key)
     return table[key];
 }
 
-}  // namespace tools
+}  // namespace snk::tools

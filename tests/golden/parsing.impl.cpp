@@ -15,7 +15,7 @@ module parsing;
 
 import snakehead;
 
-namespace parsing {
+namespace snk::parsing {
 
 // L8: def __init__(self, v: int) -> None:
 void Box::init_(snakehead::Int v)
@@ -105,16 +105,16 @@ void main()
     SNK_CHECK(31);
     Box* box_3 = snakehead::init(snakehead::make<Box>(), 4);
     SNK_CHECK(31);
-    Box* b = ::parsing::biggest(snakehead::list<Box*>{box_1, box_2, box_3});
+    Box* b = ::snk::parsing::biggest(snakehead::list<Box*>{box_1, box_2, box_3});
     SNK_CHECK(31);
     // L32: print(describe(b), describe(None), describe(Box(-1)))
-    snakehead::str describe_1 = ::parsing::describe(b);
+    snakehead::str describe_1 = ::snk::parsing::describe(b);
     SNK_CHECK(32);
-    snakehead::str describe_2 = ::parsing::describe(nullptr);
+    snakehead::str describe_2 = ::snk::parsing::describe(nullptr);
     SNK_CHECK(32);
     Box* box_4 = snakehead::init(box_obj.make(), -1);
     SNK_CHECK(32);
-    snakehead::str describe_3 = ::parsing::describe(box_4);
+    snakehead::str describe_3 = ::snk::parsing::describe(box_4);
     SNK_CHECK(32);
     snakehead::print(describe_1, describe_2, describe_3);
     snakehead::list<snakehead::str> words{"12", "x", "34"};
@@ -128,4 +128,4 @@ void main()
     snakehead::print(tmp_5 + tmp_6, tmp_7);
 }
 
-}  // namespace parsing
+}  // namespace snk::parsing

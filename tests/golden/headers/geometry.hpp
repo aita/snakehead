@@ -11,9 +11,9 @@
 #include "snakehead/check.hpp"
 #include "geometry.vec.hpp"
 
-namespace geometry {
+namespace snk::geometry {
 
 // L7: def unit_x() -> Vec:
-::geometry::vec::Vec unit_x();
+::snk::geometry::vec::Vec unit_x();
 
-}  // namespace geometry
+}  // namespace snk::geometry

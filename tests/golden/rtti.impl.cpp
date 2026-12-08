@@ -20,7 +20,7 @@ module rtti;
 
 import snakehead;
 
-namespace rtti {
+namespace snk::rtti {
 
 // L12: def __init__(self, name: str) -> None:
 void Shape::init_(snakehead::str name)
@@ -405,14 +405,14 @@ void main()
     for (Shape* s : shapes) {
         SNK_SAFEPOINT(137);
         // L138: print(describe(s), "|", exact(s), "|", either(s))
-        snakehead::str describe_1 = ::rtti::describe(s);
+        snakehead::str describe_1 = ::snk::rtti::describe(s);
         SNK_CHECK(138);
-        snakehead::str exact_1 = ::rtti::exact(s);
+        snakehead::str exact_1 = ::snk::rtti::exact(s);
         SNK_CHECK(138);
-        snakehead::str either_1 = ::rtti::either(s);
+        snakehead::str either_1 = ::snk::rtti::either(s);
         SNK_CHECK(138);
         snakehead::print(describe_1, "|", exact_1, "|", either_1);
-        ::rtti::attributes(s);
+        ::snk::rtti::attributes(s);
         SNK_CHECK(139);
         snakehead::print(snakehead::type_repr(snakehead::type_of(s)),
                          snakehead::type_attr_name(snakehead::type_of(s)),
@@ -425,7 +425,7 @@ void main()
         snakehead::print(snakehead::format(tmp_1, " ", area_1));
     }
     // L142: print(either(None))
-    snakehead::str either_2 = ::rtti::either(nullptr);
+    snakehead::str either_2 = ::snk::rtti::either(nullptr);
     SNK_CHECK(142);
     snakehead::print(either_2);
     const snakehead::Descriptor* t = snakehead::type_of(shapes[1]);
@@ -437,23 +437,23 @@ void main()
     SNK_CHECK(145);
     Holder* holder_1 = snakehead::init(holder_obj.make(), square_2);
     SNK_CHECK(145);
-    double held_1 = ::rtti::held(holder_1);
+    double held_1 = ::snk::rtti::held(holder_1);
     SNK_CHECK(145);
     Circle* circle_2 = snakehead::init(snakehead::make<Circle>(), 2.5);
     SNK_CHECK(145);
     Holder* holder_2 = snakehead::init(holder_obj_1.make(), circle_2);
     SNK_CHECK(145);
-    double held_2 = ::rtti::held(holder_2);
+    double held_2 = ::snk::rtti::held(holder_2);
     SNK_CHECK(145);
     Circle* circle_3 = snakehead::init(snakehead::make<Circle>(), 0.5);
     SNK_CHECK(145);
     Holder* holder_3 = snakehead::init(holder_obj_2.make(), circle_3);
     SNK_CHECK(145);
-    double held_3 = ::rtti::held(holder_3);
+    double held_3 = ::snk::rtti::held(holder_3);
     SNK_CHECK(145);
     Holder* holder_4 = snakehead::init(holder_obj_3.make(), nullptr);
     SNK_CHECK(145);
-    double held_4 = ::rtti::held(holder_4);
+    double held_4 = ::snk::rtti::held(holder_4);
     SNK_CHECK(145);
     snakehead::print(held_1, held_2, held_3, held_4);
     snakehead::print(true, snakehead::is<Square>(shapes[2]));
@@ -477,8 +477,8 @@ void main()
                      &snakehead::bool_type == &snakehead::int_type,
                      &snakehead::int_type == &snakehead::int_type);
     snakehead::print("Shape", "Cube", "__main__");
-    ::rtti::structural();
+    ::snk::rtti::structural();
     SNK_CHECK(157);
 }
 
-}  // namespace rtti
+}  // namespace snk::rtti

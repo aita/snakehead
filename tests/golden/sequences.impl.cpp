@@ -18,7 +18,7 @@ module sequences;
 
 import snakehead;
 
-namespace sequences {
+namespace snk::sequences {
 
 // (the __init__ @dataclass generates)
 void Unit::init_(snakehead::str name, snakehead::Int hp, double speed)
@@ -282,7 +282,7 @@ void main()
     SNK_CHECK(50);
     snakehead::print(words);
     // L52: print(sorted(words, key=by_len), sorted(words, reverse=True, key=lambda w: (len(w), w)), words)
-    snakehead::list<snakehead::str> tmp_17 = snakehead::sorted_by(words, ::sequences::by_len,
+    snakehead::list<snakehead::str> tmp_17 = snakehead::sorted_by(words, ::snk::sequences::by_len,
                                                                   false);
     SNK_CHECK(52);
     snakehead::list<snakehead::str> tmp_18 = snakehead::sorted_by(words, lambda_closure_52_69{},
@@ -314,7 +314,7 @@ void main()
     }
     snakehead::print(__snk_comp_55_10);
     // L56: print(max(units, key=score).name, min(units, key=lambda u: u.speed).name)
-    Unit* tmp_21 = snakehead::list_max_by(units, ::sequences::score);
+    Unit* tmp_21 = snakehead::list_max_by(units, ::snk::sequences::score);
     SNK_CHECK(56);
     snakehead::str tmp_22 = tmp_21->name;
     Unit* tmp_23 = snakehead::list_min_by(units, lambda_closure_56_53{});
@@ -334,7 +334,7 @@ void main()
     Unit* best = snakehead::list_max_by(empty, lambda_closure_60_26{}, nullptr);
     SNK_CHECK(60);
     // L61: print(best is None, max(empty, default=units[0], key=score).name)
-    Unit* tmp_29 = snakehead::list_max_by(empty, ::sequences::score, units[0]);
+    Unit* tmp_29 = snakehead::list_max_by(empty, ::snk::sequences::score, units[0]);
     SNK_CHECK(61);
     snakehead::print(best == nullptr, tmp_29->name);
     // L62: print(min([3, 1, 2], default=0), max(noints, default=7), min(words, key=len), max("ab", "c", "de", key=len))
@@ -397,4 +397,4 @@ void main()
     }
 }
 
-}  // namespace sequences
+}  // namespace snk::sequences

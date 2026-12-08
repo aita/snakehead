@@ -11,7 +11,7 @@ module fault_generic_method_line;
 
 import snakehead;
 
-namespace fault_generic_method_line {
+namespace snk::fault_generic_method_line {
 
 // L6: def __init__(self, a: int) -> None:
 void Box::init_(snakehead::Int a)
@@ -53,4 +53,4 @@ void main()
     snakehead::print(pick_2);
 }
 
-}  // namespace fault_generic_method_line
+}  // namespace snk::fault_generic_method_line

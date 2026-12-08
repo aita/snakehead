@@ -14,7 +14,7 @@ export module generic_class_bounds;
 
 import snakehead;
 
-export namespace generic_class_bounds {
+export namespace snk::generic_class_bounds {
 
 // L5: class Shape:
 struct Shape : snakehead::Object {
@@ -224,4 +224,4 @@ template <class N> const snakehead::Descriptor Tally<N>::descriptor{"Tally", nul
 // L58: def main() -> None:
 void main();
 
-}  // namespace generic_class_bounds
+}  // namespace snk::generic_class_bounds

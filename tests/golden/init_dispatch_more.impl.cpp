@@ -17,7 +17,7 @@ module init_dispatch_more;
 
 import snakehead;
 
-namespace init_dispatch_more {
+namespace snk::init_dispatch_more {
 
 void lambda_closure_13_34::trace_fields(snakehead::Tracer& t) const
 {
@@ -370,4 +370,4 @@ void main()
     snakehead::print(tmp_12, tmp_13, tmp_14, tmp_15);
 }
 
-}  // namespace init_dispatch_more
+}  // namespace snk::init_dispatch_more

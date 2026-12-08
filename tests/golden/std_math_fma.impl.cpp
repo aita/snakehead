@@ -15,7 +15,7 @@ module std_math_fma;
 import snakehead;
 import math;
 
-namespace std_math_fma {
+namespace snk::std_math_fma {
 
 // L8: def main() -> None:
 void main()
@@ -34,11 +34,11 @@ void main()
     SNK_CHECK(9);
     snakehead::print(tmp_1, tmp_2, tmp_3, tmp_4);
     // L10: print(math.fma(1e308, 10.0, -math.inf), math.fma(math.inf, 2.0, 1.0), math.isnan(math.fma(math.nan, 0.0, 1.0)))
-    double tmp_5 = snakehead::math::fma(1e308, 10.0, -::math::inf);
+    double tmp_5 = snakehead::math::fma(1e308, 10.0, -::snk::math::inf);
     SNK_CHECK(10);
-    double tmp_6 = snakehead::math::fma(::math::inf, 2.0, 1.0);
+    double tmp_6 = snakehead::math::fma(::snk::math::inf, 2.0, 1.0);
     SNK_CHECK(10);
-    double tmp_7 = snakehead::math::fma(::math::nan, 0.0, 1.0);
+    double tmp_7 = snakehead::math::fma(::snk::math::nan, 0.0, 1.0);
     SNK_CHECK(10);
     snakehead::print(tmp_5, tmp_6, snakehead::math::isnan(tmp_7));
     // L11: print(math.fma(2, 3, 4), math.fma(1.0 + 2.0**-52, 1.0 - 2.0**-52, -1.0))
@@ -56,7 +56,7 @@ void __snk_top()
     static constexpr snakehead::Function fn_{"<module>", "std_math_fma.py", 1};
     SNK_FRAME(void);
     SNK_ENTER();
-    ::math::__snk_init();
+    ::snk::math::__snk_init();
     SNK_CHECK(5);
 }
 
@@ -78,10 +78,10 @@ void __snk_init()
 void __snk_start()
 {
     SNK_LIB_FRAME(void);
-    ::std_math_fma::__snk_init();
+    ::snk::std_math_fma::__snk_init();
     SNK_CHECK(8);
-    ::std_math_fma::main();
+    ::snk::std_math_fma::main();
     SNK_CHECK(8);
 }
 
-}  // namespace std_math_fma
+}  // namespace snk::std_math_fma

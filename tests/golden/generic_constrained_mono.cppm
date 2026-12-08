@@ -14,7 +14,7 @@ export module generic_constrained_mono;
 
 import snakehead;
 
-export namespace generic_constrained_mono {
+export namespace snk::generic_constrained_mono {
 
 template <class T> T double_(T x);
 
@@ -147,7 +147,7 @@ template <> inline snakehead::Int countdown<snakehead::Int>(snakehead::Int x)
         return 0;
     }
     // L37: return 1 + countdown(x - 1)
-    snakehead::Int countdown_1 = ::generic_constrained_mono::countdown<snakehead::Int>(x - 1);
+    snakehead::Int countdown_1 = ::snk::generic_constrained_mono::countdown<snakehead::Int>(x - 1);
     SNK_CHECK(37);
     return 1 + countdown_1;
 }
@@ -161,7 +161,7 @@ template <> inline snakehead::Int countdown<double>(double x)
         return 0;
     }
     // L37: return 1 + countdown(x - 1)
-    snakehead::Int countdown_1 = ::generic_constrained_mono::countdown<double>(x - 1.0);
+    snakehead::Int countdown_1 = ::snk::generic_constrained_mono::countdown<double>(x - 1.0);
     SNK_CHECK(37);
     return 1 + countdown_1;
 }
@@ -169,4 +169,4 @@ template <> inline snakehead::Int countdown<double>(double x)
 // L40: def main() -> None:
 void main();
 
-}  // namespace generic_constrained_mono
+}  // namespace snk::generic_constrained_mono

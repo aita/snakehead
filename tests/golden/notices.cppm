@@ -17,9 +17,9 @@ export module notices;
 
 import snakehead;
 
-export namespace notices {
+export namespace snk::notices {
 
 // L11: def main() -> None:
 void main();
 
-}  // namespace notices
+}  // namespace snk::notices

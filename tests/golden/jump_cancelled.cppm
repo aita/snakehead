@@ -17,7 +17,7 @@ export module jump_cancelled;
 
 import snakehead;
 
-export namespace jump_cancelled {
+export namespace snk::jump_cancelled {
 
 void fail();
 
@@ -239,4 +239,4 @@ snakehead::Int with_break();
 // L131: def main() -> None:
 void main();
 
-}  // namespace jump_cancelled
+}  // namespace snk::jump_cancelled

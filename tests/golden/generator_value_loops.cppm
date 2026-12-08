@@ -16,7 +16,7 @@ export module generator_value_loops;
 
 import snakehead;
 
-export namespace generator_value_loops {
+export namespace snk::generator_value_loops {
 
 struct Square;
 struct Shape;
@@ -215,4 +215,4 @@ struct Square_corners final : snakehead::Generator<snakehead::Int, snakehead::No
 // L45: def main() -> None:
 void main();
 
-}  // namespace generator_value_loops
+}  // namespace snk::generator_value_loops

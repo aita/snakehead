@@ -16,7 +16,7 @@ export module numbers;
 
 import snakehead;
 
-export namespace numbers {
+export namespace snk::numbers {
 
 constexpr double HALF = 0.5;
 
@@ -26,4 +26,4 @@ double ratio(snakehead::Int a, snakehead::Int b);
 // L13: def main() -> None:
 void main();
 
-}  // namespace numbers
+}  // namespace snk::numbers

@@ -17,7 +17,7 @@ module type_aliases;
 
 import snakehead;
 
-namespace type_aliases {
+namespace snk::type_aliases {
 
 // L6: def __init__(self, name: str) -> None:
 void Ship::init_(snakehead::str name)
@@ -115,13 +115,14 @@ void main()
     SNK_FRAME(void);
     SNK_ENTER();
     // L63: print(add((1.0, 2.0), (0.5, 0.25)))
-    std::pair<double, double> add_1 = ::type_aliases::add(std::pair<double, double>{1.0, 2.0},
-                                                          std::pair<double, double>{0.5, 0.25});
+    std::pair<double, double> add_1 = ::snk::type_aliases::add(std::pair<double, double>{1.0, 2.0},
+                                                               std::pair<double,
+                                                               double>{0.5, 0.25});
     SNK_CHECK(63);
     snakehead::print(add_1);
     // L64: print(length([(1.0, -1.0), (2.0, 0.5)]))
-    double length_1 = ::type_aliases::length(snakehead::list<std::pair<double,
-                                             double>>{std::pair<double, double>{1.0, -1.0}, std::pair<double, double>{2.0, 0.5}});
+    double length_1 = ::snk::type_aliases::length(snakehead::list<std::pair<double,
+                                                  double>>{std::pair<double, double>{1.0, -1.0}, std::pair<double, double>{2.0, 0.5}});
     SNK_CHECK(64);
     snakehead::print(length_1);
     snakehead::dict<std::pair<snakehead::Int, snakehead::Int>, snakehead::Int> g = snakehead::dict<std::pair<snakehead::Int, snakehead::Int>, snakehead::Int>{{std::pair<snakehead::Int,
@@ -134,21 +135,21 @@ void main()
     SNK_CHECK(68);
     Ship* ship_2 = snakehead::init(snakehead::make<Ship>(), "b");
     SNK_CHECK(68);
-    Ship* first_1 = ::type_aliases::first(snakehead::list<Ship*>{ship_1, ship_2});
+    Ship* first_1 = ::snk::type_aliases::first(snakehead::list<Ship*>{ship_1, ship_2});
     SNK_CHECK(68);
-    snakehead::str describe_1 = ::type_aliases::describe(first_1);
+    snakehead::str describe_1 = ::snk::type_aliases::describe(first_1);
     SNK_CHECK(68);
-    Ship* first_2 = ::type_aliases::first(snakehead::list<Ship*>());
+    Ship* first_2 = ::snk::type_aliases::first(snakehead::list<Ship*>());
     SNK_CHECK(68);
-    snakehead::str describe_2 = ::type_aliases::describe(first_2);
+    snakehead::str describe_2 = ::snk::type_aliases::describe(first_2);
     SNK_CHECK(68);
     snakehead::print(describe_1, describe_2);
     // L69: print(show(3), show("x"))
-    snakehead::str show_1 = ::type_aliases::show(std::variant<snakehead::Int,
-                                                 snakehead::str>{std::in_place_index<0>, 3});
+    snakehead::str show_1 = ::snk::type_aliases::show(std::variant<snakehead::Int,
+                                                      snakehead::str>{std::in_place_index<0>, 3});
     SNK_CHECK(69);
-    snakehead::str show_2 = ::type_aliases::show(std::variant<snakehead::Int,
-                                                 snakehead::str>{std::in_place_index<1>, "x"});
+    snakehead::str show_2 = ::snk::type_aliases::show(std::variant<snakehead::Int,
+                                                      snakehead::str>{std::in_place_index<1>, "x"});
     SNK_CHECK(69);
     snakehead::print(show_1, show_2);
     // L70: bs: Boxes = [Box(1), Box(2)]
@@ -171,7 +172,7 @@ void main()
                                                                                            ship_3}};
     // L73: print(names["s"].name, mode_name("run"))
     snakehead::str tmp_1 = names["s"]->name;
-    snakehead::str mode_name_1 = ::type_aliases::mode_name("run");
+    snakehead::str mode_name_1 = ::snk::type_aliases::mode_name("run");
     SNK_CHECK(73);
     snakehead::print(tmp_1, mode_name_1);
     std::variant<snakehead::Int, std::monostate> o = std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>};
@@ -183,11 +184,11 @@ void main()
     // L79: print(w is None, k + 1, describe(first([Ship("z")])))
     Ship* ship_4 = snakehead::init(snakehead::make<Ship>(), "z");
     SNK_CHECK(79);
-    Ship* first_3 = ::type_aliases::first(snakehead::list<Ship*>{ship_4});
+    Ship* first_3 = ::snk::type_aliases::first(snakehead::list<Ship*>{ship_4});
     SNK_CHECK(79);
-    snakehead::str describe_3 = ::type_aliases::describe(first_3);
+    snakehead::str describe_3 = ::snk::type_aliases::describe(first_3);
     SNK_CHECK(79);
     snakehead::print(w == nullptr, k + 1, describe_3);
 }
 
-}  // namespace type_aliases
+}  // namespace snk::type_aliases

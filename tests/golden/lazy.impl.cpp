@@ -14,7 +14,7 @@ module lazy;
 import snakehead;
 import registry;
 
-namespace lazy {
+namespace snk::lazy {
 
 // L5: def made() -> list[int]:
 snakehead::list<snakehead::Int> made()
@@ -22,7 +22,7 @@ snakehead::list<snakehead::Int> made()
     static constexpr snakehead::Function fn_{"made", "lazy.py", 5};
     SNK_FRAME(snakehead::list<snakehead::Int>);
     SNK_ENTER();
-    ::registry::log("lazy");
+    ::snk::registry::log("lazy");
     SNK_CHECK(6);
     return snakehead::list<snakehead::Int>();
 }
@@ -33,12 +33,12 @@ void __snk_top()
     static constexpr snakehead::Function fn_{"<module>", "lazy.py", 1};
     SNK_FRAME(void);
     SNK_ENTER();
-    ::registry::__snk_init();
+    ::snk::registry::__snk_init();
     SNK_CHECK(2);
     // L10: calls = made()
-    snakehead::list<snakehead::Int> made_1 = ::lazy::made();
+    snakehead::list<snakehead::Int> made_1 = ::snk::lazy::made();
     SNK_CHECK(10);
-    ::lazy::calls = snakehead::shaded(made_1);
+    ::snk::lazy::calls = snakehead::shaded(made_1);
     SNK_CHECK(10);
 }
 
@@ -61,4 +61,4 @@ void __snk_init()
     }
 }
 
-}  // namespace lazy
+}  // namespace snk::lazy

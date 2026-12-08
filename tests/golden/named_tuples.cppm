@@ -20,7 +20,7 @@ export module named_tuples;
 
 import snakehead;
 
-export namespace named_tuples {
+export namespace snk::named_tuples {
 
 // L10: class Point(NamedTuple):
 struct Point {
@@ -143,4 +143,4 @@ Point shift(const Point& p, snakehead::Int dx);
 // L39: def main() -> None:
 void main();
 
-}  // namespace named_tuples
+}  // namespace snk::named_tuples

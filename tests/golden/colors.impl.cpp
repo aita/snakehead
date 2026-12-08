@@ -16,7 +16,7 @@ module colors;
 
 import snakehead;
 
-namespace colors {
+namespace snk::colors {
 
 // L15: def mix(a: int, b: int) -> int:
 snakehead::Int mix(snakehead::Int a, snakehead::Int b)
@@ -27,4 +27,4 @@ snakehead::Int mix(snakehead::Int a, snakehead::Int b)
     return a * snakehead::Int(BASE_) + b;
 }
 
-}  // namespace colors
+}  // namespace snk::colors

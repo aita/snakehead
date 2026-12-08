@@ -81,9 +81,9 @@ f 104 109 87 <lambda>
 161 80 print(s1, n1, f2, s2)
 162 81 ages = {"ann": 31, "bob": 42}
 165 82 print(get_or(ages, "bob", 0), get_or(ages, "cy", -1))
-171 83 print(repeat("ha", 3), repeat(0.5, 2))
-177 84 print(ends(nums), reversed_copy(nums), reversed_copy(["p", "q"]))
-186 85 print(first(map_list(units, lambda u: u.hp)))
-192 86 empty: list[int] = []
-194 87 print(len(sys.argv), first(keep(nums, lambda x: x > 100)) if len(empty) > 0 else last(empty))
-f 115 209 70 main
+173 83 print(repeat("ha", 3), repeat(0.5, 2))
+179 84 print(ends(nums), reversed_copy(nums), reversed_copy(["p", "q"]))
+188 85 print(first(map_list(units, lambda u: u.hp)))
+194 86 empty: list[int] = []
+196 87 print(len(sys.argv), first(keep(nums, lambda x: x > 100)) if len(empty) > 0 else last(empty))
+f 115 211 70 main

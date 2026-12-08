@@ -19,7 +19,7 @@ module closure_cells;
 
 import snakehead;
 
-namespace closure_cells {
+namespace snk::closure_cells {
 
 void lambda_closure_82_43::trace_fields(snakehead::Tracer& t) const
 {
@@ -447,7 +447,7 @@ void main()
     SNK_FRAME(void);
     SNK_ENTER();
     snakehead::Cell<snakehead::Int>* total = snakehead::make<snakehead::Cell<snakehead::Int>>();
-    auto [bump, peek] = ::closure_cells::make_counter(10);
+    auto [bump, peek] = ::snk::closure_cells::make_counter(10);
     SNK_CHECK(123);
     // L124: print(bump(), bump(), peek())
     snakehead::Int result_1 = bump();
@@ -457,7 +457,7 @@ void main()
     snakehead::Int result_3 = peek();
     SNK_CHECK(124);
     snakehead::print(result_1, result_2, result_3);
-    auto [bump2, peek2] = ::closure_cells::make_counter(0);
+    auto [bump2, peek2] = ::snk::closure_cells::make_counter(0);
     SNK_CHECK(125);
     // L126: print(bump2(), peek(), peek2())
     snakehead::Int result_4 = bump2();
@@ -467,7 +467,7 @@ void main()
     snakehead::Int result_6 = peek2();
     SNK_CHECK(126);
     snakehead::print(result_4, result_5, result_6);
-    snakehead::fn<snakehead::str(snakehead::str)> add = ::closure_cells::running_text();
+    snakehead::fn<snakehead::str(snakehead::str)> add = ::snk::closure_cells::running_text();
     SNK_CHECK(127);
     add("a");
     SNK_CHECK(128);
@@ -478,15 +478,15 @@ void main()
     SNK_CHECK(130);
     snakehead::print(result_7);
     // L131: print(late_binding(), factorial(10), fib_memo(30))
-    snakehead::list<snakehead::Int> late_binding_1 = ::closure_cells::late_binding();
+    snakehead::list<snakehead::Int> late_binding_1 = ::snk::closure_cells::late_binding();
     SNK_CHECK(131);
-    snakehead::Int factorial_1 = ::closure_cells::factorial(10);
+    snakehead::Int factorial_1 = ::snk::closure_cells::factorial(10);
     SNK_CHECK(131);
-    snakehead::Int fib_memo_1 = ::closure_cells::fib_memo(30);
+    snakehead::Int fib_memo_1 = ::snk::closure_cells::fib_memo(30);
     SNK_CHECK(131);
     snakehead::print(late_binding_1, factorial_1, fib_memo_1);
     // L132: print(greet_all(["ann"]))
-    snakehead::list<snakehead::str> greet_all_1 = ::closure_cells::greet_all(snakehead::list<snakehead::str>{"ann"});
+    snakehead::list<snakehead::str> greet_all_1 = ::snk::closure_cells::greet_all(snakehead::list<snakehead::str>{"ann"});
     SNK_CHECK(132);
     snakehead::print(greet_all_1);
     Button* b = snakehead::init(snakehead::make<Button>(), "ok");
@@ -515,15 +515,15 @@ void main()
     // L141: print(dep(5), apply_twice(acct.deposit, 10), acct.balance)
     snakehead::Int result_10 = dep(snakehead::Int(5));
     SNK_CHECK(141);
-    snakehead::Int apply_twice_1 = ::closure_cells::apply_twice(snakehead::bind_method(acct, &Account::deposit),
-                                                                10);
+    snakehead::Int apply_twice_1 = ::snk::closure_cells::apply_twice(snakehead::bind_method(acct, &Account::deposit),
+                                                                     10);
     SNK_CHECK(141);
     snakehead::print(result_10, apply_twice_1, acct->balance);
     Account* sav = snakehead::init(snakehead::make<Savings>(), "bob");
     SNK_CHECK(142);
     // L143: print(apply_twice(sav.deposit, 1))
-    snakehead::Int apply_twice_2 = ::closure_cells::apply_twice(snakehead::bind_method(sav, &Account::deposit),
-                                                                1);
+    snakehead::Int apply_twice_2 = ::snk::closure_cells::apply_twice(snakehead::bind_method(sav, &Account::deposit),
+                                                                     1);
     SNK_CHECK(143);
     snakehead::print(apply_twice_2);
     snakehead::fn<double(Vec)> dot_v = snakehead::bind_method(v, &Vec::dot);
@@ -546,7 +546,7 @@ void main()
     add_seen();
     SNK_CHECK(158);
     // L159: print(assigned_inside())
-    std::pair<snakehead::Int, snakehead::Int> assigned_inside_1 = ::closure_cells::assigned_inside();
+    std::pair<snakehead::Int, snakehead::Int> assigned_inside_1 = ::snk::closure_cells::assigned_inside();
     SNK_CHECK(159);
     snakehead::print(assigned_inside_1);
     snakehead::print(seen, total->value, seen[total->value]);
@@ -616,4 +616,4 @@ std::pair<snakehead::Int, snakehead::Int> assigned_inside()
     return {tmp_1, tmp_2};
 }
 
-}  // namespace closure_cells
+}  // namespace snk::closure_cells

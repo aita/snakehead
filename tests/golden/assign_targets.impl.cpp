@@ -16,7 +16,7 @@ module assign_targets;
 
 import snakehead;
 
-namespace assign_targets {
+namespace snk::assign_targets {
 
 // L7: def __init__(self, x: float, y: float) -> None:
 void Body::init_(double x, double y)
@@ -95,7 +95,7 @@ void scoped()
     snakehead::Int n = 100;
     snakehead::list<double> __snk_comp_29_10;
     // L29: [n * f for n, (s, f) in pairs()]
-    snakehead::list<std::pair<snakehead::Int, std::pair<snakehead::str, double>>> pairs_1 = ::assign_targets::pairs();
+    snakehead::list<std::pair<snakehead::Int, std::pair<snakehead::str, double>>> pairs_1 = ::snk::assign_targets::pairs();
     SNK_CHECK(29);
     for (auto [__snk_unpacked29_21_0_29_10, __snk_unpacked29_24_1_29_10] : pairs_1) {
         SNK_SAFEPOINT(29);
@@ -109,7 +109,7 @@ void scoped()
     // L32: print([s for label, (s, _) in pairs()], label)
     snakehead::list<snakehead::str> __snk_comp_32_10;
     // L32: [s for label, (s, _) in pairs()], label)
-    snakehead::list<std::pair<snakehead::Int, std::pair<snakehead::str, double>>> pairs_2 = ::assign_targets::pairs();
+    snakehead::list<std::pair<snakehead::Int, std::pair<snakehead::str, double>>> pairs_2 = ::snk::assign_targets::pairs();
     SNK_CHECK(32);
     for (auto [__snk_unpacked32_17_0_32_10, __snk_unpacked32_24_1_32_10] : pairs_2) {
         SNK_SAFEPOINT(32);
@@ -173,7 +173,7 @@ void main()
     snakehead::Int n;
     // L56: for n, (s, f) in pairs():
     //          print(n, s, f)
-    snakehead::list<std::pair<snakehead::Int, std::pair<snakehead::str, double>>> pairs_1 = ::assign_targets::pairs();
+    snakehead::list<std::pair<snakehead::Int, std::pair<snakehead::str, double>>> pairs_1 = ::snk::assign_targets::pairs();
     SNK_CHECK(56);
     for (auto [__snk_unpacked56_8_0, __snk_unpacked56_11_1] : pairs_1) {
         SNK_SAFEPOINT(56);
@@ -186,7 +186,7 @@ void main()
     }
     // L58: for [n, (s, f)] in pairs():
     //          print(n + 1, s)
-    snakehead::list<std::pair<snakehead::Int, std::pair<snakehead::str, double>>> pairs_2 = ::assign_targets::pairs();
+    snakehead::list<std::pair<snakehead::Int, std::pair<snakehead::str, double>>> pairs_2 = ::snk::assign_targets::pairs();
     SNK_CHECK(58);
     for (auto [__snk_unpacked58_9_0, __snk_unpacked58_12_1] : pairs_2) {
         SNK_SAFEPOINT(58);
@@ -200,7 +200,7 @@ void main()
     // L60: print([n * f for n, (s, f) in pairs()])
     snakehead::list<double> __snk_comp_60_10;
     // L60: [n * f for n, (s, f) in pairs()])
-    snakehead::list<std::pair<snakehead::Int, std::pair<snakehead::str, double>>> pairs_3 = ::assign_targets::pairs();
+    snakehead::list<std::pair<snakehead::Int, std::pair<snakehead::str, double>>> pairs_3 = ::snk::assign_targets::pairs();
     SNK_CHECK(60);
     for (auto [__snk_unpacked60_21_0_60_10, __snk_unpacked60_24_1_60_10] : pairs_3) {
         SNK_SAFEPOINT(60);
@@ -212,7 +212,7 @@ void main()
     // L61: print({s: n for n, (s, _) in pairs()})
     snakehead::dict<snakehead::str, snakehead::Int> __snk_comp_61_10;
     // L61: {s: n for n, (s, _) in pairs()})
-    snakehead::list<std::pair<snakehead::Int, std::pair<snakehead::str, double>>> pairs_4 = ::assign_targets::pairs();
+    snakehead::list<std::pair<snakehead::Int, std::pair<snakehead::str, double>>> pairs_4 = ::snk::assign_targets::pairs();
     SNK_CHECK(61);
     for (auto [__snk_unpacked61_20_0_61_10, __snk_unpacked61_23_1_61_10] : pairs_4) {
         SNK_SAFEPOINT(61);
@@ -225,12 +225,13 @@ void main()
     snakehead::str q = "same";
     snakehead::str r = "same";
     snakehead::print(q, r);
-    snakehead::Int __snk_chained66_4 = ::assign_targets::noted(calls, "once", snakehead::len(xs));
+    snakehead::Int __snk_chained66_4 = ::snk::assign_targets::noted(calls, "once",
+                                                                    snakehead::len(xs));
     SNK_CHECK(66);
     snakehead::Int m = __snk_chained66_4;
     snakehead::Int k = __snk_chained66_4;
     snakehead::print(m, k, calls);
-    snakehead::Int __snk_chained68_4 = ::assign_targets::noted(calls, "again", 7);
+    snakehead::Int __snk_chained68_4 = ::snk::assign_targets::noted(calls, "again", 7);
     SNK_CHECK(68);
     b->hits = __snk_chained68_4;
     xs.store(1) = __snk_chained68_4;
@@ -240,8 +241,8 @@ void main()
     std::pair<snakehead::Int, snakehead::Int> t1 = __snk_chained70_4;
     std::pair<snakehead::Int, snakehead::Int> t2 = __snk_chained70_4;
     snakehead::print(t1, t2);
-    ::assign_targets::scoped();
+    ::snk::assign_targets::scoped();
     SNK_CHECK(72);
 }
 
-}  // namespace assign_targets
+}  // namespace snk::assign_targets

@@ -18,7 +18,7 @@ export module generic_features;
 
 import snakehead;
 
-export namespace generic_features {
+export namespace snk::generic_features {
 
 // L8: class Shape:
 struct Shape : snakehead::Object {
@@ -221,7 +221,7 @@ template <class T> snakehead::Int count_closure_79_4<T>::operator()(T y)
     SNK_FRAME(snakehead::Int);
     SNK_ENTER();
     // L80: return len(pad(xs, y, len(xs) + 2))
-    snakehead::list<T> pad_1 = ::generic_features::pad<T>(xs, y, snakehead::len(xs) + 2);
+    snakehead::list<T> pad_1 = ::snk::generic_features::pad<T>(xs, y, snakehead::len(xs) + 2);
     SNK_CHECK(80);
     return snakehead::len(pad_1);
 }
@@ -310,4 +310,4 @@ struct lambda_closure_125_64 {
 // L109: def main() -> None:
 void main();
 
-}  // namespace generic_features
+}  // namespace snk::generic_features

@@ -17,7 +17,7 @@ void run()
 {
     snakehead::gc_test_mode(true);
     mockcore::install();
-    if (snakehead::guarded_call([] { tasks::setup(); })) {
+    if (snakehead::guarded_call([] { snk::tasks::setup(); })) {
         snakehead::print("setup faulted", snakehead::str(snakehead::fault_name()));
         return;
     }
@@ -25,7 +25,7 @@ void run()
     bool more = true;
     for (std::int64_t r = 0; more; r++) {
         more = mockcore::run_frame();
-        if (snakehead::guarded_call([&] { churned += tasks::churn(r).value(); })) {
+        if (snakehead::guarded_call([&] { churned += snk::tasks::churn(r).value(); })) {
             snakehead::print("churn faulted", snakehead::str(snakehead::fault_name()));
             return;
         }

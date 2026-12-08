@@ -15,7 +15,7 @@ export module walker;
 
 import snakehead;
 
-export namespace walker {
+export namespace snk::walker {
 
 // L6: class Bad(Exception):
 struct Bad : snakehead::Exception {
@@ -52,4 +52,4 @@ snakehead::Int leaf(snakehead::Int n);
 // L36: def twice(n: int) -> int:
 snakehead::Int twice(snakehead::Int n);
 
-}  // namespace walker
+}  // namespace snk::walker

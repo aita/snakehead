@@ -17,7 +17,7 @@ export module type_aliases;
 
 import snakehead;
 
-namespace type_aliases {
+namespace snk::type_aliases {
 
 template <class... Ts>
 std::string union_text_(const std::variant<Ts...>& v)
@@ -43,9 +43,9 @@ std::string union_repr_(const std::variant<Ts...>& v)
     }, v);
 }
 
-}  // namespace type_aliases
+}  // namespace snk::type_aliases
 
-export namespace type_aliases {
+export namespace snk::type_aliases {
 
 // L5: class Ship:
 struct Ship : snakehead::Object {
@@ -116,4 +116,4 @@ snakehead::str mode_name(snakehead::str m);
 // L62: def main() -> None:
 void main();
 
-}  // namespace type_aliases
+}  // namespace snk::type_aliases

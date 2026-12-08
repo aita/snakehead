@@ -15,7 +15,7 @@
 #include "snakehead/snakehead.hpp"
 #include "snakehead/check.hpp"
 
-namespace mixed {
+namespace snk::mixed {
 
 inline constexpr std::int64_t LIMIT = 3 * 4;
 inline constexpr double SCALE = 0.5;
@@ -96,4 +96,4 @@ std::pair<snakehead::Int, snakehead::Int> minmax(snakehead::list<snakehead::Int>
 // L72: def main() -> None:
 void main();
 
-}  // namespace mixed
+}  // namespace snk::mixed

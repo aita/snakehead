@@ -9,24 +9,24 @@ file module_var_paths.impl.cpp module_var_paths.py
 f 34 43 11 parse
 46 32 def report() -> str:
 51 33 return f"{MODE} {ITEM} {VALUE} {WHOLE}"
-f 47 55 32 report
-58 36 def main() -> None:
-64 37 print(report(), CFG)
-f 59 67 36 main
-70 17 if len(sys.argv) < 100:
-76 18 MODE: str = "short"
-79 20 OTHER: str = "long"
-82 21 for ITEM in [1, 2, 3]:
-87 23 try:
-91 24 VALUE: int = parse("x")
-l 88 95
-97 26 VALUE = -1
-l 96 98
-99 23 try:
-100 27 WHOLE: list[int] = []
-101 28 if len(sys.argv) >= 0:
-102 29 WHOLE.append(1)
-104 41 CFG: int = 3
-105 42 main()
-f 71 107 1 <module>
-110 17 if len(sys.argv) < 100:
+f 47 56 32 report
+59 36 def main() -> None:
+65 37 print(report(), CFG)
+f 60 68 36 main
+71 17 if len(sys.argv) < 100:
+77 18 MODE: str = "short"
+80 20 OTHER: str = "long"
+83 21 for ITEM in [1, 2, 3]:
+88 23 try:
+92 24 VALUE: int = parse("x")
+l 89 96
+98 26 VALUE = -1
+l 97 99
+100 23 try:
+101 27 WHOLE: list[int] = []
+102 28 if len(sys.argv) >= 0:
+103 29 WHOLE.append(1)
+105 41 CFG: int = 3
+106 42 main()
+f 72 108 1 <module>
+111 17 if len(sys.argv) < 100:

@@ -11,7 +11,7 @@ export module counts;
 
 import snakehead;
 
-export namespace counts {
+export namespace snk::counts {
 
 inline snakehead::list<snakehead::Int> COUNTS = snakehead::list<snakehead::Int>::of_object(nullptr);
 
@@ -27,4 +27,4 @@ void __snk_top();
 // The module's initialisation (counts.py's top): it runs once, at the first import of the module (again after one that raised).
 void __snk_init();
 
-}  // namespace counts
+}  // namespace snk::counts

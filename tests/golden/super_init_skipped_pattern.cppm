@@ -31,7 +31,7 @@ export module super_init_skipped_pattern;
 
 import snakehead;
 
-export namespace super_init_skipped_pattern {
+export namespace snk::super_init_skipped_pattern {
 
 // L21: class Say:
 struct Say : snakehead::Object {
@@ -129,4 +129,4 @@ snakehead::str of_any(snakehead::Any v);
 // L106: def main() -> None:
 void main();
 
-}  // namespace super_init_skipped_pattern
+}  // namespace snk::super_init_skipped_pattern

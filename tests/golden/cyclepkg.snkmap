@@ -19,14 +19,14 @@ f 21 26 7 __init__
 f 30 35 10 add
 38 13 def spawn(self, name: str) -> Unit:
 43 14 u = units.Unit(name)
-45 15 u.place(self)
-47 16 return u
-f 39 48 13 spawn
-51 18 def names(self) -> str:
-57 19 return ", ".join(u.name for u in self.units)
-f 52 63 18 names
-79 2 from . import units
-f 80 86 1 <module>
+46 15 u.place(self)
+48 16 return u
+f 39 49 13 spawn
+52 18 def names(self) -> str:
+58 19 return ", ".join(u.name for u in self.units)
+f 53 64 18 names
+80 2 from . import units
+f 81 87 1 <module>
 file cyclepkg.__snk_u_main.cppm cyclepkg/__main__.py
 0 13 main()
 file cyclepkg.__snk_u_main.impl.cpp cyclepkg/__main__.py

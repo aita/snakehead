@@ -21,7 +21,7 @@ module enum_features;
 
 import snakehead;
 
-namespace enum_features {
+namespace snk::enum_features {
 
 // L61: def describe(p: Perm) -> str:
 snakehead::str describe(Perm p)
@@ -80,9 +80,9 @@ void main()
     }
     snakehead::list<std::variant<snakehead::str, std::monostate>> names = __snk_comp_81_12;
     // L82: print(describe(rx), describe(Perm.RW), names)
-    snakehead::str describe_1 = ::enum_features::describe(rx);
+    snakehead::str describe_1 = ::snk::enum_features::describe(rx);
     SNK_CHECK(82);
-    snakehead::str describe_2 = ::enum_features::describe(Perm::RW);
+    snakehead::str describe_2 = ::snk::enum_features::describe(Perm::RW);
     SNK_CHECK(82);
     snakehead::print(describe_1, describe_2, names);
     snakehead::dict<Perm, snakehead::str> flags = snakehead::dict<Perm, snakehead::str>{{Perm::R, "read"},
@@ -130,32 +130,32 @@ void main()
     }
     snakehead::print(crimson, tmp_12, tmp_13, static_cast<Color>(member_5), Color::RED, 3, colors);
     // L91: print(Color.parse("blue"), Color.first(), Color.count(), Color.RED.warm, Color.BLUE.warm)
-    Color Color_parse_1 = ::enum_features::Color_parse("blue");
+    Color Color_parse_1 = ::snk::enum_features::Color_parse("blue");
     SNK_CHECK(91);
-    Color Color_first_1 = ::enum_features::Color_first();
+    Color Color_first_1 = ::snk::enum_features::Color_first();
     SNK_CHECK(91);
-    snakehead::Int Color_count_1 = ::enum_features::Color_count();
+    snakehead::Int Color_count_1 = ::snk::enum_features::Color_count();
     SNK_CHECK(91);
-    bool Color_warm_1 = ::enum_features::Color_warm(Color::RED);
+    bool Color_warm_1 = ::snk::enum_features::Color_warm(Color::RED);
     SNK_CHECK(91);
-    bool Color_warm_2 = ::enum_features::Color_warm(Color::BLUE);
+    bool Color_warm_2 = ::snk::enum_features::Color_warm(Color::BLUE);
     SNK_CHECK(91);
     snakehead::print(Color_parse_1, Color_first_1, Color_count_1, Color_warm_1, Color_warm_2);
     // L92: print(Color.RED.mix(Color.LIME), Color.GREEN.parse("red"))
-    snakehead::str Color_mix_1 = ::enum_features::Color_mix(Color::RED, Color::GREEN);
+    snakehead::str Color_mix_1 = ::snk::enum_features::Color_mix(Color::RED, Color::GREEN);
     SNK_CHECK(92);
-    Color Color_parse_2 = ::enum_features::Color_parse("red");
+    Color Color_parse_2 = ::snk::enum_features::Color_parse("red");
     SNK_CHECK(92);
     snakehead::print(Color_mix_1, Color_parse_2);
     // L93: print(Suit.HEARTS, repr(Suit.SPADES), [Suit.HEARTS, Suit.SPADES], f"{Suit.SPADES}", str(Suit.HEARTS))
-    snakehead::str Suit_str__1 = ::enum_features::Suit_str_(Suit::HEARTS);
+    snakehead::str Suit_str__1 = ::snk::enum_features::Suit_str_(Suit::HEARTS);
     SNK_CHECK(93);
     snakehead::str tmp_14 = snakehead::str(repr_text(Suit::SPADES));
     snakehead::list<Suit> tmp_15 = snakehead::list<Suit>{Suit::HEARTS, Suit::SPADES};
-    snakehead::str Suit_str__2 = ::enum_features::Suit_str_(Suit::SPADES);
+    snakehead::str Suit_str__2 = ::snk::enum_features::Suit_str_(Suit::SPADES);
     SNK_CHECK(93);
     snakehead::str tmp_16 = snakehead::format(Suit_str__2);
-    snakehead::str Suit_str__3 = ::enum_features::Suit_str_(Suit::HEARTS);
+    snakehead::str Suit_str__3 = ::snk::enum_features::Suit_str_(Suit::HEARTS);
     SNK_CHECK(93);
     snakehead::print(Suit_str__1, tmp_14, tmp_15, tmp_16, Suit_str__3);
     // L94: print(Perm(8))
@@ -239,4 +239,4 @@ snakehead::str Suit_repr_(Suit self)
     return "Suit(" + enum_value_(self) + ")";
 }
 
-}  // namespace enum_features
+}  // namespace snk::enum_features

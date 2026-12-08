@@ -11,7 +11,7 @@ module fault_raise_end_of_if;
 
 import snakehead;
 
-namespace fault_raise_end_of_if {
+namespace snk::fault_raise_end_of_if {
 
 // L6: def __init__(self, a: int) -> None:
 void Box::init_(snakehead::Int a)
@@ -78,4 +78,4 @@ void main()
     snakehead::print(first_2);
 }
 
-}  // namespace fault_raise_end_of_if
+}  // namespace snk::fault_raise_end_of_if

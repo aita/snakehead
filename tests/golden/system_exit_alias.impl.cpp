@@ -15,7 +15,7 @@ module system_exit_alias;
 
 import snakehead;
 
-namespace system_exit_alias {
+namespace snk::system_exit_alias {
 
 // L6: def plus_one(v: int | None) -> int:
 snakehead::Int plus_one(std::variant<snakehead::Int, std::monostate> v)
@@ -37,13 +37,13 @@ void __snk_top()
     SNK_FRAME(void);
     SNK_ENTER();
     // L12: print(plus_one(1))
-    snakehead::Int plus_one_1 = ::system_exit_alias::plus_one(std::variant<snakehead::Int,
-                                                              std::monostate>{std::in_place_index<0>, 1});
+    snakehead::Int plus_one_1 = ::snk::system_exit_alias::plus_one(std::variant<snakehead::Int,
+                                                                   std::monostate>{std::in_place_index<0>, 1});
     SNK_CHECK(12);
     snakehead::print(plus_one_1);
     // L13: print(plus_one(None))
-    snakehead::Int plus_one_2 = ::system_exit_alias::plus_one(std::variant<snakehead::Int,
-                                                              std::monostate>{std::in_place_index<1>});
+    snakehead::Int plus_one_2 = ::snk::system_exit_alias::plus_one(std::variant<snakehead::Int,
+                                                                   std::monostate>{std::in_place_index<1>});
     SNK_CHECK(13);
     snakehead::print(plus_one_2);
     snakehead::print("not reached");
@@ -67,8 +67,8 @@ void __snk_init()
 void __snk_start()
 {
     SNK_LIB_FRAME(void);
-    ::system_exit_alias::__snk_init();
+    ::snk::system_exit_alias::__snk_init();
     SNK_CHECK(12);
 }
 
-}  // namespace system_exit_alias
+}  // namespace snk::system_exit_alias

@@ -15,7 +15,7 @@ export module bytes_basics;
 
 import snakehead;
 
-export namespace bytes_basics {
+export namespace snk::bytes_basics {
 
 // L4: def show(label: str, b: bytes) -> None:
 void show(snakehead::str label, snakehead::bytes b);
@@ -26,4 +26,4 @@ snakehead::Int total(snakehead::bytes b);
 // L15: def main() -> None:
 void main();
 
-}  // namespace bytes_basics
+}  // namespace snk::bytes_basics

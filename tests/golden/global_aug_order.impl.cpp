@@ -14,7 +14,7 @@ module global_aug_order;
 
 import snakehead;
 
-namespace global_aug_order {
+namespace snk::global_aug_order {
 
 // L6: def __init__(self, v: int) -> None:
 void C::init_(snakehead::Int v)
@@ -43,7 +43,7 @@ snakehead::Int bump()
     static constexpr snakehead::Function fn_{"bump", "global_aug_order.py", 13};
     SNK_FRAME(snakehead::Int);
     SNK_ENTER();
-    ::global_aug_order::gx = 100;
+    ::snk::global_aug_order::gx = 100;
     return 1;
 }
 
@@ -56,7 +56,7 @@ snakehead::Int rebind()
     // L27: gv = C(100)
     C* c_1 = snakehead::init(snakehead::make<C>(), 100);
     SNK_CHECK(27);
-    ::global_aug_order::gv = snakehead::shaded(c_1);
+    ::snk::global_aug_order::gv = snakehead::shaded(c_1);
     SNK_CHECK(27);
     return 1;
 }
@@ -67,7 +67,7 @@ snakehead::Int rebind_list()
     static constexpr snakehead::Function fn_{"rebind_list", "global_aug_order.py", 37};
     SNK_FRAME(snakehead::Int);
     SNK_ENTER();
-    ::global_aug_order::gl = snakehead::shaded(snakehead::list<snakehead::Int>{100});
+    ::snk::global_aug_order::gl = snakehead::shaded(snakehead::list<snakehead::Int>{100});
     return 1;
 }
 
@@ -77,33 +77,33 @@ void __snk_top()
     static constexpr snakehead::Function fn_{"<module>", "global_aug_order.py", 1};
     SNK_FRAME(void);
     SNK_ENTER();
-    ::global_aug_order::gx = 10;
+    ::snk::global_aug_order::gx = 10;
     // L19: gx += bump()
-    snakehead::Int old_1 = ::global_aug_order::gx;
-    snakehead::Int bump_1 = ::global_aug_order::bump();
+    snakehead::Int old_1 = ::snk::global_aug_order::gx;
+    snakehead::Int bump_1 = ::snk::global_aug_order::bump();
     SNK_CHECK(19);
-    ::global_aug_order::gx = old_1 + bump_1;
-    snakehead::print(::global_aug_order::gx);
+    ::snk::global_aug_order::gx = old_1 + bump_1;
+    snakehead::print(::snk::global_aug_order::gx);
     // L22: gv: C = C(10)
     C* c_1 = snakehead::init(snakehead::make<C>(), 10);
     SNK_CHECK(22);
-    ::global_aug_order::gv = snakehead::shaded(c_1);
+    ::snk::global_aug_order::gv = snakehead::shaded(c_1);
     SNK_CHECK(22);
     // L31: gv.v += rebind()
-    C* target_1 = ::global_aug_order::gv;
+    C* target_1 = ::snk::global_aug_order::gv;
     snakehead::Int old_2 = target_1->v;
-    snakehead::Int rebind_1 = ::global_aug_order::rebind();
+    snakehead::Int rebind_1 = ::snk::global_aug_order::rebind();
     SNK_CHECK(31);
     target_1->v = old_2 + rebind_1;
-    snakehead::print(::global_aug_order::gv->v);
-    ::global_aug_order::gl = snakehead::shaded(snakehead::list<snakehead::Int>{10});
+    snakehead::print(::snk::global_aug_order::gv->v);
+    ::snk::global_aug_order::gl = snakehead::shaded(snakehead::list<snakehead::Int>{10});
     // L43: gl[0] += rebind_list()
-    snakehead::list<snakehead::Int> target_2 = ::global_aug_order::gl;
+    snakehead::list<snakehead::Int> target_2 = ::snk::global_aug_order::gl;
     snakehead::Int old_3 = target_2[0];
-    snakehead::Int rebind_list_1 = ::global_aug_order::rebind_list();
+    snakehead::Int rebind_list_1 = ::snk::global_aug_order::rebind_list();
     SNK_CHECK(43);
     target_2[0] = old_3 + rebind_list_1;
-    snakehead::print(::global_aug_order::gl[0]);
+    snakehead::print(::snk::global_aug_order::gl[0]);
 }
 
 // The module's initialisation (global_aug_order.py's top): it runs once, at the first import of the module (again after one that raised).
@@ -129,8 +129,8 @@ void __snk_init()
 void __snk_start()
 {
     SNK_LIB_FRAME(void);
-    ::global_aug_order::__snk_init();
+    ::snk::global_aug_order::__snk_init();
     SNK_CHECK(10);
 }
 
-}  // namespace global_aug_order
+}  // namespace snk::global_aug_order

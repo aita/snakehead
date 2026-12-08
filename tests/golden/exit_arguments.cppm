@@ -14,7 +14,7 @@ export module exit_arguments;
 
 import snakehead;
 
-export namespace exit_arguments {
+export namespace snk::exit_arguments {
 
 // L7: class Manager:
 struct Manager : snakehead::Object {
@@ -94,4 +94,4 @@ void __snk_init();
 // L60: main()
 void __snk_start();
 
-}  // namespace exit_arguments
+}  // namespace snk::exit_arguments

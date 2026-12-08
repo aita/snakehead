@@ -18,7 +18,7 @@ export module generator_handling;
 
 import snakehead;
 
-export namespace generator_handling {
+export namespace snk::generator_handling {
 
 // L10: class Oops(Exception):
 struct Oops : snakehead::Exception {
@@ -230,4 +230,4 @@ struct breaks final : snakehead::Generator<snakehead::Int, snakehead::NoneType, 
 // L80: def main() -> None:
 void main();
 
-}  // namespace generator_handling
+}  // namespace snk::generator_handling

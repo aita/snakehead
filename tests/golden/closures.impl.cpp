@@ -16,7 +16,7 @@ module closures;
 
 import snakehead;
 
-namespace closures {
+namespace snk::closures {
 
 // (the __init__ @dataclass generates)
 void Item::init_(snakehead::str name, snakehead::Int price)
@@ -451,37 +451,37 @@ void main()
     SNK_ENTER();
     snakehead::stack<Button> button_obj;
     snakehead::stack<Button> button_obj_1;
-    snakehead::fn<snakehead::Int(snakehead::Int)> add5 = ::closures::make_adder(5);
+    snakehead::fn<snakehead::Int(snakehead::Int)> add5 = ::snk::closures::make_adder(5);
     SNK_CHECK(102);
     // L103: print(add5(1), make_adder(-2)(10))
     snakehead::Int result_1 = add5(snakehead::Int(1));
     SNK_CHECK(103);
-    snakehead::fn<snakehead::Int(snakehead::Int)> make_adder_1 = ::closures::make_adder(-2);
+    snakehead::fn<snakehead::Int(snakehead::Int)> make_adder_1 = ::snk::closures::make_adder(-2);
     SNK_CHECK(103);
     snakehead::Int result_2 = make_adder_1(snakehead::Int(10));
     SNK_CHECK(103);
     snakehead::print(result_1, result_2);
     // L104: print(apply_all([double, add5, lambda x: x - 1], 7))
-    snakehead::fn<snakehead::Int(snakehead::Int)> tmp_1 = ::closures::double_;
+    snakehead::fn<snakehead::Int(snakehead::Int)> tmp_1 = ::snk::closures::double_;
     snakehead::fn<snakehead::Int(snakehead::Int)> tmp_2 = lambda_closure_104_35{};
-    snakehead::list<snakehead::Int> apply_all_1 = ::closures::apply_all(snakehead::list<snakehead::fn<snakehead::Int(snakehead::Int)>>{tmp_1, add5, tmp_2},
-                                                                        7);
+    snakehead::list<snakehead::Int> apply_all_1 = ::snk::closures::apply_all(snakehead::list<snakehead::fn<snakehead::Int(snakehead::Int)>>{tmp_1, add5, tmp_2},
+                                                                             7);
     SNK_CHECK(104);
     snakehead::print(apply_all_1);
-    snakehead::fn<double(double)> half = ::closures::make_scaler(0.5);
+    snakehead::fn<double(double)> half = ::snk::closures::make_scaler(0.5);
     SNK_CHECK(105);
     // L106: print(half(3.0))
     double result_3 = half(3.0);
     SNK_CHECK(106);
     snakehead::print(result_3);
-    snakehead::fn<snakehead::Int(snakehead::Int)> both = ::closures::compose(::closures::double_,
-                                                                             add5);
+    snakehead::fn<snakehead::Int(snakehead::Int)> both = ::snk::closures::compose(::snk::closures::double_,
+                                                                                  add5);
     SNK_CHECK(107);
     // L108: print(both(4), compose(add5, double)(4))
     snakehead::Int result_4 = both(snakehead::Int(4));
     SNK_CHECK(108);
-    snakehead::fn<snakehead::Int(snakehead::Int)> compose_1 = ::closures::compose(add5,
-                                                                                  ::closures::double_);
+    snakehead::fn<snakehead::Int(snakehead::Int)> compose_1 = ::snk::closures::compose(add5,
+                                                                                       ::snk::closures::double_);
     SNK_CHECK(108);
     snakehead::Int result_5 = compose_1(snakehead::Int(4));
     SNK_CHECK(108);
@@ -491,18 +491,18 @@ void main()
                                  snakehead::init(snakehead::make<Item>(), "fig", 300)};
     snakehead::Int limit = 100;
     // L111: print(count_if(items, lambda it: it.price > limit), count_if(items, lambda it: len(it.name) == 4))
-    snakehead::Int count_if_1 = ::closures::count_if(items, lambda_closure_111_26{limit});
+    snakehead::Int count_if_1 = ::snk::closures::count_if(items, lambda_closure_111_26{limit});
     SNK_CHECK(111);
-    snakehead::Int count_if_2 = ::closures::count_if(items, lambda_closure_111_72{});
+    snakehead::Int count_if_2 = ::snk::closures::count_if(items, lambda_closure_111_72{});
     SNK_CHECK(111);
     snakehead::print(count_if_1, count_if_2);
-    snakehead::fn<snakehead::str(snakehead::Int)> t = ::closures::make_counter_text("row");
+    snakehead::fn<snakehead::str(snakehead::Int)> t = ::snk::closures::make_counter_text("row");
     SNK_CHECK(112);
     // L113: print(t(3))
     snakehead::str result_6 = t(snakehead::Int(3));
     SNK_CHECK(113);
     snakehead::print(result_6);
-    Button* b = snakehead::init(button_obj.make(), "ok", ::closures::say_hello);
+    Button* b = snakehead::init(button_obj.make(), "ok", ::snk::closures::say_hello);
     SNK_CHECK(114);
     b->click();
     SNK_CHECK(115);
@@ -535,9 +535,9 @@ void main()
     snakehead::str result_10 = label_1("n");
     SNK_CHECK(125);
     snakehead::print(tmp_3, result_9, result_10);
-    snakehead::fn<snakehead::Int(snakehead::Int)> get = ::closures::pick(snakehead::list<snakehead::Int>{1,
-                                                                                                         2,
-                                                                                                         3});
+    snakehead::fn<snakehead::Int(snakehead::Int)> get = ::snk::closures::pick(snakehead::list<snakehead::Int>{1,
+                                                                                                              2,
+                                                                                                              3});
     SNK_CHECK(126);
     // L127: print(get(0), get(len(sys.argv) + 5))
     snakehead::Int result_11 = get(snakehead::Int(0));
@@ -547,4 +547,4 @@ void main()
     snakehead::print(result_11, result_12);
 }
 
-}  // namespace closures
+}  // namespace snk::closures

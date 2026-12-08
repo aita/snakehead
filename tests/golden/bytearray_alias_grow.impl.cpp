@@ -17,7 +17,7 @@ module bytearray_alias_grow;
 
 import snakehead;
 
-namespace bytearray_alias_grow {
+namespace snk::bytearray_alias_grow {
 
 // L8: def grow(ba: bytearray) -> int:
 snakehead::Int grow(snakehead::bytearray ba)
@@ -51,7 +51,7 @@ void main()
     snakehead::bytearray ba = snakehead::bytearray::of_view(snakehead::bytes(std::string_view("abc",
                                                                                               3)));
     // L19: print(grow(ba), ba, len(ba))
-    snakehead::Int grow_1 = ::bytearray_alias_grow::grow(ba);
+    snakehead::Int grow_1 = ::snk::bytearray_alias_grow::grow(ba);
     SNK_CHECK(19);
     snakehead::print(grow_1, ba, snakehead::len(ba));
     snakehead::bytearray other = ba;
@@ -69,12 +69,12 @@ void main()
         }
     }
     snakehead::print(ba);
-    ::bytearray_alias_grow::BUFFER.extend(snakehead::bytes(std::string_view("zz", 2)));
+    ::snk::bytearray_alias_grow::BUFFER.extend(snakehead::bytes(std::string_view("zz", 2)));
     // L26: print(grow(BUFFER), len(BUFFER), BUFFER)
-    snakehead::Int grow_2 = ::bytearray_alias_grow::grow(::bytearray_alias_grow::BUFFER);
+    snakehead::Int grow_2 = ::snk::bytearray_alias_grow::grow(::snk::bytearray_alias_grow::BUFFER);
     SNK_CHECK(26);
-    snakehead::print(grow_2, snakehead::len(::bytearray_alias_grow::BUFFER),
-                     ::bytearray_alias_grow::BUFFER);
+    snakehead::print(grow_2, snakehead::len(::snk::bytearray_alias_grow::BUFFER),
+                     ::snk::bytearray_alias_grow::BUFFER);
 }
 
 // bytearray_alias_grow.py's top, which the initialisation runs.
@@ -86,7 +86,7 @@ void __snk_top()
     // L5: BUFFER = bytearray(2)
     snakehead::bytearray tmp_1 = snakehead::bytearray::of_count(2);
     SNK_CHECK(5);
-    ::bytearray_alias_grow::BUFFER = snakehead::shaded(tmp_1);
+    ::snk::bytearray_alias_grow::BUFFER = snakehead::shaded(tmp_1);
     SNK_CHECK(5);
 }
 
@@ -113,10 +113,10 @@ void __snk_init()
 void __snk_start()
 {
     SNK_LIB_FRAME(void);
-    ::bytearray_alias_grow::__snk_init();
+    ::snk::bytearray_alias_grow::__snk_init();
     SNK_CHECK(17);
-    ::bytearray_alias_grow::main();
+    ::snk::bytearray_alias_grow::main();
     SNK_CHECK(17);
 }
 
-}  // namespace bytearray_alias_grow
+}  // namespace snk::bytearray_alias_grow

@@ -16,7 +16,7 @@ export module loop_else_print;
 
 import snakehead;
 
-export namespace loop_else_print {
+export namespace snk::loop_else_print {
 
 // L7: def find(xs: list[int], x: int) -> int:
 snakehead::Int find(snakehead::list<snakehead::Int> xs, snakehead::Int x);
@@ -27,4 +27,4 @@ snakehead::Int first_square_above(snakehead::Int n);
 // L28: def main() -> None:
 void main();
 
-}  // namespace loop_else_print
+}  // namespace snk::loop_else_print

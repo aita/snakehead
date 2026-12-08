@@ -19,7 +19,7 @@ export module enums;
 
 import snakehead;
 
-export namespace enums {
+export namespace snk::enums {
 
 // L11: class State(Enum):
 // What a unit is doing.
@@ -447,4 +447,4 @@ Dir Dir_opposite(Dir self);
 // L56: def label(self, prefix: str = "to") -> str:
 snakehead::str Dir_label(Dir self, snakehead::str prefix = "to");
 
-}  // namespace enums
+}  // namespace snk::enums

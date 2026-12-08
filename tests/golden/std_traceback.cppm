@@ -21,7 +21,7 @@ export module std_traceback;
 import snakehead;
 import traceback;
 
-namespace std_traceback {
+namespace snk::std_traceback {
 
 template <class... Ts>
 std::string union_text_(const std::variant<Ts...>& v)
@@ -47,15 +47,15 @@ std::string union_repr_(const std::variant<Ts...>& v)
     }, v);
 }
 
-}  // namespace std_traceback
+}  // namespace snk::std_traceback
 
-export namespace std_traceback {
+export namespace snk::std_traceback {
 
 snakehead::list<snakehead::Int> lines(snakehead::Traceback* tb);
 
-}  // namespace std_traceback
+}  // namespace snk::std_traceback
 
-export namespace std_traceback {
+export namespace snk::std_traceback {
 
 // L10: class Tagged(Exception):
 struct Tagged : snakehead::Exception {
@@ -116,4 +116,4 @@ void __snk_init();
 // L69: def main() -> None:
 void __snk_start();
 
-}  // namespace std_traceback
+}  // namespace snk::std_traceback

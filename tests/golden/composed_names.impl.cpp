@@ -18,7 +18,7 @@ module composed_names;
 
 import snakehead;
 
-namespace composed_names {
+namespace snk::composed_names {
 
 void Foo::trace_fields(snakehead::Tracer&) const {}
 
@@ -107,7 +107,7 @@ snakehead::Iterator<snakehead::Int>* Foo::gen()
     static constexpr snakehead::Function fn_{"gen", "composed_names.py", 17};
     SNK_FRAME(snakehead::Iterator<snakehead::Int>*);
     SNK_ENTER();
-    return snakehead::make<::composed_names::Foo_gen>(this);
+    return snakehead::make<::snk::composed_names::Foo_gen>(this);
 }
 
 // L22: def enum_case() -> str:
@@ -118,7 +118,7 @@ snakehead::str enum_case()
     SNK_ENTER();
     snakehead::Int Suit_str_ = 1;
     // L24: return str(Suit.HEARTS) + " " + str(_Suit_str)
-    snakehead::str Suit_str__1 = ::composed_names::Suit_str_(Suit::HEARTS);
+    snakehead::str Suit_str__1 = ::snk::composed_names::Suit_str_(Suit::HEARTS);
     SNK_CHECK(24);
     return Suit_str__1 + " " + snakehead::to_str(Suit_str_);
 }
@@ -132,7 +132,7 @@ snakehead::Int generator_case()
     snakehead::Int Foo_gen = 5;
     snakehead::Int total = Foo_gen;
     snakehead::Int x;
-    ::composed_names::Foo_gen* Foo_gen_1 = snakehead::make<::composed_names::Foo_gen>(snakehead::make<Foo>());
+    ::snk::composed_names::Foo_gen* Foo_gen_1 = snakehead::make<::snk::composed_names::Foo_gen>(snakehead::make<Foo>());
     while (Foo_gen_1->__snk_next(x)) {
         SNK_SAFEPOINT(30);
         total += x;
@@ -148,11 +148,11 @@ void main()
     SNK_FRAME(void);
     SNK_ENTER();
     // L36: print(enum_case())
-    snakehead::str enum_case_1 = ::composed_names::enum_case();
+    snakehead::str enum_case_1 = ::snk::composed_names::enum_case();
     SNK_CHECK(36);
     snakehead::print(enum_case_1);
     // L37: print(generator_case())
-    snakehead::Int generator_case_1 = ::composed_names::generator_case();
+    snakehead::Int generator_case_1 = ::snk::composed_names::generator_case();
     SNK_CHECK(37);
     snakehead::print(generator_case_1);
 }
@@ -166,4 +166,4 @@ snakehead::str Suit_str_(Suit self)
     return "suit " + snakehead::str(enum_name_(self)).lower();
 }
 
-}  // namespace composed_names
+}  // namespace snk::composed_names

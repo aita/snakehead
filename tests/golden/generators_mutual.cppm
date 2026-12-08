@@ -16,7 +16,7 @@ export module generators_mutual;
 
 import snakehead;
 
-export namespace generators_mutual {
+export namespace snk::generators_mutual {
 
 struct Group;
 struct Item;
@@ -57,7 +57,7 @@ struct pong final : snakehead::Generator<snakehead::Int, snakehead::NoneType, sn
     static constexpr bool handles_exc = false;
     static constexpr bool holds_exc = false;
     snakehead::Int n;
-    ::generators_mutual::ping* inner_1 = nullptr;
+    ::snk::generators_mutual::ping* inner_1 = nullptr;
 
     explicit pong(snakehead::Int n);
 
@@ -75,7 +75,7 @@ struct ping final : snakehead::Generator<snakehead::Int, snakehead::NoneType, sn
     static constexpr bool handles_exc = false;
     static constexpr bool holds_exc = false;
     snakehead::Int n;
-    ::generators_mutual::pong* inner_1 = nullptr;
+    ::snk::generators_mutual::pong* inner_1 = nullptr;
 
     explicit ping(snakehead::Int n);
 
@@ -104,7 +104,7 @@ struct walk_item final : snakehead::Generator<snakehead::str, snakehead::NoneTyp
     Group* g = nullptr;
     snakehead::list<Group*> g_seq_1;
     snakehead::iterator_of<snakehead::list<Group*>> g_it_1;
-    ::generators_mutual::walk_group* inner_1 = nullptr;
+    ::snk::generators_mutual::walk_group* inner_1 = nullptr;
 
     walk_item(Item* it, snakehead::Int depth);
 
@@ -132,7 +132,7 @@ struct walk_group final : snakehead::Generator<snakehead::str, snakehead::NoneTy
     snakehead::BaseException* hexc_1 = nullptr;
     snakehead::BaseException* held_1 = nullptr;
     snakehead::BaseException* fprev_1 = nullptr;
-    ::generators_mutual::walk_item* walk_item_1 = nullptr;
+    ::snk::generators_mutual::walk_item* walk_item_1 = nullptr;
     int tstate_2 = 0;
     snakehead::BaseException* hexc_2 = nullptr;
 
@@ -165,4 +165,4 @@ struct walk_group final : snakehead::Generator<snakehead::str, snakehead::NoneTy
 // L46: def main() -> None:
 void main();
 
-}  // namespace generators_mutual
+}  // namespace snk::generators_mutual

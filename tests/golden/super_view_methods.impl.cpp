@@ -11,7 +11,7 @@ module super_view_methods;
 
 import snakehead;
 
-namespace super_view_methods {
+namespace snk::super_view_methods {
 
 void A::trace_fields(snakehead::Tracer&) const {}
 
@@ -295,7 +295,7 @@ snakehead::Iterator<snakehead::Int>* A::items()
     static constexpr snakehead::Function fn_{"items", "super_view_methods.py", 7};
     SNK_FRAME(snakehead::Iterator<snakehead::Int>*);
     SNK_ENTER();
-    return snakehead::make<::super_view_methods::A_items>(this);
+    return snakehead::make<::snk::super_view_methods::A_items>(this);
 }
 
 // L11: def keys(self) -> list[str]:
@@ -313,7 +313,7 @@ snakehead::Iterator<double>* A::values()
     static constexpr snakehead::Function fn_{"values", "super_view_methods.py", 14};
     SNK_FRAME(snakehead::Iterator<double>*);
     SNK_ENTER();
-    return snakehead::make<::super_view_methods::A_values>(this);
+    return snakehead::make<::snk::super_view_methods::A_values>(this);
 }
 
 // L19: def items(self) -> Iterator[int]:
@@ -322,7 +322,7 @@ snakehead::Iterator<snakehead::Int>* B::items()
     static constexpr snakehead::Function fn_{"items", "super_view_methods.py", 19};
     SNK_FRAME(snakehead::Iterator<snakehead::Int>*);
     SNK_ENTER();
-    return snakehead::make<::super_view_methods::B_items>(this);
+    return snakehead::make<::snk::super_view_methods::B_items>(this);
 }
 
 // L23: def total(self) -> int:
@@ -407,7 +407,7 @@ void main()
     B* b = snakehead::make<B>();
     snakehead::list<snakehead::Int> __snk_comp_41_11;
     snakehead::Int __snk_v_x_41_11;
-    ::super_view_methods::B_items* B_items_1 = snakehead::make<::super_view_methods::B_items>(b);
+    ::snk::super_view_methods::B_items* B_items_1 = snakehead::make<::snk::super_view_methods::B_items>(b);
     snakehead::try_(
         [&] {
             SNK_FRAME(void);
@@ -438,4 +438,4 @@ void main()
     }
 }
 
-}  // namespace super_view_methods
+}  // namespace snk::super_view_methods

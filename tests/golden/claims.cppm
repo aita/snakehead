@@ -17,7 +17,7 @@ export module claims;
 
 import snakehead;
 
-export namespace claims {
+export namespace snk::claims {
 
 // L11: @dataclass(frozen=True)
 // L12: class Vec:
@@ -103,4 +103,4 @@ snakehead::Int at(snakehead::list<snakehead::Int> xs, snakehead::Int i);
 // L105: def main() -> None:
 void main();
 
-}  // namespace claims
+}  // namespace snk::claims

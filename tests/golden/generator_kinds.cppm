@@ -20,7 +20,7 @@ export module generator_kinds;
 
 import snakehead;
 
-namespace generator_kinds {
+namespace snk::generator_kinds {
 
 template <class... Ts>
 std::string union_text_(const std::variant<Ts...>& v)
@@ -46,9 +46,9 @@ std::string union_repr_(const std::variant<Ts...>& v)
     }, v);
 }
 
-}  // namespace generator_kinds
+}  // namespace snk::generator_kinds
 
-export namespace generator_kinds {
+export namespace snk::generator_kinds {
 
 // L17: class Animal:
 struct Animal : snakehead::Object {
@@ -155,7 +155,7 @@ struct animals final : snakehead::Generator<Animal*, snakehead::NoneType, snakeh
     static constexpr bool holds_exc = false;
     snakehead::Int n;
     Animal* animal_1 = nullptr;
-    ::generator_kinds::dogs* inner_1 = nullptr;
+    ::snk::generator_kinds::dogs* inner_1 = nullptr;
 
     animals();
 
@@ -178,8 +178,8 @@ struct mixed final : snakehead::Generator<std::variant<snakehead::Int, snakehead
     static const snakehead::Descriptor descriptor;
     static constexpr bool handles_exc = false;
     static constexpr bool holds_exc = false;
-    ::generator_kinds::count* inner_1 = nullptr;
-    ::generator_kinds::words* inner_2 = nullptr;
+    ::snk::generator_kinds::count* inner_1 = nullptr;
+    ::snk::generator_kinds::words* inner_2 = nullptr;
 
     mixed();
 
@@ -202,7 +202,7 @@ struct maybe final : snakehead::Generator<std::variant<snakehead::Int, snakehead
     static const snakehead::Descriptor descriptor;
     static constexpr bool handles_exc = false;
     static constexpr bool holds_exc = false;
-    ::generator_kinds::mixed* inner_1 = nullptr;
+    ::snk::generator_kinds::mixed* inner_1 = nullptr;
 
     maybe();
 
@@ -265,7 +265,7 @@ struct wrapper final : snakehead::Generator<Animal*, snakehead::NoneType, snakeh
     static constexpr bool handles_exc = false;
     static constexpr bool holds_exc = false;
     void close_dropped() override { snakehead::close_generator(this); }
-    ::generator_kinds::stubborn* inner_1 = nullptr;
+    ::snk::generator_kinds::stubborn* inner_1 = nullptr;
 
     wrapper();
 
@@ -313,7 +313,7 @@ struct dog_greeter final : snakehead::Generator<snakehead::str, Dog*, snakehead:
     static const snakehead::Descriptor descriptor;
     static constexpr bool handles_exc = false;
     static constexpr bool holds_exc = false;
-    ::generator_kinds::greeter* inner_1 = nullptr;
+    ::snk::generator_kinds::greeter* inner_1 = nullptr;
 
     dog_greeter();
 
@@ -332,4 +332,4 @@ struct dog_greeter final : snakehead::Generator<snakehead::str, Dog*, snakehead:
 // L76: def main() -> None:
 void main();
 
-}  // namespace generator_kinds
+}  // namespace snk::generator_kinds

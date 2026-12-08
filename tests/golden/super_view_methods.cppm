@@ -11,7 +11,7 @@ export module super_view_methods;
 
 import snakehead;
 
-export namespace super_view_methods {
+export namespace snk::super_view_methods {
 
 struct B;
 struct A;
@@ -130,4 +130,4 @@ struct B_items final : snakehead::Generator<snakehead::Int, snakehead::NoneType,
 // L39: def main() -> None:
 void main();
 
-}  // namespace super_view_methods
+}  // namespace snk::super_view_methods

@@ -14,7 +14,7 @@ module except_as_parameter;
 
 import snakehead;
 
-namespace except_as_parameter {
+namespace snk::except_as_parameter {
 
 // L5: def parse(e: str) -> int:
 snakehead::Int parse(snakehead::str e)
@@ -46,9 +46,9 @@ void main()
     SNK_FRAME(void);
     SNK_ENTER();
     // L14: print(parse("3"), parse("x"))
-    snakehead::Int parse_1 = ::except_as_parameter::parse("3");
+    snakehead::Int parse_1 = ::snk::except_as_parameter::parse("3");
     SNK_CHECK(14);
-    snakehead::Int parse_2 = ::except_as_parameter::parse("x");
+    snakehead::Int parse_2 = ::snk::except_as_parameter::parse("x");
     SNK_CHECK(14);
     snakehead::print(parse_1, parse_2);
 }
@@ -59,7 +59,7 @@ void __snk_top()
     static constexpr snakehead::Function fn_{"<module>", "except_as_parameter.py", 1};
     SNK_FRAME(void);
     SNK_ENTER();
-    ::except_as_parameter::main();
+    ::snk::except_as_parameter::main();
     SNK_CHECK(17);
 }
 
@@ -81,8 +81,8 @@ void __snk_init()
 void __snk_start()
 {
     SNK_LIB_FRAME(void);
-    ::except_as_parameter::__snk_init();
+    ::snk::except_as_parameter::__snk_init();
     SNK_CHECK(17);
 }
 
-}  // namespace except_as_parameter
+}  // namespace snk::except_as_parameter

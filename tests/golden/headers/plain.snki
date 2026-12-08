@@ -4,4 +4,4 @@ imports shapes_a
 def main() -> None: may raise RecursionError, KeyboardInterrupt; may allocate
 def $init() -> None: may raise RecursionError; may allocate
 def $start() -> None: may raise RecursionError, KeyboardInterrupt; may allocate
-cpp-interface c0918e74906c16f732b86bd38d09fdb6
+cpp-interface 903a3971cd63652d0c88e1675b64a336

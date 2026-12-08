@@ -15,7 +15,7 @@ module errors;
 
 import snakehead;
 
-namespace errors {
+namespace snk::errors {
 
 // L7: def __init__(self, code: int) -> None:
 void Oops::init_(snakehead::Int code)
@@ -136,7 +136,7 @@ snakehead::Int total(snakehead::Int limit)
             [&] {
                 SNK_FRAME(void);
                 // L43: s += check(i)
-                snakehead::Int check_1 = ::errors::check(i);
+                snakehead::Int check_1 = ::snk::errors::check(i);
                 SNK_CHECK(43);
                 s += check_1;
             },
@@ -208,9 +208,9 @@ snakehead::Int relay(snakehead::Int n)
         [&] {
             SNK_FRAME(void);
             // L68: return check(n) + check(n + 1)
-            snakehead::Int check_1 = ::errors::check(n);
+            snakehead::Int check_1 = ::snk::errors::check(n);
             SNK_CHECK(68);
-            snakehead::Int check_2 = ::errors::check(n + 1);
+            snakehead::Int check_2 = ::snk::errors::check(n + 1);
             SNK_CHECK(68);
             result = check_1 + check_2;
         },
@@ -236,7 +236,7 @@ snakehead::Int outer(snakehead::Int n)
         [&] {
             SNK_FRAME(void);
             // L76: return relay(n)
-            snakehead::Int relay_1 = ::errors::relay(n);
+            snakehead::Int relay_1 = ::snk::errors::relay(n);
             SNK_CHECK(76);
             result = relay_1;
         },
@@ -263,7 +263,7 @@ snakehead::Int count_down(snakehead::Int n)
             [&] {
                 SNK_FRAME(void);
                 // L87: n = n - check(n) // 2 - 1
-                snakehead::Int check_1 = ::errors::check(n);
+                snakehead::Int check_1 = ::snk::errors::check(n);
                 SNK_CHECK(87);
                 n = n - snakehead::floordiv(check_1, snakehead::Int(2)) - 1;
             },
@@ -283,27 +283,27 @@ void main()
     SNK_FRAME(void);
     SNK_ENTER();
     // L95: print("total", total(20))
-    snakehead::Int total_1 = ::errors::total(20);
+    snakehead::Int total_1 = ::snk::errors::total(20);
     SNK_CHECK(95);
     snakehead::print("total", total_1);
     // L96: print("first_big", first_big([1, 5, 9, 12], 8))
-    snakehead::Int first_big_1 = ::errors::first_big(snakehead::list<snakehead::Int>{1, 5, 9, 12},
-                                                     8);
+    snakehead::Int first_big_1 = ::snk::errors::first_big(snakehead::list<snakehead::Int>{1, 5, 9, 12},
+                                                          8);
     SNK_CHECK(96);
     snakehead::print("first_big", first_big_1);
     // L97: print("first_big", first_big([1, 2], 8))
-    snakehead::Int first_big_2 = ::errors::first_big(snakehead::list<snakehead::Int>{1, 2}, 8);
+    snakehead::Int first_big_2 = ::snk::errors::first_big(snakehead::list<snakehead::Int>{1, 2}, 8);
     SNK_CHECK(97);
     snakehead::print("first_big", first_big_2);
     for (snakehead::Int n : snakehead::list<snakehead::Int>{1, 2, 4, 6, 9}) {
         SNK_SAFEPOINT(98);
         // L99: print("outer", n, outer(n))
-        snakehead::Int outer_1 = ::errors::outer(n);
+        snakehead::Int outer_1 = ::snk::errors::outer(n);
         SNK_CHECK(99);
         snakehead::print("outer", n, outer_1);
     }
     // L100: print("count_down", count_down(17))
-    snakehead::Int count_down_1 = ::errors::count_down(17);
+    snakehead::Int count_down_1 = ::snk::errors::count_down(17);
     SNK_CHECK(100);
     snakehead::print("count_down", count_down_1);
     snakehead::try_(
@@ -316,7 +316,7 @@ void main()
             SNK_CHECK(102);
             snakehead::with_(snk_fn_, 102, scope_1, [&](Scope*) {
                 SNK_FRAME(void);
-                ::errors::check(3);
+                ::snk::errors::check(3);
                 SNK_CHECK(103);
                 snakehead::print("not reached");
             });
@@ -329,4 +329,4 @@ void main()
     snakehead::print("done");
 }
 
-}  // namespace errors
+}  // namespace snk::errors

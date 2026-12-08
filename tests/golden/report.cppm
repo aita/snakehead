@@ -16,9 +16,9 @@ export module report;
 import snakehead;
 import totals;
 
-export namespace report {
+export namespace snk::report {
 
 // L6: def main() -> None:
 void main();
 
-}  // namespace report
+}  // namespace snk::report

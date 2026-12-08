@@ -18,7 +18,7 @@ module typing_cast;
 
 import snakehead;
 
-namespace typing_cast {
+namespace snk::typing_cast {
 
 // L10: def area(self) -> float:
 double Shape::area()
@@ -163,35 +163,36 @@ void main()
     // L52: print(pick(Square(2.0)).area(), type(pick(Square(1.0))).__name__)
     Square* square_1 = snakehead::init(snakehead::make<Square>(), 2.0);
     SNK_CHECK(52);
-    Shape* pick_1 = ::typing_cast::pick(square_1);
+    Shape* pick_1 = ::snk::typing_cast::pick(square_1);
     SNK_CHECK(52);
     double area_1 = pick_1->area();
     SNK_CHECK(52);
     Square* square_2 = snakehead::init(snakehead::make<Square>(), 1.0);
     SNK_CHECK(52);
-    Shape* pick_2 = ::typing_cast::pick(square_2);
+    Shape* pick_2 = ::snk::typing_cast::pick(square_2);
     SNK_CHECK(52);
     snakehead::print(area_1, snakehead::type_attr_name(snakehead::type_of(pick_2)));
     // L53: print(maybe(Square(3.0)) is not None)
     Square* square_3 = snakehead::init(snakehead::make<Square>(), 3.0);
     SNK_CHECK(53);
-    Shape* maybe_1 = ::typing_cast::maybe(square_3);
+    Shape* maybe_1 = ::snk::typing_cast::maybe(square_3);
     SNK_CHECK(53);
     snakehead::print(maybe_1 != nullptr);
-    std::variant<snakehead::Int, snakehead::str> w = ::typing_cast::widen(4);
+    std::variant<snakehead::Int, snakehead::str> w = ::snk::typing_cast::widen(4);
     SNK_CHECK(54);
     // L55: print(describe(w), describe(cast(int | str | None, "x")))
-    snakehead::str describe_1 = ::typing_cast::describe(std::visit([](const auto& x) { return std::variant<snakehead::Int, snakehead::str, std::monostate>{std::in_place_type<std::decay_t<decltype(x)>>, x}; },
-                                                                   w));
+    snakehead::str describe_1 = ::snk::typing_cast::describe(std::visit([](const auto& x) { return std::variant<snakehead::Int, snakehead::str, std::monostate>{std::in_place_type<std::decay_t<decltype(x)>>, x}; },
+                                                                        w));
     SNK_CHECK(55);
-    snakehead::str describe_2 = ::typing_cast::describe(std::variant<snakehead::Int, snakehead::str,
-                                                        std::monostate>{std::in_place_index<1>, "x"});
+    snakehead::str describe_2 = ::snk::typing_cast::describe(std::variant<snakehead::Int,
+                                                             snakehead::str,
+                                                             std::monostate>{std::in_place_index<1>, "x"});
     SNK_CHECK(55);
     snakehead::print(describe_1, describe_2);
     // L56: print(as_square(Square(1.5)).side)
     Square* square_4 = snakehead::init(snakehead::make<Square>(), 1.5);
     SNK_CHECK(56);
-    Square* as_square_1 = ::typing_cast::as_square(square_4);
+    Square* as_square_1 = ::snk::typing_cast::as_square(square_4);
     SNK_CHECK(56);
     snakehead::print(as_square_1->side);
     snakehead::try_(
@@ -200,7 +201,7 @@ void main()
             // L58: as_square(Circle(1.0))
             Circle* circle_1 = snakehead::init(snakehead::make<Circle>(), 1.0);
             SNK_CHECK(58);
-            ::typing_cast::as_square(circle_1);
+            ::snk::typing_cast::as_square(circle_1);
             SNK_CHECK(58);
         },
         snakehead::except<snakehead::TypeError>([&](snakehead::TypeError* e) {
@@ -220,7 +221,7 @@ void main()
     snakehead::onward_if_raised();
     snakehead::Any box = snakehead::box(snakehead::Int(41));
     // L67: print(as_int(box) + 1)
-    snakehead::Int as_int_1 = ::typing_cast::as_int(box);
+    snakehead::Int as_int_1 = ::snk::typing_cast::as_int(box);
     SNK_CHECK(67);
     snakehead::print(as_int_1 + 1);
     // L68: values: list[Any] = ["s", 2.5, None, [1], Square(1.0)]
@@ -236,7 +237,7 @@ void main()
         snakehead::try_(
             [&] {
                 SNK_FRAME(void);
-                ::typing_cast::as_int(a);
+                ::snk::typing_cast::as_int(a);
                 SNK_CHECK(71);
             },
             snakehead::except<snakehead::TypeError>([&](snakehead::TypeError* e) {
@@ -299,7 +300,7 @@ void __snk_top()
     static constexpr snakehead::Function fn_{"<module>", "typing_cast.py", 1};
     SNK_FRAME(void);
     SNK_ENTER();
-    ::typing_cast::main();
+    ::snk::typing_cast::main();
     SNK_CHECK(92);
 }
 
@@ -321,8 +322,8 @@ void __snk_init()
 void __snk_start()
 {
     SNK_LIB_FRAME(void);
-    ::typing_cast::__snk_init();
+    ::snk::typing_cast::__snk_init();
     SNK_CHECK(92);
 }
 
-}  // namespace typing_cast
+}  // namespace snk::typing_cast

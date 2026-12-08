@@ -15,13 +15,13 @@ export module visibility;
 
 import snakehead;
 
-export namespace visibility {
+export namespace snk::visibility {
 
 constexpr std::int64_t SCALE = 3;
 
-}  // namespace visibility
+}  // namespace snk::visibility
 
-namespace visibility {
+namespace snk::visibility {
 
 constexpr std::int64_t OFFSET_ = 7;
 
@@ -43,9 +43,9 @@ struct Helper_ : snakehead::Object {
 // L17: def _shifted(x: int) -> int:
 snakehead::Int _shifted(snakehead::Int x);
 
-}  // namespace visibility
+}  // namespace snk::visibility
 
-export namespace visibility {
+export namespace snk::visibility {
 
 // L21: def compute(x: int) -> int:
 snakehead::Int compute(snakehead::Int x);
@@ -53,4 +53,4 @@ snakehead::Int compute(snakehead::Int x);
 // L25: def main() -> None:
 void main();
 
-}  // namespace visibility
+}  // namespace snk::visibility

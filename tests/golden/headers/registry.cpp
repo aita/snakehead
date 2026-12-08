@@ -7,7 +7,7 @@
 // Imported first by tables.py, and by rules.py (a diamond: initialised once).
 #include "registry.hpp"
 
-namespace registry {
+namespace snk::registry {
 
 void Player::trace_fields(snakehead::Tracer& t) const
 {
@@ -28,7 +28,7 @@ void Player::init_(snakehead::str name)
     SNK_FRAME(void);
     SNK_ENTER();
     this->name = snakehead::shaded(name);
-    ::registry::REGISTRY.append(this);
+    ::snk::registry::REGISTRY.append(this);
 }
 
 // L10: def log(what: str) -> int:
@@ -37,8 +37,8 @@ snakehead::Int log(snakehead::str what)
     static constexpr snakehead::Function fn_{"log", "registry.py", 10};
     SNK_FRAME(snakehead::Int);
     SNK_ENTER();
-    ::registry::EVENTS.append(what);
-    return snakehead::len(::registry::EVENTS);
+    ::snk::registry::EVENTS.append(what);
+    return snakehead::len(::snk::registry::EVENTS);
 }
 
 // L23: def bump() -> None:
@@ -47,7 +47,7 @@ void bump()
     static constexpr snakehead::Function fn_{"bump", "registry.py", 23};
     SNK_FRAME(void);
     SNK_ENTER();
-    ::registry::items.append(snakehead::len(::registry::items) + ::registry::LEVELS[2]);
+    ::snk::registry::items.append(snakehead::len(::snk::registry::items) + ::snk::registry::LEVELS[2]);
 }
 
 // registry.py's top, which the initialisation runs.
@@ -56,19 +56,19 @@ void __snk_top()
     static constexpr snakehead::Function fn_{"<module>", "registry.py", 1};
     SNK_FRAME(void);
     SNK_ENTER();
-    ::registry::EVENTS = snakehead::shaded(snakehead::list<snakehead::str>());
-    ::registry::REGISTRY = snakehead::shaded(snakehead::list<Player*>());
-    ::registry::LEVELS = snakehead::shaded(snakehead::tuple_of<snakehead::Int>{1, 2, 3});
-    ::registry::items = snakehead::shaded(snakehead::list<snakehead::Int>{1, 2});
+    ::snk::registry::EVENTS = snakehead::shaded(snakehead::list<snakehead::str>());
+    ::snk::registry::REGISTRY = snakehead::shaded(snakehead::list<Player*>());
+    ::snk::registry::LEVELS = snakehead::shaded(snakehead::tuple_of<snakehead::Int>{1, 2, 3});
+    ::snk::registry::items = snakehead::shaded(snakehead::list<snakehead::Int>{1, 2});
     // L19: HERO = Player("hero")
     Player* player_1 = snakehead::init(snakehead::make<Player>(), "hero");
     SNK_CHECK(19);
-    ::registry::HERO = snakehead::shaded(player_1);
+    ::snk::registry::HERO = snakehead::shaded(player_1);
     SNK_CHECK(19);
     // L20: FIRST = log("registry")
-    snakehead::Int log_1 = ::registry::log("registry");
+    snakehead::Int log_1 = ::snk::registry::log("registry");
     SNK_CHECK(20);
-    ::registry::FIRST = log_1;
+    ::snk::registry::FIRST = log_1;
     SNK_CHECK(20);
 }
 
@@ -91,4 +91,4 @@ void __snk_init()
     }
 }
 
-}  // namespace registry
+}  // namespace snk::registry

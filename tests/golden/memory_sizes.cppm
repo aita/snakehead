@@ -19,7 +19,7 @@ export module memory_sizes;
 
 import snakehead;
 
-export namespace memory_sizes {
+export namespace snk::memory_sizes {
 
 // L9: @noraise
 // L10: def small_repeats() -> int:
@@ -40,4 +40,4 @@ void byte_seqs(snakehead::Int n);
 // L114: def main() -> None:
 void main();
 
-}  // namespace memory_sizes
+}  // namespace snk::memory_sizes

@@ -18,7 +18,7 @@ module tuple_values;
 
 import snakehead;
 
-namespace tuple_values {
+namespace snk::tuple_values {
 
 // (the __eq__ @dataclass generates)
 bool Point::eq_(const Point& __snk_other) const
@@ -85,4 +85,4 @@ void main()
     snakehead::print(f < g, f <= f, g > f);
 }
 
-}  // namespace tuple_values
+}  // namespace snk::tuple_values

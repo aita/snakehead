@@ -19,7 +19,7 @@ export module generic_union_none_param;
 
 import snakehead;
 
-namespace generic_union_none_param {
+namespace snk::generic_union_none_param {
 
 template <class... Ts>
 std::string union_text_(const std::variant<Ts...>& v)
@@ -45,9 +45,9 @@ std::string union_repr_(const std::variant<Ts...>& v)
     }, v);
 }
 
-}  // namespace generic_union_none_param
+}  // namespace snk::generic_union_none_param
 
-export namespace generic_union_none_param {
+export namespace snk::generic_union_none_param {
 
 // L50: class Node:
 struct Node : snakehead::Object {
@@ -124,4 +124,4 @@ snakehead::str node_text(Node* n);
 // L67: def main() -> None:
 void main();
 
-}  // namespace generic_union_none_param
+}  // namespace snk::generic_union_none_param

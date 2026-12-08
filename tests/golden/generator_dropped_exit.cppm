@@ -16,7 +16,7 @@ export module generator_dropped_exit;
 
 import snakehead;
 
-export namespace generator_dropped_exit {
+export namespace snk::generator_dropped_exit {
 
 // L10: class Scope:
 struct Scope : snakehead::Object {
@@ -100,4 +100,4 @@ struct catching final : snakehead::Generator<snakehead::Int, snakehead::NoneType
 // L34: def main() -> None:
 void main();
 
-}  // namespace generator_dropped_exit
+}  // namespace snk::generator_dropped_exit

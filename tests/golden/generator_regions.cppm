@@ -17,7 +17,7 @@ export module generator_regions;
 
 import snakehead;
 
-export namespace generator_regions {
+export namespace snk::generator_regions {
 
 snakehead::Int check(snakehead::Int x);
 
@@ -493,14 +493,14 @@ struct outer final : snakehead::Generator<snakehead::Int, snakehead::NoneType, s
     void close_dropped() override { snakehead::close_generator(this); }
     snakehead::Int a;
     snakehead::Int b;
-    ::generator_regions::inner* inner_1 = nullptr;
+    ::snk::generator_regions::inner* inner_1 = nullptr;
     int tstate_1 = 0;
     snakehead::BaseException* hexc_1 = nullptr;
     int tstate_2 = 0;
     snakehead::BaseException* hexc_2 = nullptr;
     snakehead::BaseException* held_2 = nullptr;
     snakehead::BaseException* fprev_2 = nullptr;
-    ::generator_regions::inner* inner_2 = nullptr;
+    ::snk::generator_regions::inner* inner_2 = nullptr;
     int tstate_3 = 0;
     snakehead::BaseException* hexc_3 = nullptr;
 
@@ -542,8 +542,8 @@ struct drain final : snakehead::Generator<snakehead::Int, snakehead::NoneType, s
     static constexpr bool holds_exc = false;
     snakehead::Int total;
     snakehead::Int v;
-    ::generator_regions::inner* inner_1 = nullptr;
-    ::generator_regions::inner* inner_2 = nullptr;
+    ::snk::generator_regions::inner* inner_1 = nullptr;
+    ::snk::generator_regions::inner* inner_2 = nullptr;
     bool returning = false;
 
     drain();
@@ -569,7 +569,7 @@ struct deep final : snakehead::Generator<snakehead::Int, snakehead::NoneType, sn
     static constexpr bool holds_exc = true;
     void close_dropped() override { snakehead::close_generator(this); }
     snakehead::Int c;
-    ::generator_regions::outer* outer_1 = nullptr;
+    ::snk::generator_regions::outer* outer_1 = nullptr;
     int tstate_1 = 0;
     snakehead::BaseException* hexc_1 = nullptr;
 
@@ -599,4 +599,4 @@ snakehead::Int check(snakehead::Int x);
 // L193: def main() -> None:
 void main();
 
-}  // namespace generator_regions
+}  // namespace snk::generator_regions

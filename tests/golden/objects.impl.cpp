@@ -18,7 +18,7 @@ module objects;
 
 import snakehead;
 
-namespace objects {
+namespace snk::objects {
 
 // L10: def __init__(self, name: str, sides: int) -> None:
 void Shape::init_(snakehead::str name, snakehead::Int sides)
@@ -357,4 +357,4 @@ void main()
     snakehead::print(xs[snakehead::len(snakehead::sys::argv) + 1]);
 }
 
-}  // namespace objects
+}  // namespace snk::objects

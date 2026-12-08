@@ -52,36 +52,36 @@ file tables.cpp tables.py
 f 42 47 30 __init__
 50 33 def where(self) -> str:
 55 34 return f"{self.at.x},{self.at.y} {NAMES[0]} {SCALE}"
-f 51 56 33 where
-59 37 def area() -> int:
-64 38 return SIZES[0] * SIZES[1] + _hidden[0]
-f 60 65 37 area
-68 41 def counted() -> int:
-73 42 import lazy
-75 43 lazy.calls.append(len(lazy.calls))
-76 44 return len(lazy.calls)
-f 69 77 41 counted
-80 47 def main() -> None:
-86 48 print(registry.EVENTS)
-87 49 registry.items.append(3)
-88 50 bump()
-90 51 print(registry.items, len(registry.items), LEVELS)
-92 52 print(Walker().where(), HERO.name, Player("z").name, len(registry.REGISTRY))
-101 53 NAMES.append("c")
-103 54 print(NAMES, LOOKUP, area(), START)
-107 55 print(RULES, rule_count())
-111 56 print(counted(), counted())
-116 57 print(registry.EVENTS)
-f 81 117 47 main
-120 9 import registry
-127 11 from rules import RULES, rule_count
-129 20 ORIGIN = Vec(1, 2)
-130 21 NAMES: list[str] = ["a", "b"]
-131 22 SIZES: Final = (3, 4)
-132 23 SCALE = 2.5
-133 24 LOOKUP = {n: len(n) * 2 for n in NAMES}
-139 25 _hidden = [10]
-141 26 START = log("tables")
-f 121 145 1 <module>
-148 9 import registry
-167 47 def main() -> None:
+f 51 57 33 where
+60 37 def area() -> int:
+65 38 return SIZES[0] * SIZES[1] + _hidden[0]
+f 61 67 37 area
+70 41 def counted() -> int:
+75 42 import lazy
+77 43 lazy.calls.append(len(lazy.calls))
+78 44 return len(lazy.calls)
+f 71 79 41 counted
+82 47 def main() -> None:
+88 48 print(registry.EVENTS)
+89 49 registry.items.append(3)
+90 50 bump()
+92 51 print(registry.items, len(registry.items), LEVELS)
+95 52 print(Walker().where(), HERO.name, Player("z").name, len(registry.REGISTRY))
+105 53 NAMES.append("c")
+107 54 print(NAMES, LOOKUP, area(), START)
+111 55 print(RULES, rule_count())
+115 56 print(counted(), counted())
+120 57 print(registry.EVENTS)
+f 83 121 47 main
+124 9 import registry
+131 11 from rules import RULES, rule_count
+133 20 ORIGIN = Vec(1, 2)
+134 21 NAMES: list[str] = ["a", "b"]
+135 22 SIZES: Final = (3, 4)
+136 23 SCALE = 2.5
+137 24 LOOKUP = {n: len(n) * 2 for n in NAMES}
+143 25 _hidden = [10]
+145 26 START = log("tables")
+f 125 149 1 <module>
+152 9 import registry
+171 47 def main() -> None:

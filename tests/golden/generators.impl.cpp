@@ -18,7 +18,7 @@ module generators;
 
 import snakehead;
 
-namespace generators {
+namespace snk::generators {
 
 // L10: def __init__(self, code: int) -> None:
 void Stop::init_(snakehead::Int code)
@@ -528,7 +528,7 @@ bool shifted::__snk_step(snakehead::Int& out)
     case snakehead::running_state:
         return snakehead::detail::already_running();
     case 0:
-        squares_1 = snakehead::make<::generators::squares>(n);
+        squares_1 = snakehead::make<::snk::generators::squares>(n);
         while (squares_1->__snk_next(s)) {
             if (!SNK_POLL()) {
                 state = -1;
@@ -616,7 +616,7 @@ bool positives::__snk_step(snakehead::Int& out)
             }
             snakehead::try_(
                 [&] {
-                    y = ::generators::check(x);
+                    y = ::snk::generators::check(x);
                     if (snakehead::raised()) {
                         snakehead::tb_here(&fn_, 83);
                         return;
@@ -856,7 +856,7 @@ bool guarded::body_2(snakehead::Int& out)
                 return false;
             }
             // L108: yield check(x)
-            check_1 = ::generators::check(x);
+            check_1 = ::snk::generators::check(x);
             if (snakehead::raised()) {
                 snakehead::tb_here(&fn_, 108);
                 tstate_2 = 0;
@@ -1004,7 +1004,7 @@ bool caught::body_1(snakehead::Int& out)
                 return false;
             }
             // L123: yield check(x)
-            check_1 = ::generators::check(x);
+            check_1 = ::snk::generators::check(x);
             if (snakehead::raised()) {
                 snakehead::tb_here(&fn_, 123);
                 tstate_1 = 0;
@@ -1331,7 +1331,7 @@ bool leaky::__snk_step(snakehead::Int& out)
                 return snakehead::raised_out(this);
             }
             // L151: yield check(x)
-            check_1 = ::generators::check(x);
+            check_1 = ::snk::generators::check(x);
             if (snakehead::raised()) {
                 snakehead::tb_here(&fn_, 151);
                 state = -1;
@@ -1414,7 +1414,7 @@ void main()
     SNK_ENTER();
     snakehead::Int total = 0;
     snakehead::Int s;
-    ::generators::squares* squares_1 = snakehead::make<::generators::squares>(5);
+    ::snk::generators::squares* squares_1 = snakehead::make<::snk::generators::squares>(5);
     while (squares_1->__snk_next(s)) {
         SNK_SAFEPOINT(156);
         total += s;
@@ -1422,14 +1422,14 @@ void main()
     SNK_CHECK(156);
     snakehead::print("squares", total);
     snakehead::Int c;
-    ::generators::collatz* collatz_1 = snakehead::make<::generators::collatz>(6);
+    ::snk::generators::collatz* collatz_1 = snakehead::make<::snk::generators::collatz>(6);
     while (collatz_1->__snk_next(c)) {
         SNK_SAFEPOINT(159);
         snakehead::print("collatz", c);
     }
     SNK_CHECK(159);
     snakehead::Int f;
-    ::generators::framed* framed_1 = snakehead::make<::generators::framed>(5);
+    ::snk::generators::framed* framed_1 = snakehead::make<::snk::generators::framed>(5);
     while (framed_1->__snk_next(f)) {
         SNK_SAFEPOINT(161);
         snakehead::print("framed", f);
@@ -1437,7 +1437,7 @@ void main()
     SNK_CHECK(161);
     snakehead::list<snakehead::str> ws{"a", "", "end", "b"};
     snakehead::str w;
-    ::generators::loud* loud_1 = snakehead::make<::generators::loud>(ws);
+    ::snk::generators::loud* loud_1 = snakehead::make<::snk::generators::loud>(ws);
     while (loud_1->__snk_next(w)) {
         SNK_SAFEPOINT(164);
         snakehead::print("loud", w);
@@ -1445,49 +1445,49 @@ void main()
     SNK_CHECK(164);
     snakehead::print(ws);
     snakehead::Int v;
-    ::generators::values* values_1 = snakehead::make<::generators::values>(snakehead::dict<snakehead::str,
-                                                                           snakehead::Int>{{"one", 1}, {"three", 3}});
+    ::snk::generators::values* values_1 = snakehead::make<::snk::generators::values>(snakehead::dict<snakehead::str,
+                                                                                     snakehead::Int>{{"one", 1}, {"three", 3}});
     while (values_1->__snk_next(v)) {
         SNK_SAFEPOINT(167);
         snakehead::print("value", v);
     }
     SNK_CHECK(167);
-    ::generators::shifted* shifted_1 = snakehead::make<::generators::shifted>(4);
+    ::snk::generators::shifted* shifted_1 = snakehead::make<::snk::generators::shifted>(4);
     while (shifted_1->__snk_next(s)) {
         SNK_SAFEPOINT(169);
         snakehead::print("shifted", s);
     }
     SNK_CHECK(169);
     snakehead::Int p;
-    ::generators::positives* positives_1 = snakehead::make<::generators::positives>(snakehead::list<snakehead::Int>{3,
-                                                                                                                    -1,
-                                                                                                                    4});
+    ::snk::generators::positives* positives_1 = snakehead::make<::snk::generators::positives>(snakehead::list<snakehead::Int>{3,
+                                                                                                                              -1,
+                                                                                                                              4});
     while (positives_1->__snk_next(p)) {
         SNK_SAFEPOINT(171);
         snakehead::print("positive", p);
     }
     SNK_CHECK(171);
     snakehead::Int u;
-    ::generators::until_zero* until_zero_1 = snakehead::make<::generators::until_zero>(snakehead::list<snakehead::Int>{5,
-                                                                                                                       7,
-                                                                                                                       0,
-                                                                                                                       9});
+    ::snk::generators::until_zero* until_zero_1 = snakehead::make<::snk::generators::until_zero>(snakehead::list<snakehead::Int>{5,
+                                                                                                                                 7,
+                                                                                                                                 0,
+                                                                                                                                 9});
     while (until_zero_1->__snk_next(u)) {
         SNK_SAFEPOINT(173);
         snakehead::print("until", u);
     }
     SNK_CHECK(173);
-    ::generators::until_zero* until_zero_2 = snakehead::make<::generators::until_zero>(snakehead::list<snakehead::Int>{1,
-                                                                                                                       80,
-                                                                                                                       2});
+    ::snk::generators::until_zero* until_zero_2 = snakehead::make<::snk::generators::until_zero>(snakehead::list<snakehead::Int>{1,
+                                                                                                                                 80,
+                                                                                                                                 2});
     while (until_zero_2->__snk_next(u)) {
         SNK_SAFEPOINT(175);
         snakehead::print("until", u);
     }
     SNK_CHECK(175);
     snakehead::Int g;
-    ::generators::guarded* guarded_1 = snakehead::make<::generators::guarded>(snakehead::list<snakehead::Int>{1,
-                                                                                                              2});
+    ::snk::generators::guarded* guarded_1 = snakehead::make<::snk::generators::guarded>(snakehead::list<snakehead::Int>{1,
+                                                                                                                        2});
     snakehead::try_(
         [&] {
             SNK_FRAME(void);
@@ -1501,9 +1501,9 @@ void main()
             snakehead::close_generator(guarded_1);
         }));
     SNK_PASS
-    ::generators::guarded* guarded_2 = snakehead::make<::generators::guarded>(snakehead::list<snakehead::Int>{1,
-                                                                                                              -2,
-                                                                                                              3});
+    ::snk::generators::guarded* guarded_2 = snakehead::make<::snk::generators::guarded>(snakehead::list<snakehead::Int>{1,
+                                                                                                                        -2,
+                                                                                                                        3});
     snakehead::try_(
         [&] {
             SNK_FRAME(void);
@@ -1517,8 +1517,8 @@ void main()
             snakehead::close_generator(guarded_2);
         }));
     SNK_PASS
-    ::generators::guarded* guarded_3 = snakehead::make<::generators::guarded>(snakehead::list<snakehead::Int>{4,
-                                                                                                              5});
+    ::snk::generators::guarded* guarded_3 = snakehead::make<::snk::generators::guarded>(snakehead::list<snakehead::Int>{4,
+                                                                                                                        5});
     snakehead::try_(
         [&] {
             SNK_FRAME(void);
@@ -1534,22 +1534,22 @@ void main()
         }));
     SNK_PASS
     snakehead::Int k;
-    ::generators::caught* caught_1 = snakehead::make<::generators::caught>(snakehead::list<snakehead::Int>{7,
-                                                                                                           -7,
-                                                                                                           8});
+    ::snk::generators::caught* caught_1 = snakehead::make<::snk::generators::caught>(snakehead::list<snakehead::Int>{7,
+                                                                                                                     -7,
+                                                                                                                     8});
     while (caught_1->__snk_next(k)) {
         SNK_SAFEPOINT(184);
         snakehead::print("caught", k);
     }
     SNK_CHECK(184);
-    ::generators::scoped* scoped_1 = snakehead::make<::generators::scoped>(2);
+    ::snk::generators::scoped* scoped_1 = snakehead::make<::snk::generators::scoped>(2);
     while (scoped_1->__snk_next(k)) {
         SNK_SAFEPOINT(186);
         snakehead::print("scoped", k);
     }
     SNK_CHECK(186);
-    ::generators::indexed* indexed_1 = snakehead::make<::generators::indexed>(snakehead::list<snakehead::Int>{5,
-                                                                                                              6});
+    ::snk::generators::indexed* indexed_1 = snakehead::make<::snk::generators::indexed>(snakehead::list<snakehead::Int>{5,
+                                                                                                                        6});
     while (indexed_1->__snk_next(k)) {
         SNK_SAFEPOINT(188);
         snakehead::print("indexed", k);
@@ -1558,9 +1558,9 @@ void main()
     snakehead::try_(
         [&] {
             SNK_FRAME(void);
-            ::generators::leaky* leaky_1 = snakehead::make<::generators::leaky>(snakehead::list<snakehead::Int>{1,
-                                                                                                                -5,
-                                                                                                                2});
+            ::snk::generators::leaky* leaky_1 = snakehead::make<::snk::generators::leaky>(snakehead::list<snakehead::Int>{1,
+                                                                                                                          -5,
+                                                                                                                          2});
             while (leaky_1->__snk_next(k)) {
                 SNK_SAFEPOINT(191);
                 snakehead::print("leaky", k);
@@ -1573,4 +1573,4 @@ void main()
     SNK_PASS
 }
 
-}  // namespace generators
+}  // namespace snk::generators

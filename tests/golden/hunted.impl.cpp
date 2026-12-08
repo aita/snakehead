@@ -20,7 +20,7 @@ module hunted;
 
 import snakehead;
 
-namespace hunted {
+namespace snk::hunted {
 
 // (the __init__ @dataclass generates)
 void Item::init_(snakehead::Int v)
@@ -310,7 +310,7 @@ bool accumulate_twice::__snk_step(snakehead::Int& out)
         return snakehead::detail::already_running();
     case 0:
         // L253: yield from accumulate()
-        inner_1 = snakehead::make<::hunted::accumulate>();
+        inner_1 = snakehead::make<::snk::hunted::accumulate>();
     case 1:;
         inner_1->sent = sent;
         sent = snakehead::none_value<decltype(sent)>();
@@ -431,12 +431,12 @@ void removed_between_reads()
                               snakehead::init(snakehead::make<Item>(), 4)};
     // L64: print(len(xs), drop(xs, Item(2)), len(xs))
     snakehead::Int tmp_1 = snakehead::len(xs);
-    snakehead::Int drop_1 = ::hunted::drop(xs, snakehead::init(snakehead::make<Item>(), 2));
+    snakehead::Int drop_1 = ::snk::hunted::drop(xs, snakehead::init(snakehead::make<Item>(), 2));
     SNK_CHECK(64);
     snakehead::print(tmp_1, drop_1, snakehead::len(xs));
     // L65: t = xs[-1].v + drop(xs, Item(4)) * 100 + xs[-1].v * 10000
     snakehead::Int tmp_2 = xs[-1]->v;
-    snakehead::Int drop_2 = ::hunted::drop(xs, snakehead::init(snakehead::make<Item>(), 4));
+    snakehead::Int drop_2 = ::snk::hunted::drop(xs, snakehead::init(snakehead::make<Item>(), 4));
     SNK_CHECK(65);
     snakehead::Int t = tmp_2 + drop_2 * 100 + xs[-1]->v * 10000;
     // L66: print(t, xs.index(Item(3)), xs.count(Item(1)))
@@ -586,7 +586,7 @@ void subclass_branches()
     snakehead::stack<Light> light_obj;
     snakehead::stack<Dark> dark_obj;
     Shade* b = snakehead::len("x") == 1 ? static_cast<Shade*>(light_obj.make()) : static_cast<Shade*>(dark_obj.make());
-    Shade* p = ::hunted::maybe_shade(2);
+    Shade* p = ::snk::hunted::maybe_shade(2);
     SNK_CHECK(167);
     // L168: print(b.name(), [shade_of(k).name() for k in range(3)], p.name() if p is not None else "-", maybe_shade(0) is None)
     snakehead::str name_1 = b->name();
@@ -598,7 +598,7 @@ void subclass_branches()
                                                                                1);
         for (; __snk_v_k_168_20 < __snk_v_k_168_20_end_1; __snk_v_k_168_20++) {
             // L168: [shade_of(k).name() for k in range(3)], p.name() if p is not None else "-", maybe_shade(0) is None)
-            Shade* shade_of_1 = ::hunted::shade_of(__snk_v_k_168_20);
+            Shade* shade_of_1 = ::snk::hunted::shade_of(__snk_v_k_168_20);
             SNK_CHECK(168);
             snakehead::str name_2 = shade_of_1->name();
             SNK_CHECK(168);
@@ -613,7 +613,7 @@ void subclass_branches()
     } else {
         value_1 = "-";
     }
-    Shade* maybe_shade_1 = ::hunted::maybe_shade(0);
+    Shade* maybe_shade_1 = ::snk::hunted::maybe_shade(0);
     SNK_CHECK(168);
     snakehead::print(name_1, __snk_comp_168_20, value_1, maybe_shade_1 == nullptr);
 }
@@ -744,8 +744,8 @@ void none_sent()
     static constexpr snakehead::Function fn_{"none_sent", "hunted.py", 256};
     SNK_FRAME(void);
     SNK_ENTER();
-    snakehead::Generator<snakehead::Int, std::variant<snakehead::Int, std::monostate>, snakehead::NoneType>* g = snakehead::make<::hunted::accumulate>();
-    snakehead::Generator<snakehead::Int, std::variant<snakehead::Int, std::monostate>, snakehead::NoneType>* h = snakehead::make<::hunted::accumulate_twice>();
+    snakehead::Generator<snakehead::Int, std::variant<snakehead::Int, std::monostate>, snakehead::NoneType>* g = snakehead::make<::snk::hunted::accumulate>();
+    snakehead::Generator<snakehead::Int, std::variant<snakehead::Int, std::monostate>, snakehead::NoneType>* h = snakehead::make<::snk::hunted::accumulate_twice>();
     // L261: print(next(g), g.send(5), g.send(None), g.send(3), next(g), next(h), h.send(4), next(h))
     snakehead::Int tmp_1 = snakehead::next_or_stop(g);
     SNK_CHECK(261);
@@ -808,13 +808,13 @@ void negative_literal_index()
     SNK_FRAME(void);
     SNK_ENTER();
     // L277: print(triangle(6)[-1], triangle(60)[-1][30], triangle(3)[-2][-1])
-    snakehead::list<snakehead::list<snakehead::Int>> triangle_1 = ::hunted::triangle(6);
+    snakehead::list<snakehead::list<snakehead::Int>> triangle_1 = ::snk::hunted::triangle(6);
     SNK_CHECK(277);
     snakehead::list<snakehead::Int> tmp_1 = triangle_1[-1];
-    snakehead::list<snakehead::list<snakehead::Int>> triangle_2 = ::hunted::triangle(60);
+    snakehead::list<snakehead::list<snakehead::Int>> triangle_2 = ::snk::hunted::triangle(60);
     SNK_CHECK(277);
     snakehead::Int tmp_2 = triangle_2[-1][30];
-    snakehead::list<snakehead::list<snakehead::Int>> triangle_3 = ::hunted::triangle(3);
+    snakehead::list<snakehead::list<snakehead::Int>> triangle_3 = ::snk::hunted::triangle(3);
     SNK_CHECK(277);
     snakehead::Int tmp_3 = triangle_3[-2][-1];
     snakehead::print(tmp_1, tmp_2, tmp_3);
@@ -827,13 +827,13 @@ void constant_indexes()
     SNK_FRAME(void);
     SNK_ENTER();
     // L282: print(triangle(5)[1 + 1], triangle(5)[0 - 1][2 * 2 - 5], triangle(4)[7 // 2][-(1)])
-    snakehead::list<snakehead::list<snakehead::Int>> triangle_1 = ::hunted::triangle(5);
+    snakehead::list<snakehead::list<snakehead::Int>> triangle_1 = ::snk::hunted::triangle(5);
     SNK_CHECK(282);
     snakehead::list<snakehead::Int> tmp_1 = triangle_1[1 + 1];
-    snakehead::list<snakehead::list<snakehead::Int>> triangle_2 = ::hunted::triangle(5);
+    snakehead::list<snakehead::list<snakehead::Int>> triangle_2 = ::snk::hunted::triangle(5);
     SNK_CHECK(282);
     snakehead::Int tmp_2 = triangle_2[0 - 1][2 * 2 - 5];
-    snakehead::list<snakehead::list<snakehead::Int>> triangle_3 = ::hunted::triangle(4);
+    snakehead::list<snakehead::list<snakehead::Int>> triangle_3 = ::snk::hunted::triangle(4);
     SNK_CHECK(282);
     snakehead::Int tmp_3 = triangle_3[3][-1];
     snakehead::print(tmp_1, tmp_2, tmp_3);
@@ -845,40 +845,40 @@ void main()
     static constexpr snakehead::Function fn_{"main", "hunted.py", 285};
     SNK_FRAME(void);
     SNK_ENTER();
-    ::hunted::narrowed_updates();
+    ::snk::hunted::narrowed_updates();
     SNK_CHECK(286);
-    ::hunted::removed_between_reads();
+    ::snk::hunted::removed_between_reads();
     SNK_CHECK(287);
-    ::hunted::repeated_text();
+    ::snk::hunted::repeated_text();
     SNK_CHECK(288);
-    ::hunted::zero_padding();
+    ::snk::hunted::zero_padding();
     SNK_CHECK(289);
-    ::hunted::smallest_int();
+    ::snk::hunted::smallest_int();
     SNK_CHECK(290);
-    ::hunted::flag_updates();
+    ::snk::hunted::flag_updates();
     SNK_CHECK(291);
-    ::hunted::narrowed_in_values();
+    ::snk::hunted::narrowed_in_values();
     SNK_CHECK(292);
-    ::hunted::subclass_branches();
+    ::snk::hunted::subclass_branches();
     SNK_CHECK(293);
-    ::hunted::literal_chains();
+    ::snk::hunted::literal_chains();
     SNK_CHECK(294);
-    ::hunted::empty_strs();
+    ::snk::hunted::empty_strs();
     SNK_CHECK(295);
-    ::hunted::empty_into_unions();
+    ::snk::hunted::empty_into_unions();
     SNK_CHECK(296);
-    ::hunted::unicode_decimals();
+    ::snk::hunted::unicode_decimals();
     SNK_CHECK(297);
-    ::hunted::converted_with_spec();
+    ::snk::hunted::converted_with_spec();
     SNK_CHECK(298);
-    ::hunted::self_holding_dataclass();
+    ::snk::hunted::self_holding_dataclass();
     SNK_CHECK(299);
-    ::hunted::none_sent();
+    ::snk::hunted::none_sent();
     SNK_CHECK(300);
-    ::hunted::negative_literal_index();
+    ::snk::hunted::negative_literal_index();
     SNK_CHECK(301);
-    ::hunted::constant_indexes();
+    ::snk::hunted::constant_indexes();
     SNK_CHECK(302);
 }
 
-}  // namespace hunted
+}  // namespace snk::hunted

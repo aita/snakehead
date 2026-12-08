@@ -19,7 +19,7 @@ module system_exit;
 
 import snakehead;
 
-namespace system_exit {
+namespace snk::system_exit {
 
 void Done::trace_fields(snakehead::Tracer&) const {}
 
@@ -90,7 +90,7 @@ void main()
         snakehead::try_(
             [&] {
                 SNK_FRAME(void);
-                ::system_exit::leave(code);
+                ::snk::system_exit::leave(code);
                 SNK_CHECK(29);
             },
             snakehead::except<snakehead::SystemExit>([&](snakehead::SystemExit* e) {
@@ -182,13 +182,13 @@ void main()
         }));
     SNK_PASS
     // L55: print(classify(1))
-    snakehead::str classify_1 = ::system_exit::classify(1);
+    snakehead::str classify_1 = ::snk::system_exit::classify(1);
     SNK_CHECK(55);
     snakehead::print(classify_1);
     snakehead::try_(
         [&] {
             SNK_FRAME(void);
-            ::system_exit::classify(-1);
+            ::snk::system_exit::classify(-1);
             SNK_CHECK(57);
         },
         snakehead::except<snakehead::SystemExit>([&](snakehead::SystemExit* e) {
@@ -222,7 +222,7 @@ void __snk_top()
     static constexpr snakehead::Function fn_{"<module>", "system_exit.py", 1};
     SNK_FRAME(void);
     SNK_ENTER();
-    ::system_exit::main();
+    ::snk::system_exit::main();
     SNK_CHECK(72);
     snakehead::print("not reached");
 }
@@ -245,8 +245,8 @@ void __snk_init()
 void __snk_start()
 {
     SNK_LIB_FRAME(void);
-    ::system_exit::__snk_init();
+    ::snk::system_exit::__snk_init();
     SNK_CHECK(72);
 }
 
-}  // namespace system_exit
+}  // namespace snk::system_exit

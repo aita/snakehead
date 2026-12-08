@@ -16,7 +16,7 @@ export module generator_fault_inside;
 
 import snakehead;
 
-export namespace generator_fault_inside {
+export namespace snk::generator_fault_inside {
 
 // L8: class Scope:
 struct Scope : snakehead::Object {
@@ -106,7 +106,7 @@ struct middle final : snakehead::Generator<snakehead::Int, snakehead::NoneType, 
     snakehead::BaseException* hexc_1 = nullptr;
     snakehead::BaseException* held_1 = nullptr;
     snakehead::BaseException* fprev_1 = nullptr;
-    ::generator_fault_inside::inner* inner_1 = nullptr;
+    ::snk::generator_fault_inside::inner* inner_1 = nullptr;
     int tstate_2 = 0;
     snakehead::BaseException* hexc_2 = nullptr;
     Scope* with_3 = nullptr;
@@ -145,4 +145,4 @@ struct middle final : snakehead::Generator<snakehead::Int, snakehead::NoneType, 
 // L42: def main() -> None:
 void main();
 
-}  // namespace generator_fault_inside
+}  // namespace snk::generator_fault_inside

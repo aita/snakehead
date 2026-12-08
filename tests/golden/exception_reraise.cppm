@@ -15,7 +15,7 @@ export module exception_reraise;
 
 import snakehead;
 
-export namespace exception_reraise {
+export namespace snk::exception_reraise {
 
 // L16: class Note(Exception):
 struct Note : snakehead::Exception {
@@ -43,4 +43,4 @@ void __snk_init();
 // L78: main()
 void __snk_start();
 
-}  // namespace exception_reraise
+}  // namespace snk::exception_reraise

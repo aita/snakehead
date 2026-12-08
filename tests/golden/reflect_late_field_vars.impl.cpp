@@ -21,7 +21,7 @@ module reflect_late_field_vars;
 
 import snakehead;
 
-namespace reflect_late_field_vars {
+namespace snk::reflect_late_field_vars {
 
 // L11: def __init__(self) -> None:
 void Base::init_()
@@ -126,4 +126,4 @@ void main()
     }
 }
 
-}  // namespace reflect_late_field_vars
+}  // namespace snk::reflect_late_field_vars

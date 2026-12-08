@@ -16,7 +16,7 @@ export module std_heapq;
 import snakehead;
 import heapq;
 
-export namespace std_heapq {
+export namespace snk::std_heapq {
 
 // L56: def sevens(n: int) -> Iterator[int]:
 // A generator: a state machine on the heap; `state` says where next() resumes.
@@ -48,4 +48,4 @@ snakehead::list<snakehead::Int> drain(snakehead::list<snakehead::Int> h);
 // L15: def main() -> None:
 void main();
 
-}  // namespace std_heapq
+}  // namespace snk::std_heapq

@@ -14,7 +14,7 @@ export module generator_except_as_twice;
 
 import snakehead;
 
-export namespace generator_except_as_twice {
+export namespace snk::generator_except_as_twice {
 
 // L7: def g() -> Iterator[int]:
 // A generator: a state machine on the heap; `state` says where next() resumes.
@@ -43,4 +43,4 @@ struct g final : snakehead::Generator<snakehead::Int, snakehead::NoneType, snake
 // L19: def main() -> None:
 void main();
 
-}  // namespace generator_except_as_twice
+}  // namespace snk::generator_except_as_twice

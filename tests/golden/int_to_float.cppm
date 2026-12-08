@@ -18,7 +18,7 @@ export module int_to_float;
 
 import snakehead;
 
-namespace int_to_float {
+namespace snk::int_to_float {
 
 template <class... Ts>
 std::string union_text_(const std::variant<Ts...>& v)
@@ -44,9 +44,9 @@ std::string union_repr_(const std::variant<Ts...>& v)
     }, v);
 }
 
-}  // namespace int_to_float
+}  // namespace snk::int_to_float
 
-export namespace int_to_float {
+export namespace snk::int_to_float {
 
 // L5: @dataclass
 // L6: class Body:
@@ -92,4 +92,4 @@ std::variant<double, std::monostate> maybe(snakehead::Int n);
 // L38: def main() -> None:
 void main();
 
-}  // namespace int_to_float
+}  // namespace snk::int_to_float

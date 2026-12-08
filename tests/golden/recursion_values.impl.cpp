@@ -15,7 +15,7 @@ module recursion_values;
 
 import snakehead;
 
-namespace recursion_values {
+namespace snk::recursion_values {
 
 // L29: def area(self) -> int:
 snakehead::Int Shape::area()
@@ -51,7 +51,8 @@ snakehead::Int Square::area()
     SNK_FRAME(snakehead::Int);
     SNK_ENTER();
     // L38: return apply_int(inc, self.side) * self.side
-    snakehead::Int apply_int_1 = ::recursion_values::apply_int(::recursion_values::inc, side);
+    snakehead::Int apply_int_1 = ::snk::recursion_values::apply_int(::snk::recursion_values::inc,
+                                                                    side);
     SNK_CHECK(38);
     return apply_int_1 * side;
 }
@@ -77,7 +78,8 @@ snakehead::Int Circle::area()
     SNK_FRAME(snakehead::Int);
     SNK_ENTER();
     // L43: return apply_int(callback, 3)
-    snakehead::Int apply_int_1 = ::recursion_values::apply_int(::recursion_values::callback, 3);
+    snakehead::Int apply_int_1 = ::snk::recursion_values::apply_int(::snk::recursion_values::callback,
+                                                                    3);
     SNK_CHECK(43);
     return apply_int_1;
 }
@@ -144,7 +146,8 @@ snakehead::Int callback(snakehead::Int n)
     SNK_FRAME(snakehead::Int);
     SNK_ENTER();
     // L25: return len(apply_str(shout, "x")) + n
-    snakehead::str apply_str_1 = ::recursion_values::apply_str(::recursion_values::shout, "x");
+    snakehead::str apply_str_1 = ::snk::recursion_values::apply_str(::snk::recursion_values::shout,
+                                                                    "x");
     SNK_CHECK(25);
     return snakehead::len(apply_str_1) + n;
 }
@@ -173,9 +176,11 @@ void main()
     SNK_FRAME(void);
     SNK_ENTER();
     // L54: print(apply_int(callback, 1), apply_str(shout, "a"))
-    snakehead::Int apply_int_1 = ::recursion_values::apply_int(::recursion_values::callback, 1);
+    snakehead::Int apply_int_1 = ::snk::recursion_values::apply_int(::snk::recursion_values::callback,
+                                                                    1);
     SNK_CHECK(54);
-    snakehead::str apply_str_1 = ::recursion_values::apply_str(::recursion_values::shout, "a");
+    snakehead::str apply_str_1 = ::snk::recursion_values::apply_str(::snk::recursion_values::shout,
+                                                                    "a");
     SNK_CHECK(54);
     snakehead::print(apply_int_1, apply_str_1);
     // L55: shapes: list[Shape] = [Square(2), Circle(), Shape()]
@@ -183,9 +188,9 @@ void main()
     SNK_CHECK(55);
     snakehead::list<Shape*> shapes{square_1, snakehead::make<Circle>(), snakehead::make<Shape>()};
     // L56: print(total(shapes))
-    snakehead::Int total_1 = ::recursion_values::total(shapes);
+    snakehead::Int total_1 = ::snk::recursion_values::total(shapes);
     SNK_CHECK(56);
     snakehead::print(total_1);
 }
 
-}  // namespace recursion_values
+}  // namespace snk::recursion_values

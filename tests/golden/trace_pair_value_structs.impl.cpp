@@ -20,7 +20,7 @@ module trace_pair_value_structs;
 
 import snakehead;
 
-namespace trace_pair_value_structs {
+namespace snk::trace_pair_value_structs {
 
 // (the __repr__ @dataclass generates)
 snakehead::str Reg::repr_() const
@@ -132,4 +132,4 @@ void main()
     }
 }
 
-}  // namespace trace_pair_value_structs
+}  // namespace snk::trace_pair_value_structs

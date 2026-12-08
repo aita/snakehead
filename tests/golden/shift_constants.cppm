@@ -19,7 +19,7 @@ export module shift_constants;
 
 import snakehead;
 
-export namespace shift_constants {
+export namespace snk::shift_constants {
 
 constexpr std::int64_t M = std::int64_t{4611686018427387903};
 constexpr std::int64_t MASK32 = std::int64_t{4294967295};
@@ -38,4 +38,4 @@ snakehead::Int masked(snakehead::Int x);
 // L28: def main() -> None:
 void main();
 
-}  // namespace shift_constants
+}  // namespace snk::shift_constants

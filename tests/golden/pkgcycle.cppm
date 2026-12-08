@@ -19,7 +19,7 @@ import pc;
 import pc.a;
 import pc.b;
 
-export namespace pkgcycle {
+export namespace snk::pkgcycle {
 
 // L9: def main() -> None:
 void main();
@@ -33,4 +33,4 @@ void __snk_init();
 // L9: def main() -> None:
 void __snk_start();
 
-}  // namespace pkgcycle
+}  // namespace snk::pkgcycle

@@ -16,7 +16,7 @@ import snakehead;
 import launch;
 import launch.parts;
 
-export namespace launch::__snk_u_main {
+export namespace snk::launch::__snk_u_main {
 
 // L6: def main() -> None:
 void main();
@@ -30,4 +30,4 @@ void __snk_init();
 // L6: def main() -> None:
 void __snk_start();
 
-}  // namespace launch::__snk_u_main
+}  // namespace snk::launch::__snk_u_main

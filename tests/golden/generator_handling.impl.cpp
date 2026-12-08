@@ -18,7 +18,7 @@ module generator_handling;
 
 import snakehead;
 
-namespace generator_handling {
+namespace snk::generator_handling {
 
 void Oops::trace_fields(snakehead::Tracer&) const {}
 
@@ -823,7 +823,7 @@ void main()
     snakehead::try_(
         [&] {
             SNK_FRAME(void);
-            ::generator_handling::handler* handler_1 = snakehead::make<::generator_handling::handler>();
+            ::snk::generator_handling::handler* handler_1 = snakehead::make<::snk::generator_handling::handler>();
             while (handler_1->__snk_next(v)) {
                 SNK_SAFEPOINT(82);
                 snakehead::print("got", v,
@@ -838,7 +838,7 @@ void main()
     snakehead::try_(
         [&] {
             SNK_FRAME(void);
-            ::generator_handling::named* named_1 = snakehead::make<::generator_handling::named>();
+            ::snk::generator_handling::named* named_1 = snakehead::make<::snk::generator_handling::named>();
             while (named_1->__snk_next(v)) {
                 SNK_SAFEPOINT(88);
                 snakehead::print("got", v);
@@ -850,13 +850,13 @@ void main()
                              snakehead::exception_repr_or_none(snakehead::exception_context(e)));
         }));
     SNK_PASS
-    ::generator_handling::nested* nested_1 = snakehead::make<::generator_handling::nested>();
+    ::snk::generator_handling::nested* nested_1 = snakehead::make<::snk::generator_handling::nested>();
     while (nested_1->__snk_next(v)) {
         SNK_SAFEPOINT(93);
         snakehead::print("got", v);
     }
     SNK_CHECK(93);
-    snakehead::Iterator<snakehead::Int>* g = snakehead::make<::generator_handling::shows_through>();
+    snakehead::Iterator<snakehead::Int>* g = snakehead::make<::snk::generator_handling::shows_through>();
     // L97: print(next(g))
     snakehead::Int tmp_1 = snakehead::next_or_stop(g);
     SNK_CHECK(97);
@@ -886,7 +886,7 @@ void main()
             snakehead::print("done");
         })));
     SNK_PASS
-    ::generator_handling::in_finally* in_finally_1 = snakehead::make<::generator_handling::in_finally>();
+    ::snk::generator_handling::in_finally* in_finally_1 = snakehead::make<::snk::generator_handling::in_finally>();
     snakehead::try_(
         [&] {
             SNK_FRAME(void);
@@ -900,7 +900,7 @@ void main()
             snakehead::close_generator(in_finally_1);
         }));
     SNK_PASS
-    ::generator_handling::breaks* breaks_1 = snakehead::make<::generator_handling::breaks>();
+    ::snk::generator_handling::breaks* breaks_1 = snakehead::make<::snk::generator_handling::breaks>();
     while (breaks_1->__snk_next(v)) {
         SNK_SAFEPOINT(110);
         snakehead::print("got", v);
@@ -908,4 +908,4 @@ void main()
     SNK_CHECK(110);
 }
 
-}  // namespace generator_handling
+}  // namespace snk::generator_handling

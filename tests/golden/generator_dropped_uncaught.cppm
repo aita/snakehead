@@ -16,7 +16,7 @@ export module generator_dropped_uncaught;
 
 import snakehead;
 
-export namespace generator_dropped_uncaught {
+export namespace snk::generator_dropped_uncaught {
 
 // L8: class Box:
 struct Box : snakehead::Object {
@@ -127,4 +127,4 @@ void __snk_init();
 // L33: def main() -> None:
 void __snk_start();
 
-}  // namespace generator_dropped_uncaught
+}  // namespace snk::generator_dropped_uncaught

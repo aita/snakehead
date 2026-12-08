@@ -19,14 +19,14 @@ export module catch_fault_model;
 
 import snakehead;
 
-namespace catch_fault_model {
+namespace snk::catch_fault_model {
 
 // reflection's string pool: the names in this module's member tables (N6)
 inline constexpr char reflect_pool_[] = "n\000val\000";
 
-}  // namespace catch_fault_model
+}  // namespace snk::catch_fault_model
 
-export namespace catch_fault_model {
+export namespace snk::catch_fault_model {
 
 // L9: class E(Exception):
 struct E : snakehead::Exception {
@@ -144,4 +144,4 @@ void attribute(A* a, snakehead::str name);
 // L124: def main() -> None:
 void main();
 
-}  // namespace catch_fault_model
+}  // namespace snk::catch_fault_model

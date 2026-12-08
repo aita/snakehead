@@ -201,10 +201,12 @@ constants, Enums, exceptions, generators and generic functions, as in one module
 
 - **One C++ module per Python module** (SPEC.md 7.3): `geometry/vec.py` becomes
   `geometry.vec.cppm`, `export module geometry.vec;` with its names in `export namespace
-  geometry::vec`, and its implementation unit `geometry.vec.impl.cpp` (`module geometry.vec;`),
-  which holds the bodies ("The build cache"). A module imports the C++ modules of the Python modules it imports and of any
+  snk::geometry::vec` (under the program's root namespace `snk`, since a namespace at global
+  scope would meet the C library's names), and its implementation unit
+  `geometry.vec.impl.cpp` (`module geometry.vec;`), which holds the bodies ("The build cache"). A
+  module imports the C++ modules of the Python modules it imports and of any
   other module whose names its C++ writes, and names them fully qualified
-  (`::geometry::vec::Vec`), since a local or a namespace may share the name. Parts are made
+  (`::snk::geometry::vec::Vec`), since a local or a namespace may share the name. Parts are made
   identifiers without C++'s reserved double underscores: a package's `__main__` is `__snk_u_main`.
   `snakehead build` compiles each module's interface after the ones it imports, its
   implementation unit after its own interface, then `<program>_main.cpp`, and
@@ -230,7 +232,7 @@ constants, Enums, exceptions, generators and generic functions, as in one module
   name begins with `u_` (tests/cases/name_spellings.py).
   A name the compiler composes from a class's name (an Enum's `Suit_str_`) is composed from
   its C++ name, so it is not escaped again. Code names a module function fully qualified, in
-  its own module too (`::pk::m2::name(r)`, `Cnames.func_cpp`): unqualified, a call also looks
+  its own module too (`::snk::pk::m2::name(r)`, `Cnames.func_cpp`): unqualified, a call also looks
   in the namespaces of its arguments' classes, where another module's function of the same
   name could match as well. Declarations and definitions stay unqualified.
 - **Module variables** (SPEC.md 3.4):
@@ -252,7 +254,7 @@ constants, Enums, exceptions, generators and generic functions, as in one module
     - A module without variables gets nothing, and its C++ does not change.
   - **Its C++.** The variables are `inline T name{};` at namespace scope (also in the header form's header), private ones in the module's exported part too (MSVC does not define an inline variable of a module interface that is not exported; no other module may name it, `Restrictions`): after the classes, whose types they may hold, before the out-of-line methods, the generators and the functions.
     - A list, dict, set or frozenset (alone or in a tuple) starts null (`snakehead::list<T>::of_object(nullptr)`) and is allocated by its assignment in the initialisation: nothing is allocated during static initialisation, where it would be on the heap unrooted until the initialisation registers the tracer. A union holding None (`list[int] | None`) starts as None, another union as its first member's value (`Decls.var_decl`).
-    - Every read and assignment names a variable fully qualified (`::m::name`), in its own module too: in a method, a member of the class with the same name (a field, a method) would hide the unqualified name.
+    - Every read and assignment names a variable fully qualified (`::__snk_u_m::name`), in its own module too: in a method, a member of the class with the same name (a field, a method) would hide the unqualified name.
     - The top is the function `__snk_top`. `__snk_init` checks the flag, registers the tracer once, calls it, and clears the flag if it raised.
     - A method that reads one is defined out of line (`Module_order`).
     - Those holding references are roots of the collector: the module's `__snk_trace`, which its initialisation registers (`snakehead::add_root_tracer`). An assignment shades the value (the write barrier), and a value stored into one escapes (`Escape`).
@@ -512,14 +514,18 @@ supported module is Snakehead source shipped with the compiler in `stdlib/` (`St
   of such values compares them at run time (`snakehead::is_subtype`).
 - **Module constants** may be `float("inf")`, `float("-inf")`, `float("nan")` (`math.inf`,
   `math.nan`), in any module (`INF: Final = float("inf")`).
-- **A module named like a C library function** (`time`, `random`, `exit`, `signal`...:
-  `Front.c_globals`) is the C++ module of that name behind `__snk_u_` (`__snk_u_time`), since its
-  namespace is at global scope, where the C library declares the function. That is the form
-  `Names.cpp` gives a name it escapes, which no Python module's name becomes, so the standard
-  module `time` and a module of the program named `time_.py` are two C++ modules (the same for
-  `main.py`, `__snk_u_main`; and `snakehead_impl.py`, `__snk_u_snakehead_impl`: the runtime's
-  implementation unit is built to `snakehead_impl.o`, and the module's object was the same file
-  before).
+- **A module's namespace** is its dotted C++ module name under the program's root namespace
+  `snk` (`Hir.namespace_of`: `::snk::geometry::vec::Vec`), so that a namespace at global
+  scope cannot meet the C library's names (`dup2` in `<unistd.h>`, a macro such as `errno`).
+  `snk` holds no `__` (C++ reserves those names) and is not the runtime's `snakehead` (a module
+  named `str` would be `snakehead::str`, the runtime's class). The standard module `time`
+  (`::snk::time`) and a module of the program named `time_.py` (`::snk::time_`) are two
+  namespaces. The C++ module and its files keep the module's Python name (`dup2.cppm`,
+  `export module dup2;`), but for `main.py`, the C++ module is `__snk_u_main` (the entry point's
+  file), and for `snakehead_impl.py`, `__snk_u_snakehead_impl` (the runtime's implementation unit
+  is built to `snakehead_impl.o`, and the module's object was the same file before); their
+  namespaces are `snk::__snk_u_main` and `snk::__snk_u_snakehead_impl` (the module-name escape,
+  which clang's `-Wno-reserved-module-identifier` covers, is not a namespace choice).
 - **A fault inside a standard module** is reported at its line in `stdlib/` (CPython's heapq,
   bisect, itertools and functools are C, so its traceback names the caller's line instead);
   the exception type is CPython's (`tests/expect/stdlib`). The maintainer accepted this as a

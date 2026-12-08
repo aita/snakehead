@@ -14,7 +14,7 @@ module uncaught;
 
 import snakehead;
 
-namespace uncaught {
+namespace snk::uncaught {
 
 // L6: def __init__(self, name: str) -> None:
 void Shape::init_(snakehead::str name)
@@ -117,7 +117,7 @@ snakehead::Int middle(snakehead::Int n)
         [&] {
             SNK_FRAME(void);
             // L33: return inner(n)
-            snakehead::Int inner_1 = ::uncaught::inner(n);
+            snakehead::Int inner_1 = ::snk::uncaught::inner(n);
             SNK_CHECK(33);
             result = inner_1;
         },
@@ -146,11 +146,11 @@ void main()
         [&] {
             SNK_FRAME(void);
             // L43: print(middle(1))
-            snakehead::Int middle_1 = ::uncaught::middle(1);
+            snakehead::Int middle_1 = ::snk::uncaught::middle(1);
             SNK_CHECK(43);
             snakehead::print(middle_1);
             // L44: print(middle(5))
-            snakehead::Int middle_2 = ::uncaught::middle(5);
+            snakehead::Int middle_2 = ::snk::uncaught::middle(5);
             SNK_CHECK(44);
             snakehead::print(middle_2);
         },
@@ -160,4 +160,4 @@ void main()
     SNK_PASS
 }
 
-}  // namespace uncaught
+}  // namespace snk::uncaught

@@ -6,14 +6,14 @@ f 21 26 10 __init__
 29 13 def area(self) -> int:
 34 14 return self.side * self.side
 f 30 35 13 area
-54 17 def label(s: Shape) -> str:
-59 18 return "shape #" + str(shapes_a.count)
-f 55 60 17 label
-63 3 from shapes_a import Shape
-70 6 print("shapes_b: start")
-71 21 print("shapes_b: end")
-f 64 72 1 <module>
-75 3 from shapes_a import Shape
+55 17 def label(s: Shape) -> str:
+60 18 return "shape #" + str(shapes_a.count)
+f 56 61 17 label
+64 3 from shapes_a import Shape
+71 6 print("shapes_b: start")
+72 21 print("shapes_b: end")
+f 65 73 1 <module>
+76 3 from shapes_a import Shape
 file shapes_a.impl.cpp shapes_a.py
 20 7 def area(self) -> int:
 25 8 return 0

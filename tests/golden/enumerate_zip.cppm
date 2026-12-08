@@ -18,7 +18,7 @@ export module enumerate_zip;
 
 import snakehead;
 
-export namespace enumerate_zip {
+export namespace snk::enumerate_zip {
 
 // L15: class Grid:
 struct Grid : snakehead::Object {
@@ -117,4 +117,4 @@ void start_cell();
 // L64: def main() -> None:
 void main();
 
-}  // namespace enumerate_zip
+}  // namespace snk::enumerate_zip

@@ -19,7 +19,7 @@ module exception_args_unboxed;
 
 import snakehead;
 
-namespace exception_args_unboxed {
+namespace snk::exception_args_unboxed {
 
 // (the __repr__ @dataclass generates)
 snakehead::str Pos::repr_() const
@@ -131,7 +131,7 @@ void __snk_top()
     static constexpr snakehead::Function fn_{"<module>", "exception_args_unboxed.py", 1};
     SNK_FRAME(void);
     SNK_ENTER();
-    ::exception_args_unboxed::main();
+    ::snk::exception_args_unboxed::main();
     SNK_CHECK(42);
 }
 
@@ -153,8 +153,8 @@ void __snk_init()
 void __snk_start()
 {
     SNK_LIB_FRAME(void);
-    ::exception_args_unboxed::__snk_init();
+    ::snk::exception_args_unboxed::__snk_init();
     SNK_CHECK(42);
 }
 
-}  // namespace exception_args_unboxed
+}  // namespace snk::exception_args_unboxed

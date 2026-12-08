@@ -19,7 +19,7 @@
 #include "registry.hpp"
 #include "rules.hpp"
 
-namespace tables {
+namespace snk::tables {
 
 // L14: @dataclass(frozen=True)
 // L15: class Vec:
@@ -78,4 +78,4 @@ void __snk_init();
 // L47: def main() -> None:
 void __snk_start();
 
-}  // namespace tables
+}  // namespace snk::tables

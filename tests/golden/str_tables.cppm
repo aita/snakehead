@@ -18,7 +18,7 @@ export module str_tables;
 
 import snakehead;
 
-export namespace str_tables {
+export namespace snk::str_tables {
 
 // L6: @dataclass
 // L7: class Point:
@@ -80,4 +80,4 @@ void indexing();
 // L106: def main() -> None:
 void main();
 
-}  // namespace str_tables
+}  // namespace snk::str_tables

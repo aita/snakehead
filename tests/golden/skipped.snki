@@ -8,4 +8,4 @@ class Maybe(parts.Part): heap
 class Own(parts.Part): heap
   def __init__() -> None: may raise RecursionError; noalloc
 def main() -> None: may raise AttributeError, RecursionError; may allocate
-cpp-interface 12e7abc2a03720407d4c374862923074
+cpp-interface 19d6eb611ee1ec67c30f36d6de84b880

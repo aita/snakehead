@@ -27,7 +27,7 @@ export module range_proofs;
 
 import snakehead;
 
-export namespace range_proofs {
+export namespace snk::range_proofs {
 
 // L18: def pairs(xs: list[float]) -> float:
 double pairs(snakehead::list<double> xs);
@@ -77,4 +77,4 @@ snakehead::Int first(snakehead::list<snakehead::Int> xs);
 // L150: def main() -> None:
 void main();
 
-}  // namespace range_proofs
+}  // namespace snk::range_proofs

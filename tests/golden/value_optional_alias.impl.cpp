@@ -17,7 +17,7 @@ module value_optional_alias;
 
 import snakehead;
 
-namespace value_optional_alias {
+namespace snk::value_optional_alias {
 
 // (the __repr__ @dataclass generates)
 snakehead::str Reg::repr_() const
@@ -93,16 +93,16 @@ void run()
                              std::monostate>{std::in_place_index<0>, Reg{3}}, 8);
     snakehead::print(m, n, m->base.index() == 1, n->base.index() != 1);
     // L30: print(describe(), describe(Reg(5)), describe(n.base), m == Mem(None, 4))
-    snakehead::str describe_1 = ::value_optional_alias::describe(std::variant<Reg,
-                                                                 std::monostate>{std::in_place_index<1>});
+    snakehead::str describe_1 = ::snk::value_optional_alias::describe(std::variant<Reg,
+                                                                      std::monostate>{std::in_place_index<1>});
     SNK_CHECK(30);
-    snakehead::str describe_2 = ::value_optional_alias::describe(std::variant<Reg,
-                                                                 std::monostate>{std::in_place_index<0>, Reg{5}});
+    snakehead::str describe_2 = ::snk::value_optional_alias::describe(std::variant<Reg,
+                                                                      std::monostate>{std::in_place_index<0>, Reg{5}});
     SNK_CHECK(30);
-    snakehead::str describe_3 = ::value_optional_alias::describe(n->base);
+    snakehead::str describe_3 = ::snk::value_optional_alias::describe(n->base);
     SNK_CHECK(30);
     snakehead::print(describe_1, describe_2, describe_3,
                      m->eq_(snakehead::init(snakehead::make<Mem>(), std::variant<Reg, std::monostate>{std::in_place_index<1>}, 4)));
 }
 
-}  // namespace value_optional_alias
+}  // namespace snk::value_optional_alias

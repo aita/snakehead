@@ -15,9 +15,9 @@ module;
 module std_time;
 
 import snakehead;
-import __snk_u_time;
+import time;
 
-namespace std_time {
+namespace snk::std_time {
 
 // L8: def main() -> None:
 void main()
@@ -46,8 +46,8 @@ void main()
     snakehead::Int ns = snakehead::time::time_ns();
     snakehead::print(t > 1.7e9, ns > std::int64_t{1700000000000000000},
                      snakehead::abs(snakehead::to_float(ns) / 1e9 - t) < 60.0);
-    snakehead::fn<double()> clock = ::__snk_u_time::perf_counter;
+    snakehead::fn<double()> clock = ::snk::time::perf_counter;
     snakehead::print(clock() >= a);
 }
 
-}  // namespace std_time
+}  // namespace snk::std_time

@@ -35,7 +35,7 @@ export module math;
 
 import snakehead;
 
-export namespace math {
+export namespace snk::math {
 
 inline double inf{};
 inline double nan{};
@@ -50,4 +50,4 @@ void __snk_top();
 // The module's initialisation (../../stdlib/math.py's top): it runs once, at the first import of the module (again after one that raised).
 void __snk_init();
 
-}  // namespace math
+}  // namespace snk::math

@@ -19,7 +19,7 @@ module enums;
 
 import snakehead;
 
-namespace enums {
+namespace snk::enums {
 
 // (the __init__ @dataclass generates)
 void Order::init_(snakehead::Int target, Mode mode)
@@ -160,17 +160,17 @@ void main()
     }
     snakehead::print(4, 2, enum_value_(State::DEAD));
     // L112: print(next_state(State.IDLE), next_state(State.WALKING), next_state(State.DEAD))
-    State next_state_1 = ::enums::next_state(State::IDLE);
+    State next_state_1 = ::snk::enums::next_state(State::IDLE);
     SNK_CHECK(112);
-    State next_state_2 = ::enums::next_state(State::WALKING);
+    State next_state_2 = ::snk::enums::next_state(State::WALKING);
     SNK_CHECK(112);
-    State next_state_3 = ::enums::next_state(State::DEAD);
+    State next_state_3 = ::snk::enums::next_state(State::DEAD);
     SNK_CHECK(112);
     snakehead::print(next_state_1, next_state_2, next_state_3);
     // L113: print(describe(State.WALKING), describe(State.DEAD, Mode.FAST))
-    snakehead::str describe_1 = ::enums::describe(State::WALKING, Mode::SAFE);
+    snakehead::str describe_1 = ::snk::enums::describe(State::WALKING, Mode::SAFE);
     SNK_CHECK(113);
-    snakehead::str describe_2 = ::enums::describe(State::DEAD, Mode::FAST);
+    snakehead::str describe_2 = ::snk::enums::describe(State::DEAD, Mode::FAST);
     SNK_CHECK(113);
     snakehead::print(describe_1, describe_2);
     Unit* u = snakehead::init(unit_obj.make(), "orc");
@@ -218,15 +218,15 @@ void main()
     snakehead::Int tmp_5 = enum_value_(Level::HIGH) + 1;
     bool tmp_6 = enum_value_(Level::LOW) == snakehead::len("a");
     bool tmp_7 = enum_value_(Level::MID) < enum_value_(Level::HIGH);
-    snakehead::Int weight_1 = ::enums::weight(enum_value_(Level::HIGH));
+    snakehead::Int weight_1 = ::snk::enums::weight(enum_value_(Level::HIGH));
     SNK_CHECK(130);
     snakehead::print(tmp_3, tmp_4, tmp_5, tmp_6, tmp_7, weight_1);
     // L131: print(Level.MID.doubled(), Level.HIGH.above(Level.LOW), Level.LOW.above(Level.MID), f"{Level.HIGH}-{Level.MID:03d}")
-    snakehead::Int Level_doubled_1 = ::enums::Level_doubled(Level::MID);
+    snakehead::Int Level_doubled_1 = ::snk::enums::Level_doubled(Level::MID);
     SNK_CHECK(131);
-    bool Level_above_1 = ::enums::Level_above(Level::HIGH, Level::LOW);
+    bool Level_above_1 = ::snk::enums::Level_above(Level::HIGH, Level::LOW);
     SNK_CHECK(131);
-    bool Level_above_2 = ::enums::Level_above(Level::LOW, Level::MID);
+    bool Level_above_2 = ::snk::enums::Level_above(Level::LOW, Level::MID);
     SNK_CHECK(131);
     snakehead::print(Level_doubled_1, Level_above_1, Level_above_2,
                      snakehead::format(Level::HIGH, "-", snakehead::format_int(enum_value_(Level::MID), "03d")));
@@ -236,28 +236,28 @@ void main()
     snakehead::str tmp_10 = enum_value_(Color::RED);
     bool tmp_11 = enum_value_(Color::GREEN) == snakehead::str("G").lower();
     snakehead::str tmp_12 = enum_value_(Color::RED) + "dish";
-    snakehead::str greet_1 = ::enums::greet(enum_value_(Color::GREEN));
+    snakehead::str greet_1 = ::snk::enums::greet(enum_value_(Color::GREEN));
     SNK_CHECK(132);
     snakehead::print(tmp_8, tmp_9, tmp_10, tmp_11, tmp_12, greet_1);
     // L133: print(Color.RED.shout(), Color.GREEN.upper(), len(Color.RED), f"[{Color.RED}]")
-    snakehead::str Color_shout_1 = ::enums::Color_shout(Color::RED);
+    snakehead::str Color_shout_1 = ::snk::enums::Color_shout(Color::RED);
     SNK_CHECK(133);
     snakehead::print(Color_shout_1, enum_value_(Color::GREEN).upper(),
                      snakehead::len(enum_value_(Color::RED)),
                      snakehead::format("[", Color::RED, "]"));
     Dir d = Dir::WEST;
     // L135: print(d.turned(), d.opposite(), d.label(), Dir.NORTH.label("go"), d.turned().label(prefix="back"))
-    Dir Dir_turned_1 = ::enums::Dir_turned(d);
+    Dir Dir_turned_1 = ::snk::enums::Dir_turned(d);
     SNK_CHECK(135);
-    Dir Dir_opposite_1 = ::enums::Dir_opposite(d);
+    Dir Dir_opposite_1 = ::snk::enums::Dir_opposite(d);
     SNK_CHECK(135);
-    snakehead::str Dir_label_1 = ::enums::Dir_label(d, "to");
+    snakehead::str Dir_label_1 = ::snk::enums::Dir_label(d, "to");
     SNK_CHECK(135);
-    snakehead::str Dir_label_2 = ::enums::Dir_label(Dir::NORTH, "go");
+    snakehead::str Dir_label_2 = ::snk::enums::Dir_label(Dir::NORTH, "go");
     SNK_CHECK(135);
-    Dir Dir_turned_2 = ::enums::Dir_turned(d);
+    Dir Dir_turned_2 = ::snk::enums::Dir_turned(d);
     SNK_CHECK(135);
-    snakehead::str Dir_label_3 = ::enums::Dir_label(Dir_turned_2, "back");
+    snakehead::str Dir_label_3 = ::snk::enums::Dir_label(Dir_turned_2, "back");
     SNK_CHECK(135);
     snakehead::print(Dir_turned_1, Dir_opposite_1, Dir_label_1, Dir_label_2, Dir_label_3);
     snakehead::str name = snakehead::len(snakehead::sys::argv) > 0 ? snakehead::str("SOUTH") : snakehead::str("NORTH");
@@ -336,9 +336,9 @@ Dir Dir_opposite(Dir self)
     SNK_FRAME(Dir);
     SNK_ENTER();
     // L54: return self.turned().turned()
-    Dir Dir_turned_1 = ::enums::Dir_turned(self);
+    Dir Dir_turned_1 = ::snk::enums::Dir_turned(self);
     SNK_CHECK(54);
-    Dir Dir_turned_2 = ::enums::Dir_turned(Dir_turned_1);
+    Dir Dir_turned_2 = ::snk::enums::Dir_turned(Dir_turned_1);
     SNK_CHECK(54);
     return Dir_turned_2;
 }
@@ -352,4 +352,4 @@ snakehead::str Dir_label(Dir self, snakehead::str prefix)
     return snakehead::format(prefix, " ", snakehead::str(enum_name_(self)).lower());
 }
 
-}  // namespace enums
+}  // namespace snk::enums

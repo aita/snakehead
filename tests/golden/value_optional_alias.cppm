@@ -17,7 +17,7 @@ export module value_optional_alias;
 
 import snakehead;
 
-namespace value_optional_alias {
+namespace snk::value_optional_alias {
 
 template <class... Ts>
 std::string union_text_(const std::variant<Ts...>& v)
@@ -43,9 +43,9 @@ std::string union_repr_(const std::variant<Ts...>& v)
     }, v);
 }
 
-}  // namespace value_optional_alias
+}  // namespace snk::value_optional_alias
 
-export namespace value_optional_alias {
+export namespace snk::value_optional_alias {
 
 // L8: @dataclass(frozen=True)
 // L9: class Reg:
@@ -89,4 +89,4 @@ snakehead::str describe(std::variant<Reg, std::monostate> r = std::variant<Reg,
 // L26: def run() -> None:
 void run();
 
-}  // namespace value_optional_alias
+}  // namespace snk::value_optional_alias

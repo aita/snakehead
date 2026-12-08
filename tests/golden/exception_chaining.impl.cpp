@@ -15,7 +15,7 @@ module exception_chaining;
 
 import snakehead;
 
-namespace exception_chaining {
+namespace snk::exception_chaining {
 
 // L16: def __enter__(self) -> "Exit":
 Exit* Exit::enter_()
@@ -96,7 +96,7 @@ void main()
         },
         snakehead::except<snakehead::ValueError>([&](snakehead::ValueError* v) {
             SNK_FRAME(void);
-            ::exception_chaining::describe(v);
+            ::snk::exception_chaining::describe(v);
             SNK_CHECK(30);
             snakehead::print(snakehead::same_object(snakehead::exception_cause(v),
                                                     snakehead::exception_context(v)));
@@ -122,7 +122,7 @@ void main()
         },
         snakehead::except<snakehead::ValueError>([&](snakehead::ValueError* v) {
             SNK_FRAME(void);
-            ::exception_chaining::describe(v);
+            ::snk::exception_chaining::describe(v);
             SNK_CHECK(38);
         }));
     SNK_PASS
@@ -136,7 +136,7 @@ void main()
         },
         snakehead::except<snakehead::ValueError>([&](snakehead::ValueError* v) {
             SNK_FRAME(void);
-            ::exception_chaining::describe(v);
+            ::snk::exception_chaining::describe(v);
             SNK_CHECK(42);
         }));
     SNK_PASS
@@ -150,7 +150,7 @@ void main()
         },
         snakehead::except<snakehead::ValueError>([&](snakehead::ValueError* v) {
             SNK_FRAME(void);
-            ::exception_chaining::describe(v);
+            ::snk::exception_chaining::describe(v);
             SNK_CHECK(47);
         }));
     SNK_PASS
@@ -174,7 +174,7 @@ void main()
         },
         snakehead::except<snakehead::ValueError>([&](snakehead::ValueError* v) {
             SNK_FRAME(void);
-            ::exception_chaining::describe(v);
+            ::snk::exception_chaining::describe(v);
             SNK_CHECK(54);
         }));
     SNK_PASS
@@ -190,14 +190,14 @@ void main()
                 },
                 snakehead::except<snakehead::KeyError>([&](snakehead::KeyError*) {
                     SNK_FRAME(void);
-                    ::exception_chaining::fail_inside();
+                    ::snk::exception_chaining::fail_inside();
                     SNK_CHECK(59);
                 }));
             SNK_PASS
         },
         snakehead::except<snakehead::RuntimeError>([&](snakehead::RuntimeError* r) {
             SNK_FRAME(void);
-            ::exception_chaining::describe(r);
+            ::snk::exception_chaining::describe(r);
             SNK_CHECK(61);
         }));
     SNK_PASS
@@ -221,7 +221,7 @@ void main()
         },
         snakehead::except<snakehead::ValueError>([&](snakehead::ValueError* v) {
             SNK_FRAME(void);
-            ::exception_chaining::describe(v);
+            ::snk::exception_chaining::describe(v);
             SNK_CHECK(68);
         }));
     SNK_PASS
@@ -238,7 +238,7 @@ void main()
         },
         snakehead::except<snakehead::LookupError>([&](snakehead::LookupError* e) {
             SNK_FRAME(void);
-            ::exception_chaining::describe(e);
+            ::snk::exception_chaining::describe(e);
             SNK_CHECK(73);
         }));
     SNK_PASS
@@ -265,7 +265,7 @@ void main()
         }));
     snakehead::onward_if_raised();
     snakehead::ValueError* plain = snakehead::exception_with<snakehead::ValueError>(snakehead::box(snakehead::str("never raised")));
-    ::exception_chaining::describe(plain);
+    ::snk::exception_chaining::describe(plain);
     SNK_CHECK(82);
 }
 
@@ -275,7 +275,7 @@ void __snk_top()
     static constexpr snakehead::Function fn_{"<module>", "exception_chaining.py", 1};
     SNK_FRAME(void);
     SNK_ENTER();
-    ::exception_chaining::main();
+    ::snk::exception_chaining::main();
     SNK_CHECK(85);
 }
 
@@ -297,8 +297,8 @@ void __snk_init()
 void __snk_start()
 {
     SNK_LIB_FRAME(void);
-    ::exception_chaining::__snk_init();
+    ::snk::exception_chaining::__snk_init();
     SNK_CHECK(85);
 }
 
-}  // namespace exception_chaining
+}  // namespace snk::exception_chaining

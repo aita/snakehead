@@ -14,7 +14,7 @@ export module str_translate_fault;
 
 import snakehead;
 
-export namespace str_translate_fault {
+export namespace snk::str_translate_fault {
 
 // L5: def table(n: int) -> dict[int, int]:
 snakehead::dict<snakehead::Int, snakehead::Int> table(snakehead::Int n);
@@ -22,4 +22,4 @@ snakehead::dict<snakehead::Int, snakehead::Int> table(snakehead::Int n);
 // L9: def main() -> None:
 void main();
 
-}  // namespace str_translate_fault
+}  // namespace snk::str_translate_fault

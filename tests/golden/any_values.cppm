@@ -14,7 +14,7 @@ export module any_values;
 
 import snakehead;
 
-export namespace any_values {
+export namespace snk::any_values {
 
 // L6: class Shape:
 struct Shape : snakehead::Object {
@@ -73,4 +73,4 @@ snakehead::Any bump(snakehead::Any v);
 // L66: def main() -> None:
 void main();
 
-}  // namespace any_values
+}  // namespace snk::any_values

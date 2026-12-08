@@ -19,7 +19,7 @@ export module keys;
 
 import snakehead;
 
-export namespace keys {
+export namespace snk::keys {
 
 // L6: class Side(Enum):
 enum class Side { LEFT, RIGHT };
@@ -91,4 +91,4 @@ inline bool key_equal(Side a, Side b) { return a == b; }
 // L11: def main() -> None:
 void main();
 
-}  // namespace keys
+}  // namespace snk::keys

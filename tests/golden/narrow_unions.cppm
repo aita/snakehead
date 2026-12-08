@@ -16,7 +16,7 @@ export module narrow_unions;
 
 import snakehead;
 
-export namespace narrow_unions {
+export namespace snk::narrow_unions {
 
 // L7: class Base:
 struct Base : snakehead::Object {
@@ -92,4 +92,4 @@ void __snk_init();
 // L89: main()
 void __snk_start();
 
-}  // namespace narrow_unions
+}  // namespace snk::narrow_unions

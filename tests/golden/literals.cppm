@@ -18,7 +18,7 @@ export module literals;
 
 import snakehead;
 
-export namespace literals {
+export namespace snk::literals {
 
 // L11: class Color(Enum):
 enum class Color { RED, GREEN, BLUE };
@@ -133,4 +133,4 @@ snakehead::str first_word(snakehead::str w);
 // L73: def main() -> None:
 void main();
 
-}  // namespace literals
+}  // namespace snk::literals

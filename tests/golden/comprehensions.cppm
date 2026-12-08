@@ -16,7 +16,7 @@ export module comprehensions;
 
 import snakehead;
 
-export namespace comprehensions {
+export namespace snk::comprehensions {
 
 // L8: class Bad(Exception):
 struct Bad : snakehead::Exception {
@@ -108,4 +108,4 @@ struct lambda_closure_79_36 {
 // L45: def main() -> None:
 void main();
 
-}  // namespace comprehensions
+}  // namespace snk::comprehensions

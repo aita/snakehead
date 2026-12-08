@@ -20,7 +20,7 @@ export module dataclass_compare;
 
 import snakehead;
 
-export namespace dataclass_compare {
+export namespace snk::dataclass_compare {
 
 // L9: class Suit(Enum):
 enum class Suit { HEARTS, SPADES };
@@ -290,4 +290,4 @@ struct Group : snakehead::Object {
 // L71: def main() -> None:
 void main();
 
-}  // namespace dataclass_compare
+}  // namespace snk::dataclass_compare

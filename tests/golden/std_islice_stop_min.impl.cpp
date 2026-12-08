@@ -17,7 +17,7 @@ module std_islice_stop_min;
 import snakehead;
 import itertools;
 
-namespace std_islice_stop_min {
+namespace snk::std_islice_stop_min {
 
 // L7: def main() -> None:
 void main()
@@ -33,9 +33,9 @@ void main()
             snakehead::Int x;
             // L11: for x in islice(xs, 0, stop):
             //          print(x)
-            snakehead::Iterator<snakehead::Int>* islice_1 = ::itertools::islice<snakehead::Int>(snakehead::iter_list(xs),
-                                                                                                snakehead::tuple_of<std::variant<snakehead::Int,
-                                                                                                std::monostate>>{std::variant<snakehead::Int, std::monostate>{std::in_place_index<0>, 0}, std::variant<snakehead::Int, std::monostate>{std::in_place_index<0>, stop}});
+            snakehead::Iterator<snakehead::Int>* islice_1 = ::snk::itertools::islice<snakehead::Int>(snakehead::iter_list(xs),
+                                                                                                     snakehead::tuple_of<std::variant<snakehead::Int,
+                                                                                                     std::monostate>>{std::variant<snakehead::Int, std::monostate>{std::in_place_index<0>, 0}, std::variant<snakehead::Int, std::monostate>{std::in_place_index<0>, stop}});
             SNK_CHECK(11);
             snakehead::Iterator<snakehead::Int>* generator_1 = islice_1;
             snakehead::try_(
@@ -57,4 +57,4 @@ void main()
     SNK_PASS
 }
 
-}  // namespace std_islice_stop_min
+}  // namespace snk::std_islice_stop_min

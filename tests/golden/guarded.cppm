@@ -11,7 +11,7 @@ export module guarded;
 
 import snakehead;
 
-export namespace guarded {
+export namespace snk::guarded {
 
 // L4: class Oops(Exception):
 struct Oops : snakehead::Exception {
@@ -61,4 +61,4 @@ void __snk_top();
 // The module's initialisation (guarded.py's top): it runs once, at the first import of the module (again after one that raised).
 void __snk_init();
 
-}  // namespace guarded
+}  // namespace snk::guarded

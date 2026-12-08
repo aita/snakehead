@@ -18,7 +18,7 @@ export module super_init_skipped;
 
 import snakehead;
 
-export namespace super_init_skipped {
+export namespace snk::super_init_skipped {
 
 // L8: class Base:
 struct Base : snakehead::Object {
@@ -96,4 +96,4 @@ snakehead::str show(Base* b);
 // L52: def main() -> None:
 void main();
 
-}  // namespace super_init_skipped
+}  // namespace snk::super_init_skipped

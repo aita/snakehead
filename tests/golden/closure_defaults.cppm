@@ -15,7 +15,7 @@ export module closure_defaults;
 
 import snakehead;
 
-export namespace closure_defaults {
+export namespace snk::closure_defaults {
 
 // L7: def trace(label: str, n: int) -> int:
 snakehead::Int trace(snakehead::str label, snakehead::Int n);
@@ -72,4 +72,4 @@ snakehead::Int keywords_in_order_written();
 // L50: def main() -> None:
 void main();
 
-}  // namespace closure_defaults
+}  // namespace snk::closure_defaults

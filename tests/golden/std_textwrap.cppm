@@ -14,7 +14,7 @@ export module std_textwrap;
 import snakehead;
 import textwrap;
 
-export namespace std_textwrap {
+export namespace snk::std_textwrap {
 
 // L12: lambda line:
 struct lambda_closure_12_56 {
@@ -40,4 +40,4 @@ struct lambda_closure_13_101 {
 // L6: def main() -> None:
 void main();
 
-}  // namespace std_textwrap
+}  // namespace snk::std_textwrap

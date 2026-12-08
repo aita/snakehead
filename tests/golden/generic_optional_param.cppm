@@ -11,7 +11,7 @@ export module generic_optional_param;
 
 import snakehead;
 
-export namespace generic_optional_param {
+export namespace snk::generic_optional_param {
 
 // L5: class Box[T]:
 template <class T>
@@ -161,4 +161,4 @@ template <class T> T get(Box<T>* b, T d)
 // L35: def main() -> None:
 void main();
 
-}  // namespace generic_optional_param
+}  // namespace snk::generic_optional_param

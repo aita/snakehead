@@ -16,9 +16,9 @@ export module keyerror_tuple_key;
 
 import snakehead;
 
-export namespace keyerror_tuple_key {
+export namespace snk::keyerror_tuple_key {
 
 // L5: def main() -> None:
 void main();
 
-}  // namespace keyerror_tuple_key
+}  // namespace snk::keyerror_tuple_key

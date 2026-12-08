@@ -17,7 +17,7 @@ export module jobs_ordered;
 
 import snakehead;
 
-export namespace jobs_ordered {
+export namespace snk::jobs_ordered {
 
 // L9: class Odd(Exception):
 struct Odd : snakehead::Exception {
@@ -40,4 +40,4 @@ snakehead::Int check(snakehead::Int n);
 // L31: def main() -> None:
 void main();
 
-}  // namespace jobs_ordered
+}  // namespace snk::jobs_ordered

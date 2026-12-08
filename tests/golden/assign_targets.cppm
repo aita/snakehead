@@ -16,7 +16,7 @@ export module assign_targets;
 
 import snakehead;
 
-export namespace assign_targets {
+export namespace snk::assign_targets {
 
 // L6: class Body:
 struct Body : snakehead::Object {
@@ -49,4 +49,4 @@ void scoped();
 // L35: def main() -> None:
 void main();
 
-}  // namespace assign_targets
+}  // namespace snk::assign_targets

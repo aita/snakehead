@@ -17,7 +17,7 @@ export module class_features;
 
 import snakehead;
 
-export namespace class_features {
+export namespace snk::class_features {
 
 // L8: @dataclass
 // L9: class Item:
@@ -126,4 +126,4 @@ struct Money {
 // L66: def main() -> None:
 void main();
 
-}  // namespace class_features
+}  // namespace snk::class_features

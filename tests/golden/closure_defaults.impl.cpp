@@ -15,7 +15,7 @@ module closure_defaults;
 
 import snakehead;
 
-namespace closure_defaults {
+namespace snk::closure_defaults {
 
 // L7: def trace(label: str, n: int) -> int:
 snakehead::Int trace(snakehead::str label, snakehead::Int n)
@@ -147,19 +147,19 @@ snakehead::Int keywords_in_order_written()
     snakehead::fn<snakehead::Int(snakehead::Int, snakehead::Int,
                                  snakehead::Int)> three = three_closure_42_4{};
     // L45: x = three(c=trace("c", 3), a=trace("a", 1), b=trace("b", 2))
-    snakehead::Int trace_1 = ::closure_defaults::trace("c", 3);
+    snakehead::Int trace_1 = ::snk::closure_defaults::trace("c", 3);
     SNK_CHECK(45);
-    snakehead::Int trace_2 = ::closure_defaults::trace("a", 1);
+    snakehead::Int trace_2 = ::snk::closure_defaults::trace("a", 1);
     SNK_CHECK(45);
-    snakehead::Int trace_3 = ::closure_defaults::trace("b", 2);
+    snakehead::Int trace_3 = ::snk::closure_defaults::trace("b", 2);
     SNK_CHECK(45);
     snakehead::Int result_1 = three(trace_2, trace_3, trace_1);
     SNK_CHECK(45);
     snakehead::Int x = result_1;
     // L46: y = three(b=trace("b", 5), a=trace("a", 4))
-    snakehead::Int trace_4 = ::closure_defaults::trace("b", 5);
+    snakehead::Int trace_4 = ::snk::closure_defaults::trace("b", 5);
     SNK_CHECK(46);
-    snakehead::Int trace_5 = ::closure_defaults::trace("a", 4);
+    snakehead::Int trace_5 = ::snk::closure_defaults::trace("a", 4);
     SNK_CHECK(46);
     snakehead::Int result_2 = three(trace_5, trace_4, snakehead::Int(0));
     SNK_CHECK(46);
@@ -174,25 +174,25 @@ void main()
     SNK_FRAME(void);
     SNK_ENTER();
     // L51: print(computed_defaults([1, 2, 3]))
-    snakehead::Int computed_defaults_1 = ::closure_defaults::computed_defaults(snakehead::list<snakehead::Int>{1,
-                                                                                                               2,
-                                                                                                               3});
+    snakehead::Int computed_defaults_1 = ::snk::closure_defaults::computed_defaults(snakehead::list<snakehead::Int>{1,
+                                                                                                                    2,
+                                                                                                                    3});
     SNK_CHECK(51);
     snakehead::print(computed_defaults_1);
     // L52: print(defaults_per_def())
-    snakehead::list<snakehead::Int> defaults_per_def_1 = ::closure_defaults::defaults_per_def();
+    snakehead::list<snakehead::Int> defaults_per_def_1 = ::snk::closure_defaults::defaults_per_def();
     SNK_CHECK(52);
     snakehead::print(defaults_per_def_1);
     // L53: print(default_read_in_closure(7)())
-    snakehead::fn<snakehead::Int()> default_read_in_closure_1 = ::closure_defaults::default_read_in_closure(7);
+    snakehead::fn<snakehead::Int()> default_read_in_closure_1 = ::snk::closure_defaults::default_read_in_closure(7);
     SNK_CHECK(53);
     snakehead::Int result_1 = default_read_in_closure_1();
     SNK_CHECK(53);
     snakehead::print(result_1);
     // L54: print(keywords_in_order_written())
-    snakehead::Int keywords_in_order_written_1 = ::closure_defaults::keywords_in_order_written();
+    snakehead::Int keywords_in_order_written_1 = ::snk::closure_defaults::keywords_in_order_written();
     SNK_CHECK(54);
     snakehead::print(keywords_in_order_written_1);
 }
 
-}  // namespace closure_defaults
+}  // namespace snk::closure_defaults

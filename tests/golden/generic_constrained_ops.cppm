@@ -16,7 +16,7 @@ export module generic_constrained_ops;
 
 import snakehead;
 
-export namespace generic_constrained_ops {
+export namespace snk::generic_constrained_ops {
 
 template <class N> double sum_ratio(N total, snakehead::list<N> xs);
 
@@ -59,7 +59,7 @@ template <class N> double mean(snakehead::list<N> xs)
         total = total + x;
     }
     // L21: return sum_ratio(total, xs)
-    double sum_ratio_1 = ::generic_constrained_ops::sum_ratio<N>(total, xs);
+    double sum_ratio_1 = ::snk::generic_constrained_ops::sum_ratio<N>(total, xs);
     SNK_CHECK(21);
     return sum_ratio_1;
 }
@@ -81,4 +81,4 @@ template <class N> double sum_ratio(N total, snakehead::list<N> xs)
 // L31: def main() -> None:
 void main();
 
-}  // namespace generic_constrained_ops
+}  // namespace snk::generic_constrained_ops

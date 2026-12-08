@@ -19,7 +19,7 @@ export module closure_cells;
 
 import snakehead;
 
-export namespace closure_cells {
+export namespace snk::closure_cells {
 
 std::pair<snakehead::Int, snakehead::Int> assigned_inside();
 
@@ -226,4 +226,4 @@ struct outer_closure_173_4 {
 // L163: def assigned_inside() -> tuple[int, int]:
 std::pair<snakehead::Int, snakehead::Int> assigned_inside();
 
-}  // namespace closure_cells
+}  // namespace snk::closure_cells

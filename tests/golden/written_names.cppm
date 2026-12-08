@@ -19,7 +19,7 @@ export module written_names;
 
 import snakehead;
 
-export namespace written_names {
+export namespace snk::written_names {
 
 // L13: class Words(TypedDict):
 struct Words : snakehead::Object {
@@ -152,4 +152,4 @@ struct counter final : snakehead::Generator<snakehead::Int, snakehead::NoneType,
 // L48: def main() -> None:
 void main();
 
-}  // namespace written_names
+}  // namespace snk::written_names

@@ -16,7 +16,7 @@ export module generator_closures;
 
 import snakehead;
 
-export namespace generator_closures {
+export namespace snk::generator_closures {
 
 // L10: def add(k: int) -> None:
 struct add_closure_10_4 {
@@ -87,4 +87,4 @@ struct watcher final : snakehead::Generator<snakehead::fn<snakehead::Int()>, sna
 // L28: def main() -> None:
 void main();
 
-}  // namespace generator_closures
+}  // namespace snk::generator_closures
