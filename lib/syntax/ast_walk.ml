@@ -461,7 +461,6 @@ let binding_sites (body : A.stmt list) name =
   and block b = List.fold_left (fun a s -> a + stmt s) 0 b in
   block body
 
-(* The names a nested function's body declares nonlocal (not those of functions inside it). *)
 (* The `global` statements of a function's body (not of a nested def's), with where each is. *)
 let rec global_decls (body : A.stmt list) =
   List.concat_map (fun (s : A.stmt) ->
@@ -530,11 +529,43 @@ let rec rebound_globals (body : A.stmt list) =
       | A.ClassDef c -> rebound_globals c.cbody
       | _ -> List.concat_map rebound_globals (blocks s)) body
 
+(* The names a nested function's body declares nonlocal (not those of functions inside it). *)
 let rec nonlocal_names (body : A.stmt list) =
   List.concat_map (fun (s : A.stmt) ->
       match s.s with
       | A.Nonlocal ns -> ns
       | _ -> List.concat_map nonlocal_names (blocks s)) body
+
+(* The names a function binds in its own body, as a scope that a `nonlocal` may refer to: its
+   parameters and every name its body assigns, less those it declares nonlocal or global. *)
+let scope_bindings (f : A.funcdef) =
+  let s = Hashtbl.create 8 in
+  let add n = Hashtbl.replace s n () in
+  List.iter (fun (a : A.arg) -> add a.name) f.fargs.posonlyargs;
+  List.iter (fun (a : A.arg) -> add a.name) f.fargs.args;
+  Option.iter (fun (a : A.arg) -> add a.name) f.fargs.vararg;
+  List.iter (fun (a : A.arg) -> add a.name) f.fargs.kwonlyargs;
+  Option.iter (fun (a : A.arg) -> add a.name) f.fargs.kwarg;
+  Hashtbl.iter (fun n () -> add n) (assigned_names f.body);
+  List.iter (fun n -> Hashtbl.remove s n) (nonlocal_names f.body);
+  List.iter (fun (n, _) -> Hashtbl.remove s n) (global_decls f.body);
+  s
+
+(* The `nonlocal` names nested functions of [body] declare that belong to [body]'s own function
+   scope. A name a function between binds (or declares nonlocal, so that it is the same outer
+   binding) belongs to that function; a class body is not such a scope. *)
+let nested_nonlocals (body : A.stmt list) =
+  let rec walk (bound : (string, unit) Hashtbl.t) (body : A.stmt list) =
+    List.concat_map (fun (s : A.stmt) ->
+        match s.s with
+        | A.FunctionDef f ->
+          let here = List.filter (fun n -> not (Hashtbl.mem bound n)) (nonlocal_names f.body) in
+          let inner = Hashtbl.copy bound in
+          Hashtbl.iter (fun n () -> Hashtbl.replace inner n ()) (scope_bindings f);
+          here @ walk inner f.body
+        | A.ClassDef c -> walk bound c.cbody
+        | _ -> List.concat_map (walk bound) (blocks s)) body in
+  walk (Hashtbl.create 8) body
 
 (* -- what definitions refer to (reachability) ------------------------------------- *)
 

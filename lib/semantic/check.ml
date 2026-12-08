@@ -4071,8 +4071,8 @@ and call_value fs loc (c : expr) (args : A.expr list) kws =
   | _ -> assert false
 
 (* The scope of a closure's body, inside fs. *)
-and closure_scope fs ~ret params body =
-  { (make_scope fs.menv ~self_cls:fs.self_cls ~ret ~in_init:false ~gen_elt:None params body) with outer = Some fs }
+and closure_scope ?(gen_elt = None) fs ~ret params body =
+  { (make_scope ~function_scope:true fs.menv ~self_cls:fs.self_cls ~ret ~in_init:false ~gen_elt params body) with outer = Some fs }
 
 (* A closure checked in [inner]: each outer local it reads must be assigned once (a parameter,
    or one assignment outside loops), so that reading its value when the closure is made gives
@@ -4374,6 +4374,7 @@ and assign_var fs (loc : A.loc) name (value : expr) : var * expr =
     if value.ty = TNone then error loc "the type of %s is unknown: annotate it (x: T | None = None)" name;
     let v = new_var name value.ty in
     Hashtbl.replace fs.vars name v;
+    if Hashtbl.mem fs.cells name then box fs loc v;
     (v, value)
 
 and declare_var fs (loc : A.loc) name ty =
@@ -4396,6 +4397,7 @@ and declare_var fs (loc : A.loc) name ty =
   | None ->
     let v = new_var name ty in
     Hashtbl.replace fs.vars name v;
+    if Hashtbl.mem fs.cells name then box fs loc v;
     v
 
 and check_block fs (body : A.stmt list) = List.concat_map (check_stmt fs) body
@@ -4520,7 +4522,7 @@ and fresh_instance loc ~key ~fkey ~name ~menv ~mod_name ~(self_cls : cls option)
     (try
        enter_mod mod_name;
        if self_cls <> None then fctx.cls <- self_cls;
-       let fs' = make_scope menv ~self_cls ~ret ~in_init ~gen_elt:gen ps body in
+       let fs' = make_scope ~function_scope:true menv ~self_cls ~ret ~in_init ~gen_elt:gen ps body in
        (match self_cls with Some c when in_init -> init_shape c body | _ -> ());
        ignore (with_body_context menv [] (fun () -> share_targets (check_block fs' body)))
      with ex -> restore (); Hashtbl.remove Implicit.instances key; raise ex);
@@ -6238,7 +6240,7 @@ and nested_generator fs loc (f : A.funcdef) =
   let ret = match f.returns with Some r -> ann_ty fs.menv r | None -> error loc "function %s needs a return annotation" f.fname in
   let fsig, generator = generator_of loc f { params; ret } in
   let var = declare_var fs loc f.fname (TFunc (List.map (fun p -> p.pty) params, fsig.ret)) in
-  let inner = { (closure_scope fs ~ret:fsig.ret params f.body) with gen_elt = generator } in
+  let inner = closure_scope ~gen_elt:generator fs ~ret:fsig.ret params f.body in
   let body = check_block inner f.body in
   if List.memq var inner.captures then error loc "a nested generator making itself is not supported yet";
   (* what it captures: read when it is made *)
@@ -6724,7 +6726,7 @@ and assign_unpack_names fs loc (names : A.expr list) (value : A.expr) =
 
 (* -- function bodies -------------------------------------------------------------- *)
 
-and make_scope menv ~self_cls ~ret ~in_init ~gen_elt (params : param list) (body : A.stmt list) =
+and make_scope ?(function_scope = false) menv ~self_cls ~ret ~in_init ~gen_elt (params : param list) (body : A.stmt list) =
   let local_names = W.assigned_names body in
   let vars = Hashtbl.create 16 in
   List.iter (fun p -> Hashtbl.replace local_names p.pname (); Hashtbl.replace vars p.pname p.pvar) params;
@@ -6741,10 +6743,19 @@ and make_scope menv ~self_cls ~ret ~in_init ~gen_elt (params : param list) (body
       | Some (GVar _) | None ->
         error loc "global %s: %s is not a variable of this module; give it a value at the module's top (%s: T = ...), so that it has a type" n n n
       | Some _ -> error loc "global %s: %s is a function, class or import of the module, not a variable" n n) (W.global_decls body);
-  { menv; self_cls; ret; in_init; gen_elt; local_names; vars; scoped = []; unbound = []; narrowed = []; loops = 0;
+  (* the locals a nested function writes with `nonlocal`: known before the body is checked, so
+     that a read before the nested def in source order is checked too *)
+  let cells = Hashtbl.create 4 in
+  if function_scope then
+    List.iter (fun n -> if Hashtbl.mem local_names n then Hashtbl.replace cells n ()) (W.nested_nonlocals body);
+  let fs = { menv; self_cls; ret; in_init; gen_elt; local_names; cells; vars; scoped = []; unbound = []; narrowed = []; loops = 0;
     in_finally = None; handler = [];
     outer = None; captures = []; body_ast = body; param_names = List.map (fun p -> p.pname) params;
-    comp_state = None; uses_self = false; nonlocals = []; local_funcs = [] }
+    comp_state = None; uses_self = false; nonlocals = []; local_funcs = [] } in
+  (* a parameter is this scope's: its cell is made at the start (Decls), so it is boxed now (a
+     generator's parameter is left to the def, which rejects sharing one: Box) *)
+  List.iter (fun p -> if gen_elt = None && Hashtbl.mem cells p.pname then p.pvar.boxed <- true) params;
+  fs
 
 (* [k] checked with the type parameters [tps] in scope; the context of the body being
    checked when this one began (ensure_fields checks an __init__ in the middle of another
@@ -6760,7 +6771,7 @@ and with_body_context menv (tps : A.type_param list) k =
       fctx.type_vars <- tv; fctx.type_bounds <- tb; fctx.type_params <- tp; fctx.narrowed_reads <- nr)
 
 and check_method menv (c : cls) (m : meth) : stmt list =
-  let fs = make_scope menv ~self_cls:(Some c) ~ret:m.msig.ret ~in_init:(m.mname = "__init__") ~gen_elt:None
+  let fs = make_scope ~function_scope:true menv ~self_cls:(Some c) ~ret:m.msig.ret ~in_init:(m.mname = "__init__") ~gen_elt:None
       m.msig.params m.mast.body in
   if m.mname = "__init__" then init_shape c m.mast.body;
   let saved_class = fctx.cls in
@@ -6819,7 +6830,7 @@ and monomorphise menv (f : func) (cs : (string * ty list) list) : stmt list =
       let body = Fun.protect ~finally:(fun () ->
           List.iter (fun (n, g) -> match g with Some g -> Hashtbl.replace menv.globals n g | None -> Hashtbl.remove menv.globals n) saved)
           (fun () ->
-             let fs = make_scope menv ~self_cls:None ~ret:fsig.ret ~in_init:false ~gen_elt:None params f.fast.body in
+             let fs = make_scope ~function_scope:true menv ~self_cls:None ~ret:fsig.ret ~in_init:false ~gen_elt:None params f.fast.body in
              with_body_context menv [] (fun () -> share_targets (check_block fs f.fast.body))) in
       if mctx.closures != saved_closures then
         error f.floc_ "a closure in %s, a constrained generic function checked once per constraint, is not supported yet" f.name;
@@ -6851,7 +6862,7 @@ and monomorphise_method menv (c : cls) (m : meth) (cs : (string * ty list) list)
       let body = Fun.protect ~finally:(fun () ->
           List.iter (fun (n, g) -> match g with Some g -> Hashtbl.replace menv.globals n g | None -> Hashtbl.remove menv.globals n) saved)
           (fun () ->
-             let fs = make_scope menv ~self_cls:(Some c) ~ret:msig.ret ~in_init:(m.mname = "__init__") ~gen_elt:None params m.mast.body in
+             let fs = make_scope ~function_scope:true menv ~self_cls:(Some c) ~ret:msig.ret ~in_init:(m.mname = "__init__") ~gen_elt:None params m.mast.body in
              with_body_context menv [] (fun () -> share_targets (check_block fs m.mast.body))) in
       if mctx.closures != fst saved_closures || mctx.method_closures != snd saved_closures then
         error m.mloc "a closure in %s, a constrained generic method checked once per constraint, is not supported yet" m.mname;
@@ -6872,7 +6883,7 @@ and check_function menv (f : func) : stmt list =
     [ mk_stmt (if f.fsig.ret = TNone then ExprStmt call else Return (Some call)) loc ]
   | None ->
   let template () =
-    let fs = make_scope menv ~self_cls:None ~ret:f.fsig.ret ~in_init:false ~gen_elt:f.generator
+    let fs = make_scope ~function_scope:true menv ~self_cls:None ~ret:f.fsig.ret ~in_init:false ~gen_elt:f.generator
         f.fsig.params f.fast.body in
     with_body_context menv f.fast.type_params (fun () -> share_targets (check_block fs f.fast.body)) in
   let bounds = type_param_bounds menv f.fast.type_params in

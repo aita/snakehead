@@ -1933,8 +1933,10 @@ results, locals, fields and list elements may hold one, and calling it calls the
   (`for (std::int64_t i_value = 0; ...) { i->value = i_value; ... }`), so every closure made in
   the loop reads the one cell, as CPython's do (`[lambda: i for ...]`-style lists see the last
   value). A parameter that is shared is passed as `<name>_arg` and put in its cell when the
-  function starts. A variable of a generator cannot be shared yet. `nonlocal` is part of the
-  subset (SPEC.md 3.4).
+  function starts. The `nonlocal` names the nested functions declare are found in a pre-pass
+  over the body before it is checked, so a read written before the nested `def` in source
+  order is through the cell too (and a narrowed read there is checked). A variable of a
+  generator cannot be shared yet. `nonlocal` is part of the subset (SPEC.md 3.4).
 - A nested function may call itself: its name is declared before its body and shared (its cell
   is set once the function is made).
 - A nested function may have default values. CPython evaluates them once, when the `def` runs:

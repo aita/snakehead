@@ -166,6 +166,9 @@ type fscope = {
   in_init : bool;
   gen_elt : ty option;
   local_names : (string, unit) Hashtbl.t;  (** every name assigned in the body *)
+  cells : (string, unit) Hashtbl.t;
+      (** the locals a nested function writes with `nonlocal`, found before the body is checked
+          so that every read (even one before the nested def in source order) knows the cell *)
   vars : (string, var) Hashtbl.t;  (** the locals typed so far *)
   mutable scoped : (string * var) list;  (** handler variables *)
   mutable unbound : string list;  (** names an except clause bound, unbound at its end (for the error) *)

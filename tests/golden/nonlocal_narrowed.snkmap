@@ -1,65 +1,105 @@
 snakehead-sourcemap 1
 file nonlocal_narrowed.cppm nonlocal_narrowed.py
-0 69 main()
-52 6 class Node:
-64 11 class Big(Node):
-76 20 def clear() -> None:
-87 36 def clear() -> None:
-98 52 def change() -> None:
+0 104 main()
+53 7 class Node:
+65 12 class Big(Node):
+77 21 def clear() -> None:
+88 37 def clear() -> None:
+99 53 def change() -> None:
+110 72 def clear() -> None:
+121 88 def clear() -> None:
 file nonlocal_narrowed.impl.cpp nonlocal_narrowed.py
-0 69 main()
-24 7 def __init__(self, v: int) -> None:
-29 8 self.v = v
-f 25 30 7 __init__
-45 12 def __init__(self, v: int) -> None:
-50 13 super().__init__(v)
-52 14 self.w = v * 2
-f 46 53 12 __init__
-69 20 def clear() -> None:
-74 22 n = None
-f 70 75 20 clear
-83 17 def none_again() -> None:
-90 18 n: Node | None = Node(1)
-94 20 def clear() -> None:
-95 24 if n is not None:
-96 25 print(n.v)
-97 26 clear()
-99 27 try:
-101 28 print(n.v)
-l 100 102
-104 30 print("AttributeError:", e)
-l 103 105
-106 27 try:
-f 84 108 17 none_again
-110 36 def clear() -> None:
-115 38 m = None
-f 111 116 36 clear
-124 33 def subclass_again() -> None:
-131 34 m: Node | None = Big(2)
-135 36 def clear() -> None:
-136 40 if isinstance(m, Big):
-137 41 print(m.w)
-138 42 clear()
-140 43 try:
-142 44 print(m.w)
-l 141 144
-146 46 print("AttributeError:", e)
-l 145 147
-148 43 try:
-f 125 150 33 subclass_again
-152 52 def change() -> None:
-157 54 u = "three"
-f 153 159 52 change
-167 49 def union_again() -> None:
-173 50 u: int | str = 3
-175 52 def change() -> None:
-176 56 if isinstance(u, int):
-177 57 print(u + 1)
-178 58 change()
-181 59 print(u)
-f 168 182 49 union_again
-185 62 def main() -> None:
-190 63 none_again()
-192 64 subclass_again()
-194 65 union_again()
-f 186 196 62 main
+0 104 main()
+25 8 def __init__(self, v: int) -> None:
+30 9 self.v = v
+f 26 31 8 __init__
+46 13 def __init__(self, v: int) -> None:
+51 14 super().__init__(v)
+53 15 self.w = v * 2
+f 47 54 13 __init__
+70 21 def clear() -> None:
+75 23 n = None
+f 71 76 21 clear
+84 18 def none_again() -> None:
+91 19 n: Node | None = Node(1)
+95 21 def clear() -> None:
+96 25 if n is not None:
+97 26 print(n.v)
+98 27 clear()
+100 28 try:
+102 29 print(n.v)
+l 101 103
+105 31 print("AttributeError:", e)
+l 104 106
+107 28 try:
+f 85 109 18 none_again
+111 37 def clear() -> None:
+116 39 m = None
+f 112 117 37 clear
+125 34 def subclass_again() -> None:
+132 35 m: Node | None = Big(2)
+136 37 def clear() -> None:
+137 41 if isinstance(m, Big):
+138 42 print(m.w)
+139 43 clear()
+141 44 try:
+143 45 print(m.w)
+l 142 145
+147 47 print("AttributeError:", e)
+l 146 148
+149 44 try:
+f 126 151 34 subclass_again
+153 53 def change() -> None:
+158 55 u = "three"
+f 154 160 53 change
+168 50 def union_again() -> None:
+174 51 u: int | str = 3
+176 53 def change() -> None:
+177 57 if isinstance(u, int):
+178 58 print(u + 1)
+179 59 change()
+182 60 print(u)
+f 169 183 50 union_again
+185 72 def clear() -> None:
+190 74 n = None
+f 186 191 72 clear
+199 63 def loop_before_def() -> None:
+206 64 n: Node | None = Node(3)
+210 65 if n is not None:
+211 66 i = 0
+212 67 while i < 2:
+214 68 try:
+216 69 print(n.v)
+l 215 217
+219 71 print("AttributeError:", e)
+l 218 220
+221 68 try:
+222 72 def clear() -> None:
+223 75 clear()
+225 76 i += 1
+f 200 228 63 loop_before_def
+230 88 def clear() -> None:
+235 90 m = None
+f 231 236 88 clear
+244 79 def loop_before_def_subclass() -> None:
+252 80 m: Node | None = Big(4)
+256 81 if isinstance(m, Big):
+257 82 i = 0
+258 83 while i < 2:
+260 84 try:
+262 85 print(m.w)
+l 261 264
+266 87 print("AttributeError:", e)
+l 265 267
+268 84 try:
+269 88 def clear() -> None:
+270 91 clear()
+272 92 i += 1
+f 245 275 79 loop_before_def_subclass
+278 95 def main() -> None:
+283 96 none_again()
+285 97 subclass_again()
+287 98 union_again()
+289 99 loop_before_def()
+291 100 loop_before_def_subclass()
+f 279 293 95 main

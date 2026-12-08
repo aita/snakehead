@@ -6,7 +6,8 @@
 //
 // A local narrowed by `is not None` (or isinstance()) that a nested function sets to None through
 // `nonlocal` (Python's typing does not see the call): read again where it is used, so that an
-// attribute read is CPython's AttributeError, catchable.
+// attribute read is CPython's AttributeError, catchable. The read of the second loop iteration
+// comes before the nested def in source order: the local is a cell from its declaration.
 module;
 
 #include <string>
@@ -48,31 +49,31 @@ std::string union_repr_(const std::variant<Ts...>& v)
 
 export namespace snk::nonlocal_narrowed {
 
-// L6: class Node:
+// L7: class Node:
 struct Node : snakehead::Object {
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
     snakehead::Int v{};
 
-    // L7: def __init__(self, v: int) -> None:
+    // L8: def __init__(self, v: int) -> None:
     void init_(snakehead::Int v);
 
     void trace_fields(snakehead::Tracer& t) const;
 };
 
-// L11: class Big(Node):
+// L12: class Big(Node):
 struct Big : Node {
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
     snakehead::Int w{};
 
-    // L12: def __init__(self, v: int) -> None:
+    // L13: def __init__(self, v: int) -> None:
     void init_(snakehead::Int v);
 
     void trace_fields(snakehead::Tracer& t) const;
 };
 
-// L20: def clear() -> None:
+// L21: def clear() -> None:
 struct clear_closure_0 {
     snakehead::Cell<Node*>* n;
     void operator()();
@@ -80,10 +81,10 @@ struct clear_closure_0 {
     void trace_fields(snakehead::Tracer& t) const;
 };
 
-// L17: def none_again() -> None:
+// L18: def none_again() -> None:
 void none_again();
 
-// L36: def clear() -> None:
+// L37: def clear() -> None:
 struct clear_closure_1 {
     snakehead::Cell<Node*>* m;
     void operator()();
@@ -91,10 +92,10 @@ struct clear_closure_1 {
     void trace_fields(snakehead::Tracer& t) const;
 };
 
-// L33: def subclass_again() -> None:
+// L34: def subclass_again() -> None:
 void subclass_again();
 
-// L52: def change() -> None:
+// L53: def change() -> None:
 struct change_closure_2 {
     snakehead::Cell<std::variant<snakehead::Int, snakehead::str>>* u;
     void operator()();
@@ -102,10 +103,32 @@ struct change_closure_2 {
     void trace_fields(snakehead::Tracer& t) const;
 };
 
-// L49: def union_again() -> None:
+// L50: def union_again() -> None:
 void union_again();
 
-// L62: def main() -> None:
+// L72: def clear() -> None:
+struct clear_closure_3 {
+    snakehead::Cell<Node*>* n;
+    void operator()();
+
+    void trace_fields(snakehead::Tracer& t) const;
+};
+
+// L63: def loop_before_def() -> None:
+void loop_before_def();
+
+// L88: def clear() -> None:
+struct clear_closure_4 {
+    snakehead::Cell<Node*>* m;
+    void operator()();
+
+    void trace_fields(snakehead::Tracer& t) const;
+};
+
+// L79: def loop_before_def_subclass() -> None:
+void loop_before_def_subclass();
+
+// L95: def main() -> None:
 void main();
 
 }  // namespace snk::nonlocal_narrowed

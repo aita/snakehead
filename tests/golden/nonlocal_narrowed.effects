@@ -1,9 +1,13 @@
 Node.__init__: noraise; noalloc
 Big.__init__: noraise; noalloc
-none_again: may raise AttributeError; may allocate: line 18 allocates a Node object (it escapes: stored in a variable a closure shares at line 18)
-subclass_again: may raise TypeError, AttributeError; may allocate: line 34 allocates a Big object (it escapes: stored in a variable a closure shares at line 34)
-union_again: may raise TypeError; may allocate: line 52 makes a function value, which allocates
-main: may raise AttributeError, TypeError; may allocate: line 63 calls none_again, which allocates a Node object (it escapes: stored in a variable a closure shares at line 18) (line 18)
-clear (line 20): noraise; noalloc
-clear (line 36): noraise; noalloc
-change (line 52): noraise; noalloc
+none_again: may raise AttributeError; may allocate: line 19 allocates a Node object (it escapes: stored in a variable a closure shares at line 19)
+subclass_again: may raise TypeError, AttributeError; may allocate: line 35 allocates a Big object (it escapes: stored in a variable a closure shares at line 35)
+union_again: may raise TypeError; may allocate: line 53 makes a function value, which allocates
+loop_before_def: noraise; may allocate: line 64 allocates a Node object (it escapes: stored in a variable a closure shares at line 64)
+loop_before_def_subclass: may raise TypeError; may allocate: line 80 allocates a Big object (it escapes: stored in a variable a closure shares at line 80)
+main: may raise AttributeError, TypeError; may allocate: line 96 calls none_again, which allocates a Node object (it escapes: stored in a variable a closure shares at line 19) (line 19)
+clear (line 21): noraise; noalloc
+clear (line 37): noraise; noalloc
+change (line 53): noraise; noalloc
+clear (line 72): noraise; noalloc
+clear (line 88): noraise; noalloc
