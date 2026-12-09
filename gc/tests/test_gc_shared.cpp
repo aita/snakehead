@@ -5,8 +5,9 @@
  * L_s with the pacer's debt (N5).
  *
  * One thread plays every region here (a Heap::Scope at a time), so each
- * interleaving is the one written; test_gc_shared_stress.cpp races real
- * threads.
+ * interleaving is the one written. (A stress test that raced real threads ran
+ * under the engine's region pool, and went with it; the shared heap is out of
+ * use since execution model v5.)
  */
 #include "check.hpp"
 #include "shared_test.hpp"

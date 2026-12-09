@@ -1,6 +1,6 @@
 /*
  * What the tests of the shared heap and of promotion share (test_gc_shared.cpp,
- * test_gc_promotion.cpp, test_gc_shared_stress.cpp): an object with three
+ * test_gc_promotion.cpp): an object with three
  * reference fields in the three kinds (data, region-bound, with a finalizer),
  * a region to make them in (a heap, its "locals" as roots), module-level
  * slots, and a whole shared cycle driven on one thread.
