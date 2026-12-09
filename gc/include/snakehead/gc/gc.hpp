@@ -718,9 +718,12 @@ inline bool in_finalizer() noexcept { return detail::current->state.in_finalizer
  * is handed over and marked grey, so it and what it reaches outlive the sweep
  * (one an earlier one reaches waits: if it is still unreached at a later mark,
  * after its holder's user let go of it, it is handed over then). What a handed
- * over object reaches is traced by the collector's steps, not the finish, so
- * the pause does not grow by it; the next finish hands over the next
- * candidate, and once the candidates are used up one final pass traces the
+ * over object reaches is traced within the finish's budget (the step's left
+ * over, a slice's in collect_until()) before the next candidate is considered,
+ * so one finish hands over every candidate whose graph fits; what is left is
+ * traced by the collector's steps, not the finish, so the pause does not grow
+ * by it, and the next finish goes on with the next candidates (
+ * not one a finish). Once the candidates are used up one final pass traces the
  * roots and the rescans again and ends the mark. An object handed over is a root
  * until it is taken. What its user does with it (Snakehead's runtime closes a
  * generator, running script code) is the user's to do outside the collector, at
@@ -870,10 +873,10 @@ struct BoxReport {
     std::int64_t used_ns = 0;           /* from the call to its last clock read */
     std::int64_t longest_slice_ns = 0;  /* the longest cut step */
     std::int64_t start_mark_ns = 0;     /* the uncut steps (0: not run in this call) */
-    std::int64_t finish_mark_ns = 0;
+    std::int64_t finish_mark_ns = 0;    /* all the mark's finishes in this call (see finishes) */
     std::int64_t sweep_start_ns = 0;
     bool started_mark = false;
-    bool finished_mark = false;
+    bool finished_mark = false;         /* the mark ended in this call (its last finish) */
     bool idle = false;                  /* at return: no mark or sweep under way, and none due */
     bool overrun = false;               /* used_ns > box_ns + overrun_margin_ns */
     std::uint32_t slices = 0;
@@ -892,6 +895,10 @@ struct BoxReport {
     std::uint64_t log_marked = 0;       /* entries of the barrier's log marked in the slices (a slice of the log is
                                            up to slice_marks entries; it counts in most_marks_in_slice) */
     bool log_closed = false;            /* the mark under way at the box's end has its log closed (shade()) */
+    std::uint32_t finishes = 0;         /* the mark's finishes run in this call: one ends the mark, and each one
+                                           before it handed over kept objects and left the mark open */
+    std::int64_t longest_finish_ns = 0; /* the longest of them */
+    std::uint64_t objects_handed_over = 0; /* kept objects (Type::keep) the finishes handed over */
 };
 
 /* The collector's work until the clock reaches deadline_ns: the sweep under way,

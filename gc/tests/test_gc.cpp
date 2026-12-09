@@ -650,6 +650,119 @@ TEST(gc_marks_what_a_kept_object_reaches_in_steps)
 
 namespace {
 
+/* A dropped generator, with a finalizer of its own, so that a test can count its
+ * finalizers apart from the garbage's. */
+int dropped_finalized = 0;
+
+void count_dropped(Object *) noexcept
+{
+    ++dropped_finalized;
+}
+
+struct Dropped : Object {
+    static const Type info;
+    Object *held = nullptr;
+    bool pending = true;
+};
+
+void trace_dropped(Object *o, Tracer &t) noexcept
+{
+    t.mark(static_cast<Dropped *>(o)->held);
+}
+
+bool keep_dropped(const Object *o) noexcept
+{
+    return static_cast<const Dropped *>(o)->pending;
+}
+
+const Type Dropped::info{sizeof(Dropped), &trace_dropped, &count_dropped, true, 7, nullptr, nullptr, false, nullptr,
+                         &keep_dropped};
+
+constexpr std::size_t many_dropped = 10000;
+
+/* many_dropped dropped generators, each holding a node, then garbage enough for a mark to be
+ * due (at least 1 MiB allocated). */
+void drop_many() noexcept
+{
+    for (std::size_t i = 0; i < many_dropped; ++i) {
+        Dropped *d = make<Dropped>();
+        d->held = make<Node>();
+    }
+    for (std::size_t i = 0; i < 70000; ++i)
+        (void)make<Node>();
+}
+
+/* What the runtime does with them: closes every one handed over (pending no more); whole
+ * collections then free them. How many were taken. */
+std::size_t close_all_dropped() noexcept
+{
+    std::size_t n = 0;
+    while (Object *o = snakehead::gc::take_kept()) {
+        static_cast<Dropped *>(o)->pending = false;
+        ++n;
+    }
+    return n;
+}
+
+}  // namespace
+
+/* : a finish hands over every kept object whose graph fits its budget, not one: 10k dropped
+ * generators (a scene unload) are handed over in one mark in far fewer steps than 10k (before,
+ * one a finish and one finish a step: 10k+1 steps), and all their finalizers run once they are
+ * closed (SPEC 8.1: at the collection after the one that found them). */
+TEST(gc_hands_over_many_kept_objects_in_few_steps)
+{
+    full_collection();
+    dropped_finalized = 0;
+    drop_many();
+    /* a box already over resets what the steps pace by: the steps below get their least budget
+     * (256 objects), not one for all that was just allocated */
+    (void)snakehead::gc::collect_until(0);
+    std::size_t steps = 0;
+    while (!snakehead::gc::sweeping() && steps < 100000) {
+        CHECK(snakehead::gc::collect_step() == Status::ok);
+        ++steps;
+    }
+    CHECK(snakehead::gc::sweeping());
+    /* (256 objects a step: 20k objects to trace for them, about 80 steps) */
+    CHECK(steps < many_dropped / 16);
+    CHECK_EQ(snakehead::gc::kept_count(), many_dropped);
+    CHECK_EQ(dropped_finalized, 0);
+    finish_cycle();
+    CHECK_EQ(close_all_dropped(), many_dropped);
+    full_collection();
+    full_collection();
+    CHECK_EQ(dropped_finalized, static_cast<int>(many_dropped));
+    CHECK_EQ(snakehead::gc::kept_count(), 0);
+}
+
+/* : the same in a time box: every finish counts in the report, not only the last. */
+TEST(gc_box_reports_every_finish)
+{
+    full_collection();
+    dropped_finalized = 0;
+    drop_many();
+    snakehead::gc::BoxReport rep;
+    for (int k = 0; k < 16 && !rep.finished_mark; ++k)
+        CHECK(snakehead::gc::collect_until(snakehead::gc::now_ns() + 10'000'000'000LL, &rep) == Status::ok);
+    CHECK(rep.finished_mark);
+    CHECK_EQ(rep.objects_handed_over, many_dropped);
+    CHECK_EQ(snakehead::gc::kept_count(), many_dropped);
+    /* the first finish, the ones that went on handing over, and the final pass */
+    CHECK(rep.finishes >= 2);
+    CHECK(rep.finishes < many_dropped / 16);
+    CHECK(rep.finish_mark_ns >= rep.longest_finish_ns);
+    CHECK(rep.longest_finish_ns >= 0);
+    CHECK(rep.used_ns >= rep.finish_mark_ns);
+    finish_cycle();
+    CHECK_EQ(close_all_dropped(), many_dropped);
+    full_collection();
+    full_collection();
+    CHECK_EQ(dropped_finalized, static_cast<int>(many_dropped));
+}
+
+namespace {
+
 int finalizer_checks = 0;
 
 void finalizer_tries_what_it_may_not(Object *) noexcept

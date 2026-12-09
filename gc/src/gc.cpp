@@ -223,8 +223,9 @@ struct Records {
     std::vector<Object *> unreached;
     /* : the mark's keep phase. The reachability snapshot (roots and rescans
      * traced, the candidates in `unreached`) is taken once; the candidates are
-     * then handed over one per finish, each marked grey for the steps to trace,
-     * so the finish does not grow by a dropped generator's graph. `keep_cursor`
+     * then handed over in turn, each marked grey and traced within the finish's
+     * budget, the rest left to the steps, so the finish does not grow by a
+     * dropped generator's graph (hand_over_within()). `keep_cursor`
      * is the next candidate to consider in the snapshot; once it is exhausted a
      * final pass traces the roots and rescans again (script ran between steps,
      * and they change without the barrier), hands over any candidate it finds,
@@ -1275,10 +1276,7 @@ void retrace_for_keep(Heap &h, Records &r, Tracer &t) noexcept
 }
 
 /* Hand over and mark grey the next candidate in r.unreached that no earlier one
- * reached (marked) and whose type still keeps it. What it reaches is traced by
- * the collector's steps, not this pause (a dropped generator that holds a
- * big graph, a scene unloaded while one over it is suspended, does not grow the
- * finish). Whether one was handed over. */
+ * reached (marked) and whose type still keeps it. Whether one was handed over. */
 bool hand_over_next(Records &r, Tracer &t) noexcept
 {
     while (r.keep_cursor < r.unreached.size()) {
@@ -1293,16 +1291,58 @@ bool hand_over_next(Records &r, Tracer &t) noexcept
     return false;
 }
 
+void drain_slice(Heap &h, Records &r, Tracer &t, std::uint64_t max_objects, std::uint64_t max_marks,
+                 std::uint64_t *objects, std::uint64_t *marks, bool *cut) noexcept;
+
+/* What one finish may trace of the graphs of the objects it hands over: objects
+ * traced and references marked, used up as it goes; what is left over is the steps' to trace.
+ * The finish reports how many objects it handed over, and whether it traced the roots and the
+ * rescans again (the keep phase's first and final passes, the finish's long part). */
+struct KeepBudget {
+    std::uint64_t objects = 0;
+    std::uint64_t marks = 0;
+    std::uint64_t handed = 0;
+    bool retraced = false;
+};
+
+constexpr std::uint64_t unbounded = ~std::uint64_t{0};
+
+/* Hand over the candidates in turn, from the keep cursor, each marked grey and what it reaches
+ * traced within the budget before the next is considered: so that one an earlier one reaches is
+ * not handed over with it (it waits for a later collection, the close order). Stops when
+ * the budget leaves grey objects: the steps trace them (a dropped generator that holds a
+ * big graph, a scene unloaded while one over it is suspended, does not grow the finish), and the
+ * next finish goes on from the cursor. So a finish hands over every candidate whose graph fits
+ * its budget, not one (N dropped generators kept the mark open N+1 steps). Whether one was
+ * handed over. */
+bool hand_over_within(Heap &h, Records &r, Tracer &t, KeepBudget &b) noexcept
+{
+    bool any = false;
+    while (hand_over_next(r, t)) {
+        any = true;
+        b.handed += 1;
+        std::uint64_t done = 0;
+        std::uint64_t marks = 0;
+        bool cut = false;
+        drain_slice(h, r, t, b.objects, b.marks, &done, &marks, &cut);
+        b.objects -= done < b.objects ? done : b.objects;
+        b.marks -= marks < b.marks ? marks : b.marks;
+        if (grey_left(h, r))
+            break;
+    }
+    return any;
+}
+
 /* A mark's uncut finish, short of the sweep's start: the barrier's log marked
  * and the grey drained, the roots and the rescanned objects traced again, the
  * unreached objects their type keeps handed over (marked grey), the finalizers
- * of the unreached run. When an object is handed over the mark does not end here:
- * the steps trace what it reaches, and the next finish continues with
- * the following candidate. Once the candidates are exhausted a final pass
- * traces the roots and the rescans again (they change without the barrier while
- * the mark is open) and hands over any it finds; with none left it ends the
- * mark. */
-Status end_mark(Heap &h, Records &r) noexcept
+ * of the unreached run. When objects are handed over the mark does not end here:
+ * the finish traces what they reach within its budget (above), the steps
+ * trace the rest, and the next finish continues with the following candidates.
+ * Once the candidates are exhausted a final pass traces the roots and the
+ * rescans again (they change without the barrier while the mark is open) and
+ * hands over any it finds; with none left it ends the mark. */
+Status end_mark(Heap &h, Records &r, KeepBudget &b) noexcept
 {
     detail::State &s = h.state;
     Tracer t = marker(h);
@@ -1310,21 +1350,23 @@ Status end_mark(Heap &h, Records &r) noexcept
         /* One reachability snapshot for the whole keep phase. No kept object: the
          * mark ends here, as it did before the keep graphs were traced in steps. */
         retrace_for_keep(h, r, t);
+        b.retraced = true;
         r.keep_snapshot = true;
         r.keep_final_done = false;
         r.keep_cursor = 0;
-        if (hand_over_next(r, t))
+        if (hand_over_within(h, r, t, b))
             return Status::ok;
     } else {
-        if (hand_over_next(r, t))
+        if (hand_over_within(h, r, t, b))
             return Status::ok;
         if (!r.keep_final_done) {
             /* The keep phase's snapshot is used up: catch what changed while its graphs
              * were traced, and hand over anything newly unreached (another final pass
              * follows the tracing of what it hands over). */
             retrace_for_keep(h, r, t);
+            b.retraced = true;
             r.keep_cursor = 0;
-            if (hand_over_next(r, t)) {
+            if (hand_over_within(h, r, t, b)) {
                 r.keep_final_done = false;
                 return Status::ok;
             }
@@ -1373,9 +1415,9 @@ Status end_mark(Heap &h, Records &r) noexcept
     return verified ? Status::ok : Status::mark_missed;
 }
 
-Status finish_mark(Heap &h, Records &r) noexcept
+Status finish_mark(Heap &h, Records &r, KeepBudget &b) noexcept
 {
-    const Status st = end_mark(h, r);
+    const Status st = end_mark(h, r, b);
     /* Kept objects are on the grey stack: the steps trace them, and a later finish ends
      * the mark. The sweep starts only then. */
     if (!h.state.marking)
@@ -1620,12 +1662,33 @@ Status collect_step() noexcept
         start_mark(h, r);
     }
     Tracer t = marker(h);
-    /* Paced by allocation: about one object traced per 16 bytes allocated, at least 256. */
-    const std::int64_t budget = r.test_mode ? 1 : static_cast<std::int64_t>(since_step / 16 > 256 ? since_step / 16 : 256);
-    drain(h, r, t, budget);
-    if (!grey_left(h, r))
-        return finish_mark(h, r);
-    log_lap(h, r, r.drain_logged, r.drain_traced);
+    /* Paced by allocation: about one object traced per 16 bytes allocated, at least 256. A finish
+     * that hands kept objects over leaves the mark open; the step goes on with what is left
+     * of its budget, tracing what they reach and handing over the next ones (one finish a
+     * step kept the mark open a step per dropped generator), but runs at most one pass over the
+     * roots and the rescans (the finish's long part). */
+    std::uint64_t budget = r.test_mode ? 1 : (since_step / 16 > 256 ? since_step / 16 : 256);
+    std::uint64_t logged = 0;
+    std::uint64_t traced = 0;
+    for (;;) {
+        const std::uint64_t n = drain(h, r, t, static_cast<std::int64_t>(budget));
+        logged += r.drain_logged;
+        traced += r.drain_traced;
+        budget -= n < budget ? n : budget;
+        if (grey_left(h, r))
+            break;
+        KeepBudget b;
+        b.objects = budget;
+        b.marks = unbounded;
+        const Status st = finish_mark(h, r, b);
+        if (!s.marking || st != Status::ok)
+            return st;
+        traced += budget - b.objects;
+        budget = b.objects;
+        if (budget == 0 || b.retraced)
+            break;
+    }
+    log_lap(h, r, logged, traced);
     return Status::ok;
 }
 
@@ -1675,7 +1738,10 @@ Status collect() noexcept
     while (h.state.marking) {
         Tracer t = marker(h);
         drain(h, r, t, -1);
-        st = finish_mark(h, r);
+        KeepBudget b;
+        b.objects = unbounded;
+        b.marks = unbounded;
+        st = finish_mark(h, r, b);
     }
     sweep_some(h, r, -1);
     return st;
@@ -1998,10 +2064,19 @@ Status collect_until(std::int64_t deadline_ns, BoxReport *report) noexcept
             rep.pieces += cut ? 1 : 0;
         } else if (s.marking) {
             /* uncut: the mark's finish, then the sweep's start. A finish that hands over kept
-             * objects only marks them grey and leaves the mark open: the next slices trace
-             * what they reach, and a later pass ends it. */
-            st = end_mark(h, r);
+             * objects traces what they reach within a slice's budget and leaves the mark
+             * open: the next slices trace the rest, a later finish hands over the next ones, and
+             * a later pass ends it. Every finish counts in the report. */
+            KeepBudget b;
+            b.objects = r.settings.slice_objects;
+            b.marks = r.settings.slice_marks;
+            st = end_mark(h, r, b);
             const std::int64_t finished = read_clock(r);
+            rep.finishes += 1;
+            rep.objects_handed_over += b.handed;
+            rep.finish_mark_ns += finished - now;
+            if (finished - now > rep.longest_finish_ns)
+                rep.longest_finish_ns = finished - now;
             if (s.marking) {
                 now = finished;
                 if (st != Status::ok)
@@ -2011,7 +2086,6 @@ Status collect_until(std::int64_t deadline_ns, BoxReport *report) noexcept
             start_sweep(h, r);
             const std::int64_t swept = read_clock(r);
             rep.finished_mark = true;
-            rep.finish_mark_ns = finished - now;
             rep.sweep_start_ns = swept - finished;
             now = swept;
             if (st != Status::ok)

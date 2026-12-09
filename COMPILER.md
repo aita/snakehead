@@ -1694,12 +1694,16 @@ every heap class
 - Dropped generators (SPEC.md 5.2 A8, G1): a generator that closes has a keep test in its
   `gc_type` (`snakehead::keep_suspended<G>`: suspended, not before its start, finished or
   running). At a mark's finish, after the rescans, the collector takes one reachability snapshot
-  (its rescan record is every generator, in the order they were made) and then hands over, one
-  per finish, each unreached one the test answers true for and no earlier one reaches, marked
-  grey (`snakehead::gc::take_kept()`: a root until taken). What a handed-over one reaches is
-  traced by the collector's steps, not the finish's pause (a dropped generator over an
-  unloaded scene does not grow the pause by the scene's size); one that another dropped generator
-  holds waits for a later mark, after its holder was closed. When the candidates are used up a
+  (its rescan record is every generator, in the order they were made) and then hands over, in
+  turn, each unreached one the test answers true for and no earlier one reaches, marked grey
+  (`snakehead::gc::take_kept()`: a root until taken). What a handed-over one reaches is traced
+  within the finish's budget (what is left of the step's, or a slice's in `collect_until`) before
+  the next is considered, so a finish hands over every one whose graph fits (one a finish
+  kept the mark open a step per dropped generator, 10k frames for a scene unload with 10k of
+  them); the rest is traced by the collector's steps, not the finish's pause (a dropped
+  generator over an unloaded scene does not grow the pause by the scene's size), and the next
+  finish goes on. A step runs at most one pass over the roots and the rescans. One that another
+  dropped generator holds waits for a later mark, after its holder was closed. When the candidates are used up a
   final pass traces the roots and the rescans again (they change without the barrier while the
   mark is open) and ends the mark. The runtime
   then closes them, the last made first, each under a host entry
@@ -4002,9 +4006,12 @@ handling of the above exception, another exception occurred:", then the second (
   when the collector reclaims it (under a host) or at a stand-alone program's end, where CPython
   closes it as its last reference goes (SPEC.md 5.2 A8, 8.1 item 1). **A generator a named
   variable still holds when its function returns** (`g = gen()`, then `break` out of `for x in
-  g`) is not closed at that return: its `finally` runs at the collection or the program's
-  end, or never within the program's lifetime, and CPython's `Exception ignored in: <generator
-  ...>` report for an exception it raises appears at that later point or not at all. A `for` loop
+  g`) is not closed at that return: its `finally` runs after the collection that finds it
+  or at the program's end, and CPython's `Exception ignored in: <generator ...>` report for an
+  exception it raises appears at that later point. It is never closed only when the program ends
+  first and its end closes nothing (under a host that returns before a collection finds it and
+  does not call `snakehead::close_suspended_generators()`; a stand-alone program's fatal error or
+  its end's close limit: SPEC.md 8.1 item 1). A `for` loop
   whose only iterator is the generated object (`for x in gen()`) still calls `close()` at once,
   as CPython does (5.2 A8; `tests/cases/generator_scope_exit.py` pins both sides).
 - A conversion to int past 64 bits (`int(1e300)`, until C9), which stays a fault no except clause

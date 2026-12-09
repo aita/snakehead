@@ -12,7 +12,7 @@
  * - freed: the dropped ones' type has no keep test (they are freed);
  * - kept: their type keeps them (handed over, their chains traced in the steps).
  *
- * Reports the median of the mark's finish (BoxReport::finish_mark_ns) and of the
+ * Reports the median of the mark's longest finish (BoxReport::longest_finish_ns) and of the
  * whole mark (used_ns, its slices) over the runs, each a whole collection by
  * collect_until() with a long box. Not part of the test runners; build it
  * optimized with the collector alone, from snakehead/gc:
@@ -137,7 +137,7 @@ std::int64_t run(const char *shape, std::size_t live, std::size_t dropped, std::
             if (snakehead::gc::collect_until(far_deadline(), &rep) != Status::ok)
                 return -1;
             if (rep.finished_mark) {
-                finishes.push_back(rep.finish_mark_ns);
+                finishes.push_back(rep.longest_finish_ns);
                 used.push_back(rep.used_ns);
                 slices.push_back(static_cast<std::int64_t>(rep.slices));
                 break;
