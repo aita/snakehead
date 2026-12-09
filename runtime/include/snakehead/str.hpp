@@ -767,13 +767,18 @@ void write_line(std::FILE* stream, const std::string& line);
 using LineSink = void (*)(std::FILE* stream, const std::string& line, void* data);
 void set_line_sink(LineSink sink, void* data);
 
+// One write of print() (an argument, a separator, the end) added to [text], as CPython's stream
+// encodes each: a lone surrogate on stdout raises UnicodeEncodeError (strict) after writing
+// [text], the earlier writes; on stderr it becomes \udxxx (backslashreplace).
+void print_piece(std::FILE* stream, std::string& text, const std::string& piece);
+
 // print(a, b, ...) with Python's separator and end.
 template <class... Args>
 void print(const Args&... args)
 {
     std::string line;
     bool first = true;
-    ((line += (first ? "" : " "), line += str_text(args), first = false), ...);
+    ((first ? void() : void(line += ' '), print_piece(stdout, line, str_text(args)), first = false), ...);
     write_line(stdout, line);
 }
 
@@ -783,7 +788,7 @@ void print_stderr(const Args&... args)
 {
     std::string line;
     bool first = true;
-    ((line += (first ? "" : " "), line += str_text(args), first = false), ...);
+    ((first ? void() : void(line += ' '), print_piece(stderr, line, str_text(args)), first = false), ...);
     write_line(stderr, line);
 }
 
@@ -803,8 +808,8 @@ void print_to(std::FILE* stream, const S& sep, const E& end, const Args&... args
     const std::string between = str_text(sep);
     std::string text;
     bool first = true;
-    ((text += (first ? std::string() : between), text += str_text(args), first = false), ...);
-    text += str_text(end);
+    ((first ? void() : print_piece(stream, text, between), print_piece(stream, text, str_text(args)), first = false), ...);
+    print_piece(stream, text, str_text(end));
     write_text(stream, text);
 }
 template <class S, class E, class... Args>

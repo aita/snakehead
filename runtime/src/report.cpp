@@ -917,6 +917,18 @@ struct RawEntry {
 // into them), whose own entries follow. With [owners], the index of the entry each frame came
 // from, in the frames' order (materialize: a native entry becomes its own frames); with
 // [failed], for each entry whether an address of it had no answer from the symboliser.
+// What the program frames after an innermost holder at a bounded run's last address are (resolve).
+// With CodeView (Windows: MSVC, and clang there) they are the guard's function's own inline chain:
+// cut at the first, rep_tb_reread lost middle and first in the release profile. With DWARF
+// (Linux, macOS) they are the guard's function and the callers it was inlined into: kept,
+// rep_tb_reread, rep_tb_shared, rep_except_other and rep_note_reraise repeated the callers,
+// already at the first read of __traceback__, before any caller's entry exists to compare with.
+#if defined(_WIN32)
+constexpr bool inline_chain_after_holder = true;
+#else
+constexpr bool inline_chain_after_holder = false;
+#endif
+
 std::vector<TracebackFrame> resolve(const std::vector<RawEntry>& entries, std::vector<std::size_t>* owners = nullptr,
                                     std::vector<bool>* failed = nullptr)
 {
@@ -955,8 +967,11 @@ std::vector<TracebackFrame> resolve(const std::vector<RawEntry>& entries, std::v
             // the run's last address: where the record's holder (a runtime frame) lies between the
             // program's frames, only the first past it is the run's (the guard's function); the ones
             // outside belong to the callers, whose own entries follow. When the holder is innermost,
-            // the program frames after it are the guard's function's inline chain (first, middle and
-            // inner in one physical frame): all of them are the run's.
+            // the symbolisers differ (inline_chain_after_holder): DWARF gives the guard's function
+            // and then the callers it was inlined into, so with several addresses (the inner frames
+            // came from the earlier ones) only the first is the run's, as above; CodeView gives the
+            // guard's function's own inline chain (first, middle and inner in one physical frame),
+            // all of them the run's.
             std::size_t end = chain.size();
             const bool last = e.bounded && j == e.count - 1;
             std::vector<InProgram> where(chain.size());
@@ -975,7 +990,7 @@ std::vector<TracebackFrame> resolve(const std::vector<RawEntry>& entries, std::v
                             bool before = false;   // a program frame inside the holder: the holder is a runtime frame between
                             for (std::size_t g = 0; g + 1 < f; ++g)
                                 before = before || in[g];
-                            if (before) {
+                            if (before || (e.count > 1 && !inline_chain_after_holder)) {
                                 end = f + 1;
                                 break;
                             }

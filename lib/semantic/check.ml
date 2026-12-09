@@ -2019,9 +2019,15 @@ and builtin_print fs loc args (kws : A.keyword list) =
       v.cname_ <- cname;
       pre := !pre @ [ mk_stmt (Assign (v, x)) loc ];
       mk (Local v) x.ty x.loc in
-    (* every value first, in order *)
-    let held = List.mapi (fun k x ->
-        if simple x then x else hold (Hidden.print_arg k) (Hidden.print_arg_cpp k loc) x) vals in
+    (* every value first, in order; a module variable too where a later argument (or sep=,
+       end=) is held: a call there may assign it (the review's print(p, (p := P(2))); the
+       subset has no walrus, and a nested function writing a local makes it a cell, not simple) *)
+    let later_held k =
+      List.exists (fun (j, x) -> j > k && not (simple x)) (List.mapi (fun j x -> (j, x)) vals)
+      || List.exists (fun (_, x) -> not (simple x)) checked in
+    let held = List.mapi (fun k (x : expr) ->
+        let local = match x.e with Local v -> v.vglobal <> None | _ -> false in
+        if simple x && not (local && later_held k) then x else hold (Hidden.print_arg k) (Hidden.print_arg_cpp k loc) x) vals in
     (* then sep and end, in the order they are written *)
     let checked = List.map (fun (a, x) ->
         (a, if simple x then x else hold (Hidden.print_sep a) (Hidden.print_sep_cpp a loc) x)) checked in
@@ -3917,7 +3923,8 @@ and format_field (loc : A.loc) (v' : expr) conv spec : fpart =
       if String.for_all (fun c -> c >= '0' && c <= '9') digits then begin
         (* the fixed-point fast path, for a small precision; a larger one is CPython's too *)
         if v'.ty <> TFloat && v'.ty <> TInt then error loc "the format .Nf needs a number";
-        if String.length digits > 18 then error loc "Too many decimal digits in format string";
+        (* CPython's limit is sys.maxsize, the largest Int64 *)
+        if Int64.of_string_opt digits = None then error loc "Too many decimal digits in format string";
         match int_of_string_opt digits with
         | Some n when n <= 100 -> FFixed (to_float v', n)
         | _ -> generic ()
@@ -5696,6 +5703,14 @@ and check_try fs loc (body : A.stmt list) (handlers : A.handler list) (orelse : 
           | Some { desc = A.Tuple xs; _ } -> List.map one xs
           | Some x -> [ one x ] in
         let cls = List.fold_left common_base (List.hd classes) (List.tl classes) in
+        (* the function's own local of that name (a parameter, an earlier local, an enclosing
+           clause's `as` name): unbound after this clause, as CPython deletes the name *)
+        let unbind = match h.hname with
+          | Some n -> (
+            match List.assoc_opt n fs.scoped with
+            | Some v -> Some v
+            | None -> (match Hashtbl.find_opt fs.vars n with Some v when v.vglobal = None -> Some v | _ -> None))
+          | None -> None in
         let var, saved = (match h.hname with
           | Some n ->
             let v = new_var n (TClass cls) in
@@ -5718,7 +5733,7 @@ and check_try fs loc (body : A.stmt list) (handlers : A.handler list) (orelse : 
         fs.handler <- List.tl fs.handler;
         fs.scoped <- saved;
         Option.iter (fun n -> fs.unbound <- n :: fs.unbound) h.hname;
-        { htype = cls; hclasses = classes; hvar = var; hbody = body; hloc = h.hloc }) handlers
+        { htype = cls; hclasses = classes; hvar = var; hunbind = unbind; hbody = body; hloc = h.hloc }) handlers
   in
   fs.narrowed <- body_end;
   code_ran := body_ran;

@@ -1,0 +1,3 @@
+main: may raise ValueError; may allocate: line 9 allocates a str
+$init: may raise ValueError; may allocate: line 14 calls main, which allocates a str (line 9)
+$start: may raise ValueError; may allocate: line 14 calls $init, which calls main, which allocates a str (line 9)

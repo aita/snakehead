@@ -1,0 +1,4 @@
+show: noraise; may allocate: line 8 allocates a str
+main: noraise; may allocate: line 14 calls show, which allocates a str (line 8)
+$init: noraise; may allocate: line 24 calls main, which calls show, which allocates a str (line 8)
+$start: noraise; may allocate: line 24 calls $init, which calls main, which calls show, which allocates a str (line 8)

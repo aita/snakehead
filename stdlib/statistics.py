@@ -92,5 +92,5 @@ def fmean(data: Iterable[float]) -> float:
         values.append(x)
     n = len(values)
     if n == 0:
-        raise StatisticsError("mean requires at least one data point")
+        raise StatisticsError("fmean requires at least one data point")
     return math.fsum(values) / n

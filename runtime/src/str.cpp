@@ -1182,13 +1182,13 @@ Spec parse_spec(std::string_view s, char default_align = '>')
         p.zero = true;
         ++i;
     }
-    // a width or precision may name more digits than 64 bits hold: saturate, never overflow
+    // a width or precision above sys.maxsize (a dynamic spec's): CPython's ValueError (get_integer)
     auto add_digit = [](std::int64_t& v, char c) {
         const int d = c - '0';
         if (v > (std::numeric_limits<std::int64_t>::max() - d) / 10)
-            v = std::numeric_limits<std::int64_t>::max();
-        else
-            v = v * 10 + d;
+            fault_message(FaultKind::ValueError, "Too many decimal digits in format string",
+                          sizeof "Too many decimal digits in format string" - 1);
+        v = v * 10 + d;
     };
     if (i < s.size() && ascii_digit(s[i])) {
         p.width = 0;

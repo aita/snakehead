@@ -185,6 +185,10 @@ let cls (c : cls) =
   if c.printed && c.dataclass && c.drepr && find_method c "__repr__" = None && not (is_typeddict c) then
     List.iter (fun f -> match f.fty with
         | TAny -> error f.floc "%s, printed, has a field of Any: narrow the field before printing the class (its generated __repr__ has no text for an Any)" c.cname
+        | TFunc _ -> ()
+        | t when Types.mentions_any t ->
+          (* an Any inside (list[Any], dict[str, Any]): the same, its repr has none either *)
+          error f.floc "%s, printed, has a field of Any (a %s): narrow the field before printing the class (its generated __repr__ has no text for an Any)" c.cname (ty_name t)
         | _ -> ()) c.dfields;
   List.iter (fun f -> match f.fdefault with Some d -> outside ~top:false d | None -> ()) c.fields;
   (* a class made in two phases has its __init__ as the method init_ (every class with one but a

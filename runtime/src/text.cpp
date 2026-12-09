@@ -137,37 +137,68 @@ void set_line_sink(LineSink sink, void* data)
 
 namespace {
 
-// CPython's stdout errors: a str may keep a lone surrogate (chr(0xD800)), which its utf-8 codec
-// rejects; the position is the code point's.
-void check_printable(const std::string& line)
+// A str may keep a lone surrogate (chr(0xD800)): in its UTF-8 bytes ED A0..BF and a continuation
+// byte. Whether [s] holds one: only a string with an ED byte is looked at closely.
+bool has_surrogate(const std::string& s)
 {
-    std::size_t at = 0, position = 0;
-    while (at < line.size()) {
-        const auto b = static_cast<unsigned char>(line[at]);
-        const std::size_t len = b < 0x80 ? 1 : b >= 0xF0 ? 4 : b >= 0xE0 ? 3 : 2;
-        char32_t c = b;
-        if (len > 1) {
-            c = b & (0x3F >> (len - 1));
-            for (std::size_t k = 1; k < len && at + k < line.size(); ++k)
-                c = (c << 6) | (static_cast<unsigned char>(line[at + k]) & 0x3F);
-        }
-        if (c >= 0xD800 && c <= 0xDFFF) {
-            char text[160];
-            const int n = std::snprintf(text, sizeof text,
-                "'utf-8' codec can't encode character '\\u%04x' in position %zu: surrogates not allowed",
-                static_cast<unsigned>(c), position);
-            fault_message(FaultKind::UnicodeEncodeError, text, static_cast<std::size_t>(n));
-        }
-        at += len;
-        ++position;
-    }
+    const char* end = s.data() + s.size();
+    for (const char* p = s.data();
+         (p = static_cast<const char*>(std::memchr(p, 0xED, static_cast<std::size_t>(end - p)))) != nullptr; ++p)
+        if (p + 1 < end && static_cast<unsigned char>(p[1]) >= 0xA0)
+            return true;
+    return false;
+}
+
+bool surrogate_lead(const std::string& s, std::size_t at)
+{
+    return static_cast<unsigned char>(s[at]) == 0xED && at + 1 < s.size() && static_cast<unsigned char>(s[at + 1]) >= 0xA0;
+}
+
+char32_t surrogate_value(const std::string& s, std::size_t at)
+{
+    const unsigned c2 = at + 2 < s.size() ? static_cast<unsigned char>(s[at + 2]) : 0x80u;
+    return static_cast<char32_t>(0xD000u | ((static_cast<unsigned char>(s[at + 1]) & 0x3Fu) << 6) | (c2 & 0x3Fu));
 }
 
 }  // namespace
 
+void print_piece(std::FILE* stream, std::string& text, const std::string& piece)
+{
+    if (!has_surrogate(piece)) {
+        text += piece;
+        return;
+    }
+    if (stream == stderr) {
+        // CPython's stderr errors are backslashreplace: the surrogate as \udxxx
+        for (std::size_t at = 0; at < piece.size(); ++at) {
+            if (!surrogate_lead(piece, at)) {
+                text += piece[at];
+                continue;
+            }
+            char esc[8];
+            std::snprintf(esc, sizeof esc, "\\u%04x", static_cast<unsigned>(surrogate_value(piece, at)));
+            text += esc;
+            at += 2;
+        }
+        return;
+    }
+    // stdout's are strict: this piece's write fails, after the earlier ones went out; the
+    // position is the code point's in the piece
+    std::size_t position = 0, at = 0;
+    for (; !surrogate_lead(piece, at); ++at)
+        if ((static_cast<unsigned char>(piece[at]) & 0xC0) != 0x80)
+            ++position;
+    if (!text.empty())
+        write_text(stream, text);
+    char message[160];
+    const int n = std::snprintf(message, sizeof message,
+        "'utf-8' codec can't encode character '\\u%04x' in position %zu: surrogates not allowed",
+        static_cast<unsigned>(surrogate_value(piece, at)), position);
+    fault_message(FaultKind::UnicodeEncodeError, message, static_cast<std::size_t>(n));
+}
+
 void write_line(std::FILE* stream, const std::string& line)
 {
-    check_printable(line);
     LineSink sink = nullptr;
     void* data = nullptr;
     {

@@ -368,22 +368,30 @@ let rec ty_key = function
 
 let unique_generator_locals (f : func) =
   if f.generator <> None then begin
-    let seen = Hashtbl.create 8 in
     let gname = Context.func_cname f in
     let key (v : var) = ty_key v.vty ^ (if v.raw then "#raw" else "") ^ (if v.boxed then "#boxed" else "") in
+    let vars = List.map (fun p -> p.pvar) f.fsig.params
+               @ List.sort (fun (a : var) b -> compare a.vid b.vid) (collect_vars [] f.body) in
+    (* every C++ name the function's variables have, before any renaming: a new name must be
+       none of them (a user's `e_1` beside two `e`s) *)
+    let used = Hashtbl.create 16 in
+    List.iter (fun (v : var) -> Hashtbl.replace used v.cname_ ()) vars;
+    (* a field per C++ name: shared only by variables of the same Python name and type (an
+       except clause's `as` name and another clause's of the same class) *)
+    let seen = Hashtbl.create 8 in
     let add (v : var) =
       match Hashtbl.find_opt seen v.cname_ with
-      | None -> Hashtbl.replace seen v.cname_ (key v)
-      | Some k when k = key v -> ()
+      | None -> Hashtbl.replace seen v.cname_ (v.vname, key v)
+      | Some (n, k) when n = v.vname && k = key v -> ()
       | Some _ ->
         let rec pick i =
           let n = Printf.sprintf "%s_%d" v.cname_ i in
-          if n = gname || Hashtbl.mem seen n then pick (i + 1) else n in
+          if n = gname || Hashtbl.mem used n then pick (i + 1) else n in
         let n = pick 1 in
         v.cname_ <- n;
-        Hashtbl.replace seen n (key v) in
-    List.iter add (List.map (fun p -> p.pvar) f.fsig.params);
-    List.sort (fun (a : var) b -> compare a.vid b.vid) (collect_vars [] f.body) |> List.iter add
+        Hashtbl.replace used n ();
+        Hashtbl.replace seen n (v.vname, key v) in
+    List.iter add vars
   end
 
 (* -- the order of a module's definitions ------------------------------------------ *)

@@ -1,0 +1,34 @@
+snakehead-sourcemap 1
+file except_as_parameter_rebound.cppm except_as_parameter_rebound.py
+file except_as_parameter_rebound.impl.cpp except_as_parameter_rebound.py
+21 6 def parse(e: str) -> int:
+26 7 n = -1
+27 8 try:
+30 9 n = int(e)
+l 28 32
+34 11 print("bad", str(e))
+l 33 35
+36 8 try:
+37 12 e = "fallback"
+38 13 print("then", e)
+39 14 return n
+f 22 40 6 parse
+43 17 def first(words: list[str]) -> str:
+50 18 w = "none"
+51 19 for x in words:
+53 20 try:
+57 21 return str(int(x))
+l 54 61
+64 23 print("skip", x, str(w))
+l 62 65
+66 20 try:
+69 24 w = "after " + x
+70 25 print("last", w)
+72 26 return "none"
+f 44 73 17 first
+76 29 def main() -> None:
+82 30 print(parse("3"), parse("x"))
+88 31 print(first(["a", "b", "7"]))
+f 77 93 29 main
+96 34 main()
+f 97 103 1 <module>

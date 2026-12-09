@@ -298,9 +298,35 @@ def linked_with_lto(exe: str) -> bool:
 
 # Known line differences on Windows: CodeView debug information (MSVC, and clang there) maps an
 # operand split onto a continuation line back to its statement's first line (COMPILER.md
-# "Continuation lines in the source map"). The program's fault is then reported at the line
-# given here instead of CPython's; any other line is still a difference.
+# "Continuation lines in the source map"). The program's innermost frame then names the line
+# given here (its number, or its source text under CPython's number) instead of CPython's; any
+# other line, or a difference in another frame, is still a difference.
 WINDOWS_STATEMENT_LINES: dict[str, int] = {"fault_continuation_line": 7}
+
+
+def innermost_source(report: str) -> str | None:
+    """The source line printed under the report's innermost frame."""
+    lines = report.split("\n")
+    at = None
+    for i, line in enumerate(lines):
+        if line.startswith('  File "'):
+            at = i
+    return lines[at + 1].strip() if at is not None and at + 1 < len(lines) else None
+
+
+def statement_line_known(program: str, py_file: str, line: tuple[str, int], py_line: tuple[str, int],
+                         report: str) -> bool:
+    """Whether the innermost frame shows CodeView's statement line recorded for [program]
+    (WINDOWS_STATEMENT_LINES), by number or by its source text, for CPython's later line of
+    the same statement."""
+    recorded = WINDOWS_STATEMENT_LINES.get(program)
+    if recorded is None or line[0] != py_line[0] or py_line[1] <= recorded:
+        return False
+    if line[1] == recorded:
+        return True
+    source = (ROOT / py_file).read_text(encoding="utf-8").splitlines()
+    return (line[1] == py_line[1] and recorded <= len(source)
+            and innermost_source(report) == source[recorded - 1].strip())
 
 # Known differences in an exception's message (its last line): the program's report is otherwise
 # CPython's. The reason is in the table.
@@ -427,8 +453,8 @@ def main() -> int:
             py_line = fault_line(py.stderr, program_dir) if compared else None
             line = fault_line(r.stderr, program_dir) if py_line is not None else None
             known = (sys.platform == "win32" and cc.split("=")[0] in ("msvc", "clang")
-                     and py_line is not None and line is not None and line[0] == py_line[0]
-                     and program in WINDOWS_STATEMENT_LINES)
+                     and py_line is not None and line is not None
+                     and statement_line_known(program, py_file, line, py_line, report))
             if known:   # CodeView's line for the innermost frame: CPython's otherwise
                 report = report.replace(f"line {line[1]},", f"line {py_line[1]},")
                 report = replace_innermost_source(report, py_report)

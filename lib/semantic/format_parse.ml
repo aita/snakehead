@@ -219,7 +219,13 @@ let spec_error t (s : string) =
   if n > fill_len && is_align s.[fill_len] then (align := Some s.[fill_len]; i := fill_len + 1)
   else if n > 0 && is_align s.[0] then (align := Some s.[0]; i := 1);
   let take p = if !i < n && p s.[!i] then (let c = s.[!i] in incr i; Some c) else None in
-  let digits () = let start = !i in while !i < n && s.[!i] >= '0' && s.[!i] <= '9' do incr i done; !i > start in
+  (* a width or precision above sys.maxsize: CPython's parse stops there (get_integer) *)
+  let too_many = ref false in
+  let digits () =
+    let start = !i in
+    while !i < n && s.[!i] >= '0' && s.[!i] <= '9' do incr i done;
+    if !i > start && Int64.of_string_opt (String.sub s start (!i - start)) = None then too_many := true;
+    !i > start in
   let sign = take (fun c -> c = '+' || c = '-' || c = ' ') in
   let z = take (fun c -> c = 'z') <> None in
   let alt = take (fun c -> c = '#') <> None in
@@ -231,7 +237,8 @@ let spec_error t (s : string) =
   let ty = take (fun _ -> true) in
   let int_types = "bcdoxXn" and float_types = "eEfFgGn%" in
   let in_ c set = String.contains set c in
-  if !i < n then Some "invalid format specifier"
+  if !too_many then Some "Too many decimal digits in format string"
+  else if !i < n then Some "invalid format specifier"
   else if had_dot && not precision then Some "format specifier missing precision"
   else match t with
     | TStr ->

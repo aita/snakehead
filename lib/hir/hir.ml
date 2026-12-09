@@ -521,8 +521,10 @@ and sdesc =
           is (two-phase construction) *)
 
 (* an except clause: the classes it matches (one, a tuple's, or BaseException for a bare except)
-   and the class of its `as` name (the one class, or the nearest base of a tuple's) *)
-and handler = { htype : cls; hclasses : cls list; hvar : var option; hbody : stmt list; hloc : loc }
+   and the class of its `as` name (the one class, or the nearest base of a tuple's); [hunbind]:
+   the function's local of the `as` name's name, which the clause's end deletes, as CPython's
+   does (a parameter or a local reused as the name: Defassign rejects a read after the clause) *)
+and handler = { htype : cls; hclasses : cls list; hvar : var option; hunbind : var option; hbody : stmt list; hloc : loc }
 
 (* -- the module ------------------------------------------------------------------- *)
 

@@ -52,10 +52,20 @@ let quiet = ref false
    local's; elsewhere a module variable is assigned by the initialisation that ran before. *)
 let init_of : string option ref = ref None
 
+(* The locals an except clause's end unbinds (handler.hunbind), by id: the clause's line, for
+   the message. *)
+let unbound_by : (int, Syntax.Ast.loc) Hashtbl.t = Hashtbl.create 8
+
 let rec expr (set : S.t) (e : expr) =
   match e.e with
   | _ when !quiet -> ()
   | Local v when v.vglobal <> None && v.vglobal <> !init_of -> ()
+  | Local v when not (S.mem v.vid set) && Hashtbl.mem unbound_by v.vid ->
+    (* a compile-time difference: CPython raises UnboundLocalError only where the read runs after
+       the clause ran *)
+    Syntax.Diag.error e.loc
+      "%s may be unbound here: the except clause at line %d deletes its `as` name %s at its end, as CPython does (CPython raises UnboundLocalError when this read runs after the clause); use another name in the clause, or assign %s again before this read"
+      v.vname (Hashtbl.find unbound_by v.vid).line v.vname v.vname
   | Local v ->
     if not (S.mem v.vid set) then
       Syntax.Diag.error e.loc "%s may be used before it is assigned" v.vname
@@ -100,9 +110,18 @@ and stmt (st : state) (s : stmt) : state =
       let normal = block (block st b) o in
       let ends = List.fold_left (fun acc h ->
           let start = match h.hvar with Some v -> add v st | None -> st in
-          join acc (block start h.hbody)) normal hs in
-      (* the finally runs on every path; it may assume only what held before the try *)
-      let fin = block st f in
+          let after = block start h.hbody in
+          (* the clause's end deletes the `as` name: the local of that name is unbound after it *)
+          let after = match h.hunbind with
+            | Some v ->
+              if not !quiet then Hashtbl.replace unbound_by v.vid h.hloc;
+              List.map (fun (s, k) -> (S.remove v.vid s, k)) after
+            | None -> after in
+          join acc after) normal hs in
+      (* the finally runs on every path; it may assume only what held before the try, less the
+         locals a clause's end unbinds *)
+      let unbound = List.filter_map (fun h -> h.hunbind) hs in
+      let fin = block (List.map (fun (s, k) -> (List.fold_left (fun s (v : var) -> S.remove v.vid s) s unbound, k)) st) f in
       (match (ends, fin) with
        | [], _ | _, [] -> []
        | _ -> let extra = assigned fin in List.map (fun (s, k) -> (S.union s extra, k)) ends)
