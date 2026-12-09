@@ -13,8 +13,6 @@ module;
 export module launch.__snk_u_main;
 
 import snakehead;
-import launch;
-import launch.parts;
 
 export namespace snk::launch::__snk_u_main {
 

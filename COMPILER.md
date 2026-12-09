@@ -1,8 +1,7 @@
 # The Snakehead compiler (OCaml)
 
-The compiler of the specification (`SPEC.md`): a typed subset of Python to one C++20
-module per Python module (or, with `--no-modules`, a header and a source each), against the
-runtime in `runtime/`. Experimental, like the rest of
+The compiler of the specification (`SPEC.md`): a typed subset of Python to a header and a source per Python module (or, with `--modules`, one
+C++20 module per module), against the runtime in `runtime/`. Experimental, like the rest of
 this directory.
 
 ## Building and running
@@ -13,7 +12,8 @@ header form) g++ 13 or later for `build`.
 ```
 dune build                                          # _build/default/bin/main.exe is `snakehead`
 snakehead check app.py                        # parse, check (every restriction; no lowering), compare the tree with CPython's ast
-snakehead cpp app.py -o out                   # app.cppm, app.impl.cpp, app_main.cpp, app.snkmap
+snakehead cpp app.py -o out                   # app.hpp, app.cpp, app_main.cpp, app.snkmap
+snakehead cpp app.py -o out --modules         # the module form: app.cppm, app.impl.cpp, ...
 snakehead build app.py --cc msvc              # build/msvc-dev/app.exe (clang++ by default)
 snakehead build app.py --release              # build/clang-18-release/app.exe: optimised (below)
 snakehead stubgen tests/hosts/reentry/host.snkstub         # host.pyi from host.cppm
@@ -21,15 +21,16 @@ snakehead build tests/hosts/reentry/reentry.py              # as tests/hosts/ree
 snakehead stubgen --check --project tests/hosts/counter/snakehead.build
 snakehead run corpus/paths.py --cc wasm                 # Emscripten (after emsdk_env.sh), run by node
 node build/wasm-dev/paths.js 2>&1 | snakehead symbolize build/wasm-dev/paths.js   # the same report, run elsewhere
-snakehead run tests/modules/zoo/zoo.py                  # a program of several modules: a .cppm and a .impl.cpp each
+snakehead run tests/modules/zoo/zoo.py                  # a program of several modules: a .hpp and a .cpp each
+snakehead run tests/modules/zoo/zoo.py --modules        # ... or a .cppm and a .impl.cpp each
 snakehead run tests/modules/arcade/arcade               # a whole package, as `python -m arcade` runs it
-snakehead run tests/modules/zoo/zoo.py --no-modules     # the header form: zoo.hpp and zoo.cpp, ... (below)
+snakehead run tests/modules/zoo/zoo.py --no-modules     # the header form explicitly (the default; below)
 snakehead run app.py --cc gcc                 # g++ on PATH (Linux): always the header form
 ```
 
 `--cc gcc` builds with g++ on PATH (`--cc gcc=PATH` another, as GCC 14 in
 `~/bc314/gcc14` here) into `build/gcc-<major>-linux-dev/`. GCC builds only the header form:
-`--cc gcc` chooses it without `--no-modules` (Snakehead's module build passes Clang's and MSVC's
+`--cc gcc` chooses it (Snakehead's module build passes Clang's and MSVC's
 module flags, and GCC 13 crashed on the runtime module). Its flags are clang's (`-std=c++20
 -ffp-contract=off -fno-exceptions -fno-rtti` and the profile's `-O0` or `-O2`, without
 link-time optimisation); with debug information it adds
@@ -979,11 +980,13 @@ runs, and `Driver.Timings` reports them at the end of the build:
   median build with `--timings` was within the run-to-run noise of the median without it
   (-0.6 to -7.6 %, both edits, wide and chain).
 
-## The header form (`--no-modules`)
+## The header form (the default)
 
-`snakehead cpp`, `build` and `run` take `--no-modules`, and snakehead.build `build(modules=False)`: each
-Python module becomes an ordinary header and source instead of a C++20 module (SPEC.md 7.3).
-Modules stay the default. `Cppgen.Split` makes the two files from the module's C++ tree:
+`snakehead cpp`, `build` and `run` build the header form by default; `--modules` chooses the C++20
+module form instead, and snakehead.build `build(modules=True)` makes that a project's default
+ (SPEC.md 7.3).
+Each Python module becomes an ordinary header and source. `Cppgen.Split` makes the two files
+from the module's C++ tree:
 
 - **`m.hpp`** (`#pragma once`): the standard headers, `snakehead/snakehead.hpp`, the host headers and
   the headers of the program's modules it imports or names, then `namespace m` with the
@@ -1039,7 +1042,7 @@ Modules stay the default. `Cppgen.Split` makes the two files from the module's C
 - **Hosts:** a host API given as a header (`__cpp_header__`) works as with modules. One given as
   a C++ module (`__cpp_module__`, or a module interface in `sources(...)`) is rejected: "the
   host API host that reentry.py imports is a C++ module: a build without C++ modules
-  (--no-modules, build(modules=False), or --cc gcc) needs its host API as a header
+  (the default, build(modules=False), or --cc gcc) needs its host API as a header
   (__cpp_header__)".
   Mixing an imported host module with the runtime included as headers would give two
   `snakehead`s, one attached to the module and one not.
@@ -8006,3 +8009,93 @@ The questions this note asked, answered one by one:
   build time.
 - The estimates for S2 to S6 are sums of measured parts, not measurements of the steps. Each
   step's task measures it.
+
+## Build speed: the header form by default
+
+The maintainer made the header form the default (SPEC.md 7.3): `--modules` (or
+`build(modules=True)` in snakehead.build) still builds C++20 modules, but `snakehead cpp`, `build`
+and `run` build a header and a source per module unless it is given. Three changes came with it.
+
+- **A shared runtime cache** (`SNAKEHEAD_CACHE_DIR`, or `%LOCALAPPDATA%\snakehead\cache` /
+  `$XDG_CACHE_HOME/snakehead`, off with `SNAKEHEAD_NO_CACHE`). The runtime's objects (header form:
+  `runtime/src/*.cpp` and the collector's `gc.cpp`; module form: the runtime module) are compiled
+  once per toolchain, profile, debug information and `SNAKEHEAD_CLANG_FLAGS`, keyed also by the
+  runtime's path and newest file and by this Snakehead executable's digest, and copied into a
+  build directory that has none (`Build.runtime_cache_dir`). Every file is written beside and
+  renamed into place, so a build that stops halfway publishes nothing the next one trusts; a
+  cache entry is used only when every file is there and its `<object>.key` holds this key. The
+  build directory's lock still serialises builds into it; two builds that miss the cache at once
+  simply compile twice and publish equal files.
+- **A precompiled header of the runtime's headers** (`Build.runtime_pch`): the header form's
+  units each include `snakehead/snakehead.hpp`, `snakehead/check.hpp` and
+  `snakehead/class/class.hpp`, about 9,000 lines; one clang `-include-pch` of them, cached by the
+  same key as the runtime plus the project's defines (`SNAKEHEAD_DEBUG`,
+  `SNAKEHEAD_NO_MODULES`, the project's, shipping's), is loaded by every unit instead. The PCH
+  is built with exactly the flags and include directories of the units, so the preprocessed
+  state matches; the generated headers still include those headers, and `#pragma once` in the
+  PCH turns the includes into no-ops.
+- **Interfaces import only what their declarations name** (the module form, `--modules`): every
+  name from another module is written fully qualified (`Cnames.qualify`), so an import whose
+  namespace an interface's text does not name is one only its bodies use, and it is left to the
+  implementation unit (which imports it as before). The interface still waits for the BMIs it
+  names, and at most those (`Build.generate`'s `interface_imports`, `Build.interfaces_closure`),
+  so a chain of modules no longer serialises its interfaces: only the modules a declaration
+  reads do. A module's initialization is unaffected: the generated code calls each imported
+  module's `__snk_init` itself, and C++ import declarations only carry names. An importer's
+  object is still keyed by its whole Python import closure when it is an implementation unit,
+  whose bodies can call anything imported; an interface's key holds the interfaces it names.
+
+Measured on Windows 11, 16 logical cores, clang 18.1.7, Rust 1.99.1, on the 100-module chain
+and wide programs of `tools/buildbench.py`. The machine was shared with other work, so the
+absolute numbers are higher than on an idle one, and both Snakehead and Rust were slowed alike;
+the clean rows are the best of three interleaved runs, the edit rows the median of three.
+
+| 100 modules | header form (the default) | module form (`--modules`) | Rust debug | Rust release |
+|---|---|---|---|---|
+| chain, clean (warm cache) | 12.4 s | 24.2 s | 7.4 s | 2.9 s |
+| chain, clean (cold cache: runtime and PCH compiled too) | 17.5 s | — | — | — |
+| wide, clean (warm cache) | 12.4 s | 23.3 s | 4.8 s | 2.9 s |
+| wide, clean (cold cache) | 15.0 s | — | — | — |
+| chain, function body edit (`helper_0`) | 2.5 s | — | 1.35 s | |
+| chain, method body edit (`Walker0.score`) | 3.4 s | — | 1.46 s | |
+| wide, function body edit (`helper_0`) | 1.7 s | — | 1.21 s | |
+| wide, method body edit (`Walker0.score`) | 2.2 s | — | 1.26 s | |
+| nothing changed | 0.15–0.28 s | — | 0.11 s | |
+| check only (`snakehead check` / `cargo check`) | 0.39 s | — | 0.92–1.06 s | |
+
+The same generated programs, on the same machine, before and after the three changes (the base
+is the tree at 7a742bab; both rows are the header form, built into a fresh directory, best of two
+interleaved runs):
+
+| header form, 100 modules | before | after |
+|---|---|---|
+| chain, clean | 22.9 s | 10.4 s |
+| chain, one function body edit | 3.30 s | 2.42 s |
+| wide, clean | 20.6 s | 12.6 s |
+| wide, one function body edit | 3.09 s | 2.40 s |
+| a small program (`tests/cache/farm`, clean) | 6.5 s | 1.24 s |
+
+The runtime cache removes the runtime's compile from every program after the first for a
+toolchain (header form: 15 source compiles plus the collector's; module form: the module interface
+and implementation unit), and the PCH removes the runtime headers' parse from every unit; the
+small program shows the runtime's share of a build (it has four sources of its own). A generated
+source of the chain, whose header includes its whole closure, compiles in about half the time
+with the PCH; in the wide program (a header of its own only) the runtime headers are most of what
+it parses.
+
+**Shared runtime library (DLL/.so): not built, and why.** The runtime keeps per-thread state in
+headers as `inline constinit thread_local`: `snakehead::context` (the exception and fault state,
+errors.hpp) and `snakehead::gc::detail::current` (the calling thread's heap, gc.hpp). Header-inline
+functions compiled into every generated translation unit read them directly (the recursion
+guard and the allocator's fast path), and the runtime's sources do too. A DLL holds its own copy
+of both, so the script code in the executable and the runtime in the DLL would use different
+exception and heap state. And a thread-local cannot be exported from a DLL at all: clang rejects
+`__declspec(dllexport) thread_local` with "cannot be thread local when declared 'dllexport'"
+(MSVC's rule is the same). Moving every access behind exported functions would add a call to the allocation
+fast path and the recursion guard, which the no-frame-impact requirement (SPEC.md 4.3) does not
+allow. What is built instead is the shared **cache** of the runtime's objects above: the runtime
+is compiled once per toolchain and profile, not once per program, which is the build-time part
+of the DLL's benefit; each program still links its own copy of the runtime's code, so there is
+nothing to bundle beside an executable. (On Linux, ELF's unique symbols would let the two
+copies be one, so a shared library there is possible later; it does not help the Windows build
+the owner measured.)

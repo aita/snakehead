@@ -13,7 +13,6 @@ module;
 export module arcade.board;
 
 import snakehead;
-import arcade;
 
 export namespace snk::arcade::board {
 

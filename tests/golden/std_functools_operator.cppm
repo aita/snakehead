@@ -15,10 +15,6 @@ module;
 export module std_functools_operator;
 
 import snakehead;
-import functools;
-import itertools;
-import operator_;
-import string;
 
 export namespace snk::std_functools_operator {
 

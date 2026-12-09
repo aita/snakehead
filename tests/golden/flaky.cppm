@@ -13,7 +13,6 @@ module;
 export module flaky;
 
 import snakehead;
-import state_;
 
 export namespace snk::flaky {
 

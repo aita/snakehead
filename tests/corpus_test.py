@@ -21,8 +21,8 @@ A program whose first line is `# env: NAME=VALUE ...` is run, by CPython and bui
 environment variables (`# env: SNAKEHEAD_JOB_THREADS=0`: jobs run at their submit, so what they
 print comes in the same order each run).
 
-With --no-modules every program is built in the header form (`snakehead build --no-modules`: a
-header and a source per module instead of a C++20 module). The programs against a host given as
+By default every program is built in the header form (a header and a source per module); with
+--modules it is built with C++20 modules (`snakehead build --modules`). The programs against a host given as
 a C++ module (MODULE_HOSTS) must then fail to build with the error that says so. GCC
 (`--cc gcc`, not among the defaults) builds only the header form, so it is tested as with
 --no-modules.
@@ -371,7 +371,8 @@ def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("--cc", action="append", default=[])
     ap.add_argument("--snakehead", type=Path, default=ROOT / "_build" / "default" / "bin" / "main.exe")
-    ap.add_argument("--no-modules", action="store_true", help="build in the header form (snakehead build --no-modules)")
+    ap.add_argument("--modules", action="store_true", help="build in the C++20 module form (snakehead build --modules; the header form is the default)")
+    ap.add_argument("--no-modules", action="store_true", help="the header form explicitly (the default)")
     ap.add_argument("--poison-frames", action="store_true",
                     help="build frame objects in storage of ones (SNAKEHEAD_POISON_FRAMES; clang and GCC)")
     ap.add_argument("--release", action="store_true", help="build in the release profile (snakehead build --release)")
@@ -380,7 +381,7 @@ def main() -> int:
     args = ap.parse_args()
     require_oracle("tests/corpus_test.py")
     toolchains = args.cc or default_toolchains()
-    form = (["--no-modules"] if args.no_modules else []) + (["--release"] if args.release else [])
+    form = (["--modules"] if args.modules else []) + (["--release"] if args.release else [])
     build_env = None
     if args.poison_frames:
         if any(cc.split("=")[0] not in ("clang", "gcc") for cc in toolchains):
@@ -416,7 +417,7 @@ def main() -> int:
                 "gcc " + Path(cc.split("=", 1)[1]).name if cc.startswith("gcc=") else "clang " + Path(cc.split("=", 1)[1]).parts[-4])
             if release and not args.release:
                 label += " release"
-            headers = args.no_modules or cc.split("=")[0] == "gcc"
+            headers = not args.modules or cc.split("=")[0] == "gcc"
             out = BUILD / (label.replace(" ", "-") + ("-headers" if headers else "") + ("-poison" if args.poison_frames else ""))
             cmd = [str(args.snakehead), "build", str(ROOT / snakehead_file), "--cc", cc, "-o", str(out), *form,
                    *(["--release"] if release and not args.release else [])]
@@ -479,8 +480,8 @@ def main() -> int:
             rows.append(f"| {program} | {label} | {stdout_text} | "
                         f"{'same' if same[1] else 'DIFFERENT'} ({r.returncode}) | "
                         f"{'same' if same[2] else 'DIFFERENT'} ({exc}) | {report_text} |")
-    if args.no_modules:
-        rows.insert(0, "Built without C++ modules (--no-modules).\n")
+    if args.modules:
+        rows.insert(0, "Built with C++20 modules (--modules).\n")
     if args.release:
         rows.insert(0, "Built in the release profile (--release).\n")
     if args.poison_frames:

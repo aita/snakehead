@@ -15,7 +15,6 @@ module;
 export module std_islice_stop_min;
 
 import snakehead;
-import itertools;
 
 export namespace snk::std_islice_stop_min {
 

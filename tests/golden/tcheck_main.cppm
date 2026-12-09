@@ -13,9 +13,6 @@ module;
 export module tcheck_main;
 
 import snakehead;
-import tcheck_a;
-import tcheck_b;
-import tcheck_shapes;
 
 export namespace snk::tcheck_main {
 

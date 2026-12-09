@@ -17,9 +17,6 @@ module;
 export module tables;
 
 import snakehead;
-import lazy;
-import registry;
-import rules;
 
 export namespace snk::tables {
 

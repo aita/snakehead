@@ -7,7 +7,7 @@ file math.impl.cpp math.py
 70 44 inf: Final = float("inf")
 file raise_fault.cppm raise_fault.py
 0 57 main()
-23 9 class Empty(Exception):
+22 9 class Empty(Exception):
 file raise_fault.impl.cpp raise_fault.py
 0 57 main()
 35 13 def checked_sqrt(x: float) -> float:

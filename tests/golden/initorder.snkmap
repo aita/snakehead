@@ -22,12 +22,12 @@ f 36 47 1 <module>
 50 3 import state
 file initorder.cppm initorder.py
 0 103 main()
-62 28 class Box:
-77 39 class Point:
-94 74 class Later:
-139 21 PICK: Callable[[int], int] = lambda n: n * 2
-146 54 HANDLERS: dict[str, Callable[[], int]] = {"a": lambda: len(STATE)}
-153 58 SORTED = sorted([Point(2), ONE], key=lambda p: p.v)
+59 28 class Box:
+74 39 class Point:
+91 74 class Later:
+136 21 PICK: Callable[[int], int] = lambda n: n * 2
+143 54 HANDLERS: dict[str, Callable[[], int]] = {"a": lambda: len(STATE)}
+150 58 SORTED = sorted([Point(2), ONE], key=lambda p: p.v)
 file initorder.impl.cpp initorder.py
 0 103 main()
 67 29 def __init__(self, name: str) -> None:

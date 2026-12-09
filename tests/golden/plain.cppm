@@ -14,8 +14,6 @@ module;
 export module plain;
 
 import snakehead;
-import shapes_a;
-import shapes_b;
 
 export namespace snk::plain {
 

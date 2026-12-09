@@ -12,4 +12,4 @@ def small_cases() -> None: may raise ValueError, KeyboardInterrupt, IndexError, 
 def big_cases() -> None: may raise ValueError, KeyboardInterrupt, RecursionError, OverflowError, IndexError; may allocate
 def heapq_cases() -> None: may raise ValueError, IndexError, KeyboardInterrupt, ZeroDivisionError, OverflowError, RecursionError; may allocate
 def main() -> None: may raise ValueError, KeyboardInterrupt, RecursionError, IndexError, ZeroDivisionError, OverflowError; may allocate
-cpp-interface 3558cf316a226f022f12ecc99963b6e1
+cpp-interface 2815110f365efb0d1b59bffb05b63820

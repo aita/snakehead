@@ -14,7 +14,6 @@ module;
 export module std_heapq;
 
 import snakehead;
-import heapq;
 
 export namespace snk::std_heapq {
 

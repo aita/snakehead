@@ -2,4 +2,4 @@ snakehead-interface 1
 module std_textwrap (std_textwrap.py)
 imports textwrap
 def main() -> None: may raise ValueError, IndexError, RecursionError; may allocate
-cpp-interface 38bff4d752e9d0e49fbce88380864228
+cpp-interface 0a97c35d8f5561b4997a5c8bd3a82c53

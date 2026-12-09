@@ -13,7 +13,6 @@ module;
 export module std_math_fma;
 
 import snakehead;
-import math;
 
 export namespace snk::std_math_fma {
 

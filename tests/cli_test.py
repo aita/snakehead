@@ -34,8 +34,8 @@ CASES = [
      "or build(entry=...) or build(main=...) in snakehead.build"),
     # the header form includes the hosts as headers: a host given as a C++ module needs modules
     (["cpp", "tests/hosts/reentry/reentry.py", "--no-modules"],
-     "snakehead: error: the host API host that reentry.py imports is a C++ module: a build without C++ modules "
-     "(--no-modules, build(modules=False), or --cc gcc) needs its host API as a header (__cpp_header__)"),
+     "snakehead: error: the host API host that reentry.py imports is a C++ module: the header form "
+     "(the default, build(modules=False), or --cc gcc) needs its host API as a header (__cpp_header__)"),
 ]
 
 
@@ -101,7 +101,7 @@ def object_collisions(snakehead: Path) -> int:
             "from hello_main import f\n\n\ndef main() -> None:\n    print(f())\n\n\n"
             "if __name__ == \"__main__\":\n    main()\n", encoding="utf-8")
         (t / "hello_main.py").write_text("def f() -> int:\n    return 42\n", encoding="utf-8")
-        r = subprocess.run([str(snakehead), "build", "hello.py", "--cc", "clang", "-o", str(t / "out")],
+        r = subprocess.run([str(snakehead), "build", "hello.py", "--cc", "clang", "--modules", "-o", str(t / "out")],
                            capture_output=True, text=True, cwd=t, stdin=subprocess.DEVNULL)
         if r.returncode == 0 or "same object file" not in r.stderr:
             print(f"FAIL a module named hello_main beside the entry point: exit {r.returncode}, {r.stderr!r}")

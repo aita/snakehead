@@ -1,10 +1,11 @@
 """Golden C++ (specification 8): the generated files for small programs that
 each exercise one part of the lowering (tests/cases: integers, evaluation order,
 errors, generators, classes, locals, visibility), the host API tests and the programs
-of several modules (tests/modules: a .cppm for each module), with
+of several modules (tests/modules: a .cppm for each module, with --modules), with
 their effects reports (snakehead check --effects), checked in so that a change to
-the compiler shows as a diff in review. A few programs are also kept in the header form
-(snakehead cpp --no-modules: a header and a source per module), in tests/golden/headers/.
+the compiler shows as a diff in review, with the C++20 module form (--modules). A few programs
+are also kept in the header form (the default: a header and a source per module), in
+tests/golden/headers/.
 
     python tests/golden_test.py            # compare
     python tests/golden_test.py --update   # rewrite tests/golden/
@@ -54,8 +55,8 @@ def main() -> int:
     ap.add_argument("--update", action="store_true")
     args = ap.parse_args()
     failed = 0
-    runs = [(source, [], GOLDEN, True) for source in PROGRAMS]
-    runs += [(source, ["--no-modules"], GOLDEN / "headers", False) for source in HEADER_PROGRAMS]
+    runs = [(source, ["--modules"], GOLDEN, True) for source in PROGRAMS]
+    runs += [(source, [], GOLDEN / "headers", False) for source in HEADER_PROGRAMS]
     for source, form, golden_dir, effects in runs:
         with tempfile.TemporaryDirectory() as tmp:
             program = Path(source).stem
@@ -75,7 +76,10 @@ def main() -> int:
                 golden.parent.mkdir(parents=True, exist_ok=True)
                 if args.update:
                     golden_dir.mkdir(parents=True, exist_ok=True)
-                    golden.write_bytes(got)
+                    # keep the checkout's line ends (git's core.autocrlf makes them CRLF on
+                    # Windows): an unchanged golden then shows no diff
+                    eol = b"\r\n" if b"\r\n" in (golden.read_bytes() if golden.exists() else b"") else b"\n"
+                    golden.write_bytes(got.replace(b"\r\n", b"\n").replace(b"\n", eol))
                 # A checkout may turn the golden files' LF into CRLF (core.autocrlf), as
                 # stubgen --check allows for its stubs.
                 elif not golden.exists() or golden.read_bytes().replace(b"\r", b"") != got:

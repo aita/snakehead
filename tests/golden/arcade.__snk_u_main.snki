@@ -2,4 +2,4 @@ snakehead-interface 1
 module arcade.__snk_u_main (arcade/__main__.py)
 imports arcade arcade.rules arcade.board
 def main() -> None: may raise RecursionError, IndexError, KeyboardInterrupt; may allocate
-cpp-interface 689774d75990f73fe9ffd8160741a79a
+cpp-interface d54001c749979595fa9031986bfd6d3c

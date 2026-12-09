@@ -13,9 +13,6 @@ module;
 export module arcade.__snk_u_main;
 
 import snakehead;
-import arcade;
-import arcade.board;
-import arcade.rules;
 
 export namespace snk::arcade::__snk_u_main {
 

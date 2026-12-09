@@ -217,11 +217,12 @@ def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("--cc", action="append", default=[])
     ap.add_argument("--snakehead", type=Path, default=ROOT / "_build" / "default" / "bin" / "main.exe")
-    ap.add_argument("--no-modules", action="store_true", help="build in the header form (snakehead build --no-modules)")
+    ap.add_argument("--modules", action="store_true", help="build with C++20 modules (snakehead build --modules; the header form is the default)")
+    ap.add_argument("--no-modules", action="store_true", help="the header form explicitly (the default)")
     ap.add_argument("--update-expected", action="store_true", help="write tests/ffi/expected.json from CPython's cffi")
     args = ap.parse_args()
     toolchains = args.cc or default_toolchains()
-    form = ["--no-modules"] if args.no_modules else []
+    form = ["--modules"] if args.modules else []
     why = build_tiny()
     if why is None and "wasm" in toolchains:
         why = build_tiny_wasm()
@@ -262,7 +263,7 @@ def main() -> int:
     rows.insert(0, f"The CPython side: {source}.\n")
 
     for cc in toolchains:
-        out = BUILD / (cc.replace("=", "-").replace("/", "-").replace("\\", "-").replace(":", "") + ("-headers" if args.no_modules else ""))
+        out = BUILD / (cc.replace("=", "-").replace("/", "-").replace("\\", "-").replace(":", "") + ("" if args.modules else "-headers"))
         wasm = cc == "wasm"
 
         def run_exe(exe: str, src: Path, *pargs: str) -> subprocess.CompletedProcess[str]:

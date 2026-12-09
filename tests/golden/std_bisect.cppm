@@ -14,7 +14,6 @@ module;
 export module std_bisect;
 
 import snakehead;
-import bisect;
 
 export namespace snk::std_bisect {
 

@@ -15,7 +15,6 @@ module;
 export module raise_fault;
 
 import snakehead;
-import math;
 
 export namespace snk::raise_fault {
 

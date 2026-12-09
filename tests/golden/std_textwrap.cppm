@@ -12,7 +12,6 @@ module;
 export module std_textwrap;
 
 import snakehead;
-import textwrap;
 
 export namespace snk::std_textwrap {
 

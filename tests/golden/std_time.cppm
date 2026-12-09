@@ -15,7 +15,6 @@ module;
 export module std_time;
 
 import snakehead;
-import time;
 
 export namespace snk::std_time {
 

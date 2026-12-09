@@ -16,10 +16,6 @@ module;
 export module shelf;
 
 import snakehead;
-import colors;
-import math;
-import measures;
-import tools;
 
 export namespace snk::shelf {
 

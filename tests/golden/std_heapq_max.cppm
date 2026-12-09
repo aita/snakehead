@@ -15,7 +15,6 @@ module;
 export module std_heapq_max;
 
 import snakehead;
-import heapq;
 
 export namespace snk::std_heapq_max {
 

@@ -119,8 +119,8 @@ l 293 295
 402 44 _RECURSIVE_CUTOFF = 3
 file std_traceback.cppm std_traceback.py
 0 125 main()
-61 10 class Tagged(Exception):
-76 59 class Watch:
+60 10 class Tagged(Exception):
+75 59 class Watch:
 file std_traceback.impl.cpp std_traceback.py
 0 125 main()
 27 11 def __init__(self, n: int) -> None:

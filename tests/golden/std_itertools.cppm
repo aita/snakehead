@@ -15,7 +15,6 @@ module;
 export module std_itertools;
 
 import snakehead;
-import itertools;
 
 export namespace snk::std_itertools {
 

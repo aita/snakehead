@@ -15,7 +15,6 @@ module;
 export module nan_tuples_by_value;
 
 import snakehead;
-import math;
 
 export namespace snk::nan_tuples_by_value {
 

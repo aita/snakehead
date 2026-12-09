@@ -175,7 +175,7 @@ type t = {
   stubs : stubspec list;
   paths : string list;
       (** more directories to find the program's modules in, after its own; the standard modules' last (Stdmods) *)
-  modules : bool;  (** C++20 modules (the default), or headers and sources: build(modules=False) *)
+  modules : bool;  (** C++20 modules, or (the default) headers and sources: build(modules=True) *)
   include_dirs : string list;  (** more directories the program's C++ is compiled with: -I (/I) *)
   defines : string list;  (** more macros it is compiled with: NAME or NAME=VALUE, as -D (/D) *)
   libraries : string list;  (** more libraries it is linked with: a path, or a name the linker finds *)
@@ -191,7 +191,7 @@ type t = {
   cffi_modules : string list;  (** snakehead.ffi's build files, absolute: cffi_modules(...) *)
 }
 
-let empty = { pfile = None; entry = None; runner = None; source_path = false; main = None; sources = []; stubs = []; paths = Stdmods.search_dirs (); modules = true;
+let empty = { pfile = None; entry = None; runner = None; source_path = false; main = None; sources = []; stubs = []; paths = Stdmods.search_dirs (); modules = false;
           include_dirs = []; defines = []; libraries = []; release = false; notices = []; ffi_libraries = []; cffi_modules = [] }
 
 let read path : t =

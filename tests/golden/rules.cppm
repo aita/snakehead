@@ -12,7 +12,6 @@ module;
 export module rules;
 
 import snakehead;
-import registry;
 
 export namespace snk::rules {
 

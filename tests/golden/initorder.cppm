@@ -24,9 +24,6 @@ module;
 export module initorder;
 
 import snakehead;
-import flaky;
-import sizes;
-import state_;
 
 namespace snk::initorder {
 

@@ -14,7 +14,6 @@ module;
 export module report;
 
 import snakehead;
-import totals;
 
 export namespace snk::report {
 

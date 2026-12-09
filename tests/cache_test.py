@@ -32,7 +32,7 @@ without debug information, which share it) both succeed: the directory's lock ru
 after the other, so each object is keyed as it was compiled, and a build after them finds its
 cache consistent.
 
-With --no-modules the program is built in the header form, where a module is a header and a
+The header form is the default, where a module is a header and a
 source (`m.hpp` with the declarations, `m.cpp` with the bodies, member functions among them) and
 its object is keyed by both and the headers of the modules it includes: the same steps compile
 the same modules' sources (`util.cpp` where the module form compiles `util.cppm` or
@@ -79,7 +79,9 @@ STEPS: list[tuple[str, list[tuple[str, str, str]], set[str] | None]] = [
      {"animals.cppm", "animals.impl.cpp", "chorus.cppm", "chorus.impl.cpp", "farm.cppm", "farm.impl.cpp", "farm_main.cpp"}),
     ("what a function may raise (util.scale raises Negative)",
      [("util.py", "    m = n * 3\n", "    m = n * 3\n    if m < 0:\n        raise Negative()\n")],
-     {"util.cppm", "util.impl.cpp", "farm.cppm", "farm.impl.cpp", "farm_main.cpp"}),
+     # farm's interface does not name util (its body alone calls scale): only its
+     # implementation unit reads util's interface
+     {"util.cppm", "util.impl.cpp", "farm.impl.cpp", "farm_main.cpp"}),
     ("no change again", [], set()),
     # a method's body that adds lines moves the Python lines of what follows it in the interface
     # (its comments): the interface unit is compiled again for them, its importers are not
@@ -110,7 +112,9 @@ STEPS: list[tuple[str, list[tuple[str, str, str]], set[str] | None]] = [
      [("util.py", "def scale(n: int) -> int:", "def scale(n):")], {"util.cppm", "util.impl.cpp"}),
     ("a call with a float (util.scale inferred anew: its module and its importers)",
      [("farm.py", "scale(20))", "scale(2.5))")],
-     {"util.cppm", "util.impl.cpp", "farm.cppm", "farm.impl.cpp", "farm_main.cpp"}),
+     # farm's interface does not name util (its body alone calls scale): only its
+     # implementation unit reads util's interface
+     {"util.cppm", "util.impl.cpp", "farm.impl.cpp", "farm_main.cpp"}),
     ("no change (inferred)", [], set()),
 ]
 
@@ -156,12 +160,13 @@ def main() -> int:
     ap.add_argument("--cc", default="clang")
     ap.add_argument("--snakehead", type=Path, default=ROOT / "_build" / "default" / "bin" / "main.exe")
     ap.add_argument("--keep", type=Path, help="work in this directory (emptied first) and keep it")
-    ap.add_argument("--no-modules", action="store_true", help="build in the header form (snakehead build --no-modules)")
+    ap.add_argument("--modules", action="store_true", help="build with C++20 modules (snakehead build --modules; the header form is the default)")
+    ap.add_argument("--no-modules", action="store_true", help="the header form explicitly (the default)")
     args = ap.parse_args()
     require_oracle("tests/cache_test.py")
-    form = ["--no-modules"] if args.no_modules else []
+    form = ["--modules"] if args.modules else []
     # GCC builds the header form alone (--cc gcc chooses it without --no-modules)
-    headers = args.no_modules or args.cc.split("=")[0] == "gcc"
+    headers = not args.modules or args.cc.split("=")[0] == "gcc"
 
     def named(files: set[str] | None) -> set[str] | None:
         """The files this form compiles: m.cppm and m.impl.cpp, or m.cpp in the header form."""
@@ -174,7 +179,10 @@ def main() -> int:
     shutil.copytree(FARM, work / "farm")
     src = work / "farm" / "farm.py"
     out = work / "build"
+    # the shared runtime/PCH cache: a directory of this test's own, cold at first, so the first
+    # build compiles the runtime and every later build directory reuses it (as a user's does)
     env = {k: v for k, v in os.environ.items() if k not in ("SNAKEHEADPATH",)}
+    env["SNAKEHEAD_CACHE_DIR"] = str(work / "cache")
     py_env = {**env, "PYTHONPATH": str(ROOT / "python")}
     failed = 0
     rows = ["| step | compiled again | link | time (s) |", "|---|---|---|---|"]
@@ -223,7 +231,7 @@ def main() -> int:
     flags_env = {**env, "SNAKEHEAD_CLANG_FLAGS": (env.get("SNAKEHEAD_CLANG_FLAGS", "") + " -DSNAKEHEAD_CACHE_TEST_FLAG").strip()}
     step("other compiler flags (SNAKEHEAD_CLANG_FLAGS): the runtime and the program", everything | {"(runtime)"}, flags_env, py_env)
     step("no change (those flags)", set(), flags_env, py_env)
-    step("the flags as before: the runtime and the program again", everything | {"(runtime)"}, env, py_env)
+    step("the flags as before: the program again, the runtime from the cache", everything, env, py_env)
     # a module found through SNAKEHEADPATH (PYTHONPATH for CPython): moved out of the program's
     # directory, it is found there, and its new place is in its summary and its C++ (the comment
     # at the top: no importer's object depends on it)
@@ -424,7 +432,9 @@ def main() -> int:
         ("a body in one module of the cycle (left.greet)", [("left.py", '"hello, "', '"hi, "')], {"left.impl.cpp"}),
         ("a signature in one module of the cycle (right.decorate)",
          [("right.py", "def decorate(s: str) -> str:", 'def decorate(s: str, mark: str = "!") -> str:'),
-          ("right.py", '+ ">"', '+ ">" + mark')], {"right.cycle_.cppm"} | members | importers),
+          ("right.py", '+ ">"', '+ ">" + mark')],
+         # ring's interface does not name right's declarations (its body alone calls decorate)
+         {"right.cycle_.cppm"} | members | {"ring.impl.cpp", "ring_main.cpp"}),
         ("the cycle broken (right no longer imports left)",
          [("right.py", "import left\n", ""), ("right.py", "left.shout(s)", "s.upper()")], members | importers),
     ]
@@ -473,9 +483,11 @@ def main() -> int:
     def module_files(first: int) -> set[str]:
         return {f"mod_{i}{suffix}" for i in range(first, nchain) for suffix in (".cppm", ".impl.cpp")}
     chain_all = module_files(0) | {"app.cppm", "app.impl.cpp", "app_main.cpp"}
-    chain_downstream = module_files(k) | {"app.cppm", "app.impl.cpp", "app_main.cpp"}
+    # the changed interface, and the implementation units downstream of it, whose keys hold
+    # it through their closure; an importer's interface names only what it declares
+    chain_downstream = {f"mod_{k}.cppm"} | {f"mod_{i}.impl.cpp" for i in range(k, nchain)} | {"app.impl.cpp", "app_main.cpp"}
     chain_steps: list[tuple[str, list[tuple[str, str, str]], set[str]]] = [
-        (f"a chain of {nchain} modules: the first build", [], chain_all | {"(runtime)"}),
+        (f"a chain of {nchain} modules: the first build (the runtime from the cache)", [], chain_all),
         ("the chain: no change", [], set()),
         (f"a body in the middle of the chain (mod_{k}.step_{k})",
          [(f"mod_{k}.py", f"+ {k}\n", f"+ {k + 1}\n")], {f"mod_{k}.impl.cpp"}),

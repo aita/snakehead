@@ -9,4 +9,4 @@ def nan() -> float: may raise ValueError, RecursionError; noalloc
 def main() -> None: may raise ValueError, OverflowError, RecursionError; may allocate
 def $init() -> None: may raise ValueError, RecursionError; noalloc
 def $start() -> None: may raise ValueError, RecursionError, OverflowError; may allocate
-cpp-interface 2fd37515121a31537485c59d9bc5e683
+cpp-interface 2866dea650f7e04f63c28380e586a305

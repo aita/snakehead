@@ -13,7 +13,6 @@ module;
 export module functools_reduce_initial;
 
 import snakehead;
-import functools;
 
 export namespace snk::functools_reduce_initial {
 

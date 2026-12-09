@@ -17,7 +17,6 @@ module;
 export module std_math;
 
 import snakehead;
-import math;
 
 export namespace snk::std_math {
 

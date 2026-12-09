@@ -11,7 +11,6 @@ module;
 export module pc.b.cycle_;
 
 import snakehead;
-import pc;
 
 export namespace snk::pc::b {
 

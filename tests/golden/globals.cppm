@@ -13,7 +13,6 @@ module;
 export module globals;
 
 import snakehead;
-import score;
 
 export namespace snk::globals {
 

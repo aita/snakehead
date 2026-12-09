@@ -118,7 +118,7 @@ file itertools.cppm itertools.py
 file itertools.impl.cpp itertools.py
 file std_functools_operator.cppm std_functools_operator.py
 0 43 main()
-26 12 print(reduce(operator.add, xs), reduce(operator.mul, xs, 1), reduce(lambda a, b: a if a > b else b, xs))
+22 12 print(reduce(operator.add, xs), reduce(operator.mul, xs, 1), reduce(lambda a, b: a if a > b else b, xs))
 file std_functools_operator.impl.cpp std_functools_operator.py
 0 43 main()
 25 12 print(reduce(operator.add, xs), reduce(operator.mul, xs, 1), reduce(lambda a, b: a if a > b else b, xs))

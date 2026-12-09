@@ -308,12 +308,16 @@ let two_phase t ~interface ~modules = interface && modules && (match t.kind with
    interface unit, whose BMI goes to [bmi]. [modules]: false in the header form (snakehead build
    --no-modules), which reads no BMI and defines SNAKEHEAD_NO_MODULES, so that a hand-written main
    can include the generated headers instead of importing the modules. *)
-let compile_steps t ~include_dir ?(extra_includes = []) ?(defines = []) ?deps ~bmi ?(interface = false) ?(modules = true) src obj =
+let compile_steps t ~include_dir ?(extra_includes = []) ?(defines = []) ?deps ~bmi ?bmi_dirs ?(interface = false) ?(modules = true) ?pch src obj =
   let step ?env ?(quiet = false) prog args = { prog; args; env; quiet } in
+  (* [bmi] is where a module interface's BMI is written; [bmi_dirs] are the directories the
+     compiler looks for the BMIs it imports (default: [bmi]'s). A build's modules are in its
+     build directory and the runtime's may be in the shared runtime cache (Build). *)
+  let bmi_dirs = match bmi_dirs with Some l -> l | None -> [ bmi ] in
   let clang_modules () =
     if not modules then [ "-DSNAKEHEAD_NO_MODULES" ]
-    else ("-fprebuilt-module-path=" ^ bmi)
-         :: (if interface && not (two_phase t ~interface ~modules) then [ "-fmodule-output=" ^ Option.get (bmi_file t ~bmi src) ] else []) in
+    else List.map (fun d -> "-fprebuilt-module-path=" ^ d) bmi_dirs
+         @ (if interface && not (two_phase t ~interface ~modules) then [ "-fmodule-output=" ^ Option.get (bmi_file t ~bmi src) ] else []) in
   let includes = List.map (fun d -> "-I" ^ d) (include_dir :: extra_includes) @ List.map (fun d -> "-D" ^ d) defines in
   (* the headers the unit read, written beside the object: clang's, gcc's and em++'s make rules
      (without the system headers), MSVC's JSON *)
@@ -327,12 +331,14 @@ let compile_steps t ~include_dir ?(extra_includes = []) ?(defines = []) ?deps ~b
        replace DWARF with nothing, and the error report would lose its line *)
     let debug = if t.debug then ("-g" :: "-DSNAKEHEAD_DEBUG" :: (if Sys.win32 then [ "-gcodeview" ] else [])) @ no_tail_merge else [] in
     let flags = clang_flags @ opt_flags t @ extra_clang_flags () @ debug @ clang_modules () in
+    (* [pch]: the runtime's headers, precompiled (the header form's; Build.runtime_pch) *)
+    let pch_args = match pch with Some p -> [ "-include-pch"; p ] | None -> [] in
     if two_phase t ~interface ~modules then
       let pcm = Option.get (bmi_file t ~bmi src) in
       (* the object from the BMI: no include directories (clang would warn they are unused) *)
       [ step exe (flags @ includes @ dep_args @ [ "--precompile"; src; "-o"; pcm ]);
         step exe (flags @ [ "-c"; pcm; "-o"; obj ]) ]
-    else [ step exe (flags @ includes @ dep_args @ [ "-c"; src; "-o"; obj ]) ]
+    else [ step exe (flags @ pch_args @ includes @ dep_args @ [ "-c"; src; "-o"; obj ]) ]
   | Gcc exe ->
     if modules then failwith "GCC builds only the header form (--no-modules)";
     let debug = if t.debug then "-g" :: "-DSNAKEHEAD_DEBUG" :: gcc_no_tail_merge else [] in
@@ -345,10 +351,25 @@ let compile_steps t ~include_dir ?(extra_includes = []) ?(defines = []) ?deps ~b
     let debug = if t.debug then [ "/Zi"; "/DSNAKEHEAD_DEBUG"; "/Fd" ^ Filename.remove_extension obj ^ ".pdb" ] else [] in
     let modules =
       if not modules then [ "/DSNAKEHEAD_NO_MODULES" ]
-      else ("/ifcSearchDir" ^ bmi) :: (if interface then [ "/interface"; "/TP"; "/ifcOutput" ^ bmi ^ "\\" ] else []) in
+      else List.map (fun d -> "/ifcSearchDir" ^ d) bmi_dirs
+           @ (if interface then [ "/interface"; "/TP"; "/ifcOutput" ^ bmi ^ "\\" ] else []) in
     [ step ~env ~quiet:true cl (msvc_flags @ opt_flags t @ debug @ modules @ List.map (fun d -> "/I" ^ d) (include_dir :: extra_includes)
                                 @ List.map (fun d -> "/D" ^ d) defines
                                 @ dep_args @ [ "/c"; src; "/Fo" ^ obj ]) ]
+
+(* Compile the runtime's headers [src] into the precompiled header [pch] (clang's -include-pch;
+   the header form's default): the same flags, include directories and defines as a unit of the
+   program's, so that the state precompiled is the one the units read. *)
+let pch_steps t ~include_dir ~extra_includes ~defines src pch =
+  let includes = List.map (fun d -> "-I" ^ d) (include_dir :: extra_includes) @ List.map (fun d -> "-D" ^ d) defines in
+  match t.kind with
+  | Clang exe ->
+    let debug = if t.debug then ("-g" :: "-DSNAKEHEAD_DEBUG" :: (if Sys.win32 then [ "-gcodeview" ] else [])) @ no_tail_merge else [] in
+    (* no -flto=thin: a precompiled header is no object to link, and clang 23 refuses it *)
+    let opt = List.filter (fun f -> f <> "-flto=thin") (opt_flags t) in
+    [ { prog = exe; args = clang_flags @ opt @ extra_clang_flags () @ debug @ includes
+                   @ [ "-x"; "c++-header"; src; "-o"; pch ]; env = None; quiet = false } ]
+  | Gcc _ | Msvc _ | Emscripten _ -> []
 
 (* The steps that compile a C translation unit [src] (snakehead.ffi's, Semantic.Ffi.c_unit) into
    [obj] as C11, with the profile's optimisation and debug information, [includes] and the

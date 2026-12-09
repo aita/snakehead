@@ -44,7 +44,7 @@ file colors.impl.cpp colors.py
 f 23 28 15 mix
 file shelf.cppm shelf.py
 0 65 main()
-44 49 def inner(k: int) -> int:
+40 49 def inner(k: int) -> int:
 file shelf.impl.cpp shelf.py
 0 65 main()
 28 13 def count_items(tools: list[int]) -> int:

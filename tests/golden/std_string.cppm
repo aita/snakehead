@@ -16,7 +16,6 @@ module;
 export module std_string;
 
 import snakehead;
-import string;
 
 export namespace snk::std_string {
 

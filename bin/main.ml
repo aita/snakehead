@@ -7,7 +7,9 @@ let usage =
   annotate FILE...   infer the hints FILE's program leaves out and write them into its source
                      (--check: list the files that lack them; --diff: print the change); the
                      record of written hints is snakehead.hints beside the project file
-  cpp FILE           write FILE's C++ modules, entry point and source map (-o DIR, default .)
+  cpp FILE           write FILE's C++ (a header and a source per module, or with --modules a
+                     module interface and an implementation unit), entry point and source map
+                     (-o DIR, default .)
   build FILE         compile to an executable (in DIR/<toolchain>-<profile>/, -o DIR, default build)
   run FILE [-- ARGS] build, then run with ARGS
   symbolize PROG.js [REPORT]
@@ -24,7 +26,7 @@ options:
   --project FILE     the project file (default: snakehead.build found upward from FILE)
   --cc clang         clang++ on PATH (default); --cc clang=PATH another clang++; --cc msvc;
                      --cc wasm (Emscripten, after emsdk_env.sh; run by node);
-                     --cc gcc g++ on PATH, --cc gcc=PATH another (always the header form, --no-modules)
+                     --cc gcc g++ on PATH, --cc gcc=PATH another (always the header form)
   --runtime DIR      the snakehead runtime (default: found from the executable or the current directory)
   --release          build, run: the release profile, optimised (-O2, /O2) with link-time
                      optimisation (ThinLTO with clang and lld, /GL /LTCG with MSVC); also
@@ -37,8 +39,9 @@ options:
                      running script (SPEC.md 4.6); the default, the development kind, has them,
                      as a stand-alone program always does
   --no-debug         build without debug information (error reports then lack the Python line)
-  --no-modules       cpp, build, run: each module as a header and a source (m.hpp, m.cpp) instead of
-                     a C++20 module (m.cppm); also build(modules=False) in snakehead.build
+  --modules          cpp, build, run: each module as a C++20 module (m.cppm, m.impl.cpp) instead
+                     of (the default) a header and a source; also build(modules=True) in snakehead.build
+  --no-modules       cpp, build, run: the header form explicitly (the default)
   --no-ast-compare   check without comparing with CPython's ast
   --no-cpython-diff-warnings, --cpython-diff-warnings=error|warn|off
                      check, cpp, build, run: the warnings of code that differs from CPython
@@ -88,7 +91,7 @@ type opts = {
   mutable args : string list;
   mutable project : string option;
   mutable explain : bool;
-  mutable modules : bool;
+  mutable modules : bool option;  (** --modules / --no-modules; the project's build(modules=...) otherwise *)
   mutable show_inferred : bool;
   mutable emit_annotated : bool;
   mutable write_record : string option;
@@ -102,7 +105,7 @@ let jobs_count n =
 
 let parse_opts args =
   let o = { file = None; out = None; cc = "clang"; runtime = None; debug = true; release = None; shipping = false; ast_compare = true; effects = false; escapes = false; checks = false; args = []; project = None; explain = false;
-            modules = true; show_inferred = false; emit_annotated = false; write_record = None; jobs = None } in
+            modules = None; show_inferred = false; emit_annotated = false; write_record = None; jobs = None } in
   let rec go = function
     | [] -> ()
     | "--" :: rest -> o.args <- rest
@@ -122,7 +125,8 @@ let parse_opts args =
     | "--timings" :: rest -> Syntax.Timing.enabled := true; go rest
     | ("-j" | "--jobs") :: n :: rest -> o.jobs <- Some (jobs_count n); go rest
     | x :: rest when String.length x > 2 && String.sub x 0 2 = "-j" -> o.jobs <- Some (jobs_count (String.sub x 2 (String.length x - 2))); go rest
-    | "--no-modules" :: rest -> o.modules <- false; go rest
+    | "--modules" :: rest -> o.modules <- Some true; go rest
+    | "--no-modules" :: rest -> o.modules <- Some false; go rest
     | x :: rest when Syntax.Diag.warning_option x -> go rest
     | "--show-inferred" :: rest -> o.show_inferred <- true; go rest
     | "--emit-annotated" :: rest -> o.emit_annotated <- true; go rest
@@ -325,13 +329,15 @@ let () =
            go (List.combine files dumps));
       print_endline (file ^ ": ok")
     | "cpp" ->
-      let g = Driver.Build.generate ~project ~modules:(o.modules && project.modules) file in
+      let modules = Option.value o.modules ~default:project.modules in
+      let g = Driver.Build.generate ~project ~modules file in
       let cppms, main_cpp, smap, spis = Driver.Build.write_generated (Option.value o.out ~default:".") g in
       List.iter print_endline (List.map snd cppms @ Option.to_list main_cpp @ [ smap ] @ spis)
     | "build" | "run" ->
       let build_dir = Option.value o.out ~default:"build" in
       let t = toolchain ~release:project.release o ~build_dir in
-      let exe = Driver.Build.build t ~project ?runtime:o.runtime ~explain:o.explain ~modules:o.modules ~shipping:o.shipping ?jobs:o.jobs ~build_dir file in
+      let modules = Option.value o.modules ~default:project.modules in
+      let exe = Driver.Build.build t ~project ?runtime:o.runtime ~explain:o.explain ~modules ~shipping:o.shipping ?jobs:o.jobs ~build_dir file in
       if cmd = "build" then print_endline exe
       else exit (match t.kind with
           | Driver.Toolchain.Emscripten em -> Driver.Wasm.run ~em exe o.args

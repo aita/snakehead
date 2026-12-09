@@ -327,13 +327,13 @@ file itertools.impl.cpp itertools.py
 67 51 n += step
 file std_itertools.cppm std_itertools.py
 0 83 main()
-27 8 def squares() -> Iterator[int]:
-49 30 print([x for x in accumulate([1, 2, 3], lambda a, b: a * b)])
-56 33 print([x for x in itertools.takewhile(lambda x: x < 5, [1, 4, 6, 3])])
-63 34 print([x for x in itertools.dropwhile(lambda x: x < 5, [1, 4, 6, 3])])
-70 35 print([x for x in itertools.filterfalse(lambda x: x % 2 == 0, range_list(10))])
-77 48 print([(k, [x for x in g]) for k, g in itertools.groupby([1, 3, 2, 4, 5, 7, 9], key=lambda x: x % 2)])
-84 66 print([len([x for x in g]) for _, g in itertools.groupby([0.5, 1.5, 2.5, 3.5], key=lambda x: x * nan)])
+26 8 def squares() -> Iterator[int]:
+48 30 print([x for x in accumulate([1, 2, 3], lambda a, b: a * b)])
+55 33 print([x for x in itertools.takewhile(lambda x: x < 5, [1, 4, 6, 3])])
+62 34 print([x for x in itertools.dropwhile(lambda x: x < 5, [1, 4, 6, 3])])
+69 35 print([x for x in itertools.filterfalse(lambda x: x % 2 == 0, range_list(10))])
+76 48 print([(k, [x for x in g]) for k, g in itertools.groupby([1, 3, 2, 4, 5, 7, 9], key=lambda x: x % 2)])
+83 66 print([len([x for x in g]) for _, g in itertools.groupby([0.5, 1.5, 2.5, 3.5], key=lambda x: x * nan)])
 file std_itertools.impl.cpp std_itertools.py
 0 83 main()
 34 9 n = 0

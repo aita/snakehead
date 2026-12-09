@@ -15,9 +15,6 @@ module;
 export module pkgcycle;
 
 import snakehead;
-import pc;
-import pc.a;
-import pc.b;
 
 export namespace snk::pkgcycle {
 

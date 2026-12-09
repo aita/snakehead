@@ -10,7 +10,6 @@ module;
 export module stage.lights;
 
 import snakehead;
-import stage;
 
 export namespace snk::stage::lights {
 

@@ -21,7 +21,6 @@ module;
 export module sort_listsort;
 
 import snakehead;
-import heapq;
 
 export namespace snk::sort_listsort {
 

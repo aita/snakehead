@@ -19,7 +19,6 @@ module;
 export module std_traceback;
 
 import snakehead;
-import traceback;
 
 namespace snk::std_traceback {
 

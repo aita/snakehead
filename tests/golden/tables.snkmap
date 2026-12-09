@@ -43,8 +43,8 @@ f 32 43 1 <module>
 46 2 import registry
 file tables.cppm tables.py
 0 61 main()
-28 15 class Vec:
-37 29 class Walker:
+25 15 class Vec:
+34 29 class Walker:
 file tables.impl.cpp tables.py
 0 61 main()
 48 30 def __init__(self) -> None:

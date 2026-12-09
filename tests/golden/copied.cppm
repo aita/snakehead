@@ -14,8 +14,6 @@ module;
 export module copied;
 
 import snakehead;
-import counter_a;
-import counter_b;
 
 export namespace snk::copied {
 

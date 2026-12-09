@@ -12,7 +12,6 @@ module;
 export module lazy;
 
 import snakehead;
-import registry;
 
 export namespace snk::lazy {
 

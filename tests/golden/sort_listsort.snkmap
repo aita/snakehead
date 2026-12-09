@@ -90,15 +90,15 @@ file heapq.cppm ../../stdlib/heapq.py
 file heapq.impl.cpp ../../stdlib/heapq.py
 file sort_listsort.cppm sort_listsort.py
 0 154 main()
-30 13 class Lcg:
-55 85 print(sorted(names, key=lambda s: keys[names.index(s)]))
-64 86 print(sorted(names, key=lambda s: keys[names.index(s)], reverse=True))
-73 88 idx.sort(key=lambda i: keys[i])
-81 92 print(sorted(words, key=len, reverse=True), sorted(words, key=len))
-95 94 print(sorted(pairs, key=lambda p: p[0], reverse=True))
-102 99 print(min(xs), max(xs), min(xs, key=lambda x: -x), max(xs, key=lambda x: -x))
-119 113 idx.sort(key=lambda i: xs[i])
-127 116 idx.sort(key=lambda i: xs[i], reverse=True)
+29 13 class Lcg:
+54 85 print(sorted(names, key=lambda s: keys[names.index(s)]))
+63 86 print(sorted(names, key=lambda s: keys[names.index(s)], reverse=True))
+72 88 idx.sort(key=lambda i: keys[i])
+80 92 print(sorted(words, key=len, reverse=True), sorted(words, key=len))
+94 94 print(sorted(pairs, key=lambda p: p[0], reverse=True))
+101 99 print(min(xs), max(xs), min(xs, key=lambda x: -x), max(xs, key=lambda x: -x))
+118 113 idx.sort(key=lambda i: xs[i])
+126 116 idx.sort(key=lambda i: xs[i], reverse=True)
 file sort_listsort.impl.cpp sort_listsort.py
 0 154 main()
 29 16 def __init__(self, seed: int) -> None:

@@ -16,10 +16,6 @@ module;
 export module toplevel;
 
 import snakehead;
-import counts;
-import guarded;
-import stage;
-import stage.lights;
 
 export namespace snk::toplevel {
 

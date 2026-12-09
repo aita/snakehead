@@ -26,7 +26,7 @@ imports (tests/expect/cycles: import cycles).
 
     python tests/expect_test.py [--cc clang] [--snakehead PATH] [--no-modules] [--python EXE ...]
 
---no-modules builds them in the header form (snakehead build --no-modules); a program whose host API
+--modules builds them with C++20 modules (snakehead build --modules); the header form is the default; a program whose host API
 is a C++ module must then be rejected with the error that says so, and is skipped. GCC (--cc gcc)
 builds only the header form, so it is tested as with --no-modules.
 """
@@ -88,13 +88,14 @@ def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("--cc", default="clang")
     ap.add_argument("--snakehead", type=Path, default=ROOT / "_build" / "default" / "bin" / "main.exe")
-    ap.add_argument("--no-modules", action="store_true", help="build in the header form (snakehead build --no-modules)")
+    ap.add_argument("--modules", action="store_true", help="build with C++20 modules (snakehead build --modules; the header form is the default)")
+    ap.add_argument("--no-modules", action="store_true", help="the header form explicitly (the default)")
     ap.add_argument("--python", action="append", help="a CPython for the expect-cpython lines (default: this one)")
     args = ap.parse_args()
     pythons = args.python or [sys.executable]
     for py in pythons:
         require_oracle("tests/expect_test.py", py)
-    form = ["--no-modules"] if args.no_modules else []
+    form = ["--modules"] if args.modules else []
     failed = 0
     skipped = 0
     cpython_checks = 0
@@ -129,9 +130,9 @@ def main() -> int:
             print(f"FAIL {f.name}: no `# expect: TEXT` line")
             failed += 1
             continue
-        out = ROOT / "build" / "expect" / (args.cc.split("=")[0] + ("-headers" if args.no_modules else ""))
+        out = ROOT / "build" / "expect" / (args.cc.split("=")[0] + ("" if args.modules else "-headers"))
         b = subprocess.run([str(args.snakehead), "build", str(f), "--cc", args.cc, "-o", str(out), *form], capture_output=True, text=True)
-        headers = args.no_modules or args.cc.split("=")[0] == "gcc"
+        headers = not args.modules or args.cc.split("=")[0] == "gcc"
         if headers and b.returncode != 0 and "needs its host API as a header (__cpp_header__)" in b.stderr:
             skipped += 1
             continue

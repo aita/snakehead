@@ -12,8 +12,6 @@ module;
 export module cyclepkg.__snk_u_main;
 
 import snakehead;
-import cyclepkg;
-import cyclepkg.world;
 
 export namespace snk::cyclepkg::__snk_u_main {
 
