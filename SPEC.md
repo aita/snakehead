@@ -306,8 +306,8 @@ All are catchable exceptions with the reference CPython's class, `args` and mess
 
   | Case | CPython 3.14 | When | Outcome |
   |---|---|---|---|
-  | 14. A name the table does not list, on a class that is not `closed` (a host class, a class CPython may give more attributes) | answers from the object | compile time when static; run time for a computed name | **(b)** a compile error; **(c)** at run time `AttributeError` |
-  | 15. A dunder name read or written by name | answers | as 14 | **(b)**; **(c)** at run time `AttributeError` |
+  | 14. A name the table does not list, on a class that is not `closed` (a host class, a class CPython may give more attributes) | answers from the object | compile time when static; run time for a computed name | **(b)** a compile error; **(c)** at run time `TypeError` for `getattr` and `hasattr` (review, they raise `AttributeError` only where CPython does), `AttributeError` for `setattr` |
+  | 15. A dunder name read or written by name | answers | as 14 | **(b)**; **(c)** at run time as 14; `__dict__` of a closed class is answered from its table (absent for a `slots=True` dataclass: CPython's `AttributeError` and `False`; else `hasattr` is `True`) |
   | 16. `getattr`/`hasattr` of a field that may not be set yet | `AttributeError` / `False` when it is not set, the value when it is | run time | **(a)** matched, from the field's set bit (4.2), where the class has set bits; `vars()` of such an object lists the fields set, in the order of assignment (4.2) |
   | 17. A property, or a method, read by name before its step (3.6, steps 2 and 3) | runs the getter; gives the bound method | as 14 | **(b)**; at run time **(d)** the fatal error until the step, then **(a)** |
   | 18. A field whose type reflection does not read or write by name yet (step 2) | answers | as 14 | **(b)**; at run time **(d)** the fatal error until the step, then **(a)** |
@@ -325,7 +325,8 @@ All are catchable exceptions with the reference CPython's class, `args` and mess
     | 11 (passed on or stored) | the same text as row 10, with `NoneType` as the type found: `TypeError: field 'n' of 'C': expected T, got NoneType` |
     | 7 | `ValueError: cannot use a nan as a dict key or a set element`; for `hash()`, `ValueError: cannot hash a nan` |
     | 12 | `TypeError: f() returned U, but the overload chosen for this call gives T`, with the function's name and the two types' names |
-    | 14, 15, 23 | `AttributeError: 'C' object has no attribute 'n'` (CPython's text for a missing attribute); for row 23, `AttributeError: 'C' object has no attribute 'n' (stripped from this build)` |
+    | 14, 15 (`getattr`, `hasattr`) | `TypeError: cannot answer for 'n': 'C' is not a closed class (SPEC.md 4.3)`; for a dunder name `TypeError: cannot answer for '__n__': a dunder name is not looked up by name (SPEC.md 4.3)` (review: `hasattr` and a three-argument `getattr` never raise `AttributeError`, a two-argument one only where CPython does) |
+    | 14, 15 (`setattr`), 23 | `AttributeError: 'C' object has no attribute 'n'` (CPython's text for a missing attribute); for row 23, `AttributeError: 'C' object has no attribute 'n' (stripped from this build)` |
     | 20 | CPython's texts for a `slots=True` class: `AttributeError: 'C' object has no attribute 'n' and no __dict__ for setting new attributes`; for a method or a `ClassVar`, `AttributeError: 'C' object attribute 'n' is read-only` |
     | 21 | `TypeError: field 'n' of 'C' takes T, not U`; `OverflowError` with the text a fixed-width store gives (3.3, a fixed-width integer field keeps the int modulo its width, on both sides) |
     | 22 | `TypeError: vars() argument must have __dict__ attribute` (CPython's text) |
@@ -757,6 +758,8 @@ IndexError: list index out of range
 18. **[Decided]** (review: decision 1, option (c) as recommended; for now, until 3.3's range rules let the compiler prove an exponent's sign) **`int ** int` with an exponent whose sign is not known when compiling** is an `int`, and a negative exponent raises `ValueError` at run time where CPython gives a float (3.1; a constant negative exponent gives the float).
 19. **[Decided]** (review: decision 2, option (a) as recommended) **`SystemExit.code` that `int | str | None` cannot hold** (a bool, a float, the tuple of several arguments, 4.2): reading it raises `TypeError`, where CPython gives the value back. Likewise `snakehead.narrow(int, x)` keeps no bool: of an `Any` holding one it raises `TypeError`, and of a `bool` value it gives an `int`, which prints as `1` or `0` (3.4).
 20. **[Decided]** (until arbitrary precision, after Snakehead 0.1, replaces the same day's "raises `OverflowError`", merged) **`int` is a 64-bit integer whose arithmetic wraps modulo 2\*\*64** (3.3), as `i64`'s does, and never raises `OverflowError`, where CPython gives a larger int: `2**62 * 4` is `0`, `-(-2**63)` is `-2**63`. Conversions that cannot give the value (`int()` of a large float or str, `round()` of a large float) keep CPython's `OverflowError`. A wrapped value can also pass a check where CPython's would fail: `xs[i * 4]` with `i = 2**62 + 1` indexes `xs[4]` where CPython raises `IndexError`.
+21. **[Decided]** (per-combination classes) **`type()` of objects of a generic class made with different type arguments**: each instance of a generic class is a class of its own when compiled (a class template's instance, `Box<Int>`; a constrained class's combination, `Num<double>`), so `type(Box(1)) is type(Box("a"))` and `type(Num(1)) == type(Num(1.5))` are `False` where CPython, which has one class `Box`, says `True`. The same holds for every generic class, constrained or not; a non-generic class is one class, as in CPython. `type(x).__name__` is the same for every instance.
+22. **[Decided]** **`getattr`, `hasattr` and `setattr` with a constant name the static class settles** stay compile errors where mypy and ty accept the program: a constant name no class of the value's type has (CPython: `AttributeError`, or `False` from `hasattr`, at run time), and a constant `setattr` of a value of the wrong type. Written as `x.a` the same program is rejected by mypy too; a computed name is answered at run time (4.3 rows 14 to 22).
 
 **[Decided]** **The compiler warns where it compiles code whose behaviour differs from CPython**, at each site it can see: `warning: differs from CPython: ... [cpython-diff]` where it certainly does, `warning: may differ from CPython: ... [cpython-may-diff]` where it depends on the run, each with a hint that says how to write it so that it matches. A cause that does not depend on the site is printed once per build. COMPILER.md (Warnings) has the options and the sites warned about so far.
 
@@ -784,6 +787,8 @@ What the compiler says of each item above:
 | 18. `int ** int` of an exponent of unknown sign | not warned |
 | 19. `SystemExit.code`; `narrow(int, x)` of a bool | **certain** for `narrow(int, x)` of a `bool` value, at the call; not visible otherwise (the value comes at run time) |
 | 20. 64-bit `int` | **certain**: a constant expression whose wrapped value is not CPython's, at its outermost operation (`1 << 64`; `2**63 - 1` wraps on the way and is not warned); not visible otherwise (the values come at run time) |
+| 21. `type()` of a generic class's objects | **may**: each `type(x) is type(y)`, `is not`, `==` or `!=` where either side's static type is a generic class |
+| 22. Constant-name reflective calls | not a warning: a compile error |
 
 Considered and **not** on the list: the order in which `vars()` lists fields (it is CPython's, 4.2), and the order of `__eq__` calls among keys of equal hash (it is CPython's, 4.2).
 

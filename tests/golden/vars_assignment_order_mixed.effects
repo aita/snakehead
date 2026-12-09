@@ -4,6 +4,6 @@ Mid.__init__: noraise; noalloc
 Leaf.__init__: noraise; noalloc
 Leaf.ping: noraise; noalloc
 retag: noraise; noalloc
-names: may raise AttributeError, TypeError; may allocate: line 45 allocates a list
+names: may raise TypeError, OverflowError; may allocate: line 45 allocates a list
 Skips.__init__: noraise; noalloc
-main: may raise AttributeError, TypeError; may allocate: line 64 allocates a Leaf object (it escapes: passed to names, which keeps it at line 66)
+main: may raise TypeError, OverflowError, AttributeError; may allocate: line 64 allocates a Leaf object (it escapes: passed to names, which keeps it at line 66)

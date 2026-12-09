@@ -1,13 +1,23 @@
-doubled: noraise; may allocate: line 10 makes a function value, which allocates
-scaled: noraise; may allocate: line 15 makes a function value, which allocates
-Calc.scaled: noraise; may allocate: line 23 makes a function value, which allocates
-Calc.tripled: noraise; may allocate: line 27 makes a function value, which allocates
-main: noraise; may allocate: line 32 allocates a list
-lambda (line 10): noraise; noalloc
-lambda (line 10): noraise; noalloc
-by (line 15): noraise; noalloc
-by (line 15): noraise; noalloc
-lambda (line 23): noraise; noalloc
-lambda (line 23): noraise; noalloc
-lambda (line 27): noraise; noalloc
-lambda (line 27): noraise; noalloc
+doubled: noraise; may allocate: line 11 makes a function value, which allocates
+scaled: noraise; may allocate: line 16 makes a function value, which allocates
+Calc.scaled: noraise; may allocate: line 25 makes a function value, which allocates
+Calc.tripled: noraise; may allocate: line 29 makes a function value, which allocates
+Box.__init__: noraise; noalloc
+Box.scaled: noraise; may allocate: line 38 makes a function value, which allocates
+Box.nested: noraise; may allocate: line 42 makes a function value, which allocates
+Box.from_self: noraise; may allocate: line 47 makes a function value, which allocates
+main: noraise; may allocate: line 52 allocates a list
+lambda (line 11): noraise; noalloc
+lambda (line 11): noraise; noalloc
+by (line 16): noraise; noalloc
+by (line 16): noraise; noalloc
+lambda (line 25): noraise; noalloc
+lambda (line 25): noraise; noalloc
+lambda (line 29): noraise; noalloc
+lambda (line 29): noraise; noalloc
+lambda (line 38): noraise; noalloc
+lambda (line 38): noraise; noalloc
+g (line 42): noraise; noalloc
+g (line 42): noraise; noalloc
+lambda (line 47): noraise; noalloc
+lambda (line 47): noraise; noalloc

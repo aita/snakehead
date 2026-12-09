@@ -1,4 +1,4 @@
-# error: 10:11: operators on a value of a type parameter are not supported
+# error: 10:11: operators on the constrained type parameter
 """A generator with only some type parameters constrained: each combination is a
 specialisation of the generator's class template, which C++ can only fully specialise, so this
 shape is not supported yet (a function with only some constrained works, as overloads)."""

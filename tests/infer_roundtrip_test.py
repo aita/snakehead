@@ -88,6 +88,7 @@ UNION_RESULTS = "returns of different types (int, str) where a union is written:
 MODULE_VAR_UNTYPED = "a module variable a function reads, typed only by the module's initialisation: with every hint stripped (its annotation too), the function is checked before the initialisation types it (each unit recovers alone)"
 BASE_CLASS_PARAMETER = "a parameter hinted as a base class (BaseException) that every call passes one subclass for: inference writes the subclass"
 SUPER_UNHINTED = "super().m() of a base method without hints: the checker needs the base method's signature (annotate it), so it is not inferred yet"
+STRIPPED_FORWARDER_DEFAULT = "not an inference gap: the stripped program's C++ does not build (clang: redefinition of default argument in a constrained function's forwarder); a compiler bug to fix"
 CONTEXTMANAGER = "a @contextmanager function: its result annotation (Iterator[T]) gives the yield type, which its rewrite into a generator and a _GeneratorContextManager[T] needs before inference runs (Syntax.Ctxmgr, C7)"
 OVERRIDE_DEFAULTS_UNHINTED = "an override family whose default values differ: its methods' trampolines copy their signatures, so Snakehead needs the hints (rejected without them, labelled not supported yet)"
 
@@ -506,7 +507,6 @@ KNOWN_GAPS: dict[str, str] = {
     "tests/cases/generic_class_constrained.py::Acc.sum2": GENERIC_CLASSES,
     "tests/cases/generic_class_constrained.py::Box.__init__": GENERIC_CLASSES,
     "tests/cases/generic_class_constrained.py::Box.bump": GENERIC_CLASSES,
-    "tests/cases/generic_class_constrained.py::Box.label": GENERIC_CLASSES,
     "tests/cases/generic_class_constrained.py::Box.show": GENERIC_CLASSES,
     "tests/cases/generic_class_constrained.py::Box.twice": GENERIC_CLASSES,
     "tests/cases/generic_class_constrained.py::Grid.__init__": GENERIC_CLASSES,
@@ -516,21 +516,24 @@ KNOWN_GAPS: dict[str, str] = {
     "tests/cases/generic_class_constrained.py::Show.__init__": GENERIC_CLASSES,
     "tests/cases/generic_class_constrained.py::Show.doubled": GENERIC_CLASSES,
     "tests/cases/generic_class_constrained.py::Show.show": GENERIC_CLASSES,
-    "tests/cases/generic_class_constrained.py::main": GENERIC_CLASSES,
     "tests/cases/generic_constrained_closure.py::Calc.tripled": GENERIC_CLASSES,
     "tests/cases/generic_constrained_closure.py::doubled": GENERIC_CLASSES,
+    "tests/cases/generic_constrained_closure.py::Box.__init__": GENERIC_CLASSES,
+    "tests/cases/generic_constrained_closure.py::Box.scaled": GENERIC_CLASSES,
+    "tests/cases/generic_constrained_closure.py::Box.nested": GENERIC_CLASSES,
+    "tests/cases/generic_constrained_closure.py::Box.from_self": GENERIC_CLASSES,
     "tests/cases/generic_constrained_generator.py::Seq.items": GENERIC_CLASSES,
-    "tests/cases/generic_constrained_generator.py::chained": GENERIC_CLASSES,
+    "tests/cases/generic_constrained_generator.py::chained": GENERATOR_KINDS,
     "tests/cases/generic_constrained_generator.py::doubles": GENERIC_CLASSES,
-    "tests/cases/generic_constrained_generator.py::labelled": GENERIC_CLASSES,
-    "tests/cases/generic_constrained_generator.py::sums": GENERIC_CLASSES,
-    "tests/cases/generic_constrained_methods.py::Calc.last_of": GENERIC_CLASSES,
+    "tests/cases/generic_constrained_generator.py::labelled": GENERATOR_KINDS,
+    "tests/cases/generic_constrained_generator.py::sums": LINKED_POSITIONS,
+    "tests/cases/generic_constrained_methods.py::Calc.last_of": BY_DESIGN_ONE_INSTANCE,
     "tests/cases/generic_partial_constrained.py::append_twice": GENERIC_CLASSES,
-    "tests/cases/generic_partial_constrained.py::bumped": GENERIC_CLASSES,
+    "tests/cases/generic_partial_constrained.py::bumped": STRIPPED_FORWARDER_DEFAULT,
     "tests/cases/generic_partial_constrained.py::closed": GENERIC_CLASSES,
-    "tests/cases/generic_partial_constrained.py::main:out": GENERIC_CLASSES,
-    "tests/cases/generic_partial_constrained.py::main:out2": GENERIC_CLASSES,
-    "tests/cases/generic_partial_constrained.py::scaled": GENERIC_CLASSES,
+    "tests/cases/generic_partial_constrained.py::main:out": PARTIAL_INTO_BOUND,
+    "tests/cases/generic_partial_constrained.py::main:out2": PARTIAL_INTO_BOUND,
+    "tests/cases/generic_partial_constrained.py::scaled": LINKED_POSITIONS,
     "tests/cases/generic_partial_constrained.py::withargs": GENERIC_CLASSES,
     "tests/cases/generic_protocol_bound.py::_Resource.close": PROTOCOL_CONFORMANCE,
     "tests/cases/generic_protocol_bound.py::closing.__enter__": PROTOCOL_CONFORMANCE,

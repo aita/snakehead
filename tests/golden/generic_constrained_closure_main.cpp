@@ -10,5 +10,5 @@ static constexpr snakehead::Function snk_module_{"<module>", "generic_constraine
 int main(int argc, char** argv)
 {
     return snakehead::run_main(snk::generic_constrained_closure::main, argc, argv, &snk_module_,
-                               42);
+                               66);
 }

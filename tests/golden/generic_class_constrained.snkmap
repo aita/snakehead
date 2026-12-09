@@ -24,10 +24,10 @@ g 235
 246 68 return self.a + self.b
 f 242 247 67 total
 265 11 def __init__(self, x: T) -> None:
-270 12 self.x = x * 2
+270 12 self.x: T = x * 2
 f 266 271 11 __init__
 273 11 def __init__(self, x: T) -> None:
-278 12 self.x = x * 2
+278 12 self.x: T = x * 2
 f 274 279 11 __init__
 281 14 def twice(self) -> T:
 286 15 return self.x * 2
@@ -60,20 +60,20 @@ f 336 346 34 sum2
 358 38 return t
 f 349 359 34 sum2
 361 42 def __init__(self, x: T, y: U) -> None:
-367 43 self.x = x * 2
-368 44 self.y = y * 3
+367 43 self.x: T = x * 2
+368 44 self.y: U = y * 3
 f 363 369 42 __init__
 371 42 def __init__(self, x: T, y: U) -> None:
-376 43 self.x = x * 2
-377 44 self.y = y * 3
+376 43 self.x: T = x * 2
+377 44 self.y: U = y * 3
 f 372 378 42 __init__
 380 42 def __init__(self, x: T, y: U) -> None:
-385 43 self.x = x * 2
-386 44 self.y = y * 3
+385 43 self.x: T = x * 2
+386 44 self.y: U = y * 3
 f 381 387 42 __init__
 389 42 def __init__(self, x: T, y: U) -> None:
-394 43 self.x = x * 2
-395 44 self.y = y * 3
+394 43 self.x: T = x * 2
+395 44 self.y: U = y * 3
 f 390 396 42 __init__
 398 46 def total(self) -> float:
 403 47 return self.x * self.y * 1.0
@@ -88,11 +88,11 @@ f 415 420 46 total
 427 47 return self.x * self.y * 1.0
 f 423 428 46 total
 430 51 def __init__(self, x: T) -> None:
-435 52 self.x = abs(x)
+435 52 self.x: T = abs(x)
 436 53 self.tag = "v=" + str(x)
 f 431 437 51 __init__
 439 51 def __init__(self, x: T) -> None:
-444 52 self.x = abs(x)
+444 52 self.x: T = abs(x)
 445 53 self.tag = "v=" + str(x)
 f 440 446 51 __init__
 448 55 def doubled(self) -> T:

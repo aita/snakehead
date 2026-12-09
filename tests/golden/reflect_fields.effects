@@ -5,5 +5,5 @@ Secret.__init__: noraise; noalloc
 Secret.pin: noraise; noalloc
 inspect_rows: may raise AttributeError, TypeError, OverflowError; may allocate: line 66 reflects on an object by name, which may allocate
 load: may raise AttributeError, TypeError, OverflowError; may allocate: line 86 reflects on an object by name, which may allocate
-names: may raise AttributeError, TypeError; may allocate: line 93 reflects on an object by name, which may allocate
+names: may raise TypeError, OverflowError, AttributeError; may allocate: line 93 reflects on an object by name, which may allocate
 main: may raise AttributeError, TypeError, OverflowError, IndexError; may allocate: line 29 allocates a list

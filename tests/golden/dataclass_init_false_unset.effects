@@ -1,3 +1,3 @@
 Temp.__init__: noraise; noalloc
 Temp.describe: may raise AttributeError; may allocate: line 20 allocates a str
-main: may raise AttributeError, TypeError; may allocate: line 24 allocates a Temp object (it escapes: passed to a reflective call at line 35)
+main: may raise AttributeError, TypeError, OverflowError; may allocate: line 24 allocates a Temp object (it escapes: passed to a reflective call at line 35)

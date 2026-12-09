@@ -118,6 +118,23 @@ let is_empty_value (v : A.expr) =
   | A.Call ({ desc = A.Name ("list" | "dict" | "set"); _ }, [], []) -> true
   | _ -> false
 
+(* A class with a constrained type parameter (class Box[T: (int, float)]) whose __init__ sets a
+   field without a hint: such a field's type may name the parameter, a hint mypy needs written
+   (`self.x: T = x * 2`; Check.generic_field_sites). *)
+let constrained_fields (c : A.classdef) =
+  List.exists (fun (t : A.type_param) -> match t.tbound with Some { desc = A.Tuple _; _ } -> true | _ -> false) c.ctype_params
+  && List.exists (fun (m : A.stmt) ->
+      match m.s with
+      | A.FunctionDef ({ fname = "__init__"; _ } as f) ->
+        let rec sets (b : A.stmt list) =
+          List.exists (fun (s : A.stmt) ->
+              match s.s with
+              | A.Assign ([ { desc = A.Attribute ({ desc = A.Name "self"; _ }, _); _ } ], _) -> true
+              | A.FunctionDef _ | A.ClassDef _ -> false
+              | _ -> List.exists sets (W.blocks s)) b in
+        sets f.body
+      | _ -> false) c.cbody
+
 (* Whether any module leaves out a hint the checker needs: a parameter or a result, or an
    empty container bound to a name or a field. Where none does, no inference run happens and
    the program is checked exactly as written. *)
@@ -128,7 +145,9 @@ let has_gaps (units : unit_in list) =
     List.exists (fun (s : A.stmt) ->
         match s.s with
         | A.FunctionDef f -> fn ~is_method:false f
-        | A.ClassDef c -> List.exists (fun (m : A.stmt) -> match m.s with A.FunctionDef f -> fn ~is_method:true f | _ -> false) c.cbody
+        | A.ClassDef c ->
+          List.exists (fun (m : A.stmt) -> match m.s with A.FunctionDef f -> fn ~is_method:true f | _ -> false) c.cbody
+          || constrained_fields c
         | A.Assign ([ { desc = A.Name _ | A.Attribute _; _ } ], v) when is_empty_value v -> true
         | A.Assign ([ { desc = A.Name _; _ } ], { desc = A.Lambda _; _ }) -> true
         | _ -> List.exists body (W.blocks s)) b in

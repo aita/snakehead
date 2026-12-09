@@ -40,9 +40,11 @@ struct Found {
     const Member* m = nullptr;
 };
 
-// the value a failed store was given, for the exception's message
-const Descriptor* last_value_type = nullptr;
-double last_float = 0.0;   // the float an f32 field could not hold
+// the value a failed store was given, for the exception's message (each thread's own: two
+// threads may fail a store at once)
+thread_local const Descriptor* last_value_type = nullptr;
+thread_local double last_float = 0.0;   // the float an f32 field could not hold
+thread_local std::string_view last_vars_field;   // the field vars() could not read (a table's pool)
 
 bool is_dunder(std::string_view n)
 {
@@ -390,14 +392,28 @@ Status read_initvar(const Member& m, Any* out)
     return Status::ok;
 }
 
+// `__dict__` of a closed class with a table: absent for a slots=True class, else there (vars()
+// gives its value); -1 where the table cannot say
+int has_dict(const Descriptor* d, std::string_view n)
+{
+    if (n != "__dict__" || d->members == nullptr || (d->flags & DescFlags::closed) == 0)
+        return -1;
+    return (d->members->flags & TypeTable::slots) != 0 ? 0 : 1;
+}
+
 }  // namespace
 
 Status hasattr_status(const Object* o, const str& name, bool* out)
 {
     const std::string_view n = name.view();
-    if (is_dunder(n))
-        return Status::dunder;
     const Descriptor* d = descriptor_of(o);
+    if (is_dunder(n)) {
+        const int h = has_dict(d, n);
+        if (h < 0)
+            return Status::dunder;
+        *out = h == 1;
+        return Status::ok;
+    }
     Found f;
     if (!find(d, n, &f)) {
         const Status s = absent(d);
@@ -430,9 +446,9 @@ Status hasattr_status(const Object* o, const str& name, bool* out)
 Status getattr_status(const Object* o, const str& name, Any* out)
 {
     const std::string_view n = name.view();
-    if (is_dunder(n))
-        return Status::dunder;
     const Descriptor* d = descriptor_of(o);
+    if (is_dunder(n))
+        return has_dict(d, n) == 0 ? Status::absent : Status::dunder;   // a slots=True class has no __dict__
     Found f;
     if (!find(d, n, &f))
         return absent(d);
@@ -603,12 +619,15 @@ Status vars_status(const Object* o, dict<str, Any>* out)
     if ((t->flags & TypeTable::vars_ordered) == 0)
         return Status::no_vars;
     Status result = Status::ok;
+    last_vars_field = {};
     auto list = [&](std::uint16_t i) {
         const Found f = deref(d, t->vars[i]);
         Any v;
         result = read_value(f.m->type, at(o, *f.m), false, &v);
         if (result == Status::ok)
             out->set(str(name_of(f.table, *f.m)), v);
+        else
+            last_vars_field = name_of(f.table, *f.m);   // for the message
     };
     if (!by_bits || t->order_offset < 0) {
         for (std::uint16_t i = 0; i < t->nvars && result == Status::ok; ++i)
@@ -793,6 +812,8 @@ Outcome stage(Status s, const Object* o, const str& name, bool raw, FaultKind* k
     {
         const std::string cls = o != nullptr ? std::string(type_short_name(descriptor_of(o))) : std::string(name.view());
         const std::string n(name.view());
+        // vars() (no name): the field it could not read, where it names one
+        const std::string field = n.empty() && o != nullptr ? std::string(last_vars_field) : n;
         const std::string q = "'" + n + "'";
         switch (s) {
         // CPython's texts (rows 14, 15, 19, 20): every class is answered as a slots=True one
@@ -801,6 +822,14 @@ Outcome stage(Status s, const Object* o, const str& name, bool raw, FaultKind* k
         case Status::dunder:
             *kind = FaultKind::AttributeError;
             m = "'" + cls + "' object has no attribute " + q;
+            break;
+        // hasattr() and getattr() never raise AttributeError where CPython may answer (
+        // review): a name the table cannot settle is a TypeError of Snakehead's own
+        case Status::open_class:
+            m = "cannot answer for " + q + ": '" + cls + "' is not a closed class (SPEC.md 4.3)";
+            break;
+        case Status::dunder_name:
+            m = "cannot answer for " + q + ": a dunder name is not looked up by name (SPEC.md 4.3)";
             break;
         case Status::cannot_add:
             *kind = FaultKind::AttributeError;
@@ -836,7 +865,8 @@ Outcome stage(Status s, const Object* o, const str& name, bool raw, FaultKind* k
             if (raw)
                 outcome = Outcome::fatal;
             if (raw)
-                m = (n.empty() ? "vars() of a '" + cls + "' reaches a field" : "field " + q + " of '" + cls + "' is") +
+                m = (n.empty() ? "vars() of a '" + cls + "' reaches " + (field.empty() ? std::string("a field") : "field '" + field + "'") + ","
+                               : "field " + q + " of '" + cls + "' is") +
                     " of a type reflection does not read by name yet (reflection's step 2)";
             else
                 m = "field " + q + " of '" + cls + "' is of a type reflection reads by name from step 2 on (4.3)";
@@ -862,7 +892,8 @@ Outcome stage(Status s, const Object* o, const str& name, bool raw, FaultKind* k
             if (last_value_type == &float_type)
                 m = snakehead::to_text(last_float) + " does not fit in f32";
             else
-                m = "field " + q + " of '" + cls + "' holds a u64 above 2**63 - 1, which an int does not hold here";
+                m = "field '" + field + "' of '" + cls + "' holds a u64 above 2**63 - 1, which an int does not hold here" +
+                    (n.empty() ? std::string(" (vars())") : std::string());
             break;
         case Status::not_wanted:
             m = "field " + q + " of '" + cls + "' holds a " + type_text(last_value_type) +

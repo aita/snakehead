@@ -3763,9 +3763,13 @@ bool or str, or None (the table's member points to it as a `Tag`; `MemberFlags::
 says there is one at all), else CPython's AttributeError (row 19); a method `True` for
 `hasattr`; an absent name of a closed class `False`, the default, or CPython's AttributeError
 (`'P' object has no attribute 'z'`). Every other answer the table cannot prove raises an
-ordinary, catchable exception: `AttributeError: 'C' object has no attribute 'n'` for a name a
-class that is not closed may have (row 14) and for a dunder name (row 15), where CPython would
-answer. The steps of 3.6 not built yet are the fatal error "a value the subset cannot represent"
+ordinary, catchable exception. `hasattr` and a three-argument `getattr` never raise
+`AttributeError`, and a two-argument `getattr` raises it only where CPython does (review):
+for a name a class that is not closed may have (row 14) and for a dunder name (row 15), where
+CPython would answer, they raise `TypeError: cannot answer for 'n': 'C' is not a closed class
+(SPEC.md 4.3)` (or `... a dunder name is not looked up by name ...`); `__dict__` of a closed
+class is answered from its table (absent for a `slots=True` dataclass). `setattr` of such a
+name is CPython's `AttributeError` text. The steps of 3.6 not built yet are the fatal error "a value the subset cannot represent"
 (`Fatal::value`, rows 17 and 18): `getattr` of a method (the bound method, step 3), a property by
 name, and a field kind step 1 does not read or write (a typed container, a union, a value
 struct, an Enum in an `Any`, an InitVar whose default is not a literal). A `maybe_unset` field

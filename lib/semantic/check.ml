@@ -28,6 +28,21 @@ let error = Syntax.Diag.error
 let soft_ops = ref false
 let soft_relaxed = ref false
 
+(* Set while one combination of a constrained generic class's __init__ is checked
+   (monomorphise_method): a field declared already (`self.x: T = ...`, found for the class)
+   is the combination's own declaration of it, not a second one. *)
+let mono_init = ref false
+
+(* The most combinations of constrained type parameters one function or method is checked and
+   compiled for (check_combinations). *)
+let max_combinations = 64
+
+(* In an inference run, where a constrained generic class's __init__ sets each field it declares
+   without a hint (`self.x = x * 2`): (class, field, statement). A field whose type names a type
+   parameter is then a hint inference writes (`self.x: T = x * 2`), which mypy needs: it infers no
+   one type for such a field (SPEC.md 3.1). *)
+let generic_field_sites : (cls * string * A.loc) list ref = ref []
+
 (* what the lowering uses of the checker *)
 let new_var = new_var
 let const_value = const_value
@@ -1035,6 +1050,7 @@ and check_binop fs loc op (a : expr) (b : expr) =
     soft_relaxed := true;
     (match op with
      | A.Div -> mk (Arith (op, a, b)) TFloat loc
+     | A.Add | A.Sub | A.Mult | A.FloorDiv | A.Mod when b.ty = TFloat -> mk (Arith (op, a, b)) TFloat loc   (* a float for an int and a float alike *)
      | A.Add | A.Sub | A.Mult | A.FloorDiv | A.Mod -> mk (Arith (op, a, b)) (TVar n) loc
      | _ -> error loc "only + - * / // %% are supported yet on a value of the constrained type parameter %s" (ty_name a.ty))
   | _, TVar n
@@ -1042,8 +1058,14 @@ and check_binop fs loc op (a : expr) (b : expr) =
     soft_relaxed := true;
     (match op with
      | A.Div -> mk (Arith (op, a, b)) TFloat loc
+     | A.Add | A.Sub | A.Mult | A.FloorDiv | A.Mod when a.ty = TFloat -> mk (Arith (op, a, b)) TFloat loc
      | A.Add | A.Sub | A.Mult | A.FloorDiv | A.Mod -> mk (Arith (op, a, b)) (TVar n) loc
      | _ -> error loc "only + - * / // %% are supported yet on a value of the constrained type parameter %s" (ty_name b.ty))
+  | (TVar _, _ | _, TVar _) when (let c = function TVar n -> (match bound_of n with Some (TConstraints _) -> true | _ -> false) | _ -> false in
+                                  c a.ty || c b.ty) ->
+    (* a constrained parameter whose body is not checked per combination *)
+    let n = match (a.ty, b.ty) with TVar n, _ when (match bound_of n with Some (TConstraints _) -> true | _ -> false) -> n | _, TVar n -> n | _ -> "?" in
+    error loc "operators on the constrained type parameter %s are not supported here: a body is checked once per combination of the constraints only where every type parameter in scope (the class's, the method's own, a generator's) is constrained (C++ has no partial specialisation of a member or class template)" n
   | TVar _, _ | _, TVar _ -> error loc "operators on a value of a type parameter are not supported (give it a bound: def f[T: int])"
   | TInt, TInt -> int_binop loc op a b
   | (TInt | TFloat), (TInt | TFloat) -> (
@@ -1124,6 +1146,19 @@ and check_compare_ fs loc (a : A.expr) ops cs =
   | [ (A.Is | A.IsNot | A.Eq | A.NotEq) as op ], [ c ] when is_type_operand fs a || is_type_operand fs c ->
     (* type(x) is C: descriptors compared (a class has no metaclass: == is `is`) *)
     let x = type_value fs a and y = type_value fs c in
+    (* each instance of a generic class is a class of its own when compiled (a C++ class
+       template's instance, or a constrained class's combination): CPython has one class (
+       owner; SPEC.md 8.1) *)
+    let generic = function
+      | TType (TClass k | TOptional (TClass k)) -> if (generic_of k).tparams <> [] then Some (generic_of k) else None
+      | _ -> None in
+    (match (generic x.ty, generic y.ty) with
+     | Some k, _ | None, Some k ->
+       Syntax.Diag.warn Syntax.Diag.May_diff loc
+         ~hint:"compare type(x).__name__, the same for every instance, where only the class matters"
+         "type() of an object of the generic class %s is the class of its type arguments (%s[int] and %s[float] are two classes when compiled), so objects made with different type arguments do not have the same type() as they do in CPython"
+         k.cname k.cname k.cname
+     | None, None -> ());
     mk (Compare ((match op with A.Is | A.Eq -> A.Eq | _ -> A.NotEq), x, y)) TBool loc
   | _ -> check_chain fs loc a ops cs
 
@@ -3026,7 +3061,14 @@ and subclasses_with fs loc (c : cls) a =
     ensure_fields fs.menv k ~reader:fs;
     own_attribute k a in
   let ds = attr_subclasses ~own c a in
-  if ds = [] then error loc "%s has no attribute %s, nor does any class derived from it" c.cname a;
+  if ds = [] then begin
+    (* an InitVar is no attribute of the class, but CPython's getattr/hasattr find its class
+       default (review): reflection answers that by name only at run time (row 19) *)
+    match List.find_opt (fun (f : field) -> f.fname = a && f.fopts.finitvar) (let rec up (k : cls) = (generic_of k).dfields @ (match k.base with Some b -> up b | None -> []) in up c) with
+    | Some _ ->
+      error loc "%s is an InitVar of %s, not a field: it is answered by name only at run time, with a computed name (CPython finds its class default; SPEC.md 4.3 row 19)" a c.cname
+    | None -> error loc "%s has no attribute %s, nor does any class derived from it" c.cname a
+  end;
   List.iter (fun (d : cls) -> if d.tparams <> [] then error loc "the generic class %s has %s: not supported yet" d.cname a) ds;
   ds
 
@@ -4364,7 +4406,11 @@ and make_closure fs inner name loc params ret body =
   let fn = make_func ~body:(share_targets body) ~captures:inner.captures ?captures_self:(if inner.uses_self then inner.self_cls else None)
       ~fmod:!cur_mod ~name ~fsig:{ params; ret } ~floc:loc fast in
   (match fs.self_cls with
-   | Some c -> mctx.method_closures <- mctx.method_closures @ [ (fn, c) ]
+   | Some c ->
+     (* in a combination of a constrained generic class's method (monomorphise_method), self is
+        the instance (Box[int]): the closure belongs to the class the lowering writes *)
+     let c = match c.origin with Some g -> g | None -> c in
+     mctx.method_closures <- mctx.method_closures @ [ (fn, c) ]
    | None -> mctx.closures <- mctx.closures @ [ fn ]);
   fn
 
@@ -5319,12 +5365,18 @@ and check_ann_assign fs loc (target : A.expr) (ann : A.expr) (value : A.expr opt
     let c = Option.get fs.self_cls in
     no_host_shadow loc c f;
     let x = expect_ty v.loc ~target:ty (check_expr fs ~expected:ty v) in
-    if find_field c f <> None then error loc "field %s is already declared" f;
+    (match find_field c f with
+    | Some fld when !mono_init && (generic_of c).fields |> List.memq fld && equal_ty (member_ty c fld.fty) ty ->
+      (* a combination of a constrained generic class's __init__: the class's field *)
+      one (SetField (mk Self (TClass c) b.loc, c, fld, x))
+    | Some _ -> error loc "field %s is already declared" f
+    | None ->
     if find_classvar c f <> None then error loc "%s is a ClassVar: assigning it is not supported (it is a constant of the class)" f;
     let fld = { fname = f; fty = ty; fdefault = None; floc = target.loc; fopts = plain_fopts () } in
-    c.fields <- c.fields @ [ fld ];
+    let g = generic_of c in
+    g.fields <- g.fields @ [ fld ];
     Implicit.note_field c fld;
-    one (SetField (mk Self (TClass c) b.loc, c, fld, x))
+    one (SetField (mk Self (TClass c) b.loc, c, fld, x)))
   | _ -> error loc "unsupported declaration"
 
 (* x op= v *)
@@ -5396,8 +5448,8 @@ and check_aug_assign fs loc (target : A.expr) op (value : A.expr) =
          let target' = A.mk (A.Attribute (a_name tmp b.loc, f)) target.loc in
          let held = check_stmt fs (a_assign tmp b loc) in
          held @ assign_field fs loc target' f (A.mk (A.BinOp (target', op, value)) loc))
-    | Call (Method m, [ _ ], _) when is_host_property m ->
-      error loc "%s is a read-only property of a host class: it cannot be assigned (Python: AttributeError)" m.mname
+    | Call (Method m, [ obj ], _) when is_host_property m ->
+      error loc "%s is a read-only property of a host class: it cannot be assigned (CPython: AttributeError: %s)" m.mname (no_setter_text m obj)
     | _ -> error loc "unsupported target")
   | A.Subscript _ -> (
     let t = check_expr_ fs target in
@@ -6777,10 +6829,15 @@ and check_assign fs loc (target : A.expr) (value : A.expr) =
       | None -> unwiden (check_expr fs value) in
     if x.ty = TNone then error loc "the type of self.%s is unknown: annotate it (self.%s: T | None = None)" f f;
     let fld = { fname = f; fty = x.ty; fdefault = None; floc = target.loc; fopts = plain_fopts () } in
-    c.fields <- c.fields @ [ fld ];
+    (* the class's own record (find_field reads it), also from a combination's instance *)
+    let g = generic_of c in
+    g.fields <- g.fields @ [ fld ];
+    if !Implicit.active && g.tparams <> [] && not (List.exists (fun (k, n, _) -> k == g && n = f) !generic_field_sites) then
+      generic_field_sites := (g, f, loc) :: !generic_field_sites;
     Implicit.note_field c fld;
     one (SetField (mk Self (TClass c) b.loc, c, fld, x))
   | A.Attribute (b, f) when !Implicit.active && is_self fs b && fs.in_init
+                            && (generic_of (Option.get fs.self_cls)).tparams = []
                             && (match find_field (Option.get fs.self_cls) f with
                                 | Some fld ->
                                   let x = unwiden (check_expr fs value) in
@@ -6797,6 +6854,11 @@ and check_assign fs loc (target : A.expr) (value : A.expr) =
   | A.Subscript _ -> assign_item fs loc target value
   | A.Tuple names | A.List names -> assign_unpack fs loc names value
   | _ -> error loc "unsupported assignment target"
+
+(* CPython's text for a store to a property without a setter (assignment or setattr) *)
+and no_setter_text (m : meth) (obj : expr) =
+  let cls = match obj.ty with TClass k | TOptional (TClass k) -> (generic_of k).cname | _ -> m.mcls.cname in
+  Printf.sprintf "property '%s' of '%s' object has no setter" m.mname cls
 
 (* A host class's property a script may assign (its stub gives it a setter) *)
 and settable_host_property (c : cls) f =
@@ -6862,8 +6924,8 @@ and assign_field fs loc (target : A.expr) f (value : A.expr) =
        let var = declare_var fs loc tmp pty in
        let held = mk_stmt (Assign (var, x)) loc in   (* (first: statements are placed by their ids) *)
        held :: assign_field fs loc target f (a_name tmp value.loc))
-  | Call (Method m, [ _ ], _) when is_host_property m ->
-    error loc "%s is a read-only property of a host class: it cannot be assigned (Python: AttributeError)" m.mname
+  | Call (Method m, [ obj ], _) when is_host_property m ->
+    error loc "%s is a read-only property of a host class: it cannot be assigned (CPython: AttributeError: %s)" m.mname (no_setter_text m obj)
   | Call (Builtin { info = { bcall = CFunc "snakehead::exception_traceback_read"; _ }; _ }, [ obj ], _) -> (
     (* e.__traceback__ = tb (SPEC.md 4.2): e.with_traceback(tb), the value first as CPython
        evaluates it, so the object must be a name *)
@@ -7099,12 +7161,23 @@ and check_method menv (c : cls) (m : meth) : stmt list =
              || List.length mconstrained <> List.length m.mast.type_params then fst (run ())
           else begin
             let saved = (mctx.closures, mctx.method_closures, pctx.instances) in
+            let saved_fields = c.fields in
             let body, relaxed =
               try let b, rel = run ~soft:true () in (Some b, rel)
               with Syntax.Diag.Error (l, _) when inside l -> (None, true) in
+            let note () = if m.mname = "__init__" then note_field_hints c saved_fields in
             match body with
-            | Some b when not relaxed -> b
-            | _ -> restore saved; monomorphise_method menv c m (cconstrained @ mconstrained)
+            | Some b when not relaxed -> note (); b
+            | _ ->
+              restore saved;
+              (* __init__: the fields are found again from the combinations, so that a
+                 pass that stopped part way loses none and each field's type is the one every
+                 combination gives *)
+              let init = m.mname = "__init__" in
+              if init then c.fields <- saved_fields;
+              let b = monomorphise_method ~discover:init menv c m (cconstrained @ mconstrained) in
+              note ();
+              b
           end
         end
         else if mconstrained = [] || List.length mconstrained <> List.length m.mast.type_params then fst (run ())
@@ -7123,6 +7196,7 @@ and check_method menv (c : cls) (m : meth) : stmt list =
    then the instances' bodies one after the other, each starting from the parameters, for the
    passes after the checker (effects, escapes, levels), which see every path. *)
 and monomorphise menv (f : func) (cs : (string * ty list) list) (keep : A.type_param list) : stmt list =
+  check_combinations f.floc_ f.name cs;
   let rec combos = function
     | [] -> [ [] ]
     | (n, ts) :: rest -> List.concat_map (fun t -> List.map (fun c -> (n, t) :: c) (combos rest)) ts in
@@ -7149,16 +7223,31 @@ and monomorphise menv (f : func) (cs : (string * ty list) list) (keep : A.type_p
       List.map2 (fun p (q : param) -> mk_stmt (Assign (q.pvar, mk (Local p.pvar) p.pty f.floc_)) f.floc_) f.fsig.params g.fsig.params
       @ g.body) instances
 
+(* At most max_combinations combinations of constrained type parameters per function or method:
+   each is a specialisation compiled on its own, and their number is the product of the
+   constraints' sizes (ten parameters of two types each would be 1024). *)
+and check_combinations loc name (cs : (string * ty list) list) =
+  let n = List.fold_left (fun acc (_, ts) -> if acc > max_combinations then acc else acc * List.length ts) 1 cs in
+  if n > max_combinations then
+    error loc "%s has %s combinations of its constrained type parameters (%s), more than the %d compiled per function: each is a specialisation of its own; constrain fewer parameters, or give some a bound"
+      name (if n > max_combinations * 64 then "too many" else string_of_int n)
+      (String.concat ", " (List.map (fun (p, ts) -> Printf.sprintf "%s: %d types" p (List.length ts)) cs)) max_combinations
+
 (* The method form of [monomorphise]: a constrained generic method of a non-generic
    class, checked once per combination of its constraints. Each combination is a meth of those
    types (Hir.meth.mmono), which the lowering writes as an explicit specialisation of the
    member template (template <> T C::m<T>(...)); the method's own body is the instances'
    bodies one after the other, as for a function. The class's type parameters are not
    substituted here: a generic class needs the class-template strategy. *)
-and monomorphise_method menv (c : cls) (m : meth) (cs : (string * ty list) list) : stmt list =
+and monomorphise_method ?(discover = false) menv (c : cls) (m : meth) (cs : (string * ty list) list) : stmt list =
+  check_combinations m.mloc (c.cname ^ "." ^ m.mname) cs;
   let rec combos = function
     | [] -> [ [] ]
     | (n, ts) :: rest -> List.concat_map (fun t -> List.map (fun c -> (n, t) :: c) (combos rest)) ts in
+  let saved_mono = !mono_init in
+  mono_init := m.mname = "__init__" && c.tparams <> [];
+  Fun.protect ~finally:(fun () -> mono_init := saved_mono) (fun () ->
+  if discover then discover_fields menv c m (combos cs);
   let instances = List.map (fun binding ->
       let rec subst = function TVar n when List.mem_assoc n binding -> List.assoc n binding | t -> map_ty subst t in
       let params = List.map (fun p -> { p with pty = subst p.pty; pvar = new_var p.pname (subst p.pty) }) m.msig.params in
@@ -7181,7 +7270,86 @@ and monomorphise_method menv (c : cls) (m : meth) (cs : (string * ty list) list)
   m.mmono <- instances;
   List.concat_map (fun (_, (g : meth)) ->
       List.map2 (fun p (q : param) -> mk_stmt (Assign (q.pvar, mk (Local p.pvar) p.pty m.mloc)) m.mloc) m.msig.params g.msig.params
-      @ g.mbody) instances
+      @ g.mbody) instances)
+
+(* The fields [c]'s __init__ declared without a hint (those after [before]) whose type names a
+   type parameter: hints inference writes (generic_field_sites). *)
+and note_field_hints (c : cls) (before : field list) =
+  if !Implicit.active then begin
+    let rec drop k l = if k <= 0 then l else match l with [] -> [] | _ :: tl -> drop (k - 1) tl in
+    List.iter (fun (f : field) ->
+        if has_type_var f.fty then
+          match List.find_opt (fun (k, n, _) -> k == c && n = f.fname) !generic_field_sites with
+          | Some (_, _, loc) ->
+            Implicit.hints := (!cur_mod, loc, "self." ^ f.fname, f.fty, (match Implicit.current () with Some i -> i.key | None -> "")) :: !Implicit.hints
+          | None -> ()) (drop (List.length before) c.fields)
+  end;
+  generic_field_sites := List.filter (fun (k, _, _) -> k != c) !generic_field_sites
+
+(* The fields a constrained generic class's __init__ declares, found from its combinations:
+   each combination is checked with its own field types (int for Box[int]); a field's
+   type for the class is the one that gives each combination's type, a type parameter (T) where
+   the types follow it, else the type they share. The bodies checked here are dropped
+   (monomorphise_method checks each combination again with the class's fields). *)
+and discover_fields menv (c : cls) (m : meth) (bindings : (string * ty) list list) =
+  let saved_fields = c.fields in
+  let saved_closures = (mctx.closures, mctx.method_closures) in
+  let per = List.map (fun binding ->
+      c.fields <- saved_fields;
+      let rec subst = function TVar n when List.mem_assoc n binding -> List.assoc n binding | t -> map_ty subst t in
+      let params = List.map (fun p -> { p with pty = subst p.pty; pvar = new_var p.pname (subst p.pty) }) m.msig.params in
+      let self_cls = instantiate c (List.map (fun (t : A.type_param) -> subst (TVar t.tname)) c.tparams) in
+      let saved = List.map (fun (n, _) -> (n, Hashtbl.find_opt menv.globals n)) binding in
+      List.iter (fun (n, t) -> Hashtbl.replace menv.globals n (GAlias t)) binding;
+      Fun.protect ~finally:(fun () ->
+          List.iter (fun (n, g) -> match g with Some g -> Hashtbl.replace menv.globals n g | None -> Hashtbl.remove menv.globals n) saved)
+        (fun () ->
+           let fs = make_scope ~function_scope:true menv ~self_cls:(Some self_cls) ~ret:(subst m.msig.ret) ~in_init:true ~gen_elt:None params m.mast.body in
+           ignore (with_body_context menv [] (fun () -> share_targets (check_block fs m.mast.body))));
+      let rec drop k l = if k <= 0 then l else match l with [] -> [] | _ :: tl -> drop (k - 1) tl in
+      (binding, drop (List.length saved_fields) c.fields)) bindings in
+  c.fields <- saved_fields;
+  mctx.closures <- fst saved_closures;
+  mctx.method_closures <- snd saved_closures;
+  let own = List.map (fun (t : A.type_param) -> t.tname) c.tparams in
+  (* the type for the class that gives [tys], one per combination *)
+  let rec general (tys : (((string * ty) list) * ty) list) : ty option =
+    match tys with
+    | [] -> None
+    | (_, t) :: _ when List.for_all (fun (_, u) -> equal_ty t u) tys -> Some t
+    | _ -> (
+      match List.find_opt (fun n -> List.for_all (fun (b, u) -> match List.assoc_opt n b with Some a -> equal_ty a u | None -> false) tys) own with
+      | Some n -> Some (TVar n)
+      | None -> (
+        let parts f = List.map (fun (b, u) -> (b, f u)) tys in
+        let all p = List.for_all (fun (_, u) -> p u) tys in
+        match snd (List.hd tys) with
+        | TList _ when all (function TList _ -> true | _ -> false) ->
+          Option.map (fun t -> TList t) (general (parts (function TList t -> t | t -> t)))
+        | TSet _ when all (function TSet _ -> true | _ -> false) ->
+          Option.map (fun t -> TSet t) (general (parts (function TSet t -> t | t -> t)))
+        | TOptional _ when all (function TOptional _ -> true | _ -> false) ->
+          Option.map (fun t -> TOptional t) (general (parts (function TOptional t -> t | t -> t)))
+        | TDict _ when all (function TDict _ -> true | _ -> false) -> (
+          match (general (parts (function TDict (k, _) -> k | t -> t)), general (parts (function TDict (_, v) -> v | t -> t))) with
+          | Some k, Some v -> Some (TDict (k, v))
+          | _ -> None)
+        | _ -> None)) in
+  let first = match per with (_, fs) :: _ -> fs | [] -> [] in
+  let found = List.map (fun (f : field) ->
+      let tys = List.map (fun (b, fs) ->
+          match List.find_opt (fun (g : field) -> g.fname = f.fname) fs with
+          | Some g -> (b, g.fty)
+          | None -> error f.floc "field %s of %s is set for some of its type arguments only: set it in every case" f.fname c.cname) per in
+      match general tys with
+      | Some t -> { f with fty = t }
+      | None ->
+        let shown = String.concat ", " (List.map (fun (b, t) ->
+            Printf.sprintf "%s for %s" (ty_name t) (String.concat ", " (List.map (fun (n, a) -> n ^ "=" ^ ty_name a) b))) tys) in
+        error f.floc "field %s of %s gets %s: no one type in terms of %s's type parameters gives each; annotate it (`self.%s: %s = ...`)"
+          f.fname c.cname shown c.cname f.fname
+          (if List.for_all (fun (_, t) -> t = TInt || t = TFloat) tys then "float" else "...")) first in
+  c.fields <- saved_fields @ found
 
 and check_function menv (f : func) : stmt list =
   match Stdmods.extern_of f with

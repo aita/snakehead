@@ -374,6 +374,7 @@ let rec builtin_raises (b : builtin) =
     (* SPEC.md 4.3 rows 14 to 23 *)
     | Reflect (("setattr" | "set"), _) -> [ attribute_error; type_error; overflow ]   (* FrozenInstanceError is an AttributeError *)
     | Reflect (("getattr" | "getattr_or" | "get" | "get_optional"), _) -> [ attribute_error; type_error; overflow ]
+    | Reflect ("vars", _) -> [ type_error; overflow ]   (* row 22; a u64 field above 2**63 - 1 *)
     | Reflect _ -> [ attribute_error; type_error ]
     | _ -> runtime_raises b.info.bcall
 

@@ -178,6 +178,8 @@ enum class Status : std::uint8_t {
     slots,           // vars() of a slots=True dataclass: TypeError
     not_dataclass,   // dataclasses.fields() of a class that is none: TypeError
     no_table,        // a class (or one above it) without a member table: a host class's
+    open_class,      // TypeError: hasattr()/getattr() of a name a class that is not closed may have (row 14)
+    dunder_name,     // TypeError: hasattr()/getattr() of a dunder name (row 15)
 };
 
 // A FieldInfo: what reflect.fields() lists (4.2).
@@ -321,23 +323,33 @@ T tag_as(const TypeTable* table, const Tag& g)
 
 // -- what generated code calls ---------------------------------------------------------------
 
-// hasattr(o, name) with a computed name
+namespace detail {
+// hasattr() and getattr() raise AttributeError only where CPython does: a name a class that is
+// not closed may have, or a dunder name, is a TypeError that says it cannot be answered
+SNAKEHEAD_INLINE Status unanswered(Status s)
+{
+    return s == Status::absent_open ? Status::open_class : s == Status::dunder ? Status::dunder_name : s;
+}
+}  // namespace detail
+
+// hasattr(o, name) with a computed name: True, False, or a TypeError, never AttributeError
 SNAKEHEAD_INLINE bool hasattr(const Object* o, const str& name)
 {
     bool out = false;
     const Status s = hasattr_status(o, name, &out);
     if (s != Status::ok) [[unlikely]]
-        detail::fail(s, o, name);
+        detail::fail(detail::unanswered(s), o, name);
     return out;
 }
 
-// getattr(o, name)
+// getattr(o, name): AttributeError where CPython raises it (a closed class without the name, a
+// field not set, an InitVar without a class default)
 SNAKEHEAD_INLINE Any getattr(const Object* o, const str& name)
 {
     Any out;
     const Status s = getattr_status(o, name, &out);
     if (s != Status::ok) [[unlikely]]
-        detail::fail(s, o, name);
+        detail::fail(detail::unanswered(s), o, name);
     return out;
 }
 
@@ -350,7 +362,7 @@ SNAKEHEAD_INLINE Any getattr_or(const Object* o, const str& name, const Any& oth
     if (s == Status::absent)
         return otherwise;
     if (s != Status::ok) [[unlikely]]
-        detail::fail(s, o, name);
+        detail::fail(detail::unanswered(s), o, name);
     return out;
 }
 

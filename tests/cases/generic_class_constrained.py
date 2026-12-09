@@ -9,7 +9,7 @@ from dataclasses import dataclass
 
 class Box[T: (int, float)]:
     def __init__(self, x: T) -> None:
-        self.x = x * 2
+        self.x: T = x * 2
 
     def twice(self) -> T:
         return self.x * 2
@@ -40,8 +40,8 @@ class Acc[T: (int, float)]:
 
 class Grid[T: (int, float), U: (int, float)]:
     def __init__(self, x: T, y: U) -> None:
-        self.x = x * 2
-        self.y = y * 3
+        self.x: T = x * 2
+        self.y: U = y * 3
 
     def total(self) -> float:
         return self.x * self.y * 1.0
@@ -49,7 +49,7 @@ class Grid[T: (int, float), U: (int, float)]:
 
 class Show[T: (int, float)]:
     def __init__(self, x: T) -> None:
-        self.x = abs(x)
+        self.x: T = abs(x)
         self.tag = "v=" + str(x)
 
     def doubled(self) -> T:

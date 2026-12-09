@@ -7,7 +7,8 @@
 // Closures inside constrained generic functions and methods: a nested def, a lambda
 // whose type the hint writes, and one whose type a call settles; each combination is checked on
 // its own, and each instance's closure struct has its own C++ name, so the int and float
-// instances do not share one.
+// instances do not share one. In a method of a constrained generic class each combination's
+// closures belong to the class, which writes them (a lambda, one reading self, a nested def).
 module;
 
 #include "snakehead/check.hpp"
@@ -20,31 +21,31 @@ export namespace snk::generic_constrained_closure {
 
 struct Calc;
 
-// L23: lambda v:
+// L25: lambda v:
 struct lambda_closure_4 {
     snakehead::Int operator()(snakehead::Int v);
     void trace_fields(snakehead::Tracer&) const;
 };
 
-// L23: lambda v:
+// L25: lambda v:
 struct lambda_closure_5 {
     snakehead::Int operator()(snakehead::Int v);
     void trace_fields(snakehead::Tracer&) const;
 };
 
-// L27: lambda v:
+// L29: lambda v:
 struct lambda_closure_6 {
     snakehead::Int operator()(snakehead::Int v);
     void trace_fields(snakehead::Tracer&) const;
 };
 
-// L27: lambda v:
+// L29: lambda v:
 struct lambda_closure_7 {
     double operator()(double v);
     void trace_fields(snakehead::Tracer&) const;
 };
 
-// L20: class Calc:
+// L21: class Calc:
 struct Calc : snakehead::Object {
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
@@ -55,73 +56,227 @@ struct Calc : snakehead::Object {
 
     void trace_fields(snakehead::Tracer&) const;
 };
-// L21: def scaled[T: (int, float)](self, x: T) -> T:
+
+template <class T> struct Box;
+
+// L38: lambda v:
+struct lambda_closure_8 {
+    snakehead::Int operator()(snakehead::Int v);
+    void trace_fields(snakehead::Tracer&) const;
+};
+
+// L38: lambda v:
+struct lambda_closure_9 {
+    double operator()(double v);
+    void trace_fields(snakehead::Tracer&) const;
+};
+
+// L42: def g(v: T) -> T:
+struct g_closure_10 {
+    snakehead::Int operator()(snakehead::Int v);
+    void trace_fields(snakehead::Tracer&) const;
+};
+
+// L42: def g(v: T) -> T:
+struct g_closure_11 {
+    double operator()(double v);
+    void trace_fields(snakehead::Tracer&) const;
+};
+
+// L47: lambda:
+struct lambda_closure_12 {
+    Box<snakehead::Int>* self_;
+    snakehead::Int operator()();
+    void trace_fields(snakehead::Tracer& t) const;
+};
+
+// L47: lambda:
+struct lambda_closure_13 {
+    Box<double>* self_;
+    double operator()();
+    void trace_fields(snakehead::Tracer& t) const;
+};
+
+// L33: class Box[T: (int, float)]:
+template <class T>
+struct Box : snakehead::Object {
+    static const snakehead::GcType gc_type;
+    static const snakehead::Descriptor descriptor;
+    T x{};
+
+    // L34: def __init__(self, x: T) -> None:
+    void init_(T x);
+
+    T scaled();
+
+    T nested();
+
+    T from_self();
+
+    void trace_fields(snakehead::Tracer& t) const;
+};
+
+// L34: def __init__(self, x: T) -> None:
+template <class T> void Box<T>::init_(T x)
+{
+    static constexpr snakehead::Function fn_{"__init__", "generic_constrained_closure.py", 34};
+    SNK_FRAME(void);
+    SNK_ENTER();
+    this->x = snakehead::shaded(x);
+}
+
+template <class T> void Box<T>::trace_fields(snakehead::Tracer& t) const
+{
+    snakehead::trace(t, this->x);
+}
+
+template <class T> const snakehead::GcType Box<T>::gc_type{sizeof(Box<T>),
+                                                           &snakehead::trace_object<Box<T>>,
+                                                           nullptr, false, 0, &Box<T>::descriptor};
+template <class T> const snakehead::Descriptor Box<T>::descriptor{"Box", nullptr, &Box<T>::gc_type,
+                                                                  "__main__",
+                                                                  snakehead::type_id("__main__", "Box"),
+                                                                  snakehead::Kind::Class, 0,
+                                                                  snakehead::object_offset_of<Box<T>>};
+// L22: def scaled[T: (int, float)](self, x: T) -> T:
 template <> inline snakehead::Int Calc::scaled<snakehead::Int>(snakehead::Int x)
 {
-    static constexpr snakehead::Function fn_{"scaled", "generic_constrained_closure.py", 21};
+    static constexpr snakehead::Function fn_{"scaled", "generic_constrained_closure.py", 22};
     SNK_FRAME(snakehead::Int);
     SNK_ENTER();
     snakehead::fn<snakehead::Int(snakehead::Int)> f = lambda_closure_4{};
-    // L24: return x * 2 + f(1)
+    // L26: return x * 2 + f(1)
     snakehead::Int result_1 = f(snakehead::Int(1));
-    SNK_CHECK(24);
+    SNK_CHECK(26);
     return x * 2 + result_1;
 }
-// L21: def scaled[T: (int, float)](self, x: T) -> T:
+// L22: def scaled[T: (int, float)](self, x: T) -> T:
 template <> inline double Calc::scaled<double>(double x)
 {
-    static constexpr snakehead::Function fn_{"scaled", "generic_constrained_closure.py", 21};
+    static constexpr snakehead::Function fn_{"scaled", "generic_constrained_closure.py", 22};
     SNK_FRAME(double);
     SNK_ENTER();
     snakehead::fn<snakehead::Int(snakehead::Int)> f = lambda_closure_5{};
-    // L24: return x * 2 + f(1)
+    // L26: return x * 2 + f(1)
     snakehead::Int result_1 = f(snakehead::Int(1));
-    SNK_CHECK(24);
+    SNK_CHECK(26);
     return x * 2.0 + snakehead::to_float(result_1);
 }
-// L26: def tripled[T: (int, float)](self, xs: list[T]) -> list[T]:
+// L28: def tripled[T: (int, float)](self, xs: list[T]) -> list[T]:
 template <> inline snakehead::list<snakehead::Int> Calc::tripled<snakehead::Int>(snakehead::list<snakehead::Int> xs)
 {
-    static constexpr snakehead::Function fn_{"tripled", "generic_constrained_closure.py", 26};
+    static constexpr snakehead::Function fn_{"tripled", "generic_constrained_closure.py", 28};
     SNK_FRAME(snakehead::list<snakehead::Int>);
     SNK_ENTER();
     snakehead::fn<snakehead::Int(snakehead::Int)> g = lambda_closure_6{};
-    snakehead::list<snakehead::Int> __snk_comp_28_15;
-    for (snakehead::Int __snk_v_x_28_15 : xs) {
-        SNK_SAFEPOINT(28);
-        // L28: [g(x) for x in xs]
-        snakehead::Int result_1 = g(__snk_v_x_28_15);
-        SNK_CHECK(28);
-        __snk_comp_28_15.append(result_1);
+    snakehead::list<snakehead::Int> __snk_comp_30_15;
+    for (snakehead::Int __snk_v_x_30_15 : xs) {
+        SNK_SAFEPOINT(30);
+        // L30: [g(x) for x in xs]
+        snakehead::Int result_1 = g(__snk_v_x_30_15);
+        SNK_CHECK(30);
+        __snk_comp_30_15.append(result_1);
     }
-    return __snk_comp_28_15;
+    return __snk_comp_30_15;
 }
-// L26: def tripled[T: (int, float)](self, xs: list[T]) -> list[T]:
+// L28: def tripled[T: (int, float)](self, xs: list[T]) -> list[T]:
 template <> inline snakehead::list<double> Calc::tripled<double>(snakehead::list<double> xs)
 {
-    static constexpr snakehead::Function fn_{"tripled", "generic_constrained_closure.py", 26};
+    static constexpr snakehead::Function fn_{"tripled", "generic_constrained_closure.py", 28};
     SNK_FRAME(snakehead::list<double>);
     SNK_ENTER();
     snakehead::fn<double(double)> g = lambda_closure_7{};
-    snakehead::list<double> __snk_comp_28_15;
-    for (double __snk_v_x_28_15 : xs) {
-        SNK_SAFEPOINT(28);
-        // L28: [g(x) for x in xs]
-        double result_1 = g(__snk_v_x_28_15);
-        SNK_CHECK(28);
-        __snk_comp_28_15.append(result_1);
+    snakehead::list<double> __snk_comp_30_15;
+    for (double __snk_v_x_30_15 : xs) {
+        SNK_SAFEPOINT(30);
+        // L30: [g(x) for x in xs]
+        double result_1 = g(__snk_v_x_30_15);
+        SNK_CHECK(30);
+        __snk_comp_30_15.append(result_1);
     }
-    return __snk_comp_28_15;
+    return __snk_comp_30_15;
+}
+// L37: def scaled(self) -> T:
+template <> inline snakehead::Int Box<snakehead::Int>::scaled()
+{
+    static constexpr snakehead::Function fn_{"scaled", "generic_constrained_closure.py", 37};
+    SNK_FRAME(snakehead::Int);
+    SNK_ENTER();
+    snakehead::fn<snakehead::Int(snakehead::Int)> f = lambda_closure_8{};
+    // L39: return f(self.x)
+    snakehead::Int result_1 = f(x);
+    SNK_CHECK(39);
+    return result_1;
+}
+// L37: def scaled(self) -> T:
+template <> inline double Box<double>::scaled()
+{
+    static constexpr snakehead::Function fn_{"scaled", "generic_constrained_closure.py", 37};
+    SNK_FRAME(double);
+    SNK_ENTER();
+    snakehead::fn<double(double)> f = lambda_closure_9{};
+    // L39: return f(self.x)
+    double result_1 = f(x);
+    SNK_CHECK(39);
+    return result_1;
+}
+// L41: def nested(self) -> T:
+template <> inline snakehead::Int Box<snakehead::Int>::nested()
+{
+    static constexpr snakehead::Function fn_{"nested", "generic_constrained_closure.py", 41};
+    SNK_FRAME(snakehead::Int);
+    SNK_ENTER();
+    snakehead::fn<snakehead::Int(snakehead::Int)> g = g_closure_10{};
+    // L44: return g(self.x)
+    snakehead::Int result_1 = g(x);
+    SNK_CHECK(44);
+    return result_1;
+}
+// L41: def nested(self) -> T:
+template <> inline double Box<double>::nested()
+{
+    static constexpr snakehead::Function fn_{"nested", "generic_constrained_closure.py", 41};
+    SNK_FRAME(double);
+    SNK_ENTER();
+    snakehead::fn<double(double)> g = g_closure_11{};
+    // L44: return g(self.x)
+    double result_1 = g(x);
+    SNK_CHECK(44);
+    return result_1;
+}
+// L46: def from_self(self) -> T:
+template <> inline snakehead::Int Box<snakehead::Int>::from_self()
+{
+    static constexpr snakehead::Function fn_{"from_self", "generic_constrained_closure.py", 46};
+    SNK_FRAME(snakehead::Int);
+    SNK_ENTER();
+    snakehead::fn<snakehead::Int()> h = lambda_closure_12{this};
+    // L48: return h()
+    snakehead::Int result_1 = h();
+    SNK_CHECK(48);
+    return result_1;
+}
+// L46: def from_self(self) -> T:
+template <> inline double Box<double>::from_self()
+{
+    static constexpr snakehead::Function fn_{"from_self", "generic_constrained_closure.py", 46};
+    SNK_FRAME(double);
+    SNK_ENTER();
+    snakehead::fn<double()> h = lambda_closure_13{this};
+    // L48: return h()
+    double result_1 = h();
+    SNK_CHECK(48);
+    return result_1;
 }
 
-// L10: lambda v:
+// L11: lambda v:
 struct lambda_closure_0 {
     snakehead::Int operator()(snakehead::Int v);
 
     void trace_fields(snakehead::Tracer&) const;
 };
 
-// L10: lambda v:
+// L11: lambda v:
 struct lambda_closure_1 {
     double operator()(double v);
 
@@ -132,46 +287,46 @@ template <class T> snakehead::list<T> doubled(snakehead::list<T> xs);
 
 template <> inline snakehead::list<snakehead::Int> doubled<snakehead::Int>(snakehead::list<snakehead::Int> xs)
 {
-    static constexpr snakehead::Function fn_{"doubled", "generic_constrained_closure.py", 9};
+    static constexpr snakehead::Function fn_{"doubled", "generic_constrained_closure.py", 10};
     SNK_FRAME(snakehead::list<snakehead::Int>);
     SNK_ENTER();
     snakehead::fn<snakehead::Int(snakehead::Int)> f = lambda_closure_0{};
-    snakehead::list<snakehead::Int> __snk_comp_11_11;
-    for (snakehead::Int __snk_v_x_11_11 : xs) {
-        SNK_SAFEPOINT(11);
-        // L11: [f(x) for x in xs]
-        snakehead::Int result_1 = f(__snk_v_x_11_11);
-        SNK_CHECK(11);
-        __snk_comp_11_11.append(result_1);
+    snakehead::list<snakehead::Int> __snk_comp_12_11;
+    for (snakehead::Int __snk_v_x_12_11 : xs) {
+        SNK_SAFEPOINT(12);
+        // L12: [f(x) for x in xs]
+        snakehead::Int result_1 = f(__snk_v_x_12_11);
+        SNK_CHECK(12);
+        __snk_comp_12_11.append(result_1);
     }
-    return __snk_comp_11_11;
+    return __snk_comp_12_11;
 }
 
 template <> inline snakehead::list<double> doubled<double>(snakehead::list<double> xs)
 {
-    static constexpr snakehead::Function fn_{"doubled", "generic_constrained_closure.py", 9};
+    static constexpr snakehead::Function fn_{"doubled", "generic_constrained_closure.py", 10};
     SNK_FRAME(snakehead::list<double>);
     SNK_ENTER();
     snakehead::fn<double(double)> f = lambda_closure_1{};
-    snakehead::list<double> __snk_comp_11_11;
-    for (double __snk_v_x_11_11 : xs) {
-        SNK_SAFEPOINT(11);
-        // L11: [f(x) for x in xs]
-        double result_1 = f(__snk_v_x_11_11);
-        SNK_CHECK(11);
-        __snk_comp_11_11.append(result_1);
+    snakehead::list<double> __snk_comp_12_11;
+    for (double __snk_v_x_12_11 : xs) {
+        SNK_SAFEPOINT(12);
+        // L12: [f(x) for x in xs]
+        double result_1 = f(__snk_v_x_12_11);
+        SNK_CHECK(12);
+        __snk_comp_12_11.append(result_1);
     }
-    return __snk_comp_11_11;
+    return __snk_comp_12_11;
 }
 
-// L15: def by(k: int) -> int:
+// L16: def by(k: int) -> int:
 struct by_closure_2 {
     snakehead::Int operator()(snakehead::Int k);
 
     void trace_fields(snakehead::Tracer&) const;
 };
 
-// L15: def by(k: int) -> int:
+// L16: def by(k: int) -> int:
 struct by_closure_3 {
     snakehead::Int operator()(snakehead::Int k);
 
@@ -182,29 +337,29 @@ template <class T> T scaled(T x);
 
 template <> inline snakehead::Int scaled<snakehead::Int>(snakehead::Int x)
 {
-    static constexpr snakehead::Function fn_{"scaled", "generic_constrained_closure.py", 14};
+    static constexpr snakehead::Function fn_{"scaled", "generic_constrained_closure.py", 15};
     SNK_FRAME(snakehead::Int);
     SNK_ENTER();
     snakehead::fn<snakehead::Int(snakehead::Int)> by = by_closure_2{};
-    // L17: return x * by(1)
+    // L18: return x * by(1)
     snakehead::Int result_1 = by(snakehead::Int(1));
-    SNK_CHECK(17);
+    SNK_CHECK(18);
     return x * result_1;
 }
 
 template <> inline double scaled<double>(double x)
 {
-    static constexpr snakehead::Function fn_{"scaled", "generic_constrained_closure.py", 14};
+    static constexpr snakehead::Function fn_{"scaled", "generic_constrained_closure.py", 15};
     SNK_FRAME(double);
     SNK_ENTER();
     snakehead::fn<snakehead::Int(snakehead::Int)> by = by_closure_3{};
-    // L17: return x * by(1)
+    // L18: return x * by(1)
     snakehead::Int result_1 = by(snakehead::Int(1));
-    SNK_CHECK(17);
+    SNK_CHECK(18);
     return x * snakehead::to_float(result_1);
 }
 
-// L31: def main() -> None:
+// L51: def main() -> None:
 void main();
 
 }  // namespace snk::generic_constrained_closure

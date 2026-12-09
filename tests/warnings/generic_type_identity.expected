@@ -1,0 +1,8 @@
+tests/warnings/generic_type_identity.py:23:11: warning: may differ from CPython: type() of an object of the generic class Box is the class of its type arguments (Box[int] and Box[float] are two classes when compiled), so objects made with different type arguments do not have the same type() as they do in CPython [cpython-may-diff]
+  hint: compare type(x).__name__, the same for every instance, where only the class matters
+tests/warnings/generic_type_identity.py:23:31: warning: may differ from CPython: type() of an object of the generic class Box is the class of its type arguments (Box[int] and Box[float] are two classes when compiled), so objects made with different type arguments do not have the same type() as they do in CPython [cpython-may-diff]
+  hint: compare type(x).__name__, the same for every instance, where only the class matters
+tests/warnings/generic_type_identity.py:26:11: warning: may differ from CPython: type() of an object of the generic class Num is the class of its type arguments (Num[int] and Num[float] are two classes when compiled), so objects made with different type arguments do not have the same type() as they do in CPython [cpython-may-diff]
+  hint: compare type(x).__name__, the same for every instance, where only the class matters
+tests/warnings/generic_type_identity.py:26:35: warning: may differ from CPython: type() of an object of the generic class Num is the class of its type arguments (Num[int] and Num[float] are two classes when compiled), so objects made with different type arguments do not have the same type() as they do in CPython [cpython-may-diff]
+  hint: compare type(x).__name__, the same for every instance, where only the class matters

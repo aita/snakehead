@@ -2,5 +2,5 @@ Base.__init__: noraise; noalloc
 Lazy.__init__: noraise; noalloc
 Patch.__init__: noraise; noalloc
 Top.__init__: noraise; noalloc
-show: may raise AttributeError, TypeError; may allocate: line 35 allocates a list
-main: may raise AttributeError, TypeError; may allocate: line 42 allocates a Lazy object (it escapes: passed to show, which keeps it at line 44)
+show: may raise TypeError, OverflowError; may allocate: line 35 allocates a list
+main: may raise TypeError, OverflowError; may allocate: line 42 allocates a Lazy object (it escapes: passed to show, which keeps it at line 44)

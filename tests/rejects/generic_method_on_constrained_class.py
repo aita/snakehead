@@ -1,4 +1,4 @@
-# error: 13:18: operators on a value of a type parameter are not supported
+# error: 13:18: operators on the constrained type parameter
 """A generic method with its own unconstrained type parameter on a class whose type parameters
 are all constrained: the method needs the class parameter concrete but its own U
 generic, and C++ has no partial specialisation of a member template, so it needs overloads for

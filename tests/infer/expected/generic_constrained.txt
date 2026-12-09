@@ -1,0 +1,5 @@
+tests/infer/generic_constrained.py:9: def bump(n: int) -> int
+tests/infer/generic_constrained.py:16: self.x: T
+tests/infer/generic_constrained.py:25: self.x: T
+tests/infer/generic_constrained.py:26: self.y: U
+tests/infer/generic_constrained.py:34: f: Callable[[int], int]

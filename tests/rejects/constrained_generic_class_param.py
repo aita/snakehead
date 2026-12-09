@@ -1,4 +1,4 @@
-# error: 9:16: operators on a value of a type parameter are not supported
+# error: 9:16: operators on the constrained type parameter
 """A method's own constrained type parameter on a generic class with an unconstrained one:
 C++ has no partial specialisation of a member function template, so this shape needs
 the overload lowering for methods and is not supported yet."""
