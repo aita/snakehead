@@ -1,5 +1,5 @@
 snakehead-interface 1
-module abc (../../stdlib/abc.py)
+module abc (abc.py)
 imports 
 class ABC: heap
 def abstractmethod[F](funcobj: F) -> F: noalloc; escapes funcobj

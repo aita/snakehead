@@ -1,4 +1,4 @@
-[../../stdlib/math.py]
+[math.py]
 sqrt: may raise ValueError, OverflowError; noalloc
 cbrt: may raise ValueError, OverflowError; noalloc
 exp: may raise ValueError, OverflowError; noalloc

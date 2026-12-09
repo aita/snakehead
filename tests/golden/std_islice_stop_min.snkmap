@@ -1,5 +1,5 @@
 snakehead-sourcemap 1
-file itertools.cppm ../../stdlib/itertools.py
+file itertools.cppm itertools.py
 53 46 def count(start: int = 0, step: int = 1) -> Iterator[int]:
 82 264 def _islice[T](it: Iterator[T], start: int, stop: int, step: int) -> Iterator[T]:
 134 266 taken = 0
@@ -51,7 +51,7 @@ file itertools.cppm ../../stdlib/itertools.py
 304 295 return [x]
 306 294 for x in it:
 307 296 return []
-file itertools.impl.cpp ../../stdlib/itertools.py
+file itertools.impl.cpp itertools.py
 54 48 n = start
 55 49 while True:
 57 50 yield n

@@ -1,4 +1,4 @@
-[../../stdlib/itertools.py]
+[itertools.py]
 _as_tuple: noraise; noalloc
 count: noraise; may allocate: line 46 is a generator, whose call allocates its frame
 cycle: may raise ValueError, IndexError; may allocate: line 54 is a generator, whose call allocates its frame

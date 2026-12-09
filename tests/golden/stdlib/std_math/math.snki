@@ -1,5 +1,5 @@
 snakehead-interface 1
-module math (../../stdlib/math.py)
+module math (math.py)
 imports 
 const pi: float
 const e: float

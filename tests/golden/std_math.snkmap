@@ -1,6 +1,6 @@
 snakehead-sourcemap 1
-file math.cppm ../../stdlib/math.py
-file math.impl.cpp ../../stdlib/math.py
+file math.cppm math.py
+file math.impl.cpp math.py
 45 52 def sqrt(x: float, /) -> float:
 58 58 def cbrt(x: float, /) -> float:
 71 64 def exp(x: float, /) -> float:

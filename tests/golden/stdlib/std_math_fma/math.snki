@@ -1,5 +1,5 @@
 snakehead-interface 1
-module math (../../stdlib/math.py)
+module math (math.py)
 imports 
 def fma(x: float, y: float, z: float) -> float: may raise ValueError, OverflowError; noalloc
 def isnan(x: float) -> bool: noalloc

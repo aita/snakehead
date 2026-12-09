@@ -1,5 +1,5 @@
 snakehead-interface 1
-module itertools (../../stdlib/itertools.py)
+module itertools (itertools.py)
 imports 
 def count(start: int, step: int) -> Iterator[int]: generator; noalloc; escapes start, step
 def islice[T](iterable: Iterator[T], args: tuple[int | None, ...]) -> Iterator[T]: may raise TypeError, IndexError, ValueError; may allocate; escapes iterable

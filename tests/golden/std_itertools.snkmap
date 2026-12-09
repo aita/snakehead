@@ -1,5 +1,5 @@
 snakehead-sourcemap 1
-file itertools.cppm ../../stdlib/itertools.py
+file itertools.cppm itertools.py
 55 158 class _GroupBy[T: Ordered]:
 106 331 class _TeeData[T]:
 149 46 def count(start: int = 0, step: int = 1) -> Iterator[int]:
@@ -320,7 +320,7 @@ file itertools.cppm ../../stdlib/itertools.py
 3597 454 if r < 0:
 3599 455 raise ValueError("r must be non-negative")
 3603 456 return _combinations_with_replacement([x for x in iterable], r)
-file itertools.impl.cpp ../../stdlib/itertools.py
+file itertools.impl.cpp itertools.py
 56 48 n = start
 57 49 while True:
 59 50 yield n

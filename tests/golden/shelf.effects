@@ -1,4 +1,4 @@
-[../../../stdlib/math.py]
+[math.py]
 sqrt: may raise ValueError, OverflowError; noalloc
 $init: may raise ValueError; noalloc
 [../shared/measures.py]
