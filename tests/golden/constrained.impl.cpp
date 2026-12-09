@@ -6,8 +6,8 @@
 //
 // A constrained generic class's combinations used from another module: MSVC's module
 // form linked none of the explicit specialisations of their member functions, nor the generic
-// method's member templates, while clang's and the header form did. Each is used both here and
-// in the defining module.
+// methods' member templates (with one class parameter, two, and on a value class), while clang's
+// and the header form did. Each is used both here and in the defining module.
 module;
 
 #include "snakehead/check.hpp"
@@ -64,6 +64,24 @@ void main()
     double total_2 = h->total();
     SNK_CHECK(16);
     snakehead::print(total_1, total_2);
+    // L17: print(g.scale([1]), h.scale("s"))
+    snakehead::Int scale_1 = g->scale<snakehead::list<snakehead::Int>>(snakehead::list<snakehead::Int>{1});
+    SNK_CHECK(17);
+    double scale_2 = h->scale<snakehead::str>("s");
+    SNK_CHECK(17);
+    snakehead::print(scale_1, scale_2);
+    ::snk::boxes::Point<snakehead::Int> p{2};
+    ::snk::boxes::Point<double> q{5};
+    // L20: print(p, p.scaled(3), p.tagged("x", 4), q.scaled(0.5), q.tagged(4, 1.5))
+    snakehead::Int scaled_1 = p.scaled(3);
+    SNK_CHECK(20);
+    snakehead::Int tagged_1 = p.tagged<snakehead::str>("x", 4);
+    SNK_CHECK(20);
+    double scaled_2 = q.scaled(0.5);
+    SNK_CHECK(20);
+    double tagged_2 = q.tagged<snakehead::Int>(4, 1.5);
+    SNK_CHECK(20);
+    snakehead::print(p, scaled_1, tagged_1, scaled_2, tagged_2);
 }
 
 }  // namespace snk::constrained

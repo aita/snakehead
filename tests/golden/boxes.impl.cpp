@@ -6,7 +6,8 @@
 //
 // Constrained generic classes whose combinations another module uses: each
 // combination's member functions are explicit specialisations of the class template's, and the
-// generic method's (`bump[U]`) overloads, one per combination of the class's.
+// generic method's (`bump[U]`, `scale[V]`) overloads, one per combination of the class's,
+// also with two class parameters (Grid) and on a value class (a frozen dataclass: const members).
 module;
 
 #include "snakehead/check.hpp"
@@ -17,135 +18,169 @@ import snakehead;
 
 namespace snk::boxes {
 
-// L7: def __init__(self, x: T) -> None:
+// L9: def __init__(self, x: T) -> None:
 template <> void Box<snakehead::Int>::init_(snakehead::Int x)
 {
-    static constexpr snakehead::Function fn_{"__init__", "boxes.py", 7};
+    static constexpr snakehead::Function fn_{"__init__", "boxes.py", 9};
     SNK_FRAME(void);
     SNK_ENTER();
     this->x = snakehead::shaded(x * 2);
 }
 
-// L7: def __init__(self, x: T) -> None:
+// L9: def __init__(self, x: T) -> None:
 template <> void Box<double>::init_(double x)
 {
-    static constexpr snakehead::Function fn_{"__init__", "boxes.py", 7};
+    static constexpr snakehead::Function fn_{"__init__", "boxes.py", 9};
     SNK_FRAME(void);
     SNK_ENTER();
     this->x = snakehead::shaded(x * 2.0);
 }
 
-// L10: def twice(self) -> T:
+// L12: def twice(self) -> T:
 template <> snakehead::Int Box<snakehead::Int>::twice()
 {
-    static constexpr snakehead::Function fn_{"twice", "boxes.py", 10};
+    static constexpr snakehead::Function fn_{"twice", "boxes.py", 12};
     SNK_FRAME(snakehead::Int);
     SNK_ENTER();
     return x * 2;
 }
 
-// L10: def twice(self) -> T:
+// L12: def twice(self) -> T:
 template <> double Box<double>::twice()
 {
-    static constexpr snakehead::Function fn_{"twice", "boxes.py", 10};
+    static constexpr snakehead::Function fn_{"twice", "boxes.py", 12};
     SNK_FRAME(double);
     SNK_ENTER();
     return x * 2.0;
 }
 
-// L23: def __init__(self, x: T, y: U) -> None:
+// L25: def __init__(self, x: T, y: U) -> None:
 template <> void Grid<snakehead::Int, snakehead::Int>::init_(snakehead::Int x, snakehead::Int y)
 {
-    static constexpr snakehead::Function fn_{"__init__", "boxes.py", 23};
+    static constexpr snakehead::Function fn_{"__init__", "boxes.py", 25};
     SNK_FRAME(void);
     SNK_ENTER();
     this->x = snakehead::shaded(x * 2);
     this->y = snakehead::shaded(y * 3);
 }
 
-// L23: def __init__(self, x: T, y: U) -> None:
+// L25: def __init__(self, x: T, y: U) -> None:
 template <> void Grid<snakehead::Int, double>::init_(snakehead::Int x, double y)
 {
-    static constexpr snakehead::Function fn_{"__init__", "boxes.py", 23};
+    static constexpr snakehead::Function fn_{"__init__", "boxes.py", 25};
     SNK_FRAME(void);
     SNK_ENTER();
     this->x = snakehead::shaded(x * 2);
     this->y = snakehead::shaded(y * 3.0);
 }
 
-// L23: def __init__(self, x: T, y: U) -> None:
+// L25: def __init__(self, x: T, y: U) -> None:
 template <> void Grid<double, snakehead::Int>::init_(double x, snakehead::Int y)
 {
-    static constexpr snakehead::Function fn_{"__init__", "boxes.py", 23};
+    static constexpr snakehead::Function fn_{"__init__", "boxes.py", 25};
     SNK_FRAME(void);
     SNK_ENTER();
     this->x = snakehead::shaded(x * 2.0);
     this->y = snakehead::shaded(y * 3);
 }
 
-// L23: def __init__(self, x: T, y: U) -> None:
+// L25: def __init__(self, x: T, y: U) -> None:
 template <> void Grid<double, double>::init_(double x, double y)
 {
-    static constexpr snakehead::Function fn_{"__init__", "boxes.py", 23};
+    static constexpr snakehead::Function fn_{"__init__", "boxes.py", 25};
     SNK_FRAME(void);
     SNK_ENTER();
     this->x = snakehead::shaded(x * 2.0);
     this->y = snakehead::shaded(y * 3.0);
 }
 
-// L27: def total(self) -> float:
+// L29: def total(self) -> float:
 template <> double Grid<snakehead::Int, snakehead::Int>::total()
 {
-    static constexpr snakehead::Function fn_{"total", "boxes.py", 27};
+    static constexpr snakehead::Function fn_{"total", "boxes.py", 29};
     SNK_FRAME(double);
     SNK_ENTER();
     return snakehead::to_float(x * y) * 1.0;
 }
 
-// L27: def total(self) -> float:
+// L29: def total(self) -> float:
 template <> double Grid<snakehead::Int, double>::total()
 {
-    static constexpr snakehead::Function fn_{"total", "boxes.py", 27};
+    static constexpr snakehead::Function fn_{"total", "boxes.py", 29};
     SNK_FRAME(double);
     SNK_ENTER();
     return snakehead::to_float(x) * y * 1.0;
 }
 
-// L27: def total(self) -> float:
+// L29: def total(self) -> float:
 template <> double Grid<double, snakehead::Int>::total()
 {
-    static constexpr snakehead::Function fn_{"total", "boxes.py", 27};
+    static constexpr snakehead::Function fn_{"total", "boxes.py", 29};
     SNK_FRAME(double);
     SNK_ENTER();
     return x * snakehead::to_float(y) * 1.0;
 }
 
-// L27: def total(self) -> float:
+// L29: def total(self) -> float:
 template <> double Grid<double, double>::total()
 {
-    static constexpr snakehead::Function fn_{"total", "boxes.py", 27};
+    static constexpr snakehead::Function fn_{"total", "boxes.py", 29};
     SNK_FRAME(double);
     SNK_ENTER();
     return x * y * 1.0;
 }
 
-// L31: def local_use() -> None:
+// L41: def scaled(self, x: T) -> T:
+template <> snakehead::Int Point<snakehead::Int>::scaled(snakehead::Int x) const
+{
+    static constexpr snakehead::Function fn_{"scaled", "boxes.py", 41};
+    SNK_FRAME(snakehead::Int);
+    SNK_ENTER();
+    return x * 2 + n;
+}
+
+// L41: def scaled(self, x: T) -> T:
+template <> double Point<double>::scaled(double x) const
+{
+    static constexpr snakehead::Function fn_{"scaled", "boxes.py", 41};
+    SNK_FRAME(double);
+    SNK_ENTER();
+    return x * 2.0 + snakehead::to_float(n);
+}
+
+// L49: def local_use() -> None:
 void local_use()
 {
-    static constexpr snakehead::Function fn_{"local_use", "boxes.py", 31};
+    static constexpr snakehead::Function fn_{"local_use", "boxes.py", 49};
     SNK_FRAME(void);
     SNK_ENTER();
     snakehead::stack<Box<snakehead::Int>> box_obj;
+    snakehead::stack<Grid<snakehead::Int, double>> grid_obj;
     Box<snakehead::Int>* b = snakehead::init(box_obj.make(), 1);
-    SNK_CHECK(32);
-    // L33: print(b.twice(), b.bump("s"), b.label())
+    SNK_CHECK(50);
+    // L51: print(b.twice(), b.bump("s"), b.label())
     snakehead::Int twice_1 = b->twice();
-    SNK_CHECK(33);
+    SNK_CHECK(51);
     snakehead::Int bump_1 = b->bump<snakehead::str>("s");
-    SNK_CHECK(33);
+    SNK_CHECK(51);
     snakehead::str label_1 = b->label();
-    SNK_CHECK(33);
+    SNK_CHECK(51);
     snakehead::print(twice_1, bump_1, label_1);
+    Grid<snakehead::Int, double>* g = snakehead::init(grid_obj.make(), 1, 2.5);
+    SNK_CHECK(52);
+    // L53: print(g.scale("v"), g.total())
+    snakehead::Int scale_1 = g->scale<snakehead::str>("v");
+    SNK_CHECK(53);
+    double total_1 = g->total();
+    SNK_CHECK(53);
+    snakehead::print(scale_1, total_1);
+    Point<snakehead::Int> p{1};
+    // L55: print(p.scaled(2), p.tagged(0.5, 3))
+    snakehead::Int scaled_1 = p.scaled(2);
+    SNK_CHECK(55);
+    snakehead::Int tagged_1 = p.tagged<double>(0.5, 3);
+    SNK_CHECK(55);
+    snakehead::print(scaled_1, tagged_1);
 }
 
 }  // namespace snk::boxes

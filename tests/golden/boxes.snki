@@ -12,5 +12,11 @@ class Grid: heap
   field y: U
   def __init__(x: T, y: U) -> None: may raise RecursionError; noalloc
   def total() -> float: may raise RecursionError; noalloc
+  def scale(v: V) -> T: may raise RecursionError; may allocate; escapes v
+class Point: value dataclass frozen
+  field n: int
+  dataclass eq hash repr; init(n: int)
+  def scaled(x: T) -> T: may raise RecursionError; noalloc
+  def tagged(v: V, x: T) -> T: may raise RecursionError; may allocate; escapes v
 def local_use() -> None: may raise RecursionError; may allocate
-cpp-interface aea23bbeb2c5aa098d6aeb46b22d9797
+cpp-interface 3080c0c5fad883d7c6ce188dbbb1d5d3

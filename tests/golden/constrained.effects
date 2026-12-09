@@ -1,10 +1,13 @@
 [boxes.py]
 Box.__init__: noraise; noalloc
 Box.twice: noraise; noalloc
-Box.bump: noraise; may allocate: line 15 allocates a list
+Box.bump: noraise; may allocate: line 17 allocates a list
 Box.label: noraise; noalloc
 Grid.__init__: noraise; noalloc
 Grid.total: noraise; noalloc
-local_use: noraise; may allocate: line 33 calls Box.bump, which allocates a list (line 15)
+Grid.scale: noraise; may allocate: line 33 allocates a list
+Point.scaled: noraise; noalloc
+Point.tagged: noraise; may allocate: line 45 allocates a list
+local_use: noraise; may allocate: line 51 calls Box.bump, which allocates a list (line 17)
 [constrained.py]
-main: noraise; may allocate: line 9 calls local_use, which calls Box.bump, which allocates a list (line 15)
+main: noraise; may allocate: line 9 calls local_use, which calls Box.bump, which allocates a list (line 17)

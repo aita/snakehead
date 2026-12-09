@@ -726,8 +726,9 @@ let lower_method ?(out_of_line = false) (m : module_) src (c : cls) (me : meth) 
             | C.DFunc d -> Some (C.DFunc { d with
                 name = inst ^ "::" ^ method_cpp_name me
                        ^ (if mtys = [] then "" else "<" ^ String.concat ", " (List.map cty mtys) ^ ">");
-                prefix = (if g.mast.type_params <> [] then "template <> " ^ template_head g.mast.type_params ^ "inline "
-                          else if ncls = 0 || mtys = [] then "template <> inline " else "template <> template <> inline ") })
+                (* a combination that keeps type parameters of the method's own is [tagged] or
+                   [overloads] above *)
+                prefix = (if ncls = 0 || mtys = [] then "template <> inline " else "template <> template <> inline ") })
             | _ -> None) ds) me.mmono in
     (decl, defs)
   end
