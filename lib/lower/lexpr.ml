@@ -203,9 +203,17 @@ let method_cpp_name (m : meth) =
 (* A call of a host function: a str crosses as UTF-8 text (std::string_view), valid for the
    call; a returned one is copied into a snakehead::str (SPEC.md 5.2 B8). A list or a function value
    crosses as itself: the host keeps it only through a Handle, a root tracer or a traced field. *)
+(* `X | None` of a value type X (int, float, bool, a fixed-width type, str): std::optional of X's
+   host form in the host's signature, std::variant<X, std::monostate> in generated code; an
+   object's `T | None` is a pointer that may be null on both sides (COMPILER.md "Unions"). *)
+let host_optional_value = function
+  | TUnion [ (TInt | TFloat | TBool | TStr | TFixed _); TNone ] -> true
+  | _ -> false
+
 let host_args (params : param list) (args : expr list) (kargs : (C.expr * ik) list) =
   List.map2 (fun ((p : param), (h : expr)) (a, k) ->
       match (p.pty, h.e) with
+      | t, _ when host_optional_value t -> C.Call (C.Id "snakehead::host_optional", [ a ])
       | TStr, Str s when String.contains s '\000' -> text_with_nul s
       (* a function made into a snakehead::fn here, before the host call: making it allocates *)
       | TFunc _, Local _ -> a
@@ -222,6 +230,8 @@ let host_call (f : func) (x : extern) (args : expr list) (kargs : (C.expr * ik) 
   let via = if x.reenters || x.allocates then "snakehead::host_call_allocating" else "snakehead::host_call" in
   let call = C.Call (C.Id via, C.Id x.cpp :: cargs) in
   if f.fsig.ret = TStr && not x.reenters then C.Call (C.Id "snakehead::str", [ call ])
+  else if host_optional_value f.fsig.ret && not x.reenters then
+    C.Call (C.Id ("snakehead::host_unoptional<" ^ cty f.fsig.ret ^ ">"), [ call ])
   else call
 
 (* A call of a host class's method (SPEC.md 5.2 B17, B18): a function that calls the method
@@ -241,7 +251,10 @@ let host_method_call (m : meth) (x : extern) recv (args : expr list) (kargs : (C
     let cargs = host_args m.msig.params args kargs in
     let via = if x.allocates then "snakehead::host_call_allocating" else "snakehead::host_call" in
     let call = C.Call (C.Id via, target :: recv :: cargs) in
-    if m.msig.ret = TStr then C.Call (C.Id "snakehead::str", [ call ]) else call
+    if m.msig.ret = TStr then C.Call (C.Id "snakehead::str", [ call ])
+    else if host_optional_value m.msig.ret then
+      C.Call (C.Id ("snakehead::host_unoptional<" ^ cty m.msig.ret ^ ">"), [ call ])
+    else call
   end
 
 (* Making an object: a value struct braced; one in the frame built in its storage,

@@ -20,6 +20,10 @@
 // - With job_threads() == 0 (set_job_threads(0), SNAKEHEAD_JOB_THREADS=0, and always on
 //   WebAssembly) submit() runs the job at once, on the caller's thread, still on its own heap: jobs
 //   run one after another in the order they were submitted, so a run's output is the same each time.
+// - A host with a frame loop (a game engine) may hold the jobs' delivery (hold_job_delivery): a job
+//   submitted while it is held is done() only once the host has delivered it at a point of its own
+//   (deliver_jobs), or once its result() was taken. So a program sees its jobs end at the host's
+//   fixed points, whatever the number of threads.
 #pragma once
 
 #ifndef SNAKEHEAD_IN_MODULE   // as the module snakehead, these are in its global module fragment
@@ -100,6 +104,18 @@ void set_job_threads(std::int32_t n);
 // pool: that worker's own job cannot end).
 bool on_job_worker();
 
+// -- delivery held by the host ---------------------------------------------------------------
+
+// While held, a job submitted is done() only once deliver_jobs() has delivered it, or once its
+// result() was taken, even if it ended before. Holding applies to the jobs submitted after it;
+// letting go (false) leaves the jobs held so far waiting for a deliver_jobs().
+void hold_job_delivery(bool held);
+// The host's delivery point, on the thread that submits: the held jobs, oldest first. With wait,
+// each is waited for (a job no worker has taken yet runs here, on the caller's thread) and
+// delivered, so every job held so far is done() after it. Without wait, the jobs that have ended are
+// delivered up to the first that has not, so jobs are delivered in the order they were submitted.
+void deliver_jobs(bool wait);
+
 namespace detail {
 
 // What a job's thread and its Job object share (made with new; the last of the two to let go of
@@ -107,10 +123,13 @@ namespace detail {
 struct JobState {
     snakehead::gc::Heap heap;
     std::atomic<std::uint32_t> finished{0};
-    std::atomic<std::uint32_t> refs{2};   // the Job object and the job's thread
+    std::atomic<std::uint32_t> refs{2};   // the Job object and the job's thread (and the held list's)
     JobState* prev = nullptr;             // the pool's queue (jobs.cpp), under its lock
     JobState* next = nullptr;
     bool queued = false;
+    bool held = false;                    // submitted while delivery was held (set before it starts)
+    std::atomic<std::uint32_t> delivered{0};   // a held job delivered by deliver_jobs()
+    JobState* held_next = nullptr;        // the held list (jobs.cpp), under its lock
     BaseException* raised = nullptr;      // in the job's heap: the user exception that left the job
     bool faulted = false;                 // a fault left the job: its kind, message and object
     FaultKind fault_kind = FaultKind::RuntimeError;
@@ -186,7 +205,13 @@ struct Job final : Object {
         job->state = nullptr;
     }
 
-    bool done() const { return state->finished.load(std::memory_order_acquire) != 0; }
+    // (a held job is done once delivered, or once its result was taken)
+    bool done() const
+    {
+        if (state->finished.load(std::memory_order_acquire) == 0)
+            return false;
+        return !state->held || taken || state->delivered.load(std::memory_order_acquire) != 0;
+    }
 
     R result()
     {

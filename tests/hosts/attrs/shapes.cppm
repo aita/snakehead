@@ -11,6 +11,8 @@
 //   parameter's default value as a str (Point.width_of);
 // - a property with setter="set_name" as an attribute a script reads and writes through the two
 //   methods (Point.zoom, which checks its value, Point.level, Point.title).
+// - a std::optional of a value type as `X | None` (a parameter, its std::nullopt default as None,
+//   and a result): scaled, half, greet.
 //
 // The program's main is generated and hands the script's main to run_program (build(runner=...)),
 // as an engine that owns main does. shapes.py is the CPython twin.
@@ -18,6 +20,7 @@ module;
 
 #include <cstdint>
 #include <cstdio>
+#include <optional>
 #include <string>
 #include <string_view>
 #include <utility>
@@ -129,6 +132,24 @@ struct Counter : snakehead::Object {
 
 // The counter (made by run_program before the script's main runs).
 Counter* counter = nullptr;
+
+// `X | None` of value types: std::optional in the host's signature.
+std::optional<std::int64_t> scaled(std::optional<std::int64_t> n = std::nullopt, std::int64_t by = 2) noexcept
+{
+    if (!n)
+        return std::nullopt;
+    return *n * by;
+}
+std::optional<double> half(std::optional<double> x) noexcept
+{
+    return x ? std::optional<double>(*x / 2.0) : std::nullopt;
+}
+std::optional<std::string_view> greet(std::optional<std::string_view> name, std::optional<bool> loud = std::nullopt) noexcept
+{
+    if (!name)
+        return std::nullopt;
+    return (loud && *loud) ? std::string_view("HELLO") : *name;
+}
 
 // -- for the generated main (build(runner=...)), not for script code ----------------------
 

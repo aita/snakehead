@@ -80,5 +80,17 @@ class Counter:
 counter: Annotated[Counter, cpp("shapes::counter")]
 
 
+@cpp("shapes::scaled")
+def scaled(n: int | None = None, by: int = 2) -> int | None: ...
+
+
+@cpp("shapes::half")
+def half(x: float | None) -> float | None: ...
+
+
+@cpp("shapes::greet")
+def greet(name: str | None, loud: bool | None = None) -> str | None: ...
+
+
 # Not in this stub (no Python form yet):
 #   shapes::Labeled::tag (the type snakehead::member<Tag> has no Python counterpart yet)

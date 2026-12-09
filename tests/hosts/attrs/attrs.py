@@ -11,9 +11,11 @@
   str default value (Point.width_of);
 - host properties with setters (Point.zoom, level, title): assigned and augmented, on a name, on
   self (in __init__ too, where it is no new field), through a field and through a call's result,
-  the object and the value evaluated once each and in CPython's order.
+  the object and the value evaluated once each and in CPython's order;
+- host functions taking and returning `X | None` of value types (std::optional in the host's C++):
+  an int, a float, a str and a bool, given, None and left to their defaults.
 """
-from shapes import Labeled, Point, Tag, counter
+from shapes import Labeled, Point, Tag, counter, greet, half, scaled
 
 
 class Walker(Point):
@@ -136,6 +138,14 @@ def main() -> None:
     label = n.label
     if label is not None:
         print(label.id)
+    k: int | None = 21
+    print(scaled(), scaled(None), scaled(4), scaled(k, 3), scaled(n=5))
+    s = scaled(7)
+    if s is not None:
+        print(s + 1)
+    print(half(None), half(3.0))
+    who: str | None = "ada"
+    print(greet(None), greet(who), greet("bob", True), greet("eve", False), greet("x", None))
 
 
 if __name__ == "__main__":

@@ -7,6 +7,7 @@
 #ifndef SNAKEHEAD_IN_MODULE   // as the module snakehead, these are in its global module fragment
 #include <cstdint>
 #include <cstdio>
+#include <optional>
 #include <string>
 #include <string_view>
 #include <tuple>
@@ -821,6 +822,36 @@ template <class S, class E, class... Args>
 void print_stderr_with(const S& sep, const E& end, const Args&... args)
 {
     print_to(stderr, sep, end, args...);
+}
+
+// A host function's `X | None` of a value type X (int, float, bool, a fixed-width type, str) is
+// std::optional of X's host form in its C++ signature (std::int64_t for an int, std::string_view
+// for a str, valid for the call), where generated code holds std::variant<X, std::monostate>:
+// host_optional converts an argument, host_unoptional<V> a result (a str copied).
+template <class T>
+SNAKEHEAD_INLINE auto host_optional(const std::variant<T, std::monostate>& v)
+{
+    if constexpr (std::is_same_v<T, Int>) {
+        if (const Int* x = std::get_if<0>(&v))
+            return std::optional<std::int64_t>(x->value());
+        return std::optional<std::int64_t>();
+    } else if constexpr (std::is_same_v<T, str>) {
+        if (const str* x = std::get_if<0>(&v))
+            return std::optional<std::string_view>(x->view());
+        return std::optional<std::string_view>();
+    } else {
+        if (const T* x = std::get_if<0>(&v))
+            return std::optional<T>(*x);
+        return std::optional<T>();
+    }
+}
+template <class V, class O>
+SNAKEHEAD_INLINE V host_unoptional(const std::optional<O>& o)
+{
+    using T = std::variant_alternative_t<0, V>;
+    if (!o)
+        return V{std::in_place_index<1>};
+    return V{std::in_place_index<0>, T(*o)};
 }
 
 }  // namespace snakehead

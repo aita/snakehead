@@ -176,9 +176,17 @@ and container_type ~classes t ~inner =
     else class_pointer ~classes t
 
 (* The Python type of a C++ type, or the reason it has none. *)
-let py_type ~(classes : (string * string) list) (t : string) : (string, string) result =
+let rec py_type ~(classes : (string * string) list) (t : string) : (string, string) result =
   let t = strip t in
   match t with
+  | _ when template_arg "std::optional" t <> None -> (
+    (* `X | None` of a value type X: an object's is a pointer that may be null (COMPILER.md "Unions") *)
+    let x = Option.get (template_arg "std::optional" t) in
+    match py_type ~classes x with
+    | Ok ("int" | "float" | "bool" | "str" as p) -> Ok (p ^ " | None")
+    | Ok p when List.exists (fun (_, f) -> f = p) fixed_width -> Ok (p ^ " | None")
+    | Ok _ -> Error (t ^ ": std::optional of a value type only (an object's `T | None` is a pointer that may be null)")
+    | Error e -> Error e)
   | "void" -> Ok "None"
   | "bool" -> Ok "bool"
   | "double" -> Ok "float"
@@ -271,6 +279,9 @@ let rec literal j =
     if String.exists (fun c -> c = '.' || c = 'e' || c = 'E' || c = 'n' || c = 'i') v then Some v else Some (v ^ ".0")
   | "CXXBoolLiteralExpr", _ -> Some (if bool_field j "value" then "True" else "False")
   | "CXXNullPtrLiteralExpr", _ -> Some "None"
+  (* std::nullopt, a std::optional parameter's default *)
+  | "DeclRefExpr", _ when (match J.member "referencedDecl" j with `Assoc _ as d -> str_field d "name" = "nullopt" | _ -> false) ->
+    Some "None"
   | "StringLiteral", _ ->
     (* a std::string_view parameter's default: a plain string literal (clang writes it as C++
        spells it, which for printable ASCII without escapes is Python's spelling too) *)
@@ -473,6 +484,7 @@ let render (spec : P.stubspec) (decls : decl list) : string * string option =
         match ty t with
         | Ok p -> (
           match default_of i with
+          | Some "None" when String.ends_with ~suffix:" | None" p -> Ok (n ^ ": " ^ p ^ " = None")
           | Some "None" -> Ok (n ^ ": " ^ p ^ " | None = None")
           | Some d -> Ok (n ^ ": " ^ p ^ " = " ^ d)
           | None -> Ok (n ^ ": " ^ p))

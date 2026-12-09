@@ -12,6 +12,9 @@
 // - At exit the program waits until every job submitted has ended, the queued ones included (as
 //   CPython waits for its threads and concurrent.futures for its pending work); then the workers
 //   are told to stop and are joined.
+// - Delivery held by the host (hold_job_delivery): a job submitted then joins the held list, oldest
+//   first, which keeps a hold on its state until deliver_jobs() marks it delivered. Its own lock
+//   guards the list alone (never held while a job runs or is waited for).
 #ifndef SNAKEHEAD_IN_MODULE
 #include <atomic>
 #include <cstdlib>
@@ -166,6 +169,52 @@ std::int32_t default_threads()
 }
 #endif
 
+// -- delivery held by the host ------------------------------------------------------------------
+
+std::atomic<bool> delivery_held{false};
+
+struct HeldList {
+    std::mutex lock;
+    JobState* head = nullptr;   // oldest first
+    JobState* tail = nullptr;
+};
+
+// (made once and never destroyed, as the pool)
+HeldList& held_list()
+{
+    static HeldList* list = new HeldList;
+    return *list;
+}
+
+// A job submitted while delivery is held joins the held list (before it can start: done() reads
+// `held` without the lock).
+void hold_if_held(JobState* s)
+{
+    if (!delivery_held.load(std::memory_order_acquire))
+        return;
+    s->held = true;
+    s->refs.fetch_add(1, std::memory_order_relaxed);
+    HeldList& h = held_list();
+    std::lock_guard<std::mutex> hold(h.lock);
+    (h.tail != nullptr ? h.tail->held_next : h.head) = s;
+    h.tail = s;
+}
+
+// The oldest held job, taken off the list (null: none, or, unless wait, it has not ended).
+JobState* take_held(bool wait)
+{
+    HeldList& h = held_list();
+    std::lock_guard<std::mutex> hold(h.lock);
+    JobState* s = h.head;
+    if (s == nullptr || (!wait && s->finished.load(std::memory_order_acquire) == 0))
+        return nullptr;
+    h.head = s->held_next;
+    if (h.head == nullptr)
+        h.tail = nullptr;
+    s->held_next = nullptr;
+    return s;
+}
+
 // -- the pool ----------------------------------------------------------------------------------
 
 #if !defined(__EMSCRIPTEN__)
@@ -257,6 +306,7 @@ void stop_pool()
 
 void start_job(JobState* s)
 {
+    hold_if_held(s);
 #if defined(__EMSCRIPTEN__)
     const RunEnd end = run_job(s);
     release_job(s);
@@ -338,6 +388,18 @@ void release_job(JobState* s)
 }  // namespace detail
 
 bool on_job_worker() { return detail::job_worker; }
+
+void hold_job_delivery(bool held) { detail::delivery_held.store(held, std::memory_order_release); }
+
+void deliver_jobs(bool wait)
+{
+    while (detail::JobState* s = detail::take_held(wait)) {
+        if (wait)
+            detail::wait_job(s);
+        s->delivered.store(1, std::memory_order_release);
+        detail::release_job(s);
+    }
+}
 
 std::int32_t job_threads()
 {

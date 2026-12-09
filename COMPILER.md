@@ -1163,6 +1163,17 @@ implemented and tested.
   between. A string passed to the host is valid for the call only and is not kept (no
   collection runs inside it, and Python strings are immutable); the byte after its view is the
   str's NUL, for C APIs (SPEC.md 5.2 B8; `tree::c_length` in tests/hosts/tree).
+- **`X | None` of a value type at the boundary**: a parameter or result `int | None`,
+  `float | None`, `bool | None`, `str | None` (and a fixed-width type's, once unions take them)
+  is `std::optional<X>` in the host's C++ signature, X in its host form (`std::int64_t`,
+  `double`, `bool`, `std::string_view`), and stubgen writes `std::optional<X>` as `X | None`, a
+  `std::nullopt` default as `= None`. Generated code keeps its own union form
+  (`std::variant<X, std::monostate>`, "Unions" below) and converts at the call:
+  `snakehead::host_optional(v)` for an argument (a str's view valid for the call),
+  `snakehead::host_unoptional<V>(r)` for a result (a str copied). An object's `T | None` stays a
+  pointer that may be null on both sides; a `std::optional` of anything else is refused by
+  stubgen. A virtual method's arguments pass as they are, so its signature takes no
+  `std::optional` yet. `scaled`, `half` and `greet` in tests/hosts/attrs.
 - **Lists and function values cross as themselves** (SPEC.md 9.5 S5): a parameter or result
   `snakehead::list<T>` is `list[T]` in the stub and `snakehead::fn<R(A...)>` is `Callable[[A...], R]`,
   where T, R and the A are spelled as generated code spells them (`snakehead::Int`, `double`,
@@ -2251,6 +2262,9 @@ plain `T`, stored through `snakehead::shaded` (the write barrier) like the other
 that may be null; any other union, `int | str`, `int | None`, `list[int] | None`, becomes a
 `std::variant` of its members in a canonical order (by name, None last), so `int | str` and
 `str | int` are one type.
+
+At a host function's boundary `X | None` of a value type is `std::optional<X>` in the host's C++
+instead, converted at the call ("The host API and the project file").
 
 `Optional[T]` and `Union[A, B]` (from typing) are other spellings of `T | None` and `A | B`.
 

@@ -90,3 +90,17 @@ class Counter:
 
 
 counter = Counter()
+
+
+def scaled(n: int | None = None, by: int = 2) -> int | None:
+    return None if n is None else n * by
+
+
+def half(x: float | None) -> float | None:
+    return None if x is None else x / 2.0
+
+
+def greet(name: str | None, loud: bool | None = None) -> str | None:
+    if name is None:
+        return None
+    return "HELLO" if loud else name
