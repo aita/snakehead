@@ -1,0 +1,12 @@
+noisy: noraise; noalloc
+arithmetic: may raise ZeroDivisionError, OverflowError; noalloc
+comparisons: noraise; noalloc
+slices: may raise ValueError; may allocate: line 40 allocates a list
+builtins: may raise ZeroDivisionError, ValueError, OverflowError, KeyError, IndexError; may allocate: line 58 allocates a str
+fixed_width: may raise OverflowError, ZeroDivisionError; noalloc
+main: may raise ZeroDivisionError, OverflowError, ValueError, KeyError, IndexError; may allocate: line 78 calls slices, which allocates a list (line 40)
+$init: may raise ZeroDivisionError, OverflowError, ValueError, KeyError, IndexError; may allocate: line 83 calls main, which calls slices, which allocates a list (line 40)
+$start: may raise ZeroDivisionError, OverflowError, ValueError, KeyError, IndexError; may allocate: line 83 calls $init, which calls main, which calls slices, which allocates a list (line 40)
+lambda (line 61): noraise; noalloc
+lambda (line 61): noraise; noalloc
+lambda (line 61): noraise; noalloc

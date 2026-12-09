@@ -1,0 +1,24 @@
+[../../stdlib/contextlib.py]
+_GeneratorContextManager.__init__: noraise; noalloc
+_GeneratorContextManager.__enter__: may raise TypeError, ValueError, RuntimeError; may allocate: line 50 resumes a generator, which may do anything
+_GeneratorContextManager.__exit__: may raise ValueError, RuntimeError, BaseException, TypeError; may allocate: line 57 calls _GeneratorContextManager._finish, which resumes a generator, which may do anything (line 94)
+_GeneratorContextManager._finish: may raise TypeError, ValueError, RuntimeError; may allocate: line 94 resumes a generator, which may do anything
+[features_exceptions_generators.py]
+NotFound.__init__: noraise; may allocate: line 18 allocates a str
+Session.__init__: noraise; noalloc
+Session.__enter__: noraise; noalloc
+Session.__exit__: noraise; noalloc
+_contextmanager_tag: noraise; may allocate: line 37 is a generator, whose call allocates its frame
+tag: noraise; may allocate: line 38 creates a generator, which allocates its frame
+risky: may raise ValueError, NotFound, ZeroDivisionError; noalloc
+catch: noraise; may allocate: line 58 allocates a str
+chain: noraise; may allocate: line 76 allocates a str
+chain_none: noraise; may allocate: line 86 allocates a str
+counter: may raise TypeError; may allocate: line 89 is a generator, whose call allocates its frame
+cleanup: noraise; may allocate: line 100 is a generator, whose call allocates its frame
+inner: noraise; may allocate: line 108 is a generator, whose call allocates its frame
+outer: noraise; may allocate: line 113 is a generator, whose call allocates its frame
+throwing: noraise; may allocate: line 119 is a generator, whose call allocates its frame
+main: may raise AppError, ValueError, RuntimeError, BaseException, TypeError, StopIteration, AssertionError; may allocate: line 129 calls catch, which allocates a str (line 58)
+$init: may raise AppError, ValueError, RuntimeError, BaseException, TypeError, StopIteration, AssertionError; may allocate: line 172 calls main, which calls catch, which allocates a str (line 58)
+$start: may raise AppError, ValueError, RuntimeError, BaseException, TypeError, StopIteration, AssertionError; may allocate: line 1 calls $init, which calls main, which calls catch, which allocates a str (line 58)

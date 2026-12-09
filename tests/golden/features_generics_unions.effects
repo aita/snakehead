@@ -1,0 +1,18 @@
+Shape.__init__: noraise; noalloc
+Shape.area: noraise; noalloc
+Square.__init__: noraise; noalloc
+Square.area: noraise; noalloc
+Box.__init__: noraise; noalloc
+Box.get: noraise; noalloc
+first: may raise IndexError; noalloc
+pair: noraise; noalloc
+double: noraise; noalloc
+describe: noraise; may allocate: line 47 allocates a str
+norm: noraise; noalloc
+show: noraise; may allocate: line 62 allocates a str
+maybe_area: noraise; noalloc
+kind: noraise; may allocate: line 76 allocates a str
+lookup: may raise KeyError; noalloc
+main: may raise IndexError, KeyError; may allocate: line 85 allocates a list
+$init: may raise IndexError, KeyError; may allocate: line 115 calls main, which allocates a list (line 85)
+$start: may raise IndexError, KeyError; may allocate: line 115 calls $init, which calls main, which allocates a list (line 85)

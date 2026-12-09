@@ -1,0 +1,96 @@
+snakehead-sourcemap 1
+file features_match_aliases.cppm features_match_aliases.py
+96 16 class Point(NamedTuple):
+110 22 class Circle:
+124 28 class Rect:
+file features_match_aliases.impl.cpp features_match_aliases.py
+76 38 def classify(n: int) -> str:
+81 40 case 0:
+82 41 return "zero"
+83 42 case 1 | 2:
+84 43 return "small"
+85 44 case _ if n < 0:
+86 45 return "negative"
+88 47 return "big"
+f 77 90 38 classify
+93 50 def color(c: Color) -> str:
+98 52 case Color.RED:
+99 53 return "red"
+100 54 case Color.GREEN:
+101 55 return "green"
+103 57 return "blue"
+f 94 105 50 color
+108 60 def shape(s: Circle | Rect) -> str:
+113 61 match s:
+115 62 case Circle(center=Point(x=0, y=0), radius=r):
+120 63 return "origin circle " + str(r)
+123 62 case Circle(center=Point(x=0, y=0), radius=r):
+124 64 case Circle(Point(x, y), r):
+129 65 return "circle " + str(x) + "," + str(y) + " " + str(r)
+134 66 case Rect(w=w, h=h) if w == h:
+139 67 return "square " + str(w)
+142 66 case Rect(w=w, h=h) if w == h:
+143 68 case Rect(w, h):
+146 69 return "rect " + str(w) + "x" + str(h)
+148 71 return "?"
+153 61 match s:
+f 109 154 60 shape
+157 74 def seq(xs: list[int]) -> str:
+162 76 case []:
+163 77 return "empty"
+164 78 case [x]:
+166 79 return "one " + str(x)
+167 80 case [first, *rest]:
+170 81 total = 0
+171 82 for r in rest:
+173 83 total += r
+175 84 return "head " + str(first) + " rest " + str(total)
+177 86 return "?"
+f 158 179 74 seq
+182 89 def mapping(d: dict[str, int]) -> str:
+187 91 case {"kind": 1, **rest}:
+196 92 return "kind1 " + str(len(rest))
+197 93 case {"kind": k}:
+199 94 return "kind " + str(k)
+201 96 return "none"
+f 183 203 89 mapping
+206 99 def pair(v: Pair) -> str:
+211 100 match v:
+212 101 case (0, 0):
+213 102 return "origin"
+216 103 case (x, 0):
+218 104 return "x-axis " + str(x)
+221 105 case (0, y):
+223 106 return "y-axis " + str(y)
+225 107 case (x, y):
+227 108 return "point " + str(x) + "," + str(y)
+f 207 231 99 pair
+234 111 def mode(m: Mode) -> int:
+239 113 case "fast":
+240 114 return 1
+241 115 case "slow":
+242 116 return 0
+244 118 return -1
+f 235 246 111 mode
+249 121 def main() -> None:
+259 122 print([classify(n) for n in [0, 1, 2, 7, -3]])
+269 123 print([color(c) for c in Color])
+279 124 print(shape(Circle(Point(0, 0), 5)), shape(Circle(Point(2, 3), 1)))
+287 125 print(shape(Rect(4, 4)), shape(Rect(2, 5)))
+295 126 print(seq([]), seq([7]), seq([1, 2, 3]), seq([1, 2]))
+307 127 print(mapping({"kind": 1, "a": 2}), mapping({"kind": 5}), mapping({}))
+318 128 print(pair((0, 0)), pair((4, 0)), pair((0, 9)), pair((3, 7)))
+332 129 print(mode("fast"), mode("slow"))
+337 131 match (1, "a"):
+339 132 case (1, letter):
+341 133 print("tuple", letter)
+343 135 print("other")
+345 137 v: int | str = 5
+347 139 case int() as n:
+349 140 print("int", n + 1)
+351 141 case str() as s:
+352 142 print("str", s.upper())
+354 144 print(LIMIT)
+f 250 355 121 main
+358 147 main()
+f 359 365 1 <module>

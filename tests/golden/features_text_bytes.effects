@@ -1,0 +1,6 @@
+str_ops: may raise ValueError, TypeError, IndexError, KeyError; may allocate: line 9 allocates a str
+bytes_ops: may raise IndexError, ValueError, TypeError, UnicodeDecodeError, MemoryError, OverflowError, UnicodeEncodeError; may allocate: line 30 allocates a bytes
+bytearray_ops: may raise ValueError, IndexError, KeyError, UnicodeDecodeError, MemoryError, UnicodeEncodeError; may allocate: line 41 allocates a bytearray
+main: may raise ValueError, TypeError, IndexError, KeyError, UnicodeDecodeError, MemoryError, OverflowError, UnicodeEncodeError; may allocate: line 66 calls str_ops, which allocates a str (line 9)
+$init: may raise ValueError, TypeError, IndexError, KeyError, UnicodeDecodeError, MemoryError, OverflowError, UnicodeEncodeError; may allocate: line 71 calls main, which calls str_ops, which allocates a str (line 9)
+$start: may raise ValueError, TypeError, IndexError, KeyError, UnicodeDecodeError, MemoryError, OverflowError, UnicodeEncodeError; may allocate: line 71 calls $init, which calls main, which calls str_ops, which allocates a str (line 9)

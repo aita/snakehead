@@ -1,0 +1,13 @@
+numbers: noraise; may allocate: line 8 is a generator, whose call allocates its frame
+lists: may raise ValueError, KeyError, IndexError, MemoryError; may allocate: line 14 allocates a list
+tuples: noraise; noalloc
+dicts: may raise IndexError, KeyError, ValueError; may allocate: line 47 allocates a dict
+sets: may raise ValueError, KeyError; may allocate: line 65 allocates a set
+unpacking: noraise; may allocate: line 85 allocates a list
+comprehensions: noraise; may allocate: line 90 allocates a list
+iterators: may raise ValueError, StopIteration; may allocate: line 100 allocates a list
+main: may raise ValueError, KeyError, IndexError, MemoryError, StopIteration; may allocate: line 113 calls lists, which allocates a list (line 14)
+$init: may raise ValueError, KeyError, IndexError, MemoryError, StopIteration; may allocate: line 122 calls main, which calls lists, which allocates a list (line 14)
+$start: may raise ValueError, KeyError, IndexError, MemoryError, StopIteration; may allocate: line 122 calls $init, which calls main, which calls lists, which allocates a list (line 14)
+lambda (line 102): noraise; noalloc
+lambda (line 103): noraise; noalloc
