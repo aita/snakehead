@@ -520,7 +520,10 @@ let link t ?(libraries = []) ?(undefined = []) objs exe =
       else
         let defined = List.concat_map archive_symbols (List.filter Sys.file_exists libraries) in
         List.filter_map (fun f -> if List.mem f defined then Some ("-Wl,-u," ^ f) else None) undefined in
-    run_exn c (extra_clang_flags () @ debug @ linker @ stack_link_flags t @ lto_args @ pulls @ objs @ libraries @ [ "-o"; exe ])
+    (* the fault report's DbgHelp calls on Windows: MSVC's headers carry
+       #pragma comment(lib, "dbghelp.lib"), which MinGW's GCC does not read *)
+    let platform_libs = match t.kind with Gcc _ when Sys.win32 -> [ "-ldbghelp" ] | _ -> [] in
+    run_exn c (extra_clang_flags () @ debug @ linker @ stack_link_flags t @ lto_args @ pulls @ objs @ libraries @ platform_libs @ [ "-o"; exe ])
   | Emscripten e ->
     (* release: emcc's link optimises the WebAssembly too (wasm-opt) *)
     run_exn e (emscripten_link @ debug @ (if t.profile = Release then [ "-O2" ] else []) @ objs @ libraries @ [ "-o"; exe ])

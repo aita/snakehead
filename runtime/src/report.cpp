@@ -135,7 +135,9 @@ bool cpp_line(void* address, std::string& file, unsigned long& line_number,
     const auto pc = reinterpret_cast<DWORD64>(address) - 1;
     // The check was inlined (into a guard's lambda, into the generated
     // function...): walk the inline frames from the innermost outward and take
-    // the first one outside the runtime's own headers.
+    // the first one outside the runtime's own headers. MinGW's DbgHelp has no
+    // inline-trace API: there the fallback below reads the function's own line.
+#if defined(_MSC_VER)
     const DWORD frames = SymAddrIncludeInlineTrace(process, pc);
     DWORD context = 0, frame_index = 0;
     if (frames > 0 && SymQueryInlineTrace(process, pc, 0, pc, pc, &context, &frame_index)) {
@@ -155,6 +157,7 @@ bool cpp_line(void* address, std::string& file, unsigned long& line_number,
             return true;
         }
     }
+#endif
     IMAGEHLP_LINE64 line{};
     line.SizeOfStruct = sizeof line;
     DWORD displacement = 0;
@@ -626,6 +629,7 @@ void dbghelp_frames(void* address, std::vector<CppFrame>& out)
 {
     HANDLE process = GetCurrentProcess();
     const auto pc = reinterpret_cast<DWORD64>(address) - 1;   // into the call
+#if defined(_MSC_VER)
     const DWORD frames = SymAddrIncludeInlineTrace(process, pc);
     DWORD context = 0, frame_index = 0;
     if (frames > 0 && SymQueryInlineTrace(process, pc, 0, pc, pc, &context, &frame_index)) {
@@ -638,6 +642,7 @@ void dbghelp_frames(void* address, std::vector<CppFrame>& out)
         }
         return;
     }
+#endif
     IMAGEHLP_LINE64 line{};
     line.SizeOfStruct = sizeof line;
     DWORD displacement = 0;

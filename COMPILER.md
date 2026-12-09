@@ -39,6 +39,10 @@ fault calls of several lines into one call and report them all at one line (clan
 `SNAKEHEAD_INLINE` (always inline): GCC inlines less than clang on its own, and a check left out of
 line has only the runtime's own lines (`list.pop()` was one). Faults are reported through
 llvm-symbolizer, or addr2line, as with clang on Linux. `snakehead stubgen` still needs clang.
+MinGW-w64 GCC on Windows builds too (the fault report's inline-frame walk is MSVC's DbgHelp
+API; GCC links dbghelp and uses `SymGetLineFromAddr64`). Its fault reports have no C++ line,
+though: DbgHelp reads PDB, not GCC's DWARF, so the Python frames are missing, and some libm
+results differ from CPython's (`std_math`). The supported GCC target is Linux (the CI job).
 
 `--cc wasm` builds with em++ (WebAssembly's own setjmp/longjmp) into
 `build/wasm-<profile>/<program>.js` and `.wasm`, which node runs (`-O0` or `-O2`, without
