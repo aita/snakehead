@@ -67,5 +67,5 @@ g 389
 478 102 g1 = Group({"ann", "bob"}, 1)
 482 103 g2 = Group({"bob", "ann"}, 1)
 486 104 g3 = Group({"ann"}, "1")
-489 105 print(g1 == g2, g1 == g3, Group({"ann"}, "x", g1) == Group({"ann"}, "x", g2), Group(set(), 1, g3) == Group(set(), 1, g1))
-f 412 492 71 main
+490 105 print(g1 == g2, g1 == g3, Group({"ann"}, "x", g1) == Group({"ann"}, "x", g2), Group(set(), 1, g3) == Group(set(), 1, g1))
+f 412 505 71 main

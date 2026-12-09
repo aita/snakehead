@@ -942,6 +942,8 @@ bool py_eq(T* a, T* b)
         return false;
     if constexpr (requires { a->eq_(b); })
         return a->eq_(b);
+    else if constexpr (requires { a->eq_(box(b)); })
+        return a->eq_(box(b));   // __eq__(self, other: Any): b boxed (any.hpp's box, found by ADL)
     else
         return false;
 }

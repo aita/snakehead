@@ -1,0 +1,11 @@
+Base.__init__: noraise; noalloc
+Base.__eq__: noraise; noalloc
+Sub.__ne__: may raise TypeError, AttributeError; noalloc
+AnyBase.__init__: noraise; noalloc
+AnyBase.__eq__: may raise TypeError, AttributeError; noalloc
+Typed.__ne__: noraise; noalloc
+Deeper.__ne__: noraise; noalloc
+differ: may raise TypeError, AttributeError; noalloc
+main: may raise TypeError, AttributeError; may allocate: line 63 allocates a Typed object (it escapes: stored in a literal at line 63)
+$init: may raise TypeError, AttributeError; may allocate: line 68 calls main, which allocates a Typed object (it escapes: stored in a literal at line 63) (line 63)
+$start: may raise TypeError, AttributeError; may allocate: line 68 calls $init, which calls main, which allocates a Typed object (it escapes: stored in a literal at line 63) (line 63)

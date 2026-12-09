@@ -316,6 +316,7 @@ let runtime_raises (call : bcpp) =
   | "snakehead::truediv_u64_int" -> [ zero_division ]
   | "snakehead::to_int" | "snakehead::round_float" -> [ value_error; overflow ]
   | "snakehead::round_float_digits" -> [ overflow ]
+  | "expandtabs" -> [ overflow ]   (* a tabsize past a C int *)
   | "snakehead::percent_chr" -> [ overflow ]
   | "snakehead::ord" | "snakehead::overload_not_none" -> [ type_error ]
   | "snakehead::divmod_float" | "snakehead::divmod_int" -> [ zero_division ]
@@ -433,6 +434,16 @@ let callee_fails_raw = function
   | Ctor (c, _) -> ( match ctor_meth c with Some m -> m.mfails | None -> false)
 
 let callee_fails c = let r = callee_fails_raw c in Facts.note "fails" (callee_key c) (fun () -> fact_bool r); r
+
+(* A call of a built-in that cannot raise with these arguments: str.expandtabs(n) of a constant n
+   within a C int. *)
+let call_cannot_raise (c : callee) (xs : expr list) =
+  match (c, xs) with
+  | Builtin { info = { bcall = CMethod "expandtabs"; _ }; _ }, [ _; n ] -> (
+    match Types.const_value n with
+    | Some v -> Int64.compare v 2147483647L <= 0 && Int64.compare v (-2147483648L) >= 0
+    | None -> false)
+  | _ -> false
 
 (* A divisor known not to be zero (a constant). *)
 let rec nonzero (e : expr) =
@@ -559,6 +570,20 @@ let dunders_raises names (x : expr) =
 let text_dunders = [ "__str__"; "__repr__"; "__format__" ]
 let key_dunders = [ "__eq__"; "__hash__" ]
 
+(* What == or != runs on its left operand's objects: __eq__, and for != __ne__ (a default
+   __ne__ runs __eq__; a class's own, or a subclass's over the default, its own:). *)
+let cmp_dunders (op : Syntax.Ast.cmpop) = if op = Syntax.Ast.NotEq then [ "__eq__"; "__ne__" ] else [ "__eq__" ]
+let chain_dunders ops = if List.mem Syntax.Ast.NotEq ops then [ "__eq__"; "__ne__" ] else [ "__eq__" ]
+
+(* What a == b or a != b of objects that calls their methods (Lexpr's branch: a dataclass's
+   generated __eq__, a class's own __eq__ or __ne__) raises of them; it is tested after the call
+   (Lexpr, Cpp_shape.needs_pre). *)
+let compare_raises (op : Syntax.Ast.cmpop) (a : expr) =
+  match a.ty with
+  | TClass c when (c.dataclass && c.deq) || find_method c "__eq__" <> None || (op = Syntax.Ast.NotEq && find_method c "__ne__" <> None) ->
+    dunders_raises (cmp_dunders op) a
+  | _ -> []
+
 (* What the runtime runs of the program's code inside the operation [e] itself raises: those
    methods, and the function values a built-in is given (a key=, map()'s function). *)
 let runtime_calls_raises (e : expr) =
@@ -570,8 +595,8 @@ let runtime_calls_raises (e : expr) =
         union acc (union (dunders_raises key_dunders x) (match x.ty with TFunc _ -> value_raises x.ty | _ -> []))) [] xs
   | Format ps ->
     List.fold_left (fun acc p -> match p with FValue y | FFixed (y, _) -> union acc (dunders_raises text_dunders y) | FLit _ -> acc) [] ps
-  | Compare (_, a, _) -> dunders_raises [ "__eq__" ] a
-  | Chain (xs, _) -> List.fold_left (fun acc x -> union acc (dunders_raises [ "__eq__" ] x)) [] xs
+  | Compare (op, a, _) -> dunders_raises (cmp_dunders op) a
+  | Chain (xs, ops) -> List.fold_left (fun acc x -> union acc (dunders_raises (chain_dunders ops) x)) [] xs
   | Index (({ ty = TDict _; _ }), k) -> dunders_raises key_dunders k
   | Arith (_, ({ ty = TSet _ | TFrozenSet _; _ } as a), _) -> dunders_raises key_dunders a
   | _ -> []
@@ -602,7 +627,7 @@ let rec expr_raises (e : expr) =
   match e.e with
   | Call ((Builtin { bk = GenOp "throw"; _ } as t), ([ _; { ty = TClass c; _ } ] as xs), _) ->   (* the exception thrown may come back *)
     union (sub xs) (union (callee_raises t) [ c ])
-  | Call (c, xs, _) -> union (sub xs) (callee_raises c)
+  | Call (c, xs, _) -> union (sub xs) (if call_cannot_raise c xs then [] else callee_raises c)
   | Operator (_, _, m, a, b) -> union (sub [ a; b ]) (callee_raises (Method m))
   | CallValue (c, xs, _) -> union (sub (c :: xs)) (value_raises c.ty)
   | Comp (b, _) -> block_raises b
@@ -656,7 +681,9 @@ let rec expr_fails (e : expr) =
     (* (x << n) & mask, unchecked (Types.masked_shift): only a negative count fails *)
     let x, n, _ = Option.get (Types.masked_shift e a b) in
     expr_fails x || expr_fails n || (match Types.const_value n with Some c -> Int64.compare c 0L < 0 | None -> true)
-  | Call (c, xs, _) -> callee_fails c || any xs
+  | Call (c, xs, _) -> (callee_fails c && not (call_cannot_raise c xs)) || any xs
+  (* a == b, a != b calling a method that may raise *)
+  | Compare (((Syntax.Ast.Eq | NotEq) as op), ({ ty = TClass _; _ } as a), b) -> compare_raises op a <> [] || any [ a; b ]
   | Index _ -> true
   (* int arithmetic wraps (SPEC.md 3.3), as a fixed width does: + - * never fail, a shift only
      on a negative count (a ValueError), ** with a constant exponent that is not negative never *)
@@ -1037,7 +1064,7 @@ let calls_of ~(value : ty -> Callgraph.node) body =
   let add n = acc := n :: !acc in
   let runtime names (x : expr) =
     List.iter (fun c -> List.iter (fun n -> List.iter add (runtime_runs c n)) names) (classes_in x.ty) in
-  let text = runtime [ "__str__"; "__repr__"; "__format__" ] and keys = runtime [ "__eq__"; "__hash__" ] and eq = runtime [ "__eq__" ] in
+  let text = runtime [ "__str__"; "__repr__"; "__format__" ] and keys = runtime [ "__eq__"; "__hash__" ] in
   let callbacks = List.iter (fun (x : expr) -> match x.ty with TFunc _ -> add (value x.ty) | _ -> ()) in
   let rec e (x : expr) =
     (match x.e with
@@ -1052,8 +1079,8 @@ let calls_of ~(value : ty -> Callgraph.node) body =
      | Call (Builtin { bk = Print _ | StrOf | ReprOf; _ }, xs, _) -> List.iter text xs
      | Call (Builtin _, xs, _) -> callbacks xs; List.iter keys xs
      | Format ps -> List.iter (function FValue y | FFixed (y, _) -> text y | FLit _ -> ()) ps
-     | Compare (_, a, _) -> eq a
-     | Chain (xs, _) -> List.iter eq xs
+     | Compare (op, a, _) -> runtime (cmp_dunders op) a
+     | Chain (xs, ops) -> List.iter (runtime (chain_dunders ops)) xs
      | Index (({ ty = TDict _; _ }), k) -> keys k
      | Arith (_, ({ ty = TSet _ | TFrozenSet _; _ } as a), _) -> keys a
      | Operator (_, _, m, _, _) -> add (V m)
@@ -1097,8 +1124,8 @@ let reads_of body =
      | Call (Builtin _, xs, _) ->
        List.iter (fun (y : expr) -> dunders key_dunders y; match y.ty with TFunc _ -> shared := true | _ -> ()) xs
      | Format ps -> List.iter (function FValue y | FFixed (y, _) -> dunders text_dunders y | FLit _ -> ()) ps
-     | Compare (_, a, _) -> dunders [ "__eq__" ] a
-     | Chain (xs, _) -> List.iter (dunders [ "__eq__" ]) xs
+     | Compare (op, a, _) -> dunders (cmp_dunders op) a
+     | Chain (xs, ops) -> List.iter (dunders (chain_dunders ops)) xs
      | Index (({ ty = TDict _; _ }), k) -> dunders key_dunders k
      | Arith (_, ({ ty = TSet _ | TFrozenSet _; _ } as a), _) -> dunders key_dunders a
      | _ -> ());

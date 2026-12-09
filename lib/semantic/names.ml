@@ -94,7 +94,7 @@ let keyword_name stem = List.mem stem cpp_keywords && not (List.mem stem python_
    (repr_, self_) is escaped, so it meets none of them. Keep in sync with
    Lexpr.method_cpp_name. *)
 let member_stems =
-  [ "init"; "repr"; "str"; "format"; "eq"; "hash"; "lt"; "le"; "gt"; "ge"; "enter"; "exit";
+  [ "init"; "repr"; "str"; "format"; "eq"; "ne"; "hash"; "lt"; "le"; "gt"; "ge"; "enter"; "exit";
     "post_init"; "keys"; "self";
     (* the locals a frame of the test macros declares: fn_, snk_ret_, snk_fn_, depth_, and
        snk_onward_ (a method the runtime calls) *)

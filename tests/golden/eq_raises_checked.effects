@@ -1,0 +1,7 @@
+Strict.__init__: noraise; noalloc
+Strict.__eq__: may raise ValueError; noalloc
+Strict.__ne__: may raise TypeError, AttributeError, KeyError; noalloc
+check: may raise ValueError; noalloc
+main: may raise ValueError, TypeError, AttributeError, KeyError; may allocate: line 33 allocates a str
+$init: may raise ValueError, TypeError, AttributeError, KeyError; may allocate: line 47 calls main, which allocates a str (line 33)
+$start: may raise ValueError, TypeError, AttributeError, KeyError; may allocate: line 47 calls $init, which calls main, which allocates a str (line 33)

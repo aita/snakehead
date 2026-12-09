@@ -1,0 +1,7 @@
+Key.__init__: noraise; noalloc
+Key.__hash__: noraise; noalloc
+Key.__eq__: may raise TypeError, AttributeError; noalloc
+Ne.__ne__: may raise TypeError, AttributeError; noalloc
+main: may raise TypeError, AttributeError, KeyError, ValueError, IndexError; may allocate: line 36 allocates a Key object (it escapes: passed to a built-in at line 40)
+$init: may raise TypeError, AttributeError, KeyError, ValueError, IndexError; may allocate: line 59 calls main, which allocates a Key object (it escapes: passed to a built-in at line 40) (line 36)
+$start: may raise TypeError, AttributeError, KeyError, ValueError, IndexError; may allocate: line 59 calls $init, which calls main, which allocates a Key object (it escapes: passed to a built-in at line 40) (line 36)

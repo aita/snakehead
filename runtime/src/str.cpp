@@ -935,6 +935,9 @@ bool str::endswith(const str& suffix, Bound start, Bound end) const
 
 str str::expandtabs(Int tabsize) const
 {
+    // CPython's tabsize is a C int
+    if (tabsize.value() > INT32_MAX || tabsize.value() < INT32_MIN) [[unlikely]]
+        fault(FaultKind::OverflowError, "Python int too large to convert to C int");
     const std::string_view t = view();
     std::string out;
     std::int64_t column = 0;

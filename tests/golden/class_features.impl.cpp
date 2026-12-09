@@ -302,13 +302,17 @@ void main()
     // L82: print(k1 == Key(1, "a"), k1 == Key(2, "a"), k1 != Key(1, "b"))
     Key* key_1 = snakehead::init(key_obj.make(), 1, "a");
     SNK_CHECK(82);
-    bool snk_u_3 = k1->eq_(key_1);
+    bool eq_1 = k1->eq_(key_1);
+    SNK_CHECK(82);
     Key* key_2 = snakehead::init(key_obj_1.make(), 2, "a");
     SNK_CHECK(82);
-    bool snk_u_4 = k1->eq_(key_2);
+    bool eq_2 = k1->eq_(key_2);
+    SNK_CHECK(82);
     Key* key_3 = snakehead::init(key_obj_2.make(), 1, "b");
     SNK_CHECK(82);
-    snakehead::print(snk_u_3, snk_u_4, !k1->eq_(key_3));
+    bool ne_1 = !k1->eq_(key_3);
+    SNK_CHECK(82);
+    snakehead::print(eq_1, eq_2, ne_1);
     snakehead::dict<Key*, snakehead::str> seen = snakehead::dict<Key*, snakehead::str>{{k1,
                                                                                         "first"}};
     // L84: seen[Key(1, "a")] = "again"
@@ -320,19 +324,24 @@ void main()
     SNK_CHECK(85);
     seen.set(key_5, "other");
     // L86: print(len(seen), seen[Key(1, "a")], Key(2, "b") in seen)
-    snakehead::Int snk_u_5 = snakehead::len(seen);
+    snakehead::Int snk_u_3 = snakehead::len(seen);
     Key* key_6 = snakehead::init(key_obj_3.make(), 1, "a");
     SNK_CHECK(86);
-    snakehead::str snk_u_6 = seen[key_6];
+    snakehead::str snk_u_4 = seen[key_6];
     Key* key_7 = snakehead::init(key_obj_4.make(), 2, "b");
     SNK_CHECK(86);
-    snakehead::print(snk_u_5, snk_u_6, seen.contains(key_7));
+    snakehead::print(snk_u_3, snk_u_4, seen.contains(key_7));
     snakehead::set<Point*> pts = snakehead::set<Point*>{snakehead::init(snakehead::make<Point>(), 1, 2),
                                                         snakehead::init(snakehead::make<Point>(), 2, 1),
                                                         snakehead::init(snakehead::make<Point>(), 0, 5)};
-    snakehead::print(snakehead::len(pts), pts.contains(snakehead::init(point_obj.make(), 3, 0)),
-                     pts.contains(snakehead::init(point_obj_1.make(), 1, 1)),
-                     snakehead::init(point_obj_2.make(), 1, 2)->eq_(snakehead::init(point_obj_3.make(), 3, 0)));
+    // L88: print(len(pts), Point(3, 0) in pts, Point(1, 1) in pts, Point(1, 2) == Point(3, 0))
+    snakehead::Int snk_u_5 = snakehead::len(pts);
+    bool snk_u_6 = pts.contains(snakehead::init(point_obj.make(), 3, 0));
+    bool snk_u_7 = pts.contains(snakehead::init(point_obj_1.make(), 1, 1));
+    bool eq_3 = snakehead::init(point_obj_2.make(), 1,
+                                2)->eq_(snakehead::init(point_obj_3.make(), 3, 0));
+    SNK_CHECK(88);
+    snakehead::print(snk_u_5, snk_u_6, snk_u_7, eq_3);
     Money m{1234};
     // L90: print(m, repr(m), str(m), f"{m}", [m, Money(5)])
     snakehead::str snk_h_print_arg1_90_4 = snakehead::str(snakehead::repr_text(m));

@@ -2230,6 +2230,7 @@ let load_program ?(project : Project.t = Project.empty) source : program =
   all_classes := [];
   attr_checks := [];
   program_reflects := false;
+  ne_defaults := [];
   let path, root_dir, pyname, package, prog_name, rel = root_of source in
   let st = { root_dir; root_py = pyname; dirs = search_dirs ~project source; stubs = project.stubs; units = Hashtbl.create 8;
              order = []; stack = []; hoisted = []; provisional = Hashtbl.create 8; incomplete = Hashtbl.create 8; strict = false } in

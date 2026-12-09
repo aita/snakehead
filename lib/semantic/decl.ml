@@ -1221,6 +1221,16 @@ let overrides classes =
                   error m.mloc "a generic method cannot be overridden yet (a C++ member template cannot be virtual)";
                 bm.mvirtual <- true;
                 bm.moverrides <- bm.moverrides @ [ m ]
+              | None when m.mname = "__ne__" -> (
+                (* the default __ne__ of the topmost class above (Hir.ne_defaults), which a !=
+                   through that class or one below it calls, virtual *)
+                let rec top (k : cls) = match k.base with Some u when u.chost = None && not u.cbuiltin -> top u | _ -> k in
+                let a = generic_of (top b) in
+                match List.assq_opt a !ne_defaults with
+                | Some d when not (same_signature d.msig m.msig) ->
+                  error m.mloc "__ne__ takes another type here than in %s, both below %s, whose != calls either: not supported yet" d.mcls.cname a.cname
+                | Some _ -> ()
+                | None -> ne_defaults := (a, m) :: !ne_defaults)
               | None when m.mname = "__str__" || m.mname = "__format__" -> (
                 (* overriding the default __str__ or __format__ of a class above (text_defaults) *)
                 match find_default (fun k -> if m.mname = "__str__" then k.dstr else k.dfmt) b with

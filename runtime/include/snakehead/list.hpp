@@ -318,8 +318,8 @@ public:
     // adds to it is a ValueError, raised after the sort, the list sorted); then CPython's sort of
     // the keys, the elements moved with them, reversed before and after for reverse=True as in
     // sort(). A key that raises leaves the list as it was, its exception pending (the caller
-    // tests). Tuple keys compare by value (row 8). The fault comes after sort_keyed_ has
-    // returned, so it skips none of its vectors (SPEC.md 5.2 I1).
+    // tests). Tuple keys compare by value (row 8). The ValueError comes after sort_keyed_ has
+    // returned.
     template <class F>
     void sort_by(F key, bool descending = false) const
     {
@@ -328,39 +328,58 @@ public:
             fault(FaultKind::ValueError, error);
     }
 
-    // sort_by's work: null, or the text of its ValueError
+    // sort_by's work: null, or the text of its ValueError.
+    //
+    // The list's elements are set aside while the keys are computed: its block is swapped into a
+    // local HeapVec (CPython sets ob_item aside the same way), and swapped back at the end. A key
+    // may also stop with an operation error (1 // 0, an IndexError), which jumps (longjmp) to the
+    // innermost recovery record until exceptions step 3. So that the jump neither leaves
+    // the list empty nor leaks: (a) the elements and the keys are in HeapVecs, whose blocks are
+    // the collector's and which have no destructor, so a jump over this frame skips nothing
+    // (SPEC.md 5.2 I1); (b) the keys are computed under a cleanup record (try_finally), whose
+    // cleanup puts the elements back whatever way the computation ends. An error an except
+    // clause can catch becomes the pending exception there, and this function returns with it,
+    // as after a key's raise; one none catches (an int's overflow) goes on outward once the
+    // elements are back. A fatal error passes the record: the list stays empty, and its block
+    // is garbage. The program then ends, or a host entry stops until the host's restart(),
+    // after which the list is still empty. A comparison of two keys cannot fail (listsort.hpp),
+    // so the sort itself needs no record.
     template <class F>
     const char* sort_keyed_(F& key, bool descending) const
     {
-        std::vector<typename Slot::type> items(o_->items.begin(), o_->items.end());
-        o_->items.clear();
-        const auto put_back = [&] {
-            o_->items.clear();
-            for (auto& x : items)
-                o_->items.push_back(x);
-        };
         using K = std::decay_t<decltype(key(std::declval<T&>()))>;
-        std::vector<K> keys;
+        detail::HeapVec<typename Slot::type> items;
+        items.swap(o_->items);
+        detail::HeapVec<K> keys;
         keys.reserve(items.size());
-        for (auto& x : items) {
-            keys.push_back(key(Slot::get(x)));
-            if (raised()) [[unlikely]] {
-                put_back();
-                return nullptr;
-            }
-        }
+        bool computed = false;
+        try_finally(
+            [&] {
+                for (auto& x : items) {
+                    keys.push_back(key(Slot::get(x)));
+                    if (raised()) [[unlikely]]
+                        return;
+                }
+                computed = true;
+            },
+            [&] {
+                if (!computed)
+                    o_->items.swap(items);   // (what a key added is dropped)
+            });
+        if (!computed)
+            return nullptr;   // the key's exception pending
         const auto n = static_cast<std::ptrdiff_t>(items.size());
         if (n >= 2) {
             if (descending) {
                 std::reverse(keys.begin(), keys.end());
                 std::reverse(items.begin(), items.end());
             }
-            detail::listsort(keys.data(), items.data(), n, [](const K& a, const K& b) { return a < b; });
+            detail::listsort(keys.begin(), items.begin(), n, [](const K& a, const K& b) { return a < b; });
             if (descending)
                 std::reverse(items.begin(), items.end());
         }
         const bool modified = !o_->items.empty();
-        put_back();
+        o_->items.swap(items);   // (what a key added is dropped)
         return modified ? "list modified during sort" : nullptr;
     }
 

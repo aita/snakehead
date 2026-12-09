@@ -1,0 +1,56 @@
+snakehead-sourcemap 1
+file ne_default_virtual.cppm ne_default_virtual.py
+22 9 class Base:
+40 19 class Sub(Base):
+51 27 class Plain(Base):
+59 31 class AnyBase:
+77 41 class Typed(AnyBase):
+88 47 class Deeper(Typed):
+file ne_default_virtual.impl.cpp ne_default_virtual.py
+g 22
+28 10 def __init__(self, v: int) -> None:
+33 11 self.v = v
+f 29 34 10 __init__
+37 13 def __eq__(self, other: object) -> bool:
+43 14 if not isinstance(other, Base):
+44 15 return False
+46 16 return self.v == other.v
+f 38 47 13 __eq__
+62 20 def __ne__(self, other: Any) -> bool:
+67 21 print("Sub.__ne__")
+68 22 if isinstance(other, Base):
+70 23 return self.v != other.v
+75 24 return True
+f 63 76 20 __ne__
+g 105
+111 32 def __init__(self, v: int) -> None:
+116 33 self.v = v
+f 112 117 32 __init__
+120 35 def __eq__(self, other: Any) -> bool:
+126 36 if isinstance(other, AnyBase):
+128 37 return self.v == other.v
+133 38 return False
+f 121 134 35 __eq__
+149 42 def __ne__(self, other: AnyBase) -> bool:
+154 43 print("Typed.__ne__")
+155 44 return self.v != other.v
+f 150 156 42 __ne__
+172 48 def __ne__(self, other: AnyBase) -> bool:
+177 49 print("Deeper.__ne__")
+178 50 return True
+f 173 179 48 __ne__
+195 53 def differ(x: Base, y: Base) -> bool:
+201 54 return x != y
+f 196 204 53 differ
+207 57 def main() -> None:
+218 58 a: Base = Sub(1)
+220 59 b: Base = Base(1)
+222 60 p: Base = Plain(2)
+225 61 print(a != b, a == b, b != p, p != b, b != Base(1))
+239 62 print(differ(a, b), differ(b, b), differ(p, a))
+247 63 xs: list[AnyBase] = [Typed(1), AnyBase(1), Deeper(1)]
+254 64 for x in xs:
+257 65 print(x != AnyBase(1), x != AnyBase(3))
+f 208 267 57 main
+270 68 main()
+f 271 277 1 <module>

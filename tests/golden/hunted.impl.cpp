@@ -738,7 +738,10 @@ void self_holding_dataclass()
     Twig* b = snakehead::init(twig_obj_1.make(), 0,
                               snakehead::list<Twig*>{snakehead::init(snakehead::make<Twig>(), 1, snakehead::list<Twig*>()), snakehead::init(snakehead::make<Twig>(), 2, snakehead::list<Twig*>{snakehead::init(snakehead::make<Twig>(), 3, snakehead::list<Twig*>())})});
     // L237: print(a, a == b, a.kids[1] in b.kids, b.kids.count(Twig(1, [])))
-    bool snk_h_print_arg1_237_4 = a->eq_(b);
+    // L237: print(a, a == b, a.kids[1] in b.kids, b.kids.count(Twig(1, [])))
+    bool eq_1 = a->eq_(b);
+    SNK_CHECK(237);
+    bool snk_h_print_arg1_237_4 = eq_1;
     bool snk_h_print_arg2_237_4 = snakehead::py_contains(b->kids, a->kids[1]);
     snakehead::Int snk_h_print_arg3_237_4 = snakehead::py_count(b->kids,
                                                                 snakehead::init(snakehead::make<Twig>(), 1, snakehead::list<Twig*>()));
@@ -746,7 +749,12 @@ void self_holding_dataclass()
     snakehead::print(snk_h_print_text0_237_4, snk_h_print_arg1_237_4, snk_h_print_arg2_237_4,
                      snk_h_print_arg3_237_4);
     b->kids[1]->kids[0]->v = 4;
-    snakehead::print(a->eq_(b), !a->eq_(b));
+    // L239: print(a == b, a != b)
+    bool eq_2 = a->eq_(b);
+    SNK_CHECK(239);
+    bool ne_1 = !a->eq_(b);
+    SNK_CHECK(239);
+    snakehead::print(eq_2, ne_1);
 }
 
 // L256: def none_sent() -> None:

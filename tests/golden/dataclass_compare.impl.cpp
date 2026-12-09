@@ -486,9 +486,22 @@ void main()
     Group* g3 = snakehead::init(snakehead::make<Group>(), snakehead::set<snakehead::str>{"ann"},
                                 std::variant<snakehead::Int,
                                 snakehead::str>{std::in_place_index<1>, "1"}, nullptr);
-    snakehead::print(g1->eq_(g2), g1->eq_(g3),
-                     snakehead::init(snakehead::make<Group>(), snakehead::set<snakehead::str>{"ann"}, std::variant<snakehead::Int, snakehead::str>{std::in_place_index<1>, "x"}, g1)->eq_(snakehead::init(snakehead::make<Group>(), snakehead::set<snakehead::str>{"ann"}, std::variant<snakehead::Int, snakehead::str>{std::in_place_index<1>, "x"}, g2)),
-                     snakehead::init(snakehead::make<Group>(), snakehead::set<snakehead::str>(), std::variant<snakehead::Int, snakehead::str>{std::in_place_index<0>, 1}, g3)->eq_(snakehead::init(snakehead::make<Group>(), snakehead::set<snakehead::str>(), std::variant<snakehead::Int, snakehead::str>{std::in_place_index<0>, 1}, g1)));
+    // L105: print(g1 == g2, g1 == g3, Group({"ann"}, "x", g1) == Group({"ann"}, "x", g2), Group(set(), 1, g3) == Group(set(), 1, g1))
+    bool eq_1 = g1->eq_(g2);
+    SNK_CHECK(105);
+    bool eq_2 = g1->eq_(g3);
+    SNK_CHECK(105);
+    bool eq_3 = snakehead::init(snakehead::make<Group>(), snakehead::set<snakehead::str>{"ann"},
+                                std::variant<snakehead::Int,
+                                snakehead::str>{std::in_place_index<1>, "x"},
+                                g1)->eq_(snakehead::init(snakehead::make<Group>(), snakehead::set<snakehead::str>{"ann"}, std::variant<snakehead::Int, snakehead::str>{std::in_place_index<1>, "x"}, g2));
+    SNK_CHECK(105);
+    bool eq_4 = snakehead::init(snakehead::make<Group>(), snakehead::set<snakehead::str>(),
+                                std::variant<snakehead::Int,
+                                snakehead::str>{std::in_place_index<0>, 1},
+                                g3)->eq_(snakehead::init(snakehead::make<Group>(), snakehead::set<snakehead::str>(), std::variant<snakehead::Int, snakehead::str>{std::in_place_index<0>, 1}, g1));
+    SNK_CHECK(105);
+    snakehead::print(eq_1, eq_2, eq_3, eq_4);
 }
 
 }  // namespace snk::dataclass_compare

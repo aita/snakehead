@@ -189,6 +189,7 @@ let method_cpp_name (m : meth) =
   | "__str__" -> "str_"
   | "__format__" -> "format_"
   | "__eq__" -> "eq_"
+  | "__ne__" -> "ne_"   (* virtual over a default ne_ above (Decls.default_ne_method) *)
   | "__hash__" -> "hash_"
   | "__post_init__" -> "post_init_"
   | "__init__" -> "init_"   (* two-phase construction's second phase *)
@@ -468,10 +469,11 @@ let checked_call fx sx ~top (e : expr) callee pre ce =
    | _ -> ());
   (* a host function returns a plain std::int64_t; the compiled ones a snakehead::Int *)
   let k = match callee with Func { extern = Some _; _ } when e.ty = TInt -> KRaw | _ -> int_k e in
-  if (not top) && An.callee_raises callee <> [] && e.ty <> TNone then begin
+  let raises = An.callee_raises callee <> [] && (match e.e with Call (_, xs, _) -> not (Semantic.Effects.call_cannot_raise callee xs) | _ -> true) in
+  if (not top) && raises && e.ty <> TNone then begin
     let t = fresh_temp fx (callee_name callee) in
     (pre @ [ C.s (C.Decl (temp_ty e k, t, C.Eq ce)); check_stmt fx sx ], C.Id t, k)
-  end else if (not top) && An.callee_raises callee <> [] then
+  end else if (not top) && raises then
     internal "line %d: a call that can raise and returns nothing inside an expression (Restrictions rejects it)" e.loc.line
   else (pre, ce, k)
 
@@ -821,12 +823,29 @@ and lexpr_shape fx sx ?(text = false) (e : expr) : C.stmt list * C.expr * ik =
     let ca, cb = match xs with [ x; y ] -> (x, y) | _ -> assert false in
     let m = match op with Lt -> "lt_" | LtE -> "le_" | Gt -> "gt_" | _ -> "ge_" in
     (pre, C.Call ((if c.value then C.Dot (ca, m) else C.Arrow (ca, m)), [ cb ]), KNone)
-  | Compare (op, ({ ty = TClass c; _ } as a), b) when (c.dataclass && c.deq) || find_method c "__eq__" <> None ->
-    (* the __eq__ @dataclass makes: eq_, field by field *)
-    let pre, xs = seq fx sx [ (a, "", false); (b, "", false) ] in
-    let ca, cb = match xs with [ x; y ] -> (x, y) | _ -> assert false in
-    let eq = C.Call ((if c.value then C.Dot (ca, "eq_") else C.Arrow (ca, "eq_")), [ cb ]) in
-    (pre, (if op = NotEq then C.Un ("!", eq) else eq), KNone)
+  | Compare (op, ({ ty = TClass c; _ } as a), b)
+    when (c.dataclass && c.deq) || find_method c "__eq__" <> None || (op = NotEq && find_method c "__ne__" <> None) ->
+    (* the __eq__ @dataclass makes (eq_, field by field) or the class's own; != calls the class's
+       __ne__ where it has one, as CPython does, or the default one a __ne__ below overrides
+       (Hir.ne_defaults: virtual), and otherwise negates eq_. A method whose other is Any takes
+       the operand boxed; one that may raise is tested after it *)
+    let pre, xs = seq_k fx sx [ (a, "", false); (b, "", false) ] in
+    let ca, (cb, kb) = match xs with [ (x, _); y ] -> (x, y) | _ -> assert false in
+    let call name (m : meth option) =
+      let arg = match m with
+        | Some { msig = { params = [ { pty = TAny; _ } ]; _ }; _ } when b.ty <> TAny -> box_value b (cb, kb)
+        | _ -> cb in
+      C.Call ((if c.value then C.Dot (ca, name) else C.Arrow (ca, name)), [ arg ]) in
+    let ne = match find_method c "__ne__" with Some m -> Some m | None -> find_ne_default c in
+    let r = match (op, ne) with
+      | NotEq, Some ne -> call "ne_" (Some ne)
+      | _ ->
+        let eq = call "eq_" (find_method c "__eq__") in
+        if op = NotEq then C.Un ("!", eq) else eq in
+    if Semantic.Effects.compare_raises op a <> [] then begin
+      let t = fresh_temp fx (if op = NotEq then "ne" else "eq") in
+      (pre @ [ C.s (C.Decl (temp_ty e KNone, t, C.Eq r)); check_stmt fx sx ], C.Id t, KNone)
+    end else (pre, r, KNone)
   | Compare (((Lt | LtE | Gt | GtE) as op), ({ ty = TTuple _; _ } as a), b) ->
     (* a tuple's order: C++'s lexicographic order of std::pair and std::tuple, which compares
        the items with < as CPython does (a float item is a "may differ" at the checker) *)

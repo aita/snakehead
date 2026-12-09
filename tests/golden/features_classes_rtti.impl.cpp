@@ -503,20 +503,23 @@ void main()
     // L126: print(a == Counter(3), a == b, f"{a:04d}", repr(a))
     Counter* counter_1 = snakehead::init(counter_obj_1.make(), 3);
     SNK_CHECK(126);
-    bool snk_u = a->eq_(counter_1);
+    bool eq_1 = a->eq_(counter_1);
+    SNK_CHECK(126);
+    bool eq_2 = a->eq_(b);
+    SNK_CHECK(126);
     snakehead::str _format_1 = a->format_("04d");
     SNK_CHECK(126);
-    snakehead::print(snk_u, a->eq_(b), snakehead::format(_format_1), snakehead::str(repr_text(a)));
+    snakehead::print(eq_1, eq_2, snakehead::format(_format_1), snakehead::str(repr_text(a)));
     // L127: seen = {a: "x", Counter(3): "y"}
     Counter* counter_2 = snakehead::init(snakehead::make<Counter>(), 3);
     SNK_CHECK(127);
     snakehead::dict<Counter*, snakehead::str> seen = snakehead::dict<Counter*, snakehead::str>{{a, "x"},
                                                                                                {counter_2, "y"}};
     // L128: print(len(seen), seen[Counter(3)])
-    snakehead::Int snk_u_1 = snakehead::len(seen);
+    snakehead::Int snk_u = snakehead::len(seen);
     Counter* counter_3 = snakehead::init(counter_obj_2.make(), 3);
     SNK_CHECK(128);
-    snakehead::print(snk_u_1, seen[counter_3]);
+    snakehead::print(snk_u, seen[counter_3]);
     Point* p = snakehead::init(point_obj.make(), 1, 5);
     SNK_CHECK(130);
     Point* p2 = snakehead::init(point_obj_1.make(), 2, -1);
@@ -548,13 +551,13 @@ void main()
     SNK_CHECK(140);
     snakehead::print(withinitvar_1->str_());
     // L142: print(Color.RED, Color["BLUE"], Color(2), Color.RED.name, Color.RED.value, len(Color))
-    Color snk_u_2 = Color::RED;
-    Color snk_u_3 = Color::BLUE;
+    Color snk_u_1 = Color::RED;
+    Color snk_u_2 = Color::BLUE;
     int member_1 = enum_index_(Color{}, 2);
     if (member_1 < 0) {
         snakehead::fault(snakehead::FaultKind::ValueError, enum_missing_(Color{}, 2, 142));
     }
-    snakehead::print(snk_u_2, snk_u_3, static_cast<Color>(member_1),
+    snakehead::print(snk_u_1, snk_u_2, static_cast<Color>(member_1),
                      snakehead::str(enum_name_(Color::RED)), enum_value_(Color::RED), 3);
     // L143: print([x for x in Color], Color.RED == Color.RED, Color.RED is Color.RED)
     snakehead::list<Color> snk_h_comp_143_10;
@@ -584,10 +587,10 @@ void main()
     snakehead::print(true, c->r, true, c->name);
     c->r = 3.0;
     // L156: print(c.r, c.area())
-    double snk_u_4 = c->r;
+    double snk_u_3 = c->r;
     double area_2 = c->area();
     SNK_CHECK(156);
-    snakehead::print(snk_u_4, area_2);
+    snakehead::print(snk_u_3, area_2);
     // L157: print(replace(p, y=9), astuple(p), asdict(p))
     Point* snk_h_print_arg0_157_4 = snakehead::init(point_obj_3.make(), p->x, 9);
     SNK_CHECK(157);

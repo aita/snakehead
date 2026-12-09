@@ -733,6 +733,15 @@ public:
 
     void trace_buffer(Tracer& t) const { t.mark(buffer_); }
 
+    // the blocks exchanged (list.sort(key=...) sets a list's elements aside: list.hpp)
+    void swap(HeapVec& other) noexcept
+    {
+        std::swap(buffer_, other.buffer_);
+        std::swap(data_, other.data_);
+        std::swap(size_, other.size_);
+        std::swap(capacity_, other.capacity_);
+    }
+
 private:
     // a range of this one's own elements (they move as it grows or shifts)
     template <class It>

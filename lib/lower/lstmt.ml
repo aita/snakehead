@@ -21,7 +21,7 @@ open Temps
 open Lexpr
 open Genregions
 
-let raises_call (x : expr) = match x.e with Call (c, _, _) -> An.callee_raises c <> [] | _ -> false
+let raises_call (x : expr) = match x.e with Call (c, xs, _) -> An.callee_raises c <> [] && not (Semantic.Effects.call_cannot_raise c xs) | _ -> false
 let reenters = function Func { extern = Some { reenters = true; _ }; _ } -> true | _ -> false
 let reenters_call (x : expr) = match x.e with Call (c, _, _) -> reenters c | _ -> false
 

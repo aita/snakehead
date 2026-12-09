@@ -60,13 +60,13 @@ f 209 215 62 __repr__
 299 80 print(items)
 300 81 k1 = Key(1, "a")
 303 82 print(k1 == Key(1, "a"), k1 == Key(2, "a"), k1 != Key(1, "b"))
-312 83 seen: dict[Key, str] = {k1: "first"}
-315 84 seen[Key(1, "a")] = "again"
-319 85 seen[Key(2, "b")] = "other"
-323 86 print(len(seen), seen[Key(1, "a")], Key(2, "b") in seen)
-330 87 pts: set[Point] = {Point(1, 2), Point(2, 1), Point(0, 5)}
-333 88 print(len(pts), Point(3, 0) in pts, Point(1, 1) in pts, Point(1, 2) == Point(3, 0))
-336 89 m = Money(1234)
-338 90 print(m, repr(m), str(m), f"{m}", [m, Money(5)])
-351 91 items.remove(Item("pear", []))
-f 227 356 66 main
+316 83 seen: dict[Key, str] = {k1: "first"}
+319 84 seen[Key(1, "a")] = "again"
+323 85 seen[Key(2, "b")] = "other"
+327 86 print(len(seen), seen[Key(1, "a")], Key(2, "b") in seen)
+334 87 pts: set[Point] = {Point(1, 2), Point(2, 1), Point(0, 5)}
+338 88 print(len(pts), Point(3, 0) in pts, Point(1, 1) in pts, Point(1, 2) == Point(3, 0))
+345 89 m = Money(1234)
+347 90 print(m, repr(m), str(m), f"{m}", [m, Money(5)])
+360 91 items.remove(Item("pear", []))
+f 227 365 66 main

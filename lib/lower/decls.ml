@@ -900,6 +900,19 @@ let repr_method (c : cls) : C.member =
             body = generated_guard c "__repr__" (repr_running c @ using @ require_all c "this" fields @ [ C.s (C.Return (Some (C.Call (C.Id "snakehead::format", parts)))) ]);
             fsrc = None; prefix }
 
+(* The default __ne__ of [c] (Hir.ne_defaults): object's, not eq_ (snakehead::default_ne),
+   virtual, with the parameter of the __ne__ below that overrides it. *)
+let default_ne_method (c : cls) : C.member list =
+  match List.assq_opt (generic_of c) !ne_defaults with
+  | Some ({ msig = { params = [ p ]; _ }; _ } as d) ->
+    let params = param_decls ~by_value:(assigned_params d.msig.params d.mbody) ~defaults:false d.msig.params in
+    [ C.MBlank;
+      C.MFunc { comment = [ "(object.__ne__: not __eq__, which a __ne__ below overrides)" ]; ret = "bool"; name = "ne_"; params;
+                qual = ""; inits = [];
+                body = [ C.s (C.Return (Some (C.Call (C.Id "snakehead::default_ne", [ C.Id "this"; C.Id p.pvar.cname_ ])))) ];
+                fsrc = None; prefix = "virtual " } ]
+  | _ -> []
+
 (* The default __str__ and __format__ of [c] (Hir.cls.dstr, dfmt), once something calls them:
    object.__str__ calls __repr__, and object.__format__ is str(self) for the empty spec it is
    given (a spec is rejected where the class has no __format__ of its own). Virtual where a
@@ -925,7 +938,7 @@ let field_eq (c : cls) (f : field) =
   let n = Semantic.Names.cpp f.fname in
   match f.fty with
   | TClass k when k.value -> C.Call (C.Dot (C.Id n, "eq_"), [ other_field c n ])
-  | TClass k when (k.dataclass && k.deq) || find_method k "__eq__" <> None -> C.Call (C.Arrow (C.Id n, "eq_"), [ other_field c n ])
+  | TClass k when (k.dataclass && k.deq) || find_method k "__eq__" <> None -> C.Call (C.Arrow (C.Id n, "eq_"), [ eq_other k (other_field c n) ])
   (* containers, other objects (identity), optional ones, unions, a type parameter's value:
      as Python compares them *)
   | TList _ | TTupleOf _ | TDict _ | TSet _ | TTuple _ | TOptional _ | TUnion _ | TClass _ | TVar _ -> C.Call (C.Id "snakehead::py_eq", [ C.Id n; other_field c n ])
@@ -978,7 +991,7 @@ let order_methods (c : cls) : C.member list =
         let o = other_field c n in
         let differs, decides = match f.fty with
           | TClass k when k.value -> (C.Un ("!", C.Call (C.Dot (C.Id n, "eq_"), [ o ])), C.Call (C.Dot (C.Id n, name), [ o ]))
-          | TClass _ -> (C.Un ("!", C.Call (C.Arrow (C.Id n, "eq_"), [ o ])), C.Call (C.Arrow (C.Id n, name), [ o ]))
+          | TClass k -> (C.Un ("!", C.Call (C.Arrow (C.Id n, "eq_"), [ eq_other k o ])), C.Call (C.Arrow (C.Id n, name), [ o ]))
           | _ -> (C.Bin ("!=", C.Id n, o), C.Bin (op, C.Id n, o)) in
         C.s (C.If (differs, [ C.s (C.Return (Some decides)) ], [])) in
       let same = if c.value then [] else [ C.s (C.If (C.Bin ("==", C.Id "this", C.Id other), [ C.s (C.Return (Some (C.Id on_equal))) ], [])) ] in
@@ -1131,6 +1144,7 @@ and lower_class_ ?(out_of_line = false) (m : module_) src (c : cls) : C.decl lis
     @ List.map generated_method
         ((if gen_repr c then [ C.MBlank; repr_method c ] else [])
          @ default_text_methods c
+         @ default_ne_method c
          @ (if c.compared && Semantic.Types.gen_eq c && not (is_typeddict c) then [ C.MBlank; eq_method c ] else [])
          @ (if c.ordered then order_methods c else []))
     @ Structural.class_members c

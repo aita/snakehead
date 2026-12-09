@@ -1,0 +1,50 @@
+snakehead-sourcemap 1
+file eq_any_dunder.cppm eq_any_dunder.py
+54 9 class Key:
+77 22 class Ne(Key):
+89 31 class Box:
+file eq_any_dunder.impl.cpp eq_any_dunder.py
+g 26
+32 10 def __init__(self, v: int) -> None:
+37 11 self.v = v
+f 33 38 10 __init__
+41 13 def __hash__(self) -> int:
+47 14 return self.v % 3
+f 42 48 13 __hash__
+51 16 def __eq__(self, other: Any) -> bool:
+57 17 if isinstance(other, Key):
+59 18 return self.v == other.v
+64 19 return False
+f 52 65 16 __eq__
+80 23 def __ne__(self, other: Any) -> bool:
+85 24 print("ne called")
+86 25 if isinstance(other, Key):
+88 26 return self.v != other.v
+93 27 return True
+f 81 94 23 __ne__
+g 116
+134 35 def main() -> None:
+147 36 a = Key(1)
+149 37 b = Key(1)
+151 38 c = Key(2)
+154 39 print(a == b, a == c, a != b, a != c)
+163 40 s = {a}
+164 41 print(b in s, c in s)
+165 42 s.discard(b)
+166 43 print(len(s))
+167 44 d = {a: 1}
+168 45 print(b in d, d[b], d.get(b), len(d))
+169 46 d[b] = 2
+170 47 print(len(d), d[a])
+171 48 xs = [a, c]
+173 49 print(b in xs, xs.index(b), xs.count(b))
+178 50 xs.remove(b)
+180 51 print(len(xs), xs[0].v)
+181 52 n1 = Ne(1)
+183 53 n2 = Ne(1)
+186 54 print(n1 != n2, n1 == n2)
+192 55 print(Box(a) == Box(b), Box(a) == Box(c), Box(a) != Box(b))
+199 56 print(Box(a) in [Box(b)], [a] == [b], (a, 1) == (b, 1), {1: a} == {1: b})
+f 135 203 35 main
+206 59 main()
+f 207 213 1 <module>

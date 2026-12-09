@@ -1,0 +1,48 @@
+snakehead-sourcemap 1
+file eq_raises_checked.cppm eq_raises_checked.py
+21 7 class Strict:
+file eq_raises_checked.impl.cpp eq_raises_checked.py
+21 8 def __init__(self, v: int) -> None:
+26 9 self.v = v
+f 22 27 8 __init__
+30 11 def __eq__(self, other: object) -> bool:
+36 12 if not isinstance(other, Strict):
+37 13 return False
+39 14 if other.v < 0:
+41 15 raise ValueError("negative")
+44 16 return self.v == other.v
+f 31 45 11 __eq__
+48 18 def __ne__(self, other: Any) -> bool:
+55 19 if isinstance(other, Strict) and other.v == 0:
+63 20 raise KeyError("zero")
+67 21 return not isinstance(other, Strict) or self.v != other.v
+f 49 75 18 __ne__
+90 24 def check(a: Strict, b: Strict) -> bool:
+96 25 return a == b
+f 91 99 24 check
+102 28 def main() -> None:
+115 29 a = Strict(1)
+117 30 try:
+121 31 print(a == Strict(-1))
+l 118 126
+128 33 print("caught", e)
+l 127 129
+130 30 try:
+131 34 try:
+135 35 r = a != Strict(0)
+140 36 print("no", r)
+l 132 141
+143 38 print("caught", e)
+l 142 144
+145 34 try:
+147 39 print(a == Strict(1), a != Strict(2))
+156 40 try:
+160 41 print(check(a, Strict(1)), check(a, Strict(-5)))
+l 157 169
+171 43 print("caught in call", e)
+l 170 172
+173 40 try:
+175 44 print(a == Strict(-2) or True)
+f 103 180 28 main
+183 47 main()
+f 184 190 1 <module>

@@ -968,6 +968,20 @@ let rec find_default (pick : cls -> meth option) c =
   | Some m -> Some m
   | None -> ( match c.base with Some b -> find_default pick b | None -> None)
 
+(* The default __ne__ of a class: object's, `not self == other`, which a class gets where it
+   has no __ne__ and a class below it writes one: the topmost class of the program above that
+   one. A virtual ne_ in the C++ (Decls.default_ne_method) that the subclasses' __ne__
+   override; recorded with the first such __ne__, whose signature they all share
+   (Decl.overrides rejects another). *)
+let ne_defaults : (cls * meth) list ref = ref []
+
+(* The default __ne__ [c] has or inherits: the __ne__ that fixed its signature. *)
+let rec find_ne_default c =
+  let c = generic_of c in
+  match List.assq_opt c !ne_defaults with
+  | Some m -> Some m
+  | None -> ( match c.base with Some b -> find_ne_default b | None -> None)
+
 let is_default_text (m : meth) =
   (match m.mcls.dstr with Some d -> d == m | None -> false) || (match m.mcls.dfmt with Some d -> d == m | None -> false)
 

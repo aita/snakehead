@@ -92,6 +92,7 @@ BASE_CLASS_RESULT = "a result hinted as a base class (Base | None) where every r
 FIELD_READ_BY_ROOT = "a field typed by an unannotated __init__ parameter, read in a function whose hints are all written: that function is a root, checked before any call of the constructor types the field, so the checker asks for the hint"
 SUPER_UNHINTED = "super().m() of a base method without hints: the checker needs the base method's signature (annotate it), so it is not inferred yet"
 CONTEXTMANAGER = "a @contextmanager function: its result annotation (Iterator[T]) gives the yield type, which its rewrite into a generator and a _GeneratorContextManager[T] needs before inference runs (Syntax.Ctxmgr, C7)"
+NE_OBJECT = "__ne__'s other: inference writes object (object.__ne__'s), which only __eq__ takes (narrowed to its class); a __ne__ needs its hint"
 OVERRIDE_DEFAULTS_UNHINTED = "an override family whose default values differ: its methods' trampolines copy their signatures, so Snakehead needs the hints (rejected without them, labelled not supported yet)"
 
 # key (see the docstring) -> why inference cannot recover it yet
@@ -181,6 +182,9 @@ KNOWN_GAPS: dict[str, str] = {
     "tests/cases/enums.py::weight": BY_DESIGN_ENUM,
     "tests/cases/enums.py::greet": BY_DESIGN_ENUM,
     "tests/cases/enums.py::next_state": NARROWED_UNIONS,
+    "tests/cases/eq_any_dunder.py::Key.__eq__": BY_DESIGN_ANY,
+    "tests/cases/eq_any_dunder.py::Ne.__ne__": NE_OBJECT,
+    "tests/cases/eq_raises_checked.py::Strict.__ne__": NE_OBJECT,
     "tests/cases/errors.py::Scope.__enter__": PLACEHOLDER_USE,
     "tests/cases/errors.py::Scope.__exit__": WITH_UNHINTED,
     "tests/cases/generator_expressions.py::Manager.__enter__": PLACEHOLDER_USE,
@@ -359,6 +363,9 @@ KNOWN_GAPS: dict[str, str] = {
     "tests/cases/narrow_unions.py::pick_a3": NARROWED_UNIONS,
     "tests/cases/narrow_unions.py::to_base": NARROWED_UNIONS,
     "tests/cases/narrow_unions.py::widen": NARROWED_UNIONS,
+    "tests/cases/ne_default_virtual.py::Sub.__ne__": NE_OBJECT,
+    "tests/cases/ne_default_virtual.py::AnyBase.__eq__": BY_DESIGN_ANY,
+    "tests/cases/ne_default_virtual.py::Typed.__ne__": NE_OBJECT,
     "tests/cases/parsing.py::Box.__init__": PLACEHOLDER_USE,
     "tests/cases/parsing.py::biggest:best": PARTIAL_TYPES,
     "tests/cases/parsing.py::describe": PLACEHOLDER_USE,
@@ -388,6 +395,8 @@ KNOWN_GAPS: dict[str, str] = {
     "tests/cases/sequences.py::score": FUNCTION_VALUES,
     "tests/cases/sequences.py::by_len": FUNCTION_VALUES,
     "tests/cases/sequences.py::main:empty": PARTIAL_TYPES,
+    "tests/cases/sort_key_fault.py::k": FUNCTION_VALUES,
+    "tests/cases/sort_key_fault.py::k2": FUNCTION_VALUES,
     "tests/cases/std_abc.py::Shape.area": BY_DESIGN_ABSTRACT,
     "tests/cases/std_abc.py::Shape.name": BY_DESIGN_ABSTRACT,
     "tests/cases/std_abc.py::Named.label": BY_DESIGN_ABSTRACT,

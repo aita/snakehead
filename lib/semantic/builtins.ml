@@ -375,7 +375,7 @@ let container_method ~loc t name nargs =
   | TStr, ("index" | "rindex"), (2 | 3) -> Some (TStr :: List.init (nargs - 1) (fun _ -> TInt), TInt, false, true)
   | TStr, ("startswith" | "endswith"), (2 | 3) -> Some (TStr :: List.init (nargs - 1) (fun _ -> TInt), TBool, false, false)
   | TStr, "expandtabs", 0 -> Some ([], TStr, false, false)
-  | TStr, "expandtabs", 1 -> Some ([ TInt ], TStr, false, false)
+  | TStr, "expandtabs", 1 -> Some ([ TInt ], TStr, false, true)   (* past a C int: OverflowError *)
   | TStr, ("removeprefix" | "removesuffix"), 1 -> Some ([ TStr ], TStr, false, false)
   | TStr, ("partition" | "rpartition"), 1 -> Some ([ TStr ], TTuple [ TStr; TStr; TStr ], false, true)   (* empty: ValueError *)
   | TStr, "replace", 3 -> Some ([ TStr; TStr; TInt ], TStr, false, false)

@@ -504,6 +504,36 @@ SNAKEHEAD_RAISES SNAKEHEAD_INLINE T* narrow_member_object(const std::variant<Ts.
     return nullptr;
 }
 
+namespace detail {
+// The parameter type of a class's eq_ (its own __eq__'s, or the one @dataclass generates).
+template <class C, class R, class P>
+P eq_param(R (C::*)(P));
+template <class C, class R, class P>
+P eq_param(R (C::*)(P) const);
+}  // namespace detail
+
+// object.__ne__, a class's default ne_: not its __eq__, given other as eq_ takes it
+// (boxed for an Any; an object of eq_'s class out of a box). Where eq_ cannot take it (an Any
+// holding something else), or the class has no eq_: CPython's NotImplemented, then identity.
+template <class T, class O>
+bool default_ne(T* self, const O& other)
+{
+    if constexpr (requires { self->eq_(other); }) {
+        return !self->eq_(other);
+    } else if constexpr (requires { self->eq_(box(other)); }) {
+        return !self->eq_(box(other));
+    } else if constexpr (std::is_same_v<O, Any> && requires { detail::eq_param(&T::eq_); }) {
+        using E = std::remove_cvref_t<std::remove_pointer_t<decltype(detail::eq_param(&T::eq_))>>;
+        if (!any_is_object<E>(other))
+            return !any_is(box(self), other);
+        return !self->eq_(static_cast<E*>(other.object()));
+    } else if constexpr (std::is_same_v<O, Any>) {
+        return !any_is(box(self), other);
+    } else {
+        return static_cast<const Object*>(self) != static_cast<const Object*>(other);
+    }
+}
+
 BaseException* no_active_exception();   // RuntimeError("No active exception to reraise")
 SNAKEHEAD_RAISES SNAKEHEAD_INLINE bool reraise()
 {

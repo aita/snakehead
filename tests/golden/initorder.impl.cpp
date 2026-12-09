@@ -182,13 +182,14 @@ void main()
     snakehead::print(::snk::initorder::DOUBLE, ::snk::initorder::TRIPLE,
                      union_text_(::snk::initorder::NOTHING), ::snk::initorder::KINDS.sorted());
     // L94: print(FROM_HANDLER, FROM_CALLBACK, BY_NAME["one"] == ONE, [p.v for p in SORTED], NO_LATER)
-    bool snk_u = ::snk::initorder::BY_NAME["one"]->eq_(::snk::initorder::ONE);
+    bool eq_1 = ::snk::initorder::BY_NAME["one"]->eq_(::snk::initorder::ONE);
+    SNK_CHECK(94);
     snakehead::list<snakehead::Int> snk_h_comp_94_62;
     for (Point* snk_h_v_p_94_62 : ::snk::initorder::SORTED) {
         SNK_SAFEPOINT(94);
         snk_h_comp_94_62.append(snk_h_v_p_94_62->v);
     }
-    snakehead::print(::snk::initorder::FROM_HANDLER, ::snk::initorder::FROM_CALLBACK, snk_u,
+    snakehead::print(::snk::initorder::FROM_HANDLER, ::snk::initorder::FROM_CALLBACK, eq_1,
                      snk_h_comp_94_62, ::snk::initorder::NO_LATER);
     snakehead::try_(
         [&] {

@@ -120,8 +120,10 @@ and needs_pre (x : expr) =
   | ToFloat { e = Int _; _ } -> false
   | UnionCast a | WidenUnion a | ToUnion (_, a) | NotNone (a, _) | UnionGet (a, _) | IsInstance (a, _) | Widen a | Neg a | Not a
   | Truth a | IsNone (a, _) | ToFloat a -> needs_pre a
-  | Call (callee, args, order) -> args_need_pre callee args order || (Effects.callee_raises callee <> [] && x.ty <> TNone)
+  | Call (callee, args, order) ->
+    args_need_pre callee args order || (Effects.callee_raises callee <> [] && x.ty <> TNone && not (Effects.call_cannot_raise callee args))
   | Arith _ when x.ty = TInt && Types.const_value x <> None -> false   (* folded, or literal operands *)
+  | Compare (op, a, _) when Effects.compare_raises op a <> [] -> true   (* tested in a temporary *)
   | Arith (_, a, b) | Compare (_, a, b) | Index (a, b) | Operator (_, _, _, a, b) -> seq_needs_pre [ a; b ]
   | Chain (xs, _) ->
     (* the middle operands, read twice, become temporaries unless they are stable *)

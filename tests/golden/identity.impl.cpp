@@ -92,15 +92,20 @@ void main()
     Leaf* leaf = snakehead::init(snakehead::make<Leaf>(), "x");
     SNK_CHECK(29);
     leaf->parent = a;
-    snakehead::print(snakehead::same_object(a, b), !snakehead::same_object(a, b), a->eq_(b));
+    // L31: print(a is b, a is not b, a == b)
+    bool snk_u = snakehead::same_object(a, b);
+    bool snk_u_1 = !snakehead::same_object(a, b);
+    bool eq_1 = a->eq_(b);
+    SNK_CHECK(31);
+    snakehead::print(snk_u, snk_u_1, eq_1);
     // L32: print(a is a, root_of(leaf) is a, root_of(a) is a)
-    bool snk_u = snakehead::same_object(a, a);
+    bool snk_u_2 = snakehead::same_object(a, a);
     Node* root_of_1 = ::snk::identity::root_of(leaf);
     SNK_CHECK(32);
-    bool snk_u_1 = snakehead::same_object(root_of_1, a);
+    bool snk_u_3 = snakehead::same_object(root_of_1, a);
     Node* root_of_2 = ::snk::identity::root_of(a);
     SNK_CHECK(32);
-    snakehead::print(snk_u, snk_u_1, snakehead::same_object(root_of_2, a));
+    snakehead::print(snk_u_2, snk_u_3, snakehead::same_object(root_of_2, a));
     Node* base = leaf;
     snakehead::print(snakehead::same_object(base, leaf), snakehead::same_object(leaf, base),
                      !snakehead::same_object(leaf, a));

@@ -8,6 +8,13 @@ module C = Cppgen.Cpp
    not the program's. *)
 let internal fmt = Printf.ksprintf (fun msg -> failwith ("internal error: " ^ msg)) fmt
 
+(* The other operand [o] of a call of the eq_ of class [k]'s objects: boxed where its __eq__
+   takes `other: Any`; as is otherwise (a generated eq_, or other: object or a class). *)
+let eq_other (k : cls) o =
+  match find_method k "__eq__" with
+  | Some { msig = { params = [ { pty = TAny; _ } ]; _ }; _ } -> C.Call (C.Id "snakehead::box", [ o ])
+  | _ -> o
+
 (* -- standard headers the module needs -------------------------------------------- *)
 
 let includes : (string, unit) Hashtbl.t = Hashtbl.create 8
