@@ -1,6 +1,6 @@
 """`snakehead check --checks`: each list index that keeps its bounds check, with why. The
-proven ones (pairs, steps, backwards, reversed, stores, the list field of Group.total) are
-counted, not listed."""
+proven ones (pairs, steps, backwards, reversed, stores) are counted, not listed; a list field
+(Group.total) keeps its check for the races."""
 import sys
 
 
@@ -16,7 +16,7 @@ class Group:
     def total(self) -> int:
         t = 0
         for i in range(len(self.items)):
-            t += self.items[i]  # a field: R2 (proven)
+            t += self.items[i]  # a field: R2 (kept: another thread may resize it)
         return t
 
 

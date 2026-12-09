@@ -82,7 +82,7 @@ snakehead::Int weighted(snakehead::list<snakehead::Int> xs)
         SNK_SAFEPOINT(37);
         const std::int64_t i_end_1 = snakehead::range_block_end(i, snakehead::len(xs).value(), 1);
         for (; i < i_end_1; i++) {
-            s += snakehead::Int(i + 1) * xs.unchecked(i);
+            s += (snakehead::Int(i) + 1) * xs.unchecked(i);
         }
     }
     return s;

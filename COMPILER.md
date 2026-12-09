@@ -2828,25 +2828,32 @@ strs and bools sorts in CPython's order. `remove`, `index` and `count` on datacl
 A list of bools keeps its elements in a struct of one bool: `std::vector<bool>` packs them into
 bits that no `bool&` can refer to.
 
-**Range proofs** (R1, `Analysis.prove_indices`). `xs[e]` on a local list (or str) compiles
-to `xs.unchecked(e)`, without the bounds check and the negative wrap, where `e >= 0` and
-`e <= len(xs) - 1` are proven wherever it runs; every other index keeps its check, and its
-IndexError. Known of an int expression are a lower bound and upper bounds `len(xs) - c`: for
-constants, `len(xs)`, a length alias, a `range()` counter, and any of them plus or minus a
-constant. A counter (one only its `range()` loops assign, `Hir.var.raw`) of step 1 is at least
-its start's lower bound and at most its stop minus one; of step -1, at most its start and above
-its stop; `reversed(range(a, b))` (a start of `RangeLast (a, b, 1)`) is at most `b - 1`. So
-`range(len(xs) - 1)` proves `xs[i + 1]`, `range(1, len(xs))` proves `xs[i - 1]`, and in
-n-body's `n = len(bodies)`, `for i in range(n)`, `for j in range(i + 1, n)` both indexes are
-proven. A counter's upper bounds hold only where its loop's body keeps every length
-(`body_keeps_lengths`: no call but pure builtins and pure methods of value classes, no call of a
-function value, no augmented assignment to a list through any name, field or element
-(`ys *= 0`), no print, format, comparison or truth test of a value that may run the program's
-code (an item's `__repr__`), no `try`, `with`, iterator loop, `yield` or `await`; an append to
-the list a comprehension builds is allowed) and does not assign the list. A length alias `n = len(xs)` holds from its assignment on, in its block and the blocks
-inside, up to a statement that may change a length or assigns `xs`; `n` must be assigned once
-in the function and not be shared with a closure. `snakehead check --checks FILE` lists each list
-index that keeps its check, with why (`tests/checks`).
+**Range proofs** (R1, R2, `Analysis.prove_indices`). `xs[e]` on a local list (or str)
+compiles to `xs.unchecked(e)`, without the bounds check and the negative wrap, where `e >= 0`
+and `e <= len(xs) - 1` are proven wherever it runs; every other index keeps its check, and its
+IndexError. A field path (`self.items[i]`) always keeps its check, even where the same proof
+would hold of a local: another thread may resize a field's list between the proof and the read
+(the shared heap has data races). A field path still names a length in the bounds (`len(self.items)`,
+a length alias `n = len(self.items)`, R2), just never an unchecked index. Known of an int
+expression are a lower bound and upper bounds `len(xs) - c`: for constants, `len(xs)`, a length
+alias, a `range()` counter, and any of them plus or minus a constant. A counter (one only its
+`range()` loops assign, `Hir.var.raw`) of step 1 is at least its start's lower bound and at most
+its stop minus one; of step -1, at most its start and above its stop; `reversed(range(a, b))` (a
+start of `RangeLast (a, b, 1)`) is at most `b - 1`. So `range(len(xs) - 1)` proves `xs[i + 1]`,
+`range(1, len(xs))` proves `xs[i - 1]`, and in n-body's `n = len(bodies)`,
+`for i in range(n)`, `for j in range(i + 1, n)` both indexes are proven. A counter's upper
+bounds hold only where its loop's body keeps every length (`body_keeps_lengths`: no call but
+pure builtins and pure methods of value classes, no call of a function value, no augmented
+assignment to a list through any name, field or element (`ys *= 0`), no print, format, comparison
+or truth test of a value that may run the program's code (an item's `__repr__`), no `try`,
+`with`, iterator loop, `yield` or `await`; an append to the list a comprehension builds is
+allowed) and does not assign the list. A length alias `n = len(xs)` holds from its assignment
+on, in its block and the blocks inside, up to a statement that may change a length or assigns
+`xs`; `n` must be assigned once in the function and not be shared with a closure. Proven counter
+arithmetic (`i + c`) keeps the checked `snakehead::Int` arithmetic: R4 is dropped (the
+measurement asked for does not justify turning defined wrapping into signed-overflow
+assumptions). `snakehead check --checks FILE` lists each list index that keeps its check, with
+why (`tests/checks`).
 
 ## str
 
@@ -4491,9 +4498,8 @@ python tools/unicode_tables.py --check              # the Unicode tables are wha
   IntFlag's negative values, and an IntEnum, StrEnum or IntFlag member passed to builtins other
   than those listed under Enums.
 - Range proofs beyond R1's (counters bounded by lengths and length aliases of local
-  lists, below): field paths (R2), calls in the loop body (R3, after B2), no overflow check on
-  proven counter arithmetic (R4), `while` loops, lists of known length; no hoisting of
-  loop-invariant conversions.
+  lists, below): calls in the loop body (R3, after B2), `while` loops, lists of known length;
+  no hoisting of loop-invariant conversions.
 - Classes beyond the supported part: printing an object without `__str__`, `__repr__` or a
   generated `__repr__` (CPython shows its address: rejected, as is printing a
   `@dataclass(repr=False)` object; so is `repr()` of a declared type whose class has only

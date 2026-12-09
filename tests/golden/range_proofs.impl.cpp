@@ -4,28 +4,25 @@
 // line and signature; a statement carries its Python line only where the C++
 // does not read like the Python.
 //
-// Range proofs (R1, R2, R4): which list indexes compile unchecked (xs.unchecked(i)).
+// Range proofs (R1, R2): which list indexes compile unchecked (xs.unchecked(i)).
 //
 // Proven, and unchecked:
 // - a range() counter bounded by a length: range(len(xs)), range(len(xs) - c), range(a, n)
 // with a length alias n = len(xs) earlier in the same block, a counter of an outer loop;
 // - the counter plus or minus a constant, where it stays in range (xs[i + 1] under
 // range(len(xs) - 1), xs[i - 1] from 1);
-// - step -1 from len(xs) - 1, and reversed(range(...));
-// - a list field p.f (p self or a local not reassigned), where the loop's body changes no length
-// and stores no such field (R2);
-// - the counter arithmetic i + c of a proven counter and a small literal, in plain std::int64_t
-// (no overflow check), since a list's length is far below 2**63 (R4).
+// - step -1 from len(xs) - 1, and reversed(range(...)).
 //
 // Kept, though in range here: a negative start (xs[-1] wraps), a counter bounded by another
-// list, an append in the loop, an alias assigned twice, a step of 2, constant indexes. A field
-// path keeps its check where the loop stores the field (on any receiver of the class or a
-// subclass), assigns its local receiver, or calls a function or method (R3 covers calls).
-// Arithmetic that is not a proven counter plus a literal (i * 2, a step of 2) keeps its overflow
-// check. The kept checks that raise IndexError, where CPython does, are in
-// tests/expect/range_proofs (the index may reach len(xs); a pop, clear, del, slice store or call
-// between the alias and the loop or in the loop's body; the list or the alias assigned again; a
-// field stored in the loop).
+// list, an append in the loop, an alias assigned twice, a step of 2, constant indexes. A list
+// field p.f (p self or a local) always keeps its check, even where the loop's body changes no
+// length and stores no such field: another thread may resize a field's list between the proof and
+// the read. A field path still names a length in the bounds (len(p.f), a length alias
+// n = len(p.f), R2), just never an unchecked index. Counter arithmetic keeps its checked
+// snakehead::Int overflow check (R4 was dropped). The kept checks that raise IndexError, where
+// CPython does, are in tests/expect/range_proofs (the index may reach len(xs); a pop, clear, del,
+// slice store or call between the alias and the loop or in the loop's body; the list or the alias
+// assigned again; a field stored in the loop).
 module;
 
 #include <cstdint>
@@ -37,85 +34,85 @@ import snakehead;
 
 namespace snk::range_proofs {
 
-// L113: def __init__(self, items: list[int]) -> None:
+// L110: def __init__(self, items: list[int]) -> None:
 void Bag::init_(snakehead::list<snakehead::Int> items)
 {
-    static constexpr snakehead::Function fn_{"__init__", "range_proofs.py", 113};
+    static constexpr snakehead::Function fn_{"__init__", "range_proofs.py", 110};
     SNK_FRAME(void);
     SNK_ENTER();
     this->items = snakehead::shaded(items);
 }
 
-// L116: def total(self) -> int:
+// L113: def total(self) -> int:
 snakehead::Int Bag::total()
 {
-    static constexpr snakehead::Function fn_{"total", "range_proofs.py", 116};
+    static constexpr snakehead::Function fn_{"total", "range_proofs.py", 113};
     SNK_FRAME(snakehead::Int);
     SNK_ENTER();
     snakehead::Int total = 0;
-    // L119: for i in range(len(self.items)):
+    // L116: for i in range(len(self.items)):
     //           total += self.items[i]
     snakehead::Int i_stop_1 = snakehead::len(items);
     for (std::int64_t i = 0; i < i_stop_1; ) {
-        SNK_SAFEPOINT(119);
+        SNK_SAFEPOINT(116);
         const std::int64_t i_end_1 = snakehead::range_block_end(i, i_stop_1.value(), 1);
         for (; i < i_end_1; i++) {
-            total += items.unchecked(i);
+            total += items[i];
         }
     }
     return total;
 }
 
-// L123: def neighbours(self) -> int:
+// L120: def neighbours(self) -> int:
 snakehead::Int Bag::neighbours()
 {
-    static constexpr snakehead::Function fn_{"neighbours", "range_proofs.py", 123};
+    static constexpr snakehead::Function fn_{"neighbours", "range_proofs.py", 120};
     SNK_FRAME(snakehead::Int);
     SNK_ENTER();
     snakehead::Int total = 0;
-    // L126: for i in range(len(self.items) - 1):
+    // L123: for i in range(len(self.items) - 1):
     //           total += self.items[i + 1] - self.items[i]
     snakehead::Int i_stop_1 = snakehead::len(items) - 1;
     for (std::int64_t i = 0; i < i_stop_1; ) {
-        SNK_SAFEPOINT(126);
+        SNK_SAFEPOINT(123);
         const std::int64_t i_end_1 = snakehead::range_block_end(i, i_stop_1.value(), 1);
         for (; i < i_end_1; i++) {
-            total += items.unchecked(i + 1) - items.unchecked(i);
+            total += items[snakehead::Int(i) + 1] - items[i];
         }
     }
     return total;
 }
 
-// L130: def aliased(self) -> int:
+// L127: def aliased(self) -> int:
 snakehead::Int Bag::aliased()
 {
-    static constexpr snakehead::Function fn_{"aliased", "range_proofs.py", 130};
+    static constexpr snakehead::Function fn_{"aliased", "range_proofs.py", 127};
     SNK_FRAME(snakehead::Int);
     SNK_ENTER();
     snakehead::Int n = snakehead::len(items);
     snakehead::Int total = 0;
     for (std::int64_t i = 0; i < n; ) {
-        SNK_SAFEPOINT(134);
+        SNK_SAFEPOINT(131);
         const std::int64_t i_end_1 = snakehead::range_block_end(i, n.value(), 1);
         for (; i < i_end_1; i++) {
-            total += items.unchecked(i);
+            total += items[i];
         }
     }
     return total;
 }
 
-// L138: def backwards(self) -> int:
+// L135: def backwards(self) -> int:
 snakehead::Int Bag::backwards()
 {
-    static constexpr snakehead::Function fn_{"backwards", "range_proofs.py", 138};
+    static constexpr snakehead::Function fn_{"backwards", "range_proofs.py", 135};
     SNK_FRAME(snakehead::Int);
     SNK_ENTER();
     snakehead::Int total = 0;
     for (std::int64_t i = (snakehead::len(items) - 1).value(); i > -1; ) {
-        SNK_SAFEPOINT(140);
+        SNK_SAFEPOINT(138);
         const std::int64_t i_end_1 = snakehead::range_block_end(i, -1, -1);
         for (; i > i_end_1; i--) {
-            total = total * 10 + items.unchecked(i);
+            total = total * 10 + items[i];
         }
     }
     return total;
@@ -133,21 +130,21 @@ const snakehead::Descriptor Bag::descriptor{"Bag", nullptr, &Bag::gc_type, "__ma
                                             snakehead::Kind::Class, 0,
                                             snakehead::object_offset_of<Bag>};
 
-// L26: def pairs(xs: list[float]) -> float:
+// L23: def pairs(xs: list[float]) -> float:
 double pairs(snakehead::list<double> xs)
 {
-    static constexpr snakehead::Function fn_{"pairs", "range_proofs.py", 26};
+    static constexpr snakehead::Function fn_{"pairs", "range_proofs.py", 23};
     SNK_FRAME(double);
     SNK_ENTER();
     double total = 0.0;
     snakehead::Int n = snakehead::len(xs);
     for (std::int64_t i = 0; i < n; ) {
-        SNK_SAFEPOINT(30);
+        SNK_SAFEPOINT(27);
         const std::int64_t i_end_1 = snakehead::range_block_end(i, n.value(), 1);
         for (; i < i_end_1; i++) {
             double a = xs.unchecked(i);
-            for (std::int64_t j = i + 1; j < n; ) {
-                SNK_SAFEPOINT(32);
+            for (std::int64_t j = (snakehead::Int(i) + 1).value(); j < n; ) {
+                SNK_SAFEPOINT(29);
                 const std::int64_t j_end_1 = snakehead::range_block_end(j, n.value(), 1);
                 for (; j < j_end_1; j++) {
                     total += a * xs.unchecked(j);
@@ -158,50 +155,50 @@ double pairs(snakehead::list<double> xs)
     return total;
 }
 
-// L37: def steps(xs: list[int]) -> int:
+// L34: def steps(xs: list[int]) -> int:
 snakehead::Int steps(snakehead::list<snakehead::Int> xs)
 {
-    static constexpr snakehead::Function fn_{"steps", "range_proofs.py", 37};
+    static constexpr snakehead::Function fn_{"steps", "range_proofs.py", 34};
     SNK_FRAME(snakehead::Int);
     SNK_ENTER();
     snakehead::Int total = 0;
     for (std::int64_t i = 0; i < snakehead::len(xs) - 1; ) {
-        SNK_SAFEPOINT(40);
+        SNK_SAFEPOINT(37);
         const std::int64_t i_end_1 = snakehead::range_block_end(i, (snakehead::len(xs) - 1).value(),
                                                                 1);
         for (; i < i_end_1; i++) {
-            total = total * 10 + (xs.unchecked(i + 1) - xs.unchecked(i));
+            total = total * 10 + (xs.unchecked((snakehead::Int(i) + 1).value()) - xs.unchecked(i));
         }
     }
     return total;
 }
 
-// L45: def from_one(xs: list[int]) -> int:
+// L42: def from_one(xs: list[int]) -> int:
 snakehead::Int from_one(snakehead::list<snakehead::Int> xs)
 {
-    static constexpr snakehead::Function fn_{"from_one", "range_proofs.py", 45};
+    static constexpr snakehead::Function fn_{"from_one", "range_proofs.py", 42};
     SNK_FRAME(snakehead::Int);
     SNK_ENTER();
     snakehead::Int total = 0;
     for (std::int64_t i = 1; i < snakehead::len(xs); ) {
-        SNK_SAFEPOINT(47);
+        SNK_SAFEPOINT(44);
         const std::int64_t i_end_1 = snakehead::range_block_end(i, snakehead::len(xs).value(), 1);
         for (; i < i_end_1; i++) {
-            total += xs.unchecked(i - 1) * xs.unchecked(i);
+            total += xs.unchecked((snakehead::Int(i) - 1).value()) * xs.unchecked(i);
         }
     }
     return total;
 }
 
-// L52: def backwards(xs: list[int]) -> int:
+// L49: def backwards(xs: list[int]) -> int:
 snakehead::Int backwards(snakehead::list<snakehead::Int> xs)
 {
-    static constexpr snakehead::Function fn_{"backwards", "range_proofs.py", 52};
+    static constexpr snakehead::Function fn_{"backwards", "range_proofs.py", 49};
     SNK_FRAME(snakehead::Int);
     SNK_ENTER();
     snakehead::Int total = 0;
     for (std::int64_t i = (snakehead::len(xs) - 1).value(); i > -1; ) {
-        SNK_SAFEPOINT(54);
+        SNK_SAFEPOINT(51);
         const std::int64_t i_end_1 = snakehead::range_block_end(i, -1, -1);
         for (; i > i_end_1; i--) {
             total = total * 10 + xs.unchecked(i);
@@ -210,15 +207,15 @@ snakehead::Int backwards(snakehead::list<snakehead::Int> xs)
     return total;
 }
 
-// L59: def reversed_ranges(xs: list[int]) -> int:
+// L56: def reversed_ranges(xs: list[int]) -> int:
 snakehead::Int reversed_ranges(snakehead::list<snakehead::Int> xs)
 {
-    static constexpr snakehead::Function fn_{"reversed_ranges", "range_proofs.py", 59};
+    static constexpr snakehead::Function fn_{"reversed_ranges", "range_proofs.py", 56};
     SNK_FRAME(snakehead::Int);
     SNK_ENTER();
     snakehead::Int total = 0;
     snakehead::Int n = snakehead::len(xs);
-    // L62: for i in reversed(range(n)):
+    // L59: for i in reversed(range(n)):
     //          total = total * 10 + xs[i]
     snakehead::Int i_from_1 = snakehead::Int(0);
     snakehead::Int i_to_1 = n;
@@ -226,14 +223,14 @@ snakehead::Int reversed_ranges(snakehead::list<snakehead::Int> xs)
     std::uint64_t i_left_1 = snakehead::range_count(i_from_1, i_to_1, i_by_1);
     for (std::int64_t i = snakehead::range_last(i_from_1, i_to_1,
                                                 i_by_1).value(); i_left_1 != 0; ) {
-        SNK_SAFEPOINT(62);
+        SNK_SAFEPOINT(59);
         std::uint64_t i_block_1 = snakehead::range_block_steps(i_left_1);
         i_left_1 -= i_block_1;
         for (; i_block_1-- != 0; i = snakehead::range_next(i, -1)) {
             total = total * 10 + xs.unchecked(i);
         }
     }
-    // L64: for k in reversed(range(1, n)):
+    // L61: for k in reversed(range(1, n)):
     //          total = total * 10 + xs[k - 1]
     snakehead::Int k_from_1 = snakehead::Int(1);
     snakehead::Int k_to_1 = n;
@@ -241,14 +238,14 @@ snakehead::Int reversed_ranges(snakehead::list<snakehead::Int> xs)
     std::uint64_t k_left_1 = snakehead::range_count(k_from_1, k_to_1, k_by_1);
     for (std::int64_t k = snakehead::range_last(k_from_1, k_to_1,
                                                 k_by_1).value(); k_left_1 != 0; ) {
-        SNK_SAFEPOINT(64);
+        SNK_SAFEPOINT(61);
         std::uint64_t k_block_1 = snakehead::range_block_steps(k_left_1);
         k_left_1 -= k_block_1;
         for (; k_block_1-- != 0; k = snakehead::range_next(k, -1)) {
-            total = total * 10 + xs.unchecked(k - 1);
+            total = total * 10 + xs.unchecked((snakehead::Int(k) - 1).value());
         }
     }
-    // L66: for m in reversed(range(len(xs) - 1)):
+    // L63: for m in reversed(range(len(xs) - 1)):
     //          total = total * 10 + xs[m + 1]
     snakehead::Int m_from_1 = snakehead::Int(0);
     snakehead::Int m_to_1 = snakehead::len(xs) - 1;
@@ -256,32 +253,32 @@ snakehead::Int reversed_ranges(snakehead::list<snakehead::Int> xs)
     std::uint64_t m_left_1 = snakehead::range_count(m_from_1, m_to_1, m_by_1);
     for (std::int64_t m = snakehead::range_last(m_from_1, m_to_1,
                                                 m_by_1).value(); m_left_1 != 0; ) {
-        SNK_SAFEPOINT(66);
+        SNK_SAFEPOINT(63);
         std::uint64_t m_block_1 = snakehead::range_block_steps(m_left_1);
         m_left_1 -= m_block_1;
         for (; m_block_1-- != 0; m = snakehead::range_next(m, -1)) {
-            total = total * 10 + xs.unchecked(m + 1);
+            total = total * 10 + xs.unchecked((snakehead::Int(m) + 1).value());
         }
     }
     return total;
 }
 
-// L71: def doubled_then_summed(xs: list[int]) -> int:
+// L68: def doubled_then_summed(xs: list[int]) -> int:
 snakehead::Int doubled_then_summed(snakehead::list<snakehead::Int> xs)
 {
-    static constexpr snakehead::Function fn_{"doubled_then_summed", "range_proofs.py", 71};
+    static constexpr snakehead::Function fn_{"doubled_then_summed", "range_proofs.py", 68};
     SNK_FRAME(snakehead::Int);
     SNK_ENTER();
     snakehead::Int n = snakehead::len(xs);
-    snakehead::list<snakehead::Int> __snk_comp_74_9;
-    for (snakehead::Int __snk_v_x_74_9 : xs) {
-        SNK_SAFEPOINT(74);
-        __snk_comp_74_9.append(__snk_v_x_74_9 * 2);
+    snakehead::list<snakehead::Int> __snk_comp_71_9;
+    for (snakehead::Int __snk_v_x_71_9 : xs) {
+        SNK_SAFEPOINT(71);
+        __snk_comp_71_9.append(__snk_v_x_71_9 * 2);
     }
-    snakehead::list<snakehead::Int> ys = __snk_comp_74_9;
+    snakehead::list<snakehead::Int> ys = __snk_comp_71_9;
     snakehead::Int total = 0;
     for (std::int64_t i = 0; i < n; ) {
-        SNK_SAFEPOINT(76);
+        SNK_SAFEPOINT(73);
         const std::int64_t i_end_1 = snakehead::range_block_end(i, n.value(), 1);
         for (; i < i_end_1; i++) {
             total += xs.unchecked(i) + ys[0];
@@ -290,19 +287,19 @@ snakehead::Int doubled_then_summed(snakehead::list<snakehead::Int> xs)
     return total;
 }
 
-// L81: def prefix_pairs(xs: list[int]) -> int:
+// L78: def prefix_pairs(xs: list[int]) -> int:
 snakehead::Int prefix_pairs(snakehead::list<snakehead::Int> xs)
 {
-    static constexpr snakehead::Function fn_{"prefix_pairs", "range_proofs.py", 81};
+    static constexpr snakehead::Function fn_{"prefix_pairs", "range_proofs.py", 78};
     SNK_FRAME(snakehead::Int);
     SNK_ENTER();
     snakehead::Int count = 0;
     for (std::int64_t i = 0; i < snakehead::len(xs); ) {
-        SNK_SAFEPOINT(83);
+        SNK_SAFEPOINT(80);
         const std::int64_t i_end_1 = snakehead::range_block_end(i, snakehead::len(xs).value(), 1);
         for (; i < i_end_1; i++) {
             for (std::int64_t j = 0; j < i; ) {
-                SNK_SAFEPOINT(84);
+                SNK_SAFEPOINT(81);
                 const std::int64_t j_end_1 = snakehead::range_block_end(j, i, 1);
                 for (; j < j_end_1; j++) {
                     if (xs.unchecked(j) < xs.unchecked(i)) {
@@ -315,36 +312,36 @@ snakehead::Int prefix_pairs(snakehead::list<snakehead::Int> xs)
     return count;
 }
 
-// L90: def smooth(xs: list[int]) -> None:
+// L87: def smooth(xs: list[int]) -> None:
 void smooth(snakehead::list<snakehead::Int> xs)
 {
-    static constexpr snakehead::Function fn_{"smooth", "range_proofs.py", 90};
+    static constexpr snakehead::Function fn_{"smooth", "range_proofs.py", 87};
     SNK_FRAME(void);
     SNK_ENTER();
     for (std::int64_t i = 0; i < snakehead::len(xs) - 1; ) {
-        SNK_SAFEPOINT(92);
+        SNK_SAFEPOINT(89);
         const std::int64_t i_end_1 = snakehead::range_block_end(i, (snakehead::len(xs) - 1).value(),
                                                                 1);
         for (; i < i_end_1; i++) {
             xs.unchecked(i) = xs.unchecked(i) * 2;
-            xs.unchecked(i + 1) += 1;
+            xs.unchecked((snakehead::Int(i) + 1).value()) += 1;
         }
     }
 }
 
-// L97: def rounds(xs: list[int]) -> int:
+// L94: def rounds(xs: list[int]) -> int:
 snakehead::Int rounds(snakehead::list<snakehead::Int> xs)
 {
-    static constexpr snakehead::Function fn_{"rounds", "range_proofs.py", 97};
+    static constexpr snakehead::Function fn_{"rounds", "range_proofs.py", 94};
     SNK_FRAME(snakehead::Int);
     SNK_ENTER();
     snakehead::Int total = 0;
     snakehead::Int k = 0;
     snakehead::Int n = snakehead::len(xs);
     while (k < 2) {
-        SNK_SAFEPOINT(102);
+        SNK_SAFEPOINT(99);
         for (std::int64_t i = 0; i < n; ) {
-            SNK_SAFEPOINT(103);
+            SNK_SAFEPOINT(100);
             const std::int64_t i_end_1 = snakehead::range_block_end(i, n.value(), 1);
             for (; i < i_end_1; i++) {
                 total += xs.unchecked(i);
@@ -355,70 +352,70 @@ snakehead::Int rounds(snakehead::list<snakehead::Int> xs)
     return total;
 }
 
-// L145: def field_of_local(bag: Bag) -> int:
+// L143: def field_of_local(bag: Bag) -> int:
 snakehead::Int field_of_local(Bag* bag)
 {
-    static constexpr snakehead::Function fn_{"field_of_local", "range_proofs.py", 145};
+    static constexpr snakehead::Function fn_{"field_of_local", "range_proofs.py", 143};
     SNK_FRAME(snakehead::Int);
     SNK_ENTER();
     snakehead::Int total = 0;
-    // L148: for i in range(len(bag.items)):
+    // L146: for i in range(len(bag.items)):
     //           total += bag.items[i]
     snakehead::Int i_stop_1 = snakehead::len(bag->items);
     for (std::int64_t i = 0; i < i_stop_1; ) {
-        SNK_SAFEPOINT(148);
+        SNK_SAFEPOINT(146);
         const std::int64_t i_end_1 = snakehead::range_block_end(i, i_stop_1.value(), 1);
         for (; i < i_end_1; i++) {
-            total += bag->items.unchecked(i);
+            total += bag->items[i];
         }
     }
     return total;
 }
 
-// L156: def offsets(xs: list[int]) -> int:
+// L154: def offsets(xs: list[int]) -> int:
 snakehead::Int offsets(snakehead::list<snakehead::Int> xs)
 {
-    static constexpr snakehead::Function fn_{"offsets", "range_proofs.py", 156};
+    static constexpr snakehead::Function fn_{"offsets", "range_proofs.py", 154};
     SNK_FRAME(snakehead::Int);
     SNK_ENTER();
     snakehead::Int total = 0;
     for (std::int64_t i = 0; i < snakehead::len(xs) - 1; ) {
-        SNK_SAFEPOINT(159);
+        SNK_SAFEPOINT(157);
         const std::int64_t i_end_1 = snakehead::range_block_end(i, (snakehead::len(xs) - 1).value(),
                                                                 1);
         for (; i < i_end_1; i++) {
-            total += xs.unchecked(i + 1) + i + 1;
+            total += xs.unchecked((snakehead::Int(i) + 1).value()) + i + 1;
         }
     }
     return total;
 }
 
-// L164: def may_reach_end(xs: list[int]) -> int:
+// L162: def may_reach_end(xs: list[int]) -> int:
 snakehead::Int may_reach_end(snakehead::list<snakehead::Int> xs)
 {
-    static constexpr snakehead::Function fn_{"may_reach_end", "range_proofs.py", 164};
+    static constexpr snakehead::Function fn_{"may_reach_end", "range_proofs.py", 162};
     SNK_FRAME(snakehead::Int);
     SNK_ENTER();
     snakehead::Int total = 0;
     for (std::int64_t i = 0; i < snakehead::len(xs); ) {
-        SNK_SAFEPOINT(168);
+        SNK_SAFEPOINT(165);
         const std::int64_t i_end_1 = snakehead::range_block_end(i, snakehead::len(xs).value(), 1);
         for (; i < i_end_1; i++) {
-            total += i + 1;
+            total += snakehead::Int(i) + 1;
         }
     }
     return total;
 }
 
-// L173: def scaled(xs: list[int]) -> int:
+// L170: def scaled(xs: list[int]) -> int:
 snakehead::Int scaled(snakehead::list<snakehead::Int> xs)
 {
-    static constexpr snakehead::Function fn_{"scaled", "range_proofs.py", 173};
+    static constexpr snakehead::Function fn_{"scaled", "range_proofs.py", 170};
     SNK_FRAME(snakehead::Int);
     SNK_ENTER();
     snakehead::Int total = 0;
     for (std::int64_t i = 0; i < snakehead::len(xs); ) {
-        SNK_SAFEPOINT(176);
+        SNK_SAFEPOINT(173);
         const std::int64_t i_end_1 = snakehead::range_block_end(i, snakehead::len(xs).value(), 1);
         for (; i < i_end_1; i++) {
             total += snakehead::Int(i) * 2 + xs.unchecked(i);
@@ -427,15 +424,15 @@ snakehead::Int scaled(snakehead::list<snakehead::Int> xs)
     return total;
 }
 
-// L181: def wide_counter(xs: list[int]) -> int:
+// L178: def wide_counter(xs: list[int]) -> int:
 snakehead::Int wide_counter(snakehead::list<snakehead::Int> xs)
 {
-    static constexpr snakehead::Function fn_{"wide_counter", "range_proofs.py", 181};
+    static constexpr snakehead::Function fn_{"wide_counter", "range_proofs.py", 178};
     SNK_FRAME(snakehead::Int);
     SNK_ENTER();
     snakehead::Int total = 0;
     for (std::int64_t i = 0; i < snakehead::len(xs); ) {
-        SNK_SAFEPOINT(184);
+        SNK_SAFEPOINT(181);
         const std::int64_t i_end_1 = snakehead::range_block_end(i, snakehead::len(xs).value(), 2);
         for (; i < i_end_1; i += 2) {
             total += snakehead::Int(i) + 1;
@@ -445,15 +442,15 @@ snakehead::Int wide_counter(snakehead::list<snakehead::Int> xs)
     return total;
 }
 
-// L194: def negative_start(xs: list[int]) -> int:
+// L191: def negative_start(xs: list[int]) -> int:
 snakehead::Int negative_start(snakehead::list<snakehead::Int> xs)
 {
-    static constexpr snakehead::Function fn_{"negative_start", "range_proofs.py", 194};
+    static constexpr snakehead::Function fn_{"negative_start", "range_proofs.py", 191};
     SNK_FRAME(snakehead::Int);
     SNK_ENTER();
     snakehead::Int total = 0;
     for (std::int64_t i = -1; i < snakehead::len(xs); ) {
-        SNK_SAFEPOINT(197);
+        SNK_SAFEPOINT(194);
         const std::int64_t i_end_1 = snakehead::range_block_end(i, snakehead::len(xs).value(), 1);
         for (; i < i_end_1; i++) {
             total = total * 10 + xs[i];
@@ -462,15 +459,15 @@ snakehead::Int negative_start(snakehead::list<snakehead::Int> xs)
     return total;
 }
 
-// L202: def other_list(xs: list[int], ys: list[int]) -> int:
+// L199: def other_list(xs: list[int], ys: list[int]) -> int:
 snakehead::Int other_list(snakehead::list<snakehead::Int> xs, snakehead::list<snakehead::Int> ys)
 {
-    static constexpr snakehead::Function fn_{"other_list", "range_proofs.py", 202};
+    static constexpr snakehead::Function fn_{"other_list", "range_proofs.py", 199};
     SNK_FRAME(snakehead::Int);
     SNK_ENTER();
     snakehead::Int total = 0;
     for (std::int64_t i = 0; i < snakehead::len(xs); ) {
-        SNK_SAFEPOINT(204);
+        SNK_SAFEPOINT(201);
         const std::int64_t i_end_1 = snakehead::range_block_end(i, snakehead::len(xs).value(), 1);
         for (; i < i_end_1; i++) {
             total += ys[i];
@@ -479,16 +476,16 @@ snakehead::Int other_list(snakehead::list<snakehead::Int> xs, snakehead::list<sn
     return total;
 }
 
-// L209: def append_in_loop(xs: list[int]) -> int:
+// L206: def append_in_loop(xs: list[int]) -> int:
 snakehead::Int append_in_loop(snakehead::list<snakehead::Int> xs)
 {
-    static constexpr snakehead::Function fn_{"append_in_loop", "range_proofs.py", 209};
+    static constexpr snakehead::Function fn_{"append_in_loop", "range_proofs.py", 206};
     SNK_FRAME(snakehead::Int);
     SNK_ENTER();
     snakehead::Int total = 0;
     snakehead::Int n = snakehead::len(xs);
     for (std::int64_t i = 0; i < n; ) {
-        SNK_SAFEPOINT(212);
+        SNK_SAFEPOINT(209);
         const std::int64_t i_end_1 = snakehead::range_block_end(i, n.value(), 1);
         for (; i < i_end_1; i++) {
             xs.append(i);
@@ -498,10 +495,10 @@ snakehead::Int append_in_loop(snakehead::list<snakehead::Int> xs)
     return total;
 }
 
-// L218: def alias_reassigned(xs: list[int], shrink: bool) -> int:
+// L215: def alias_reassigned(xs: list[int], shrink: bool) -> int:
 snakehead::Int alias_reassigned(snakehead::list<snakehead::Int> xs, bool shrink)
 {
-    static constexpr snakehead::Function fn_{"alias_reassigned", "range_proofs.py", 218};
+    static constexpr snakehead::Function fn_{"alias_reassigned", "range_proofs.py", 215};
     SNK_FRAME(snakehead::Int);
     SNK_ENTER();
     snakehead::Int n = snakehead::len(xs);
@@ -510,7 +507,7 @@ snakehead::Int alias_reassigned(snakehead::list<snakehead::Int> xs, bool shrink)
     }
     snakehead::Int total = 0;
     for (std::int64_t i = 0; i < n; ) {
-        SNK_SAFEPOINT(223);
+        SNK_SAFEPOINT(220);
         const std::int64_t i_end_1 = snakehead::range_block_end(i, n.value(), 1);
         for (; i < i_end_1; i++) {
             total += xs[i];
@@ -519,15 +516,15 @@ snakehead::Int alias_reassigned(snakehead::list<snakehead::Int> xs, bool shrink)
     return total;
 }
 
-// L228: def wide_step(xs: list[int]) -> int:
+// L225: def wide_step(xs: list[int]) -> int:
 snakehead::Int wide_step(snakehead::list<snakehead::Int> xs)
 {
-    static constexpr snakehead::Function fn_{"wide_step", "range_proofs.py", 228};
+    static constexpr snakehead::Function fn_{"wide_step", "range_proofs.py", 225};
     SNK_FRAME(snakehead::Int);
     SNK_ENTER();
     snakehead::Int total = 0;
     for (std::int64_t i = 0; i < snakehead::len(xs); ) {
-        SNK_SAFEPOINT(230);
+        SNK_SAFEPOINT(227);
         const std::int64_t i_end_1 = snakehead::range_block_end(i, snakehead::len(xs).value(), 2);
         for (; i < i_end_1; i += 2) {
             total += xs[i];
@@ -536,150 +533,150 @@ snakehead::Int wide_step(snakehead::list<snakehead::Int> xs)
     return total;
 }
 
-// L235: def first(xs: list[int]) -> int:
+// L232: def first(xs: list[int]) -> int:
 snakehead::Int first(snakehead::list<snakehead::Int> xs)
 {
-    static constexpr snakehead::Function fn_{"first", "range_proofs.py", 235};
+    static constexpr snakehead::Function fn_{"first", "range_proofs.py", 232};
     SNK_FRAME(snakehead::Int);
     SNK_ENTER();
     return xs[0] + xs[snakehead::len(xs) - 1];
 }
 
-// L239: def main() -> None:
+// L236: def main() -> None:
 void main()
 {
-    static constexpr snakehead::Function fn_{"main", "range_proofs.py", 239};
+    static constexpr snakehead::Function fn_{"main", "range_proofs.py", 236};
     SNK_FRAME(void);
     SNK_ENTER();
     snakehead::stack<Bag> bag_obj;
     snakehead::stack<Bag> bag_obj_1;
     snakehead::stack<Bag> bag_obj_2;
-    // L240: print(pairs([1.0, 2.0, 3.0, 4.0]), pairs([]), pairs([5.0]))
+    // L237: print(pairs([1.0, 2.0, 3.0, 4.0]), pairs([]), pairs([5.0]))
     double pairs_1 = ::snk::range_proofs::pairs(snakehead::list<double>{1.0, 2.0, 3.0, 4.0});
-    SNK_CHECK(240);
+    SNK_CHECK(237);
     double pairs_2 = ::snk::range_proofs::pairs(snakehead::list<double>());
-    SNK_CHECK(240);
+    SNK_CHECK(237);
     double pairs_3 = ::snk::range_proofs::pairs(snakehead::list<double>{5.0});
-    SNK_CHECK(240);
+    SNK_CHECK(237);
     snakehead::print(pairs_1, pairs_2, pairs_3);
-    // L241: print(steps([1, 4, 9, 16]), steps([]), steps([7]))
+    // L238: print(steps([1, 4, 9, 16]), steps([]), steps([7]))
     snakehead::Int steps_1 = ::snk::range_proofs::steps(snakehead::list<snakehead::Int>{1, 4, 9,
                                                                                         16});
-    SNK_CHECK(241);
+    SNK_CHECK(238);
     snakehead::Int steps_2 = ::snk::range_proofs::steps(snakehead::list<snakehead::Int>());
-    SNK_CHECK(241);
+    SNK_CHECK(238);
     snakehead::Int steps_3 = ::snk::range_proofs::steps(snakehead::list<snakehead::Int>{7});
-    SNK_CHECK(241);
+    SNK_CHECK(238);
     snakehead::print(steps_1, steps_2, steps_3);
-    // L242: print(from_one([1, 2, 3]), from_one([]), backwards([1, 2, 3]), backwards([]))
+    // L239: print(from_one([1, 2, 3]), from_one([]), backwards([1, 2, 3]), backwards([]))
     snakehead::Int from_one_1 = ::snk::range_proofs::from_one(snakehead::list<snakehead::Int>{1, 2,
                                                                                               3});
-    SNK_CHECK(242);
+    SNK_CHECK(239);
     snakehead::Int from_one_2 = ::snk::range_proofs::from_one(snakehead::list<snakehead::Int>());
-    SNK_CHECK(242);
+    SNK_CHECK(239);
     snakehead::Int backwards_1 = ::snk::range_proofs::backwards(snakehead::list<snakehead::Int>{1,
                                                                                                 2,
                                                                                                 3});
-    SNK_CHECK(242);
+    SNK_CHECK(239);
     snakehead::Int backwards_2 = ::snk::range_proofs::backwards(snakehead::list<snakehead::Int>());
-    SNK_CHECK(242);
+    SNK_CHECK(239);
     snakehead::print(from_one_1, from_one_2, backwards_1, backwards_2);
-    // L243: print(reversed_ranges([1, 2, 3]), reversed_ranges([]), prefix_pairs([3, 1, 2, 5]))
+    // L240: print(reversed_ranges([1, 2, 3]), reversed_ranges([]), prefix_pairs([3, 1, 2, 5]))
     snakehead::Int reversed_ranges_1 = ::snk::range_proofs::reversed_ranges(snakehead::list<snakehead::Int>{1,
                                                                                                             2,
                                                                                                             3});
-    SNK_CHECK(243);
+    SNK_CHECK(240);
     snakehead::Int reversed_ranges_2 = ::snk::range_proofs::reversed_ranges(snakehead::list<snakehead::Int>());
-    SNK_CHECK(243);
+    SNK_CHECK(240);
     snakehead::Int prefix_pairs_1 = ::snk::range_proofs::prefix_pairs(snakehead::list<snakehead::Int>{3,
                                                                                                       1,
                                                                                                       2,
                                                                                                       5});
-    SNK_CHECK(243);
+    SNK_CHECK(240);
     snakehead::print(reversed_ranges_1, reversed_ranges_2, prefix_pairs_1);
     snakehead::list<snakehead::Int> ys{1, 2, 3};
     ::snk::range_proofs::smooth(ys);
-    SNK_CHECK(245);
-    // L246: print(ys, rounds([1, 2, 3]), rounds([]))
+    SNK_CHECK(242);
+    // L243: print(ys, rounds([1, 2, 3]), rounds([]))
     snakehead::Int rounds_1 = ::snk::range_proofs::rounds(snakehead::list<snakehead::Int>{1, 2, 3});
-    SNK_CHECK(246);
+    SNK_CHECK(243);
     snakehead::Int rounds_2 = ::snk::range_proofs::rounds(snakehead::list<snakehead::Int>());
-    SNK_CHECK(246);
+    SNK_CHECK(243);
     snakehead::print(ys, rounds_1, rounds_2);
-    // L247: print(negative_start([1, 2, 3]), other_list([1, 2], [5, 6, 7]), append_in_loop([1, 2]))
+    // L244: print(negative_start([1, 2, 3]), other_list([1, 2], [5, 6, 7]), append_in_loop([1, 2]))
     snakehead::Int negative_start_1 = ::snk::range_proofs::negative_start(snakehead::list<snakehead::Int>{1,
                                                                                                           2,
                                                                                                           3});
-    SNK_CHECK(247);
+    SNK_CHECK(244);
     snakehead::Int other_list_1 = ::snk::range_proofs::other_list(snakehead::list<snakehead::Int>{1, 2},
                                                                   snakehead::list<snakehead::Int>{5, 6, 7});
-    SNK_CHECK(247);
+    SNK_CHECK(244);
     snakehead::Int append_in_loop_1 = ::snk::range_proofs::append_in_loop(snakehead::list<snakehead::Int>{1,
                                                                                                           2});
-    SNK_CHECK(247);
+    SNK_CHECK(244);
     snakehead::print(negative_start_1, other_list_1, append_in_loop_1);
-    // L248: print(alias_reassigned([1, 2, 3], False), alias_reassigned([1, 2, 3], True), wide_step([1, 2, 3, 4, 5]))
+    // L245: print(alias_reassigned([1, 2, 3], False), alias_reassigned([1, 2, 3], True), wide_step([1, 2, 3, 4, 5]))
     snakehead::Int alias_reassigned_1 = ::snk::range_proofs::alias_reassigned(snakehead::list<snakehead::Int>{1, 2, 3},
                                                                               false);
-    SNK_CHECK(248);
+    SNK_CHECK(245);
     snakehead::Int alias_reassigned_2 = ::snk::range_proofs::alias_reassigned(snakehead::list<snakehead::Int>{1, 2, 3},
                                                                               true);
-    SNK_CHECK(248);
+    SNK_CHECK(245);
     snakehead::Int wide_step_1 = ::snk::range_proofs::wide_step(snakehead::list<snakehead::Int>{1,
                                                                                                 2,
                                                                                                 3,
                                                                                                 4,
                                                                                                 5});
-    SNK_CHECK(248);
+    SNK_CHECK(245);
     snakehead::print(alias_reassigned_1, alias_reassigned_2, wide_step_1);
-    // L249: print(first([4, 5, 6]), doubled_then_summed([1, 2, 3]))
+    // L246: print(first([4, 5, 6]), doubled_then_summed([1, 2, 3]))
     snakehead::Int first_1 = ::snk::range_proofs::first(snakehead::list<snakehead::Int>{4, 5, 6});
-    SNK_CHECK(249);
+    SNK_CHECK(246);
     snakehead::Int doubled_then_summed_1 = ::snk::range_proofs::doubled_then_summed(snakehead::list<snakehead::Int>{1,
                                                                                                                     2,
                                                                                                                     3});
-    SNK_CHECK(249);
+    SNK_CHECK(246);
     snakehead::print(first_1, doubled_then_summed_1);
     Bag* bag = snakehead::init(bag_obj.make(), snakehead::list<snakehead::Int>{3, 1, 4, 1, 5});
-    SNK_CHECK(250);
-    // L251: print(bag.total(), bag.neighbours(), bag.aliased(), bag.backwards(), Bag([]).total())
+    SNK_CHECK(247);
+    // L248: print(bag.total(), bag.neighbours(), bag.aliased(), bag.backwards(), Bag([]).total())
     snakehead::Int total_1 = bag->total();
-    SNK_CHECK(251);
+    SNK_CHECK(248);
     snakehead::Int neighbours_1 = bag->neighbours();
-    SNK_CHECK(251);
+    SNK_CHECK(248);
     snakehead::Int aliased_1 = bag->aliased();
-    SNK_CHECK(251);
+    SNK_CHECK(248);
     snakehead::Int backwards_3 = bag->backwards();
-    SNK_CHECK(251);
+    SNK_CHECK(248);
     Bag* bag_1 = snakehead::init(bag_obj_1.make(), snakehead::list<snakehead::Int>());
-    SNK_CHECK(251);
+    SNK_CHECK(248);
     snakehead::Int total_2 = bag_1->total();
-    SNK_CHECK(251);
+    SNK_CHECK(248);
     snakehead::print(total_1, neighbours_1, aliased_1, backwards_3, total_2);
-    // L252: print(field_of_local(Bag([2, 7, 1])))
+    // L249: print(field_of_local(Bag([2, 7, 1])))
     Bag* bag_2 = snakehead::init(bag_obj_2.make(), snakehead::list<snakehead::Int>{2, 7, 1});
-    SNK_CHECK(252);
+    SNK_CHECK(249);
     snakehead::Int field_of_local_1 = ::snk::range_proofs::field_of_local(bag_2);
-    SNK_CHECK(252);
+    SNK_CHECK(249);
     snakehead::print(field_of_local_1);
-    // L253: print(offsets([1, 4, 9, 16]), may_reach_end([5, 6, 8]), scaled([2, 3, 5]))
+    // L250: print(offsets([1, 4, 9, 16]), may_reach_end([5, 6, 8]), scaled([2, 3, 5]))
     snakehead::Int offsets_1 = ::snk::range_proofs::offsets(snakehead::list<snakehead::Int>{1, 4, 9,
                                                                                             16});
-    SNK_CHECK(253);
+    SNK_CHECK(250);
     snakehead::Int may_reach_end_1 = ::snk::range_proofs::may_reach_end(snakehead::list<snakehead::Int>{5,
                                                                                                         6,
                                                                                                         8});
-    SNK_CHECK(253);
+    SNK_CHECK(250);
     snakehead::Int scaled_1 = ::snk::range_proofs::scaled(snakehead::list<snakehead::Int>{2, 3, 5});
-    SNK_CHECK(253);
+    SNK_CHECK(250);
     snakehead::print(offsets_1, may_reach_end_1, scaled_1);
-    // L254: print(wide_counter([1, 2, 3, 4, 5]))
+    // L251: print(wide_counter([1, 2, 3, 4, 5]))
     snakehead::Int wide_counter_1 = ::snk::range_proofs::wide_counter(snakehead::list<snakehead::Int>{1,
                                                                                                       2,
                                                                                                       3,
                                                                                                       4,
                                                                                                       5});
-    SNK_CHECK(254);
+    SNK_CHECK(251);
     snakehead::print(wide_counter_1);
 }
 

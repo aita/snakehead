@@ -1,3 +1,4 @@
+line 19, in Group.total: self.items[i]: the list is a field, which another thread may resize between the proof and the read
 line 34, in FieldKeeper.kept: self.items[i]: the body of `i`'s loop may change a list's length: line 33 calls FieldKeeper.shrink
 line 37, in FieldKeeper.kept: self.items[i]: the field `self.items` may be stored in the body of `i`'s loop
 line 40, in FieldKeeper.kept: self.items[i]: the field `self.items` may be stored in the body of `i`'s loop
@@ -14,4 +15,4 @@ line 105, in kept: xs[k]: the index is not a range() counter, a constant, or one
 line 106, in kept: xs[0]: a constant index: the list's length is not known
 line 106, in kept: xs[t]: the index is not a range() counter, a constant, or one of them plus or minus a constant
 line 114, in counter_escapes: xs[i]: `i` is not a plain range() counter (it is assigned or read outside its loop)
-16 of 24 list indexes keep their bounds check
+17 of 24 list indexes keep their bounds check

@@ -1,25 +1,22 @@
-"""Range proofs (R1, R2, R4): which list indexes compile unchecked (xs.unchecked(i)).
+"""Range proofs (R1, R2): which list indexes compile unchecked (xs.unchecked(i)).
 
 Proven, and unchecked:
 - a range() counter bounded by a length: range(len(xs)), range(len(xs) - c), range(a, n)
   with a length alias n = len(xs) earlier in the same block, a counter of an outer loop;
 - the counter plus or minus a constant, where it stays in range (xs[i + 1] under
   range(len(xs) - 1), xs[i - 1] from 1);
-- step -1 from len(xs) - 1, and reversed(range(...));
-- a list field p.f (p self or a local not reassigned), where the loop's body changes no length
-  and stores no such field (R2);
-- the counter arithmetic i + c of a proven counter and a small literal, in plain std::int64_t
-  (no overflow check), since a list's length is far below 2**63 (R4).
+- step -1 from len(xs) - 1, and reversed(range(...)).
 
 Kept, though in range here: a negative start (xs[-1] wraps), a counter bounded by another
-list, an append in the loop, an alias assigned twice, a step of 2, constant indexes. A field
-path keeps its check where the loop stores the field (on any receiver of the class or a
-subclass), assigns its local receiver, or calls a function or method (R3 covers calls).
-Arithmetic that is not a proven counter plus a literal (i * 2, a step of 2) keeps its overflow
-check. The kept checks that raise IndexError, where CPython does, are in
-tests/expect/range_proofs (the index may reach len(xs); a pop, clear, del, slice store or call
-between the alias and the loop or in the loop's body; the list or the alias assigned again; a
-field stored in the loop).
+list, an append in the loop, an alias assigned twice, a step of 2, constant indexes. A list
+field p.f (p self or a local) always keeps its check, even where the loop's body changes no
+length and stores no such field: another thread may resize a field's list between the proof and
+the read. A field path still names a length in the bounds (len(p.f), a length alias
+n = len(p.f), R2), just never an unchecked index. Counter arithmetic keeps its checked
+snakehead::Int overflow check (R4 was dropped). The kept checks that raise IndexError, where
+CPython does, are in tests/expect/range_proofs (the index may reach len(xs); a pop, clear, del,
+slice store or call between the alias and the loop or in the loop's body; the list or the alias
+assigned again; a field stored in the loop).
 """
 
 
@@ -106,7 +103,7 @@ def rounds(xs: list[int]) -> int:
     return total
 
 
-# -- proven: list fields (R2) -----------------------------------------------------------
+# -- kept: list fields (R2) -------------------------------------------------------------
 
 
 class Bag:
@@ -114,21 +111,21 @@ class Bag:
         self.items = items
 
     def total(self) -> int:
-        # a list field of self: items.unchecked(i), not items[i]
+        # a list field of self: the check stays (items[i], not items.unchecked(i))
         total = 0
         for i in range(len(self.items)):
             total += self.items[i]
         return total
 
     def neighbours(self) -> int:
-        # the field path with counter arithmetic: items.unchecked(i + 1)
+        # the field path with counter arithmetic: the check stays (items[i + 1])
         total = 0
         for i in range(len(self.items) - 1):
             total += self.items[i + 1] - self.items[i]
         return total
 
     def aliased(self) -> int:
-        # n = len(self.items): a length alias of a field path
+        # n = len(self.items): the length alias holds; the index keeps its check
         n = len(self.items)
         total = 0
         for i in range(n):
@@ -136,6 +133,7 @@ class Bag:
         return total
 
     def backwards(self) -> int:
+        # the field path, from len(self.items) - 1 down: the check stays
         total = 0
         for i in range(len(self.items) - 1, -1, -1):
             total = total * 10 + self.items[i]
@@ -143,18 +141,18 @@ class Bag:
 
 
 def field_of_local(bag: Bag) -> int:
-    # p.f where p is a local, not reassigned in the loop
+    # p.f where p is a local: the check stays
     total = 0
     for i in range(len(bag.items)):
         total += bag.items[i]
     return total
 
 
-# -- proven: counter arithmetic without its overflow check (R4) --------------------------
+# -- kept: counter arithmetic overflow checks (R4 dropped) --------------------------------
 
 
 def offsets(xs: list[int]) -> int:
-    # i + 1 is a proven counter plus a small literal: plain std::int64_t arithmetic
+    # xs[i + 1] is still unchecked; i + 1 keeps its checked snakehead::Int arithmetic
     total = 0
     for i in range(len(xs) - 1):
         total += xs[i + 1] + i + 1
@@ -162,8 +160,7 @@ def offsets(xs: list[int]) -> int:
 
 
 def may_reach_end(xs: list[int]) -> int:
-    # i + 1 cannot overflow under range(len(xs)), though it may reach len(xs): the arithmetic
-    # is plain, the index keeps its check where it is one
+    # i + 1 keeps its checked arithmetic; as an index it would keep its bounds check too
     total = 0
     for i in range(len(xs)):
         total += i + 1

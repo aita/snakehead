@@ -230,13 +230,15 @@ let rec stop_is_stable (e : expr) (body : stmt list) =
   | ToFloat a | Widen a | ToUnion (_, a) | WidenUnion a | UnionCast a | UnionGet (a, _) | IsInstance (a, _) | Neg a -> stop_is_stable a body
   | _ -> false
 
-(* -- range proofs: list indexes that need no bounds check (R1-R4) ----------------
+(* -- range proofs: list indexes that need no bounds check (R1-R2) ----------------
 
-   An index xs[e] is unchecked when e >= 0 and e <= len(xs) - 1 hold wherever it runs. What is
-   known of an int expression: [lo] (e >= lo) and [ub], each (xs, c) meaning e <= len(xs) - c.
-   xs is a local, or a field p.f of a local p or self (R2). Known are int constants,
-   len(xs), a range() counter, a length alias (`n = len(xs)` earlier in the same block, P2), and
-   any of them plus or minus a constant.
+   An index xs[e] is unchecked only when xs is a local list (or str) and e >= 0 and
+   e <= len(xs) - 1 hold wherever it runs. What is known of an int expression: [lo] (e >= lo)
+   and [ub], each (xs, c) meaning e <= len(xs) - c. Known are int constants, len(xs), a range()
+   counter, a length alias (`n = len(xs)` earlier in the same block, P2), and any of them plus
+   or minus a constant. A field path p.f of a local p or self may still name a length in the
+   bounds (len(p.f), a length alias n = len(p.f), R2), but xs[p.f] always keeps its check:
+   a field's list can be resized by another thread between the proof and the read.
 
    A range() counter v (a raw one: assigned only by its loops, used only in them) gets:
    - step 1, range(a, b): v >= lo(a), and v <= b - 1;
@@ -250,9 +252,6 @@ let rec stop_is_stable (e : expr) (body : stmt list) =
    from its assignment on, in its block and the blocks inside, until a statement that may change
    a length, assign the list or store the field; `n` must be assigned once in the function and
    not be shared with a closure (boxed).
-
-   A proven counter plus or minus a small literal cannot pass the 64-bit range (a list's length
-   is far below 2**63), so it lowers to plain std::int64_t arithmetic (R4, arith_no_overflow).
 
    The proofs of a function are made once (prove_indices, from Decls.make_fctx) into [verdicts],
    keyed by the index's list operand (the node itself), which the lowering asks (unchecked); an
@@ -380,45 +379,11 @@ let index_verdict (ctx : rctx) (l : expr) (i : expr) : (unit, string) result =
           | None -> Printf.sprintf "the index is not bounded by len(%s)" (path_name lp))
       | c :: rest ->
         let c = List.fold_left max c rest in
-        if Int64.compare c 1L >= 0 then Ok ()
+        if Int64.compare c 1L >= 0 then
+          match lp with
+          | PLocal _ -> Ok ()
+          | PField _ -> Error "the list is a field, which another thread may resize between the proof and the read"
         else Error (Printf.sprintf "the index may reach len(%s)%s" (path_name lp) (if c = 0L then "" else Printf.sprintf " + %Ld" (Int64.neg c)))))
-
-(* -- counter arithmetic that cannot overflow (R4) -----------------------------
-   i + c, with i a proven counter at most len(xs) - 1 and c a small literal, cannot pass the
-   64-bit range: a list's length is far below 2**63. It lowers to plain std::int64_t arithmetic
-   (Analysis.unchecked_arith, which Lexpr reads) instead of the checked snakehead::Int. Only a
-   proven counter and the literal around it; anything else keeps its check. *)
-
-let rec proven_counter (ctx : rctx) (x : expr) : bool =
-  match x.e with
-  | Local v -> v.raw && List.mem_assoc v.vid ctx.counters
-  | Arith (Syntax.Ast.Add, a, b) -> (
-    match Semantic.Types.const_value b with
-    | Some c when small c -> proven_counter ctx a
-    | _ -> (match Semantic.Types.const_value a with Some c when small c -> proven_counter ctx b | _ -> false))
-  | Arith (Syntax.Ast.Sub, a, b) -> (
-    match Semantic.Types.const_value b with
-    | Some c when small c -> proven_counter ctx a
-    | _ -> false)
-  | _ -> false
-
-let arith_no_overflow (ctx : rctx) (x : expr) : bool =
-  match x.e with
-  | Arith (op, a, b) when x.ty = TInt && Semantic.Types.const_value x = None -> (
-    let base = match (op, Semantic.Types.const_value a, Semantic.Types.const_value b) with
-      | Syntax.Ast.Add, _, Some c when small c -> Some (a, c)
-      | Syntax.Ast.Add, Some c, _ when small c -> Some (b, c)
-      | Syntax.Ast.Sub, _, Some c when small c -> Some (a, Int64.neg c)
-      | _ -> None in
-    match base with
-    | Some (base, d) when proven_counter ctx base ->
-      let bb = bounds_of ctx base in
-      (* base <= len(xs) - 1 somewhere: the upper side of base + c cannot overflow *)
-      let upper = List.exists (fun (_, k) -> Int64.compare k 0L >= 0) bb.ub in
-      (* base >= lo, and lo + c does not pass the 64-bit range *)
-      upper && Option.is_some (Option.bind bb.lo (checked_add d))
-    | _ -> false)
-  | _ -> false
 
 (* How often each local is assigned in a function (a loop's target counts once). *)
 let assignments (body : stmt list) : (int, int) Hashtbl.t =
@@ -445,9 +410,6 @@ module Phys = Hashtbl.Make (struct
 
 let verdicts : (unit, string) result Phys.t = Phys.create 256
 
-(* The arithmetic expressions proven not to overflow (R4), by the node itself. *)
-let safe_arith : unit Phys.t = Phys.create 256
-
 (* Every index of a function's body, (list, index, verdict) in the order met; each verdict is
    recorded for the lowering ([unchecked]). *)
 let prove_indices (place : placement) (body : stmt list) : (expr * expr * (unit, string) result) list =
@@ -455,7 +417,8 @@ let prove_indices (place : placement) (body : stmt list) : (expr * expr * (unit,
   let met = ref [] in
   let index ctx l i =
     let v = index_verdict ctx l i in
-    (* a node met twice keeps its check if either meeting does *)
+    (* conservative: a node met twice keeps its check if either meeting does; the Error stays
+       recorded so a later proven meeting cannot re-add it *)
     (match Phys.find_opt verdicts l with Some (Error _) -> () | _ -> Phys.replace verdicts l v);
     met := (l, i, v) :: !met
   in
@@ -463,11 +426,6 @@ let prove_indices (place : placement) (body : stmt list) : (expr * expr * (unit,
     match x.e with
     | Index (l, i) -> index ctx l i; expr ctx l; expr ctx i
     | Comp (b, _) -> block ctx b
-    | Arith ((Syntax.Ast.Add | Syntax.Ast.Sub), a, b) ->
-      (* a node met twice keeps its check if either meeting does *)
-      if arith_no_overflow ctx x then Phys.replace safe_arith x () else Phys.remove safe_arith x;
-      expr ctx a;
-      expr ctx b
     | _ -> List.iter (expr ctx) (children x)
   and block ctx (b : stmt list) =
     ignore (List.fold_left (fun ctx (s : stmt) ->
@@ -519,10 +477,6 @@ let prove_indices (place : placement) (body : stmt list) : (expr * expr * (unit,
 
 (* Whether the lowering may write xs.unchecked(i) for xs[i]: proven by prove_indices. *)
 let unchecked (l : expr) = match Phys.find_opt verdicts l with Some (Ok ()) -> true | _ -> false
-
-(* Whether the lowering may compute x as plain std::int64_t arithmetic: proven by prove_indices
-   (R4). *)
-let unchecked_arith (x : expr) = Phys.mem safe_arith x
 
 (* `snakehead check --checks`: each list index of a module that keeps its bounds check, with why,
    in source order, then how many keep it. *)

@@ -797,7 +797,7 @@ snakehead::list<snakehead::list<snakehead::Int>> triangle(snakehead::Int n)
                                                                                        (snakehead::len(prev) - 1).value(),
                                                                                        1);
                 for (; __snk_v_i_268_26 < __snk_v_i_268_26_end_1; __snk_v_i_268_26++) {
-                    __snk_comp_268_26.append(prev.unchecked(__snk_v_i_268_26) + prev.unchecked(__snk_v_i_268_26 + 1));
+                    __snk_comp_268_26.append(prev.unchecked(__snk_v_i_268_26) + prev.unchecked((snakehead::Int(__snk_v_i_268_26) + 1).value()));
                 }
             }
             snakehead::list<snakehead::Int> tmp_2 = tmp_1 + __snk_comp_268_26;
