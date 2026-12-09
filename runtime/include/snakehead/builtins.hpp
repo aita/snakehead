@@ -576,6 +576,118 @@ Iterator<T>* reversed_list(const list<T>& xs)
     return make<ReversedIter<T>>(xs);
 }
 
+// iter(v) of a dict view (dict_keys, dict_values, dict_items; zip(), map(), enumerate()... over
+// one take it): the dict's own iterator, live as CPython's, which faults with RuntimeError when the
+// dict gains or loses a key between two steps.
+template <class View, class T>
+struct ViewIter final : Iterator<T> {
+    static const GcType gc_type;
+    static const Descriptor descriptor;
+    View view;
+    typename View::iterator it;
+    explicit ViewIter(View v) : view(v), it(v.begin()) {}
+    bool next(T& out) override
+    {
+        if (this->state < 0 || raised())
+            return (this->state = -1, false);
+        if (it != view.end()) {
+            out = *it;
+            ++it;
+            this->state = 1;
+            return true;
+        }
+        this->state = -1;
+        return false;
+    }
+    void trace_fields(Tracer& t) const
+    {
+        trace(t, view);
+        trace(t, it);
+    }
+};
+template <class View, class T>
+const GcType ViewIter<View, T>::gc_type = heap_type<ViewIter<View, T>>();
+template <class View, class T>
+const Descriptor ViewIter<View, T>::descriptor = detail::runtime_descriptor<ViewIter<View, T>>("dict_keyiterator");
+
+template <class K, class V>
+Iterator<K>* iter_view(const dict_keys<K, V>& v)
+{
+    return make<ViewIter<dict_keys<K, V>, K>>(v);
+}
+template <class K, class V>
+Iterator<V>* iter_view(const dict_values<K, V>& v)
+{
+    return make<ViewIter<dict_values<K, V>, V>>(v);
+}
+template <class K, class V>
+Iterator<std::pair<K, V>>* iter_view(const dict_items<K, V>& v)
+{
+    return make<ViewIter<dict_items<K, V>, std::pair<K, V>>>(v);
+}
+
+// reversed(v) of a dict view: the entries from the last, as CPython's reverse iterator walks
+// them, with its RuntimeError when the dict's size changed between two steps.
+template <class View, class T>
+struct ReversedViewIter final : Iterator<T> {
+    static const GcType gc_type;
+    static const Descriptor descriptor;
+    View view;
+    std::int64_t at;
+    std::int64_t used;
+    explicit ReversedViewIter(View v)
+        : view(v), at(static_cast<std::int64_t>(v.object()->table.entries.size()) - 1), used(v.object()->table.used)
+    {
+    }
+    bool next(T& out) override
+    {
+        if (this->state < 0 || raised())
+            return (this->state = -1, false);
+        const auto& table = view.object()->table;
+        if (table.used != used) [[unlikely]] {
+            this->state = -1;
+            fault(FaultKind::RuntimeError, "dictionary changed size during iteration");
+        }
+        while (at >= 0 && (at >= static_cast<std::int64_t>(table.entries.size()) || !table.entries[static_cast<std::size_t>(at)].live))
+            --at;
+        if (at < 0) {
+            this->state = -1;
+            return false;
+        }
+        const auto& e = table.entries[static_cast<std::size_t>(at)];
+        if constexpr (std::is_same_v<View, dict_keys<typename View::key_type, typename View::mapped_type>>)
+            out = e.key;
+        else if constexpr (std::is_same_v<View, dict_values<typename View::key_type, typename View::mapped_type>>)
+            out = e.value;
+        else
+            out = T{e.key, e.value};
+        --at;
+        this->state = 1;
+        return true;
+    }
+    void trace_fields(Tracer& t) const { trace(t, view); }
+};
+template <class View, class T>
+const GcType ReversedViewIter<View, T>::gc_type = heap_type<ReversedViewIter<View, T>>();
+template <class View, class T>
+const Descriptor ReversedViewIter<View, T>::descriptor = detail::runtime_descriptor<ReversedViewIter<View, T>>("dict_reversekeyiterator");
+
+template <class K, class V>
+Iterator<K>* reversed_view(const dict_keys<K, V>& v)
+{
+    return make<ReversedViewIter<dict_keys<K, V>, K>>(v);
+}
+template <class K, class V>
+Iterator<V>* reversed_view(const dict_values<K, V>& v)
+{
+    return make<ReversedViewIter<dict_values<K, V>, V>>(v);
+}
+template <class K, class V>
+Iterator<std::pair<K, V>>* reversed_view(const dict_items<K, V>& v)
+{
+    return make<ReversedViewIter<dict_items<K, V>, std::pair<K, V>>>(v);
+}
+
 // map(f, *sources): f of the next element of each source, until one of them ends (the
 // sources taken in order, as CPython takes them). f may raise: the exception is pending
 // when next() gives false.

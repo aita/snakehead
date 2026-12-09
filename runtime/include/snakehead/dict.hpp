@@ -10,6 +10,7 @@
 
 #ifndef SNAKEHEAD_IN_MODULE   // as the module snakehead, these are in its global module fragment
 #include <algorithm>
+#include <atomic>
 #include <cstdint>
 #include <initializer_list>
 #include <string>
@@ -163,6 +164,13 @@ template <class K, class V>
 const GcType DictObject<K, V>::gc_type = heap_type<DictObject<K, V>>();
 template <class K, class V>
 const Descriptor DictObject<K, V>::descriptor = detail::runtime_descriptor<DictObject<K, V>>("dict", Kind::Dict);
+
+template <class K, class V>
+class dict_keys;
+template <class K, class V>
+class dict_values;
+template <class K, class V>
+class dict_items;
 
 template <class K, class V>
 class dict {
@@ -350,22 +358,10 @@ public:
 public:
     void trace_fields(Tracer& t) const { t.mark(o_); }
 
-    // d.keys()/d.values() outside a for loop: a list snapshot, in insertion order.
-    // (CPython's views are live; a snapshot is the documented difference.)
-    list<K> keys_list() const
-    {
-        list<K> out;
-        for (auto [key, value] : items())
-            out.append(key);
-        return out;
-    }
-    list<V> values_list() const
-    {
-        list<V> out;
-        for (auto [key, value] : items())
-            out.append(value);
-        return out;
-    }
+    // d.keys(), d.values(), d.items() as values (outside a for loop): live views
+    dict_keys<K, V> keys_view() const;
+    dict_values<K, V> values_view() const;
+    dict_items<K, V> items_view() const;
 
     // Its heap object, and a dict of one: how snakehead::Any holds a dict[str, Any].
     DictObject<K, V>* object() const { return o_; }
@@ -405,6 +401,219 @@ std::string to_text(const dict<K, V>& d)
         first = false;
     }
     return out + "}";
+}
+
+// The views d.keys(), d.values() and d.items() give as values: live,
+// as CPython's, holding the dict's heap object. They iterate as the dict does (gaining or losing
+// a key meanwhile faults as CPython raises RuntimeError), print as CPython's repr
+// (dict_keys(['a'])), and compare as CPython's: a keys or items view as a set, a values view by
+// identity (each call makes a new one, so d.values() == d.values() is False: its serial).
+template <class K, class V>
+class dict_keys {
+public:
+    using iterator = typename dict<K, V>::template iterator<typename dict<K, V>::Key>;
+    dict_keys() = default;   // a generator's field, set before it is used
+    explicit dict_keys(DictObject<K, V>* o) : o_(o) {}
+    iterator begin() const { return {o_}; }
+    iterator end() const { return {o_}; }
+    Int size() const { return o_->table.used; }
+    SNAKEHEAD_INLINE bool contains(const K& key) const
+    {
+        check_key(key);
+        return o_->table.find(key) >= 0;
+    }
+    dict<K, V> mapping() const { return dict<K, V>::of_object(o_); }
+    ::snakehead::list<K> list() const
+    {
+        ::snakehead::list<K> out;
+        for (const auto& e : o_->table.entries)
+            if (e.live)
+                out.append(e.key);
+        return out;
+    }
+    void trace_fields(Tracer& t) const { t.mark(o_); }
+    DictObject<K, V>* object() const { return o_; }
+    using key_type = K;
+    using mapped_type = V;
+
+private:
+    DictObject<K, V>* o_ = nullptr;
+};
+
+namespace detail {
+// A values view's identity (dict_values): a number no other view had.
+inline std::uint64_t next_view_serial()
+{
+    static std::atomic<std::uint64_t> next{0};
+    return next.fetch_add(1, std::memory_order_relaxed) + 1;
+}
+}  // namespace detail
+
+template <class K, class V>
+class dict_values {
+public:
+    using iterator = typename dict<K, V>::template iterator<typename dict<K, V>::Value>;
+    dict_values() = default;
+    explicit dict_values(DictObject<K, V>* o) : o_(o), serial_(detail::next_view_serial()) {}
+    iterator begin() const { return {o_}; }
+    iterator end() const { return {o_}; }
+    Int size() const { return o_->table.used; }
+    std::uint64_t serial() const { return serial_; }
+    ::snakehead::list<V> list() const
+    {
+        ::snakehead::list<V> out;
+        for (const auto& e : o_->table.entries)
+            if (e.live)
+                out.append(e.value);
+        return out;
+    }
+    void trace_fields(Tracer& t) const { t.mark(o_); }
+    DictObject<K, V>* object() const { return o_; }
+    using key_type = K;
+    using mapped_type = V;
+
+private:
+    DictObject<K, V>* o_ = nullptr;
+    std::uint64_t serial_ = 0;
+};
+
+template <class K, class V>
+class dict_items {
+public:
+    using iterator = typename dict<K, V>::template iterator<typename dict<K, V>::Item>;
+    dict_items() = default;
+    explicit dict_items(DictObject<K, V>* o) : o_(o) {}
+    iterator begin() const { return {o_}; }
+    iterator end() const { return {o_}; }
+    Int size() const { return o_->table.used; }
+    // (k, v) in d.items(): the key's entry, its value equal (CPython compares the value by ==)
+    bool contains(const std::pair<K, V>& kv) const;   // after py_eq, below
+    ::snakehead::list<std::pair<K, V>> list() const
+    {
+        ::snakehead::list<std::pair<K, V>> out;
+        for (const auto& e : o_->table.entries)
+            if (e.live)
+                out.append(std::pair<K, V>{e.key, e.value});
+        return out;
+    }
+    void trace_fields(Tracer& t) const { t.mark(o_); }
+    DictObject<K, V>* object() const { return o_; }
+    using key_type = K;
+    using mapped_type = V;
+
+private:
+    DictObject<K, V>* o_ = nullptr;
+};
+
+template <class K, class V>
+dict_keys<K, V> dict<K, V>::keys_view() const
+{
+    return dict_keys<K, V>(o_);
+}
+template <class K, class V>
+dict_values<K, V> dict<K, V>::values_view() const
+{
+    return dict_values<K, V>(o_);
+}
+template <class K, class V>
+dict_items<K, V> dict<K, V>::items_view() const
+{
+    return dict_items<K, V>(o_);
+}
+
+template <class K, class V>
+Int len(const dict_keys<K, V>& v)
+{
+    return v.size();
+}
+template <class K, class V>
+Int len(const dict_values<K, V>& v)
+{
+    return v.size();
+}
+template <class K, class V>
+Int len(const dict_items<K, V>& v)
+{
+    return v.size();
+}
+
+namespace detail {
+template <class View>
+std::string view_text(const char* name, const View& v)
+{
+    std::string out = name;
+    out += "([";
+    bool first = true;
+    for (const auto& x : v.list()) {
+        if (!first)
+            out += ", ";
+        if constexpr (requires { x.first; x.second; })
+            out += "(" + repr_text(x.first) + ", " + repr_text(x.second) + ")";
+        else
+            out += repr_text(x);
+        first = false;
+    }
+    return out + "])";
+}
+
+// A set-like view (keys, items) or a set equal to another: the same size, each element of [a]
+// in [b] (CPython's dictviews_richcompare / all_contained_in).
+template <class A, class B>
+bool set_like_equal(const A& a, const B& b)
+{
+    if (len(a) != len(b))
+        return false;
+    for (const auto& x : a.list())
+        if (!b.contains(x))
+            return false;
+    return true;
+}
+}  // namespace detail
+
+template <class K, class V>
+std::string to_text(const dict_keys<K, V>& v)
+{
+    return detail::view_text("dict_keys", v);
+}
+template <class K, class V>
+std::string to_text(const dict_values<K, V>& v)
+{
+    return detail::view_text("dict_values", v);
+}
+template <class K, class V>
+std::string to_text(const dict_items<K, V>& v)
+{
+    return detail::view_text("dict_items", v);
+}
+
+// == of dict views, as CPython compares them: keys and items views as sets (with each other or
+// with a set or frozenset of their elements), values views by identity.
+template <class K, class V, class Other>
+bool view_eq(const dict_keys<K, V>& a, const Other& b)
+{
+    return detail::set_like_equal(a, b);
+}
+template <class K, class V, class Other>
+bool view_eq(const dict_items<K, V>& a, const Other& b)
+{
+    return detail::set_like_equal(a, b);
+}
+template <class K, class V>
+bool view_eq(const dict_values<K, V>& a, const dict_values<K, V>& b)
+{
+    return a.serial() == b.serial();
+}
+template <class Other, class K, class V>
+    requires(!std::is_same_v<Other, dict_keys<K, V>>)
+bool view_eq(const Other& a, const dict_keys<K, V>& b)
+{
+    return detail::set_like_equal(b, a);
+}
+template <class Other, class K, class V>
+    requires(!std::is_same_v<Other, dict_items<K, V>>)
+bool view_eq(const Other& a, const dict_items<K, V>& b)
+{
+    return detail::set_like_equal(b, a);
 }
 
 template <class T>
@@ -505,6 +714,19 @@ public:
         set out;
         a.each([&](const T& item) {
             if (b.contains(item))
+                out.add(item);
+        });
+        return out;
+    }
+    friend set operator^(const set& a, const set& b)
+    {
+        set out;
+        a.each([&](const T& item) {
+            if (!b.contains(item))
+                out.add(item);
+        });
+        b.each([&](const T& item) {
+            if (!a.contains(item))
                 out.add(item);
         });
         return out;
@@ -689,6 +911,14 @@ template <class K, class V>
 bool py_eq(const dict<K, V>& a, const dict<K, V>& b);
 template <class A, class B>
 bool py_eq(const std::pair<A, B>& a, const std::pair<A, B>& b);
+
+template <class K, class V>
+bool dict_items<K, V>::contains(const std::pair<K, V>& kv) const
+{
+    check_key(kv.first);
+    const std::int64_t at = o_->table.find(kv.first);
+    return at >= 0 && py_eq(o_->table.entries[static_cast<std::size_t>(at)].value, kv.second);
+}
 template <class... Ts>
 bool py_eq(const std::tuple<Ts...>& a, const std::tuple<Ts...>& b);
 template <class T>

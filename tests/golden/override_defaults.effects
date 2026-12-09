@@ -1,0 +1,22 @@
+A.f: noraise; may allocate: line 6 allocates a str
+A.g: noraise; noalloc
+A.h: noraise; noalloc
+A.show: noraise; noalloc
+A.__snk_dflt_f: noraise; may allocate: line 5 calls A.f, which allocates a str (line 6)
+A.__snk_dflt_g: noraise; noalloc
+A.__snk_dflt_h: noraise; noalloc
+A.__snk_dflt_show: noraise; noalloc
+B.f: noraise; may allocate: line 20 allocates a str
+B.g: noraise; noalloc
+B.h: noraise; noalloc
+B.show: noraise; noalloc
+B.__snk_dflt_f: noraise; may allocate: line 19 calls B.f, which allocates a str (line 20)
+B.__snk_dflt_g: noraise; noalloc
+B.__snk_dflt_h: noraise; noalloc
+B.__snk_dflt_show: noraise; noalloc
+C.f: noraise; may allocate: line 34 allocates a str
+C.__snk_dflt_f: noraise; may allocate: line 33 calls C.f, which allocates a str (line 34)
+through: noraise; may allocate: line 38 calls A.__snk_dflt_f, which calls A.f, which allocates a str (line 6)
+main: noraise; may allocate: line 43 calls through, which calls A.__snk_dflt_f, which calls A.f, which allocates a str (line 6)
+$init: noraise; may allocate: line 55 calls main, which allocates a A object (it escapes: stored in a literal at line 50) (line 50)
+$start: noraise; may allocate: line 55 calls $init, which calls main, which allocates a A object (it escapes: stored in a literal at line 50) (line 50)

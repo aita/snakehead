@@ -237,7 +237,7 @@ let rec mentions_placeholder (t : ty) =
   match t with
   | TVar n -> String.length n > 0 && n.[0] = '?'
   | TList t | TSet t | TFrozenSet t | TOptional t | TIter t | TTupleOf t | TCoro t | TJob t | TType t -> mentions_placeholder t
-  | TDict (a, b) -> mentions_placeholder a || mentions_placeholder b
+  | TDict (a, b) | TDictView (_, a, b) -> mentions_placeholder a || mentions_placeholder b
   | TTuple ts | TUnion ts -> List.exists mentions_placeholder ts
   | TFunc (ps, r) -> List.exists mentions_placeholder (r :: ps)
   | TGen (a, b, c) -> List.exists mentions_placeholder [ a; b; c ]

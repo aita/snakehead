@@ -443,6 +443,7 @@ and hint_spelled (u : unit_in) (t : ty) : string =
   | TUnion ts -> String.concat " | " (List.map h ts)
   | TFunc (ps, r) -> "Callable[[" ^ String.concat ", " (List.map h ps) ^ "], " ^ h r ^ "]"
   | TAny -> raise (Unwritable "it would be Any, which inference never writes")
+  | TDictView (w, _, _) -> raise (Unwritable (Printf.sprintf "it would be %s, which typing has no name for (write list(...) for a list, or the hint)" (dview_name w)))
   | TVar n when String.length n > 4 && String.sub n 0 4 = "?fn:" -> h (function_type (String.sub n 4 (String.length n - 4)))
   | TVar n when String.length n > 0 && n.[0] = '?' -> raise (Unwritable "nothing decided it")
   | t -> ty_name t

@@ -1,0 +1,7 @@
+A.g: noraise; noalloc
+A.__snk_dflt_g: noraise; noalloc
+D.g: noraise; noalloc
+D.__snk_dflt_g: may raise TypeError; noalloc
+main: may raise TypeError; may allocate: line 22 allocates a str
+$init: may raise TypeError; may allocate: line 34 calls main, which allocates a str (line 22)
+$start: may raise TypeError; may allocate: line 34 calls $init, which calls main, which allocates a str (line 22)

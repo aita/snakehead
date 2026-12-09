@@ -1981,14 +1981,29 @@ order, with the order Python evaluates them in.
   CPython's errors at compile time (a missing keyword-only argument, a positional-only one
   passed by keyword, too many positional arguments). C++ default arguments are written only
   where every later parameter has one too.
-- Functions, methods (an override keeps its base's kinds, keyword-only names and default values),
-  constructors, generators and generator methods, nested functions and generic functions take
+- Functions, methods (an override keeps its base's kinds and keyword-only names; its default
+  values are its own, SPEC.md 3.4), constructors, generators and generator methods, nested functions and generic functions take
   them (a generic call infers its type parameters from the items of `*args` too; a spread
   there goes only to `*args`). A function with `*args` or keyword-only parameters is not a
   value yet (a `Callable[[...], R]` takes every parameter by position): call it, or wrap it in
   a lambda. A lambda takes plain parameters only. Host functions take plain parameters (C++
   has no `*args`): a stub's function with others is left out with why.
 - `**kwargs` and `f(**d)` are out (SPEC.md 3.4).
+- An override's defaults: a call that leaves an argument out takes the
+  default of the receiver's class. Where the methods of an override family (the top method and
+  every override below it, in one module) disagree on a default, another value or none, each
+  method gets a trampoline `__snk_dflt_<name>(mask, params...)`, virtual as the method is
+  (`Decl.add_default_trampolines`): it fills the parameters the mask names with its own class's
+  defaults, raises CPython's `TypeError` for those it has none for (positional ones reported
+  first, as `missing_arguments` in Python/ceval.c does), and calls its method. A call through a
+  method that leaves out a parameter whose default an override below gives otherwise calls the
+  trampoline with that mask (`Check.object_method_call`); any other call is the method's own, so
+  a family that agrees costs nothing. The trampoline's frame is hidden from tracebacks (a library
+  frame, `Decls.with_frame ~hidden`): CPython's `TypeError` comes from the call's frame. An
+  override in another module than the family's top that changes a default is rejected (that
+  module's calls were checked without the trampoline), as are unannotated methods and host
+  virtuals with other defaults (`tests/cases/override_defaults.py`,
+  `tests/cases/override_default_dropped.py`).
 
 ## Closures
 
@@ -3077,9 +3092,35 @@ for a set; `snakehead::set_of`), `set()` and `dict()` are empty where their type
 and `dict(d)` copies a dict. A dict display may unpack another dict (`{**d, "k": v}`): each
 unpacked dict is copied where it stands and its entries merged in source order, a later key
 winning, as CPython's display does (`snakehead::dict_merged`; `tests/cases/dict_unpack.py`).
-`d.keys()` and `d.values()` outside a `for` give list snapshots in insertion order
-(`snakehead::dict::keys_list`/`values_list`); CPython's views are live, so an entry added
-after the call is not in the snapshot (a documented difference).
+
+**Dict views**. `d.keys()`, `d.values()` and `d.items()` outside a
+`for` are values of their own types, typeshed's `dict_keys[K, V]`, `dict_values[K, V]` and
+`dict_items[K, V]` (`Hir.TDictView`), as ty and mypy type them: C++ values
+`snakehead::dict_keys<K, V>`... (`dict::keys_view()`...) holding the dict's heap object, so they are
+live, as CPython's: a key added after the call is in the view. `len()`, truth, iteration (a `for`
+over a view value uses the dict's iterator, which faults with CPython's `RuntimeError`,
+"dictionary changed size during iteration", when the dict gains or loses a key meanwhile), `in`
+(a keys view is the dict's lookup; a values or items view searches its elements, a value
+compared by `==`), `print`/`str`/`repr`/f-strings (`dict_keys(['a'])`, as CPython's repr), and
+`==` as CPython compares them: a keys or items view as a set, with a view of its kind, a `set` or a
+`frozenset` (`snakehead::view_eq`), a values view by identity (each call makes a new view with a
+serial of its own, so `d.values() == d.values()` is `False` and `vs == vs` is `True`). A keys or
+items view takes `&`, `|`, `-` and `^` with a view of the same elements, a set or a frozenset,
+giving a new `set` (both operands made sets first; `set ^ set` is supported for it). What takes
+all the elements at once (`list()`, `tuple()`, `sorted()`, `set()`, `frozenset()`, `sum()`,
+`min()`/`max()`, `str.join()`) takes the view's list (`dict_keys::list()`, one allocation:
+`list(d.keys())` makes the one list CPython makes). The lazy consumers, `iter()`, `zip()`, `map()`,
+`filter()` and `enumerate()` outside a `for`, take the dict's own iterator
+(`snakehead::iter_view`), and `reversed()` walks the entries from the last
+(`snakehead::reversed_view`), both live with CPython's `RuntimeError` when the dict changes size
+between two steps (`for x in enumerate(d.items())` and the other `for` forms loop over the dict
+itself, no iterator made). Indexing a view, `append()` and the other list methods are compile-time errors with
+mypy's messages; `isdisjoint()`, `.mapping`, `is` between views and `==` with other types (a list:
+CPython's `False`) are not supported by Snakehead yet. A view has no name in `typing` (typeshed's
+classes are private), so a hint cannot name one: `snakehead annotate` leaves such a variable or
+field unwritten (`KeysView[K]` and the other abstract types are not supported yet). `for k in
+d.keys()`, `for k, v in d.items()` and `sorted(d)` are what they were: loops over the dict itself,
+no view made (`tests/cases/dict_views.py`).
 
 Dicts and sets cross the host boundary as themselves, without a copy (The host API and the
 project file; SPEC.md 5.2 B13–B16).
@@ -4473,8 +4514,8 @@ python tools/unicode_tables.py --check              # the Unicode tables are wha
   for`, `async with`, script classes with `__await__` (only host awaitables and coroutines are
   awaited), and awaitables other than host classes deriving from `snakehead::Awaitable` (the
   core's own Futures, generic `Future[T]`, are SPEC.md 9.5 S2).
-- dict and set beyond the supported part: `d.keys()` and `d.values()` as values (CPython's views
-  are live; awaiting the decision on a copy), set iteration other than `sorted(s)` and
+- dict and set beyond the supported part: dict views' `isdisjoint()` and `.mapping`, and the
+  `typing` names of the views (`KeysView`, `ValuesView`, `ItemsView`) as hints, set iteration other than `sorted(s)` and
   printing a set (CPython's set order is its hash order),
   dataclasses hashed by their fields with float or fixed-width fields, or with subclasses, as
   keys.

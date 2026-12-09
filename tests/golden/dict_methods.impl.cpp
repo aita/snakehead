@@ -139,7 +139,7 @@ void main()
     snakehead::dict<snakehead::str, snakehead::Int> counts = snakehead::dict<snakehead::str, snakehead::Int>{{"a", 1},
                                                                                                              {"b", 2}};
     snakehead::print(union_text_(counts.get_or_none("a")), union_text_(counts.get_or_none("z")));
-    snakehead::print(counts.keys_list().copy(), counts.values_list().copy());
+    snakehead::print(counts.keys_view().list(), counts.values_view().list());
     std::variant<snakehead::Int, std::monostate> missing = counts.get_or_none("z");
     if (missing.index() == 1) {
         snakehead::print("missing");

@@ -113,7 +113,7 @@ let map_children (f : expr -> expr) (b : stmt list -> stmt list) (x : expr) : ex
 let rec copyable (t : ty) =
   match t with
   | TClass c -> not c.value
-  | TInt | TFloat | TBool | TStr | TBytes | TByteArray | TList _ | TDict _ | TSet _ | TFrozenSet _ | TTupleOf _ | TFunc _
+  | TInt | TFloat | TBool | TStr | TBytes | TByteArray | TList _ | TDict _ | TDictView _ | TSet _ | TFrozenSet _ | TTupleOf _ | TFunc _
   | TEnum _ | TFixed _ | TAny | TLiteral _ -> true
   | TTuple ts -> List.for_all copyable ts
   | TOptional t -> copyable t

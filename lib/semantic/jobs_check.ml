@@ -99,7 +99,7 @@ let check_job (site : loc) (root : func) =
     | TList t | TTupleOf t | TOptional t | TIter t | TCoro t | TJob t | TSet t | TFrozenSet t | TType t -> ty path loc t
     | TTuple ts | TUnion ts -> List.iter (ty path loc) ts
     | TGen (a, b, c) -> List.iter (ty path loc) [ a; b; c ]
-    | TDict (k, v) -> ty path loc k; ty path loc v
+    | TDict (k, v) | TDictView (_, k, v) -> ty path loc k; ty path loc v
     | TFunc (ts, r) -> List.iter (ty path loc) (r :: ts)
     | TClass c -> cls path loc c
     | TEnum e -> enum path e

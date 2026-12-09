@@ -89,6 +89,7 @@ MODULE_VAR_UNTYPED = "a module variable a function reads, typed only by the modu
 BASE_CLASS_PARAMETER = "a parameter hinted as a base class (BaseException) that every call passes one subclass for: inference writes the subclass"
 SUPER_UNHINTED = "super().m() of a base method without hints: the checker needs the base method's signature (annotate it), so it is not inferred yet"
 CONTEXTMANAGER = "a @contextmanager function: its result annotation (Iterator[T]) gives the yield type, which its rewrite into a generator and a _GeneratorContextManager[T] needs before inference runs (Syntax.Ctxmgr, C7)"
+OVERRIDE_DEFAULTS_UNHINTED = "an override family whose default values differ: its methods' trampolines copy their signatures, so Snakehead needs the hints (rejected without them, labelled not supported yet)"
 
 # key (see the docstring) -> why inference cannot recover it yet
 KNOWN_GAPS: dict[str, str] = {
@@ -541,6 +542,12 @@ KNOWN_GAPS: dict[str, str] = {
     "tests/cases/optional_subclass.py::to_base": NARROWED_UNIONS,
     "tests/cases/dict_methods.py::main:ed": PLACEHOLDER_USE,
     "tests/cases/dict_methods.py::main:empty": PLACEHOLDER_USE,
+    "tests/cases/dict_views.py::main:empty": PLACEHOLDER_USE,
+    "tests/cases/override_defaults.py::A.f": OVERRIDE_DEFAULTS_UNHINTED,
+    "tests/cases/override_defaults.py::A.g": OVERRIDE_DEFAULTS_UNHINTED,
+    "tests/cases/override_defaults.py::A.h": OVERRIDE_DEFAULTS_UNHINTED,
+    "tests/cases/override_defaults.py::A.show": OVERRIDE_DEFAULTS_UNHINTED,
+    "tests/cases/override_default_dropped.py::A.g": OVERRIDE_DEFAULTS_UNHINTED,
     "tests/cases/range_proofs.py::Bag.__init__": PLACEHOLDER_USE,
     "tests/cases/functools_reduce_initial.py::add": FUNCTION_VALUES,
     "tests/cases/functools_reduce_initial.py::main:ys": PARTIAL_INTO_BOUND,

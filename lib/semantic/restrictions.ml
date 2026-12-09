@@ -219,7 +219,7 @@ let private_names (m : module_) =
     | TEnum en -> name en.emod en.ename
     | TList t | TTupleOf t | TOptional t | TIter t | TSet t | TFrozenSet t | TCoro t | TJob t -> ty t
     | TGen (a, b, c) -> ty a; ty b; ty c
-    | TDict (a, b) -> ty a; ty b
+    | TDict (a, b) | TDictView (_, a, b) -> ty a; ty b
     | TTuple ts | TUnion ts -> List.iter ty ts
     | TFunc (ps, r) -> List.iter ty ps; ty r
     | TType t -> ty t

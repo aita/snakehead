@@ -22,7 +22,21 @@ let as_bound (x : expr) =
 
 (* A tuple[T, ...] where only reading it is needed (an index, `in`, len(), a loop, sorted()):
    read as a list[T]. In C++ a snakehead::tuple_of<T> is a snakehead::list<T> that no code changes. *)
-let as_seq (x : expr) = match x.ty with TTupleOf t -> { x with ty = TList t } | _ -> x
+let as_seq_tuple (x : expr) = match x.ty with TTupleOf t -> { x with ty = TList t } | _ -> x
+
+(* A dict view (d.keys(), d.values(), d.items() as a value) where its elements are taken at once
+   (list(), sorted(), sum(), set(), zip()...): the list of them, a snapshot in the dict's order
+   (snakehead::dict_keys<K, V>::list()). A lazy consumer (zip(), map(), iter()) of it does not see
+   the dict change after the call: a documented difference (COMPILER.md, "Dict views"). *)
+let view_list (x : expr) =
+  match x.ty with
+  | TDictView (w, k, v) ->
+    Builtin_facts.call_rt (Builtin_facts.method_fact ~allocates:"allocates a list" ~writes:false ~fails:false "list")
+      (TList (dview_elt w k v)) x.loc [ x ]
+  | _ -> x
+
+(* The same for a dict view: its elements as a list (view_list). *)
+let as_seq (x : expr) = match x.ty with TDictView _ -> view_list x | _ -> as_seq_tuple x
 
 (* The instance of generic class [g] at type arguments [args] (Box[int]): one record each. *)
 let instantiate (g : cls) (args : ty list) : cls =
@@ -49,6 +63,7 @@ let map_ty f = function
   | TCoro t -> TCoro (f t)
   | TJob t -> TJob (f t)
   | TDict (a, b) -> TDict (f a, f b)
+  | TDictView (w, a, b) -> TDictView (w, f a, f b)
   | TTuple ts -> TTuple (List.map f ts)
   | TUnion ts -> TUnion (List.map f ts)
   | TFunc (ps, r) -> TFunc (List.map f ps, f r)
@@ -824,6 +839,7 @@ let rec unify ~unknown ~bind ~leaf (p : ty) (t : ty) =
   | TVar n, _ when unknown n -> bind n t
   | (TList p, TList t | TTupleOf p, TTupleOf t | TSet p, TSet t | TFrozenSet p, TFrozenSet t | TOptional p, TOptional t | TIter p, TIter t) -> unify p t
   | TDict (p, q), TDict (t, u) -> unify p t; unify q u
+  | TDictView (w, p, q), TDictView (w', t, u) when w = w' -> unify p t; unify q u
   | (TTuple ps, TTuple ts | TUnion ps, TUnion ts) when List.length ps = List.length ts -> List.iter2 unify ps ts
   | TFunc (ps, r), TFunc (ts, s) when List.length ps = List.length ts -> List.iter2 unify ps ts; unify r s
   | TClass { origin = Some g; targs = ps; _ }, TClass ({ targs = ts; _ } as j)

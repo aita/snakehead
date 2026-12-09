@@ -25,6 +25,10 @@ type ty =
   | TCoro of ty  (** Coroutine[None, None, T]: what calling an async def gives (awaited for a T) *)
   | TJob of ty  (** snakehead.jobs.Job[T]: a job's handle (jobs.submit), its result a T; a snakehead::Job<T>* *)
   | TDict of ty * ty  (** dict[K, V]: insertion-ordered *)
+  | TDictView of dview * ty * ty
+      (** dict_keys[K, V], dict_values[K, V], dict_items[K, V] (typeshed's names): what d.keys(),
+          d.values() and d.items() give outside a for loop, a live view of the dict; a
+          snakehead::dict_keys<K, V>... value holding the dict's heap object *)
   | TSet of ty  (** set[T]: iterated only through sorted() *)
   | TFrozenSet of ty  (** frozenset[T]: a set no method changes, hashable *)
   | TExcType  (** type[BaseException] (only in __exit__) *)
@@ -46,6 +50,8 @@ type ty =
       (** Literal[...]: some values of int, str, bool or an Enum (the first type), in a canonical
           order. A storage type, as a fixed-width one is: a value of it reads as the underlying
           type (Widen), and C++ holds it as that type *)
+
+and dview = VKeys | VValues | VItems
 
 (* A value a Literal type names: an int, a str, a bool or an Enum member (its position). *)
 and lit = LInt of int64 | LStr of string | LBool of bool | LEnum of int
@@ -733,6 +739,12 @@ let holds_none = function
   | TUnion ts -> List.mem TNone ts
   | _ -> false
 
+(* A dict view's type name, as typeshed has it (and CPython's repr: dict_keys([...])). *)
+let dview_name = function VKeys -> "dict_keys" | VValues -> "dict_values" | VItems -> "dict_items"
+
+(* The elements a dict view iterates: the keys, the values, or (key, value) tuples. *)
+let dview_elt w k v = match w with VKeys -> k | VValues -> v | VItems -> TTuple [ k; v ]
+
 let rec ty_name = function
   | TInt -> "int"
   | TFloat -> "float"
@@ -754,6 +766,7 @@ let rec ty_name = function
   | TCoro t -> "Coroutine[None, None, " ^ ty_name t ^ "]"
   | TJob t -> "Job[" ^ ty_name t ^ "]"
   | TDict (k, v) -> "dict[" ^ ty_name k ^ ", " ^ ty_name v ^ "]"
+  | TDictView (w, k, v) -> dview_name w ^ "[" ^ ty_name k ^ ", " ^ ty_name v ^ "]"
   | TSet t -> "set[" ^ ty_name t ^ "]"
   | TFrozenSet t -> "frozenset[" ^ ty_name t ^ "]"
   | TExcType -> "type[BaseException]"
@@ -804,6 +817,8 @@ let rec equal_ty a b =
   | TGen (a, b, c), TGen (d, e, f) -> equal_ty a d && equal_ty b e && equal_ty c f
   | TGen _, _ | _, TGen _ -> false
   | TDict (a, b), TDict (c, d) -> equal_ty a c && equal_ty b d
+  | TDictView (w, a, b), TDictView (w', c, d) -> w = w' && equal_ty a c && equal_ty b d
+  | TDictView _, _ | _, TDictView _ -> false
   | TTuple xs, TTuple ys -> List.length xs = List.length ys && List.for_all2 equal_ty xs ys
   | TClass c, TClass d -> c == d
   | TEnum x, TEnum y -> x == y
@@ -823,7 +838,7 @@ let rec mentions_var n = function
   | TClass c -> List.exists (mentions_var n) c.targs
   | TList t | TTupleOf t | TSet t | TFrozenSet t | TOptional t | TIter t | TCoro t | TJob t -> mentions_var n t
   | TGen (y, s, r) -> List.exists (mentions_var n) [ y; s; r ]
-  | TDict (a, b) -> mentions_var n a || mentions_var n b
+  | TDict (a, b) | TDictView (_, a, b) -> mentions_var n a || mentions_var n b
   | TTuple ts | TUnion ts -> List.exists (mentions_var n) ts
   | TFunc (ps, r) -> List.exists (mentions_var n) ps || mentions_var n r
   | _ -> false
@@ -833,7 +848,7 @@ let rec has_type_var = function
   | TClass c -> List.exists has_type_var c.targs
   | TList t | TTupleOf t | TSet t | TFrozenSet t | TOptional t | TIter t | TCoro t | TJob t -> has_type_var t
   | TGen (y, s, r) -> List.exists has_type_var [ y; s; r ]
-  | TDict (a, b) -> has_type_var a || has_type_var b
+  | TDict (a, b) | TDictView (_, a, b) -> has_type_var a || has_type_var b
   | TTuple ts | TUnion ts -> List.exists has_type_var ts
   | TFunc (ps, r) -> List.exists has_type_var ps || has_type_var r
   | _ -> false
@@ -881,7 +896,7 @@ let rec classes_in_ty acc = function
   | TClass c when not c.cbuiltin -> generic_of c :: List.fold_left classes_in_ty acc c.targs
   | TList t | TTupleOf t | TOptional t | TIter t | TSet t | TFrozenSet t -> classes_in_ty acc t
   | TTuple ts | TUnion ts -> List.fold_left classes_in_ty acc ts
-  | TDict (k, v) -> classes_in_ty (classes_in_ty acc k) v
+  | TDict (k, v) | TDictView (_, k, v) -> classes_in_ty (classes_in_ty acc k) v
   | TFunc (ps, r) -> List.fold_left classes_in_ty acc (r :: ps)
   | _ -> acc
 
@@ -898,6 +913,7 @@ let rec ty_match a b =
   | TVar _, _ | _, TVar _ -> true
   | TList x, TList y | TTupleOf x, TTupleOf y | TOptional x, TOptional y | TIter x, TIter y | TSet x, TSet y | TFrozenSet x, TFrozenSet y -> ty_match x y
   | TDict (a, b), TDict (c, d) -> ty_match a c && ty_match b d
+  | TDictView (w, a, b), TDictView (w', c, d) -> w = w' && ty_match a c && ty_match b d
   | TTuple xs, TTuple ys | TUnion xs, TUnion ys -> List.length xs = List.length ys && List.for_all2 ty_match xs ys
   | TFunc (xs, r), TFunc (ys, s) -> List.length xs = List.length ys && List.for_all2 ty_match xs ys && ty_match r s
   | TClass c, TClass d -> generic_of c == generic_of d && (c.targs = [] || d.targs = [] || List.for_all2 ty_match c.targs d.targs)

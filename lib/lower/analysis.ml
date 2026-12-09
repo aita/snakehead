@@ -73,7 +73,7 @@ let first_length_change (body : stmt list) : string option =
     | TEnum en -> en.estr = None && en.erepr = None && not (List.mem_assoc "__format__" en.emethods)
     | TLiteral (t, _) | TList t | TSet t | TFrozenSet t | TTupleOf t -> plain t
     | TTuple ts | TUnion ts -> List.for_all plain ts
-    | TDict (k, v) -> plain k && plain v
+    | TDict (k, v) | TDictView (_, k, v) -> plain k && plain v
     | _ -> false
   in
   (* a type whose augmented assignment may change a list's length *)
@@ -90,7 +90,7 @@ let first_length_change (body : stmt list) : string option =
     | Call (Builtin { bk = Len; _ }, xs, _) ->
       (* len of a container runs nothing of the program's; of an object, its __len__ *)
       if not (List.for_all (fun (y : expr) -> match y.ty with
-          | TList _ | TStr | TBytes | TByteArray | TTuple _ | TTupleOf _ | TDict _ | TSet _ | TFrozenSet _ -> true | _ -> false) xs)
+          | TList _ | TStr | TBytes | TByteArray | TTuple _ | TTupleOf _ | TDict _ | TDictView _ | TSet _ | TFrozenSet _ -> true | _ -> false) xs)
       then found x.loc.line "takes the len() of an object";
       List.iter e xs
     | Call (Builtin { bk = Print _; _ }, xs, _) -> plain_args x.loc.line "prints" xs; List.iter e xs

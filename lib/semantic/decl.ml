@@ -40,10 +40,10 @@ let rec const_same (a : expr) (b : expr) =
   | TupleLit xs, TupleLit ys -> List.length xs = List.length ys && List.for_all2 const_same xs ys
   | _ -> false
 
-(* An override keeps its base's defaults. A call through the base type fills a missing
-   argument with the static signature's default, so an override with another value (or none)
-   would silently disagree with CPython, which uses the override's. A base without a default
-   is safe: every call passes the argument. *)
+(* An override of a host class's virtual method keeps its base's defaults: a call through the
+   host type fills a missing argument with the stub's default, and a host class has no
+   trampoline (add_default_trampolines, for script classes). A base without a default is safe:
+   every call passes the argument. *)
 let defaults_compatible (base : signature) (over : signature) =
   List.length base.params = List.length over.params
   && List.for_all2 (fun (b : param) (o : param) ->
@@ -776,7 +776,7 @@ let declare_method menv ~const cls (s : A.stmt) (f : A.funcdef) =
      if not bm.mvirtual then error s.sloc "%s.%s is not virtual: a script class cannot override it" bm.mcls.cname f.fname;
      if not (same_signature bm.msig msig) then error s.sloc "%s overrides %s.%s with a different signature" f.fname bm.mcls.cname f.fname
      else if not (defaults_compatible bm.msig msig) then
-       error s.sloc "%s overrides %s.%s with different default argument values: a call through the host type would use the base's, where CPython uses the override's" f.fname bm.mcls.cname f.fname
+       error s.sloc "%s overrides %s.%s with different default argument values: not supported by Snakehead yet for a host class's method (a call through the host type would use the base's, where CPython uses the override's)" f.fname bm.mcls.cname f.fname
    | _ -> ());
   let m = { mname = f.fname; mcls = cls; msig; mbody = []; mloc = s.sloc; mdoc;
             mast = f; mraises = []; mfails = false; mvirtual = false; moverrides = [];
@@ -1182,8 +1182,6 @@ let overrides classes =
               | Some bm when bm.mcls.chost = None ->
                 let implicit (s : signature) = List.exists (fun p -> Implicit.is_placeholder p.pty) s.params || Implicit.is_placeholder s.ret in
                 if not (same_signature bm.msig m.msig) && not (implicit bm.msig || implicit m.msig) then error m.mloc "%s overrides %s.%s with a different signature" m.mname bm.mcls.cname m.mname;
-                if not (defaults_compatible bm.msig m.msig) then
-                  error m.mloc "%s overrides %s.%s with different default argument values: a call through the base type would use the base's, where CPython uses the override's" m.mname bm.mcls.cname m.mname;
                 if bm.mast.type_params <> [] || m.mast.type_params <> [] then
                   error m.mloc "a generic method cannot be overridden yet (a C++ member template cannot be virtual)";
                 bm.mvirtual <- true;
@@ -1195,6 +1193,158 @@ let overrides classes =
                 | _ -> ())
               | _ -> ()) cls.methods
       | _ -> ()) classes
+
+(* -- default values of overrides ------------------------------------------------------ *)
+
+(* A call leaves an argument out: CPython fills it with the default of the function it calls, the
+   override of the receiver's class. Where the overrides of a
+   method disagree on a default (another value, or none), every method of the family gets a
+   trampoline `__snk_dflt_<name>(mask, params...)`, virtual as the method is: each class's fills
+   the parameters the mask names with its own defaults (CPython's TypeError for one it has no
+   default for) and calls its own method. A call that leaves out such a parameter calls the
+   trampoline (Check.object_method_call); a call that passes every argument, or leaves out only
+   parameters whose default the whole family shares, calls the method itself. *)
+let default_trampolines : (meth * meth) list ref = ref []
+
+let trampoline_of (m : meth) = List.assq_opt m !default_trampolines
+
+(* A trampoline's name: its frame is hidden from a traceback (CPython's TypeError for a missing
+   argument comes from the call's frame). *)
+let trampoline_prefix = "__snk_dflt_"
+let trampoline_of_name n = String.starts_with ~prefix:trampoline_prefix n
+
+let rec family_members (m : meth) = m :: List.concat_map family_members m.moverrides
+
+let same_default (a : param) (b : param) =
+  match (a.pdefault, b.pdefault) with
+  | None, None -> true
+  | Some d, Some d' -> const_same d d'
+  | _ -> false
+
+(* For each parameter of [m]: whether an override below [m] gives it another default or none, so
+   that a call through [m] leaving it out must take the receiver's (the trampoline). *)
+let varying_defaults (m : meth) =
+  let below = List.concat_map family_members m.moverrides in
+  List.mapi (fun i (p : param) ->
+      p.pdefault <> None
+      && List.exists (fun (o : meth) -> match List.nth_opt o.msig.params i with Some q -> not (same_default p q) | None -> true) below)
+    m.msig.params
+
+(* The default value of each parameter of [f] (a method's, without self) as written, in the
+   signature's order (by position, *args, keyword-only). *)
+let default_exprs (f : A.funcdef) =
+  let a = f.fargs in
+  let positional = match a.posonlyargs @ a.args with _self :: rest -> rest | [] -> [] in
+  let npos = List.length positional and nd = List.length a.defaults in
+  List.mapi (fun i _ -> if i >= npos - nd then Some (List.nth a.defaults (i - (npos - nd))) else None) positional
+  @ (match a.vararg with Some _ -> [ None ] | None -> [])
+  @ a.kw_defaults
+
+(* CPython's TypeError for arguments missing from a call of [qual] (Python/ceval.c
+   missing_arguments): "C.f() missing 2 required positional arguments: 'a' and 'b'". *)
+let missing_message qual kind (names : string list) =
+  let q = List.map (fun n -> "'" ^ n ^ "'") names in
+  let listed = match List.rev q with
+    | [ a ] -> a
+    | [ b; a ] -> a ^ " and " ^ b
+    | last :: rest -> String.concat ", " (List.rev rest) ^ ", and " ^ last
+    | [] -> "" in
+  let n = List.length names in
+  Printf.sprintf "%s() missing %d required %s argument%s: %s" qual n kind (if n = 1 then "" else "s") listed
+
+(* The trampoline of [m] (its class's own method of the family): see default_trampolines. *)
+let make_trampoline (m : meth) =
+  let loc = m.mloc in
+  let e d = A.mk d loc in
+  let st s = { A.s; sloc = loc } in
+  let name n = e (A.Name n) in
+  let int k = e (A.Constant (A.Int (string_of_int k))) in
+  let mask = "__snk_mask" in
+  let params = m.msig.params in
+  let defaults = default_exprs m.mast in
+  let bit i = 1 lsl i in
+  if List.length params > 30 then error loc "a method with more than 30 parameters whose overrides differ in their default values is not supported by Snakehead yet";
+  let masked i = e (A.BinOp (name mask, A.BitAnd, int (bit i))) in
+  (* the parameters this class has defaults for, filled where the mask names them *)
+  let fills = List.concat (List.mapi (fun i ((p : param), d) ->
+      match d with
+      | Some (d : A.expr) when p.pkind <> VarArgs -> [ st (A.If (masked i, [ st (A.Assign ([ name p.pname ], d)) ], [])) ]
+      | _ -> []) (List.combine params defaults)) in
+  (* those it has none for: CPython's TypeError, positional ones reported first *)
+  let lacking = List.filter_map (fun (i, ((p : param), d)) -> if d = None && p.pkind <> VarArgs then Some (i, p) else None)
+      (List.mapi (fun i x -> (i, x)) (List.combine params defaults)) in
+  if List.length lacking > 6 then error loc "an override leaving out the defaults of more than 6 parameters is not supported by Snakehead yet";
+  let qual = m.mcls.cname ^ "." ^ m.mname in
+  let all_bits = List.fold_left (fun acc (i, _) -> acc lor bit i) 0 lacking in
+  let rec subsets = function [] -> [ [] ] | x :: rest -> let r = subsets rest in List.map (fun s -> x :: s) r @ r in
+  let raises = List.filter_map (fun combo ->
+      if combo = [] then None
+      else
+        let pos = List.filter (fun (_, (p : param)) -> p.pkind <> KwOnly) combo in
+        let msg = if pos <> [] then missing_message qual "positional" (List.map (fun (_, (p : param)) -> p.pname) pos)
+          else missing_message qual "keyword-only" (List.map (fun (_, (p : param)) -> p.pname) combo) in
+        let bits = List.fold_left (fun acc (i, _) -> acc lor bit i) 0 combo in
+        let test = e (A.Compare (e (A.BinOp (name mask, A.BitAnd, int all_bits)), [ A.Eq ], [ int bits ])) in
+        let exc = e (A.Call (name "TypeError", [ e (A.Constant (A.Str msg)) ], [])) in
+        Some (st (A.If (test, [ st (A.Raise (Some exc, None)) ], [])))) (subsets lacking) in
+  let pos_args = List.filter_map (fun (p : param) ->
+      match p.pkind with
+      | Positional | PosOnly -> Some (name p.pname)
+      | VarArgs -> Some (e (A.Starred (name p.pname)))
+      | KwOnly -> None) params in
+  let kw_args = List.filter_map (fun (p : param) ->
+      if p.pkind = KwOnly then Some { A.arg = Some p.pname; value = name p.pname; kloc = loc } else None) params in
+  let call = e (A.Call (e (A.Attribute (name "self", m.mname)), pos_args, kw_args)) in
+  let last = if m.msig.ret = TNone then [ st (A.Expr call) ] else [ st (A.Return (Some call)) ] in
+  let arg n = { A.name = n; annotation = None; aloc = loc } in
+  let tname = trampoline_prefix ^ m.mname in
+  let fargs = { A.posonlyargs = []; args = List.map arg ("self" :: mask :: List.filter_map (fun (p : param) -> if p.pkind = Positional || p.pkind = PosOnly then Some p.pname else None) params);
+                vararg = List.find_map (fun (p : param) -> if p.pkind = VarArgs then Some (arg p.pname) else None) params;
+                kwonlyargs = List.filter_map (fun (p : param) -> if p.pkind = KwOnly then Some (arg p.pname) else None) params;
+                kw_defaults = List.filter_map (fun (p : param) -> if p.pkind = KwOnly then Some None else None) params;
+                kwarg = None; defaults = [] } in
+  let fast = { A.fname = tname; fargs; body = raises @ fills @ last; decorators = []; returns = None; type_params = []; is_async = false } in
+  let fresh (p : param) = { p with pdefault = None; pvar = new_var p.pname p.pty } in
+  let msig = { params = { pname = mask; pty = TInt; pdefault = None; pvar = new_var mask TInt; pkind = PosOnly } :: List.map fresh params;
+               ret = m.msig.ret } in
+  { m with mname = tname; msig; mbody = []; mdoc = None; mast = fast; mraises = []; mfails = false;
+           mvirtual = false; moverrides = []; mnoalloc = None; mnoraise = None; munsafe = None; mhost = None; mmono = [] }
+
+(* The trampolines of this module's method families whose overrides disagree on a default
+   (default_trampolines): added to each class of the family, and overriding one another as the
+   methods do. *)
+let add_default_trampolines classes =
+  let implicit (s : signature) = List.exists (fun p -> Implicit.is_placeholder p.pty) s.params || Implicit.is_placeholder s.ret in
+  let script_base (x : meth) = match x.mcls.base with
+    | Some b -> (match find_method b x.mname with Some bm when bm.mcls.chost = None && not bm.mcls.cbuiltin -> Some bm | _ -> None)
+    | None -> None in
+  let same_defaults (a : meth) (b : meth) =
+    List.length a.msig.params = List.length b.msig.params && List.for_all2 same_default a.msig.params b.msig.params in
+  List.iter (fun (cls, _, _) ->
+      List.iter (fun (m : meth) ->
+          if m.mname <> "__init__" then
+            match script_base m with
+            | Some bm ->
+              (* an override: its family's top decides, unless the top is in another module, whose
+                 calls were checked without a trampoline *)
+              let rec root (x : meth) = match script_base x with Some y -> root y | None -> x in
+              let r = root m in
+              if r.mcls.cmod <> cls.cmod && not (same_defaults bm m) then
+                error m.mloc "%s overrides %s.%s with different default argument values, %s being defined in another module: not supported by Snakehead yet (CPython uses the override's default; define the override in %s's module, or give it the same defaults)"
+                  m.mname bm.mcls.cname m.mname r.mcls.cname r.mcls.cname
+            | None ->
+              let members = family_members m in
+              if m.moverrides <> [] && trampoline_of m = None && List.exists (fun o -> not (same_defaults m o)) members then begin
+                List.iter (fun (o : meth) ->
+                    if implicit o.msig then
+                      error o.mloc "%s overrides %s.%s with different default argument values in a method without type hints: not supported by Snakehead yet (annotate it)" o.mname m.mcls.cname m.mname) members;
+                let pairs = List.map (fun (o : meth) -> (o, make_trampoline o)) members in
+                default_trampolines := pairs @ !default_trampolines;
+                List.iter (fun ((o : meth), t) ->
+                    o.mcls.methods <- o.mcls.methods @ [ t ];
+                    let subs = List.map (fun x -> List.assq x pairs) o.moverrides in
+                    if subs <> [] then begin t.mvirtual <- true; t.moverrides <- subs end) pairs
+              end) cls.methods) classes
 
 (* Value structs, decided first from the field annotations alone, before class_members types
    the fields and methods: `T | None` of a value struct is a union (std::variant), of a heap

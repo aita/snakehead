@@ -142,7 +142,7 @@ let classes_in (t : ty) =
         if g.dataclass then List.iter (fun (f : field) -> go f.fty) g.dfields
       end
     | TList x | TTupleOf x | TOptional x | TSet x | TFrozenSet x -> go x
-    | TDict (k, v) -> go k; go v
+    | TDict (k, v) | TDictView (_, k, v) -> go k; go v
     | TTuple xs | TUnion xs -> List.iter go xs
     | _ -> () in
   go t;
@@ -214,7 +214,7 @@ let runtime_runs (c : cls) name =
    keys, a set's elements (== of two dicts looks each key up in the other). *)
 let rec hashed_in (t : ty) =
   match t with
-  | TDict (k, v) -> classes_in k @ hashed_in v
+  | TDict (k, v) | TDictView (_, k, v) -> classes_in k @ hashed_in v
   | TSet x | TFrozenSet x -> classes_in x
   | TList x | TTupleOf x | TOptional x -> hashed_in x
   | TTuple xs | TUnion xs -> List.concat_map hashed_in xs
@@ -445,7 +445,7 @@ let rec nonzero (e : expr) =
    loop body may do that when it writes a dict or calls user code, which may write one. *)
 let iterates_dict (x : expr) =
   match (x.ty, x.e) with
-  | TDict _, _ -> true
+  | (TDict _ | TDictView _), _ -> true   (* a view value iterates its dict *)
   | _, Call (Builtin { bk = DictView _; _ }, [ { ty = TDict _; _ } ], _) -> true
   | _ -> false
 

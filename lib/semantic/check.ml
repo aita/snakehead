@@ -464,6 +464,8 @@ and check_subscript fs loc (v : A.expr) (i : A.expr) =
         call_rt (runtime ~fails:true ~escape:ArgsPrinted (CFunc "snakehead::tuple_index")) t loc [ v; i' ]
       | _ -> error i.loc "a tuple of items of different types is indexed only by a constant here"))
   | TClass c, _ when is_frame_summary c -> traceback_not_yet ~hint:"read its attributes" loc "indexing a FrameSummary"
+  | TDictView _, _ ->   (* mypy's error (CPython: TypeError, not subscriptable) *)
+    error loc "Value of type \"%s\" is not indexable: a dict view is not a list (list(view) is one)" (ty_name v.ty)
   | _ -> error loc "indexing a %s is not supported yet" (ty_name v.ty)
 
 (* [a, b, ...]: of the element type expected, or of the first element's *)
@@ -656,7 +658,7 @@ and check_cond fs (e : A.expr) : expr =
     | TInt when fixed_int_of x <> None ->
       (* a fixed-width value: x != 0, which compares a u64 over its whole range *)
       mk (Compare (A.NotEq, x, mk (Int 0L) TInt e.loc)) TBool e.loc
-    | TInt | TFloat | TOptional _ | TList _ | TTupleOf _ | TStr | TBytes | TByteArray | TDict _ | TSet _ | TFrozenSet _ -> mk (Truth x) TBool e.loc
+    | TInt | TFloat | TOptional _ | TList _ | TTupleOf _ | TStr | TBytes | TByteArray | TDict _ | TDictView _ | TSet _ | TFrozenSet _ -> mk (Truth x) TBool e.loc
     | TUnion _ as t ->
       error e.loc "a union (%s) as a condition is not supported yet: test isinstance() or `is None` first" (ty_name t)
     | TAny -> any_use e.loc "using it as a condition (or test `x is not None`)"
@@ -1074,7 +1076,24 @@ and check_binop fs loc op (a : expr) (b : expr) =
   | TList _, TInt when op = A.Mult -> mk (Arith (A.Mult, a, b)) a.ty loc
   | TInt, TList _ when op = A.Mult -> mk (Arith (A.Mult, a, b)) b.ty loc
   | TStr, TInt | TInt, TStr when op = A.Mult -> mk (Arith (A.Mult, a, b)) TStr loc
-  | TSet x, TSet y when equal_ty x y && (op = A.BitOr || op = A.BitAnd || op = A.Sub) -> mk (Arith (op, a, b)) a.ty loc
+  | TSet x, TSet y when equal_ty x y && (op = A.BitOr || op = A.BitAnd || op = A.Sub || op = A.BitXor) -> mk (Arith (op, a, b)) a.ty loc
+  | (TDictView ((VKeys | VItems), _, _), _ | _, TDictView ((VKeys | VItems), _, _))
+    when op = A.BitOr || op = A.BitAnd || op = A.Sub || op = A.BitXor ->
+    (* a keys or items view is set-like: the operator gives a new set, as CPython's does; the
+       other operand a view of the same elements, a set or a frozenset *)
+    let elt (x : expr) = match x.ty with
+      | TDictView ((VKeys | VItems) as w, k, v) -> Some (dview_elt w k v)
+      | TSet t | TFrozenSet t -> Some t
+      | _ -> None in
+    (match (elt a, elt b) with
+     | Some x, Some y when equal_ty x y ->
+       require_hashable `Elt loc x;
+       let as_set (e : expr) = match e.ty with
+         | TSet _ -> e
+         | TDictView _ -> call_rt (runtime ~fails:true ~allocates:"allocates a set" (CFunc "snakehead::set_of")) (TSet x) e.loc [ view_list e ]
+         | _ -> call_rt (runtime ~fails:true ~allocates:"allocates a set" (CFunc "snakehead::set_of")) (TSet x) e.loc [ e ] in
+       mk (Arith (op, as_set a, as_set b)) (TSet x) loc
+     | _ -> error loc "unsupported operand types %s and %s (a keys or items view combines with a view of the same elements, a set or a frozenset here)" (ty_name a.ty) (ty_name b.ty))
   | TFrozenSet x, TFrozenSet y when equal_ty x y && (op = A.BitOr || op = A.BitAnd || op = A.Sub || op = A.BitXor) ->
     mk (Arith (op, a, b)) a.ty loc
   | (TBytes | TByteArray | TInt), _ when Bytes_check.binop loc op a b <> None -> Option.get (Bytes_check.binop loc op a b)
@@ -1144,6 +1163,11 @@ and check_in fs loc op (a : A.expr) (c : A.expr) =
    | TBytes | TByteArray ->
      raise (Flag_in (Bytes_check.contains loc ~negated:(op = A.NotIn) c' (as_bound (widen x))))
    | _ -> ());
+  (* k in d.keys() is k in d; a values or items view is searched as the list of its elements *)
+  let c' = match c'.ty with
+    | TDictView (VKeys, k, v) -> call_rt (method_fact ~writes:false ~fails:false "mapping") (TDict (k, v)) c'.loc [ c' ]
+    | TDictView _ -> view_list c'
+    | _ -> c' in
   let elt = match c'.ty with
     | TDict (k, _) -> k
     | TSet t | TFrozenSet t | TList t | TTupleOf t -> t
@@ -1266,6 +1290,27 @@ and check_chain fs loc (a : A.expr) ops (cs : A.expr list) =
     if not (List.for_all ordered ts) then
       error loc "ordering %s is supported when its items are ints, floats, strs, bools or such tuples yet" (ty_name x.ty);
     mk (Compare (op, x, y)) TBool loc
+  | [ (A.Eq | A.NotEq) as op ], [ x; y ] when (match (x.ty, y.ty) with TDictView _, _ | _, TDictView _ -> true | _ -> false) ->
+    (* dict views as CPython compares them: a keys or items view as a set (with another view of
+       its kind, a set or a frozenset), a values view by identity (d.values() == d.values() is
+       False) *)
+    let set_elt (t : ty) = match t with
+      | TDictView ((VKeys | VItems) as w, k, v) -> Some (dview_elt w k v)
+      | TSet t | TFrozenSet t -> Some t
+      | _ -> None in
+    let ok = match (x.ty, y.ty) with
+      | TDictView (VValues, _, _), TDictView (VValues, _, _) -> equal_ty x.ty y.ty
+      | TDictView (VValues, _, _), _ | _, TDictView (VValues, _, _) -> false
+      | TDictView (w, _, _), TDictView (w', _, _) -> w = w' && equal_ty x.ty y.ty
+      | a, b -> (match (set_elt a, set_elt b) with Some s, Some t -> equal_ty s t | _ -> false) in
+    if not ok then error loc "comparing %s and %s is not supported" (ty_name x.ty) (ty_name y.ty);
+    (match x.ty, y.ty with
+     | TDictView (VItems, _, v), _ | _, TDictView (VItems, _, v) ->
+       if not (eq_comparable v) then error loc "== on %s is not supported yet: a value's type cannot be compared as CPython does" (ty_name x.ty);
+       mark_compared v
+     | _ -> ());
+    let same = call_rt (runtime ~fails:true (CFunc "snakehead::view_eq")) TBool loc [ x; y ] in
+    if op = A.NotEq then mk (Not same) TBool loc else same
   | [ (A.Eq | A.NotEq) as op ], [ ({ ty = TList _ | TDict _ | TSet _ | TTuple _; _ } as x); y ] ->
     (* lists, dicts and tuples item by item, sets by their elements, as CPython compares them *)
     frame_summary_tuple loc x y;
@@ -1886,13 +1931,17 @@ and call_builtin_fn fs loc n args kws =
       | _ -> as_list_arg fs e in
     Bytes_check.construct (fun ?expected a -> check_expr fs ?expected a) loc t (List.map source args) kws
   | "list" when kws = [] && List.length args = 1 -> (
-    match as_seq (check_expr fs (List.hd args)) with
+    match check_expr fs (List.hd args) with
+    | { ty = TDictView _; _ } as v -> { (view_list v) with loc }   (* list(d.keys()): the one list it makes *)
+    | x ->
+    match as_seq x with
     | { ty = TList _; _ } as x -> call_rt (container_method_info x.ty "copy" ~nargs:0 ~ret:x.ty ~writes:false ~fails:false) x.ty loc [ x ]
     | { ty = TBytes | TByteArray; _ } as x -> Bytes_check.to_list loc x
     | x -> error loc "list() of a %s is not supported yet" (ty_name x.ty))
   | "tuple" when kws = [] && args = [] -> mk (TupleLit []) (TTuple []) loc
   | "tuple" when kws = [] && List.length args = 1 -> (
     let x = check_expr fs (List.hd args) in
+    let x = match x.ty with TDictView _ -> view_list x | _ -> x in
     match x.ty with
     | TTuple _ | TTupleOf _ -> x
     | TList t -> call_rt (runtime ~allocates:"copies the items into a tuple" (CFunc "snakehead::to_tuple")) (TTupleOf t) loc [ x ]
@@ -2091,8 +2140,8 @@ and builtin_len fs loc args kws =
     let en = Option.get (enum_named fs a) in
     mk (Int (Int64.of_int (List.length (canonical_members en)))) TInt loc
   | _ -> (
-    match List.map as_seq (simple_args fs loc "len" args kws 1) with
-    | [ ({ ty = TList _ | TStr | TBytes | TByteArray | TDict _ | TSet _ | TFrozenSet _; _ } as x) ] -> call_builtin Len TInt loc [ x ]
+    match List.map (fun (x : expr) -> match x.ty with TDictView _ -> x | _ -> as_seq x) (simple_args fs loc "len" args kws 1) with
+    | [ ({ ty = TList _ | TStr | TBytes | TByteArray | TDict _ | TDictView _ | TSet _ | TFrozenSet _; _ } as x) ] -> call_builtin Len TInt loc [ x ]
     | [ ({ ty = TEnum en; _ } as x) ] when is_flag en ->
       (* a Flag value: its bits, as CPython counts them (an IntFlag's bits no member has too) *)
       call_rt (runtime ~escape:ArgsPrinted (CFunc "enum_bit_count_")) TInt loc [ x ]
@@ -2258,6 +2307,13 @@ and builtin_issubclass fs loc args kws =
    closing the map leaves it open, as CPython leaves an object something else refers to. *)
 and iter_source (x : expr) : expr * ty =
   no_any x "iterating it";
+  match x.ty with
+  | TDictView (w, k, v) ->
+    (* a dict view: the dict's own iterator, live as CPython's (RuntimeError when the dict
+       changes size between two steps) *)
+    let t = dview_elt w k v in
+    (call_rt (runtime ~allocates:"allocates an iterator" (CFunc "snakehead::iter_view")) (TIter t) x.loc [ x ], t)
+  | _ ->
   let x = as_seq x in
   match x.ty with
   | TList t -> (call_builtin (IterOp "iter") (TIter t) x.loc [ x ], t)
@@ -2285,7 +2341,10 @@ and builtin_reversed fs loc args kws =
    | [ { desc = A.Call ({ desc = A.Name "range"; _ }, _, _); _ } ] when builtin_name fs "range" ->
      error loc "reversed(range(...)) is supported only in a for loop"
    | _ -> ());
-  match List.map as_seq (simple_args fs loc "reversed" args kws 1) with
+  match List.map (fun (x : expr) -> match x.ty with TDictView _ -> x | _ -> as_seq x) (simple_args fs loc "reversed" args kws 1) with
+  | [ ({ ty = TDictView (w, k, v); _ } as x) ] ->
+    (* a dict view, from its last entry, live as CPython's reverse iterator *)
+    call_rt (runtime ~allocates:"allocates an iterator" (CFunc "snakehead::reversed_view")) (TIter (dview_elt w k v)) loc [ x ]
   | [ ({ ty = TList t; _ } as x) ] -> call_builtin (IterOp "reversed") (TIter t) loc [ x ]
   | [ ({ ty = TStr; _ } as x) ] ->
     let chars = call_rt_ (method_fact ~allocates:"allocates a list" ~writes:false ~fails:false "chars") (TList TStr) x.loc [ x ] [ 0 ] in
@@ -3322,6 +3381,11 @@ and method_call fs loc (f : A.expr) (b : expr) attr args kws =
     | "done", [] -> call_builtin (JobOp "done") TBool loc [ b ]
     | ("result" | "done"), _ -> error loc "Job.%s() takes no arguments (a timeout is not supported yet)" attr
     | _ -> error loc "a Job has no method %s (it has result() and done())" attr)
+  | TDictView ((VKeys | VItems), _, _) when attr = "isdisjoint" ->
+    error loc "%s.isdisjoint() is not supported by Snakehead yet (write not (view & other))" (ty_name b.ty)
+  | TDictView (w, _, _) when attr = "mapping" -> error loc "%s.mapping is not supported by Snakehead yet" (dview_name w)
+  | TDictView _ ->   (* mypy's error (CPython: AttributeError) *)
+    error loc "\"%s\" has no attribute \"%s\"" (ty_name b.ty) attr
   | TOptional _ -> error loc "this value may be None: test `is not None` first"
   | TAny -> any_use loc ("calling its method " ^ attr)
   | t -> error loc "%s has no method %s" (ty_name t) attr
@@ -3377,7 +3441,15 @@ and object_method_call fs loc (f : A.expr) (b : expr) (c : cls) attr args kws =
       mk (Call (GenericMethod (m, tys), b :: xs, 0 :: List.map (fun i -> i + 1) order)) ret loc
     end else
     let xs, order = bind_args fs loc params args kws in
-    mk (Call (Method m, b :: xs, 0 :: List.map (fun i -> i + 1) order)) mret loc
+    (* an argument left out whose default an override below gives otherwise: the receiver's
+       class's default, through the trampoline (Decl.default_trampolines) *)
+    let left_out = List.mapi (fun i (p : param) -> match p.pdefault with Some d -> List.nth xs i == d | None -> false) params in
+    let varying = varying_defaults m in
+    (match trampoline_of m with
+    | Some t when List.exists2 (fun l v -> l && v) left_out varying ->
+      let mask = List.fold_left (fun acc (i, l) -> if l then acc lor (1 lsl i) else acc) 0 (List.mapi (fun i l -> (i, l)) left_out) in
+      mk (Call (Method t, b :: mk (Int (Int64.of_int mask)) TInt loc :: xs, 0 :: 1 :: List.map (fun i -> i + 2) order)) mret loc
+    | _ -> mk (Call (Method m, b :: xs, 0 :: List.map (fun i -> i + 1) order)) mret loc)
   | None -> (
     match find_field c attr with
     | Some { fty = TFunc _; _ } -> call_value fs loc (field_access fs f.loc b attr) args kws   (* a field holding a function *)
@@ -3509,6 +3581,7 @@ and container_method_call fs loc (b : expr) (t : ty) attr args (kws : A.keyword 
   | Some (ptys, ret, writes, fails) ->
     let xs' = List.mapi (fun i ((a : A.expr), pt) ->
         let x = check_expr fs ~expected:pt a in
+        let x = if t = TStr && attr = "join" then (match x.ty with TDictView _ -> view_list x | _ -> x) else x in
         if container_arg_read t attr (List.length xs) i then expect_read a.loc ~target:pt x else expect_ty a.loc ~target:pt x)
         (List.combine xs ptys) in
     let compared = match (t, attr) with
@@ -5593,6 +5666,7 @@ and for_iterate (iter : A.expr) loop (it : expr) =
   | TList t -> loop t (fun var b -> ForList (var, it, b))
   | TTupleOf t -> loop t (fun var b -> ForList (var, as_seq it, b))
   | TDict (k, _) -> loop k (fun var b -> ForList (var, it, b))   (* a dict iterates its keys *)
+  | TDictView (w, k, v) -> loop (dview_elt w k v) (fun var b -> ForList (var, it, b))   (* live: the dict's iterator *)
   | TBytes | TByteArray -> loop TInt (fun var b -> ForList (var, it, b))   (* each byte as an int *)
   | TStr ->   (* each code point as a str *)
     let chars = call_rt_ (method_fact ~allocates:"allocates a list" ~writes:false ~fails:false "chars") (TList TStr) iter.loc [ it ] [ 0 ] in
@@ -8017,6 +8091,7 @@ let module_phases ~mod_name ~file ~source ?(stubs : Project.stubspec list = []) 
     let menv = menv () in
     check_bases !classes;
     overrides !classes;
+    add_default_trampolines !classes;
     value_structs !classes;
     two_phase_classes !classes;
     resolve_tags menv !classes in

@@ -41,7 +41,7 @@ let printable_check (loc : A.loc) (t : ty) =
     | TUnion ts -> List.for_all (fun t -> t = TNone || ok t) ts   (* in a container: its member's text *)
     | TOptional t -> ok t   (* None, or the object's repr *)
     | TList t | TTupleOf t -> ok t
-    | TDict (k, v) -> ok k && ok v
+    | TDict (k, v) | TDictView (_, k, v) -> ok k && ok v   (* a view: dict_keys([...]), in the dict's order *)
     | TSet _ | TFrozenSet _ -> false   (* its order is CPython's hash order *)
     | TVar n -> (
       (* a constrained type parameter: printable as each of its types *)
@@ -234,7 +234,7 @@ let str_of loc (x : expr) =
   | TOptional (TClass c) when str_method c <> None ->
     (* None, or the __str__ of the one it is *)
     printable_check loc x.ty; runtime_text loc ~formatted:false x.ty; call_builtin_ StrOf TStr loc [ x ] [ 0 ]
-  | TClass _ | TTuple _ | TList _ | TTupleOf _ | TDict _ | TOptional _ -> printable_check loc x.ty; call_builtin_ ReprOf TStr loc [ x ] [ 0 ]
+  | TClass _ | TTuple _ | TList _ | TTupleOf _ | TDict _ | TDictView _ | TOptional _ -> printable_check loc x.ty; call_builtin_ ReprOf TStr loc [ x ] [ 0 ]
   | TBytes | TByteArray -> call_builtin_ ReprOf TStr loc [ x ] [ 0 ]   (* str() of bytes is its repr *)
   | TNone -> none_text loc x
   | t -> error loc "str() of a %s is not supported yet" (ty_name t)
@@ -246,7 +246,7 @@ let repr_of loc (x : expr) =
   | TStr | TBytes | TByteArray | TEnum _ -> call_builtin_ ReprOf TStr loc [ x ] [ 0 ]
   | TType _ -> type_repr loc x
   | TInt | TFloat | TBool -> call_builtin_ StrOf TStr loc [ x ] [ 0 ]
-  | TUnion _ | TClass _ | TTuple _ | TList _ | TTupleOf _ | TDict _ | TOptional _ -> printable_check loc x.ty; call_builtin_ ReprOf TStr loc [ x ] [ 0 ]
+  | TUnion _ | TClass _ | TTuple _ | TList _ | TTupleOf _ | TDict _ | TDictView _ | TOptional _ -> printable_check loc x.ty; call_builtin_ ReprOf TStr loc [ x ] [ 0 ]
   | TNone -> none_text loc x
   | t -> error loc "repr() of a %s is not supported yet" (ty_name t)
 
@@ -347,8 +347,9 @@ let container_method ~loc t name nargs =
   | TDict (k, v), "pop", 1 -> Some ([ k ], v, true, true)
   | TDict (k, v), "pop", 2 -> Some ([ k; v ], v, true, false)
   | TDict (k, v), "setdefault", 2 -> Some ([ k; v ], v, true, false)
-  | TDict (k, _), "keys", 0 -> Some ([], TList k, false, false)   (* a snapshot list *)
-  | TDict (_, v), "values", 0 -> Some ([], TList v, false, false)
+  | TDict (k, v), "keys", 0 -> Some ([], TDictView (VKeys, k, v), false, false)   (* live views *)
+  | TDict (k, v), "values", 0 -> Some ([], TDictView (VValues, k, v), false, false)
+  | TDict (k, v), "items", 0 -> Some ([], TDictView (VItems, k, v), false, false)
   | TDict _, "clear", 0 -> Some ([], TNone, true, false)
   | TSet t, "add", 1 -> Some ([ t ], TNone, true, false)
   | TSet t, "remove", 1 -> Some ([ t ], TNone, true, true)
@@ -403,7 +404,6 @@ let container_method_info t name ~nargs ~ret ~writes ~fails =
     | TDict _, "setdefault" -> Some "can insert into a dict, which can allocate"
     | TDict _, "update" -> Some "can insert into a dict, which can allocate"
     | TDict _, "copy" -> Some "allocates a dict"
-    | TDict _, ("keys" | "values") -> Some "allocates a list (a snapshot; CPython's view is live)"
     | TSet _, "add" -> Some "adds to a set, which can allocate"
     | TList _, ("insert" | "extend") -> Some "grows a list, which can allocate"
     | TList _, "copy" -> Some "allocates a list"
@@ -411,7 +411,7 @@ let container_method_info t name ~nargs ~ret ~writes ~fails =
     | _ -> None in
   let cpp = match (t, name, nargs) with
     | TDict _, "get", 1 -> "get_or_none"   (* d.get(k): None when the key is absent *)
-    | TDict _, ("keys" | "values"), 0 -> name ^ "_list"   (* a snapshot list, not the live view *)
+    | TDict _, ("keys" | "values" | "items"), 0 -> name ^ "_view"   (* the live view as a value; for loops take d.keys() *)
     | _ when t = TStr && String.length name > 2 && String.sub name 0 2 = "is" -> name ^ "_"
     | _ -> name in
   method_fact ?allocates ~writes ~fails cpp
@@ -468,7 +468,7 @@ let bool_of loc (x : expr) =
   | TInt when (match x.e with Widen { ty = TFixed k; _ } -> not (fixed_is_float k) | _ -> false) ->
     (* bool(u64(...)): x != 0, which compares a u64 over its whole range, as a condition does *)
     mk (Compare (A.NotEq, x, mk (Int 0L) TInt loc)) TBool loc
-  | TInt | TFloat | TStr | TBytes | TByteArray | TList _ | TTupleOf _ | TDict _ | TSet _ | TFrozenSet _ | TOptional _ -> mk (Truth x) TBool loc
+  | TInt | TFloat | TStr | TBytes | TByteArray | TList _ | TTupleOf _ | TDict _ | TDictView _ | TSet _ | TFrozenSet _ | TOptional _ -> mk (Truth x) TBool loc
   | _ -> error loc "bool() of a %s is not supported yet" (ty_name x.ty)
 
 let ord_of loc (x : expr) =

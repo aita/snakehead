@@ -126,6 +126,7 @@ and cty ?(q = "") (t : ty) =
   | TCoro t -> "snakehead::Coroutine<" ^ targ ~q t ^ ">*"
   | TJob t -> "snakehead::Job<" ^ targ ~q t ^ ">*"
   | TDict (k, v) -> "snakehead::dict<" ^ cty ~q k ^ ", " ^ cty ~q v ^ ">"
+  | TDictView (w, k, v) -> "snakehead::" ^ dview_name w ^ "<" ^ cty ~q k ^ ", " ^ cty ~q v ^ ">"
   | TSet t -> "snakehead::set<" ^ cty ~q t ^ ">"
   | TFrozenSet t -> "snakehead::frozenset<" ^ cty ~q t ^ ">"
   | TExcType -> "const snakehead::Descriptor*"   (* the exception's class, as type(e) gives it *)

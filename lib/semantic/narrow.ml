@@ -120,7 +120,7 @@ let drop_lit_fields narrowed = List.filter (fun (id, _) -> not (is_lit_field id)
 let rec plain_ty = function
   | TInt | TFloat | TBool | TStr | TBytes | TByteArray | TNone | TLiteral _ | TEnum _ | TFixed _ -> true
   | TList t | TSet t | TFrozenSet t | TTupleOf t | TOptional t -> plain_ty t
-  | TDict (k, v) -> plain_ty k && plain_ty v
+  | TDict (k, v) | TDictView (_, k, v) -> plain_ty k && plain_ty v
   | TTuple ts | TUnion ts -> List.for_all plain_ty ts
   | _ -> false
 
