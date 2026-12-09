@@ -1112,7 +1112,17 @@ let class_members menv ~const (cls, (c : A.classdef), (_ : A.stmt)) =
         []
       | A.FunctionDef _ when (match cls.ckind with CKTypedDict _ -> true | _ -> false) ->
         error s.sloc "a TypedDict has no methods"
-      | A.FunctionDef f -> Option.to_list (declare_method menv ~const cls s f)
+      | A.FunctionDef f ->
+        (* a method defined again (CPython keeps the later def; mypy --strict rejects it,
+           [no-redef]); overloads are answered below *)
+        let overload (g : A.funcdef) = List.exists is_overload_dec g.decorators in
+        (match List.find_opt (fun (t : A.stmt) ->
+             t.sloc.line < s.sloc.line && (match t.s with A.FunctionDef g -> g.fname = f.fname && not (overload g) | _ -> false)) c.cbody with
+         | Some first when not (overload f) ->
+           error s.sloc "%s is defined twice in class %s (first on line %d): CPython keeps the later def, and mypy --strict rejects it too (no-redef); rename one, or remove the earlier"
+             f.fname c.cname first.sloc.line
+         | _ -> ());
+        Option.to_list (declare_method menv ~const cls s f)
       | _ -> error s.sloc "unsupported statement in a class body") c.cbody) in
   (match cls.ckind with CKTypedDict nr -> cls.ckind <- CKTypedDict (List.filter (( <> ) "") nr) | _ -> ());
   if cls.dataclass then begin
