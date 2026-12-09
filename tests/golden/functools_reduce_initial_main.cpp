@@ -9,5 +9,5 @@ static constexpr snakehead::Function snk_module_{"<module>", "functools_reduce_i
 
 int main(int argc, char** argv)
 {
-    return snakehead::run_main(snk::functools_reduce_initial::main, argc, argv, &snk_module_, 28);
+    return snakehead::run_main(snk::functools_reduce_initial::main, argc, argv, &snk_module_, 34);
 }

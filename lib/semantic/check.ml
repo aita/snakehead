@@ -1146,6 +1146,10 @@ and check_compare_ fs loc (a : A.expr) ops cs =
     (match x.ty with
      | TOptional _ | TNone | TAny -> ()
      | TUnion ts when List.mem TNone ts -> ()
+     (* an inference run types a call by the instance's own result (`b = to_base(Sub())` is a
+        Sub) where the written signature joins every call's (Sub | None, with to_base(None)):
+        the final check, on the written hints, says whether it is never None *)
+     | _ when !Implicit.active -> ()
      | _ -> error loc "this value is never None");
     mk (IsNone (x, op = A.Is)) TBool loc
   | [ ((A.In | A.NotIn) as op) ], [ c ] -> check_in fs loc op a c
@@ -3737,8 +3741,34 @@ and home_env fs home =
 (* A call of a generic function: its type parameters are inferred from the arguments, in
    order, so that a lambda argument knows its parameter types from earlier arguments. *)
 and generic_call fs loc (fn : func) (args : A.expr list) kws =
+  let args, kws = std_counted_args loc fn args kws in
   let tys, xs, order, ret = infer_generic fs ~home:fn.fmod loc fn.name fn.fast.type_params fn.fsig.params fn.fsig.ret args kws in
   mk (Call (Generic (fn, tys), xs, order)) ret loc
+
+(* The standard functions whose optional arguments `*args` counts (functools.reduce:,
+   itertools.islice:; no value of the argument type can stand for "not given"). typeshed
+   gives them overloads, so mypy rejects a call of the wrong arity: so does the checker, when
+   the arity is known (no `*` argument; with one, the stdlib function raises CPython's
+   TypeError when it runs, as CPython does and mypy accepts). reduce's `initial=` (CPython 3.14
+   takes it by keyword) is passed as the third argument. *)
+and std_counted_args loc (fn : func) (args : A.expr list) kws =
+  let spread = List.exists (fun (a : A.expr) -> match a.desc with A.Starred _ -> true | _ -> false) args in
+  match (Stdmods.is_std_module fn.fmod, fn.fmod, fn.name) with
+  | true, "functools", "reduce" ->
+    let initial, kws = List.partition (fun (k : A.keyword) -> k.arg = Some "initial") kws in
+    let args = args @ List.map (fun (k : A.keyword) -> k.value) initial in
+    let n = List.length args in
+    if not spread && n > 3 then
+      error loc "reduce() takes at most 3 arguments (%d given): CPython raises this TypeError when the call runs, mypy rejects it (no overload variant of \"reduce\" matches)" n;
+    (args, kws)
+  | true, "itertools", "islice" ->
+    let n = List.length args in
+    if not spread && kws = [] && n < 2 then
+      error loc "islice expected at least 2 arguments, got %d: CPython raises this TypeError when the call runs, mypy rejects it (no overload variant of \"islice\" matches)" n;
+    if not spread && kws = [] && n > 4 then
+      error loc "islice expected at most 4 arguments, got %d: CPython raises this TypeError when the call runs, mypy rejects it (no overload variant of \"islice\" matches)" n;
+    (args, kws)
+  | _ -> (args, kws)
 
 (* A call that binds a type parameter T to a union, an optional or an object ([names] bound to
    [tys]) makes `T | None` one flat union, as Python's is, while the C++ template's `T | None`
@@ -7498,10 +7528,12 @@ let import_module menv ~stub_for (names : A.alias list) =
       let r = match a.aname with
         | "random" -> MRandom | "sys" -> MSys
         | "dataclasses" -> error a.alias_loc "import dataclasses: write `from dataclasses import dataclass, field, ...`"
-        | n when List.mem (List.hd (String.split_on_char '.' n)) [ "snakehead"; "sys" ] ->
-          (* the support package and sys are the runtime's: a module of the program's name cannot take them *)
-          error a.alias_loc "import %s: the name %s is reserved by the runtime; rename the program's module"
-            n (List.hd (String.split_on_char '.' n))
+        | n when List.hd (String.split_on_char '.' n) = "snakehead" ->
+          (* the support package is used by its names, not as a module value (this said
+             "reserved", as if a module of the program had taken the name) *)
+          error a.alias_loc "import %s is not supported by Snakehead yet: write `from %s import name`" n n
+        | n when List.hd (String.split_on_char '.' n) = "sys" ->
+          error a.alias_loc "import %s: No module named '%s'; 'sys' is not a package (CPython's ModuleNotFoundError)" n n
         | n ->
           if stub_for n <> None then error a.alias_loc "import %s: write `from %s import name` for a host API" n n
           else error a.alias_loc "import %s: only math, random, sys, time and host APIs (stubs in snakehead.build) can be imported, besides the program's own modules (no %s.py beside it)" n n in
@@ -7604,7 +7636,7 @@ let module_top menv ~mod_name ~stubs ~root (body : A.stmt list) =
           | Some (("__getattr__" | "__dir__") as n) ->
             (* PEP 562: such a module answers names it has not bound; accepting it and ignoring
                the function would make those reads fail at run time *)
-            error s.sloc "a module-level %s (PEP 562) is not supported yet: name the attributes it would answer, or read them where they are defined" n
+            error s.sloc "a module-level %s (PEP 562) is not supported by Snakehead yet (SPEC.md 8.1): name the attributes it would answer, or read them where they are defined" n
           | Some n -> Hashtbl.replace defs n s
           | None -> ()))) body;
   (!host_imports, !all, !main, defs)
@@ -7718,6 +7750,25 @@ let check_type_ids () =
    (W.is_module_var; `X: Final = v` is X inferred, `X: Final[T] = v` is X: T, since nothing
    outside the module's top rebinds a variable) and the markers of its imports of the program's
    modules (W.import_marker), which run theirs. *)
+(* A top-level def's, or a class's methods', default values that always raise (W.always_raises:
+   `def g(x: int = 1 // 0)`): CPython evaluates a default once, when the def runs, so the
+   module's initialisation evaluates each such default where the def is, as a statement, and
+   raises there (a call, which reads the default again, can never follow). Other defaults are
+   constants, whose value is the same however often they are read. *)
+let def_time_raises (s : A.stmt) =
+  let of_def ?shadowed (f : A.funcdef) =
+    List.filter (W.always_raises ?shadowed) (f.fargs.defaults @ List.filter_map Fun.id f.fargs.kw_defaults) in
+  let raising = match s.s with
+    | A.FunctionDef f -> of_def f
+    | A.ClassDef c ->
+      (* a name the class body binds (a field, a method) is the class's there, not the module's
+         Final: such a default stays on the per-call path *)
+      let own = W.assigned_names c.cbody in
+      List.iter (fun n -> Hashtbl.replace own n ()) (W.other_bindings c.cbody);
+      List.concat_map (fun (m : A.stmt) -> match m.s with A.FunctionDef f -> of_def ~shadowed:(Hashtbl.mem own) f | _ -> []) c.cbody
+    | _ -> [] in
+  List.map (fun (d : A.expr) -> { A.s = A.Expr d; sloc = d.loc }) raising
+
 let init_statements ?(type_checking = false) ~root (body : A.stmt list) =
   List.concat (List.mapi (fun i (s : A.stmt) ->
       if W.marker_module s <> None then [ s ]
@@ -7727,6 +7778,7 @@ let init_statements ?(type_checking = false) ~root (body : A.stmt list) =
         | Some b -> if root then b else []   (* `if __name__ == "__main__":` runs in the first module only *)
         | None ->
           if W.is_module_statement ~first:(i = 0) s then [ s ]
+          else if def_time_raises s <> [] then def_time_raises s
           else if not (W.is_module_var s) then []
           else match s.s with
             | A.AnnAssign (t, { desc = A.Name "Final"; _ }, Some v, _) -> [ { s with s = A.Assign ([ t ], v) } ]

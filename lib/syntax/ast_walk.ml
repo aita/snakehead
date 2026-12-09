@@ -198,6 +198,43 @@ let no_foreign : (string, unit) Hashtbl.t = Hashtbl.create 1
 let module_foreign : (string, unit) Hashtbl.t ref = ref no_foreign
 let var_cache : ((A.stmt list * (string, unit) Hashtbl.t) * (string, unit) Hashtbl.t) list ref = ref []
 
+(* Whether a constant expression holds an operation that always raises: a division or modulo
+   by an int or float that is zero, or a shift by a negative int (literals, signs, + - * of
+   them and the names of the module's `Final` constants of them, [module_body]). Such a value
+   raises when it runs, as in CPython: a `Final` of it is a
+   variable the initialisation computes, and a def's default of it is evaluated where the def
+   runs (Check.init_statements). [shadowed]: the names a class body around binds itself, which
+   a method's default reads instead of the module's. *)
+let always_raises ?(shadowed = fun (_ : string) -> false) (e : A.expr) =
+  let rec int_value depth (e : A.expr) =
+    if depth > 8 then None
+    else match e.desc with
+      | A.Constant (A.Int s) -> Int64.of_string_opt s
+      | A.Constant (A.Bool b) -> Some (if b then 1L else 0L)
+      | A.UnaryOp (A.USub, a) -> Option.map Int64.neg (int_value depth a)
+      | A.UnaryOp (A.UAdd, a) -> int_value depth a
+      | A.BinOp (a, ((A.Add | A.Sub | A.Mult) as op), b) -> (
+        match (int_value depth a, int_value depth b) with
+        | Some x, Some y -> Some ((match op with A.Add -> Int64.add | A.Sub -> Int64.sub | _ -> Int64.mul) x y)
+        | _ -> None)
+      | A.Name n when shadowed n -> None   (* a class body's own name, not the module's *)
+      | A.Name n ->
+        List.find_map (fun (s : A.stmt) ->
+            match s.s with
+            | A.AnnAssign ({ desc = A.Name m; _ }, { desc = A.Name "Final"; _ }, Some v, _) when m = n -> int_value (depth + 1) v
+            | _ -> None) !module_body
+      | _ -> None in
+  let rec zero_float (e : A.expr) =
+    match e.desc with
+    | A.Constant (A.Float (f, _)) -> f = 0.0
+    | A.UnaryOp ((A.USub | A.UAdd), a) -> zero_float a
+    | _ -> false in
+  exists_expr (fun (x : A.expr) ->
+      match x.desc with
+      | A.BinOp (_, (A.Div | A.FloorDiv | A.Mod), b) -> zero_float b || int_value 0 b = Some 0L
+      | A.BinOp (_, (A.LShift | A.RShift), b) -> (match int_value 0 b with Some n -> Int64.compare n 0L < 0 | None -> false)
+      | _ -> false) e
+
 let module_var_names () =
   match List.find_opt (fun ((b, f), _) -> b == !module_body && f == !module_foreign) !var_cache with
   | Some (_, t) -> t
@@ -206,6 +243,7 @@ let module_var_names () =
     let finals = ref [] in
     List.iter (fun (s : A.stmt) ->
         match (final_scalar s, s.s) with
+        | Some (n, v), _ when always_raises v -> Hashtbl.replace t n ()   (* computed, and raises, at run time *)
         | Some f, _ -> finals := f :: !finals
         | None, _ when type_alias !module_body s <> None -> ()
         | None, A.AnnAssign ({ desc = A.Name n; _ }, _, Some _, _) -> Hashtbl.replace t n ()
@@ -656,3 +694,145 @@ let exit_call_module (s : A.stmt) =
   match s.s with
   | A.Expr { desc = A.Call ({ desc = A.Attribute ({ desc = A.Name m; _ }, "exit"); _ }, _, _); _ } -> Some m
   | _ -> None
+
+(* -- names imported for type checking only ------------------------------- *)
+
+(* The names an import statement binds: `import a.b` binds a, `import a.b as c` c, `from m
+   import x as y` y (`from m import *` binds names this does not know). *)
+let import_names (s : A.stmt) =
+  match s.s with
+  | A.Import aliases ->
+    List.map (fun (a : A.alias) ->
+        match a.asname with Some n -> n | None -> List.hd (String.split_on_char '.' a.aname)) aliases
+  | A.ImportFrom (_, aliases, _) ->
+    List.filter_map (fun (a : A.alias) ->
+        if a.aname = "*" then None else Some (Option.value a.asname ~default:a.aname)) aliases
+  | _ -> []
+
+(* The names a body binds by an import or a class, its blocks included (not a nested def's or
+   class's body): what assigned_names leaves out. *)
+let rec import_class_names (body : A.stmt list) =
+  List.concat_map (fun (s : A.stmt) ->
+      match s.s with
+      | A.Import _ | A.ImportFrom _ -> import_names s
+      | A.ClassDef c -> [ c.cname ]
+      | _ -> List.concat_map import_class_names (blocks s)) body
+
+(* The names a body binds with `:=` in its own scope, its blocks included: a walrus in a
+   comprehension binds in the scope around it (PEP 572), one in a lambda or a nested def's or
+   class's body does not. What assigned_names leaves out. *)
+let walrus_names (body : A.stmt list) =
+  let rec ex (e : A.expr) =
+    match e.desc with
+    | A.NamedExpr ({ desc = A.Name n; _ }, v) -> n :: ex v
+    | A.Lambda (a, _) -> List.concat_map ex (a.defaults @ List.filter_map Fun.id a.kw_defaults)
+    | _ -> List.concat_map ex (children e) in
+  List.concat_map ex (List.concat_map stmt_exprs body)
+
+(* The names a body binds in its own scope that assigned_names leaves out: imports, classes,
+   `:=` targets and `except ... as` names. *)
+let other_bindings (body : A.stmt list) =
+  import_class_names body @ walrus_names body @ Hashtbl.fold (fun n () acc -> n :: acc) (handler_names body) []
+
+(* The names a module's `if TYPE_CHECKING:` blocks import that nothing else at the module's
+   level binds (an assignment, a def or class, another import, a function's `global`): CPython
+   never binds them, as it does not run the blocks. *)
+let type_only_names (body : A.stmt list) =
+  let blocks_of = List.filter_map type_checking_block body in
+  let rest = List.filter (fun s -> type_checking_block s = None) body in
+  let bound = assigned_names rest in
+  (* (an `except ... as` name is deleted when its clause ends: bound inside the clause only,
+     which runtime_reads sees) *)
+  List.iter (fun n -> Hashtbl.replace bound n ()) (import_class_names rest @ walrus_names rest @ rebound_globals rest);
+  let names = Hashtbl.create 8 in
+  List.iter (fun block ->
+      List.iter (fun (s : A.stmt) ->
+          List.iter (fun n -> if not (Hashtbl.mem bound n) then Hashtbl.replace names n ()) (import_names s)) block)
+    blocks_of;
+  names
+
+(* The reads of [names] in a module [body] that CPython evaluates when they run, with their
+   places: every load of the name in an expression, but not in an annotation (3.14 evaluates
+   annotations lazily, PEP 649/749; a string annotation is a constant), a type parameter's bound
+   (lazy too) or an `if TYPE_CHECKING:` block, nor where a function, a lambda, a comprehension
+   or a class body binds the name itself. *)
+let runtime_reads (names : (string, unit) Hashtbl.t) (body : A.stmt list) : (string * A.loc) list =
+  let found = ref [] in
+  let add shadow n loc = if Hashtbl.mem names n && not (Hashtbl.mem shadow n) then found := (n, loc) :: !found in
+  let with_names shadow ns =
+    let s = Hashtbl.copy shadow in
+    List.iter (fun n -> Hashtbl.replace s n ()) ns;
+    s in
+  let rec ex shadow (e : A.expr) =
+    match e.desc with
+    | A.Name n -> add shadow n e.loc
+    | A.NamedExpr ({ desc = A.Name _; _ }, v) -> ex shadow v
+    | A.Lambda (a, b) ->
+      List.iter (ex shadow) a.defaults;
+      List.iter (Option.iter (ex shadow)) a.kw_defaults;
+      let params = List.map (fun (x : A.arg) -> x.name) (a.posonlyargs @ a.args @ a.kwonlyargs)
+                   @ List.map (fun (x : A.arg) -> x.name) (Option.to_list a.vararg @ Option.to_list a.kwarg) in
+      ex (with_names shadow params) b
+    | A.ListComp (x, gs) | A.SetComp (x, gs) | A.GeneratorExp (x, gs) -> comp shadow [ x ] gs
+    | A.DictComp (k, v, gs) -> comp shadow [ k; v ] gs
+    | _ -> List.iter (ex shadow) (children e)
+  and comp shadow xs gs =
+    (* the first iterable runs in the enclosing scope; the targets bind the rest's names *)
+    (match gs with g :: _ -> ex shadow g.iter | [] -> ());
+    let inner = with_names shadow (List.concat_map (fun (g : A.comprehension) -> target_names g.target) gs) in
+    List.iteri (fun i (g : A.comprehension) ->
+        if i > 0 then ex inner g.iter;
+        target inner g.target;
+        List.iter (ex inner) g.ifs) gs;
+    List.iter (ex inner) xs
+  and target shadow (t : A.expr) =
+    (* a target binds a name; what it subscripts or whose attribute it sets is read *)
+    match t.desc with
+    | A.Name _ -> ()
+    | A.Tuple ts | A.List ts -> List.iter (target shadow) ts
+    | A.Starred t -> target shadow t
+    | _ -> ex shadow t in
+  let rec st shadow (s : A.stmt) =
+    let e = ex shadow and b = List.iter (st shadow) in
+    match s.s with
+    | _ when type_checking_block s <> None -> ()
+    | A.FunctionDef f ->
+      List.iter e f.decorators;
+      List.iter e f.fargs.defaults;
+      List.iter (Option.iter e) f.fargs.kw_defaults;
+      let own = Hashtbl.fold (fun n () acc -> n :: acc) (scope_bindings f) [] @ other_bindings f.body in
+      List.iter (st (with_names shadow own)) f.body
+    | A.ClassDef c ->
+      List.iter e c.cdecorators;
+      List.iter e c.bases;
+      List.iter (fun (k : A.keyword) -> e k.value) c.keywords;
+      (* a name the class body binds is its own there (not in its methods: left as its own,
+         which only misses reads) *)
+      let own = Hashtbl.fold (fun n () acc -> n :: acc) (assigned_names c.cbody) [] @ other_bindings c.cbody in
+      List.iter (st (with_names shadow own)) c.cbody
+    | A.Return v -> Option.iter e v
+    | A.Delete _ -> ()
+    | A.Assign (ts, v) -> e v; List.iter (target shadow) ts
+    | A.AugAssign (t, _, v) -> target shadow t; e v
+    | A.AnnAssign (t, _, v, _) -> Option.iter e v; target shadow t
+    | A.For (t, it, x, y) -> e it; target shadow t; b x; b y
+    | A.While (t, x, y) | A.If (t, x, y) -> e t; b x; b y
+    | A.With (items, x) ->
+      List.iter (fun (it : A.withitem) -> e it.context_expr; Option.iter (target shadow) it.optional_vars) items; b x
+    | A.Raise (x, y) -> Option.iter e x; Option.iter e y
+    | A.Try (x, hs, y, z) ->
+      b x;
+      List.iter (fun (h : A.handler) ->
+          Option.iter e h.htype;
+          List.iter (st (with_names shadow (Option.to_list h.hname))) h.hbody) hs;
+      b y; b z
+    | A.Assert (x, y) -> e x; Option.iter e y
+    | A.Expr x -> e x
+    | A.Match (x, cases) ->
+      e x;
+      List.iter (fun (c : A.match_case) ->
+          let inner = with_names shadow (pattern_names c.pattern) in
+          List.iter e (pattern_exprs c.pattern); Option.iter (ex inner) c.guard; List.iter (st inner) c.mbody) cases
+    | A.Import _ | A.ImportFrom _ | A.Global _ | A.Nonlocal _ | A.Pass | A.Break | A.Continue -> () in
+  List.iter (st (Hashtbl.create 1)) body;
+  List.rev !found

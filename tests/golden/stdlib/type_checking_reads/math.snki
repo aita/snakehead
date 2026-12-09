@@ -1,0 +1,7 @@
+snakehead-interface 1
+module math (../../stdlib/math.py)
+imports 
+const pi: float
+def sqrt(x: float) -> float: may raise ValueError, OverflowError; noalloc
+def $init() -> None: may raise ValueError; noalloc
+cpp-interface f00d869f76486ff62cdf01070df56ad4

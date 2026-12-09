@@ -1,0 +1,25 @@
+[../../stdlib/math.py]
+sqrt: may raise ValueError, OverflowError; noalloc
+$init: may raise ValueError; noalloc
+[../../stdlib/string.py]
+_is_id_start: noraise; noalloc
+_is_id_cont: noraise; noalloc
+Template.__init__: noraise; noalloc
+Template._invalid: may raise ValueError; may allocate: line 71 allocates a str
+Template._match: may raise IndexError; may allocate: line 87 allocates a str
+Template._substitute: may raise IndexError, ValueError, KeyError; may allocate: line 108 allocates a list
+Template.substitute: may raise IndexError, ValueError, KeyError; may allocate: line 138 allocates a dict
+Template.safe_substitute: may raise IndexError, ValueError, KeyError; may allocate: line 144 allocates a dict
+Template.is_valid: may raise IndexError; may allocate: line 155 calls Template._match, which allocates a str (line 87)
+Template.get_identifiers: may raise IndexError; may allocate: line 163 allocates a list
+[type_checking_reads.py]
+root: may raise NameError, ValueError, OverflowError; noalloc
+is_template: may raise NameError; noalloc
+half: may raise NameError; noalloc
+make: may raise NameError; noalloc
+cond: may raise NameError; noalloc
+Holder.get: noraise; noalloc
+scale: noraise; noalloc
+$init: may raise ValueError, OverflowError, NameError; may allocate: line 39 allocates a str
+$start: may raise ValueError, OverflowError, NameError; may allocate: line 36 calls $init, which allocates a str (line 39)
+lambda (line 80): noraise; noalloc

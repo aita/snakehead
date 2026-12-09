@@ -3,4 +3,4 @@ reduce: may raise TypeError, IndexError, ValueError; may allocate: line 32 calls
 _take: may raise ValueError; may allocate: line 43 allocates a list
 [functools_reduce_initial.py]
 add: noraise; noalloc
-main: may raise TypeError, IndexError, ValueError; may allocate: line 12 allocates a list
+main: may raise TypeError, IndexError, ValueError; may allocate: line 15 allocates a list

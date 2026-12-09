@@ -1,6 +1,7 @@
 # An override that drops its base's default (mypy rejects the override; Snakehead accepts it as
 # CPython does): a call through the base type that leaves the argument out raises CPython's
-# TypeError when the object is of the override's class.
+# TypeError when the object is of the override's class (owner; SPEC.md 8.1 item
+# 27, which mypy.ini cites).
 class A:
     def g(self, x: float = 1.5, *, k: int = 2) -> float:
         return x + k

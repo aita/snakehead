@@ -401,6 +401,8 @@ let module_shape ?(type_checking = false) (body : A.stmt list) =
       | A.ClassDef c ->
         List.iter known_decorator c.cdecorators;
         let enum = match c.bases with [ { desc = A.Name ("Enum" | "IntEnum" | "StrEnum" | "Flag" | "IntFlag"); _ } ] -> true | _ -> false in
+        let class_own = W.assigned_names c.cbody in
+        List.iter (fun n -> Hashtbl.replace class_own n ()) (W.other_bindings c.cbody);
         List.iteri (fun j (st : A.stmt) ->
             match st.s with
             | A.Expr { desc = A.Constant (A.Str _); _ } when j = 0 -> ()
@@ -426,6 +428,17 @@ let module_shape ?(type_checking = false) (body : A.stmt list) =
                 || (match d.desc with A.Name ("abstractmethod" | "abc.abstractmethod") -> true | _ -> false) in
               List.iter (fun d -> if is_overload_dec d then error d.A.loc "overloaded methods are not supported yet (overloaded module functions are)") f.decorators;
               List.iter (fun d -> if not (is_claim d) && not (known d) then error d.A.loc "method decorators are not supported yet") f.decorators;
+              (* CPython evaluates a method's default in the class body, where the class's own
+                 names (a field's default, a method) hide the module's *)
+              let rec own_read (x : A.expr) =
+                match x.desc with
+                | A.Name n when Hashtbl.mem class_own n -> Some n
+                | _ -> List.find_map own_read (W.children x) in
+              List.iter (fun (d : A.expr) ->
+                  Option.iter (fun n ->
+                      error d.loc "this default reads %s, which the class body binds: CPython reads the class's %s here (a method's default is evaluated in the class body, when the def runs); not supported yet: give the value a module-level name the class does not bind" n n)
+                    (own_read d))
+                (f.fargs.defaults @ List.filter_map Fun.id f.fargs.kw_defaults);
               defaults f
             | _ -> error st.sloc "this statement in a class body would run at import time; it is not supported") c.cbody
       | _ when type_alias body s <> None -> ()

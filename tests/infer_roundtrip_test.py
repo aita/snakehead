@@ -71,6 +71,7 @@ GENERIC_CLASSES = "generic classes and bounds: methods written in the class's ty
 PROTOCOL_CONFORMANCE = "a class checked against a Protocol before its methods' types are inferred"
 FUNCTION_VALUES = "a function passed as a value to a builtin (map, filter, sorted's key) before its parameters are known"
 FUNCTION_VALUE_ONLY = "a function only passed as a value to a standard module's function (itertools.accumulate), never called: it is not inferred"
+NEVER_CALLED = "a function the program never calls (its parameters name classes only imported for type checking, which it cannot make): it is not inferred (D7)"
 NESTED_FUNCTIONS ="a nested function (a default from the enclosing scope, or a function value) inference does not fill"
 MATCH_PATTERNS = "match class patterns on a parameter whose type is not yet known"
 NARROWED_UNIONS = "a union, Optional or object hint the body narrows (isinstance, `is None`, match): inference writes the type the calls give, not the union"
@@ -87,6 +88,8 @@ SUBCLASS_PARAMETER = "a parameter the calls pass a subclass and its base for, wh
 UNION_RESULTS = "returns of different types (int, str) where a union is written: inference does not join them into the union"
 MODULE_VAR_UNTYPED = "a module variable a function reads, typed only by the module's initialisation: with every hint stripped (its annotation too), the function is checked before the initialisation types it (each unit recovers alone)"
 BASE_CLASS_PARAMETER = "a parameter hinted as a base class (BaseException) that every call passes one subclass for: inference writes the subclass"
+BASE_CLASS_RESULT = "a result hinted as a base class (Base | None) where every return gives a subclass (a Sub parameter returned): inference writes the subclass"
+FIELD_READ_BY_ROOT = "a field typed by an unannotated __init__ parameter, read in a function whose hints are all written: that function is a root, checked before any call of the constructor types the field, so the checker asks for the hint"
 SUPER_UNHINTED = "super().m() of a base method without hints: the checker needs the base method's signature (annotate it), so it is not inferred yet"
 CONTEXTMANAGER = "a @contextmanager function: its result annotation (Iterator[T]) gives the yield type, which its rewrite into a generator and a _GeneratorContextManager[T] needs before inference runs (Syntax.Ctxmgr, C7)"
 OVERRIDE_DEFAULTS_UNHINTED = "an override family whose default values differ: its methods' trampolines copy their signatures, so Snakehead needs the hints (rejected without them, labelled not supported yet)"
@@ -546,7 +549,7 @@ KNOWN_GAPS: dict[str, str] = {
     "tests/cases/generic_protocol_bound.py::keep": PROTOCOL_CONFORMANCE,
     "tests/cases/assert_narrowing.py::f": NARROWED_UNIONS,
     "tests/cases/assert_narrowing.py::g": NARROWED_UNIONS,
-    "tests/cases/optional_subclass.py::to_base": NARROWED_UNIONS,
+    "tests/cases/optional_subclass.py::to_base": BASE_CLASS_RESULT,
     "tests/cases/dict_methods.py::main:ed": PLACEHOLDER_USE,
     "tests/cases/dict_methods.py::main:empty": PLACEHOLDER_USE,
     "tests/cases/dict_views.py::main:empty": PLACEHOLDER_USE,
@@ -555,9 +558,13 @@ KNOWN_GAPS: dict[str, str] = {
     "tests/cases/override_defaults.py::A.h": OVERRIDE_DEFAULTS_UNHINTED,
     "tests/cases/override_defaults.py::A.show": OVERRIDE_DEFAULTS_UNHINTED,
     "tests/cases/override_default_dropped.py::A.g": OVERRIDE_DEFAULTS_UNHINTED,
-    "tests/cases/range_proofs.py::Bag.__init__": PLACEHOLDER_USE,
+    "tests/cases/range_proofs.py::Bag.__init__": FIELD_READ_BY_ROOT,
     "tests/cases/functools_reduce_initial.py::add": FUNCTION_VALUES,
     "tests/cases/functools_reduce_initial.py::main:ys": PARTIAL_INTO_BOUND,
+    "tests/cases/std_counted_args.py::add": FUNCTION_VALUES,
+    "tests/cases/std_counted_args.py::main:empty": PARTIAL_INTO_BOUND,
+    "tests/cases/type_checking_annotations.py::first": NEVER_CALLED,
+    "tests/cases/type_checking_reads.py::is_template": NARROWED_UNIONS,
     # the grouped feature cases: the inference gaps of the features they exercise
     "tests/cases/features_params_calls.py::sum_all": VARARGS,
     "tests/cases/features_params_calls.py::tag": VARARGS,

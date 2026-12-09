@@ -377,8 +377,22 @@ extern snakehead::list<snakehead::str> argv;
 SNAKEHEAD_EXPORT namespace snakehead {
 
 // int(s): Python's syntax (surrounding whitespace, a sign, underscores between digits);
-// ValueError otherwise, as CPython raises; OverflowError beyond 64 bits, as for any int.
+// ValueError otherwise, as CPython raises. A value beyond 64 bits is a ValueError too
+// (SPEC.md 8.1 item 20): CPython gives the larger int.
 // Inline: the fault is then reported at the caller's line.
+namespace detail {
+// int(s) of a value beyond 64 bits: a catchable ValueError, worded as CPython's conversion
+// errors are (CPython gives the larger int; SPEC.md 8.1 item 20)
+[[noreturn]] SNAKEHEAD_INLINE void fault_int_too_big(const str& s)
+{
+    fault_built(FaultKind::ValueError, [&] {
+        std::string message = "int() result does not fit in 64 bits (Snakehead's int is 64-bit, SPEC.md 8.1): ";
+        message += repr(s).view();
+        return message;
+    });
+}
+}  // namespace detail
+
 SNAKEHEAD_INLINE Int parse_int(const str& s)
 {
     std::int64_t value = 0;
@@ -391,12 +405,12 @@ SNAKEHEAD_INLINE Int parse_int(const str& s)
         });
     }
     if (status == 2) [[unlikely]]
-        fault_overflow();
+        detail::fault_int_too_big(s);
     return value;
 }
 
 // int(s, base): CPython's syntax for a base in 2..36, or 0 with a 0x/0o/0b prefix; ValueError
-// otherwise, with CPython's messages; OverflowError beyond 64 bits, as for any int.
+// otherwise, with CPython's messages; a value beyond 64 bits a ValueError, as for int(s).
 SNAKEHEAD_INLINE Int parse_int_base(const str& s, Int base)
 {
     std::int64_t value = 0;
@@ -411,7 +425,7 @@ SNAKEHEAD_INLINE Int parse_int_base(const str& s, Int base)
         });
     }
     if (status == 2) [[unlikely]]
-        fault_overflow();
+        detail::fault_int_too_big(s);
     if (status == 3) [[unlikely]]
         fault(FaultKind::ValueError, "int() base must be >= 2 and <= 36, or 0");
     return value;

@@ -23,8 +23,9 @@ let mk_stmt s (loc : Syntax.Ast.loc) =
 let finished = 2147483647L
 
 (* What says that a name is bound: the line of the top-level statement binding it, the flag of a
-   variable assigned inside a compound statement, or the whole top run. *)
-type bound = Line of int | Flag of var | Finished
+   variable assigned inside a compound statement, or the whole top run; [Never]: a name nothing
+   binds when the program runs (one only an `if TYPE_CHECKING:` block imports). *)
+type bound = Line of int | Flag of var | Finished | Never
 
 (* `raise E(message)` of a built-in exception class. *)
 let raise_stmt cls_name (loc : Syntax.Ast.loc) message =
@@ -58,6 +59,7 @@ let unbound md (b : bound) (loc : Syntax.Ast.loc) =
   | Line l -> mk (Compare (Syntax.Ast.LtE, at (), mk (Int (Int64.of_int l)) TInt loc)) TBool loc
   | Finished -> mk (Compare (Syntax.Ast.Lt, at (), mk (Int finished) TInt loc)) TBool loc
   | Flag f -> mk (Not (mk (Local f) TBool loc)) TBool loc
+  | Never -> mk (Bool true) TBool loc
 
 (* The guard of one read: its error raised where the name is not bound. *)
 type read = { md : string; bound : bound; err : string; message : string }

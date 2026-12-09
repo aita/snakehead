@@ -5,7 +5,10 @@
 // does not read like the Python.
 //
 // reduce(): the initial value is counted, not a None sentinel (CPython's None is a real initial).
-// An initial of another type is a compile-time error (tests/rejects).
+// An initial of another type is a compile-time error (tests/rejects), and so is a call of
+// the wrong arity whose arguments are all written out (tests/rejects/reduce_arity.py, as mypy);
+// with a `*` argument the count is CPython's run-time TypeError. `initial=` is taken by keyword,
+// as CPython 3.14 takes it.
 module;
 
 #include "snakehead/check.hpp"
@@ -17,50 +20,62 @@ import functools;
 
 namespace snk::functools_reduce_initial {
 
-// L7: def add(a: int, b: int) -> int:
+// L10: def add(a: int, b: int) -> int:
 snakehead::Int add(snakehead::Int a, snakehead::Int b)
 {
-    static constexpr snakehead::Function fn_{"add", "functools_reduce_initial.py", 7};
+    static constexpr snakehead::Function fn_{"add", "functools_reduce_initial.py", 10};
     SNK_FRAME(snakehead::Int);
     SNK_ENTER();
     return a + b;
 }
 
-// L11: def main() -> None:
+// L14: def main() -> None:
 void main()
 {
-    static constexpr snakehead::Function fn_{"main", "functools_reduce_initial.py", 11};
+    static constexpr snakehead::Function fn_{"main", "functools_reduce_initial.py", 14};
     SNK_FRAME(void);
     SNK_ENTER();
     snakehead::list<snakehead::Int> xs{1, 2};
     snakehead::list<snakehead::Int> ys;
-    // L14: print(reduce(add, xs))
+    // L17: print(reduce(add, xs))
     snakehead::Int reduce_1 = ::snk::functools::reduce<snakehead::Int>(::snk::functools_reduce_initial::add,
                                                                        snakehead::iter_list(xs),
                                                                        snakehead::tuple_of<snakehead::Int>());
-    SNK_CHECK(14);
+    SNK_CHECK(17);
     snakehead::print(reduce_1);
-    // L15: print(reduce(add, xs, 0))
+    // L18: print(reduce(add, xs, 0))
     snakehead::Int reduce_2 = ::snk::functools::reduce<snakehead::Int>(::snk::functools_reduce_initial::add,
                                                                        snakehead::iter_list(xs),
                                                                        snakehead::tuple_of<snakehead::Int>{0});
-    SNK_CHECK(15);
+    SNK_CHECK(18);
     snakehead::print(reduce_2);
-    // L16: print(reduce(add, ys, 0))
+    // L19: print(reduce(add, ys, 0))
     snakehead::Int reduce_3 = ::snk::functools::reduce<snakehead::Int>(::snk::functools_reduce_initial::add,
                                                                        snakehead::iter_list(ys),
                                                                        snakehead::tuple_of<snakehead::Int>{0});
-    SNK_CHECK(16);
+    SNK_CHECK(19);
     snakehead::print(reduce_3);
+    // L20: print(reduce(add, xs, initial=10))
+    snakehead::Int reduce_4 = ::snk::functools::reduce<snakehead::Int>(::snk::functools_reduce_initial::add,
+                                                                       snakehead::iter_list(xs),
+                                                                       snakehead::tuple_of<snakehead::Int>{10});
+    SNK_CHECK(20);
+    snakehead::print(reduce_4);
+    // L21: print(reduce(add, ys, initial=0))
+    snakehead::Int reduce_5 = ::snk::functools::reduce<snakehead::Int>(::snk::functools_reduce_initial::add,
+                                                                       snakehead::iter_list(ys),
+                                                                       snakehead::tuple_of<snakehead::Int>{0});
+    SNK_CHECK(21);
+    snakehead::print(reduce_5);
     snakehead::try_(
         [&] {
             SNK_FRAME(void);
-            // L18: print(reduce(add, ys))
-            snakehead::Int reduce_4 = ::snk::functools::reduce<snakehead::Int>(::snk::functools_reduce_initial::add,
+            // L23: print(reduce(add, ys))
+            snakehead::Int reduce_6 = ::snk::functools::reduce<snakehead::Int>(::snk::functools_reduce_initial::add,
                                                                                snakehead::iter_list(ys),
                                                                                snakehead::tuple_of<snakehead::Int>());
-            SNK_CHECK(18);
-            snakehead::print(reduce_4);
+            SNK_CHECK(23);
+            snakehead::print(reduce_6);
         },
         snakehead::except<snakehead::TypeError>([&](snakehead::TypeError* e) {
             snakehead::print("TypeError", snakehead::exception_str(e));
@@ -69,12 +84,13 @@ void main()
     snakehead::try_(
         [&] {
             SNK_FRAME(void);
-            // L22: print(reduce(add, xs, 0, 5))
-            snakehead::Int reduce_5 = ::snk::functools::reduce<snakehead::Int>(::snk::functools_reduce_initial::add,
+            snakehead::list<snakehead::Int> extra{0, 5};
+            // L28: print(reduce(add, xs, *extra))
+            snakehead::Int reduce_7 = ::snk::functools::reduce<snakehead::Int>(::snk::functools_reduce_initial::add,
                                                                                snakehead::iter_list(xs),
-                                                                               snakehead::tuple_of<snakehead::Int>{0, 5});
-            SNK_CHECK(22);
-            snakehead::print(reduce_5);
+                                                                               snakehead::tuple_of<snakehead::Int>::of(snakehead::spread(extra)));
+            SNK_CHECK(28);
+            snakehead::print(reduce_7);
         },
         snakehead::except<snakehead::TypeError>([&](snakehead::TypeError* e) {
             snakehead::print("TypeError", snakehead::exception_str(e));

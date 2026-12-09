@@ -21,28 +21,31 @@ file functools.cppm ../../stdlib/functools.py
 92 44 return []
 file functools.impl.cpp ../../stdlib/functools.py
 file functools_reduce_initial.cppm functools_reduce_initial.py
-0 28 main()
+0 34 main()
 file functools_reduce_initial.impl.cpp functools_reduce_initial.py
-0 28 main()
-21 7 def add(a: int, b: int) -> int:
-26 8 return a + b
-f 22 27 7 add
-30 11 def main() -> None:
-35 12 xs: list[int] = [1, 2]
-36 13 ys: list[int] = []
-38 14 print(reduce(add, xs))
-44 15 print(reduce(add, xs, 0))
-50 16 print(reduce(add, ys, 0))
-55 17 try:
-59 18 print(reduce(add, ys))
-l 56 64
-66 20 print("TypeError", e)
-l 65 67
-68 17 try:
-69 21 try:
-73 22 print(reduce(add, xs, 0, 5))
-l 70 78
-80 24 print("TypeError", e)
-l 79 81
-82 21 try:
-f 31 83 11 main
+0 34 main()
+24 10 def add(a: int, b: int) -> int:
+29 11 return a + b
+f 25 30 10 add
+33 14 def main() -> None:
+38 15 xs: list[int] = [1, 2]
+39 16 ys: list[int] = []
+41 17 print(reduce(add, xs))
+47 18 print(reduce(add, xs, 0))
+53 19 print(reduce(add, ys, 0))
+59 20 print(reduce(add, xs, initial=10))
+65 21 print(reduce(add, ys, initial=0))
+70 22 try:
+74 23 print(reduce(add, ys))
+l 71 79
+81 25 print("TypeError", e)
+l 80 82
+83 22 try:
+84 26 try:
+87 27 extra: list[int] = [0, 5]
+89 28 print(reduce(add, xs, *extra))
+l 85 94
+96 30 print("TypeError", e)
+l 95 97
+98 26 try:
+f 34 99 14 main

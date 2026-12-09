@@ -5,7 +5,10 @@
 // does not read like the Python.
 //
 // reduce(): the initial value is counted, not a None sentinel (CPython's None is a real initial).
-// An initial of another type is a compile-time error (tests/rejects).
+// An initial of another type is a compile-time error (tests/rejects), and so is a call of
+// the wrong arity whose arguments are all written out (tests/rejects/reduce_arity.py, as mypy);
+// with a `*` argument the count is CPython's run-time TypeError. `initial=` is taken by keyword,
+// as CPython 3.14 takes it.
 module;
 
 #include "snakehead/check.hpp"
@@ -16,10 +19,10 @@ import snakehead;
 
 export namespace snk::functools_reduce_initial {
 
-// L7: def add(a: int, b: int) -> int:
+// L10: def add(a: int, b: int) -> int:
 snakehead::Int add(snakehead::Int a, snakehead::Int b);
 
-// L11: def main() -> None:
+// L14: def main() -> None:
 void main();
 
 }  // namespace snk::functools_reduce_initial

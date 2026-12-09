@@ -1,0 +1,9 @@
+snakehead-interface 1
+module itertools (../../stdlib/itertools.py)
+imports 
+def count(start: int, step: int) -> Iterator[int]: generator; noalloc; escapes start, step
+def islice[T](iterable: Iterator[T], args: tuple[int | None, ...]) -> Iterator[T]: may raise TypeError, IndexError, ValueError; may allocate; escapes iterable
+def _islice[T](it: Iterator[T], start: int, stop: int, step: int) -> Iterator[T]: generator; may raise ValueError, IndexError; may allocate; escapes it, start, stop, step
+def _advance[T](it: Iterator[T]) -> bool: may raise IndexError, ValueError; noalloc
+def _take[T](it: Iterator[T]) -> list[T]: may raise IndexError, ValueError; may allocate
+cpp-interface 7025aaaf292078abbac895d421ee6aff

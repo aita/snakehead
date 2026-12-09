@@ -1,0 +1,13 @@
+snakehead-interface 1
+module type_checking_annotations (type_checking_annotations.py)
+imports math string
+class Page: heap dataclass
+  field title: Template | None
+  field parts: list[Template]
+  dataclass eq repr; init(title: Template | None, parts: list[Template])
+def shifted(math: int) -> int: may raise RecursionError; noalloc
+def squares() -> list[int]: may raise RecursionError; may allocate
+def main() -> None: may raise RecursionError; may allocate
+def $init() -> None: may raise RecursionError; noalloc
+def $start() -> None: may raise RecursionError; may allocate
+cpp-interface a15b2baf69ef6b4d6320379e332414b0

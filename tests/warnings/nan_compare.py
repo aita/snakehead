@@ -1,7 +1,9 @@
 """SPEC.md 4.3 rows 5, 8 and 8a where CPython may answer otherwise (cpython-may-diff): tuples holding
 floats sorted, or compared as min/max keys; NamedTuples and ordered dataclasses with float fields;
-list index/count/remove of floats; dicts of floats compared; a float raised to a power in place.
-Floats alone sorted are CPython's order (row 9): no warning."""
+list index/count/remove of floats, a tuple's index/count and `in` of a dict's values;
+dicts of floats compared; a float raised to a power in place. Floats alone sorted are CPython's
+order (row 9), and a dataclass's __eq__ compares field by field as CPython 3.13+ does: no
+warning."""
 from dataclasses import dataclass
 from typing import NamedTuple
 
@@ -48,6 +50,8 @@ def main() -> None:
     b.v **= 1.5
     fs[0] **= 0.5
     print(x, b.v, fs)
+    t: tuple[float, ...] = (1.0, 2.0)
+    print(t.index(2.0), t.count(1.0), 1.0 in d.values())
 
 
 if __name__ == "__main__":

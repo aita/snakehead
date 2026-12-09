@@ -13,35 +13,35 @@ import snakehead;
 
 export namespace snk::override_default_dropped {
 
-// L4: class A:
+// L5: class A:
 struct A : snakehead::Object {
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
 
-    // L5: def g(self, x: float = 1.5, *, k: int = 2) -> float:
+    // L6: def g(self, x: float = 1.5, *, k: int = 2) -> float:
     virtual double g(double x = 1.5, snakehead::Int k = 2);
 
-    // L5: def g(self, x: float = 1.5, *, k: int = 2) -> float:
+    // L6: def g(self, x: float = 1.5, *, k: int = 2) -> float:
     virtual double snk_h_dflt_g(snakehead::Int snk_h_mask, double x, snakehead::Int k);
 
     void trace_fields(snakehead::Tracer&) const;
 };
 
-// L9: class D(A):
+// L10: class D(A):
 struct D : A {
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
 
-    // L10: def g(self, x: float, *, k: int) -> float:
+    // L11: def g(self, x: float, *, k: int) -> float:
     double g(double x, snakehead::Int k) override;
 
-    // L10: def g(self, x: float, *, k: int) -> float:
+    // L11: def g(self, x: float, *, k: int) -> float:
     double snk_h_dflt_g(snakehead::Int snk_h_mask, double x, snakehead::Int k) override;
 
     void trace_fields(snakehead::Tracer& t) const;
 };
 
-// L14: def main() -> None:
+// L15: def main() -> None:
 void main();
 
 // override_default_dropped.py's top, which the initialisation runs.
@@ -50,7 +50,7 @@ void snk_h_top();
 // The module's initialisation (override_default_dropped.py's top): it runs once, at the first import of the module (again after one that raised).
 void snk_h_init();
 
-// L34: main()
+// L35: main()
 void snk_h_start();
 
 }  // namespace snk::override_default_dropped

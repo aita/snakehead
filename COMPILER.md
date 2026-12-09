@@ -184,6 +184,26 @@ constants, Enums, exceptions, generators and generic functions, as in one module
   import: it leaves no marker and no read check in the module's initialisation, and the cycle
   machinery (`Front.load`) does not take it for one. The block may hold imports only yet (other
   statements are rejected). `tests/modules/typechecking` covers a type-only import in a cycle.
+  A name only such a block imports (nothing else at the module's level binds it,
+  `W.type_only_names`) is never bound when CPython runs the module, so a read of it that runs
+  is CPython's `NameError`. Snakehead warns of each such read (`always-raises`) and makes it
+  raise that `NameError`, with CPython's text, where it runs (
+  SPEC.md 8.1 item 25; it was a compile error). `W.runtime_reads` finds them in `Front.load`:
+  every load of the name in an expression (a call, `isinstance`, a base class, a decorator, a
+  default value, an old-style alias's value), but not an annotation of any kind (3.14
+  evaluates annotations lazily; a string annotation is a constant), a type parameter's bound,
+  nor where a function, lambda, comprehension or class body binds the name itself (its
+  parameters, assignments, `:=` targets, imports, classes; an `except ... as` name inside its
+  clause, as the clause's end deletes it). After the checker's last run,
+  `Front.type_only_guards` gives the warnings and finds each read's HIR expression by its place
+  (the innermost there, so `math.sqrt` is one read): `Guards.guard_block` takes it into a
+  temporary after an unconditional raise (`Guards.Never`), so what runs before it in the
+  statement still runs. A read with no expression of its own (folded away, or a class's base,
+  a decorator, a default or an alias's value, which the def or class statement evaluates)
+  raises before the innermost statement holding its line, or, at the module's level, before
+  the first statement after it. `tests/cases/type_checking_annotations.py` covers the allowed
+  uses, `tests/cases/type_checking_reads.py` and `tests/warnings/type_checking_reads.py` the
+  reads, `tests/expect/raise/type_checking_{base,alias,default}.py` the module-level ones.
 - **Shadowing** (SPEC.md 3.4). The search path is the program's
   directory, the user's paths (`paths=`, `SNAKEHEADPATH`), then `stdlib/` (`Front.search_dirs`).
   A module beside the program shadows the standard module of the same name, as CPython's
@@ -307,7 +327,7 @@ constants, Enums, exceptions, generators and generic functions, as in one module
     - A module without variables gets nothing, and its C++ does not change.
   - **Its C++.** The variables are `inline T name{};` at namespace scope (also in the header form's header), private ones in the module's exported part too (MSVC does not define an inline variable of a module interface that is not exported; no other module may name it, `Restrictions`): after the classes, whose types they may hold, before the out-of-line methods, the generators and the functions.
     - A list, dict, set or frozenset (alone or in a tuple) starts null (`snakehead::list<T>::of_object(nullptr)`) and is allocated by its assignment in the initialisation: nothing is allocated during static initialisation, where it would be on the heap unrooted until the initialisation registers the tracer. A union holding None (`list[int] | None`) starts as None, another union as its first member's value (`Decls.var_decl`).
-    - Every read and assignment names a variable fully qualified (`::snk_u_m::name`), in its own module too: in a method, a member of the class with the same name (a field, a method) would hide the unqualified name.
+    - Every read and assignment names a variable fully qualified (`::snk::m::name`), in its own module too: in a method, a member of the class with the same name (a field, a method) would hide the unqualified name.
     - The top is the function `snk_h_top`. `snk_h_init` checks the flag, registers the tracer once, calls it, and clears the flag if it raised.
     - A method that reads one is defined out of line (`Module_order`).
     - Those holding references are roots of the collector: the module's `snk_h_trace`, which its initialisation registers (`snakehead::add_root_tracer`). An assignment shades the value (the write barrier), and a value stored into one escapes (`Escape`).
@@ -709,7 +729,14 @@ supported module is Snakehead source shipped with the compiler in `stdlib/` (`St
     a nan key ends its group as in CPython. Known gap: a list holding one nan object several
     times in a row is one group in CPython (identity) and one group per element compiled; the
     same holds when the key function returns one shared nan object (`key=lambda x: nan`).
-  - `functools`: `reduce`.
+  - `functools`: `reduce` (`initial` by position or, as in CPython 3.14, by keyword).
+  - `reduce` and `islice` count their optional arguments with `*args` (no value
+    of the argument type stands for "not given"). typeshed gives them overloads, so mypy
+    rejects a call of the wrong arity; `Check.std_counted_args` rejects it too when the call
+    writes every argument out, with CPython's TypeError text. With a `*` argument the count is
+    known only when the call runs, and the function raises CPython's TypeError (mypy accepts
+    such a call). `tests/cases/std_counted_args.py`, `tests/rejects/reduce_arity*.py`,
+    `islice_arity_*.py`.
   - `operator`: `lt`, `le`, `eq`, `ne`, `ge`, `gt`, `add`, `sub`, `mul`, `truediv`, `floordiv`,
     `mod`, `neg`, `pos`, `abs`, `and_`, `or_`, `xor`, `invert`, `lshift`, `rshift`, `index`,
     typed for the values snakehead's operators take; `contains`, `countOf`, `indexOf` (CPython's
@@ -2030,7 +2057,7 @@ order, with the order Python evaluates them in.
 - An override's defaults: a call that leaves an argument out takes the
   default of the receiver's class. Where the methods of an override family (the top method and
   every override below it, in one module) disagree on a default, another value or none, each
-  method gets a trampoline `__snk_dflt_<name>(mask, params...)`, virtual as the method is
+  method gets a trampoline `snk_h_dflt_<name>(mask, params...)` (a hidden name), virtual as the method is
   (`Decl.add_default_trampolines`): it fills the parameters the mask names with its own class's
   defaults, raises CPython's `TypeError` for those it has none for (positional ones reported
   first, as `missing_arguments` in Python/ceval.c does), and calls its method. A call through a
@@ -2174,9 +2201,9 @@ are rejected.
     some of its own constrained (on such a class or a non-generic one): each combination is an
     overload of a hidden member, the constrained types concrete and the rest still template
     parameters, declared in the class and defined after it
-    (`template <class A> inline snakehead::Int Holder<A>::__snk_twice_mono(snakehead::Int x)`);
+    (`template <class A> inline snakehead::Int Holder<A>::snk_h_twice_mono(snakehead::Int x)`);
     the method is a member template defined in the class that forwards to it
-    (`template <class U> U twice(U x) { return __snk_twice_mono(x); }`).
+    (`template <class U> U twice(U x) { return snk_h_twice_mono(x); }`).
   - A plain generic method on a class whose type parameters are all constrained
     (`class Box[T: (int, float)]` with `def bump[U]`): each combination of the class's is an
     explicit specialisation of the member template for that class, still a template of the
@@ -2462,6 +2489,10 @@ the hints it found into the syntax tree, and the checker checks that tree as usu
   `__init__` declares the fields), `super().__init__`, function values (a placeholder type per
   function, a lambda or a nested `def`, each call an instance) and generators (their yields)
   go the same way. The roots are the templates whose parameters are all written (`main`).
+  A call is typed by its instance's own result, narrower than the signature that joins every
+  call's (`to_base(Sub())` is a `Sub` where `to_base(None)` makes the result `Sub | None`), so
+  an inference run does not reject `x is None` of a value that is never None: the final check,
+  on the written hints, does.
 - **Runs start over.** What a run cannot settle at once it records in `Implicit` and starts
   again: a recursive call before any return is known (`Implicit.Pending`: the statement is left
   out, and the next run uses the returns that did not wait), a partial type settled by its first
@@ -2766,8 +2797,8 @@ that needs the type expected to be checked (a lambda, an empty literal).
 - **Int arithmetic wraps modulo 2**64** (SPEC.md 3.3, 8.1 item 20), as
   `i64`'s does: `+ - *`, unary minus, `abs()`, `<<`, `**`, `sum()`, `round(n, -k)`, and `//`,
   `%`, `divmod()` with the most negative int `// -1` itself and `% -1` 0. Nothing raises
-  OverflowError but the conversions (`int()` of a large float or str, `round()` of a large
-  float). A wrapped value can pass an index check where CPython's would fail (`xs[i * 4]` with
+  OverflowError but the conversions (`int()` of a large float, `round()` of a large float);
+  `int()` of a str beyond 64 bits is a catchable ValueError. A wrapped value can pass an index check where CPython's would fail (`xs[i * 4]` with
   `i = 2**62 + 1` reads `xs[4]`; CPython raises IndexError). `snakehead::Int` computes `+ - *` on 64 unsigned bits, so no signed C++ overflow
   (undefined behaviour) is evaluated, and the raise sets and `fails` flags list none of it. A
   `range()` loop whose step is not 1 or -1 steps with `snakehead::range_step`, which gives the
@@ -2800,12 +2831,29 @@ that needs the type expected to be checked (a lambda, an empty literal).
 - `abs()` of an int or a float; `abs()` of the most negative int wraps to itself.
 - `int(s)` and `float(s)` of a str take Python's syntax (surrounding whitespace, a sign,
   underscores between digits); another str is a ValueError fault with CPython's message, and an
-  int beyond 64 bits an OverflowError. `int(s, base)` takes CPython's bases 2 to 36, and 0 with
+  int beyond 64 bits a catchable ValueError ("int() result does not fit in 64 bits ..."
+  SPEC.md 8.1 item 20; `tests/expect/raise/int_str_too_big.py`). `int(s, base)` takes CPython's bases 2 to 36, and 0 with
   a `0x`/`0o`/`0b` prefix (a prefix of another base is a digit only where that base has it, as
   in CPython): another base is CPython's ValueError at run time, catchable; a constant one is
   also warned of when compiling (`always-raises`, owner, as for a constant zero
   divisor or negative shift count; `tests/cases/int_base.py`, `tests/cases/constant_raises.py`,
   `tests/warnings/int_base_range.py`).
+- **A constant that always raises** (`W.always_raises`: a division or modulo by a zero int or
+  float, or a shift by a negative int, of literals, signs, `+ - *` and the module's `Final`
+  constants of them). A `Final` of one is no constant but a variable the module's
+  initialisation computes, so it raises there, as in CPython (it was the misleading "does not
+  fold to a 64-bit int"), and so is a `Final` that names it. A def's default value of one is
+  evaluated once, where the def runs, as CPython evaluates defaults: `Check.def_time_raises`
+  puts it into the module's initialisation as a statement at the def (a top-level def's, or a
+  top-level class's methods'), where it raises, so no call follows; before, the program ran
+  on and each call that left the argument out raised. A nested def's default already ran where
+  the def does. Other defaults are constants, which read the same however often. Known gap: a
+  method's default raises in a frame named `<module>`, where CPython names the class body's
+  frame by the class. A method's default that reads a name its class body binds (a field, a
+  method) is rejected (`Decl.module_shape`, "not supported yet"): CPython reads the class's
+  value there, where Snakehead reads module names only (review;
+  `tests/rejects/default_class_name.py`). `tests/expect/raise/final_divide_zero.py`,
+  `final_shift_negative.py`, `default_divide_zero.py`.
 - `assert cond` and `assert cond, "message"`: a failed assert is an AssertionError fault; the
   message, a str, is made only then.
 - **Raising a built-in fault** (decision 2): `raise ValueError("bad")` in any module, and
@@ -8102,7 +8150,7 @@ and `run` build a header and a source per module unless it is given. Three chang
   names, and at most those (`Build.generate`'s `interface_imports`, `Build.interfaces_closure`),
   so a chain of modules no longer serialises its interfaces: only the modules a declaration
   reads do. A module's initialization is unaffected: the generated code calls each imported
-  module's `__snk_init` itself, and C++ import declarations only carry names. An importer's
+  module's `snk_h_init` itself, and C++ import declarations only carry names. An importer's
   object is still keyed by its whole Python import closure when it is an implementation unit,
   whose bodies can call anything imported; an interface's key holds the interfaces it names.
 

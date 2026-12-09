@@ -13,16 +13,16 @@ import snakehead;
 
 namespace snk::override_default_dropped {
 
-// L5: def g(self, x: float = 1.5, *, k: int = 2) -> float:
+// L6: def g(self, x: float = 1.5, *, k: int = 2) -> float:
 double A::g(double x, snakehead::Int k)
 {
-    static constexpr snakehead::Function fn_{"g", "override_default_dropped.py", 5};
+    static constexpr snakehead::Function fn_{"g", "override_default_dropped.py", 6};
     SNK_FRAME(double);
     SNK_ENTER();
     return x + snakehead::to_float(k);
 }
 
-// L5: def g(self, x: float = 1.5, *, k: int = 2) -> float:
+// L6: def g(self, x: float = 1.5, *, k: int = 2) -> float:
 double A::snk_h_dflt_g(snakehead::Int snk_h_mask, double x, snakehead::Int k)
 {
     SNK_LIB_FRAME(double);
@@ -33,10 +33,10 @@ double A::snk_h_dflt_g(snakehead::Int snk_h_mask, double x, snakehead::Int k)
     if ((snk_h_mask & 2) != 0) {
         k = 2;
     }
-    // L5: def g(self, x: float = 1.5, *, k: int = 2) -> float:
+    // L6: def g(self, x: float = 1.5, *, k: int = 2) -> float:
     //         return x + k
     double g_1 = g(x, k);
-    SNK_CHECK(5);
+    SNK_CHECK(6);
     return g_1;
 }
 
@@ -49,42 +49,42 @@ const snakehead::Descriptor A::descriptor{"A", nullptr, &A::gc_type, "__main__",
                                           snakehead::Kind::Class, 0,
                                           snakehead::object_offset_of<A>};
 
-// L10: def g(self, x: float, *, k: int) -> float:
+// L11: def g(self, x: float, *, k: int) -> float:
 double D::g(double x, snakehead::Int k)
 {
-    static constexpr snakehead::Function fn_{"g", "override_default_dropped.py", 10};
+    static constexpr snakehead::Function fn_{"g", "override_default_dropped.py", 11};
     SNK_FRAME(double);
     SNK_ENTER();
     return -x - snakehead::to_float(k);
 }
 
-// L10: def g(self, x: float, *, k: int) -> float:
+// L11: def g(self, x: float, *, k: int) -> float:
 double D::snk_h_dflt_g(snakehead::Int snk_h_mask, double x, snakehead::Int k)
 {
     SNK_LIB_FRAME(double);
     SNK_ENTER();
     if ((snk_h_mask & 3) == 3) {
-        // L10: def g(self, x: float, *, k: int) -> float:
+        // L11: def g(self, x: float, *, k: int) -> float:
         //          return -x - k
         SNK_RAISE(snakehead::exception_with<snakehead::TypeError>(snakehead::box(snakehead::str("D.g() missing 1 required positional argument: 'x'"))),
-                  10);
+                  11);
     }
     if ((snk_h_mask & 3) == 1) {
-        // L10: def g(self, x: float, *, k: int) -> float:
+        // L11: def g(self, x: float, *, k: int) -> float:
         //          return -x - k
         SNK_RAISE(snakehead::exception_with<snakehead::TypeError>(snakehead::box(snakehead::str("D.g() missing 1 required positional argument: 'x'"))),
-                  10);
+                  11);
     }
     if ((snk_h_mask & 3) == 2) {
-        // L10: def g(self, x: float, *, k: int) -> float:
+        // L11: def g(self, x: float, *, k: int) -> float:
         //          return -x - k
         SNK_RAISE(snakehead::exception_with<snakehead::TypeError>(snakehead::box(snakehead::str("D.g() missing 1 required keyword-only argument: 'k'"))),
-                  10);
+                  11);
     }
-    // L10: def g(self, x: float, *, k: int) -> float:
+    // L11: def g(self, x: float, *, k: int) -> float:
     //          return -x - k
     double g_1 = g(x, k);
-    SNK_CHECK(10);
+    SNK_CHECK(11);
     return g_1;
 }
 
@@ -100,30 +100,30 @@ const snakehead::Descriptor D::descriptor{"D", &A::descriptor, &D::gc_type, "__m
                                           snakehead::Kind::Class, 0, snakehead::object_offset_of<D>,
                                           1, snakehead::ancestors<A>};
 
-// L14: def main() -> None:
+// L15: def main() -> None:
 void main()
 {
-    static constexpr snakehead::Function fn_{"main", "override_default_dropped.py", 14};
+    static constexpr snakehead::Function fn_{"main", "override_default_dropped.py", 15};
     SNK_FRAME(void);
     SNK_ENTER();
     snakehead::stack<A> a_obj;
     snakehead::stack<D> d_obj;
     A* a = a_obj.make();
-    // L16: print(a.g())
+    // L17: print(a.g())
     double snk_h_dflt_g_1 = a->snk_h_dflt_g(3, 1.5, 2);
-    SNK_CHECK(16);
+    SNK_CHECK(17);
     snakehead::print(snk_h_dflt_g_1);
     A* d = d_obj.make();
-    // L18: print(d.g(3.0, k=1))
+    // L19: print(d.g(3.0, k=1))
     double g_1 = d->g(3.0, 1);
-    SNK_CHECK(18);
+    SNK_CHECK(19);
     snakehead::print(g_1);
     snakehead::try_(
         [&] {
             SNK_FRAME(void);
-            // L20: print(d.g(k=1))
+            // L21: print(d.g(k=1))
             double snk_h_dflt_g_2 = d->snk_h_dflt_g(1, 1.5, 1);
-            SNK_CHECK(20);
+            SNK_CHECK(21);
             snakehead::print(snk_h_dflt_g_2);
         },
         snakehead::except<snakehead::TypeError>([&](snakehead::TypeError* e) {
@@ -133,9 +133,9 @@ void main()
     snakehead::try_(
         [&] {
             SNK_FRAME(void);
-            // L24: print(d.g(2.0))
+            // L25: print(d.g(2.0))
             double snk_h_dflt_g_3 = d->snk_h_dflt_g(2, 2.0, 2);
-            SNK_CHECK(24);
+            SNK_CHECK(25);
             snakehead::print(snk_h_dflt_g_3);
         },
         snakehead::except<snakehead::TypeError>([&](snakehead::TypeError* e) {
@@ -145,9 +145,9 @@ void main()
     snakehead::try_(
         [&] {
             SNK_FRAME(void);
-            // L28: print(d.g())
+            // L29: print(d.g())
             double snk_h_dflt_g_4 = d->snk_h_dflt_g(3, 1.5, 2);
-            SNK_CHECK(28);
+            SNK_CHECK(29);
             snakehead::print(snk_h_dflt_g_4);
         },
         snakehead::except<snakehead::TypeError>([&](snakehead::TypeError* e) {
@@ -155,7 +155,7 @@ void main()
         }));
     SNK_PASS
     d->snk_h_dflt_g(2, 4.0, 2);
-    SNK_CHECK(31);
+    SNK_CHECK(32);
 }
 
 // override_default_dropped.py's top, which the initialisation runs.
@@ -165,7 +165,7 @@ void snk_h_top()
     SNK_FRAME(void);
     SNK_ENTER();
     ::snk::override_default_dropped::main();
-    SNK_CHECK(34);
+    SNK_CHECK(35);
 }
 
 // The module's initialisation (override_default_dropped.py's top): it runs once, at the first import of the module (again after one that raised).
@@ -182,12 +182,12 @@ void snk_h_init()
     }
 }
 
-// L34: main()
+// L35: main()
 void snk_h_start()
 {
     SNK_LIB_FRAME(void);
     ::snk::override_default_dropped::snk_h_init();
-    SNK_CHECK(34);
+    SNK_CHECK(35);
 }
 
 }  // namespace snk::override_default_dropped

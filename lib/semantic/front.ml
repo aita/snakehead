@@ -24,6 +24,10 @@ module A = Syntax.Ast
 module W = Syntax.Ast_walk
 open Hir
 
+(* The run-time reads of names only an `if TYPE_CHECKING:` block imports, by module:
+   (name, place). *)
+let type_only_reads : (string, (string * A.loc) list) Hashtbl.t = Hashtbl.create 4
+
 let error = Syntax.Diag.error
 
 (* The module's C++ name: the file's name made an identifier (my-prog -> my_prog,
@@ -660,6 +664,12 @@ and load_unit ?(again = false) st (u : unit_) =
             subs () @ copies
         end
       | _ -> [ s ] in
+  (* a name only an `if TYPE_CHECKING:` block imports is never bound when CPython runs the
+     module: a read of it that runs is CPython's NameError. type_only_guards warns of
+     each read and makes it raise that NameError where it runs; annotations are not run (3.14
+     evaluates them lazily). *)
+  let reads = W.runtime_reads (W.type_only_names ast.body) ast.body in
+  Hashtbl.replace type_only_reads u.cname reads;
   let body = List.concat_map (fun (s : A.stmt) ->
       match s.s with
       | A.Import _ | A.ImportFrom _ -> import_stmts s
@@ -1301,6 +1311,96 @@ type top_read = TRead of A.loc | TSource of A.loc | TImport of int  (** the impo
 
    `from m import *` of a module still initialising stays a compile-time rejection: CPython binds
    the names bound so far, which the program's names do not follow. *)
+(* Each such read raises CPython's NameError where it runs: the HIR expression made of it (the
+   first, innermost, at its place) in a temporary after an unconditional raise (Guards); a read
+   with no expression of its own left (folded, or a class's base, a decorator or a default the
+   def or class statement evaluates) raises before the statement holding it. *)
+let type_only_guards (checked : (unit_ * module_) list) =
+  List.iter (fun ((u : unit_), (m : module_)) ->
+      match Hashtbl.find_opt type_only_reads u.cname with
+      | None | Some [] -> ()
+      | Some reads ->
+        let saved = !Syntax.Diag.file in
+        Syntax.Diag.file := u.display;
+        List.iter (fun (n, loc) ->
+            Syntax.Diag.warn Syntax.Diag.Raises loc
+              ~hint:(Printf.sprintf "import %s outside the `if TYPE_CHECKING:` block, or name it in annotations only" n)
+              "%s is only imported for type checking (in `if TYPE_CHECKING:`): this read raises NameError (name '%s' is not defined) when it runs, as in CPython" n n) reads;
+        Syntax.Diag.file := saved;
+        let at = Hashtbl.create 8 in
+        List.iter (fun (n, (l : A.loc)) -> Hashtbl.replace at (l.line, l.col) n) reads;
+        let read n : Guards.read = { md = u.cname; bound = Guards.Never; err = "NameError"; message = Printf.sprintf "name '%s' is not defined" n } in
+        let found = Hashtbl.create 8 in
+        let guard_body (b : stmt list) =
+          let seen = Hashtbl.create 4 in
+          fst (Guards.guard_block ~need:(fun (e : expr) ->
+              let k = (e.loc.line, e.loc.col) in
+              match Hashtbl.find_opt at k with
+              | Some n when not (Hashtbl.mem seen k) -> Hashtbl.replace seen k (); Hashtbl.replace found k (); [ read n ]
+              | _ -> []) b) in
+        let funcs = List.filter_map (function IFunc f -> Some f | _ -> None) m.items in
+        let meths = List.concat_map (function IClass c -> c.methods | _ -> []) m.items in
+        List.iter (fun ((f : func), _) -> f.body <- guard_body f.body) m.closures;
+        List.iter (fun ((f : func), _) -> f.body <- guard_body f.body) m.method_closures;
+        List.iter (fun (mt : meth) -> mt.mbody <- guard_body mt.mbody) meths;
+        List.iter (fun (f : func) -> f.body <- guard_body f.body) funcs;
+        (* the rest: before the innermost statement holding the read, in the innermost body *)
+        let left = List.filter (fun (_, (l : A.loc)) -> not (Hashtbl.mem found (l.line, l.col))) reads in
+        let rec place line g (b : stmt list) : stmt list option =
+          let holds (s : stmt) = s.sloc.line <= line && line <= max s.sloc.line s.sloc.end_line in
+          if not (List.exists holds b) then None
+          else
+            Some (List.concat_map (fun (s : stmt) ->
+                if not (holds s) then [ s ]
+                else
+                  let inner = ref false in
+                  let sub (x : stmt list) = match (if !inner then None else place line g x) with
+                    | Some y -> inner := true; y
+                    | None -> x in
+                  let s' = { s with s = (match s.s with
+                      | If (c, a, o) -> let a = sub a in If (c, a, sub o)
+                      | While (c, x) -> While (c, sub x)
+                      | ForRange (v, a, z, st, x) -> ForRange (v, a, z, st, sub x)
+                      | ForList (v, x, y) -> ForList (v, x, sub y)
+                      | ForIter (v, x, y) -> ForIter (v, x, sub y)
+                      | With (a, v, en, ex, x) -> With (a, v, en, ex, sub x)
+                      | Try (x, hs, o, f) ->
+                        let x = sub x in
+                        let hs = List.map (fun (h : handler) -> { h with hbody = sub h.hbody }) hs in
+                        let o = sub o in
+                        Try (x, hs, o, sub f)
+                      | d -> d) } in
+                  if !inner then [ s' ] else [ g; s' ]) b) in
+        let bodies : (unit -> stmt list) list * (stmt list -> unit) list =
+          ( List.map (fun ((f : func), _) () -> f.body) m.closures @ List.map (fun ((f : func), _) () -> f.body) m.method_closures
+            @ List.map (fun (mt : meth) () -> mt.mbody) meths @ List.map (fun (f : func) () -> f.body) funcs,
+            List.map (fun ((f : func), _) b -> f.body <- b) m.closures @ List.map (fun ((f : func), _) b -> f.body <- b) m.method_closures
+            @ List.map (fun (mt : meth) b -> mt.mbody <- b) meths @ List.map (fun (f : func) b -> f.body <- b) funcs ) in
+        (* whether a line is inside a def's body (not its decorators or defaults) *)
+        let rec in_body line (b : A.stmt list) =
+          List.exists (fun (s : A.stmt) ->
+              match s.s with
+              | A.FunctionDef { body = first :: _ as body; _ } ->
+                (first.sloc.line <= line && line <= s.sloc.end_line) || in_body line body
+              | A.ClassDef c -> in_body line c.cbody
+              | _ -> List.exists (in_body line) (W.blocks s)) b in
+        let top = ref [] in
+        List.iter (fun (n, (l : A.loc)) ->
+            let g = Guards.guard (read n) l in
+            let rec go gets sets =
+              match (gets, sets) with
+              | get :: gets, set :: sets -> (match place l.line g (get ()) with Some b -> set b | None -> go gets sets)
+              | _ ->
+                (* a class's base, a def's decorator or default, an alias's value: the def or
+                   class statement has none of its own; the read raises before the first
+                   statement after it *)
+                if not (in_body l.line u.ast.body) then top := (l.line, [ g ]) :: !top in
+            go (fst bodies) (snd bodies)) left;
+        if !top <> [] then
+          match List.find_opt (fun (f : func) -> f.name = Names.hidden "init" && f.extern = None) funcs with
+          | Some f -> f.body <- Guards.before_lines (List.rev !top) f.body
+          | None -> ()) checked
+
 let cycle_guards st (cycles : unit_ list list) (checked : (unit_ * module_) list) =
   let scc = Hashtbl.create 16 in
   List.iter (fun (c : unit_ list) ->
@@ -1913,7 +2013,7 @@ let cycle_guards st (cycles : unit_ list list) (checked : (unit_ * module_) list
         | Some (a, _) -> Option.value (flag ()) ~default:(Guards.Line a)
         | None -> Guards.Line l)
       | None -> Option.value (flag ()) ~default:Guards.Finished in
-    (match b with Guards.Line _ | Guards.Finished -> Hashtbl.replace marked md () | Guards.Flag _ -> ());
+    (match b with Guards.Line _ | Guards.Finished -> Hashtbl.replace marked md () | Guards.Flag _ | Guards.Never -> ());
     b in
   let read_of ~reader md x : Guards.read =
     let u = Hashtbl.find by_cname md in
@@ -2258,6 +2358,7 @@ let load_program ?(project : Project.t = Project.empty) source : program =
     with Syntax.Diag.Error (l, _) as ex ->
       if Infer.retry_at inferred ~file:!Syntax.Diag.file l then attempt () else raise ex in
   let modules = Syntax.Timing.phase "check" attempt in
+  type_only_guards (List.combine st.order modules);
   if cycles <> [] then Syntax.Timing.phase "cycle guards" (fun () -> cycle_guards st cycles (List.combine st.order modules));
   let root_m = List.nth modules (List.length modules - 1) in
   let p = { name = prog_name; root = root_m; modules } in

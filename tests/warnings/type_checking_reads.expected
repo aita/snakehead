@@ -1,0 +1,4 @@
+tests/warnings/type_checking_reads.py:15:12: warning: always raises: math is only imported for type checking (in `if TYPE_CHECKING:`): this read raises NameError (name 'math' is not defined) when it runs, as in CPython [always-raises]
+  hint: import math outside the `if TYPE_CHECKING:` block, or name it in annotations only
+tests/warnings/type_checking_reads.py:36:7: warning: always raises: pi is only imported for type checking (in `if TYPE_CHECKING:`): this read raises NameError (name 'pi' is not defined) when it runs, as in CPython [always-raises]
+  hint: import pi outside the `if TYPE_CHECKING:` block, or name it in annotations only
