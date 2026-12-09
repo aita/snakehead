@@ -23,11 +23,12 @@ spawner: may raise Exception, TaskCancelled, FetchError, ValueError, Oops, Index
 Score.__init__: noraise; may allocate: line 184 allocates a list
 twice: may raise Exception, TaskCancelled, FetchError, ValueError, Oops, IndexError; may allocate: line 187 is a generator, whose call allocates its frame
 scaled: may raise Exception, TaskCancelled, FetchError, ValueError, Oops, IndexError; may allocate: line 193 is a generator, whose call allocates its frame
-scorer: may raise Exception, TaskCancelled, FetchError, ValueError, Oops, IndexError; may allocate: line 199 is a generator, whose call allocates its frame
-meddler: may raise Exception, TaskCancelled, FetchError, ValueError, Oops, IndexError; may allocate: line 225 is a generator, whose call allocates its frame
+tagged: noraise; may allocate: line 199 is a generator, whose call allocates its frame
+scorer: may raise Exception, TaskCancelled, FetchError, ValueError, Oops, IndexError; may allocate: line 204 is a generator, whose call allocates its frame
+meddler: may raise Exception, TaskCancelled, FetchError, ValueError, Oops, IndexError; may allocate: line 231 is a generator, whose call allocates its frame
 Lost.__init__: noraise; noalloc
-host_exceptions: noraise; may allocate: line 245 allocates a str
-setup: may raise Exception, TaskCancelled; may allocate: line 258 calls host_exceptions, which allocates a str (line 245)
-churn: noraise; may allocate: line 290 allocates a list
+host_exceptions: noraise; may allocate: line 251 allocates a str
+setup: may raise Exception, TaskCancelled; may allocate: line 264 calls host_exceptions, which allocates a str (line 251)
+churn: noraise; may allocate: line 296 allocates a list
 Counter_tick: may raise Exception, TaskCancelled, FetchError, ValueError, Oops, IndexError; may allocate: line 42 is a generator, whose call allocates its frame
 Counter_double: may raise Exception, TaskCancelled, FetchError, ValueError, Oops, IndexError; may allocate: line 48 is a generator, whose call allocates its frame

@@ -196,6 +196,11 @@ async def scaled[T: (int, float)](x: T) -> T:
     return x * 2
 
 
+async def tagged[T: (int, float), U](x: T, tag: U) -> T:
+    # only some type parameters constrained: each combination a partial specialisation
+    return x * 2 + len([tag, tag])
+
+
 async def scorer(sc: Score) -> None:
     # awaits inside larger expressions: operands, arguments, an f-string, an augmented
     # assignment to a field (read before the task waits), a condition
@@ -218,6 +223,7 @@ async def scorer(sc: Score) -> None:
         print("scorer finally", w, frame())
     print("scorer twice", await twice("ab"), await twice(3), frame())
     print("scorer scaled", await scaled(2), await scaled(1.5), frame())
+    print("scorer tagged", await tagged(2, "t"), await tagged(1.5, [0]), frame())
     cc = Counter()
     print("scorer counter", await cc.double(3), await cc.double(2.5), cc.ticks, frame())
 

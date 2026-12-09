@@ -281,7 +281,10 @@ let lower_mono (m : module_) src (f : func) : C.decl list =
         g.raises <- f.raises; g.fails <- f.fails; g.unsafe <- f.unsafe;
         match lower_func m src g with
         | C.DFunc d ->
-          C.DFunc { d with comment = []; name = func_decl_cpp f ^ "<" ^ String.concat ", " (List.map cty tys) ^ ">"; prefix = "template <> inline " }
+          (* an explicit specialisation repeats no default argument: the template's declaration
+             has them (C++ rejects a redefinition) *)
+          let params = param_decls ~by_value:(assigned_params g.fsig.params g.body) ~defaults:false g.fsig.params in
+          C.DFunc { d with comment = []; params; name = func_decl_cpp f ^ "<" ^ String.concat ", " (List.map cty tys) ^ ">"; prefix = "template <> inline " }
         | d -> d) f.mono in
     decl :: List.concat_map (fun d -> [ C.DBlank; d ]) specs
   else begin
@@ -348,10 +351,22 @@ let lower_closure ?(out_of_line = false) (m : module_) src (f : func) : C.decl *
   else (C.DStruct (header_comment src ~decorators:[] f.floc_, struct_name, None, fields @ [ C.MFunc call; C.MBlank; trace_method fields ],
                    Some (def_id m f.floc_)), [])
 
+(* The C++ type arguments of combination [tys] of [f] (Hir.func.mono) whose instance is [g]: each
+   constrained type parameter's type, the ones the combination keeps by name. *)
+let mono_args (f : func) (tys : ty list) (g : func) =
+  let keep = List.map (fun (t : Syntax.Ast.type_param) -> t.tname) g.fast.type_params in
+  let rest = ref tys in
+  List.map (fun (t : Syntax.Ast.type_param) ->
+      if List.mem t.tname keep then Semantic.Names.cpp t.tname
+      else match !rest with
+        | ty :: tl -> rest := tl; cty ty
+        | [] -> internal "%s: fewer types than constrained type parameters" f.name) f.fast.type_params
+
 (* A generator: a heap object whose next() is a switch-based state machine. With [specialise]
-   (the type arguments of a combination of a constrained generic generator), the state
-   machine is an explicit specialisation of the generator's class template. *)
-let lower_generator ?(deferred = false) ?(specialise : ty list option = None) (m : module_) src (f : func) : C.decl list * C.decl list =
+   (the type arguments of a combination of a constrained generic generator, as C++), the
+   state machine is an explicit specialisation of the generator's class template; a partial one
+   where the combination keeps type parameters (those of [f]). *)
+let lower_generator ?(deferred = false) ?(specialise : string list option = None) (m : module_) src (f : func) : C.decl list * C.decl list =
   in_fact_scope (fact_owner_func f) @@ fun () ->
   let elt = Option.get f.generator in
   let closes = gen_closes f in
@@ -436,15 +451,18 @@ let lower_generator ?(deferred = false) ?(specialise : ty list option = None) (m
      constrained one: an explicit specialisation, `template <> struct G<Int>` *)
   let head, struct_name, gtype =
     match specialise with
-    | Some tys ->
-      let name = gname ^ "<" ^ String.concat ", " (List.map cty tys) ^ ">" in
-      ("template <> ", "template <> " ^ name, name)
+    | Some args ->
+      let name = gname ^ "<" ^ String.concat ", " args ^ ">" in
+      let head = if f.fast.type_params = [] then "template <> " else template_prefix f in
+      (head, head ^ name, name)
     | None ->
       let head = template_prefix f in
       let gtype = match f.fast.type_params with
         | [] -> gname
         | tps -> gname ^ "<" ^ String.concat ", " (List.map (fun (t : Syntax.Ast.type_param) -> Semantic.Names.cpp t.tname) tps) ^ ">" in
       (head, head ^ gname, gtype) in
+  (* an explicit (full) specialisation: its members defined outside it have no template head *)
+  let full = specialise <> None && f.fast.type_params = [] in
   (match Semantic.Cpp_shape.generator_member_clash f with
    | Some v -> internal "the local %s of generator %s is named as a member of its struct (Restrictions rejects it)" v.vname f.name
    | None -> ());
@@ -531,7 +549,7 @@ let lower_generator ?(deferred = false) ?(specialise : ty list option = None) (m
              C.DBlank :: C.DFunc { fn with name = gtype ^ "::" ^ fn.name; qual;
                                     (* a full specialisation's out-of-line member has no
                                        `template <>` of its own *)
-                                    prefix = (match specialise with Some _ -> fn.prefix | None -> head ^ fn.prefix) } :: ds)
+                                    prefix = (if full then fn.prefix else head ^ fn.prefix) } :: ds)
           | C.MBlank -> (ms, ds)
           | mem -> (mem :: ms, ds)) funcs ([], []) in
   ([ C.DStruct (comment, struct_name ^ " final", Some base,
@@ -552,10 +570,10 @@ let lower_generator ?(deferred = false) ?(specialise : ty list option = None) (m
     (* rescan: a generator's fields change without the write barrier, so a mark traces it again
        at its end *)
     C.DText (Printf.sprintf "%sconst snakehead::GcType %s::gc_type{sizeof(%s), &snakehead::trace_object<%s>, nullptr, true, 0, &%s::descriptor%s};"
-               (match specialise with Some _ -> "" | None -> head) gtype gtype gtype gtype
+               (if full then "" else head) gtype gtype gtype gtype
                (if closes then Printf.sprintf ", nullptr, false, nullptr, &snakehead::keep_suspended<%s>" gtype else ""));
     C.DText (Printf.sprintf "%sconst snakehead::Descriptor %s::descriptor{\"%s\", nullptr, &%s::gc_type, nullptr, 0, snakehead::Kind::Class, 0, snakehead::object_offset_of<%s>};"
-               (match specialise with Some _ -> "" | None -> head) gtype f.name gtype gtype) ], defs)
+               (if full then "" else head) gtype f.name gtype gtype) ], defs)
 
 (* A constrained generic generator (or async function) checked once per combination of its
    constraints (Hir.func.mono): the generator's class template declared, then an explicit
@@ -565,7 +583,7 @@ let lower_mono_generator ?(deferred = false) (m : module_) src (f : func) : C.de
   let primary = C.DText (Printf.sprintf "%sstruct %s;" (template_head f.fast.type_params) (func_decl_cpp f)) in
   let parts = List.map (fun (tys, (g : func)) ->
       g.raises <- f.raises; g.fails <- f.fails; g.unsafe <- f.unsafe;
-      lower_generator ~deferred ~specialise:(Some tys) m src g) f.mono in
+      lower_generator ~deferred ~specialise:(Some (mono_args f tys g)) m src g) f.mono in
   (primary :: List.concat_map (fun (ds, _) -> C.DBlank :: ds) parts,
    List.concat_map snd parts)
 
@@ -637,9 +655,46 @@ let lower_method_one ?(out_of_line = false) (m : module_) src (c : cls) (me : me
    the class, as an out-of-line method is. For a generic class's method the combination
    names the class's type arguments (the first ones, all of its parameters: Box<Int>), which
    specialises a non-template member (template <> Int Box<Int>::twice()); a method's own type
-   arguments, if any, come after them (template <> template <> Int Box<Int>::twice<Int>()). *)
+   arguments, if any, come after them (template <> template <> Int Box<Int>::twice<Int>()); a
+   method's own unconstrained ones stay template parameters of the specialisation (template <>
+   template <class U> Int Box<Int>::bump(U u)).
+   Where the combinations do not name all of the class's type arguments (a generic class none of
+   whose parameters is constrained), or the method keeps some of its own: C++ has no
+   partial specialisation of a member template, so each combination is an overload of a hidden
+   member, the constrained types concrete and the rest still template parameters, and the method
+   (a member template defined in the struct) forwards to it, so that calls stay as they are. *)
 let lower_method ?(out_of_line = false) (m : module_) src (c : cls) (me : meth) : C.member * C.decl list =
+  let ncls = List.length c.tparams in
+  let class_in = match me.mmono with
+    | (tys, g) :: _ -> List.length tys = ncls + List.length me.mast.type_params - List.length g.mast.type_params
+    | [] -> true in
+  let overloads = match me.mmono with
+    | (_, g) :: _ -> (not class_in && ncls > 0) || (g.mast.type_params <> [] && List.length me.mast.type_params > List.length g.mast.type_params)
+    | [] -> false in
   if me.mmono = [] then lower_method_one ~out_of_line m src c me
+  else if overloads then begin
+    let helper = Semantic.Names.cpp (Semantic.Names.hidden (me.mname ^ "_mono")) in
+    let parts = List.map (fun (_tys, (g : meth)) ->
+        let _, ds = lower_method_one ~out_of_line:true m src c g in
+        let params = param_decls ~by_value:(assigned_params g.msig.params g.mbody) ~defaults:false g.msig.params in
+        let decl = Printf.sprintf "%s%s %s(%s)%s;" (template_head g.mast.type_params) (cty g.msig.ret) helper
+            (String.concat ", " params) (if c.value then " const" else "") in
+        let ds = List.filter_map (function
+            | C.DFunc d -> Some (C.DFunc { d with name = cls_cpp c ^ "::" ^ helper; comment = [];
+                                                  prefix = template_head c.tparams ^ template_head g.mast.type_params ^ "inline " })
+            | _ -> None) ds in
+        (decl, ds)) me.mmono in
+    let params = param_decls ~by_value:(assigned_params me.msig.params []) me.msig.params in
+    let args = String.concat ", " (List.map (fun (p : param) -> p.pvar.cname_) me.msig.params) in
+    let call = helper ^ "(" ^ args ^ ")" in
+    let body = if me.msig.ret = TNone then call ^ ";" else "return " ^ call ^ ";" in
+    let qual = if c.value then " const" else "" in
+    let fwd = Printf.sprintf "%s%s %s(%s)%s { %s }" (template_head me.mast.type_params) (cty me.msig.ret)
+        (method_cpp_name me) (String.concat ", " params) qual body in
+    (C.MText (String.concat "
+" (List.map fst parts @ [ fwd ])),
+     List.concat_map snd parts)
+  end
   else begin
     let prefix = template_head me.mast.type_params
                  ^ (if me.mvirtual && c.chost = None && not (overrides_host c me) then "virtual " else "") in
@@ -647,7 +702,6 @@ let lower_method ?(out_of_line = false) (m : module_) src (c : cls) (me : meth) 
     let qual = (if c.value then " const" else if overrides_host c me then " override" else "") in
     let decl = C.MText (Printf.sprintf "%s%s %s(%s)%s;" prefix (cty me.msig.ret) (method_cpp_name me)
                           (String.concat ", " params) qual) in
-    let ncls = List.length c.tparams in
     let defs = List.concat_map (fun (tys, (g : meth)) ->
         let rec take k l = if k <= 0 then [] else match l with [] -> [] | x :: tl -> x :: take (k - 1) tl in
         let rec drop k l = if k <= 0 then l else match l with [] -> [] | _ :: tl -> drop (k - 1) tl in
@@ -660,7 +714,8 @@ let lower_method ?(out_of_line = false) (m : module_) src (c : cls) (me : meth) 
             | C.DFunc d -> Some (C.DFunc { d with
                 name = inst ^ "::" ^ method_cpp_name me
                        ^ (if mtys = [] then "" else "<" ^ String.concat ", " (List.map cty mtys) ^ ">");
-                prefix = (if ncls = 0 || mtys = [] then "template <> inline " else "template <> template <> inline ") })
+                prefix = (if g.mast.type_params <> [] then "template <> " ^ template_head g.mast.type_params ^ "inline "
+                          else if ncls = 0 || mtys = [] then "template <> inline " else "template <> template <> inline ") })
             | _ -> None) ds) me.mmono in
     (decl, defs)
   end
@@ -1056,7 +1111,12 @@ and lower_class_ ?(out_of_line = false) (m : module_) src (c : cls) : C.decl lis
          @ (if c.compared && Semantic.Types.gen_eq c && not (is_typeddict c) then [ C.MBlank; eq_method c ] else [])
          @ (if c.ordered then order_methods c else []))
     @ Structural.class_members c
-    @ List.concat_map (fun me -> [ C.MBlank; fst (lower_method ~out_of_line m src c me) ]) methods
+    @ List.concat_map (fun me ->
+        (* a method written as overloads and its forwarder: one member a line *)
+        C.MBlank :: (match fst (lower_method ~out_of_line m src c me) with
+            | C.MText t -> List.map (fun l -> C.MText l) (String.split_on_char '
+' t)
+            | mem -> [ mem ])) methods
     @ [ C.MBlank;
         trace_method ?base:(match c.base with
             | Some b when (not b.cbuiltin) && b.chost = None -> Some (cls_cpp b)
@@ -1372,8 +1432,9 @@ let lower_module ?entry ?runner ?(program_file = "") ?(hand_written_main = false
               List.concat_map (fun (g : func) ->
                   if g.mono <> [] then
                     C.DText (Printf.sprintf "%sstruct %s;" (template_head g.fast.type_params) (func_decl_cpp g))
-                    :: List.map (fun (tys, _) -> C.DText (Printf.sprintf "template <> struct %s<%s>;"
-                                                          (func_decl_cpp g) (String.concat ", " (List.map cty tys)))) g.mono
+                    :: List.map (fun (tys, (i : func)) -> C.DText (Printf.sprintf "%sstruct %s<%s>;"
+                                                          (if i.fast.type_params = [] then "template <> " else template_head i.fast.type_params)
+                                                          (func_decl_cpp g) (String.concat ", " (mono_args g tys i)))) g.mono
                   else [ C.DText (Printf.sprintf "struct %s;" (func_decl_cpp g)) ]) made_later @ [ C.DBlank ] else [] in
           List.concat closures @ fwd
           @ (if f.generator <> None then begin

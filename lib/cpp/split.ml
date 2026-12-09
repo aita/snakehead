@@ -142,9 +142,13 @@ let split_template_struct (comment, name, base, members, src) : decl list * decl
      || String.index_from_opt inner (String.index inner '<' + 1) '<' <> None
      || first_word after = "requires" then
     failwith ("internal error: a template head split cannot read: " ^ name);
-  let cls = match words (String.trim (String.sub name (k + 1) (String.length name - k - 1))) with
+  let cls = match words (String.trim after) with
     | n :: _ -> n | [] -> name in
-  let cls = cls ^ "<" ^ template_arguments head ^ ">" in
+  (* a partial specialisation (`template <class U> struct C<Int, U>`) names its class with
+     its own arguments, up to the last `>` (they may hold spaces after commas) *)
+  let cls = if String.contains cls '<' then
+      (let a = String.trim after in String.sub a 0 (String.rindex a '>' + 1))
+    else cls ^ "<" ^ template_arguments head ^ ">" in
   let moved = ref [] in
   let members = List.concat_map (function
       | MFunc f when not (copied f) ->

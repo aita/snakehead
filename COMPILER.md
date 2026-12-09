@@ -2131,15 +2131,32 @@ are rejected.
   calls and function values still name all the type arguments. A body that checks with the
   type parameters as they are stays one template
   (`tests/cases/generic_partial_constrained.py`).
-  Not yet: a method with a constrained type parameter of its own on a generic class with an
-  unconstrained one (`class Holder[A]` with `def twice[U: (int, float)]`), and its converse, a
-  generic method that needs a constrained class parameter concrete but has a type parameter of
-  its own that stays generic, and a generator or async def with only some parameters
-  constrained: C++ has no partial specialisation of a member function template or of a class
-  template, so these need overloads for methods too
-  (`tests/rejects/constrained_generic_class_param.py`,
-  `tests/rejects/generic_method_on_constrained_class.py`,
-  `tests/rejects/partial_generic_generator.py`).
+- The shapes that leave template parameters in a combination, where C++ has no partial
+  specialisation of a function or member template; calls stay as they are (no extra type
+  arguments) in each:
+  - A method's own constrained type parameters on a generic class none of whose parameters is
+    constrained (`class Holder[A]` with `def twice[U: (int, float)]`), or a method with only
+    some of its own constrained (on such a class or a non-generic one): each combination is an
+    overload of a hidden member, the constrained types concrete and the rest still template
+    parameters, declared in the class and defined after it
+    (`template <class A> inline snakehead::Int Holder<A>::__snk_twice_mono(snakehead::Int x)`);
+    the method is a member template defined in the class that forwards to it
+    (`template <class U> U twice(U x) { return __snk_twice_mono(x); }`).
+  - A plain generic method on a class whose type parameters are all constrained
+    (`class Box[T: (int, float)]` with `def bump[U]`): each combination of the class's is an
+    explicit specialisation of the member template for that class, still a template of the
+    method's own parameters
+    (`template <> template <class U> inline snakehead::Int Box<snakehead::Int>::bump(U u)`).
+    A method with only some of its own parameters constrained on such a class is not supported
+    yet (it would need both).
+  - A generator or async def with only some type parameters constrained: each combination is a
+    partial specialisation of the generator's class template
+    (`template <class U> struct doubles<snakehead::Int, U>`), with its `gc_type` and
+    `descriptor` templates of the kept parameters; calls are as for any generic generator
+    (`snakehead::make<doubles<snakehead::Int, snakehead::str>>`).
+
+  A generic class with only some of its own parameters constrained stays one template
+  (`tests/cases/generic_constrained_shapes.py`).
 - A generic function as a value where a function type is expected
   (`f: Callable[[list[int]], int] = first`): its type arguments from that type.
 - Closures in a generic function: their structs are templates of its type parameters; in one

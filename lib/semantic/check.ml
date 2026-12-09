@@ -7148,17 +7148,30 @@ and check_method menv (c : cls) (m : meth) : stmt list =
         let inside (l : A.loc) = l.line >= m.mloc.line && l.line <= m.mloc.end_line in
         let restore (cl, mc, inst) =
           mctx.closures <- cl; mctx.method_closures <- mc; pctx.instances <- inst in
-        if c.tparams <> [] then begin
+        (* the method's own type parameters that are not constrained: template parameters of
+           every combination *)
+        let mkeep = List.filter (fun (t : A.type_param) -> not (List.mem_assoc t.tname mconstrained)) m.mast.type_params in
+        if c.tparams <> [] && cconstrained = [] && mconstrained <> [] then begin
+          (* a method's own constrained type parameters on a generic class none of whose
+             type parameters is constrained: checked once per combination of the method's, the
+             class's parameters left as they are (each combination an overload, Lower.decls) *)
+          let saved = (mctx.closures, mctx.method_closures, pctx.instances) in
+          try fst (run ())
+          with Syntax.Diag.Error (l, _) when inside l -> restore saved; monomorphise_method ~keep:mkeep menv c m mconstrained
+        end
+        else if c.tparams <> [] then begin
           (* a generic class whose own type parameters are all constrained (and a method's
-             own ones, if it has any, all constrained). The class's fields are found with the
-             type parameters as they are (an operator of a constrained one with a constant keeps
-             it, soft_ops); a body that needs such an operator is checked once per combination of
-             the constrained parameters, each an explicit specialisation of the member template.
-             A generic class with an unconstrained parameter cannot be specialised so (C++ has no
-             partial specialisation of a member): it stays a template and is rejected where it
-             needs a per-type operation. *)
+             own ones, if it has any, all constrained or none). The class's fields are
+             found with the type parameters as they are (an operator of a constrained one with a
+             constant keeps it, soft_ops); a body that needs such an operator is checked once per
+             combination of the constrained parameters, each an explicit specialisation of the
+             member template (with the method's own unconstrained parameters still template
+             parameters). A generic class with only some parameters constrained cannot be
+             specialised so (C++ has no partial specialisation of a member), nor a method with
+             only some of its own constrained on a constrained class: it stays a template and is
+             rejected where it needs a per-type operation. *)
           if List.length cconstrained <> List.length c.tparams
-             || List.length mconstrained <> List.length m.mast.type_params then fst (run ())
+             || (mconstrained <> [] && mkeep <> []) then fst (run ())
           else begin
             let saved = (mctx.closures, mctx.method_closures, pctx.instances) in
             let saved_fields = c.fields in
@@ -7175,16 +7188,16 @@ and check_method menv (c : cls) (m : meth) : stmt list =
                  combination gives *)
               let init = m.mname = "__init__" in
               if init then c.fields <- saved_fields;
-              let b = monomorphise_method ~discover:init menv c m (cconstrained @ mconstrained) in
+              let b = monomorphise_method ~discover:init ~keep:mkeep menv c m (cconstrained @ mconstrained) in
               note ();
               b
           end
         end
-        else if mconstrained = [] || List.length mconstrained <> List.length m.mast.type_params then fst (run ())
+        else if mconstrained = [] then fst (run ())
         else begin
           let saved = (mctx.closures, mctx.method_closures, pctx.instances) in
           try fst (run ())
-          with Syntax.Diag.Error (l, _) when inside l -> restore saved; monomorphise_method menv c m mconstrained
+          with Syntax.Diag.Error (l, _) when inside l -> restore saved; monomorphise_method ~keep:mkeep menv c m mconstrained
         end)
 
 (* A generic function whose type parameters are all constrained, checked once per combination
@@ -7239,7 +7252,7 @@ and check_combinations loc name (cs : (string * ty list) list) =
    member template (template <> T C::m<T>(...)); the method's own body is the instances'
    bodies one after the other, as for a function. The class's type parameters are not
    substituted here: a generic class needs the class-template strategy. *)
-and monomorphise_method ?(discover = false) menv (c : cls) (m : meth) (cs : (string * ty list) list) : stmt list =
+and monomorphise_method ?(discover = false) ?(keep = []) menv (c : cls) (m : meth) (cs : (string * ty list) list) : stmt list =
   check_combinations m.mloc (c.cname ^ "." ^ m.mname) cs;
   let rec combos = function
     | [] -> [ [] ]
@@ -7255,16 +7268,19 @@ and monomorphise_method ?(discover = false) menv (c : cls) (m : meth) (cs : (str
       (* a generic class's method: self is the instance the combination makes (Box[int]), so
          that a field of a type parameter is read as that combination's type *)
       let self_cls =
-        if c.tparams = [] then c
+        if not (List.exists (fun (t : A.type_param) -> List.mem_assoc t.tname binding) c.tparams) then c
         else instantiate c (List.map (fun (t : A.type_param) -> subst (TVar t.tname)) c.tparams) in
+      (* the type parameters the combination leaves as they are: the class's and the
+         method's own unconstrained ones *)
+      let open_tps = List.filter (fun (t : A.type_param) -> not (List.mem_assoc t.tname binding)) c.tparams @ keep in
       let saved = List.map (fun (n, _) -> (n, Hashtbl.find_opt menv.globals n)) binding in
       List.iter (fun (n, t) -> Hashtbl.replace menv.globals n (GAlias t)) binding;
       let body = Fun.protect ~finally:(fun () ->
           List.iter (fun (n, g) -> match g with Some g -> Hashtbl.replace menv.globals n g | None -> Hashtbl.remove menv.globals n) saved)
           (fun () ->
              let fs = make_scope ~function_scope:true menv ~self_cls:(Some self_cls) ~ret:msig.ret ~in_init:(m.mname = "__init__") ~gen_elt:None params m.mast.body in
-             with_body_context menv [] (fun () -> share_targets (check_block fs m.mast.body))) in
-      let g = { m with msig; mbody = body; mast = { m.mast with type_params = [] } } in
+             with_body_context menv open_tps (fun () -> share_targets (check_block fs m.mast.body))) in
+      let g = { m with msig; mbody = body; mast = { m.mast with type_params = keep } } in
       (List.map snd binding, g)) (combos cs) in
   Implicit.touch ();
   m.mmono <- instances;
@@ -7372,7 +7388,7 @@ and check_function menv (f : func) : stmt list =
      parameters, and the function template forwards to them (Lower.decls) *)
   let keep = List.filter (fun (t : A.type_param) -> not (List.mem_assoc t.tname constrained)) f.fast.type_params in
   let inside (l : A.loc) = l.line >= f.floc_.line && l.line <= f.floc_.end_line in
-  if constrained = [] || (keep <> [] && (f.generator <> None || f.fast.is_async)) then template ()
+  if constrained = [] then template ()
   else begin
     let saved = (mctx.closures, pctx.instances) in
     try template ()
