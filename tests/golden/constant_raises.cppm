@@ -4,8 +4,9 @@
 // line and signature; a statement carries its Python line only where the C++
 // does not read like the Python.
 //
-// A constant division by zero or negative shift raises when it runs, as CPython's:
-// the compiler accepts it and try/except catches it (SPEC.md 4.3).
+// A constant division by zero, negative shift or bad int() base raises when it runs, as
+// CPython's: the compiler accepts it, warns of it (always-raises) and try/except
+// catches it (SPEC.md 4.3).
 module;
 
 #include "snakehead/check.hpp"
@@ -16,7 +17,7 @@ import snakehead;
 
 export namespace snk::constant_raises {
 
-// L5: def main() -> None:
+// L6: def main() -> None:
 void main();
 
 // constant_raises.py's top, which the initialisation runs.
@@ -25,7 +26,7 @@ void __snk_top();
 // The module's initialisation (constant_raises.py's top): it runs once, at the first import of the module (again after one that raised).
 void __snk_init();
 
-// L29: main()
+// L38: main()
 void __snk_start();
 
 }  // namespace snk::constant_raises

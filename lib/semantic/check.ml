@@ -560,7 +560,7 @@ and dict_unpack_lit fs ?expected loc (ks : A.expr option list) (vs : A.expr list
   let kt, vt, first = match expected with
     | Some (TDict (kt, vt)) -> (kt, vt, None)
     | Some (TClass c) when is_typeddict c ->
-      error loc "a dict display with ** cannot build a TypedDict: CPython makes a plain dict"
+      error loc "a dict display with ** building a TypedDict is not supported yet: write its keys out"
     | _ -> (
       match entries with
       | (Some k, v) :: _ ->
@@ -1069,6 +1069,7 @@ and check_binop fs loc op (a : expr) (b : expr) =
   | TVar _, _ | _, TVar _ -> error loc "operators on a value of a type parameter are not supported (give it a bound: def f[T: int])"
   | TInt, TInt -> int_binop loc op a b
   | (TInt | TFloat), (TInt | TFloat) -> (
+    warn_always_raises loc op b;
     match op with
     | A.Add | A.Sub | A.Mult | A.Div | A.Pow -> mk (Arith (op, to_float a, to_float b)) TFloat loc
     | A.Mod | A.FloorDiv -> mk (Arith (op, to_float a, to_float b)) TFloat loc
@@ -1119,6 +1120,11 @@ and check_binop fs loc op (a : expr) (b : expr) =
   | TFrozenSet x, TFrozenSet y when equal_ty x y && (op = A.BitOr || op = A.BitAnd || op = A.Sub || op = A.BitXor) ->
     mk (Arith (op, a, b)) a.ty loc
   | (TBytes | TByteArray | TInt), _ when Bytes_check.binop loc op a b <> None -> Option.get (Bytes_check.binop loc op a b)
+  | (TUnion _, _ | _, TUnion _)
+    when List.for_all (fun t -> match t with TUnion us -> List.for_all (fun u -> u = TInt || u = TFloat || u = TBool) us | TInt | TFloat | TBool -> true | _ -> false) [ a.ty; b.ty ] ->
+    (* mypy accepts int | float arithmetic; compiled code keeps an int and a float apart (SPEC.md 8.1 item 23) *)
+    error loc "unsupported operand types %s and %s: arithmetic on a union of int and float is not supported by Snakehead (a compile-time difference, SPEC.md 8.1; mypy accepts it): narrow it first (isinstance(x, int)), or make it a float (float(x))"
+      (ty_name a.ty) (ty_name b.ty)
   | _ -> error loc "unsupported operand types %s and %s" (ty_name a.ty) (ty_name b.ty)
 
 and check_compare fs loc (a : A.expr) ops cs =
@@ -1208,6 +1214,7 @@ and check_in fs loc op (a : A.expr) (c : A.expr) =
     | TSet t | TFrozenSet t | TList t | TTupleOf t -> t
     | TStr -> TStr
     | TTuple (t :: rest) when List.for_all (equal_ty t) rest -> t   (* a fixed tuple of one type *)
+    | TTuple _ as t -> error c.loc "`in` on a %s is not supported yet: only on a tuple whose items are all of one type" (ty_name t)
     | t -> error c.loc "`in` on a %s is not supported" (ty_name t) in
   if elt = TAny then
     error c.loc "`in` on a %s is not supported: its Any values must be narrowed before they are compared" (ty_name c'.ty);
@@ -1317,7 +1324,8 @@ and check_chain fs loc (a : A.expr) ops (cs : A.expr list) =
   | [ (A.Lt | A.LtE | A.Gt | A.GtE) as op ], [ ({ ty = TTuple ts; _ } as x); y ] ->
     (* a tuple's order: item by item, as CPython compares them (a tuple of another length is
        not ordered here yet) *)
-    if not (equal_ty x.ty y.ty) then error loc "comparing %s and %s is not supported" (ty_name x.ty) (ty_name y.ty);
+    if not (equal_ty x.ty y.ty) then
+      error loc "comparing %s and %s is not supported yet: a tuple is ordered against a tuple of the same item types" (ty_name x.ty) (ty_name y.ty);
     let rec ordered = function
       | TInt | TFloat | TStr | TBool | TLiteral ((TInt | TFloat | TStr | TBool), _) -> true
       | TTuple us -> List.for_all ordered us
@@ -2018,8 +2026,8 @@ and call_builtin_fn fs loc n args kws =
     else (cycle_not_ready loc n; error loc "unknown function %s" n)
 
 and int_base_call fs loc (args : A.expr list) (kws : A.keyword list) =
-  (* int(s, base): the base is a constant (0, or 2 to 36); CPython's other bases are a
-     ValueError, which this rejects where it is written *)
+  (* int(s, base): a base other than 0 or 2 to 36 is CPython's ValueError when it runs; a
+     constant one is also warned of (always-raises) *)
   let positional, kbase =
     match kws with
     | [] -> (args, None)
@@ -2036,7 +2044,11 @@ and int_base_call fs loc (args : A.expr list) (kws : A.keyword list) =
   no_any b' "passing it to int()";
   let base = match (b'.ty, const_value b') with
     | TInt, Some n when not (n = 0L || (n >= 2L && n <= 36L)) ->
-      error b.loc "int(s, %Ld): base must be 0, or 2 to 36 (CPython raises ValueError: int() base must be >= 2 and <= 36, or 0)" n
+      (* CPython's ValueError when it runs, catchable (as did for
+         a constant zero divisor), and a warning here *)
+      Syntax.Diag.warn Syntax.Diag.Raises b.loc ~hint:"give a base of 0, or 2 to 36"
+        "int(s, %Ld): ValueError when it runs, as in CPython (int() base must be >= 2 and <= 36, or 0)" n;
+      b'
     | TInt, _ -> b'
     | t, _ -> error b.loc "int(s, base): base must be an int, not a %s" (ty_name t) in
   int_base_of loc base x

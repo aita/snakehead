@@ -1,5 +1,5 @@
 snakehead-interface 1
-module itertools (itertools.py)
+module itertools (../../stdlib/itertools.py)
 imports 
 def _as_tuple[T](items: tuple[T, ...]) -> tuple[T, ...]: noalloc; escapes items
 def count(start: int, step: int) -> Iterator[int]: generator; noalloc; escapes start, step

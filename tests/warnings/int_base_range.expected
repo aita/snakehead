@@ -1,0 +1,20 @@
+tests/warnings/int_base_range.py:7:21: warning: always raises: int(s, 1): ValueError when it runs, as in CPython (int() base must be >= 2 and <= 36, or 0) [always-raises]
+  hint: give a base of 0, or 2 to 36
+tests/warnings/int_base_range.py:8:26: warning: always raises: int(s, 37): ValueError when it runs, as in CPython (int() base must be >= 2 and <= 36, or 0) [always-raises]
+  hint: give a base of 0, or 2 to 36
+tests/warnings/int_base_range.py:9:11: warning: always raises: the divisor is zero: ZeroDivisionError when it runs, as in CPython [always-raises]
+  hint: divide by a value that is not zero
+tests/warnings/int_base_range.py:9:19: warning: always raises: the divisor is zero: ZeroDivisionError when it runs, as in CPython [always-raises]
+  hint: divide by a value that is not zero
+tests/warnings/int_base_range.py:9:26: warning: always raises: the divisor is zero: ZeroDivisionError when it runs, as in CPython [always-raises]
+  hint: divide by a value that is not zero
+tests/warnings/int_base_range.py:10:11: warning: always raises: the divisor is zero: ZeroDivisionError when it runs, as in CPython [always-raises]
+  hint: divide by a value that is not zero
+tests/warnings/int_base_range.py:10:20: warning: always raises: the divisor is zero: ZeroDivisionError when it runs, as in CPython [always-raises]
+  hint: divide by a value that is not zero
+tests/warnings/int_base_range.py:10:28: warning: always raises: the divisor is zero: ZeroDivisionError when it runs, as in CPython [always-raises]
+  hint: divide by a value that is not zero
+tests/warnings/int_base_range.py:11:11: warning: always raises: the shift count is negative: ValueError (negative shift count) when it runs, as in CPython [always-raises]
+  hint: shift by a count that is not negative
+tests/warnings/int_base_range.py:11:20: warning: always raises: the shift count is negative: ValueError (negative shift count) when it runs, as in CPython [always-raises]
+  hint: shift by a count that is not negative

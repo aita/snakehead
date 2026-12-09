@@ -42,7 +42,7 @@ def main() -> int:
     for d in sorted(p for p in (ROOT / "tests" / "modules").iterdir() if p.is_dir()):
         if d.name in ("shadow", "shadow_math"):
             continue   # a module beside the program shadows (or would shadow) the standard one on
-                       # purpose; mypy resolves files named like typing/random/math there, so
+                       # purpose; mypy resolves files named like typing/random/math/sys there, so
                        # these programs are checked by the compiler and the corpus, not here
         groups.append((d.relative_to(ROOT).as_posix(), sorted(d.rglob("*.py")), d, search_paths.get(d.name, [])))
     # import cycles, each from its own directory too (not the one without hints, which

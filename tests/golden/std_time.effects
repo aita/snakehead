@@ -1,4 +1,4 @@
-[time.py]
+[../../stdlib/time.py]
 perf_counter: noraise; noalloc
 perf_counter_ns: noraise; noalloc
 monotonic: noraise; noalloc

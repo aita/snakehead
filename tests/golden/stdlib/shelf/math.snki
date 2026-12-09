@@ -1,5 +1,5 @@
 snakehead-interface 1
-module math (math.py)
+module math (../../../stdlib/math.py)
 imports 
 def sqrt(x: float) -> float: may raise ValueError, OverflowError; noalloc
 def $init() -> None: may raise ValueError; noalloc

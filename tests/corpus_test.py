@@ -117,9 +117,10 @@ PROGRAMS += [(f"infer_{p.stem}", f"tests/infer/{p.name}", f"tests/infer/{p.name}
 # package (python -m arcade), and two modules against a host API (snakehead.build)
 PROGRAMS += [
     ("zoo", "tests/modules/zoo/zoo.py", "tests/modules/zoo/zoo.py", []),
-    # a module beside the program shadows the standard one of that name
+    # a module beside the program shadows the standard one of that name, but not for the
+    # standard modules' own imports, and a sys.py beside it is ignored
     ("shadow", "tests/modules/shadow/shadow.py", "tests/modules/shadow/shadow.py", []),
-    # CPython's built-in/frozen modules (math, time, itertools, abc) are not shadowed by a file
+    # CPython's built-in/frozen modules (sys, math, time, itertools, abc) are not shadowed by a file
     # beside the program; the standard modules keep their own math too
     ("shadow_math", "tests/modules/shadow_math/main.py", "tests/modules/shadow_math/main.py", []),
     ("arcade", "tests/modules/arcade/arcade", "tests/modules/arcade/arcade", []),

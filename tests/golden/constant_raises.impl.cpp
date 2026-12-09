@@ -4,8 +4,9 @@
 // line and signature; a statement carries its Python line only where the C++
 // does not read like the Python.
 //
-// A constant division by zero or negative shift raises when it runs, as CPython's:
-// the compiler accepts it and try/except catches it (SPEC.md 4.3).
+// A constant division by zero, negative shift or bad int() base raises when it runs, as
+// CPython's: the compiler accepts it, warns of it (always-raises) and try/except
+// catches it (SPEC.md 4.3).
 module;
 
 #include "snakehead/check.hpp"
@@ -16,10 +17,10 @@ import snakehead;
 
 namespace snk::constant_raises {
 
-// L5: def main() -> None:
+// L6: def main() -> None:
 void main()
 {
-    static constexpr snakehead::Function fn_{"main", "constant_raises.py", 5};
+    static constexpr snakehead::Function fn_{"main", "constant_raises.py", 6};
     SNK_FRAME(void);
     SNK_ENTER();
     snakehead::Int x;
@@ -60,6 +61,26 @@ void main()
             snakehead::print("rshift", snakehead::exception_str(e));
         }));
     snakehead::onward_if_raised();
+    snakehead::try_(
+        [&] {
+            SNK_FRAME(void);
+            // L29: print("no", int("10", 1))
+            snakehead::Int tmp_1 = snakehead::parse_int_base("10", 1);
+            SNK_CHECK(29);
+            snakehead::print("no", tmp_1);
+        },
+        snakehead::except<snakehead::ValueError>([&](snakehead::ValueError* e) {
+            snakehead::print("base", snakehead::exception_str(e));
+        }));
+    snakehead::onward_if_raised();
+    snakehead::try_(
+        [&] {
+            snakehead::print("no", snakehead::div(1.5, 0.0));
+        },
+        snakehead::except<snakehead::ZeroDivisionError>([&](snakehead::ZeroDivisionError* e) {
+            snakehead::print("float", snakehead::exception_str(e));
+        }));
+    snakehead::onward_if_raised();
 }
 
 // constant_raises.py's top, which the initialisation runs.
@@ -69,7 +90,7 @@ void __snk_top()
     SNK_FRAME(void);
     SNK_ENTER();
     ::snk::constant_raises::main();
-    SNK_CHECK(29);
+    SNK_CHECK(38);
 }
 
 // The module's initialisation (constant_raises.py's top): it runs once, at the first import of the module (again after one that raised).
@@ -86,12 +107,12 @@ void __snk_init()
     }
 }
 
-// L29: main()
+// L38: main()
 void __snk_start()
 {
     SNK_LIB_FRAME(void);
     ::snk::constant_raises::__snk_init();
-    SNK_CHECK(29);
+    SNK_CHECK(38);
 }
 
 }  // namespace snk::constant_raises

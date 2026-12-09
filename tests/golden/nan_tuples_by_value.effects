@@ -1,4 +1,4 @@
-[math.py]
+[../../stdlib/math.py]
 sqrt: may raise ValueError, OverflowError; noalloc
 $init: may raise ValueError; noalloc
 [nan_tuples_by_value.py]

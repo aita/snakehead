@@ -1,5 +1,6 @@
-"""A constant division by zero or negative shift raises when it runs, as CPython's:
-the compiler accepts it and try/except catches it (SPEC.md 4.3)."""
+"""A constant division by zero, negative shift or bad int() base raises when it runs, as
+CPython's: the compiler accepts it, warns of it (always-raises) and try/except
+catches it (SPEC.md 4.3)."""
 
 
 def main() -> None:
@@ -24,6 +25,14 @@ def main() -> None:
         print("no", x)
     except ValueError as e:
         print("rshift", str(e))
+    try:
+        print("no", int("10", 1))
+    except ValueError as e:
+        print("base", str(e))
+    try:
+        print("no", 1.5 / 0.0)
+    except ZeroDivisionError as e:
+        print("float", str(e))
 
 
 main()

@@ -1,4 +1,4 @@
-# error: 7:11: comparing tuple[int, int] and tuple[float, float] is not supported
+# error: 7:11: comparing tuple[int, int] and tuple[float, float] is not supported yet
 
 
 def main() -> None:

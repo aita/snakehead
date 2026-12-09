@@ -1,5 +1,5 @@
 snakehead-interface 1
-module time (time.py)
+module time (../../stdlib/time.py)
 imports 
 def perf_counter() -> float: noalloc
 def perf_counter_ns() -> int: noalloc

@@ -552,6 +552,24 @@ include Exceptions
 
 (* -- operators ---------------------------------------------------------------------- *)
 
+(* a op b of numbers whose right operand is a constant that makes it always raise: a zero
+   divisor (ZeroDivisionError) or a negative shift count (ValueError). It raises when it runs,
+   catchable, as in CPython; the compiler warns of it (always-raises).
+   *)
+let warn_always_raises loc op (b : expr) =
+  let zero = match (b.ty, const_value b) with
+    | TInt, Some 0L -> true
+    | TFloat, _ -> (match b.e with Float (0.0, _) | Neg { e = Float (0.0, _); _ } -> true | _ -> false)
+    | _ -> false in
+  match op with
+  | (A.Div | A.FloorDiv | A.Mod) when zero ->
+    Syntax.Diag.warn Syntax.Diag.Raises loc ~hint:"divide by a value that is not zero"
+      "the divisor is zero: ZeroDivisionError when it runs, as in CPython"
+  | (A.LShift | A.RShift) when b.ty = TInt && (match const_value b with Some n -> Int64.compare n 0L < 0 | None -> false) ->
+    Syntax.Diag.warn Syntax.Diag.Raises loc ~hint:"shift by a count that is not negative"
+      "the shift count is negative: ValueError (negative shift count) when it runs, as in CPython"
+  | _ -> ()
+
 (* a op b of ints: an int (a float for /, and for ** of a negative constant exponent);
    constant operands are checked as CPython would raise for them, and a constant result that
    wraps (it does not fit in 64 bits) is a cpython-diff warning. *)
@@ -561,6 +579,7 @@ let rec int_binop loc op (a : expr) (b : expr) =
   e
 
 and int_binop_ loc op (a : expr) (b : expr) =
+  warn_always_raises loc op b;
   match op with
   | A.Add | A.Sub | A.Mult ->
     (match (const_int a, const_int b) with Some x, Some y -> ignore (fold_int loc op x y) | _ -> ());

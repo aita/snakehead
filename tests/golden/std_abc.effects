@@ -1,4 +1,4 @@
-[abc.py]
+[../../stdlib/abc.py]
 abstractmethod: noraise; noalloc
 [std_abc.py]
 Shape.area: may raise NotImplementedError; noalloc

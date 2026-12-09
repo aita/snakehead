@@ -1,4 +1,4 @@
-# error: 10:16: a dict display with ** cannot build a TypedDict
+# error: 10:16: a dict display with ** building a TypedDict is not supported yet
 from typing import TypedDict
 
 

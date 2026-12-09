@@ -97,7 +97,7 @@ file functools.cppm ../../stdlib/functools.py
 91 42 for x in it:
 92 44 return []
 file functools.impl.cpp ../../stdlib/functools.py
-file itertools.cppm itertools.py
+file itertools.cppm ../../stdlib/itertools.py
 52 78 def accumulate[T: (int, float, str)](iterable: Iterable[T], func: Callable[[T, T], T] | None = None, *,
 113 91 total = total + element if func is None else func(total, element)
 125 92 yield total
@@ -115,7 +115,7 @@ file itertools.cppm itertools.py
 258 295 return [x]
 260 294 for x in it:
 261 296 return []
-file itertools.impl.cpp itertools.py
+file itertools.impl.cpp ../../stdlib/itertools.py
 file std_functools_operator.cppm std_functools_operator.py
 0 43 main()
 22 12 print(reduce(operator.add, xs), reduce(operator.mul, xs, 1), reduce(lambda a, b: a if a > b else b, xs))

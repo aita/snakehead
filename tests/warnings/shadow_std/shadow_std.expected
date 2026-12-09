@@ -1,0 +1,2 @@
+tests/warnings/shadow_std/lib/random.py: warning: may differ from CPython: this module has the same name as the standard module random and shadows it for the program's imports, as a module on CPython's sys.path does; Snakehead's standard modules still import their own random (CPython's would import this file) [cpython-may-diff]
+  hint: consider renaming 'lib/random.py' since it has the same name as the standard library module named 'random'

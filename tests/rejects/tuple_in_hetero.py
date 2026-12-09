@@ -1,4 +1,4 @@
-# error: 6:16: `in` on a tuple[int, str] is not supported
+# error: 6:16: `in` on a tuple[int, str] is not supported yet
 
 
 def main() -> None:

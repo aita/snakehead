@@ -116,40 +116,62 @@ exception Defer
 
 let is_stub st n = List.exists (fun (sp : Project.stubspec) -> sp.module_name = n) st.stubs
 
-(* Where module [pyname] would be in each directory of the search path, in order. *)
-let candidates st pyname =
-  List.map (fun dir -> List.fold_left (fun d p -> d ^ "/" ^ p) dir (String.split_on_char '.' pyname)) st.dirs
+(* Whether the module whose imports are being resolved is one of Snakehead's standard modules
+   (stdlib/): their imports are found among the standard modules only, never in the program's
+   directory or on the user's paths, so a typing.py beside the program does not break them.
+   Set by [load] for the unit it loads. *)
+let std_importer = ref false
 
-(* CPython's own modules that a file beside the program cannot shadow: the ones its import
-   machinery finds before sys.path (BuiltinImporter, FrozenImporter): sys (in sys.modules from
-   startup), math, time and itertools (built in), abc (frozen). A sibling math.py never stands
-   for `import math`, whether the program or a standard module imports it. The other
-   standard modules stay shadowable, as CPython's sys.path[0] shadows them (a random.py). *)
+(* The search path an import of the module being resolved looks in: the program's directory,
+   the user's paths (snakehead.build's paths=, SNAKEHEADPATH), then the standard modules'; only
+   the standard modules' for an import made by one of them. *)
+let search_path st = if !std_importer then Stdmods.search_dirs () else st.dirs
+
+(* Where module [pyname] would be in each of [dirs], in order. *)
+let candidates_in dirs pyname =
+  List.map (fun dir -> List.fold_left (fun d p -> d ^ "/" ^ p) dir (String.split_on_char '.' pyname)) dirs
+
+let candidates st pyname = candidates_in (search_path st) pyname
+
+(* The modules a file of the program's (or of the user's paths) cannot shadow:
+   exactly CPython 3.14's built-in and frozen modules that Snakehead provides. Its
+   import machinery finds those before sys.path (BuiltinImporter, FrozenImporter, or sys.modules
+   from startup): sys (built in, in sys.modules from startup), math, time and itertools (built
+   in), abc (frozen). A sibling math.py or sys.py never stands for `import math` or `import sys`,
+   whether the program or a standard module imports it; it is ignored, as CPython ignores it.
+   Every other standard module stays shadowable, as CPython's sys.path[0] shadows it (a
+   random.py), with a warning (shadow_warning). *)
 let unshadowable = [ "sys"; "math"; "time"; "itertools"; "abc" ]
 
-(* The file of a module: in the first directory of the search path that has it, a package's
-   __init__.py before a module of the same name, as CPython. For an unshadowable name the
-   standard modules' directory comes first. *)
-let find_file st pyname =
-  let first = List.hd (String.split_on_char '.' pyname) in
-  let dirs = match Lazy.force Stdmods.dir with
-    | Some d when List.mem first unshadowable -> d :: st.dirs
-    | _ -> st.dirs in
+(* The file of module [pyname] in the first of [dirs] that has it, a package's __init__.py
+   before a module of the same name, as CPython. *)
+let find_in dirs pyname =
   List.find_map (fun base ->
       let init = base ^ "/__init__.py" in
       if Sys.file_exists init then Some (init, true)
       else if Sys.file_exists (base ^ ".py") then Some (base ^ ".py", false)
-      else None) (candidates { st with dirs } pyname)
+      else None) (candidates_in dirs pyname)
+
+(* The file of a module: in the first directory of the search path that has it. For an
+   unshadowable name the standard modules' directory comes first. *)
+let find_file st pyname =
+  let first = List.hd (String.split_on_char '.' pyname) in
+  let dirs = search_path st in
+  let dirs = match Lazy.force Stdmods.dir with
+    | Some d when List.mem first unshadowable -> d :: dirs
+    | _ -> dirs in
+  find_in dirs pyname
 
 (* A directory of modules without __init__.py: a namespace package, which defines nothing. *)
 let is_namespace st pyname =
   List.exists (fun base -> Sys.file_exists base && Sys.is_directory base) (candidates st pyname)
 
-(* A module Snakehead provides itself. "sys" always: CPython has it in sys.modules from startup,
-   so a sibling sys.py does not shadow it; "snakehead" always: the support package (a sibling
-   would hide the decorators and types a program needs). The other standard modules only when no
-   module of the program's own has that name: a random.py beside the program shadows the
-   standard random, as CPython's sys.path[0] does. *)
+(* A module Snakehead provides itself. "sys" always: it is unshadowable (CPython has it built in,
+   in sys.modules from startup), so a sibling sys.py is ignored; "snakehead" always: the support
+   package (a sibling would hide the decorators and types a program needs). The other standard
+   modules only when no module of the program's own has that name: a random.py beside the program
+   shadows the standard random, as CPython's sys.path[0] does; never for an import made by
+   a standard module (std_importer). *)
 let is_builtin st n =
   let first = List.hd (String.split_on_char '.' n) in
   let reserved = first = "sys" || first = "snakehead" in
@@ -416,7 +438,7 @@ let rec require st (u : unit_) (n : string) (loc : A.loc) : unit_ =
     let package = if is_pkg then Some n else (match String.rindex_opt n '.' with Some k -> Some (String.sub n 0 k) | None -> None) in
     (* a module of another search directory: named from the program's directory *)
     let rel = match st.dirs with
-      | first :: _ when (match find_file { st with dirs = [ first ] } n with Some _ -> true | None -> false) -> rel_path n is_pkg
+      | first :: _ when find_in [ first ] n = Some (path, is_pkg) -> rel_path n is_pkg
       | _ -> relative_to st.root_dir path in
     let v = new_unit ~pyname:n ~cname:(cpp_module_name n) ~path ~display:path ~rel ~package (A.{ body = [] }) in
     load st v;
@@ -474,7 +496,13 @@ and star_names st (u : unit_) (v : unit_) loc : (string * target) list * A.stmt 
 (* Parse [u], load what it imports, resolve and rewrite its uses of them. [again]: a second
    pass over a module loaded already, whose names an import cycle left unresolved (settle):
    from its parsed tree, with the modules it needs all loaded. *)
-and load ?(again = false) st (u : unit_) =
+and load ?again st (u : unit_) =
+  (* a standard module's imports are found among the standard modules only (std_importer) *)
+  let saved = !std_importer in
+  std_importer := Stdmods.in_dir u.path;
+  Fun.protect ~finally:(fun () -> std_importer := saved) (fun () -> load_unit ?again st u)
+
+and load_unit ?(again = false) st (u : unit_) =
   let saved_hoisted = st.hoisted in
   st.hoisted <- [];
   Syntax.Diag.file := u.display;
@@ -1827,7 +1855,7 @@ let cycle_guards st (cycles : unit_ list list) (checked : (unit_ * module_) list
     (* a top-level module or package in the first directory of the search path: CPython 3.13+
        names it as a module that may hide a library *)
     (not (String.contains u.pyname '.'))
-    && (match st.dirs with first :: _ -> find_file { st with dirs = [ first ] } u.pyname <> None | [] -> false) in
+    && (match st.dirs with first :: _ -> find_in [ first ] u.pyname <> None | [] -> false) in
   let attr_message (u : unit_) x =
     if shadowing u then
       Printf.sprintf "module '%s' has no attribute '%s' (consider renaming '%s' if it has the same name as a library you intended to import)" u.pyname x u.rel
@@ -2020,6 +2048,38 @@ let root_of source =
     let pyname = Filename.remove_extension (Filename.basename source) in
     (source, Filename.dirname source, pyname, None, module_name source, Filename.basename source)
 
+(* The names of Snakehead's standard modules: those it knows itself and those of stdlib/. *)
+let std_module_names () =
+  let files = match Lazy.force Stdmods.dir with
+    | Some d when Sys.file_exists d && Sys.is_directory d ->
+      List.filter_map (fun f ->
+          if Filename.check_suffix f ".py" then Some (Filename.chop_suffix f ".py")
+          else if Sys.file_exists (Filename.concat (Filename.concat d f) "__init__.py") then Some f
+          else None) (Array.to_list (Sys.readdir d))
+    | _ -> [] in
+  List.filter (fun n -> n <> "snakehead") builtin_modules @ files
+
+(* A top-level module of the program (not its first one, which runs as __main__) named like a
+   standard module shadows it for the program's imports, as CPython's sys.path[0] does: a
+   warning with CPython 3.13's hint. The standard modules' own imports
+   still find theirs (std_importer), where CPython's would find this file. *)
+let shadow_warnings st =
+  let std = std_module_names () in
+  List.iter (fun (u : unit_) ->
+      if u.pyname <> st.root_py && not (String.contains u.pyname '.') && List.mem u.pyname std
+         && not (Stdmods.in_dir u.path) then begin
+        let saved = !Syntax.Diag.file in
+        (* a module of the user's paths is found by an absolute path: named from the current
+           directory where it is below it *)
+        let shown = relative_to (Sys.getcwd ()) u.display in
+        Syntax.Diag.file := if Filename.is_relative u.display || String.starts_with ~prefix:".." shown then u.display else shown;
+        Syntax.Diag.warn Syntax.Diag.May_diff A.no_loc
+          ~hint:(Printf.sprintf "consider renaming '%s' since it has the same name as the standard library module named '%s'" u.rel u.pyname)
+          "this module has the same name as the standard module %s and shadows it for the program's imports, as a module on CPython's sys.path does; Snakehead's standard modules still import their own %s (CPython's would import this file)"
+          u.pyname u.pyname;
+        Syntax.Diag.file := saved
+      end) st.order
+
 (* The search path: the program's directory, snakehead.build's paths=, then SNAKEHEADPATH's
    directories (separated as PYTHONPATH's are). *)
 let search_dirs ~(project : Project.t) source =
@@ -2027,7 +2087,10 @@ let search_dirs ~(project : Project.t) source =
   let env_paths = match Sys.getenv_opt "SNAKEHEADPATH" with
     | Some v -> List.filter (fun d -> d <> "") (String.split_on_char (if Sys.win32 then ';' else ':') v)
     | None -> [] in
-  (root_dir :: project.paths) @ env_paths
+  (* the program's directory, the user's paths (snakehead.build's paths=, then SNAKEHEADPATH),
+     the standard modules' last *)
+  let std = Stdmods.search_dirs () in
+  (root_dir :: List.filter (fun d -> not (List.mem d std)) project.paths) @ env_paths @ std
 
 let load_program ?(project : Project.t = Project.empty) source : program =
   Hashtbl.reset mod_files;
@@ -2127,6 +2190,7 @@ let load_program ?(project : Project.t = Project.empty) source : program =
   let check_all ~(dropped : string list) (asts : A.module_ list) =
     reset_check ();
     Syntax.Diag.reset_warnings ();
+    shadow_warnings st;
     List.iter2 (fun (u : unit_) ast -> u.ast <- ast) st.order asts;
     let reachable (u : unit_) = List.filter (fun n -> not (List.mem (u.pyname ^ "." ^ n) dropped)) (reached u) in
     let imported (u : unit_) = Hashtbl.fold (fun k _ acc -> k :: acc) u.names [] @ Hashtbl.fold (fun k _ acc -> k :: acc) u.aliases [] in

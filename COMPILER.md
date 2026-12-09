@@ -184,15 +184,21 @@ constants, Enums, exceptions, generators and generic functions, as in one module
   import: it leaves no marker and no read check in the module's initialisation, and the cycle
   machinery (`Front.load`) does not take it for one. The block may hold imports only yet (other
   statements are rejected). `tests/modules/typechecking` covers a type-only import in a cycle.
-- **Shadowing.** A module beside the program shadows the standard module of the same name, as
-  CPython's `sys.path[0]` does: `random.py` next to the entry is the program's `random`, and
-  `typing.py` shadows the typing names. The standard modules CPython has built in or frozen
-  (`math`, `time`, `itertools`, `abc`) are not shadowed: its import machinery finds them before
-  `sys.path`, so a `math.py` beside the program never stands for `import math`, from the program
-  or from a standard module (`statistics` imports it too; `tests/modules/shadow_math`).
-  `sys` and `snakehead` stay the runtime's (`sys` is already imported at startup in CPython too;
-  `snakehead` is the support package a program takes its decorators and types from): a program
-  module of either name is rejected as reserved.
+- **Shadowing** (SPEC.md 3.4). The search path is the program's
+  directory, the user's paths (`paths=`, `SNAKEHEADPATH`), then `stdlib/` (`Front.search_dirs`).
+  A module beside the program shadows the standard module of the same name, as CPython's
+  `sys.path[0]` does: `random.py` next to the entry is the program's `random`, and `typing.py`
+  shadows the typing names, each with a `cpython-may-diff` warning that carries CPython 3.13's
+  "consider renaming" hint (`Front.shadow_warnings`; `tests/warnings/shadow_std`). The standard
+  modules CPython has built in or frozen and Snakehead provides (`sys`, `math`, `time`,
+  `itertools`, `abc`: `Front.unshadowable`) are not shadowed: its import machinery finds them
+  before `sys.path`, so a `math.py` or `sys.py` beside the program never stands for `import math`
+  or `import sys`, from the program or from a standard module, and is ignored without an error
+  (`tests/modules/shadow_math`, `tests/modules/shadow`). The imports of a standard module are
+  resolved among the standard modules only (`Front.std_importer`, set by `load` for each unit),
+  so a `typing.py` beside the program does not break `string`'s `from typing import Final`.
+  `snakehead` stays the runtime's: it is the support package a program takes its decorators and
+  types from.
 - **`__name__`** is a str constant of each module: `"__main__"` in the first module (a
   package's `__main__.py` too, as `python -m package` runs it), the dotted name in the others
   (`"geometry.vec"`). `m.__name__` of an imported module (`import pkg.m as m`, `from . import
@@ -2767,8 +2773,10 @@ that needs the type expected to be checked (a lambda, an empty literal).
   underscores between digits); another str is a ValueError fault with CPython's message, and an
   int beyond 64 bits an OverflowError. `int(s, base)` takes CPython's bases 2 to 36, and 0 with
   a `0x`/`0o`/`0b` prefix (a prefix of another base is a digit only where that base has it, as
-  in CPython): a base that is a constant and not 0 or 2 to 36 is rejected where it is written;
-  another base is checked at run time, as CPython checks it (`tests/cases/int_base.py`).
+  in CPython): another base is CPython's ValueError at run time, catchable; a constant one is
+  also warned of when compiling (`always-raises`, owner, as for a constant zero
+  divisor or negative shift count; `tests/cases/int_base.py`, `tests/cases/constant_raises.py`,
+  `tests/warnings/int_base_range.py`).
 - `assert cond` and `assert cond, "message"`: a failed assert is an AssertionError fault; the
   message, a str, is made only then.
 - **Raising a built-in fault** (decision 2): `raise ValueError("bad")` in any module, and
