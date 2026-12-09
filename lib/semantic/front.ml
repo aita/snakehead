@@ -120,14 +120,26 @@ let is_stub st n = List.exists (fun (sp : Project.stubspec) -> sp.module_name = 
 let candidates st pyname =
   List.map (fun dir -> List.fold_left (fun d p -> d ^ "/" ^ p) dir (String.split_on_char '.' pyname)) st.dirs
 
+(* CPython's own modules that a file beside the program cannot shadow: the ones its import
+   machinery finds before sys.path (BuiltinImporter, FrozenImporter): sys (in sys.modules from
+   startup), math, time and itertools (built in), abc (frozen). A sibling math.py never stands
+   for `import math`, whether the program or a standard module imports it. The other
+   standard modules stay shadowable, as CPython's sys.path[0] shadows them (a random.py). *)
+let unshadowable = [ "sys"; "math"; "time"; "itertools"; "abc" ]
+
 (* The file of a module: in the first directory of the search path that has it, a package's
-   __init__.py before a module of the same name, as CPython. *)
+   __init__.py before a module of the same name, as CPython. For an unshadowable name the
+   standard modules' directory comes first. *)
 let find_file st pyname =
+  let first = List.hd (String.split_on_char '.' pyname) in
+  let dirs = match Lazy.force Stdmods.dir with
+    | Some d when List.mem first unshadowable -> d :: st.dirs
+    | _ -> st.dirs in
   List.find_map (fun base ->
       let init = base ^ "/__init__.py" in
       if Sys.file_exists init then Some (init, true)
       else if Sys.file_exists (base ^ ".py") then Some (base ^ ".py", false)
-      else None) (candidates st pyname)
+      else None) (candidates { st with dirs } pyname)
 
 (* A directory of modules without __init__.py: a namespace package, which defines nothing. *)
 let is_namespace st pyname =

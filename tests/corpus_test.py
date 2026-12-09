@@ -119,6 +119,9 @@ PROGRAMS += [
     ("zoo", "tests/modules/zoo/zoo.py", "tests/modules/zoo/zoo.py", []),
     # a module beside the program shadows the standard one of that name
     ("shadow", "tests/modules/shadow/shadow.py", "tests/modules/shadow/shadow.py", []),
+    # CPython's built-in/frozen modules (math, time, itertools, abc) are not shadowed by a file
+    # beside the program; the standard modules keep their own math too
+    ("shadow_math", "tests/modules/shadow_math/main.py", "tests/modules/shadow_math/main.py", []),
     ("arcade", "tests/modules/arcade/arcade", "tests/modules/arcade/arcade", []),
     # python -m launch: the package's __init__.py runs before __main__.py, which imports nothing of it
     ("launch", "tests/modules/mainpkg/launch", "tests/modules/mainpkg/launch", []),

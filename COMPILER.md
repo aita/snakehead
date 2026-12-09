@@ -181,9 +181,13 @@ constants, Enums, exceptions, generators and generic functions, as in one module
   statements are rejected). `tests/modules/typechecking` covers a type-only import in a cycle.
 - **Shadowing.** A module beside the program shadows the standard module of the same name, as
   CPython's `sys.path[0]` does: `random.py` next to the entry is the program's `random`, and
-  `typing.py` shadows the typing names. `sys` and `snakehead` stay the runtime's (`sys` is
-  already imported at startup in CPython too; `snakehead` is the support package a program takes
-  its decorators and types from): a program module of either name is rejected as reserved.
+  `typing.py` shadows the typing names. The standard modules CPython has built in or frozen
+  (`math`, `time`, `itertools`, `abc`) are not shadowed: its import machinery finds them before
+  `sys.path`, so a `math.py` beside the program never stands for `import math`, from the program
+  or from a standard module (`statistics` imports it too; `tests/modules/shadow_math`).
+  `sys` and `snakehead` stay the runtime's (`sys` is already imported at startup in CPython too;
+  `snakehead` is the support package a program takes its decorators and types from): a program
+  module of either name is rejected as reserved.
 - **`__name__`** is a str constant of each module: `"__main__"` in the first module (a
   package's `__main__.py` too, as `python -m package` runs it), the dotted name in the others
   (`"geometry.vec"`). `m.__name__` of an imported module (`import pkg.m as m`, `from . import
