@@ -639,6 +639,9 @@ public:
     const T* end() const { return data_ + size_; }
     std::size_t size() const { return size_; }
     bool empty() const { return size_ == 0; }
+    // what it has room for; it never gives a block back, so a HeapVec that has ever held an
+    // element keeps one (list.sort's test of a change: list.hpp)
+    std::size_t capacity() const { return capacity_; }
     T& operator[](std::size_t i) { return data_[i]; }
     const T& operator[](std::size_t i) const { return data_[i]; }
     T& back() { return data_[size_ - 1]; }
@@ -1145,6 +1148,37 @@ private:
 
 // isinstance(o, d) of an object (not null).
 SNAKEHEAD_INLINE bool is_instance(const Object* o, const Descriptor* d) { return is_subtype(descriptor_of(o), d); }
+
+// CPython's reflected operand: a comparison of the objects a and b (not null) calls b's
+// method first where b's class is a proper subclass of a's. One descriptor compare where they
+// are of one class.
+SNAKEHEAD_INLINE bool reflected_first(const Object* a, const Object* b)
+{
+    const Descriptor* da = descriptor_of(a);
+    const Descriptor* db = descriptor_of(b);
+    return da != db && is_subtype(db, da);
+}
+
+namespace detail {
+template <class P>
+SNAKEHEAD_INLINE auto* raw_object(const P& p)
+{
+    if constexpr (std::is_pointer_v<P>)
+        return p;
+    else
+        return p.get();   // a member (gc::Ref)
+}
+}  // namespace detail
+
+// a == b or a != b of objects of a class with subclasses and an __eq__ or __ne__ of its own (Lexpr), with CPython's
+// priority: op(b, a) where b's class is a proper subclass of a's (reflected_first), else op(a, b).
+template <class A, class B, class F>
+SNAKEHEAD_INLINE bool reflected(const A& a, const B& b, F op)
+{
+    auto* x = detail::raw_object(a);
+    auto* y = detail::raw_object(b);
+    return reflected_first(x, y) ? op(y, x) : op(x, y);
+}
 
 // -- runtime type information for host code (COMPILER.md, "Runtime type information") ---
 //

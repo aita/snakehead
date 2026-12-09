@@ -926,6 +926,14 @@ let default_ne_method (c : cls) : C.member list =
                 fsrc = None; prefix = "virtual " } ]
   | _ -> []
 
+(* The mark snakehead::py_eq reads (a container's ==, in, a dict's lookup) to compare [c]'s
+   objects with CPython's reflected operand (Cnames.reflects_eq): on the topmost class it
+   holds for, the classes below inheriting it. *)
+let reflects_marker (c : cls) : C.member list =
+  if reflects_eq c && not (match c.base with Some b -> reflects_eq b | None -> false) then
+    [ C.MText "static constexpr bool snk_reflects_eq_ = true;   // (snakehead::py_eq: CPython's reflected operand)" ]
+  else []
+
 (* The default __str__ and __format__ of [c] (Hir.cls.dstr, dfmt), once something calls them:
    object.__str__ calls __repr__, and object.__format__ is str(self) for the empty spec it is
    given (a spec is rejected where the class has no __format__ of its own). Virtual where a
@@ -951,6 +959,8 @@ let field_eq (c : cls) (f : field) =
   let n = Semantic.Names.cpp f.fname in
   match f.fty with
   | TClass k when k.value -> C.Call (C.Dot (C.Id n, "eq_"), [ other_field c n ])
+  (* (py_eq: the other operand's method first where its class is a proper subclass:) *)
+  | TClass k when reflects_eq k -> C.Call (C.Id "snakehead::py_eq", [ C.Id n; other_field c n ])
   | TClass k when (k.dataclass && k.deq) || find_method k "__eq__" <> None -> C.Call (C.Arrow (C.Id n, "eq_"), [ eq_other k (other_field c n) ])
   (* containers, other objects (identity), optional ones, unions, a type parameter's value:
      as Python compares them *)
@@ -1154,6 +1164,7 @@ and lower_class_ ?(out_of_line = false) (m : module_) src (c : cls) : C.decl lis
           [ C.MText (Printf.sprintf "using %s::%s;   // the host class's constructors (its __init__)" q last) ]
         | _ -> [])
     @ (match ctor with Some k -> [ C.MBlank; C.MFunc k ] | None -> [])
+    @ reflects_marker c
     @ List.map generated_method
         ((if gen_repr c then [ C.MBlank; repr_method c ] else [])
          @ default_text_methods c

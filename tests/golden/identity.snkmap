@@ -2,7 +2,7 @@ snakehead-sourcemap 1
 file identity.cppm identity.py
 0 48 main()
 21 6 class Node:
-37 16 class Leaf(Node):
+38 16 class Leaf(Node):
 file identity.impl.cpp identity.py
 0 48 main()
 21 7 def __init__(self, name: str) -> None:
@@ -24,16 +24,16 @@ f 69 78 20 root_of
 92 29 leaf = Leaf("x")
 94 30 leaf.parent = a
 96 31 print(a is b, a is not b, a == b)
-102 32 print(a is a, root_of(leaf) is a, root_of(a) is a)
-109 33 base: Node = leaf
-110 34 print(base is leaf, leaf is base, leaf is not a)
-112 35 print(leaf.parent is a, a.parent is leaf, b.parent is a)
-114 36 seen: list[Node] = [a, b]
-116 37 print([n.name for n in seen if n is b])
-124 38 same = seen[0] is a
-125 39 print(same)
-126 41 p = Node("p")
-128 42 q = p
-129 43 r = Leaf("r")
-131 44 print(p is q, p is r, r is not q)
-f 82 133 26 main
+103 32 print(a is a, root_of(leaf) is a, root_of(a) is a)
+110 33 base: Node = leaf
+111 34 print(base is leaf, leaf is base, leaf is not a)
+113 35 print(leaf.parent is a, a.parent is leaf, b.parent is a)
+115 36 seen: list[Node] = [a, b]
+117 37 print([n.name for n in seen if n is b])
+125 38 same = seen[0] is a
+126 39 print(same)
+127 41 p = Node("p")
+129 42 q = p
+130 43 r = Leaf("r")
+132 44 print(p is q, p is r, r is not q)
+f 82 134 26 main

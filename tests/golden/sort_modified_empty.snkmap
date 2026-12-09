@@ -1,0 +1,46 @@
+snakehead-sourcemap 1
+file sort_modified_empty.cppm sort_modified_empty.py
+file sort_modified_empty.impl.cpp sort_modified_empty.py
+22 10 def add_pop(v: int) -> int:
+27 11 xs.append(v)
+28 12 xs.pop()
+30 13 return v
+f 23 31 10 add_pop
+34 16 def add_clear(v: int) -> int:
+39 17 xs.insert(0, v)
+40 18 xs.clear()
+41 19 return v
+f 35 42 16 add_clear
+45 22 def add_keep(v: int) -> int:
+50 23 if v == 1:
+51 24 xs.append(9)
+53 25 return -v
+f 46 54 22 add_keep
+57 28 def clear_only(v: int) -> int:
+62 29 xs.clear()
+63 30 return v
+f 58 64 28 clear_only
+67 33 def reads(v: int) -> int:
+72 34 return v + len(xs) + sum(xs)
+f 68 74 33 reads
+77 37 def sort_inside(v: int) -> int:
+82 38 xs.sort()
+83 39 return v
+f 78 84 37 sort_inside
+87 42 def main() -> None:
+92 43 for key in [add_pop, add_clear, add_keep, clear_only, reads, sort_inside]:
+99 44 xs[:] = [3, 1, 2]
+102 45 try:
+105 46 xs.sort(key=key)
+107 47 print("sorted", xs)
+l 103 108
+110 49 print("ValueError:", e, xs)
+l 109 112
+113 45 try:
+115 50 xs[:] = [3, 1, 2]
+118 51 xs.sort(key=add_pop, reverse=True)
+f 88 120 42 main
+123 7 xs: list[int] = [3, 1, 2]
+129 54 main()
+f 124 131 1 <module>
+134 7 xs: list[int] = [3, 1, 2]

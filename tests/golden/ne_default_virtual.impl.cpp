@@ -198,7 +198,8 @@ bool differ(Base* x, Base* y)
     SNK_FRAME(bool);
     SNK_ENTER();
     // L54: return x != y
-    bool ne_1 = x->ne_(snakehead::box(y));
+    bool ne_1 = snakehead::reflected(x, y,
+                                     [](auto* snk_l, auto* snk_r) { return snk_l->ne_(snakehead::box(snk_r)); });
     SNK_CHECK(54);
     return ne_1;
 }
@@ -222,17 +223,22 @@ void main()
     Base* p = snakehead::init(plain_obj.make(), 2);
     SNK_CHECK(60);
     // L61: print(a != b, a == b, b != p, p != b, b != Base(1))
-    bool ne_1 = a->ne_(snakehead::box(b));
+    bool ne_1 = snakehead::reflected(a, b,
+                                     [](auto* snk_l, auto* snk_r) { return snk_l->ne_(snakehead::box(snk_r)); });
     SNK_CHECK(61);
-    bool eq_1 = a->eq_(b);
+    bool eq_1 = snakehead::reflected(a, b,
+                                     [](auto* snk_l, auto* snk_r) { return snk_l->eq_(snk_r); });
     SNK_CHECK(61);
-    bool ne_2 = b->ne_(snakehead::box(p));
+    bool ne_2 = snakehead::reflected(b, p,
+                                     [](auto* snk_l, auto* snk_r) { return snk_l->ne_(snakehead::box(snk_r)); });
     SNK_CHECK(61);
-    bool ne_3 = p->ne_(snakehead::box(b));
+    bool ne_3 = snakehead::reflected(p, b,
+                                     [](auto* snk_l, auto* snk_r) { return snk_l->ne_(snakehead::box(snk_r)); });
     SNK_CHECK(61);
     Base* base_1 = snakehead::init(base_obj_1.make(), 1);
     SNK_CHECK(61);
-    bool ne_4 = b->ne_(snakehead::box(base_1));
+    bool ne_4 = snakehead::reflected(b, base_1,
+                                     [](auto* snk_l, auto* snk_r) { return snk_l->ne_(snakehead::box(snk_r)); });
     SNK_CHECK(61);
     snakehead::print(ne_1, eq_1, ne_2, ne_3, ne_4);
     // L62: print(differ(a, b), differ(b, b), differ(p, a))
@@ -256,11 +262,13 @@ void main()
         // L65: print(x != AnyBase(1), x != AnyBase(3))
         AnyBase* anybase_2 = snakehead::init(anybase_obj.make(), 1);
         SNK_CHECK(65);
-        bool ne_5 = x->ne_(anybase_2);
+        bool ne_5 = snakehead::reflected(x, anybase_2,
+                                         [](auto* snk_l, auto* snk_r) { return snk_l->ne_(snk_r); });
         SNK_CHECK(65);
         AnyBase* anybase_3 = snakehead::init(anybase_obj_1.make(), 3);
         SNK_CHECK(65);
-        bool ne_6 = x->ne_(anybase_3);
+        bool ne_6 = snakehead::reflected(x, anybase_3,
+                                         [](auto* snk_l, auto* snk_r) { return snk_l->ne_(snk_r); });
         SNK_CHECK(65);
         snakehead::print(ne_5, ne_6);
     }

@@ -1,11 +1,11 @@
 snakehead-sourcemap 1
 file ne_default_virtual.cppm ne_default_virtual.py
 22 9 class Base:
-40 19 class Sub(Base):
-51 27 class Plain(Base):
-59 31 class AnyBase:
-77 41 class Typed(AnyBase):
-88 47 class Deeper(Typed):
+41 19 class Sub(Base):
+52 27 class Plain(Base):
+60 31 class AnyBase:
+79 41 class Typed(AnyBase):
+90 47 class Deeper(Typed):
 file ne_default_virtual.impl.cpp ne_default_virtual.py
 g 22
 28 10 def __init__(self, v: int) -> None:
@@ -41,16 +41,16 @@ f 150 156 42 __ne__
 f 173 179 48 __ne__
 195 53 def differ(x: Base, y: Base) -> bool:
 201 54 return x != y
-f 196 204 53 differ
-207 57 def main() -> None:
-218 58 a: Base = Sub(1)
-220 59 b: Base = Base(1)
-222 60 p: Base = Plain(2)
-225 61 print(a != b, a == b, b != p, p != b, b != Base(1))
-239 62 print(differ(a, b), differ(b, b), differ(p, a))
-247 63 xs: list[AnyBase] = [Typed(1), AnyBase(1), Deeper(1)]
-254 64 for x in xs:
-257 65 print(x != AnyBase(1), x != AnyBase(3))
-f 208 267 57 main
-270 68 main()
-f 271 277 1 <module>
+f 196 205 53 differ
+208 57 def main() -> None:
+219 58 a: Base = Sub(1)
+221 59 b: Base = Base(1)
+223 60 p: Base = Plain(2)
+226 61 print(a != b, a == b, b != p, p != b, b != Base(1))
+245 62 print(differ(a, b), differ(b, b), differ(p, a))
+253 63 xs: list[AnyBase] = [Typed(1), AnyBase(1), Deeper(1)]
+260 64 for x in xs:
+263 65 print(x != AnyBase(1), x != AnyBase(3))
+f 209 275 57 main
+278 68 main()
+f 279 285 1 <module>

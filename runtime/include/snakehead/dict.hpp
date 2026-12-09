@@ -938,14 +938,32 @@ bool py_eq(T* a, T* b)
 {
     if (a == b)
         return true;
-    if (a == nullptr || b == nullptr)
-        return false;
-    if constexpr (requires { a->eq_(b); })
-        return a->eq_(b);
-    else if constexpr (requires { a->eq_(box(b)); })
-        return a->eq_(box(b));   // __eq__(self, other: Any): b boxed (any.hpp's box, found by ADL)
-    else
-        return false;
+    if (a == nullptr || b == nullptr) {
+        // None and an object, on either side: CPython calls the object's __eq__ with None
+        // (None's own answers NotImplemented). One whose other is Any is given it; one that
+        // takes an object of its class only (other: object, narrowed) is not called, and the
+        // answer is False (SPEC.md 8.1)
+        T* x = a != nullptr ? a : b;
+        if constexpr (!requires { x->eq_(x); } && requires { x->eq_(box(x)); })
+            return x->eq_(box(static_cast<T*>(nullptr)));
+        else
+            return false;
+    }
+    const auto eq = [](T* x, T* y) {
+        if constexpr (requires { x->eq_(y); })
+            return x->eq_(y);
+        else if constexpr (requires { x->eq_(box(y)); })
+            return x->eq_(box(y));   // __eq__(self, other: Any): y boxed (any.hpp's box, found by ADL)
+        else
+            return false;
+    };
+    // b's method first where its class is a proper subclass of a's, in a class with subclasses
+    // and an __eq__ of its own (the compiler marks it: Decls.reflects_marker). The
+    // containers pass the stored element as a, as CPython compares.
+    if constexpr (requires { T::snk_reflects_eq_; })
+        if (reflected_first(a, b))
+            return eq(b, a);
+    return eq(a, b);
 }
 
 template <class T>
@@ -1041,9 +1059,9 @@ bool py_eq(const T& a, const T& b)
 }
 
 // `x in xs`, xs.index(x), xs.count(x) and xs.remove(x) where the elements compare by their
-// __eq__ (dataclasses)
+// __eq__ (dataclasses); x as the elements' type (a literal None: nullptr)
 template <class T>
-bool py_contains(const list<T>& xs, const T& x)
+bool py_contains(const list<T>& xs, const std::type_identity_t<T>& x)
 {
     for (std::int64_t i = 0; i < xs.size().value(); i++)
         if (py_eq(xs.unchecked(i), x))
@@ -1052,7 +1070,7 @@ bool py_contains(const list<T>& xs, const T& x)
 }
 
 template <class T>
-SNAKEHEAD_INLINE Int py_index(const list<T>& xs, const T& x)
+SNAKEHEAD_INLINE Int py_index(const list<T>& xs, const std::type_identity_t<T>& x)
 {
     for (std::int64_t i = 0; i < xs.size().value(); i++)
         if (py_eq(xs.unchecked(i), x))
@@ -1061,7 +1079,7 @@ SNAKEHEAD_INLINE Int py_index(const list<T>& xs, const T& x)
 }
 
 template <class T>
-Int py_count(const list<T>& xs, const T& x)
+Int py_count(const list<T>& xs, const std::type_identity_t<T>& x)
 {
     std::int64_t n = 0;
     for (std::int64_t i = 0; i < xs.size().value(); i++)
@@ -1071,7 +1089,7 @@ Int py_count(const list<T>& xs, const T& x)
 }
 
 template <class T>
-SNAKEHEAD_INLINE void py_remove(const list<T>& xs, const T& x)
+SNAKEHEAD_INLINE void py_remove(const list<T>& xs, const std::type_identity_t<T>& x)
 {
     for (std::int64_t i = 0; i < xs.size().value(); i++)
         if (py_eq(xs.unchecked(i), x)) {

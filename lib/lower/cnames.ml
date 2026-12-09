@@ -15,6 +15,22 @@ let eq_other (k : cls) o =
   | Some { msig = { params = [ { pty = TAny; _ } ]; _ }; _ } -> C.Call (C.Id "snakehead::box", [ o ])
   | _ -> o
 
+(* CPython's reflected operand: a == b and a != b call b's method first where b's class
+   is a proper subclass of a's, even one it only inherits (then with the operands swapped).
+   Snakehead asks so at run time (snakehead::reflected_first: one descriptor compare) for
+   objects of a class with subclasses whose __eq__ (or __ne__) is the program's own; elsewhere
+   the left operand's is called, with nothing to ask. *)
+let reflecting (c : cls) = (not c.value) && c.chost = None && (generic_of c).subclasses <> []
+
+let own_method (c : cls) name = match find_method c name with Some m -> m.mcls.chost = None | None -> false
+
+(* == of [c]'s objects: their __eq__ is a class's own (not one @dataclass generates) *)
+let reflects_eq (c : cls) = reflecting c && own_method c "__eq__"
+
+(* != of [c]'s objects: a class's own __ne__, the default one a __ne__ below overrides
+   (Hir.ne_defaults), or not eq_ of a class's own __eq__ *)
+let reflects_ne (c : cls) = reflecting c && (own_method c "__ne__" || find_ne_default c <> None || own_method c "__eq__")
+
 (* -- standard headers the module needs -------------------------------------------- *)
 
 let includes : (string, unit) Hashtbl.t = Hashtbl.create 8

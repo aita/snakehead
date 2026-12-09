@@ -1,0 +1,13 @@
+Base.__init__: noraise; noalloc
+Base.__hash__: noraise; noalloc
+Base.__eq__: may raise TypeError, AttributeError; noalloc
+Sub.__eq__: noraise; noalloc
+Sub.__hash__: noraise; noalloc
+Ne.__ne__: noraise; noalloc
+Left.__init__: noraise; noalloc
+Left.__eq__: may raise TypeError, AttributeError; noalloc
+same: may raise TypeError, AttributeError; noalloc
+differ: may raise TypeError, AttributeError; noalloc
+main: may raise TypeError, AttributeError, ValueError; may allocate: line 76 allocates a Base object (it escapes: stored in a literal at line 104)
+$init: may raise TypeError, AttributeError, ValueError; may allocate: line 127 calls main, which allocates a Base object (it escapes: stored in a literal at line 104) (line 76)
+$start: may raise TypeError, AttributeError, ValueError; may allocate: line 127 calls $init, which calls main, which allocates a Base object (it escapes: stored in a literal at line 104) (line 76)

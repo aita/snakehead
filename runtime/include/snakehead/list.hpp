@@ -378,7 +378,10 @@ public:
             if (descending)
                 std::reverse(items.begin(), items.end());
         }
-        const bool modified = !o_->items.empty();
+        // changed by a key: what it holds now, or a block it got, as CPython tests that its
+        // allocated (-1 during the sort) has changed: an element added and taken out again, the
+        // list empty at the end, is a change too
+        const bool modified = o_->items.capacity() != 0;
         o_->items.swap(items);   // (what a key added is dropped)
         return modified ? "list modified during sort" : nullptr;
     }

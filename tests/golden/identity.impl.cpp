@@ -95,7 +95,8 @@ void main()
     // L31: print(a is b, a is not b, a == b)
     bool snk_u = snakehead::same_object(a, b);
     bool snk_u_1 = !snakehead::same_object(a, b);
-    bool eq_1 = a->eq_(b);
+    bool eq_1 = snakehead::reflected(a, b,
+                                     [](auto* snk_l, auto* snk_r) { return snk_l->eq_(snk_r); });
     SNK_CHECK(31);
     snakehead::print(snk_u, snk_u_1, eq_1);
     // L32: print(a is a, root_of(leaf) is a, root_of(a) is a)

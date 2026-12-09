@@ -115,7 +115,7 @@ void Box::init_(Key* k)
 // (the __eq__ @dataclass generates)
 bool Box::eq_(const Box* snk_h_other) const
 {
-    return this == snk_h_other || k->eq_(snakehead::box(snk_h_other->k));
+    return this == snk_h_other || snakehead::py_eq(k, snk_h_other->k);
 }
 
 void Box::trace_fields(snakehead::Tracer& t) const
@@ -151,13 +151,17 @@ void main()
     Key* c = snakehead::init(snakehead::make<Key>(), 2);
     SNK_CHECK(38);
     // L39: print(a == b, a == c, a != b, a != c)
-    bool eq_1 = a->eq_(snakehead::box(b));
+    bool eq_1 = snakehead::reflected(a, b,
+                                     [](auto* snk_l, auto* snk_r) { return snk_l->eq_(snakehead::box(snk_r)); });
     SNK_CHECK(39);
-    bool eq_2 = a->eq_(snakehead::box(c));
+    bool eq_2 = snakehead::reflected(a, c,
+                                     [](auto* snk_l, auto* snk_r) { return snk_l->eq_(snakehead::box(snk_r)); });
     SNK_CHECK(39);
-    bool ne_1 = a->ne_(snakehead::box(b));
+    bool ne_1 = snakehead::reflected(a, b,
+                                     [](auto* snk_l, auto* snk_r) { return snk_l->ne_(snakehead::box(snk_r)); });
     SNK_CHECK(39);
-    bool ne_2 = a->ne_(snakehead::box(c));
+    bool ne_2 = snakehead::reflected(a, c,
+                                     [](auto* snk_l, auto* snk_r) { return snk_l->ne_(snakehead::box(snk_r)); });
     SNK_CHECK(39);
     snakehead::print(eq_1, eq_2, ne_1, ne_2);
     snakehead::set<Key*> s = snakehead::set<Key*>{a};

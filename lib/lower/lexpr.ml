@@ -828,20 +828,29 @@ and lexpr_shape fx sx ?(text = false) (e : expr) : C.stmt list * C.expr * ik =
     (* the __eq__ @dataclass makes (eq_, field by field) or the class's own; != calls the class's
        __ne__ where it has one, as CPython does, or the default one a __ne__ below overrides
        (Hir.ne_defaults: virtual), and otherwise negates eq_. A method whose other is Any takes
-       the operand boxed; one that may raise is tested after it *)
+       the operand boxed; one that may raise is tested after it. In a class with
+       subclasses and an __eq__ or __ne__ of its own, the right operand's goes first when its class is a
+       proper subclass of the left one's, as in CPython (snakehead::reflected) *)
     let pre, xs = seq_k fx sx [ (a, "", false); (b, "", false) ] in
     let ca, (cb, kb) = match xs with [ (x, _); y ] -> (x, y) | _ -> assert false in
-    let call name (m : meth option) =
-      let arg = match m with
-        | Some { msig = { params = [ { pty = TAny; _ } ]; _ }; _ } when b.ty <> TAny -> box_value b (cb, kb)
-        | _ -> cb in
-      C.Call ((if c.value then C.Dot (ca, name) else C.Arrow (ca, name)), [ arg ]) in
-    let ne = match find_method c "__ne__" with Some m -> Some m | None -> find_ne_default c in
-    let r = match (op, ne) with
+    let compare ca cb =
+      let call name (m : meth option) =
+        let arg = match m with
+          | Some { msig = { params = [ { pty = TAny; _ } ]; _ }; _ } when b.ty <> TAny -> box_value b (cb, kb)
+          | _ -> cb in
+        C.Call ((if c.value then C.Dot (ca, name) else C.Arrow (ca, name)), [ arg ]) in
+      let ne = match find_method c "__ne__" with Some m -> Some m | None -> find_ne_default c in
+      match (op, ne) with
       | NotEq, Some ne -> call "ne_" (Some ne)
       | _ ->
         let eq = call "eq_" (find_method c "__eq__") in
         if op = NotEq then C.Un ("!", eq) else eq in
+    let r =
+      if (if op = NotEq then reflects_ne c else reflects_eq c) then
+        (* (the lambda's parameters in the compiler's own prefix: no program's name meets them) *)
+        let body = Cppgen.Emit.expr (compare (C.Id "snk_l") (C.Id "snk_r")) in
+        C.Call (C.Id "snakehead::reflected", [ ca; cb; C.Id (Printf.sprintf "[](auto* snk_l, auto* snk_r) { return %s; }" body) ])
+      else compare ca cb in
     if Semantic.Effects.compare_raises op a <> [] then begin
       let t = fresh_temp fx (if op = NotEq then "ne" else "eq") in
       (pre @ [ C.s (C.Decl (temp_ty e KNone, t, C.Eq r)); check_stmt fx sx ], C.Id t, KNone)

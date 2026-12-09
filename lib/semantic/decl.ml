@@ -1228,6 +1228,14 @@ let overrides classes =
                    through that class or one below it calls, virtual *)
                 let rec top (k : cls) = match k.base with Some u when u.chost = None && not u.cbuiltin -> top u | _ -> k in
                 let a = generic_of (top b) in
+                (* that default passes it any object of [a] *)
+                (match m.msig.params with
+                 | [ { pty = TAny; _ } ] -> ()
+                 | [ { pty = TClass k; _ } ] when subclass a (generic_of k) -> ()
+                 | [ p ] ->
+                   error m.mloc "__ne__ takes a %s here, but a != of %s objects calls it (through the __ne__ %s has from object) with any %s: not supported (mypy rejects it too: narrower than object.__ne__); take other: Any or %s"
+                     (ty_name p.pty) a.cname a.cname a.cname a.cname
+                 | _ -> ());
                 match List.assq_opt a !ne_defaults with
                 | Some d when not (same_signature d.msig m.msig) ->
                   error m.mloc "__ne__ takes another type here than in %s, both below %s, whose != calls either: not supported yet" d.mcls.cname a.cname

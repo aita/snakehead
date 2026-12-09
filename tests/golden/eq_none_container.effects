@@ -1,0 +1,5 @@
+K.__init__: noraise; noalloc
+K.__eq__: may raise TypeError, AttributeError; noalloc
+main: may raise TypeError, AttributeError, ValueError, IndexError; may allocate: line 24 allocates a K object (it escapes: stored in a literal at line 25)
+$init: may raise TypeError, AttributeError, ValueError, IndexError; may allocate: line 36 calls main, which allocates a K object (it escapes: stored in a literal at line 25) (line 24)
+$start: may raise TypeError, AttributeError, ValueError, IndexError; may allocate: line 36 calls $init, which calls main, which allocates a K object (it escapes: stored in a literal at line 25) (line 24)

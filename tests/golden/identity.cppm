@@ -23,6 +23,7 @@ struct Node : snakehead::Object {
     static const snakehead::Descriptor descriptor;
     snakehead::str name{};
     snakehead::member<Node> parent{};
+    static constexpr bool snk_reflects_eq_ = true;   // (snakehead::py_eq: CPython's reflected operand)
 
     // L7: def __init__(self, name: str) -> None:
     void init_(snakehead::str name);
