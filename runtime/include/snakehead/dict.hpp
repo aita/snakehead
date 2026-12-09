@@ -39,8 +39,7 @@ struct NoValue {
 // The table under dict and set, laid out as CPython's dict: the entries in
 // insertion order, and an open-addressed index of their positions. A removed
 // entry stays where it is, marked dead (and as a tombstone in the index), until
-// an insertion rebuilds the table; `version` counts insertions of new keys and
-// removals, which is what an iteration watches.
+// an insertion rebuilds the table. An iteration watches `used`, as CPython's does.
 template <class K, class V>
 struct Table {
     struct Entry {
@@ -51,7 +50,6 @@ struct Table {
     HeapVec<Entry> entries;
     HeapVec<std::int64_t> index;   // -1 empty, else a position in entries
     std::int64_t used = 0;             // live entries
-    std::uint64_t version = 0;
 
     // The position of key's entry, or -1.
     std::int64_t find(const K& key) const
@@ -87,7 +85,6 @@ struct Table {
         const auto position = static_cast<std::int64_t>(entries.size() - 1);
         place(position);
         used += 1;
-        version += 1;
         return position;
     }
 
@@ -95,7 +92,6 @@ struct Table {
     {
         entries[static_cast<std::size_t>(at)].live = false;
         used -= 1;
-        version += 1;
     }
 
     void clear()
@@ -103,7 +99,6 @@ struct Table {
         entries.clear();
         index.clear();
         used = 0;
-        version += 1;
     }
 
 private:
@@ -296,27 +291,39 @@ public:
         return otherwise;
     }
 
-    // Iteration in insertion order. Gaining or losing a key while an iteration is
-    // under way faults when the iteration next steps, as CPython raises.
+    // Iteration in insertion order, checked as CPython's dictiter checks: a size other than at
+    // the start faults when the iteration next steps ("changed size"); a key deleted and another
+    // added keep the size and the iteration goes on, and only an entry found after as many
+    // entries as the dict had at the start is "keys changed".
     template <class Project>
     class iterator {
     public:
         iterator() = default;  // a generator's field, set before it is used
-        iterator(DictObject<K, V>* o) : o_(o), version_(o->table.version), used_(o->table.used) {}
+        iterator(DictObject<K, V>* o) : o_(o), used_(o->table.used), left_(o->table.used) {}
         SNAKEHEAD_INLINE bool operator!=(const iterator&)
         {
             const auto& table = o_->table;
-            if (table.version != version_) [[unlikely]]
-                fault(FaultKind::RuntimeError, table.used != used_ ? "dictionary changed size during iteration"
-                                                                   : "dictionary keys changed during iteration");
+            if (table.used != used_) [[unlikely]] {
+                if (left_ < 0)   // ended by "keys changed", as CPython's (di_dict = NULL)
+                    return false;
+                fault(FaultKind::RuntimeError, "dictionary changed size during iteration");
+            }
             while (i_ < table.entries.size() && !table.entries[i_].live)
                 ++i_;
-            return i_ < table.entries.size();
+            if (i_ >= table.entries.size())
+                return false;
+            if (left_ == 0) [[unlikely]] {
+                left_ = -1;   // ended: a later step stops
+                i_ = static_cast<std::size_t>(-1);
+                fault(FaultKind::RuntimeError, "dictionary keys changed during iteration");
+            }
+            return true;
         }
         decltype(auto) operator*() const { return Project{}(o_->table.entries[i_]); }
         iterator& operator++()
         {
             ++i_;
+            --left_;
             return *this;
         }
 
@@ -325,8 +332,8 @@ public:
     private:
         DictObject<K, V>* o_ = nullptr;
         std::size_t i_ = 0;
-        std::uint64_t version_ = 0;
         std::int64_t used_ = 0;
+        std::int64_t left_ = 0;   // entries still to come, as CPython's di->len; -1: ended
     };
 
     using Entry = typename detail::Table<K, V>::Entry;

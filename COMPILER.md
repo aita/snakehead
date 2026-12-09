@@ -3230,7 +3230,9 @@ winning, as CPython's display does (`snakehead::dict_merged`; `tests/cases/dict_
 `snakehead::dict_keys<K, V>`... (`dict::keys_view()`...) holding the dict's heap object, so they are
 live, as CPython's: a key added after the call is in the view. `len()`, truth, iteration (a `for`
 over a view value uses the dict's iterator, which faults with CPython's `RuntimeError`,
-"dictionary changed size during iteration", when the dict gains or loses a key meanwhile), `in`
+"dictionary changed size during iteration", when the dict's size changed meanwhile, and "keys
+changed" only for an entry found after as many as it had at the start, as CPython's dictiter),
+`in`
 (a keys view is the dict's lookup; a values or items view searches its elements, a value
 compared by `==`), `print`/`str`/`repr`/f-strings (`dict_keys(['a'])`, as CPython's repr), and
 `==` as CPython compares them: a keys or items view as a set, with a view of its kind, a `set` or a

@@ -400,6 +400,13 @@ SNAKEHEAD_INLINE str chr(Int code)
         fault(FaultKind::ValueError, "chr() arg not in range(0x110000)");
     return chr_unchecked(code.value());
 }
+// "%c" % code: chr(code), with CPython's OverflowError past the range (chr's is a ValueError)
+SNAKEHEAD_INLINE str percent_chr(Int code)
+{
+    if (code.value() < 0 || code.value() > 0x10FFFF) [[unlikely]]
+        fault(FaultKind::OverflowError, "%c arg not in range(0x110000)");
+    return chr_unchecked(code.value());
+}
 
 // float(s): Python's syntax (surrounding whitespace, underscores between digits,
 // inf/infinity/nan in any case); ValueError otherwise.

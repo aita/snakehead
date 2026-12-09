@@ -8,6 +8,7 @@ module;
 #include <algorithm>
 #include <array>
 #include <cctype>
+#include <cerrno>
 #include <cfloat>
 #include <charconv>
 #include <chrono>

@@ -233,8 +233,15 @@ let rec error_value (t : ty) : C.expr option =
 let c_string s =
   let b = Buffer.create (String.length s + 2) in
   Buffer.add_char b '"';
-  String.iter (fun c ->
+  (* a lone surrogate's 3 bytes (ED A0..BF xx, which a str may hold) as octal escapes: raw, they
+     are no valid UTF-8 source (clang's -Winvalid-source-encoding); an escape is the byte itself
+     on every compiler, and an octal one takes at most 3 digits, so no digit after it joins it *)
+  let n = String.length s in
+  let surrogate_left = ref 0 in
+  String.iteri (fun i c ->
+      if !surrogate_left = 0 && c = '\xED' && i + 2 < n && Char.code s.[i + 1] >= 0xA0 then surrogate_left := 3;
       match c with
+      | c when !surrogate_left > 0 -> decr surrogate_left; Buffer.add_string b (Printf.sprintf "\\%03o" (Char.code c))
       | '"' -> Buffer.add_string b "\\\""
       | '\\' -> Buffer.add_string b "\\\\"
       | '\n' -> Buffer.add_string b "\\n"

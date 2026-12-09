@@ -100,7 +100,10 @@ let member_stems =
        snk_onward_ (a method the runtime calls) *)
     "fn"; "snk_ret"; "snk_fn"; "depth"; "snk_onward";
     (* a generator's members of the runtime's base (generators.hpp): exc_, caller_exc_ *)
-    "exc"; "caller_exc" ]
+    "exc"; "caller_exc";
+    (* the locals a generated dunder declares (Decls.generated_guard, repr_running):
+       recursion_depth_, repr_running_ *)
+    "recursion_depth"; "repr_running" ]
 
 (* The C++ name of a Python name, one to one. Most names keep their spelling; a
    keyword takes a trailing underscore (type -> type_); a name with one leading underscore and a

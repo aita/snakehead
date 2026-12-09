@@ -853,6 +853,16 @@ let gen_repr (c : cls) = c.dataclass && c.drepr && c.printed && find_method c "_
 
 let rec repr_above (c : cls) = match c.base with Some b -> gen_repr b || repr_above b | None -> false
 
+(* A generated __repr__ on a cycle reaches its own object again only through itself: "..." there,
+   as reprlib.recursive_repr gives CPython's (snakehead::repr_guard; the depth guard still counts
+   a long chain of distinct objects). *)
+let repr_running (c : cls) =
+  if Semantic.Effects.is_recursive_generated c "__repr__" then
+    [ C.s (C.Decl ("snakehead::repr_guard", "repr_running_", C.Brace [ C.Id "this" ]));
+      C.s (C.If (C.Call (C.Dot (C.Id "repr_running_", "running"), []),
+                 [ C.s (C.Return (Some (C.Call (C.Id "snakehead::str", [ C.Id "\"...\"" ])))) ], [])) ]
+  else []
+
 let repr_method (c : cls) : C.member =
   let fields = List.filter (fun (f : field) -> f.fopts.frepr) (dc_fields c) in
   (* the object's own class's name, as CPython's __qualname__, where a subclass may inherit it *)
@@ -887,7 +897,7 @@ let repr_method (c : cls) : C.member =
   let prefix = if repr_above c then "" else if named then "virtual " else "" in
   C.MFunc { comment = [ "(the __repr__ @dataclass generates)" ]; ret = "snakehead::str"; name = "repr_"; params = [];
             qual = (if repr_above c then " const override" else " const"); inits = [];
-            body = generated_guard c "__repr__" (using @ require_all c "this" fields @ [ C.s (C.Return (Some (C.Call (C.Id "snakehead::format", parts)))) ]);
+            body = generated_guard c "__repr__" (repr_running c @ using @ require_all c "this" fields @ [ C.s (C.Return (Some (C.Call (C.Id "snakehead::format", parts)))) ]);
             fsrc = None; prefix }
 
 (* The default __str__ and __format__ of [c] (Hir.cls.dstr, dfmt), once something calls them:

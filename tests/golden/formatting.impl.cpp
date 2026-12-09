@@ -169,7 +169,7 @@ void main()
     snakehead::str tmp_25 = snakehead::format_str("hi", ".1");
     snakehead::str tmp_26 = snakehead::repr("hi");
     snakehead::str tmp_27 = snakehead::format_str(snakehead::repr("a"), ">5");
-    snakehead::str tmp_28 = snakehead::chr(65);
+    snakehead::str tmp_28 = snakehead::percent_chr(65);
     SNK_CHECK(32);
     snakehead::print(snakehead::format("hi", "|", tmp_23, "|", tmp_24, "|", tmp_25, "|", tmp_26,
                                        "|", tmp_27, "|", tmp_28, "|%|",

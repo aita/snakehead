@@ -458,8 +458,8 @@ SNAKEHEAD_INLINE double param_truediv(double a, double b) { return div(a, b); }
 SNAKEHEAD_INLINE Int mod(Int a, Int b) { return a % b; }
 
 // a ** b for floats. 0.0 to a negative power is a ZeroDivisionError and a finite result
-// beyond double an OverflowError, as CPython raises. A negative base to a fractional power is
-// a nan, with no error (SPEC.md 4.3 row 5: CPython gives a complex number there; math.pow and
+// beyond double a catchable OverflowError (SPEC.md 4.3), as CPython raises. A negative base
+// to a fractional power is a nan, with no error (SPEC.md 4.3 row 5: CPython gives a complex number there; math.pow and
 // math.sqrt keep CPython's ValueError).
 SNAKEHEAD_INLINE double fpow(double a, double b)
 {
@@ -467,7 +467,7 @@ SNAKEHEAD_INLINE double fpow(double a, double b)
         fault(FaultKind::ZeroDivisionError, "zero to a negative power");
     const double r = std::pow(a, b);
     if (std::isinf(r) && std::isfinite(a) && std::isfinite(b)) [[unlikely]]
-        fault_overflow();
+        fault_float_range();
     return r;
 }
 

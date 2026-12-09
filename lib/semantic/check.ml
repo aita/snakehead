@@ -4294,7 +4294,8 @@ and percent_format loc (fmt : string) (b : expr) : expr =
         | 's' -> str_of x.loc x
         | 'r' -> repr_of x.loc x
         | _ -> (match x.ty with
-            | TInt -> call_builtin Chr TStr x.loc [ x ]
+            (* not chr(): CPython's %c raises OverflowError past the range, as format(n, "c") *)
+            | TInt -> call_rt (runtime ~fails:true ~allocates:"allocates a str" (CFunc "snakehead::percent_chr")) TStr x.loc [ x ]
             | t -> error x.loc "%%c of a %s is not supported yet (of an int it is)" (ty_name t)) in
       (match dyn_spec "" with
        | Some s -> format_field loc text 0 s

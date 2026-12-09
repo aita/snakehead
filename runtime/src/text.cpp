@@ -188,12 +188,20 @@ void print_piece(std::FILE* stream, std::string& text, const std::string& piece)
     for (; !surrogate_lead(piece, at); ++at)
         if ((static_cast<unsigned char>(piece[at]) & 0xC0) != 0x80)
             ++position;
+    // the run of surrogates from there, which CPython reports together (each is 3 bytes)
+    std::size_t count = 1;
+    while (at + 3 * count < piece.size() && surrogate_lead(piece, at + 3 * count))
+        ++count;
     if (!text.empty())
         write_text(stream, text);
     char message[160];
-    const int n = std::snprintf(message, sizeof message,
-        "'utf-8' codec can't encode character '\\u%04x' in position %zu: surrogates not allowed",
-        static_cast<unsigned>(surrogate_value(piece, at)), position);
+    const int n = count == 1
+        ? std::snprintf(message, sizeof message,
+              "'utf-8' codec can't encode character '\\u%04x' in position %zu: surrogates not allowed",
+              static_cast<unsigned>(surrogate_value(piece, at)), position)
+        : std::snprintf(message, sizeof message,
+              "'utf-8' codec can't encode characters in position %zu-%zu: surrogates not allowed",
+              position, position + count - 1);
     fault_message(FaultKind::UnicodeEncodeError, message, static_cast<std::size_t>(n));
 }
 

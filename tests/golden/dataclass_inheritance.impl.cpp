@@ -412,6 +412,10 @@ void Node::init_(snakehead::Int value, Node* parent)
 snakehead::str Node::repr_() const
 {
     snakehead::recursion_guard recursion_depth_;
+    snakehead::repr_guard repr_running_{this};
+    if (repr_running_.running()) {
+        return snakehead::str("...");
+    }
     return snakehead::format(snakehead::type_short_name(type), "(value=", value, ", parent=",
                              parent ? parent->repr_() : snakehead::str("None"), ")");
 }
@@ -447,6 +451,10 @@ void Leaf::init_(snakehead::Int value, Node* parent, double weight)
 snakehead::str Leaf::repr_() const
 {
     snakehead::recursion_guard recursion_depth_;
+    snakehead::repr_guard repr_running_{this};
+    if (repr_running_.running()) {
+        return snakehead::str("...");
+    }
     return snakehead::format("Leaf(value=", value, ", parent=",
                              parent ? parent->repr_() : snakehead::str("None"), ", weight=", weight,
                              ")");

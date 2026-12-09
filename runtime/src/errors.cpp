@@ -10,6 +10,7 @@
 
 #ifndef SNAKEHEAD_IN_MODULE   // as a unit of the module, these are in its global module fragment
 #include <cctype>
+#include <cerrno>
 #include <cmath>
 #include <cstdint>
 #include <cstdio>
@@ -112,7 +113,39 @@ struct HostKept {
 };
 thread_local std::vector<HostKept> host_kept;
 
+// The objects whose generated __repr__ is under way (repr_guard), innermost last; its size is
+// Context::repr_level.
+thread_local std::vector<const void*> repr_running;
+
+// Back to a record's count of reprs under way: those a jump left behind.
+void drop_reprs(Context& c, std::uint32_t level)
+{
+    if (c.repr_level != level) {
+        repr_running.resize(level);
+        c.repr_level = level;
+    }
+}
+
 }  // namespace
+
+std::int64_t repr_enter(const void* self)
+{
+    for (const void* p : repr_running)
+        if (p == self)
+            return -1;
+    const auto at = static_cast<std::int64_t>(repr_running.size());
+    repr_running.push_back(self);
+    ctx().repr_level = static_cast<std::uint32_t>(repr_running.size());
+    return at;
+}
+
+void repr_leave(std::int64_t at)
+{
+    // back to the size at the guard's entry (not pop_back: nothing to pop if a jump already cut it)
+    if (static_cast<std::size_t>(at) < repr_running.size())
+        repr_running.resize(static_cast<std::size_t>(at));
+    ctx().repr_level = static_cast<std::uint32_t>(repr_running.size());
+}
 
 std::uint32_t detail::save_outer(bool for_job)
 {
@@ -147,6 +180,8 @@ std::uint32_t detail::save_outer(bool for_job)
     if (for_job) {
         c.handling = nullptr;   // (of the caller's heap; a job starts handling nothing)
         c.depth = 0;
+        // (the reprs under way stay: a job run inline inside a generated __repr__ that prints the
+        // same object sees it under way and gives "...", where a thread of its own would not)
     }
     c.outer_level = static_cast<std::uint32_t>(outer_states.size());
     return c.outer_level;
@@ -266,6 +301,7 @@ void finish_running(Context& c, const Recovery* r)
     c.recovery = r->outer;
     c.depth = r->depth;
     c.handling = r->handling;
+    drop_reprs(c, r->repr_level);
     c.raised = nullptr;
     c.fault.pending = false;
     c.fault_object = nullptr;
@@ -326,6 +362,7 @@ void restart()
     c.host_fault = false;
     c.host_raised = nullptr;
     c.depth = 0;
+    drop_reprs(c, 0);
 }
 
 void object_layout_fatal()
@@ -983,6 +1020,7 @@ namespace {
     c.recovery = r->outer;
     c.depth = r->depth;
     c.handling = r->handling;
+    drop_reprs(c, r->repr_level);
     if (c.outer_level != r->outer_level) {   // (a try_ in a cleanup the fault jumped out of)
         outer_states.resize(r->outer_level);
         c.outer_level = r->outer_level;
@@ -1455,6 +1493,21 @@ void fault_zero_division()
 void fault_float_division()
 {
     fault_at(FaultKind::ZeroDivisionError, "division by zero", SNAKEHEAD_RETURN_ADDRESS());
+}
+
+void fault_float_range()
+{
+    // the C library's text, as CPython's PyErr_SetFromErrno takes it ("Numerical result out of
+    // range" on glibc, "Result too large" on Windows)
+#if defined(_WIN32)
+    char why[96];
+    strerror_s(why, sizeof why, ERANGE);
+#else
+    const char* why = std::strerror(ERANGE);
+#endif
+    char text[128];
+    const int n = std::snprintf(text, sizeof text, "(%d, '%s')", ERANGE, why);
+    fault_at_sized(FaultKind::OverflowError, text, static_cast<std::size_t>(n), SNAKEHEAD_RETURN_ADDRESS(), true);
 }
 
 void fault_recursion()

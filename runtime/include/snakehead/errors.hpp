@@ -120,6 +120,8 @@ template <class Build>
 [[noreturn]] SNAKEHEAD_COLD void fault_slice_size(std::int64_t given, std::int64_t positions);
 [[noreturn]] SNAKEHEAD_COLD void fault_zero_division();
 [[noreturn]] SNAKEHEAD_COLD void fault_float_division();   // ZeroDivisionError for a float divisor
+// OverflowError for a float result out of range (x ** y), CPython's errno form: (34, strerror(ERANGE))
+[[noreturn]] SNAKEHEAD_COLD void fault_float_range();
 [[noreturn]] SNAKEHEAD_COLD void fault_recursion();
 [[noreturn]] void refault();   // go on outward after a cleanup
 namespace detail {
@@ -178,6 +180,7 @@ struct Recovery {
     BaseException* handling = nullptr;   // the exception being handled, to go back to
     std::uint32_t outer_level = 0;       // the states kept aside (save_outer) when it was pushed
     RunningLink* running = nullptr;      // the innermost generator running when it was pushed
+    std::uint32_t repr_level = 0;        // the reprs under way (repr_guard) when it was pushed
     RecoveryRole role = RecoveryRole::cleanup;
     // A try's record: whether the clause that takes e cannot show its traceback (no `as` name,
     // a body that cannot raise or read the exception: the compiler's snakehead::quiet); then the
@@ -235,6 +238,9 @@ struct Context {
     // running when it was resumed (a RunningLink in its next()'s frame, generators.hpp): a jump to
     // a record finishes those it leaves, which "already executing" would otherwise see running.
     RunningLink* running;
+    // The objects whose generated __repr__ is under way on this thread (repr_guard), counted:
+    // a fault's jump puts the count back to its record's, dropping the entries it jumped past.
+    std::uint32_t repr_level;
 };
 // The heap's state is the collector's (snakehead::gc): the host entries under way are its unrooted
 // frames (script_depth(): 0 at an idle point, where it may run, specification 5), whether a
@@ -264,6 +270,7 @@ inline constinit thread_local Context context = {
     .host_raised = nullptr,
     .outer_level = 0,
     .running = nullptr,
+    .repr_level = 0,
 };
 SNAKEHEAD_INLINE Context& ctx() { return context; }
 
@@ -277,6 +284,7 @@ inline void push_recovery(Recovery* r)
     r->handling = c.handling;
     r->outer_level = c.outer_level;
     r->running = c.running;
+    r->repr_level = c.repr_level;
     c.recovery = r;
 }
 
@@ -435,6 +443,30 @@ public:
 
 private:
     Context& c_;
+};
+
+// The guard of a generated __repr__ that may reach its own object again (a dataclass's on a
+// cycle), as reprlib.recursive_repr wraps CPython's: an object whose repr is already under way
+// on this thread gives "..." (`if (guard.running()) return snakehead::str("...");`). The entries
+// are the objects' addresses, compared only, never traced: an entry is the `this` of a frame
+// still under way, and leaves with it. The destructor drops it on a return, a pending exception's
+// included; a fault's jump drops those it jumps past (Context::repr_level, unwind()).
+std::int64_t repr_enter(const void* self);   // self's place on the stack; -1: its repr is under way
+void repr_leave(std::int64_t at);            // the stack back to `at` entries
+class repr_guard {
+public:
+    SNAKEHEAD_INLINE explicit repr_guard(const void* self) : at_(repr_enter(self)) {}
+    SNAKEHEAD_INLINE ~repr_guard()
+    {
+        if (at_ >= 0)
+            repr_leave(at_);
+    }
+    SNAKEHEAD_INLINE bool running() const { return at_ < 0; }
+    repr_guard(const repr_guard&) = delete;
+    repr_guard& operator=(const repr_guard&) = delete;
+
+private:
+    std::int64_t at_;
 };
 
 // -- the depth count (specification 4.3; COMPILER.md "Exceptions", question 4) ------------------

@@ -477,12 +477,17 @@ public:
         erase_stepped(start, stop, step);
     }
     void erase_stepped(Bound start, Bound stop, Int step) const;
-    // ba[a:b] = b2 (any length), ba[a:b:c] = b2 (as many as the positions: ValueError otherwise)
+    // ba[a:b] = b2 (any length), ba[a:b:c] = b2 (as many as the positions, or none, which
+    // deletes them: ValueError otherwise)
     inline void set_slice(Bound start, Bound stop, ByteView values) const { replace_slice(start, stop, 1, std::string(values.view())); }
     SNAKEHEAD_INLINE void set_slice(Bound start, Bound stop, Int step, ByteView values) const
     {
         check_step(step);
         if (step.value() != 1) {
+            if (values.size == 0) {   // CPython deletes the positions (a list raises instead)
+                erase_stepped(start, stop, step);
+                return;
+            }
             const std::int64_t count = slice_range(start, stop, step, size().value()).count;
             if (static_cast<std::int64_t>(values.size) != count) [[unlikely]]
                 fault_built(FaultKind::ValueError, [&] { return extended_slice_message(static_cast<std::int64_t>(values.size), count); });

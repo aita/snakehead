@@ -191,6 +191,11 @@ void Twig::init_(snakehead::Int v, snakehead::list<Twig*> kids)
 // (the __repr__ @dataclass generates)
 snakehead::str Twig::repr_() const
 {
+    snakehead::recursion_guard recursion_depth_;
+    snakehead::repr_guard repr_running_{this};
+    if (repr_running_.running()) {
+        return snakehead::str("...");
+    }
     return snakehead::format("Twig(v=", v, ", kids=", kids, ")");
 }
 

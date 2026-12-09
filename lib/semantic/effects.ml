@@ -316,6 +316,7 @@ let runtime_raises (call : bcpp) =
   | "snakehead::truediv_u64_int" -> [ zero_division ]
   | "snakehead::to_int" | "snakehead::round_float" -> [ value_error; overflow ]
   | "snakehead::round_float_digits" -> [ overflow ]
+  | "snakehead::percent_chr" -> [ overflow ]
   | "snakehead::ord" | "snakehead::overload_not_none" -> [ type_error ]
   | "snakehead::divmod_float" | "snakehead::divmod_int" -> [ zero_division ]
   | "snakehead::tuple_index" -> [ index_error ]
@@ -1171,10 +1172,12 @@ let raises_and_fails (p : program) =
   let calls = Callgraph.build ~reach:true roots (fun _ n ->
       match n with
       | V m -> M m :: List.map (fun o -> Callgraph.V o) m.moverrides   (* each override, and theirs *)
-      (* a default __str__ (Hir.cls.dstr) runs __repr__; a default __format__, __str__ *)
+      (* a default __str__ (Hir.cls.dstr) runs __repr__, the class's or the one @dataclass
+         generates (print(x) of a dataclass on a cycle reached its repr only so); a
+         default __format__, __str__ *)
       | M m when is_default_text m -> (
         match m.mcls.dstr with
-        | Some d when d == m -> runtime_dunder m.mcls "__repr__"
+        | Some d when d == m -> runtime_runs m.mcls "__repr__"
         | _ -> (match str_method m.mcls with Some s -> [ Callgraph.V s ] | None -> []))
       | F _ | M _ -> calls_of ~value (body_of n)
       | S k when k < 0 -> generated_callees k

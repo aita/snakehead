@@ -178,6 +178,10 @@ void Tree::init_(snakehead::Int v, Tree* parent)
 snakehead::str Tree::repr_() const
 {
     snakehead::recursion_guard recursion_depth_;
+    snakehead::repr_guard repr_running_{this};
+    if (repr_running_.running()) {
+        return snakehead::str("...");
+    }
     return snakehead::format("Tree(v=", v, ", parent=",
                              parent ? parent->repr_() : snakehead::str("None"), ")");
 }
@@ -218,6 +222,11 @@ void Pair::init_(Tree* left, Pair* right, snakehead::list<Tree*> kids)
 // (the __repr__ @dataclass generates)
 snakehead::str Pair::repr_() const
 {
+    snakehead::recursion_guard recursion_depth_;
+    snakehead::repr_guard repr_running_{this};
+    if (repr_running_.running()) {
+        return snakehead::str("...");
+    }
     return snakehead::format("Pair(left=", left ? left->repr_() : snakehead::str("None"),
                              ", right=", right ? right->repr_() : snakehead::str("None"), ", kids=",
                              kids, ")");
