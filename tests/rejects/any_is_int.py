@@ -2,12 +2,12 @@
 from typing import Any
 
 
-def f(x: Any) -> bool:
-    return x is 1
+def f(x: Any, n: int) -> bool:
+    return x is n
 
 
 def main() -> None:
-    print(f(1))
+    print(f(1, 1))
 
 
 if __name__ == "__main__":

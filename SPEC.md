@@ -633,6 +633,7 @@ What `0.2` does today, against what is specified:
 ### 7.1 Language and parser
 
 - **[Decided]** Written in **OCaml** (dune, Menhir). A hand-written lexer (indentation, f-strings) and a Menhir grammar **for the subset only**.
+- **[Decided]** (docs/design/pedantic.md 2.0) **Every construct CPython 3.14 reports as a `SyntaxWarning` is a compile error**, always, with no option: an invalid escape sequence and an octal escape above `\377` in a str, bytes or f-string literal; a number followed at once by a keyword (`1if x else y`); `is` / `is not` with a literal; an assert of a non-empty tuple; a call of a literal, a literal subscripted where it cannot be, or indexed by a literal of another type (CPython's "perhaps you missed a comma?"); `return`, `break` and `continue` leaving a `finally` (PEP 765). The error is CPython's message. Snakehead is stricter in one place: a `return` in a loop inside a `finally` is rejected too, where CPython 3.14 does not warn.
 - `snakehead check` compares its tree with CPython's `ast` for every user file (CPython is present in development); CI runs the front end over CPython's own `Lib/test` sources (each file rejected, or an equal normalised dump).
 
 ### 7.2 Passes
@@ -740,7 +741,7 @@ IndexError: list index out of range
 5. **Frame and bytecode introspection** (`tb_frame`, `sys._getframe`, `sys.settrace`): rejected at compile time (4.2).
 6. **Addresses in text.**
 7. **The point where `KeyboardInterrupt` is delivered** (4.6), and that a shipping build under the engine never gets one.
-8. **Compile-time diagnostics** (what CPython prints when a program starts, such as a `SyntaxWarning`): printed when the program is built.
+8. **Compile-time diagnostics** (what CPython prints when a program starts): printed when the program is built. What CPython 3.14 reports as a `SyntaxWarning` is a compile error instead (7.1).
 9. **`ImportError` at run time:** modules are linked when the program is built, and a missing one is a build error.
 10. **The fatal stops of 4.3** ("a value the subset cannot represent"); 4.3's table names them (outcome (d)): since the decision, only rows 17 and 18, until their step of 3.6.
 11. Already in this specification before : **`math` results** across platforms by an ulp (libm, 3.3), and on every platform for `gamma` and `lgamma` (by design: the platform's libm, not CPython's own `m_tgamma` and `m_lgamma`), and **`hash()` of a str** (open in 3.4). `math`'s int functions (`factorial`, `comb`, `perm`, `gcd`, `lcm`) give 64-bit results: past that, they give CPython's value wrapped modulo `2**64` (item 20) where CPython gives a larger int (`comb` takes the primes of `k!` out of its factors before multiplying, so it divides nothing that wrapped; `lcm` is exact for two arguments, and with more a later step divides a wrapped value), until big integers (3.3) reach them.

@@ -96,6 +96,15 @@ let to_decimal base digits =
 
 let strip_underscores s = String.concat "" (String.split_on_char '_' s)
 
+(* A number literal followed at once by a letter, a digit or `_` (`1if x else y`, `0x1for`):
+   CPython 3.14 warns "invalid decimal literal" (a SyntaxWarning) before the keywords that may
+   follow a number in valid code and rejects the rest; Snakehead always rejects it
+   (docs/design/pedantic.md 2.0, SW3). [kind]: decimal, hexadecimal, octal, binary or imaginary. *)
+let end_of_number st start kind =
+  let c = peek st 0 in
+  if Char.code c < 0x80 && is_ident_char c then
+    err st start (Printf.sprintf "invalid %s literal (a SyntaxWarning in CPython before a keyword): put a space after the number" kind)
+
 let read_number st =
   let start = pos st in
   let i0 = st.i in
@@ -110,6 +119,7 @@ let read_number st =
     do st.i <- st.i + 1 done;
     let digits = strip_underscores (String.sub st.src d0 (st.i - d0)) in
     if digits = "" then err st start "invalid number literal";
+    end_of_number st start (match base with 16 -> "hexadecimal" | 8 -> "octal" | _ -> "binary");
     emit st (NUMBER (Ast.Int (to_decimal base digits))) start
   end else begin
     let is_float = ref false in
@@ -128,8 +138,9 @@ let read_number st =
     let text = strip_underscores (String.sub st.src i0 (st.i - i0)) in
     if peek st 0 = 'j' || peek st 0 = 'J' then begin
       st.i <- st.i + 1;
+      end_of_number st start "imaginary";
       emit st (NUMBER (Ast.Imag (float_of_string text))) start
-    end else if !is_float then emit st (NUMBER (Ast.Float (float_of_string text, text))) start
+    end else if (end_of_number st start "decimal"; !is_float) then emit st (NUMBER (Ast.Float (float_of_string text, text))) start
     else begin
       let n = String.length text in
       let k = ref 0 in
@@ -169,6 +180,15 @@ type quote = { q : char; triple : bool }
 
 let at_close st qt =
   peek st 0 = qt.q && ((not qt.triple) || (peek st 1 = qt.q && peek st 2 = qt.q))
+
+(* An escape CPython 3.14 warns of (SyntaxWarning: "invalid escape sequence", or "invalid octal
+   escape sequence" above \377), which Snakehead always rejects (docs/design/pedantic.md 2.0):
+   CPython's own words, with the error in place of the warning's "will not work in the future".
+   [text]: what follows the backslash. *)
+let invalid_escape st start ~octal text =
+  err st start (Printf.sprintf
+                  "\"\\%s\" is an invalid %sescape sequence (a SyntaxWarning in CPython): did you mean \"\\\\%s\"? A raw string is also an option"
+                  text (if octal then "octal " else "") text)
 
 (* One character (or escape) of a string body into buf. *)
 let string_char st start buf qt ~raw ~bytes =
@@ -217,6 +237,7 @@ let string_char st start buf qt ~raw ~bytes =
          | 'U' when not bytes -> add_utf8 buf (hex 8)
          | 'N' when not bytes -> err st start "\\N{...} escapes are not supported"
          | '0' .. '7' ->
+           let first = st.i - 1 in
            let v = ref (Char.code e - 48) in
            let k = ref 1 in
            while !k < 3 && peek st 0 >= '0' && peek st 0 <= '7' do
@@ -224,10 +245,15 @@ let string_char st start buf qt ~raw ~bytes =
              st.i <- st.i + 1;
              incr k
            done;
+           (* above \377: CPython 3.14's SyntaxWarning, always an error here (SW2) *)
+           if !v > 0o377 then invalid_escape st start ~octal:true (String.sub st.src first (st.i - first));
            code !v
          | _ ->
-           Buffer.add_char buf '\\';
-           st.i <- st.i - 1)
+           (* CPython 3.14's SyntaxWarning, always an error here (SW1): the character after
+              the backslash, whole when it is not ASCII *)
+           let first = st.i - 1 in
+           let n = if Char.code e < 0x80 then 1 else if Char.code e >= 0xF0 then 4 else if Char.code e >= 0xE0 then 3 else 2 in
+           invalid_escape st start ~octal:false (String.sub st.src first (min n (st.stop - first))))
     end else begin
       Buffer.add_char buf c;
       st.i <- st.i + 1

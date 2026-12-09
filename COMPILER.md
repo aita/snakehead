@@ -4086,6 +4086,22 @@ handling of the above exception, another exception occurred:", then the second (
 
 ## Warnings
 
+**CPython's SyntaxWarnings are errors** (SPEC.md 7.1, docs/design/pedantic.md
+2.0), always, with CPython 3.14's message and " (a SyntaxWarning in CPython)" after it. The
+lexer (`lib/syntax/lexer.ml`) rejects an invalid escape sequence in a str, bytes or f-string
+literal (`"\d"`, `b"A"`, `f"\{n}"`), an octal escape above `\377`, and a number followed
+at once by a letter, a digit or `_` (`1if x else 2`, `0x1for x in xs`: "invalid decimal
+literal", hexadecimal, octal, binary or imaginary; CPython warns before a keyword and rejects
+the rest). `lib/syntax/cpython_warnings.ml`, run on each module's tree as it is loaded
+(`Front`), before the checker, rejects what CPython's code generator warns of: `is` / `is not`
+with a constant other than None, True, False and `...`, or a tuple of constants; an assert of a
+non-empty tuple; a call of a literal; a literal subscripted that cannot be (None, `...`, a
+number, a set, a generator expression, a lambda); a str, bytes, tuple or list literal indexed by
+a literal that is not an int or a slice. `return`, `break` and `continue` leaving a `finally`
+(PEP 765) are the checker's errors, as before. `tests/rejects/syntaxwarning_*.py` and the
+finally rejects carry a line `# cpython: SyntaxWarning`, and `tests/rejects_test.py` checks, under
+CPython 3.14 or later, that CPython warns of each.
+
 Where the compiler compiles code whose behaviour differs from CPython (SPEC.md 8.1), it says so
 when the program is checked or built, on stderr (`Syntax.Diag.warn`), after the last run of
 the checker (inference runs it several times; each run starts the list again):

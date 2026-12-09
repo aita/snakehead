@@ -4,3 +4,4 @@ def f(a: int) -> int:
         a += 1
     finally:
         return a
+# cpython: SyntaxWarning (PEP 765)

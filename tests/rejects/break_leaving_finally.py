@@ -5,3 +5,4 @@ def f(xs: list[int]) -> None:
             print(x)
         finally:
             break
+# cpython: SyntaxWarning (PEP 765)

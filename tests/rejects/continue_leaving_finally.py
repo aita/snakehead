@@ -8,3 +8,4 @@ def f(xs: list[int]) -> None:
                 if y > 0:
                     break
             continue
+# cpython: SyntaxWarning (PEP 765)

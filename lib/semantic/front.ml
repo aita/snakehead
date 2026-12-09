@@ -524,7 +524,10 @@ and load_unit ?(again = false) st (u : unit_) =
       st.stack <- u.pyname :: st.stack;
       u.stack_at <- st.stack;
       Hashtbl.replace st.provisional u.pyname ();
-      let ast = Syntax.Suspend.module_ (Syntax.Parse.module_ (Syntax.Parse.read_file u.path)) in
+      let parsed = Syntax.Parse.module_ (Syntax.Parse.read_file u.path) in
+      (* what CPython 3.14 warns of when it compiles the tree: always an error here *)
+      Syntax.Cpython_warnings.check parsed;
+      let ast = Syntax.Suspend.module_ parsed in
       let ast = { A.body = strip_future ast.body } in
       (* @contextmanager and nullcontext() (Syntax.Ctxmgr), before the imports are resolved:
          the rewrite imports what it uses *)
