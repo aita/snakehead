@@ -129,8 +129,11 @@ let rec vars_order ?(nested = false) (c : cls) : string list =
         | _ -> acc) [] m.mbody in
     let rec all (k : cls) = (match k.base with Some b when has_table b -> all b | _ -> []) @ List.map (fun (f : field) -> f.fname) k.fields in
     (* a field no path of the construction sets comes last: only a write after it sets it, and
-       CPython's __dict__ puts it after the others *)
-    if (not nested) && c.skips_base_init && List.length order < List.length (all c) then
+       CPython's __dict__ puts it after the others. A class with fields that may be read before
+       they are set (a skipped base __init__, a late field, or a @dataclass(init=False)'s own
+       __init__ leaving one out) needs the full order, so that vars() falls back to the object's
+       record of the fields it set (the runtime reads it where the class is not complete) *)
+    if (not nested) && (c.skips_base_init || c.maybe_unset <> []) && List.length order < List.length (all c) then
       List.fold_left add (vars_order ~nested:true c) (all c)
     else order
   | None when c.dataclass -> List.map (fun (f : field) -> f.fname) (dc_fields c)

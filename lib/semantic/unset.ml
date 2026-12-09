@@ -71,8 +71,16 @@ let rec construction_sees_self (c : cls) =
 
 let rec has_return (s : stmt) = (match s.s with Return _ -> true | _ -> false) || List.exists (List.exists has_return) (stmt_blocks s)
 
-(* The fields of [c]'s own its own __init__ may leave unset where they can be read: assigned
-   after super().__init__(), whose construction lets `self` be seen, or after a `return`. *)
+(* The fields of [c]'s own that may be read before they are set:
+
+   - late fields: assigned after super().__init__(), whose construction lets `self` be seen, or
+     after a `return`;
+   - fields whose own __init__ never assigns them at all. CPython's @dataclass(init=False) class
+     writes its own __init__, and a field it leaves out is not in the object's __dict__ (CPython
+     reads a class attribute where one exists, else raises AttributeError); the compiled object
+     has a member for every field, so such a field is checked like a late one. A field the
+     generated __init__ of a dataclass(init=True) assigns is not here (own_init is None), and
+     neither is one a subclass may leave unset ([c].init_skipped, all fields). *)
 let late_fields (c : cls) =
   match own_init c with
   | None -> []
@@ -87,7 +95,17 @@ let late_fields (c : cls) =
          | _ -> ());
         if is_base_init s then after_super := true;
         if has_return s then returned := true) m.mbody;
-    List.filter_map (fun (f : field) -> if List.mem f.fname !unset then Some f.fname else None) c.fields
+    (* a field the body assigns anywhere (an if's or a loop's block included) is not lost *)
+    let assigned = Hashtbl.create 8 in
+    List.iter (fun (s : stmt) ->
+        iter_stmt (fun (t : stmt) ->
+            match t.s with
+            | SetField ({ e = Self; _ }, _, f, _) | AugField ({ e = Self; _ }, _, f, _, _) ->
+              Hashtbl.replace assigned f.fname ()
+            | _ -> ()) s) m.mbody;
+    List.filter_map (fun (f : field) ->
+        let never = not f.fopts.finitvar && not (Hashtbl.mem assigned f.fname) in
+        if List.mem f.fname !unset || never then Some f.fname else None) c.fields
 
 (* The fields of [c]'s own that may be read before they are set, in field order: its late
    fields, or every field when a subclass's __init__ may not call [c]'s (item 6). *)

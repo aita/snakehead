@@ -20,6 +20,9 @@ def modes() -> None:
     print(mode([4, 4, 5, 5]), mode([1.5, 2.5, 2.5]), mode([True, False, True]))
     print(multimode([1, 2, 2, 3, 3]), multimode([1]), multimode([1, 2, 3]))
     print(multimode(["x", "y", "y", "x"]), multimode([2, 1, 2, 1, 3]))
+    # of empty data multimode gives [], where mode() raises (CPython 3.14)
+    empty: list[int] = []
+    print(multimode(empty))
 
 
 def means() -> None:

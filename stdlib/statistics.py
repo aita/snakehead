@@ -64,7 +64,8 @@ def mode[T: (int, float, str, bool)](data: Iterable[T]) -> T:
 
 
 def multimode[T: (int, float, str, bool)](data: Iterable[T]) -> list[T]:
-    """The most common values, the first one met first when several are equally common."""
+    """The most common values, the first one met first when several are equally common. Of
+    empty data it is the empty list, as CPython's multimode (mode() of empty data raises)."""
     counts: dict[T, int] = {}
     order: list[T] = []
     for x in data:
@@ -73,8 +74,6 @@ def multimode[T: (int, float, str, bool)](data: Iterable[T]) -> list[T]:
         else:
             counts[x] = 1
             order.append(x)
-    if len(order) == 0:
-        raise StatisticsError("no mode for empty data")
     most = 0
     for x in order:
         if counts[x] > most:
