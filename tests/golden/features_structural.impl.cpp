@@ -234,6 +234,7 @@ snakehead::Int speed(snakehead::str m)
         snakehead::assertion_fault(snakehead::str("Expected code to be unreachable"));
         SNK_CHECK(63);
     }
+    snakehead::unreachable();
 }
 
 // L70: def double(x: int | str) -> int | str:

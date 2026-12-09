@@ -176,7 +176,12 @@ let method_ (me : meth) =
     match me.msig.params with
     | [ _; _; _ ] -> ()
     | _ -> error me.mloc "__exit__ must take (exc_type, exc, tb)"
-  end
+  end;
+  (* its C++ answers whether it swallowed the exception: a bool *)
+  if me.mname = "__exit__" then
+    (match me.msig.ret with
+     | (TOptional _ | TUnion _) as t -> error me.mloc "__exit__ returning a %s is not supported yet: write -> bool (or -> None when it swallows nothing)" (ty_name t)
+     | _ -> ())
 
 let cls (c : cls) =
   (* a printed dataclass or NamedTuple with an Any field: the repr_ the compiler generates has

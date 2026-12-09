@@ -875,12 +875,13 @@ let run ~(stubs : Project.stubspec list) ~(record : Record.t) ~(check : A.module
         if again () then loop n false
         else (
           match !Implicit.swallowed with
-          | Some (l, msg, file) -> Syntax.Diag.file := file; raise (Syntax.Diag.Error (l, msg))
+          | Some (l, msg, file) -> Syntax.Diag.file := file; raise (Syntax.Diag.Error (l, Implicit.reword msg))
           | None -> ())
       | exception Implicit.Restart ->
         Implicit.active := false;
         if n > 500 then failwith "type inference did not settle";
         loop (n + 1) reuse
+      | exception Syntax.Diag.Error (l, msg) when not (again ()) -> Implicit.active := false; raise (Syntax.Diag.Error (l, Implicit.reword msg))
       | exception e -> Implicit.active := false; if again () then loop n false else raise e in
     loop 0 (Implicit.reuse_enabled ());
     (* SNAKEHEAD_INFER_STATS=1: how many runs the records took, and the instances they reused *)

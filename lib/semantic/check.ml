@@ -194,6 +194,28 @@ and check_expr_ fs ?expected (e : A.expr) : expr =
     match (expected, global_of fs n) with
     | Some (TFunc (pts, r) | TOptional (TFunc (pts, r))), Some (GFunc fn) -> generic_ref fs loc fn pts r
     | _ -> assert false)
+  | A.Name n when (match expected with Some (TFunc (pts, _) | TOptional (TFunc (pts, _))) -> with_defaults fs n pts | _ -> false) ->
+    (* a function with default values where a Callable of fewer parameters is expected, as mypy
+       accepts it: the lambda that calls it with the parameters given, its defaults the others *)
+    let pts = match expected with Some (TFunc (pts, _) | TOptional (TFunc (pts, _))) -> pts | _ -> [] in
+    (* the function read now, into a local of its own that the lambda captures by value: the
+       variable may be assigned another def later (a loop's), which CPython's function object
+       passed here does not follow *)
+    let params = Option.get (with_defaults_params fs n) in
+    let f = check_name fs loc n in
+    let fv = new_var (Hidden.shorter_fn loc) f.ty in
+    Hashtbl.replace fs.vars fv.vname fv;
+    fs.local_funcs <- (fv.vid, params) :: fs.local_funcs;
+    let xs = List.mapi (fun k _ -> { A.name = Hidden.shorter_arg k; annotation = None; aloc = loc }) pts in
+    let args = { A.posonlyargs = []; args = xs; vararg = None; kwonlyargs = []; kw_defaults = []; kwarg = None; defaults = [] } in
+    let call = A.mk (A.Call (A.mk (A.Name fv.vname) loc, List.map (fun (x : A.arg) -> A.mk (A.Name x.name) loc) xs, [])) loc in
+    let c = check_lambda fs ?expected loc args call in
+    let cv = new_var (Hidden.shorter_value loc) c.ty in
+    Hashtbl.replace fs.vars cv.vname cv;
+    (* ids in order (Cpp_shape.place declares a local at the first statement by id) *)
+    let first = mk_stmt (Assign (fv, f)) loc in
+    let second = mk_stmt (Assign (cv, c)) loc in
+    mk (Comp ([ first; second ], cv)) c.ty loc
   | A.Name n -> check_name fs loc n
   | A.Attribute (base, attr) -> check_attribute fs loc base attr
   | A.Call ({ desc = A.Name "set"; _ }, [], []) when (match expected with Some (TSet _) -> builtin_name fs "set" | _ -> false) ->
@@ -366,6 +388,9 @@ and check_ifexp fs ?expected loc (t : A.expr) (b : A.expr) (o : A.expr) =
          | _ -> "int(x), or the type of one of them")
     end;
     mk (IfExp (t, b', o')) b'.ty loc
+  | _ when (b.ty = TFloat && o.ty = TInt) || (b.ty = TInt && o.ty = TFloat) ->
+    (* `1.5 if c else 2`: a float, as mypy joins them; the int converted (SPEC.md 8.1 item 14) *)
+    mk (IfExp (t, expect_ty b.loc ~target:TFloat b, expect_ty o.loc ~target:TFloat o)) TFloat loc
   | _ ->
     let ty =
       if equal_ty b.ty o.ty then b.ty
@@ -498,9 +523,44 @@ and list_lit fs ?expected loc (elts : A.expr list) =
   | _, first :: rest ->
     (* the first element checked once: its type is the list's *)
     let f = unwiden (check_expr fs first) in   (* [i32(1), i32(2)]: a list[i32], as mypy infers *)
-    if f.ty = TNone then error first.loc "a list of None is not supported";
+    if f.ty = TNone && rest = [] then error first.loc "a list of None is not supported";
+    match joined_items fs first f rest with
+    | Some (t, es) -> mk (ListLit es) (TList t) loc
+    | None ->
     let es = List.map (fun x -> let x' = check_expr fs ~expected:f.ty x in expect_ty x.A.loc ~target:f.ty x') rest in
     mk (ListLit (f :: es)) (TList f.ty) loc
+
+(* The items of a list or set literal without a type expected whose first item is an object of
+   a class or None: their join (mypy's: the nearest common base class, T | None) is the element
+   type, [Square(), Circle()] a list[Shape], [None, Square()] a list[Square | None]; whose first
+   item is an int, with a float among them: a list[float], each int converted (SPEC.md 8.1 item
+   14). None where the first item is of another type. *)
+and joined_items fs (first : A.expr) (f : expr) (rest : A.expr list) : (ty * expr list) option =
+  let classy = function TClass c -> not c.cbuiltin && c.tparams = [] | _ -> false in
+  match f.ty with
+  | (TClass _ | TNone) when rest <> [] && (f.ty = TNone || classy f.ty) ->
+    let xs = List.map (fun (x : A.expr) -> (x.loc, unwiden (check_expr fs x))) rest in
+    let all = (first.loc, f) :: xs in
+    let t = match List.fold_left (fun acc (_, (x : expr)) -> Option.bind acc (fun a -> Implicit.join a x.ty)) (Some f.ty) xs with
+      | Some TNone -> error first.loc "a list of None is not supported"
+      | Some j -> j
+      | None ->
+        let tys = List.map (fun (_, (x : expr)) -> match x.ty with TOptional t -> t | t -> t) all in
+        if List.for_all (fun t -> classy t || t = TNone) tys then
+          error first.loc "these items' classes have no common base but object: mypy infers a list of object, which Snakehead does not support (a compile-time difference); annotate it with their union, e.g. list[%s]"
+            (String.concat " | " (List.sort_uniq compare (List.map ty_name (List.filter (fun t -> t <> TNone) tys))))
+        else if f.ty = TNone then
+          error first.loc "these items have no common type (T | None, a common base class): annotate the list"
+        else f.ty in   (* no join: the first item's type, which an item does not have (the error) *)
+    Some (t, List.map (fun (l, x) -> expect_ty l ~target:t x) all)
+  | TInt when rest <> [] && fixed_int_of f = None ->
+    (* [1, 2.5]: checked as they are written; a float among ints makes the list's floats *)
+    let xs = List.map (fun (x : A.expr) -> (x.loc, check_expr fs x)) rest in
+    let floats = List.exists (fun (_, (x : expr)) -> x.ty = TFloat) xs
+                 && List.for_all (fun (_, (x : expr)) -> (x.ty = TInt && fixed_int_of x = None) || x.ty = TFloat) xs in
+    let t = if floats then TFloat else TInt in
+    Some (t, List.map (fun (l, x) -> expect_ty l ~target:t x) ((first.loc, f) :: xs))
+  | _ -> None
 
 (* f"...": its literal parts and replacement fields *)
 and fstring fs loc (parts : A.expr list) =
@@ -599,16 +659,17 @@ and dict_unpack_lit fs ?expected loc (ks : A.expr option list) (vs : A.expr list
 
 (* {a, b, ...} *)
 and set_lit fs ?expected loc (elts : A.expr list) =
-  (* without a type expected, the first element checked once: its type is the set's *)
-  let et, first = match (expected, elts) with
-    | Some (TSet t), _ -> (t, None)
-    | _, first :: _ -> let f = unwiden (check_expr fs first) in (f.ty, Some f)   (* {u8(1)}: a set[u8] *)
-    | _, [] -> error loc "unexpected empty set" in
-  require_hashable `Elt loc et;
-  let es = List.mapi (fun i x ->
-      let x' = match first with Some f when i = 0 -> f | _ -> check_expr fs ~expected:et x in
-      expect_ty x.A.loc ~target:et x') elts in
-  call_builtin_ SetLit (TSet et) loc es (List.mapi (fun i _ -> i) es)
+  (* without a type expected, the first element checked once: its type is the set's, or the
+     join of the elements' where it is an instance of a class (joined_items) *)
+  let lit et es = require_hashable `Elt loc et; call_builtin_ SetLit (TSet et) loc es (List.mapi (fun i _ -> i) es) in
+  match (expected, elts) with
+  | Some (TSet t), _ -> lit t (List.map (fun x -> expect_ty x.A.loc ~target:t (check_expr fs ~expected:t x)) elts)
+  | _, first :: rest -> (
+    let f = unwiden (check_expr fs first) in   (* {u8(1)}: a set[u8] *)
+    match joined_items fs first f rest with
+    | Some (t, es) -> lit t es
+    | None -> lit f.ty (expect_ty first.loc ~target:f.ty f :: List.map (fun x -> expect_ty x.A.loc ~target:f.ty (check_expr fs ~expected:f.ty x)) rest))
+  | _, [] -> error loc "unexpected empty set"
 
 (* A lambda: a closure of the function type expected *)
 and check_lambda fs ?expected loc (args : A.arguments) (body : A.expr) =
@@ -712,6 +773,9 @@ and check_name fs loc n =
       | Some (GVar v) -> mk (Local v) v.vty loc   (* a module variable *)
       | Some (GFunc f) when implicit_func f ->
         let call loc tys =
+          if List.length tys <> List.length f.fsig.params then
+            error loc "%s, whose types are inferred, is used as a function value of %d parameter(s) but has %d: not supported yet (a compile-time difference: mypy accepts it); add hints to %s"
+              f.name (List.length tys) (List.length f.fsig.params) f.name;
           template_instance loc ~fkey:(f.fmod ^ "." ^ f.name) ~name:f.name ~menv:(module_menv fs f.fmod) ~mod_name:f.fmod ~self_cls:None
             ~in_init:false ~body:f.fast.body ~params:f.fsig.params ~is_gen:(f.generator <> None) tys in
         mk (FuncRef f) (function_value (f.fmod ^ "." ^ f.name) f.name call) loc
@@ -1128,7 +1192,30 @@ and check_binop fs loc op (a : expr) (b : expr) =
   | _ -> error loc "unsupported operand types %s and %s" (ty_name a.ty) (ty_name b.ty)
 
 and check_compare fs loc (a : A.expr) ops cs =
-  try check_compare_ fs loc a ops cs with Flag_in x -> x
+  let x = try check_compare_ fs loc a ops cs with Flag_in x -> x in
+  match x.e with
+  | Compare ((A.Eq | A.NotEq | A.Is | A.IsNot) as op, { e = EnumMember (en, k); _ }, { e = EnumMember (en', k'); _ }) when en == en' ->
+    (* two members of one Enum (Color.RED == Color.RED): a constant, where the C++ comparison of
+       two enumerators is a tautology the C++ compiler warns of (-Wtautological-compare) *)
+    mk (Bool ((k = k') = (op = A.Eq || op = A.Is))) TBool loc
+  | Compare ((A.Eq | A.NotEq | A.Is | A.IsNot) as op, a, b)
+    when (match a.ty with
+        | TEnum _ -> true
+        (* an object compared by identity (no __eq__ of its own, a dataclass(eq=False)) *)
+        | TClass c -> find_method c "__eq__" = None && not ((generic_of c).dataclass && (generic_of c).deq)
+        | _ -> false) && same_place a b ->
+    (* c == c, self.c == self.c of an Enum value or an object compared by identity: the same (a
+       C++ self-comparison, -Wtautological-compare); reading a local or a field runs no code *)
+    mk (Bool (op = A.Eq || op = A.Is)) TBool loc
+  | _ -> x
+
+(* Two reads of the same local or field (of the same object read the same way). *)
+and same_place (a : expr) (b : expr) =
+  match (a.e, b.e) with
+  | Local v, Local w -> v == w
+  | Self, Self -> true
+  | Field (x, _, f), Field (y, _, g) -> f == g && same_place x y
+  | _ -> false
 
 and check_compare_ fs loc (a : A.expr) ops cs =
   match (ops, cs) with
@@ -2022,9 +2109,24 @@ and call_builtin_fn fs loc n args kws =
     error loc "%s() is not supported yet" n
   | _ ->
     (* a nested function calling itself: its name is assigned only after it is made *)
-    let rec outer_names s = match s.outer with Some o -> Hashtbl.mem o.local_names n || outer_names o | None -> false in
-    if outer_names fs then error loc "%s cannot call itself yet: a closure reads only variables assigned before it is made" n
-    else if List.mem n python_builtin_functions then error loc "%s() is not supported yet" n
+    let rec outer_names s = match s.outer with Some o -> if Hashtbl.mem o.local_names n then Some o else outer_names o | None -> None in
+    match outer_names fs with
+    | Some o ->
+      (* a def of n in the enclosing function after this closure (nested functions calling
+         each other; one calling itself has its variable while its body is checked) *)
+      let rec find (b : A.stmt list) = List.find_map (fun (st : A.stmt) -> match st.s with
+          | A.FunctionDef f when f.fname = n -> Some st
+          | A.If (_, x, y) | A.While (_, x, y) | A.For (_, _, x, y) -> (match find x with Some d -> Some d | None -> find y)
+          | A.With (_, x) -> find x
+          | A.Try (x, _, y, z) -> find (x @ y @ z)
+          | _ -> None) b in
+      (match find o.body_ast with
+       | Some _ ->
+         error loc "%s is a nested function defined after this closure is made: nested functions calling each other are not supported yet (a closure reads only the variables assigned before it is made); define them at the module level" n
+       | None ->
+         error loc "%s is assigned in the enclosing function after this closure is made: a closure reads only the variables assigned before it is made (not supported yet)" n)
+    | None ->
+    if List.mem n python_builtin_functions then error loc "%s() is not supported yet" n
     else if List.mem n python_builtin_exceptions then
       error loc "creating the built-in exception %s is not supported: define an exception class of your own (class E(Exception))" n
     else (cycle_not_ready loc n; error loc "unknown function %s" n)
@@ -3639,7 +3741,11 @@ and container_method_call fs loc (b : expr) (t : ty) attr args (kws : A.keyword 
   | Some (ptys, ret, writes, fails) ->
     let xs' = List.mapi (fun i ((a : A.expr), pt) ->
         let x = check_expr fs ~expected:pt a in
-        let x = if t = TStr && attr = "join" then (match x.ty with TDictView _ -> view_list x | _ -> x) else x in
+        (* str.join takes any iterable of str: a str, its characters (" ".join("abc")) *)
+        let x = if t = TStr && attr = "join" then (match x.ty with
+            | TDictView _ -> view_list x
+            | TStr -> call_rt_ (method_fact ~allocates:"allocates a list" ~writes:false ~fails:false "chars") (TList TStr) x.loc [ x ] [ 0 ]
+            | _ -> x) else x in
         if container_arg_read t attr (List.length xs) i then expect_read a.loc ~target:pt x else expect_ty a.loc ~target:pt x)
         (List.combine xs ptys) in
     let compared = match (t, attr) with
@@ -4403,6 +4509,27 @@ and min_max_kws fs loc which (args : A.expr list) (kws : A.keyword list) =
 (* -- closures --------------------------------------------------------------------- *)
 
 (* The parameters of a nested function with defaults, held by local [v] here or outside. *)
+(* Whether the function [n] names has more parameters than [pts], the others with default
+   values: it is a value of a Callable of [pts] through a lambda (check_expr). *)
+and with_defaults fs n (pts : ty list) =
+  match with_defaults_params fs n with
+  | Some ps ->
+    List.length ps > List.length pts
+    && List.for_all (fun p -> p.pkind = Positional) ps
+    && List.for_all (fun p -> p.pdefault <> None) (List.filteri (fun i _ -> i >= List.length pts) ps)
+  | None -> false
+
+(* The parameters of the function [n] names, where it may be passed through a lambda that
+   fills in its defaults (with_defaults): a nested def with defaults, or a module function. *)
+and with_defaults_params fs n =
+  match lookup_local fs n with
+  | Some v -> local_func fs v
+  | None -> (
+    match Hashtbl.find_opt fs.menv.globals n with
+    | Some (GFunc f) when not (implicit_func f) && f.fast.type_params = [] && not (Hashtbl.mem overloads (func_key f))
+                          && f.generator = None && f.extern = None -> Some f.fsig.params
+    | _ -> None)
+
 and local_func fs (v : var) =
   match List.assoc_opt v.vid fs.local_funcs with
   | Some ps -> Some ps
@@ -4572,7 +4699,7 @@ and construct fs loc (c : cls) args kws =
   Stdmods.check_instantiable loc c;
   match find_method c "__init__" with
   | Some m when implicit_meth m ->
-    let tys = implicit_args fs loc c.cname m.msig.params args kws in
+    let tys = implicit_args ~fkey:((generic_of m.mcls).cmod ^ "." ^ m.mcls.cname ^ "." ^ m.mname) fs loc c.cname m.msig.params args kws in
     ignore (instantiate_method fs loc m tys);
     if not (generic_of c).fields_done then Implicit.note_done (generic_of c);
     (generic_of c).fields_done <- true;
@@ -4810,7 +4937,7 @@ and implicit_args ?(fkey = "") fs loc name (params : param list) (args : A.expr 
       | _ when Implicit.is_placeholder p.pty && fkey <> "" && (match p.pdefault with Some d -> (unwiden d).ty = TNone | None -> false) -> (
         (* a parameter whose default is None: T | None, T from the calls that pass a value (a
            partial type, as `x = None` is) *)
-        let k = "param@" ^ fkey ^ "#" ^ string_of_int i in
+        let k = "param@" ^ fkey ^ "#" ^ string_of_int i ^ ":" ^ p.pname in
         let given_ty = Option.map (fun a -> (unwiden (check_expr fs a)).ty) given in
         let recorded = Option.map (parse_ty fs.menv) (Implicit.find_partial k) in
         (match given_ty with
@@ -6867,9 +6994,15 @@ and check_assign fs loc (target : A.expr) (value : A.expr) =
                             && not (settable_host_property (Option.get fs.self_cls) f) ->
     let c = Option.get fs.self_cls in
     no_host_shadow loc c f;
-    let x = match partial_value fs value ~key:("field@" ^ (generic_of c).cmod ^ "." ^ c.cname ^ "." ^ f) ~stmt:loc ~target:("self." ^ f) with
+    let key = "field@" ^ (generic_of c).cmod ^ "." ^ c.cname ^ "." ^ f in
+    let x = match partial_value fs value ~key ~stmt:loc ~target:("self." ^ f) with
       | Some x -> x
       | None -> unwiden (check_expr fs value) in
+    (* the join of what the implicit __init__'s instances assign (mypy's join: T | None, the
+       nearest common base), recorded by a later instance *)
+    let x = match Implicit.find_partial (key ^ "#join") with
+      | Some text -> let t = parse_ty fs.menv text in { (expect_ty value.loc ~target:t x) with ty = t }
+      | None -> x in
     if x.ty = TNone then error loc "the type of self.%s is unknown: annotate it (self.%s: T | None = None)" f f;
     let fld = { fname = f; fty = x.ty; fdefault = None; floc = target.loc; fopts = plain_fopts () } in
     (* the class's own record (find_field reads it), also from a combination's instance *)
@@ -6887,11 +7020,22 @@ and check_assign fs loc (target : A.expr) (value : A.expr) =
                                   not (Implicit.mentions_placeholder fld.fty || Implicit.mentions_placeholder x.ty)
                                   && not (assignable ~target:fld.fty x.ty)
                                 | None -> false) ->
-    (* an implicit __init__'s second instance: the class would be generic *)
+    (* an implicit __init__'s second instance that assigns another type: the field is their join
+       (T | None, a common base class), else the class would be generic *)
     let c = Option.get fs.self_cls in
     let fld = Option.get (find_field c f) in
-    error loc "field %s of %s gets %s here, and %s from another call: generic classes are not inferred yet; add a hint, e.g. `self.%s: %s | %s = ...`"
-      f c.cname (ty_name (unwiden (check_expr fs value)).ty) (ty_name fld.fty) f (ty_name fld.fty) (ty_name (unwiden (check_expr fs value)).ty)
+    let t = (unwiden (check_expr fs value)).ty in
+    (match Implicit.join fld.fty t with
+     | Some j when not (equal_ty j fld.fty) ->
+       Implicit.set_partial ("field@" ^ (generic_of c).cmod ^ "." ^ c.cname ^ "." ^ f ^ "#join") (ty_name j);
+       raise Implicit.Restart
+     | _ -> ());
+    let classy = function TClass k | TOptional (TClass k) -> not k.cbuiltin | _ -> false in
+    if classy t && classy fld.fty then
+      error loc "field %s of %s gets %s here, and %s from another call: their classes have no common base but object, which mypy would join them to and Snakehead does not infer (a compile-time difference); add a hint, e.g. `self.%s: %s | %s = ...`"
+        f c.cname (ty_name t) (ty_name fld.fty) f (ty_name fld.fty) (ty_name t);
+    error loc "field %s of %s gets %s here, and %s from another call: Snakehead infers one type for a field, and these have no join (a common base class or T | None); add a hint, e.g. `self.%s: %s | %s = ...`"
+      f c.cname (ty_name t) (ty_name fld.fty) f (ty_name fld.fty) (ty_name t)
   | A.Attribute (_, f) -> assign_field fs loc target f value
   | A.Subscript (v, { desc = A.Slice (lo, hi, st); _ }) -> assign_slice fs loc v lo hi st value
   | A.Subscript _ -> assign_item fs loc target value
@@ -7542,7 +7686,7 @@ let import_module menv ~stub_for (names : A.alias list) =
 
 (* `from m import x` of a host API's stub: its names, and where its C++ comes from. *)
 let import_stub menv (spec : Project.stubspec) modname (names : A.alias list) =
-  let sglobals, origin = Stubs.load ~signature:(fun ~loc -> signature ~const:const_expr ~loc) spec in
+  let sglobals, origin = Stubs.load ~signature:(fun ~loc menv f ~is_method -> signature ~const:const_expr ~loc menv f ~is_method) spec in
   List.iter (fun (a : A.alias) ->
       match Hashtbl.find_opt sglobals a.aname with
       | Some g -> Hashtbl.replace menv.globals (Option.value a.asname ~default:a.aname) g
@@ -7850,7 +7994,9 @@ let module_init ?(keep = false) menv mod_name ~(loc : A.loc) (stmts : A.stmt lis
   mctx.closures <- saved;
   Hashtbl.reset pending_vars;
   let vars = List.sort_uniq (fun (a : var) b -> compare a.vid b.vid) (List.filter_map (Hashtbl.find_opt fs.vars) names) in
-  List.iter (fun (v : var) -> v.vglobal <- Some mod_name; Hashtbl.replace menv.globals v.vname (GVar v)) vars;
+  (* a closure of the initialisation that shares one boxed it while the top was checked: a
+     module variable needs no cell *)
+  List.iter (fun (v : var) -> v.vglobal <- Some mod_name; v.boxed <- false; Hashtbl.replace menv.globals v.vname (GVar v)) vars;
   (* a lambda of the initialisation reads a module variable where it is, as functions do *)
   List.iter (fun (c : func) -> c.captures <- List.filter (fun (v : var) -> v.vglobal = None) c.captures) closures;
   if keep then begin

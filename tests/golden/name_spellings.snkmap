@@ -76,11 +76,11 @@ f 270 286 67 escapes
 294 101 s = _Shape(4, 3)
 296 102 print(s, s._area(), [k for k in s._corners()], type(s).__name__)
 313 103 print(_Color.GREEN, _Color.RED is _Color.GREEN, [c.name for c in _Color])
-f 290 321 100 classes
-324 106 def main() -> None:
-329 107 pairs()
-331 108 nested()
-334 109 print(params(1, 2), _OFFSET, OFFSET_, _Foo(), Foo_())
-341 110 escapes()
-343 111 classes()
-f 325 345 106 main
+f 290 320 100 classes
+323 106 def main() -> None:
+328 107 pairs()
+330 108 nested()
+333 109 print(params(1, 2), _OFFSET, OFFSET_, _Foo(), Foo_())
+340 110 escapes()
+342 111 classes()
+f 324 344 106 main

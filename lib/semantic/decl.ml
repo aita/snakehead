@@ -201,15 +201,15 @@ let init_shape (c : cls) (body : A.stmt list) =
 (* A function's or method's signature (a method's without self): its parameters with their
    defaults ([const]: a constant expression's value) and its result. A generic one's type
    parameters must each appear in a parameter's type. *)
-let rec signature ~const ?(loc = A.no_loc) menv (f : A.funcdef) ~is_method : signature =
+let rec signature ~const ?(loc = A.no_loc) ?none_params menv (f : A.funcdef) ~is_method : signature =
   match f.type_params with
-  | [] -> plain_signature ~const ~loc menv f ~is_method
+  | [] -> plain_signature ~const ~loc ?none_params menv f ~is_method
   | tps ->
     let names = List.map (fun (t : A.type_param) -> t.tname) tps in
     let saved = fctx.type_vars and saved_b = fctx.type_bounds in
     fctx.type_vars <- names @ saved;
     fctx.type_bounds <- type_param_bounds menv tps @ saved_b;
-    let s = Fun.protect ~finally:(fun () -> fctx.type_vars <- saved; fctx.type_bounds <- saved_b) (fun () -> plain_signature ~const ~loc menv f ~is_method) in
+    let s = Fun.protect ~finally:(fun () -> fctx.type_vars <- saved; fctx.type_bounds <- saved_b) (fun () -> plain_signature ~const ~loc ?none_params menv f ~is_method) in
     List.iter (fun p ->
         match p.pdefault with
         | Some { e = (None_ | ToUnion (_, { e = None_; _ })); _ } -> ()   (* None (of `T | None`): typed at each call (Check.infer_generic) *)
@@ -222,7 +222,9 @@ let rec signature ~const ?(loc = A.no_loc) menv (f : A.funcdef) ~is_method : sig
           error t.tloc "%s appears in no parameter type, so a call could not infer it" t.tname) tps;
     s
 
-and plain_signature ~const ?(loc = A.no_loc) menv (f : A.funcdef) ~is_method : signature =
+(* [none_params]: a parameter may be of type None (an overload's, which only matches a call:
+   the implementation takes it) *)
+and plain_signature ~const ?(loc = A.no_loc) ?(none_params = false) menv (f : A.funcdef) ~is_method : signature =
   let a = f.fargs in
   (match a.kwarg with
    | Some k -> error k.aloc "**%s is not supported: name the keyword parameters (after * they can only be passed by keyword)" k.name
@@ -241,7 +243,7 @@ and plain_signature ~const ?(loc = A.no_loc) menv (f : A.funcdef) ~is_method : s
       | Some t, _ -> ann_ty menv t
       | None, _ when !Implicit.active -> Implicit.param_placeholder   (* an implicit template (Implicit) *)
       | None, _ -> error x.aloc "parameter %s needs a type annotation" x.name in
-    if ty = TNone then error x.aloc "a parameter of type None is not supported";
+    if ty = TNone && not none_params then error x.aloc "a parameter of type None is not supported";
     ty in
   let make (x : A.arg) ty kind (d : A.expr option) =
     Option.iter check_default d;
@@ -1579,7 +1581,7 @@ let declare_overloads menv ~const (body : A.stmt list) =
           if fn.generator <> None then error s.sloc "overloads of a generator or coroutine are not supported yet";
           if f.is_async then error s.sloc "async overloads are not supported";
           let nd = List.length f.fargs.defaults in
-          let sg = signature ~const ~loc:s.sloc menv { f with fargs = { f.fargs with defaults = [] } } ~is_method:false in
+          let sg = signature ~const ~loc:s.sloc ~none_params:true menv { f with fargs = { f.fargs with defaults = [] } } ~is_method:false in
           let n = List.length sg.params in
           let params = List.mapi (fun i p ->
               if i >= n - nd then { p with pdefault = Some (mk None_ TNone s.sloc) } else p) sg.params in

@@ -154,4 +154,5 @@ let check_func (f : func) =
 let check_meth (m : meth) =
   if m.mcls.ckind = CKProtocol then () else
   let st = block [ (params m.msig.params, []) ] m.mbody in
-  if m.mname <> "__init__" && m.mname <> "__exit__" then check_end ~ret:m.msig.ret ~loc:m.mloc ~what:m.mname st
+  (* __exit__ -> bool too, as mypy asks (a missing return): its end returns None, a false *)
+  if m.mname <> "__init__" then check_end ~ret:m.msig.ret ~loc:m.mloc ~what:m.mname st

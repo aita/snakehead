@@ -311,13 +311,12 @@ void classes()
                      snk_h_print_arg3_102_4);
     // L103: print(_Color.GREEN, _Color.RED is _Color.GREEN, [c.name for c in _Color])
     Color_ snk_u = Color_::GREEN;
-    bool snk_u_1 = Color_::RED == Color_::GREEN;
     snakehead::list<snakehead::str> snk_h_comp_103_52;
     for (Color_ snk_h_v_c_103_52 : enum_members_(Color_{})) {
         SNK_SAFEPOINT(103);
         snk_h_comp_103_52.append(snakehead::str(enum_name_(snk_h_v_c_103_52)));
     }
-    snakehead::print(snk_u, snk_u_1, snk_h_comp_103_52);
+    snakehead::print(snk_u, false, snk_h_comp_103_52);
 }
 
 // L106: def main() -> None:

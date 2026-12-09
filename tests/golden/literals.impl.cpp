@@ -67,6 +67,7 @@ snakehead::Int speed(snakehead::str m)
         snakehead::assertion_fault(snakehead::str("Expected code to be unreachable"));
         SNK_CHECK(26);
     }
+    snakehead::unreachable();
 }
 
 // L29: def pick(n: int) -> Literal["fast", "slow"]:
@@ -97,6 +98,7 @@ snakehead::str shade(Color c)
         snakehead::assertion_fault(snakehead::str("Expected code to be unreachable"));
         SNK_CHECK(43);
     }
+    snakehead::unreachable();
 }
 
 // L46: def dice(d: Literal[1, 2, 3, 4, 5, 6]) -> str:

@@ -565,7 +565,7 @@ void main()
         SNK_SAFEPOINT(143);
         snk_h_comp_143_10.append(snk_h_v_x_143_10);
     }
-    snakehead::print(snk_h_comp_143_10, Color::RED == Color::RED, Color::RED == Color::RED);
+    snakehead::print(snk_h_comp_143_10, true, true);
     snakehead::print(enum_value_(Level::HIGH) + 1,
                      enum_value_(Level::LOW) < enum_value_(Level::HIGH), enum_value_(Level::LOW),
                      snakehead::str(to_text(Level::HIGH)));

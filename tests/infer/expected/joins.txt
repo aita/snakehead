@@ -1,0 +1,11 @@
+tests/infer/joins.py:7: def Shape.area(self) -> float
+tests/infer/joins.py:12: def Square.area(self) -> float
+tests/infer/joins.py:17: def Circle.area(self) -> float
+tests/infer/joins.py:22: def Leaf.__init__(self, v: int) -> None
+tests/infer/joins.py:27: def Pair.__init__(self, val: int, extra: Leaf | None = ...) -> None
+tests/infer/joins.py:33: def Link.__init__(self, val: int, nxt: Link | None = ...) -> None
+tests/infer/joins.py:39: def Holder.__init__(self, shape: Shape) -> None
+tests/infer/joins.py:43: def total(head: Link) -> int
+tests/infer/joins.py:52: def main() -> None
+tests/infer/joins.py:60: shapes: list[Shape]
+tests/infer/joins.py: ok

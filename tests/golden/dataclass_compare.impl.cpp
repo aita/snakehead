@@ -472,7 +472,7 @@ void main()
                      Stamp{1, nan}.gt_(s1), Stamp{1, nan}.le_(s1));
     Handle* h1 = snakehead::init(snakehead::make<Handle>(), 1);
     Handle* h2 = snakehead::init(snakehead::make<Handle>(), 1);
-    snakehead::print(h1 == h2, h1 == h1, h1 != h2,
+    snakehead::print(h1 == h2, true, h1 != h2,
                      snakehead::py_contains(snakehead::list<Handle*>{h2}, h1),
                      snakehead::py_contains(snakehead::list<Handle*>{h2, h1}, h1));
     Group* g1 = snakehead::init(snakehead::make<Group>(),

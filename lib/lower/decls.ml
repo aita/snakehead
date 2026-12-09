@@ -117,7 +117,20 @@ let finish_body fx (body : C.stmt list) =
     @ (if fx.need_returning then [ C.s (C.Decl ("bool", fx.returning_name, C.Eq (C.Id "false"))) ] else [])
   in
   let body = !(fx.frame_decls) @ flow @ renumber_temps fx body in
-  if fx.ret = TNone && not fx.is_exit then drop_trailing_return body else body
+  (* a function that returns a value, whose C++ does not visibly end in a return: the checker
+     found every path returns or raises (a try whose except and else clauses return, an
+     assert_never()), which the C++ compiler cannot see through the flags and the tests
+     (-Wreturn-type) *)
+  let rec ends (b : C.stmt list) = match List.rev b with
+    | { st = C.Return _ | C.Test (C.TRaise _) | C.ExprS (C.Call (C.Id "snakehead::unreachable", _)); _ } :: _ -> true
+    | { st = C.If (_, x, y); _ } :: _ -> ends x && ends y
+    | { st = C.Block x; _ } :: _ -> ends x
+    | _ -> false in
+  if fx.ret = TNone && not fx.is_exit then drop_trailing_return body
+  (* __exit__ -> bool may fall off its end (Defassign does not ask it to return): None, false *)
+  else if fx.is_exit && fx.ret <> TNone && not (ends body) then body @ [ C.s (C.Return (Some (C.Id "false"))) ]
+  else if fx.ret <> TNone && fx.gen = None && not (ends body) then body @ [ C.s (C.ExprS (C.Call (C.Id "snakehead::unreachable", []))) ]
+  else body
 
 (* A context for constant expressions (defaults, module constants). *)
 let const_fctx () =

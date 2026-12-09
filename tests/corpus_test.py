@@ -12,7 +12,8 @@ CPython's (SPEC.md 4.8), less what 8.1 allows (reports.py: paths, caret lines, l
 addresses, the count of a repeated line), where Snakehead builds the files CPython runs
 (WINDOWS_STATEMENT_LINES lists CodeView's known differences on Windows).
 A clang build adds -Wreserved-identifier -Werror=reserved-identifier (RESERVED_FLAGS): the
-generated C++ and the runtime's headers use no identifier C++ reserves.
+generated C++ and the runtime's headers use no identifier C++ reserves; with
+-Werror=return-type -Werror=tautological-compare they give no warning of those.
 Programs of several modules are in tests/modules: a file, or a package directory, which
 CPython runs as `python -m package` from its parent.
 
@@ -375,8 +376,9 @@ def default_toolchains() -> list[str]:
 
 # clang builds fail on an identifier C++ reserves ([lex.name]: "__" anywhere, an underscore and a
 # capital at the start) in the generated code and the runtime's headers (system headers
-# are not warned about)
-RESERVED_FLAGS = "-Wreserved-identifier -Werror=reserved-identifier"
+# are not warned about); and on the warnings of generated code that reached users: a
+# function end the C++ compiler thinks reachable, a tautological comparison
+RESERVED_FLAGS = "-Wreserved-identifier -Werror=reserved-identifier -Werror=return-type -Werror=tautological-compare"
 
 
 def reserved_env(cc: str, env: dict[str, str] | None) -> dict[str, str] | None:

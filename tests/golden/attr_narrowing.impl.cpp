@@ -253,6 +253,7 @@ snakehead::Int Top::speed()
         snakehead::assertion_fault(snakehead::str("Expected code to be unreachable"));
         SNK_CHECK(83);
     }
+    snakehead::unreachable();
 }
 
 // L85: def deep_speed(self) -> int:

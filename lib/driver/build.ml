@@ -859,12 +859,12 @@ let build (t : Toolchain.t) ?(project = Semantic.Project.empty) ?runtime ?(expla
     (* the compiles, as jobs (Jobs: run in parallel, printed in this order); a module interface's
        BMI is provided as [bmi_name], which the units importing it wait for *)
     let jobs_rev = ref [] in
-    let compile ~key ?(interface = false) ?bmi_name ?pch ~waits src obj =
+    let compile ~key ?(interface = false) ?(generated = true) ?bmi_name ?pch ~waits src obj =
       all_objs := obj :: !all_objs;
       if not (up_to_date obj key && deps_current obj && bmi_present t ~dir ~interface ~modules src) then begin
         unmark obj;
         compiled := true;
-        let steps = Toolchain.compile_steps t ~include_dir ~extra_includes ~defines:project.defines ~deps:(obj ^ ".d") ~bmi:dir ?pch ~interface ~modules src obj in
+        let steps = Toolchain.compile_steps t ~include_dir ~extra_includes ~defines:project.defines ~deps:(obj ^ ".d") ~bmi:dir ?pch ~interface ~modules ~generated src obj in
         let waits = if modules then waits else (if Option.is_some pch then [ pch_name ] else []) in
         jobs_rev := List.rev_append (unit_jobs ~label:("compile " ^ Filename.basename src) ?bmi_name:(if modules then bmi_name else None)
                                        ~waits ~on_success:(fun () -> write_deps t obj; mark_built obj key) steps) !jobs_rev
@@ -957,7 +957,7 @@ let build (t : Toolchain.t) ?(project = Semantic.Project.empty) ?runtime ?(expla
     let host_bmi src = "bmi (host) " ^ src and module_bmi name = "bmi " ^ name in
     let host_bmis = List.map host_bmi interfaces in
     let host_interfaces = List.mapi (fun i src ->
-        compile ~key:(key [ src ]) ~interface:true ~bmi_name:(host_bmi src)
+        compile ~key:(key [ src ]) ~interface:true ~generated:false ~bmi_name:(host_bmi src)
           ~waits:(runtime_bmi :: List.filteri (fun k _ -> k < i) host_bmis) src (obj_of src)) interfaces in
     let all_bmis = runtime_bmi :: host_bmis @ List.map (fun (name, _) -> module_bmi name) g.cppms in
     (* the program's modules, each after the ones it imports: a module's objects are keyed by
@@ -986,7 +986,7 @@ let build (t : Toolchain.t) ?(project = Semantic.Project.empty) ?runtime ?(expla
             else
               let h, c = List.find_map (fun (n, h, c) -> if n = name then Option.map (fun c -> (h, c)) c else None) g.headers |> Option.get in
               Some (compile ~key:(key (Summary.digest h :: Summary.digest c :: deps_of (closure name))) ?pch ~waits:[] file (o name))) module_files in
-    let host_others = List.map (fun src -> compile ~key:(key [ src ]) ~waits:all_bmis src (obj_of src)) others in
+    let host_others = List.map (fun src -> compile ~key:(key [ src ]) ~generated:false ~waits:all_bmis src (obj_of src)) others in
     (* snakehead.ffi: the C translation unit of each generated module the program imports
        (Semantic.Ffi.c_unit), compiled as C with set_source's include directories and the
        project's; keyed by its text and the headers it read *)
@@ -1017,7 +1017,7 @@ let build (t : Toolchain.t) ?(project = Semantic.Project.empty) ?runtime ?(expla
     let main_pch = if modules then None else pch in
     let main_obj = match (main_cpp, project.main) with
       | Some m, _ -> compile ~key:(key (Summary.digest (Option.get g.main_cpp) :: root_deps)) ?pch:main_pch ~waits:all_bmis m (o (g.program ^ "_main"))
-      | None, Some m -> compile ~key:(key (m :: root_deps)) ?pch:main_pch ~waits:all_bmis m (obj_of m)
+      | None, Some m -> compile ~key:(key (m :: root_deps)) ~generated:false ?pch:main_pch ~waits:all_bmis m (obj_of m)
       | None, None -> failwith "no main"
     in
     Syntax.Timing.since "plan" plan_start;

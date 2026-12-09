@@ -1,0 +1,15 @@
+Shape.area: noraise; noalloc
+Square.area: noraise; noalloc
+Circle.area: noraise; noalloc
+scaled: noraise; noalloc
+add: noraise; noalloc
+bump: noraise; noalloc
+parse: noraise; noalloc
+makers: noraise; may allocate: line 59 allocates a list
+$init: may raise IndexError, TypeError; may allocate: line 68 allocates a list
+$start: may raise IndexError, TypeError; may allocate: line 68 calls $init, which allocates a list (line 68)
+lambda (line 70): noraise; noalloc
+lambda (line 80): noraise; may allocate: line 80 calls a function value, which may do anything
+lambda (line 81): noraise; may allocate: line 81 calls a function value, which may do anything
+get (line 61): noraise; noalloc
+lambda (line 63): noraise; may allocate: line 63 calls a function value, which may do anything

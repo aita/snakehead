@@ -92,6 +92,7 @@ BASE_CLASS_RESULT = "a result hinted as a base class (Base | None) where every r
 FIELD_READ_BY_ROOT = "a field typed by an unannotated __init__ parameter, read in a function whose hints are all written: that function is a root, checked before any call of the constructor types the field, so the checker asks for the hint"
 SUPER_UNHINTED = "super().m() of a base method without hints: the checker needs the base method's signature (annotate it), so it is not inferred yet"
 CONTEXTMANAGER = "a @contextmanager function: its result annotation (Iterator[T]) gives the yield type, which its rewrite into a generator and a _GeneratorContextManager[T] needs before inference runs (Syntax.Ctxmgr, C7)"
+SHORTER_CALLABLE = "a function with default values passed where a Callable of fewer parameters is written: without its hints it is a function value of a different arity (labelled not supported yet); a nested def's parameters are not inferred from its default, and an empty list it is appended to takes the def's whole type, as mypy's would"
 NE_OBJECT = "__ne__'s other: inference writes object (object.__ne__'s), which only __eq__ takes (narrowed to its class); a __ne__ needs its hint"
 OVERRIDE_DEFAULTS_UNHINTED = "an override family whose default values differ: its methods' trampolines copy their signatures, so Snakehead needs the hints (rejected without them, labelled not supported yet)"
 
@@ -197,6 +198,10 @@ KNOWN_GAPS: dict[str, str] = {
     "tests/cases/generator_errors.py::selfish": GENERATOR_KINDS,
     "tests/cases/generator_errors.py::stubborn": GENERATOR_KINDS,
     "tests/cases/generator_expressions.py::Manager.__exit__": WITH_UNHINTED,
+    "tests/cases/hunt_accepts.py::add": SHORTER_CALLABLE,
+    "tests/cases/hunt_accepts.py::scaled": SHORTER_CALLABLE,
+    "tests/cases/hunt_accepts.py::makers:fs": SHORTER_CALLABLE,
+    "tests/cases/hunt_accepts.py::makers.get": SHORTER_CALLABLE,
     "tests/cases/generator_expressions.py::summer": GENERATOR_KINDS,
     "tests/cases/generator_expressions.py::inner": GENERATOR_KINDS,
     "tests/cases/generator_expressions.py::outer": GENERATOR_KINDS,

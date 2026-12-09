@@ -277,5 +277,55 @@ let short k =
   if String.length k > 4 && (String.sub k 0 4 = "def@" || String.sub k 0 4 = "lamb") then k
   else match String.index_opt k '.' with Some i -> String.sub k (i + 1) (String.length k - i - 1) | None -> k
 
+(* What a placeholder stands for, as an error names it: a local, a field, a parameter (of
+   default None), the elements of one, a result. *)
+let describe_placeholder n =
+  let starts p k = String.starts_with ~prefix:p k in
+  let after c k = match String.rindex_opt k c with Some i -> String.sub k (i + 1) (String.length k - i - 1) | None -> k in
+  let before c k = match String.rindex_opt k c with Some i -> String.sub k 0 i | None -> k in
+  match Hashtbl.find_opt placeholders n with
+  | Some (PPartial (k, kind)) when starts "param@" k ->
+    (* param@FKEY#i:NAME *)
+    let fkey = before '#' (String.sub k 6 (String.length k - 6)) in
+    Printf.sprintf "parameter %s of %s (None where a call leaves it out)" (after ':' k) (short fkey)
+  | Some (PPartial (k, kind)) ->
+    let k = before '#' k in
+    let what =
+      if starts "local@" k then after ':' k
+      else if starts "field@" k then "self." ^ after '.' k
+      else "a value" in
+    (match kind with
+     | "elt" -> "the elements of " ^ what
+     | "key" -> "the keys of " ^ what
+     | "value" -> "the values of " ^ what
+     | _ -> what)
+  | Some (PRet i) -> "the result of " ^ short i.fkey
+  | Some (PYield i) -> "what " ^ short i.fkey ^ " yields"
+  | Some (PFunc k) -> "the function " ^ short k
+  | None -> "a value"
+
+(* An error's message without the placeholders of an inference run (?p2): each written as
+   <unknown>, and what the first stands for named, with an annotation to add. *)
+let reword msg =
+  let b = Buffer.create (String.length msg) and first = ref None in
+  let n = String.length msg in
+  let is_lower c = c >= 'a' && c <= 'z' and is_digit c = c >= '0' && c <= '9' in
+  let rec go i =
+    if i >= n then ()
+    else if msg.[i] = '?' && i + 1 < n && is_lower msg.[i + 1] then begin
+      let j = ref (i + 1) in
+      while !j < n && is_lower msg.[!j] do incr j done;
+      while !j < n && is_digit msg.[!j] do incr j done;
+      if !j < n && msg.[!j] = '\'' then incr j;
+      if !first = None then first := Some (String.sub msg i (!j - i));
+      Buffer.add_string b "<unknown>";
+      go !j
+    end else (Buffer.add_char b msg.[i]; go (i + 1)) in
+  go 0;
+  match !first with
+  | None -> msg
+  | Some t ->
+    Printf.sprintf "%s: the type of %s could not be determined; add a type annotation" (Buffer.contents b) (describe_placeholder t)
+
 (* The instance innermost on the stack. *)
 let current () = match !stack with i :: _ -> Some i | [] -> None

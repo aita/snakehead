@@ -72,6 +72,16 @@ module Hidden = struct
 
   let prop_value (loc : A.loc) = h (Printf.sprintf "value%d_%d" loc.line loc.col)
 
+  (* parameter [k] of the lambda that passes a function with default values where a Callable of
+     fewer parameters is expected (Check.with_defaults) *)
+  let shorter_arg k = h (Printf.sprintf "shorter_arg%d" k)
+
+  (* the function that lambda calls, read when it is made (not the variable, which a later def
+     may assign), and the lambda *)
+  let shorter_fn (loc : A.loc) = h (Printf.sprintf "shorter_fn_%d_%d" loc.line loc.col)
+
+  let shorter_value (loc : A.loc) = h (Printf.sprintf "shorter_value_%d_%d" loc.line loc.col)
+
   (* argument [k] of "...".format(...), evaluated once before the formatting *)
   let arg k = h (Printf.sprintf "arg%d" k)
 

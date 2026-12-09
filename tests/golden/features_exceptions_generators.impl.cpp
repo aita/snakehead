@@ -797,6 +797,7 @@ snakehead::str catch_(snakehead::Int n)
     snakehead::onward_if_raised();
     if (returning)
         return result;
+    snakehead::unreachable();
 }
 
 // L69: def chain() -> None:
