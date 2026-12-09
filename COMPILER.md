@@ -3338,7 +3338,9 @@ their facts in `Builtin_facts` (`tests/cases/builtins_more.py`):
   error at the second, which names the first's line (`Decl`, as the class is declared): CPython
   keeps the later def, mypy --strict rejects it (`no-redef`), and C++ cannot declare the member
   twice (before this check the generated C++ failed to compile). An Enum's methods had the
-  check already.
+  check already. A module's function defined twice at its top level is rejected the same way
+  (`Decl.module_shape`), where the later def used to win as in CPython: mypy --strict rejects
+  it, and the compiler rejects what mypy --strict rejects (SPEC.md 3.1).
 - `a is b` and `a is not b` of two objects (of script or host classes, either maybe None) test
   that they are the same object (`snakehead::same_object`, the pointers compared; `__eq__` is
   not called), as CPython does. Between classes neither of which derives from the other it is

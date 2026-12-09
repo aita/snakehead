@@ -375,6 +375,18 @@ let module_shape ?(type_checking = false) (body : A.stmt list) =
   Hashtbl.iter (fun name ((s : A.stmt), (f : A.funcdef)) ->
       if List.exists is_overload_dec f.decorators then
         error s.sloc "the overloads of %s need an implementation: a def of it without @overload after them" name) last;
+  (* a function defined again (CPython keeps the later def; mypy --strict rejects it,
+     [no-redef], as for a method in a class body below); overloads are answered above *)
+  let plain_def (s : A.stmt) = match s.s with A.FunctionDef f when not (List.exists is_overload_dec f.decorators) -> Some f.fname | _ -> None in
+  ignore (List.fold_left (fun seen (s : A.stmt) ->
+      match plain_def s with
+      | Some n ->
+        (match List.assoc_opt n seen with
+         | Some (first : A.stmt) ->
+           error s.sloc "%s is defined twice in this module (first on line %d): CPython keeps the later def, and mypy --strict rejects it too (no-redef); rename one, or remove the earlier"
+             n first.sloc.line
+         | None -> (n, s) :: seen)
+      | None -> seen) [] body);
   let pure = W.pure_expr ~cast:(fun n -> fixed_of_name n <> None) in
   let known_decorator (d : A.expr) =
     match d.desc with
