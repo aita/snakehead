@@ -118,10 +118,10 @@ struct nap final : snakehead::Generator<snakehead::Awaitable*, snakehead::NoneTy
     explicit nap(snakehead::Int n);
 
     // The machine: runs to the next yield (true) or to the end (false).
-    bool __snk_step(snakehead::Awaitable*& out);
+    bool snk_h_step(snakehead::Awaitable*& out);
 
     // next() without the running link: for a loop over the generator call, which nothing else holds.
-    SNK_ALWAYS_INLINE bool __snk_next(snakehead::Awaitable*& out);
+    SNK_ALWAYS_INLINE bool snk_h_next(snakehead::Awaitable*& out);
 
     // The next value into `out`, or false when the generator is finished.
     bool next(snakehead::Awaitable*& out) override;
@@ -148,10 +148,10 @@ struct load_all final : snakehead::Generator<snakehead::Awaitable*, snakehead::N
     explicit load_all(snakehead::list<snakehead::str> names);
 
     // The machine: runs to the next yield (true) or to the end (false).
-    bool __snk_step(snakehead::Awaitable*& out);
+    bool snk_h_step(snakehead::Awaitable*& out);
 
     // next() without the running link: for a loop over the generator call, which nothing else holds.
-    SNK_ALWAYS_INLINE bool __snk_next(snakehead::Awaitable*& out);
+    SNK_ALWAYS_INLINE bool snk_h_next(snakehead::Awaitable*& out);
 
     // The next value into `out`, or false when the generator is finished.
     bool next(snakehead::Awaitable*& out) override;
@@ -175,10 +175,10 @@ struct child final : snakehead::Generator<snakehead::Awaitable*, snakehead::None
     explicit child(snakehead::str label);
 
     // The machine: runs to the next yield (true) or to the end (false).
-    bool __snk_step(snakehead::Awaitable*& out);
+    bool snk_h_step(snakehead::Awaitable*& out);
 
     // next() without the running link: for a loop over the generator call, which nothing else holds.
-    SNK_ALWAYS_INLINE bool __snk_next(snakehead::Awaitable*& out);
+    SNK_ALWAYS_INLINE bool snk_h_next(snakehead::Awaitable*& out);
 
     // The next value into `out`, or false when the generator is finished.
     bool next(snakehead::Awaitable*& out) override;
@@ -203,10 +203,10 @@ struct Counter_tick final : snakehead::Generator<snakehead::Awaitable*, snakehea
     Counter_tick(Counter* self, snakehead::Int n);
 
     // The machine: runs to the next yield (true) or to the end (false).
-    bool __snk_step(snakehead::Awaitable*& out);
+    bool snk_h_step(snakehead::Awaitable*& out);
 
     // next() without the running link: for a loop over the generator call, which nothing else holds.
-    SNK_ALWAYS_INLINE bool __snk_next(snakehead::Awaitable*& out);
+    SNK_ALWAYS_INLINE bool snk_h_next(snakehead::Awaitable*& out);
 
     // The next value into `out`, or false when the generator is finished.
     bool next(snakehead::Awaitable*& out) override;
@@ -246,16 +246,16 @@ struct walker final : snakehead::Generator<snakehead::Awaitable*, snakehead::Non
     bool body_1(snakehead::Awaitable*& out);
 
     // The machine: runs to the next yield (true) or to the end (false).
-    bool __snk_step(snakehead::Awaitable*& out);
+    bool snk_h_step(snakehead::Awaitable*& out);
 
     // next() without the running link: for a loop over the generator call, which nothing else holds.
-    SNK_ALWAYS_INLINE bool __snk_next(snakehead::Awaitable*& out);
+    SNK_ALWAYS_INLINE bool snk_h_next(snakehead::Awaitable*& out);
 
     // The next value into `out`, or false when the generator is finished.
     bool next(snakehead::Awaitable*& out) override;
 
     // Lets go of the exceptions it kept, when it has finished.
-    void __snk_release();
+    void snk_h_release();
 
     void trace_fields(snakehead::Tracer& t) const;
 };
@@ -275,10 +275,10 @@ struct failing final : snakehead::Generator<snakehead::Awaitable*, snakehead::No
     explicit failing(snakehead::Int code);
 
     // The machine: runs to the next yield (true) or to the end (false).
-    bool __snk_step(snakehead::Awaitable*& out);
+    bool snk_h_step(snakehead::Awaitable*& out);
 
     // next() without the running link: for a loop over the generator call, which nothing else holds.
-    SNK_ALWAYS_INLINE bool __snk_next(snakehead::Awaitable*& out);
+    SNK_ALWAYS_INLINE bool snk_h_next(snakehead::Awaitable*& out);
 
     // The next value into `out`, or false when the generator is finished.
     bool next(snakehead::Awaitable*& out) override;
@@ -311,16 +311,16 @@ struct faulting final : snakehead::Generator<snakehead::Awaitable*, snakehead::N
     void finally_1();
 
     // The machine: runs to the next yield (true) or to the end (false).
-    bool __snk_step(snakehead::Awaitable*& out);
+    bool snk_h_step(snakehead::Awaitable*& out);
 
     // next() without the running link: for a loop over the generator call, which nothing else holds.
-    SNK_ALWAYS_INLINE bool __snk_next(snakehead::Awaitable*& out);
+    SNK_ALWAYS_INLINE bool snk_h_next(snakehead::Awaitable*& out);
 
     // The next value into `out`, or false when the generator is finished.
     bool next(snakehead::Awaitable*& out) override;
 
     // Lets go of the exceptions it kept, when it has finished.
-    void __snk_release();
+    void snk_h_release();
 
     void trace_fields(snakehead::Tracer& t) const;
 };
@@ -337,7 +337,7 @@ struct waiter final : snakehead::Generator<snakehead::Awaitable*, snakehead::Non
     Oops* e = nullptr;
     std::int64_t frame_4;
     std::int64_t frame_3;
-    snakehead::Int tmp_1;
+    snakehead::Int snk_u;
     std::int64_t frame_2;
     std::int64_t frame_1;
     mockcore::Task* awaiting_1 = nullptr;
@@ -351,16 +351,16 @@ struct waiter final : snakehead::Generator<snakehead::Awaitable*, snakehead::Non
     bool body_1(snakehead::Awaitable*& out);
 
     // The machine: runs to the next yield (true) or to the end (false).
-    bool __snk_step(snakehead::Awaitable*& out);
+    bool snk_h_step(snakehead::Awaitable*& out);
 
     // next() without the running link: for a loop over the generator call, which nothing else holds.
-    SNK_ALWAYS_INLINE bool __snk_next(snakehead::Awaitable*& out);
+    SNK_ALWAYS_INLINE bool snk_h_next(snakehead::Awaitable*& out);
 
     // The next value into `out`, or false when the generator is finished.
     bool next(snakehead::Awaitable*& out) override;
 
     // Lets go of the exceptions it kept, when it has finished.
-    void __snk_release();
+    void snk_h_release();
 
     void trace_fields(snakehead::Tracer& t) const;
 };
@@ -377,7 +377,7 @@ struct witness final : snakehead::Generator<snakehead::Awaitable*, snakehead::No
     mockcore::Task* t = nullptr;
     snakehead::list<snakehead::BaseException*> seen;
     snakehead::BaseException* e = nullptr;
-    snakehead::str tmp_1;
+    snakehead::str snk_u;
     std::int64_t frame_2;
     std::int64_t frame_1;
     mockcore::Task* awaiting_1 = nullptr;
@@ -392,16 +392,16 @@ struct witness final : snakehead::Generator<snakehead::Awaitable*, snakehead::No
     bool body_1(snakehead::Awaitable*& out);
 
     // The machine: runs to the next yield (true) or to the end (false).
-    bool __snk_step(snakehead::Awaitable*& out);
+    bool snk_h_step(snakehead::Awaitable*& out);
 
     // next() without the running link: for a loop over the generator call, which nothing else holds.
-    SNK_ALWAYS_INLINE bool __snk_next(snakehead::Awaitable*& out);
+    SNK_ALWAYS_INLINE bool snk_h_next(snakehead::Awaitable*& out);
 
     // The next value into `out`, or false when the generator is finished.
     bool next(snakehead::Awaitable*& out) override;
 
     // Lets go of the exceptions it kept, when it has finished.
-    void __snk_release();
+    void snk_h_release();
 
     void trace_fields(snakehead::Tracer& t) const;
 };
@@ -431,16 +431,16 @@ struct sleeper final : snakehead::Generator<snakehead::Awaitable*, snakehead::No
     void finally_1();
 
     // The machine: runs to the next yield (true) or to the end (false).
-    bool __snk_step(snakehead::Awaitable*& out);
+    bool snk_h_step(snakehead::Awaitable*& out);
 
     // next() without the running link: for a loop over the generator call, which nothing else holds.
-    SNK_ALWAYS_INLINE bool __snk_next(snakehead::Awaitable*& out);
+    SNK_ALWAYS_INLINE bool snk_h_next(snakehead::Awaitable*& out);
 
     // The next value into `out`, or false when the generator is finished.
     bool next(snakehead::Awaitable*& out) override;
 
     // Lets go of the exceptions it kept, when it has finished.
-    void __snk_release();
+    void snk_h_release();
 
     void trace_fields(snakehead::Tracer& t) const;
 };
@@ -464,10 +464,10 @@ struct canceller final : snakehead::Generator<snakehead::Awaitable*, snakehead::
     canceller(mockcore::Task* t, snakehead::Int after);
 
     // The machine: runs to the next yield (true) or to the end (false).
-    bool __snk_step(snakehead::Awaitable*& out);
+    bool snk_h_step(snakehead::Awaitable*& out);
 
     // next() without the running link: for a loop over the generator call, which nothing else holds.
-    SNK_ALWAYS_INLINE bool __snk_next(snakehead::Awaitable*& out);
+    SNK_ALWAYS_INLINE bool snk_h_next(snakehead::Awaitable*& out);
 
     // The next value into `out`, or false when the generator is finished.
     bool next(snakehead::Awaitable*& out) override;
@@ -498,16 +498,16 @@ struct stubborn final : snakehead::Generator<snakehead::Awaitable*, snakehead::N
     bool body_1(snakehead::Awaitable*& out);
 
     // The machine: runs to the next yield (true) or to the end (false).
-    bool __snk_step(snakehead::Awaitable*& out);
+    bool snk_h_step(snakehead::Awaitable*& out);
 
     // next() without the running link: for a loop over the generator call, which nothing else holds.
-    SNK_ALWAYS_INLINE bool __snk_next(snakehead::Awaitable*& out);
+    SNK_ALWAYS_INLINE bool snk_h_next(snakehead::Awaitable*& out);
 
     // The next value into `out`, or false when the generator is finished.
     bool next(snakehead::Awaitable*& out) override;
 
     // Lets go of the exceptions it kept, when it has finished.
-    void __snk_release();
+    void snk_h_release();
 
     void trace_fields(snakehead::Tracer& t) const;
 };
@@ -533,16 +533,16 @@ struct swallower final : snakehead::Generator<snakehead::Awaitable*, snakehead::
     bool body_1(snakehead::Awaitable*& out);
 
     // The machine: runs to the next yield (true) or to the end (false).
-    bool __snk_step(snakehead::Awaitable*& out);
+    bool snk_h_step(snakehead::Awaitable*& out);
 
     // next() without the running link: for a loop over the generator call, which nothing else holds.
-    SNK_ALWAYS_INLINE bool __snk_next(snakehead::Awaitable*& out);
+    SNK_ALWAYS_INLINE bool snk_h_next(snakehead::Awaitable*& out);
 
     // The next value into `out`, or false when the generator is finished.
     bool next(snakehead::Awaitable*& out) override;
 
     // Lets go of the exceptions it kept, when it has finished.
-    void __snk_release();
+    void snk_h_release();
 
     void trace_fields(snakehead::Tracer& t) const;
 };
@@ -568,16 +568,16 @@ struct bad_fetch final : snakehead::Generator<snakehead::Awaitable*, snakehead::
     bool body_1(snakehead::Awaitable*& out);
 
     // The machine: runs to the next yield (true) or to the end (false).
-    bool __snk_step(snakehead::Awaitable*& out);
+    bool snk_h_step(snakehead::Awaitable*& out);
 
     // next() without the running link: for a loop over the generator call, which nothing else holds.
-    SNK_ALWAYS_INLINE bool __snk_next(snakehead::Awaitable*& out);
+    SNK_ALWAYS_INLINE bool snk_h_next(snakehead::Awaitable*& out);
 
     // The next value into `out`, or false when the generator is finished.
     bool next(snakehead::Awaitable*& out) override;
 
     // Lets go of the exceptions it kept, when it has finished.
-    void __snk_release();
+    void snk_h_release();
 
     void trace_fields(snakehead::Tracer& t) const;
 };
@@ -595,10 +595,10 @@ struct quick final : snakehead::Generator<snakehead::Awaitable*, snakehead::None
     explicit quick(snakehead::str label);
 
     // The machine: runs to the next yield (true) or to the end (false).
-    bool __snk_step(snakehead::Awaitable*& out);
+    bool snk_h_step(snakehead::Awaitable*& out);
 
     // next() without the running link: for a loop over the generator call, which nothing else holds.
-    SNK_ALWAYS_INLINE bool __snk_next(snakehead::Awaitable*& out);
+    SNK_ALWAYS_INLINE bool snk_h_next(snakehead::Awaitable*& out);
 
     // The next value into `out`, or false when the generator is finished.
     bool next(snakehead::Awaitable*& out) override;
@@ -621,10 +621,10 @@ struct spawner final : snakehead::Generator<snakehead::Awaitable*, snakehead::No
     spawner();
 
     // The machine: runs to the next yield (true) or to the end (false).
-    bool __snk_step(snakehead::Awaitable*& out);
+    bool snk_h_step(snakehead::Awaitable*& out);
 
     // next() without the running link: for a loop over the generator call, which nothing else holds.
-    SNK_ALWAYS_INLINE bool __snk_next(snakehead::Awaitable*& out);
+    SNK_ALWAYS_INLINE bool snk_h_next(snakehead::Awaitable*& out);
 
     // The next value into `out`, or false when the generator is finished.
     bool next(snakehead::Awaitable*& out) override;
@@ -650,10 +650,10 @@ struct twice final : snakehead::Generator<snakehead::Awaitable*, snakehead::None
     explicit twice(T x);
 
     // The machine: runs to the next yield (true) or to the end (false).
-    bool __snk_step(snakehead::Awaitable*& out);
+    bool snk_h_step(snakehead::Awaitable*& out);
 
     // next() without the running link: for a loop over the generator call, which nothing else holds.
-    SNK_ALWAYS_INLINE bool __snk_next(snakehead::Awaitable*& out);
+    SNK_ALWAYS_INLINE bool snk_h_next(snakehead::Awaitable*& out);
 
     // The next value into `out`, or false when the generator is finished.
     bool next(snakehead::Awaitable*& out) override;
@@ -664,12 +664,12 @@ struct twice final : snakehead::Generator<snakehead::Awaitable*, snakehead::None
 template <class T> twice<T>::twice(T x) : x(x) {}
 
 // The machine: runs to the next yield (true) or to the end (false).
-template <class T> bool twice<T>::__snk_step(snakehead::Awaitable*& out)
+template <class T> bool twice<T>::snk_h_step(snakehead::Awaitable*& out)
 {
     [[maybe_unused]] static constexpr snakehead::Function fn_{"twice", "tasks.py", 187};
-    const int __snk_resume = state;
+    const int snk_h_resume = state;
     state = snakehead::running_state;
-    switch (__snk_resume) {
+    switch (snk_h_resume) {
     case snakehead::running_state:
         return snakehead::detail::already_running();
     case 0:
@@ -706,7 +706,7 @@ template <class T> bool twice<T>::__snk_step(snakehead::Awaitable*& out)
 }
 
 // next() without the running link: for a loop over the generator call, which nothing else holds.
-template <class T> SNK_ALWAYS_INLINE bool twice<T>::__snk_next(snakehead::Awaitable*& out)
+template <class T> SNK_ALWAYS_INLINE bool twice<T>::snk_h_next(snakehead::Awaitable*& out)
 {
     if (!snakehead::resume()) {
         if (state != snakehead::running_state)
@@ -715,7 +715,7 @@ template <class T> SNK_ALWAYS_INLINE bool twice<T>::__snk_next(snakehead::Awaita
     }
     snakehead::activation depth_;
     snakehead::resuming(this);
-    return snakehead::suspending(this, __snk_step(out));
+    return snakehead::suspending(this, snk_h_step(out));
 }
 
 // The next value into `out`, or false when the generator is finished.
@@ -723,7 +723,7 @@ template <class T> bool twice<T>::next(snakehead::Awaitable*& out)
 {
     snakehead::RunningLink running_;
     snakehead::link_running(this, running_);
-    const bool yielded_ = __snk_next(out);
+    const bool yielded_ = snk_h_next(out);
     snakehead::unlink_running(running_);
     return yielded_;
 }
@@ -765,10 +765,10 @@ struct scaled<snakehead::Int> final : snakehead::Generator<snakehead::Awaitable*
     explicit scaled(snakehead::Int x_1);
 
     // The machine: runs to the next yield (true) or to the end (false).
-    bool __snk_step(snakehead::Awaitable*& out);
+    bool snk_h_step(snakehead::Awaitable*& out);
 
     // next() without the running link: for a loop over the generator call, which nothing else holds.
-    SNK_ALWAYS_INLINE bool __snk_next(snakehead::Awaitable*& out);
+    SNK_ALWAYS_INLINE bool snk_h_next(snakehead::Awaitable*& out);
 
     // The next value into `out`, or false when the generator is finished.
     bool next(snakehead::Awaitable*& out) override;
@@ -794,10 +794,10 @@ struct scaled<double> final : snakehead::Generator<snakehead::Awaitable*, snakeh
     explicit scaled(double x_2);
 
     // The machine: runs to the next yield (true) or to the end (false).
-    bool __snk_step(snakehead::Awaitable*& out);
+    bool snk_h_step(snakehead::Awaitable*& out);
 
     // next() without the running link: for a loop over the generator call, which nothing else holds.
-    SNK_ALWAYS_INLINE bool __snk_next(snakehead::Awaitable*& out);
+    SNK_ALWAYS_INLINE bool snk_h_next(snakehead::Awaitable*& out);
 
     // The next value into `out`, or false when the generator is finished.
     bool next(snakehead::Awaitable*& out) override;
@@ -824,10 +824,10 @@ struct tagged<snakehead::Int, U> final : snakehead::Generator<snakehead::Awaitab
     tagged(snakehead::Int x_1, U tag);
 
     // The machine: runs to the next yield (true) or to the end (false).
-    bool __snk_step(snakehead::Awaitable*& out);
+    bool snk_h_step(snakehead::Awaitable*& out);
 
     // next() without the running link: for a loop over the generator call, which nothing else holds.
-    SNK_ALWAYS_INLINE bool __snk_next(snakehead::Awaitable*& out);
+    SNK_ALWAYS_INLINE bool snk_h_next(snakehead::Awaitable*& out);
 
     // The next value into `out`, or false when the generator is finished.
     bool next(snakehead::Awaitable*& out) override;
@@ -840,12 +840,12 @@ template <class U> tagged<snakehead::Int, U>::tagged(snakehead::Int x_1, U tag) 
 }
 
 // The machine: runs to the next yield (true) or to the end (false).
-template <class U> bool tagged<snakehead::Int, U>::__snk_step(snakehead::Awaitable*& out)
+template <class U> bool tagged<snakehead::Int, U>::snk_h_step(snakehead::Awaitable*& out)
 {
     [[maybe_unused]] static constexpr snakehead::Function fn_{"tagged", "tasks.py", 199};
-    const int __snk_resume = state;
+    const int snk_h_resume = state;
     state = snakehead::running_state;
-    switch (__snk_resume) {
+    switch (snk_h_resume) {
     case snakehead::running_state:
         return snakehead::detail::already_running();
     case 0:
@@ -859,7 +859,7 @@ template <class U> bool tagged<snakehead::Int, U>::__snk_step(snakehead::Awaitab
 }
 
 // next() without the running link: for a loop over the generator call, which nothing else holds.
-template <class U> SNK_ALWAYS_INLINE bool tagged<snakehead::Int, U>::__snk_next(snakehead::Awaitable*& out)
+template <class U> SNK_ALWAYS_INLINE bool tagged<snakehead::Int, U>::snk_h_next(snakehead::Awaitable*& out)
 {
     if (!snakehead::resume()) {
         if (state != snakehead::running_state)
@@ -868,7 +868,7 @@ template <class U> SNK_ALWAYS_INLINE bool tagged<snakehead::Int, U>::__snk_next(
     }
     snakehead::activation depth_;
     snakehead::resuming(this);
-    return snakehead::suspending(this, __snk_step(out));
+    return snakehead::suspending(this, snk_h_step(out));
 }
 
 // The next value into `out`, or false when the generator is finished.
@@ -876,7 +876,7 @@ template <class U> bool tagged<snakehead::Int, U>::next(snakehead::Awaitable*& o
 {
     snakehead::RunningLink running_;
     snakehead::link_running(this, running_);
-    const bool yielded_ = __snk_next(out);
+    const bool yielded_ = snk_h_next(out);
     snakehead::unlink_running(running_);
     return yielded_;
 }
@@ -920,10 +920,10 @@ struct tagged<double, U> final : snakehead::Generator<snakehead::Awaitable*, sna
     tagged(double x_2, U tag);
 
     // The machine: runs to the next yield (true) or to the end (false).
-    bool __snk_step(snakehead::Awaitable*& out);
+    bool snk_h_step(snakehead::Awaitable*& out);
 
     // next() without the running link: for a loop over the generator call, which nothing else holds.
-    SNK_ALWAYS_INLINE bool __snk_next(snakehead::Awaitable*& out);
+    SNK_ALWAYS_INLINE bool snk_h_next(snakehead::Awaitable*& out);
 
     // The next value into `out`, or false when the generator is finished.
     bool next(snakehead::Awaitable*& out) override;
@@ -934,12 +934,12 @@ struct tagged<double, U> final : snakehead::Generator<snakehead::Awaitable*, sna
 template <class U> tagged<double, U>::tagged(double x_2, U tag) : x_2(x_2), tag(tag) {}
 
 // The machine: runs to the next yield (true) or to the end (false).
-template <class U> bool tagged<double, U>::__snk_step(snakehead::Awaitable*& out)
+template <class U> bool tagged<double, U>::snk_h_step(snakehead::Awaitable*& out)
 {
     [[maybe_unused]] static constexpr snakehead::Function fn_{"tagged", "tasks.py", 199};
-    const int __snk_resume = state;
+    const int snk_h_resume = state;
     state = snakehead::running_state;
-    switch (__snk_resume) {
+    switch (snk_h_resume) {
     case snakehead::running_state:
         return snakehead::detail::already_running();
     case 0:
@@ -953,7 +953,7 @@ template <class U> bool tagged<double, U>::__snk_step(snakehead::Awaitable*& out
 }
 
 // next() without the running link: for a loop over the generator call, which nothing else holds.
-template <class U> SNK_ALWAYS_INLINE bool tagged<double, U>::__snk_next(snakehead::Awaitable*& out)
+template <class U> SNK_ALWAYS_INLINE bool tagged<double, U>::snk_h_next(snakehead::Awaitable*& out)
 {
     if (!snakehead::resume()) {
         if (state != snakehead::running_state)
@@ -962,7 +962,7 @@ template <class U> SNK_ALWAYS_INLINE bool tagged<double, U>::__snk_next(snakehea
     }
     snakehead::activation depth_;
     snakehead::resuming(this);
-    return snakehead::suspending(this, __snk_step(out));
+    return snakehead::suspending(this, snk_h_step(out));
 }
 
 // The next value into `out`, or false when the generator is finished.
@@ -970,7 +970,7 @@ template <class U> bool tagged<double, U>::next(snakehead::Awaitable*& out)
 {
     snakehead::RunningLink running_;
     snakehead::link_running(this, running_);
-    const bool yielded_ = __snk_next(out);
+    const bool yielded_ = snk_h_next(out);
     snakehead::unlink_running(running_);
     return yielded_;
 }
@@ -1029,8 +1029,8 @@ struct scorer final : snakehead::Generator<snakehead::Awaitable*, snakehead::Non
     mockcore::Fetch* fetch_1 = nullptr;
     std::int64_t frame_2;
     mockcore::Sleep* sleep_1 = nullptr;
-    snakehead::Int tmp_1;
-    snakehead::list<snakehead::str> tmp_2;
+    snakehead::Int snk_u;
+    snakehead::list<snakehead::str> snk_u_1;
     std::int64_t frame_3;
     std::int64_t frame_4;
     mockcore::Sleep* sleep_2 = nullptr;
@@ -1040,9 +1040,9 @@ struct scorer final : snakehead::Generator<snakehead::Awaitable*, snakehead::Non
     std::int64_t frame_9;
     std::int64_t frame_10;
     std::int64_t frame_11;
-    snakehead::list<snakehead::Int> tmp_4;
+    snakehead::list<snakehead::Int> snk_u_3;
     std::int64_t frame_12;
-    snakehead::Int tmp_3;
+    snakehead::Int snk_u_2;
     std::int64_t frame_6;
     ::snk::tasks::nap* awaited_15 = nullptr;
     ::snk::tasks::nap* awaited_16 = nullptr;
@@ -1080,16 +1080,16 @@ struct scorer final : snakehead::Generator<snakehead::Awaitable*, snakehead::Non
     bool body_2(snakehead::Awaitable*& out);
 
     // The machine: runs to the next yield (true) or to the end (false).
-    bool __snk_step(snakehead::Awaitable*& out);
+    bool snk_h_step(snakehead::Awaitable*& out);
 
     // next() without the running link: for a loop over the generator call, which nothing else holds.
-    SNK_ALWAYS_INLINE bool __snk_next(snakehead::Awaitable*& out);
+    SNK_ALWAYS_INLINE bool snk_h_next(snakehead::Awaitable*& out);
 
     // The next value into `out`, or false when the generator is finished.
     bool next(snakehead::Awaitable*& out) override;
 
     // Lets go of the exceptions it kept, when it has finished.
-    void __snk_release();
+    void snk_h_release();
 
     void trace_fields(snakehead::Tracer& t) const;
 };
@@ -1109,10 +1109,10 @@ struct meddler final : snakehead::Generator<snakehead::Awaitable*, snakehead::No
     explicit meddler(Score* sc);
 
     // The machine: runs to the next yield (true) or to the end (false).
-    bool __snk_step(snakehead::Awaitable*& out);
+    bool snk_h_step(snakehead::Awaitable*& out);
 
     // next() without the running link: for a loop over the generator call, which nothing else holds.
-    SNK_ALWAYS_INLINE bool __snk_next(snakehead::Awaitable*& out);
+    SNK_ALWAYS_INLINE bool snk_h_next(snakehead::Awaitable*& out);
 
     // The next value into `out`, or false when the generator is finished.
     bool next(snakehead::Awaitable*& out) override;
@@ -1142,10 +1142,10 @@ struct Counter_double<snakehead::Int> final : snakehead::Generator<snakehead::Aw
     Counter_double(Counter* self, snakehead::Int x_1);
 
     // The machine: runs to the next yield (true) or to the end (false).
-    bool __snk_step(snakehead::Awaitable*& out);
+    bool snk_h_step(snakehead::Awaitable*& out);
 
     // next() without the running link: for a loop over the generator call, which nothing else holds.
-    SNK_ALWAYS_INLINE bool __snk_next(snakehead::Awaitable*& out);
+    SNK_ALWAYS_INLINE bool snk_h_next(snakehead::Awaitable*& out);
 
     // The next value into `out`, or false when the generator is finished.
     bool next(snakehead::Awaitable*& out) override;
@@ -1173,10 +1173,10 @@ struct Counter_double<double> final : snakehead::Generator<snakehead::Awaitable*
     Counter_double(Counter* self, double x_2);
 
     // The machine: runs to the next yield (true) or to the end (false).
-    bool __snk_step(snakehead::Awaitable*& out);
+    bool snk_h_step(snakehead::Awaitable*& out);
 
     // next() without the running link: for a loop over the generator call, which nothing else holds.
-    SNK_ALWAYS_INLINE bool __snk_next(snakehead::Awaitable*& out);
+    SNK_ALWAYS_INLINE bool snk_h_next(snakehead::Awaitable*& out);
 
     // The next value into `out`, or false when the generator is finished.
     bool next(snakehead::Awaitable*& out) override;

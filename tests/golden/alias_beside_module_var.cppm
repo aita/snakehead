@@ -32,18 +32,18 @@ snakehead::Int count(snakehead::list<std::pair<double, double>> xs);
 void main();
 
 // The module variables that hold references: roots of the collector.
-inline void __snk_trace(snakehead::Tracer& __snk_tracer, void*) noexcept
+inline void snk_h_trace(snakehead::Tracer& snk_h_tracer, void*) noexcept
 {
-    snakehead::trace(__snk_tracer, history);
+    snakehead::trace(snk_h_tracer, history);
 }
 
 // alias_beside_module_var.py's top, which the initialisation runs.
-void __snk_top();
+void snk_h_top();
 
 // The module's initialisation (alias_beside_module_var.py's top): it runs once, at the first import of the module (again after one that raised).
-void __snk_init();
+void snk_h_init();
 
 // L24: def main() -> None:
-void __snk_start();
+void snk_h_start();
 
 }  // namespace snk::alias_beside_module_var

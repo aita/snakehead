@@ -20,10 +20,10 @@ inline snakehead::Int first{};
 snakehead::Int current();
 
 // counter_b.py's top, which the initialisation runs.
-void __snk_top();
+void snk_h_top();
 
 // The module's initialisation (counter_b.py's top): it runs once, at the first import of the module (again after one that raised).
-void __snk_init();
+void snk_h_init();
 
 }  // namespace snk::counter_b
 
@@ -33,9 +33,9 @@ inline snakehead::Int count{};
 inline snakehead::Int seen{};
 
 // counter_a.py's top, which the initialisation runs.
-void __snk_top();
+void snk_h_top();
 
 // The module's initialisation (counter_a.py's top): it runs once, at the first import of the module (again after one that raised).
-void __snk_init();
+void snk_h_init();
 
 }  // namespace snk::counter_a

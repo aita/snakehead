@@ -5,5 +5,5 @@ import generator_send_type;
 
 int main(int argc, char** argv)
 {
-    return snakehead::run_main(snk::generator_send_type::__snk_start, argc, argv);
+    return snakehead::run_main(snk::generator_send_type::snk_h_start, argc, argv);
 }

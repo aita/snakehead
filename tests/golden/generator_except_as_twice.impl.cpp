@@ -19,13 +19,13 @@ namespace snk::generator_except_as_twice {
 g::g() {}
 
 // The machine: runs to the next yield (true) or to the end (false).
-bool g::__snk_step(snakehead::Int& out)
+bool g::snk_h_step(snakehead::Int& out)
 {
     [[maybe_unused]] static constexpr snakehead::Function fn_{"g", "generator_except_as_twice.py",
                                                               7};
-    const int __snk_resume = state;
+    const int snk_h_resume = state;
     state = snakehead::running_state;
-    switch (__snk_resume) {
+    switch (snk_h_resume) {
     case snakehead::running_state:
         return snakehead::detail::already_running();
     case 0:
@@ -65,7 +65,7 @@ bool g::__snk_step(snakehead::Int& out)
 }
 
 // next() without the running link: for a loop over the generator call, which nothing else holds.
-SNK_ALWAYS_INLINE bool g::__snk_next(snakehead::Int& out)
+SNK_ALWAYS_INLINE bool g::snk_h_next(snakehead::Int& out)
 {
     if (!snakehead::resume()) {
         if (state != snakehead::running_state)
@@ -74,7 +74,7 @@ SNK_ALWAYS_INLINE bool g::__snk_next(snakehead::Int& out)
     }
     snakehead::activation depth_;
     snakehead::resuming(this);
-    return snakehead::suspending(this, __snk_step(out));
+    return snakehead::suspending(this, snk_h_step(out));
 }
 
 // The next value into `out`, or false when the generator is finished.
@@ -82,7 +82,7 @@ bool g::next(snakehead::Int& out)
 {
     snakehead::RunningLink running_;
     snakehead::link_running(this, running_);
-    const bool yielded_ = __snk_next(out);
+    const bool yielded_ = snk_h_next(out);
     snakehead::unlink_running(running_);
     return yielded_;
 }
@@ -108,7 +108,7 @@ void main()
     SNK_ENTER();
     snakehead::Int v;
     ::snk::generator_except_as_twice::g* g_1 = snakehead::make<::snk::generator_except_as_twice::g>();
-    while (g_1->__snk_next(v)) {
+    while (g_1->snk_h_next(v)) {
         SNK_SAFEPOINT(20);
         snakehead::print(v);
     }

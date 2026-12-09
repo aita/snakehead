@@ -34,13 +34,13 @@ void add_closure_0::trace_fields(snakehead::Tracer& t) const
 counter::counter(snakehead::Int n) : n(n) {}
 
 // The machine: runs to the next yield (true) or to the end (false).
-bool counter::__snk_step(snakehead::Int& out)
+bool counter::snk_h_step(snakehead::Int& out)
 {
     [[maybe_unused]] static constexpr snakehead::Function fn_{"counter", "generator_closures.py",
                                                               7};
-    const int __snk_resume = state;
+    const int snk_h_resume = state;
     state = snakehead::running_state;
-    switch (__snk_resume) {
+    switch (snk_h_resume) {
     case snakehead::running_state:
         return snakehead::detail::already_running();
     case 0:
@@ -75,7 +75,7 @@ bool counter::__snk_step(snakehead::Int& out)
 }
 
 // next() without the running link: for a loop over the generator call, which nothing else holds.
-SNK_ALWAYS_INLINE bool counter::__snk_next(snakehead::Int& out)
+SNK_ALWAYS_INLINE bool counter::snk_h_next(snakehead::Int& out)
 {
     if (!snakehead::resume()) {
         if (state != snakehead::running_state)
@@ -84,7 +84,7 @@ SNK_ALWAYS_INLINE bool counter::__snk_next(snakehead::Int& out)
     }
     snakehead::activation depth_;
     snakehead::resuming(this);
-    return snakehead::suspending(this, __snk_step(out));
+    return snakehead::suspending(this, snk_h_step(out));
 }
 
 // The next value into `out`, or false when the generator is finished.
@@ -92,7 +92,7 @@ bool counter::next(snakehead::Int& out)
 {
     snakehead::RunningLink running_;
     snakehead::link_running(this, running_);
-    const bool yielded_ = __snk_next(out);
+    const bool yielded_ = snk_h_next(out);
     snakehead::unlink_running(running_);
     return yielded_;
 }
@@ -128,13 +128,13 @@ void lambda_closure_1::trace_fields(snakehead::Tracer& t) const
 watcher::watcher() {}
 
 // The machine: runs to the next yield (true) or to the end (false).
-bool watcher::__snk_step(snakehead::fn<snakehead::Int()>& out)
+bool watcher::snk_h_step(snakehead::fn<snakehead::Int()>& out)
 {
     [[maybe_unused]] static constexpr snakehead::Function fn_{"watcher", "generator_closures.py",
                                                               19};
-    const int __snk_resume = state;
+    const int snk_h_resume = state;
     state = snakehead::running_state;
-    switch (__snk_resume) {
+    switch (snk_h_resume) {
     case snakehead::running_state:
         return snakehead::detail::already_running();
     case 0:
@@ -169,7 +169,7 @@ bool watcher::__snk_step(snakehead::fn<snakehead::Int()>& out)
 }
 
 // next() without the running link: for a loop over the generator call, which nothing else holds.
-SNK_ALWAYS_INLINE bool watcher::__snk_next(snakehead::fn<snakehead::Int()>& out)
+SNK_ALWAYS_INLINE bool watcher::snk_h_next(snakehead::fn<snakehead::Int()>& out)
 {
     if (!snakehead::resume()) {
         if (state != snakehead::running_state)
@@ -178,7 +178,7 @@ SNK_ALWAYS_INLINE bool watcher::__snk_next(snakehead::fn<snakehead::Int()>& out)
     }
     snakehead::activation depth_;
     snakehead::resuming(this);
-    return snakehead::suspending(this, __snk_step(out));
+    return snakehead::suspending(this, snk_h_step(out));
 }
 
 // The next value into `out`, or false when the generator is finished.
@@ -186,7 +186,7 @@ bool watcher::next(snakehead::fn<snakehead::Int()>& out)
 {
     snakehead::RunningLink running_;
     snakehead::link_running(this, running_);
-    const bool yielded_ = __snk_next(out);
+    const bool yielded_ = snk_h_next(out);
     snakehead::unlink_running(running_);
     return yielded_;
 }
@@ -212,7 +212,7 @@ void main()
     SNK_ENTER();
     snakehead::Int t;
     ::snk::generator_closures::counter* counter_1 = snakehead::make<::snk::generator_closures::counter>(4);
-    while (counter_1->__snk_next(t)) {
+    while (counter_1->snk_h_next(t)) {
         SNK_SAFEPOINT(29);
         snakehead::print("total", t);
     }
@@ -220,7 +220,7 @@ void main()
     snakehead::list<snakehead::fn<snakehead::Int()>> peeks;
     snakehead::fn<snakehead::Int()> p;
     ::snk::generator_closures::watcher* watcher_1 = snakehead::make<::snk::generator_closures::watcher>();
-    while (watcher_1->__snk_next(p)) {
+    while (watcher_1->snk_h_next(p)) {
         SNK_SAFEPOINT(32);
         // L33: print("peek now", p())
         snakehead::Int result_1 = p();

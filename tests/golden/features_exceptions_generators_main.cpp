@@ -5,5 +5,5 @@ import features_exceptions_generators;
 
 int main(int argc, char** argv)
 {
-    return snakehead::run_main(snk::features_exceptions_generators::__snk_start, argc, argv);
+    return snakehead::run_main(snk::features_exceptions_generators::snk_h_start, argc, argv);
 }

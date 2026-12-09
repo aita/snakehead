@@ -18,7 +18,7 @@ export namespace snk::varargs_builtins {
 
 // L9: abs
 struct lambda_closure_0 {
-    snakehead::Int operator()(snakehead::Int __snk_key);
+    snakehead::Int operator()(snakehead::Int snk_h_key);
 
     void trace_fields(snakehead::Tracer&) const;
 };

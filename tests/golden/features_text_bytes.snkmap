@@ -25,41 +25,41 @@ f 26 112 7 str_ops
 120 29 b = b"Hello"
 122 30 print(b, len(b), b[0], b[-1], b[1:3], b[::-1], b + b"!", b"ab" * 2)
 132 31 print(b == b"Hello", b < b"World", 72 in b, b"ell" in b, b"z" not in b)
-139 32 print(b.upper(), b.lower(), b.find(b"l"), b.count(b"l"), b.index(b"e"))
-147 33 print(b.startswith(b"He"), b.endswith(b"lo"), b.replace(b"l", b"L"), b.split(b"l"), b",".join([b"a", b"b"]))
-156 34 print(b"  x  ".strip(), b"xxaxx".strip(b"x"), b.hex(), b.decode())
-164 35 print(bytes([72, 105]), bytes(3), bytes("hé", "utf-8"), bytes.fromhex("48 69"))
-174 36 print("héllo".encode("utf-8"), "héllo".encode("utf-8").decode("utf-8"))
-182 37 print(b"\xff".decode("latin-1"), "abc".encode("ascii"), b"abc".decode("ascii"))
-f 116 188 28 bytes_ops
-191 40 def bytearray_ops() -> None:
-196 41 ba = bytearray(b"abc")
-198 42 ba.append(100)
-200 43 ba.extend(b"ef")
-201 44 ba.insert(0, 65)
-203 45 print(ba, len(ba), ba[0], ba[-1])
-204 46 ba[0] = 90
-205 47 ba[1:3] = b"XY"
-207 48 print(ba)
-209 49 print(ba.pop(), ba.pop(0), ba)
-214 50 ba.remove(101)
-216 51 print(ba)
-217 52 ba.reverse()
-219 53 print(ba, ba.hex(), bytes(ba), ba.decode())
-224 54 ba += b"!"
-225 55 ba *= 2
-226 56 print(ba)
-227 57 del ba[1:3]
-229 58 print(ba)
-230 59 cp = ba.copy()
-231 60 cp.clear()
-232 61 print(ba, cp)
-234 62 print(bytearray("hé", "utf-8").decode("utf-8"), bytearray.fromhex("61 62"))
-f 192 241 40 bytearray_ops
-244 65 def main() -> None:
-249 66 str_ops()
-251 67 bytes_ops()
-253 68 bytearray_ops()
-f 245 255 65 main
-258 71 main()
-f 259 265 1 <module>
+140 32 print(b.upper(), b.lower(), b.find(b"l"), b.count(b"l"), b.index(b"e"))
+148 33 print(b.startswith(b"He"), b.endswith(b"lo"), b.replace(b"l", b"L"), b.split(b"l"), b",".join([b"a", b"b"]))
+157 34 print(b"  x  ".strip(), b"xxaxx".strip(b"x"), b.hex(), b.decode())
+165 35 print(bytes([72, 105]), bytes(3), bytes("hé", "utf-8"), bytes.fromhex("48 69"))
+175 36 print("héllo".encode("utf-8"), "héllo".encode("utf-8").decode("utf-8"))
+183 37 print(b"\xff".decode("latin-1"), "abc".encode("ascii"), b"abc".decode("ascii"))
+f 116 189 28 bytes_ops
+192 40 def bytearray_ops() -> None:
+197 41 ba = bytearray(b"abc")
+199 42 ba.append(100)
+201 43 ba.extend(b"ef")
+202 44 ba.insert(0, 65)
+204 45 print(ba, len(ba), ba[0], ba[-1])
+205 46 ba[0] = 90
+206 47 ba[1:3] = b"XY"
+208 48 print(ba)
+210 49 print(ba.pop(), ba.pop(0), ba)
+215 50 ba.remove(101)
+217 51 print(ba)
+218 52 ba.reverse()
+220 53 print(ba, ba.hex(), bytes(ba), ba.decode())
+225 54 ba += b"!"
+226 55 ba *= 2
+227 56 print(ba)
+228 57 del ba[1:3]
+230 58 print(ba)
+231 59 cp = ba.copy()
+232 60 cp.clear()
+233 61 print(ba, cp)
+235 62 print(bytearray("hé", "utf-8").decode("utf-8"), bytearray.fromhex("61 62"))
+f 193 242 40 bytearray_ops
+245 65 def main() -> None:
+250 66 str_ops()
+252 67 bytes_ops()
+254 68 bytearray_ops()
+f 246 256 65 main
+259 71 main()
+f 260 266 1 <module>

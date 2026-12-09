@@ -65,10 +65,10 @@ struct numbers final : snakehead::Generator<snakehead::Int, snakehead::NoneType,
     explicit numbers(snakehead::Int n);
 
     // The machine: runs to the next yield (true) or to the end (false).
-    bool __snk_step(snakehead::Int& out);
+    bool snk_h_step(snakehead::Int& out);
 
     // next() without the running link: for a loop over the generator call, which nothing else holds.
-    SNK_ALWAYS_INLINE bool __snk_next(snakehead::Int& out);
+    SNK_ALWAYS_INLINE bool snk_h_next(snakehead::Int& out);
 
     // The next value into `out`, or false when the generator is finished.
     bool next(snakehead::Int& out) override;
@@ -115,12 +115,12 @@ void iterators();
 void main();
 
 // features_data_containers.py's top, which the initialisation runs.
-void __snk_top();
+void snk_h_top();
 
 // The module's initialisation (features_data_containers.py's top): it runs once, at the first import of the module (again after one that raised).
-void __snk_init();
+void snk_h_init();
 
 // L122: main()
-void __snk_start();
+void snk_h_start();
 
 }  // namespace snk::features_data_containers

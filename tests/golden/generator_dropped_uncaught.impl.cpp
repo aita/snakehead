@@ -73,13 +73,13 @@ void keeper::finally_1()
 }
 
 // The machine: runs to the next yield (true) or to the end (false).
-bool keeper::__snk_step(snakehead::Int& out)
+bool keeper::snk_h_step(snakehead::Int& out)
 {
     [[maybe_unused]] static constexpr snakehead::Function fn_{"keeper",
                                                               "generator_dropped_uncaught.py", 13};
-    const int __snk_resume = state;
+    const int snk_h_resume = state;
     state = snakehead::running_state;
-    switch (__snk_resume) {
+    switch (snk_h_resume) {
     case snakehead::running_state:
         return snakehead::detail::already_running();
     case 0:
@@ -110,7 +110,7 @@ bool keeper::__snk_step(snakehead::Int& out)
 }
 
 // next() without the running link: for a loop over the generator call, which nothing else holds.
-SNK_ALWAYS_INLINE bool keeper::__snk_next(snakehead::Int& out)
+SNK_ALWAYS_INLINE bool keeper::snk_h_next(snakehead::Int& out)
 {
     if (!snakehead::resume()) {
         if (state != snakehead::running_state)
@@ -119,7 +119,7 @@ SNK_ALWAYS_INLINE bool keeper::__snk_next(snakehead::Int& out)
     }
     snakehead::activation depth_;
     snakehead::resuming(this);
-    return snakehead::suspending(this, __snk_step(out));
+    return snakehead::suspending(this, snk_h_step(out));
 }
 
 // The next value into `out`, or false when the generator is finished.
@@ -127,13 +127,13 @@ bool keeper::next(snakehead::Int& out)
 {
     snakehead::RunningLink running_;
     snakehead::link_running(this, running_);
-    const bool yielded_ = __snk_next(out);
+    const bool yielded_ = snk_h_next(out);
     snakehead::unlink_running(running_);
     return yielded_;
 }
 
 // Lets go of the exceptions it kept, when it has finished.
-void keeper::__snk_release()
+void keeper::snk_h_release()
 {
     this->exc_ = nullptr;
     hexc_1 = nullptr;
@@ -193,13 +193,13 @@ void reader::finally_1()
 }
 
 // The machine: runs to the next yield (true) or to the end (false).
-bool reader::__snk_step(snakehead::Int& out)
+bool reader::snk_h_step(snakehead::Int& out)
 {
     [[maybe_unused]] static constexpr snakehead::Function fn_{"reader",
                                                               "generator_dropped_uncaught.py", 22};
-    const int __snk_resume = state;
+    const int snk_h_resume = state;
     state = snakehead::running_state;
-    switch (__snk_resume) {
+    switch (snk_h_resume) {
     case snakehead::running_state:
         return snakehead::detail::already_running();
     case 0:
@@ -224,7 +224,7 @@ bool reader::__snk_step(snakehead::Int& out)
 }
 
 // next() without the running link: for a loop over the generator call, which nothing else holds.
-SNK_ALWAYS_INLINE bool reader::__snk_next(snakehead::Int& out)
+SNK_ALWAYS_INLINE bool reader::snk_h_next(snakehead::Int& out)
 {
     if (!snakehead::resume()) {
         if (state != snakehead::running_state)
@@ -233,7 +233,7 @@ SNK_ALWAYS_INLINE bool reader::__snk_next(snakehead::Int& out)
     }
     snakehead::activation depth_;
     snakehead::resuming(this);
-    return snakehead::suspending(this, __snk_step(out));
+    return snakehead::suspending(this, snk_h_step(out));
 }
 
 // The next value into `out`, or false when the generator is finished.
@@ -241,13 +241,13 @@ bool reader::next(snakehead::Int& out)
 {
     snakehead::RunningLink running_;
     snakehead::link_running(this, running_);
-    const bool yielded_ = __snk_next(out);
+    const bool yielded_ = snk_h_next(out);
     snakehead::unlink_running(running_);
     return yielded_;
 }
 
 // Lets go of the exceptions it kept, when it has finished.
-void reader::__snk_release()
+void reader::snk_h_release()
 {
     this->exc_ = nullptr;
     hexc_1 = nullptr;
@@ -298,7 +298,7 @@ void main()
 }
 
 // generator_dropped_uncaught.py's top, which the initialisation runs.
-void __snk_top()
+void snk_h_top()
 {
     static constexpr snakehead::Function fn_{"<module>", "generator_dropped_uncaught.py", 1};
     SNK_FRAME(void);
@@ -308,29 +308,29 @@ void __snk_top()
 }
 
 // The module's initialisation (generator_dropped_uncaught.py's top): it runs once, at the first import of the module (again after one that raised).
-void __snk_init()
+void snk_h_init()
 {
-    static bool __snk_done = false;
-    if (__snk_done) {
+    static bool snk_h_done = false;
+    if (snk_h_done) {
         return;
     }
-    __snk_done = true;
-    static bool __snk_rooted = false;
-    if (!__snk_rooted) {
-        __snk_rooted = true;
-        snakehead::add_root_tracer(&__snk_trace, nullptr);
+    snk_h_done = true;
+    static bool snk_h_rooted = false;
+    if (!snk_h_rooted) {
+        snk_h_rooted = true;
+        snakehead::add_root_tracer(&snk_h_trace, nullptr);
     }
-    __snk_top();
+    snk_h_top();
     if (snakehead::raised()) {
-        __snk_done = false;
+        snk_h_done = false;
     }
 }
 
 // L33: def main() -> None:
-void __snk_start()
+void snk_h_start()
 {
     SNK_LIB_FRAME(void);
-    ::snk::generator_dropped_uncaught::__snk_init();
+    ::snk::generator_dropped_uncaught::snk_h_init();
     SNK_CHECK(33);
     ::snk::generator_dropped_uncaught::main();
     SNK_CHECK(33);

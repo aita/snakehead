@@ -10,13 +10,13 @@ module;
 
 #include "snakehead/check.hpp"
 
-export module arcade.__snk_u_main;
+export module arcade.snk_u_main;
 
 import snakehead;
 
-export namespace snk::arcade::__snk_u_main {
+export namespace snk::arcade::snk_u_main {
 
 // L9: def main() -> None:
 void main();
 
-}  // namespace snk::arcade::__snk_u_main
+}  // namespace snk::arcade::snk_u_main

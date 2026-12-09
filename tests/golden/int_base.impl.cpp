@@ -55,67 +55,67 @@ void main()
         s = s_item_1;
         SNK_SAFEPOINT(19);
         // L20: print(repr(s), int(s, BASE))
-        snakehead::str tmp_1 = snakehead::repr(s);
-        snakehead::Int tmp_2 = snakehead::parse_int_base(s, BASE);
+        snakehead::str snk_u = snakehead::repr(s);
+        snakehead::Int tmp_1 = snakehead::parse_int_base(s, BASE);
         SNK_CHECK(20);
-        snakehead::print(tmp_1, tmp_2);
+        snakehead::print(snk_u, tmp_1);
     }
     for (snakehead::str s_item_2 : snakehead::list<snakehead::str>{"101", "0b101", "0B_1_0",
                                                                    "0b1_0"}) {
         s = s_item_2;
         SNK_SAFEPOINT(21);
         // L22: print(repr(s), int(s, 2))
-        snakehead::str tmp_3 = snakehead::repr(s);
-        snakehead::Int tmp_4 = snakehead::parse_int_base(s, 2);
+        snakehead::str snk_u_1 = snakehead::repr(s);
+        snakehead::Int tmp_2 = snakehead::parse_int_base(s, 2);
         SNK_CHECK(22);
-        snakehead::print(tmp_3, tmp_4);
+        snakehead::print(snk_u_1, tmp_2);
     }
     // L23: print(int("777", 8), int("0o777", 8), int("z", 36), int("Z", 36))
-    snakehead::Int tmp_5 = snakehead::parse_int_base("777", 8);
+    snakehead::Int tmp_3 = snakehead::parse_int_base("777", 8);
     SNK_CHECK(23);
-    snakehead::Int tmp_6 = snakehead::parse_int_base("0o777", 8);
+    snakehead::Int tmp_4 = snakehead::parse_int_base("0o777", 8);
     SNK_CHECK(23);
-    snakehead::Int tmp_7 = snakehead::parse_int_base("z", 36);
+    snakehead::Int tmp_5 = snakehead::parse_int_base("z", 36);
     SNK_CHECK(23);
-    snakehead::Int tmp_8 = snakehead::parse_int_base("Z", 36);
+    snakehead::Int tmp_6 = snakehead::parse_int_base("Z", 36);
     SNK_CHECK(23);
-    snakehead::print(tmp_5, tmp_6, tmp_7, tmp_8);
+    snakehead::print(tmp_3, tmp_4, tmp_5, tmp_6);
     // L24: print(int("0b1", 16))   # b is a hex digit, not a prefix
-    snakehead::Int tmp_9 = snakehead::parse_int_base("0b1", 16);
+    snakehead::Int tmp_7 = snakehead::parse_int_base("0b1", 16);
     SNK_CHECK(24);
-    snakehead::print(tmp_9);
+    snakehead::print(tmp_7);
     for (snakehead::str s_item_3 : snakehead::list<snakehead::str>{"0x10", "0b10", "0o17", "10",
                                                                    "0", "00", "0_0", " 0x_1 "}) {
         s = s_item_3;
         SNK_SAFEPOINT(25);
         // L26: print(repr(s), base_zero(s))
-        snakehead::str tmp_10 = snakehead::repr(s);
+        snakehead::str snk_u_2 = snakehead::repr(s);
         snakehead::Int base_zero_1 = ::snk::int_base::base_zero(s);
         SNK_CHECK(26);
-        snakehead::print(tmp_10, base_zero_1);
+        snakehead::print(snk_u_2, base_zero_1);
     }
     // L27: print(int(" 0xFF ", 16), int("-ff", 16), int("+0x1f", 0), int("-0b101", 0))
-    snakehead::Int tmp_11 = snakehead::parse_int_base(" 0xFF ", 16);
+    snakehead::Int tmp_8 = snakehead::parse_int_base(" 0xFF ", 16);
     SNK_CHECK(27);
-    snakehead::Int tmp_12 = snakehead::parse_int_base("-ff", 16);
+    snakehead::Int tmp_9 = snakehead::parse_int_base("-ff", 16);
     SNK_CHECK(27);
-    snakehead::Int tmp_13 = snakehead::parse_int_base("+0x1f", 0);
+    snakehead::Int tmp_10 = snakehead::parse_int_base("+0x1f", 0);
     SNK_CHECK(27);
-    snakehead::Int tmp_14 = snakehead::parse_int_base("-0b101", 0);
+    snakehead::Int tmp_11 = snakehead::parse_int_base("-0b101", 0);
     SNK_CHECK(27);
-    snakehead::print(tmp_11, tmp_12, tmp_13, tmp_14);
+    snakehead::print(tmp_8, tmp_9, tmp_10, tmp_11);
     // L28: print(int("0x7fffffffffffffff", 16), int("-0x8000000000000000", 0))
-    snakehead::Int tmp_15 = snakehead::parse_int_base("0x7fffffffffffffff", 16);
+    snakehead::Int tmp_12 = snakehead::parse_int_base("0x7fffffffffffffff", 16);
     SNK_CHECK(28);
-    snakehead::Int tmp_16 = snakehead::parse_int_base("-0x8000000000000000", 0);
+    snakehead::Int tmp_13 = snakehead::parse_int_base("-0x8000000000000000", 0);
     SNK_CHECK(28);
-    snakehead::print(tmp_15, tmp_16);
+    snakehead::print(tmp_12, tmp_13);
     // L29: print(int("ff", base=BASE), int("0x10", base=0))
-    snakehead::Int tmp_17 = snakehead::parse_int_base("ff", BASE);
+    snakehead::Int tmp_14 = snakehead::parse_int_base("ff", BASE);
     SNK_CHECK(29);
-    snakehead::Int tmp_18 = snakehead::parse_int_base("0x10", 0);
+    snakehead::Int tmp_15 = snakehead::parse_int_base("0x10", 0);
     SNK_CHECK(29);
-    snakehead::print(tmp_17, tmp_18);
+    snakehead::print(tmp_14, tmp_15);
     // L30: print(parse("ff", 16), parse("0x10", 0))
     snakehead::Int parse_1 = ::snk::int_base::parse("ff", 16);
     SNK_CHECK(30);
@@ -144,13 +144,13 @@ void main()
                 // L37: print(int(s, 0) if s != "0o7" else int(s, 16))
                 snakehead::Int value_1;
                 if (s != "0o7") {
-                    snakehead::Int tmp_19 = snakehead::parse_int_base(s, 0);
+                    snakehead::Int tmp_16 = snakehead::parse_int_base(s, 0);
                     SNK_CHECK(37);
-                    value_1 = tmp_19;
+                    value_1 = tmp_16;
                 } else {
-                    snakehead::Int tmp_20 = snakehead::parse_int_base(s, 16);
+                    snakehead::Int tmp_17 = snakehead::parse_int_base(s, 16);
                     SNK_CHECK(37);
-                    value_1 = tmp_20;
+                    value_1 = tmp_17;
                 }
                 snakehead::print(value_1);
             },

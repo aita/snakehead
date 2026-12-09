@@ -38,7 +38,7 @@ struct Item : snakehead::Object {
     snakehead::str str_();
 
     // (the __eq__ @dataclass generates)
-    bool eq_(const Item* __snk_other) const;
+    bool eq_(const Item* snk_h_other) const;
 
     // L14: def __post_init__(self) -> None:
     void post_init_();
@@ -60,7 +60,7 @@ struct Bag : snakehead::Object {
                Item* owner = nullptr);
 
     // (the __eq__ @dataclass generates)
-    bool eq_(const Bag* __snk_other) const;
+    bool eq_(const Bag* snk_h_other) const;
 
     void trace_fields(snakehead::Tracer& t) const;
 };

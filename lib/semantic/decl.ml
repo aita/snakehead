@@ -1199,7 +1199,7 @@ let overrides classes =
 (* A call leaves an argument out: CPython fills it with the default of the function it calls, the
    override of the receiver's class. Where the overrides of a
    method disagree on a default (another value, or none), every method of the family gets a
-   trampoline `__snk_dflt_<name>(mask, params...)`, virtual as the method is: each class's fills
+   trampoline `$dflt_<name>(mask, params...)` (C++ `snk_h_dflt_<name>`, a hidden name), virtual as the method is: each class's fills
    the parameters the mask names with its own defaults (CPython's TypeError for one it has no
    default for) and calls its own method. A call that leaves out such a parameter calls the
    trampoline (Check.object_method_call); a call that passes every argument, or leaves out only
@@ -1210,7 +1210,7 @@ let trampoline_of (m : meth) = List.assq_opt m !default_trampolines
 
 (* A trampoline's name: its frame is hidden from a traceback (CPython's TypeError for a missing
    argument comes from the call's frame). *)
-let trampoline_prefix = "__snk_dflt_"
+let trampoline_prefix = Names.hidden "dflt_"
 let trampoline_of_name n = String.starts_with ~prefix:trampoline_prefix n
 
 let rec family_members (m : meth) = m :: List.concat_map family_members m.moverrides
@@ -1259,7 +1259,7 @@ let make_trampoline (m : meth) =
   let st s = { A.s; sloc = loc } in
   let name n = e (A.Name n) in
   let int k = e (A.Constant (A.Int (string_of_int k))) in
-  let mask = "__snk_mask" in
+  let mask = Names.hidden "mask" in
   let params = m.msig.params in
   let defaults = default_exprs m.mast in
   let bit i = 1 lsl i in
@@ -1473,7 +1473,7 @@ let enum_functions menv ~const mod_name enum_methods =
           if W.contains_yield f.body then error s.sloc "generator methods are not supported yet";
           if Hashtbl.mem menv.globals f'.fname then error s.sloc "%s.%s would clash with the name %s" en.ename f.fname f'.fname;
           let fsig = signature ~const ~loc:s.sloc menv f' ~is_method:false in
-          let fcname = Names.cpp en.ename ^ "_" ^ own in
+          let fcname = Names.join (Names.cpp en.ename) own in
           let fn = make_func ?fdoc:(W.docstring f.body) ~fcname ~fmod:mod_name ~name:f'.fname ~fsig ~floc:s.sloc f' in
           (match (kind, f.fname) with
            | _, "__str__" -> en.estr <- Some fn
@@ -1504,7 +1504,7 @@ let generator_method_functions menv ~const mod_name gen_methods =
       if Hashtbl.mem menv.globals gname then error s.sloc "%s.%s would clash with the name %s" cls.cname f.fname gname;
       let fsig = signature ~const ~loc:s.sloc menv f' ~is_method:false in
       let fsig, generator = generator_of s.sloc f' fsig in
-      let fcname = Names.cpp cls.cname ^ "_" ^ f.fname in
+      let fcname = Names.join (Names.cpp cls.cname) f.fname in
       let fn = make_func ?fdoc:(W.docstring f.body) ?generator ~fcname ~fmod:mod_name ~name:gname ~fsig ~floc:s.sloc f' in
       Hashtbl.replace menv.globals gname (GFunc fn);
       fn) gen_methods

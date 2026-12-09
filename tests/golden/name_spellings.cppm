@@ -6,11 +6,16 @@
 //
 // Python names whose C++ spellings once met: each pair is two variables of one scope.
 //
-// A reserved name moves its leading underscores to the end (__x -> x__, _X -> X_) and a keyword
-// takes a trailing underscore (type -> type_); the names those forms could meet are escaped.
+// A name with one leading underscore and a capital moves it to the end (_X -> X_) and a keyword
+// takes a trailing underscore (type -> type_); the names those forms could meet, and the names C++
+// reserves (__x, a__b, x__), are escaped to snk_u_ and the name without "__". The names
+// the compiler composes from a class's name hold no "__" either: a private class (_Shape is
+// Shape_ in C++) and its descriptor and tables, an Enum's, a generator method's struct.
 module;
 
+#include <array>
 #include <cstdint>
+#include <string>
 #include "snakehead/check.hpp"
 
 export module name_spellings;
@@ -19,47 +24,182 @@ import snakehead;
 
 namespace snk::name_spellings {
 
+// L95: class _Color(Enum):
+enum class Color_ { RED, GREEN };
+inline constexpr snakehead::Descriptor Color_Zutype_{"_Color", nullptr, nullptr, "__main__",
+                                                     snakehead::type_id("__main__", "_Color"),
+                                                     snakehead::Kind::Enum};
+
+inline constexpr std::array<Color_, 2> enum_members_(Color_)
+{
+    return {Color_::RED, Color_::GREEN};
+}
+
+inline const char* enum_name_(Color_ c)
+{
+    constexpr const char* names[] = {"RED", "GREEN"};
+    return names[static_cast<int>(c)];
+}
+
+inline snakehead::Int enum_value_(Color_ c)
+{
+    constexpr std::int64_t values[] = {1, 2};
+    return values[static_cast<int>(c)];
+}
+
+// _Color(value): the member's position, -1 for none (then the caller raises ValueError)
+inline int enum_index_(Color_, snakehead::Int value)
+{
+    for (Color_ c : enum_members_(Color_{}))
+        if (enum_value_(c) == value)
+            return static_cast<int>(c);
+    return -1;
+}
+
+// the error's message (not inlined: the error is then reported at the caller's line; the
+// caller's line number, unused, keeps two calls from being merged)
+[[gnu::noinline]] inline const char* enum_missing_(Color_, snakehead::Int value, int)
+{
+    static std::string message;
+    message = snakehead::to_text(value) + " is not a valid _Color";
+    return message.c_str();
+}
+
+// _Color[name]: the member's position, -1 for none (then the caller raises KeyError)
+inline int enum_name_index_(Color_, const snakehead::str& name)
+{
+    for (Color_ c : enum_members_(Color_{}))
+        if (name == enum_name_(c))
+            return static_cast<int>(c);
+    return -1;
+}
+
+[[gnu::noinline]] inline const char* enum_missing_name_(Color_, const snakehead::str& name, int)
+{
+    static std::string message;
+    message = snakehead::repr(name).text();
+    return message.c_str();
+}
+
+inline std::string to_text(Color_ c) { return std::string("_Color.") + enum_name_(c); }
+
+inline std::string repr_text(Color_ c)
+{
+    return std::string("<_Color.") + enum_name_(c) + ": " + snakehead::to_text(enum_value_(c)) +
+">";
+}
+
+inline std::uint64_t hash_key(Color_ c) { return snakehead::hash_key(snakehead::Int(static_cast<int>(c))); }
+inline bool key_equal(Color_ a, Color_ b) { return a == b; }
+struct Shape_;
+
 constexpr std::int64_t OFFSET_ = 3;
 
 }  // namespace snk::name_spellings
 
 export namespace snk::name_spellings {
 
-constexpr std::int64_t __snk_u_OFFSET_ = 4;
-
-// L13: def pairs() -> None:
-void pairs();
-
-// L44: def inner() -> int:
-struct inner_closure_0 {
-    snakehead::Int __snk_u_n__;
-    snakehead::Int n__;
-    snakehead::Int operator()();
-
-    void trace_fields(snakehead::Tracer& t) const;
-};
-
-// L39: def nested() -> None:
-void nested();
-
-// L50: def params(__a: int, a__: int) -> int:
-snakehead::Int params(snakehead::Int a__, snakehead::Int __snk_u_a__);
+constexpr std::int64_t snk_u_OFFSET_ = 4;
 
 }  // namespace snk::name_spellings
 
 namespace snk::name_spellings {
 
-// L54: def _Foo() -> int:
+// L82: @dataclass
+// L83: class _Shape:
+struct Shape_ : snakehead::Object {
+    static const snakehead::GcType gc_type;
+    static const snakehead::Descriptor descriptor;
+    snakehead::Int type_{};
+    snakehead::Int _side{};
+
+    // (the __init__ @dataclass generates)
+    void init_(snakehead::Int type_, snakehead::Int _side);
+
+    // (the __repr__ @dataclass generates)
+    snakehead::str repr_() const;
+
+    // (object.__str__: its __repr__)
+    snakehead::str str_();
+
+    snakehead::Int _area();
+
+    snakehead::Iterator<snakehead::Int>* _corners();
+
+    void trace_fields(snakehead::Tracer& t) const;
+};
+
+}  // namespace snk::name_spellings
+
+export namespace snk::name_spellings {
+
+// L90: def _corners(self) -> Iterator[int]:
+// A generator: a state machine on the heap; `state` says where next() resumes.
+struct Shape_ZuZucorners final : snakehead::Generator<snakehead::Int, snakehead::NoneType, snakehead::NoneType> {
+    static const snakehead::GcType gc_type;
+    static const snakehead::Descriptor descriptor;
+    static constexpr bool handles_exc = false;
+    static constexpr bool holds_exc = false;
+    Shape_* self = nullptr;
+    snakehead::Int _area_1;
+
+    explicit Shape_ZuZucorners(Shape_* self);
+
+    // The machine: runs to the next yield (true) or to the end (false).
+    bool snk_h_step(snakehead::Int& out);
+
+    // next() without the running link: for a loop over the generator call, which nothing else holds.
+    SNK_ALWAYS_INLINE bool snk_h_next(snakehead::Int& out);
+
+    // The next value into `out`, or false when the generator is finished.
+    bool next(snakehead::Int& out) override;
+
+    void trace_fields(snakehead::Tracer& t) const;
+};
+
+}  // namespace snk::name_spellings
+
+export namespace snk::name_spellings {
+
+// L18: def pairs() -> None:
+void pairs();
+
+// L49: def inner() -> int:
+struct inner_closure_0 {
+    snakehead::Int snk_u_n_Zu;
+    snakehead::Int snk_u_ZuZun;
+    snakehead::Int operator()();
+
+    void trace_fields(snakehead::Tracer& t) const;
+};
+
+// L44: def nested() -> None:
+void nested();
+
+// L55: def params(__a: int, a__: int) -> int:
+snakehead::Int params(snakehead::Int snk_u_ZuZua, snakehead::Int snk_u_a_Zu);
+
+}  // namespace snk::name_spellings
+
+namespace snk::name_spellings {
+
+// L59: def _Foo() -> int:
 snakehead::Int Foo_();
 
 }  // namespace snk::name_spellings
 
 export namespace snk::name_spellings {
 
-// L58: def Foo_() -> int:
-snakehead::Int __snk_u_Foo_();
+// L63: def Foo_() -> int:
+snakehead::Int snk_u_Foo_();
 
-// L62: def main() -> None:
+// L67: def escapes() -> None:
+void escapes();
+
+// L100: def classes() -> None:
+void classes();
+
+// L106: def main() -> None:
 void main();
 
 }  // namespace snk::name_spellings

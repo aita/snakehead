@@ -191,21 +191,21 @@ SNAKEHEAD_COLD void stop_iteration_left(bool coroutine);
 
 // A generator's resumption. next() (virtual: a generator held as a value, which code it runs may
 // resume again, or which an error may leave and a later next() find) links itself as the running
-// generator and calls __snk_next(), which a loop over a generator call calls directly (nothing
+// generator and calls snk_h_next(), which a loop over a generator call calls directly (nothing
 // else holds that generator: nothing can resume it while it runs, or after an error left it), so
 // that the loop keeps its shape when inlined (0.4 ns a resumption against 2.7 with the link):
 //
 //     bool next(T& out) override {
 //         snakehead::RunningLink running_;
 //         snakehead::link_running(this, running_);
-//         const bool yielded = __snk_next(out);
+//         const bool yielded = snk_h_next(out);
 //         snakehead::unlink_running(running_);
 //         return yielded;
 //     }
-//     bool __snk_next(T& out) {
+//     bool snk_h_next(T& out) {
 //         (the depth count)
 //         snakehead::resuming(this);
-//         return snakehead::suspending(this, __snk_step(out));
+//         return snakehead::suspending(this, snk_h_step(out));
 //     }
 //
 // A generator already running is found by its machine (`case snakehead::running_state:`, which
@@ -240,7 +240,7 @@ SNAKEHEAD_INLINE void resuming([[maybe_unused]] G* g)
 
 // Its end: at a yield (true) or at the body's end (false). The caller's handled exception comes
 // back; nothing may be pending at a suspension (debug builds check it). A generator that has
-// finished lets go of the exceptions it kept (G::holds_exc, its __snk_release()), as CPython
+// finished lets go of the exceptions it kept (G::holds_exc, its snk_h_release()), as CPython
 // clears a finished frame.
 template <class G>
 SNAKEHEAD_INLINE bool suspending([[maybe_unused]] G* g, bool yielded)
@@ -251,7 +251,7 @@ SNAKEHEAD_INLINE bool suspending([[maybe_unused]] G* g, bool yielded)
     }
     if constexpr (G::holds_exc) {
         if (!yielded && g->state != running_state)
-            g->__snk_release();
+            g->snk_h_release();
     }
     if (yielded)
         expect_clear("at a suspension");

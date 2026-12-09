@@ -4,4 +4,4 @@ imports tcheck_a tcheck_b tcheck_shapes
 def main() -> None: may raise RecursionError; may allocate
 def $init() -> None: may raise RecursionError; noalloc
 def $start() -> None: may raise RecursionError; may allocate
-cpp-interface 86b8bf0a836d12756e02ae300ea8ecef
+cpp-interface 7611dd7efd5e679671bd9143c9c243ce

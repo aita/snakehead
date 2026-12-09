@@ -12,9 +12,9 @@ file launch.parts.impl.cpp launch/parts.py
 f 20 25 5 describe
 28 2 print("launch.parts: loaded")
 f 29 34 1 <module>
-file launch.__snk_u_main.cppm launch/__main__.py
+file launch.snk_u_main.cppm launch/__main__.py
 0 13 main()
-file launch.__snk_u_main.impl.cpp launch/__main__.py
+file launch.snk_u_main.impl.cpp launch/__main__.py
 0 13 main()
 22 6 def main() -> None:
 27 7 from launch.parts import describe

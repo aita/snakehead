@@ -391,7 +391,7 @@ snakehead::str format_exc(std::variant<snakehead::Int, std::monostate> limit, bo
 }
 
 // ../../stdlib/traceback.py's top, which the initialisation runs.
-void __snk_top()
+void snk_h_top()
 {
     ::snk::traceback::RECURSIVE_CUTOFF_ = 3;
     ::snk::traceback::CAUSE_ = snakehead::shaded("\nThe above exception was the direct cause of the following exception:\n\n");
@@ -399,21 +399,21 @@ void __snk_top()
 }
 
 // The module's initialisation (../../stdlib/traceback.py's top): it runs once, at the first import of the module (again after one that raised).
-void __snk_init()
+void snk_h_init()
 {
-    static bool __snk_done = false;
-    if (__snk_done) {
+    static bool snk_h_done = false;
+    if (snk_h_done) {
         return;
     }
-    __snk_done = true;
-    static bool __snk_rooted = false;
-    if (!__snk_rooted) {
-        __snk_rooted = true;
-        snakehead::add_root_tracer(&__snk_trace, nullptr);
+    snk_h_done = true;
+    static bool snk_h_rooted = false;
+    if (!snk_h_rooted) {
+        snk_h_rooted = true;
+        snakehead::add_root_tracer(&snk_h_trace, nullptr);
     }
-    __snk_top();
+    snk_h_top();
     if (snakehead::raised()) {
-        __snk_done = false;
+        snk_h_done = false;
     }
 }
 

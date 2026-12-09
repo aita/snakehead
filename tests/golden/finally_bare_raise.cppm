@@ -26,12 +26,12 @@ void nothing_in_flight();
 void main();
 
 // finally_bare_raise.py's top, which the initialisation runs.
-void __snk_top();
+void snk_h_top();
 
 // The module's initialisation (finally_bare_raise.py's top): it runs once, at the first import of the module (again after one that raised).
-void __snk_init();
+void snk_h_init();
 
 // L38: main()
-void __snk_start();
+void snk_h_start();
 
 }  // namespace snk::finally_bare_raise

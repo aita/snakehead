@@ -5,5 +5,5 @@ import print_surrogate_pieces;
 
 int main(int argc, char** argv)
 {
-    return snakehead::run_main(snk::print_surrogate_pieces::__snk_start, argc, argv);
+    return snakehead::run_main(snk::print_surrogate_pieces::snk_h_start, argc, argv);
 }

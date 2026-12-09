@@ -153,16 +153,16 @@ void run()
     snakehead::print(snakehead::str(repr_text(snakehead::init(snakehead::make<A>(), std::variant<double, std::monostate>{std::in_place_index<1>}, std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>}, std::variant<snakehead::str, std::monostate>{std::in_place_index<1>}, std::variant<bool, std::monostate>{std::in_place_index<0>, false}))),
                      snakehead::init(snakehead::make<A>(), std::variant<double, std::monostate>{std::in_place_index<0>, 1e20}, std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>}, std::variant<snakehead::str, std::monostate>{std::in_place_index<1>}, std::variant<bool, std::monostate>{std::in_place_index<1>})->str_());
     // L39: print(Span(), Span((2, 3)), Span(name="x"))
-    Span* __snk_print_arg0_39_4 = snakehead::init(snakehead::make<Span>(), std::pair<snakehead::Int,
+    Span* snk_h_print_arg0_39_4 = snakehead::init(snakehead::make<Span>(), std::pair<snakehead::Int,
                                                   snakehead::Int>{0, 1}, "span");
-    Span* __snk_print_arg1_39_4 = snakehead::init(snakehead::make<Span>(), std::pair<snakehead::Int,
+    Span* snk_h_print_arg1_39_4 = snakehead::init(snakehead::make<Span>(), std::pair<snakehead::Int,
                                                   snakehead::Int>{2, 3}, "span");
-    Span* __snk_print_arg2_39_4 = snakehead::init(snakehead::make<Span>(), std::pair<snakehead::Int,
+    Span* snk_h_print_arg2_39_4 = snakehead::init(snakehead::make<Span>(), std::pair<snakehead::Int,
                                                   snakehead::Int>{0, 1}, "x");
-    snakehead::str __snk_print_text0_39_4 = __snk_print_arg0_39_4->str_();
-    snakehead::str __snk_print_text1_39_4 = __snk_print_arg1_39_4->str_();
-    snakehead::str __snk_print_text2_39_4 = __snk_print_arg2_39_4->str_();
-    snakehead::print(__snk_print_text0_39_4, __snk_print_text1_39_4, __snk_print_text2_39_4);
+    snakehead::str snk_h_print_text0_39_4 = snk_h_print_arg0_39_4->str_();
+    snakehead::str snk_h_print_text1_39_4 = snk_h_print_arg1_39_4->str_();
+    snakehead::str snk_h_print_text2_39_4 = snk_h_print_arg2_39_4->str_();
+    snakehead::print(snk_h_print_text0_39_4, snk_h_print_text1_39_4, snk_h_print_text2_39_4);
     // L40: print(pair(), pair((3, 4)))
     snakehead::Int pair_1 = ::snk::optional_scalar_repr::pair(std::pair<snakehead::Int,
                                                               snakehead::Int>{1, 2});

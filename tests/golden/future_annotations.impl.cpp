@@ -69,7 +69,7 @@ Node* Tree::deepest()
     Node* best = root;
     Node* n;
     ::snk::future_annotations::Node_walk* Node_walk_1 = snakehead::make<::snk::future_annotations::Node_walk>(root);
-    while (Node_walk_1->__snk_next(n)) {
+    while (Node_walk_1->snk_h_next(n)) {
         SNK_SAFEPOINT(44);
         if (n->value > best->value) {
             best = n;
@@ -95,13 +95,13 @@ const snakehead::Descriptor Tree::descriptor{"Tree", nullptr, &Tree::gc_type, "_
 Node_walk::Node_walk(Node* self) : self(self) {}
 
 // The machine: runs to the next yield (true) or to the end (false).
-bool Node_walk::__snk_step(Node*& out)
+bool Node_walk::snk_h_step(Node*& out)
 {
     [[maybe_unused]] static constexpr snakehead::Function fn_{"Node_walk", "future_annotations.py",
                                                               25};
-    const int __snk_resume = state;
+    const int snk_h_resume = state;
     state = snakehead::running_state;
-    switch (__snk_resume) {
+    switch (snk_h_resume) {
     case snakehead::running_state:
         return snakehead::detail::already_running();
     case 0:
@@ -135,7 +135,7 @@ bool Node_walk::__snk_step(Node*& out)
 }
 
 // next() without the running link: for a loop over the generator call, which nothing else holds.
-SNK_ALWAYS_INLINE bool Node_walk::__snk_next(Node*& out)
+SNK_ALWAYS_INLINE bool Node_walk::snk_h_next(Node*& out)
 {
     if (!snakehead::resume()) {
         if (state != snakehead::running_state)
@@ -144,7 +144,7 @@ SNK_ALWAYS_INLINE bool Node_walk::__snk_next(Node*& out)
     }
     snakehead::activation depth_;
     snakehead::resuming(this);
-    return snakehead::suspending(this, __snk_step(out));
+    return snakehead::suspending(this, snk_h_step(out));
 }
 
 // The next value into `out`, or false when the generator is finished.
@@ -152,7 +152,7 @@ bool Node_walk::next(Node*& out)
 {
     snakehead::RunningLink running_;
     snakehead::link_running(this, running_);
-    const bool yielded_ = __snk_next(out);
+    const bool yielded_ = snk_h_next(out);
     snakehead::unlink_running(running_);
     return yielded_;
 }
@@ -229,15 +229,15 @@ snakehead::Int total(Tree* tree)
     SNK_FRAME(snakehead::Int);
     SNK_ENTER();
     // L59: return sum(n.value for n in tree.root.walk())
-    snakehead::list<snakehead::Int> __snk_comp_59_14;
-    Node* __snk_v_n_59_14;
+    snakehead::list<snakehead::Int> snk_h_comp_59_14;
+    Node* snk_h_v_n_59_14;
     ::snk::future_annotations::Node_walk* Node_walk_1 = snakehead::make<::snk::future_annotations::Node_walk>(tree->root);
-    while (Node_walk_1->__snk_next(__snk_v_n_59_14)) {
+    while (Node_walk_1->snk_h_next(snk_h_v_n_59_14)) {
         SNK_SAFEPOINT(59);
-        __snk_comp_59_14.append(__snk_v_n_59_14->value);
+        snk_h_comp_59_14.append(snk_h_v_n_59_14->value);
     }
     SNK_CHECK(59);
-    return snakehead::list_sum(__snk_comp_59_14);
+    return snakehead::list_sum(snk_h_comp_59_14);
 }
 
 // L62: def depth(node: "Node") -> int:
@@ -266,27 +266,27 @@ void main()
     Tree* tree = ::snk::future_annotations::build(snakehead::list<snakehead::Int>{4, 1, 6, 3, 8});
     SNK_CHECK(70);
     // L71: print(tree.count, total(tree))
-    snakehead::Int tmp_1 = tree->count;
+    snakehead::Int snk_u = tree->count;
     snakehead::Int total_1 = ::snk::future_annotations::total(tree);
     SNK_CHECK(71);
-    snakehead::print(tmp_1, total_1);
+    snakehead::print(snk_u, total_1);
     // L72: print(tree.deepest().value, depth(tree.root))
     Node* deepest_1 = tree->deepest();
     SNK_CHECK(72);
-    snakehead::Int tmp_2 = deepest_1->value;
+    snakehead::Int snk_u_1 = deepest_1->value;
     snakehead::Int depth_1 = ::snk::future_annotations::depth(tree->root);
     SNK_CHECK(72);
-    snakehead::print(tmp_2, depth_1);
+    snakehead::print(snk_u_1, depth_1);
     // L73: print([n.value for n in tree.root.walk()])
-    snakehead::list<snakehead::Int> __snk_comp_73_10;
-    Node* __snk_v_n_73_10;
+    snakehead::list<snakehead::Int> snk_h_comp_73_10;
+    Node* snk_h_v_n_73_10;
     ::snk::future_annotations::Node_walk* Node_walk_1 = snakehead::make<::snk::future_annotations::Node_walk>(tree->root);
-    while (Node_walk_1->__snk_next(__snk_v_n_73_10)) {
+    while (Node_walk_1->snk_h_next(snk_h_v_n_73_10)) {
         SNK_SAFEPOINT(73);
-        __snk_comp_73_10.append(__snk_v_n_73_10->value);
+        snk_h_comp_73_10.append(snk_h_v_n_73_10->value);
     }
     SNK_CHECK(73);
-    snakehead::print(__snk_comp_73_10);
+    snakehead::print(snk_h_comp_73_10);
 }
 
 }  // namespace snk::future_annotations

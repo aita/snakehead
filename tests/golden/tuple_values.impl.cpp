@@ -21,9 +21,9 @@ import snakehead;
 namespace snk::tuple_values {
 
 // (the __eq__ @dataclass generates)
-bool Point::eq_(const Point& __snk_other) const
+bool Point::eq_(const Point& snk_h_other) const
 {
-    return x == __snk_other.x && y == __snk_other.y;
+    return x == snk_h_other.x && y == snk_h_other.y;
 }
 
 void Point::trace_fields(snakehead::Tracer& t) const

@@ -180,10 +180,10 @@ void main()
     Square* big = ::snk::generic_features::largest<Square*>(sq);
     SNK_CHECK(111);
     // L112: print(big.side, big.area())
-    double tmp_1 = big->side;
+    double snk_u = big->side;
     double area_1 = big->area();
     SNK_CHECK(112);
-    snakehead::print(tmp_1, area_1);
+    snakehead::print(snk_u, area_1);
     // L113: mixed: list[Shape] = [Circle(1.0), Square(2.0)]
     Circle* circle_1 = snakehead::init(snakehead::make<Circle>(), 1.0);
     SNK_CHECK(113);
@@ -193,14 +193,14 @@ void main()
     // L114: print(largest(mixed).name, describe(Circle(2.0)), describe(big))
     Shape* largest_1 = ::snk::generic_features::largest<Shape*>(mixed);
     SNK_CHECK(114);
-    snakehead::str tmp_2 = largest_1->name;
+    snakehead::str snk_u_1 = largest_1->name;
     Circle* circle_2 = snakehead::init(circle_obj.make(), 2.0);
     SNK_CHECK(114);
     snakehead::str describe_1 = ::snk::generic_features::describe<Circle*>(circle_2);
     SNK_CHECK(114);
     snakehead::str describe_2 = ::snk::generic_features::describe<Square*>(big);
     SNK_CHECK(114);
-    snakehead::print(tmp_2, describe_1, describe_2);
+    snakehead::print(snk_u_1, describe_1, describe_2);
     // L115: print(total([1, 2, 3, 4]))
     snakehead::Int total_1 = ::snk::generic_features::total<snakehead::Int>(snakehead::list<snakehead::Int>{1,
                                                                                                             2,

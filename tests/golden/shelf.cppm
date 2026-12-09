@@ -51,12 +51,12 @@ snakehead::Int nested(snakehead::Int n);
 void main();
 
 // shelf.py's top, which the initialisation runs.
-void __snk_top();
+void snk_h_top();
 
 // The module's initialisation (shelf.py's top): it runs once, at the first import of the module (again after one that raised).
-void __snk_init();
+void snk_h_init();
 
 // L55: def main() -> None:
-void __snk_start();
+void snk_h_start();
 
 }  // namespace snk::shelf

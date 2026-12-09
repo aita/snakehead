@@ -41,27 +41,27 @@ void main()
     b->bump();
     SNK_CHECK(76);
     // L77: print(b.x, b.twice(), b.show(), b.label())
-    snakehead::Int tmp_1 = b->x;
+    snakehead::Int snk_u = b->x;
     snakehead::Int twice_1 = b->twice();
     SNK_CHECK(77);
     snakehead::str show_1 = b->show();
     SNK_CHECK(77);
     snakehead::str label_1 = b->label();
     SNK_CHECK(77);
-    snakehead::print(tmp_1, twice_1, show_1, label_1);
+    snakehead::print(snk_u, twice_1, show_1, label_1);
     Box<double>* f = snakehead::init(box_obj_1.make(), 1.5);
     SNK_CHECK(78);
     f->bump();
     SNK_CHECK(79);
     // L80: print(f.x, f.twice(), f.show(), f.label())
-    double tmp_2 = f->x;
+    double snk_u_1 = f->x;
     double twice_2 = f->twice();
     SNK_CHECK(80);
     snakehead::str show_2 = f->show();
     SNK_CHECK(80);
     snakehead::str label_2 = f->label();
     SNK_CHECK(80);
-    snakehead::print(tmp_2, twice_2, show_2, label_2);
+    snakehead::print(snk_u_1, twice_2, show_2, label_2);
     Acc<snakehead::Int>* a = snakehead::init(acc_obj.make(), 4);
     SNK_CHECK(81);
     a->add(5);
@@ -81,35 +81,35 @@ void main()
     Grid<snakehead::Int, snakehead::Int>* g = snakehead::init(grid_obj.make(), 2, 3);
     SNK_CHECK(87);
     // L88: print(g.x, g.y, g.total())
-    snakehead::Int tmp_3 = g->x;
-    snakehead::Int tmp_4 = g->y;
+    snakehead::Int snk_u_2 = g->x;
+    snakehead::Int snk_u_3 = g->y;
     double total_1 = g->total();
     SNK_CHECK(88);
-    snakehead::print(tmp_3, tmp_4, total_1);
+    snakehead::print(snk_u_2, snk_u_3, total_1);
     Grid<double, snakehead::Int>* h = snakehead::init(grid_obj_1.make(), 0.5, 4);
     SNK_CHECK(89);
     // L90: print(h.x, h.y, h.total())
-    double tmp_5 = h->x;
-    snakehead::Int tmp_6 = h->y;
+    double snk_u_4 = h->x;
+    snakehead::Int snk_u_5 = h->y;
     double total_2 = h->total();
     SNK_CHECK(90);
-    snakehead::print(tmp_5, tmp_6, total_2);
+    snakehead::print(snk_u_4, snk_u_5, total_2);
     Pair<snakehead::Int>* p = snakehead::init(pair_obj.make(), 2, 3);
     // L92: print(p, p.total(), p.twice())
-    snakehead::Int __snk_print_arg1_92_4 = p->total();
+    snakehead::Int snk_h_print_arg1_92_4 = p->total();
     SNK_CHECK(92);
-    snakehead::Int __snk_print_arg2_92_4 = p->twice();
+    snakehead::Int snk_h_print_arg2_92_4 = p->twice();
     SNK_CHECK(92);
-    snakehead::str __snk_print_text0_92_4 = p->str_();
-    snakehead::print(__snk_print_text0_92_4, __snk_print_arg1_92_4, __snk_print_arg2_92_4);
+    snakehead::str snk_h_print_text0_92_4 = p->str_();
+    snakehead::print(snk_h_print_text0_92_4, snk_h_print_arg1_92_4, snk_h_print_arg2_92_4);
     Pair<double>* q = snakehead::init(pair_obj_1.make(), 1.5, 2.5);
     // L94: print(q, q.total(), q.twice())
-    double __snk_print_arg1_94_4 = q->total();
+    double snk_h_print_arg1_94_4 = q->total();
     SNK_CHECK(94);
-    double __snk_print_arg2_94_4 = q->twice();
+    double snk_h_print_arg2_94_4 = q->twice();
     SNK_CHECK(94);
-    snakehead::str __snk_print_text0_94_4 = q->str_();
-    snakehead::print(__snk_print_text0_94_4, __snk_print_arg1_94_4, __snk_print_arg2_94_4);
+    snakehead::str snk_h_print_text0_94_4 = q->str_();
+    snakehead::print(snk_h_print_text0_94_4, snk_h_print_arg1_94_4, snk_h_print_arg2_94_4);
     Show<snakehead::Int>* s = snakehead::init(show_obj.make(), -3);
     SNK_CHECK(95);
     s->show();

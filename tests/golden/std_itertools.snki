@@ -5,4 +5,4 @@ def squares() -> Iterator[int]: generator; may raise KeyboardInterrupt, Recursio
 def main() -> None: may raise StopIteration, ValueError, TypeError, IndexError, KeyboardInterrupt, RecursionError; may allocate
 def larger(a: int, b: int) -> int: may raise RecursionError; noalloc; escapes a, b
 def range_list(n: int) -> list[int]: may raise KeyboardInterrupt, RecursionError; may allocate
-cpp-interface e0b572f0391d34480b8d64efa439aaca
+cpp-interface 26c30f7ffbbeef62ce8a4c8a4bb9a9b5

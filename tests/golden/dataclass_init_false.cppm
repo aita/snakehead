@@ -31,7 +31,7 @@ struct Temp : snakehead::Object {
     snakehead::str str_();
 
     // (the __eq__ @dataclass generates)
-    bool eq_(const Temp* __snk_other) const;
+    bool eq_(const Temp* snk_h_other) const;
 
     // L11: def __init__(self, celsius: float) -> None:
     void init_(double celsius);
@@ -57,7 +57,7 @@ struct Range : snakehead::Object {
     snakehead::str str_();
 
     // (the __eq__ @dataclass generates)
-    bool eq_(const Range* __snk_other) const;
+    bool eq_(const Range* snk_h_other) const;
 
     // L23: def __init__(self, high: int) -> None:
     void init_(snakehead::Int high);

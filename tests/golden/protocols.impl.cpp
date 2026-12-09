@@ -266,12 +266,12 @@ void main()
     Shape* g = ::snk::protocols::grow<Circle*>(c);
     SNK_CHECK(112);
     // L113: print(g.name, c.name, c.r, g.area())
-    snakehead::str tmp_1 = g->name;
-    snakehead::str tmp_2 = c->name;
-    double tmp_3 = c->r;
+    snakehead::str snk_u = g->name;
+    snakehead::str snk_u_1 = c->name;
+    double snk_u_2 = c->r;
     double area_1 = g->area();
     SNK_CHECK(113);
-    snakehead::print(tmp_1, tmp_2, tmp_3, area_1);
+    snakehead::print(snk_u, snk_u_1, snk_u_2, area_1);
     Shape* first = scene->all[0];
     // L115: print(label(first), describe(first))
     snakehead::str label_3 = ::snk::protocols::label<Shape*>(first);

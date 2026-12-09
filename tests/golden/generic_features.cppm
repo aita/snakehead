@@ -280,8 +280,8 @@ template <class T> snakehead::list<T> map_with(snakehead::list<T> xs, snakehead:
         T y = x;
         for (std::int64_t _ = 0; _ < times; ) {
             SNK_SAFEPOINT(89);
-            const std::int64_t __end_1 = snakehead::range_block_end(_, times.value(), 1);
-            for (; _ < __end_1; _++) {
+            const std::int64_t _end_1 = snakehead::range_block_end(_, times.value(), 1);
+            for (; _ < _end_1; _++) {
                 // L90: y = step(y)
                 T result_1 = step(y);
                 SNK_CHECK(90);

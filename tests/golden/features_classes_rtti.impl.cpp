@@ -218,9 +218,9 @@ snakehead::str Point::str_()
 }
 
 // (the __eq__ @dataclass generates)
-bool Point::eq_(const Point* __snk_other) const
+bool Point::eq_(const Point* snk_h_other) const
 {
-    return this == __snk_other || x == __snk_other->x && y == __snk_other->y;
+    return this == snk_h_other || x == snk_h_other->x && y == snk_h_other->y;
 }
 
 // L63: def __post_init__(self) -> None:
@@ -300,67 +300,67 @@ snakehead::str Rank::repr_() const
 }
 
 // (the __eq__ @dataclass generates)
-bool Rank::eq_(const Rank* __snk_other) const
+bool Rank::eq_(const Rank* snk_h_other) const
 {
-    return this == __snk_other || score == __snk_other->score && name == __snk_other->name;
+    return this == snk_h_other || score == snk_h_other->score && name == snk_h_other->name;
 }
 
 // (the __lt__ @dataclass(order=True) generates)
-bool Rank::lt_(const Rank* __snk_other) const
+bool Rank::lt_(const Rank* snk_h_other) const
 {
-    if (this == __snk_other) {
+    if (this == snk_h_other) {
         return false;
     }
-    if (score != __snk_other->score) {
-        return score < __snk_other->score;
+    if (score != snk_h_other->score) {
+        return score < snk_h_other->score;
     }
-    if (name != __snk_other->name) {
-        return name < __snk_other->name;
+    if (name != snk_h_other->name) {
+        return name < snk_h_other->name;
     }
     return false;
 }
 
 // (the __le__ @dataclass(order=True) generates)
-bool Rank::le_(const Rank* __snk_other) const
+bool Rank::le_(const Rank* snk_h_other) const
 {
-    if (this == __snk_other) {
+    if (this == snk_h_other) {
         return true;
     }
-    if (score != __snk_other->score) {
-        return score <= __snk_other->score;
+    if (score != snk_h_other->score) {
+        return score <= snk_h_other->score;
     }
-    if (name != __snk_other->name) {
-        return name <= __snk_other->name;
+    if (name != snk_h_other->name) {
+        return name <= snk_h_other->name;
     }
     return true;
 }
 
 // (the __gt__ @dataclass(order=True) generates)
-bool Rank::gt_(const Rank* __snk_other) const
+bool Rank::gt_(const Rank* snk_h_other) const
 {
-    if (this == __snk_other) {
+    if (this == snk_h_other) {
         return false;
     }
-    if (score != __snk_other->score) {
-        return score > __snk_other->score;
+    if (score != snk_h_other->score) {
+        return score > snk_h_other->score;
     }
-    if (name != __snk_other->name) {
-        return name > __snk_other->name;
+    if (name != snk_h_other->name) {
+        return name > snk_h_other->name;
     }
     return false;
 }
 
 // (the __ge__ @dataclass(order=True) generates)
-bool Rank::ge_(const Rank* __snk_other) const
+bool Rank::ge_(const Rank* snk_h_other) const
 {
-    if (this == __snk_other) {
+    if (this == snk_h_other) {
         return true;
     }
-    if (score != __snk_other->score) {
-        return score >= __snk_other->score;
+    if (score != snk_h_other->score) {
+        return score >= snk_h_other->score;
     }
-    if (name != __snk_other->name) {
-        return name >= __snk_other->name;
+    if (name != snk_h_other->name) {
+        return name >= snk_h_other->name;
     }
     return true;
 }
@@ -490,11 +490,11 @@ void main()
     SNK_CHECK(121);
     snakehead::str describe_2 = c->describe();
     SNK_CHECK(121);
-    snakehead::str __str___1 = s->str_();
+    snakehead::str _str_1 = s->str_();
     SNK_CHECK(121);
     double area_1 = c->area();
     SNK_CHECK(121);
-    snakehead::print(describe_1, describe_2, __str___1, area_1);
+    snakehead::print(describe_1, describe_2, _str_1, area_1);
     snakehead::print(Shape::parts, Shape::parts, Shape::parts);
     Counter* a = snakehead::init(snakehead::make<Counter>(), 3);
     SNK_CHECK(124);
@@ -503,21 +503,20 @@ void main()
     // L126: print(a == Counter(3), a == b, f"{a:04d}", repr(a))
     Counter* counter_1 = snakehead::init(counter_obj_1.make(), 3);
     SNK_CHECK(126);
-    bool tmp_1 = a->eq_(counter_1);
-    snakehead::str __format___1 = a->format_("04d");
+    bool snk_u = a->eq_(counter_1);
+    snakehead::str _format_1 = a->format_("04d");
     SNK_CHECK(126);
-    snakehead::print(tmp_1, a->eq_(b), snakehead::format(__format___1),
-                     snakehead::str(repr_text(a)));
+    snakehead::print(snk_u, a->eq_(b), snakehead::format(_format_1), snakehead::str(repr_text(a)));
     // L127: seen = {a: "x", Counter(3): "y"}
     Counter* counter_2 = snakehead::init(snakehead::make<Counter>(), 3);
     SNK_CHECK(127);
     snakehead::dict<Counter*, snakehead::str> seen = snakehead::dict<Counter*, snakehead::str>{{a, "x"},
                                                                                                {counter_2, "y"}};
     // L128: print(len(seen), seen[Counter(3)])
-    snakehead::Int tmp_2 = snakehead::len(seen);
+    snakehead::Int snk_u_1 = snakehead::len(seen);
     Counter* counter_3 = snakehead::init(counter_obj_2.make(), 3);
     SNK_CHECK(128);
-    snakehead::print(tmp_2, seen[counter_3]);
+    snakehead::print(snk_u_1, seen[counter_3]);
     Point* p = snakehead::init(point_obj.make(), 1, 5);
     SNK_CHECK(130);
     Point* p2 = snakehead::init(point_obj_1.make(), 2, -1);
@@ -526,20 +525,20 @@ void main()
     // L132: print(p, p2, p == Point(1, 5), p != p2)
     Point* point_1 = snakehead::init(point_obj_2.make(), 1, 5);
     SNK_CHECK(132);
-    bool __snk_print_arg2_132_4 = p->eq_(point_1);
-    bool __snk_print_arg3_132_4 = !p->eq_(p2);
-    snakehead::str __snk_print_text0_132_4 = p->str_();
-    snakehead::str __snk_print_text1_132_4 = p2->str_();
-    snakehead::print(__snk_print_text0_132_4, __snk_print_text1_132_4, __snk_print_arg2_132_4,
-                     __snk_print_arg3_132_4);
+    bool snk_h_print_arg2_132_4 = p->eq_(point_1);
+    bool snk_h_print_arg3_132_4 = !p->eq_(p2);
+    snakehead::str snk_h_print_text0_132_4 = p->str_();
+    snakehead::str snk_h_print_text1_132_4 = p2->str_();
+    snakehead::print(snk_h_print_text0_132_4, snk_h_print_text1_132_4, snk_h_print_arg2_132_4,
+                     snk_h_print_arg3_132_4);
     Bag* bag = snakehead::init(bag_obj.make(), snakehead::list<snakehead::Int>(), "bag");
     bag->items.append(1);
     // L135: print(bag, Bag([1, 2], "b").items)
-    snakehead::list<snakehead::Int> __snk_print_arg1_135_4 = snakehead::init(bag_obj_1.make(),
+    snakehead::list<snakehead::Int> snk_h_print_arg1_135_4 = snakehead::init(bag_obj_1.make(),
                                                                              snakehead::list<snakehead::Int>{1, 2},
                                                                              "b")->items;
-    snakehead::str __snk_print_text0_135_4 = bag->str_();
-    snakehead::print(__snk_print_text0_135_4, __snk_print_arg1_135_4);
+    snakehead::str snk_h_print_text0_135_4 = bag->str_();
+    snakehead::print(snk_h_print_text0_135_4, snk_h_print_arg1_135_4);
     Rank* r1 = snakehead::init(rank_obj.make(), 10, "a");
     Rank* r2 = snakehead::init(rank_obj_1.make(), 20, "b");
     snakehead::print(r1, r1->lt_(r2), r1->le_(r1), r2->gt_(r1));
@@ -549,21 +548,21 @@ void main()
     SNK_CHECK(140);
     snakehead::print(withinitvar_1->str_());
     // L142: print(Color.RED, Color["BLUE"], Color(2), Color.RED.name, Color.RED.value, len(Color))
-    Color tmp_3 = Color::RED;
-    Color tmp_4 = Color::BLUE;
+    Color snk_u_2 = Color::RED;
+    Color snk_u_3 = Color::BLUE;
     int member_1 = enum_index_(Color{}, 2);
     if (member_1 < 0) {
         snakehead::fault(snakehead::FaultKind::ValueError, enum_missing_(Color{}, 2, 142));
     }
-    snakehead::print(tmp_3, tmp_4, static_cast<Color>(member_1),
+    snakehead::print(snk_u_2, snk_u_3, static_cast<Color>(member_1),
                      snakehead::str(enum_name_(Color::RED)), enum_value_(Color::RED), 3);
     // L143: print([x for x in Color], Color.RED == Color.RED, Color.RED is Color.RED)
-    snakehead::list<Color> __snk_comp_143_10;
-    for (Color __snk_v_x_143_10 : enum_members_(Color{})) {
+    snakehead::list<Color> snk_h_comp_143_10;
+    for (Color snk_h_v_x_143_10 : enum_members_(Color{})) {
         SNK_SAFEPOINT(143);
-        __snk_comp_143_10.append(__snk_v_x_143_10);
+        snk_h_comp_143_10.append(snk_h_v_x_143_10);
     }
-    snakehead::print(__snk_comp_143_10, Color::RED == Color::RED, Color::RED == Color::RED);
+    snakehead::print(snk_h_comp_143_10, Color::RED == Color::RED, Color::RED == Color::RED);
     snakehead::print(enum_value_(Level::HIGH) + 1,
                      enum_value_(Level::LOW) < enum_value_(Level::HIGH), enum_value_(Level::LOW),
                      snakehead::str(to_text(Level::HIGH)));
@@ -585,29 +584,29 @@ void main()
     snakehead::print(true, c->r, true, c->name);
     c->r = 3.0;
     // L156: print(c.r, c.area())
-    double tmp_5 = c->r;
+    double snk_u_4 = c->r;
     double area_2 = c->area();
     SNK_CHECK(156);
-    snakehead::print(tmp_5, area_2);
+    snakehead::print(snk_u_4, area_2);
     // L157: print(replace(p, y=9), astuple(p), asdict(p))
-    Point* __snk_print_arg0_157_4 = snakehead::init(point_obj_3.make(), p->x, 9);
+    Point* snk_h_print_arg0_157_4 = snakehead::init(point_obj_3.make(), p->x, 9);
     SNK_CHECK(157);
-    std::pair<snakehead::Int, snakehead::Int> __snk_print_arg1_157_4 = std::pair<snakehead::Int, snakehead::Int>{p->x,
+    std::pair<snakehead::Int, snakehead::Int> snk_h_print_arg1_157_4 = std::pair<snakehead::Int, snakehead::Int>{p->x,
                                                                                                                  p->y};
-    snakehead::dict<snakehead::str, snakehead::Int> __snk_print_arg2_157_4 = snakehead::dict<snakehead::str, snakehead::Int>{{"x", p->x},
+    snakehead::dict<snakehead::str, snakehead::Int> snk_h_print_arg2_157_4 = snakehead::dict<snakehead::str, snakehead::Int>{{"x", p->x},
                                                                                                                              {"y", p->y}};
-    snakehead::str __snk_print_text0_157_4 = __snk_print_arg0_157_4->str_();
-    snakehead::print(__snk_print_text0_157_4, __snk_print_arg1_157_4, __snk_print_arg2_157_4);
+    snakehead::str snk_h_print_text0_157_4 = snk_h_print_arg0_157_4->str_();
+    snakehead::print(snk_h_print_text0_157_4, snk_h_print_arg1_157_4, snk_h_print_arg2_157_4);
     // L158: print([f.name for f in fields(Point)])
-    snakehead::list<snakehead::str> __snk_comp_158_10;
+    snakehead::list<snakehead::str> snk_h_comp_158_10;
     // L158: [f.name for f in fields(Point)])
-    snakehead::list<snakehead::reflect::DcField*> tmp_6 = snakehead::reflect::dc_fields_of(&Point::descriptor);
+    snakehead::list<snakehead::reflect::DcField*> tmp_1 = snakehead::reflect::dc_fields_of(&Point::descriptor);
     SNK_CHECK(158);
-    for (snakehead::reflect::DcField* __snk_v_f_158_10 : tmp_6) {
+    for (snakehead::reflect::DcField* snk_h_v_f_158_10 : tmp_1) {
         SNK_SAFEPOINT(158);
-        __snk_comp_158_10.append(__snk_v_f_158_10->name);
+        snk_h_comp_158_10.append(snk_h_v_f_158_10->name);
     }
-    snakehead::print(__snk_comp_158_10);
+    snakehead::print(snk_h_comp_158_10);
     // L159: print(Point(1) is Point(1), c is c, c is not s)
     Point* point_2 = snakehead::init(point_obj_4.make(), 1, 0);
     SNK_CHECK(159);
@@ -618,7 +617,7 @@ void main()
 }
 
 // features_classes_rtti.py's top, which the initialisation runs.
-void __snk_top()
+void snk_h_top()
 {
     static constexpr snakehead::Function fn_{"<module>", "features_classes_rtti.py", 1};
     SNK_FRAME(void);
@@ -628,24 +627,24 @@ void __snk_top()
 }
 
 // The module's initialisation (features_classes_rtti.py's top): it runs once, at the first import of the module (again after one that raised).
-void __snk_init()
+void snk_h_init()
 {
-    static bool __snk_done = false;
-    if (__snk_done) {
+    static bool snk_h_done = false;
+    if (snk_h_done) {
         return;
     }
-    __snk_done = true;
-    __snk_top();
+    snk_h_done = true;
+    snk_h_top();
     if (snakehead::raised()) {
-        __snk_done = false;
+        snk_h_done = false;
     }
 }
 
 // L162: main()
-void __snk_start()
+void snk_h_start()
 {
     SNK_LIB_FRAME(void);
-    ::snk::features_classes_rtti::__snk_init();
+    ::snk::features_classes_rtti::snk_h_init();
     SNK_CHECK(162);
 }
 

@@ -5,5 +5,5 @@ import features_params_calls;
 
 int main(int argc, char** argv)
 {
-    return snakehead::run_main(snk::features_params_calls::__snk_start, argc, argv);
+    return snakehead::run_main(snk::features_params_calls::snk_h_start, argc, argv);
 }

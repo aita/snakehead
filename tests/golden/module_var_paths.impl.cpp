@@ -48,9 +48,9 @@ snakehead::str report()
     static constexpr snakehead::Function fn_{"report", "module_var_paths.py", 32};
     SNK_FRAME(snakehead::str);
     SNK_ENTER();
-    return snakehead::format(snakehead::module_var(::snk::module_var_paths::MODE, ::snk::module_var_paths::__snk_set_MODE, snakehead::FaultKind::NameError, "name 'MODE' is not defined"),
+    return snakehead::format(snakehead::module_var(::snk::module_var_paths::MODE, ::snk::module_var_paths::snk_h_set_MODE, snakehead::FaultKind::NameError, "name 'MODE' is not defined"),
                              " ",
-                             snakehead::module_var(::snk::module_var_paths::ITEM, ::snk::module_var_paths::__snk_set_ITEM, snakehead::FaultKind::NameError, "name 'ITEM' is not defined"),
+                             snakehead::module_var(::snk::module_var_paths::ITEM, ::snk::module_var_paths::snk_h_set_ITEM, snakehead::FaultKind::NameError, "name 'ITEM' is not defined"),
                              " ", ::snk::module_var_paths::VALUE, " ",
                              ::snk::module_var_paths::WHOLE);
 }
@@ -68,22 +68,22 @@ void main()
 }
 
 // module_var_paths.py's top, which the initialisation runs.
-void __snk_top()
+void snk_h_top()
 {
     static constexpr snakehead::Function fn_{"<module>", "module_var_paths.py", 1};
     SNK_FRAME(void);
     SNK_ENTER();
     if (snakehead::len(snakehead::sys::argv) < 100) {
         ::snk::module_var_paths::MODE = snakehead::shaded("short");
-        ::snk::module_var_paths::__snk_set_MODE = true;
+        ::snk::module_var_paths::snk_h_set_MODE = true;
     } else {
         ::snk::module_var_paths::OTHER = snakehead::shaded("long");
-        ::snk::module_var_paths::__snk_set_OTHER = true;
+        ::snk::module_var_paths::snk_h_set_OTHER = true;
     }
     for (snakehead::Int ITEM_item_1 : snakehead::list<snakehead::Int>{1, 2, 3}) {
         ::snk::module_var_paths::ITEM = ITEM_item_1;
         SNK_SAFEPOINT(21);
-        ::snk::module_var_paths::__snk_set_ITEM = true;
+        ::snk::module_var_paths::snk_h_set_ITEM = true;
     }
     snakehead::try_(
         [&] {
@@ -108,29 +108,29 @@ void __snk_top()
 }
 
 // The module's initialisation (module_var_paths.py's top): it runs once, at the first import of the module (again after one that raised).
-void __snk_init()
+void snk_h_init()
 {
-    static bool __snk_done = false;
-    if (__snk_done) {
+    static bool snk_h_done = false;
+    if (snk_h_done) {
         return;
     }
-    __snk_done = true;
-    static bool __snk_rooted = false;
-    if (!__snk_rooted) {
-        __snk_rooted = true;
-        snakehead::add_root_tracer(&__snk_trace, nullptr);
+    snk_h_done = true;
+    static bool snk_h_rooted = false;
+    if (!snk_h_rooted) {
+        snk_h_rooted = true;
+        snakehead::add_root_tracer(&snk_h_trace, nullptr);
     }
-    __snk_top();
+    snk_h_top();
     if (snakehead::raised()) {
-        __snk_done = false;
+        snk_h_done = false;
     }
 }
 
 // L17: if len(sys.argv) < 100:
-void __snk_start()
+void snk_h_start()
 {
     SNK_LIB_FRAME(void);
-    ::snk::module_var_paths::__snk_init();
+    ::snk::module_var_paths::snk_h_init();
     SNK_CHECK(17);
 }
 

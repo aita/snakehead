@@ -139,14 +139,14 @@ void main()
     for (snakehead::str d : digits) {
         SNK_SAFEPOINT(70);
         // L71: print(d, d.isdigit(), d.isdecimal(), d.isnumeric(), d.isalnum(), d.isalpha(), flags(d))
-        bool tmp_1 = d.isdigit_();
-        bool tmp_2 = d.isdecimal_();
-        bool tmp_3 = d.isnumeric_();
-        bool tmp_4 = d.isalnum_();
-        bool tmp_5 = d.isalpha_();
+        bool snk_u = d.isdigit_();
+        bool snk_u_1 = d.isdecimal_();
+        bool snk_u_2 = d.isnumeric_();
+        bool snk_u_3 = d.isalnum_();
+        bool snk_u_4 = d.isalpha_();
         snakehead::Int flags_2 = ::snk::unicode::flags(d);
         SNK_CHECK(71);
-        snakehead::print(d, tmp_1, tmp_2, tmp_3, tmp_4, tmp_5, flags_2);
+        snakehead::print(d, snk_u, snk_u_1, snk_u_2, snk_u_3, snk_u_4, flags_2);
     }
     snakehead::print(snakehead::str("ß").upper() == "SS", snakehead::str("ΟΔΟΣ").lower(),
                      snakehead::str("ǅ").swapcase(), snakehead::str("ǆ").title(),
@@ -168,10 +168,10 @@ void main()
         const std::int64_t k_end_1 = snakehead::range_block_end(k, k_stop_1.value(), 1);
         for (; k < k_end_1; k++) {
             // L78: print(starts[k], block(starts[k], stops[k]))
-            snakehead::Int tmp_6 = starts[k];
+            snakehead::Int snk_u_5 = starts[k];
             snakehead::Int block_1 = ::snk::unicode::block(starts[k], stops[k]);
             SNK_CHECK(78);
-            snakehead::print(tmp_6, block_1);
+            snakehead::print(snk_u_5, block_1);
         }
     }
 }

@@ -5,5 +5,5 @@ import exception_objects;
 
 int main(int argc, char** argv)
 {
-    return snakehead::run_main(snk::exception_objects::__snk_start, argc, argv);
+    return snakehead::run_main(snk::exception_objects::snk_h_start, argc, argv);
 }

@@ -50,10 +50,10 @@ struct doubles<snakehead::Int> final : snakehead::Generator<snakehead::Int, snak
     explicit doubles(snakehead::Int x_1);
 
     // The machine: runs to the next yield (true) or to the end (false).
-    bool __snk_step(snakehead::Int& out);
+    bool snk_h_step(snakehead::Int& out);
 
     // next() without the running link: for a loop over the generator call, which nothing else holds.
-    SNK_ALWAYS_INLINE bool __snk_next(snakehead::Int& out);
+    SNK_ALWAYS_INLINE bool snk_h_next(snakehead::Int& out);
 
     // The next value into `out`, or false when the generator is finished.
     bool next(snakehead::Int& out) override;
@@ -77,10 +77,10 @@ struct doubles<double> final : snakehead::Generator<double, snakehead::NoneType,
     explicit doubles(double x_2);
 
     // The machine: runs to the next yield (true) or to the end (false).
-    bool __snk_step(double& out);
+    bool snk_h_step(double& out);
 
     // next() without the running link: for a loop over the generator call, which nothing else holds.
-    SNK_ALWAYS_INLINE bool __snk_next(double& out);
+    SNK_ALWAYS_INLINE bool snk_h_next(double& out);
 
     // The next value into `out`, or false when the generator is finished.
     bool next(double& out) override;
@@ -109,10 +109,10 @@ struct labelled<snakehead::Int> final : snakehead::Generator<snakehead::Int, sna
     explicit labelled(snakehead::list<snakehead::Int> xs_1);
 
     // The machine: runs to the next yield (true) or to the end (false).
-    bool __snk_step(snakehead::Int& out);
+    bool snk_h_step(snakehead::Int& out);
 
     // next() without the running link: for a loop over the generator call, which nothing else holds.
-    SNK_ALWAYS_INLINE bool __snk_next(snakehead::Int& out);
+    SNK_ALWAYS_INLINE bool snk_h_next(snakehead::Int& out);
 
     // The next value into `out`, or false when the generator is finished.
     bool next(snakehead::Int& out) override;
@@ -139,10 +139,10 @@ struct labelled<double> final : snakehead::Generator<double, snakehead::NoneType
     explicit labelled(snakehead::list<double> xs_2);
 
     // The machine: runs to the next yield (true) or to the end (false).
-    bool __snk_step(double& out);
+    bool snk_h_step(double& out);
 
     // next() without the running link: for a loop over the generator call, which nothing else holds.
-    SNK_ALWAYS_INLINE bool __snk_next(double& out);
+    SNK_ALWAYS_INLINE bool snk_h_next(double& out);
 
     // The next value into `out`, or false when the generator is finished.
     bool next(double& out) override;
@@ -169,10 +169,10 @@ struct chained<snakehead::Int> final : snakehead::Generator<snakehead::Int, snak
     explicit chained(snakehead::Int x_1);
 
     // The machine: runs to the next yield (true) or to the end (false).
-    bool __snk_step(snakehead::Int& out);
+    bool snk_h_step(snakehead::Int& out);
 
     // next() without the running link: for a loop over the generator call, which nothing else holds.
-    SNK_ALWAYS_INLINE bool __snk_next(snakehead::Int& out);
+    SNK_ALWAYS_INLINE bool snk_h_next(snakehead::Int& out);
 
     // The next value into `out`, or false when the generator is finished.
     bool next(snakehead::Int& out) override;
@@ -197,10 +197,10 @@ struct chained<double> final : snakehead::Generator<double, snakehead::NoneType,
     explicit chained(double x_2);
 
     // The machine: runs to the next yield (true) or to the end (false).
-    bool __snk_step(double& out);
+    bool snk_h_step(double& out);
 
     // next() without the running link: for a loop over the generator call, which nothing else holds.
-    SNK_ALWAYS_INLINE bool __snk_next(double& out);
+    SNK_ALWAYS_INLINE bool snk_h_next(double& out);
 
     // The next value into `out`, or false when the generator is finished.
     bool next(double& out) override;
@@ -227,10 +227,10 @@ struct sums<snakehead::Int, snakehead::Int> final : snakehead::Generator<std::pa
     sums(snakehead::Int a_1, snakehead::Int b_1);
 
     // The machine: runs to the next yield (true) or to the end (false).
-    bool __snk_step(std::pair<snakehead::Int, snakehead::Int>& out);
+    bool snk_h_step(std::pair<snakehead::Int, snakehead::Int>& out);
 
     // next() without the running link: for a loop over the generator call, which nothing else holds.
-    SNK_ALWAYS_INLINE bool __snk_next(std::pair<snakehead::Int, snakehead::Int>& out);
+    SNK_ALWAYS_INLINE bool snk_h_next(std::pair<snakehead::Int, snakehead::Int>& out);
 
     // The next value into `out`, or false when the generator is finished.
     bool next(std::pair<snakehead::Int, snakehead::Int>& out) override;
@@ -255,10 +255,10 @@ struct sums<snakehead::Int, double> final : snakehead::Generator<std::pair<snake
     sums(snakehead::Int a_2, double b_2);
 
     // The machine: runs to the next yield (true) or to the end (false).
-    bool __snk_step(std::pair<snakehead::Int, double>& out);
+    bool snk_h_step(std::pair<snakehead::Int, double>& out);
 
     // next() without the running link: for a loop over the generator call, which nothing else holds.
-    SNK_ALWAYS_INLINE bool __snk_next(std::pair<snakehead::Int, double>& out);
+    SNK_ALWAYS_INLINE bool snk_h_next(std::pair<snakehead::Int, double>& out);
 
     // The next value into `out`, or false when the generator is finished.
     bool next(std::pair<snakehead::Int, double>& out) override;
@@ -283,10 +283,10 @@ struct sums<double, snakehead::Int> final : snakehead::Generator<std::pair<doubl
     sums(double a_3, snakehead::Int b_3);
 
     // The machine: runs to the next yield (true) or to the end (false).
-    bool __snk_step(std::pair<double, snakehead::Int>& out);
+    bool snk_h_step(std::pair<double, snakehead::Int>& out);
 
     // next() without the running link: for a loop over the generator call, which nothing else holds.
-    SNK_ALWAYS_INLINE bool __snk_next(std::pair<double, snakehead::Int>& out);
+    SNK_ALWAYS_INLINE bool snk_h_next(std::pair<double, snakehead::Int>& out);
 
     // The next value into `out`, or false when the generator is finished.
     bool next(std::pair<double, snakehead::Int>& out) override;
@@ -311,10 +311,10 @@ struct sums<double, double> final : snakehead::Generator<std::pair<double, doubl
     sums(double a_4, double b_4);
 
     // The machine: runs to the next yield (true) or to the end (false).
-    bool __snk_step(std::pair<double, double>& out);
+    bool snk_h_step(std::pair<double, double>& out);
 
     // next() without the running link: for a loop over the generator call, which nothing else holds.
-    SNK_ALWAYS_INLINE bool __snk_next(std::pair<double, double>& out);
+    SNK_ALWAYS_INLINE bool snk_h_next(std::pair<double, double>& out);
 
     // The next value into `out`, or false when the generator is finished.
     bool next(std::pair<double, double>& out) override;
@@ -341,10 +341,10 @@ struct Seq_items<snakehead::Int> final : snakehead::Generator<snakehead::Int, sn
     Seq_items(Seq* self, snakehead::Int x_1);
 
     // The machine: runs to the next yield (true) or to the end (false).
-    bool __snk_step(snakehead::Int& out);
+    bool snk_h_step(snakehead::Int& out);
 
     // next() without the running link: for a loop over the generator call, which nothing else holds.
-    SNK_ALWAYS_INLINE bool __snk_next(snakehead::Int& out);
+    SNK_ALWAYS_INLINE bool snk_h_next(snakehead::Int& out);
 
     // The next value into `out`, or false when the generator is finished.
     bool next(snakehead::Int& out) override;
@@ -369,10 +369,10 @@ struct Seq_items<double> final : snakehead::Generator<double, snakehead::NoneTyp
     Seq_items(Seq* self, double x_2);
 
     // The machine: runs to the next yield (true) or to the end (false).
-    bool __snk_step(double& out);
+    bool snk_h_step(double& out);
 
     // next() without the running link: for a loop over the generator call, which nothing else holds.
-    SNK_ALWAYS_INLINE bool __snk_next(double& out);
+    SNK_ALWAYS_INLINE bool snk_h_next(double& out);
 
     // The next value into `out`, or false when the generator is finished.
     bool next(double& out) override;

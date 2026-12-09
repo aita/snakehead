@@ -38,12 +38,12 @@ void Board::reset()
 ticker::ticker(snakehead::Int n) : n(n) {}
 
 // The machine: runs to the next yield (true) or to the end (false).
-bool ticker::__snk_step(snakehead::Int& out)
+bool ticker::snk_h_step(snakehead::Int& out)
 {
     [[maybe_unused]] static constexpr snakehead::Function fn_{"ticker", "score.py", 21};
-    const int __snk_resume = state;
+    const int snk_h_resume = state;
     state = snakehead::running_state;
-    switch (__snk_resume) {
+    switch (snk_h_resume) {
     case snakehead::running_state:
         return snakehead::detail::already_running();
     case 0:
@@ -70,7 +70,7 @@ bool ticker::__snk_step(snakehead::Int& out)
 }
 
 // next() without the running link: for a loop over the generator call, which nothing else holds.
-SNK_ALWAYS_INLINE bool ticker::__snk_next(snakehead::Int& out)
+SNK_ALWAYS_INLINE bool ticker::snk_h_next(snakehead::Int& out)
 {
     if (!snakehead::resume()) {
         if (state != snakehead::running_state)
@@ -79,7 +79,7 @@ SNK_ALWAYS_INLINE bool ticker::__snk_next(snakehead::Int& out)
     }
     snakehead::activation depth_;
     snakehead::resuming(this);
-    return snakehead::suspending(this, __snk_step(out));
+    return snakehead::suspending(this, snk_h_step(out));
 }
 
 // The next value into `out`, or false when the generator is finished.
@@ -87,7 +87,7 @@ bool ticker::next(snakehead::Int& out)
 {
     snakehead::RunningLink running_;
     snakehead::link_running(this, running_);
-    const bool yielded_ = __snk_next(out);
+    const bool yielded_ = snk_h_next(out);
     snakehead::unlink_running(running_);
     return yielded_;
 }
@@ -147,7 +147,7 @@ snakehead::Int counter()
 }
 
 // score.py's top, which the initialisation runs.
-void __snk_top()
+void snk_h_top()
 {
     static constexpr snakehead::Function fn_{"<module>", "score.py", 1};
     SNK_FRAME(void);
@@ -159,21 +159,21 @@ void __snk_top()
 }
 
 // The module's initialisation (score.py's top): it runs once, at the first import of the module (again after one that raised).
-void __snk_init()
+void snk_h_init()
 {
-    static bool __snk_done = false;
-    if (__snk_done) {
+    static bool snk_h_done = false;
+    if (snk_h_done) {
         return;
     }
-    __snk_done = true;
-    static bool __snk_rooted = false;
-    if (!__snk_rooted) {
-        __snk_rooted = true;
-        snakehead::add_root_tracer(&__snk_trace, nullptr);
+    snk_h_done = true;
+    static bool snk_h_rooted = false;
+    if (!snk_h_rooted) {
+        snk_h_rooted = true;
+        snakehead::add_root_tracer(&snk_h_trace, nullptr);
     }
-    __snk_top();
+    snk_h_top();
     if (snakehead::raised()) {
-        __snk_done = false;
+        snk_h_done = false;
     }
 }
 

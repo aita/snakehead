@@ -385,7 +385,7 @@ let unique_generator_locals (f : func) =
       | Some (n, k) when n = v.vname && k = key v -> ()
       | Some _ ->
         let rec pick i =
-          let n = Printf.sprintf "%s_%d" v.cname_ i in
+          let n = Names.join v.cname_ (string_of_int i) in
           if n = gname || Hashtbl.mem used n then pick (i + 1) else n in
         let n = pick 1 in
         v.cname_ <- n;

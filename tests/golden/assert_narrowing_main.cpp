@@ -5,5 +5,5 @@ import assert_narrowing;
 
 int main(int argc, char** argv)
 {
-    return snakehead::run_main(snk::assert_narrowing::__snk_start, argc, argv);
+    return snakehead::run_main(snk::assert_narrowing::snk_h_start, argc, argv);
 }

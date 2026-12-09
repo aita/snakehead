@@ -10,7 +10,7 @@ open Comments
 let descriptor_line (en : enum_) =
   let md = Option.value (Hashtbl.find_opt mod_pynames en.emod) ~default:"__main__" in
   Printf.sprintf "inline constexpr snakehead::Descriptor %s{\"%s\", nullptr, nullptr, \"%s\", snakehead::type_id(\"%s\", \"%s\"), snakehead::Kind::Enum};"
-    (Semantic.Names.cpp en.ename ^ "_type_") en.ename md md en.ename
+    (Semantic.Names.join (Semantic.Names.cpp en.ename) "type_") en.ename md md en.ename
 
 (* An Enum: a C++ enum class of its members in order, its descriptor, and next to it the helpers
    generated code calls (they take the enum type, so Color{} picks the overload)

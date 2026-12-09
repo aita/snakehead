@@ -23,12 +23,12 @@ snakehead::Int f(std::variant<snakehead::Int, std::monostate> x);
 snakehead::str g(std::variant<snakehead::Int, snakehead::str> v);
 
 // assert_narrowing.py's top, which the initialisation runs.
-void __snk_top();
+void snk_h_top();
 
 // The module's initialisation (assert_narrowing.py's top): it runs once, at the first import of the module (again after one that raised).
-void __snk_init();
+void snk_h_init();
 
 // L14: print(f(1), g("hi"))
-void __snk_start();
+void snk_h_start();
 
 }  // namespace snk::assert_narrowing

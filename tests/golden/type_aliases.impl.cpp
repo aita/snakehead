@@ -159,22 +159,22 @@ void main()
     SNK_CHECK(70);
     snakehead::list<Box<snakehead::Int>*> bs{box_1, box_2};
     // L71: print(sum(b.item for b in bs))
-    snakehead::list<snakehead::Int> __snk_comp_71_13;
-    for (Box<snakehead::Int>* __snk_v_b_71_13 : bs) {
+    snakehead::list<snakehead::Int> snk_h_comp_71_13;
+    for (Box<snakehead::Int>* snk_h_v_b_71_13 : bs) {
         SNK_SAFEPOINT(71);
-        __snk_comp_71_13.append(__snk_v_b_71_13->item);
+        snk_h_comp_71_13.append(snk_h_v_b_71_13->item);
     }
-    snakehead::print(snakehead::list_sum(__snk_comp_71_13));
+    snakehead::print(snakehead::list_sum(snk_h_comp_71_13));
     // L72: names: Named = {"s": Ship("s")}
     Ship* ship_3 = snakehead::init(snakehead::make<Ship>(), "s");
     SNK_CHECK(72);
     snakehead::dict<snakehead::str, Ship*> names = snakehead::dict<snakehead::str, Ship*>{{"s",
                                                                                            ship_3}};
     // L73: print(names["s"].name, mode_name("run"))
-    snakehead::str tmp_1 = names["s"]->name;
+    snakehead::str snk_u = names["s"]->name;
     snakehead::str mode_name_1 = ::snk::type_aliases::mode_name("run");
     SNK_CHECK(73);
-    snakehead::print(tmp_1, mode_name_1);
+    snakehead::print(snk_u, mode_name_1);
     std::variant<snakehead::Int, std::monostate> o = std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>};
     std::variant<snakehead::Int, std::monostate> u = std::variant<snakehead::Int, std::monostate>{std::in_place_index<0>,
                                                                                                   4};

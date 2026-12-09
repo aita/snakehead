@@ -5,5 +5,5 @@ import features_operators;
 
 int main(int argc, char** argv)
 {
-    return snakehead::run_main(snk::features_operators::__snk_start, argc, argv);
+    return snakehead::run_main(snk::features_operators::snk_h_start, argc, argv);
 }

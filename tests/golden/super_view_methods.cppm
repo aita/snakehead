@@ -58,10 +58,10 @@ struct A_items final : snakehead::Generator<snakehead::Int, snakehead::NoneType,
     explicit A_items(A* self);
 
     // The machine: runs to the next yield (true) or to the end (false).
-    bool __snk_step(snakehead::Int& out);
+    bool snk_h_step(snakehead::Int& out);
 
     // next() without the running link: for a loop over the generator call, which nothing else holds.
-    SNK_ALWAYS_INLINE bool __snk_next(snakehead::Int& out);
+    SNK_ALWAYS_INLINE bool snk_h_next(snakehead::Int& out);
 
     // The next value into `out`, or false when the generator is finished.
     bool next(snakehead::Int& out) override;
@@ -81,10 +81,10 @@ struct A_values final : snakehead::Generator<double, snakehead::NoneType, snakeh
     explicit A_values(A* self);
 
     // The machine: runs to the next yield (true) or to the end (false).
-    bool __snk_step(double& out);
+    bool snk_h_step(double& out);
 
     // next() without the running link: for a loop over the generator call, which nothing else holds.
-    SNK_ALWAYS_INLINE bool __snk_next(double& out);
+    SNK_ALWAYS_INLINE bool snk_h_next(double& out);
 
     // The next value into `out`, or false when the generator is finished.
     bool next(double& out) override;
@@ -113,16 +113,16 @@ struct B_items final : snakehead::Generator<snakehead::Int, snakehead::NoneType,
     bool body_1(snakehead::Int& out);
 
     // The machine: runs to the next yield (true) or to the end (false).
-    bool __snk_step(snakehead::Int& out);
+    bool snk_h_step(snakehead::Int& out);
 
     // next() without the running link: for a loop over the generator call, which nothing else holds.
-    SNK_ALWAYS_INLINE bool __snk_next(snakehead::Int& out);
+    SNK_ALWAYS_INLINE bool snk_h_next(snakehead::Int& out);
 
     // The next value into `out`, or false when the generator is finished.
     bool next(snakehead::Int& out) override;
 
     // Lets go of the exceptions it kept, when it has finished.
-    void __snk_release();
+    void snk_h_release();
 
     void trace_fields(snakehead::Tracer& t) const;
 };

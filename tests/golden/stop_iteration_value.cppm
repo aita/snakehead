@@ -30,10 +30,10 @@ struct counted final : snakehead::Generator<snakehead::Int, snakehead::NoneType,
     explicit counted(snakehead::Int n);
 
     // The machine: runs to the next yield (true) or to the end (false).
-    bool __snk_step(snakehead::Int& out);
+    bool snk_h_step(snakehead::Int& out);
 
     // next() without the running link: for a loop over the generator call, which nothing else holds.
-    SNK_ALWAYS_INLINE bool __snk_next(snakehead::Int& out);
+    SNK_ALWAYS_INLINE bool snk_h_next(snakehead::Int& out);
 
     // The next value into `out`, or false when the generator is finished.
     bool next(snakehead::Int& out) override;
@@ -52,10 +52,10 @@ struct named final : snakehead::Generator<snakehead::Int, snakehead::NoneType, s
     named();
 
     // The machine: runs to the next yield (true) or to the end (false).
-    bool __snk_step(snakehead::Int& out);
+    bool snk_h_step(snakehead::Int& out);
 
     // next() without the running link: for a loop over the generator call, which nothing else holds.
-    SNK_ALWAYS_INLINE bool __snk_next(snakehead::Int& out);
+    SNK_ALWAYS_INLINE bool snk_h_next(snakehead::Int& out);
 
     // The next value into `out`, or false when the generator is finished.
     bool next(snakehead::Int& out) override;
@@ -74,10 +74,10 @@ struct plain final : snakehead::Generator<snakehead::Int, snakehead::NoneType, s
     plain();
 
     // The machine: runs to the next yield (true) or to the end (false).
-    bool __snk_step(snakehead::Int& out);
+    bool snk_h_step(snakehead::Int& out);
 
     // next() without the running link: for a loop over the generator call, which nothing else holds.
-    SNK_ALWAYS_INLINE bool __snk_next(snakehead::Int& out);
+    SNK_ALWAYS_INLINE bool snk_h_next(snakehead::Int& out);
 
     // The next value into `out`, or false when the generator is finished.
     bool next(snakehead::Int& out) override;
@@ -95,12 +95,12 @@ void drain(snakehead::Iterator<snakehead::Int>* g);
 void main();
 
 // stop_iteration_value.py's top, which the initialisation runs.
-void __snk_top();
+void snk_h_top();
 
 // The module's initialisation (stop_iteration_value.py's top): it runs once, at the first import of the module (again after one that raised).
-void __snk_init();
+void snk_h_init();
 
 // L74: main()
-void __snk_start();
+void snk_h_start();
 
 }  // namespace snk::stop_iteration_value

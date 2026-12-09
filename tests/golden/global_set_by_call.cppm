@@ -18,7 +18,7 @@ import snakehead;
 export namespace snk::global_set_by_call {
 
 inline snakehead::Int X{};
-inline bool __snk_set_X{};
+inline bool snk_h_set_X{};
 
 // L6: def setx() -> None:
 void setx();
@@ -30,12 +30,12 @@ void show();
 void main();
 
 // global_set_by_call.py's top, which the initialisation runs.
-void __snk_top();
+void snk_h_top();
 
 // The module's initialisation (global_set_by_call.py's top): it runs once, at the first import of the module (again after one that raised).
-void __snk_init();
+void snk_h_init();
 
 // L20: def main() -> None:
-void __snk_start();
+void snk_h_start();
 
 }  // namespace snk::global_set_by_call

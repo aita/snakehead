@@ -228,10 +228,10 @@ struct tokens final : snakehead::Generator<snakehead::str, snakehead::NoneType, 
     explicit tokens(snakehead::list<snakehead::str> words);
 
     // The machine: runs to the next yield (true) or to the end (false).
-    bool __snk_step(snakehead::str& out);
+    bool snk_h_step(snakehead::str& out);
 
     // next() without the running link: for a loop over the generator call, which nothing else holds.
-    SNK_ALWAYS_INLINE bool __snk_next(snakehead::str& out);
+    SNK_ALWAYS_INLINE bool snk_h_next(snakehead::str& out);
 
     // The next value into `out`, or false when the generator is finished.
     bool next(snakehead::str& out) override;

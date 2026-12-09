@@ -5,5 +5,5 @@ import features_data_containers;
 
 int main(int argc, char** argv)
 {
-    return snakehead::run_main(snk::features_data_containers::__snk_start, argc, argv);
+    return snakehead::run_main(snk::features_data_containers::snk_h_start, argc, argv);
 }

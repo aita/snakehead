@@ -108,12 +108,12 @@ snakehead::Int as_int(snakehead::Any v);
 void main();
 
 // typing_cast.py's top, which the initialisation runs.
-void __snk_top();
+void snk_h_top();
 
 // The module's initialisation (typing_cast.py's top): it runs once, at the first import of the module (again after one that raised).
-void __snk_init();
+void snk_h_init();
 
 // L92: main()
-void __snk_start();
+void snk_h_start();
 
 }  // namespace snk::typing_cast

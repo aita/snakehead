@@ -1,7 +1,12 @@
 pairs: noraise; noalloc
-nested: noraise; may allocate: line 44 makes a function value, which allocates
+nested: noraise; may allocate: line 49 makes a function value, which allocates
 params: noraise; noalloc
 _Foo: noraise; noalloc
 Foo_: noraise; noalloc
-main: noraise; may allocate: line 64 calls nested, which makes a function value, which allocates (line 44)
-inner (line 44): noraise; noalloc
+escapes: noraise; noalloc
+_Shape._area: noraise; noalloc
+_Shape._corners: noraise; may allocate: line 90 creates a generator, which allocates its frame
+classes: may raise ValueError; may allocate: line 101 allocates a _Shape object (it escapes: passed to _Shape._corners, which keeps it at line 102)
+main: may raise ValueError; may allocate: line 108 calls nested, which makes a function value, which allocates (line 49)
+_Shape__corners: noraise; may allocate: line 90 is a generator, whose call allocates its frame
+inner (line 49): noraise; noalloc

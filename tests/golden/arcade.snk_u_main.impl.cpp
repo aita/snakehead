@@ -10,14 +10,14 @@ module;
 
 #include "snakehead/check.hpp"
 
-module arcade.__snk_u_main;
+module arcade.snk_u_main;
 
 import snakehead;
 import arcade;
 import arcade.board;
 import arcade.rules;
 
-namespace snk::arcade::__snk_u_main {
+namespace snk::arcade::snk_u_main {
 
 // L9: def main() -> None:
 void main()
@@ -47,4 +47,4 @@ void main()
     snakehead::print(get_3);
 }
 
-}  // namespace snk::arcade::__snk_u_main
+}  // namespace snk::arcade::snk_u_main

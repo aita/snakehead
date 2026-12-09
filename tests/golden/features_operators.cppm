@@ -34,21 +34,21 @@ void slices();
 
 // L61: len
 struct lambda_closure_0 {
-    snakehead::Int operator()(snakehead::str __snk_key);
+    snakehead::Int operator()(snakehead::str snk_h_key);
 
     void trace_fields(snakehead::Tracer&) const;
 };
 
 // L61: len
 struct lambda_closure_1 {
-    snakehead::Int operator()(snakehead::str __snk_key);
+    snakehead::Int operator()(snakehead::str snk_h_key);
 
     void trace_fields(snakehead::Tracer&) const;
 };
 
 // L61: len
 struct lambda_closure_2 {
-    snakehead::Int operator()(snakehead::str __snk_key);
+    snakehead::Int operator()(snakehead::str snk_h_key);
 
     void trace_fields(snakehead::Tracer&) const;
 };
@@ -63,12 +63,12 @@ void fixed_width();
 void main();
 
 // features_operators.py's top, which the initialisation runs.
-void __snk_top();
+void snk_h_top();
 
 // The module's initialisation (features_operators.py's top): it runs once, at the first import of the module (again after one that raised).
-void __snk_init();
+void snk_h_init();
 
 // L83: main()
-void __snk_start();
+void snk_h_start();
 
 }  // namespace snk::features_operators

@@ -22,32 +22,32 @@ void main()
     snakehead::list<snakehead::Int> xs{1, 2};
     // L8: print("a\x01b",
     //           xs[1], [x * 2 for x in xs])
-    snakehead::Int tmp_1 =
+    snakehead::Int snk_u =
             xs[1];
-    snakehead::list<snakehead::Int> __snk_comp_9_17;
-    for (snakehead::Int __snk_v_x_9_17 : xs) {
+    snakehead::list<snakehead::Int> snk_h_comp_9_17;
+    for (snakehead::Int snk_h_v_x_9_17 : xs) {
         SNK_SAFEPOINT(9);
-        __snk_comp_9_17.append(__snk_v_x_9_17 * 2);
+        snk_h_comp_9_17.append(snk_h_v_x_9_17 * 2);
     }
-    snakehead::print("a\001b", tmp_1, __snk_comp_9_17);
+    snakehead::print("a\001b", snk_u, snk_h_comp_9_17);
     snakehead::str s = "q\001\002r";
     snakehead::print(snakehead::len(s));
     // L12: print("a\x011\x02b", [x * 2 for x in xs],
     //            xs[1])
-    snakehead::list<snakehead::Int> __snk_comp_12_19;
-    for (snakehead::Int __snk_v_x_12_19 : xs) {
+    snakehead::list<snakehead::Int> snk_h_comp_12_19;
+    for (snakehead::Int snk_h_v_x_12_19 : xs) {
         SNK_SAFEPOINT(12);
-        __snk_comp_12_19.append(__snk_v_x_12_19 * 2);
+        snk_h_comp_12_19.append(snk_h_v_x_12_19 * 2);
     }
-    snakehead::print("a\0011\002b", __snk_comp_12_19,
+    snakehead::print("a\0011\002b", snk_h_comp_12_19,
             xs[1]);
     // L14: print(len("a\x011\x02b"), ord("\x01"), ord("\x02"))
-    snakehead::Int tmp_2 = snakehead::len("a\0011\002b");
-    snakehead::Int tmp_3 = snakehead::ord("\001");
+    snakehead::Int snk_u_1 = snakehead::len("a\0011\002b");
+    snakehead::Int tmp_1 = snakehead::ord("\001");
     SNK_CHECK(14);
-    snakehead::Int tmp_4 = snakehead::ord("\002");
+    snakehead::Int tmp_2 = snakehead::ord("\002");
     SNK_CHECK(14);
-    snakehead::print(tmp_2, tmp_3, tmp_4);
+    snakehead::print(snk_u_1, tmp_1, tmp_2);
 }
 
 }  // namespace snk::control_bytes_in_source

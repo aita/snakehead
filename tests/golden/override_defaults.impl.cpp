@@ -50,14 +50,14 @@ void A::show(snakehead::Int x)
 }
 
 // L5: def f(self, x: int = 1, y: str = "a") -> str:
-snakehead::str A::snk_dflt_f__(snakehead::Int snk_mask__, snakehead::Int x, snakehead::str y)
+snakehead::str A::snk_h_dflt_f(snakehead::Int snk_h_mask, snakehead::Int x, snakehead::str y)
 {
     SNK_LIB_FRAME(snakehead::str);
     SNK_ENTER();
-    if ((snk_mask__ & 1) != 0) {
+    if ((snk_h_mask & 1) != 0) {
         x = 1;
     }
-    if ((snk_mask__ & 2) != 0) {
+    if ((snk_h_mask & 2) != 0) {
         y = "a";
     }
     // L5: def f(self, x: int = 1, y: str = "a") -> str:
@@ -68,11 +68,11 @@ snakehead::str A::snk_dflt_f__(snakehead::Int snk_mask__, snakehead::Int x, snak
 }
 
 // L8: def g(self, x: float = 1.5) -> float:
-double A::snk_dflt_g__(snakehead::Int snk_mask__, double x)
+double A::snk_h_dflt_g(snakehead::Int snk_h_mask, double x)
 {
     SNK_LIB_FRAME(double);
     SNK_ENTER();
-    if ((snk_mask__ & 1) != 0) {
+    if ((snk_h_mask & 1) != 0) {
         x = 1.5;
     }
     // L8: def g(self, x: float = 1.5) -> float:
@@ -83,11 +83,11 @@ double A::snk_dflt_g__(snakehead::Int snk_mask__, double x)
 }
 
 // L11: def h(self, *, k: int = 0) -> int:
-snakehead::Int A::snk_dflt_h__(snakehead::Int snk_mask__, snakehead::Int k)
+snakehead::Int A::snk_h_dflt_h(snakehead::Int snk_h_mask, snakehead::Int k)
 {
     SNK_LIB_FRAME(snakehead::Int);
     SNK_ENTER();
-    if ((snk_mask__ & 1) != 0) {
+    if ((snk_h_mask & 1) != 0) {
         k = 0;
     }
     // L11: def h(self, *, k: int = 0) -> int:
@@ -98,11 +98,11 @@ snakehead::Int A::snk_dflt_h__(snakehead::Int snk_mask__, snakehead::Int k)
 }
 
 // L14: def show(self, x: int = 7) -> None:
-void A::snk_dflt_show__(snakehead::Int snk_mask__, snakehead::Int x)
+void A::snk_h_dflt_show(snakehead::Int snk_h_mask, snakehead::Int x)
 {
     SNK_LIB_FRAME(void);
     SNK_ENTER();
-    if ((snk_mask__ & 1) != 0) {
+    if ((snk_h_mask & 1) != 0) {
         x = 7;
     }
     show(x);
@@ -155,14 +155,14 @@ void B::show(snakehead::Int x)
 }
 
 // L19: def f(self, x: int = 5, y: str = "a") -> str:
-snakehead::str B::snk_dflt_f__(snakehead::Int snk_mask__, snakehead::Int x, snakehead::str y)
+snakehead::str B::snk_h_dflt_f(snakehead::Int snk_h_mask, snakehead::Int x, snakehead::str y)
 {
     SNK_LIB_FRAME(snakehead::str);
     SNK_ENTER();
-    if ((snk_mask__ & 1) != 0) {
+    if ((snk_h_mask & 1) != 0) {
         x = 5;
     }
-    if ((snk_mask__ & 2) != 0) {
+    if ((snk_h_mask & 2) != 0) {
         y = "a";
     }
     // L19: def f(self, x: int = 5, y: str = "a") -> str:
@@ -173,11 +173,11 @@ snakehead::str B::snk_dflt_f__(snakehead::Int snk_mask__, snakehead::Int x, snak
 }
 
 // L22: def g(self, x: float = 2.5) -> float:
-double B::snk_dflt_g__(snakehead::Int snk_mask__, double x)
+double B::snk_h_dflt_g(snakehead::Int snk_h_mask, double x)
 {
     SNK_LIB_FRAME(double);
     SNK_ENTER();
-    if ((snk_mask__ & 1) != 0) {
+    if ((snk_h_mask & 1) != 0) {
         x = 2.5;
     }
     // L22: def g(self, x: float = 2.5) -> float:
@@ -188,11 +188,11 @@ double B::snk_dflt_g__(snakehead::Int snk_mask__, double x)
 }
 
 // L25: def h(self, *, k: int = 3) -> int:
-snakehead::Int B::snk_dflt_h__(snakehead::Int snk_mask__, snakehead::Int k)
+snakehead::Int B::snk_h_dflt_h(snakehead::Int snk_h_mask, snakehead::Int k)
 {
     SNK_LIB_FRAME(snakehead::Int);
     SNK_ENTER();
-    if ((snk_mask__ & 1) != 0) {
+    if ((snk_h_mask & 1) != 0) {
         k = 3;
     }
     // L25: def h(self, *, k: int = 3) -> int:
@@ -203,11 +203,11 @@ snakehead::Int B::snk_dflt_h__(snakehead::Int snk_mask__, snakehead::Int k)
 }
 
 // L28: def show(self, x: int = 8) -> None:
-void B::snk_dflt_show__(snakehead::Int snk_mask__, snakehead::Int x)
+void B::snk_h_dflt_show(snakehead::Int snk_h_mask, snakehead::Int x)
 {
     SNK_LIB_FRAME(void);
     SNK_ENTER();
-    if ((snk_mask__ & 1) != 0) {
+    if ((snk_h_mask & 1) != 0) {
         x = 8;
     }
     show(x);
@@ -236,14 +236,14 @@ snakehead::str C::f(snakehead::Int x, snakehead::str y)
 }
 
 // L33: def f(self, x: int = 9, y: str = "c") -> str:
-snakehead::str C::snk_dflt_f__(snakehead::Int snk_mask__, snakehead::Int x, snakehead::str y)
+snakehead::str C::snk_h_dflt_f(snakehead::Int snk_h_mask, snakehead::Int x, snakehead::str y)
 {
     SNK_LIB_FRAME(snakehead::str);
     SNK_ENTER();
-    if ((snk_mask__ & 1) != 0) {
+    if ((snk_h_mask & 1) != 0) {
         x = 9;
     }
-    if ((snk_mask__ & 2) != 0) {
+    if ((snk_h_mask & 2) != 0) {
         y = "c";
     }
     // L33: def f(self, x: int = 9, y: str = "c") -> str:
@@ -272,21 +272,21 @@ void through(A* a)
     SNK_FRAME(void);
     SNK_ENTER();
     // L38: print(a.f(), a.f(2), a.f(y="z"), a.g(), a.h(), a.h(k=1))
-    snakehead::str __snk_dflt_f_1 = a->snk_dflt_f__(3, 1, "a");
+    snakehead::str snk_h_dflt_f_1 = a->snk_h_dflt_f(3, 1, "a");
     SNK_CHECK(38);
-    snakehead::str __snk_dflt_f_2 = a->snk_dflt_f__(2, 2, "a");
+    snakehead::str snk_h_dflt_f_2 = a->snk_h_dflt_f(2, 2, "a");
     SNK_CHECK(38);
-    snakehead::str __snk_dflt_f_3 = a->snk_dflt_f__(1, 1, "z");
+    snakehead::str snk_h_dflt_f_3 = a->snk_h_dflt_f(1, 1, "z");
     SNK_CHECK(38);
-    double __snk_dflt_g_1 = a->snk_dflt_g__(1, 1.5);
+    double snk_h_dflt_g_1 = a->snk_h_dflt_g(1, 1.5);
     SNK_CHECK(38);
-    snakehead::Int __snk_dflt_h_1 = a->snk_dflt_h__(1, 0);
+    snakehead::Int snk_h_dflt_h_1 = a->snk_h_dflt_h(1, 0);
     SNK_CHECK(38);
     snakehead::Int h_1 = a->h(1);
     SNK_CHECK(38);
-    snakehead::print(__snk_dflt_f_1, __snk_dflt_f_2, __snk_dflt_f_3, __snk_dflt_g_1, __snk_dflt_h_1,
+    snakehead::print(snk_h_dflt_f_1, snk_h_dflt_f_2, snk_h_dflt_f_3, snk_h_dflt_g_1, snk_h_dflt_h_1,
                      h_1);
-    a->snk_dflt_show__(1, 7);
+    a->snk_h_dflt_show(1, 7);
     SNK_CHECK(39);
 }
 
@@ -309,34 +309,34 @@ void main()
     SNK_CHECK(45);
     B* b = b_obj_1.make();
     // L47: print(b.f(), b.g(), b.h())
-    snakehead::str __snk_dflt_f_1 = b->snk_dflt_f__(3, 5, "a");
+    snakehead::str snk_h_dflt_f_1 = b->snk_h_dflt_f(3, 5, "a");
     SNK_CHECK(47);
     double g_1 = b->g(2.5);
     SNK_CHECK(47);
     snakehead::Int h_1 = b->h(3);
     SNK_CHECK(47);
-    snakehead::print(__snk_dflt_f_1, g_1, h_1);
+    snakehead::print(snk_h_dflt_f_1, g_1, h_1);
     B* c = c_obj_1.make();
     // L49: print(c.f(), c.f(x=4))
-    snakehead::str __snk_dflt_f_2 = c->snk_dflt_f__(3, 5, "a");
+    snakehead::str snk_h_dflt_f_2 = c->snk_h_dflt_f(3, 5, "a");
     SNK_CHECK(49);
-    snakehead::str __snk_dflt_f_3 = c->snk_dflt_f__(2, 4, "a");
+    snakehead::str snk_h_dflt_f_3 = c->snk_h_dflt_f(2, 4, "a");
     SNK_CHECK(49);
-    snakehead::print(__snk_dflt_f_2, __snk_dflt_f_3);
+    snakehead::print(snk_h_dflt_f_2, snk_h_dflt_f_3);
     snakehead::list<A*> items{snakehead::make<A>(), snakehead::make<B>(), snakehead::make<C>()};
     for (A* it : items) {
         SNK_SAFEPOINT(51);
         // L52: print(it.f(), it.g())
-        snakehead::str __snk_dflt_f_4 = it->snk_dflt_f__(3, 1, "a");
+        snakehead::str snk_h_dflt_f_4 = it->snk_h_dflt_f(3, 1, "a");
         SNK_CHECK(52);
-        double __snk_dflt_g_1 = it->snk_dflt_g__(1, 1.5);
+        double snk_h_dflt_g_1 = it->snk_h_dflt_g(1, 1.5);
         SNK_CHECK(52);
-        snakehead::print(__snk_dflt_f_4, __snk_dflt_g_1);
+        snakehead::print(snk_h_dflt_f_4, snk_h_dflt_g_1);
     }
 }
 
 // override_defaults.py's top, which the initialisation runs.
-void __snk_top()
+void snk_h_top()
 {
     static constexpr snakehead::Function fn_{"<module>", "override_defaults.py", 1};
     SNK_FRAME(void);
@@ -346,24 +346,24 @@ void __snk_top()
 }
 
 // The module's initialisation (override_defaults.py's top): it runs once, at the first import of the module (again after one that raised).
-void __snk_init()
+void snk_h_init()
 {
-    static bool __snk_done = false;
-    if (__snk_done) {
+    static bool snk_h_done = false;
+    if (snk_h_done) {
         return;
     }
-    __snk_done = true;
-    __snk_top();
+    snk_h_done = true;
+    snk_h_top();
     if (snakehead::raised()) {
-        __snk_done = false;
+        snk_h_done = false;
     }
 }
 
 // L55: main()
-void __snk_start()
+void snk_h_start()
 {
     SNK_LIB_FRAME(void);
-    ::snk::override_defaults::__snk_init();
+    ::snk::override_defaults::snk_h_init();
     SNK_CHECK(55);
 }
 

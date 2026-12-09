@@ -65,10 +65,10 @@ struct squares final : snakehead::Generator<snakehead::Int, snakehead::NoneType,
     explicit squares(snakehead::Int n);
 
     // The machine: runs to the next yield (true) or to the end (false).
-    bool __snk_step(snakehead::Int& out);
+    bool snk_h_step(snakehead::Int& out);
 
     // next() without the running link: for a loop over the generator call, which nothing else holds.
-    SNK_ALWAYS_INLINE bool __snk_next(snakehead::Int& out);
+    SNK_ALWAYS_INLINE bool snk_h_next(snakehead::Int& out);
 
     // The next value into `out`, or false when the generator is finished.
     bool next(snakehead::Int& out) override;
@@ -88,10 +88,10 @@ struct collatz final : snakehead::Generator<snakehead::Int, snakehead::NoneType,
     explicit collatz(snakehead::Int n);
 
     // The machine: runs to the next yield (true) or to the end (false).
-    bool __snk_step(snakehead::Int& out);
+    bool snk_h_step(snakehead::Int& out);
 
     // next() without the running link: for a loop over the generator call, which nothing else holds.
-    SNK_ALWAYS_INLINE bool __snk_next(snakehead::Int& out);
+    SNK_ALWAYS_INLINE bool snk_h_next(snakehead::Int& out);
 
     // The next value into `out`, or false when the generator is finished.
     bool next(snakehead::Int& out) override;
@@ -112,10 +112,10 @@ struct framed final : snakehead::Generator<snakehead::Int, snakehead::NoneType, 
     explicit framed(snakehead::Int n);
 
     // The machine: runs to the next yield (true) or to the end (false).
-    bool __snk_step(snakehead::Int& out);
+    bool snk_h_step(snakehead::Int& out);
 
     // next() without the running link: for a loop over the generator call, which nothing else holds.
-    SNK_ALWAYS_INLINE bool __snk_next(snakehead::Int& out);
+    SNK_ALWAYS_INLINE bool snk_h_next(snakehead::Int& out);
 
     // The next value into `out`, or false when the generator is finished.
     bool next(snakehead::Int& out) override;
@@ -138,10 +138,10 @@ struct loud final : snakehead::Generator<snakehead::str, snakehead::NoneType, sn
     explicit loud(snakehead::list<snakehead::str> words);
 
     // The machine: runs to the next yield (true) or to the end (false).
-    bool __snk_step(snakehead::str& out);
+    bool snk_h_step(snakehead::str& out);
 
     // next() without the running link: for a loop over the generator call, which nothing else holds.
-    SNK_ALWAYS_INLINE bool __snk_next(snakehead::str& out);
+    SNK_ALWAYS_INLINE bool snk_h_next(snakehead::str& out);
 
     // The next value into `out`, or false when the generator is finished.
     bool next(snakehead::str& out) override;
@@ -157,11 +157,11 @@ struct values final : snakehead::Generator<snakehead::Int, snakehead::NoneType, 
     static constexpr bool handles_exc = false;
     static constexpr bool holds_exc = false;
     snakehead::dict<snakehead::str, snakehead::Int> d;
-    std::pair<snakehead::str, snakehead::Int> __snk_item63_8;
+    std::pair<snakehead::str, snakehead::Int> snk_h_item63_8;
     snakehead::str k;
     snakehead::Int v;
-    snakehead::dict<snakehead::str, snakehead::Int>::view<snakehead::dict<snakehead::str, snakehead::Int>::Item> __snk_item63_8_seq_1;
-    snakehead::iterator_of<snakehead::dict<snakehead::str, snakehead::Int>::view<snakehead::dict<snakehead::str, snakehead::Int>::Item>> __snk_item63_8_it_1;
+    snakehead::dict<snakehead::str, snakehead::Int>::view<snakehead::dict<snakehead::str, snakehead::Int>::Item> snk_h_item63_8_seq_1;
+    snakehead::iterator_of<snakehead::dict<snakehead::str, snakehead::Int>::view<snakehead::dict<snakehead::str, snakehead::Int>::Item>> snk_h_item63_8_it_1;
     std::pair<snakehead::str, snakehead::Int> values_1;
     snakehead::dict<snakehead::str, snakehead::Int> k_seq_1;
     snakehead::iterator_of<snakehead::dict<snakehead::str, snakehead::Int>> k_it_1;
@@ -169,10 +169,10 @@ struct values final : snakehead::Generator<snakehead::Int, snakehead::NoneType, 
     explicit values(snakehead::dict<snakehead::str, snakehead::Int> d);
 
     // The machine: runs to the next yield (true) or to the end (false).
-    bool __snk_step(snakehead::Int& out);
+    bool snk_h_step(snakehead::Int& out);
 
     // next() without the running link: for a loop over the generator call, which nothing else holds.
-    SNK_ALWAYS_INLINE bool __snk_next(snakehead::Int& out);
+    SNK_ALWAYS_INLINE bool snk_h_next(snakehead::Int& out);
 
     // The next value into `out`, or false when the generator is finished.
     bool next(snakehead::Int& out) override;
@@ -194,10 +194,10 @@ struct shifted final : snakehead::Generator<snakehead::Int, snakehead::NoneType,
     explicit shifted(snakehead::Int n);
 
     // The machine: runs to the next yield (true) or to the end (false).
-    bool __snk_step(snakehead::Int& out);
+    bool snk_h_step(snakehead::Int& out);
 
     // next() without the running link: for a loop over the generator call, which nothing else holds.
-    SNK_ALWAYS_INLINE bool __snk_next(snakehead::Int& out);
+    SNK_ALWAYS_INLINE bool snk_h_next(snakehead::Int& out);
 
     // The next value into `out`, or false when the generator is finished.
     bool next(snakehead::Int& out) override;
@@ -223,10 +223,10 @@ struct positives final : snakehead::Generator<snakehead::Int, snakehead::NoneTyp
     explicit positives(snakehead::list<snakehead::Int> xs);
 
     // The machine: runs to the next yield (true) or to the end (false).
-    bool __snk_step(snakehead::Int& out);
+    bool snk_h_step(snakehead::Int& out);
 
     // next() without the running link: for a loop over the generator call, which nothing else holds.
-    SNK_ALWAYS_INLINE bool __snk_next(snakehead::Int& out);
+    SNK_ALWAYS_INLINE bool snk_h_next(snakehead::Int& out);
 
     // The next value into `out`, or false when the generator is finished.
     bool next(snakehead::Int& out) override;
@@ -251,10 +251,10 @@ struct until_zero final : snakehead::Generator<snakehead::Int, snakehead::NoneTy
     explicit until_zero(snakehead::list<snakehead::Int> xs);
 
     // The machine: runs to the next yield (true) or to the end (false).
-    bool __snk_step(snakehead::Int& out);
+    bool snk_h_step(snakehead::Int& out);
 
     // next() without the running link: for a loop over the generator call, which nothing else holds.
-    SNK_ALWAYS_INLINE bool __snk_next(snakehead::Int& out);
+    SNK_ALWAYS_INLINE bool snk_h_next(snakehead::Int& out);
 
     // The next value into `out`, or false when the generator is finished.
     bool next(snakehead::Int& out) override;
@@ -296,16 +296,16 @@ struct guarded final : snakehead::Generator<snakehead::Int, snakehead::NoneType,
     bool body_2(snakehead::Int& out);
 
     // The machine: runs to the next yield (true) or to the end (false).
-    bool __snk_step(snakehead::Int& out);
+    bool snk_h_step(snakehead::Int& out);
 
     // next() without the running link: for a loop over the generator call, which nothing else holds.
-    SNK_ALWAYS_INLINE bool __snk_next(snakehead::Int& out);
+    SNK_ALWAYS_INLINE bool snk_h_next(snakehead::Int& out);
 
     // The next value into `out`, or false when the generator is finished.
     bool next(snakehead::Int& out) override;
 
     // Lets go of the exceptions it kept, when it has finished.
-    void __snk_release();
+    void snk_h_release();
 
     void trace_fields(snakehead::Tracer& t) const;
 };
@@ -332,16 +332,16 @@ struct caught final : snakehead::Generator<snakehead::Int, snakehead::NoneType, 
     bool body_1(snakehead::Int& out);
 
     // The machine: runs to the next yield (true) or to the end (false).
-    bool __snk_step(snakehead::Int& out);
+    bool snk_h_step(snakehead::Int& out);
 
     // next() without the running link: for a loop over the generator call, which nothing else holds.
-    SNK_ALWAYS_INLINE bool __snk_next(snakehead::Int& out);
+    SNK_ALWAYS_INLINE bool snk_h_next(snakehead::Int& out);
 
     // The next value into `out`, or false when the generator is finished.
     bool next(snakehead::Int& out) override;
 
     // Lets go of the exceptions it kept, when it has finished.
-    void __snk_release();
+    void snk_h_release();
 
     void trace_fields(snakehead::Tracer& t) const;
 };
@@ -362,10 +362,10 @@ struct scoped final : snakehead::Generator<snakehead::Int, snakehead::NoneType, 
     explicit scoped(snakehead::Int n);
 
     // The machine: runs to the next yield (true) or to the end (false).
-    bool __snk_step(snakehead::Int& out);
+    bool snk_h_step(snakehead::Int& out);
 
     // next() without the running link: for a loop over the generator call, which nothing else holds.
-    SNK_ALWAYS_INLINE bool __snk_next(snakehead::Int& out);
+    SNK_ALWAYS_INLINE bool snk_h_next(snakehead::Int& out);
 
     // The next value into `out`, or false when the generator is finished.
     bool next(snakehead::Int& out) override;
@@ -390,10 +390,10 @@ struct indexed final : snakehead::Generator<snakehead::Int, snakehead::NoneType,
     explicit indexed(snakehead::list<snakehead::Int> xs);
 
     // The machine: runs to the next yield (true) or to the end (false).
-    bool __snk_step(snakehead::Int& out);
+    bool snk_h_step(snakehead::Int& out);
 
     // next() without the running link: for a loop over the generator call, which nothing else holds.
-    SNK_ALWAYS_INLINE bool __snk_next(snakehead::Int& out);
+    SNK_ALWAYS_INLINE bool snk_h_next(snakehead::Int& out);
 
     // The next value into `out`, or false when the generator is finished.
     bool next(snakehead::Int& out) override;
@@ -417,10 +417,10 @@ struct leaky final : snakehead::Generator<snakehead::Int, snakehead::NoneType, s
     explicit leaky(snakehead::list<snakehead::Int> xs);
 
     // The machine: runs to the next yield (true) or to the end (false).
-    bool __snk_step(snakehead::Int& out);
+    bool snk_h_step(snakehead::Int& out);
 
     // next() without the running link: for a loop over the generator call, which nothing else holds.
-    SNK_ALWAYS_INLINE bool __snk_next(snakehead::Int& out);
+    SNK_ALWAYS_INLINE bool snk_h_next(snakehead::Int& out);
 
     // The next value into `out`, or false when the generator is finished.
     bool next(snakehead::Int& out) override;

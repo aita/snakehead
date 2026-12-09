@@ -296,7 +296,7 @@ let members (c : cls) =
   List.filter (fun m -> not (is_dunder m.mname_)) (own_fields @ classvars) @ methods
 
 (* The C++ name of [c]'s table, which its descriptor's `members` points to. *)
-let table_name (c : cls) = Semantic.Names.cpp c.cname ^ "_table_"
+let table_name (c : cls) = Semantic.Names.join (Semantic.Names.cpp c.cname) "table_"
 
 (* [c]'s table: its pieces, then the table, as constants after its struct. *)
 let class_decls (c : cls) : C.decl list =
@@ -333,12 +333,12 @@ let class_decls (c : cls) : C.decl list =
           tags := !tags @ [ tag_text ~value_name:"" v ];
           Some (m, k)
         | None -> None) ms in
-    let types_name = p ^ "_types_" in
+    let types_name = Semantic.Names.join p "types_" in
     let typed = List.filter (fun m -> m.mtype <> None) ms in
     let type_index m = let rec go i = function [] -> -1 | x :: r -> if x == m then i else go (i + 1) r in go 0 typed in
     let types, types_decl = arr "snakehead::FieldType" types_name (List.map (fun m -> field_type_text (Option.get m.mtype)) typed) in
-    let tags_n, tags_decl = arr "snakehead::Tag" (p ^ "_tags_") !tags in
-    let meta_n, meta_decl = arr "snakehead::Meta" (p ^ "_meta_") !metas in
+    let tags_n, tags_decl = arr "snakehead::Tag" (Semantic.Names.join p "tags_") !tags in
+    let meta_n, meta_decl = arr "snakehead::Meta" (Semantic.Names.join p "meta_") !metas in
     let member_text (m, ft, fm) =
       Printf.sprintf "{%d, snakehead::MemberKind::%s, %d, %s, %s, %d, %d, %d, %d, %s%s}" (intern m.mname_) m.mkind m.mflags
         (match m.mtype with Some _ -> Printf.sprintf "&%s[%d]" types (type_index m) | None -> "nullptr")
@@ -350,9 +350,9 @@ let class_decls (c : cls) : C.decl list =
          | b, o, d ->
            Printf.sprintf ", %s, %d%s" (Option.value b ~default:"0, -1") (Option.value o ~default:65535)
              (if d > 0 then Printf.sprintf ", %d" d else "")) in
-    let members_n, members_decl = arr "snakehead::Member" (p ^ "_members_") (List.map member_text ms_idx) in
+    let members_n, members_decl = arr "snakehead::Member" (Semantic.Names.join p "members_") (List.map member_text ms_idx) in
     let sorted = List.sort (fun (_, a) (_, b) -> compare a.mname_ b.mname_) (List.mapi (fun i m -> (i, m)) ms) in
-    let by_name_n, by_name_decl = arr "std::uint16_t" (p ^ "_by_name_") (List.map (fun (i, _) -> string_of_int i) sorted) in
+    let by_name_n, by_name_decl = arr "std::uint16_t" (Semantic.Names.join p "by_name_") (List.map (fun (i, _) -> string_of_int i) sorted) in
     (* the fields() and vars() orders, as (depth, index) in the classes' own tables *)
     let ref_of name =
       let rec find (k : cls) =
@@ -362,11 +362,11 @@ let class_decls (c : cls) : C.decl list =
       find c in
     let refs names = List.filter_map (fun n -> Option.map (fun (d, i) -> Printf.sprintf "{%d, %d}" d i) (ref_of n)) names in
     let annotated = if List.exists (fun (k : cls) -> k.dataclass) (c :: strict_ancestors c) then List.map (fun (f : field) -> f.fname) (dc_fields (Option.get (List.find_opt (fun (k : cls) -> k.dataclass) (c :: strict_ancestors c)))) else [] in
-    let fields_n, fields_decl = arr "snakehead::MemberRef" (p ^ "_fields_") (refs annotated) in
+    let fields_n, fields_decl = arr "snakehead::MemberRef" (Semantic.Names.join p "fields_") (refs annotated) in
     let order = vars_order c in
     let rec all_fields (k : cls) = (match k.base with Some b when has_table b -> all_fields b | _ -> []) @ List.map (fun (f : field) -> f.fname) k.fields in
     let ordered = List.sort compare order = List.sort compare (all_fields c) && List.length (refs order) = List.length order in
-    let vars_n, vars_decl = arr "snakehead::MemberRef" (p ^ "_vars_") (if ordered then refs order else []) in
+    let vars_n, vars_decl = arr "snakehead::MemberRef" (Semantic.Names.join p "vars_") (if ordered then refs order else []) in
     let is_dc = List.exists (fun (k : cls) -> k.dataclass) (c :: strict_ancestors c) in
     let rec slots (k : cls) = k.dslots || (match k.base with Some b -> slots b | None -> false) in
     let tflags = (if ordered then tt_vars_ordered else 0) lor (if slots c then tt_slots else 0) lor (if is_dc then tt_dataclass else 0)

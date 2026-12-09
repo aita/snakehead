@@ -29,9 +29,9 @@ void Item::init_(snakehead::Int v)
 }
 
 // (the __eq__ @dataclass generates)
-bool Item::eq_(const Item* __snk_other) const
+bool Item::eq_(const Item* snk_h_other) const
 {
-    return this == __snk_other || v == __snk_other->v;
+    return this == snk_h_other || v == snk_h_other->v;
 }
 
 void Item::trace_fields(snakehead::Tracer& t) const
@@ -201,10 +201,10 @@ snakehead::str Twig::str_()
 }
 
 // (the __eq__ @dataclass generates)
-bool Twig::eq_(const Twig* __snk_other) const
+bool Twig::eq_(const Twig* snk_h_other) const
 {
     snakehead::recursion_guard recursion_depth_;
-    return this == __snk_other || v == __snk_other->v && snakehead::py_eq(kids, __snk_other->kids);
+    return this == snk_h_other || v == snk_h_other->v && snakehead::py_eq(kids, snk_h_other->kids);
 }
 
 void Twig::trace_fields(snakehead::Tracer& t) const
@@ -223,12 +223,12 @@ const snakehead::Descriptor Twig::descriptor{"Twig", nullptr, &Twig::gc_type, "_
 accumulate::accumulate() {}
 
 // The machine: runs to the next yield (true) or to the end (false).
-bool accumulate::__snk_step(snakehead::Int& out)
+bool accumulate::snk_h_step(snakehead::Int& out)
 {
     [[maybe_unused]] static constexpr snakehead::Function fn_{"accumulate", "hunted.py", 242};
-    const int __snk_resume = state;
+    const int snk_h_resume = state;
     state = snakehead::running_state;
-    switch (__snk_resume) {
+    switch (snk_h_resume) {
     case snakehead::running_state:
         return snakehead::detail::already_running();
     case 0:
@@ -261,7 +261,7 @@ bool accumulate::__snk_step(snakehead::Int& out)
 }
 
 // next() without the running link: for a loop over the generator call, which nothing else holds.
-SNK_ALWAYS_INLINE bool accumulate::__snk_next(snakehead::Int& out)
+SNK_ALWAYS_INLINE bool accumulate::snk_h_next(snakehead::Int& out)
 {
     if (!snakehead::resume()) {
         if (state != snakehead::running_state)
@@ -270,7 +270,7 @@ SNK_ALWAYS_INLINE bool accumulate::__snk_next(snakehead::Int& out)
     }
     snakehead::activation depth_;
     snakehead::resuming(this);
-    return snakehead::suspending(this, __snk_step(out));
+    return snakehead::suspending(this, snk_h_step(out));
 }
 
 // The next value into `out`, or false when the generator is finished.
@@ -278,7 +278,7 @@ bool accumulate::next(snakehead::Int& out)
 {
     snakehead::RunningLink running_;
     snakehead::link_running(this, running_);
-    const bool yielded_ = __snk_next(out);
+    const bool yielded_ = snk_h_next(out);
     snakehead::unlink_running(running_);
     return yielded_;
 }
@@ -300,12 +300,12 @@ const snakehead::Descriptor accumulate::descriptor{"accumulate", nullptr, &accum
 accumulate_twice::accumulate_twice() {}
 
 // The machine: runs to the next yield (true) or to the end (false).
-bool accumulate_twice::__snk_step(snakehead::Int& out)
+bool accumulate_twice::snk_h_step(snakehead::Int& out)
 {
     [[maybe_unused]] static constexpr snakehead::Function fn_{"accumulate_twice", "hunted.py", 252};
-    const int __snk_resume = state;
+    const int snk_h_resume = state;
     state = snakehead::running_state;
-    switch (__snk_resume) {
+    switch (snk_h_resume) {
     case snakehead::running_state:
         return snakehead::detail::already_running();
     case 0:
@@ -329,7 +329,7 @@ bool accumulate_twice::__snk_step(snakehead::Int& out)
 }
 
 // next() without the running link: for a loop over the generator call, which nothing else holds.
-SNK_ALWAYS_INLINE bool accumulate_twice::__snk_next(snakehead::Int& out)
+SNK_ALWAYS_INLINE bool accumulate_twice::snk_h_next(snakehead::Int& out)
 {
     if (!snakehead::resume()) {
         if (state != snakehead::running_state)
@@ -338,7 +338,7 @@ SNK_ALWAYS_INLINE bool accumulate_twice::__snk_next(snakehead::Int& out)
     }
     snakehead::activation depth_;
     snakehead::resuming(this);
-    return snakehead::suspending(this, __snk_step(out));
+    return snakehead::suspending(this, snk_h_step(out));
 }
 
 // The next value into `out`, or false when the generator is finished.
@@ -346,7 +346,7 @@ bool accumulate_twice::next(snakehead::Int& out)
 {
     snakehead::RunningLink running_;
     snakehead::link_running(this, running_);
-    const bool yielded_ = __snk_next(out);
+    const bool yielded_ = snk_h_next(out);
     snakehead::unlink_running(running_);
     return yielded_;
 }
@@ -430,19 +430,19 @@ void removed_between_reads()
                               snakehead::init(snakehead::make<Item>(), 3),
                               snakehead::init(snakehead::make<Item>(), 4)};
     // L64: print(len(xs), drop(xs, Item(2)), len(xs))
-    snakehead::Int tmp_1 = snakehead::len(xs);
+    snakehead::Int snk_u = snakehead::len(xs);
     snakehead::Int drop_1 = ::snk::hunted::drop(xs, snakehead::init(snakehead::make<Item>(), 2));
     SNK_CHECK(64);
-    snakehead::print(tmp_1, drop_1, snakehead::len(xs));
+    snakehead::print(snk_u, drop_1, snakehead::len(xs));
     // L65: t = xs[-1].v + drop(xs, Item(4)) * 100 + xs[-1].v * 10000
-    snakehead::Int tmp_2 = xs[-1]->v;
+    snakehead::Int tmp_1 = xs[-1]->v;
     snakehead::Int drop_2 = ::snk::hunted::drop(xs, snakehead::init(snakehead::make<Item>(), 4));
     SNK_CHECK(65);
-    snakehead::Int t = tmp_2 + drop_2 * 100 + xs[-1]->v * 10000;
+    snakehead::Int t = tmp_1 + drop_2 * 100 + xs[-1]->v * 10000;
     // L66: print(t, xs.index(Item(3)), xs.count(Item(1)))
-    snakehead::Int tmp_3 = snakehead::py_index(xs, snakehead::init(snakehead::make<Item>(), 3));
+    snakehead::Int tmp_2 = snakehead::py_index(xs, snakehead::init(snakehead::make<Item>(), 3));
     SNK_CHECK(66);
-    snakehead::print(t, tmp_3,
+    snakehead::print(t, tmp_2,
                      snakehead::py_count(xs, snakehead::init(snakehead::make<Item>(), 1)));
 }
 
@@ -550,12 +550,12 @@ void narrowed_in_values()
     bool c = lst->nxt == nullptr || snakehead::not_none_attr(lst->nxt, "v")->v > 5;
     snakehead::list<Link*> ns{lst, lst->nxt, nullptr};
     // L137: print(a, b, c, [n is not None and n.v > 1 for n in ns], isinstance(m, int) or len(m) == 1)
-    snakehead::list<bool> __snk_comp_137_19;
-    for (Link* __snk_v_n_137_19 : ns) {
+    snakehead::list<bool> snk_h_comp_137_19;
+    for (Link* snk_h_v_n_137_19 : ns) {
         SNK_SAFEPOINT(137);
-        __snk_comp_137_19.append(__snk_v_n_137_19 != nullptr && __snk_v_n_137_19->v > 1);
+        snk_h_comp_137_19.append(snk_h_v_n_137_19 != nullptr && snk_h_v_n_137_19->v > 1);
     }
-    snakehead::print(a, b, c, __snk_comp_137_19,
+    snakehead::print(a, b, c, snk_h_comp_137_19,
                      m.index() == 0 || snakehead::len(*std::get_if<1>(&m)) == 1);
 }
 
@@ -591,18 +591,18 @@ void subclass_branches()
     // L168: print(b.name(), [shade_of(k).name() for k in range(3)], p.name() if p is not None else "-", maybe_shade(0) is None)
     snakehead::str name_1 = b->name();
     SNK_CHECK(168);
-    snakehead::list<snakehead::str> __snk_comp_168_20;
-    for (std::int64_t __snk_v_k_168_20 = 0; __snk_v_k_168_20 < 3; ) {
+    snakehead::list<snakehead::str> snk_h_comp_168_20;
+    for (std::int64_t snk_h_v_k_168_20 = 0; snk_h_v_k_168_20 < 3; ) {
         SNK_SAFEPOINT(168);
-        const std::int64_t __snk_v_k_168_20_end_1 = snakehead::range_block_end(__snk_v_k_168_20, 3,
+        const std::int64_t snk_h_v_k_168_20_end_1 = snakehead::range_block_end(snk_h_v_k_168_20, 3,
                                                                                1);
-        for (; __snk_v_k_168_20 < __snk_v_k_168_20_end_1; __snk_v_k_168_20++) {
+        for (; snk_h_v_k_168_20 < snk_h_v_k_168_20_end_1; snk_h_v_k_168_20++) {
             // L168: [shade_of(k).name() for k in range(3)], p.name() if p is not None else "-", maybe_shade(0) is None)
-            Shade* shade_of_1 = ::snk::hunted::shade_of(__snk_v_k_168_20);
+            Shade* shade_of_1 = ::snk::hunted::shade_of(snk_h_v_k_168_20);
             SNK_CHECK(168);
             snakehead::str name_2 = shade_of_1->name();
             SNK_CHECK(168);
-            __snk_comp_168_20.append(name_2);
+            snk_h_comp_168_20.append(name_2);
         }
     }
     snakehead::str value_1;
@@ -615,7 +615,7 @@ void subclass_branches()
     }
     Shade* maybe_shade_1 = ::snk::hunted::maybe_shade(0);
     SNK_CHECK(168);
-    snakehead::print(name_1, __snk_comp_168_20, value_1, maybe_shade_1 == nullptr);
+    snakehead::print(name_1, snk_h_comp_168_20, value_1, maybe_shade_1 == nullptr);
 }
 
 // L171: def literal_chains() -> None:
@@ -641,13 +641,13 @@ void empty_strs()
     snakehead::str s = "héllo";
     snakehead::list<snakehead::str> parts;
     // L184: print(repr(s[10:]), repr(s[3:1]), repr("".join(parts)), repr(s[::-1][5:]), len(s[2:2] + ""))
-    snakehead::str tmp_1 = snakehead::repr(s.slice(10, snakehead::len(s)));
-    snakehead::str tmp_2 = snakehead::repr(s.slice(3, 1));
-    snakehead::str tmp_3 = snakehead::repr(snakehead::str("").join(parts));
-    snakehead::str tmp_4 = s.slice(nullptr, nullptr, -1);
+    snakehead::str snk_u = snakehead::repr(s.slice(10, snakehead::len(s)));
+    snakehead::str snk_u_1 = snakehead::repr(s.slice(3, 1));
+    snakehead::str snk_u_2 = snakehead::repr(snakehead::str("").join(parts));
+    snakehead::str tmp_1 = s.slice(nullptr, nullptr, -1);
     SNK_CHECK(184);
-    snakehead::print(tmp_1, tmp_2, tmp_3,
-                     snakehead::repr(tmp_4.slice(5, std::int64_t{9223372036854775807})),
+    snakehead::print(snk_u, snk_u_1, snk_u_2,
+                     snakehead::repr(tmp_1.slice(5, std::int64_t{9223372036854775807})),
                      snakehead::len(s.slice(2, 2) + ""));
 }
 
@@ -680,19 +680,19 @@ void unicode_decimals()
                                                             " ٧　"}) {
         SNK_SAFEPOINT(211);
         // L212: print(repr(s), int(s), float(s))
-        snakehead::str tmp_1 = snakehead::repr(s);
-        snakehead::Int tmp_2 = snakehead::parse_int(s);
+        snakehead::str snk_u = snakehead::repr(s);
+        snakehead::Int tmp_1 = snakehead::parse_int(s);
         SNK_CHECK(212);
-        double tmp_3 = snakehead::parse_float(s);
+        double tmp_2 = snakehead::parse_float(s);
         SNK_CHECK(212);
-        snakehead::print(tmp_1, tmp_2, tmp_3);
+        snakehead::print(snk_u, tmp_1, tmp_2);
     }
     // L213: print(float("٣.٥"), float("-١e٢"))
-    double tmp_4 = snakehead::parse_float("٣.٥");
+    double tmp_3 = snakehead::parse_float("٣.٥");
     SNK_CHECK(213);
-    double tmp_5 = snakehead::parse_float("-١e٢");
+    double tmp_4 = snakehead::parse_float("-١e٢");
     SNK_CHECK(213);
-    snakehead::print(tmp_4, tmp_5);
+    snakehead::print(tmp_3, tmp_4);
 }
 
 // L216: def converted_with_spec() -> None:
@@ -733,13 +733,13 @@ void self_holding_dataclass()
     Twig* b = snakehead::init(twig_obj_1.make(), 0,
                               snakehead::list<Twig*>{snakehead::init(snakehead::make<Twig>(), 1, snakehead::list<Twig*>()), snakehead::init(snakehead::make<Twig>(), 2, snakehead::list<Twig*>{snakehead::init(snakehead::make<Twig>(), 3, snakehead::list<Twig*>())})});
     // L237: print(a, a == b, a.kids[1] in b.kids, b.kids.count(Twig(1, [])))
-    bool __snk_print_arg1_237_4 = a->eq_(b);
-    bool __snk_print_arg2_237_4 = snakehead::py_contains(b->kids, a->kids[1]);
-    snakehead::Int __snk_print_arg3_237_4 = snakehead::py_count(b->kids,
+    bool snk_h_print_arg1_237_4 = a->eq_(b);
+    bool snk_h_print_arg2_237_4 = snakehead::py_contains(b->kids, a->kids[1]);
+    snakehead::Int snk_h_print_arg3_237_4 = snakehead::py_count(b->kids,
                                                                 snakehead::init(snakehead::make<Twig>(), 1, snakehead::list<Twig*>()));
-    snakehead::str __snk_print_text0_237_4 = a->str_();
-    snakehead::print(__snk_print_text0_237_4, __snk_print_arg1_237_4, __snk_print_arg2_237_4,
-                     __snk_print_arg3_237_4);
+    snakehead::str snk_h_print_text0_237_4 = a->str_();
+    snakehead::print(snk_h_print_text0_237_4, snk_h_print_arg1_237_4, snk_h_print_arg2_237_4,
+                     snk_h_print_arg3_237_4);
     b->kids[1]->kids[0]->v = 4;
     snakehead::print(a->eq_(b), !a->eq_(b));
 }
@@ -785,22 +785,22 @@ snakehead::list<snakehead::list<snakehead::Int>> triangle(snakehead::Int n)
     snakehead::list<snakehead::list<snakehead::Int>> rows{snakehead::list<snakehead::Int>{1}};
     for (std::int64_t _ = 0; _ < n - 1; ) {
         SNK_SAFEPOINT(266);
-        const std::int64_t __end_1 = snakehead::range_block_end(_, (n - 1).value(), 1);
-        for (; _ < __end_1; _++) {
+        const std::int64_t _end_1 = snakehead::range_block_end(_, (n - 1).value(), 1);
+        for (; _ < _end_1; _++) {
             snakehead::list<snakehead::Int> prev = rows[-1];
             // L268: rows.append([1] + [prev[i] + prev[i + 1] for i in range(len(prev) - 1)] + [1])
             snakehead::list<snakehead::Int> tmp_1 = snakehead::list<snakehead::Int>{1};
-            snakehead::list<snakehead::Int> __snk_comp_268_26;
-            for (std::int64_t __snk_v_i_268_26 = 0; __snk_v_i_268_26 < snakehead::len(prev) - 1; ) {
+            snakehead::list<snakehead::Int> snk_h_comp_268_26;
+            for (std::int64_t snk_h_v_i_268_26 = 0; snk_h_v_i_268_26 < snakehead::len(prev) - 1; ) {
                 SNK_SAFEPOINT(268);
-                const std::int64_t __snk_v_i_268_26_end_1 = snakehead::range_block_end(__snk_v_i_268_26,
+                const std::int64_t snk_h_v_i_268_26_end_1 = snakehead::range_block_end(snk_h_v_i_268_26,
                                                                                        (snakehead::len(prev) - 1).value(),
                                                                                        1);
-                for (; __snk_v_i_268_26 < __snk_v_i_268_26_end_1; __snk_v_i_268_26++) {
-                    __snk_comp_268_26.append(prev.unchecked(__snk_v_i_268_26) + prev.unchecked((snakehead::Int(__snk_v_i_268_26) + 1).value()));
+                for (; snk_h_v_i_268_26 < snk_h_v_i_268_26_end_1; snk_h_v_i_268_26++) {
+                    snk_h_comp_268_26.append(prev.unchecked(snk_h_v_i_268_26) + prev.unchecked((snakehead::Int(snk_h_v_i_268_26) + 1).value()));
                 }
             }
-            snakehead::list<snakehead::Int> tmp_2 = tmp_1 + __snk_comp_268_26;
+            snakehead::list<snakehead::Int> tmp_2 = tmp_1 + snk_h_comp_268_26;
             rows.append(tmp_2 + snakehead::list<snakehead::Int>{1});
         }
     }
@@ -816,14 +816,14 @@ void negative_literal_index()
     // L277: print(triangle(6)[-1], triangle(60)[-1][30], triangle(3)[-2][-1])
     snakehead::list<snakehead::list<snakehead::Int>> triangle_1 = ::snk::hunted::triangle(6);
     SNK_CHECK(277);
-    snakehead::list<snakehead::Int> tmp_1 = triangle_1[-1];
+    snakehead::list<snakehead::Int> snk_u = triangle_1[-1];
     snakehead::list<snakehead::list<snakehead::Int>> triangle_2 = ::snk::hunted::triangle(60);
     SNK_CHECK(277);
-    snakehead::Int tmp_2 = triangle_2[-1][30];
+    snakehead::Int snk_u_1 = triangle_2[-1][30];
     snakehead::list<snakehead::list<snakehead::Int>> triangle_3 = ::snk::hunted::triangle(3);
     SNK_CHECK(277);
-    snakehead::Int tmp_3 = triangle_3[-2][-1];
-    snakehead::print(tmp_1, tmp_2, tmp_3);
+    snakehead::Int snk_u_2 = triangle_3[-2][-1];
+    snakehead::print(snk_u, snk_u_1, snk_u_2);
 }
 
 // L280: def constant_indexes() -> None:
@@ -835,14 +835,14 @@ void constant_indexes()
     // L282: print(triangle(5)[1 + 1], triangle(5)[0 - 1][2 * 2 - 5], triangle(4)[7 // 2][-(1)])
     snakehead::list<snakehead::list<snakehead::Int>> triangle_1 = ::snk::hunted::triangle(5);
     SNK_CHECK(282);
-    snakehead::list<snakehead::Int> tmp_1 = triangle_1[1 + 1];
+    snakehead::list<snakehead::Int> snk_u = triangle_1[1 + 1];
     snakehead::list<snakehead::list<snakehead::Int>> triangle_2 = ::snk::hunted::triangle(5);
     SNK_CHECK(282);
-    snakehead::Int tmp_2 = triangle_2[0 - 1][2 * 2 - 5];
+    snakehead::Int snk_u_1 = triangle_2[0 - 1][2 * 2 - 5];
     snakehead::list<snakehead::list<snakehead::Int>> triangle_3 = ::snk::hunted::triangle(4);
     SNK_CHECK(282);
-    snakehead::Int tmp_3 = triangle_3[3][-1];
-    snakehead::print(tmp_1, tmp_2, tmp_3);
+    snakehead::Int snk_u_2 = triangle_3[3][-1];
+    snakehead::print(snk_u, snk_u_1, snk_u_2);
 }
 
 // L285: def main() -> None:

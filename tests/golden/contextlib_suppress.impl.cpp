@@ -157,13 +157,13 @@ bool lookups::body_1(snakehead::Int& out)
 }
 
 // The machine: runs to the next yield (true) or to the end (false).
-bool lookups::__snk_step(snakehead::Int& out)
+bool lookups::snk_h_step(snakehead::Int& out)
 {
     [[maybe_unused]] static constexpr snakehead::Function fn_{"lookups", "contextlib_suppress.py",
                                                               48};
-    const int __snk_resume = state;
+    const int snk_h_resume = state;
     state = snakehead::running_state;
-    switch (__snk_resume) {
+    switch (snk_h_resume) {
     case snakehead::running_state:
         return snakehead::detail::already_running();
     case 0:
@@ -203,7 +203,7 @@ bool lookups::__snk_step(snakehead::Int& out)
 }
 
 // next() without the running link: for a loop over the generator call, which nothing else holds.
-SNK_ALWAYS_INLINE bool lookups::__snk_next(snakehead::Int& out)
+SNK_ALWAYS_INLINE bool lookups::snk_h_next(snakehead::Int& out)
 {
     if (!snakehead::resume()) {
         if (state != snakehead::running_state)
@@ -212,7 +212,7 @@ SNK_ALWAYS_INLINE bool lookups::__snk_next(snakehead::Int& out)
     }
     snakehead::activation depth_;
     snakehead::resuming(this);
-    return snakehead::suspending(this, __snk_step(out));
+    return snakehead::suspending(this, snk_h_step(out));
 }
 
 // The next value into `out`, or false when the generator is finished.
@@ -220,13 +220,13 @@ bool lookups::next(snakehead::Int& out)
 {
     snakehead::RunningLink running_;
     snakehead::link_running(this, running_);
-    const bool yielded_ = __snk_next(out);
+    const bool yielded_ = snk_h_next(out);
     snakehead::unlink_running(running_);
     return yielded_;
 }
 
 // Lets go of the exceptions it kept, when it has finished.
-void lookups::__snk_release()
+void lookups::snk_h_release()
 {
     this->exc_ = nullptr;
     hexc_1 = nullptr;
@@ -358,15 +358,15 @@ void main()
     });
     SNK_PASS
     // L87: print(list(lookups()))
-    snakehead::list<snakehead::Int> __snk_comp_87_15;
-    snakehead::Int __snk_elt_87_15;
+    snakehead::list<snakehead::Int> snk_h_comp_87_15;
+    snakehead::Int snk_h_elt_87_15;
     ::snk::contextlib_suppress::lookups* lookups_1 = snakehead::make<::snk::contextlib_suppress::lookups>();
     snakehead::try_(
         [&] {
             SNK_FRAME(void);
-            while (lookups_1->__snk_next(__snk_elt_87_15)) {
+            while (lookups_1->snk_h_next(snk_h_elt_87_15)) {
                 SNK_SAFEPOINT(87);
-                __snk_comp_87_15.append(__snk_elt_87_15);
+                snk_h_comp_87_15.append(snk_h_elt_87_15);
             }
             SNK_CHECK(87);
         },
@@ -374,7 +374,7 @@ void main()
             snakehead::close_generator(lookups_1);
         }));
     SNK_PASS
-    snakehead::print(__snk_comp_87_15);
+    snakehead::print(snk_h_comp_87_15);
     Resource* r = snakehead::init(snakehead::make<Resource>(), "a");
     SNK_CHECK(88);
     snakehead::with_(snk_fn_, 89, snakehead::init(closing_obj.make(), r), [&](Resource* same) {
@@ -478,7 +478,7 @@ void main()
 }
 
 // contextlib_suppress.py's top, which the initialisation runs.
-void __snk_top()
+void snk_h_top()
 {
     static constexpr snakehead::Function fn_{"<module>", "contextlib_suppress.py", 1};
     SNK_FRAME(void);
@@ -488,24 +488,24 @@ void __snk_top()
 }
 
 // The module's initialisation (contextlib_suppress.py's top): it runs once, at the first import of the module (again after one that raised).
-void __snk_init()
+void snk_h_init()
 {
-    static bool __snk_done = false;
-    if (__snk_done) {
+    static bool snk_h_done = false;
+    if (snk_h_done) {
         return;
     }
-    __snk_done = true;
-    __snk_top();
+    snk_h_done = true;
+    snk_h_top();
     if (snakehead::raised()) {
-        __snk_done = false;
+        snk_h_done = false;
     }
 }
 
 // L1: """contextlib's suppress, closing and nullcontext (C7, SPEC.md 4.2): suppress of several classes, of a base class catching its subclasses, of none, nested and inside a generator; closing() calling close() however the block ends; nullcontext() with and without a value; an exception class held in a type[BaseException] value and tested with issubclass().""" import sys from collections.abc import Generator from contextlib import closing
-void __snk_start()
+void snk_h_start()
 {
     SNK_LIB_FRAME(void);
-    ::snk::contextlib_suppress::__snk_init();
+    ::snk::contextlib_suppress::snk_h_init();
     SNK_CHECK(1);
 }
 

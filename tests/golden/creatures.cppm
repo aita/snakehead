@@ -78,7 +78,7 @@ struct Tag : snakehead::Object {
     snakehead::str str_();
 
     // (the __eq__ @dataclass generates)
-    virtual bool eq_(const Tag* __snk_other) const;
+    virtual bool eq_(const Tag* snk_h_other) const;
 
     void trace_fields(snakehead::Tracer& t) const;
 };
@@ -97,7 +97,7 @@ struct Badge : Tag {
     snakehead::str repr_() const override;
 
     // (the __eq__ @dataclass generates)
-    bool eq_(const Tag* __snk_other_) const override;
+    bool eq_(const Tag* snk_h_other_) const override;
 
     void trace_fields(snakehead::Tracer& t) const;
 };

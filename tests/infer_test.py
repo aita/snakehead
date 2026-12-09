@@ -45,7 +45,7 @@ def code_lines(d: Path) -> list[str]:
             for ln in f.read_text(encoding="utf-8").splitlines():
                 s = ln.strip()
                 if s and not s.startswith("//"):
-                    # names made from a place (__snk_comp_52_11) are locations, which may move
+                    # names made from a place (snk_h_comp_52_11) are locations, which may move
                     line = re.sub(r"_\d+_\d+\b", "_L_C", re.sub(r"\s*//.*$", "", ln))
                     # the Python line numbers move when a hint line (or the future import)
                     # is inserted; the lowering comparison ignores them (golden/corpus check them)

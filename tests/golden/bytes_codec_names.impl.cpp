@@ -125,15 +125,15 @@ void main()
             SNK_CHECK(46);
             snakehead::bytes tmp_2 = snakehead::encode_named("café", enc, "strict");
             SNK_CHECK(46);
-            snakehead::bytearray tmp_3 = snakehead::bytearray::of_view(tmp_2);
-            snakehead::bytes tmp_4 = snakehead::encode_named("x", enc, "strict");
+            snakehead::bytearray snk_u = snakehead::bytearray::of_view(tmp_2);
+            snakehead::bytes tmp_3 = snakehead::encode_named("x", enc, "strict");
             SNK_CHECK(46);
-            snakehead::print(tmp_1, tmp_3, tmp_4);
+            snakehead::print(tmp_1, snk_u, tmp_3);
             snakehead::str bad = "nope";
             // L48: print(bytes("caf\xe9", bad))
-            snakehead::bytes tmp_5 = snakehead::encode_named("café", bad, "strict");
+            snakehead::bytes tmp_4 = snakehead::encode_named("café", bad, "strict");
             SNK_CHECK(48);
-            snakehead::print(tmp_5);
+            snakehead::print(tmp_4);
         },
         snakehead::except<snakehead::LookupError>([&](snakehead::LookupError* e) {
             snakehead::print(snakehead::type_attr_name(snakehead::type_of(e)));
@@ -141,12 +141,12 @@ void main()
     SNK_PASS
     snakehead::str errs = "strict";
     // L52: print("caf\xe9".encode("utf-8", errs), b"caf\xe9".decode("latin-1", errs))
-    snakehead::bytes tmp_6 = snakehead::encode_named("café", "utf-8", errs);
+    snakehead::bytes tmp_5 = snakehead::encode_named("café", "utf-8", errs);
     SNK_CHECK(52);
-    snakehead::str tmp_7 = snakehead::bytes(std::string_view("caf\351",
+    snakehead::str tmp_6 = snakehead::bytes(std::string_view("caf\351",
                                                              4)).decode_named("latin-1", errs);
     SNK_CHECK(52);
-    snakehead::print(tmp_6, tmp_7);
+    snakehead::print(tmp_5, tmp_6);
 }
 
 }  // namespace snk::bytes_codec_names

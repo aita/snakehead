@@ -175,9 +175,9 @@ void Named::init_()
     SNK_ENTER();
     text = snakehead::shaded("");
     // L58: self.text = "<" + str(self) + ">"
-    snakehead::str __str___1 = str_();
+    snakehead::str _str_1 = str_();
     SNK_CHECK(58);
-    text = snakehead::shaded("<" + __str___1 + ">");
+    text = snakehead::shaded("<" + _str_1 + ">");
 }
 
 // L60: def __str__(self) -> str:
@@ -494,12 +494,12 @@ void FromComprehension::init_(snakehead::list<snakehead::Int> xs)
     SNK_FRAME(void);
     SNK_ENTER();
     // L139: super().__init__(len([x for x in xs]))
-    snakehead::list<snakehead::Int> __snk_comp_139_29;
-    for (snakehead::Int __snk_v_x_139_29 : xs) {
+    snakehead::list<snakehead::Int> snk_h_comp_139_29;
+    for (snakehead::Int snk_h_v_x_139_29 : xs) {
         SNK_SAFEPOINT(139);
-        __snk_comp_139_29.append(__snk_v_x_139_29);
+        snk_h_comp_139_29.append(snk_h_v_x_139_29);
     }
-    Counted::init_(snakehead::len(__snk_comp_139_29));
+    Counted::init_(snakehead::len(snk_h_comp_139_29));
     SNK_CHECK(139);
 }
 
@@ -575,11 +575,11 @@ void main()
     // L143: print(Derived().name, Base().name)
     Derived* derived_1 = snakehead::init(derived_obj.make());
     SNK_CHECK(143);
-    snakehead::str tmp_1 = derived_1->name;
+    snakehead::str snk_u = derived_1->name;
     Base* base_1 = snakehead::init(base_obj.make());
     SNK_CHECK(143);
-    snakehead::str tmp_2 = base_1->name;
-    snakehead::print(tmp_1, tmp_2);
+    snakehead::str snk_u_1 = base_1->name;
+    snakehead::print(snk_u, snk_u_1);
     BigWidget* big = snakehead::init(snakehead::make<BigWidget>(), 3);
     SNK_CHECK(144);
     Widget* plain = snakehead::init(snakehead::make<Widget>(), 3);
@@ -588,46 +588,46 @@ void main()
     // L147: print(Special().text, Named().text)
     Special* special_1 = snakehead::init(special_obj.make());
     SNK_CHECK(147);
-    snakehead::str tmp_3 = special_1->text;
+    snakehead::str snk_u_2 = special_1->text;
     Named* named_1 = snakehead::init(named_obj.make());
     SNK_CHECK(147);
-    snakehead::str tmp_4 = named_1->text;
-    snakehead::print(tmp_3, tmp_4);
+    snakehead::str snk_u_3 = named_1->text;
+    snakehead::print(snk_u_2, snk_u_3);
     // L148: print(Square("sq", side=3.0).area, Circle("c").area, Shape("s").area)
     Square* square_1 = snakehead::init(square_obj.make(), "sq", 0.0, 3.0);
     SNK_CHECK(148);
-    double tmp_5 = square_1->area;
+    double snk_u_4 = square_1->area;
     Circle* circle_1 = snakehead::init(circle_obj.make(), "c", 0.0);
     SNK_CHECK(148);
-    double tmp_6 = circle_1->area;
+    double snk_u_5 = circle_1->area;
     Shape* shape_1 = snakehead::init(shape_obj.make(), "s", 0.0);
     SNK_CHECK(148);
-    double tmp_7 = shape_1->area;
-    snakehead::print(tmp_5, tmp_6, tmp_7);
+    double snk_u_6 = shape_1->area;
+    snakehead::print(snk_u_4, snk_u_5, snk_u_6);
     // L149: print(Leaf("x").tag, Middle("y").tag, Root().tag)
     Leaf* leaf_1 = snakehead::init(leaf_obj.make(), "x");
     SNK_CHECK(149);
-    snakehead::str tmp_8 = leaf_1->tag;
+    snakehead::str snk_u_7 = leaf_1->tag;
     Middle* middle_1 = snakehead::init(middle_obj.make(), "y");
     SNK_CHECK(149);
-    snakehead::str tmp_9 = middle_1->tag;
+    snakehead::str snk_u_8 = middle_1->tag;
     Root* root_1 = snakehead::init(root_obj.make());
     SNK_CHECK(149);
-    snakehead::str tmp_10 = root_1->tag;
-    snakehead::print(tmp_8, tmp_9, tmp_10);
+    snakehead::str snk_u_9 = root_1->tag;
+    snakehead::print(snk_u_7, snk_u_8, snk_u_9);
     // L150: print(Box([1, 2]).n, FromOrder([1, 2]).n, FromComprehension([1, 2]).n)
     Box* box_1 = snakehead::init(box_obj.make(), snakehead::list<snakehead::Int>{1, 2});
     SNK_CHECK(150);
-    snakehead::Int tmp_11 = box_1->n;
+    snakehead::Int snk_u_10 = box_1->n;
     FromOrder* fromorder_1 = snakehead::init(fromorder_obj.make(),
                                              snakehead::list<snakehead::Int>{1, 2});
     SNK_CHECK(150);
-    snakehead::Int tmp_12 = fromorder_1->n;
+    snakehead::Int snk_u_11 = fromorder_1->n;
     FromComprehension* fromcomprehension_1 = snakehead::init(fromcomprehension_obj.make(),
                                                              snakehead::list<snakehead::Int>{1, 2});
     SNK_CHECK(150);
-    snakehead::Int tmp_13 = fromcomprehension_1->n;
-    snakehead::print(tmp_11, tmp_12, tmp_13);
+    snakehead::Int snk_u_12 = fromcomprehension_1->n;
+    snakehead::print(snk_u_10, snk_u_11, snk_u_12);
 }
 
 }  // namespace snk::init_dispatch

@@ -121,12 +121,12 @@ snakehead::str tag(snakehead::str name, snakehead::tuple_of<snakehead::str> valu
     SNK_FRAME(snakehead::str);
     SNK_ENTER();
     // L31: return prefix + name + sep + sep.join([v for v in values]) + end
-    snakehead::list<snakehead::str> __snk_comp_31_42;
-    for (snakehead::str __snk_v_v_31_42 : values) {
+    snakehead::list<snakehead::str> snk_h_comp_31_42;
+    for (snakehead::str snk_h_v_v_31_42 : values) {
         SNK_SAFEPOINT(31);
-        __snk_comp_31_42.append(__snk_v_v_31_42);
+        snk_h_comp_31_42.append(snk_h_v_v_31_42);
     }
-    return prefix + name + sep + sep.join(__snk_comp_31_42) + end;
+    return prefix + name + sep + sep.join(snk_h_comp_31_42) + end;
 }
 
 // L34: def divide(a: int, b: int, /, mode: str = "text") -> str:
@@ -302,15 +302,15 @@ snakehead::list<snakehead::Int> apply(snakehead::fn<snakehead::Int(snakehead::In
     static constexpr snakehead::Function fn_{"apply", "features_params_calls.py", 102};
     SNK_FRAME(snakehead::list<snakehead::Int>);
     SNK_ENTER();
-    snakehead::list<snakehead::Int> __snk_comp_103_11;
-    for (snakehead::Int __snk_v_x_103_11 : xs) {
+    snakehead::list<snakehead::Int> snk_h_comp_103_11;
+    for (snakehead::Int snk_h_v_x_103_11 : xs) {
         SNK_SAFEPOINT(103);
         // L103: [f(x) for x in xs]
-        snakehead::Int result_1 = f(__snk_v_x_103_11);
+        snakehead::Int result_1 = f(snk_h_v_x_103_11);
         SNK_CHECK(103);
-        __snk_comp_103_11.append(result_1);
+        snk_h_comp_103_11.append(result_1);
     }
-    return __snk_comp_103_11;
+    return snk_h_comp_103_11;
 }
 
 // L106: def order(tag_name: str) -> int:
@@ -392,10 +392,10 @@ void main()
     SNK_CHECK(112);
     snakehead::Int bump_2 = ::snk::features_params_calls::bump(2);
     SNK_CHECK(112);
-    snakehead::Int tmp_1 = ::snk::features_params_calls::COUNTER;
+    snakehead::Int snk_u = ::snk::features_params_calls::COUNTER;
     snakehead::Int bump_3 = ::snk::features_params_calls::bump(1);
     SNK_CHECK(112);
-    snakehead::print(bump_1, bump_2, tmp_1, bump_3);
+    snakehead::print(bump_1, bump_2, snk_u, bump_3);
     // L113: print(set_label("new"), LABEL)
     snakehead::str set_label_1 = ::snk::features_params_calls::set_label("new");
     SNK_CHECK(113);
@@ -530,7 +530,7 @@ void main()
 }
 
 // features_params_calls.py's top, which the initialisation runs.
-void __snk_top()
+void snk_h_top()
 {
     static constexpr snakehead::Function fn_{"<module>", "features_params_calls.py", 1};
     SNK_FRAME(void);
@@ -542,29 +542,29 @@ void __snk_top()
 }
 
 // The module's initialisation (features_params_calls.py's top): it runs once, at the first import of the module (again after one that raised).
-void __snk_init()
+void snk_h_init()
 {
-    static bool __snk_done = false;
-    if (__snk_done) {
+    static bool snk_h_done = false;
+    if (snk_h_done) {
         return;
     }
-    __snk_done = true;
-    static bool __snk_rooted = false;
-    if (!__snk_rooted) {
-        __snk_rooted = true;
-        snakehead::add_root_tracer(&__snk_trace, nullptr);
+    snk_h_done = true;
+    static bool snk_h_rooted = false;
+    if (!snk_h_rooted) {
+        snk_h_rooted = true;
+        snakehead::add_root_tracer(&snk_h_trace, nullptr);
     }
-    __snk_top();
+    snk_h_top();
     if (snakehead::raised()) {
-        __snk_done = false;
+        snk_h_done = false;
     }
 }
 
 // L7: COUNTER = 0 LABEL = "start" def bump(step: int = 1) -> int:
-void __snk_start()
+void snk_h_start()
 {
     SNK_LIB_FRAME(void);
-    ::snk::features_params_calls::__snk_init();
+    ::snk::features_params_calls::snk_h_init();
     SNK_CHECK(7);
 }
 

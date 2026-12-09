@@ -112,10 +112,10 @@ void main()
         snakehead::except<snakehead::ValueError>([&](snakehead::ValueError* e) {
             SNK_FRAME(void);
             // L39: print("again", e, handled())
-            snakehead::str __snk_print_arg2_39_8 = ::snk::exception_reraise::handled();
+            snakehead::str snk_h_print_arg2_39_8 = ::snk::exception_reraise::handled();
             SNK_CHECK(39);
-            snakehead::str __snk_print_text1_39_8 = snakehead::exception_str(e);
-            snakehead::print("again", __snk_print_text1_39_8, __snk_print_arg2_39_8);
+            snakehead::str snk_h_print_text1_39_8 = snakehead::exception_str(e);
+            snakehead::print("again", snk_h_print_text1_39_8, snk_h_print_arg2_39_8);
         }));
     SNK_PASS
     // L40: print(handled())
@@ -201,10 +201,10 @@ void main()
         snakehead::except<snakehead::LookupError>([&](snakehead::LookupError* e) {
             SNK_FRAME(void);
             // L63: print(repr(e), e.__notes__)
-            snakehead::str tmp_1 = snakehead::exception_repr(e);
-            snakehead::list<snakehead::str> tmp_2 = snakehead::exception_notes(e);
+            snakehead::str snk_u = snakehead::exception_repr(e);
+            snakehead::list<snakehead::str> tmp_1 = snakehead::exception_notes(e);
             SNK_CHECK(63);
-            snakehead::print(tmp_1, tmp_2);
+            snakehead::print(snk_u, tmp_1);
         }));
     SNK_PASS
     Note* n = snakehead::exception_with<Note>(snakehead::box(snakehead::str("with notes")));
@@ -212,9 +212,9 @@ void main()
         [&] {
             SNK_FRAME(void);
             // L66: print(n.__notes__)
-            snakehead::list<snakehead::str> tmp_3 = snakehead::exception_notes(n);
+            snakehead::list<snakehead::str> tmp_2 = snakehead::exception_notes(n);
             SNK_CHECK(66);
-            snakehead::print(tmp_3);
+            snakehead::print(tmp_2);
         },
         snakehead::except<snakehead::AttributeError>([&](snakehead::AttributeError* a) {
             snakehead::print("AttributeError:", snakehead::exception_str(a));
@@ -223,11 +223,11 @@ void main()
     snakehead::exception_add_note(n, "first");
     snakehead::exception_add_note(n, "second");
     // L71: print(n.__notes__, len(n.__notes__))
+    snakehead::list<snakehead::str> tmp_3 = snakehead::exception_notes(n);
+    SNK_CHECK(71);
     snakehead::list<snakehead::str> tmp_4 = snakehead::exception_notes(n);
     SNK_CHECK(71);
-    snakehead::list<snakehead::str> tmp_5 = snakehead::exception_notes(n);
-    SNK_CHECK(71);
-    snakehead::print(tmp_4, snakehead::len(tmp_5));
+    snakehead::print(tmp_3, snakehead::len(tmp_4));
     snakehead::try_(
         [&] {
             SNK_FRAME(void);
@@ -237,16 +237,16 @@ void main()
         snakehead::except<Note>([&](Note* caught) {
             SNK_FRAME(void);
             // L75: print(caught is n, caught.__notes__)
-            bool tmp_6 = snakehead::same_object(caught, n);
-            snakehead::list<snakehead::str> tmp_7 = snakehead::exception_notes(caught);
+            bool snk_u_1 = snakehead::same_object(caught, n);
+            snakehead::list<snakehead::str> tmp_5 = snakehead::exception_notes(caught);
             SNK_CHECK(75);
-            snakehead::print(tmp_6, tmp_7);
+            snakehead::print(snk_u_1, tmp_5);
         }));
     SNK_PASS
 }
 
 // exception_reraise.py's top, which the initialisation runs.
-void __snk_top()
+void snk_h_top()
 {
     static constexpr snakehead::Function fn_{"<module>", "exception_reraise.py", 1};
     SNK_FRAME(void);
@@ -256,24 +256,24 @@ void __snk_top()
 }
 
 // The module's initialisation (exception_reraise.py's top): it runs once, at the first import of the module (again after one that raised).
-void __snk_init()
+void snk_h_init()
 {
-    static bool __snk_done = false;
-    if (__snk_done) {
+    static bool snk_h_done = false;
+    if (snk_h_done) {
         return;
     }
-    __snk_done = true;
-    __snk_top();
+    snk_h_done = true;
+    snk_h_top();
     if (snakehead::raised()) {
-        __snk_done = false;
+        snk_h_done = false;
     }
 }
 
 // L78: main()
-void __snk_start()
+void snk_h_start()
 {
     SNK_LIB_FRAME(void);
-    ::snk::exception_reraise::__snk_init();
+    ::snk::exception_reraise::snk_h_init();
     SNK_CHECK(78);
 }
 

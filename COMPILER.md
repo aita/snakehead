@@ -235,31 +235,54 @@ constants, Enums, exceptions, generators and generic functions, as in one module
   module imports the C++ modules of the Python modules it imports and of any
   other module whose names its C++ writes, and names them fully qualified
   (`::snk::geometry::vec::Vec`), since a local or a namespace may share the name. Parts are made
-  identifiers without C++'s reserved double underscores: a package's `__main__` is `__snk_u_main`.
+  identifiers without C++'s reserved double underscores: a package's `__main__` is `snk_u_main`.
   `snakehead build` compiles each module's interface after the ones it imports, its
   implementation unit after its own interface, then `<program>_main.cpp`, and
   links them; `snakehead cpp` writes them all and one source map with a `file` section each. The
   executable is named after the first module, or after the package.
+- **No reserved identifiers.** The generated C++ uses no identifier
+  C++ reserves ([lex.name]: one holding `__` anywhere, one beginning with `_` and a capital, and
+  at global scope one beginning with `_`; the compilers' own macros it tests, `__GNUC__`,
+  `__clang__`, are not its identifiers). Nor do the runtime's headers. The corpus test builds
+  every clang program with `-Wreserved-identifier -Werror=reserved-identifier`
+  (`tests/corpus_test.py`, `RESERVED_FLAGS`), and the golden test fails on such an identifier in
+  a golden file (`tests/golden_test.py`, `reserved_identifiers`). The scheme, all in
+  `Semantic.Names`: the C++ names that begin with `snk_` are the compiler's (`snk_h_`, its own
+  names; `snk_u_`, escaped Python names) and the runtime's (`snk_ret_`, `snk_fn_`, `snk_onward_` of
+  `snakehead/check.hpp`'s frame macros), and every Python name beginning with `snk_` is escaped,
+  so none of them meets a program's name. `Names.spell` writes a name without `__` and without a
+  leading underscore, one to one: an underscore after a letter or digit stays, any other is `Zu`,
+  and a `Z` is `ZZ` (`__init__` -> `ZuZuinit_Zu`).
 - **Names the compiler makes.** The locals the checker makes itself (`Context.Hidden`: a
   comprehension's list, a match statement's subject, the arguments of `"...".format(...)`, ...)
   are named with a leading `$`, which no Python name holds, so its scopes never mix them with a
-  program's; in C++ they begin with `__snk_` (`__snk_comp_12_8`), which no Python name
-  becomes (a name with two leading underscores moves them to the end, `__x` -> `x__`). A
-  comprehension's own variable `j` is `__snk_v_j_12_8` in C++. So a program may name its
-  variables anything, `_comp_12_8` too (tests/cases/hidden_names.py). These generated names hold
-  `__`, which C++ reserves to the implementation; the supported compilers accept them, and the
-  visible module namespaces do not use `__` (`snk::`). Changing them is deferred.
+  program's; in C++ they are `snk_h_` and the rest spelled by `Names.spell` (`snk_h_comp_12_8`),
+  which no Python name becomes (one beginning with `snk_` is escaped). A comprehension's own
+  variable `j` is `snk_h_v_j_12_8` in C++, its `_` `snk_h_v_ZuZu12_8`. So a program may name its
+  variables anything, `_comp_12_8`, `snk_h_comp_12_8` and `__snk_comp_12_8` too
+  (tests/cases/hidden_names.py). A fresh local the lowering numbers (`Lctx.fresh`: `x_seq_1`,
+  `value_1`) is made from a stem without a run of underscores, a trailing one or a leading one
+  before a capital (`Lctx.fresh_stem`), numbered against every name of the function.
 - **Program names in C++.** Each Python name has its own C++ name (`Names.cpp`). Most
-  keep their spelling; a keyword takes a trailing underscore (`type` -> `type_`); a name C++
-  reserves moves its leading underscores to the end (`_OFFSET` -> `OFFSET_`, `__x` -> `x__`).
-  A name those forms could meet, or that would not be an identifier, is escaped to `__snk_u_`
-  and the name: one ending in two underscores (`x__`); one ending in one whose stem is a
-  keyword a Python name can spell or begins with a capital (`type_`, `OFFSET_`); a reserved
-  one ending in an underscore (`__x_`, against `___x`), whose stem is a keyword (`_NULL`) or
-  begins with a digit (`__1`); one spelled as a member a class struct gets for a dunder method
-  or a generated one (`repr_`, `init_`, `eq_`, `Names.member_stems`). The members every
-  class struct has (`gc_type`, `trace_fields`, `descriptor`) are treated as keywords. No hidden
-  name begins with `u_` (tests/cases/name_spellings.py).
+  keep their spelling, `_x` and `x_` too; a keyword takes a trailing underscore (`type` ->
+  `type_`); a name with one leading underscore and a capital moves it to the end (`_OFFSET` ->
+  `OFFSET_`). A name those forms could meet, and a name C++ reserves, is escaped to `snk_u_` and
+  the name spelled by `Names.spell` (`Names.escape`): one with two or more leading underscores
+  (`__x` -> `snk_u_ZuZux`, `__init__`), with `__` inside (`a__b` -> `snk_u_a_Zub`) or at the end
+  (`x__`, `_x__`); two or more underscores alone (`__`; `_` stays); one ending in one underscore
+  whose stem is a keyword a Python name can spell or begins with a capital (`type_`, `OFFSET_`);
+  one with a leading underscore and a capital that ends in an underscore or whose stem is a
+  keyword (`_X_`, `_NULL`); one spelled as a member a class struct gets for a dunder method or a
+  generated one (`repr_`, `init_`, `eq_`, `Names.member_stems`); and one beginning with
+  `snk_`. The members every class struct has (`gc_type`, `trace_fields`, `descriptor`) are
+  treated as keywords (tests/cases/name_spellings.py). What a program sees keeps the Python
+  names: repr, tracebacks, error messages, `.snki`, the source map's Python side; the source
+  map's C++ side has the C++ names. A name the compiler composes from C++ names and words (a
+  generator method's struct from its class and its name, an Enum's descriptor `Color_type_`, a
+  class's `Shape_hooks_` and tables, a protocol's `P_area_`) is joined by `Names.join`: an
+  underscore between them, and a run of underscores where they meet keeps its first and spells
+  the others `Zu` (`Account_Zucontextmanager_transaction` for `Account._contextmanager_transaction`,
+  `Shape_Zuhooks_` for a class `_Shape`, whose C++ name is `Shape_`), so it holds no `__` either.
   A name the compiler composes from a class's name (an Enum's `Suit_str_`) is composed from
   its C++ name, so it is not escaped again. Code names a module function fully qualified, in
   its own module too (`::snk::pk::m2::name(r)`, `Cnames.func_cpp`): unqualified, a call also looks
@@ -274,20 +297,20 @@ constants, Enums, exceptions, generators and generic functions, as in one module
     - Its contents can change (`REGISTRY.append(p)`), and so can its binding: at the top, and in a function that declares it `global`.
     - A bare `x: int` is rejected: it binds nothing.
   - **Who reads it.** Functions and methods of the module, and other modules through `m.x` and `from m import x`.
-  - **The initialisation.** Each module with variables, or importing a module that has an initialisation, gets one: the function `$init` (C++ `__snk_init`), checked as the body of a function whose locals are the module variables (`Check.module_init`).
+  - **The initialisation.** Each module with variables, or importing a module that has an initialisation, gets one: the function `$init` (C++ `snk_h_init`), checked as the body of a function whose locals are the module variables (`Check.module_init`).
     - It runs the module's top once, under a static flag: its imports of the program's modules (the loader leaves a marker, `$import("m")`, where each was), its assignments and its other statements, in source order.
     - A top that raised runs again at the next import, as in CPython, which does not keep a module whose top raised: the flag is cleared when it raises.
     - Importing `a.b.c` runs the `__init__.py` of `a`, then of `a.b`, before `a.b.c` (`Front.parent_packages`), as CPython does; a package whose `__init__.py` is still running (it imports its own submodule) is not run again.
     - So the order is CPython's: an imported module's top runs before the next statement of the module importing it, and a diamond of imports runs one top once.
-    - An import inside a function runs the module's initialisation where it is, at the first call that reaches it. The generated main runs `__snk_start`: the first module's initialisation, then the main guard's function.
+    - An import inside a function runs the module's initialisation where it is, at the first call that reaches it. The generated main runs `snk_h_start`: the first module's initialisation, then the main guard's function.
     - When statements of the initialisation follow the main guard, the guard's call runs where the guard is, inside the initialisation, as in CPython: the statements after it run after the call.
     - A module without variables gets nothing, and its C++ does not change.
   - **Its C++.** The variables are `inline T name{};` at namespace scope (also in the header form's header), private ones in the module's exported part too (MSVC does not define an inline variable of a module interface that is not exported; no other module may name it, `Restrictions`): after the classes, whose types they may hold, before the out-of-line methods, the generators and the functions.
     - A list, dict, set or frozenset (alone or in a tuple) starts null (`snakehead::list<T>::of_object(nullptr)`) and is allocated by its assignment in the initialisation: nothing is allocated during static initialisation, where it would be on the heap unrooted until the initialisation registers the tracer. A union holding None (`list[int] | None`) starts as None, another union as its first member's value (`Decls.var_decl`).
-    - Every read and assignment names a variable fully qualified (`::__snk_u_m::name`), in its own module too: in a method, a member of the class with the same name (a field, a method) would hide the unqualified name.
-    - The top is the function `__snk_top`. `__snk_init` checks the flag, registers the tracer once, calls it, and clears the flag if it raised.
+    - Every read and assignment names a variable fully qualified (`::snk_u_m::name`), in its own module too: in a method, a member of the class with the same name (a field, a method) would hide the unqualified name.
+    - The top is the function `snk_h_top`. `snk_h_init` checks the flag, registers the tracer once, calls it, and clears the flag if it raised.
     - A method that reads one is defined out of line (`Module_order`).
-    - Those holding references are roots of the collector: the module's `__snk_trace`, which its initialisation registers (`snakehead::add_root_tracer`). An assignment shades the value (the write barrier), and a value stored into one escapes (`Escape`).
+    - Those holding references are roots of the collector: the module's `snk_h_trace`, which its initialisation registers (`snakehead::add_root_tracer`). An assignment shades the value (the write barrier), and a value stored into one escapes (`Escape`).
   - **Read before it is defined.** Where CPython's top would raise NameError, compiling rejects the program (`Check.check_init_order`). The statements checked are the initialisation's, then the main guard's call where it runs after them (what `main()` calls runs before the definitions after the guard). The code each statement runs is followed, and the reader is named:
     - the calls, a method's overrides in the subclasses, a constructor's `__init__` and a dataclass's `__post_init__` (its own or a base's);
     - the dunder methods an operation calls implicitly, only those it calls: `__hash__` and `__eq__` of a dict's or a set's keys (a literal's keys, `d[k]`, `d[k] = v`, `del d[k]`, `in`, `hash()`, `frozenset()`), `__eq__` and `__ne__` for `==` and `in` of a list, the order methods for `<` and the others and for `sorted()`, `min()` and `max()` (of the key's results when there is a key), the text methods for `str()`, `repr()`, `print()`, f-strings and `format()`, `__len__` and `__bool__` for `len()` and truth; all of them for the runtime's other operations on containers of objects. A value put in a dict or a list calls nothing;
@@ -423,7 +446,7 @@ constants, Enums, exceptions, generators and generic functions, as in one module
     rebinding in `m` is not seen, as in CPython (`tests/cycles/copied`). A def, class or
     constant stays an alias. Inside a function, the import copies too, into a local assigned
     after the import's marker (`Front.fn_copies`, `tests/cycles/fncopy`).
-  - Initialisation follows CPython: each member's `__snk_init` sets its flag and then runs
+  - Initialisation follows CPython: each member's `snk_h_init` sets its flag and then runs
     its top, and an import inside it runs the imported member's, as between modules outside
     a cycle.
 
@@ -552,11 +575,13 @@ supported module is Snakehead source shipped with the compiler in `stdlib/` (`St
   named `str` would be `snakehead::str`, the runtime's class). The standard module `time`
   (`::snk::time`) and a module of the program named `time_.py` (`::snk::time_`) are two
   namespaces. The C++ module and its files keep the module's Python name (`dup2.cppm`,
-  `export module dup2;`), but for `main.py`, the C++ module is `__snk_u_main` (the entry point's
-  file), and for `snakehead_impl.py`, `__snk_u_snakehead_impl` (the runtime's implementation unit
+  `export module dup2;`), but for `main.py`, the C++ module is `snk_u_main` (the entry point's
+  file), and for `snakehead_impl.py`, `snk_u_snakehead_impl` (the runtime's implementation unit
   is built to `snakehead_impl.o`, and the module's object was the same file before); their
-  namespaces are `snk::__snk_u_main` and `snk::__snk_u_snakehead_impl` (the module-name escape,
-  which clang's `-Wno-reserved-module-identifier` covers, is not a namespace choice).
+  namespaces are `snk::snk_u_main` and `snk::snk_u_snakehead_impl` (`Names.escape`, which
+  reserves nothing since; before, the module name was `__snk_u_main`). clang keeps
+  `-Wno-reserved-module-identifier` for a module named `std` and digits (`std2.py`), which clang
+  reserves for the standard library's modules and Snakehead does not rename.
 - **A fault inside a standard module** is reported at its line in `stdlib/` (CPython's heapq,
   bisect, itertools and functools are C, so its traceback names the caller's line instead);
   the exception type is CPython's (`tests/expect/stdlib`). The maintainer accepted this as a
@@ -916,14 +941,14 @@ runs, and `Driver.Timings` reports them at the end of the build:
 - **The digest is independent of where the function is (B6, part 1).** Lowering
   puts Python lines and columns into the generated code, not only into comments: every
   function's `fn_` (its def line) and each test's line since C1 part 4, closure and lambda
-  structs (`lambda_closure_76_15`), comprehension temporaries (`__snk_comp_72_13`), and the
+  structs (`lambda_closure_76_15`), comprehension temporaries (`snk_h_comp_72_13`), and the
   line constants the assert, enum lookup and overflow helpers take (`lexpr.ml`, `lctx.ml`).
   The digests now drop the positions:
   - a Python line the code carries only for an error is a `Cpp.Line` (or a test's line, or the
     `fn_`'s) and `Cppgen.Emit.src_lines` prints it as 0 for a digest;
   - a closure's struct is named by an ordinal within the module (`Cnames.closure_struct`,
     `lambda_closure_0`) instead of its line and column, so the generated C++ is stable too;
-  - the locals the compiler makes (`__snk_...`) are named by their first appearance in the
+  - the locals the compiler makes (`snk_h_...`) are named by their first appearance in the
     function's code (`Cppgen.Emit.canonical_hidden`), not by their line;
   - a class template's member gets one key whether defined in the class (`Tagged::trace_fields`)
     or outside it (`Tagged<T>::init_`).
@@ -2131,9 +2156,9 @@ are rejected.
   (`tests/cases/generic_class_constrained.py`).
 - With only some type parameters constrained the function is written as overloads, one
   per combination of the constrained ones, with the unconstrained ones still template
-  parameters (`template <class U> snakehead::Int __snk_twice_mono(snakehead::Int x, U y)`);
+  parameters (`template <class U> snakehead::Int snk_h_twice_mono(snakehead::Int x, U y)`);
   the function template forwards to the overload the constrained types pick
-  (`template <class T, class U> T twice(T x, U y) { return __snk_twice_mono(x, y); }`), so
+  (`template <class T, class U> T twice(T x, U y) { return snk_h_twice_mono(x, y); }`), so
   calls and function values still name all the type arguments. A body that checks with the
   type parameters as they are stays one template
   (`tests/cases/generic_partial_constrained.py`).
@@ -2277,7 +2302,7 @@ the whole grammar (tests/parser/cases/match_syntax.py and CPython's own test_pat
 same tree as CPython's `ast`).
 
 - The subject is evaluated once: a local not bound by any pattern is used as it is (and is what
-  the cases narrow), anything else goes into a hidden local (`__snk_subject_12_4`). `match a, b:`
+  the cases narrow), anything else goes into a hidden local (`snk_h_subject_12_4`). `match a, b:`
   evaluates each element once and matches the sequence patterns element by element; a tuple
   subject is taken apart once where a case matches its elements.
 - Patterns, each as its test: a literal (`==`, with `isinstance` first on a union: `case 0` of an
@@ -4060,13 +4085,13 @@ types: `-> Iterator[int]` is `Generator<snakehead::Int, snakehead::NoneType, sna
 base holds `state` (0 before it starts, -1 when finished, `snakehead::running_state` while it
 runs), `sent` (an `S | None`), `returned` and `exc_`, the exception it handles across its
 suspensions; `Iterator[Y]` values are `snakehead::Iterator<Y>*`, its base, and `Generator[Y, S,
-R]` values `snakehead::Generator<Y, S, R>*`. `__snk_next(out)` counts the depth, then
+R]` values `snakehead::Generator<Y, S, R>*`. `snk_h_next(out)` counts the depth, then
 `snakehead::resuming` (its `exc_` becomes the one being handled), runs the machine
-`__snk_step(out)` (whose first case raises ValueError, "generator already executing", for a
+`snk_h_step(out)` (whose first case raises ValueError, "generator already executing", for a
 generator resumed while it runs), and `snakehead::suspending(this, ...)` puts the caller's
 handled exception back. `next()`, the virtual one, also makes it the thread's running generator
-(`Context::running`, by a link in its frame) around `__snk_next`; a loop over a generator call
-calls `__snk_next` itself (nothing else holds that generator, so nothing resumes it while it
+(`Context::running`, by a link in its frame) around `snk_h_next`; a loop over a generator call
+calls `snk_h_next` itself (nothing else holds that generator, so nothing resumes it while it
 runs or after an error left it), and it is always inlined (`SNK_ALWAYS_INLINE`, clang). The
 machine leaving with an exception (`state = -1; return snakehead::raised_out(this);`) turns a
 StopIteration into `RuntimeError("generator raised StopIteration")` (PEP 479; "coroutine
@@ -4815,9 +4840,9 @@ is narrowed), and OSError's `[Errno n]` text.
   CPython's `_PyErr_ChainStackItem`), so its `__context__` is what the generator handles where it
   is suspended (a yield from: the outer generator's). A finished generator lets go of `exc_`
   and its regions' and clauses' exceptions (`hexc_k`, `hprev_k`, `held_k`, `fprev_k`):
-  `suspending()` calls its generated `__snk_release()` (`holds_exc`). Past the depth limit a
+  `suspending()` calls its generated `snk_h_release()` (`holds_exc`). Past the depth limit a
   running generator is left running, so a re-entry there still raises ValueError.
-- *Running, finished and the jumps.* While `__snk_step` runs the state is `running_state`, so a
+- *Running, finished and the jumps.* While `snk_h_step` runs the state is `running_state`, so a
   resumption raises ValueError: the machine's first case (`case snakehead::running_state:`), not
   a test before it, which kept a loop over an inlined generator from keeping its shape (0.4 ns a
   resumption against 2.9). A jump past a generator's `next()` (an error caught further out) would
@@ -4826,7 +4851,7 @@ is narrowed), and OSError's `[Errno n]` text.
   notes the innermost, and a jump to a record marks those above it finished (`finish_running`)
   before `longjmp`, as an exception leaving them does. The link is two stores to the thread's
   context, which also kept an inlined loop from keeping its shape: a loop over a generator call
-  calls `__snk_next`, without it.
+  calls `snk_h_next`, without it.
 - *StopIteration and PEP 479*: `raised_out()`, where the machine leaves with an exception (a
   cold call on a path already taken only then; a test in `suspending()` cost every resumption
   of an inlined loop 2.5 ns), tests the pending exception's class and raises the
@@ -5454,7 +5479,7 @@ frames. A shipped binary contains its scripts' function names, file names and li
 **Built (E3).** Two kinds of entries make an exception's traceback. The constant ones
 are (c) above: `SNK_CHECK`, `SNK_RAISE` and `SNK_REQUIRE` add them with `tb_here(&fn_, line)`, in
 framed functions and, since E3, in the generator machines too (`body_k`, `finally_k` and
-`__snk_step` have a `fn_` of the generator's name, and their unframed tests add the entry). A
+`snk_h_step` have a `fn_` of the generator's name, and their unframed tests add the entry). A
 fault, an operation's error that still jumps to its recovery record (4.7), leaves frames with
 no test, so the jump records them as native entries: `unwind()` walks the stack from the
 faulting frame up to the frame holding the record (`_Unwind_Backtrace` on Linux,

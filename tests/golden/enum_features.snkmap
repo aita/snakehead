@@ -32,31 +32,31 @@ f 28 41 61 describe
 117 88 colors = [c for c in Color]
 123 89 crimson = Color.CRIMSON
 125 90 print(crimson, crimson is Color.RED, Color.LIME.name, Color(2), Color["CRIMSON"], len(Color), colors)
-133 91 print(Color.parse("blue"), Color.first(), Color.count(), Color.RED.warm, Color.BLUE.warm)
-145 92 print(Color.RED.mix(Color.LIME), Color.GREEN.parse("red"))
-151 93 print(Suit.HEARTS, repr(Suit.SPADES), [Suit.HEARTS, Suit.SPADES], f"{Suit.SPADES}", str(Suit.HEARTS))
-165 94 print(Perm(8))
-f 45 170 70 main
-173 29 def parse(s: str) -> "Color":
-179 30 return Color[s.upper()]
-f 174 185 29 Color_parse
-188 33 def first(cls) -> "Color":
-193 34 for c in cls:
-195 35 return c
-197 36 return cls.RED
-f 189 198 33 Color_first
-201 39 def count(cls) -> int:
-206 40 return len(cls)
-f 202 207 39 Color_count
-210 43 def warm(self) -> bool:
-215 44 return self is Color.RED
-f 211 216 43 Color_warm
-219 46 def mix(self, other: "Color") -> str:
-224 47 return self.name + "+" + other.name
-f 220 225 46 Color_mix
-228 54 def __str__(self) -> str:
-233 55 return self.name.lower()
-f 229 234 54 Suit_str_
-237 57 def __repr__(self) -> str:
-242 58 return "Suit(" + self.value + ")"
-f 238 243 57 Suit_repr_
+134 91 print(Color.parse("blue"), Color.first(), Color.count(), Color.RED.warm, Color.BLUE.warm)
+146 92 print(Color.RED.mix(Color.LIME), Color.GREEN.parse("red"))
+152 93 print(Suit.HEARTS, repr(Suit.SPADES), [Suit.HEARTS, Suit.SPADES], f"{Suit.SPADES}", str(Suit.HEARTS))
+166 94 print(Perm(8))
+f 45 171 70 main
+174 29 def parse(s: str) -> "Color":
+180 30 return Color[s.upper()]
+f 175 186 29 Color_parse
+189 33 def first(cls) -> "Color":
+194 34 for c in cls:
+196 35 return c
+198 36 return cls.RED
+f 190 199 33 Color_first
+202 39 def count(cls) -> int:
+207 40 return len(cls)
+f 203 208 39 Color_count
+211 43 def warm(self) -> bool:
+216 44 return self is Color.RED
+f 212 217 43 Color_warm
+220 46 def mix(self, other: "Color") -> str:
+225 47 return self.name + "+" + other.name
+f 221 226 46 Color_mix
+229 54 def __str__(self) -> str:
+234 55 return self.name.lower()
+f 230 235 54 Suit_str_
+238 57 def __repr__(self) -> str:
+243 58 return "Suit(" + self.value + ")"
+f 239 244 57 Suit_repr_

@@ -26,9 +26,9 @@ snakehead::str Reg::repr_() const
 }
 
 // (the __eq__ @dataclass generates)
-bool Reg::eq_(const Reg& __snk_other) const
+bool Reg::eq_(const Reg& snk_h_other) const
 {
-    return num == __snk_other.num;
+    return num == snk_h_other.num;
 }
 
 void Reg::trace_fields(snakehead::Tracer& t) const
@@ -53,10 +53,10 @@ snakehead::str Mem::repr_() const
 }
 
 // (the __eq__ @dataclass generates)
-bool Mem::eq_(const Mem* __snk_other) const
+bool Mem::eq_(const Mem* snk_h_other) const
 {
-    return this == __snk_other || snakehead::py_eq(base,
-                                                   __snk_other->base) && disp == __snk_other->disp;
+    return this == snk_h_other || snakehead::py_eq(base,
+                                                   snk_h_other->base) && disp == snk_h_other->disp;
 }
 
 void Mem::trace_fields(snakehead::Tracer& t) const

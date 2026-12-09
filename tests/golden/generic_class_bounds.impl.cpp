@@ -137,13 +137,13 @@ void main()
     floats->add(0.25);
     SNK_CHECK(68);
     // L69: print(ints.total, ints.over(5), floats.total, floats.over(1.0))
-    snakehead::Int tmp_1 = ints->total;
+    snakehead::Int snk_u = ints->total;
     bool over_1 = ints->over(5);
     SNK_CHECK(69);
-    double tmp_2 = floats->total;
+    double snk_u_1 = floats->total;
     bool over_2 = floats->over(1.0);
     SNK_CHECK(69);
-    snakehead::print(tmp_1, over_1, tmp_2, over_2);
+    snakehead::print(snk_u, over_1, snk_u_1, over_2);
 }
 
 }  // namespace snk::generic_class_bounds

@@ -55,12 +55,12 @@ snakehead::str World::names()
     SNK_FRAME(snakehead::str);
     SNK_ENTER();
     // L19: return ", ".join(u.name for u in self.units)
-    snakehead::list<snakehead::str> __snk_comp_19_24;
-    for (::snk::cyclepkg::units::Unit* __snk_v_u_19_24 : units) {
+    snakehead::list<snakehead::str> snk_h_comp_19_24;
+    for (::snk::cyclepkg::units::Unit* snk_h_v_u_19_24 : units) {
         SNK_SAFEPOINT(19);
-        __snk_comp_19_24.append(__snk_v_u_19_24->name);
+        snk_h_comp_19_24.append(snk_h_v_u_19_24->name);
     }
-    return snakehead::str(", ").join(__snk_comp_19_24);
+    return snakehead::str(", ").join(snk_h_comp_19_24);
 }
 
 void World::trace_fields(snakehead::Tracer& t) const
@@ -77,26 +77,26 @@ const snakehead::Descriptor World::descriptor{"cyclepkg.world.World", nullptr, &
                                               snakehead::object_offset_of<World>};
 
 // cyclepkg/world.py's top, which the initialisation runs.
-void __snk_top()
+void snk_h_top()
 {
     static constexpr snakehead::Function fn_{"<module>", "cyclepkg/world.py", 1};
     SNK_FRAME(void);
     SNK_ENTER();
-    ::snk::cyclepkg::units::__snk_init();
+    ::snk::cyclepkg::units::snk_h_init();
     SNK_CHECK(2);
 }
 
 // The module's initialisation (cyclepkg/world.py's top): it runs once, at the first import of the module (again after one that raised).
-void __snk_init()
+void snk_h_init()
 {
-    static bool __snk_done = false;
-    if (__snk_done) {
+    static bool snk_h_done = false;
+    if (snk_h_done) {
         return;
     }
-    __snk_done = true;
-    __snk_top();
+    snk_h_done = true;
+    snk_h_top();
     if (snakehead::raised()) {
-        __snk_done = false;
+        snk_h_done = false;
     }
 }
 

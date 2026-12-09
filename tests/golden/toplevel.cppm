@@ -21,10 +21,10 @@ export namespace snk::toplevel {
 
 inline snakehead::Int TOTAL{};
 inline snakehead::Int i{};
-inline bool __snk_set_i{};
+inline bool snk_h_set_i{};
 inline snakehead::list<snakehead::str> NAMES = snakehead::list<snakehead::str>::of_object(nullptr);
 inline snakehead::str w{};
-inline bool __snk_set_w{};
+inline bool snk_h_set_w{};
 inline snakehead::Int A{};
 inline snakehead::str B{};
 inline snakehead::list<snakehead::Int> C = snakehead::list<snakehead::Int>::of_object(nullptr);
@@ -38,24 +38,24 @@ inline snakehead::Int VAL{};
 void main();
 
 // The module variables that hold references: roots of the collector.
-inline void __snk_trace(snakehead::Tracer& __snk_tracer, void*) noexcept
+inline void snk_h_trace(snakehead::Tracer& snk_h_tracer, void*) noexcept
 {
-    snakehead::trace(__snk_tracer, NAMES);
-    snakehead::trace(__snk_tracer, w);
-    snakehead::trace(__snk_tracer, B);
-    snakehead::trace(__snk_tracer, C);
-    snakehead::trace(__snk_tracer, D);
-    snakehead::trace(__snk_tracer, WORDS);
-    snakehead::trace(__snk_tracer, MODE);
+    snakehead::trace(snk_h_tracer, NAMES);
+    snakehead::trace(snk_h_tracer, w);
+    snakehead::trace(snk_h_tracer, B);
+    snakehead::trace(snk_h_tracer, C);
+    snakehead::trace(snk_h_tracer, D);
+    snakehead::trace(snk_h_tracer, WORDS);
+    snakehead::trace(snk_h_tracer, MODE);
 }
 
 // toplevel.py's top, which the initialisation runs.
-void __snk_top();
+void snk_h_top();
 
 // The module's initialisation (toplevel.py's top): it runs once, at the first import of the module (again after one that raised).
-void __snk_init();
+void snk_h_init();
 
 // L4: import counts import guarded import stage.lights from counts import COUNTS print("top starts") TOTAL = 0 for i in range(4):
-void __snk_start();
+void snk_h_start();
 
 }  // namespace snk::toplevel

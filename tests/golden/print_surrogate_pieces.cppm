@@ -22,12 +22,12 @@ export namespace snk::print_surrogate_pieces {
 void main();
 
 // print_surrogate_pieces.py's top, which the initialisation runs.
-void __snk_top();
+void snk_h_top();
 
 // The module's initialisation (print_surrogate_pieces.py's top): it runs once, at the first import of the module (again after one that raised).
-void __snk_init();
+void snk_h_init();
 
 // L14: main()
-void __snk_start();
+void snk_h_start();
 
 }  // namespace snk::print_surrogate_pieces

@@ -159,9 +159,9 @@ snakehead::str Point::str_()
 }
 
 // (the __eq__ @dataclass generates)
-bool Point::eq_(const Point* __snk_other) const
+bool Point::eq_(const Point* snk_h_other) const
 {
-    return this == __snk_other || x == __snk_other->x && y == __snk_other->y;
+    return this == snk_h_other || x == snk_h_other->x && y == snk_h_other->y;
 }
 
 void Point::trace_fields(snakehead::Tracer& t) const
@@ -193,10 +193,10 @@ snakehead::str Segment::repr_() const
 }
 
 // (the __eq__ @dataclass generates)
-bool Segment::eq_(const Segment* __snk_other) const
+bool Segment::eq_(const Segment* snk_h_other) const
 {
-    return this == __snk_other || a->eq_(__snk_other->a) && b->eq_(__snk_other->b) &&
-           weight == __snk_other->weight;
+    return this == snk_h_other || a->eq_(snk_h_other->a) && b->eq_(snk_h_other->b) &&
+           weight == snk_h_other->weight;
 }
 
 // L51: def __str__(self) -> str:
@@ -262,9 +262,9 @@ snakehead::str Vec::repr_() const
 }
 
 // (the __eq__ @dataclass generates)
-bool Vec::eq_(const Vec& __snk_other) const
+bool Vec::eq_(const Vec& snk_h_other) const
 {
-    return x == __snk_other.x && y == __snk_other.y;
+    return x == snk_h_other.x && y == snk_h_other.y;
 }
 
 void Vec::trace_fields(snakehead::Tracer& t) const
@@ -299,24 +299,24 @@ void main()
     Labelled* lab = snakehead::init(snakehead::make<Labelled>(), 2.0, "box");
     SNK_CHECK(70);
     // L71: print(lab.describe(), lab.area(), lab, str(lab), repr(lab), f"[{lab}] {lab!r}", [lab])
-    snakehead::str __snk_print_arg0_71_4 = lab->describe();
+    snakehead::str snk_h_print_arg0_71_4 = lab->describe();
     SNK_CHECK(71);
-    double __snk_print_arg1_71_4 = lab->area();
+    double snk_h_print_arg1_71_4 = lab->area();
     SNK_CHECK(71);
-    snakehead::str __snk_print_arg3_71_4 = lab->str_();
+    snakehead::str snk_h_print_arg3_71_4 = lab->str_();
     SNK_CHECK(71);
-    snakehead::str __snk_print_arg4_71_4 = snakehead::str(repr_text(lab));
+    snakehead::str snk_h_print_arg4_71_4 = snakehead::str(repr_text(lab));
     // L71: print(lab.describe(), lab.area(), lab, str(lab), repr(lab), f"[{lab}] {lab!r}", [lab])
-    snakehead::str __format___1 = lab->format_("");
+    snakehead::str _format_1 = lab->format_("");
     SNK_CHECK(71);
-    snakehead::str __snk_print_arg5_71_4 = snakehead::format("[", __format___1, "] ",
+    snakehead::str snk_h_print_arg5_71_4 = snakehead::format("[", _format_1, "] ",
                                                              snakehead::str(repr_text(lab)));
-    snakehead::list<Labelled*> __snk_print_arg6_71_4{lab};
-    snakehead::str __snk_print_text2_71_4 = lab->str_();
+    snakehead::list<Labelled*> snk_h_print_arg6_71_4{lab};
+    snakehead::str snk_h_print_text2_71_4 = lab->str_();
     SNK_CHECK(71);
-    snakehead::print(__snk_print_arg0_71_4, __snk_print_arg1_71_4, __snk_print_text2_71_4,
-                     __snk_print_arg3_71_4, __snk_print_arg4_71_4, __snk_print_arg5_71_4,
-                     __snk_print_arg6_71_4);
+    snakehead::print(snk_h_print_arg0_71_4, snk_h_print_arg1_71_4, snk_h_print_text2_71_4,
+                     snk_h_print_arg3_71_4, snk_h_print_arg4_71_4, snk_h_print_arg5_71_4,
+                     snk_h_print_arg6_71_4);
     auto [p, q] = std::pair<Point*, Point*>{snakehead::init(snakehead::make<Point>(), 1, 2),
                                             snakehead::init(snakehead::make<Point>(), 1, 2)};
     snakehead::print(p->eq_(q), !p->eq_(q), p->eq_(snakehead::init(point_obj.make(), 2, 1)),
@@ -327,14 +327,14 @@ void main()
                                      snakehead::init(snakehead::make<Point>(), 1, 2),
                                      snakehead::init(snakehead::make<Point>(), 3, 4), 1.0);
     // L76: print(seg == other, seg != Segment(p, p), seg, repr(seg), [seg])
-    bool __snk_print_arg0_76_4 = seg->eq_(other);
-    bool __snk_print_arg1_76_4 = !seg->eq_(snakehead::init(segment_obj_1.make(), p, p, 1.0));
-    snakehead::str __snk_print_arg3_76_4 = snakehead::str(repr_text(seg));
-    snakehead::list<Segment*> __snk_print_arg4_76_4{seg};
-    snakehead::str __snk_print_text2_76_4 = seg->str_();
+    bool snk_h_print_arg0_76_4 = seg->eq_(other);
+    bool snk_h_print_arg1_76_4 = !seg->eq_(snakehead::init(segment_obj_1.make(), p, p, 1.0));
+    snakehead::str snk_h_print_arg3_76_4 = snakehead::str(repr_text(seg));
+    snakehead::list<Segment*> snk_h_print_arg4_76_4{seg};
+    snakehead::str snk_h_print_text2_76_4 = seg->str_();
     SNK_CHECK(76);
-    snakehead::print(__snk_print_arg0_76_4, __snk_print_arg1_76_4, __snk_print_text2_76_4,
-                     __snk_print_arg3_76_4, __snk_print_arg4_76_4);
+    snakehead::print(snk_h_print_arg0_76_4, snk_h_print_arg1_76_4, snk_h_print_text2_76_4,
+                     snk_h_print_arg3_76_4, snk_h_print_arg4_76_4);
     // L77: nan_seg = Segment(p, q, float("nan"))
     double tmp_1 = snakehead::parse_float("nan");
     SNK_CHECK(77);

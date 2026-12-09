@@ -69,16 +69,16 @@ struct _contextmanager_tag_2 final : snakehead::Generator<snakehead::str, snakeh
     void finally_1();
 
     // The machine: runs to the next yield (true) or to the end (false).
-    bool __snk_step(snakehead::str& out);
+    bool snk_h_step(snakehead::str& out);
 
     // next() without the running link: for a loop over the generator call, which nothing else holds.
-    SNK_ALWAYS_INLINE bool __snk_next(snakehead::str& out);
+    SNK_ALWAYS_INLINE bool snk_h_next(snakehead::str& out);
 
     // The next value into `out`, or false when the generator is finished.
     bool next(snakehead::str& out) override;
 
     // Lets go of the exceptions it kept, when it has finished.
-    void __snk_release();
+    void snk_h_release();
 
     void trace_fields(snakehead::Tracer& t) const;
 };
@@ -102,16 +102,16 @@ struct _contextmanager_swallow final : snakehead::Generator<snakehead::NoneType,
     bool body_1(snakehead::NoneType& out);
 
     // The machine: runs to the next yield (true) or to the end (false).
-    bool __snk_step(snakehead::NoneType& out);
+    bool snk_h_step(snakehead::NoneType& out);
 
     // next() without the running link: for a loop over the generator call, which nothing else holds.
-    SNK_ALWAYS_INLINE bool __snk_next(snakehead::NoneType& out);
+    SNK_ALWAYS_INLINE bool snk_h_next(snakehead::NoneType& out);
 
     // The next value into `out`, or false when the generator is finished.
     bool next(snakehead::NoneType& out) override;
 
     // Lets go of the exceptions it kept, when it has finished.
-    void __snk_release();
+    void snk_h_release();
 
     void trace_fields(snakehead::Tracer& t) const;
 };
@@ -134,16 +134,16 @@ struct _contextmanager_reraise final : snakehead::Generator<snakehead::Int, snak
     bool body_1(snakehead::Int& out);
 
     // The machine: runs to the next yield (true) or to the end (false).
-    bool __snk_step(snakehead::Int& out);
+    bool snk_h_step(snakehead::Int& out);
 
     // next() without the running link: for a loop over the generator call, which nothing else holds.
-    SNK_ALWAYS_INLINE bool __snk_next(snakehead::Int& out);
+    SNK_ALWAYS_INLINE bool snk_h_next(snakehead::Int& out);
 
     // The next value into `out`, or false when the generator is finished.
     bool next(snakehead::Int& out) override;
 
     // Lets go of the exceptions it kept, when it has finished.
-    void __snk_release();
+    void snk_h_release();
 
     void trace_fields(snakehead::Tracer& t) const;
 };
@@ -166,16 +166,16 @@ struct _contextmanager_replace final : snakehead::Generator<snakehead::Int, snak
     bool body_1(snakehead::Int& out);
 
     // The machine: runs to the next yield (true) or to the end (false).
-    bool __snk_step(snakehead::Int& out);
+    bool snk_h_step(snakehead::Int& out);
 
     // next() without the running link: for a loop over the generator call, which nothing else holds.
-    SNK_ALWAYS_INLINE bool __snk_next(snakehead::Int& out);
+    SNK_ALWAYS_INLINE bool snk_h_next(snakehead::Int& out);
 
     // The next value into `out`, or false when the generator is finished.
     bool next(snakehead::Int& out) override;
 
     // Lets go of the exceptions it kept, when it has finished.
-    void __snk_release();
+    void snk_h_release();
 
     void trace_fields(snakehead::Tracer& t) const;
 };
@@ -197,16 +197,16 @@ struct _contextmanager_other final : snakehead::Generator<snakehead::Int, snakeh
     bool body_1(snakehead::Int& out);
 
     // The machine: runs to the next yield (true) or to the end (false).
-    bool __snk_step(snakehead::Int& out);
+    bool snk_h_step(snakehead::Int& out);
 
     // next() without the running link: for a loop over the generator call, which nothing else holds.
-    SNK_ALWAYS_INLINE bool __snk_next(snakehead::Int& out);
+    SNK_ALWAYS_INLINE bool snk_h_next(snakehead::Int& out);
 
     // The next value into `out`, or false when the generator is finished.
     bool next(snakehead::Int& out) override;
 
     // Lets go of the exceptions it kept, when it has finished.
-    void __snk_release();
+    void snk_h_release();
 
     void trace_fields(snakehead::Tracer& t) const;
 };
@@ -223,10 +223,10 @@ struct _contextmanager_maybe final : snakehead::Generator<snakehead::Int, snakeh
     explicit _contextmanager_maybe(bool give);
 
     // The machine: runs to the next yield (true) or to the end (false).
-    bool __snk_step(snakehead::Int& out);
+    bool snk_h_step(snakehead::Int& out);
 
     // next() without the running link: for a loop over the generator call, which nothing else holds.
-    SNK_ALWAYS_INLINE bool __snk_next(snakehead::Int& out);
+    SNK_ALWAYS_INLINE bool snk_h_next(snakehead::Int& out);
 
     // The next value into `out`, or false when the generator is finished.
     bool next(snakehead::Int& out) override;
@@ -245,10 +245,10 @@ struct _contextmanager_twice final : snakehead::Generator<snakehead::Int, snakeh
     _contextmanager_twice();
 
     // The machine: runs to the next yield (true) or to the end (false).
-    bool __snk_step(snakehead::Int& out);
+    bool snk_h_step(snakehead::Int& out);
 
     // next() without the running link: for a loop over the generator call, which nothing else holds.
-    SNK_ALWAYS_INLINE bool __snk_next(snakehead::Int& out);
+    SNK_ALWAYS_INLINE bool snk_h_next(snakehead::Int& out);
 
     // The next value into `out`, or false when the generator is finished.
     bool next(snakehead::Int& out) override;
@@ -273,16 +273,16 @@ struct _contextmanager_stubborn final : snakehead::Generator<snakehead::Int, sna
     bool body_1(snakehead::Int& out);
 
     // The machine: runs to the next yield (true) or to the end (false).
-    bool __snk_step(snakehead::Int& out);
+    bool snk_h_step(snakehead::Int& out);
 
     // next() without the running link: for a loop over the generator call, which nothing else holds.
-    SNK_ALWAYS_INLINE bool __snk_next(snakehead::Int& out);
+    SNK_ALWAYS_INLINE bool snk_h_next(snakehead::Int& out);
 
     // The next value into `out`, or false when the generator is finished.
     bool next(snakehead::Int& out) override;
 
     // Lets go of the exceptions it kept, when it has finished.
-    void __snk_release();
+    void snk_h_release();
 
     void trace_fields(snakehead::Tracer& t) const;
 };
@@ -301,10 +301,10 @@ struct _contextmanager_counted final : snakehead::Generator<snakehead::Int, snak
     _contextmanager_counted(snakehead::Int start, snakehead::Int step, snakehead::str label);
 
     // The machine: runs to the next yield (true) or to the end (false).
-    bool __snk_step(snakehead::Int& out);
+    bool snk_h_step(snakehead::Int& out);
 
     // next() without the running link: for a loop over the generator call, which nothing else holds.
-    SNK_ALWAYS_INLINE bool __snk_next(snakehead::Int& out);
+    SNK_ALWAYS_INLINE bool snk_h_next(snakehead::Int& out);
 
     // The next value into `out`, or false when the generator is finished.
     bool next(snakehead::Int& out) override;
@@ -328,10 +328,10 @@ struct _contextmanager_first final : snakehead::Generator<T, snakehead::NoneType
     explicit _contextmanager_first(snakehead::list<T> items);
 
     // The machine: runs to the next yield (true) or to the end (false).
-    bool __snk_step(T& out);
+    bool snk_h_step(T& out);
 
     // next() without the running link: for a loop over the generator call, which nothing else holds.
-    SNK_ALWAYS_INLINE bool __snk_next(T& out);
+    SNK_ALWAYS_INLINE bool snk_h_next(T& out);
 
     // The next value into `out`, or false when the generator is finished.
     bool next(T& out) override;
@@ -345,13 +345,13 @@ template <class T> _contextmanager_first<T>::_contextmanager_first(snakehead::li
 }
 
 // The machine: runs to the next yield (true) or to the end (false).
-template <class T> bool _contextmanager_first<T>::__snk_step(T& out)
+template <class T> bool _contextmanager_first<T>::snk_h_step(T& out)
 {
     [[maybe_unused]] static constexpr snakehead::Function fn_{"first",
                                                               "contextlib_contextmanager.py", 83};
-    const int __snk_resume = state;
+    const int snk_h_resume = state;
     state = snakehead::running_state;
-    switch (__snk_resume) {
+    switch (snk_h_resume) {
     case snakehead::running_state:
         return snakehead::detail::already_running();
     case 0:
@@ -371,7 +371,7 @@ template <class T> bool _contextmanager_first<T>::__snk_step(T& out)
 }
 
 // next() without the running link: for a loop over the generator call, which nothing else holds.
-template <class T> SNK_ALWAYS_INLINE bool _contextmanager_first<T>::__snk_next(T& out)
+template <class T> SNK_ALWAYS_INLINE bool _contextmanager_first<T>::snk_h_next(T& out)
 {
     if (!snakehead::resume()) {
         if (state != snakehead::running_state)
@@ -380,7 +380,7 @@ template <class T> SNK_ALWAYS_INLINE bool _contextmanager_first<T>::__snk_next(T
     }
     snakehead::activation depth_;
     snakehead::resuming(this);
-    return snakehead::suspending(this, __snk_step(out));
+    return snakehead::suspending(this, snk_h_step(out));
 }
 
 // The next value into `out`, or false when the generator is finished.
@@ -388,7 +388,7 @@ template <class T> bool _contextmanager_first<T>::next(T& out)
 {
     snakehead::RunningLink running_;
     snakehead::link_running(this, running_);
-    const bool yielded_ = __snk_next(out);
+    const bool yielded_ = snk_h_next(out);
     snakehead::unlink_running(running_);
     return yielded_;
 }
@@ -422,10 +422,10 @@ struct _contextmanager_dotted final : snakehead::Generator<snakehead::str, snake
     _contextmanager_dotted();
 
     // The machine: runs to the next yield (true) or to the end (false).
-    bool __snk_step(snakehead::str& out);
+    bool snk_h_step(snakehead::str& out);
 
     // next() without the running link: for a loop over the generator call, which nothing else holds.
-    SNK_ALWAYS_INLINE bool __snk_next(snakehead::str& out);
+    SNK_ALWAYS_INLINE bool snk_h_next(snakehead::str& out);
 
     // The next value into `out`, or false when the generator is finished.
     bool next(snakehead::str& out) override;
@@ -444,10 +444,10 @@ struct _contextmanager_late_error final : snakehead::Generator<snakehead::Int, s
     _contextmanager_late_error();
 
     // The machine: runs to the next yield (true) or to the end (false).
-    bool __snk_step(snakehead::Int& out);
+    bool snk_h_step(snakehead::Int& out);
 
     // next() without the running link: for a loop over the generator call, which nothing else holds.
-    SNK_ALWAYS_INLINE bool __snk_next(snakehead::Int& out);
+    SNK_ALWAYS_INLINE bool snk_h_next(snakehead::Int& out);
 
     // The next value into `out`, or false when the generator is finished.
     bool next(snakehead::Int& out) override;
@@ -466,10 +466,10 @@ struct _contextmanager_short final : snakehead::Generator<snakehead::Int, snakeh
     _contextmanager_short();
 
     // The machine: runs to the next yield (true) or to the end (false).
-    bool __snk_step(snakehead::Int& out);
+    bool snk_h_step(snakehead::Int& out);
 
     // next() without the running link: for a loop over the generator call, which nothing else holds.
-    SNK_ALWAYS_INLINE bool __snk_next(snakehead::Int& out);
+    SNK_ALWAYS_INLINE bool snk_h_next(snakehead::Int& out);
 
     // The next value into `out`, or false when the generator is finished.
     bool next(snakehead::Int& out) override;
@@ -501,23 +501,23 @@ struct inside final : snakehead::Generator<snakehead::str, snakehead::NoneType, 
     bool body_1(snakehead::str& out);
 
     // The machine: runs to the next yield (true) or to the end (false).
-    bool __snk_step(snakehead::str& out);
+    bool snk_h_step(snakehead::str& out);
 
     // next() without the running link: for a loop over the generator call, which nothing else holds.
-    SNK_ALWAYS_INLINE bool __snk_next(snakehead::str& out);
+    SNK_ALWAYS_INLINE bool snk_h_next(snakehead::str& out);
 
     // The next value into `out`, or false when the generator is finished.
     bool next(snakehead::str& out) override;
 
     // Lets go of the exceptions it kept, when it has finished.
-    void __snk_release();
+    void snk_h_release();
 
     void trace_fields(snakehead::Tracer& t) const;
 };
 
 // L136: contextmanager def transaction(self, amount: int) -> Iterator[int]:
 // A generator: a state machine on the heap; `state` says where next() resumes.
-struct Account__contextmanager_transaction final : snakehead::Generator<snakehead::Int, snakehead::NoneType, snakehead::NoneType> {
+struct Account_Zucontextmanager_transaction final : snakehead::Generator<snakehead::Int, snakehead::NoneType, snakehead::NoneType> {
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
     static constexpr bool handles_exc = true;
@@ -534,7 +534,7 @@ struct Account__contextmanager_transaction final : snakehead::Generator<snakehea
     snakehead::BaseException* hexc_2 = nullptr;
     snakehead::BaseException* hprev_2 = nullptr;
 
-    Account__contextmanager_transaction(Account* self, snakehead::Int amount);
+    Account_Zucontextmanager_transaction(Account* self, snakehead::Int amount);
 
     // L140: try (finally): the body, to its next yield (false when it ends)
     bool body_1(snakehead::Int& out);
@@ -546,16 +546,16 @@ struct Account__contextmanager_transaction final : snakehead::Generator<snakehea
     bool body_2(snakehead::Int& out);
 
     // The machine: runs to the next yield (true) or to the end (false).
-    bool __snk_step(snakehead::Int& out);
+    bool snk_h_step(snakehead::Int& out);
 
     // next() without the running link: for a loop over the generator call, which nothing else holds.
-    SNK_ALWAYS_INLINE bool __snk_next(snakehead::Int& out);
+    SNK_ALWAYS_INLINE bool snk_h_next(snakehead::Int& out);
 
     // The next value into `out`, or false when the generator is finished.
     bool next(snakehead::Int& out) override;
 
     // Lets go of the exceptions it kept, when it has finished.
-    void __snk_release();
+    void snk_h_release();
 
     void trace_fields(snakehead::Tracer& t) const;
 };
@@ -586,16 +586,16 @@ struct _contextmanager_plain_gen final : snakehead::Generator<snakehead::Int, sn
     void finally_1();
 
     // The machine: runs to the next yield (true) or to the end (false).
-    bool __snk_step(snakehead::Int& out);
+    bool snk_h_step(snakehead::Int& out);
 
     // next() without the running link: for a loop over the generator call, which nothing else holds.
-    SNK_ALWAYS_INLINE bool __snk_next(snakehead::Int& out);
+    SNK_ALWAYS_INLINE bool snk_h_next(snakehead::Int& out);
 
     // The next value into `out`, or false when the generator is finished.
     bool next(snakehead::Int& out) override;
 
     // Lets go of the exceptions it kept, when it has finished.
-    void __snk_release();
+    void snk_h_release();
 
     void trace_fields(snakehead::Tracer& t) const;
 };
@@ -620,16 +620,16 @@ struct _contextmanager_captured_gen final : snakehead::Generator<snakehead::str,
     bool body_1(snakehead::str& out);
 
     // The machine: runs to the next yield (true) or to the end (false).
-    bool __snk_step(snakehead::str& out);
+    bool snk_h_step(snakehead::str& out);
 
     // next() without the running link: for a loop over the generator call, which nothing else holds.
-    SNK_ALWAYS_INLINE bool __snk_next(snakehead::str& out);
+    SNK_ALWAYS_INLINE bool snk_h_next(snakehead::str& out);
 
     // The next value into `out`, or false when the generator is finished.
     bool next(snakehead::str& out) override;
 
     // Lets go of the exceptions it kept, when it has finished.
-    void __snk_release();
+    void snk_h_release();
 
     void trace_fields(snakehead::Tracer& t) const;
 };
@@ -742,12 +742,12 @@ void show(snakehead::BaseException* e);
 void main();
 
 // contextlib_contextmanager.py's top, which the initialisation runs.
-void __snk_top();
+void snk_h_top();
 
 // The module's initialisation (contextlib_contextmanager.py's top): it runs once, at the first import of the module (again after one that raised).
-void __snk_init();
+void snk_h_init();
 
 // L1: """@contextmanager (C7, SPEC.md 4.2): the body's exception thrown into the generator at its yield, which swallows it, lets it through, raises it again or raises another; a generator that does not yield or yields twice (RuntimeError); StopIteration from the body; return, break and continue out of the body; arguments, defaults, keyword-only and *args; a method; a generic function; @contextlib.contextmanager; nesting, several items, and use inside a generator; a @contextmanager function nested in a function, with and without captured locals; Generator[Y] with its defaults; a function of the program named like the generator the rewrite makes.""" import contextlib from collections.abc import Generator
-void __snk_start();
+void snk_h_start();
 
 }  // namespace snk::contextlib_contextmanager

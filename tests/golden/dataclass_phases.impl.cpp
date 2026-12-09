@@ -198,9 +198,9 @@ snakehead::str Box::repr_() const
 }
 
 // (the __eq__ @dataclass generates)
-bool Box::eq_(const Box& __snk_other) const
+bool Box::eq_(const Box& snk_h_other) const
 {
-    return w == __snk_other.w && depth == __snk_other.depth && h == __snk_other.h;
+    return w == snk_h_other.w && depth == snk_h_other.depth && h == snk_h_other.h;
 }
 
 void Box::trace_fields(snakehead::Tracer& t) const
@@ -220,9 +220,9 @@ snakehead::str Spot::repr_() const
 }
 
 // (the __eq__ @dataclass generates)
-bool Spot::eq_(const Spot& __snk_other) const
+bool Spot::eq_(const Spot& snk_h_other) const
 {
-    return x == __snk_other.x && y == __snk_other.y && z == __snk_other.z;
+    return x == snk_h_other.x && y == snk_h_other.y && z == snk_h_other.z;
 }
 
 void Spot::trace_fields(snakehead::Tracer& t) const
@@ -248,9 +248,9 @@ void make(snakehead::str name, double value)
             Gauge* g = snakehead::init(gauge_obj.make(), name, value, "V");
             SNK_CHECK(63);
             // L64: print(g, g.history)
-            snakehead::list<double> __snk_print_arg1_64_8 = g->history;
-            snakehead::str __snk_print_text0_64_8 = g->str_();
-            snakehead::print(__snk_print_text0_64_8, __snk_print_arg1_64_8);
+            snakehead::list<double> snk_h_print_arg1_64_8 = g->history;
+            snakehead::str snk_h_print_text0_64_8 = g->str_();
+            snakehead::print(snk_h_print_text0_64_8, snk_h_print_arg1_64_8);
         },
         snakehead::except<BadValue>([&](BadValue* e) {
             snakehead::print("error:", e->what);
@@ -274,19 +274,19 @@ void main()
     Dial* d = snakehead::init(dial_obj.make(), "d", -5.0, 3);
     SNK_CHECK(72);
     // L73: print(d, d.history)
-    snakehead::list<double> __snk_print_arg1_73_4 = d->history;
-    snakehead::str __snk_print_text0_73_4 = d->str_();
-    snakehead::print(__snk_print_text0_73_4, __snk_print_arg1_73_4);
+    snakehead::list<double> snk_h_print_arg1_73_4 = d->history;
+    snakehead::str snk_h_print_text0_73_4 = d->str_();
+    snakehead::print(snk_h_print_text0_73_4, snk_h_print_arg1_73_4);
     snakehead::try_(
         [&] {
             SNK_FRAME(void);
             Panel* p = snakehead::init(panel_obj.make(), "p", 2.0);
             SNK_CHECK(75);
             // L76: print(p, p.label, p.history)
-            snakehead::str __snk_print_arg1_76_8 = p->label;
-            snakehead::list<double> __snk_print_arg2_76_8 = p->history;
-            snakehead::str __snk_print_text0_76_8 = p->str_();
-            snakehead::print(__snk_print_text0_76_8, __snk_print_arg1_76_8, __snk_print_arg2_76_8);
+            snakehead::str snk_h_print_arg1_76_8 = p->label;
+            snakehead::list<double> snk_h_print_arg2_76_8 = p->history;
+            snakehead::str snk_h_print_text0_76_8 = p->str_();
+            snakehead::print(snk_h_print_text0_76_8, snk_h_print_arg1_76_8, snk_h_print_arg2_76_8);
             snakehead::init(panel_obj_1.make(), "q", -2.0);
             SNK_CHECK(77);
         },

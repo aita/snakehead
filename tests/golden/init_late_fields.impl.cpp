@@ -209,8 +209,8 @@ void main()
     Child* c = snakehead::init(snakehead::make<Child>(), seen, false);
     SNK_CHECK(68);
     // L69: print(c.late, c.items, c.early)
-    snakehead::Int tmp_1 = snakehead::get_field(c, &Child::late, &Child::fields_set_, 0, "late");
-    snakehead::print(tmp_1, snakehead::get_field(c, &Child::items, &Child::fields_set_, 1, "items"),
+    snakehead::Int snk_u = snakehead::get_field(c, &Child::late, &Child::fields_set_, 0, "late");
+    snakehead::print(snk_u, snakehead::get_field(c, &Child::items, &Child::fields_set_, 1, "items"),
                      c->early);
     snakehead::get_field(c, &Child::late, &Child::fields_set_, 0, "late") += 1;
     snakehead::print(snakehead::get_field(c, &Child::late, &Child::fields_set_, 0, "late"));
@@ -232,9 +232,9 @@ void main()
         static_cast<Child*>(p)->grow(7);
         SNK_CHECK(80);
         // L81: print(p.late, p.items)
-        snakehead::Int tmp_2 = snakehead::get_field(static_cast<Child*>(p), &Child::late,
-                                                    &Child::fields_set_, 0, "late");
-        snakehead::print(tmp_2,
+        snakehead::Int snk_u_1 = snakehead::get_field(static_cast<Child*>(p), &Child::late,
+                                                      &Child::fields_set_, 0, "late");
+        snakehead::print(snk_u_1,
                          snakehead::get_field(static_cast<Child*>(p), &Child::items, &Child::fields_set_, 1, "items"));
         snakehead::get_field(static_cast<Child*>(p), &Child::late, &Child::fields_set_, 0,
                              "late") += 1;
@@ -270,9 +270,9 @@ void main()
     Grand* g = snakehead::init(snakehead::make<Grand>(), seen);
     SNK_CHECK(97);
     // L98: print(g.early, g.late, g.depth, len(seen))
-    snakehead::Int tmp_3 = g->early;
-    snakehead::Int tmp_4 = snakehead::get_field(g, &Child::late, &Child::fields_set_, 0, "late");
-    snakehead::print(tmp_3, tmp_4,
+    snakehead::Int snk_u_2 = g->early;
+    snakehead::Int snk_u_3 = snakehead::get_field(g, &Child::late, &Child::fields_set_, 0, "late");
+    snakehead::print(snk_u_2, snk_u_3,
                      snakehead::get_field(g, &Grand::depth, &Grand::fields_set_, 0, "depth"),
                      snakehead::len(seen));
 }

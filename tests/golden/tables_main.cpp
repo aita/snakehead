@@ -9,5 +9,5 @@ static constexpr snakehead::Function snk_module_{"<module>", "tables.py", 1};
 
 int main(int argc, char** argv)
 {
-    return snakehead::run_main(snk::tables::__snk_start, argc, argv, &snk_module_, 61);
+    return snakehead::run_main(snk::tables::snk_h_start, argc, argv, &snk_module_, 61);
 }

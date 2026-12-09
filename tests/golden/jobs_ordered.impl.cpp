@@ -88,20 +88,20 @@ void main()
     snakehead::Job<snakehead::list<snakehead::Int>>* a = snakehead::submit_job(+[](snakehead::str a0, snakehead::Int a1) -> snakehead::list<snakehead::Int> { return ::snk::jobs_ordered::count(a0, a1); },
                                                                                "a", 3);
     snakehead::print("submitted a", a->done());
-    snakehead::list<snakehead::Job<snakehead::list<snakehead::Int>>*> __snk_comp_35_9;
-    for (std::int64_t __snk_v_k_35_9 = 0; __snk_v_k_35_9 < 3; __snk_v_k_35_9++) {
-        __snk_comp_35_9.append(snakehead::submit_job(+[](snakehead::str a0, snakehead::Int a1) -> snakehead::list<snakehead::Int> { return ::snk::jobs_ordered::count(a0, a1); },
-                                                     snakehead::format("b", __snk_v_k_35_9),
-                                                     snakehead::Int(__snk_v_k_35_9) + 1));
+    snakehead::list<snakehead::Job<snakehead::list<snakehead::Int>>*> snk_h_comp_35_9;
+    for (std::int64_t snk_h_v_k_35_9 = 0; snk_h_v_k_35_9 < 3; snk_h_v_k_35_9++) {
+        snk_h_comp_35_9.append(snakehead::submit_job(+[](snakehead::str a0, snakehead::Int a1) -> snakehead::list<snakehead::Int> { return ::snk::jobs_ordered::count(a0, a1); },
+                                                     snakehead::format("b", snk_h_v_k_35_9),
+                                                     snakehead::Int(snk_h_v_k_35_9) + 1));
     }
-    snakehead::list<snakehead::Job<snakehead::list<snakehead::Int>>*> bs = __snk_comp_35_9;
-    snakehead::list<snakehead::Job<snakehead::Int>*> __snk_comp_36_9;
-    for (snakehead::Int __snk_v_n_36_9 : snakehead::list<snakehead::Int>{4, 7, 10}) {
+    snakehead::list<snakehead::Job<snakehead::list<snakehead::Int>>*> bs = snk_h_comp_35_9;
+    snakehead::list<snakehead::Job<snakehead::Int>*> snk_h_comp_36_9;
+    for (snakehead::Int snk_h_v_n_36_9 : snakehead::list<snakehead::Int>{4, 7, 10}) {
         SNK_SAFEPOINT(36);
-        __snk_comp_36_9.append(snakehead::submit_job(+[](snakehead::Int a0) -> snakehead::Int { return ::snk::jobs_ordered::check(a0); },
-                                                     __snk_v_n_36_9));
+        snk_h_comp_36_9.append(snakehead::submit_job(+[](snakehead::Int a0) -> snakehead::Int { return ::snk::jobs_ordered::check(a0); },
+                                                     snk_h_v_n_36_9));
     }
-    snakehead::list<snakehead::Job<snakehead::Int>*> cs = __snk_comp_36_9;
+    snakehead::list<snakehead::Job<snakehead::Int>*> cs = snk_h_comp_36_9;
     snakehead::print("all submitted");
     snakehead::Job<snakehead::Int>* c;
     // L38: for c in reversed(cs):

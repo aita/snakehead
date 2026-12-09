@@ -49,16 +49,16 @@ struct steps final : snakehead::Generator<snakehead::str, snakehead::NoneType, s
     bool body_2(snakehead::str& out);
 
     // The machine: runs to the next yield (true) or to the end (false).
-    bool __snk_step(snakehead::str& out);
+    bool snk_h_step(snakehead::str& out);
 
     // next() without the running link: for a loop over the generator call, which nothing else holds.
-    SNK_ALWAYS_INLINE bool __snk_next(snakehead::str& out);
+    SNK_ALWAYS_INLINE bool snk_h_next(snakehead::str& out);
 
     // The next value into `out`, or false when the generator is finished.
     bool next(snakehead::str& out) override;
 
     // Lets go of the exceptions it kept, when it has finished.
-    void __snk_release();
+    void snk_h_release();
 
     void trace_fields(snakehead::Tracer& t) const;
 };
@@ -67,12 +67,12 @@ struct steps final : snakehead::Generator<snakehead::str, snakehead::NoneType, s
 void main();
 
 // generator_local_rename_collision.py's top, which the initialisation runs.
-void __snk_top();
+void snk_h_top();
 
 // The module's initialisation (generator_local_rename_collision.py's top): it runs once, at the first import of the module (again after one that raised).
-void __snk_init();
+void snk_h_init();
 
 // L26: main()
-void __snk_start();
+void snk_h_start();
 
 }  // namespace snk::generator_local_rename_collision

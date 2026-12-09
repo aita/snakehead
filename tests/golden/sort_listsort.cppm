@@ -78,14 +78,14 @@ struct lambda_closure_2 {
 
 // L92: len
 struct lambda_closure_3 {
-    snakehead::Int operator()(snakehead::str __snk_key);
+    snakehead::Int operator()(snakehead::str snk_h_key);
 
     void trace_fields(snakehead::Tracer&) const;
 };
 
 // L92: len
 struct lambda_closure_4 {
-    snakehead::Int operator()(snakehead::str __snk_key);
+    snakehead::Int operator()(snakehead::str snk_h_key);
 
     void trace_fields(snakehead::Tracer&) const;
 };

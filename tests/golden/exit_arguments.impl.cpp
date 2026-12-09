@@ -47,12 +47,12 @@ bool Manager::exit_(const snakehead::Descriptor* exc_type, snakehead::BaseExcept
     }
     bool shown = tb != nullptr || snakehead::type_attr_name(exc_type) == "GeneratorExit";
     // L21: print(self.name, exc_type, exc_type.__name__, repr(exc), shown)
-    snakehead::str __snk_print_arg0_21_8 = name;
-    snakehead::str __snk_print_arg2_21_8 = snakehead::type_attr_name(exc_type);
-    snakehead::str __snk_print_arg3_21_8 = snakehead::exception_repr_or_none(exc);
-    snakehead::str __snk_print_text1_21_8 = snakehead::type_repr(exc_type);
-    snakehead::print(__snk_print_arg0_21_8, __snk_print_text1_21_8, __snk_print_arg2_21_8,
-                     __snk_print_arg3_21_8, shown);
+    snakehead::str snk_h_print_arg0_21_8 = name;
+    snakehead::str snk_h_print_arg2_21_8 = snakehead::type_attr_name(exc_type);
+    snakehead::str snk_h_print_arg3_21_8 = snakehead::exception_repr_or_none(exc);
+    snakehead::str snk_h_print_text1_21_8 = snakehead::type_repr(exc_type);
+    snakehead::print(snk_h_print_arg0_21_8, snk_h_print_text1_21_8, snk_h_print_arg2_21_8,
+                     snk_h_print_arg3_21_8, shown);
     return name == "swallow";
 }
 
@@ -132,12 +132,12 @@ bool numbers::body_1(snakehead::Int& out)
 }
 
 // The machine: runs to the next yield (true) or to the end (false).
-bool numbers::__snk_step(snakehead::Int& out)
+bool numbers::snk_h_step(snakehead::Int& out)
 {
     [[maybe_unused]] static constexpr snakehead::Function fn_{"numbers", "exit_arguments.py", 35};
-    const int __snk_resume = state;
+    const int snk_h_resume = state;
     state = snakehead::running_state;
-    switch (__snk_resume) {
+    switch (snk_h_resume) {
     case snakehead::running_state:
         return snakehead::detail::already_running();
     case 0:
@@ -171,7 +171,7 @@ bool numbers::__snk_step(snakehead::Int& out)
 }
 
 // next() without the running link: for a loop over the generator call, which nothing else holds.
-SNK_ALWAYS_INLINE bool numbers::__snk_next(snakehead::Int& out)
+SNK_ALWAYS_INLINE bool numbers::snk_h_next(snakehead::Int& out)
 {
     if (!snakehead::resume()) {
         if (state != snakehead::running_state)
@@ -180,7 +180,7 @@ SNK_ALWAYS_INLINE bool numbers::__snk_next(snakehead::Int& out)
     }
     snakehead::activation depth_;
     snakehead::resuming(this);
-    return snakehead::suspending(this, __snk_step(out));
+    return snakehead::suspending(this, snk_h_step(out));
 }
 
 // The next value into `out`, or false when the generator is finished.
@@ -188,13 +188,13 @@ bool numbers::next(snakehead::Int& out)
 {
     snakehead::RunningLink running_;
     snakehead::link_running(this, running_);
-    const bool yielded_ = __snk_next(out);
+    const bool yielded_ = snk_h_next(out);
     snakehead::unlink_running(running_);
     return yielded_;
 }
 
 // Lets go of the exceptions it kept, when it has finished.
-void numbers::__snk_release()
+void numbers::snk_h_release()
 {
     this->exc_ = nullptr;
     hexc_1 = nullptr;
@@ -269,7 +269,7 @@ void main()
     snakehead::try_(
         [&] {
             SNK_FRAME(void);
-            while (numbers_1->__snk_next(n)) {
+            while (numbers_1->snk_h_next(n)) {
                 SNK_SAFEPOINT(53);
                 snakehead::print(n);
             }
@@ -289,7 +289,7 @@ void main()
 }
 
 // exit_arguments.py's top, which the initialisation runs.
-void __snk_top()
+void snk_h_top()
 {
     static constexpr snakehead::Function fn_{"<module>", "exit_arguments.py", 1};
     SNK_FRAME(void);
@@ -299,24 +299,24 @@ void __snk_top()
 }
 
 // The module's initialisation (exit_arguments.py's top): it runs once, at the first import of the module (again after one that raised).
-void __snk_init()
+void snk_h_init()
 {
-    static bool __snk_done = false;
-    if (__snk_done) {
+    static bool snk_h_done = false;
+    if (snk_h_done) {
         return;
     }
-    __snk_done = true;
-    __snk_top();
+    snk_h_done = true;
+    snk_h_top();
     if (snakehead::raised()) {
-        __snk_done = false;
+        snk_h_done = false;
     }
 }
 
 // L60: main()
-void __snk_start()
+void snk_h_start()
 {
     SNK_LIB_FRAME(void);
-    ::snk::exit_arguments::__snk_init();
+    ::snk::exit_arguments::snk_h_init();
     SNK_CHECK(60);
 }
 

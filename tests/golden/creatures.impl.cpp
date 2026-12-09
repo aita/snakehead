@@ -128,9 +128,9 @@ snakehead::str Tag::str_()
 }
 
 // (the __eq__ @dataclass generates)
-bool Tag::eq_(const Tag* __snk_other) const
+bool Tag::eq_(const Tag* snk_h_other) const
 {
-    return this == __snk_other || type == __snk_other->type && label == __snk_other->label;
+    return this == snk_h_other || type == snk_h_other->type && label == snk_h_other->label;
 }
 
 void Tag::trace_fields(snakehead::Tracer& t) const
@@ -160,11 +160,11 @@ snakehead::str Badge::repr_() const
 }
 
 // (the __eq__ @dataclass generates)
-bool Badge::eq_(const Tag* __snk_other_) const
+bool Badge::eq_(const Tag* snk_h_other_) const
 {
-    const Badge* __snk_other = static_cast<const Badge*>(__snk_other_);
-    return this == __snk_other || type == __snk_other->type &&
-           (label == __snk_other->label && level == __snk_other->level);
+    const Badge* snk_h_other = static_cast<const Badge*>(snk_h_other_);
+    return this == snk_h_other || type == snk_h_other->type &&
+           (label == snk_h_other->label && level == snk_h_other->level);
 }
 
 void Badge::trace_fields(snakehead::Tracer& t) const

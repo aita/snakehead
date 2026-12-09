@@ -89,10 +89,10 @@ struct count final : snakehead::Generator<snakehead::Int, snakehead::NoneType, s
     explicit count(snakehead::Int n);
 
     // The machine: runs to the next yield (true) or to the end (false).
-    bool __snk_step(snakehead::Int& out);
+    bool snk_h_step(snakehead::Int& out);
 
     // next() without the running link: for a loop over the generator call, which nothing else holds.
-    SNK_ALWAYS_INLINE bool __snk_next(snakehead::Int& out);
+    SNK_ALWAYS_INLINE bool snk_h_next(snakehead::Int& out);
 
     // The next value into `out`, or false when the generator is finished.
     bool next(snakehead::Int& out) override;
@@ -111,10 +111,10 @@ struct words final : snakehead::Generator<snakehead::str, snakehead::NoneType, s
     words();
 
     // The machine: runs to the next yield (true) or to the end (false).
-    bool __snk_step(snakehead::str& out);
+    bool snk_h_step(snakehead::str& out);
 
     // next() without the running link: for a loop over the generator call, which nothing else holds.
-    SNK_ALWAYS_INLINE bool __snk_next(snakehead::str& out);
+    SNK_ALWAYS_INLINE bool snk_h_next(snakehead::str& out);
 
     // The next value into `out`, or false when the generator is finished.
     bool next(snakehead::str& out) override;
@@ -135,10 +135,10 @@ struct dogs final : snakehead::Generator<Dog*, snakehead::NoneType, snakehead::I
     dogs();
 
     // The machine: runs to the next yield (true) or to the end (false).
-    bool __snk_step(Dog*& out);
+    bool snk_h_step(Dog*& out);
 
     // next() without the running link: for a loop over the generator call, which nothing else holds.
-    SNK_ALWAYS_INLINE bool __snk_next(Dog*& out);
+    SNK_ALWAYS_INLINE bool snk_h_next(Dog*& out);
 
     // The next value into `out`, or false when the generator is finished.
     bool next(Dog*& out) override;
@@ -160,10 +160,10 @@ struct animals final : snakehead::Generator<Animal*, snakehead::NoneType, snakeh
     animals();
 
     // The machine: runs to the next yield (true) or to the end (false).
-    bool __snk_step(Animal*& out);
+    bool snk_h_step(Animal*& out);
 
     // next() without the running link: for a loop over the generator call, which nothing else holds.
-    SNK_ALWAYS_INLINE bool __snk_next(Animal*& out);
+    SNK_ALWAYS_INLINE bool snk_h_next(Animal*& out);
 
     // The next value into `out`, or false when the generator is finished.
     bool next(Animal*& out) override;
@@ -184,10 +184,10 @@ struct mixed final : snakehead::Generator<std::variant<snakehead::Int, snakehead
     mixed();
 
     // The machine: runs to the next yield (true) or to the end (false).
-    bool __snk_step(std::variant<snakehead::Int, snakehead::str>& out);
+    bool snk_h_step(std::variant<snakehead::Int, snakehead::str>& out);
 
     // next() without the running link: for a loop over the generator call, which nothing else holds.
-    SNK_ALWAYS_INLINE bool __snk_next(std::variant<snakehead::Int, snakehead::str>& out);
+    SNK_ALWAYS_INLINE bool snk_h_next(std::variant<snakehead::Int, snakehead::str>& out);
 
     // The next value into `out`, or false when the generator is finished.
     bool next(std::variant<snakehead::Int, snakehead::str>& out) override;
@@ -207,10 +207,10 @@ struct maybe final : snakehead::Generator<std::variant<snakehead::Int, snakehead
     maybe();
 
     // The machine: runs to the next yield (true) or to the end (false).
-    bool __snk_step(std::variant<snakehead::Int, snakehead::str, std::monostate>& out);
+    bool snk_h_step(std::variant<snakehead::Int, snakehead::str, std::monostate>& out);
 
     // next() without the running link: for a loop over the generator call, which nothing else holds.
-    SNK_ALWAYS_INLINE bool __snk_next(std::variant<snakehead::Int, snakehead::str,
+    SNK_ALWAYS_INLINE bool snk_h_next(std::variant<snakehead::Int, snakehead::str,
                                       std::monostate>& out);
 
     // The next value into `out`, or false when the generator is finished.
@@ -243,16 +243,16 @@ struct stubborn final : snakehead::Generator<Dog*, snakehead::NoneType, snakehea
     void finally_1();
 
     // The machine: runs to the next yield (true) or to the end (false).
-    bool __snk_step(Dog*& out);
+    bool snk_h_step(Dog*& out);
 
     // next() without the running link: for a loop over the generator call, which nothing else holds.
-    SNK_ALWAYS_INLINE bool __snk_next(Dog*& out);
+    SNK_ALWAYS_INLINE bool snk_h_next(Dog*& out);
 
     // The next value into `out`, or false when the generator is finished.
     bool next(Dog*& out) override;
 
     // Lets go of the exceptions it kept, when it has finished.
-    void __snk_release();
+    void snk_h_release();
 
     void trace_fields(snakehead::Tracer& t) const;
 };
@@ -270,10 +270,10 @@ struct wrapper final : snakehead::Generator<Animal*, snakehead::NoneType, snakeh
     wrapper();
 
     // The machine: runs to the next yield (true) or to the end (false).
-    bool __snk_step(Animal*& out);
+    bool snk_h_step(Animal*& out);
 
     // next() without the running link: for a loop over the generator call, which nothing else holds.
-    SNK_ALWAYS_INLINE bool __snk_next(Animal*& out);
+    SNK_ALWAYS_INLINE bool snk_h_next(Animal*& out);
 
     // The next value into `out`, or false when the generator is finished.
     bool next(Animal*& out) override;
@@ -295,10 +295,10 @@ struct greeter final : snakehead::Generator<snakehead::str, Animal*, snakehead::
     greeter();
 
     // The machine: runs to the next yield (true) or to the end (false).
-    bool __snk_step(snakehead::str& out);
+    bool snk_h_step(snakehead::str& out);
 
     // next() without the running link: for a loop over the generator call, which nothing else holds.
-    SNK_ALWAYS_INLINE bool __snk_next(snakehead::str& out);
+    SNK_ALWAYS_INLINE bool snk_h_next(snakehead::str& out);
 
     // The next value into `out`, or false when the generator is finished.
     bool next(snakehead::str& out) override;
@@ -318,10 +318,10 @@ struct dog_greeter final : snakehead::Generator<snakehead::str, Dog*, snakehead:
     dog_greeter();
 
     // The machine: runs to the next yield (true) or to the end (false).
-    bool __snk_step(snakehead::str& out);
+    bool snk_h_step(snakehead::str& out);
 
     // next() without the running link: for a loop over the generator call, which nothing else holds.
-    SNK_ALWAYS_INLINE bool __snk_next(snakehead::str& out);
+    SNK_ALWAYS_INLINE bool snk_h_next(snakehead::str& out);
 
     // The next value into `out`, or false when the generator is finished.
     bool next(snakehead::str& out) override;

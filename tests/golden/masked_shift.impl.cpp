@@ -128,48 +128,48 @@ void main()
     SNK_CHECK(54);
     snakehead::Int calls_2 = ::snk::masked_shift::calls(log, 4);
     SNK_CHECK(54);
-    snakehead::Int tmp_1 = snakehead::lshift_masked(calls_1, calls_2, std::int64_t{4294967295});
+    snakehead::Int snk_u = snakehead::lshift_masked(calls_1, calls_2, std::int64_t{4294967295});
     snakehead::Int calls_3 = ::snk::masked_shift::calls(log, 5);
     SNK_CHECK(54);
     snakehead::Int calls_4 = ::snk::masked_shift::calls(log, 6);
     SNK_CHECK(54);
-    snakehead::Int tmp_2 = snakehead::lshift_masked(calls_3, calls_4, std::int64_t{4294967295});
-    snakehead::print(tmp_1, tmp_2, log);
+    snakehead::Int snk_u_1 = snakehead::lshift_masked(calls_3, calls_4, std::int64_t{4294967295});
+    snakehead::print(snk_u, snk_u_1, log);
     snakehead::print(101130240 & -256, -256 & -101130240, std::int64_t{4611686018427387904} & LOW);
     snakehead::Int mask = M32;
     snakehead::print(101130240 & mask);
     Rng* rng = snakehead::init(rng_obj.make(), std::int64_t{2463534242});
     SNK_CHECK(60);
     // L61: print([rng.next() for _ in range(8)], rng.state)
-    snakehead::list<snakehead::Int> __snk_comp_61_10;
-    for (std::int64_t __snk_v___61_10 = 0; __snk_v___61_10 < 8; ) {
+    snakehead::list<snakehead::Int> snk_h_comp_61_10;
+    for (std::int64_t snk_h_v_ZuZu61_10 = 0; snk_h_v_ZuZu61_10 < 8; ) {
         SNK_SAFEPOINT(61);
-        const std::int64_t __snk_v___61_10_end_1 = snakehead::range_block_end(__snk_v___61_10, 8,
-                                                                              1);
-        for (; __snk_v___61_10 < __snk_v___61_10_end_1; __snk_v___61_10++) {
+        const std::int64_t snk_h_v_ZuZu61_10_end_1 = snakehead::range_block_end(snk_h_v_ZuZu61_10,
+                                                                                8, 1);
+        for (; snk_h_v_ZuZu61_10 < snk_h_v_ZuZu61_10_end_1; snk_h_v_ZuZu61_10++) {
             // L61: [rng.next() for _ in range(8)], rng.state)
             snakehead::Int next_1 = rng->next();
             SNK_CHECK(61);
-            __snk_comp_61_10.append(next_1);
+            snk_h_comp_61_10.append(next_1);
         }
     }
-    snakehead::print(__snk_comp_61_10, rng->state_);
+    snakehead::print(snk_h_comp_61_10, rng->state_);
     rng = snakehead::init(rng_obj_1.make(), BIG);
     SNK_CHECK(62);
     // L63: print([rng.next() for _ in range(4)])
-    snakehead::list<snakehead::Int> __snk_comp_63_10;
-    for (std::int64_t __snk_v___63_10 = 0; __snk_v___63_10 < 4; ) {
+    snakehead::list<snakehead::Int> snk_h_comp_63_10;
+    for (std::int64_t snk_h_v_ZuZu63_10 = 0; snk_h_v_ZuZu63_10 < 4; ) {
         SNK_SAFEPOINT(63);
-        const std::int64_t __snk_v___63_10_end_1 = snakehead::range_block_end(__snk_v___63_10, 4,
-                                                                              1);
-        for (; __snk_v___63_10 < __snk_v___63_10_end_1; __snk_v___63_10++) {
+        const std::int64_t snk_h_v_ZuZu63_10_end_1 = snakehead::range_block_end(snk_h_v_ZuZu63_10,
+                                                                                4, 1);
+        for (; snk_h_v_ZuZu63_10 < snk_h_v_ZuZu63_10_end_1; snk_h_v_ZuZu63_10++) {
             // L63: [rng.next() for _ in range(4)])
             snakehead::Int next_2 = rng->next();
             SNK_CHECK(63);
-            __snk_comp_63_10.append(next_2);
+            snk_h_comp_63_10.append(next_2);
         }
     }
-    snakehead::print(__snk_comp_63_10);
+    snakehead::print(snk_h_comp_63_10);
     snakehead::Int b;
     for (snakehead::Int a : snakehead::list<snakehead::Int>{0, 1, 7, 8, 12345, BIG, BIG - 1}) {
         SNK_SAFEPOINT(64);

@@ -120,18 +120,18 @@ void main()
         },
         snakehead::except<KindError>([&](KindError* k) {
             // L39: print(k.kind, k, repr(k), len(k.args))
-            Kind __snk_print_arg0_39_8 = k->kind;
-            snakehead::str __snk_print_arg2_39_8 = snakehead::exception_repr(k);
-            snakehead::Int __snk_print_arg3_39_8 = snakehead::len(snakehead::exception_args(k));
-            snakehead::str __snk_print_text1_39_8 = snakehead::exception_str(k);
-            snakehead::print(__snk_print_arg0_39_8, __snk_print_text1_39_8, __snk_print_arg2_39_8,
-                             __snk_print_arg3_39_8);
+            Kind snk_h_print_arg0_39_8 = k->kind;
+            snakehead::str snk_h_print_arg2_39_8 = snakehead::exception_repr(k);
+            snakehead::Int snk_h_print_arg3_39_8 = snakehead::len(snakehead::exception_args(k));
+            snakehead::str snk_h_print_text1_39_8 = snakehead::exception_str(k);
+            snakehead::print(snk_h_print_arg0_39_8, snk_h_print_text1_39_8, snk_h_print_arg2_39_8,
+                             snk_h_print_arg3_39_8);
         }));
     SNK_PASS
 }
 
 // exception_args_unboxed.py's top, which the initialisation runs.
-void __snk_top()
+void snk_h_top()
 {
     static constexpr snakehead::Function fn_{"<module>", "exception_args_unboxed.py", 1};
     SNK_FRAME(void);
@@ -141,24 +141,24 @@ void __snk_top()
 }
 
 // The module's initialisation (exception_args_unboxed.py's top): it runs once, at the first import of the module (again after one that raised).
-void __snk_init()
+void snk_h_init()
 {
-    static bool __snk_done = false;
-    if (__snk_done) {
+    static bool snk_h_done = false;
+    if (snk_h_done) {
         return;
     }
-    __snk_done = true;
-    __snk_top();
+    snk_h_done = true;
+    snk_h_top();
     if (snakehead::raised()) {
-        __snk_done = false;
+        snk_h_done = false;
     }
 }
 
 // L42: main()
-void __snk_start()
+void snk_h_start()
 {
     SNK_LIB_FRAME(void);
-    ::snk::exception_args_unboxed::__snk_init();
+    ::snk::exception_args_unboxed::snk_h_init();
     SNK_CHECK(42);
 }
 

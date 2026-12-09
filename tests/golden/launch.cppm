@@ -20,15 +20,15 @@ export namespace snk::launch {
 inline snakehead::list<snakehead::str> STEPS = snakehead::list<snakehead::str>::of_object(nullptr);
 
 // The module variables that hold references: roots of the collector.
-inline void __snk_trace(snakehead::Tracer& __snk_tracer, void*) noexcept
+inline void snk_h_trace(snakehead::Tracer& snk_h_tracer, void*) noexcept
 {
-    snakehead::trace(__snk_tracer, STEPS);
+    snakehead::trace(snk_h_tracer, STEPS);
 }
 
 // launch/__init__.py's top, which the initialisation runs.
-void __snk_top();
+void snk_h_top();
 
 // The module's initialisation (launch/__init__.py's top): it runs once, at the first import of the module (again after one that raised).
-void __snk_init();
+void snk_h_init();
 
 }  // namespace snk::launch

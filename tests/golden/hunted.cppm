@@ -294,7 +294,7 @@ struct Item : snakehead::Object {
     void init_(snakehead::Int v);
 
     // (the __eq__ @dataclass generates)
-    bool eq_(const Item* __snk_other) const;
+    bool eq_(const Item* snk_h_other) const;
 
     void trace_fields(snakehead::Tracer& t) const;
 };
@@ -391,7 +391,7 @@ struct Twig : snakehead::Object {
     snakehead::str str_();
 
     // (the __eq__ @dataclass generates)
-    bool eq_(const Twig* __snk_other) const;
+    bool eq_(const Twig* snk_h_other) const;
 
     void trace_fields(snakehead::Tracer& t) const;
 };
@@ -409,10 +409,10 @@ struct accumulate final : snakehead::Generator<snakehead::Int, std::variant<snak
     accumulate();
 
     // The machine: runs to the next yield (true) or to the end (false).
-    bool __snk_step(snakehead::Int& out);
+    bool snk_h_step(snakehead::Int& out);
 
     // next() without the running link: for a loop over the generator call, which nothing else holds.
-    SNK_ALWAYS_INLINE bool __snk_next(snakehead::Int& out);
+    SNK_ALWAYS_INLINE bool snk_h_next(snakehead::Int& out);
 
     // The next value into `out`, or false when the generator is finished.
     bool next(snakehead::Int& out) override;
@@ -432,10 +432,10 @@ struct accumulate_twice final : snakehead::Generator<snakehead::Int, std::varian
     accumulate_twice();
 
     // The machine: runs to the next yield (true) or to the end (false).
-    bool __snk_step(snakehead::Int& out);
+    bool snk_h_step(snakehead::Int& out);
 
     // next() without the running link: for a loop over the generator call, which nothing else holds.
-    SNK_ALWAYS_INLINE bool __snk_next(snakehead::Int& out);
+    SNK_ALWAYS_INLINE bool snk_h_next(snakehead::Int& out);
 
     // The next value into `out`, or false when the generator is finished.
     bool next(snakehead::Int& out) override;

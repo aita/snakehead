@@ -82,22 +82,22 @@ snakehead::list<snakehead::str> Player::lines()
     static constexpr snakehead::Function fn_{"lines", "super_calls.py", 59};
     SNK_FRAME(snakehead::list<snakehead::str>);
     SNK_ENTER();
-    snakehead::list<snakehead::str> __snk_comp_62_12;
-    for (std::int64_t __snk_v_i_62_12 = 0; __snk_v_i_62_12 < 2; ) {
+    snakehead::list<snakehead::str> snk_h_comp_62_12;
+    for (std::int64_t snk_h_v_i_62_12 = 0; snk_h_v_i_62_12 < 2; ) {
         SNK_SAFEPOINT(62);
-        const std::int64_t __snk_v_i_62_12_end_1 = snakehead::range_block_end(__snk_v_i_62_12, 2,
+        const std::int64_t snk_h_v_i_62_12_end_1 = snakehead::range_block_end(snk_h_v_i_62_12, 2,
                                                                               1);
-        for (; __snk_v_i_62_12 < __snk_v_i_62_12_end_1; __snk_v_i_62_12++) {
+        for (; snk_h_v_i_62_12 < snk_h_v_i_62_12_end_1; snk_h_v_i_62_12++) {
             // L62: [super().describe() + str(i) for i in range(2)]
             snakehead::str describe_1 = Entity::describe();
             SNK_CHECK(62);
-            __snk_comp_62_12.append(describe_1 + snakehead::to_str(snakehead::Int(__snk_v_i_62_12)));
+            snk_h_comp_62_12.append(describe_1 + snakehead::to_str(snakehead::Int(snk_h_v_i_62_12)));
         }
     }
-    snakehead::list<snakehead::str> a = __snk_comp_62_12;
+    snakehead::list<snakehead::str> a = snk_h_comp_62_12;
     // L63: b = sorted(p for p in super().parts())
-    snakehead::list<snakehead::str> __snk_comp_63_18;
-    snakehead::str __snk_v_p_63_18;
+    snakehead::list<snakehead::str> snk_h_comp_63_18;
+    snakehead::str snk_h_v_p_63_18;
     // L63: (p for p in super().parts())
     snakehead::Iterator<snakehead::str>* parts_1 = Mover::parts();
     SNK_CHECK(63);
@@ -105,16 +105,16 @@ snakehead::list<snakehead::str> Player::lines()
     snakehead::try_(
         [&] {
             SNK_FRAME(void);
-            while (generator_1->next(__snk_v_p_63_18)) {
+            while (generator_1->next(snk_h_v_p_63_18)) {
                 SNK_SAFEPOINT(63);
-                __snk_comp_63_18.append(__snk_v_p_63_18);
+                snk_h_comp_63_18.append(snk_h_v_p_63_18);
             }
         },
         snakehead::finally([&] {
             snakehead::close_generator(generator_1);
         }));
     SNK_CHECK(63);
-    snakehead::list<snakehead::str> b = snakehead::sorted(__snk_comp_63_18, false);
+    snakehead::list<snakehead::str> b = snakehead::sorted(snk_h_comp_63_18, false);
     return a + b;
 }
 
@@ -134,12 +134,12 @@ const snakehead::Descriptor Player::descriptor{"Player", &Mover::descriptor, &Pl
 Entity_parts::Entity_parts(Entity* self) : self(self) {}
 
 // The machine: runs to the next yield (true) or to the end (false).
-bool Entity_parts::__snk_step(snakehead::str& out)
+bool Entity_parts::snk_h_step(snakehead::str& out)
 {
     [[maybe_unused]] static constexpr snakehead::Function fn_{"Entity_parts", "super_calls.py", 27};
-    const int __snk_resume = state;
+    const int snk_h_resume = state;
     state = snakehead::running_state;
-    switch (__snk_resume) {
+    switch (snk_h_resume) {
     case snakehead::running_state:
         return snakehead::detail::already_running();
     case 0:
@@ -159,7 +159,7 @@ bool Entity_parts::__snk_step(snakehead::str& out)
 }
 
 // next() without the running link: for a loop over the generator call, which nothing else holds.
-SNK_ALWAYS_INLINE bool Entity_parts::__snk_next(snakehead::str& out)
+SNK_ALWAYS_INLINE bool Entity_parts::snk_h_next(snakehead::str& out)
 {
     if (!snakehead::resume()) {
         if (state != snakehead::running_state)
@@ -168,7 +168,7 @@ SNK_ALWAYS_INLINE bool Entity_parts::__snk_next(snakehead::str& out)
     }
     snakehead::activation depth_;
     snakehead::resuming(this);
-    return snakehead::suspending(this, __snk_step(out));
+    return snakehead::suspending(this, snk_h_step(out));
 }
 
 // The next value into `out`, or false when the generator is finished.
@@ -176,7 +176,7 @@ bool Entity_parts::next(snakehead::str& out)
 {
     snakehead::RunningLink running_;
     snakehead::link_running(this, running_);
-    const bool yielded_ = __snk_next(out);
+    const bool yielded_ = snk_h_next(out);
     snakehead::unlink_running(running_);
     return yielded_;
 }
@@ -198,12 +198,12 @@ const snakehead::Descriptor Entity_parts::descriptor{"Entity_parts", nullptr,
 Mover_parts::Mover_parts(Mover* self) : self(self) {}
 
 // The machine: runs to the next yield (true) or to the end (false).
-bool Mover_parts::__snk_step(snakehead::str& out)
+bool Mover_parts::snk_h_step(snakehead::str& out)
 {
     [[maybe_unused]] static constexpr snakehead::Function fn_{"Mover_parts", "super_calls.py", 44};
-    const int __snk_resume = state;
+    const int snk_h_resume = state;
     state = snakehead::running_state;
-    switch (__snk_resume) {
+    switch (snk_h_resume) {
     case snakehead::running_state:
         return snakehead::detail::already_running();
     case 0:
@@ -235,7 +235,7 @@ bool Mover_parts::__snk_step(snakehead::str& out)
 }
 
 // next() without the running link: for a loop over the generator call, which nothing else holds.
-SNK_ALWAYS_INLINE bool Mover_parts::__snk_next(snakehead::str& out)
+SNK_ALWAYS_INLINE bool Mover_parts::snk_h_next(snakehead::str& out)
 {
     if (!snakehead::resume()) {
         if (state != snakehead::running_state)
@@ -244,7 +244,7 @@ SNK_ALWAYS_INLINE bool Mover_parts::__snk_next(snakehead::str& out)
     }
     snakehead::activation depth_;
     snakehead::resuming(this);
-    return snakehead::suspending(this, __snk_step(out));
+    return snakehead::suspending(this, snk_h_step(out));
 }
 
 // The next value into `out`, or false when the generator is finished.
@@ -252,7 +252,7 @@ bool Mover_parts::next(snakehead::str& out)
 {
     snakehead::RunningLink running_;
     snakehead::link_running(this, running_);
-    const bool yielded_ = __snk_next(out);
+    const bool yielded_ = snk_h_next(out);
     snakehead::unlink_running(running_);
     return yielded_;
 }
@@ -361,9 +361,9 @@ snakehead::str Mover::str_()
     snakehead::runtime_called snk_onward_;
     SNK_ENTER();
     // L42: return "mover " + super().__str__()
-    snakehead::str __str___1 = Entity::str_();
+    snakehead::str _str_1 = Entity::str_();
     SNK_CHECK(42);
-    return "mover " + __str___1;
+    return "mover " + _str_1;
 }
 
 // L44: def parts(self) -> Iterator[str]:
@@ -402,17 +402,17 @@ void main()
     SNK_CHECK(73);
     snakehead::print(describe_1);
     // L74: print(str(p), f"{p}")
-    snakehead::str __str___1 = p->str_();
+    snakehead::str _str_1 = p->str_();
     SNK_CHECK(74);
-    snakehead::str __format___1 = p->format_("");
+    snakehead::str _format_1 = p->format_("");
     SNK_CHECK(74);
-    snakehead::print(__str___1, snakehead::format(__format___1));
+    snakehead::print(_str_1, snakehead::format(_format_1));
     snakehead::str part;
     ::snk::super_calls::Mover_parts* Mover_parts_1 = snakehead::make<::snk::super_calls::Mover_parts>(p);
     snakehead::try_(
         [&] {
             SNK_FRAME(void);
-            while (Mover_parts_1->__snk_next(part)) {
+            while (Mover_parts_1->snk_h_next(part)) {
                 SNK_SAFEPOINT(75);
                 snakehead::print(part);
             }

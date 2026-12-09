@@ -5,5 +5,5 @@ import module_var_paths;
 
 int main(int argc, char** argv)
 {
-    return snakehead::run_main(snk::module_var_paths::__snk_start, argc, argv);
+    return snakehead::run_main(snk::module_var_paths::snk_h_start, argc, argv);
 }

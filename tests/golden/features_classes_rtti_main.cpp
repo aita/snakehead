@@ -5,5 +5,5 @@ import features_classes_rtti;
 
 int main(int argc, char** argv)
 {
-    return snakehead::run_main(snk::features_classes_rtti::__snk_start, argc, argv);
+    return snakehead::run_main(snk::features_classes_rtti::snk_h_start, argc, argv);
 }

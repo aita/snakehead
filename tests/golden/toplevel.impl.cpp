@@ -33,48 +33,48 @@ void main()
                      ::snk::toplevel::B, ::snk::toplevel::C, ::snk::toplevel::D,
                      ::snk::toplevel::WORDS, ::snk::toplevel::k, ::snk::toplevel::MODE,
                      ::snk::toplevel::VAL,
-                     snakehead::module_var(::snk::toplevel::i, ::snk::toplevel::__snk_set_i, snakehead::FaultKind::NameError, "name 'i' is not defined"),
-                     snakehead::module_var(::snk::toplevel::w, ::snk::toplevel::__snk_set_w, snakehead::FaultKind::NameError, "name 'w' is not defined"));
+                     snakehead::module_var(::snk::toplevel::i, ::snk::toplevel::snk_h_set_i, snakehead::FaultKind::NameError, "name 'i' is not defined"),
+                     snakehead::module_var(::snk::toplevel::w, ::snk::toplevel::snk_h_set_w, snakehead::FaultKind::NameError, "name 'w' is not defined"));
     snakehead::print(::snk::counts::COUNTS, ::snk::counts::COUNTS);
     snakehead::print(::snk::guarded::LAST, ::snk::guarded::TAG);
     snakehead::print(::snk::stage::OPENED_AT, ::snk::stage::lights::BRIGHT);
 }
 
 // toplevel.py's top, which the initialisation runs.
-void __snk_top()
+void snk_h_top()
 {
     static constexpr snakehead::Function fn_{"<module>", "toplevel.py", 1};
     SNK_FRAME(void);
     SNK_ENTER();
-    ::snk::counts::__snk_init();
+    ::snk::counts::snk_h_init();
     SNK_CHECK(4);
-    ::snk::guarded::__snk_init();
+    ::snk::guarded::snk_h_init();
     SNK_CHECK(5);
-    ::snk::stage::__snk_init();
+    ::snk::stage::snk_h_init();
     SNK_CHECK(6);
-    ::snk::stage::lights::__snk_init();
+    ::snk::stage::lights::snk_h_init();
     SNK_CHECK(6);
     snakehead::print("top starts");
     ::snk::toplevel::TOTAL = 0;
     for (std::int64_t i_i_1 = 0; i_i_1 < 4; i_i_1++) {
         ::snk::toplevel::i = i_i_1;
-        ::snk::toplevel::__snk_set_i = true;
+        ::snk::toplevel::snk_h_set_i = true;
         ::snk::toplevel::TOTAL += ::snk::toplevel::i;
     }
     ::snk::toplevel::NAMES = snakehead::shaded(snakehead::list<snakehead::str>());
     for (snakehead::str w_item_1 : snakehead::list<snakehead::str>{"a", "bb", "ccc"}) {
         ::snk::toplevel::w = w_item_1;
         SNK_SAFEPOINT(14);
-        ::snk::toplevel::__snk_set_w = true;
+        ::snk::toplevel::snk_h_set_w = true;
         ::snk::toplevel::NAMES.append(::snk::toplevel::w);
     }
     // L16: A, B = 1, "two"
     auto values_1 = std::pair<snakehead::Int, snakehead::str>{1, "two"};
     ::snk::toplevel::A = values_1.first;
     ::snk::toplevel::B = snakehead::shaded(values_1.second);
-    snakehead::list<snakehead::Int> __snk_chained17_0{0};
-    ::snk::toplevel::C = snakehead::shaded(__snk_chained17_0);
-    ::snk::toplevel::D = snakehead::shaded(__snk_chained17_0);
+    snakehead::list<snakehead::Int> snk_h_chained17_0{0};
+    ::snk::toplevel::C = snakehead::shaded(snk_h_chained17_0);
+    ::snk::toplevel::D = snakehead::shaded(snk_h_chained17_0);
     ::snk::toplevel::WORDS = snakehead::shaded("x");
     ::snk::toplevel::WORDS += "yz";
     ::snk::toplevel::WORDS = snakehead::shaded(::snk::toplevel::WORDS);
@@ -113,29 +113,29 @@ void __snk_top()
 }
 
 // The module's initialisation (toplevel.py's top): it runs once, at the first import of the module (again after one that raised).
-void __snk_init()
+void snk_h_init()
 {
-    static bool __snk_done = false;
-    if (__snk_done) {
+    static bool snk_h_done = false;
+    if (snk_h_done) {
         return;
     }
-    __snk_done = true;
-    static bool __snk_rooted = false;
-    if (!__snk_rooted) {
-        __snk_rooted = true;
-        snakehead::add_root_tracer(&__snk_trace, nullptr);
+    snk_h_done = true;
+    static bool snk_h_rooted = false;
+    if (!snk_h_rooted) {
+        snk_h_rooted = true;
+        snakehead::add_root_tracer(&snk_h_trace, nullptr);
     }
-    __snk_top();
+    snk_h_top();
     if (snakehead::raised()) {
-        __snk_done = false;
+        snk_h_done = false;
     }
 }
 
 // L4: import counts import guarded import stage.lights from counts import COUNTS print("top starts") TOTAL = 0 for i in range(4):
-void __snk_start()
+void snk_h_start()
 {
     SNK_LIB_FRAME(void);
-    ::snk::toplevel::__snk_init();
+    ::snk::toplevel::snk_h_init();
     SNK_CHECK(4);
 }
 

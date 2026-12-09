@@ -65,7 +65,7 @@ template <class T> const snakehead::Descriptor SupportsClose_of_<T>::descriptor{
 
 // what _SupportsClose asks of a class (the checker has checked the types)
 template <class T>
-concept SupportsClose__protocol = requires(T x) { x->close(); };
+concept SupportsClose_Zuprotocol = requires(T x) { x->close(); };
 
 // L14: class _Resource:
 struct Resource_ : snakehead::Object {

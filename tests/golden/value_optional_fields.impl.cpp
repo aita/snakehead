@@ -28,9 +28,9 @@ snakehead::str Reg::repr_() const
 }
 
 // (the __eq__ @dataclass generates)
-bool Reg::eq_(const Reg& __snk_other) const
+bool Reg::eq_(const Reg& snk_h_other) const
 {
-    return num == __snk_other.num;
+    return num == snk_h_other.num;
 }
 
 void Reg::trace_fields(snakehead::Tracer& t) const
@@ -55,10 +55,10 @@ snakehead::str Mem::repr_() const
 }
 
 // (the __eq__ @dataclass generates)
-bool Mem::eq_(const Mem* __snk_other) const
+bool Mem::eq_(const Mem* snk_h_other) const
 {
-    return this == __snk_other || snakehead::py_eq(base,
-                                                   __snk_other->base) && disp == __snk_other->disp;
+    return this == snk_h_other || snakehead::py_eq(base,
+                                                   snk_h_other->base) && disp == snk_h_other->disp;
 }
 
 // L20: def with_base(self, base: Reg | None) -> "Mem":
@@ -161,9 +161,9 @@ void main()
     Slot* s = snakehead::init(snakehead::make<Slot>(), std::variant<Reg,
                               std::monostate>{std::in_place_index<1>});
     // L45: print(s, s.reg is None)
-    bool __snk_print_arg1_45_4 = s->reg.index() == 1;
-    snakehead::str __snk_print_text0_45_4 = s->str_();
-    snakehead::print(__snk_print_text0_45_4, __snk_print_arg1_45_4);
+    bool snk_h_print_arg1_45_4 = s->reg.index() == 1;
+    snakehead::str snk_h_print_text0_45_4 = s->str_();
+    snakehead::print(snk_h_print_text0_45_4, snk_h_print_arg1_45_4);
     s->reg = std::variant<Reg, std::monostate>{std::in_place_index<0>, Reg{7}};
     snakehead::print(s->str_());
 }

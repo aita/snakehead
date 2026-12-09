@@ -83,8 +83,23 @@ let in_init = ref false
    (Hir.var.vmaybe, Lexpr). *)
 let init_of : string option ref = ref None
 
+(* A fresh name's stem, [base] without what C++ reserves once "_1" follows it: a run of
+   underscores is one, a trailing one goes (int_ -> int_1, not int__1; _ ^ "_end" -> _end), and so
+   does a leading one before a capital (_X); a hidden name ($...) is its C++ form. Unique all the same: fresh numbers it against every
+   name the function has. *)
+let fresh_stem base =
+  (* a hidden name's (a trampoline $dflt_f called) is its C++ form: snk_h_dflt_f *)
+  let base = if Semantic.Names.is_hidden base then Semantic.Names.cpp base else base in
+  let b = Buffer.create (String.length base) in
+  String.iteri (fun i c -> if not (c = '_' && i > 0 && base.[i - 1] = '_') then Buffer.add_char b c) base;
+  let s = Buffer.contents b in
+  let n = String.length s in
+  let s = if n > 0 && s.[n - 1] = '_' then String.sub s 0 (n - 1) else s in
+  let s = if String.length s >= 2 && s.[0] = '_' && s.[1] >= 'A' && s.[1] <= 'Z' then String.sub s 1 (String.length s - 1) else s in
+  if s = "" then "tmp" else s
+
 let fresh fx base =
-  let base = if base = "" then "tmp" else base in
+  let base = fresh_stem base in
   let rec go k =
     let n = Printf.sprintf "%s_%d" base k in
     if Hashtbl.mem fx.names n then go (k + 1) else n
@@ -94,6 +109,7 @@ let fresh fx base =
   n
 
 let fresh_plain fx base =
+  let base = fresh_stem base in
   if Hashtbl.mem fx.names base then fresh fx base else (Hashtbl.replace fx.names base (); base)
 
 let raised = C.Call (C.Id "snakehead::raised", [])

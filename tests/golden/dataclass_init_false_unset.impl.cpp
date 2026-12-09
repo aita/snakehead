@@ -42,13 +42,13 @@ snakehead::str Temp::repr_() const
 }
 
 // (the __eq__ @dataclass generates)
-bool Temp::eq_(const Temp* __snk_other) const
+bool Temp::eq_(const Temp* snk_h_other) const
 {
-    return this == __snk_other || celsius == __snk_other->celsius && (snakehead::require_readable(this,
+    return this == snk_h_other || celsius == snk_h_other->celsius && (snakehead::require_readable(this,
                                                                                                   &Temp::fields_set_,
                                                                                                   0,
                                                                                                   1,
-                                                                                                  "label") && snakehead::require_readable(__snk_other, &Temp::fields_set_, 0, 1, "label") && label == __snk_other->label) && (snakehead::require_readable(this, &Temp::fields_set_, 1, 1, "count") && snakehead::require_readable(__snk_other, &Temp::fields_set_, 1, 1, "count") && count == __snk_other->count) && (snakehead::require_set(this, &Temp::fields_set_, 2, "tags") && snakehead::require_set(__snk_other, &Temp::fields_set_, 2, "tags") && snakehead::py_eq(tags, __snk_other->tags));
+                                                                                                  "label") && snakehead::require_readable(snk_h_other, &Temp::fields_set_, 0, 1, "label") && label == snk_h_other->label) && (snakehead::require_readable(this, &Temp::fields_set_, 1, 1, "count") && snakehead::require_readable(snk_h_other, &Temp::fields_set_, 1, 1, "count") && count == snk_h_other->count) && (snakehead::require_set(this, &Temp::fields_set_, 2, "tags") && snakehead::require_set(snk_h_other, &Temp::fields_set_, 2, "tags") && snakehead::py_eq(tags, snk_h_other->tags));
 }
 
 // L16: def __init__(self, celsius: float) -> None:
@@ -98,14 +98,14 @@ void main()
     Temp* t = snakehead::init(snakehead::make<Temp>(), 20.0);
     SNK_CHECK(24);
     // L25: print(t.celsius, t.label, t.count, t.describe())
-    double tmp_1 = t->celsius;
-    snakehead::str tmp_2 = snakehead::get_field_d(t, &Temp::label, &Temp::fields_set_, 0, 1,
-                                                  "label");
-    snakehead::Int tmp_3 = snakehead::get_field_d(t, &Temp::count, &Temp::fields_set_, 1, 1,
-                                                  "count");
+    double snk_u = t->celsius;
+    snakehead::str snk_u_1 = snakehead::get_field_d(t, &Temp::label, &Temp::fields_set_, 0, 1,
+                                                    "label");
+    snakehead::Int snk_u_2 = snakehead::get_field_d(t, &Temp::count, &Temp::fields_set_, 1, 1,
+                                                    "count");
     snakehead::str describe_1 = t->describe();
     SNK_CHECK(25);
-    snakehead::print(tmp_1, tmp_2, tmp_3, describe_1);
+    snakehead::print(snk_u, snk_u_1, snk_u_2, describe_1);
     snakehead::try_(
         [&] {
             snakehead::print(snakehead::get_field(t, &Temp::tags, &Temp::fields_set_, 2, "tags"));
@@ -127,12 +127,12 @@ void main()
     snakehead::Any val;
     // L35: for k, val in vars(t).items():
     //          keys.append(k)
-    snakehead::dict<snakehead::str, snakehead::Any> tmp_4 = snakehead::reflect::vars(t);
+    snakehead::dict<snakehead::str, snakehead::Any> tmp_1 = snakehead::reflect::vars(t);
     SNK_CHECK(35);
-    for (std::pair<snakehead::str, snakehead::Any> __snk_item35_8 : tmp_4.items()) {
+    for (std::pair<snakehead::str, snakehead::Any> snk_h_item35_8 : tmp_1.items()) {
         SNK_SAFEPOINT(35);
         // L35: for k, val in vars(t).items():
-        auto values_1 = __snk_item35_8;
+        auto values_1 = snk_h_item35_8;
         k = values_1.first;
         val = values_1.second;
         keys.append(k);
@@ -143,12 +143,12 @@ void main()
     snakehead::list<snakehead::str> keys2;
     // L40: for k, val in vars(t).items():
     //          keys2.append(k)
-    snakehead::dict<snakehead::str, snakehead::Any> tmp_5 = snakehead::reflect::vars(t);
+    snakehead::dict<snakehead::str, snakehead::Any> tmp_2 = snakehead::reflect::vars(t);
     SNK_CHECK(40);
-    for (std::pair<snakehead::str, snakehead::Any> __snk_item40_8 : tmp_5.items()) {
+    for (std::pair<snakehead::str, snakehead::Any> snk_h_item40_8 : tmp_2.items()) {
         SNK_SAFEPOINT(40);
         // L40: for k, val in vars(t).items():
-        auto values_2 = __snk_item40_8;
+        auto values_2 = snk_h_item40_8;
         k = values_2.first;
         val = values_2.second;
         keys2.append(k);

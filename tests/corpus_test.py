@@ -11,6 +11,8 @@ CPython's for the same arguments, and that the report of an uncaught exception o
 CPython's (SPEC.md 4.8), less what 8.1 allows (reports.py: paths, caret lines, library frames,
 addresses, the count of a repeated line), where Snakehead builds the files CPython runs
 (WINDOWS_STATEMENT_LINES lists CodeView's known differences on Windows).
+A clang build adds -Wreserved-identifier -Werror=reserved-identifier (RESERVED_FLAGS): the
+generated C++ and the runtime's headers use no identifier C++ reserves.
 Programs of several modules are in tests/modules: a file, or a package directory, which
 CPython runs as `python -m package` from its parent.
 
@@ -132,7 +134,7 @@ PROGRAMS += [
     # star imports, imports inside functions, locals named like modules, and a module on
     # snakehead.build's paths= (tests/modules/shared), which CPython finds on PYTHONPATH
     ("shelf", "tests/modules/shelf/shelf.py", "tests/modules/shelf/shelf.py", []),
-    # a first module named main.py (its C++ module is __snk_u_main)
+    # a first module named main.py (its C++ module is snk_u_main)
     ("entry", "tests/modules/entry/main.py", "tests/modules/entry/main.py", []),
     # a module of the program named time_ beside the standard module time (once both were the C++ module time_)
     ("timeclash", "tests/modules/timeclash/timeclash.py", "tests/modules/timeclash/timeclash.py", []),
@@ -368,6 +370,19 @@ def default_toolchains() -> list[str]:
     return out
 
 
+# clang builds fail on an identifier C++ reserves ([lex.name]: "__" anywhere, an underscore and a
+# capital at the start) in the generated code and the runtime's headers (system headers
+# are not warned about)
+RESERVED_FLAGS = "-Wreserved-identifier -Werror=reserved-identifier"
+
+
+def reserved_env(cc: str, env: dict[str, str] | None) -> dict[str, str] | None:
+    if cc.split("=")[0] != "clang":
+        return env
+    base = env if env is not None else dict(os.environ)
+    return {**base, "SNAKEHEAD_CLANG_FLAGS": (base.get("SNAKEHEAD_CLANG_FLAGS", "") + " " + RESERVED_FLAGS).strip()}
+
+
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("--cc", action="append", default=[])
@@ -422,7 +437,8 @@ def main() -> int:
             out = BUILD / (label.replace(" ", "-") + ("-headers" if headers else "") + ("-poison" if args.poison_frames else ""))
             cmd = [str(args.snakehead), "build", str(ROOT / snakehead_file), "--cc", cc, "-o", str(out), *form,
                    *(["--release"] if release and not args.release else [])]
-            b = run(cmd, env=build_env)
+            cc_env = reserved_env(cc, build_env)
+            b = run(cmd, env=cc_env)
             if headers and program in MODULE_HOSTS:
                 rejected = b.returncode != 0 and MODULE_HOST_ERROR in b.stderr
                 ok = ok and rejected
@@ -445,7 +461,7 @@ def main() -> int:
                 r = run([os.environ.get("EMSDK_NODE") or "node", exe, *pargs], env=run_env)
                 if "wasm offset" in r.stderr:
                     # a fault: `snakehead run` turns its wasm offset into the Python line
-                    r = run([*cmd[:1], "run", *cmd[2:], "--", *pargs], env={**(build_env or os.environ), **extra_env})
+                    r = run([*cmd[:1], "run", *cmd[2:], "--", *pargs], env={**(cc_env or os.environ), **extra_env})
             else:
                 r = run([exe, *pargs], env=run_env)
             # the report: only where both run the same file

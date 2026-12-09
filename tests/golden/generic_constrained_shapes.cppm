@@ -38,14 +38,14 @@ struct Holder : snakehead::Object {
     // L20: def __init__(self, a: A) -> None:
     void init_(A a);
 
-    snakehead::Int __snk_twice_mono(snakehead::Int x);
-    double __snk_twice_mono(double x);
-    template <class U> U twice(U x) { return __snk_twice_mono(x); }
+    snakehead::Int snk_h_twice_mono(snakehead::Int x);
+    double snk_h_twice_mono(double x);
+    template <class U> U twice(U x) { return snk_h_twice_mono(x); }
 
-    template <class V> snakehead::Int __snk_pair_mono(snakehead::Int x, V v, snakehead::Int n);
-    template <class V> double __snk_pair_mono(double x, V v, snakehead::Int n);
+    template <class V> snakehead::Int snk_h_pair_mono(snakehead::Int x, V v, snakehead::Int n);
+    template <class V> double snk_h_pair_mono(double x, V v, snakehead::Int n);
     template <class U, class V> U pair(U x, V v,
-                                       snakehead::Int n = 1) { return __snk_pair_mono(x, v, n); }
+                                       snakehead::Int n = 1) { return snk_h_pair_mono(x, v, n); }
 
     void trace_fields(snakehead::Tracer& t) const;
 };
@@ -80,9 +80,9 @@ struct Plain : snakehead::Object {
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
 
-    template <class V> snakehead::Int __snk_mix_mono(snakehead::Int x, V v);
-    template <class V> double __snk_mix_mono(double x, V v);
-    template <class U, class V> U mix(U x, V v) { return __snk_mix_mono(x, v); }
+    template <class V> snakehead::Int snk_h_mix_mono(snakehead::Int x, V v);
+    template <class V> double snk_h_mix_mono(double x, V v);
+    template <class U, class V> U mix(U x, V v) { return snk_h_mix_mono(x, v); }
 
     void trace_fields(snakehead::Tracer&) const;
 };
@@ -114,21 +114,21 @@ template <class T> const snakehead::Descriptor Box<T>::descriptor{"Box", nullptr
                                                                   snakehead::type_id("__main__", "Box"),
                                                                   snakehead::Kind::Class, 0,
                                                                   snakehead::object_offset_of<Box<T>>};
-template <class A> inline snakehead::Int Holder<A>::__snk_twice_mono(snakehead::Int x)
+template <class A> inline snakehead::Int Holder<A>::snk_h_twice_mono(snakehead::Int x)
 {
     static constexpr snakehead::Function fn_{"twice", "generic_constrained_shapes.py", 23};
     SNK_FRAME(snakehead::Int);
     SNK_ENTER();
     return x * 2;
 }
-template <class A> inline double Holder<A>::__snk_twice_mono(double x)
+template <class A> inline double Holder<A>::snk_h_twice_mono(double x)
 {
     static constexpr snakehead::Function fn_{"twice", "generic_constrained_shapes.py", 23};
     SNK_FRAME(double);
     SNK_ENTER();
     return x * 2.0;
 }
-template <class A> template <class V> inline snakehead::Int Holder<A>::__snk_pair_mono(snakehead::Int x,
+template <class A> template <class V> inline snakehead::Int Holder<A>::snk_h_pair_mono(snakehead::Int x,
                                                                                        V v,
                                                                                        snakehead::Int n)
 {
@@ -139,7 +139,7 @@ template <class A> template <class V> inline snakehead::Int Holder<A>::__snk_pai
                      snakehead::len(snakehead::list<V>{v}));
     return x * 2 + n;
 }
-template <class A> template <class V> inline double Holder<A>::__snk_pair_mono(double x, V v,
+template <class A> template <class V> inline double Holder<A>::snk_h_pair_mono(double x, V v,
                                                                                snakehead::Int n)
 {
     static constexpr snakehead::Function fn_{"pair", "generic_constrained_shapes.py", 26};
@@ -149,7 +149,7 @@ template <class A> template <class V> inline double Holder<A>::__snk_pair_mono(d
                      snakehead::len(snakehead::list<V>{v}));
     return x * 2.0 + snakehead::to_float(n);
 }
-template <class V> inline snakehead::Int Plain::__snk_mix_mono(snakehead::Int x, V v)
+template <class V> inline snakehead::Int Plain::snk_h_mix_mono(snakehead::Int x, V v)
 {
     static constexpr snakehead::Function fn_{"mix", "generic_constrained_shapes.py", 32};
     SNK_FRAME(snakehead::Int);
@@ -157,7 +157,7 @@ template <class V> inline snakehead::Int Plain::__snk_mix_mono(snakehead::Int x,
     snakehead::print(snakehead::len(snakehead::list<V>{v, v, v}));
     return x + 1;
 }
-template <class V> inline double Plain::__snk_mix_mono(double x, V v)
+template <class V> inline double Plain::snk_h_mix_mono(double x, V v)
 {
     static constexpr snakehead::Function fn_{"mix", "generic_constrained_shapes.py", 32};
     SNK_FRAME(double);
@@ -221,10 +221,10 @@ struct doubles<snakehead::Int, U> final : snakehead::Generator<snakehead::Int, s
     doubles(snakehead::Int x_1, U y);
 
     // The machine: runs to the next yield (true) or to the end (false).
-    bool __snk_step(snakehead::Int& out);
+    bool snk_h_step(snakehead::Int& out);
 
     // next() without the running link: for a loop over the generator call, which nothing else holds.
-    SNK_ALWAYS_INLINE bool __snk_next(snakehead::Int& out);
+    SNK_ALWAYS_INLINE bool snk_h_next(snakehead::Int& out);
 
     // The next value into `out`, or false when the generator is finished.
     bool next(snakehead::Int& out) override;
@@ -235,13 +235,13 @@ struct doubles<snakehead::Int, U> final : snakehead::Generator<snakehead::Int, s
 template <class U> doubles<snakehead::Int, U>::doubles(snakehead::Int x_1, U y) : x_1(x_1), y(y) {}
 
 // The machine: runs to the next yield (true) or to the end (false).
-template <class U> bool doubles<snakehead::Int, U>::__snk_step(snakehead::Int& out)
+template <class U> bool doubles<snakehead::Int, U>::snk_h_step(snakehead::Int& out)
 {
     [[maybe_unused]] static constexpr snakehead::Function fn_{"doubles",
                                                               "generic_constrained_shapes.py", 47};
-    const int __snk_resume = state;
+    const int snk_h_resume = state;
     state = snakehead::running_state;
-    switch (__snk_resume) {
+    switch (snk_h_resume) {
     case snakehead::running_state:
         return snakehead::detail::already_running();
     case 0:
@@ -272,7 +272,7 @@ template <class U> bool doubles<snakehead::Int, U>::__snk_step(snakehead::Int& o
 }
 
 // next() without the running link: for a loop over the generator call, which nothing else holds.
-template <class U> SNK_ALWAYS_INLINE bool doubles<snakehead::Int, U>::__snk_next(snakehead::Int& out)
+template <class U> SNK_ALWAYS_INLINE bool doubles<snakehead::Int, U>::snk_h_next(snakehead::Int& out)
 {
     if (!snakehead::resume()) {
         if (state != snakehead::running_state)
@@ -281,7 +281,7 @@ template <class U> SNK_ALWAYS_INLINE bool doubles<snakehead::Int, U>::__snk_next
     }
     snakehead::activation depth_;
     snakehead::resuming(this);
-    return snakehead::suspending(this, __snk_step(out));
+    return snakehead::suspending(this, snk_h_step(out));
 }
 
 // The next value into `out`, or false when the generator is finished.
@@ -289,7 +289,7 @@ template <class U> bool doubles<snakehead::Int, U>::next(snakehead::Int& out)
 {
     snakehead::RunningLink running_;
     snakehead::link_running(this, running_);
-    const bool yielded_ = __snk_next(out);
+    const bool yielded_ = snk_h_next(out);
     snakehead::unlink_running(running_);
     return yielded_;
 }
@@ -334,10 +334,10 @@ struct doubles<double, U> final : snakehead::Generator<double, snakehead::NoneTy
     doubles(double x_2, U y);
 
     // The machine: runs to the next yield (true) or to the end (false).
-    bool __snk_step(double& out);
+    bool snk_h_step(double& out);
 
     // next() without the running link: for a loop over the generator call, which nothing else holds.
-    SNK_ALWAYS_INLINE bool __snk_next(double& out);
+    SNK_ALWAYS_INLINE bool snk_h_next(double& out);
 
     // The next value into `out`, or false when the generator is finished.
     bool next(double& out) override;
@@ -348,13 +348,13 @@ struct doubles<double, U> final : snakehead::Generator<double, snakehead::NoneTy
 template <class U> doubles<double, U>::doubles(double x_2, U y) : x_2(x_2), y(y) {}
 
 // The machine: runs to the next yield (true) or to the end (false).
-template <class U> bool doubles<double, U>::__snk_step(double& out)
+template <class U> bool doubles<double, U>::snk_h_step(double& out)
 {
     [[maybe_unused]] static constexpr snakehead::Function fn_{"doubles",
                                                               "generic_constrained_shapes.py", 47};
-    const int __snk_resume = state;
+    const int snk_h_resume = state;
     state = snakehead::running_state;
-    switch (__snk_resume) {
+    switch (snk_h_resume) {
     case snakehead::running_state:
         return snakehead::detail::already_running();
     case 0:
@@ -385,7 +385,7 @@ template <class U> bool doubles<double, U>::__snk_step(double& out)
 }
 
 // next() without the running link: for a loop over the generator call, which nothing else holds.
-template <class U> SNK_ALWAYS_INLINE bool doubles<double, U>::__snk_next(double& out)
+template <class U> SNK_ALWAYS_INLINE bool doubles<double, U>::snk_h_next(double& out)
 {
     if (!snakehead::resume()) {
         if (state != snakehead::running_state)
@@ -394,7 +394,7 @@ template <class U> SNK_ALWAYS_INLINE bool doubles<double, U>::__snk_next(double&
     }
     snakehead::activation depth_;
     snakehead::resuming(this);
-    return snakehead::suspending(this, __snk_step(out));
+    return snakehead::suspending(this, snk_h_step(out));
 }
 
 // The next value into `out`, or false when the generator is finished.
@@ -402,7 +402,7 @@ template <class U> bool doubles<double, U>::next(double& out)
 {
     snakehead::RunningLink running_;
     snakehead::link_running(this, running_);
-    const bool yielded_ = __snk_next(out);
+    const bool yielded_ = snk_h_next(out);
     snakehead::unlink_running(running_);
     return yielded_;
 }

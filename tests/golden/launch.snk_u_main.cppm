@@ -10,22 +10,22 @@ module;
 
 #include "snakehead/check.hpp"
 
-export module launch.__snk_u_main;
+export module launch.snk_u_main;
 
 import snakehead;
 
-export namespace snk::launch::__snk_u_main {
+export namespace snk::launch::snk_u_main {
 
 // L6: def main() -> None:
 void main();
 
 // launch/__main__.py's top, which the initialisation runs.
-void __snk_top();
+void snk_h_top();
 
 // The module's initialisation (launch/__main__.py's top): it runs once, at the first import of the module (again after one that raised).
-void __snk_init();
+void snk_h_init();
 
 // L6: def main() -> None:
-void __snk_start();
+void snk_h_start();
 
-}  // namespace snk::launch::__snk_u_main
+}  // namespace snk::launch::snk_u_main

@@ -9,6 +9,6 @@ static constexpr snakehead::Function snk_module_{"<module>", "print_reassigned_o
 
 int main(int argc, char** argv)
 {
-    return snakehead::run_main(snk::print_reassigned_order::__snk_start, argc, argv, &snk_module_,
+    return snakehead::run_main(snk::print_reassigned_order::snk_h_start, argc, argv, &snk_module_,
                                34);
 }

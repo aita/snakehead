@@ -62,12 +62,12 @@ const snakehead::Descriptor Box::descriptor{"Box", nullptr, &Box::gc_type, "__ma
 gen::gen(snakehead::Int n) : n(n) {}
 
 // The machine: runs to the next yield (true) or to the end (false).
-bool gen::__snk_step(snakehead::Int& out)
+bool gen::snk_h_step(snakehead::Int& out)
 {
     [[maybe_unused]] static constexpr snakehead::Function fn_{"gen", "dict_methods.py", 22};
-    const int __snk_resume = state;
+    const int snk_h_resume = state;
     state = snakehead::running_state;
-    switch (__snk_resume) {
+    switch (snk_h_resume) {
     case snakehead::running_state:
         return snakehead::detail::already_running();
     case 0:
@@ -95,7 +95,7 @@ bool gen::__snk_step(snakehead::Int& out)
 }
 
 // next() without the running link: for a loop over the generator call, which nothing else holds.
-SNK_ALWAYS_INLINE bool gen::__snk_next(snakehead::Int& out)
+SNK_ALWAYS_INLINE bool gen::snk_h_next(snakehead::Int& out)
 {
     if (!snakehead::resume()) {
         if (state != snakehead::running_state)
@@ -104,7 +104,7 @@ SNK_ALWAYS_INLINE bool gen::__snk_next(snakehead::Int& out)
     }
     snakehead::activation depth_;
     snakehead::resuming(this);
-    return snakehead::suspending(this, __snk_step(out));
+    return snakehead::suspending(this, snk_h_step(out));
 }
 
 // The next value into `out`, or false when the generator is finished.
@@ -112,7 +112,7 @@ bool gen::next(snakehead::Int& out)
 {
     snakehead::RunningLink running_;
     snakehead::link_running(this, running_);
-    const bool yielded_ = __snk_next(out);
+    const bool yielded_ = snk_h_next(out);
     snakehead::unlink_running(running_);
     return yielded_;
 }
@@ -193,33 +193,33 @@ void main()
     snakehead::print(s.sorted(), snakehead::len(s));
     xs.append(9);
     // L76: print(sorted(s), sorted(set(xs)))
-    snakehead::list<snakehead::Int> tmp_1 = s.sorted();
-    snakehead::set<snakehead::Int> tmp_2 = snakehead::set_of(xs);
+    snakehead::list<snakehead::Int> snk_u = s.sorted();
+    snakehead::set<snakehead::Int> tmp_1 = snakehead::set_of(xs);
     SNK_CHECK(76);
-    snakehead::print(tmp_1, tmp_2.sorted());
+    snakehead::print(snk_u, tmp_1.sorted());
     // L77: print(sorted(set(s)), sorted(set(frozenset([5, 6]))), sorted(set(tuple(xs))))
-    snakehead::set<snakehead::Int> tmp_3 = snakehead::set_of(s);
+    snakehead::set<snakehead::Int> tmp_2 = snakehead::set_of(s);
     SNK_CHECK(77);
-    snakehead::list<snakehead::Int> tmp_4 = tmp_3.sorted();
-    snakehead::frozenset<snakehead::Int> tmp_5 = snakehead::frozenset_of(snakehead::list<snakehead::Int>{5,
+    snakehead::list<snakehead::Int> snk_u_1 = tmp_2.sorted();
+    snakehead::frozenset<snakehead::Int> tmp_3 = snakehead::frozenset_of(snakehead::list<snakehead::Int>{5,
                                                                                                          6});
     SNK_CHECK(77);
-    snakehead::set<snakehead::Int> tmp_6 = snakehead::set_of(tmp_5);
+    snakehead::set<snakehead::Int> tmp_4 = snakehead::set_of(tmp_3);
     SNK_CHECK(77);
-    snakehead::list<snakehead::Int> tmp_7 = tmp_6.sorted();
-    snakehead::set<snakehead::Int> tmp_8 = snakehead::set_of(snakehead::to_tuple(xs));
+    snakehead::list<snakehead::Int> snk_u_2 = tmp_4.sorted();
+    snakehead::set<snakehead::Int> tmp_5 = snakehead::set_of(snakehead::to_tuple(xs));
     SNK_CHECK(77);
-    snakehead::print(tmp_4, tmp_7, tmp_8.sorted());
+    snakehead::print(snk_u_1, snk_u_2, tmp_5.sorted());
     // L78: print(sorted(set(gen(4))))
-    snakehead::set<snakehead::Int> __snk_comp_78_17;
-    snakehead::Int __snk_elt_78_17;
+    snakehead::set<snakehead::Int> snk_h_comp_78_17;
+    snakehead::Int snk_h_elt_78_17;
     ::snk::dict_methods::gen* gen_1 = snakehead::make<::snk::dict_methods::gen>(4);
-    while (gen_1->__snk_next(__snk_elt_78_17)) {
+    while (gen_1->snk_h_next(snk_h_elt_78_17)) {
         SNK_SAFEPOINT(78);
-        __snk_comp_78_17.add(__snk_elt_78_17);
+        snk_h_comp_78_17.add(snk_h_elt_78_17);
     }
     SNK_CHECK(78);
-    snakehead::print(__snk_comp_78_17.sorted());
+    snakehead::print(snk_h_comp_78_17.sorted());
     snakehead::set<snakehead::Int> empty;
     snakehead::dict<snakehead::str, snakehead::Int> ed;
     snakehead::print(empty.sorted(), snakehead::len(empty), ed, snakehead::len(ed));

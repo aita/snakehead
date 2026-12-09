@@ -85,12 +85,12 @@ const snakehead::Descriptor Square::descriptor{"Square", &Shape::descriptor, &Sq
 count::count(snakehead::Int n) : n(n) {}
 
 // The machine: runs to the next yield (true) or to the end (false).
-bool count::__snk_step(snakehead::Int& out)
+bool count::snk_h_step(snakehead::Int& out)
 {
     [[maybe_unused]] static constexpr snakehead::Function fn_{"count", "generator_values.py", 16};
-    const int __snk_resume = state;
+    const int snk_h_resume = state;
     state = snakehead::running_state;
-    switch (__snk_resume) {
+    switch (snk_h_resume) {
     case snakehead::running_state:
         return snakehead::detail::already_running();
     case 0:
@@ -116,7 +116,7 @@ bool count::__snk_step(snakehead::Int& out)
 }
 
 // next() without the running link: for a loop over the generator call, which nothing else holds.
-SNK_ALWAYS_INLINE bool count::__snk_next(snakehead::Int& out)
+SNK_ALWAYS_INLINE bool count::snk_h_next(snakehead::Int& out)
 {
     if (!snakehead::resume()) {
         if (state != snakehead::running_state)
@@ -125,7 +125,7 @@ SNK_ALWAYS_INLINE bool count::__snk_next(snakehead::Int& out)
     }
     snakehead::activation depth_;
     snakehead::resuming(this);
-    return snakehead::suspending(this, __snk_step(out));
+    return snakehead::suspending(this, snk_h_step(out));
 }
 
 // The next value into `out`, or false when the generator is finished.
@@ -133,7 +133,7 @@ bool count::next(snakehead::Int& out)
 {
     snakehead::RunningLink running_;
     snakehead::link_running(this, running_);
-    const bool yielded_ = __snk_next(out);
+    const bool yielded_ = snk_h_next(out);
     snakehead::unlink_running(running_);
     return yielded_;
 }
@@ -154,13 +154,13 @@ const snakehead::Descriptor count::descriptor{"count", nullptr, &count::gc_type,
 averager::averager() {}
 
 // The machine: runs to the next yield (true) or to the end (false).
-bool averager::__snk_step(double& out)
+bool averager::snk_h_step(double& out)
 {
     [[maybe_unused]] static constexpr snakehead::Function fn_{"averager", "generator_values.py",
                                                               21};
-    const int __snk_resume = state;
+    const int snk_h_resume = state;
     state = snakehead::running_state;
-    switch (__snk_resume) {
+    switch (snk_h_resume) {
     case snakehead::running_state:
         return snakehead::detail::already_running();
     case 0:
@@ -204,7 +204,7 @@ bool averager::__snk_step(double& out)
 }
 
 // next() without the running link: for a loop over the generator call, which nothing else holds.
-SNK_ALWAYS_INLINE bool averager::__snk_next(double& out)
+SNK_ALWAYS_INLINE bool averager::snk_h_next(double& out)
 {
     if (!snakehead::resume()) {
         if (state != snakehead::running_state)
@@ -213,7 +213,7 @@ SNK_ALWAYS_INLINE bool averager::__snk_next(double& out)
     }
     snakehead::activation depth_;
     snakehead::resuming(this);
-    return snakehead::suspending(this, __snk_step(out));
+    return snakehead::suspending(this, snk_h_step(out));
 }
 
 // The next value into `out`, or false when the generator is finished.
@@ -221,7 +221,7 @@ bool averager::next(double& out)
 {
     snakehead::RunningLink running_;
     snakehead::link_running(this, running_);
-    const bool yielded_ = __snk_next(out);
+    const bool yielded_ = snk_h_next(out);
     snakehead::unlink_running(running_);
     return yielded_;
 }
@@ -318,12 +318,12 @@ bool guarded::body_2(snakehead::str& out)
 }
 
 // The machine: runs to the next yield (true) or to the end (false).
-bool guarded::__snk_step(snakehead::str& out)
+bool guarded::snk_h_step(snakehead::str& out)
 {
     [[maybe_unused]] static constexpr snakehead::Function fn_{"guarded", "generator_values.py", 35};
-    const int __snk_resume = state;
+    const int snk_h_resume = state;
     state = snakehead::running_state;
-    switch (__snk_resume) {
+    switch (snk_h_resume) {
     case snakehead::running_state:
         return snakehead::detail::already_running();
     case 0:
@@ -348,7 +348,7 @@ bool guarded::__snk_step(snakehead::str& out)
 }
 
 // next() without the running link: for a loop over the generator call, which nothing else holds.
-SNK_ALWAYS_INLINE bool guarded::__snk_next(snakehead::str& out)
+SNK_ALWAYS_INLINE bool guarded::snk_h_next(snakehead::str& out)
 {
     if (!snakehead::resume()) {
         if (state != snakehead::running_state)
@@ -357,7 +357,7 @@ SNK_ALWAYS_INLINE bool guarded::__snk_next(snakehead::str& out)
     }
     snakehead::activation depth_;
     snakehead::resuming(this);
-    return snakehead::suspending(this, __snk_step(out));
+    return snakehead::suspending(this, snk_h_step(out));
 }
 
 // The next value into `out`, or false when the generator is finished.
@@ -365,13 +365,13 @@ bool guarded::next(snakehead::str& out)
 {
     snakehead::RunningLink running_;
     snakehead::link_running(this, running_);
-    const bool yielded_ = __snk_next(out);
+    const bool yielded_ = snk_h_next(out);
     snakehead::unlink_running(running_);
     return yielded_;
 }
 
 // Lets go of the exceptions it kept, when it has finished.
-void guarded::__snk_release()
+void guarded::snk_h_release()
 {
     this->exc_ = nullptr;
     hexc_1 = nullptr;
@@ -436,13 +436,13 @@ bool stubborn::body_1(snakehead::Int& out)
 }
 
 // The machine: runs to the next yield (true) or to the end (false).
-bool stubborn::__snk_step(snakehead::Int& out)
+bool stubborn::snk_h_step(snakehead::Int& out)
 {
     [[maybe_unused]] static constexpr snakehead::Function fn_{"stubborn", "generator_values.py",
                                                               46};
-    const int __snk_resume = state;
+    const int snk_h_resume = state;
     state = snakehead::running_state;
-    switch (__snk_resume) {
+    switch (snk_h_resume) {
     case snakehead::running_state:
         return snakehead::detail::already_running();
     case 0:
@@ -472,7 +472,7 @@ bool stubborn::__snk_step(snakehead::Int& out)
 }
 
 // next() without the running link: for a loop over the generator call, which nothing else holds.
-SNK_ALWAYS_INLINE bool stubborn::__snk_next(snakehead::Int& out)
+SNK_ALWAYS_INLINE bool stubborn::snk_h_next(snakehead::Int& out)
 {
     if (!snakehead::resume()) {
         if (state != snakehead::running_state)
@@ -481,7 +481,7 @@ SNK_ALWAYS_INLINE bool stubborn::__snk_next(snakehead::Int& out)
     }
     snakehead::activation depth_;
     snakehead::resuming(this);
-    return snakehead::suspending(this, __snk_step(out));
+    return snakehead::suspending(this, snk_h_step(out));
 }
 
 // The next value into `out`, or false when the generator is finished.
@@ -489,13 +489,13 @@ bool stubborn::next(snakehead::Int& out)
 {
     snakehead::RunningLink running_;
     snakehead::link_running(this, running_);
-    const bool yielded_ = __snk_next(out);
+    const bool yielded_ = snk_h_next(out);
     snakehead::unlink_running(running_);
     return yielded_;
 }
 
 // Lets go of the exceptions it kept, when it has finished.
-void stubborn::__snk_release()
+void stubborn::snk_h_release()
 {
     this->exc_ = nullptr;
     hexc_1 = nullptr;
@@ -521,13 +521,13 @@ const snakehead::Descriptor stubborn::descriptor{"stubborn", nullptr, &stubborn:
 delegating::delegating() {}
 
 // The machine: runs to the next yield (true) or to the end (false).
-bool delegating::__snk_step(double& out)
+bool delegating::snk_h_step(double& out)
 {
     [[maybe_unused]] static constexpr snakehead::Function fn_{"delegating", "generator_values.py",
                                                               55};
-    const int __snk_resume = state;
+    const int snk_h_resume = state;
     state = snakehead::running_state;
-    switch (__snk_resume) {
+    switch (snk_h_resume) {
     case snakehead::running_state:
         return snakehead::detail::already_running();
     case 0:
@@ -564,7 +564,7 @@ bool delegating::__snk_step(double& out)
 }
 
 // next() without the running link: for a loop over the generator call, which nothing else holds.
-SNK_ALWAYS_INLINE bool delegating::__snk_next(double& out)
+SNK_ALWAYS_INLINE bool delegating::snk_h_next(double& out)
 {
     if (!snakehead::resume()) {
         if (state != snakehead::running_state)
@@ -573,7 +573,7 @@ SNK_ALWAYS_INLINE bool delegating::__snk_next(double& out)
     }
     snakehead::activation depth_;
     snakehead::resuming(this);
-    return snakehead::suspending(this, __snk_step(out));
+    return snakehead::suspending(this, snk_h_step(out));
 }
 
 // The next value into `out`, or false when the generator is finished.
@@ -581,7 +581,7 @@ bool delegating::next(double& out)
 {
     snakehead::RunningLink running_;
     snakehead::link_running(this, running_);
-    const bool yielded_ = __snk_next(out);
+    const bool yielded_ = snk_h_next(out);
     snakehead::unlink_running(running_);
     return yielded_;
 }
@@ -625,13 +625,13 @@ bool inner_catch::body_1(snakehead::Int& out)
 }
 
 // The machine: runs to the next yield (true) or to the end (false).
-bool inner_catch::__snk_step(snakehead::Int& out)
+bool inner_catch::snk_h_step(snakehead::Int& out)
 {
     [[maybe_unused]] static constexpr snakehead::Function fn_{"inner_catch", "generator_values.py",
                                                               61};
-    const int __snk_resume = state;
+    const int snk_h_resume = state;
     state = snakehead::running_state;
-    switch (__snk_resume) {
+    switch (snk_h_resume) {
     case snakehead::running_state:
         return snakehead::detail::already_running();
     case 0:
@@ -667,7 +667,7 @@ bool inner_catch::__snk_step(snakehead::Int& out)
 }
 
 // next() without the running link: for a loop over the generator call, which nothing else holds.
-SNK_ALWAYS_INLINE bool inner_catch::__snk_next(snakehead::Int& out)
+SNK_ALWAYS_INLINE bool inner_catch::snk_h_next(snakehead::Int& out)
 {
     if (!snakehead::resume()) {
         if (state != snakehead::running_state)
@@ -676,7 +676,7 @@ SNK_ALWAYS_INLINE bool inner_catch::__snk_next(snakehead::Int& out)
     }
     snakehead::activation depth_;
     snakehead::resuming(this);
-    return snakehead::suspending(this, __snk_step(out));
+    return snakehead::suspending(this, snk_h_step(out));
 }
 
 // The next value into `out`, or false when the generator is finished.
@@ -684,13 +684,13 @@ bool inner_catch::next(snakehead::Int& out)
 {
     snakehead::RunningLink running_;
     snakehead::link_running(this, running_);
-    const bool yielded_ = __snk_next(out);
+    const bool yielded_ = snk_h_next(out);
     snakehead::unlink_running(running_);
     return yielded_;
 }
 
 // Lets go of the exceptions it kept, when it has finished.
-void inner_catch::__snk_release()
+void inner_catch::snk_h_release()
 {
     this->exc_ = nullptr;
     hexc_1 = nullptr;
@@ -716,13 +716,13 @@ const snakehead::Descriptor inner_catch::descriptor{"inner_catch", nullptr, &inn
 outer_catch::outer_catch() {}
 
 // The machine: runs to the next yield (true) or to the end (false).
-bool outer_catch::__snk_step(snakehead::Int& out)
+bool outer_catch::snk_h_step(snakehead::Int& out)
 {
     [[maybe_unused]] static constexpr snakehead::Function fn_{"outer_catch", "generator_values.py",
                                                               69};
-    const int __snk_resume = state;
+    const int snk_h_resume = state;
     state = snakehead::running_state;
-    switch (__snk_resume) {
+    switch (snk_h_resume) {
     case snakehead::running_state:
         return snakehead::detail::already_running();
     case 0:
@@ -754,7 +754,7 @@ bool outer_catch::__snk_step(snakehead::Int& out)
 }
 
 // next() without the running link: for a loop over the generator call, which nothing else holds.
-SNK_ALWAYS_INLINE bool outer_catch::__snk_next(snakehead::Int& out)
+SNK_ALWAYS_INLINE bool outer_catch::snk_h_next(snakehead::Int& out)
 {
     if (!snakehead::resume()) {
         if (state != snakehead::running_state)
@@ -763,7 +763,7 @@ SNK_ALWAYS_INLINE bool outer_catch::__snk_next(snakehead::Int& out)
     }
     snakehead::activation depth_;
     snakehead::resuming(this);
-    return snakehead::suspending(this, __snk_step(out));
+    return snakehead::suspending(this, snk_h_step(out));
 }
 
 // The next value into `out`, or false when the generator is finished.
@@ -771,7 +771,7 @@ bool outer_catch::next(snakehead::Int& out)
 {
     snakehead::RunningLink running_;
     snakehead::link_running(this, running_);
-    const bool yielded_ = __snk_next(out);
+    const bool yielded_ = snk_h_next(out);
     snakehead::unlink_running(running_);
     return yielded_;
 }
@@ -824,13 +824,13 @@ void outer_close::finally_1()
 }
 
 // The machine: runs to the next yield (true) or to the end (false).
-bool outer_close::__snk_step(snakehead::Int& out)
+bool outer_close::snk_h_step(snakehead::Int& out)
 {
     [[maybe_unused]] static constexpr snakehead::Function fn_{"outer_close", "generator_values.py",
                                                               74};
-    const int __snk_resume = state;
+    const int snk_h_resume = state;
     state = snakehead::running_state;
-    switch (__snk_resume) {
+    switch (snk_h_resume) {
     case snakehead::running_state:
         return snakehead::detail::already_running();
     case 0:
@@ -855,7 +855,7 @@ bool outer_close::__snk_step(snakehead::Int& out)
 }
 
 // next() without the running link: for a loop over the generator call, which nothing else holds.
-SNK_ALWAYS_INLINE bool outer_close::__snk_next(snakehead::Int& out)
+SNK_ALWAYS_INLINE bool outer_close::snk_h_next(snakehead::Int& out)
 {
     if (!snakehead::resume()) {
         if (state != snakehead::running_state)
@@ -864,7 +864,7 @@ SNK_ALWAYS_INLINE bool outer_close::__snk_next(snakehead::Int& out)
     }
     snakehead::activation depth_;
     snakehead::resuming(this);
-    return snakehead::suspending(this, __snk_step(out));
+    return snakehead::suspending(this, snk_h_step(out));
 }
 
 // The next value into `out`, or false when the generator is finished.
@@ -872,13 +872,13 @@ bool outer_close::next(snakehead::Int& out)
 {
     snakehead::RunningLink running_;
     snakehead::link_running(this, running_);
-    const bool yielded_ = __snk_next(out);
+    const bool yielded_ = snk_h_next(out);
     snakehead::unlink_running(running_);
     return yielded_;
 }
 
 // Lets go of the exceptions it kept, when it has finished.
-void outer_close::__snk_release()
+void outer_close::snk_h_release()
 {
     this->exc_ = nullptr;
     hexc_1 = nullptr;
@@ -907,12 +907,12 @@ const snakehead::Descriptor outer_close::descriptor{"outer_close", nullptr, &out
 chain::chain(snakehead::list<snakehead::Int> a, snakehead::list<snakehead::Int> b) : a(a), b(b) {}
 
 // The machine: runs to the next yield (true) or to the end (false).
-bool chain::__snk_step(snakehead::Int& out)
+bool chain::snk_h_step(snakehead::Int& out)
 {
     [[maybe_unused]] static constexpr snakehead::Function fn_{"chain", "generator_values.py", 81};
-    const int __snk_resume = state;
+    const int snk_h_resume = state;
     state = snakehead::running_state;
-    switch (__snk_resume) {
+    switch (snk_h_resume) {
     case snakehead::running_state:
         return snakehead::detail::already_running();
     case 0:
@@ -954,7 +954,7 @@ bool chain::__snk_step(snakehead::Int& out)
 }
 
 // next() without the running link: for a loop over the generator call, which nothing else holds.
-SNK_ALWAYS_INLINE bool chain::__snk_next(snakehead::Int& out)
+SNK_ALWAYS_INLINE bool chain::snk_h_next(snakehead::Int& out)
 {
     if (!snakehead::resume()) {
         if (state != snakehead::running_state)
@@ -963,7 +963,7 @@ SNK_ALWAYS_INLINE bool chain::__snk_next(snakehead::Int& out)
     }
     snakehead::activation depth_;
     snakehead::resuming(this);
-    return snakehead::suspending(this, __snk_step(out));
+    return snakehead::suspending(this, snk_h_step(out));
 }
 
 // The next value into `out`, or false when the generator is finished.
@@ -971,7 +971,7 @@ bool chain::next(snakehead::Int& out)
 {
     snakehead::RunningLink running_;
     snakehead::link_running(this, running_);
-    const bool yielded_ = __snk_next(out);
+    const bool yielded_ = snk_h_next(out);
     snakehead::unlink_running(running_);
     return yielded_;
 }
@@ -996,13 +996,13 @@ const snakehead::Descriptor chain::descriptor{"chain", nullptr, &chain::gc_type,
 countdown::countdown(snakehead::Int n) : n(n) {}
 
 // The machine: runs to the next yield (true) or to the end (false).
-bool countdown::__snk_step(snakehead::Int& out)
+bool countdown::snk_h_step(snakehead::Int& out)
 {
     [[maybe_unused]] static constexpr snakehead::Function fn_{"countdown", "generator_values.py",
                                                               87};
-    const int __snk_resume = state;
+    const int snk_h_resume = state;
     state = snakehead::running_state;
-    switch (__snk_resume) {
+    switch (snk_h_resume) {
     case snakehead::running_state:
         return snakehead::detail::already_running();
     case 0:
@@ -1036,7 +1036,7 @@ bool countdown::__snk_step(snakehead::Int& out)
 }
 
 // next() without the running link: for a loop over the generator call, which nothing else holds.
-SNK_ALWAYS_INLINE bool countdown::__snk_next(snakehead::Int& out)
+SNK_ALWAYS_INLINE bool countdown::snk_h_next(snakehead::Int& out)
 {
     if (!snakehead::resume()) {
         if (state != snakehead::running_state)
@@ -1045,7 +1045,7 @@ SNK_ALWAYS_INLINE bool countdown::__snk_next(snakehead::Int& out)
     }
     snakehead::activation depth_;
     snakehead::resuming(this);
-    return snakehead::suspending(this, __snk_step(out));
+    return snakehead::suspending(this, snk_h_step(out));
 }
 
 // The next value into `out`, or false when the generator is finished.
@@ -1053,7 +1053,7 @@ bool countdown::next(snakehead::Int& out)
 {
     snakehead::RunningLink running_;
     snakehead::link_running(this, running_);
-    const bool yielded_ = __snk_next(out);
+    const bool yielded_ = snk_h_next(out);
     snakehead::unlink_running(running_);
     return yielded_;
 }
@@ -1074,12 +1074,12 @@ const snakehead::Descriptor countdown::descriptor{"countdown", nullptr, &countdo
 leaves::leaves(snakehead::Int n) : n(n) {}
 
 // The machine: runs to the next yield (true) or to the end (false).
-bool leaves::__snk_step(snakehead::str& out)
+bool leaves::snk_h_step(snakehead::str& out)
 {
     [[maybe_unused]] static constexpr snakehead::Function fn_{"leaves", "generator_values.py", 93};
-    const int __snk_resume = state;
+    const int snk_h_resume = state;
     state = snakehead::running_state;
-    switch (__snk_resume) {
+    switch (snk_h_resume) {
     case snakehead::running_state:
         return snakehead::detail::already_running();
     case 0:
@@ -1098,7 +1098,7 @@ bool leaves::__snk_step(snakehead::str& out)
             return false;
         }
         leaves_1 = snakehead::make<::snk::generator_values::leaves>(n - 1);
-        while (leaves_1->__snk_next(s)) {
+        while (leaves_1->snk_h_next(s)) {
             if (!SNK_POLL()) {
                 state = -1;
                 return snakehead::raised_out(this);
@@ -1135,7 +1135,7 @@ bool leaves::__snk_step(snakehead::str& out)
 }
 
 // next() without the running link: for a loop over the generator call, which nothing else holds.
-SNK_ALWAYS_INLINE bool leaves::__snk_next(snakehead::str& out)
+SNK_ALWAYS_INLINE bool leaves::snk_h_next(snakehead::str& out)
 {
     if (!snakehead::resume()) {
         if (state != snakehead::running_state)
@@ -1144,7 +1144,7 @@ SNK_ALWAYS_INLINE bool leaves::__snk_next(snakehead::str& out)
     }
     snakehead::activation depth_;
     snakehead::resuming(this);
-    return snakehead::suspending(this, __snk_step(out));
+    return snakehead::suspending(this, snk_h_step(out));
 }
 
 // The next value into `out`, or false when the generator is finished.
@@ -1152,7 +1152,7 @@ bool leaves::next(snakehead::str& out)
 {
     snakehead::RunningLink running_;
     snakehead::link_running(this, running_);
-    const bool yielded_ = __snk_next(out);
+    const bool yielded_ = snk_h_next(out);
     snakehead::unlink_running(running_);
     return yielded_;
 }
@@ -1174,12 +1174,12 @@ const snakehead::Descriptor leaves::descriptor{"leaves", nullptr, &leaves::gc_ty
 fib::fib() {}
 
 // The machine: runs to the next yield (true) or to the end (false).
-bool fib::__snk_step(snakehead::Int& out)
+bool fib::snk_h_step(snakehead::Int& out)
 {
     [[maybe_unused]] static constexpr snakehead::Function fn_{"fib", "generator_values.py", 130};
-    const int __snk_resume = state;
+    const int snk_h_resume = state;
     state = snakehead::running_state;
-    switch (__snk_resume) {
+    switch (snk_h_resume) {
     case snakehead::running_state:
         return snakehead::detail::already_running();
     case 0:
@@ -1211,7 +1211,7 @@ bool fib::__snk_step(snakehead::Int& out)
 }
 
 // next() without the running link: for a loop over the generator call, which nothing else holds.
-SNK_ALWAYS_INLINE bool fib::__snk_next(snakehead::Int& out)
+SNK_ALWAYS_INLINE bool fib::snk_h_next(snakehead::Int& out)
 {
     if (!snakehead::resume()) {
         if (state != snakehead::running_state)
@@ -1220,7 +1220,7 @@ SNK_ALWAYS_INLINE bool fib::__snk_next(snakehead::Int& out)
     }
     snakehead::activation depth_;
     snakehead::resuming(this);
-    return snakehead::suspending(this, __snk_step(out));
+    return snakehead::suspending(this, snk_h_step(out));
 }
 
 // The next value into `out`, or false when the generator is finished.
@@ -1228,7 +1228,7 @@ bool fib::next(snakehead::Int& out)
 {
     snakehead::RunningLink running_;
     snakehead::link_running(this, running_);
-    const bool yielded_ = __snk_next(out);
+    const bool yielded_ = snk_h_next(out);
     snakehead::unlink_running(running_);
     return yielded_;
 }
@@ -1250,13 +1250,13 @@ const snakehead::Descriptor fib::descriptor{"fib", nullptr, &fib::gc_type, nullp
 squares::squares() {}
 
 // The machine: runs to the next yield (true) or to the end (false).
-bool squares::__snk_step(snakehead::Int& out)
+bool squares::snk_h_step(snakehead::Int& out)
 {
     [[maybe_unused]] static constexpr snakehead::Function fn_{"squares", "generator_values.py",
                                                               138};
-    const int __snk_resume = state;
+    const int snk_h_resume = state;
     state = snakehead::running_state;
-    switch (__snk_resume) {
+    switch (snk_h_resume) {
     case snakehead::running_state:
         return snakehead::detail::already_running();
     case 0:
@@ -1282,7 +1282,7 @@ bool squares::__snk_step(snakehead::Int& out)
 }
 
 // next() without the running link: for a loop over the generator call, which nothing else holds.
-SNK_ALWAYS_INLINE bool squares::__snk_next(snakehead::Int& out)
+SNK_ALWAYS_INLINE bool squares::snk_h_next(snakehead::Int& out)
 {
     if (!snakehead::resume()) {
         if (state != snakehead::running_state)
@@ -1291,7 +1291,7 @@ SNK_ALWAYS_INLINE bool squares::__snk_next(snakehead::Int& out)
     }
     snakehead::activation depth_;
     snakehead::resuming(this);
-    return snakehead::suspending(this, __snk_step(out));
+    return snakehead::suspending(this, snk_h_step(out));
 }
 
 // The next value into `out`, or false when the generator is finished.
@@ -1299,7 +1299,7 @@ bool squares::next(snakehead::Int& out)
 {
     snakehead::RunningLink running_;
     snakehead::link_running(this, running_);
-    const bool yielded_ = __snk_next(out);
+    const bool yielded_ = snk_h_next(out);
     snakehead::unlink_running(running_);
     return yielded_;
 }
@@ -1319,13 +1319,13 @@ const snakehead::Descriptor squares::descriptor{"squares", nullptr, &squares::gc
 Tree_walk::Tree_walk(Tree* self) : self(self) {}
 
 // The machine: runs to the next yield (true) or to the end (false).
-bool Tree_walk::__snk_step(snakehead::Int& out)
+bool Tree_walk::snk_h_step(snakehead::Int& out)
 {
     [[maybe_unused]] static constexpr snakehead::Function fn_{"Tree_walk", "generator_values.py",
                                                               107};
-    const int __snk_resume = state;
+    const int snk_h_resume = state;
     state = snakehead::running_state;
-    switch (__snk_resume) {
+    switch (snk_h_resume) {
     case snakehead::running_state:
         return snakehead::detail::already_running();
     case 0:
@@ -1367,7 +1367,7 @@ bool Tree_walk::__snk_step(snakehead::Int& out)
 }
 
 // next() without the running link: for a loop over the generator call, which nothing else holds.
-SNK_ALWAYS_INLINE bool Tree_walk::__snk_next(snakehead::Int& out)
+SNK_ALWAYS_INLINE bool Tree_walk::snk_h_next(snakehead::Int& out)
 {
     if (!snakehead::resume()) {
         if (state != snakehead::running_state)
@@ -1376,7 +1376,7 @@ SNK_ALWAYS_INLINE bool Tree_walk::__snk_next(snakehead::Int& out)
     }
     snakehead::activation depth_;
     snakehead::resuming(this);
-    return snakehead::suspending(this, __snk_step(out));
+    return snakehead::suspending(this, snk_h_step(out));
 }
 
 // The next value into `out`, or false when the generator is finished.
@@ -1384,7 +1384,7 @@ bool Tree_walk::next(snakehead::Int& out)
 {
     snakehead::RunningLink running_;
     snakehead::link_running(this, running_);
-    const bool yielded_ = __snk_next(out);
+    const bool yielded_ = snk_h_next(out);
     snakehead::unlink_running(running_);
     return yielded_;
 }
@@ -1408,13 +1408,13 @@ const snakehead::Descriptor Tree_walk::descriptor{"Tree_walk", nullptr, &Tree_wa
 Tree_lines::Tree_lines(Tree* self, snakehead::Int depth) : self(self), depth(depth) {}
 
 // The machine: runs to the next yield (true) or to the end (false).
-bool Tree_lines::__snk_step(snakehead::str& out)
+bool Tree_lines::snk_h_step(snakehead::str& out)
 {
     [[maybe_unused]] static constexpr snakehead::Function fn_{"Tree_lines", "generator_values.py",
                                                               112};
-    const int __snk_resume = state;
+    const int snk_h_resume = state;
     state = snakehead::running_state;
-    switch (__snk_resume) {
+    switch (snk_h_resume) {
     case snakehead::running_state:
         return snakehead::detail::already_running();
     case 0:
@@ -1438,7 +1438,7 @@ bool Tree_lines::__snk_step(snakehead::str& out)
                 return snakehead::raised_out(this);
             }
             Tree_lines_1 = snakehead::make<::snk::generator_values::Tree_lines>(k, depth + 1);
-            while (Tree_lines_1->__snk_next(line)) {
+            while (Tree_lines_1->snk_h_next(line)) {
                 if (!SNK_POLL()) {
                     state = -1;
                     return snakehead::raised_out(this);
@@ -1466,7 +1466,7 @@ bool Tree_lines::__snk_step(snakehead::str& out)
 }
 
 // next() without the running link: for a loop over the generator call, which nothing else holds.
-SNK_ALWAYS_INLINE bool Tree_lines::__snk_next(snakehead::str& out)
+SNK_ALWAYS_INLINE bool Tree_lines::snk_h_next(snakehead::str& out)
 {
     if (!snakehead::resume()) {
         if (state != snakehead::running_state)
@@ -1475,7 +1475,7 @@ SNK_ALWAYS_INLINE bool Tree_lines::__snk_next(snakehead::str& out)
     }
     snakehead::activation depth_;
     snakehead::resuming(this);
-    return snakehead::suspending(this, __snk_step(out));
+    return snakehead::suspending(this, snk_h_step(out));
 }
 
 // The next value into `out`, or false when the generator is finished.
@@ -1483,7 +1483,7 @@ bool Tree_lines::next(snakehead::str& out)
 {
     snakehead::RunningLink running_;
     snakehead::link_running(this, running_);
-    const bool yielded_ = __snk_next(out);
+    const bool yielded_ = snk_h_next(out);
     snakehead::unlink_running(running_);
     return yielded_;
 }
@@ -1510,13 +1510,13 @@ const snakehead::Descriptor Tree_lines::descriptor{"Tree_lines", nullptr, &Tree_
 Shape_corners::Shape_corners(Shape* self) : self(self) {}
 
 // The machine: runs to the next yield (true) or to the end (false).
-bool Shape_corners::__snk_step(snakehead::Int& out)
+bool Shape_corners::snk_h_step(snakehead::Int& out)
 {
     [[maybe_unused]] static constexpr snakehead::Function fn_{"Shape_corners",
                                                               "generator_values.py", 120};
-    const int __snk_resume = state;
+    const int snk_h_resume = state;
     state = snakehead::running_state;
-    switch (__snk_resume) {
+    switch (snk_h_resume) {
     case snakehead::running_state:
         return snakehead::detail::already_running();
     case 0:
@@ -1536,7 +1536,7 @@ bool Shape_corners::__snk_step(snakehead::Int& out)
 }
 
 // next() without the running link: for a loop over the generator call, which nothing else holds.
-SNK_ALWAYS_INLINE bool Shape_corners::__snk_next(snakehead::Int& out)
+SNK_ALWAYS_INLINE bool Shape_corners::snk_h_next(snakehead::Int& out)
 {
     if (!snakehead::resume()) {
         if (state != snakehead::running_state)
@@ -1545,7 +1545,7 @@ SNK_ALWAYS_INLINE bool Shape_corners::__snk_next(snakehead::Int& out)
     }
     snakehead::activation depth_;
     snakehead::resuming(this);
-    return snakehead::suspending(this, __snk_step(out));
+    return snakehead::suspending(this, snk_h_step(out));
 }
 
 // The next value into `out`, or false when the generator is finished.
@@ -1553,7 +1553,7 @@ bool Shape_corners::next(snakehead::Int& out)
 {
     snakehead::RunningLink running_;
     snakehead::link_running(this, running_);
-    const bool yielded_ = __snk_next(out);
+    const bool yielded_ = snk_h_next(out);
     snakehead::unlink_running(running_);
     return yielded_;
 }
@@ -1575,13 +1575,13 @@ const snakehead::Descriptor Shape_corners::descriptor{"Shape_corners", nullptr,
 Square_corners::Square_corners(Square* self) : self(self) {}
 
 // The machine: runs to the next yield (true) or to the end (false).
-bool Square_corners::__snk_step(snakehead::Int& out)
+bool Square_corners::snk_h_step(snakehead::Int& out)
 {
     [[maybe_unused]] static constexpr snakehead::Function fn_{"Square_corners",
                                                               "generator_values.py", 125};
-    const int __snk_resume = state;
+    const int snk_h_resume = state;
     state = snakehead::running_state;
-    switch (__snk_resume) {
+    switch (snk_h_resume) {
     case snakehead::running_state:
         return snakehead::detail::already_running();
     case 0:
@@ -1603,7 +1603,7 @@ bool Square_corners::__snk_step(snakehead::Int& out)
 }
 
 // next() without the running link: for a loop over the generator call, which nothing else holds.
-SNK_ALWAYS_INLINE bool Square_corners::__snk_next(snakehead::Int& out)
+SNK_ALWAYS_INLINE bool Square_corners::snk_h_next(snakehead::Int& out)
 {
     if (!snakehead::resume()) {
         if (state != snakehead::running_state)
@@ -1612,7 +1612,7 @@ SNK_ALWAYS_INLINE bool Square_corners::__snk_next(snakehead::Int& out)
     }
     snakehead::activation depth_;
     snakehead::resuming(this);
-    return snakehead::suspending(this, __snk_step(out));
+    return snakehead::suspending(this, snk_h_step(out));
 }
 
 // The next value into `out`, or false when the generator is finished.
@@ -1620,7 +1620,7 @@ bool Square_corners::next(snakehead::Int& out)
 {
     snakehead::RunningLink running_;
     snakehead::link_running(this, running_);
-    const bool yielded_ = __snk_next(out);
+    const bool yielded_ = snk_h_next(out);
     snakehead::unlink_running(running_);
     return yielded_;
 }
@@ -1764,10 +1764,10 @@ void main()
         [&] {
             SNK_FRAME(void);
             // L170: guarded().throw(Stop(1))
-            snakehead::Generator<snakehead::str, snakehead::NoneType, snakehead::NoneType>* guarded_1 = snakehead::make<::snk::generator_values::guarded>();
+            snakehead::Generator<snakehead::str, snakehead::NoneType, snakehead::NoneType>* snk_u = snakehead::make<::snk::generator_values::guarded>();
             Stop* stop_2 = snakehead::init(snakehead::make<Stop>(), 1);
             SNK_CHECK(170);
-            snakehead::throw_into(guarded_1, stop_2);
+            snakehead::throw_into(snk_u, stop_2);
             SNK_CHECK(170);
         },
         snakehead::except<Stop>([&](Stop* e) {
@@ -1850,21 +1850,21 @@ void main()
     snakehead::Int v;
     ::snk::generator_values::chain* chain_1 = snakehead::make<::snk::generator_values::chain>(snakehead::list<snakehead::Int>{5, 6},
                                                                                               snakehead::list<snakehead::Int>{7});
-    while (chain_1->__snk_next(v)) {
+    while (chain_1->snk_h_next(v)) {
         SNK_SAFEPOINT(202);
         snakehead::print("chain", v);
     }
     SNK_CHECK(202);
     snakehead::Int c;
     ::snk::generator_values::countdown* countdown_1 = snakehead::make<::snk::generator_values::countdown>(3);
-    while (countdown_1->__snk_next(c)) {
+    while (countdown_1->snk_h_next(c)) {
         SNK_SAFEPOINT(204);
         snakehead::print("countdown", c);
     }
     SNK_CHECK(204);
     snakehead::str leaf;
     ::snk::generator_values::leaves* leaves_1 = snakehead::make<::snk::generator_values::leaves>(2);
-    while (leaves_1->__snk_next(leaf)) {
+    while (leaves_1->snk_h_next(leaf)) {
         SNK_SAFEPOINT(206);
         snakehead::print("leaves", leaf);
     }
@@ -1879,7 +1879,7 @@ void main()
     Tree* t = snakehead::init(snakehead::make<Tree>(), 1, snakehead::list<Tree*>{tree_2, tree_3});
     SNK_CHECK(209);
     ::snk::generator_values::Tree_walk* Tree_walk_1 = snakehead::make<::snk::generator_values::Tree_walk>(t);
-    while (Tree_walk_1->__snk_next(v)) {
+    while (Tree_walk_1->snk_h_next(v)) {
         SNK_SAFEPOINT(210);
         snakehead::print("walk", v);
     }
@@ -1887,7 +1887,7 @@ void main()
     snakehead::str line;
     ::snk::generator_values::Tree_lines* Tree_lines_1 = snakehead::make<::snk::generator_values::Tree_lines>(t,
                                                                                                              0);
-    while (Tree_lines_1->__snk_next(line)) {
+    while (Tree_lines_1->snk_h_next(line)) {
         SNK_SAFEPOINT(212);
         snakehead::print(line);
     }
@@ -1915,14 +1915,14 @@ void main()
     }
     snakehead::Iterator<snakehead::Int>* fb = snakehead::make<::snk::generator_values::fib>();
     // L219: print([next(fb) for _ in range(10)])
-    snakehead::list<snakehead::Int> __snk_comp_219_10;
-    for (std::int64_t __snk_v___219_10 = 0; __snk_v___219_10 < 10; __snk_v___219_10++) {
+    snakehead::list<snakehead::Int> snk_h_comp_219_10;
+    for (std::int64_t snk_h_v_ZuZu219_10 = 0; snk_h_v_ZuZu219_10 < 10; snk_h_v_ZuZu219_10++) {
         // L219: [next(fb) for _ in range(10)])
         snakehead::Int tmp_18 = snakehead::next_or_stop(fb);
         SNK_CHECK(219);
-        __snk_comp_219_10.append(tmp_18);
+        snk_h_comp_219_10.append(tmp_18);
     }
-    snakehead::print(__snk_comp_219_10);
+    snakehead::print(snk_h_comp_219_10);
     snakehead::Iterator<snakehead::Int>* it = snakehead::make<::snk::generator_values::squares>();
     // L221: for v in it:
     //           print("squares", v)

@@ -154,30 +154,30 @@ struct lambda_closure_2 {
 };
 
 // The module variables that hold references: roots of the collector.
-inline void __snk_trace(snakehead::Tracer& __snk_tracer, void*) noexcept
+inline void snk_h_trace(snakehead::Tracer& snk_h_tracer, void*) noexcept
 {
-    snakehead::trace(__snk_tracer, name);
-    snakehead::trace(__snk_tracer, count);
-    snakehead::trace(__snk_tracer, PICK);
-    snakehead::trace(__snk_tracer, NOTHING);
-    snakehead::trace(__snk_tracer, KINDS);
-    snakehead::trace(__snk_tracer, HANDLERS);
-    snakehead::trace(__snk_tracer, CALLBACKS);
-    snakehead::trace(__snk_tracer, ONE);
-    snakehead::trace(__snk_tracer, BY_NAME);
-    snakehead::trace(__snk_tracer, SORTED);
-    snakehead::trace(__snk_tracer, STATE);
-    snakehead::trace(__snk_tracer, LATE);
-    snakehead::trace(__snk_tracer, ORIGIN);
+    snakehead::trace(snk_h_tracer, name);
+    snakehead::trace(snk_h_tracer, count);
+    snakehead::trace(snk_h_tracer, PICK);
+    snakehead::trace(snk_h_tracer, NOTHING);
+    snakehead::trace(snk_h_tracer, KINDS);
+    snakehead::trace(snk_h_tracer, HANDLERS);
+    snakehead::trace(snk_h_tracer, CALLBACKS);
+    snakehead::trace(snk_h_tracer, ONE);
+    snakehead::trace(snk_h_tracer, BY_NAME);
+    snakehead::trace(snk_h_tracer, SORTED);
+    snakehead::trace(snk_h_tracer, STATE);
+    snakehead::trace(snk_h_tracer, LATE);
+    snakehead::trace(snk_h_tracer, ORIGIN);
 }
 
 // initorder.py's top, which the initialisation runs.
-void __snk_top();
+void snk_h_top();
 
 // The module's initialisation (initorder.py's top): it runs once, at the first import of the module (again after one that raised).
-void __snk_init();
+void snk_h_init();
 
 // L89: def main() -> None:
-void __snk_start();
+void snk_h_start();
 
 }  // namespace snk::initorder

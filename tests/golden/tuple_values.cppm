@@ -28,7 +28,7 @@ struct Point {
     snakehead::Int y;
 
     // (the __eq__ @dataclass generates)
-    bool eq_(const Point& __snk_other) const;
+    bool eq_(const Point& snk_h_other) const;
 
     void trace_fields(snakehead::Tracer& t) const;
 };

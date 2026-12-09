@@ -395,25 +395,25 @@ double dist(snakehead::Iterator<double>* p, snakehead::Iterator<double>* q)
 {
     SNK_LIB_FRAME(double);
     // L232: ps = list(p)
-    snakehead::list<double> __snk_comp_232_14;
-    double __snk_elt_232_14;
+    snakehead::list<double> snk_h_comp_232_14;
+    double snk_h_elt_232_14;
     // L232: p)
     snakehead::Iterator<double>* generator_1 = p;
-    while (generator_1->next(__snk_elt_232_14)) {
-        __snk_comp_232_14.append(__snk_elt_232_14);
+    while (generator_1->next(snk_h_elt_232_14)) {
+        snk_h_comp_232_14.append(snk_h_elt_232_14);
     }
     SNK_CHECK(232);
-    snakehead::list<double> ps = __snk_comp_232_14;
+    snakehead::list<double> ps = snk_h_comp_232_14;
     // L233: qs = list(q)
-    snakehead::list<double> __snk_comp_233_14;
-    double __snk_elt_233_14;
+    snakehead::list<double> snk_h_comp_233_14;
+    double snk_h_elt_233_14;
     // L233: q)
     snakehead::Iterator<double>* generator_2 = q;
-    while (generator_2->next(__snk_elt_233_14)) {
-        __snk_comp_233_14.append(__snk_elt_233_14);
+    while (generator_2->next(snk_h_elt_233_14)) {
+        snk_h_comp_233_14.append(snk_h_elt_233_14);
     }
     SNK_CHECK(233);
-    snakehead::list<double> qs = __snk_comp_233_14;
+    snakehead::list<double> qs = snk_h_comp_233_14;
     if (snakehead::len(ps) != snakehead::len(qs)) {
         // L235: raise ValueError("both points must have the same number of dimensions")
         SNK_RAISE(snakehead::exception_with<snakehead::ValueError>(snakehead::box(snakehead::str("both points must have the same number of dimensions"))),
@@ -1031,11 +1031,11 @@ snakehead::Int comb(snakehead::Int n, snakehead::Int k)
         return 0;
     }
     k = snakehead::min_of<snakehead::Int>(k, n - k);
-    snakehead::list<snakehead::Int> __snk_comp_590_14;
-    for (std::int64_t __snk_v_j_590_14 = 1; __snk_v_j_590_14 < k + 1; __snk_v_j_590_14++) {
-        __snk_comp_590_14.append(n - k + __snk_v_j_590_14);
+    snakehead::list<snakehead::Int> snk_h_comp_590_14;
+    for (std::int64_t snk_h_v_j_590_14 = 1; snk_h_v_j_590_14 < k + 1; snk_h_v_j_590_14++) {
+        snk_h_comp_590_14.append(n - k + snk_h_v_j_590_14);
     }
-    snakehead::list<snakehead::Int> factors = __snk_comp_590_14;
+    snakehead::list<snakehead::Int> factors = snk_h_comp_590_14;
     snakehead::list<bool> composite = snakehead::list<bool>{false} * (k + 1);
     snakehead::Int first = n - k + 1;
     for (std::int64_t p = 2; p < k + 1; p++) {
@@ -1101,7 +1101,7 @@ snakehead::Int perm(snakehead::Int n, std::variant<snakehead::Int, std::monostat
 }
 
 // ../../stdlib/math.py's top, which the initialisation runs.
-void __snk_top()
+void snk_h_top()
 {
     SNK_LIB_FRAME(void);
     // L44: inf: Final = float("inf")
@@ -1117,16 +1117,16 @@ void __snk_top()
 }
 
 // The module's initialisation (../../stdlib/math.py's top): it runs once, at the first import of the module (again after one that raised).
-void __snk_init()
+void snk_h_init()
 {
-    static bool __snk_done = false;
-    if (__snk_done) {
+    static bool snk_h_done = false;
+    if (snk_h_done) {
         return;
     }
-    __snk_done = true;
-    __snk_top();
+    snk_h_done = true;
+    snk_h_top();
     if (snakehead::raised()) {
-        __snk_done = false;
+        snk_h_done = false;
     }
 }
 

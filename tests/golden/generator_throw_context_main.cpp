@@ -5,5 +5,5 @@ import generator_throw_context;
 
 int main(int argc, char** argv)
 {
-    return snakehead::run_main(snk::generator_throw_context::__snk_start, argc, argv);
+    return snakehead::run_main(snk::generator_throw_context::snk_h_start, argc, argv);
 }

@@ -5,5 +5,5 @@ import contextlib_suppress;
 
 int main(int argc, char** argv)
 {
-    return snakehead::run_main(snk::contextlib_suppress::__snk_start, argc, argv);
+    return snakehead::run_main(snk::contextlib_suppress::snk_h_start, argc, argv);
 }

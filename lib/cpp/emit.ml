@@ -508,7 +508,8 @@ let file ?(implementation = false) (f : file) =
   List.iter (fun d -> line o 0 ""; decl o 0 d) f.decls;
   (Buffer.contents o.buf, List.rev o.records)
 
-(* The locals the compiler made for the function (`__snk_comp_39_15`, `__snk_v_x_39_15`), by
+(* The locals the compiler made for the function (`snk_h_comp_39_15`, `snk_h_v_x_39_15`: the
+   prefix Semantic.Names.hidden_prefix, which only those names begin with), by
    their first appearance in its text, so that the name no longer holds the Python line. The
    order is the code's, not the file's: moving a line above the function leaves it alone. The
    scanner skips string literals (a program string may contain such a name), so a changed
@@ -521,7 +522,7 @@ let canonical_hidden text =
   let canon s =
     match Hashtbl.find_opt tbl s with
     | Some c -> c
-    | None -> let c = Printf.sprintf "__snk_%d" !next in incr next; Hashtbl.add tbl s c; c in
+    | None -> let c = Printf.sprintf "snk_h_%d" !next in incr next; Hashtbl.add tbl s c; c in
   let i = ref 0 and in_str = ref false and esc = ref false in
   while !i < n do
     let c = text.[!i] in
@@ -530,7 +531,7 @@ let canonical_hidden text =
       (if !esc then esc := false else if c = '\\' then esc := true else if c = '"' then in_str := false);
       incr i
     end else if c = '"' then (Buffer.add_char buf c; in_str := true; incr i)
-    else if c = '_' && !i + 6 <= n && String.sub text !i 6 = "__snk_"
+    else if c = 's' && !i + 6 <= n && String.sub text !i 6 = "snk_h_"
             && (!i = 0 || not (ident_char text.[!i - 1])) then begin
       let j = ref (!i + 1) in
       while !j < n && ident_char text.[!j] do incr j done;

@@ -107,13 +107,13 @@ void Shown::init_()
     r = snakehead::shaded(snakehead::str(repr_text(this)));
     // L31: self.f = f"{self!r}|{self}"
     snakehead::str tmp_1 = snakehead::str(repr_text(this));
-    snakehead::str __format___1 = format_("");
+    snakehead::str _format_1 = format_("");
     SNK_CHECK(31);
-    f = snakehead::shaded(snakehead::format(tmp_1, "|", __format___1));
+    f = snakehead::shaded(snakehead::format(tmp_1, "|", _format_1));
     // L32: self.s = str(self)
-    snakehead::str __str___1 = str_();
+    snakehead::str _str_1 = str_();
     SNK_CHECK(32);
-    s = snakehead::shaded(__str___1);
+    s = snakehead::shaded(_str_1);
 }
 
 // L34: def __repr__(self) -> str:
@@ -314,60 +314,60 @@ void main()
     // L92: print(BigLam(2).out, Lam(2).out)
     BigLam* biglam_1 = snakehead::init(snakehead::make<BigLam>(), 2);
     SNK_CHECK(92);
-    snakehead::Int tmp_1 = biglam_1->out_;
+    snakehead::Int snk_u = biglam_1->out_;
     Lam* lam_1 = snakehead::init(snakehead::make<Lam>(), 2);
     SNK_CHECK(92);
-    snakehead::Int tmp_2 = lam_1->out_;
-    snakehead::print(tmp_1, tmp_2);
+    snakehead::Int snk_u_1 = lam_1->out_;
+    snakehead::print(snk_u, snk_u_1);
     // L93: print(Shown().r, Shown().f, Shown().s)
     Shown* shown_1 = snakehead::init(shown_obj.make());
     SNK_CHECK(93);
-    snakehead::str tmp_3 = shown_1->r;
+    snakehead::str snk_u_2 = shown_1->r;
     Shown* shown_2 = snakehead::init(shown_obj_1.make());
     SNK_CHECK(93);
-    snakehead::str tmp_4 = shown_2->f;
+    snakehead::str snk_u_3 = shown_2->f;
     Shown* shown_3 = snakehead::init(shown_obj_2.make());
     SNK_CHECK(93);
-    snakehead::print(tmp_3, tmp_4, shown_3->s);
+    snakehead::print(snk_u_2, snk_u_3, shown_3->s);
     // L94: print(Shown2().r, Shown2().f, Shown2().s)
     Shown2* shown2_1 = snakehead::init(shown2_obj.make());
     SNK_CHECK(94);
-    snakehead::str tmp_5 = shown2_1->r;
+    snakehead::str snk_u_4 = shown2_1->r;
     Shown2* shown2_2 = snakehead::init(shown2_obj_1.make());
     SNK_CHECK(94);
-    snakehead::str tmp_6 = shown2_2->f;
+    snakehead::str snk_u_5 = shown2_2->f;
     Shown2* shown2_3 = snakehead::init(shown2_obj_2.make());
     SNK_CHECK(94);
-    snakehead::print(tmp_5, tmp_6, shown2_3->s);
+    snakehead::print(snk_u_4, snk_u_5, shown2_3->s);
     // L95: print(Box("s").text, Box[int](3).text, GBox(4).label, GBox[str]("x").label, Labelled().label)
     Box<snakehead::str>* box_1 = snakehead::init(box_obj.make(), "s");
     SNK_CHECK(95);
-    snakehead::str tmp_7 = box_1->text;
+    snakehead::str snk_u_6 = box_1->text;
     Box<snakehead::Int>* box_2 = snakehead::init(box_obj_1.make(), 3);
     SNK_CHECK(95);
-    snakehead::str tmp_8 = box_2->text;
+    snakehead::str snk_u_7 = box_2->text;
     GBox<snakehead::Int>* gbox_1 = snakehead::init(gbox_obj.make(), 4);
     SNK_CHECK(95);
-    snakehead::str tmp_9 = gbox_1->label;
+    snakehead::str snk_u_8 = gbox_1->label;
     GBox<snakehead::str>* gbox_2 = snakehead::init(gbox_obj_1.make(), "x");
     SNK_CHECK(95);
-    snakehead::str tmp_10 = gbox_2->label;
+    snakehead::str snk_u_9 = gbox_2->label;
     Labelled* labelled_1 = snakehead::init(labelled_obj.make());
     SNK_CHECK(95);
-    snakehead::str tmp_11 = labelled_1->label;
-    snakehead::print(tmp_7, tmp_8, tmp_9, tmp_10, tmp_11);
+    snakehead::str snk_u_10 = labelled_1->label;
+    snakehead::print(snk_u_6, snk_u_7, snk_u_8, snk_u_9, snk_u_10);
     Tip* t = snakehead::init(tip_obj.make(), "t");
     SNK_CHECK(96);
     // L97: print(t.tag, t.k, Mid().tag, Root().tag)
-    snakehead::str tmp_12 = t->tag;
-    snakehead::str tmp_13 = t->k;
+    snakehead::str snk_u_11 = t->tag;
+    snakehead::str snk_u_12 = t->k;
     Mid* mid_1 = snakehead::init(mid_obj.make());
     SNK_CHECK(97);
-    snakehead::str tmp_14 = mid_1->tag;
+    snakehead::str snk_u_13 = mid_1->tag;
     Root* root_1 = snakehead::init(root_obj.make());
     SNK_CHECK(97);
-    snakehead::str tmp_15 = root_1->tag;
-    snakehead::print(tmp_12, tmp_13, tmp_14, tmp_15);
+    snakehead::str snk_u_14 = root_1->tag;
+    snakehead::print(snk_u_11, snk_u_12, snk_u_13, snk_u_14);
 }
 
 }  // namespace snk::init_dispatch_more

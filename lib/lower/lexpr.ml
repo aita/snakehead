@@ -66,7 +66,7 @@ let field_cpp ?(write = false) ?(update = false) fx (obj : C.expr) (objh : expr)
   | Some p when proto_checked_attr p f.fname ->
     (* through a Protocol a bound class may leave the field unset in (item 6): the
        Protocol's P_n_(o) gives the field with its set bit, tested by snakehead::proto_get *)
-    let at = C.Call (C.Id (qualify p.cmod (Semantic.Names.cpp p.cname ^ "_" ^ n ^ "_")), [ obj ]) in
+    let at = C.Call (C.Id (qualify p.cmod (Semantic.Names.join (Semantic.Names.cpp p.cname) (n ^ "_"))), [ obj ]) in
     if write = `Write then C.Call (C.Id "snakehead::proto_set", [ at ])
     else C.Call (C.Id "snakehead::proto_get", [ at; C.Id (c_string f.fname) ])
   | _ ->

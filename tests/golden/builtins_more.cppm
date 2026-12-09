@@ -215,16 +215,16 @@ struct numbers final : snakehead::Generator<snakehead::Int, snakehead::NoneType,
     void finally_1();
 
     // The machine: runs to the next yield (true) or to the end (false).
-    bool __snk_step(snakehead::Int& out);
+    bool snk_h_step(snakehead::Int& out);
 
     // next() without the running link: for a loop over the generator call, which nothing else holds.
-    SNK_ALWAYS_INLINE bool __snk_next(snakehead::Int& out);
+    SNK_ALWAYS_INLINE bool snk_h_next(snakehead::Int& out);
 
     // The next value into `out`, or false when the generator is finished.
     bool next(snakehead::Int& out) override;
 
     // Lets go of the exceptions it kept, when it has finished.
-    void __snk_release();
+    void snk_h_release();
 
     void trace_fields(snakehead::Tracer& t) const;
 };
@@ -240,7 +240,7 @@ bool is_even(snakehead::Int x);
 
 // L65: str
 struct lambda_closure_0 {
-    snakehead::str operator()(snakehead::Int __snk_key);
+    snakehead::str operator()(snakehead::Int snk_h_key);
 
     void trace_fields(snakehead::Tracer&) const;
 };
@@ -265,7 +265,7 @@ void classes();
 
 // L132: str
 struct lambda_closure_1 {
-    snakehead::str operator()(snakehead::Int __snk_key);
+    snakehead::str operator()(snakehead::Int snk_h_key);
 
     void trace_fields(snakehead::Tracer&) const;
 };
@@ -286,35 +286,35 @@ struct lambda_closure_3 {
 
 // L134: abs
 struct lambda_closure_4 {
-    snakehead::Int operator()(snakehead::Int __snk_key);
+    snakehead::Int operator()(snakehead::Int snk_h_key);
 
     void trace_fields(snakehead::Tracer&) const;
 };
 
 // L135: str
 struct lambda_closure_5 {
-    snakehead::str operator()(snakehead::Int __snk_key);
+    snakehead::str operator()(snakehead::Int snk_h_key);
 
     void trace_fields(snakehead::Tracer&) const;
 };
 
 // L135: str.upper
 struct lambda_closure_6 {
-    snakehead::str operator()(snakehead::str __snk_key);
+    snakehead::str operator()(snakehead::str snk_h_key);
 
     void trace_fields(snakehead::Tracer&) const;
 };
 
 // L136: len
 struct lambda_closure_7 {
-    snakehead::Int operator()(snakehead::str __snk_key);
+    snakehead::Int operator()(snakehead::str snk_h_key);
 
     void trace_fields(snakehead::Tracer&) const;
 };
 
 // L138: str.upper
 struct lambda_closure_8 {
-    snakehead::str operator()(snakehead::str __snk_key);
+    snakehead::str operator()(snakehead::str snk_h_key);
 
     void trace_fields(snakehead::Tracer&) const;
 };

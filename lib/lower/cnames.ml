@@ -22,7 +22,7 @@ let union_helper = ref false
 let union_text name c = union_helper := true; C.Call (C.Id name, [ c ])
 
 (* The C++ name of a variable the compiler writes by hand into generated code (a parameter, a
-   local of a generated method): hidden ("__snk_other"), so a program's names never meet it.
+   local of a generated method): hidden ("snk_h_other"), so a program's names never meet it.
    *)
 let hidden_cpp s = Semantic.Names.cpp (Semantic.Names.hidden s)
 
@@ -177,7 +177,7 @@ let narrowed_class vty ty =
 (* The C++ name of an Enum's descriptor, a constant next to it (Enum_cpp): Color_type_. *)
 let enum_desc (en : enum_) =
   if en.emod = Semantic.Reflect_types.runtime_mod then "snakehead::reflect::" ^ en.ename ^ "_type_"
-  else qualify en.emod (Semantic.Names.cpp en.ename ^ "_type_")
+  else qualify en.emod (Semantic.Names.join (Semantic.Names.cpp en.ename) "type_")
 
 (* The descriptor of a type (type(x) and a class named as a value): a heap class's own; the
    runtime's for the built-in types; the constant the compiler generates for a value struct

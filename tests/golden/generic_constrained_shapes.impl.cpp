@@ -86,7 +86,7 @@ void main()
     snakehead::Int v;
     ::snk::generic_constrained_shapes::doubles<snakehead::Int, snakehead::str>* doubles_1 = snakehead::make<::snk::generic_constrained_shapes::doubles<snakehead::Int, snakehead::str>>(2,
                                                                                                                                                                                         "a");
-    while (doubles_1->__snk_next(v)) {
+    while (doubles_1->snk_h_next(v)) {
         SNK_SAFEPOINT(62);
         snakehead::print(v);
     }
@@ -94,7 +94,7 @@ void main()
     double w;
     ::snk::generic_constrained_shapes::doubles<double, snakehead::Int>* doubles_2 = snakehead::make<::snk::generic_constrained_shapes::doubles<double, snakehead::Int>>(1.5,
                                                                                                                                                                         3);
-    while (doubles_2->__snk_next(w)) {
+    while (doubles_2->snk_h_next(w)) {
         SNK_SAFEPOINT(64);
         snakehead::print(w);
     }

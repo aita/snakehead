@@ -37,13 +37,13 @@ const snakehead::Descriptor B::descriptor{"B", &A::descriptor, &B::gc_type, "__m
 A_items::A_items(A* self) : self(self) {}
 
 // The machine: runs to the next yield (true) or to the end (false).
-bool A_items::__snk_step(snakehead::Int& out)
+bool A_items::snk_h_step(snakehead::Int& out)
 {
     [[maybe_unused]] static constexpr snakehead::Function fn_{"A_items", "super_view_methods.py",
                                                               7};
-    const int __snk_resume = state;
+    const int snk_h_resume = state;
     state = snakehead::running_state;
-    switch (__snk_resume) {
+    switch (snk_h_resume) {
     case snakehead::running_state:
         return snakehead::detail::already_running();
     case 0:
@@ -73,7 +73,7 @@ bool A_items::__snk_step(snakehead::Int& out)
 }
 
 // next() without the running link: for a loop over the generator call, which nothing else holds.
-SNK_ALWAYS_INLINE bool A_items::__snk_next(snakehead::Int& out)
+SNK_ALWAYS_INLINE bool A_items::snk_h_next(snakehead::Int& out)
 {
     if (!snakehead::resume()) {
         if (state != snakehead::running_state)
@@ -82,7 +82,7 @@ SNK_ALWAYS_INLINE bool A_items::__snk_next(snakehead::Int& out)
     }
     snakehead::activation depth_;
     snakehead::resuming(this);
-    return snakehead::suspending(this, __snk_step(out));
+    return snakehead::suspending(this, snk_h_step(out));
 }
 
 // The next value into `out`, or false when the generator is finished.
@@ -90,7 +90,7 @@ bool A_items::next(snakehead::Int& out)
 {
     snakehead::RunningLink running_;
     snakehead::link_running(this, running_);
-    const bool yielded_ = __snk_next(out);
+    const bool yielded_ = snk_h_next(out);
     snakehead::unlink_running(running_);
     return yielded_;
 }
@@ -110,13 +110,13 @@ const snakehead::Descriptor A_items::descriptor{"A_items", nullptr, &A_items::gc
 A_values::A_values(A* self) : self(self) {}
 
 // The machine: runs to the next yield (true) or to the end (false).
-bool A_values::__snk_step(double& out)
+bool A_values::snk_h_step(double& out)
 {
     [[maybe_unused]] static constexpr snakehead::Function fn_{"A_values", "super_view_methods.py",
                                                               14};
-    const int __snk_resume = state;
+    const int snk_h_resume = state;
     state = snakehead::running_state;
-    switch (__snk_resume) {
+    switch (snk_h_resume) {
     case snakehead::running_state:
         return snakehead::detail::already_running();
     case 0:
@@ -136,7 +136,7 @@ bool A_values::__snk_step(double& out)
 }
 
 // next() without the running link: for a loop over the generator call, which nothing else holds.
-SNK_ALWAYS_INLINE bool A_values::__snk_next(double& out)
+SNK_ALWAYS_INLINE bool A_values::snk_h_next(double& out)
 {
     if (!snakehead::resume()) {
         if (state != snakehead::running_state)
@@ -145,7 +145,7 @@ SNK_ALWAYS_INLINE bool A_values::__snk_next(double& out)
     }
     snakehead::activation depth_;
     snakehead::resuming(this);
-    return snakehead::suspending(this, __snk_step(out));
+    return snakehead::suspending(this, snk_h_step(out));
 }
 
 // The next value into `out`, or false when the generator is finished.
@@ -153,7 +153,7 @@ bool A_values::next(double& out)
 {
     snakehead::RunningLink running_;
     snakehead::link_running(this, running_);
-    const bool yielded_ = __snk_next(out);
+    const bool yielded_ = snk_h_next(out);
     snakehead::unlink_running(running_);
     return yielded_;
 }
@@ -206,13 +206,13 @@ bool B_items::body_1(snakehead::Int& out)
 }
 
 // The machine: runs to the next yield (true) or to the end (false).
-bool B_items::__snk_step(snakehead::Int& out)
+bool B_items::snk_h_step(snakehead::Int& out)
 {
     [[maybe_unused]] static constexpr snakehead::Function fn_{"B_items", "super_view_methods.py",
                                                               19};
-    const int __snk_resume = state;
+    const int snk_h_resume = state;
     state = snakehead::running_state;
-    switch (__snk_resume) {
+    switch (snk_h_resume) {
     case snakehead::running_state:
         return snakehead::detail::already_running();
     case 0:
@@ -242,7 +242,7 @@ bool B_items::__snk_step(snakehead::Int& out)
 }
 
 // next() without the running link: for a loop over the generator call, which nothing else holds.
-SNK_ALWAYS_INLINE bool B_items::__snk_next(snakehead::Int& out)
+SNK_ALWAYS_INLINE bool B_items::snk_h_next(snakehead::Int& out)
 {
     if (!snakehead::resume()) {
         if (state != snakehead::running_state)
@@ -251,7 +251,7 @@ SNK_ALWAYS_INLINE bool B_items::__snk_next(snakehead::Int& out)
     }
     snakehead::activation depth_;
     snakehead::resuming(this);
-    return snakehead::suspending(this, __snk_step(out));
+    return snakehead::suspending(this, snk_h_step(out));
 }
 
 // The next value into `out`, or false when the generator is finished.
@@ -259,13 +259,13 @@ bool B_items::next(snakehead::Int& out)
 {
     snakehead::RunningLink running_;
     snakehead::link_running(this, running_);
-    const bool yielded_ = __snk_next(out);
+    const bool yielded_ = snk_h_next(out);
     snakehead::unlink_running(running_);
     return yielded_;
 }
 
 // Lets go of the exceptions it kept, when it has finished.
-void B_items::__snk_release()
+void B_items::snk_h_release()
 {
     this->exc_ = nullptr;
     hexc_1 = nullptr;
@@ -377,8 +377,8 @@ snakehead::list<double> B::halves()
     static constexpr snakehead::Function fn_{"halves", "super_view_methods.py", 35};
     SNK_FRAME(snakehead::list<double>);
     SNK_ENTER();
-    snakehead::list<double> __snk_comp_36_15;
-    double __snk_v_v_36_15;
+    snakehead::list<double> snk_h_comp_36_15;
+    double snk_h_v_v_36_15;
     // L36: [v for v in super().values()]
     snakehead::Iterator<double>* values_1 = A::values();
     SNK_CHECK(36);
@@ -386,16 +386,16 @@ snakehead::list<double> B::halves()
     snakehead::try_(
         [&] {
             SNK_FRAME(void);
-            while (generator_1->next(__snk_v_v_36_15)) {
+            while (generator_1->next(snk_h_v_v_36_15)) {
                 SNK_SAFEPOINT(36);
-                __snk_comp_36_15.append(__snk_v_v_36_15);
+                snk_h_comp_36_15.append(snk_h_v_v_36_15);
             }
         },
         snakehead::finally([&] {
             snakehead::close_generator(generator_1);
         }));
     SNK_CHECK(36);
-    return __snk_comp_36_15;
+    return snk_h_comp_36_15;
 }
 
 // L39: def main() -> None:
@@ -405,15 +405,15 @@ void main()
     SNK_FRAME(void);
     SNK_ENTER();
     B* b = snakehead::make<B>();
-    snakehead::list<snakehead::Int> __snk_comp_41_11;
-    snakehead::Int __snk_v_x_41_11;
+    snakehead::list<snakehead::Int> snk_h_comp_41_11;
+    snakehead::Int snk_h_v_x_41_11;
     ::snk::super_view_methods::B_items* B_items_1 = snakehead::make<::snk::super_view_methods::B_items>(b);
     snakehead::try_(
         [&] {
             SNK_FRAME(void);
-            while (B_items_1->__snk_next(__snk_v_x_41_11)) {
+            while (B_items_1->snk_h_next(snk_h_v_x_41_11)) {
                 SNK_SAFEPOINT(41);
-                __snk_comp_41_11.append(__snk_v_x_41_11);
+                snk_h_comp_41_11.append(snk_h_v_x_41_11);
             }
             SNK_CHECK(41);
         },
@@ -421,7 +421,7 @@ void main()
             snakehead::close_generator(B_items_1);
         }));
     SNK_PASS
-    snakehead::list<snakehead::Int> tens = __snk_comp_41_11;
+    snakehead::list<snakehead::Int> tens = snk_h_comp_41_11;
     // L42: print(b.total(), tens, b.names(), b.halves())
     snakehead::Int total_1 = b->total();
     SNK_CHECK(42);

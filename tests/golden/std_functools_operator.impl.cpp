@@ -76,8 +76,8 @@ void main()
     SNK_CHECK(15);
     snakehead::print(reduce_7);
     // L16: print([x for x in accumulate(xs, operator.mul)])
-    snakehead::list<snakehead::Int> __snk_comp_16_10;
-    snakehead::Int __snk_v_x_16_10;
+    snakehead::list<snakehead::Int> snk_h_comp_16_10;
+    snakehead::Int snk_h_v_x_16_10;
     ::snk::itertools::accumulate<snakehead::Int>* accumulate_1 = snakehead::make<::snk::itertools::accumulate<snakehead::Int>>(snakehead::iter_list(xs),
                                                                                                                                ::snk::operator_::mul<snakehead::Int>,
                                                                                                                                std::variant<snakehead::Int,
@@ -85,9 +85,9 @@ void main()
     snakehead::try_(
         [&] {
             SNK_FRAME(void);
-            while (accumulate_1->__snk_next(__snk_v_x_16_10)) {
+            while (accumulate_1->snk_h_next(snk_h_v_x_16_10)) {
                 SNK_SAFEPOINT(16);
-                __snk_comp_16_10.append(__snk_v_x_16_10);
+                snk_h_comp_16_10.append(snk_h_v_x_16_10);
             }
             SNK_CHECK(16);
         },
@@ -95,7 +95,7 @@ void main()
             snakehead::close_generator(accumulate_1);
         }));
     SNK_PASS
-    snakehead::print(__snk_comp_16_10);
+    snakehead::print(snk_h_comp_16_10);
     snakehead::print(::snk::operator_::lt<snakehead::Int>(1, 2),
                      ::snk::operator_::le<snakehead::str>("b", "a"),
                      ::snk::operator_::eq<double>(2.0, 2.0),
@@ -124,12 +124,12 @@ void main()
                      ::snk::operator_::and_(12, 10), ::snk::operator_::or_(12, 10),
                      ::snk::operator_::xor_(12, 10));
     // L22: print(operator.invert(5), operator.lshift(1, 10), operator.rshift(-1024, 3), operator.index(42))
-    snakehead::Int invert_1 = ::snk::operator_::invert(5);
+    snakehead::Int snk_u = ::snk::operator_::invert(5);
     snakehead::Int lshift_1 = ::snk::operator_::lshift(1, 10);
     SNK_CHECK(22);
     snakehead::Int rshift_1 = ::snk::operator_::rshift(-1024, 3);
     SNK_CHECK(22);
-    snakehead::print(invert_1, lshift_1, rshift_1, ::snk::operator_::index(42));
+    snakehead::print(snk_u, lshift_1, rshift_1, ::snk::operator_::index(42));
     snakehead::print("abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ", "0123456789",
                      "0123456789abcdefABCDEF", "01234567");
     snakehead::print(snakehead::repr(" \t\n\r\013\014"), "!\"#$%&'()*+,-./:;<=>?@[\\]^_`{|}~",

@@ -36,12 +36,12 @@ snakehead::str guarded(snakehead::Int n);
 void main();
 
 // keyboard_interrupt.py's top, which the initialisation runs.
-void __snk_top();
+void snk_h_top();
 
 // The module's initialisation (keyboard_interrupt.py's top): it runs once, at the first import of the module (again after one that raised).
-void __snk_init();
+void snk_h_init();
 
 // L41: main()
-void __snk_start();
+void snk_h_start();
 
 }  // namespace snk::keyboard_interrupt

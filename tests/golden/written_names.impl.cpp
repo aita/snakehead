@@ -22,47 +22,47 @@ import snakehead;
 namespace snk::written_names {
 
 // (made from a dict literal or keyword arguments: the keys given, in the order given)
-Words::Words(snakehead::KeyOrder<4> __snk_keys, snakehead::str text, snakehead::str sep,
+Words::Words(snakehead::KeyOrder<4> snk_h_keys, snakehead::str text, snakehead::str sep,
              snakehead::Int i, snakehead::Int keys)
     : text(text),
       sep(sep),
       i(i),
       keys(keys),
-      keys_(__snk_keys)
+      keys_(snk_h_keys)
 {
 }
 
 // (a dict's repr, in the order of its keys)
 snakehead::str Words::repr_() const
 {
-    snakehead::str __snk_text = snakehead::str("{");
-    for (int __snk_i = 0; __snk_i < keys_.count; __snk_i++) {
-        const char* __snk_sep = __snk_i > 0 ? ", " : "";
-        switch (keys_.order[__snk_i]) {
+    snakehead::str snk_h_text = snakehead::str("{");
+    for (int snk_h_i = 0; snk_h_i < keys_.count; snk_h_i++) {
+        const char* snk_h_sep = snk_h_i > 0 ? ", " : "";
+        switch (keys_.order[snk_h_i]) {
         case 0:
-            __snk_text = snakehead::format(__snk_text, __snk_sep, "'text': ",
+            snk_h_text = snakehead::format(snk_h_text, snk_h_sep, "'text': ",
                                            snakehead::repr(text));
             break;
         case 1:
-            __snk_text = snakehead::format(__snk_text, __snk_sep, "'sep': ", snakehead::repr(sep));
+            snk_h_text = snakehead::format(snk_h_text, snk_h_sep, "'sep': ", snakehead::repr(sep));
             break;
         case 2:
-            __snk_text = snakehead::format(__snk_text, __snk_sep, "'i': ", i);
+            snk_h_text = snakehead::format(snk_h_text, snk_h_sep, "'i': ", i);
             break;
         case 3:
-            __snk_text = snakehead::format(__snk_text, __snk_sep, "'keys': ", keys);
+            snk_h_text = snakehead::format(snk_h_text, snk_h_sep, "'keys': ", keys);
             break;
         }
     }
-    return snakehead::format(__snk_text, "}");
+    return snakehead::format(snk_h_text, "}");
 }
 
 // (== of dicts: the same keys, with equal values)
-bool Words::eq_(const Words* __snk_other) const
+bool Words::eq_(const Words* snk_h_other) const
 {
-    return this == __snk_other || keys_.same_keys(__snk_other->keys_) &&
-           text == __snk_other->text && sep == __snk_other->sep && i == __snk_other->i &&
-    keys == __snk_other->keys;
+    return this == snk_h_other || keys_.same_keys(snk_h_other->keys_) &&
+           text == snk_h_other->text && sep == snk_h_other->sep && i == snk_h_other->i &&
+    keys == snk_h_other->keys;
 }
 
 void Words::trace_fields(snakehead::Tracer& t) const
@@ -81,82 +81,82 @@ const snakehead::Descriptor Words::descriptor{"Words", nullptr, &Words::gc_type,
                                               snakehead::object_offset_of<Words>};
 
 // (the __init__ @dataclass generates)
-void Pair::init_(snakehead::Int __snk_u_this_, snakehead::Int other)
+void Pair::init_(snakehead::Int snk_u_this_, snakehead::Int other)
 {
-    this->__snk_u_this_ = __snk_u_this_;
+    this->snk_u_this_ = snk_u_this_;
     this->other = other;
 }
 
 // (the __eq__ @dataclass generates)
-bool Pair::eq_(const Pair* __snk_other) const
+bool Pair::eq_(const Pair* snk_h_other) const
 {
-    return this == __snk_other || __snk_u_this_ == __snk_other->__snk_u_this_ &&
-           other == __snk_other->other;
+    return this == snk_h_other || snk_u_this_ == snk_h_other->snk_u_this_ &&
+           other == snk_h_other->other;
 }
 
 // (the __lt__ @dataclass(order=True) generates)
-bool Pair::lt_(const Pair* __snk_other) const
+bool Pair::lt_(const Pair* snk_h_other) const
 {
-    if (this == __snk_other) {
+    if (this == snk_h_other) {
         return false;
     }
-    if (__snk_u_this_ != __snk_other->__snk_u_this_) {
-        return __snk_u_this_ < __snk_other->__snk_u_this_;
+    if (snk_u_this_ != snk_h_other->snk_u_this_) {
+        return snk_u_this_ < snk_h_other->snk_u_this_;
     }
-    if (other != __snk_other->other) {
-        return other < __snk_other->other;
+    if (other != snk_h_other->other) {
+        return other < snk_h_other->other;
     }
     return false;
 }
 
 // (the __le__ @dataclass(order=True) generates)
-bool Pair::le_(const Pair* __snk_other) const
+bool Pair::le_(const Pair* snk_h_other) const
 {
-    if (this == __snk_other) {
+    if (this == snk_h_other) {
         return true;
     }
-    if (__snk_u_this_ != __snk_other->__snk_u_this_) {
-        return __snk_u_this_ <= __snk_other->__snk_u_this_;
+    if (snk_u_this_ != snk_h_other->snk_u_this_) {
+        return snk_u_this_ <= snk_h_other->snk_u_this_;
     }
-    if (other != __snk_other->other) {
-        return other <= __snk_other->other;
+    if (other != snk_h_other->other) {
+        return other <= snk_h_other->other;
     }
     return true;
 }
 
 // (the __gt__ @dataclass(order=True) generates)
-bool Pair::gt_(const Pair* __snk_other) const
+bool Pair::gt_(const Pair* snk_h_other) const
 {
-    if (this == __snk_other) {
+    if (this == snk_h_other) {
         return false;
     }
-    if (__snk_u_this_ != __snk_other->__snk_u_this_) {
-        return __snk_u_this_ > __snk_other->__snk_u_this_;
+    if (snk_u_this_ != snk_h_other->snk_u_this_) {
+        return snk_u_this_ > snk_h_other->snk_u_this_;
     }
-    if (other != __snk_other->other) {
-        return other > __snk_other->other;
+    if (other != snk_h_other->other) {
+        return other > snk_h_other->other;
     }
     return false;
 }
 
 // (the __ge__ @dataclass(order=True) generates)
-bool Pair::ge_(const Pair* __snk_other) const
+bool Pair::ge_(const Pair* snk_h_other) const
 {
-    if (this == __snk_other) {
+    if (this == snk_h_other) {
         return true;
     }
-    if (__snk_u_this_ != __snk_other->__snk_u_this_) {
-        return __snk_u_this_ >= __snk_other->__snk_u_this_;
+    if (snk_u_this_ != snk_h_other->snk_u_this_) {
+        return snk_u_this_ >= snk_h_other->snk_u_this_;
     }
-    if (other != __snk_other->other) {
-        return other >= __snk_other->other;
+    if (other != snk_h_other->other) {
+        return other >= snk_h_other->other;
     }
     return true;
 }
 
 void Pair::trace_fields(snakehead::Tracer& t) const
 {
-    snakehead::trace(t, this->__snk_u_this_);
+    snakehead::trace(t, this->snk_u_this_);
     snakehead::trace(t, this->other);
 }
 
@@ -174,9 +174,9 @@ void Base::init_(snakehead::Int other_)
 }
 
 // (the __eq__ @dataclass generates)
-bool Base::eq_(const Base* __snk_other) const
+bool Base::eq_(const Base* snk_h_other) const
 {
-    return this == __snk_other || type == __snk_other->type && other_ == __snk_other->other_;
+    return this == snk_h_other || type == snk_h_other->type && other_ == snk_h_other->other_;
 }
 
 void Base::trace_fields(snakehead::Tracer& t) const
@@ -199,11 +199,11 @@ void Derived::init_(snakehead::Int other_, snakehead::Int other)
 }
 
 // (the __eq__ @dataclass generates)
-bool Derived::eq_(const Base* __snk_other_) const
+bool Derived::eq_(const Base* snk_h_other_) const
 {
-    const Derived* __snk_other = static_cast<const Derived*>(__snk_other_);
-    return this == __snk_other || type == __snk_other->type &&
-           (other_ == __snk_other->other_ && other == __snk_other->other);
+    const Derived* snk_h_other = static_cast<const Derived*>(snk_h_other_);
+    return this == snk_h_other || type == snk_h_other->type &&
+           (other_ == snk_h_other->other_ && other == snk_h_other->other);
 }
 
 void Derived::trace_fields(snakehead::Tracer& t) const
@@ -222,25 +222,25 @@ const snakehead::Descriptor Derived::descriptor{"Derived", &Base::descriptor, &D
                                                 snakehead::ancestors<Base>};
 
 // (tuple order: the first field that differs decides)
-bool Point::lt_(const Point& __snk_other) const
+bool Point::lt_(const Point& snk_h_other) const
 {
-    if (x != __snk_other.x) {
-        return x < __snk_other.x;
+    if (x != snk_h_other.x) {
+        return x < snk_h_other.x;
     }
-    if (other != __snk_other.other) {
-        return other < __snk_other.other;
+    if (other != snk_h_other.other) {
+        return other < snk_h_other.other;
     }
     return false;
 }
 
 // (tuple order: the first field that differs decides)
-bool Point::le_(const Point& __snk_other) const
+bool Point::le_(const Point& snk_h_other) const
 {
-    if (x != __snk_other.x) {
-        return x <= __snk_other.x;
+    if (x != snk_h_other.x) {
+        return x <= snk_h_other.x;
     }
-    if (other != __snk_other.other) {
-        return other <= __snk_other.other;
+    if (other != snk_h_other.other) {
+        return other <= snk_h_other.other;
     }
     return true;
 }
@@ -257,12 +257,12 @@ const snakehead::Descriptor Point::descriptor{"Point", nullptr, nullptr, "__main
 counter::counter(snakehead::Int n) : n(n) {}
 
 // The machine: runs to the next yield (true) or to the end (false).
-bool counter::__snk_step(snakehead::Int& out)
+bool counter::snk_h_step(snakehead::Int& out)
 {
     [[maybe_unused]] static constexpr snakehead::Function fn_{"counter", "written_names.py", 41};
-    const int __snk_resume = state;
+    const int snk_h_resume = state;
     state = snakehead::running_state;
-    switch (__snk_resume) {
+    switch (snk_h_resume) {
     case snakehead::running_state:
         return snakehead::detail::already_running();
     case 0:
@@ -290,7 +290,7 @@ bool counter::__snk_step(snakehead::Int& out)
 }
 
 // next() without the running link: for a loop over the generator call, which nothing else holds.
-SNK_ALWAYS_INLINE bool counter::__snk_next(snakehead::Int& out)
+SNK_ALWAYS_INLINE bool counter::snk_h_next(snakehead::Int& out)
 {
     if (!snakehead::resume()) {
         if (state != snakehead::running_state)
@@ -299,7 +299,7 @@ SNK_ALWAYS_INLINE bool counter::__snk_next(snakehead::Int& out)
     }
     snakehead::activation depth_;
     snakehead::resuming(this);
-    return snakehead::suspending(this, __snk_step(out));
+    return snakehead::suspending(this, snk_h_step(out));
 }
 
 // The next value into `out`, or false when the generator is finished.
@@ -307,7 +307,7 @@ bool counter::next(snakehead::Int& out)
 {
     snakehead::RunningLink running_;
     snakehead::link_running(this, running_);
-    const bool yielded_ = __snk_next(out);
+    const bool yielded_ = snk_h_next(out);
     snakehead::unlink_running(running_);
     return yielded_;
 }
@@ -354,15 +354,15 @@ void main()
     snakehead::print(a->eq_(b), a->eq_(snakehead::init(derived_obj_2.make(), 1, 2)));
     snakehead::print(Point{1, 2}.lt_(Point{1, 3}), Point{1, 3}.le_(Point{1, 2}));
     // L58: print(list(counter(3)))
-    snakehead::list<snakehead::Int> __snk_comp_58_15;
-    snakehead::Int __snk_elt_58_15;
+    snakehead::list<snakehead::Int> snk_h_comp_58_15;
+    snakehead::Int snk_h_elt_58_15;
     ::snk::written_names::counter* counter_1 = snakehead::make<::snk::written_names::counter>(3);
-    while (counter_1->__snk_next(__snk_elt_58_15)) {
+    while (counter_1->snk_h_next(snk_h_elt_58_15)) {
         SNK_SAFEPOINT(58);
-        __snk_comp_58_15.append(__snk_elt_58_15);
+        snk_h_comp_58_15.append(snk_h_elt_58_15);
     }
     SNK_CHECK(58);
-    snakehead::print(__snk_comp_58_15);
+    snakehead::print(snk_h_comp_58_15);
 }
 
 }  // namespace snk::written_names

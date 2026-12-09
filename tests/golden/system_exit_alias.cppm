@@ -21,12 +21,12 @@ export namespace snk::system_exit_alias {
 snakehead::Int plus_one(std::variant<snakehead::Int, std::monostate> v);
 
 // system_exit_alias.py's top, which the initialisation runs.
-void __snk_top();
+void snk_h_top();
 
 // The module's initialisation (system_exit_alias.py's top): it runs once, at the first import of the module (again after one that raised).
-void __snk_init();
+void snk_h_init();
 
 // L12: print(plus_one(1)) print(plus_one(None)) print("not reached")
-void __snk_start();
+void snk_h_start();
 
 }  // namespace snk::system_exit_alias

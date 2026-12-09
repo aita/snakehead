@@ -29,9 +29,9 @@ snakehead::str Card::repr_() const
 }
 
 // (the __eq__ @dataclass generates)
-bool Card::eq_(const Card& __snk_other) const
+bool Card::eq_(const Card& snk_h_other) const
 {
-    return rank == __snk_other.rank && suit == __snk_other.suit;
+    return rank == snk_h_other.rank && suit == snk_h_other.suit;
 }
 
 void Card::trace_fields(snakehead::Tracer& t) const
@@ -50,9 +50,9 @@ snakehead::str Cell::repr_() const
 }
 
 // (the __eq__ @dataclass generates)
-bool Cell::eq_(const Cell& __snk_other) const
+bool Cell::eq_(const Cell& snk_h_other) const
 {
-    return row == __snk_other.row && col == __snk_other.col;
+    return row == snk_h_other.row && col == snk_h_other.col;
 }
 
 void Cell::trace_fields(snakehead::Tracer& t) const
@@ -72,9 +72,9 @@ snakehead::str Move::repr_() const
 }
 
 // (the __eq__ @dataclass generates)
-bool Move::eq_(const Move& __snk_other) const
+bool Move::eq_(const Move& snk_h_other) const
 {
-    return start.eq_(__snk_other.start) && end.eq_(__snk_other.end);
+    return start.eq_(snk_h_other.start) && end.eq_(snk_h_other.end);
 }
 
 void Move::trace_fields(snakehead::Tracer& t) const
@@ -102,9 +102,9 @@ snakehead::str Tag::repr_() const
 }
 
 // (the __eq__ @dataclass generates)
-bool Tag::eq_(const Tag* __snk_other) const
+bool Tag::eq_(const Tag* snk_h_other) const
 {
-    return this == __snk_other || name == __snk_other->name && color == __snk_other->color;
+    return this == snk_h_other || name == snk_h_other->name && color == snk_h_other->color;
 }
 
 void Tag::trace_fields(snakehead::Tracer& t) const
@@ -130,67 +130,67 @@ void Version::init_(snakehead::Int major, snakehead::Int minor, snakehead::str l
 }
 
 // (the __eq__ @dataclass generates)
-bool Version::eq_(const Version* __snk_other) const
+bool Version::eq_(const Version* snk_h_other) const
 {
-    return this == __snk_other || major == __snk_other->major && minor == __snk_other->minor;
+    return this == snk_h_other || major == snk_h_other->major && minor == snk_h_other->minor;
 }
 
 // (the __lt__ @dataclass(order=True) generates)
-bool Version::lt_(const Version* __snk_other) const
+bool Version::lt_(const Version* snk_h_other) const
 {
-    if (this == __snk_other) {
+    if (this == snk_h_other) {
         return false;
     }
-    if (major != __snk_other->major) {
-        return major < __snk_other->major;
+    if (major != snk_h_other->major) {
+        return major < snk_h_other->major;
     }
-    if (minor != __snk_other->minor) {
-        return minor < __snk_other->minor;
+    if (minor != snk_h_other->minor) {
+        return minor < snk_h_other->minor;
     }
     return false;
 }
 
 // (the __le__ @dataclass(order=True) generates)
-bool Version::le_(const Version* __snk_other) const
+bool Version::le_(const Version* snk_h_other) const
 {
-    if (this == __snk_other) {
+    if (this == snk_h_other) {
         return true;
     }
-    if (major != __snk_other->major) {
-        return major <= __snk_other->major;
+    if (major != snk_h_other->major) {
+        return major <= snk_h_other->major;
     }
-    if (minor != __snk_other->minor) {
-        return minor <= __snk_other->minor;
+    if (minor != snk_h_other->minor) {
+        return minor <= snk_h_other->minor;
     }
     return true;
 }
 
 // (the __gt__ @dataclass(order=True) generates)
-bool Version::gt_(const Version* __snk_other) const
+bool Version::gt_(const Version* snk_h_other) const
 {
-    if (this == __snk_other) {
+    if (this == snk_h_other) {
         return false;
     }
-    if (major != __snk_other->major) {
-        return major > __snk_other->major;
+    if (major != snk_h_other->major) {
+        return major > snk_h_other->major;
     }
-    if (minor != __snk_other->minor) {
-        return minor > __snk_other->minor;
+    if (minor != snk_h_other->minor) {
+        return minor > snk_h_other->minor;
     }
     return false;
 }
 
 // (the __ge__ @dataclass(order=True) generates)
-bool Version::ge_(const Version* __snk_other) const
+bool Version::ge_(const Version* snk_h_other) const
 {
-    if (this == __snk_other) {
+    if (this == snk_h_other) {
         return true;
     }
-    if (major != __snk_other->major) {
-        return major >= __snk_other->major;
+    if (major != snk_h_other->major) {
+        return major >= snk_h_other->major;
     }
-    if (minor != __snk_other->minor) {
-        return minor >= __snk_other->minor;
+    if (minor != snk_h_other->minor) {
+        return minor >= snk_h_other->minor;
     }
     return true;
 }
@@ -217,67 +217,67 @@ void Release::init_(Version* version, double when)
 }
 
 // (the __eq__ @dataclass generates)
-bool Release::eq_(const Release* __snk_other) const
+bool Release::eq_(const Release* snk_h_other) const
 {
-    return this == __snk_other || version->eq_(__snk_other->version) && when == __snk_other->when;
+    return this == snk_h_other || version->eq_(snk_h_other->version) && when == snk_h_other->when;
 }
 
 // (the __lt__ @dataclass(order=True) generates)
-bool Release::lt_(const Release* __snk_other) const
+bool Release::lt_(const Release* snk_h_other) const
 {
-    if (this == __snk_other) {
+    if (this == snk_h_other) {
         return false;
     }
-    if (!version->eq_(__snk_other->version)) {
-        return version->lt_(__snk_other->version);
+    if (!version->eq_(snk_h_other->version)) {
+        return version->lt_(snk_h_other->version);
     }
-    if (when != __snk_other->when) {
-        return when < __snk_other->when;
+    if (when != snk_h_other->when) {
+        return when < snk_h_other->when;
     }
     return false;
 }
 
 // (the __le__ @dataclass(order=True) generates)
-bool Release::le_(const Release* __snk_other) const
+bool Release::le_(const Release* snk_h_other) const
 {
-    if (this == __snk_other) {
+    if (this == snk_h_other) {
         return true;
     }
-    if (!version->eq_(__snk_other->version)) {
-        return version->le_(__snk_other->version);
+    if (!version->eq_(snk_h_other->version)) {
+        return version->le_(snk_h_other->version);
     }
-    if (when != __snk_other->when) {
-        return when <= __snk_other->when;
+    if (when != snk_h_other->when) {
+        return when <= snk_h_other->when;
     }
     return true;
 }
 
 // (the __gt__ @dataclass(order=True) generates)
-bool Release::gt_(const Release* __snk_other) const
+bool Release::gt_(const Release* snk_h_other) const
 {
-    if (this == __snk_other) {
+    if (this == snk_h_other) {
         return false;
     }
-    if (!version->eq_(__snk_other->version)) {
-        return version->gt_(__snk_other->version);
+    if (!version->eq_(snk_h_other->version)) {
+        return version->gt_(snk_h_other->version);
     }
-    if (when != __snk_other->when) {
-        return when > __snk_other->when;
+    if (when != snk_h_other->when) {
+        return when > snk_h_other->when;
     }
     return false;
 }
 
 // (the __ge__ @dataclass(order=True) generates)
-bool Release::ge_(const Release* __snk_other) const
+bool Release::ge_(const Release* snk_h_other) const
 {
-    if (this == __snk_other) {
+    if (this == snk_h_other) {
         return true;
     }
-    if (!version->eq_(__snk_other->version)) {
-        return version->ge_(__snk_other->version);
+    if (!version->eq_(snk_h_other->version)) {
+        return version->ge_(snk_h_other->version);
     }
-    if (when != __snk_other->when) {
-        return when >= __snk_other->when;
+    if (when != snk_h_other->when) {
+        return when >= snk_h_other->when;
     }
     return true;
 }
@@ -296,55 +296,55 @@ const snakehead::Descriptor Release::descriptor{"Release", nullptr, &Release::gc
                                                 snakehead::object_offset_of<Release>};
 
 // (the __eq__ @dataclass generates)
-bool Stamp::eq_(const Stamp& __snk_other) const
+bool Stamp::eq_(const Stamp& snk_h_other) const
 {
-    return day == __snk_other.day && hour == __snk_other.hour;
+    return day == snk_h_other.day && hour == snk_h_other.hour;
 }
 
 // (the __lt__ @dataclass(order=True) generates)
-bool Stamp::lt_(const Stamp& __snk_other) const
+bool Stamp::lt_(const Stamp& snk_h_other) const
 {
-    if (day != __snk_other.day) {
-        return day < __snk_other.day;
+    if (day != snk_h_other.day) {
+        return day < snk_h_other.day;
     }
-    if (hour != __snk_other.hour) {
-        return hour < __snk_other.hour;
+    if (hour != snk_h_other.hour) {
+        return hour < snk_h_other.hour;
     }
     return false;
 }
 
 // (the __le__ @dataclass(order=True) generates)
-bool Stamp::le_(const Stamp& __snk_other) const
+bool Stamp::le_(const Stamp& snk_h_other) const
 {
-    if (day != __snk_other.day) {
-        return day <= __snk_other.day;
+    if (day != snk_h_other.day) {
+        return day <= snk_h_other.day;
     }
-    if (hour != __snk_other.hour) {
-        return hour <= __snk_other.hour;
+    if (hour != snk_h_other.hour) {
+        return hour <= snk_h_other.hour;
     }
     return true;
 }
 
 // (the __gt__ @dataclass(order=True) generates)
-bool Stamp::gt_(const Stamp& __snk_other) const
+bool Stamp::gt_(const Stamp& snk_h_other) const
 {
-    if (day != __snk_other.day) {
-        return day > __snk_other.day;
+    if (day != snk_h_other.day) {
+        return day > snk_h_other.day;
     }
-    if (hour != __snk_other.hour) {
-        return hour > __snk_other.hour;
+    if (hour != snk_h_other.hour) {
+        return hour > snk_h_other.hour;
     }
     return false;
 }
 
 // (the __ge__ @dataclass(order=True) generates)
-bool Stamp::ge_(const Stamp& __snk_other) const
+bool Stamp::ge_(const Stamp& snk_h_other) const
 {
-    if (day != __snk_other.day) {
-        return day >= __snk_other.day;
+    if (day != snk_h_other.day) {
+        return day >= snk_h_other.day;
     }
-    if (hour != __snk_other.hour) {
-        return hour >= __snk_other.hour;
+    if (hour != snk_h_other.hour) {
+        return hour >= snk_h_other.hour;
     }
     return true;
 }
@@ -386,11 +386,11 @@ void Group::init_(snakehead::set<snakehead::str> members, std::variant<snakehead
 }
 
 // (the __eq__ @dataclass generates)
-bool Group::eq_(const Group* __snk_other) const
+bool Group::eq_(const Group* snk_h_other) const
 {
     snakehead::recursion_guard recursion_depth_;
-    return this == __snk_other || snakehead::py_eq(members,
-                                                   __snk_other->members) && snakehead::py_eq(owner, __snk_other->owner) && snakehead::py_eq(parent, __snk_other->parent);
+    return this == snk_h_other || snakehead::py_eq(members,
+                                                   snk_h_other->members) && snakehead::py_eq(owner, snk_h_other->owner) && snakehead::py_eq(parent, snk_h_other->parent);
 }
 
 void Group::trace_fields(snakehead::Tracer& t) const

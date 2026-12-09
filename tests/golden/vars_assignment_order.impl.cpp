@@ -312,10 +312,10 @@ snakehead::list<snakehead::str> names(std::variant<Base*, Point*, Root*> o)
         //          out.append(k)
         snakehead::dict<snakehead::str, snakehead::Any> tmp_1 = snakehead::reflect::vars(*std::get_if<0>(&o));
         SNK_CHECK(88);
-        for (std::pair<snakehead::str, snakehead::Any> __snk_item88_12 : tmp_1.items()) {
+        for (std::pair<snakehead::str, snakehead::Any> snk_h_item88_12 : tmp_1.items()) {
             SNK_SAFEPOINT(88);
             // L88: for k, v in vars(o).items():
-            auto values_1 = __snk_item88_12;
+            auto values_1 = snk_h_item88_12;
             k = values_1.first;
             v = values_1.second;
             out_.append(k);
@@ -325,10 +325,10 @@ snakehead::list<snakehead::str> names(std::variant<Base*, Point*, Root*> o)
         //          out.append(k)
         snakehead::dict<snakehead::str, snakehead::Any> tmp_2 = snakehead::reflect::vars(*std::get_if<1>(&o));
         SNK_CHECK(91);
-        for (std::pair<snakehead::str, snakehead::Any> __snk_item91_12 : tmp_2.items()) {
+        for (std::pair<snakehead::str, snakehead::Any> snk_h_item91_12 : tmp_2.items()) {
             SNK_SAFEPOINT(91);
             // L91: for k, v in vars(o).items():
-            auto values_2 = __snk_item91_12;
+            auto values_2 = snk_h_item91_12;
             k = values_2.first;
             v = values_2.second;
             out_.append(k);
@@ -338,10 +338,10 @@ snakehead::list<snakehead::str> names(std::variant<Base*, Point*, Root*> o)
         //          out.append(k)
         snakehead::dict<snakehead::str, snakehead::Any> tmp_3 = snakehead::reflect::vars(*std::get_if<2>(&o));
         SNK_CHECK(94);
-        for (std::pair<snakehead::str, snakehead::Any> __snk_item94_12 : tmp_3.items()) {
+        for (std::pair<snakehead::str, snakehead::Any> snk_h_item94_12 : tmp_3.items()) {
             SNK_SAFEPOINT(94);
             // L94: for k, v in vars(o).items():
-            auto values_3 = __snk_item94_12;
+            auto values_3 = snk_h_item94_12;
             k = values_3.first;
             v = values_3.second;
             out_.append(k);

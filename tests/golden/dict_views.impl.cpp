@@ -14,12 +14,12 @@ import snakehead;
 
 namespace snk::dict_views {
 
-snakehead::Int lambda_closure_0::operator()(snakehead::str __snk_key)
+snakehead::Int lambda_closure_0::operator()(snakehead::str snk_h_key)
 {
     static constexpr snakehead::Function fn_{"<lambda>", "dict_views.py", 36};
     SNK_FRAME(snakehead::Int);
     SNK_ENTER();
-    return snakehead::len(__snk_key);
+    return snakehead::len(snk_h_key);
 }
 
 void lambda_closure_0::trace_fields(snakehead::Tracer&) const {}
@@ -69,97 +69,97 @@ void main()
         SNK_SAFEPOINT(17);
         snakehead::print("value", v);
     }
-    for (std::pair<snakehead::str, snakehead::Int> __snk_item19_8 : its) {
+    for (std::pair<snakehead::str, snakehead::Int> snk_h_item19_8 : its) {
         SNK_SAFEPOINT(19);
         // L19: for k, v in its:
-        auto values_1 = __snk_item19_8;
+        auto values_1 = snk_h_item19_8;
         k = values_1.first;
         v = values_1.second;
         snakehead::print("item", k, v);
     }
     // L21: print(list(ks), sorted(vs), list(its), tuple(ks), sum(vs), max(vs), min(ks))
-    snakehead::list<snakehead::str> tmp_1 = ks.list();
-    snakehead::list<snakehead::Int> tmp_2 = snakehead::sorted(vs.list(), false);
-    snakehead::list<std::pair<snakehead::str, snakehead::Int>> tmp_3 = its.list();
-    snakehead::tuple_of<snakehead::str> tmp_4 = snakehead::to_tuple(ks.list());
-    snakehead::Int tmp_5 = snakehead::list_sum(vs.list());
-    snakehead::Int tmp_6 = snakehead::list_max(vs.list());
+    snakehead::list<snakehead::str> snk_u = ks.list();
+    snakehead::list<snakehead::Int> snk_u_1 = snakehead::sorted(vs.list(), false);
+    snakehead::list<std::pair<snakehead::str, snakehead::Int>> snk_u_2 = its.list();
+    snakehead::tuple_of<snakehead::str> snk_u_3 = snakehead::to_tuple(ks.list());
+    snakehead::Int snk_u_4 = snakehead::list_sum(vs.list());
+    snakehead::Int tmp_1 = snakehead::list_max(vs.list());
     SNK_CHECK(21);
-    snakehead::str tmp_7 = snakehead::list_min(ks.list());
+    snakehead::str tmp_2 = snakehead::list_min(ks.list());
     SNK_CHECK(21);
-    snakehead::print(tmp_1, tmp_2, tmp_3, tmp_4, tmp_5, tmp_6, tmp_7);
+    snakehead::print(snk_u, snk_u_1, snk_u_2, snk_u_3, snk_u_4, tmp_1, tmp_2);
     // L22: print([k + "!" for k in ks], {v * 2 for v in vs} == {4, 6}, ", ".join(ks), any(v > 2 for v in vs))
-    snakehead::list<snakehead::str> __snk_comp_22_10;
-    for (snakehead::str __snk_v_k_22_10 : ks) {
+    snakehead::list<snakehead::str> snk_h_comp_22_10;
+    for (snakehead::str snk_h_v_k_22_10 : ks) {
         SNK_SAFEPOINT(22);
-        __snk_comp_22_10.append(__snk_v_k_22_10 + "!");
+        snk_h_comp_22_10.append(snk_h_v_k_22_10 + "!");
     }
-    snakehead::set<snakehead::Int> __snk_comp_22_33;
-    for (snakehead::Int __snk_v_v_22_33 : vs) {
+    snakehead::set<snakehead::Int> snk_h_comp_22_33;
+    for (snakehead::Int snk_h_v_v_22_33 : vs) {
         SNK_SAFEPOINT(22);
-        __snk_comp_22_33.add(__snk_v_v_22_33 * 2);
+        snk_h_comp_22_33.add(snk_h_v_v_22_33 * 2);
     }
-    bool tmp_8 = snakehead::py_eq(__snk_comp_22_33, snakehead::set<snakehead::Int>{4, 6});
-    snakehead::str tmp_9 = snakehead::str(", ").join(ks.list());
-    bool __snk_comp_22_79 = false;
-    for (snakehead::Int __snk_v_v_22_79 : vs) {
+    bool snk_u_5 = snakehead::py_eq(snk_h_comp_22_33, snakehead::set<snakehead::Int>{4, 6});
+    snakehead::str snk_u_6 = snakehead::str(", ").join(ks.list());
+    bool snk_h_comp_22_79 = false;
+    for (snakehead::Int snk_h_v_v_22_79 : vs) {
         SNK_SAFEPOINT(22);
-        if (__snk_v_v_22_79 > 2) {
-            __snk_comp_22_79 = true;
+        if (snk_h_v_v_22_79 > 2) {
+            snk_h_comp_22_79 = true;
             break;
         }
     }
-    snakehead::print(__snk_comp_22_10, tmp_8, tmp_9, __snk_comp_22_79);
+    snakehead::print(snk_h_comp_22_10, snk_u_5, snk_u_6, snk_h_comp_22_79);
     // L23: print(sorted(set(ks)), sorted(ks & {"b", "x"}), sorted(ks | {"x"}), sorted(ks - {"b"}), sorted(ks ^ {"b", "y"}))
-    snakehead::set<snakehead::str> tmp_10 = snakehead::set_of(ks.list());
+    snakehead::set<snakehead::str> tmp_3 = snakehead::set_of(ks.list());
     SNK_CHECK(23);
-    snakehead::list<snakehead::str> tmp_11 = tmp_10.sorted();
-    snakehead::set<snakehead::str> tmp_12 = snakehead::set_of(ks.list());
+    snakehead::list<snakehead::str> snk_u_7 = tmp_3.sorted();
+    snakehead::set<snakehead::str> tmp_4 = snakehead::set_of(ks.list());
     SNK_CHECK(23);
-    snakehead::list<snakehead::str> tmp_13 = (tmp_12 & snakehead::set<snakehead::str>{"b",
+    snakehead::list<snakehead::str> snk_u_8 = (tmp_4 & snakehead::set<snakehead::str>{"b",
                                                                                       "x"}).sorted();
-    snakehead::set<snakehead::str> tmp_14 = snakehead::set_of(ks.list());
+    snakehead::set<snakehead::str> tmp_5 = snakehead::set_of(ks.list());
     SNK_CHECK(23);
-    snakehead::list<snakehead::str> tmp_15 = (tmp_14 | snakehead::set<snakehead::str>{"x"}).sorted();
-    snakehead::set<snakehead::str> tmp_16 = snakehead::set_of(ks.list());
+    snakehead::list<snakehead::str> snk_u_9 = (tmp_5 | snakehead::set<snakehead::str>{"x"}).sorted();
+    snakehead::set<snakehead::str> tmp_6 = snakehead::set_of(ks.list());
     SNK_CHECK(23);
-    snakehead::list<snakehead::str> tmp_17 = (tmp_16 - snakehead::set<snakehead::str>{"b"}).sorted();
-    snakehead::set<snakehead::str> tmp_18 = snakehead::set_of(ks.list());
+    snakehead::list<snakehead::str> snk_u_10 = (tmp_6 - snakehead::set<snakehead::str>{"b"}).sorted();
+    snakehead::set<snakehead::str> tmp_7 = snakehead::set_of(ks.list());
     SNK_CHECK(23);
-    snakehead::print(tmp_11, tmp_13, tmp_15, tmp_17,
-                     (tmp_18 ^ snakehead::set<snakehead::str>{"b", "y"}).sorted());
+    snakehead::print(snk_u_7, snk_u_8, snk_u_9, snk_u_10,
+                     (tmp_7 ^ snakehead::set<snakehead::str>{"b", "y"}).sorted());
     snakehead::dict<snakehead::str, snakehead::Int> e = snakehead::dict<snakehead::str, snakehead::Int>{{"c", 30},
                                                                                                         {"b", 20}};
     // L25: print(ks == e.keys(), ks == {"b", "c"}, {"b", "c"} == ks, ks != {"b"}, its == e.items())
-    bool tmp_19 = snakehead::view_eq(ks, e.keys_view());
+    bool tmp_8 = snakehead::view_eq(ks, e.keys_view());
     SNK_CHECK(25);
-    bool tmp_20 = snakehead::view_eq(ks, snakehead::set<snakehead::str>{"b", "c"});
+    bool tmp_9 = snakehead::view_eq(ks, snakehead::set<snakehead::str>{"b", "c"});
     SNK_CHECK(25);
-    bool tmp_21 = snakehead::view_eq(snakehead::set<snakehead::str>{"b", "c"}, ks);
+    bool tmp_10 = snakehead::view_eq(snakehead::set<snakehead::str>{"b", "c"}, ks);
     SNK_CHECK(25);
-    bool tmp_22 = snakehead::view_eq(ks, snakehead::set<snakehead::str>{"b"});
+    bool tmp_11 = snakehead::view_eq(ks, snakehead::set<snakehead::str>{"b"});
     SNK_CHECK(25);
-    bool tmp_23 = snakehead::view_eq(its, e.items_view());
+    bool tmp_12 = snakehead::view_eq(its, e.items_view());
     SNK_CHECK(25);
-    snakehead::print(tmp_19, tmp_20, tmp_21, !tmp_22, tmp_23);
+    snakehead::print(tmp_8, tmp_9, tmp_10, !tmp_11, tmp_12);
     // L26: print(vs == vs, d.values() == d.values(), vs != d.values())
-    bool tmp_24 = snakehead::view_eq(vs, vs);
+    bool tmp_13 = snakehead::view_eq(vs, vs);
     SNK_CHECK(26);
-    bool tmp_25 = snakehead::view_eq(d.values_view(), d.values_view());
+    bool tmp_14 = snakehead::view_eq(d.values_view(), d.values_view());
     SNK_CHECK(26);
-    bool tmp_26 = snakehead::view_eq(vs, d.values_view());
+    bool tmp_15 = snakehead::view_eq(vs, d.values_view());
     SNK_CHECK(26);
-    snakehead::print(tmp_24, tmp_25, !tmp_26);
+    snakehead::print(tmp_13, tmp_14, !tmp_15);
     // L27: print(sorted(d.keys() & e.keys()), sorted(d.items() - {("b", 2)}))
-    snakehead::set<snakehead::str> tmp_27 = snakehead::set_of(d.keys_view().list());
+    snakehead::set<snakehead::str> tmp_16 = snakehead::set_of(d.keys_view().list());
     SNK_CHECK(27);
-    snakehead::set<snakehead::str> tmp_28 = snakehead::set_of(e.keys_view().list());
+    snakehead::set<snakehead::str> tmp_17 = snakehead::set_of(e.keys_view().list());
     SNK_CHECK(27);
-    snakehead::list<snakehead::str> tmp_29 = (tmp_27 & tmp_28).sorted();
-    snakehead::set<std::pair<snakehead::str, snakehead::Int>> tmp_30 = snakehead::set_of(d.items_view().list());
+    snakehead::list<snakehead::str> snk_u_11 = (tmp_16 & tmp_17).sorted();
+    snakehead::set<std::pair<snakehead::str, snakehead::Int>> tmp_18 = snakehead::set_of(d.items_view().list());
     SNK_CHECK(27);
-    snakehead::print(tmp_29,
-                     (tmp_30 - snakehead::set<std::pair<snakehead::str, snakehead::Int>>{std::pair<snakehead::str, snakehead::Int>{"b", 2}}).sorted());
+    snakehead::print(snk_u_11,
+                     (tmp_18 - snakehead::set<std::pair<snakehead::str, snakehead::Int>>{std::pair<snakehead::str, snakehead::Int>{"b", 2}}).sorted());
     if (snakehead::len(ks) != 0) {
         snakehead::print("not empty");
     }
@@ -167,18 +167,18 @@ void main()
     snakehead::print(empty.keys_view(), empty.values_view(), empty.items_view(),
                      snakehead::len(empty.keys_view()) != 0,
                      snakehead::len(empty.values_view()) == 0);
-    snakehead::Int __snk_count32_16 = 0;
-    for (snakehead::str __snk_counted32_16 : ks) {
+    snakehead::Int snk_h_count32_16 = 0;
+    for (snakehead::str snk_h_counted32_16 : ks) {
         SNK_SAFEPOINT(32);
         // L32: for i, k in enumerate(ks):
-        auto values_2 = std::pair<snakehead::Int, snakehead::str>{__snk_count32_16,
-                                                                  __snk_counted32_16};
+        auto values_2 = std::pair<snakehead::Int, snakehead::str>{snk_h_count32_16,
+                                                                  snk_h_counted32_16};
         snakehead::Int i = values_2.first;
         k = values_2.second;
-        __snk_count32_16 += 1;
+        snk_h_count32_16 += 1;
         snakehead::print(i, k);
     }
-    std::pair<snakehead::str, snakehead::Int> __snk_item34_8;
+    std::pair<snakehead::str, snakehead::Int> snk_h_item34_8;
     // L34: for k, v in zip(ks, vs):
     //          print(k, v)
     snakehead::Iterator<std::pair<snakehead::str, snakehead::Int>>* generator_1 = snakehead::zip_iter(snakehead::iter_view(ks),
@@ -186,10 +186,10 @@ void main()
     snakehead::try_(
         [&] {
             SNK_FRAME(void);
-            while (generator_1->next(__snk_item34_8)) {
+            while (generator_1->next(snk_h_item34_8)) {
                 SNK_SAFEPOINT(34);
                 // L34: for k, v in zip(ks, vs):
-                auto values_3 = __snk_item34_8;
+                auto values_3 = snk_h_item34_8;
                 k = values_3.first;
                 v = values_3.second;
                 snakehead::print(k, v);
@@ -200,86 +200,86 @@ void main()
         }));
     SNK_CHECK(34);
     // L36: print(list(reversed(ks)), list(map(len, ks)))
-    snakehead::list<snakehead::str> __snk_comp_36_15;
-    snakehead::str __snk_elt_36_15;
+    snakehead::list<snakehead::str> snk_h_comp_36_15;
+    snakehead::str snk_h_elt_36_15;
     // L36: reversed(ks)), list(map(len, ks)))
     snakehead::Iterator<snakehead::str>* generator_2 = snakehead::reversed_view(ks);
     snakehead::try_(
         [&] {
             SNK_FRAME(void);
-            while (generator_2->next(__snk_elt_36_15)) {
+            while (generator_2->next(snk_h_elt_36_15)) {
                 SNK_SAFEPOINT(36);
-                __snk_comp_36_15.append(__snk_elt_36_15);
+                snk_h_comp_36_15.append(snk_h_elt_36_15);
             }
         },
         snakehead::finally([&] {
             snakehead::close_generator(generator_2);
         }));
     SNK_CHECK(36);
-    snakehead::list<snakehead::Int> __snk_comp_36_35;
-    snakehead::Int __snk_elt_36_35;
+    snakehead::list<snakehead::Int> snk_h_comp_36_35;
+    snakehead::Int snk_h_elt_36_35;
     // L36: map(len, ks)))
-    snakehead::fn<snakehead::Int(snakehead::str)> tmp_31 = lambda_closure_0{};
-    snakehead::Iterator<snakehead::Int>* generator_3 = snakehead::map_iter(tmp_31,
+    snakehead::fn<snakehead::Int(snakehead::str)> snk_u_12 = lambda_closure_0{};
+    snakehead::Iterator<snakehead::Int>* generator_3 = snakehead::map_iter(snk_u_12,
                                                                            snakehead::iter_view(ks));
     snakehead::try_(
         [&] {
             SNK_FRAME(void);
-            while (generator_3->next(__snk_elt_36_35)) {
+            while (generator_3->next(snk_h_elt_36_35)) {
                 SNK_SAFEPOINT(36);
-                __snk_comp_36_35.append(__snk_elt_36_35);
+                snk_h_comp_36_35.append(snk_h_elt_36_35);
             }
         },
         snakehead::finally([&] {
             snakehead::close_generator(generator_3);
         }));
     SNK_CHECK(36);
-    snakehead::print(__snk_comp_36_15, __snk_comp_36_35);
+    snakehead::print(snk_h_comp_36_15, snk_h_comp_36_35);
     snakehead::dict<snakehead::Int, double> nums = snakehead::dict<snakehead::Int, double>{{1, 0.5},
                                                                                            {2, 1.5}};
     snakehead::print(nums.keys_view(), nums.values_view(), nums.items_view(),
                      nums.keys_view().mapping().contains(1));
     snakehead::Iterator<snakehead::Int>* it = snakehead::iter_view(vs);
     // L40: print(next(it), list(it), list(enumerate(its)), list(filter(lambda k: k > "b", ks)))
-    snakehead::Int tmp_32 = snakehead::next_or_stop(it);
+    snakehead::Int tmp_19 = snakehead::next_or_stop(it);
     SNK_CHECK(40);
-    snakehead::list<snakehead::Int> __snk_comp_40_25;
-    snakehead::Int __snk_elt_40_25;
+    snakehead::list<snakehead::Int> snk_h_comp_40_25;
+    snakehead::Int snk_h_elt_40_25;
     // L40: it), list(enumerate(its)), list(filter(lambda k: k > "b", ks)))
     snakehead::Iterator<snakehead::Int>* generator_4 = it;
-    while (generator_4->next(__snk_elt_40_25)) {
+    while (generator_4->next(snk_h_elt_40_25)) {
         SNK_SAFEPOINT(40);
-        __snk_comp_40_25.append(__snk_elt_40_25);
+        snk_h_comp_40_25.append(snk_h_elt_40_25);
     }
     SNK_CHECK(40);
-    snakehead::list<std::pair<snakehead::Int, std::pair<snakehead::str, snakehead::Int>>> __snk_comp_40_35;
-    snakehead::Int __snk_count40_35_40_35 = 0;
-    for (std::pair<snakehead::str, snakehead::Int> __snk_counted40_35_40_35 : its) {
+    snakehead::list<std::pair<snakehead::Int, std::pair<snakehead::str, snakehead::Int>>> snk_h_comp_40_35;
+    snakehead::Int snk_h_count40_35_40_35 = 0;
+    for (std::pair<snakehead::str, snakehead::Int> snk_h_counted40_35_40_35 : its) {
         SNK_SAFEPOINT(40);
-        std::pair<snakehead::Int, std::pair<snakehead::str, snakehead::Int>> __snk_elt = std::pair<snakehead::Int, std::pair<snakehead::str, snakehead::Int>>{__snk_count40_35_40_35,
-                                                                                                                                                              __snk_counted40_35_40_35};
-        __snk_count40_35_40_35 += 1;
-        __snk_comp_40_35.append(__snk_elt);
+        std::pair<snakehead::Int, std::pair<snakehead::str, snakehead::Int>> snk_h_elt = std::pair<snakehead::Int, std::pair<snakehead::str, snakehead::Int>>{snk_h_count40_35_40_35,
+                                                                                                                                                              snk_h_counted40_35_40_35};
+        snk_h_count40_35_40_35 += 1;
+        snk_h_comp_40_35.append(snk_h_elt);
     }
-    snakehead::list<snakehead::str> __snk_comp_40_57;
-    snakehead::str __snk_elt_40_57;
+    snakehead::list<snakehead::str> snk_h_comp_40_57;
+    snakehead::str snk_h_elt_40_57;
     // L40: filter(lambda k: k > "b", ks)))
-    snakehead::fn<bool(snakehead::str)> tmp_33 = lambda_closure_1{};
-    snakehead::Iterator<snakehead::str>* generator_5 = snakehead::filter_iter(tmp_33,
+    snakehead::fn<bool(snakehead::str)> snk_u_13 = lambda_closure_1{};
+    snakehead::Iterator<snakehead::str>* generator_5 = snakehead::filter_iter(snk_u_13,
                                                                               snakehead::iter_view(ks));
     snakehead::try_(
         [&] {
             SNK_FRAME(void);
-            while (generator_5->next(__snk_elt_40_57)) {
+            while (generator_5->next(snk_h_elt_40_57)) {
                 SNK_SAFEPOINT(40);
-                __snk_comp_40_57.append(__snk_elt_40_57);
+                snk_h_comp_40_57.append(snk_h_elt_40_57);
             }
         },
         snakehead::finally([&] {
             snakehead::close_generator(generator_5);
         }));
     SNK_CHECK(40);
-    snakehead::print(tmp_32, __snk_comp_40_25, __snk_comp_40_35, __snk_comp_40_57);
+    snakehead::print(tmp_19, snk_h_comp_40_25, snk_h_comp_40_35, snk_h_comp_40_57);
     snakehead::try_(
         [&] {
             SNK_FRAME(void);
@@ -296,7 +296,7 @@ void main()
     snakehead::try_(
         [&] {
             SNK_FRAME(void);
-            std::pair<snakehead::str, snakehead::Int> __snk_item47_12;
+            std::pair<snakehead::str, snakehead::Int> snk_h_item47_12;
             // L47: for k, v in zip(ks, vs):
             //          del d[k]
             snakehead::Iterator<std::pair<snakehead::str, snakehead::Int>>* generator_6 = snakehead::zip_iter(snakehead::iter_view(ks),
@@ -304,10 +304,10 @@ void main()
             snakehead::try_(
                 [&] {
                     SNK_FRAME(void);
-                    while (generator_6->next(__snk_item47_12)) {
+                    while (generator_6->next(snk_h_item47_12)) {
                         SNK_SAFEPOINT(47);
                         // L47: for k, v in zip(ks, vs):
-                        auto values_4 = __snk_item47_12;
+                        auto values_4 = snk_h_item47_12;
                         k = values_4.first;
                         v = values_4.second;
                         d.erase(k);
@@ -321,9 +321,9 @@ void main()
         },
         snakehead::except<snakehead::RuntimeError>([&](snakehead::RuntimeError* err) {
             // L50: print("RuntimeError:", err, len(d))
-            snakehead::Int __snk_print_arg2_50_8 = snakehead::len(d);
-            snakehead::str __snk_print_text1_50_8 = snakehead::exception_str(err);
-            snakehead::print("RuntimeError:", __snk_print_text1_50_8, __snk_print_arg2_50_8);
+            snakehead::Int snk_h_print_arg2_50_8 = snakehead::len(d);
+            snakehead::str snk_h_print_text1_50_8 = snakehead::exception_str(err);
+            snakehead::print("RuntimeError:", snk_h_print_text1_50_8, snk_h_print_arg2_50_8);
         }));
     SNK_PASS
     snakehead::try_(
@@ -348,15 +348,15 @@ void main()
         },
         snakehead::except<snakehead::RuntimeError>([&](snakehead::RuntimeError* err) {
             // L55: print("RuntimeError:", err, len(d))
-            snakehead::Int __snk_print_arg2_55_8 = snakehead::len(d);
-            snakehead::str __snk_print_text1_55_8 = snakehead::exception_str(err);
-            snakehead::print("RuntimeError:", __snk_print_text1_55_8, __snk_print_arg2_55_8);
+            snakehead::Int snk_h_print_arg2_55_8 = snakehead::len(d);
+            snakehead::str snk_h_print_text1_55_8 = snakehead::exception_str(err);
+            snakehead::print("RuntimeError:", snk_h_print_text1_55_8, snk_h_print_arg2_55_8);
         }));
     SNK_PASS
 }
 
 // dict_views.py's top, which the initialisation runs.
-void __snk_top()
+void snk_h_top()
 {
     static constexpr snakehead::Function fn_{"<module>", "dict_views.py", 1};
     SNK_FRAME(void);
@@ -366,24 +366,24 @@ void __snk_top()
 }
 
 // The module's initialisation (dict_views.py's top): it runs once, at the first import of the module (again after one that raised).
-void __snk_init()
+void snk_h_init()
 {
-    static bool __snk_done = false;
-    if (__snk_done) {
+    static bool snk_h_done = false;
+    if (snk_h_done) {
         return;
     }
-    __snk_done = true;
-    __snk_top();
+    snk_h_done = true;
+    snk_h_top();
     if (snakehead::raised()) {
-        __snk_done = false;
+        snk_h_done = false;
     }
 }
 
 // L58: main()
-void __snk_start()
+void snk_h_start()
 {
     SNK_LIB_FRAME(void);
-    ::snk::dict_views::__snk_init();
+    ::snk::dict_views::snk_h_init();
     SNK_CHECK(58);
 }
 

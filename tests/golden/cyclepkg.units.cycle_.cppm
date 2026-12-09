@@ -42,10 +42,10 @@ struct Unit : snakehead::Object {
 };
 
 // cyclepkg/units.py's top, which the initialisation runs.
-void __snk_top();
+void snk_h_top();
 
 // The module's initialisation (cyclepkg/units.py's top): it runs once, at the first import of the module (again after one that raised).
-void __snk_init();
+void snk_h_init();
 
 }  // namespace snk::cyclepkg::units
 
@@ -73,9 +73,9 @@ struct World : snakehead::Object {
 };
 
 // cyclepkg/world.py's top, which the initialisation runs.
-void __snk_top();
+void snk_h_top();
 
 // The module's initialisation (cyclepkg/world.py's top): it runs once, at the first import of the module (again after one that raised).
-void __snk_init();
+void snk_h_init();
 
 }  // namespace snk::cyclepkg::world

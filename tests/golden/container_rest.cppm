@@ -269,7 +269,7 @@ struct Cell {
     snakehead::str repr_() const;
 
     // (the __eq__ @dataclass generates)
-    bool eq_(const Cell& __snk_other) const;
+    bool eq_(const Cell& snk_h_other) const;
 
     void trace_fields(snakehead::Tracer& t) const;
 };
@@ -289,7 +289,7 @@ struct Tag {
     snakehead::str repr_() const;
 
     // (the __eq__ @dataclass generates)
-    bool eq_(const Tag& __snk_other) const;
+    bool eq_(const Tag& snk_h_other) const;
 
     void trace_fields(snakehead::Tracer& t) const;
 };
@@ -329,7 +329,7 @@ void empty();
 
 // L121: len
 struct lambda_closure_0 {
-    snakehead::Int operator()(snakehead::str __snk_key);
+    snakehead::Int operator()(snakehead::str snk_h_key);
 
     void trace_fields(snakehead::Tracer&) const;
 };

@@ -41,9 +41,9 @@ void Shown::init_()
     SNK_ENTER();
     s = snakehead::shaded("");
     // L12: self.s = str(self)
-    snakehead::str __str___1 = str_();
+    snakehead::str _str_1 = str_();
     SNK_CHECK(12);
-    s = snakehead::shaded(__str___1);
+    s = snakehead::shaded(_str_1);
 }
 
 // L14: def __repr__(self) -> str:
@@ -293,9 +293,9 @@ snakehead::str Euros::format_(snakehead::str spec)
     SNK_ENTER();
     if (spec == "") {
         // L88: return str(self)
-        snakehead::str __str___1 = str_();
+        snakehead::str _str_1 = str_();
         SNK_CHECK(88);
-        return __str___1;
+        return _str_1;
     }
     // L89: return f"EUR {self.cents / 100:{spec}}"
     snakehead::str tmp_1 = snakehead::format_float(snakehead::truediv(cents, 100),
@@ -395,9 +395,9 @@ snakehead::str as_text(Shown* x)
     SNK_FRAME(snakehead::str);
     SNK_ENTER();
     // L24: return str(x)
-    snakehead::str __str___1 = x->str_();
+    snakehead::str _str_1 = x->str_();
     SNK_CHECK(24);
-    return __str___1;
+    return _str_1;
 }
 
 // L43: def named_text(x: Named) -> str:
@@ -407,14 +407,14 @@ snakehead::str named_text(Named* x)
     SNK_FRAME(snakehead::str);
     SNK_ENTER();
     // L44: return str(x) + " " + f"{x}" + " " + format(x, "")
-    snakehead::str __str___1 = x->str_();
+    snakehead::str _str_1 = x->str_();
     SNK_CHECK(44);
-    snakehead::str __format___1 = x->format_("");
+    snakehead::str _format_1 = x->format_("");
     SNK_CHECK(44);
-    snakehead::str tmp_1 = __str___1 + " " + snakehead::format(__format___1) + " ";
-    snakehead::str __format___2 = x->format_("");
+    snakehead::str tmp_1 = _str_1 + " " + snakehead::format(_format_1) + " ";
+    snakehead::str _format_2 = x->format_("");
     SNK_CHECK(44);
-    snakehead::str tmp_2 = snakehead::format(__format___2);
+    snakehead::str tmp_2 = snakehead::format(_format_2);
     return tmp_1 + tmp_2;
 }
 
@@ -425,15 +425,15 @@ snakehead::str tagged_text(Tagged* x)
     SNK_FRAME(snakehead::str);
     SNK_ENTER();
     // L48: return str(x) + " " + repr(x) + " " + f"{x!r} {x!s} {x}"
-    snakehead::str __str___1 = x->str_();
+    snakehead::str _str_1 = x->str_();
     SNK_CHECK(48);
-    snakehead::str tmp_1 = __str___1 + " " + snakehead::str(repr_text(x)) + " ";
+    snakehead::str tmp_1 = _str_1 + " " + snakehead::str(repr_text(x)) + " ";
     snakehead::str tmp_2 = snakehead::str(repr_text(x));
-    snakehead::str __format___1 = x->format_("");
+    snakehead::str _format_1 = x->format_("");
     SNK_CHECK(48);
-    snakehead::str __format___2 = x->format_("");
+    snakehead::str _format_2 = x->format_("");
     SNK_CHECK(48);
-    snakehead::str tmp_3 = snakehead::format(tmp_2, " ", __format___1, " ", __format___2);
+    snakehead::str tmp_3 = snakehead::format(tmp_2, " ", _format_1, " ", _format_2);
     return tmp_1 + tmp_3;
 }
 
@@ -444,18 +444,18 @@ snakehead::str root_text(Root* x)
     SNK_FRAME(snakehead::str);
     SNK_ENTER();
     // L68: return f"{x} {x!r} {x!s} " + str(x) + " " + repr(x) + " " + format(x, "")
-    snakehead::str __format___1 = x->format_("");
+    snakehead::str _format_1 = x->format_("");
     SNK_CHECK(68);
     snakehead::str tmp_1 = snakehead::str(repr_text(x));
-    snakehead::str __format___2 = x->format_("");
+    snakehead::str _format_2 = x->format_("");
     SNK_CHECK(68);
-    snakehead::str tmp_2 = snakehead::format(__format___1, " ", tmp_1, " ", __format___2, " ");
-    snakehead::str __str___1 = x->str_();
+    snakehead::str tmp_2 = snakehead::format(_format_1, " ", tmp_1, " ", _format_2, " ");
+    snakehead::str _str_1 = x->str_();
     SNK_CHECK(68);
-    snakehead::str tmp_3 = tmp_2 + __str___1 + " " + snakehead::str(repr_text(x)) + " ";
-    snakehead::str __format___3 = x->format_("");
+    snakehead::str tmp_3 = tmp_2 + _str_1 + " " + snakehead::str(repr_text(x)) + " ";
+    snakehead::str _format_3 = x->format_("");
     SNK_CHECK(68);
-    snakehead::str tmp_4 = snakehead::format(__format___3);
+    snakehead::str tmp_4 = snakehead::format(_format_3);
     return tmp_3 + tmp_4;
 }
 
@@ -466,9 +466,9 @@ void show_root(Root* x)
     SNK_FRAME(void);
     SNK_ENTER();
     // L72: print(x)
-    snakehead::str __str___1 = x->str_();
+    snakehead::str _str_1 = x->str_();
     SNK_CHECK(72);
-    snakehead::print(__str___1);
+    snakehead::print(_str_1);
     snakehead::print(snakehead::list<Root*>{x});
 }
 
@@ -479,18 +479,18 @@ snakehead::str money_text(Money* x)
     SNK_FRAME(snakehead::str);
     SNK_ENTER();
     // L96: return f"{x}|" + format(x) + "|" + format(x, "") + "|" + str(x)
-    snakehead::str __format___1 = x->format_("");
+    snakehead::str _format_1 = x->format_("");
     SNK_CHECK(96);
-    snakehead::str tmp_1 = snakehead::format(__format___1, "|");
-    snakehead::str __format___2 = x->format_("");
+    snakehead::str tmp_1 = snakehead::format(_format_1, "|");
+    snakehead::str _format_2 = x->format_("");
     SNK_CHECK(96);
-    snakehead::str tmp_2 = snakehead::format(__format___2);
-    snakehead::str __format___3 = x->format_("");
+    snakehead::str tmp_2 = snakehead::format(_format_2);
+    snakehead::str _format_3 = x->format_("");
     SNK_CHECK(96);
-    snakehead::str tmp_3 = tmp_1 + tmp_2 + "|" + snakehead::format(__format___3) + "|";
-    snakehead::str __str___1 = x->str_();
+    snakehead::str tmp_3 = tmp_1 + tmp_2 + "|" + snakehead::format(_format_3) + "|";
+    snakehead::str _str_1 = x->str_();
     SNK_CHECK(96);
-    return tmp_3 + __str___1;
+    return tmp_3 + _str_1;
 }
 
 // L99: def euros_text(x: Euros, spec: str) -> str:
@@ -500,22 +500,22 @@ snakehead::str euros_text(Euros* x, snakehead::str spec)
     SNK_FRAME(snakehead::str);
     SNK_ENTER();
     // L100: return f"{x:.2f}|{x:>10.1f}|" + format(x, ".3f") + "|" + format(x, spec) + f"|{x:{spec}}|{x}"
-    snakehead::str __format___1 = x->format_(".2f");
+    snakehead::str _format_1 = x->format_(".2f");
     SNK_CHECK(100);
-    snakehead::str __format___2 = x->format_(">10.1f");
+    snakehead::str _format_2 = x->format_(">10.1f");
     SNK_CHECK(100);
-    snakehead::str tmp_1 = snakehead::format(__format___1, "|", __format___2, "|");
-    snakehead::str __format___3 = x->format_(".3f");
+    snakehead::str tmp_1 = snakehead::format(_format_1, "|", _format_2, "|");
+    snakehead::str _format_3 = x->format_(".3f");
     SNK_CHECK(100);
-    snakehead::str tmp_2 = tmp_1 + snakehead::format(__format___3) + "|";
-    snakehead::str __format___4 = x->format_(snakehead::format(spec));
+    snakehead::str tmp_2 = tmp_1 + snakehead::format(_format_3) + "|";
+    snakehead::str _format_4 = x->format_(snakehead::format(spec));
     SNK_CHECK(100);
-    snakehead::str tmp_3 = tmp_2 + snakehead::format(__format___4);
-    snakehead::str __format___5 = x->format_(snakehead::format(spec));
+    snakehead::str tmp_3 = tmp_2 + snakehead::format(_format_4);
+    snakehead::str _format_5 = x->format_(snakehead::format(spec));
     SNK_CHECK(100);
-    snakehead::str __format___6 = x->format_("");
+    snakehead::str _format_6 = x->format_("");
     SNK_CHECK(100);
-    return tmp_3 + snakehead::format("|", __format___5, "|", __format___6);
+    return tmp_3 + snakehead::format("|", _format_5, "|", _format_6);
 }
 
 // L115: def point_text(p: Point) -> str:
@@ -525,12 +525,12 @@ snakehead::str point_text(Point* p)
     SNK_FRAME(snakehead::str);
     SNK_ENTER();
     // L116: return str(p) + " / " + repr(p) + " / " + f"{p}"
-    snakehead::str __str___1 = p->str_();
+    snakehead::str _str_1 = p->str_();
     SNK_CHECK(116);
-    snakehead::str tmp_1 = __str___1 + " / " + snakehead::str(repr_text(p)) + " / ";
-    snakehead::str __format___1 = p->format_("");
+    snakehead::str tmp_1 = _str_1 + " / " + snakehead::str(repr_text(p)) + " / ";
+    snakehead::str _format_1 = p->format_("");
     SNK_CHECK(116);
-    snakehead::str tmp_2 = snakehead::format(__format___1);
+    snakehead::str tmp_2 = snakehead::format(_format_1);
     return tmp_1 + tmp_2;
 }
 
@@ -597,13 +597,13 @@ void main()
     SNK_CHECK(154);
     snakehead::print(shown_1->s);
     // L155: print(str(t), as_text(t), f"{t}")
-    snakehead::str __str___1 = t->str_();
+    snakehead::str _str_1 = t->str_();
     SNK_CHECK(155);
     snakehead::str as_text_1 = ::snk::str_repr_family::as_text(t);
     SNK_CHECK(155);
-    snakehead::str __format___1 = t->format_("");
+    snakehead::str _format_1 = t->format_("");
     SNK_CHECK(155);
-    snakehead::print(__str___1, as_text_1, snakehead::format(__format___1));
+    snakehead::print(_str_1, as_text_1, snakehead::format(_format_1));
     // L156: print(as_text(Shown()), str(Shown()), f"{Shown()}")
     Shown* shown_2 = snakehead::init(shown_obj_1.make());
     SNK_CHECK(156);
@@ -611,13 +611,13 @@ void main()
     SNK_CHECK(156);
     Shown* shown_3 = snakehead::init(shown_obj_2.make());
     SNK_CHECK(156);
-    snakehead::str __str___2 = shown_3->str_();
+    snakehead::str _str_2 = shown_3->str_();
     SNK_CHECK(156);
     Shown* shown_4 = snakehead::init(shown_obj_3.make());
     SNK_CHECK(156);
-    snakehead::str __format___2 = shown_4->format_("");
+    snakehead::str _format_2 = shown_4->format_("");
     SNK_CHECK(156);
-    snakehead::print(as_text_2, __str___2, snakehead::format(__format___2));
+    snakehead::print(as_text_2, _str_2, snakehead::format(_format_2));
     // L158: print(named_text(Named()), "|", named_text(Tagged()), "|", named_text(Labelled()))
     snakehead::str named_text_1 = ::snk::str_repr_family::named_text(named_obj.make());
     SNK_CHECK(158);
@@ -663,10 +663,10 @@ void main()
     SNK_CHECK(171);
     snakehead::print(euros_text_1);
     // L172: print(e, [e])
-    snakehead::list<Euros*> __snk_print_arg1_172_4{e};
-    snakehead::str __snk_print_text0_172_4 = e->str_();
+    snakehead::list<Euros*> snk_h_print_arg1_172_4{e};
+    snakehead::str snk_h_print_text0_172_4 = e->str_();
     SNK_CHECK(172);
-    snakehead::print(__snk_print_text0_172_4, __snk_print_arg1_172_4);
+    snakehead::print(snk_h_print_text0_172_4, snk_h_print_arg1_172_4);
     Point* p = snakehead::init(snakehead::make<Point>(), 1, 2);
     Pixel* q = snakehead::init(snakehead::make<Pixel>(), 3, 4);
     // L176: print(point_text(p))
@@ -678,33 +678,33 @@ void main()
     SNK_CHECK(177);
     snakehead::print(point_text_2);
     // L178: print(p, q, [p, q])
-    snakehead::list<Point*> __snk_print_arg2_178_4{p, q};
-    snakehead::str __snk_print_text0_178_4 = p->str_();
+    snakehead::list<Point*> snk_h_print_arg2_178_4{p, q};
+    snakehead::str snk_h_print_text0_178_4 = p->str_();
     SNK_CHECK(178);
-    snakehead::str __snk_print_text1_178_4 = q->str_();
+    snakehead::str snk_h_print_text1_178_4 = q->str_();
     SNK_CHECK(178);
-    snakehead::print(__snk_print_text0_178_4, __snk_print_text1_178_4, __snk_print_arg2_178_4);
+    snakehead::print(snk_h_print_text0_178_4, snk_h_print_text1_178_4, snk_h_print_arg2_178_4);
     snakehead::print(Color::RED, snakehead::str(to_text(Color::GREEN)),
                      snakehead::str(repr_text(Color::RED)), snakehead::format(Color::RED),
                      snakehead::format(Color::GREEN), snakehead::list<Color>{Color::RED});
     // L181: print(Shade.DARK, str(Shade.DARK), repr(Shade.DARK), f"{Shade.DARK}", format(Shade.DARK, ""), [Shade.DARK])
-    Shade __snk_print_arg0_181_4 = Shade::DARK;
-    snakehead::str __snk_print_arg1_181_4 = ::snk::str_repr_family::Shade_str_(Shade::DARK);
+    Shade snk_h_print_arg0_181_4 = Shade::DARK;
+    snakehead::str snk_h_print_arg1_181_4 = ::snk::str_repr_family::Shade_str_(Shade::DARK);
     SNK_CHECK(181);
-    snakehead::str __snk_print_arg2_181_4 = snakehead::str(repr_text(Shade::DARK));
+    snakehead::str snk_h_print_arg2_181_4 = snakehead::str(repr_text(Shade::DARK));
     // L181: print(Shade.DARK, str(Shade.DARK), repr(Shade.DARK), f"{Shade.DARK}", format(Shade.DARK, ""), [Shade.DARK])
-    snakehead::str Shade_str__1 = ::snk::str_repr_family::Shade_str_(Shade::DARK);
+    snakehead::str Shade_str_1 = ::snk::str_repr_family::Shade_str_(Shade::DARK);
     SNK_CHECK(181);
-    snakehead::str __snk_print_arg3_181_4 = snakehead::format(Shade_str__1);
+    snakehead::str snk_h_print_arg3_181_4 = snakehead::format(Shade_str_1);
     // L181: print(Shade.DARK, str(Shade.DARK), repr(Shade.DARK), f"{Shade.DARK}", format(Shade.DARK, ""), [Shade.DARK])
-    snakehead::str Shade_str__2 = ::snk::str_repr_family::Shade_str_(Shade::DARK);
+    snakehead::str Shade_str_2 = ::snk::str_repr_family::Shade_str_(Shade::DARK);
     SNK_CHECK(181);
-    snakehead::str __snk_print_arg4_181_4 = snakehead::format(Shade_str__2);
-    snakehead::list<Shade> __snk_print_arg5_181_4{Shade::DARK};
-    snakehead::str __snk_print_text0_181_4 = ::snk::str_repr_family::Shade_str_(__snk_print_arg0_181_4);
+    snakehead::str snk_h_print_arg4_181_4 = snakehead::format(Shade_str_2);
+    snakehead::list<Shade> snk_h_print_arg5_181_4{Shade::DARK};
+    snakehead::str snk_h_print_text0_181_4 = ::snk::str_repr_family::Shade_str_(snk_h_print_arg0_181_4);
     SNK_CHECK(181);
-    snakehead::print(__snk_print_text0_181_4, __snk_print_arg1_181_4, __snk_print_arg2_181_4,
-                     __snk_print_arg3_181_4, __snk_print_arg4_181_4, __snk_print_arg5_181_4);
+    snakehead::print(snk_h_print_text0_181_4, snk_h_print_arg1_181_4, snk_h_print_arg2_181_4,
+                     snk_h_print_arg3_181_4, snk_h_print_arg4_181_4, snk_h_print_arg5_181_4);
     ::snk::str_repr_family::maybe(nullptr);
     SNK_CHECK(183);
     ::snk::str_repr_family::maybe(root_obj.make());

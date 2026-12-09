@@ -99,10 +99,10 @@ void Version::init_(snakehead::Int major, snakehead::Int minor,
 }
 
 // (the __eq__ @dataclass generates)
-bool Version::eq_(const Version* __snk_other) const
+bool Version::eq_(const Version* snk_h_other) const
 {
-    return this == __snk_other || type == __snk_other->type && (major == __snk_other->major && minor == __snk_other->minor && snakehead::py_eq(tags,
-                                                                                                                                               __snk_other->tags));
+    return this == snk_h_other || type == snk_h_other->type && (major == snk_h_other->major && minor == snk_h_other->minor && snakehead::py_eq(tags,
+                                                                                                                                               snk_h_other->tags));
 }
 
 void Version::trace_fields(snakehead::Tracer& t) const
@@ -130,11 +130,11 @@ void Release::init_(snakehead::Int major, snakehead::Int minor,
 }
 
 // (the __eq__ @dataclass generates)
-bool Release::eq_(const Version* __snk_other_) const
+bool Release::eq_(const Version* snk_h_other_) const
 {
-    const Release* __snk_other = static_cast<const Release*>(__snk_other_);
-    return this == __snk_other || type == __snk_other->type && (major == __snk_other->major && minor == __snk_other->minor && snakehead::py_eq(tags,
-                                                                                                                                               __snk_other->tags) && title == __snk_other->title);
+    const Release* snk_h_other = static_cast<const Release*>(snk_h_other_);
+    return this == snk_h_other || type == snk_h_other->type && (major == snk_h_other->major && minor == snk_h_other->minor && snakehead::py_eq(tags,
+                                                                                                                                               snk_h_other->tags) && title == snk_h_other->title);
 }
 
 void Release::trace_fields(snakehead::Tracer& t) const
@@ -354,22 +354,22 @@ void main()
         // L106: print(v.major, v.tags, v == Release(3, 1))
         Version* tmp_4 = snakehead::unbox_object<Version>(v, nullptr);
         SNK_CHECK(106);
-        snakehead::Int tmp_5 = tmp_4->major;
+        snakehead::Int snk_u = tmp_4->major;
+        Version* tmp_5 = snakehead::unbox_object<Version>(v, nullptr);
+        SNK_CHECK(106);
+        snakehead::list<snakehead::str> snk_u_1 = tmp_5->tags;
         Version* tmp_6 = snakehead::unbox_object<Version>(v, nullptr);
         SNK_CHECK(106);
-        snakehead::list<snakehead::str> tmp_7 = tmp_6->tags;
-        Version* tmp_8 = snakehead::unbox_object<Version>(v, nullptr);
-        SNK_CHECK(106);
-        snakehead::print(tmp_5, tmp_7,
-                         tmp_8->eq_(snakehead::init(release_obj_1.make(), 3, 1, snakehead::list<snakehead::str>(), "")));
+        snakehead::print(snk_u, snk_u_1,
+                         tmp_6->eq_(snakehead::init(release_obj_1.make(), 3, 1, snakehead::list<snakehead::str>(), "")));
     }
     snakehead::Any m = ::snk::any_structural::mode_of("w");
     SNK_CHECK(108);
     if (snakehead::any_is_str(m)) {
         // L110: print("mode", m)
-        snakehead::str tmp_9 = snakehead::unbox_str(m, nullptr);
+        snakehead::str tmp_7 = snakehead::unbox_str(m, nullptr);
         SNK_CHECK(110);
-        snakehead::print("mode", tmp_9);
+        snakehead::print("mode", tmp_7);
     }
     // L112: n = parse("41", True)
     snakehead::Any parse_1 = ::snk::any_structural::parse("41", true);

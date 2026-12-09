@@ -165,7 +165,7 @@ void Secret::init_()
     static constexpr snakehead::Function fn_{"__init__", "reflect_fields.py", 57};
     SNK_FRAME(void);
     SNK_ENTER();
-    pin__ = 7;
+    snk_u_ZuZupin = 7;
     _hint = snakehead::shaded("h");
 }
 
@@ -175,12 +175,12 @@ snakehead::Int Secret::pin()
     static constexpr snakehead::Function fn_{"pin", "reflect_fields.py", 61};
     SNK_FRAME(snakehead::Int);
     SNK_ENTER();
-    return pin__;
+    return snk_u_ZuZupin;
 }
 
 void Secret::trace_fields(snakehead::Tracer& t) const
 {
-    snakehead::trace(t, this->pin__);
+    snakehead::trace(t, this->snk_u_ZuZupin);
     snakehead::trace(t, this->_hint);
 }
 
@@ -224,43 +224,43 @@ void inspect_rows(Drone* obj)
         SNK_CHECK(67);
         if (f->kind == snakehead::reflect::Kind::FLOAT && r.index() != 1) {
             // L69: print(f.name, reflect.get(obj, f.name, float), "in", r.lo, r.hi, reflect.tags(f, str))
-            snakehead::str tmp_2 = f->name;
-            double tmp_3 = snakehead::reflect::get<double, double>(obj, f->name,
+            snakehead::str snk_u = f->name;
+            double tmp_2 = snakehead::reflect::get<double, double>(obj, f->name,
                                                                    &snakehead::float_type);
             SNK_CHECK(69);
-            snakehead::list<snakehead::str> tmp_4 = snakehead::reflect::tags<snakehead::list<snakehead::str>, snakehead::str>(f,
+            snakehead::list<snakehead::str> tmp_3 = snakehead::reflect::tags<snakehead::list<snakehead::str>, snakehead::str>(f,
                                                                                                                               &snakehead::StrObject::descriptor);
             SNK_CHECK(69);
-            snakehead::print(tmp_2, tmp_3, "in", (*std::get_if<0>(&r)).lo, (*std::get_if<0>(&r)).hi,
-                             tmp_4);
+            snakehead::print(snk_u, tmp_2, "in", (*std::get_if<0>(&r)).lo, (*std::get_if<0>(&r)).hi,
+                             tmp_3);
         } else if (f->kind == snakehead::reflect::Kind::ENUM) {
             // L71: print(f.name, reflect.get(obj, f.name, Team).name, f.optional)
-            snakehead::str tmp_5 = f->name;
-            Team tmp_6 = snakehead::reflect::get<Team, Team>(obj, f->name, &Team_type_);
+            snakehead::str snk_u_1 = f->name;
+            Team tmp_4 = snakehead::reflect::get<Team, Team>(obj, f->name, &Team_type_);
             SNK_CHECK(71);
-            snakehead::str tmp_7 = snakehead::str(enum_name_(tmp_6));
-            snakehead::print(tmp_5, tmp_7, f->optional);
+            snakehead::str snk_u_2 = snakehead::str(enum_name_(tmp_4));
+            snakehead::print(snk_u_1, snk_u_2, f->optional);
         } else {
             snakehead::Any v = snakehead::reflect::getattr(obj, f->name);
             SNK_CHECK(73);
             if (snakehead::any_is_bool(v)) {
                 // L75: print(f.name, "bool", v)
-                snakehead::str tmp_8 = f->name;
-                bool tmp_9 = snakehead::unbox_bool(v, nullptr);
+                snakehead::str snk_u_3 = f->name;
+                bool tmp_5 = snakehead::unbox_bool(v, nullptr);
                 SNK_CHECK(75);
-                snakehead::print(tmp_8, "bool", tmp_9);
+                snakehead::print(snk_u_3, "bool", tmp_5);
             } else if (snakehead::any_is_int(v)) {
                 // L77: print(f.name, "int", v)
-                snakehead::str tmp_10 = f->name;
-                snakehead::Int tmp_11 = snakehead::unbox_int(v, nullptr);
+                snakehead::str snk_u_4 = f->name;
+                snakehead::Int tmp_6 = snakehead::unbox_int(v, nullptr);
                 SNK_CHECK(77);
-                snakehead::print(tmp_10, "int", tmp_11);
+                snakehead::print(snk_u_4, "int", tmp_6);
             } else if (snakehead::any_is_str(v)) {
                 // L79: print(f.name, "str", v)
-                snakehead::str tmp_12 = f->name;
-                snakehead::str tmp_13 = snakehead::unbox_str(v, nullptr);
+                snakehead::str snk_u_5 = f->name;
+                snakehead::str tmp_7 = snakehead::unbox_str(v, nullptr);
                 SNK_CHECK(79);
-                snakehead::print(tmp_12, "str", tmp_13);
+                snakehead::print(snk_u_5, "str", tmp_7);
             } else {
                 snakehead::print(f->name, "other", snakehead::str(enum_name_(f->kind)),
                                  f->optional);
@@ -384,37 +384,37 @@ void main()
         snakehead::Any doc = f->metadata.get("doc", snakehead::box(snakehead::str("-")));
         if (snakehead::any_is_str(doc)) {
             // L127: print(f.name, f.init, f.repr, f.compare, f.kw_only, len(f.metadata), doc)
-            snakehead::str tmp_6 = f->name;
-            bool tmp_7 = f->init;
-            bool tmp_8 = f->repr;
-            bool tmp_9 = f->compare;
-            bool tmp_10 = f->kw_only;
-            snakehead::Int tmp_11 = snakehead::len(f->metadata);
-            snakehead::str tmp_12 = snakehead::unbox_str(doc, nullptr);
+            snakehead::str snk_u = f->name;
+            bool snk_u_1 = f->init;
+            bool snk_u_2 = f->repr;
+            bool snk_u_3 = f->compare;
+            bool snk_u_4 = f->kw_only;
+            snakehead::Int snk_u_5 = snakehead::len(f->metadata);
+            snakehead::str tmp_6 = snakehead::unbox_str(doc, nullptr);
             SNK_CHECK(127);
-            snakehead::print(tmp_6, tmp_7, tmp_8, tmp_9, tmp_10, tmp_11, tmp_12);
+            snakehead::print(snk_u, snk_u_1, snk_u_2, snk_u_3, snk_u_4, snk_u_5, tmp_6);
         }
     }
     Scout* s = snakehead::init(snakehead::make<Scout>(), 100.0, "drone", 3, Team::RED,
                                static_cast<std::int32_t>(5), snakehead::list<snakehead::Any>(), 2.5,
                                d);
     // L129: print([f.name for f in fields(s)])
-    snakehead::list<snakehead::str> __snk_comp_129_10;
+    snakehead::list<snakehead::str> snk_h_comp_129_10;
     // L129: [f.name for f in fields(s)])
-    snakehead::list<snakehead::reflect::DcField*> tmp_13 = snakehead::reflect::dc_fields(s);
+    snakehead::list<snakehead::reflect::DcField*> tmp_7 = snakehead::reflect::dc_fields(s);
     SNK_CHECK(129);
-    for (snakehead::reflect::DcField* __snk_v_f_129_10 : tmp_13) {
+    for (snakehead::reflect::DcField* snk_h_v_f_129_10 : tmp_7) {
         SNK_SAFEPOINT(129);
-        __snk_comp_129_10.append(__snk_v_f_129_10->name);
+        snk_h_comp_129_10.append(snk_h_v_f_129_10->name);
     }
-    snakehead::print(__snk_comp_129_10);
+    snakehead::print(snk_h_comp_129_10);
     // L130: print(len(reflect.fields(Scout)), reflect.get(s, "range_km", float))
-    snakehead::list<snakehead::reflect::FieldInfo*> tmp_14 = snakehead::reflect::fields_of(&Scout::descriptor);
+    snakehead::list<snakehead::reflect::FieldInfo*> tmp_8 = snakehead::reflect::fields_of(&Scout::descriptor);
     SNK_CHECK(130);
-    snakehead::Int tmp_15 = snakehead::len(tmp_14);
-    double tmp_16 = snakehead::reflect::get<double, double>(s, "range_km", &snakehead::float_type);
+    snakehead::Int snk_u_6 = snakehead::len(tmp_8);
+    double tmp_9 = snakehead::reflect::get<double, double>(s, "range_km", &snakehead::float_type);
     SNK_CHECK(130);
-    snakehead::print(tmp_15, tmp_16);
+    snakehead::print(snk_u_6, tmp_9);
     Drone* t = snakehead::reflect::get_optional<Drone*, Drone*>(s, "target", &Drone::descriptor);
     SNK_CHECK(131);
     if (t != nullptr) {
@@ -423,39 +423,39 @@ void main()
     snakehead::reflect::set(s, "target", snakehead::Any());
     SNK_CHECK(134);
     // L135: print("target now", reflect.get_optional(s, "target", Drone) is None)
-    Drone* tmp_17 = snakehead::reflect::get_optional<Drone*, Drone*>(s, "target",
+    Drone* tmp_10 = snakehead::reflect::get_optional<Drone*, Drone*>(s, "target",
                                                                      &Drone::descriptor);
     SNK_CHECK(135);
-    snakehead::print("target now", tmp_17 == nullptr);
+    snakehead::print("target now", tmp_10 == nullptr);
     // L136: print("armour", reflect.get(d, "armour", int), reflect.get(d, "armour", float))
-    snakehead::Int tmp_18 = snakehead::reflect::get<snakehead::Int, snakehead::Int>(d, "armour",
+    snakehead::Int tmp_11 = snakehead::reflect::get<snakehead::Int, snakehead::Int>(d, "armour",
                                                                                     &snakehead::int_type);
     SNK_CHECK(136);
-    double tmp_19 = snakehead::reflect::get<double, double>(d, "armour", &snakehead::float_type);
+    double tmp_12 = snakehead::reflect::get<double, double>(d, "armour", &snakehead::float_type);
     SNK_CHECK(136);
-    snakehead::print("armour", tmp_18, tmp_19);
+    snakehead::print("armour", tmp_11, tmp_12);
     snakehead::reflect::set(d, "armour", snakehead::box(snakehead::Int(70000)));
     SNK_CHECK(137);
     snakehead::print("armour", static_cast<std::int64_t>(d->armour));
     Drone* base = s;
     // L142: print([hasattr(base, n) for n in ["range_km", "fuel"]])
-    snakehead::list<bool> __snk_comp_142_10;
-    for (snakehead::str __snk_v_n_142_10 : snakehead::list<snakehead::str>{"range_km", "fuel"}) {
+    snakehead::list<bool> snk_h_comp_142_10;
+    for (snakehead::str snk_h_v_n_142_10 : snakehead::list<snakehead::str>{"range_km", "fuel"}) {
         SNK_SAFEPOINT(142);
         // L142: [hasattr(base, n) for n in ["range_km", "fuel"]])
-        bool tmp_20 = snakehead::reflect::hasattr(base, __snk_v_n_142_10);
+        bool tmp_13 = snakehead::reflect::hasattr(base, snk_h_v_n_142_10);
         SNK_CHECK(142);
-        __snk_comp_142_10.append(tmp_20);
+        snk_h_comp_142_10.append(tmp_13);
     }
-    snakehead::print(__snk_comp_142_10);
+    snakehead::print(snk_h_comp_142_10);
     snakehead::Any rk = snakehead::reflect::getattr(base,
                                                     snakehead::str("range_") + snakehead::str("km"));
     SNK_CHECK(143);
     if (snakehead::any_is_float(rk)) {
         // L145: print("range_km", rk)
-        double tmp_21 = snakehead::unbox_float(rk, nullptr);
+        double tmp_14 = snakehead::unbox_float(rk, nullptr);
         SNK_CHECK(145);
-        snakehead::print("range_km", tmp_21);
+        snakehead::print("range_km", tmp_14);
     }
     snakehead::print("Point");
     // L149: names(Point(1, 2))
@@ -472,26 +472,26 @@ void main()
     Secret* sc = snakehead::init(snakehead::make<Secret>());
     SNK_CHECK(153);
     // L154: print([hasattr(sc, n) for n in ["_Secret__pin", "__pin", "_hint", "pin"]], sc.pin())
-    snakehead::list<bool> __snk_comp_154_10;
-    for (snakehead::str __snk_v_n_154_10 : snakehead::list<snakehead::str>{"_Secret__pin", "__pin",
+    snakehead::list<bool> snk_h_comp_154_10;
+    for (snakehead::str snk_h_v_n_154_10 : snakehead::list<snakehead::str>{"_Secret__pin", "__pin",
                                                                            "_hint", "pin"}) {
         SNK_SAFEPOINT(154);
         // L154: [hasattr(sc, n) for n in ["_Secret__pin", "__pin", "_hint", "pin"]], sc.pin())
-        bool tmp_22 = snakehead::reflect::hasattr(sc, __snk_v_n_154_10);
+        bool tmp_15 = snakehead::reflect::hasattr(sc, snk_h_v_n_154_10);
         SNK_CHECK(154);
-        __snk_comp_154_10.append(tmp_22);
+        snk_h_comp_154_10.append(tmp_15);
     }
     snakehead::Int pin_1 = sc->pin();
     SNK_CHECK(154);
-    snakehead::print(__snk_comp_154_10, pin_1);
+    snakehead::print(snk_h_comp_154_10, pin_1);
     snakehead::Any pin = snakehead::reflect::getattr(sc,
                                                      snakehead::str("_Secret") + snakehead::str("__pin"));
     SNK_CHECK(155);
     if (snakehead::any_is_int(pin)) {
         // L157: print("pin", pin)
-        snakehead::Int tmp_23 = snakehead::unbox_int(pin, nullptr);
+        snakehead::Int tmp_16 = snakehead::unbox_int(pin, nullptr);
         SNK_CHECK(157);
-        snakehead::print("pin", tmp_23);
+        snakehead::print("pin", tmp_16);
     }
     snakehead::list<snakehead::Int> xs{10, 20, 30};
     snakehead::Int total = 0;
@@ -512,9 +512,9 @@ void main()
     snakehead::Any cargo = snakehead::box(d->cargo);
     if (snakehead::any_is_list(cargo)) {
         // L169: cargo.append(1)
-        snakehead::list<snakehead::Any> tmp_24 = snakehead::unbox_list(cargo, nullptr);
+        snakehead::list<snakehead::Any> tmp_17 = snakehead::unbox_list(cargo, nullptr);
         SNK_CHECK(169);
-        tmp_24.append(snakehead::box(snakehead::Int(1)));
+        tmp_17.append(snakehead::box(snakehead::Int(1)));
     }
     snakehead::print("cargo", snakehead::len(d->cargo));
 }

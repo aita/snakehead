@@ -32,14 +32,14 @@ struct Words : snakehead::Object {
     snakehead::KeyOrder<4> keys_;
 
     // (made from a dict literal or keyword arguments: the keys given, in the order given)
-    Words(snakehead::KeyOrder<4> __snk_keys, snakehead::str text, snakehead::str sep,
+    Words(snakehead::KeyOrder<4> snk_h_keys, snakehead::str text, snakehead::str sep,
           snakehead::Int i, snakehead::Int keys);
 
     // (a dict's repr, in the order of its keys)
     snakehead::str repr_() const;
 
     // (== of dicts: the same keys, with equal values)
-    bool eq_(const Words* __snk_other) const;
+    bool eq_(const Words* snk_h_other) const;
 
     void trace_fields(snakehead::Tracer& t) const;
 };
@@ -49,26 +49,26 @@ struct Words : snakehead::Object {
 struct Pair : snakehead::Object {
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
-    snakehead::Int __snk_u_this_{};
+    snakehead::Int snk_u_this_{};
     snakehead::Int other{};
 
     // (the __init__ @dataclass generates)
-    void init_(snakehead::Int __snk_u_this_, snakehead::Int other);
+    void init_(snakehead::Int snk_u_this_, snakehead::Int other);
 
     // (the __eq__ @dataclass generates)
-    bool eq_(const Pair* __snk_other) const;
+    bool eq_(const Pair* snk_h_other) const;
 
     // (the __lt__ @dataclass(order=True) generates)
-    bool lt_(const Pair* __snk_other) const;
+    bool lt_(const Pair* snk_h_other) const;
 
     // (the __le__ @dataclass(order=True) generates)
-    bool le_(const Pair* __snk_other) const;
+    bool le_(const Pair* snk_h_other) const;
 
     // (the __gt__ @dataclass(order=True) generates)
-    bool gt_(const Pair* __snk_other) const;
+    bool gt_(const Pair* snk_h_other) const;
 
     // (the __ge__ @dataclass(order=True) generates)
-    bool ge_(const Pair* __snk_other) const;
+    bool ge_(const Pair* snk_h_other) const;
 
     void trace_fields(snakehead::Tracer& t) const;
 };
@@ -84,7 +84,7 @@ struct Base : snakehead::Object {
     void init_(snakehead::Int other_);
 
     // (the __eq__ @dataclass generates)
-    virtual bool eq_(const Base* __snk_other) const;
+    virtual bool eq_(const Base* snk_h_other) const;
 
     void trace_fields(snakehead::Tracer& t) const;
 };
@@ -100,7 +100,7 @@ struct Derived : Base {
     void init_(snakehead::Int other_, snakehead::Int other);
 
     // (the __eq__ @dataclass generates)
-    bool eq_(const Base* __snk_other_) const override;
+    bool eq_(const Base* snk_h_other_) const override;
 
     void trace_fields(snakehead::Tracer& t) const;
 };
@@ -112,10 +112,10 @@ struct Point {
     snakehead::Int other;
 
     // (tuple order: the first field that differs decides)
-    bool lt_(const Point& __snk_other) const;
+    bool lt_(const Point& snk_h_other) const;
 
     // (tuple order: the first field that differs decides)
-    bool le_(const Point& __snk_other) const;
+    bool le_(const Point& snk_h_other) const;
 
     void trace_fields(snakehead::Tracer& t) const;
 };
@@ -138,10 +138,10 @@ struct counter final : snakehead::Generator<snakehead::Int, snakehead::NoneType,
     explicit counter(snakehead::Int n);
 
     // The machine: runs to the next yield (true) or to the end (false).
-    bool __snk_step(snakehead::Int& out);
+    bool snk_h_step(snakehead::Int& out);
 
     // next() without the running link: for a loop over the generator call, which nothing else holds.
-    SNK_ALWAYS_INLINE bool __snk_next(snakehead::Int& out);
+    SNK_ALWAYS_INLINE bool snk_h_next(snakehead::Int& out);
 
     // The next value into `out`, or false when the generator is finished.
     bool next(snakehead::Int& out) override;

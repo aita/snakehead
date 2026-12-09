@@ -35,12 +35,12 @@ snakehead::str handled();
 void main();
 
 // exception_reraise.py's top, which the initialisation runs.
-void __snk_top();
+void snk_h_top();
 
 // The module's initialisation (exception_reraise.py's top): it runs once, at the first import of the module (again after one that raised).
-void __snk_init();
+void snk_h_init();
 
 // L78: main()
-void __snk_start();
+void snk_h_start();
 
 }  // namespace snk::exception_reraise

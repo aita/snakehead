@@ -20,49 +20,49 @@ import math;
 namespace snk::nan_tuples_by_value {
 
 // (tuple order: the first field that differs decides)
-bool Vec::lt_(const Vec& __snk_other) const
+bool Vec::lt_(const Vec& snk_h_other) const
 {
-    if (x != __snk_other.x) {
-        return x < __snk_other.x;
+    if (x != snk_h_other.x) {
+        return x < snk_h_other.x;
     }
-    if (y != __snk_other.y) {
-        return y < __snk_other.y;
+    if (y != snk_h_other.y) {
+        return y < snk_h_other.y;
     }
     return false;
 }
 
 // (tuple order: the first field that differs decides)
-bool Vec::le_(const Vec& __snk_other) const
+bool Vec::le_(const Vec& snk_h_other) const
 {
-    if (x != __snk_other.x) {
-        return x <= __snk_other.x;
+    if (x != snk_h_other.x) {
+        return x <= snk_h_other.x;
     }
-    if (y != __snk_other.y) {
-        return y <= __snk_other.y;
+    if (y != snk_h_other.y) {
+        return y <= snk_h_other.y;
     }
     return true;
 }
 
 // (tuple order: the first field that differs decides)
-bool Vec::gt_(const Vec& __snk_other) const
+bool Vec::gt_(const Vec& snk_h_other) const
 {
-    if (x != __snk_other.x) {
-        return x > __snk_other.x;
+    if (x != snk_h_other.x) {
+        return x > snk_h_other.x;
     }
-    if (y != __snk_other.y) {
-        return y > __snk_other.y;
+    if (y != snk_h_other.y) {
+        return y > snk_h_other.y;
     }
     return false;
 }
 
 // (tuple order: the first field that differs decides)
-bool Vec::ge_(const Vec& __snk_other) const
+bool Vec::ge_(const Vec& snk_h_other) const
 {
-    if (x != __snk_other.x) {
-        return x >= __snk_other.x;
+    if (x != snk_h_other.x) {
+        return x >= snk_h_other.x;
     }
-    if (y != __snk_other.y) {
-        return y >= __snk_other.y;
+    if (y != snk_h_other.y) {
+        return y >= snk_h_other.y;
     }
     return true;
 }
@@ -176,21 +176,21 @@ void main()
     // L26: print(min((nan(), 2), (1.0, 1), key=lambda p: p), max((1.0, 1), (nan(), 2), key=lambda p: p))
     double nan_2 = ::snk::nan_tuples_by_value::nan();
     SNK_CHECK(26);
-    std::pair<double, snakehead::Int> tmp_9 = std::pair<double, snakehead::Int>{nan_2, 2};
-    std::pair<double, snakehead::Int> tmp_10 = std::pair<double, snakehead::Int>{1.0, 1};
+    std::pair<double, snakehead::Int> snk_u = std::pair<double, snakehead::Int>{nan_2, 2};
+    std::pair<double, snakehead::Int> snk_u_1 = std::pair<double, snakehead::Int>{1.0, 1};
     snakehead::fn<std::pair<double, snakehead::Int>(std::pair<double,
-                                                    snakehead::Int>)> tmp_11 = lambda_closure_3{};
-    std::pair<double, snakehead::Int> tmp_12 = snakehead::min_by(tmp_11, tmp_9, tmp_10);
+                                                    snakehead::Int>)> snk_u_2 = lambda_closure_3{};
+    std::pair<double, snakehead::Int> tmp_9 = snakehead::min_by(snk_u_2, snk_u, snk_u_1);
     SNK_CHECK(26);
-    std::pair<double, snakehead::Int> tmp_13 = std::pair<double, snakehead::Int>{1.0, 1};
+    std::pair<double, snakehead::Int> snk_u_3 = std::pair<double, snakehead::Int>{1.0, 1};
     double nan_3 = ::snk::nan_tuples_by_value::nan();
     SNK_CHECK(26);
-    std::pair<double, snakehead::Int> tmp_14 = std::pair<double, snakehead::Int>{nan_3, 2};
+    std::pair<double, snakehead::Int> snk_u_4 = std::pair<double, snakehead::Int>{nan_3, 2};
     snakehead::fn<std::pair<double, snakehead::Int>(std::pair<double,
-                                                    snakehead::Int>)> tmp_15 = lambda_closure_4{};
-    std::pair<double, snakehead::Int> tmp_16 = snakehead::max_by(tmp_15, tmp_13, tmp_14);
+                                                    snakehead::Int>)> snk_u_5 = lambda_closure_4{};
+    std::pair<double, snakehead::Int> tmp_10 = snakehead::max_by(snk_u_5, snk_u_3, snk_u_4);
     SNK_CHECK(26);
-    snakehead::print(tmp_12, tmp_16);
+    snakehead::print(tmp_9, tmp_10);
     Vec a{1.0, 2.0};
     Vec b{1.0, 3.0};
     // L29: c = Vec(nan(), 1.0)
@@ -201,13 +201,13 @@ void main()
     // L31: print(c < a, a < c, c <= Vec(nan(), 1.0), c >= Vec(nan(), 0.0), Vec(0.5, nan()) < Vec(0.5, 1.0))
     double nan_5 = ::snk::nan_tuples_by_value::nan();
     SNK_CHECK(31);
-    bool tmp_17 = c.le_(Vec{nan_5, 1.0});
+    bool snk_u_6 = c.le_(Vec{nan_5, 1.0});
     double nan_6 = ::snk::nan_tuples_by_value::nan();
     SNK_CHECK(31);
-    bool tmp_18 = c.ge_(Vec{nan_6, 0.0});
+    bool snk_u_7 = c.ge_(Vec{nan_6, 0.0});
     double nan_7 = ::snk::nan_tuples_by_value::nan();
     SNK_CHECK(31);
-    snakehead::print(c.lt_(a), a.lt_(c), tmp_17, tmp_18, Vec{0.5, nan_7}.lt_(Vec{0.5, 1.0}));
+    snakehead::print(c.lt_(a), a.lt_(c), snk_u_6, snk_u_7, Vec{0.5, nan_7}.lt_(Vec{0.5, 1.0}));
     // L32: xs = [nan(), 1.0]
     double nan_8 = ::snk::nan_tuples_by_value::nan();
     SNK_CHECK(32);
@@ -215,55 +215,55 @@ void main()
     // L33: print(xs == [nan(), 1.0], [1.0, 2.0] == [1.0, 2.0], nan() in xs, 1.0 in xs, xs.count(nan()))
     double nan_9 = ::snk::nan_tuples_by_value::nan();
     SNK_CHECK(33);
-    bool tmp_19 = snakehead::py_eq(xs, snakehead::list<double>{nan_9, 1.0});
-    bool tmp_20 = snakehead::py_eq(snakehead::list<double>{1.0, 2.0},
-                                   snakehead::list<double>{1.0, 2.0});
+    bool snk_u_8 = snakehead::py_eq(xs, snakehead::list<double>{nan_9, 1.0});
+    bool snk_u_9 = snakehead::py_eq(snakehead::list<double>{1.0, 2.0},
+                                    snakehead::list<double>{1.0, 2.0});
     double nan_10 = ::snk::nan_tuples_by_value::nan();
     SNK_CHECK(33);
-    bool tmp_21 = xs.contains(nan_10);
-    bool tmp_22 = xs.contains(1.0);
+    bool snk_u_10 = xs.contains(nan_10);
+    bool snk_u_11 = xs.contains(1.0);
     double nan_11 = ::snk::nan_tuples_by_value::nan();
     SNK_CHECK(33);
-    snakehead::print(tmp_19, tmp_20, tmp_21, tmp_22, xs.count(nan_11));
+    snakehead::print(snk_u_8, snk_u_9, snk_u_10, snk_u_11, xs.count(nan_11));
     // L34: print((nan(), 1) == (nan(), 1), (1.0, 1) == (1.0, 1))
     double nan_12 = ::snk::nan_tuples_by_value::nan();
     SNK_CHECK(34);
-    std::pair<double, snakehead::Int> tmp_23 = std::pair<double, snakehead::Int>{nan_12, 1};
+    std::pair<double, snakehead::Int> tmp_11 = std::pair<double, snakehead::Int>{nan_12, 1};
     double nan_13 = ::snk::nan_tuples_by_value::nan();
     SNK_CHECK(34);
-    snakehead::print(snakehead::py_eq(tmp_23, std::pair<double, snakehead::Int>{nan_13, 1}),
+    snakehead::print(snakehead::py_eq(tmp_11, std::pair<double, snakehead::Int>{nan_13, 1}),
                      snakehead::py_eq(std::pair<double, snakehead::Int>{1.0, 1}, std::pair<double, snakehead::Int>{1.0, 1}));
 }
 
 // nan_tuples_by_value.py's top, which the initialisation runs.
-void __snk_top()
+void snk_h_top()
 {
     static constexpr snakehead::Function fn_{"<module>", "nan_tuples_by_value.py", 1};
     SNK_FRAME(void);
     SNK_ENTER();
-    ::snk::math::__snk_init();
+    ::snk::math::snk_h_init();
     SNK_CHECK(4);
 }
 
 // The module's initialisation (nan_tuples_by_value.py's top): it runs once, at the first import of the module (again after one that raised).
-void __snk_init()
+void snk_h_init()
 {
-    static bool __snk_done = false;
-    if (__snk_done) {
+    static bool snk_h_done = false;
+    if (snk_h_done) {
         return;
     }
-    __snk_done = true;
-    __snk_top();
+    snk_h_done = true;
+    snk_h_top();
     if (snakehead::raised()) {
-        __snk_done = false;
+        snk_h_done = false;
     }
 }
 
 // L17: def main() -> None:
-void __snk_start()
+void snk_h_start()
 {
     SNK_LIB_FRAME(void);
-    ::snk::nan_tuples_by_value::__snk_init();
+    ::snk::nan_tuples_by_value::snk_h_init();
     SNK_CHECK(17);
     ::snk::nan_tuples_by_value::main();
     SNK_CHECK(17);

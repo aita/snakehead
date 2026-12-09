@@ -5,5 +5,5 @@ import typing_cast;
 
 int main(int argc, char** argv)
 {
-    return snakehead::run_main(snk::typing_cast::__snk_start, argc, argv);
+    return snakehead::run_main(snk::typing_cast::snk_h_start, argc, argv);
 }

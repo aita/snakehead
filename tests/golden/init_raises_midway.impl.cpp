@@ -181,21 +181,21 @@ void main()
         SNK_SAFEPOINT(57);
         snakehead::print(p->name, p->size, p->parts);
     }
-    snakehead::list<Strict*> __snk_comp_59_13;
-    for (Part* __snk_v_p_59_13 : seen) {
+    snakehead::list<Strict*> snk_h_comp_59_13;
+    for (Part* snk_h_v_p_59_13 : seen) {
         SNK_SAFEPOINT(59);
-        if (snakehead::is<Strict>(__snk_v_p_59_13)) {
-            __snk_comp_59_13.append(static_cast<Strict*>(__snk_v_p_59_13));
+        if (snakehead::is<Strict>(snk_h_v_p_59_13)) {
+            snk_h_comp_59_13.append(static_cast<Strict*>(snk_h_v_p_59_13));
         }
     }
-    snakehead::list<Strict*> strict = __snk_comp_59_13;
+    snakehead::list<Strict*> strict = snk_h_comp_59_13;
     // L60: print([s.limit for s in strict])
-    snakehead::list<snakehead::Int> __snk_comp_60_10;
-    for (Strict* __snk_v_s_60_10 : strict) {
+    snakehead::list<snakehead::Int> snk_h_comp_60_10;
+    for (Strict* snk_h_v_s_60_10 : strict) {
         SNK_SAFEPOINT(60);
-        __snk_comp_60_10.append(__snk_v_s_60_10->limit);
+        snk_h_comp_60_10.append(snk_h_v_s_60_10->limit);
     }
-    snakehead::print(__snk_comp_60_10);
+    snakehead::print(snk_h_comp_60_10);
     seen.clear();
     snakehead::Int refused = 0;
     for (std::int64_t i = 0; i < 20000; ) {
@@ -220,20 +220,20 @@ void main()
         }
     }
     // L70: print(len(seen), refused, sum(p.size for p in seen), sum(len(p.parts) for p in seen))
-    snakehead::Int tmp_1 = snakehead::len(seen);
-    snakehead::list<snakehead::Int> __snk_comp_70_33;
-    for (Part* __snk_v_p_70_33 : seen) {
+    snakehead::Int snk_u = snakehead::len(seen);
+    snakehead::list<snakehead::Int> snk_h_comp_70_33;
+    for (Part* snk_h_v_p_70_33 : seen) {
         SNK_SAFEPOINT(70);
-        __snk_comp_70_33.append(__snk_v_p_70_33->size);
+        snk_h_comp_70_33.append(snk_h_v_p_70_33->size);
     }
-    snakehead::Int tmp_2 = snakehead::list_sum(__snk_comp_70_33);
-    snakehead::list<snakehead::Int> __snk_comp_70_60;
-    for (Part* __snk_v_p_70_60 : seen) {
+    snakehead::Int snk_u_1 = snakehead::list_sum(snk_h_comp_70_33);
+    snakehead::list<snakehead::Int> snk_h_comp_70_60;
+    for (Part* snk_h_v_p_70_60 : seen) {
         SNK_SAFEPOINT(70);
-        __snk_comp_70_60.append(snakehead::len(__snk_v_p_70_60->parts));
+        snk_h_comp_70_60.append(snakehead::len(snk_h_v_p_70_60->parts));
     }
-    snakehead::Int tmp_3 = snakehead::list_sum(__snk_comp_70_60);
-    snakehead::print(tmp_1, refused, tmp_2, tmp_3);
+    snakehead::Int snk_u_2 = snakehead::list_sum(snk_h_comp_70_60);
+    snakehead::print(snk_u, refused, snk_u_1, snk_u_2);
 }
 
 }  // namespace snk::init_raises_midway

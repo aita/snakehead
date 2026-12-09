@@ -527,14 +527,14 @@ void main()
     c->bump_all(snakehead::list<snakehead::Int>{1, 2});
     SNK_CHECK(124);
     // L125: print(c.total, add(2), c.label()("n"))
-    snakehead::Int tmp_3 = c->total;
+    snakehead::Int snk_u = c->total;
     snakehead::Int result_9 = add(snakehead::Int(2));
     SNK_CHECK(125);
     snakehead::fn<snakehead::str(snakehead::str)> label_1 = c->label();
     SNK_CHECK(125);
     snakehead::str result_10 = label_1("n");
     SNK_CHECK(125);
-    snakehead::print(tmp_3, result_9, result_10);
+    snakehead::print(snk_u, result_9, result_10);
     snakehead::fn<snakehead::Int(snakehead::Int)> get = ::snk::closures::pick(snakehead::list<snakehead::Int>{1,
                                                                                                               2,
                                                                                                               3});

@@ -78,40 +78,40 @@ void main()
     // L24: print(P(1))
     P* p_1 = snakehead::init(p_obj_1.make(), 1);
     SNK_CHECK(24);
-    snakehead::str __str___1 = p_1->str_();
+    snakehead::str _str_1 = p_1->str_();
     SNK_CHECK(24);
-    snakehead::print(__str___1);
+    snakehead::print(_str_1);
     // L25: print(P(1), g())
-    P* __snk_print_arg0_25_4 = snakehead::init(p_obj_2.make(), 1);
+    P* snk_h_print_arg0_25_4 = snakehead::init(p_obj_2.make(), 1);
     SNK_CHECK(25);
-    snakehead::Int __snk_print_arg1_25_4 = ::snk::print_argument_order::g();
+    snakehead::Int snk_h_print_arg1_25_4 = ::snk::print_argument_order::g();
     SNK_CHECK(25);
-    snakehead::str __snk_print_text0_25_4 = __snk_print_arg0_25_4->str_();
+    snakehead::str snk_h_print_text0_25_4 = snk_h_print_arg0_25_4->str_();
     SNK_CHECK(25);
-    snakehead::print(__snk_print_text0_25_4, __snk_print_arg1_25_4);
+    snakehead::print(snk_h_print_text0_25_4, snk_h_print_arg1_25_4);
     // L26: print(P(2), q.n)
-    P* __snk_print_arg0_26_4 = snakehead::init(p_obj_3.make(), 2);
+    P* snk_h_print_arg0_26_4 = snakehead::init(p_obj_3.make(), 2);
     SNK_CHECK(26);
-    snakehead::Int __snk_print_arg1_26_4 = q->n;
-    snakehead::str __snk_print_text0_26_4 = __snk_print_arg0_26_4->str_();
+    snakehead::Int snk_h_print_arg1_26_4 = q->n;
+    snakehead::str snk_h_print_text0_26_4 = snk_h_print_arg0_26_4->str_();
     SNK_CHECK(26);
-    snakehead::print(__snk_print_text0_26_4, __snk_print_arg1_26_4);
+    snakehead::print(snk_h_print_text0_26_4, snk_h_print_arg1_26_4);
     // L27: print(P(3), g(), sep="-")
-    P* __snk_print_arg0_27_4 = snakehead::init(p_obj_4.make(), 3);
+    P* snk_h_print_arg0_27_4 = snakehead::init(p_obj_4.make(), 3);
     SNK_CHECK(27);
-    snakehead::Int __snk_print_arg1_27_4 = ::snk::print_argument_order::g();
+    snakehead::Int snk_h_print_arg1_27_4 = ::snk::print_argument_order::g();
     SNK_CHECK(27);
-    snakehead::str __snk_print_text0_27_4 = __snk_print_arg0_27_4->str_();
+    snakehead::str snk_h_print_text0_27_4 = snk_h_print_arg0_27_4->str_();
     SNK_CHECK(27);
-    snakehead::print_with("-", "\n", __snk_print_text0_27_4, __snk_print_arg1_27_4);
+    snakehead::print_with("-", "\n", snk_h_print_text0_27_4, snk_h_print_arg1_27_4);
     // L28: print(P(4), g(), end="!")
-    P* __snk_print_arg0_28_4 = snakehead::init(p_obj_5.make(), 4);
+    P* snk_h_print_arg0_28_4 = snakehead::init(p_obj_5.make(), 4);
     SNK_CHECK(28);
-    snakehead::Int __snk_print_arg1_28_4 = ::snk::print_argument_order::g();
+    snakehead::Int snk_h_print_arg1_28_4 = ::snk::print_argument_order::g();
     SNK_CHECK(28);
-    snakehead::str __snk_print_text0_28_4 = __snk_print_arg0_28_4->str_();
+    snakehead::str snk_h_print_text0_28_4 = snk_h_print_arg0_28_4->str_();
     SNK_CHECK(28);
-    snakehead::print_with(" ", "!", __snk_print_text0_28_4, __snk_print_arg1_28_4);
+    snakehead::print_with(" ", "!", snk_h_print_text0_28_4, snk_h_print_arg1_28_4);
     snakehead::print();
 }
 

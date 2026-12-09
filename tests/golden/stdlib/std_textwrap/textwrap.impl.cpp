@@ -36,13 +36,13 @@ snakehead::str dedent(snakehead::str text)
     SNK_LIB_FRAME(snakehead::str);
     snakehead::list<snakehead::str> lines = text.split("\n");
     SNK_CHECK(25);
-    snakehead::list<snakehead::str> __snk_comp_28_22;
-    for (snakehead::str __snk_v_ln_28_22 : lines) {
-        if (snakehead::len(__snk_v_ln_28_22) != 0 && !__snk_v_ln_28_22.isspace_()) {
-            __snk_comp_28_22.append(__snk_v_ln_28_22);
+    snakehead::list<snakehead::str> snk_h_comp_28_22;
+    for (snakehead::str snk_h_v_ln_28_22 : lines) {
+        if (snakehead::len(snk_h_v_ln_28_22) != 0 && !snk_h_v_ln_28_22.isspace_()) {
+            snk_h_comp_28_22.append(snk_h_v_ln_28_22);
         }
     }
-    snakehead::list<snakehead::str> non_blank_lines = __snk_comp_28_22;
+    snakehead::list<snakehead::str> non_blank_lines = snk_h_comp_28_22;
     // L29: l1 = min(non_blank_lines) if non_blank_lines else ""
     snakehead::str value_1;
     if (snakehead::len(non_blank_lines) != 0) {
@@ -68,12 +68,12 @@ snakehead::str dedent(snakehead::str text)
         margin += 1;
     }
     // L36: return "\n".join([ln[margin:] if not ln.isspace() else "" for ln in lines])
-    snakehead::list<snakehead::str> __snk_comp_36_21;
-    for (snakehead::str __snk_v_ln_36_21 : lines) {
-        __snk_comp_36_21.append(!__snk_v_ln_36_21.isspace_() ? __snk_v_ln_36_21.slice(margin,
-                                                                                      snakehead::len(__snk_v_ln_36_21)) : "");
+    snakehead::list<snakehead::str> snk_h_comp_36_21;
+    for (snakehead::str snk_h_v_ln_36_21 : lines) {
+        snk_h_comp_36_21.append(!snk_h_v_ln_36_21.isspace_() ? snk_h_v_ln_36_21.slice(margin,
+                                                                                      snakehead::len(snk_h_v_ln_36_21)) : "");
     }
-    return snakehead::str("\n").join(__snk_comp_36_21);
+    return snakehead::str("\n").join(snk_h_comp_36_21);
 }
 
 // L39: def indent(text: str, prefix: str, predicate: Callable[[str], bool] | None = None) -> str:

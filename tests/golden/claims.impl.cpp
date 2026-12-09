@@ -257,8 +257,8 @@ void main()
     SNK_CHECK(106);
     for (std::int64_t _ = 0; _ < 4; ) {
         SNK_SAFEPOINT(107);
-        const std::int64_t __end_1 = snakehead::range_block_end(_, 4, 1);
-        for (; _ < __end_1; _++) {
+        const std::int64_t _end_1 = snakehead::range_block_end(_, 4, 1);
+        for (; _ < _end_1; _++) {
             b->step(0.25);
             SNK_CHECK(108);
         }

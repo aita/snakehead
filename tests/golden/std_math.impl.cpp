@@ -135,10 +135,10 @@ void powers()
     double log_6 = ::snk::math::log(::snk::math::nan, std::variant<double,
                                     std::monostate>{std::in_place_index<1>});
     SNK_CHECK(20);
-    bool tmp_28 = snakehead::math::isnan(log_6);
-    double tmp_29 = snakehead::math::pow(::snk::math::nan, 1.0);
+    bool snk_u = snakehead::math::isnan(log_6);
+    double tmp_28 = snakehead::math::pow(::snk::math::nan, 1.0);
     SNK_CHECK(20);
-    snakehead::print(tmp_28, snakehead::math::isnan(tmp_29));
+    snakehead::print(snk_u, snakehead::math::isnan(tmp_28));
 }
 
 // L23: def trigonometry() -> None:
@@ -166,57 +166,57 @@ void trigonometry()
     // L25: print(math.asin(1.0) == math.pi / 2, math.acos(1.0), math.atan(0.0), math.atan(inf) == math.pi / 2)
     double tmp_6 = snakehead::math::asin(1.0);
     SNK_CHECK(25);
-    bool tmp_7 = tmp_6 == ::snk::math::pi / 2.0;
-    double tmp_8 = snakehead::math::acos(1.0);
+    bool snk_u = tmp_6 == ::snk::math::pi / 2.0;
+    double tmp_7 = snakehead::math::acos(1.0);
     SNK_CHECK(25);
-    double tmp_9 = snakehead::math::atan(0.0);
+    double tmp_8 = snakehead::math::atan(0.0);
     SNK_CHECK(25);
-    double tmp_10 = snakehead::math::atan(::snk::math::inf);
+    double tmp_9 = snakehead::math::atan(::snk::math::inf);
     SNK_CHECK(25);
-    snakehead::print(tmp_7, tmp_8, tmp_9, tmp_10 == ::snk::math::pi / 2.0);
+    snakehead::print(snk_u, tmp_7, tmp_8, tmp_9 == ::snk::math::pi / 2.0);
     snakehead::print(snakehead::math::atan2(0.0, -1.0) == ::snk::math::pi,
                      snakehead::math::atan2(-0.0, 1.0),
                      snakehead::math::atan2(1.0, 0.0) == ::snk::math::pi / 2.0,
                      snakehead::math::atan2(0.0, 0.0));
     // L27: print(math.sinh(0.0), math.cosh(0.0), math.tanh(inf), math.tanh(-inf), math.asinh(0.0), math.acosh(1.0), math.atanh(0.0))
-    double tmp_11 = snakehead::math::sinh(0.0);
+    double tmp_10 = snakehead::math::sinh(0.0);
     SNK_CHECK(27);
-    double tmp_12 = snakehead::math::cosh(0.0);
+    double tmp_11 = snakehead::math::cosh(0.0);
     SNK_CHECK(27);
-    double tmp_13 = snakehead::math::tanh(::snk::math::inf);
+    double tmp_12 = snakehead::math::tanh(::snk::math::inf);
     SNK_CHECK(27);
-    double tmp_14 = snakehead::math::tanh(-::snk::math::inf);
+    double tmp_13 = snakehead::math::tanh(-::snk::math::inf);
     SNK_CHECK(27);
-    double tmp_15 = snakehead::math::asinh(0.0);
+    double tmp_14 = snakehead::math::asinh(0.0);
     SNK_CHECK(27);
-    double tmp_16 = snakehead::math::acosh(1.0);
+    double tmp_15 = snakehead::math::acosh(1.0);
     SNK_CHECK(27);
-    double tmp_17 = snakehead::math::atanh(0.0);
+    double tmp_16 = snakehead::math::atanh(0.0);
     SNK_CHECK(27);
-    snakehead::print(tmp_11, tmp_12, tmp_13, tmp_14, tmp_15, tmp_16, tmp_17);
+    snakehead::print(tmp_10, tmp_11, tmp_12, tmp_13, tmp_14, tmp_15, tmp_16);
     snakehead::print(::snk::math::degrees(::snk::math::pi),
                      ::snk::math::radians(180.0) == ::snk::math::pi, ::snk::math::degrees(1.0),
                      ::snk::math::radians(90.0));
     // L29: print(hypot(3.0, 4.0), hypot(), hypot(-5.0), hypot(1, 2, 2), hypot(inf, nan), math.isnan(hypot(nan, 1.0)))
-    double hypot_1 = ::snk::math::hypot(snakehead::tuple_of<double>{3.0, 4.0});
-    double hypot_2 = ::snk::math::hypot(snakehead::tuple_of<double>());
-    double hypot_3 = ::snk::math::hypot(snakehead::tuple_of<double>{-5.0});
-    double hypot_4 = ::snk::math::hypot(snakehead::tuple_of<double>{1.0, 2.0, 2.0});
-    double hypot_5 = ::snk::math::hypot(snakehead::tuple_of<double>{::snk::math::inf,
+    double snk_u_1 = ::snk::math::hypot(snakehead::tuple_of<double>{3.0, 4.0});
+    double snk_u_2 = ::snk::math::hypot(snakehead::tuple_of<double>());
+    double snk_u_3 = ::snk::math::hypot(snakehead::tuple_of<double>{-5.0});
+    double snk_u_4 = ::snk::math::hypot(snakehead::tuple_of<double>{1.0, 2.0, 2.0});
+    double snk_u_5 = ::snk::math::hypot(snakehead::tuple_of<double>{::snk::math::inf,
                                                                     ::snk::math::nan});
-    bool tmp_18 = snakehead::math::isnan(::snk::math::hypot(snakehead::tuple_of<double>{::snk::math::nan,
-                                                                                        1.0}));
-    snakehead::print(hypot_1, hypot_2, hypot_3, hypot_4, hypot_5, tmp_18);
+    bool snk_u_6 = snakehead::math::isnan(::snk::math::hypot(snakehead::tuple_of<double>{::snk::math::nan,
+                                                                                         1.0}));
+    snakehead::print(snk_u_1, snk_u_2, snk_u_3, snk_u_4, snk_u_5, snk_u_6);
     // L30: print(hypot(3e300, 4e300), hypot(3e-320, 4e-320), math.dist([0.0, 0.0], [3.0, 4.0]), math.dist([1.0, 1.0, 1.0], [2.0, 3.0, 3.0]))
-    double hypot_6 = ::snk::math::hypot(snakehead::tuple_of<double>{3e300, 4e300});
-    double hypot_7 = ::snk::math::hypot(snakehead::tuple_of<double>{3e-320, 4e-320});
+    double snk_u_7 = ::snk::math::hypot(snakehead::tuple_of<double>{3e300, 4e300});
+    double snk_u_8 = ::snk::math::hypot(snakehead::tuple_of<double>{3e-320, 4e-320});
     double dist_1 = ::snk::math::dist(snakehead::iter_list(snakehead::list<double>{0.0, 0.0}),
                                       snakehead::iter_list(snakehead::list<double>{3.0, 4.0}));
     SNK_CHECK(30);
     double dist_2 = ::snk::math::dist(snakehead::iter_list(snakehead::list<double>{1.0, 1.0, 1.0}),
                                       snakehead::iter_list(snakehead::list<double>{2.0, 3.0, 3.0}));
     SNK_CHECK(30);
-    snakehead::print(hypot_6, hypot_7, dist_1, dist_2);
+    snakehead::print(snk_u_7, snk_u_8, dist_1, dist_2);
 }
 
 // L33: def special() -> None:
@@ -414,13 +414,13 @@ void sums()
     // L59: print(fsum([0.1] * 10), sum([0.1] * 10, 0.0), fsum([1e100, 1.0, -1e100, 1e-100, 1e50, -1.0, -1e50]))
     double fsum_1 = ::snk::math::fsum(snakehead::iter_list(snakehead::list<double>{0.1} * 10));
     SNK_CHECK(59);
-    double tmp_1 = snakehead::list_fsum(snakehead::list<double>{0.1} * 10, 0.0);
+    double snk_u = snakehead::list_fsum(snakehead::list<double>{0.1} * 10, 0.0);
     double fsum_2 = ::snk::math::fsum(snakehead::iter_list(snakehead::list<double>{1e100, 1.0,
                                                                                    -1e100, 1e-100,
                                                                                    1e50, -1.0,
                                                                                    -1e50}));
     SNK_CHECK(59);
-    snakehead::print(fsum_1, tmp_1, fsum_2);
+    snakehead::print(fsum_1, snk_u, fsum_2);
     // L60: print(fsum(empty), fsum([]), fsum([inf, 1.0]), fsum([-inf, -inf]), math.isnan(fsum([nan, 1.0])), fsum([0.5, 0.25]))
     double fsum_3 = ::snk::math::fsum(snakehead::iter_list(empty));
     SNK_CHECK(60);
@@ -435,10 +435,10 @@ void sums()
     double fsum_7 = ::snk::math::fsum(snakehead::iter_list(snakehead::list<double>{::snk::math::nan,
                                                                                    1.0}));
     SNK_CHECK(60);
-    bool tmp_2 = snakehead::math::isnan(fsum_7);
+    bool snk_u_1 = snakehead::math::isnan(fsum_7);
     double fsum_8 = ::snk::math::fsum(snakehead::iter_list(snakehead::list<double>{0.5, 0.25}));
     SNK_CHECK(60);
-    snakehead::print(fsum_3, fsum_4, fsum_5, fsum_6, tmp_2, fsum_8);
+    snakehead::print(fsum_3, fsum_4, fsum_5, fsum_6, snk_u_1, fsum_8);
     // L61: print(fsum([1.0, 1e-16, 1e-16]), fsum([2.0**53, 1.0, 2.0**-100]), fsum([x * 0.1 for x in [1.0, 2.0, 3.0]]))
     double fsum_9 = ::snk::math::fsum(snakehead::iter_list(snakehead::list<double>{1.0, 1e-16,
                                                                                    1e-16}));
@@ -447,12 +447,12 @@ void sums()
                                                                                     1.0,
                                                                                     snakehead::fpow(2.0, static_cast<double>(-100))}));
     SNK_CHECK(61);
-    snakehead::list<double> __snk_comp_61_75;
-    for (double __snk_v_x_61_75 : snakehead::list<double>{1.0, 2.0, 3.0}) {
+    snakehead::list<double> snk_h_comp_61_75;
+    for (double snk_h_v_x_61_75 : snakehead::list<double>{1.0, 2.0, 3.0}) {
         SNK_SAFEPOINT(61);
-        __snk_comp_61_75.append(__snk_v_x_61_75 * 0.1);
+        snk_h_comp_61_75.append(snk_h_v_x_61_75 * 0.1);
     }
-    double fsum_11 = ::snk::math::fsum(snakehead::iter_list(__snk_comp_61_75));
+    double fsum_11 = ::snk::math::fsum(snakehead::iter_list(snk_h_comp_61_75));
     SNK_CHECK(61);
     snakehead::print(fsum_9, fsum_10, fsum_11);
     // L62: print(fsum([1.7e308, -1.7e308, 1.0]), fsum([1.0, -1.0, 1e-300]))
@@ -509,22 +509,22 @@ void integers()
     SNK_CHECK(68);
     snakehead::print(lcm_1, lcm_2, lcm_3, lcm_4, lcm_5);
     // L69: print([isqrt(n) for n in [0, 1, 3, 4, 15, 16, 17, 99, 10**12, 10**12 - 1]], isqrt(2**62), isqrt(9223372036854775807))
-    snakehead::list<snakehead::Int> __snk_comp_69_10;
-    for (snakehead::Int __snk_v_n_69_10 : snakehead::list<snakehead::Int>{0, 1, 3, 4, 15, 16, 17,
+    snakehead::list<snakehead::Int> snk_h_comp_69_10;
+    for (snakehead::Int snk_h_v_n_69_10 : snakehead::list<snakehead::Int>{0, 1, 3, 4, 15, 16, 17,
                                                                           99,
                                                                           std::int64_t{1000000000000},
                                                                           std::int64_t{999999999999}}) {
         SNK_SAFEPOINT(69);
         // L69: [isqrt(n) for n in [0, 1, 3, 4, 15, 16, 17, 99, 10**12, 10**12 - 1]], isqrt(2**62), isqrt(9223372036854775807))
-        snakehead::Int isqrt_1 = ::snk::math::isqrt(__snk_v_n_69_10);
+        snakehead::Int isqrt_1 = ::snk::math::isqrt(snk_h_v_n_69_10);
         SNK_CHECK(69);
-        __snk_comp_69_10.append(isqrt_1);
+        snk_h_comp_69_10.append(isqrt_1);
     }
     snakehead::Int isqrt_2 = ::snk::math::isqrt(std::int64_t{4611686018427387904});
     SNK_CHECK(69);
     snakehead::Int isqrt_3 = ::snk::math::isqrt(std::int64_t{9223372036854775807});
     SNK_CHECK(69);
-    snakehead::print(__snk_comp_69_10, isqrt_2, isqrt_3);
+    snakehead::print(snk_h_comp_69_10, isqrt_2, isqrt_3);
     // L70: print(comb(5, 2), comb(10, 0), comb(10, 10), comb(3, 5), comb(60, 30), comb(66, 33))
     snakehead::Int comb_1 = ::snk::math::comb(5, 2);
     SNK_CHECK(70);
@@ -662,20 +662,20 @@ void values()
     // L94: print(f(25.0), list(map(math.fabs, [1.5, -2.5])), sorted([3.7, -1.2], key=math.fabs))
     double result_1 = f(25.0);
     SNK_CHECK(94);
-    snakehead::list<double> __snk_comp_94_24;
-    double __snk_elt_94_24;
+    snakehead::list<double> snk_h_comp_94_24;
+    double snk_h_elt_94_24;
     // L94: map(math.fabs, [1.5, -2.5])), sorted([3.7, -1.2], key=math.fabs))
     snakehead::Iterator<double>* generator_1 = snakehead::map_iter(::snk::math::fabs,
                                                                    snakehead::iter_list(snakehead::list<double>{1.5, -2.5}));
-    while (generator_1->next(__snk_elt_94_24)) {
+    while (generator_1->next(snk_h_elt_94_24)) {
         SNK_SAFEPOINT(94);
-        __snk_comp_94_24.append(__snk_elt_94_24);
+        snk_h_comp_94_24.append(snk_h_elt_94_24);
     }
     SNK_CHECK(94);
     snakehead::list<double> tmp_1 = snakehead::sorted_by(snakehead::list<double>{3.7, -1.2},
                                                          ::snk::math::fabs, false);
     SNK_CHECK(94);
-    snakehead::print(result_1, __snk_comp_94_24, tmp_1);
+    snakehead::print(result_1, snk_h_comp_94_24, tmp_1);
 }
 
 // L97: def main() -> None:
@@ -703,34 +703,34 @@ void main()
 }
 
 // std_math.py's top, which the initialisation runs.
-void __snk_top()
+void snk_h_top()
 {
     static constexpr snakehead::Function fn_{"<module>", "std_math.py", 1};
     SNK_FRAME(void);
     SNK_ENTER();
-    ::snk::math::__snk_init();
+    ::snk::math::snk_h_init();
     SNK_CHECK(5);
 }
 
 // The module's initialisation (std_math.py's top): it runs once, at the first import of the module (again after one that raised).
-void __snk_init()
+void snk_h_init()
 {
-    static bool __snk_done = false;
-    if (__snk_done) {
+    static bool snk_h_done = false;
+    if (snk_h_done) {
         return;
     }
-    __snk_done = true;
-    __snk_top();
+    snk_h_done = true;
+    snk_h_top();
     if (snakehead::raised()) {
-        __snk_done = false;
+        snk_h_done = false;
     }
 }
 
 // L97: def main() -> None:
-void __snk_start()
+void snk_h_start()
 {
     SNK_LIB_FRAME(void);
-    ::snk::std_math::__snk_init();
+    ::snk::std_math::snk_h_init();
     SNK_CHECK(97);
     ::snk::std_math::main();
     SNK_CHECK(97);

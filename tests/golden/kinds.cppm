@@ -62,7 +62,7 @@ struct Medal : ::snk::creatures::Badge {
     snakehead::str repr_() const override;
 
     // (the __eq__ @dataclass generates)
-    bool eq_(const ::snk::creatures::Tag* __snk_other_) const override;
+    bool eq_(const ::snk::creatures::Tag* snk_h_other_) const override;
 
     void trace_fields(snakehead::Tracer& t) const;
 };

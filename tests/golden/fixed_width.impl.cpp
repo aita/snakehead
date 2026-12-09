@@ -179,11 +179,11 @@ void main()
                                             10);
     SNK_CHECK(68);
     // L69: print(p, p.r + p.g, p.alpha)
-    snakehead::Int __snk_print_arg1_69_4 = static_cast<std::int64_t>(snakehead::fixed_add<std::uint8_t>(p->r,
+    snakehead::Int snk_h_print_arg1_69_4 = static_cast<std::int64_t>(snakehead::fixed_add<std::uint8_t>(p->r,
                                                                                                         p->g));
-    double __snk_print_arg2_69_4 = static_cast<double>(p->alpha);
-    snakehead::str __snk_print_text0_69_4 = p->str_();
-    snakehead::print(__snk_print_text0_69_4, __snk_print_arg1_69_4, __snk_print_arg2_69_4);
+    double snk_h_print_arg2_69_4 = static_cast<double>(p->alpha);
+    snakehead::str snk_h_print_text0_69_4 = p->str_();
+    snakehead::print(snk_h_print_text0_69_4, snk_h_print_arg1_69_4, snk_h_print_arg2_69_4);
     Cell c{static_cast<std::int16_t>(-3), static_cast<std::int16_t>(4)};
     snakehead::print(static_cast<std::int64_t>(snakehead::fixed_mul<std::int16_t>(c.x, c.y)),
                      static_cast<std::int64_t>(c.x), static_cast<std::int64_t>(c.y));
@@ -198,10 +198,10 @@ void main()
     // L76: print(halve(u16(65535)), big(3), i8(-128), u32(4000000000) + 1)
     std::uint16_t halve_1 = ::snk::fixed_width::halve(static_cast<std::uint16_t>(65535));
     SNK_CHECK(76);
-    std::int64_t tmp_1 = static_cast<std::int64_t>(halve_1);
+    std::int64_t snk_u = static_cast<std::int64_t>(halve_1);
     std::int64_t big_1 = ::snk::fixed_width::big(3);
     SNK_CHECK(76);
-    snakehead::print(tmp_1, big_1, static_cast<std::int64_t>(static_cast<std::int8_t>(-128)),
+    snakehead::print(snk_u, big_1, static_cast<std::int64_t>(static_cast<std::int8_t>(-128)),
                      static_cast<std::int64_t>(snakehead::fixed_add<std::uint32_t>(static_cast<std::uint32_t>(4000000000), static_cast<std::uint32_t>(1))));
     snakehead::print(static_cast<std::int64_t>(static_cast<std::uint8_t>(44)),
                      static_cast<std::int64_t>(static_cast<std::int8_t>(-56)),

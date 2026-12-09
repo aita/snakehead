@@ -1190,7 +1190,7 @@ let raises_and_fails (p : program) =
       | S k ->
         let t = Hashtbl.find value_types k in
         List.filter_map (fun (t', n) -> if ty_match t t' then Some n else None) (List.rev !value_calls)) in
-  (* a module's initialisation runs once (__snk_done is set before its top runs): the call an
+  (* a module's initialisation runs once (snk_h_done is set before its top runs): the call an
      import's marker makes is no recursion, though the modules of an import cycle call
      each other's *)
   let inits = Hashtbl.fold (fun _ (f : func) acc -> f :: acc) Context.mod_inits [] in

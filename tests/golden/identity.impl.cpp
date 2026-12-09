@@ -94,13 +94,13 @@ void main()
     leaf->parent = a;
     snakehead::print(snakehead::same_object(a, b), !snakehead::same_object(a, b), a->eq_(b));
     // L32: print(a is a, root_of(leaf) is a, root_of(a) is a)
-    bool tmp_1 = snakehead::same_object(a, a);
+    bool snk_u = snakehead::same_object(a, a);
     Node* root_of_1 = ::snk::identity::root_of(leaf);
     SNK_CHECK(32);
-    bool tmp_2 = snakehead::same_object(root_of_1, a);
+    bool snk_u_1 = snakehead::same_object(root_of_1, a);
     Node* root_of_2 = ::snk::identity::root_of(a);
     SNK_CHECK(32);
-    snakehead::print(tmp_1, tmp_2, snakehead::same_object(root_of_2, a));
+    snakehead::print(snk_u, snk_u_1, snakehead::same_object(root_of_2, a));
     Node* base = leaf;
     snakehead::print(snakehead::same_object(base, leaf), snakehead::same_object(leaf, base),
                      !snakehead::same_object(leaf, a));
@@ -108,14 +108,14 @@ void main()
                      snakehead::same_object(a->parent, leaf), snakehead::same_object(b->parent, a));
     snakehead::list<Node*> seen{a, b};
     // L37: print([n.name for n in seen if n is b])
-    snakehead::list<snakehead::str> __snk_comp_37_10;
-    for (Node* __snk_v_n_37_10 : seen) {
+    snakehead::list<snakehead::str> snk_h_comp_37_10;
+    for (Node* snk_h_v_n_37_10 : seen) {
         SNK_SAFEPOINT(37);
-        if (snakehead::same_object(__snk_v_n_37_10, b)) {
-            __snk_comp_37_10.append(__snk_v_n_37_10->name);
+        if (snakehead::same_object(snk_h_v_n_37_10, b)) {
+            snk_h_comp_37_10.append(snk_h_v_n_37_10->name);
         }
     }
-    snakehead::print(__snk_comp_37_10);
+    snakehead::print(snk_h_comp_37_10);
     bool same = snakehead::same_object(seen[0], a);
     snakehead::print(same);
     Node* p = snakehead::init(node_obj.make(), "p");

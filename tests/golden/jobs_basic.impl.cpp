@@ -73,16 +73,16 @@ snakehead::list<snakehead::Int> squares(snakehead::Int n)
     static constexpr snakehead::Function fn_{"squares", "jobs_basic.py", 26};
     SNK_FRAME(snakehead::list<snakehead::Int>);
     SNK_ENTER();
-    snakehead::list<snakehead::Int> __snk_comp_27_11;
-    for (std::int64_t __snk_v_i_27_11 = 0; __snk_v_i_27_11 < n; ) {
+    snakehead::list<snakehead::Int> snk_h_comp_27_11;
+    for (std::int64_t snk_h_v_i_27_11 = 0; snk_h_v_i_27_11 < n; ) {
         SNK_SAFEPOINT(27);
-        const std::int64_t __snk_v_i_27_11_end_1 = snakehead::range_block_end(__snk_v_i_27_11,
+        const std::int64_t snk_h_v_i_27_11_end_1 = snakehead::range_block_end(snk_h_v_i_27_11,
                                                                               n.value(), 1);
-        for (; __snk_v_i_27_11 < __snk_v_i_27_11_end_1; __snk_v_i_27_11++) {
-            __snk_comp_27_11.append(snakehead::Int(__snk_v_i_27_11) * snakehead::Int(__snk_v_i_27_11));
+        for (; snk_h_v_i_27_11 < snk_h_v_i_27_11_end_1; snk_h_v_i_27_11++) {
+            snk_h_comp_27_11.append(snakehead::Int(snk_h_v_i_27_11) * snakehead::Int(snk_h_v_i_27_11));
         }
     }
-    return __snk_comp_27_11;
+    return snk_h_comp_27_11;
 }
 
 // L30: def tally(name: str, n: int, step: int) -> Tally:
@@ -91,16 +91,16 @@ Tally* tally(snakehead::str name, snakehead::Int n, snakehead::Int step)
     static constexpr snakehead::Function fn_{"tally", "jobs_basic.py", 30};
     SNK_FRAME(Tally*);
     SNK_ENTER();
-    snakehead::list<snakehead::Int> __snk_comp_31_12;
-    for (std::int64_t __snk_v_i_31_12 = 0; __snk_v_i_31_12 < n; ) {
+    snakehead::list<snakehead::Int> snk_h_comp_31_12;
+    for (std::int64_t snk_h_v_i_31_12 = 0; snk_h_v_i_31_12 < n; ) {
         SNK_SAFEPOINT(31);
-        const std::int64_t __snk_v_i_31_12_end_1 = snakehead::range_block_end(__snk_v_i_31_12,
+        const std::int64_t snk_h_v_i_31_12_end_1 = snakehead::range_block_end(snk_h_v_i_31_12,
                                                                               n.value(), 1);
-        for (; __snk_v_i_31_12 < __snk_v_i_31_12_end_1; __snk_v_i_31_12++) {
-            __snk_comp_31_12.append(snakehead::Int(__snk_v_i_31_12) * step);
+        for (; snk_h_v_i_31_12 < snk_h_v_i_31_12_end_1; snk_h_v_i_31_12++) {
+            snk_h_comp_31_12.append(snakehead::Int(snk_h_v_i_31_12) * step);
         }
     }
-    snakehead::list<snakehead::Int> parts = __snk_comp_31_12;
+    snakehead::list<snakehead::Int> parts = snk_h_comp_31_12;
     return snakehead::init(snakehead::make<Tally>(), name.upper(), snakehead::list_sum(parts),
                            parts);
 }
@@ -146,12 +146,12 @@ snakehead::str weigh(snakehead::tuple_of<double> xs, snakehead::tuple_of<std::pa
     SNK_ENTER();
     // L51: total = sum(xs, 0.0) + sum(n for _, n in words)
     double tmp_1 = snakehead::list_fsum(xs, 0.0);
-    snakehead::list<snakehead::Int> __snk_comp_51_30;
-    for (auto [__snk_v___51_30, __snk_v_n_51_30] : words) {
+    snakehead::list<snakehead::Int> snk_h_comp_51_30;
+    for (auto [snk_h_v_ZuZu51_30, snk_h_v_n_51_30] : words) {
         SNK_SAFEPOINT(51);
-        __snk_comp_51_30.append(__snk_v_n_51_30);
+        snk_h_comp_51_30.append(snk_h_v_n_51_30);
     }
-    double tmp_2 = snakehead::to_float(snakehead::list_sum(__snk_comp_51_30));
+    double tmp_2 = snakehead::to_float(snakehead::list_sum(snk_h_comp_51_30));
     double total = tmp_1 + tmp_2;
     return snakehead::format(snakehead::len(xs), " ", snakehead::len(words), " ",
                              snakehead::fixed(total, 1), " ", std::get<0>(words[-1]), " ", LIMIT);
@@ -163,16 +163,16 @@ void nothing(snakehead::Int n)
     static constexpr snakehead::Function fn_{"nothing", "jobs_basic.py", 55};
     SNK_FRAME(void);
     SNK_ENTER();
-    snakehead::list<snakehead::str> __snk_comp_56_9;
-    for (std::int64_t __snk_v_i_56_9 = 0; __snk_v_i_56_9 < n; ) {
+    snakehead::list<snakehead::str> snk_h_comp_56_9;
+    for (std::int64_t snk_h_v_i_56_9 = 0; snk_h_v_i_56_9 < n; ) {
         SNK_SAFEPOINT(56);
-        const std::int64_t __snk_v_i_56_9_end_1 = snakehead::range_block_end(__snk_v_i_56_9,
+        const std::int64_t snk_h_v_i_56_9_end_1 = snakehead::range_block_end(snk_h_v_i_56_9,
                                                                              n.value(), 1);
-        for (; __snk_v_i_56_9 < __snk_v_i_56_9_end_1; __snk_v_i_56_9++) {
-            __snk_comp_56_9.append(snakehead::to_str(snakehead::Int(__snk_v_i_56_9)));
+        for (; snk_h_v_i_56_9 < snk_h_v_i_56_9_end_1; snk_h_v_i_56_9++) {
+            snk_h_comp_56_9.append(snakehead::to_str(snakehead::Int(snk_h_v_i_56_9)));
         }
     }
-    snakehead::list<snakehead::str> xs = __snk_comp_56_9;
+    snakehead::list<snakehead::str> xs = snk_h_comp_56_9;
     xs.clear();
 }
 
@@ -186,13 +186,13 @@ void main()
                                                                                10);
     snakehead::Job<Tally*>* b = snakehead::submit_job(+[](snakehead::str a0, snakehead::Int a1, snakehead::Int a2) -> Tally* { return ::snk::jobs_basic::tally(a0, a1, a2); },
                                                       "sum", 5, 3);
-    snakehead::list<snakehead::Job<snakehead::Int>*> __snk_comp_63_9;
-    for (snakehead::Int __snk_v_s_63_9 : snakehead::list<snakehead::Int>{6, 7, 27, 97}) {
+    snakehead::list<snakehead::Job<snakehead::Int>*> snk_h_comp_63_9;
+    for (snakehead::Int snk_h_v_s_63_9 : snakehead::list<snakehead::Int>{6, 7, 27, 97}) {
         SNK_SAFEPOINT(63);
-        __snk_comp_63_9.append(snakehead::submit_job(+[](snakehead::Int a0, snakehead::Int a1) -> snakehead::Int { return ::snk::jobs_basic::collatz(a0, a1); },
-                                                     __snk_v_s_63_9, LIMIT));
+        snk_h_comp_63_9.append(snakehead::submit_job(+[](snakehead::Int a0, snakehead::Int a1) -> snakehead::Int { return ::snk::jobs_basic::collatz(a0, a1); },
+                                                     snk_h_v_s_63_9, LIMIT));
     }
-    snakehead::list<snakehead::Job<snakehead::Int>*> cs = __snk_comp_63_9;
+    snakehead::list<snakehead::Job<snakehead::Int>*> cs = snk_h_comp_63_9;
     snakehead::Job<snakehead::str>* d = snakehead::submit_job(+[](std::pair<snakehead::str, snakehead::Int> a0, double a1) -> snakehead::str { return ::snk::jobs_basic::label(a0, a1); },
                                                               std::pair<snakehead::str,
                                                               snakehead::Int>{"x", 4}, 2.5);
@@ -207,20 +207,20 @@ void main()
     snakehead::print(t->name, t->total, t->parts);
     t->parts.append(99);
     // L70: print(len(t.parts), b.result().parts[-1])
-    snakehead::Int tmp_2 = snakehead::len(t->parts);
-    Tally* tmp_3 = b->result();
+    snakehead::Int snk_u = snakehead::len(t->parts);
+    Tally* tmp_2 = b->result();
     SNK_CHECK(70);
-    snakehead::Int tmp_4 = tmp_3->parts[-1];
-    snakehead::print(tmp_2, tmp_4);
+    snakehead::Int snk_u_1 = tmp_2->parts[-1];
+    snakehead::print(snk_u, snk_u_1);
     for (snakehead::Job<snakehead::Int>* c : cs) {
         SNK_SAFEPOINT(71);
         snakehead::try_(
             [&] {
                 SNK_FRAME(void);
                 // L73: print("steps", c.result())
-                snakehead::Int tmp_5 = c->result();
+                snakehead::Int tmp_3 = c->result();
                 SNK_CHECK(73);
-                snakehead::print("steps", tmp_5);
+                snakehead::print("steps", tmp_3);
             },
             snakehead::except<Overflow>([&](Overflow* err) {
                 snakehead::print("overflow", err->limit);
@@ -228,9 +228,9 @@ void main()
         SNK_PASS
     }
     // L76: print(d.result())
-    snakehead::str tmp_6 = d->result();
+    snakehead::str tmp_4 = d->result();
     SNK_CHECK(76);
-    snakehead::print(tmp_6);
+    snakehead::print(tmp_4);
     snakehead::tuple_of<double> xs = snakehead::tuple_of<double>{1.5, 2.5};
     snakehead::tuple_of<std::pair<snakehead::str, snakehead::Int>> words = snakehead::tuple_of<std::pair<snakehead::str, snakehead::Int>>{std::pair<snakehead::str,
                                                                                                                                           snakehead::Int>{"x", 1},
@@ -241,16 +241,16 @@ void main()
     snakehead::Job<snakehead::str>* w = snakehead::submit_job(+[](snakehead::tuple_of<double> a0, snakehead::tuple_of<std::pair<snakehead::str, snakehead::Int>> a1) -> snakehead::str { return ::snk::jobs_basic::weigh(a0, a1); },
                                                               xs, words);
     // L80: print(w.result())
-    snakehead::str tmp_7 = w->result();
+    snakehead::str tmp_5 = w->result();
     SNK_CHECK(80);
-    snakehead::print(tmp_7);
+    snakehead::print(tmp_5);
     e->result();
     SNK_CHECK(81);
     snakehead::print("nothing", e->done());
     // L83: print(a.done(), b.done())
-    bool tmp_8 = a->done();
-    bool tmp_9 = b->done();
-    snakehead::print(tmp_8, tmp_9);
+    bool snk_u_2 = a->done();
+    bool snk_u_3 = b->done();
+    snakehead::print(snk_u_2, snk_u_3);
     snakehead::Job<snakehead::Int>* f = snakehead::submit_job(+[](snakehead::Int a0, snakehead::Int a1) -> snakehead::Int { return ::snk::jobs_basic::collatz(a0, a1); },
                                                               27, 10);
     for (std::int64_t _ = 0; _ < 2; _++) {

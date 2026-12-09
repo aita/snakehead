@@ -205,7 +205,7 @@ struct Slot : snakehead::Object {
     virtual snakehead::str repr_() const;
 
     // (the __eq__ @dataclass generates)
-    bool eq_(const Slot* __snk_other) const;
+    bool eq_(const Slot* snk_h_other) const;
 
     void trace_fields(snakehead::Tracer& t) const;
 };

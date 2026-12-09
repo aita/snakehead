@@ -5,5 +5,5 @@ import exit_arguments;
 
 int main(int argc, char** argv)
 {
-    return snakehead::run_main(snk::exit_arguments::__snk_start, argc, argv);
+    return snakehead::run_main(snk::exit_arguments::snk_h_start, argc, argv);
 }

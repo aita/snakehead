@@ -124,13 +124,13 @@ const snakehead::Descriptor Deep::descriptor{"Deep", nullptr, &Deep::gc_type, "_
 counting::counting(snakehead::Int n) : n(n) {}
 
 // The machine: runs to the next yield (true) or to the end (false).
-bool counting::__snk_step(snakehead::Int& out)
+bool counting::snk_h_step(snakehead::Int& out)
 {
     [[maybe_unused]] static constexpr snakehead::Function fn_{"counting", "recursion_caught.py",
                                                               85};
-    const int __snk_resume = state;
+    const int snk_h_resume = state;
     state = snakehead::running_state;
-    switch (__snk_resume) {
+    switch (snk_h_resume) {
     case snakehead::running_state:
         return snakehead::detail::already_running();
     case 0:
@@ -162,7 +162,7 @@ bool counting::__snk_step(snakehead::Int& out)
 }
 
 // next() without the running link: for a loop over the generator call, which nothing else holds.
-SNK_ALWAYS_INLINE bool counting::__snk_next(snakehead::Int& out)
+SNK_ALWAYS_INLINE bool counting::snk_h_next(snakehead::Int& out)
 {
     if (!snakehead::resume()) {
         if (state != snakehead::running_state)
@@ -171,7 +171,7 @@ SNK_ALWAYS_INLINE bool counting::__snk_next(snakehead::Int& out)
     }
     snakehead::activation depth_;
     snakehead::resuming(this);
-    return snakehead::suspending(this, __snk_step(out));
+    return snakehead::suspending(this, snk_h_step(out));
 }
 
 // The next value into `out`, or false when the generator is finished.
@@ -179,7 +179,7 @@ bool counting::next(snakehead::Int& out)
 {
     snakehead::RunningLink running_;
     snakehead::link_running(this, running_);
-    const bool yielded_ = __snk_next(out);
+    const bool yielded_ = snk_h_next(out);
     snakehead::unlink_running(running_);
     return yielded_;
 }
@@ -246,13 +246,13 @@ void closing::finally_1()
 }
 
 // The machine: runs to the next yield (true) or to the end (false).
-bool closing::__snk_step(snakehead::Int& out)
+bool closing::snk_h_step(snakehead::Int& out)
 {
     [[maybe_unused]] static constexpr snakehead::Function fn_{"closing", "recursion_caught.py",
                                                               138};
-    const int __snk_resume = state;
+    const int snk_h_resume = state;
     state = snakehead::running_state;
-    switch (__snk_resume) {
+    switch (snk_h_resume) {
     case snakehead::running_state:
         return snakehead::detail::already_running();
     case 0:
@@ -277,7 +277,7 @@ bool closing::__snk_step(snakehead::Int& out)
 }
 
 // next() without the running link: for a loop over the generator call, which nothing else holds.
-SNK_ALWAYS_INLINE bool closing::__snk_next(snakehead::Int& out)
+SNK_ALWAYS_INLINE bool closing::snk_h_next(snakehead::Int& out)
 {
     if (!snakehead::resume()) {
         if (state != snakehead::running_state)
@@ -286,7 +286,7 @@ SNK_ALWAYS_INLINE bool closing::__snk_next(snakehead::Int& out)
     }
     snakehead::activation depth_;
     snakehead::resuming(this);
-    return snakehead::suspending(this, __snk_step(out));
+    return snakehead::suspending(this, snk_h_step(out));
 }
 
 // The next value into `out`, or false when the generator is finished.
@@ -294,13 +294,13 @@ bool closing::next(snakehead::Int& out)
 {
     snakehead::RunningLink running_;
     snakehead::link_running(this, running_);
-    const bool yielded_ = __snk_next(out);
+    const bool yielded_ = snk_h_next(out);
     snakehead::unlink_running(running_);
     return yielded_;
 }
 
 // Lets go of the exceptions it kept, when it has finished.
-void closing::__snk_release()
+void closing::snk_h_release()
 {
     this->exc_ = nullptr;
     hexc_1 = nullptr;
@@ -525,7 +525,7 @@ void generators()
             SNK_FRAME(void);
             snakehead::Int v;
             ::snk::recursion_caught::counting* counting_1 = snakehead::make<::snk::recursion_caught::counting>(0);
-            while (counting_1->__snk_next(v)) {
+            while (counting_1->snk_h_next(v)) {
                 SNK_SAFEPOINT(93);
                 last = v;
             }
@@ -586,11 +586,11 @@ void key_function()
         })));
     SNK_PASS
     // L108: print(sorted([3, 1, 4], key=lambda n: -n))
-    snakehead::list<snakehead::Int> tmp_2 = snakehead::list<snakehead::Int>{3, 1, 4};
-    snakehead::fn<snakehead::Int(snakehead::Int)> tmp_3 = lambda_closure_2{};
-    snakehead::list<snakehead::Int> tmp_4 = snakehead::sorted_by(tmp_2, tmp_3, false);
+    snakehead::list<snakehead::Int> snk_u = snakehead::list<snakehead::Int>{3, 1, 4};
+    snakehead::fn<snakehead::Int(snakehead::Int)> snk_u_1 = lambda_closure_2{};
+    snakehead::list<snakehead::Int> tmp_2 = snakehead::sorted_by(snk_u, snk_u_1, false);
     SNK_CHECK(108);
-    snakehead::print(tmp_4);
+    snakehead::print(tmp_2);
 }
 
 // L125: def dunders() -> None:
@@ -692,7 +692,7 @@ void main()
 }
 
 // recursion_caught.py's top, which the initialisation runs.
-void __snk_top()
+void snk_h_top()
 {
     static constexpr snakehead::Function fn_{"<module>", "recursion_caught.py", 1};
     SNK_FRAME(void);
@@ -703,24 +703,24 @@ void __snk_top()
 }
 
 // The module's initialisation (recursion_caught.py's top): it runs once, at the first import of the module (again after one that raised).
-void __snk_init()
+void snk_h_init()
 {
-    static bool __snk_done = false;
-    if (__snk_done) {
+    static bool snk_h_done = false;
+    if (snk_h_done) {
         return;
     }
-    __snk_done = true;
-    __snk_top();
+    snk_h_done = true;
+    snk_h_top();
     if (snakehead::raised()) {
-        __snk_done = false;
+        snk_h_done = false;
     }
 }
 
 // L8: reached = 0 def down(n: int) -> int:
-void __snk_start()
+void snk_h_start()
 {
     SNK_LIB_FRAME(void);
-    ::snk::recursion_caught::__snk_init();
+    ::snk::recursion_caught::snk_h_init();
     SNK_CHECK(8);
 }
 

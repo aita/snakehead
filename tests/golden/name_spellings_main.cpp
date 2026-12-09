@@ -9,5 +9,5 @@ static constexpr snakehead::Function snk_module_{"<module>", "name_spellings.py"
 
 int main(int argc, char** argv)
 {
-    return snakehead::run_main(snk::name_spellings::main, argc, argv, &snk_module_, 69);
+    return snakehead::run_main(snk::name_spellings::main, argc, argv, &snk_module_, 115);
 }

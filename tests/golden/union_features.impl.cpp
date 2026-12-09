@@ -300,11 +300,11 @@ void main()
                                 snakehead::Int>{std::in_place_index<0>, Spot{1}});
     SNK_CHECK(90);
     // L91: print(isinstance(h.p, int), Holder(2).p)
-    bool tmp_1 = h->p.index() == 1;
+    bool snk_u = h->p.index() == 1;
     Holder* holder_1 = snakehead::init(snakehead::make<Holder>(), std::variant<Spot,
                                        snakehead::Int>{std::in_place_index<1>, 2});
     SNK_CHECK(91);
-    snakehead::print(tmp_1, union_text_(holder_1->p));
+    snakehead::print(snk_u, union_text_(holder_1->p));
     if (a->next != nullptr) {
         a->unlink();
         SNK_CHECK(93);

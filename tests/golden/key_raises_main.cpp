@@ -5,5 +5,5 @@ import key_raises;
 
 int main(int argc, char** argv)
 {
-    return snakehead::run_main(snk::key_raises::__snk_start, argc, argv);
+    return snakehead::run_main(snk::key_raises::snk_h_start, argc, argv);
 }

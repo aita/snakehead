@@ -25,16 +25,16 @@ struct Vec {
     double y;
 
     // (tuple order: the first field that differs decides)
-    bool lt_(const Vec& __snk_other) const;
+    bool lt_(const Vec& snk_h_other) const;
 
     // (tuple order: the first field that differs decides)
-    bool le_(const Vec& __snk_other) const;
+    bool le_(const Vec& snk_h_other) const;
 
     // (tuple order: the first field that differs decides)
-    bool gt_(const Vec& __snk_other) const;
+    bool gt_(const Vec& snk_h_other) const;
 
     // (tuple order: the first field that differs decides)
-    bool ge_(const Vec& __snk_other) const;
+    bool ge_(const Vec& snk_h_other) const;
 
     void trace_fields(snakehead::Tracer& t) const;
 };
@@ -82,12 +82,12 @@ struct lambda_closure_4 {
 void main();
 
 // nan_tuples_by_value.py's top, which the initialisation runs.
-void __snk_top();
+void snk_h_top();
 
 // The module's initialisation (nan_tuples_by_value.py's top): it runs once, at the first import of the module (again after one that raised).
-void __snk_init();
+void snk_h_init();
 
 // L17: def main() -> None:
-void __snk_start();
+void snk_h_start();
 
 }  // namespace snk::nan_tuples_by_value

@@ -35,10 +35,10 @@ snakehead::Int check(snakehead::Int n)
     SNK_ENTER();
     if (n > 1) {
         // L11: raise ValueError("too big", n) from KeyError(n)
-        snakehead::ValueError* tmp_1 = snakehead::exception_with<snakehead::ValueError>(snakehead::box(snakehead::str("too big")),
+        snakehead::ValueError* snk_u = snakehead::exception_with<snakehead::ValueError>(snakehead::box(snakehead::str("too big")),
                                                                                         snakehead::box(n));
-        snakehead::KeyError* tmp_2 = snakehead::exception_with<snakehead::KeyError>(snakehead::box(n));
-        SNK_RAISE(snakehead::with_cause(tmp_1, tmp_2), 11);
+        snakehead::KeyError* snk_u_1 = snakehead::exception_with<snakehead::KeyError>(snakehead::box(n));
+        SNK_RAISE(snakehead::with_cause(snk_u, snk_u_1), 11);
     }
     return n;
 }
@@ -70,7 +70,7 @@ void main()
 }
 
 // reraise_uncaught.py's top, which the initialisation runs.
-void __snk_top()
+void snk_h_top()
 {
     static constexpr snakehead::Function fn_{"<module>", "reraise_uncaught.py", 1};
     SNK_FRAME(void);
@@ -80,24 +80,24 @@ void __snk_top()
 }
 
 // The module's initialisation (reraise_uncaught.py's top): it runs once, at the first import of the module (again after one that raised).
-void __snk_init()
+void snk_h_init()
 {
-    static bool __snk_done = false;
-    if (__snk_done) {
+    static bool snk_h_done = false;
+    if (snk_h_done) {
         return;
     }
-    __snk_done = true;
-    __snk_top();
+    snk_h_done = true;
+    snk_h_top();
     if (snakehead::raised()) {
-        __snk_done = false;
+        snk_h_done = false;
     }
 }
 
 // L24: main()
-void __snk_start()
+void snk_h_start()
 {
     SNK_LIB_FRAME(void);
-    ::snk::reraise_uncaught::__snk_init();
+    ::snk::reraise_uncaught::snk_h_init();
     SNK_CHECK(24);
 }
 

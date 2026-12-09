@@ -5,5 +5,5 @@ import exception_args_unboxed;
 
 int main(int argc, char** argv)
 {
-    return snakehead::run_main(snk::exception_args_unboxed::__snk_start, argc, argv);
+    return snakehead::run_main(snk::exception_args_unboxed::snk_h_start, argc, argv);
 }

@@ -81,11 +81,11 @@ void main()
     SNK_CHECK(25);
     c->misses = static_cast<std::uint64_t>(1099511627776);
     // L27: print(c.hits, c.misses, total(c), c)
-    std::uint64_t tmp_1 = c->hits;
-    std::uint64_t tmp_2 = c->misses;
+    std::uint64_t snk_u = c->hits;
+    std::uint64_t snk_u_1 = c->misses;
     snakehead::Int total_1 = ::snk::fixed_u64::total(c);
     SNK_CHECK(27);
-    snakehead::print(tmp_1, tmp_2, total_1, c->str_());
+    snakehead::print(snk_u, snk_u_1, total_1, c->str_());
     std::uint64_t big = static_cast<std::uint64_t>(9223372036854775807);
     snakehead::print(big, snakehead::fixed_sub<std::uint64_t>(big, static_cast<std::uint64_t>(1)));
     std::uint64_t w = static_cast<std::uint64_t>(12345);

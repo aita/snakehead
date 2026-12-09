@@ -30,10 +30,10 @@ void Tagged::init_(std::variant<snakehead::Int, snakehead::str, std::monostate> 
 }
 
 // (the __eq__ @dataclass generates)
-bool Tagged::eq_(const Tagged* __snk_other) const
+bool Tagged::eq_(const Tagged* snk_h_other) const
 {
-    return this == __snk_other || snakehead::py_eq(tag,
-                                                   __snk_other->tag) && snakehead::py_eq(items, __snk_other->items);
+    return this == snk_h_other || snakehead::py_eq(tag,
+                                                   snk_h_other->tag) && snakehead::py_eq(items, snk_h_other->items);
 }
 
 void Tagged::trace_fields(snakehead::Tracer& t) const
@@ -225,15 +225,15 @@ void main()
                                                                                        snakehead::str,
                                                                                        std::monostate>{std::in_place_index<0>, 5}};
     // L68: print([describe(k) for k in keys])
-    snakehead::list<snakehead::str> __snk_comp_68_10;
-    for (std::variant<snakehead::Int, snakehead::str, std::monostate> __snk_v_k_68_10 : keys) {
+    snakehead::list<snakehead::str> snk_h_comp_68_10;
+    for (std::variant<snakehead::Int, snakehead::str, std::monostate> snk_h_v_k_68_10 : keys) {
         SNK_SAFEPOINT(68);
         // L68: [describe(k) for k in keys])
-        snakehead::str describe_1 = ::snk::union_operations::describe(__snk_v_k_68_10);
+        snakehead::str describe_1 = ::snk::union_operations::describe(snk_h_v_k_68_10);
         SNK_CHECK(68);
-        __snk_comp_68_10.append(describe_1);
+        snk_h_comp_68_10.append(describe_1);
     }
-    snakehead::print(__snk_comp_68_10);
+    snakehead::print(snk_h_comp_68_10);
     std::variant<Color, snakehead::Int> shade = std::variant<Color, snakehead::Int>{std::in_place_index<0>,
                                                                                     Color::RED};
     snakehead::print(shade == std::variant<Color,

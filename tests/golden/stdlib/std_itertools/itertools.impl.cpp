@@ -45,11 +45,11 @@ namespace snk::itertools {
 count::count(snakehead::Int start, snakehead::Int step) : start(start), step(step) {}
 
 // The machine: runs to the next yield (true) or to the end (false).
-bool count::__snk_step(snakehead::Int& out)
+bool count::snk_h_step(snakehead::Int& out)
 {
-    const int __snk_resume = state;
+    const int snk_h_resume = state;
     state = snakehead::running_state;
-    switch (__snk_resume) {
+    switch (snk_h_resume) {
     case snakehead::running_state:
         return snakehead::detail::already_running();
     case 0:
@@ -72,10 +72,10 @@ bool count::__snk_step(snakehead::Int& out)
 }
 
 // next() without the running link: for a loop over the generator call, which nothing else holds.
-SNK_ALWAYS_INLINE bool count::__snk_next(snakehead::Int& out)
+SNK_ALWAYS_INLINE bool count::snk_h_next(snakehead::Int& out)
 {
     snakehead::resuming(this);
-    return snakehead::suspending(this, __snk_step(out));
+    return snakehead::suspending(this, snk_h_step(out));
 }
 
 // The next value into `out`, or false when the generator is finished.
@@ -83,7 +83,7 @@ bool count::next(snakehead::Int& out)
 {
     snakehead::RunningLink running_;
     snakehead::link_running(this, running_);
-    const bool yielded_ = __snk_next(out);
+    const bool yielded_ = snk_h_next(out);
     snakehead::unlink_running(running_);
     return yielded_;
 }

@@ -42,19 +42,19 @@ snakehead::Int rebind();
 snakehead::Int rebind_list();
 
 // The module variables that hold references: roots of the collector.
-inline void __snk_trace(snakehead::Tracer& __snk_tracer, void*) noexcept
+inline void snk_h_trace(snakehead::Tracer& snk_h_tracer, void*) noexcept
 {
-    snakehead::trace(__snk_tracer, gv);
-    snakehead::trace(__snk_tracer, gl);
+    snakehead::trace(snk_h_tracer, gv);
+    snakehead::trace(snk_h_tracer, gl);
 }
 
 // global_aug_order.py's top, which the initialisation runs.
-void __snk_top();
+void snk_h_top();
 
 // The module's initialisation (global_aug_order.py's top): it runs once, at the first import of the module (again after one that raised).
-void __snk_init();
+void snk_h_init();
 
 // L10: gx:
-void __snk_start();
+void snk_h_start();
 
 }  // namespace snk::global_aug_order

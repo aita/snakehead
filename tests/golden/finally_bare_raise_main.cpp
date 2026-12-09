@@ -5,5 +5,5 @@ import finally_bare_raise;
 
 int main(int argc, char** argv)
 {
-    return snakehead::run_main(snk::finally_bare_raise::__snk_start, argc, argv);
+    return snakehead::run_main(snk::finally_bare_raise::snk_h_start, argc, argv);
 }

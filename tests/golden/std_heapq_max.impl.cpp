@@ -81,19 +81,19 @@ void main()
         SNK_CHECK(32);
     }
     // L33: print([heapq.heappop_max(tasks) for _ in range(4)])
-    snakehead::list<std::pair<snakehead::Int, snakehead::str>> __snk_comp_33_10;
-    for (std::int64_t __snk_v___33_10 = 0; __snk_v___33_10 < 4; ) {
+    snakehead::list<std::pair<snakehead::Int, snakehead::str>> snk_h_comp_33_10;
+    for (std::int64_t snk_h_v_ZuZu33_10 = 0; snk_h_v_ZuZu33_10 < 4; ) {
         SNK_SAFEPOINT(33);
-        const std::int64_t __snk_v___33_10_end_1 = snakehead::range_block_end(__snk_v___33_10, 4,
-                                                                              1);
-        for (; __snk_v___33_10 < __snk_v___33_10_end_1; __snk_v___33_10++) {
+        const std::int64_t snk_h_v_ZuZu33_10_end_1 = snakehead::range_block_end(snk_h_v_ZuZu33_10,
+                                                                                4, 1);
+        for (; snk_h_v_ZuZu33_10 < snk_h_v_ZuZu33_10_end_1; snk_h_v_ZuZu33_10++) {
             // L33: [heapq.heappop_max(tasks) for _ in range(4)])
             std::pair<snakehead::Int, snakehead::str> heappop_max_4 = ::snk::heapq::heappop_max<std::pair<snakehead::Int, snakehead::str>>(tasks);
             SNK_CHECK(33);
-            __snk_comp_33_10.append(heappop_max_4);
+            snk_h_comp_33_10.append(heappop_max_4);
         }
     }
-    snakehead::print(__snk_comp_33_10);
+    snakehead::print(snk_h_comp_33_10);
 }
 
 }  // namespace snk::std_heapq_max

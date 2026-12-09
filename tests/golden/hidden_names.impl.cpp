@@ -12,6 +12,7 @@
 module;
 
 #include <cstdint>
+#include <tuple>
 #include <utility>
 #include "snakehead/check.hpp"
 
@@ -44,12 +45,12 @@ const snakehead::Descriptor Point::descriptor{"Point", nullptr, &Point::gc_type,
 two::two(snakehead::Int n) : n(n) {}
 
 // The machine: runs to the next yield (true) or to the end (false).
-bool two::__snk_step(std::pair<snakehead::Int, snakehead::Int>& out)
+bool two::snk_h_step(std::pair<snakehead::Int, snakehead::Int>& out)
 {
     [[maybe_unused]] static constexpr snakehead::Function fn_{"two", "hidden_names.py", 124};
-    const int __snk_resume = state;
+    const int snk_h_resume = state;
     state = snakehead::running_state;
-    switch (__snk_resume) {
+    switch (snk_h_resume) {
     case snakehead::running_state:
         return snakehead::detail::already_running();
     case 0:
@@ -76,7 +77,7 @@ bool two::__snk_step(std::pair<snakehead::Int, snakehead::Int>& out)
 }
 
 // next() without the running link: for a loop over the generator call, which nothing else holds.
-SNK_ALWAYS_INLINE bool two::__snk_next(std::pair<snakehead::Int, snakehead::Int>& out)
+SNK_ALWAYS_INLINE bool two::snk_h_next(std::pair<snakehead::Int, snakehead::Int>& out)
 {
     if (!snakehead::resume()) {
         if (state != snakehead::running_state)
@@ -85,7 +86,7 @@ SNK_ALWAYS_INLINE bool two::__snk_next(std::pair<snakehead::Int, snakehead::Int>
     }
     snakehead::activation depth_;
     snakehead::resuming(this);
-    return snakehead::suspending(this, __snk_step(out));
+    return snakehead::suspending(this, snk_h_step(out));
 }
 
 // The next value into `out`, or false when the generator is finished.
@@ -93,7 +94,7 @@ bool two::next(std::pair<snakehead::Int, snakehead::Int>& out)
 {
     snakehead::RunningLink running_;
     snakehead::link_running(this, running_);
-    const bool yielded_ = __snk_next(out);
+    const bool yielded_ = snk_h_next(out);
     snakehead::unlink_running(running_);
     return yielded_;
 }
@@ -114,12 +115,12 @@ const snakehead::Descriptor two::descriptor{"two", nullptr, &two::gc_type, nullp
 inner::inner() {}
 
 // The machine: runs to the next yield (true) or to the end (false).
-bool inner::__snk_step(snakehead::Int& out)
+bool inner::snk_h_step(snakehead::Int& out)
 {
     [[maybe_unused]] static constexpr snakehead::Function fn_{"inner", "hidden_names.py", 137};
-    const int __snk_resume = state;
+    const int snk_h_resume = state;
     state = snakehead::running_state;
-    switch (__snk_resume) {
+    switch (snk_h_resume) {
     case snakehead::running_state:
         return snakehead::detail::already_running();
     case 0:
@@ -143,7 +144,7 @@ bool inner::__snk_step(snakehead::Int& out)
 }
 
 // next() without the running link: for a loop over the generator call, which nothing else holds.
-SNK_ALWAYS_INLINE bool inner::__snk_next(snakehead::Int& out)
+SNK_ALWAYS_INLINE bool inner::snk_h_next(snakehead::Int& out)
 {
     if (!snakehead::resume()) {
         if (state != snakehead::running_state)
@@ -152,7 +153,7 @@ SNK_ALWAYS_INLINE bool inner::__snk_next(snakehead::Int& out)
     }
     snakehead::activation depth_;
     snakehead::resuming(this);
-    return snakehead::suspending(this, __snk_step(out));
+    return snakehead::suspending(this, snk_h_step(out));
 }
 
 // The next value into `out`, or false when the generator is finished.
@@ -160,7 +161,7 @@ bool inner::next(snakehead::Int& out)
 {
     snakehead::RunningLink running_;
     snakehead::link_running(this, running_);
-    const bool yielded_ = __snk_next(out);
+    const bool yielded_ = snk_h_next(out);
     snakehead::unlink_running(running_);
     return yielded_;
 }
@@ -179,12 +180,12 @@ const snakehead::Descriptor inner::descriptor{"inner", nullptr, &inner::gc_type,
 outer::outer() {}
 
 // The machine: runs to the next yield (true) or to the end (false).
-bool outer::__snk_step(snakehead::Int& out)
+bool outer::snk_h_step(snakehead::Int& out)
 {
     [[maybe_unused]] static constexpr snakehead::Function fn_{"outer", "hidden_names.py", 142};
-    const int __snk_resume = state;
+    const int snk_h_resume = state;
     state = snakehead::running_state;
-    switch (__snk_resume) {
+    switch (snk_h_resume) {
     case snakehead::running_state:
         return snakehead::detail::already_running();
     case 0:
@@ -202,9 +203,9 @@ bool outer::__snk_step(snakehead::Int& out)
             state = -1;
             return snakehead::raised_out(this);
         }
-        __snk_result_145_12 = inner_1->returned;
+        snk_h_result_145_12 = inner_1->returned;
         // L145: return (yield from inner())
-        returned = __snk_result_145_12;
+        returned = snk_h_result_145_12;
         state = -1;
         return false;
     }
@@ -213,7 +214,7 @@ bool outer::__snk_step(snakehead::Int& out)
 }
 
 // next() without the running link: for a loop over the generator call, which nothing else holds.
-SNK_ALWAYS_INLINE bool outer::__snk_next(snakehead::Int& out)
+SNK_ALWAYS_INLINE bool outer::snk_h_next(snakehead::Int& out)
 {
     if (!snakehead::resume()) {
         if (state != snakehead::running_state)
@@ -222,7 +223,7 @@ SNK_ALWAYS_INLINE bool outer::__snk_next(snakehead::Int& out)
     }
     snakehead::activation depth_;
     snakehead::resuming(this);
-    return snakehead::suspending(this, __snk_step(out));
+    return snakehead::suspending(this, snk_h_step(out));
 }
 
 // The next value into `out`, or false when the generator is finished.
@@ -230,7 +231,7 @@ bool outer::next(snakehead::Int& out)
 {
     snakehead::RunningLink running_;
     snakehead::link_running(this, running_);
-    const bool yielded_ = __snk_next(out);
+    const bool yielded_ = snk_h_next(out);
     snakehead::unlink_running(running_);
     return yielded_;
 }
@@ -239,7 +240,7 @@ void outer::trace_fields(snakehead::Tracer& t) const
 {
     snakehead::Generator<snakehead::Int, snakehead::NoneType, snakehead::str>::trace_fields(t);
     snakehead::trace(t, this->result_145_12);
-    snakehead::trace(t, this->__snk_result_145_12);
+    snakehead::trace(t, this->snk_h_result_145_12);
     snakehead::trace(t, this->inner_1);
 }
 
@@ -259,16 +260,16 @@ void comp_nested()
     snakehead::Int n = snakehead::len(_comp_17_12);
     snakehead::Int k = 1;
     if (k > 0) {
-        snakehead::list<snakehead::Int> __snk_comp_17_12;
-        for (std::int64_t __snk_v_j_17_12 = 0; __snk_v_j_17_12 < n; ) {
+        snakehead::list<snakehead::Int> snk_h_comp_17_12;
+        for (std::int64_t snk_h_v_j_17_12 = 0; snk_h_v_j_17_12 < n; ) {
             SNK_SAFEPOINT(17);
-            const std::int64_t __snk_v_j_17_12_end_1 = snakehead::range_block_end(__snk_v_j_17_12,
+            const std::int64_t snk_h_v_j_17_12_end_1 = snakehead::range_block_end(snk_h_v_j_17_12,
                                                                                   n.value(), 1);
-            for (; __snk_v_j_17_12 < __snk_v_j_17_12_end_1; __snk_v_j_17_12++) {
-                __snk_comp_17_12.append(_comp_17_12.unchecked(__snk_v_j_17_12));
+            for (; snk_h_v_j_17_12 < snk_h_v_j_17_12_end_1; snk_h_v_j_17_12++) {
+                snk_h_comp_17_12.append(_comp_17_12.unchecked(snk_h_v_j_17_12));
             }
         }
-        snakehead::list<snakehead::Int> r = __snk_comp_17_12;
+        snakehead::list<snakehead::Int> r = snk_h_comp_17_12;
         snakehead::print(r);
     }
 }
@@ -281,16 +282,16 @@ void comp_same_block()
     SNK_ENTER();
     snakehead::list<snakehead::Int> _comp_24_8{10, 20, 30, 40};
     snakehead::Int n = snakehead::len(_comp_24_8);
-    snakehead::list<snakehead::Int> __snk_comp_24_8;
-    for (std::int64_t __snk_v_j_24_8 = 0; __snk_v_j_24_8 < n; ) {
+    snakehead::list<snakehead::Int> snk_h_comp_24_8;
+    for (std::int64_t snk_h_v_j_24_8 = 0; snk_h_v_j_24_8 < n; ) {
         SNK_SAFEPOINT(24);
-        const std::int64_t __snk_v_j_24_8_end_1 = snakehead::range_block_end(__snk_v_j_24_8,
+        const std::int64_t snk_h_v_j_24_8_end_1 = snakehead::range_block_end(snk_h_v_j_24_8,
                                                                              n.value(), 1);
-        for (; __snk_v_j_24_8 < __snk_v_j_24_8_end_1; __snk_v_j_24_8++) {
-            __snk_comp_24_8.append(_comp_24_8.unchecked(__snk_v_j_24_8));
+        for (; snk_h_v_j_24_8 < snk_h_v_j_24_8_end_1; snk_h_v_j_24_8++) {
+            snk_h_comp_24_8.append(_comp_24_8.unchecked(snk_h_v_j_24_8));
         }
     }
-    snakehead::list<snakehead::Int> r = __snk_comp_24_8;
+    snakehead::list<snakehead::Int> r = snk_h_comp_24_8;
     snakehead::print(r, _comp_24_8);
 }
 
@@ -302,12 +303,12 @@ void comp_variable()
     SNK_ENTER();
     snakehead::Int j_32_8 = 7;
     snakehead::list<snakehead::Int> xs{1, 2, 3};
-    snakehead::list<snakehead::Int> __snk_comp_32_8;
-    for (snakehead::Int __snk_v_j_32_8 : xs) {
+    snakehead::list<snakehead::Int> snk_h_comp_32_8;
+    for (snakehead::Int snk_h_v_j_32_8 : xs) {
         SNK_SAFEPOINT(32);
-        __snk_comp_32_8.append(__snk_v_j_32_8 * j_32_8);
+        snk_h_comp_32_8.append(snk_h_v_j_32_8 * j_32_8);
     }
-    snakehead::list<snakehead::Int> r = __snk_comp_32_8;
+    snakehead::list<snakehead::Int> r = snk_h_comp_32_8;
     snakehead::print(r, j_32_8);
 }
 
@@ -339,10 +340,10 @@ void formatted()
     snakehead::str _arg0_52_8 = "c0";
     snakehead::str _formatted_52_8 = "cf";
     // L52: s = "{} {}".format(len([1, 2]), str(3) + "x")
-    snakehead::Int __snk_arg0_52_8 = snakehead::len(snakehead::list<snakehead::Int>{1, 2});
-    snakehead::str __snk_arg1_52_8 = snakehead::to_str(snakehead::Int(3)) + "x";
-    snakehead::str __snk_formatted_52_8 = snakehead::format(__snk_arg0_52_8, " ", __snk_arg1_52_8);
-    snakehead::str s = __snk_formatted_52_8;
+    snakehead::Int snk_h_arg0_52_8 = snakehead::len(snakehead::list<snakehead::Int>{1, 2});
+    snakehead::str snk_h_arg1_52_8 = snakehead::to_str(snakehead::Int(3)) + "x";
+    snakehead::str snk_h_formatted_52_8 = snakehead::format(snk_h_arg0_52_8, " ", snk_h_arg1_52_8);
+    snakehead::str s = snk_h_formatted_52_8;
     snakehead::print(s, _arg0, _arg1, _formatted, _arg0_52_8, _formatted_52_8);
 }
 
@@ -354,10 +355,10 @@ void reversed_start(snakehead::Int a, snakehead::Int n)
     SNK_ENTER();
     snakehead::Int _start60_22 = -1;
     snakehead::list<snakehead::Int> out_;
-    snakehead::Int __snk_start60_22 = a + 1;
+    snakehead::Int snk_h_start60_22 = a + 1;
     // L60: for i in reversed(range(a + 1, n)):
     //          out.append(i)
-    snakehead::Int i_from_1 = __snk_start60_22;
+    snakehead::Int i_from_1 = snk_h_start60_22;
     snakehead::Int i_to_1 = n;
     snakehead::Int i_by_1 = snakehead::Int(1);
     std::uint64_t i_left_1 = snakehead::range_count(i_from_1, i_to_1, i_by_1);
@@ -381,31 +382,31 @@ void any_all(snakehead::list<snakehead::Int> xs)
     SNK_ENTER();
     snakehead::Int _elt = 99;
     // L68: print(any(iter(xs)), all(iter(xs)), _elt)
-    bool __snk_comp_68_10 = false;
-    for (snakehead::Int __snk_elt_68_10 : xs) {
+    bool snk_h_comp_68_10 = false;
+    for (snakehead::Int snk_h_elt_68_10 : xs) {
         SNK_SAFEPOINT(68);
-        if (__snk_elt_68_10 != 0) {
-            __snk_comp_68_10 = true;
+        if (snk_h_elt_68_10 != 0) {
+            snk_h_comp_68_10 = true;
             break;
         }
     }
-    bool __snk_comp_68_25 = true;
-    for (snakehead::Int __snk_elt_68_25 : xs) {
+    bool snk_h_comp_68_25 = true;
+    for (snakehead::Int snk_h_elt_68_25 : xs) {
         SNK_SAFEPOINT(68);
-        if (!(__snk_elt_68_25 != 0)) {
-            __snk_comp_68_25 = false;
+        if (!(snk_h_elt_68_25 != 0)) {
+            snk_h_comp_68_25 = false;
             break;
         }
     }
-    snakehead::print(__snk_comp_68_10, __snk_comp_68_25, _elt);
+    snakehead::print(snk_h_comp_68_10, snk_h_comp_68_25, _elt);
 }
 
-snakehead::Int lambda_closure_0::operator()(snakehead::str __snk_key)
+snakehead::Int lambda_closure_0::operator()(snakehead::str snk_h_key)
 {
     static constexpr snakehead::Function fn_{"<lambda>", "hidden_names.py", 74};
     SNK_FRAME(snakehead::Int);
     SNK_ENTER();
-    return snakehead::len(__snk_key);
+    return snakehead::len(snk_h_key);
 }
 
 void lambda_closure_0::trace_fields(snakehead::Tracer&) const {}
@@ -435,43 +436,43 @@ void subject_and_parts(Point* p, std::pair<snakehead::Int, snakehead::Int> q,
     snakehead::str _matched_89_4 = "m";
     snakehead::str _subject0_96_4 = "o";
     snakehead::str _value = "v";
-    Point* __snk_subject_89_4 = snakehead::init(point_obj.make(), p->x + 1, p->y);
-    bool __snk_matched_89_4 = false;
-    if (__snk_subject_89_4->x == 1) {
-        snakehead::Int yy = __snk_subject_89_4->y;
+    Point* snk_h_subject_89_4 = snakehead::init(point_obj.make(), p->x + 1, p->y);
+    bool snk_h_matched_89_4 = false;
+    if (snk_h_subject_89_4->x == 1) {
+        snakehead::Int yy = snk_h_subject_89_4->y;
         if (yy > 0) {
-            __snk_matched_89_4 = true;
+            snk_h_matched_89_4 = true;
             snakehead::print("first", yy);
         }
     }
-    if (!__snk_matched_89_4) {
-        if (__snk_subject_89_4->y == 0) {
-            snakehead::Int xx = __snk_subject_89_4->x;
+    if (!snk_h_matched_89_4) {
+        if (snk_h_subject_89_4->y == 0) {
+            snakehead::Int xx = snk_h_subject_89_4->x;
             snakehead::print("second", xx);
         } else {
             snakehead::print("other");
         }
     }
-    snakehead::Int __snk_subject0_96_4 = std::get<0>(q);
-    snakehead::Int __snk_subject1_96_4 = std::get<1>(q);
+    snakehead::Int snk_h_subject0_96_4 = std::get<0>(q);
+    snakehead::Int snk_h_subject1_96_4 = std::get<1>(q);
     snakehead::Int b;
-    if (__snk_subject0_96_4 == 0) {
-        b = __snk_subject1_96_4;
+    if (snk_h_subject0_96_4 == 0) {
+        b = snk_h_subject1_96_4;
         snakehead::print("zero", b);
     } else {
-        snakehead::Int a = __snk_subject0_96_4;
-        b = __snk_subject1_96_4;
+        snakehead::Int a = snk_h_subject0_96_4;
+        b = snk_h_subject1_96_4;
         snakehead::print("pair", a, b);
     }
     if (d.contains("a") && d["a"] == 1) {
-        snakehead::dict<snakehead::str, snakehead::Int> __snk_comp_102_13;
-        for (auto [__snk_rest_key_102_13, __snk_rest_value_102_13] : d.items()) {
+        snakehead::dict<snakehead::str, snakehead::Int> snk_h_comp_102_13;
+        for (auto [snk_h_rest_key_102_13, snk_h_rest_value_102_13] : d.items()) {
             SNK_SAFEPOINT(102);
-            if (__snk_rest_key_102_13 != "a") {
-                __snk_comp_102_13.set(__snk_rest_key_102_13, __snk_rest_value_102_13);
+            if (snk_h_rest_key_102_13 != "a") {
+                snk_h_comp_102_13.set(snk_h_rest_key_102_13, snk_h_rest_value_102_13);
             }
         }
-        snakehead::dict<snakehead::str, snakehead::Int> rest = __snk_comp_102_13;
+        snakehead::dict<snakehead::str, snakehead::Int> rest = snk_h_comp_102_13;
         snakehead::print("rest", rest);
     } else {
         snakehead::print("no a");
@@ -508,16 +509,19 @@ void new_spellings()
     static constexpr snakehead::Function fn_{"new_spellings", "hidden_names.py", 116};
     SNK_FRAME(void);
     SNK_ENTER();
-    auto [snk_comp_120_8__, snk_v_x_120_8__] = std::pair<snakehead::list<snakehead::Int>, snakehead::Int>{snakehead::list<snakehead::Int>{1, 2},
-                                                                                                          5};
+    auto [snk_u_snk_h_comp_120_8, snk_u_snk_h_v_x_120_8, snk_u_ZuZusnk_comp_120_8, snk_u_ZuZusnk_v_x_120_8] = std::tuple<snakehead::list<snakehead::Int>, snakehead::Int, snakehead::list<snakehead::Int>, snakehead::Int>{snakehead::list<snakehead::Int>{1, 2},
+                                                                                                                                                                                                                           5,
+                                                                                                                                                                                                                           snakehead::list<snakehead::Int>{3},
+                                                                                                                                                                                                                           6};
     snakehead::list<snakehead::Int> xs{1, 2, 3};
-    snakehead::list<snakehead::Int> __snk_comp_120_8;
-    for (snakehead::Int __snk_v_x_120_8 : xs) {
+    snakehead::list<snakehead::Int> snk_h_comp_120_8;
+    for (snakehead::Int snk_h_v_x_120_8 : xs) {
         SNK_SAFEPOINT(120);
-        __snk_comp_120_8.append(__snk_v_x_120_8 + 1);
+        snk_h_comp_120_8.append(snk_h_v_x_120_8 + 1);
     }
-    snakehead::list<snakehead::Int> r = __snk_comp_120_8;
-    snakehead::print(r, snk_comp_120_8__, snk_v_x_120_8__);
+    snakehead::list<snakehead::Int> r = snk_h_comp_120_8;
+    snakehead::print(r, snk_u_snk_h_comp_120_8, snk_u_snk_h_v_x_120_8, snk_u_ZuZusnk_comp_120_8,
+                     snk_u_ZuZusnk_v_x_120_8);
 }
 
 // L129: def gen_item() -> None:
@@ -528,11 +532,11 @@ void gen_item()
     SNK_ENTER();
     snakehead::str _item132_8 = "mine";
     snakehead::Int total = 0;
-    std::pair<snakehead::Int, snakehead::Int> __snk_item132_8;
+    std::pair<snakehead::Int, snakehead::Int> snk_h_item132_8;
     ::snk::hidden_names::two* two_1 = snakehead::make<::snk::hidden_names::two>(3);
-    while (two_1->__snk_next(__snk_item132_8)) {
+    while (two_1->snk_h_next(snk_h_item132_8)) {
         SNK_SAFEPOINT(132);
-        auto [a, b] = __snk_item132_8;
+        auto [a, b] = snk_h_item132_8;
         total += a + b;
     }
     SNK_CHECK(132);
@@ -547,16 +551,16 @@ void suspend_result()
     SNK_ENTER();
     snakehead::Generator<snakehead::Int, snakehead::NoneType, snakehead::str>* g = snakehead::make<::snk::hidden_names::outer>();
     // L150: print(list(g))
-    snakehead::list<snakehead::Int> __snk_comp_150_15;
-    snakehead::Int __snk_elt_150_15;
+    snakehead::list<snakehead::Int> snk_h_comp_150_15;
+    snakehead::Int snk_h_elt_150_15;
     // L150: g))
     snakehead::Generator<snakehead::Int, snakehead::NoneType, snakehead::str>* generator_1 = g;
-    while (generator_1->next(__snk_elt_150_15)) {
+    while (generator_1->next(snk_h_elt_150_15)) {
         SNK_SAFEPOINT(150);
-        __snk_comp_150_15.append(__snk_elt_150_15);
+        snk_h_comp_150_15.append(snk_h_elt_150_15);
     }
     SNK_CHECK(150);
-    snakehead::print(__snk_comp_150_15);
+    snakehead::print(snk_h_comp_150_15);
 }
 
 // L153: def nested_parts(xs: list[list[int]]) -> None:
@@ -566,21 +570,21 @@ void nested_parts(snakehead::list<snakehead::list<snakehead::Int>> xs)
     SNK_FRAME(void);
     SNK_ENTER();
     auto [_item_156_14, _matched_155_4] = std::pair<snakehead::str, snakehead::str>{"o", "m"};
-    bool __snk_matched_155_4 = false;
+    bool snk_h_matched_155_4 = false;
     if (snakehead::len(xs) == 2) {
-        snakehead::list<snakehead::Int> __snk_part_item_156_14 = xs[0];
-        if (snakehead::len(__snk_part_item_156_14) == 2) {
-            snakehead::list<snakehead::Int> __snk_part_item_156_22 = xs[1];
-            if (snakehead::len(__snk_part_item_156_22) == 1) {
-                snakehead::Int a = __snk_part_item_156_14[0];
-                snakehead::Int b = __snk_part_item_156_14[1];
-                snakehead::Int c = __snk_part_item_156_22[0];
-                __snk_matched_155_4 = true;
+        snakehead::list<snakehead::Int> snk_h_part_item_156_14 = xs[0];
+        if (snakehead::len(snk_h_part_item_156_14) == 2) {
+            snakehead::list<snakehead::Int> snk_h_part_item_156_22 = xs[1];
+            if (snakehead::len(snk_h_part_item_156_22) == 1) {
+                snakehead::Int a = snk_h_part_item_156_14[0];
+                snakehead::Int b = snk_h_part_item_156_14[1];
+                snakehead::Int c = snk_h_part_item_156_22[0];
+                snk_h_matched_155_4 = true;
                 snakehead::print("nested", a, b, c);
             }
         }
     }
-    if (!__snk_matched_155_4) {
+    if (!snk_h_matched_155_4) {
         snakehead::print("other");
     }
     snakehead::print(_item_156_14, _matched_155_4);

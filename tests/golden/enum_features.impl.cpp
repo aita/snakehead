@@ -58,27 +58,27 @@ void main()
     if (!(enum_value_(none) != 0)) {
         snakehead::print("empty");
     }
-    snakehead::list<Perm> __snk_comp_79_12;
-    for (Perm __snk_v_p_79_12 : enum_members_(Perm{})) {
+    snakehead::list<Perm> snk_h_comp_79_12;
+    for (Perm snk_h_v_p_79_12 : enum_members_(Perm{})) {
         SNK_SAFEPOINT(79);
-        __snk_comp_79_12.append(__snk_v_p_79_12);
+        snk_h_comp_79_12.append(snk_h_v_p_79_12);
     }
-    snakehead::list<Perm> perms = __snk_comp_79_12;
+    snakehead::list<Perm> perms = snk_h_comp_79_12;
     // L80: print(~Perm.R, ~rw, rw ^ Perm.RW, Perm(5), Perm["RW"], perms, len(Perm))
-    Perm tmp_1 = enum_invert_(Perm::R);
-    Perm tmp_2 = enum_invert_(rw);
-    Perm tmp_3 = rw ^ Perm::RW;
+    Perm snk_u = enum_invert_(Perm::R);
+    Perm snk_u_1 = enum_invert_(rw);
+    Perm snk_u_2 = rw ^ Perm::RW;
     std::int64_t member_1 = enum_index_(Perm{}, 5);
     if (member_1 < 0) {
         snakehead::fault(snakehead::FaultKind::ValueError, enum_missing_(Perm{}, 5, 80));
     }
-    snakehead::print(tmp_1, tmp_2, tmp_3, static_cast<Perm>(member_1), Perm::RW, perms, 3);
-    snakehead::list<std::variant<snakehead::str, std::monostate>> __snk_comp_81_12;
-    for (Perm __snk_v_m_81_12 : enum_members_(Perm{})) {
+    snakehead::print(snk_u, snk_u_1, snk_u_2, static_cast<Perm>(member_1), Perm::RW, perms, 3);
+    snakehead::list<std::variant<snakehead::str, std::monostate>> snk_h_comp_81_12;
+    for (Perm snk_h_v_m_81_12 : enum_members_(Perm{})) {
         SNK_SAFEPOINT(81);
-        __snk_comp_81_12.append(enum_name_or_none_(__snk_v_m_81_12));
+        snk_h_comp_81_12.append(enum_name_or_none_(snk_h_v_m_81_12));
     }
-    snakehead::list<std::variant<snakehead::str, std::monostate>> names = __snk_comp_81_12;
+    snakehead::list<std::variant<snakehead::str, std::monostate>> names = snk_h_comp_81_12;
     // L82: print(describe(rx), describe(Perm.RW), names)
     snakehead::str describe_1 = ::snk::enum_features::describe(rx);
     SNK_CHECK(82);
@@ -90,45 +90,46 @@ void main()
     snakehead::print(flags[Perm::RW], flags.contains(Perm::R | Perm::W));
     Mode m = Mode::A | Mode::C;
     // L86: print(m, repr(m), m.name, m + 1, m | 4, repr(Mode.A | 4), ~Mode.A, repr(~Mode.A), Mode(16))
-    snakehead::str tmp_4 = snakehead::str(repr_text(m));
-    std::variant<snakehead::str, std::monostate> tmp_5 = enum_name_or_none_(m);
-    snakehead::Int tmp_6 = enum_value_(m) + 1;
+    snakehead::str snk_u_3 = snakehead::str(repr_text(m));
+    std::variant<snakehead::str, std::monostate> snk_u_4 = enum_name_or_none_(m);
+    snakehead::Int snk_u_5 = enum_value_(m) + 1;
     std::int64_t member_2 = enum_index_(Mode{}, 4);
     if (member_2 < 0) {
         snakehead::fault(snakehead::FaultKind::ValueError, enum_missing_(Mode{}, 4, 86));
     }
-    Mode tmp_7 = m | static_cast<Mode>(member_2);
-    Mode tmp_8 = Mode::A;
+    Mode snk_u_6 = m | static_cast<Mode>(member_2);
+    Mode tmp_1 = Mode::A;
     std::int64_t member_3 = enum_index_(Mode{}, 4);
     if (member_3 < 0) {
         snakehead::fault(snakehead::FaultKind::ValueError, enum_missing_(Mode{}, 4, 86));
     }
-    snakehead::str tmp_9 = snakehead::str(repr_text(tmp_8 | static_cast<Mode>(member_3)));
-    Mode tmp_10 = enum_invert_(Mode::A);
-    snakehead::str tmp_11 = snakehead::str(repr_text(enum_invert_(Mode::A)));
+    snakehead::str snk_u_7 = snakehead::str(repr_text(tmp_1 | static_cast<Mode>(member_3)));
+    Mode snk_u_8 = enum_invert_(Mode::A);
+    snakehead::str snk_u_9 = snakehead::str(repr_text(enum_invert_(Mode::A)));
     std::int64_t member_4 = enum_index_(Mode{}, 16);
     if (member_4 < 0) {
         snakehead::fault(snakehead::FaultKind::ValueError, enum_missing_(Mode{}, 16, 86));
     }
-    snakehead::print(m, tmp_4, union_text_(tmp_5), tmp_6, tmp_7, tmp_9, tmp_10, tmp_11,
+    snakehead::print(m, snk_u_3, union_text_(snk_u_4), snk_u_5, snk_u_6, snk_u_7, snk_u_8, snk_u_9,
                      static_cast<Mode>(member_4));
     snakehead::print(snakehead::format(m), snakehead::format(rw), m & Mode::B,
                      enum_value_(Mode::B) * 2, enum_value_(Mode::B) * 2);
-    snakehead::list<Color> __snk_comp_88_13;
-    for (Color __snk_v_c_88_13 : enum_members_(Color{})) {
+    snakehead::list<Color> snk_h_comp_88_13;
+    for (Color snk_h_v_c_88_13 : enum_members_(Color{})) {
         SNK_SAFEPOINT(88);
-        __snk_comp_88_13.append(__snk_v_c_88_13);
+        snk_h_comp_88_13.append(snk_h_v_c_88_13);
     }
-    snakehead::list<Color> colors = __snk_comp_88_13;
+    snakehead::list<Color> colors = snk_h_comp_88_13;
     Color crimson = Color::RED;
     // L90: print(crimson, crimson is Color.RED, Color.LIME.name, Color(2), Color["CRIMSON"], len(Color), colors)
-    bool tmp_12 = crimson == Color::RED;
-    snakehead::str tmp_13 = snakehead::str(enum_name_(Color::GREEN));
+    bool snk_u_10 = crimson == Color::RED;
+    snakehead::str snk_u_11 = snakehead::str(enum_name_(Color::GREEN));
     int member_5 = enum_index_(Color{}, 2);
     if (member_5 < 0) {
         snakehead::fault(snakehead::FaultKind::ValueError, enum_missing_(Color{}, 2, 90));
     }
-    snakehead::print(crimson, tmp_12, tmp_13, static_cast<Color>(member_5), Color::RED, 3, colors);
+    snakehead::print(crimson, snk_u_10, snk_u_11, static_cast<Color>(member_5), Color::RED, 3,
+                     colors);
     // L91: print(Color.parse("blue"), Color.first(), Color.count(), Color.RED.warm, Color.BLUE.warm)
     Color Color_parse_1 = ::snk::enum_features::Color_parse("blue");
     SNK_CHECK(91);
@@ -148,19 +149,19 @@ void main()
     SNK_CHECK(92);
     snakehead::print(Color_mix_1, Color_parse_2);
     // L93: print(Suit.HEARTS, repr(Suit.SPADES), [Suit.HEARTS, Suit.SPADES], f"{Suit.SPADES}", str(Suit.HEARTS))
-    Suit __snk_print_arg0_93_4 = Suit::HEARTS;
-    snakehead::str __snk_print_arg1_93_4 = snakehead::str(repr_text(Suit::SPADES));
-    snakehead::list<Suit> __snk_print_arg2_93_4{Suit::HEARTS, Suit::SPADES};
+    Suit snk_h_print_arg0_93_4 = Suit::HEARTS;
+    snakehead::str snk_h_print_arg1_93_4 = snakehead::str(repr_text(Suit::SPADES));
+    snakehead::list<Suit> snk_h_print_arg2_93_4{Suit::HEARTS, Suit::SPADES};
     // L93: print(Suit.HEARTS, repr(Suit.SPADES), [Suit.HEARTS, Suit.SPADES], f"{Suit.SPADES}", str(Suit.HEARTS))
-    snakehead::str Suit_str__1 = ::snk::enum_features::Suit_str_(Suit::SPADES);
+    snakehead::str Suit_str_1 = ::snk::enum_features::Suit_str_(Suit::SPADES);
     SNK_CHECK(93);
-    snakehead::str __snk_print_arg3_93_4 = snakehead::format(Suit_str__1);
-    snakehead::str __snk_print_arg4_93_4 = ::snk::enum_features::Suit_str_(Suit::HEARTS);
+    snakehead::str snk_h_print_arg3_93_4 = snakehead::format(Suit_str_1);
+    snakehead::str snk_h_print_arg4_93_4 = ::snk::enum_features::Suit_str_(Suit::HEARTS);
     SNK_CHECK(93);
-    snakehead::str __snk_print_text0_93_4 = ::snk::enum_features::Suit_str_(__snk_print_arg0_93_4);
+    snakehead::str snk_h_print_text0_93_4 = ::snk::enum_features::Suit_str_(snk_h_print_arg0_93_4);
     SNK_CHECK(93);
-    snakehead::print(__snk_print_text0_93_4, __snk_print_arg1_93_4, __snk_print_arg2_93_4,
-                     __snk_print_arg3_93_4, __snk_print_arg4_93_4);
+    snakehead::print(snk_h_print_text0_93_4, snk_h_print_arg1_93_4, snk_h_print_arg2_93_4,
+                     snk_h_print_arg3_93_4, snk_h_print_arg4_93_4);
     // L94: print(Perm(8))
     std::int64_t member_6 = enum_index_(Perm{}, 8);
     if (member_6 < 0) {

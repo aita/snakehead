@@ -145,7 +145,7 @@ snakehead::Int load()
     static constexpr snakehead::Function fn_{"load", "initorder.py", 78};
     SNK_FRAME(snakehead::Int);
     SNK_ENTER();
-    ::snk::flaky::__snk_init();
+    ::snk::flaky::snk_h_init();
     SNK_CHECK(79);
     return ::snk::flaky::VALUE;
 }
@@ -182,14 +182,14 @@ void main()
     snakehead::print(::snk::initorder::DOUBLE, ::snk::initorder::TRIPLE,
                      union_text_(::snk::initorder::NOTHING), ::snk::initorder::KINDS.sorted());
     // L94: print(FROM_HANDLER, FROM_CALLBACK, BY_NAME["one"] == ONE, [p.v for p in SORTED], NO_LATER)
-    bool tmp_1 = ::snk::initorder::BY_NAME["one"]->eq_(::snk::initorder::ONE);
-    snakehead::list<snakehead::Int> __snk_comp_94_62;
-    for (Point* __snk_v_p_94_62 : ::snk::initorder::SORTED) {
+    bool snk_u = ::snk::initorder::BY_NAME["one"]->eq_(::snk::initorder::ONE);
+    snakehead::list<snakehead::Int> snk_h_comp_94_62;
+    for (Point* snk_h_v_p_94_62 : ::snk::initorder::SORTED) {
         SNK_SAFEPOINT(94);
-        __snk_comp_94_62.append(__snk_v_p_94_62->v);
+        snk_h_comp_94_62.append(snk_h_v_p_94_62->v);
     }
-    snakehead::print(::snk::initorder::FROM_HANDLER, ::snk::initorder::FROM_CALLBACK, tmp_1,
-                     __snk_comp_94_62, ::snk::initorder::NO_LATER);
+    snakehead::print(::snk::initorder::FROM_HANDLER, ::snk::initorder::FROM_CALLBACK, snk_u,
+                     snk_h_comp_94_62, ::snk::initorder::NO_LATER);
     snakehead::try_(
         [&] {
             SNK_FRAME(void);
@@ -239,14 +239,14 @@ snakehead::Int lambda_closure_2::operator()(Point* p)
 void lambda_closure_2::trace_fields(snakehead::Tracer&) const {}
 
 // initorder.py's top, which the initialisation runs.
-void __snk_top()
+void snk_h_top()
 {
     static constexpr snakehead::Function fn_{"<module>", "initorder.py", 1};
     SNK_FRAME(void);
     SNK_ENTER();
-    ::snk::sizes::__snk_init();
+    ::snk::sizes::snk_h_init();
     SNK_CHECK(13);
-    ::snk::state_::__snk_init();
+    ::snk::state_::snk_h_init();
     SNK_CHECK(15);
     ::snk::initorder::name = snakehead::shaded("module");
     ::snk::initorder::count = snakehead::shaded(snakehead::list<snakehead::Int>{1, 2, 3});
@@ -276,11 +276,11 @@ void __snk_top()
     // L58: SORTED = sorted([Point(2), ONE], key=lambda p: p.v)
     Point* point_2 = snakehead::init(snakehead::make<Point>(), 2);
     SNK_CHECK(58);
-    snakehead::list<Point*> tmp_2 = snakehead::list<Point*>{point_2, ::snk::initorder::ONE};
-    snakehead::fn<snakehead::Int(Point*)> tmp_3 = lambda_closure_2{};
-    snakehead::list<Point*> tmp_4 = snakehead::sorted_by(tmp_2, tmp_3, false);
+    snakehead::list<Point*> snk_u = snakehead::list<Point*>{point_2, ::snk::initorder::ONE};
+    snakehead::fn<snakehead::Int(Point*)> snk_u_1 = lambda_closure_2{};
+    snakehead::list<Point*> tmp_2 = snakehead::sorted_by(snk_u, snk_u_1, false);
     SNK_CHECK(58);
-    ::snk::initorder::SORTED = snakehead::shaded(tmp_4);
+    ::snk::initorder::SORTED = snakehead::shaded(tmp_2);
     SNK_CHECK(58);
     ::snk::initorder::STATE = snakehead::shaded(snakehead::list<snakehead::Int>{1, 2});
     ::snk::initorder::LATE = snakehead::shaded(snakehead::list<snakehead::Int>{3, 4, 5});
@@ -308,29 +308,29 @@ void __snk_top()
 }
 
 // The module's initialisation (initorder.py's top): it runs once, at the first import of the module (again after one that raised).
-void __snk_init()
+void snk_h_init()
 {
-    static bool __snk_done = false;
-    if (__snk_done) {
+    static bool snk_h_done = false;
+    if (snk_h_done) {
         return;
     }
-    __snk_done = true;
-    static bool __snk_rooted = false;
-    if (!__snk_rooted) {
-        __snk_rooted = true;
-        snakehead::add_root_tracer(&__snk_trace, nullptr);
+    snk_h_done = true;
+    static bool snk_h_rooted = false;
+    if (!snk_h_rooted) {
+        snk_h_rooted = true;
+        snakehead::add_root_tracer(&snk_h_trace, nullptr);
     }
-    __snk_top();
+    snk_h_top();
     if (snakehead::raised()) {
-        __snk_done = false;
+        snk_h_done = false;
     }
 }
 
 // L89: def main() -> None:
-void __snk_start()
+void snk_h_start()
 {
     SNK_LIB_FRAME(void);
-    ::snk::initorder::__snk_init();
+    ::snk::initorder::snk_h_init();
     SNK_CHECK(89);
 }
 

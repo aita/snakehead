@@ -41,12 +41,12 @@ void fail_inside();
 void main();
 
 // exception_chaining.py's top, which the initialisation runs.
-void __snk_top();
+void snk_h_top();
 
 // The module's initialisation (exception_chaining.py's top): it runs once, at the first import of the module (again after one that raised).
-void __snk_init();
+void snk_h_init();
 
 // L85: main()
-void __snk_start();
+void snk_h_start();
 
 }  // namespace snk::exception_chaining

@@ -219,14 +219,14 @@ void main()
     snakehead::list<snakehead::Int> xs{1, 2, 3};
     Vec* w = snakehead::init(vec_obj_2.make(), 7.0, 8.0);
     // L74: print(w.x, w.length2())
-    double tmp_1 = w->x;
+    double snk_u = w->x;
     double length2_2 = w->length2();
     SNK_CHECK(74);
-    snakehead::print(tmp_1, length2_2);
+    snakehead::print(snk_u, length2_2);
     // L75: print(xs[int(w.y)])
-    snakehead::Int tmp_2 = snakehead::to_int(w->y);
+    snakehead::Int tmp_1 = snakehead::to_int(w->y);
     SNK_CHECK(75);
-    snakehead::print(xs[tmp_2]);
+    snakehead::print(xs[tmp_1]);
 }
 
 }  // namespace snk::frames

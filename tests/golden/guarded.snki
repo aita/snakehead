@@ -10,4 +10,4 @@ class Box: heap
   def __enter__() -> Box: may raise RecursionError; noalloc; escapes self
   def __exit__(exc_type: type[BaseException] | None, exc: BaseException | None, tb: TracebackType | None) -> None: may raise RecursionError; noalloc
 def $init() -> None: may raise RecursionError; may allocate
-cpp-interface 4390c7216d1e09c67fdf9989b970ec31
+cpp-interface 28103046585894b9193fa662a4fee45b

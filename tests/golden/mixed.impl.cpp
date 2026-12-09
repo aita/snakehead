@@ -79,12 +79,12 @@ const snakehead::Descriptor Node::descriptor{"Node", nullptr, &Node::gc_type, "_
 evens::evens(snakehead::Int n) : n(n) {}
 
 // The machine: runs to the next yield (true) or to the end (false).
-bool evens::__snk_step(snakehead::Int& out)
+bool evens::snk_h_step(snakehead::Int& out)
 {
     [[maybe_unused]] static constexpr snakehead::Function fn_{"evens", "mixed.py", 64};
-    const int __snk_resume = state;
+    const int snk_h_resume = state;
     state = snakehead::running_state;
-    switch (__snk_resume) {
+    switch (snk_h_resume) {
     case snakehead::running_state:
         return snakehead::detail::already_running();
     case 0:
@@ -114,7 +114,7 @@ bool evens::__snk_step(snakehead::Int& out)
 }
 
 // next() without the running link: for a loop over the generator call, which nothing else holds.
-SNK_ALWAYS_INLINE bool evens::__snk_next(snakehead::Int& out)
+SNK_ALWAYS_INLINE bool evens::snk_h_next(snakehead::Int& out)
 {
     if (!snakehead::resume()) {
         if (state != snakehead::running_state)
@@ -123,7 +123,7 @@ SNK_ALWAYS_INLINE bool evens::__snk_next(snakehead::Int& out)
     }
     snakehead::activation depth_;
     snakehead::resuming(this);
-    return snakehead::suspending(this, __snk_step(out));
+    return snakehead::suspending(this, snk_h_step(out));
 }
 
 // The next value into `out`, or false when the generator is finished.
@@ -131,7 +131,7 @@ bool evens::next(snakehead::Int& out)
 {
     snakehead::RunningLink running_;
     snakehead::link_running(this, running_);
-    const bool yielded_ = __snk_next(out);
+    const bool yielded_ = snk_h_next(out);
     snakehead::unlink_running(running_);
     return yielded_;
 }
@@ -239,10 +239,10 @@ void main()
     Item* c = ::snk::mixed::make(5, 0.25, 7);
     SNK_CHECK(75);
     // L76: print(a, b, c)
-    snakehead::str __snk_print_text0_76_4 = a->str_();
-    snakehead::str __snk_print_text1_76_4 = b->str_();
-    snakehead::str __snk_print_text2_76_4 = c->str_();
-    snakehead::print(__snk_print_text0_76_4, __snk_print_text1_76_4, __snk_print_text2_76_4);
+    snakehead::str snk_h_print_text0_76_4 = a->str_();
+    snakehead::str snk_h_print_text1_76_4 = b->str_();
+    snakehead::str snk_h_print_text2_76_4 = c->str_();
+    snakehead::print(snk_h_print_text0_76_4, snk_h_print_text1_76_4, snk_h_print_text2_76_4);
     // L77: print(tick("ab", 2) + tick("cde", 3) * tick("f", 1))
     snakehead::Int tick_1 = ::snk::mixed::tick("ab", 2);
     SNK_CHECK(77);
@@ -269,7 +269,7 @@ void main()
     }
     snakehead::Int v;
     ::snk::mixed::evens* evens_1 = snakehead::make<::snk::mixed::evens>(7);
-    while (evens_1->__snk_next(v)) {
+    while (evens_1->snk_h_next(v)) {
         SNK_SAFEPOINT(83);
         snakehead::print("even", v);
     }

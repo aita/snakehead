@@ -37,10 +37,10 @@ snakehead::str Item::repr_() const
 }
 
 // (the __eq__ @dataclass generates)
-bool Item::eq_(const Item* __snk_other) const
+bool Item::eq_(const Item* snk_h_other) const
 {
-    return this == __snk_other || name == __snk_other->name && kind == __snk_other->kind &&
-           weight == __snk_other->weight;
+    return this == snk_h_other || name == snk_h_other->name && kind == snk_h_other->kind &&
+           weight == snk_h_other->weight;
 }
 
 void Item::trace_fields(snakehead::Tracer& t) const
@@ -88,10 +88,10 @@ snakehead::str Inventory::str_()
 }
 
 // (the __eq__ @dataclass generates)
-bool Inventory::eq_(const Inventory* __snk_other) const
+bool Inventory::eq_(const Inventory* snk_h_other) const
 {
-    return this == __snk_other || owner == __snk_other->owner && snakehead::py_eq(items,
-                                                                                  __snk_other->items) && snakehead::py_eq(tags, __snk_other->tags) && snakehead::py_eq(counts, __snk_other->counts) && snakehead::py_eq(starters, __snk_other->starters) && snakehead::py_eq(slots, __snk_other->slots) && version == __snk_other->version;
+    return this == snk_h_other || owner == snk_h_other->owner && snakehead::py_eq(items,
+                                                                                  snk_h_other->items) && snakehead::py_eq(tags, snk_h_other->tags) && snakehead::py_eq(counts, snk_h_other->counts) && snakehead::py_eq(starters, snk_h_other->starters) && snakehead::py_eq(slots, snk_h_other->slots) && version == snk_h_other->version;
 }
 
 // L40: def add(self, item: Item) -> bool:
@@ -225,9 +225,9 @@ snakehead::str Account::str_()
 }
 
 // (the __eq__ @dataclass generates)
-bool Account::eq_(const Account* __snk_other) const
+bool Account::eq_(const Account* snk_h_other) const
 {
-    return this == __snk_other || owner == __snk_other->owner && cents == __snk_other->cents;
+    return this == snk_h_other || owner == snk_h_other->owner && cents == snk_h_other->cents;
 }
 
 // L74: def __post_init__(self, rate: float, bonus: int) -> None:
@@ -307,9 +307,9 @@ snakehead::str Point::repr_() const
 }
 
 // (the __eq__ @dataclass generates)
-bool Point::eq_(const Point& __snk_other) const
+bool Point::eq_(const Point& snk_h_other) const
 {
-    return x == __snk_other.x && y == __snk_other.y;
+    return x == snk_h_other.x && y == snk_h_other.y;
 }
 
 void Point::trace_fields(snakehead::Tracer& t) const
@@ -450,30 +450,30 @@ void main()
     snakehead::print(Inventory::LIMIT, Inventory::LIMIT);
     Options* o = snakehead::init(options_obj.make(), 80, 24, "main");
     // L129: print(o, Options(height=10, title="t", width=5))
-    Options* __snk_print_arg1_129_4 = snakehead::init(options_obj_1.make(), 5, 10, "t");
-    snakehead::str __snk_print_text0_129_4 = o->str_();
-    snakehead::str __snk_print_text1_129_4 = __snk_print_arg1_129_4->str_();
-    snakehead::print(__snk_print_text0_129_4, __snk_print_text1_129_4);
+    Options* snk_h_print_arg1_129_4 = snakehead::init(options_obj_1.make(), 5, 10, "t");
+    snakehead::str snk_h_print_text0_129_4 = o->str_();
+    snakehead::str snk_h_print_text1_129_4 = snk_h_print_arg1_129_4->str_();
+    snakehead::print(snk_h_print_text0_129_4, snk_h_print_text1_129_4);
     Window* w = snakehead::init(window_obj.make(), "w", 3, 0, false);
     // L131: print(w, Window("v", y=7))
-    Window* __snk_print_arg1_131_4 = snakehead::init(window_obj_1.make(), "v", 0, 7, true);
-    snakehead::str __snk_print_text0_131_4 = w->str_();
-    snakehead::str __snk_print_text1_131_4 = __snk_print_arg1_131_4->str_();
-    snakehead::print(__snk_print_text0_131_4, __snk_print_text1_131_4);
+    Window* snk_h_print_arg1_131_4 = snakehead::init(window_obj_1.make(), "v", 0, 7, true);
+    snakehead::str snk_h_print_text0_131_4 = w->str_();
+    snakehead::str snk_h_print_text1_131_4 = snk_h_print_arg1_131_4->str_();
+    snakehead::print(snk_h_print_text0_131_4, snk_h_print_text1_131_4);
     Account* acc = snakehead::init(account_obj.make(), "ann", 1000, "pw", 0.5, 7);
     SNK_CHECK(133);
     // L134: print(acc, acc.cents)
-    snakehead::Int __snk_print_arg1_134_4 = acc->cents;
-    snakehead::str __snk_print_text0_134_4 = acc->str_();
-    snakehead::print(__snk_print_text0_134_4, __snk_print_arg1_134_4);
+    snakehead::Int snk_h_print_arg1_134_4 = acc->cents;
+    snakehead::str snk_h_print_text0_134_4 = acc->str_();
+    snakehead::print(snk_h_print_text0_134_4, snk_h_print_arg1_134_4);
     // L135: print(Account("bob", 200), Account("bob", 200, bonus=1))
-    Account* __snk_print_arg0_135_4 = snakehead::init(account_obj_1.make(), "bob", 200, "", 0.0, 0);
+    Account* snk_h_print_arg0_135_4 = snakehead::init(account_obj_1.make(), "bob", 200, "", 0.0, 0);
     SNK_CHECK(135);
-    Account* __snk_print_arg1_135_4 = snakehead::init(account_obj_2.make(), "bob", 200, "", 0.0, 1);
+    Account* snk_h_print_arg1_135_4 = snakehead::init(account_obj_2.make(), "bob", 200, "", 0.0, 1);
     SNK_CHECK(135);
-    snakehead::str __snk_print_text0_135_4 = __snk_print_arg0_135_4->str_();
-    snakehead::str __snk_print_text1_135_4 = __snk_print_arg1_135_4->str_();
-    snakehead::print(__snk_print_text0_135_4, __snk_print_text1_135_4);
+    snakehead::str snk_h_print_text0_135_4 = snk_h_print_arg0_135_4->str_();
+    snakehead::str snk_h_print_text1_135_4 = snk_h_print_arg1_135_4->str_();
+    snakehead::print(snk_h_print_text0_135_4, snk_h_print_text1_135_4);
     // L136: print(acc == Account("ann", 1507, "other"))
     Account* account_1 = snakehead::init(account_obj_3.make(), "ann", 1507, "other", 0.0, 0);
     SNK_CHECK(136);
@@ -485,17 +485,17 @@ void main()
     snakehead::print(scaled_1, Size::SCALE, s->str_());
     Size* t = snakehead::init(size_obj_1.make(), s->w, 10, s->unit);
     // L141: print(t, s, replace(t, unit="em", w=1))
-    Size* __snk_print_arg2_141_4 = snakehead::init(size_obj_2.make(), 1, t->h, "em");
-    snakehead::str __snk_print_text0_141_4 = t->str_();
-    snakehead::str __snk_print_text1_141_4 = s->str_();
-    snakehead::str __snk_print_text2_141_4 = __snk_print_arg2_141_4->str_();
-    snakehead::print(__snk_print_text0_141_4, __snk_print_text1_141_4, __snk_print_text2_141_4);
+    Size* snk_h_print_arg2_141_4 = snakehead::init(size_obj_2.make(), 1, t->h, "em");
+    snakehead::str snk_h_print_text0_141_4 = t->str_();
+    snakehead::str snk_h_print_text1_141_4 = s->str_();
+    snakehead::str snk_h_print_text2_141_4 = snk_h_print_arg2_141_4->str_();
+    snakehead::print(snk_h_print_text0_141_4, snk_h_print_text1_141_4, snk_h_print_text2_141_4);
     Account* acc2 = snakehead::init(account_obj_4.make(), acc->owner, 5, acc->secret, 0.0, 2);
     SNK_CHECK(142);
     // L143: print(acc2, acc2.secret)
-    snakehead::str __snk_print_arg1_143_4 = acc2->secret;
-    snakehead::str __snk_print_text0_143_4 = acc2->str_();
-    snakehead::print(__snk_print_text0_143_4, __snk_print_arg1_143_4);
+    snakehead::str snk_h_print_arg1_143_4 = acc2->secret;
+    snakehead::str snk_h_print_text0_143_4 = acc2->str_();
+    snakehead::print(snk_h_print_text0_143_4, snk_h_print_arg1_143_4);
     Point p{1, 2, 9};
     Point q{p.x, 5, p.label};
     snakehead::print(p, q, p.eq_(Point{1, 2, 0}), std::tuple<snakehead::Int, snakehead::Int,
@@ -514,11 +514,11 @@ void main()
                                                                                                         {"b", rgb->b}};
     d.set("g", 0);
     // L153: print(d, rgb, asdict(rgb))
-    snakehead::dict<snakehead::str, snakehead::Int> __snk_print_arg2_153_4 = snakehead::dict<snakehead::str, snakehead::Int>{{"r", rgb->r},
+    snakehead::dict<snakehead::str, snakehead::Int> snk_h_print_arg2_153_4 = snakehead::dict<snakehead::str, snakehead::Int>{{"r", rgb->r},
                                                                                                                              {"g", rgb->g},
                                                                                                                              {"b", rgb->b}};
-    snakehead::str __snk_print_text1_153_4 = rgb->str_();
-    snakehead::print(d, __snk_print_text1_153_4, __snk_print_arg2_153_4);
+    snakehead::str snk_h_print_text1_153_4 = rgb->str_();
+    snakehead::print(d, snk_h_print_text1_153_4, snk_h_print_arg2_153_4);
 }
 
 }  // namespace snk::dataclass_fields

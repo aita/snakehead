@@ -144,10 +144,10 @@ struct Point {
     snakehead::str repr_() const;
 
     // (the __eq__ @dataclass generates)
-    bool eq_(const Point& __snk_other) const;
+    bool eq_(const Point& snk_h_other) const;
 
     // (tuple order: the first field that differs decides)
-    bool lt_(const Point& __snk_other) const;
+    bool lt_(const Point& snk_h_other) const;
 
     // L40: def norm1(self) -> int:
     snakehead::Int norm1() const;
@@ -168,13 +168,13 @@ struct Movie : snakehead::Object {
     snakehead::KeyOrder<2> keys_;
 
     // (made from a dict literal or keyword arguments: the keys given, in the order given)
-    Movie(snakehead::KeyOrder<2> __snk_keys, snakehead::str title, snakehead::Int year);
+    Movie(snakehead::KeyOrder<2> snk_h_keys, snakehead::str title, snakehead::Int year);
 
     // (a dict's repr, in the order of its keys)
     snakehead::str repr_() const;
 
     // (== of dicts: the same keys, with equal values)
-    bool eq_(const Movie* __snk_other) const;
+    bool eq_(const Movie* snk_h_other) const;
 
     void trace_fields(snakehead::Tracer& t) const;
 };
@@ -188,7 +188,7 @@ struct Options : snakehead::Object {
     snakehead::KeyOrder<2> keys_;
 
     // (made from a dict literal or keyword arguments: the keys given, in the order given)
-    Options(snakehead::KeyOrder<2> __snk_keys, bool verbose, snakehead::str name);
+    Options(snakehead::KeyOrder<2> snk_h_keys, bool verbose, snakehead::str name);
 
     // (a dict's repr, in the order of its keys)
     snakehead::str repr_() const;
@@ -224,12 +224,12 @@ std::variant<snakehead::str, std::monostate> find(snakehead::Int k, bool missing
 void main();
 
 // features_structural.py's top, which the initialisation runs.
-void __snk_top();
+void snk_h_top();
 
 // The module's initialisation (features_structural.py's top): it runs once, at the first import of the module (again after one that raised).
-void __snk_init();
+void snk_h_init();
 
 // L121: main()
-void __snk_start();
+void snk_h_start();
 
 }  // namespace snk::features_structural

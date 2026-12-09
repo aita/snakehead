@@ -22,7 +22,7 @@ struct A : snakehead::Object {
     virtual double g(double x = 1.5, snakehead::Int k = 2);
 
     // L5: def g(self, x: float = 1.5, *, k: int = 2) -> float:
-    virtual double snk_dflt_g__(snakehead::Int snk_mask__, double x, snakehead::Int k);
+    virtual double snk_h_dflt_g(snakehead::Int snk_h_mask, double x, snakehead::Int k);
 
     void trace_fields(snakehead::Tracer&) const;
 };
@@ -36,7 +36,7 @@ struct D : A {
     double g(double x, snakehead::Int k) override;
 
     // L10: def g(self, x: float, *, k: int) -> float:
-    double snk_dflt_g__(snakehead::Int snk_mask__, double x, snakehead::Int k) override;
+    double snk_h_dflt_g(snakehead::Int snk_h_mask, double x, snakehead::Int k) override;
 
     void trace_fields(snakehead::Tracer& t) const;
 };
@@ -45,12 +45,12 @@ struct D : A {
 void main();
 
 // override_default_dropped.py's top, which the initialisation runs.
-void __snk_top();
+void snk_h_top();
 
 // The module's initialisation (override_default_dropped.py's top): it runs once, at the first import of the module (again after one that raised).
-void __snk_init();
+void snk_h_init();
 
 // L34: main()
-void __snk_start();
+void snk_h_start();
 
 }  // namespace snk::override_default_dropped

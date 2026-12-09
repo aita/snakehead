@@ -61,12 +61,12 @@ snakehead::Int by_len(snakehead::str s)
     return snakehead::len(s);
 }
 
-snakehead::Int lambda_closure_0::operator()(snakehead::str __snk_key)
+snakehead::Int lambda_closure_0::operator()(snakehead::str snk_h_key)
 {
     static constexpr snakehead::Function fn_{"<lambda>", "sequences.py", 48};
     SNK_FRAME(snakehead::Int);
     SNK_ENTER();
-    return snakehead::len(__snk_key);
+    return snakehead::len(snk_h_key);
 }
 
 void lambda_closure_0::trace_fields(snakehead::Tracer&) const {}
@@ -151,22 +151,22 @@ snakehead::Int lambda_closure_8::operator()(Unit* u)
 
 void lambda_closure_8::trace_fields(snakehead::Tracer&) const {}
 
-snakehead::Int lambda_closure_9::operator()(snakehead::str __snk_key)
+snakehead::Int lambda_closure_9::operator()(snakehead::str snk_h_key)
 {
     static constexpr snakehead::Function fn_{"<lambda>", "sequences.py", 62};
     SNK_FRAME(snakehead::Int);
     SNK_ENTER();
-    return snakehead::len(__snk_key);
+    return snakehead::len(snk_h_key);
 }
 
 void lambda_closure_9::trace_fields(snakehead::Tracer&) const {}
 
-snakehead::Int lambda_closure_10::operator()(snakehead::str __snk_key)
+snakehead::Int lambda_closure_10::operator()(snakehead::str snk_h_key)
 {
     static constexpr snakehead::Function fn_{"<lambda>", "sequences.py", 62};
     SNK_FRAME(snakehead::Int);
     SNK_ENTER();
-    return snakehead::len(__snk_key);
+    return snakehead::len(snk_h_key);
 }
 
 void lambda_closure_10::trace_fields(snakehead::Tracer&) const {}
@@ -293,63 +293,63 @@ void main()
                                  snakehead::init(snakehead::make<Unit>(), "c", 5, 0.5),
                                  snakehead::init(snakehead::make<Unit>(), "d", 1, 2.5)};
     // L54: print([u.name for u in sorted(units, key=lambda u: u.hp)])
-    snakehead::list<snakehead::str> __snk_comp_54_10;
+    snakehead::list<snakehead::str> snk_h_comp_54_10;
     // L54: [u.name for u in sorted(units, key=lambda u: u.hp)])
     snakehead::list<Unit*> tmp_19 = snakehead::sorted_by(units, lambda_closure_3{}, false);
     SNK_CHECK(54);
-    for (Unit* __snk_v_u_54_10 : tmp_19) {
+    for (Unit* snk_h_v_u_54_10 : tmp_19) {
         SNK_SAFEPOINT(54);
-        __snk_comp_54_10.append(__snk_v_u_54_10->name);
+        snk_h_comp_54_10.append(snk_h_v_u_54_10->name);
     }
-    snakehead::print(__snk_comp_54_10);
+    snakehead::print(snk_h_comp_54_10);
     // L55: print([u.name for u in sorted(units, key=lambda u: u.speed, reverse=True)])
-    snakehead::list<snakehead::str> __snk_comp_55_10;
+    snakehead::list<snakehead::str> snk_h_comp_55_10;
     // L55: [u.name for u in sorted(units, key=lambda u: u.speed, reverse=True)])
     snakehead::list<Unit*> tmp_20 = snakehead::sorted_by(units, lambda_closure_4{}, true);
     SNK_CHECK(55);
-    for (Unit* __snk_v_u_55_10 : tmp_20) {
+    for (Unit* snk_h_v_u_55_10 : tmp_20) {
         SNK_SAFEPOINT(55);
-        __snk_comp_55_10.append(__snk_v_u_55_10->name);
+        snk_h_comp_55_10.append(snk_h_v_u_55_10->name);
     }
-    snakehead::print(__snk_comp_55_10);
+    snakehead::print(snk_h_comp_55_10);
     // L56: print(max(units, key=score).name, min(units, key=lambda u: u.speed).name)
     Unit* tmp_21 = snakehead::list_max_by(units, ::snk::sequences::score);
     SNK_CHECK(56);
-    snakehead::str tmp_22 = tmp_21->name;
-    Unit* tmp_23 = snakehead::list_min_by(units, lambda_closure_5{});
+    snakehead::str snk_u = tmp_21->name;
+    Unit* tmp_22 = snakehead::list_min_by(units, lambda_closure_5{});
     SNK_CHECK(56);
-    snakehead::str tmp_24 = tmp_23->name;
-    snakehead::print(tmp_22, tmp_24);
+    snakehead::str snk_u_1 = tmp_22->name;
+    snakehead::print(snk_u, snk_u_1);
     // L57: print(max(units, key=lambda u: u.hp).name, min(units, key=lambda u: u.hp).name)
-    Unit* tmp_25 = snakehead::list_max_by(units, lambda_closure_6{});
+    Unit* tmp_23 = snakehead::list_max_by(units, lambda_closure_6{});
     SNK_CHECK(57);
-    snakehead::str tmp_26 = tmp_25->name;
-    Unit* tmp_27 = snakehead::list_min_by(units, lambda_closure_7{});
+    snakehead::str snk_u_2 = tmp_23->name;
+    Unit* tmp_24 = snakehead::list_min_by(units, lambda_closure_7{});
     SNK_CHECK(57);
-    snakehead::str tmp_28 = tmp_27->name;
-    snakehead::print(tmp_26, tmp_28);
+    snakehead::str snk_u_3 = tmp_24->name;
+    snakehead::print(snk_u_2, snk_u_3);
     snakehead::list<Unit*> empty;
     snakehead::list<snakehead::Int> noints;
     Unit* best = snakehead::list_max_by(empty, lambda_closure_8{}, nullptr);
     SNK_CHECK(60);
     // L61: print(best is None, max(empty, default=units[0], key=score).name)
-    Unit* tmp_29 = snakehead::list_max_by(empty, ::snk::sequences::score, units[0]);
+    Unit* tmp_25 = snakehead::list_max_by(empty, ::snk::sequences::score, units[0]);
     SNK_CHECK(61);
-    snakehead::print(best == nullptr, tmp_29->name);
+    snakehead::print(best == nullptr, tmp_25->name);
     // L62: print(min([3, 1, 2], default=0), max(noints, default=7), min(words, key=len), max("ab", "c", "de", key=len))
-    snakehead::Int tmp_30 = snakehead::list_min_or(snakehead::list<snakehead::Int>{3, 1, 2}, 0);
-    snakehead::Int tmp_31 = snakehead::list_max_or(noints, 7);
-    snakehead::str tmp_32 = snakehead::list_min_by(words, lambda_closure_9{});
+    snakehead::Int snk_u_4 = snakehead::list_min_or(snakehead::list<snakehead::Int>{3, 1, 2}, 0);
+    snakehead::Int snk_u_5 = snakehead::list_max_or(noints, 7);
+    snakehead::str tmp_26 = snakehead::list_min_by(words, lambda_closure_9{});
     SNK_CHECK(62);
-    snakehead::str tmp_33 = snakehead::max_by(lambda_closure_10{}, "ab", "c", "de");
+    snakehead::str tmp_27 = snakehead::max_by(lambda_closure_10{}, "ab", "c", "de");
     SNK_CHECK(62);
-    snakehead::print(tmp_30, tmp_31, tmp_32, tmp_33);
+    snakehead::print(snk_u_4, snk_u_5, tmp_26, tmp_27);
     // L63: print(max(3, 1, 2, key=lambda x: -x), min(2.5, 1.5, key=lambda v: v * v))
-    snakehead::Int tmp_34 = snakehead::max_by(lambda_closure_11{}, 3, 1, 2);
+    snakehead::Int tmp_28 = snakehead::max_by(lambda_closure_11{}, 3, 1, 2);
     SNK_CHECK(63);
-    double tmp_35 = snakehead::min_by(lambda_closure_12{}, 2.5, 1.5);
+    double tmp_29 = snakehead::min_by(lambda_closure_12{}, 2.5, 1.5);
     SNK_CHECK(63);
-    snakehead::print(tmp_34, tmp_35);
+    snakehead::print(tmp_28, tmp_29);
     snakehead::list<double> fs = snakehead::list<double>{0.1} * 10;
     snakehead::print(snakehead::list_fsum(fs, 0.0),
                      snakehead::list_fsum(snakehead::list<double>{1e100, 1.0, -1e100}, 0.0),
@@ -358,20 +358,20 @@ void main()
                      snakehead::list_fsum(snakehead::list<double>{-0.0}, 0.0),
                      snakehead::list_fsum(snakehead::list<double>{-0.0}, -0.0));
     // L66: print(sum([1.5, float("inf"), 2.0], 0.0), sum([float("inf"), float("-inf")], 0.0), sum((x / 3 for x in range(10)), 0.0), sum([1, 2], 10))
-    double tmp_36 = snakehead::parse_float("inf");
+    double tmp_30 = snakehead::parse_float("inf");
     SNK_CHECK(66);
-    double tmp_37 = snakehead::list_fsum(snakehead::list<double>{1.5, tmp_36, 2.0}, 0.0);
-    double tmp_38 = snakehead::parse_float("inf");
+    double snk_u_6 = snakehead::list_fsum(snakehead::list<double>{1.5, tmp_30, 2.0}, 0.0);
+    double tmp_31 = snakehead::parse_float("inf");
     SNK_CHECK(66);
-    double tmp_39 = snakehead::parse_float("-inf");
+    double tmp_32 = snakehead::parse_float("-inf");
     SNK_CHECK(66);
-    double tmp_40 = snakehead::list_fsum(snakehead::list<double>{tmp_38, tmp_39}, 0.0);
-    snakehead::list<double> __snk_comp_66_91;
-    for (std::int64_t __snk_v_x_66_91 = 0; __snk_v_x_66_91 < 10; __snk_v_x_66_91++) {
-        __snk_comp_66_91.append(snakehead::truediv(__snk_v_x_66_91, 3));
+    double snk_u_7 = snakehead::list_fsum(snakehead::list<double>{tmp_31, tmp_32}, 0.0);
+    snakehead::list<double> snk_h_comp_66_91;
+    for (std::int64_t snk_h_v_x_66_91 = 0; snk_h_v_x_66_91 < 10; snk_h_v_x_66_91++) {
+        snk_h_comp_66_91.append(snakehead::truediv(snk_h_v_x_66_91, 3));
     }
-    double tmp_41 = snakehead::list_fsum(__snk_comp_66_91, 0.0);
-    snakehead::print(tmp_37, tmp_40, tmp_41,
+    double snk_u_8 = snakehead::list_fsum(snk_h_comp_66_91, 0.0);
+    snakehead::print(snk_u_6, snk_u_7, snk_u_8,
                      snakehead::list_sum(snakehead::list<snakehead::Int>{1, 2}, 10));
     snakehead::print(snakehead::list_fsum(snakehead::list<double>{1e308, 1e308, -1e308}, 0.0),
                      snakehead::list_fsum(snakehead::list<double>{snakehead::fpow(2.0, 53.0), 1.0, 1.0}, 0.0),

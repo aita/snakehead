@@ -5,5 +5,5 @@ import generator_local_rename_collision;
 
 int main(int argc, char** argv)
 {
-    return snakehead::run_main(snk::generator_local_rename_collision::__snk_start, argc, argv);
+    return snakehead::run_main(snk::generator_local_rename_collision::snk_h_start, argc, argv);
 }

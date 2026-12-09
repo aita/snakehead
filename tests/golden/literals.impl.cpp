@@ -204,22 +204,22 @@ void main()
     snakehead::print(j->str_());
     j->mode = snakehead::shaded("fast");
     // L89: print(j.mode, speed(j.mode))
-    snakehead::str tmp_1 = j->mode;
+    snakehead::str snk_u = j->mode;
     snakehead::Int speed_4 = ::snk::literals::speed(j->mode);
     SNK_CHECK(89);
-    snakehead::print(tmp_1, speed_4);
+    snakehead::print(snk_u, speed_4);
     snakehead::list<snakehead::str> modes{"fast", "slow"};
     modes.append("fast");
     // L92: print(modes, [speed(k) for k in modes])
-    snakehead::list<snakehead::Int> __snk_comp_92_17;
-    for (snakehead::str __snk_v_k_92_17 : modes) {
+    snakehead::list<snakehead::Int> snk_h_comp_92_17;
+    for (snakehead::str snk_h_v_k_92_17 : modes) {
         SNK_SAFEPOINT(92);
         // L92: [speed(k) for k in modes])
-        snakehead::Int speed_5 = ::snk::literals::speed(__snk_v_k_92_17);
+        snakehead::Int speed_5 = ::snk::literals::speed(snk_h_v_k_92_17);
         SNK_CHECK(92);
-        __snk_comp_92_17.append(speed_5);
+        snk_h_comp_92_17.append(speed_5);
     }
-    snakehead::print(modes, __snk_comp_92_17);
+    snakehead::print(modes, snk_h_comp_92_17);
     snakehead::dict<snakehead::str, snakehead::Int> counts = snakehead::dict<snakehead::str, snakehead::Int>{{"fast",
                                                                                                               0}};
     counts.set("slow", LIMIT);

@@ -544,14 +544,14 @@ void main()
     SNK_CHECK(167);
     Tried* tried_2 = snakehead::init(tried_obj_1.make(), 4);
     SNK_CHECK(167);
-    bool tmp_1 = tried_2->ok;
+    bool snk_u = tried_2->ok;
     Tried* tried_3 = snakehead::init(tried_obj_2.make(), -3);
     SNK_CHECK(167);
-    snakehead::Int tmp_2 = snakehead::get_field(tried_3, &Base::n, &Base::fields_set_, 0, "n");
+    snakehead::Int snk_u_1 = snakehead::get_field(tried_3, &Base::n, &Base::fields_set_, 0, "n");
     Tried* tried_4 = snakehead::init(tried_obj_3.make(), -3);
     SNK_CHECK(167);
-    bool tmp_3 = tried_4->ok;
-    snakehead::print(show_3, tmp_1, tmp_2, tmp_3);
+    bool snk_u_2 = tried_4->ok;
+    snakehead::print(show_3, snk_u, snk_u_1, snk_u_2);
     // L168: print(show(Within(3)), Within(3).extra)
     Within* within_1 = snakehead::init(within_obj.make(), 3);
     SNK_CHECK(168);
@@ -563,28 +563,28 @@ void main()
     // L169: print(Holder("a", True).n, len(Holder(1, False).items), Holder[int](2, True).label)
     Holder<snakehead::str>* holder_1 = snakehead::init(holder_obj.make(), "a", true);
     SNK_CHECK(169);
-    snakehead::Int tmp_4 = snakehead::get_field(holder_1, &Base::n, &Base::fields_set_, 0, "n");
+    snakehead::Int snk_u_3 = snakehead::get_field(holder_1, &Base::n, &Base::fields_set_, 0, "n");
     Holder<snakehead::Int>* holder_2 = snakehead::init(holder_obj_1.make(), 1, false);
     SNK_CHECK(169);
-    snakehead::Int tmp_5 = snakehead::len(holder_2->items);
+    snakehead::Int snk_u_4 = snakehead::len(holder_2->items);
     Holder<snakehead::Int>* holder_3 = snakehead::init(holder_obj_2.make(), 2, true);
     SNK_CHECK(169);
-    snakehead::str tmp_6 = snakehead::get_field(holder_3, &Base::label, &Base::fields_set_, 1,
-                                                "label");
-    snakehead::print(tmp_4, tmp_5, tmp_6);
+    snakehead::str snk_u_5 = snakehead::get_field(holder_3, &Base::label, &Base::fields_set_, 1,
+                                                  "label");
+    snakehead::print(snk_u_3, snk_u_4, snk_u_5);
     // L170: print(C(True).a, C(False).a, D().d, B().a)
     C* c_1 = snakehead::init(c_obj.make(), true);
     SNK_CHECK(170);
-    snakehead::Int tmp_7 = snakehead::get_field(c_1, &A::a, &A::fields_set_, 0, "a");
+    snakehead::Int snk_u_6 = snakehead::get_field(c_1, &A::a, &A::fields_set_, 0, "a");
     C* c_2 = snakehead::init(c_obj_1.make(), false);
     SNK_CHECK(170);
-    snakehead::Int tmp_8 = snakehead::get_field(c_2, &A::a, &A::fields_set_, 0, "a");
+    snakehead::Int snk_u_7 = snakehead::get_field(c_2, &A::a, &A::fields_set_, 0, "a");
     D* d_1 = snakehead::init(d_obj.make());
     SNK_CHECK(170);
-    snakehead::Int tmp_9 = d_1->d;
+    snakehead::Int snk_u_8 = d_1->d;
     B* b_1 = snakehead::init(b_obj.make());
     SNK_CHECK(170);
-    snakehead::print(tmp_7, tmp_8, tmp_9,
+    snakehead::print(snk_u_6, snk_u_7, snk_u_8,
                      snakehead::get_field(b_1, &A::a, &A::fields_set_, 0, "a"));
     ::snk::super_init_branches::churn(30000);
     SNK_CHECK(171);

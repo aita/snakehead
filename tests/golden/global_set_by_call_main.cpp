@@ -9,5 +9,5 @@ static constexpr snakehead::Function snk_module_{"<module>", "global_set_by_call
 
 int main(int argc, char** argv)
 {
-    return snakehead::run_main(snk::global_set_by_call::__snk_start, argc, argv, &snk_module_, 25);
+    return snakehead::run_main(snk::global_set_by_call::snk_h_start, argc, argv, &snk_module_, 25);
 }

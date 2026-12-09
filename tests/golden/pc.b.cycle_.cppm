@@ -21,22 +21,22 @@ snakehead::Int load();
 snakehead::Int read();
 
 // pc/b.py's top, which the initialisation runs.
-void __snk_top();
+void snk_h_top();
 
 // The module's initialisation (pc/b.py's top): it runs once, at the first import of the module (again after one that raised).
-void __snk_init();
+void snk_h_init();
 
 }  // namespace snk::pc::b
 
 export namespace snk::pc::a {
 
-inline std::int64_t __snk_at{};
+inline std::int64_t snk_h_at{};
 inline snakehead::Int LIMIT{};
 
 // pc/a.py's top, which the initialisation runs.
-void __snk_top();
+void snk_h_top();
 
 // The module's initialisation (pc/a.py's top): it runs once, at the first import of the module (again after one that raised).
-void __snk_init();
+void snk_h_init();
 
 }  // namespace snk::pc::a

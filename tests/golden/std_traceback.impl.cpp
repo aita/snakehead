@@ -231,22 +231,22 @@ void main()
                                                                                                    std::monostate>{std::in_place_index<1>});
             SNK_CHECK(79);
             // L80: print([f.name for f in frames], [f.lineno for f in frames], [f.line for f in frames])
-            snakehead::list<snakehead::str> __snk_comp_80_14;
-            for (::snk::traceback::FrameSummary* __snk_v_f_80_14 : frames) {
+            snakehead::list<snakehead::str> snk_h_comp_80_14;
+            for (::snk::traceback::FrameSummary* snk_h_v_f_80_14 : frames) {
                 SNK_SAFEPOINT(80);
-                __snk_comp_80_14.append(__snk_v_f_80_14->name);
+                snk_h_comp_80_14.append(snk_h_v_f_80_14->name);
             }
-            snakehead::list<std::variant<snakehead::Int, std::monostate>> __snk_comp_80_40;
-            for (::snk::traceback::FrameSummary* __snk_v_f_80_40 : frames) {
+            snakehead::list<std::variant<snakehead::Int, std::monostate>> snk_h_comp_80_40;
+            for (::snk::traceback::FrameSummary* snk_h_v_f_80_40 : frames) {
                 SNK_SAFEPOINT(80);
-                __snk_comp_80_40.append(__snk_v_f_80_40->lineno);
+                snk_h_comp_80_40.append(snk_h_v_f_80_40->lineno);
             }
-            snakehead::list<std::variant<snakehead::str, std::monostate>> __snk_comp_80_68;
-            for (::snk::traceback::FrameSummary* __snk_v_f_80_68 : frames) {
+            snakehead::list<std::variant<snakehead::str, std::monostate>> snk_h_comp_80_68;
+            for (::snk::traceback::FrameSummary* snk_h_v_f_80_68 : frames) {
                 SNK_SAFEPOINT(80);
-                __snk_comp_80_68.append(__snk_v_f_80_68->line);
+                snk_h_comp_80_68.append(snk_h_v_f_80_68->line);
             }
-            snakehead::print(__snk_comp_80_14, __snk_comp_80_40, __snk_comp_80_68);
+            snakehead::print(snk_h_comp_80_14, snk_h_comp_80_40, snk_h_comp_80_68);
             // L81: print(no_paths(traceback.format_tb(tb)))
             snakehead::list<snakehead::str> format_tb_1 = ::snk::traceback::format_tb(tb,
                                                                                       std::variant<snakehead::Int,
@@ -394,7 +394,7 @@ void main()
                                                            std::monostate>{std::in_place_index<1>});
     SNK_CHECK(110);
     // L111: print(repr(made.line), repr(traceback.FrameSummary("f.py", None, "g").line))
-    snakehead::str tmp_1 = snakehead::str(union_repr_(made->line));
+    snakehead::str snk_u = snakehead::str(union_repr_(made->line));
     ::snk::traceback::FrameSummary* framesummary_3 = snakehead::init(snakehead::make<::snk::traceback::FrameSummary>(),
                                                                      "f.py",
                                                                      std::variant<snakehead::Int,
@@ -403,7 +403,7 @@ void main()
                                                                      std::variant<snakehead::str,
                                                                      std::monostate>{std::in_place_index<1>});
     SNK_CHECK(111);
-    snakehead::print(tmp_1, snakehead::str(union_repr_(framesummary_3->line)));
+    snakehead::print(snk_u, snakehead::str(union_repr_(framesummary_3->line)));
     // L112: print(repr(traceback.FrameSummary("f.py", 3, "g", line="  x = 1\n  y = 2").line))
     ::snk::traceback::FrameSummary* framesummary_4 = snakehead::init(snakehead::make<::snk::traceback::FrameSummary>(),
                                                                      "f.py",
@@ -454,33 +454,33 @@ void main()
 }
 
 // std_traceback.py's top, which the initialisation runs.
-void __snk_top()
+void snk_h_top()
 {
     static constexpr snakehead::Function fn_{"<module>", "std_traceback.py", 1};
     SNK_FRAME(void);
     SNK_ENTER();
-    ::snk::traceback::__snk_init();
+    ::snk::traceback::snk_h_init();
 }
 
 // The module's initialisation (std_traceback.py's top): it runs once, at the first import of the module (again after one that raised).
-void __snk_init()
+void snk_h_init()
 {
-    static bool __snk_done = false;
-    if (__snk_done) {
+    static bool snk_h_done = false;
+    if (snk_h_done) {
         return;
     }
-    __snk_done = true;
-    __snk_top();
+    snk_h_done = true;
+    snk_h_top();
     if (snakehead::raised()) {
-        __snk_done = false;
+        snk_h_done = false;
     }
 }
 
 // L69: def main() -> None:
-void __snk_start()
+void snk_h_start()
 {
     SNK_LIB_FRAME(void);
-    ::snk::std_traceback::__snk_init();
+    ::snk::std_traceback::snk_h_init();
     SNK_CHECK(69);
     ::snk::std_traceback::main();
     SNK_CHECK(69);

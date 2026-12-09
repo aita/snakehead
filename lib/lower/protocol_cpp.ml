@@ -12,7 +12,7 @@ open Cnames
 open Comments
 module C = Cppgen.Cpp
 
-let concept_name (p : cls) = Semantic.Names.cpp p.cname ^ "_protocol"
+let concept_name (p : cls) = Semantic.Names.join (Semantic.Names.cpp p.cname) "protocol"
 
 let fname f = Semantic.Names.cpp f.fname
 
@@ -20,7 +20,7 @@ let ret_text t = if t = TNone then "void" else cty t
 
 (* The function giving attribute [f] of a Protocol [p] with its set bit (item 6, Lexpr.field_cpp
    names it too), unqualified. *)
-let attr_fn (p : cls) f = Semantic.Names.cpp p.cname ^ "_" ^ fname f ^ "_"
+let attr_fn (p : cls) f = Semantic.Names.join (Semantic.Names.cpp p.cname) (fname f ^ "_")
 
 let params_text (me : meth) = List.map (fun (q : param) -> param_ty q.pty ^ " " ^ Semantic.Names.cpp q.pname) me.msig.params
 
@@ -33,7 +33,7 @@ let lower_protocol src (p : cls) : C.decl list =
      object's set bit beside the reference, which a read tests (snakehead::proto_get) *)
   let checked = List.filter (fun f -> proto_checked_attr p f.fname) p.fields in
   let refs = List.map (fun f -> C.MField (field_ty f.fty ^ "&", fname f, C.NoInit)) p.fields
-             @ List.map (fun f -> C.MField ("snakehead::SetBit", fname f ^ "_set_", C.NoInit)) checked in
+             @ List.map (fun f -> C.MField ("snakehead::SetBit", Semantic.Names.join (fname f) "set_", C.NoInit)) checked in
   let bit_fns = List.concat_map (fun f ->
       [ C.MBlank; C.MText (Printf.sprintf "snakehead::SetBit %s_set_bit_() const { return %s_set_; }" (fname f) (fname f)) ]) checked in
   let ctor =
@@ -43,9 +43,9 @@ let lower_protocol src (p : cls) : C.decl list =
         C.MFunc { comment = [ "(the attributes: references to the object's own fields" ^ (if checked = [] then ")" else ", and the set bits of those it may not have set)") ];
                   ret = ""; name;
                   params = List.map (fun f -> field_ty f.fty ^ "& " ^ fname f) p.fields
-                           @ List.map (fun f -> "snakehead::SetBit " ^ fname f ^ "_set") checked; qual = "";
+                           @ List.map (fun f -> "snakehead::SetBit " ^ Semantic.Names.join (fname f) "set") checked; qual = "";
                   inits = List.map (fun f -> (fname f, C.Id (fname f))) p.fields
-                          @ List.map (fun f -> (fname f ^ "_set_", C.Id (fname f ^ "_set"))) checked; body = []; fsrc = None;
+                          @ List.map (fun f -> (Semantic.Names.join (fname f) "set_", C.Id (Semantic.Names.join (fname f) "set"))) checked; body = []; fsrc = None;
                   prefix = (if List.length p.fields + List.length checked = 1 then "explicit " else "") } ]
       @ bit_fns in
   let virtuals = List.concat_map (fun (me : meth) ->

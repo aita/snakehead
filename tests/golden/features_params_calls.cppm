@@ -175,18 +175,18 @@ struct lambda_closure_9 {
 void main();
 
 // The module variables that hold references: roots of the collector.
-inline void __snk_trace(snakehead::Tracer& __snk_tracer, void*) noexcept
+inline void snk_h_trace(snakehead::Tracer& snk_h_tracer, void*) noexcept
 {
-    snakehead::trace(__snk_tracer, LABEL);
+    snakehead::trace(snk_h_tracer, LABEL);
 }
 
 // features_params_calls.py's top, which the initialisation runs.
-void __snk_top();
+void snk_h_top();
 
 // The module's initialisation (features_params_calls.py's top): it runs once, at the first import of the module (again after one that raised).
-void __snk_init();
+void snk_h_init();
 
 // L7: COUNTER = 0 LABEL = "start" def bump(step: int = 1) -> int:
-void __snk_start();
+void snk_h_start();
 
 }  // namespace snk::features_params_calls

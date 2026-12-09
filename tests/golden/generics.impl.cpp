@@ -147,11 +147,11 @@ void main()
     snakehead::list<Unit*> alive = ::snk::generics::keep<Unit*>(units, lambda_closure_3{});
     SNK_CHECK(76);
     // L77: print(len(alive), map_list(alive, lambda u: u.name))
-    snakehead::Int tmp_1 = snakehead::len(alive);
+    snakehead::Int snk_u = snakehead::len(alive);
     snakehead::list<snakehead::str> map_list_4 = ::snk::generics::map_list<Unit*, snakehead::str>(alive,
                                                                                                   lambda_closure_4{});
     SNK_CHECK(77);
-    snakehead::print(tmp_1, map_list_4);
+    snakehead::print(snk_u, map_list_4);
     auto [s1, n1] = ::snk::generics::swap<snakehead::Int, snakehead::str>(std::pair<snakehead::Int,
                                                                           snakehead::str>{1, "x"});
     SNK_CHECK(78);
@@ -193,7 +193,7 @@ void main()
     snakehead::print(first_3);
     snakehead::list<snakehead::Int> empty;
     // L87: print(len(sys.argv), first(keep(nums, lambda x: x > 100)) if len(empty) > 0 else last(empty))
-    snakehead::Int tmp_2 = snakehead::len(snakehead::sys::argv);
+    snakehead::Int snk_u_1 = snakehead::len(snakehead::sys::argv);
     snakehead::Int value_1;
     if (snakehead::len(empty) > 0) {
         snakehead::list<snakehead::Int> keep_1 = ::snk::generics::keep<snakehead::Int>(nums,
@@ -207,7 +207,7 @@ void main()
         SNK_CHECK(87);
         value_1 = last_2;
     }
-    snakehead::print(tmp_2, value_1);
+    snakehead::print(snk_u_1, value_1);
 }
 
 }  // namespace snk::generics

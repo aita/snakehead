@@ -87,65 +87,65 @@ void translating()
     SNK_CHECK(28);
     snakehead::print(tmp_2);
     // L29: print(len(drop), drop[ord("c")] is None)
-    snakehead::Int tmp_3 = snakehead::len(drop);
-    snakehead::Int tmp_4 = snakehead::ord("c");
+    snakehead::Int snk_u = snakehead::len(drop);
+    snakehead::Int tmp_3 = snakehead::ord("c");
     SNK_CHECK(29);
-    snakehead::print(tmp_3, drop[tmp_4].index() == 1);
+    snakehead::print(snk_u, drop[tmp_3].index() == 1);
     snakehead::dict<snakehead::str, snakehead::str> words = snakehead::dict<snakehead::str, snakehead::str>{{"é", "e"},
                                                                                                             {"ß", "ss"},
                                                                                                             {"x", ""}};
     snakehead::dict<snakehead::Int, snakehead::str> w = snakehead::str_maketrans(words);
     SNK_CHECK(31);
     // L32: print("ßéxé!".translate(w))
-    snakehead::str tmp_5 = snakehead::str_translate("ßéxé!", w);
+    snakehead::str tmp_4 = snakehead::str_translate("ßéxé!", w);
     SNK_CHECK(32);
-    snakehead::print(tmp_5);
+    snakehead::print(tmp_4);
     // L33: codes: dict[int, int | None] = {ord("1"): ord("一"), ord("2"): None}
-    snakehead::Int tmp_6 = snakehead::ord("1");
+    snakehead::Int tmp_5 = snakehead::ord("1");
     SNK_CHECK(33);
-    snakehead::Int tmp_7 = snakehead::ord("一");
+    snakehead::Int tmp_6 = snakehead::ord("一");
     SNK_CHECK(33);
-    std::variant<snakehead::Int, std::monostate> tmp_8 = std::variant<snakehead::Int, std::monostate>{std::in_place_index<0>,
-                                                                                                      tmp_7};
-    snakehead::Int tmp_9 = snakehead::ord("2");
+    std::variant<snakehead::Int, std::monostate> snk_u_1 = std::variant<snakehead::Int, std::monostate>{std::in_place_index<0>,
+                                                                                                        tmp_6};
+    snakehead::Int tmp_7 = snakehead::ord("2");
     SNK_CHECK(33);
-    snakehead::dict<snakehead::Int, std::variant<snakehead::Int, std::monostate>> codes = snakehead::dict<snakehead::Int, std::variant<snakehead::Int, std::monostate>>{{tmp_6, tmp_8},
-                                                                                                                                                                        {tmp_9, std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>}}};
+    snakehead::dict<snakehead::Int, std::variant<snakehead::Int, std::monostate>> codes = snakehead::dict<snakehead::Int, std::variant<snakehead::Int, std::monostate>>{{tmp_5, snk_u_1},
+                                                                                                                                                                        {tmp_7, std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>}}};
     // L34: print("1212-3".translate(codes))
-    snakehead::str tmp_10 = snakehead::str_translate("1212-3", codes);
+    snakehead::str tmp_8 = snakehead::str_translate("1212-3", codes);
     SNK_CHECK(34);
-    snakehead::print(tmp_10);
+    snakehead::print(tmp_8);
     snakehead::dict<snakehead::Int, snakehead::str> shout = snakehead::dict<snakehead::Int, snakehead::str>{{32, "_"},
                                                                                                             {33, "!!"}};
     // L36: print("hi there!".translate(shout))
-    snakehead::str tmp_11 = snakehead::str_translate("hi there!", shout);
+    snakehead::str tmp_9 = snakehead::str_translate("hi there!", shout);
     SNK_CHECK(36);
-    snakehead::print(tmp_11);
+    snakehead::print(tmp_9);
     // L37: mixed: dict[int, int | str | None] = {ord("a"): "AA", ord("b"): 66, ord("c"): None}
-    snakehead::Int tmp_12 = snakehead::ord("a");
+    snakehead::Int tmp_10 = snakehead::ord("a");
     SNK_CHECK(37);
-    snakehead::Int tmp_13 = snakehead::ord("b");
+    snakehead::Int tmp_11 = snakehead::ord("b");
     SNK_CHECK(37);
-    snakehead::Int tmp_14 = snakehead::ord("c");
+    snakehead::Int tmp_12 = snakehead::ord("c");
     SNK_CHECK(37);
-    snakehead::dict<snakehead::Int, std::variant<snakehead::Int, snakehead::str, std::monostate>> mixed = snakehead::dict<snakehead::Int, std::variant<snakehead::Int, snakehead::str, std::monostate>>{{tmp_12, std::variant<snakehead::Int, snakehead::str, std::monostate>{std::in_place_index<1>, "AA"}},
-                                                                                                                                                                                                        {tmp_13, std::variant<snakehead::Int, snakehead::str, std::monostate>{std::in_place_index<0>, 66}},
-                                                                                                                                                                                                        {tmp_14, std::variant<snakehead::Int, snakehead::str, std::monostate>{std::in_place_index<2>}}};
+    snakehead::dict<snakehead::Int, std::variant<snakehead::Int, snakehead::str, std::monostate>> mixed = snakehead::dict<snakehead::Int, std::variant<snakehead::Int, snakehead::str, std::monostate>>{{tmp_10, std::variant<snakehead::Int, snakehead::str, std::monostate>{std::in_place_index<1>, "AA"}},
+                                                                                                                                                                                                        {tmp_11, std::variant<snakehead::Int, snakehead::str, std::monostate>{std::in_place_index<0>, 66}},
+                                                                                                                                                                                                        {tmp_12, std::variant<snakehead::Int, snakehead::str, std::monostate>{std::in_place_index<2>}}};
     // L38: print("abcabc".translate(mixed))
-    snakehead::str tmp_15 = snakehead::str_translate("abcabc", mixed);
+    snakehead::str tmp_13 = snakehead::str_translate("abcabc", mixed);
     SNK_CHECK(38);
-    snakehead::print(tmp_15);
+    snakehead::print(tmp_13);
     // L39: print("cab".translate(str.maketrans(mixed)))
-    snakehead::dict<snakehead::Int, std::variant<snakehead::Int, snakehead::str, std::monostate>> tmp_16 = snakehead::str_maketrans(mixed);
+    snakehead::dict<snakehead::Int, std::variant<snakehead::Int, snakehead::str, std::monostate>> tmp_14 = snakehead::str_maketrans(mixed);
     SNK_CHECK(39);
-    snakehead::str tmp_17 = snakehead::str_translate("cab", tmp_16);
+    snakehead::str tmp_15 = snakehead::str_translate("cab", tmp_14);
     SNK_CHECK(39);
-    snakehead::print(tmp_17);
+    snakehead::print(tmp_15);
     snakehead::dict<snakehead::Int, snakehead::str> empty;
     // L41: print("unchanged".translate(empty))
-    snakehead::str tmp_18 = snakehead::str_translate("unchanged", empty);
+    snakehead::str tmp_16 = snakehead::str_translate("unchanged", empty);
     SNK_CHECK(41);
-    snakehead::print(tmp_18);
+    snakehead::print(tmp_16);
 }
 
 // L44: def mapping() -> None:
@@ -219,7 +219,7 @@ void percent()
                                        snakehead::format_str(snakehead::to_str(d["w"]), "<6"),
                                        "|"));
     // L74: print("%*d|%-*d|%0*d|" % (5, 3, 4, 7, 6, -42))
-    snakehead::Int __snk_arg6_74_10 = -42;
+    snakehead::Int snk_h_arg6_74_10 = -42;
     // L74: "%*d|%-*d|%0*d|" % (5, 3, 4, 7, 6, -42))
     snakehead::str tmp_1 = snakehead::format_int(3,
                                                  snakehead::format(snakehead::percent_spec("", "d", "d", 5, false, 0)));
@@ -227,19 +227,19 @@ void percent()
     snakehead::str tmp_2 = snakehead::format_int(7,
                                                  snakehead::format(snakehead::percent_spec("-", "d", "d", 4, false, 0)));
     SNK_CHECK(74);
-    snakehead::str tmp_3 = snakehead::format_int(__snk_arg6_74_10,
+    snakehead::str tmp_3 = snakehead::format_int(snk_h_arg6_74_10,
                                                  snakehead::format(snakehead::percent_spec("0", "d", "d", 6, false, 0)));
     SNK_CHECK(74);
-    snakehead::str __snk_formatted_74_10 = snakehead::format(tmp_1, "|", tmp_2, "|", tmp_3, "|");
-    snakehead::print(__snk_formatted_74_10);
+    snakehead::str snk_h_formatted_74_10 = snakehead::format(tmp_1, "|", tmp_2, "|", tmp_3, "|");
+    snakehead::print(snk_h_formatted_74_10);
     // L75: print("%*d|" % (-5, 3))
-    snakehead::Int __snk_arg1_75_10 = -5;
+    snakehead::Int snk_h_arg1_75_10 = -5;
     // L75: "%*d|" % (-5, 3))
     snakehead::str tmp_4 = snakehead::format_int(3,
-                                                 snakehead::format(snakehead::percent_spec("", "d", "d", __snk_arg1_75_10, false, 0)));
+                                                 snakehead::format(snakehead::percent_spec("", "d", "d", snk_h_arg1_75_10, false, 0)));
     SNK_CHECK(75);
-    snakehead::str __snk_formatted_75_10 = snakehead::format(tmp_4, "|");
-    snakehead::print(__snk_formatted_75_10);
+    snakehead::str snk_h_formatted_75_10 = snakehead::format(tmp_4, "|");
+    snakehead::print(snk_h_formatted_75_10);
     // L76: print("%.*f|%*.*f|" % (2, 3.14159, 8, 3, 2.71828))
     snakehead::str tmp_5 = snakehead::format_float(3.14159,
                                                    snakehead::format(snakehead::percent_spec("", "f", "f", 0, true, 2)));
@@ -249,13 +249,13 @@ void percent()
     SNK_CHECK(76);
     snakehead::print(snakehead::format(tmp_5, "|", tmp_6, "|"));
     // L77: print("%.*f|" % (-1, 1.5))
-    snakehead::Int __snk_arg1_77_10 = -1;
+    snakehead::Int snk_h_arg1_77_10 = -1;
     // L77: "%.*f|" % (-1, 1.5))
     snakehead::str tmp_7 = snakehead::format_float(1.5,
-                                                   snakehead::format(snakehead::percent_spec("", "f", "f", 0, true, __snk_arg1_77_10)));
+                                                   snakehead::format(snakehead::percent_spec("", "f", "f", 0, true, snk_h_arg1_77_10)));
     SNK_CHECK(77);
-    snakehead::str __snk_formatted_77_10 = snakehead::format(tmp_7, "|");
-    snakehead::print(__snk_formatted_77_10);
+    snakehead::str snk_h_formatted_77_10 = snakehead::format(tmp_7, "|");
+    snakehead::print(snk_h_formatted_77_10);
     // L78: print("%*s|%.*s|%-*s|" % (6, "ab", 2, "abcdef", 4, "x"))
     snakehead::str tmp_8 = snakehead::format_str("ab",
                                                  snakehead::format(snakehead::percent_spec("", "s", "", 6, false, 0)));
@@ -269,14 +269,14 @@ void percent()
     snakehead::print(snakehead::format(tmp_8, "|", tmp_9, "|", tmp_10, "|"));
     snakehead::Int width = 7;
     // L80: print("[%*s]" % (width, label(1)))
-    snakehead::str __snk_arg2_80_10 = ::snk::str_tables::label(1);
+    snakehead::str snk_h_arg2_80_10 = ::snk::str_tables::label(1);
     SNK_CHECK(80);
     // L80: "[%*s]" % (width, label(1)))
-    snakehead::str tmp_11 = snakehead::format_str(__snk_arg2_80_10,
+    snakehead::str tmp_11 = snakehead::format_str(snk_h_arg2_80_10,
                                                   snakehead::format(snakehead::percent_spec("", "s", "", width, false, 0)));
     SNK_CHECK(80);
-    snakehead::str __snk_formatted_80_10 = snakehead::format("[", tmp_11, "]");
-    snakehead::print(__snk_formatted_80_10);
+    snakehead::str snk_h_formatted_80_10 = snakehead::format("[", tmp_11, "]");
+    snakehead::print(snk_h_formatted_80_10);
     std::pair<snakehead::Int, double> t = std::pair<snakehead::Int, double>{1, 2.5};
     snakehead::print(snakehead::format(snakehead::format_int(std::get<0>(t), "d"), " and ",
                                        snakehead::fixed(std::get<1>(t), 1)));
@@ -286,11 +286,11 @@ void percent()
     snakehead::print(snakehead::format(std::get<0>(names), ", ", std::get<1>(names), " and ",
                                        std::get<2>(names)));
     // L85: print("%d:%s" % pair(4))
-    std::pair<snakehead::Int, snakehead::str> __snk_arg0_85_10 = ::snk::str_tables::pair(4);
+    std::pair<snakehead::Int, snakehead::str> snk_h_arg0_85_10 = ::snk::str_tables::pair(4);
     SNK_CHECK(85);
-    snakehead::str __snk_formatted_85_10 = snakehead::format(snakehead::format_int(std::get<0>(__snk_arg0_85_10), "d"),
-                                                             ":", std::get<1>(__snk_arg0_85_10));
-    snakehead::print(__snk_formatted_85_10);
+    snakehead::str snk_h_formatted_85_10 = snakehead::format(snakehead::format_int(std::get<0>(snk_h_arg0_85_10), "d"),
+                                                             ":", std::get<1>(snk_h_arg0_85_10));
+    snakehead::print(snk_h_formatted_85_10);
 }
 
 std::pair<double, snakehead::Int> lambda_closure_0::operator()(std::pair<double, snakehead::Int> q)
@@ -357,12 +357,12 @@ void indexing()
     SNK_CHECK(97);
     snakehead::print(tmp_2);
     // L98: print(sorted(ps), min(ps), max(ps))
-    snakehead::list<std::pair<double, snakehead::Int>> tmp_3 = snakehead::sorted(ps, false);
-    std::pair<double, snakehead::Int> tmp_4 = snakehead::list_min(ps);
+    snakehead::list<std::pair<double, snakehead::Int>> snk_u = snakehead::sorted(ps, false);
+    std::pair<double, snakehead::Int> tmp_3 = snakehead::list_min(ps);
     SNK_CHECK(98);
-    std::pair<double, snakehead::Int> tmp_5 = snakehead::list_max(ps);
+    std::pair<double, snakehead::Int> tmp_4 = snakehead::list_max(ps);
     SNK_CHECK(98);
-    snakehead::print(tmp_3, tmp_4, tmp_5);
+    snakehead::print(snk_u, tmp_3, tmp_4);
     snakehead::print(snakehead::sorted(snakehead::list<std::pair<double,
                                        snakehead::str>>{std::pair<double, snakehead::str>{-0.0, "b"}, std::pair<double, snakehead::str>{0.0, "a"}, std::pair<double, snakehead::str>{-1.5, "z"}},
                                        false));
@@ -371,11 +371,11 @@ void indexing()
     snakehead::print(std::get<0>(best) + snakehead::to_float(std::get<1>(best)));
     snakehead::Int k = 2;
     // L103: print(u[k] + u[k - 3])
-    snakehead::Int tmp_6 = snakehead::tuple_index(u, k);
+    snakehead::Int tmp_5 = snakehead::tuple_index(u, k);
     SNK_CHECK(103);
-    snakehead::Int tmp_7 = snakehead::tuple_index(u, k - 3);
+    snakehead::Int tmp_6 = snakehead::tuple_index(u, k - 3);
     SNK_CHECK(103);
-    snakehead::print(tmp_6 + tmp_7);
+    snakehead::print(tmp_5 + tmp_6);
 }
 
 // L106: def main() -> None:

@@ -31,12 +31,12 @@ snakehead::Int cleanup(snakehead::list<snakehead::Int> items);
 void nested();
 
 // finally_inner_loop.py's top, which the initialisation runs.
-void __snk_top();
+void snk_h_top();
 
 // The module's initialisation (finally_inner_loop.py's top): it runs once, at the first import of the module (again after one that raised).
-void __snk_init();
+void snk_h_init();
 
 // L42: print(cleanup([1, -2, 3, 20, 4])) print(cleanup([])) nested()
-void __snk_start();
+void snk_h_start();
 
 }  // namespace snk::finally_inner_loop

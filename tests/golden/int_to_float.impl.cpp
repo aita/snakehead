@@ -138,13 +138,13 @@ void main()
     xs.append(4.0);
     xs.store(0) = 7.0;
     // L49: print(sum(xs, 0.0), [v * 1.0 for v in xs])
-    double tmp_1 = snakehead::list_fsum(xs, 0.0);
-    snakehead::list<double> __snk_comp_49_24;
-    for (double __snk_v_v_49_24 : xs) {
+    double snk_u = snakehead::list_fsum(xs, 0.0);
+    snakehead::list<double> snk_h_comp_49_24;
+    for (double snk_h_v_v_49_24 : xs) {
         SNK_SAFEPOINT(49);
-        __snk_comp_49_24.append(__snk_v_v_49_24 * 1.0);
+        snk_h_comp_49_24.append(snk_h_v_v_49_24 * 1.0);
     }
-    snakehead::print(tmp_1, __snk_comp_49_24);
+    snakehead::print(snk_u, snk_h_comp_49_24);
     snakehead::dict<snakehead::str, double> d = snakehead::dict<snakehead::str, double>{{"a", 1.0}};
     d.set("b", 2.0);
     snakehead::print(d["a"] + d["b"] + 0.0);

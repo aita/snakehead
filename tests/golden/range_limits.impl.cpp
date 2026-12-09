@@ -76,26 +76,26 @@ snakehead::list<snakehead::Int> backward(snakehead::Int start, snakehead::Int st
     static constexpr snakehead::Function fn_{"backward", "range_limits.py", 30};
     SNK_FRAME(snakehead::list<snakehead::Int>);
     SNK_ENTER();
-    snakehead::list<snakehead::Int> __snk_comp_31_11;
+    snakehead::list<snakehead::Int> snk_h_comp_31_11;
     // L31: [i for i in reversed(range(start, stop))]
-    snakehead::Int __snk_v_i_31_11_from_1 = start;
-    snakehead::Int __snk_v_i_31_11_to_1 = stop;
-    snakehead::Int __snk_v_i_31_11_by_1 = snakehead::Int(1);
-    std::uint64_t __snk_v_i_31_11_left_1 = snakehead::range_count(__snk_v_i_31_11_from_1,
-                                                                  __snk_v_i_31_11_to_1,
-                                                                  __snk_v_i_31_11_by_1);
-    for (std::int64_t __snk_v_i_31_11 = snakehead::range_last(__snk_v_i_31_11_from_1,
-                                                              __snk_v_i_31_11_to_1,
-                                                              __snk_v_i_31_11_by_1).value(); __snk_v_i_31_11_left_1 != 0; ) {
+    snakehead::Int snk_h_v_i_31_11_from_1 = start;
+    snakehead::Int snk_h_v_i_31_11_to_1 = stop;
+    snakehead::Int snk_h_v_i_31_11_by_1 = snakehead::Int(1);
+    std::uint64_t snk_h_v_i_31_11_left_1 = snakehead::range_count(snk_h_v_i_31_11_from_1,
+                                                                  snk_h_v_i_31_11_to_1,
+                                                                  snk_h_v_i_31_11_by_1);
+    for (std::int64_t snk_h_v_i_31_11 = snakehead::range_last(snk_h_v_i_31_11_from_1,
+                                                              snk_h_v_i_31_11_to_1,
+                                                              snk_h_v_i_31_11_by_1).value(); snk_h_v_i_31_11_left_1 != 0; ) {
         SNK_SAFEPOINT(31);
-        std::uint64_t __snk_v_i_31_11_block_1 = snakehead::range_block_steps(__snk_v_i_31_11_left_1);
-        __snk_v_i_31_11_left_1 -= __snk_v_i_31_11_block_1;
-        for (; __snk_v_i_31_11_block_1-- != 0; __snk_v_i_31_11 = snakehead::range_next(__snk_v_i_31_11,
+        std::uint64_t snk_h_v_i_31_11_block_1 = snakehead::range_block_steps(snk_h_v_i_31_11_left_1);
+        snk_h_v_i_31_11_left_1 -= snk_h_v_i_31_11_block_1;
+        for (; snk_h_v_i_31_11_block_1-- != 0; snk_h_v_i_31_11 = snakehead::range_next(snk_h_v_i_31_11,
                                                                                        -1)) {
-            __snk_comp_31_11.append(__snk_v_i_31_11);
+            snk_h_comp_31_11.append(snk_h_v_i_31_11);
         }
     }
-    return __snk_comp_31_11;
+    return snk_h_comp_31_11;
 }
 
 // L34: def backward_by(start: int, stop: int, step: int) -> list[int]:

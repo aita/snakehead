@@ -88,13 +88,13 @@ void fragile::finally_1()
 }
 
 // The machine: runs to the next yield (true) or to the end (false).
-bool fragile::__snk_step(snakehead::Int& out)
+bool fragile::snk_h_step(snakehead::Int& out)
 {
     [[maybe_unused]] static constexpr snakehead::Function fn_{"fragile",
                                                               "generator_close_raises.py", 15};
-    const int __snk_resume = state;
+    const int snk_h_resume = state;
     state = snakehead::running_state;
-    switch (__snk_resume) {
+    switch (snk_h_resume) {
     case snakehead::running_state:
         return snakehead::detail::already_running();
     case 0:
@@ -119,7 +119,7 @@ bool fragile::__snk_step(snakehead::Int& out)
 }
 
 // next() without the running link: for a loop over the generator call, which nothing else holds.
-SNK_ALWAYS_INLINE bool fragile::__snk_next(snakehead::Int& out)
+SNK_ALWAYS_INLINE bool fragile::snk_h_next(snakehead::Int& out)
 {
     if (!snakehead::resume()) {
         if (state != snakehead::running_state)
@@ -128,7 +128,7 @@ SNK_ALWAYS_INLINE bool fragile::__snk_next(snakehead::Int& out)
     }
     snakehead::activation depth_;
     snakehead::resuming(this);
-    return snakehead::suspending(this, __snk_step(out));
+    return snakehead::suspending(this, snk_h_step(out));
 }
 
 // The next value into `out`, or false when the generator is finished.
@@ -136,13 +136,13 @@ bool fragile::next(snakehead::Int& out)
 {
     snakehead::RunningLink running_;
     snakehead::link_running(this, running_);
-    const bool yielded_ = __snk_next(out);
+    const bool yielded_ = snk_h_next(out);
     snakehead::unlink_running(running_);
     return yielded_;
 }
 
 // Lets go of the exceptions it kept, when it has finished.
-void fragile::__snk_release()
+void fragile::snk_h_release()
 {
     this->exc_ = nullptr;
     hexc_1 = nullptr;
@@ -177,7 +177,7 @@ void main()
     snakehead::try_(
         [&] {
             SNK_FRAME(void);
-            while (fragile_1->__snk_next(n)) {
+            while (fragile_1->snk_h_next(n)) {
                 SNK_SAFEPOINT(25);
                 snakehead::print(n);
                 break;
@@ -196,7 +196,7 @@ void main()
             snakehead::try_(
                 [&] {
                     SNK_FRAME(void);
-                    while (fragile_2->__snk_next(n)) {
+                    while (fragile_2->snk_h_next(n)) {
                         SNK_SAFEPOINT(30);
                         snakehead::print(n);
                         // L32: raise Stop()

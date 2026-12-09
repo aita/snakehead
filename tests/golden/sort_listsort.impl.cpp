@@ -180,22 +180,22 @@ void lambda_closure_2::trace_fields(snakehead::Tracer& t) const
     snakehead::trace(t, this->keys);
 }
 
-snakehead::Int lambda_closure_3::operator()(snakehead::str __snk_key)
+snakehead::Int lambda_closure_3::operator()(snakehead::str snk_h_key)
 {
     static constexpr snakehead::Function fn_{"<lambda>", "sort_listsort.py", 92};
     SNK_FRAME(snakehead::Int);
     SNK_ENTER();
-    return snakehead::len(__snk_key);
+    return snakehead::len(snk_h_key);
 }
 
 void lambda_closure_3::trace_fields(snakehead::Tracer&) const {}
 
-snakehead::Int lambda_closure_4::operator()(snakehead::str __snk_key)
+snakehead::Int lambda_closure_4::operator()(snakehead::str snk_h_key)
 {
     static constexpr snakehead::Function fn_{"<lambda>", "sort_listsort.py", 92};
     SNK_FRAME(snakehead::Int);
     SNK_ENTER();
-    return snakehead::len(__snk_key);
+    return snakehead::len(snk_h_key);
 }
 
 void lambda_closure_4::trace_fields(snakehead::Tracer&) const {}
@@ -278,11 +278,11 @@ void small_cases()
                                                                  true);
     SNK_CHECK(86);
     snakehead::print(tmp_2);
-    snakehead::list<snakehead::Int> __snk_comp_87_10;
-    for (std::int64_t __snk_v_i_87_10 = 0; __snk_v_i_87_10 < 6; __snk_v_i_87_10++) {
-        __snk_comp_87_10.append(__snk_v_i_87_10);
+    snakehead::list<snakehead::Int> snk_h_comp_87_10;
+    for (std::int64_t snk_h_v_i_87_10 = 0; snk_h_v_i_87_10 < 6; snk_h_v_i_87_10++) {
+        snk_h_comp_87_10.append(snk_h_v_i_87_10);
     }
-    snakehead::list<snakehead::Int> idx = __snk_comp_87_10;
+    snakehead::list<snakehead::Int> idx = snk_h_comp_87_10;
     idx.sort_by(lambda_closure_2{keys}, false);
     SNK_CHECK(88);
     snakehead::print(idx);
@@ -397,34 +397,34 @@ void big_cases()
                                                                                            true));
             SNK_CHECK(111);
             row.append(signature_2);
-            snakehead::list<snakehead::Int> __snk_comp_112_18;
-            for (std::int64_t __snk_v_i_112_18 = 0; __snk_v_i_112_18 < n; ) {
+            snakehead::list<snakehead::Int> snk_h_comp_112_18;
+            for (std::int64_t snk_h_v_i_112_18 = 0; snk_h_v_i_112_18 < n; ) {
                 SNK_SAFEPOINT(112);
-                const std::int64_t __snk_v_i_112_18_end_1 = snakehead::range_block_end(__snk_v_i_112_18,
+                const std::int64_t snk_h_v_i_112_18_end_1 = snakehead::range_block_end(snk_h_v_i_112_18,
                                                                                        n.value(),
                                                                                        1);
-                for (; __snk_v_i_112_18 < __snk_v_i_112_18_end_1; __snk_v_i_112_18++) {
-                    __snk_comp_112_18.append(__snk_v_i_112_18);
+                for (; snk_h_v_i_112_18 < snk_h_v_i_112_18_end_1; snk_h_v_i_112_18++) {
+                    snk_h_comp_112_18.append(snk_h_v_i_112_18);
                 }
             }
-            snakehead::list<snakehead::Int> idx = __snk_comp_112_18;
+            snakehead::list<snakehead::Int> idx = snk_h_comp_112_18;
             idx.sort_by(lambda_closure_8{xs}, false);
             SNK_CHECK(113);
             // L114: row.append(index_signature(idx))
             snakehead::Int index_signature_1 = ::snk::sort_listsort::index_signature(idx);
             SNK_CHECK(114);
             row.append(index_signature_1);
-            snakehead::list<snakehead::Int> __snk_comp_115_18;
-            for (std::int64_t __snk_v_i_115_18 = 0; __snk_v_i_115_18 < n; ) {
+            snakehead::list<snakehead::Int> snk_h_comp_115_18;
+            for (std::int64_t snk_h_v_i_115_18 = 0; snk_h_v_i_115_18 < n; ) {
                 SNK_SAFEPOINT(115);
-                const std::int64_t __snk_v_i_115_18_end_1 = snakehead::range_block_end(__snk_v_i_115_18,
+                const std::int64_t snk_h_v_i_115_18_end_1 = snakehead::range_block_end(snk_h_v_i_115_18,
                                                                                        n.value(),
                                                                                        1);
-                for (; __snk_v_i_115_18 < __snk_v_i_115_18_end_1; __snk_v_i_115_18++) {
-                    __snk_comp_115_18.append(__snk_v_i_115_18);
+                for (; snk_h_v_i_115_18 < snk_h_v_i_115_18_end_1; snk_h_v_i_115_18++) {
+                    snk_h_comp_115_18.append(snk_h_v_i_115_18);
                 }
             }
-            idx = __snk_comp_115_18;
+            idx = snk_h_comp_115_18;
             idx.sort_by(lambda_closure_9{xs}, true);
             SNK_CHECK(116);
             // L117: row.append(index_signature(idx))
@@ -495,21 +495,21 @@ void heapq_cases()
     Lcg* g = snakehead::init(lcg_obj.make(), 11);
     SNK_CHECK(133);
     snakehead::Int total = 0;
-    for (std::int64_t __i_2 = 0; __i_2 < 2000; ) {
+    for (std::int64_t _i_2 = 0; _i_2 < 2000; ) {
         SNK_SAFEPOINT(135);
-        const std::int64_t __i_2_end_1 = snakehead::range_block_end(__i_2, 2000, 1);
-        for (; __i_2 < __i_2_end_1; __i_2++) {
-            snakehead::Int _ = __i_2;
+        const std::int64_t _i_2_end_1 = snakehead::range_block_end(_i_2, 2000, 1);
+        for (; _i_2 < _i_2_end_1; _i_2++) {
+            snakehead::Int _ = _i_2;
             // L136: size = 2 + g.next() % 90
             snakehead::Int next_1 = g->next();
             SNK_CHECK(136);
             snakehead::Int size = 2 + next_1 % 90;
             snakehead::list<double> zs;
-            for (std::int64_t __i_1 = 0; __i_1 < size; ) {
+            for (std::int64_t _i_1 = 0; _i_1 < size; ) {
                 SNK_SAFEPOINT(138);
-                const std::int64_t __i_1_end_1 = snakehead::range_block_end(__i_1, size.value(), 1);
-                for (; __i_1 < __i_1_end_1; __i_1++) {
-                    _ = __i_1;
+                const std::int64_t _i_1_end_1 = snakehead::range_block_end(_i_1, size.value(), 1);
+                for (; _i_1 < _i_1_end_1; _i_1++) {
+                    _ = _i_1;
                     // L139: zs.append(float("nan") if g.next() % 10 == 0 else float(g.next() % 7))
                     snakehead::Int next_2 = g->next();
                     SNK_CHECK(139);

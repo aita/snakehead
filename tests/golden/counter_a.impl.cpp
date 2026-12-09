@@ -16,29 +16,29 @@ import snakehead;
 namespace snk::counter_a {
 
 // counter_a.py's top, which the initialisation runs.
-void __snk_top()
+void snk_h_top()
 {
     static constexpr snakehead::Function fn_{"<module>", "counter_a.py", 1};
     SNK_FRAME(void);
     SNK_ENTER();
     ::snk::counter_a::count = 0;
-    ::snk::counter_b::__snk_init();
+    ::snk::counter_b::snk_h_init();
     SNK_CHECK(4);
     ::snk::counter_a::count = 5;
     ::snk::counter_a::seen = ::snk::counter_b::first;
 }
 
 // The module's initialisation (counter_a.py's top): it runs once, at the first import of the module (again after one that raised).
-void __snk_init()
+void snk_h_init()
 {
-    static bool __snk_done = false;
-    if (__snk_done) {
+    static bool snk_h_done = false;
+    if (snk_h_done) {
         return;
     }
-    __snk_done = true;
-    __snk_top();
+    snk_h_done = true;
+    snk_h_top();
     if (snakehead::raised()) {
-        __snk_done = false;
+        snk_h_done = false;
     }
 }
 

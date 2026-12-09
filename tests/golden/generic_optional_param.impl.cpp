@@ -46,10 +46,10 @@ void main()
     Node<snakehead::Int>* n = snakehead::init(node_obj.make(), 1, node_2);
     SNK_CHECK(37);
     // L38: print(n.v, n.total(), n.nxt is None)
-    snakehead::Int tmp_1 = n->v;
+    snakehead::Int snk_u = n->v;
     snakehead::Int total_1 = n->total();
     SNK_CHECK(38);
-    snakehead::print(tmp_1, total_1, n->nxt == nullptr);
+    snakehead::print(snk_u, total_1, n->nxt == nullptr);
     Node<snakehead::str>* s = snakehead::init(node_obj_1.make(), "a", nullptr);
     SNK_CHECK(39);
     snakehead::print(s->v, s->nxt == nullptr);

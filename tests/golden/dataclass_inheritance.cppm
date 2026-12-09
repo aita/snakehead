@@ -49,7 +49,7 @@ struct Shape : Named {
     snakehead::str str_();
 
     // (the __eq__ @dataclass generates)
-    virtual bool eq_(const Shape* __snk_other) const;
+    virtual bool eq_(const Shape* snk_h_other) const;
 
     // L19: def __post_init__(self) -> None:
     void post_init_();
@@ -74,7 +74,7 @@ struct Polygon : Shape {
     snakehead::str repr_() const override;
 
     // (the __eq__ @dataclass generates)
-    bool eq_(const Shape* __snk_other_) const override;
+    bool eq_(const Shape* snk_h_other_) const override;
 
     void trace_fields(snakehead::Tracer& t) const;
 };
@@ -94,7 +94,7 @@ struct Square : Polygon {
     snakehead::str repr_() const override;
 
     // (the __eq__ @dataclass generates)
-    bool eq_(const Shape* __snk_other_) const override;
+    bool eq_(const Shape* snk_h_other_) const override;
 
     // L37: def __post_init__(self, scale: float) -> None:
     void post_init_(double scale);
@@ -118,7 +118,7 @@ struct Tagged : Shape {
     snakehead::str repr_() const override;
 
     // (the __eq__ @dataclass generates)
-    bool eq_(const Shape* __snk_other_) const override;
+    bool eq_(const Shape* snk_h_other_) const override;
 
     void trace_fields(snakehead::Tracer& t) const;
 };
@@ -137,7 +137,7 @@ struct Labeled : Shape {
     snakehead::str repr_() const override;
 
     // (the __eq__ @dataclass generates)
-    bool eq_(const Shape* __snk_other_) const override;
+    bool eq_(const Shape* snk_h_other_) const override;
 
     void trace_fields(snakehead::Tracer& t) const;
 };
@@ -188,7 +188,7 @@ struct Base : snakehead::Object {
     snakehead::str str_();
 
     // (the __eq__ @dataclass generates)
-    virtual bool eq_(const Base* __snk_other) const;
+    virtual bool eq_(const Base* snk_h_other) const;
 
     void trace_fields(snakehead::Tracer& t) const;
 };
@@ -207,7 +207,7 @@ struct Derived : Base {
     snakehead::str repr_() const override;
 
     // (the __eq__ @dataclass generates)
-    bool eq_(const Base* __snk_other_) const override;
+    bool eq_(const Base* snk_h_other_) const override;
 
     void trace_fields(snakehead::Tracer& t) const;
 };

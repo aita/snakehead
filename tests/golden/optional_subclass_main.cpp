@@ -5,5 +5,5 @@ import optional_subclass;
 
 int main(int argc, char** argv)
 {
-    return snakehead::run_main(snk::optional_subclass::__snk_start, argc, argv);
+    return snakehead::run_main(snk::optional_subclass::snk_h_start, argc, argv);
 }

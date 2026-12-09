@@ -20,12 +20,12 @@ export namespace snk::std_math_fma {
 void main();
 
 // std_math_fma.py's top, which the initialisation runs.
-void __snk_top();
+void snk_h_top();
 
 // The module's initialisation (std_math_fma.py's top): it runs once, at the first import of the module (again after one that raised).
-void __snk_init();
+void snk_h_init();
 
 // L8: def main() -> None:
-void __snk_start();
+void snk_h_start();
 
 }  // namespace snk::std_math_fma

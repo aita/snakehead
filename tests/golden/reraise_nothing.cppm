@@ -22,12 +22,12 @@ void rethrow();
 void main();
 
 // reraise_nothing.py's top, which the initialisation runs.
-void __snk_top();
+void snk_h_top();
 
 // The module's initialisation (reraise_nothing.py's top): it runs once, at the first import of the module (again after one that raised).
-void __snk_init();
+void snk_h_init();
 
 // L17: main()
-void __snk_start();
+void snk_h_start();
 
 }  // namespace snk::reraise_nothing

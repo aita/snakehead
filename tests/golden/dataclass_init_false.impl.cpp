@@ -30,9 +30,9 @@ snakehead::str Temp::str_()
 }
 
 // (the __eq__ @dataclass generates)
-bool Temp::eq_(const Temp* __snk_other) const
+bool Temp::eq_(const Temp* snk_h_other) const
 {
-    return this == __snk_other || celsius == __snk_other->celsius;
+    return this == snk_h_other || celsius == snk_h_other->celsius;
 }
 
 // L11: def __init__(self, celsius: float) -> None:
@@ -78,9 +78,9 @@ snakehead::str Range::str_()
 }
 
 // (the __eq__ @dataclass generates)
-bool Range::eq_(const Range* __snk_other) const
+bool Range::eq_(const Range* snk_h_other) const
 {
-    return this == __snk_other || low == __snk_other->low && high == __snk_other->high;
+    return this == snk_h_other || low == snk_h_other->low && high == snk_h_other->high;
 }
 
 // L23: def __init__(self, high: int) -> None:
@@ -136,24 +136,24 @@ void main()
     Temp* t = snakehead::init(temp_obj.make(), 100.0);
     SNK_CHECK(34);
     // L35: print(t, t.fahrenheit())
-    double __snk_print_arg1_35_4 = t->fahrenheit();
+    double snk_h_print_arg1_35_4 = t->fahrenheit();
     SNK_CHECK(35);
-    snakehead::str __snk_print_text0_35_4 = t->str_();
-    snakehead::print(__snk_print_text0_35_4, __snk_print_arg1_35_4);
+    snakehead::str snk_h_print_text0_35_4 = t->str_();
+    snakehead::print(snk_h_print_text0_35_4, snk_h_print_arg1_35_4);
     // L36: print(t == Temp(100.0), t == Temp(0.0))
     Temp* temp_1 = snakehead::init(temp_obj_1.make(), 100.0);
     SNK_CHECK(36);
-    bool tmp_1 = t->eq_(temp_1);
+    bool snk_u = t->eq_(temp_1);
     Temp* temp_2 = snakehead::init(temp_obj_2.make(), 0.0);
     SNK_CHECK(36);
-    snakehead::print(tmp_1, t->eq_(temp_2));
+    snakehead::print(snk_u, t->eq_(temp_2));
     Range* r = snakehead::init(range_obj.make(), 5);
     SNK_CHECK(37);
     // L38: print(r, r.size())
-    snakehead::Int __snk_print_arg1_38_4 = r->size();
+    snakehead::Int snk_h_print_arg1_38_4 = r->size();
     SNK_CHECK(38);
-    snakehead::str __snk_print_text0_38_4 = r->str_();
-    snakehead::print(__snk_print_text0_38_4, __snk_print_arg1_38_4);
+    snakehead::str snk_h_print_text0_38_4 = r->str_();
+    snakehead::print(snk_h_print_text0_38_4, snk_h_print_arg1_38_4);
     snakehead::try_(
         [&] {
             SNK_FRAME(void);
@@ -169,12 +169,12 @@ void main()
     Range* y = snakehead::init(range_obj_3.make(), 3);
     SNK_CHECK(45);
     // L46: print(x, y, x == y, x == r)
-    bool __snk_print_arg2_46_4 = x->eq_(y);
-    bool __snk_print_arg3_46_4 = x->eq_(r);
-    snakehead::str __snk_print_text0_46_4 = x->str_();
-    snakehead::str __snk_print_text1_46_4 = y->str_();
-    snakehead::print(__snk_print_text0_46_4, __snk_print_text1_46_4, __snk_print_arg2_46_4,
-                     __snk_print_arg3_46_4);
+    bool snk_h_print_arg2_46_4 = x->eq_(y);
+    bool snk_h_print_arg3_46_4 = x->eq_(r);
+    snakehead::str snk_h_print_text0_46_4 = x->str_();
+    snakehead::str snk_h_print_text1_46_4 = y->str_();
+    snakehead::print(snk_h_print_text0_46_4, snk_h_print_text1_46_4, snk_h_print_arg2_46_4,
+                     snk_h_print_arg3_46_4);
 }
 
 }  // namespace snk::dataclass_init_false

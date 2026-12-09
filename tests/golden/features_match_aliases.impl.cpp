@@ -110,21 +110,21 @@ snakehead::str shape(std::variant<Circle*, Rect*> s)
     static constexpr snakehead::Function fn_{"shape", "features_match_aliases.py", 60};
     SNK_FRAME(snakehead::str);
     SNK_ENTER();
-    bool __snk_matched_61_4 = false;
+    bool snk_h_matched_61_4 = false;
     snakehead::Int r;
     if (s.index() == 0) {
-        Point __snk_part_center_62_27 = (*std::get_if<0>(&s))->center;
-        if (__snk_part_center_62_27.x == 0 && __snk_part_center_62_27.y == 0) {
+        Point snk_h_part_center_62_27 = (*std::get_if<0>(&s))->center;
+        if (snk_h_part_center_62_27.x == 0 && snk_h_part_center_62_27.y == 0) {
             r = (*std::get_if<0>(&s))->radius;
-            __snk_matched_61_4 = true;
+            snk_h_matched_61_4 = true;
             return "origin circle " + snakehead::to_str(r);
         }
     }
-    if (!__snk_matched_61_4) {
+    if (!snk_h_matched_61_4) {
         if (s.index() == 0) {
-            Point __snk_part_center_64_20 = (*std::get_if<0>(&s))->center;
-            snakehead::Int x = __snk_part_center_64_20.x;
-            snakehead::Int y = __snk_part_center_64_20.y;
+            Point snk_h_part_center_64_20 = (*std::get_if<0>(&s))->center;
+            snakehead::Int x = snk_h_part_center_64_20.x;
+            snakehead::Int y = snk_h_part_center_64_20.y;
             r = (*std::get_if<0>(&s))->radius;
             return "circle " + snakehead::to_str(x) + "," + snakehead::to_str(y) + " " +
                    snakehead::to_str(r);
@@ -135,11 +135,11 @@ snakehead::str shape(std::variant<Circle*, Rect*> s)
                 w = (*std::get_if<1>(&s))->w;
                 h = (*std::get_if<1>(&s))->h;
                 if (w == h) {
-                    __snk_matched_61_4 = true;
+                    snk_h_matched_61_4 = true;
                     return "square " + snakehead::to_str(w);
                 }
             }
-            if (!__snk_matched_61_4) {
+            if (!snk_h_matched_61_4) {
                 if (true) {
                     w = (*std::get_if<1>(&s))->w;
                     h = (*std::get_if<1>(&s))->h;
@@ -185,14 +185,14 @@ snakehead::str mapping(snakehead::dict<snakehead::str, snakehead::Int> d)
     SNK_FRAME(snakehead::str);
     SNK_ENTER();
     if (d.contains("kind") && d["kind"] == 1) {
-        snakehead::dict<snakehead::str, snakehead::Int> __snk_comp_91_13;
-        for (auto [__snk_rest_key_91_13, __snk_rest_value_91_13] : d.items()) {
+        snakehead::dict<snakehead::str, snakehead::Int> snk_h_comp_91_13;
+        for (auto [snk_h_rest_key_91_13, snk_h_rest_value_91_13] : d.items()) {
             SNK_SAFEPOINT(91);
-            if (__snk_rest_key_91_13 != "kind") {
-                __snk_comp_91_13.set(__snk_rest_key_91_13, __snk_rest_value_91_13);
+            if (snk_h_rest_key_91_13 != "kind") {
+                snk_h_comp_91_13.set(snk_h_rest_key_91_13, snk_h_rest_value_91_13);
             }
         }
-        snakehead::dict<snakehead::str, snakehead::Int> rest = __snk_comp_91_13;
+        snakehead::dict<snakehead::str, snakehead::Int> rest = snk_h_comp_91_13;
         return "kind1 " + snakehead::to_str(snakehead::len(rest));
     } else if (d.contains("kind")) {
         snakehead::Int k = d["kind"];
@@ -208,22 +208,22 @@ snakehead::str pair(std::pair<snakehead::Int, snakehead::Int> v)
     static constexpr snakehead::Function fn_{"pair", "features_match_aliases.py", 99};
     SNK_FRAME(snakehead::str);
     SNK_ENTER();
-    auto [__snk_subject0_100_4, __snk_subject1_100_4] = v;
-    if (__snk_subject0_100_4 == 0 && __snk_subject1_100_4 == 0) {
+    auto [snk_h_subject0_100_4, snk_h_subject1_100_4] = v;
+    if (snk_h_subject0_100_4 == 0 && snk_h_subject1_100_4 == 0) {
         return "origin";
     } else {
         snakehead::Int x;
-        if (__snk_subject1_100_4 == 0) {
-            x = __snk_subject0_100_4;
+        if (snk_h_subject1_100_4 == 0) {
+            x = snk_h_subject0_100_4;
             return "x-axis " + snakehead::to_str(x);
         } else {
             snakehead::Int y;
-            if (__snk_subject0_100_4 == 0) {
-                y = __snk_subject1_100_4;
+            if (snk_h_subject0_100_4 == 0) {
+                y = snk_h_subject1_100_4;
                 return "y-axis " + snakehead::to_str(y);
             } else {
-                x = __snk_subject0_100_4;
-                y = __snk_subject1_100_4;
+                x = snk_h_subject0_100_4;
+                y = snk_h_subject1_100_4;
                 return "point " + snakehead::to_str(x) + "," + snakehead::to_str(y);
             }
         }
@@ -256,25 +256,25 @@ void main()
     snakehead::stack<Rect> rect_obj;
     snakehead::stack<Rect> rect_obj_1;
     // L122: print([classify(n) for n in [0, 1, 2, 7, -3]])
-    snakehead::list<snakehead::str> __snk_comp_122_10;
-    for (snakehead::Int __snk_v_n_122_10 : snakehead::list<snakehead::Int>{0, 1, 2, 7, -3}) {
+    snakehead::list<snakehead::str> snk_h_comp_122_10;
+    for (snakehead::Int snk_h_v_n_122_10 : snakehead::list<snakehead::Int>{0, 1, 2, 7, -3}) {
         SNK_SAFEPOINT(122);
         // L122: [classify(n) for n in [0, 1, 2, 7, -3]])
-        snakehead::str classify_1 = ::snk::features_match_aliases::classify(__snk_v_n_122_10);
+        snakehead::str classify_1 = ::snk::features_match_aliases::classify(snk_h_v_n_122_10);
         SNK_CHECK(122);
-        __snk_comp_122_10.append(classify_1);
+        snk_h_comp_122_10.append(classify_1);
     }
-    snakehead::print(__snk_comp_122_10);
+    snakehead::print(snk_h_comp_122_10);
     // L123: print([color(c) for c in Color])
-    snakehead::list<snakehead::str> __snk_comp_123_10;
-    for (Color __snk_v_c_123_10 : enum_members_(Color{})) {
+    snakehead::list<snakehead::str> snk_h_comp_123_10;
+    for (Color snk_h_v_c_123_10 : enum_members_(Color{})) {
         SNK_SAFEPOINT(123);
         // L123: [color(c) for c in Color])
-        snakehead::str color_1 = ::snk::features_match_aliases::color(__snk_v_c_123_10);
+        snakehead::str color_1 = ::snk::features_match_aliases::color(snk_h_v_c_123_10);
         SNK_CHECK(123);
-        __snk_comp_123_10.append(color_1);
+        snk_h_comp_123_10.append(color_1);
     }
-    snakehead::print(__snk_comp_123_10);
+    snakehead::print(snk_h_comp_123_10);
     // L124: print(shape(Circle(Point(0, 0), 5)), shape(Circle(Point(2, 3), 1)))
     snakehead::str shape_1 = ::snk::features_match_aliases::shape(std::variant<Circle*,
                                                                   Rect*>{std::in_place_index<0>, snakehead::init(circle_obj.make(), Point{0, 0}, 5)});
@@ -334,10 +334,10 @@ void main()
     snakehead::Int mode_2 = ::snk::features_match_aliases::mode("slow");
     SNK_CHECK(129);
     snakehead::print(mode_1, mode_2);
-    snakehead::Int __snk_subject0_131_4 = 1;
-    snakehead::str __snk_subject1_131_4 = "a";
-    if (__snk_subject0_131_4 == 1) {
-        snakehead::str letter = __snk_subject1_131_4;
+    snakehead::Int snk_h_subject0_131_4 = 1;
+    snakehead::str snk_h_subject1_131_4 = "a";
+    if (snk_h_subject0_131_4 == 1) {
+        snakehead::str letter = snk_h_subject1_131_4;
         snakehead::print("tuple", letter);
     } else {
         snakehead::print("other");
@@ -355,7 +355,7 @@ void main()
 }
 
 // features_match_aliases.py's top, which the initialisation runs.
-void __snk_top()
+void snk_h_top()
 {
     static constexpr snakehead::Function fn_{"<module>", "features_match_aliases.py", 1};
     SNK_FRAME(void);
@@ -365,24 +365,24 @@ void __snk_top()
 }
 
 // The module's initialisation (features_match_aliases.py's top): it runs once, at the first import of the module (again after one that raised).
-void __snk_init()
+void snk_h_init()
 {
-    static bool __snk_done = false;
-    if (__snk_done) {
+    static bool snk_h_done = false;
+    if (snk_h_done) {
         return;
     }
-    __snk_done = true;
-    __snk_top();
+    snk_h_done = true;
+    snk_h_top();
     if (snakehead::raised()) {
-        __snk_done = false;
+        snk_h_done = false;
     }
 }
 
 // L147: main()
-void __snk_start()
+void snk_h_start()
 {
     SNK_LIB_FRAME(void);
-    ::snk::features_match_aliases::__snk_init();
+    ::snk::features_match_aliases::snk_h_init();
     SNK_CHECK(147);
 }
 

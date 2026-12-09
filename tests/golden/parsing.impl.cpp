@@ -82,10 +82,10 @@ void main()
         s = s_item_1;
         SNK_SAFEPOINT(27);
         // L28: print(repr(s), int(s))
-        snakehead::str tmp_1 = snakehead::repr(s);
-        snakehead::Int tmp_2 = snakehead::parse_int(s);
+        snakehead::str snk_u = snakehead::repr(s);
+        snakehead::Int tmp_1 = snakehead::parse_int(s);
         SNK_CHECK(28);
-        snakehead::print(tmp_1, tmp_2);
+        snakehead::print(snk_u, tmp_1);
     }
     for (snakehead::str s_item_2 : snakehead::list<snakehead::str>{"1.5", " -2e3 ", "1_0.2_5",
                                                                    "inf", "-Infinity", ".5",
@@ -93,10 +93,10 @@ void main()
         s = s_item_2;
         SNK_SAFEPOINT(29);
         // L30: print(repr(s), float(s))
-        snakehead::str tmp_3 = snakehead::repr(s);
-        double tmp_4 = snakehead::parse_float(s);
+        snakehead::str snk_u_1 = snakehead::repr(s);
+        double tmp_2 = snakehead::parse_float(s);
         SNK_CHECK(30);
-        snakehead::print(tmp_3, tmp_4);
+        snakehead::print(snk_u_1, tmp_2);
     }
     // L31: b = biggest([Box(3), Box(9), Box(4)])
     Box* box_1 = snakehead::init(snakehead::make<Box>(), 3);
@@ -119,13 +119,13 @@ void main()
     snakehead::print(describe_1, describe_2, describe_3);
     snakehead::list<snakehead::str> words{"12", "x", "34"};
     // L34: print(int(words[0]) + int(words[2]), int(words[len(sys.argv)]))
-    snakehead::Int tmp_5 = snakehead::parse_int(words[0]);
+    snakehead::Int tmp_3 = snakehead::parse_int(words[0]);
     SNK_CHECK(34);
-    snakehead::Int tmp_6 = snakehead::parse_int(words[2]);
+    snakehead::Int tmp_4 = snakehead::parse_int(words[2]);
     SNK_CHECK(34);
-    snakehead::Int tmp_7 = snakehead::parse_int(words[snakehead::len(snakehead::sys::argv)]);
+    snakehead::Int tmp_5 = snakehead::parse_int(words[snakehead::len(snakehead::sys::argv)]);
     SNK_CHECK(34);
-    snakehead::print(tmp_5 + tmp_6, tmp_7);
+    snakehead::print(tmp_3 + tmp_4, tmp_5);
 }
 
 }  // namespace snk::parsing

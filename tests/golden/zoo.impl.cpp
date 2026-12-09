@@ -70,7 +70,7 @@ bool guarded::body_1(snakehead::Int& out)
     [[maybe_unused]] static constexpr snakehead::Function fn_{"guarded", "zoo.py", 69};
     switch (tstate_1) {
     case 0:
-        while (guarded_1->__snk_next(c)) {
+        while (guarded_1->snk_h_next(c)) {
             if (!SNK_POLL()) {
                 tstate_1 = 0;
                 return false;
@@ -97,12 +97,12 @@ bool guarded::body_1(snakehead::Int& out)
 }
 
 // The machine: runs to the next yield (true) or to the end (false).
-bool guarded::__snk_step(snakehead::Int& out)
+bool guarded::snk_h_step(snakehead::Int& out)
 {
     [[maybe_unused]] static constexpr snakehead::Function fn_{"guarded", "zoo.py", 69};
-    const int __snk_resume = state;
+    const int snk_h_resume = state;
     state = snakehead::running_state;
-    switch (__snk_resume) {
+    switch (snk_h_resume) {
     case snakehead::running_state:
         return snakehead::detail::already_running();
     case 0:
@@ -125,7 +125,7 @@ bool guarded::__snk_step(snakehead::Int& out)
 }
 
 // next() without the running link: for a loop over the generator call, which nothing else holds.
-SNK_ALWAYS_INLINE bool guarded::__snk_next(snakehead::Int& out)
+SNK_ALWAYS_INLINE bool guarded::snk_h_next(snakehead::Int& out)
 {
     if (!snakehead::resume()) {
         if (state != snakehead::running_state)
@@ -134,7 +134,7 @@ SNK_ALWAYS_INLINE bool guarded::__snk_next(snakehead::Int& out)
     }
     snakehead::activation depth_;
     snakehead::resuming(this);
-    return snakehead::suspending(this, __snk_step(out));
+    return snakehead::suspending(this, snk_h_step(out));
 }
 
 // The next value into `out`, or false when the generator is finished.
@@ -142,13 +142,13 @@ bool guarded::next(snakehead::Int& out)
 {
     snakehead::RunningLink running_;
     snakehead::link_running(this, running_);
-    const bool yielded_ = __snk_next(out);
+    const bool yielded_ = snk_h_next(out);
     snakehead::unlink_running(running_);
     return yielded_;
 }
 
 // Lets go of the exceptions it kept, when it has finished.
-void guarded::__snk_release()
+void guarded::snk_h_release()
 {
     this->exc_ = nullptr;
     hexc_1 = nullptr;
@@ -261,15 +261,15 @@ void main()
                                                        ::snk::inventory::Kind::TOY, 1);
     SNK_CHECK(52);
     snakehead::list<::snk::inventory::Stock*> stocks{stock_1, stock_2};
-    snakehead::list<snakehead::Int> __snk_comp_53_11;
-    snakehead::Int __snk_v_c_53_11;
+    snakehead::list<snakehead::Int> snk_h_comp_53_11;
+    snakehead::Int snk_h_v_c_53_11;
     ::snk::inventory::counts* counts_1 = snakehead::make<::snk::inventory::counts>(stocks);
-    while (counts_1->__snk_next(__snk_v_c_53_11)) {
+    while (counts_1->snk_h_next(snk_h_v_c_53_11)) {
         SNK_SAFEPOINT(53);
-        __snk_comp_53_11.append(__snk_v_c_53_11);
+        snk_h_comp_53_11.append(snk_h_v_c_53_11);
     }
     SNK_CHECK(53);
-    snakehead::list<snakehead::Int> left = __snk_comp_53_11;
+    snakehead::list<snakehead::Int> left = snk_h_comp_53_11;
     // L54: print(take_all(stocks, 2), left)
     snakehead::Int take_all_1 = ::snk::zoo::take_all(stocks, 2);
     SNK_CHECK(54);
@@ -304,7 +304,7 @@ void main()
     snakehead::try_(
         [&] {
             SNK_FRAME(void);
-            while (guarded_1->__snk_next(c)) {
+            while (guarded_1->snk_h_next(c)) {
                 SNK_SAFEPOINT(58);
                 snakehead::print("first", c);
                 break;
@@ -315,15 +315,15 @@ void main()
             snakehead::close_generator(guarded_1);
         }));
     SNK_PASS
-    snakehead::list<snakehead::Int> __snk_comp_61_11;
-    snakehead::Int __snk_v_c_61_11;
+    snakehead::list<snakehead::Int> snk_h_comp_61_11;
+    snakehead::Int snk_h_v_c_61_11;
     ::snk::inventory::guarded* guarded_2 = snakehead::make<::snk::inventory::guarded>(stocks);
     snakehead::try_(
         [&] {
             SNK_FRAME(void);
-            while (guarded_2->__snk_next(__snk_v_c_61_11)) {
+            while (guarded_2->snk_h_next(snk_h_v_c_61_11)) {
                 SNK_SAFEPOINT(61);
-                __snk_comp_61_11.append(__snk_v_c_61_11);
+                snk_h_comp_61_11.append(snk_h_v_c_61_11);
             }
             SNK_CHECK(61);
         },
@@ -331,13 +331,13 @@ void main()
             snakehead::close_generator(guarded_2);
         }));
     SNK_PASS
-    snakehead::list<snakehead::Int> seen = __snk_comp_61_11;
+    snakehead::list<snakehead::Int> seen = snk_h_comp_61_11;
     snakehead::print(snakehead::list_sum(seen));
     ::snk::zoo::guarded* guarded_3 = snakehead::make<::snk::zoo::guarded>(stocks);
     snakehead::try_(
         [&] {
             SNK_FRAME(void);
-            while (guarded_3->__snk_next(c)) {
+            while (guarded_3->snk_h_next(c)) {
                 SNK_SAFEPOINT(63);
                 snakehead::print("wrapped", c);
                 break;

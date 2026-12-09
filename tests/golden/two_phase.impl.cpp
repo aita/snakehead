@@ -286,11 +286,11 @@ void main()
     LabelledGrid* lg = snakehead::init(labelledgrid_obj.make(), "map", 3);
     SNK_CHECK(72);
     // L73: print(lg.label, lg.title, lg.area(), len(lg.cells))
-    snakehead::str tmp_1 = lg->label;
-    snakehead::str tmp_2 = lg->title;
+    snakehead::str snk_u = lg->label;
+    snakehead::str snk_u_1 = lg->title;
     snakehead::Int area_2 = lg->area();
     SNK_CHECK(73);
-    snakehead::print(tmp_1, tmp_2, area_2, snakehead::len(lg->cells));
+    snakehead::print(snk_u, snk_u_1, area_2, snakehead::len(lg->cells));
     snakehead::try_(
         [&] {
             SNK_FRAME(void);

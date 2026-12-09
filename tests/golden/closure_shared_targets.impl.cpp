@@ -451,33 +451,33 @@ void main()
     SNK_FRAME(void);
     SNK_ENTER();
     // L114: print([f() for f in loop_lambdas()])
-    snakehead::list<snakehead::Int> __snk_comp_114_10;
+    snakehead::list<snakehead::Int> snk_h_comp_114_10;
     // L114: [f() for f in loop_lambdas()])
     snakehead::list<snakehead::fn<snakehead::Int()>> loop_lambdas_1 = ::snk::closure_shared_targets::loop_lambdas();
     SNK_CHECK(114);
-    for (snakehead::fn<snakehead::Int()> __snk_v_f_114_10 : loop_lambdas_1) {
+    for (snakehead::fn<snakehead::Int()> snk_h_v_f_114_10 : loop_lambdas_1) {
         SNK_SAFEPOINT(114);
         // L114: [f() for f in loop_lambdas()])
-        snakehead::Int result_1 = __snk_v_f_114_10();
+        snakehead::Int result_1 = snk_h_v_f_114_10();
         SNK_CHECK(114);
-        __snk_comp_114_10.append(result_1);
+        snk_h_comp_114_10.append(result_1);
     }
-    snakehead::print(__snk_comp_114_10);
+    snakehead::print(snk_h_comp_114_10);
     // L115: print([f() for f in loop_over_list(["x", "y", "z"])])
-    snakehead::list<snakehead::str> __snk_comp_115_10;
+    snakehead::list<snakehead::str> snk_h_comp_115_10;
     // L115: [f() for f in loop_over_list(["x", "y", "z"])])
     snakehead::list<snakehead::fn<snakehead::str()>> loop_over_list_1 = ::snk::closure_shared_targets::loop_over_list(snakehead::list<snakehead::str>{"x",
                                                                                                                                                       "y",
                                                                                                                                                       "z"});
     SNK_CHECK(115);
-    for (snakehead::fn<snakehead::str()> __snk_v_f_115_10 : loop_over_list_1) {
+    for (snakehead::fn<snakehead::str()> snk_h_v_f_115_10 : loop_over_list_1) {
         SNK_SAFEPOINT(115);
         // L115: [f() for f in loop_over_list(["x", "y", "z"])])
-        snakehead::str result_2 = __snk_v_f_115_10();
+        snakehead::str result_2 = snk_h_v_f_115_10();
         SNK_CHECK(115);
-        __snk_comp_115_10.append(result_2);
+        snk_h_comp_115_10.append(result_2);
     }
-    snakehead::print(__snk_comp_115_10);
+    snakehead::print(snk_h_comp_115_10);
     // L116: print(loop_pairs([("a", 1), ("b", 2)])())
     snakehead::fn<snakehead::str()> loop_pairs_1 = ::snk::closure_shared_targets::loop_pairs(snakehead::list<std::pair<snakehead::str,
                                                                                              snakehead::Int>>{std::pair<snakehead::str, snakehead::Int>{"a", 1}, std::pair<snakehead::str, snakehead::Int>{"b", 2}});

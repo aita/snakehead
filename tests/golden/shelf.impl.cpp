@@ -68,7 +68,7 @@ double lazy_root(double x)
     static constexpr snakehead::Function fn_{"lazy_root", "shelf.py", 34};
     SNK_FRAME(double);
     SNK_ENTER();
-    ::snk::math::__snk_init();
+    ::snk::math::snk_h_init();
     SNK_CHECK(35);
     // L37: return math.sqrt(x) + m.sqrt(x + 9.0)
     double tmp_1 = snakehead::math::sqrt(x);
@@ -161,16 +161,16 @@ void main()
     SNK_CHECK(58);
     snakehead::print(count_items_1, shadowed_1, lazy_area_1, lazy_root_1, lazy_module_1, nested_1);
     // L59: print([tools * 2 for tools in range(3)], [measures for measures in "ab"])
-    snakehead::list<snakehead::Int> __snk_comp_59_10;
-    for (std::int64_t __snk_v_tools_59_10 = 0; __snk_v_tools_59_10 < 3; __snk_v_tools_59_10++) {
-        __snk_comp_59_10.append(snakehead::Int(__snk_v_tools_59_10) * 2);
+    snakehead::list<snakehead::Int> snk_h_comp_59_10;
+    for (std::int64_t snk_h_v_tools_59_10 = 0; snk_h_v_tools_59_10 < 3; snk_h_v_tools_59_10++) {
+        snk_h_comp_59_10.append(snakehead::Int(snk_h_v_tools_59_10) * 2);
     }
-    snakehead::list<snakehead::str> __snk_comp_59_45;
-    for (snakehead::str __snk_v_measures_59_45 : snakehead::str("ab").chars()) {
+    snakehead::list<snakehead::str> snk_h_comp_59_45;
+    for (snakehead::str snk_h_v_measures_59_45 : snakehead::str("ab").chars()) {
         SNK_SAFEPOINT(59);
-        __snk_comp_59_45.append(__snk_v_measures_59_45);
+        snk_h_comp_59_45.append(snk_h_v_measures_59_45);
     }
-    snakehead::print(__snk_comp_59_10, __snk_comp_59_45);
+    snakehead::print(snk_h_comp_59_10, snk_h_comp_59_45);
     // L60: print(measures.UNIT, measures.area(1.0, 2.0), measures.Box(2.0).volume())
     double area_1 = ::snk::measures::area(1.0, 2.0);
     SNK_CHECK(60);
@@ -182,34 +182,34 @@ void main()
 }
 
 // shelf.py's top, which the initialisation runs.
-void __snk_top()
+void snk_h_top()
 {
     static constexpr snakehead::Function fn_{"<module>", "shelf.py", 1};
     SNK_FRAME(void);
     SNK_ENTER();
-    ::snk::math::__snk_init();
+    ::snk::math::snk_h_init();
     SNK_CHECK(5);
 }
 
 // The module's initialisation (shelf.py's top): it runs once, at the first import of the module (again after one that raised).
-void __snk_init()
+void snk_h_init()
 {
-    static bool __snk_done = false;
-    if (__snk_done) {
+    static bool snk_h_done = false;
+    if (snk_h_done) {
         return;
     }
-    __snk_done = true;
-    __snk_top();
+    snk_h_done = true;
+    snk_h_top();
     if (snakehead::raised()) {
-        __snk_done = false;
+        snk_h_done = false;
     }
 }
 
 // L55: def main() -> None:
-void __snk_start()
+void snk_h_start()
 {
     SNK_LIB_FRAME(void);
-    ::snk::shelf::__snk_init();
+    ::snk::shelf::snk_h_init();
     SNK_CHECK(55);
     ::snk::shelf::main();
     SNK_CHECK(55);

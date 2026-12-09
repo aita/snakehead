@@ -18,7 +18,7 @@ import snakehead;
 namespace snk::fixed_abs_int {
 
 // fixed_abs_int.py's top, which the initialisation runs.
-void __snk_top()
+void snk_h_top()
 {
     static constexpr snakehead::Function fn_{"<module>", "fixed_abs_int.py", 1};
     SNK_FRAME(void);
@@ -48,24 +48,24 @@ void __snk_top()
 }
 
 // The module's initialisation (fixed_abs_int.py's top): it runs once, at the first import of the module (again after one that raised).
-void __snk_init()
+void snk_h_init()
 {
-    static bool __snk_done = false;
-    if (__snk_done) {
+    static bool snk_h_done = false;
+    if (snk_h_done) {
         return;
     }
-    __snk_done = true;
-    __snk_top();
+    snk_h_done = true;
+    snk_h_top();
     if (snakehead::raised()) {
-        __snk_done = false;
+        snk_h_done = false;
     }
 }
 
 // L6: print(abs(i8(-128)), abs(i32(-2147483647 - 1)), abs(u8(200))) print(abs(i64(-9223372036854775807 - 1))) big = u64(0) - u64(1) try:
-void __snk_start()
+void snk_h_start()
 {
     SNK_LIB_FRAME(void);
-    ::snk::fixed_abs_int::__snk_init();
+    ::snk::fixed_abs_int::snk_h_init();
     SNK_CHECK(6);
 }
 

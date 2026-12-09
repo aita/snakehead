@@ -92,16 +92,16 @@ struct lookups final : snakehead::Generator<snakehead::Int, snakehead::NoneType,
     bool body_1(snakehead::Int& out);
 
     // The machine: runs to the next yield (true) or to the end (false).
-    bool __snk_step(snakehead::Int& out);
+    bool snk_h_step(snakehead::Int& out);
 
     // next() without the running link: for a loop over the generator call, which nothing else holds.
-    SNK_ALWAYS_INLINE bool __snk_next(snakehead::Int& out);
+    SNK_ALWAYS_INLINE bool snk_h_next(snakehead::Int& out);
 
     // The next value into `out`, or false when the generator is finished.
     bool next(snakehead::Int& out) override;
 
     // Lets go of the exceptions it kept, when it has finished.
-    void __snk_release();
+    void snk_h_release();
 
     void trace_fields(snakehead::Tracer& t) const;
 };
@@ -110,12 +110,12 @@ struct lookups final : snakehead::Generator<snakehead::Int, snakehead::NoneType,
 void main();
 
 // contextlib_suppress.py's top, which the initialisation runs.
-void __snk_top();
+void snk_h_top();
 
 // The module's initialisation (contextlib_suppress.py's top): it runs once, at the first import of the module (again after one that raised).
-void __snk_init();
+void snk_h_init();
 
 // L1: """contextlib's suppress, closing and nullcontext (C7, SPEC.md 4.2): suppress of several classes, of a base class catching its subclasses, of none, nested and inside a generator; closing() calling close() however the block ends; nullcontext() with and without a value; an exception class held in a type[BaseException] value and tested with issubclass().""" import sys from collections.abc import Generator from contextlib import closing
-void __snk_start();
+void snk_h_start();
 
 }  // namespace snk::contextlib_suppress

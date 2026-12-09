@@ -177,8 +177,8 @@ void main()
     SNK_CHECK(114);
     for (std::int64_t _ = 0; _ < 4; ) {
         SNK_SAFEPOINT(115);
-        const std::int64_t __end_1 = snakehead::range_block_end(_, 4, 1);
-        for (; _ < __end_1; _++) {
+        const std::int64_t _end_1 = snakehead::range_block_end(_, 4, 1);
+        for (; _ < _end_1; _++) {
             u->hit();
             SNK_CHECK(116);
             snakehead::print(u->name, u->state_, u->hp);
@@ -198,33 +198,33 @@ void main()
                      snakehead::format(snakehead::str(repr_text(Mode::FAST)), " ", Mode::SAFE));
     Order* o = snakehead::init(order_obj.make(), 7, Mode::FAST);
     // L126: print(o, o.mode == Mode.FAST, o.mode != Mode.SAFE)
-    bool __snk_print_arg1_126_4 = o->mode == Mode::FAST;
-    bool __snk_print_arg2_126_4 = o->mode != Mode::SAFE;
-    snakehead::str __snk_print_text0_126_4 = o->str_();
-    snakehead::print(__snk_print_text0_126_4, __snk_print_arg1_126_4, __snk_print_arg2_126_4);
+    bool snk_h_print_arg1_126_4 = o->mode == Mode::FAST;
+    bool snk_h_print_arg2_126_4 = o->mode != Mode::SAFE;
+    snakehead::str snk_h_print_text0_126_4 = o->str_();
+    snakehead::print(snk_h_print_text0_126_4, snk_h_print_arg1_126_4, snk_h_print_arg2_126_4);
     Tile t{2, Mode::SAFE};
     snakehead::print(t.x, t.kind, t.kind == Mode::SAFE);
     // L129: print(str(State.WALKING), State(10), Mode("safe"))
-    snakehead::str tmp_1 = snakehead::str(to_text(State::WALKING));
+    snakehead::str snk_u = snakehead::str(to_text(State::WALKING));
     int member_1 = enum_index_(State{}, 10);
     if (member_1 < 0) {
         snakehead::fault(snakehead::FaultKind::ValueError, enum_missing_(State{}, 10, 129));
     }
-    State tmp_2 = static_cast<State>(member_1);
+    State snk_u_1 = static_cast<State>(member_1);
     int member_2 = enum_index_(Mode{}, "safe");
     if (member_2 < 0) {
         snakehead::fault(snakehead::FaultKind::ValueError, enum_missing_(Mode{}, "safe", 129));
     }
-    snakehead::print(tmp_1, tmp_2, static_cast<Mode>(member_2));
+    snakehead::print(snk_u, snk_u_1, static_cast<Mode>(member_2));
     // L130: print(Level.MID, repr(Level.MID), Level.HIGH + 1, Level.LOW == len("a"), Level.MID < Level.HIGH, weight(Level.HIGH))
-    Level tmp_3 = Level::MID;
-    snakehead::str tmp_4 = snakehead::str(repr_text(Level::MID));
-    snakehead::Int tmp_5 = enum_value_(Level::HIGH) + 1;
-    bool tmp_6 = enum_value_(Level::LOW) == snakehead::len("a");
-    bool tmp_7 = enum_value_(Level::MID) < enum_value_(Level::HIGH);
+    Level snk_u_2 = Level::MID;
+    snakehead::str snk_u_3 = snakehead::str(repr_text(Level::MID));
+    snakehead::Int snk_u_4 = enum_value_(Level::HIGH) + 1;
+    bool snk_u_5 = enum_value_(Level::LOW) == snakehead::len("a");
+    bool snk_u_6 = enum_value_(Level::MID) < enum_value_(Level::HIGH);
     snakehead::Int weight_1 = ::snk::enums::weight(enum_value_(Level::HIGH));
     SNK_CHECK(130);
-    snakehead::print(tmp_3, tmp_4, tmp_5, tmp_6, tmp_7, weight_1);
+    snakehead::print(snk_u_2, snk_u_3, snk_u_4, snk_u_5, snk_u_6, weight_1);
     // L131: print(Level.MID.doubled(), Level.HIGH.above(Level.LOW), Level.LOW.above(Level.MID), f"{Level.HIGH}-{Level.MID:03d}")
     snakehead::Int Level_doubled_1 = ::snk::enums::Level_doubled(Level::MID);
     SNK_CHECK(131);
@@ -235,14 +235,14 @@ void main()
     snakehead::print(Level_doubled_1, Level_above_1, Level_above_2,
                      snakehead::format(Level::HIGH, "-", snakehead::format_int(enum_value_(Level::MID), "03d")));
     // L132: print(Color.RED, repr(Color.GREEN), Color.RED.value, Color.GREEN == "G".lower(), Color.RED + "dish", greet(Color.GREEN))
-    Color tmp_8 = Color::RED;
-    snakehead::str tmp_9 = snakehead::str(repr_text(Color::GREEN));
-    snakehead::str tmp_10 = enum_value_(Color::RED);
-    bool tmp_11 = enum_value_(Color::GREEN) == snakehead::str("G").lower();
-    snakehead::str tmp_12 = enum_value_(Color::RED) + "dish";
+    Color snk_u_7 = Color::RED;
+    snakehead::str snk_u_8 = snakehead::str(repr_text(Color::GREEN));
+    snakehead::str snk_u_9 = enum_value_(Color::RED);
+    bool snk_u_10 = enum_value_(Color::GREEN) == snakehead::str("G").lower();
+    snakehead::str snk_u_11 = enum_value_(Color::RED) + "dish";
     snakehead::str greet_1 = ::snk::enums::greet(enum_value_(Color::GREEN));
     SNK_CHECK(132);
-    snakehead::print(tmp_8, tmp_9, tmp_10, tmp_11, tmp_12, greet_1);
+    snakehead::print(snk_u_7, snk_u_8, snk_u_9, snk_u_10, snk_u_11, greet_1);
     // L133: print(Color.RED.shout(), Color.GREEN.upper(), len(Color.RED), f"[{Color.RED}]")
     snakehead::str Color_shout_1 = ::snk::enums::Color_shout(Color::RED);
     SNK_CHECK(133);
@@ -266,19 +266,19 @@ void main()
     snakehead::print(Dir_turned_1, Dir_opposite_1, Dir_label_1, Dir_label_2, Dir_label_3);
     snakehead::str name = snakehead::len(snakehead::sys::argv) > 0 ? snakehead::str("SOUTH") : snakehead::str("NORTH");
     // L137: print(Dir["EAST"], Dir[name], Level["HIGH"].value, Color[name.replace("SOUTH", "GREEN")])
-    Dir tmp_13 = Dir::EAST;
+    Dir snk_u_12 = Dir::EAST;
     int member_3 = enum_name_index_(Dir{}, name);
     if (member_3 < 0) {
         snakehead::fault(snakehead::FaultKind::KeyError, enum_missing_name_(Dir{}, name, 137));
     }
-    Dir tmp_14 = static_cast<Dir>(member_3);
-    snakehead::Int tmp_15 = enum_value_(Level::HIGH);
+    Dir snk_u_13 = static_cast<Dir>(member_3);
+    snakehead::Int snk_u_14 = enum_value_(Level::HIGH);
     snakehead::str value_1 = name.replace("SOUTH", "GREEN");
     int member_4 = enum_name_index_(Color{}, value_1);
     if (member_4 < 0) {
         snakehead::fault(snakehead::FaultKind::KeyError, enum_missing_name_(Color{}, value_1, 137));
     }
-    snakehead::print(tmp_13, tmp_14, tmp_15, static_cast<Color>(member_4));
+    snakehead::print(snk_u_12, snk_u_13, snk_u_14, static_cast<Color>(member_4));
     snakehead::print(-enum_value_(Level::HIGH), enum_value_(Level::MID),
                      enum_value_(Level::LOW) ^ -1, snakehead::abs_int(enum_value_(Level::LOW)),
                      -enum_value_(Level::MID) * 2);

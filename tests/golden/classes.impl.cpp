@@ -122,10 +122,10 @@ void Shelf::init_(snakehead::Int n)
         const std::int64_t i_end_1 = snakehead::range_block_end(i, n.value(), 1);
         for (; i < i_end_1; i++) {
             // L44: self.boxes.append(Box(i + 1))
-            snakehead::list<Box*> tmp_1 = boxes;
+            snakehead::list<Box*> snk_u = boxes;
             Box* box_1 = snakehead::init(snakehead::make<Box>(), snakehead::Int(i) + 1);
             SNK_CHECK(44);
-            tmp_1.append(box_1);
+            snk_u.append(box_1);
         }
     }
     total = n;
@@ -251,13 +251,13 @@ void main()
     b->items.append(snakehead::init(snakehead::make<Item>(), 2, 1.0));
     b->items.append(snakehead::init(snakehead::make<Item>(), 5, 0.25));
     // L76: print(b.size, len(b.items), b.items[1], b.opened)
-    snakehead::Int __snk_print_arg0_76_4 = b->size;
-    snakehead::Int __snk_print_arg1_76_4 = snakehead::len(b->items);
-    Item* __snk_print_arg2_76_4 = b->items[1];
-    bool __snk_print_arg3_76_4 = b->opened;
-    snakehead::str __snk_print_text2_76_4 = __snk_print_arg2_76_4->str_();
-    snakehead::print(__snk_print_arg0_76_4, __snk_print_arg1_76_4, __snk_print_text2_76_4,
-                     __snk_print_arg3_76_4);
+    snakehead::Int snk_h_print_arg0_76_4 = b->size;
+    snakehead::Int snk_h_print_arg1_76_4 = snakehead::len(b->items);
+    Item* snk_h_print_arg2_76_4 = b->items[1];
+    bool snk_h_print_arg3_76_4 = b->opened;
+    snakehead::str snk_h_print_text2_76_4 = snk_h_print_arg2_76_4->str_();
+    snakehead::print(snk_h_print_arg0_76_4, snk_h_print_arg1_76_4, snk_h_print_text2_76_4,
+                     snk_h_print_arg3_76_4);
     Shelf* s = snakehead::init(shelf_obj.make(), 3);
     SNK_CHECK(77);
     snakehead::print(s->total, s->boxes[2]->size);

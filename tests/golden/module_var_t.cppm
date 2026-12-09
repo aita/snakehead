@@ -18,18 +18,18 @@ export namespace snk::module_var_t {
 inline snakehead::list<snakehead::Int> t = snakehead::list<snakehead::Int>::of_object(nullptr);
 
 // The module variables that hold references: roots of the collector.
-inline void __snk_trace(snakehead::Tracer& __snk_tracer, void*) noexcept
+inline void snk_h_trace(snakehead::Tracer& snk_h_tracer, void*) noexcept
 {
-    snakehead::trace(__snk_tracer, t);
+    snakehead::trace(snk_h_tracer, t);
 }
 
 // module_var_t.py's top, which the initialisation runs.
-void __snk_top();
+void snk_h_top();
 
 // The module's initialisation (module_var_t.py's top): it runs once, at the first import of the module (again after one that raised).
-void __snk_init();
+void snk_h_init();
 
 // L3: t:
-void __snk_start();
+void snk_h_start();
 
 }  // namespace snk::module_var_t

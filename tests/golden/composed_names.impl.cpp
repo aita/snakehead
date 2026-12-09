@@ -32,12 +32,12 @@ const snakehead::Descriptor Foo::descriptor{"Foo", nullptr, &Foo::gc_type, "__ma
 Foo_gen::Foo_gen(Foo* self) : self(self) {}
 
 // The machine: runs to the next yield (true) or to the end (false).
-bool Foo_gen::__snk_step(snakehead::Int& out)
+bool Foo_gen::snk_h_step(snakehead::Int& out)
 {
     [[maybe_unused]] static constexpr snakehead::Function fn_{"Foo_gen", "composed_names.py", 17};
-    const int __snk_resume = state;
+    const int snk_h_resume = state;
     state = snakehead::running_state;
-    switch (__snk_resume) {
+    switch (snk_h_resume) {
     case snakehead::running_state:
         return snakehead::detail::already_running();
     case 0:
@@ -67,7 +67,7 @@ bool Foo_gen::__snk_step(snakehead::Int& out)
 }
 
 // next() without the running link: for a loop over the generator call, which nothing else holds.
-SNK_ALWAYS_INLINE bool Foo_gen::__snk_next(snakehead::Int& out)
+SNK_ALWAYS_INLINE bool Foo_gen::snk_h_next(snakehead::Int& out)
 {
     if (!snakehead::resume()) {
         if (state != snakehead::running_state)
@@ -76,7 +76,7 @@ SNK_ALWAYS_INLINE bool Foo_gen::__snk_next(snakehead::Int& out)
     }
     snakehead::activation depth_;
     snakehead::resuming(this);
-    return snakehead::suspending(this, __snk_step(out));
+    return snakehead::suspending(this, snk_h_step(out));
 }
 
 // The next value into `out`, or false when the generator is finished.
@@ -84,7 +84,7 @@ bool Foo_gen::next(snakehead::Int& out)
 {
     snakehead::RunningLink running_;
     snakehead::link_running(this, running_);
-    const bool yielded_ = __snk_next(out);
+    const bool yielded_ = snk_h_next(out);
     snakehead::unlink_running(running_);
     return yielded_;
 }
@@ -118,9 +118,9 @@ snakehead::str enum_case()
     SNK_ENTER();
     snakehead::Int Suit_str_ = 1;
     // L24: return str(Suit.HEARTS) + " " + str(_Suit_str)
-    snakehead::str Suit_str__1 = ::snk::composed_names::Suit_str_(Suit::HEARTS);
+    snakehead::str Suit_str_1 = ::snk::composed_names::Suit_str_(Suit::HEARTS);
     SNK_CHECK(24);
-    return Suit_str__1 + " " + snakehead::to_str(Suit_str_);
+    return Suit_str_1 + " " + snakehead::to_str(Suit_str_);
 }
 
 // L27: def generator_case() -> int:
@@ -133,7 +133,7 @@ snakehead::Int generator_case()
     snakehead::Int total = Foo_gen;
     snakehead::Int x;
     ::snk::composed_names::Foo_gen* Foo_gen_1 = snakehead::make<::snk::composed_names::Foo_gen>(snakehead::make<Foo>());
-    while (Foo_gen_1->__snk_next(x)) {
+    while (Foo_gen_1->snk_h_next(x)) {
         SNK_SAFEPOINT(30);
         total += x;
     }

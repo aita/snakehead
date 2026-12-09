@@ -9,6 +9,6 @@ static constexpr snakehead::Function snk_module_{"<module>", "bytearray_alias_gr
 
 int main(int argc, char** argv)
 {
-    return snakehead::run_main(snk::bytearray_alias_grow::__snk_start, argc, argv, &snk_module_,
+    return snakehead::run_main(snk::bytearray_alias_grow::snk_h_start, argc, argv, &snk_module_,
                                30);
 }

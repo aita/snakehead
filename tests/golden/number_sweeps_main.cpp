@@ -9,5 +9,5 @@ static constexpr snakehead::Function snk_module_{"<module>", "number_sweeps.py",
 
 int main(int argc, char** argv)
 {
-    return snakehead::run_main(snk::number_sweeps::__snk_start, argc, argv, &snk_module_, 50);
+    return snakehead::run_main(snk::number_sweeps::snk_h_start, argc, argv, &snk_module_, 50);
 }

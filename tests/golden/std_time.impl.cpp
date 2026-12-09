@@ -34,14 +34,14 @@ void main()
     snakehead::time::sleep(std::variant<double, snakehead::Int>{std::in_place_index<1>, 0});
     SNK_CHECK(14);
     // L15: print(perf_counter() - a >= 0.015, time.perf_counter_ns() - b >= 15_000_000)
-    bool tmp_1 = snakehead::time::perf_counter() - a >= 0.015;
-    bool tmp_2 = snakehead::time::perf_counter_ns() - b >= 15000000;
-    snakehead::print(tmp_1, tmp_2);
+    bool snk_u = snakehead::time::perf_counter() - a >= 0.015;
+    bool snk_u_1 = snakehead::time::perf_counter_ns() - b >= 15000000;
+    snakehead::print(snk_u, snk_u_1);
     // L16: print(monotonic() - m >= 0.015, time.monotonic_ns() >= n, monotonic() >= m)
-    bool tmp_3 = snakehead::time::perf_counter() - m >= 0.015;
-    bool tmp_4 = snakehead::time::perf_counter_ns() >= n;
-    bool tmp_5 = snakehead::time::perf_counter() >= m;
-    snakehead::print(tmp_3, tmp_4, tmp_5);
+    bool snk_u_2 = snakehead::time::perf_counter() - m >= 0.015;
+    bool snk_u_3 = snakehead::time::perf_counter_ns() >= n;
+    bool snk_u_4 = snakehead::time::perf_counter() >= m;
+    snakehead::print(snk_u_2, snk_u_3, snk_u_4);
     double t = snakehead::time::time();
     snakehead::Int ns = snakehead::time::time_ns();
     snakehead::print(t > 1.7e9, ns > std::int64_t{1700000000000000000},

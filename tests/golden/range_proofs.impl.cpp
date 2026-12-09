@@ -270,12 +270,12 @@ snakehead::Int doubled_then_summed(snakehead::list<snakehead::Int> xs)
     SNK_FRAME(snakehead::Int);
     SNK_ENTER();
     snakehead::Int n = snakehead::len(xs);
-    snakehead::list<snakehead::Int> __snk_comp_71_9;
-    for (snakehead::Int __snk_v_x_71_9 : xs) {
+    snakehead::list<snakehead::Int> snk_h_comp_71_9;
+    for (snakehead::Int snk_h_v_x_71_9 : xs) {
         SNK_SAFEPOINT(71);
-        __snk_comp_71_9.append(__snk_v_x_71_9 * 2);
+        snk_h_comp_71_9.append(snk_h_v_x_71_9 * 2);
     }
-    snakehead::list<snakehead::Int> ys = __snk_comp_71_9;
+    snakehead::list<snakehead::Int> ys = snk_h_comp_71_9;
     snakehead::Int total = 0;
     for (std::int64_t i = 0; i < n; ) {
         SNK_SAFEPOINT(73);

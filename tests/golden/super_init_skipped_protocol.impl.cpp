@@ -216,10 +216,10 @@ void main()
     ::snk::super_init_skipped_protocol::rename<Lazy*>(late, "set later");
     SNK_CHECK(80);
     // L81: print(late.name, show(late))
-    snakehead::str tmp_1 = snakehead::get_field(late, &Base::name, &Base::fields_set_, 0, "name");
+    snakehead::str snk_u = snakehead::get_field(late, &Base::name, &Base::fields_set_, 0, "name");
     snakehead::str show_4 = ::snk::super_init_skipped_protocol::show<Lazy*>(late);
     SNK_CHECK(81);
-    snakehead::print(tmp_1, show_4);
+    snakehead::print(snk_u, show_4);
     // L82: held: list[Labelled] = [Lazy(True), Plain(), Later()]
     Lazy* lazy_3 = snakehead::init(snakehead::make<Lazy>(), true);
     SNK_CHECK(82);
@@ -238,10 +238,10 @@ void main()
         SNK_CHECK(84);
         Named* keep_1 = ::snk::super_init_skipped_protocol::keep<Labelled*>(h);
         SNK_CHECK(84);
-        snakehead::str tmp_2 = snakehead::proto_get(Named_name_(keep_1), "name");
+        snakehead::str snk_u_1 = snakehead::proto_get(Named_name_(keep_1), "name");
         snakehead::str show_5 = ::snk::super_init_skipped_protocol::show<Labelled*>(h);
         SNK_CHECK(84);
-        snakehead::print(both_1, tmp_2, show_5);
+        snakehead::print(both_1, snk_u_1, show_5);
     }
     // L85: b: Named = Lazy(False)
     Lazy* lazy_4 = snakehead::init(snakehead::make<Lazy>(), false);

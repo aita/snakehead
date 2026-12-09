@@ -130,12 +130,12 @@ struct KindError : snakehead::Exception {
 void main();
 
 // exception_args_unboxed.py's top, which the initialisation runs.
-void __snk_top();
+void snk_h_top();
 
 // The module's initialisation (exception_args_unboxed.py's top): it runs once, at the first import of the module (again after one that raised).
-void __snk_init();
+void snk_h_init();
 
 // L42: main()
-void __snk_start();
+void snk_h_start();
 
 }  // namespace snk::exception_args_unboxed

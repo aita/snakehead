@@ -57,7 +57,7 @@ struct Reg {
     snakehead::str repr_() const;
 
     // (the __eq__ @dataclass generates)
-    bool eq_(const Reg& __snk_other) const;
+    bool eq_(const Reg& snk_h_other) const;
 
     void trace_fields(snakehead::Tracer& t) const;
 };
@@ -77,7 +77,7 @@ struct Mem : snakehead::Object {
     snakehead::str repr_() const;
 
     // (the __eq__ @dataclass generates)
-    bool eq_(const Mem* __snk_other) const;
+    bool eq_(const Mem* snk_h_other) const;
 
     void trace_fields(snakehead::Tracer& t) const;
 };

@@ -9,5 +9,5 @@ static constexpr snakehead::Function snk_module_{"<module>", "pkgcycle.py", 1};
 
 int main(int argc, char** argv)
 {
-    return snakehead::run_main(snk::pkgcycle::__snk_start, argc, argv, &snk_module_, 14);
+    return snakehead::run_main(snk::pkgcycle::snk_h_start, argc, argv, &snk_module_, 14);
 }

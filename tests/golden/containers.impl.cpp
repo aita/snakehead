@@ -49,10 +49,10 @@ void main()
                                                                                                                             "b"});
     SNK_CHECK(16);
     snakehead::Int n;
-    for (std::pair<snakehead::str, snakehead::Int> __snk_item17_8 : counts.items()) {
+    for (std::pair<snakehead::str, snakehead::Int> snk_h_item17_8 : counts.items()) {
         SNK_SAFEPOINT(17);
         // L17: for word, n in counts.items():
-        auto values_1 = __snk_item17_8;
+        auto values_1 = snk_h_item17_8;
         snakehead::str word = values_1.first;
         n = values_1.second;
         snakehead::print(word, n);

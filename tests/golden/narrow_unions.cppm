@@ -84,12 +84,12 @@ void report(snakehead::str f);
 void main();
 
 // narrow_unions.py's top, which the initialisation runs.
-void __snk_top();
+void snk_h_top();
 
 // The module's initialisation (narrow_unions.py's top): it runs once, at the first import of the module (again after one that raised).
-void __snk_init();
+void snk_h_init();
 
 // L89: main()
-void __snk_start();
+void snk_h_start();
 
 }  // namespace snk::narrow_unions

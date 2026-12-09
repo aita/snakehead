@@ -97,19 +97,19 @@ snakehead::str Point::repr_() const
 }
 
 // (the __eq__ @dataclass generates)
-bool Point::eq_(const Point& __snk_other) const
+bool Point::eq_(const Point& snk_h_other) const
 {
-    return x == __snk_other.x && y == __snk_other.y;
+    return x == snk_h_other.x && y == snk_h_other.y;
 }
 
 // (tuple order: the first field that differs decides)
-bool Point::lt_(const Point& __snk_other) const
+bool Point::lt_(const Point& snk_h_other) const
 {
-    if (x != __snk_other.x) {
-        return x < __snk_other.x;
+    if (x != snk_h_other.x) {
+        return x < snk_h_other.x;
     }
-    if (y != __snk_other.y) {
-        return y < __snk_other.y;
+    if (y != snk_h_other.y) {
+        return y < snk_h_other.y;
     }
     return false;
 }
@@ -133,38 +133,38 @@ const snakehead::Descriptor Point::descriptor{"Point", nullptr, nullptr, "__main
                                               snakehead::Kind::Value};
 
 // (made from a dict literal or keyword arguments: the keys given, in the order given)
-Movie::Movie(snakehead::KeyOrder<2> __snk_keys, snakehead::str title, snakehead::Int year)
+Movie::Movie(snakehead::KeyOrder<2> snk_h_keys, snakehead::str title, snakehead::Int year)
     : title(title),
       year(year),
-      keys_(__snk_keys)
+      keys_(snk_h_keys)
 {
 }
 
 // (a dict's repr, in the order of its keys)
 snakehead::str Movie::repr_() const
 {
-    snakehead::str __snk_text = snakehead::str("{");
-    for (int __snk_i = 0; __snk_i < keys_.count; __snk_i++) {
-        const char* __snk_sep = __snk_i > 0 ? ", " : "";
-        switch (keys_.order[__snk_i]) {
+    snakehead::str snk_h_text = snakehead::str("{");
+    for (int snk_h_i = 0; snk_h_i < keys_.count; snk_h_i++) {
+        const char* snk_h_sep = snk_h_i > 0 ? ", " : "";
+        switch (keys_.order[snk_h_i]) {
         case 0:
-            __snk_text = snakehead::format(__snk_text, __snk_sep, "'title': ",
+            snk_h_text = snakehead::format(snk_h_text, snk_h_sep, "'title': ",
                                            snakehead::repr(title));
             break;
         case 1:
-            __snk_text = snakehead::format(__snk_text, __snk_sep, "'year': ", year);
+            snk_h_text = snakehead::format(snk_h_text, snk_h_sep, "'year': ", year);
             break;
         }
     }
-    return snakehead::format(__snk_text, "}");
+    return snakehead::format(snk_h_text, "}");
 }
 
 // (== of dicts: the same keys, with equal values)
-bool Movie::eq_(const Movie* __snk_other) const
+bool Movie::eq_(const Movie* snk_h_other) const
 {
-    return this == __snk_other || keys_.same_keys(__snk_other->keys_) &&
-           title == __snk_other->title &&
-    (!keys_.has(1) || year == __snk_other->year);
+    return this == snk_h_other || keys_.same_keys(snk_h_other->keys_) &&
+           title == snk_h_other->title &&
+    (!keys_.has(1) || year == snk_h_other->year);
 }
 
 void Movie::trace_fields(snakehead::Tracer& t) const
@@ -181,30 +181,30 @@ const snakehead::Descriptor Movie::descriptor{"Movie", nullptr, &Movie::gc_type,
                                               snakehead::object_offset_of<Movie>};
 
 // (made from a dict literal or keyword arguments: the keys given, in the order given)
-Options::Options(snakehead::KeyOrder<2> __snk_keys, bool verbose, snakehead::str name)
+Options::Options(snakehead::KeyOrder<2> snk_h_keys, bool verbose, snakehead::str name)
     : verbose(verbose),
       name(name),
-      keys_(__snk_keys)
+      keys_(snk_h_keys)
 {
 }
 
 // (a dict's repr, in the order of its keys)
 snakehead::str Options::repr_() const
 {
-    snakehead::str __snk_text = snakehead::str("{");
-    for (int __snk_i = 0; __snk_i < keys_.count; __snk_i++) {
-        const char* __snk_sep = __snk_i > 0 ? ", " : "";
-        switch (keys_.order[__snk_i]) {
+    snakehead::str snk_h_text = snakehead::str("{");
+    for (int snk_h_i = 0; snk_h_i < keys_.count; snk_h_i++) {
+        const char* snk_h_sep = snk_h_i > 0 ? ", " : "";
+        switch (keys_.order[snk_h_i]) {
         case 0:
-            __snk_text = snakehead::format(__snk_text, __snk_sep, "'verbose': ", verbose);
+            snk_h_text = snakehead::format(snk_h_text, snk_h_sep, "'verbose': ", verbose);
             break;
         case 1:
-            __snk_text = snakehead::format(__snk_text, __snk_sep, "'name': ",
+            snk_h_text = snakehead::format(snk_h_text, snk_h_sep, "'name': ",
                                            snakehead::repr(name));
             break;
         }
     }
-    return snakehead::format(__snk_text, "}");
+    return snakehead::format(snk_h_text, "}");
 }
 
 void Options::trace_fields(snakehead::Tracer& t) const
@@ -295,15 +295,15 @@ void main()
     SNK_CHECK(90);
     snakehead::list<Shape*> shapes{shape_of_1, snakehead::make<Shape_of<Circle*>>(circle_2)};
     // L91: print([describe(s) for s in shapes])
-    snakehead::list<snakehead::str> __snk_comp_91_10;
-    for (Shape* __snk_v_s_91_10 : shapes) {
+    snakehead::list<snakehead::str> snk_h_comp_91_10;
+    for (Shape* snk_h_v_s_91_10 : shapes) {
         SNK_SAFEPOINT(91);
         // L91: [describe(s) for s in shapes])
-        snakehead::str describe_3 = ::snk::features_structural::describe<Shape*>(__snk_v_s_91_10);
+        snakehead::str describe_3 = ::snk::features_structural::describe<Shape*>(snk_h_v_s_91_10);
         SNK_CHECK(91);
-        __snk_comp_91_10.append(describe_3);
+        snk_h_comp_91_10.append(describe_3);
     }
-    snakehead::print(__snk_comp_91_10);
+    snakehead::print(snk_h_comp_91_10);
     Point p{1, 2};
     // L94: print(p, p[0], p[-1], p.norm1(), p == Point(1, 2), Point(1) < Point(1, 1))
     snakehead::Int norm1_1 = p.norm1();
@@ -318,10 +318,10 @@ void main()
                      snakehead::has_key(m, 1) ? m->year : snakehead::Int(0));
     snakehead::key_add(m, 1)->year = 2020;
     // L102: print(m, len(m), m["year"])
-    snakehead::Int tmp_1 = snakehead::key_count(m);
-    Movie* tmp_2 = snakehead::key_check(m, 1, "year");
+    snakehead::Int snk_u = snakehead::key_count(m);
+    Movie* tmp_1 = snakehead::key_check(m, 1, "year");
     SNK_CHECK(102);
-    snakehead::print(m, tmp_1, tmp_2->year);
+    snakehead::print(m, snk_u, tmp_1->year);
     Options* o = options_obj.make(snakehead::KeyOrder<2>{1}, bool{}, "n");
     snakehead::key_add(o, 0)->verbose = true;
     snakehead::print(o, snakehead::has_key(o, 0));
@@ -339,19 +339,19 @@ void main()
     std::variant<snakehead::Int, snakehead::str> double_1 = ::snk::features_structural::double_(std::variant<snakehead::Int,
                                                                                                 snakehead::str>{std::in_place_index<0>, 4});
     SNK_CHECK(111);
-    snakehead::Int tmp_3 = snakehead::overload_member<0>(double_1, "double", "int", "int|str");
+    snakehead::Int tmp_2 = snakehead::overload_member<0>(double_1, "double", "int", "int|str");
     SNK_CHECK(111);
     std::variant<snakehead::Int, snakehead::str> double_2 = ::snk::features_structural::double_(std::variant<snakehead::Int,
                                                                                                 snakehead::str>{std::in_place_index<1>, "ab"});
     SNK_CHECK(111);
-    snakehead::str tmp_4 = snakehead::overload_member<1>(double_2, "double", "str", "int|str");
+    snakehead::str tmp_3 = snakehead::overload_member<1>(double_2, "double", "str", "int|str");
     SNK_CHECK(111);
-    snakehead::print(tmp_3, tmp_4);
+    snakehead::print(tmp_2, tmp_3);
     // L112: print(find(1), find(-1, True), find(-1))
     std::variant<snakehead::str, std::monostate> find_1 = ::snk::features_structural::find(1,
                                                                                            false);
     SNK_CHECK(112);
-    snakehead::str tmp_5 = snakehead::overload_member<0>(find_1, "find", "str", "str|NoneType");
+    snakehead::str tmp_4 = snakehead::overload_member<0>(find_1, "find", "str", "str|NoneType");
     SNK_CHECK(112);
     std::variant<snakehead::str, std::monostate> find_2 = ::snk::features_structural::find(-1,
                                                                                            true);
@@ -359,9 +359,9 @@ void main()
     std::variant<snakehead::str, std::monostate> find_3 = ::snk::features_structural::find(-1,
                                                                                            false);
     SNK_CHECK(112);
-    snakehead::str tmp_6 = snakehead::overload_member<0>(find_3, "find", "str", "str|NoneType");
+    snakehead::str tmp_5 = snakehead::overload_member<0>(find_3, "find", "str", "str|NoneType");
     SNK_CHECK(112);
-    snakehead::print(tmp_5, union_text_(find_2), tmp_6);
+    snakehead::print(tmp_4, union_text_(find_2), tmp_5);
     snakehead::Int v = 2;
     if (v == 1) {
         snakehead::print("one");
@@ -371,7 +371,7 @@ void main()
 }
 
 // features_structural.py's top, which the initialisation runs.
-void __snk_top()
+void snk_h_top()
 {
     static constexpr snakehead::Function fn_{"<module>", "features_structural.py", 1};
     SNK_FRAME(void);
@@ -381,24 +381,24 @@ void __snk_top()
 }
 
 // The module's initialisation (features_structural.py's top): it runs once, at the first import of the module (again after one that raised).
-void __snk_init()
+void snk_h_init()
 {
-    static bool __snk_done = false;
-    if (__snk_done) {
+    static bool snk_h_done = false;
+    if (snk_h_done) {
         return;
     }
-    __snk_done = true;
-    __snk_top();
+    snk_h_done = true;
+    snk_h_top();
     if (snakehead::raised()) {
-        __snk_done = false;
+        snk_h_done = false;
     }
 }
 
 // L121: main()
-void __snk_start()
+void snk_h_start()
 {
     SNK_LIB_FRAME(void);
-    ::snk::features_structural::__snk_init();
+    ::snk::features_structural::snk_h_init();
     SNK_CHECK(121);
 }
 

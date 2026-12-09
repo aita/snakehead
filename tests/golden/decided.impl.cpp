@@ -447,35 +447,35 @@ void sorted_without_key()
                                                            snakehead::Int>{true, 1}};
     flags.sort(false);
     // L103: print(flags, sorted([(b, n) for n, b in flags]))
-    snakehead::list<std::pair<snakehead::Int, bool>> __snk_comp_103_24;
-    for (auto [__snk_v_n_103_24, __snk_v_b_103_24] : flags) {
+    snakehead::list<std::pair<snakehead::Int, bool>> snk_h_comp_103_24;
+    for (auto [snk_h_v_n_103_24, snk_h_v_b_103_24] : flags) {
         SNK_SAFEPOINT(103);
-        __snk_comp_103_24.append(std::pair<snakehead::Int,
-                                 bool>{__snk_v_b_103_24, __snk_v_n_103_24});
+        snk_h_comp_103_24.append(std::pair<snakehead::Int,
+                                 bool>{snk_h_v_b_103_24, snk_h_v_n_103_24});
     }
-    snakehead::print(flags, snakehead::sorted(__snk_comp_103_24, false));
+    snakehead::print(flags, snakehead::sorted(snk_h_comp_103_24, false));
     // L104: print(sorted([(n % 3, n) for n in range(7)], key=lambda k: k), sorted([(n % 3, n) for n in range(7)]))
-    snakehead::list<std::pair<snakehead::Int, snakehead::Int>> __snk_comp_104_17;
-    for (std::int64_t __snk_v_n_104_17 = 0; __snk_v_n_104_17 < 7; __snk_v_n_104_17++) {
-        __snk_comp_104_17.append(std::pair<snakehead::Int,
-                                 snakehead::Int>{snakehead::Int(__snk_v_n_104_17) % 3, __snk_v_n_104_17});
+    snakehead::list<std::pair<snakehead::Int, snakehead::Int>> snk_h_comp_104_17;
+    for (std::int64_t snk_h_v_n_104_17 = 0; snk_h_v_n_104_17 < 7; snk_h_v_n_104_17++) {
+        snk_h_comp_104_17.append(std::pair<snakehead::Int,
+                                 snakehead::Int>{snakehead::Int(snk_h_v_n_104_17) % 3, snk_h_v_n_104_17});
     }
-    snakehead::list<std::pair<snakehead::Int, snakehead::Int>> tmp_3 = snakehead::sorted_by(__snk_comp_104_17,
+    snakehead::list<std::pair<snakehead::Int, snakehead::Int>> tmp_3 = snakehead::sorted_by(snk_h_comp_104_17,
                                                                                             lambda_closure_0{},
                                                                                             false);
     SNK_CHECK(104);
-    snakehead::list<std::pair<snakehead::Int, snakehead::Int>> __snk_comp_104_74;
-    for (std::int64_t __snk_v_n_104_74 = 0; __snk_v_n_104_74 < 7; __snk_v_n_104_74++) {
-        __snk_comp_104_74.append(std::pair<snakehead::Int,
-                                 snakehead::Int>{snakehead::Int(__snk_v_n_104_74) % 3, __snk_v_n_104_74});
+    snakehead::list<std::pair<snakehead::Int, snakehead::Int>> snk_h_comp_104_74;
+    for (std::int64_t snk_h_v_n_104_74 = 0; snk_h_v_n_104_74 < 7; snk_h_v_n_104_74++) {
+        snk_h_comp_104_74.append(std::pair<snakehead::Int,
+                                 snakehead::Int>{snakehead::Int(snk_h_v_n_104_74) % 3, snk_h_v_n_104_74});
     }
-    snakehead::print(tmp_3, snakehead::sorted(__snk_comp_104_74, false));
+    snakehead::print(tmp_3, snakehead::sorted(snk_h_comp_104_74, false));
     // L105: print(sorted([True, False, True]), min([True, False]))
-    snakehead::list<bool> tmp_4 = snakehead::sorted(snakehead::list<bool>{true, false, true},
+    snakehead::list<bool> snk_u = snakehead::sorted(snakehead::list<bool>{true, false, true},
                                                     false);
-    bool tmp_5 = snakehead::list_min(snakehead::list<bool>{true, false});
+    bool tmp_4 = snakehead::list_min(snakehead::list<bool>{true, false});
     SNK_CHECK(105);
-    snakehead::print(tmp_4, tmp_5);
+    snakehead::print(snk_u, tmp_4);
     snakehead::list<std::pair<snakehead::Int, snakehead::str>> empty;
     snakehead::print(snakehead::sorted(empty, false),
                      snakehead::list_max_or(empty, std::pair<snakehead::Int, snakehead::str>{0, "none"}));
@@ -508,11 +508,11 @@ void optional_fields_printed()
     // L148: print(Holder(Named("x")), Holder(None))
     Named* named_1 = snakehead::init(snakehead::make<Named>(), "x");
     SNK_CHECK(148);
-    Holder* __snk_print_arg0_148_4 = snakehead::init(holder_obj.make(), named_1);
-    Holder* __snk_print_arg1_148_4 = snakehead::init(holder_obj_1.make(), nullptr);
-    snakehead::str __snk_print_text0_148_4 = __snk_print_arg0_148_4->str_();
-    snakehead::str __snk_print_text1_148_4 = __snk_print_arg1_148_4->str_();
-    snakehead::print(__snk_print_text0_148_4, __snk_print_text1_148_4);
+    Holder* snk_h_print_arg0_148_4 = snakehead::init(holder_obj.make(), named_1);
+    Holder* snk_h_print_arg1_148_4 = snakehead::init(holder_obj_1.make(), nullptr);
+    snakehead::str snk_h_print_text0_148_4 = snk_h_print_arg0_148_4->str_();
+    snakehead::str snk_h_print_text1_148_4 = snk_h_print_arg1_148_4->str_();
+    snakehead::print(snk_h_print_text0_148_4, snk_h_print_text1_148_4);
     snakehead::list<Tree*> xs{nullptr, a};
     snakehead::print(xs, std::pair<Tree*, snakehead::Int>{a->parent, 3});
 }

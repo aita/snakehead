@@ -27,9 +27,9 @@ f 39 49 13 spawn
 f 53 64 18 names
 80 2 from . import units
 f 81 87 1 <module>
-file cyclepkg.__snk_u_main.cppm cyclepkg/__main__.py
+file cyclepkg.snk_u_main.cppm cyclepkg/__main__.py
 0 13 main()
-file cyclepkg.__snk_u_main.impl.cpp cyclepkg/__main__.py
+file cyclepkg.snk_u_main.impl.cpp cyclepkg/__main__.py
 0 13 main()
 21 5 def main() -> None:
 27 6 w = World()

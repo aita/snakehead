@@ -114,12 +114,12 @@ template <class S> snakehead::str Gallery<S>::names()
     SNK_FRAME(snakehead::str);
     SNK_ENTER();
     // L37: return ", ".join([s.name for s in self.items])
-    snakehead::list<snakehead::str> __snk_comp_37_25;
-    for (S __snk_v_s_37_25 : items) {
+    snakehead::list<snakehead::str> snk_h_comp_37_25;
+    for (S snk_h_v_s_37_25 : items) {
         SNK_SAFEPOINT(37);
-        __snk_comp_37_25.append(__snk_v_s_37_25->name);
+        snk_h_comp_37_25.append(snk_h_v_s_37_25->name);
     }
-    return snakehead::str(", ").join(__snk_comp_37_25);
+    return snakehead::str(", ").join(snk_h_comp_37_25);
 }
 
 // L39: def biggest(self) -> S:

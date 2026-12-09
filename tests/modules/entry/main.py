@@ -1,5 +1,5 @@
 """A first module named main.py: its C++ namespace was `main`, at global scope where the
-entry point's main function is, so the C++ did not compile; it is the C++ module __snk_u_main. It
+entry point's main function is, so the C++ did not compile; it is the C++ module snk_u_main. It
 imports steps.py."""
 import steps
 

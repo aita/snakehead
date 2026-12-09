@@ -5,5 +5,5 @@ import escaped_backslash;
 
 int main(int argc, char** argv)
 {
-    return snakehead::run_main(snk::escaped_backslash::__snk_start, argc, argv);
+    return snakehead::run_main(snk::escaped_backslash::snk_h_start, argc, argv);
 }

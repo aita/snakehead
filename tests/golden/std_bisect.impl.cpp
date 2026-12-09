@@ -84,16 +84,16 @@ void main()
     SNK_CHECK(18);
     snakehead::print(bisect_left_4, bisect_right_4);
     // L19: print([grade(s) for s in [33, 99, 77, 70, 89, 90, 100]])
-    snakehead::list<snakehead::str> __snk_comp_19_10;
-    for (snakehead::Int __snk_v_s_19_10 : snakehead::list<snakehead::Int>{33, 99, 77, 70, 89, 90,
+    snakehead::list<snakehead::str> snk_h_comp_19_10;
+    for (snakehead::Int snk_h_v_s_19_10 : snakehead::list<snakehead::Int>{33, 99, 77, 70, 89, 90,
                                                                           100}) {
         SNK_SAFEPOINT(19);
         // L19: [grade(s) for s in [33, 99, 77, 70, 89, 90, 100]])
-        snakehead::str grade_1 = ::snk::std_bisect::grade(__snk_v_s_19_10);
+        snakehead::str grade_1 = ::snk::std_bisect::grade(snk_h_v_s_19_10);
         SNK_CHECK(19);
-        __snk_comp_19_10.append(grade_1);
+        snk_h_comp_19_10.append(grade_1);
     }
-    snakehead::print(__snk_comp_19_10);
+    snakehead::print(snk_h_comp_19_10);
     snakehead::list<snakehead::Int> ys;
     for (snakehead::Int v : snakehead::list<snakehead::Int>{5, 1, 4, 1, 5, 9, 2, 6}) {
         SNK_SAFEPOINT(21);

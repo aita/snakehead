@@ -113,7 +113,7 @@ snakehead::str http(snakehead::Int status)
     static constexpr snakehead::Function fn_{"http", "match_statements.py", 40};
     SNK_FRAME(snakehead::str);
     SNK_ENTER();
-    bool __snk_matched_41_4 = false;
+    bool snk_h_matched_41_4 = false;
     if (status == 200) {
         return "OK";
     } else if (status == 301 || status == 302) {
@@ -123,10 +123,10 @@ snakehead::str http(snakehead::Int status)
     } else {
         snakehead::Int code = status;
         if (code >= 500) {
-            __snk_matched_41_4 = true;
+            snk_h_matched_41_4 = true;
             return snakehead::format("server error ", code);
         }
-        if (!__snk_matched_41_4) {
+        if (!snk_h_matched_41_4) {
             return "other";
         }
     }
@@ -167,7 +167,7 @@ snakehead::str where(Point* p)
     static constexpr snakehead::Function fn_{"where", "match_statements.py", 72};
     SNK_FRAME(snakehead::str);
     SNK_ENTER();
-    bool __snk_matched_73_4 = false;
+    bool snk_h_matched_73_4 = false;
     if (p->x == 0 && p->y == 0) {
         return "origin";
     } else {
@@ -184,10 +184,10 @@ snakehead::str where(Point* p)
                 x = p->x;
                 y = p->y;
                 if (x == y) {
-                    __snk_matched_73_4 = true;
+                    snk_h_matched_73_4 = true;
                     return snakehead::format("on the diagonal at ", x);
                 }
-                if (!__snk_matched_73_4) {
+                if (!snk_h_matched_73_4) {
                     x = p->x;
                     y = p->y;
                     return snakehead::format("at ", x, ", ", y);
@@ -204,7 +204,7 @@ snakehead::str shape(std::variant<Box*, Circle*, Line*, Point*, std::monostate> 
     static constexpr snakehead::Function fn_{"shape", "match_statements.py", 86};
     SNK_FRAME(snakehead::str);
     SNK_ENTER();
-    bool __snk_matched_87_4 = false;
+    bool snk_h_matched_87_4 = false;
     if (s.index() == 4) {
         return "nothing";
     } else if (s.index() == 3) {
@@ -213,25 +213,25 @@ snakehead::str shape(std::variant<Box*, Circle*, Line*, Point*, std::monostate> 
         return snakehead::format("point ", x, " ", y);
     } else {
         if (s.index() == 2) {
-            Point* __snk_part_start_92_18 = (*std::get_if<2>(&s))->start;
-            if (__snk_part_start_92_18->x == 0 && __snk_part_start_92_18->y == 0) {
+            Point* snk_h_part_start_92_18 = (*std::get_if<2>(&s))->start;
+            if (snk_h_part_start_92_18->x == 0 && snk_h_part_start_92_18->y == 0) {
                 Point* end = (*std::get_if<2>(&s))->end;
-                __snk_matched_87_4 = true;
+                snk_h_matched_87_4 = true;
                 return snakehead::format("line from the origin to ", end->x, " ", end->y);
             }
         }
-        if (!__snk_matched_87_4) {
+        if (!snk_h_matched_87_4) {
             if (s.index() == 2) {
-                Point* __snk_part_start_94_24 = (*std::get_if<2>(&s))->start;
-                Point* __snk_part_end_94_41 = (*std::get_if<2>(&s))->end;
-                snakehead::Int x1 = __snk_part_start_94_24->x;
-                snakehead::Int x2 = __snk_part_end_94_41->x;
+                Point* snk_h_part_start_94_24 = (*std::get_if<2>(&s))->start;
+                Point* snk_h_part_end_94_41 = (*std::get_if<2>(&s))->end;
+                snakehead::Int x1 = snk_h_part_start_94_24->x;
+                snakehead::Int x2 = snk_h_part_end_94_41->x;
                 if (x1 == x2) {
-                    __snk_matched_87_4 = true;
+                    snk_h_matched_87_4 = true;
                     return snakehead::format("vertical line at ", x1);
                 }
             }
-            if (!__snk_matched_87_4) {
+            if (!snk_h_matched_87_4) {
                 if (s.index() == 2) {
                     return "line";
                 } else {
@@ -239,11 +239,11 @@ snakehead::str shape(std::variant<Box*, Circle*, Line*, Point*, std::monostate> 
                         Point* c = (*std::get_if<1>(&s))->center;
                         double r = (*std::get_if<1>(&s))->r;
                         if (r > 5.0) {
-                            __snk_matched_87_4 = true;
+                            snk_h_matched_87_4 = true;
                             return snakehead::format("big circle at ", c->x, " ", c->y);
                         }
                     }
-                    if (!__snk_matched_87_4) {
+                    if (!snk_h_matched_87_4) {
                         if (s.index() == 1) {
                             Circle* circle = *std::get_if<1>(&s);
                             return snakehead::format("circle of ", circle->r);
@@ -279,7 +279,7 @@ snakehead::str value(std::variant<double, snakehead::Int, snakehead::str, std::m
     static constexpr snakehead::Function fn_{"value", "match_statements.py", 114};
     SNK_FRAME(snakehead::str);
     SNK_ENTER();
-    bool __snk_matched_115_4 = false;
+    bool snk_h_matched_115_4 = false;
     if (v.index() == 0 && *std::get_if<0>(&v) == 0 || v.index() == 1 && *std::get_if<1>(&v) == 0) {
         return "zero";
     } else if (v.index() == 0 && *std::get_if<0>(&v) == 1.5 || v.index() == 1 &&
@@ -292,11 +292,11 @@ snakehead::str value(std::variant<double, snakehead::Int, snakehead::str, std::m
         if (v.index() == 1) {
             n = *std::get_if<1>(&v);
             if (n < 0) {
-                __snk_matched_115_4 = true;
+                snk_h_matched_115_4 = true;
                 return snakehead::format("negative ", n);
             }
         }
-        if (!__snk_matched_115_4) {
+        if (!snk_h_matched_115_4) {
             if (v.index() == 1) {
                 n = *std::get_if<1>(&v);
                 return snakehead::format("int ", n + 1);
@@ -320,7 +320,7 @@ snakehead::str command(snakehead::list<snakehead::str> words)
     static constexpr snakehead::Function fn_{"command", "match_statements.py", 134};
     SNK_FRAME(snakehead::str);
     SNK_ENTER();
-    bool __snk_matched_135_4 = false;
+    bool snk_h_matched_135_4 = false;
     if (snakehead::len(words) == 0) {
         return "nothing";
     } else if (snakehead::len(words) == 2 && words[0] == "go") {
@@ -341,12 +341,12 @@ snakehead::str command(snakehead::list<snakehead::str> words)
             snakehead::list<snakehead::str> middle = words.slice(1, -1);
             snakehead::str last = words[-1];
             if (snakehead::len(middle) > 1) {
-                __snk_matched_135_4 = true;
+                snk_h_matched_135_4 = true;
                 return snakehead::format(first, " ... ", last, " (", snakehead::len(middle),
                                          " between)");
             }
         }
-        if (!__snk_matched_135_4) {
+        if (!snk_h_matched_135_4) {
             if (snakehead::len(words) == 1) {
                 snakehead::str only = words[0];
                 return "just " + only;
@@ -364,27 +364,27 @@ snakehead::str pair(std::pair<snakehead::Int, snakehead::Int> t)
     static constexpr snakehead::Function fn_{"pair", "match_statements.py", 152};
     SNK_FRAME(snakehead::str);
     SNK_ENTER();
-    auto [__snk_subject0_153_4, __snk_subject1_153_4] = t;
-    bool __snk_matched_153_4 = false;
-    if (__snk_subject0_153_4 == 0 && __snk_subject1_153_4 == 0) {
+    auto [snk_h_subject0_153_4, snk_h_subject1_153_4] = t;
+    bool snk_h_matched_153_4 = false;
+    if (snk_h_subject0_153_4 == 0 && snk_h_subject1_153_4 == 0) {
         return "origin";
     } else {
         snakehead::Int y;
-        if (__snk_subject0_153_4 == 0) {
-            y = __snk_subject1_153_4;
+        if (snk_h_subject0_153_4 == 0) {
+            y = snk_h_subject1_153_4;
             return snakehead::format("y ", y);
         } else {
             snakehead::Int x;
-            if (__snk_subject1_153_4 == 0) {
-                x = __snk_subject0_153_4;
+            if (snk_h_subject1_153_4 == 0) {
+                x = snk_h_subject0_153_4;
                 if (x > 0) {
-                    __snk_matched_153_4 = true;
+                    snk_h_matched_153_4 = true;
                     return snakehead::format("positive x ", x);
                 }
             }
-            if (!__snk_matched_153_4) {
-                x = __snk_subject0_153_4;
-                y = __snk_subject1_153_4;
+            if (!snk_h_matched_153_4) {
+                x = snk_h_subject0_153_4;
+                y = snk_h_subject1_153_4;
                 return snakehead::format(x, ", ", y);
             }
         }
@@ -398,27 +398,27 @@ snakehead::str nested(snakehead::list<Point*> points)
     static constexpr snakehead::Function fn_{"nested", "match_statements.py", 164};
     SNK_FRAME(snakehead::str);
     SNK_ENTER();
-    bool __snk_matched_165_4 = false;
+    bool snk_h_matched_165_4 = false;
     if (snakehead::len(points) >= 1) {
-        Point* __snk_part_item_166_14 = points[0];
-        if (__snk_part_item_166_14->x == 0 && __snk_part_item_166_14->y == 0) {
+        Point* snk_h_part_item_166_14 = points[0];
+        if (snk_h_part_item_166_14->x == 0 && snk_h_part_item_166_14->y == 0) {
             snakehead::list<Point*> rest = points.slice(1, std::int64_t{9223372036854775807});
-            __snk_matched_165_4 = true;
+            snk_h_matched_165_4 = true;
             return snakehead::format("starts at the origin, ", snakehead::len(rest), " more");
         }
     }
-    if (!__snk_matched_165_4) {
+    if (!snk_h_matched_165_4) {
         if (snakehead::len(points) == 2) {
-            Point* __snk_part_item_168_14 = points[0];
-            Point* __snk_part_item_168_26 = points[1];
-            snakehead::Int x = __snk_part_item_168_14->x;
-            snakehead::Int x2 = __snk_part_item_168_26->x;
+            Point* snk_h_part_item_168_14 = points[0];
+            Point* snk_h_part_item_168_26 = points[1];
+            snakehead::Int x = snk_h_part_item_168_14->x;
+            snakehead::Int x2 = snk_h_part_item_168_26->x;
             if (x == x2) {
-                __snk_matched_165_4 = true;
+                snk_h_matched_165_4 = true;
                 return "two in a column";
             }
         }
-        if (!__snk_matched_165_4) {
+        if (!snk_h_matched_165_4) {
             if (snakehead::len(points) >= 1) {
                 Point* p = points[0];
                 return snakehead::format("starts at ", p->x, " ", p->y);
@@ -436,7 +436,7 @@ snakehead::str grid(snakehead::Int x, snakehead::Int y)
     static constexpr snakehead::Function fn_{"grid", "match_statements.py", 176};
     SNK_FRAME(snakehead::str);
     SNK_ENTER();
-    bool __snk_matched_177_4 = false;
+    bool snk_h_matched_177_4 = false;
     if (x == 0 && y == 0) {
         return "corner";
     } else if (x == 0) {
@@ -447,10 +447,10 @@ snakehead::str grid(snakehead::Int x, snakehead::Int y)
         snakehead::Int a = x;
         snakehead::Int b = y;
         if (a == b) {
-            __snk_matched_177_4 = true;
+            snk_h_matched_177_4 = true;
             return "diagonal";
         }
-        if (!__snk_matched_177_4) {
+        if (!snk_h_matched_177_4) {
             return "inside";
         }
     }
@@ -467,14 +467,14 @@ snakehead::str settings(snakehead::dict<snakehead::str, snakehead::Int> d)
     if (d.contains("width") && d.contains("height")) {
         w = d["width"];
         snakehead::Int h = d["height"];
-        snakehead::dict<snakehead::str, snakehead::Int> __snk_comp_192_13;
-        for (auto [__snk_rest_key_192_13, __snk_rest_value_192_13] : d.items()) {
+        snakehead::dict<snakehead::str, snakehead::Int> snk_h_comp_192_13;
+        for (auto [snk_h_rest_key_192_13, snk_h_rest_value_192_13] : d.items()) {
             SNK_SAFEPOINT(192);
-            if (__snk_rest_key_192_13 != "width" && __snk_rest_key_192_13 != "height") {
-                __snk_comp_192_13.set(__snk_rest_key_192_13, __snk_rest_value_192_13);
+            if (snk_h_rest_key_192_13 != "width" && snk_h_rest_key_192_13 != "height") {
+                snk_h_comp_192_13.set(snk_h_rest_key_192_13, snk_h_rest_value_192_13);
             }
         }
-        snakehead::dict<snakehead::str, snakehead::Int> others = __snk_comp_192_13;
+        snakehead::dict<snakehead::str, snakehead::Int> others = snk_h_comp_192_13;
         return snakehead::format(w, "x", h, " and ", snakehead::len(others), " more");
     } else if (d.contains("width") && d["width"] == 0) {
         return "no width";
@@ -508,24 +508,24 @@ snakehead::list<snakehead::str> rows(snakehead::list<std::pair<snakehead::str,
     SNK_FRAME(snakehead::list<snakehead::str>);
     SNK_ENTER();
     snakehead::list<snakehead::str> out_;
-    for (auto [__snk_subject0_213_8, __snk_subject1_213_8] : table) {
+    for (auto [snk_h_subject0_213_8, snk_h_subject1_213_8] : table) {
         SNK_SAFEPOINT(212);
-        bool __snk_matched_213_8 = false;
+        bool snk_h_matched_213_8 = false;
         snakehead::str name;
-        if (__snk_subject1_213_8 == 0) {
-            name = __snk_subject0_213_8;
+        if (snk_h_subject1_213_8 == 0) {
+            name = snk_h_subject0_213_8;
             out_.append(name + " has none");
             continue;
         } else {
-            name = __snk_subject0_213_8;
-            snakehead::Int count = __snk_subject1_213_8;
+            name = snk_h_subject0_213_8;
+            snakehead::Int count = snk_h_subject1_213_8;
             if (count > 100) {
-                __snk_matched_213_8 = true;
+                snk_h_matched_213_8 = true;
                 out_.append(name + " has many");
             }
-            if (!__snk_matched_213_8) {
-                name = __snk_subject0_213_8;
-                count = __snk_subject1_213_8;
+            if (!snk_h_matched_213_8) {
+                name = snk_h_subject0_213_8;
+                count = snk_h_subject1_213_8;
                 out_.append(snakehead::format(name, " has ", count));
             }
         }

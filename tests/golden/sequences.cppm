@@ -43,7 +43,7 @@ snakehead::Int by_len(snakehead::str s);
 
 // L48: len
 struct lambda_closure_0 {
-    snakehead::Int operator()(snakehead::str __snk_key);
+    snakehead::Int operator()(snakehead::str snk_h_key);
 
     void trace_fields(snakehead::Tracer&) const;
 };
@@ -106,14 +106,14 @@ struct lambda_closure_8 {
 
 // L62: len
 struct lambda_closure_9 {
-    snakehead::Int operator()(snakehead::str __snk_key);
+    snakehead::Int operator()(snakehead::str snk_h_key);
 
     void trace_fields(snakehead::Tracer&) const;
 };
 
 // L62: len
 struct lambda_closure_10 {
-    snakehead::Int operator()(snakehead::str __snk_key);
+    snakehead::Int operator()(snakehead::str snk_h_key);
 
     void trace_fields(snakehead::Tracer&) const;
 };

@@ -78,16 +78,16 @@ void main()
     snakehead::print(parts, snakehead::str("a b  c").split(), snakehead::str("-").join(parts),
                      snakehead::len(parts));
     // L20: print(str(42), str(2.5), str(True), float("1.25") * 2.0, ord("A"), chr(66), repr("it's"))
-    snakehead::str tmp_1 = snakehead::to_str(snakehead::Int(42));
-    snakehead::str tmp_2 = snakehead::to_str(2.5);
-    snakehead::str tmp_3 = snakehead::to_str(true);
-    double tmp_4 = snakehead::parse_float("1.25");
+    snakehead::str snk_u = snakehead::to_str(snakehead::Int(42));
+    snakehead::str snk_u_1 = snakehead::to_str(2.5);
+    snakehead::str snk_u_2 = snakehead::to_str(true);
+    double tmp_1 = snakehead::parse_float("1.25");
     SNK_CHECK(20);
-    snakehead::Int tmp_5 = snakehead::ord("A");
+    snakehead::Int tmp_2 = snakehead::ord("A");
     SNK_CHECK(20);
-    snakehead::str tmp_6 = snakehead::chr(66);
+    snakehead::str tmp_3 = snakehead::chr(66);
     SNK_CHECK(20);
-    snakehead::print(tmp_1, tmp_2, tmp_3, tmp_4 * 2.0, tmp_5, tmp_6, snakehead::repr("it's"));
+    snakehead::print(snk_u, snk_u_1, snk_u_2, tmp_1 * 2.0, tmp_2, tmp_3, snakehead::repr("it's"));
     snakehead::print(snakehead::format(snakehead::repr(s), " ", s, " ",
                                        snakehead::init(named_obj.make(), "box", 3)->format_("")));
     snakehead::str t = "";
@@ -110,9 +110,9 @@ void main()
                      snakehead::str(repr_text(snakehead::dict<snakehead::str, snakehead::list<double>>{{"k", snakehead::list<double>{1.5}}})),
                      snakehead::str(snakehead::repr_text(std::pair<snakehead::Int, snakehead::str>{1, "b"})));
     // L33: print("x".split(""))
-    snakehead::list<snakehead::str> tmp_7 = snakehead::str("x").split("");
+    snakehead::list<snakehead::str> tmp_4 = snakehead::str("x").split("");
     SNK_CHECK(33);
-    snakehead::print(tmp_7);
+    snakehead::print(tmp_4);
 }
 
 }  // namespace snk::strings

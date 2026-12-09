@@ -5,5 +5,5 @@ import finally_inner_loop;
 
 int main(int argc, char** argv)
 {
-    return snakehead::run_main(snk::finally_inner_loop::__snk_start, argc, argv);
+    return snakehead::run_main(snk::finally_inner_loop::snk_h_start, argc, argv);
 }

@@ -20,12 +20,12 @@ export namespace snk::fixed_abs_int {
 inline std::uint64_t big{};
 
 // fixed_abs_int.py's top, which the initialisation runs.
-void __snk_top();
+void snk_h_top();
 
 // The module's initialisation (fixed_abs_int.py's top): it runs once, at the first import of the module (again after one that raised).
-void __snk_init();
+void snk_h_init();
 
 // L6: print(abs(i8(-128)), abs(i32(-2147483647 - 1)), abs(u8(200))) print(abs(i64(-9223372036854775807 - 1))) big = u64(0) - u64(1) try:
-void __snk_start();
+void snk_h_start();
 
 }  // namespace snk::fixed_abs_int

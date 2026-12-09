@@ -5,5 +5,5 @@ import stop_iteration_value;
 
 int main(int argc, char** argv)
 {
-    return snakehead::run_main(snk::stop_iteration_value::__snk_start, argc, argv);
+    return snakehead::run_main(snk::stop_iteration_value::snk_h_start, argc, argv);
 }

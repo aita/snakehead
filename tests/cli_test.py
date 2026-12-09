@@ -40,8 +40,8 @@ CASES = [
 
 
 def quiet_build(snakehead: Path) -> int:
-    """A build of main.py (the C++ module __snk_u_main, a name clang reserves) prints no compiler
-    warning (-Wno-reserved-module-identifier)."""
+    """A build of main.py (the C++ module snk_u_main; __snk_u_main before, a name clang
+    reserves) prints no compiler warning."""
     if not shutil.which("clang++"):
         return 0
     with tempfile.TemporaryDirectory() as tmp:

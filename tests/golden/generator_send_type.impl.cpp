@@ -22,13 +22,13 @@ namespace snk::generator_send_type {
 running_total::running_total() {}
 
 // The machine: runs to the next yield (true) or to the end (false).
-bool running_total::__snk_step(snakehead::Int& out)
+bool running_total::snk_h_step(snakehead::Int& out)
 {
     [[maybe_unused]] static constexpr snakehead::Function fn_{"running_total",
                                                               "generator_send_type.py", 8};
-    const int __snk_resume = state;
+    const int snk_h_resume = state;
     state = snakehead::running_state;
-    switch (__snk_resume) {
+    switch (snk_h_resume) {
     case snakehead::running_state:
         return snakehead::detail::already_running();
     case 0:
@@ -61,7 +61,7 @@ bool running_total::__snk_step(snakehead::Int& out)
 }
 
 // next() without the running link: for a loop over the generator call, which nothing else holds.
-SNK_ALWAYS_INLINE bool running_total::__snk_next(snakehead::Int& out)
+SNK_ALWAYS_INLINE bool running_total::snk_h_next(snakehead::Int& out)
 {
     if (!snakehead::resume()) {
         if (state != snakehead::running_state)
@@ -70,7 +70,7 @@ SNK_ALWAYS_INLINE bool running_total::__snk_next(snakehead::Int& out)
     }
     snakehead::activation depth_;
     snakehead::resuming(this);
-    return snakehead::suspending(this, __snk_step(out));
+    return snakehead::suspending(this, snk_h_step(out));
 }
 
 // The next value into `out`, or false when the generator is finished.
@@ -78,7 +78,7 @@ bool running_total::next(snakehead::Int& out)
 {
     snakehead::RunningLink running_;
     snakehead::link_running(this, running_);
-    const bool yielded_ = __snk_next(out);
+    const bool yielded_ = snk_h_next(out);
     snakehead::unlink_running(running_);
     return yielded_;
 }
@@ -101,13 +101,13 @@ const snakehead::Descriptor running_total::descriptor{"running_total", nullptr,
 adder::adder() {}
 
 // The machine: runs to the next yield (true) or to the end (false).
-bool adder::__snk_step(snakehead::Int& out)
+bool adder::snk_h_step(snakehead::Int& out)
 {
     [[maybe_unused]] static constexpr snakehead::Function fn_{"adder", "generator_send_type.py",
                                                               15};
-    const int __snk_resume = state;
+    const int snk_h_resume = state;
     state = snakehead::running_state;
-    switch (__snk_resume) {
+    switch (snk_h_resume) {
     case snakehead::running_state:
         return snakehead::detail::already_running();
     case 0:
@@ -140,7 +140,7 @@ bool adder::__snk_step(snakehead::Int& out)
 }
 
 // next() without the running link: for a loop over the generator call, which nothing else holds.
-SNK_ALWAYS_INLINE bool adder::__snk_next(snakehead::Int& out)
+SNK_ALWAYS_INLINE bool adder::snk_h_next(snakehead::Int& out)
 {
     if (!snakehead::resume()) {
         if (state != snakehead::running_state)
@@ -149,7 +149,7 @@ SNK_ALWAYS_INLINE bool adder::__snk_next(snakehead::Int& out)
     }
     snakehead::activation depth_;
     snakehead::resuming(this);
-    return snakehead::suspending(this, __snk_step(out));
+    return snakehead::suspending(this, snk_h_step(out));
 }
 
 // The next value into `out`, or false when the generator is finished.
@@ -157,7 +157,7 @@ bool adder::next(snakehead::Int& out)
 {
     snakehead::RunningLink running_;
     snakehead::link_running(this, running_);
-    const bool yielded_ = __snk_next(out);
+    const bool yielded_ = snk_h_next(out);
     snakehead::unlink_running(running_);
     return yielded_;
 }
@@ -178,13 +178,13 @@ const snakehead::Descriptor adder::descriptor{"adder", nullptr, &adder::gc_type,
 maybe::maybe() {}
 
 // The machine: runs to the next yield (true) or to the end (false).
-bool maybe::__snk_step(snakehead::str& out)
+bool maybe::snk_h_step(snakehead::str& out)
 {
     [[maybe_unused]] static constexpr snakehead::Function fn_{"maybe", "generator_send_type.py",
                                                               21};
-    const int __snk_resume = state;
+    const int snk_h_resume = state;
     state = snakehead::running_state;
-    switch (__snk_resume) {
+    switch (snk_h_resume) {
     case snakehead::running_state:
         return snakehead::detail::already_running();
     case 0:
@@ -216,7 +216,7 @@ bool maybe::__snk_step(snakehead::str& out)
 }
 
 // next() without the running link: for a loop over the generator call, which nothing else holds.
-SNK_ALWAYS_INLINE bool maybe::__snk_next(snakehead::str& out)
+SNK_ALWAYS_INLINE bool maybe::snk_h_next(snakehead::str& out)
 {
     if (!snakehead::resume()) {
         if (state != snakehead::running_state)
@@ -225,7 +225,7 @@ SNK_ALWAYS_INLINE bool maybe::__snk_next(snakehead::str& out)
     }
     snakehead::activation depth_;
     snakehead::resuming(this);
-    return snakehead::suspending(this, __snk_step(out));
+    return snakehead::suspending(this, snk_h_step(out));
 }
 
 // The next value into `out`, or false when the generator is finished.
@@ -233,7 +233,7 @@ bool maybe::next(snakehead::str& out)
 {
     snakehead::RunningLink running_;
     snakehead::link_running(this, running_);
-    const bool yielded_ = __snk_next(out);
+    const bool yielded_ = snk_h_next(out);
     snakehead::unlink_running(running_);
     return yielded_;
 }
@@ -253,13 +253,13 @@ const snakehead::Descriptor maybe::descriptor{"maybe", nullptr, &maybe::gc_type,
 plain::plain() {}
 
 // The machine: runs to the next yield (true) or to the end (false).
-bool plain::__snk_step(snakehead::Int& out)
+bool plain::snk_h_step(snakehead::Int& out)
 {
     [[maybe_unused]] static constexpr snakehead::Function fn_{"plain", "generator_send_type.py",
                                                               30};
-    const int __snk_resume = state;
+    const int snk_h_resume = state;
     state = snakehead::running_state;
-    switch (__snk_resume) {
+    switch (snk_h_resume) {
     case snakehead::running_state:
         return snakehead::detail::already_running();
     case 0:
@@ -289,7 +289,7 @@ bool plain::__snk_step(snakehead::Int& out)
 }
 
 // next() without the running link: for a loop over the generator call, which nothing else holds.
-SNK_ALWAYS_INLINE bool plain::__snk_next(snakehead::Int& out)
+SNK_ALWAYS_INLINE bool plain::snk_h_next(snakehead::Int& out)
 {
     if (!snakehead::resume()) {
         if (state != snakehead::running_state)
@@ -298,7 +298,7 @@ SNK_ALWAYS_INLINE bool plain::__snk_next(snakehead::Int& out)
     }
     snakehead::activation depth_;
     snakehead::resuming(this);
-    return snakehead::suspending(this, __snk_step(out));
+    return snakehead::suspending(this, snk_h_step(out));
 }
 
 // The next value into `out`, or false when the generator is finished.
@@ -306,7 +306,7 @@ bool plain::next(snakehead::Int& out)
 {
     snakehead::RunningLink running_;
     snakehead::link_running(this, running_);
-    const bool yielded_ = __snk_next(out);
+    const bool yielded_ = snk_h_next(out);
     snakehead::unlink_running(running_);
     return yielded_;
 }
@@ -375,7 +375,7 @@ void main()
         [&] {
             SNK_FRAME(void);
             ::snk::generator_send_type::running_total* running_total_1 = snakehead::make<::snk::generator_send_type::running_total>();
-            while (running_total_1->__snk_next(v)) {
+            while (running_total_1->snk_h_next(v)) {
                 SNK_SAFEPOINT(53);
                 snakehead::print("loop", v);
             }
@@ -405,7 +405,7 @@ void main()
     SNK_CHECK(62);
     snakehead::print(tmp_10);
     ::snk::generator_send_type::plain* plain_1 = snakehead::make<::snk::generator_send_type::plain>();
-    while (plain_1->__snk_next(v)) {
+    while (plain_1->snk_h_next(v)) {
         SNK_SAFEPOINT(64);
         snakehead::print("value", v);
     }
@@ -413,7 +413,7 @@ void main()
 }
 
 // generator_send_type.py's top, which the initialisation runs.
-void __snk_top()
+void snk_h_top()
 {
     static constexpr snakehead::Function fn_{"<module>", "generator_send_type.py", 1};
     SNK_FRAME(void);
@@ -423,24 +423,24 @@ void __snk_top()
 }
 
 // The module's initialisation (generator_send_type.py's top): it runs once, at the first import of the module (again after one that raised).
-void __snk_init()
+void snk_h_init()
 {
-    static bool __snk_done = false;
-    if (__snk_done) {
+    static bool snk_h_done = false;
+    if (snk_h_done) {
         return;
     }
-    __snk_done = true;
-    __snk_top();
+    snk_h_done = true;
+    snk_h_top();
     if (snakehead::raised()) {
-        __snk_done = false;
+        snk_h_done = false;
     }
 }
 
 // L68: main()
-void __snk_start()
+void snk_h_start()
 {
     SNK_LIB_FRAME(void);
-    ::snk::generator_send_type::__snk_init();
+    ::snk::generator_send_type::snk_h_init();
     SNK_CHECK(68);
 }
 

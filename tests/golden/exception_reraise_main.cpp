@@ -5,5 +5,5 @@ import exception_reraise;
 
 int main(int argc, char** argv)
 {
-    return snakehead::run_main(snk::exception_reraise::__snk_start, argc, argv);
+    return snakehead::run_main(snk::exception_reraise::snk_h_start, argc, argv);
 }

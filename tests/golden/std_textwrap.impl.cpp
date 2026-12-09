@@ -59,57 +59,57 @@ void main()
     // L8: print(repr(textwrap.dedent("  x\n\n  y")), repr(textwrap.dedent("\ta\n\tb")), repr(textwrap.dedent("  a\n\tb")))
     snakehead::str dedent_2 = ::snk::textwrap::dedent("  x\n\n  y");
     SNK_CHECK(8);
-    snakehead::str tmp_1 = snakehead::repr(dedent_2);
+    snakehead::str snk_u = snakehead::repr(dedent_2);
     snakehead::str dedent_3 = ::snk::textwrap::dedent("\ta\n\tb");
     SNK_CHECK(8);
-    snakehead::str tmp_2 = snakehead::repr(dedent_3);
+    snakehead::str snk_u_1 = snakehead::repr(dedent_3);
     snakehead::str dedent_4 = ::snk::textwrap::dedent("  a\n\tb");
     SNK_CHECK(8);
-    snakehead::str tmp_3 = snakehead::repr(dedent_4);
-    snakehead::print(tmp_1, tmp_2, tmp_3);
+    snakehead::str snk_u_2 = snakehead::repr(dedent_4);
+    snakehead::print(snk_u, snk_u_1, snk_u_2);
     // L9: print(repr(textwrap.dedent("   \n  a\n    \n  b  ")), repr(textwrap.dedent("")), repr(textwrap.dedent("no indent\n  here")))
     snakehead::str dedent_5 = ::snk::textwrap::dedent("   \n  a\n    \n  b  ");
     SNK_CHECK(9);
-    snakehead::str tmp_4 = snakehead::repr(dedent_5);
+    snakehead::str snk_u_3 = snakehead::repr(dedent_5);
     snakehead::str dedent_6 = ::snk::textwrap::dedent("");
     SNK_CHECK(9);
-    snakehead::str tmp_5 = snakehead::repr(dedent_6);
+    snakehead::str snk_u_4 = snakehead::repr(dedent_6);
     snakehead::str dedent_7 = ::snk::textwrap::dedent("no indent\n  here");
     SNK_CHECK(9);
-    snakehead::str tmp_6 = snakehead::repr(dedent_7);
-    snakehead::print(tmp_4, tmp_5, tmp_6);
+    snakehead::str snk_u_5 = snakehead::repr(dedent_7);
+    snakehead::print(snk_u_3, snk_u_4, snk_u_5);
     // L10: print(repr(textwrap.dedent("\t  a\n\t    b\n\t c")), repr(textwrap.dedent("  same\n  same")))
     snakehead::str dedent_8 = ::snk::textwrap::dedent("\t  a\n\t    b\n\t c");
     SNK_CHECK(10);
-    snakehead::str tmp_7 = snakehead::repr(dedent_8);
+    snakehead::str snk_u_6 = snakehead::repr(dedent_8);
     snakehead::str dedent_9 = ::snk::textwrap::dedent("  same\n  same");
     SNK_CHECK(10);
-    snakehead::str tmp_8 = snakehead::repr(dedent_9);
-    snakehead::print(tmp_7, tmp_8);
+    snakehead::str snk_u_7 = snakehead::repr(dedent_9);
+    snakehead::print(snk_u_6, snk_u_7);
     // L11: print(repr(textwrap.indent("a\nb\n\n  \nc", "> ")), repr(textwrap.indent("a\r\nb", "+")))
     snakehead::str indent_1 = ::snk::textwrap::indent("a\nb\n\n  \nc", "> ", nullptr);
     SNK_CHECK(11);
-    snakehead::str tmp_9 = snakehead::repr(indent_1);
+    snakehead::str snk_u_8 = snakehead::repr(indent_1);
     snakehead::str indent_2 = ::snk::textwrap::indent("a\r\nb", "+", nullptr);
     SNK_CHECK(11);
-    snakehead::str tmp_10 = snakehead::repr(indent_2);
-    snakehead::print(tmp_9, tmp_10);
+    snakehead::str snk_u_9 = snakehead::repr(indent_2);
+    snakehead::print(snk_u_8, snk_u_9);
     // L12: print(repr(textwrap.indent("one\ntwo\nthree", "# ", lambda line: line.startswith("t"))), repr(textwrap.indent("", "x")))
     snakehead::str indent_3 = ::snk::textwrap::indent("one\ntwo\nthree", "# ", lambda_closure_0{});
     SNK_CHECK(12);
-    snakehead::str tmp_11 = snakehead::repr(indent_3);
+    snakehead::str snk_u_10 = snakehead::repr(indent_3);
     snakehead::str indent_4 = ::snk::textwrap::indent("", "x", nullptr);
     SNK_CHECK(12);
-    snakehead::str tmp_12 = snakehead::repr(indent_4);
-    snakehead::print(tmp_11, tmp_12);
+    snakehead::str snk_u_11 = snakehead::repr(indent_4);
+    snakehead::print(snk_u_10, snk_u_11);
     // L13: print(repr(textwrap.indent("x\n", "", lambda line: True)), repr(textwrap.indent("  \n\t\n", "-", lambda line: True)))
     snakehead::str indent_5 = ::snk::textwrap::indent("x\n", "", lambda_closure_1{});
     SNK_CHECK(13);
-    snakehead::str tmp_13 = snakehead::repr(indent_5);
+    snakehead::str snk_u_12 = snakehead::repr(indent_5);
     snakehead::str indent_6 = ::snk::textwrap::indent("  \n\t\n", "-", lambda_closure_2{});
     SNK_CHECK(13);
-    snakehead::str tmp_14 = snakehead::repr(indent_6);
-    snakehead::print(tmp_13, tmp_14);
+    snakehead::str snk_u_13 = snakehead::repr(indent_6);
+    snakehead::print(snk_u_12, snk_u_13);
 }
 
 }  // namespace snk::std_textwrap

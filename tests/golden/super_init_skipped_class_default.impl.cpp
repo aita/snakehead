@@ -49,12 +49,12 @@ snakehead::str Pair::repr_() const
 }
 
 // (the __eq__ @dataclass generates)
-bool Pair::eq_(const Pair* __snk_other) const
+bool Pair::eq_(const Pair* snk_h_other) const
 {
-    return this == __snk_other || type == __snk_other->type && (snakehead::require_set(this,
+    return this == snk_h_other || type == snk_h_other->type && (snakehead::require_set(this,
                                                                                        &Pair::fields_set_,
                                                                                        0,
-                                                                                       "x") && snakehead::require_set(__snk_other, &Pair::fields_set_, 0, "x") && x == __snk_other->x && (snakehead::require_readable(this, &Pair::fields_set_, 1, 1, "y") && snakehead::require_readable(__snk_other, &Pair::fields_set_, 1, 1, "y") && y == __snk_other->y));
+                                                                                       "x") && snakehead::require_set(snk_h_other, &Pair::fields_set_, 0, "x") && x == snk_h_other->x && (snakehead::require_readable(this, &Pair::fields_set_, 1, 1, "y") && snakehead::require_readable(snk_h_other, &Pair::fields_set_, 1, 1, "y") && y == snk_h_other->y));
 }
 
 void Pair::trace_fields(snakehead::Tracer& t) const
@@ -268,37 +268,37 @@ void main()
     Pair* d = snakehead::init(maybe_obj.make(), false);
     SNK_CHECK(79);
     // L80: print(hasattr(c, "y"), hasattr(c, ["y"][0]), c.y, names(c), what(c))
-    bool tmp_1 = snakehead::field_is_readable(c, &Pair::fields_set_, 1, 1);
-    bool tmp_2 = snakehead::reflect::hasattr(c, snakehead::list<snakehead::str>{"y"}[0]);
+    bool snk_u = snakehead::field_is_readable(c, &Pair::fields_set_, 1, 1);
+    bool tmp_1 = snakehead::reflect::hasattr(c, snakehead::list<snakehead::str>{"y"}[0]);
     SNK_CHECK(80);
-    snakehead::str tmp_3 = snakehead::get_field_d(c, &Pair::y, &Pair::fields_set_, 1, 1, "y");
+    snakehead::str snk_u_1 = snakehead::get_field_d(c, &Pair::y, &Pair::fields_set_, 1, 1, "y");
     snakehead::list<snakehead::str> names_1 = ::snk::super_init_skipped_class_default::names(c);
     SNK_CHECK(80);
     snakehead::str what_1 = ::snk::super_init_skipped_class_default::what(c);
     SNK_CHECK(80);
-    snakehead::print(tmp_1, tmp_2, tmp_3, names_1, what_1);
+    snakehead::print(snk_u, tmp_1, snk_u_1, names_1, what_1);
     snakehead::set_field(c, &Pair::x, &Pair::fields_set_, 0, &Pair::fields_order_, 0) = 1;
     snakehead::set_field(d, &Pair::x, &Pair::fields_set_, 0, &Pair::fields_order_, 0) = 1;
     // L83: print(repr(c), c == d, names(c), what(c))
-    snakehead::str tmp_4 = snakehead::str(repr_text(c));
+    snakehead::str snk_u_2 = snakehead::str(repr_text(c));
     snakehead::list<snakehead::str> names_2 = ::snk::super_init_skipped_class_default::names(c);
     SNK_CHECK(83);
     snakehead::str what_2 = ::snk::super_init_skipped_class_default::what(c);
     SNK_CHECK(83);
-    snakehead::print(tmp_4, c->eq_(d), names_2, what_2);
+    snakehead::print(snk_u_2, c->eq_(d), names_2, what_2);
     snakehead::touch_field(c, &Pair::y, &Pair::fields_set_, 1, 1, "y", &Pair::fields_order_,
                            1) += "e";
     // L85: print(c.y, names(c), what(c), c == d)
-    snakehead::str tmp_5 = snakehead::get_field_d(c, &Pair::y, &Pair::fields_set_, 1, 1, "y");
+    snakehead::str snk_u_3 = snakehead::get_field_d(c, &Pair::y, &Pair::fields_set_, 1, 1, "y");
     snakehead::list<snakehead::str> names_3 = ::snk::super_init_skipped_class_default::names(c);
     SNK_CHECK(85);
     snakehead::str what_3 = ::snk::super_init_skipped_class_default::what(c);
     SNK_CHECK(85);
-    snakehead::print(tmp_5, names_3, what_3, c->eq_(d));
+    snakehead::print(snk_u_3, names_3, what_3, c->eq_(d));
     // L86: print(repr(Maybe(True)), what(Maybe(True)), names(Maybe(True)))
     Maybe* maybe_1 = snakehead::init(maybe_obj_1.make(), true);
     SNK_CHECK(86);
-    snakehead::str tmp_6 = snakehead::str(repr_text(maybe_1));
+    snakehead::str snk_u_4 = snakehead::str(repr_text(maybe_1));
     Maybe* maybe_2 = snakehead::init(maybe_obj_2.make(), true);
     SNK_CHECK(86);
     snakehead::str what_4 = ::snk::super_init_skipped_class_default::what(maybe_2);
@@ -307,7 +307,7 @@ void main()
     SNK_CHECK(86);
     snakehead::list<snakehead::str> names_4 = ::snk::super_init_skipped_class_default::names(maybe_3);
     SNK_CHECK(86);
-    snakehead::print(tmp_6, what_4, names_4);
+    snakehead::print(snk_u_4, what_4, names_4);
     Point* a = snakehead::init(snakehead::make<Some>(), true, 7);
     SNK_CHECK(87);
     Point* b = snakehead::init(snakehead::make<Some>(), true, 3);
@@ -321,10 +321,10 @@ void main()
     SNK_CHECK(90);
     snakehead::list<snakehead::str> pnames_3 = ::snk::super_init_skipped_class_default::pnames(e);
     SNK_CHECK(90);
-    snakehead::Int tmp_7 = snakehead::get_field_d(a, &Point::w, &Point::fields_set_, 1, 1, "w");
-    snakehead::Int tmp_8 = snakehead::get_field_d(b, &Point::w, &Point::fields_set_, 1, 1, "w");
-    snakehead::Int tmp_9 = snakehead::get_field_d(e, &Point::w, &Point::fields_set_, 1, 1, "w");
-    snakehead::print(pnames_1, pnames_2, pnames_3, tmp_7, tmp_8, tmp_9,
+    snakehead::Int snk_u_5 = snakehead::get_field_d(a, &Point::w, &Point::fields_set_, 1, 1, "w");
+    snakehead::Int snk_u_6 = snakehead::get_field_d(b, &Point::w, &Point::fields_set_, 1, 1, "w");
+    snakehead::Int snk_u_7 = snakehead::get_field_d(e, &Point::w, &Point::fields_set_, 1, 1, "w");
+    snakehead::print(pnames_1, pnames_2, pnames_3, snk_u_5, snk_u_6, snk_u_7,
                      snakehead::get_field_d(e, &Point::y, &Point::fields_set_, 2, 1, "y"));
     snakehead::set_field(b, &Point::w, &Point::fields_set_, 1, &Point::fields_order_, 1) = 4;
     snakehead::reflect::setattr(e, snakehead::list<snakehead::str>{"w"}[0],

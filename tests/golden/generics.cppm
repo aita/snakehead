@@ -121,8 +121,8 @@ template <class T> snakehead::list<T> repeat(T x, snakehead::Int n)
     snakehead::list<T> out_;
     for (std::int64_t _ = 0; _ < n; ) {
         SNK_SAFEPOINT(52);
-        const std::int64_t __end_1 = snakehead::range_block_end(_, n.value(), 1);
-        for (; _ < __end_1; _++) {
+        const std::int64_t _end_1 = snakehead::range_block_end(_, n.value(), 1);
+        for (; _ < _end_1; _++) {
             out_.append(x);
         }
     }

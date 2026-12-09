@@ -38,12 +38,12 @@ Base* to_base(Sub* s);
 void main();
 
 // optional_subclass.py's top, which the initialisation runs.
-void __snk_top();
+void snk_h_top();
 
 // The module's initialisation (optional_subclass.py's top): it runs once, at the first import of the module (again after one that raised).
-void __snk_init();
+void snk_h_init();
 
 // L21: main()
-void __snk_start();
+void snk_h_start();
 
 }  // namespace snk::optional_subclass

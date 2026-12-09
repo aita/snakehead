@@ -16,7 +16,7 @@ export namespace snk::dict_views {
 
 // L36: len
 struct lambda_closure_0 {
-    snakehead::Int operator()(snakehead::str __snk_key);
+    snakehead::Int operator()(snakehead::str snk_h_key);
 
     void trace_fields(snakehead::Tracer&) const;
 };
@@ -32,12 +32,12 @@ struct lambda_closure_1 {
 void main();
 
 // dict_views.py's top, which the initialisation runs.
-void __snk_top();
+void snk_h_top();
 
 // The module's initialisation (dict_views.py's top): it runs once, at the first import of the module (again after one that raised).
-void __snk_init();
+void snk_h_init();
 
 // L58: main()
-void __snk_start();
+void snk_h_start();
 
 }  // namespace snk::dict_views

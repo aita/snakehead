@@ -178,12 +178,12 @@ void Later::show()
     static constexpr snakehead::Function fn_{"show", "super_init_skipped_pattern.py", 96};
     SNK_FRAME(void);
     SNK_ENTER();
-    Later* __snk_subject_97_8 = this;
-    if (snakehead::field_is_set(__snk_subject_97_8, &Later::fields_set_, 0)) {
-        snakehead::Int v = snakehead::get_field(__snk_subject_97_8, &Later::late,
+    Later* snk_h_subject_97_8 = this;
+    if (snakehead::field_is_set(snk_h_subject_97_8, &Later::fields_set_, 0)) {
+        snakehead::Int v = snakehead::get_field(snk_h_subject_97_8, &Later::late,
                                                 &Later::fields_set_, 0, "late");
         snakehead::print("late is", v);
-    } else if (__snk_subject_97_8->ready) {
+    } else if (snk_h_subject_97_8->ready) {
         snakehead::print("ready, late not set yet");
     } else {
         snakehead::print("neither");
@@ -259,18 +259,18 @@ snakehead::str of_any(snakehead::Any v)
     static constexpr snakehead::Function fn_{"of_any", "super_init_skipped_pattern.py", 62};
     SNK_FRAME(snakehead::str);
     SNK_ENTER();
-    bool __snk_matched_63_4 = false;
+    bool snk_h_matched_63_4 = false;
     if (snakehead::any_is_object<Say>(v)) {
-        Say* __snk_part_object_64_13 = snakehead::unbox_object<Say>(v, nullptr);
+        Say* snk_h_part_object_64_13 = snakehead::unbox_object<Say>(v, nullptr);
         SNK_CHECK(64);
-        if (snakehead::field_is_set(__snk_part_object_64_13, &Say::fields_set_, 0)) {
-            snakehead::Int m = snakehead::get_field(__snk_part_object_64_13, &Say::n,
+        if (snakehead::field_is_set(snk_h_part_object_64_13, &Say::fields_set_, 0)) {
+            snakehead::Int m = snakehead::get_field(snk_h_part_object_64_13, &Say::n,
                                                     &Say::fields_set_, 0, "n");
-            __snk_matched_63_4 = true;
+            snk_h_matched_63_4 = true;
             return "say " + snakehead::to_str(m);
         }
     }
-    if (!__snk_matched_63_4) {
+    if (!snk_h_matched_63_4) {
         return "other";
     }
     snakehead::unreachable();
@@ -339,20 +339,20 @@ void main()
         SNK_CHECK(114);
         snakehead::print(again_1);
     }
-    Quiet* __snk_subject_115_4 = snakehead::init(quiet_obj.make(), 0);
+    Quiet* snk_h_subject_115_4 = snakehead::init(quiet_obj.make(), 0);
     SNK_CHECK(115);
-    bool __snk_matched_115_4 = false;
-    if (snakehead::field_is_set(__snk_subject_115_4, &Say::fields_set_, 0)) {
-        snakehead::Int m = snakehead::get_field(__snk_subject_115_4, &Say::n, &Say::fields_set_, 0,
+    bool snk_h_matched_115_4 = false;
+    if (snakehead::field_is_set(snk_h_subject_115_4, &Say::fields_set_, 0)) {
+        snakehead::Int m = snakehead::get_field(snk_h_subject_115_4, &Say::n, &Say::fields_set_, 0,
                                                 "n");
         if (m > 0) {
-            __snk_matched_115_4 = true;
+            snk_h_matched_115_4 = true;
             snakehead::print("guarded");
         }
     }
     snakehead::Int k;
-    if (!__snk_matched_115_4) {
-        k = __snk_subject_115_4->k;
+    if (!snk_h_matched_115_4) {
+        k = snk_h_subject_115_4->k;
         snakehead::print("quiet", k);
     }
     for (snakehead::Int k_item_1 : snakehead::list<snakehead::Int>{0, 1}) {

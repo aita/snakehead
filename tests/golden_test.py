@@ -9,11 +9,16 @@ tests/golden/headers/.
 
     python tests/golden_test.py            # compare
     python tests/golden_test.py --update   # rewrite tests/golden/
+
+Each generated C++ file is also checked for identifiers C++ reserves ([lex.name]: "__"
+anywhere, an underscore and a capital at the start), which the generated code never uses
+(the compilers' own macros it tests, IMPLEMENTATION_NAMES, are allowed).
 """
 from __future__ import annotations
 
 import argparse
 import difflib
+import re
 import subprocess
 import sys
 import tempfile
@@ -38,6 +43,26 @@ PROGRAMS = ([f"tests/cases/{p.name}" for p in sorted((ROOT / "tests" / "cases").
 # the header form: a program with classes, a generator and default arguments, one of
 # several modules, and one with module variables
 HEADER_PROGRAMS = ["tests/cases/mixed.py", "tests/modules/zoo/zoo.py", "tests/modules/tables/tables.py", "tests/cycles/plain/plain.py"]
+
+
+# the implementation's own names the generated code may test or call (predefined macros)
+IMPLEMENTATION_NAMES = {"__GNUC__", "__clang__", "__cplusplus", "__has_include", "__has_feature", "__attribute__",
+                        "__declspec", "__FILE__", "__LINE__", "__VA_ARGS__", "__EMSCRIPTEN__", "_MSC_VER", "_WIN32"}
+CPP_SUFFIXES = (".cppm", ".cpp", ".hpp", ".h")
+TOKEN = re.compile(r"""//[^\n]*|/\*.*?\*/|"(?:\\.|[^"\\\n])*"|'(?:\\.|[^'\\\n])*'|[A-Za-z_$][A-Za-z_0-9$]*""", re.S)
+
+
+def reserved_identifiers(text: str) -> set[str]:
+    """The identifiers of C++ text (comments and literals skipped) that C++ reserves, and any
+    holding a '$' (no identifier character of standard C++: a checker's hidden name leaked)."""
+    found = set()
+    for m in TOKEN.finditer(text):
+        t = m.group(0)
+        if t[0] in "/\"'" or t in IMPLEMENTATION_NAMES or t.startswith("__builtin_"):
+            continue
+        if "__" in t or "$" in t or (len(t) > 1 and t[0] == "_" and t[1].isupper()):
+            found.add(t)
+    return found
 
 
 def golden_path(golden_dir: Path, program: str, name: str) -> Path:
@@ -72,6 +97,11 @@ def main() -> int:
                 written.append(program + ".effects")
             for name in written:
                 got = Path(tmp, name).read_bytes()
+                if name.endswith(CPP_SUFFIXES):
+                    bad = reserved_identifiers(got.decode("utf-8"))
+                    if bad:
+                        failed += 1
+                        print(f"{source} {name}: identifiers C++ reserves: {', '.join(sorted(bad)[:20])}")
                 golden = golden_path(golden_dir, program, name)
                 golden.parent.mkdir(parents=True, exist_ok=True)
                 if args.update:
@@ -89,7 +119,7 @@ def main() -> int:
                     print("\n".join(list(diff)[:60]))
     if args.update:
         print(f"updated {GOLDEN}")
-        return 0
+        return 1 if failed else 0
     print("golden files equal" if not failed else f"{failed} golden file(s) differ (run with --update if intended)")
     return 1 if failed else 0
 

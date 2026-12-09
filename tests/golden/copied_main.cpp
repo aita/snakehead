@@ -9,5 +9,5 @@ static constexpr snakehead::Function snk_module_{"<module>", "copied.py", 1};
 
 int main(int argc, char** argv)
 {
-    return snakehead::run_main(snk::copied::__snk_start, argc, argv, &snk_module_, 13);
+    return snakehead::run_main(snk::copied::snk_h_start, argc, argv, &snk_module_, 13);
 }

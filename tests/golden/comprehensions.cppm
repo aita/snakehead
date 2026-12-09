@@ -66,24 +66,24 @@ struct gen final : snakehead::Generator<snakehead::Int, snakehead::NoneType, sna
     static constexpr bool holds_exc = false;
     snakehead::list<snakehead::Int> xs;
     snakehead::Int x;
-    snakehead::Int __snk_v_y_30_17;
-    snakehead::list<snakehead::Int> __snk_comp_30_17;
-    snakehead::Int __snk_v_y_31_18;
-    snakehead::list<P*> __snk_comp_31_18;
+    snakehead::Int snk_h_v_y_30_17;
+    snakehead::list<snakehead::Int> snk_h_comp_30_17;
+    snakehead::Int snk_h_v_y_31_18;
+    snakehead::list<P*> snk_h_comp_31_18;
     snakehead::list<snakehead::Int> x_seq_1;
     snakehead::iterator_of<snakehead::list<snakehead::Int>> x_it_1;
-    snakehead::list<snakehead::Int> __snk_v_y_30_17_seq_1;
-    snakehead::iterator_of<snakehead::list<snakehead::Int>> __snk_v_y_30_17_it_1;
-    snakehead::list<snakehead::Int> __snk_v_y_31_18_seq_1;
-    snakehead::iterator_of<snakehead::list<snakehead::Int>> __snk_v_y_31_18_it_1;
+    snakehead::list<snakehead::Int> snk_h_v_y_30_17_seq_1;
+    snakehead::iterator_of<snakehead::list<snakehead::Int>> snk_h_v_y_30_17_it_1;
+    snakehead::list<snakehead::Int> snk_h_v_y_31_18_seq_1;
+    snakehead::iterator_of<snakehead::list<snakehead::Int>> snk_h_v_y_31_18_it_1;
 
     explicit gen(snakehead::list<snakehead::Int> xs);
 
     // The machine: runs to the next yield (true) or to the end (false).
-    bool __snk_step(snakehead::Int& out);
+    bool snk_h_step(snakehead::Int& out);
 
     // next() without the running link: for a loop over the generator call, which nothing else holds.
-    SNK_ALWAYS_INLINE bool __snk_next(snakehead::Int& out);
+    SNK_ALWAYS_INLINE bool snk_h_next(snakehead::Int& out);
 
     // The next value into `out`, or false when the generator is finished.
     bool next(snakehead::Int& out) override;

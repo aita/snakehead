@@ -137,12 +137,12 @@ snakehead::str Slot::repr_() const
 }
 
 // (the __eq__ @dataclass generates)
-bool Slot::eq_(const Slot* __snk_other) const
+bool Slot::eq_(const Slot* snk_h_other) const
 {
-    return this == __snk_other || type == __snk_other->type && (snakehead::require_set(this,
+    return this == snk_h_other || type == snk_h_other->type && (snakehead::require_set(this,
                                                                                        &Slot::fields_set_,
                                                                                        0,
-                                                                                       "a") && snakehead::require_set(__snk_other, &Slot::fields_set_, 0, "a") && a == __snk_other->a && (snakehead::require_set(this, &Slot::fields_set_, 1, "b") && snakehead::require_set(__snk_other, &Slot::fields_set_, 1, "b") && b == __snk_other->b));
+                                                                                       "a") && snakehead::require_set(snk_h_other, &Slot::fields_set_, 0, "a") && a == snk_h_other->a && (snakehead::require_set(this, &Slot::fields_set_, 1, "b") && snakehead::require_set(snk_h_other, &Slot::fields_set_, 1, "b") && b == snk_h_other->b));
 }
 
 void Slot::trace_fields(snakehead::Tracer& t) const
@@ -242,11 +242,11 @@ void main()
     Slot* t = snakehead::init(skips_obj_1.make(), false);
     SNK_CHECK(72);
     // L73: print(repr(s), s == Skips(True), hasattr(t, "a"))
-    snakehead::str tmp_1 = snakehead::str(repr_text(s));
+    snakehead::str snk_u = snakehead::str(repr_text(s));
     Slot* skips_1 = snakehead::init(skips_obj_2.make(), true);
     SNK_CHECK(73);
-    bool tmp_2 = s->eq_(skips_1);
-    snakehead::print(tmp_1, tmp_2, snakehead::field_is_set(t, &Slot::fields_set_, 0));
+    bool snk_u_1 = s->eq_(skips_1);
+    snakehead::print(snk_u, snk_u_1, snakehead::field_is_set(t, &Slot::fields_set_, 0));
     snakehead::set_field(t, &Slot::b, &Slot::fields_set_, 1, &Slot::fields_order_, 1) = 2;
     snakehead::set_field(t, &Slot::a, &Slot::fields_set_, 0, &Slot::fields_order_, 0) = 1;
     snakehead::print(snakehead::str(repr_text(t)), s->eq_(t));

@@ -32,9 +32,9 @@ file arcade.rules.impl.cpp arcade/rules.py
 41 24 step += 1
 44 25 return b.score()
 f 25 47 14 walk
-file arcade.__snk_u_main.cppm arcade/__main__.py
+file arcade.snk_u_main.cppm arcade/__main__.py
 0 17 main()
-file arcade.__snk_u_main.impl.cpp arcade/__main__.py
+file arcade.snk_u_main.impl.cpp arcade/__main__.py
 0 17 main()
 23 9 def main() -> None:
 29 10 b = Board()

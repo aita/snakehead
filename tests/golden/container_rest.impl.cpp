@@ -30,9 +30,9 @@ snakehead::str Cell::repr_() const
 }
 
 // (the __eq__ @dataclass generates)
-bool Cell::eq_(const Cell& __snk_other) const
+bool Cell::eq_(const Cell& snk_h_other) const
 {
-    return x == __snk_other.x && y == __snk_other.y;
+    return x == snk_h_other.x && y == snk_h_other.y;
 }
 
 void Cell::trace_fields(snakehead::Tracer& t) const
@@ -51,9 +51,9 @@ snakehead::str Tag::repr_() const
 }
 
 // (the __eq__ @dataclass generates)
-bool Tag::eq_(const Tag& __snk_other) const
+bool Tag::eq_(const Tag& snk_h_other) const
 {
-    return rank == __snk_other.rank && cell.eq_(__snk_other.cell) && weight == __snk_other.weight;
+    return rank == snk_h_other.rank && cell.eq_(snk_h_other.cell) && weight == snk_h_other.weight;
 }
 
 void Tag::trace_fields(snakehead::Tracer& t) const
@@ -163,12 +163,12 @@ void keys()
     snakehead::print(snakehead::len(tags), tags.contains(Tag{2, Cell{1, 2}, 5}),
                      tags.contains(Tag{2, Cell{1, 3}, 5}));
     // L85: print(sorted([c.x for c in where]))
-    snakehead::list<snakehead::Int> __snk_comp_85_17;
-    for (const Cell& __snk_v_c_85_17 : where) {
+    snakehead::list<snakehead::Int> snk_h_comp_85_17;
+    for (const Cell& snk_h_v_c_85_17 : where) {
         SNK_SAFEPOINT(85);
-        __snk_comp_85_17.append(__snk_v_c_85_17.x);
+        snk_h_comp_85_17.append(snk_h_v_c_85_17.x);
     }
-    snakehead::print(snakehead::sorted(__snk_comp_85_17, false));
+    snakehead::print(snakehead::sorted(snk_h_comp_85_17, false));
 }
 
 // L88: def fixed() -> None:
@@ -208,13 +208,13 @@ void no_key()
     snakehead::list<snakehead::Int> xs{3, 1, 2};
     xs.sort(false);
     // L103: print(xs, sorted([5, 4], key=None, reverse=True), min(xs, key=None), max([1, 9], key=None))
-    snakehead::list<snakehead::Int> tmp_1 = snakehead::sorted(snakehead::list<snakehead::Int>{5, 4},
+    snakehead::list<snakehead::Int> snk_u = snakehead::sorted(snakehead::list<snakehead::Int>{5, 4},
                                                               true);
-    snakehead::Int tmp_2 = snakehead::list_min(xs);
+    snakehead::Int tmp_1 = snakehead::list_min(xs);
     SNK_CHECK(103);
-    snakehead::Int tmp_3 = snakehead::list_max(snakehead::list<snakehead::Int>{1, 9});
+    snakehead::Int tmp_2 = snakehead::list_max(snakehead::list<snakehead::Int>{1, 9});
     SNK_CHECK(103);
-    snakehead::print(xs, tmp_1, tmp_2, tmp_3);
+    snakehead::print(xs, snk_u, tmp_1, tmp_2);
 }
 
 // L106: def empty() -> None:
@@ -226,12 +226,12 @@ void empty()
     snakehead::print(false, true, 0, 0, 0, 0, false, true);
 }
 
-snakehead::Int lambda_closure_0::operator()(snakehead::str __snk_key)
+snakehead::Int lambda_closure_0::operator()(snakehead::str snk_h_key)
 {
     static constexpr snakehead::Function fn_{"<lambda>", "container_rest.py", 121};
     SNK_FRAME(snakehead::Int);
     SNK_ENTER();
-    return snakehead::len(__snk_key);
+    return snakehead::len(snk_h_key);
 }
 
 void lambda_closure_0::trace_fields(snakehead::Tracer&) const {}
@@ -245,12 +245,12 @@ void chains()
     snakehead::Int n = 2;
     // L112: print(0 < len([c for c in "abc"]) <= 3, 0 < n < len([c for c in "ab"]))
     bool chain_1 = false;
-    snakehead::list<snakehead::str> __snk_comp_112_18;
-    for (snakehead::str __snk_v_c_112_18 : snakehead::str("abc").chars()) {
+    snakehead::list<snakehead::str> snk_h_comp_112_18;
+    for (snakehead::str snk_h_v_c_112_18 : snakehead::str("abc").chars()) {
         SNK_SAFEPOINT(112);
-        __snk_comp_112_18.append(__snk_v_c_112_18);
+        snk_h_comp_112_18.append(snk_h_v_c_112_18);
     }
-    snakehead::Int tmp_1 = snakehead::len(__snk_comp_112_18);
+    snakehead::Int tmp_1 = snakehead::len(snk_h_comp_112_18);
     chain_1 = 0 < tmp_1;
     if (chain_1) {
         chain_1 = tmp_1 <= 3;
@@ -258,12 +258,12 @@ void chains()
     bool chain_2 = false;
     chain_2 = 0 < n;
     if (chain_2) {
-        snakehead::list<snakehead::str> __snk_comp_112_56;
-        for (snakehead::str __snk_v_c_112_56 : snakehead::str("ab").chars()) {
+        snakehead::list<snakehead::str> snk_h_comp_112_56;
+        for (snakehead::str snk_h_v_c_112_56 : snakehead::str("ab").chars()) {
             SNK_SAFEPOINT(112);
-            __snk_comp_112_56.append(__snk_v_c_112_56);
+            snk_h_comp_112_56.append(snk_h_v_c_112_56);
         }
-        chain_2 = n < snakehead::len(__snk_comp_112_56);
+        chain_2 = n < snakehead::len(snk_h_comp_112_56);
     }
     snakehead::print(chain_1, chain_2);
     // L113: print(5 < count(1) < count(2), 0 < count(3) < count(4) < count(1) < count(9))
@@ -392,39 +392,39 @@ void flags()
     SNK_ENTER();
     Color v = Color::BLUE | Color::RED;
     // L126: print(len(v), len(Color(0)), len(Color.PURPLE), len(Color.GREEN))
-    snakehead::Int tmp_1 = enum_bit_count_(v);
+    snakehead::Int snk_u = enum_bit_count_(v);
     std::int64_t member_1 = enum_index_(Color{}, 0);
     if (member_1 < 0) {
         snakehead::fault(snakehead::FaultKind::ValueError, enum_missing_(Color{}, 0, 126));
     }
-    snakehead::print(tmp_1, enum_bit_count_(static_cast<Color>(member_1)),
+    snakehead::print(snk_u, enum_bit_count_(static_cast<Color>(member_1)),
                      enum_bit_count_(Color::PURPLE), enum_bit_count_(Color::GREEN));
     for (Color c : enum_value_members_(v)) {
         SNK_SAFEPOINT(127);
         snakehead::print(c);
     }
     // L129: print([c for c in Color.PURPLE | Color.GREEN])
-    snakehead::list<Color> __snk_comp_129_10;
-    for (Color __snk_v_c_129_10 : enum_value_members_(Color::PURPLE | Color::GREEN)) {
+    snakehead::list<Color> snk_h_comp_129_10;
+    for (Color snk_h_v_c_129_10 : enum_value_members_(Color::PURPLE | Color::GREEN)) {
         SNK_SAFEPOINT(129);
-        __snk_comp_129_10.append(__snk_v_c_129_10);
+        snk_h_comp_129_10.append(snk_h_v_c_129_10);
     }
-    snakehead::print(__snk_comp_129_10);
+    snakehead::print(snk_h_comp_129_10);
     // L130: p = Perm.R | Perm.X | 8
-    Perm tmp_2 = Perm::R | Perm::X;
+    Perm tmp_1 = Perm::R | Perm::X;
     std::int64_t member_2 = enum_index_(Perm{}, 8);
     if (member_2 < 0) {
         snakehead::fault(snakehead::FaultKind::ValueError, enum_missing_(Perm{}, 8, 130));
     }
-    Perm p = tmp_2 | static_cast<Perm>(member_2);
+    Perm p = tmp_1 | static_cast<Perm>(member_2);
     // L131: print(len(p), [m for m in p])
-    snakehead::Int tmp_3 = enum_bit_count_(p);
-    snakehead::list<Perm> __snk_comp_131_18;
-    for (Perm __snk_v_m_131_18 : enum_value_members_(p)) {
+    snakehead::Int snk_u_1 = enum_bit_count_(p);
+    snakehead::list<Perm> snk_h_comp_131_18;
+    for (Perm snk_h_v_m_131_18 : enum_value_members_(p)) {
         SNK_SAFEPOINT(131);
-        __snk_comp_131_18.append(__snk_v_m_131_18);
+        snk_h_comp_131_18.append(snk_h_v_m_131_18);
     }
-    snakehead::print(tmp_3, __snk_comp_131_18);
+    snakehead::print(snk_u_1, snk_h_comp_131_18);
 }
 
 // L134: def main() -> None:

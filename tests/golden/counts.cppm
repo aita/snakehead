@@ -16,15 +16,15 @@ export namespace snk::counts {
 inline snakehead::list<snakehead::Int> COUNTS = snakehead::list<snakehead::Int>::of_object(nullptr);
 
 // The module variables that hold references: roots of the collector.
-inline void __snk_trace(snakehead::Tracer& __snk_tracer, void*) noexcept
+inline void snk_h_trace(snakehead::Tracer& snk_h_tracer, void*) noexcept
 {
-    snakehead::trace(__snk_tracer, COUNTS);
+    snakehead::trace(snk_h_tracer, COUNTS);
 }
 
 // counts.py's top, which the initialisation runs.
-void __snk_top();
+void snk_h_top();
 
 // The module's initialisation (counts.py's top): it runs once, at the first import of the module (again after one that raised).
-void __snk_init();
+void snk_h_init();
 
 }  // namespace snk::counts

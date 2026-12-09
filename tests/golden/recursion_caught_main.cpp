@@ -5,5 +5,5 @@ import recursion_caught;
 
 int main(int argc, char** argv)
 {
-    return snakehead::run_main(snk::recursion_caught::__snk_start, argc, argv);
+    return snakehead::run_main(snk::recursion_caught::snk_h_start, argc, argv);
 }

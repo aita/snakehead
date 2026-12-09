@@ -158,12 +158,12 @@ snakehead::Int mode(snakehead::str m);
 void main();
 
 // features_match_aliases.py's top, which the initialisation runs.
-void __snk_top();
+void snk_h_top();
 
 // The module's initialisation (features_match_aliases.py's top): it runs once, at the first import of the module (again after one that raised).
-void __snk_init();
+void snk_h_init();
 
 // L147: main()
-void __snk_start();
+void snk_h_start();
 
 }  // namespace snk::features_match_aliases

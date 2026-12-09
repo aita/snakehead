@@ -18,37 +18,37 @@ import pc;
 namespace snk::pc::a {
 
 // pc/a.py's top, which the initialisation runs.
-void __snk_top()
+void snk_h_top()
 {
     static constexpr snakehead::Function fn_{"<module>", "pc/a.py", 1};
     SNK_FRAME(void);
     SNK_ENTER();
-    ::snk::pc::a::__snk_at = 2;
-    ::snk::pc::b::__snk_init();
+    ::snk::pc::a::snk_h_at = 2;
+    ::snk::pc::b::snk_h_init();
     SNK_CHECK(2);
-    ::snk::pc::a::__snk_at = 4;
+    ::snk::pc::a::snk_h_at = 4;
     ::snk::pc::a::LIMIT = 7;
-    ::snk::pc::a::__snk_at = 5;
+    ::snk::pc::a::snk_h_at = 5;
     // L5: print("a: end", b.load(), b.read())
     snakehead::Int load_1 = ::snk::pc::b::load();
     SNK_CHECK(5);
     snakehead::Int read_1 = ::snk::pc::b::read();
     SNK_CHECK(5);
     snakehead::print("a: end", load_1, read_1);
-    ::snk::pc::a::__snk_at = 2147483647;
+    ::snk::pc::a::snk_h_at = 2147483647;
 }
 
 // The module's initialisation (pc/a.py's top): it runs once, at the first import of the module (again after one that raised).
-void __snk_init()
+void snk_h_init()
 {
-    static bool __snk_done = false;
-    if (__snk_done) {
+    static bool snk_h_done = false;
+    if (snk_h_done) {
         return;
     }
-    __snk_done = true;
-    __snk_top();
+    snk_h_done = true;
+    snk_h_top();
     if (snakehead::raised()) {
-        __snk_done = false;
+        snk_h_done = false;
     }
 }
 

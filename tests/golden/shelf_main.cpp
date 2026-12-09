@@ -9,5 +9,5 @@ static constexpr snakehead::Function snk_module_{"<module>", "shelf.py", 1};
 
 int main(int argc, char** argv)
 {
-    return snakehead::run_main(snk::shelf::__snk_start, argc, argv, &snk_module_, 65);
+    return snakehead::run_main(snk::shelf::snk_h_start, argc, argv, &snk_module_, 65);
 }

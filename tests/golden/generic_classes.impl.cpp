@@ -103,10 +103,10 @@ void main()
     // L71: print(b.get(), b.history, unbox(b))
     snakehead::Int get_1 = b->get();
     SNK_CHECK(71);
-    snakehead::list<snakehead::Int> tmp_1 = b->history;
+    snakehead::list<snakehead::Int> snk_u = b->history;
     snakehead::Int unbox_1 = ::snk::generic_classes::unbox<snakehead::Int>(b);
     SNK_CHECK(71);
-    snakehead::print(get_1, tmp_1, unbox_1);
+    snakehead::print(get_1, snk_u, unbox_1);
     Box<snakehead::str>* s = snakehead::init(box_obj_1.make(), "hi");
     SNK_CHECK(72);
     // L73: s.put(s.get() + "!")
@@ -117,12 +117,12 @@ void main()
     // L74: print(s.get(), s.history, s.pair_with(2.5), b.pair_with("z"))
     snakehead::str get_3 = s->get();
     SNK_CHECK(74);
-    snakehead::list<snakehead::str> tmp_2 = s->history;
+    snakehead::list<snakehead::str> snk_u_1 = s->history;
     std::pair<snakehead::str, double> pair_with_1 = s->pair_with<double>(2.5);
     SNK_CHECK(74);
     std::pair<snakehead::Int, snakehead::str> pair_with_2 = b->pair_with<snakehead::str>("z");
     SNK_CHECK(74);
-    snakehead::print(get_3, tmp_2, pair_with_1, pair_with_2);
+    snakehead::print(get_3, snk_u_1, pair_with_1, pair_with_2);
     Box<snakehead::Int>* c = b->copy();
     SNK_CHECK(75);
     c->put(1);
@@ -139,10 +139,10 @@ void main()
     // L79: print(u.get().name, u.get())
     Unit* get_6 = u->get();
     SNK_CHECK(79);
-    snakehead::str tmp_3 = get_6->name;
+    snakehead::str snk_u_2 = get_6->name;
     Unit* get_7 = u->get();
     SNK_CHECK(79);
-    snakehead::print(tmp_3, get_7->str_());
+    snakehead::print(snk_u_2, get_7->str_());
     Stack<double>* st = snakehead::init(stack_obj.make());
     SNK_CHECK(80);
     st->push(1.5);
@@ -174,13 +174,13 @@ void main()
                                                                                5);
     q->value.append(3);
     // L89: print(p, q, p.key, q.value, q.count)
-    snakehead::str __snk_print_arg2_89_4 = p->key;
-    snakehead::list<snakehead::Int> __snk_print_arg3_89_4 = q->value;
-    snakehead::Int __snk_print_arg4_89_4 = q->count;
-    snakehead::str __snk_print_text0_89_4 = p->str_();
-    snakehead::str __snk_print_text1_89_4 = q->str_();
-    snakehead::print(__snk_print_text0_89_4, __snk_print_text1_89_4, __snk_print_arg2_89_4,
-                     __snk_print_arg3_89_4, __snk_print_arg4_89_4);
+    snakehead::str snk_h_print_arg2_89_4 = p->key;
+    snakehead::list<snakehead::Int> snk_h_print_arg3_89_4 = q->value;
+    snakehead::Int snk_h_print_arg4_89_4 = q->count;
+    snakehead::str snk_h_print_text0_89_4 = p->str_();
+    snakehead::str snk_h_print_text1_89_4 = q->str_();
+    snakehead::print(snk_h_print_text0_89_4, snk_h_print_text1_89_4, snk_h_print_arg2_89_4,
+                     snk_h_print_arg3_89_4, snk_h_print_arg4_89_4);
     // L90: print(Tagged[int](3).tag.s)
     Tagged<snakehead::Int>* tagged_1 = snakehead::init(tagged_obj.make(), 3);
     SNK_CHECK(90);

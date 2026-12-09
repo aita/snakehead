@@ -145,7 +145,7 @@ let generate ?(project = Semantic.Project.empty) ?(modules = false) ?(split_memb
      does not name is one only its bodies use. Leaving it to the implementation unit is safe by
      construction and breaks the serial chain of interface BMIs (COMPILER.md "Build speed"). The
      module is still initialised in the same order: the generated code calls each imported
-     module's __snk_init itself; C++ import declarations only carry names. *)
+     module's snk_h_init itself; C++ import declarations only carry names. *)
   let unit_namespaces n =
     match List.assoc_opt n cycles with
     | Some ms -> List.map (fun (m : Hir.module_) -> Hir.namespace_of m.mod_name) ms

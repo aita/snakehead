@@ -31,9 +31,9 @@ snakehead::str Leaf::repr_() const
 }
 
 // (the __eq__ @dataclass generates)
-bool Leaf::eq_(const Leaf* __snk_other) const
+bool Leaf::eq_(const Leaf* snk_h_other) const
 {
-    return this == __snk_other || name == __snk_other->name;
+    return this == snk_h_other || name == snk_h_other->name;
 }
 
 void Leaf::trace_fields(snakehead::Tracer& t) const
@@ -62,10 +62,10 @@ snakehead::str Branch::repr_() const
 }
 
 // (the __eq__ @dataclass generates)
-bool Branch::eq_(const Branch* __snk_other) const
+bool Branch::eq_(const Branch* snk_h_other) const
 {
-    return this == __snk_other || label == __snk_other->label && snakehead::py_eq(leaves,
-                                                                                  __snk_other->leaves);
+    return this == snk_h_other || label == snk_h_other->label && snakehead::py_eq(leaves,
+                                                                                  snk_h_other->leaves);
 }
 
 void Branch::trace_fields(snakehead::Tracer& t) const

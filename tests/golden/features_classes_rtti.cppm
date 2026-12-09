@@ -500,7 +500,7 @@ struct Point : snakehead::Object {
     snakehead::str str_();
 
     // (the __eq__ @dataclass generates)
-    bool eq_(const Point* __snk_other) const;
+    bool eq_(const Point* snk_h_other) const;
 
     // L63: def __post_init__(self) -> None:
     void post_init_();
@@ -581,19 +581,19 @@ struct Rank : snakehead::Object {
     snakehead::str repr_() const;
 
     // (the __eq__ @dataclass generates)
-    bool eq_(const Rank* __snk_other) const;
+    bool eq_(const Rank* snk_h_other) const;
 
     // (the __lt__ @dataclass(order=True) generates)
-    bool lt_(const Rank* __snk_other) const;
+    bool lt_(const Rank* snk_h_other) const;
 
     // (the __le__ @dataclass(order=True) generates)
-    bool le_(const Rank* __snk_other) const;
+    bool le_(const Rank* snk_h_other) const;
 
     // (the __gt__ @dataclass(order=True) generates)
-    bool gt_(const Rank* __snk_other) const;
+    bool gt_(const Rank* snk_h_other) const;
 
     // (the __ge__ @dataclass(order=True) generates)
-    bool ge_(const Rank* __snk_other) const;
+    bool ge_(const Rank* snk_h_other) const;
 
     void trace_fields(snakehead::Tracer& t) const;
 };
@@ -699,12 +699,12 @@ inline constexpr snakehead::TypeTable WithInitVar_table_{reflect_pool_, WithInit
 void main();
 
 // features_classes_rtti.py's top, which the initialisation runs.
-void __snk_top();
+void snk_h_top();
 
 // The module's initialisation (features_classes_rtti.py's top): it runs once, at the first import of the module (again after one that raised).
-void __snk_init();
+void snk_h_init();
 
 // L162: main()
-void __snk_start();
+void snk_h_start();
 
 }  // namespace snk::features_classes_rtti

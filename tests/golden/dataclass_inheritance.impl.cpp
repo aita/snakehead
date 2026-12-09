@@ -60,10 +60,10 @@ snakehead::str Shape::str_()
 }
 
 // (the __eq__ @dataclass generates)
-bool Shape::eq_(const Shape* __snk_other) const
+bool Shape::eq_(const Shape* snk_h_other) const
 {
-    return this == __snk_other || type == __snk_other->type &&
-           (name == __snk_other->name && sides == __snk_other->sides);
+    return this == snk_h_other || type == snk_h_other->type &&
+           (name == snk_h_other->name && sides == snk_h_other->sides);
 }
 
 // L19: def __post_init__(self) -> None:
@@ -116,11 +116,11 @@ snakehead::str Polygon::repr_() const
 }
 
 // (the __eq__ @dataclass generates)
-bool Polygon::eq_(const Shape* __snk_other_) const
+bool Polygon::eq_(const Shape* snk_h_other_) const
 {
-    const Polygon* __snk_other = static_cast<const Polygon*>(__snk_other_);
-    return this == __snk_other || type == __snk_other->type &&
-           (name == __snk_other->name && sides == __snk_other->sides && color == __snk_other->color);
+    const Polygon* snk_h_other = static_cast<const Polygon*>(snk_h_other_);
+    return this == snk_h_other || type == snk_h_other->type &&
+           (name == snk_h_other->name && sides == snk_h_other->sides && color == snk_h_other->color);
 }
 
 void Polygon::trace_fields(snakehead::Tracer& t) const
@@ -158,11 +158,11 @@ snakehead::str Square::repr_() const
 }
 
 // (the __eq__ @dataclass generates)
-bool Square::eq_(const Shape* __snk_other_) const
+bool Square::eq_(const Shape* snk_h_other_) const
 {
-    const Square* __snk_other = static_cast<const Square*>(__snk_other_);
-    return this == __snk_other || type == __snk_other->type &&
-           (name == __snk_other->name && sides == __snk_other->sides && color == __snk_other->color && size == __snk_other->size);
+    const Square* snk_h_other = static_cast<const Square*>(snk_h_other_);
+    return this == snk_h_other || type == snk_h_other->type &&
+           (name == snk_h_other->name && sides == snk_h_other->sides && color == snk_h_other->color && size == snk_h_other->size);
 }
 
 // L37: def __post_init__(self, scale: float) -> None:
@@ -209,11 +209,11 @@ snakehead::str Tagged::repr_() const
 }
 
 // (the __eq__ @dataclass generates)
-bool Tagged::eq_(const Shape* __snk_other_) const
+bool Tagged::eq_(const Shape* snk_h_other_) const
 {
-    const Tagged* __snk_other = static_cast<const Tagged*>(__snk_other_);
-    return this == __snk_other || type == __snk_other->type && (name == __snk_other->name && sides == __snk_other->sides && snakehead::py_eq(tags,
-                                                                                                                                             __snk_other->tags) && hidden == __snk_other->hidden);
+    const Tagged* snk_h_other = static_cast<const Tagged*>(snk_h_other_);
+    return this == snk_h_other || type == snk_h_other->type && (name == snk_h_other->name && sides == snk_h_other->sides && snakehead::py_eq(tags,
+                                                                                                                                             snk_h_other->tags) && hidden == snk_h_other->hidden);
 }
 
 void Tagged::trace_fields(snakehead::Tracer& t) const
@@ -248,11 +248,11 @@ snakehead::str Labeled::repr_() const
 }
 
 // (the __eq__ @dataclass generates)
-bool Labeled::eq_(const Shape* __snk_other_) const
+bool Labeled::eq_(const Shape* snk_h_other_) const
 {
-    const Labeled* __snk_other = static_cast<const Labeled*>(__snk_other_);
-    return this == __snk_other || type == __snk_other->type &&
-           (name == __snk_other->name && sides == __snk_other->sides && label == __snk_other->label);
+    const Labeled* snk_h_other = static_cast<const Labeled*>(snk_h_other_);
+    return this == snk_h_other || type == snk_h_other->type &&
+           (name == snk_h_other->name && sides == snk_h_other->sides && label == snk_h_other->label);
 }
 
 void Labeled::trace_fields(snakehead::Tracer& t) const
@@ -345,10 +345,10 @@ snakehead::str Base::str_()
 }
 
 // (the __eq__ @dataclass generates)
-bool Base::eq_(const Base* __snk_other) const
+bool Base::eq_(const Base* snk_h_other) const
 {
-    return this == __snk_other || type == __snk_other->type &&
-           (x == __snk_other->x && y == __snk_other->y);
+    return this == snk_h_other || type == snk_h_other->type &&
+           (x == snk_h_other->x && y == snk_h_other->y);
 }
 
 void Base::trace_fields(snakehead::Tracer& t) const
@@ -379,11 +379,11 @@ snakehead::str Derived::repr_() const
 }
 
 // (the __eq__ @dataclass generates)
-bool Derived::eq_(const Base* __snk_other_) const
+bool Derived::eq_(const Base* snk_h_other_) const
 {
-    const Derived* __snk_other = static_cast<const Derived*>(__snk_other_);
-    return this == __snk_other || type == __snk_other->type &&
-           (x == __snk_other->x && y == __snk_other->y && z == __snk_other->z);
+    const Derived* snk_h_other = static_cast<const Derived*>(snk_h_other_);
+    return this == snk_h_other || type == snk_h_other->type &&
+           (x == snk_h_other->x && y == snk_h_other->y && z == snk_h_other->z);
 }
 
 void Derived::trace_fields(snakehead::Tracer& t) const
@@ -473,10 +473,10 @@ void show(Shape* s)
     SNK_FRAME(void);
     SNK_ENTER();
     // L93: print(s, s.describe())
-    snakehead::str __snk_print_arg1_93_4 = s->describe();
+    snakehead::str snk_h_print_arg1_93_4 = s->describe();
     SNK_CHECK(93);
-    snakehead::str __snk_print_text0_93_4 = s->str_();
-    snakehead::print(__snk_print_text0_93_4, __snk_print_arg1_93_4);
+    snakehead::str snk_h_print_text0_93_4 = s->str_();
+    snakehead::print(snk_h_print_text0_93_4, snk_h_print_arg1_93_4);
 }
 
 // L96: def main() -> None:
@@ -514,21 +514,21 @@ void main()
     Plain* pl = snakehead::init(plain_obj.make(), "plain", 3, "red", 2.0, 1.0);
     SNK_CHECK(104);
     // L105: print(pl, pl.area(), pl.describe())
-    double __snk_print_arg1_105_4 = pl->area();
+    double snk_h_print_arg1_105_4 = pl->area();
     SNK_CHECK(105);
-    snakehead::str __snk_print_arg2_105_4 = pl->describe();
+    snakehead::str snk_h_print_arg2_105_4 = pl->describe();
     SNK_CHECK(105);
-    snakehead::str __snk_print_text0_105_4 = pl->str_();
-    snakehead::print(__snk_print_text0_105_4, __snk_print_arg1_105_4, __snk_print_arg2_105_4);
+    snakehead::str snk_h_print_text0_105_4 = pl->str_();
+    snakehead::print(snk_h_print_text0_105_4, snk_h_print_arg1_105_4, snk_h_print_arg2_105_4);
     Custom* c = snakehead::init(custom_obj.make(), "cu", 7);
     SNK_CHECK(106);
     // L107: print(c, c.depth, c.describe())
-    snakehead::Int __snk_print_arg1_107_4 = snakehead::get_field(c, &Custom::depth,
+    snakehead::Int snk_h_print_arg1_107_4 = snakehead::get_field(c, &Custom::depth,
                                                                  &Custom::fields_set_, 0, "depth");
-    snakehead::str __snk_print_arg2_107_4 = c->describe();
+    snakehead::str snk_h_print_arg2_107_4 = c->describe();
     SNK_CHECK(107);
-    snakehead::str __snk_print_text0_107_4 = c->str_();
-    snakehead::print(__snk_print_text0_107_4, __snk_print_arg1_107_4, __snk_print_arg2_107_4);
+    snakehead::str snk_h_print_text0_107_4 = c->str_();
+    snakehead::print(snk_h_print_text0_107_4, snk_h_print_arg1_107_4, snk_h_print_arg2_107_4);
     snakehead::print(snakehead::init(base_obj.make(), 1, 0)->eq_(snakehead::init(base_obj_1.make(), 1, 0)),
                      snakehead::init(derived_obj.make(), 1, 0, 0)->eq_(snakehead::init(derived_obj_1.make(), 1, 0, 0)),
                      snakehead::init(derived_obj_2.make(), 1, 2, 3)->str_());
@@ -539,16 +539,16 @@ void main()
     SNK_CHECK(109);
     snakehead::list<Shape*> shapes{shape_1, polygon_1};
     // L110: print(shapes[0] == shapes[1], shapes[0] == Shape("a", 3), shapes[1] == Polygon("a", 3, "red"))
-    bool tmp_1 = shapes[0]->eq_(shapes[1]);
-    Shape* tmp_2 = shapes[0];
+    bool snk_u = shapes[0]->eq_(shapes[1]);
+    Shape* tmp_1 = shapes[0];
     Shape* shape_2 = snakehead::init(shape_obj.make(), "a", 3);
     SNK_CHECK(110);
-    bool tmp_3 = tmp_2->eq_(shape_2);
-    Shape* tmp_4 = shapes[1];
+    bool snk_u_1 = tmp_1->eq_(shape_2);
+    Shape* tmp_2 = shapes[1];
     Shape* polygon_2 = snakehead::init(polygon_obj.make(), "a", 3, "red");
     SNK_CHECK(110);
-    bool tmp_5 = tmp_4->eq_(polygon_2);
-    snakehead::print(tmp_1, tmp_3, tmp_5);
+    bool snk_u_2 = tmp_2->eq_(polygon_2);
+    snakehead::print(snk_u, snk_u_1, snk_u_2);
     // L111: print(Shape("a", 3) in shapes)
     Shape* shape_3 = snakehead::init(snakehead::make<Shape>(), "a", 3);
     SNK_CHECK(111);
@@ -556,11 +556,11 @@ void main()
     Node* root = snakehead::init(snakehead::make<Node>(), 1, nullptr);
     Leaf* leaf = snakehead::init(snakehead::make<Leaf>(), 2, root, 0.5);
     // L114: print(leaf, leaf.parent, Leaf(3, leaf))
-    Node* __snk_print_arg1_114_4 = leaf->parent;
-    Leaf* __snk_print_arg2_114_4 = snakehead::init(leaf_obj.make(), 3, leaf, 0.0);
-    snakehead::str __snk_print_text0_114_4 = leaf->str_();
-    snakehead::str __snk_print_text2_114_4 = __snk_print_arg2_114_4->str_();
-    snakehead::print(__snk_print_text0_114_4, __snk_print_arg1_114_4, __snk_print_text2_114_4);
+    Node* snk_h_print_arg1_114_4 = leaf->parent;
+    Leaf* snk_h_print_arg2_114_4 = snakehead::init(leaf_obj.make(), 3, leaf, 0.0);
+    snakehead::str snk_h_print_text0_114_4 = leaf->str_();
+    snakehead::str snk_h_print_text2_114_4 = snk_h_print_arg2_114_4->str_();
+    snakehead::print(snk_h_print_text0_114_4, snk_h_print_arg1_114_4, snk_h_print_text2_114_4);
 }
 
 }  // namespace snk::dataclass_inheritance

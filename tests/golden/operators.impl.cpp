@@ -25,16 +25,16 @@ snakehead::list<snakehead::Int> squares(snakehead::Int n)
     static constexpr snakehead::Function fn_{"squares", "operators.py", 8};
     SNK_FRAME(snakehead::list<snakehead::Int>);
     SNK_ENTER();
-    snakehead::list<snakehead::Int> __snk_comp_9_11;
-    for (std::int64_t __snk_v_i_9_11 = 0; __snk_v_i_9_11 < n; ) {
+    snakehead::list<snakehead::Int> snk_h_comp_9_11;
+    for (std::int64_t snk_h_v_i_9_11 = 0; snk_h_v_i_9_11 < n; ) {
         SNK_SAFEPOINT(9);
-        const std::int64_t __snk_v_i_9_11_end_1 = snakehead::range_block_end(__snk_v_i_9_11,
+        const std::int64_t snk_h_v_i_9_11_end_1 = snakehead::range_block_end(snk_h_v_i_9_11,
                                                                              n.value(), 1);
-        for (; __snk_v_i_9_11 < __snk_v_i_9_11_end_1; __snk_v_i_9_11++) {
-            __snk_comp_9_11.append(snakehead::Int(__snk_v_i_9_11) * snakehead::Int(__snk_v_i_9_11));
+        for (; snk_h_v_i_9_11 < snk_h_v_i_9_11_end_1; snk_h_v_i_9_11++) {
+            snk_h_comp_9_11.append(snakehead::Int(snk_h_v_i_9_11) * snakehead::Int(snk_h_v_i_9_11));
         }
     }
-    return __snk_comp_9_11;
+    return snk_h_comp_9_11;
 }
 
 // L12: def evens_of(xs: list[int]) -> list[int]:
@@ -43,14 +43,14 @@ snakehead::list<snakehead::Int> evens_of(snakehead::list<snakehead::Int> xs)
     static constexpr snakehead::Function fn_{"evens_of", "operators.py", 12};
     SNK_FRAME(snakehead::list<snakehead::Int>);
     SNK_ENTER();
-    snakehead::list<snakehead::Int> __snk_comp_13_10;
-    for (snakehead::Int __snk_v_x_13_10 : xs) {
+    snakehead::list<snakehead::Int> snk_h_comp_13_10;
+    for (snakehead::Int snk_h_v_x_13_10 : xs) {
         SNK_SAFEPOINT(13);
-        if (__snk_v_x_13_10 % 2 == 0) {
-            __snk_comp_13_10.append(__snk_v_x_13_10);
+        if (snk_h_v_x_13_10 % 2 == 0) {
+            snk_h_comp_13_10.append(snk_h_v_x_13_10);
         }
     }
-    snakehead::list<snakehead::Int> out_ = __snk_comp_13_10;
+    snakehead::list<snakehead::Int> out_ = snk_h_comp_13_10;
     return out_;
 }
 
@@ -60,12 +60,12 @@ snakehead::list<snakehead::Int> flags(snakehead::Int bits)
     static constexpr snakehead::Function fn_{"flags", "operators.py", 17};
     SNK_FRAME(snakehead::list<snakehead::Int>);
     SNK_ENTER();
-    snakehead::list<snakehead::Int> __snk_comp_18_11;
-    for (std::int64_t __snk_v_i_18_11 = 0; __snk_v_i_18_11 < 8; __snk_v_i_18_11++) {
-        __snk_comp_18_11.append((bits & snakehead::lshift(snakehead::Int(1),
-                                                          snakehead::Int(__snk_v_i_18_11))) != 0 ? snakehead::Int(1) : snakehead::Int(0));
+    snakehead::list<snakehead::Int> snk_h_comp_18_11;
+    for (std::int64_t snk_h_v_i_18_11 = 0; snk_h_v_i_18_11 < 8; snk_h_v_i_18_11++) {
+        snk_h_comp_18_11.append((bits & snakehead::lshift(snakehead::Int(1),
+                                                          snakehead::Int(snk_h_v_i_18_11))) != 0 ? snakehead::Int(1) : snakehead::Int(0));
     }
-    return __snk_comp_18_11;
+    return snk_h_comp_18_11;
 }
 
 // L21: def main() -> None:
@@ -107,90 +107,90 @@ void main()
     SNK_CHECK(37);
     snakehead::print(squares_1, evens_of_1, flags_1);
     snakehead::list<snakehead::str> words{"apple", "fig", "banana"};
-    snakehead::list<snakehead::Int> __snk_comp_39_14;
-    for (snakehead::str __snk_v_w_39_14 : words) {
+    snakehead::list<snakehead::Int> snk_h_comp_39_14;
+    for (snakehead::str snk_h_v_w_39_14 : words) {
         SNK_SAFEPOINT(39);
-        if (snakehead::len(__snk_v_w_39_14) > 3) {
-            __snk_comp_39_14.append(snakehead::len(__snk_v_w_39_14));
+        if (snakehead::len(snk_h_v_w_39_14) > 3) {
+            snk_h_comp_39_14.append(snakehead::len(snk_h_v_w_39_14));
         }
     }
-    snakehead::list<snakehead::Int> lengths = __snk_comp_39_14;
-    snakehead::list<snakehead::Int> __snk_comp_40_12;
-    for (std::int64_t __snk_v_i_40_12 = 0; __snk_v_i_40_12 < 3; ) {
+    snakehead::list<snakehead::Int> lengths = snk_h_comp_39_14;
+    snakehead::list<snakehead::Int> snk_h_comp_40_12;
+    for (std::int64_t snk_h_v_i_40_12 = 0; snk_h_v_i_40_12 < 3; ) {
         SNK_SAFEPOINT(40);
-        const std::int64_t __snk_v_i_40_12_end_1 = snakehead::range_block_end(__snk_v_i_40_12, 3,
+        const std::int64_t snk_h_v_i_40_12_end_1 = snakehead::range_block_end(snk_h_v_i_40_12, 3,
                                                                               1);
-        for (; __snk_v_i_40_12 < __snk_v_i_40_12_end_1; __snk_v_i_40_12++) {
-            for (std::int64_t __snk_v_j_40_12 = 0; __snk_v_j_40_12 < __snk_v_i_40_12; ) {
+        for (; snk_h_v_i_40_12 < snk_h_v_i_40_12_end_1; snk_h_v_i_40_12++) {
+            for (std::int64_t snk_h_v_j_40_12 = 0; snk_h_v_j_40_12 < snk_h_v_i_40_12; ) {
                 SNK_SAFEPOINT(40);
-                const std::int64_t __snk_v_j_40_12_end_1 = snakehead::range_block_end(__snk_v_j_40_12,
-                                                                                      __snk_v_i_40_12,
+                const std::int64_t snk_h_v_j_40_12_end_1 = snakehead::range_block_end(snk_h_v_j_40_12,
+                                                                                      snk_h_v_i_40_12,
                                                                                       1);
-                for (; __snk_v_j_40_12 < __snk_v_j_40_12_end_1; __snk_v_j_40_12++) {
-                    __snk_comp_40_12.append(snakehead::Int(__snk_v_i_40_12) * 10 + __snk_v_j_40_12);
+                for (; snk_h_v_j_40_12 < snk_h_v_j_40_12_end_1; snk_h_v_j_40_12++) {
+                    snk_h_comp_40_12.append(snakehead::Int(snk_h_v_i_40_12) * 10 + snk_h_v_j_40_12);
                 }
             }
         }
     }
-    snakehead::list<snakehead::Int> pairs = __snk_comp_40_12;
+    snakehead::list<snakehead::Int> pairs = snk_h_comp_40_12;
     snakehead::dict<snakehead::str, snakehead::Int> ages = snakehead::dict<snakehead::str, snakehead::Int>{{"ann", 31},
                                                                                                            {"bob", 42}};
-    snakehead::list<snakehead::str> __snk_comp_42_23;
-    for (auto [__snk_v_k_42_23, __snk_v_v_42_23] : ages.items()) {
+    snakehead::list<snakehead::str> snk_h_comp_42_23;
+    for (auto [snk_h_v_k_42_23, snk_h_v_v_42_23] : ages.items()) {
         SNK_SAFEPOINT(42);
-        __snk_comp_42_23.append(__snk_v_k_42_23 + "=" + snakehead::to_str(__snk_v_v_42_23));
+        snk_h_comp_42_23.append(snk_h_v_k_42_23 + "=" + snakehead::to_str(snk_h_v_v_42_23));
     }
-    snakehead::list<snakehead::str> names = __snk_comp_42_23;
-    snakehead::list<snakehead::list<snakehead::Int>> __snk_comp_43_11;
-    for (std::int64_t __snk_v_r_43_11 = 0; __snk_v_r_43_11 < 2; ) {
+    snakehead::list<snakehead::str> names = snk_h_comp_42_23;
+    snakehead::list<snakehead::list<snakehead::Int>> snk_h_comp_43_11;
+    for (std::int64_t snk_h_v_r_43_11 = 0; snk_h_v_r_43_11 < 2; ) {
         SNK_SAFEPOINT(43);
-        const std::int64_t __snk_v_r_43_11_end_1 = snakehead::range_block_end(__snk_v_r_43_11, 2,
+        const std::int64_t snk_h_v_r_43_11_end_1 = snakehead::range_block_end(snk_h_v_r_43_11, 2,
                                                                               1);
-        for (; __snk_v_r_43_11 < __snk_v_r_43_11_end_1; __snk_v_r_43_11++) {
-            snakehead::list<snakehead::Int> __snk_comp_43_12;
-            for (std::int64_t __snk_v_c_43_12 = 0; __snk_v_c_43_12 < 3; __snk_v_c_43_12++) {
-                __snk_comp_43_12.append(snakehead::Int(__snk_v_r_43_11) * 3 + __snk_v_c_43_12);
+        for (; snk_h_v_r_43_11 < snk_h_v_r_43_11_end_1; snk_h_v_r_43_11++) {
+            snakehead::list<snakehead::Int> snk_h_comp_43_12;
+            for (std::int64_t snk_h_v_c_43_12 = 0; snk_h_v_c_43_12 < 3; snk_h_v_c_43_12++) {
+                snk_h_comp_43_12.append(snakehead::Int(snk_h_v_r_43_11) * 3 + snk_h_v_c_43_12);
             }
-            __snk_comp_43_11.append(__snk_comp_43_12);
+            snk_h_comp_43_11.append(snk_h_comp_43_12);
         }
     }
-    snakehead::list<snakehead::list<snakehead::Int>> grid = __snk_comp_43_11;
-    snakehead::list<double> __snk_comp_44_26;
-    for (snakehead::Int __snk_v_n_44_26 : snakehead::list<snakehead::Int>{1, 2, 3}) {
+    snakehead::list<snakehead::list<snakehead::Int>> grid = snk_h_comp_43_11;
+    snakehead::list<double> snk_h_comp_44_26;
+    for (snakehead::Int snk_h_v_n_44_26 : snakehead::list<snakehead::Int>{1, 2, 3}) {
         SNK_SAFEPOINT(44);
-        __snk_comp_44_26.append(snakehead::truediv(__snk_v_n_44_26, 2));
+        snk_h_comp_44_26.append(snakehead::truediv(snk_h_v_n_44_26, 2));
     }
-    snakehead::list<double> halves = __snk_comp_44_26;
+    snakehead::list<double> halves = snk_h_comp_44_26;
     snakehead::print(lengths, pairs, names, grid, halves);
-    snakehead::dict<snakehead::str, snakehead::Int> __snk_comp_46_17;
-    for (snakehead::str __snk_v_w_46_17 : words) {
+    snakehead::dict<snakehead::str, snakehead::Int> snk_h_comp_46_17;
+    for (snakehead::str snk_h_v_w_46_17 : words) {
         SNK_SAFEPOINT(46);
-        if (__snk_v_w_46_17 != "fig") {
-            __snk_comp_46_17.set(__snk_v_w_46_17, snakehead::len(__snk_v_w_46_17));
+        if (snk_h_v_w_46_17 != "fig") {
+            snk_h_comp_46_17.set(snk_h_v_w_46_17, snakehead::len(snk_h_v_w_46_17));
         }
     }
-    snakehead::dict<snakehead::str, snakehead::Int> squares_of = __snk_comp_46_17;
-    snakehead::set<snakehead::str> __snk_comp_47_15;
-    for (snakehead::str __snk_v_w_47_15 : words) {
+    snakehead::dict<snakehead::str, snakehead::Int> squares_of = snk_h_comp_46_17;
+    snakehead::set<snakehead::str> snk_h_comp_47_15;
+    for (snakehead::str snk_h_v_w_47_15 : words) {
         SNK_SAFEPOINT(47);
-        __snk_comp_47_15.add(__snk_v_w_47_15[0]);
+        snk_h_comp_47_15.add(snk_h_v_w_47_15[0]);
     }
-    snakehead::set<snakehead::str> initials = __snk_comp_47_15;
-    snakehead::dict<snakehead::str, snakehead::list<snakehead::Int>> __snk_comp_48_13;
-    for (auto [__snk_v_k_48_13, __snk_v_v_48_13] : ages.items()) {
+    snakehead::set<snakehead::str> initials = snk_h_comp_47_15;
+    snakehead::dict<snakehead::str, snakehead::list<snakehead::Int>> snk_h_comp_48_13;
+    for (auto [snk_h_v_k_48_13, snk_h_v_v_48_13] : ages.items()) {
         SNK_SAFEPOINT(48);
-        snakehead::list<snakehead::Int> __snk_comp_48_17;
-        for (std::int64_t __snk_v_i_48_17 = 0; __snk_v_i_48_17 < 3; __snk_v_i_48_17++) {
-            __snk_comp_48_17.append(__snk_v_v_48_13 * snakehead::Int(__snk_v_i_48_17));
+        snakehead::list<snakehead::Int> snk_h_comp_48_17;
+        for (std::int64_t snk_h_v_i_48_17 = 0; snk_h_v_i_48_17 < 3; snk_h_v_i_48_17++) {
+            snk_h_comp_48_17.append(snk_h_v_v_48_13 * snakehead::Int(snk_h_v_i_48_17));
         }
-        __snk_comp_48_13.set(__snk_v_k_48_13, __snk_comp_48_17);
+        snk_h_comp_48_13.set(snk_h_v_k_48_13, snk_h_comp_48_17);
     }
-    snakehead::dict<snakehead::str, snakehead::list<snakehead::Int>> nested = __snk_comp_48_13;
-    snakehead::set<snakehead::Int> __snk_comp_49_11;
-    for (std::int64_t __snk_v_x_49_11 = 0; __snk_v_x_49_11 < 10; __snk_v_x_49_11++) {
-        __snk_comp_49_11.add(snakehead::Int(__snk_v_x_49_11) % 3);
+    snakehead::dict<snakehead::str, snakehead::list<snakehead::Int>> nested = snk_h_comp_48_13;
+    snakehead::set<snakehead::Int> snk_h_comp_49_11;
+    for (std::int64_t snk_h_v_x_49_11 = 0; snk_h_v_x_49_11 < 10; snk_h_v_x_49_11++) {
+        snk_h_comp_49_11.add(snakehead::Int(snk_h_v_x_49_11) % 3);
     }
-    snakehead::set<snakehead::Int> mods = __snk_comp_49_11;
+    snakehead::set<snakehead::Int> mods = snk_h_comp_49_11;
     snakehead::print(squares_of, initials.sorted(), nested, snakehead::len(mods));
     if (!(snakehead::len(words) == 3)) {
         snakehead::assertion_fault(snakehead::str("three words"));

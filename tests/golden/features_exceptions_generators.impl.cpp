@@ -146,14 +146,14 @@ void _contextmanager_tag::finally_1()
 }
 
 // The machine: runs to the next yield (true) or to the end (false).
-bool _contextmanager_tag::__snk_step(snakehead::str& out)
+bool _contextmanager_tag::snk_h_step(snakehead::str& out)
 {
     [[maybe_unused]] static constexpr snakehead::Function fn_{"tag",
                                                               "features_exceptions_generators.py",
                                                               37};
-    const int __snk_resume = state;
+    const int snk_h_resume = state;
     state = snakehead::running_state;
-    switch (__snk_resume) {
+    switch (snk_h_resume) {
     case snakehead::running_state:
         return snakehead::detail::already_running();
     case 0:
@@ -179,7 +179,7 @@ bool _contextmanager_tag::__snk_step(snakehead::str& out)
 }
 
 // next() without the running link: for a loop over the generator call, which nothing else holds.
-SNK_ALWAYS_INLINE bool _contextmanager_tag::__snk_next(snakehead::str& out)
+SNK_ALWAYS_INLINE bool _contextmanager_tag::snk_h_next(snakehead::str& out)
 {
     if (!snakehead::resume()) {
         if (state != snakehead::running_state)
@@ -188,7 +188,7 @@ SNK_ALWAYS_INLINE bool _contextmanager_tag::__snk_next(snakehead::str& out)
     }
     snakehead::activation depth_;
     snakehead::resuming(this);
-    return snakehead::suspending(this, __snk_step(out));
+    return snakehead::suspending(this, snk_h_step(out));
 }
 
 // The next value into `out`, or false when the generator is finished.
@@ -196,13 +196,13 @@ bool _contextmanager_tag::next(snakehead::str& out)
 {
     snakehead::RunningLink running_;
     snakehead::link_running(this, running_);
-    const bool yielded_ = __snk_next(out);
+    const bool yielded_ = snk_h_next(out);
     snakehead::unlink_running(running_);
     return yielded_;
 }
 
 // Lets go of the exceptions it kept, when it has finished.
-void _contextmanager_tag::__snk_release()
+void _contextmanager_tag::snk_h_release()
 {
     this->exc_ = nullptr;
     hexc_1 = nullptr;
@@ -238,14 +238,14 @@ namespace snk::features_exceptions_generators {
 counter::counter(snakehead::Int n) : n(n) {}
 
 // The machine: runs to the next yield (true) or to the end (false).
-bool counter::__snk_step(snakehead::Int& out)
+bool counter::snk_h_step(snakehead::Int& out)
 {
     [[maybe_unused]] static constexpr snakehead::Function fn_{"counter",
                                                               "features_exceptions_generators.py",
                                                               89};
-    const int __snk_resume = state;
+    const int snk_h_resume = state;
     state = snakehead::running_state;
-    switch (__snk_resume) {
+    switch (snk_h_resume) {
     case snakehead::running_state:
         return snakehead::detail::already_running();
     case 0:
@@ -290,7 +290,7 @@ bool counter::__snk_step(snakehead::Int& out)
 }
 
 // next() without the running link: for a loop over the generator call, which nothing else holds.
-SNK_ALWAYS_INLINE bool counter::__snk_next(snakehead::Int& out)
+SNK_ALWAYS_INLINE bool counter::snk_h_next(snakehead::Int& out)
 {
     if (!snakehead::resume()) {
         if (state != snakehead::running_state)
@@ -299,7 +299,7 @@ SNK_ALWAYS_INLINE bool counter::__snk_next(snakehead::Int& out)
     }
     snakehead::activation depth_;
     snakehead::resuming(this);
-    return snakehead::suspending(this, __snk_step(out));
+    return snakehead::suspending(this, snk_h_step(out));
 }
 
 // The next value into `out`, or false when the generator is finished.
@@ -307,7 +307,7 @@ bool counter::next(snakehead::Int& out)
 {
     snakehead::RunningLink running_;
     snakehead::link_running(this, running_);
-    const bool yielded_ = __snk_next(out);
+    const bool yielded_ = snk_h_next(out);
     snakehead::unlink_running(running_);
     return yielded_;
 }
@@ -367,14 +367,14 @@ void cleanup::finally_1()
 }
 
 // The machine: runs to the next yield (true) or to the end (false).
-bool cleanup::__snk_step(snakehead::Int& out)
+bool cleanup::snk_h_step(snakehead::Int& out)
 {
     [[maybe_unused]] static constexpr snakehead::Function fn_{"cleanup",
                                                               "features_exceptions_generators.py",
                                                               100};
-    const int __snk_resume = state;
+    const int snk_h_resume = state;
     state = snakehead::running_state;
-    switch (__snk_resume) {
+    switch (snk_h_resume) {
     case snakehead::running_state:
         return snakehead::detail::already_running();
     case 0:
@@ -399,7 +399,7 @@ bool cleanup::__snk_step(snakehead::Int& out)
 }
 
 // next() without the running link: for a loop over the generator call, which nothing else holds.
-SNK_ALWAYS_INLINE bool cleanup::__snk_next(snakehead::Int& out)
+SNK_ALWAYS_INLINE bool cleanup::snk_h_next(snakehead::Int& out)
 {
     if (!snakehead::resume()) {
         if (state != snakehead::running_state)
@@ -408,7 +408,7 @@ SNK_ALWAYS_INLINE bool cleanup::__snk_next(snakehead::Int& out)
     }
     snakehead::activation depth_;
     snakehead::resuming(this);
-    return snakehead::suspending(this, __snk_step(out));
+    return snakehead::suspending(this, snk_h_step(out));
 }
 
 // The next value into `out`, or false when the generator is finished.
@@ -416,13 +416,13 @@ bool cleanup::next(snakehead::Int& out)
 {
     snakehead::RunningLink running_;
     snakehead::link_running(this, running_);
-    const bool yielded_ = __snk_next(out);
+    const bool yielded_ = snk_h_next(out);
     snakehead::unlink_running(running_);
     return yielded_;
 }
 
 // Lets go of the exceptions it kept, when it has finished.
-void cleanup::__snk_release()
+void cleanup::snk_h_release()
 {
     this->exc_ = nullptr;
     hexc_1 = nullptr;
@@ -451,14 +451,14 @@ const snakehead::Descriptor cleanup::descriptor{"cleanup", nullptr, &cleanup::gc
 inner::inner(snakehead::Int n) : n(n) {}
 
 // The machine: runs to the next yield (true) or to the end (false).
-bool inner::__snk_step(snakehead::Int& out)
+bool inner::snk_h_step(snakehead::Int& out)
 {
     [[maybe_unused]] static constexpr snakehead::Function fn_{"inner",
                                                               "features_exceptions_generators.py",
                                                               108};
-    const int __snk_resume = state;
+    const int snk_h_resume = state;
     state = snakehead::running_state;
-    switch (__snk_resume) {
+    switch (snk_h_resume) {
     case snakehead::running_state:
         return snakehead::detail::already_running();
     case 0:
@@ -484,7 +484,7 @@ bool inner::__snk_step(snakehead::Int& out)
 }
 
 // next() without the running link: for a loop over the generator call, which nothing else holds.
-SNK_ALWAYS_INLINE bool inner::__snk_next(snakehead::Int& out)
+SNK_ALWAYS_INLINE bool inner::snk_h_next(snakehead::Int& out)
 {
     if (!snakehead::resume()) {
         if (state != snakehead::running_state)
@@ -493,7 +493,7 @@ SNK_ALWAYS_INLINE bool inner::__snk_next(snakehead::Int& out)
     }
     snakehead::activation depth_;
     snakehead::resuming(this);
-    return snakehead::suspending(this, __snk_step(out));
+    return snakehead::suspending(this, snk_h_step(out));
 }
 
 // The next value into `out`, or false when the generator is finished.
@@ -501,7 +501,7 @@ bool inner::next(snakehead::Int& out)
 {
     snakehead::RunningLink running_;
     snakehead::link_running(this, running_);
-    const bool yielded_ = __snk_next(out);
+    const bool yielded_ = snk_h_next(out);
     snakehead::unlink_running(running_);
     return yielded_;
 }
@@ -522,14 +522,14 @@ const snakehead::Descriptor inner::descriptor{"inner", nullptr, &inner::gc_type,
 outer::outer(snakehead::Int n) : n(n) {}
 
 // The machine: runs to the next yield (true) or to the end (false).
-bool outer::__snk_step(snakehead::Int& out)
+bool outer::snk_h_step(snakehead::Int& out)
 {
     [[maybe_unused]] static constexpr snakehead::Function fn_{"outer",
                                                               "features_exceptions_generators.py",
                                                               113};
-    const int __snk_resume = state;
+    const int snk_h_resume = state;
     state = snakehead::running_state;
-    switch (__snk_resume) {
+    switch (snk_h_resume) {
     case snakehead::running_state:
         return snakehead::detail::already_running();
     case 0:
@@ -571,7 +571,7 @@ bool outer::__snk_step(snakehead::Int& out)
 }
 
 // next() without the running link: for a loop over the generator call, which nothing else holds.
-SNK_ALWAYS_INLINE bool outer::__snk_next(snakehead::Int& out)
+SNK_ALWAYS_INLINE bool outer::snk_h_next(snakehead::Int& out)
 {
     if (!snakehead::resume()) {
         if (state != snakehead::running_state)
@@ -580,7 +580,7 @@ SNK_ALWAYS_INLINE bool outer::__snk_next(snakehead::Int& out)
     }
     snakehead::activation depth_;
     snakehead::resuming(this);
-    return snakehead::suspending(this, __snk_step(out));
+    return snakehead::suspending(this, snk_h_step(out));
 }
 
 // The next value into `out`, or false when the generator is finished.
@@ -588,7 +588,7 @@ bool outer::next(snakehead::Int& out)
 {
     snakehead::RunningLink running_;
     snakehead::link_running(this, running_);
-    const bool yielded_ = __snk_next(out);
+    const bool yielded_ = snk_h_next(out);
     snakehead::unlink_running(running_);
     return yielded_;
 }
@@ -642,14 +642,14 @@ bool throwing::body_1(snakehead::Int& out)
 }
 
 // The machine: runs to the next yield (true) or to the end (false).
-bool throwing::__snk_step(snakehead::Int& out)
+bool throwing::snk_h_step(snakehead::Int& out)
 {
     [[maybe_unused]] static constexpr snakehead::Function fn_{"throwing",
                                                               "features_exceptions_generators.py",
                                                               119};
-    const int __snk_resume = state;
+    const int snk_h_resume = state;
     state = snakehead::running_state;
-    switch (__snk_resume) {
+    switch (snk_h_resume) {
     case snakehead::running_state:
         return snakehead::detail::already_running();
     case 0:
@@ -685,7 +685,7 @@ bool throwing::__snk_step(snakehead::Int& out)
 }
 
 // next() without the running link: for a loop over the generator call, which nothing else holds.
-SNK_ALWAYS_INLINE bool throwing::__snk_next(snakehead::Int& out)
+SNK_ALWAYS_INLINE bool throwing::snk_h_next(snakehead::Int& out)
 {
     if (!snakehead::resume()) {
         if (state != snakehead::running_state)
@@ -694,7 +694,7 @@ SNK_ALWAYS_INLINE bool throwing::__snk_next(snakehead::Int& out)
     }
     snakehead::activation depth_;
     snakehead::resuming(this);
-    return snakehead::suspending(this, __snk_step(out));
+    return snakehead::suspending(this, snk_h_step(out));
 }
 
 // The next value into `out`, or false when the generator is finished.
@@ -702,13 +702,13 @@ bool throwing::next(snakehead::Int& out)
 {
     snakehead::RunningLink running_;
     snakehead::link_running(this, running_);
-    const bool yielded_ = __snk_next(out);
+    const bool yielded_ = snk_h_next(out);
     snakehead::unlink_running(running_);
     return yielded_;
 }
 
 // Lets go of the exceptions it kept, when it has finished.
-void throwing::__snk_release()
+void throwing::snk_h_release()
 {
     this->exc_ = nullptr;
     hexc_1 = nullptr;
@@ -853,12 +853,12 @@ void chain_none()
                 },
                 snakehead::except<snakehead::RuntimeError>([&](snakehead::RuntimeError* e) {
                     // L86: print(str(e), e.__cause__, e.__suppress_context__)
-                    snakehead::str __snk_print_arg0_86_12 = snakehead::exception_str(e);
-                    snakehead::BaseException* __snk_print_arg1_86_12 = snakehead::exception_cause(e);
-                    bool __snk_print_arg2_86_12 = snakehead::exception_suppress_context(e);
-                    snakehead::str __snk_print_text1_86_12 = snakehead::exception_str_or_none(__snk_print_arg1_86_12);
-                    snakehead::print(__snk_print_arg0_86_12, __snk_print_text1_86_12,
-                                     __snk_print_arg2_86_12);
+                    snakehead::str snk_h_print_arg0_86_12 = snakehead::exception_str(e);
+                    snakehead::BaseException* snk_h_print_arg1_86_12 = snakehead::exception_cause(e);
+                    bool snk_h_print_arg2_86_12 = snakehead::exception_suppress_context(e);
+                    snakehead::str snk_h_print_text1_86_12 = snakehead::exception_str_or_none(snk_h_print_arg1_86_12);
+                    snakehead::print(snk_h_print_arg0_86_12, snk_h_print_text1_86_12,
+                                     snk_h_print_arg2_86_12);
                 }));
             snakehead::onward_if_raised();
         })));
@@ -954,15 +954,15 @@ void main()
     snakehead::close_by_hand(c);
     SNK_CHECK(153);
     // L154: print(list(outer(3)))
-    snakehead::list<snakehead::Int> __snk_comp_154_15;
-    snakehead::Int __snk_elt_154_15;
+    snakehead::list<snakehead::Int> snk_h_comp_154_15;
+    snakehead::Int snk_h_elt_154_15;
     ::snk::features_exceptions_generators::outer* outer_1 = snakehead::make<::snk::features_exceptions_generators::outer>(3);
-    while (outer_1->__snk_next(__snk_elt_154_15)) {
+    while (outer_1->snk_h_next(snk_h_elt_154_15)) {
         SNK_SAFEPOINT(154);
-        __snk_comp_154_15.append(__snk_elt_154_15);
+        snk_h_comp_154_15.append(snk_h_elt_154_15);
     }
     SNK_CHECK(154);
-    snakehead::print(__snk_comp_154_15);
+    snakehead::print(snk_h_comp_154_15);
     snakehead::Iterator<snakehead::Int>* d = snakehead::make<::snk::features_exceptions_generators::inner>(2);
     // L157: print(next(d, -1), next(d, -1), next(d, -1))
     snakehead::Int tmp_6 = snakehead::next_or(d, -1);
@@ -1010,7 +1010,7 @@ void main()
 }
 
 // features_exceptions_generators.py's top, which the initialisation runs.
-void __snk_top()
+void snk_h_top()
 {
     static constexpr snakehead::Function fn_{"<module>", "features_exceptions_generators.py", 1};
     SNK_FRAME(void);
@@ -1020,24 +1020,24 @@ void __snk_top()
 }
 
 // The module's initialisation (features_exceptions_generators.py's top): it runs once, at the first import of the module (again after one that raised).
-void __snk_init()
+void snk_h_init()
 {
-    static bool __snk_done = false;
-    if (__snk_done) {
+    static bool snk_h_done = false;
+    if (snk_h_done) {
         return;
     }
-    __snk_done = true;
-    __snk_top();
+    snk_h_done = true;
+    snk_h_top();
     if (snakehead::raised()) {
-        __snk_done = false;
+        snk_h_done = false;
     }
 }
 
 // L1: """Exceptions, context managers and generators, grouped: try/except/else/finally with several clauses and `as` names; raise, bare raise, raise ... from and from None; custom exception classes; with, several managers and an __exit__ that suppresses; @contextmanager; generators with send, throw, close, yield from, next(g, default) and a finally cleanup; assert, and narrowing by assert. The last statement is a failing assert (AssertionError).""" import contextlib from collections.abc import Generator
-void __snk_start()
+void snk_h_start()
 {
     SNK_LIB_FRAME(void);
-    ::snk::features_exceptions_generators::__snk_init();
+    ::snk::features_exceptions_generators::snk_h_init();
     SNK_CHECK(1);
 }
 

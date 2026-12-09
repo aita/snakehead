@@ -49,9 +49,9 @@ double fma(double x, double y, double z);
 bool isnan(double x);
 
 // ../../stdlib/math.py's top, which the initialisation runs.
-void __snk_top();
+void snk_h_top();
 
 // The module's initialisation (../../stdlib/math.py's top): it runs once, at the first import of the module (again after one that raised).
-void __snk_init();
+void snk_h_init();
 
 }  // namespace snk::math

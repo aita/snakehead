@@ -45,18 +45,18 @@ void main()
     SNK_CHECK(19);
     snakehead::print(::snk::score::SCORE, ::snk::score::HISTORY, ::snk::globals::HISTORY);
     // L21: print(list(ticker(3)), score.TICKS, score.counter(), score.TICKS)
-    snakehead::list<snakehead::Int> __snk_comp_21_15;
-    snakehead::Int __snk_elt_21_15;
+    snakehead::list<snakehead::Int> snk_h_comp_21_15;
+    snakehead::Int snk_h_elt_21_15;
     ::snk::score::ticker* ticker_1 = snakehead::make<::snk::score::ticker>(3);
-    while (ticker_1->__snk_next(__snk_elt_21_15)) {
+    while (ticker_1->snk_h_next(snk_h_elt_21_15)) {
         SNK_SAFEPOINT(21);
-        __snk_comp_21_15.append(__snk_elt_21_15);
+        snk_h_comp_21_15.append(snk_h_elt_21_15);
     }
     SNK_CHECK(21);
-    snakehead::Int tmp_1 = ::snk::score::TICKS;
+    snakehead::Int snk_u = ::snk::score::TICKS;
     snakehead::Int counter_1 = ::snk::score::counter();
     SNK_CHECK(21);
-    snakehead::print(__snk_comp_21_15, tmp_1, counter_1, ::snk::score::TICKS);
+    snakehead::print(snk_h_comp_21_15, snk_u, counter_1, ::snk::score::TICKS);
     ::snk::globals::double_();
     SNK_CHECK(22);
     ::snk::globals::double_();
@@ -65,12 +65,12 @@ void main()
 }
 
 // globals.py's top, which the initialisation runs.
-void __snk_top()
+void snk_h_top()
 {
     static constexpr snakehead::Function fn_{"<module>", "globals.py", 1};
     SNK_FRAME(void);
     SNK_ENTER();
-    ::snk::score::__snk_init();
+    ::snk::score::snk_h_init();
     SNK_CHECK(3);
     ::snk::globals::HISTORY = snakehead::shaded(::snk::score::HISTORY);
     ::snk::globals::NAME = snakehead::shaded(::snk::score::NAME);
@@ -79,29 +79,29 @@ void __snk_top()
 }
 
 // The module's initialisation (globals.py's top): it runs once, at the first import of the module (again after one that raised).
-void __snk_init()
+void snk_h_init()
 {
-    static bool __snk_done = false;
-    if (__snk_done) {
+    static bool snk_h_done = false;
+    if (snk_h_done) {
         return;
     }
-    __snk_done = true;
-    static bool __snk_rooted = false;
-    if (!__snk_rooted) {
-        __snk_rooted = true;
-        snakehead::add_root_tracer(&__snk_trace, nullptr);
+    snk_h_done = true;
+    static bool snk_h_rooted = false;
+    if (!snk_h_rooted) {
+        snk_h_rooted = true;
+        snakehead::add_root_tracer(&snk_h_trace, nullptr);
     }
-    __snk_top();
+    snk_h_top();
     if (snakehead::raised()) {
-        __snk_done = false;
+        snk_h_done = false;
     }
 }
 
 // L14: def main() -> None:
-void __snk_start()
+void snk_h_start()
 {
     SNK_LIB_FRAME(void);
-    ::snk::globals::__snk_init();
+    ::snk::globals::snk_h_init();
     SNK_CHECK(14);
     ::snk::globals::main();
     SNK_CHECK(14);

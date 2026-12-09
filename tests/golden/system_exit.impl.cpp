@@ -161,10 +161,10 @@ void main()
         snakehead::except<snakehead::SystemExit>([&](snakehead::SystemExit* e) {
             SNK_FRAME(void);
             // L50: print(type(e).__name__, e.code, str(e))
-            snakehead::str tmp_4 = snakehead::type_attr_name(snakehead::type_of(e));
-            std::variant<snakehead::Int, snakehead::str, std::monostate> tmp_5 = snakehead::exception_code(e);
+            snakehead::str snk_u = snakehead::type_attr_name(snakehead::type_of(e));
+            std::variant<snakehead::Int, snakehead::str, std::monostate> tmp_4 = snakehead::exception_code(e);
             SNK_CHECK(50);
-            snakehead::print(tmp_4, union_text_(tmp_5), snakehead::exception_str(e));
+            snakehead::print(snk_u, union_text_(tmp_4), snakehead::exception_str(e));
         }));
     SNK_PASS
     snakehead::try_(
@@ -176,9 +176,9 @@ void main()
         snakehead::except<snakehead::SystemExit>([&](snakehead::SystemExit* e) {
             SNK_FRAME(void);
             // L54: print(e.code)
-            std::variant<snakehead::Int, snakehead::str, std::monostate> tmp_6 = snakehead::exception_code(e);
+            std::variant<snakehead::Int, snakehead::str, std::monostate> tmp_5 = snakehead::exception_code(e);
             SNK_CHECK(54);
-            snakehead::print(union_text_(tmp_6));
+            snakehead::print(union_text_(tmp_5));
         }));
     SNK_PASS
     // L55: print(classify(1))
@@ -217,7 +217,7 @@ void main()
 }
 
 // system_exit.py's top, which the initialisation runs.
-void __snk_top()
+void snk_h_top()
 {
     static constexpr snakehead::Function fn_{"<module>", "system_exit.py", 1};
     SNK_FRAME(void);
@@ -228,24 +228,24 @@ void __snk_top()
 }
 
 // The module's initialisation (system_exit.py's top): it runs once, at the first import of the module (again after one that raised).
-void __snk_init()
+void snk_h_init()
 {
-    static bool __snk_done = false;
-    if (__snk_done) {
+    static bool snk_h_done = false;
+    if (snk_h_done) {
         return;
     }
-    __snk_done = true;
-    __snk_top();
+    snk_h_done = true;
+    snk_h_top();
     if (snakehead::raised()) {
-        __snk_done = false;
+        snk_h_done = false;
     }
 }
 
 // L72: main() print("not reached")
-void __snk_start()
+void snk_h_start()
 {
     SNK_LIB_FRAME(void);
-    ::snk::system_exit::__snk_init();
+    ::snk::system_exit::snk_h_init();
     SNK_CHECK(72);
 }
 

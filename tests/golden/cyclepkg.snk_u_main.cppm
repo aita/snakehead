@@ -9,22 +9,22 @@ module;
 
 #include "snakehead/check.hpp"
 
-export module cyclepkg.__snk_u_main;
+export module cyclepkg.snk_u_main;
 
 import snakehead;
 
-export namespace snk::cyclepkg::__snk_u_main {
+export namespace snk::cyclepkg::snk_u_main {
 
 // L5: def main() -> None:
 void main();
 
 // cyclepkg/__main__.py's top, which the initialisation runs.
-void __snk_top();
+void snk_h_top();
 
 // The module's initialisation (cyclepkg/__main__.py's top): it runs once, at the first import of the module (again after one that raised).
-void __snk_init();
+void snk_h_init();
 
 // L5: def main() -> None:
-void __snk_start();
+void snk_h_start();
 
-}  // namespace snk::cyclepkg::__snk_u_main
+}  // namespace snk::cyclepkg::snk_u_main

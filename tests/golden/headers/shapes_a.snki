@@ -7,4 +7,4 @@ def make_square(n: int) -> Square: may raise RecursionError; may allocate; escap
 def describe(s: Shape) -> str: may raise RecursionError; may allocate
 def total_area() -> int: may raise KeyboardInterrupt, RecursionError; noalloc
 def $init() -> None: may raise RecursionError; may allocate
-cpp-interface caf8a8c0b643984e844691bed78ebda6
+cpp-interface 63db955a22f698624849490680114263

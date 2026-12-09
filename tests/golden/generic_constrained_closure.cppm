@@ -169,15 +169,15 @@ template <> inline snakehead::list<snakehead::Int> Calc::tripled<snakehead::Int>
     SNK_FRAME(snakehead::list<snakehead::Int>);
     SNK_ENTER();
     snakehead::fn<snakehead::Int(snakehead::Int)> g = lambda_closure_6{};
-    snakehead::list<snakehead::Int> __snk_comp_30_15;
-    for (snakehead::Int __snk_v_x_30_15 : xs) {
+    snakehead::list<snakehead::Int> snk_h_comp_30_15;
+    for (snakehead::Int snk_h_v_x_30_15 : xs) {
         SNK_SAFEPOINT(30);
         // L30: [g(x) for x in xs]
-        snakehead::Int result_1 = g(__snk_v_x_30_15);
+        snakehead::Int result_1 = g(snk_h_v_x_30_15);
         SNK_CHECK(30);
-        __snk_comp_30_15.append(result_1);
+        snk_h_comp_30_15.append(result_1);
     }
-    return __snk_comp_30_15;
+    return snk_h_comp_30_15;
 }
 // L28: def tripled[T: (int, float)](self, xs: list[T]) -> list[T]:
 template <> inline snakehead::list<double> Calc::tripled<double>(snakehead::list<double> xs)
@@ -186,15 +186,15 @@ template <> inline snakehead::list<double> Calc::tripled<double>(snakehead::list
     SNK_FRAME(snakehead::list<double>);
     SNK_ENTER();
     snakehead::fn<double(double)> g = lambda_closure_7{};
-    snakehead::list<double> __snk_comp_30_15;
-    for (double __snk_v_x_30_15 : xs) {
+    snakehead::list<double> snk_h_comp_30_15;
+    for (double snk_h_v_x_30_15 : xs) {
         SNK_SAFEPOINT(30);
         // L30: [g(x) for x in xs]
-        double result_1 = g(__snk_v_x_30_15);
+        double result_1 = g(snk_h_v_x_30_15);
         SNK_CHECK(30);
-        __snk_comp_30_15.append(result_1);
+        snk_h_comp_30_15.append(result_1);
     }
-    return __snk_comp_30_15;
+    return snk_h_comp_30_15;
 }
 // L37: def scaled(self) -> T:
 template <> inline snakehead::Int Box<snakehead::Int>::scaled()
@@ -291,15 +291,15 @@ template <> inline snakehead::list<snakehead::Int> doubled<snakehead::Int>(snake
     SNK_FRAME(snakehead::list<snakehead::Int>);
     SNK_ENTER();
     snakehead::fn<snakehead::Int(snakehead::Int)> f = lambda_closure_0{};
-    snakehead::list<snakehead::Int> __snk_comp_12_11;
-    for (snakehead::Int __snk_v_x_12_11 : xs) {
+    snakehead::list<snakehead::Int> snk_h_comp_12_11;
+    for (snakehead::Int snk_h_v_x_12_11 : xs) {
         SNK_SAFEPOINT(12);
         // L12: [f(x) for x in xs]
-        snakehead::Int result_1 = f(__snk_v_x_12_11);
+        snakehead::Int result_1 = f(snk_h_v_x_12_11);
         SNK_CHECK(12);
-        __snk_comp_12_11.append(result_1);
+        snk_h_comp_12_11.append(result_1);
     }
-    return __snk_comp_12_11;
+    return snk_h_comp_12_11;
 }
 
 template <> inline snakehead::list<double> doubled<double>(snakehead::list<double> xs)
@@ -308,15 +308,15 @@ template <> inline snakehead::list<double> doubled<double>(snakehead::list<doubl
     SNK_FRAME(snakehead::list<double>);
     SNK_ENTER();
     snakehead::fn<double(double)> f = lambda_closure_1{};
-    snakehead::list<double> __snk_comp_12_11;
-    for (double __snk_v_x_12_11 : xs) {
+    snakehead::list<double> snk_h_comp_12_11;
+    for (double snk_h_v_x_12_11 : xs) {
         SNK_SAFEPOINT(12);
         // L12: [f(x) for x in xs]
-        double result_1 = f(__snk_v_x_12_11);
+        double result_1 = f(snk_h_v_x_12_11);
         SNK_CHECK(12);
-        __snk_comp_12_11.append(result_1);
+        snk_h_comp_12_11.append(result_1);
     }
-    return __snk_comp_12_11;
+    return snk_h_comp_12_11;
 }
 
 // L16: def by(k: int) -> int:

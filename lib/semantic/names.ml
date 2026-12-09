@@ -28,22 +28,56 @@ let cpp_keywords =
     "UINT8_MAX"; "UINT16_MAX"; "UINT32_MAX"; "UINT64_MAX"; "INT_MIN"; "INT_MAX"; "UINT_MAX";
     "LONG_MIN"; "LONG_MAX"; "LLONG_MIN"; "LLONG_MAX"; "HUGE_VAL"; "INFINITY"; "NAN"; "EDOM"; "ERANGE" ]
 
-(* C++ reserves names beginning with an underscore and a capital letter, and names holding
-   two underscores anywhere: Python's private names beginning so move their leading
-   underscores to the end (_OFFSET -> OFFSET_). A name holding "__" elsewhere (x__, the
-   escape below) is reserved too; the compilers accept it, as they accept "__snk_". *)
+(* C++ reserves ([lex.name]) every identifier holding "__" anywhere and every one beginning
+   with an underscore and a capital letter (and, at global scope, one beginning with an
+   underscore). The generated C++ uses none of them: a Python name of such a form is
+   escaped (cpp below), the compiler's own names have the prefix "snk_h_", and a Python name that
+   begins with "snk_" is escaped too, so that it meets none of the compiler's names. *)
 let reserved name =
   let n = String.length name in
   n >= 2 && name.[0] = '_' && (name.[1] = '_' || (name.[1] >= 'A' && name.[1] <= 'Z'))
 
+(* The prefixes of the names the compiler makes (hidden_prefix) and of the escaped Python names
+   (escape_prefix), the only C++ names that begin with "snk_" but the runtime's own (snk_ret_,
+   snk_fn_ and snk_onward_ of snakehead/check.hpp's macros, none beginning with these two). *)
+let hidden_prefix = "snk_h_"
+let escape_prefix = "snk_u_"
+
+(* A spelling of [s] without "__" and without a leading underscore, one to one: an underscore that
+   follows a letter or digit stays, any other (a leading one, the second and later of a run) is
+   "Zu", and a 'Z' is "ZZ" (`__init__` -> `ZuZuinit_Zu`, `x__y` -> `x_Zuy`). Decoding reads "ZZ" as
+   Z, "Zu" as an underscore and anything else as itself. *)
+let spell s =
+  let b = Buffer.create (String.length s + 4) in
+  String.iteri (fun i c ->
+      match c with
+      | 'Z' -> Buffer.add_string b "ZZ"
+      | '_' when i > 0 && s.[i - 1] <> '_' -> Buffer.add_char b '_'
+      | '_' -> Buffer.add_string b "Zu"
+      | c -> Buffer.add_char b c) s;
+  Buffer.contents b
+
+(* A Python name's escaped C++ form: "snk_u_" and the name spelled without "__" (spell), which no
+   name but an escaped one becomes. *)
+let escape name = escape_prefix ^ spell name
+
 (* The locals the compiler makes itself (Context.Hidden) are named with a leading '$', which
    no Python name holds, so the checker's scopes never mix them with a program's names. In C++
-   they begin with "__snk_", which no Python name becomes but through the escape below
-   ("__snk_u_"; no hidden name begins with "u_"): a name with two leading underscores moves
-   them to the end (below), and only a name of underscores alone keeps them in front. *)
+   they are "snk_h_" and the rest spelled without "__" (spell: a hidden name may hold a Python
+   name's C++ form, `$v___12_8` for a comprehension's `_`), which no Python name becomes: a name
+   beginning with "snk_" is escaped (cpp below). *)
 let hidden s = "$" ^ s
 
 let is_hidden name = name <> "" && name.[0] = '$'
+
+(* A C++ name the compiler composes: [a], an underscore and [b], where a run of underscores at
+   the joint (a keyword's int_ and _set_, a class Node_ from _Node and _hooks_) keeps its first
+   and spells the others "Zu", so it holds no "__": int_Zuset_, Node_Zuhooks_. *)
+let join a b =
+  let s = a ^ "_" ^ b in
+  let out = Buffer.create (String.length s + 2) in
+  String.iteri (fun i c -> if c = '_' && i > 0 && s.[i - 1] = '_' then Buffer.add_string out "Zu" else Buffer.add_char out c) s;
+  Buffer.contents out
 
 let is_upper c = c >= 'A' && c <= 'Z'
 
@@ -68,15 +102,17 @@ let member_stems =
     (* a generator's members of the runtime's base (generators.hpp): exc_, caller_exc_ *)
     "exc"; "caller_exc" ]
 
-(* The C++ name of a Python name, one to one. Most names keep their spelling; a keyword
-   takes a trailing underscore (type -> type_); a reserved name moves its leading underscores
-   to the end (_OFFSET -> OFFSET_, __pin -> pin__). The names those forms could meet, or that
-   would not be identifiers, are escaped instead: a name ending in two underscores (x__,
-   against __x); a name ending in one whose stem is a keyword a Python name can spell or
-   begins with a capital (type_, OFFSET_); a reserved name ending in an underscore (__init__,
-   __x_ against ___x), whose stem is a keyword (_NULL) or begins with a digit (__1, not 1__);
-   a member's name a struct the compiler writes gets (repr_, member_stems). They become
-   "__snk_u_" and the name, which no other name becomes. *)
+(* The C++ name of a Python name, one to one. Most names keep their spelling; a
+   keyword takes a trailing underscore (type -> type_); a name with one leading underscore and a
+   capital moves it to the end (_OFFSET -> OFFSET_). The names those forms could meet, and those
+   C++ reserves, are escaped instead (escape: "snk_u_" and the name spelled without "__"): a name
+   with two leading underscores (__pin, __init__), with "__" inside (a__b) or at the end (x__,
+   _x__), of two or more underscores alone (__); a name ending in one underscore whose stem is a
+   keyword a Python name can spell or begins with a capital (type_, OFFSET_); one with a leading
+   underscore and a capital whose stem is a keyword (_NULL) or that ends in an underscore (_X_);
+   a member's name a struct the compiler writes gets (repr_, member_stems); and a name beginning
+   with "snk_", the compiler's own prefix (snk_h_, snk_u_). The result holds no "__" and never
+   begins with an underscore and a capital. *)
 let cpp name =
   let len = String.length name in
   let a = ref 0 in
@@ -85,13 +121,17 @@ let cpp name =
   while !b < len - !a && name.[len - 1 - !b] = '_' do incr b done;
   let a = !a and b = !b in
   let stem = if a = len then "" else String.sub name a (len - a - b) in
-  let escaped () = "__snk_u_" ^ name in
-  if is_hidden name then "__snk_" ^ String.sub name 1 (len - 1)
-  else if a = len then name
+  let has_double s =
+    let r = ref false in
+    String.iteri (fun i c -> if c = '_' && i > 0 && s.[i - 1] = '_' then r := true) s;
+    !r in
+  if is_hidden name then hidden_prefix ^ spell (String.sub name 1 (len - 1))
+  else if a = len then (if len = 1 then name else escape name)
+  else if a >= 2 || b >= 2 || has_double stem || String.starts_with ~prefix:"snk_" name then escape name
   else if reserved name then
-    if b > 0 || keyword_name stem || (stem.[0] >= '0' && stem.[0] <= '9') then escaped ()
-    else stem ^ String.make a '_'
+    if b > 0 || keyword_name stem then escape name
+    else stem ^ "_"
   else if a > 0 then name
   else if b = 0 then (if List.mem name cpp_keywords then name ^ "_" else name)
-  else if b >= 2 || is_upper stem.[0] || keyword_name stem || (b = 1 && List.mem stem member_stems) then escaped ()
+  else if is_upper stem.[0] || keyword_name stem || List.mem stem member_stems then escape name
   else name

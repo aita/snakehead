@@ -5,5 +5,5 @@ import reraise_uncaught;
 
 int main(int argc, char** argv)
 {
-    return snakehead::run_main(snk::reraise_uncaught::__snk_start, argc, argv);
+    return snakehead::run_main(snk::reraise_uncaught::snk_h_start, argc, argv);
 }

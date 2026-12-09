@@ -71,46 +71,46 @@ void main()
     SNK_FRAME(void);
     SNK_ENTER();
     // L27: print(p, bump())
-    P* __snk_print_arg0_27_4 = ::snk::print_reassigned_order::p;
-    P* __snk_print_arg1_27_4 = ::snk::print_reassigned_order::bump();
+    P* snk_h_print_arg0_27_4 = ::snk::print_reassigned_order::p;
+    P* snk_h_print_arg1_27_4 = ::snk::print_reassigned_order::bump();
     SNK_CHECK(27);
-    snakehead::str __snk_print_text0_27_4 = __snk_print_arg0_27_4->str_();
+    snakehead::str snk_h_print_text0_27_4 = snk_h_print_arg0_27_4->str_();
     SNK_CHECK(27);
-    snakehead::str __snk_print_text1_27_4 = __snk_print_arg1_27_4->str_();
+    snakehead::str snk_h_print_text1_27_4 = snk_h_print_arg1_27_4->str_();
     SNK_CHECK(27);
-    snakehead::print(__snk_print_text0_27_4, __snk_print_text1_27_4);
+    snakehead::print(snk_h_print_text0_27_4, snk_h_print_text1_27_4);
     // L28: print(p, bump(), sep="-")
-    P* __snk_print_arg0_28_4 = ::snk::print_reassigned_order::p;
-    P* __snk_print_arg1_28_4 = ::snk::print_reassigned_order::bump();
+    P* snk_h_print_arg0_28_4 = ::snk::print_reassigned_order::p;
+    P* snk_h_print_arg1_28_4 = ::snk::print_reassigned_order::bump();
     SNK_CHECK(28);
-    snakehead::str __snk_print_text0_28_4 = __snk_print_arg0_28_4->str_();
+    snakehead::str snk_h_print_text0_28_4 = snk_h_print_arg0_28_4->str_();
     SNK_CHECK(28);
-    snakehead::str __snk_print_text1_28_4 = __snk_print_arg1_28_4->str_();
+    snakehead::str snk_h_print_text1_28_4 = snk_h_print_arg1_28_4->str_();
     SNK_CHECK(28);
-    snakehead::print_with("-", "\n", __snk_print_text0_28_4, __snk_print_text1_28_4);
+    snakehead::print_with("-", "\n", snk_h_print_text0_28_4, snk_h_print_text1_28_4);
     // L29: print(n, bump(), n)
-    snakehead::Int tmp_1 = ::snk::print_reassigned_order::n;
+    snakehead::Int snk_u = ::snk::print_reassigned_order::n;
     P* bump_1 = ::snk::print_reassigned_order::bump();
     SNK_CHECK(29);
-    snakehead::str __str___1 = bump_1->str_();
+    snakehead::str _str_1 = bump_1->str_();
     SNK_CHECK(29);
-    snakehead::print(tmp_1, __str___1, ::snk::print_reassigned_order::n);
+    snakehead::print(snk_u, _str_1, ::snk::print_reassigned_order::n);
     // L30: print(n, p, end=str(bump()) + "\n")
-    snakehead::Int __snk_print_arg0_30_4 = ::snk::print_reassigned_order::n;
-    P* __snk_print_arg1_30_4 = ::snk::print_reassigned_order::p;
+    snakehead::Int snk_h_print_arg0_30_4 = ::snk::print_reassigned_order::n;
+    P* snk_h_print_arg1_30_4 = ::snk::print_reassigned_order::p;
     // L30: print(n, p, end=str(bump()) + "\n")
     P* bump_2 = ::snk::print_reassigned_order::bump();
     SNK_CHECK(30);
-    snakehead::str __str___2 = bump_2->str_();
+    snakehead::str _str_2 = bump_2->str_();
     SNK_CHECK(30);
-    snakehead::str __snk_print_end_30_4 = __str___2 + "\n";
-    snakehead::str __snk_print_text1_30_4 = __snk_print_arg1_30_4->str_();
+    snakehead::str snk_h_print_end_30_4 = _str_2 + "\n";
+    snakehead::str snk_h_print_text1_30_4 = snk_h_print_arg1_30_4->str_();
     SNK_CHECK(30);
-    snakehead::print_with(" ", __snk_print_end_30_4, __snk_print_arg0_30_4, __snk_print_text1_30_4);
+    snakehead::print_with(" ", snk_h_print_end_30_4, snk_h_print_arg0_30_4, snk_h_print_text1_30_4);
 }
 
 // print_reassigned_order.py's top, which the initialisation runs.
-void __snk_top()
+void snk_h_top()
 {
     static constexpr snakehead::Function fn_{"<module>", "print_reassigned_order.py", 1};
     SNK_FRAME(void);
@@ -124,29 +124,29 @@ void __snk_top()
 }
 
 // The module's initialisation (print_reassigned_order.py's top): it runs once, at the first import of the module (again after one that raised).
-void __snk_init()
+void snk_h_init()
 {
-    static bool __snk_done = false;
-    if (__snk_done) {
+    static bool snk_h_done = false;
+    if (snk_h_done) {
         return;
     }
-    __snk_done = true;
-    static bool __snk_rooted = false;
-    if (!__snk_rooted) {
-        __snk_rooted = true;
-        snakehead::add_root_tracer(&__snk_trace, nullptr);
+    snk_h_done = true;
+    static bool snk_h_rooted = false;
+    if (!snk_h_rooted) {
+        snk_h_rooted = true;
+        snakehead::add_root_tracer(&snk_h_trace, nullptr);
     }
-    __snk_top();
+    snk_h_top();
     if (snakehead::raised()) {
-        __snk_done = false;
+        snk_h_done = false;
     }
 }
 
 // L26: def main() -> None:
-void __snk_start()
+void snk_h_start()
 {
     SNK_LIB_FRAME(void);
-    ::snk::print_reassigned_order::__snk_init();
+    ::snk::print_reassigned_order::snk_h_init();
     SNK_CHECK(26);
     ::snk::print_reassigned_order::main();
     SNK_CHECK(26);

@@ -7755,7 +7755,7 @@ let declare_module_vars menv mod_name (stmts : A.stmt list) =
   Hashtbl.iter (fun n () -> if not (Hashtbl.mem menv.globals n) then Hashtbl.replace pending_vars n ()) (W.assigned_names stmts)
 
 (* The module's initialisation, checked as the body of a function of no parameters whose
-   locals are the module variables: the function `$init` (C++ __snk_init), which the lowering
+   locals are the module variables: the function `$init` (C++ snk_h_init), which the lowering
    runs once (the first import of the module runs it; the generated main runs the first
    module's). None when there is nothing to run: no variables and no import of a module
    with an initialisation. Gives it and the closures in it. The variables become the module's
@@ -8130,7 +8130,7 @@ let check_def_time ~mod_name (body : A.stmt list) =
             error s.sloc "%s uses %s, which is defined only later in the module's top (line %d): CPython raises NameError here (define it before this line)"
               what u.tu_name u.tu_line) scope) body
 
-(* The first module's start, `$start` (C++ __snk_start), when it has an initialisation: the
+(* The first module's start, `$start` (C++ snk_h_start), when it has an initialisation: the
    initialisation (the module's top, `if __name__ == "__main__":` blocks included), then the
    function the main guard calls, if it has one (unless the initialisation calls it, where the
    guard is: [main] None). The generated main runs it. *)

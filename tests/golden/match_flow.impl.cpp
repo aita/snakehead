@@ -95,14 +95,14 @@ snakehead::str Machine::step()
     static constexpr snakehead::Function fn_{"step", "match_flow.py", 47};
     SNK_FRAME(snakehead::str);
     SNK_ENTER();
-    State __snk_subject_48_8 = state_;
-    if (__snk_subject_48_8 == State::IDLE) {
+    State snk_h_subject_48_8 = state_;
+    if (snk_h_subject_48_8 == State::IDLE) {
         state_ = State::RUNNING;
         return "start";
-    } else if (__snk_subject_48_8 == State::RUNNING && steps < 2) {
+    } else if (snk_h_subject_48_8 == State::RUNNING && steps < 2) {
         steps += 1;
         return snakehead::format("run ", steps);
-    } else if (__snk_subject_48_8 == State::RUNNING) {
+    } else if (snk_h_subject_48_8 == State::RUNNING) {
         state_ = State::DONE;
         return "finish";
     } else {
@@ -126,12 +126,12 @@ const snakehead::Descriptor Machine::descriptor{"Machine", nullptr, &Machine::gc
 tokens::tokens(snakehead::list<snakehead::str> words) : words(words) {}
 
 // The machine: runs to the next yield (true) or to the end (false).
-bool tokens::__snk_step(snakehead::str& out)
+bool tokens::snk_h_step(snakehead::str& out)
 {
     [[maybe_unused]] static constexpr snakehead::Function fn_{"tokens", "match_flow.py", 102};
-    const int __snk_resume = state;
+    const int snk_h_resume = state;
     state = snakehead::running_state;
-    switch (__snk_resume) {
+    switch (snk_h_resume) {
     case snakehead::running_state:
         return snakehead::detail::already_running();
     case 0:
@@ -196,7 +196,7 @@ bool tokens::__snk_step(snakehead::str& out)
 }
 
 // next() without the running link: for a loop over the generator call, which nothing else holds.
-SNK_ALWAYS_INLINE bool tokens::__snk_next(snakehead::str& out)
+SNK_ALWAYS_INLINE bool tokens::snk_h_next(snakehead::str& out)
 {
     if (!snakehead::resume()) {
         if (state != snakehead::running_state)
@@ -205,7 +205,7 @@ SNK_ALWAYS_INLINE bool tokens::__snk_next(snakehead::str& out)
     }
     snakehead::activation depth_;
     snakehead::resuming(this);
-    return snakehead::suspending(this, __snk_step(out));
+    return snakehead::suspending(this, snk_h_step(out));
 }
 
 // The next value into `out`, or false when the generator is finished.
@@ -213,7 +213,7 @@ bool tokens::next(snakehead::str& out)
 {
     snakehead::RunningLink running_;
     snakehead::link_running(this, running_);
-    const bool yielded_ = __snk_next(out);
+    const bool yielded_ = snk_h_next(out);
     snakehead::unlink_running(running_);
     return yielded_;
 }
@@ -263,14 +263,14 @@ snakehead::str evaluated_once(snakehead::Int n)
     static constexpr snakehead::Function fn_{"evaluated_once", "match_flow.py", 72};
     SNK_FRAME(snakehead::str);
     SNK_ENTER();
-    snakehead::Int __snk_subject_73_4 = ::snk::match_flow::next_value(n);
+    snakehead::Int snk_h_subject_73_4 = ::snk::match_flow::next_value(n);
     SNK_CHECK(73);
-    if (__snk_subject_73_4 == 10) {
+    if (snk_h_subject_73_4 == 10) {
         return "ten";
-    } else if (__snk_subject_73_4 == 20) {
+    } else if (snk_h_subject_73_4 == 20) {
         return "twenty";
     } else {
-        snakehead::Int other = __snk_subject_73_4;
+        snakehead::Int other = snk_h_subject_73_4;
         return snakehead::format("other ", other);
     }
 }
@@ -287,7 +287,7 @@ std::tuple<snakehead::Int, snakehead::Int, snakehead::Int> run(snakehead::list<s
     snakehead::Int code = 0;
     for (std::variant<Move*, Quit*, Say*> c : commands) {
         SNK_SAFEPOINT(86);
-        bool __snk_matched_87_8 = false;
+        bool snk_h_matched_87_8 = false;
         if (c.index() == 0 && (*std::get_if<0>(&c))->dx == 0 && (*std::get_if<0>(&c))->dy == 0) {
             continue;
         } else if (c.index() == 0) {
@@ -300,11 +300,11 @@ std::tuple<snakehead::Int, snakehead::Int, snakehead::Int> run(snakehead::list<s
             if (c.index() == 2) {
                 text = (*std::get_if<2>(&c))->text;
                 if (text == "") {
-                    __snk_matched_87_8 = true;
+                    snk_h_matched_87_8 = true;
                     snakehead::print("(silence)");
                 }
             }
-            if (!__snk_matched_87_8) {
+            if (!snk_h_matched_87_8) {
                 if (c.index() == 2) {
                     text = (*std::get_if<2>(&c))->text;
                     snakehead::print("say", text);
@@ -325,11 +325,11 @@ snakehead::str nested(std::variant<snakehead::Int, snakehead::str, std::monostat
     static constexpr snakehead::Function fn_{"nested", "match_flow.py", 115};
     SNK_FRAME(snakehead::str);
     SNK_ENTER();
-    bool __snk_matched_116_4 = false;
+    bool snk_h_matched_116_4 = false;
     if (v.index() == 0) {
         snakehead::Int n = *std::get_if<0>(&v);
         if (n > 0) {
-            __snk_matched_116_4 = true;
+            snk_h_matched_116_4 = true;
             if (w.index() == 1) {
                 return snakehead::format("positive ", n, ", no w");
             } else {
@@ -338,7 +338,7 @@ snakehead::str nested(std::variant<snakehead::Int, snakehead::str, std::monostat
             }
         }
     }
-    if (!__snk_matched_116_4) {
+    if (!snk_h_matched_116_4) {
         if (v.index() == 0) {
             return "not positive";
         } else if (v.index() == 1) {
@@ -375,8 +375,8 @@ void main()
     SNK_CHECK(140);
     for (std::int64_t _ = 0; _ < 6; ) {
         SNK_SAFEPOINT(141);
-        const std::int64_t __end_1 = snakehead::range_block_end(_, 6, 1);
-        for (; _ < __end_1; _++) {
+        const std::int64_t _end_1 = snakehead::range_block_end(_, 6, 1);
+        for (; _ < _end_1; _++) {
             // L142: print(m.step())
             snakehead::str step_1 = m->step();
             SNK_CHECK(142);
@@ -417,7 +417,7 @@ void main()
                                                                                                                      "12",
                                                                                                                      ")",
                                                                                                                      "-"});
-    while (tokens_1->__snk_next(t)) {
+    while (tokens_1->snk_h_next(t)) {
         SNK_SAFEPOINT(148);
         out_.append(t);
     }

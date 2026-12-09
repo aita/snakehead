@@ -114,7 +114,7 @@ struct Box {
     snakehead::str repr_() const;
 
     // (the __eq__ @dataclass generates)
-    bool eq_(const Box& __snk_other) const;
+    bool eq_(const Box& snk_h_other) const;
 
     void trace_fields(snakehead::Tracer& t) const;
 };
@@ -131,7 +131,7 @@ struct Spot {
     snakehead::str repr_() const;
 
     // (the __eq__ @dataclass generates)
-    bool eq_(const Spot& __snk_other) const;
+    bool eq_(const Spot& snk_h_other) const;
 
     void trace_fields(snakehead::Tracer& t) const;
 };

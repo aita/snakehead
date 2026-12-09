@@ -94,12 +94,12 @@ void main()
     snakehead::py_remove(tags, tag_5);
     SNK_CHECK(32);
     // L33: print([t.name for t in tags], log)
-    snakehead::list<snakehead::str> __snk_comp_33_10;
-    for (Tag* __snk_v_t_33_10 : tags) {
+    snakehead::list<snakehead::str> snk_h_comp_33_10;
+    for (Tag* snk_h_v_t_33_10 : tags) {
         SNK_SAFEPOINT(33);
-        __snk_comp_33_10.append(__snk_v_t_33_10->name);
+        snk_h_comp_33_10.append(snk_h_v_t_33_10->name);
     }
-    snakehead::print(__snk_comp_33_10, log);
+    snakehead::print(snk_h_comp_33_10, log);
 }
 
 }  // namespace snk::contains_eq

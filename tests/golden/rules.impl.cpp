@@ -26,12 +26,12 @@ snakehead::Int rule_count()
 }
 
 // rules.py's top, which the initialisation runs.
-void __snk_top()
+void snk_h_top()
 {
     static constexpr snakehead::Function fn_{"<module>", "rules.py", 1};
     SNK_FRAME(void);
     SNK_ENTER();
-    ::snk::registry::__snk_init();
+    ::snk::registry::snk_h_init();
     SNK_CHECK(2);
     ::snk::rules::RULES = snakehead::shaded(snakehead::dict<snakehead::str,
                                             snakehead::Int>{{"levels", snakehead::len(::snk::registry::LEVELS)}, {"players", snakehead::len(::snk::registry::REGISTRY)}});
@@ -43,21 +43,21 @@ void __snk_top()
 }
 
 // The module's initialisation (rules.py's top): it runs once, at the first import of the module (again after one that raised).
-void __snk_init()
+void snk_h_init()
 {
-    static bool __snk_done = false;
-    if (__snk_done) {
+    static bool snk_h_done = false;
+    if (snk_h_done) {
         return;
     }
-    __snk_done = true;
-    static bool __snk_rooted = false;
-    if (!__snk_rooted) {
-        __snk_rooted = true;
-        snakehead::add_root_tracer(&__snk_trace, nullptr);
+    snk_h_done = true;
+    static bool snk_h_rooted = false;
+    if (!snk_h_rooted) {
+        snk_h_rooted = true;
+        snakehead::add_root_tracer(&snk_h_trace, nullptr);
     }
-    __snk_top();
+    snk_h_top();
     if (snakehead::raised()) {
-        __snk_done = false;
+        snk_h_done = false;
     }
 }
 

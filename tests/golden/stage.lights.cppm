@@ -16,9 +16,9 @@ export namespace snk::stage::lights {
 inline snakehead::Int BRIGHT{};
 
 // stage/lights.py's top, which the initialisation runs.
-void __snk_top();
+void snk_h_top();
 
 // The module's initialisation (stage/lights.py's top): it runs once, at the first import of the module (again after one that raised).
-void __snk_init();
+void snk_h_init();
 
 }  // namespace snk::stage::lights

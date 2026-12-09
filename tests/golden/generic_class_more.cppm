@@ -31,7 +31,7 @@ struct Pair : snakehead::Object {
     void init_(A first, B second);
 
     // (the __eq__ @dataclass generates)
-    bool eq_(const Pair<A, B>* __snk_other) const;
+    bool eq_(const Pair<A, B>* snk_h_other) const;
 
     void trace_fields(snakehead::Tracer& t) const;
 };
@@ -44,10 +44,10 @@ template <class A, class B> void Pair<A, B>::init_(A first, B second)
 }
 
 // (the __eq__ @dataclass generates)
-template <class A, class B> bool Pair<A, B>::eq_(const Pair<A, B>* __snk_other) const
+template <class A, class B> bool Pair<A, B>::eq_(const Pair<A, B>* snk_h_other) const
 {
-    return this == __snk_other || snakehead::py_eq(first,
-                                                   __snk_other->first) && snakehead::py_eq(second, __snk_other->second);
+    return this == snk_h_other || snakehead::py_eq(first,
+                                                   snk_h_other->first) && snakehead::py_eq(second, snk_h_other->second);
 }
 
 template <class A, class B> void Pair<A, B>::trace_fields(snakehead::Tracer& t) const
@@ -85,7 +85,7 @@ struct Point : snakehead::Object {
     snakehead::str repr_() const;
 
     // (the __eq__ @dataclass generates)
-    bool eq_(const Point<T>* __snk_other) const;
+    bool eq_(const Point<T>* snk_h_other) const;
 
     void trace_fields(snakehead::Tracer& t) const;
 };
@@ -105,10 +105,10 @@ template <class T> snakehead::str Point<T>::repr_() const
 }
 
 // (the __eq__ @dataclass generates)
-template <class T> bool Point<T>::eq_(const Point<T>* __snk_other) const
+template <class T> bool Point<T>::eq_(const Point<T>* snk_h_other) const
 {
-    return this == __snk_other || snakehead::py_eq(x,
-                                                   __snk_other->x) && snakehead::py_eq(y, __snk_other->y);
+    return this == snk_h_other || snakehead::py_eq(x,
+                                                   snk_h_other->x) && snakehead::py_eq(y, snk_h_other->y);
 }
 
 template <class T> void Point<T>::trace_fields(snakehead::Tracer& t) const
@@ -141,7 +141,7 @@ struct Leaf : snakehead::Object {
     snakehead::str repr_() const;
 
     // (the __eq__ @dataclass generates)
-    bool eq_(const Leaf* __snk_other) const;
+    bool eq_(const Leaf* snk_h_other) const;
 
     void trace_fields(snakehead::Tracer& t) const;
 };
@@ -161,7 +161,7 @@ struct Branch : snakehead::Object {
     snakehead::str repr_() const;
 
     // (the __eq__ @dataclass generates)
-    bool eq_(const Branch* __snk_other) const;
+    bool eq_(const Branch* snk_h_other) const;
 
     void trace_fields(snakehead::Tracer& t) const;
 };

@@ -72,13 +72,13 @@ void _contextmanager_tag_2::finally_1()
 }
 
 // The machine: runs to the next yield (true) or to the end (false).
-bool _contextmanager_tag_2::__snk_step(snakehead::str& out)
+bool _contextmanager_tag_2::snk_h_step(snakehead::str& out)
 {
     [[maybe_unused]] static constexpr snakehead::Function fn_{"tag", "contextlib_contextmanager.py",
                                                               13};
-    const int __snk_resume = state;
+    const int snk_h_resume = state;
     state = snakehead::running_state;
-    switch (__snk_resume) {
+    switch (snk_h_resume) {
     case snakehead::running_state:
         return snakehead::detail::already_running();
     case 0:
@@ -104,7 +104,7 @@ bool _contextmanager_tag_2::__snk_step(snakehead::str& out)
 }
 
 // next() without the running link: for a loop over the generator call, which nothing else holds.
-SNK_ALWAYS_INLINE bool _contextmanager_tag_2::__snk_next(snakehead::str& out)
+SNK_ALWAYS_INLINE bool _contextmanager_tag_2::snk_h_next(snakehead::str& out)
 {
     if (!snakehead::resume()) {
         if (state != snakehead::running_state)
@@ -113,7 +113,7 @@ SNK_ALWAYS_INLINE bool _contextmanager_tag_2::__snk_next(snakehead::str& out)
     }
     snakehead::activation depth_;
     snakehead::resuming(this);
-    return snakehead::suspending(this, __snk_step(out));
+    return snakehead::suspending(this, snk_h_step(out));
 }
 
 // The next value into `out`, or false when the generator is finished.
@@ -121,13 +121,13 @@ bool _contextmanager_tag_2::next(snakehead::str& out)
 {
     snakehead::RunningLink running_;
     snakehead::link_running(this, running_);
-    const bool yielded_ = __snk_next(out);
+    const bool yielded_ = snk_h_next(out);
     snakehead::unlink_running(running_);
     return yielded_;
 }
 
 // Lets go of the exceptions it kept, when it has finished.
-void _contextmanager_tag_2::__snk_release()
+void _contextmanager_tag_2::snk_h_release()
 {
     this->exc_ = nullptr;
     hexc_1 = nullptr;
@@ -184,13 +184,13 @@ bool _contextmanager_swallow::body_1(snakehead::NoneType& out)
 }
 
 // The machine: runs to the next yield (true) or to the end (false).
-bool _contextmanager_swallow::__snk_step(snakehead::NoneType& out)
+bool _contextmanager_swallow::snk_h_step(snakehead::NoneType& out)
 {
     [[maybe_unused]] static constexpr snakehead::Function fn_{"swallow",
                                                               "contextlib_contextmanager.py", 23};
-    const int __snk_resume = state;
+    const int snk_h_resume = state;
     state = snakehead::running_state;
-    switch (__snk_resume) {
+    switch (snk_h_resume) {
     case snakehead::running_state:
         return snakehead::detail::already_running();
     case 0:
@@ -216,7 +216,7 @@ bool _contextmanager_swallow::__snk_step(snakehead::NoneType& out)
 }
 
 // next() without the running link: for a loop over the generator call, which nothing else holds.
-SNK_ALWAYS_INLINE bool _contextmanager_swallow::__snk_next(snakehead::NoneType& out)
+SNK_ALWAYS_INLINE bool _contextmanager_swallow::snk_h_next(snakehead::NoneType& out)
 {
     if (!snakehead::resume()) {
         if (state != snakehead::running_state)
@@ -225,7 +225,7 @@ SNK_ALWAYS_INLINE bool _contextmanager_swallow::__snk_next(snakehead::NoneType& 
     }
     snakehead::activation depth_;
     snakehead::resuming(this);
-    return snakehead::suspending(this, __snk_step(out));
+    return snakehead::suspending(this, snk_h_step(out));
 }
 
 // The next value into `out`, or false when the generator is finished.
@@ -233,13 +233,13 @@ bool _contextmanager_swallow::next(snakehead::NoneType& out)
 {
     snakehead::RunningLink running_;
     snakehead::link_running(this, running_);
-    const bool yielded_ = __snk_next(out);
+    const bool yielded_ = snk_h_next(out);
     snakehead::unlink_running(running_);
     return yielded_;
 }
 
 // Lets go of the exceptions it kept, when it has finished.
-void _contextmanager_swallow::__snk_release()
+void _contextmanager_swallow::snk_h_release()
 {
     this->exc_ = nullptr;
     hexc_1 = nullptr;
@@ -291,13 +291,13 @@ bool _contextmanager_reraise::body_1(snakehead::Int& out)
 }
 
 // The machine: runs to the next yield (true) or to the end (false).
-bool _contextmanager_reraise::__snk_step(snakehead::Int& out)
+bool _contextmanager_reraise::snk_h_step(snakehead::Int& out)
 {
     [[maybe_unused]] static constexpr snakehead::Function fn_{"reraise",
                                                               "contextlib_contextmanager.py", 31};
-    const int __snk_resume = state;
+    const int snk_h_resume = state;
     state = snakehead::running_state;
-    switch (__snk_resume) {
+    switch (snk_h_resume) {
     case snakehead::running_state:
         return snakehead::detail::already_running();
     case 0:
@@ -327,7 +327,7 @@ bool _contextmanager_reraise::__snk_step(snakehead::Int& out)
 }
 
 // next() without the running link: for a loop over the generator call, which nothing else holds.
-SNK_ALWAYS_INLINE bool _contextmanager_reraise::__snk_next(snakehead::Int& out)
+SNK_ALWAYS_INLINE bool _contextmanager_reraise::snk_h_next(snakehead::Int& out)
 {
     if (!snakehead::resume()) {
         if (state != snakehead::running_state)
@@ -336,7 +336,7 @@ SNK_ALWAYS_INLINE bool _contextmanager_reraise::__snk_next(snakehead::Int& out)
     }
     snakehead::activation depth_;
     snakehead::resuming(this);
-    return snakehead::suspending(this, __snk_step(out));
+    return snakehead::suspending(this, snk_h_step(out));
 }
 
 // The next value into `out`, or false when the generator is finished.
@@ -344,13 +344,13 @@ bool _contextmanager_reraise::next(snakehead::Int& out)
 {
     snakehead::RunningLink running_;
     snakehead::link_running(this, running_);
-    const bool yielded_ = __snk_next(out);
+    const bool yielded_ = snk_h_next(out);
     snakehead::unlink_running(running_);
     return yielded_;
 }
 
 // Lets go of the exceptions it kept, when it has finished.
-void _contextmanager_reraise::__snk_release()
+void _contextmanager_reraise::snk_h_release()
 {
     this->exc_ = nullptr;
     hexc_1 = nullptr;
@@ -401,13 +401,13 @@ bool _contextmanager_replace::body_1(snakehead::Int& out)
 }
 
 // The machine: runs to the next yield (true) or to the end (false).
-bool _contextmanager_replace::__snk_step(snakehead::Int& out)
+bool _contextmanager_replace::snk_h_step(snakehead::Int& out)
 {
     [[maybe_unused]] static constexpr snakehead::Function fn_{"replace",
                                                               "contextlib_contextmanager.py", 40};
-    const int __snk_resume = state;
+    const int snk_h_resume = state;
     state = snakehead::running_state;
-    switch (__snk_resume) {
+    switch (snk_h_resume) {
     case snakehead::running_state:
         return snakehead::detail::already_running();
     case 0:
@@ -438,7 +438,7 @@ bool _contextmanager_replace::__snk_step(snakehead::Int& out)
 }
 
 // next() without the running link: for a loop over the generator call, which nothing else holds.
-SNK_ALWAYS_INLINE bool _contextmanager_replace::__snk_next(snakehead::Int& out)
+SNK_ALWAYS_INLINE bool _contextmanager_replace::snk_h_next(snakehead::Int& out)
 {
     if (!snakehead::resume()) {
         if (state != snakehead::running_state)
@@ -447,7 +447,7 @@ SNK_ALWAYS_INLINE bool _contextmanager_replace::__snk_next(snakehead::Int& out)
     }
     snakehead::activation depth_;
     snakehead::resuming(this);
-    return snakehead::suspending(this, __snk_step(out));
+    return snakehead::suspending(this, snk_h_step(out));
 }
 
 // The next value into `out`, or false when the generator is finished.
@@ -455,13 +455,13 @@ bool _contextmanager_replace::next(snakehead::Int& out)
 {
     snakehead::RunningLink running_;
     snakehead::link_running(this, running_);
-    const bool yielded_ = __snk_next(out);
+    const bool yielded_ = snk_h_next(out);
     snakehead::unlink_running(running_);
     return yielded_;
 }
 
 // Lets go of the exceptions it kept, when it has finished.
-void _contextmanager_replace::__snk_release()
+void _contextmanager_replace::snk_h_release()
 {
     this->exc_ = nullptr;
     hexc_1 = nullptr;
@@ -512,13 +512,13 @@ bool _contextmanager_other::body_1(snakehead::Int& out)
 }
 
 // The machine: runs to the next yield (true) or to the end (false).
-bool _contextmanager_other::__snk_step(snakehead::Int& out)
+bool _contextmanager_other::snk_h_step(snakehead::Int& out)
 {
     [[maybe_unused]] static constexpr snakehead::Function fn_{"other",
                                                               "contextlib_contextmanager.py", 48};
-    const int __snk_resume = state;
+    const int snk_h_resume = state;
     state = snakehead::running_state;
-    switch (__snk_resume) {
+    switch (snk_h_resume) {
     case snakehead::running_state:
         return snakehead::detail::already_running();
     case 0:
@@ -547,7 +547,7 @@ bool _contextmanager_other::__snk_step(snakehead::Int& out)
 }
 
 // next() without the running link: for a loop over the generator call, which nothing else holds.
-SNK_ALWAYS_INLINE bool _contextmanager_other::__snk_next(snakehead::Int& out)
+SNK_ALWAYS_INLINE bool _contextmanager_other::snk_h_next(snakehead::Int& out)
 {
     if (!snakehead::resume()) {
         if (state != snakehead::running_state)
@@ -556,7 +556,7 @@ SNK_ALWAYS_INLINE bool _contextmanager_other::__snk_next(snakehead::Int& out)
     }
     snakehead::activation depth_;
     snakehead::resuming(this);
-    return snakehead::suspending(this, __snk_step(out));
+    return snakehead::suspending(this, snk_h_step(out));
 }
 
 // The next value into `out`, or false when the generator is finished.
@@ -564,13 +564,13 @@ bool _contextmanager_other::next(snakehead::Int& out)
 {
     snakehead::RunningLink running_;
     snakehead::link_running(this, running_);
-    const bool yielded_ = __snk_next(out);
+    const bool yielded_ = snk_h_next(out);
     snakehead::unlink_running(running_);
     return yielded_;
 }
 
 // Lets go of the exceptions it kept, when it has finished.
-void _contextmanager_other::__snk_release()
+void _contextmanager_other::snk_h_release()
 {
     this->exc_ = nullptr;
     hexc_1 = nullptr;
@@ -597,13 +597,13 @@ const snakehead::Descriptor _contextmanager_other::descriptor{"_contextmanager_o
 _contextmanager_maybe::_contextmanager_maybe(bool give) : give(give) {}
 
 // The machine: runs to the next yield (true) or to the end (false).
-bool _contextmanager_maybe::__snk_step(snakehead::Int& out)
+bool _contextmanager_maybe::snk_h_step(snakehead::Int& out)
 {
     [[maybe_unused]] static constexpr snakehead::Function fn_{"maybe",
                                                               "contextlib_contextmanager.py", 56};
-    const int __snk_resume = state;
+    const int snk_h_resume = state;
     state = snakehead::running_state;
-    switch (__snk_resume) {
+    switch (snk_h_resume) {
     case snakehead::running_state:
         return snakehead::detail::already_running();
     case 0:
@@ -625,7 +625,7 @@ bool _contextmanager_maybe::__snk_step(snakehead::Int& out)
 }
 
 // next() without the running link: for a loop over the generator call, which nothing else holds.
-SNK_ALWAYS_INLINE bool _contextmanager_maybe::__snk_next(snakehead::Int& out)
+SNK_ALWAYS_INLINE bool _contextmanager_maybe::snk_h_next(snakehead::Int& out)
 {
     if (!snakehead::resume()) {
         if (state != snakehead::running_state)
@@ -634,7 +634,7 @@ SNK_ALWAYS_INLINE bool _contextmanager_maybe::__snk_next(snakehead::Int& out)
     }
     snakehead::activation depth_;
     snakehead::resuming(this);
-    return snakehead::suspending(this, __snk_step(out));
+    return snakehead::suspending(this, snk_h_step(out));
 }
 
 // The next value into `out`, or false when the generator is finished.
@@ -642,7 +642,7 @@ bool _contextmanager_maybe::next(snakehead::Int& out)
 {
     snakehead::RunningLink running_;
     snakehead::link_running(this, running_);
-    const bool yielded_ = __snk_next(out);
+    const bool yielded_ = snk_h_next(out);
     snakehead::unlink_running(running_);
     return yielded_;
 }
@@ -665,13 +665,13 @@ const snakehead::Descriptor _contextmanager_maybe::descriptor{"_contextmanager_m
 _contextmanager_twice::_contextmanager_twice() {}
 
 // The machine: runs to the next yield (true) or to the end (false).
-bool _contextmanager_twice::__snk_step(snakehead::Int& out)
+bool _contextmanager_twice::snk_h_step(snakehead::Int& out)
 {
     [[maybe_unused]] static constexpr snakehead::Function fn_{"twice",
                                                               "contextlib_contextmanager.py", 62};
-    const int __snk_resume = state;
+    const int snk_h_resume = state;
     state = snakehead::running_state;
-    switch (__snk_resume) {
+    switch (snk_h_resume) {
     case snakehead::running_state:
         return snakehead::detail::already_running();
     case 0:
@@ -701,7 +701,7 @@ bool _contextmanager_twice::__snk_step(snakehead::Int& out)
 }
 
 // next() without the running link: for a loop over the generator call, which nothing else holds.
-SNK_ALWAYS_INLINE bool _contextmanager_twice::__snk_next(snakehead::Int& out)
+SNK_ALWAYS_INLINE bool _contextmanager_twice::snk_h_next(snakehead::Int& out)
 {
     if (!snakehead::resume()) {
         if (state != snakehead::running_state)
@@ -710,7 +710,7 @@ SNK_ALWAYS_INLINE bool _contextmanager_twice::__snk_next(snakehead::Int& out)
     }
     snakehead::activation depth_;
     snakehead::resuming(this);
-    return snakehead::suspending(this, __snk_step(out));
+    return snakehead::suspending(this, snk_h_step(out));
 }
 
 // The next value into `out`, or false when the generator is finished.
@@ -718,7 +718,7 @@ bool _contextmanager_twice::next(snakehead::Int& out)
 {
     snakehead::RunningLink running_;
     snakehead::link_running(this, running_);
-    const bool yielded_ = __snk_next(out);
+    const bool yielded_ = snk_h_next(out);
     snakehead::unlink_running(running_);
     return yielded_;
 }
@@ -762,13 +762,13 @@ bool _contextmanager_stubborn::body_1(snakehead::Int& out)
 }
 
 // The machine: runs to the next yield (true) or to the end (false).
-bool _contextmanager_stubborn::__snk_step(snakehead::Int& out)
+bool _contextmanager_stubborn::snk_h_step(snakehead::Int& out)
 {
     [[maybe_unused]] static constexpr snakehead::Function fn_{"stubborn",
                                                               "contextlib_contextmanager.py", 68};
-    const int __snk_resume = state;
+    const int snk_h_resume = state;
     state = snakehead::running_state;
-    switch (__snk_resume) {
+    switch (snk_h_resume) {
     case snakehead::running_state:
         return snakehead::detail::already_running();
     case 0:
@@ -803,7 +803,7 @@ bool _contextmanager_stubborn::__snk_step(snakehead::Int& out)
 }
 
 // next() without the running link: for a loop over the generator call, which nothing else holds.
-SNK_ALWAYS_INLINE bool _contextmanager_stubborn::__snk_next(snakehead::Int& out)
+SNK_ALWAYS_INLINE bool _contextmanager_stubborn::snk_h_next(snakehead::Int& out)
 {
     if (!snakehead::resume()) {
         if (state != snakehead::running_state)
@@ -812,7 +812,7 @@ SNK_ALWAYS_INLINE bool _contextmanager_stubborn::__snk_next(snakehead::Int& out)
     }
     snakehead::activation depth_;
     snakehead::resuming(this);
-    return snakehead::suspending(this, __snk_step(out));
+    return snakehead::suspending(this, snk_h_step(out));
 }
 
 // The next value into `out`, or false when the generator is finished.
@@ -820,13 +820,13 @@ bool _contextmanager_stubborn::next(snakehead::Int& out)
 {
     snakehead::RunningLink running_;
     snakehead::link_running(this, running_);
-    const bool yielded_ = __snk_next(out);
+    const bool yielded_ = snk_h_next(out);
     snakehead::unlink_running(running_);
     return yielded_;
 }
 
 // Lets go of the exceptions it kept, when it has finished.
-void _contextmanager_stubborn::__snk_release()
+void _contextmanager_stubborn::snk_h_release()
 {
     this->exc_ = nullptr;
     hexc_1 = nullptr;
@@ -861,13 +861,13 @@ _contextmanager_counted::_contextmanager_counted(snakehead::Int start, snakehead
 }
 
 // The machine: runs to the next yield (true) or to the end (false).
-bool _contextmanager_counted::__snk_step(snakehead::Int& out)
+bool _contextmanager_counted::snk_h_step(snakehead::Int& out)
 {
     [[maybe_unused]] static constexpr snakehead::Function fn_{"counted",
                                                               "contextlib_contextmanager.py", 77};
-    const int __snk_resume = state;
+    const int snk_h_resume = state;
     state = snakehead::running_state;
-    switch (__snk_resume) {
+    switch (snk_h_resume) {
     case snakehead::running_state:
         return snakehead::detail::already_running();
     case 0:
@@ -888,7 +888,7 @@ bool _contextmanager_counted::__snk_step(snakehead::Int& out)
 }
 
 // next() without the running link: for a loop over the generator call, which nothing else holds.
-SNK_ALWAYS_INLINE bool _contextmanager_counted::__snk_next(snakehead::Int& out)
+SNK_ALWAYS_INLINE bool _contextmanager_counted::snk_h_next(snakehead::Int& out)
 {
     if (!snakehead::resume()) {
         if (state != snakehead::running_state)
@@ -897,7 +897,7 @@ SNK_ALWAYS_INLINE bool _contextmanager_counted::__snk_next(snakehead::Int& out)
     }
     snakehead::activation depth_;
     snakehead::resuming(this);
-    return snakehead::suspending(this, __snk_step(out));
+    return snakehead::suspending(this, snk_h_step(out));
 }
 
 // The next value into `out`, or false when the generator is finished.
@@ -905,7 +905,7 @@ bool _contextmanager_counted::next(snakehead::Int& out)
 {
     snakehead::RunningLink running_;
     snakehead::link_running(this, running_);
-    const bool yielded_ = __snk_next(out);
+    const bool yielded_ = snk_h_next(out);
     snakehead::unlink_running(running_);
     return yielded_;
 }
@@ -931,13 +931,13 @@ const snakehead::Descriptor _contextmanager_counted::descriptor{"_contextmanager
 _contextmanager_dotted::_contextmanager_dotted() {}
 
 // The machine: runs to the next yield (true) or to the end (false).
-bool _contextmanager_dotted::__snk_step(snakehead::str& out)
+bool _contextmanager_dotted::snk_h_step(snakehead::str& out)
 {
     [[maybe_unused]] static constexpr snakehead::Function fn_{"dotted",
                                                               "contextlib_contextmanager.py", 88};
-    const int __snk_resume = state;
+    const int snk_h_resume = state;
     state = snakehead::running_state;
-    switch (__snk_resume) {
+    switch (snk_h_resume) {
     case snakehead::running_state:
         return snakehead::detail::already_running();
     case 0:
@@ -957,7 +957,7 @@ bool _contextmanager_dotted::__snk_step(snakehead::str& out)
 }
 
 // next() without the running link: for a loop over the generator call, which nothing else holds.
-SNK_ALWAYS_INLINE bool _contextmanager_dotted::__snk_next(snakehead::str& out)
+SNK_ALWAYS_INLINE bool _contextmanager_dotted::snk_h_next(snakehead::str& out)
 {
     if (!snakehead::resume()) {
         if (state != snakehead::running_state)
@@ -966,7 +966,7 @@ SNK_ALWAYS_INLINE bool _contextmanager_dotted::__snk_next(snakehead::str& out)
     }
     snakehead::activation depth_;
     snakehead::resuming(this);
-    return snakehead::suspending(this, __snk_step(out));
+    return snakehead::suspending(this, snk_h_step(out));
 }
 
 // The next value into `out`, or false when the generator is finished.
@@ -974,7 +974,7 @@ bool _contextmanager_dotted::next(snakehead::str& out)
 {
     snakehead::RunningLink running_;
     snakehead::link_running(this, running_);
-    const bool yielded_ = __snk_next(out);
+    const bool yielded_ = snk_h_next(out);
     snakehead::unlink_running(running_);
     return yielded_;
 }
@@ -997,13 +997,13 @@ const snakehead::Descriptor _contextmanager_dotted::descriptor{"_contextmanager_
 _contextmanager_late_error::_contextmanager_late_error() {}
 
 // The machine: runs to the next yield (true) or to the end (false).
-bool _contextmanager_late_error::__snk_step(snakehead::Int& out)
+bool _contextmanager_late_error::snk_h_step(snakehead::Int& out)
 {
     [[maybe_unused]] static constexpr snakehead::Function fn_{"late_error",
                                                               "contextlib_contextmanager.py", 93};
-    const int __snk_resume = state;
+    const int snk_h_resume = state;
     state = snakehead::running_state;
-    switch (__snk_resume) {
+    switch (snk_h_resume) {
     case snakehead::running_state:
         return snakehead::detail::already_running();
     case 0:
@@ -1028,7 +1028,7 @@ bool _contextmanager_late_error::__snk_step(snakehead::Int& out)
 }
 
 // next() without the running link: for a loop over the generator call, which nothing else holds.
-SNK_ALWAYS_INLINE bool _contextmanager_late_error::__snk_next(snakehead::Int& out)
+SNK_ALWAYS_INLINE bool _contextmanager_late_error::snk_h_next(snakehead::Int& out)
 {
     if (!snakehead::resume()) {
         if (state != snakehead::running_state)
@@ -1037,7 +1037,7 @@ SNK_ALWAYS_INLINE bool _contextmanager_late_error::__snk_next(snakehead::Int& ou
     }
     snakehead::activation depth_;
     snakehead::resuming(this);
-    return snakehead::suspending(this, __snk_step(out));
+    return snakehead::suspending(this, snk_h_step(out));
 }
 
 // The next value into `out`, or false when the generator is finished.
@@ -1045,7 +1045,7 @@ bool _contextmanager_late_error::next(snakehead::Int& out)
 {
     snakehead::RunningLink running_;
     snakehead::link_running(this, running_);
-    const bool yielded_ = __snk_next(out);
+    const bool yielded_ = snk_h_next(out);
     snakehead::unlink_running(running_);
     return yielded_;
 }
@@ -1069,13 +1069,13 @@ const snakehead::Descriptor _contextmanager_late_error::descriptor{"_contextmana
 _contextmanager_short::_contextmanager_short() {}
 
 // The machine: runs to the next yield (true) or to the end (false).
-bool _contextmanager_short::__snk_step(snakehead::Int& out)
+bool _contextmanager_short::snk_h_step(snakehead::Int& out)
 {
     [[maybe_unused]] static constexpr snakehead::Function fn_{"short",
                                                               "contextlib_contextmanager.py", 99};
-    const int __snk_resume = state;
+    const int snk_h_resume = state;
     state = snakehead::running_state;
-    switch (__snk_resume) {
+    switch (snk_h_resume) {
     case snakehead::running_state:
         return snakehead::detail::already_running();
     case 0:
@@ -1095,7 +1095,7 @@ bool _contextmanager_short::__snk_step(snakehead::Int& out)
 }
 
 // next() without the running link: for a loop over the generator call, which nothing else holds.
-SNK_ALWAYS_INLINE bool _contextmanager_short::__snk_next(snakehead::Int& out)
+SNK_ALWAYS_INLINE bool _contextmanager_short::snk_h_next(snakehead::Int& out)
 {
     if (!snakehead::resume()) {
         if (state != snakehead::running_state)
@@ -1104,7 +1104,7 @@ SNK_ALWAYS_INLINE bool _contextmanager_short::__snk_next(snakehead::Int& out)
     }
     snakehead::activation depth_;
     snakehead::resuming(this);
-    return snakehead::suspending(this, __snk_step(out));
+    return snakehead::suspending(this, snk_h_step(out));
 }
 
 // The next value into `out`, or false when the generator is finished.
@@ -1112,7 +1112,7 @@ bool _contextmanager_short::next(snakehead::Int& out)
 {
     snakehead::RunningLink running_;
     snakehead::link_running(this, running_);
-    const bool yielded_ = __snk_next(out);
+    const bool yielded_ = snk_h_next(out);
     snakehead::unlink_running(running_);
     return yielded_;
 }
@@ -1170,13 +1170,13 @@ bool inside::body_1(snakehead::str& out)
 }
 
 // The machine: runs to the next yield (true) or to the end (false).
-bool inside::__snk_step(snakehead::str& out)
+bool inside::snk_h_step(snakehead::str& out)
 {
     [[maybe_unused]] static constexpr snakehead::Function fn_{"inside",
                                                               "contextlib_contextmanager.py", 149};
-    const int __snk_resume = state;
+    const int snk_h_resume = state;
     state = snakehead::running_state;
-    switch (__snk_resume) {
+    switch (snk_h_resume) {
     case snakehead::running_state:
         return snakehead::detail::already_running();
     case 0:
@@ -1210,7 +1210,7 @@ bool inside::__snk_step(snakehead::str& out)
 }
 
 // next() without the running link: for a loop over the generator call, which nothing else holds.
-SNK_ALWAYS_INLINE bool inside::__snk_next(snakehead::str& out)
+SNK_ALWAYS_INLINE bool inside::snk_h_next(snakehead::str& out)
 {
     if (!snakehead::resume()) {
         if (state != snakehead::running_state)
@@ -1219,7 +1219,7 @@ SNK_ALWAYS_INLINE bool inside::__snk_next(snakehead::str& out)
     }
     snakehead::activation depth_;
     snakehead::resuming(this);
-    return snakehead::suspending(this, __snk_step(out));
+    return snakehead::suspending(this, snk_h_step(out));
 }
 
 // The next value into `out`, or false when the generator is finished.
@@ -1227,13 +1227,13 @@ bool inside::next(snakehead::str& out)
 {
     snakehead::RunningLink running_;
     snakehead::link_running(this, running_);
-    const bool yielded_ = __snk_next(out);
+    const bool yielded_ = snk_h_next(out);
     snakehead::unlink_running(running_);
     return yielded_;
 }
 
 // Lets go of the exceptions it kept, when it has finished.
-void inside::__snk_release()
+void inside::snk_h_release()
 {
     this->exc_ = nullptr;
     hexc_1 = nullptr;
@@ -1256,15 +1256,15 @@ const snakehead::Descriptor inside::descriptor{"inside", nullptr, &inside::gc_ty
                                                snakehead::Kind::Class, 0,
                                                snakehead::object_offset_of<inside>};
 
-Account__contextmanager_transaction::Account__contextmanager_transaction(Account* self,
-                                                                         snakehead::Int amount)
+Account_Zucontextmanager_transaction::Account_Zucontextmanager_transaction(Account* self,
+                                                                           snakehead::Int amount)
     : self(self),
       amount(amount)
 {
 }
 
 // L140: try (finally): the body, to its next yield (false when it ends)
-bool Account__contextmanager_transaction::body_1(snakehead::Int& out)
+bool Account_Zucontextmanager_transaction::body_1(snakehead::Int& out)
 {
     [[maybe_unused]] static constexpr snakehead::Function fn_{"Account__contextmanager_transaction",
                                                               "contextlib_contextmanager.py", 136};
@@ -1291,7 +1291,7 @@ bool Account__contextmanager_transaction::body_1(snakehead::Int& out)
 }
 
 // L140: finally: (when an error that stays a fault unwinds the try)
-void Account__contextmanager_transaction::finally_1()
+void Account_Zucontextmanager_transaction::finally_1()
 {
     [[maybe_unused]] static constexpr snakehead::Function fn_{"Account__contextmanager_transaction",
                                                               "contextlib_contextmanager.py", 136};
@@ -1299,7 +1299,7 @@ void Account__contextmanager_transaction::finally_1()
 }
 
 // L140: try (except): the body, to its next yield (false when it ends)
-bool Account__contextmanager_transaction::body_2(snakehead::Int& out)
+bool Account_Zucontextmanager_transaction::body_2(snakehead::Int& out)
 {
     [[maybe_unused]] static constexpr snakehead::Function fn_{"Account__contextmanager_transaction",
                                                               "contextlib_contextmanager.py", 136};
@@ -1321,13 +1321,13 @@ bool Account__contextmanager_transaction::body_2(snakehead::Int& out)
 }
 
 // The machine: runs to the next yield (true) or to the end (false).
-bool Account__contextmanager_transaction::__snk_step(snakehead::Int& out)
+bool Account_Zucontextmanager_transaction::snk_h_step(snakehead::Int& out)
 {
     [[maybe_unused]] static constexpr snakehead::Function fn_{"Account__contextmanager_transaction",
                                                               "contextlib_contextmanager.py", 136};
-    const int __snk_resume = state;
+    const int snk_h_resume = state;
     state = snakehead::running_state;
-    switch (__snk_resume) {
+    switch (snk_h_resume) {
     case snakehead::running_state:
         return snakehead::detail::already_running();
     case 0:
@@ -1354,7 +1354,7 @@ bool Account__contextmanager_transaction::__snk_step(snakehead::Int& out)
 }
 
 // next() without the running link: for a loop over the generator call, which nothing else holds.
-SNK_ALWAYS_INLINE bool Account__contextmanager_transaction::__snk_next(snakehead::Int& out)
+SNK_ALWAYS_INLINE bool Account_Zucontextmanager_transaction::snk_h_next(snakehead::Int& out)
 {
     if (!snakehead::resume()) {
         if (state != snakehead::running_state)
@@ -1363,21 +1363,21 @@ SNK_ALWAYS_INLINE bool Account__contextmanager_transaction::__snk_next(snakehead
     }
     snakehead::activation depth_;
     snakehead::resuming(this);
-    return snakehead::suspending(this, __snk_step(out));
+    return snakehead::suspending(this, snk_h_step(out));
 }
 
 // The next value into `out`, or false when the generator is finished.
-bool Account__contextmanager_transaction::next(snakehead::Int& out)
+bool Account_Zucontextmanager_transaction::next(snakehead::Int& out)
 {
     snakehead::RunningLink running_;
     snakehead::link_running(this, running_);
-    const bool yielded_ = __snk_next(out);
+    const bool yielded_ = snk_h_next(out);
     snakehead::unlink_running(running_);
     return yielded_;
 }
 
 // Lets go of the exceptions it kept, when it has finished.
-void Account__contextmanager_transaction::__snk_release()
+void Account_Zucontextmanager_transaction::snk_h_release()
 {
     this->exc_ = nullptr;
     hexc_1 = nullptr;
@@ -1387,7 +1387,7 @@ void Account__contextmanager_transaction::__snk_release()
     hprev_2 = nullptr;
 }
 
-void Account__contextmanager_transaction::trace_fields(snakehead::Tracer& t) const
+void Account_Zucontextmanager_transaction::trace_fields(snakehead::Tracer& t) const
 {
     snakehead::Generator<snakehead::Int, snakehead::NoneType, snakehead::NoneType>::trace_fields(t);
     snakehead::trace(t, this->self);
@@ -1402,19 +1402,19 @@ void Account__contextmanager_transaction::trace_fields(snakehead::Tracer& t) con
     snakehead::trace(t, this->hprev_2);
 }
 
-const snakehead::GcType Account__contextmanager_transaction::gc_type{sizeof(Account__contextmanager_transaction),
-                                                                     &snakehead::trace_object<Account__contextmanager_transaction>,
-                                                                     nullptr, true, 0,
-                                                                     &Account__contextmanager_transaction::descriptor,
-                                                                     nullptr, false, nullptr,
-                                                                     &snakehead::keep_suspended<Account__contextmanager_transaction>};
-const snakehead::Descriptor Account__contextmanager_transaction::descriptor{"Account__contextmanager_transaction",
-                                                                            nullptr,
-                                                                            &Account__contextmanager_transaction::gc_type,
-                                                                            nullptr, 0,
-                                                                            snakehead::Kind::Class,
-                                                                            0,
-                                                                            snakehead::object_offset_of<Account__contextmanager_transaction>};
+const snakehead::GcType Account_Zucontextmanager_transaction::gc_type{sizeof(Account_Zucontextmanager_transaction),
+                                                                      &snakehead::trace_object<Account_Zucontextmanager_transaction>,
+                                                                      nullptr, true, 0,
+                                                                      &Account_Zucontextmanager_transaction::descriptor,
+                                                                      nullptr, false, nullptr,
+                                                                      &snakehead::keep_suspended<Account_Zucontextmanager_transaction>};
+const snakehead::Descriptor Account_Zucontextmanager_transaction::descriptor{"Account__contextmanager_transaction",
+                                                                             nullptr,
+                                                                             &Account_Zucontextmanager_transaction::gc_type,
+                                                                             nullptr, 0,
+                                                                             snakehead::Kind::Class,
+                                                                             0,
+                                                                             snakehead::object_offset_of<Account_Zucontextmanager_transaction>};
 
 }  // namespace snk::contextlib_contextmanager
 
@@ -1453,13 +1453,13 @@ void _contextmanager_plain_gen::finally_1()
 }
 
 // The machine: runs to the next yield (true) or to the end (false).
-bool _contextmanager_plain_gen::__snk_step(snakehead::Int& out)
+bool _contextmanager_plain_gen::snk_h_step(snakehead::Int& out)
 {
     [[maybe_unused]] static constexpr snakehead::Function fn_{"_contextmanager_plain_gen",
                                                               "contextlib_contextmanager.py", 109};
-    const int __snk_resume = state;
+    const int snk_h_resume = state;
     state = snakehead::running_state;
-    switch (__snk_resume) {
+    switch (snk_h_resume) {
     case snakehead::running_state:
         return snakehead::detail::already_running();
     case 0:
@@ -1485,7 +1485,7 @@ bool _contextmanager_plain_gen::__snk_step(snakehead::Int& out)
 }
 
 // next() without the running link: for a loop over the generator call, which nothing else holds.
-SNK_ALWAYS_INLINE bool _contextmanager_plain_gen::__snk_next(snakehead::Int& out)
+SNK_ALWAYS_INLINE bool _contextmanager_plain_gen::snk_h_next(snakehead::Int& out)
 {
     if (!snakehead::resume()) {
         if (state != snakehead::running_state)
@@ -1494,7 +1494,7 @@ SNK_ALWAYS_INLINE bool _contextmanager_plain_gen::__snk_next(snakehead::Int& out
     }
     snakehead::activation depth_;
     snakehead::resuming(this);
-    return snakehead::suspending(this, __snk_step(out));
+    return snakehead::suspending(this, snk_h_step(out));
 }
 
 // The next value into `out`, or false when the generator is finished.
@@ -1502,13 +1502,13 @@ bool _contextmanager_plain_gen::next(snakehead::Int& out)
 {
     snakehead::RunningLink running_;
     snakehead::link_running(this, running_);
-    const bool yielded_ = __snk_next(out);
+    const bool yielded_ = snk_h_next(out);
     snakehead::unlink_running(running_);
     return yielded_;
 }
 
 // Lets go of the exceptions it kept, when it has finished.
-void _contextmanager_plain_gen::__snk_release()
+void _contextmanager_plain_gen::snk_h_release()
 {
     this->exc_ = nullptr;
     hexc_1 = nullptr;
@@ -1567,13 +1567,13 @@ bool _contextmanager_captured_gen::body_1(snakehead::str& out)
 }
 
 // The machine: runs to the next yield (true) or to the end (false).
-bool _contextmanager_captured_gen::__snk_step(snakehead::str& out)
+bool _contextmanager_captured_gen::snk_h_step(snakehead::str& out)
 {
     [[maybe_unused]] static constexpr snakehead::Function fn_{"_contextmanager_captured_gen",
                                                               "contextlib_contextmanager.py", 117};
-    const int __snk_resume = state;
+    const int snk_h_resume = state;
     state = snakehead::running_state;
-    switch (__snk_resume) {
+    switch (snk_h_resume) {
     case snakehead::running_state:
         return snakehead::detail::already_running();
     case 0:
@@ -1599,7 +1599,7 @@ bool _contextmanager_captured_gen::__snk_step(snakehead::str& out)
 }
 
 // next() without the running link: for a loop over the generator call, which nothing else holds.
-SNK_ALWAYS_INLINE bool _contextmanager_captured_gen::__snk_next(snakehead::str& out)
+SNK_ALWAYS_INLINE bool _contextmanager_captured_gen::snk_h_next(snakehead::str& out)
 {
     if (!snakehead::resume()) {
         if (state != snakehead::running_state)
@@ -1608,7 +1608,7 @@ SNK_ALWAYS_INLINE bool _contextmanager_captured_gen::__snk_next(snakehead::str& 
     }
     snakehead::activation depth_;
     snakehead::resuming(this);
-    return snakehead::suspending(this, __snk_step(out));
+    return snakehead::suspending(this, snk_h_step(out));
 }
 
 // The next value into `out`, or false when the generator is finished.
@@ -1616,13 +1616,13 @@ bool _contextmanager_captured_gen::next(snakehead::str& out)
 {
     snakehead::RunningLink running_;
     snakehead::link_running(this, running_);
-    const bool yielded_ = __snk_next(out);
+    const bool yielded_ = snk_h_next(out);
     snakehead::unlink_running(running_);
     return yielded_;
 }
 
 // Lets go of the exceptions it kept, when it has finished.
-void _contextmanager_captured_gen::__snk_release()
+void _contextmanager_captured_gen::snk_h_release()
 {
     this->exc_ = nullptr;
     hexc_1 = nullptr;
@@ -1671,8 +1671,8 @@ snakehead::Generator<snakehead::Int, snakehead::NoneType, snakehead::NoneType>* 
                                              "contextlib_contextmanager.py", 136};
     SNK_FRAME(snakehead::Generator<snakehead::Int, snakehead::NoneType, snakehead::NoneType>*);
     SNK_ENTER();
-    return snakehead::make<::snk::contextlib_contextmanager::Account__contextmanager_transaction>(this,
-                                                                                                  amount);
+    return snakehead::make<::snk::contextlib_contextmanager::Account_Zucontextmanager_transaction>(this,
+                                                                                                   amount);
 }
 
 // L137: def transaction(self, amount: int) -> Iterator[int]:
@@ -1976,12 +1976,12 @@ void show(snakehead::BaseException* e)
     SNK_FRAME(void);
     SNK_ENTER();
     // L162: print(type(e).__name__, e, repr(e.__context__), repr(e.__cause__))
-    snakehead::str __snk_print_arg0_162_4 = snakehead::type_attr_name(snakehead::type_of(e));
-    snakehead::str __snk_print_arg2_162_4 = snakehead::exception_repr_or_none(snakehead::exception_context(e));
-    snakehead::str __snk_print_arg3_162_4 = snakehead::exception_repr_or_none(snakehead::exception_cause(e));
-    snakehead::str __snk_print_text1_162_4 = snakehead::exception_str(e);
-    snakehead::print(__snk_print_arg0_162_4, __snk_print_text1_162_4, __snk_print_arg2_162_4,
-                     __snk_print_arg3_162_4);
+    snakehead::str snk_h_print_arg0_162_4 = snakehead::type_attr_name(snakehead::type_of(e));
+    snakehead::str snk_h_print_arg2_162_4 = snakehead::exception_repr_or_none(snakehead::exception_context(e));
+    snakehead::str snk_h_print_arg3_162_4 = snakehead::exception_repr_or_none(snakehead::exception_cause(e));
+    snakehead::str snk_h_print_text1_162_4 = snakehead::exception_str(e);
+    snakehead::print(snk_h_print_arg0_162_4, snk_h_print_text1_162_4, snk_h_print_arg2_162_4,
+                     snk_h_print_arg3_162_4);
 }
 
 // L165: def main() -> None:
@@ -2302,7 +2302,7 @@ void main()
     snakehead::try_(
         [&] {
             SNK_FRAME(void);
-            while (inside_1->__snk_next(s)) {
+            while (inside_1->snk_h_next(s)) {
                 SNK_SAFEPOINT(239);
                 snakehead::print(s);
             }
@@ -2362,7 +2362,7 @@ void main()
 }
 
 // contextlib_contextmanager.py's top, which the initialisation runs.
-void __snk_top()
+void snk_h_top()
 {
     static constexpr snakehead::Function fn_{"<module>", "contextlib_contextmanager.py", 1};
     SNK_FRAME(void);
@@ -2372,24 +2372,24 @@ void __snk_top()
 }
 
 // The module's initialisation (contextlib_contextmanager.py's top): it runs once, at the first import of the module (again after one that raised).
-void __snk_init()
+void snk_h_init()
 {
-    static bool __snk_done = false;
-    if (__snk_done) {
+    static bool snk_h_done = false;
+    if (snk_h_done) {
         return;
     }
-    __snk_done = true;
-    __snk_top();
+    snk_h_done = true;
+    snk_h_top();
     if (snakehead::raised()) {
-        __snk_done = false;
+        snk_h_done = false;
     }
 }
 
 // L1: """@contextmanager (C7, SPEC.md 4.2): the body's exception thrown into the generator at its yield, which swallows it, lets it through, raises it again or raises another; a generator that does not yield or yields twice (RuntimeError); StopIteration from the body; return, break and continue out of the body; arguments, defaults, keyword-only and *args; a method; a generic function; @contextlib.contextmanager; nesting, several items, and use inside a generator; a @contextmanager function nested in a function, with and without captured locals; Generator[Y] with its defaults; a function of the program named like the generator the rewrite makes.""" import contextlib from collections.abc import Generator
-void __snk_start()
+void snk_h_start()
 {
     SNK_LIB_FRAME(void);
-    ::snk::contextlib_contextmanager::__snk_init();
+    ::snk::contextlib_contextmanager::snk_h_init();
     SNK_CHECK(1);
 }
 

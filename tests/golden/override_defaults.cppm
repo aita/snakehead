@@ -31,17 +31,17 @@ struct A : snakehead::Object {
     virtual void show(snakehead::Int x = 7);
 
     // L5: def f(self, x: int = 1, y: str = "a") -> str:
-    virtual snakehead::str snk_dflt_f__(snakehead::Int snk_mask__, snakehead::Int x,
+    virtual snakehead::str snk_h_dflt_f(snakehead::Int snk_h_mask, snakehead::Int x,
                                         snakehead::str y);
 
     // L8: def g(self, x: float = 1.5) -> float:
-    virtual double snk_dflt_g__(snakehead::Int snk_mask__, double x);
+    virtual double snk_h_dflt_g(snakehead::Int snk_h_mask, double x);
 
     // L11: def h(self, *, k: int = 0) -> int:
-    virtual snakehead::Int snk_dflt_h__(snakehead::Int snk_mask__, snakehead::Int k);
+    virtual snakehead::Int snk_h_dflt_h(snakehead::Int snk_h_mask, snakehead::Int k);
 
     // L14: def show(self, x: int = 7) -> None:
-    virtual void snk_dflt_show__(snakehead::Int snk_mask__, snakehead::Int x);
+    virtual void snk_h_dflt_show(snakehead::Int snk_h_mask, snakehead::Int x);
 
     void trace_fields(snakehead::Tracer&) const;
 };
@@ -64,17 +64,17 @@ struct B : A {
     void show(snakehead::Int x = 8) override;
 
     // L19: def f(self, x: int = 5, y: str = "a") -> str:
-    snakehead::str snk_dflt_f__(snakehead::Int snk_mask__, snakehead::Int x,
+    snakehead::str snk_h_dflt_f(snakehead::Int snk_h_mask, snakehead::Int x,
                                 snakehead::str y) override;
 
     // L22: def g(self, x: float = 2.5) -> float:
-    double snk_dflt_g__(snakehead::Int snk_mask__, double x) override;
+    double snk_h_dflt_g(snakehead::Int snk_h_mask, double x) override;
 
     // L25: def h(self, *, k: int = 3) -> int:
-    snakehead::Int snk_dflt_h__(snakehead::Int snk_mask__, snakehead::Int k) override;
+    snakehead::Int snk_h_dflt_h(snakehead::Int snk_h_mask, snakehead::Int k) override;
 
     // L28: def show(self, x: int = 8) -> None:
-    void snk_dflt_show__(snakehead::Int snk_mask__, snakehead::Int x) override;
+    void snk_h_dflt_show(snakehead::Int snk_h_mask, snakehead::Int x) override;
 
     void trace_fields(snakehead::Tracer& t) const;
 };
@@ -88,7 +88,7 @@ struct C : B {
     snakehead::str f(snakehead::Int x = 9, snakehead::str y = "c") override;
 
     // L33: def f(self, x: int = 9, y: str = "c") -> str:
-    snakehead::str snk_dflt_f__(snakehead::Int snk_mask__, snakehead::Int x,
+    snakehead::str snk_h_dflt_f(snakehead::Int snk_h_mask, snakehead::Int x,
                                 snakehead::str y) override;
 
     void trace_fields(snakehead::Tracer& t) const;
@@ -101,12 +101,12 @@ void through(A* a);
 void main();
 
 // override_defaults.py's top, which the initialisation runs.
-void __snk_top();
+void snk_h_top();
 
 // The module's initialisation (override_defaults.py's top): it runs once, at the first import of the module (again after one that raised).
-void __snk_init();
+void snk_h_init();
 
 // L55: main()
-void __snk_start();
+void snk_h_start();
 
 }  // namespace snk::override_defaults

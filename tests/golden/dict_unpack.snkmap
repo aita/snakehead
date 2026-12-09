@@ -10,11 +10,11 @@ file dict_unpack.impl.cpp dict_unpack.py
 34 11 print({**a, **b})
 39 12 print({**a, "b": 9, **b})
 47 13 print({"x": 1, **a, "a": 100})
-55 14 inferred = {**a, "z": 5}
-61 15 print(inferred)
-62 16 numbers: dict[int, str] = {1: "one", 2: "two"}
-65 17 print({**numbers, 3: "three"})
-70 18 empty: dict[str, int] = {}
-72 19 print({**empty, **a})
-77 20 print({**a, "a": 7}["a"], {**b}["b"])
-f 23 85 7 main
+56 14 inferred = {**a, "z": 5}
+62 15 print(inferred)
+63 16 numbers: dict[int, str] = {1: "one", 2: "two"}
+66 17 print({**numbers, 3: "three"})
+71 18 empty: dict[str, int] = {}
+73 19 print({**empty, **a})
+78 20 print({**a, "a": 7}["a"], {**b}["b"])
+f 23 86 7 main

@@ -33,11 +33,11 @@ void Payload::init_(snakehead::Int seed)
     static constexpr snakehead::Function fn_{"__init__", "forest.py", 18};
     SNK_FRAME(void);
     SNK_ENTER();
-    snakehead::list<snakehead::Int> __snk_comp_19_22;
-    for (std::int64_t __snk_v_k_19_22 = 0; __snk_v_k_19_22 < 8; __snk_v_k_19_22++) {
-        __snk_comp_19_22.append(seed * snakehead::Int(__snk_v_k_19_22) % 97);
+    snakehead::list<snakehead::Int> snk_h_comp_19_22;
+    for (std::int64_t snk_h_v_k_19_22 = 0; snk_h_v_k_19_22 < 8; snk_h_v_k_19_22++) {
+        snk_h_comp_19_22.append(seed * snakehead::Int(snk_h_v_k_19_22) % 97);
     }
-    values = snakehead::shaded(__snk_comp_19_22);
+    values = snakehead::shaded(snk_h_comp_19_22);
     label = snakehead::shaded(snakehead::format("p", seed));
 }
 
@@ -493,10 +493,10 @@ void downcasts(tree::TreeNode* root)
             // L173: print("marker under", type(parent(n)).__name__, "weight", n.weight())
             tree::TreeNode* parent_1 = snakehead::host_call(tree::parent, static_cast<Marker*>(n));
             SNK_CHECK(173);
-            snakehead::str tmp_1 = snakehead::type_attr_name(snakehead::type_of(parent_1));
+            snakehead::str snk_u = snakehead::type_attr_name(snakehead::type_of(parent_1));
             double weight_1 = static_cast<Marker*>(n)->weight();
             SNK_CHECK(173);
-            snakehead::print("marker under", tmp_1, "weight", weight_1);
+            snakehead::print("marker under", snk_u, "weight", weight_1);
         }
     }
     snakehead::print("items", items, "name length", names,
@@ -513,20 +513,20 @@ void boundary()
     static constexpr snakehead::Function fn_{"boundary", "forest.py", 178};
     SNK_FRAME(void);
     SNK_ENTER();
-    snakehead::list<snakehead::str> __snk_comp_180_12;
-    for (std::int64_t __snk_v_k_180_12 = -1; __snk_v_k_180_12 < 4; ) {
+    snakehead::list<snakehead::str> snk_h_comp_180_12;
+    for (std::int64_t snk_h_v_k_180_12 = -1; snk_h_v_k_180_12 < 4; ) {
         SNK_SAFEPOINT(180);
-        const std::int64_t __snk_v_k_180_12_end_1 = snakehead::range_block_end(__snk_v_k_180_12, 4,
+        const std::int64_t snk_h_v_k_180_12_end_1 = snakehead::range_block_end(snk_h_v_k_180_12, 4,
                                                                                1);
-        for (; __snk_v_k_180_12 < __snk_v_k_180_12_end_1; __snk_v_k_180_12++) {
+        for (; snk_h_v_k_180_12 < snk_h_v_k_180_12_end_1; snk_h_v_k_180_12++) {
             // L180: [kind_name(k) for k in range(-1, 4)]
             snakehead::str kind_name_1 = snakehead::str(snakehead::host_call(tree::kind_name,
-                                                                             __snk_v_k_180_12));
+                                                                             snk_h_v_k_180_12));
             SNK_CHECK(180);
-            __snk_comp_180_12.append(kind_name_1);
+            snk_h_comp_180_12.append(kind_name_1);
         }
     }
-    snakehead::list<snakehead::str> kinds = __snk_comp_180_12;
+    snakehead::list<snakehead::str> kinds = snk_h_comp_180_12;
     snakehead::print("kinds", kinds);
     // L182: print("count", count_in("abcabcab", "ab"), count_in("héllo wörld ö", "ö"), count_in("aaaa", "aa"))
     std::int64_t count_in_1 = snakehead::host_call(tree::count_in, "abcabcab", "ab");

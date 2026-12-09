@@ -36,20 +36,20 @@ let identifier base =
 
 let module_name file = identifier (Filename.remove_extension (Filename.basename file))
 
-(* The C++ name of a module whose own name the C++ side cannot use: "__snk_u_" and the name, the
-   form Names.cpp gives a Python name it must escape and which no Python module's name becomes
-   (a module time_.py is time_, not this: the standard module time and a module of the program
-   named time_ would be one namespace). *)
-let escaped s = "__snk_u_" ^ s
+(* The C++ name of a module whose own name the C++ side cannot use: "snk_u_" and the name, the
+   form Names.cpp gives a Python name it must escape (Names.escape) and which no Python module's
+   name becomes (a module time_.py is time_, not this: the standard module time and a module of
+   the program named time_ would be one namespace; a module snk_u_main.py is escaped again). *)
+let escaped s = Names.escape s
 
 (* A top-level module's C++ name: main.py's would be the entry point's file and module (main.py is
-   the C++ module __snk_u_main), and snakehead_impl.py would be built to the object of the
+   the C++ module snk_u_main), and snakehead_impl.py would be built to the object of the
    runtime's implementation unit (snakehead_impl.o:). Its namespace is apart from the C
    library's names in any case (Hir.namespace_of). *)
 let top_level s = if s = "main" || s = "snakehead_impl" then escaped s else s
 
 (* A dotted Python module name as a C++ module name: each part an identifier, without the
-   double underscores C++ reserves (a package's __main__ is __snk_u_main). *)
+   double underscores C++ reserves (a package's __main__ is snk_u_main). *)
 let cpp_module_name pyname =
   let part p =
     if p = "__main__" then escaped "main"

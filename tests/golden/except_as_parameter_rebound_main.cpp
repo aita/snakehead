@@ -5,5 +5,5 @@ import except_as_parameter_rebound;
 
 int main(int argc, char** argv)
 {
-    return snakehead::run_main(snk::except_as_parameter_rebound::__snk_start, argc, argv);
+    return snakehead::run_main(snk::except_as_parameter_rebound::snk_h_start, argc, argv);
 }

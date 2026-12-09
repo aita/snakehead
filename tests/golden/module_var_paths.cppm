@@ -26,11 +26,11 @@ struct Skip : snakehead::Exception {
 };
 
 inline snakehead::str MODE{};
-inline bool __snk_set_MODE{};
+inline bool snk_h_set_MODE{};
 inline snakehead::str OTHER{};
-inline bool __snk_set_OTHER{};
+inline bool snk_h_set_OTHER{};
 inline snakehead::Int ITEM{};
-inline bool __snk_set_ITEM{};
+inline bool snk_h_set_ITEM{};
 inline snakehead::Int VALUE{};
 inline snakehead::list<snakehead::Int> WHOLE = snakehead::list<snakehead::Int>::of_object(nullptr);
 inline snakehead::Int CFG{};
@@ -45,20 +45,20 @@ snakehead::str report();
 void main();
 
 // The module variables that hold references: roots of the collector.
-inline void __snk_trace(snakehead::Tracer& __snk_tracer, void*) noexcept
+inline void snk_h_trace(snakehead::Tracer& snk_h_tracer, void*) noexcept
 {
-    snakehead::trace(__snk_tracer, MODE);
-    snakehead::trace(__snk_tracer, OTHER);
-    snakehead::trace(__snk_tracer, WHOLE);
+    snakehead::trace(snk_h_tracer, MODE);
+    snakehead::trace(snk_h_tracer, OTHER);
+    snakehead::trace(snk_h_tracer, WHOLE);
 }
 
 // module_var_paths.py's top, which the initialisation runs.
-void __snk_top();
+void snk_h_top();
 
 // The module's initialisation (module_var_paths.py's top): it runs once, at the first import of the module (again after one that raised).
-void __snk_init();
+void snk_h_init();
 
 // L17: if len(sys.argv) < 100:
-void __snk_start();
+void snk_h_start();
 
 }  // namespace snk::module_var_paths

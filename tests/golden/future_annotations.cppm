@@ -73,10 +73,10 @@ struct Node_walk final : snakehead::Generator<Node*, snakehead::NoneType, snakeh
     explicit Node_walk(Node* self);
 
     // The machine: runs to the next yield (true) or to the end (false).
-    bool __snk_step(Node*& out);
+    bool snk_h_step(Node*& out);
 
     // next() without the running link: for a loop over the generator call, which nothing else holds.
-    SNK_ALWAYS_INLINE bool __snk_next(Node*& out);
+    SNK_ALWAYS_INLINE bool snk_h_next(Node*& out);
 
     // The next value into `out`, or false when the generator is finished.
     bool next(Node*& out) override;

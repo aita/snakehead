@@ -113,10 +113,10 @@ struct values final : snakehead::Generator<snakehead::Any, snakehead::NoneType, 
     values();
 
     // The machine: runs to the next yield (true) or to the end (false).
-    bool __snk_step(snakehead::Any& out);
+    bool snk_h_step(snakehead::Any& out);
 
     // next() without the running link: for a loop over the generator call, which nothing else holds.
-    SNK_ALWAYS_INLINE bool __snk_next(snakehead::Any& out);
+    SNK_ALWAYS_INLINE bool snk_h_next(snakehead::Any& out);
 
     // The next value into `out`, or false when the generator is finished.
     bool next(snakehead::Any& out) override;

@@ -5,5 +5,5 @@ import override_defaults;
 
 int main(int argc, char** argv)
 {
-    return snakehead::run_main(snk::override_defaults::__snk_start, argc, argv);
+    return snakehead::run_main(snk::override_defaults::snk_h_start, argc, argv);
 }

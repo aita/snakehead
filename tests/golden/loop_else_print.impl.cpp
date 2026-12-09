@@ -24,16 +24,16 @@ snakehead::Int find(snakehead::list<snakehead::Int> xs, snakehead::Int x)
     static constexpr snakehead::Function fn_{"find", "loop_else_print.py", 7};
     SNK_FRAME(snakehead::Int);
     SNK_ENTER();
-    bool __snk_broke8_4 = false;
+    bool snk_h_broke8_4 = false;
     for (std::int64_t i = 0; i < snakehead::len(xs); i++) {
         SNK_SAFEPOINT(8);
         if (xs.unchecked(i) == x) {
             snakehead::print("found at", i);
-            __snk_broke8_4 = true;
+            snk_h_broke8_4 = true;
             break;
         }
     }
-    if (!__snk_broke8_4) {
+    if (!snk_h_broke8_4) {
         return -1;
     }
     // L14: return xs.index(x)
@@ -49,16 +49,16 @@ snakehead::Int first_square_above(snakehead::Int n)
     SNK_FRAME(snakehead::Int);
     SNK_ENTER();
     snakehead::Int k = 0;
-    bool __snk_broke19_4 = false;
+    bool snk_h_broke19_4 = false;
     while (k * k <= n) {
         SNK_SAFEPOINT(19);
         k += 1;
         if (k > 100) {
-            __snk_broke19_4 = true;
+            snk_h_broke19_4 = true;
             break;
         }
     }
-    if (!__snk_broke19_4) {
+    if (!snk_h_broke19_4) {
         snakehead::print("found without a break");
     }
     return k * k;
@@ -85,31 +85,31 @@ void main()
     for (snakehead::list<snakehead::Int> row : snakehead::list<snakehead::list<snakehead::Int>>{snakehead::list<snakehead::Int>{1, 2},
                                                                                                 snakehead::list<snakehead::Int>{3, 4}}) {
         SNK_SAFEPOINT(31);
-        bool __snk_broke32_8 = false;
+        bool snk_h_broke32_8 = false;
         for (snakehead::Int v : row) {
             SNK_SAFEPOINT(32);
             if (v == 2) {
-                __snk_broke32_8 = true;
+                snk_h_broke32_8 = true;
                 break;
             }
         }
-        if (!__snk_broke32_8) {
+        if (!snk_h_broke32_8) {
             snakehead::print("row without 2:", row);
         }
     }
-    bool __snk_broke37_4 = false;
+    bool snk_h_broke37_4 = false;
     for (snakehead::Int a : snakehead::list<snakehead::Int>{1, 2, 3}) {
         SNK_SAFEPOINT(37);
         for (snakehead::Int b : snakehead::list<snakehead::Int>{10, 20}) {
             SNK_SAFEPOINT(38);
         }
         if (a == 2) {
-            __snk_broke37_4 = true;
+            snk_h_broke37_4 = true;
             break;
         }
         snakehead::print("after inner", a);
     }
-    if (!__snk_broke37_4) {
+    if (!snk_h_broke37_4) {
         snakehead::print("not reached");
     }
     snakehead::list<snakehead::Int> none;

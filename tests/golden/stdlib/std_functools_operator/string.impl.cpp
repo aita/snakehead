@@ -50,11 +50,11 @@ snakehead::str capwords(snakehead::str s, std::variant<snakehead::str, std::mono
     snakehead::str joiner = sep.index() == 1 ||
                             *std::get_if<0>(&sep) == "" ? " " : *std::get_if<0>(&sep);
     // L37: return joiner.join([w.capitalize() for w in words])
-    snakehead::list<snakehead::str> __snk_comp_37_23;
-    for (snakehead::str __snk_v_w_37_23 : words) {
-        __snk_comp_37_23.append(__snk_v_w_37_23.capitalize());
+    snakehead::list<snakehead::str> snk_h_comp_37_23;
+    for (snakehead::str snk_h_v_w_37_23 : words) {
+        snk_h_comp_37_23.append(snk_h_v_w_37_23.capitalize());
     }
-    return joiner.join(__snk_comp_37_23);
+    return joiner.join(snk_h_comp_37_23);
 }
 
 }  // namespace snk::string

@@ -1,7 +1,7 @@
 snakehead-interface 1
-module cyclepkg.__snk_u_main (cyclepkg/__main__.py)
+module cyclepkg.snk_u_main (cyclepkg/__main__.py)
 imports cyclepkg cyclepkg.world
 def main() -> None: may raise RecursionError, KeyboardInterrupt; may allocate
 def $init() -> None: may raise RecursionError; noalloc
 def $start() -> None: may raise RecursionError, KeyboardInterrupt; may allocate
-cpp-interface 543b0e1723e54a6cefe4927d0674339c
+cpp-interface 59536636cb7da40deefb248f8ea77efd

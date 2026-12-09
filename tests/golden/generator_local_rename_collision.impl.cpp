@@ -73,14 +73,14 @@ bool steps::body_2(snakehead::str& out)
 }
 
 // The machine: runs to the next yield (true) or to the end (false).
-bool steps::__snk_step(snakehead::str& out)
+bool steps::snk_h_step(snakehead::str& out)
 {
     [[maybe_unused]] static constexpr snakehead::Function fn_{"steps",
                                                               "generator_local_rename_collision.py",
                                                               8};
-    const int __snk_resume = state;
+    const int snk_h_resume = state;
     state = snakehead::running_state;
-    switch (__snk_resume) {
+    switch (snk_h_resume) {
     case snakehead::running_state:
         return snakehead::detail::already_running();
     case 0:
@@ -153,7 +153,7 @@ bool steps::__snk_step(snakehead::str& out)
 }
 
 // next() without the running link: for a loop over the generator call, which nothing else holds.
-SNK_ALWAYS_INLINE bool steps::__snk_next(snakehead::str& out)
+SNK_ALWAYS_INLINE bool steps::snk_h_next(snakehead::str& out)
 {
     if (!snakehead::resume()) {
         if (state != snakehead::running_state)
@@ -162,7 +162,7 @@ SNK_ALWAYS_INLINE bool steps::__snk_next(snakehead::str& out)
     }
     snakehead::activation depth_;
     snakehead::resuming(this);
-    return snakehead::suspending(this, __snk_step(out));
+    return snakehead::suspending(this, snk_h_step(out));
 }
 
 // The next value into `out`, or false when the generator is finished.
@@ -170,13 +170,13 @@ bool steps::next(snakehead::str& out)
 {
     snakehead::RunningLink running_;
     snakehead::link_running(this, running_);
-    const bool yielded_ = __snk_next(out);
+    const bool yielded_ = snk_h_next(out);
     snakehead::unlink_running(running_);
     return yielded_;
 }
 
 // Lets go of the exceptions it kept, when it has finished.
-void steps::__snk_release()
+void steps::snk_h_release()
 {
     this->exc_ = nullptr;
     hexc_1 = nullptr;
@@ -220,7 +220,7 @@ void main()
     ::snk::generator_local_rename_collision::steps* steps_1 = snakehead::make<::snk::generator_local_rename_collision::steps>(snakehead::list<snakehead::str>{"1",
                                                                                                                                                               "a",
                                                                                                                                                               "b"});
-    while (steps_1->__snk_next(s)) {
+    while (steps_1->snk_h_next(s)) {
         SNK_SAFEPOINT(22);
         snakehead::print(s);
     }
@@ -228,7 +228,7 @@ void main()
 }
 
 // generator_local_rename_collision.py's top, which the initialisation runs.
-void __snk_top()
+void snk_h_top()
 {
     static constexpr snakehead::Function fn_{"<module>", "generator_local_rename_collision.py", 1};
     SNK_FRAME(void);
@@ -238,24 +238,24 @@ void __snk_top()
 }
 
 // The module's initialisation (generator_local_rename_collision.py's top): it runs once, at the first import of the module (again after one that raised).
-void __snk_init()
+void snk_h_init()
 {
-    static bool __snk_done = false;
-    if (__snk_done) {
+    static bool snk_h_done = false;
+    if (snk_h_done) {
         return;
     }
-    __snk_done = true;
-    __snk_top();
+    snk_h_done = true;
+    snk_h_top();
     if (snakehead::raised()) {
-        __snk_done = false;
+        snk_h_done = false;
     }
 }
 
 // L26: main()
-void __snk_start()
+void snk_h_start()
 {
     SNK_LIB_FRAME(void);
-    ::snk::generator_local_rename_collision::__snk_init();
+    ::snk::generator_local_rename_collision::snk_h_init();
     SNK_CHECK(26);
 }
 

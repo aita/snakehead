@@ -5,5 +5,5 @@ import exception_chaining;
 
 int main(int argc, char** argv)
 {
-    return snakehead::run_main(snk::exception_chaining::__snk_start, argc, argv);
+    return snakehead::run_main(snk::exception_chaining::snk_h_start, argc, argv);
 }

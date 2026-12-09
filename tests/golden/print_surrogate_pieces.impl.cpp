@@ -38,7 +38,7 @@ void main()
 }
 
 // print_surrogate_pieces.py's top, which the initialisation runs.
-void __snk_top()
+void snk_h_top()
 {
     static constexpr snakehead::Function fn_{"<module>", "print_surrogate_pieces.py", 1};
     SNK_FRAME(void);
@@ -48,24 +48,24 @@ void __snk_top()
 }
 
 // The module's initialisation (print_surrogate_pieces.py's top): it runs once, at the first import of the module (again after one that raised).
-void __snk_init()
+void snk_h_init()
 {
-    static bool __snk_done = false;
-    if (__snk_done) {
+    static bool snk_h_done = false;
+    if (snk_h_done) {
         return;
     }
-    __snk_done = true;
-    __snk_top();
+    snk_h_done = true;
+    snk_h_top();
     if (snakehead::raised()) {
-        __snk_done = false;
+        snk_h_done = false;
     }
 }
 
 // L14: main()
-void __snk_start()
+void snk_h_start()
 {
     SNK_LIB_FRAME(void);
-    ::snk::print_surrogate_pieces::__snk_init();
+    ::snk::print_surrogate_pieces::snk_h_init();
     SNK_CHECK(14);
 }
 

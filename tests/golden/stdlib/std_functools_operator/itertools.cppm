@@ -80,16 +80,16 @@ struct accumulate final : snakehead::Generator<T, snakehead::NoneType, snakehead
     bool body_1(T& out);
 
     // The machine: runs to the next yield (true) or to the end (false).
-    bool __snk_step(T& out);
+    bool snk_h_step(T& out);
 
     // next() without the running link: for a loop over the generator call, which nothing else holds.
-    SNK_ALWAYS_INLINE bool __snk_next(T& out);
+    SNK_ALWAYS_INLINE bool snk_h_next(T& out);
 
     // The next value into `out`, or false when the generator is finished.
     bool next(T& out) override;
 
     // Lets go of the exceptions it kept, when it has finished.
-    void __snk_release();
+    void snk_h_release();
 
     void trace_fields(snakehead::Tracer& t) const;
 };
@@ -141,11 +141,11 @@ template <class T> bool accumulate<T>::body_1(T& out)
 }
 
 // The machine: runs to the next yield (true) or to the end (false).
-template <class T> bool accumulate<T>::__snk_step(T& out)
+template <class T> bool accumulate<T>::snk_h_step(T& out)
 {
-    const int __snk_resume = state;
+    const int snk_h_resume = state;
     state = snakehead::running_state;
-    switch (__snk_resume) {
+    switch (snk_h_resume) {
     case snakehead::running_state:
         return snakehead::detail::already_running();
     case 0:
@@ -190,10 +190,10 @@ template <class T> bool accumulate<T>::__snk_step(T& out)
 }
 
 // next() without the running link: for a loop over the generator call, which nothing else holds.
-template <class T> SNK_ALWAYS_INLINE bool accumulate<T>::__snk_next(T& out)
+template <class T> SNK_ALWAYS_INLINE bool accumulate<T>::snk_h_next(T& out)
 {
     snakehead::resuming(this);
-    return snakehead::suspending(this, __snk_step(out));
+    return snakehead::suspending(this, snk_h_step(out));
 }
 
 // The next value into `out`, or false when the generator is finished.
@@ -201,13 +201,13 @@ template <class T> bool accumulate<T>::next(T& out)
 {
     snakehead::RunningLink running_;
     snakehead::link_running(this, running_);
-    const bool yielded_ = __snk_next(out);
+    const bool yielded_ = snk_h_next(out);
     snakehead::unlink_running(running_);
     return yielded_;
 }
 
 // Lets go of the exceptions it kept, when it has finished.
-template <class T> void accumulate<T>::__snk_release()
+template <class T> void accumulate<T>::snk_h_release()
 {
     this->exc_ = nullptr;
     hexc_1 = nullptr;

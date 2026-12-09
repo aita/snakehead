@@ -72,7 +72,7 @@ snakehead::Int counted()
     static constexpr snakehead::Function fn_{"counted", "tables.py", 41};
     SNK_FRAME(snakehead::Int);
     SNK_ENTER();
-    ::snk::lazy::__snk_init();
+    ::snk::lazy::snk_h_init();
     SNK_CHECK(42);
     ::snk::lazy::calls.append(snakehead::len(::snk::lazy::calls));
     return snakehead::len(::snk::lazy::calls);
@@ -96,12 +96,12 @@ void main()
     SNK_CHECK(52);
     snakehead::str where_1 = walker_1->where();
     SNK_CHECK(52);
-    snakehead::str tmp_1 = ::snk::registry::HERO->name;
+    snakehead::str snk_u = ::snk::registry::HERO->name;
     ::snk::registry::Player* player_1 = snakehead::init(snakehead::make<::snk::registry::Player>(),
                                                         "z");
     SNK_CHECK(52);
-    snakehead::str tmp_2 = player_1->name;
-    snakehead::print(where_1, tmp_1, tmp_2, snakehead::len(::snk::registry::REGISTRY));
+    snakehead::str snk_u_1 = player_1->name;
+    snakehead::print(where_1, snk_u, snk_u_1, snakehead::len(::snk::registry::REGISTRY));
     ::snk::tables::NAMES.append("c");
     // L54: print(NAMES, LOOKUP, area(), START)
     snakehead::Int area_1 = ::snk::tables::area();
@@ -121,25 +121,25 @@ void main()
 }
 
 // tables.py's top, which the initialisation runs.
-void __snk_top()
+void snk_h_top()
 {
     static constexpr snakehead::Function fn_{"<module>", "tables.py", 1};
     SNK_FRAME(void);
     SNK_ENTER();
-    ::snk::registry::__snk_init();
+    ::snk::registry::snk_h_init();
     SNK_CHECK(9);
-    ::snk::rules::__snk_init();
+    ::snk::rules::snk_h_init();
     SNK_CHECK(11);
     ::snk::tables::ORIGIN = Vec{1, 2};
     ::snk::tables::NAMES = snakehead::shaded(snakehead::list<snakehead::str>{"a", "b"});
     ::snk::tables::SIZES = std::pair<snakehead::Int, snakehead::Int>{3, 4};
     ::snk::tables::SCALE = 2.5;
-    snakehead::dict<snakehead::str, snakehead::Int> __snk_comp_24_9;
-    for (snakehead::str __snk_v_n_24_9 : ::snk::tables::NAMES) {
+    snakehead::dict<snakehead::str, snakehead::Int> snk_h_comp_24_9;
+    for (snakehead::str snk_h_v_n_24_9 : ::snk::tables::NAMES) {
         SNK_SAFEPOINT(24);
-        __snk_comp_24_9.set(__snk_v_n_24_9, snakehead::len(__snk_v_n_24_9) * 2);
+        snk_h_comp_24_9.set(snk_h_v_n_24_9, snakehead::len(snk_h_v_n_24_9) * 2);
     }
-    ::snk::tables::LOOKUP = snakehead::shaded(__snk_comp_24_9);
+    ::snk::tables::LOOKUP = snakehead::shaded(snk_h_comp_24_9);
     ::snk::tables::_hidden = snakehead::shaded(snakehead::list<snakehead::Int>{10});
     // L26: START = log("tables")
     snakehead::Int log_1 = ::snk::registry::log("tables");
@@ -149,29 +149,29 @@ void __snk_top()
 }
 
 // The module's initialisation (tables.py's top): it runs once, at the first import of the module (again after one that raised).
-void __snk_init()
+void snk_h_init()
 {
-    static bool __snk_done = false;
-    if (__snk_done) {
+    static bool snk_h_done = false;
+    if (snk_h_done) {
         return;
     }
-    __snk_done = true;
-    static bool __snk_rooted = false;
-    if (!__snk_rooted) {
-        __snk_rooted = true;
-        snakehead::add_root_tracer(&__snk_trace, nullptr);
+    snk_h_done = true;
+    static bool snk_h_rooted = false;
+    if (!snk_h_rooted) {
+        snk_h_rooted = true;
+        snakehead::add_root_tracer(&snk_h_trace, nullptr);
     }
-    __snk_top();
+    snk_h_top();
     if (snakehead::raised()) {
-        __snk_done = false;
+        snk_h_done = false;
     }
 }
 
 // L47: def main() -> None:
-void __snk_start()
+void snk_h_start()
 {
     SNK_LIB_FRAME(void);
-    ::snk::tables::__snk_init();
+    ::snk::tables::snk_h_init();
     SNK_CHECK(47);
     ::snk::tables::main();
     SNK_CHECK(47);

@@ -67,12 +67,12 @@ snakehead::str classify(snakehead::Int n);
 void main();
 
 // system_exit.py's top, which the initialisation runs.
-void __snk_top();
+void snk_h_top();
 
 // The module's initialisation (system_exit.py's top): it runs once, at the first import of the module (again after one that raised).
-void __snk_init();
+void snk_h_init();
 
 // L72: main() print("not reached")
-void __snk_start();
+void snk_h_start();
 
 }  // namespace snk::system_exit

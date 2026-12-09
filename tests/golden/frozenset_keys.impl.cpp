@@ -39,12 +39,12 @@ void main()
     snakehead::dict<std::int32_t, snakehead::str> keys = snakehead::dict<std::int32_t, snakehead::str>{{static_cast<std::int32_t>(3), "x"},
                                                                                                        {static_cast<std::int32_t>(-1), "y"}};
     // L11: print(keys, keys[i32(3)], frozenset([i32(1)]) == frozenset([i32(1)]))
-    snakehead::str tmp_1 = keys[static_cast<std::int32_t>(3)];
+    snakehead::str snk_u = keys[static_cast<std::int32_t>(3)];
+    snakehead::frozenset<std::int32_t> tmp_1 = snakehead::frozenset_of(snakehead::list<std::int32_t>{static_cast<std::int32_t>(1)});
+    SNK_CHECK(11);
     snakehead::frozenset<std::int32_t> tmp_2 = snakehead::frozenset_of(snakehead::list<std::int32_t>{static_cast<std::int32_t>(1)});
     SNK_CHECK(11);
-    snakehead::frozenset<std::int32_t> tmp_3 = snakehead::frozenset_of(snakehead::list<std::int32_t>{static_cast<std::int32_t>(1)});
-    SNK_CHECK(11);
-    snakehead::print(keys, tmp_1, tmp_2 == tmp_3);
+    snakehead::print(keys, snk_u, tmp_1 == tmp_2);
 }
 
 }  // namespace snk::frozenset_keys
