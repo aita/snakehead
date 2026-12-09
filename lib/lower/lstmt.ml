@@ -461,6 +461,7 @@ and aug fx sx ?read (s : stmt) (target : C.expr) (target_h : expr) op (x : expr)
     | RShift -> C.Call (C.Id "snakehead::rshift", [ a; C.Call (C.Id "snakehead::Int", [ b ]) ])
     | BitAnd | BitOr | BitXor when (match target_h.ty with TEnum _ -> true | _ -> false) ->
       C.Bin (binop_text op, a, b)   (* Flag values: the enum's own operators *)
+    | BitAnd | BitOr | BitXor when target_h.ty = TBool -> C.Call (C.Id "bool", [ C.Bin (binop_text op, a, b) ])   (* b &= c of bools *)
     | BitAnd | BitOr | BitXor -> C.Bin (binop_text op, a, C.Call (C.Id "snakehead::Int", [ b ]))
     | _ -> C.Bin (binop_text op, a, b)
   in

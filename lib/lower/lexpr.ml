@@ -797,6 +797,9 @@ and lexpr_shape fx sx ?(text = false) (e : expr) : C.stmt list * C.expr * ik =
       let both = (match (a.e, b.e) with (Str _ | Int _), (Str _ | Int _) -> true | _ -> false) in
       (pre, C.Bin (binop_text op, (if both then as_str_object a ca else ca), (if both then as_str_object b cb else cb)), KNone)
     end
+    else if e.ty = TBool then
+      (* bool & bool: C++ promotes to int, which would print as one *)
+      (pre, C.Call (C.Id "bool", [ C.Bin (binop_text op, ca, cb) ]), KNone)
     else (pre, C.Bin (binop_text op, ca, cb), KNone))
   | Neg a when fixed_int_ty e.ty ->
     let pre, x = lexpr fx sx a in

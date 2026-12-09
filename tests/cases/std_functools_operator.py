@@ -19,6 +19,20 @@ def main() -> None:
     print(operator.add(2, 3), operator.add(0.5, 0.25), operator.add("x", "y"), operator.sub(7, 10), operator.mul(2.5, 4.0))
     print(operator.truediv(7, 2), operator.truediv(1.0, 4.0), operator.floordiv(-7, 2), operator.mod(-7, 3), operator.mod(7.5, -2.0))
     print(operator.neg(5), operator.neg(-0.0), operator.and_(12, 10), operator.or_(12, 10), operator.xor(12, 10))
+    # & | ^ of two bools is a bool
+    print(operator.and_(True, False), operator.or_(True, False), operator.xor(True, True), operator.xor(False, True))
+    print(operator.and_(1, 3), operator.or_(2, 8), operator.xor(5, 3))
+    # a constrained type parameter given a bool and an int (or an int and a float) takes their join
+    print(operator.and_(True, 1), operator.and_(1, True), operator.or_(False, 2), operator.xor(True, 3))
+    print(reduce(operator.and_, [True, False]), reduce(operator.or_, [True, False]), reduce(operator.xor, [True, True, True]))
+    print(operator.add(1, 2.0), operator.add(2.5, 1), operator.add(1, 2), operator.add(True, 2.5))
+    b = True
+    c = False
+    b &= c
+    c |= True
+    c ^= True
+    print(b, c)
+    print(True & False, True | False, True ^ True, [x & y for x in (True, False) for y in (True, False)])
     print(operator.invert(5), operator.lshift(1, 10), operator.rshift(-1024, 3), operator.index(42))
     print(string.ascii_letters, string.digits, string.hexdigits, string.octdigits)
     print(repr(string.whitespace), string.punctuation, len(string.printable))

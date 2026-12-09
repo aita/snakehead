@@ -73,24 +73,34 @@ void powers()
     SNK_CHECK(15);
     snakehead::print(tmp_7, show_3, tmp_9, tmp_10, tmp_11, show_4);
     // L16: print(math.log(1.0), show(math.log(10.0)), math.log(8.0, 2.0), show(math.log(100, 10)), math.log(inf))
-    double log_1 = ::snk::math::log(1.0, std::variant<double,
-                                    std::monostate>{std::in_place_index<1>});
+    double log_1 = ::snk::math::log(std::variant<double,
+                                    snakehead::Int>{std::in_place_index<0>, 1.0},
+                                    std::variant<double, snakehead::Int,
+                                    std::monostate>{std::in_place_index<2>});
     SNK_CHECK(16);
-    double log_2 = ::snk::math::log(10.0, std::variant<double,
-                                    std::monostate>{std::in_place_index<1>});
+    double log_2 = ::snk::math::log(std::variant<double,
+                                    snakehead::Int>{std::in_place_index<0>, 10.0},
+                                    std::variant<double, snakehead::Int,
+                                    std::monostate>{std::in_place_index<2>});
     SNK_CHECK(16);
     snakehead::str show_5 = ::snk::std_math::show(log_2);
     SNK_CHECK(16);
-    double log_3 = ::snk::math::log(8.0, std::variant<double,
+    double log_3 = ::snk::math::log(std::variant<double,
+                                    snakehead::Int>{std::in_place_index<0>, 8.0},
+                                    std::variant<double, snakehead::Int,
                                     std::monostate>{std::in_place_index<0>, 2.0});
     SNK_CHECK(16);
-    double log_4 = ::snk::math::log(100.0, std::variant<double,
-                                    std::monostate>{std::in_place_index<0>, 10.0});
+    double log_4 = ::snk::math::log(std::variant<double,
+                                    snakehead::Int>{std::in_place_index<1>, 100},
+                                    std::variant<double, snakehead::Int,
+                                    std::monostate>{std::in_place_index<1>, 10});
     SNK_CHECK(16);
     snakehead::str show_6 = ::snk::std_math::show(log_4);
     SNK_CHECK(16);
-    double log_5 = ::snk::math::log(::snk::math::inf, std::variant<double,
-                                    std::monostate>{std::in_place_index<1>});
+    double log_5 = ::snk::math::log(std::variant<double,
+                                    snakehead::Int>{std::in_place_index<0>, ::snk::math::inf},
+                                    std::variant<double, snakehead::Int,
+                                    std::monostate>{std::in_place_index<2>});
     SNK_CHECK(16);
     snakehead::print(log_1, show_5, log_3, show_6, log_5);
     // L17: print(math.log2(1024.0), math.log10(1000.0), math.log10(1e-5), show(math.log1p(1e-10)), math.log2(3) > 1.5)
@@ -132,13 +142,16 @@ void powers()
     SNK_CHECK(19);
     snakehead::print(tmp_23, tmp_24, tmp_25, tmp_26, tmp_27);
     // L20: print(math.isnan(math.log(nan)), math.isnan(math.pow(nan, 1.0)))
-    double log_6 = ::snk::math::log(::snk::math::nan, std::variant<double,
-                                    std::monostate>{std::in_place_index<1>});
+    double log_6 = ::snk::math::log(std::variant<double,
+                                    snakehead::Int>{std::in_place_index<0>, ::snk::math::nan},
+                                    std::variant<double, snakehead::Int,
+                                    std::monostate>{std::in_place_index<2>});
     SNK_CHECK(20);
     bool snk_u = snakehead::math::isnan(log_6);
     double tmp_28 = snakehead::math::pow(::snk::math::nan, 1.0);
     SNK_CHECK(20);
-    snakehead::print(snk_u, snakehead::math::isnan(tmp_28));
+    bool snk_u_1 = snakehead::math::isnan(tmp_28);
+    snakehead::print(snk_u, snk_u_1);
 }
 
 // L23: def trigonometry() -> None:

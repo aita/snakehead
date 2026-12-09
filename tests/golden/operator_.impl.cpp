@@ -22,27 +22,6 @@ import snakehead;
 
 namespace snk::operator_ {
 
-// L85: def and_(a: int, b: int, /) -> int:
-// a & b
-snakehead::Int and_(snakehead::Int a, snakehead::Int b)
-{
-    return a & b;
-}
-
-// L90: def or_(a: int, b: int, /) -> int:
-// a | b
-snakehead::Int or_(snakehead::Int a, snakehead::Int b)
-{
-    return a | b;
-}
-
-// L95: def xor(a: int, b: int, /) -> int:
-// a ^ b
-snakehead::Int xor_(snakehead::Int a, snakehead::Int b)
-{
-    return a ^ b;
-}
-
 // L100: def invert(a: int, /) -> int:
 // ~a
 snakehead::Int invert(snakehead::Int a)

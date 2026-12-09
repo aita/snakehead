@@ -9,5 +9,5 @@ static constexpr snakehead::Function snk_module_{"<module>", "std_functools_oper
 
 int main(int argc, char** argv)
 {
-    return snakehead::run_main(snk::std_functools_operator::main, argc, argv, &snk_module_, 43);
+    return snakehead::run_main(snk::std_functools_operator::main, argc, argv, &snk_module_, 57);
 }

@@ -73,6 +73,40 @@ def ast_compare_paths(snakehead: Path) -> int:
     return failed
 
 
+def invalid_utf8_source(snakehead: Path) -> int:
+    """A source that is not valid UTF-8 is an error as in CPython, in a string and in a
+    comment, whatever the command; a byte order mark and valid non-ASCII text are not. A surrogate
+    (ED A0 80) in a string is CPython's error too; in a comment CPython accepts it, and Snakehead is
+    stricter (a labelled difference: any byte sequence that is not UTF-8 is an error)."""
+    bad = [
+        ("string", b'def main() -> None:\n    print("bad \xff")\n', 2, "\\xff"),
+        ("comment", b"# \xc3\xa9\n# fine\n# bad \xe3\x81\n", 3, "\\xe3"),
+        ("overlong", b"x: int = 1  # \xc0\xaf\n", 1, "\\xc0"),
+        ("surrogate", b'x = "\xed\xa0\x80"\n', 1, "\\xed"),
+        ("surrogate_comment", b"# \xed\xa0\x80\n", 1, "\\xed"),   # stricter than CPython, see above
+    ]
+    failed = 0
+    with tempfile.TemporaryDirectory() as tmp:
+        for name, data, line, byte in bad:
+            src = Path(tmp) / f"{name}.py"
+            src.write_bytes(data)
+            for command in ("check", "cpp", "fmt"):
+                r = subprocess.run([str(snakehead), command, str(src)], capture_output=True, text=True, cwd=ROOT,
+                                   stdin=subprocess.DEVNULL)
+                want = f"{name}.py:{line}:1: error: Non-UTF-8 code starting with '{byte}' on line {line}"
+                if r.returncode == 0 or want not in r.stderr:
+                    print(f"FAIL snakehead {command} of invalid UTF-8 ({name}): expected {want!r}, got {r.stderr!r}")
+                    failed += 1
+        good = Path(tmp) / "good.py"
+        good.write_bytes(b'\xef\xbb\xbf# caf\xc3\xa9\nx: str = "\xe3\x81\x82"\n')
+        r = subprocess.run([str(snakehead), "check", str(good)], capture_output=True, text=True, cwd=ROOT,
+                           stdin=subprocess.DEVNULL)
+        if r.returncode != 0:
+            print(f"FAIL snakehead check of valid UTF-8 with a byte order mark: {r.stderr!r}")
+            failed += 1
+    return failed
+
+
 def object_collisions(snakehead: Path) -> int:
     """Two units that would write one object file are refused, in both the module and the header
     form: the linker would drop one (a source basename twice, or a module named <program>_main
@@ -124,6 +158,7 @@ def main() -> int:
     failed += quiet_build(args.snakehead)
     failed += ast_compare_paths(args.snakehead)
     failed += object_collisions(args.snakehead)
+    failed += invalid_utf8_source(args.snakehead)
     return 1 if failed else 0
 
 

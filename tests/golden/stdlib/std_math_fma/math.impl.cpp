@@ -37,20 +37,20 @@ import snakehead;
 
 namespace snk::math {
 
-// L356: def fma(x: float, y: float, z: float, /) -> float:
+// L375: def fma(x: float, y: float, z: float, /) -> float:
 // x * y + z, rounded once.
 double fma(double x, double y, double z)
 {
     SNK_LIB_FRAME(double);
-    // L356: def fma(x: float, y: float, z: float, /) -> float:
+    // L375: def fma(x: float, y: float, z: float, /) -> float:
     //           """x * y + z, rounded once."""
     //           ...
     double tmp_1 = snakehead::math::fma(x, y, z);
-    SNK_CHECK(356);
+    SNK_CHECK(375);
     return tmp_1;
 }
 
-// L415: def isnan(x: float, /) -> bool:
+// L434: def isnan(x: float, /) -> bool:
 // Whether x is a nan.
 bool isnan(double x)
 {

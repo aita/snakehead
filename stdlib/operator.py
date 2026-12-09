@@ -82,18 +82,18 @@ def neg[T: (int, float)](a: T, /) -> T:
     return -a
 
 
-def and_(a: int, b: int, /) -> int:
-    """a & b"""
+def and_[T: (bool, int)](a: T, b: T, /) -> T:
+    """a & b: a bool of two bools, as in CPython"""
     return a & b
 
 
-def or_(a: int, b: int, /) -> int:
-    """a | b"""
+def or_[T: (bool, int)](a: T, b: T, /) -> T:
+    """a | b: a bool of two bools, as in CPython"""
     return a | b
 
 
-def xor(a: int, b: int, /) -> int:
-    """a ^ b"""
+def xor[T: (bool, int)](a: T, b: T, /) -> T:
+    """a ^ b: a bool of two bools, as in CPython"""
     return a ^ b
 
 

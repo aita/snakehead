@@ -82,15 +82,34 @@ def expm1(x: float, /) -> float:
 def _log(x: float, /) -> float: ...
 
 
+def _ln(x: int | float) -> float:
+    """The natural logarithm of x; an int not above zero is CPython's domain error, whose message
+    (for an int) does not name the value, where a float's does."""
+    if isinstance(x, int):
+        if x <= 0:
+            raise ValueError("expected a positive input")
+        return _log(float(x))
+    return _log(x)
+
+
+# the int forms first (an int is converted to a float otherwise, and the message names it)
+@overload
+def log(x: int, /) -> float: ...
 @overload
 def log(x: float, /) -> float: ...
 @overload
+def log(x: int, base: int, /) -> float: ...
+@overload
+def log(x: int, base: float, /) -> float: ...
+@overload
+def log(x: float, base: int, /) -> float: ...
+@overload
 def log(x: float, base: float, /) -> float: ...
-def log(x: float, base: float | None = None, /) -> float:
+def log(x: int | float, base: int | float | None = None, /) -> float:
     """The natural logarithm of x, or the logarithm of x to the base."""
     if base is None:
-        return _log(x)
-    return _log(x) / _log(base)
+        return _ln(x)
+    return _ln(x) / _ln(base)
 
 
 @cpp("snakehead::math::log2", pure=True)

@@ -1,0 +1,78 @@
+#!/bin/bash
+# Writes lib/semantic/c_macros.ml: the names of the preprocessor macros a program's C++ would meet.
+# Every identifier of the generated code that is one of them is escaped (Names.cpp), so a
+# Python `M_PI`, `EINVAL` or `DBL_MAX` builds. The list is the union of the macros defined once the
+# runtime's own headers and the C and C++ system headers it includes are preprocessed
+#
+#   - on Linux (glibc, libstdc++): clang -dM -E -x c++ -std=c++20;
+#   - against the MSVC CRT and the Windows SDK, as the runtime includes them (WIN32_LEAN_AND_MEAN,
+#     NOMINMAX): clang --target=x86_64-pc-windows-msvc, when the MSVC and Windows SDK headers are
+#     found (MSVC_INCLUDE, UCRT_INCLUDE, UM_INCLUDE, SHARED_INCLUDE name them; the defaults are a
+#     Visual Studio 2022 Community and the Windows Kits on C:, seen from WSL). Without them the
+#     Windows names would be missing: the script says so and stops, unless WITHOUT_WINDOWS=1.
+#
+# Not covered: the macOS SDK's headers (not available where this is run): a name only they define
+# (TARGET_OS_*, ...) is not escaped there.
+#
+#     tools/gen_c_macros.sh [CLANG]        (from snakehead/, rewrites lib/semantic/c_macros.ml)
+set -e
+cd "$(dirname "$0")/.."
+CC=${1:-clang}
+tmp=$(mktemp -d)
+trap 'rm -rf $tmp' EXIT
+
+STD="cstdint cstdlib cstdio cstring cmath cfloat climits cerrno cctype cwchar cwctype clocale
+     csignal csetjmp cstdarg cstddef ctime cassert cinttypes cfenv string vector algorithm utility
+     tuple variant string_view limits atomic thread mutex condition_variable chrono memory map
+     unordered_map unordered_set optional array iterator charconv bit new type_traits
+     initializer_list compare functional random math.h float.h limits.h errno.h stdint.h inttypes.h
+     signal.h setjmp.h stdio.h stdlib.h string.h wchar.h ctype.h assert.h stdarg.h stddef.h
+     stdbool.h fenv.h time.h locale.h malloc.h"
+POSIX="dlfcn.h unistd.h execinfo.h unwind.h fcntl.h sys/types.h sys/stat.h sys/time.h sys/mman.h
+       sys/resource.h sys/select.h sys/socket.h sys/wait.h netinet/in.h arpa/inet.h pthread.h
+       sched.h poll.h dirent.h termios.h langinfo.h"
+WIN="windows.h dbghelp.h intrin.h io.h process.h direct.h"
+
+# the source to preprocess: each header if present, then the runtime's own
+unit() {   # $1 = headers, $2 = file
+  {
+    for h in $1; do echo "#if __has_include(<$h>)"; echo "#include <$h>"; echo "#endif"; done
+    for h in runtime/include/snakehead/*.hpp; do echo "#include \"$PWD/$h\""; done
+  } > "$2"
+}
+# the names of the macros of a preprocessed unit, object-like and function-like
+# (not the reserved forms, "__" and an underscore and a capital, which Names.cpp escapes anyway)
+names() { sed -n 's/^#define \([A-Za-z_][A-Za-z0-9_]*\).*/\1/p' | grep -v -e '^__' -e '^_[A-Z]' || true; }
+
+unit "$STD $POSIX" $tmp/linux.cpp
+$CC -x c++ -std=c++20 -dM -E -w -I runtime/include -I gc/include $tmp/linux.cpp | names > $tmp/linux
+
+: > $tmp/windows
+MSVC=${MSVC_INCLUDE:-$(ls -d "/mnt/c/Program Files/Microsoft Visual Studio/2022/"*/VC/Tools/MSVC/*/include 2>/dev/null | tail -1)}
+KIT=$(ls -d "/mnt/c/Program Files (x86)/Windows Kits/10/Include/"*/ucrt 2>/dev/null | tail -1)
+KIT=${KIT%/ucrt}
+UCRT=${UCRT_INCLUDE:-$KIT/ucrt}; UM=${UM_INCLUDE:-$KIT/um}; SHARED=${SHARED_INCLUDE:-$KIT/shared}
+if [ -n "$MSVC" ] && [ -d "$MSVC" ] && [ -d "$UCRT" ] && [ -d "$UM" ]; then
+  # the runtime defines these two before <windows.h> (runtime/src/core.cpp)
+  { echo "#define WIN32_LEAN_AND_MEAN"; echo "#define NOMINMAX"; } > $tmp/win.cpp
+  unit "$STD $WIN" $tmp/win_body.cpp
+  cat $tmp/win_body.cpp >> $tmp/win.cpp
+  $CC --target=x86_64-pc-windows-msvc -x c++ -std=c++20 -fms-compatibility -fms-extensions -dM -E -w \
+      -I runtime/include -I gc/include -isystem "$MSVC" -isystem "$UCRT" -isystem "$UM" -isystem "$SHARED" \
+      $tmp/win.cpp | names > $tmp/windows
+elif [ -z "$WITHOUT_WINDOWS" ]; then
+  echo "gen_c_macros.sh: the MSVC and Windows SDK headers are not found (MSVC_INCLUDE, UCRT_INCLUDE, UM_INCLUDE, SHARED_INCLUDE): the Windows names would be missing; WITHOUT_WINDOWS=1 goes on without them" >&2
+  exit 1
+fi
+
+LC_ALL=C sort -u $tmp/linux $tmp/windows > $tmp/names
+{
+  echo "(* The preprocessor macros the generated C++ meets, one name each: written by"
+  echo "   tools/gen_c_macros.sh (Linux and the MSVC CRT with the Windows SDK; not macOS); do not edit."
+  echo "   Names.cpp escapes a Python name found here. *)"
+  echo
+  echo "let names = ["
+  sed 's/.*/  "&";/' $tmp/names
+  echo "]"
+} > lib/semantic/c_macros.ml
+wc -l lib/semantic/c_macros.ml

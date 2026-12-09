@@ -113,17 +113,26 @@ template <class T> T neg(T a)
     return -a;
 }
 
-// L85: def and_(a: int, b: int, /) -> int:
-// a & b
-snakehead::Int and_(snakehead::Int a, snakehead::Int b);
+// L85: def and_[T: (bool, int)](a: T, b: T, /) -> T:
+// a & b: a bool of two bools, as in CPython
+template <class T> T and_(T a, T b)
+{
+    return a & b;
+}
 
-// L90: def or_(a: int, b: int, /) -> int:
-// a | b
-snakehead::Int or_(snakehead::Int a, snakehead::Int b);
+// L90: def or_[T: (bool, int)](a: T, b: T, /) -> T:
+// a | b: a bool of two bools, as in CPython
+template <class T> T or_(T a, T b)
+{
+    return a | b;
+}
 
-// L95: def xor(a: int, b: int, /) -> int:
-// a ^ b
-snakehead::Int xor_(snakehead::Int a, snakehead::Int b);
+// L95: def xor[T: (bool, int)](a: T, b: T, /) -> T:
+// a ^ b: a bool of two bools, as in CPython
+template <class T> T xor_(T a, T b)
+{
+    return a ^ b;
+}
 
 // L100: def invert(a: int, /) -> int:
 // ~a

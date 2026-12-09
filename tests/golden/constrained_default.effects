@@ -1,0 +1,3 @@
+scale: noraise; may allocate: line 6 allocates a list
+shift: noraise; noalloc
+main: noraise; may allocate: line 14 allocates a list

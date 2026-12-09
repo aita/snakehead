@@ -20,13 +20,19 @@ let cpp_keywords =
     "SNK_FRAME"; "SNK_LIB_FRAME"; "SNK_ENTER"; "SNK_ENTER_POLL"; "SNK_SAFEPOINT"; "SNK_POLL"; "SNK_CHECK"; "SNK_REQUIRE"; "SNK_PASS"; "SNK_RAISE";
     (* members every class struct has *)
     "gc_type"; "trace_fields";
-    (* macros of the C and C++ standard headers *)
-    "NULL"; "EOF"; "errno"; "assert"; "stdin"; "stdout"; "stderr"; "offsetof"; "setjmp"; "longjmp";
-    "va_start"; "va_arg"; "va_end"; "va_copy"; "BUFSIZ"; "FILENAME_MAX"; "CHAR_BIT"; "RAND_MAX";
-    "EXIT_SUCCESS"; "EXIT_FAILURE"; "CLOCKS_PER_SEC"; "SIZE_MAX"; "PTRDIFF_MAX"; "WCHAR_MAX";
-    "INT8_MIN"; "INT8_MAX"; "INT16_MIN"; "INT16_MAX"; "INT32_MIN"; "INT32_MAX"; "INT64_MIN"; "INT64_MAX";
-    "UINT8_MAX"; "UINT16_MAX"; "UINT32_MAX"; "UINT64_MAX"; "INT_MIN"; "INT_MAX"; "UINT_MAX";
-    "LONG_MIN"; "LONG_MAX"; "LLONG_MIN"; "LLONG_MAX"; "HUGE_VAL"; "INFINITY"; "NAN"; "EDOM"; "ERANGE" ]
+    (* a function of the C library the macros below do not cover *)
+    "longjmp" ]
+
+(* The preprocessor macros of the headers the generated code and the runtime include: a
+   name of one is escaped as a keyword is, since a macro replaces the identifier wherever it is
+   written (`M_PI`, `DBL_MAX`, `EINVAL`, `SEEK_SET`, `stdin`). The list is generated
+   (tools/gen_c_macros.sh). *)
+let macros : (string, unit) Hashtbl.t =
+  let t = Hashtbl.create 4096 in
+  List.iter (fun n -> Hashtbl.replace t n ()) C_macros.names;
+  t
+
+let is_cpp_keyword name = List.mem name cpp_keywords || Hashtbl.mem macros name
 
 (* C++ reserves ([lex.name]) every identifier holding "__" anywhere and every one beginning
    with an underscore and a capital letter (and, at global scope, one beginning with an
@@ -85,7 +91,7 @@ let is_upper c = c >= 'A' && c <= 'Z'
    (and_, class_) meet nothing. *)
 let python_keywords = [ "and"; "assert"; "break"; "class"; "continue"; "else"; "for"; "if"; "import"; "not"; "or"; "return"; "try"; "while" ]
 
-let keyword_name stem = List.mem stem cpp_keywords && not (List.mem stem python_keywords)
+let keyword_name stem = is_cpp_keyword stem && not (List.mem stem python_keywords)
 
 (* The stems of the members a struct the compiler writes gets: a class's for its dunder methods
    and the methods @dataclass generates (Lexpr.method_cpp_name: __repr__ -> repr_, __init__ ->
@@ -134,7 +140,7 @@ let cpp name =
   else if reserved name then
     if b > 0 || keyword_name stem then escape name
     else stem ^ "_"
-  else if a > 0 then name
-  else if b = 0 then (if List.mem name cpp_keywords then name ^ "_" else name)
+  else if a > 0 then (if a = 1 && b = 0 && is_cpp_keyword name then escape name else name)   (* _environ, _doserrno *)
+  else if b = 0 then (if is_cpp_keyword name then name ^ "_" else name)
   else if is_upper stem.[0] || keyword_name stem || List.mem stem member_stems then escape name
   else name

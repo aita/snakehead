@@ -569,8 +569,28 @@ let check_coding src =
     first
 
 (* The tokens and the comments (the trivia snakehead fmt keeps; the parser never sees them). *)
+(* A source that is not valid UTF-8, in a string, a comment or anywhere else, is an error as in CPython:
+   its message names the first byte of the bad sequence and its line. A BOM is skipped. *)
+let check_utf8 src =
+  let n = String.length src in
+  let rec go i line =
+    if i < n then
+      match src.[i] with
+      | '\n' -> go (i + 1) (line + 1)
+      | c when Char.code c < 0x80 -> go (i + 1) line
+      | c ->
+        let d = String.get_utf_8_uchar src i in
+        if Uchar.utf_decode_is_valid d then go (i + Uchar.utf_decode_length d) line
+        else
+          raise (Diag.Error ({ Ast.line; col = 0; end_line = line; end_col = 0 },
+                             Printf.sprintf "Non-UTF-8 code starting with '\\x%02x' on line %d, but no encoding declared; see https://peps.python.org/pep-0263/ for details" (Char.code c) line))
+  in
+  go (if n >= 3 && String.sub src 0 3 = "\xEF\xBB\xBF" then 3 else 0) 1
+
+(* The tokens and the comments (the trivia snakehead fmt keeps; the parser never sees them). *)
 let tokenize_with_trivia ~parse_expr src =
   check_coding src;
+  check_utf8 src;
   let start = if String.length src >= 3 && String.sub src 0 3 = "\xEF\xBB\xBF" then 3 else 0 in
   let st = make ~parse_expr src ~start ~stop:(String.length src) ~line:1 ~bol:start ~expr_mode:false in
   scan st;

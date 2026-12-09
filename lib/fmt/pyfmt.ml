@@ -195,8 +195,10 @@ let rec needs_parens ~parent (e : expr) =
   | Tuple _ -> if tuple_parenthesized e then Never else Multiline
   | GeneratorExp _ -> Never
   | NamedExpr _ -> (match parent with P_assign | P_return | P_other -> Always | _ -> Never)
-  (* `return (yield from g)`: Python's grammar has no `return yield ...` *)
-  | Yield _ | YieldFrom _ -> (match parent with P_return -> Always | _ -> Never)
+  (* a yield is written without parentheses only as a statement and as the value of an assignment
+     (`x = yield`): a `return`, a lambda body, a condition, an iterable, a context manager and the
+     value of another yield all need them *)
+  | Yield _ | YieldFrom _ -> (match parent with P_assign | P_expr_stmt -> Never | _ -> Always)
   | Slice _ | FormattedValue _ -> Never
 
 (* Ruff's test for splitting an expression at its own brackets instead of adding

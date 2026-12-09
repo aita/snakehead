@@ -1092,8 +1092,10 @@ and check_binop fs loc op (a : expr) (b : expr) =
     let numbers = List.for_all (fun c -> c = TInt || c = TFloat) cs in
     if List.mem op [ A.Div; A.FloorDiv; A.Mod ] && not numbers then
       error loc "/ // %% on a value of the constrained type parameter %s are supported only where its types are int and float" (ty_name a.ty);
-    if not (List.mem op [ A.Add; A.Sub; A.Mult; A.Div; A.FloorDiv; A.Mod ]) then
-      error loc "only + - * / // %% are supported yet on a value of the constrained type parameter %s" (ty_name a.ty);
+    (* & | ^ where every type is an int or a bool (operator.and_ keeps bool) *)
+    let bitwise = List.mem op [ A.BitAnd; A.BitOr; A.BitXor ] && List.for_all (fun c -> c = TInt || c = TBool) cs in
+    if not (bitwise || List.mem op [ A.Add; A.Sub; A.Mult; A.Div; A.FloorDiv; A.Mod ]) then
+      error loc "only + - * / // %% (and & | ^ where the types are int and bool) are supported yet on a value of the constrained type parameter %s" (ty_name a.ty);
     if op = A.Div then mk (Arith (op, a, b)) TFloat loc   (* a float for an int and a float alike *)
     else begin
     List.iter (fun c ->
@@ -1132,6 +1134,9 @@ and check_binop fs loc op (a : expr) (b : expr) =
     error loc "operators on the constrained type parameter %s are not supported here: a body is checked once per combination of the constraints only where every type parameter in scope (the class's, the method's own, a generator's) is constrained (C++ has no partial specialisation of a member or class template)" n
   | TVar _, _ | _, TVar _ -> error loc "operators on a value of a type parameter are not supported (give it a bound: def f[T: int])"
   | TInt, TInt -> int_binop loc op a b
+  | TBool, TBool when op = A.BitAnd || op = A.BitOr || op = A.BitXor ->
+    (* & | ^ of two bools is a bool, as in CPython and mypy *)
+    mk (Arith (op, a, b)) TBool loc
   | (TInt | TFloat), (TInt | TFloat) -> (
     warn_always_raises loc op b;
     match op with
@@ -3956,6 +3961,13 @@ and infer_generic fs ?home ?(method_ = false) loc name (tps : A.type_param list)
     | TClass g when g.origin = None && g.tparams == tps -> TClass (instantiate g (List.map (fun (_, m) -> TVar m) fresh))
     | t -> map_ty rename t in
   let bound : (string * ty) list ref = ref [] in
+  let bounds = type_param_bounds (home_env fs home) tps in
+  (* a constrained type parameter given a bool and an int (or an int and a float) takes their
+     join where it meets the constraints, as mypy solves it: and_(True, 1) is an int *)
+  let tower = function TBool -> Some 0 | TInt -> Some 1 | TFloat -> Some 2 | _ -> None in
+  let tower_param m = match List.find_opt (fun (_, m') -> m' = m) fresh with
+    | Some (orig, _) -> (match List.assoc_opt orig bounds with Some (TConstraints _) -> true | _ -> false)
+    | None -> false in
   let open_ t = List.exists (fun (_, m) -> mentions_var m t) fresh in
   let rec subst = function
     | TVar n as t when List.exists (fun (_, m) -> m = n) fresh -> (match List.assoc_opt n !bound with Some b -> b | None -> t)
@@ -3991,7 +4003,10 @@ and infer_generic fs ?home ?(method_ = false) loc name (tps : A.type_param list)
       ~bind:(fun n t ->
           match List.assoc_opt n !bound with
           | None -> if t = TNone then error a.loc "None cannot tell the type of %s" (ty_name (TVar n)); bound := (n, t) :: !bound
-          | Some b -> if not (equal_ty b t) then error a.loc "expected %s, got %s" (ty_name b) (ty_name t))
+          | Some b when equal_ty b t -> ()
+          | Some b when tower_param n && tower b <> None && tower t <> None ->
+            if compare (tower t) (tower b) > 0 then bound := (n, t) :: List.remove_assoc n !bound
+          | Some b -> error a.loc "expected %s, got %s" (ty_name b) (ty_name t))
       ~leaf:(fun p t ->
           if not (open_ p) && not (assignable ~target:p t) then error a.loc "expected %s, got %s" (ty_name p) (ty_name t)
           else if open_ p then error a.loc "expected %s, got %s" (ty_name (subst p)) (ty_name t)) in
@@ -3999,7 +4014,11 @@ and infer_generic fs ?home ?(method_ = false) loc name (tps : A.type_param list)
   (* a lambda whose parameter types are still open, or a generic function given as a value, is
      checked after the other arguments, which may fix them (takewhile(lambda x: x < 5, xs)); the
      arguments keep their order otherwise *)
-  let pt_of i how = let p = List.nth params i in subst (rename (if how = `One then p.pty else item_ty p.pty)) in
+  let pt_of i how =
+    let p = List.nth params i in
+    match rename (if how = `One then p.pty else item_ty p.pty) with
+    | TVar m when tower_param m -> TVar m   (* stays open: a later argument may widen it *)
+    | t -> subst t in
   let generic_fn n = match lookup_local fs n, global_of fs n with
     | None, Some (GFunc { fast = { type_params = _ :: _; _ }; _ }) -> true | _ -> false in
   let later (_, (i, (a : A.expr), how)) = (match a.desc with
@@ -4035,7 +4054,6 @@ and infer_generic fs ?home ?(method_ = false) loc name (tps : A.type_param list)
       | Some t -> t
       | None -> error loc "the type of %s could not be inferred from the arguments" (List.assoc m (List.map (fun (a, b) -> (b, a)) fresh))) fresh in
   (* bounds and constraints: what a call binds a type parameter to must meet them *)
-  let bounds = type_param_bounds (home_env fs home) tps in
   List.iter2 (fun (orig, _) t ->
       match List.assoc_opt orig bounds with
       | Some (TBound (TClass p)) when is_protocol p && t = TAny ->
@@ -4058,7 +4076,13 @@ and infer_generic fs ?home ?(method_ = false) loc name (tps : A.type_param list)
   List.iter (fun (i, ((a : A.expr), (x : expr), how)) ->
       let pt = subst (rename (List.nth params i).pty) in
       match how with
-      | `One -> slots.(i) <- Some (expect_ty a.loc ~target:pt x)
+      | `One ->
+        (* a standard function's constrained parameter joined to int or float: a bool or an int
+           argument is converted as a standard module's argument is (std_float) *)
+        let x = match (rename (List.nth params i).pty, pt) with
+          | TVar m, (TInt | TFloat) when tower_param m && Option.fold ~none:false ~some:Stdmods.is_std_module home -> std_float pt x
+          | _ -> x in
+        slots.(i) <- Some (expect_ty a.loc ~target:pt x)
       | `Item -> pack := (expect_ty a.loc ~target:(item_ty pt) x, false) :: !pack
       | `Spread ->
         let t = item_ty pt in

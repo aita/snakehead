@@ -10,7 +10,8 @@ def exp(x: float) -> float: may raise ValueError, OverflowError; noalloc
 def exp2(x: float) -> float: may raise ValueError, OverflowError; noalloc
 def expm1(x: float) -> float: may raise ValueError, OverflowError; noalloc
 def _log(x: float) -> float: may raise ValueError, OverflowError; noalloc
-def log(x: float, base: float | None) -> float: may raise ValueError, OverflowError, ZeroDivisionError; noalloc
+def _ln(x: float | int) -> float: may raise ValueError, OverflowError; noalloc
+def log(x: float | int, base: float | int | None) -> float: may raise ValueError, OverflowError, ZeroDivisionError; noalloc
 def log2(x: float) -> float: may raise ValueError, OverflowError; noalloc
 def log10(x: float) -> float: may raise ValueError, OverflowError; noalloc
 def log1p(x: float) -> float: may raise ValueError, OverflowError; noalloc
@@ -73,4 +74,4 @@ def isqrt(n: int) -> int: may raise ValueError, ZeroDivisionError; noalloc
 def comb(n: int, k: int) -> int: may raise ValueError, MemoryError, IndexError, ZeroDivisionError; may allocate; escapes k
 def perm(n: int, k: int | None) -> int: may raise ValueError; noalloc
 def $init() -> None: may raise ValueError; noalloc
-cpp-interface eb192e907130d36fea70075af644649d
+cpp-interface 1b0575aa8c0696060e611aa67a9f01c2
