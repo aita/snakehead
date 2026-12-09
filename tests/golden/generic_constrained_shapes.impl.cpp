@@ -12,8 +12,9 @@
 // (Holder.pair, Plain.mix): each combination is an overload of a hidden member, the constrained
 // types concrete and the rest still template parameters, and the method forwards to it.
 // - A plain generic method on a class whose type parameters are all constrained (Box.bump): each
-// combination of the class's is an explicit specialisation of the member template for that
-// class, still a template of the method's own parameters.
+// combination of the class's is an overload of a hidden member template, told apart by a first
+// argument naming the class's type arguments (snakehead::type_args<T>), still a template of the
+// method's own parameters (MSVC's module form linked no explicit specialisation of it).
 // - A generator with only some type parameters constrained (doubles): each combination is a
 // partial specialisation of the generator's class template.
 //
@@ -37,10 +38,28 @@ const snakehead::Descriptor Plain::descriptor{"Plain", nullptr, &Plain::gc_type,
                                               snakehead::Kind::Class, 0,
                                               snakehead::object_offset_of<Plain>};
 
-// L53: def main() -> None:
+// L39: def __init__(self, x: T) -> None:
+template <> void Box<snakehead::Int>::init_(snakehead::Int x)
+{
+    static constexpr snakehead::Function fn_{"__init__", "generic_constrained_shapes.py", 39};
+    SNK_FRAME(void);
+    SNK_ENTER();
+    this->x = snakehead::shaded(x * 2);
+}
+
+// L39: def __init__(self, x: T) -> None:
+template <> void Box<double>::init_(double x)
+{
+    static constexpr snakehead::Function fn_{"__init__", "generic_constrained_shapes.py", 39};
+    SNK_FRAME(void);
+    SNK_ENTER();
+    this->x = snakehead::shaded(x * 2.0);
+}
+
+// L54: def main() -> None:
 void main()
 {
-    static constexpr snakehead::Function fn_{"main", "generic_constrained_shapes.py", 53};
+    static constexpr snakehead::Function fn_{"main", "generic_constrained_shapes.py", 54};
     SNK_FRAME(void);
     SNK_ENTER();
     snakehead::stack<Holder<snakehead::str>> holder_obj;
@@ -49,56 +68,56 @@ void main()
     snakehead::stack<Box<snakehead::Int>> box_obj;
     snakehead::stack<Box<double>> box_obj_1;
     Holder<snakehead::str>* h = snakehead::init(holder_obj.make(), "x");
-    SNK_CHECK(54);
-    // L55: print(h.twice(5), h.twice(1.5))
+    SNK_CHECK(55);
+    // L56: print(h.twice(5), h.twice(1.5))
     snakehead::Int twice_1 = h->twice<snakehead::Int>(5);
-    SNK_CHECK(55);
+    SNK_CHECK(56);
     double twice_2 = h->twice<double>(1.5);
-    SNK_CHECK(55);
+    SNK_CHECK(56);
     snakehead::print(twice_1, twice_2);
-    // L56: print(h.pair(2, "v"), h.pair(0.5, 3, n=4))
+    // L57: print(h.pair(2, "v"), h.pair(0.5, 3, n=4))
     snakehead::Int pair_1 = h->pair<snakehead::Int, snakehead::str>(2, "v", 1);
-    SNK_CHECK(56);
+    SNK_CHECK(57);
     double pair_2 = h->pair<double, snakehead::Int>(0.5, 3, 4);
-    SNK_CHECK(56);
+    SNK_CHECK(57);
     snakehead::print(pair_1, pair_2);
-    // L57: print(Plain().mix(3, [1]), Plain().mix(2.5, "s"))
+    // L58: print(Plain().mix(3, [1]), Plain().mix(2.5, "s"))
     snakehead::Int mix_1 = plain_obj.make()->mix<snakehead::Int, snakehead::list<snakehead::Int>>(3,
                                                                                                   snakehead::list<snakehead::Int>{1});
-    SNK_CHECK(57);
+    SNK_CHECK(58);
     double mix_2 = plain_obj_1.make()->mix<double, snakehead::str>(2.5, "s");
-    SNK_CHECK(57);
+    SNK_CHECK(58);
     snakehead::print(mix_1, mix_2);
     Box<snakehead::Int>* b = snakehead::init(box_obj.make(), 3);
-    SNK_CHECK(58);
-    // L59: print(b.bump("a"))
-    snakehead::Int bump_1 = b->bump<snakehead::str>("a");
     SNK_CHECK(59);
+    // L60: print(b.bump("a"))
+    snakehead::Int bump_1 = b->bump<snakehead::str>("a");
+    SNK_CHECK(60);
     snakehead::print(bump_1);
     Box<double>* c = snakehead::init(box_obj_1.make(), 1.5);
-    SNK_CHECK(60);
-    // L61: print(c.bump(7), c.bump([1.0]))
+    SNK_CHECK(61);
+    // L62: print(c.bump(7), c.bump([1.0]))
     double bump_2 = c->bump<snakehead::Int>(7);
-    SNK_CHECK(61);
+    SNK_CHECK(62);
     double bump_3 = c->bump<snakehead::list<double>>(snakehead::list<double>{1.0});
-    SNK_CHECK(61);
+    SNK_CHECK(62);
     snakehead::print(bump_2, bump_3);
     snakehead::Int v;
     ::snk::generic_constrained_shapes::doubles<snakehead::Int, snakehead::str>* doubles_1 = snakehead::make<::snk::generic_constrained_shapes::doubles<snakehead::Int, snakehead::str>>(2,
                                                                                                                                                                                         "a");
     while (doubles_1->snk_h_next(v)) {
-        SNK_SAFEPOINT(62);
+        SNK_SAFEPOINT(63);
         snakehead::print(v);
     }
-    SNK_CHECK(62);
+    SNK_CHECK(63);
     double w;
     ::snk::generic_constrained_shapes::doubles<double, snakehead::Int>* doubles_2 = snakehead::make<::snk::generic_constrained_shapes::doubles<double, snakehead::Int>>(1.5,
                                                                                                                                                                         3);
     while (doubles_2->snk_h_next(w)) {
-        SNK_SAFEPOINT(64);
+        SNK_SAFEPOINT(65);
         snakehead::print(w);
     }
-    SNK_CHECK(64);
+    SNK_CHECK(65);
 }
 
 }  // namespace snk::generic_constrained_shapes

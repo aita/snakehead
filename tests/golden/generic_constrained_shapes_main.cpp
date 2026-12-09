@@ -9,5 +9,5 @@ static constexpr snakehead::Function snk_module_{"<module>", "generic_constraine
 
 int main(int argc, char** argv)
 {
-    return snakehead::run_main(snk::generic_constrained_shapes::main, argc, argv, &snk_module_, 69);
+    return snakehead::run_main(snk::generic_constrained_shapes::main, argc, argv, &snk_module_, 70);
 }

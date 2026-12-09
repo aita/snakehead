@@ -174,6 +174,9 @@ PROGRAMS += [
     # `from typing import TYPE_CHECKING` and `if TYPE_CHECKING:`: a's import of shapes (and of
     # b, which imports a) is for types only, so it does not run and is no run-time cycle
     ("typechecking", "tests/modules/typechecking/tcheck_main.py", "tests/modules/typechecking/tcheck_main.py", []),
+    # a constrained generic class's combinations used from another module: MSVC's module form
+    # linked none of their explicit specialisations
+    ("constrained", "tests/modules/constrained/constrained.py", "tests/modules/constrained/constrained.py", []),
 ]
 
 # import cycles (PR 4b: one C++ unit per cycle, its modules initialised in CPython's order):

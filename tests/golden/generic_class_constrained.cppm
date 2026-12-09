@@ -262,226 +262,53 @@ template <class T> const snakehead::Descriptor Pair<T>::descriptor{"Pair", nullp
                                                                    snakehead::Kind::Class, 0,
                                                                    snakehead::object_offset_of<Pair<T>>};
 // L11: def __init__(self, x: T) -> None:
-template <> inline void Box<snakehead::Int>::init_(snakehead::Int x)
-{
-    static constexpr snakehead::Function fn_{"__init__", "generic_class_constrained.py", 11};
-    SNK_FRAME(void);
-    SNK_ENTER();
-    this->x = snakehead::shaded(x * 2);
-}
+template <> void Box<snakehead::Int>::init_(snakehead::Int x);
 // L11: def __init__(self, x: T) -> None:
-template <> inline void Box<double>::init_(double x)
-{
-    static constexpr snakehead::Function fn_{"__init__", "generic_class_constrained.py", 11};
-    SNK_FRAME(void);
-    SNK_ENTER();
-    this->x = snakehead::shaded(x * 2.0);
-}
+template <> void Box<double>::init_(double x);
 // L14: def twice(self) -> T:
-template <> inline snakehead::Int Box<snakehead::Int>::twice()
-{
-    static constexpr snakehead::Function fn_{"twice", "generic_class_constrained.py", 14};
-    SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
-    return x * 2;
-}
+template <> snakehead::Int Box<snakehead::Int>::twice();
 // L14: def twice(self) -> T:
-template <> inline double Box<double>::twice()
-{
-    static constexpr snakehead::Function fn_{"twice", "generic_class_constrained.py", 14};
-    SNK_FRAME(double);
-    SNK_ENTER();
-    return x * 2.0;
-}
+template <> double Box<double>::twice();
 // L17: def bump(self) -> None:
-template <> inline void Box<snakehead::Int>::bump()
-{
-    static constexpr snakehead::Function fn_{"bump", "generic_class_constrained.py", 17};
-    SNK_FRAME(void);
-    SNK_ENTER();
-    x = snakehead::shaded(x + 1);
-}
+template <> void Box<snakehead::Int>::bump();
 // L17: def bump(self) -> None:
-template <> inline void Box<double>::bump()
-{
-    static constexpr snakehead::Function fn_{"bump", "generic_class_constrained.py", 17};
-    SNK_FRAME(void);
-    SNK_ENTER();
-    x = snakehead::shaded(x + 1.0);
-}
+template <> void Box<double>::bump();
 // L20: def show(self) -> str:
-template <> inline snakehead::str Box<snakehead::Int>::show()
-{
-    static constexpr snakehead::Function fn_{"show", "generic_class_constrained.py", 20};
-    SNK_FRAME(snakehead::str);
-    SNK_ENTER();
-    // L21: return "twice=" + str(self.twice())
-    snakehead::Int twice_1 = twice();
-    SNK_CHECK(21);
-    return "twice=" + snakehead::to_str(twice_1);
-}
+template <> snakehead::str Box<snakehead::Int>::show();
 // L20: def show(self) -> str:
-template <> inline snakehead::str Box<double>::show()
-{
-    static constexpr snakehead::Function fn_{"show", "generic_class_constrained.py", 20};
-    SNK_FRAME(snakehead::str);
-    SNK_ENTER();
-    // L21: return "twice=" + str(self.twice())
-    double twice_1 = twice();
-    SNK_CHECK(21);
-    return "twice=" + snakehead::to_str(twice_1);
-}
+template <> snakehead::str Box<double>::show();
 // L34: def sum2(self) -> T:
-template <> inline snakehead::Int Acc<snakehead::Int>::sum2()
-{
-    static constexpr snakehead::Function fn_{"sum2", "generic_class_constrained.py", 34};
-    SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
-    snakehead::Int t = items[0] * 2;
-    for (snakehead::Int x : items.slice(1, std::int64_t{9223372036854775807})) {
-        SNK_SAFEPOINT(36);
-        t = t + x;
-    }
-    return t;
-}
+template <> snakehead::Int Acc<snakehead::Int>::sum2();
 // L34: def sum2(self) -> T:
-template <> inline double Acc<double>::sum2()
-{
-    static constexpr snakehead::Function fn_{"sum2", "generic_class_constrained.py", 34};
-    SNK_FRAME(double);
-    SNK_ENTER();
-    double t = items[0] * 2.0;
-    for (double x : items.slice(1, std::int64_t{9223372036854775807})) {
-        SNK_SAFEPOINT(36);
-        t = t + x;
-    }
-    return t;
-}
+template <> double Acc<double>::sum2();
 // L42: def __init__(self, x: T, y: U) -> None:
-template <> inline void Grid<snakehead::Int, snakehead::Int>::init_(snakehead::Int x,
-                                                                    snakehead::Int y)
-{
-    static constexpr snakehead::Function fn_{"__init__", "generic_class_constrained.py", 42};
-    SNK_FRAME(void);
-    SNK_ENTER();
-    this->x = snakehead::shaded(x * 2);
-    this->y = snakehead::shaded(y * 3);
-}
+template <> void Grid<snakehead::Int, snakehead::Int>::init_(snakehead::Int x, snakehead::Int y);
 // L42: def __init__(self, x: T, y: U) -> None:
-template <> inline void Grid<snakehead::Int, double>::init_(snakehead::Int x, double y)
-{
-    static constexpr snakehead::Function fn_{"__init__", "generic_class_constrained.py", 42};
-    SNK_FRAME(void);
-    SNK_ENTER();
-    this->x = snakehead::shaded(x * 2);
-    this->y = snakehead::shaded(y * 3.0);
-}
+template <> void Grid<snakehead::Int, double>::init_(snakehead::Int x, double y);
 // L42: def __init__(self, x: T, y: U) -> None:
-template <> inline void Grid<double, snakehead::Int>::init_(double x, snakehead::Int y)
-{
-    static constexpr snakehead::Function fn_{"__init__", "generic_class_constrained.py", 42};
-    SNK_FRAME(void);
-    SNK_ENTER();
-    this->x = snakehead::shaded(x * 2.0);
-    this->y = snakehead::shaded(y * 3);
-}
+template <> void Grid<double, snakehead::Int>::init_(double x, snakehead::Int y);
 // L42: def __init__(self, x: T, y: U) -> None:
-template <> inline void Grid<double, double>::init_(double x, double y)
-{
-    static constexpr snakehead::Function fn_{"__init__", "generic_class_constrained.py", 42};
-    SNK_FRAME(void);
-    SNK_ENTER();
-    this->x = snakehead::shaded(x * 2.0);
-    this->y = snakehead::shaded(y * 3.0);
-}
+template <> void Grid<double, double>::init_(double x, double y);
 // L46: def total(self) -> float:
-template <> inline double Grid<snakehead::Int, snakehead::Int>::total()
-{
-    static constexpr snakehead::Function fn_{"total", "generic_class_constrained.py", 46};
-    SNK_FRAME(double);
-    SNK_ENTER();
-    return snakehead::to_float(x * y) * 1.0;
-}
+template <> double Grid<snakehead::Int, snakehead::Int>::total();
 // L46: def total(self) -> float:
-template <> inline double Grid<snakehead::Int, double>::total()
-{
-    static constexpr snakehead::Function fn_{"total", "generic_class_constrained.py", 46};
-    SNK_FRAME(double);
-    SNK_ENTER();
-    return snakehead::to_float(x) * y * 1.0;
-}
+template <> double Grid<snakehead::Int, double>::total();
 // L46: def total(self) -> float:
-template <> inline double Grid<double, snakehead::Int>::total()
-{
-    static constexpr snakehead::Function fn_{"total", "generic_class_constrained.py", 46};
-    SNK_FRAME(double);
-    SNK_ENTER();
-    return x * snakehead::to_float(y) * 1.0;
-}
+template <> double Grid<double, snakehead::Int>::total();
 // L46: def total(self) -> float:
-template <> inline double Grid<double, double>::total()
-{
-    static constexpr snakehead::Function fn_{"total", "generic_class_constrained.py", 46};
-    SNK_FRAME(double);
-    SNK_ENTER();
-    return x * y * 1.0;
-}
+template <> double Grid<double, double>::total();
 // L51: def __init__(self, x: T) -> None:
-template <> inline void Show<snakehead::Int>::init_(snakehead::Int x)
-{
-    static constexpr snakehead::Function fn_{"__init__", "generic_class_constrained.py", 51};
-    SNK_FRAME(void);
-    SNK_ENTER();
-    this->x = snakehead::shaded(snakehead::abs_int(x));
-    tag = snakehead::shaded("v=" + snakehead::to_str(x));
-}
+template <> void Show<snakehead::Int>::init_(snakehead::Int x);
 // L51: def __init__(self, x: T) -> None:
-template <> inline void Show<double>::init_(double x)
-{
-    static constexpr snakehead::Function fn_{"__init__", "generic_class_constrained.py", 51};
-    SNK_FRAME(void);
-    SNK_ENTER();
-    this->x = snakehead::shaded(snakehead::abs(x));
-    tag = snakehead::shaded("v=" + snakehead::to_str(x));
-}
+template <> void Show<double>::init_(double x);
 // L55: def doubled(self) -> T:
-template <> inline snakehead::Int Show<snakehead::Int>::doubled()
-{
-    static constexpr snakehead::Function fn_{"doubled", "generic_class_constrained.py", 55};
-    SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
-    return x * 2;
-}
+template <> snakehead::Int Show<snakehead::Int>::doubled();
 // L55: def doubled(self) -> T:
-template <> inline double Show<double>::doubled()
-{
-    static constexpr snakehead::Function fn_{"doubled", "generic_class_constrained.py", 55};
-    SNK_FRAME(double);
-    SNK_ENTER();
-    return x * 2.0;
-}
+template <> double Show<double>::doubled();
 // L70: def twice(self) -> T:
-template <> inline snakehead::Int Pair<snakehead::Int>::twice()
-{
-    static constexpr snakehead::Function fn_{"twice", "generic_class_constrained.py", 70};
-    SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
-    // L71: return self.total() * 2
-    snakehead::Int total_1 = total();
-    SNK_CHECK(71);
-    return total_1 * 2;
-}
+template <> snakehead::Int Pair<snakehead::Int>::twice();
 // L70: def twice(self) -> T:
-template <> inline double Pair<double>::twice()
-{
-    static constexpr snakehead::Function fn_{"twice", "generic_class_constrained.py", 70};
-    SNK_FRAME(double);
-    SNK_ENTER();
-    // L71: return self.total() * 2
-    double total_1 = total();
-    SNK_CHECK(71);
-    return total_1 * 2.0;
-}
+template <> double Pair<double>::twice();
 
 // L74: def main() -> None:
 void main();

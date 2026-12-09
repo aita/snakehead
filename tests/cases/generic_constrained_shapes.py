@@ -6,8 +6,9 @@ C++ has no partial specialisation of a function or a member template.
   (Holder.pair, Plain.mix): each combination is an overload of a hidden member, the constrained
   types concrete and the rest still template parameters, and the method forwards to it.
 - A plain generic method on a class whose type parameters are all constrained (Box.bump): each
-  combination of the class's is an explicit specialisation of the member template for that
-  class, still a template of the method's own parameters.
+  combination of the class's is an overload of a hidden member template, told apart by a first
+  argument naming the class's type arguments (snakehead::type_args<T>), still a template of the
+  method's own parameters (MSVC's module form linked no explicit specialisation of it).
 - A generator with only some type parameters constrained (doubles): each combination is a
   partial specialisation of the generator's class template.
 

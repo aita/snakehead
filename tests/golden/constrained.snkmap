@@ -1,0 +1,76 @@
+snakehead-sourcemap 1
+file boxes.cppm boxes.py
+21 6 class Box[T: (int, float)]:
+42 18 def label(self) -> str:
+47 19 return "box"
+f 43 48 18 label
+65 22 class Grid[T: (int, float), U: (int, float)]:
+105 13 def bump[U](self, u: U) -> T:
+111 14 self.x = self.x + 1
+112 15 print(len([u, u]))
+113 16 return self.x * 3
+f 107 114 13 bump
+115 13 def bump[U](self, u: U) -> T:
+121 14 self.x = self.x + 1
+122 15 print(len([u, u]))
+123 16 return self.x * 3
+f 117 124 13 bump
+file boxes.impl.cpp boxes.py
+21 7 def __init__(self, x: T) -> None:
+26 8 self.x: T = x * 2
+f 22 27 7 __init__
+30 7 def __init__(self, x: T) -> None:
+35 8 self.x: T = x * 2
+f 31 36 7 __init__
+39 10 def twice(self) -> T:
+44 11 return self.x * 2
+f 40 45 10 twice
+48 10 def twice(self) -> T:
+53 11 return self.x * 2
+f 49 54 10 twice
+57 23 def __init__(self, x: T, y: U) -> None:
+62 24 self.x: T = x * 2
+63 25 self.y: U = y * 3
+f 58 64 23 __init__
+67 23 def __init__(self, x: T, y: U) -> None:
+72 24 self.x: T = x * 2
+73 25 self.y: U = y * 3
+f 68 74 23 __init__
+77 23 def __init__(self, x: T, y: U) -> None:
+82 24 self.x: T = x * 2
+83 25 self.y: U = y * 3
+f 78 84 23 __init__
+87 23 def __init__(self, x: T, y: U) -> None:
+92 24 self.x: T = x * 2
+93 25 self.y: U = y * 3
+f 88 94 23 __init__
+97 27 def total(self) -> float:
+102 28 return self.x * self.y * 1.0
+f 98 103 27 total
+106 27 def total(self) -> float:
+111 28 return self.x * self.y * 1.0
+f 107 112 27 total
+115 27 def total(self) -> float:
+120 28 return self.x * self.y * 1.0
+f 116 121 27 total
+124 27 def total(self) -> float:
+129 28 return self.x * self.y * 1.0
+f 125 130 27 total
+133 31 def local_use() -> None:
+139 32 b = Box(1)
+142 33 print(b.twice(), b.bump("s"), b.label())
+f 134 149 31 local_use
+file constrained.cppm constrained.py
+0 20 main()
+file constrained.impl.cpp constrained.py
+0 20 main()
+23 8 def main() -> None:
+32 9 local_use()
+34 10 b = Box(3)
+37 11 print(b.x, b.twice(), b.bump([1, 2]), b.label())
+46 12 f: Box[float] = Box(1.5)
+49 13 print(f.x, f.twice(), f.bump(7), f.bump("t"))
+57 14 g = Grid(2, 3)
+59 15 h: Grid[float, int] = Grid(0.5, 4)
+62 16 print(g.total(), h.total())
+f 24 67 8 main

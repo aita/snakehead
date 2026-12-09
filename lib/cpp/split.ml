@@ -43,6 +43,26 @@ let contains s sub =
 (* A member function defined after its class (`Cls::f`): declared in the class already. *)
 let is_member_definition (f : func) = contains f.name "::"
 
+(* A full explicit specialisation (`template <> inline`, `template <> template <> inline`: no
+   template parameter left) of a member function of a class template, named with the class's
+   type arguments (`Box<snakehead::Int>::twice`). *)
+let is_class_template_member_specialization (f : func) =
+  let ws = List.filter (fun w -> w <> "") (words f.prefix) in
+  List.mem "<>" ws
+  && List.for_all (fun w -> w = "template" || w = "<>" || w = "inline") ws
+  && (* the last `::` outside angle brackets (`double_<snakehead::Int>` has none) *)
+  (let n = String.length f.name in
+   let rec last i depth found =
+     if i >= n then found
+     else match f.name.[i] with
+       | '<' -> last (i + 1) (depth + 1) found
+       | '>' -> last (i + 1) (depth - 1) found
+       | ':' when depth = 0 && i + 1 < n && f.name.[i + 1] = ':' -> last (i + 2) depth (Some i)
+       | _ -> last (i + 1) depth found in
+   match last 0 0 None with
+   | Some k -> String.contains (String.sub f.name 0 k) '<'
+   | None -> false)
+
 (* The definition of a heap class's collector type (`const snakehead::GcType C::gc_type{...}`) and
    of its descriptor (`const snakehead::Descriptor C::descriptor{...}`), which follows it: one, in
    the source, unless the class is a template. An explicit specialisation's (`template <> ...`)
@@ -225,10 +245,21 @@ let split ?(members = true) (f : file) ~header_name ~imports ~closure : file * f
 (* What a declaration leaves in the module interface unit, and what it puts in the
    implementation unit: as [split_decl], except that constants stay as they are and the
    namespaces keep whether they are exported. [templates]: as [split_decl]'s (a class that is
-   not a template always moves its member functions to the implementation unit). *)
+   not a template always moves its member functions to the implementation unit).
+
+   An explicit specialisation of a class template's member function (`template <> inline
+   snakehead::Int Box<snakehead::Int>::twice()`, a constrained generic class's combination)
+   is declared in the interface, where it was defined, and defined once, without
+   `inline`, in the implementation unit, as a member function of a class that is not a
+   template. MSVC (19.43) emits no definition of such a specialisation defined inline in an
+   interface, neither in the interface's object nor in an importer's or the implementation
+   unit's, which reference it: the link failed. Clang took either. *)
 let rec split_module_decl ~templates d : decl list * decl list =
   match d with
   | DText t when String.starts_with ~prefix:"constexpr " t -> ([ d ], [])
+  | DFunc f when templates && is_class_template_member_specialization f ->
+    let prefix = drop_words [ "inline" ] f.prefix ^ " " in
+    ([ DComment f.comment; DText (prefix ^ Emit.signature f ^ ";") ], [ DBlank; DFunc { f with prefix } ])
   | DNamespace (n, exported, ds) ->
     let hs, ss = List.split (List.map (split_module_decl ~templates) ds) in
     let hs = trim (List.concat hs) and ss = trim (List.concat ss) in

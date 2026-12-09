@@ -197,77 +197,17 @@ template <> inline snakehead::list<double> Calc::tripled<double>(snakehead::list
     return snk_h_comp_30_15;
 }
 // L37: def scaled(self) -> T:
-template <> inline snakehead::Int Box<snakehead::Int>::scaled()
-{
-    static constexpr snakehead::Function fn_{"scaled", "generic_constrained_closure.py", 37};
-    SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
-    snakehead::fn<snakehead::Int(snakehead::Int)> f = lambda_closure_8{};
-    // L39: return f(self.x)
-    snakehead::Int result_1 = f(x);
-    SNK_CHECK(39);
-    return result_1;
-}
+template <> snakehead::Int Box<snakehead::Int>::scaled();
 // L37: def scaled(self) -> T:
-template <> inline double Box<double>::scaled()
-{
-    static constexpr snakehead::Function fn_{"scaled", "generic_constrained_closure.py", 37};
-    SNK_FRAME(double);
-    SNK_ENTER();
-    snakehead::fn<double(double)> f = lambda_closure_9{};
-    // L39: return f(self.x)
-    double result_1 = f(x);
-    SNK_CHECK(39);
-    return result_1;
-}
+template <> double Box<double>::scaled();
 // L41: def nested(self) -> T:
-template <> inline snakehead::Int Box<snakehead::Int>::nested()
-{
-    static constexpr snakehead::Function fn_{"nested", "generic_constrained_closure.py", 41};
-    SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
-    snakehead::fn<snakehead::Int(snakehead::Int)> g = g_closure_10{};
-    // L44: return g(self.x)
-    snakehead::Int result_1 = g(x);
-    SNK_CHECK(44);
-    return result_1;
-}
+template <> snakehead::Int Box<snakehead::Int>::nested();
 // L41: def nested(self) -> T:
-template <> inline double Box<double>::nested()
-{
-    static constexpr snakehead::Function fn_{"nested", "generic_constrained_closure.py", 41};
-    SNK_FRAME(double);
-    SNK_ENTER();
-    snakehead::fn<double(double)> g = g_closure_11{};
-    // L44: return g(self.x)
-    double result_1 = g(x);
-    SNK_CHECK(44);
-    return result_1;
-}
+template <> double Box<double>::nested();
 // L46: def from_self(self) -> T:
-template <> inline snakehead::Int Box<snakehead::Int>::from_self()
-{
-    static constexpr snakehead::Function fn_{"from_self", "generic_constrained_closure.py", 46};
-    SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
-    snakehead::fn<snakehead::Int()> h = lambda_closure_12{this};
-    // L48: return h()
-    snakehead::Int result_1 = h();
-    SNK_CHECK(48);
-    return result_1;
-}
+template <> snakehead::Int Box<snakehead::Int>::from_self();
 // L46: def from_self(self) -> T:
-template <> inline double Box<double>::from_self()
-{
-    static constexpr snakehead::Function fn_{"from_self", "generic_constrained_closure.py", 46};
-    SNK_FRAME(double);
-    SNK_ENTER();
-    snakehead::fn<double()> h = lambda_closure_13{this};
-    // L48: return h()
-    double result_1 = h();
-    SNK_CHECK(48);
-    return result_1;
-}
+template <> double Box<double>::from_self();
 
 // L11: lambda v:
 struct lambda_closure_0 {

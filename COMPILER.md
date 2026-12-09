@@ -869,7 +869,9 @@ cpp-interface 44234468420188e9d9ad0631289eec43
 - **Two units a module** (S2 of "Build speed"): `m.cppm`, the **interface unit** (`export module
   m;`), holds the declarations: classes with their member functions declared, Enums, constants,
   inline and constexpr functions, templates (generic functions and classes, whose member
-  functions are defined after their class, beside it, since an importer instantiates them:),
+  functions are defined after their class, beside it, since an importer instantiates them:
+  an explicit specialisation of a generic class's member function, a constrained
+  generic class's combination, is declared there and defined in the implementation unit:),
   and the declaration of every other function. `m.impl.cpp`, the **implementation unit**
   (`module m;`, with the interface's headers and imports), holds the bodies: every other member
   function, defined out of line (`Vec Vec::scaled(double k) const`), the namespace-scope
@@ -2186,7 +2188,10 @@ are rejected.
   method or constructor that needs an operator of a class parameter with a constant
   (`self.x = x * 2`) is checked once per combination of the class's constraints, each
   combination an explicit specialisation of the member template with the class's type
-  arguments (`template <> inline snakehead::Int Box<snakehead::Int>::twice()`); the class
+  arguments (`template <> inline snakehead::Int Box<snakehead::Int>::twice()`; in the module
+  form declared in the interface and defined once, without `inline`, in the implementation unit,
+  as a method of a class that is not a template: MSVC emits no definition of such a
+  specialisation defined inline in a module interface, and the link failed); the class
   template's fields, written in its type parameters, give each instantiation its own field
   layout and its own `gc_type` and `descriptor`, so `type(Box(3))` is
   `Box<snakehead::Int>`'s descriptor and `type(Box(1.5))` `Box<double>`'s: two combinations
@@ -2217,9 +2222,16 @@ are rejected.
     (`template <class U> U twice(U x) { return snk_h_twice_mono(x); }`).
   - A plain generic method on a class whose type parameters are all constrained
     (`class Box[T: (int, float)]` with `def bump[U]`): each combination of the class's is an
-    explicit specialisation of the member template for that class, still a template of the
-    method's own parameters
-    (`template <> template <class U> inline snakehead::Int Box<snakehead::Int>::bump(U u)`).
+    overload of a hidden member template, told apart by a first argument that names the
+    class's type arguments
+    (`template <class T> template <class U> inline snakehead::Int Box<T>::snk_h_bump_mono(snakehead::type_args<snakehead::Int>, U u)`),
+    and the method, defined in the struct, passes its class's
+    (`template <class U> T bump(U u) { return snk_h_bump_mono(snakehead::type_args<T>{}, u); }`).
+    It was an explicit specialisation of the member template for that class
+    (`template <> template <class U> inline snakehead::Int Box<snakehead::Int>::bump(U u)`),
+    which MSVC (19.43) does not instantiate when it is defined in a module interface, for an
+    importer or for the module's own implementation unit: the module form did not link (
+    clang and the header form did).
     A method with only some of its own parameters constrained on such a class is not supported
     yet (it would need both).
   - A generator or async def with only some type parameters constrained: each combination is a

@@ -655,14 +655,19 @@ let lower_method_one ?(out_of_line = false) (m : module_) src (c : cls) (me : me
    the class, as an out-of-line method is. For a generic class's method the combination
    names the class's type arguments (the first ones, all of its parameters: Box<Int>), which
    specialises a non-template member (template <> Int Box<Int>::twice()); a method's own type
-   arguments, if any, come after them (template <> template <> Int Box<Int>::twice<Int>()); a
-   method's own unconstrained ones stay template parameters of the specialisation (template <>
-   template <class U> Int Box<Int>::bump(U u)).
+   arguments, if any, come after them (template <> template <> Int Box<Int>::twice<Int>()).
    Where the combinations do not name all of the class's type arguments (a generic class none of
    whose parameters is constrained), or the method keeps some of its own: C++ has no
    partial specialisation of a member template, so each combination is an overload of a hidden
    member, the constrained types concrete and the rest still template parameters, and the method
-   (a member template defined in the struct) forwards to it, so that calls stay as they are. *)
+   (a member template defined in the struct) forwards to it, so that calls stay as they are.
+   A method's own unconstrained type parameters on a class whose parameters are all
+   constrained (Box.bump[U]) work the same way ([tagged]), the class's type arguments told apart by
+   a first argument, snakehead::type_args<Int>, that the method passes as
+   snakehead::type_args<T>{}: MSVC (19.43) instantiates no member template of an explicit
+   specialisation (template <> template <class U> Int Box<Int>::bump(U u)) defined in a module
+   interface, for an importer or the module's own implementation unit, so the link failed;
+   the overloads are templates of the class, which it instantiates. *)
 let lower_method ?(out_of_line = false) (m : module_) src (c : cls) (me : meth) : C.member * C.decl list =
   let ncls = List.length c.tparams in
   let class_in = match me.mmono with
@@ -671,21 +676,28 @@ let lower_method ?(out_of_line = false) (m : module_) src (c : cls) (me : meth) 
   let overloads = match me.mmono with
     | (_, g) :: _ -> (not class_in && ncls > 0) || (g.mast.type_params <> [] && List.length me.mast.type_params > List.length g.mast.type_params)
     | [] -> false in
+  (* the class's combinations with the method's own parameters left (Box.bump[U]) *)
+  let tagged = (not overloads) && ncls > 0 && (match me.mmono with (_, g) :: _ -> g.mast.type_params <> [] | [] -> false) in
   if me.mmono = [] then lower_method_one ~out_of_line m src c me
-  else if overloads then begin
+  else if overloads || tagged then begin
     let helper = Semantic.Names.cpp (Semantic.Names.hidden (me.mname ^ "_mono")) in
-    let parts = List.map (fun (_tys, (g : meth)) ->
+    let rec take k l = if k <= 0 then [] else match l with [] -> [] | x :: tl -> x :: take (k - 1) tl in
+    let tag tys = "snakehead::type_args<" ^ tys ^ ">" in
+    let parts = List.map (fun (tys, (g : meth)) ->
         let _, ds = lower_method_one ~out_of_line:true m src c g in
-        let params = param_decls ~by_value:(assigned_params g.msig.params g.mbody) ~defaults:false g.msig.params in
+        let tag_param = if tagged then [ tag (String.concat ", " (List.map cty (take ncls tys))) ] else [] in
+        let params = tag_param @ param_decls ~by_value:(assigned_params g.msig.params g.mbody) ~defaults:false g.msig.params in
         let decl = Printf.sprintf "%s%s %s(%s)%s;" (template_head g.mast.type_params) (cty g.msig.ret) helper
             (String.concat ", " params) (if c.value then " const" else "") in
         let ds = List.filter_map (function
-            | C.DFunc d -> Some (C.DFunc { d with name = cls_cpp c ^ "::" ^ helper; comment = [];
+            | C.DFunc d -> Some (C.DFunc { d with name = cls_cpp c ^ "::" ^ helper; comment = []; params = tag_param @ d.params;
                                                   prefix = template_head c.tparams ^ template_head g.mast.type_params ^ "inline " })
             | _ -> None) ds in
         (decl, ds)) me.mmono in
     let params = param_decls ~by_value:(assigned_params me.msig.params []) me.msig.params in
-    let args = String.concat ", " (List.map (fun (p : param) -> p.pvar.cname_) me.msig.params) in
+    let args = List.map (fun (p : param) -> p.pvar.cname_) me.msig.params in
+    let args = String.concat ", "
+        ((if tagged then [ tag (Cppgen.Split.template_arguments (template_head c.tparams)) ^ "{}" ] else []) @ args) in
     let call = helper ^ "(" ^ args ^ ")" in
     let body = if me.msig.ret = TNone then call ^ ";" else "return " ^ call ^ ";" in
     let qual = if c.value then " const" else "" in

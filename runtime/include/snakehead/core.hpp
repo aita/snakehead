@@ -330,6 +330,13 @@ struct unbuilt {
     T* object;
 };
 
+// A generic class's type arguments as a value: a generic method of a class whose type
+// parameters are all constrained (`class Box[T: (int, float)]` with `def bump[U]`) is an
+// overload per combination of the class's, and the method passes type_args<T>{} to pick its
+// class's.
+template <class... Ts>
+struct type_args {};
+
 // `T(args...)` on the script heap; for a class with an __init__ (detail::has_init), the object
 // before it runs, which snakehead::init(snakehead::make<T>(), args...) then initialises.
 //

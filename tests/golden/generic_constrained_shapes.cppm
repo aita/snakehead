@@ -12,8 +12,9 @@
 // (Holder.pair, Plain.mix): each combination is an overload of a hidden member, the constrained
 // types concrete and the rest still template parameters, and the method forwards to it.
 // - A plain generic method on a class whose type parameters are all constrained (Box.bump): each
-// combination of the class's is an explicit specialisation of the member template for that
-// class, still a template of the method's own parameters.
+// combination of the class's is an overload of a hidden member template, told apart by a first
+// argument naming the class's type arguments (snakehead::type_args<T>), still a template of the
+// method's own parameters (MSVC's module form linked no explicit specialisation of it).
 // - A generator with only some type parameters constrained (doubles): each combination is a
 // partial specialisation of the generator's class template.
 //
@@ -28,14 +29,14 @@ import snakehead;
 
 export namespace snk::generic_constrained_shapes {
 
-// L19: class Holder[A]:
+// L20: class Holder[A]:
 template <class A>
 struct Holder : snakehead::Object {
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
     A a{};
 
-    // L20: def __init__(self, a: A) -> None:
+    // L21: def __init__(self, a: A) -> None:
     void init_(A a);
 
     snakehead::Int snk_h_twice_mono(snakehead::Int x);
@@ -50,10 +51,10 @@ struct Holder : snakehead::Object {
     void trace_fields(snakehead::Tracer& t) const;
 };
 
-// L20: def __init__(self, a: A) -> None:
+// L21: def __init__(self, a: A) -> None:
 template <class A> void Holder<A>::init_(A a)
 {
-    static constexpr snakehead::Function fn_{"__init__", "generic_constrained_shapes.py", 20};
+    static constexpr snakehead::Function fn_{"__init__", "generic_constrained_shapes.py", 21};
     SNK_FRAME(void);
     SNK_ENTER();
     this->a = snakehead::shaded(a);
@@ -75,7 +76,7 @@ template <class A> const snakehead::Descriptor Holder<A>::descriptor{"Holder", n
                                                                      snakehead::Kind::Class, 0,
                                                                      snakehead::object_offset_of<Holder<A>>};
 
-// L31: class Plain:
+// L32: class Plain:
 struct Plain : snakehead::Object {
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
@@ -87,7 +88,7 @@ struct Plain : snakehead::Object {
     void trace_fields(snakehead::Tracer&) const;
 };
 
-// L37: class Box[T: (int, float)]:
+// L38: class Box[T: (int, float)]:
 template <class T>
 struct Box : snakehead::Object {
     static const snakehead::GcType gc_type;
@@ -96,7 +97,9 @@ struct Box : snakehead::Object {
 
     void init_(T x);
 
-    template <class U> T bump(U u);
+    template <class U> snakehead::Int snk_h_bump_mono(snakehead::type_args<snakehead::Int>, U u);
+    template <class U> double snk_h_bump_mono(snakehead::type_args<double>, U u);
+    template <class U> T bump(U u) { return snk_h_bump_mono(snakehead::type_args<T>{}, u); }
 
     void trace_fields(snakehead::Tracer& t) const;
 };
@@ -116,14 +119,14 @@ template <class T> const snakehead::Descriptor Box<T>::descriptor{"Box", nullptr
                                                                   snakehead::object_offset_of<Box<T>>};
 template <class A> inline snakehead::Int Holder<A>::snk_h_twice_mono(snakehead::Int x)
 {
-    static constexpr snakehead::Function fn_{"twice", "generic_constrained_shapes.py", 23};
+    static constexpr snakehead::Function fn_{"twice", "generic_constrained_shapes.py", 24};
     SNK_FRAME(snakehead::Int);
     SNK_ENTER();
     return x * 2;
 }
 template <class A> inline double Holder<A>::snk_h_twice_mono(double x)
 {
-    static constexpr snakehead::Function fn_{"twice", "generic_constrained_shapes.py", 23};
+    static constexpr snakehead::Function fn_{"twice", "generic_constrained_shapes.py", 24};
     SNK_FRAME(double);
     SNK_ENTER();
     return x * 2.0;
@@ -132,7 +135,7 @@ template <class A> template <class V> inline snakehead::Int Holder<A>::snk_h_pai
                                                                                        V v,
                                                                                        snakehead::Int n)
 {
-    static constexpr snakehead::Function fn_{"pair", "generic_constrained_shapes.py", 26};
+    static constexpr snakehead::Function fn_{"pair", "generic_constrained_shapes.py", 27};
     SNK_FRAME(snakehead::Int);
     SNK_ENTER();
     snakehead::print(snakehead::len(snakehead::list<A>{a, a}),
@@ -142,7 +145,7 @@ template <class A> template <class V> inline snakehead::Int Holder<A>::snk_h_pai
 template <class A> template <class V> inline double Holder<A>::snk_h_pair_mono(double x, V v,
                                                                                snakehead::Int n)
 {
-    static constexpr snakehead::Function fn_{"pair", "generic_constrained_shapes.py", 26};
+    static constexpr snakehead::Function fn_{"pair", "generic_constrained_shapes.py", 27};
     SNK_FRAME(double);
     SNK_ENTER();
     snakehead::print(snakehead::len(snakehead::list<A>{a, a}),
@@ -151,7 +154,7 @@ template <class A> template <class V> inline double Holder<A>::snk_h_pair_mono(d
 }
 template <class V> inline snakehead::Int Plain::snk_h_mix_mono(snakehead::Int x, V v)
 {
-    static constexpr snakehead::Function fn_{"mix", "generic_constrained_shapes.py", 32};
+    static constexpr snakehead::Function fn_{"mix", "generic_constrained_shapes.py", 33};
     SNK_FRAME(snakehead::Int);
     SNK_ENTER();
     snakehead::print(snakehead::len(snakehead::list<V>{v, v, v}));
@@ -159,42 +162,30 @@ template <class V> inline snakehead::Int Plain::snk_h_mix_mono(snakehead::Int x,
 }
 template <class V> inline double Plain::snk_h_mix_mono(double x, V v)
 {
-    static constexpr snakehead::Function fn_{"mix", "generic_constrained_shapes.py", 32};
+    static constexpr snakehead::Function fn_{"mix", "generic_constrained_shapes.py", 33};
     SNK_FRAME(double);
     SNK_ENTER();
     snakehead::print(snakehead::len(snakehead::list<V>{v, v, v}));
     return x + 1.0;
 }
-// L38: def __init__(self, x: T) -> None:
-template <> inline void Box<snakehead::Int>::init_(snakehead::Int x)
+// L39: def __init__(self, x: T) -> None:
+template <> void Box<snakehead::Int>::init_(snakehead::Int x);
+// L39: def __init__(self, x: T) -> None:
+template <> void Box<double>::init_(double x);
+template <class T> template <class U> inline snakehead::Int Box<T>::snk_h_bump_mono(snakehead::type_args<snakehead::Int>,
+                                                                                    U u)
 {
-    static constexpr snakehead::Function fn_{"__init__", "generic_constrained_shapes.py", 38};
-    SNK_FRAME(void);
-    SNK_ENTER();
-    this->x = snakehead::shaded(x * 2);
-}
-// L38: def __init__(self, x: T) -> None:
-template <> inline void Box<double>::init_(double x)
-{
-    static constexpr snakehead::Function fn_{"__init__", "generic_constrained_shapes.py", 38};
-    SNK_FRAME(void);
-    SNK_ENTER();
-    this->x = snakehead::shaded(x * 2.0);
-}
-// L41: def bump[U](self, u: U) -> T:
-template <> template <class U> inline snakehead::Int Box<snakehead::Int>::bump(U u)
-{
-    static constexpr snakehead::Function fn_{"bump", "generic_constrained_shapes.py", 41};
+    static constexpr snakehead::Function fn_{"bump", "generic_constrained_shapes.py", 42};
     SNK_FRAME(snakehead::Int);
     SNK_ENTER();
     x = snakehead::shaded(x + 1);
     snakehead::print(snakehead::len(snakehead::list<U>{u}));
     return x * 2;
 }
-// L41: def bump[U](self, u: U) -> T:
-template <> template <class U> inline double Box<double>::bump(U u)
+template <class T> template <class U> inline double Box<T>::snk_h_bump_mono(snakehead::type_args<double>,
+                                                                            U u)
 {
-    static constexpr snakehead::Function fn_{"bump", "generic_constrained_shapes.py", 41};
+    static constexpr snakehead::Function fn_{"bump", "generic_constrained_shapes.py", 42};
     SNK_FRAME(double);
     SNK_ENTER();
     x = snakehead::shaded(x + 1.0);
@@ -204,7 +195,7 @@ template <> template <class U> inline double Box<double>::bump(U u)
 
 template <class T, class U> struct doubles;
 
-// L47: def doubles[T: (int, float), U](x: T, y: U) -> Iterator[T]:
+// L48: def doubles[T: (int, float), U](x: T, y: U) -> Iterator[T]:
 // A generator: a state machine on the heap; `state` says where next() resumes.
 template <class U>
 struct doubles<snakehead::Int, U> final : snakehead::Generator<snakehead::Int, snakehead::NoneType, snakehead::NoneType> {
@@ -238,7 +229,7 @@ template <class U> doubles<snakehead::Int, U>::doubles(snakehead::Int x_1, U y) 
 template <class U> bool doubles<snakehead::Int, U>::snk_h_step(snakehead::Int& out)
 {
     [[maybe_unused]] static constexpr snakehead::Function fn_{"doubles",
-                                                              "generic_constrained_shapes.py", 47};
+                                                              "generic_constrained_shapes.py", 48};
     const int snk_h_resume = state;
     state = snakehead::running_state;
     switch (snk_h_resume) {
@@ -246,23 +237,23 @@ template <class U> bool doubles<snakehead::Int, U>::snk_h_step(snakehead::Int& o
         return snakehead::detail::already_running();
     case 0:
         snakehead::print(snakehead::len(snakehead::list<U>{y, y}));
-        // L49: yield x * 2
+        // L50: yield x * 2
         out = x_1 * 2;
         state = 1;
         return true;
     case 1:;
         if (snakehead::raised()) {
-            snakehead::tb_here(&fn_, 49);
+            snakehead::tb_here(&fn_, 50);
             state = -1;
             return snakehead::raised_out(this);
         }
-        // L50: yield x * 3
+        // L51: yield x * 3
         out = x_1 * 3;
         state = 2;
         return true;
     case 2:;
         if (snakehead::raised()) {
-            snakehead::tb_here(&fn_, 50);
+            snakehead::tb_here(&fn_, 51);
             state = -1;
             return snakehead::raised_out(this);
         }
@@ -317,7 +308,7 @@ template <class U> const snakehead::Descriptor doubles<snakehead::Int, U>::descr
                                                                                       snakehead::object_offset_of<doubles<snakehead::Int,
                                                                                       U>>};
 
-// L47: def doubles[T: (int, float), U](x: T, y: U) -> Iterator[T]:
+// L48: def doubles[T: (int, float), U](x: T, y: U) -> Iterator[T]:
 // A generator: a state machine on the heap; `state` says where next() resumes.
 template <class U>
 struct doubles<double, U> final : snakehead::Generator<double, snakehead::NoneType, snakehead::NoneType> {
@@ -351,7 +342,7 @@ template <class U> doubles<double, U>::doubles(double x_2, U y) : x_2(x_2), y(y)
 template <class U> bool doubles<double, U>::snk_h_step(double& out)
 {
     [[maybe_unused]] static constexpr snakehead::Function fn_{"doubles",
-                                                              "generic_constrained_shapes.py", 47};
+                                                              "generic_constrained_shapes.py", 48};
     const int snk_h_resume = state;
     state = snakehead::running_state;
     switch (snk_h_resume) {
@@ -359,23 +350,23 @@ template <class U> bool doubles<double, U>::snk_h_step(double& out)
         return snakehead::detail::already_running();
     case 0:
         snakehead::print(snakehead::len(snakehead::list<U>{y, y}));
-        // L49: yield x * 2
+        // L50: yield x * 2
         out = x_2 * 2.0;
         state = 1;
         return true;
     case 1:;
         if (snakehead::raised()) {
-            snakehead::tb_here(&fn_, 49);
+            snakehead::tb_here(&fn_, 50);
             state = -1;
             return snakehead::raised_out(this);
         }
-        // L50: yield x * 3
+        // L51: yield x * 3
         out = x_2 * 3.0;
         state = 2;
         return true;
     case 2:;
         if (snakehead::raised()) {
-            snakehead::tb_here(&fn_, 50);
+            snakehead::tb_here(&fn_, 51);
             state = -1;
             return snakehead::raised_out(this);
         }
@@ -428,7 +419,7 @@ template <class U> const snakehead::Descriptor doubles<double, U>::descriptor{"d
                                                                               snakehead::object_offset_of<doubles<double,
                                                                               U>>};
 
-// L53: def main() -> None:
+// L54: def main() -> None:
 void main();
 
 }  // namespace snk::generic_constrained_shapes

@@ -1,8 +1,8 @@
 Holder.__init__: noraise; noalloc
 Holder.twice: noraise; noalloc
-Holder.pair: noraise; may allocate: line 27 allocates a list
-Plain.mix: noraise; may allocate: line 33 allocates a list
+Holder.pair: noraise; may allocate: line 28 allocates a list
+Plain.mix: noraise; may allocate: line 34 allocates a list
 Box.__init__: noraise; noalloc
-Box.bump: noraise; may allocate: line 43 allocates a list
-doubles: noraise; may allocate: line 47 is a generator, whose call allocates its frame
-main: noraise; may allocate: line 56 calls Holder.pair, which allocates a list (line 27)
+Box.bump: noraise; may allocate: line 44 allocates a list
+doubles: noraise; may allocate: line 48 is a generator, whose call allocates its frame
+main: noraise; may allocate: line 57 calls Holder.pair, which allocates a list (line 28)

@@ -1,75 +1,75 @@
 snakehead-sourcemap 1
 file generic_constrained_shapes.cppm generic_constrained_shapes.py
-0 69 main()
-32 19 class Holder[A]:
-54 20 def __init__(self, a: A) -> None:
-59 21 self.a = a
-f 55 60 20 __init__
-79 31 class Plain:
-91 37 class Box[T: (int, float)]:
-117 23 def twice[U: (int, float)](self, x: U) -> U:
-122 24 return x * 2
-f 118 123 23 twice
-124 23 def twice[U: (int, float)](self, x: U) -> U:
-129 24 return x * 2
-f 125 130 23 twice
-131 26 def pair[U: (int, float), V](self, x: U, v: V, n: int = 1) -> U:
-138 27 print(len([self.a, self.a]), len([v]))
-140 28 return x * 2 + n
-f 134 141 26 pair
-142 26 def pair[U: (int, float), V](self, x: U, v: V, n: int = 1) -> U:
-148 27 print(len([self.a, self.a]), len([v]))
-150 28 return x * 2 + n
-f 144 151 26 pair
-152 32 def mix[U: (int, float), V](self, x: U, v: V) -> U:
-157 33 print(len([v, v, v]))
-158 34 return x + 1
-f 153 159 32 mix
-160 32 def mix[U: (int, float), V](self, x: U, v: V) -> U:
-165 33 print(len([v, v, v]))
-166 34 return x + 1
-f 161 167 32 mix
-169 38 def __init__(self, x: T) -> None:
-174 39 self.x: T = x * 2
-f 170 175 38 __init__
-177 38 def __init__(self, x: T) -> None:
-182 39 self.x: T = x * 2
-f 178 183 38 __init__
-185 41 def bump[U](self, u: U) -> T:
-190 42 self.x = self.x + 1
-191 43 print(len([u]))
-192 44 return self.x * 2
-f 186 193 41 bump
-195 41 def bump[U](self, u: U) -> T:
-200 42 self.x = self.x + 1
-201 43 print(len([u]))
-202 44 return self.x * 2
-f 196 203 41 bump
-209 47 def doubles[T: (int, float), U](x: T, y: U) -> Iterator[T]:
-248 48 print(len([y, y]))
-250 49 yield x * 2
-260 50 yield x * 3
-c 239 272 47 doubles
-322 47 def doubles[T: (int, float), U](x: T, y: U) -> Iterator[T]:
-361 48 print(len([y, y]))
-363 49 yield x * 2
-373 50 yield x * 3
-c 352 385 47 doubles
+0 70 main()
+33 20 class Holder[A]:
+55 21 def __init__(self, a: A) -> None:
+60 22 self.a = a
+f 56 61 21 __init__
+80 32 class Plain:
+92 38 class Box[T: (int, float)]:
+120 24 def twice[U: (int, float)](self, x: U) -> U:
+125 25 return x * 2
+f 121 126 24 twice
+127 24 def twice[U: (int, float)](self, x: U) -> U:
+132 25 return x * 2
+f 128 133 24 twice
+134 27 def pair[U: (int, float), V](self, x: U, v: V, n: int = 1) -> U:
+141 28 print(len([self.a, self.a]), len([v]))
+143 29 return x * 2 + n
+f 137 144 27 pair
+145 27 def pair[U: (int, float), V](self, x: U, v: V, n: int = 1) -> U:
+151 28 print(len([self.a, self.a]), len([v]))
+153 29 return x * 2 + n
+f 147 154 27 pair
+155 33 def mix[U: (int, float), V](self, x: U, v: V) -> U:
+160 34 print(len([v, v, v]))
+161 35 return x + 1
+f 156 162 33 mix
+163 33 def mix[U: (int, float), V](self, x: U, v: V) -> U:
+168 34 print(len([v, v, v]))
+169 35 return x + 1
+f 164 170 33 mix
+175 42 def bump[U](self, u: U) -> T:
+181 43 self.x = self.x + 1
+182 44 print(len([u]))
+183 45 return self.x * 2
+f 177 184 42 bump
+185 42 def bump[U](self, u: U) -> T:
+191 43 self.x = self.x + 1
+192 44 print(len([u]))
+193 45 return self.x * 2
+f 187 194 42 bump
+200 48 def doubles[T: (int, float), U](x: T, y: U) -> Iterator[T]:
+239 49 print(len([y, y]))
+241 50 yield x * 2
+251 51 yield x * 3
+c 230 263 48 doubles
+313 48 def doubles[T: (int, float), U](x: T, y: U) -> Iterator[T]:
+352 49 print(len([y, y]))
+354 50 yield x * 2
+364 51 yield x * 3
+c 343 376 48 doubles
 file generic_constrained_shapes.impl.cpp generic_constrained_shapes.py
-0 69 main()
-41 53 def main() -> None:
-51 54 h = Holder("x")
-54 55 print(h.twice(5), h.twice(1.5))
-60 56 print(h.pair(2, "v"), h.pair(0.5, 3, n=4))
-66 57 print(Plain().mix(3, [1]), Plain().mix(2.5, "s"))
-72 58 b = Box(3)
-75 59 print(b.bump("a"))
-78 60 c = Box(1.5)
-81 61 print(c.bump(7), c.bump([1.0]))
-87 62 for v in doubles(2, "a"):
-91 63 print(v)
-93 62 for v in doubles(2, "a"):
-95 64 for w in doubles(1.5, 3):
-99 65 print(w)
-101 64 for w in doubles(1.5, 3):
-f 42 102 53 main
+0 70 main()
+42 39 def __init__(self, x: T) -> None:
+47 40 self.x: T = x * 2
+f 43 48 39 __init__
+51 39 def __init__(self, x: T) -> None:
+56 40 self.x: T = x * 2
+f 52 57 39 __init__
+60 54 def main() -> None:
+70 55 h = Holder("x")
+73 56 print(h.twice(5), h.twice(1.5))
+79 57 print(h.pair(2, "v"), h.pair(0.5, 3, n=4))
+85 58 print(Plain().mix(3, [1]), Plain().mix(2.5, "s"))
+91 59 b = Box(3)
+94 60 print(b.bump("a"))
+97 61 c = Box(1.5)
+100 62 print(c.bump(7), c.bump([1.0]))
+106 63 for v in doubles(2, "a"):
+110 64 print(v)
+112 63 for v in doubles(2, "a"):
+114 65 for w in doubles(1.5, 3):
+118 66 print(w)
+120 65 for w in doubles(1.5, 3):
+f 61 121 54 main

@@ -1,0 +1,16 @@
+snakehead-interface 1
+module boxes (boxes.py)
+imports 
+class Box: heap
+  field x: T
+  def __init__(x: T) -> None: may raise RecursionError; noalloc
+  def twice() -> T: may raise RecursionError; noalloc
+  def bump(u: U) -> T: may raise RecursionError; may allocate; escapes u
+  def label() -> str: may raise RecursionError; noalloc
+class Grid: heap
+  field x: T
+  field y: U
+  def __init__(x: T, y: U) -> None: may raise RecursionError; noalloc
+  def total() -> float: may raise RecursionError; noalloc
+def local_use() -> None: may raise RecursionError; may allocate
+cpp-interface aea23bbeb2c5aa098d6aeb46b22d9797
