@@ -125,10 +125,10 @@ Inductive wt_expr (n : list nat) : expr -> ty -> Prop :=
     nth_error sg f = Some (ps, r) ->
     Forall2 (wt_expr n) args ps ->
     wt_expr n (Call (Func f) args) r
-| WT_Ctor c k args :
+| WT_Ctor c s k args :
     nth_error cl c = Some k ->
     Forall2 (wt_expr n) args (cfields k) ->
-    wt_expr n (Call (Ctor c) args) (TClass c)
+    wt_expr n (Call (Ctor c s) args) (TClass c)
 | WT_Field o c i t :
     wt_expr n o (TClass c) ->
     field_ty cl c i = Some t ->

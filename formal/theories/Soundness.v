@@ -167,7 +167,7 @@ Section Objects.
 
 Variable cl : list cls.
 
-Lemma tags_alloc h o : tags (alloc h o) = tags h ++ [fst o].
+Lemma tags_alloc h o s : tags (alloc h o s) = tags h ++ [fst o].
 Proof. unfold tags, alloc. simpl. rewrite map_app. reflexivity. Qed.
 
 Lemma tags_emit h vs : tags (emit h vs) = tags h.
@@ -176,16 +176,16 @@ Proof. reflexivity. Qed.
 Lemma heap_ok_emit h vs : heap_ok cl h -> heap_ok cl (emit h vs).
 Proof. intros H. exact H. Qed.
 
-Lemma alloc_ok h c k vs :
+Lemma alloc_ok h c k vs s :
   heap_ok cl h ->
   nth_error cl c = Some k ->
   Forall2 (has_type (tags h)) vs (cfields k) ->
-  heap_ok cl (alloc h (c, vs)) /\
-  extends (tags h) (tags (alloc h (c, vs))) /\
-  has_type (tags (alloc h (c, vs))) (VRef (length (objs h))) (TClass c).
+  heap_ok cl (alloc h (c, vs) s) /\
+  extends (tags h) (tags (alloc h (c, vs) s)) /\
+  has_type (tags (alloc h (c, vs) s)) (VRef (length (objs h))) (TClass c).
 Proof.
   intros Hh Hc Hvs.
-  assert (He : extends (tags h) (tags (alloc h (c, vs)))).
+  assert (He : extends (tags h) (tags (alloc h (c, vs) s))).
   { rewrite tags_alloc. eexists. reflexivity. }
   split; [| split; [exact He |]].
   - intros l c' vs' Hl. unfold alloc in Hl. simpl in Hl.
@@ -238,7 +238,7 @@ Proof.
   { apply Nat.ltb_lt. apply nth_error_Some. congruence. }
   rewrite Hi. simpl.
   assert (Hlen : l < length (objs h)). { apply nth_error_Some. congruence. }
-  assert (Htags : tags (mkheap (set_nth (objs h) l (c, set_nth vs i v)) (out h)) = tags h).
+  assert (Htags : tags (mkheap (set_nth (objs h) l (c, set_nth vs i v)) (out h) (sites h)) = tags h).
   { unfold tags. simpl. rewrite map_set_nth. simpl. apply set_nth_same. exact Hl. }
   split; [| exact Htags].
   intros l' c' vs' Hl'. rewrite Htags. simpl in Hl'.
@@ -540,7 +540,7 @@ Proof.
       match goal with Hvs : Forall2 (has_type _) _ (cfields k) |- _ =>
         rewrite (proj2 (Nat.eqb_eq _ _) (Forall2_length Hvs)) end.
       simpl. match goal with Hh1 : heap_ok _ ?h1, Hvs : Forall2 (has_type _) ?vs _ |- _ =>
-        destruct (alloc_ok cl h1 c k vs Hh1 H Hvs) as (? & ? & ?) end.
+        destruct (alloc_ok cl h1 c k vs s Hh1 H Hvs) as (? & ? & ?) end.
       eauto with ext.
     + simpl. step IHe.
       eapply sound_bind; [eapply read_field_ok; eauto |]. intros vf Hvf. simpl. eauto with ext.

@@ -287,7 +287,7 @@ Fixpoint check_expr (n : list nat) (e : expr) : option ty :=
     | Some (ps, r) => if args_ok args ps then Some r else None
     | None => None
     end
-  | Call (Ctor c) args =>
+  | Call (Ctor c _) args =>
     match nth_error cl c with
     | Some k => if args_ok args (cfields k) then Some (TClass c) else None
     | None => None
@@ -329,7 +329,7 @@ Lemma check_expr_call n f args :
     | Some (ps, r) => if check_args n args ps then Some r else None
     | None => None
     end
-  | Ctor c =>
+  | Ctor c _ =>
     match nth_error cl c with
     | Some k => if check_args n args (cfields k) then Some (TClass c) else None
     | None => None

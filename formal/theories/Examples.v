@@ -1,7 +1,7 @@
 (** * Examples: the interpreter against CPython, and the checker at work *)
 
 From Stdlib Require Import ZArith List Bool.
-From Snakehead.Formal Require Import Syntax Semantics Typing Soundness Checker Raises.
+From Snakehead.Formal Require Import Syntax Semantics Typing Soundness Checker Raises Escape.
 Import ListNotations.
 Open Scope Z_scope.
 
@@ -118,7 +118,7 @@ Definition main2 : func := {|
   fextra := [TClass 0];
   fret := TInt;
   fbody := [
-    Assign 0 (Call (Ctor 0) [Int 1; Call (Ctor 0) [Int 2; Call (Ctor 0) [Int 3; None_]]]);
+    Assign 0 (Call (Ctor 0 1) [Int 1; Call (Ctor 0 2) [Int 2; Call (Ctor 0 3) [Int 3; None_]]]);
     SetField (Local 0) 0 0 (Int 10);
     Return (Some (Call (Func 0) [Local 0]))
   ];
@@ -427,7 +427,7 @@ Proof. vm_compute. reflexivity. Qed.
 Example run_sum_to :
   call prog4 200 0 [VInt 5] empty_heap =
   Ok (VInt 10, mkheap [] [[VInt 10; VBool true; VNone]; [VInt 4; VInt 10]; [VInt 2; VInt 3];
-                          [VInt 1; VInt 1]; [VInt 0; VInt 0]]).
+                          [VInt 1; VInt 1]; [VInt 0; VInt 0]] []).
 Proof. vm_compute. reflexivity. Qed.
 
 Example run_last : call prog4 100 1 [] empty_heap = Ok (VInt 2, empty_heap).
@@ -518,4 +518,36 @@ Example raises4_last : raises_ok prog4 [[]; []; []; [ValueError]] = false.
 Proof. vm_compute. reflexivity. Qed.
 
 Example raises4 : raises_ok prog4 [[]; [UnboundLocalError]; []; [ValueError]] = true.
+Proof. vm_compute. reflexivity. Qed.
+
+(** ** Objects in the frame ([Escape.v])
+
+    In [prog2]'s [main], the outer [Node] (site 1) can live in [main]'s frame: [total] borrows
+    its parameter (it only reads it). The inner two (sites 2, 3) are stored in the outer one's
+    field, so they must be on the heap. *)
+Example escape2 : esc_ok prog2 [1%nat] [[true]; []] = true.
+Proof. vm_compute. reflexivity. Qed.
+
+Example escape2_field : esc_ok prog2 [1%nat; 2%nat] [[true]; []] = false.
+Proof. vm_compute. reflexivity. Qed.
+
+(** A frame object passed to a parameter its callee does not borrow. *)
+Example escape2_param : esc_ok prog2 [1%nat] [[false]; []] = false.
+Proof. vm_compute. reflexivity. Qed.
+
+(** <<
+    def make() -> Node:
+        n = Node(1, None)
+        return n                    # returned: it outlives make
+    >> *)
+Definition prog6 : program := {|
+  classes := [node];
+  funcs := [{| fparams := []; fextra := [TClass 0]; fret := TClass 0;
+               fbody := [Assign 0 (Call (Ctor 0 1) [Int 1; None_]); Return (Some (Local 0))] |}]
+|}.
+
+Example escape6 : esc_ok prog6 [] [[]] = true.
+Proof. vm_compute. reflexivity. Qed.
+
+Example escape6_returned : esc_ok prog6 [1%nat] [[]] = false.
 Proof. vm_compute. reflexivity. Qed.

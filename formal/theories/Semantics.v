@@ -37,17 +37,19 @@ Definition update (st : store) (x : nat) (v : value) : store :=
 (** An object: its class and its fields' values. *)
 Definition obj : Type := (nat * list value)%type.
 
-(** The objects, and what [print] wrote (each call's values, the newest first). *)
+(** The objects, what [print] wrote (each call's values, the newest first), and the site each
+    object was made at (the escape analysis's key: [Escape.v]). *)
 Record heap : Type := mkheap {
   objs : list obj;
   out : list (list value);
+  sites : list nat;
 }.
 
-Definition empty_heap : heap := mkheap [] [].
+Definition empty_heap : heap := mkheap [] [] [].
 
-Definition alloc (h : heap) (o : obj) : heap := mkheap (objs h ++ [o]) (out h).
+Definition alloc (h : heap) (o : obj) (s : nat) : heap := mkheap (objs h ++ [o]) (out h) (sites h ++ [s]).
 
-Definition emit (h : heap) (vs : list value) : heap := mkheap (objs h) (vs :: out h).
+Definition emit (h : heap) (vs : list value) : heap := mkheap (objs h) (vs :: out h) (sites h).
 
 (** How an evaluation ends: a result, an exception (with the heap it left), fuel run out, or
     stuck. *)
@@ -169,7 +171,7 @@ Definition write_field (h : heap) (o : value) (i : nat) (v : value) : outcome he
   | VRef l =>
     match nth_error (objs h) l with
     | Some (c, vs) =>
-      if Nat.ltb i (length vs) then Ok (mkheap (set_nth (objs h) l (c, set_nth vs i v)) (out h))
+      if Nat.ltb i (length vs) then Ok (mkheap (set_nth (objs h) l (c, set_nth vs i v)) (out h) (sites h))
       else Stuck
     | None => Stuck
     end
@@ -244,11 +246,11 @@ Fixpoint eval_expr (fuel : nat) (st : store) (h : heap) (e : expr) {struct fuel}
     | Call (Func f) args =>
       let* (vs, h1) := eval_args fuel' st h args in
       call fuel' f vs h1
-    | Call (Ctor c) args =>
+    | Call (Ctor c s) args =>
       let* (vs, h1) := eval_args fuel' st h args in
       match nth_error (classes p) c with
       | Some k =>
-        if Nat.eqb (length vs) (length (cfields k)) then Ok (VRef (length (objs h1)), alloc h1 (c, vs))
+        if Nat.eqb (length vs) (length (cfields k)) then Ok (VRef (length (objs h1)), alloc h1 (c, vs) s)
         else Stuck
       | None => Stuck
       end

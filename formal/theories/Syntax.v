@@ -57,7 +57,7 @@ Definition exc_mro (x : exc) : list exc :=
 (** What a call calls: a module function, or a class's constructor. *)
 Inductive callee : Type :=
 | Func (f : nat)
-| Ctor (c : nat).
+| Ctor (c : nat) (site : nat).  (** the allocation site ([Hir.Ctor]'s id): the escape analysis's key *)
 
 (** [Syntax.Ast.binop], the operators an [int] takes here. *)
 Inductive binop : Type :=
