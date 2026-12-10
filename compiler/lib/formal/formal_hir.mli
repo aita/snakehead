@@ -1,4 +1,6 @@
 
+type __ = Obj.t
+
 val negb : bool -> bool
 
 val fst : ('a1 * 'a2) -> 'a1
@@ -14,13 +16,81 @@ type comparison =
 | Lt
 | Gt
 
+val id : __ -> __
+
+type uint =
+| Nil
+| D0 of uint
+| D1 of uint
+| D2 of uint
+| D3 of uint
+| D4 of uint
+| D5 of uint
+| D6 of uint
+| D7 of uint
+| D8 of uint
+| D9 of uint
+
+type uint0 =
+| Nil0
+| D10 of uint0
+| D11 of uint0
+| D12 of uint0
+| D13 of uint0
+| D14 of uint0
+| D15 of uint0
+| D16 of uint0
+| D17 of uint0
+| D18 of uint0
+| D19 of uint0
+| Da of uint0
+| Db of uint0
+| Dc of uint0
+| Dd of uint0
+| De of uint0
+| Df of uint0
+
+type uint1 =
+| UIntDecimal of uint
+| UIntHexadecimal of uint0
+
 val add : int -> int -> int
+
+val sub : int -> int -> int
+
+val tail_add : int -> int -> int
+
+val tail_addmul : int -> int -> int -> int
+
+val tail_mul : int -> int -> int
+
+val of_uint_acc : uint -> int -> int
+
+val of_uint : uint -> int
+
+val of_hex_uint_acc : uint0 -> int -> int
+
+val of_hex_uint : uint0 -> int
+
+val of_num_uint : uint1 -> int
 
 val eqb : bool -> bool -> bool
 
 module Nat :
  sig
   val ltb : int -> int -> bool
+
+  val max : int -> int -> int
+
+  val min : int -> int -> int
+
+  val even : int -> bool
+
+  val odd : int -> bool
+
+  val divmod : int -> int -> int -> int -> int * int
+
+  val div : int -> int -> int
  end
 
 module Pos :
@@ -73,6 +143,12 @@ module Coq_Pos :
  sig
   val succ : Big_int_Z.big_int -> Big_int_Z.big_int
 
+  val add : Big_int_Z.big_int -> Big_int_Z.big_int -> Big_int_Z.big_int
+
+  val add_carry : Big_int_Z.big_int -> Big_int_Z.big_int -> Big_int_Z.big_int
+
+  val mul : Big_int_Z.big_int -> Big_int_Z.big_int -> Big_int_Z.big_int
+
   val size : Big_int_Z.big_int -> Big_int_Z.big_int
  end
 
@@ -87,6 +163,15 @@ module N :
   val ldiff : Big_int_Z.big_int -> Big_int_Z.big_int -> Big_int_Z.big_int
 
   val coq_lxor : Big_int_Z.big_int -> Big_int_Z.big_int -> Big_int_Z.big_int
+ end
+
+module Coq_N :
+ sig
+  val add : Big_int_Z.big_int -> Big_int_Z.big_int -> Big_int_Z.big_int
+
+  val mul : Big_int_Z.big_int -> Big_int_Z.big_int -> Big_int_Z.big_int
+
+  val to_nat : Big_int_Z.big_int -> int
  end
 
 module Z :
@@ -119,6 +204,10 @@ module Z :
 
   val eqb : Big_int_Z.big_int -> Big_int_Z.big_int -> bool
 
+  val max : Big_int_Z.big_int -> Big_int_Z.big_int -> Big_int_Z.big_int
+
+  val min : Big_int_Z.big_int -> Big_int_Z.big_int -> Big_int_Z.big_int
+
   val to_nat : Big_int_Z.big_int -> int
 
   val of_nat : int -> Big_int_Z.big_int
@@ -137,6 +226,8 @@ module Z :
 
   val modulo : Big_int_Z.big_int -> Big_int_Z.big_int -> Big_int_Z.big_int
 
+  val even : Big_int_Z.big_int -> bool
+
   val div2 : Big_int_Z.big_int -> Big_int_Z.big_int
 
   val shiftl : Big_int_Z.big_int -> Big_int_Z.big_int -> Big_int_Z.big_int
@@ -149,9 +240,15 @@ module Z :
 
   val coq_lxor : Big_int_Z.big_int -> Big_int_Z.big_int -> Big_int_Z.big_int
 
+  val succ : Big_int_Z.big_int -> Big_int_Z.big_int
+
+  val pred : Big_int_Z.big_int -> Big_int_Z.big_int
+
   val abs : Big_int_Z.big_int -> Big_int_Z.big_int
 
   val log2 : Big_int_Z.big_int -> Big_int_Z.big_int
+
+  val lnot : Big_int_Z.big_int -> Big_int_Z.big_int
  end
 
 val map : ('a1 -> 'a2) -> 'a1 list -> 'a2 list
@@ -162,9 +259,17 @@ val repeat : 'a1 -> int -> 'a1 list
 
 val nth : int -> 'a1 list -> 'a1 -> 'a1
 
+val firstn : int -> 'a1 list -> 'a1 list
+
+val skipn : int -> 'a1 list -> 'a1 list
+
+val tl : 'a1 list -> 'a1 list
+
 val nth_error : 'a1 list -> int -> 'a1 option
 
 val remove : ('a1 -> 'a1 -> bool) -> 'a1 -> 'a1 list -> 'a1 list
+
+val rev : 'a1 list -> 'a1 list
 
 val concat : 'a1 list list -> 'a1 list
 
@@ -172,11 +277,37 @@ val flat_map : ('a1 -> 'a2 list) -> 'a1 list -> 'a2 list
 
 val fold_left : ('a1 -> 'a2 -> 'a1) -> 'a2 list -> 'a1 -> 'a1
 
+val fold_right : ('a2 -> 'a1 -> 'a1) -> 'a1 -> 'a2 list -> 'a1
+
 val existsb : ('a1 -> bool) -> 'a1 list -> bool
 
 val forallb : ('a1 -> bool) -> 'a1 list -> bool
 
 val filter : ('a1 -> bool) -> 'a1 list -> 'a1 list
+
+val find : ('a1 -> bool) -> 'a1 list -> 'a1 option
+
+val combine : 'a1 list -> 'a2 list -> ('a1 * 'a2) list
+
+type float = Stdlib.Float.t
+
+val abs0 : float -> float
+
+val opp0 : float -> float
+
+val eqb0 : float -> float -> bool
+
+val ltb0 : float -> float -> bool
+
+val leb0 : float -> float -> bool
+
+val mul0 : float -> float -> float
+
+val add0 : float -> float -> float
+
+val sub0 : float -> float -> float
+
+val div0 : float -> float -> float
 
 type ty =
 | TInt
@@ -188,18 +319,18 @@ type ty =
 | TList of ty
 
 type exc =
-| BaseException
-| Exception
-| ArithmeticError
-| ZeroDivisionError
-| NameError
-| UnboundLocalError
-| TypeError
-| ValueError
-| LookupError
-| IndexError
+| XB of int
+| XUser of int
+| XObj of int list * exc * int
+| XMsg of exc * int list
+
+val builtin_bases : int list list
+
+val nats_beq : int list -> int list -> bool
 
 val exc_beq : exc -> exc -> bool
+
+val builtin_mro : int -> exc list
 
 val exc_mro : exc -> exc list
 
@@ -228,6 +359,119 @@ type cmpop =
 | Gt0
 | GtE
 
+type prim =
+| PTuple
+| PList
+| PDict
+| PSet
+| PGetItem
+| PSetItem
+| PDelItem
+| PLen
+| PContains
+| PSlice
+| PSetSlice
+| PDelSlice
+| PBin of binop
+| PTrueDiv
+| PCmp of cmpop
+| PNeg
+| PNot
+| PTruth
+| PInvert
+| PIs
+| PToFloat
+| PIntOf
+| PFloatOf
+| PChr
+| POrd
+| PBoolOf
+| PHex
+| PBin2
+| POct
+| PListOf
+| PTupleOf
+| PSetOf
+| PSorted
+| PSortBy
+| PReversed
+| PRange
+| PEnumerate
+| PZip
+| PSum
+| PMin
+| PMax
+| PMinBy
+| PMaxBy
+| PAbs
+| PAny
+| PAll
+| PDivmod
+| PRound
+| PAppend
+| PPop
+| PInsert
+| PExtend
+| PRemove
+| PIndexOf
+| PCount
+| PClear
+| PCopy
+| PReverse
+| PSort
+| PKeys
+| PValues
+| PItems
+| PDGet
+| PDPop
+| PSetDefault
+| PUpdate
+| PPopItem
+| PAdd
+| PDiscard
+| PSRemove
+| PUnion
+| PInter
+| PDiff
+| PSymDiff
+| PSubset
+| PDisjoint
+| PJoin
+| PSplit
+| PRSplit
+| PStrip
+| PReplace
+| PFind
+| PStartsWith
+| PEndsWith
+| PSplitLines
+| PStrOp of int
+| PPartition
+| PZfill
+| PJust of int
+| PStrMul
+| PExcArgs
+| PTypeName
+| PIsInst of int list
+| PIsExc of exc list
+| PTypeIs of int
+| PSetArgs
+| PFloatOp of int
+| PHash
+| PId
+| PFormat
+
+type xop =
+| XFloat of float
+| XPrim of prim
+| XInvoke of int
+| XCurExc
+| XFn of int
+| XCallV
+| XShow of bool
+| XRaise
+| XExc of exc
+
 type expr =
 | Int of Big_int_Z.big_int
 | Bool of bool
@@ -253,6 +497,7 @@ type expr =
 | Index of expr * expr
 | Append of expr * expr
 | Global of int
+| X of xop * expr list
 
 type stmt =
 | Assign of int * expr
@@ -280,7 +525,44 @@ val flocals : func -> ty list
 type cls = ty list
   (* singleton inductive, whose constructor was Build_cls *)
 
-type program = { classes : cls list; funcs : func list }
+type runtime = { float_repr : (float -> int list);
+                 float_of_z : (Big_int_Z.big_int -> float);
+                 float_parse : (int list -> float option);
+                 float_trunc : (float -> Big_int_Z.big_int option);
+                 float_op : (int -> float list -> float option);
+                 str_op : (int -> int list list -> int list option);
+                 bname : (int -> int list);
+                 fmt_int : (int list -> Big_int_Z.big_int -> int list option);
+                 fmt_float : (int list -> float -> int list option);
+                 fmt_str : (int list -> int list -> int list option) }
+
+type cmeta = { m_name : int list; m_fields : int list list; m_data : 
+               bool; m_mro : int list; m_xbase : exc option;
+               m_vt : (int * int) list }
+
+val m_str : int
+
+val m_repr : int
+
+type program = { classes : cls list; funcs : func list; meta : cmeta list;
+                 rt : runtime }
+
+type ascii =
+| Ascii of bool * bool * bool * bool * bool * bool * bool * bool
+
+val n_of_digits : bool list -> Big_int_Z.big_int
+
+val n_of_ascii : ascii -> Big_int_Z.big_int
+
+val nat_of_ascii : ascii -> int
+
+type string =
+| EmptyString
+| String of ascii * string
+
+val append : string -> string -> string
+
+val list_ascii_of_string : string -> ascii list
 
 type value =
 | VInt of Big_int_Z.big_int
@@ -288,6 +570,9 @@ type value =
 | VNone
 | VStr of int list
 | VRef of int
+| VFloat of float
+| VTuple of value list
+| VFun of int * value list
 
 type store = int -> value option
 
@@ -298,17 +583,22 @@ val update : store -> int -> value -> store
 type otag =
 | OClass of int
 | OList of ty
+| ODict
+| OSet
+| OExc of exc
 
 type obj = otag * value list
 
 type heap = { objs : obj list; out : value list list; sites : int option list;
-              gs : store }
+              gs : store; cur : exc option }
 
 val empty_heap : heap
 
 val alloc : heap -> obj -> int option -> heap
 
 val emit : heap -> value list -> heap
+
+val set_cur : heap -> exc -> heap
 
 val set_global : heap -> int -> value -> heap
 
@@ -375,6 +665,212 @@ val list_append : heap -> value -> value -> heap outcome
 val len_of : heap -> value -> Big_int_Z.big_int outcome
 
 val list_next : heap -> value -> Big_int_Z.big_int -> value option
+
+val msg : string -> int list
+
+val err : exc -> string -> heap -> 'a1 outcome
+
+val errm : exc -> int list -> heap -> 'a1 outcome
+
+val obj_at : heap -> value -> obj option
+
+val put : heap -> int -> obj -> heap
+
+val new_obj : heap -> obj -> value * heap
+
+val newv : heap -> obj -> (value * heap) outcome
+
+val as_int : value -> Big_int_Z.big_int option
+
+val tofl : program -> value -> float option
+
+val is_float : value -> bool
+
+val fzero : float
+
+val pairs : value list -> (value * value) list
+
+val unpairs : (value * value) list -> value list
+
+val join_with : int list -> int list list -> int list
+
+val str_cmp : int list -> int list -> comparison
+
+val meta_of : program -> int -> cmeta option
+
+val is_data : program -> int -> bool
+
+val depth : int
+
+val veq : program -> int -> heap -> value -> value -> bool
+
+val veqd : program -> heap -> value -> value -> bool
+
+val vcmp : program -> int -> heap -> value -> value -> comparison option
+
+val cmp_holds : cmpop -> comparison -> bool
+
+val type_name : program -> heap -> value -> int list
+
+val cmpop_text : cmpop -> string
+
+val cmp_vals : program -> heap -> cmpop -> value -> value -> bool outcome
+
+val str_repr : program -> int list -> int list
+
+val repr_basic : program -> int -> value -> int list
+
+val index_in : Big_int_Z.big_int -> int -> int option
+
+val slice_positions : int -> value -> value -> value -> int list option
+
+val picks : 'a1 list -> int list -> 'a1 list
+
+val dfind : program -> heap -> value -> value list -> int -> int option
+
+val remove_at : 'a1 list -> int -> 'a1 list
+
+val insert_at : 'a1 list -> int -> 'a1 -> 'a1 list
+
+val key_error : program -> value -> heap -> 'a1 outcome
+
+val items_of : heap -> value -> value list option
+
+val not_iterable : program -> heap -> value -> 'a1 outcome
+
+val dedup : program -> heap -> value list -> value list -> value list
+
+val dict_put : program -> heap -> value list -> value -> value -> value list
+
+val insert_by :
+  ('a1 -> 'a1 -> bool option) -> 'a1 -> 'a1 list -> 'a1 list option
+
+val sort_into :
+  ('a1 -> 'a1 -> bool option) -> 'a1 list -> 'a1 list -> 'a1 list option
+
+val sort_vals :
+  program -> heap -> ('a1 -> value) -> bool -> 'a1 list -> 'a1 list option
+
+val z_range : Big_int_Z.big_int -> Big_int_Z.big_int -> int -> value list
+
+val range_vals :
+  Big_int_Z.big_int -> Big_int_Z.big_int -> Big_int_Z.big_int -> value list
+  option
+
+val is_space : int -> bool
+
+val prefix : int list -> int list -> bool
+
+val find_from : int list -> int list -> int -> int option
+
+val find_last : int list -> int list -> int -> int option -> int option
+
+val count_sub : int -> int list -> int list -> int
+
+val split_on :
+  int -> int list -> int list -> Big_int_Z.big_int -> int list list
+
+val replace_all :
+  int -> int list -> int list -> int list -> Big_int_Z.big_int -> int list
+
+val drop_while : (int -> bool) -> int list -> int list
+
+val words : int -> int list -> Big_int_Z.big_int -> int list list
+
+val lines : int -> int list -> int list -> int list list
+
+val strs_of : value list -> int list list option
+
+val digit_val : int -> int
+
+val digits_val :
+  Big_int_Z.big_int -> int list -> Big_int_Z.big_int -> bool ->
+  Big_int_Z.big_int option
+
+val strip_spaces : int list -> int list
+
+val parse_int : int list -> Big_int_Z.big_int -> Big_int_Z.big_int option
+
+val to_base :
+  int -> Big_int_Z.big_int -> Big_int_Z.big_int -> int list -> int list
+
+val show_base : string -> Big_int_Z.big_int -> Big_int_Z.big_int -> int list
+
+val unsupported : program -> heap -> value -> value -> 'a1 outcome
+
+val num_arith :
+  program -> heap -> binop -> value -> value -> (value * heap) outcome
+
+val repeat_list : 'a1 list -> int -> 'a1 list
+
+val times : Big_int_Z.big_int -> int
+
+val bin_op :
+  program -> heap -> binop -> value -> value -> (value * heap) outcome
+
+val truth : heap -> value -> bool
+
+val len_val : heap -> value -> int option
+
+val not_subscriptable : program -> heap -> value -> 'a1 outcome
+
+val get_item : program -> heap -> value -> value -> (value * heap) outcome
+
+val no_assign : program -> heap -> value -> 'a1 outcome
+
+val set_item :
+  program -> heap -> value -> value -> value -> (value * heap) outcome
+
+val del_item : program -> heap -> value -> value -> (value * heap) outcome
+
+val contains : program -> heap -> value -> value -> bool outcome
+
+val int_error :
+  program -> int list -> Big_int_Z.big_int -> heap -> 'a1 outcome
+
+val list_obj : heap -> value -> ((int * ty) * value list) option
+
+val dict_obj : heap -> value -> (int * value list) option
+
+val set_obj : heap -> value -> (int * value list) option
+
+val class_ids : program -> heap -> value -> int list
+
+val exc_mro_of : program -> heap -> value -> exc list
+
+val kind_of : heap -> value -> int
+
+val exc_args : heap -> value -> value list option
+
+val sum_vals :
+  program -> heap -> value -> value list -> (value * heap) outcome
+
+val better : comparison -> comparison -> bool
+
+val extreme :
+  program -> heap -> comparison -> ('a1 -> value) -> 'a1 list -> string -> 'a1
+  outcome
+
+val fl : program -> int -> float list -> heap -> (value * heap) outcome
+
+val with_h : 'a1 outcome -> heap -> ('a1 -> value) -> (value * heap) outcome
+
+val floats_of : program -> value list -> float list option
+
+val opt_int : value -> Big_int_Z.big_int -> Big_int_Z.big_int
+
+val eval_prim :
+  program -> prim -> value list -> heap -> (value * heap) outcome
+
+val method_of : program -> int -> int -> int option
+
+val raise_of : program -> heap -> value -> exc option
+
+val exc_value : exc -> heap -> value * heap
+
+val basic_text : program -> bool -> value -> int list
+
+val kv_texts : int list list -> int list list
 
 val call :
   program -> int -> int -> value list -> heap -> (value * heap) outcome

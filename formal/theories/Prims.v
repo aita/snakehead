@@ -1,0 +1,1353 @@
+(** * The runtime's operations the interpreter takes
+
+    What only the interpreter runs, outside the slice the proofs cover yet: generic operations
+    on values ([Prim]), each a function of the values and the heap, as CPython's built-ins and
+    methods behave. The operations that need Unicode's tables or IEEE formatting come from the
+    bridge ([runtime]). *)
+
+From Stdlib Require Import String Ascii ZArith List Bool PrimFloat Uint63.
+Open Scope list_scope.
+From Snakehead.Formal Require Import Syntax Values.
+Import ListNotations.
+#[local] Set Warnings "-register-all -abstract-large-number".
+
+(** ** Helpers *)
+
+Definition msg (s : string) : list nat := map nat_of_ascii (list_ascii_of_string s).
+
+Definition err {A : Type} (b : exc) (s : string) (h : heap) : outcome A := Exn (XMsg b (msg s)) h.
+
+Definition errm {A : Type} (b : exc) (m : list nat) (h : heap) : outcome A := Exn (XMsg b m) h.
+
+Definition obj_at (h : heap) (v : value) : option obj :=
+  match v with VRef l => nth_error (objs h) l | _ => None end.
+
+Definition put (h : heap) (l : nat) (o : obj) : heap :=
+  mkheap (set_nth (objs h) l o) (out h) (sites h) (gs h) (cur h).
+
+Definition new_obj (h : heap) (o : obj) : value * heap := (VRef (length (objs h)), alloc h o None).
+
+Definition newv (h : heap) (o : obj) : outcome (value * heap) := Ok (new_obj h o).
+
+Definition as_int (v : value) : option Z :=
+  match v with VInt n => Some n | VBool b => Some (if b then 1 else 0)%Z | _ => None end.
+
+Definition tofl (p : program) (v : value) : option float :=
+  match v with
+  | VFloat f => Some f
+  | _ => match as_int v with Some n => Some (float_of_z (rt p) n) | None => None end
+  end.
+
+Definition is_float (v : value) : bool := match v with VFloat _ => true | _ => false end.
+
+Definition fzero : float := PrimFloat.of_uint63 0%uint63.
+
+Fixpoint pairs (vs : list value) : list (value * value) :=
+  match vs with k :: v :: r => (k, v) :: pairs r | _ => [] end.
+
+Fixpoint unpairs (ps : list (value * value)) : list value :=
+  match ps with [] => [] | (k, v) :: r => k :: v :: unpairs r end.
+
+Fixpoint join_with (sep : list nat) (ss : list (list nat)) : list nat :=
+  match ss with [] => [] | [s] => s | s :: r => s ++ sep ++ join_with sep r end.
+
+Definition str_cmp (a b : list nat) : comparison :=
+  if str_eqb a b then Datatypes.Eq else if str_ltb a b then Datatypes.Lt else Datatypes.Gt.
+
+Definition meta_of (p : program) (c : nat) : option cmeta := nth_error (meta p) c.
+
+Definition is_data (p : program) (c : nat) : bool :=
+  match meta_of p c with Some m => m_data m | None => false end.
+
+(** The depth containers nest to in [==] and orderings. *)
+Definition depth : nat := 200.
+
+(** ** Equality and order *)
+
+Fixpoint veq (p : program) (d : nat) (h : heap) (a b : value) {struct d} : bool :=
+  match d with
+  | O => false
+  | S d' =>
+    let fix eqs (xs ys : list value) : bool :=
+        match xs, ys with
+        | [], [] => true
+        | x :: xs', y :: ys' => veq p d' h x y && eqs xs' ys'
+        | _, _ => false
+        end in
+    match a, b with
+    | VNone, VNone => true
+    | VStr x, VStr y => str_eqb x y
+    | VTuple xs, VTuple ys => eqs xs ys
+    | VFun f xs, VFun g ys => Nat.eqb f g && eqs xs ys
+    | VRef l, VRef m =>
+      Nat.eqb l m ||
+      match nth_error (objs h) l, nth_error (objs h) m with
+      | Some (OList _, xs), Some (OList _, ys) => eqs xs ys
+      | Some (OSet, xs), Some (OSet, ys) =>
+        Nat.eqb (length xs) (length ys) && forallb (fun x => existsb (veq p d' h x) ys) xs
+      | Some (ODict, xs), Some (ODict, ys) =>
+        Nat.eqb (length xs) (length ys) &&
+        forallb (fun kv => existsb (fun kv' => veq p d' h (fst kv) (fst kv') && veq p d' h (snd kv) (snd kv'))
+                                   (pairs ys)) (pairs xs)
+      | Some (OClass c, xs), Some (OClass c', ys) => Nat.eqb c c' && is_data p c && eqs xs ys
+      | _, _ => false
+      end
+    | _, _ =>
+      match as_int a, as_int b with
+      | Some x, Some y => Z.eqb x y
+      | _, _ => match tofl p a, tofl p b with Some x, Some y => PrimFloat.eqb x y | _, _ => false end
+      end
+    end
+  end.
+
+Definition veqd (p : program) (h : heap) (a b : value) : bool := veq p depth h a b.
+
+(** [a < b] (and the other orderings) of two values, as CPython's: [None] when they do not
+    compare (a [TypeError]). *)
+Fixpoint vcmp (p : program) (d : nat) (h : heap) (a b : value) {struct d} : option comparison :=
+  match d with
+  | O => None
+  | S d' =>
+    let fix cmps (xs ys : list value) : option comparison :=
+        match xs, ys with
+        | [], [] => Some Datatypes.Eq
+        | [], _ => Some Datatypes.Lt
+        | _, [] => Some Datatypes.Gt
+        | x :: xs', y :: ys' => if veq p d' h x y then cmps xs' ys' else vcmp p d' h x y
+        end in
+    match a, b with
+    | VStr x, VStr y => Some (str_cmp x y)
+    | VTuple xs, VTuple ys => cmps xs ys
+    | VRef l, VRef m =>
+      match nth_error (objs h) l, nth_error (objs h) m with
+      | Some (OList _, xs), Some (OList _, ys) => cmps xs ys
+      | _, _ => None
+      end
+    | _, _ =>
+      match as_int a, as_int b with
+      | Some x, Some y => Some (Z.compare x y)
+      | _, _ =>
+        match tofl p a, tofl p b with
+        | Some x, Some y =>
+          if PrimFloat.ltb x y then Some Datatypes.Lt else if PrimFloat.eqb x y then Some Datatypes.Eq
+          else if PrimFloat.ltb y x then Some Datatypes.Gt else None
+        | _, _ => None
+        end
+      end
+    end
+  end.
+
+Definition cmp_holds (op : cmpop) (c : comparison) : bool :=
+  match op, c with
+  | Eq, Datatypes.Eq | LtE, Datatypes.Eq | GtE, Datatypes.Eq => true
+  | NotEq, Datatypes.Lt | NotEq, Datatypes.Gt => true
+  | Lt, Datatypes.Lt | LtE, Datatypes.Lt => true
+  | Gt, Datatypes.Gt | GtE, Datatypes.Gt => true
+  | _, _ => false
+  end.
+
+Definition type_name (p : program) (h : heap) (v : value) : list nat :=
+  match v with
+  | VInt _ => msg "int"
+  | VBool _ => msg "bool"
+  | VNone => msg "NoneType"
+  | VStr _ => msg "str"
+  | VFloat _ => msg "float"
+  | VTuple _ => msg "tuple"
+  | VFun _ _ => msg "function"
+  | VRef l =>
+    match nth_error (objs h) l with
+    | Some (OClass c, _) => match meta_of p c with Some m => m_name m | None => msg "object" end
+    | Some (OList _, _) => msg "list"
+    | Some (ODict, _) => msg "dict"
+    | Some (OSet, _) => msg "set"
+    | Some (OExc (XB b), _) => bname (rt p) b
+    | _ => msg "object"
+    end
+  end.
+
+Definition cmpop_text (op : cmpop) : string :=
+  match op with Lt => "<" | LtE => "<=" | Gt => ">" | GtE => ">=" | Eq => "==" | NotEq => "!=" end.
+
+Definition cmp_vals (p : program) (h : heap) (op : cmpop) (a b : value) : outcome bool :=
+  let fail := Exn (XMsg TypeError (msg (String.append "'" (String.append (cmpop_text op) "' not supported between instances of '")) ++
+                                   type_name p h a ++ msg "' and '" ++ type_name p h b ++ msg "'")) h in
+  match op with
+  | Eq => Ok (veqd p h a b)
+  | NotEq => Ok (negb (veqd p h a b))
+  | _ =>
+    (* with a float, a nan makes every ordering false *)
+    match is_float a || is_float b, tofl p a, tofl p b with
+    | true, Some x, Some y =>
+      Ok (match op with
+          | Lt => PrimFloat.ltb x y | LtE => PrimFloat.leb x y
+          | Gt => PrimFloat.ltb y x | GtE => PrimFloat.leb y x | _ => false
+          end)
+    | _, _, _ =>
+      match vcmp p depth h a b with
+      | Some c => Ok (cmp_holds op c)
+      | None => fail
+      end
+    end
+  end.
+
+(** ** Basic texts (the values whose [str()] needs no method) *)
+
+Definition str_repr (p : program) (s : list nat) : list nat :=
+  match str_op (rt p) 0 [s] with Some r => r | None => [39] ++ s ++ [39] end.
+
+(** [repr()] of a key in a [KeyError]'s message. *)
+Fixpoint repr_basic (p : program) (d : nat) (v : value) {struct d} : list nat :=
+  match d with
+  | O => []
+  | S d' =>
+    match v with
+    | VInt n => show_int n
+    | VBool true => msg "True"
+    | VBool false => msg "False"
+    | VNone => msg "None"
+    | VStr s => str_repr p s
+    | VFloat f => float_repr (rt p) f
+    | VTuple [x] => msg "(" ++ repr_basic p d' x ++ msg ",)"
+    | VTuple xs => msg "(" ++ join_with (msg ", ") (map (repr_basic p d') xs) ++ msg ")"
+    | _ => msg "<object>"
+    end
+  end.
+
+(** ** Indexing *)
+
+Definition index_in (n : Z) (len : nat) : option nat := norm_index n len.
+
+(** The positions a slice [a:b:c] takes in a sequence of [len] items, as [slice.indices]. *)
+Definition slice_positions (len : nat) (a b c : value) : option (list nat) :=
+  let n := Z.of_nat len in
+  let step := match c with VNone => Some 1%Z | _ => as_int c end in
+  match step with
+  | None => None
+  | Some s =>
+    if Z.eqb s 0 then None
+    else
+      let clamp (x : Z) (lo hi : Z) := if Z.ltb x lo then lo else if Z.ltb hi x then hi else x in
+      let pos (v : value) (dflt : Z) (lo hi : Z) :=
+          match v with
+          | VNone => Some dflt
+          | _ => match as_int v with
+                 | Some x => Some (clamp (if Z.ltb x 0 then x + n else x) lo hi)
+                 | None => None
+                 end
+          end in
+      if Z.ltb 0 s then
+        match pos a 0 0 n, pos b n 0 n with
+        | Some lo, Some hi =>
+          let k := if Z.ltb lo hi then Z.div (hi - lo + s - 1) s else 0 in
+          Some (map (fun i => Z.to_nat (lo + Z.of_nat i * s)) (seq 0 (Z.to_nat k)))
+        | _, _ => None
+        end
+      else
+        match pos a (n - 1) (-1) (n - 1), pos b (-1) (-1) (n - 1) with
+        | Some lo, Some hi =>
+          let k := if Z.ltb hi lo then Z.div (lo - hi - s - 1) (- s) else 0 in
+          Some (map (fun i => Z.to_nat (lo + Z.of_nat i * s)) (seq 0 (Z.to_nat k)))
+        | _, _ => None
+        end
+  end%Z.
+
+Definition picks {A : Type} (xs : list A) (ps : list nat) : list A :=
+  flat_map (fun i => match nth_error xs i with Some x => [x] | None => [] end) ps.
+
+Fixpoint dfind (p : program) (h : heap) (k : value) (kvs : list value) (i : nat) : option nat :=
+  match kvs with
+  | k' :: _ :: r => if veqd p h k k' then Some i else dfind p h k r (S (S i))
+  | _ => None
+  end.
+
+Fixpoint remove_at {A : Type} (xs : list A) (i : nat) : list A :=
+  match xs, i with
+  | [], _ => []
+  | _ :: r, O => r
+  | x :: r, S i' => x :: remove_at r i'
+  end.
+
+Fixpoint insert_at {A : Type} (xs : list A) (i : nat) (a : A) : list A :=
+  match xs, i with
+  | _, O => a :: xs
+  | [], _ => [a]
+  | x :: r, S i' => x :: insert_at r i' a
+  end.
+
+Definition key_error {A : Type} (p : program) (k : value) (h : heap) : outcome A :=
+  errm KeyError (repr_basic p depth k) h.
+
+(** The items of an iterable as a list: a list's own, a tuple's, a [str]'s characters, a dict's
+    keys, a set's elements. *)
+Definition items_of (h : heap) (v : value) : option (list value) :=
+  match v with
+  | VTuple xs => Some xs
+  | VStr s => Some (map (fun c => VStr [c]) s)
+  | VRef l =>
+    match nth_error (objs h) l with
+    | Some (OList _, xs) | Some (OSet, xs) => Some xs
+    | Some (ODict, xs) => Some (map fst (pairs xs))
+    | _ => None
+    end
+  | _ => None
+  end.
+
+Definition not_iterable {A : Type} (p : program) (h : heap) (v : value) : outcome A :=
+  errm TypeError (msg "'" ++ type_name p h v ++ msg "' object is not iterable") h.
+
+Fixpoint dedup (p : program) (h : heap) (acc xs : list value) : list value :=
+  match xs with
+  | [] => rev acc
+  | x :: r => if existsb (veqd p h x) acc then dedup p h acc r else dedup p h (x :: acc) r
+  end.
+
+Definition dict_put (p : program) (h : heap) (kvs : list value) (k v : value) : list value :=
+  match dfind p h k kvs 0 with
+  | Some i => set_nth kvs (S i) v
+  | None => kvs ++ [k; v]
+  end.
+
+(** Insertion sort by an ordering that may fail: [x] goes before the first item it is less
+    than, so equal items keep their order. *)
+Fixpoint insert_by {A : Type} (lt : A -> A -> option bool) (x : A) (ys : list A) : option (list A) :=
+  match ys with
+  | [] => Some [x]
+  | y :: r =>
+    match lt x y with
+    | None => None
+    | Some true => Some (x :: ys)
+    | Some false => match insert_by lt x r with Some r' => Some (y :: r') | None => None end
+    end
+  end.
+
+Fixpoint sort_into {A : Type} (lt : A -> A -> option bool) (acc xs : list A) : option (list A) :=
+  match xs with
+  | [] => Some acc
+  | x :: r => match insert_by lt x acc with Some acc' => sort_into lt acc' r | None => None end
+  end.
+
+(** CPython's [sorted]: stable, [reverse] too (equal items keep their order). *)
+Definition sort_vals {A : Type} (p : program) (h : heap) (key : A -> value) (rev_ : bool) (xs : list A)
+  : option (list A) :=
+  sort_into (fun a b => match vcmp p depth h (key a) (key b) with
+                        | Some c => Some (if rev_ then match c with Datatypes.Gt => true | _ => false end
+                                          else match c with Datatypes.Lt => true | _ => false end)
+                        | None => None
+                        end) [] xs.
+
+Fixpoint z_range (lo : Z) (step : Z) (k : nat) : list value :=
+  match k with O => [] | S k' => VInt lo :: z_range (lo + step)%Z step k' end.
+
+Definition range_vals (a b c : Z) : option (list value) :=
+  if Z.eqb c 0 then None
+  else
+    let k := (if Z.ltb 0 c then (if Z.ltb a b then Z.div (b - a + c - 1) c else 0)
+              else (if Z.ltb b a then Z.div (a - b - c - 1) (- c) else 0))%Z in
+    Some (z_range a c (Z.to_nat k)).
+
+(** ** Strings *)
+
+Definition is_space (c : nat) : bool :=
+  ((Nat.leb 9 c && Nat.leb c 13)
+   || existsb (Nat.eqb c) [32; 28; 29; 30; 31; 133; 160; 5760; 8232; 8233; 8239; 8287; 12288]
+   || (Nat.leb 8192 c && Nat.leb c 8202))%bool.
+
+Fixpoint prefix (a s : list nat) : bool :=
+  match a, s with
+  | [], _ => true
+  | x :: a', y :: s' => Nat.eqb x y && prefix a' s'
+  | _, _ => false
+  end.
+
+(** The first place [sub] occurs in [s], counting from [i]. *)
+Fixpoint find_from (sub s : list nat) (i : nat) : option nat :=
+  if prefix sub s then Some i
+  else match s with [] => None | _ :: s' => find_from sub s' (S i) end.
+
+Fixpoint find_last (sub s : list nat) (i : nat) (best : option nat) : option nat :=
+  let best' := if prefix sub s then Some i else best in
+  match s with [] => best' | _ :: s' => find_last sub s' (S i) best' end.
+
+Fixpoint count_sub (fuel : nat) (sub s : list nat) : nat :=
+  match fuel with
+  | O => 0
+  | S f =>
+    match find_from sub s 0 with
+    | Some i => S (count_sub f sub (skipn (i + length sub) s))
+    | None => 0
+    end
+  end.
+
+Fixpoint split_on (fuel : nat) (sep s : list nat) (maxs : Z) : list (list nat) :=
+  match fuel with
+  | O => [s]
+  | S f =>
+    if Z.eqb maxs 0 then [s]
+    else match find_from sep s 0 with
+         | Some i => firstn i s :: split_on f sep (skipn (i + length sep) s) (Z.pred maxs)
+         | None => [s]
+         end
+  end.
+
+Fixpoint replace_all (fuel : nat) (old new s : list nat) (cnt : Z) : list nat :=
+  match fuel with
+  | O => s
+  | S f =>
+    if Z.eqb cnt 0 then s
+    else match old with
+         | [] => (* an empty old: new between every character *)
+           new ++ match s with [] => [] | c :: r => c :: replace_all f old new r (Z.pred cnt) end
+         | _ =>
+           match find_from old s 0 with
+           | Some i => firstn i s ++ new ++ replace_all f old new (skipn (i + length old) s) (Z.pred cnt)
+           | None => s
+           end
+         end
+  end.
+
+Fixpoint drop_while (f : nat -> bool) (s : list nat) : list nat :=
+  match s with c :: r => if f c then drop_while f r else s | [] => [] end.
+
+Fixpoint words (fuel : nat) (s : list nat) (maxs : Z) : list (list nat) :=
+  match fuel with
+  | O => []
+  | S f =>
+    let s := drop_while is_space s in
+    match s with
+    | [] => []
+    | _ =>
+      if Z.eqb maxs 0 then [rev (drop_while is_space (rev s))]
+      else
+        let rest := drop_while (fun c => negb (is_space c)) s in
+        firstn (length s - length rest) s :: words f rest (Z.pred maxs)
+    end
+  end.
+
+Fixpoint lines (fuel : nat) (s : list nat) (cur_ : list nat) : list (list nat) :=
+  match fuel with
+  | O => []
+  | S f =>
+    match s with
+    | [] => match cur_ with [] => [] | _ => [rev cur_] end
+    | c :: r =>
+      if Nat.eqb c 13 && match r with d :: _ => Nat.eqb d 10 | [] => false end then rev cur_ :: lines f (tl r) []
+      else if existsb (Nat.eqb c) [10; 13; 11; 12; 28; 29; 30; 133; 8232; 8233] then rev cur_ :: lines f r []
+                else lines f r (c :: cur_)
+    end
+  end.
+
+Definition strs_of (vs : list value) : option (list (list nat)) :=
+  fold_right (fun v acc => match v, acc with VStr s, Some r => Some (s :: r) | _, _ => None end) (Some []) vs.
+
+Definition digit_val (c : nat) : nat :=
+  if andb (Nat.leb 48 c) (Nat.leb c 57) then c - 48
+  else if andb (Nat.leb 97 c) (Nat.leb c 122) then c - 87
+  else if andb (Nat.leb 65 c) (Nat.leb c 90) then c - 55
+  else 99.
+
+Fixpoint digits_val (base : Z) (s : list nat) (acc : Z) (prev_us : bool) : option Z :=
+  match s with
+  | [] => if prev_us then None else Some acc
+  | c :: r =>
+    if Nat.eqb c 95 then (if prev_us then None else digits_val base r acc true) else
+    let d := Z.of_nat (digit_val c) in
+    if Z.ltb d base then digits_val base r (acc * base + d)%Z false else None
+  end.
+
+Definition strip_spaces (s : list nat) : list nat := rev (drop_while is_space (rev (drop_while is_space s))).
+
+(** [int(s, base)]. *)
+Definition parse_int (s : list nat) (base : Z) : option Z :=
+  let t := strip_spaces s in
+  let '(neg, t) := match t with
+                    | c :: r => if Nat.eqb c 45 then (true, r) else if Nat.eqb c 43 then (false, r) else (false, t)
+                    | [] => (false, t)
+                    end in
+  let pref (b : Z) (t : list nat) :=
+      match t with
+      | z :: x :: r =>
+        if negb (Nat.eqb z 48) then None else
+        if andb (Z.eqb b 16%Z) (orb (Nat.eqb x 120) (Nat.eqb x 88)) then Some (16%Z, r)
+        else if andb (Z.eqb b 8%Z) (orb (Nat.eqb x 111) (Nat.eqb x 79)) then Some (8%Z, r)
+        else if andb (Z.eqb b 2%Z) (orb (Nat.eqb x 98) (Nat.eqb x 66)) then Some (2%Z, r)
+        else None
+      | _ => None
+      end in
+  let '(b, t) :=
+      if Z.eqb base 0 then
+        match pref 16%Z t, pref 8%Z t, pref 2%Z t with
+        | Some r, _, _ => r
+        | None, Some r, _ => r
+        | None, None, Some r => r
+        | None, None, None => (10%Z, t)
+        end
+      else match pref base t with Some r => r | None => (base, t) end in
+  let t := match t with c :: r => if Nat.eqb c 95 && negb (Z.eqb b 10%Z) then r else t | [] => t end in
+  match t with
+  | [] => None
+  | _ => match digits_val b t 0%Z false with
+         | Some n => Some (if neg then Z.opp n else n)
+         | None => None
+         end
+  end.
+
+Fixpoint to_base (fuel : nat) (b : Z) (n : Z) (acc : list nat) : list nat :=
+  match fuel with
+  | O => acc
+  | S f =>
+    let d := Z.to_nat (Z.modulo n b) in
+    let c := if Nat.ltb d 10 then 48 + d else 87 + d in
+    if Z.eqb (Z.div n b) 0 then c :: acc else to_base f b (Z.div n b) (c :: acc)
+  end.
+
+Definition show_base (pfx : string) (b : Z) (n : Z) : list nat :=
+  let ds := to_base (S (Z.to_nat (Z.log2 (Z.abs n)))) b (Z.abs n) [] in
+  (if Z.ltb n 0 then [45] else []) ++ msg pfx ++ ds.
+
+(** ** The operations *)
+
+Definition unsupported {A : Type} (p : program) (h : heap) (a b : value) : outcome A :=
+  errm TypeError (msg "unsupported operand type(s): '" ++ type_name p h a ++ msg "' and '" ++
+                  type_name p h b ++ msg "'") h.
+
+Definition num_arith (p : program) (h : heap) (op : binop) (a b : value) : outcome (value * heap) :=
+  match as_int a, as_int b, is_float a || is_float b with
+  | Some x, Some y, false =>
+    match eval_arith h op x y with
+    | Ok v => Ok (v, h)
+    | Exn x h' => match x with
+                  | XB n => if Nat.eqb n 3 then err ZeroDivisionError "division by zero" h' else Exn x h'
+                  | _ => Exn x h'
+                  end
+    | Timeout => Timeout
+    | Stuck => Stuck
+    end
+  | _, _, _ =>
+    match tofl p a, tofl p b with
+    | Some x, Some y =>
+      let f (n : nat) := match float_op (rt p) n [x; y] with
+                         | Some r => Ok (VFloat r, h)
+                         | None => err OverflowError "math range error" h
+                         end in
+      match op with
+      | Add => Ok (VFloat (PrimFloat.add x y), h)
+      | Sub => Ok (VFloat (PrimFloat.sub x y), h)
+      | Mult => Ok (VFloat (PrimFloat.mul x y), h)
+      | FloorDiv => if PrimFloat.eqb y fzero then err ZeroDivisionError "division by zero" h else f 0
+      | Mod => if PrimFloat.eqb y fzero then err ZeroDivisionError "division by zero" h else f 1
+      | Pow => if andb (PrimFloat.eqb x fzero) (PrimFloat.ltb y fzero)
+               then err ZeroDivisionError "zero to a negative power" h else f 2
+      | _ => unsupported p h a b
+      end
+    | _, _ => unsupported p h a b
+    end
+  end.
+
+Fixpoint repeat_list {A : Type} (xs : list A) (n : nat) : list A :=
+  match n with O => [] | S n' => xs ++ repeat_list xs n' end.
+
+Definition times (n : Z) : nat := if Z.ltb n 0 then 0 else Z.to_nat n.
+
+Definition bin_op (p : program) (h : heap) (op : binop) (a b : value) : outcome (value * heap) :=
+  match op, a, b with
+  | Add, VStr x, VStr y => Ok (VStr (x ++ y), h)
+  | Add, VTuple x, VTuple y => Ok (VTuple (x ++ y), h)
+  | Mult, VStr x, VInt n => Ok (VStr (repeat_list x (times n)), h)
+  | Mult, VInt n, VStr x => Ok (VStr (repeat_list x (times n)), h)
+  | Mult, VTuple x, VInt n => Ok (VTuple (repeat_list x (times n)), h)
+  | Mult, VInt n, VTuple x => Ok (VTuple (repeat_list x (times n)), h)
+  | Add, VRef l, VRef m =>
+    match nth_error (objs h) l, nth_error (objs h) m with
+    | Some (OList t, xs), Some (OList _, ys) => newv h (OList t, xs ++ ys)
+    | _, _ => unsupported p h a b
+    end
+  | Mult, VRef l, VInt n | Mult, VInt n, VRef l =>
+    match nth_error (objs h) l with
+    | Some (OList t, xs) => newv h (OList t, repeat_list xs (times n))
+    | _ => unsupported p h a b
+    end
+  | _, VRef l, VRef m =>
+    match nth_error (objs h) l, nth_error (objs h) m with
+    | Some (OSet, xs), Some (OSet, ys) =>
+      let inn x zs := existsb (veqd p h x) zs in
+      match op with
+      | BitOr => newv h (OSet, dedup p h [] (xs ++ ys))
+      | BitAnd => newv h (OSet, filter (fun x => inn x ys) xs)
+      | Sub => newv h (OSet, filter (fun x => negb (inn x ys)) xs)
+      | BitXor => newv h (OSet, filter (fun x => negb (inn x ys)) xs ++ filter (fun y => negb (inn y xs)) ys)
+      | _ => unsupported p h a b
+      end
+    | Some (ODict, xs), Some (ODict, ys) =>
+      match op with
+      | BitOr => newv h (ODict, fold_left (fun acc kv => dict_put p h acc (fst kv) (snd kv)) (pairs ys) xs)
+      | _ => unsupported p h a b
+      end
+    | _, _ => unsupported p h a b
+    end
+  | _, _, _ => num_arith p h op a b
+  end.
+
+Definition truth (h : heap) (v : value) : bool :=
+  match v with
+  | VInt n => negb (Z.eqb n 0)
+  | VBool b => b
+  | VNone => false
+  | VStr s => match s with [] => false | _ => true end
+  | VFloat f => negb (PrimFloat.eqb f fzero)
+  | VTuple xs => match xs with [] => false | _ => true end
+  | VFun _ _ => true
+  | VRef l =>
+    match nth_error (objs h) l with
+    | Some (OList _, xs) | Some (ODict, xs) | Some (OSet, xs) => match xs with [] => false | _ => true end
+    | _ => true
+    end
+  end.
+
+Definition len_val (h : heap) (v : value) : option nat :=
+  match v with
+  | VStr s => Some (length s)
+  | VTuple xs => Some (length xs)
+  | VRef l =>
+    match nth_error (objs h) l with
+    | Some (OList _, xs) | Some (OSet, xs) => Some (length xs)
+    | Some (ODict, xs) => Some (length (pairs xs))
+    | _ => None
+    end
+  | _ => None
+  end.
+
+Definition not_subscriptable {A : Type} (p : program) (h : heap) (c : value) : outcome A :=
+  errm TypeError (msg "'" ++ type_name p h c ++ msg "' object is not subscriptable") h.
+
+Definition get_item (p : program) (h : heap) (c k : value) : outcome (value * heap) :=
+  match c with
+  | VStr s =>
+    match as_int k with
+    | Some n => match index_in n (length s) with
+                | Some i => Ok (VStr (firstn 1 (skipn i s)), h)
+                | None => err IndexError "string index out of range" h
+                end
+    | None => err TypeError "string indices must be integers, not 'str'" h
+    end
+  | VTuple xs =>
+    match as_int k with
+    | Some n => match index_in n (length xs) with
+                | Some i => match nth_error xs i with Some v => Ok (v, h) | None => Stuck end
+                | None => err IndexError "tuple index out of range" h
+                end
+    | None => err TypeError "tuple indices must be integers or slices" h
+    end
+  | VRef l =>
+    match nth_error (objs h) l with
+    | Some (OList _, xs) =>
+      match as_int k with
+      | Some n => match index_in n (length xs) with
+                  | Some i => match nth_error xs i with Some v => Ok (v, h) | None => Stuck end
+                  | None => err IndexError "list index out of range" h
+                  end
+      | None => err TypeError "list indices must be integers or slices" h
+      end
+    | Some (ODict, kvs) =>
+      match dfind p h k kvs 0 with
+      | Some i => match nth_error kvs (S i) with Some v => Ok (v, h) | None => Stuck end
+      | None => key_error p k h
+      end
+    | _ => not_subscriptable p h c
+    end
+  | _ => not_subscriptable p h c
+  end.
+
+Definition no_assign {A : Type} (p : program) (h : heap) (c : value) : outcome A :=
+  errm TypeError (msg "'" ++ type_name p h c ++ msg "' object does not support item assignment") h.
+
+Definition set_item (p : program) (h : heap) (c k v : value) : outcome (value * heap) :=
+  match c with
+  | VRef l =>
+    match nth_error (objs h) l with
+    | Some (OList t, xs) =>
+      match as_int k with
+      | Some n => match index_in n (length xs) with
+                  | Some i => Ok (VNone, put h l (OList t, set_nth xs i v))
+                  | None => err IndexError "list assignment index out of range" h
+                  end
+      | None => err TypeError "list indices must be integers or slices" h
+      end
+    | Some (ODict, kvs) => Ok (VNone, put h l (ODict, dict_put p h kvs k v))
+    | _ => no_assign p h c
+    end
+  | _ => no_assign p h c
+  end.
+
+Definition del_item (p : program) (h : heap) (c k : value) : outcome (value * heap) :=
+  match c with
+  | VRef l =>
+    match nth_error (objs h) l with
+    | Some (OList t, xs) =>
+      match as_int k with
+      | Some n => match index_in n (length xs) with
+                  | Some i => Ok (VNone, put h l (OList t, remove_at xs i))
+                  | None => err IndexError "list assignment index out of range" h
+                  end
+      | None => err TypeError "list indices must be integers or slices" h
+      end
+    | Some (ODict, kvs) =>
+      match dfind p h k kvs 0 with
+      | Some i => Ok (VNone, put h l (ODict, remove_at (remove_at kvs i) i))
+      | None => key_error p k h
+      end
+    | _ => no_assign p h c
+    end
+  | _ => no_assign p h c
+  end.
+
+Definition contains (p : program) (h : heap) (x c : value) : outcome bool :=
+  let generic :=
+      match items_of h c with
+      | Some xs => Ok (existsb (veqd p h x) xs)
+      | None => errm TypeError (msg "argument of type '" ++ type_name p h c ++ msg "' is not iterable") h
+      end in
+  match c with
+  | VStr s => match x with
+              | VStr t => Ok (match find_from t s 0 with Some _ => true | None => false end)
+              | _ => err TypeError "'in <string>' requires string as left operand" h
+              end
+  | VRef l =>
+    match nth_error (objs h) l with
+    | Some (ODict, kvs) => Ok (match dfind p h x kvs 0 with Some _ => true | None => false end)
+    | _ => generic
+    end
+  | _ => generic
+  end.
+
+Definition int_error {A : Type} (p : program) (s : list nat) (base : Z) (h : heap) : outcome A :=
+  errm ValueError (msg "invalid literal for int() with base " ++ show_int base ++ msg ": " ++ str_repr p s) h.
+
+Definition list_obj (h : heap) (v : value) : option (nat * ty * list value) :=
+  match v with
+  | VRef l => match nth_error (objs h) l with Some (OList t, xs) => Some (l, t, xs) | _ => None end
+  | _ => None
+  end.
+
+Definition dict_obj (h : heap) (v : value) : option (nat * list value) :=
+  match v with
+  | VRef l => match nth_error (objs h) l with Some (ODict, xs) => Some (l, xs) | _ => None end
+  | _ => None
+  end.
+
+Definition set_obj (h : heap) (v : value) : option (nat * list value) :=
+  match v with
+  | VRef l => match nth_error (objs h) l with Some (OSet, xs) => Some (l, xs) | _ => None end
+  | _ => None
+  end.
+
+(** The classes [isinstance] tests: a user class's own classes. *)
+Definition class_ids (p : program) (h : heap) (v : value) : list nat :=
+  match obj_at h v with
+  | Some (OClass c, _) => match meta_of p c with Some m => m_mro m | None => [c] end
+  | _ => []
+  end.
+
+Definition exc_mro_of (p : program) (h : heap) (v : value) : list exc :=
+  match obj_at h v with
+  | Some (OExc b, _) => exc_mro b
+  | Some (OClass c, _) => match meta_of p c with
+                          | Some m => match m_xbase m with
+                                      | Some b => map XUser (m_mro m) ++ exc_mro b
+                                      | None => []
+                                      end
+                          | None => []
+                          end
+  | _ => []
+  end.
+
+(** The kinds [PTypeIs] tests: 0 int (not bool), 1 bool, 2 float, 3 str, 4 None, 5 list, 6 dict,
+    7 set, 8 tuple, 9 a function, 10 an object. *)
+Definition kind_of (h : heap) (v : value) : nat :=
+  match v with
+  | VInt _ => 0 | VBool _ => 1 | VFloat _ => 2 | VStr _ => 3 | VNone => 4 | VTuple _ => 8
+  | VFun _ _ => 9
+  | VRef l => match nth_error (objs h) l with
+              | Some (OList _, _) => 5 | Some (ODict, _) => 6 | Some (OSet, _) => 7 | _ => 10
+              end
+  end.
+
+Definition exc_args (h : heap) (v : value) : option (list value) :=
+  match obj_at h v with
+  | Some (OExc _, VTuple a :: _) => Some a
+  | Some (OClass _, VTuple a :: _) => Some a
+  | _ => None
+  end.
+
+Definition sum_vals (p : program) (h : heap) (start : value) (xs : list value) : outcome (value * heap) :=
+  fold_left (fun acc x => match acc with Ok (a, h1) => bin_op p h1 Add a x | o => o end) xs (Ok (start, h)).
+
+Definition better (want : comparison) (c : comparison) : bool :=
+  match c, want with Datatypes.Lt, Datatypes.Lt | Datatypes.Gt, Datatypes.Gt => true | _, _ => false end.
+
+Definition extreme {A : Type} (p : program) (h : heap) (want : comparison) (key : A -> value) (xs : list A)
+  (name : string) : outcome A :=
+  match xs with
+  | [] => err ValueError (String.append name "() iterable argument is empty") h
+  | x :: r =>
+    let pick := fold_left (fun acc y => match acc with
+                                        | Some best => match vcmp p depth h (key y) (key best) with
+                                                       | Some c => Some (if better want c then y else best)
+                                                       | None => None
+                                                       end
+                                        | None => None
+                                        end) r (Some x) in
+    match pick with Some v => Ok v | None => err TypeError "'<' not supported between instances" h end
+  end.
+
+Definition fl (p : program) (n : nat) (xs : list float) (h : heap) : outcome (value * heap) :=
+  match float_op (rt p) n xs with
+  | Some r => Ok (VFloat r, h)
+  | None => err ValueError "math domain error" h
+  end.
+
+Definition with_h {A : Type} (o : outcome A) (h : heap) (k : A -> value) : outcome (value * heap) :=
+  match o with Ok a => Ok (k a, h) | Exn x h' => Exn x h' | Timeout => Timeout | Stuck => Stuck end.
+
+Definition floats_of (p : program) (vs : list value) : option (list float) :=
+  fold_right (fun v acc => match tofl p v, acc with Some f, Some r => Some (f :: r) | _, _ => None end) (Some []) vs.
+
+Definition opt_int (v : value) (dflt : Z) : Z := match as_int v with Some n => n | None => dflt end.
+
+Definition eval_prim (p : program) (op : prim) (vs : list value) (h : heap) : outcome (value * heap) :=
+  match op, vs with
+  | PTuple, _ => Ok (VTuple vs, h)
+  | PList, _ => newv h (OList TNone, vs)
+  | PDict, _ => newv h (ODict, fold_left (fun acc kv => dict_put p h acc (fst kv) (snd kv)) (pairs vs) [])
+  | PSet, _ => newv h (OSet, dedup p h [] vs)
+  | PGetItem, [c; k] => get_item p h c k
+  | PSetItem, [c; k; v] => set_item p h c k v
+  | PDelItem, [c; k] => del_item p h c k
+  | PLen, [v] => match len_val h v with
+                 | Some n => Ok (VInt (Z.of_nat n), h)
+                 | None => errm TypeError (msg "object of type '" ++ type_name p h v ++ msg "' has no len()") h
+                 end
+  | PContains, [x; c] => with_h (contains p h x c) h VBool
+  | PSlice, [c; a; b; s] =>
+    match c with
+    | VStr x => match slice_positions (length x) a b s with
+                | Some ps => Ok (VStr (picks x ps), h)
+                | None => err ValueError "slice step cannot be zero" h
+                end
+    | VTuple x => match slice_positions (length x) a b s with
+                  | Some ps => Ok (VTuple (picks x ps), h)
+                  | None => err ValueError "slice step cannot be zero" h
+                  end
+    | _ => match list_obj h c with
+           | Some (_, t, xs) => match slice_positions (length xs) a b s with
+                                | Some ps => newv h (OList t, picks xs ps)
+                                | None => err ValueError "slice step cannot be zero" h
+                                end
+           | None => not_subscriptable p h c
+           end
+    end
+  | PSetSlice, [c; a; b; v] =>
+    match list_obj h c, items_of h v with
+    | Some (l, t, xs), Some ys =>
+      let n := Z.of_nat (length xs) in
+      let pos (v : value) (dflt : Z) := match as_int v with
+                                        | Some x => Z.to_nat (Z.max 0 (Z.min n (if Z.ltb x 0 then x + n else x)))%Z
+                                        | None => Z.to_nat dflt
+                                        end in
+      let lo := pos a 0%Z in
+      let hi := Nat.max lo (pos b n) in
+      Ok (VNone, put h l (OList t, firstn lo xs ++ ys ++ skipn hi xs))
+    | _, _ => err TypeError "can only assign an iterable" h
+    end
+  | PDelSlice, [c; a; b; s] =>
+    match list_obj h c with
+    | Some (l, t, xs) =>
+      match slice_positions (length xs) a b s with
+      | Some ps => Ok (VNone, put h l (OList t, flat_map (fun ix => if existsb (Nat.eqb (fst ix)) ps then [] else [snd ix])
+                                                         (combine (seq 0 (length xs)) xs)))
+      | None => err ValueError "slice step cannot be zero" h
+      end
+    | None => no_assign p h c
+    end
+  | PBin op, [a; b] => bin_op p h op a b
+  | PTrueDiv, [a; b] =>
+    match tofl p a, tofl p b with
+    | Some x, Some y => if PrimFloat.eqb y fzero then err ZeroDivisionError "division by zero" h
+                        else Ok (VFloat (PrimFloat.div x y), h)
+    | _, _ => unsupported p h a b
+    end
+  | PCmp op, [a; b] => with_h (cmp_vals p h op a b) h VBool
+  | PNeg, [a] => match a with
+                 | VFloat f => Ok (VFloat (PrimFloat.opp f), h)
+                 | _ => match as_int a with
+                        | Some n => Ok (VInt (Z.opp n), h)
+                        | None => errm TypeError (msg "bad operand type for unary -: '" ++ type_name p h a ++ msg "'") h
+                        end
+                 end
+  | PNot, [a] => Ok (VBool (negb (truth h a)), h)
+  | PTruth, [a] => Ok (VBool (truth h a), h)
+  | PInvert, [a] => match as_int a with
+                    | Some n => Ok (VInt (Z.lnot n), h)
+                    | None => errm TypeError (msg "bad operand type for unary ~: '" ++ type_name p h a ++ msg "'") h
+                    end
+  | PIs, [a; b] =>
+    Ok (VBool (match a, b with
+               | VRef l, VRef m => Nat.eqb l m
+               | VNone, VNone => true
+               | VBool x, VBool y => Bool.eqb x y
+               | VInt x, VInt y => Z.eqb x y
+               | VStr x, VStr y => str_eqb x y
+               | VFun f _, VFun g _ => Nat.eqb f g
+               | _, _ => false
+               end), h)
+  | PToFloat, [a] => match tofl p a with Some f => Ok (VFloat f, h) | None => Stuck end
+  | PIntOf, [a] =>
+    match a with
+    | VFloat f => match float_trunc (rt p) f with
+                  | Some n => Ok (VInt n, h)
+                  | None => if PrimFloat.eqb f f then err OverflowError "cannot convert float infinity to integer" h
+                            else err ValueError "cannot convert float NaN to integer" h
+                  end
+    | VStr s => match parse_int s 10 with Some n => Ok (VInt n, h) | None => int_error p s 10 h end
+    | _ => match as_int a with Some n => Ok (VInt n, h) | None => Stuck end
+    end
+  | PIntOf, [VStr s; b] =>
+    match as_int b with
+    | Some base => match parse_int s base with Some n => Ok (VInt n, h) | None => int_error p s base h end
+    | None => Stuck
+    end
+  | PFloatOf, [a] =>
+    match a with
+    | VStr s => match float_parse (rt p) s with
+                | Some f => Ok (VFloat f, h)
+                | None => errm ValueError (msg "could not convert string to float: " ++ str_repr p s) h
+                end
+    | _ => match tofl p a with Some f => Ok (VFloat f, h) | None => Stuck end
+    end
+  | PChr, [a] => match as_int a with
+                 | Some n => if andb (Z.leb 0 n) (Z.ltb n 1114112) then Ok (VStr [Z.to_nat n], h)
+                             else err ValueError "chr() arg not in range(0x110000)" h
+                 | None => Stuck
+                 end
+  | POrd, [VStr s] =>
+    match s with
+    | [c] => Ok (VInt (Z.of_nat c), h)
+    | _ => errm TypeError (msg "ord() expected a character, but string of length " ++
+                           show_int (Z.of_nat (length s)) ++ msg " found") h
+    end
+  | PBoolOf, [a] => Ok (VBool (truth h a), h)
+  | PHex, [a] => match as_int a with Some n => Ok (VStr (show_base "0x" 16 n), h) | None => Stuck end
+  | PBin2, [a] => match as_int a with Some n => Ok (VStr (show_base "0b" 2 n), h) | None => Stuck end
+  | POct, [a] => match as_int a with Some n => Ok (VStr (show_base "0o" 8 n), h) | None => Stuck end
+  | PListOf, [a] => match items_of h a with Some xs => newv h (OList TNone, xs) | None => not_iterable p h a end
+  | PTupleOf, [a] => match items_of h a with Some xs => Ok (VTuple xs, h) | None => not_iterable p h a end
+  | PSetOf, [a] => match items_of h a with Some xs => newv h (OSet, dedup p h [] xs) | None => not_iterable p h a end
+  | PSorted, [a; r] =>
+    match items_of h a with
+    | Some xs => match sort_vals p h id (truth h r) xs with
+                 | Some ys => newv h (OList TNone, ys)
+                 | None => err TypeError "'<' not supported between instances" h
+                 end
+    | None => not_iterable p h a
+    end
+  | PSortBy, [ks; a; r] =>
+    match items_of h ks, items_of h a with
+    | Some ks', Some xs => match sort_vals p h fst (truth h r) (combine ks' xs) with
+                           | Some ys => newv h (OList TNone, map snd ys)
+                           | None => err TypeError "'<' not supported between instances" h
+                           end
+    | _, _ => not_iterable p h a
+    end
+  | PReversed, [a] => match items_of h a with Some xs => newv h (OList TNone, rev xs) | None => not_iterable p h a end
+  | PRange, [a; b; c] =>
+    match as_int a, as_int b, as_int c with
+    | Some x, Some y, Some z => match range_vals x y z with
+                                | Some xs => newv h (OList TInt, xs)
+                                | None => err ValueError "range() arg 3 must not be zero" h
+                                end
+    | _, _, _ => Stuck
+    end
+  | PEnumerate, [a; s] =>
+    match items_of h a, as_int s with
+    | Some xs, Some k => newv h (OList TNone, map (fun ix => VTuple [VInt (k + Z.of_nat (fst ix))%Z; snd ix])
+                                                  (combine (seq 0 (length xs)) xs))
+    | _, _ => not_iterable p h a
+    end
+  | PZip, _ =>
+    match fold_right (fun v acc => match items_of h v, acc with Some xs, Some r => Some (xs :: r) | _, _ => None end) (Some []) vs with
+    | Some [] => newv h (OList TNone, [])
+    | Some (xs :: rest) =>
+      let n := fold_left (fun m ys => Nat.min m (length ys)) rest (length xs) in
+      newv h (OList TNone, map (fun i => VTuple (flat_map (fun ys => match nth_error ys i with Some y => [y] | None => [] end) (xs :: rest))) (seq 0 n))
+    | None => err TypeError "zip argument is not iterable" h
+    end
+  | PSum, [a; s] => match items_of h a with Some xs => sum_vals p h s xs | None => not_iterable p h a end
+  | PMin, [a] => match items_of h a with Some xs => with_h (extreme p h Datatypes.Lt id xs "min") h id | None => not_iterable p h a end
+  | PMax, [a] => match items_of h a with Some xs => with_h (extreme p h Datatypes.Gt id xs "max") h id | None => not_iterable p h a end
+  | PMin, _ => with_h (extreme p h Datatypes.Lt id vs "min") h id
+  | PMax, _ => with_h (extreme p h Datatypes.Gt id vs "max") h id
+  | PMinBy, [ks; a] => match items_of h ks, items_of h a with
+                       | Some k, Some xs => with_h (extreme p h Datatypes.Lt fst (combine k xs) "min") h snd
+                       | _, _ => not_iterable p h a end
+  | PMaxBy, [ks; a] => match items_of h ks, items_of h a with
+                       | Some k, Some xs => with_h (extreme p h Datatypes.Gt fst (combine k xs) "max") h snd
+                       | _, _ => not_iterable p h a end
+  | PAbs, [a] => match a with
+                 | VFloat f => Ok (VFloat (PrimFloat.abs f), h)
+                 | _ => match as_int a with Some n => Ok (VInt (Z.abs n), h) | None => Stuck end
+                 end
+  | PAny, [a] => match items_of h a with Some xs => Ok (VBool (existsb (truth h) xs), h) | None => not_iterable p h a end
+  | PAll, [a] => match items_of h a with Some xs => Ok (VBool (forallb (truth h) xs), h) | None => not_iterable p h a end
+  | PDivmod, [a; b] =>
+    match num_arith p h FloorDiv a b with
+    | Ok (q, h1) => match num_arith p h1 Mod a b with Ok (r, h2) => Ok (VTuple [q; r], h2) | o => o end
+    | o => o
+    end
+  | PRound, [a] =>
+    match a with
+    | VFloat f => match float_op (rt p) 3 [f] with
+                  | Some r => match float_trunc (rt p) r with
+                              | Some n => Ok (VInt n, h)
+                              | None => err OverflowError "cannot convert float infinity to integer" h
+                              end
+                  | None => Stuck
+                  end
+    | _ => match as_int a with Some n => Ok (VInt n, h) | None => Stuck end
+    end
+  | PRound, [a; nd] =>
+    match a, as_int nd with
+    | VFloat f, Some n => match float_op (rt p) 4 [f; float_of_z (rt p) n] with
+                          | Some r => Ok (VFloat r, h)
+                          | None => Stuck
+                          end
+    | _, Some n => (* an int rounded to n places: itself for n >= 0 *)
+      match as_int a with
+      | Some x => if Z.leb 0 n then Ok (VInt x, h)
+                  else let m := Z.pow 10 (Z.opp n) in
+                       let q := Z.div x m in
+                       let r := (x - q * m)%Z in
+                       let q' := if Z.ltb (2 * r) m then q else if Z.ltb m (2 * r) then Z.succ q
+                                 else if Z.even q then q else Z.succ q in
+                       Ok (VInt (q' * m)%Z, h)
+      | None => Stuck
+      end
+    | _, _ => Stuck
+    end
+  (* lists *)
+  | PAppend, [c; x] => match list_obj h c with Some (l, t, xs) => Ok (VNone, put h l (OList t, xs ++ [x])) | None => Stuck end
+  | PPop, [c] =>
+    match list_obj h c with
+    | Some (l, t, xs) => match rev xs with
+                         | x :: r => Ok (x, put h l (OList t, rev r))
+                         | [] => err IndexError "pop from empty list" h
+                         end
+    | None => match set_obj h c with
+              | Some (l, x :: r) => Ok (x, put h l (OSet, r))
+              | Some (_, []) => err KeyError "'pop from an empty set'" h
+              | None => Stuck
+              end
+    end
+  | PPop, [c; k] =>
+    match list_obj h c, as_int k with
+    | Some (l, t, xs), Some n =>
+      match xs with
+      | [] => err IndexError "pop from empty list" h
+      | _ => match index_in n (length xs) with
+             | Some i => match nth_error xs i with Some x => Ok (x, put h l (OList t, remove_at xs i)) | None => Stuck end
+             | None => err IndexError "pop index out of range" h
+             end
+      end
+    | _, _ => Stuck
+    end
+  | PInsert, [c; k; x] =>
+    match list_obj h c, as_int k with
+    | Some (l, t, xs), Some n =>
+      let len := Z.of_nat (length xs) in
+      let i := if Z.ltb n 0 then Z.max 0 (n + len) else Z.min n len in
+      Ok (VNone, put h l (OList t, insert_at xs (Z.to_nat i) x))
+    | _, _ => Stuck
+    end
+  | PExtend, [c; v] =>
+    match list_obj h c, items_of h v with
+    | Some (l, t, xs), Some ys => Ok (VNone, put h l (OList t, xs ++ ys))
+    | Some _, None => not_iterable p h v
+    | _, _ => Stuck
+    end
+  | PRemove, [c; x] =>
+    match list_obj h c with
+    | Some (l, t, xs) =>
+      match find (fun ix => veqd p h (snd ix) x) (combine (seq 0 (length xs)) xs) with
+      | Some (i, _) => Ok (VNone, put h l (OList t, remove_at xs i))
+      | None => err ValueError "list.remove(x): x not in list" h
+      end
+    | None => Stuck
+    end
+  | PIndexOf, c :: x :: _ =>
+    match c, x with
+    | VStr s, VStr t => match find_from t s 0 with Some i => Ok (VInt (Z.of_nat i), h) | None => err ValueError "substring not found" h end
+    | _, _ =>
+      match items_of h c with
+      | Some xs =>
+        match find (fun ix => veqd p h (snd ix) x) (combine (seq 0 (length xs)) xs) with
+        | Some (i, _) => Ok (VInt (Z.of_nat i), h)
+        | None => match c with
+                  | VTuple _ => err ValueError "tuple.index(x): x not in tuple" h
+                  | _ => err ValueError "list.index(x): x not in list" h
+                  end
+        end
+      | None => Stuck
+      end
+    end
+  | PCount, [c; x] =>
+    match c, x with
+    | VStr s, VStr t => Ok (VInt (Z.of_nat (match t with [] => S (length s) | _ => count_sub (S (length s)) t s end)), h)
+    | _, _ => match items_of h c with Some xs => Ok (VInt (Z.of_nat (length (filter (veqd p h x) xs))), h) | None => Stuck end
+    end
+  | PClear, [c] =>
+    match c, obj_at h c with
+    | VRef l, Some (o, _) => Ok (VNone, put h l (o, []))
+    | _, _ => Stuck
+    end
+  | PCopy, [c] => match obj_at h c with Some o => newv h o | None => Stuck end
+  | PReverse, [c] => match list_obj h c with Some (l, t, xs) => Ok (VNone, put h l (OList t, rev xs)) | None => Stuck end
+  | PSort, [c; r] =>
+    match list_obj h c with
+    | Some (l, t, xs) => match sort_vals p h id (truth h r) xs with
+                         | Some ys => Ok (VNone, put h l (OList t, ys))
+                         | None => err TypeError "'<' not supported between instances" h
+                         end
+    | None => Stuck
+    end
+  | PSort, [c; ks; r] =>
+    match list_obj h c, items_of h ks with
+    | Some (l, t, xs), Some ks' => match sort_vals p h fst (truth h r) (combine ks' xs) with
+                                   | Some ys => Ok (VNone, put h l (OList t, map snd ys))
+                                   | None => err TypeError "'<' not supported between instances" h
+                                   end
+    | _, _ => Stuck
+    end
+  (* dicts *)
+  | PKeys, [d] => match dict_obj h d with Some (_, kvs) => newv h (OList TNone, map fst (pairs kvs)) | None => Stuck end
+  | PValues, [d] => match dict_obj h d with Some (_, kvs) => newv h (OList TNone, map snd (pairs kvs)) | None => Stuck end
+  | PItems, [d] => match dict_obj h d with
+                   | Some (_, kvs) => newv h (OList TNone, map (fun kv => VTuple [fst kv; snd kv]) (pairs kvs))
+                   | None => Stuck end
+  | PDGet, [d; k; dflt] =>
+    match dict_obj h d with
+    | Some (_, kvs) => match dfind p h k kvs 0 with
+                       | Some i => match nth_error kvs (S i) with Some v => Ok (v, h) | None => Stuck end
+                       | None => Ok (dflt, h)
+                       end
+    | None => Stuck
+    end
+  | PDPop, d :: k :: rest =>
+    match dict_obj h d with
+    | Some (l, kvs) => match dfind p h k kvs 0 with
+                       | Some i => match nth_error kvs (S i) with
+                                   | Some v => Ok (v, put h l (ODict, remove_at (remove_at kvs i) i))
+                                   | None => Stuck
+                                   end
+                       | None => match rest with [dflt] => Ok (dflt, h) | _ => key_error p k h end
+                       end
+    | None => Stuck
+    end
+  | PPopItem, [d] =>
+    match dict_obj h d with
+    | Some (l, kvs) => match rev (pairs kvs) with
+                       | (k, v) :: r => Ok (VTuple [k; v], put h l (ODict, unpairs (rev r)))
+                       | [] => err KeyError "'popitem(): dictionary is empty'" h
+                       end
+    | None => Stuck
+    end
+  | PSetDefault, [d; k; dflt] =>
+    match dict_obj h d with
+    | Some (l, kvs) => match dfind p h k kvs 0 with
+                       | Some i => match nth_error kvs (S i) with Some v => Ok (v, h) | None => Stuck end
+                       | None => Ok (dflt, put h l (ODict, kvs ++ [k; dflt]))
+                       end
+    | None => Stuck
+    end
+  | PUpdate, [d; e] =>
+    match dict_obj h d, dict_obj h e with
+    | Some (l, kvs), Some (_, kvs') =>
+      Ok (VNone, put h l (ODict, fold_left (fun acc kv => dict_put p h acc (fst kv) (snd kv)) (pairs kvs') kvs))
+    | _, _ =>
+      match set_obj h d, items_of h e with
+      | Some (l, xs), Some ys => Ok (VNone, put h l (OSet, dedup p h [] (xs ++ ys)))
+      | _, _ => Stuck
+      end
+    end
+  (* sets *)
+  | PAdd, [s; x] => match set_obj h s with
+                    | Some (l, xs) => Ok (VNone, if existsb (veqd p h x) xs then h else put h l (OSet, xs ++ [x]))
+                    | None => Stuck
+                    end
+  | PDiscard, [s; x] => match set_obj h s with
+                        | Some (l, xs) => Ok (VNone, put h l (OSet, filter (fun y => negb (veqd p h x y)) xs))
+                        | None => Stuck
+                        end
+  | PSRemove, [s; x] => match set_obj h s with
+                        | Some (l, xs) => if existsb (veqd p h x) xs then Ok (VNone, put h l (OSet, filter (fun y => negb (veqd p h x y)) xs))
+                                          else key_error p x h
+                        | None => Stuck
+                        end
+  | PUnion, [a; b] => bin_op p h BitOr a b
+  | PInter, [a; b] => bin_op p h BitAnd a b
+  | PDiff, [a; b] => bin_op p h Sub a b
+  | PSymDiff, [a; b] => bin_op p h BitXor a b
+  | PSubset, [a; b] =>
+    match items_of h a, items_of h b with
+    | Some xs, Some ys => Ok (VBool (forallb (fun x => existsb (veqd p h x) ys) xs), h)
+    | _, _ => Stuck
+    end
+  | PDisjoint, [a; b] =>
+    match items_of h a, items_of h b with
+    | Some xs, Some ys => Ok (VBool (forallb (fun x => negb (existsb (veqd p h x) ys)) xs), h)
+    | _, _ => Stuck
+    end
+  (* strs *)
+  | PJoin, [VStr sep; a] =>
+    match items_of h a with
+    | Some xs => match strs_of xs with
+                 | Some ss => Ok (VStr (join_with sep ss), h)
+                 | None => err TypeError "sequence item: expected str instance" h
+                 end
+    | None => not_iterable p h a
+    end
+  | PSplit, [VStr s; sep; m] =>
+    match sep with
+    | VNone => newv h (OList TStr, map VStr (words (S (length s)) s (opt_int m (-1))))
+    | VStr [] => err ValueError "empty separator" h
+    | VStr t => newv h (OList TStr, map VStr (split_on (S (length s)) t s (opt_int m (-1))))
+    | _ => Stuck
+    end
+  | PRSplit, [VStr s; sep; m] =>
+    match sep with
+    | VNone => newv h (OList TStr, rev (map (fun w => VStr (rev w)) (words (S (length s)) (rev s) (opt_int m (-1)))))
+    | VStr [] => err ValueError "empty separator" h
+    | VStr t => newv h (OList TStr, rev (map (fun w => VStr (rev w)) (split_on (S (length s)) (rev t) (rev s) (opt_int m (-1)))))
+    | _ => Stuck
+    end
+  | PSplitLines, [VStr s] => newv h (OList TStr, map VStr (lines (S (length s)) s []))
+  | PStrip, [VStr s; chars; side] =>
+    let f := match chars with VStr cs => fun c => existsb (Nat.eqb c) cs | _ => is_space end in
+    let k := opt_int side 0 in
+    let s1 := if Z.eqb k 2 then s else drop_while f s in
+    let s2 := if Z.eqb k 1 then s1 else rev (drop_while f (rev s1)) in
+    Ok (VStr s2, h)
+  | PReplace, [VStr s; VStr old; VStr new; c] =>
+    Ok (VStr (replace_all (S (S (length s))) old new s (opt_int c (-1))), h)
+  | PFind, [VStr s; VStr t; r] =>
+    Ok (VInt (match (if truth h r then find_last t s 0 None else find_from t s 0) with
+              | Some i => Z.of_nat i | None => (-1)%Z end), h)
+  | PStartsWith, [VStr s; t] =>
+    match t with
+    | VStr x => Ok (VBool (prefix x s), h)
+    | VTuple xs => match strs_of xs with Some ts => Ok (VBool (existsb (fun x => prefix x s) ts), h) | None => Stuck end
+    | _ => Stuck
+    end
+  | PEndsWith, [VStr s; t] =>
+    match t with
+    | VStr x => Ok (VBool (prefix (rev x) (rev s)), h)
+    | VTuple xs => match strs_of xs with Some ts => Ok (VBool (existsb (fun x => prefix (rev x) (rev s)) ts), h) | None => Stuck end
+    | _ => Stuck
+    end
+  | PStrOp n, _ =>
+    match strs_of vs with
+    | Some ss => match str_op (rt p) n ss with Some r => Ok (VStr r, h) | None => Stuck end
+    | None => Stuck
+    end
+  | PPartition, [VStr s; VStr t; r] =>
+    match (if truth h r then find_last t s 0 None else find_from t s 0) with
+    | Some i => Ok (VTuple [VStr (firstn i s); VStr t; VStr (skipn (i + length t) s)], h)
+    | None => Ok (if truth h r then VTuple [VStr []; VStr []; VStr s] else VTuple [VStr s; VStr []; VStr []], h)
+    end
+  | PZfill, [VStr s; w] =>
+    match as_int w with
+    | Some n => let pad := repeat 48 (Z.to_nat n - length s) in
+                Ok (VStr (match s with
+                          | c :: r => if Nat.eqb c 45 || Nat.eqb c 43 then c :: pad ++ r else pad ++ s
+                          | [] => pad
+                          end), h)
+    | None => Stuck
+    end
+  | PJust side, [VStr s; w; VStr [f]] =>
+    match as_int w with
+    | Some n => let k := Z.to_nat n - length s in
+                Ok (VStr (if Nat.eqb side 0 then s ++ repeat f k
+                          else if Nat.eqb side 1 then repeat f k ++ s
+                          else let left := Nat.div k 2 + (if Nat.odd k && Nat.odd (length s) then 1 else 0) in
+                                 repeat f left ++ s ++ repeat f (k - left)), h)
+    | None => Stuck
+    end
+  | PStrMul, [a; b] => bin_op p h Mult a b
+  (* exceptions and classes *)
+  | PExcArgs, [e] => match exc_args h e with Some a => Ok (VTuple a, h) | None => Stuck end
+  | PSetArgs, [e; a] =>
+    match e, obj_at h e with
+    | VRef l, Some (o, _ :: ws) => Ok (VNone, put h l (o, VTuple (match a with VTuple xs => xs | _ => [a] end) :: ws))
+    | _, _ => Stuck
+    end
+  | PTypeName, [v] => Ok (VStr (type_name p h v), h)
+  | PIsInst cs, [v] => Ok (VBool (existsb (fun c => existsb (Nat.eqb c) (class_ids p h v)) cs), h)
+  | PIsExc bs, [v] => Ok (VBool (existsb (fun b => existsb (exc_beq b) (exc_mro_of p h v)) bs), h)
+  | PTypeIs k, [v] => Ok (VBool (Nat.eqb (kind_of h v) k), h)
+  | PFloatOp n, _ => match floats_of p vs with Some fs => fl p n fs h | None => Stuck end
+  | PHash, [v] => match as_int v with Some n => Ok (VInt n, h) | None => Ok (VInt 0, h) end
+  | PId, [v] => match v with VRef l => Ok (VInt (Z.of_nat l), h) | _ => Ok (VInt 0, h) end
+  | PFormat, [v; VStr spec] =>
+    let r := match v with
+             | VStr s => fmt_str (rt p) spec s
+             | VFloat f => fmt_float (rt p) spec f
+             | _ => match as_int v with
+                    | Some n => fmt_int (rt p) spec n
+                    | None => None
+                    end
+             end in
+    match r with Some s => Ok (VStr s, h) | None => err ValueError "Invalid format specifier" h end
+  | _, _ => Stuck
+  end.
+
+(** ** What the interpreter's [X] cases use *)
+
+(** The function of method [m] of class [c]. *)
+Definition method_of (p : program) (c : nat) (m : nat) : option nat :=
+  match meta_of p c with
+  | Some k => match find (fun e => Nat.eqb (fst e) m) (m_vt k) with Some (_, f) => Some f | None => None end
+  | None => None
+  end.
+
+(** The exception a [raise] of the value [v] raises: [None] if it is not an exception object. *)
+Definition raise_of (p : program) (h : heap) (v : value) : option exc :=
+  match v with
+  | VRef l =>
+    match nth_error (objs h) l with
+    | Some (OExc b, _) => Some (XObj [] b l)
+    | Some (OClass c, _) =>
+      match meta_of p c with
+      | Some m => match m_xbase m with Some b => Some (XObj (m_mro m) b l) | None => None end
+      | None => None
+      end
+    | _ => None
+    end
+  | _ => None
+  end.
+
+(** The exception a handler took, as an object: the one raised, or a new one of its class for
+    what the runtime raised. *)
+Definition exc_value (x : exc) (h : heap) : value * heap :=
+  match x with
+  | XObj _ _ l => (VRef l, h)
+  | XMsg b m => new_obj h (OExc b, [VTuple (match m with [] => [] | _ => [VStr m] end)])
+  | _ => new_obj h (OExc x, [VTuple []])
+  end.
+
+(** [str()] / [repr()] of the values that need no method. *)
+Definition basic_text (p : program) (r : bool) (v : value) : list nat :=
+  match v with
+  | VStr s => if r then str_repr p s else s
+  | _ => repr_basic p depth v
+  end.
+
+Fixpoint kv_texts (ss : list (list nat)) : list (list nat) :=
+  match ss with k :: v :: r => (k ++ msg ": " ++ v) :: kv_texts r | _ => [] end.

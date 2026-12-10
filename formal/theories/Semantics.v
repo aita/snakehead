@@ -16,318 +16,14 @@
     that raises ends with [RRaise], keeping the frame too, which is what a handler and a
     [finally] start from. *)
 
-From Stdlib Require Import ZArith List Bool.
+From Stdlib Require Import String ZArith List Bool PrimFloat.
+Open Scope list_scope.
 From Snakehead.Formal Require Import Syntax.
+From Snakehead.Formal Require Export Values Prims.
 Import ListNotations.
-
-Inductive value : Type :=
-| VInt (n : Z)
-| VBool (b : bool)
-| VNone
-| VStr (s : list nat)  (** a [str]: its code points *)
-| VRef (l : nat).  (** an object: its place in the heap *)
-
-(** A function's frame: each local's value, or [None] while it is unassigned. *)
-Definition store : Type := nat -> option value.
-
-Definition empty_store : store := fun _ => None.
-
-Definition update (st : store) (x : nat) (v : value) : store :=
-  fun y => if Nat.eqb y x then Some v else st y.
-
-(** What an object is: an instance of a class, or a list of [t]s. *)
-Inductive otag : Type :=
-| OClass (c : nat)
-| OList (t : ty).
-
-(** An object: what it is, and its fields' values or its elements. *)
-Definition obj : Type := (otag * list value)%type.
-
-(** The objects, what [print] wrote (each call's values, the newest first), and the site each
-    object was made at, if it has one (the escape analysis's key: [Escape.v]; a list has none). *)
-Record heap : Type := mkheap {
-  objs : list obj;
-  out : list (list value);
-  sites : list (option nat);
-  gs : store;  (** the module variables *)
-}.
-
-Definition empty_heap : heap := mkheap [] [] [] empty_store.
-
-Definition alloc (h : heap) (o : obj) (s : option nat) : heap :=
-  mkheap (objs h ++ [o]) (out h) (sites h ++ [s]) (gs h).
-
-Definition emit (h : heap) (vs : list value) : heap := mkheap (objs h) (vs :: out h) (sites h) (gs h).
-
-Definition set_global (h : heap) (g : nat) (v : value) : heap :=
-  mkheap (objs h) (out h) (sites h) (update (gs h) g v).
-
-(** How an evaluation ends: a result, an exception (with the heap it left), fuel run out, or
-    stuck. *)
-Inductive outcome (A : Type) : Type :=
-| Ok (a : A)
-| Exn (x : exc) (h : heap)
-| Timeout
-| Stuck.
-
-Arguments Ok {A}.
-Arguments Exn {A}.
-Arguments Timeout {A}.
-Arguments Stuck {A}.
-
-Fixpoint set_nth {A : Type} (l : list A) (i : nat) (a : A) : list A :=
-  match l, i with
-  | [], _ => []
-  | _ :: l', O => a :: l'
-  | x :: l', S i' => x :: set_nth l' i' a
-  end.
-
-(** How a statement ends. *)
-Inductive result : Type :=
-| RNormal (st : store) (h : heap)
-| RBreak (st : store) (h : heap)
-| RContinue (st : store) (h : heap)
-| RReturn (v : value) (st : store) (h : heap)
-| RRaise (x : exc) (st : store) (h : heap).
-
-(** The frame and heap a statement ended with, and the same ending with others: a [finally]
-    runs from the first and, if it completes normally, ends as [with_state]. *)
-Definition res_state (r : result) : store * heap :=
-  match r with
-  | RNormal st h | RBreak st h | RContinue st h | RReturn _ st h | RRaise _ st h => (st, h)
-  end.
-
-Definition with_state (r : result) (st : store) (h : heap) : result :=
-  match r with
-  | RNormal _ _ => RNormal st h
-  | RBreak _ _ => RBreak st h
-  | RContinue _ _ => RContinue st h
-  | RReturn v _ _ => RReturn v st h
-  | RRaise x _ _ => RRaise x st h
-  end.
-
-(** The handler that catches [x]: the first whose classes include one of [x]'s. *)
-Definition handles (cs : list exc) (x : exc) : bool :=
-  existsb (fun c => existsb (exc_beq c) (exc_mro x)) cs.
-
-Fixpoint find_handler (x : exc) (hs : list (list exc * list stmt)) : option (list stmt) :=
-  match hs with
-  | [] => None
-  | (cs, b) :: hs' => if handles cs x then Some b else find_handler x hs'
-  end.
-
-Definition bind {A B : Type} (o : outcome A) (k : A -> outcome B) : outcome B :=
-  match o with
-  | Ok a => k a
-  | Exn x h => Exn x h
-  | Timeout => Timeout
-  | Stuck => Stuck
-  end.
-
-(** In a statement: an expression's exception ends the statement with [RRaise], in frame [st]. *)
-Definition bind_s {A : Type} (st : store) (o : outcome A) (k : A -> outcome result)
-  : outcome result :=
-  match o with
-  | Ok a => k a
-  | Exn x h => Ok (RRaise x st h)
-  | Timeout => Timeout
-  | Stuck => Stuck
-  end.
-
-Notation "'let*' x := o 'in' k" := (bind o (fun x => k))
-  (at level 10, x pattern, o at level 100, k at level 200).
-
-Definition eval_arith (h : heap) (op : binop) (a b : Z) : outcome value :=
-  match op with
-  | Add => Ok (VInt (a + b))
-  | Sub => Ok (VInt (a - b))
-  | Mult => Ok (VInt (a * b))
-  | FloorDiv => if Z.eqb b 0 then Exn ZeroDivisionError h else Ok (VInt (Z.div a b))
-  | Mod => if Z.eqb b 0 then Exn ZeroDivisionError h else Ok (VInt (Z.modulo a b))
-  | Pow =>
-    if Z.ltb b 0 then (if Z.eqb a 0 then Exn ZeroDivisionError h else Exn ValueError h)
-    else Ok (VInt (Z.pow a b))
-  | LShift => if Z.ltb b 0 then Exn ValueError h else Ok (VInt (Z.shiftl a b))
-  | RShift => if Z.ltb b 0 then Exn ValueError h else Ok (VInt (Z.shiftr a b))
-  | BitAnd => Ok (VInt (Z.land a b))
-  | BitOr => Ok (VInt (Z.lor a b))
-  | BitXor => Ok (VInt (Z.lxor a b))
-  end.
-
-Definition eval_compare (op : cmpop) (a b : Z) : bool :=
-  match op with
-  | Eq => Z.eqb a b
-  | NotEq => negb (Z.eqb a b)
-  | Lt => Z.ltb a b
-  | LtE => Z.leb a b
-  | Gt => Z.ltb b a
-  | GtE => Z.leb b a
-  end.
-
-(** ** Strings *)
-
-(** [n]'s decimal digits before [acc], [n >= 0]; [fuel] bounds their count. *)
-Fixpoint dec_digits (fuel : nat) (n : Z) (acc : list nat) : list nat :=
-  match fuel with
-  | O => acc
-  | S f =>
-    let d := (48 + Z.to_nat (Z.modulo n 10))%nat in
-    if Z.eqb (Z.div n 10) 0 then d :: acc else dec_digits f (Z.div n 10) (d :: acc)
-  end.
-
-(** [str(n)]: a base-2 digit count bounds the decimal one. *)
-Definition show_int (n : Z) : list nat :=
-  let ds := dec_digits (S (Z.to_nat (Z.log2 (Z.abs n)))) (Z.abs n) [] in
-  if Z.ltb n 0 then 45 :: ds else ds.
-
-(** [str(v)] of the values an f-string and [print] take here (an object's default text holds
-    its address: not modelled). *)
-Definition text (v : value) : option (list nat) :=
-  match v with
-  | VInt n => Some (show_int n)
-  | VBool true => Some [84; 114; 117; 101]  (** True *)
-  | VBool false => Some [70; 97; 108; 115; 101]  (** False *)
-  | VNone => Some [78; 111; 110; 101]  (** None *)
-  | VStr s => Some s
-  | VRef _ => None
-  end.
-
-Fixpoint texts (vs : list value) : option (list (list nat)) :=
-  match vs with
-  | [] => Some []
-  | v :: vs' =>
-    match text v, texts vs' with
-    | Some s, Some ss => Some (s :: ss)
-    | _, _ => None
-    end
-  end.
-
-Fixpoint str_eqb (a b : list nat) : bool :=
-  match a, b with
-  | [], [] => true
-  | x :: a', y :: b' => Nat.eqb x y && str_eqb a' b'
-  | _, _ => false
-  end.
-
-(** CPython's order of [str]s: by code point, a prefix first. *)
-Fixpoint str_ltb (a b : list nat) : bool :=
-  match a, b with
-  | [], [] => false
-  | [], _ :: _ => true
-  | _ :: _, [] => false
-  | x :: a', y :: b' => if Nat.ltb x y then true else if Nat.ltb y x then false else str_ltb a' b'
-  end.
-
-Definition eval_str_compare (op : cmpop) (a b : list nat) : bool :=
-  match op with
-  | Eq => str_eqb a b
-  | NotEq => negb (str_eqb a b)
-  | Lt => str_ltb a b
-  | LtE => negb (str_ltb b a)
-  | Gt => str_ltb b a
-  | GtE => negb (str_ltb a b)
-  end.
-
-(** A new frame: the arguments bound to the parameters [0 .. n-1]. *)
-Fixpoint bind_args (i : nat) (vs : list value) (st : store) : store :=
-  match vs with
-  | [] => st
-  | v :: vs' => bind_args (S i) vs' (update st i v)
-  end.
-
-Definition read_field (h : heap) (o : value) (i : nat) : outcome value :=
-  match o with
-  | VRef l =>
-    match nth_error (objs h) l with
-    | Some (_, vs) =>
-      match nth_error vs i with
-      | Some v => Ok v
-      | None => Stuck
-      end
-    | None => Stuck
-    end
-  | _ => Stuck
-  end.
-
-Definition write_field (h : heap) (o : value) (i : nat) (v : value) : outcome heap :=
-  match o with
-  | VRef l =>
-    match nth_error (objs h) l with
-    | Some (c, vs) =>
-      if Nat.ltb i (length vs) then Ok (mkheap (set_nth (objs h) l (c, set_nth vs i v)) (out h) (sites h) (gs h))
-      else Stuck
-    | None => Stuck
-    end
-  | _ => Stuck
-  end.
-
-(** ** Lists *)
-
-(** The position [n] names in a list of [len] elements: a negative one counts from the end. *)
-Definition norm_index (n : Z) (len : nat) : option nat :=
-  let i := if Z.ltb n 0 then (n + Z.of_nat len)%Z else n in
-  if Z.leb 0 i && Z.ltb i (Z.of_nat len) then Some (Z.to_nat i) else None.
-
-Definition list_get (h : heap) (o : value) (n : Z) : outcome value :=
-  match o with
-  | VRef l =>
-    match nth_error (objs h) l with
-    | Some (OList _, vs) =>
-      match norm_index n (length vs) with
-      | Some i => match nth_error vs i with Some v => Ok v | None => Stuck end
-      | None => Exn IndexError h
-      end
-    | _ => Stuck
-    end
-  | _ => Stuck
-  end.
-
-Definition list_set (h : heap) (o : value) (n : Z) (v : value) : outcome heap :=
-  match o with
-  | VRef l =>
-    match nth_error (objs h) l with
-    | Some (OList t, vs) =>
-      match norm_index n (length vs) with
-      | Some i => Ok (mkheap (set_nth (objs h) l (OList t, set_nth vs i v)) (out h) (sites h) (gs h))
-      | None => Exn IndexError h
-      end
-    | _ => Stuck
-    end
-  | _ => Stuck
-  end.
-
-Definition list_append (h : heap) (o : value) (v : value) : outcome heap :=
-  match o with
-  | VRef l =>
-    match nth_error (objs h) l with
-    | Some (OList t, vs) => Ok (mkheap (set_nth (objs h) l (OList t, vs ++ [v])) (out h) (sites h) (gs h))
-    | _ => Stuck
-    end
-  | _ => Stuck
-  end.
-
-(** [len()] of a [str] or a list. *)
-Definition len_of (h : heap) (v : value) : outcome Z :=
-  match v with
-  | VStr x => Ok (Z.of_nat (length x))
-  | VRef l =>
-    match nth_error (objs h) l with
-    | Some (OList _, vs) => Ok (Z.of_nat (length vs))
-    | _ => Stuck
-    end
-  | _ => Stuck
-  end.
-
-(** The next element of the list [o] at position [n], if [n] is one now. *)
-Definition list_next (h : heap) (o : value) (n : Z) : option value :=
-  match o with
-  | VRef l =>
-    match nth_error (objs h) l with
-    | Some (OList _, vs) => if Z.leb 0 n then nth_error vs (Z.to_nat n) else None
-    | _ => None
-    end
-  | _ => None
-  end.
+Local Open Scope string_scope.
+Local Open Scope list_scope.
+#[local] Set Warnings "-register-all".
 
 Section Interp.
 
@@ -468,6 +164,50 @@ Fixpoint eval_expr (fuel : nat) (st : store) (h : heap) (e : expr) {struct fuel}
       | Some v => Ok (v, h)
       | None => Exn NameError h
       end
+    | X op args =>
+      let* (vs, h1) := eval_args fuel' st h args in
+      match op with
+      | XFloat f => Ok (VFloat f, h1)
+      | XPrim q => eval_prim p q vs h1
+      | XInvoke m =>
+        match vs with
+        | VRef l :: _ =>
+          match nth_error (objs h1) l with
+          | Some (OClass c, _) =>
+            match method_of p c m with
+            | Some f => call fuel' f vs h1
+            | None => err AttributeError "object has no such attribute" h1
+            end
+          | _ => Stuck
+          end
+        | _ => Stuck
+        end
+      | XCurExc =>
+        match cur h1 with
+        | Some x => Ok (exc_value x h1)
+        | None => err RuntimeError "No active exception to reraise" h1
+        end
+      | XFn f => Ok (VFun f vs, h1)
+      | XCallV =>
+        match vs with
+        | VFun f env :: rest => call fuel' f (env ++ rest) h1
+        | _ => Stuck
+        end
+      | XShow r =>
+        match vs with
+        | [v] => let* (s, h2) := show fuel' r v h1 in Ok (VStr s, h2)
+        | _ => Stuck
+        end
+      | XRaise =>
+        match vs with
+        | [v] => match raise_of p h1 v with
+                 | Some x => Exn x h1
+                 | None => err TypeError "exceptions must derive from BaseException" h1
+                 end
+        | _ => Stuck
+        end
+      | XExc b => Ok (new_obj h1 (OExc b, [VTuple vs]))
+      end
     end
   end
 
@@ -583,7 +323,7 @@ with exec_stmt (fuel : nat) (st : store) (h : heap) (s : stmt) {struct fuel} : o
          | RNormal st1 h1 => exec_stmts fuel' st1 h1 orelse
          | RRaise x st1 h1 =>
            match find_handler x hs with
-           | Some hb => exec_stmts fuel' st1 h1 hb
+           | Some hb => exec_stmts fuel' st1 (set_cur h1 x) hb
            | None => Ok r0
            end
          | _ => Ok r0
@@ -633,6 +373,73 @@ with call (fuel : nat) (f : nat) (vs : list value) (h : heap) {struct fuel}
         | RBreak _ _ | RContinue _ _ => Stuck
         end
       else Stuck
+    end
+  end
+
+(** [str()] ([r] false) or [repr()] ([r] true) of a value: a class's [__str__] / [__repr__] runs. *)
+with show (fuel : nat) (r : bool) (v : value) (h : heap) {struct fuel} : outcome (list nat * heap) :=
+  match fuel with
+  | O => Timeout
+  | S fuel' =>
+    let fix shows (ws : list value) (h : heap) : outcome (list (list nat) * heap) :=
+        match ws with
+        | [] => Ok ([], h)
+        | w :: ws' =>
+          let* (s, h1) := show fuel' true w h in
+          let* (ss, h2) := shows ws' h1 in
+          Ok (s :: ss, h2)
+        end in
+    let exc_text (name : list nat) (args : list value) : outcome (list nat * heap) :=
+        if r then let* (ss, h1) := shows args h in Ok (name ++ msg "(" ++ join_with (msg ", ") ss ++ msg ")", h1)
+        else match args with
+             | [] => Ok ([], h)
+             | [a] => show fuel' false a h
+             | _ => show fuel' true (VTuple args) h
+             end in
+    match v with
+    | VTuple ws =>
+      let* (ss, h1) := shows ws h in
+      Ok (msg "(" ++ join_with (msg ", ") ss ++ (match ws with [_] => msg "," | _ => [] end) ++ msg ")", h1)
+    | VRef l =>
+      match nth_error (objs h) l with
+      | Some (OList _, ws) => let* (ss, h1) := shows ws h in Ok (msg "[" ++ join_with (msg ", ") ss ++ msg "]", h1)
+      | Some (OSet, ws) =>
+        match ws with
+        | [] => Ok (msg "set()", h)
+        | _ => let* (ss, h1) := shows ws h in Ok (msg "{" ++ join_with (msg ", ") ss ++ msg "}", h1)
+        end
+      | Some (ODict, ws) => let* (ss, h1) := shows ws h in Ok (msg "{" ++ join_with (msg ", ") (kv_texts ss) ++ msg "}", h1)
+      | Some (OExc b, ws) =>
+        exc_text (match b with XB n => bname (rt p) n | _ => [] end) (match ws with VTuple a :: _ => a | _ => [] end)
+      | Some (OClass c, ws) =>
+        let own := method_of p c (if r then m_repr else m_str) in
+        let m := match own with Some f => Some f | None => if r then None else method_of p c m_repr end in
+        match m with
+        | Some f =>
+          let* (s, h1) := call fuel' f [v] h in
+          match s with
+          | VStr t => Ok (t, h1)
+          | _ => err TypeError "__str__ returned non-string" h1
+          end
+        | None =>
+          match meta_of p c with
+          | Some k =>
+            match m_xbase k with
+            | Some _ => exc_text (m_name k) (match ws with VTuple a :: _ => a | _ => [] end)
+            | None =>
+              if m_data k then
+                let* (ss, h1) := shows ws h in
+                Ok (m_name k ++ msg "(" ++
+                    join_with (msg ", ") (map (fun fs => fst fs ++ msg "=" ++ snd fs) (combine (m_fields k) ss)) ++
+                    msg ")", h1)
+              else Ok (msg "<__main__." ++ m_name k ++ msg " object>", h)
+            end
+          | None => Stuck
+          end
+        end
+      | _ => Stuck
+      end
+    | _ => Ok (basic_text p r v, h)
     end
   end.
 

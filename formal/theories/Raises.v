@@ -24,11 +24,30 @@ Import ListNotations.
 
 (** ** Classes *)
 
+Lemma list_nat_beq_true a b : nats_beq a b = true -> a = b.
+Proof.
+  revert b; induction a as [| x a IH]; destruct b as [| y b]; simpl; try discriminate; auto.
+  intro E. apply andb_true_iff in E as [E1 E2]. apply Nat.eqb_eq in E1. f_equal; auto.
+Qed.
+
+Lemma list_nat_beq_refl a : nats_beq a a = true.
+Proof. induction a; simpl; auto. rewrite Nat.eqb_refl. auto. Qed.
+
 Lemma exc_beq_true x y : exc_beq x y = true -> x = y.
-Proof. destruct x, y; simpl; congruence. Qed.
+Proof.
+  revert y; induction x as [a | a | ms b IH l | b IH m]; destruct y; simpl; try discriminate;
+    intro E; repeat rewrite andb_true_iff in E.
+  - apply Nat.eqb_eq in E. congruence.
+  - apply Nat.eqb_eq in E. congruence.
+  - destruct E as [[E1 E2] E3]. apply list_nat_beq_true in E1. apply IH in E2.
+    apply Nat.eqb_eq in E3. congruence.
+  - destruct E as [E1 E2]. apply IH in E1. apply list_nat_beq_true in E2. congruence.
+Qed.
 
 Lemma exc_beq_refl x : exc_beq x x = true.
-Proof. destruct x; reflexivity. Qed.
+Proof.
+  induction x; simpl; rewrite ?Nat.eqb_refl, ?list_nat_beq_refl, ?IHx; reflexivity.
+Qed.
 
 (** [x] is one of [cs] or a subclass of one. *)
 Definition covers (cs : list exc) (x : exc) : Prop := exists c, In c cs /\ In c (exc_mro x).
@@ -42,10 +61,71 @@ Proof.
     auto using exc_beq_refl.
 Qed.
 
+(** The built-in table lists each class's bases with their own bases: checked by computation. *)
+Definition builtin_closed : bool :=
+  forallb (fun n => forallb (fun c => match c with
+                                     | XB k => forallb (fun d => existsb (exc_beq d) (builtin_mro n)) (builtin_mro k)
+                                     | _ => false
+                                     end) (builtin_mro n))
+          (seq 0 (length builtin_bases)).
+
+Lemma builtin_closed_ok : builtin_closed = true.
+Proof. vm_compute. reflexivity. Qed.
+
+Lemma builtin_mro_xb n c : In c (builtin_mro n) -> exists k, c = XB k.
+Proof.
+  unfold builtin_mro. destruct (nth_error builtin_bases n); simpl.
+  - intros [<- | H]; eauto. apply in_map_iff in H as (k & <- & _). eauto.
+  - intros [<- | [<- | []]]; eauto.
+Qed.
+
+Lemma builtin_mro_trans n c d : In c (builtin_mro n) -> In d (exc_mro c) -> In d (builtin_mro n).
+Proof.
+  intros H1 H2. destruct (builtin_mro_xb n c H1) as (k & ->). simpl in H2.
+  destruct (Nat.ltb n (length builtin_bases)) eqn:Hn.
+  - pose proof builtin_closed_ok as Hc. unfold builtin_closed in Hc.
+    rewrite forallb_forall in Hc. apply Nat.ltb_lt in Hn.
+    specialize (Hc n ltac:(apply in_seq; lia)). rewrite forallb_forall in Hc.
+    specialize (Hc _ H1). simpl in Hc. rewrite forallb_forall in Hc.
+    specialize (Hc _ H2). apply existsb_exists in Hc as (e & He & E).
+    apply exc_beq_true in E. subst. exact He.
+  - apply Nat.ltb_ge in Hn. unfold builtin_mro in H1 |- *.
+    rewrite (proj2 (nth_error_None builtin_bases n) Hn) in H1 |- *.
+    destruct H1 as [E | [E | []]]; inversion E; subst.
+    + unfold builtin_mro in H2. rewrite (proj2 (nth_error_None builtin_bases k) Hn) in H2. exact H2.
+    + vm_compute in H2. destruct H2 as [<- | []]. simpl. auto.
+Qed.
+
+Lemma base_in_mro x : In BaseException (exc_mro x).
+Proof.
+  induction x as [n | c | ms b IH l | b IH m]; simpl; auto.
+  - unfold builtin_mro. destruct (nth_error builtin_bases n) eqn:E.
+    + destruct (Nat.eq_dec n 0) as [-> | Hn]; [simpl; auto |].
+      pose proof builtin_closed_ok as Hc. unfold builtin_closed in Hc.
+      rewrite forallb_forall in Hc.
+      assert (n < length builtin_bases) as Hl by (apply nth_error_Some; congruence).
+      specialize (Hc n ltac:(apply in_seq; lia)). rewrite forallb_forall in Hc.
+      clear Hc. right. destruct n as [| n]; [lia |].
+      do 66 (destruct n as [| n]; [vm_compute in E; inversion E; subst; simpl; tauto |]).
+      simpl in Hl. lia.
+    + simpl. auto.
+  - right. apply in_or_app. auto.
+Qed.
+
+Lemma self_in_mro x : In x (exc_mro x).
+Proof. destruct x; simpl; auto. unfold builtin_mro. destruct (nth_error _ _); simpl; auto. Qed.
+
 Lemma mro_trans x c d : In c (exc_mro x) -> In d (exc_mro c) -> In d (exc_mro x).
 Proof.
-  intros H1 H2. destruct x; simpl in H1;
-    repeat (destruct H1 as [H1 | H1]; [subst c; simpl in H2; simpl; tauto |]); contradiction.
+  induction x as [n | k | ms b IH l | b IH m]; simpl; intros H1 H2.
+  - eapply builtin_mro_trans; eauto.
+  - destruct H1 as [<- | [<- | []]]; simpl in H2; [exact H2 |].
+    destruct H2 as [<- | []]; auto.
+  - destruct H1 as [<- | H1]; [exact H2 |]. right. apply in_app_or in H1 as [H1 | H1].
+    + apply in_map_iff in H1 as (k & <- & Hk). simpl in H2.
+      destruct H2 as [<- | [<- | []]]; apply in_or_app; [left; apply in_map; auto | right; apply base_in_mro].
+    + apply in_or_app. right. eauto.
+  - destruct H1 as [<- | H1]; [exact H2 |]. right. eauto.
 Qed.
 
 Lemma covers_incl a b x : incl a b -> covers a x -> covers b x.
@@ -58,10 +138,10 @@ Lemma covers_app_r a b x : covers b x -> covers (a ++ b) x.
 Proof. apply covers_incl. intros y Hy. apply in_or_app. auto. Qed.
 
 Lemma covers_in cs x : In x cs -> covers cs x.
-Proof. intro H. exists x. split; [exact H |]. destruct x; simpl; auto. Qed.
+Proof. intro H. exists x. split; [exact H |]. apply self_in_mro. Qed.
 
 Lemma covers_one x : covers [x] x.
-Proof. exists x. split; [left; reflexivity |]. destruct x; simpl; auto. Qed.
+Proof. exists x. split; [left; reflexivity |]. apply self_in_mro. Qed.
 
 (** Every class of [a] is one of [b]'s or a subclass of one. *)
 Lemma covers_trans a b x :
@@ -83,6 +163,10 @@ Definition ok {A : Type} (R : exc -> Prop) (P : A -> Prop) (o : outcome A) : Pro
   | Exn x _ => R x
   | Timeout | Stuck => True
   end.
+
+(** What the interpreter's only constructs raise: anything, every class being a [BaseException]. *)
+Lemma ok_top {A : Type} (o : outcome A) : ok (covers [BaseException]) (fun _ => True) o.
+Proof. destruct o; simpl; auto. exists BaseException. split; [left; reflexivity | apply base_in_mro]. Qed.
 
 Lemma ok_bind {A B : Type} R (P : A -> Prop) (Q : B -> Prop) o k :
   ok R P o -> (forall a, o = Ok a -> P a -> ok R Q (k a)) -> ok R Q (bind o k).
@@ -229,6 +313,7 @@ Fixpoint er (A : list nat) (e : expr) : list exc :=
   | Index a b => er A a ++ er A b ++ [IndexError]
   | Append a b => er A a ++ er A b
   | Global _ => [NameError]
+  | X _ _ => [BaseException]  (* the interpreter's only: anything *)
   end.
 
 (** A list loop's hidden locals: [UnboundLocalError] unless both are known assigned. *)
@@ -557,11 +642,11 @@ Proof.
       eapply ok_bind; [eapply Hsub; eauto; incl_tac |]. intros [vb h2] _ _.
       destruct va, vb; exact I.
     + eapply ok_bind; [eapply Hsub; eauto; incl_tac |]. intros [va h1] _ _.
-      destruct va as [| [] | | |]; try exact I. eapply Hsub; eauto; incl_tac.
+      destruct va as [| [] | | | | | |]; try exact I. eapply Hsub; eauto; incl_tac.
     + eapply ok_bind; [eapply Hsub; eauto; incl_tac |]. intros [va h1] _ _.
-      destruct va as [| [] | | |]; try exact I. eapply Hsub; eauto; incl_tac.
+      destruct va as [| [] | | | | | |]; try exact I. eapply Hsub; eauto; incl_tac.
     + eapply ok_bind; [eapply Hsub; eauto; incl_tac |]. intros [va h1] _ _.
-      destruct va as [| [] | | |]; try exact I; eapply Hsub; eauto; incl_tac.
+      destruct va as [| [] | | | | | |]; try exact I; eapply Hsub; eauto; incl_tac.
     + destruct f as [f | c].
       * eapply ok_bind; [eapply Hsubs; eauto; incl_tac |]. intros [vs h1] _ _.
         eapply ok_mono; [apply IHc | | auto]. intros x. apply covers_app_r.
@@ -587,7 +672,7 @@ Proof.
     + eapply ok_bind; [eapply Hsub; eauto; incl_tac |]. intros [va h1] _ _.
       apply (ok_bind _ (fun _ : Z => True)); [| intros; exact I].
       unfold len_of. destruct va; simpl; auto.
-      destruct (nth_error (objs h1) l) as [[[c | t] vs] |]; simpl; exact I.
+      destruct (nth_error (objs h1) l) as [[[c | t | | | ?] vs] |]; simpl; exact I.
     + eapply ok_bind; [eapply Hsubs; eauto; incl_tac |]. intros [vs h1] _ _.
       destruct (texts vs); exact I.
     + eapply ok_bind; [eapply Hsubs; eauto; incl_tac |]. intros [vs h1] _ _. exact I.
@@ -596,15 +681,16 @@ Proof.
       destruct vb; try exact I.
       apply (ok_bind _ (fun _ : value => True)); [| intros; exact I].
       unfold list_get. destruct va; simpl; auto.
-      destruct (nth_error (objs h2) l) as [[[c | t] vs] |]; simpl; auto.
+      destruct (nth_error (objs h2) l) as [[[c | t | | | ?] vs] |]; simpl; auto.
       destruct (norm_index _ _); simpl; [destruct (nth_error _ _); exact I |].
       apply covers_app_r, covers_app_r, covers_one.
     + eapply ok_bind; [eapply Hsub; eauto; incl_tac |]. intros [va h1] _ _.
       eapply ok_bind; [eapply Hsub; eauto; incl_tac |]. intros [vb h2] _ _.
       apply (ok_bind _ (fun _ : heap => True)); [| intros; exact I].
       unfold list_append. destruct va; simpl; auto.
-      destruct (nth_error (objs h2) l) as [[[c | t] vs] |]; simpl; exact I.
+      destruct (nth_error (objs h2) l) as [[[c | t | | | ?] vs] |]; simpl; exact I.
     + destruct (gs h g); simpl; auto. apply covers_one.
+    + apply ok_top.
   - (* argument lists *)
     intros A st h es HA. destruct es as [| e es]; simpl; auto.
     eapply ok_bind; [eapply Hsub; eauto; incl_tac |]. intros [v h1] _ _.
@@ -623,7 +709,7 @@ Proof.
     + eapply ok_bind_s; [apply IHe; exact HA | raise_s |]. intros [v h1] _ _. fin_normal A.
     + destruct (rss A s1) as [o1 r1] eqn:E1. destruct (rss A s2) as [o2 r2] eqn:E2. simpl.
       eapply ok_bind_s; [apply IHe; exact HA | raise_s |]. intros [vc h1] _ _.
-      destruct vc as [| [] | | |]; try exact I.
+      destruct vc as [| [] | | | | | |]; try exact I.
       * pose proof (IHss A st h1 s1 HA) as H. rewrite E1 in H. simpl in H.
         eapply ok_mono; [exact H | auto |]. intros r [Hr Hrr]. split.
         -- eapply res_ok_mono; [| exact Hr]. intros; eapply join_l; eauto.
@@ -633,7 +719,7 @@ Proof.
         -- eapply res_ok_mono; [| exact Hr]. intros; eapply join_r; eauto.
         -- eapply rraise_incl; [| exact Hrr]. incl_tac.
     + eapply ok_bind_s; [apply IHe; exact HA | raise_s |]. intros [vc h1] _ _.
-      destruct vc as [| [] | | |]; try exact I; [| fin_normal A].
+      destruct vc as [| [] | | | | | |]; try exact I; [| fin_normal A].
       eapply ok_bind; [exact (IHss A st h1 body HA) |].
       intros r _ [Hr Hrr]. destruct Hr as [Hg _].
       destruct r as [st' h' | st' h' | st' h' | v st' h' | x st' h']; simpl in Hg, Hrr |- *.
@@ -680,7 +766,7 @@ Proof.
       destruct vb; try exact I.
       apply (ok_bind_s (covers [IndexError]) _ (fun _ : heap => True)).
       { unfold list_set. destruct va; simpl; auto.
-        destruct (nth_error (objs h3) l) as [[[c | t] vs] |]; simpl; auto.
+        destruct (nth_error (objs h3) l) as [[[c | t | | | ?] vs] |]; simpl; auto.
         destruct (norm_index _ _); simpl; auto. apply covers_one. }
       { intros x h4 Hx. unfold res_ok; simpl. split; [split; [apply grows_refl | exact I] |].
         eapply covers_incl; [| exact Hx]. incl_tac. }
@@ -696,7 +782,7 @@ Proof.
       2: { unfold res_ok; simpl. split; [split; [apply grows_refl | exact I] | apply Hun; auto]. }
       destruct (st k) as [vk |] eqn:Ek.
       2: { unfold res_ok; simpl. split; [split; [apply grows_refl | exact I] | apply Hun; auto]. }
-      destruct vk as [n | | | |]; try exact I.
+      destruct vk as [n | | | | | | |]; try exact I.
       destruct (list_next h vl n) as [ve |] eqn:En; [| fin_normal A].
       eapply ok_bind; [exact (IHss (x :: k :: A) (update (update st k (VInt (n + 1))) x ve) h body
                                 (assigned_update _ _ _ _ (assigned_update _ _ _ _ HA))) |].
@@ -747,7 +833,7 @@ Proof.
         - destruct (find_handler x hs) as [hb |] eqn:Ef.
           + destruct (find_handler_in x hs hb Ef) as (cs & Hin).
             destruct (rsh_in A hs cs hb Hin) as [Hi1 Hi2]. rewrite Eh in Hi1, Hi2. simpl in Hi1, Hi2.
-            pose proof (IHss A st1 h1 hb (assigned_grows _ _ _ HA Hg)) as Hh.
+            pose proof (IHss A st1 (set_cur h1 x) hb (assigned_grows _ _ _ HA Hg)) as Hh.
             eapply ok_mono; [exact Hh | auto |]. intros r [[Hg2 Hn2] Hrr2].
             split; [eauto with fr | split].
             * intros st2 h2 ->. simpl in Hn2. destruct Hn2 as (A1 & E1 & HA1).

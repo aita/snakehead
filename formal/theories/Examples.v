@@ -1,9 +1,16 @@
 (** * Examples: the interpreter against CPython, and the checker at work *)
 
-From Stdlib Require Import ZArith List Bool.
+From Stdlib Require Import ZArith List Bool PrimFloat Uint63.
 From Snakehead.Formal Require Import Syntax Semantics Typing Soundness Checker Raises Escape.
 Import ListNotations.
 Open Scope Z_scope.
+
+(** A runtime for the examples, which use none of it. *)
+Definition ex_rt : runtime := {|
+  float_repr := fun _ => []; float_of_z := fun _ => PrimFloat.of_uint63 0%uint63;
+  float_parse := fun _ => None; float_trunc := fun _ => None;
+  float_op := fun _ _ => None; str_op := fun _ _ => None; bname := fun _ => [];
+  fmt_int := fun _ _ => None; fmt_float := fun _ _ => None; fmt_str := fun _ _ => None |}.
 
 (** <<
     def fact(n: int) -> int:
@@ -43,7 +50,7 @@ Definition main : func := {|
   ];
 |}.
 
-Definition prog : program := {| classes := []; funcs := [fact; main] |}.
+Definition prog : program := {| classes := []; funcs := [fact; main] ; meta := []; rt := ex_rt |}.
 
 Example run_main : call prog 100 1 [] empty_heap = Ok (VInt 81, empty_heap).
 Proof. vm_compute. reflexivity. Qed.
@@ -67,14 +74,14 @@ Qed.
 Example rejects_wrong_return :
   check_program {| classes := [];
                    funcs := [{| fparams := []; fextra := []; fret := TInt;
-                                fbody := [Return (Some (Bool true))] |}] |}
+                                fbody := [Return (Some (Bool true))] |}] ; meta := []; rt := ex_rt |}
   = false.
 Proof. vm_compute. reflexivity. Qed.
 
 Example rejects_falling_off :
   check_program {| classes := [];
                    funcs := [{| fparams := [TBool]; fextra := []; fret := TInt;
-                                fbody := [If (Local 0) [Return (Some (Int 1))] []] |}] |}
+                                fbody := [If (Local 0) [Return (Some (Int 1))] []] |}] ; meta := []; rt := ex_rt |}
   = false.
 Proof. vm_compute. reflexivity. Qed.
 
@@ -124,7 +131,7 @@ Definition main2 : func := {|
   ];
 |}.
 
-Definition prog2 : program := {| classes := [node]; funcs := [total; main2] |}.
+Definition prog2 : program := {| classes := [node]; funcs := [total; main2] ; meta := []; rt := ex_rt |}.
 
 Example run_main2 : fst (match call prog2 200 1 [] empty_heap with Ok r => (Some (fst r), 0%nat) | _ => (None, 0%nat) end)
                     = Some (VInt 15).
@@ -138,7 +145,7 @@ Proof. vm_compute. reflexivity. Qed.
 Example rejects_optional_field :
   check_program {| classes := [node];
                    funcs := [{| fparams := [TOptional 0]; fextra := []; fret := TInt;
-                                fbody := [Return (Some (Field (Local 0) 0 0))] |}] |}
+                                fbody := [Return (Some (Field (Local 0) 0 0))] |}] ; meta := []; rt := ex_rt |}
   = false.
 Proof. vm_compute. reflexivity. Qed.
 
@@ -161,7 +168,7 @@ Example narrows_after_return :
   check_program {| classes := [node];
                    funcs := [{| fparams := [TOptional 0]; fextra := []; fret := TInt;
                                 fbody := [If (IsNone (Local 0) true) [Return (Some (Int 0))] [];
-                                          Return (Some (Field (Local 0) 0 0))] |}] |}
+                                          Return (Some (Field (Local 0) 0 0))] |}] ; meta := []; rt := ex_rt |}
   = true.
 Proof. vm_compute. reflexivity. Qed.
 
@@ -169,7 +176,7 @@ Example narrows_in_and :
   check_program {| classes := [node];
                    funcs := [{| fparams := [TOptional 0]; fextra := []; fret := TBool;
                                 fbody := [Return (Some (And (IsNone (Local 0) false)
-                                            (Compare Gt (Field (Local 0) 0 0) (Int 0))))] |}] |}
+                                            (Compare Gt (Field (Local 0) 0 0) (Int 0))))] |}] ; meta := []; rt := ex_rt |}
   = true.
 Proof. vm_compute. reflexivity. Qed.
 
@@ -187,7 +194,7 @@ Example assignment_ends_narrowing :
                                 fbody := [If (IsNone (Local 0) false)
                                             [Assign 0 (Field (Local 0) 0 1);
                                              Return (Some (Field (Local 0) 0 0))] [];
-                                          Return (Some (Int 0))] |}] |}
+                                          Return (Some (Int 0))] |}] ; meta := []; rt := ex_rt |}
   = false.
 Proof. vm_compute. reflexivity. Qed.
 
@@ -275,6 +282,7 @@ Definition prog3 : program := {|
        fbody := [Try [Assign 0 (Int 1)] [([Exception], [Return (Some (Int 0))])]
                      [Return (Some (Arith Add (Local 0) (Int 1)))] []] |}
   ];
+  meta := []; rt := ex_rt;
 |}.
 
 Example checked3 : check_program prog3 = true.
@@ -283,10 +291,10 @@ Proof. vm_compute. reflexivity. Qed.
 Example run_safe_div : call prog3 100 0 [VInt 7; VInt 2] empty_heap = Ok (VInt 3, empty_heap).
 Proof. vm_compute. reflexivity. Qed.
 
-Example run_safe_div_zero : call prog3 100 0 [VInt 7; VInt 0] empty_heap = Ok (VInt 0, empty_heap).
+Example run_safe_div_zero : call prog3 100 0 [VInt 7; VInt 0] empty_heap = Ok (VInt 0, (set_cur empty_heap (ZeroDivisionError))).
 Proof. vm_compute. reflexivity. Qed.
 
-Example run_seen : call prog3 100 1 [] empty_heap = Ok (VInt 20, empty_heap).
+Example run_seen : call prog3 100 1 [] empty_heap = Ok (VInt 20, (set_cur empty_heap (ZeroDivisionError))).
 Proof. vm_compute. reflexivity. Qed.
 
 Example run_uncaught : call prog3 100 2 [] empty_heap = Exn ZeroDivisionError empty_heap.
@@ -322,7 +330,7 @@ Example handler_forgets_narrowing :
                                             [Try [Return (Some (Field (Local 0) 0 0))]
                                                  [([Exception], [Return (Some (Field (Local 0) 0 0))])]
                                                  [] []] [];
-                                          Return (Some (Int 0))] |}] |}
+                                          Return (Some (Int 0))] |}] ; meta := []; rt := ex_rt |}
   = false.
 Proof. vm_compute. reflexivity. Qed.
 
@@ -349,7 +357,7 @@ Example finally_keeps_loop_narrowing :
                                                     (Arith Sub (Field (Local 0) 0 0) (Int 1));
                                                   If (Compare Eq (Field (Local 0) 0 0) (Int 5))
                                                      [Break] []] [] [] [Pass]];
-                                          Return (Some (Field (Local 0) 0 0))] |}] |}
+                                          Return (Some (Field (Local 0) 0 0))] |}] ; meta := []; rt := ex_rt |}
   = true.
 Proof. vm_compute. reflexivity. Qed.
 
@@ -365,7 +373,7 @@ Example finally_assigning_loses_it :
                                           While (Compare Gt (Field (Local 0) 0 0) (Int 0))
                                             [Try [If (Compare Eq (Field (Local 0) 0 0) (Int 5))
                                                      [Break] []] [] [] [Assign 0 None_]];
-                                          Return (Some (Field (Local 0) 0 0))] |}] |}
+                                          Return (Some (Field (Local 0) 0 0))] |}] ; meta := []; rt := ex_rt |}
   = false.
 Proof. vm_compute. reflexivity. Qed.
 
@@ -419,6 +427,7 @@ Definition prog4 : program := {|
     {| fparams := []; fextra := [TInt]; fret := TInt;
        fbody := [ForRange 0 (Int 0) (Int 3) 0 [Pass]; Return (Some (Int 0))] |}
   ];
+  meta := []; rt := ex_rt;
 |}.
 
 Example checked4 : check_program prog4 = true.
@@ -427,7 +436,7 @@ Proof. vm_compute. reflexivity. Qed.
 Example run_sum_to :
   call prog4 200 0 [VInt 5] empty_heap =
   Ok (VInt 10, mkheap [] [[VInt 10; VBool true; VNone]; [VInt 4; VInt 10]; [VInt 2; VInt 3];
-                          [VInt 1; VInt 1]; [VInt 0; VInt 0]] [] empty_store).
+                          [VInt 1; VInt 1]; [VInt 0; VInt 0]] [] empty_store None).
 Proof. vm_compute. reflexivity. Qed.
 
 Example run_last : call prog4 100 1 [] empty_heap = Ok (VInt 2, empty_heap).
@@ -447,7 +456,7 @@ Proof. vm_compute. reflexivity. Qed.
 Example rejects_print_object :
   check_program {| classes := [node];
                    funcs := [{| fparams := [TClass 0]; fextra := []; fret := TNone;
-                                fbody := [Print [Local 0]] |}] |}
+                                fbody := [Print [Local 0]] |}] ; meta := []; rt := ex_rt |}
   = false.
 Proof. vm_compute. reflexivity. Qed.
 
@@ -496,6 +505,7 @@ Definition prog5 : program := {|
     {| fparams := []; fextra := []; fret := TInt;
        fbody := [Return (Some (Arith Add (Call (Func 1) [Bool true]) (Call (Func 0) [Bool true])))] |}
   ];
+  meta := []; rt := ex_rt;
 |}.
 
 Example checked5 : check_program prog5 = true.
@@ -543,7 +553,8 @@ Proof. vm_compute. reflexivity. Qed.
 Definition prog6 : program := {|
   classes := [node];
   funcs := [{| fparams := []; fextra := [TClass 0]; fret := TClass 0;
-               fbody := [Assign 0 (Call (Ctor 0 1) [Int 1; None_]); Return (Some (Local 0))] |}]
+               fbody := [Assign 0 (Call (Ctor 0 1) [Int 1; None_]); Return (Some (Local 0))] |}];
+  meta := []; rt := ex_rt;
 |}.
 
 Example escape6 : esc_ok prog6 [] [[]] = true.
@@ -569,7 +580,8 @@ Definition prog7 : program := {|
                  Print [Format [Local 0; Str [45]; Len (Local 0)];
                         StrCompare Lt (Local 0) (Str [97; 98; 100]);
                         Format [Int (-120)%Z];
-                        StrCompare Eq (Str []) (Local 0)]] |}]
+                        StrCompare Eq (Str []) (Local 0)]] |}];
+  meta := []; rt := ex_rt;
 |}.
 
 Example checked7 : check_program prog7 = true.
@@ -602,7 +614,8 @@ Definition prog8 : program := {|
                  Assign 4 (Int 0);
                  Assign 2 (Local 0); Assign 3 (Int 0);
                  ListLoop 1 2 3 [Assign 4 (Arith Add (Local 4) (Local 1))];
-                 Print [Local 4; Len (Local 0); Index (Local 0) (Int (-3))]] |}]
+                 Print [Local 4; Len (Local 0); Index (Local 0) (Int (-3))]] |}];
+  meta := []; rt := ex_rt;
 |}.
 
 Example checked8 : check_program prog8 = true.
@@ -620,7 +633,8 @@ Proof. vm_compute. reflexivity. Qed.
 Definition prog9 : program := {|
   classes := [];
   funcs := [{| fparams := []; fextra := []; fret := TNone;
-               fbody := [Print [Index (ListLit TInt [Int 1]) (Int 1)]] |}]
+               fbody := [Print [Index (ListLit TInt [Int 1]) (Int 1)]] |}];
+  meta := []; rt := ex_rt;
 |}.
 
 Example run_main9 :

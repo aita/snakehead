@@ -302,6 +302,7 @@ Definition heap_ok (cl : list cls) (h : heap) : Prop :=
     match o with
     | OClass c => exists k, nth_error cl c = Some k /\ Forall2 (has_type (tags h)) vs (cfields k)
     | OList t => Forall (fun v => has_type (tags h) v t) vs
+    | _ => False  (** what only the interpreter makes *)
     end.
 
 (** The locals in [n] hold objects (are not None). *)

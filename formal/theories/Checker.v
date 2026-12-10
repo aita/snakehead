@@ -86,6 +86,7 @@ Section ExprInd.
   Hypothesis HIndex : forall a b, P a -> P b -> P (Index a b).
   Hypothesis HAppend : forall a b, P a -> P b -> P (Append a b).
   Hypothesis HGlobal : forall g, P (Global g).
+  Hypothesis HX : forall op args, Forall P args -> P (X op args).
 
   Fixpoint expr_ind' (e : expr) : P e :=
     match e with
@@ -131,6 +132,13 @@ Section ExprInd.
     | Index a b => HIndex a b (expr_ind' a) (expr_ind' b)
     | Append a b => HAppend a b (expr_ind' a) (expr_ind' b)
     | Global g => HGlobal g
+    | X op args =>
+      HX op args
+        ((fix go (l : list expr) : Forall P l :=
+            match l with
+            | [] => Forall_nil P
+            | x :: l' => Forall_cons x (expr_ind' x) (go l')
+            end) args)
     end.
 End ExprInd.
 
@@ -397,6 +405,7 @@ Fixpoint check_expr (n : list nat) (e : expr) : option ty :=
     | _, _ => None
     end
   | Global _ => None  (* the interpreter's only, not yet typed *)
+  | X _ _ => None
   end.
 
 Definition check_parts (n : list nat) : list expr -> bool :=
@@ -560,6 +569,7 @@ Proof.
     destruct (check_expr n e2) as [t' |] eqn:H2; try discriminate.
     destruct (subb t' et) eqn:Hs; try discriminate. inversion Hc. subst.
     eapply WT_Append; [eauto | eapply WT_Sub; [eauto | apply subb_sound; exact Hs]].
+  - discriminate.
   - discriminate.
 Qed.
 

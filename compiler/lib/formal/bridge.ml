@@ -19,16 +19,8 @@ let outside fmt = Printf.ksprintf (fun s -> raise (Outside s)) fmt
 
 (* The built-in exceptions the slice models, with their bases as the proofs give them. *)
 let excs =
-  [ ("BaseException", F.BaseException, []);
-    ("Exception", F.Exception, [ "BaseException" ]);
-    ("ArithmeticError", F.ArithmeticError, [ "Exception"; "BaseException" ]);
-    ("ZeroDivisionError", F.ZeroDivisionError, [ "ArithmeticError"; "Exception"; "BaseException" ]);
-    ("NameError", F.NameError, [ "Exception"; "BaseException" ]);
-    ("UnboundLocalError", F.UnboundLocalError, [ "NameError"; "Exception"; "BaseException" ]);
-    ("TypeError", F.TypeError, [ "Exception"; "BaseException" ]);
-    ("ValueError", F.ValueError, [ "Exception"; "BaseException" ]);
-    ("LookupError", F.LookupError, [ "Exception"; "BaseException" ]);
-    ("IndexError", F.IndexError, [ "LookupError"; "Exception"; "BaseException" ]) ]
+  let rec names (c : cls) = match c.base with Some b -> b.cname :: names b | None -> [] in
+  List.mapi (fun i (n, c) -> (n, F.XB i, names c)) Semantic.Exceptions.classes
 
 let rec bases (c : cls) = match c.base with Some b -> b.cname :: bases b | None -> []
 
@@ -430,7 +422,8 @@ let rec sites_e acc (e : F.expr) =
   | F.IfExp (c, a, b) -> sites_e (sites_e (sites_e acc c) a) b
   | F.Format parts | F.ListLit (_, parts) -> List.fold_left sites_e acc parts
   | F.Index (a, b) | F.Append (a, b) -> sites_e (sites_e acc a) b
-  | F.Int _ | F.Bool _ | F.None_ | F.Local _ | F.Str _ -> acc
+  | F.X (_, args) -> List.fold_left sites_e acc args
+  | F.Int _ | F.Bool _ | F.None_ | F.Local _ | F.Str _ | F.Global _ -> acc
 
 let rec sites_s acc (s : F.stmt) =
   let block = List.fold_left sites_s in
@@ -482,7 +475,7 @@ let slice ?(run = false) (p : program) : sliced =
   let env, inside = settle all in
   let translated = List.map (unit_fn env) inside in
   let fp = { F.classes = List.map (fun (c : cls) -> List.map (fun (f : field) -> ty env f.fty) c.fields) classes;
-             funcs = translated } in
+             funcs = translated; meta = []; rt = Runtime.runtime } in
   { all; env; inside; fp }
 
 let unit_body = function UFunc f -> f.body | UMeth m | UInit m -> m.mbody

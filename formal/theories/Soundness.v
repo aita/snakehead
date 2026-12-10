@@ -182,6 +182,7 @@ Lemma alloc_obj_ok h o vs s :
   match o with
   | OClass c => exists k, nth_error cl c = Some k /\ Forall2 (has_type (tags h)) vs (cfields k)
   | OList t => Forall (fun v => has_type (tags h) v t) vs
+  | _ => False
   end ->
   heap_ok cl (alloc h (o, vs) s) /\
   extends (tags h) (tags (alloc h (o, vs) s)) /\
@@ -193,11 +194,13 @@ Proof.
   assert (Hobj : forall o' vs', match o' with
       | OClass c => exists k, nth_error cl c = Some k /\ Forall2 (has_type (tags h)) vs' (cfields k)
       | OList t => Forall (fun v => has_type (tags h) v t) vs'
+      | _ => False
       end -> match o' with
       | OClass c => exists k, nth_error cl c = Some k /\ Forall2 (has_type (tags (alloc h (o, vs) s))) vs' (cfields k)
       | OList t => Forall (fun v => has_type (tags (alloc h (o, vs) s)) v t) vs'
+      | _ => False
       end).
-  { intros [c | t] vs' H.
+  { intros [c | t | | | ?] vs' H; try contradiction.
     - destruct H as (k & Hk & Hf). eauto with ext.
     - eapply Forall_impl; [| exact H]. intros. eauto with ext. }
   split; [| split; [exact He |]].
@@ -263,13 +266,14 @@ Lemma heap_ok_set h l o vs vs' :
   match o with
   | OClass c => exists k, nth_error cl c = Some k /\ Forall2 (has_type (tags h)) vs' (cfields k)
   | OList t => Forall (fun v => has_type (tags h) v t) vs'
+  | _ => False
   end ->
-  heap_ok cl (mkheap (set_nth (objs h) l (o, vs')) (out h) (sites h) (gs h)) /\
-  tags (mkheap (set_nth (objs h) l (o, vs')) (out h) (sites h) (gs h)) = tags h.
+  heap_ok cl (mkheap (set_nth (objs h) l (o, vs')) (out h) (sites h) (gs h) (cur h)) /\
+  tags (mkheap (set_nth (objs h) l (o, vs')) (out h) (sites h) (gs h) (cur h)) = tags h.
 Proof.
   intros Hh Hl Ho.
   assert (Hlen : l < length (objs h)). { apply nth_error_Some. congruence. }
-  assert (Htags : tags (mkheap (set_nth (objs h) l (o, vs')) (out h) (sites h) (gs h)) = tags h).
+  assert (Htags : tags (mkheap (set_nth (objs h) l (o, vs')) (out h) (sites h) (gs h) (cur h)) = tags h).
   { unfold tags. simpl. rewrite map_set_nth. simpl. apply set_nth_same.
     change o with (fst (o, vs)). apply map_nth_error. exact Hl. }
   split; [| exact Htags].
@@ -446,12 +450,12 @@ Proof.
     apply bind_ok in E as ([va h1] & Ea & E). destruct va; try discriminate.
     inversion E. subst. simpl. rewrite negb_involutive. eapply IH; eauto.
   - (* And *)
-    apply bind_ok in E as ([va h1] & Ea & E). destruct va as [| [] | | |]; try discriminate.
+    apply bind_ok in E as ([va h1] & Ea & E). destruct va as [| [] | | | | | |]; try discriminate.
     + simpl. destruct b; [| apply narrow_ok_nil].
       apply narrow_ok_app; eapply IH; eauto.
     + inversion E. subst. apply narrow_ok_nil.
   - (* Or *)
-    apply bind_ok in E as ([va h1] & Ea & E). destruct va as [| [] | | |]; try discriminate.
+    apply bind_ok in E as ([va h1] & Ea & E). destruct va as [| [] | | | | | |]; try discriminate.
     + inversion E. subst. apply narrow_ok_nil.
     + simpl. destruct b; [apply narrow_ok_nil |].
       apply narrow_ok_app; eapply IH; eauto.
