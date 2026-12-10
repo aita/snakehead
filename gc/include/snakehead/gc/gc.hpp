@@ -753,8 +753,10 @@ Object *next_keeper(std::size_t &cursor) noexcept;
  *
  * - seal_heap(), on the thread that used the heap, as its last act: a whole
  *   collection of the current heap (what the job left unreached is freed there,
- *   on the job's thread), then its free cells and the rest of its pages put in
- *   order for adopt_heap() (the end of each free list found). Nothing may be
+ *   on the job's thread), its spares and the pages left with no object given
+ *   back to the range (else the adopting heap would keep them), then its free
+ *   cells and the rest of its pages put in order for adopt_heap() (the end of
+ *   each free list found). Nothing may be
  *   allocated in it between the seal and the adoption. not_idle (nothing done)
  *   while unrooted frames are under way.
  * - adopt_heap(from), into the current heap: `from` must not be the current

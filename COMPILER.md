@@ -4432,13 +4432,21 @@ docs/design/jobs-0.2.md). Slice 1 is implemented: a job on a thread and a heap o
   lists made ready to splice).
 - **`job.result()`** waits for the job. The first time, the caller's heap adopts the job's heap
   (`gc::adopt_heap`: O(pages), allowed while marking or sweeping), so what the job built is
-  handed over as it is, without a copy. It then gives the value (the same object every time),
+  handed over as it is, without a copy; a sendable result (`detail::is_sendable`) with no
+  exception, from a heap with at most 1 MiB live, is copied with `send()` instead, so that the
+  job's heap is freed whole. It then gives the value (the same object every time),
   raises the exception that left the job (the same object every time, as `concurrent.futures`
   does), or faults again with the job's fault (its kind and message). Its effects: it may
   raise whatever any job function may raise. **`job.done()`** says whether the job has ended,
   without waiting.
-- **Lifetime**: a Job collected untaken lets go of the job's state, and the job's thread or the
-  Job, whichever lets go last, deletes it with its heap. A program waits for its running jobs
+- **Lifetime** : the job's state, with its heap, is deleted by whichever lets go of it last:
+  the job's thread when the job ends, or the Job, which lets go at its first `result()` (after
+  taking the value, the exception and a fault's kind and message into fields of its own), when it
+  is collected untaken, or at once when the submit is an expression statement (lowered as
+  `snakehead::drop_job(snakehead::submit_job(...))`). So no collection is needed to free a job's
+  heap: a stand-alone program, which never collects, runs any number of jobs.
+  `seal_heap` gives back the heap's empty pages and spares first, so an adopted heap brings only
+  pages that hold objects (SPEC.md 5.3 J2: what those cost is open). A program waits for its running jobs
   before it exits, as CPython waits for non-daemon threads. Under WebAssembly a job runs at
   `submit`, on the caller's thread (still on its own heap).
 - **Under CPython** (`python/snakehead/jobs.py`) a job is a `threading.Thread`.
@@ -4448,10 +4456,10 @@ docs/design/jobs-0.2.md). Slice 1 is implemented: a job on a thread and a heap o
   top levels not run again). Until then the check above stands: a job reads no module variable
   but a constant, and assigns none. Whether a job may assign a global once J3 is built is open
   (J4).
-- **Tests**: `tests/cases/jobs_basic.py` (corpus and golden), `tests/rejects/job_*.py`,
+- **Tests**: `tests/cases/jobs_basic.py` and `tests/cases/jobs_many.py` (corpus and golden), `tests/rejects/job_*.py`,
   `tests/corpus/mandel_jobs.py`, `tests/runtime/jobs_threads.cpp` (48 jobs while the main thread
   collects), `tests/runtime/jobs_output.cpp` (print and faults on many threads; also run with
-  `runtime_test.py --tsan`), and `gc/tests/test_gc_adopt.cpp`.
+  `runtime_test.py --tsan`), `tests/runtime/jobs_heaps.cpp` (100k jobs with no collection, states and memory bounded) and `gc/tests/test_gc_adopt.cpp`.
 
 ## The formatter
 

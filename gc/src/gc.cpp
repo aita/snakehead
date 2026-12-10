@@ -1805,6 +1805,60 @@ void mark_all(PageHeader *pg) noexcept
         pg->mark[w] = pg->alloc[w];
 }
 
+/* seal_heap(): what holds no object goes back to the range now, on the thread
+ * that used the heap, instead of going over to the heap that adopts it, which
+ * would keep it (a program that never collects never gives it back): the spares,
+ * the pages of medium cells with no cell taken, and the pages of small cells
+ * with no object. Called once the sweep is done. */
+void trim_sealed(Heap &h, Records &r) noexcept
+{
+    for (auto &[size, blocks] : r.spares)
+        for (void *p : blocks) {
+            r.stale.push_back({p, size});
+            r.stale_bytes += size;
+        }
+    r.spares.clear();
+    r.reusable_bytes = 0;
+    free_stale(r, -1);
+    release_empty_blocks(r.blocks, r.block_pages, &r.empty_blocks);
+    const auto empty = [](const PageHeader *pg) noexcept {
+        if (pg->bits.load(std::memory_order_acquire) != nullptr)
+            return false;
+        for (std::size_t w = 0; w < bitmap_words; ++w)
+            if (pg->alloc[w] != 0)
+                return false;
+        return true;
+    };
+    bool any = false;
+    for (const PageHeader *pg : r.pages)
+        any = any || empty(pg);
+    if (!any)
+        return;
+    for (std::size_t k = 0; k < size_classes; ++k) {
+        detail::SizeClass &c = h.state.classes[k];
+        void **link = &c.free;
+        while (*link != nullptr) {
+            void *cell = *link;
+            if (empty(detail::page_of(cell)))
+                *link = *static_cast<void **>(cell);
+            else
+                link = static_cast<void **>(cell);
+        }
+        if (c.limit != nullptr && empty(detail::page_of(c.limit - 1)))
+            c.cursor = c.limit = nullptr;
+    }
+    std::size_t kept = 0;
+    for (PageHeader *pg : r.pages) {
+        if (empty(pg))
+            release_pages(pg, 1, false);
+        else
+            r.pages[kept++] = pg;
+    }
+    r.pages.resize(kept);
+    r.sweep_next = r.sweep_end = kept;
+    r.totals.pages = kept;
+}
+
 }  // namespace
 
 Status seal_heap() noexcept
@@ -1819,6 +1873,7 @@ Status seal_heap() noexcept
         return st;
     Records &r = *h.records;
     sweep_some(h, r, -1);
+    trim_sealed(h, r);
     for (std::size_t k = 0; k < size_classes; ++k) {
         free_rest(h.state.classes[k], (k + 1) * alignment);
         r.free_tail[k] = tail_of(h.state.classes[k].free);

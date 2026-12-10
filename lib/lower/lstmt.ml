@@ -221,6 +221,12 @@ and lstmt_ fx sx (s : stmt) : C.stmt list =
          as after any call *)
       let pre, ce = lcall fx sx ~top:true x callee args order in
       comment () :: mark (pre @ [ C.s (C.Check (ce, C.s (C.ExprS (C.Call (C.Id "snakehead::reentry_failed", []))))); check_stmt fx sx ])
+    | Call ((Builtin { bk = JobSubmit; _ } as callee), args, order) ->
+      (* a job submitted and its Job not kept: the Job lets go of the job at once, so the job's
+         heap is freed when it ends, with no collection (snakehead::drop_job) *)
+      let pre, ce = lcall fx sx ~top:true x callee args order in
+      split pre (C.s (C.ExprS (C.Call (C.Id "snakehead::drop_job", [ ce ])))
+                 :: (if raises_call x then [ check_stmt fx sx ] else []))
     | Call (callee, args, order) ->
       let pre, ce = lcall fx sx ~top:true x callee args order in
       split pre (C.s (C.ExprS ce) :: (if raises_call x then [ check_stmt fx sx ] else []))

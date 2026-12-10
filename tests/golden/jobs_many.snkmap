@@ -1,0 +1,61 @@
+snakehead-sourcemap 1
+file jobs_many.cppm jobs_many.py
+0 72 main()
+24 8 class Odd(Exception):
+file jobs_many.impl.cpp jobs_many.py
+0 72 main()
+24 9 def __init__(self, n: int) -> None:
+29 10 super().__init__(f"odd {n}")
+30 11 self.n = n
+f 25 31 9 __init__
+48 14 def label(i: int) -> str:
+53 15 parts = [str(i * k) for k in range(4)]
+58 16 return "-".join(parts)
+f 49 59 14 label
+62 19 def pair(i: int, name: str) -> tuple[str, int]:
+67 20 return (name + str(i), i * 2)
+f 63 68 19 pair
+71 23 def grid(n: int) -> list[list[str]]:
+76 24 return [[str(i), str(i * i)] for i in range(n)]
+f 72 87 23 grid
+90 27 def even(i: int) -> int:
+95 28 if i % 2 == 1:
+97 29 raise Odd(i)
+101 30 return i
+f 91 102 27 even
+105 33 def tick(i: int) -> None:
+110 34 xs = [i, i + 1, i + 2]
+111 35 xs.clear()
+f 106 112 33 tick
+115 38 def main() -> None:
+120 39 total = 0
+122 40 for i in range(17000):
+127 41 total += len(jobs.submit(label, i).result())
+133 42 print("labels", total)
+134 44 for i in range(17000):
+138 45 jobs.submit(tick, i)   # not kept: its heap goes when it ends
+142 46 print("ticks submitted")
+143 48 waiting = [jobs.submit(pair, i, "p") for i in range(500)]
+151 49 print("pairs", sum(j.result()[1] for j in waiting), waiting[499].result()[0], waiting[499].done())
+165 51 grids = [jobs.submit(grid, n) for n in range(1, 60)]
+171 52 kept = [j.result() for j in grids]
+181 53 print("grids", sum(len(g) for g in kept), kept[-1][-1], grids[0].result() == kept[0])
+192 55 odd = 0
+193 56 seen = 0
+194 57 for i in range(300):
+195 58 j = jobs.submit(even, i)
+197 59 try:
+201 60 seen += j.result()
+l 198 204
+207 62 odd += 1
+208 63 try:
+211 64 j.result()
+l 209 213
+217 66 if again.n == e.n == i:
+220 67 seen += 1
+l 214 222
+223 63 try:
+l 205 224
+225 59 try:
+227 68 print("odds", odd, seen)
+f 116 228 38 main

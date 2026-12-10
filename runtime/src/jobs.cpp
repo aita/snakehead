@@ -48,6 +48,9 @@ void trace_job_roots(Tracer& t, void* data) noexcept
 // Set on the pool's workers (on_job_worker()).
 thread_local bool job_worker = false;
 
+// The jobs' states alive (live_job_states()).
+std::atomic<std::int64_t> live_states{0};
+
 // How a job run on the caller's thread ended, for what the caller does once its own bookkeeping
 // of the job is done (finish_here): a fatal error that stopped the job, or the collector's
 // failure to seal its heap.
@@ -385,7 +388,23 @@ void release_job(JobState* s)
         delete s;
 }
 
+// (a mebibyte: past it a copy costs more than the pages an adoption keeps)
+constexpr std::uint64_t copy_limit = std::uint64_t{1} << 20;
+
+bool copy_out(JobState* s)
+{
+    if (s->heap.records == nullptr)
+        return true;   // nothing was ever allocated in it
+    snakehead::gc::Heap::Scope in_job(s->heap);
+    return snakehead::gc::stats().live_bytes <= copy_limit;
+}
+
+JobState::JobState() { live_states.fetch_add(1, std::memory_order_relaxed); }
+JobState::~JobState() { live_states.fetch_sub(1, std::memory_order_relaxed); }
+
 }  // namespace detail
+
+std::int64_t live_job_states() { return detail::live_states.load(std::memory_order_relaxed); }
 
 bool on_job_worker() { return detail::job_worker; }
 

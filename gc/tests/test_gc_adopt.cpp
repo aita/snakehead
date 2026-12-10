@@ -280,13 +280,14 @@ TEST(gc_adopt_refuses_a_heap_that_is_not_idle)
     CHECK(snakehead::gc::adopt_heap(empty) == Status::ok);  /* nothing ever allocated in it */
 }
 
-/* A job's freed run-sized objects are spares of its heap; adopted, they are the
- * main heap's spares, and a large object made from one is the main heap's: its
- * run's pages name the main heap, so a mark reaches it and the sweep keeps it.
- * Past the main heap's cap, the job's spares go back to the system. */
-TEST(gc_adopt_moves_the_spares)
+/* A job's freed run-sized objects are spares of its heap; its seal gives them
+ * back, on the job's thread (else the adopting heap kept them, and one that
+ * never collects kept them for good), so the adopted heap brings none. A large
+ * object the main heap makes after it is the main heap's: its run's pages name
+ * the main heap, so a mark reaches it and the sweep keeps it. */
+TEST(gc_seal_gives_back_the_spares)
 {
-    constexpr int dropped = 40;  /* 4 MB of spares: past the 1 MiB cap */
+    constexpr int dropped = 40;  /* 4 MB of spares in the job heap */
     Heap main;
     Heap::Scope scope(main);
     snakehead::gc::set_test_mode(true);
@@ -304,8 +305,8 @@ TEST(gc_adopt_moves_the_spares)
     CHECK(snakehead::gc::adopt_heap(job.heap) == Status::ok);
     job.heap.~Heap();
     ::new (&job.heap) Heap();
-    /* the spares under the cap, the rest on their way back */
-    CHECK(snakehead::gc::stats().spare_bytes >= sizeof(Huge));
+    /* no spare came over */
+    CHECK_EQ(snakehead::gc::stats().spare_bytes, 0);
     Holder root;
     CHECK(snakehead::gc::add_root_tracer(&trace_holder, &root) == Status::ok);
     Huge *kept = make<Huge>(&huge_info);
@@ -321,7 +322,6 @@ TEST(gc_adopt_moves_the_spares)
     CHECK(kept->magic == MAGIC);
     CHECK(kept->bytes[0] == 7 && kept->bytes[sizeof kept->bytes - 1] == 7);
     CHECK_EQ(snakehead::gc::stats().live_objects, 1);
-    /* the stale spares went back while the main heap swept */
     CHECK(snakehead::gc::stats().spare_bytes <= (std::uint64_t{1} << 20) + sizeof(Huge));
     snakehead::gc::remove_root_tracer(&trace_holder, &root);
     snakehead::gc::set_test_mode(false);

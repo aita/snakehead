@@ -1,7 +1,8 @@
 // Jobs (execution model v5, docs/design/jobs-0.2.md): snakehead.jobs.submit(f, *args) runs
 // f(*args) on another thread, on a heap of its own, and gives a snakehead::Job<R>; job.result()
 // waits for it and delivers what f returned to the caller's heap, which adopts the job's heap
-// (snakehead::gc::adopt_heap: the objects stay where they are, nothing is copied).
+// (snakehead::gc::adopt_heap: the objects stay where they are, nothing is copied), or, for a small
+// sendable result, takes a copy (send()) so that the job's heap is freed whole.
 //
 // - The arguments are sendable values (the compiler checks it: numbers, bools, strs, None,
 //   tuples (tuple[T, ...] too) and unions of them). They are copied into the job's heap when it is submitted
@@ -12,8 +13,12 @@
 //   freed there and not on the caller's thread.
 // - What leaves the job is raised again by every result(): a user exception (the same object,
 //   adopted with the rest of the heap), or a fault (the same kind and message).
-// - A Job dropped before its result is taken lets the job run to its end; its heap is then
-//   destroyed. A program waits for its jobs before it exits, as CPython waits for its threads.
+// - The job's heap is freed directly, with no collection to wait for, once the job has
+//   ended and either its result was taken (the heap adopted, so what is freed is the emptied heap's
+//   bookkeeping and its id; or a small sendable result copied, and the heap freed whole) or the Job
+//   was let go of (collected, or a submit whose value is not used: drop_job), whichever comes
+//   last. A Job dropped before its result is taken lets the job run to its end; its heap is then
+//   destroyed with what it holds, on the thread that lets go last. A program waits for its jobs before it exits, as CPython waits for its threads.
 // - Jobs run on a pool of worker threads (jobs.cpp), started on the first submit and grown up to
 //   job_threads() workers, which take queued jobs oldest first. result() of a job no worker has
 //   taken yet runs it on the caller's thread instead of waiting.
@@ -89,6 +94,29 @@ tuple_of<T> send(const tuple_of<T>& xs)
     return out;
 }
 
+// Whether every value of T is sendable (send() copies it whole: no list, dict, set or instance
+// anywhere in it).
+namespace detail {
+template <class T>
+struct is_sendable : std::bool_constant<std::is_arithmetic_v<T> || std::is_enum_v<T>> {};
+template <>
+struct is_sendable<Int> : std::true_type {};
+template <>
+struct is_sendable<NoneType> : std::true_type {};
+template <>
+struct is_sendable<std::monostate> : std::true_type {};
+template <>
+struct is_sendable<str> : std::true_type {};
+template <class A, class B>
+struct is_sendable<std::pair<A, B>> : std::bool_constant<is_sendable<A>::value && is_sendable<B>::value> {};
+template <class... Ts>
+struct is_sendable<std::tuple<Ts...>> : std::bool_constant<(is_sendable<Ts>::value && ...)> {};
+template <class... Ts>
+struct is_sendable<std::variant<Ts...>> : std::bool_constant<(is_sendable<Ts>::value && ...)> {};
+template <class T>
+struct is_sendable<tuple_of<T>> : is_sendable<T> {};
+}  // namespace detail
+
 // -- the pool's size --------------------------------------------------------------------------
 
 // The number of worker threads jobs may run on. 0 is the deterministic mode: each job runs at its
@@ -137,10 +165,10 @@ struct JobState {
     bool fault_uncatchable = false;       // an int's overflow: uncaught in the caller too
     BaseException* fault_object = nullptr;   // in the job's heap (null: it has none)
 
-    JobState() = default;
+    JobState();   // (jobs.cpp: counted, live_job_states())
     JobState(const JobState&) = delete;
     JobState& operator=(const JobState&) = delete;
-    virtual ~JobState() = default;
+    virtual ~JobState();
     // f(args...) into the result, on the job's heap (a user exception left pending)
     virtual void call() = 0;
     // the arguments and the result, roots of the job's heap
@@ -175,19 +203,36 @@ void wait_job(JobState* s);
 void adopt_job(JobState* s);
 // One of the two holders lets go: the last deletes the state (and the heap, if not adopted).
 void release_job(JobState* s);
+// Whether what the ended job's heap holds is small enough for result() to copy a sendable result
+// out of it rather than adopt the heap (copy_limit bytes live at most).
+bool copy_out(JobState* s);
 
 }  // namespace detail
 
+// How many jobs' states (each with its heap) are alive: submitted and not yet let go of by both the
+// job's thread and its Job (tests: a program's jobs do not pile up).
+std::int64_t live_job_states();
+
 // What snakehead.jobs.submit() gives: a heap object of the caller's heap. job.result() waits and
 // gives what the job returned (or raises what left it); job.done() tells whether it has ended.
+//
+// The first result() takes everything it needs out of the state into the Job (the value and the
+// exceptions, now objects of the caller's heap, which adopted the job's; a fault's kind and message)
+// and lets go of the state at once: the job's thread has ended with it too, so the state and
+// its emptied heap are deleted there and then, or by the job's thread if it has not let go yet.
+// After that `state` is null and the Job answers from its own fields.
 template <class R>
 struct Job final : Object {
     static const GcType gc_type;
     static const Descriptor descriptor;
-    detail::JobOutcome<R>* state = nullptr;
+    detail::JobOutcome<R>* state = nullptr;   // null once the result was taken, or the Job dropped
     std::optional<R> value;
     BaseException* error = nullptr;
     BaseException* fault_error = nullptr;   // the job's fault's object, adopted
+    str fault_message;                      // the job's fault's message (faulted)
+    FaultKind fault_kind = FaultKind::RuntimeError;
+    bool faulted = false;
+    bool fault_uncatchable = false;
     bool taken = false;
 
     void trace_fields(Tracer& t) const
@@ -196,6 +241,7 @@ struct Job final : Object {
             trace(t, *value);
         trace(t, error);
         trace(t, fault_error);
+        trace(t, fault_message);
     }
     static void finalize(Object* o) noexcept
     {
@@ -208,31 +254,69 @@ struct Job final : Object {
     // (a held job is done once delivered, or once its result was taken)
     bool done() const
     {
+        if (taken)
+            return true;
         if (state->finished.load(std::memory_order_acquire) == 0)
             return false;
-        return !state->held || taken || state->delivered.load(std::memory_order_acquire) != 0;
+        return !state->held || state->delivered.load(std::memory_order_acquire) != 0;
     }
 
     R result()
     {
         if (!taken) {
-            detail::wait_job(state);
-            detail::adopt_job(state);
-            value = state->result;
-            if (value)
-                shaded(*value);
-            error = shaded(state->raised);
-            fault_error = shaded(state->fault_object);
+            detail::JobOutcome<R>* s = state;
+            detail::wait_job(s);
+            bool copied = false;
+            if constexpr (detail::is_sendable<R>::value) {
+                // a small sendable result (a number, a str, a tuple of them) copied into the caller's
+                // heap: the job's heap is then freed whole with its pages, rather than adopted (an
+                // adopted heap's pages stay the caller's heap's, a page per size class in use
+                // however little of it the result holds). Nobody else could see the job's objects,
+                // and the copy is made once, so result() still gives the same value every time.
+                if (s->raised == nullptr && !s->faulted && s->result && detail::copy_out(s)) {
+                    value = send(*s->result);
+                    shaded(*value);
+                    copied = true;
+                }
+            }
+            if (!copied) {
+                detail::adopt_job(s);
+                value = s->result;
+                if (value)
+                    shaded(*value);
+                error = shaded(s->raised);
+                fault_error = shaded(s->fault_object);
+            }
+            if (s->faulted) [[unlikely]] {
+                faulted = true;
+                fault_kind = s->fault_kind;
+                fault_uncatchable = s->fault_uncatchable;
+                fault_message = shaded(str(std::string_view(s->fault_message)));
+            }
             taken = true;
+            state = nullptr;
+            detail::release_job(s);
         }
-        if (state->faulted) [[unlikely]]   // the same object again (a KeyError keeps its key)
-            fault_again(state->fault_kind, state->fault_message.data(), state->fault_message.size(), fault_error,
-                        state->fault_uncatchable);
+        if (faulted) [[unlikely]] {   // the same object again (a KeyError keeps its key)
+            const std::string_view m = fault_message.view();
+            fault_again(fault_kind, m.empty() ? "" : m.data(), m.size(), fault_error, fault_uncatchable);
+        }
         if (error != nullptr) [[unlikely]]
             raise(error);   // (what the job's function returned with it pending, as generated code does)
         return *value;
     }
 };
+
+// A submit whose Job is not used (an expression statement): the Job lets go of the job's state at
+// once, as its collection would, so the job's heap is freed when the job ends, with no collection
+// (a stand-alone program never collects).
+template <class R>
+void drop_job(Job<R>* job)
+{
+    if (job->state != nullptr)
+        detail::release_job(job->state);
+    job->state = nullptr;
+}
 
 template <class R>
 const GcType Job<R>::gc_type = heap_type<Job<R>, &Job<R>::finalize>();

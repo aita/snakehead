@@ -1,0 +1,7 @@
+Odd.__init__: noraise; may allocate: line 10 allocates a str
+label: noraise; may allocate: line 15 allocates a list
+pair: noraise; may allocate: line 20 allocates a str
+grid: noraise; may allocate: line 24 allocates a list
+even: may raise Odd; noalloc
+tick: noraise; may allocate: line 34 allocates a list
+main: may raise Odd, RuntimeError, IndexError; may allocate: line 41 submits a job, which allocates
