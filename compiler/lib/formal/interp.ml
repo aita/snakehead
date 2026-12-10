@@ -92,6 +92,8 @@ let enum_index env (e : enum_) =
 let cls_index env (c : cls) =
   let c = canon c in
   if is_typeddict c then outside "a TypedDict";
+  let rec host (k : cls) = k.chost <> None || (match k.base with Some b -> host (canon b) | None -> false) in
+  if host c then outside "a class deriving from a host class";
   match index_of ( == ) c env.classes with Some i -> i | None -> outside "the class %s" c.cname
 
 let rec user_mro (c : cls) = match c.base with Some b when not b.cbuiltin && b.chost = None -> c :: user_mro (canon b) | _ -> [ c ]
@@ -339,6 +341,23 @@ let checked_field env ctx (pre : pre) (o : F.expr) (c : cls) (f : field) =
                   [ raise_ (new_exc "AttributeError" [ F.Format [ str "'"; xp F.PTypeName [ o ]; str (Printf.sprintf "' object has no attribute '%s'" f.fname) ] ]) ], []));
   F.Local t
 
+(* A Protocol's attribute read: by the object's own class, each class with that field tested
+   (the deepest first); a class answering it otherwise (a property, a class variable) stops. *)
+let protocol_field env ctx (pre : pre) (o : F.expr) (f : field) =
+  let o = spill ctx pre o in
+  let t = fresh ctx in
+  let has (k : cls) = k.ckind <> CKProtocol && List.exists (fun (g : field) -> g.fname = f.fname) (layout k) in
+  let ks = List.filter has env.classes in
+  let ks = List.stable_sort (fun a b -> Int.compare (List.length (user_mro b)) (List.length (user_mro a))) ks in
+  let cases = List.map (fun (k : cls) ->
+      let g = List.find (fun (g : field) -> g.fname = f.fname) (layout k) in
+      let sub = ref [] in
+      let v = if may_be_unset k g then checked_field env ctx sub o k g else F.Field (o, cls_index env k, field_index k g) in
+      (class_test env k o, stmts_of sub @ [ F.Assign (t, v) ])) ks in
+  let stuck = F.ExprStmt (F.Neg (F.Bool true)) in
+  push pre (List.fold_right (fun (c, body) rest -> F.If (c, body, [ rest ])) cases stuck);
+  F.Local t
+
 let enum_global env i =
   global env { (Semantic.Check.new_var (Printf.sprintf "$enum%d" i) (TList TNone)) with vglobal = Some "$" }
 
@@ -361,7 +380,8 @@ let rec expr env ctx (pre : pre) (x : expr) : F.expr =
   | Field (o, c, f) -> (
     let i = field_index c f in
     match exprs env ctx pre [ o ] with
-    | [ o ] when may_be_unset c f || (canon c).ckind = CKProtocol -> checked_field env ctx pre o c f
+    | [ o ] when (canon c).ckind = CKProtocol -> protocol_field env ctx pre o f
+    | [ o ] when may_be_unset c f -> checked_field env ctx pre o c f
     | [ o ] -> F.Field (o, cls_index env c, i)
     | _ -> assert false)
   | Call (callee, args, order) -> call env ctx pre x callee args order
@@ -493,7 +513,13 @@ let rec expr env ctx (pre : pre) (x : expr) : F.expr =
       | AttrStore n -> new_exc "AttributeError" [ str (Printf.sprintf "'NoneType' object has no attribute '%s' and no __dict__ for setting new attributes" n) ] in
     push pre (F.If (xp F.PIs [ v; F.None_ ], [ raise_ what ], []));
     v
-  | HasField _ -> outside "hasattr"
+  | HasField (o, f, may_none) -> (
+    match o.ty with
+    | TClass c | TOptional (TClass c) ->
+      let v = spill ctx pre (expr env ctx pre o) in
+      let set = if may_be_unset c f then xp (F.PCmp F.NotEq) [ F.Field (v, cls_index env c, field_index c f); unset_mark ] else F.Bool true in
+      if may_none || (match o.ty with TOptional _ -> true | _ -> false) then F.And (xp F.PNot [ xp F.PIs [ v; F.None_ ] ], set) else set
+    | _ -> outside "hasattr of a %s" (ty_name o.ty))
   | CallValue (f, args, order) ->
     if order <> List.init (List.length order) Fun.id then outside "a function value called with keywords out of order";
     F.X (F.XCallV, exprs env ctx pre (f :: args))
@@ -721,6 +747,58 @@ and builtin env ctx pre (x : expr) (b : builtin) args order =
     let err = if by_name then new_exc "KeyError" [ v ]
       else new_exc "ValueError" [ F.Format [ F.X (F.XShow true, [ v ]); str (" is not a valid " ^ e.ename) ] ] in
     push pre (F.If (xp F.PIs [ F.Local r; F.None_ ], [ raise_ err ], []));
+    F.Local r
+  | Reflect ((("hasattr" | "getattr" | "getattr_or" | "setattr") as op), _), { ty = TClass c0; _ } :: _ ->
+    (* by the object's own class: a test of each class below the static one, the deepest first *)
+    let vals = List.map (spill ctx pre) (vs ()) in
+    let v = List.nth vals 0 and nm = List.nth vals 1 in
+    let r = fresh ctx in
+    (* what CPython answers but this does not model: the run stops here, not run *)
+    let stuck = F.ExprStmt (F.Neg (F.Bool true)) in
+    let rec below (k : cls) = canon k :: List.concat_map below (canon k).subclasses in
+    let ks = List.filter (fun k -> try ignore (cls_index env k); true with Outside _ -> false) (below c0) in
+    let ks = List.stable_sort (fun a b -> Int.compare (List.length (user_mro b)) (List.length (user_mro a))) ks in
+    let is_ n = xp (F.PCmp F.Eq0) [ nm; str n ] in
+    let case (k : cls) =
+      let ci = cls_index env k in
+      let attr_err = raise_ (new_exc "AttributeError" [ F.Format [ str ("'" ^ k.cname ^ "' object has no attribute '"); nm; str "'" ] ]) in
+      let field_case (f : field) =
+        let fi = field_index k f in
+        let cur = F.Field (v, ci, fi) in
+        let unset = if may_be_unset k f then Some (xp (F.PCmp F.Eq0) [ cur; unset_mark ]) else None in
+        let body = match op with
+          | "hasattr" -> [ F.Assign (r, match unset with Some u -> xp F.PNot [ u ] | None -> F.Bool true) ]
+          | "getattr" | "getattr_or" ->
+            let absent = if op = "getattr" then [ attr_err ] else [ F.Assign (r, List.nth vals 2) ] in
+            (match unset with Some u -> [ F.If (u, absent, [ F.Assign (r, cur) ]) ] | None -> [ F.Assign (r, cur) ])
+          | _ ->
+            let value = List.nth vals 2 in
+            if k.frozen then [ stuck ]
+            else (match type_test env f.fty value with
+                | t -> [ F.If (t, [ F.SetField (v, ci, fi, value); F.Assign (r, F.None_) ], [ stuck ]) ]
+                | exception Outside _ -> [ stuck ]) in
+        (is_ f.fname, body) in
+      let mro = user_mro k in
+      let others = List.concat_map (fun (c : cls) ->
+          List.map (fun (m : meth) -> (is_ m.mname, match op with "hasattr" -> [ F.Assign (r, F.Bool true) ] | _ -> [ stuck ])) c.methods
+          @ List.map (fun (q : const) ->
+              (is_ q.kname, match (op, q.kint) with
+                | "hasattr", _ -> [ F.Assign (r, F.Bool true) ]
+                | ("getattr" | "getattr_or"), Some n -> [ F.Assign (r, F.Int (Z.of_int64 n)) ]
+                | _ -> [ stuck ])) c.classvars) mro in
+      let fallback =
+        if is_exc_class k then [ stuck ]
+        else match op with
+          | "hasattr" -> [ F.Assign (r, F.Bool false) ]
+          | "getattr" -> [ attr_err ]
+          | "getattr_or" -> [ F.Assign (r, List.nth vals 2) ]
+          | _ -> [ stuck ] in
+      (* a dunder name: object's own attributes, which this does not list *)
+      let dunder = xp (F.PCmp F.Eq0) [ xp F.PSlice [ nm; int 0; int 2; F.None_ ]; str "__" ] in
+      let chain = List.fold_right (fun (t, body) rest -> [ F.If (t, body, rest) ]) (List.map field_case (layout k) @ others) fallback in
+      (class_test env k v, [ F.If (dunder, [ stuck ], chain) ]) in
+    push pre (F.Assign (r, F.None_));
+    push pre (List.fold_right (fun (t, body) rest -> F.If (t, body, [ rest ])) (List.map case ks) stuck);
     F.Local r
   | Runtime, _ -> runtime env ctx pre x b args order vs
   | k, _ -> outside "the built-in %s" (bk_name { b with bk = k })
@@ -1939,5 +2017,9 @@ let run (p : program) : string * outcome =
            else Raised ("Traceback (most recent call last):\n" ^ name ^ (if text = "" then "" else ": " ^ text), 1)
          | F.Timeout -> Not_run "out of fuel"
          | F.Stuck -> Not_run "stuck: the interpreter met a value it cannot use here")
-    with Outside why -> Not_run why in
+    with
+    | Outside why -> Not_run why
+    | Invalid_argument m when contains m "Unicode scalar" ->
+      (* a lone surrogate printed: CPython's UnicodeEncodeError at that print *)
+      Buffer.clear buf; Not_run "a str with a lone surrogate printed" in
   (Buffer.contents buf, result)
