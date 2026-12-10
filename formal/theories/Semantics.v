@@ -403,6 +403,11 @@ with show (fuel : nat) (r : bool) (v : value) (h : heap) {struct fuel} : outcome
     | VRef l =>
       match nth_error (objs h) l with
       | Some (OList _, ws) => let* (ss, h1) := shows ws h in Ok (msg "[" ++ join_with (msg ", ") ss ++ msg "]", h1)
+      | Some (OBytes, ws) =>
+        match byte_vals ws with
+        | Some bs => Ok (msg "bytearray(" ++ bytes_repr bs ++ msg ")", h)
+        | None => Stuck
+        end
       | Some (OSet, ws) =>
         match ws with
         | [] => Ok (msg "set()", h)

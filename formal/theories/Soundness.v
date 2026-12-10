@@ -200,7 +200,7 @@ Proof.
       | OList t => Forall (fun v => has_type (tags (alloc h (o, vs) s)) v t) vs'
       | _ => False
       end).
-  { intros [c | t | | | ?] vs' H; try contradiction.
+  { intros [c | t | | | ? | ] vs' H; try contradiction.
     - destruct H as (k & Hk & Hf). eauto with ext.
     - eapply Forall_impl; [| exact H]. intros. eauto with ext. }
   split; [| split; [exact He |]].
@@ -450,12 +450,12 @@ Proof.
     apply bind_ok in E as ([va h1] & Ea & E). destruct va; try discriminate.
     inversion E. subst. simpl. rewrite negb_involutive. eapply IH; eauto.
   - (* And *)
-    apply bind_ok in E as ([va h1] & Ea & E). destruct va as [| [] | | | | | |]; try discriminate.
+    apply bind_ok in E as ([va h1] & Ea & E). destruct va as [| [] | | | | | | |]; try discriminate.
     + simpl. destruct b; [| apply narrow_ok_nil].
       apply narrow_ok_app; eapply IH; eauto.
     + inversion E. subst. apply narrow_ok_nil.
   - (* Or *)
-    apply bind_ok in E as ([va h1] & Ea & E). destruct va as [| [] | | | | | |]; try discriminate.
+    apply bind_ok in E as ([va h1] & Ea & E). destruct va as [| [] | | | | | | |]; try discriminate.
     + inversion E. subst. apply narrow_ok_nil.
     + simpl. destruct b; [apply narrow_ok_nil |].
       apply narrow_ok_app; eapply IH; eauto.

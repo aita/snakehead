@@ -256,6 +256,8 @@ let in_place ctx (t : ty) op (cur : F.expr) (e : F.expr) : F.stmt list option =
   match (t, (op : Syntax.Ast.binop)) with
   | TList _, Add -> Some [ F.ExprStmt (xp F.PExtend [ cur; e ]) ]
   | TList _, Mult -> redo F.PExtend
+  | TByteArray, Add -> Some [ F.ExprStmt (xp F.PExtend [ cur; e ]) ]
+  | TByteArray, Mult -> redo F.PExtend
   | (TSet _ | TDict _), BitOr -> Some [ F.ExprStmt (xp F.PUpdate [ cur; e ]) ]
   | TSet _, (BitAnd | Sub | BitXor) -> redo F.PUpdate
   | _ -> None
@@ -286,6 +288,8 @@ let rec type_test env (t : ty) (v : F.expr) : F.expr =
   | TDict _ -> xp (F.PTypeIs 6) [ v ]
   | TSet _ -> xp (F.PTypeIs 7) [ v ]
   | TTuple _ | TTupleOf _ -> xp (F.PTypeIs 8) [ v ]
+  | TBytes -> xp (F.PTypeIs 11) [ v ]
+  | TByteArray -> xp (F.PTypeIs 12) [ v ]
   | TFunc _ -> xp (F.PTypeIs 9) [ v ]
   | TClass c -> class_test env c v
   | TEnum e -> xp (F.PIsInst [ enum_index env e ]) [ v ]
@@ -542,7 +546,7 @@ let rec expr env ctx (pre : pre) (x : expr) : F.expr =
   | EnumMember (e, k) ->
     let i = enum_index env e in
     xp F.PGetItem [ F.Global (enum_global env i); int k ]
-  | Bytes _ -> outside "bytes"
+  | Bytes b -> xp F.PBytes [ F.Str (List.init (String.length b) (fun i -> Char.code b.[i])) ]
 
 and read_var env ctx (v : var) =
   if v.vglobal <> None then F.Global (global env v)
@@ -973,6 +977,16 @@ and runtime env ctx pre (x : expr) (b : builtin) args order vs =
       | "snakehead::set_of", [ a ] -> xp F.PSetOf [ a ]
       | ("snakehead::format_int" | "snakehead::format_float" | "snakehead::format_str"), [ v; s ] -> xp F.PFormat [ v; s ]
       | "snakehead::system_exit", [ a ] -> F.X (F.XExc (xb "SystemExit"), [ a ])
+      | "snakehead::bytes", [] -> xp F.PBytes [ F.Str [] ]
+      | "snakehead::bytearray", [] -> xp F.PByteArrayOf [ int 0 ]
+      | ("snakehead::bytes::of_count" | "snakehead::bytes::of_view" | "snakehead::bytes::of_ints"), [ a ] -> xp F.PBytesOf [ a ]
+      | ("snakehead::bytearray::of_count" | "snakehead::bytearray::of_view" | "snakehead::bytearray::of_ints"), [ a ] -> xp F.PByteArrayOf [ a ]
+      | "snakehead::bytes::fromhex", [ a ] -> xp (F.PCodec 2) [ a ]
+      | "snakehead::bytearray::fromhex", [ a ] -> xp F.PByteArrayOf [ xp (F.PCodec 2) [ a ] ]
+      | "snakehead::encode_utf8", [ a ] -> xp (F.PCodec 0) [ a; str "utf-8"; str "strict" ]
+      | "snakehead::encode_ascii", [ a ] -> xp (F.PCodec 0) [ a; str "ascii"; str "strict" ]
+      | "snakehead::encode_latin1", [ a ] -> xp (F.PCodec 0) [ a; str "latin-1"; str "strict" ]
+      | "snakehead::encode_named", [ a; n; e ] -> xp (F.PCodec 0) [ a; n; e ]
       | f, xs when String.starts_with ~prefix:"std::get<" f ->
         let k = int_of_string (String.sub f 9 (String.length f - 10)) in
         xp F.PGetItem [ List.hd xs; int k ]
@@ -989,12 +1003,45 @@ and runtime env ctx pre (x : expr) (b : builtin) args order vs =
           | Some k -> xp (F.PFloatOp k) (List.map (fun a -> xp F.PToFloat [ a ]) xs)
           | None -> outside "math.%s" n))
       | f, _ -> outside "the runtime's %s" f)
+  | CMethod m when (match recv_ty with TBytes | TByteArray -> true | _ -> false)
+                  && List.mem m [ "find"; "rfind"; "count"; "startswith"; "endswith"; "replace"; "strip"; "lstrip"; "rstrip" ]
+                  && (not (List.mem m [ "strip"; "lstrip"; "rstrip" ]) || List.length args = 2) ->
+    (* a bytes method that acts on the bytes as on a str of the same code points (latin-1):
+       the receiver and the bytes (or a byte) it is given made strs, the str method run, a bytes
+       result made bytes again *)
+    let to_s v = xp (F.PCodec 1) [ v; str "latin-1"; str "strict" ] in
+    let xs = List.map2 (fun (a : expr) v ->
+        match a.ty with
+        | TBytes | TByteArray -> to_s v
+        | TInt when a != List.hd args && List.mem m [ "find"; "rfind"; "count" ] && a == List.nth args 1 -> to_s (xp F.PByteArrayOf [ xp F.PTuple [ v ] ])
+        | _ -> v) args (List.map (spill ctx pre) (vs ())) in
+    let args' = List.map (fun (a : expr) -> match a.ty with TBytes | TByteArray -> { a with ty = TStr } | _ -> a) args in
+    let args' = match (m, args') with
+      | ("find" | "rfind" | "count"), r :: k :: rest when k.ty = TInt -> r :: { k with ty = TStr } :: rest
+      | _ -> args' in
+    let r = runtime env ctx pre x b args' order (fun () -> xs) in
+    (match m with
+     | "replace" | "strip" | "lstrip" | "rstrip" ->
+       let back = xp (F.PCodec 0) [ r; str "latin-1"; str "strict" ] in
+       if recv_ty = TByteArray then xp F.PByteArrayOf [ back ] else back
+     | _ -> r)
   | CMethod m -> (
     let xs = vs () in
     let str_op n = xp (F.PStrOp n) xs in
     if user_eq recv_ty && List.mem m [ "index"; "count"; "remove"; "contains"; "pop"; "get"; "setdefault"; "discard"; "add" ] then
       outside "%s of values with a user __eq__" m;
+    (match recv_ty with
+     | TBytes | TByteArray ->
+       if not (List.mem m [ "index"; "append"; "extend"; "pop"; "insert"; "remove"; "clear"; "reverse"; "copy"; "slice"; "set_slice"; "erase_slice";
+                            "decode_utf8"; "decode_ascii"; "decode_latin1"; "decode_named"; "contains"; "hex" ]) then outside "the bytes method %s" m
+     | _ -> ());
     match (m, recv_ty, xs) with
+    | "contains", (TBytes | TByteArray), [ b; x ] -> xp F.PContains [ x; b ]
+    | "hex", (TBytes | TByteArray), [ b ] -> xp (F.PCodec 3) [ b ]
+    | "decode_utf8", _, [ b ] -> xp (F.PCodec 1) [ b; str "utf-8"; str "strict" ]
+    | "decode_ascii", _, [ b ] -> xp (F.PCodec 1) [ b; str "ascii"; str "strict" ]
+    | "decode_latin1", _, [ b ] -> xp (F.PCodec 1) [ b; str "latin-1"; str "strict" ]
+    | "decode_named", _, [ b; n; e ] -> xp (F.PCodec 1) [ b; n; e ]
     | "pop", TDict _, _ -> xp F.PDPop xs
     | "pop", _, _ -> xp F.PPop xs
     | "join", _, _ -> xp F.PJoin xs

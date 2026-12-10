@@ -34,6 +34,43 @@ Definition new_obj (h : heap) (o : obj) : value * heap := (VRef (length (objs h)
 
 Definition newv (h : heap) (o : obj) : outcome (value * heap) := Ok (new_obj h o).
 
+(** ** Bytes *)
+
+(** A bytearray's elements as bytes: each an int 0 to 255. *)
+Definition byte_vals (xs : list value) : option (list nat) :=
+  fold_right (fun v acc => match v, acc with
+                           | VInt n, Some r => if (Z.leb 0 n && Z.ltb n 256)%bool then Some (Z.to_nat n :: r) else None
+                           | _, _ => None
+                           end) (Some []) xs.
+
+(** The bytes of a [bytes] or a [bytearray]. *)
+Definition bytes_of (h : heap) (v : value) : option (list nat) :=
+  match v with
+  | VBytes s => Some s
+  | VRef l => match nth_error (objs h) l with Some (OBytes, xs) => byte_vals xs | _ => None end
+  | _ => None
+  end.
+
+(** A size past which what CPython does depends on the machine's memory (MemoryError or not):
+    2**31 bytes. *)
+Definition big_size : Z := 2147483648.
+
+Definition byte_ints (s : list nat) : list value := map (fun c => VInt (Z.of_nat c)) s.
+
+Definition hex_digit (d : nat) : nat := if Nat.ltb d 10 then 48 + d else 87 + d.
+
+(** [repr()] of a [bytes], as CPython writes it: in single quotes unless it holds one and no
+    double quote; [\t], [\n], [\r], [\\] and the quote escaped, other bytes outside 32 to 126 as [\xhh]. *)
+Definition bytes_repr (s : list nat) : list nat :=
+  let q := if existsb (Nat.eqb 39) s && negb (existsb (Nat.eqb 34) s) then 34 else 39 in
+  [98; q] ++ flat_map (fun c =>
+      if Nat.eqb c q || Nat.eqb c 92 then [92; c]
+      else if Nat.eqb c 9 then [92; 116]
+      else if Nat.eqb c 10 then [92; 110]
+      else if Nat.eqb c 13 then [92; 114]
+      else if Nat.ltb c 32 || Nat.leb 127 c then [92; 120; hex_digit (c / 16); hex_digit (c mod 16)]
+      else [c]) s ++ [q].
+
 Definition as_int (v : value) : option Z :=
   match v with VInt n => Some n | VBool b => Some (if b then 1 else 0)%Z | _ => None end.
 
@@ -104,6 +141,9 @@ Fixpoint veq (p : program) (d : nat) (h : heap) (a b : value) {struct d} : bool 
         | x :: xs', y :: ys' => veq p d' h x y && eqs xs' ys'
         | _, _ => false
         end in
+    match bytes_of h a, bytes_of h b with
+    | Some x, Some y => str_eqb x y
+    | _, _ =>
     match a, b with
     | VNone, VNone => true
     | VStr x, VStr y => str_eqb x y
@@ -131,6 +171,7 @@ Fixpoint veq (p : program) (d : nat) (h : heap) (a b : value) {struct d} : bool 
                 end
       end
     end
+    end
   end.
 
 Definition veqd (p : program) (h : heap) (a b : value) : bool := veq p depth h a b.
@@ -148,6 +189,9 @@ Fixpoint vcmp (p : program) (d : nat) (h : heap) (a b : value) {struct d} : opti
         | _, [] => Some Datatypes.Gt
         | x :: xs', y :: ys' => if veq p d' h x y then cmps xs' ys' else vcmp p d' h x y
         end in
+    match bytes_of h a, bytes_of h b with
+    | Some x, Some y => Some (str_cmp x y)
+    | _, _ =>
     match a, b with
     | VStr x, VStr y => Some (str_cmp x y)
     | VTuple xs, VTuple ys => cmps xs ys
@@ -169,6 +213,7 @@ Fixpoint vcmp (p : program) (d : nat) (h : heap) (a b : value) {struct d} : opti
         end end
       end
     end
+    end
   end.
 
 Definition cmp_holds (op : cmpop) (c : comparison) : bool :=
@@ -189,8 +234,10 @@ Definition type_name (p : program) (h : heap) (v : value) : list nat :=
   | VFloat _ => msg "float"
   | VTuple _ => msg "tuple"
   | VFun _ _ => msg "function"
+  | VBytes _ => msg "bytes"
   | VRef l =>
     match nth_error (objs h) l with
+    | Some (OBytes, _) => msg "bytearray"
     | Some (OClass c, _) => match meta_of p c with Some m => m_name m | None => msg "object" end
     | Some (OList _, _) => msg "list"
     | Some (ODict, _) => msg "dict"
@@ -244,6 +291,7 @@ Fixpoint repr_basic (p : program) (d : nat) (v : value) {struct d} : list nat :=
     | VBool false => msg "False"
     | VNone => msg "None"
     | VStr s => str_repr p s
+    | VBytes s => bytes_repr s
     | VFloat f => float_repr (rt p) f
     | VTuple [x] => msg "(" ++ repr_basic p d' x ++ msg ",)"
     | VTuple xs => msg "(" ++ join_with (msg ", ") (map (repr_basic p d') xs) ++ msg ")"
@@ -321,9 +369,10 @@ Definition items_of (h : heap) (v : value) : option (list value) :=
   match v with
   | VTuple xs => Some xs
   | VStr s => Some (map (fun c => VStr [c]) s)
+  | VBytes s => Some (byte_ints s)
   | VRef l =>
     match nth_error (objs h) l with
-    | Some (OList _, xs) | Some (OSet, xs) => Some xs
+    | Some (OList _, xs) | Some (OSet, xs) | Some (OBytes, xs) => Some xs
     | Some (ODict, xs) => Some (map fst (pairs xs))
     | _ => None
     end
@@ -601,7 +650,14 @@ Fixpoint repeat_list {A : Type} (xs : list A) (n : nat) : list A :=
 Definition times (n : Z) : nat := if Z.ltb n 0 then 0 else Z.to_nat n.
 
 Definition bin_op (p : program) (h : heap) (op : binop) (a b : value) : outcome (value * heap) :=
+  match op, bytes_of h a, bytes_of h b with
+  | Add, Some x, Some y =>
+    match a with VBytes _ => Ok (VBytes (x ++ y), h) | _ => newv h (OBytes, byte_ints (x ++ y)) end
+  | _, _, _ =>
   match op, a, b with
+  | Mult, VBytes x, VInt n | Mult, VInt n, VBytes x =>
+    (** a result too large for the machine: CPython's MemoryError depends on it, not modelled *)
+    if Z.ltb big_size (Z.of_nat (length x) * n) then Stuck else Ok (VBytes (repeat_list x (times n)), h)
   | Add, VStr x, VStr y => Ok (VStr (x ++ y), h)
   | Add, VTuple x, VTuple y => Ok (VTuple (x ++ y), h)
   | Mult, VStr x, VInt n => Ok (VStr (repeat_list x (times n)), h)
@@ -616,6 +672,7 @@ Definition bin_op (p : program) (h : heap) (op : binop) (a b : value) : outcome 
   | Mult, VRef l, VInt n | Mult, VInt n, VRef l =>
     match nth_error (objs h) l with
     | Some (OList t, xs) => newv h (OList t, repeat_list xs (times n))
+    | Some (OBytes, xs) => if Z.ltb big_size (Z.of_nat (length xs) * n) then Stuck else newv h (OBytes, repeat_list xs (times n))
     | _ => unsupported p h a b
     end
   | _, VRef l, VRef m =>
@@ -637,6 +694,7 @@ Definition bin_op (p : program) (h : heap) (op : binop) (a b : value) : outcome 
     | _, _ => unsupported p h a b
     end
   | _, _, _ => num_arith p h op a b
+  end
   end.
 
 Definition truth (h : heap) (v : value) : bool :=
@@ -648,9 +706,10 @@ Definition truth (h : heap) (v : value) : bool :=
   | VFloat f => negb (PrimFloat.eqb f fzero)
   | VTuple xs => match xs with [] => false | _ => true end
   | VFun _ _ => true
+  | VBytes s => match s with [] => false | _ => true end
   | VRef l =>
     match nth_error (objs h) l with
-    | Some (OList _, xs) | Some (ODict, xs) | Some (OSet, xs) => match xs with [] => false | _ => true end
+    | Some (OList _, xs) | Some (ODict, xs) | Some (OSet, xs) | Some (OBytes, xs) => match xs with [] => false | _ => true end
     | _ => true
     end
   end.
@@ -659,9 +718,10 @@ Definition len_val (h : heap) (v : value) : option nat :=
   match v with
   | VStr s => Some (length s)
   | VTuple xs => Some (length xs)
+  | VBytes s => Some (length s)
   | VRef l =>
     match nth_error (objs h) l with
-    | Some (OList _, xs) | Some (OSet, xs) => Some (length xs)
+    | Some (OList _, xs) | Some (OSet, xs) | Some (OBytes, xs) => Some (length xs)
     | Some (ODict, xs) => Some (length (pairs xs))
     | _ => None
     end
@@ -689,8 +749,24 @@ Definition get_item (p : program) (h : heap) (c k : value) : outcome (value * he
                 end
     | None => err TypeError "tuple indices must be integers or slices" h
     end
+  | VBytes s =>
+    match as_int k with
+    | Some n => match index_in n (length s) with
+                | Some i => match nth_error s i with Some c => Ok (VInt (Z.of_nat c), h) | None => Stuck end
+                | None => err IndexError "index out of range" h
+                end
+    | None => err TypeError "byte indices must be integers or slices, not str" h
+    end
   | VRef l =>
     match nth_error (objs h) l with
+    | Some (OBytes, xs) =>
+      match as_int k with
+      | Some n => match index_in n (length xs) with
+                  | Some i => match nth_error xs i with Some v => Ok (v, h) | None => Stuck end
+                  | None => err IndexError "bytearray index out of range" h
+                  end
+      | None => err TypeError "bytearray indices must be integers or slices, not str" h
+      end
     | Some (OList _, xs) =>
       match as_int k with
       | Some n => match index_in n (length xs) with
@@ -724,6 +800,15 @@ Definition set_item (p : program) (h : heap) (c k v : value) : outcome (value * 
                   end
       | None => err TypeError "list indices must be integers or slices" h
       end
+    | Some (OBytes, xs) =>
+      match as_int k, byte_vals [v] with
+      | Some n, Some _ => match index_in n (length xs) with
+                          | Some i => Ok (VNone, put h l (OBytes, set_nth xs i v))
+                          | None => err IndexError "bytearray index out of range" h
+                          end
+      | Some _, None => err ValueError "byte must be in range(0, 256)" h
+      | None, _ => err TypeError "bytearray indices must be integers or slices, not str" h
+      end
     | Some (ODict, kvs) => Ok (VNone, put h l (ODict, dict_put p h kvs k v))
     | _ => no_assign p h c
     end
@@ -742,6 +827,14 @@ Definition del_item (p : program) (h : heap) (c k : value) : outcome (value * he
                   end
       | None => err TypeError "list indices must be integers or slices" h
       end
+    | Some (OBytes, xs) =>
+      match as_int k with
+      | Some n => match index_in n (length xs) with
+                  | Some i => Ok (VNone, put h l (OBytes, remove_at xs i))
+                  | None => err IndexError "bytearray index out of range" h
+                  end
+      | None => err TypeError "bytearray indices must be integers or slices, not str" h
+      end
     | Some (ODict, kvs) =>
       match dfind p h k kvs 0 with
       | Some i => Ok (VNone, put h l (ODict, remove_at (remove_at kvs i) i))
@@ -758,6 +851,15 @@ Definition contains (p : program) (h : heap) (x c : value) : outcome bool :=
       | Some xs => Ok (existsb (veqd p h x) xs)
       | None => errm TypeError (msg "argument of type '" ++ type_name p h c ++ msg "' is not iterable") h
       end in
+  match bytes_of h c with
+  | Some s =>
+    match bytes_of h x, as_int x with
+    | Some t, _ => Ok (match find_from t s 0 with Some _ => true | None => false end)
+    | None, Some n => if (Z.leb 0 n && Z.ltb n 256)%bool then Ok (existsb (fun b => Z.eqb (Z.of_nat b) n) s)
+                      else err ValueError "byte must be in range(0, 256)" h
+    | None, None => errm TypeError (msg "a bytes-like object is required, not '" ++ type_name p h x ++ msg "'") h
+    end
+  | None =>
   match c with
   | VStr s => match x with
               | VStr t => Ok (match find_from t s 0 with Some _ => true | None => false end)
@@ -769,6 +871,7 @@ Definition contains (p : program) (h : heap) (x c : value) : outcome bool :=
     | _ => generic
     end
   | _ => generic
+  end
   end.
 
 Definition int_error {A : Type} (p : program) (s : list nat) (base : Z) (h : heap) : outcome A :=
@@ -779,6 +882,26 @@ Definition list_obj (h : heap) (v : value) : option (nat * ty * list value) :=
   | VRef l => match nth_error (objs h) l with Some (OList t, xs) => Some (l, t, xs) | _ => None end
   | _ => None
   end.
+
+(** A list or a bytearray: its place, its tag and its elements. *)
+Definition seq_obj (h : heap) (v : value) : option (nat * otag * list value) :=
+  match v with
+  | VRef l => match nth_error (objs h) l with
+              | Some (OList t, xs) => Some (l, OList t, xs)
+              | Some (OBytes, xs) => Some (l, OBytes, xs)
+              | _ => None
+              end
+  | _ => None
+  end.
+
+(** A list's or bytearray's new elements stored: a bytearray's must be bytes. *)
+Definition put_seq (h : heap) (l : nat) (tg : otag) (xs : list value) (r : value) : outcome (value * heap) :=
+  match tg, byte_vals xs with
+  | OBytes, None => err ValueError "byte must be in range(0, 256)" h
+  | _, _ => Ok (r, put h l (tg, xs))
+  end.
+
+Definition seq_name (tg : otag) : string := match tg with OBytes => "bytearray" | _ => "list" end.
 
 Definition dict_obj (h : heap) (v : value) : option (nat * list value) :=
   match v with
@@ -817,9 +940,9 @@ Definition exc_mro_of (p : program) (h : heap) (v : value) : list exc :=
 Definition kind_of (h : heap) (v : value) : nat :=
   match v with
   | VInt _ => 0 | VBool _ => 1 | VFloat _ => 2 | VStr _ => 3 | VNone => 4 | VTuple _ => 8
-  | VFun _ _ => 9
+  | VFun _ _ => 9 | VBytes _ => 11
   | VRef l => match nth_error (objs h) l with
-              | Some (OList _, _) => 5 | Some (ODict, _) => 6 | Some (OSet, _) => 7 | _ => 10
+              | Some (OList _, _) => 5 | Some (ODict, _) => 6 | Some (OSet, _) => 7 | Some (OBytes, _) => 12 | _ => 10
               end
   end.
 
@@ -905,16 +1028,20 @@ Definition eval_prim (p : program) (op : prim) (vs : list value) (h : heap) : ou
                   | Some ps => Ok (VTuple (picks x ps), h)
                   | None => err ValueError "slice step cannot be zero" h
                   end
-    | _ => match list_obj h c with
+    | VBytes x => match slice_positions (length x) a b s with
+                  | Some ps => Ok (VBytes (picks x ps), h)
+                  | None => err ValueError "slice step cannot be zero" h
+                  end
+    | _ => match seq_obj h c with
            | Some (_, t, xs) => match slice_positions (length xs) a b s with
-                                | Some ps => newv h (OList t, picks xs ps)
+                                | Some ps => newv h (t, picks xs ps)
                                 | None => err ValueError "slice step cannot be zero" h
                                 end
            | None => not_subscriptable p h c
            end
     end
   | PSetSlice, [c; a; b; v] =>
-    match list_obj h c, items_of h v with
+    match seq_obj h c, items_of h v with
     | Some (l, t, xs), Some ys =>
       let n := Z.of_nat (length xs) in
       let pos (v : value) (dflt : Z) := match as_int v with
@@ -923,14 +1050,14 @@ Definition eval_prim (p : program) (op : prim) (vs : list value) (h : heap) : ou
                                         end in
       let lo := pos a 0%Z in
       let hi := Nat.max lo (pos b n) in
-      Ok (VNone, put h l (OList t, firstn lo xs ++ ys ++ skipn hi xs))
+      put_seq h l t (firstn lo xs ++ ys ++ skipn hi xs) VNone
     | _, _ => err TypeError "can only assign an iterable" h
     end
   | PDelSlice, [c; a; b; s] =>
-    match list_obj h c with
+    match seq_obj h c with
     | Some (l, t, xs) =>
       match slice_positions (length xs) a b s with
-      | Some ps => Ok (VNone, put h l (OList t, flat_map (fun ix => if existsb (Nat.eqb (fst ix)) ps then [] else [snd ix])
+      | Some ps => Ok (VNone, put h l (t, flat_map (fun ix => if existsb (Nat.eqb (fst ix)) ps then [] else [snd ix])
                                                          (combine (seq 0 (length xs)) xs)))
       | None => err ValueError "slice step cannot be zero" h
       end
@@ -1112,12 +1239,12 @@ Definition eval_prim (p : program) (op : prim) (vs : list value) (h : heap) : ou
     | _, _ => Stuck
     end
   (* lists *)
-  | PAppend, [c; x] => match list_obj h c with Some (l, t, xs) => Ok (VNone, put h l (OList t, xs ++ [x])) | None => Stuck end
+  | PAppend, [c; x] => match seq_obj h c with Some (l, t, xs) => put_seq h l t (xs ++ [x]) VNone | None => Stuck end
   | PPop, [c] =>
-    match list_obj h c with
+    match seq_obj h c with
     | Some (l, t, xs) => match rev xs with
-                         | x :: r => Ok (x, put h l (OList t, rev r))
-                         | [] => err IndexError "pop from empty list" h
+                         | x :: r => Ok (x, put h l (t, rev r))
+                         | [] => err IndexError ("pop from empty " ++ seq_name t) h
                          end
     | None => match set_obj h c with
               | Some (l, x :: r) => Ok (x, put h l (OSet, r))
@@ -1126,37 +1253,40 @@ Definition eval_prim (p : program) (op : prim) (vs : list value) (h : heap) : ou
               end
     end
   | PPop, [c; k] =>
-    match list_obj h c, as_int k with
+    match seq_obj h c, as_int k with
     | Some (l, t, xs), Some n =>
       match xs with
-      | [] => err IndexError "pop from empty list" h
+      | [] => err IndexError ("pop from empty " ++ seq_name t) h
       | _ => match index_in n (length xs) with
-             | Some i => match nth_error xs i with Some x => Ok (x, put h l (OList t, remove_at xs i)) | None => Stuck end
+             | Some i => match nth_error xs i with Some x => Ok (x, put h l (t, remove_at xs i)) | None => Stuck end
              | None => err IndexError "pop index out of range" h
              end
       end
     | _, _ => Stuck
     end
   | PInsert, [c; k; x] =>
-    match list_obj h c, as_int k with
+    match seq_obj h c, as_int k with
     | Some (l, t, xs), Some n =>
       let len := Z.of_nat (length xs) in
       let i := if Z.ltb n 0 then Z.max 0 (n + len) else Z.min n len in
-      Ok (VNone, put h l (OList t, insert_at xs (Z.to_nat i) x))
+      put_seq h l t (insert_at xs (Z.to_nat i) x) VNone
     | _, _ => Stuck
     end
   | PExtend, [c; v] =>
-    match list_obj h c, items_of h v with
-    | Some (l, t, xs), Some ys => Ok (VNone, put h l (OList t, xs ++ ys))
+    match seq_obj h c, items_of h v with
+    | Some (l, t, xs), Some ys => put_seq h l t (xs ++ ys) VNone
     | Some _, None => not_iterable p h v
     | _, _ => Stuck
     end
   | PRemove, [c; x] =>
-    match list_obj h c with
+    match seq_obj h c with
     | Some (l, t, xs) =>
       match find (fun ix => veqd p h (snd ix) x) (combine (seq 0 (length xs)) xs) with
-      | Some (i, _) => Ok (VNone, put h l (OList t, remove_at xs i))
-      | None => err ValueError "list.remove(x): x not in list" h
+      | Some (i, _) => Ok (VNone, put h l (t, remove_at xs i))
+      | None => match t with
+                | OBytes => err ValueError "value not found in bytearray" h
+                | _ => err ValueError "list.remove(x): x not in list" h
+                end
       end
     | None => Stuck
     end
@@ -1164,6 +1294,14 @@ Definition eval_prim (p : program) (op : prim) (vs : list value) (h : heap) : ou
     match c, x with
     | VStr s, VStr t => match find_from t s 0 with Some i => Ok (VInt (Z.of_nat i), h) | None => err ValueError "substring not found" h end
     | _, _ =>
+      match bytes_of h c with
+      | Some s =>
+        let sub := match bytes_of h x, as_int x with Some t, _ => Some t | None, Some n => if (Z.leb 0 n && Z.ltb n 256)%bool then Some [Z.to_nat n] else None | _, _ => None end in
+        match sub with
+        | Some t => match find_from t s 0 with Some i => Ok (VInt (Z.of_nat i), h) | None => err ValueError "subsection not found" h end
+        | None => err ValueError "byte must be in range(0, 256)" h
+        end
+      | None =>
       match items_of h c with
       | Some xs =>
         match find (fun ix => veqd p h (snd ix) x) (combine (seq 0 (length xs)) xs) with
@@ -1174,6 +1312,7 @@ Definition eval_prim (p : program) (op : prim) (vs : list value) (h : heap) : ou
                   end
         end
       | None => Stuck
+      end
       end
     end
   | PCount, [c; x] =>
@@ -1187,7 +1326,7 @@ Definition eval_prim (p : program) (op : prim) (vs : list value) (h : heap) : ou
     | _, _ => Stuck
     end
   | PCopy, [c] => match obj_at h c with Some o => newv h o | None => Stuck end
-  | PReverse, [c] => match list_obj h c with Some (l, t, xs) => Ok (VNone, put h l (OList t, rev xs)) | None => Stuck end
+  | PReverse, [c] => match seq_obj h c with Some (l, t, xs) => Ok (VNone, put h l (t, rev xs)) | None => Stuck end
   | PSort, [c; r] =>
     match list_obj h c with
     | Some (l, t, xs) => match sort_vals p h id (truth h r) xs with
@@ -1372,6 +1511,48 @@ Definition eval_prim (p : program) (op : prim) (vs : list value) (h : heap) : ou
   | PIsExc bs, [v] => Ok (VBool (existsb (fun b => existsb (exc_beq b) (exc_mro_of p h v)) bs), h)
   | PTypeIs k, [v] => Ok (VBool (Nat.eqb (kind_of h v) k), h)
   | PFloatOp n, _ => match floats_of p vs with Some fs => fl p n fs h | None => Stuck end
+  | PBytes, [VStr s] => Ok (VBytes s, h)
+  | PBytesOf, [v] =>
+    match as_int v, bytes_of h v, items_of h v with
+    | Some n, _, _ => if Z.ltb n 0 then err ValueError "negative count" h else if Z.ltb big_size n then Stuck
+                      else Ok (VBytes (repeat 0 (Z.to_nat n)), h)
+    | None, Some s, _ => Ok (VBytes s, h)
+    | None, None, Some xs => match byte_vals xs with
+                             | Some s => Ok (VBytes s, h)
+                             | None => err ValueError "bytes must be in range(0, 256)" h
+                             end
+    | None, None, None => not_iterable p h v
+    end
+  | PByteArrayOf, [v] =>
+    match as_int v, bytes_of h v, items_of h v with
+    | Some n, _, _ => if Z.ltb n 0 then err ValueError "negative count" h else if Z.ltb big_size n then Stuck
+                      else newv h (OBytes, byte_ints (repeat 0 (Z.to_nat n)))
+    | None, Some s, _ => newv h (OBytes, byte_ints s)
+    | None, None, Some xs => match byte_vals xs with
+                             | Some s => newv h (OBytes, byte_ints s)
+                             | None => err ValueError "byte must be in range(0, 256)" h
+                             end
+    | None, None, None => not_iterable p h v
+    end
+  | PCodec n, _ =>
+    let texts := fold_right (fun v acc => match acc, v, bytes_of h v with
+                                          | Some r, VStr t, _ => Some (t :: r)
+                                          | Some r, _, Some t => Some (t :: r)
+                                          | _, _, _ => None
+                                          end) (Some []) vs in
+    match texts with
+    | Some ts =>
+      let '(code, out) := codec (rt p) n ts in
+      match code with
+      | 0 => Ok (match n with 1 | 3 => VStr out | _ => VBytes out end, h)
+      | 1 => errm UnicodeEncodeError out h
+      | 2 => errm UnicodeDecodeError out h
+      | 3 => errm LookupError out h
+      | 4 => errm ValueError out h
+      | _ => Stuck
+      end
+    | None => Stuck
+    end
   | PHash, [v] => match as_int v with Some n => Ok (VInt n, h) | None => Ok (VInt 0, h) end
   | PId, [v] => match v with VRef l => Ok (VInt (Z.of_nat l), h) | _ => Ok (VInt 0, h) end
   | PFormat, [v; VStr spec] =>

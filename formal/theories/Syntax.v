@@ -269,7 +269,10 @@ Inductive prim : Type :=
 | PSetArgs
 (* floats: the runtime's operations by number *)
 | PFloatOp (n : nat)
-| PHash | PId | PFormat.
+| PHash | PId | PFormat
+(* bytes: a literal (a str of code points below 256), bytes(x), bytearray(x), and the runtime's
+   codecs by number (0 encode, 1 decode, 2 fromhex, 3 hex) *)
+| PBytes | PBytesOf | PByteArrayOf | PCodec (n : nat).
 
 (** What only the interpreter runs ([X]): each takes its arguments' values. *)
 Inductive xop : Type :=
@@ -366,6 +369,10 @@ Record runtime : Type := {
   fmt_int : list nat -> Z -> option (list nat);  (** [format(n, spec)]: [None] for a bad spec *)
   fmt_float : list nat -> float -> option (list nat);
   fmt_str : list nat -> list nat -> option (list nat);
+  codec : nat -> list (list nat) -> nat * list nat;
+      (** [str.encode], [bytes.decode] and [bytes.fromhex] by number, with the encoding's name and
+          the error handler's: 0 and the result, or 1 [UnicodeEncodeError], 2 [UnicodeDecodeError],
+          3 [LookupError], 4 [ValueError] with the message; another number where it is not modelled *)
 }.
 
 (** What the interpreter knows of a class beyond its fields' types. *)

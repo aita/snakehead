@@ -84,6 +84,8 @@ val eqb : bool -> bool -> bool
 
 module Nat :
  sig
+  val sub : int -> int -> int
+
   val ltb : int -> int -> bool
 
   val max : int -> int -> int
@@ -97,6 +99,8 @@ module Nat :
   val divmod : int -> int -> int -> int -> int * int
 
   val div : int -> int -> int
+
+  val modulo : int -> int -> int
  end
 
 module Pos :
@@ -466,6 +470,10 @@ type prim =
 | PHash
 | PId
 | PFormat
+| PBytes
+| PBytesOf
+| PByteArrayOf
+| PCodec of int
 
 type xop =
 | XFloat of float
@@ -540,7 +548,8 @@ type runtime = { float_repr : (float -> int list);
                  bname : (int -> int list);
                  fmt_int : (int list -> Big_int_Z.big_int -> int list option);
                  fmt_float : (int list -> float -> int list option);
-                 fmt_str : (int list -> int list -> int list option) }
+                 fmt_str : (int list -> int list -> int list option);
+                 codec : (int -> int list list -> int * int list) }
 
 type cmeta = { m_name : int list; m_fields : int list list; m_data : 
                bool; m_mro : int list; m_xbase : exc option;
@@ -579,6 +588,7 @@ type value =
 | VFloat of float
 | VTuple of value list
 | VFun of int * value list
+| VBytes of int list
 
 type store = int -> value option
 
@@ -592,6 +602,7 @@ type otag =
 | ODict
 | OSet
 | OExc of exc
+| OBytes
 
 type obj = otag * value list
 
@@ -687,6 +698,18 @@ val put : heap -> int -> obj -> heap
 val new_obj : heap -> obj -> value * heap
 
 val newv : heap -> obj -> (value * heap) outcome
+
+val byte_vals : value list -> int list option
+
+val bytes_of : heap -> value -> int list option
+
+val big_size : Big_int_Z.big_int
+
+val byte_ints : int list -> value list
+
+val hex_digit : int -> int
+
+val bytes_repr : int list -> int list
 
 val as_int : value -> Big_int_Z.big_int option
 
@@ -841,6 +864,13 @@ val int_error :
   program -> int list -> Big_int_Z.big_int -> heap -> 'a1 outcome
 
 val list_obj : heap -> value -> ((int * ty) * value list) option
+
+val seq_obj : heap -> value -> ((int * otag) * value list) option
+
+val put_seq :
+  heap -> int -> otag -> value list -> value -> (value * heap) outcome
+
+val seq_name : otag -> string
 
 val dict_obj : heap -> value -> (int * value list) option
 

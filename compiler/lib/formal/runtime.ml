@@ -488,6 +488,177 @@ let float_of_z (n : Z.t) =
     let f = Float.ldexp (Z.to_float m) (s + 1) in
     if Z.sign n < 0 then -.f else f
 
+
+(* -- codecs: str.encode, bytes.decode, bytes.fromhex ------------------------------------ *)
+
+(* What a codec call gives: 0 and the result, or an error's code and message (Syntax.v,
+   runtime.codec); 5 where it is not modelled. *)
+let codec_name = function Semantic.Bytes_check.Utf8 -> "utf-8" | Ascii -> "ascii" | Latin1 -> "latin-1"
+
+let known_handlers = [ "strict"; "ignore"; "replace"; "backslashreplace"; "xmlcharrefreplace"; "namereplace"; "surrogateescape"; "surrogatepass" ]
+
+exception Codec_result of int * string
+
+let hex2 n = Printf.sprintf "%02x" n
+
+let char_escape c = if c <= 0xff then Printf.sprintf "\\x%02x" c else if c <= 0xffff then Printf.sprintf "\\u%04x" c else Printf.sprintf "\\U%08x" c
+
+(* the handler's answer at an error: what goes in, or the error *)
+let handle errs (fail : unit -> 'a) (ignore_ : 'a) (replace : 'a) (backslash : 'a) =
+  match errs with
+  | "strict" -> fail ()
+  | "ignore" -> ignore_
+  | "replace" -> replace
+  | "backslashreplace" -> backslash
+  | e when List.mem e known_handlers -> raise (Codec_result (5, ""))
+  | e -> raise (Codec_result (3, Printf.sprintf "unknown error handler name '%s'" e))
+
+let utf8_bytes c =
+  if c < 0x80 then [ c ]
+  else if c < 0x800 then [ 0xC0 lor (c lsr 6); 0x80 lor (c land 0x3F) ]
+  else if c < 0x10000 then [ 0xE0 lor (c lsr 12); 0x80 lor ((c lsr 6) land 0x3F); 0x80 lor (c land 0x3F) ]
+  else [ 0xF0 lor (c lsr 18); 0x80 lor ((c lsr 12) land 0x3F); 0x80 lor ((c lsr 6) land 0x3F); 0x80 lor (c land 0x3F) ]
+
+let encode codec errs (s : int list) =
+  let a = Array.of_list s in
+  let n = Array.length a in
+  let bad c = match codec with
+    | Semantic.Bytes_check.Utf8 -> c >= 0xD800 && c <= 0xDFFF
+    | Ascii -> c >= 0x80
+    | Latin1 -> c >= 0x100 in
+  let reason = match codec with Semantic.Bytes_check.Utf8 -> "surrogates not allowed" | Ascii -> "ordinal not in range(128)" | Latin1 -> "ordinal not in range(256)" in
+  let out = ref [] in
+  let i = ref 0 in
+  while !i < n do
+    let c = a.(!i) in
+    if not (bad c) then begin
+      out := List.rev_append (match codec with Semantic.Bytes_check.Utf8 -> utf8_bytes c | _ -> [ c ]) !out;
+      incr i
+    end else begin
+      let j = ref (!i + 1) in
+      while !j < n && bad a.(!j) do incr j done;
+      let fail () =
+        let msg = if !j - !i = 1 then Printf.sprintf "'%s' codec can't encode character '%s' in position %d: %s" (codec_name codec) (char_escape c) !i reason
+          else Printf.sprintf "'%s' codec can't encode characters in position %d-%d: %s" (codec_name codec) !i (!j - 1) reason in
+        raise (Codec_result (1, msg)) in
+      let range = Array.to_list (Array.sub a !i (!j - !i)) in
+      let ins = handle errs fail [] (List.map (fun _ -> 63) range)
+          (List.concat_map (fun c -> List.map Char.code (List.of_seq (String.to_seq (char_escape c)))) range) in
+      out := List.rev_append ins !out;
+      i := !j
+    end
+  done;
+  List.rev !out
+
+(* the utf-8 decoder's next error, as CPython's: from byte i, the bytes it covers and why *)
+let utf8_step (a : int array) i =
+  let n = Array.length a in
+  let c = a.(i) in
+  let cont lo hi k = k < n && a.(k) >= lo && a.(k) <= hi in
+  let seq need lo2 hi2 =
+    (* the byte after the first is in lo2..hi2, the others 0x80..0xBF *)
+    let rec go k =
+      if k = i + need then `Ok (k - i)
+      else if k >= n then `Bad (n - i, "unexpected end of data")
+      else if (if k = i + 1 then cont lo2 hi2 k else cont 0x80 0xBF k) then go (k + 1)
+      else `Bad (k - i, "invalid continuation byte") in
+    go (i + 1) in
+  if c < 0x80 then `Ok 1
+  else if c < 0xC2 then `Bad (1, "invalid start byte")
+  else if c < 0xE0 then seq 2 0x80 0xBF
+  else if c < 0xF0 then seq 3 (if c = 0xE0 then 0xA0 else 0x80) (if c = 0xED then 0x9F else 0xBF)
+  else if c < 0xF5 then seq 4 (if c = 0xF0 then 0x90 else 0x80) (if c = 0xF4 then 0x8F else 0xBF)
+  else `Bad (1, "invalid start byte")
+
+let decode codec errs (s : int list) =
+  let a = Array.of_list s in
+  let n = Array.length a in
+  let out = ref [] in
+  let i = ref 0 in
+  let error k reason =
+    let fail () =
+      let msg = if k = 1 then Printf.sprintf "'%s' codec can't decode byte 0x%s in position %d: %s" (codec_name codec) (hex2 a.(!i)) !i reason
+        else Printf.sprintf "'%s' codec can't decode bytes in position %d-%d: %s" (codec_name codec) !i (!i + k - 1) reason in
+      raise (Codec_result (2, msg)) in
+    let range = Array.to_list (Array.sub a !i k) in
+    let ins = handle errs fail [] [ 0xFFFD ] (List.concat_map (fun b -> List.map Char.code (List.of_seq (String.to_seq (Printf.sprintf "\\x%02x" b)))) range) in
+    out := List.rev_append ins !out;
+    i := !i + k in
+  while !i < n do
+    match codec with
+    | Semantic.Bytes_check.Latin1 -> out := a.(!i) :: !out; incr i
+    | Ascii -> if a.(!i) < 0x80 then (out := a.(!i) :: !out; incr i) else error 1 "ordinal not in range(128)"
+    | Utf8 -> (
+      match utf8_step a !i with
+      | `Ok k ->
+        let c = a.(!i) in
+        let v = if k = 1 then c
+          else if k = 2 then ((c land 0x1F) lsl 6) lor (a.(!i + 1) land 0x3F)
+          else if k = 3 then ((c land 0x0F) lsl 12) lor ((a.(!i + 1) land 0x3F) lsl 6) lor (a.(!i + 2) land 0x3F)
+          else ((c land 0x07) lsl 18) lor ((a.(!i + 1) land 0x3F) lsl 12) lor ((a.(!i + 2) land 0x3F) lsl 6) lor (a.(!i + 3) land 0x3F) in
+        out := v :: !out;
+        i := !i + k
+      | `Bad (k, reason) -> error k reason)
+  done;
+  List.rev !out
+
+let fromhex (s : int list) =
+  let a = Array.of_list s in
+  let n = Array.length a in
+  let hexv c = if c >= 48 && c <= 57 then Some (c - 48) else if c >= 97 && c <= 102 then Some (c - 87) else if c >= 65 && c <= 70 then Some (c - 55) else None in
+  let space c = c = 32 || (c >= 9 && c <= 13) in
+  let out = ref [] in
+  let i = ref 0 in
+  let bad k = raise (Codec_result (4, Printf.sprintf "non-hexadecimal number found in fromhex() arg at position %d" k)) in
+  while !i < n do
+    if space a.(!i) then incr i
+    else begin
+      let hi = match hexv a.(!i) with Some v -> v | None -> bad !i in
+      if !i + 1 >= n then raise (Codec_result (4, "fromhex() arg must contain an even number of hexadecimal digits"));
+      let lo = match hexv a.(!i + 1) with Some v -> v | None -> bad (!i + 1) in
+      out := (hi * 16 + lo) :: !out;
+      i := !i + 2
+    end
+  done;
+  List.rev !out
+
+
+(* The names CPython 3.14 has codecs under (encodings.aliases and the encodings package's
+   modules), normalized: a name the runtime does not have that CPython has is not modelled;
+   another is CPython's LookupError. *)
+let cpython_codecs = String.split_on_char ' ' "037 1026 1125 1140 1250 1251 1252 1253 1254 1255 1256 1257 1258 273 424 437 500 646 775 850 852 \n   855 857 858 860 861 862 863 864 865 866 869 874 8859 932 936 949 950 _win_cp_codecs ansi \n   ansi_x3.4_1968 ansi_x3.4_1986 ansi_x3_4_1968 arabic ascii asmo_708 base64 base64_codec base_64 \n   big5 big5_hkscs big5_tw big5hkscs bz2 bz2_codec charmap chinese cp037 cp1006 cp1026 cp1051 \n   cp1125 cp1140 cp1250 cp1251 cp1252 cp1253 cp1254 cp1255 cp1256 cp1257 cp1258 cp1361 cp154 cp273 \n   cp367 cp424 cp437 cp500 cp65001 cp720 cp737 cp775 cp819 cp850 cp852 cp855 cp856 cp857 cp858 \n   cp860 cp861 cp862 cp863 cp864 cp865 cp866 cp866u cp869 cp874 cp875 cp932 cp936 cp949 cp950 \n   cp_gr cp_is csHPRoman8 csascii csbig5 cseuckr csibm037 csibm1026 csibm273 csibm424 csibm500 \n   csibm855 csibm857 csibm858 csibm860 csibm861 csibm863 csibm864 csibm865 csibm866 csibm869 \n   csiso2022jp csiso2022kr csiso58gb231280 csisolatin1 csisolatin2 csisolatin3 csisolatin4 \n   csisolatin5 csisolatin6 csisolatinarabic csisolatincyrillic csisolatingreek csisolatinhebrew \n   cskoi8r cspc775baltic cspc850multilingual cspc862latinhebrew cspc8codepage437 cspcp852 \n   csptcp154 csshiftjis cyrillic cyrillic_asian dbcs ebcdic_cp_be ebcdic_cp_ca ebcdic_cp_ch \n   ebcdic_cp_he ebcdic_cp_nl ebcdic_cp_us ebcdic_cp_wt ecma_114 ecma_118 elot_928 euc_cn \n   euc_jis2004 euc_jis_2004 euc_jisx0213 euc_jp euc_kr euccn eucgb2312_cn eucjis2004 eucjisx0213 \n   eucjp euckr gb18030 gb18030_2000 gb2312 gb2312_1980 gb2312_80 gbk greek greek8 hebrew hex \n   hex_codec hkscs hp_roman8 hz hz_gb hz_gb_2312 hzgb ibm037 ibm039 ibm1026 ibm1051 ibm1125 \n   ibm1140 ibm273 ibm367 ibm424 ibm437 ibm500 ibm775 ibm819 ibm850 ibm852 ibm855 ibm857 ibm858 \n   ibm860 ibm861 ibm862 ibm863 ibm864 ibm865 ibm866 ibm869 idna iso2022_jp iso2022_jp_1 \n   iso2022_jp_2 iso2022_jp_2004 iso2022_jp_3 iso2022_jp_ext iso2022_kr iso2022jp iso2022jp_1 \n   iso2022jp_2 iso2022jp_2004 iso2022jp_3 iso2022jp_ext iso2022kr iso646_us iso8859 iso8859_1 \n   iso8859_10 iso8859_11 iso8859_13 iso8859_14 iso8859_15 iso8859_16 iso8859_2 iso8859_3 iso8859_4 \n   iso8859_5 iso8859_6 iso8859_7 iso8859_8 iso8859_9 iso_2022_jp iso_2022_jp_1 iso_2022_jp_2 \n   iso_2022_jp_2004 iso_2022_jp_3 iso_2022_jp_ext iso_2022_kr iso_646.irv_1991 iso_8859_1 \n   iso_8859_10 iso_8859_10_1992 iso_8859_11 iso_8859_11_2001 iso_8859_13 iso_8859_14 \n   iso_8859_14_1998 iso_8859_15 iso_8859_16 iso_8859_16_2001 iso_8859_1_1987 iso_8859_2 \n   iso_8859_2_1987 iso_8859_3 iso_8859_3_1988 iso_8859_4 iso_8859_4_1988 iso_8859_5 \n   iso_8859_5_1988 iso_8859_6 iso_8859_6_1987 iso_8859_7 iso_8859_7_1987 iso_8859_8 \n   iso_8859_8_1988 iso_8859_8_e iso_8859_8_i iso_8859_9 iso_8859_9_1989 iso_celtic iso_ir_100 \n   iso_ir_101 iso_ir_109 iso_ir_110 iso_ir_126 iso_ir_127 iso_ir_138 iso_ir_144 iso_ir_148 \n   iso_ir_157 iso_ir_166 iso_ir_199 iso_ir_226 iso_ir_58 iso_ir_6 jisx0213 johab koi8_r koi8_t \n   koi8_u korean ks_c_5601 ks_c_5601_1987 ks_x_1001 ksc5601 ksx1001 kz1048 kz_1048 l1 l10 l2 l3 l4 \n   l5 l6 l7 l8 l9 latin latin1 latin10 latin2 latin3 latin4 latin5 latin6 latin7 latin8 latin9 \n   latin_1 mac_arabic mac_centeuro mac_croatian mac_cyrillic mac_farsi mac_greek mac_iceland \n   mac_latin2 mac_roman mac_romanian mac_turkish maccentraleurope maccyrillic macgreek maciceland \n   macintosh maclatin2 macroman macturkish mbcs ms1361 ms874 ms932 ms936 ms949 ms950 ms_kanji \n   mskanji oem palmos pt154 ptcp154 punycode quopri quopri_codec quoted_printable quotedprintable \n   r8 raw_unicode_escape rk1048 roman8 rot13 rot_13 ruscii s_jis s_jis_2004 s_jisx0213 shift_jis \n   shift_jis_2004 shift_jisx0213 shiftjis shiftjis2004 shiftjisx0213 sjis sjis_2004 sjisx0213 \n   strk1048_2002 thai tis620 tis_620 tis_620_0 tis_620_2529_0 tis_620_2529_1 u16 u32 u7 u8 u_jis \n   uhc ujis undefined unicode_1_1_utf_7 unicode_escape unicodebigunmarked unicodelittleunmarked us \n   us_ascii utf utf16 utf32 utf7 utf8 utf8_ucs2 utf8_ucs4 utf_16 utf_16_be utf_16_le utf_16be \n   utf_16le utf_32 utf_32_be utf_32_le utf_32be utf_32le utf_7 utf_8 utf_8_sig uu uu_codec \n   windows_1250 windows_1251 windows_1252 windows_1253 windows_1254 windows_1255 windows_1256 \n   windows_1257 windows_1258 windows_31j windows_874 x_mac_japanese x_mac_korean \n   x_mac_simp_chinese x_mac_trad_chinese zip zlib zlib_codec"
+
+let normalize_codec_name (name : string) =
+  let b = Buffer.create (String.length name) in
+  let gap = ref false in
+  String.iter (fun c ->
+      let c = Char.lowercase_ascii c in
+      let kept = (c >= 'a' && c <= 'z') || (c >= '0' && c <= '9') || c = '.' in
+      if Char.code c >= 0x80 && Char.code c < 0xC0 then ()
+      else if kept || Char.code c >= 0xC0 then begin
+        if !gap && Buffer.length b > 0 then Buffer.add_char b '_';
+        gap := false;
+        if kept then Buffer.add_char b c
+      end else gap := true) name;
+  Buffer.contents b
+
+let codec (op : int) (args : int list list) : int * int list =
+  let utf s = utf_8 s in
+  try
+    match op, args with
+    | (0 | 1), [ _; enc; errs ] when List.mem 0 enc || List.mem 0 errs -> (4, cps "embedded null character")
+    | (0 | 1), [ s; enc; errs ] -> (
+      match Semantic.Bytes_check.codec_of_name (utf enc) with
+      | None ->
+        let n = normalize_codec_name (utf enc) in
+        if n <> "" && List.mem n cpython_codecs then (5, [])
+        else (3, cps ("unknown encoding: " ^ utf enc))
+      | Some c -> (0, (if op = 0 then encode else decode) c (utf errs) s))
+    | 2, [ s ] -> (0, fromhex s)
+    | 3, [ b ] -> (0, cps (String.concat "" (List.map hex2 b)))
+    | _ -> (5, [])
+  with Codec_result (k, m) -> (k, cps m)
+
 let runtime : F.runtime =
   { F.float_repr = (fun f -> cps (float_repr_s f));
     float_of_z;
@@ -498,4 +669,5 @@ let runtime : F.runtime =
     bname;
     fmt_int = fmt_with fmt_int_s;
     fmt_float = fmt_with fmt_float_s;
-    fmt_str = (fun spec s -> fmt_with fmt_str_s spec (utf_8 s)) }
+    fmt_str = (fun spec s -> fmt_with fmt_str_s spec (utf_8 s));
+    codec }

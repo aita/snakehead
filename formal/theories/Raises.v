@@ -642,11 +642,11 @@ Proof.
       eapply ok_bind; [eapply Hsub; eauto; incl_tac |]. intros [vb h2] _ _.
       destruct va, vb; exact I.
     + eapply ok_bind; [eapply Hsub; eauto; incl_tac |]. intros [va h1] _ _.
-      destruct va as [| [] | | | | | |]; try exact I. eapply Hsub; eauto; incl_tac.
+      destruct va as [| [] | | | | | | |]; try exact I. eapply Hsub; eauto; incl_tac.
     + eapply ok_bind; [eapply Hsub; eauto; incl_tac |]. intros [va h1] _ _.
-      destruct va as [| [] | | | | | |]; try exact I. eapply Hsub; eauto; incl_tac.
+      destruct va as [| [] | | | | | | |]; try exact I. eapply Hsub; eauto; incl_tac.
     + eapply ok_bind; [eapply Hsub; eauto; incl_tac |]. intros [va h1] _ _.
-      destruct va as [| [] | | | | | |]; try exact I; eapply Hsub; eauto; incl_tac.
+      destruct va as [| [] | | | | | | |]; try exact I; eapply Hsub; eauto; incl_tac.
     + destruct f as [f | c].
       * eapply ok_bind; [eapply Hsubs; eauto; incl_tac |]. intros [vs h1] _ _.
         eapply ok_mono; [apply IHc | | auto]. intros x. apply covers_app_r.
@@ -672,7 +672,7 @@ Proof.
     + eapply ok_bind; [eapply Hsub; eauto; incl_tac |]. intros [va h1] _ _.
       apply (ok_bind _ (fun _ : Z => True)); [| intros; exact I].
       unfold len_of. destruct va; simpl; auto.
-      destruct (nth_error (objs h1) l) as [[[c | t | | | ?] vs] |]; simpl; exact I.
+      destruct (nth_error (objs h1) l) as [[[c | t | | | ? | ] vs] |]; simpl; exact I.
     + eapply ok_bind; [eapply Hsubs; eauto; incl_tac |]. intros [vs h1] _ _.
       destruct (texts vs); exact I.
     + eapply ok_bind; [eapply Hsubs; eauto; incl_tac |]. intros [vs h1] _ _. exact I.
@@ -681,14 +681,14 @@ Proof.
       destruct vb; try exact I.
       apply (ok_bind _ (fun _ : value => True)); [| intros; exact I].
       unfold list_get. destruct va; simpl; auto.
-      destruct (nth_error (objs h2) l) as [[[c | t | | | ?] vs] |]; simpl; auto.
+      destruct (nth_error (objs h2) l) as [[[c | t | | | ? | ] vs] |]; simpl; auto.
       destruct (norm_index _ _); simpl; [destruct (nth_error _ _); exact I |].
       apply covers_app_r, covers_app_r, covers_one.
     + eapply ok_bind; [eapply Hsub; eauto; incl_tac |]. intros [va h1] _ _.
       eapply ok_bind; [eapply Hsub; eauto; incl_tac |]. intros [vb h2] _ _.
       apply (ok_bind _ (fun _ : heap => True)); [| intros; exact I].
       unfold list_append. destruct va; simpl; auto.
-      destruct (nth_error (objs h2) l) as [[[c | t | | | ?] vs] |]; simpl; exact I.
+      destruct (nth_error (objs h2) l) as [[[c | t | | | ? | ] vs] |]; simpl; exact I.
     + destruct (gs h g); simpl; auto. apply covers_one.
     + apply ok_top.
   - (* argument lists *)
@@ -709,7 +709,7 @@ Proof.
     + eapply ok_bind_s; [apply IHe; exact HA | raise_s |]. intros [v h1] _ _. fin_normal A.
     + destruct (rss A s1) as [o1 r1] eqn:E1. destruct (rss A s2) as [o2 r2] eqn:E2. simpl.
       eapply ok_bind_s; [apply IHe; exact HA | raise_s |]. intros [vc h1] _ _.
-      destruct vc as [| [] | | | | | |]; try exact I.
+      destruct vc as [| [] | | | | | | |]; try exact I.
       * pose proof (IHss A st h1 s1 HA) as H. rewrite E1 in H. simpl in H.
         eapply ok_mono; [exact H | auto |]. intros r [Hr Hrr]. split.
         -- eapply res_ok_mono; [| exact Hr]. intros; eapply join_l; eauto.
@@ -719,7 +719,7 @@ Proof.
         -- eapply res_ok_mono; [| exact Hr]. intros; eapply join_r; eauto.
         -- eapply rraise_incl; [| exact Hrr]. incl_tac.
     + eapply ok_bind_s; [apply IHe; exact HA | raise_s |]. intros [vc h1] _ _.
-      destruct vc as [| [] | | | | | |]; try exact I; [| fin_normal A].
+      destruct vc as [| [] | | | | | | |]; try exact I; [| fin_normal A].
       eapply ok_bind; [exact (IHss A st h1 body HA) |].
       intros r _ [Hr Hrr]. destruct Hr as [Hg _].
       destruct r as [st' h' | st' h' | st' h' | v st' h' | x st' h']; simpl in Hg, Hrr |- *.
@@ -766,7 +766,7 @@ Proof.
       destruct vb; try exact I.
       apply (ok_bind_s (covers [IndexError]) _ (fun _ : heap => True)).
       { unfold list_set. destruct va; simpl; auto.
-        destruct (nth_error (objs h3) l) as [[[c | t | | | ?] vs] |]; simpl; auto.
+        destruct (nth_error (objs h3) l) as [[[c | t | | | ? | ] vs] |]; simpl; auto.
         destruct (norm_index _ _); simpl; auto. apply covers_one. }
       { intros x h4 Hx. unfold res_ok; simpl. split; [split; [apply grows_refl | exact I] |].
         eapply covers_incl; [| exact Hx]. incl_tac. }
@@ -782,7 +782,7 @@ Proof.
       2: { unfold res_ok; simpl. split; [split; [apply grows_refl | exact I] | apply Hun; auto]. }
       destruct (st k) as [vk |] eqn:Ek.
       2: { unfold res_ok; simpl. split; [split; [apply grows_refl | exact I] | apply Hun; auto]. }
-      destruct vk as [n | | | | | | |]; try exact I.
+      destruct vk as [n | | | | | | | |]; try exact I.
       destruct (list_next h vl n) as [ve |] eqn:En; [| fin_normal A].
       eapply ok_bind; [exact (IHss (x :: k :: A) (update (update st k (VInt (n + 1))) x ve) h body
                                 (assigned_update _ _ _ _ (assigned_update _ _ _ _ HA))) |].

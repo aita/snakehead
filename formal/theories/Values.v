@@ -16,7 +16,8 @@ Inductive value : Type :=
 | VRef (l : nat)  (** an object: its place in the heap *)
 | VFloat (f : float)
 | VTuple (vs : list value)  (** a tuple: immutable, so a value *)
-| VFun (f : nat) (env : list value).  (** a function value: a function and the values it captured *)
+| VFun (f : nat) (env : list value)  (** a function value: a function and the values it captured *)
+| VBytes (s : list nat).  (** a [bytes]: its bytes, each 0 to 255 *)
 
 (** A function's frame: each local's value, or [None] while it is unassigned. *)
 Definition store : Type := nat -> option value.
@@ -32,7 +33,8 @@ Inductive otag : Type :=
 | OList (t : ty)
 | ODict  (** a [dict]: its keys and values, alternating, in insertion order *)
 | OSet  (** a [set]: its elements, in insertion order *)
-| OExc (b : exc).  (** an object of the built-in exception class [b]: its fields, [args] *)
+| OExc (b : exc)
+| OBytes.  (** a [bytearray]: its bytes, each an int 0 to 255 *)  (** an object of the built-in exception class [b]: its fields, [args] *)
 
 (** An object: what it is, and its fields' values or its elements. *)
 Definition obj : Type := (otag * list value)%type.
