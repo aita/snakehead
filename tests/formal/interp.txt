@@ -1,6 +1,6 @@
-total: accepted
-safe_div: accepted
-main: accepted
-$init: accepted
-$start: accepted
-formal: 5 accepted, 0 rejected, 0 outside the slice
+total: accepted, raise set verified
+safe_div: accepted, raise set verified
+main: accepted, raise set verified
+$init: accepted, raise set verified
+$start: accepted, raise set verified
+formal: 5 accepted (5 raise sets verified), 0 rejected, 0 outside the slice

@@ -1,0 +1,12 @@
+div: accepted, raise set verified
+halve: accepted, raise set verified
+caught: accepted, raise set verified
+wrong_handler: accepted, raise set verified
+raises_value: accepted, raise set verified
+assigned: accepted, raise set verified
+in_loop: accepted, raise set verified
+after_try: accepted, raise set verified
+main: accepted, raise set verified
+$init: accepted, raise set verified
+$start: accepted, raise set verified
+formal: 11 accepted (11 raise sets verified), 0 rejected, 0 outside the slice

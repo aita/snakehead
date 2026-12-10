@@ -166,10 +166,28 @@ Variable T : list (list exc).
 Definition claims (f : nat) : list exc :=
   match nth_error T f with Some cs => cs | None => [] end.
 
-(** [a // b], [a % b]: [ZeroDivisionError], unless [b] is a literal other than 0. *)
+(** A divisor known not to be 0: a literal, or its negation (the compiler's [nonzero]). *)
+Fixpoint nonzero (e : expr) : bool :=
+  match e with
+  | Int n => negb (Z.eqb n 0)
+  | Neg a => nonzero a
+  | _ => false
+  end.
+
+Lemma nonzero_sound fuel st h e v h' :
+  nonzero e = true -> eval_expr p fuel st h e = Ok (VInt v, h') -> v <> 0%Z.
+Proof.
+  revert fuel v h'. induction e; intros [| fuel] v h' Hn E; simpl in *; try discriminate.
+  - inversion E. subst. intro. subst. discriminate.
+  - destruct (eval_expr p fuel st h e) as [[va h1] | | |] eqn:Ea; simpl in E; try discriminate.
+    destruct va; try discriminate. inversion E. subst.
+    pose proof (IHe _ _ _ Hn Ea). lia.
+Qed.
+
+(** [a // b], [a % b]: [ZeroDivisionError], unless [b] is known not to be 0. *)
 Definition div_raises (op : binop) (b : expr) : list exc :=
   match op with
-  | FloorDiv | Mod => match b with Int n => if Z.eqb n 0 then [ZeroDivisionError] else [] | _ => [ZeroDivisionError] end
+  | FloorDiv | Mod => if nonzero b then [] else [ZeroDivisionError]
   | _ => []
   end.
 
@@ -477,8 +495,8 @@ Proof.
       (* a divisor 0: a literal one evaluates to itself *)
       unfold eval_arith. destruct op; simpl; auto; destruct (Z.eqb n0 0) eqn:Ez; simpl; auto;
         apply Z.eqb_eq in Ez; subst; apply covers_app_r, covers_app_r;
-        destruct e2; simpl; try apply covers_one;
-        destruct fuel; simpl in Eb; inversion Eb; subst; simpl; apply covers_one.
+        destruct (nonzero e2) eqn:Enz; try apply covers_one;
+        exfalso; exact (nonzero_sound _ _ _ _ _ _ Enz Eb eq_refl).
     + eapply ok_bind; [eapply Hsub; eauto; incl_tac |]. intros [va h1] _ _.
       destruct va; exact I.
     + eapply ok_bind; [eapply Hsub; eauto; incl_tac |]. intros [va h1] _ _.

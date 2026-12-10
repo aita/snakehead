@@ -36,6 +36,7 @@ bind the exception (`except E as e`) and there is no bare `raise` yet.
 | `theories/Typing.v` | the typing rules, as relations |
 | `theories/Soundness.v` | type soundness: a well-typed program never gets stuck, and its values have their types |
 | `theories/Checker.v` | an executable typed-HIR checker, proved to accept only well-typed programs |
+| `theories/Raises.v` | what a function may raise, with definite assignment: a function's claimed raise set, checked, is sound |
 | `theories/Examples.v` | the interpreter against CPython's results; the checker accepting and rejecting programs |
 
 The checker is what makes inference safe to leave unverified: whatever filled in the types,
@@ -51,18 +52,29 @@ are kept, generated, in `compiler/lib/formal/`, so the compiler builds without R
 
 ```
 $ snakehead check t.py --formal
-total: accepted
-safe_div: accepted
+total: accepted, raise set verified
+safe_div: accepted, raise set verified
 g: REJECTED by the verified checker
-greet: outside the slice (a type outside the slice)
-formal: 2 accepted, 1 rejected, 1 outside the slice
+greet: outside the slice (the type str)
+formal: 2 accepted (2 raise sets verified), 1 rejected, 1 outside the slice
 ```
 
 A function wholly inside the slice is translated (one that calls a function outside it is left
 out too); the translated functions are checked as one program. "Rejected" names a function the
 compiler accepted that the proofs do not cover: either the compiler's checker is unsound there,
-or the verified checker is stricter (a handler starts with no narrowing, for one). The command
-exits 1 if any function is rejected.
+or the verified checker is stricter (a handler starts with no narrowing, for one).
+
+An accepted function's raise set, the one the compiler's effects analysis gave it (`Hir.func.raises`,
+which decides where the C++ checks for an error and what `@noraise` is checked against), is
+checked too, by the analysis of `theories/Raises.v` (theorem `raises_sound`: a call then ends only
+with a class of its set, or a subclass of one). The analysis follows definite assignment: a read
+of a local some path reaches unassigned may raise `UnboundLocalError`, so a function whose set
+leaves that class out, as every function the compiler's definite-assignment pass accepts does,
+is proved never to read one. A function whose body may raise a class beyond the compiler's set is
+reported (`RAISES ... beyond the compiler's raise set`): the C++ may not check for that error.
+Classes the slice never raises (`RecursionError`, `KeyboardInterrupt`, ...) are left out of the
+compiler's set first. The command exits 1 if a function is rejected or a raise set misses a
+class.
 
 `snakehead interp FILE` runs the whole program (its initialisation and `main`) through the
 extracted interpreter, when every function it reaches is inside the slice, after the verified
@@ -94,7 +106,8 @@ cp formal/_build/default/extraction/formal_hir.ml* compiler/lib/formal/
 2. The typed-HIR checker, extracted to OCaml and run on the compiler's HIR (done, as
    `check --formal`), and the slice grown until most of the test programs are inside it.
 3. Escape-analysis safety, with a checker for the placements `--escapes` reports.
-4. The other HIR passes: definite assignment and unset fields, effects, realtime / `@noalloc`.
+4. The other HIR passes: definite assignment and raise sets (done, `Raises.v`), unset fields,
+   side-effect levels, realtime / `@noalloc`.
 5. Soundness of type inference: when inference succeeds, the program it annotates is well typed.
 6. The checker itself written in Rocq.
 7. The parser through Menhir's Rocq backend.

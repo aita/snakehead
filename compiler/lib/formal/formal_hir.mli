@@ -82,11 +82,15 @@ module Z :
 
 val map : ('a1 -> 'a2) -> 'a1 list -> 'a2 list
 
+val seq : int -> int -> int list
+
 val nth_error : 'a1 list -> int -> 'a1 option
 
 val remove : ('a1 -> 'a1 -> bool) -> 'a1 -> 'a1 list -> 'a1 list
 
 val concat : 'a1 list list -> 'a1 list
+
+val flat_map : ('a1 -> 'a2 list) -> 'a1 list -> 'a2 list
 
 val fold_left : ('a1 -> 'a2 -> 'a1) -> 'a2 list -> 'a1 -> 'a1
 
@@ -315,3 +319,21 @@ val check_stmts :
 val check_func : cls list -> sig0 list -> func -> bool
 
 val check_program : program -> bool
+
+val claims : exc list list -> int -> exc list
+
+val nonzero : expr -> bool
+
+val div_raises : binop -> expr -> exc list
+
+val er : exc list list -> int list -> expr -> exc list
+
+val join0 : int list option -> int list option -> int list option
+
+val handled : (exc list * stmt list) list -> exc -> bool
+
+val rs : exc list list -> int list -> stmt -> int list option * exc list
+
+val rss : exc list list -> int list -> stmt list -> int list option * exc list
+
+val func_raises_ok : exc list list -> int -> func -> bool

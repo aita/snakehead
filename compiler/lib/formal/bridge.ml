@@ -35,6 +35,10 @@ let exc_of (c : cls) =
   | Some (_, x, bs) when c.cbuiltin && bases c = bs -> x
   | _ -> outside "the exception class %s" c.cname
 
+(* A class of the compiler's raise set, if the slice has it (the others, RecursionError and so
+   on, the slice never raises: leaving them out of a claim only makes the check stricter). *)
+let exc_opt (c : cls) = match exc_of c with x -> Some x | exception Outside _ -> None
+
 let index_of eq x l =
   let rec go i = function [] -> None | y :: r -> if eq x y then Some i else go (i + 1) r in
   go 0 l
@@ -196,7 +200,12 @@ let rec stmt env ls (s : stmt) : F.stmt =
   | Break -> F.Break
   | Continue -> F.Continue
   | Pass -> F.Pass
-  | Raise (Some { e = Call (Ctor (c, _), [], _); _ }, None) -> F.Raise (exc_of c)
+  (* `raise ValueError` / `raise ValueError()`: the runtime makes a built-in exception *)
+  | Raise (Some { e = Call (Builtin { bk = Runtime; info = { bcall = CFunc fn; _ } }, [], _); ty = TClass c; _ }, None)
+    when fn = "snakehead::exception_with<snakehead::" ^ c.cname ^ ">" -> F.Raise (exc_of c)
+  | Raise (Some { e = Call (Builtin { bk = Runtime; _ }, _ :: _, _); _ }, None) -> outside "an exception with arguments"
+  | Raise (None, _) -> outside "a re-raise"
+  | Raise (_, Some _) -> outside "a raise from"
   | Raise _ -> outside "a raise outside the slice"
   | Try (b, hs, o, f) ->
     let handler (h : handler) =
@@ -230,7 +239,13 @@ let func env (f : func) : F.func =
   let extra = List.filteri (fun i _ -> i >= List.length params) (List.rev ls.tys) in
   { F.fparams = params; fextra = List.map (ty env) extra; fret = ret; fbody = body }
 
-type verdict = Accepted | Rejected | Left_out of string
+let exc_name (x : F.exc) = match List.find_opt (fun (_, y, _) -> y = x) excs with Some (n, _, _) -> n | None -> "?"
+
+(* An accepted function's raise set: the compiler's, checked by the verified analysis of what
+   it may raise (Raises.v), or the classes the analysis finds beyond it. *)
+type raises = Raises_verified | Raises_beyond of string list
+
+type verdict = Accepted of raises | Rejected | Left_out of string
 
 (* The program in the slice: the classes and functions inside it, and the translation. *)
 type sliced = { all : func list; env : env; inside : func list; fp : F.program }
@@ -262,9 +277,18 @@ let check (p : program) : (func * verdict) list =
   let { all; env; inside; fp } = slice p in
   let translated = fp.funcs in
   let sg = F.sigs fp in
+  let claims = List.map (fun (f : func) -> List.filter_map exc_opt f.raises) inside in
+  let raises i (fn : F.func) =
+    if F.func_raises_ok claims i fn then Raises_verified
+    else
+      let own = snd (F.rss claims (List.init (List.length fn.fparams) Fun.id) fn.fbody) in
+      let beyond = List.filter (fun x -> not (F.handles (List.nth claims i) x)) own in
+      Raises_beyond (List.sort_uniq compare (List.map exc_name beyond)) in
   List.map (fun f ->
       match index_of ( == ) f inside with
-      | Some i -> (f, if F.check_func fp.classes sg (List.nth translated i) then Accepted else Rejected)
+      | Some i ->
+        let fn = List.nth translated i in
+        (f, if F.check_func fp.classes sg fn then Accepted (raises i fn) else Rejected)
       | None ->
         let why = match func env f with _ -> "?" | exception Outside why -> why in
         (f, Left_out why)) all
@@ -272,13 +296,17 @@ let check (p : program) : (func * verdict) list =
 let report (p : program) : string list * bool =
   let vs = check p in
   let line ((f : func), v) = match v with
-    | Accepted -> f.name ^ ": accepted"
+    | Accepted Raises_verified -> f.name ^ ": accepted, raise set verified"
+    | Accepted (Raises_beyond xs) ->
+      f.name ^ ": accepted, but RAISES " ^ String.concat ", " xs ^ " beyond the compiler's raise set"
     | Rejected -> f.name ^ ": REJECTED by the verified checker"
     | Left_out why -> f.name ^ ": outside the slice (" ^ why ^ ")" in
   let n k = List.length (List.filter (fun (_, v) -> k v) vs) in
-  let summary = Printf.sprintf "formal: %d accepted, %d rejected, %d outside the slice"
-      (n (( = ) Accepted)) (n (( = ) Rejected)) (n (function Left_out _ -> true | _ -> false)) in
-  (List.map line vs @ [ summary ], n (( = ) Rejected) = 0)
+  let beyond = n (function Accepted (Raises_beyond _) -> true | _ -> false) in
+  let summary = Printf.sprintf "formal: %d accepted (%d raise sets verified), %d rejected, %d outside the slice"
+      (n (function Accepted _ -> true | _ -> false)) (n (( = ) (Accepted Raises_verified)))
+      (n (( = ) Rejected)) (n (function Left_out _ -> true | _ -> false)) in
+  (List.map line vs @ [ summary ], n (( = ) Rejected) = 0 && beyond = 0)
 
 (* -- the interpreter ----------------------------------------------------------------- *)
 
@@ -290,7 +318,6 @@ let show (v : F.value) =
   | F.VNone -> "None"
   | F.VRef _ -> "<object>"
 
-let exc_name (x : F.exc) = match List.find_opt (fun (_, y, _) -> y = x) excs with Some (n, _, _) -> n | None -> "?"
 
 (* What the program printed, newest last. *)
 let printed (h : F.heap) = List.rev_map (fun vs -> String.concat " " (List.map show vs)) h.out

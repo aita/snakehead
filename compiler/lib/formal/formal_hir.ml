@@ -524,6 +524,14 @@ let rec map f = function
 | [] -> []
 | a :: l0 -> (f a) :: (map f l0)
 
+(** val seq : int -> int -> int list **)
+
+let rec seq start len =
+  (fun fO fS n -> if n=0 then fO () else fS (n-1))
+    (fun _ -> [])
+    (fun len0 -> start :: (seq (Stdlib.Int.succ start) len0))
+    len
+
 (** val nth_error : 'a1 list -> int -> 'a1 option **)
 
 let rec nth_error l n =
@@ -548,6 +556,12 @@ let rec remove eq_dec x = function
 let rec concat = function
 | [] -> []
 | x :: l0 -> app x (concat l0)
+
+(** val flat_map : ('a1 -> 'a2 list) -> 'a1 list -> 'a2 list **)
+
+let rec flat_map f = function
+| [] -> []
+| x :: l0 -> app (f x) (flat_map f l0)
 
 (** val fold_left : ('a1 -> 'a2 -> 'a1) -> 'a2 list -> 'a1 -> 'a1 **)
 
@@ -1438,8 +1452,8 @@ let join_narrow n1 a1 n2 a2 =
 
 (** val join_all : (int list * bool) list -> int list **)
 
-let join_all rs =
-  match filter (fun r -> negb (snd r)) rs with
+let join_all rs0 =
+  match filter (fun r -> negb (snd r)) rs0 with
   | [] -> []
   | p :: rest ->
     let (n1, _) = p in fold_left (fun acc r -> inter acc (fst r)) rest n1
@@ -1476,8 +1490,8 @@ let loop_lc = function
 
 (** val handlers_ok : int list -> (int list * bool) list -> bool **)
 
-let handlers_ok nj rs =
-  forallb (fun r -> (||) (snd r) (incl_b nj (fst r))) rs
+let handlers_ok nj rs0 =
+  forallb (fun r -> (||) (snd r) (incl_b nj (fst r))) rs0
 
 (** val print_ok :
     cls list -> sig0 list -> ty list -> int list -> expr list -> bool **)
@@ -1514,7 +1528,7 @@ let rec check_stmt cl sg locals ret lp n s =
       (match go lp0 [] b with
        | Some r ->
          (match goh lp0 l' with
-          | Some rs -> Some (r :: rs)
+          | Some rs0 -> Some (r :: rs0)
           | None -> None)
        | None -> None)
     in goh
@@ -1590,12 +1604,12 @@ let rec check_stmt cl sg locals ret lp n s =
       | Some p ->
         let (nb, ab) = p in
         (match goh lp hs with
-         | Some rs ->
+         | Some rs0 ->
            (match go lp nb orelse with
             | Some p0 ->
               let (no, ao) = p0 in
-              let nj = join_all ((no, ao) :: rs) in
-              if (&&) ((||) ao (incl_b nj no)) (handlers_ok nj rs)
+              let nj = join_all ((no, ao) :: rs0) in
+              if (&&) ((||) ao (incl_b nj no)) (handlers_ok nj rs0)
               then (match go lp nj fin with
                     | Some p1 ->
                       let (nf, af) = p1 in
@@ -1604,7 +1618,8 @@ let rec check_stmt cl sg locals ret lp n s =
                          if fin_loop_ok lp (go lp (loop_lb lp) fin)
                               (go lp (loop_lc lp) fin)
                          then Some (nf,
-                                ((||) af ((&&) ((||) ab ao) (forallb snd rs))))
+                                ((||) af
+                                  ((&&) ((||) ab ao) (forallb snd rs0))))
                          else None
                        | None -> None)
                     | None -> None)
@@ -1650,3 +1665,139 @@ let check_func cl sg f =
 
 let check_program p =
   forallb (check_func p.classes (sigs p)) p.funcs
+
+(** val claims : exc list list -> int -> exc list **)
+
+let claims t f =
+  match nth_error t f with
+  | Some cs -> cs
+  | None -> []
+
+(** val nonzero : expr -> bool **)
+
+let rec nonzero = function
+| Int n -> negb (Z.eqb n Big_int_Z.zero_big_int)
+| Neg a -> nonzero a
+| _ -> false
+
+(** val div_raises : binop -> expr -> exc list **)
+
+let div_raises op b =
+  match op with
+  | FloorDiv -> if nonzero b then [] else ZeroDivisionError :: []
+  | Mod -> if nonzero b then [] else ZeroDivisionError :: []
+  | _ -> []
+
+(** val er : exc list list -> int list -> expr -> exc list **)
+
+let rec er t a = function
+| Local x -> if mem x a then [] else UnboundLocalError :: []
+| Arith (op, a0, b) -> app (er t a a0) (app (er t a b) (div_raises op b))
+| Neg a0 -> er t a a0
+| Not a0 -> er t a a0
+| Compare (_, a0, b) -> app (er t a a0) (er t a b)
+| And (a0, b) -> app (er t a a0) (er t a b)
+| Or (a0, b) -> app (er t a a0) (er t a b)
+| IfExp (c, a0, b) -> app (er t a c) (app (er t a a0) (er t a b))
+| Call (f0, args) ->
+  (match f0 with
+   | Func f -> app (flat_map (er t a) args) (claims t f)
+   | Ctor _ -> flat_map (er t a) args)
+| Field (o, _, _) -> er t a o
+| IsNone (a0, _) -> er t a a0
+| NotNone a0 -> app (er t a a0) (TypeError :: [])
+| _ -> []
+
+(** val join0 : int list option -> int list option -> int list option **)
+
+let join0 a b =
+  match a with
+  | Some a0 -> (match b with
+                | Some b0 -> Some (inter a0 b0)
+                | None -> a)
+  | None -> b
+
+(** val handled : (exc list * stmt list) list -> exc -> bool **)
+
+let handled hs c =
+  existsb (fun hd -> handles (fst hd) c) hs
+
+(** val rs :
+    exc list list -> int list -> stmt -> int list option * exc list **)
+
+let rec rs t a s =
+  let go =
+    let rec go a0 = function
+    | [] -> ((Some a0), [])
+    | x :: l' ->
+      let (o, r) = rs t a0 x in
+      (match o with
+       | Some a' -> let (o', r') = go a' l' in (o', (app r r'))
+       | None -> (None, r))
+    in go
+  in
+  let goh =
+    let rec goh a0 = function
+    | [] -> (None, [])
+    | p0 :: hs' ->
+      let (_, b) = p0 in
+      let (o, r) = go a0 b in
+      let (o', r') = goh a0 hs' in ((join0 o o'), (app r r'))
+    in goh
+  in
+  (match s with
+   | Assign (x, e) -> ((Some (x :: a)), (er t a e))
+   | SetField (o, _, _, e) -> ((Some a), (app (er t a o) (er t a e)))
+   | ExprStmt e -> ((Some a), (er t a e))
+   | If (c, s1, s2) ->
+     let (o1, r1) = go a s1 in
+     let (o2, r2) = go a s2 in ((join0 o1 o2), (app (er t a c) (app r1 r2)))
+   | While (c, body) -> ((Some a), (app (er t a c) (snd (go a body))))
+   | ForRange (x, a0, b, step, body) ->
+     ((Some a),
+       (app (er t a a0)
+         (app (er t a b)
+           (app
+             (if Z.eqb step Big_int_Z.zero_big_int
+              then ValueError :: []
+              else [])
+             (snd (go (x :: a) body))))))
+   | Print args -> ((Some a), (flat_map (er t a) args))
+   | Return e0 ->
+     (match e0 with
+      | Some e -> (None, (er t a e))
+      | None -> (None, []))
+   | Raise x -> (None, (x :: []))
+   | Try (body, hs, orelse, fin) ->
+     let (ob, rb) = go a body in
+     let (oh, rh) = goh a hs in
+     let (oo, ro) = match ob with
+                    | Some ab -> go ab orelse
+                    | None -> (None, [])
+     in
+     let rf = snd (go a fin) in
+     let o = match join0 oo oh with
+             | Some an -> fst (go an fin)
+             | None -> None
+     in
+     (o,
+     (app (filter (fun c -> negb (handled hs c)) rb) (app rh (app ro rf))))
+   | Pass -> ((Some a), [])
+   | _ -> (None, []))
+
+(** val rss :
+    exc list list -> int list -> stmt list -> int list option * exc list **)
+
+let rec rss t a = function
+| [] -> ((Some a), [])
+| x :: l' ->
+  let (o, r) = rs t a x in
+  (match o with
+   | Some a' -> let (o', r') = rss t a' l' in (o', (app r r'))
+   | None -> (None, r))
+
+(** val func_raises_ok : exc list list -> int -> func -> bool **)
+
+let func_raises_ok t f fn =
+  forallb (handles (claims t f))
+    (snd (rss t (seq 0 (length fn.fparams)) fn.fbody))

@@ -1,9 +1,9 @@
-total: accepted
-safe_div: accepted
-first: accepted
+total: accepted, raise set verified
+safe_div: accepted, raise set verified
+first: accepted, raise set verified
 greet: outside the slice (the type str)
 uses_greet: outside the slice (a call of greet, outside the slice)
 main: outside the slice (a call of uses_greet, outside the slice)
 $init: outside the slice (a call of main, outside the slice)
 $start: outside the slice (a call of $init, outside the slice)
-formal: 3 accepted, 0 rejected, 5 outside the slice
+formal: 3 accepted (3 raise sets verified), 0 rejected, 5 outside the slice

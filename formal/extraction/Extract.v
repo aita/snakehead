@@ -1,4 +1,5 @@
-(** Extraction of the verified HIR to OCaml: the typed-HIR checker and the interpreter.
+(** Extraction of the verified HIR to OCaml: the typed-HIR checker, the interpreter, and the
+    analysis of what a function may raise (with definite assignment).
 
     The compiler runs both on its own HIR (compiler/lib/formal): see formal/README.md. [Z]
     becomes zarith's big integers, as Python's [int] is unbounded; [nat] becomes OCaml's [int]:
@@ -6,9 +7,9 @@
     interpreter's fuel). *)
 
 From Stdlib Require Import Extraction ExtrOcamlBasic ExtrOcamlNatInt ExtrOcamlZBigInt.
-From Snakehead.Formal Require Import Syntax Semantics Typing Checker.
+From Snakehead.Formal Require Import Syntax Semantics Typing Checker Raises.
 
 Extraction Language OCaml.
 Set Warnings "-extraction-default-directory".
 
-Extraction "formal_hir.ml" check_program check_func call empty_heap.
+Extraction "formal_hir.ml" check_program check_func call empty_heap func_raises_ok rss handles.
