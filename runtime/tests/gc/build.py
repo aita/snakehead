@@ -1,14 +1,14 @@
-"""Build and run the collector's C++ tests (``snakehead/gc/tests``): one executable of the
-collector's source (``snakehead/gc/src/gc.cpp``, with its debug checks and its mutants on), the
+"""Build and run the collector's C++ tests (``snakehead/runtime/tests/gc``): one executable of the
+collector's source (``snakehead/runtime/src/gc/gc.cpp``, with its debug checks and its mutants on), the
 runner (``main.cpp``, ``check.hpp``) and the tests, on the standard library alone.
 
 They are built with the compiler setuptools finds (MSVC on Windows, the C++ driver elsewhere;
 ``CXX`` picks it), with the collector's flags (C++20, no exceptions, no RTTI)::
 
-    python gc/tests/build.py                 # from snakehead/: build and run them
-    python gc/tests/build.py --sanitize      # under AddressSanitizer and UBSan (gcc/clang)
-    python gc/tests/build.py --tsan          # under ThreadSanitizer (gcc/clang)
-    python gc/tests/build.py -- some_test    # only the named tests
+    python runtime/tests/gc/build.py                 # from snakehead/: build and run them
+    python runtime/tests/gc/build.py --sanitize      # under AddressSanitizer and UBSan (gcc/clang)
+    python runtime/tests/gc/build.py --tsan          # under ThreadSanitizer (gcc/clang)
+    python runtime/tests/gc/build.py -- some_test    # only the named tests
 
 The engine's tests of the collector under its core and region pool stay in the engine
 (its tests/core), and the engine's Python suite runs this file too (test_core_cpp.py).
@@ -27,13 +27,13 @@ from setuptools._distutils.ccompiler import new_compiler
 from setuptools._distutils.sysconfig import customize_compiler
 
 TESTS = Path(__file__).resolve().parent
-GC = TESTS.parent
-SNAKEHEAD = GC.parent
+RUNTIME = TESTS.parent.parent
+SNAKEHEAD = RUNTIME.parent
 
 
 def sources() -> list[Path]:
     """The collector's source and the tests, in a fixed order."""
-    return [GC / "src" / "gc.cpp", *sorted(TESTS.glob("*.cpp"))]
+    return [RUNTIME / "src" / "gc" / "gc.cpp", *sorted(TESTS.glob("*.cpp"))]
 
 
 def _put_vswhere_on_path() -> None:
@@ -72,11 +72,11 @@ def build(out_dir: Path, *, sanitize: bool = False, tsan: bool = False) -> Path:
                 link_args += flags
     out_dir = out_dir.resolve()
     out_dir.mkdir(parents=True, exist_ok=True)
-    # (compiled from gc/ by relative paths: the objects go to obj/src/, obj/tests/, not under
-    # each source's whole path, which can pass Windows' path limit in a deep checkout)
-    with contextlib.chdir(GC):
-        objects = cc.compile([str(p.relative_to(GC)) for p in sources()], output_dir=str(out_dir / "obj"),
-                             include_dirs=[str(TESTS), str(GC / "include")], extra_postargs=args)
+    # (compiled from runtime/ by relative paths: the objects go to obj/src/gc/, obj/tests/gc/, not
+    # under each source's whole path, which can pass Windows' path limit in a deep checkout)
+    with contextlib.chdir(RUNTIME):
+        objects = cc.compile([str(p.relative_to(RUNTIME)) for p in sources()], output_dir=str(out_dir / "obj"),
+                             include_dirs=[str(TESTS), str(RUNTIME / "include")], extra_postargs=args)
     name = "gc_tests"
     cc.link_executable(objects, name, output_dir=str(out_dir), extra_postargs=link_args, target_lang="c++")
     exe = out_dir / (name + ".exe" if sys.platform == "win32" else name)

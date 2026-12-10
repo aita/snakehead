@@ -1,5 +1,5 @@
 // The program's driver (hand-written; run.py is its CPython twin). It makes an object, keeps a
-// raw pointer to it with no root, against the collector's contract (snakehead/gc/README.md),
+// raw pointer to it with no root, against the collector's contract (the comment at the top of snakehead/gc/gc.hpp),
 // collects twice (an object made while a mark is under way survives that one), and reads the
 // object's bytes past its first word (the free-list link). A build with debug information
 // (SNAKEHEAD_DEBUG) poisons freed cells with 0xdb: "freed cell poisoned". A build of

@@ -11,7 +11,7 @@
 // threads=0. Built against the runtime's sources and the collector:
 //
 //   clang++ -std=c++20 -O2 -fno-exceptions -fno-rtti -DSNAKEHEAD_NO_MODULES -pthread \
-//       -I runtime/include -I gc/include tools/jobs_bench.cpp runtime/src/*.cpp gc/src/gc.cpp -o jobs_bench
+//       -I runtime/include tools/jobs_bench.cpp runtime/src/*.cpp runtime/src/gc/gc.cpp -o jobs_bench
 #include "snakehead/snakehead.hpp"
 
 #include <algorithm>

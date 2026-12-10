@@ -550,7 +550,7 @@ TEST(shared_limit_and_the_pacer_debt)
     CHECK(gc::shared_marking());
     CHECK(a.in([] { return gc::over_heap_limit(); }));
     CHECK(a.in([] { return gc::heap_pressure(); }) > 1.0);
-    /* b over its limit too: a host's pacer (the engine's engine::region::Pacer) gives its box
+    /* b over its limit too: a host's pacer (an engine's) gives its box
      * the forced minimum, late if need be, and the mark starts */
     CHECK(b.in([] { return gc::over_heap_limit(); }));
     CHECK(b.collect() == Status::ok);

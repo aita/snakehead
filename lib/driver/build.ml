@@ -348,28 +348,15 @@ let rec newest_mtime dir =
       let p = Filename.concat dir name in
       if Sys.is_directory p then max acc (newest_mtime p) else max acc (Unix.stat p).Unix.st_mtime) 0.0 (Sys.readdir dir)
 
-(* The collector the runtime is built on: snakehead::gc (snakehead/gc, plain C++ on the standard
-   library), beside the runtime. Its headers' root (gc/include, holding snakehead/gc/gc.hpp) is an
-   include directory of every build: the runtime includes "snakehead/gc/gc.hpp"; its source is
-   gc/src/gc.cpp. *)
-let gc_dir runtime =
-  let runtime = if Filename.is_relative runtime then Filename.concat (Sys.getcwd ()) runtime else runtime in
-  let dir = Filename.concat (Filename.dirname runtime) "gc" in
-  if Sys.file_exists (Filename.concat dir (Filename.concat "include" (Filename.concat "snakehead" (Filename.concat "gc" "gc.hpp"))))
-  then dir
-  else failwith ("the collector (snakehead/gc) was not found beside the runtime " ^ runtime)
+(* The collector the runtime is built on: snakehead::gc (plain C++ on the standard library), part
+   of the runtime's tree: its headers are in the runtime's include directory (snakehead/gc/gc.hpp,
+   an include directory of every build already) and its source is src/gc/gc.cpp. *)
+let gc_source runtime = Filename.concat runtime (Filename.concat "src" (Filename.concat "gc" "gc.cpp"))
 
-let gc_root runtime = Filename.concat (gc_dir runtime) "include"
-
-let gc_source runtime = Filename.concat (gc_dir runtime) (Filename.concat "src" "gc.cpp")
-
-(* The newest file of the runtime (which holds snakehead/class/class.hpp, the header on the standard
-   library that host C++ may include on its own) and of the collector: a runtime object older than
-   it is rebuilt. *)
-let runtime_mtime runtime =
-  (* (the collector's headers and sources: not its tests, benchmarks or models) *)
-  List.fold_left max (newest_mtime runtime)
-    [ newest_mtime (gc_root runtime); newest_mtime (Filename.concat (gc_dir runtime) "src") ]
+(* The newest file of the runtime (which holds the collector, and snakehead/class/class.hpp, the
+   header on the standard library that host C++ may include on its own): a runtime object older
+   than it is rebuilt. *)
+let runtime_mtime runtime = newest_mtime runtime
 
 (* A unit's compile as jobs: one, or with clang a module interface's two (Toolchain.two_phase),
    the BMI's under [bmi_name] (what importers wait for) and the object's after it. *)
@@ -440,15 +427,15 @@ let copy_file_atomic src dst =
 
 (* The runtime: the module `snakehead` (its interface and implementation unit), or in the header
    form its sources (runtime/src) as ordinary translation units, each runtime object defined
-   once, in them; and the collector's source (snakehead/gc/src/gc.cpp), an ordinary translation unit
+   once, in them; and the collector's source (runtime/src/gc/gc.cpp), an ordinary translation unit
    in both forms (the module's global module fragment includes its headers). Returns each
    object with its stamp (what its <object>.key will hold: the key, and when it was built, a
    line that changes at each compile, so that the program's objects, keyed by it, are compiled
    again against a new BMI) and the jobs that compile those not up to date. *)
 let runtime_jobs ?(modules = true) ?runtime_time (t : Toolchain.t) ~runtime ~dir =
   let include_dir = Filename.concat runtime "include" in
-  (* [runtime_time], when a build has it already: runtime_mtime walks the runtime's, the
-     collector's and Class's trees, and the build's keys and its objects want the same value *)
+  (* [runtime_time], when a build has it already: runtime_mtime walks the runtime's tree (the collector's and Class's
+     files among them), and the build's keys and its objects want the same value *)
   let newest = match runtime_time with Some t -> t | None -> runtime_mtime runtime in
   let units =
     if modules then [ ("modules/snakehead.cppm", true, [], ""); ("modules/snakehead_impl.cpp", false, [ runtime_bmi ], "") ]
@@ -511,7 +498,7 @@ let runtime_jobs ?(modules = true) ?runtime_time (t : Toolchain.t) ~runtime ~dir
           (* the key goes first: a build stopped before the object is written leaves none *)
           if Sys.file_exists kf then Sys.remove kf;
           let stamp = Printf.sprintf "%s\nbuilt %.6f %d" key (Unix.gettimeofday ()) (Unix.getpid ()) in
-          let steps = Toolchain.compile_steps t ~include_dir ~extra_includes:[ gc_root runtime ]
+          let steps = Toolchain.compile_steps t ~include_dir
               ~bmi:dir ~bmi_dirs:[ dir ] ~interface ~modules src obj in
           (obj, stamp, unit_jobs ~label:("compile (runtime) " ^ Filename.basename src) ?bmi_name:(if interface then Some runtime_bmi else None)
              ~waits ~on_success:(fun () -> Toolchain.write_file_atomic kf stamp) steps)) units in
@@ -570,7 +557,7 @@ let runtime_pch ?runtime_time (t : Toolchain.t) ~runtime ~defines ~dir =
     if usable () then (Some pch, [])
     else
       let steps = Toolchain.pch_steps t ~include_dir:(Filename.concat runtime "include")
-          ~extra_includes:[ gc_root runtime ]
+          ~extra_includes:[]
           ~defines:("SNAKEHEAD_NO_MODULES" :: defines) src pch in
       (match steps with
        | step :: _ ->
@@ -591,7 +578,7 @@ let stubgen (t : Toolchain.t) ?runtime ?(include_dirs = []) ~build_dir ~check (s
      build with the other profile's flags may be writing again *)
   Toolchain.with_lock dir @@ fun () ->
   (let _, _, jobs, publish = runtime_jobs t ~runtime ~dir in Jobs.run ~explain:false jobs; publish ());
-  let extra = [ "-fprebuilt-module-path=" ^ dir; "-I" ^ Filename.concat runtime "include"; "-I" ^ gc_root runtime ]
+  let extra = [ "-fprebuilt-module-path=" ^ dir; "-I" ^ Filename.concat runtime "include" ]
               @ List.map (fun d -> "-I" ^ d) include_dirs in
   (* line endings are not compared: a checkout may turn the stub's LF into CRLF *)
   let lf s = String.concat "" (String.split_on_char (Char.chr 13) s) in
@@ -836,8 +823,6 @@ let build (t : Toolchain.t) ?(project = Semantic.Project.empty) ?runtime ?(expla
     let extra_includes = host_includes @ List.filter (fun d -> not (List.mem d host_includes)) project.include_dirs in
     (* the header form: the generated headers too (keyed by deps_of, not as host C++) *)
     let extra_includes = if modules then extra_includes else dir :: extra_includes in
-    (* the collector's headers, which the runtime's include, and Class's *)
-    let extra_includes = extra_includes @ [ gc_root runtime ] in
     let o name = Filename.concat dir (name ^ Toolchain.obj_ext t) in
     let obj_of src = o (g.program ^ "_" ^ Filename.remove_extension (Filename.basename src)) in
     let compiled = ref false in

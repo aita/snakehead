@@ -6,10 +6,10 @@
  * heap through the thread's current heap with it: once per call (the forms
  * without a heap), and once per object (the Heap & forms, as Snakehead's make<T>).
  * Not part of the test runners; build it optimized with the collector alone,
- * from snakehead/gc:
+ * from snakehead/runtime:
  *
- *     clang++ -std=c++20 -O2 -fno-exceptions -fno-rtti -Iinclude bench/gc_alloc.cpp src/gc.cpp -o gc_alloc
- *     cl /std:c++20 /O2 /GR- /EHs-c- /Iinclude bench\gc_alloc.cpp src\gc.cpp
+ *     clang++ -std=c++20 -O2 -fno-exceptions -fno-rtti -Iinclude bench/gc/gc_alloc.cpp src/gc/gc.cpp -o gc_alloc
+ *     cl /std:c++20 /O2 /GR- /EHs-c- /Iinclude bench\gc\gc_alloc.cpp src\gc\gc.cpp
  */
 #include "snakehead/gc/gc.hpp"
 

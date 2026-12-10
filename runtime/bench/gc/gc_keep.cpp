@@ -15,10 +15,10 @@
  * Reports the median of the mark's longest finish (BoxReport::longest_finish_ns) and of the
  * whole mark (used_ns, its slices) over the runs, each a whole collection by
  * collect_until() with a long box. Not part of the test runners; build it
- * optimized with the collector alone, from snakehead/gc:
+ * optimized with the collector alone, from snakehead/runtime:
  *
- *     clang++ -std=c++20 -O2 -fno-exceptions -fno-rtti -Iinclude bench/gc_keep.cpp src/gc.cpp -o gc_keep
- *     cl /std:c++20 /O2 /GR- /EHs-c- /Iinclude bench\gc_keep.cpp src\gc.cpp
+ *     clang++ -std=c++20 -O2 -fno-exceptions -fno-rtti -Iinclude bench/gc/gc_keep.cpp src/gc/gc.cpp -o gc_keep
+ *     cl /std:c++20 /O2 /GR- /EHs-c- /Iinclude bench\gc\gc_keep.cpp src\gc\gc.cpp
  */
 #include "snakehead/gc/gc.hpp"
 

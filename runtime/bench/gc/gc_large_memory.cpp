@@ -14,9 +14,9 @@
  * Uses the collector's public entries alone, so the same file measures a tree
  * from before the large objects became cells of the heap's pages. Linux only
  * (it reads /proc/self/statm and /proc/self/maps). Not part of the test
- * runners; from snakehead/gc:
+ * runners; from snakehead/runtime:
  *
- *     clang++ -std=c++20 -O2 -fno-exceptions -fno-rtti -Iinclude bench/gc_large_memory.cpp src/gc.cpp -o gc_large_memory -pthread
+ *     clang++ -std=c++20 -O2 -fno-exceptions -fno-rtti -Iinclude bench/gc/gc_large_memory.cpp src/gc/gc.cpp -o gc_large_memory -pthread
  */
 #include "snakehead/gc/gc.hpp"
 

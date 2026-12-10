@@ -4,8 +4,8 @@ The maintainer decided (N1 (b)) that a region's object that becomes
 reachable from a shared object at run time is **promoted in place**: it is marked shared at
 the store, O(1), and what it reaches follows in the collector's time boxes. It is never an
 error. The study's revision 3, section 3.3, sketched the design and said it had no model.
-This is that model, written before any engine code. `snakehead/gc/tests/build.py` does not build it
-(that script only globs `snakehead/gc/tests/`).
+This is that model, written before any engine code. `snakehead/runtime/tests/gc/build.py` does not build it
+(that script only globs `snakehead/runtime/tests/gc/`).
 
 It extends the heap/globals study's shared-space model (`sharedsim.cpp`, posted
 with the study's revisions 1 and 2): R regions with incremental marks of their own, a shared

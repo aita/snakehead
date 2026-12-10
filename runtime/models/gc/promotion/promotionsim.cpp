@@ -1,7 +1,7 @@
 // promotionsim: a model test of run-time promotion (task HG11), written before any engine code.
 //
 // It extends the heap/globals study's shared-space model (sharedsim.cpp, posted) with the
-// promotion design of the study's revision 3, section 3.3, as decided (N1 (b), N3 (a),
+// promotion design of the study's revision 3, section 3.3, as the owner decided it (N1 (b), N3 (a),
 // N4 (a), N2 (i)). See README.md beside this file for what is modelled, what is not, and the results.
 //
 // Single-threaded: a parallel phase is an arbitrary interleaving of the regions' operations, and the

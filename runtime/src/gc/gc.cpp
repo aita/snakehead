@@ -40,11 +40,20 @@
 #if defined(SNAKEHEAD_GC_ASAN) && defined(__linux__)
 #define SNAKEHEAD_GC_LSAN_ROOTS 1
 #endif
+/* (the sanitizers' own headers declare their entry points: a declaration of ours
+ * would name a reserved identifier, which a build that makes that an error, as
+ * Snakehead's corpus test does, refuses) */
+#if defined(SNAKEHEAD_GC_ASAN)
+#include <sanitizer/asan_interface.h>
+#endif
+#if defined(SNAKEHEAD_GC_LSAN_ROOTS)
+#include <sanitizer/lsan_interface.h>
+#endif
 
 /* Freed cells are filled with a pattern (fill_freed()) where the collector's
  * debug checks are on, so that a pointer kept across an idle point against the
  * contract reads garbage at once instead of a dead object's stale bytes
- * (README.md, the contract's rule 5). -DSNAKEHEAD_GC_POISON=0 turns it off in a
+ * (the contract in gc.hpp, rule 5). -DSNAKEHEAD_GC_POISON=0 turns it off in a
  * debug build, -DSNAKEHEAD_GC_POISON=1 on in a release one. Off, it is not
  * compiled: release builds pay nothing. */
 #if !defined(SNAKEHEAD_GC_POISON)
@@ -504,7 +513,7 @@ void release_empty_blocks(detail::BlockClass *blocks, std::vector<PageHeader *> 
  * free list or the pattern, never the dead object's type. Under
  * AddressSanitizer the bytes are unpoisoned first: once freed they are the
  * collector's again, whatever a user poisoned in them while the object died
- * (README.md, rule 5; a test runtime buries a finalized object's payload). */
+ * (the contract in gc.hpp, rule 5; a test runtime buries a finalized object's payload). */
 #if SNAKEHEAD_GC_POISON
 constexpr unsigned char freed_byte = 0xdb;
 void fill_freed(void *p, std::size_t size) noexcept

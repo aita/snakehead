@@ -1,5 +1,5 @@
 /*
- * The collector (snakehead/gc): allocation, marking through types, incremental
+ * The collector (snakehead/gc/gc.hpp): allocation, marking through types, incremental
  * steps with the write barrier, finalizers, roots and root tracers, the idle
  * point, and a churn of garbage. They run on the default heap, so each test
  * leaves it as it found it: its roots gone and a collection run. (Several
@@ -238,7 +238,7 @@ bool filled(const void *p, std::size_t from, std::size_t to) noexcept
 
 }  // namespace
 
-/* The contract's rule 5 (README.md): a debug build fills a freed cell past
+/* The contract's rule 5 (gc.hpp): a debug build fills a freed cell past
  * its free-list link, so that a pointer kept across an idle point reads the
  * pattern, not the dead object. */
 TEST(gc_debug_build_poisons_freed_cells)
@@ -287,7 +287,7 @@ TEST(gc_debug_build_poisons_freed_cells)
 #endif
 
 /* A freed cell is the collector's again, whatever its user poisoned in it while
- * the object died (README.md, rule 5): the core's test runtime poisons a
+ * the object died (gc.hpp, rule 5): the core's test runtime poisons a
  * finalized object's payload until the collection frees it. The sweep's link,
  * its fill and a later allocation's zeroing write there, which under
  * AddressSanitizer would be reported if the poison stayed. (Without ASan the

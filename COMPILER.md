@@ -1685,11 +1685,14 @@ A non-moving, incremental mark-and-sweep collector (SPEC.md 5; finalizers, SPEC.
 host calls `snakehead::collect_step()` (or `snakehead::collect()`, a whole collection) at script depth
 0: an idle point, where no compiled frame is live, so the C++ stack is never scanned.
 
-The collector is Snakehead's library `snakehead::gc` in `gc/`: `gc/include/snakehead/gc/gc.hpp`,
-`ref.hpp` and `gc/src/gc.cpp` (namespace `snakehead::gc`, plain C++20 on the standard library; a
-CMake target of its own, `gc/CMakeLists.txt`, which the driver does not use: it compiles `gc.cpp`
-beside the runtime). Its contract (no stack scanning, idle points, roots) is `gc/README.md`; its
-own tests are `gc/tests` (`python gc/tests/build.py`). It follows the engine core's rules (no exceptions, every function `noexcept`): what
+The collector is Snakehead's `snakehead::gc`, in the runtime's tree (it was a directory of its
+own, `gc/`, until): `runtime/include/snakehead/gc/gc.hpp`, `ref.hpp` and `shared.hpp`,
+and `runtime/src/gc/gc.cpp` (with `space.inc` and `shared.inc`; namespace `snakehead::gc`, plain
+C++20 on the standard library, including nothing else of the runtime; the driver compiles `gc.cpp`
+beside the runtime, and a host that does not take the runtime builds it alone). Its contract (no
+stack scanning, idle points, roots) is the comment at the top of `gc.hpp`; its own tests are
+`runtime/tests/gc` (`python runtime/tests/gc/build.py`), its benchmarks `runtime/bench/gc` and its
+promotion model `runtime/models/gc`. It follows the engine core's rules (no exceptions, every function `noexcept`): what
 fails returns a `snakehead::gc::Status`, which the runtime turns into its own error. The runtime's parts:
 
 - `snakehead::Object` derives from `snakehead::gc::Object` (the header: the type; a class of Snakehead's, so that
@@ -1843,7 +1846,7 @@ ask of the compiler and the runtime, for the design:
 - **Per-thread allocation buffers and a release queue** (SPEC.md 5.3 T4, T6). Allocation from a
   buffer the thread owns takes no lock; a handle released on another thread goes on a lock-free
   queue with many producers, drained where the collector runs. Both are the collector's
-  (`gc/include/snakehead/gc/gc.hpp` lists them as not built).
+  (`runtime/include/snakehead/gc/gc.hpp` lists them as not built).
 - **Several collectors** (SPEC.md 5.3 C1, decided): the shared heap's, the job heaps' (today's
   collector) and the bare-metal one, behind a common API where that helps. Which API and
   how much code they share are open (C2, C3).
@@ -4459,7 +4462,7 @@ docs/design/jobs-0.2.md). Slice 1 is implemented: a job on a thread and a heap o
 - **Tests**: `tests/cases/jobs_basic.py` and `tests/cases/jobs_many.py` (corpus and golden), `tests/rejects/job_*.py`,
   `tests/corpus/mandel_jobs.py`, `tests/runtime/jobs_threads.cpp` (48 jobs while the main thread
   collects), `tests/runtime/jobs_output.cpp` (print and faults on many threads; also run with
-  `runtime_test.py --tsan`), `tests/runtime/jobs_heaps.cpp` (100k jobs with no collection, states and memory bounded) and `gc/tests/test_gc_adopt.cpp`.
+  `runtime_test.py --tsan`), `tests/runtime/jobs_heaps.cpp` (100k jobs with no collection, states and memory bounded) and `runtime/tests/gc/test_gc_adopt.cpp`.
 
 ## The formatter
 

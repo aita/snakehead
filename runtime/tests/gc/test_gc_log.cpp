@@ -1,5 +1,5 @@
 /*
- * The write barrier's log (snakehead/gc, gc.hpp "the write barrier"): while a
+ * The write barrier's log (snakehead/gc/gc.hpp, "the write barrier"): while a
  * mark is under way a store and a new object are recorded, not marked, and the
  * collector's steps mark them. What must hold whatever the order of stores and
  * steps: nothing a store or adopt() recorded is lost, no mark ends with an entry

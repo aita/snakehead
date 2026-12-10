@@ -27,10 +27,10 @@
  *
  * The time of each cell is per operation, the median of `rounds` rounds. Not
  * part of the test runners; build it optimized with the collector alone, from
- * snakehead/gc:
+ * snakehead/runtime:
  *
- *     clang++ -std=c++20 -O2 -fno-exceptions -fno-rtti -Iinclude bench/gc_store_entry.cpp src/gc.cpp -o gc_store_entry -pthread
- *     cl /std:c++20 /O2 /GR- /EHs-c- /Iinclude bench\gc_store_entry.cpp src\gc.cpp
+ *     clang++ -std=c++20 -O2 -fno-exceptions -fno-rtti -Iinclude bench/gc/gc_store_entry.cpp src/gc/gc.cpp -o gc_store_entry -pthread
+ *     cl /std:c++20 /O2 /GR- /EHs-c- /Iinclude bench\gc\gc_store_entry.cpp src\gc\gc.cpp
  */
 #include "snakehead/gc/gc.hpp"
 #include "snakehead/gc/ref.hpp"

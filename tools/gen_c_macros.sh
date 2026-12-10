@@ -45,7 +45,7 @@ unit() {   # $1 = headers, $2 = file
 names() { sed -n 's/^#define \([A-Za-z_][A-Za-z0-9_]*\).*/\1/p' | grep -v -e '^__' -e '^_[A-Z]' || true; }
 
 unit "$STD $POSIX" $tmp/linux.cpp
-$CC -x c++ -std=c++20 -dM -E -w -I runtime/include -I gc/include $tmp/linux.cpp | names > $tmp/linux
+$CC -x c++ -std=c++20 -dM -E -w -I runtime/include $tmp/linux.cpp | names > $tmp/linux
 
 : > $tmp/windows
 MSVC=${MSVC_INCLUDE:-$(ls -d "/mnt/c/Program Files/Microsoft Visual Studio/2022/"*/VC/Tools/MSVC/*/include 2>/dev/null | tail -1)}
@@ -58,7 +58,7 @@ if [ -n "$MSVC" ] && [ -d "$MSVC" ] && [ -d "$UCRT" ] && [ -d "$UM" ]; then
   unit "$STD $WIN" $tmp/win_body.cpp
   cat $tmp/win_body.cpp >> $tmp/win.cpp
   $CC --target=x86_64-pc-windows-msvc -x c++ -std=c++20 -fms-compatibility -fms-extensions -dM -E -w \
-      -I runtime/include -I gc/include -isystem "$MSVC" -isystem "$UCRT" -isystem "$UM" -isystem "$SHARED" \
+      -I runtime/include -isystem "$MSVC" -isystem "$UCRT" -isystem "$UM" -isystem "$SHARED" \
       $tmp/win.cpp | names > $tmp/windows
 elif [ -z "$WITHOUT_WINDOWS" ]; then
   echo "gen_c_macros.sh: the MSVC and Windows SDK headers are not found (MSVC_INCLUDE, UCRT_INCLUDE, UM_INCLUDE, SHARED_INCLUDE): the Windows names would be missing; WITHOUT_WINDOWS=1 goes on without them" >&2

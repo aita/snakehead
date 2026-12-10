@@ -65,7 +65,7 @@ def build(out_dir: Path, *, sanitize: bool = False) -> Path:
             link_args += flags
     out_dir = out_dir.resolve()
     out_dir.mkdir(parents=True, exist_ok=True)
-    # (compiled from tests/class/ by relative paths, as gc/tests/build.py does, to keep the
+    # (compiled from tests/class/ by relative paths, as tests/gc/build.py does, to keep the
     # objects' paths short)
     with contextlib.chdir(TESTS):
         objects = cc.compile([str(p.relative_to(TESTS)) for p in sources()], output_dir=str(out_dir / "obj"),

@@ -1,5 +1,5 @@
 """The runtime's own C++ tests (tests/runtime/*.cpp): each built with the runtime's sources and
-the collector (snakehead/gc) in the header form, then run; a test exits 0 when it passes.
+the collector (runtime/src/gc) in the header form, then run; a test exits 0 when it passes.
 
     python tests/runtime_test.py [--cc clang|gcc] [--sanitize | --tsan]
 
@@ -20,7 +20,8 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-GC = ROOT / "gc"   # the collector (snakehead::gc)
+RUNTIME = ROOT / "runtime"
+GC_SOURCE = RUNTIME / "src" / "gc" / "gc.cpp"   # the collector (snakehead::gc; its headers are in runtime/include)
 OUT = ROOT / "build" / "runtime_tests"
 
 # A function LLVM may drop or merge (an inline function's, a template's, a local one): what a
@@ -40,7 +41,7 @@ def interface_functions(cxx: str, out: Path) -> list[str] | None:
     module's initializer (_ZGIW...) is the interface's own by design."""
     ll = out / "snakehead_interface.ll"
     cmd = [cxx, "-std=c++20", "-O2", "-ffp-contract=off", "-fno-exceptions", "-fno-rtti",
-           f"-I{ROOT / 'runtime' / 'include'}", f"-I{GC / 'include'}", f"-fmodule-output={out / 'snakehead_interface.pcm'}",
+           f"-I{ROOT / 'runtime' / 'include'}", f"-fmodule-output={out / 'snakehead_interface.pcm'}",
            "-S", "-emit-llvm", str(ROOT / "runtime" / "modules" / "snakehead.cppm"), "-o", str(ll)]
     if subprocess.run(cmd, check=False).returncode != 0:
         return None
@@ -69,7 +70,7 @@ def main() -> int:
     # (-DSNAKEHEAD_DEBUG as the driver's builds with debug information: the runtime's checks and
     # the collector's, its poisoning of freed cells included)
     flags = ["-std=c++20", "-O1", "-g", "-fno-exceptions", "-fno-rtti", "-DSNAKEHEAD_NO_MODULES", "-DSNAKEHEAD_DEBUG",
-             f"-I{ROOT / 'runtime' / 'include'}", f"-I{GC / 'include'}"]
+             f"-I{ROOT / 'runtime' / 'include'}"]
     link = []
     if args.sanitize:
         flags += ["-fsanitize=address,undefined", "-fno-omit-frame-pointer"]
@@ -82,7 +83,7 @@ def main() -> int:
         link.append("-pthread")
     exe_suffix = ".exe" if sys.platform == "win32" else ""
     obj_suffix = ".obj" if sys.platform == "win32" else ".o"
-    shared = sorted((ROOT / "runtime" / "src").glob("*.cpp")) + [GC / "src" / "gc.cpp"]
+    shared = sorted((ROOT / "runtime" / "src").glob("*.cpp")) + [GC_SOURCE]
     objects = []
     for src in shared:
         obj = out / (src.stem + obj_suffix)

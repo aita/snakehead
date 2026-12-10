@@ -14,10 +14,10 @@
  * allocated as is live, made at once after the last one ended.
  *
  * Not part of the test runners; build it optimized with the collector alone,
- * from snakehead/gc:
+ * from snakehead/runtime:
  *
- *     clang++ -std=c++20 -O2 -fno-exceptions -fno-rtti -Iinclude bench/gc_time_box.cpp src/gc.cpp -o gc_time_box
- *     cl /std:c++20 /O2 /GR- /EHs-c- /Iinclude bench\gc_time_box.cpp src\gc.cpp
+ *     clang++ -std=c++20 -O2 -fno-exceptions -fno-rtti -Iinclude bench/gc/gc_time_box.cpp src/gc/gc.cpp -o gc_time_box
+ *     cl /std:c++20 /O2 /GR- /EHs-c- /Iinclude bench\gc\gc_time_box.cpp src\gc\gc.cpp
  *
  * Exits with 1 when the done line is missed.
  */

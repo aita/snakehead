@@ -24,10 +24,10 @@
  * The time of each row is per operation, the median of `rounds` rounds of `ops`
  * operations, each round on fresh random nodes (a new mark for the unmarked
  * rows). Not part of the test runners; build it optimized with the collector
- * alone, from snakehead/gc:
+ * alone, from snakehead/runtime:
  *
- *     clang++ -std=c++20 -O2 -fno-exceptions -fno-rtti -Iinclude bench/gc_barrier.cpp src/gc.cpp -o gc_barrier
- *     cl /std:c++20 /O2 /GR- /EHs-c- /Iinclude bench\gc_barrier.cpp src\gc.cpp
+ *     clang++ -std=c++20 -O2 -fno-exceptions -fno-rtti -Iinclude bench/gc/gc_barrier.cpp src/gc/gc.cpp -o gc_barrier
+ *     cl /std:c++20 /O2 /GR- /EHs-c- /Iinclude bench\gc\gc_barrier.cpp src\gc\gc.cpp
  */
 #include "snakehead/gc/gc.hpp"
 #include "snakehead/gc/ref.hpp"

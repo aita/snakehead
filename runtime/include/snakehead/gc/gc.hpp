@@ -32,7 +32,7 @@
  * - **Time boxes (S2).** At an idle point the host may run the same work
  *   in a time box instead, collect_until(deadline) (below). How long a box is,
  *   what a frame is and how much of it the collector gets, is the host's (the
- *   engine's pacer: engine::region::Pacer).
+ *   engine's pacer).
  * - **Heaps (S1).** All of the above belongs to a Heap. Each thread works
  *   on its current heap, the process's default heap until a Heap::Scope
  *   switches it, so a program with one heap never names one. Several heaps
@@ -50,8 +50,10 @@
  * - **The shared heap, the store entry and promotion (HG5, HG6, HG11).**
  *   In shared.hpp.
  *
- * Plain C++20 and the standard library, so that Snakehead's standalone build
- * can take this directory alone; gc.cpp also reserves, commits and gives back
+ * Plain C++20 and the standard library, so that a host's C++ can build the
+ * collector on its own, from the headers here and src/gc/ (the host's build
+ * lists src/gc/gc.cpp, which includes space.inc and shared.inc; it needs none
+ * of the rest of the runtime); gc.cpp also reserves, commits and gives back
  * address space, with the system's calls where there are any (VirtualAlloc,
  * mmap), and otherwise (32-bit targets, wasm) takes its pages from the
  * standard allocator. As the engine core: no exceptions, no
@@ -77,6 +79,113 @@
  *     that helps (C1); the API and the code they share are open (C2, C3).
  * shared.hpp's shared space is region model (promotion between regions'
  * heaps), which jobs do not use; it is not the shared heap of threads.
+ *
+ * **Where it is.** The headers are here (gc.hpp; ref.hpp, Ref<T>, a reference
+ * field whose assignment is the write barrier; shared.hpp, the shared heap and
+ * promotion of execution model v4, kept as they are until v5 replaces
+ * them). The implementation is one translation unit, src/gc/gc.cpp with
+ * space.inc and shared.inc. Its tests are in tests/gc/ (`python
+ * runtime/tests/gc/build.py` from snakehead/; --sanitize for ASan and UBSan,
+ * --tsan for ThreadSanitizer); benchmarks and the promotion model are built by
+ * hand (bench/gc/, models/gc/; see each file). A host that does not compile the
+ * runtime builds the collector alone: src/gc/gc.cpp with the include directory
+ * runtime/include, -fno-exceptions -fno-rtti, and Threads. The collector
+ * includes nothing else of the runtime (a test keeps it so). Snakehead's
+ * driver compiles src/gc/gc.cpp itself, with the program's flags, beside the
+ * runtime.
+ *
+ * **Macros.** The collector's debug checks are on with SNAKEHEAD_GC_DEBUG; it
+ * changes nothing the headers declare, so a library built either way links
+ * with code built either way. SNAKEHEAD_DEBUG implies it, in gc.cpp as in the
+ * runtime's headers: Snakehead's builds with debug information (the default in
+ * both profiles, off with `--no-debug`) have the checks and the poisoning. So a
+ * `--release` build poisons too unless it is also given `--no-debug`, the same
+ * as it has always had the checks; benchmarks such as xm1 pass both.
+ *   - SNAKEHEAD_GC_DEBUG: the debug checks (a heap destroyed while current,
+ *     allocating in a finalizer, ...), and the poisoning of freed cells below.
+ *     Implied by SNAKEHEAD_DEBUG.
+ *   - SNAKEHEAD_GC_POISON: freed cells filled with 0xdb (the contract, rule
+ *     5). On with SNAKEHEAD_GC_DEBUG; =0 turns it off there, =1 on in a
+ *     release build; defined as nothing, it is an error. Off, none of it is
+ *     compiled.
+ *   - SNAKEHEAD_GC_MUTANTS: tests only: parts of the design that a test can
+ *     leave out, to show that it fails without them (tests/gc/
+ *     test_gc_promotion.cpp).
+ *
+ * **The contract.** The collector is exact without being told where the C++
+ * stack's references are, because its users keep to these rules. Breaking one
+ * is a use after free, not a leak.
+ *
+ * 1. The collector never scans the C++ stack, nor registers, nor any memory it
+ *    was not given. It finds live objects only from roots: a Root (one holder,
+ *    linked into its heap while it lives) or a root tracer (add_root_tracer():
+ *    a function that marks many), and from there through the types' trace
+ *    functions.
+ * 2. It runs only at idle points, which the host chooses. Nothing collects
+ *    behind the caller's back. Allocation never collects. Only these free
+ *    objects: collect_step(), collect() and collect_until() on the current
+ *    heap; shared_collect_until() on the shared heap (shared.hpp, a unit of
+ *    the frame's boundary); and a heap's destruction, which runs the
+ *    finalizers of what is left in it and frees it all. The three on the
+ *    current heap refuse with Status::not_idle while unrooted_frames() is not
+ *    0, that is, while a frame that may hold a reference in no root is under
+ *    way. Snakehead's runtime counts script depth there, and an engine runs
+ *    its boxes at the frame's boundary. How long a box is, and what a frame
+ *    is, is the host's business.
+ * 3. A reference held across an idle point must be a Root or be reachable from
+ *    a root tracer. Between idle points, raw pointers (T*, Object*) are fine.
+ *    Nothing moves and nothing is freed in between. A pointer kept in a C++
+ *    local, a static or a container outside the heap across a collect_*()
+ *    call may point at freed memory after it.
+ * 4. References stored into heap objects go through the write barrier (Ref<T>'s
+ *    assignment, or shade()) while a mark may be under way. That is what keeps
+ *    an incremental mark from missing an object moved behind it. New objects
+ *    start grey, so a freshly made object is safe.
+ * 5. Debug builds poison freed cells, so that a broken rule shows at once
+ *    instead of reading a dead object's stale bytes. With
+ *    SNAKEHEAD_GC_POISON (on with SNAKEHEAD_GC_DEBUG), every free fills with
+ *    0xdb:
+ *      - the sweep, a freed cell past its free-list link;
+ *      - a freed large object, as it becomes a spare;
+ *      - the shared cycle's sweep, its cells and its runs;
+ *      - a heap's destruction, what was left in it, and the release of an
+ *        ended region's pages (execution model v4), the region's own objects.
+ *    Allocation zeroes the bytes it hands out; the rest of the cell, past the
+ *    object's size, keeps the pattern. A stale header read through a freed
+ *    cell names the free list or the pattern, never the dead object's type.
+ *    Under AddressSanitizer a freed large object is also poisoned while it
+ *    waits as a spare, so a read of it is reported. A build without the debug
+ *    checks compiles none of it.
+ *
+ *    A freed cell is the collector's again, whatever its user poisoned in it
+ *    under AddressSanitizer while the object died (a host's test runtime may
+ *    poison a finalized object's payload until the collection frees it). In
+ *    any build, with or without the pattern, the collector unpoisons a freed
+ *    cell before it writes the free-list link or the pattern there, and pages
+ *    and runs as they go back to the range.
+ *
+ * These rules are what make the collector work in WebAssembly, where the stack
+ * cannot be scanned. They also keep it from retaining garbage conservatively,
+ * because no word of the stack is ever taken for a pointer.
+ *
+ * Other rules a user keeps:
+ *   - A heap is used by one thread at a time, and its collector runs on that
+ *     thread (Heap::Scope sets a thread's current heap). This is the model of
+ *     Snakehead's jobs; threads on one shared heap are specified in
+ *     Snakehead's SPEC.md 5.3 and not built (the comment above).
+ *   - An object's Type is in its header before its constructor runs
+ *     (set_constructing()).
+ *   - A finalizer may only free what its object owns outside the heap: no
+ *     allocating, no linking roots, no running script code (in_finalizer()).
+ *   - A type whose objects need work by their user before they are freed (a
+ *     Snakehead generator suspended where a cleanup waits) sets Type::keep
+ *     (read for types that rescan): at a mark's finish an unreached object it
+ *     answers true for is kept, with what it reaches, and handed over
+ *     (take_kept(); a root until taken). The test only reads the object; the
+ *     user's work runs after the collector returns, where the user chooses,
+ *     and the object is freed by a later mark once the test answers false.
+ *   - An object of one heap must not refer to an unshared object of another.
+ *     Test mode checks it (Status::cross_heap).
  */
 #ifndef SNAKEHEAD_GC_GC_HPP
 #define SNAKEHEAD_GC_GC_HPP
@@ -492,7 +601,7 @@ public:
     /* A tracer that marks nothing: each object (not null) a trace function marks
      * with it goes to visit(o, data) instead, whatever heap it is in: what an
      * object refers to, for a host that checks an object's references
-     * (snakehead/gc/tests/test_gc_heaps.cpp uses it). */
+     * (runtime/tests/gc/test_gc_heaps.cpp uses it). */
     Tracer(VisitFn visit, void *data) noexcept : heap_(nullptr), mode_(Mode::visit), context_(data), visit_(visit) {}
     void mark(const Object *o) noexcept;
     /* mark(*slot), for a reference field other threads may store into (it is

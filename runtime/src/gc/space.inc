@@ -63,10 +63,8 @@ namespace {
 
 /* AddressSanitizer's poisoning of [p, p + size) (nothing without it). Memory
  * that comes back to the collector is unpoisoned before the collector writes
- * there or hands it on, whatever its user poisoned in it (README.md, rule 5). */
+ * there or hands it on, whatever its user poisoned in it (the contract in gc.hpp, rule 5). */
 #if defined(SNAKEHEAD_GC_ASAN)
-extern "C" void __asan_poison_memory_region(void const volatile *addr, std::size_t size);
-extern "C" void __asan_unpoison_memory_region(void const volatile *addr, std::size_t size);
 void poison(void *p, std::size_t size) noexcept { __asan_poison_memory_region(p, size); }
 void unpoison(void *p, std::size_t size) noexcept { __asan_unpoison_memory_region(p, size); }
 #else
@@ -191,10 +189,6 @@ std::size_t run_commit_bytes(std::size_t n, std::size_t) noexcept
 {
     return n * page_size;
 }
-#endif
-
-#if defined(SNAKEHEAD_GC_LSAN_ROOTS)
-extern "C" void __lsan_register_root_region(const void *p, std::size_t size);
 #endif
 
 /* Reserves the range (once): as much as space_pages (256 GiB on a 64-bit
