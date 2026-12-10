@@ -405,7 +405,7 @@ def reserved_env(cc: str, env: dict[str, str] | None) -> dict[str, str] | None:
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("--cc", action="append", default=[])
-    ap.add_argument("--snakehead", type=Path, default=ROOT / "_build" / "default" / "bin" / "main.exe")
+    ap.add_argument("--snakehead", type=Path, default=ROOT / "_build" / "default" / "compiler" / "bin" / "main.exe")
     ap.add_argument("--modules", action="store_true", help="build in the C++20 module form (snakehead build --modules; the header form is the default)")
     ap.add_argument("--no-modules", action="store_true", help="the header form explicitly (the default)")
     ap.add_argument("--poison-frames", action="store_true",

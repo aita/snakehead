@@ -136,7 +136,7 @@ def layout(snakehead: Path, cc: str, work: Path) -> list[str]:
 
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
-    ap.add_argument("--snakehead", type=Path, default=ROOT / "_build" / "default" / "bin" / "main.exe")
+    ap.add_argument("--snakehead", type=Path, default=ROOT / "_build" / "default" / "compiler" / "bin" / "main.exe")
     ap.add_argument("-n", type=int, default=250, help="modules in the chain (default 250)")
     ap.add_argument("--cc", help="also build the chain with this toolchain and run it, and compile each header alone")
     ap.add_argument("--layout", metavar="CC", help="only check the header form's layout of member functions with this toolchain")

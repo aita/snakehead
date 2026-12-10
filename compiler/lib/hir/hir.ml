@@ -1140,7 +1140,7 @@ let mk e ty loc = { e; ty; loc }
        | _ -> List.exists f (children x)
 
    The children functions below match every constructor (no catch-all), and
-   tests/hir/hir_children.ml checks each constructor's children, so every walker written this
+   compiler/tests/hir/hir_children.ml checks each constructor's children, so every walker written this
    way walks a new constructor once it is added here. *)
 
 (* The expressions directly inside an expression: every operand of every constructor, in the

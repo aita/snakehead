@@ -1,4 +1,4 @@
-(* Callgraph (lib/semantic/callgraph.ml) on small graphs given by their edges: Tarjan's
+(* Callgraph (compiler/lib/semantic/callgraph.ml) on small graphs given by their edges: Tarjan's
    components in callee-first order, the nodes on a cycle, a deep chain (no recursion in the
    walk), and the worklist giving what rounds over every node give. *)
 

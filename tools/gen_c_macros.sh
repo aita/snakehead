@@ -1,5 +1,5 @@
 #!/bin/bash
-# Writes lib/semantic/c_macros.ml: the names of the preprocessor macros a program's C++ would meet.
+# Writes compiler/lib/semantic/c_macros.ml: the names of the preprocessor macros a program's C++ would meet.
 # Every identifier of the generated code that is one of them is escaped (Names.cpp), so a
 # Python `M_PI`, `EINVAL` or `DBL_MAX` builds. The list is the union of the macros defined once the
 # runtime's own headers and the C and C++ system headers it includes are preprocessed
@@ -14,7 +14,7 @@
 # Not covered: the macOS SDK's headers (not available where this is run): a name only they define
 # (TARGET_OS_*, ...) is not escaped there.
 #
-#     tools/gen_c_macros.sh [CLANG]        (from snakehead/, rewrites lib/semantic/c_macros.ml)
+#     tools/gen_c_macros.sh [CLANG]        (from snakehead/, rewrites compiler/lib/semantic/c_macros.ml)
 set -e
 cd "$(dirname "$0")/.."
 CC=${1:-clang}
@@ -74,5 +74,5 @@ LC_ALL=C sort -u $tmp/linux $tmp/windows > $tmp/names
   echo "let names = ["
   sed 's/.*/  "&";/' $tmp/names
   echo "]"
-} > lib/semantic/c_macros.ml
-wc -l lib/semantic/c_macros.ml
+} > compiler/lib/semantic/c_macros.ml
+wc -l compiler/lib/semantic/c_macros.ml

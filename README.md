@@ -9,7 +9,7 @@ compatibility promise. The specification is `SPEC.md`; how the compiler implemen
 
 **What works today:**
 
-- The compiler (OCaml, `COMPILER.md`): `snakehead check`, `cpp`, `build` and `run` turn a program
+- The compiler (OCaml, `compiler/`; `COMPILER.md`): `snakehead check`, `cpp`, `build` and `run` turn a program
   of one or several modules into a header and a source each (the default), or with `--modules`
   into C++20 modules, and build it with clang++, MSVC, g++ (the header form) or Emscripten.
 - Type inference for code without hints, `snakehead annotate` to write the hints, and

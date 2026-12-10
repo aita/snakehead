@@ -28,7 +28,7 @@ import ast_dump  # noqa: E402
 
 
 def default_snakehead() -> Path:
-    return ROOT / "_build" / "default" / "bin" / "main.exe"
+    return ROOT / "_build" / "default" / "compiler" / "bin" / "main.exe"
 
 
 def files(args: list[str]) -> list[Path]:

@@ -83,7 +83,7 @@ def must(cmd: list[str], cwd: Path | None = None) -> str:
 
 def snakehead_exe() -> Path:
     must(["dune", "build"], cwd=ROOT)
-    return ROOT / "_build" / "default" / "bin" / "main.exe"
+    return ROOT / "_build" / "default" / "compiler" / "bin" / "main.exe"
 
 
 def build_all(build: Path, clangxx: str) -> None:

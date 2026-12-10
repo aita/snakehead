@@ -10,7 +10,7 @@ Needs OCaml 5.1 or later, dune and Menhir (opam), and clang++, MSVC, Emscripten 
 header form) g++ 13 or later for `build`.
 
 ```
-dune build                                          # _build/default/bin/main.exe is `snakehead`
+dune build                                          # _build/default/compiler/bin/main.exe is `snakehead`
 snakehead check app.py                        # parse, check (every restriction; no lowering), compare the tree with CPython's ast
 snakehead cpp app.py -o out                   # app.hpp, app.cpp, app_main.cpp, app.snkmap
 snakehead cpp app.py -o out --modules         # the module form: app.cppm, app.impl.cpp, ...
@@ -1540,7 +1540,7 @@ print(lib.tiny_add(1, 2))
   does). `library_dirs` are CPython's linker's; the compiler finds a library by its key. A
   `cdef(open(...).read())` file, `sources=`, `define_macros=` and the other options of
   `set_source` are errors that say they come later.
-- **The cdef** (`lib/semantic/cdef.ml`): cffi's grammar without a C compiler or a
+- **The cdef** (`compiler/lib/semantic/cdef.ml`): cffi's grammar without a C compiler or a
   preprocessor. Step 1 reads function declarations of scalar types and typedefs of scalar
   types (comments are dropped). Everything else is an error that says what brings it: pointers,
   structs, unions, enums, arrays, globals, `#define` and the `...` forms (step 2, as cdata and
@@ -1621,7 +1621,7 @@ print(lib.tiny_add(1, 2))
   until the wrapper returns and the fault is raised. A failed check of the C translation unit is
   reported as the C compiler's failure (`clang++ failed`), after its errors, which name the
   build file's line (a follow-up: say so in the build's own words).
-- **The C++** (`lib/lower/ffi_cpp.ml`), in the importing module's namespace before its
+- **The C++** (`compiler/lib/lower/ffi_cpp.ml`), in the importing module's namespace before its
   functions, per generated module it imports: for looked-up functions a `void* const
   ffi_lib_<mod>_<i>_` per library (`snakehead::ffi::open(name, key, beside)`) and a `void* const
   ffi_sym_<mod>_<f>_` per function (`snakehead::ffi::symbol`, `either` over several libraries);
@@ -1822,7 +1822,7 @@ SPEC.md 5.3 specifies two models side by side: threads on one shared heap,
 with no GIL-like lock and data races as in Go (T1, T2), and jobs on private heaps that behave
 like sub-interpreters (J1 to J3). **What is built is the second only.** Every heap is used by one
 thread at a time: the main thread's default heap, or a job's `Heap` (Jobs, below). `threading`
-is rejected (`lib/semantic/stdmods.ml`), and nothing below exists yet. What the shared heap will
+is rejected (`compiler/lib/semantic/stdmods.ml`), and nothing below exists yet. What the shared heap will
 ask of the compiler and the runtime, for the design:
 
 - **Synchronisation points for the analyses** (SPEC.md 5.3 T3, proposed). The compiler may
@@ -1853,7 +1853,7 @@ ask of the compiler and the runtime, for the design:
 
 ## Objects in their function's frame (escape analysis)
 
-The rules are SPEC.md 5.1. The pass is `lib/semantic/escape.ml`; it runs after the effects pass
+The rules are SPEC.md 5.1. The pass is `compiler/lib/semantic/escape.ml`; it runs after the effects pass
 and before the @noalloc classification, which uses its result. Generated code declares the
 storage first in the body, `snakehead::stack<Hit> hit_obj;`, and builds it in place,
 `Hit* h = hit_obj.make(...)` where it would write `snakehead::make<Hit>(...)`; locals stay pointers.
@@ -1936,7 +1936,7 @@ or loses a key during the loop faults, as CPython raises RuntimeError.
 
 The whole-program analyses (the raise sets and fault flags, the recursive functions, the
 escaping parameters, the unsafe sites, the side-effect levels) run on
-`lib/semantic/callgraph.ml`, which keeps them linear in the program (task B2 of "Build speed"):
+`compiler/lib/semantic/callgraph.ml`, which keeps them linear in the program (task B2 of "Build speed"):
 
 - The edges are collected once per function: what its body calls, or what its effects read
   of other functions. A method call is a node of its own, a virtual call, whose edges go to
@@ -2556,7 +2556,7 @@ the hints it found into the syntax tree, and the checker checks that tree as usu
   annotated source, the same C++ for P and annotated(P) (comments and place-named temporaries
   aside), the record and the warning; `corpus_test.py` runs them against CPython.
 - A program that leaves no hint out has no inference run: it is checked exactly as before.
-- **`snakehead annotate FILE...`** (`lib/driver/annotate.ml`) writes the hints: for each def whose
+- **`snakehead annotate FILE...`** (`compiler/lib/driver/annotate.ml`) writes the hints: for each def whose
   header gets one it prints the filled header with the formatter (`Pyfmt.def_header`, the
   defaults and written hints quoted from the source) in place of the header's lines, and each
   assignment that gets one with `Pyfmt.simple_stmt`; a comment inside such a header (which the
@@ -3082,7 +3082,7 @@ and a NUL, so a later `char *` of snakehead.ffi can point into it; the empty one
 handle). A `bytearray` is a growable buffer held by reference (`snakehead::ByteArrayObject`, a
 `HeapVec<std::uint8_t>` as a list's typed array holds its elements). Both are in
 `runtime/include/snakehead/bytes.hpp` and `runtime/src/bytes.cpp`; the checker's part is
-`lib/semantic/bytes_check.ml`.
+`compiler/lib/semantic/bytes_check.ml`.
 
 - **Literals**: `b"..."` with every escape the parser takes.
 - **Constructors**: `bytes()`, `bytes(n)` (zeros; a negative `n` is CPython's ValueError, a
@@ -3400,7 +3400,7 @@ their facts in `Builtin_facts` (`tests/cases/builtins_more.py`):
     the base's `__init__` calls, or, when the base's `__init__` raised after storing `self`, by
     the code that caught the exception; one assigned after a `return` may never be set. Within
     one class the checker rules it out (`Decl.init_shape`). Such a field is in its class's
-    `maybe_unset` (`Unset.classes`, `lib/semantic/unset.ml`) and has a bit in the class's
+    `maybe_unset` (`Unset.classes`, `compiler/lib/semantic/unset.ml`) and has a bit in the class's
     `fields_set_`: a write sets it (`snakehead::set_field(this, &Child::late, &Child::fields_set_,
     0) = 1`, and a reflective `setattr` too), a read checks it (`snakehead::get_field(o,
     &Child::late, &Child::fields_set_, 0, "late")`: CPython's AttributeError, `'Child' object
@@ -3537,7 +3537,7 @@ their facts in `Builtin_facts` (`tests/cases/builtins_more.py`):
       runtime cannot read return addresses, the fault's location lists the offset of every frame
       outside the runtime (`wasm_all_frames`), and the driver's rewriting (`Driver.Wasm`,
       `snakehead run` and `snakehead symbolize`) takes the first frame, inline frames included, that is
-      not in a `g` region (`tests/wasm/symbolize_test.ml`). Checked with clang 18 (modules and
+      not in a `g` region (`compiler/tests/wasm/symbolize_test.ml`). Checked with clang 18 (modules and
       the header form) and GCC 13 on Linux, clang 18 and MSVC on Windows, and Emscripten 7. Ordering and hashing of a dataclass with subclasses are
       not supported, so they need no check.
 - `__post_init__` of a dataclass runs after the fields are set, as the generated `__init__`
@@ -3831,7 +3831,7 @@ cannot see) or names another collector type. Every reflective read of an object 
 Values of the types no heap object has (`int`, a value struct, an Enum) have descriptors with a
 null `type`.
 
-**The member tables** (`lib/lower/reflect_tables.ml`, `runtime/include/snakehead/reflect.hpp`). Once a
+**The member tables** (`compiler/lib/lower/reflect_tables.ml`, `runtime/include/snakehead/reflect.hpp`). Once a
 program reflects at all (a computed name, a `snakehead.reflect` call, `dataclasses.fields()` or
 `vars()` anywhere: R2 = b), every class that is not generic gets a constant `snakehead::TypeTable`,
 emitted after its struct and before its descriptor, whose `members` points to it; a program that
@@ -4126,11 +4126,11 @@ handling of the above exception, another exception occurred:", then the second (
 
 **CPython's SyntaxWarnings are errors** (SPEC.md 7.1, docs/design/pedantic.md
 2.0), always, with CPython 3.14's message and " (a SyntaxWarning in CPython)" after it. The
-lexer (`lib/syntax/lexer.ml`) rejects an invalid escape sequence in a str, bytes or f-string
+lexer (`compiler/lib/syntax/lexer.ml`) rejects an invalid escape sequence in a str, bytes or f-string
 literal (`"\d"`, `b"A"`, `f"\{n}"`), an octal escape above `\377`, and a number followed
 at once by a letter, a digit or `_` (`1if x else 2`, `0x1for x in xs`: "invalid decimal
 literal", hexadecimal, octal, binary or imaginary; CPython warns before a keyword and rejects
-the rest). `lib/syntax/cpython_warnings.ml`, run on each module's tree as it is loaded
+the rest). `compiler/lib/syntax/cpython_warnings.ml`, run on each module's tree as it is loaded
 (`Front`), before the checker, rejects what CPython's code generator warns of: `is` / `is not`
 with a constant other than None, True, False and `...`, or a tuple of constants; an assert of a
 non-empty tuple; a call of a literal; a literal subscripted that cannot be (None, `...`, a
@@ -4231,7 +4231,7 @@ left running, which no one can see, and `close_generator` skips it.
   `Iterator[Y]` the value is None, and a local that holds only None is rejected. A bare `yield`
   in a generator of None.
 - **A suspension inside a larger expression** (`total += yield n`, `f(self.a, await g())`,
-  `if (yield 1) > 5:`) is rewritten right after parsing (`lib/syntax/suspend.ml`) into a
+  `if (yield 1) > 5:`) is rewritten right after parsing (`compiler/lib/syntax/suspend.ml`) into a
   statement before it, `sent_1 = yield n` (`returned_k` for yield from, `awaited_k` for
   await), which the expression then reads. What Python evaluates before the suspension goes
   into a local first (`operand_k`), unless reading it later gives the same (a constant, a
@@ -4410,7 +4410,7 @@ docs/design/jobs-0.2.md). Slice 1 is implemented: a job on a thread and a heap o
   every argument is given. Each parameter is **sendable**: int, float, bool, str, None, a
   fixed-width number, an Enum, a Literal, or a tuple (`tuple[T, ...]` too) or union of those. Anything else is rejected,
   and the error says why (a list can be changed, a class instance is shared, and so on).
-- **What a job reaches** (`lib/semantic/jobs_check.ml`): the function, and everything it may call
+- **What a job reaches** (`compiler/lib/semantic/jobs_check.ml`): the function, and everything it may call
   (constructors, methods with their overrides, closures and function values it makes), reads and
   assigns no module variable, reads no constant of a mutable type and none of the runtime's or
   the host's values (`sys.argv`, a host module variable; Finals and ClassVars of a number, a str,
@@ -4466,7 +4466,7 @@ docs/design/jobs-0.2.md). Slice 1 is implemented: a job on a thread and a heap o
 
 ## The formatter
 
-`snakehead fmt FILE...` (`lib/fmt/`) formats each file in place as `ruff format` does:
+`snakehead fmt FILE...` (`compiler/lib/fmt/`) formats each file in place as `ruff format` does:
 black's style, line length 88, double quotes, magic trailing commas, two blank lines around
 top-level definitions and one around nested ones. `--check` lists the files that would change
 and exits 1; `--diff` prints the change as a unified diff (and exits 1 when there is one);
@@ -4520,38 +4520,38 @@ parameters), checks that formatting the output again changes nothing, and checks
 
 | Path | What |
 |---|---|
-| `lib/syntax/` | hand-written lexer (indentation, f-strings), Menhir grammar, syntax tree, normalised dump; `ast_walk.ml`: the children of every node and the walkers on them (names a body assigns, what a definition refers to, the main guard, `__all__`, docstrings) |
-| `lib/semantic/` | the loader (`front.ml`: modules, imports, reachability), the checker, definite assignment, effects (raises, faults, allocation), escapes, side-effect levels (`levels.ml`), `snakehead.build` (`project.ml`) |
-| `lib/semantic/passes.ml` | the passes after the checker, over the whole program in a stated order (`Passes.analyse`): definite assignment, the fields that may be read before they are set (`unset.ml`), raises and faults, escapes, the claims and the effect rules, side-effect levels, then the restrictions that depend on how the lowering writes C++ |
-| `lib/semantic/restrictions.ml` | everything not supported yet, decided on the checked HIR before the lowering (below), so the lowering never rejects what the checker accepted and `snakehead check` need not lower |
-| `lib/semantic/cpp_shape.ml` | how the lowering writes C++, where a restriction depends on it, decided on the HIR and read by both the restrictions and the lowering: stable expressions, whether an expression needs statements before it (`needs_pre`), where locals are declared, a generator's regions and the generator a call makes, the order of a module's definitions and their C++ names, another module's private names |
-| `lib/semantic/check.ml` | the checker's core: expressions, calls, statements, closures, comprehensions, and the module driver (`check_module`) |
-| `lib/semantic/context.ml` | what the checker knows while it checks: a module's names, a function's scope, the checker's state (the body, the module and the program being checked), the names of the locals it makes |
-| `lib/semantic/types.ml` | annotations, unions, type parameters and bounds, generic class instances, hashability, `assignable`, `expect_ty`, the unifier, constant folding |
-| `lib/semantic/narrow.ml` | narrowing: what a test tells of a local or a field, how a narrowed value is read, what an assignment undoes |
-| `lib/semantic/builtins.ml` | the builtins: container methods, math, operators, printing, `==`, `str()`/`repr()`, casts, Flag operators; it includes `builtin_facts.ml` and `exceptions.ml` |
-| `lib/semantic/builtin_facts.ml` | each built-in's facts (`Builtins.info_of`, a `Hir.builtin_info`): how C++ calls it (a function, a method of the first argument, a form of the lowering's), whether it faults, what it allocates, its effect level, whether it writes its receiver, what it does with its arguments; the checker attaches them to every call and every later pass reads them there |
-| `lib/semantic/exceptions.ml` | the built-in exception classes (one record each for the program) |
-| `lib/semantic/format_parse.ml` | the `%`, `str.format()` and format-spec parsers |
-| `lib/semantic/decl.ml` | declarations: signatures, Enums, classes (members, overrides, value structs), constants, `module_shape`, `init_shape` |
-| `lib/semantic/stubs.ml` | reading host API stubs (`.pyi`) |
-| `lib/semantic/stdmods.ml` | the standard modules (`stdlib/`): their directory, what a standard module may write, the built-in exceptions `raise` gives as faults, abc's abstract methods, the unsupported modules' errors |
-| `lib/hir/` | the checked program (`Hir.program`: its modules, the first last): resolved calls, explicit conversions, statement ids, allocation sites' ids (the escape analysis's keys), the built-ins with their facts, the runtime's constants (`sys.argv`) as `runtime_const`; `Hir.children` and the statement walkers every HIR pass is written over (special cases, then the default over the children) |
-| `lib/lower/` | HIR to the C++ tree, one module per concern (below) |
-| `lib/lower/analysis.ml` | the side-effect levels (`Semantic.Levels`, computed by `Passes.analyse`), stable expressions and where locals are declared (`Semantic.Cpp_shape`), the list indexes proven in range (`prove_indices`, `--checks`) |
-| `lib/lower/cnames.ml` | C++ names of types, classes, functions and other modules' names; literals; the headers a module needs |
-| `lib/lower/comments.ml` | the Python source as comments: statements' lines, definitions' headers, docstrings |
-| `lib/lower/lctx.ml` | the lowering's contexts (the function, the place in it), fresh names, leaving a function or a loop |
-| `lib/lower/temps.ml` | temporaries: fresh ones, renumbered in order of appearance |
-| `lib/lower/lexpr.ml` | expressions and calls: operands in Python's order, host calls, the built-ins in C++, the check after a call that can raise |
-| `lib/lower/genregions.ml` | generators: what their lowering depends on, regions (try, with, for) as state machines of their own |
-| `lib/lower/lstmt.ml` | statements: assignments, loops, returns, guards for try and with, suspending a generator |
-| `lib/lower/enum_cpp.ml` | Enums and Flags as C++ text |
-| `lib/lower/module_order.ml` | the order of a module's definitions in C++, prototypes, forward declarations |
-| `lib/lower/decls.ml` | functions, closures, generators' structs, classes, constants, the module and its entry point |
-| `lib/cpp/` | the C++ tree, its emitter, line records for the source map; `split.ml`: a module's tree as a header and a source (the header form) |
-| `lib/driver/` | clang, MSVC, GCC (the header form) and Emscripten, the runtime (module or sources) built once per toolchain, the build, running a wasm build |
-| `lib/fmt/` | `snakehead fmt`: the layout IR and printer (`doc.ml`), what the formatter reads of the source besides the tree (`src.ml`), literals (`strings.ml`), the AST printer (`pyfmt.ml`), `--diff` (`udiff.ml`) |
+| `compiler/lib/syntax/` | hand-written lexer (indentation, f-strings), Menhir grammar, syntax tree, normalised dump; `ast_walk.ml`: the children of every node and the walkers on them (names a body assigns, what a definition refers to, the main guard, `__all__`, docstrings) |
+| `compiler/lib/semantic/` | the loader (`front.ml`: modules, imports, reachability), the checker, definite assignment, effects (raises, faults, allocation), escapes, side-effect levels (`levels.ml`), `snakehead.build` (`project.ml`) |
+| `compiler/lib/semantic/passes.ml` | the passes after the checker, over the whole program in a stated order (`Passes.analyse`): definite assignment, the fields that may be read before they are set (`unset.ml`), raises and faults, escapes, the claims and the effect rules, side-effect levels, then the restrictions that depend on how the lowering writes C++ |
+| `compiler/lib/semantic/restrictions.ml` | everything not supported yet, decided on the checked HIR before the lowering (below), so the lowering never rejects what the checker accepted and `snakehead check` need not lower |
+| `compiler/lib/semantic/cpp_shape.ml` | how the lowering writes C++, where a restriction depends on it, decided on the HIR and read by both the restrictions and the lowering: stable expressions, whether an expression needs statements before it (`needs_pre`), where locals are declared, a generator's regions and the generator a call makes, the order of a module's definitions and their C++ names, another module's private names |
+| `compiler/lib/semantic/check.ml` | the checker's core: expressions, calls, statements, closures, comprehensions, and the module driver (`check_module`) |
+| `compiler/lib/semantic/context.ml` | what the checker knows while it checks: a module's names, a function's scope, the checker's state (the body, the module and the program being checked), the names of the locals it makes |
+| `compiler/lib/semantic/types.ml` | annotations, unions, type parameters and bounds, generic class instances, hashability, `assignable`, `expect_ty`, the unifier, constant folding |
+| `compiler/lib/semantic/narrow.ml` | narrowing: what a test tells of a local or a field, how a narrowed value is read, what an assignment undoes |
+| `compiler/lib/semantic/builtins.ml` | the builtins: container methods, math, operators, printing, `==`, `str()`/`repr()`, casts, Flag operators; it includes `builtin_facts.ml` and `exceptions.ml` |
+| `compiler/lib/semantic/builtin_facts.ml` | each built-in's facts (`Builtins.info_of`, a `Hir.builtin_info`): how C++ calls it (a function, a method of the first argument, a form of the lowering's), whether it faults, what it allocates, its effect level, whether it writes its receiver, what it does with its arguments; the checker attaches them to every call and every later pass reads them there |
+| `compiler/lib/semantic/exceptions.ml` | the built-in exception classes (one record each for the program) |
+| `compiler/lib/semantic/format_parse.ml` | the `%`, `str.format()` and format-spec parsers |
+| `compiler/lib/semantic/decl.ml` | declarations: signatures, Enums, classes (members, overrides, value structs), constants, `module_shape`, `init_shape` |
+| `compiler/lib/semantic/stubs.ml` | reading host API stubs (`.pyi`) |
+| `compiler/lib/semantic/stdmods.ml` | the standard modules (`stdlib/`): their directory, what a standard module may write, the built-in exceptions `raise` gives as faults, abc's abstract methods, the unsupported modules' errors |
+| `compiler/lib/hir/` | the checked program (`Hir.program`: its modules, the first last): resolved calls, explicit conversions, statement ids, allocation sites' ids (the escape analysis's keys), the built-ins with their facts, the runtime's constants (`sys.argv`) as `runtime_const`; `Hir.children` and the statement walkers every HIR pass is written over (special cases, then the default over the children) |
+| `compiler/lib/lower/` | HIR to the C++ tree, one module per concern (below) |
+| `compiler/lib/lower/analysis.ml` | the side-effect levels (`Semantic.Levels`, computed by `Passes.analyse`), stable expressions and where locals are declared (`Semantic.Cpp_shape`), the list indexes proven in range (`prove_indices`, `--checks`) |
+| `compiler/lib/lower/cnames.ml` | C++ names of types, classes, functions and other modules' names; literals; the headers a module needs |
+| `compiler/lib/lower/comments.ml` | the Python source as comments: statements' lines, definitions' headers, docstrings |
+| `compiler/lib/lower/lctx.ml` | the lowering's contexts (the function, the place in it), fresh names, leaving a function or a loop |
+| `compiler/lib/lower/temps.ml` | temporaries: fresh ones, renumbered in order of appearance |
+| `compiler/lib/lower/lexpr.ml` | expressions and calls: operands in Python's order, host calls, the built-ins in C++, the check after a call that can raise |
+| `compiler/lib/lower/genregions.ml` | generators: what their lowering depends on, regions (try, with, for) as state machines of their own |
+| `compiler/lib/lower/lstmt.ml` | statements: assignments, loops, returns, guards for try and with, suspending a generator |
+| `compiler/lib/lower/enum_cpp.ml` | Enums and Flags as C++ text |
+| `compiler/lib/lower/module_order.ml` | the order of a module's definitions in C++, prototypes, forward declarations |
+| `compiler/lib/lower/decls.ml` | functions, closures, generators' structs, classes, constants, the module and its entry point |
+| `compiler/lib/cpp/` | the C++ tree, its emitter, line records for the source map; `split.ml`: a module's tree as a header and a source (the header form) |
+| `compiler/lib/driver/` | clang, MSVC, GCC (the header form) and Emscripten, the runtime (module or sources) built once per toolchain, the build, running a wasm build |
+| `compiler/lib/fmt/` | `snakehead fmt`: the layout IR and printer (`doc.ml`), what the formatter reads of the source besides the tree (`src.ml`), literals (`strings.ml`), the AST printer (`pyfmt.ml`), `--diff` (`udiff.ml`) |
 | `bin/` | the `snakehead` command |
 | `runtime/` | the runtime: headers (`include/snakehead/`), sources (`src/`, with the generated Unicode tables), the C++ module (`modules/`) |
 | `tools/unicode_tables.py` | writes the Unicode tables of str's case and class methods from CPython 3.14 |
@@ -4564,7 +4564,7 @@ parameters), checks that formatting the output again changes nothing, and checks
 ## Restrictions
 
 What the subset does not support yet is rejected before the lowering, on the checked HIR
-(`lib/semantic/restrictions.ml`), with the message and place a user error has; `snakehead check`
+(`compiler/lib/semantic/restrictions.ml`), with the message and place a user error has; `snakehead check`
 runs every restriction and does not lower. The lowering only asserts them: one it meets anyway
 is the compiler's bug, `snakehead: error: internal error: ...`.
 
@@ -4581,7 +4581,7 @@ is the compiler's bug, `snakehead: error: internal error: ...`.
   the entry point (`snakehead check` accepts a module without one).
 
 Where a restriction depends on how the lowering writes C++, both read the decision from
-`lib/semantic/cpp_shape.ml`, so they cannot disagree: the order of a module's definitions and
+`compiler/lib/semantic/cpp_shape.ml`, so they cannot disagree: the order of a module's definitions and
 their C++ names, where each local is declared (whether a with target can be the guard's
 parameter), which try, with and for statements of a generator are regions, and whether an expression's C++ needs statements before it
 (`Cpp_shape.needs_pre`: temporaries for Python's order, a call that can raise checked in a
@@ -7420,7 +7420,7 @@ point 18 puts it to the maintainer of the plan.
   so I0 does not wait: it edits whichever file holds the class when it starts, and the one of
   A0 and I0 that lands second rebases a move. Every number of this note that says "repaired"
   has these overloads.
-- **I3, new: exact integers for the compiler** (S; one new file, `lib/syntax/bigint.ml`, and
+- **I3, new: exact integers for the compiler** (S; one new file, `compiler/lib/syntax/bigint.ml`, and
   its tests; nothing else; can start now). Sign and magnitude; add, subtract, multiply,
   floor-divide, compare, shifts, powers, decimal text in and out. I2 needs it for bounds (128
   bits, and their 256-bit products), C9a for literals and constant folding. Point 12 is
@@ -7447,7 +7447,7 @@ point 18 puts it to the maintainer of the plan.
   quadratic algorithms are enough there; multiplication and division are not bounded. Tested
   against CPython 3.14 with generated cases: bools, the boundaries of the small range, the
   results that equal an operand (`a + 0`, `a * 1`, `abs`, `a << 0`: a new object each time).
-- **I2** (`ranges.ml`, `snakehead check --ranges`, `bin/main.ml` for the flag; after I3): section
+- **I2** (`ranges.ml`, `snakehead check --ranges`, `compiler/bin/main.ml` for the flag; after I3): section
   2 as written, with exact bounds. The prototype's `ranges.ml` is its starting point; what it
   lacks: exact integers (it uses doubles), 2.7's "held as a machine integer", the conversion
   sites, and the built-ins of point 6 if the maintainer adds them. It offers the compiler
@@ -7457,8 +7457,8 @@ point 18 puts it to the maintainer of the plan.
   `--ranges` output.
 - **C9a, the word** (after I1, **I2**, V1, K5 and the end of track C, which includes
   conversion R1 and R2: `Int`'s operators are then already in the returning form, and
-  C9a rewrites them once). C9's files, **plus** `lib/hir/hir.ml` (`Int of int64`
-  becomes an exact integer), the literal's path through `lib/syntax` and `check.ml`
+  C9a rewrites them once). C9's files, **plus** `compiler/lib/hir/hir.ml` (`Int of int64`
+  becomes an exact integer), the literal's path through `compiler/lib/syntax` and `check.ml`
   (constant folding of any size), and `effects.ml`. `check.ml`, `hir.ml` and `effects.ml`
   are the chain's files and C9a is the chain's last task, so it owns them in its turn. What
   it does: `Int` becomes the word, with I1 behind its slow paths; `value()` becomes
@@ -7493,7 +7493,7 @@ point 18 puts it to the maintainer of the plan.
 | I4 owns `effects.ml` (the promotion counts as an allocation) | in **C9a** | no window in which `@noalloc` accepts what allocates |
 | I1 "nothing else" than its two files | unchanged; written without `own`, keeping the capacity field | nothing in I1 depends on eager freeing |
 | C9 after I1, I2, C5 and every other C task | **C9a** (needs I1, I2, I3) then **C9b** | C9a alone makes Snakehead correct; C9b makes it fast and can slip |
-| C9's file list | plus `hir.ml`, the literal's path in `lib/syntax`, `check.ml`, `effects.ml` | literals and constants of any size; the claim |
+| C9's file list | plus `hir.ml`, the literal's path in `compiler/lib/syntax`, `check.ml`, `effects.ml` | literals and constants of any size; the claim |
 | (no task) | **I3** | I2 and C9a both need exact integers; neither should own the other's dependency |
 | (no task) | **I0** | a wrong result on `0.2` today |
 | R1 converts `Int`'s raising operators | before C9a (R1 is in track C) | C9a rewrites converted code once; I1's sites join R1's list unless E1 is merged first |
@@ -7683,7 +7683,7 @@ imported BMIs already built):
 puts the top samples in `Effects` (`e`, `st`: `callees_of`'s walk), `Hir.children`, `compare_val`,
 string building (`Buffer.add_string`, `CamlinternalFormat`: the keys `meth_key` and `func_key`
 are made with `Printf`), and hashing them. The cause is in `Effects.raises_and_faults`
-(`lib/semantic/effects.ml`, the recursion test before "the function values the program makes").
+(`compiler/lib/semantic/effects.ml`, the recursion test before "the function values the program makes").
 For every function and method, it walks the call graph again from that node with a fresh
 table. It also walks the body again (`callees_of (body_of x)`) at every node it visits. That is
 O(N × (N + total body size)) for N functions. The fixed points after it walk every body again
@@ -7896,7 +7896,7 @@ the C++ path. Step S7 is a direction, decided only if S1 to S6 fall short.
 - The critical path is the deepest chain of `precompile` jobs. A BMI without bodies (S2) is
   smaller, and so is its import chain. In the chain program that path is 400 deep, which is the
   case that needs S5 or S7 to beat Rust's clean build.
-- **Built (B3).** As above (`lib/driver/jobs.ml`), with these details:
+- **Built (B3).** As above (`compiler/lib/driver/jobs.ml`), with these details:
   - **The jobs.** A unit's compile is one job, or with clang a module interface's two:
     `--precompile` (the BMI, which importers wait for) and `-c` from the BMI (the object).
     The runtime's units are jobs of the same graph, so the program's modules start once
