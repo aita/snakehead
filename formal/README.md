@@ -39,12 +39,46 @@ bind the exception (`except E as e`) and there is no bare `raise` yet.
 The checker is what makes inference safe to leave unverified: whatever filled in the types,
 a program the checker accepts is sound.
 
+## The checker on the compiler's HIR
+
+`extraction/Extract.v` extracts the checker to OCaml (`nat` and `Z` as OCaml's `int`). The
+extracted `formal_checker.ml` and `.mli` are kept, generated, in `compiler/lib/formal/`, so the
+compiler builds without Rocq. `compiler/lib/formal/bridge.ml` translates the compiler's HIR into
+the Rocq HIR, and `snakehead check FILE --formal` runs the extracted checker on it:
+
+```
+$ snakehead check t.py --formal
+total: accepted
+safe_div: accepted
+g: REJECTED by the verified checker
+greet: outside the slice (a type outside the slice)
+formal: 2 accepted, 1 rejected, 1 outside the slice
+```
+
+A function wholly inside the slice is translated (one that calls a function outside it is left
+out too); the translated functions are checked as one program. "Rejected" names a function the
+compiler accepted that the proofs do not cover: either the compiler's checker is unsound there,
+or the verified checker is stricter (a handler starts with no narrowing, for one). The command
+exits 1 if any function is rejected.
+
+The bridge leaves out what the slice evaluates in another order than CPython: a call whose
+arguments are evaluated out of parameter order (keywords), and a field store whose object is not
+a local (the slice evaluates the object first, CPython the value).
+
+After a change to the checker, regenerate the OCaml:
+
+```
+dune build --root formal
+cp formal/_build/default/extraction/formal_checker.ml* compiler/lib/formal/
+```
+
 ## Plan
 
 1. HIR semantics and type soundness, grown from this core: classes and fields, `T | None`
    and narrowing, exceptions and `finally` (done), then binding the exception and re-raising,
    fixed-width wrapping, evaluation order.
-2. The typed-HIR checker, extracted to OCaml and run on the compiler's HIR.
+2. The typed-HIR checker, extracted to OCaml and run on the compiler's HIR (done, as
+   `check --formal`), and the slice grown until most of the test programs are inside it.
 3. Escape-analysis safety, with a checker for the placements `--escapes` reports.
 4. The other HIR passes: definite assignment and unset fields, effects, realtime / `@noalloc`.
 5. Soundness of type inference: when inference succeeds, the program it annotates is well typed.
