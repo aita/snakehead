@@ -1,4 +1,4 @@
 (rocq.extraction
  (prelude Extract)
- (extracted_modules formal_checker)
+ (extracted_modules formal_hir)
  (theories Snakehead.Formal Stdlib))

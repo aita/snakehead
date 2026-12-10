@@ -1,8 +1,11 @@
-"""The verified checker on the compiler's HIR (formal/, compiler/lib/formal): tests/formal/*.py
-against their *.txt, the expected `snakehead check --formal` output; with --corpus, also every
-program of tests/cases and tests/expect, none of whose functions the verified checker may reject.
+"""The verified HIR on the compiler's HIR (formal/, compiler/lib/formal).
 
-    python tests/formal_test.py [--update] [--corpus] [--snakehead PATH]
+tests/formal/*.py against their *.txt, the expected `snakehead check --formal` output, and each
+of them that `snakehead interp` runs against CPython (stdout and exit status). With --corpus,
+also every program of tests/cases and tests/expect: none of its functions may be rejected by the
+verified checker, and each program the verified interpreter runs must print what CPython prints.
+
+    python tests/formal_test.py [--update] [--corpus] [--snakehead PATH] [--python PATH]
 """
 import argparse
 import subprocess
@@ -12,20 +15,36 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 
 
-def run(snakehead: Path, f: Path) -> subprocess.CompletedProcess:
+def check(snakehead: Path, f: Path) -> subprocess.CompletedProcess:
     return subprocess.run([str(snakehead), "check", "--no-ast-compare", "--formal", str(f)], capture_output=True, text=True)
+
+
+def interp(snakehead: Path, f: Path) -> subprocess.CompletedProcess:
+    return subprocess.run([str(snakehead), "interp", str(f)], capture_output=True, text=True, timeout=120)
+
+
+def differs(r: subprocess.CompletedProcess, python: str, f: Path) -> str | None:
+    """None when the verified interpreter (its run r) agrees with CPython on f; else how they differ."""
+    if "Fatal error" in r.stderr:
+        return r.stderr
+    c = subprocess.run([python, str(f)], capture_output=True, text=True, timeout=120, cwd=f.parent)
+    if (r.stdout, r.returncode) != (c.stdout, c.returncode):
+        return (f"interp (exit {r.returncode}):\n{r.stdout}{r.stderr}"
+                f"CPython (exit {c.returncode}):\n{c.stdout}{c.stderr}")
+    return None
 
 
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("--snakehead", type=Path, default=ROOT / "_build" / "default" / "compiler" / "bin" / "main.exe")
+    ap.add_argument("--python", default=sys.executable)
     ap.add_argument("--update", action="store_true")
     ap.add_argument("--corpus", action="store_true")
     args = ap.parse_args()
     failed = 0
     files = sorted((ROOT / "tests" / "formal").glob("*.py"))
     for f in files:
-        r = run(args.snakehead, f)
+        r = check(args.snakehead, f)
         got = "".join(line + "\n" for line in r.stdout.splitlines() if not line.endswith(": ok"))
         expected = f.with_suffix(".txt")
         if args.update:
@@ -33,17 +52,34 @@ def main() -> int:
         elif "Fatal error" in r.stderr or got != expected.read_text(encoding="utf-8"):
             print(f"FAIL {f.name}\n{r.stderr}{got}")
             failed += 1
-    print(f"{len(files) - failed} of {len(files)} formal reports equal")
+        i = interp(args.snakehead, f)
+        d = differs(i, args.python, f) if i.returncode != 2 else None
+        if d is not None:
+            print(f"FAIL {f.name}: the verified interpreter and CPython differ\n{d}")
+            failed += 1
+    print(f"{len(files) - failed} of {len(files)} formal tests pass")
     if args.corpus:
         corpus = sorted((ROOT / "tests" / "cases").glob("*.py")) + sorted((ROOT / "tests" / "expect").glob("*/*.py"))
-        accepted = 0
+        accepted = runs = 0
         for f in corpus:
-            r = run(args.snakehead, f)
+            r = check(args.snakehead, f)
             accepted += r.stdout.count(": accepted\n")
             if "Fatal error" in r.stderr or "REJECTED" in r.stdout:
                 print(f"FAIL {f.relative_to(ROOT)}\n{r.stderr}{r.stdout}")
                 failed += 1
-        print(f"corpus: {len(corpus)} programs, {accepted} functions accepted by the verified checker")
+                continue
+            if r.returncode != 0:  # a program the compiler rejects (run as a module of another)
+                continue
+            i = interp(args.snakehead, f)
+            if i.returncode == 2:
+                continue
+            runs += 1
+            d = differs(i, args.python, f)
+            if d is not None:
+                print(f"FAIL {f.relative_to(ROOT)}: the verified interpreter and CPython differ\n{d}")
+                failed += 1
+        print(f"corpus: {len(corpus)} programs, {accepted} functions accepted by the verified checker, "
+              f"{runs} programs run by the verified interpreter")
     return 1 if failed else 0
 
 

@@ -4,6 +4,9 @@ let usage =
   {|usage: snakehead COMMAND FILE [options]
 
   check FILE         parse and check; compare the tree with CPython's ast when python is present
+  interp FILE        run FILE's HIR through the interpreter proved in Rocq (formal/), when the
+                     whole program is inside its slice (exit 1 on an uncaught exception, 2 when
+                     the program is outside the slice)
   annotate FILE...   infer the hints FILE's program leaves out and write them into its source
                      (--check: list the files that lack them; --diff: print the change); the
                      record of written hints is snakehead.hints beside the project file
@@ -286,6 +289,15 @@ let () =
   try
     let project = Semantic.Project.load ?project:o.project file in
     match cmd with
+    | "interp" ->
+      let p = Semantic.Front.load_program ~project file in
+      (match Formal.Bridge.run p with
+       | Formal.Bridge.Finished lines -> List.iter print_endline lines
+       | Formal.Bridge.Raised (lines, x) ->
+         List.iter print_endline lines;
+         prerr_endline x;
+         exit 1
+       | Formal.Bridge.Not_run why -> prerr_endline ("snakehead interp: " ^ why); exit 2)
     | "check" ->
       (* every restriction is decided before the lowering (Semantic.Restrictions): check does
          not lower *)

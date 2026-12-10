@@ -1,0 +1,6 @@
+total: accepted
+safe_div: accepted
+main: accepted
+$init: accepted
+$start: accepted
+formal: 5 accepted, 0 rejected, 0 outside the slice

@@ -1,5 +1,5 @@
 (* The compiler's HIR in the terms of the HIR the Rocq proofs are about (formal/theories), and the
-   verified checker run on it: `snakehead check --formal`.
+   verified checker and interpreter run on it: `snakehead check --formal`, `snakehead interp`.
 
    The Rocq HIR is a slice of the compiler's: int, bool, None, dataclasses of those fields with
    `C | None`, module functions, if / while / try and the built-in exceptions it models. A
@@ -10,7 +10,7 @@
    compiler accepted that the proofs do not cover (the checker is stricter in places, e.g. a
    handler starts with no narrowing). *)
 
-module F = Formal_checker
+module F = Formal_hir
 open Hir
 
 exception Outside of string
@@ -61,11 +61,28 @@ let ty env (t : ty) : F.ty =
   | TNone -> F.TNone
   | TClass c -> F.TClass (cls_index env c)
   | TOptional (TClass c) -> F.TOptional (cls_index env c)
+  | TFloat -> outside "the type float"
+  | TStr -> outside "the type str"
+  | TList _ -> outside "a list type"
+  | TDict _ -> outside "a dict type"
+  | TTuple _ | TTupleOf _ -> outside "a tuple type"
+  | TClass c -> outside "the class %s" c.cname
   | _ -> outside "a type outside the slice"
 
 let field_index env (c : cls) (f : field) =
   ignore (cls_index env c);
   match index_of ( == ) f c.fields with Some i -> i | None -> outside "the field %s" f.fname
+
+let builtin_name (b : bkind) =
+  match b with
+  | Print _ -> "print with sep, end or file"
+  | Len -> "len"
+  | Append -> "append"
+  | StrOf | ReprOf -> "str"
+  | Abs -> "abs"
+  | AssertFail -> "assert"
+  | Runtime -> "a runtime function"
+  | _ -> "another built-in"
 
 (* One function's locals: vid -> number. *)
 type locals = { tbl : (int, int) Hashtbl.t; mutable tys : ty list (* reversed *) }
@@ -93,11 +110,11 @@ let binop (op : Syntax.Ast.binop) : F.binop =
 
 let cmpop (op : Syntax.Ast.cmpop) : F.cmpop =
   match op with
-  | Eq -> F.Eq
+  | Eq -> F.Eq0  (* (the extraction renames Eq, Lt, Gt: they are also Stdlib's comparison) *)
   | NotEq -> F.NotEq
-  | Lt -> F.Lt
+  | Lt -> F.Lt0
   | LtE -> F.LtE
-  | Gt -> F.Gt
+  | Gt -> F.Gt0
   | GtE -> F.GtE
   | _ -> outside "a comparison outside the slice"
 
@@ -106,10 +123,7 @@ let in_order order = order = List.init (List.length order) Fun.id
 
 let rec expr env ls (x : expr) : F.expr =
   match x.e with
-  | Int n ->
-    if Int64.compare n (Int64.of_int max_int) > 0 || Int64.compare n (Int64.of_int min_int) < 0 then
-      outside "an integer beyond OCaml's int";
-    F.Int (Int64.to_int n)
+  | Int n -> F.Int (Big_int_Z.big_int_of_int64 n)
   | Bool b -> F.Bool b
   | None_ -> F.None_
   | Local v -> F.Local (local env ls v)
@@ -131,6 +145,19 @@ let rec expr env ls (x : expr) : F.expr =
   | IfExp (c, a, b) -> F.IfExp (expr env ls c, expr env ls a, expr env ls b)
   | IsNone (a, is_) -> F.IsNone (expr env ls a, is_)
   | NotNone (a, _) -> F.NotNone (expr env ls a)
+  (* a condition that is not a bool: an int is true unless 0; an object (a plain dataclass,
+     without __bool__ or __len__) is true unless None *)
+  | Truth a when a.ty = TInt -> F.Compare (F.NotEq, expr env ls a, F.Int Big_int_Z.zero_big_int)
+  | Truth ({ ty = TClass _ | TOptional (TClass _); _ } as a) -> F.IsNone (expr env ls a, false)
+  | Call (Builtin b, _, _) -> outside "a built-in call (%s)" (builtin_name b.bk)
+  | Call ((Method _ | GenericMethod _ | Super _), _, _) -> outside "a method call"
+  | Str _ | Format _ -> outside "a string"
+  | Float _ | ToFloat _ -> outside "a float"
+  | ListLit _ | Index _ -> outside "a list"
+  | TupleLit _ -> outside "a tuple"
+  | Self -> outside "self"
+  | Closure _ | FuncRef _ | CallValue _ -> outside "a function value"
+  | Comp _ -> outside "a comprehension"
   | _ -> outside "an expression outside the slice"
 
 and chain env ls mk = function
@@ -153,9 +180,18 @@ let rec stmt env ls (s : stmt) : F.stmt =
   | AugField (o, c, f, op, x) when f.fty = TInt ->
     let o' = target env ls o and ci = cls_index env c and fi = field_index env c f in
     F.SetField (o', ci, fi, F.Arith (binop op, F.Field (o', ci, fi), expr env ls x))
+  | ExprStmt { e = Call (Builtin { bk = Print (false, false); _ }, args, order); _ } ->
+    if not (in_order order) then outside "arguments evaluated out of parameter order";
+    List.iter (fun (a : expr) -> match a.ty with
+        | TInt | TBool | TNone -> ()
+        | _ -> outside "a print of a value other than an int, a bool or None") args;
+    F.Print (List.map (expr env ls) args)
   | ExprStmt x -> F.ExprStmt (expr env ls x)
   | If (c, a, b) -> F.If (expr env ls c, block env ls a, block env ls b)
   | While (c, b) -> F.While (expr env ls c, block env ls b)
+  | ForRange (v, a, b, step, body) when v.vty = TInt ->
+    let i = local env ls v in
+    F.ForRange (i, expr env ls a, expr env ls b, Big_int_Z.big_int_of_int64 step, block env ls body)
   | Return x -> F.Return (Option.map (expr env ls) x)
   | Break -> F.Break
   | Continue -> F.Continue
@@ -168,6 +204,11 @@ let rec stmt env ls (s : stmt) : F.stmt =
       (List.map exc_of h.hclasses, block env ls h.hbody)
     in
     F.Try (block env ls b, List.map handler hs, block env ls o, block env ls f)
+  | ForList _ -> outside "a for over a list"
+  | ForIter _ -> outside "a for over a generator"
+  | SetIndex _ | AugIndex _ -> outside "an index store"
+  | Unpack _ -> outside "an unpacking assignment"
+  | With _ -> outside "a with statement"
   | _ -> outside "a statement outside the slice"
 
 and block env ls l = List.map (stmt env ls) l
@@ -191,8 +232,10 @@ let func env (f : func) : F.func =
 
 type verdict = Accepted | Rejected | Left_out of string
 
-(* Each function of the program with its verdict, in the program's order. *)
-let check (p : program) : (func * verdict) list =
+(* The program in the slice: the classes and functions inside it, and the translation. *)
+type sliced = { all : func list; env : env; inside : func list; fp : F.program }
+
+let slice (p : program) : sliced =
   let all = program_funcs p in
   (* the classes whose fields' types are inside the slice, given the classes kept *)
   let rec settle_classes cs =
@@ -212,6 +255,12 @@ let check (p : program) : (func * verdict) list =
   let translated = List.map (func env) inside in
   let fp = { F.classes = List.map (fun (c : cls) -> List.map (fun (f : field) -> ty env f.fty) c.fields) classes;
              funcs = translated } in
+  { all; env; inside; fp }
+
+(* Each function of the program with its verdict, in the program's order. *)
+let check (p : program) : (func * verdict) list =
+  let { all; env; inside; fp } = slice p in
+  let translated = fp.funcs in
   let sg = F.sigs fp in
   List.map (fun f ->
       match index_of ( == ) f inside with
@@ -230,3 +279,44 @@ let report (p : program) : string list * bool =
   let summary = Printf.sprintf "formal: %d accepted, %d rejected, %d outside the slice"
       (n (( = ) Accepted)) (n (( = ) Rejected)) (n (function Left_out _ -> true | _ -> false)) in
   (List.map line vs @ [ summary ], n (( = ) Rejected) = 0)
+
+(* -- the interpreter ----------------------------------------------------------------- *)
+
+let show (v : F.value) =
+  match v with
+  | F.VInt n -> Big_int_Z.string_of_big_int n
+  | F.VBool true -> "True"
+  | F.VBool false -> "False"
+  | F.VNone -> "None"
+  | F.VRef _ -> "<object>"
+
+let exc_name (x : F.exc) = match List.find_opt (fun (_, y, _) -> y = x) excs with Some (n, _, _) -> n | None -> "?"
+
+(* What the program printed, newest last. *)
+let printed (h : F.heap) = List.rev_map (fun vs -> String.concat " " (List.map show vs)) h.out
+
+type run = Finished of string list | Raised of string list * string | Not_run of string
+
+(* Runs the program's start (its initialisation and main), or its main, through the verified
+   interpreter: what it printed, and the exception it ended with. The functions inside the
+   slice are checked first, so the interpreter cannot get stuck. *)
+let run (p : program) : run =
+  let entry = match List.find_opt (fun (f : func) -> f.name = "$start") (program_funcs p) with
+    | Some f -> Some f
+    | None -> p.root.main in
+  match entry with
+  | None -> Not_run "the program has nothing to run"
+  | Some f ->
+    let sl = slice p in
+    (match index_of ( == ) f sl.inside with
+     | None ->
+       let why = match func sl.env f with _ -> "?" | exception Outside why -> why in
+       Not_run (Printf.sprintf "%s is outside the slice (%s)" f.name why)
+     | Some i ->
+       if not (F.check_program sl.fp) then Not_run "the verified checker rejects a function"
+       else
+         match F.call sl.fp max_int i [] F.empty_heap with
+         | F.Ok (_, h) -> Finished (printed h)
+         | F.Exn (x, h) -> Raised (printed h, exc_name x)
+         | F.Timeout -> Not_run "out of fuel"
+         | F.Stuck -> Not_run "stuck (a bug: the checker accepted the program)")

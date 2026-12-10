@@ -1,8 +1,8 @@
-; The typed-HIR checker proved sound in Rocq (formal/), extracted to OCaml, and the bridge from
-; the compiler's HIR to the HIR the proofs are about. formal_checker.ml(i) are generated: see
-; formal/README.md ("The checker on the compiler's HIR").
+; The typed-HIR checker proved sound in Rocq (formal/) and the HIR interpreter, extracted to OCaml, and the bridge from
+; the compiler's HIR to the HIR the proofs are about. formal_hir.ml(i) are generated: see
+; formal/README.md ("The checker and the interpreter on the compiler's HIR").
 (library
  (name formal)
- (libraries syntax hir)
+ (libraries syntax hir zarith)
  (flags
   (:standard -w -a)))

@@ -1,13 +1,14 @@
-(** Extraction of the typed-HIR checker to OCaml.
+(** Extraction of the verified HIR to OCaml: the typed-HIR checker and the interpreter.
 
-    The compiler runs the extracted checker on its own HIR (compiler/lib/formal): see
-    formal/README.md. [nat] and [Z] become OCaml's [int]: the checker only compares and
-    indexes with them, and the compiler's locals, classes and fields are far below its range. *)
+    The compiler runs both on its own HIR (compiler/lib/formal): see formal/README.md. [Z]
+    becomes zarith's big integers, as Python's [int] is unbounded; [nat] becomes OCaml's [int]:
+    the checker and the interpreter only count and index with it (locals, classes, fields, the
+    interpreter's fuel). *)
 
-From Stdlib Require Import Extraction ExtrOcamlBasic ExtrOcamlNatInt ExtrOcamlZInt.
+From Stdlib Require Import Extraction ExtrOcamlBasic ExtrOcamlNatInt ExtrOcamlZBigInt.
 From Snakehead.Formal Require Import Syntax Semantics Typing Checker.
 
 Extraction Language OCaml.
 Set Warnings "-extraction-default-directory".
 
-Extraction "formal_checker.ml" check_program check_func.
+Extraction "formal_hir.ml" check_program check_func call empty_heap.

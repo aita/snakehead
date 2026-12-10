@@ -1,5 +1,5 @@
 g: REJECTED by the verified checker
-main: outside the slice (an expression outside the slice)
-$init: outside the slice (a call of main, outside the slice)
-$start: outside the slice (a call of $init, outside the slice)
-formal: 0 accepted, 1 rejected, 3 outside the slice
+main: accepted
+$init: accepted
+$start: accepted
+formal: 3 accepted, 1 rejected, 0 outside the slice

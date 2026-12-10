@@ -8,10 +8,12 @@ HIR; the C++ lowering is out of scope. Not part of the compiler's build.
 
 A slice of the HIR (`compiler/lib/hir/hir.ml`): `int`, `bool` and `None`, locals,
 arithmetic and comparisons, `and` / `or`, conditional expressions, calls of module functions,
-`if`, `while`, `break`, `continue` and `return`; classes as records of fields (a dataclass's
+`if`, `while`, `for` over a `range`, `break`, `continue` and `return`, `print` of `int`,
+`bool` and `None` values; classes as records of fields (a dataclass's
 constructor), field reads and writes, `C | None` with `is None` / `is not None` and the HIR's
 checked read of a narrowed value (`NotNone`), and the subtyping `C`, `None` <: `C | None`.
-Objects live in a heap that only grows; soundness keeps it well typed.
+Objects live in a heap that only grows; soundness keeps it well typed. The heap also keeps what
+`print` wrote, so a run's result shows the program's output.
 
 Locals of type `C | None` are narrowed as the checker narrows them: by `is None` /
 `is not None` tests in `if`, `while`, `and`, `or`, `not` and conditional expressions, after a
@@ -39,12 +41,13 @@ bind the exception (`except E as e`) and there is no bare `raise` yet.
 The checker is what makes inference safe to leave unverified: whatever filled in the types,
 a program the checker accepts is sound.
 
-## The checker on the compiler's HIR
+## The checker and the interpreter on the compiler's HIR
 
-`extraction/Extract.v` extracts the checker to OCaml (`nat` and `Z` as OCaml's `int`). The
-extracted `formal_checker.ml` and `.mli` are kept, generated, in `compiler/lib/formal/`, so the
-compiler builds without Rocq. `compiler/lib/formal/bridge.ml` translates the compiler's HIR into
-the Rocq HIR, and `snakehead check FILE --formal` runs the extracted checker on it:
+`extraction/Extract.v` extracts the checker and the interpreter to OCaml (`Z` as zarith's big
+integers, as Python's `int`; `nat` as OCaml's `int`). The extracted `formal_hir.ml` and `.mli`
+are kept, generated, in `compiler/lib/formal/`, so the compiler builds without Rocq.
+`compiler/lib/formal/bridge.ml` translates the compiler's HIR into the Rocq HIR, and
+`snakehead check FILE --formal` runs the extracted checker on it:
 
 ```
 $ snakehead check t.py --formal
@@ -61,6 +64,17 @@ compiler accepted that the proofs do not cover: either the compiler's checker is
 or the verified checker is stricter (a handler starts with no narrowing, for one). The command
 exits 1 if any function is rejected.
 
+`snakehead interp FILE` runs the whole program (its initialisation and `main`) through the
+extracted interpreter, when every function it reaches is inside the slice, after the verified
+checker has accepted them: what it prints is what the proofs say the program does. An uncaught
+exception prints its class to stderr and exits 1, as CPython exits; a program outside the slice
+exits 2. `tests/formal_test.py --corpus` runs every test program the interpreter can run under
+both and compares their output. The interpreter is the reference semantics, not a fast one: its
+frames and heap are lists.
+
+The bridge also maps a condition that is not a `bool` (the HIR's `Truth`): an `int` is
+`x != 0`, an object of a plain dataclass `x is not None`.
+
 The bridge leaves out what the slice evaluates in another order than CPython: a call whose
 arguments are evaluated out of parameter order (keywords), and a field store whose object is not
 a local (the slice evaluates the object first, CPython the value).
@@ -69,7 +83,7 @@ After a change to the checker, regenerate the OCaml:
 
 ```
 dune build --root formal
-cp formal/_build/default/extraction/formal_checker.ml* compiler/lib/formal/
+cp formal/_build/default/extraction/formal_hir.ml* compiler/lib/formal/
 ```
 
 ## Plan

@@ -1,0 +1,1652 @@
+
+(** val negb : bool -> bool **)
+
+let negb = function
+| true -> false
+| false -> true
+
+(** val fst : ('a1 * 'a2) -> 'a1 **)
+
+let fst = function
+| (x, _) -> x
+
+(** val snd : ('a1 * 'a2) -> 'a2 **)
+
+let snd = function
+| (_, y) -> y
+
+(** val length : 'a1 list -> int **)
+
+let rec length = function
+| [] -> 0
+| _ :: l' -> Stdlib.Int.succ (length l')
+
+(** val app : 'a1 list -> 'a1 list -> 'a1 list **)
+
+let rec app l m =
+  match l with
+  | [] -> m
+  | a :: l1 -> a :: (app l1 m)
+
+type comparison =
+| Eq
+| Lt
+| Gt
+
+(** val eqb : bool -> bool -> bool **)
+
+let eqb b1 b2 =
+  if b1 then b2 else if b2 then false else true
+
+module Nat =
+ struct
+  (** val ltb : int -> int -> bool **)
+
+  let ltb n m =
+    (<=) (Stdlib.Int.succ n) m
+ end
+
+module Pos =
+ struct
+  (** val succ : Big_int_Z.big_int -> Big_int_Z.big_int **)
+
+  let rec succ x =
+    (fun f2p1 f2p f1 p ->
+  if Big_int_Z.le_big_int p Big_int_Z.unit_big_int then f1 () else
+  let q = Big_int_Z.shift_right_big_int p 1 in
+  if Big_int_Z.eq_big_int (Big_int_Z.and_big_int p Big_int_Z.unit_big_int)
+       Big_int_Z.unit_big_int
+  then f2p1 q else f2p q)
+      (fun p -> (fun p -> Big_int_Z.shift_left_big_int p 1) (succ p))
+      (fun p ->
+      (fun p -> Big_int_Z.succ_big_int (Big_int_Z.shift_left_big_int p 1))
+      p)
+      (fun _ -> (fun p -> Big_int_Z.shift_left_big_int p 1)
+      Big_int_Z.unit_big_int)
+      x
+
+  (** val add :
+      Big_int_Z.big_int -> Big_int_Z.big_int -> Big_int_Z.big_int **)
+
+  let rec add x y =
+    (fun f2p1 f2p f1 p ->
+  if Big_int_Z.le_big_int p Big_int_Z.unit_big_int then f1 () else
+  let q = Big_int_Z.shift_right_big_int p 1 in
+  if Big_int_Z.eq_big_int (Big_int_Z.and_big_int p Big_int_Z.unit_big_int)
+       Big_int_Z.unit_big_int
+  then f2p1 q else f2p q)
+      (fun p ->
+      (fun f2p1 f2p f1 p ->
+  if Big_int_Z.le_big_int p Big_int_Z.unit_big_int then f1 () else
+  let q = Big_int_Z.shift_right_big_int p 1 in
+  if Big_int_Z.eq_big_int (Big_int_Z.and_big_int p Big_int_Z.unit_big_int)
+       Big_int_Z.unit_big_int
+  then f2p1 q else f2p q)
+        (fun q -> (fun p -> Big_int_Z.shift_left_big_int p 1)
+        (add_carry p q))
+        (fun q ->
+        (fun p -> Big_int_Z.succ_big_int (Big_int_Z.shift_left_big_int p 1))
+        (add p q))
+        (fun _ -> (fun p -> Big_int_Z.shift_left_big_int p 1) (succ p))
+        y)
+      (fun p ->
+      (fun f2p1 f2p f1 p ->
+  if Big_int_Z.le_big_int p Big_int_Z.unit_big_int then f1 () else
+  let q = Big_int_Z.shift_right_big_int p 1 in
+  if Big_int_Z.eq_big_int (Big_int_Z.and_big_int p Big_int_Z.unit_big_int)
+       Big_int_Z.unit_big_int
+  then f2p1 q else f2p q)
+        (fun q ->
+        (fun p -> Big_int_Z.succ_big_int (Big_int_Z.shift_left_big_int p 1))
+        (add p q))
+        (fun q -> (fun p -> Big_int_Z.shift_left_big_int p 1)
+        (add p q))
+        (fun _ ->
+        (fun p -> Big_int_Z.succ_big_int (Big_int_Z.shift_left_big_int p 1))
+        p)
+        y)
+      (fun _ ->
+      (fun f2p1 f2p f1 p ->
+  if Big_int_Z.le_big_int p Big_int_Z.unit_big_int then f1 () else
+  let q = Big_int_Z.shift_right_big_int p 1 in
+  if Big_int_Z.eq_big_int (Big_int_Z.and_big_int p Big_int_Z.unit_big_int)
+       Big_int_Z.unit_big_int
+  then f2p1 q else f2p q)
+        (fun q -> (fun p -> Big_int_Z.shift_left_big_int p 1)
+        (succ q))
+        (fun q ->
+        (fun p -> Big_int_Z.succ_big_int (Big_int_Z.shift_left_big_int p 1))
+        q)
+        (fun _ -> (fun p -> Big_int_Z.shift_left_big_int p 1)
+        Big_int_Z.unit_big_int)
+        y)
+      x
+
+  (** val add_carry :
+      Big_int_Z.big_int -> Big_int_Z.big_int -> Big_int_Z.big_int **)
+
+  and add_carry x y =
+    (fun f2p1 f2p f1 p ->
+  if Big_int_Z.le_big_int p Big_int_Z.unit_big_int then f1 () else
+  let q = Big_int_Z.shift_right_big_int p 1 in
+  if Big_int_Z.eq_big_int (Big_int_Z.and_big_int p Big_int_Z.unit_big_int)
+       Big_int_Z.unit_big_int
+  then f2p1 q else f2p q)
+      (fun p ->
+      (fun f2p1 f2p f1 p ->
+  if Big_int_Z.le_big_int p Big_int_Z.unit_big_int then f1 () else
+  let q = Big_int_Z.shift_right_big_int p 1 in
+  if Big_int_Z.eq_big_int (Big_int_Z.and_big_int p Big_int_Z.unit_big_int)
+       Big_int_Z.unit_big_int
+  then f2p1 q else f2p q)
+        (fun q ->
+        (fun p -> Big_int_Z.succ_big_int (Big_int_Z.shift_left_big_int p 1))
+        (add_carry p q))
+        (fun q -> (fun p -> Big_int_Z.shift_left_big_int p 1)
+        (add_carry p q))
+        (fun _ ->
+        (fun p -> Big_int_Z.succ_big_int (Big_int_Z.shift_left_big_int p 1))
+        (succ p))
+        y)
+      (fun p ->
+      (fun f2p1 f2p f1 p ->
+  if Big_int_Z.le_big_int p Big_int_Z.unit_big_int then f1 () else
+  let q = Big_int_Z.shift_right_big_int p 1 in
+  if Big_int_Z.eq_big_int (Big_int_Z.and_big_int p Big_int_Z.unit_big_int)
+       Big_int_Z.unit_big_int
+  then f2p1 q else f2p q)
+        (fun q -> (fun p -> Big_int_Z.shift_left_big_int p 1)
+        (add_carry p q))
+        (fun q ->
+        (fun p -> Big_int_Z.succ_big_int (Big_int_Z.shift_left_big_int p 1))
+        (add p q))
+        (fun _ -> (fun p -> Big_int_Z.shift_left_big_int p 1) (succ p))
+        y)
+      (fun _ ->
+      (fun f2p1 f2p f1 p ->
+  if Big_int_Z.le_big_int p Big_int_Z.unit_big_int then f1 () else
+  let q = Big_int_Z.shift_right_big_int p 1 in
+  if Big_int_Z.eq_big_int (Big_int_Z.and_big_int p Big_int_Z.unit_big_int)
+       Big_int_Z.unit_big_int
+  then f2p1 q else f2p q)
+        (fun q ->
+        (fun p -> Big_int_Z.succ_big_int (Big_int_Z.shift_left_big_int p 1))
+        (succ q))
+        (fun q -> (fun p -> Big_int_Z.shift_left_big_int p 1)
+        (succ q))
+        (fun _ ->
+        (fun p -> Big_int_Z.succ_big_int (Big_int_Z.shift_left_big_int p 1))
+        Big_int_Z.unit_big_int)
+        y)
+      x
+
+  (** val pred_double : Big_int_Z.big_int -> Big_int_Z.big_int **)
+
+  let rec pred_double x =
+    (fun f2p1 f2p f1 p ->
+  if Big_int_Z.le_big_int p Big_int_Z.unit_big_int then f1 () else
+  let q = Big_int_Z.shift_right_big_int p 1 in
+  if Big_int_Z.eq_big_int (Big_int_Z.and_big_int p Big_int_Z.unit_big_int)
+       Big_int_Z.unit_big_int
+  then f2p1 q else f2p q)
+      (fun p ->
+      (fun p -> Big_int_Z.succ_big_int (Big_int_Z.shift_left_big_int p 1))
+      ((fun p -> Big_int_Z.shift_left_big_int p 1) p))
+      (fun p ->
+      (fun p -> Big_int_Z.succ_big_int (Big_int_Z.shift_left_big_int p 1))
+      (pred_double p))
+      (fun _ -> Big_int_Z.unit_big_int)
+      x
+
+  (** val mul :
+      Big_int_Z.big_int -> Big_int_Z.big_int -> Big_int_Z.big_int **)
+
+  let rec mul x y =
+    (fun f2p1 f2p f1 p ->
+  if Big_int_Z.le_big_int p Big_int_Z.unit_big_int then f1 () else
+  let q = Big_int_Z.shift_right_big_int p 1 in
+  if Big_int_Z.eq_big_int (Big_int_Z.and_big_int p Big_int_Z.unit_big_int)
+       Big_int_Z.unit_big_int
+  then f2p1 q else f2p q)
+      (fun p ->
+      add y ((fun p -> Big_int_Z.shift_left_big_int p 1) (mul p y)))
+      (fun p -> (fun p -> Big_int_Z.shift_left_big_int p 1)
+      (mul p y))
+      (fun _ -> y)
+      x
+
+  (** val compare_cont :
+      comparison -> Big_int_Z.big_int -> Big_int_Z.big_int -> comparison **)
+
+  let rec compare_cont r x y =
+    (fun f2p1 f2p f1 p ->
+  if Big_int_Z.le_big_int p Big_int_Z.unit_big_int then f1 () else
+  let q = Big_int_Z.shift_right_big_int p 1 in
+  if Big_int_Z.eq_big_int (Big_int_Z.and_big_int p Big_int_Z.unit_big_int)
+       Big_int_Z.unit_big_int
+  then f2p1 q else f2p q)
+      (fun p ->
+      (fun f2p1 f2p f1 p ->
+  if Big_int_Z.le_big_int p Big_int_Z.unit_big_int then f1 () else
+  let q = Big_int_Z.shift_right_big_int p 1 in
+  if Big_int_Z.eq_big_int (Big_int_Z.and_big_int p Big_int_Z.unit_big_int)
+       Big_int_Z.unit_big_int
+  then f2p1 q else f2p q)
+        (fun q -> compare_cont r p q)
+        (fun q -> compare_cont Gt p q)
+        (fun _ -> Gt)
+        y)
+      (fun p ->
+      (fun f2p1 f2p f1 p ->
+  if Big_int_Z.le_big_int p Big_int_Z.unit_big_int then f1 () else
+  let q = Big_int_Z.shift_right_big_int p 1 in
+  if Big_int_Z.eq_big_int (Big_int_Z.and_big_int p Big_int_Z.unit_big_int)
+       Big_int_Z.unit_big_int
+  then f2p1 q else f2p q)
+        (fun q -> compare_cont Lt p q)
+        (fun q -> compare_cont r p q)
+        (fun _ -> Gt)
+        y)
+      (fun _ ->
+      (fun f2p1 f2p f1 p ->
+  if Big_int_Z.le_big_int p Big_int_Z.unit_big_int then f1 () else
+  let q = Big_int_Z.shift_right_big_int p 1 in
+  if Big_int_Z.eq_big_int (Big_int_Z.and_big_int p Big_int_Z.unit_big_int)
+       Big_int_Z.unit_big_int
+  then f2p1 q else f2p q)
+        (fun _ -> Lt)
+        (fun _ -> Lt)
+        (fun _ -> r)
+        y)
+      x
+
+  (** val compare : Big_int_Z.big_int -> Big_int_Z.big_int -> comparison **)
+
+  let compare =
+    compare_cont Eq
+
+  (** val eqb : Big_int_Z.big_int -> Big_int_Z.big_int -> bool **)
+
+  let rec eqb p q =
+    (fun f2p1 f2p f1 p ->
+  if Big_int_Z.le_big_int p Big_int_Z.unit_big_int then f1 () else
+  let q = Big_int_Z.shift_right_big_int p 1 in
+  if Big_int_Z.eq_big_int (Big_int_Z.and_big_int p Big_int_Z.unit_big_int)
+       Big_int_Z.unit_big_int
+  then f2p1 q else f2p q)
+      (fun p0 ->
+      (fun f2p1 f2p f1 p ->
+  if Big_int_Z.le_big_int p Big_int_Z.unit_big_int then f1 () else
+  let q = Big_int_Z.shift_right_big_int p 1 in
+  if Big_int_Z.eq_big_int (Big_int_Z.and_big_int p Big_int_Z.unit_big_int)
+       Big_int_Z.unit_big_int
+  then f2p1 q else f2p q)
+        (fun q0 -> eqb p0 q0)
+        (fun _ -> false)
+        (fun _ -> false)
+        q)
+      (fun p0 ->
+      (fun f2p1 f2p f1 p ->
+  if Big_int_Z.le_big_int p Big_int_Z.unit_big_int then f1 () else
+  let q = Big_int_Z.shift_right_big_int p 1 in
+  if Big_int_Z.eq_big_int (Big_int_Z.and_big_int p Big_int_Z.unit_big_int)
+       Big_int_Z.unit_big_int
+  then f2p1 q else f2p q)
+        (fun _ -> false)
+        (fun q0 -> eqb p0 q0)
+        (fun _ -> false)
+        q)
+      (fun _ ->
+      (fun f2p1 f2p f1 p ->
+  if Big_int_Z.le_big_int p Big_int_Z.unit_big_int then f1 () else
+  let q = Big_int_Z.shift_right_big_int p 1 in
+  if Big_int_Z.eq_big_int (Big_int_Z.and_big_int p Big_int_Z.unit_big_int)
+       Big_int_Z.unit_big_int
+  then f2p1 q else f2p q)
+        (fun _ -> false)
+        (fun _ -> false)
+        (fun _ -> true)
+        q)
+      p
+ end
+
+module Z =
+ struct
+  (** val double : Big_int_Z.big_int -> Big_int_Z.big_int **)
+
+  let double x =
+    (fun fO fp fn z -> let s = Big_int_Z.sign_big_int z in
+  if s = 0 then fO () else if s > 0 then fp z
+  else fn (Big_int_Z.minus_big_int z))
+      (fun _ -> Big_int_Z.zero_big_int)
+      (fun p -> ((fun p -> Big_int_Z.shift_left_big_int p 1) p))
+      (fun p -> Big_int_Z.minus_big_int
+      ((fun p -> Big_int_Z.shift_left_big_int p 1) p))
+      x
+
+  (** val succ_double : Big_int_Z.big_int -> Big_int_Z.big_int **)
+
+  let succ_double x =
+    (fun fO fp fn z -> let s = Big_int_Z.sign_big_int z in
+  if s = 0 then fO () else if s > 0 then fp z
+  else fn (Big_int_Z.minus_big_int z))
+      (fun _ -> Big_int_Z.unit_big_int)
+      (fun p ->
+      ((fun p -> Big_int_Z.succ_big_int (Big_int_Z.shift_left_big_int p 1))
+      p))
+      (fun p -> Big_int_Z.minus_big_int (Pos.pred_double p))
+      x
+
+  (** val pred_double : Big_int_Z.big_int -> Big_int_Z.big_int **)
+
+  let pred_double x =
+    (fun fO fp fn z -> let s = Big_int_Z.sign_big_int z in
+  if s = 0 then fO () else if s > 0 then fp z
+  else fn (Big_int_Z.minus_big_int z))
+      (fun _ -> Big_int_Z.minus_big_int Big_int_Z.unit_big_int)
+      (fun p -> (Pos.pred_double p))
+      (fun p -> Big_int_Z.minus_big_int
+      ((fun p -> Big_int_Z.succ_big_int (Big_int_Z.shift_left_big_int p 1))
+      p))
+      x
+
+  (** val pos_sub :
+      Big_int_Z.big_int -> Big_int_Z.big_int -> Big_int_Z.big_int **)
+
+  let rec pos_sub x y =
+    (fun f2p1 f2p f1 p ->
+  if Big_int_Z.le_big_int p Big_int_Z.unit_big_int then f1 () else
+  let q = Big_int_Z.shift_right_big_int p 1 in
+  if Big_int_Z.eq_big_int (Big_int_Z.and_big_int p Big_int_Z.unit_big_int)
+       Big_int_Z.unit_big_int
+  then f2p1 q else f2p q)
+      (fun p ->
+      (fun f2p1 f2p f1 p ->
+  if Big_int_Z.le_big_int p Big_int_Z.unit_big_int then f1 () else
+  let q = Big_int_Z.shift_right_big_int p 1 in
+  if Big_int_Z.eq_big_int (Big_int_Z.and_big_int p Big_int_Z.unit_big_int)
+       Big_int_Z.unit_big_int
+  then f2p1 q else f2p q)
+        (fun q -> double (pos_sub p q))
+        (fun q -> succ_double (pos_sub p q))
+        (fun _ -> ((fun p -> Big_int_Z.shift_left_big_int p 1) p))
+        y)
+      (fun p ->
+      (fun f2p1 f2p f1 p ->
+  if Big_int_Z.le_big_int p Big_int_Z.unit_big_int then f1 () else
+  let q = Big_int_Z.shift_right_big_int p 1 in
+  if Big_int_Z.eq_big_int (Big_int_Z.and_big_int p Big_int_Z.unit_big_int)
+       Big_int_Z.unit_big_int
+  then f2p1 q else f2p q)
+        (fun q -> pred_double (pos_sub p q))
+        (fun q -> double (pos_sub p q))
+        (fun _ -> (Pos.pred_double p))
+        y)
+      (fun _ ->
+      (fun f2p1 f2p f1 p ->
+  if Big_int_Z.le_big_int p Big_int_Z.unit_big_int then f1 () else
+  let q = Big_int_Z.shift_right_big_int p 1 in
+  if Big_int_Z.eq_big_int (Big_int_Z.and_big_int p Big_int_Z.unit_big_int)
+       Big_int_Z.unit_big_int
+  then f2p1 q else f2p q)
+        (fun q -> Big_int_Z.minus_big_int
+        ((fun p -> Big_int_Z.shift_left_big_int p 1) q))
+        (fun q -> Big_int_Z.minus_big_int (Pos.pred_double q))
+        (fun _ -> Big_int_Z.zero_big_int)
+        y)
+      x
+
+  (** val add :
+      Big_int_Z.big_int -> Big_int_Z.big_int -> Big_int_Z.big_int **)
+
+  let add = Big_int_Z.add_big_int
+
+  (** val opp : Big_int_Z.big_int -> Big_int_Z.big_int **)
+
+  let opp = Big_int_Z.minus_big_int
+
+  (** val sub :
+      Big_int_Z.big_int -> Big_int_Z.big_int -> Big_int_Z.big_int **)
+
+  let sub = Big_int_Z.sub_big_int
+
+  (** val mul :
+      Big_int_Z.big_int -> Big_int_Z.big_int -> Big_int_Z.big_int **)
+
+  let mul = Big_int_Z.mult_big_int
+
+  (** val compare : Big_int_Z.big_int -> Big_int_Z.big_int -> comparison **)
+
+  let compare = (fun x y -> let s = Big_int_Z.compare_big_int x y in
+  if s = 0 then Eq else if s < 0 then Lt else Gt)
+
+  (** val leb : Big_int_Z.big_int -> Big_int_Z.big_int -> bool **)
+
+  let leb x y =
+    match compare x y with
+    | Gt -> false
+    | _ -> true
+
+  (** val ltb : Big_int_Z.big_int -> Big_int_Z.big_int -> bool **)
+
+  let ltb x y =
+    match compare x y with
+    | Lt -> true
+    | _ -> false
+
+  (** val eqb : Big_int_Z.big_int -> Big_int_Z.big_int -> bool **)
+
+  let eqb = Big_int_Z.eq_big_int
+
+  (** val pos_div_eucl :
+      Big_int_Z.big_int -> Big_int_Z.big_int ->
+      Big_int_Z.big_int * Big_int_Z.big_int **)
+
+  let rec pos_div_eucl a b =
+    (fun f2p1 f2p f1 p ->
+  if Big_int_Z.le_big_int p Big_int_Z.unit_big_int then f1 () else
+  let q = Big_int_Z.shift_right_big_int p 1 in
+  if Big_int_Z.eq_big_int (Big_int_Z.and_big_int p Big_int_Z.unit_big_int)
+       Big_int_Z.unit_big_int
+  then f2p1 q else f2p q)
+      (fun a' ->
+      let (q, r) = pos_div_eucl a' b in
+      let r' =
+        add
+          (mul ((fun p -> Big_int_Z.shift_left_big_int p 1)
+            Big_int_Z.unit_big_int) r)
+          Big_int_Z.unit_big_int
+      in
+      if ltb r' b
+      then ((mul ((fun p -> Big_int_Z.shift_left_big_int p 1)
+              Big_int_Z.unit_big_int) q),
+             r')
+      else ((add
+              (mul ((fun p -> Big_int_Z.shift_left_big_int p 1)
+                Big_int_Z.unit_big_int) q)
+              Big_int_Z.unit_big_int),
+             (sub r' b)))
+      (fun a' ->
+      let (q, r) = pos_div_eucl a' b in
+      let r' =
+        mul ((fun p -> Big_int_Z.shift_left_big_int p 1)
+          Big_int_Z.unit_big_int) r
+      in
+      if ltb r' b
+      then ((mul ((fun p -> Big_int_Z.shift_left_big_int p 1)
+              Big_int_Z.unit_big_int) q),
+             r')
+      else ((add
+              (mul ((fun p -> Big_int_Z.shift_left_big_int p 1)
+                Big_int_Z.unit_big_int) q)
+              Big_int_Z.unit_big_int),
+             (sub r' b)))
+      (fun _ ->
+      if leb ((fun p -> Big_int_Z.shift_left_big_int p 1)
+           Big_int_Z.unit_big_int) b
+      then (Big_int_Z.zero_big_int, Big_int_Z.unit_big_int)
+      else (Big_int_Z.unit_big_int, Big_int_Z.zero_big_int))
+      a
+
+  (** val div_eucl :
+      Big_int_Z.big_int -> Big_int_Z.big_int ->
+      Big_int_Z.big_int * Big_int_Z.big_int **)
+
+  let div_eucl = Big_int_Z.(fun x y ->
+  match sign_big_int y with
+  | 0 -> (zero_big_int, x)
+  | 1 -> quomod_big_int x y
+  | _ -> let (q, r) = quomod_big_int (add_int_big_int (-1) x) y in
+          (add_int_big_int (-1) q, add_big_int (add_int_big_int 1 y) r))
+
+  (** val div :
+      Big_int_Z.big_int -> Big_int_Z.big_int -> Big_int_Z.big_int **)
+
+  let div = Big_int_Z.(fun x y ->
+  match sign_big_int y with
+  | 0 -> zero_big_int
+  | 1 -> div_big_int x y
+  | _ -> add_int_big_int (-1) (div_big_int (add_int_big_int (-1) x) y))
+
+  (** val modulo :
+      Big_int_Z.big_int -> Big_int_Z.big_int -> Big_int_Z.big_int **)
+
+  let modulo = Big_int_Z.(fun x y ->
+  match sign_big_int y with
+  | 0 -> x
+  | 1 -> mod_big_int x y
+  | _ -> add_big_int y (add_int_big_int 1 (mod_big_int (add_int_big_int (-1) x) y)))
+ end
+
+(** val map : ('a1 -> 'a2) -> 'a1 list -> 'a2 list **)
+
+let rec map f = function
+| [] -> []
+| a :: l0 -> (f a) :: (map f l0)
+
+(** val nth_error : 'a1 list -> int -> 'a1 option **)
+
+let rec nth_error l n =
+  (fun fO fS n -> if n=0 then fO () else fS (n-1))
+    (fun _ -> match l with
+              | [] -> None
+              | x :: _ -> Some x)
+    (fun n0 -> match l with
+               | [] -> None
+               | _ :: l' -> nth_error l' n0)
+    n
+
+(** val remove : ('a1 -> 'a1 -> bool) -> 'a1 -> 'a1 list -> 'a1 list **)
+
+let rec remove eq_dec x = function
+| [] -> []
+| y :: tl ->
+  if eq_dec x y then remove eq_dec x tl else y :: (remove eq_dec x tl)
+
+(** val concat : 'a1 list list -> 'a1 list **)
+
+let rec concat = function
+| [] -> []
+| x :: l0 -> app x (concat l0)
+
+(** val fold_left : ('a1 -> 'a2 -> 'a1) -> 'a2 list -> 'a1 -> 'a1 **)
+
+let rec fold_left f l a0 =
+  match l with
+  | [] -> a0
+  | b :: l0 -> fold_left f l0 (f a0 b)
+
+(** val existsb : ('a1 -> bool) -> 'a1 list -> bool **)
+
+let rec existsb f = function
+| [] -> false
+| a :: l0 -> (||) (f a) (existsb f l0)
+
+(** val forallb : ('a1 -> bool) -> 'a1 list -> bool **)
+
+let rec forallb f = function
+| [] -> true
+| a :: l0 -> (&&) (f a) (forallb f l0)
+
+(** val filter : ('a1 -> bool) -> 'a1 list -> 'a1 list **)
+
+let rec filter f = function
+| [] -> []
+| x :: l0 -> if f x then x :: (filter f l0) else filter f l0
+
+type ty =
+| TInt
+| TBool
+| TNone
+| TClass of int
+| TOptional of int
+
+type exc =
+| BaseException
+| Exception
+| ArithmeticError
+| ZeroDivisionError
+| NameError
+| UnboundLocalError
+| TypeError
+| ValueError
+
+(** val exc_beq : exc -> exc -> bool **)
+
+let exc_beq x y =
+  match x with
+  | BaseException -> (match y with
+                      | BaseException -> true
+                      | _ -> false)
+  | Exception -> (match y with
+                  | Exception -> true
+                  | _ -> false)
+  | ArithmeticError -> (match y with
+                        | ArithmeticError -> true
+                        | _ -> false)
+  | ZeroDivisionError -> (match y with
+                          | ZeroDivisionError -> true
+                          | _ -> false)
+  | NameError -> (match y with
+                  | NameError -> true
+                  | _ -> false)
+  | UnboundLocalError -> (match y with
+                          | UnboundLocalError -> true
+                          | _ -> false)
+  | TypeError -> (match y with
+                  | TypeError -> true
+                  | _ -> false)
+  | ValueError -> (match y with
+                   | ValueError -> true
+                   | _ -> false)
+
+(** val exc_mro : exc -> exc list **)
+
+let exc_mro = function
+| BaseException -> BaseException :: []
+| Exception -> Exception :: (BaseException :: [])
+| ZeroDivisionError ->
+  ZeroDivisionError :: (ArithmeticError :: (Exception :: (BaseException :: [])))
+| UnboundLocalError ->
+  UnboundLocalError :: (NameError :: (Exception :: (BaseException :: [])))
+| x0 -> x0 :: (Exception :: (BaseException :: []))
+
+type callee =
+| Func of int
+| Ctor of int
+
+type binop =
+| Add
+| Sub
+| Mult
+| FloorDiv
+| Mod
+
+type cmpop =
+| Eq0
+| NotEq
+| Lt0
+| LtE
+| Gt0
+| GtE
+
+type expr =
+| Int of Big_int_Z.big_int
+| Bool of bool
+| None_
+| Local of int
+| Arith of binop * expr * expr
+| Neg of expr
+| Not of expr
+| Compare of cmpop * expr * expr
+| And of expr * expr
+| Or of expr * expr
+| IfExp of expr * expr * expr
+| Call of callee * expr list
+| Field of expr * int * int
+| IsNone of expr * bool
+| NotNone of expr
+
+type stmt =
+| Assign of int * expr
+| SetField of expr * int * int * expr
+| ExprStmt of expr
+| If of expr * stmt list * stmt list
+| While of expr * stmt list
+| ForRange of int * expr * expr * Big_int_Z.big_int * stmt list
+| Print of expr list
+| Return of expr option
+| Raise of exc
+| Try of stmt list * (exc list * stmt list) list * stmt list * stmt list
+| Break
+| Continue
+| Pass
+
+type func = { fparams : ty list; fextra : ty list; fret : ty;
+              fbody : stmt list }
+
+(** val flocals : func -> ty list **)
+
+let flocals f =
+  app f.fparams f.fextra
+
+type cls = ty list
+  (* singleton inductive, whose constructor was Build_cls *)
+
+type program = { classes : cls list; funcs : func list }
+
+type value =
+| VInt of Big_int_Z.big_int
+| VBool of bool
+| VNone
+| VRef of int
+
+type store = int -> value option
+
+(** val empty_store : store **)
+
+let empty_store _ =
+  None
+
+(** val update : store -> int -> value -> store **)
+
+let update st x v y =
+  if (=) y x then Some v else st y
+
+type obj = int * value list
+
+type heap = { objs : obj list; out : value list list }
+
+(** val empty_heap : heap **)
+
+let empty_heap =
+  { objs = []; out = [] }
+
+(** val alloc : heap -> obj -> heap **)
+
+let alloc h o =
+  { objs = (app h.objs (o :: [])); out = h.out }
+
+(** val emit : heap -> value list -> heap **)
+
+let emit h vs =
+  { objs = h.objs; out = (vs :: h.out) }
+
+type 'a outcome =
+| Ok of 'a
+| Exn of exc * heap
+| Timeout
+| Stuck
+
+(** val set_nth : 'a1 list -> int -> 'a1 -> 'a1 list **)
+
+let rec set_nth l i a =
+  match l with
+  | [] -> []
+  | x :: l' ->
+    ((fun fO fS n -> if n=0 then fO () else fS (n-1))
+       (fun _ -> a :: l')
+       (fun i' -> x :: (set_nth l' i' a))
+       i)
+
+type result =
+| RNormal of store * heap
+| RBreak of store * heap
+| RContinue of store * heap
+| RReturn of value * store * heap
+| RRaise of exc * store * heap
+
+(** val res_state : result -> store * heap **)
+
+let res_state = function
+| RNormal (st, h) -> (st, h)
+| RBreak (st, h) -> (st, h)
+| RContinue (st, h) -> (st, h)
+| RReturn (_, st, h) -> (st, h)
+| RRaise (_, st, h) -> (st, h)
+
+(** val with_state : result -> store -> heap -> result **)
+
+let with_state r st h =
+  match r with
+  | RNormal (_, _) -> RNormal (st, h)
+  | RBreak (_, _) -> RBreak (st, h)
+  | RContinue (_, _) -> RContinue (st, h)
+  | RReturn (v, _, _) -> RReturn (v, st, h)
+  | RRaise (x, _, _) -> RRaise (x, st, h)
+
+(** val handles : exc list -> exc -> bool **)
+
+let handles cs x =
+  existsb (fun c -> existsb (exc_beq c) (exc_mro x)) cs
+
+(** val find_handler :
+    exc -> (exc list * stmt list) list -> stmt list option **)
+
+let rec find_handler x = function
+| [] -> None
+| p :: hs' ->
+  let (cs, b) = p in if handles cs x then Some b else find_handler x hs'
+
+(** val bind : 'a1 outcome -> ('a1 -> 'a2 outcome) -> 'a2 outcome **)
+
+let bind o k =
+  match o with
+  | Ok a -> k a
+  | Exn (x, h) -> Exn (x, h)
+  | Timeout -> Timeout
+  | Stuck -> Stuck
+
+(** val bind_s :
+    store -> 'a1 outcome -> ('a1 -> result outcome) -> result outcome **)
+
+let bind_s st o k =
+  match o with
+  | Ok a -> k a
+  | Exn (x, h) -> Ok (RRaise (x, st, h))
+  | Timeout -> Timeout
+  | Stuck -> Stuck
+
+(** val eval_arith :
+    heap -> binop -> Big_int_Z.big_int -> Big_int_Z.big_int -> value outcome **)
+
+let eval_arith h op a b =
+  match op with
+  | Add -> Ok (VInt (Z.add a b))
+  | Sub -> Ok (VInt (Z.sub a b))
+  | Mult -> Ok (VInt (Z.mul a b))
+  | FloorDiv ->
+    if Z.eqb b Big_int_Z.zero_big_int
+    then Exn (ZeroDivisionError, h)
+    else Ok (VInt (Z.div a b))
+  | Mod ->
+    if Z.eqb b Big_int_Z.zero_big_int
+    then Exn (ZeroDivisionError, h)
+    else Ok (VInt (Z.modulo a b))
+
+(** val eval_compare :
+    cmpop -> Big_int_Z.big_int -> Big_int_Z.big_int -> bool **)
+
+let eval_compare op a b =
+  match op with
+  | Eq0 -> Z.eqb a b
+  | NotEq -> negb (Z.eqb a b)
+  | Lt0 -> Z.ltb a b
+  | LtE -> Z.leb a b
+  | Gt0 -> Z.ltb b a
+  | GtE -> Z.leb b a
+
+(** val bind_args : int -> value list -> store -> store **)
+
+let rec bind_args i vs st =
+  match vs with
+  | [] -> st
+  | v :: vs' -> bind_args (Stdlib.Int.succ i) vs' (update st i v)
+
+(** val read_field : heap -> value -> int -> value outcome **)
+
+let read_field h o i =
+  match o with
+  | VRef l ->
+    (match nth_error h.objs l with
+     | Some o0 ->
+       let (_, vs) = o0 in
+       (match nth_error vs i with
+        | Some v -> Ok v
+        | None -> Stuck)
+     | None -> Stuck)
+  | _ -> Stuck
+
+(** val write_field : heap -> value -> int -> value -> heap outcome **)
+
+let write_field h o i v =
+  match o with
+  | VRef l ->
+    (match nth_error h.objs l with
+     | Some o0 ->
+       let (c, vs) = o0 in
+       if Nat.ltb i (length vs)
+       then Ok { objs = (set_nth h.objs l (c, (set_nth vs i v))); out =
+              h.out }
+       else Stuck
+     | None -> Stuck)
+  | _ -> Stuck
+
+(** val call :
+    program -> int -> int -> value list -> heap -> (value * heap) outcome **)
+
+let call p =
+  let rec eval_expr fuel st h e =
+    (fun fO fS n -> if n=0 then fO () else fS (n-1))
+      (fun _ -> Timeout)
+      (fun fuel' ->
+      match e with
+      | Int n -> Ok ((VInt n), h)
+      | Bool b -> Ok ((VBool b), h)
+      | None_ -> Ok (VNone, h)
+      | Local x ->
+        (match st x with
+         | Some v -> Ok (v, h)
+         | None -> Exn (UnboundLocalError, h))
+      | Arith (op, a, b) ->
+        bind (eval_expr fuel' st h a) (fun pat ->
+          let (va, h1) = pat in
+          bind (eval_expr fuel' st h1 b) (fun pat0 ->
+            let (vb, h2) = pat0 in
+            (match va with
+             | VInt na ->
+               (match vb with
+                | VInt nb ->
+                  bind (eval_arith h2 op na nb) (fun v -> Ok (v, h2))
+                | _ -> Stuck)
+             | _ -> Stuck)))
+      | Neg a ->
+        bind (eval_expr fuel' st h a) (fun pat ->
+          let (va, h1) = pat in
+          (match va with
+           | VInt n -> Ok ((VInt (Z.opp n)), h1)
+           | _ -> Stuck))
+      | Not a ->
+        bind (eval_expr fuel' st h a) (fun pat ->
+          let (va, h1) = pat in
+          (match va with
+           | VBool b -> Ok ((VBool (negb b)), h1)
+           | _ -> Stuck))
+      | Compare (op, a, b) ->
+        bind (eval_expr fuel' st h a) (fun pat ->
+          let (va, h1) = pat in
+          bind (eval_expr fuel' st h1 b) (fun pat0 ->
+            let (vb, h2) = pat0 in
+            (match va with
+             | VInt na ->
+               (match vb with
+                | VInt nb -> Ok ((VBool (eval_compare op na nb)), h2)
+                | _ -> Stuck)
+             | _ -> Stuck)))
+      | And (a, b) ->
+        bind (eval_expr fuel' st h a) (fun pat ->
+          let (va, h1) = pat in
+          (match va with
+           | VBool b0 ->
+             if b0 then eval_expr fuel' st h1 b else Ok ((VBool false), h1)
+           | _ -> Stuck))
+      | Or (a, b) ->
+        bind (eval_expr fuel' st h a) (fun pat ->
+          let (va, h1) = pat in
+          (match va with
+           | VBool b0 ->
+             if b0 then Ok ((VBool true), h1) else eval_expr fuel' st h1 b
+           | _ -> Stuck))
+      | IfExp (c, a, b) ->
+        bind (eval_expr fuel' st h c) (fun pat ->
+          let (vc, h1) = pat in
+          (match vc with
+           | VBool b0 ->
+             if b0 then eval_expr fuel' st h1 a else eval_expr fuel' st h1 b
+           | _ -> Stuck))
+      | Call (f0, args) ->
+        (match f0 with
+         | Func f ->
+           bind (eval_args fuel' st h args) (fun pat ->
+             let (vs, h1) = pat in call0 fuel' f vs h1)
+         | Ctor c ->
+           bind (eval_args fuel' st h args) (fun pat ->
+             let (vs, h1) = pat in
+             (match nth_error p.classes c with
+              | Some k ->
+                if (=) (length vs) (length k)
+                then Ok ((VRef (length h1.objs)), (alloc h1 (c, vs)))
+                else Stuck
+              | None -> Stuck)))
+      | Field (o, _, i) ->
+        bind (eval_expr fuel' st h o) (fun pat ->
+          let (vo, h1) = pat in
+          bind (read_field h1 vo i) (fun v -> Ok (v, h1)))
+      | IsNone (a, is_) ->
+        bind (eval_expr fuel' st h a) (fun pat ->
+          let (va, h1) = pat in
+          (match va with
+           | VNone -> Ok ((VBool is_), h1)
+           | VRef _ -> Ok ((VBool (negb is_)), h1)
+           | _ -> Stuck))
+      | NotNone a ->
+        bind (eval_expr fuel' st h a) (fun pat ->
+          let (va, h1) = pat in
+          (match va with
+           | VNone -> Exn (TypeError, h1)
+           | VRef _ -> Ok (va, h1)
+           | _ -> Stuck)))
+      fuel
+  and eval_args fuel st h es =
+    (fun fO fS n -> if n=0 then fO () else fS (n-1))
+      (fun _ -> Timeout)
+      (fun fuel' ->
+      match es with
+      | [] -> Ok ([], h)
+      | e :: es' ->
+        bind (eval_expr fuel' st h e) (fun pat ->
+          let (v, h1) = pat in
+          bind (eval_args fuel' st h1 es') (fun pat0 ->
+            let (vs, h2) = pat0 in Ok ((v :: vs), h2))))
+      fuel
+  and exec_stmt fuel st h s =
+    (fun fO fS n -> if n=0 then fO () else fS (n-1))
+      (fun _ -> Timeout)
+      (fun fuel' ->
+      match s with
+      | Assign (x, e) ->
+        bind_s st (eval_expr fuel' st h e) (fun pat ->
+          let (v, h1) = pat in Ok (RNormal ((update st x v), h1)))
+      | SetField (o, _, i, e) ->
+        bind_s st (eval_expr fuel' st h o) (fun pat ->
+          let (vo, h1) = pat in
+          bind_s st (eval_expr fuel' st h1 e) (fun pat0 ->
+            let (v, h2) = pat0 in
+            bind (write_field h2 vo i v) (fun h3 -> Ok (RNormal (st, h3)))))
+      | ExprStmt e ->
+        bind_s st (eval_expr fuel' st h e) (fun pat ->
+          let (_, h1) = pat in Ok (RNormal (st, h1)))
+      | If (c, s1, s2) ->
+        bind_s st (eval_expr fuel' st h c) (fun pat ->
+          let (vc, h1) = pat in
+          (match vc with
+           | VBool b ->
+             if b
+             then exec_stmts fuel' st h1 s1
+             else exec_stmts fuel' st h1 s2
+           | _ -> Stuck))
+      | While (c, body) ->
+        bind_s st (eval_expr fuel' st h c) (fun pat ->
+          let (vc, h1) = pat in
+          (match vc with
+           | VBool b ->
+             if b
+             then bind (exec_stmts fuel' st h1 body) (fun r ->
+                    match r with
+                    | RNormal (st', h') ->
+                      exec_stmt fuel' st' h' (While (c, body))
+                    | RBreak (st', h') -> Ok (RNormal (st', h'))
+                    | RContinue (st', h') ->
+                      exec_stmt fuel' st' h' (While (c, body))
+                    | x -> Ok x)
+             else Ok (RNormal (st, h1))
+           | _ -> Stuck))
+      | ForRange (x, a, b, step, body) ->
+        bind_s st (eval_expr fuel' st h a) (fun pat ->
+          let (va, h1) = pat in
+          bind_s st (eval_expr fuel' st h1 b) (fun pat0 ->
+            let (vb, h2) = pat0 in
+            (match va with
+             | VInt i ->
+               (match vb with
+                | VInt j ->
+                  if Z.eqb step Big_int_Z.zero_big_int
+                  then Ok (RRaise (ValueError, st, h2))
+                  else if if Z.ltb Big_int_Z.zero_big_int step
+                          then Z.ltb i j
+                          else Z.ltb j i
+                       then bind
+                              (exec_stmts fuel' (update st x (VInt i)) h2
+                                body)
+                              (fun r ->
+                              match r with
+                              | RNormal (st', h') ->
+                                exec_stmt fuel' st' h' (ForRange (x, (Int
+                                  (Z.add i step)), (Int j), step, body))
+                              | RBreak (st', h') -> Ok (RNormal (st', h'))
+                              | RContinue (st', h') ->
+                                exec_stmt fuel' st' h' (ForRange (x, (Int
+                                  (Z.add i step)), (Int j), step, body))
+                              | x0 -> Ok x0)
+                       else Ok (RNormal (st, h2))
+                | _ -> Stuck)
+             | _ -> Stuck)))
+      | Print args ->
+        bind_s st (eval_args fuel' st h args) (fun pat ->
+          let (vs, h1) = pat in Ok (RNormal (st, (emit h1 vs))))
+      | Return e0 ->
+        (match e0 with
+         | Some e ->
+           bind_s st (eval_expr fuel' st h e) (fun pat ->
+             let (v, h1) = pat in Ok (RReturn (v, st, h1)))
+         | None -> Ok (RReturn (VNone, st, h)))
+      | Raise x -> Ok (RRaise (x, st, h))
+      | Try (body, hs, orelse, fin) ->
+        bind
+          (bind (exec_stmts fuel' st h body) (fun r0 ->
+            match r0 with
+            | RNormal (st1, h1) -> exec_stmts fuel' st1 h1 orelse
+            | RRaise (x, st1, h1) ->
+              (match find_handler x hs with
+               | Some hb -> exec_stmts fuel' st1 h1 hb
+               | None -> Ok r0)
+            | _ -> Ok r0))
+          (fun r ->
+          let (st1, h1) = res_state r in
+          bind (exec_stmts fuel' st1 h1 fin) (fun rf ->
+            match rf with
+            | RNormal (st2, h2) -> Ok (with_state r st2 h2)
+            | _ -> Ok rf))
+      | Break -> Ok (RBreak (st, h))
+      | Continue -> Ok (RContinue (st, h))
+      | Pass -> Ok (RNormal (st, h)))
+      fuel
+  and exec_stmts fuel st h ss =
+    (fun fO fS n -> if n=0 then fO () else fS (n-1))
+      (fun _ -> Timeout)
+      (fun fuel' ->
+      match ss with
+      | [] -> Ok (RNormal (st, h))
+      | s :: ss' ->
+        bind (exec_stmt fuel' st h s) (fun r ->
+          match r with
+          | RNormal (st', h') -> exec_stmts fuel' st' h' ss'
+          | _ -> Ok r))
+      fuel
+  and call0 fuel f vs h =
+    (fun fO fS n -> if n=0 then fO () else fS (n-1))
+      (fun _ -> Timeout)
+      (fun fuel' ->
+      match nth_error p.funcs f with
+      | Some fn ->
+        if (=) (length vs) (length fn.fparams)
+        then bind (exec_stmts fuel' (bind_args 0 vs empty_store) h fn.fbody)
+               (fun r ->
+               match r with
+               | RNormal (_, h') -> Ok (VNone, h')
+               | RReturn (v, _, h') -> Ok (v, h')
+               | RRaise (x, _, h') -> Exn (x, h')
+               | _ -> Stuck)
+        else Stuck
+      | None -> Stuck)
+      fuel
+  in call0
+
+type sig0 = ty list * ty
+
+(** val fsig : func -> sig0 **)
+
+let fsig f =
+  (f.fparams, f.fret)
+
+(** val sigs : program -> sig0 list **)
+
+let sigs p =
+  map fsig p.funcs
+
+(** val field_ty : cls list -> int -> int -> ty option **)
+
+let field_ty cl c i =
+  match nth_error cl c with
+  | Some k -> nth_error k i
+  | None -> None
+
+(** val narrow : bool -> expr -> int list **)
+
+let rec narrow b = function
+| Not a -> narrow (negb b) a
+| And (a, c) -> if b then app (narrow true a) (narrow true c) else []
+| Or (a, c) -> if b then [] else app (narrow false a) (narrow false c)
+| IsNone (a, is_) ->
+  (match a with
+   | Local x -> if eqb b is_ then [] else x :: []
+   | _ -> [])
+| _ -> []
+
+(** val is_class : ty -> bool **)
+
+let is_class = function
+| TClass _ -> true
+| _ -> false
+
+(** val assign_narrow : int -> ty -> int list -> int list **)
+
+let assign_narrow x t n =
+  app (if is_class t then x :: [] else []) (remove (=) x n)
+
+type loop_ctx = (int list * int list) option
+
+(** val ty_eqb : ty -> ty -> bool **)
+
+let ty_eqb a b =
+  match a with
+  | TInt -> (match b with
+             | TInt -> true
+             | _ -> false)
+  | TBool -> (match b with
+              | TBool -> true
+              | _ -> false)
+  | TNone -> (match b with
+              | TNone -> true
+              | _ -> false)
+  | TClass c -> (match b with
+                 | TClass d -> (=) c d
+                 | _ -> false)
+  | TOptional c -> (match b with
+                    | TOptional d -> (=) c d
+                    | _ -> false)
+
+(** val subb : ty -> ty -> bool **)
+
+let subb t t' =
+  (||) (ty_eqb t t')
+    (match t with
+     | TNone -> (match t' with
+                 | TOptional _ -> true
+                 | _ -> false)
+     | TClass c -> (match t' with
+                    | TOptional d -> (=) c d
+                    | _ -> false)
+     | _ -> false)
+
+(** val join : ty -> ty -> ty option **)
+
+let join a b =
+  if subb a b
+  then Some b
+  else if subb b a
+       then Some a
+       else (match a with
+             | TNone ->
+               (match b with
+                | TClass c -> Some (TOptional c)
+                | _ -> None)
+             | TClass c ->
+               (match b with
+                | TNone -> Some (TOptional c)
+                | _ -> None)
+             | _ -> None)
+
+(** val mem : int -> int list -> bool **)
+
+let mem x l =
+  existsb ((=) x) l
+
+(** val incl_b : int list -> int list -> bool **)
+
+let incl_b a b =
+  forallb (fun x -> mem x b) a
+
+(** val inter : int list -> int list -> int list **)
+
+let inter a b =
+  filter (fun x -> mem x b) a
+
+(** val assigned_stmt : stmt -> int list **)
+
+let rec assigned_stmt s =
+  let go =
+    let rec go = function
+    | [] -> []
+    | x :: l' -> app (assigned_stmt x) (go l')
+    in go
+  in
+  (match s with
+   | Assign (x, _) -> x :: []
+   | If (_, s1, s2) -> app (go s1) (go s2)
+   | While (_, body) -> go body
+   | ForRange (x, _, _, _, body) -> x :: (go body)
+   | Try (body, hs, orelse, fin) ->
+     app (go body)
+       (app (concat (map (fun hd -> go (snd hd)) hs))
+         (app (go orelse) (go fin)))
+   | _ -> [])
+
+(** val assigned : stmt list -> int list **)
+
+let rec assigned = function
+| [] -> []
+| x :: l' -> app (assigned_stmt x) (assigned l')
+
+(** val loop_inv : int list -> stmt list -> int list **)
+
+let loop_inv n body =
+  filter (fun x -> negb (mem x (assigned body))) n
+
+(** val range_inv : int list -> int -> stmt list -> int list **)
+
+let range_inv n x body =
+  filter (fun y -> negb ((=) y x)) (loop_inv n body)
+
+(** val printable_b : ty -> bool **)
+
+let printable_b = function
+| TClass _ -> false
+| TOptional _ -> false
+| _ -> true
+
+(** val check_expr :
+    cls list -> sig0 list -> ty list -> int list -> expr -> ty option **)
+
+let rec check_expr cl sg locals n e =
+  let args_ok =
+    let rec args_ok es ts =
+      match es with
+      | [] -> (match ts with
+               | [] -> true
+               | _ :: _ -> false)
+      | e' :: es' ->
+        (match ts with
+         | [] -> false
+         | t :: ts' ->
+           (match check_expr cl sg locals n e' with
+            | Some t' -> (&&) (subb t' t) (args_ok es' ts')
+            | None -> false))
+    in args_ok
+  in
+  (match e with
+   | Int _ -> Some TInt
+   | Bool _ -> Some TBool
+   | None_ -> Some TNone
+   | Local x ->
+     (match nth_error locals x with
+      | Some t0 ->
+        (match t0 with
+         | TOptional c ->
+           if mem x n then Some (TClass c) else Some (TOptional c)
+         | x0 -> Some x0)
+      | None -> None)
+   | Arith (_, a, b) ->
+     (match check_expr cl sg locals n a with
+      | Some t ->
+        (match t with
+         | TInt ->
+           (match check_expr cl sg locals n b with
+            | Some t0 -> (match t0 with
+                          | TInt -> Some TInt
+                          | _ -> None)
+            | None -> None)
+         | _ -> None)
+      | None -> None)
+   | Neg a ->
+     (match check_expr cl sg locals n a with
+      | Some t -> (match t with
+                   | TInt -> Some TInt
+                   | _ -> None)
+      | None -> None)
+   | Not a ->
+     (match check_expr cl sg locals n a with
+      | Some t -> (match t with
+                   | TBool -> Some TBool
+                   | _ -> None)
+      | None -> None)
+   | Compare (_, a, b) ->
+     (match check_expr cl sg locals n a with
+      | Some t ->
+        (match t with
+         | TInt ->
+           (match check_expr cl sg locals n b with
+            | Some t0 -> (match t0 with
+                          | TInt -> Some TBool
+                          | _ -> None)
+            | None -> None)
+         | _ -> None)
+      | None -> None)
+   | And (a, b) ->
+     (match check_expr cl sg locals n a with
+      | Some t ->
+        (match t with
+         | TBool ->
+           (match check_expr cl sg locals (app (narrow true a) n) b with
+            | Some t0 -> (match t0 with
+                          | TBool -> Some TBool
+                          | _ -> None)
+            | None -> None)
+         | _ -> None)
+      | None -> None)
+   | Or (a, b) ->
+     (match check_expr cl sg locals n a with
+      | Some t ->
+        (match t with
+         | TBool ->
+           (match check_expr cl sg locals (app (narrow false a) n) b with
+            | Some t0 -> (match t0 with
+                          | TBool -> Some TBool
+                          | _ -> None)
+            | None -> None)
+         | _ -> None)
+      | None -> None)
+   | IfExp (c, a, b) ->
+     (match check_expr cl sg locals n c with
+      | Some t ->
+        (match t with
+         | TBool ->
+           (match check_expr cl sg locals (app (narrow true c) n) a with
+            | Some ta ->
+              (match check_expr cl sg locals (app (narrow false c) n) b with
+               | Some tb -> join ta tb
+               | None -> None)
+            | None -> None)
+         | _ -> None)
+      | None -> None)
+   | Call (f0, args) ->
+     (match f0 with
+      | Func f ->
+        (match nth_error sg f with
+         | Some s ->
+           let (ps, r) = s in if args_ok args ps then Some r else None
+         | None -> None)
+      | Ctor c ->
+        (match nth_error cl c with
+         | Some k -> if args_ok args k then Some (TClass c) else None
+         | None -> None))
+   | Field (o, c, i) ->
+     (match check_expr cl sg locals n o with
+      | Some t ->
+        (match t with
+         | TClass d -> if (=) d c then field_ty cl c i else None
+         | _ -> None)
+      | None -> None)
+   | IsNone (a, _) ->
+     (match check_expr cl sg locals n a with
+      | Some t -> (match t with
+                   | TInt -> None
+                   | TBool -> None
+                   | _ -> Some TBool)
+      | None -> None)
+   | NotNone a ->
+     (match check_expr cl sg locals n a with
+      | Some t ->
+        (match t with
+         | TClass c -> Some (TClass c)
+         | TOptional c -> Some (TClass c)
+         | _ -> None)
+      | None -> None))
+
+(** val check_against :
+    cls list -> sig0 list -> ty list -> int list -> expr -> ty -> bool **)
+
+let check_against cl sg locals n e t =
+  match check_expr cl sg locals n e with
+  | Some t' -> subb t' t
+  | None -> false
+
+(** val check_class :
+    cls list -> sig0 list -> ty list -> int list -> expr -> int -> bool **)
+
+let check_class cl sg locals n e c =
+  match check_expr cl sg locals n e with
+  | Some t -> (match t with
+               | TClass d -> (=) d c
+               | _ -> false)
+  | None -> false
+
+(** val join_narrow : int list -> bool -> int list -> bool -> int list **)
+
+let join_narrow n1 a1 n2 a2 =
+  if a1 then n2 else if a2 then n1 else inter n1 n2
+
+(** val join_all : (int list * bool) list -> int list **)
+
+let join_all rs =
+  match filter (fun r -> negb (snd r)) rs with
+  | [] -> []
+  | p :: rest ->
+    let (n1, _) = p in fold_left (fun acc r -> inter acc (fst r)) rest n1
+
+(** val fin_loop_ok :
+    loop_ctx -> (int list * bool) option -> (int list * bool) option -> bool **)
+
+let fin_loop_ok lp rb rc =
+  match lp with
+  | Some p ->
+    let (lc, lb) = p in
+    (match rb with
+     | Some p0 ->
+       let (nfb, afb) = p0 in
+       (match rc with
+        | Some p1 ->
+          let (nfc, afc) = p1 in
+          (&&) ((||) afb (incl_b lb nfb)) ((||) afc (incl_b lc nfc))
+        | None -> false)
+     | None -> false)
+  | None -> true
+
+(** val loop_lb : loop_ctx -> int list **)
+
+let loop_lb = function
+| Some p -> let (_, lb) = p in lb
+| None -> []
+
+(** val loop_lc : loop_ctx -> int list **)
+
+let loop_lc = function
+| Some p -> let (lc, _) = p in lc
+| None -> []
+
+(** val handlers_ok : int list -> (int list * bool) list -> bool **)
+
+let handlers_ok nj rs =
+  forallb (fun r -> (||) (snd r) (incl_b nj (fst r))) rs
+
+(** val print_ok :
+    cls list -> sig0 list -> ty list -> int list -> expr list -> bool **)
+
+let print_ok cl sg locals n args =
+  forallb (fun a ->
+    match check_expr cl sg locals n a with
+    | Some t -> printable_b t
+    | None -> false) args
+
+(** val check_stmt :
+    cls list -> sig0 list -> ty list -> ty -> loop_ctx -> int list -> stmt ->
+    (int list * bool) option **)
+
+let rec check_stmt cl sg locals ret lp n s =
+  let go =
+    let rec go lp0 n0 = function
+    | [] -> Some (n0, false)
+    | x :: l' ->
+      (match check_stmt cl sg locals ret lp0 n0 x with
+       | Some p ->
+         let (n1, a1) = p in
+         (match go lp0 n1 l' with
+          | Some p0 -> let (n2, a2) = p0 in Some (n2, ((||) a1 a2))
+          | None -> None)
+       | None -> None)
+    in go
+  in
+  let goh =
+    let rec goh lp0 = function
+    | [] -> Some []
+    | p :: l' ->
+      let (_, b) = p in
+      (match go lp0 [] b with
+       | Some r ->
+         (match goh lp0 l' with
+          | Some rs -> Some (r :: rs)
+          | None -> None)
+       | None -> None)
+    in goh
+  in
+  (match s with
+   | Assign (x, e) ->
+     (match nth_error locals x with
+      | Some tx ->
+        (match check_expr cl sg locals n e with
+         | Some t ->
+           if subb t tx then Some ((assign_narrow x t n), false) else None
+         | None -> None)
+      | None -> None)
+   | SetField (o, c, i, e) ->
+     (match field_ty cl c i with
+      | Some t ->
+        if (&&) (check_class cl sg locals n o c)
+             (check_against cl sg locals n e t)
+        then Some (n, false)
+        else None
+      | None -> None)
+   | ExprStmt e ->
+     (match check_expr cl sg locals n e with
+      | Some _ -> Some (n, false)
+      | None -> None)
+   | If (c, s1, s2) ->
+     if check_against cl sg locals n c TBool
+     then (match go lp (app (narrow true c) n) s1 with
+           | Some p ->
+             let (n1, a1) = p in
+             (match go lp (app (narrow false c) n) s2 with
+              | Some p0 ->
+                let (n2, a2) = p0 in
+                Some ((join_narrow n1 a1 n2 a2), ((&&) a1 a2))
+              | None -> None)
+           | None -> None)
+     else None
+   | While (c, body) ->
+     let inv = loop_inv n body in
+     if check_against cl sg locals inv c TBool
+     then (match go (Some (inv, inv)) (app (narrow true c) inv) body with
+           | Some p ->
+             let (nb, ab) = p in
+             if (||) ab (incl_b inv nb) then Some (inv, false) else None
+           | None -> None)
+     else None
+   | ForRange (x, a, b, _, body) ->
+     let inv = range_inv n x body in
+     (match nth_error locals x with
+      | Some t ->
+        (match t with
+         | TInt ->
+           if (&&) (check_against cl sg locals n a TInt)
+                (check_against cl sg locals n b TInt)
+           then (match go (Some (inv, inv)) inv body with
+                 | Some p ->
+                   let (nb, ab) = p in
+                   if (||) ab (incl_b inv nb) then Some (inv, false) else None
+                 | None -> None)
+           else None
+         | _ -> None)
+      | None -> None)
+   | Print args ->
+     if print_ok cl sg locals n args then Some (n, false) else None
+   | Return e0 ->
+     (match e0 with
+      | Some e ->
+        if check_against cl sg locals n e ret then Some (n, true) else None
+      | None -> if subb TNone ret then Some (n, true) else None)
+   | Raise _ -> Some (n, true)
+   | Try (body, hs, orelse, fin) ->
+     (match go lp n body with
+      | Some p ->
+        let (nb, ab) = p in
+        (match goh lp hs with
+         | Some rs ->
+           (match go lp nb orelse with
+            | Some p0 ->
+              let (no, ao) = p0 in
+              let nj = join_all ((no, ao) :: rs) in
+              if (&&) ((||) ao (incl_b nj no)) (handlers_ok nj rs)
+              then (match go lp nj fin with
+                    | Some p1 ->
+                      let (nf, af) = p1 in
+                      (match go lp [] fin with
+                       | Some _ ->
+                         if fin_loop_ok lp (go lp (loop_lb lp) fin)
+                              (go lp (loop_lc lp) fin)
+                         then Some (nf,
+                                ((||) af ((&&) ((||) ab ao) (forallb snd rs))))
+                         else None
+                       | None -> None)
+                    | None -> None)
+              else None
+            | None -> None)
+         | None -> None)
+      | None -> None)
+   | Break ->
+     (match lp with
+      | Some p ->
+        let (_, lb) = p in if incl_b lb n then Some (n, true) else None
+      | None -> None)
+   | Continue ->
+     (match lp with
+      | Some p ->
+        let (lc, _) = p in if incl_b lc n then Some (n, true) else None
+      | None -> None)
+   | Pass -> Some (n, false))
+
+(** val check_stmts :
+    cls list -> sig0 list -> ty list -> ty -> loop_ctx -> int list -> stmt
+    list -> (int list * bool) option **)
+
+let rec check_stmts cl sg locals ret lp n = function
+| [] -> Some (n, false)
+| x :: l' ->
+  (match check_stmt cl sg locals ret lp n x with
+   | Some p ->
+     let (n1, a1) = p in
+     (match check_stmts cl sg locals ret lp n1 l' with
+      | Some p0 -> let (n2, a2) = p0 in Some (n2, ((||) a1 a2))
+      | None -> None)
+   | None -> None)
+
+(** val check_func : cls list -> sig0 list -> func -> bool **)
+
+let check_func cl sg f =
+  match check_stmts cl sg (flocals f) f.fret None [] f.fbody with
+  | Some p -> let (_, a) = p in (||) a (subb TNone f.fret)
+  | None -> false
+
+(** val check_program : program -> bool **)
+
+let check_program p =
+  forallb (check_func p.classes (sigs p)) p.funcs
