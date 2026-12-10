@@ -239,9 +239,15 @@ namespace detail {
 
 // Where a T keeps its Object part: after the vtable pointer when T has virtual functions
 // (Object itself has none), at the start otherwise. The collector checks that no other layout
-// occurs, and make<T> that the constructed object agrees.
+// occurs, and make<T> that the constructed object agrees. After the vtable pointer means at
+// the Object part's alignment (snakehead::gc::header_after_vtable: 8 on 32-bit targets too),
+// which holds only while no class of T is more aligned than Object: what the assertion keeps.
 template <class T>
-inline constexpr std::size_t object_offset = std::is_polymorphic_v<T> ? sizeof(void*) : 0;
+inline constexpr std::size_t object_offset = [] {
+    static_assert(alignof(T) == alignof(Object),
+                  "a heap class's fields are at most 8-aligned, as its Object part is (snakehead::gc::Object)");
+    return std::is_polymorphic_v<T> ? snakehead::gc::header_after_vtable : std::size_t{0};
+}();
 
 }  // namespace detail
 

@@ -123,7 +123,7 @@ T *make(A &&...args) noexcept
     CHECK(st == Status::ok);
     if (st != Status::ok)
         return nullptr;
-    constexpr std::size_t offset = std::is_polymorphic_v<T> ? sizeof(void *) : 0;
+    constexpr std::size_t offset = std::is_polymorphic_v<T> ? snakehead::gc::header_after_vtable : 0;
     const Type *type = &T::info;
     auto *header = reinterpret_cast<Object *>(static_cast<char *>(p) + offset);
     std::memcpy(static_cast<void *>(header), &type, sizeof type);

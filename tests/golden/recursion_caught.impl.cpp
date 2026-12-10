@@ -5,10 +5,10 @@
 // does not read like the Python.
 //
 // RecursionError, caught (SPEC.md 4.3; C1 part 4): every activation of the program's code
-// counts its depth (SNK_ENTER), so the error is raised at the call that would be the 1001st,
-// pending like any other exception, and the frames it leaves put their depth back. The depth
-// reached by a plain recursion is CPython 3.14's here (the module's top and main count, as its
-// frames do); other shapes may differ (8.1 item 3), so they print only that they caught it.
+// counts its depth (SNK_ENTER), so the error is raised at the call that would be the 1001st (201st
+// on WebAssembly), pending like any other exception, and the frames it leaves put their depth
+// back. A plain recursion reaches CPython 3.14's depth (the module's top and main count, as its
+// frames do; corpus_test.py pins WebAssembly's); other shapes print only that they caught it (8.1).
 module;
 
 #include <cstdint>
@@ -382,7 +382,7 @@ void method()
             SNK_CHECK(40);
         },
         snakehead::quiet(snakehead::except<snakehead::RecursionError>([&](snakehead::RecursionError*) {
-            snakehead::print("method caught", w->steps > 900);
+            snakehead::print("method caught", w->steps > 100);
         })));
     SNK_PASS
     w->steps = 0;
@@ -393,7 +393,7 @@ void method()
             SNK_CHECK(45);
         },
         snakehead::quiet(snakehead::except<snakehead::RuntimeError>([&](snakehead::RuntimeError*) {
-            snakehead::print("method caught as RuntimeError", w->steps > 900);
+            snakehead::print("method caught as RuntimeError", w->steps > 100);
         })));
     SNK_PASS
 }

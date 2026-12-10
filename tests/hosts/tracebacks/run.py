@@ -16,7 +16,7 @@ def show(name: str, f: Callable[[], object]) -> None:
         entries = [(fs.name, fs.lineno) for fs in traceback.extract_tb(e.__traceback__)
                    if fs.filename.endswith("tracebacks.py")]
         if isinstance(e, RecursionError):   # the ends only: the depth differs
-            print("  entries > 900:", len(entries) > 900)
+            print("  entries > 100:", len(entries) > 100)   # 200 deep on WebAssembly (SPEC.md 4.3)
             entries = entries[:2] + entries[-2:]
         for fname, line in entries:
             print(" ", fname, line)

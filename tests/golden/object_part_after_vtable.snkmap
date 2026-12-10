@@ -1,0 +1,53 @@
+snakehead-sourcemap 1
+file object_part_after_vtable.cppm object_part_after_vtable.py
+37 14 class Point:
+75 20 class Labelled(Point):
+118 25 class Tagged(Labelled):
+155 31 class Skipping(Labelled):
+188 37 class Shape:
+221 46 class Square(Shape):
+file object_part_after_vtable.impl.cpp object_part_after_vtable.py
+g 78
+g 115
+141 33 def __init__(self) -> None:
+146 34 self.extra = 3
+f 142 147 33 __init__
+168 38 def __init__(self, n: int) -> None:
+173 39 self.n = n
+174 40 self.w = 1.25
+f 169 175 38 __init__
+178 42 def area(self) -> float:
+183 43 return self.n * self.w
+f 179 184 42 area
+202 47 def area(self) -> float:
+207 48 return self.n * self.n * self.w
+f 203 208 47 area
+225 51 def names(p: Point) -> list[str]:
+230 52 out: list[str] = []
+233 53 for k, v in vars(p).items():
+237 54 out.append(k)
+239 55 return out
+f 226 240 51 names
+243 58 def main() -> None:
+248 59 kept: list[Labelled] = []
+250 60 shapes: list[Shape] = [Shape(0)]
+253 61 for i in range(200):
+257 62 kept.append(Labelled(i, i * 0.25, "l" + str(i)))
+260 63 if i % 3 != 2:
+262 64 kept.append(Skipping())
+266 66 kept.append(Tagged(i))
+268 67 if i % 2 == 0:
+270 68 shapes.append(Square(i))
+275 70 shapes.append(Shape(i))
+282 71 print(repr(kept[2]), names(kept[2]), repr(kept[5]), names(Point(4)))
+291 72 s = kept[3]
+292 73 label = getattr(s, ["label"][0], "?")
+297 74 print(repr(s), names(s), label if isinstance(label, str) else "", isinstance(s, Labelled))
+310 75 print(sum((sh.area() for sh in shapes), 0.0))
+319 76 total = 0
+320 77 for p in kept:
+322 78 total += p.x if isinstance(p, Labelled) and not isinstance(p, Skipping) else 0
+327 79 print(total)
+f 244 328 58 main
+331 82 main()
+f 332 338 1 <module>

@@ -835,7 +835,7 @@ void taken_while_sweeping(Heap &h, PageHeader *page, std::size_t cell) noexcept
 
 Status note_shifted(Heap &h, void *cell, std::size_t offset) noexcept
 {
-    if (offset != sizeof(void *))
+    if (offset != header_after_vtable)
         return Status::bad_layout;
     const auto a = reinterpret_cast<std::uintptr_t>(cell);
     auto &larges = records(h).larges;

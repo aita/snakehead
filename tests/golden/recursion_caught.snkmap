@@ -60,14 +60,14 @@ f 342 367 17 plain
 378 39 try:
 381 40 w.walk(0)
 l 379 383
-385 42 print("method caught", w.steps > 900)
+385 42 print("method caught", w.steps > 100)
 l 384 386
 387 39 try:
 388 43 w.steps = 0
 389 44 try:
 392 45 w.walk(0)
 l 390 394
-396 47 print("method caught as RuntimeError", w.steps > 900)
+396 47 print("method caught as RuntimeError", w.steps > 100)
 l 395 397
 398 44 try:
 f 371 399 37 method

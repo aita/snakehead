@@ -108,7 +108,7 @@ enum class Status : std::uint8_t {
     out_of_memory,  /* the heap could not grow */
     in_finalizer,   /* a finalizer did what it may not (allocate, link a root) */
     not_idle,       /* a collection asked for while unrooted frames are under way */
-    bad_layout,     /* an object's header is neither at its cell's start nor after a vtable pointer */
+    bad_layout,     /* an object's header is neither at its cell's start nor at header_after_vtable */
     mark_missed,    /* test mode: the incremental mark missed an object a full mark reaches */
     cross_heap,     /* test mode: the mark reached an object of another heap */
 };
@@ -435,14 +435,29 @@ SNAKEHEAD_GC_INLINE void log_store(Heap &h, const Object *o) noexcept
 }  // namespace detail
 
 /* The header every heap object starts with (after a vtable pointer, for a type
- * with virtual functions). Its constructor takes the type from
- * set_constructing(), so that neither a derived type's value-initialization nor
- * its constructor clears what the allocator's caller wrote in first. */
-struct Object {
+ * with virtual functions: at header_after_vtable). Its constructor takes the
+ * type from set_constructing(), so that neither a derived type's
+ * value-initialization nor its constructor clears what the allocator's caller
+ * wrote in first.
+ *
+ * 8-aligned, the widest alignment of a field (a 64-bit integer, a double), on
+ * every target: so every class between the header and an object's type has the
+ * header's alignment, and a class with virtual functions over one without puts
+ * that base, and the header with it, at the same place whatever the base's
+ * fields. Without it a 32-bit target (wasm32, 32-bit ARM, 32-bit MSVC), where
+ * a pointer is 4 bytes but a 64-bit field 8-aligned, put the header at 4 or 8
+ * depending on the fields of the base. A heap type may not be more aligned than
+ * this (Snakehead's make() checks it). */
+struct alignas(8) Object {
     const Type *type;
 
     Object() noexcept : type(detail::current->state.constructing) {}
 };
+
+/* Where the header sits in an object with a vtable pointer: after the pointer,
+ * at the header's alignment (8 on 32-bit and 64-bit targets alike). */
+inline constexpr std::size_t header_after_vtable =
+    (sizeof(void *) + alignof(Object) - 1) / alignof(Object) * alignof(Object);
 
 /* Marks objects reached in one heap (the current one by default): kept, and
  * traced in turn. Pointers to memory outside the heap and null are ignored; a
@@ -554,7 +569,7 @@ inline const Type *constructing(const Heap &heap) noexcept { return heap.state.c
 inline void set_constructing(Heap &heap, const Type *t) noexcept { heap.state.constructing = t; }
 
 /* A new object, before its constructor runs: `cell` as allocate() gave it, `o`
- * its header inside (at the start, or after a vtable pointer), with o->type
+ * its header inside (at the start, or at header_after_vtable), with o->type
  * written. Records it for rescans and finalizers, and while a mark is under way
  * puts it in the barrier's log, so that it is marked and traced before the mark
  * ends. bad_layout when the header is elsewhere. */

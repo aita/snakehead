@@ -217,7 +217,7 @@ struct Context {
     BaseException* fault_object;
     FaultInfo fault;       // the fault being unwound
     std::uint32_t depth;   // activations under way (enter(), recursion_guard)
-    std::uint32_t depth_limit;
+    std::uint32_t depth_limit;   // default_depth_limit
     Fatal stopped;         // a fatal error stopped script code (until restart())
     std::uint64_t allocations;   // objects allocated so far (host_call compares it)
     // Host functions under way, called from script code (host_call): a fault must not unwind
@@ -247,6 +247,18 @@ struct Context {
 // finalizer runs is snakehead::gc::in_finalizer(), and the type of the object make() is building
 // (5.2 A1) is snakehead::gc::constructing().
 
+// The recursion limit (SPEC.md 4.3): the activation past it raises RecursionError. 1000, as
+// CPython's; on WebAssembly a depth V8's default JavaScript stack holds (984 KB in node and in
+// Chromium, which a page cannot raise): a WebAssembly frame takes that stack, and the deepest
+// recursion of the tests (a key function called from sorted(), in the dev profile) needs about
+// 2.5 KB an activation, so 1000 would end in V8's RangeError instead. At 200 that worst
+// case needs about 570 KB: a margin of 1.7 for deeper runtime frames and other V8 versions.
+#if defined(__EMSCRIPTEN__)
+inline constexpr std::uint32_t default_depth_limit = 200;
+#else
+inline constexpr std::uint32_t default_depth_limit = 1000;
+#endif
+
 // The runtime context of the calling thread, reached without a call: the allocator's fast path
 // and the recursion guard read it inline. One per thread (S1): script code runs on a
 // thread under its host entries, and between them nothing is under way (depth 0), so a worker
@@ -261,7 +273,7 @@ inline constinit thread_local Context context = {
     .fault_object = nullptr,
     .fault = {FaultKind::IndexError, nullptr, 0, nullptr, false, false, FaultKind::IndexError, nullptr},
     .depth = 0,
-    .depth_limit = 1000,
+    .depth_limit = default_depth_limit,
     .stopped = Fatal::none,
     .allocations = 0,
     .host_calls = 0,

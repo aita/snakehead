@@ -38,7 +38,7 @@ void show(const char* name, F&& f)
         &entries);
     if (snakehead::is_instance(o.raised, &snakehead::RecursionError::descriptor)) {
         // the ends only: the depth differs (run.py)
-        snakehead::print("  entries > 900:", entries.size() > 900);
+        snakehead::print("  entries > 100:", entries.size() > 100);   // 200 deep on WebAssembly (SPEC.md 4.3)
         if (entries.size() > 4)
             entries.erase(entries.begin() + 2, entries.end() - 2);
     }

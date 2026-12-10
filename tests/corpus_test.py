@@ -353,6 +353,20 @@ KNOWN_STDOUT: dict[str, tuple[str, str]] = {
     "generator_scope_exit": ("after loop\nmodule end\nclosed\n", "after loop\nclosed\nmodule end\n"),
 }
 
+# The same on WebAssembly only (SPEC.md 8.1 item 3): the recursion limit there is 200, a depth
+# V8's default JavaScript stack holds (4.3), so a program that prints the depth it reached
+# prints another number. Each side starts with its pinned text; the rest of the two is the same.
+KNOWN_WASM_STDOUT: dict[str, tuple[str, str]] = {
+    "recursion_caught": ("caught at 196\nagain at 196 RecursionError\n", "caught at 996\nagain at 996 RecursionError\n"),
+}
+
+
+def known_wasm_stdout(program: str, out: str, cpython_out: str) -> bool:
+    """Whether [out] differs from [cpython_out] only by KNOWN_WASM_STDOUT's text for [program]."""
+    pinned = KNOWN_WASM_STDOUT.get(program)
+    return (pinned is not None and out.startswith(pinned[0]) and cpython_out.startswith(pinned[1])
+            and out[len(pinned[0]):] == cpython_out[len(pinned[1]):])
+
 
 def without_message(report: str, exc: str | None) -> str:
     """[report] less its exception's last line (KNOWN_MESSAGES)."""
@@ -487,11 +501,15 @@ def main() -> int:
             # a documented stdout difference (SPEC.md 8.1 item 1): both sides are pinned
             known_stdout = KNOWN_STDOUT.get(program)
             stdout_known = known_stdout is not None and (r.stdout, py.stdout) == known_stdout
+            # on WebAssembly, the depth of RecursionError (SPEC.md 8.1 item 3)
+            wasm_known = exe.endswith(".js") and known_wasm_stdout(program, r.stdout, py.stdout)
+            stdout_known = stdout_known or wasm_known
             same = (r.stdout == py.stdout or stdout_known, r.returncode == py.returncode,
                     exception_type(r.stderr) == exception_type(py.stderr), report == py_report or message_known)
             ok = ok and all(same)
             exc = exception_type(py.stderr) or "none"
             stdout_text = ("same" if r.stdout == py.stdout
+                           else "known difference (SPEC.md 8.1 item 3)" if wasm_known
                            else "known difference (SPEC.md 8.1 item 1)" if stdout_known else "DIFFERENT")
             report_text = "" if not compared or not py_report else (
                 "known difference (CodeView)" if known and same[3]

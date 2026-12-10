@@ -1116,7 +1116,7 @@ Status adopt_shared(void *cell, Object *o) noexcept
 {
     const auto offset = static_cast<std::size_t>(reinterpret_cast<char *>(o) - static_cast<char *>(cell));
     if (offset != 0) {
-        if (offset != sizeof(void *))
+        if (offset != header_after_vtable)
             return Status::bad_layout;
         const Cell c = cell_of(cell);
         c.page->shifted[c.word()] |= c.bit();

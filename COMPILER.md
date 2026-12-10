@@ -5661,7 +5661,8 @@ starts it again.
 ### 4. The depth count
 
 4.3 counts one for each activation of a user function and each resumption of a generator or
-coroutine, and raises `RecursionError` in the activation that would be the 1001st.
+coroutine, and raises `RecursionError` in the activation that would be the 1001st (the 201st on
+WebAssembly, where V8's default stack sets the limit: `snakehead::default_depth_limit`).
 
 **Options.** (a) A counter in the runtime context, incremented and tested at entry and
 decremented at every exit, in every function (today's `recursion_guard`, which only functions
