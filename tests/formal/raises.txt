@@ -9,4 +9,4 @@ after_try: accepted, raise set verified
 main: accepted, raise set verified
 $init: accepted, raise set verified
 $start: accepted, raise set verified
-formal: 11 accepted (11 raise sets verified), 0 rejected, 0 outside the slice
+formal: 11 accepted (11 raise sets, 11 frame placements verified), 0 rejected, 0 outside the slice

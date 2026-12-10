@@ -137,9 +137,9 @@ let rec expr env ls (x : expr) : F.expr =
     (match index_of ( == ) f env.funcs with
      | Some i -> F.Call (F.Func i, List.map (expr env ls) args)
      | None -> outside "a call of %s, outside the slice" f.name)
-  | Call (Ctor (c, _), args, order) ->
+  | Call (Ctor (c, site), args, order) ->
     if not (in_order order) then outside "arguments evaluated out of parameter order";
-    F.Call (F.Ctor (cls_index env c), List.map (expr env ls) args)
+    F.Call (F.Ctor (cls_index env c, site), List.map (expr env ls) args)
   | Arith (op, a, b) when x.ty = TInt -> F.Arith (binop op, expr env ls a, expr env ls b)
   | Neg a when x.ty = TInt -> F.Neg (expr env ls a)
   | Not a -> F.Not (expr env ls a)
@@ -245,7 +245,31 @@ let exc_name (x : F.exc) = match List.find_opt (fun (_, y, _) -> y = x) excs wit
    it may raise (Raises.v), or the classes the analysis finds beyond it. *)
 type raises = Raises_verified | Raises_beyond of string list
 
-type verdict = Accepted of raises | Rejected | Left_out of string
+(* The allocation sites of a translated body. *)
+let rec sites_e acc (e : F.expr) =
+  match e with
+  | F.Call (F.Ctor (_, s), args) -> List.fold_left sites_e (s :: acc) args
+  | F.Call (F.Func _, args) -> List.fold_left sites_e acc args
+  | F.Arith (_, a, b) | F.Compare (_, a, b) | F.And (a, b) | F.Or (a, b) -> sites_e (sites_e acc a) b
+  | F.Neg a | F.Not a | F.Field (a, _, _) | F.IsNone (a, _) | F.NotNone a -> sites_e acc a
+  | F.IfExp (c, a, b) -> sites_e (sites_e (sites_e acc c) a) b
+  | F.Int _ | F.Bool _ | F.None_ | F.Local _ -> acc
+
+let rec sites_s acc (s : F.stmt) =
+  let block = List.fold_left sites_s in
+  match s with
+  | F.Assign (_, e) | F.ExprStmt e | F.Return (Some e) -> sites_e acc e
+  | F.SetField (o, _, _, e) -> sites_e (sites_e acc o) e
+  | F.If (c, a, b) -> block (block (sites_e acc c) a) b
+  | F.While (c, b) -> block (sites_e acc c) b
+  | F.ForRange (_, a, b, _, body) -> block (sites_e (sites_e acc a) b) body
+  | F.Print args -> List.fold_left sites_e acc args
+  | F.Try (b, hs, o, f) -> block (block (List.fold_left (fun acc (_, h) -> block acc h) (block acc b) hs) o) f
+  | F.Return None | F.Raise _ | F.Break | F.Continue | F.Pass -> acc
+
+(* An accepted function's: its raise set, and whether the compiler's frame placement is safe in
+   it (Escape.v: no object it places in a frame, or lends to it, escapes through it). *)
+type verdict = Accepted of raises * bool | Rejected | Left_out of string
 
 (* The program in the slice: the classes and functions inside it, and the translation. *)
 type sliced = { all : func list; env : env; inside : func list; fp : F.program }
@@ -278,6 +302,11 @@ let check (p : program) : (func * verdict) list =
   let translated = fp.funcs in
   let sg = F.sigs fp in
   let claims = List.map (fun (f : func) -> List.filter_map exc_opt f.raises) inside in
+  (* the compiler's placement: the sites it puts in a frame, the parameters it lets borrow *)
+  let frame = List.filter Semantic.Escape.is_frame
+      (List.sort_uniq compare (List.fold_left (fun acc (fn : F.func) -> List.fold_left sites_s acc fn.fbody) [] translated)) in
+  let borrowed = List.map (fun (f : func) ->
+      List.mapi (fun i _ -> not (Semantic.Escape.arg_escapes (Func f) i)) f.fsig.params) inside in
   let raises i (fn : F.func) =
     if F.func_raises_ok claims i fn then Raises_verified
     else
@@ -288,7 +317,8 @@ let check (p : program) : (func * verdict) list =
       match index_of ( == ) f inside with
       | Some i ->
         let fn = List.nth translated i in
-        (f, if F.check_func fp.classes sg fn then Accepted (raises i fn) else Rejected)
+        (f, if F.check_func fp.classes sg fn then Accepted (raises i fn, F.func_esc_ok frame borrowed i fn)
+            else Rejected)
       | None ->
         let why = match func env f with _ -> "?" | exception Outside why -> why in
         (f, Left_out why)) all
@@ -296,17 +326,21 @@ let check (p : program) : (func * verdict) list =
 let report (p : program) : string list * bool =
   let vs = check p in
   let line ((f : func), v) = match v with
-    | Accepted Raises_verified -> f.name ^ ": accepted, raise set verified"
-    | Accepted (Raises_beyond xs) ->
-      f.name ^ ": accepted, but RAISES " ^ String.concat ", " xs ^ " beyond the compiler's raise set"
+    | Accepted (r, frame) ->
+      f.name ^ ": accepted"
+      ^ (match r with
+          | Raises_verified -> ", raise set verified"
+          | Raises_beyond xs -> ", but RAISES " ^ String.concat ", " xs ^ " beyond the compiler's raise set")
+      ^ (if frame then "" else ", and a FRAME OBJECT MAY ESCAPE (the compiler's placement)")
     | Rejected -> f.name ^ ": REJECTED by the verified checker"
     | Left_out why -> f.name ^ ": outside the slice (" ^ why ^ ")" in
   let n k = List.length (List.filter (fun (_, v) -> k v) vs) in
-  let beyond = n (function Accepted (Raises_beyond _) -> true | _ -> false) in
-  let summary = Printf.sprintf "formal: %d accepted (%d raise sets verified), %d rejected, %d outside the slice"
-      (n (function Accepted _ -> true | _ -> false)) (n (( = ) (Accepted Raises_verified)))
+  let bad = n (function Accepted (Raises_beyond _, _) | Accepted (_, false) | Rejected -> true | _ -> false) in
+  let summary = Printf.sprintf "formal: %d accepted (%d raise sets, %d frame placements verified), %d rejected, %d outside the slice"
+      (n (function Accepted _ -> true | _ -> false)) (n (function Accepted (Raises_verified, _) -> true | _ -> false))
+      (n (function Accepted (_, true) -> true | _ -> false))
       (n (( = ) Rejected)) (n (function Left_out _ -> true | _ -> false)) in
-  (List.map line vs @ [ summary ], n (( = ) Rejected) = 0 && beyond = 0)
+  (List.map line vs @ [ summary ], bad = 0)
 
 (* -- the interpreter ----------------------------------------------------------------- *)
 

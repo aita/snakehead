@@ -1,0 +1,8 @@
+norm1: accepted, raise set verified
+abs_: accepted, raise set verified
+make: accepted, raise set verified
+keep: accepted, raise set verified
+main: accepted, raise set verified
+$init: accepted, raise set verified
+$start: accepted, raise set verified
+formal: 7 accepted (7 raise sets, 7 frame placements verified), 0 rejected, 0 outside the slice

@@ -3,4 +3,4 @@ safe_div: accepted, raise set verified
 main: accepted, raise set verified
 $init: accepted, raise set verified
 $start: accepted, raise set verified
-formal: 5 accepted (5 raise sets verified), 0 rejected, 0 outside the slice
+formal: 5 accepted (5 raise sets, 5 frame placements verified), 0 rejected, 0 outside the slice

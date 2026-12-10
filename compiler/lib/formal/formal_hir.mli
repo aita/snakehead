@@ -84,6 +84,8 @@ val map : ('a1 -> 'a2) -> 'a1 list -> 'a2 list
 
 val seq : int -> int -> int list
 
+val nth : int -> 'a1 list -> 'a1 -> 'a1
+
 val nth_error : 'a1 list -> int -> 'a1 option
 
 val remove : ('a1 -> 'a1 -> bool) -> 'a1 -> 'a1 list -> 'a1 list
@@ -123,7 +125,7 @@ val exc_mro : exc -> exc list
 
 type callee =
 | Func of int
-| Ctor of int
+| Ctor of int * int
 
 type binop =
 | Add
@@ -196,11 +198,11 @@ val update : store -> int -> value -> store
 
 type obj = int * value list
 
-type heap = { objs : obj list; out : value list list }
+type heap = { objs : obj list; out : value list list; sites : int list }
 
 val empty_heap : heap
 
-val alloc : heap -> obj -> heap
+val alloc : heap -> obj -> int -> heap
 
 val emit : heap -> value list -> heap
 
@@ -337,3 +339,22 @@ val rs : exc list list -> int list -> stmt -> int list option * exc list
 val rss : exc list list -> int list -> stmt list -> int list option * exc list
 
 val func_raises_ok : exc list list -> int -> func -> bool
+
+val borrowed : bool list list -> int -> int -> bool
+
+val sens : int list -> int list -> expr -> bool
+
+val pass_ok :
+  int list -> bool list list -> int list -> int -> int -> expr list -> bool
+
+val eok : int list -> bool list list -> int list -> expr -> bool
+
+val sok : int list -> bool list list -> int list -> stmt -> bool
+
+val assigns : stmt -> (int * expr) list
+
+val close : int list -> int -> (int * expr) list -> int list -> int list
+
+val kept : int list -> bool list list -> int -> func -> int list
+
+val func_esc_ok : int list -> bool list list -> int -> func -> bool

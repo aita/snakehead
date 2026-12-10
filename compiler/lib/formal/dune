@@ -3,6 +3,6 @@
 ; formal/README.md ("The checker and the interpreter on the compiler's HIR").
 (library
  (name formal)
- (libraries syntax hir zarith)
+ (libraries syntax hir semantic zarith)
  (flags
   (:standard -w -a)))

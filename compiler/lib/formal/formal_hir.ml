@@ -532,6 +532,18 @@ let rec seq start len =
     (fun len0 -> start :: (seq (Stdlib.Int.succ start) len0))
     len
 
+(** val nth : int -> 'a1 list -> 'a1 -> 'a1 **)
+
+let rec nth n l default =
+  (fun fO fS n -> if n=0 then fO () else fS (n-1))
+    (fun _ -> match l with
+              | [] -> default
+              | x :: _ -> x)
+    (fun m -> match l with
+              | [] -> default
+              | _ :: l' -> nth m l' default)
+    n
+
 (** val nth_error : 'a1 list -> int -> 'a1 option **)
 
 let rec nth_error l n =
@@ -647,7 +659,7 @@ let exc_mro = function
 
 type callee =
 | Func of int
-| Ctor of int
+| Ctor of int * int
 
 type binop =
 | Add
@@ -729,22 +741,23 @@ let update st x v y =
 
 type obj = int * value list
 
-type heap = { objs : obj list; out : value list list }
+type heap = { objs : obj list; out : value list list; sites : int list }
 
 (** val empty_heap : heap **)
 
 let empty_heap =
-  { objs = []; out = [] }
+  { objs = []; out = []; sites = [] }
 
-(** val alloc : heap -> obj -> heap **)
+(** val alloc : heap -> obj -> int -> heap **)
 
-let alloc h o =
-  { objs = (app h.objs (o :: [])); out = h.out }
+let alloc h o s =
+  { objs = (app h.objs (o :: [])); out = h.out; sites =
+    (app h.sites (s :: [])) }
 
 (** val emit : heap -> value list -> heap **)
 
 let emit h vs =
-  { objs = h.objs; out = (vs :: h.out) }
+  { objs = h.objs; out = (vs :: h.out); sites = h.sites }
 
 type 'a outcome =
 | Ok of 'a
@@ -880,8 +893,8 @@ let write_field h o i v =
      | Some o0 ->
        let (c, vs) = o0 in
        if Nat.ltb i (length vs)
-       then Ok { objs = (set_nth h.objs l (c, (set_nth vs i v))); out =
-              h.out }
+       then Ok { objs = (set_nth h.objs l (c, (set_nth vs i v))); out = h.out;
+              sites = h.sites }
        else Stuck
      | None -> Stuck)
   | _ -> Stuck
@@ -963,13 +976,13 @@ let call p =
          | Func f ->
            bind (eval_args fuel' st h args) (fun pat ->
              let (vs, h1) = pat in call0 fuel' f vs h1)
-         | Ctor c ->
+         | Ctor (c, s) ->
            bind (eval_args fuel' st h args) (fun pat ->
              let (vs, h1) = pat in
              (match nth_error p.classes c with
               | Some k ->
                 if (=) (length vs) (length k)
-                then Ok ((VRef (length h1.objs)), (alloc h1 (c, vs)))
+                then Ok ((VRef (length h1.objs)), (alloc h1 (c, vs) s))
                 else Stuck
               | None -> Stuck)))
       | Field (o, _, i) ->
@@ -1400,7 +1413,7 @@ let rec check_expr cl sg locals n e =
          | Some s ->
            let (ps, r) = s in if args_ok args ps then Some r else None
          | None -> None)
-      | Ctor c ->
+      | Ctor (c, _) ->
         (match nth_error cl c with
          | Some k -> if args_ok args k then Some (TClass c) else None
          | None -> None))
@@ -1702,7 +1715,7 @@ let rec er t a = function
 | Call (f0, args) ->
   (match f0 with
    | Func f -> app (flat_map (er t a) args) (claims t f)
-   | Ctor _ -> flat_map (er t a) args)
+   | Ctor (_, _) -> flat_map (er t a) args)
 | Field (o, _, _) -> er t a o
 | IsNone (a0, _) -> er t a a0
 | NotNone a0 -> app (er t a a0) (TypeError :: [])
@@ -1801,3 +1814,124 @@ let rec rss t a = function
 let func_raises_ok t f fn =
   forallb (handles (claims t f))
     (snd (rss t (seq 0 (length fn.fparams)) fn.fbody))
+
+(** val borrowed : bool list list -> int -> int -> bool **)
+
+let borrowed b f i =
+  match nth_error b f with
+  | Some bs -> nth i bs false
+  | None -> false
+
+(** val sens : int list -> int list -> expr -> bool **)
+
+let rec sens fS k = function
+| Local x -> mem x k
+| And (_, b) -> sens fS k b
+| Or (_, b) -> sens fS k b
+| IfExp (_, a, b) -> (||) (sens fS k a) (sens fS k b)
+| Call (f, _) -> (match f with
+                  | Func _ -> false
+                  | Ctor (_, s) -> mem s fS)
+| NotNone a -> sens fS k a
+| _ -> false
+
+(** val pass_ok :
+    int list -> bool list list -> int list -> int -> int -> expr list -> bool **)
+
+let rec pass_ok fS b k f i = function
+| [] -> true
+| a :: args' ->
+  (&&) ((||) (negb (sens fS k a)) (borrowed b f i))
+    (pass_ok fS b k f (Stdlib.Int.succ i) args')
+
+(** val eok : int list -> bool list list -> int list -> expr -> bool **)
+
+let rec eok fS b k = function
+| Arith (_, a, b0) -> (&&) (eok fS b k a) (eok fS b k b0)
+| Neg a -> eok fS b k a
+| Not a -> eok fS b k a
+| Compare (_, a, b0) -> (&&) (eok fS b k a) (eok fS b k b0)
+| And (a, b0) -> (&&) (eok fS b k a) (eok fS b k b0)
+| Or (a, b0) -> (&&) (eok fS b k a) (eok fS b k b0)
+| IfExp (c, a, b0) ->
+  (&&) ((&&) (eok fS b k c) (eok fS b k a)) (eok fS b k b0)
+| Call (f0, args) ->
+  (match f0 with
+   | Func f -> (&&) (pass_ok fS b k f 0 args) (forallb (eok fS b k) args)
+   | Ctor (_, _) ->
+     (&&) (forallb (fun a -> negb (sens fS k a)) args)
+       (forallb (eok fS b k) args))
+| Field (a, _, _) -> eok fS b k a
+| IsNone (a, _) -> eok fS b k a
+| NotNone a -> eok fS b k a
+| _ -> true
+
+(** val sok : int list -> bool list list -> int list -> stmt -> bool **)
+
+let rec sok fS b k = function
+| Assign (x, e) -> (&&) (eok fS b k e) ((||) (negb (sens fS k e)) (mem x k))
+| SetField (o, _, _, e) ->
+  (&&) ((&&) (eok fS b k o) (eok fS b k e)) (negb (sens fS k e))
+| ExprStmt e -> eok fS b k e
+| If (c, s1, s2) ->
+  (&&) ((&&) (eok fS b k c) (forallb (sok fS b k) s1))
+    (forallb (sok fS b k) s2)
+| While (c, body) -> (&&) (eok fS b k c) (forallb (sok fS b k) body)
+| ForRange (_, a, b0, _, body) ->
+  (&&) ((&&) (eok fS b k a) (eok fS b k b0)) (forallb (sok fS b k) body)
+| Print args -> forallb (eok fS b k) args
+| Return e0 ->
+  (match e0 with
+   | Some e -> (&&) (eok fS b k e) (negb (sens fS k e))
+   | None -> true)
+| Try (body, hs, orelse, fin) ->
+  (&&)
+    ((&&)
+      ((&&) (forallb (sok fS b k) body)
+        (forallb (fun hd -> forallb (sok fS b k) (snd hd)) hs))
+      (forallb (sok fS b k) orelse))
+    (forallb (sok fS b k) fin)
+| _ -> true
+
+(** val assigns : stmt -> (int * expr) list **)
+
+let rec assigns = function
+| Assign (x, e) -> (x, e) :: []
+| If (_, s1, s2) -> app (flat_map assigns s1) (flat_map assigns s2)
+| While (_, body) -> flat_map assigns body
+| ForRange (_, _, _, _, body) -> flat_map assigns body
+| Try (body, hs, orelse, fin) ->
+  app (flat_map assigns body)
+    (app (flat_map (fun hd -> flat_map assigns (snd hd)) hs)
+      (app (flat_map assigns orelse) (flat_map assigns fin)))
+| _ -> []
+
+(** val close :
+    int list -> int -> (int * expr) list -> int list -> int list **)
+
+let rec close fS n asg k =
+  (fun fO fS n -> if n=0 then fO () else fS (n-1))
+    (fun _ -> k)
+    (fun n' ->
+    close fS n' asg
+      (app k
+        (map fst
+          (filter (fun xe ->
+            (&&) (sens fS k (snd xe)) (negb (mem (fst xe) k))) asg))))
+    n
+
+(** val kept : int list -> bool list list -> int -> func -> int list **)
+
+let kept fS b f fn =
+  let asg = flat_map assigns fn.fbody in
+  close fS (Stdlib.Int.succ (length asg)) asg
+    (filter (borrowed b f) (seq 0 (length fn.fparams)))
+
+(** val func_esc_ok : int list -> bool list list -> int -> func -> bool **)
+
+let func_esc_ok fS b f fn =
+  let k = kept fS b f fn in
+  (&&)
+    (forallb (fun i -> (||) (negb (borrowed b f i)) (mem i k))
+      (seq 0 (length fn.fparams)))
+    (forallb (sok fS b k) fn.fbody)

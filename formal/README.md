@@ -37,6 +37,7 @@ bind the exception (`except E as e`) and there is no bare `raise` yet.
 | `theories/Soundness.v` | type soundness: a well-typed program never gets stuck, and its values have their types |
 | `theories/Checker.v` | an executable typed-HIR checker, proved to accept only well-typed programs |
 | `theories/Raises.v` | what a function may raise, with definite assignment: a function's claimed raise set, checked, is sound |
+| `theories/Escape.v` | escape analysis: a checked placement of objects in their function's frame never lets one outlive it |
 | `theories/Examples.v` | the interpreter against CPython's results; the checker accepting and rejecting programs |
 
 The checker is what makes inference safe to leave unverified: whatever filled in the types,
@@ -56,7 +57,7 @@ total: accepted, raise set verified
 safe_div: accepted, raise set verified
 g: REJECTED by the verified checker
 greet: outside the slice (the type str)
-formal: 2 accepted (2 raise sets verified), 1 rejected, 1 outside the slice
+formal: 2 accepted (2 raise sets, 2 frame placements verified), 1 rejected, 1 outside the slice
 ```
 
 A function wholly inside the slice is translated (one that calls a function outside it is left
@@ -73,8 +74,21 @@ leaves that class out, as every function the compiler's definite-assignment pass
 is proved never to read one. A function whose body may raise a class beyond the compiler's set is
 reported (`RAISES ... beyond the compiler's raise set`): the C++ may not check for that error.
 Classes the slice never raises (`RecursionError`, `KeyboardInterrupt`, ...) are left out of the
-compiler's set first. The command exits 1 if a function is rejected or a raise set misses a
-class.
+compiler's set first.
+
+The compiler's frame placement is checked as well, by the analysis of `theories/Escape.v`: the
+allocation sites its escape analysis puts in their function's frame (`snakehead::stack<T>`), and
+each function's parameters summarised as borrowed or kept. A local is kept when it may hold an
+object that must not escape (a borrowed parameter, or a local assigned a frame object); no such
+value may be returned, stored in a field or in a new object, or passed to a parameter the callee
+keeps. Theorem `frame_objects_unreferenced`: no field ever refers to a frame object and a call
+never returns one, so nothing refers to it once the function that made it returns. A function
+where the placement fails that is reported (`FRAME OBJECT MAY ESCAPE`). Not modelled: in a loop
+the compiler reuses a frame object's storage at the next iteration, and its frame budget; both
+only make it place fewer objects in the frame.
+
+The command exits 1 if a function is rejected, a raise set misses a class, or a frame object may
+escape.
 
 `snakehead interp FILE` runs the whole program (its initialisation and `main`) through the
 extracted interpreter, when every function it reaches is inside the slice, after the verified
@@ -105,7 +119,8 @@ cp formal/_build/default/extraction/formal_hir.ml* compiler/lib/formal/
    fixed-width wrapping, evaluation order.
 2. The typed-HIR checker, extracted to OCaml and run on the compiler's HIR (done, as
    `check --formal`), and the slice grown until most of the test programs are inside it.
-3. Escape-analysis safety, with a checker for the placements `--escapes` reports.
+3. Escape-analysis safety, with a checker for the placements `--escapes` reports (done,
+   `Escape.v`; the reuse of a frame object's storage in a loop is not yet modelled).
 4. The other HIR passes: definite assignment and raise sets (done, `Raises.v`), unset fields,
    side-effect levels, realtime / `@noalloc`.
 5. Soundness of type inference: when inference succeeds, the program it annotates is well typed.

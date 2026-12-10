@@ -6,4 +6,4 @@ uses_greet: outside the slice (a call of greet, outside the slice)
 main: outside the slice (a call of uses_greet, outside the slice)
 $init: outside the slice (a call of main, outside the slice)
 $start: outside the slice (a call of $init, outside the slice)
-formal: 3 accepted (3 raise sets verified), 0 rejected, 5 outside the slice
+formal: 3 accepted (3 raise sets, 3 frame placements verified), 0 rejected, 5 outside the slice

@@ -3,7 +3,8 @@
 tests/formal/*.py against their *.txt, the expected `snakehead check --formal` output, and each
 of them that `snakehead interp` runs against CPython (stdout and exit status). With --corpus,
 also every program of tests/cases and tests/expect: none of its functions may be rejected by the
-verified checker, no compiler raise set may miss a class the verified analysis finds, and each
+verified checker, no compiler raise set may miss a class the verified analysis finds, no object
+the compiler places in a frame may escape by the verified escape analysis, and each
 program the verified interpreter runs must print what CPython prints.
 
     python tests/formal_test.py [--update] [--corpus] [--snakehead PATH] [--python PATH]
@@ -61,12 +62,13 @@ def main() -> int:
     print(f"{len(files) - failed} of {len(files)} formal tests pass")
     if args.corpus:
         corpus = sorted((ROOT / "tests" / "cases").glob("*.py")) + sorted((ROOT / "tests" / "expect").glob("*/*.py"))
-        accepted = verified = runs = 0
+        accepted = verified = frames = runs = 0
         for f in corpus:
             r = check(args.snakehead, f)
             accepted += r.stdout.count(": accepted")
             verified += r.stdout.count("raise set verified")
-            if "Fatal error" in r.stderr or "REJECTED" in r.stdout or "RAISES" in r.stdout:
+            frames += r.stdout.count(": accepted") - r.stdout.count("FRAME OBJECT MAY ESCAPE")
+            if "Fatal error" in r.stderr or any(w in r.stdout for w in ("REJECTED", "RAISES", "FRAME")):
                 print(f"FAIL {f.relative_to(ROOT)}\n{r.stderr}{r.stdout}")
                 failed += 1
                 continue
@@ -81,7 +83,7 @@ def main() -> int:
                 print(f"FAIL {f.relative_to(ROOT)}: the verified interpreter and CPython differ\n{d}")
                 failed += 1
         print(f"corpus: {len(corpus)} programs, {accepted} functions accepted by the verified checker, "
-              f"{verified} raise sets verified, {runs} programs run by the verified interpreter")
+              f"{verified} raise sets verified, {frames} frame placements verified, {runs} programs run by the verified interpreter")
     return 1 if failed else 0
 
 
