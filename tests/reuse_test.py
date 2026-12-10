@@ -183,7 +183,7 @@ def main() -> int:
         # corpus programs and tests/cases without their hints
         stripped = t / "stripped"
         stripped.mkdir()
-        programs = sorted((ROOT / "corpus").glob("*.py")) + sorted((ROOT / "tests" / "cases").glob("*.py"))
+        programs = sorted((ROOT / "tests" / "corpus").glob("*.py")) + sorted((ROOT / "tests" / "cases").glob("*.py"))
         for p in programs:
             try:
                 src = strip_hints(p.read_text(encoding="utf-8"))

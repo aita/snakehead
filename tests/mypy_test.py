@@ -33,7 +33,7 @@ def mypy(files: list[Path], cwd: Path, extra_path: list[Path]) -> tuple[bool, st
 def main() -> int:
     groups: list[tuple[str, list[Path], Path, list[Path]]] = [
         ("python/snakehead", [ROOT / "python" / "snakehead" / "__init__.py", ROOT / "python" / "snakehead" / "reflect.py"], ROOT, []),
-        ("corpus", sorted((ROOT / "corpus").glob("*.py")), ROOT, []),
+        ("corpus", sorted((ROOT / "tests" / "corpus").glob("*.py")), ROOT, []),
         ("tests/cases", sorted((ROOT / "tests" / "cases").glob("*.py")), ROOT, []),
     ]
     # programs of several modules, each from its own directory (where CPython finds its modules)

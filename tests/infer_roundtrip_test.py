@@ -621,7 +621,7 @@ PARTIAL_CALLS = {"list", "dict", "set"}
 
 
 def programs() -> list[Path]:
-    return sorted((ROOT / "tests" / "cases").glob("*.py")) + sorted((ROOT / "corpus").glob("*.py"))
+    return sorted((ROOT / "tests" / "cases").glob("*.py")) + sorted((ROOT / "tests" / "corpus").glob("*.py"))
 
 
 # -- stripping ------------------------------------------------------------------------------

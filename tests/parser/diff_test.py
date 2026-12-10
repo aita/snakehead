@@ -2,7 +2,7 @@
 
     python tests/parser/diff_test.py [--snakehead PATH] [FILE_OR_DIR ...]
 
-For every file (default: corpus/*.py and tests/parser/cases/*.py) the normalised
+For every file (default: tests/corpus/*.py and tests/parser/cases/*.py) the normalised
 dump of `snakehead parse --dump` must equal tests/parser/ast_dump.py's dump of
 CPython's `ast`. With `--allow-reject`, a file Snakehead rejects with a syntax error
 counts as passing (for running over files outside the subset, such as CPython's
@@ -33,7 +33,7 @@ def default_snakehead() -> Path:
 
 def files(args: list[str]) -> list[Path]:
     if not args:
-        return sorted((ROOT / "corpus").glob("*.py")) + sorted((HERE / "cases").glob("*.py"))
+        return sorted((ROOT / "tests" / "corpus").glob("*.py")) + sorted((HERE / "cases").glob("*.py"))
     out: list[Path] = []
     for a in args:
         p = Path(a)

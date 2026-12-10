@@ -12,7 +12,7 @@ can be reproduced. The language comparison is.
   `tools/buildbench.py` (the chain and wide programs, the Rust twin, the edits).
 - `langs/`: aobench, binary-trees and n-body in C, C++, Rust and Snakehead, all
   printing CPython's output (CPython's MT19937 in `c/mt.h` and `rust/mt.rs`). aobench is
-  `snakehead/corpus/`'s. `run.py` runs them (best of 5) once built, from a directory
+  `snakehead/tests/corpus/`'s. `run.py` runs them (best of 5) once built, from a directory
   laid out as `c/`, `cpp/`, `rust/`, `snakehead/out/`, `snakehead/dbg/` (see its `impls`).
   - C: `clang -O2 -ffp-contract=off X.c -lm`; C++: `clang++ -std=c++20 -O2 -ffp-contract=off`;
     Rust: `rustc --edition 2021 -C opt-level=3`; snakehead: `snakehead build X.py --cc clang --release

@@ -58,7 +58,7 @@ class Program:
 
 PROGRAMS = [
     Program("aobench", "value types (a frozen dataclass with operators), math, random",
-            ROOT / "corpus" / "aobench.py", LANGS / "cpp" / "aobench.cpp", ["32", "1"], ["256", "2"]),
+            ROOT / "tests" / "corpus" / "aobench.py", LANGS / "cpp" / "aobench.cpp", ["32", "1"], ["256", "2"]),
     Program("nbody", "float fields, pairwise loop",
             LANGS / "snakehead" / "nbody.py", LANGS / "cpp" / "nbody.cpp", ["20000"], ["5000000"]),
     Program("bintrees", "allocation; no host, so the collector never runs",

@@ -27,7 +27,7 @@ KNOWN_GAPS: dict[str, str] = {
 
 def inputs() -> list[Path]:
     files = sorted((ROOT / "tests" / "cases").glob("*.py"))
-    files += sorted((ROOT / "corpus").glob("*.py"))
+    files += sorted((ROOT / "tests" / "corpus").glob("*.py"))
     files += sorted((ROOT / "tests" / "fmt").glob("*.py"))
     return files
 

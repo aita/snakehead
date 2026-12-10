@@ -16,14 +16,14 @@ ROOT = Path(__file__).resolve().parent.parent
 
 CASES = [
     (["check", "tests/no_such_program.py"], "snakehead: error: tests/no_such_program.py: No such file or directory"),
-    (["build", "corpus/aobench.py", "--cc", "no_such_toolchain"], "snakehead: error: unknown toolchain no_such_toolchain"),
+    (["build", "tests/corpus/aobench.py", "--cc", "no_such_toolchain"], "snakehead: error: unknown toolchain no_such_toolchain"),
     # the shipping kind is a build under a host: a stand-alone program keeps its interrupt checks
-    (["build", "corpus/aobench.py", "--shipping"],
+    (["build", "tests/corpus/aobench.py", "--shipping"],
      "snakehead: error: --shipping builds a program under a host (build(main=...) or build(runner=...) "
      "in snakehead.build): a stand-alone program keeps its interrupt checks (SPEC.md 4.6)"),
-    (["cpp", "corpus/aobench.py", "--shipping"], "snakehead cpp: --shipping is a kind of build: use it with build or run"),
+    (["cpp", "tests/corpus/aobench.py", "--shipping"], "snakehead cpp: --shipping is a kind of build: use it with build or run"),
     # the profiles are options of build and run (--release, --dev), not files
-    (["run", "corpus/aobench.py", "--release", "--dev", "--cc", "no_such_toolchain"],
+    (["run", "tests/corpus/aobench.py", "--release", "--dev", "--cc", "no_such_toolchain"],
      "snakehead: error: unknown toolchain no_such_toolchain"),
     # a WebAssembly report needs the program's .wasm beside its .js
     (["symbolize", "build/wasm/no_such_program.js"], "snakehead: error: build/wasm/no_such_program.wasm: No such file or directory"),

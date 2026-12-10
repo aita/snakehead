@@ -19,7 +19,7 @@ snakehead build app.py --release              # build/clang-18-release/app.exe: 
 snakehead stubgen tests/hosts/reentry/host.snkstub         # host.pyi from host.cppm
 snakehead build tests/hosts/reentry/reentry.py              # as tests/hosts/reentry/snakehead.build says
 snakehead stubgen --check --project tests/hosts/counter/snakehead.build
-snakehead run corpus/paths.py --cc wasm                 # Emscripten (after emsdk_env.sh), run by node
+snakehead run tests/corpus/paths.py --cc wasm                 # Emscripten (after emsdk_env.sh), run by node
 node build/wasm-dev/paths.js 2>&1 | snakehead symbolize build/wasm-dev/paths.js   # the same report, run elsewhere
 snakehead run tests/modules/zoo/zoo.py                  # a program of several modules: a .hpp and a .cpp each
 snakehead run tests/modules/zoo/zoo.py --modules        # ... or a .cppm and a .impl.cpp each
@@ -2596,8 +2596,8 @@ the hints it found into the syntax tree, and the checker checks that tree as usu
   groups (3370 lines; 321 runs: a partial list field, a None field, a partial local and a
   recursion per group) inference takes 0.74 s against 1.93 s with restarts and 0.08 s for the
   annotated program checked with its hints fixed (40 groups: 0.17 s against 0.38 s; 20 groups:
-  0.06 s against 0.11 s). The hint-free versions of `corpus/aobench.py` and
-  `corpus/paths.py` take 1 or 2 runs, as long as their annotated originals.
+  0.06 s against 0.11 s). The hint-free versions of `tests/corpus/aobench.py` and
+  `tests/corpus/paths.py` take 1 or 2 runs, as long as their annotated originals.
 
 ## Structural types
 
@@ -4449,7 +4449,7 @@ docs/design/jobs-0.2.md). Slice 1 is implemented: a job on a thread and a heap o
   but a constant, and assigns none. Whether a job may assign a global once J3 is built is open
   (J4).
 - **Tests**: `tests/cases/jobs_basic.py` (corpus and golden), `tests/rejects/job_*.py`,
-  `corpus/mandel_jobs.py`, `tests/runtime/jobs_threads.cpp` (48 jobs while the main thread
+  `tests/corpus/mandel_jobs.py`, `tests/runtime/jobs_threads.cpp` (48 jobs while the main thread
   collects), `tests/runtime/jobs_output.cpp` (print and faults on many threads; also run with
   `runtime_test.py --tsan`), and `gc/tests/test_gc_adopt.cpp`.
 
@@ -5065,7 +5065,7 @@ The choices, one line each:
 
 Prototypes, kept outside the tree (their sources, the patch scripts and the run scripts are
 attached to the pull request that added this section): hand-patched copies of the C++ that
-`snakehead cpp --no-modules` writes for `corpus/aobench.py` and for `ops.py`
+`snakehead cpp --no-modules` writes for `tests/corpus/aobench.py` and for `ops.py`
 (a program written for this, below), a one-file form of `tests/hosts/reentry` (its script, its
 mock host and its driver), and `micro.cpp`, hand-written against the
 runtime. The copies were rewritten into the shape the pending model needs (a statement per user
@@ -5136,7 +5136,7 @@ that every test's exit path also has to decrement the count. So the per-event fi
 "tests only" is not used below as a bound for anything: (d) was built and measured instead.
 
 **ops** (operations that can raise, `try` and generators; written for this, since the corpus
-has no such program that runs long enough to time: `corpus/paths.py` and `app.py` run
+has no such program that runs long enough to time: `tests/corpus/paths.py` and `app.py` run
 once, in microseconds). Four parts: list indexing with `//` and `%`; a dict counted up with `in`
 and `d[k] += 1`; a `try`/`except` around a call that raises a user exception once in 1024
 times and a `try`/`finally`, per iteration; two generators consumed by `for`, one suspended
@@ -5259,7 +5259,7 @@ not calls made):
 
 | | functions | qualify | call sites of user functions: no count and no test / an entry compare / counted and tested |
 |---|---|---|---|
-| `corpus/` (5 programs) | 37 | 100% | 100% / 0% / 0% |
+| `tests/corpus/` (5 programs) | 37 | 100% | 100% / 0% / 0% |
 | `tests/cases` (109 files) | 1095 | 88% | 53% / 29% / 17% |
 | `tests/hosts` (26 files) | 201 | 96% | 83% / 3% / 12% |
 | `tests/modules` (18 files) | 72 | 97% | 94% / 0% / 5% |

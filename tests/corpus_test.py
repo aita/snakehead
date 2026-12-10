@@ -64,11 +64,11 @@ BUILD = ROOT / "build" / "corpus"
 # (name, the file CPython runs, the file Snakehead builds, arguments). A file under a
 # directory with a snakehead.build is built as that project says (host APIs, main).
 PROGRAMS = [
-    ("aobench", "corpus/aobench.py", "corpus/aobench.py", ["16", "1"]),
-    ("paths", "corpus/paths.py", "corpus/paths.py", []),
-    ("pixels", "corpus/pixels.py", "corpus/pixels.py", ["64", "48"]),
+    ("aobench", "tests/corpus/aobench.py", "tests/corpus/aobench.py", ["16", "1"]),
+    ("paths", "tests/corpus/paths.py", "tests/corpus/paths.py", []),
+    ("pixels", "tests/corpus/pixels.py", "tests/corpus/pixels.py", ["64", "48"]),
     # rows computed by jobs, each on a thread and a heap of its own (snakehead.jobs)
-    ("mandel_jobs", "corpus/mandel_jobs.py", "corpus/mandel_jobs.py", ["60", "24", "5"]),
+    ("mandel_jobs", "tests/corpus/mandel_jobs.py", "tests/corpus/mandel_jobs.py", ["60", "24", "5"]),
     # a host API from a header (tests/hosts/counter)
     ("tally", "tests/hosts/counter/tally.py", "tests/hosts/counter/tally.py", []),
     # host entries leave nothing pending for later script code (tests/hosts/entries)

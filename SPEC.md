@@ -42,7 +42,7 @@ snakehead/
   dune-project, snakehead.opam, bin/, lib/   the compiler (OCaml)
   runtime/include/snakehead/, runtime/src/   the runtime, written as headers and sources
   runtime/modules/                       snakehead.cppm, snakehead_impl.cpp: the runtime as the module `snakehead`
-  corpus/                                Python programs: compiler input and test oracle
+  tests/corpus/                          Python programs: compiler input and test oracle (moved from corpus/ to tests/corpus)
   python/snakehead/                          the small Python support package user programs import
 ```
 
