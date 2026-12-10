@@ -1,36 +1,35 @@
 snakehead-sourcemap 1
 file closure_forward_reference.cppm closure_forward_reference.py
-20 113 self.cb: Callable[[], int] = lambda: 0
-26 111 class Holder:
-38 158 class Node:
+20 114 self.cb: Callable[[], int] = lambda: 0
+26 112 class Holder:
+38 159 class Node:
 52 5 def g() -> int:
-64 16 f = lambda: base + y
-77 22 def a() -> int:
-86 25 def b() -> int:
-98 36 fs.append(lambda: k + m + base)
-112 42 def greet() -> str:
-126 51 def is_even(k: int) -> bool:
-135 54 def is_odd(k: int) -> bool:
-146 62 def inner_fn() -> int:
-155 61 def outer_fn() -> int:
-167 72 def get() -> int:
-179 82 def g() -> int:
-188 85 def h() -> int:
-200 99 fs: list[Callable[[], int]] = [lambda: 0, lambda: 0]
-214 102 fs[k] = lambda: k + m
-227 120 def early() -> int:
-239 135 obj.cb = lambda: val
-251 146 def get() -> int:
-263 164 def peek() -> int:
+64 17 fs.append(lambda: base + y)
+77 23 def a() -> int:
+86 26 def b() -> int:
+98 37 fs.append(lambda: k + m + base)
+112 43 def greet() -> str:
+126 52 def is_even(k: int) -> bool:
+135 55 def is_odd(k: int) -> bool:
+146 63 def inner_fn() -> int:
+155 62 def outer_fn() -> int:
+167 73 def get() -> int:
+179 83 def g() -> int:
+188 86 def h() -> int:
+200 103 fs.append(lambda: k + m)
+213 121 def early() -> int:
+225 136 obj.cb = lambda: val
+237 147 def get() -> int:
+249 165 def peek() -> int:
 file closure_forward_reference.impl.cpp closure_forward_reference.py
-20 112 def __init__(self) -> None:
-25 113 self.cb: Callable[[], int] = lambda: 0
-f 21 26 112 __init__
-41 159 def __init__(self, value: int) -> None:
-46 160 self.value = value
-f 42 47 159 __init__
-62 113 self.cb: Callable[[], int] = lambda: 0
-f 63 68 113 <lambda>
+20 113 def __init__(self) -> None:
+25 114 self.cb: Callable[[], int] = lambda: 0
+f 21 26 113 __init__
+41 160 def __init__(self, value: int) -> None:
+46 161 self.value = value
+f 42 47 160 __init__
+62 114 self.cb: Callable[[], int] = lambda: 0
+f 63 68 114 <lambda>
 70 5 def g() -> int:
 76 6 return x
 f 71 79 5 g
@@ -39,190 +38,188 @@ f 71 79 5 g
 96 8 x = 5
 99 9 return g()
 f 89 102 4 outer
-104 16 f = lambda: base + y
-f 105 114 16 <lambda>
+104 17 fs.append(lambda: base + y)
+f 105 114 17 <lambda>
 124 12 def outer2() -> int:
 132 13 base = 0
 133 14 for i in range(3):
 134 15 base += i
-136 16 f = lambda: base + y
-137 17 y = 10
-140 18 return f()
-f 125 143 12 outer2
-145 22 def a() -> int:
-151 23 return b()
-f 146 157 22 a
-165 25 def b() -> int:
-171 26 return w
-f 166 174 25 b
-183 21 def outer4() -> int:
-192 22 def a() -> int:
-193 25 def b() -> int:
-195 28 w = 7
-198 29 return a()
-f 184 201 21 outer4
-203 36 fs.append(lambda: k + m + base)
-f 204 213 36 <lambda>
-224 32 def outer5() -> int:
-232 33 fs: list[Callable[[], int]] = []
-233 34 base = 1
-234 35 for k in range(3):
-236 36 fs.append(lambda: k + m + base)
-238 37 m = 100
-241 38 return fs[0]() + fs[2]()
-f 225 246 32 outer5
-248 42 def greet() -> str:
-254 43 return prefix + name
-f 249 259 42 greet
-270 41 def annotated() -> str:
-279 42 def greet() -> str:
-281 45 prefix: str = "hello, "
-283 46 name = "world"
-286 47 return greet()
-f 271 289 41 annotated
-291 51 def is_even(k: int) -> bool:
-297 52 return k == 0 or is_odd(k - 1)
-f 292 308 51 is_even
-316 54 def is_odd(k: int) -> bool:
-322 55 return k != 0 and is_even(k - 1)
-f 317 329 54 is_odd
-337 50 def mutual(n: int) -> bool:
-344 51 def is_even(k: int) -> bool:
-345 54 def is_odd(k: int) -> bool:
-348 57 return is_even(n)
-f 338 351 50 mutual
-353 62 def inner_fn() -> int:
-359 63 return limit * 2
-f 354 362 62 inner_fn
-370 61 def outer_fn() -> int:
-375 62 def inner_fn() -> int:
-377 65 return inner_fn() + 1
-f 371 380 61 outer_fn
-389 60 def nested_levels() -> int:
-396 61 def outer_fn() -> int:
-397 67 limit = 20
-400 68 return outer_fn()
-f 390 403 60 nested_levels
-405 72 def get() -> int:
-411 73 return v
-f 406 414 72 get
-423 71 def rebound() -> int:
-430 72 def get() -> int:
-431 75 v = 1
-434 76 first = get()
-437 77 v = 2
-440 78 return first * 10 + get()
-f 424 443 71 rebound
-445 82 def g() -> int:
-451 83 return x
-f 446 454 82 g
-462 85 def h() -> int:
-468 86 return x
-f 463 471 85 h
-480 81 def two_closures() -> str:
-487 82 def g() -> int:
-488 85 def h() -> int:
-491 88 try:
-495 89 r = h()
-l 492 498
-500 91 before = str(e)
-l 499 501
-503 93 before = str(r)
-l 502 504
-505 88 try:
-506 94 x = 5
-509 95 return before + " / " + str(g() + h())
-f 481 514 81 two_closures
-516 99 fs: list[Callable[[], int]] = [lambda: 0, lambda: 0]
-f 517 522 99 <lambda>
-f 527 532 99 <lambda>
-536 102 fs[k] = lambda: k + m
-f 537 546 102 <lambda>
-556 98 def called_in_loop() -> str:
-565 99 fs: list[Callable[[], int]] = [lambda: 0, lambda: 0]
-568 100 out = ""
-569 101 for k in range(2):
-575 102 fs[k] = lambda: k + m
-577 103 try:
-581 104 out += str(fs[k]()) + ","
-l 578 584
-586 106 out += type(e).__name__ + ","
-l 585 587
-588 103 try:
-591 107 m = 100
-594 108 return out + str(fs[0]())
-f 557 597 98 called_in_loop
-599 120 def early() -> int:
-605 121 return late
-f 600 608 120 early
-617 119 def via_global() -> str:
-624 120 def early() -> int:
-625 123 saved.append(early)
-626 124 msg = ""
-627 125 try:
-630 126 saved[0]()
-l 628 632
-634 128 msg = str(e)
-l 633 635
-636 125 try:
-637 129 late = 7
-640 130 return msg + " / " + str(saved[0]())
-f 618 643 119 via_global
-645 135 obj.cb = lambda: val
-f 646 654 135 <lambda>
-663 133 def via_attribute() -> str:
-671 134 obj = Holder()
-673 135 obj.cb = lambda: val
-674 136 msg = ""
-675 137 try:
-678 138 obj.cb()
-l 676 680
-682 140 msg = str(e)
-l 681 683
-684 137 try:
-685 141 val = 3
-688 142 return msg + " / " + str(obj.cb())
-f 664 691 133 via_attribute
-693 146 def get() -> int:
-699 147 return nothing_yet
-f 694 703 146 get
-712 145 def uncaught_message() -> int:
-720 146 def get() -> int:
-721 149 out = 0
-722 150 try:
-726 151 out = get()
-l 723 729
-731 153 out = len(str(e))
-l 730 732
-733 150 try:
-734 154 nothing_yet = 1
-737 155 return out + get()
-f 713 740 145 uncaught_message
-742 164 def peek() -> int:
-749 165 if node is not None:
-753 166 return node.value
-758 167 return -1
-f 743 759 164 peek
-768 163 def narrowed() -> str:
-775 164 def peek() -> int:
-776 169 out = ""
-777 170 try:
-781 171 out = str(peek())
-l 778 784
-786 173 out = type(e).__name__
-l 785 787
-788 170 try:
-790 174 node: Node | None = Node(8)
-796 175 return out + " " + str(peek())
-f 769 799 163 narrowed
-802 116 saved: list[Callable[[], int]] = []
-809 178 print(narrowed())
-813 179 print(two_closures())
-817 180 print(called_in_loop())
-821 181 print(via_global())
-825 182 print(via_attribute())
-829 183 print(uncaught_message())
-833 184 print(annotated(), mutual(10), mutual(7), nested_levels(), rebound())
-845 185 print(outer(), outer2(), outer4(), outer5())
-f 803 854 1 <module>
-857 116 saved: list[Callable[[], int]] = []
+136 16 fs: list[Callable[[], int]] = []
+137 17 fs.append(lambda: base + y)
+138 18 y = 10
+141 19 return fs[0]()
+f 125 144 12 outer2
+146 23 def a() -> int:
+152 24 return b()
+f 147 158 23 a
+166 26 def b() -> int:
+172 27 return w
+f 167 175 26 b
+184 22 def outer4() -> int:
+193 23 def a() -> int:
+194 26 def b() -> int:
+196 29 w = 7
+199 30 return a()
+f 185 202 22 outer4
+204 37 fs.append(lambda: k + m + base)
+f 205 214 37 <lambda>
+225 33 def outer5() -> int:
+233 34 fs: list[Callable[[], int]] = []
+234 35 base = 1
+235 36 for k in range(3):
+237 37 fs.append(lambda: k + m + base)
+239 38 m = 100
+242 39 return fs[0]() + fs[2]()
+f 226 247 33 outer5
+249 43 def greet() -> str:
+255 44 return prefix + name
+f 250 260 43 greet
+271 42 def annotated() -> str:
+280 43 def greet() -> str:
+282 46 prefix: str = "hello, "
+284 47 name = "world"
+287 48 return greet()
+f 272 290 42 annotated
+292 52 def is_even(k: int) -> bool:
+298 53 return k == 0 or is_odd(k - 1)
+f 293 309 52 is_even
+317 55 def is_odd(k: int) -> bool:
+323 56 return k != 0 and is_even(k - 1)
+f 318 330 55 is_odd
+338 51 def mutual(n: int) -> bool:
+345 52 def is_even(k: int) -> bool:
+346 55 def is_odd(k: int) -> bool:
+349 58 return is_even(n)
+f 339 352 51 mutual
+354 63 def inner_fn() -> int:
+360 64 return limit * 2
+f 355 363 63 inner_fn
+371 62 def outer_fn() -> int:
+376 63 def inner_fn() -> int:
+378 66 return inner_fn() + 1
+f 372 381 62 outer_fn
+390 61 def nested_levels() -> int:
+397 62 def outer_fn() -> int:
+398 68 limit = 20
+401 69 return outer_fn()
+f 391 404 61 nested_levels
+406 73 def get() -> int:
+412 74 return v
+f 407 415 73 get
+424 72 def rebound() -> int:
+431 73 def get() -> int:
+432 76 v = 1
+435 77 first = get()
+438 78 v = 2
+441 79 return first * 10 + get()
+f 425 444 72 rebound
+446 83 def g() -> int:
+452 84 return x
+f 447 455 83 g
+463 86 def h() -> int:
+469 87 return x
+f 464 472 86 h
+481 82 def two_closures() -> str:
+488 83 def g() -> int:
+489 86 def h() -> int:
+492 89 try:
+496 90 r = h()
+l 493 499
+501 92 before = str(e)
+l 500 502
+504 94 before = str(r)
+l 503 505
+506 89 try:
+507 95 x = 5
+510 96 return before + " / " + str(g() + h())
+f 482 515 82 two_closures
+517 103 fs.append(lambda: k + m)
+f 518 527 103 <lambda>
+537 99 def called_in_loop() -> str:
+545 100 fs: list[Callable[[], int]] = []
+546 101 out = ""
+547 102 for k in range(2):
+552 103 fs.append(lambda: k + m)
+553 104 try:
+557 105 out += str(fs[k]()) + ","
+l 554 560
+562 107 out += type(e).__name__ + ","
+l 561 563
+564 104 try:
+567 108 m = 100
+570 109 return out + str(fs[0]())
+f 538 573 99 called_in_loop
+575 121 def early() -> int:
+581 122 return late
+f 576 584 121 early
+593 120 def via_global() -> str:
+600 121 def early() -> int:
+601 124 saved.append(early)
+602 125 msg = ""
+603 126 try:
+606 127 saved[0]()
+l 604 608
+610 129 msg = str(e)
+l 609 611
+612 126 try:
+613 130 late = 7
+616 131 return msg + " / " + str(saved[0]())
+f 594 619 120 via_global
+621 136 obj.cb = lambda: val
+f 622 630 136 <lambda>
+639 134 def via_attribute() -> str:
+647 135 obj = Holder()
+649 136 obj.cb = lambda: val
+650 137 msg = ""
+651 138 try:
+654 139 obj.cb()
+l 652 656
+658 141 msg = str(e)
+l 657 659
+660 138 try:
+661 142 val = 3
+664 143 return msg + " / " + str(obj.cb())
+f 640 667 134 via_attribute
+669 147 def get() -> int:
+675 148 return nothing_yet
+f 670 679 147 get
+688 146 def uncaught_message() -> int:
+696 147 def get() -> int:
+697 150 out = 0
+698 151 try:
+702 152 out = get()
+l 699 705
+707 154 out = len(str(e))
+l 706 708
+709 151 try:
+710 155 nothing_yet = 1
+713 156 return out + get()
+f 689 716 146 uncaught_message
+718 165 def peek() -> int:
+725 166 if node is not None:
+729 167 return node.value
+734 168 return -1
+f 719 735 165 peek
+744 164 def narrowed() -> str:
+751 165 def peek() -> int:
+752 170 out = ""
+753 171 try:
+757 172 out = str(peek())
+l 754 760
+762 174 out = type(e).__name__
+l 761 763
+764 171 try:
+766 175 node: Node | None = Node(8)
+772 176 return out + " " + str(peek())
+f 745 775 164 narrowed
+778 117 saved: list[Callable[[], int]] = []
+785 179 print(narrowed())
+789 180 print(two_closures())
+793 181 print(called_in_loop())
+797 182 print(via_global())
+801 183 print(via_attribute())
+805 184 print(uncaught_message())
+809 185 print(annotated(), mutual(10), mutual(7), nested_levels(), rebound())
+821 186 print(outer(), outer2(), outer4(), outer5())
+f 779 830 1 <module>
+833 117 saved: list[Callable[[], int]] = []

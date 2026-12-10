@@ -13,9 +13,10 @@ def outer2() -> int:
     base = 0
     for i in range(3):
         base += i
-    f = lambda: base + y
+    fs: list[Callable[[], int]] = []
+    fs.append(lambda: base + y)
     y = 10
-    return f()
+    return fs[0]()
 
 
 def outer4() -> int:
@@ -96,10 +97,10 @@ def two_closures() -> str:
 
 
 def called_in_loop() -> str:
-    fs: list[Callable[[], int]] = [lambda: 0, lambda: 0]
+    fs: list[Callable[[], int]] = []
     out = ""
     for k in range(2):
-        fs[k] = lambda: k + m
+        fs.append(lambda: k + m)
         try:
             out += str(fs[k]()) + ","
         except NameError as e:

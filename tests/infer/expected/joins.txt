@@ -8,4 +8,3 @@ tests/infer/joins.py:39: def Holder.__init__(self, shape: Shape) -> None
 tests/infer/joins.py:43: def total(head: Link) -> int
 tests/infer/joins.py:52: def main() -> None
 tests/infer/joins.py:60: shapes: list[Shape]
-tests/infer/joins.py: ok

@@ -309,14 +309,19 @@ void classes()
     snakehead::str snk_h_print_text0_102_4 = s->str_();
     snakehead::print(snk_h_print_text0_102_4, snk_h_print_arg1_102_4, snk_h_print_arg2_102_4,
                      snk_h_print_arg3_102_4);
-    // L103: print(_Color.GREEN, _Color.RED is _Color.GREEN, [c.name for c in _Color])
+    // L103: print(_Color.GREEN, _Color(1) is _Color.GREEN, [c.name for c in _Color])
     Color_ snk_u = Color_::GREEN;
-    snakehead::list<snakehead::str> snk_h_comp_103_52;
-    for (Color_ snk_h_v_c_103_52 : enum_members_(Color_{})) {
-        SNK_SAFEPOINT(103);
-        snk_h_comp_103_52.append(snakehead::str(enum_name_(snk_h_v_c_103_52)));
+    int member_1 = enum_index_(Color_{}, 1);
+    if (member_1 < 0) {
+        snakehead::fault(snakehead::FaultKind::ValueError, enum_missing_(Color_{}, 1, 103));
     }
-    snakehead::print(snk_u, false, snk_h_comp_103_52);
+    bool snk_u_1 = static_cast<Color_>(member_1) == Color_::GREEN;
+    snakehead::list<snakehead::str> snk_h_comp_103_51;
+    for (Color_ snk_h_v_c_103_51 : enum_members_(Color_{})) {
+        SNK_SAFEPOINT(103);
+        snk_h_comp_103_51.append(snakehead::str(enum_name_(snk_h_v_c_103_51)));
+    }
+    snakehead::print(snk_u, snk_u_1, snk_h_comp_103_51);
 }
 
 // L106: def main() -> None:

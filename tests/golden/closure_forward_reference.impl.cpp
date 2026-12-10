@@ -14,15 +14,15 @@ import snakehead;
 
 namespace snk::closure_forward_reference {
 
-void lambda_closure_20::trace_fields(snakehead::Tracer&) const {}
+void lambda_closure_18::trace_fields(snakehead::Tracer&) const {}
 
-// L112: def __init__(self) -> None:
+// L113: def __init__(self) -> None:
 void Holder::init_()
 {
-    static constexpr snakehead::Function fn_{"__init__", "closure_forward_reference.py", 112};
+    static constexpr snakehead::Function fn_{"__init__", "closure_forward_reference.py", 113};
     SNK_FRAME(void);
     SNK_ENTER();
-    cb = snakehead::shaded(lambda_closure_20{});
+    cb = snakehead::shaded(lambda_closure_18{});
 }
 
 void Holder::trace_fields(snakehead::Tracer& t) const
@@ -37,10 +37,10 @@ const snakehead::Descriptor Holder::descriptor{"Holder", nullptr, &Holder::gc_ty
                                                snakehead::Kind::Class, 0,
                                                snakehead::object_offset_of<Holder>};
 
-// L159: def __init__(self, value: int) -> None:
+// L160: def __init__(self, value: int) -> None:
 void Node::init_(snakehead::Int value)
 {
-    static constexpr snakehead::Function fn_{"__init__", "closure_forward_reference.py", 159};
+    static constexpr snakehead::Function fn_{"__init__", "closure_forward_reference.py", 160};
     SNK_FRAME(void);
     SNK_ENTER();
     this->value = value;
@@ -58,10 +58,10 @@ const snakehead::Descriptor Node::descriptor{"Node", nullptr, &Node::gc_type, "_
                                              snakehead::Kind::Class, 0,
                                              snakehead::object_offset_of<Node>};
 
-// L113: lambda:
-snakehead::Int lambda_closure_20::operator()()
+// L114: lambda:
+snakehead::Int lambda_closure_18::operator()()
 {
-    static constexpr snakehead::Function fn_{"<lambda>", "closure_forward_reference.py", 113};
+    static constexpr snakehead::Function fn_{"<lambda>", "closure_forward_reference.py", 114};
     SNK_FRAME(snakehead::Int);
     SNK_ENTER();
     return 0;
@@ -103,13 +103,13 @@ snakehead::Int outer()
 
 snakehead::Int lambda_closure_1::operator()()
 {
-    static constexpr snakehead::Function fn_{"<lambda>", "closure_forward_reference.py", 16};
+    static constexpr snakehead::Function fn_{"<lambda>", "closure_forward_reference.py", 17};
     SNK_FRAME(snakehead::Int);
     SNK_ENTER();
-    // L16: base + y
+    // L17: base + y)
     snakehead::Int tmp_1 = base->value;
     snakehead::Int tmp_2 = snakehead::free_var(y->value, snk_h_bound_y->value, "y");
-    SNK_CHECK(16);
+    SNK_CHECK(17);
     return tmp_1 + tmp_2;
 }
 
@@ -133,26 +133,27 @@ snakehead::Int outer2()
     for (std::int64_t i = 0; i < 3; i++) {
         base->value += i;
     }
-    snakehead::fn<snakehead::Int()> f = lambda_closure_1{y, snk_h_bound_y, base};
+    snakehead::list<snakehead::fn<snakehead::Int()>> fs;
+    fs.append(lambda_closure_1{y, snk_h_bound_y, base});
     y->value = 10;
     snk_h_bound_y->value = true;
-    // L18: return f()
-    snakehead::Int result_1 = f();
-    SNK_CHECK(18);
+    // L19: return fs[0]()
+    snakehead::Int result_1 = fs[0]();
+    SNK_CHECK(19);
     return result_1;
 }
 
 snakehead::Int a_closure_2::operator()()
 {
-    static constexpr snakehead::Function fn_{"a", "closure_forward_reference.py", 22};
+    static constexpr snakehead::Function fn_{"a", "closure_forward_reference.py", 23};
     SNK_FRAME(snakehead::Int);
     SNK_ENTER_POLL();
-    // L23: return b()
+    // L24: return b()
     snakehead::fn<snakehead::Int()> tmp_1 = snakehead::free_var(b->value, snk_h_bound_b->value,
                                                                 "b");
-    SNK_CHECK(23);
+    SNK_CHECK(24);
     snakehead::Int result_1 = tmp_1();
-    SNK_CHECK(23);
+    SNK_CHECK(24);
     return result_1;
 }
 
@@ -164,12 +165,12 @@ void a_closure_2::trace_fields(snakehead::Tracer& t) const
 
 snakehead::Int b_closure_3::operator()()
 {
-    static constexpr snakehead::Function fn_{"b", "closure_forward_reference.py", 25};
+    static constexpr snakehead::Function fn_{"b", "closure_forward_reference.py", 26};
     SNK_FRAME(snakehead::Int);
     SNK_ENTER();
-    // L26: return w
+    // L27: return w
     snakehead::Int tmp_1 = snakehead::free_var(w->value, snk_h_bound_w->value, "w");
-    SNK_CHECK(26);
+    SNK_CHECK(27);
     return tmp_1;
 }
 
@@ -179,10 +180,10 @@ void b_closure_3::trace_fields(snakehead::Tracer& t) const
     snakehead::trace(t, this->snk_h_bound_w);
 }
 
-// L21: def outer4() -> int:
+// L22: def outer4() -> int:
 snakehead::Int outer4()
 {
-    static constexpr snakehead::Function fn_{"outer4", "closure_forward_reference.py", 21};
+    static constexpr snakehead::Function fn_{"outer4", "closure_forward_reference.py", 22};
     SNK_FRAME(snakehead::Int);
     SNK_ENTER();
     snakehead::Cell<snakehead::fn<snakehead::Int()>>* b = snakehead::make<snakehead::Cell<snakehead::fn<snakehead::Int()>>>();
@@ -194,21 +195,21 @@ snakehead::Int outer4()
     snk_h_bound_b->value = true;
     w->value = 7;
     snk_h_bound_w->value = true;
-    // L29: return a()
+    // L30: return a()
     snakehead::Int result_1 = a();
-    SNK_CHECK(29);
+    SNK_CHECK(30);
     return result_1;
 }
 
 snakehead::Int lambda_closure_4::operator()()
 {
-    static constexpr snakehead::Function fn_{"<lambda>", "closure_forward_reference.py", 36};
+    static constexpr snakehead::Function fn_{"<lambda>", "closure_forward_reference.py", 37};
     SNK_FRAME(snakehead::Int);
     SNK_ENTER();
-    // L36: k + m + base)
+    // L37: k + m + base)
     snakehead::Int tmp_1 = k->value;
     snakehead::Int tmp_2 = snakehead::free_var(m->value, snk_h_bound_m->value, "m");
-    SNK_CHECK(36);
+    SNK_CHECK(37);
     return tmp_1 + tmp_2 + base;
 }
 
@@ -220,10 +221,10 @@ void lambda_closure_4::trace_fields(snakehead::Tracer& t) const
     snakehead::trace(t, this->k);
 }
 
-// L32: def outer5() -> int:
+// L33: def outer5() -> int:
 snakehead::Int outer5()
 {
-    static constexpr snakehead::Function fn_{"outer5", "closure_forward_reference.py", 32};
+    static constexpr snakehead::Function fn_{"outer5", "closure_forward_reference.py", 33};
     SNK_FRAME(snakehead::Int);
     SNK_ENTER();
     snakehead::Cell<snakehead::Int>* k = snakehead::make<snakehead::Cell<snakehead::Int>>();
@@ -237,24 +238,24 @@ snakehead::Int outer5()
     }
     m->value = 100;
     snk_h_bound_m->value = true;
-    // L38: return fs[0]() + fs[2]()
+    // L39: return fs[0]() + fs[2]()
     snakehead::Int result_1 = fs[0]();
-    SNK_CHECK(38);
+    SNK_CHECK(39);
     snakehead::Int result_2 = fs[2]();
-    SNK_CHECK(38);
+    SNK_CHECK(39);
     return result_1 + result_2;
 }
 
 snakehead::str greet_closure_5::operator()()
 {
-    static constexpr snakehead::Function fn_{"greet", "closure_forward_reference.py", 42};
+    static constexpr snakehead::Function fn_{"greet", "closure_forward_reference.py", 43};
     SNK_FRAME(snakehead::str);
     SNK_ENTER();
-    // L43: return prefix + name
+    // L44: return prefix + name
     snakehead::str tmp_1 = snakehead::free_var(prefix->value, snk_h_bound_prefix->value, "prefix");
-    SNK_CHECK(43);
+    SNK_CHECK(44);
     snakehead::str tmp_2 = snakehead::free_var(name->value, snk_h_bound_name->value, "name");
-    SNK_CHECK(43);
+    SNK_CHECK(44);
     return tmp_1 + tmp_2;
 }
 
@@ -266,10 +267,10 @@ void greet_closure_5::trace_fields(snakehead::Tracer& t) const
     snakehead::trace(t, this->snk_h_bound_prefix);
 }
 
-// L41: def annotated() -> str:
+// L42: def annotated() -> str:
 snakehead::str annotated()
 {
-    static constexpr snakehead::Function fn_{"annotated", "closure_forward_reference.py", 41};
+    static constexpr snakehead::Function fn_{"annotated", "closure_forward_reference.py", 42};
     SNK_FRAME(snakehead::str);
     SNK_ENTER();
     snakehead::Cell<snakehead::str>* name = snakehead::make<snakehead::Cell<snakehead::str>>();
@@ -282,26 +283,26 @@ snakehead::str annotated()
     snk_h_bound_prefix->value = true;
     name->value = snakehead::shaded("world");
     snk_h_bound_name->value = true;
-    // L47: return greet()
+    // L48: return greet()
     snakehead::str result_1 = greet();
-    SNK_CHECK(47);
+    SNK_CHECK(48);
     return result_1;
 }
 
 bool is_even_closure_6::operator()(snakehead::Int k)
 {
-    static constexpr snakehead::Function fn_{"is_even", "closure_forward_reference.py", 51};
+    static constexpr snakehead::Function fn_{"is_even", "closure_forward_reference.py", 52};
     SNK_FRAME(bool);
     SNK_ENTER_POLL();
-    // L52: return k == 0 or is_odd(k - 1)
+    // L53: return k == 0 or is_odd(k - 1)
     bool or_1 = k == 0;
     if (!or_1) {
         snakehead::fn<bool(snakehead::Int)> tmp_1 = snakehead::free_var(is_odd->value,
                                                                         snk_h_bound_is_odd->value,
                                                                         "is_odd");
-        SNK_CHECK(52);
+        SNK_CHECK(53);
         bool result_1 = tmp_1(k - 1);
-        SNK_CHECK(52);
+        SNK_CHECK(53);
         or_1 = result_1;
     }
     return or_1;
@@ -315,14 +316,14 @@ void is_even_closure_6::trace_fields(snakehead::Tracer& t) const
 
 bool is_odd_closure_7::operator()(snakehead::Int k)
 {
-    static constexpr snakehead::Function fn_{"is_odd", "closure_forward_reference.py", 54};
+    static constexpr snakehead::Function fn_{"is_odd", "closure_forward_reference.py", 55};
     SNK_FRAME(bool);
     SNK_ENTER_POLL();
-    // L55: return k != 0 and is_even(k - 1)
+    // L56: return k != 0 and is_even(k - 1)
     bool and_1 = k != 0;
     if (and_1) {
         bool result_1 = is_even(k - 1);
-        SNK_CHECK(55);
+        SNK_CHECK(56);
         and_1 = result_1;
     }
     return and_1;
@@ -333,10 +334,10 @@ void is_odd_closure_7::trace_fields(snakehead::Tracer& t) const
     snakehead::trace(t, this->is_even);
 }
 
-// L50: def mutual(n: int) -> bool:
+// L51: def mutual(n: int) -> bool:
 bool mutual(snakehead::Int n)
 {
-    static constexpr snakehead::Function fn_{"mutual", "closure_forward_reference.py", 50};
+    static constexpr snakehead::Function fn_{"mutual", "closure_forward_reference.py", 51};
     SNK_FRAME(bool);
     SNK_ENTER();
     snakehead::Cell<snakehead::fn<bool(snakehead::Int)>>* is_odd = snakehead::make<snakehead::Cell<snakehead::fn<bool(snakehead::Int)>>>();
@@ -344,20 +345,20 @@ bool mutual(snakehead::Int n)
     snakehead::fn<bool(snakehead::Int)> is_even = is_even_closure_6{is_odd, snk_h_bound_is_odd};
     is_odd->value = snakehead::shaded(is_odd_closure_7{is_even});
     snk_h_bound_is_odd->value = true;
-    // L57: return is_even(n)
+    // L58: return is_even(n)
     bool result_1 = is_even(n);
-    SNK_CHECK(57);
+    SNK_CHECK(58);
     return result_1;
 }
 
 snakehead::Int inner_fn_closure_8::operator()()
 {
-    static constexpr snakehead::Function fn_{"inner_fn", "closure_forward_reference.py", 62};
+    static constexpr snakehead::Function fn_{"inner_fn", "closure_forward_reference.py", 63};
     SNK_FRAME(snakehead::Int);
     SNK_ENTER();
-    // L63: return limit * 2
+    // L64: return limit * 2
     snakehead::Int tmp_1 = snakehead::free_var(limit->value, snk_h_bound_limit->value, "limit");
-    SNK_CHECK(63);
+    SNK_CHECK(64);
     return tmp_1 * 2;
 }
 
@@ -369,13 +370,13 @@ void inner_fn_closure_8::trace_fields(snakehead::Tracer& t) const
 
 snakehead::Int outer_fn_closure_9::operator()()
 {
-    static constexpr snakehead::Function fn_{"outer_fn", "closure_forward_reference.py", 61};
+    static constexpr snakehead::Function fn_{"outer_fn", "closure_forward_reference.py", 62};
     SNK_FRAME(snakehead::Int);
     SNK_ENTER_POLL();
     snakehead::fn<snakehead::Int()> inner_fn = inner_fn_closure_8{limit, snk_h_bound_limit};
-    // L65: return inner_fn() + 1
+    // L66: return inner_fn() + 1
     snakehead::Int result_1 = inner_fn();
-    SNK_CHECK(65);
+    SNK_CHECK(66);
     return result_1 + 1;
 }
 
@@ -385,10 +386,10 @@ void outer_fn_closure_9::trace_fields(snakehead::Tracer& t) const
     snakehead::trace(t, this->snk_h_bound_limit);
 }
 
-// L60: def nested_levels() -> int:
+// L61: def nested_levels() -> int:
 snakehead::Int nested_levels()
 {
-    static constexpr snakehead::Function fn_{"nested_levels", "closure_forward_reference.py", 60};
+    static constexpr snakehead::Function fn_{"nested_levels", "closure_forward_reference.py", 61};
     SNK_FRAME(snakehead::Int);
     SNK_ENTER();
     snakehead::Cell<snakehead::Int>* limit = snakehead::make<snakehead::Cell<snakehead::Int>>();
@@ -396,20 +397,20 @@ snakehead::Int nested_levels()
     snakehead::fn<snakehead::Int()> outer_fn = outer_fn_closure_9{limit, snk_h_bound_limit};
     limit->value = 20;
     snk_h_bound_limit->value = true;
-    // L68: return outer_fn()
+    // L69: return outer_fn()
     snakehead::Int result_1 = outer_fn();
-    SNK_CHECK(68);
+    SNK_CHECK(69);
     return result_1;
 }
 
 snakehead::Int get_closure_10::operator()()
 {
-    static constexpr snakehead::Function fn_{"get", "closure_forward_reference.py", 72};
+    static constexpr snakehead::Function fn_{"get", "closure_forward_reference.py", 73};
     SNK_FRAME(snakehead::Int);
     SNK_ENTER();
-    // L73: return v
+    // L74: return v
     snakehead::Int tmp_1 = snakehead::free_var(v->value, snk_h_bound_v->value, "v");
-    SNK_CHECK(73);
+    SNK_CHECK(74);
     return tmp_1;
 }
 
@@ -419,10 +420,10 @@ void get_closure_10::trace_fields(snakehead::Tracer& t) const
     snakehead::trace(t, this->snk_h_bound_v);
 }
 
-// L71: def rebound() -> int:
+// L72: def rebound() -> int:
 snakehead::Int rebound()
 {
-    static constexpr snakehead::Function fn_{"rebound", "closure_forward_reference.py", 71};
+    static constexpr snakehead::Function fn_{"rebound", "closure_forward_reference.py", 72};
     SNK_FRAME(snakehead::Int);
     SNK_ENTER();
     snakehead::Cell<snakehead::Int>* v = snakehead::make<snakehead::Cell<snakehead::Int>>();
@@ -430,26 +431,26 @@ snakehead::Int rebound()
     snakehead::fn<snakehead::Int()> get = get_closure_10{v, snk_h_bound_v};
     v->value = 1;
     snk_h_bound_v->value = true;
-    // L76: first = get()
+    // L77: first = get()
     snakehead::Int result_1 = get();
-    SNK_CHECK(76);
+    SNK_CHECK(77);
     snakehead::Int first = result_1;
     v->value = 2;
     snk_h_bound_v->value = true;
-    // L78: return first * 10 + get()
+    // L79: return first * 10 + get()
     snakehead::Int result_2 = get();
-    SNK_CHECK(78);
+    SNK_CHECK(79);
     return first * 10 + result_2;
 }
 
 snakehead::Int g_closure_11::operator()()
 {
-    static constexpr snakehead::Function fn_{"g", "closure_forward_reference.py", 82};
+    static constexpr snakehead::Function fn_{"g", "closure_forward_reference.py", 83};
     SNK_FRAME(snakehead::Int);
     SNK_ENTER();
-    // L83: return x
+    // L84: return x
     snakehead::Int tmp_1 = snakehead::free_var(x->value, snk_h_bound_x->value, "x");
-    SNK_CHECK(83);
+    SNK_CHECK(84);
     return tmp_1;
 }
 
@@ -461,12 +462,12 @@ void g_closure_11::trace_fields(snakehead::Tracer& t) const
 
 snakehead::Int h_closure_12::operator()()
 {
-    static constexpr snakehead::Function fn_{"h", "closure_forward_reference.py", 85};
+    static constexpr snakehead::Function fn_{"h", "closure_forward_reference.py", 86};
     SNK_FRAME(snakehead::Int);
     SNK_ENTER();
-    // L86: return x
+    // L87: return x
     snakehead::Int tmp_1 = snakehead::free_var(x->value, snk_h_bound_x->value, "x");
-    SNK_CHECK(86);
+    SNK_CHECK(87);
     return tmp_1;
 }
 
@@ -476,10 +477,10 @@ void h_closure_12::trace_fields(snakehead::Tracer& t) const
     snakehead::trace(t, this->snk_h_bound_x);
 }
 
-// L81: def two_closures() -> str:
+// L82: def two_closures() -> str:
 snakehead::str two_closures()
 {
-    static constexpr snakehead::Function fn_{"two_closures", "closure_forward_reference.py", 81};
+    static constexpr snakehead::Function fn_{"two_closures", "closure_forward_reference.py", 82};
     SNK_FRAME(snakehead::str);
     SNK_ENTER();
     snakehead::Cell<snakehead::Int>* x = snakehead::make<snakehead::Cell<snakehead::Int>>();
@@ -491,9 +492,9 @@ snakehead::str two_closures()
     snakehead::try_(
         [&] {
             SNK_FRAME(void);
-            // L89: r = h()
+            // L90: r = h()
             snakehead::Int result_1 = h();
-            SNK_CHECK(89);
+            SNK_CHECK(90);
             r = result_1;
         },
         snakehead::except<snakehead::NameError>([&](snakehead::NameError* e) {
@@ -505,81 +506,56 @@ snakehead::str two_closures()
     SNK_PASS
     x->value = 5;
     snk_h_bound_x->value = true;
-    // L95: return before + " / " + str(g() + h())
+    // L96: return before + " / " + str(g() + h())
     snakehead::Int result_2 = g();
-    SNK_CHECK(95);
+    SNK_CHECK(96);
     snakehead::Int result_3 = h();
-    SNK_CHECK(95);
+    SNK_CHECK(96);
     return before + " / " + snakehead::to_str(result_2 + result_3);
 }
 
 snakehead::Int lambda_closure_13::operator()()
 {
-    static constexpr snakehead::Function fn_{"<lambda>", "closure_forward_reference.py", 99};
+    static constexpr snakehead::Function fn_{"<lambda>", "closure_forward_reference.py", 103};
     SNK_FRAME(snakehead::Int);
     SNK_ENTER();
-    return 0;
-}
-
-void lambda_closure_13::trace_fields(snakehead::Tracer&) const {}
-
-snakehead::Int lambda_closure_14::operator()()
-{
-    static constexpr snakehead::Function fn_{"<lambda>", "closure_forward_reference.py", 99};
-    SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
-    return 0;
-}
-
-void lambda_closure_14::trace_fields(snakehead::Tracer&) const {}
-
-snakehead::Int lambda_closure_15::operator()()
-{
-    static constexpr snakehead::Function fn_{"<lambda>", "closure_forward_reference.py", 102};
-    SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
-    // L102: k + m
+    // L103: k + m)
     snakehead::Int tmp_1 = k->value;
     snakehead::Int tmp_2 = snakehead::free_var(m->value, snk_h_bound_m->value, "m");
-    SNK_CHECK(102);
+    SNK_CHECK(103);
     return tmp_1 + tmp_2;
 }
 
-void lambda_closure_15::trace_fields(snakehead::Tracer& t) const
+void lambda_closure_13::trace_fields(snakehead::Tracer& t) const
 {
     snakehead::trace(t, this->m);
     snakehead::trace(t, this->snk_h_bound_m);
     snakehead::trace(t, this->k);
 }
 
-// L98: def called_in_loop() -> str:
+// L99: def called_in_loop() -> str:
 snakehead::str called_in_loop()
 {
-    static constexpr snakehead::Function fn_{"called_in_loop", "closure_forward_reference.py", 98};
+    static constexpr snakehead::Function fn_{"called_in_loop", "closure_forward_reference.py", 99};
     SNK_FRAME(snakehead::str);
     SNK_ENTER();
     snakehead::Cell<snakehead::Int>* k = snakehead::make<snakehead::Cell<snakehead::Int>>();
     snakehead::Cell<snakehead::Int>* m = snakehead::make<snakehead::Cell<snakehead::Int>>();
     snakehead::Cell<bool>* snk_h_bound_m = snakehead::make<snakehead::Cell<bool>>();
-    // L99: fs: list[Callable[[], int]] = [lambda: 0, lambda: 0]
-    snakehead::fn<snakehead::Int()> tmp_1 = lambda_closure_13{};
-    snakehead::fn<snakehead::Int()> tmp_2 = lambda_closure_14{};
-    snakehead::list<snakehead::fn<snakehead::Int()>> fs{tmp_1, tmp_2};
+    snakehead::list<snakehead::fn<snakehead::Int()>> fs;
     snakehead::str out_ = "";
     for (std::int64_t k_value = 0; k_value < 2; ) {
-        SNK_SAFEPOINT(101);
+        SNK_SAFEPOINT(102);
         const std::int64_t k_value_end_1 = snakehead::range_block_end(k_value, 2, 1);
         for (; k_value < k_value_end_1; k_value++) {
             k->value = k_value;
-            // L102: fs[k] = lambda: k + m
-            snakehead::fn<snakehead::Int()> tmp_3 = lambda_closure_15{m, snk_h_bound_m, k};
-            fs.store(k->value) = snakehead::shaded(tmp_3);
+            fs.append(lambda_closure_13{m, snk_h_bound_m, k});
             snakehead::try_(
                 [&] {
                     SNK_FRAME(void);
-                    // L104: out += str(fs[k]()) + ","
+                    // L105: out += str(fs[k]()) + ","
                     snakehead::Int result_1 = fs[k->value]();
-                    SNK_CHECK(104);
+                    SNK_CHECK(105);
                     out_ += snakehead::to_str(result_1) + ",";
                 },
                 snakehead::except<snakehead::NameError>([&](snakehead::NameError* e) {
@@ -590,45 +566,45 @@ snakehead::str called_in_loop()
     }
     m->value = 100;
     snk_h_bound_m->value = true;
-    // L108: return out + str(fs[0]())
+    // L109: return out + str(fs[0]())
     snakehead::Int result_2 = fs[0]();
-    SNK_CHECK(108);
+    SNK_CHECK(109);
     return out_ + snakehead::to_str(result_2);
 }
 
-snakehead::Int early_closure_16::operator()()
+snakehead::Int early_closure_14::operator()()
 {
-    static constexpr snakehead::Function fn_{"early", "closure_forward_reference.py", 120};
+    static constexpr snakehead::Function fn_{"early", "closure_forward_reference.py", 121};
     SNK_FRAME(snakehead::Int);
     SNK_ENTER();
-    // L121: return late
+    // L122: return late
     snakehead::Int tmp_1 = snakehead::free_var(late->value, snk_h_bound_late->value, "late");
-    SNK_CHECK(121);
+    SNK_CHECK(122);
     return tmp_1;
 }
 
-void early_closure_16::trace_fields(snakehead::Tracer& t) const
+void early_closure_14::trace_fields(snakehead::Tracer& t) const
 {
     snakehead::trace(t, this->late);
     snakehead::trace(t, this->snk_h_bound_late);
 }
 
-// L119: def via_global() -> str:
+// L120: def via_global() -> str:
 snakehead::str via_global()
 {
-    static constexpr snakehead::Function fn_{"via_global", "closure_forward_reference.py", 119};
+    static constexpr snakehead::Function fn_{"via_global", "closure_forward_reference.py", 120};
     SNK_FRAME(snakehead::str);
     SNK_ENTER();
     snakehead::Cell<snakehead::Int>* late = snakehead::make<snakehead::Cell<snakehead::Int>>();
     snakehead::Cell<bool>* snk_h_bound_late = snakehead::make<snakehead::Cell<bool>>();
-    snakehead::fn<snakehead::Int()> early = early_closure_16{late, snk_h_bound_late};
+    snakehead::fn<snakehead::Int()> early = early_closure_14{late, snk_h_bound_late};
     ::snk::closure_forward_reference::saved.append(early);
     snakehead::str msg = "";
     snakehead::try_(
         [&] {
             SNK_FRAME(void);
             ::snk::closure_forward_reference::saved[0]();
-            SNK_CHECK(126);
+            SNK_CHECK(127);
         },
         snakehead::except<snakehead::NameError>([&](snakehead::NameError* e) {
             msg = snakehead::exception_str(e);
@@ -636,47 +612,47 @@ snakehead::str via_global()
     SNK_PASS
     late->value = 7;
     snk_h_bound_late->value = true;
-    // L130: return msg + " / " + str(saved[0]())
+    // L131: return msg + " / " + str(saved[0]())
     snakehead::Int result_1 = ::snk::closure_forward_reference::saved[0]();
-    SNK_CHECK(130);
+    SNK_CHECK(131);
     return msg + " / " + snakehead::to_str(result_1);
 }
 
-snakehead::Int lambda_closure_17::operator()()
+snakehead::Int lambda_closure_15::operator()()
 {
-    static constexpr snakehead::Function fn_{"<lambda>", "closure_forward_reference.py", 135};
+    static constexpr snakehead::Function fn_{"<lambda>", "closure_forward_reference.py", 136};
     SNK_FRAME(snakehead::Int);
     SNK_ENTER();
-    // L135: val
+    // L136: val
     snakehead::Int tmp_1 = snakehead::free_var(val->value, snk_h_bound_val->value, "val");
-    SNK_CHECK(135);
+    SNK_CHECK(136);
     return tmp_1;
 }
 
-void lambda_closure_17::trace_fields(snakehead::Tracer& t) const
+void lambda_closure_15::trace_fields(snakehead::Tracer& t) const
 {
     snakehead::trace(t, this->val);
     snakehead::trace(t, this->snk_h_bound_val);
 }
 
-// L133: def via_attribute() -> str:
+// L134: def via_attribute() -> str:
 snakehead::str via_attribute()
 {
-    static constexpr snakehead::Function fn_{"via_attribute", "closure_forward_reference.py", 133};
+    static constexpr snakehead::Function fn_{"via_attribute", "closure_forward_reference.py", 134};
     SNK_FRAME(snakehead::str);
     SNK_ENTER();
     snakehead::Cell<snakehead::Int>* val = snakehead::make<snakehead::Cell<snakehead::Int>>();
     snakehead::Cell<bool>* snk_h_bound_val = snakehead::make<snakehead::Cell<bool>>();
     snakehead::stack<Holder> holder_obj;
     Holder* obj = snakehead::init(holder_obj.make());
-    SNK_CHECK(134);
-    obj->cb = snakehead::shaded(lambda_closure_17{val, snk_h_bound_val});
+    SNK_CHECK(135);
+    obj->cb = snakehead::shaded(lambda_closure_15{val, snk_h_bound_val});
     snakehead::str msg = "";
     snakehead::try_(
         [&] {
             SNK_FRAME(void);
             obj->cb();
-            SNK_CHECK(138);
+            SNK_CHECK(139);
         },
         snakehead::except<snakehead::NameError>([&](snakehead::NameError* e) {
             msg = snakehead::exception_str(e);
@@ -684,47 +660,47 @@ snakehead::str via_attribute()
     SNK_PASS
     val->value = 3;
     snk_h_bound_val->value = true;
-    // L142: return msg + " / " + str(obj.cb())
+    // L143: return msg + " / " + str(obj.cb())
     snakehead::Int result_1 = obj->cb();
-    SNK_CHECK(142);
+    SNK_CHECK(143);
     return msg + " / " + snakehead::to_str(result_1);
 }
 
-snakehead::Int get_closure_18::operator()()
+snakehead::Int get_closure_16::operator()()
 {
-    static constexpr snakehead::Function fn_{"get", "closure_forward_reference.py", 146};
+    static constexpr snakehead::Function fn_{"get", "closure_forward_reference.py", 147};
     SNK_FRAME(snakehead::Int);
     SNK_ENTER();
-    // L147: return nothing_yet
+    // L148: return nothing_yet
     snakehead::Int tmp_1 = snakehead::free_var(nothing_yet->value, snk_h_bound_nothing_yet->value,
                                                "nothing_yet");
-    SNK_CHECK(147);
+    SNK_CHECK(148);
     return tmp_1;
 }
 
-void get_closure_18::trace_fields(snakehead::Tracer& t) const
+void get_closure_16::trace_fields(snakehead::Tracer& t) const
 {
     snakehead::trace(t, this->nothing_yet);
     snakehead::trace(t, this->snk_h_bound_nothing_yet);
 }
 
-// L145: def uncaught_message() -> int:
+// L146: def uncaught_message() -> int:
 snakehead::Int uncaught_message()
 {
     static constexpr snakehead::Function fn_{"uncaught_message", "closure_forward_reference.py",
-                                             145};
+                                             146};
     SNK_FRAME(snakehead::Int);
     SNK_ENTER();
     snakehead::Cell<snakehead::Int>* nothing_yet = snakehead::make<snakehead::Cell<snakehead::Int>>();
     snakehead::Cell<bool>* snk_h_bound_nothing_yet = snakehead::make<snakehead::Cell<bool>>();
-    snakehead::fn<snakehead::Int()> get = get_closure_18{nothing_yet, snk_h_bound_nothing_yet};
+    snakehead::fn<snakehead::Int()> get = get_closure_16{nothing_yet, snk_h_bound_nothing_yet};
     snakehead::Int out_ = 0;
     snakehead::try_(
         [&] {
             SNK_FRAME(void);
-            // L151: out = get()
+            // L152: out = get()
             snakehead::Int result_1 = get();
-            SNK_CHECK(151);
+            SNK_CHECK(152);
             out_ = result_1;
         },
         snakehead::except<snakehead::Exception>([&](snakehead::Exception* e) {
@@ -733,68 +709,68 @@ snakehead::Int uncaught_message()
     SNK_PASS
     nothing_yet->value = 1;
     snk_h_bound_nothing_yet->value = true;
-    // L155: return out + get()
+    // L156: return out + get()
     snakehead::Int result_2 = get();
-    SNK_CHECK(155);
+    SNK_CHECK(156);
     return out_ + result_2;
 }
 
-snakehead::Int peek_closure_19::operator()()
+snakehead::Int peek_closure_17::operator()()
 {
-    static constexpr snakehead::Function fn_{"peek", "closure_forward_reference.py", 164};
+    static constexpr snakehead::Function fn_{"peek", "closure_forward_reference.py", 165};
     SNK_FRAME(snakehead::Int);
     SNK_ENTER();
-    // L165: if node is not None:
+    // L166: if node is not None:
     //           return node.value
     Node* tmp_1 = snakehead::free_var(node->value, snk_h_bound_node->value, "node");
-    SNK_CHECK(165);
+    SNK_CHECK(166);
     if (tmp_1 != nullptr) {
-        // L166: return node.value
+        // L167: return node.value
         Node* tmp_2 = snakehead::free_var(snakehead::not_none(node->value, nullptr, "Node"),
                                           snk_h_bound_node->value, "node");
-        SNK_CHECK(166);
+        SNK_CHECK(167);
         return tmp_2->value;
     }
     return -1;
 }
 
-void peek_closure_19::trace_fields(snakehead::Tracer& t) const
+void peek_closure_17::trace_fields(snakehead::Tracer& t) const
 {
     snakehead::trace(t, this->node);
     snakehead::trace(t, this->snk_h_bound_node);
 }
 
-// L163: def narrowed() -> str:
+// L164: def narrowed() -> str:
 snakehead::str narrowed()
 {
-    static constexpr snakehead::Function fn_{"narrowed", "closure_forward_reference.py", 163};
+    static constexpr snakehead::Function fn_{"narrowed", "closure_forward_reference.py", 164};
     SNK_FRAME(snakehead::str);
     SNK_ENTER();
     snakehead::Cell<Node*>* node = snakehead::make<snakehead::Cell<Node*>>();
     snakehead::Cell<bool>* snk_h_bound_node = snakehead::make<snakehead::Cell<bool>>();
-    snakehead::fn<snakehead::Int()> peek = peek_closure_19{node, snk_h_bound_node};
+    snakehead::fn<snakehead::Int()> peek = peek_closure_17{node, snk_h_bound_node};
     snakehead::str out_ = "";
     snakehead::try_(
         [&] {
             SNK_FRAME(void);
-            // L171: out = str(peek())
+            // L172: out = str(peek())
             snakehead::Int result_1 = peek();
-            SNK_CHECK(171);
+            SNK_CHECK(172);
             out_ = snakehead::to_str(result_1);
         },
         snakehead::except<snakehead::NameError>([&](snakehead::NameError* e) {
             out_ = snakehead::type_attr_name(snakehead::type_of(e));
         }));
     SNK_PASS
-    // L174: node: Node | None = Node(8)
+    // L175: node: Node | None = Node(8)
     Node* node_1 = snakehead::init(snakehead::make<Node>(), 8);
-    SNK_CHECK(174);
-    node->value = snakehead::shaded(node_1);
-    SNK_CHECK(174);
-    snk_h_bound_node->value = true;
-    // L175: return out + " " + str(peek())
-    snakehead::Int result_2 = peek();
     SNK_CHECK(175);
+    node->value = snakehead::shaded(node_1);
+    SNK_CHECK(175);
+    snk_h_bound_node->value = true;
+    // L176: return out + " " + str(peek())
+    snakehead::Int result_2 = peek();
+    SNK_CHECK(176);
     return out_ + " " + snakehead::to_str(result_2);
 }
 
@@ -805,51 +781,51 @@ void snk_h_top()
     SNK_FRAME(void);
     SNK_ENTER();
     ::snk::closure_forward_reference::saved = snakehead::shaded(snakehead::list<snakehead::fn<snakehead::Int()>>());
-    // L178: print(narrowed())
+    // L179: print(narrowed())
     snakehead::str narrowed_1 = ::snk::closure_forward_reference::narrowed();
-    SNK_CHECK(178);
-    snakehead::print(narrowed_1);
-    // L179: print(two_closures())
-    snakehead::str two_closures_1 = ::snk::closure_forward_reference::two_closures();
     SNK_CHECK(179);
-    snakehead::print(two_closures_1);
-    // L180: print(called_in_loop())
-    snakehead::str called_in_loop_1 = ::snk::closure_forward_reference::called_in_loop();
+    snakehead::print(narrowed_1);
+    // L180: print(two_closures())
+    snakehead::str two_closures_1 = ::snk::closure_forward_reference::two_closures();
     SNK_CHECK(180);
-    snakehead::print(called_in_loop_1);
-    // L181: print(via_global())
-    snakehead::str via_global_1 = ::snk::closure_forward_reference::via_global();
+    snakehead::print(two_closures_1);
+    // L181: print(called_in_loop())
+    snakehead::str called_in_loop_1 = ::snk::closure_forward_reference::called_in_loop();
     SNK_CHECK(181);
-    snakehead::print(via_global_1);
-    // L182: print(via_attribute())
-    snakehead::str via_attribute_1 = ::snk::closure_forward_reference::via_attribute();
+    snakehead::print(called_in_loop_1);
+    // L182: print(via_global())
+    snakehead::str via_global_1 = ::snk::closure_forward_reference::via_global();
     SNK_CHECK(182);
-    snakehead::print(via_attribute_1);
-    // L183: print(uncaught_message())
-    snakehead::Int uncaught_message_1 = ::snk::closure_forward_reference::uncaught_message();
+    snakehead::print(via_global_1);
+    // L183: print(via_attribute())
+    snakehead::str via_attribute_1 = ::snk::closure_forward_reference::via_attribute();
     SNK_CHECK(183);
+    snakehead::print(via_attribute_1);
+    // L184: print(uncaught_message())
+    snakehead::Int uncaught_message_1 = ::snk::closure_forward_reference::uncaught_message();
+    SNK_CHECK(184);
     snakehead::print(uncaught_message_1);
-    // L184: print(annotated(), mutual(10), mutual(7), nested_levels(), rebound())
+    // L185: print(annotated(), mutual(10), mutual(7), nested_levels(), rebound())
     snakehead::str annotated_1 = ::snk::closure_forward_reference::annotated();
-    SNK_CHECK(184);
+    SNK_CHECK(185);
     bool mutual_1 = ::snk::closure_forward_reference::mutual(10);
-    SNK_CHECK(184);
+    SNK_CHECK(185);
     bool mutual_2 = ::snk::closure_forward_reference::mutual(7);
-    SNK_CHECK(184);
+    SNK_CHECK(185);
     snakehead::Int nested_levels_1 = ::snk::closure_forward_reference::nested_levels();
-    SNK_CHECK(184);
+    SNK_CHECK(185);
     snakehead::Int rebound_1 = ::snk::closure_forward_reference::rebound();
-    SNK_CHECK(184);
+    SNK_CHECK(185);
     snakehead::print(annotated_1, mutual_1, mutual_2, nested_levels_1, rebound_1);
-    // L185: print(outer(), outer2(), outer4(), outer5())
+    // L186: print(outer(), outer2(), outer4(), outer5())
     snakehead::Int outer_1 = ::snk::closure_forward_reference::outer();
-    SNK_CHECK(185);
+    SNK_CHECK(186);
     snakehead::Int outer2_1 = ::snk::closure_forward_reference::outer2();
-    SNK_CHECK(185);
+    SNK_CHECK(186);
     snakehead::Int outer4_1 = ::snk::closure_forward_reference::outer4();
-    SNK_CHECK(185);
+    SNK_CHECK(186);
     snakehead::Int outer5_1 = ::snk::closure_forward_reference::outer5();
-    SNK_CHECK(185);
+    SNK_CHECK(186);
     snakehead::print(outer_1, outer2_1, outer4_1, outer5_1);
 }
 
@@ -872,12 +848,12 @@ void snk_h_init()
     }
 }
 
-// L116: saved:
+// L117: saved:
 void snk_h_start()
 {
     SNK_LIB_FRAME(void);
     ::snk::closure_forward_reference::snk_h_init();
-    SNK_CHECK(116);
+    SNK_CHECK(117);
 }
 
 }  // namespace snk::closure_forward_reference

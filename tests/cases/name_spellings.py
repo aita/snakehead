@@ -100,7 +100,7 @@ class _Color(Enum):
 def classes() -> None:
     s = _Shape(4, 3)
     print(s, s._area(), [k for k in s._corners()], type(s).__name__)
-    print(_Color.GREEN, _Color.RED is _Color.GREEN, [c.name for c in _Color])
+    print(_Color.GREEN, _Color(1) is _Color.GREEN, [c.name for c in _Color])
 
 
 def main() -> None:
