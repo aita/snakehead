@@ -28,4 +28,4 @@ Extract Constant PrimFloat.leb => "( fun (a : float) b -> a <= b )".
 Extract Constant fzero => "0.0".
 Set Warnings "-extraction-default-directory".
 
-Extraction "formal_hir.ml" check_program check_func call empty_heap func_raises_ok rss handles func_esc_ok text.
+Extraction "formal_hir.ml" check_program check_func call empty_heap func_raises_ok rss handles func_esc_ok text show exc_value exc_args type_name.

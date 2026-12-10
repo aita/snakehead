@@ -22,17 +22,74 @@ let cps = code_points
 
 (* -- floats -------------------------------------------------------------------------- *)
 
+(* Exact decimal digits of a float (not the C library's printf, whose rounding of ties differs
+   between platforms): the binary value as a rational, rounded half to even. *)
+let to_q (f : float) : Q.t =
+  if f = 0.0 then Q.zero
+  else
+    let fr, ex = Float.frexp f in
+    let m = Z.of_float (Float.ldexp fr 53) and e2 = ex - 53 in
+    if e2 >= 0 then Q.of_bigint (Z.shift_left m e2) else Q.make m (Z.shift_left Z.one (-e2))
+
+let round_half_even (q : Q.t) : Z.t =
+  let n = Q.num q and d = Q.den q in
+  let fl = Z.fdiv n d in
+  let r = Z.sub n (Z.mul fl d) in
+  let c = Z.compare (Z.mul (Z.of_int 2) r) d in
+  if c < 0 then fl else if c > 0 then Z.succ fl else if Z.is_even fl then fl else Z.succ fl
+
+let pow10 k = Z.pow (Z.of_int 10) k
+let scale (q : Q.t) k = if k >= 0 then Q.mul q (Q.of_bigint (pow10 k)) else Q.div q (Q.of_bigint (pow10 (-k)))
+
+(* [prec] digits after the point of |f| (finite): "12.50" *)
+let fixed_digits (f : float) (prec : int) =
+  let n = round_half_even (scale (to_q (Float.abs f)) prec) in
+  let s = Z.to_string n in
+  let s = if String.length s <= prec then String.make (prec + 1 - String.length s) '0' ^ s else s in
+  if prec = 0 then s else String.sub s 0 (String.length s - prec) ^ "." ^ String.sub s (String.length s - prec) prec
+
+(* |f| (finite) to [prec + 1] significant digits: the digits and the decimal exponent *)
+let sci_digits (f : float) (prec : int) : string * int =
+  let v = to_q (Float.abs f) in
+  if Q.equal v Q.zero then (String.make (prec + 1) '0', 0)
+  else begin
+    let e = ref (int_of_float (Float.floor (Float.log10 (Float.abs f)))) in
+    while Q.gt (scale Q.one !e) v do decr e done;
+    while Q.leq (scale Q.one (!e + 1)) v do incr e done;
+    let n = round_half_even (scale v (prec - !e)) in
+    if Z.equal n (pow10 (prec + 1)) then (Z.to_string (pow10 prec), !e + 1) else (Z.to_string n, !e)
+  end
+
+let sci_text (f : float) (prec : int) ~(alt : bool) =
+  let d, e = sci_digits f prec in
+  let m = if prec = 0 then (if alt then d ^ "." else d) else String.sub d 0 1 ^ "." ^ String.sub d 1 prec in
+  Printf.sprintf "%se%c%02d" m (if e < 0 then '-' else '+') (abs e)
+
+(* C's %g (and %#g with [alt]) of |f| *)
+let g_text (f : float) (p : int) ~(alt : bool) =
+  let p = if p = 0 then 1 else p in
+  let _, x = sci_digits f (p - 1) in
+  let strip s =
+    if alt || not (String.contains s '.') then s
+    else
+      let n = ref (String.length s) in
+      while !n > 0 && s.[!n - 1] = '0' do decr n done;
+      if !n > 0 && s.[!n - 1] = '.' then decr n;
+      String.sub s 0 !n in
+  if x >= -4 && x < p then strip (fixed_digits f (p - 1 - x))
+  else
+    let t = sci_text f (p - 1) ~alt in
+    let i = String.index t 'e' in
+    strip (String.sub t 0 i) ^ String.sub t i (String.length t - i)
+
 (* The shortest digits that read back as [f] (f finite, positive), and the decimal exponent of
    the first: 1234.5 is ("12345", 3). *)
 let shortest (f : float) =
   let rec go p =
-    let s = Printf.sprintf "%.*e" (p - 1) f in
-    if p >= 17 || float_of_string s = f then s else go (p + 1) in
-  let s = go 1 in
-  let i = String.index s 'e' in
-  let mant = String.sub s 0 i and exp = int_of_string (String.sub s (i + 1) (String.length s - i - 1)) in
-  let digits = String.concat "" (String.split_on_char '.' mant) in
-  (* drop trailing zeros *)
+    let d, e = sci_digits f (p - 1) in
+    let text = String.sub d 0 1 ^ "." ^ String.sub d 1 (p - 1) ^ "e" ^ string_of_int e in
+    if p >= 17 || float_of_string text = f then (d, e) else go (p + 1) in
+  let digits, exp = go 1 in
   let n = ref (String.length digits) in
   while !n > 1 && digits.[!n - 1] = '0' do decr n done;
   (String.sub digits 0 !n, exp)
@@ -121,7 +178,7 @@ let float_op (n : int) (xs : float list) : float option =
     let nd = int_of_float nd in
     if not (Float.is_finite x) then Some x
     else if nd >= 0 then
-      if nd > 320 then Some x else Some (float_of_string (Printf.sprintf "%.*f" nd x))
+      if nd > 320 then Some x else Some (Float.copy_sign (float_of_string (fixed_digits x nd)) x)
     else
       let p = Float.pow 10.0 (float_of_int (-nd)) in
       let y = round_even (x /. p) *. p in
@@ -147,6 +204,7 @@ let float_op (n : int) (xs : float list) : float option =
   | 23, [ x; y ] -> if y = 0.0 then None else Some (Float.rem x y)  (* math.fmod *)
   | 24, [ x; y ] -> Some (Float.copy_sign x y)
   | 25, [ x; y ] -> finite_or_none [ x; y ] (Float.pow x y)  (* math.pow *)
+  | 26, [ x; k ] -> finite_or_none [ x ] (Float.ldexp x (int_of_float k))
   | _ -> None
 
 let float_ops =
@@ -300,7 +358,7 @@ let parse_spec (s : string) : spec option =
   let num () =
     let st = !i in
     while !i < n && s.[!i] >= '0' && s.[!i] <= '9' do incr i done;
-    if !i > st then Some (int_of_string (String.sub s st (!i - st))) else None in
+    if !i > st then Some (Option.value (int_of_string_opt (String.sub s st (!i - st))) ~default:max_int) else None in
   let width = Option.value (num ()) ~default:0 in
   let group = match peek 0 with Some (',' | '_' as c) -> incr i; Some c | _ -> None in
   let prec = if peek 0 = Some '.' then (incr i; match num () with Some p -> Some (Some p) | None -> None) else Some None in
@@ -349,23 +407,27 @@ let float_body sp typ (x : float) =
     let p = Option.value sp.prec ~default:6 in
     match typ with
     | 'e' | 'E' ->
-      let s = Printf.sprintf "%.*e" p ax in
-      let s = if sp.alt && p = 0 then (let i = String.index s 'e' in String.sub s 0 i ^ "." ^ String.sub s i (String.length s - i)) else s in
+      let s = sci_text ax p ~alt:sp.alt in
       if typ = 'E' then String.uppercase_ascii s else s
     | 'f' | 'F' | '%' ->
-      let s = Printf.sprintf "%.*f" p (if typ = '%' then ax *. 100.0 else ax) in
+      let s = if typ = '%' then (let q = Q.mul (to_q ax) (Q.of_int 100) in
+                                 let n = round_half_even (scale q p) in
+                                 let t = Z.to_string n in
+                                 let t = if String.length t <= p then String.make (p + 1 - String.length t) '0' ^ t else t in
+                                 if p = 0 then t else String.sub t 0 (String.length t - p) ^ "." ^ String.sub t (String.length t - p) p)
+        else fixed_digits ax p in
       let s = if sp.alt && p = 0 then s ^ "." else s in
       if typ = '%' then s ^ "%" else s
     | 'g' | 'G' | 'n' ->
       let p = if p = 0 then 1 else p in
-      let s = if sp.alt then Printf.sprintf "%#.*g" p ax else Printf.sprintf "%.*g" p ax in
+      let s = g_text ax p ~alt:sp.alt in
       if typ = 'G' then String.uppercase_ascii s else s
     | _ -> (* no type: repr, or 'g' with at least one digit after the point *)
       (match sp.prec with
        | None -> float_repr_s ax
        | Some p ->
          let p = if p = 0 then 1 else p in
-         let s = Printf.sprintf "%.*g" p ax in
+         let s = g_text ax p ~alt:false in
          if String.contains s '.' || String.contains s 'e' || String.contains s 'n' || String.contains s 'i' then s else s ^ ".0")
 
 let fmt_float_s sp (x : float) =
@@ -411,9 +473,24 @@ let fmt_with f spec x = match parse_spec (utf_8 spec) with Some sp -> Option.map
 let exc_names = Array.of_list (List.map fst Semantic.Exceptions.classes)
 let bname n = if n < Array.length exc_names then cps exc_names.(n) else cps "Exception"
 
+(* An int as the nearest float, ties to even. *)
+let float_of_z (n : Z.t) =
+  let a = Z.abs n in
+  let nb = Z.numbits a in
+  if nb <= 53 then Z.to_float n
+  else
+    let s = nb - 54 in
+    let top = Z.shift_right a s in
+    let sticky = s > 0 && not (Z.equal (Z.extract a 0 s) Z.zero) in
+    let m = Z.shift_right top 1 in
+    let half = Z.testbit top 0 in
+    let m = if half && (sticky || Z.testbit m 0) then Z.succ m else m in
+    let f = Float.ldexp (Z.to_float m) (s + 1) in
+    if Z.sign n < 0 then -.f else f
+
 let runtime : F.runtime =
   { F.float_repr = (fun f -> cps (float_repr_s f));
-    float_of_z = Z.to_float;
+    float_of_z;
     float_parse;
     float_trunc;
     float_op;

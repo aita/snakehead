@@ -1,7 +1,11 @@
 
 type __ = Obj.t
 
+val xorb : bool -> bool -> bool
+
 val negb : bool -> bool
+
+val option_map : ('a1 -> 'a2) -> 'a1 option -> 'a2 option
 
 val fst : ('a1 * 'a2) -> 'a1
 
@@ -15,6 +19,8 @@ type comparison =
 | Eq
 | Lt
 | Gt
+
+val compOpp : comparison -> comparison
 
 val id : __ -> __
 
@@ -668,9 +674,11 @@ val list_next : heap -> value -> Big_int_Z.big_int -> value option
 
 val msg : string -> int list
 
-val err : exc -> string -> heap -> 'a1 outcome
+val err_args : exc -> value list -> heap -> 'a1 outcome
 
 val errm : exc -> int list -> heap -> 'a1 outcome
+
+val err : exc -> string -> heap -> 'a1 outcome
 
 val obj_at : heap -> value -> obj option
 
@@ -701,6 +709,10 @@ val meta_of : program -> int -> cmeta option
 val is_data : program -> int -> bool
 
 val depth : int
+
+val cmp_int_float : program -> Big_int_Z.big_int -> float -> comparison option
+
+val cmp_mixed : program -> value -> value -> comparison option option
 
 val veq : program -> int -> heap -> value -> value -> bool
 
@@ -851,6 +863,9 @@ val extreme :
   program -> heap -> comparison -> ('a1 -> value) -> 'a1 list -> string -> 'a1
   outcome
 
+val int_truediv :
+  program -> Big_int_Z.big_int -> Big_int_Z.big_int -> float option
+
 val fl : program -> int -> float list -> heap -> (value * heap) outcome
 
 val with_h : 'a1 outcome -> heap -> ('a1 -> value) -> (value * heap) outcome
@@ -874,6 +889,9 @@ val kv_texts : int list list -> int list list
 
 val call :
   program -> int -> int -> value list -> heap -> (value * heap) outcome
+
+val show :
+  program -> int -> bool -> value -> heap -> (int list * heap) outcome
 
 type sig0 = ty list * ty
 

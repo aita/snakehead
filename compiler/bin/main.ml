@@ -291,13 +291,21 @@ let () =
     match cmd with
     | "interp" ->
       let p = Semantic.Front.load_program ~project file in
-      (match Formal.Bridge.run p with
-       | Formal.Bridge.Finished lines -> List.iter print_endline lines
-       | Formal.Bridge.Raised (lines, x) ->
-         List.iter print_endline lines;
-         prerr_endline x;
-         exit 1
-       | Formal.Bridge.Not_run why -> prerr_endline ("snakehead interp: " ^ why); exit 2)
+      (* a program that runs too long for the interpreter (its heap is a list) is not run *)
+      ignore (Domain.spawn (fun () ->
+          Unix.sleepf 60.0;
+          prerr_endline "snakehead interp: out of time (60 s)";
+          Unix._exit 2));
+      let out, r = Formal.Interp.run p in
+      set_binary_mode_out stdout true;
+      print_string out;
+      flush stdout;
+      (match r with
+       | Formal.Interp.Finished -> ()
+       | Formal.Interp.Raised (text, status) ->
+         if text <> "" then prerr_endline text;
+         exit status
+       | Formal.Interp.Not_run why -> prerr_endline ("snakehead interp: " ^ why); exit 2)
     | "check" ->
       (* every restriction is decided before the lowering (Semantic.Restrictions): check does
          not lower *)

@@ -15,9 +15,14 @@ Import ListNotations.
 
 Definition msg (s : string) : list nat := map nat_of_ascii (list_ascii_of_string s).
 
-Definition err {A : Type} (b : exc) (s : string) (h : heap) : outcome A := Exn (XMsg b (msg s)) h.
+(** An exception the runtime raises: a new object of the built-in class [b] with these
+    arguments, raised. *)
+Definition err_args {A : Type} (b : exc) (args : list value) (h : heap) : outcome A :=
+  Exn (XObj [] b (length (objs h))) (alloc h (OExc b, [VTuple args]) None).
 
-Definition errm {A : Type} (b : exc) (m : list nat) (h : heap) : outcome A := Exn (XMsg b m) h.
+Definition errm {A : Type} (b : exc) (m : list nat) (h : heap) : outcome A := err_args b [VStr m] h.
+
+Definition err {A : Type} (b : exc) (s : string) (h : heap) : outcome A := errm b (msg s) h.
 
 Definition obj_at (h : heap) (v : value) : option obj :=
   match v with VRef l => nth_error (objs h) l | _ => None end.
@@ -64,6 +69,31 @@ Definition depth : nat := 200.
 
 (** ** Equality and order *)
 
+(** An int and a float compared exactly, as CPython does (not the int rounded to a float). *)
+Definition cmp_int_float (p : program) (n : Z) (f : float) : option comparison :=
+  if negb (PrimFloat.eqb f f) then None
+  else match float_trunc (rt p) f with
+       | None => Some (if PrimFloat.ltb fzero f then Datatypes.Lt else Datatypes.Gt)
+       | Some t =>
+         match Z.compare n t with
+         | Datatypes.Eq =>
+           let frac := PrimFloat.sub f (float_of_z (rt p) t) in
+           Some (if PrimFloat.ltb fzero frac then Datatypes.Lt
+                 else if PrimFloat.ltb frac fzero then Datatypes.Gt else Datatypes.Eq)
+         | c => Some c
+         end
+       end.
+
+Definition cmp_mixed (p : program) (a b : value) : option (option comparison) :=
+  match a, b with
+  | VFloat f, _ => match as_int b with
+                   | Some n => Some (option_map CompOpp (cmp_int_float p n f))
+                   | None => None
+                   end
+  | _, VFloat f => match as_int a with Some n => Some (cmp_int_float p n f) | None => None end
+  | _, _ => None
+  end.
+
 Fixpoint veq (p : program) (d : nat) (h : heap) (a b : value) {struct d} : bool :=
   match d with
   | O => false
@@ -95,7 +125,10 @@ Fixpoint veq (p : program) (d : nat) (h : heap) (a b : value) {struct d} : bool 
     | _, _ =>
       match as_int a, as_int b with
       | Some x, Some y => Z.eqb x y
-      | _, _ => match tofl p a, tofl p b with Some x, Some y => PrimFloat.eqb x y | _, _ => false end
+      | _, _ => match cmp_mixed p a b with
+                | Some c => match c with Some Datatypes.Eq => true | _ => false end
+                | None => match tofl p a, tofl p b with Some x, Some y => PrimFloat.eqb x y | _, _ => false end
+                end
       end
     end
   end.
@@ -127,12 +160,13 @@ Fixpoint vcmp (p : program) (d : nat) (h : heap) (a b : value) {struct d} : opti
       match as_int a, as_int b with
       | Some x, Some y => Some (Z.compare x y)
       | _, _ =>
+        match cmp_mixed p a b with Some c => c | None =>
         match tofl p a, tofl p b with
         | Some x, Some y =>
           if PrimFloat.ltb x y then Some Datatypes.Lt else if PrimFloat.eqb x y then Some Datatypes.Eq
           else if PrimFloat.ltb y x then Some Datatypes.Gt else None
         | _, _ => None
-        end
+        end end
       end
     end
   end.
@@ -170,13 +204,16 @@ Definition cmpop_text (op : cmpop) : string :=
   match op with Lt => "<" | LtE => "<=" | Gt => ">" | GtE => ">=" | Eq => "==" | NotEq => "!=" end.
 
 Definition cmp_vals (p : program) (h : heap) (op : cmpop) (a b : value) : outcome bool :=
-  let fail := Exn (XMsg TypeError (msg (String.append "'" (String.append (cmpop_text op) "' not supported between instances of '")) ++
-                                   type_name p h a ++ msg "' and '" ++ type_name p h b ++ msg "'")) h in
+  let fail := errm TypeError (msg (String.append "'" (String.append (cmpop_text op) "' not supported between instances of '")) ++
+                               type_name p h a ++ msg "' and '" ++ type_name p h b ++ msg "'") h in
   match op with
   | Eq => Ok (veqd p h a b)
   | NotEq => Ok (negb (veqd p h a b))
   | _ =>
     (* with a float, a nan makes every ordering false *)
+    match cmp_mixed p a b with
+    | Some c => Ok (match c with Some c => cmp_holds op c | None => false end)
+    | None =>
     match is_float a || is_float b, tofl p a, tofl p b with
     | true, Some x, Some y =>
       Ok (match op with
@@ -188,7 +225,7 @@ Definition cmp_vals (p : program) (h : heap) (op : cmpop) (a b : value) : outcom
       | Some c => Ok (cmp_holds op c)
       | None => fail
       end
-    end
+    end end
   end.
 
 (** ** Basic texts (the values whose [str()] needs no method) *)
@@ -276,7 +313,7 @@ Fixpoint insert_at {A : Type} (xs : list A) (i : nat) (a : A) : list A :=
   end.
 
 Definition key_error {A : Type} (p : program) (k : value) (h : heap) : outcome A :=
-  errm KeyError (repr_basic p depth k) h.
+  err_args KeyError [k] h.
 
 (** The items of an iterable as a list: a list's own, a tuple's, a [str]'s characters, a dict's
     keys, a set's elements. *)
@@ -474,19 +511,25 @@ Definition parse_int (s : list nat) (base : Z) : option Z :=
         else None
       | _ => None
       end in
-  let '(b, t) :=
+  let '(b, prefixed, t) :=
       if Z.eqb base 0 then
         match pref 16%Z t, pref 8%Z t, pref 2%Z t with
-        | Some r, _, _ => r
-        | None, Some r, _ => r
-        | None, None, Some r => r
-        | None, None, None => (10%Z, t)
+        | Some (b, r), _, _ | None, Some (b, r), _ | None, None, Some (b, r) => (b, true, r)
+        | None, None, None => (10%Z, false, t)
         end
-      else match pref base t with Some r => r | None => (base, t) end in
-  let t := match t with c :: r => if Nat.eqb c 95 && negb (Z.eqb b 10%Z) then r else t | [] => t end in
+      else match pref base t with Some (b, r) => (b, true, r) | None => (base, false, t) end in
+  (* an underscore may follow a prefix *)
+  let t := match t with c :: r => if Nat.eqb c 95 && prefixed then r else t | [] => t end in
+  (* base 0: a decimal with a leading zero is zeros only *)
+  let zeros_only := match t with
+                    | c :: _ => if Z.eqb base 0 && negb prefixed && Nat.eqb c 48
+                                then forallb (fun c => Nat.eqb c 48 || Nat.eqb c 95) t else true
+                    | [] => true
+                    end in
   match t with
   | [] => None
-  | _ => match digits_val b t 0%Z false with
+  | _ => if negb zeros_only then None else
+         match digits_val b t 0%Z true with  (** no underscore first *)
          | Some n => Some (if neg then Z.opp n else n)
          | None => None
          end
@@ -516,10 +559,16 @@ Definition num_arith (p : program) (h : heap) (op : binop) (a b : value) : outco
   | Some x, Some y, false =>
     match eval_arith h op x y with
     | Ok v => Ok (v, h)
-    | Exn x h' => match x with
-                  | XB n => if Nat.eqb n 3 then err ZeroDivisionError "division by zero" h' else Exn x h'
-                  | _ => Exn x h'
-                  end
+    | Exn _ h' =>
+      match op with
+      | Pow => if Z.eqb x 0 then err ZeroDivisionError "zero to a negative power" h'
+               else match float_op (rt p) 2 [float_of_z (rt p) x; float_of_z (rt p) y] with
+                    | Some r => Ok (VFloat r, h)
+                    | None => err OverflowError "int too large to convert to float" h
+                    end
+      | LShift | RShift => err ValueError "negative shift count" h'
+      | _ => err ZeroDivisionError "division by zero" h'
+      end
     | Timeout => Timeout
     | Stuck => Stuck
     end
@@ -800,6 +849,22 @@ Definition extreme {A : Type} (p : program) (h : heap) (want : comparison) (key 
     match pick with Some v => Ok v | None => err TypeError "'<' not supported between instances" h end
   end.
 
+(** [x / y] of ints, rounded once as CPython does: the quotient taken to 55 bits and more,
+    with a sticky bit, then scaled (runtime float operation 26: [ldexp]). *)
+Definition int_truediv (p : program) (x y : Z) : option float :=
+  let lim := Z.shiftl 1 53 in
+  if Z.ltb (Z.abs x) lim && Z.ltb (Z.abs y) lim then
+    Some (PrimFloat.div (float_of_z (rt p) x) (float_of_z (rt p) y))
+  else
+    let na := Z.abs x in
+    let nb := Z.abs y in
+    let k := (55 + Z.log2 nb - Z.log2 na)%Z in
+    let '(q, r) := if Z.leb 0 k then Z.div_eucl (Z.shiftl na k) nb else Z.div_eucl na (Z.shiftl nb (- k)) in
+    let q' := (2 * q + (if Z.eqb r 0 then 0 else 1))%Z in
+    let neg := xorb (Z.ltb x 0) (Z.ltb y 0) in
+    option_map (fun r => if neg then PrimFloat.opp r else r)
+               (float_op (rt p) 26 [float_of_z (rt p) q'; float_of_z (rt p) (- (k + 1))%Z]).
+
 Definition fl (p : program) (n : nat) (xs : list float) (h : heap) : outcome (value * heap) :=
   match float_op (rt p) n xs with
   | Some r => Ok (VFloat r, h)
@@ -871,10 +936,19 @@ Definition eval_prim (p : program) (op : prim) (vs : list value) (h : heap) : ou
     end
   | PBin op, [a; b] => bin_op p h op a b
   | PTrueDiv, [a; b] =>
+    match a, b, as_int a, as_int b with
+    | VFloat _, _, _, _ | _, VFloat _, _, _ | _, _, None, _ | _, _, _, None =>
     match tofl p a, tofl p b with
     | Some x, Some y => if PrimFloat.eqb y fzero then err ZeroDivisionError "division by zero" h
                         else Ok (VFloat (PrimFloat.div x y), h)
     | _, _ => unsupported p h a b
+    end
+    | _, _, Some x, Some y =>
+      if Z.eqb y 0 then err ZeroDivisionError "division by zero" h
+      else match int_truediv p x y with
+           | Some f => Ok (VFloat f, h)
+           | None => err OverflowError "integer division result too large for a float" h
+           end
     end
   | PCmp op, [a; b] => with_h (cmp_vals p h op a b) h VBool
   | PNeg, [a] => match a with
@@ -913,7 +987,9 @@ Definition eval_prim (p : program) (op : prim) (vs : list value) (h : heap) : ou
     end
   | PIntOf, [VStr s; b] =>
     match as_int b with
-    | Some base => match parse_int s base with Some n => Ok (VInt n, h) | None => int_error p s base h end
+    | Some base =>
+      if negb (Z.eqb base 0) && (Z.ltb base 2 || Z.ltb 36 base) then err ValueError "int() base must be >= 2 and <= 36, or 0" h else
+      match parse_int s base with Some n => Ok (VInt n, h) | None => int_error p s base h end
     | None => Stuck
     end
   | PFloatOf, [a] =>

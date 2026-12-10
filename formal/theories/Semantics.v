@@ -389,11 +389,11 @@ with show (fuel : nat) (r : bool) (v : value) (h : heap) {struct fuel} : outcome
           let* (ss, h2) := shows ws' h1 in
           Ok (s :: ss, h2)
         end in
-    let exc_text (name : list nat) (args : list value) : outcome (list nat * heap) :=
+    let exc_text (key : bool) (name : list nat) (args : list value) : outcome (list nat * heap) :=
         if r then let* (ss, h1) := shows args h in Ok (name ++ msg "(" ++ join_with (msg ", ") ss ++ msg ")", h1)
         else match args with
              | [] => Ok ([], h)
-             | [a] => show fuel' false a h
+             | [a] => show fuel' key a h  (** a [KeyError]'s key: its [repr()] *)
              | _ => show fuel' true (VTuple args) h
              end in
     match v with
@@ -410,7 +410,8 @@ with show (fuel : nat) (r : bool) (v : value) (h : heap) {struct fuel} : outcome
         end
       | Some (ODict, ws) => let* (ss, h1) := shows ws h in Ok (msg "{" ++ join_with (msg ", ") (kv_texts ss) ++ msg "}", h1)
       | Some (OExc b, ws) =>
-        exc_text (match b with XB n => bname (rt p) n | _ => [] end) (match ws with VTuple a :: _ => a | _ => [] end)
+        exc_text (existsb (exc_beq KeyError) (exc_mro b)) (match b with XB n => bname (rt p) n | _ => [] end)
+                 (match ws with VTuple a :: _ => a | _ => [] end)
       | Some (OClass c, ws) =>
         let own := method_of p c (if r then m_repr else m_str) in
         let m := match own with Some f => Some f | None => if r then None else method_of p c m_repr end in
@@ -425,12 +426,13 @@ with show (fuel : nat) (r : bool) (v : value) (h : heap) {struct fuel} : outcome
           match meta_of p c with
           | Some k =>
             match m_xbase k with
-            | Some _ => exc_text (m_name k) (match ws with VTuple a :: _ => a | _ => [] end)
+            | Some b => exc_text (existsb (exc_beq KeyError) (exc_mro b)) (m_name k) (match ws with VTuple a :: _ => a | _ => [] end)
             | None =>
               if m_data k then
                 let* (ss, h1) := shows ws h in
                 Ok (m_name k ++ msg "(" ++
-                    join_with (msg ", ") (map (fun fs => fst fs ++ msg "=" ++ snd fs) (combine (m_fields k) ss)) ++
+                    join_with (msg ", ") (map (fun fs => fst fs ++ msg "=" ++ snd fs)
+                                             (filter (fun fs => match fst fs with [] => false | _ => true end) (combine (m_fields k) ss))) ++
                     msg ")", h1)
               else Ok (msg "<__main__." ++ m_name k ++ msg " object>", h)
             end
