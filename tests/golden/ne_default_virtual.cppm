@@ -7,7 +7,7 @@
 // != through a base class whose subclass writes __ne__: the base gets object's __ne__
 // (not __eq__), which the subclass's overrides, so a != b calls the __ne__ of a's class, as in
 // CPython, whatever the static type says. A base whose __eq__ takes object, one whose __eq__
-// takes Any, and a __ne__ that takes the base class.
+// takes Any, and a __ne__ that takes object and narrows it to the base class.
 module;
 
 #include "snakehead/check.hpp"
@@ -64,7 +64,7 @@ struct AnyBase : snakehead::Object {
     static constexpr bool snk_reflects_eq_ = true;   // (snakehead::py_eq: CPython's reflected operand)
 
     // (object.__ne__: not __eq__, which a __ne__ below overrides)
-    virtual bool ne_(AnyBase* other);
+    virtual bool ne_(snakehead::Any other);
 
     // L32: def __init__(self, v: int) -> None:
     void init_(snakehead::Int v);
@@ -80,8 +80,8 @@ struct Typed : AnyBase {
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
 
-    // L42: def __ne__(self, other: AnyBase) -> bool:
-    virtual bool ne_(AnyBase* other);
+    // L42: def __ne__(self, other: object) -> bool:
+    virtual bool ne_(snakehead::Any other);
 
     void trace_fields(snakehead::Tracer& t) const;
 };
@@ -91,8 +91,8 @@ struct Deeper : Typed {
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
 
-    // L48: def __ne__(self, other: AnyBase) -> bool:
-    bool ne_(AnyBase* other) override;
+    // L48: def __ne__(self, other: object) -> bool:
+    bool ne_(snakehead::Any other) override;
 
     void trace_fields(snakehead::Tracer& t) const;
 };

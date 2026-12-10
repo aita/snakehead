@@ -3,7 +3,7 @@ Base.__eq__: noraise; noalloc
 Sub.__ne__: may raise TypeError, AttributeError; noalloc
 AnyBase.__init__: noraise; noalloc
 AnyBase.__eq__: may raise TypeError, AttributeError; noalloc
-Typed.__ne__: noraise; noalloc
+Typed.__ne__: may raise TypeError, AttributeError; noalloc
 Deeper.__ne__: noraise; noalloc
 differ: may raise TypeError, AttributeError; noalloc
 main: may raise TypeError, AttributeError; may allocate: line 63 allocates a Typed object (it escapes: stored in a literal at line 63)

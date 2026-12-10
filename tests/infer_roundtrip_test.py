@@ -381,7 +381,6 @@ KNOWN_GAPS: dict[str, str] = {
     "tests/cases/narrow_unions.py::widen": NARROWED_UNIONS,
     "tests/cases/ne_default_virtual.py::Sub.__ne__": NE_OBJECT,
     "tests/cases/ne_default_virtual.py::AnyBase.__eq__": BY_DESIGN_ANY,
-    "tests/cases/ne_default_virtual.py::Typed.__ne__": NE_OBJECT,
     "tests/cases/parsing.py::Box.__init__": PLACEHOLDER_USE,
     "tests/cases/parsing.py::biggest:best": PARTIAL_TYPES,
     "tests/cases/parsing.py::describe": PLACEHOLDER_USE,

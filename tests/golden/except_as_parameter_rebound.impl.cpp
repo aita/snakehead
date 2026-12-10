@@ -4,9 +4,9 @@
 // line and signature; a statement carries its Python line only where the C++
 // does not read like the Python.
 //
-// except ... as e reusing a parameter's or a local's name deletes it at the clause's end, as
-// CPython does, even where the clause assigned it: a read after the clause must assign it
-// again first (tests/rejects/except_as_parameter_after.py).
+// A parameter and a local whose names the except clauses do not reuse (an except ... as name
+// is deleted at the clause's end: tests/rejects/except_as_parameter_after.py and
+// except_as_parameter_assigned.py), so they are read and assigned after the clause.
 module;
 
 #include "snakehead/check.hpp"
@@ -30,8 +30,8 @@ snakehead::Int parse(snakehead::str e)
             n = snakehead::parse_int(e);
             SNK_CHECK(9);
         },
-        snakehead::except<snakehead::ValueError>([&](snakehead::ValueError* e) {
-            snakehead::print("bad", snakehead::exception_str(e));
+        snakehead::except<snakehead::ValueError>([&](snakehead::ValueError* err) {
+            snakehead::print("bad", snakehead::exception_str(err));
         }));
     snakehead::onward_if_raised();
     e = "fallback";
@@ -59,9 +59,9 @@ snakehead::str first(snakehead::list<snakehead::str> words)
                 result = snakehead::to_str(tmp_1);
                 returning = true;
             },
-            snakehead::except<snakehead::ValueError>([&](snakehead::ValueError* w) {
+            snakehead::except<snakehead::ValueError>([&](snakehead::ValueError* err) {
                 returning = false;
-                snakehead::print("skip", x, snakehead::exception_str(w));
+                snakehead::print("skip", x, snakehead::exception_str(err));
             }));
         snakehead::onward_if_raised();
         if (returning)

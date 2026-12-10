@@ -1,7 +1,7 @@
 """!= through a base class whose subclass writes __ne__: the base gets object's __ne__
 (not __eq__), which the subclass's overrides, so a != b calls the __ne__ of a's class, as in
 CPython, whatever the static type says. A base whose __eq__ takes object, one whose __eq__
-takes Any, and a __ne__ that takes the base class.
+takes Any, and a __ne__ that takes object and narrows it to the base class.
 """
 from typing import Any
 
@@ -39,13 +39,13 @@ class AnyBase:
 
 
 class Typed(AnyBase):
-    def __ne__(self, other: AnyBase) -> bool:
+    def __ne__(self, other: object) -> bool:
         print("Typed.__ne__")
-        return self.v != other.v
+        return not isinstance(other, AnyBase) or self.v != other.v
 
 
 class Deeper(Typed):
-    def __ne__(self, other: AnyBase) -> bool:
+    def __ne__(self, other: object) -> bool:
         print("Deeper.__ne__")
         return True
 

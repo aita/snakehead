@@ -1,4 +1,4 @@
-# error: 15:5: __ne__ takes a Sub here, but a != of Base objects calls it (through the __ne__ Base has from object) with any Base: not supported
+# error: 15:22: Argument 1 of "__ne__" is incompatible with supertype "object"
 from typing import Any
 
 

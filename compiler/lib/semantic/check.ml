@@ -5421,6 +5421,7 @@ and check_stmt_ fs (st : A.stmt) : stmt list =
   | None, Some cs when st == cs.cs_done -> comp_done cs loc
   | None, Some cs when st == cs.cs_append -> comp_append fs cs loc
   | None, _ ->
+  deleted_assign fs st;
   match st.s with
   | A.Expr { desc = A.Constant (A.Str _); _ } -> []   (* a docstring or a string as a comment *)
   | A.Expr _ when W.is_super_init st -> super_init fs loc st
@@ -6081,6 +6082,22 @@ and check_raise fs loc (e : A.expr) (cause : A.expr option) =
     ignore c;
     one (Raise (Some x, None))
   | _ -> error e.loc "raise needs an exception"
+
+(* An assignment to the name an earlier `except ... as` clause deleted, outside a clause that binds it
+   again: CPython runs it, mypy rejects it (the variable is deleted after the clause), so does
+   Snakehead (a name unbound by an except clause is found in fs.unbound). *)
+and deleted_assign fs (st : A.stmt) =
+  let rec target (t : A.expr) =
+    match t.desc with
+    | A.Name n when List.mem n fs.unbound ->
+      error t.loc "Assignment to variable \"%s\" outside except: block (the except clause deleted it at its end, as CPython does; use another name in the clause)" n
+    | A.Tuple xs | A.List xs -> List.iter target xs
+    | A.Starred x -> target x
+    | _ -> () in
+  match st.s with
+  | A.Assign (ts, _) -> List.iter target ts
+  | A.AnnAssign (t, _, _, _) | A.AugAssign (t, _, _) | A.For (t, _, _, _) -> target t
+  | _ -> ()
 
 (* try, its handlers (of any exception classes, a tuple of them, or a bare except), else and finally *)
 and check_try fs loc (body : A.stmt list) (handlers : A.handler list) (orelse : A.stmt list) (final : A.stmt list) =

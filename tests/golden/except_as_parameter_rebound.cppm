@@ -4,9 +4,9 @@
 // line and signature; a statement carries its Python line only where the C++
 // does not read like the Python.
 //
-// except ... as e reusing a parameter's or a local's name deletes it at the clause's end, as
-// CPython does, even where the clause assigned it: a read after the clause must assign it
-// again first (tests/rejects/except_as_parameter_after.py).
+// A parameter and a local whose names the except clauses do not reuse (an except ... as name
+// is deleted at the clause's end: tests/rejects/except_as_parameter_after.py and
+// except_as_parameter_assigned.py), so they are read and assigned after the clause.
 module;
 
 #include "snakehead/check.hpp"

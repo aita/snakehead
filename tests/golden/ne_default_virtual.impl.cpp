@@ -7,7 +7,7 @@
 // != through a base class whose subclass writes __ne__: the base gets object's __ne__
 // (not __eq__), which the subclass's overrides, so a != b calls the __ne__ of a's class, as in
 // CPython, whatever the static type says. A base whose __eq__ takes object, one whose __eq__
-// takes Any, and a __ne__ that takes the base class.
+// takes Any, and a __ne__ that takes object and narrows it to the base class.
 module;
 
 #include "snakehead/check.hpp"
@@ -102,7 +102,7 @@ const snakehead::Descriptor Plain::descriptor{"Plain", &Base::descriptor, &Plain
                                               snakehead::ancestors<Base>};
 
 // (object.__ne__: not __eq__, which a __ne__ below overrides)
-bool AnyBase::ne_(AnyBase* other)
+bool AnyBase::ne_(snakehead::Any other)
 {
     return snakehead::default_ne(this, other);
 }
@@ -145,14 +145,22 @@ const snakehead::Descriptor AnyBase::descriptor{"AnyBase", nullptr, &AnyBase::gc
                                                 snakehead::Kind::Class, 0,
                                                 snakehead::object_offset_of<AnyBase>};
 
-// L42: def __ne__(self, other: AnyBase) -> bool:
-bool Typed::ne_(AnyBase* other)
+// L42: def __ne__(self, other: object) -> bool:
+bool Typed::ne_(snakehead::Any other)
 {
     static constexpr snakehead::Function fn_{"__ne__", "ne_default_virtual.py", 42};
     SNK_FRAME(bool);
     SNK_ENTER();
     snakehead::print("Typed.__ne__");
-    return v != other->v;
+    // L44: return not isinstance(other, AnyBase) or self.v != other.v
+    bool or_1 = !snakehead::any_is_object<AnyBase>(other);
+    if (!or_1) {
+        snakehead::Int tmp_1 = v;
+        AnyBase* tmp_2 = snakehead::unbox_object<AnyBase>(other, nullptr);
+        SNK_CHECK(44);
+        or_1 = tmp_1 != tmp_2->v;
+    }
+    return or_1;
 }
 
 void Typed::trace_fields(snakehead::Tracer& t) const
@@ -168,8 +176,8 @@ const snakehead::Descriptor Typed::descriptor{"Typed", &AnyBase::descriptor, &Ty
                                               snakehead::object_offset_of<Typed>, 1,
                                               snakehead::ancestors<AnyBase>};
 
-// L48: def __ne__(self, other: AnyBase) -> bool:
-bool Deeper::ne_(AnyBase* other)
+// L48: def __ne__(self, other: object) -> bool:
+bool Deeper::ne_(snakehead::Any other)
 {
     static constexpr snakehead::Function fn_{"__ne__", "ne_default_virtual.py", 48};
     SNK_FRAME(bool);
@@ -263,12 +271,12 @@ void main()
         AnyBase* anybase_2 = snakehead::init(anybase_obj.make(), 1);
         SNK_CHECK(65);
         bool ne_5 = snakehead::reflected(x, anybase_2,
-                                         [](auto* snk_l, auto* snk_r) { return snk_l->ne_(snk_r); });
+                                         [](auto* snk_l, auto* snk_r) { return snk_l->ne_(snakehead::box(snk_r)); });
         SNK_CHECK(65);
         AnyBase* anybase_3 = snakehead::init(anybase_obj_1.make(), 3);
         SNK_CHECK(65);
         bool ne_6 = snakehead::reflected(x, anybase_3,
-                                         [](auto* snk_l, auto* snk_r) { return snk_l->ne_(snk_r); });
+                                         [](auto* snk_l, auto* snk_r) { return snk_l->ne_(snakehead::box(snk_r)); });
         SNK_CHECK(65);
         snakehead::print(ne_5, ne_6);
     }

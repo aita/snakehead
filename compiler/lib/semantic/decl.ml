@@ -240,7 +240,13 @@ and plain_signature ~const ?(loc = A.no_loc) ?(none_params = false) menv (f : A.
   let param_ty i (x : A.arg) =
     let ty = match (x.annotation, fctx.eq_other) with
       | Some { desc = A.Name "object"; _ }, Some c when f.fname = "__eq__" && i = 0 -> TClass c
-      | Some t, _ -> ann_ty menv t
+      | Some { desc = A.Name "object"; _ }, _ when is_method && f.fname = "__ne__" && i = 0 -> TAny   (* the object's, narrowed inside *)
+      | Some t, _ ->
+        let ty = ann_ty menv t in
+        (* an override of object's __eq__ or __ne__ takes object (or Any) as mypy requires (Liskov) *)
+        if is_method && (f.fname = "__eq__" || f.fname = "__ne__") && i = 0 && ty <> TAny then
+          error x.aloc "Argument 1 of \"%s\" is incompatible with supertype \"object\"; supertype defines the argument type as \"object\" (take other: object and narrow it with isinstance)" f.fname;
+        ty
       | None, _ when !Implicit.active -> Implicit.param_placeholder   (* an implicit template (Implicit) *)
       | None, _ -> error x.aloc "parameter %s needs a type annotation" x.name in
     if ty = TNone && not none_params then error x.aloc "a parameter of type None is not supported";
@@ -1228,14 +1234,6 @@ let overrides classes =
                    through that class or one below it calls, virtual *)
                 let rec top (k : cls) = match k.base with Some u when u.chost = None && not u.cbuiltin -> top u | _ -> k in
                 let a = generic_of (top b) in
-                (* that default passes it any object of [a] *)
-                (match m.msig.params with
-                 | [ { pty = TAny; _ } ] -> ()
-                 | [ { pty = TClass k; _ } ] when subclass a (generic_of k) -> ()
-                 | [ p ] ->
-                   error m.mloc "__ne__ takes a %s here, but a != of %s objects calls it (through the __ne__ %s has from object) with any %s: not supported (mypy rejects it too: narrower than object.__ne__); take other: Any or %s"
-                     (ty_name p.pty) a.cname a.cname a.cname a.cname
-                 | _ -> ());
                 match List.assq_opt a !ne_defaults with
                 | Some d when not (same_signature d.msig m.msig) ->
                   error m.mloc "__ne__ takes another type here than in %s, both below %s, whose != calls either: not supported yet" d.mcls.cname a.cname
