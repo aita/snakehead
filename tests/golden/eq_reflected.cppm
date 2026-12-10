@@ -100,7 +100,7 @@ struct Ne : Base {
     static const snakehead::Descriptor descriptor;
 
     // L36: def __ne__(self, other: Any) -> bool:
-    bool ne_(snakehead::Any other);
+    bool ne_(snakehead::Any other) override;
 
     void trace_fields(snakehead::Tracer& t) const;
 };

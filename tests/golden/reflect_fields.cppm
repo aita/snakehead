@@ -290,7 +290,7 @@ inline constexpr snakehead::TypeTable Point3_table_{reflect_pool_, Point3_member
 struct Secret : snakehead::Object {
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
-    snakehead::Int snk_u_ZuZupin{};
+    snakehead::Int snk_u_ZuSecret_Zupin{};
     snakehead::str _hint{};
 
     // L57: def __init__(self) -> None:
@@ -308,7 +308,7 @@ struct Secret : snakehead::Object {
 #endif
 inline constexpr snakehead::FieldType Secret_types_[] = {{snakehead::Kind::Int, 0, false, 0, nullptr, nullptr},
                                                          {snakehead::Kind::Str, 0, false, 0, nullptr, nullptr}};
-inline constexpr snakehead::Member Secret_members_[] = {{122, snakehead::MemberKind::Field, 1038, &Secret_types_[0], static_cast<std::uint32_t>(offsetof(Secret, snk_u_ZuZupin) - snakehead::object_offset_of<Secret>), 0, 0, 0, 0, nullptr},
+inline constexpr snakehead::Member Secret_members_[] = {{122, snakehead::MemberKind::Field, 1038, &Secret_types_[0], static_cast<std::uint32_t>(offsetof(Secret, snk_u_ZuSecret_Zupin) - snakehead::object_offset_of<Secret>), 0, 0, 0, 0, nullptr},
                                                         {135, snakehead::MemberKind::Field, 1038, &Secret_types_[1], static_cast<std::uint32_t>(offsetof(Secret, _hint) - snakehead::object_offset_of<Secret>), 0, 0, 0, 0, nullptr},
                                                         {141, snakehead::MemberKind::Method, 0, nullptr, 0, 0, 0, 0, 0, nullptr}};
 inline constexpr std::uint16_t Secret_by_name_[] = {0, 1, 2};

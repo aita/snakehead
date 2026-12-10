@@ -1,0 +1,4 @@
+B.__init__: noraise; noalloc
+D.label: noraise; may allocate: line 14 allocates a str
+$init: noraise; may allocate: line 17 allocates a C object (it escapes: stored in a module variable at line 17)
+$start: noraise; may allocate: line 17 calls $init, which allocates a C object (it escapes: stored in a module variable at line 17) (line 17)

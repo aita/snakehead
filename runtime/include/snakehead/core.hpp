@@ -1264,20 +1264,22 @@ SNAKEHEAD_INLINE T& module_var(T& v, bool set, FaultKind kind, const char* messa
     return v;
 }
 
-// A local of a function that a closure reads before the function assigns it: its flag, set after
-// the assignment, is tested at each read in a closure; not set: CPython's NameError, as a fault.
-[[noreturn]] SNAKEHEAD_COLD inline void free_var_unbound(const char* name)
+// A local of a function that a closure reads before the function assigns it, or an except
+// clause's `as` name after the clause deleted it: its flag is tested at each read in a closure;
+// not set: CPython's NameError, as a fault. [global_name]: the name is a module variable (a
+// clause at the module's top), whose message is a global's.
+[[noreturn]] SNAKEHEAD_COLD inline void free_var_unbound(const char* name, bool global_name)
 {
-    std::string text = "cannot access free variable '";
+    std::string text = global_name ? "name '" : "cannot access free variable '";
     text += name;
-    text += "' where it is not associated with a value in enclosing scope";
+    text += global_name ? "' is not defined" : "' where it is not associated with a value in enclosing scope";
     fault_message(FaultKind::NameError, text.data(), text.size());
 }
 template <class T>
-SNAKEHEAD_INLINE std::decay_t<T> free_var(T&& v, bool bound, const char* name)
+SNAKEHEAD_INLINE std::decay_t<T> free_var(T&& v, bool bound, const char* name, bool global_name = false)
 {
     if (!bound) [[unlikely]]
-        free_var_unbound(name);
+        free_var_unbound(name, global_name);
     return std::forward<T>(v);
 }
 

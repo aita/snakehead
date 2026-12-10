@@ -1,0 +1,33 @@
+snakehead-sourcemap 1
+file list_of_generator_method.cppm list_of_generator_method.py
+23 6 class C:
+43 22 def gen() -> Generator[int, None, None]:
+65 10 def gen(self) -> Generator[int, None, None]:
+88 14 def it(self) -> Iterator[str]:
+file list_of_generator_method.impl.cpp list_of_generator_method.py
+46 23 yield 3
+c 36 58 22 gen
+108 11 yield 1
+118 12 yield 2
+c 98 130 10 C_gen
+182 15 for i in range(self.n):
+189 16 yield str(i)
+c 171 202 14 C_it
+242 7 def __init__(self) -> None:
+247 8 self.n = 3
+f 243 248 7 __init__
+251 10 def gen(self) -> Generator[int, None, None]:
+f 252 257 10 gen
+260 14 def it(self) -> Iterator[str]:
+f 261 266 14 it
+269 18 def both(self) -> list[int]:
+275 19 return list(self.gen()) + [len(set(self.it()))]
+f 270 292 18 both
+295 26 def local() -> list[str]:
+300 27 c = C()
+303 28 return list(c.it())
+f 296 312 26 local
+315 31 obj = C()
+326 32 print(list(obj.gen()), list(gen()), local(), obj.both(), sorted(set(obj.it())))
+f 316 356 1 <module>
+359 31 obj = C()

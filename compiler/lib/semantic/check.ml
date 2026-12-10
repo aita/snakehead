@@ -181,6 +181,10 @@ let def_time_var_read loc n =
   | None ->
     error loc "module variable %s read where the def or class statement runs (%s): not supported yet: make %s a Final constant, or %s" n where n read_later
 
+(* The scope of the module's top being checked (module_init): its except clauses' `as` names are
+   module variables in CPython (clause_name_read). *)
+let top_scope : fscope option ref = ref None
+
 let rec check_expr fs ?expected (e : A.expr) : expr = widen (check_expr_ fs ?expected e)
 
 and check_expr_ fs ?expected (e : A.expr) : expr =
@@ -391,6 +395,11 @@ and check_ifexp fs ?expected loc (t : A.expr) (b : A.expr) (o : A.expr) =
   | _ when (b.ty = TFloat && o.ty = TInt) || (b.ty = TInt && o.ty = TFloat) ->
     (* `1.5 if c else 2`: a float, as mypy joins them; the int converted (SPEC.md 8.1 item 14) *)
     mk (IfExp (t, expect_ty b.loc ~target:TFloat b, expect_ty o.loc ~target:TFloat o)) TFloat loc
+  | _ when (b.ty = TNone) <> (o.ty = TNone) && not (is_reference b.ty || is_reference o.ty)
+           && (match (if b.ty = TNone then o.ty else b.ty) with TUnion _ | TOptional _ | TAny -> false | _ -> true) ->
+    (* `"b" if c else None`: a str | None, as mypy infers it; each branch as a member *)
+    let u = Types.union_ty loc [ (b.loc, b.ty); (o.loc, o.ty) ] in
+    mk (IfExp (t, expect_ty b.loc ~target:u b, expect_ty o.loc ~target:u o)) u loc
   | _ ->
     let ty =
       if equal_ty b.ty o.ty then b.ty
@@ -751,14 +760,19 @@ and check_name fs loc n =
   | Some v ->
     Option.iter (plain_params loc n) (local_func fs v);
     let x = local_expr fs v loc in
-    (* a local assigned only after the closure was made (forward_ref): a closure's read of it is
-       CPython's NameError where the assignment has not run yet *)
+    let in_closure = (match Hashtbl.find_opt fs.vars v.vname with Some w -> w != v | None -> true)
+                     && not (List.exists (fun (_, w) -> w == v) fs.scoped) in
+    if in_closure && v.vforward = None then clause_name_read fs loc v;
+    (* a local assigned only after the closure was made (forward_ref), or an except clause's `as`
+       name after the clause (clause_name_read): a closure's read of it is CPython's NameError
+       where the assignment has not run yet, or the clause has ended *)
     (match v.vforward with
-     | Some flag_name when flag_name <> "" && (match Hashtbl.find_opt fs.vars v.vname with Some w -> w != v | None -> true) -> (
+     | Some flag_name when flag_name <> "" && in_closure -> (
        match lookup_local fs flag_name with
        | Some flag ->
+         let global = flag_name = Names.hidden ("clause_global_" ^ v.vname) in
          call_rt (runtime ~fails:true (CFunc "snakehead::free_var")) x.ty loc
-           [ x; mk (Local flag) TBool loc; mk (Str v.vname) TStr loc ]
+           ([ x; mk (Local flag) TBool loc; mk (Str v.vname) TStr loc ] @ if global then [ mk (Bool true) TBool loc ] else [])
        | None -> x)
      | _ -> x)
   | None ->
@@ -893,6 +907,29 @@ and forward_ref fs loc n =
     flag.vforward <- Some "";
     true
 
+(* A closure reads [v], the `as` name of an enclosing except clause: CPython deletes the name at
+   the clause's end, however the clause is left, so a call of the closure after it raises
+   NameError ("cannot access free variable ..."). [v] goes into a cell with a flag, in a cell too,
+   as for forward_ref: check_try sets the flag at the clause's start and clears it in a finally
+   around the clause's body, and every read of [v] in a closure tests it (check_name). *)
+and clause_name_read fs loc (v : var) =
+  let rec owner s =
+    if List.exists (function Some w -> w == v | None -> false) s.handler then Some s
+    else match s.outer with Some o -> owner o | None -> None in
+  match owner fs with
+  | Some o when o != fs ->
+    box fs loc v;
+    (* a clause at the module's top (or in a function where the name is `global`): the closure
+       reads a module variable, whose NameError is a global's *)
+    let global = (match !top_scope with Some t -> t == o | None -> false)
+                 || (match Hashtbl.find_opt o.vars v.vname with Some g -> g.vglobal <> None | None -> false) in
+    let fname = Names.hidden ((if global then "clause_global_" else "clause_") ^ v.vname) in
+    let flag = declare_var o loc fname TBool in
+    box o loc flag;
+    v.vforward <- Some fname;
+    flag.vforward <- Some ""
+  | _ -> ()
+
 and check_attribute fs loc (base : A.expr) attr =
   match base.desc with
   | A.Name m -> (
@@ -939,7 +976,8 @@ and field_access fs loc (b : expr) attr =
     error loc "a TypedDict's keys are read as d[\"%s\"] (it has no attribute %s)" attr attr
   | TClass c when subclass c Exceptions.base_exc && List.mem attr exception_attributes
                   && (ensure_fields fs.menv c ~reader:fs; find_field c attr = None) ->
-    exception_attribute loc b attr
+    (* __cause__ and __context__ narrow as a field does (Narrow.narrow_key) *)
+    narrowed_field fs (exception_attribute loc b attr)
   (* a class's own attribute (SPEC.md 4.2): SystemExit.code (typeshed's sys._ExitCode) and
      StopIteration.value (Any), from the args as CPython's __init__ sets them *)
   | TClass c when ((attr = "code" && subclass c (Exceptions.find "SystemExit"))
@@ -1268,7 +1306,19 @@ and check_binop fs loc op (a : expr) (b : expr) =
     (* mypy accepts int | float arithmetic; compiled code keeps an int and a float apart (SPEC.md 8.1 item 23) *)
     error loc "unsupported operand types %s and %s: arithmetic on a union of int and float is not supported by Snakehead (a compile-time difference, SPEC.md 8.1; mypy accepts it): narrow it first (isinstance(x, int)), or make it a float (float(x))"
       (ty_name a.ty) (ty_name b.ty)
-  | _ -> error loc "unsupported operand types %s and %s" (ty_name a.ty) (ty_name b.ty)
+  | _ -> error loc "unsupported operand types %s and %s%s" (ty_name a.ty) (ty_name b.ty) (nonlocal_note fs [ a; b ])
+
+(* Why an operand that a test or an assignment narrowed is read as its whole union: a nested
+   function assigns it with `nonlocal`, and a call in the statement may run that function (a
+   compile-time difference where CPython reads the operand before the call). *)
+and nonlocal_note fs (xs : expr list) =
+  let cell (x : expr) = match x.e with
+    | Local v when Hashtbl.mem fs.cells v.vname && (match v.vty with TOptional _ | TUnion _ -> true | _ -> false) -> Some v.vname
+    | _ -> None in
+  match List.find_map cell xs with
+  | Some n ->
+    Printf.sprintf ": %s is not narrowed here, as a nested function assigns it (nonlocal %s) and a call in this statement may run it (a compile-time difference: CPython reads %s before the call); copy %s into a local first" n n n n
+  | None -> ""
 
 and check_compare fs loc (a : A.expr) ops cs =
   let x = try check_compare_ fs loc a ops cs with Flag_in x -> x in
@@ -1448,9 +1498,12 @@ and check_chain fs loc (a : A.expr) ops (cs : A.expr list) =
   let first = as_bound (check_expr fs a) in
   (* d == {"k": v} of a TypedDict d: the literal is one too *)
   let expected = match first.ty with TClass c when is_typeddict c -> Some first.ty | _ -> None in
+  (* xs == [b] of a list[A] xs: the display is a list[A] too, as mypy types it from the context *)
+  let list_expected = match first.ty with TList (TClass _) -> Some first.ty | _ -> None in
   let xs = first :: List.map (fun (x : A.expr) ->
-      match (x.desc, expected) with
-      | A.Dict _, Some _ -> as_bound (check_expr fs ?expected x)
+      match (x.desc, expected, list_expected) with
+      | A.Dict _, Some _, _ -> as_bound (check_expr fs ?expected x)
+      | A.List _, _, Some _ -> as_bound (check_expr fs ?expected:list_expected x)
       | _ -> as_bound (check_expr fs x)) cs in
   match (ops, xs) with
   | [ (A.Is | A.IsNot) as op ], [ x; y ] when x.ty = TAny || y.ty = TAny ->
@@ -2836,9 +2889,6 @@ and isinstance_one fs loc (a : A.expr) (t : A.expr) =
     match x.ty with
     | TClass c | TOptional (TClass c) when not c.value -> instance_of fs loc x c t
     | _ ->
-    let ts = match x.ty with
-      | TUnion ts -> ts
-      | ty -> error a.loc "isinstance() is supported only on an object or a union yet (this is %s)" (ty_name ty) in
     let matches (m : ty) =
       match (t.A.desc, m) with
       | A.Name "int", TInt | A.Name "float", TFloat | A.Name "bool", TBool | A.Name "str", TStr
@@ -2848,10 +2898,30 @@ and isinstance_one fs loc (a : A.expr) (t : A.expr) =
       | A.Name n, TEnum en ->
         (match global_of fs n with Some (GEnum e') -> e' == en | _ -> false)
       | _ -> false in
+    let ts = match x.ty with
+      | TUnion ts -> ts
+      (* a value already of that type (a union narrowed to it: a match statement's literal
+         pattern after `case int():`): true, as mypy reads it *)
+      | ty when matches ty && plain_read x && (match ty with TInt | TFloat | TBool | TStr -> true | _ -> false) -> []
+      | ty -> error a.loc "isinstance() is supported only on an object or a union yet (this is %s)" (ty_name ty) in
+    if ts = [] then mk (Bool true) TBool loc else
     let rec find i = function [] -> None | m :: rest -> if matches m then Some i else find (i + 1) rest in
     (match find 0 ts with
      | Some k -> mk (IsInstance (x, k)) TBool loc
-     | None -> error t.A.loc "isinstance() with a type that is not a member of %s" (ty_name x.ty))
+     | None ->
+       (* a subclass of a member class (isinstance(v, B) of an `A | int`, B derived from A): the
+          member, then the object's class (Narrow.narrowings narrows v to B where both hold) *)
+       let d = match t.A.desc with A.Name n -> (match global_of fs n with Some (GClass d) when not d.value && d.tparams = [] -> Some d | _ -> None) | _ -> None in
+       let above = match d with
+         | Some d -> List.filter_map (fun (i, m) -> match m with TClass c when not c.value && subclass d (generic_of c) -> Some (i, c) | _ -> None)
+                       (List.mapi (fun i m -> (i, m)) ts)
+         | None -> [] in
+       match d, above with
+       | Some d, [ (k, c) ] when plain_read x ->
+         mk (And [ mk (IsInstance (x, k)) TBool loc; mk (InstanceOf (mk (UnionGet (x, k)) (TClass c) loc, d)) TBool loc ]) TBool loc
+       | Some _, [ _ ] -> error a.loc "isinstance() of a %s with a subclass of a member is supported on a name or a field yet" (ty_name x.ty)
+       | Some _, _ :: _ :: _ -> error t.A.loc "isinstance() of a %s with a class derived from several of its members is not supported yet" (ty_name x.ty)
+       | _ -> error t.A.loc "isinstance() with a type that is not a member of %s" (ty_name x.ty))
 
 (* type(x): an object's type from its descriptor (TypeOf); a value's of another type known
    when compiling, which reads it only if it has no effect. *)
@@ -4238,7 +4308,11 @@ and infer_generic fs ?home ?(method_ = false) loc name (tps : A.type_param list)
           (* None for a `T | None` parameter: of the type this call gives it *)
           order := i :: !order;
           expect_ty loc ~target:(subst (rename p.pty)) (mk None_ TNone d.loc)
-        | Some d -> order := i :: !order; d
+        | Some d ->
+          order := i :: !order;
+          (* a constrained parameter's default, of the type this call gives it (Decl.signature) *)
+          let t = subst (rename p.pty) in
+          if has_type_var p.pty && not (has_type_var t) && not (equal_ty d.ty t) then expect_ty loc ~target:t d else d
         | None -> error loc "missing %sargument %s" (if p.pkind = KwOnly then "keyword-only " else "") p.pname)) params in
   let ret = subst (rename fret) in
   (* a type parameter used as a dict key or set element must be hashable where it is called *)
@@ -4914,6 +4988,11 @@ and factory_value (c : cls) ty (fx : A.expr) =
 and ensure_fields menv (c : cls) ~reader =
   let c = generic_of c in
   if not c.fields_done then begin
+    (* a base's first: a field its __init__ assigns is one of c's too (`class C(B): pass`,
+       C(5).n at the module's top, read before any function made a B) *)
+    (match c.base with
+     | Some b when not b.cbuiltin && b.chost = None && not (Hashtbl.mem mctx.in_progress (generic_of b).cname) -> ensure_fields menv b ~reader
+     | _ -> ());
     if Hashtbl.mem mctx.in_progress c.cname then begin
       match reader.self_cls with
       | Some s when generic_of s == c -> ()   (* reading its own fields in __init__: they exist only once assigned (an instance of it too: a constrained class's combination) *)
@@ -6213,6 +6292,16 @@ and check_try fs loc (body : A.stmt list) (handlers : A.handler list) (orelse : 
         fs.narrowed <- handler_start;
         code_ran := handler_ran;
         let body = within (FTry { exc = ref 0; fin = fin2 }) (fun () -> check_block fs h.hbody) in
+        (* a closure in the clause reads the name (clause_name_read): its flag is set while the
+           clause runs, and cleared however it is left, as CPython deletes the name *)
+        let body = match var with
+          | Some { vforward = Some fname; _ } when fname <> "" -> (
+            match lookup_local fs fname with
+            | Some flag ->
+              let set b = mk_stmt (Assign (flag, mk (Bool b) TBool h.hloc)) h.hloc in
+              [ set true; mk_stmt (Try (body, [], [], [ set false ])) h.hloc ]
+            | None -> body)
+          | _ -> body in
         if not (exits ~is_exit:(is_sys_exit fs) h.hbody) then begin
           handler_ends := fs.narrowed :: !handler_ends;
           ends_ran := !code_ran :: !ends_ran
@@ -6514,6 +6603,8 @@ and check_match fs loc (subject : A.expr) (cases : A.match_case list) =
         | TOptional (TClass c) when subclass (generic_of c) d -> ([ MTest (a_cmp path A.IsNot (none l) l) ], c)
         | (TClass c | TOptional (TClass c)) when subclass d (generic_of c) -> ([ MTest (isinstance path ce l) ], d)
         | TUnion ts when List.exists (function TClass m -> m == d | _ -> false) ts -> ([ MTest (isinstance path ce l) ], d)
+        (* a subclass of a member class: isinstance narrows the subject to it *)
+        | TUnion ts when List.exists (function TClass m -> not m.value && subclass d (generic_of m) | _ -> false) ts -> ([ MTest (isinstance path ce l) ], d)
         | TAny -> ([ MTest (isinstance path ce l) ], d)   (* the box's descriptor, by the subtype test *)
         | t -> error l "%s() never matches a %s" n (ty_name t) in
       ensure_fields fs.menv c ~reader:fs;
@@ -7116,12 +7207,23 @@ and iterator_arg fs (e : A.expr) =
   | A.Name n -> (match lookup_local fs n with Some { vty = TIter _ | TGen _; _ } -> true | _ -> false)
   | A.Attribute ({ desc = A.Name n; _ }, f) -> (
     (* a field holding an iterator, of self or of a local *)
-    let cls = if n = "self" && lookup_local fs n = None then fs.self_cls
-      else match lookup_local fs n with Some { vty = TClass c; _ } -> Some c | _ -> None in
-    match Option.bind cls (fun c -> Option.map (fun fld -> member_ty c fld.fty) (find_field c f)) with
+    match Option.bind (class_of_name fs n) (fun c -> Option.map (fun fld -> member_ty c fld.fty) (find_field c f)) with
+    | Some (TIter _ | TGen _) -> true
+    | _ -> false)
+  | A.Call ({ desc = A.Attribute ({ desc = A.Name n; _ }, m); _ }, _, _) -> (
+    (* a generator method's call, on self, a local or a module variable: list(obj.gen()) *)
+    match Option.bind (class_of_name fs n) (fun c -> Option.map (fun me -> member_ty c me.msig.ret) (find_method c m)) with
     | Some (TIter _ | TGen _) -> true
     | _ -> false)
   | _ -> false
+
+(* The class of the object a name holds: self, a local's or a module variable's *)
+and class_of_name fs n =
+  if n = "self" && lookup_local fs n = None then fs.self_cls
+  else match lookup_local fs n with
+    | Some { vty = TClass c; _ } -> Some c
+    | Some _ -> None
+    | None -> (match global_of fs n with Some (GVar { vty = TClass c; _ }) -> Some c | _ -> None)
 
 (* any(it) and all(it): a loop that stops at the first true (false) element, as CPython
    stops taking elements; over a list or another iterable through a hidden variable. *)
@@ -8202,6 +8304,8 @@ let module_init ?(keep = false) menv mod_name ~(loc : A.loc) (stmts : A.stmt lis
       (W.assigned_names stmts) [] in
   let fs = make_scope menv ~self_cls:None ~ret:TNone ~in_init:false ~gen_elt:None [] stmts in
   List.iter (fun n -> match Hashtbl.find_opt menv.globals n with Some (GVar v) -> Hashtbl.replace fs.vars n v | _ -> ()) names;
+  let saved_top = !top_scope in
+  top_scope := Some fs;
   let saved = mctx.closures in
   mctx.closures <- [];
   let body = with_body_context menv [] (fun () ->
@@ -8214,6 +8318,7 @@ let module_init ?(keep = false) menv mod_name ~(loc : A.loc) (stmts : A.stmt lis
       share_targets (check_block fs stmts)) in
   let closures = mctx.closures in
   mctx.closures <- saved;
+  top_scope := saved_top;
   Hashtbl.reset pending_vars;
   let vars = List.sort_uniq (fun (a : var) b -> compare a.vid b.vid) (List.filter_map (Hashtbl.find_opt fs.vars) names) in
   (* a closure of the initialisation that shares one boxed it while the top was checked: a

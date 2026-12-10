@@ -79,7 +79,7 @@ let field_cpp ?(write = false) ?(update = false) fx (obj : C.expr) (objh : expr)
     let order = match Semantic.Unset.order_index g f.fname with
       | Some i -> [ C.Id ("&" ^ cn ^ "::fields_order_"); C.Id (string_of_int i) ]
       | None -> [] in
-    let attr = C.Id (c_string (Hir.mangle_private g f.fname)) in
+    let attr = C.Id (c_string f.fname) in
     if write = `Write then C.Call (C.Id "snakehead::set_field", [ obj; member; bits; bit ] @ order)
     else if is_defaultable g f.fname then
       (* a field some class gives a class default (Hir.defaultable): its set bit or its default

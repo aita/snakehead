@@ -1,0 +1,10 @@
+C.__init__: noraise; noalloc
+C.gen: noraise; may allocate: line 10 creates a generator, which allocates its frame
+C.it: noraise; may allocate: line 14 creates a generator, which allocates its frame
+C.both: may raise ValueError; may allocate: line 19 allocates a list
+gen: noraise; may allocate: line 22 is a generator, whose call allocates its frame
+local: may raise ValueError; may allocate: line 27 allocates a C object (it escapes: passed to C.it, which keeps it at line 28)
+C_gen: noraise; may allocate: line 10 is a generator, whose call allocates its frame
+C_it: noraise; may allocate: line 14 is a generator, whose call allocates its frame
+$init: may raise ValueError; may allocate: line 31 allocates a C object (it escapes: stored in a module variable at line 31)
+$start: may raise ValueError; may allocate: line 31 calls $init, which allocates a C object (it escapes: stored in a module variable at line 31) (line 31)

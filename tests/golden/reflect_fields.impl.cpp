@@ -165,7 +165,7 @@ void Secret::init_()
     static constexpr snakehead::Function fn_{"__init__", "reflect_fields.py", 57};
     SNK_FRAME(void);
     SNK_ENTER();
-    snk_u_ZuZupin = 7;
+    snk_u_ZuSecret_Zupin = 7;
     _hint = snakehead::shaded("h");
 }
 
@@ -175,12 +175,12 @@ snakehead::Int Secret::pin()
     static constexpr snakehead::Function fn_{"pin", "reflect_fields.py", 61};
     SNK_FRAME(snakehead::Int);
     SNK_ENTER();
-    return snk_u_ZuZupin;
+    return snk_u_ZuSecret_Zupin;
 }
 
 void Secret::trace_fields(snakehead::Tracer& t) const
 {
-    snakehead::trace(t, this->snk_u_ZuZupin);
+    snakehead::trace(t, this->snk_u_ZuSecret_Zupin);
     snakehead::trace(t, this->_hint);
 }
 

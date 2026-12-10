@@ -312,6 +312,7 @@ let rec ann_ty menv (e : A.expr) : ty =
     | Some (GAlias t) -> t
     | Some (GTyping "TracebackType") -> TTraceback
     | Some (GTyping "Any") -> TAny
+    | None when n = "object" -> TAny   (* SPEC.md 8.1 item 30: the Any-like top type *)
     | _ when List.mem_assoc n bare_generics ->
       (* mypy --strict (disallow_any_generics): a bare generic type would have Any arguments *)
       error e.loc "%s needs its type arguments: write %s (a bare generic type has implicit Any arguments, which mypy --strict rejects)"
@@ -721,6 +722,18 @@ let int_as_float (e : expr) =
     "an int where a float is expected is converted to a float, which prints as one (2.0 where CPython keeps the int and prints 2)";
   mk (ToFloat e) TFloat e.loc
 
+(* A bool where an int is expected (mypy accepts it, bool deriving from int): an int cannot
+   hold a bool, which CPython keeps (it prints True), so it is rejected, saying how to write it. *)
+let bool_as_int_hint (target : ty) (t : ty) =
+  let rec takes_int = function
+    | TInt -> true
+    | TOptional t -> takes_int t
+    | TUnion ts -> List.exists takes_int ts
+    | _ -> false in
+  if t = TBool && takes_int target then
+    ": a bool where an int is expected is not supported yet (a compiled int cannot hold a bool, which CPython keeps and prints as True); write int(x), or annotate it bool"
+  else ""
+
 let rec expect_ty (loc : A.loc) ~target (e : expr) =
   if !Implicit.active && (Implicit.mentions_placeholder target || Implicit.is_placeholder e.ty) then expect_placeholder loc ~target e
   else
@@ -797,7 +810,7 @@ let rec expect_ty (loc : A.loc) ~target (e : expr) =
       (* an int where float | ... is expected: converted, as below *)
       let k = Option.get (List.find_index (fun t -> t = TFloat) ts) in
       mk (ToUnion (k, int_as_float e)) target e.loc
-    | None -> error loc "expected %s, got %s" (ty_name target) (ty_name e.ty))
+    | None -> error loc "expected %s, got %s%s" (ty_name target) (ty_name e.ty) (bool_as_int_hint target e.ty))
   | _ ->
     if not (assignable ~target e.ty) then begin
       match target with
@@ -810,7 +823,7 @@ let rec expect_ty (loc : A.loc) ~target (e : expr) =
       | _ when mentions_any target && not (mentions_any e.ty) ->
         error loc "expected %s, got %s: a container of Any holds boxes, so build it as %s (mypy would accept this, Snakehead does not)"
           (ty_name target) (ty_name e.ty) (ty_name target)
-      | _ -> error loc "expected %s, got %s" (ty_name target) (ty_name e.ty)
+      | _ -> error loc "expected %s, got %s%s" (ty_name target) (ty_name e.ty) (bool_as_int_hint target e.ty)
     end;
     (* an int where a float is expected (mypy's promotion): converted to a float, which prints
        as one (2.0 where CPython, keeping the int, prints 2): COMPILER.md, differences *)

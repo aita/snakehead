@@ -129,8 +129,9 @@ and stmt (st : state) (s : stmt) : state =
       e m;
       let start = match v with Some v -> add v st | None -> st in
       let after = block start body in
-      (* an __exit__ that can return True may swallow an exception anywhere in the body *)
-      if exit.msig.ret = TBool then join after st else after)
+      (* an __exit__ that can return True may swallow an exception anywhere in the body, which
+         runs after the `as` name is bound (__exit__ is not called when __enter__ raises) *)
+      if exit.msig.ret = TBool then join after start else after)
 
 (* Whether a path runs on past the end of [body]. *)
 let completes (body : stmt list) =

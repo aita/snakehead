@@ -350,7 +350,7 @@ snakehead::Int nested_closure_7::operator()(snakehead::Int x)
 {
     static constexpr snakehead::Function fn_{"nested", "features_params_calls.py", 132};
     SNK_FRAME(snakehead::Int);
-    SNK_ENTER_POLL();
+    SNK_ENTER();
     snakehead::fn<snakehead::Int(snakehead::Int)> deep = deep_closure_6{x};
     // L135: return deep(10)
     snakehead::Int result_1 = deep(snakehead::Int(10));

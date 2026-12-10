@@ -331,7 +331,7 @@ snakehead::str text_closure_4::operator()(snakehead::Int i)
 {
     static constexpr snakehead::Function fn_{"text", "closures.py", 52};
     SNK_FRAME(snakehead::str);
-    SNK_ENTER_POLL();
+    SNK_ENTER();
     snakehead::fn<snakehead::str(snakehead::Int)> inner = inner_closure_3{sep, prefix};
     // L55: return inner(i * 10)
     snakehead::str result_1 = inner(i * 10);

@@ -370,12 +370,16 @@ snakehead::Int lambda_closure_10::operator()()
     static constexpr snakehead::Function fn_{"<lambda>", "closure_shared_targets.py", 96};
     SNK_FRAME(snakehead::Int);
     SNK_ENTER();
-    return e->value->code;
+    // L96: e.code
+    Oops* tmp_1 = snakehead::free_var(e->value, snk_h_clause_e->value, "e");
+    SNK_CHECK(96);
+    return tmp_1->code;
 }
 
 void lambda_closure_10::trace_fields(snakehead::Tracer& t) const
 {
     snakehead::trace(t, this->e);
+    snakehead::trace(t, this->snk_h_clause_e);
 }
 
 // L90: def except_targets() -> list[int]:
@@ -385,6 +389,7 @@ snakehead::list<snakehead::Int> except_targets()
     SNK_FRAME(snakehead::list<snakehead::Int>);
     SNK_ENTER();
     snakehead::Cell<Oops*>* e = snakehead::make<snakehead::Cell<Oops*>>();
+    snakehead::Cell<bool>* snk_h_clause_e = snakehead::make<snakehead::Cell<bool>>();
     snakehead::list<snakehead::Int> got;
     for (std::int64_t k = 0; k < 2; ) {
         SNK_SAFEPOINT(92);
@@ -399,11 +404,21 @@ snakehead::list<snakehead::Int> except_targets()
                 snakehead::except<Oops>([&](Oops* e_value) {
                     SNK_FRAME(void);
                     e->value = snakehead::shaded(e_value);
-                    snakehead::fn<snakehead::Int()> read = lambda_closure_10{e};
-                    // L97: got.append(read())
-                    snakehead::Int result_1 = read();
-                    SNK_CHECK(97);
-                    got.append(result_1);
+                    snk_h_clause_e->value = true;
+                    snakehead::try_(
+                        [&] {
+                            SNK_FRAME(void);
+                            snakehead::fn<snakehead::Int()> read = lambda_closure_10{e,
+                                                                                     snk_h_clause_e};
+                            // L97: got.append(read())
+                            snakehead::Int result_1 = read();
+                            SNK_CHECK(97);
+                            got.append(result_1);
+                        },
+                        snakehead::finally([&] {
+                            snk_h_clause_e->value = false;
+                        }));
+                    SNK_PASS
                 }));
             SNK_PASS
         }

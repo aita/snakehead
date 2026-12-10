@@ -1,0 +1,51 @@
+snakehead-sourcemap 1
+file eq_override.cppm eq_override.py
+21 4 class A:
+40 14 class B(A):
+58 28 class C(B):
+69 43 class A2:
+81 48 class B2(A2):
+file eq_override.impl.cpp eq_override.py
+g 21
+27 5 def __init__(self, n: int) -> None:
+32 6 self.n = n
+f 28 33 5 __init__
+36 8 def __eq__(self, other: object) -> bool:
+42 9 if not isinstance(other, A):
+43 10 return NotImplemented
+45 11 return self.n == other.n
+f 37 46 8 __eq__
+61 15 def __init__(self, n: int, m: int) -> None:
+66 16 super().__init__(n)
+68 17 self.m = m
+f 62 69 15 __init__
+72 19 def __eq__(self, other: object) -> bool:
+78 20 if not isinstance(other, B):
+79 21 return False
+81 22 return self.n == other.n and self.m == other.m
+f 73 82 19 __eq__
+85 24 def __ne__(self, other: object) -> bool:
+91 25 return not isinstance(other, B) or self.m != other.m or self.n != other.n
+f 86 105 24 __ne__
+121 29 def __eq__(self, other: object) -> bool:
+127 30 return True
+f 122 128 29 __eq__
+143 44 def __eq__(self, other: object) -> bool:
+149 45 return True
+f 144 150 44 __eq__
+162 49 def __eq__(self, other: object) -> bool:
+168 50 return False
+f 163 169 49 __eq__
+185 33 def run() -> None:
+195 34 a = A(1)
+197 35 b = B(1, 2)
+200 36 print(a == A(1), a == b, b == a, b == B(1, 2), b == B(1, 3), b != B(1, 3))
+227 37 c = C(0, 0)
+230 38 print(c == a, a == c, b == c, c != b)
+243 39 xs: list[A] = [a, b, c]
+245 40 print([x == A(1) for x in xs])
+f 186 257 33 run
+260 53 run()
+272 54 print(A2() == B2(), B2() == B2())
+f 261 278 1 <module>
+281 53 run()

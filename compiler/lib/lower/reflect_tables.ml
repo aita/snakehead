@@ -59,8 +59,6 @@ let pool_decls () =
 
 let is_dunder n = String.length n > 4 && String.sub n 0 2 = "__" && String.sub n (String.length n - 2) 2 = "__"
 
-let mangle = Hir.mangle_private
-
 (* The classes whose objects carry their descriptor and get a table. *)
 let has_table (c : cls) =
   (not c.cbuiltin) && c.chost = None && c.tparams = [] && c.origin = None
@@ -270,7 +268,7 @@ let members (c : cls) =
         Some (Printf.sprintf "static_cast<std::uint32_t>(offsetof(%s, fields_set_) - snakehead::object_offset_of<%s>%s), %d" gn gn
                 (if bit < 64 then "" else Printf.sprintf " + %d" (8 * (bit / 64))) (bit mod 64))
       | None -> None in
-    { mname_ = mangle c f.fname; mkind = "Field"; mflags = flags; mtype = Some f.fty; moffset = offset owner f; mtags = o.ftags; mmeta = o.fmeta;
+    { mname_ = f.fname; mkind = "Field"; mflags = flags; mtype = Some f.fty; moffset = offset owner f; mtags = o.ftags; mmeta = o.fmeta;
       mvalue = "nullptr"; mset; morder = order_index c f.fname;
       mdef = (match bit_field c f.fname with Some (g, _) when is_defaultable g f.fname -> default_words g | _ -> 0); mdefault = None } in
   let own_fields =
@@ -280,18 +278,18 @@ let members (c : cls) =
           let inherited = List.exists (fun (g : field) -> g.fname = f.fname && g == f) base_dfields in
           if inherited then None
           else if f.fopts.finitvar then
-            Some { mname_ = mangle c f.fname; mkind = "InitVar"; mflags = (if f.fdefault <> None then mf_has_default else 0);
+            Some { mname_ = f.fname; mkind = "InitVar"; mflags = (if f.fdefault <> None then mf_has_default else 0);
                    mtype = Some f.fty; moffset = "0"; mtags = []; mmeta = [];
                    mvalue = "nullptr"; mset = None; morder = None; mdef = 0; mdefault = Option.bind f.fdefault initvar_default }
           else Some (field_member f)) c.dfields
       @ List.filter_map (fun (f : field) -> if List.exists (fun (g : field) -> g.fname = f.fname) c.dfields then None else Some (field_member f)) c.fields
     else List.map field_member c.fields in
   let classvars = List.map (fun (k : const) ->
-      { mname_ = mangle c k.kname; mkind = "ClassVar"; mflags = 0; mtype = Some k.kty; moffset = "0"; mtags = []; mmeta = [];
+      { mname_ = k.kname; mkind = "ClassVar"; mflags = 0; mtype = Some k.kty; moffset = "0"; mtags = []; mmeta = [];
         mvalue = "&" ^ cn ^ "::" ^ Semantic.Names.cpp k.kname; mset = None; morder = None; mdef = 0; mdefault = None }) c.classvars in
   let methods = List.filter_map (fun m ->
       if is_dunder m.mname || List.exists (fun (k : const) -> k.kname = m.mname) c.classvars then None
-      else Some { mname_ = mangle c m.mname; mkind = "Method"; mflags = 0; mtype = None; moffset = "0"; mtags = []; mmeta = []; mvalue = "nullptr"; mset = None; morder = None; mdef = 0; mdefault = None })
+      else Some { mname_ = m.mname; mkind = "Method"; mflags = 0; mtype = None; moffset = "0"; mtags = []; mmeta = []; mvalue = "nullptr"; mset = None; morder = None; mdef = 0; mdefault = None })
       c.methods in
   List.filter (fun m -> not (is_dunder m.mname_)) (own_fields @ classvars) @ methods
 
@@ -356,7 +354,7 @@ let class_decls (c : cls) : C.decl list =
     (* the fields() and vars() orders, as (depth, index) in the classes' own tables *)
     let ref_of name =
       let rec find (k : cls) =
-        match List.find_index (fun m -> m.mname_ = mangle k name && m.mkind = "Field") (members k) with
+        match List.find_index (fun m -> m.mname_ = name && m.mkind = "Field") (members k) with
         | Some i -> Some (depth k, i)
         | None -> (match k.base with Some b when has_table b -> find b | _ -> None) in
       find c in

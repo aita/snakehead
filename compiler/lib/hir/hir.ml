@@ -1018,16 +1018,6 @@ let init_two_phase c =
   | `Gen d -> (generic_of d).two_phase
   | `None -> false
 
-(* A private name as CPython stores it: `__x` declared in class C is `_C__x` (name mangling). *)
-let mangle_private (owner : cls) n =
-  let dunder = String.length n > 4 && String.sub n 0 2 = "__" && String.sub n (String.length n - 2) 2 = "__" in
-  if String.length n > 2 && String.sub n 0 2 = "__" && not dunder then begin
-    let k = ref 0 in
-    while !k < String.length owner.cname && owner.cname.[!k] = '_' do incr k done;
-    let stripped = String.sub owner.cname !k (String.length owner.cname - !k) in
-    if stripped = "" then n else "_" ^ stripped ^ n
-  end else n
-
 (* The class that declares field [name] of [c] (a field of a base is its base's). *)
 let rec field_owner c name =
   let g = generic_of c in

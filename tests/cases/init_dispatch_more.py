@@ -2,7 +2,8 @@
 init_dispatch.py: a lambda capturing self, the implicit repr() / str() / f-string of self where
 the subclass overrides __repr__, a generic class (PEP 695) whose __init__ runs its base's
 __init__ that calls a method the generic class overrides, and a three-level chain whose middle
-class overrides the method and has no __init__ of its own, built from a leaf that has one."""
+class overrides the method and has no __init__ of its own, built from a leaf that has one; and a
+base's __init__ that reaches a subclass's __eq__ override through `self == self`."""
 from collections.abc import Callable
 
 
@@ -88,6 +89,20 @@ class Tip(Mid):
         super().__init__()
 
 
+class EqA:
+    def __init__(self) -> None:
+        self.same = False
+        self.same = self == self
+
+    def __eq__(self, other: object) -> bool:
+        return isinstance(other, EqA)
+
+
+class EqB(EqA):
+    def __eq__(self, other: object) -> bool:
+        return False
+
+
 def main() -> None:
     print(BigLam(2).out, Lam(2).out)
     print(Shown().r, Shown().f, Shown().s)
@@ -95,6 +110,7 @@ def main() -> None:
     print(Box("s").text, Box[int](3).text, GBox(4).label, GBox[str]("x").label, Labelled().label)
     t = Tip("t")
     print(t.tag, t.k, Mid().tag, Root().tag)
+    print(EqA().same, EqB().same)
 
 
 if __name__ == "__main__":

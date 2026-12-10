@@ -147,7 +147,7 @@ snakehead::Int a_closure_2::operator()()
 {
     static constexpr snakehead::Function fn_{"a", "closure_forward_reference.py", 23};
     SNK_FRAME(snakehead::Int);
-    SNK_ENTER_POLL();
+    SNK_ENTER();
     // L24: return b()
     snakehead::fn<snakehead::Int()> tmp_1 = snakehead::free_var(b->value, snk_h_bound_b->value,
                                                                 "b");
@@ -372,7 +372,7 @@ snakehead::Int outer_fn_closure_9::operator()()
 {
     static constexpr snakehead::Function fn_{"outer_fn", "closure_forward_reference.py", 62};
     SNK_FRAME(snakehead::Int);
-    SNK_ENTER_POLL();
+    SNK_ENTER();
     snakehead::fn<snakehead::Int()> inner_fn = inner_fn_closure_8{limit, snk_h_bound_limit};
     // L66: return inner_fn() + 1
     snakehead::Int result_1 = inner_fn();
@@ -706,7 +706,7 @@ snakehead::Int uncaught_message()
         snakehead::except<snakehead::Exception>([&](snakehead::Exception* e) {
             out_ = snakehead::len(snakehead::exception_str(e));
         }));
-    SNK_PASS
+    snakehead::onward_if_raised();
     nothing_yet->value = 1;
     snk_h_bound_nothing_yet->value = true;
     // L156: return out + get()

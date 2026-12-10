@@ -159,6 +159,7 @@ void fail(snakehead::Int code);
 // L96: lambda:
 struct lambda_closure_10 {
     snakehead::Cell<Oops*>* e;
+    snakehead::Cell<bool>* snk_h_clause_e;
     snakehead::Int operator()();
 
     void trace_fields(snakehead::Tracer& t) const;

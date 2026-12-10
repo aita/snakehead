@@ -627,6 +627,29 @@ KNOWN_GAPS: dict[str, str] = {
     "tests/cases/features_exceptions_generators.py::cleanup": GENERATOR_KINDS,
     "tests/cases/features_exceptions_generators.py::outer": GENERATOR_KINDS,
     "tests/cases/features_exceptions_generators.py::throwing": GENERATOR_KINDS,
+    # the cases of private names, `object` hints, with targets, subclass patterns and generator methods
+    "tests/cases/eq_reflected.py::Sub.__eq__": BY_DESIGN_ANY,   # `object` written is Any (SPEC 8.1 item 30)
+    "tests/cases/object_annotation.py::h": BY_DESIGN_ANY,
+    "tests/cases/object_annotation.py::f": NARROWED_UNIONS,
+    "tests/cases/object_annotation.py::g": NARROWED_UNIONS,
+    "tests/cases/object_annotation.py::N.__enter__": WITH_UNHINTED,
+    "tests/cases/object_annotation.py::N.__exit__": WITH_UNHINTED,
+    "tests/cases/with_target_after.py::Res.__enter__": WITH_UNHINTED,
+    "tests/cases/with_target_after.py::Res.__exit__": WITH_UNHINTED,
+    "tests/cases/with_target_after.py::N.__enter__": WITH_UNHINTED,
+    "tests/cases/with_target_after.py::N.__exit__": WITH_UNHINTED,
+    "tests/cases/except_name_closure.py::lam:fs": NESTED_FUNCTIONS,
+    "tests/cases/generic_constrained_default.py::dflt": GENERIC_CLASSES,
+    "tests/cases/generic_constrained_default.py::second": GENERIC_CLASSES,
+    "tests/cases/list_display_compare.py::g": SUBCLASS_PARAMETER,
+    "tests/cases/list_of_generator_method.py::C.gen": PLACEHOLDER_USE,
+    "tests/cases/list_of_generator_method.py::C.it": PLACEHOLDER_USE,
+    "tests/cases/match_subclass_patterns.py::n": NARROWED_UNIONS,
+    "tests/cases/match_subclass_patterns.py::m": NARROWED_UNIONS,
+    "tests/cases/match_subclass_patterns.py::q": NARROWED_UNIONS,
+    "tests/cases/match_subclass_patterns.py::m4": NARROWED_UNIONS,
+    "tests/cases/match_subclass_patterns.py::m5": NARROWED_UNIONS,
+    "tests/cases/match_subclass_patterns.py::k": NARROWED_UNIONS,
 }
 
 # the calls that leave a local's type partial, settled by its first use (COMPILER.md, Inference)

@@ -1,0 +1,7 @@
+N.__enter__: noraise; noalloc
+N.__exit__: noraise; noalloc
+f: may raise TypeError, AttributeError; may allocate: line 16 allocates a str
+g: noraise; noalloc
+h: noraise; noalloc
+$init: may raise TypeError, AttributeError; may allocate: line 33 calls f, which allocates a str (line 16)
+$start: may raise TypeError, AttributeError; may allocate: line 30 calls $init, which calls f, which allocates a str (line 16)

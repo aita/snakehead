@@ -8,7 +8,8 @@
 // init_dispatch.py: a lambda capturing self, the implicit repr() / str() / f-string of self where
 // the subclass overrides __repr__, a generic class (PEP 695) whose __init__ runs its base's
 // __init__ that calls a method the generic class overrides, and a three-level chain whose middle
-// class overrides the method and has no __init__ of its own, built from a leaf that has one.
+// class overrides the method and has no __init__ of its own, built from a leaf that has one; and a
+// base's __init__ that reaches a subclass's __eq__ override through `self == self`.
 module;
 
 #include "snakehead/check.hpp"
@@ -21,41 +22,41 @@ export namespace snk::init_dispatch_more {
 
 struct Lam;
 
-// L13: lambda k:
+// L14: lambda k:
 struct lambda_closure_0 {
     Lam* self_;
     snakehead::Int operator()(snakehead::Int k);
     void trace_fields(snakehead::Tracer& t) const;
 };
 
-// L9: class Lam:
+// L10: class Lam:
 struct Lam : snakehead::Object {
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
     snakehead::Int n{};
     snakehead::Int out_{};
 
-    // L10: def __init__(self, n: int) -> None:
+    // L11: def __init__(self, n: int) -> None:
     void init_(snakehead::Int n);
 
-    // L16: def step(self) -> int:
+    // L17: def step(self) -> int:
     virtual snakehead::Int step();
 
     void trace_fields(snakehead::Tracer& t) const;
 };
 
-// L20: class BigLam(Lam):
+// L21: class BigLam(Lam):
 struct BigLam : Lam {
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
 
-    // L21: def step(self) -> int:
+    // L22: def step(self) -> int:
     snakehead::Int step() override;
 
     void trace_fields(snakehead::Tracer& t) const;
 };
 
-// L25: class Shown:
+// L26: class Shown:
 struct Shown : snakehead::Object {
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
@@ -69,27 +70,27 @@ struct Shown : snakehead::Object {
     // (object.__format__: str(self), for an empty spec)
     snakehead::str format_(snakehead::str);
 
-    // L26: def __init__(self) -> None:
+    // L27: def __init__(self) -> None:
     void init_();
 
-    // L34: def __repr__(self) -> str:
+    // L35: def __repr__(self) -> str:
     virtual snakehead::str repr_();
 
     void trace_fields(snakehead::Tracer& t) const;
 };
 
-// L38: class Shown2(Shown):
+// L39: class Shown2(Shown):
 struct Shown2 : Shown {
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
 
-    // L39: def __repr__(self) -> str:
+    // L40: def __repr__(self) -> str:
     snakehead::str repr_() override;
 
     void trace_fields(snakehead::Tracer& t) const;
 };
 
-// L43: class Box[T]:
+// L44: class Box[T]:
 template <class T>
 struct Box : snakehead::Object {
     static const snakehead::GcType gc_type;
@@ -97,33 +98,33 @@ struct Box : snakehead::Object {
     T item{};
     snakehead::str text{};
 
-    // L44: def __init__(self, item: T) -> None:
+    // L45: def __init__(self, item: T) -> None:
     void init_(T item);
 
-    // L49: def show(self) -> str:
+    // L50: def show(self) -> str:
     snakehead::str show();
 
     void trace_fields(snakehead::Tracer& t) const;
 };
 
-// L44: def __init__(self, item: T) -> None:
+// L45: def __init__(self, item: T) -> None:
 template <class T> void Box<T>::init_(T item)
 {
-    static constexpr snakehead::Function fn_{"__init__", "init_dispatch_more.py", 44};
+    static constexpr snakehead::Function fn_{"__init__", "init_dispatch_more.py", 45};
     SNK_FRAME(void);
     SNK_ENTER();
     this->item = snakehead::shaded(item);
     text = snakehead::shaded("");
-    // L47: self.text = self.show()
+    // L48: self.text = self.show()
     snakehead::str show_1 = show();
-    SNK_CHECK(47);
+    SNK_CHECK(48);
     text = snakehead::shaded(show_1);
 }
 
-// L49: def show(self) -> str:
+// L50: def show(self) -> str:
 template <class T> snakehead::str Box<T>::show()
 {
-    static constexpr snakehead::Function fn_{"show", "init_dispatch_more.py", 49};
+    static constexpr snakehead::Function fn_{"show", "init_dispatch_more.py", 50};
     SNK_FRAME(snakehead::str);
     SNK_ENTER();
     return "box";
@@ -144,52 +145,52 @@ template <class T> const snakehead::Descriptor Box<T>::descriptor{"Box", nullptr
                                                                   snakehead::Kind::Class, 0,
                                                                   snakehead::object_offset_of<Box<T>>};
 
-// L53: class Labelled:
+// L54: class Labelled:
 struct Labelled : snakehead::Object {
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
     snakehead::str label{};
 
-    // L54: def __init__(self) -> None:
+    // L55: def __init__(self) -> None:
     void init_();
 
-    // L58: def show(self) -> str:
+    // L59: def show(self) -> str:
     virtual snakehead::str show();
 
     void trace_fields(snakehead::Tracer& t) const;
 };
 
-// L62: class GBox[T](Labelled):
+// L63: class GBox[T](Labelled):
 template <class T>
 struct GBox : Labelled {
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
     snakehead::list<T> items{};
 
-    // L63: def __init__(self, item: T) -> None:
+    // L64: def __init__(self, item: T) -> None:
     void init_(T item);
 
-    // L67: def show(self) -> str:
+    // L68: def show(self) -> str:
     snakehead::str show() override;
 
     void trace_fields(snakehead::Tracer& t) const;
 };
 
-// L63: def __init__(self, item: T) -> None:
+// L64: def __init__(self, item: T) -> None:
 template <class T> void GBox<T>::init_(T item)
 {
-    static constexpr snakehead::Function fn_{"__init__", "init_dispatch_more.py", 63};
+    static constexpr snakehead::Function fn_{"__init__", "init_dispatch_more.py", 64};
     SNK_FRAME(void);
     SNK_ENTER();
     items = snakehead::shaded(snakehead::list<T>{item, item});
     Labelled::init_();
-    SNK_CHECK(65);
+    SNK_CHECK(66);
 }
 
-// L67: def show(self) -> str:
+// L68: def show(self) -> str:
 template <class T> snakehead::str GBox<T>::show()
 {
-    static constexpr snakehead::Function fn_{"show", "init_dispatch_more.py", 67};
+    static constexpr snakehead::Function fn_{"show", "init_dispatch_more.py", 68};
     SNK_FRAME(snakehead::str);
     SNK_ENTER();
     return "gbox of " + snakehead::to_str(snakehead::len(items));
@@ -213,45 +214,72 @@ template <class T> const snakehead::Descriptor GBox<T>::descriptor{"GBox", &Labe
                                                                    1,
                                                                    snakehead::ancestors<Labelled>};
 
-// L71: class Root:
+// L72: class Root:
 struct Root : snakehead::Object {
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
     snakehead::str tag{};
 
-    // L72: def __init__(self) -> None:
+    // L73: def __init__(self) -> None:
     void init_();
 
-    // L76: def kind(self) -> str:
+    // L77: def kind(self) -> str:
     virtual snakehead::str kind();
 
     void trace_fields(snakehead::Tracer& t) const;
 };
 
-// L80: class Mid(Root):
+// L81: class Mid(Root):
 struct Mid : Root {
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
 
-    // L81: def kind(self) -> str:
+    // L82: def kind(self) -> str:
     snakehead::str kind() override;
 
     void trace_fields(snakehead::Tracer& t) const;
 };
 
-// L85: class Tip(Mid):
+// L86: class Tip(Mid):
 struct Tip : Mid {
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
     snakehead::str k{};
 
-    // L86: def __init__(self, k: str) -> None:
+    // L87: def __init__(self, k: str) -> None:
     void init_(snakehead::str k);
 
     void trace_fields(snakehead::Tracer& t) const;
 };
 
-// L91: def main() -> None:
+// L92: class EqA:
+struct EqA : snakehead::Object {
+    static const snakehead::GcType gc_type;
+    static const snakehead::Descriptor descriptor;
+    bool same{};
+    static constexpr bool snk_reflects_eq_ = true;   // (snakehead::py_eq: CPython's reflected operand)
+
+    // L93: def __init__(self) -> None:
+    void init_();
+
+    // L97: def __eq__(self, other: object) -> bool:
+    virtual bool eq_(EqA* other);
+
+    void trace_fields(snakehead::Tracer& t) const;
+};
+
+// L101: class EqB(EqA):
+struct EqB : EqA {
+    static const snakehead::GcType gc_type;
+    static const snakehead::Descriptor descriptor;
+
+    // L102: def __eq__(self, other: object) -> bool:
+    bool eq_(EqA* other) override;
+
+    void trace_fields(snakehead::Tracer& t) const;
+};
+
+// L106: def main() -> None:
 void main();
 
 }  // namespace snk::init_dispatch_more

@@ -1,0 +1,3 @@
+chain: may raise TypeError, AttributeError; may allocate: line 14 allocates a str
+$init: may raise AttributeError, TypeError; may allocate: line 22 allocates a ValueError
+$start: may raise AttributeError, TypeError; may allocate: line 22 calls $init, which allocates a ValueError (line 22)

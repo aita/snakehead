@@ -1061,7 +1061,7 @@ let direct_generator (g : expr) =
    prints, formats, compares or hashes, and the synthetic nodes above: a call of a function
    value ([value] of its type), a function value passed to a built-in or to the host (which
    may call it), a generator resumed by next() or a loop, a host function that re-enters. *)
-let calls_of ~(value : ty -> Callgraph.node) body =
+let calls_of ?(direct = fun (_ : var) -> None) ~(value : ty -> Callgraph.node) body =
   let acc = ref [] in
   let add n = acc := n :: !acc in
   let runtime names (x : expr) =
@@ -1079,6 +1079,7 @@ let calls_of ~(value : ty -> Callgraph.node) body =
      | Call (Ctor (c, _), _, _) -> Option.iter (fun m -> add (M m)) (ctor_meth c)
      | Call (Builtin { bk = GenOp _; _ }, _, _) -> add (S resumed_by_call)
      | Call (Builtin { bk = Print _ | StrOf | ReprOf; _ }, xs, _) -> List.iter text xs
+     | Call (Builtin { info = { bcall = CFunc "snakehead::free_var"; _ }; _ }, _, _) -> ()   (* the test of a forward reference: calls nothing *)
      | Call (Builtin _, xs, _) -> callbacks xs; List.iter keys xs
      | Format ps -> List.iter (function FValue y | FFixed (y, _) -> text y | FLit _ -> ()) ps
      | Compare (op, a, _) -> runtime (cmp_dunders op) a
@@ -1086,7 +1087,16 @@ let calls_of ~(value : ty -> Callgraph.node) body =
      | Index (({ ty = TDict _; _ }), k) -> keys k
      | Arith (_, ({ ty = TSet _ | TFrozenSet _; _ } as a), _) -> keys a
      | Operator (_, _, m, _, _) -> add (V m)
-     | CallValue (c, _, _) -> add (value c.ty)
+     | CallValue (c, _, _) -> (
+       (* a nested function called by its name (in a closure, maybe through the test of a
+          forward reference): that function, not every function value of its type *)
+       let callee = match c.e with
+         | Local v -> Some v
+         | Call (Builtin { info = { bcall = CFunc "snakehead::free_var"; _ }; _ }, { e = Local v; _ } :: _, _) -> Some v
+         | _ -> None in
+       match Option.bind callee direct with
+       | Some f -> add (F f)
+       | None -> add (value c.ty))
      | _ -> ());
     List.iter e (children x)
   in
@@ -1198,6 +1208,22 @@ let raises_and_fails (p : program) =
     | Some k -> Callgraph.S k
     | None -> let k = !next_value in incr next_value; Hashtbl.replace value_types k t; S k in
   let iterator_values () = List.map value (List.rev !iterator_fns) in
+  (* the locals that only ever hold one nested function (its def, assigned once): a call of one
+     runs that function (calls_of) *)
+  let assigns = Hashtbl.create 16 and defs = Hashtbl.create 16 in
+  let rec def_s (s : stmt) =
+    (match s.s with
+     | Assign (v, { e = Closure f; _ }) -> Hashtbl.replace defs v.vid f; Hashtbl.replace assigns v.vid (1 + Option.value (Hashtbl.find_opt assigns v.vid) ~default:0)
+     | Assign (v, _) | AugLocal (v, _, _) -> Hashtbl.replace assigns v.vid 2
+     | Unpack (vs, _) -> List.iter (fun (v : var) -> Hashtbl.replace assigns v.vid 2) vs
+     | ForRange (v, _, _, _, _) | ForList (v, _, _) | ForIter (v, _, _) -> Hashtbl.replace assigns v.vid 2
+     | With (_, Some v, _, _, _) -> Hashtbl.replace assigns v.vid 2
+     | Try (_, hs, _, _) -> List.iter (fun h -> Option.iter (fun (v : var) -> Hashtbl.replace assigns v.vid 2) h.hvar) hs
+     | _ -> ());
+    List.iter (List.iter def_s) (sub_blocks s) in
+  List.iter (fun (f : func) -> List.iter def_s f.body) funcs;
+  List.iter (fun (me : meth) -> List.iter def_s me.mbody) meths;
+  let direct (v : var) = if v.vglobal = None && Hashtbl.find_opt assigns v.vid = Some 1 then Hashtbl.find_opt defs v.vid else None in
   let calls = Callgraph.build ~reach:true roots (fun _ n ->
       match n with
       | V m -> M m :: List.map (fun o -> Callgraph.V o) m.moverrides   (* each override, and theirs *)
@@ -1208,7 +1234,7 @@ let raises_and_fails (p : program) =
         match m.mcls.dstr with
         | Some d when d == m -> runtime_runs m.mcls "__repr__"
         | _ -> (match str_method m.mcls with Some s -> [ Callgraph.V s ] | None -> []))
-      | F _ | M _ -> calls_of ~value (body_of n)
+      | F _ | M _ -> calls_of ~direct ~value (body_of n)
       | S k when k < 0 -> generated_callees k
       | S k when k = resumed_by_call ->
         List.filter_map (fun (f : func) -> if f.generator <> None then Some (Callgraph.F f) else None) funcs @ iterator_values ()

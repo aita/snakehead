@@ -1,0 +1,4 @@
+f: noraise; may allocate: line 12 allocates a list
+g: noraise; may allocate: line 16 allocates a list
+$init: noraise; may allocate: line 19 allocates a B object (it escapes: stored in a module variable at line 19)
+$start: noraise; may allocate: line 19 calls $init, which allocates a B object (it escapes: stored in a module variable at line 19) (line 19)

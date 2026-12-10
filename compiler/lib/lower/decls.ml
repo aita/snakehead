@@ -616,11 +616,13 @@ let init_of fx (x : expr) : C.init =
   no_pre x "a member initialiser" pre;
   init
 
-(* A method overriding a host class's virtual function. *)
+(* A method overriding a virtual function of a base (a host class's or the program's), or the
+   default ne_ of a class above (Hir.ne_defaults), which C++ wants marked so once any member of
+   the class is (-Winconsistent-missing-override). *)
 let overrides_host (c : cls) (me : meth) =
   match Option.bind c.base (fun b -> find_method b me.mname) with
   | Some bm -> bm.mvirtual
-  | None -> false
+  | None -> me.mname = "__ne__" && (match c.base with Some b -> find_ne_default b <> None | None -> false)
 
 let lower_method_one ?(out_of_line = false) (m : module_) src (c : cls) (me : meth) : C.member * C.decl list =
   in_fact_scope (fact_owner_meth me) @@ fun () ->
@@ -811,7 +813,7 @@ let require_set (c : cls) obj (f : field) =
   match checked_field c f.fname with
   | Some (g, bit) ->
     let cn = if generic_of c == g then cls_cpp c else cls_cpp g in
-    let bits = C.Id ("&" ^ cn ^ "::fields_set_") and attr = C.Id (c_string (Hir.mangle_private g f.fname)) in
+    let bits = C.Id ("&" ^ cn ^ "::fields_set_") and attr = C.Id (c_string f.fname) in
     (* a field some class gives a class default: either bit (Hir.defaultable) *)
     if is_defaultable g f.fname then
       Some (C.Call (C.Id "snakehead::require_readable", [ C.Id obj; bits; C.Id (string_of_int bit); C.Id (string_of_int (default_words g)); attr ]))

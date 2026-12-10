@@ -1,0 +1,13 @@
+Res.__init__: noraise; noalloc
+Res.__enter__: noraise; noalloc
+Res.__exit__: noraise; noalloc
+N.__enter__: noraise; noalloc
+N.__exit__: noraise; noalloc
+plain: noraise; may allocate: line 30 allocates a Res object (it escapes: kept by its __enter__ or __exit__ at line 30)
+swallowed: may raise KeyError; noalloc
+maybe: may raise KeyError; noalloc
+shared: noraise; may allocate: line 50 allocates a Res object (it escapes: kept by its __enter__ or __exit__ at line 50)
+gen: may raise KeyError; may allocate: line 57 is a generator, whose call allocates its frame
+$init: may raise KeyError; may allocate: line 64 calls plain, which allocates a Res object (it escapes: kept by its __enter__ or __exit__ at line 30) (line 30)
+$start: may raise KeyError; may allocate: line 64 calls $init, which calls plain, which allocates a Res object (it escapes: kept by its __enter__ or __exit__ at line 30) (line 30)
+get (line 51): noraise; noalloc

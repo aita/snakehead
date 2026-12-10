@@ -532,6 +532,9 @@ and load_unit ?(again = false) st (u : unit_) =
       (* @contextmanager and nullcontext() (Syntax.Ctxmgr), before the imports are resolved:
          the rewrite imports what it uses *)
       let ast = Syntax.Ctxmgr.module_ ast in
+      (* private names in class bodies: `self.__x` in class C is `self._C__x`, as CPython
+         compiles it (Syntax.Mangle) *)
+      let ast = Syntax.Mangle.module_ ast in
       (* the modules of snakehead.ffi it imports (Ffi): the checker sees their lib as a module of
          host functions *)
       Ffi.scan ~cname:u.cname ast.body;

@@ -43,7 +43,7 @@ struct Sub : Base {
     static const snakehead::Descriptor descriptor;
 
     // L20: def __ne__(self, other: Any) -> bool:
-    bool ne_(snakehead::Any other);
+    bool ne_(snakehead::Any other) override;
 
     void trace_fields(snakehead::Tracer& t) const;
 };
@@ -81,7 +81,7 @@ struct Typed : AnyBase {
     static const snakehead::Descriptor descriptor;
 
     // L42: def __ne__(self, other: object) -> bool:
-    virtual bool ne_(snakehead::Any other);
+    bool ne_(snakehead::Any other) override;
 
     void trace_fields(snakehead::Tracer& t) const;
 };

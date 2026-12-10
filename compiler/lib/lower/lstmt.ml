@@ -757,7 +757,14 @@ and lguard fx sx (s : stmt) =
           (Some p, [ C.s (C.ExprS (C.Bin ("=", C.Id (var_id v), cx))) ])
         | Some v -> (match Hashtbl.find_opt fx.place.decisions v.vid with
             | Some (An.Param id) when id = s.id -> (Some v.cname_, [])
-            | _ -> internal "line %d: a with target used after the block (Restrictions rejects it)" s.sloc.line)
+            | _ ->
+              (* used after the block too (declared before it): the guard's parameter is stored
+                 into it first, as a module variable's is *)
+              let p = fresh fx v.cname_ in
+              if v.boxed then
+                let cx = if holds_references v.vty then C.Call (C.Id "snakehead::shaded", [ C.Id p ]) else C.Id p in
+                (Some p, [ C.s (C.ExprS (C.Bin ("=", C.Arrow (C.Id (var_id v), "value"), cx))) ])
+              else (Some p, [ C.s (C.ExprS (C.Bin ("=", C.Id (var_id v), C.Id p))) ]))
         | None -> (None, [])
       in
       let body = into_global @ body_of b in

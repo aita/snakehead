@@ -1,0 +1,15 @@
+P.__init__: noraise; noalloc
+P.get: noraise; noalloc
+P._P__helper: noraise; noalloc
+P.__repr__: noraise; may allocate: line 21 allocates a str
+P.count: noraise; noalloc
+Q.__init__: noraise; noalloc
+Q.get2: noraise; noalloc
+Q._Q__helper: noraise; noalloc
+Q.peek: noraise; noalloc
+_Under.__init__: noraise; noalloc
+_Under.x: noraise; noalloc
+D.total: noraise; noalloc
+run: noraise; may allocate: line 63 allocates a str
+$init: noraise; may allocate: line 70 calls run, which allocates a str (line 63)
+$start: noraise; may allocate: line 70 calls $init, which calls run, which allocates a str (line 63)

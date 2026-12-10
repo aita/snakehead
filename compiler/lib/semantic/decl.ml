@@ -210,9 +210,11 @@ let rec signature ~const ?(loc = A.no_loc) ?none_params menv (f : A.funcdef) ~is
     fctx.type_vars <- names @ saved;
     fctx.type_bounds <- type_param_bounds menv tps @ saved_b;
     let s = Fun.protect ~finally:(fun () -> fctx.type_vars <- saved; fctx.type_bounds <- saved_b) (fun () -> plain_signature ~const ~loc ?none_params menv f ~is_method) in
+    let constrained n = match List.assoc_opt n (type_param_bounds menv tps) with Some (TConstraints _) -> true | _ -> false in
     List.iter (fun p ->
         match p.pdefault with
         | Some { e = (None_ | ToUnion (_, { e = None_; _ })); _ } -> ()   (* None (of `T | None`): typed at each call (Check.infer_generic) *)
+        | Some _ when (match p.pty with TVar n -> constrained n | _ -> false) -> ()   (* a value of each constraint (plain_signature), converted at each call *)
         | Some _ when has_type_var p.pty ->
           error loc "a default value for %s, whose type has a type parameter, is not supported yet (None is)" p.pname
         | _ -> ()) s.params;
@@ -253,7 +255,20 @@ and plain_signature ~const ?(loc = A.no_loc) ?(none_params = false) menv (f : A.
     ty in
   let make (x : A.arg) ty kind (d : A.expr option) =
     Option.iter check_default d;
-    let pdefault = Option.map (fun d -> at_def_time (fun () -> if Implicit.is_placeholder ty then const menv d else expect_ty d.A.loc ~target:ty (const menv d))) d in
+    let pdefault = Option.map (fun d -> at_def_time (fun () ->
+        if Implicit.is_placeholder ty then const menv d
+        else match ty with
+          | TVar n when (match bound_of n with Some (TConstraints _) -> true | _ -> false) ->
+            (* a constrained type parameter's default (`b: T = 0`, T: (int, float)): a value of
+               each constraint, as mypy checks it; each call converts it to the type it gives T
+               (Check.infer_generic) *)
+            let x = const menv d in
+            let cs = match bound_of n with Some (TConstraints cs) -> cs | _ -> [] in
+            List.iter (fun c ->
+                if not (assignable ~target:c x.ty || (c = TFloat && x.ty = TInt)) then
+                  error d.A.loc "expected %s, got %s (the default of a parameter of type %s is a value of each of its constraints)" (ty_name c) (ty_name x.ty) n) cs;
+            x
+          | _ -> expect_ty d.A.loc ~target:ty (const menv d))) d in
     { pname = x.name; pty = ty; pdefault; pvar = new_var x.name ty; pkind = kind } in
   let params =
     List.mapi (fun i ((x : A.arg), kind) ->
@@ -781,7 +796,12 @@ let declare_method menv ~const cls (s : A.stmt) (f : A.funcdef) =
   let key = Stdmods.abstract_key cls f.fname in
   if claims.c_final <> None then Hashtbl.replace final_methods key ();
   if claims.c_override <> None then Hashtbl.replace override_methods key ();
-  fctx.eq_other <- Some cls;
+  (* `other: object` of __eq__ is the class, or, in an override of a base's __eq__ that took it
+     so, that base's class: the override keeps its base's signature, so that a == through the
+     base calls it (an `other` of a subclass is then narrowed with isinstance) *)
+  fctx.eq_other <- Some (match Option.bind cls.base (fun b -> find_method b "__eq__") with
+      | Some { mcls; msig = { params = [ { pty = TClass c; _ } ]; _ }; _ } when mcls.chost = None && not mcls.cbuiltin && subclass cls c -> c
+      | _ -> cls);
   let msig = Fun.protect ~finally:(fun () -> fctx.eq_other <- None) (fun () -> signature ~const ~loc:s.sloc menv f ~is_method:true) in
   let mdoc = W.docstring f.body in
   let gen = ref None in
