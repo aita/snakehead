@@ -132,12 +132,27 @@ let write_file path text =
   output_string oc text;
   close_out oc
 
+(* A name for a file written beside [path] and renamed over it: no two processes, and no two
+   writes of one process, share one (the process id, and a random part for a recycled id). *)
+let unique_tmp =
+  let rng = lazy (Random.State.make_self_init ()) in
+  fun path -> Printf.sprintf "%s.%d.%08x.tmp" path (Unix.getpid ()) (Random.State.bits (Lazy.force rng))
+
 (* Written beside and renamed, so that a reader (or a build that crashed halfway) sees the old
-   file or the new one, never a part of it. *)
+   file or the new one, never a part of it. Safe for processes writing one path at once (the
+   shared cache's): each has a temporary of its own; where the rename is refused (Windows, when
+   the target is open in another process, or a file system that will not replace it) and the
+   target already holds this very text, the other process won and that is success. *)
 let write_file_atomic path text =
-  let tmp = Printf.sprintf "%s.%d.tmp" path (Unix.getpid ()) in
+  let tmp = unique_tmp path in
   write_file tmp text;
-  Sys.rename tmp path
+  try Sys.rename tmp path
+  with Sys_error _ as e ->
+    (try Sys.remove tmp with Sys_error _ -> ());
+    let same = match In_channel.with_open_bin path In_channel.input_all with
+      | t -> t = text
+      | exception Sys_error _ -> false in
+    if not same then raise e
 
 (* [f] with the build directory [dir] locked (dir/snakehead.lock): two builds into the same directory
    (say, with and without --no-debug, which share it) run one after the other, so that neither
@@ -265,9 +280,7 @@ let msvc ~build_dir ?(profile = Dev) ~debug () =
       (* cache only an environment with a PATH: a failed capture is not kept; written beside
          and renamed, so a write that fails halfway leaves no cache *)
       if has_path lines then begin
-        let tmp = cache ^ ".tmp" in
-        (try write_file tmp (String.concat "\n" lines); Sys.rename tmp cache
-         with Sys_error _ -> (try Sys.remove tmp with Sys_error _ -> ()))
+        (try write_file_atomic cache (String.concat "\n" lines) with Sys_error _ -> ())
       end;
       lines
   in
@@ -288,6 +301,13 @@ let msvc ~build_dir ?(profile = Dev) ~debug () =
    analysis's AddressSanitizer run: SNAKEHEAD_CLANG_FLAGS="-fsanitize=address"). *)
 let extra_clang_flags () =
   match Sys.getenv_opt "SNAKEHEAD_CLANG_FLAGS" with
+  | Some s -> List.filter (fun x -> x <> "") (String.split_on_char ' ' s)
+  | None -> []
+
+(* SNAKEHEAD_LINK_FLAGS: more flags for the link alone (the link's cache key names them, so a
+   changed value links again: tests/cache_test.py). *)
+let extra_link_flags () =
+  match Sys.getenv_opt "SNAKEHEAD_LINK_FLAGS" with
   | Some s -> List.filter (fun x -> x <> "") (String.split_on_char ' ' s)
   | None -> []
 
@@ -479,10 +499,6 @@ let stack_link_flags t =
     | Gcc _ -> [ Printf.sprintf "-Wl,--stack,%d" stack_reserve ]
     | Emscripten _ -> []
 
-(* What decides how [link] links, besides the objects and the libraries: an executable an older
-   Snakehead linked without the stack reserve is linked again. *)
-let link_flags_key t = String.concat " " ("link" :: stack_link_flags t)
-
 (* [libraries]: the project's (snakehead.build libraries=), after the objects: files, or names for the
    linker (a name of a system library is passed as written: -lm, ws2_32.lib). *)
 (* The link of the [lld] found (-fuse-ld=lld), or a one-line note and the platform's linker. With
@@ -526,7 +542,7 @@ let elf = lazy (not Sys.win32 && String.trim (try capture "uname" [ "-s" ] with 
    symbol nothing defines is a link error with lld. snakehead.ffi's looked-up functions
    (Ffi.c_unit) are weak references, which GNU ld and lld never resolve from an archive member
    alone. ELF only: Windows' /alternatename pulls the member from a .lib already. *)
-let link t ?(libraries = []) ?(undefined = []) objs exe =
+let link_command ?(note = false) t ~libraries ~undefined objs exe =
   let debug = if t.debug then [ "-g" ] else [] in
   match t.kind with
   | Clang c | Gcc c ->
@@ -535,9 +551,10 @@ let link t ?(libraries = []) ?(undefined = []) objs exe =
       | Some _ -> [ "-fuse-ld=lld" ]
       | None ->
         let lld = if Sys.win32 && (match t.kind with Clang _ -> true | _ -> false) then "lld-link" else "ld.lld" in
-        prerr_endline ("note: " ^ lld ^ " not found: linking with the platform's linker"
-                       ^ (if t.profile = Release && (match t.kind with Clang _ -> true | _ -> false)
-                          then ", without link-time optimisation" else ""));
+        if note then
+          prerr_endline ("note: " ^ lld ^ " not found: linking with the platform's linker"
+                         ^ (if t.profile = Release && (match t.kind with Clang _ -> true | _ -> false)
+                            then ", without link-time optimisation" else ""));
         [] in
     let no_tail_merge_lld = if Sys.win32 then "-Wl,/mllvm:-enable-tail-merge=false" else "-Wl,-mllvm,-enable-tail-merge=false" in
     (* ThinLTO's cache, beside the executable: a link after an edit generates code again only for
@@ -553,12 +570,24 @@ let link t ?(libraries = []) ?(undefined = []) objs exe =
     (* the fault report's DbgHelp calls on Windows: MSVC's headers carry
        #pragma comment(lib, "dbghelp.lib"), which MinGW's GCC does not read *)
     let platform_libs = match t.kind with Gcc _ when Sys.win32 -> [ "-ldbghelp" ] | _ -> [] in
-    run_exn c (extra_clang_flags () @ debug @ linker @ stack_link_flags t @ lto_args @ pulls @ objs @ libraries @ platform_libs @ [ "-o"; exe ])
+    (c, None, true, extra_clang_flags () @ debug @ linker @ stack_link_flags t @ lto_args @ pulls @ extra_link_flags () @ objs @ libraries @ platform_libs @ [ "-o"; exe ])
   | Emscripten e ->
     (* release: emcc's link optimises the WebAssembly too (wasm-opt) *)
-    run_exn e (emscripten_link @ debug @ (if t.profile = Release then [ "-O2" ] else []) @ objs @ libraries @ [ "-o"; exe ])
+    (e, None, true, emscripten_link @ debug @ (if t.profile = Release then [ "-O2" ] else []) @ extra_link_flags () @ objs @ libraries @ [ "-o"; exe ])
   | Msvc { cl; env } ->
     (* link.exe: incremental in dev, link-time code generation of the /GL objects in release *)
     let link_opts = (match t.profile with Dev -> [ "/INCREMENTAL" ] | Release -> [ "/LTCG" ]) @ (if t.debug then [ "/DEBUG" ] else [])
                     @ stack_link_flags t in
-    run_exn ~env ~quiet:true cl ([ "/nologo" ] @ objs @ libraries @ [ "/Fe" ^ exe; "/link" ] @ link_opts)
+    (cl, Some env, false, [ "/nologo" ] @ objs @ libraries @ [ "/Fe" ^ exe; "/link" ] @ link_opts @ extra_link_flags ())
+
+let link t ?(libraries = []) ?(undefined = []) objs exe =
+  let prog, env, loud, args = link_command ~note:true t ~libraries ~undefined objs exe in
+  run_exn ?env ~quiet:(not loud) prog args
+
+(* What decides how [link] links, besides the objects' own keys and the libraries' contents: the
+   whole command line (every flag, the libraries as named, the symbols pulled) and the identity
+   of the linker driver and the toolchain, so that a changed link flag (here, or a new Snakehead's)
+   links again. The objects and the executable stand for themselves, not by path. *)
+let link_flags_key t ~libraries ~undefined =
+  let prog, _, _, args = link_command t ~libraries ~undefined [ "<objects>" ] "<exe>" in
+  String.concat "\n" [ "link"; t.name; prog; String.concat " " args ]

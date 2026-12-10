@@ -272,6 +272,40 @@ def main() -> int:
         print(f"FAIL another link key: compiled {sorted(compiled)}, linked {linked} (expected nothing, linked)")
     rows.append(f"| another link key (the executable's .key) | {', '.join(sorted(compiled)) or 'nothing'} | {'yes' if linked else 'no'} | {elapsed:.2f} |")
     step("no change after the relink", set(), sp_env, sp_py_env)
+    # the link's key names the whole link command, flags included: a changed link flag
+    # (SNAKEHEAD_LINK_FLAGS, a flag of the link alone) links again, compiling nothing, a build
+    # with it as it was links nothing, and going back links again
+    flag = "/NOLOGO" if args.cc.split("=")[0] == "msvc" else "-v"
+    link_env = {**sp_env, "SNAKEHEAD_LINK_FLAGS": flag}
+    for what, e, relinks in (("a link flag added (SNAKEHEAD_LINK_FLAGS)", link_env, True),
+                             ("no change (that link flag)", link_env, False),
+                             ("the link flag removed", sp_env, True),
+                             ("no change (no link flag)", sp_env, False)):
+        compiled, linked, exe, elapsed = build(args.snakehead, args.cc, src, out, e, form)
+        if compiled or linked != relinks:
+            failed += 1
+            print(f"FAIL {what}: compiled {sorted(compiled)}, linked {linked} (expected nothing, linked {relinks})")
+        rows.append(f"| {what} | {', '.join(sorted(compiled)) or 'nothing'} | {'yes' if linked else 'no'} | {elapsed:.2f} |")
+    # cold builds at once into one shared cache: each build directory is its own, so the
+    # builds meet only in the cache, where every runtime object and the precompiled header are
+    # published by each of them; all must succeed, give CPython's output, and leave no temporary
+    # file behind
+    race_cache = work / "race-cache"
+    race_env = {**sp_env, "SNAKEHEAD_CACHE_DIR": str(race_cache)}
+    procs = [subprocess.Popen([str(args.snakehead), "build", str(src), "--cc", args.cc, "-o", str(work / f"race{i}"), *form],
+                              stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True, env=race_env)
+             for i in range(4)]
+    for i, proc in enumerate(procs):
+        stdout, stderr = proc.communicate()
+        got = run_exe(stdout.strip().splitlines()[-1]) if proc.returncode == 0 else None
+        if got != py_out:
+            failed += 1
+            print(f"FAIL cold build {i} of four at once: exit status {proc.returncode}, output {got!r}\n{stderr}")
+    leftovers = sorted(p.name for p in race_cache.rglob("*.tmp"))
+    if leftovers:
+        failed += 1
+        print(f"FAIL cold builds at once left temporary files in the cache: {leftovers}")
+    rows.append("| four cold builds at once into one cache | " + ("all built" if not failed else "see above") + " | | |")
     # snakehead build --timings: the stages on stderr, and in <program>.timings.json the
     # stages, the jobs and each function's digest (its C++, comment lines dropped); an edit of one
     # method's body changes that function's digest alone

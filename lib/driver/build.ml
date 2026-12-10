@@ -434,11 +434,8 @@ let runtime_cache_dir (t : Toolchain.t) ~runtime ~newest ~modules =
    refuses fails quietly, and the build compiles again. *)
 let copy_file_atomic src dst =
   Toolchain.mkdir_p (Filename.dirname dst);
-  let tmp = Printf.sprintf "%s.%d.tmp" dst (Unix.getpid ()) in
   match In_channel.with_open_bin src In_channel.input_all with
-  | data ->
-    (try Toolchain.write_file tmp data; Sys.rename tmp dst
-     with Sys_error _ -> (try Sys.remove tmp with Sys_error _ -> ()))
+  | data -> (try Toolchain.write_file_atomic dst data with Sys_error _ -> ())
   | exception Sys_error _ -> ()
 
 (* The runtime: the module `snakehead` (its interface and implementation unit), or in the header
@@ -804,6 +801,7 @@ let build (t : Toolchain.t) ?(project = Semantic.Project.empty) ?runtime ?(expla
                "include_dirs " ^ String.concat " " project.include_dirs;
                "defines " ^ String.concat " " project.defines;
                "libraries " ^ String.concat " " project.libraries;
+               "link " ^ Toolchain.link_flags_key t ~libraries:project.libraries ~undefined:[];
                "snakeheadpath " ^ Option.value (Sys.getenv_opt "SNAKEHEADPATH") ~default:"";
                "snakehead " ^ file_digest Sys.executable_name;
                "runtime " ^ Printf.sprintf "%.0f" runtime_time;
@@ -1014,7 +1012,7 @@ let build (t : Toolchain.t) ?(project = Semantic.Project.empty) ?runtime ?(expla
     let compiled = !compiled || runtime_jobs <> [] in
     let objs = scripts @ (main_obj :: host_interfaces) @ host_others @ ffi_objs @ runtime_objs in
     Syntax.Timing.phase "link" (fun () ->
-        let link_key = Summary.digest (String.concat "\n" (Toolchain.link_flags_key t :: String.concat " " undefined
+        let link_key = Summary.digest (String.concat "\n" (Toolchain.link_flags_key t ~libraries ~undefined :: String.concat " " undefined
                                                              :: List.map (fun ob -> ob ^ " " ^ file_digest (ob ^ ".key")) objs
                                                              @ List.map (fun l -> l ^ " " ^ file_digest l) libraries)) in
         if compiled || not (up_to_date exe link_key) then begin

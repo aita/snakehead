@@ -7921,6 +7921,15 @@ the C++ path. Step S7 is a direction, decided only if S1 to S6 fall short.
     stubgen` holds the lock too, to the end, since clang reads the runtime's module (`snakehead.pcm`)
     in it. A job's `on_success` that raises (a file it reads is gone) fails that job: no later
     job starts, the running ones are waited for, and the exception is raised after them.
+    Builds into different directories meet only in the shared cache: each file written
+    there goes through `Toolchain.write_file_atomic`, a temporary of its own (process id and a
+    random part) renamed over the target; a rename that is refused (Windows, the target open in
+    another process) is success when the target already holds the same text. The cached MSVC
+    environment is written so too. `cache_test` runs four cold builds into one fresh cache.
+  - **The link's key** names the whole link command (`Toolchain.link_flags_key`: the driver, the
+    toolchain, every flag, the libraries as named, the symbols pulled), not only the stack
+    reserve, and the build's inputs record names it too, so a changed link flag (the Emscripten
+    `-sSTACK_SIZE`, `SNAKEHEAD_LINK_FLAGS`, a new Snakehead's) links again, compiling nothing.
   - **Measured** in WSL2 (16 threads, with other work on the machine: a load of about 3),
     clang 21.1.8 with ld.lld 21, `tools/buildbench.py --no-rust` in the dev profile, one run
     each, seconds. "before" is `0.2` at 22760322, "-j 1" and "-j 3" this build (3 jobs, as the
