@@ -96,12 +96,38 @@ The command exits 1 if a function is rejected, a raise set misses a class, or a 
 escape.
 
 `snakehead interp FILE` runs the whole program (its initialisation and `main`) through the
-extracted interpreter, when every function it reaches is inside the slice, after the verified
-checker has accepted them: what it prints is what the proofs say the program does. An uncaught
-exception prints its class to stderr and exits 1, as CPython exits; a program outside the slice
-exits 2. `tests/formal_test.py --corpus` runs every test program the interpreter can run under
-both and compares their output. The interpreter is the reference semantics, not a fast one: its
-frames and heap are lists.
+extracted interpreter. `compiler/lib/formal/interp.ml` translates every function and method the
+program reaches into the Rocq HIR; what the typed slice leaves out (floats, containers,
+exceptions as objects, closures, generators, `with`, enums, reflection...) becomes the
+interpreter-only node `X` (`Syntax.v`), whose operations `Prims.v` defines. That translation is
+not checked: what is trusted is the interpreter's definition, and the corpus compares it with
+CPython. A program that uses something the translation does not cover, or that reaches a case
+the interpreter does not model at run time (it is stuck, or runs past 60 s), is not run: the
+command says why on stderr and exits 2. An uncaught exception prints CPython's last traceback
+line to stderr and exits 1, as CPython does.
+
+Each class carries a `cmeta` (`Syntax.v`): its name, its fields' names (an empty name for a
+field a dataclass's `repr()` does not show), whether it is a dataclass, its user classes, its
+nearest built-in exception base and its method table. An Enum is a class after the user classes,
+its members objects with the fields `name` and `value`, made when the program starts.
+
+Floats are Rocq's primitive floats (IEEE 754 binary64, as CPython's `float`); their text
+(`repr`, `str`, format specs) is computed exactly from the binary value in
+`compiler/lib/formal/runtime.ml` (shortest round-trip digits, round-half-even), not by C's
+`printf`.
+
+Generators are state machines: the generator object is a list of a resume function, its state
+(not started, running, finished, or the yield it is suspended at) and its saved locals.
+`send`, `throw` and `close` resume it in a mode; a `try`, `with` or handler around a yield is
+split into regions entered again at resumption. A generator still suspended inside a `try` when
+the program ends is not run (CPython runs its `finally` when it is collected, which depends on
+reference counting).
+
+`tests/formal_test.py --corpus` runs every test program under both and compares their output and
+exit code. On 2026-12-11 the corpus (527 programs) gave: 262 identical to CPython, 247 not run,
+18 rejected by the compiler's checker (programs the compiler refuses, exit 1), none different.
+The interpreter is the reference semantics, not a fast one: its frames and heap are lists, so a
+program building a million-element list is not run (out of time).
 
 Classes: a plain class (no base or subclass, not generic) is inside the slice when it is a
 dataclass whose generated `__init__` sets its fields, or has its own `__init__` that first sets

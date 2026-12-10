@@ -3,8 +3,9 @@
    containers, exceptions as objects, closures, comprehensions...) as the interpreter-only
    node X (Syntax.v). Nothing here is checked: the interpreter's definition (Semantics.v,
    Prims.v) is what runs, and the corpus test compares its output with CPython's. A program
-   using something this translation does not cover yet (generators, with, bytes, enums...) is
-   not run. *)
+   using something this translation does not cover yet (bytes, vars(), IntEnum and Flag,
+   fixed-width types, jobs...) is not run. Generators are state machines: a resume function
+   over the generator object, a list of its state and its saved locals. *)
 
 module F = Formal_hir
 open Hir
