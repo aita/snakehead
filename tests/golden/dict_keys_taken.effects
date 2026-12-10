@@ -1,0 +1,4 @@
+main: may raise KeyError, ValueError, Exception; may allocate: line 5 allocates a dict
+$init: may raise KeyError, ValueError, Exception; may allocate: line 17 calls main, which allocates a dict (line 5)
+$start: may raise KeyError, ValueError, Exception; may allocate: line 17 calls $init, which calls main, which allocates a dict (line 5)
+lambda (line 6): may raise KeyError; noalloc

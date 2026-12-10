@@ -103,6 +103,7 @@ void defer_built(FaultKind kind, Build build)
 
 void fault_decode(const char* codec, std::string_view s, std::size_t start, std::size_t end, const char* why)
 {
+    detail::stage_unicode_error(codec, s, start, end, why);
     defer_built(FaultKind::UnicodeDecodeError, [&] { return decode_error(codec, s, start, end, why); });
 }
 
@@ -130,8 +131,10 @@ bool is_surrogate(char32_t c) { return c >= 0xD800 && c <= 0xDFFF; }
 
 // CPython's UnicodeEncodeError: the characters from start to end (in code points) that the
 // codec cannot take, a run of them together.
-void fault_encode(const char* codec, const std::vector<char32_t>& points, std::size_t start, std::size_t end, const char* why)
+void fault_encode(const char* codec, std::string_view text, const std::vector<char32_t>& points, std::size_t start,
+                  std::size_t end, const char* why)
 {
+    detail::stage_unicode_error(codec, text, start, end, why);
     defer_built(FaultKind::UnicodeEncodeError, [&] {
         char text[200];
         if (end - start == 1) {
@@ -243,7 +246,7 @@ bytes encode_narrow_with(const str& s, char32_t limit, const char* codec, const 
         while (end < points.size() && points[end] >= limit)
             ++end;
         switch (handler) {
-        case Handler::Strict: fault_encode(codec, points, i, end, why); return bytes();
+        case Handler::Strict: fault_encode(codec, t, points, i, end, why); return bytes();
         case Handler::Unknown: fault_handler(hname); return bytes();
         case Handler::Ignore: break;
         case Handler::Replace: out.append(end - i, '?'); break;
@@ -356,6 +359,48 @@ namespace {
 thread_local bool deferred = false;
 thread_local FaultKind deferred_kind{};
 }  // namespace
+
+// A codec's UnicodeDecodeError or UnicodeEncodeError, staged with its message: the exception's
+// own attributes, put into it when the fault makes it (errors.cpp, make_fault_object)
+namespace {
+struct StagedUnicodeError {
+    bool staged = false;
+    std::string encoding, object, reason;
+    std::size_t start = 0, end = 0;
+};
+thread_local StagedUnicodeError staged_unicode;
+}  // namespace
+
+void stage_unicode_error(const char* encoding, std::string_view object, std::size_t start, std::size_t end,
+                                 const char* reason)
+{
+    staged_unicode.staged = true;
+    staged_unicode.encoding = encoding;
+    staged_unicode.object.assign(object.data(), object.size());
+    staged_unicode.reason = reason;
+    staged_unicode.start = start;
+    staged_unicode.end = end;
+}
+
+void unicode_error_unset()
+{
+    fault(FaultKind::TypeError, "this UnicodeError has no encoding, object, start, end or reason: it was made without the five arguments (encoding, object, start, end, reason) of CPython's types");
+}
+
+void fill_unicode_error(UnicodeError* e)
+{
+    if (!staged_unicode.staged)
+        return;
+    staged_unicode.staged = false;
+    const bool decode = is_instance(e, &UnicodeDecodeError::descriptor);
+    e->encoding_ = shaded(static_cast<Object*>(str(std::string_view(staged_unicode.encoding)).object()));
+    e->object_ = decode ? shaded(static_cast<Object*>(bytes(std::string_view(staged_unicode.object)).object()))
+                        : shaded(static_cast<Object*>(str(std::string_view(staged_unicode.object)).object()));
+    e->reason_ = shaded(static_cast<Object*>(str(std::string_view(staged_unicode.reason)).object()));
+    e->start_ = static_cast<std::int64_t>(staged_unicode.start);
+    e->end_ = static_cast<std::int64_t>(staged_unicode.end);
+    e->filled_ = true;
+}
 
 void defer_fault(FaultKind kind, const char* text, std::size_t size)
 {
@@ -811,7 +856,7 @@ bytes encode_utf8_with(const str& s, Handler handler, std::string_view hname)
         while (end < points.size() && is_surrogate(points[end]))
             ++end;
         switch (handler) {
-        case Handler::Strict: fault_encode("utf-8", points, i, end, "surrogates not allowed"); return bytes();
+        case Handler::Strict: fault_encode("utf-8", t, points, i, end, "surrogates not allowed"); return bytes();
         case Handler::Unknown: fault_handler(hname); return bytes();
         case Handler::Ignore: break;
         case Handler::Replace: out.append(end - i, '?'); break;

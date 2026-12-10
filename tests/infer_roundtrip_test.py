@@ -650,6 +650,11 @@ KNOWN_GAPS: dict[str, str] = {
     "tests/cases/match_subclass_patterns.py::m4": NARROWED_UNIONS,
     "tests/cases/match_subclass_patterns.py::m5": NARROWED_UNIONS,
     "tests/cases/match_subclass_patterns.py::k": NARROWED_UNIONS,
+    "tests/cases/dict_keys_taken.py::main:empty": PARTIAL_TYPES,
+    "tests/cases/id_identity.py::main:d": PARTIAL_TYPES,
+    "tests/cases/std_itertools_inline.py::add": FUNCTION_VALUE_ONLY,
+    "tests/cases/std_itertools_inline.py::label": FUNCTION_VALUE_ONLY,
+    "tests/cases/tuple_of_ops.py::collect": VARARGS,
 }
 
 # the calls that leave a local's type partial, settled by its first use (COMPILER.md, Inference)

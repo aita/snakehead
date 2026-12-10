@@ -865,7 +865,12 @@ and lexpr_shape fx sx ?(text = false) (e : expr) : C.stmt list * C.expr * ik =
     let pre, xs = seq fx sx [ (a, "", false); (b, "", false) ] in
     let ca, cb = match xs with [ x; y ] -> (x, y) | _ -> assert false in
     (pre, C.Bin (cmp_text op, ca, cb), KNone)
-  | Compare (op, ({ ty = TList _ | TDict _ | TSet _ | TTuple _; _ } as a), b) ->
+  | Compare (((Lt | LtE | Gt | GtE) as op), ({ ty = TList _ | TTupleOf _; _ } as a), b) ->
+    (* a list's order: snakehead::list's <, <=, > and >=, item by item as CPython compares *)
+    let pre, xs = seq fx sx [ (a, "", false); (b, "", false) ] in
+    let ca, cb = match xs with [ x; y ] -> (x, y) | _ -> assert false in
+    (pre, C.Bin (cmp_text op, ca, cb), KNone)
+  | Compare (op, ({ ty = TList _ | TDict _ | TSet _ | TTuple _ | TTupleOf _; _ } as a), b) ->
     (* containers: as Python compares them (snakehead::py_eq) *)
     let pre, xs = seq fx sx [ (a, "", false); (b, "", false) ] in
     let ca, cb = match xs with [ x; y ] -> (x, y) | _ -> assert false in

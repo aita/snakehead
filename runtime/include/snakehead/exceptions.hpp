@@ -145,7 +145,30 @@ SNAKEHEAD_EXCEPTION_CLASS(TabError, IndentationError)
 SNAKEHEAD_EXCEPTION_CLASS(SystemError, Exception)
 SNAKEHEAD_EXCEPTION_CLASS(TypeError, Exception)
 SNAKEHEAD_EXCEPTION_CLASS(ValueError, Exception)
-SNAKEHEAD_EXCEPTION_CLASS(UnicodeError, ValueError)
+// UnicodeError holds what UnicodeDecodeError and UnicodeEncodeError give (CPython's encoding,
+// object, start, end and reason), set when a codec raises one (detail::fill_unicode_error, from
+// what it staged); the objects are a StrObject (null: the empty str) and, for object, a
+// BytesObject (decoding) or a StrObject (encoding). bytes.hpp reads them
+// (snakehead::unicode_error_start and the others).
+struct UnicodeError : ValueError {
+    static const GcType gc_type;
+    static const Descriptor descriptor;
+    Object* encoding_ = nullptr;
+    Object* object_ = nullptr;
+    Object* reason_ = nullptr;
+    std::int64_t start_ = 0;
+    std::int64_t end_ = 0;
+    bool filled_ = false;   // a codec set them (not so for one a script made)
+
+    // traced for every subclass, a script's too (trace_object calls the most derived one's)
+    inline void trace_exception(Tracer& t) const
+    {
+        BaseException::trace_exception(t);
+        t.mark(encoding_);
+        t.mark(object_);
+        t.mark(reason_);
+    }
+};
 SNAKEHEAD_EXCEPTION_CLASS(UnicodeDecodeError, UnicodeError)
 SNAKEHEAD_EXCEPTION_CLASS(UnicodeEncodeError, UnicodeError)
 SNAKEHEAD_EXCEPTION_CLASS(UnicodeTranslateError, UnicodeError)
@@ -180,6 +203,15 @@ const Descriptor* fault_class(FaultKind kind);
 
 // e.args = (text,), or () for an empty text: what a built-in exception made from a message has.
 void set_text_args(BaseException* e, const char* text, std::size_t size);
+
+namespace detail {
+// What a codec's UnicodeDecodeError or UnicodeEncodeError holds, staged with its message (the
+// bytes decoded or the str encoded, as UTF-8, and the positions in bytes or code points) and put
+// into the exception object when the fault makes it (fill_unicode_error; bytes.cpp).
+void stage_unicode_error(const char* encoding, std::string_view object, std::size_t start, std::size_t end,
+                         const char* reason);
+void fill_unicode_error(UnicodeError* e);
+}  // namespace detail
 // e.add_note(text)
 void add_note(BaseException* e, const char* text, std::size_t size);
 

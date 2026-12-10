@@ -91,11 +91,15 @@ let builtin_const k ty loc v =
    stands for one of those (or a fixed-width number). *)
 let key_comparable =
   let ordered_param = function TVar n -> bound_of n = Some TOrdered | _ -> false in
-  function
-  | TInt | TFloat | TStr | TBool -> true
-  | TVar _ as t -> ordered_param t
-  | TTuple ts -> List.for_all (function TInt | TFloat | TStr | TBool -> true | t -> ordered_param t) ts
-  | _ -> false
+  let rec ok = function
+    | TInt | TFloat | TStr | TBool -> true
+    | TVar _ as t -> ordered_param t
+    | TTuple ts -> List.for_all (function TInt | TFloat | TStr | TBool -> true | t -> ordered_param t) ts
+    (* a list (a tuple[T, ...]) of such values: item by item, then by length, as CPython orders
+       lists (snakehead::list's < and the others) *)
+    | TList t | TTupleOf t -> (match t with TFixed _ -> true | t -> ok t)
+    | _ -> false in
+  ok
 
 (* What sort(), sorted(), min() and max() order without a key: elements with < as CPython
    orders them, which are those a key may give (a missing key is the identity) and fixed-width
@@ -420,8 +424,15 @@ let base_exception menv = match Hashtbl.find menv.globals "BaseException" with G
 
 (* -- the builtins of one value, checked --------------------------------------------- *)
 
+(* A bool where its int is taken (True + True, -True, int(True), abs(True), 5 > 3 == True): the
+   int 1 or 0, which CPython's bool operators give (bool derives from int); an int is never a bool
+   again, so a bool flowing into an int stays rejected (bool_as_int_hint). *)
+let bool_int (x : expr) =
+  if x.ty = TBool then call_rt (runtime ~level:Pure (CFunc "snakehead::Int")) TInt x.loc [ x ] else x
+
 let int_of loc (x : expr) =
   match x.ty with
+  | TBool -> bool_int x
   | TStr -> call_builtin ParseInt TInt loc [ x ]
   | TFloat -> call_builtin FloatToInt TInt loc [ x ]
   | TInt -> (
@@ -444,6 +455,7 @@ let int_base_of loc (base : expr) (x : expr) =
 let float_of loc (x : expr) =
   match x.ty with
   | TInt -> mk (ToFloat x) TFloat loc
+  | TBool -> mk (ToFloat (bool_int x)) TFloat loc
   | TFloat -> x
   | TStr -> call_builtin ParseFloat TFloat loc [ x ]
   | _ -> error loc "float() of a %s is not supported yet" (ty_name x.ty)
@@ -452,6 +464,7 @@ let abs_of loc (x : expr) =
   match x.ty with
   | TFloat -> call_builtin Abs TFloat loc [ x ]
   | TInt -> call_rt (runtime (CFunc "snakehead::abs_int")) TInt loc [ x ]   (* abs(-2**63) wraps *)
+  | TBool -> bool_int x   (* abs(True) is the int 1 *)
   | _ -> error loc "abs() of %s is not supported yet" (ty_name x.ty)
 
 (* str(x): through an Enum's own __str__, otherwise as str_of *)

@@ -204,6 +204,7 @@ void print_piece(std::FILE* stream, std::string& text, const std::string& piece)
         : std::snprintf(message, sizeof message,
               "'utf-8' codec can't encode characters in position %zu-%zu: surrogates not allowed",
               position, position + count - 1);
+    detail::stage_unicode_error("utf-8", piece, position, position + count, "surrogates not allowed");
     fault_message(FaultKind::UnicodeEncodeError, message, static_cast<std::size_t>(n));
 }
 

@@ -222,6 +222,28 @@ Object* key_args(const K& key)
     }
 }
 
+namespace detail {
+// UnicodeEncodeError(encoding, object, start, end, reason) made by the script: its own attributes
+// from the five arguments, when they are of CPython's types (a str, a str, two ints and a str; a
+// bytes, UnicodeDecodeError's object, cannot be boxed). Otherwise they stay unset, and reading one
+// raises TypeError (bytes.hpp), where CPython's constructor would have.
+inline void unicode_error_of_args(UnicodeError* e, const tuple_of<Any>& args)
+{
+    const bool decode = is_instance(e, &UnicodeDecodeError::descriptor);
+    const Any &encoding = args.unchecked(0), &object = args.unchecked(1), &start = args.unchecked(2),
+              &end = args.unchecked(3), &reason = args.unchecked(4);
+    if (decode || !any_is_str(encoding) || !any_is_str(object) || start.kind() != Kind::Int || end.kind() != Kind::Int
+        || !any_is_str(reason))
+        return;
+    e->encoding_ = shaded(static_cast<Object*>(unbox_str(encoding).object()));
+    e->object_ = shaded(static_cast<Object*>(unbox_str(object).object()));
+    e->reason_ = shaded(static_cast<Object*>(unbox_str(reason).object()));
+    e->start_ = unbox_int(start).value();
+    e->end_ = unbox_int(end).value();
+    e->filled_ = true;
+}
+}  // namespace detail
+
 // E(a, b, ...) of a built-in exception class E (the compiler's `raise ValueError("bad")` and
 // `KeyError(k)`): args are the arguments, boxed by the compiler; E() has args ().
 template <class E, class... A>
@@ -232,6 +254,8 @@ E* exception_with(const A&... a)
         tuple_of<Any> args;
         (args.append(box(a)), ...);
         e->args_ = shaded(static_cast<Object*>(args.object()));
+        if constexpr (std::is_base_of_v<UnicodeError, E> && sizeof...(A) == 5)
+            detail::unicode_error_of_args(e, args);
     }
     return e;
 }

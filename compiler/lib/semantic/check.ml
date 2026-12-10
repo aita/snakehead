@@ -75,7 +75,7 @@ let rec mypy_reads_as_any (e : A.expr) =
    of a call of one, rather than "unknown function" *)
 let python_builtin_functions =
   [ "aiter"; "anext"; "ascii"; "breakpoint"; "callable"; "classmethod";
-    "compile"; "complex"; "delattr"; "dir"; "globals"; "hasattr"; "help"; "id"; "input"; "locals";
+    "compile"; "complex"; "delattr"; "dir"; "globals"; "hasattr"; "help"; "input"; "locals";
     "memoryview"; "object"; "open"; "property"; "slice"; "staticmethod"; "vars" ]
 
 let python_builtin_exceptions = [ "BaseExceptionGroup"; "ExceptionGroup" ]
@@ -319,6 +319,7 @@ and check_unary fs loc op (a : A.expr) =
       warn_wrapped e [ a ];   (* -(-2**63) wraps *)
       e
     | TFloat -> mk (Neg a) a.ty loc
+    | TBool -> mk (Neg (bool_int a)) TInt loc   (* -True is the int -1 *)
     | TVar n when (match bound_of n with Some (TConstraints cs) -> List.for_all (fun c -> c = TInt || c = TFloat) cs | _ -> false) ->
       mk (Neg a) a.ty loc   (* a constrained type parameter of int and float *)
     | _ -> error loc "unary - on %s is not supported" (ty_name a.ty))
@@ -326,7 +327,9 @@ and check_unary fs loc op (a : A.expr) =
     let a = enum_as_value (as_bound (check_expr fs a)) in
     no_any a "arithmetic";
     if fixed_int_of a <> None then unwiden a   (* +x keeps the type *)
-    else if a.ty = TInt || a.ty = TFloat then a else error loc "unary + on %s is not supported" (ty_name a.ty)
+    else if a.ty = TInt || a.ty = TFloat then a
+    else if a.ty = TBool then bool_int a   (* +True is the int 1 *)
+    else error loc "unary + on %s is not supported" (ty_name a.ty)
   | A.Not -> mk (Not (check_cond fs a)) TBool loc
   | A.Invert -> (
     let x = check_expr fs a in
@@ -341,6 +344,11 @@ and check_unary fs loc op (a : A.expr) =
       let a = unwiden a in
       mk (Arith (A.BitXor, a, call_builtin (WrapFixed (Option.get (fixed_int_of a))) a.ty loc [ mk (Int (-1L)) TInt loc ])) a.ty loc
     | TInt -> mk (Arith (A.BitXor, a, mk (Int (-1L)) TInt loc)) TInt loc   (* ~a is a ^ -1 *)
+    | TBool ->
+      (* ~True is the int -2, as in CPython, which also warns at run time *)
+      Syntax.Diag.warn Syntax.Diag.Diff loc ~hint:"write `not x` for the negation, or ~int(x) for the int's bits"
+        "~ on a bool gives the int's inverted bits (-2 or -1) as in CPython, where CPython 3.14 also prints a DeprecationWarning (~ on a bool is removed in 3.16); compiled code prints none";
+      mk (Arith (A.BitXor, bool_int a, mk (Int (-1L)) TInt loc)) TInt loc
     | t -> error loc "~ on %s is not supported" (ty_name t))
 
 (* b if t else o *)
@@ -986,6 +994,17 @@ and field_access fs loc (b : expr) attr =
     if attr = "code" then
       call_rt (runtime ~fails:true ~escape:ArgsPrinted (CFunc "snakehead::exception_code")) (TUnion [ TInt; TStr; TNone ]) loc [ b ]
     else call_rt (runtime ~escape:ArgsPrinted (CFunc "snakehead::exception_value")) TAny loc [ b ]
+  (* UnicodeDecodeError's and UnicodeEncodeError's own: encoding, object, start, end and reason, as
+     typeshed types them (object: the bytes decoded, the str encoded), from the codec that raised it *)
+  | TClass c when List.mem attr [ "encoding"; "object"; "start"; "end"; "reason" ]
+                  && (subclass c (Exceptions.find "UnicodeDecodeError") || subclass c (Exceptions.find "UnicodeEncodeError"))
+                  && (ensure_fields fs.menv c ~reader:fs; find_field c attr = None) ->
+    let decode = subclass c (Exceptions.find "UnicodeDecodeError") in
+    let name, ty = match attr with
+      | "start" | "end" -> (attr, TInt)
+      | "object" -> ((if decode then "decode_object" else "encode_object"), (if decode then TBytes else TStr))
+      | _ -> (attr, TStr) in
+    call_rt (runtime ~fails:true ~escape:ArgsPrinted (CFunc ("snakehead::unicode_error_" ^ name))) ty loc [ b ]
   | TClass c -> (
     ensure_fields fs.menv c ~reader:fs;
     match find_field c attr with
@@ -1189,6 +1208,15 @@ and fixed_binop loc op (a : expr) (b : expr) =
     error loc "%s and %s do not mix: convert one of them (%s(x) or %s(x))" (fixed_name k) (fixed_name k') (fixed_name k) (fixed_name k')
   | Some k, _ | None, Some k -> Some (mk (Arith (op, to_fixed k a, to_fixed k b)) (TFixed k) loc)
 
+(* An operand of an operator with a tuple[T, ...] (+, ==, <): a tuple[T, ...] itself, or a fixed tuple
+   whose items are all Ts, converted (a tuple of another item type is rejected, as the operator's
+   result type would be a tuple of a union) *)
+and tuple_of_operand loc target (x : expr) =
+  match (target, x.ty) with
+  | TTupleOf _, TTupleOf _ when equal_ty target x.ty -> x
+  | TTupleOf t, TTuple us when List.for_all (equal_ty t) us -> expect_ty loc ~target x
+  | _ -> error loc "unsupported operand types %s and %s: a tuple[T, ...] combines with a tuple of Ts here" (ty_name target) (ty_name x.ty)
+
 and check_binop fs loc op (a : expr) (b : expr) =
   no_any a "arithmetic";
   no_any b "arithmetic";
@@ -1244,6 +1272,11 @@ and check_binop fs loc op (a : expr) (b : expr) =
     let n = match (a.ty, b.ty) with TVar n, _ when (match bound_of n with Some (TConstraints _) -> true | _ -> false) -> n | _, TVar n -> n | _ -> "?" in
     error loc "operators on the constrained type parameter %s are not supported here: a body is checked once per combination of the constraints only where every type parameter in scope (the class's, the method's own, a generator's) is constrained (C++ has no partial specialisation of a member or class template)" n
   | TVar _, _ | _, TVar _ -> error loc "operators on a value of a type parameter are not supported (give it a bound: def f[T: int])"
+  | (TBool, (TInt | TFloat | TBool) | (TInt | TFloat), TBool)
+    when not (a.ty = TBool && b.ty = TBool && (op = A.BitAnd || op = A.BitOr || op = A.BitXor)) ->
+    (* True + True, 2 * True, True / 2: the bool's int, as CPython computes them (bool derives
+       from int); the result is an int (a float), never a bool *)
+    check_binop fs loc op (bool_int a) (bool_int b)
   | TInt, TInt -> int_binop loc op a b
   | TBool, TBool when op = A.BitAnd || op = A.BitOr || op = A.BitXor ->
     (* & | ^ of two bools is a bool, as in CPython and mypy *)
@@ -1276,6 +1309,13 @@ and check_binop fs loc op (a : expr) (b : expr) =
     | _ -> error loc "%% formatting needs a literal format string here")
   | TList x, TList y when op = A.Add && equal_ty x y -> mk (Arith (A.Add, a, b)) a.ty loc
   | TTuple xs, TTuple ys when op = A.Add -> mk (Arith (A.Add, a, b)) (TTuple (xs @ ys)) loc
+  | (TTupleOf t, (TTupleOf _ | TTuple _) | TTuple _, TTupleOf t) when op = A.Add ->
+    (* t + u with a tuple[T, ...]: a tuple[T, ...], as mypy types it; a fixed tuple of Ts
+       converts (snakehead::tuple_of's +) *)
+    let target = TTupleOf t in
+    mk (Arith (A.Add, tuple_of_operand loc target a, tuple_of_operand loc target b)) target loc
+  | TTupleOf _, TInt when op = A.Mult -> mk (Arith (A.Mult, a, b)) a.ty loc
+  | TInt, TTupleOf _ when op = A.Mult -> mk (Arith (A.Mult, a, b)) b.ty loc
   | TList _, TInt when op = A.Mult -> mk (Arith (A.Mult, a, b)) a.ty loc
   | TDict (k, v), TDict (k', v') when op = A.BitOr && equal_ty k k' && equal_ty v v' -> mk (Arith (op, a, b)) a.ty loc
   | TInt, TList _ when op = A.Mult -> mk (Arith (A.Mult, a, b)) b.ty loc
@@ -1505,6 +1545,13 @@ and check_chain fs loc (a : A.expr) ops (cs : A.expr list) =
       | A.Dict _, Some _, _ -> as_bound (check_expr fs ?expected x)
       | A.List _, _, Some _ -> as_bound (check_expr fs ?expected:list_expected x)
       | _ -> as_bound (check_expr fs x)) cs in
+  (* a tuple[T, ...] compared with a fixed tuple of Ts: both tuple[T, ...]s, as mypy compares them *)
+  let xs = match (ops, xs) with
+    | [ (A.Eq | A.NotEq | A.Lt | A.LtE | A.Gt | A.GtE) ], [ ({ ty = TTupleOf _; _ } as x); ({ ty = TTuple _; _ } as y) ] ->
+      [ x; tuple_of_operand loc x.ty y ]
+    | [ (A.Eq | A.NotEq | A.Lt | A.LtE | A.Gt | A.GtE) ], [ ({ ty = TTuple _; _ } as x); ({ ty = TTupleOf _; _ } as y) ] ->
+      [ tuple_of_operand loc y.ty x; y ]
+    | _ -> xs in
   match (ops, xs) with
   | [ (A.Is | A.IsNot) as op ], [ x; y ] when x.ty = TAny || y.ty = TAny ->
     (* x is obj of an Any and an object: whether the box holds that very object *)
@@ -1556,6 +1603,13 @@ and check_chain fs loc (a : A.expr) ops (cs : A.expr list) =
     if not (List.for_all ordered ts) then
       error loc "ordering %s is supported when its items are ints, floats, strs, bools or such tuples yet" (ty_name x.ty);
     mk (Compare (op, x, y)) TBool loc
+  | [ (A.Lt | A.LtE | A.Gt | A.GtE) as op ], [ ({ ty = TList _ | TTupleOf _; _ } as x); y ] ->
+    (* a list's (a tuple[T, ...]'s) order: the first items that differ, else the lengths, as
+       CPython compares them (snakehead::list's <) *)
+    if not (equal_ty x.ty y.ty) then error loc "comparing %s and %s is not supported" (ty_name x.ty) (ty_name y.ty);
+    if not (sortable x.ty) then
+      error loc "ordering %s is supported when its items are ints, floats, strs, bools, or tuples or lists of those yet" (ty_name x.ty);
+    mk (Compare (op, x, y)) TBool loc
   | [ (A.Eq | A.NotEq) as op ], [ x; y ] when (match (x.ty, y.ty) with TDictView _, _ | _, TDictView _ -> true | _ -> false) ->
     (* dict views as CPython compares them: a keys or items view as a set (with another view of
        its kind, a set or a frozenset), a values view by identity (d.values() == d.values() is
@@ -1577,7 +1631,7 @@ and check_chain fs loc (a : A.expr) ops (cs : A.expr list) =
      | _ -> ());
     let same = call_rt (runtime ~fails:true (CFunc "snakehead::view_eq")) TBool loc [ x; y ] in
     if op = A.NotEq then mk (Not same) TBool loc else same
-  | [ (A.Eq | A.NotEq) as op ], [ ({ ty = TList _ | TDict _ | TSet _ | TTuple _; _ } as x); y ] ->
+  | [ (A.Eq | A.NotEq) as op ], [ ({ ty = TList _ | TDict _ | TSet _ | TTuple _ | TTupleOf _; _ } as x); y ] ->
     (* lists, dicts and tuples item by item, sets by their elements, as CPython compares them *)
     frame_summary_tuple loc x y;
     if not (equal_ty x.ty y.ty) then error loc "comparing %s and %s is not supported" (ty_name x.ty) (ty_name y.ty);
@@ -1629,7 +1683,21 @@ and check_chain fs loc (a : A.expr) ops (cs : A.expr list) =
         | Some TOrdered -> ()
         | _ -> error loc "comparing values of the type parameter %s is not supported (give it constraints: def f[T: (int, str)])" n)
      | _ -> ());
-    let tvar_ok = (match xs with { ty = TVar _; _ } :: _ -> List.for_all (fun (x : expr) -> x.ty = (List.hd xs).ty) xs | _ -> false) in
+    (* bools among ints and floats, or ordered (5 > 3 == True, True < 2, False < True): their ints,
+       as CPython compares them *)
+    let xs =
+      if List.for_all (fun (x : expr) -> x.ty = TInt || x.ty = TFloat || x.ty = TBool) xs
+         && List.exists (fun (x : expr) -> x.ty = TBool) xs
+         && (List.exists (fun (x : expr) -> x.ty <> TBool) xs || List.exists (fun o -> o <> A.Eq && o <> A.NotEq) ops)
+      then List.map bool_int xs
+      else xs in
+    (* a < b < c of lists (tuple[T, ...]s) of one type: ordered item by item (snakehead::list's <) *)
+    let lists_ok = (match xs with
+        | { ty = (TList _ | TTupleOf _) as t; _ } :: _ ->
+          List.for_all (fun (x : expr) -> equal_ty x.ty t) xs && sortable t
+          && List.for_all (fun o -> o <> A.Eq && o <> A.NotEq) ops
+        | _ -> false) in
+    let tvar_ok = lists_ok || (match xs with { ty = TVar _; _ } :: _ -> List.for_all (fun (x : expr) -> x.ty = (List.hd xs).ty) xs | _ -> false) in
     let numeric = List.for_all (fun (x : expr) -> x.ty = TInt || x.ty = TFloat) xs in
     let xs =
       if tvar_ok then xs
@@ -2151,7 +2219,11 @@ and call_builtin_fn fs loc n args kws =
     | Some _ -> soft_relaxed := true; mk (Call (Builtin { bk = StrOf; info = info_of StrOf TStr }, [ x ], [ 0 ])) TStr loc
     | None -> str_builtin loc x)
   | "repr" -> repr_of loc (one ())
-  | "bool" -> bool_of loc (one ())
+  | "bool" -> (
+    match one () with
+    | { ty = TTuple ts; _ } as x when fixed_tuple_read x -> mk (Bool (ts <> [])) TBool loc   (* bool(()) is False *)
+    | { ty = TTuple _; _ } -> error loc "bool() of a tuple is supported on a name, a field or a literal yet"
+    | x -> bool_of loc x)
   | "ord" -> ord_of loc (one ())
   | "chr" -> chr_of loc (one ())
   | "sorted" -> builtin_sorted fs loc args (no_none_key kws)
@@ -2165,6 +2237,7 @@ and call_builtin_fn fs loc n args kws =
   | "divmod" -> builtin_divmod fs loc args kws
   | "pow" -> builtin_pow fs loc args kws
   | "hash" -> builtin_hash fs loc args kws
+  | "id" -> builtin_id fs loc args kws
   | ("hex" | "bin" | "oct") as which -> builtin_radix fs loc which args kws
   | "format" -> builtin_format fs loc args kws
   | "issubclass" -> builtin_issubclass fs loc args kws
@@ -2204,7 +2277,7 @@ and call_builtin_fn fs loc n args kws =
     Bytes_check.construct (fun ?expected a -> check_expr fs ?expected a) loc t (List.map source args) kws
   | "list" when kws = [] && List.length args = 1 -> (
     match check_expr fs (List.hd args) with
-    | { ty = TDictView _; _ } as v -> { (view_list v) with loc }   (* list(d.keys()): the one list it makes *)
+    | { ty = TDictView _ | TDict _; _ } as v -> { (as_seq_keys v) with loc }   (* list(d.keys()), list(d): the one list it makes *)
     | x ->
     match as_seq x with
     | { ty = TList _; _ } as x -> call_rt (container_method_info x.ty "copy" ~nargs:0 ~ret:x.ty ~writes:false ~fails:false) x.ty loc [ x ]
@@ -2213,7 +2286,7 @@ and call_builtin_fn fs loc n args kws =
   | "tuple" when kws = [] && args = [] -> mk (TupleLit []) (TTuple []) loc
   | "tuple" when kws = [] && List.length args = 1 -> (
     let x = check_expr fs (List.hd args) in
-    let x = match x.ty with TDictView _ -> view_list x | _ -> x in
+    let x = match x.ty with TDictView _ | TDict _ -> as_seq_keys x | _ -> x in
     match x.ty with
     | TTuple _ | TTupleOf _ -> x
     | TList t -> call_rt (runtime ~allocates:"copies the items into a tuple" (CFunc "snakehead::to_tuple")) (TTupleOf t) loc [ x ]
@@ -2221,7 +2294,7 @@ and call_builtin_fn fs loc n args kws =
   | "set" when kws = [] && List.length args = 1 -> (
     (* set(xs) of a list or tuple[T, ...], set(s) of a set (a copy) or a frozenset *)
     let a = List.hd args in
-    let x = as_seq (check_expr fs (as_list_arg fs a)) in
+    let x = as_seq_keys (check_expr fs (as_list_arg fs a)) in
     no_any x "passing it to set()";
     match x.ty with
     | TList t | TSet t | TFrozenSet t ->
@@ -2440,6 +2513,8 @@ and builtin_len fs loc args kws =
     | [ ({ ty = TClass c; e = (Local _ | Self | Field _ | Const _); _ }) ] when is_namedtuple c ->
       mk (Int (Int64.of_int (List.length (generic_of c).fields))) TInt loc   (* its number of fields *)
     | [ { ty = TClass c; _ } ] when is_namedtuple c -> error loc "len() of a NamedTuple is supported on a name or a field yet"
+    | [ ({ ty = TTuple ts; _ } as x) ] when fixed_tuple_read x -> mk (Int (Int64.of_int (List.length ts))) TInt loc   (* its length, known *)
+    | [ { ty = TTuple _; _ } ] -> error loc "len() of a tuple is supported on a name, a field or a literal yet"
     | [ x ] -> error loc "len() of a %s is not supported yet" (ty_name x.ty)
     | _ -> assert false)
 
@@ -2495,6 +2570,27 @@ and builtin_pow fs loc args kws =
                   error x.loc "pow() with a modulus takes ints (CPython: TypeError), not a %s" (ty_name x.ty)) xs;
     call_builtin PowMod TInt loc xs)
   | _ -> error loc "pow() takes two or three arguments"
+
+(* A fixed tuple whose length (truth) is a constant: reading it runs no code (a name, a field, a
+   literal of such reads), so the read can be left out *)
+and fixed_tuple_read (x : expr) =
+  match x.e with
+  | TupleLit xs -> List.for_all (fun y -> plain_read y || fixed_tuple_read y) xs
+  | _ -> plain_read x
+
+(* id(x): the identity of a value that is a heap object, as `is` compares it (SPEC.md 3.6 N9): an
+   object of a class (not a value struct), a list, a dict, a set or a bytearray; its address, which
+   stays the object's for its life, as CPython's id() does. A value that is no heap object here
+   (an int, a float, a str, a tuple, a value struct) is not supported yet. *)
+and builtin_id fs loc args kws =
+  let x = match simple_args fs loc "id" args kws 1 with [ x ] -> x | _ -> assert false in
+  let x = as_bound x in
+  (match x.ty with
+   | TClass c when identity_class x.ty <> None && not (is_namedtuple c) -> ()
+   | TList _ | TDict _ | TSet _ | TByteArray -> ()
+   | TOptional _ -> error loc "id() of a value that may be None is not supported yet: test `is not None` first"
+   | t -> error loc "id() of %s is not supported yet: only of a value with an identity of its own, as `is` compares (an object, a list, a dict, a set, a bytearray)" (ty_name t));
+  call_rt (runtime ~level:Pure ~escape:ArgsPrinted (CFunc "snakehead::id_of")) TInt loc [ x ]
 
 (* hash(x) as CPython 3.14 gives it (64 bits): of an int, a float, a bool, a str, a tuple of
    those, a frozenset of those, an Enum member, an object by its own __hash__ *)
@@ -2776,7 +2872,7 @@ and frozenset_method fs loc (b : expr) t attr (args : A.expr list) kws =
   | _ -> error loc "frozenset.%s() is not supported" attr
 
 and builtin_sorted fs loc args kws =
-  match List.map as_seq (simple_args fs loc "sorted" (List.map (as_list_arg fs) args) [] 1) with
+  match List.map as_seq_keys (simple_args fs loc "sorted" (List.map (as_list_arg fs) args) [] 1) with
   | [ { ty = TSet (TEnum en) | TFrozenSet (TEnum en); _ } ] -> error loc "sorting %s members is not supported: an Enum has no order" en.ename
   | [ ({ ty = TSet t | TFrozenSet t; _ } as x) ] ->
     if kws <> [] then error loc "sorted() of a set takes no keyword arguments yet";
@@ -2791,13 +2887,21 @@ and builtin_sorted fs loc args kws =
 
 (* min() and max() without keywords: of one list, or of several values *)
 and builtin_min_max fs loc which args =
-  let xs = List.map (fun a -> as_seq (check_expr fs a)) (match args with [ a ] -> [ as_list_arg fs a ] | _ -> args) in
+  let xs = match args with
+    | [ a ] -> [ as_seq_keys (check_expr fs (as_list_arg fs a)) ]
+    | _ -> List.map (fun a -> check_expr fs a) args in   (* each argument kept as it is: max(t, u) gives t or u *)
   List.iter (fun x -> no_any x (Printf.sprintf "passing it to %s()" which)) xs;
   match xs with
   | [ ({ ty = TList t; _ } as x) ] when sortable t ->
     call_rt (runtime ~fails:true (CFunc ("snakehead::list_" ^ which))) t loc [ x ]
   | [ x ] -> error loc "%s() of a %s is not supported yet" which (ty_name x.ty)
   | [] -> error loc "%s() needs arguments" which
+  | first :: _ when (match first.ty with TList _ | TTupleOf _ -> sortable first.ty | _ -> false) ->
+    (* max(a, b) of lists: the first that compares greatest, as CPython walks them (T deduced) *)
+    List.iter (fun (x : expr) -> if not (equal_ty x.ty first.ty) then
+                  error x.loc "%s() mixing %s and %s is not supported" which (ty_name first.ty) (ty_name x.ty)) xs;
+    let f = runtime (CFunc ("snakehead::" ^ which ^ "_of")) in
+    List.fold_left (fun acc x -> call_rt f first.ty loc [ acc; x ]) first (List.tl xs)
   | first :: _ when List.exists (fun x -> fixed_int_of x <> None) xs ->
     (* max(u8(200), u8(100)) is a u8: CPython gives the argument itself back *)
     let xs = List.map unwiden xs in
@@ -7203,7 +7307,12 @@ and iterator_arg fs (e : A.expr) =
   match e.desc with
   | A.Call ({ desc = A.Name n; _ }, _, _) when builtin_name fs n -> List.mem n [ "map"; "filter"; "iter"; "reversed"; "zip"; "enumerate" ]
   | A.Call ({ desc = A.Name g; _ }, _, _) when lookup_local fs g = None -> (
-    match global_of fs g with Some (GFunc { generator = Some _; _ }) -> true | _ -> false)
+    (* a generator function, or a function giving an iterator (itertools.islice(...), which the
+       front end names by its module's key) *)
+    match global_of fs g with
+    | Some (GFunc { generator = Some _; _ }) -> true
+    | Some (GFunc { fsig = { ret = TIter _ | TGen _; _ }; _ }) -> true
+    | _ -> false)
   | A.Name n -> (match lookup_local fs n with Some { vty = TIter _ | TGen _; _ } -> true | _ -> false)
   | A.Attribute ({ desc = A.Name n; _ }, f) -> (
     (* a field holding an iterator, of self or of a local *)

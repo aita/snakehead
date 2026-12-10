@@ -1100,6 +1100,8 @@ BaseException* make_fault_object(FaultKind kind, const char* message, std::size_
         e->args_ = shaded(args);
     else
         set_text_args(e, message, size);
+    if (kind == FaultKind::UnicodeDecodeError || kind == FaultKind::UnicodeEncodeError)
+        detail::fill_unicode_error(static_cast<UnicodeError*>(e));   // a codec's attributes, staged with the message
     set_context(e, context);
     making_fault_object = false;
     return e;

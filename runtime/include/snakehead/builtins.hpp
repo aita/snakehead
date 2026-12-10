@@ -89,6 +89,28 @@ SNAKEHEAD_INLINE Int pow_mod(Int base, Int exp, Int mod)
     return out;
 }
 
+// -- id ------------------------------------------------------------------------------------
+
+// id(x) of a value with an identity of its own (the checker takes an object, a list, a dict or a
+// set; bytes.hpp a bytearray): the heap object's address, as CPython's id() is, the same for the
+// object's whole life.
+inline Int id_of(const void* p) { return Int(static_cast<std::int64_t>(reinterpret_cast<std::uintptr_t>(p))); }
+template <class T>
+Int id_of(const list<T>& xs)
+{
+    return id_of(static_cast<const void*>(xs.object()));
+}
+template <class K, class V>
+Int id_of(const dict<K, V>& d)
+{
+    return id_of(static_cast<const void*>(d.object()));
+}
+template <class T>
+Int id_of(const set<T>& s)
+{
+    return id_of(static_cast<const void*>(s.object()));
+}
+
 // -- hash ----------------------------------------------------------------------------------
 
 // hash(x) as CPython 3.14 gives it on a 64-bit platform: of an int, its value modulo the

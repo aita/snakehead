@@ -6,9 +6,9 @@ code calls iter() on it) and gives an iterator. Arguments are checked where CPyt
 when the function is called.
 
 Combinatoric functions give tuple[T, ...] (Snakehead cannot type a tuple whose length is an
-argument). zip_longest() takes two iterables of one type, and groupby() a key giving the
-elements' type: narrower than CPython's. Not yet (COMPILER.md, Not yet): chain.from_iterable
-(an attribute of a function), starmap and zip_longest of other numbers or types of iterables
+argument). zip_longest() takes two iterables of one type, starmap() a function of two arguments,
+groupby() a key giving the elements' type: narrower than CPython's. Not yet (COMPILER.md, Not
+yet): chain.from_iterable, starmap and zip_longest of other numbers or types of iterables
 (their types depend on the number of iterables), groupby with a key of another type (generic
 overloads), product() of iterables of several types, filterfalse(None, ...), accumulate()
 with a function of two types, count() of floats.
@@ -33,7 +33,7 @@ from snakehead import Ordered
 __all__ = [
     "count", "cycle", "repeat", "chain", "islice", "accumulate", "pairwise", "batched",
     "takewhile", "dropwhile", "filterfalse", "compress", "tee", "product", "permutations",
-    "combinations", "combinations_with_replacement", "zip_longest", "groupby",
+    "combinations", "combinations_with_replacement", "zip_longest", "groupby", "starmap",
 ]
 
 def _as_tuple[T](*items: T) -> tuple[T, ...]:
@@ -474,3 +474,9 @@ def _combinations_with_replacement[T](pool: list[T], r: int) -> Iterator[tuple[T
         for j in range(found, r):
             indices[j] = v
         yield _as_tuple(*[pool[i] for i in indices])
+
+
+def starmap[A, B, R](function: Callable[[A, B], R], iterable: Iterable[tuple[A, B]], /) -> Iterator[R]:
+    """function(*args) for each pair args of iterable."""
+    for a, b in iterable:
+        yield function(a, b)

@@ -454,15 +454,16 @@ and aug fx sx ?read (s : stmt) (target : C.expr) (target_h : expr) op (x : expr)
     if fixed <> None && (op = Syntax.Ast.LShift || op = RShift) then
       C.Call (C.Dot (C.Call (C.Id "snakehead::Int", [ cx ]), "value"), [])
     else cx in
-  (* a set, list or dict changes in place (an alias sees it: its operator op=); a frozenset has no
-     such operator: a new frozenset is made and stored back, as CPython does *)
+  (* a set, list or dict changes in place (an alias sees it: its operator op=); a frozenset or a
+     tuple[T, ...] (a list no code changes) has no such operator: a new one is made and stored back,
+     as CPython does *)
   let in_place =
     match (target_h.ty, op) with
     | (TSet _, (Syntax.Ast.BitOr | BitAnd | BitXor | Sub)) -> true
     | TList _, (Add | Mult) -> true
     | TDict _, BitOr -> true
     | _ -> false in
-  let frozen = (match target_h.ty with TFrozenSet _ -> true | _ -> false) in
+  let frozen = (match target_h.ty with TFrozenSet _ | TTupleOf _ -> true | _ -> false) in
   let combine a b =
     match op with
     | _ when fixed <> None -> fixed_arith (Option.get fixed) op a b   (* wraps modulo the width *)

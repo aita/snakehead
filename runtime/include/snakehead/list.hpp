@@ -793,6 +793,14 @@ public:
         return this->unchecked(i);
     }
 
+    // t + u and t * n: a new tuple (list's + and *, kept a tuple_of)
+    friend tuple_of operator+(const tuple_of& a, const tuple_of& b)
+    {
+        return tuple_of(static_cast<const list<T>&>(a) + static_cast<const list<T>&>(b));
+    }
+    friend SNAKEHEAD_INLINE tuple_of operator*(const tuple_of& a, Int n) { return tuple_of(static_cast<const list<T>&>(a) * n); }
+    friend tuple_of operator*(Int n, const tuple_of& a) { return a * n; }
+
     tuple_of slice(Int start, Int stop) const { return tuple_of(list<T>::slice(start, stop)); }
     SNAKEHEAD_INLINE tuple_of slice(Bound start, Bound stop, Int step) const { return tuple_of(list<T>::slice(start, stop, step)); }
 

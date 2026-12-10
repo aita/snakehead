@@ -1,0 +1,32 @@
+snakehead-sourcemap 1
+file id_identity.cppm id_identity.py
+21 5 class Node:
+file id_identity.impl.cpp id_identity.py
+21 6 def __init__(self, n: int) -> None:
+26 7 self.n = n
+f 22 27 6 __init__
+42 10 def main() -> None:
+49 11 a = Node(1)
+51 12 b = a
+52 13 c = Node(1)
+54 14 print(id(a) == id(b), id(a) == id(c), id(a) != id(c))
+57 15 xs = [1]
+58 16 ys = xs
+59 17 zs = [1]
+60 18 print(id(xs) == id(ys), id(xs) == id(zs), xs == zs)
+62 19 d: dict[str, int] = {}
+63 20 s = {1, 2}
+64 21 ba = bytearray(b"x")
+66 22 print(id(d) == id(d), id(s) == id(s), id(ba) == id(ba))
+69 23 seen = {id(a): "a", id(c): "c"}
+71 24 print(seen[id(b)], len(seen))
+73 25 try:
+77 26 raise ValueError("v")
+l 74 79
+81 28 err = e
+l 80 82
+83 25 try:
+84 29 print(id(err) == id(err))
+f 43 85 10 main
+88 32 main()
+f 89 95 1 <module>

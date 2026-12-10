@@ -101,7 +101,7 @@ let cpython_diffs (p : program) =
      or a NamedTuple (a tuple) or a dataclass ordered as a tuple of its fields with one *)
   let rec tuple_float = function
     | TTuple ts -> List.exists holds_float ts || List.exists tuple_float ts
-    | TTupleOf t -> holds_float t
+    | TTupleOf t | TList t -> holds_float t   (* a list ordered item by item *)
     | TClass c when is_namedtuple c -> List.exists (fun (f : field) -> holds_float f.fty || tuple_float f.fty) c.fields
     | TClass c when c.dataclass ->
       List.exists (fun (f : field) -> f.fopts.fcompare && (holds_float f.fty || tuple_float f.fty)) (dc_fields c)

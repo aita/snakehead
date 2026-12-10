@@ -1,0 +1,4 @@
+collect: noraise; noalloc
+main: may raise ValueError; may allocate: line 10 allocates the tuple of *args
+$init: may raise ValueError; may allocate: line 25 calls main, which allocates the tuple of *args (line 10)
+$start: may raise ValueError; may allocate: line 25 calls $init, which calls main, which allocates the tuple of *args (line 10)

@@ -722,8 +722,12 @@ supported module is Snakehead source shipped with the compiler in `stdlib/` (`St
     `product`, `permutations`, `combinations`, `combinations_with_replacement`, with CPython's
     argument checks when the function is called. The combinatoric ones give `tuple[T, ...]`.
     `groupby` (of `snakehead.Ordered` elements, a key giving their type; a group ends when
-    groupby advances, CPython's id check) and `zip_longest` (two iterables of one type):
-    narrower than CPython's, which `### What names, and where it stands` lists.
+    groupby advances, CPython's id check), `zip_longest` (two iterables of one type) and
+    `starmap` (a function of two arguments, over pairs): narrower than CPython's, which
+    `### What names, and where it stands` lists. A call of one written where all its elements
+    are taken at once (`list(itertools.islice(xs, 2))`, `sorted(permutations(xs))`) takes them as
+    a call through a variable does: a function giving an iterator is an iterator argument
+    (`Check.iterator_arg`; `tests/cases/std_itertools_inline.py`).
     `groupby` compares keys as CPython does, the same object first and then `==`: a key is
     the same object as the group's only while no element was read since the group began, so
     a nan key ends its group as in CPython. Known gap: a list holding one nan object several
@@ -833,7 +837,7 @@ module was the root.
 | `collections` | | | `deque`, `defaultdict`, `Counter`, `OrderedDict` (the loader takes `collections` as the compiler's own for `collections.abc`; dunder methods of user classes: `__len__`, `__iter__`, `__getitem__`, `__contains__`) | |
 | `heapq` | `heappush`, `heappop`, `heapify`, `heapreplace`, `heappushpop`, `nsmallest`, `nlargest`, `merge`, the max-heap functions | | `key=` of `nsmallest`, `nlargest`, `merge` (generic overloads) | |
 | `bisect` | `bisect_left`, `bisect_right`, `bisect`, `insort_left`, `insort_right`, `insort` | lists of `snakehead.Ordered` | `key=` (generic overloads); tuples and other sequences (a `Sequence[T]` parameter) | |
-| `itertools` | `count`, `cycle`, `repeat`, `chain`, `islice`, `accumulate`, `pairwise`, `batched`, `takewhile`, `dropwhile`, `filterfalse`, `compress`, `tee` (indexed: unpacking `tuple[Iterator[T], ...]` waits on the compiler), `permutations`, `combinations`, `combinations_with_replacement`, `product` (one element type) | `groupby` (key of the elements' type), `zip_longest` (two iterables of one type) | `chain.from_iterable` (an attribute of a function), `starmap` and `zip_longest` of other arities (variadic types), `product` of several element types, `groupby` with a key of another type (generic overloads), `filterfalse(None, ...)` (truth of a type parameter), `count` of floats | |
+| `itertools` | `count`, `cycle`, `repeat`, `chain`, `islice`, `accumulate`, `pairwise`, `batched`, `takewhile`, `dropwhile`, `filterfalse`, `compress`, `tee` (indexed: unpacking `tuple[Iterator[T], ...]` waits on the compiler), `permutations`, `combinations`, `combinations_with_replacement`, `product` (one element type) | `groupby` (key of the elements' type), `zip_longest` (two iterables of one type), `starmap` (a function of two arguments) | `chain.from_iterable` (an attribute of a function), `starmap` and `zip_longest` of other arities (variadic types), `product` of several element types, `groupby` with a key of another type (generic overloads), `filterfalse(None, ...)` (truth of a type parameter), `count` of floats | |
 | `functools` | `reduce` | | `reduce` with an initial value of another type (generic overloads), `partial` (ParamSpec), `cache`, `lru_cache`, `wraps` (function decorators), `total_ordering` (class decorators), `cmp_to_key` (a sort key that is an object with `__lt__`) | |
 | `abc` | `ABC`, `abstractmethod` | | abstract properties (method decorators), `ABCMeta`, `register()` | |
 | `operator` | the operator functions above | `contains`, `countOf`, `indexOf`, `getitem`, `setitem`, `delitem` (lists) | `itemgetter`, `attrgetter`, `methodcaller` (types from argument values), `pow` (an int to a negative int is a float: a result type of its own), `not_`, `truth` (truth of a type parameter), `is_`, `is_not` (identity), `concat` and the functions of other sequences (overloads), the in-place forms | |
@@ -2047,10 +2051,13 @@ order, with the order Python evaluates them in.
 - A `tuple[T, ...]` (written, or a `*args`) is read as a list is: an index (`tuple index out of
   range`), a slice (a `tuple[T, ...]` again), `in`, `len()`, a loop or comprehension, a
   condition, `count()` and `index()`, `list()`, `sorted()`, `sum()`, `min()`, `max()`; printed
-  as CPython prints a tuple (`()`, `(1,)`, `(1, 2)`). It cannot be changed (no store, no
-  method that writes, rejected), unpacked into names (its length is known only when the
-  program runs), compared with `==`, or be a dict key yet. A written tuple of `T`s, `(1, 2)`,
-  converts where a `tuple[int, ...]` is expected.
+  as CPython prints a tuple (`()`, `(1,)`, `(1, 2)`). `t + u`, `t * n` and `n * t` make a new
+  `tuple[T, ...]` (`t += u` and `t *= n` store a new one: another name for the old tuple keeps
+  it), and `==`, `!=`, `<`, `<=`, `>`, `>=` compare item by item as a list's do (above); the
+  other operand may be a fixed tuple of `T`s of any length, converted, as mypy types it
+  (`tests/cases/tuple_of_ops.py`). It cannot be changed (no store, no method that writes,
+  rejected), unpacked into names (its length is known only when the program runs), or be a dict
+  key yet. A written tuple of `T`s, `(1, 2)`, converts where a `tuple[int, ...]` is expected.
 - `f(*xs)`: a list, a `tuple[T, ...]` or a tuple of `T`s spreads into `*args`
   (`snakehead::tuple_of<T>::of(1, snakehead::spread(xs))`), its elements of exactly the item type.
   `*t` of a `tuple[T, ...]` alone is `t` itself, as in CPython (a tuple is never changed); a
@@ -2939,6 +2946,15 @@ key may give (below), the missing key being the identity: a list of tuples of in
 strs and bools sorts in CPython's order. `remove`, `index` and `count` on dataclass elements are rejected, as `in` is
 (CPython compares their fields).
 
+- **Order**: `<`, `<=`, `>` and `>=` of two lists of one type (chains of them too), as
+  CPython's `list_richcompare` orders them: the first position whose items are not equal
+  (`py_eq`) decides, by the operator on those items; when one list is a prefix of the other,
+  the lengths do (`snakehead::list`'s operators, `runtime/include/snakehead/dict.hpp`). The items
+  are what a key may give, or lists of those (below), so a list of lists sorts, and `min()` and
+  `max()` take lists (`max([a, b])`, `max(a, b)`). A float item is one of the
+  container-comparison warnings (a nan compares by value; "Warnings").
+  `tests/cases/list_order.py`.
+
 - Slices: `xs[a:b]`, and with a step `xs[a:b:c]`, `xs[::-1]` (bounds and step as CPython's
   `PySlice_AdjustIndices` takes them; an omitted bound is `nullptr` in the C++, a zero step a
   ValueError); `xs[a:b] = ys` (any length) and `xs[a:b:c] = ys` (as many values as positions,
@@ -3152,7 +3168,13 @@ handle). A `bytearray` is a growable buffer held by reference (`snakehead::ByteA
   codec can't decode byte 0xff in position 1: invalid start byte`, the range of bytes for a
   truncated sequence), encoding errors its UnicodeEncodeError (`characters in position a-b` for a
   run). Both are catchable, as the other built-in errors are (their args are the message alone,
-  not CPython's five items yet).
+  not CPython's five items yet). Their own attributes are CPython's: `encoding`, `object` (the
+  bytes decoded, the str encoded: the whole of it), `start`, `end` (in bytes, in code points) and
+  `reason`, which the codec stages with the message and the fault puts into the object
+  (`detail::stage_unicode_error`, `UnicodeError`'s fields; print()'s strict stdout too).
+  `UnicodeEncodeError(encoding, object, start, end, reason)` made by the script takes them from
+  its five arguments; one made otherwise has none, and reading one raises TypeError
+  (`tests/cases/unicode_error_attributes.py`). They are read, not assigned.
 - **Typing**: `bytes` and `bytearray` in annotations, lists, dict values and dict keys (bytes;
   hashed and compared by content).
 
@@ -3200,6 +3222,9 @@ lexicographic order) when the items are ints, floats, strs, bools or such tuples
 is one of the container-comparison warnings (a nan; "Warnings"). Concatenation `t + u` of two
 fixed tuples is their items joined in order, of any item types (`snakehead::tuple_concat`: a
 `std::tuple_cat`, a two-item result made a `std::pair` as a fixed two-item tuple is).
+`len(t)` and `bool(t)` of a fixed tuple are constants (its length is its type's), where `t` is a
+name, a field or a literal of such reads (`len((1, 2))`, `bool(())`; another expression is
+rejected for now, since its evaluation would be left out; `tests/cases/tuple_len_truth.py`).
 `tests/cases/tuple_values.py` and `tuple_concat.py` cover these, `tests/rejects/tuple_*.py` the
 rejects.
 
@@ -3256,7 +3281,9 @@ CPython's `False`) are not supported by Snakehead yet. A view has no name in `ty
 classes are private), so a hint cannot name one: `snakehead annotate` leaves such a variable or
 field unwritten (`KeysView[K]` and the other abstract types are not supported yet). `for k in
 d.keys()`, `for k, v in d.items()` and `sorted(d)` are what they were: loops over the dict itself,
-no view made (`tests/cases/dict_views.py`).
+no view made (`tests/cases/dict_views.py`). A dict itself where its keys are taken at once
+(`list(d)`, `tuple(d)`, `set(d)`, `sorted(d)`, `min(d)`, `max(d)`) gives its keys view's list, a
+snapshot in the dict's order (`tests/cases/dict_keys_taken.py`).
 
 Dicts and sets cross the host boundary as themselves, without a copy (The host API and the
 project file; SPEC.md 5.2 B13–B16).
@@ -3295,6 +3322,19 @@ their facts in `Builtin_facts` (`tests/cases/builtins_more.py`):
   128 bits, or by doubling where there is no 128-bit division), a negative b through a's
   inverse modulo m as CPython 3.8 does, the result of m's sign; m 0 and a base with no inverse
   are ValueErrors. Floats with a modulus are rejected (CPython's TypeError).
+- `id(x)` of a value with an identity of its own, as `is` compares it (SPEC.md 3.6 N9): an
+  object of a class (not a value struct or a NamedTuple), a list, a dict, a set or a bytearray,
+  whose heap object's address it gives (`snakehead::id_of`), the same for the object's life, as
+  CPython's. `id()` of a value that is no heap object here (an int, a float, a str, a bytes, a
+  tuple, a frozenset, a value struct), and of one that may be None, is not supported yet
+  (`tests/cases/id_identity.py`, `tests/rejects/id_of_*.py`).
+- A bool where CPython takes its int (bool derives from int): `True + True`, `2 * flag`,
+  `-flag`, `+flag`, `~flag`, `int(flag)`, `float(flag)`, `abs(flag)`, and a bool compared with
+  ints and floats or ordered (`5 > 3 == True`, `False < True`) compute with its int 1 or 0
+  (`Builtins.bool_int`) and give an int (a float), as in CPython; `&`, `|` and `^` of two bools
+  stay a bool. `~flag` warns (cpython-diff): CPython 3.14 also prints a DeprecationWarning there.
+  A bool stored where an int is expected stays rejected (a compiled int cannot keep it a bool,
+  SPEC.md 8.1 item 19; `tests/cases/bool_arithmetic.py`).
 - `hex(n)`, `bin(n)`, `oct(n)` are `f"{n:#x}"` and so on; `format(x)` and `format(x, spec)` are
   `f"{x}"` and `f"{x:spec}"`, a spec that is not a literal read when the program runs (an
   invalid one CPython's ValueError, a fault).
@@ -4715,9 +4755,9 @@ python tools/unicode_tables.py --check              # the Unicode tables are wha
   `__setitem__`, `__contains__`, `__bool__`), which Snakehead does not call yet. `key=` of
   `bisect`, `heapq.nsmallest`/`nlargest`/`merge` and `groupby`, `accumulate()` with a function
   of two types and `reduce()` with an initial value of another type: their signatures need
-  generic overloads. `chain.from_iterable` (an attribute of a function). `starmap` and
-  `zip_longest` of other than two iterables of one type (their types depend on the number of
-  iterables), `filterfalse(None, ...)` (truth of a type parameter), `count()` of floats.
+  generic overloads. `chain.from_iterable` (an attribute of a function). `starmap` of a function
+  of other than two arguments and `zip_longest` of other than two iterables of one type (their
+  types depend on the number of iterables), `filterfalse(None, ...)` (truth of a type parameter), `count()` of floats.
   `functools.partial` (ParamSpec), `cache`, `lru_cache`, `total_ordering` and `wraps`
   (function and class decorators), `cmp_to_key` (sort keys that are objects).
   `operator.itemgetter`, `attrgetter`, `methodcaller` (their types depend on the arguments'

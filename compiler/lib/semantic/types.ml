@@ -38,6 +38,18 @@ let view_list (x : expr) =
 (* The same for a dict view: its elements as a list (view_list). *)
 let as_seq (x : expr) = match x.ty with TDictView _ -> view_list x | _ -> as_seq_tuple x
 
+(* A dict where its keys are taken at once (list(d), sorted(d), tuple(d), set(d), min(d)...): the
+   list of its keys, as iterating the dict gives them (its keys view's list, view_list). *)
+let dict_keys_list (x : expr) =
+  match x.ty with
+  | TDict (k, v) ->
+    view_list (Builtin_facts.call_rt (Builtin_facts.method_fact ~writes:false ~fails:false "keys_view")
+                 (TDictView (VKeys, k, v)) x.loc [ x ])
+  | _ -> x
+
+(* as_seq, also of a dict (its keys) *)
+let as_seq_keys (x : expr) = as_seq (dict_keys_list x)
+
 (* The instance of generic class [g] at type arguments [args] (Box[int]): one record each. *)
 let instantiate (g : cls) (args : ty list) : cls =
   let own = List.map (fun (p : A.type_param) -> TVar p.tname) g.tparams in

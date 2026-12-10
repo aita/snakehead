@@ -1,0 +1,21 @@
+[../../stdlib/itertools.py]
+_as_tuple: noraise; noalloc
+count: noraise; may allocate: line 46 is a generator, whose call allocates its frame
+batched: may raise ValueError; may allocate: line 99 calls _batched, which allocates a list (line 103)
+_batched: may raise ValueError, IndexError, MemoryError, OverflowError; may allocate: line 102 is a generator, whose call allocates its frame
+islice: may raise TypeError, IndexError, ValueError; may allocate: line 261 calls _islice, which calls _take, which allocates a list (line 295)
+_islice: may raise ValueError, IndexError, MemoryError, OverflowError; may allocate: line 264 is a generator, whose call allocates its frame
+_advance: may raise ValueError, IndexError, MemoryError, OverflowError; noalloc
+_take: may raise ValueError, IndexError, MemoryError, OverflowError; may allocate: line 295 allocates a list
+permutations: may raise ValueError, IndexError, MemoryError, OverflowError; may allocate: line 387 allocates a list
+_permutations: may raise IndexError; may allocate: line 395 is a generator, whose call allocates its frame
+combinations: may raise ValueError, IndexError, MemoryError, OverflowError; may allocate: line 429 allocates a list
+_combinations: may raise IndexError; may allocate: line 432 is a generator, whose call allocates its frame
+starmap: may raise ValueError, IndexError, MemoryError, OverflowError; may allocate: line 479 is a generator, whose call allocates its frame
+[std_itertools_inline.py]
+add: noraise; noalloc
+label: may raise MemoryError, OverflowError; may allocate: line 13 allocates a str
+main: may raise TypeError, IndexError, ValueError, MemoryError, OverflowError, StopIteration; may allocate: line 17 allocates a list
+$init: may raise TypeError, IndexError, ValueError, MemoryError, OverflowError, StopIteration; may allocate: line 30 calls main, which allocates a list (line 17)
+$start: may raise TypeError, IndexError, ValueError, MemoryError, OverflowError, StopIteration; may allocate: line 4 calls $init, which calls main, which allocates a list (line 17)
+lambda (line 26): noraise; noalloc

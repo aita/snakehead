@@ -985,6 +985,8 @@ template <class T>
 bool py_eq(T* a, T* b);
 template <class T>
 bool py_eq(const list<T>& a, const list<T>& b);
+template <class T>
+bool py_eq(const tuple_of<T>& a, const tuple_of<T>& b);
 template <class K, class V>
 bool py_eq(const dict<K, V>& a, const dict<K, V>& b);
 template <class A, class B>
@@ -1052,6 +1054,67 @@ bool py_eq(const list<T>& a, const list<T>& b)
         if (!py_eq(a.unchecked(i), b.unchecked(i)))
             return false;
     return true;
+}
+
+// a tuple[T, ...] as the list it is (the generic overload would take it as itself, exactly)
+template <class T>
+bool py_eq(const tuple_of<T>& a, const tuple_of<T>& b)
+{
+    return py_eq(static_cast<const list<T>&>(a), static_cast<const list<T>&>(b));
+}
+
+// < <= > >= of two lists (two tuple[T, ...]s: a tuple_of is a list) as CPython's list_richcompare
+// orders them: the first position whose items are not equal decides, by the operator on those
+// items; when one list is a prefix of the other, the lengths do. (CPython's identity test before
+// == is not made: a float nan item compares by value, SPEC.md 4.3 row 8a.)
+namespace detail {
+enum class ListOrder { Lt, Le, Gt, Ge };
+template <class T>
+bool list_order(const list<T>& a, const list<T>& b, ListOrder op)
+{
+    const std::int64_t n = a.size().value(), m = b.size().value();
+    std::int64_t i = 0;
+    while (i < n && i < m && py_eq(a.unchecked(i), b.unchecked(i)))
+        ++i;
+    if (i >= n || i >= m) {
+        switch (op) {
+        case ListOrder::Lt: return n < m;
+        case ListOrder::Le: return n <= m;
+        case ListOrder::Gt: return n > m;
+        case ListOrder::Ge: return n >= m;
+        }
+    }
+    const T& x = a.unchecked(i);
+    const T& y = b.unchecked(i);
+    switch (op) {
+    case ListOrder::Lt: return x < y;
+    case ListOrder::Le: return x <= y;
+    case ListOrder::Gt: return x > y;
+    case ListOrder::Ge: return x >= y;
+    }
+    return false;
+}
+}  // namespace detail
+
+template <class T>
+bool operator<(const list<T>& a, const list<T>& b)
+{
+    return detail::list_order(a, b, detail::ListOrder::Lt);
+}
+template <class T>
+bool operator<=(const list<T>& a, const list<T>& b)
+{
+    return detail::list_order(a, b, detail::ListOrder::Le);
+}
+template <class T>
+bool operator>(const list<T>& a, const list<T>& b)
+{
+    return detail::list_order(a, b, detail::ListOrder::Gt);
+}
+template <class T>
+bool operator>=(const list<T>& a, const list<T>& b)
+{
+    return detail::list_order(a, b, detail::ListOrder::Ge);
 }
 
 template <class K, class V>
