@@ -91,7 +91,7 @@ def standalone(snakehead: Path, cc: str, work: Path, modules: int = 6) -> list[s
                        capture_output=True, text=True, stdin=subprocess.DEVNULL)
     if r.returncode != 0:
         return [f"snakehead cpp --no-modules:\n{r.stdout}{r.stderr}"]
-    includes = [f"-I{out}"] + [f"-I{ROOT / d / 'include'}" for d in ("runtime", "gc", "class")]
+    includes = [f"-I{out}"] + [f"-I{ROOT / d / 'include'}" for d in ("runtime", "gc")]
     problems = []
     headers = sorted(out.glob("*.hpp"))
     for h in headers:

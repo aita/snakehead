@@ -1,7 +1,7 @@
 /*
- * snakehead::Class's tests (snakehead/class/tests): constant classes, a class made at run
+ * snakehead::Class's tests (snakehead/runtime/tests/class): constant classes, a class made at run
  * time, the subtype test with and without a secondary list, ids and well_formed(). One
- * executable with its own runner: `python class/tests/build.py` from snakehead/ builds and
+ * executable with its own runner: `python runtime/tests/class/build.py` from snakehead/ builds and
  * runs it, and prints a line per test; it exits with 1 if any check failed.
  */
 #include "snakehead/class/class.hpp"

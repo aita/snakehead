@@ -1,6 +1,5 @@
 /*
- * snakehead::Class: the identity and the ancestry of a class, and nothing else
- * (docs/design/snakehead-layout.md in the engine's repository, section 4a, L3).
+ * snakehead::Class: the identity and the ancestry of a class, and nothing else.
  *
  * Python and an engine want different things of a class, and share only who it
  * is and what it derives from: a script class derived from an engine class must
@@ -10,7 +9,7 @@
  * - Snakehead's runtime: a `snakehead::Descriptor` (names, the MRO, reflection,
  *   protocol tables) refers to its Class;
  * - an engine: its own class type derives from Class and adds what it knows
- *   (the engine's `engine::core::Class`: sizes, hook bits, the factory, ...).
+ *   (sizes, hook bits, the factory, ...).
  *
  * The ancestry is HotSpot's scheme: a display of the primary chain (the base
  * of layout, all there is under single inheritance), so that a subtype test is
@@ -19,9 +18,55 @@
  * Class only keeps the door open. The MRO and super() are Python's, so they are
  * not here.
  *
- * Header only, on the C++20 standard library alone: no exceptions, no RTTI.
- * A Class holds no heap object, and the collector (snakehead::gc) never reads
+ * Header only, on the C++20 standard library alone: no exceptions, no RTTI, and
+ * it includes nothing else of the runtime, so a program can use it without the
+ * rest of the runtime (a test keeps it so). Every function is noexcept. A
+ * Class holds no heap object, and the collector (snakehead::gc) never reads
  * one: its gc::Type names a Class by a forward declaration only.
+ *
+ * What a Class holds:
+ *
+ *   name                     as the class's owner names it
+ *   id                       class_id(module, name): FNV-1a (64 bits) of
+ *                            `module.name`, the function Snakehead's type ids
+ *                            use; 0 for none. Stable across processes as long
+ *                            as the name given is: a maker whose class names
+ *                            carry something per process gives the stable part
+ *   base                     the primary (layout) base; null for a root
+ *   depth, display           the primary chain: display[i] is the ancestor of
+ *                            depth i, and display[depth] is the class itself
+ *   secondary, secondary_count
+ *                            the ancestors not on the primary chain,
+ *                            transitively; empty under single inheritance
+ *   flags                    ClassFlags::FINAL
+ *
+ * Names of modules, the MRO, members and anything else a language or an
+ * engine knows of a class are not here.
+ *
+ * The contract:
+ *
+ * 1. A class's ancestry never changes while anything refers to it. is_a()
+ *    reads it with no lock. A class made at run time gets its display before
+ *    it is published, and its owner keeps the display while instances or other
+ *    classes point to the class.
+ * 2. The ancestry is well formed (well_formed()): the display is the base's
+ *    display followed by the class, the depth is the base's plus one, no
+ *    ancestor is FINAL, and a secondary count comes with its list. is_a()
+ *    trusts it; whoever makes classes at run time checks it before publishing
+ *    one.
+ * 3. One class, one object. A subtype test compares addresses, so every user
+ *    of a class (an engine and every script binding) must name the same Class
+ *    object. That is why a script class derived from an engine class has the
+ *    engine's class as its Class.
+ * 4. Single inheritance costs one load and one compare: is_a(c, b) reads
+ *    b.depth and c.display[b.depth]. The secondary list is read only when that
+ *    fails, and is empty for every class of single inheritance. Speed-ups for
+ *    long lists wait for a need.
+ * 5. A class holds no heap object (see above).
+ *
+ * Its tests are in snakehead/runtime/tests/class/ (`python
+ * runtime/tests/class/build.py` from snakehead/; --sanitize for ASan and
+ * UBSan).
  */
 #ifndef SNAKEHEAD_CLASS_CLASS_HPP
 #define SNAKEHEAD_CLASS_CLASS_HPP
