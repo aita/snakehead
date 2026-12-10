@@ -45,11 +45,11 @@ Definition main : func := {|
 
 Definition prog : program := {| classes := []; funcs := [fact; main] |}.
 
-Example run_main : call prog 100 1 [] [] = Ok (VInt 81, []).
+Example run_main : call prog 100 1 [] empty_heap = Ok (VInt 81, empty_heap).
 Proof. vm_compute. reflexivity. Qed.
 
 Example floor_div_by_zero :
-  eval_expr prog 10 empty_store [] (Arith FloorDiv (Int 1) (Int 0)) = Exn ZeroDivisionError [].
+  eval_expr prog 10 empty_store empty_heap (Arith FloorDiv (Int 1) (Int 0)) = Exn ZeroDivisionError empty_heap.
 Proof. vm_compute. reflexivity. Qed.
 
 Example checked : check_program prog = true.
@@ -57,9 +57,9 @@ Proof. vm_compute. reflexivity. Qed.
 
 (** End to end: the checker's verdict and the soundness theorem together. *)
 Example main_never_stuck fuel :
-  sound (raise_ok prog []) (val_ok prog [] TInt) (call prog fuel 1 [] []).
+  sound (raise_ok prog empty_heap) (val_ok prog empty_heap TInt) (call prog fuel 1 [] empty_heap).
 Proof.
-  apply (call_never_stuck prog (check_program_sound prog checked) fuel 1 main [] []);
+  apply (call_never_stuck prog (check_program_sound prog checked) fuel 1 main [] empty_heap);
     [reflexivity | intros l c vs H; destruct l; discriminate | constructor].
 Qed.
 
@@ -126,7 +126,7 @@ Definition main2 : func := {|
 
 Definition prog2 : program := {| classes := [node]; funcs := [total; main2] |}.
 
-Example run_main2 : fst (match call prog2 200 1 [] [] with Ok r => (Some (fst r), 0%nat) | _ => (None, 0%nat) end)
+Example run_main2 : fst (match call prog2 200 1 [] empty_heap with Ok r => (Some (fst r), 0%nat) | _ => (None, 0%nat) end)
                     = Some (VInt 15).
 Proof. vm_compute. reflexivity. Qed.
 
@@ -144,7 +144,7 @@ Proof. vm_compute. reflexivity. Qed.
 
 (** A narrowed value found to be None raises TypeError. *)
 Example not_none_raises :
-  eval_expr prog2 10 empty_store [] (NotNone None_) = Exn TypeError [].
+  eval_expr prog2 10 empty_store empty_heap (NotNone None_) = Exn TypeError empty_heap.
 Proof. vm_compute. reflexivity. Qed.
 
 (** Narrowing after a branch that returns, and inside [and]:
@@ -280,28 +280,28 @@ Definition prog3 : program := {|
 Example checked3 : check_program prog3 = true.
 Proof. vm_compute. reflexivity. Qed.
 
-Example run_safe_div : call prog3 100 0 [VInt 7; VInt 2] [] = Ok (VInt 3, []).
+Example run_safe_div : call prog3 100 0 [VInt 7; VInt 2] empty_heap = Ok (VInt 3, empty_heap).
 Proof. vm_compute. reflexivity. Qed.
 
-Example run_safe_div_zero : call prog3 100 0 [VInt 7; VInt 0] [] = Ok (VInt 0, []).
+Example run_safe_div_zero : call prog3 100 0 [VInt 7; VInt 0] empty_heap = Ok (VInt 0, empty_heap).
 Proof. vm_compute. reflexivity. Qed.
 
-Example run_seen : call prog3 100 1 [] [] = Ok (VInt 20, []).
+Example run_seen : call prog3 100 1 [] empty_heap = Ok (VInt 20, empty_heap).
 Proof. vm_compute. reflexivity. Qed.
 
-Example run_uncaught : call prog3 100 2 [] [] = Exn ZeroDivisionError [].
+Example run_uncaught : call prog3 100 2 [] empty_heap = Exn ZeroDivisionError empty_heap.
 Proof. vm_compute. reflexivity. Qed.
 
-Example run_overrides : call prog3 100 3 [] [] = Ok (VInt 2, []).
+Example run_overrides : call prog3 100 3 [] empty_heap = Ok (VInt 2, empty_heap).
 Proof. vm_compute. reflexivity. Qed.
 
-Example run_swallows : call prog3 100 4 [] [] = Ok (VInt 3, []).
+Example run_swallows : call prog3 100 4 [] empty_heap = Ok (VInt 3, empty_heap).
 Proof. vm_compute. reflexivity. Qed.
 
-Example run_loop : call prog3 200 5 [] [] = Ok (VInt 22, []).
+Example run_loop : call prog3 200 5 [] empty_heap = Ok (VInt 22, empty_heap).
 Proof. vm_compute. reflexivity. Qed.
 
-Example run_orelse : call prog3 100 6 [] [] = Ok (VInt 2, []).
+Example run_orelse : call prog3 100 6 [] empty_heap = Ok (VInt 2, empty_heap).
 Proof. vm_compute. reflexivity. Qed.
 
 (** A handler starts knowing no narrowing, so this is rejected, where mypy accepts it (the body
@@ -366,5 +366,87 @@ Example finally_assigning_loses_it :
                                             [Try [If (Compare Eq (Field (Local 0) 0 0) (Int 5))
                                                      [Break] []] [] [] [Assign 0 None_]];
                                           Return (Some (Field (Local 0) 0 0))] |}] |}
+  = false.
+Proof. vm_compute. reflexivity. Qed.
+
+(** ** [for] over a range, and [print]
+
+    <<
+    def sum_to(n: int) -> int:
+        s = 0
+        for i in range(0, n, 1):
+            s += i
+            if i == 3:
+                continue
+            print(i, s)
+        print(s, True, None)
+        return s
+
+    def last() -> int:
+        for i in range(0, 3, 1):
+            pass
+        return i                       # the loop leaves its last value: 2
+
+    def down() -> int:
+        s = 0
+        for i in range(3, 0, -1):
+            s = s * 10 + i
+        return s                       # 321
+
+    def zero_step() -> int:
+        for i in range(0, 3, 0):       # ValueError: range() arg 3 must not be zero
+            pass
+        return 0
+    >> *)
+Definition prog4 : program := {|
+  classes := [];
+  funcs := [
+    {| fparams := [TInt]; fextra := [TInt; TInt]; fret := TInt;
+       fbody := [Assign 1 (Int 0);
+                 ForRange 2 (Int 0) (Local 0) 1 [
+                   Assign 1 (Arith Add (Local 1) (Local 2));
+                   If (Compare Eq (Local 2) (Int 3)) [Continue] [];
+                   Print [Local 2; Local 1]];
+                 Print [Local 1; Bool true; None_];
+                 Return (Some (Local 1))] |};
+    {| fparams := []; fextra := [TInt]; fret := TInt;
+       fbody := [ForRange 0 (Int 0) (Int 3) 1 [Pass]; Return (Some (Local 0))] |};
+    {| fparams := []; fextra := [TInt; TInt]; fret := TInt;
+       fbody := [Assign 0 (Int 0);
+                 ForRange 1 (Int 3) (Int 0) (-1)
+                   [Assign 0 (Arith Add (Arith Mult (Local 0) (Int 10)) (Local 1))];
+                 Return (Some (Local 0))] |};
+    {| fparams := []; fextra := [TInt]; fret := TInt;
+       fbody := [ForRange 0 (Int 0) (Int 3) 0 [Pass]; Return (Some (Int 0))] |}
+  ];
+|}.
+
+Example checked4 : check_program prog4 = true.
+Proof. vm_compute. reflexivity. Qed.
+
+Example run_sum_to :
+  call prog4 200 0 [VInt 5] empty_heap =
+  Ok (VInt 10, mkheap [] [[VInt 10; VBool true; VNone]; [VInt 4; VInt 10]; [VInt 2; VInt 3];
+                          [VInt 1; VInt 1]; [VInt 0; VInt 0]]).
+Proof. vm_compute. reflexivity. Qed.
+
+Example run_last : call prog4 100 1 [] empty_heap = Ok (VInt 2, empty_heap).
+Proof. vm_compute. reflexivity. Qed.
+
+Example run_down : call prog4 100 2 [] empty_heap = Ok (VInt 321, empty_heap).
+Proof. vm_compute. reflexivity. Qed.
+
+Example run_zero_step : call prog4 100 3 [] empty_heap = Exn ValueError empty_heap.
+Proof. vm_compute. reflexivity. Qed.
+
+(** A [print] of an object is outside this slice:
+    <<
+    def show(n: Node) -> None:
+        print(n)
+    >> *)
+Example rejects_print_object :
+  check_program {| classes := [node];
+                   funcs := [{| fparams := [TClass 0]; fextra := []; fret := TNone;
+                                fbody := [Print [Local 0]] |}] |}
   = false.
 Proof. vm_compute. reflexivity. Qed.

@@ -30,7 +30,7 @@ Inductive sub : ty -> ty -> Prop :=
 | Sub_NoneOpt c : sub TNone (TOptional c).
 
 (** The class of each object in the heap. Classes never change, so this only grows. *)
-Definition tags (h : heap) : list nat := map fst h.
+Definition tags (h : heap) : list nat := map fst (objs h).
 
 (** [has_type tg v t]: [v] is a value of [t] in a heap whose objects have the classes [tg]. *)
 Inductive has_type (tg : list nat) : value -> ty -> Prop :=
@@ -75,6 +75,9 @@ Definition is_class (t : ty) : bool :=
 (** The narrowing after [x = e], [e] of type [t]: [x] is not None when [t] is a class. *)
 Definition assign_narrow (x : nat) (t : ty) (n : list nat) : list nat :=
   (if is_class t then [x] else []) ++ remove Nat.eq_dec x n.
+
+(** What [print] takes here: [int], [bool] and [None] values. *)
+Definition printable (t : ty) : Prop := t = TInt \/ t = TBool \/ t = TNone.
 
 Section Rules.
 
@@ -170,6 +173,17 @@ Inductive wt_stmt (ret : ty) : loop_ctx -> list nat -> stmt -> list nat -> bool 
     wt_stmts ret (Some (inv, inv)) (narrow true c ++ inv) body nb ab ->
     (ab = true \/ incl inv nb) ->
     wt_stmt ret lp n (While c body) inv false
+| WT_ForRange lp n inv x a b step body nb ab :
+    nth_error locals x = Some TInt ->
+    wt_expr n a TInt -> wt_expr n b TInt ->
+    incl inv n -> ~ In x inv ->
+    wt_stmts ret (Some (inv, inv)) inv body nb ab ->
+    (ab = true \/ incl inv nb) ->
+    wt_stmt ret lp n (ForRange x a b step body) inv false
+| WT_Print lp n args ts :
+    Forall2 (wt_expr n) args ts ->
+    Forall printable ts ->
+    wt_stmt ret lp n (Print args) n false
 | WT_ReturnNone lp n n' :
     sub TNone ret ->
     wt_stmt ret lp n (Return None) n' true
@@ -244,7 +258,7 @@ Definition store_ok (tg : list nat) (locals : list ty) (st : store) : Prop :=
 
 (** Every object holds values of its class's field types. *)
 Definition heap_ok (cl : list cls) (h : heap) : Prop :=
-  forall l c vs, nth_error h l = Some (c, vs) ->
+  forall l c vs, nth_error (objs h) l = Some (c, vs) ->
     exists k, nth_error cl c = Some k /\ Forall2 (has_type (tags h)) vs (cfields k).
 
 (** The locals in [n] hold objects (are not None). *)

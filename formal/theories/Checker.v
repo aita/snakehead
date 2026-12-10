@@ -108,6 +108,8 @@ Section StmtInd.
   Hypothesis HExprStmt : forall e, P (ExprStmt e).
   Hypothesis HIf : forall c s1 s2, Forall P s1 -> Forall P s2 -> P (If c s1 s2).
   Hypothesis HWhile : forall c body, Forall P body -> P (While c body).
+  Hypothesis HForRange : forall x lo hi step body, Forall P body -> P (ForRange x lo hi step body).
+  Hypothesis HPrint : forall args, P (Print args).
   Hypothesis HReturn : forall e, P (Return e).
   Hypothesis HRaise : forall x, P (Raise x).
   Hypothesis HTry : forall body hs orelse fin,
@@ -134,6 +136,8 @@ Section StmtInd.
     | ExprStmt e => HExprStmt e
     | If c s1 s2 => HIf c s1 s2 (go s1) (go s2)
     | While c body => HWhile c body (go body)
+    | ForRange x a b step body => HForRange x a b step body (go body)
+    | Print args => HPrint args
     | Return e => HReturn e
     | Raise x => HRaise x
     | Try body hs orelse fin => HTry body hs orelse fin (go body) (goh hs) (go orelse) (go fin)
@@ -179,6 +183,7 @@ Fixpoint assigned_stmt (s : stmt) : list nat :=
   | Assign x _ => [x]
   | If _ s1 s2 => go s1 ++ go s2
   | While _ body => go body
+  | ForRange x _ _ _ body => x :: go body
   | Try body hs orelse fin =>
     go body ++ concat (map (fun hd => go (snd hd)) hs) ++ go orelse ++ go fin
   | _ => []
@@ -196,6 +201,28 @@ Definition loop_inv (n : list nat) (body : list stmt) : list nat :=
 
 Lemma loop_inv_incl n body : incl (loop_inv n body) n.
 Proof. intros x Hx. unfold loop_inv in Hx. apply filter_In in Hx. tauto. Qed.
+
+(** A [for] loop's: also less its variable. *)
+Definition range_inv (n : list nat) (x : nat) (body : list stmt) : list nat :=
+  filter (fun y => negb (Nat.eqb y x)) (loop_inv n body).
+
+Lemma range_inv_incl n x body : incl (range_inv n x body) n.
+Proof.
+  intros y Hy. unfold range_inv in Hy. apply filter_In in Hy as [Hy _].
+  apply loop_inv_incl in Hy. exact Hy.
+Qed.
+
+Lemma range_inv_notin n x body : ~ In x (range_inv n x body).
+Proof.
+  intro Hx. unfold range_inv in Hx. apply filter_In in Hx as [_ Hx].
+  rewrite Nat.eqb_refl in Hx. discriminate.
+Qed.
+
+Definition printable_b (t : ty) : bool :=
+  match t with TInt | TBool | TNone => true | _ => false end.
+
+Lemma printable_b_sound t : printable_b t = true -> printable t.
+Proof. unfold printable. destruct t; simpl; try discriminate; auto. Qed.
 
 Section Check.
 
@@ -440,6 +467,21 @@ Definition loop_lc (lp : loop_ctx) : list nat := match lp with Some (lc, _) => l
 Definition handlers_ok (nj : list nat) (rs : list (list nat * bool)) : bool :=
   forallb (fun r => snd r || incl_b nj (fst r)) rs.
 
+Definition print_ok (n : list nat) (args : list expr) : bool :=
+  forallb (fun a => match check_expr n a with Some t => printable_b t | None => false end) args.
+
+Lemma print_ok_sound n args :
+  print_ok n args = true ->
+  exists ts, Forall2 (wt_expr cl sg locals n) args ts /\ Forall printable ts.
+Proof.
+  induction args as [| a args IH]; simpl; intro H.
+  - exists []. split; constructor.
+  - apply andb_true_iff in H as [Ha Hr].
+    destruct (check_expr n a) as [t |] eqn:E; try discriminate.
+    destruct (IH Hr) as (ts & Hts & Hp).
+    exists (t :: ts). split; constructor; auto using check_expr_sound, printable_b_sound.
+Qed.
+
 Section Stmt.
 
 Variable ret : ty.
@@ -497,6 +539,19 @@ Fixpoint check_stmt (lp : loop_ctx) (n : list nat) (s : stmt) : option (list nat
       | None => None
       end
     else None
+  | ForRange x a b step body =>
+    let inv := range_inv n x body in
+    match nth_error locals x with
+    | Some TInt =>
+      if check_against n a TInt && check_against n b TInt then
+        match go (Some (inv, inv)) inv body with
+        | Some (nb, ab) => if ab || incl_b inv nb then Some (inv, false) else None
+        | None => None
+        end
+      else None
+    | _ => None
+    end
+  | Print args => if print_ok n args then Some (n, false) else None
   | Return None => if subb TNone ret then Some (n, true) else None
   | Return (Some e) => if check_against n e ret then Some (n, true) else None
   | Raise _ => Some (n, true)
@@ -586,6 +641,19 @@ Lemma check_stmt_unfold lp n s :
       | None => None
       end
     else None
+  | ForRange x a b step body =>
+    let inv := range_inv n x body in
+    match nth_error locals x with
+    | Some TInt =>
+      if check_against n a TInt && check_against n b TInt then
+        match check_stmts (Some (inv, inv)) inv body with
+        | Some (nb, ab) => if ab || incl_b inv nb then Some (inv, false) else None
+        | None => None
+        end
+      else None
+    | _ => None
+    end
+  | Print args => if print_ok n args then Some (n, false) else None
   | Return None => if subb TNone ret then Some (n, true) else None
   | Return (Some e) => if check_against n e ret then Some (n, true) else None
   | Raise _ => Some (n, true)
@@ -679,6 +747,18 @@ Proof.
     inversion Hc. subst. econstructor; eauto using loop_inv_incl, check_against_sound,
       check_stmts_sound_of.
     apply orb_true_iff in Hab as [Hab | Hab]; [left; exact Hab | right; apply incl_b_sound; exact Hab].
+  - simpl in Hc. destruct (nth_error locals x) as [[] |] eqn:Hx; try discriminate.
+    destruct (check_against n lo TInt && check_against n hi TInt) eqn:Hab; try discriminate.
+    apply andb_true_iff in Hab as [Ha Hb].
+    destruct (check_stmts (Some (range_inv n x body, range_inv n x body)) (range_inv n x body) body)
+      as [[nb ab] |] eqn:H1; try discriminate.
+    destruct (ab || incl_b (range_inv n x body) nb) eqn:Hd; try discriminate.
+    inversion Hc. subst. econstructor; eauto using range_inv_incl, range_inv_notin,
+      check_against_sound, check_stmts_sound_of.
+    apply orb_true_iff in Hd as [Hd | Hd]; [left; exact Hd | right; apply incl_b_sound; exact Hd].
+  - destruct (print_ok n args) eqn:Hp; try discriminate.
+    destruct (print_ok_sound n args Hp) as (ts & Hts & Hpr).
+    inversion Hc. subst. econstructor; eauto.
   - destruct e as [e |].
     + destruct (check_against n e ret) eqn:He; try discriminate.
       inversion Hc. subst. constructor. apply check_against_sound. exact He.

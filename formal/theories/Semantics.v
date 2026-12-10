@@ -37,7 +37,17 @@ Definition update (st : store) (x : nat) (v : value) : store :=
 (** An object: its class and its fields' values. *)
 Definition obj : Type := (nat * list value)%type.
 
-Definition heap : Type := list obj.
+(** The objects, and what [print] wrote (each call's values, the newest first). *)
+Record heap : Type := mkheap {
+  objs : list obj;
+  out : list (list value);
+}.
+
+Definition empty_heap : heap := mkheap [] [].
+
+Definition alloc (h : heap) (o : obj) : heap := mkheap (objs h ++ [o]) (out h).
+
+Definition emit (h : heap) (vs : list value) : heap := mkheap (objs h) (vs :: out h).
 
 (** How an evaluation ends: a result, an exception (with the heap it left), fuel run out, or
     stuck. *)
@@ -143,7 +153,7 @@ Fixpoint bind_args (i : nat) (vs : list value) (st : store) : store :=
 Definition read_field (h : heap) (o : value) (i : nat) : outcome value :=
   match o with
   | VRef l =>
-    match nth_error h l with
+    match nth_error (objs h) l with
     | Some (_, vs) =>
       match nth_error vs i with
       | Some v => Ok v
@@ -157,9 +167,10 @@ Definition read_field (h : heap) (o : value) (i : nat) : outcome value :=
 Definition write_field (h : heap) (o : value) (i : nat) (v : value) : outcome heap :=
   match o with
   | VRef l =>
-    match nth_error h l with
+    match nth_error (objs h) l with
     | Some (c, vs) =>
-      if Nat.ltb i (length vs) then Ok (set_nth h l (c, set_nth vs i v)) else Stuck
+      if Nat.ltb i (length vs) then Ok (mkheap (set_nth (objs h) l (c, set_nth vs i v)) (out h))
+      else Stuck
     | None => Stuck
     end
   | _ => Stuck
@@ -237,7 +248,7 @@ Fixpoint eval_expr (fuel : nat) (st : store) (h : heap) (e : expr) {struct fuel}
       let* (vs, h1) := eval_args fuel' st h args in
       match nth_error (classes p) c with
       | Some k =>
-        if Nat.eqb (length vs) (length (cfields k)) then Ok (VRef (length h1), h1 ++ [(c, vs)])
+        if Nat.eqb (length vs) (length (cfields k)) then Ok (VRef (length (objs h1)), alloc h1 (c, vs))
         else Stuck
       | None => Stuck
       end
@@ -313,6 +324,28 @@ with exec_stmt (fuel : nat) (st : store) (h : heap) (s : stmt) {struct fuel} : o
         end
       | _ => Stuck
       end)
+    | ForRange x a b step body =>
+      bind_s st (eval_expr fuel' st h a) (fun '(va, h1) =>
+      bind_s st (eval_expr fuel' st h1 b) (fun '(vb, h2) =>
+      match va, vb with
+      | VInt i, VInt j =>
+        if Z.eqb step 0 then Ok (RRaise ValueError st h2)  (** range() arg 3 must not be zero *)
+        else if (if Z.ltb 0 step then Z.ltb i j else Z.ltb j i) then
+          let* r := exec_stmts fuel' (update st x (VInt i)) h2 body in
+          match r with
+          | RNormal st' h' | RContinue st' h' =>
+            (** the next value: the bounds are values now, so evaluating them again is idle *)
+            exec_stmt fuel' st' h' (ForRange x (Int (i + step)) (Int j) step body)
+          | RBreak st' h' => Ok (RNormal st' h')
+          | RReturn v st' h' => Ok (RReturn v st' h')
+          | RRaise x' st' h' => Ok (RRaise x' st' h')
+          end
+        else Ok (RNormal st h2)
+      | _, _ => Stuck
+      end))
+    | Print args =>
+      bind_s st (eval_args fuel' st h args) (fun '(vs, h1) =>
+      Ok (RNormal st (emit h1 vs)))
     | Return None => Ok (RReturn VNone st h)
     | Return (Some e) =>
       bind_s st (eval_expr fuel' st h e) (fun '(v, h1) =>

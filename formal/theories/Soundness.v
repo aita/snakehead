@@ -167,38 +167,44 @@ Section Objects.
 
 Variable cl : list cls.
 
-Lemma tags_app h o : tags (h ++ [o]) = tags h ++ [fst o].
-Proof. unfold tags. rewrite map_app. reflexivity. Qed.
+Lemma tags_alloc h o : tags (alloc h o) = tags h ++ [fst o].
+Proof. unfold tags, alloc. simpl. rewrite map_app. reflexivity. Qed.
+
+Lemma tags_emit h vs : tags (emit h vs) = tags h.
+Proof. reflexivity. Qed.
+
+Lemma heap_ok_emit h vs : heap_ok cl h -> heap_ok cl (emit h vs).
+Proof. intros H. exact H. Qed.
 
 Lemma alloc_ok h c k vs :
   heap_ok cl h ->
   nth_error cl c = Some k ->
   Forall2 (has_type (tags h)) vs (cfields k) ->
-  heap_ok cl (h ++ [(c, vs)]) /\
-  extends (tags h) (tags (h ++ [(c, vs)])) /\
-  has_type (tags (h ++ [(c, vs)])) (VRef (length h)) (TClass c).
+  heap_ok cl (alloc h (c, vs)) /\
+  extends (tags h) (tags (alloc h (c, vs))) /\
+  has_type (tags (alloc h (c, vs))) (VRef (length (objs h))) (TClass c).
 Proof.
   intros Hh Hc Hvs.
-  assert (He : extends (tags h) (tags (h ++ [(c, vs)]))).
-  { rewrite tags_app. eexists. reflexivity. }
+  assert (He : extends (tags h) (tags (alloc h (c, vs)))).
+  { rewrite tags_alloc. eexists. reflexivity. }
   split; [| split; [exact He |]].
-  - intros l c' vs' Hl.
-    destruct (Nat.lt_ge_cases l (length h)) as [Hlt | Hge].
+  - intros l c' vs' Hl. unfold alloc in Hl. simpl in Hl.
+    destruct (Nat.lt_ge_cases l (length (objs h))) as [Hlt | Hge].
     + rewrite nth_error_app1 in Hl by exact Hlt.
       destruct (Hh l c' vs' Hl) as (k' & Hk' & Hf). eauto with ext.
     + rewrite nth_error_app2 in Hl by exact Hge.
-      destruct (l - length h) as [| n]; simpl in Hl.
+      destruct (l - length (objs h)) as [| n]; simpl in Hl.
       * inversion Hl. subst. eauto with ext.
       * destruct n; discriminate.
-  - constructor. rewrite tags_app. rewrite nth_error_app2; unfold tags; rewrite length_map; auto.
+  - constructor. rewrite tags_alloc. rewrite nth_error_app2; unfold tags; rewrite length_map; auto.
     rewrite Nat.sub_diag. reflexivity.
 Qed.
 
 Lemma tags_lookup h l c :
-  nth_error (tags h) l = Some c -> exists vs, nth_error h l = Some (c, vs).
+  nth_error (tags h) l = Some c -> exists vs, nth_error (objs h) l = Some (c, vs).
 Proof.
-  unfold tags. revert l. induction h as [| [c' vs] h IH]; intros [| l] H; simpl in *;
-    try discriminate.
+  unfold tags. destruct h as [os out]. simpl. revert l.
+  induction os as [| [c' vs] os IH]; intros [| l] H; simpl in *; try discriminate.
   - inversion H. subst. eauto.
   - auto.
 Qed.
@@ -231,12 +237,11 @@ Proof.
   assert (Hi : Nat.ltb i (length vs) = true).
   { apply Nat.ltb_lt. apply nth_error_Some. congruence. }
   rewrite Hi. simpl.
-  assert (Hlen : l < length h). { apply nth_error_Some. congruence. }
-  assert (Htags : tags (set_nth h l (c, set_nth vs i v)) = tags h).
-  { unfold tags. rewrite map_set_nth. simpl. apply set_nth_same.
-    exact Hl. }
+  assert (Hlen : l < length (objs h)). { apply nth_error_Some. congruence. }
+  assert (Htags : tags (mkheap (set_nth (objs h) l (c, set_nth vs i v)) (out h)) = tags h).
+  { unfold tags. simpl. rewrite map_set_nth. simpl. apply set_nth_same. exact Hl. }
   split; [| exact Htags].
-  intros l' c' vs' Hl'. rewrite Htags.
+  intros l' c' vs' Hl'. rewrite Htags. simpl in Hl'.
   rewrite nth_error_set_nth in Hl' by exact Hlen.
   destruct (Nat.eqb l' l) eqn:E.
   - inversion Hl'. subst. exists k. split; auto. eapply Forall2_set_nth; eauto.
@@ -276,6 +281,14 @@ Proof.
   - destruct t; simpl in Hy; try contradiction.
     destruct Hy as [<- | []]. rewrite Nat.eqb_refl. inversion Hv. eauto.
   - apply in_remove in Hy as [Hy Hne]. apply Nat.eqb_neq in Hne. rewrite Hne. auto.
+Qed.
+
+Lemma narrow_ok_update_notin n st x v :
+  ~ In x n -> narrow_ok n st -> narrow_ok n (update st x v).
+Proof.
+  unfold update. intros Hx Hn y Hy. destruct (Nat.eqb y x) eqn:E.
+  - apply Nat.eqb_eq in E. subst. contradiction.
+  - auto.
 Qed.
 
 Lemma bind_ok {A B : Type} (o : outcome A) (k : A -> outcome B) r :
@@ -587,6 +600,43 @@ Proof.
         -- intuition eauto with ext.
         -- intuition eauto with ext.
       * simpl. intuition eauto with ext.
+    + (* for range *)
+      match goal with
+      | Hx : nth_error locals x = Some TInt, Hni : ~ In x inv,
+        Hbody : wt_stmts _ _ _ _ _ inv body nb ab, Hd : ab = true \/ _ |- _ =>
+          rename Hx into Hxt, Hni into Hxi, Hbody into Hbd, Hd into Hdi
+      end.
+      assert (Hinv : narrow_ok inv st) by (eapply narrow_ok_incl; eauto).
+      step_s IHe h. step_s IHe h.
+      match goal with Ha : has_type _ ?va TInt, Hb : has_type _ ?vb TInt |- _ =>
+        inversion Ha; inversion Hb; subst end.
+      simpl. destruct (Z.eqb step 0); [simpl; intuition eauto with ext |].
+      lazymatch goal with |- context [if (if ?c then ?d else ?e) then _ else _] =>
+        destruct (if c then d else e) end; [| simpl; intuition eauto with ext].
+      eapply sound_bind.
+      { eapply IHss; eauto with ext.
+        - eapply store_ok_update; eauto with ext.
+        - apply narrow_ok_update_notin; auto. }
+      intros [st' h' | st' h' | st' h' | v st' h' | x' st' h'] Hr; simpl in Hr |- *.
+      * destruct Hr as (? & ? & ? & Hnb & Hab). subst ab.
+        destruct Hdi as [Hdi | Hdi]; [discriminate |].
+        eapply sound_mono.
+        { apply (IHs locals ret lp inv st' h0 h' (ForRange x (Int (n0 + step)) (Int n1) step body) inv false);
+            [eauto with ext | eapply WT_ForRange; eauto using incl_refl; constructor | auto | auto
+            | eapply narrow_ok_incl; eauto]. }
+        intros r Hr. eapply result_ok_ext; [| exact Hr]. eauto with ext.
+      * destruct Hr as (? & ? & ? & lc & lb & Hl & Hlb). injection Hl as <- <-.
+        intuition eauto with ext.
+      * destruct Hr as (? & ? & ? & lc & lb & Hl & Hlc). injection Hl as <- <-.
+        eapply sound_mono.
+        { apply (IHs locals ret lp inv st' h0 h' (ForRange x (Int (n0 + step)) (Int n1) step body) inv false);
+            [eauto with ext | eapply WT_ForRange; eauto using incl_refl; constructor | auto | auto | auto]. }
+        intros r Hr. eapply result_ok_ext; [| exact Hr]. eauto with ext.
+      * intuition eauto with ext.
+      * intuition eauto with ext.
+    + (* print *)
+      step_s IHa h. simpl. split; [assumption |]. split; [assumption |].
+      split; [eauto with ext | split; [assumption | reflexivity]].
     + simpl. split; auto. split; auto with ext. split; auto.
       eapply has_type_sub; [constructor | auto].
     + step_s IHe h. simpl. eauto with ext.
