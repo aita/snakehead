@@ -1,0 +1,36 @@
+snakehead-sourcemap 1
+file jobs_generic.cppm jobs_generic.py
+0 43 main()
+22 8 class Holder[T]:
+38 9 def __init__(self, f: F[T]) -> None:
+43 10 self.f = f
+f 39 44 9 __init__
+47 12 def get(self) -> T:
+53 13 return self.f.result()
+f 48 56 12 get
+75 16 def gather[T](fs: list[F[T]]) -> list[T]:
+80 17 return [f.result() for f in fs]
+f 76 89 16 gather
+92 20 def one[T](f: F[T]) -> T:
+98 21 return f.result()
+f 93 101 20 one
+file jobs_generic.impl.cpp jobs_generic.py
+0 43 main()
+22 24 def sq(n: int) -> int:
+27 25 return n * n
+f 23 28 24 sq
+31 28 def label(n: int) -> str:
+36 29 return "n" + str(n)
+f 32 37 28 label
+40 32 def main() -> None:
+45 33 with IPE(2) as ex:
+52 34 h = Holder(ex.submit(sq, 3))
+60 35 print(h.get())
+64 36 print(gather([ex.submit(sq, 1), ex.submit(sq, 2)]))
+77 37 print(one(ex.submit(label, 4)))
+84 38 hs = [Holder(ex.submit(label, i)) for i in range(3)]
+103 39 print([x.get() for x in hs])
+l 48 112
+114 33 with IPE(2) as ex:
+l 113 115
+f 41 117 32 main

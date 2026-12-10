@@ -703,7 +703,7 @@ and settle loc (target : ty) (t : ty) =
         Implicit.set_partial key (ty_name t);
         raise Implicit.Restart
       | _ -> ())
-    | (TList a, TList b | TSet a, TSet b | TOptional a, TOptional b | TIter a, TIter b) -> go a b
+    | (TList a, TList b | TSet a, TSet b | TOptional a, TOptional b | TIter a, TIter b | TJob a, TJob b) -> go a b
     | TDict (a, b), TDict (c, d) -> go a c; go b d
     | _ -> () in
   go target t
@@ -835,7 +835,7 @@ let rec unify ~unknown ~bind ~leaf (p : ty) (t : ty) =
   let unify = unify ~unknown ~bind ~leaf in
   match (p, t) with
   | TVar n, _ when unknown n -> bind n t
-  | (TList p, TList t | TTupleOf p, TTupleOf t | TSet p, TSet t | TFrozenSet p, TFrozenSet t | TOptional p, TOptional t | TIter p, TIter t) -> unify p t
+  | (TList p, TList t | TTupleOf p, TTupleOf t | TSet p, TSet t | TFrozenSet p, TFrozenSet t | TOptional p, TOptional t | TIter p, TIter t | TJob p, TJob t) -> unify p t
   | TDict (p, q), TDict (t, u) -> unify p t; unify q u
   | TDictView (w, p, q), TDictView (w', t, u) when w = w' -> unify p t; unify q u
   | (TTuple ps, TTuple ts | TUnion ps, TUnion ts) when List.length ps = List.length ts -> List.iter2 unify ps ts

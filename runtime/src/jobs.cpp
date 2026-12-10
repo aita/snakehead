@@ -11,6 +11,18 @@
 //   by the collector, so it is not a global lock on the program's code.
 // - result() of a job still queued takes it out of the queue and runs it on the caller's thread,
 //   rather than waiting behind the jobs before it.
+// - A worker the system refuses to start (a process's or a container's limit on threads) is no
+//   error: std::thread would throw, which the runtime (built without exceptions) cannot catch, so
+//   workers are started with the system's own call (WorkerThread), which says whether it started.
+//   The job stays queued for the pool's running workers, or, with none running, runs at once on
+//   the caller's thread, as in the 0-worker mode. (CPython raises RuntimeError("can't start new
+//   thread") from the submit; Snakehead's runtime has no catchable error there, and a job run on
+//   the caller's thread gives the same result.)
+// - A submit that finds more than max_queued jobs waiting in the queues runs the oldest of its own
+//   pool's on the caller's thread before it returns (as result() of a queued job would): a
+//   fan-out of many more jobs than workers (60000 submits in a loop) then never holds more than
+//   about max_queued queued jobs' heaps, each with a heap id of its own once its arguments
+//   allocate (SPEC.md 5.3 J2: about 16k ids).
 // - shutdown(wait=True) waits until every job of the executor has ended, then stops and joins its
 //   workers; shutdown(wait=False) lets the workers stop once the queue is empty.
 // - At exit the program waits until every job submitted has ended, the queued ones included (as
@@ -27,6 +39,17 @@
 #include <condition_variable>
 #include <thread>
 #include <vector>
+#if defined(_WIN32)
+#ifndef WIN32_LEAN_AND_MEAN
+#define WIN32_LEAN_AND_MEAN
+#endif
+#ifndef NOMINMAX
+#define NOMINMAX
+#endif
+#include <windows.h>
+#else
+#include <pthread.h>
+#endif
 #endif
 
 #include "snakehead/jobs.hpp"
@@ -177,7 +200,40 @@ std::int32_t default_threads()
 
 // -- the pools --------------------------------------------------------------------------------
 
+#if !defined(__EMSCRIPTEN__)
+// The jobs waiting in every pool's queue, past which a submit runs one of them itself (above).
+constexpr std::int64_t max_queued = 4096;
+std::atomic<std::int64_t> queued_jobs{0};
+#endif
+
 }  // namespace
+
+#if !defined(__EMSCRIPTEN__)
+// A worker thread, started with the system's own call (see the top of the file): start() says
+// whether the system started it.
+struct WorkerThread {
+#if defined(_WIN32)
+    HANDLE handle = nullptr;
+    static DWORD WINAPI entry(LPVOID data);
+    bool start(Pool* p)
+    {
+        handle = CreateThread(nullptr, 0, &entry, p, 0, nullptr);
+        return handle != nullptr;
+    }
+    void join()
+    {
+        WaitForSingleObject(handle, INFINITE);
+        CloseHandle(handle);
+        handle = nullptr;
+    }
+#else
+    pthread_t handle{};
+    static void* entry(void* data);
+    bool start(Pool* p) { return pthread_create(&handle, nullptr, &entry, p) == 0; }
+    void join() { pthread_join(handle, nullptr); }
+#endif
+};
+#endif
 
 struct Pool {
 #if !defined(__EMSCRIPTEN__)
@@ -186,7 +242,7 @@ struct Pool {
     std::condition_variable drained;   // the last unfinished job ended
     JobState* head = nullptr;          // the queue, oldest first
     JobState* tail = nullptr;
-    std::vector<std::thread> workers;
+    std::vector<WorkerThread> workers;
     std::uint32_t idle = 0;            // workers waiting for a job
     std::uint32_t wakeups = 0;         // of those, the ones notified that have not woken yet
     std::uint32_t unfinished = 0;      // jobs given to the pool that have not ended
@@ -219,6 +275,7 @@ void unlink(Pool& p, JobState* s)
     (s->next != nullptr ? s->next->prev : p.tail) = s->prev;
     s->prev = s->next = nullptr;
     s->queued = false;
+    queued_jobs.fetch_sub(1, std::memory_order_relaxed);
 }
 
 // A job of the pool's ended on the thread that took it from the queue.
@@ -256,10 +313,28 @@ void worker(Pool* p)
     }
 }
 
+}  // namespace
+
+#if defined(_WIN32)
+DWORD WINAPI WorkerThread::entry(LPVOID data)
+{
+    worker(static_cast<Pool*>(data));
+    return 0;
+}
+#else
+void* WorkerThread::entry(void* data)
+{
+    worker(static_cast<Pool*>(data));
+    return nullptr;
+}
+#endif
+
+namespace {
+
 // Every job given to the pool ended, then its workers stopped and joined.
 void stop_and_join(Pool& p)
 {
-    std::vector<std::thread> workers;
+    std::vector<WorkerThread> workers;
     {
         std::unique_lock<std::mutex> hold(p.lock);
         p.drained.wait(hold, [&p] { return p.unfinished == 0; });
@@ -267,7 +342,7 @@ void stop_and_join(Pool& p)
         workers.swap(p.workers);
     }
     p.work.notify_all();
-    for (std::thread& t : workers)
+    for (WorkerThread& t : workers)
         t.join();
 }
 
@@ -327,16 +402,20 @@ void start_job(Pool* pool, JobState* s)
         return;
     }
     Pool& p = *pool;
+    JobState* help = nullptr;   // a job this submit runs itself: its own (no worker), or the oldest queued
+    bool queued = false;
     {
         std::lock_guard<std::mutex> hold(p.lock);
         const std::int32_t limit = limit_of(p);
         if (!p.stopping && limit > 0) {
+            queued = true;
             s->pool = pool;
             s->queued = true;
             s->prev = p.tail;
             (p.tail != nullptr ? p.tail->next : p.head) = s;
             p.tail = s;
             ++p.unfinished;
+            const std::int64_t waiting = queued_jobs.fetch_add(1, std::memory_order_relaxed) + 1;
             // a waiting worker not notified yet takes it; else a new worker, up to the limit
             // (else the busy workers come to it)
             if (p.idle > p.wakeups) {
@@ -351,10 +430,30 @@ void start_job(Pool* pool, JobState* s)
                         std::atexit(&stop_pools);
                     }
                 }
-                p.workers.emplace_back(&worker, &p);
+                WorkerThread t;
+                if (t.start(&p)) {
+                    p.workers.push_back(t);
+                } else if (p.workers.empty()) {
+                    // the system refused the thread and no worker runs: the job runs here
+                    unlink(p, s);
+                    s->pool = nullptr;
+                    --p.unfinished;
+                    queued = false;
+                }
             }
-            return;
+            if (queued && waiting > max_queued && p.head != nullptr) {
+                help = p.head;   // the oldest first, as a worker would take it
+                unlink(p, help);
+            }
         }
+    }
+    if (queued) {
+        if (help != nullptr) {   // (as wait_job runs a queued job)
+            const RunEnd end = run_job(help);
+            job_ended(p, help);
+            finish_here(end);
+        }
+        return;
     }
     // (no threads (the default pool at 0), or submitted after the program began to exit, from an
     // exit handler: run here)

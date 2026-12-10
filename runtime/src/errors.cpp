@@ -381,6 +381,12 @@ void gc_failed(snakehead::gc::Status status)
 {
     switch (status) {
     case snakehead::gc::Status::out_of_memory:
+        // a heap with no id: more heaps alive at once than the collector's side table names
+        // (SPEC.md 5.3 J2: jobs' heaps whose results are never taken, among them)
+        if (snakehead::gc::current_heap().records != nullptr && snakehead::gc::current_heap().state.id == 0)
+            fatal(Fatal::memory, "out of heap ids: more than 16k heaps are alive at once (each job whose "
+                                 "arguments or work allocate has one until its result is taken or its Future "
+                                 "is let go of: SPEC.md 5.3 J2)");
         fatal(Fatal::memory, "out of memory");   // (SPEC.md 4.3: exhaustion is not catchable)
     case snakehead::gc::Status::in_finalizer:
         finalizer_misuse("allocates");

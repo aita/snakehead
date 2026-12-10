@@ -4414,7 +4414,9 @@ a thread and a heap of its own, under CPython's own names, a subset of `concurre
   is the same each time (`tests/cases/jobs_ordered.py`). CPython's other parameters
   (`thread_name_prefix`, `initializer`, `initargs`) are rejected, and so are `map()`,
   `shutdown(cancel_futures=...)`, CPython's other executors and `concurrent.interpreters`.
-  `import concurrent.futures` is rejected too: the names are imported from it.
+  `import concurrent.futures` is rejected too: the names are imported from it (`as` other names
+  too). A module or package of the program named `snakehead` (or `concurrent`) is an error that
+  asks to rename it: it would hide the support package.
 - **`executor.shutdown(wait=True)`** (`JobOp "shutdown"`): later submits raise CPython's
   `RuntimeError("cannot schedule new futures after shutdown")`; with `wait`, the executor's jobs,
   queued ones too, are waited for and its workers joined. **`with InterpreterPoolExecutor(...) as
@@ -4425,7 +4427,9 @@ a thread and a heap of its own, under CPython's own names, a subset of `concurre
   executor first; a `snakehead::Future<R>*`), `R` being what `f` returns. `f` is a
   module-level function of the program, named directly: not a lambda, nested function, method,
   function value, generic, generator or `async def`. It takes positional parameters only, and
-  every argument is given. Each parameter is **sendable**: int, float, bool, str, None, a
+  every argument is given, each on its own (`submit(f, *xs)` is rejected). `Future[T]` is matched
+  against type parameters as any generic type is: `Holder(ex.submit(f, x))` of a
+  `class Holder[T]` whose constructor takes a `Future[T]` infers `T` (`tests/cases/jobs_generic.py`). Each parameter is **sendable**: int, float, bool, str, None, a
   fixed-width number, an Enum, a Literal, or a tuple (`tuple[T, ...]` too) or union of those. Anything else is rejected,
   and the error says why (a list can be changed, a class instance is shared, and so on). Since `f`
   must be named at the submit, no wrapper can forward a function to it.
@@ -4453,7 +4457,14 @@ a thread and a heap of its own, under CPython's own names, a subset of `concurre
   started on demand up to `max_workers`, oldest job first) runs the call in a guarded call with the
   job's heap current, then seals that heap (`gc::seal_heap`: one full collection, and the free
   lists made ready to splice). `result()` of a job no worker has taken yet runs it on the caller's
-  thread instead of waiting.
+  thread instead of waiting. Workers are started with `pthread_create` or `CreateThread`, not
+  `std::thread`, whose `std::system_error` the runtime (built without exceptions) could not catch:
+  a thread the system refuses (a process's or a container's limit) leaves the job to the pool's
+  running workers, or, with none, runs it at once on the caller's thread, as the 0-worker mode
+  does (CPython raises `RuntimeError("can't start new thread")` from the submit; the result is the
+  same). A submit that finds more than 4096 jobs queued runs the oldest of its pool's itself
+  before it returns, so a fan-out of many more jobs than workers holds at most about 4096 queued
+  jobs' heaps (and heap ids: SPEC.md 5.3 J2).
 - **`future.result()`** waits for the job. The first time, the caller's heap adopts the job's heap
   (`gc::adopt_heap`: O(pages), allowed while marking or sweeping), so what the job built is
   handed over as it is, without a copy; a sendable result (`detail::is_sendable`) with no
@@ -4473,25 +4484,36 @@ a thread and a heap of its own, under CPython's own names, a subset of `concurre
   pages that hold objects (SPEC.md 5.3 J2: what those cost is open). A program waits for its jobs,
   queued ones too, before it exits, as CPython waits for its threads and `concurrent.futures` for
   its pending work.
-- **Under CPython** (`cpython-compat/snakehead/futures.py`): CPython 3.14's own class runs a job in
-  a sub-interpreter, which returns only what it can share or pickle, and CPython before 3.14 has
-  none. So `cpython-compat/sitecustomize.py` (run at startup when the support package is on
-  `PYTHONPATH`) puts a `ThreadPoolExecutor` subclass in `concurrent.futures` in its place, on
-  every version: the same constructor, `max_workers=None` and `SNAKEHEAD_MAX_WORKERS` as compiled
-  (0: each job at its submit), and `result()` of a queued job run on the caller's thread
-  (SPEC.md 8.1 item 29).
+- **Under CPython** (`cpython-compat/_snakehead_futures.py`, re-exported as `snakehead.futures`):
+  CPython 3.14's own class runs a job in a sub-interpreter, which returns only what it can share
+  or pickle, and CPython before 3.14 has none. So `cpython-compat/sitecustomize.py` (run at
+  startup when the support package is on `PYTHONPATH`) puts a `ThreadPoolExecutor` subclass in
+  `concurrent.futures` in its place, on every version: the same constructor, `max_workers=None`
+  and `SNAKEHEAD_MAX_WORKERS` as compiled (0: each job at its submit), and `result()` of a queued
+  job run on the caller's thread (SPEC.md 8.1 item 29). Programs keep CPython's spelling
+  (`from concurrent.futures import ...`), so the hook must hold wherever CPython loads the module:
+  it imports nothing at startup (a module beside the program still shadows a standard one); a
+  finder stays first on `sys.meta_path` and gives the standard `concurrent.futures` a loader that
+  installs the class each time the module is loaded (so `importlib.util.find_spec` first, or an
+  import again after the module left `sys.modules`, still get it); a `concurrent.futures` already
+  loaded when it runs (a `.pth` file imported it) gets the class at its first attribute read (a
+  module `__getattr__`); the implementation is loaded by its path under a private name, so a
+  program's own `snakehead.py` or `concurrent/` neither stands in for it nor is patched.
+  `python -S` and `-I` run no sitecustomize: there the class is CPython's own, or missing before
+  3.14, as without the support package.
 - **The model** (SPEC.md 5.3): a job behaves like a sub-interpreter (J1);
   sendable values are copied in and the result adopted (J2), as built. **Not built:** J3, module
   globals of sendable types copied when the job starts (writes never reaching the caller, module
   top levels not run again). Until then the check above stands: a job reads no module variable
   but a constant, and assigns none. Whether a job may assign a global once J3 is built is open
   (J4).
-- **Tests**: `tests/cases/jobs_basic.py`, `jobs_many.py` and `jobs_ordered.py` (corpus and golden), `tests/rejects/job_*.py`,
+- **Tests**: `tests/cases/jobs_basic.py`, `jobs_many.py`, `jobs_ordered.py` and `jobs_generic.py` (corpus and golden), `tests/rejects/job_*.py`,
   `executor_*.py` and `future_cancel.py`, `tests/corpus/mandel_jobs.py`, `tests/runtime/jobs_executor.cpp` (an executor's
   limit, shutdown, its errors and the 0-worker mode), `jobs_threads.cpp` (48 jobs while the main thread
   collects), `jobs_output.cpp` (print and faults on many threads; also run with
   `runtime_test.py --tsan`), `jobs_heaps.cpp` (100k jobs with no collection, states and memory
-  bounded), `jobs_pool.cpp`, `jobs_deterministic.cpp`, `jobs_shutdown.cpp` and
+  bounded), `jobs_backlog.cpp` (20000 queued jobs with str arguments behind one busy worker: the
+  queued jobs bounded), `jobs_pool.cpp`, `jobs_deterministic.cpp`, `jobs_shutdown.cpp` and
   `runtime/tests/gc/test_gc_adopt.cpp`, and `tests/cpython-compat` (the support package's executor).
 
 ## The formatter

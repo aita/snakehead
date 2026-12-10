@@ -37,6 +37,9 @@ module;
 #endif
 #if !defined(__EMSCRIPTEN__)
 #include <thread>
+#if !defined(_WIN32)
+#include <pthread.h>   // jobs.cpp's worker threads (WorkerThread)
+#endif
 #endif
 #if defined(__EMSCRIPTEN__)
 #include <emscripten.h>

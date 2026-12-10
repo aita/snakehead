@@ -1,4 +1,4 @@
-# error: 6:12: import of asyncio: Snakehead does not support the module asyncio (use concurrent.futures.InterpreterPoolExecutor, or async def and await of a host API's awaitables)
+# error: 6:12: import of asyncio: Snakehead does not support the module asyncio (write `from concurrent.futures import InterpreterPoolExecutor, Future`, or use async def and await of a host API's awaitables)
 """import asyncio inside a function: no asyncio or threading."""
 
 

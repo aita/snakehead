@@ -33,7 +33,8 @@ def mypy(files: list[Path], cwd: Path, extra_path: list[Path]) -> tuple[bool, st
 def main() -> int:
     groups: list[tuple[str, list[Path], Path, list[Path]]] = [
         ("cpython-compat/snakehead", [ROOT / "cpython-compat" / "snakehead" / "__init__.py", ROOT / "cpython-compat" / "snakehead" / "reflect.py",
-                                      ROOT / "cpython-compat" / "snakehead" / "futures.py"], ROOT, []),
+                                      ROOT / "cpython-compat" / "snakehead" / "futures.py",
+                                      ROOT / "cpython-compat" / "_snakehead_futures.py"], ROOT, []),
         ("corpus", sorted((ROOT / "tests" / "corpus").glob("*.py")), ROOT, []),
         ("tests/cases", sorted((ROOT / "tests" / "cases").glob("*.py")), ROOT, []),
     ]

@@ -611,6 +611,11 @@ and load_unit ?(again = false) st (u : unit_) =
         (* a module of a package beside the program that is not there: say so here *)
         let first = List.hd (String.split_on_char '.' absolute) in
         let in_package = first <> absolute && (find_file st first <> None || is_namespace st first) in
+        (* a module of the program's named snakehead would hide the support package (under
+           CPython too): rename it, as one named like an unsupported module (Stdmods) *)
+        if level = 0 && first = "snakehead" && not !std_importer && (find_file st first <> None || is_namespace st first) then
+          error s.sloc "from %s import ...: a module of the program is named snakehead (%s), the name of Snakehead's support package, which it would hide: rename it"
+            absolute (rel_path first (find_file st first |> Option.map snd |> Option.value ~default:true));
         if level = 0 && (is_builtin st absolute || (missing && not in_package)) then begin
           List.iter (fun (a : A.alias) -> if a.aname <> "*" then bound_at s true (Option.value a.asname ~default:a.aname)) names;
           [ s ]

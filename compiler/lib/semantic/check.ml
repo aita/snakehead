@@ -3048,6 +3048,10 @@ and executor_submit fs loc (ex : expr) (args : A.expr list) (kws : A.keyword lis
     List.iter (fun (p : param) ->
         if p.pkind = VarArgs || p.pkind = KwOnly then
           error fa.loc "submit() of %s: its parameter %s is not positional (not supported yet)" fn.name p.pname) ps;
+    List.iter (fun (a : A.expr) ->
+        match a.desc with
+        | A.Starred _ -> error a.loc "submit(%s, *args): unpacking arguments at a submit is not supported yet; pass each argument" fn.name
+        | _ -> ()) rest;
     if List.length rest <> List.length ps then
       error loc "submit(%s, ...) passes %d argument(s); %s takes %d (each is passed, defaults are not used yet)" fn.name
         (List.length rest) fn.name (List.length ps);
@@ -7956,7 +7960,10 @@ let import_names menv modname (names : A.alias list) =
         | _ -> false in
       if modname = "enum" && not ok then
         error a.alias_loc "from enum import %s is not supported yet (only Enum, IntEnum, StrEnum, Flag, IntFlag and auto)" a.aname;
-      if not ok || a.asname <> None then begin
+      (* (concurrent.futures's two names may be imported `as` another: they are found by what they
+         are bound to, GTyping) *)
+      let aliased = a.asname <> None && modname <> "concurrent.futures" in
+      if not ok || aliased then begin
         let builtin = List.mem (List.hd (String.split_on_char '.' modname)) [ "random"; "sys"; "typing"; "dataclasses"; "collections"; "enum"; "types"; "concurrent"; "snakehead" ] in
         if modname = "snakehead" then
           if a.aname = "cpp" then
@@ -7967,7 +7974,7 @@ let import_names menv modname (names : A.alias list) =
       end;
       if modname = "dataclasses" && a.aname = "FrozenInstanceError" then
         Hashtbl.replace menv.globals a.aname (GClass Exceptions.frozen_instance_error)
-      else Hashtbl.replace menv.globals a.aname (GTyping a.aname)) names
+      else Hashtbl.replace menv.globals (if modname = "concurrent.futures" then Option.value a.asname ~default:a.aname else a.aname) (GTyping a.aname)) names
 
 (* The module's top level, in order: its imports (into [menv]), __all__, the main guard (of the
    program's first module, [root]) and its definitions by name. Gives the host APIs it

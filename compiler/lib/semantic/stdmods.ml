@@ -141,7 +141,7 @@ let trivial_abstract_body (body : A.stmt list) =
    or network modules; no asyncio or threading): what Snakehead offers, or a host API (a stub
    named in snakehead.build), naming no host. *)
 let files = "files and storage come from a host API, a stub named in snakehead.build"
-let jobs = "use concurrent.futures.InterpreterPoolExecutor, or async def and await of a host API's awaitables"
+let jobs = "write `from concurrent.futures import InterpreterPoolExecutor, Future`, or use async def and await of a host API's awaitables"
 
 let unsupported = [
   ("os", files); ("io", files); ("pathlib", files); ("shutil", files); ("tempfile", files);
