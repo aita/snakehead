@@ -34,8 +34,11 @@ let no_tail_merge = [ "-mllvm"; "-enable-tail-merge=false" ]
    clang's, would merge the error calls of several lines into one. *)
 let gcc_no_tail_merge = [ "-fno-tree-tail-merge"; "-fno-crossjumping" ]
 
+(* -sSTACK_SIZE: Emscripten's default stack is 64 KB, which the recursion limit (1000 activations,
+   SPEC.md 4.3) overruns ("Stack overflow detected", not a RecursionError); 5 MB holds it. *)
 let emscripten_link =
-  [ "-sSUPPORT_LONGJMP=wasm"; "-sALLOW_MEMORY_GROWTH=1"; "-sENVIRONMENT=node"; "-sEXIT_RUNTIME=1" ]
+  [ "-sSUPPORT_LONGJMP=wasm"; "-sALLOW_MEMORY_GROWTH=1"; "-sENVIRONMENT=node"; "-sEXIT_RUNTIME=1";
+    "-sSTACK_SIZE=5MB" ]
 
 type kind = Clang of string | Gcc of string | Msvc of { cl : string; env : string array } | Emscripten of string
 
