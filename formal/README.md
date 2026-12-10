@@ -1,0 +1,42 @@
+# Formal verification (Rocq)
+
+Machine-checked proofs about Snakehead's front end, in [Rocq](https://rocq-prover.org)
+(formerly Coq). The scope is the compiler up to the typed HIR and the analysis passes on the
+HIR; the C++ lowering is out of scope. Not part of the compiler's build.
+
+## What is here
+
+A first slice of the HIR (`compiler/lib/hir/hir.ml`): `int`, `bool` and `None`, locals,
+arithmetic and comparisons, `and` / `or`, conditional expressions, calls of module functions,
+`if`, `while`, `break`, `continue` and `return`.
+
+| File | |
+|---|---|
+| `theories/Syntax.v` | the core HIR |
+| `theories/Semantics.v` | the HIR interpreter: a function with fuel, the dynamic semantics the proofs are about |
+| `theories/Typing.v` | the typing rules, as relations |
+| `theories/Soundness.v` | type soundness: a well-typed program never gets stuck, and its values have their types |
+| `theories/Checker.v` | an executable typed-HIR checker, proved to accept only well-typed programs |
+| `theories/Examples.v` | the interpreter against CPython's results; the checker accepting and rejecting programs |
+
+The checker is what makes inference safe to leave unverified: whatever filled in the types,
+a program the checker accepts is sound.
+
+## Plan
+
+1. HIR semantics and type soundness, grown from this core: classes and fields, `T | None`
+   and narrowing, exceptions and `finally`, fixed-width wrapping, evaluation order.
+2. The typed-HIR checker, extracted to OCaml and run on the compiler's HIR.
+3. Escape-analysis safety, with a checker for the placements `--escapes` reports.
+4. The other HIR passes: definite assignment and unset fields, effects, realtime / `@noalloc`.
+5. Soundness of type inference: when inference succeeds, the program it annotates is well typed.
+6. The checker itself written in Rocq.
+7. The parser through Menhir's Rocq backend.
+
+## Building
+
+Needs Rocq 9 (`opam install rocq-prover`) and dune 3.21 or later:
+
+```
+dune build --root formal
+```
