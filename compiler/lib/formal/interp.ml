@@ -120,7 +120,13 @@ let may_be_unset (c : cls) (f : field) =
 
 let hierarchy_unset (c : cls) = List.exists (fun (f : field) -> may_be_unset c f) (layout c)
 
-let field_offset (c : cls) = if is_exc_class c then 1 else 0
+(* A program that reflects (vars()): each object records the names of its fields in the order
+   they were first assigned on it, as CPython's __dict__ holds them, in a hidden slot after an
+   exception's args. *)
+let track_order = ref false
+let order_slot (c : cls) = if is_exc_class c then 1 else 0
+
+let field_offset (c : cls) = (if is_exc_class c then 1 else 0) + (if !track_order then 1 else 0)
 
 let field_index (c : cls) (f : field) =
   let c = canon c in
@@ -174,7 +180,7 @@ and data_eq_custom ?(seen = []) (k : cls) =
   match List.find_opt (fun (d : cls) -> d.dataclass && d.deq) (user_mro k) with
   | None -> false
   | Some d ->
-    hierarchy_unset k
+    !track_order || hierarchy_unset k
     || List.exists (fun (f : field) -> not f.fopts.fcompare || user_eq ~seen f.fty) d.dfields
 
 (* The type arguments of a function's constrained parameters (its instances' keys): a parameter
@@ -337,13 +343,48 @@ let generated (m : meth) = m.mast.body = [] && m.mhost = None
 
 let unset_mark = xp F.PTuple [ str "\000unset" ]
 
-(* A read of a field that may not be set: CPython's AttributeError where it is not. *)
+(* A store of field [fi] (named [name]) of [o], a pure expression: its name recorded where the
+   object records its assignment order. *)
+let set_field (c : cls) ci (o : F.expr) fi name (v : F.expr) =
+  F.SetField (o, ci, fi, v)
+  :: (if !track_order then
+        let order = F.Field (o, ci, order_slot c) in
+        [ F.If (xp F.PContains [ str name; order ], [], [ F.ExprStmt (xp F.PAppend [ order; str name ]) ]) ]
+      else [])
+
+(* A class default's value: a constant. *)
+let rec const_value (x : expr) : F.expr =
+  match x.e with
+  | Int n -> F.Int (Z.of_int64 n)
+  | Float (f, _) -> F.X (F.XFloat f, [])
+  | Bool b -> F.Bool b
+  | Str t -> str t
+  | None_ -> F.None_
+  | Neg a -> xp F.PNeg [ const_value a ]
+  | _ -> outside "a class default that is not a constant"
+
+let rec classes_below (k : cls) = canon k :: List.concat_map classes_below (canon k).subclasses
+
+(* A field not set on an object of [k]: its class's default (CPython's class attribute), if any. *)
+let default_for (k : cls) (f : field) =
+  match class_default_of k f.fname with
+  | Some fd -> (match fd.fdefault with Some d -> Some (const_value d) | None -> None)
+  | None -> None
+
+(* A read of a field that may not be set: the class attribute CPython then finds (a dataclass's
+   default, by the object's own class), or its AttributeError. *)
 let checked_field env ctx (pre : pre) (o : F.expr) (c : cls) (f : field) =
   let o = spill ctx pre o in
   let t = fresh ctx in
   push pre (F.Assign (t, F.Field (o, cls_index env c, field_index c f)));
-  push pre (F.If (xp (F.PCmp F.Eq0) [ F.Local t; unset_mark ],
-                  [ raise_ (new_exc "AttributeError" [ F.Format [ str "'"; xp F.PTypeName [ o ]; str (Printf.sprintf "' object has no attribute '%s'" f.fname) ] ]) ], []));
+  let err = raise_ (new_exc "AttributeError" [ F.Format [ str "'"; xp F.PTypeName [ o ]; str (Printf.sprintf "' object has no attribute '%s'" f.fname) ] ]) in
+  let ks = List.filter (fun k -> try ignore (cls_index env k); true with Outside _ -> false) (classes_below c) in
+  let ks = List.stable_sort (fun a b -> Int.compare (List.length (user_mro b)) (List.length (user_mro a))) ks in
+  let absent =
+    if List.for_all (fun k -> default_for k f = None) ks then [ err ]
+    else [ List.fold_right (fun k rest ->
+        F.If (class_test env k o, (match default_for k f with Some d -> [ F.Assign (t, d) ] | None -> [ err ]), [ rest ])) ks err ] in
+  push pre (F.If (xp (F.PCmp F.Eq0) [ F.Local t; unset_mark ], absent, []));
   F.Local t
 
 (* A Protocol's attribute read: by the object's own class, each class with that field tested
@@ -530,6 +571,12 @@ let rec expr env ctx (pre : pre) (x : expr) : F.expr =
     | TClass c | TOptional (TClass c) ->
       let v = spill ctx pre (expr env ctx pre o) in
       let set = if may_be_unset c f then xp (F.PCmp F.NotEq) [ F.Field (v, cls_index env c, field_index c f); unset_mark ] else F.Bool true in
+      (* not set, the class attribute the object's class gives answers *)
+      let ks = List.filter (fun k -> try ignore (cls_index env k); true with Outside _ -> false) (classes_below c) in
+      let ks = List.stable_sort (fun a b -> Int.compare (List.length (user_mro b)) (List.length (user_mro a))) ks in
+      let set = if may_be_unset c f && List.exists (fun k -> default_for k f <> None) ks then
+          F.Or (set, List.fold_right (fun k rest -> F.IfExp (class_test env k v, F.Bool (default_for k f <> None), rest)) ks (F.Bool false))
+        else set in
       if may_none || (match o.ty with TOptional _ -> true | _ -> false) then F.And (xp F.PNot [ xp F.PIs [ v; F.None_ ] ], set) else set
     | _ -> outside "hasattr of a %s" (ty_name o.ty))
   | CallValue (f, args, order) ->
@@ -760,6 +807,26 @@ and builtin env ctx pre (x : expr) (b : builtin) args order =
       else new_exc "ValueError" [ F.Format [ F.X (F.XShow true, [ v ]); str (" is not a valid " ^ e.ename) ] ] in
     push pre (F.If (xp F.PIs [ F.Local r; F.None_ ], [ raise_ err ], []));
     F.Local r
+  | Reflect ("vars", _), [ { ty = TClass c0; _ } ] when !track_order ->
+    (* the fields set on the object, in the order they were first assigned: by its own class *)
+    let v = spill ctx pre (List.hd (vs ())) in
+    let d = fresh ctx and nm = fresh ctx and k = fresh ctx and ord = fresh ctx in
+    let stuck = F.ExprStmt (F.Neg (F.Bool true)) in
+    let rec below (k : cls) = canon k :: List.concat_map below (canon k).subclasses in
+    let ks = List.filter (fun k -> try ignore (cls_index env k); true with Outside _ -> false) (below c0) in
+    let ks = List.stable_sort (fun a b -> Int.compare (List.length (user_mro b)) (List.length (user_mro a))) ks in
+    let case (kc : cls) =
+      let ci = cls_index env kc in
+      let chain = List.fold_right (fun (f : field) rest ->
+          [ F.If (xp (F.PCmp F.Eq0) [ F.Local nm; str f.fname ],
+                  [ F.ExprStmt (xp F.PSetItem [ F.Local d; F.Local nm; F.Field (v, ci, field_index kc f) ]) ], rest) ])
+          (layout kc) [ stuck ] in
+      let body = if kc.dslots || is_exc_class kc then [ stuck ]
+        else [ F.Assign (ord, F.Field (v, ci, order_slot kc)); F.Assign (k, int 0); F.ListLoop (nm, ord, k, chain) ] in
+      (class_test env kc v, body) in
+    push pre (F.Assign (d, xp F.PDict []));
+    push pre (List.fold_right (fun (t, body) rest -> F.If (t, body, [ rest ])) (List.map case ks) stuck);
+    F.Local d
   | Reflect ((("hasattr" | "getattr" | "getattr_or" | "setattr") as op), _), { ty = TClass c0; _ } :: _ ->
     (* by the object's own class: a test of each class below the static one, the deepest first *)
     let vals = List.map (spill ctx pre) (vs ()) in
@@ -777,17 +844,18 @@ and builtin env ctx pre (x : expr) (b : builtin) args order =
       let field_case (f : field) =
         let fi = field_index k f in
         let cur = F.Field (v, ci, fi) in
+        let dflt = default_for k f in
         let unset = if may_be_unset k f then Some (xp (F.PCmp F.Eq0) [ cur; unset_mark ]) else None in
         let body = match op with
-          | "hasattr" -> [ F.Assign (r, match unset with Some u -> xp F.PNot [ u ] | None -> F.Bool true) ]
+          | "hasattr" -> [ F.Assign (r, match unset with Some u when dflt = None -> xp F.PNot [ u ] | _ -> F.Bool true) ]
           | "getattr" | "getattr_or" ->
-            let absent = if op = "getattr" then [ attr_err ] else [ F.Assign (r, List.nth vals 2) ] in
+            let absent = match dflt with Some d -> [ F.Assign (r, d) ] | None -> if op = "getattr" then [ attr_err ] else [ F.Assign (r, List.nth vals 2) ] in
             (match unset with Some u -> [ F.If (u, absent, [ F.Assign (r, cur) ]) ] | None -> [ F.Assign (r, cur) ])
           | _ ->
             let value = List.nth vals 2 in
             if k.frozen then [ stuck ]
             else (match type_test env f.fty value with
-                | t -> [ F.If (t, [ F.SetField (v, ci, fi, value); F.Assign (r, F.None_) ], [ stuck ]) ]
+                | t -> [ F.If (t, set_field k ci v fi f.fname value @ [ F.Assign (r, F.None_) ], [ stuck ]) ]
                 | exception Outside _ -> [ stuck ]) in
         (is_ f.fname, body) in
       let mro = user_mro k in
@@ -1176,16 +1244,18 @@ and stmt env ctx (s : stmt) : F.stmt list =
     let ci = cls_index env c and fi = field_index c f in
     let v = expr env ctx pre x in
     let v = spill ctx pre v in
-    let o = expr env ctx pre o in
-    fin [ F.SetField (o, ci, fi, v) ]
+    let o = spill ctx pre (expr env ctx pre o) in
+    fin (set_field c ci o fi f.fname v)
   | AugField (o, c, f, op, x) ->
     let ci = cls_index env c and fi = field_index c f in
     let o = spill ctx pre (expr env ctx pre o) in
-    let cur = F.Field (o, ci, fi) in
+    let cur = if may_be_unset c f then checked_field env ctx pre o c f else F.Field (o, ci, fi) in
     let e = expr env ctx pre x in
     (match in_place ctx f.fty op (spill ctx pre cur) e with
      | Some st -> fin st
-     | None -> fin [ F.SetField (o, ci, fi, arith op cur e) ])
+     | None ->
+       let t = fresh ctx in
+       fin (F.Assign (t, arith op cur e) :: set_field c ci o fi f.fname (F.Local t)))
   | SetIndex (l, i, x) -> (
     match exprs env ctx pre [ x; l; i ] with
     | [ v; l; i ] ->
@@ -1826,14 +1896,14 @@ and translate_plain env (k : key) : F.func =
     let pre = ref [] in
     let data = List.find (fun (k : cls) -> k.dataclass && k.deq) (user_mro c) in
     let compared = List.filter (fun (f : field) -> List.exists (fun (g : field) -> g.fname = f.fname && g.fopts.fcompare) data.dfields) (layout c) in
-    let read o (f : field) = if may_be_unset c f then checked_field env ctx pre o c f else F.Field (o, cls_index env c, field_index c f) in
+    let read sub o (f : field) = if may_be_unset c f then checked_field env ctx sub o c f else F.Field (o, cls_index env c, field_index c f) in
     (* CPython 3.13 on: self.x == other.x and self.y == other.y ... *)
     let checks = List.concat_map (fun (f : field) ->
         let x = fresh ctx and y = fresh ctx in
         let sub = ref [] in
-        let ax = read (F.Local 0) f in
+        let ax = read sub (F.Local 0) f in
         push sub (F.Assign (x, ax));
-        let by = read (F.Local 1) f in
+        let by = read sub (F.Local 1) f in
         push sub (F.Assign (y, by));
         let eq =
           if user_eq f.fty then
@@ -1860,7 +1930,7 @@ and translate_plain env (k : key) : F.func =
     let off = field_offset c in
     let lay = Array.of_list (layout c) in
     let fields = List.init nf (fun i ->
-        if i < off then xp F.PTuple []
+        if i < off then (if is_exc_class c && i = 0 then xp F.PTuple [] else xp F.PList [])
         else if may_be_unset c lay.(i - off) then unset_mark else F.None_) in
     let self = n in
     let args = List.init n (fun i -> F.Local i) in
@@ -1884,14 +1954,18 @@ and translate_plain env (k : key) : F.func =
     let stores = List.concat_map (fun (f : field) ->
         if f.fopts.finitvar then []
         else match List.assoc_opt f.fname pvars with
-          | Some i when f.fopts.finit -> [ F.SetField (F.Local 0, ci, field_index c f, F.Local i) ]
+          | Some i when f.fopts.finit -> set_field c ci (F.Local 0) (field_index c f) f.fname (F.Local i)
           | _ ->
             let d = match f.fopts.ffactory_x with Some x -> Some x | None -> f.fdefault in
             match d with
             | Some d ->
               let pre = ref [] in
               let e = expr env ctx pre d in
-              stmts_of pre @ [ F.SetField (F.Local 0, ci, field_index c f, e) ]
+              let t = fresh ctx in
+              (* init=False with a plain default: CPython's __init__ leaves it to the class
+                 attribute (not in the object's __dict__); the slot holds its value *)
+              if (not f.fopts.finit) && f.fopts.ffactory = None then stmts_of pre @ [ F.SetField (F.Local 0, ci, field_index c f, e) ]
+              else stmts_of pre @ [ F.Assign (t, e) ] @ set_field c ci (F.Local 0) (field_index c f) f.fname (F.Local t)
             | None -> []) c.dfields in
     let nparams = List.length pvars + 1 in
     let post = match find_method c "__post_init__" with
@@ -1925,7 +1999,8 @@ let meta env (c : cls) : F.cmeta =
     | Some d -> List.exists (fun (g : field) -> g.fname = f.fname && g.fopts.frepr) d.dfields
     | None -> false in
   { F.m_name = cps c.cname;
-    m_fields = List.map (fun (f : field) -> if shown f then cps f.fname else []) (layout c);
+    m_fields = (if !track_order && not (is_exc_class c) then [ [] ] else [])
+               @ List.map (fun (f : field) -> if shown f then cps f.fname else []) (layout c);
     m_data = data <> None;
     m_mro = List.map (cls_index env) mro;
     m_xbase = xbase;
@@ -1987,6 +2062,7 @@ type outcome = Finished | Raised of string * int  (* the exception's text (stder
 
 let run (p : program) : string * outcome =
   let buf = Buffer.create 256 in
+  track_order := !Hir.program_reflects;
   let result =
     try
       let entry = match List.find_opt (fun (f : func) -> f.name = "$start") (program_funcs p) with
