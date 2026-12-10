@@ -10,7 +10,7 @@ Import ListNotations.
 
 Definition ty_eqb (a b : ty) : bool :=
   match a, b with
-  | TInt, TInt | TBool, TBool | TNone, TNone => true
+  | TInt, TInt | TBool, TBool | TNone, TNone | TStr, TStr => true
   | TClass c, TClass d | TOptional c, TOptional d => Nat.eqb c d
   | _, _ => false
   end.
@@ -74,6 +74,11 @@ Section ExprInd.
   Hypothesis HField : forall o c i, P o -> P (Field o c i).
   Hypothesis HIsNone : forall a b, P a -> P (IsNone a b).
   Hypothesis HNotNone : forall a, P a -> P (NotNone a).
+  Hypothesis HStr : forall s, P (Str s).
+  Hypothesis HConcat : forall a b, P a -> P b -> P (Concat a b).
+  Hypothesis HStrCompare : forall op a b, P a -> P b -> P (StrCompare op a b).
+  Hypothesis HLen : forall a, P a -> P (Len a).
+  Hypothesis HFormat : forall parts, Forall P parts -> P (Format parts).
 
   Fixpoint expr_ind' (e : expr) : P e :=
     match e with
@@ -98,6 +103,17 @@ Section ExprInd.
     | Field o c i => HField o c i (expr_ind' o)
     | IsNone a b => HIsNone a b (expr_ind' a)
     | NotNone a => HNotNone a (expr_ind' a)
+    | Str s => HStr s
+    | Concat a b => HConcat a b (expr_ind' a) (expr_ind' b)
+    | StrCompare op a b => HStrCompare op a b (expr_ind' a) (expr_ind' b)
+    | Len a => HLen a (expr_ind' a)
+    | Format parts =>
+      HFormat parts
+        ((fix go (l : list expr) : Forall P l :=
+            match l with
+            | [] => Forall_nil P
+            | x :: l' => Forall_cons x (expr_ind' x) (go l')
+            end) parts)
     end.
 End ExprInd.
 
@@ -219,10 +235,10 @@ Proof.
 Qed.
 
 Definition printable_b (t : ty) : bool :=
-  match t with TInt | TBool | TNone => true | _ => false end.
+  match t with TInt | TBool | TNone | TStr => true | _ => false end.
 
 Lemma printable_b_sound t : printable_b t = true -> printable t.
-Proof. unfold printable. destruct t; simpl; try discriminate; auto. Qed.
+Proof. unfold printable. destruct t; simpl; try discriminate; auto 6. Qed.
 
 Section Check.
 
@@ -242,6 +258,15 @@ Fixpoint check_expr (n : list nat) (e : expr) : option ty :=
         | None => false
         end
       | _, _ => false
+      end in
+  let fix parts_ok (es : list expr) : bool :=
+      match es with
+      | [] => true
+      | e' :: es' =>
+        match check_expr n e' with
+        | Some t' => printable_b t' && parts_ok es'
+        | None => false
+        end
       end in
   match e with
   | Int _ => Some TInt
@@ -307,7 +332,36 @@ Fixpoint check_expr (n : list nat) (e : expr) : option ty :=
     | Some (TOptional c | TClass c) => Some (TClass c)
     | _ => None
     end
+  | Str _ => Some TStr
+  | Concat a b =>
+    match check_expr n a, check_expr n b with
+    | Some TStr, Some TStr => Some TStr
+    | _, _ => None
+    end
+  | StrCompare _ a b =>
+    match check_expr n a, check_expr n b with
+    | Some TStr, Some TStr => Some TBool
+    | _, _ => None
+    end
+  | Len a =>
+    match check_expr n a with Some TStr => Some TInt | _ => None end
+  | Format parts => if parts_ok parts then Some TStr else None
   end.
+
+Definition check_parts (n : list nat) : list expr -> bool :=
+  fix parts_ok (es : list expr) : bool :=
+    match es with
+    | [] => true
+    | e' :: es' =>
+      match check_expr n e' with
+      | Some t' => printable_b t' && parts_ok es'
+      | None => false
+      end
+    end.
+
+Lemma check_expr_format n parts :
+  check_expr n (Format parts) = if check_parts n parts then Some TStr else None.
+Proof. reflexivity. Qed.
 
 Definition check_args (n : list nat) : list expr -> list ty -> bool :=
   fix args_ok (es : list expr) (ts : list ty) : bool :=
@@ -353,6 +407,18 @@ Proof.
   - destruct (check_expr n e) as [t' |] eqn:Ht; try discriminate.
     apply andb_true_iff in Ha as [Hs Ha]. constructor; auto.
     eapply WT_Sub; [apply He; exact Ht | apply subb_sound; exact Hs].
+Qed.
+
+Lemma parts_sound_of n parts :
+  Forall (fun e => forall n t, check_expr n e = Some t -> wt_expr cl sg locals n e t) parts ->
+  check_parts n parts = true ->
+  exists ts, Forall2 (wt_expr cl sg locals n) parts ts /\ Forall printable ts.
+Proof.
+  induction 1 as [| e es He _ IH]; simpl; intro Ha.
+  - exists []. split; constructor.
+  - destruct (check_expr n e) as [t |] eqn:Ht; try discriminate.
+    apply andb_true_iff in Ha as [Hp Ha]. destruct (IH Ha) as (ts & Hts & Hps).
+    exists (t :: ts). split; constructor; auto using printable_b_sound.
 Qed.
 
 Theorem check_expr_sound e : forall n t, check_expr n e = Some t -> wt_expr cl sg locals n e t.
@@ -411,6 +477,20 @@ Proof.
       inversion Hc; subst.
     + apply (WT_NotNone _ _ _ _ _ c). eapply WT_Sub; [apply IHe; exact He | constructor].
     + apply (WT_NotNone _ _ _ _ _ c). apply IHe; exact He.
+  - inversion Hc. constructor.
+  - simpl in Hc.
+    destruct (check_expr n e1) as [[] |] eqn:H1; try discriminate;
+    destruct (check_expr n e2) as [[] |] eqn:H2; try discriminate.
+    inversion Hc. constructor; auto.
+  - simpl in Hc.
+    destruct (check_expr n e1) as [[] |] eqn:H1; try discriminate;
+    destruct (check_expr n e2) as [[] |] eqn:H2; try discriminate.
+    inversion Hc. constructor; auto.
+  - simpl in Hc. destruct (check_expr n e) as [[] |] eqn:H1; try discriminate.
+    inversion Hc. constructor; auto.
+  - rewrite check_expr_format in Hc. destruct (check_parts n parts) eqn:Hp; try discriminate.
+    inversion Hc. subst. destruct (parts_sound_of n parts H Hp) as (ts & Hts & Hps).
+    exact (WT_Format _ _ _ _ _ _ Hts Hps).
 Qed.
 
 Lemma check_against_sound n e t : check_against n e t = true -> wt_expr cl sg locals n e t.

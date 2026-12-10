@@ -14,6 +14,8 @@ type comparison =
 | Lt
 | Gt
 
+val add : int -> int -> int
+
 val eqb : bool -> bool -> bool
 
 module Nat :
@@ -39,6 +41,19 @@ module Pos :
   val compare : Big_int_Z.big_int -> Big_int_Z.big_int -> comparison
 
   val eqb : Big_int_Z.big_int -> Big_int_Z.big_int -> bool
+
+  val iter_op : ('a1 -> 'a1 -> 'a1) -> Big_int_Z.big_int -> 'a1 -> 'a1
+
+  val to_nat : Big_int_Z.big_int -> int
+
+  val of_succ_nat : int -> Big_int_Z.big_int
+ end
+
+module Coq_Pos :
+ sig
+  val succ : Big_int_Z.big_int -> Big_int_Z.big_int
+
+  val size : Big_int_Z.big_int -> Big_int_Z.big_int
  end
 
 module Z :
@@ -67,6 +82,10 @@ module Z :
 
   val eqb : Big_int_Z.big_int -> Big_int_Z.big_int -> bool
 
+  val to_nat : Big_int_Z.big_int -> int
+
+  val of_nat : int -> Big_int_Z.big_int
+
   val pos_div_eucl :
     Big_int_Z.big_int -> Big_int_Z.big_int ->
     Big_int_Z.big_int * Big_int_Z.big_int
@@ -78,6 +97,10 @@ module Z :
   val div : Big_int_Z.big_int -> Big_int_Z.big_int -> Big_int_Z.big_int
 
   val modulo : Big_int_Z.big_int -> Big_int_Z.big_int -> Big_int_Z.big_int
+
+  val abs : Big_int_Z.big_int -> Big_int_Z.big_int
+
+  val log2 : Big_int_Z.big_int -> Big_int_Z.big_int
  end
 
 val map : ('a1 -> 'a2) -> 'a1 list -> 'a2 list
@@ -106,6 +129,7 @@ type ty =
 | TInt
 | TBool
 | TNone
+| TStr
 | TClass of int
 | TOptional of int
 
@@ -158,6 +182,11 @@ type expr =
 | Field of expr * int * int
 | IsNone of expr * bool
 | NotNone of expr
+| Str of int list
+| Concat of expr * expr
+| StrCompare of cmpop * expr * expr
+| Len of expr
+| Format of expr list
 
 type stmt =
 | Assign of int * expr
@@ -188,6 +217,7 @@ type value =
 | VInt of Big_int_Z.big_int
 | VBool of bool
 | VNone
+| VStr of int list
 | VRef of int
 
 type store = int -> value option
@@ -237,6 +267,20 @@ val eval_arith :
   heap -> binop -> Big_int_Z.big_int -> Big_int_Z.big_int -> value outcome
 
 val eval_compare : cmpop -> Big_int_Z.big_int -> Big_int_Z.big_int -> bool
+
+val dec_digits : int -> Big_int_Z.big_int -> int list -> int list
+
+val show_int : Big_int_Z.big_int -> int list
+
+val text : value -> int list option
+
+val texts : value list -> int list list option
+
+val str_eqb : int list -> int list -> bool
+
+val str_ltb : int list -> int list -> bool
+
+val eval_str_compare : cmpop -> int list -> int list -> bool
 
 val bind_args : int -> value list -> store -> store
 

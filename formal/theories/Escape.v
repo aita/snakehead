@@ -62,9 +62,10 @@ Fixpoint pass_ok (K : list nat) (f i : nat) (args : list expr) : bool :=
 
 Fixpoint eok (K : list nat) (e : expr) : bool :=
   match e with
-  | Int _ | Bool _ | None_ | Local _ => true
-  | Arith _ a b | Compare _ a b | And a b | Or a b => eok K a && eok K b
-  | Neg a | Not a | Field a _ _ | IsNone a _ | NotNone a => eok K a
+  | Int _ | Bool _ | None_ | Local _ | Str _ => true
+  | Arith _ a b | Compare _ a b | And a b | Or a b | Concat a b | StrCompare _ a b => eok K a && eok K b
+  | Neg a | Not a | Field a _ _ | IsNone a _ | NotNone a | Len a => eok K a
+  | Format parts => forallb (eok K) parts
   | IfExp c a b => eok K c && eok K a && eok K b
   | Call (Func f) args => pass_ok K f 0 args && forallb (eok K) args
   | Call (Ctor _ _) args => forallb (fun a => negb (sens K a)) args && forallb (eok K) args
@@ -400,7 +401,7 @@ Proof.
         sub IHe K st h e1 E1 Ha; [| exact Hsub].
       destruct Hsub as [Hk1 _].
       assert (Hst1 : sto_ok K h1 st) by (eapply sto_ok_grow; [apply Hk1 | exact Hst]).
-      destruct va as [| [] | |]; simpl; auto.
+      destruct va as [| [] | | |]; simpl; auto.
       pose proof (IHe K st h1 e2 (proj1 Hk1) Hst1 Hb) as H2.
       destruct (eval_expr p fuel st h1 e2) as [[vb h2] | x h2 | |]; simpl in H2 |- *; auto;
         [| eauto using hok_trans].
@@ -411,7 +412,7 @@ Proof.
         sub IHe K st h e1 E1 Ha; [| exact Hsub].
       destruct Hsub as [Hk1 _].
       assert (Hst1 : sto_ok K h1 st) by (eapply sto_ok_grow; [apply Hk1 | exact Hst]).
-      destruct va as [| [] | |]; simpl; auto.
+      destruct va as [| [] | | |]; simpl; auto.
       pose proof (IHe K st h1 e2 (proj1 Hk1) Hst1 Hb) as H2.
       destruct (eval_expr p fuel st h1 e2) as [[vb h2] | x h2 | |]; simpl in H2 |- *; auto;
         [| eauto using hok_trans].
@@ -422,7 +423,7 @@ Proof.
         sub IHe K st h e1 E1 Hc; [| exact Hsub].
       destruct Hsub as [Hk1 _].
       assert (Hst1 : sto_ok K h1 st) by (eapply sto_ok_grow; [apply Hk1 | exact Hst]).
-      destruct vc as [| [] | |]; simpl; auto.
+      destruct vc as [| [] | | |]; simpl; auto.
       * pose proof (IHe K st h1 e2 (proj1 Hk1) Hst1 Ha) as H2.
         destruct (eval_expr p fuel st h1 e2) as [[v h2] | x h2 | |]; simpl in H2 |- *; auto;
           [| eauto using hok_trans].
@@ -467,6 +468,31 @@ Proof.
     + destruct (eval_expr p fuel st h e) as [[va h1] | x h1 | |] eqn:E1; simpl; auto;
         sub IHe K st h e E1 He; [| exact Hsub].
       destruct Hsub as [Hk1 Hv]. destruct va; simpl; auto.
+    + split; [apply hok_refl; exact HG | auto].
+    + apply andb_true_iff in He as [Ha Hb].
+      destruct (eval_expr p fuel st h e1) as [[va h1] | x h1 | |] eqn:E1; simpl; auto;
+        sub IHe K st h e1 E1 Ha; [| exact Hsub].
+      destruct Hsub as [Hk1 _].
+      assert (Hst1 : sto_ok K h1 st) by (eapply sto_ok_grow; [apply Hk1 | exact Hst]).
+      pose proof (IHe K st h1 e2 (proj1 Hk1) Hst1 Hb) as H2.
+      destruct (eval_expr p fuel st h1 e2) as [[vb h2] | x h2 | |]; simpl in H2 |- *; auto;
+        [| eauto using hok_trans].
+      destruct H2 as [Hk2 _]. destruct va, vb; simpl; auto. split; [eauto using hok_trans | auto].
+    + apply andb_true_iff in He as [Ha Hb].
+      destruct (eval_expr p fuel st h e1) as [[va h1] | x h1 | |] eqn:E1; simpl; auto;
+        sub IHe K st h e1 E1 Ha; [| exact Hsub].
+      destruct Hsub as [Hk1 _].
+      assert (Hst1 : sto_ok K h1 st) by (eapply sto_ok_grow; [apply Hk1 | exact Hst]).
+      pose proof (IHe K st h1 e2 (proj1 Hk1) Hst1 Hb) as H2.
+      destruct (eval_expr p fuel st h1 e2) as [[vb h2] | x h2 | |]; simpl in H2 |- *; auto;
+        [| eauto using hok_trans].
+      destruct H2 as [Hk2 _]. destruct va, vb; simpl; auto. split; [eauto using hok_trans | auto].
+    + destruct (eval_expr p fuel st h e) as [[va h1] | x h1 | |] eqn:E1; simpl; auto;
+        sub IHe K st h e E1 He; [| exact Hsub].
+      destruct Hsub as [Hk1 _]. destruct va; simpl; auto.
+    + pose proof (IHa K st h parts HG Hst He) as Ha.
+      destruct (eval_args p fuel st h parts) as [[vs h1] | x h1 | |]; simpl in Ha |- *; auto.
+      destruct Ha as [Hk1 _]. destruct (texts vs); simpl; auto.
   - (* argument lists *)
     intros K st h es HG Hst Hes. destruct es as [| e es]; simpl in Hes |- *.
     + split; [apply hok_refl; exact HG | constructor].
@@ -517,7 +543,7 @@ Proof.
       destruct (eval_expr p fuel st h c) as [[vc h1] | x1 h1 | |]; simpl in H1 |- *; auto; [| fin_st H1].
       destruct H1 as [Hk1 _].
       assert (Hst1 : sto_ok K h1 st) by (eapply sto_ok_grow; [apply Hk1 | exact Hst]).
-      destruct vc as [| [] | |]; simpl; auto;
+      destruct vc as [| [] | | |]; simpl; auto;
         (eapply ok_s_lift; [exact Hk1 | apply IHss; [apply Hk1 | exact Hst1 | assumption]]).
     + (* while *)
       apply andb_true_iff in Hs as [Hc Hb].
@@ -525,7 +551,7 @@ Proof.
       destruct (eval_expr p fuel st h c) as [[vc h1] | x1 h1 | |]; simpl in H1 |- *; auto; [| fin_st H1].
       destruct H1 as [Hk1 _].
       assert (Hst1 : sto_ok K h1 st) by (eapply sto_ok_grow; [apply Hk1 | exact Hst]).
-      destruct vc as [| [] | |]; simpl; auto; try (fin_st Hk1; fail).
+      destruct vc as [| [] | | |]; simpl; auto; try (fin_st Hk1; fail).
       pose proof (IHss K st h1 body (proj1 Hk1) Hst1 Hb) as H2.
       destruct (exec_stmts p fuel st h1 body) as [r | x2 h2 | |]; simpl in H2 |- *; auto;
         [| eauto using hok_trans].

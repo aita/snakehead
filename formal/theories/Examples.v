@@ -551,3 +551,38 @@ Proof. vm_compute. reflexivity. Qed.
 
 Example escape6_returned : esc_ok prog6 [1%nat] [[]] = false.
 Proof. vm_compute. reflexivity. Qed.
+
+(** ** Strings
+
+    <<
+    def main() -> None:
+        s = "ab" + "c"
+        print(f"{s}-{len(s)}", s < "abd", str(-120), "" == s)
+    >> *)
+Local Open Scope nat_scope.
+
+Definition prog7 : program := {|
+  classes := [];
+  funcs := [{| fparams := []; fextra := [TStr]; fret := TNone;
+               fbody := [
+                 Assign 0 (Concat (Str [97; 98]) (Str [99]));
+                 Print [Format [Local 0; Str [45]; Len (Local 0)];
+                        StrCompare Lt (Local 0) (Str [97; 98; 100]);
+                        Format [Int (-120)%Z];
+                        StrCompare Eq (Str []) (Local 0)]] |}]
+|}.
+
+Example checked7 : check_program prog7 = true.
+Proof. vm_compute. reflexivity. Qed.
+
+(** It prints [abc-3 True -120 False]. *)
+Example run_main7 :
+  match call prog7 100 0 [] empty_heap with
+  | Ok (_, h) => map (map text) (out h)
+  | _ => []
+  end = [[Some [97; 98; 99; 45; 51]; Some [84; 114; 117; 101]; Some [45; 49; 50; 48];
+          Some [70; 97; 108; 115; 101]]].
+Proof. vm_compute. reflexivity. Qed.
+
+Example show_int_zero : show_int 0%Z = [48].
+Proof. reflexivity. Qed.

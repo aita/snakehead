@@ -24,6 +24,7 @@ Inductive value : Type :=
 | VInt (n : Z)
 | VBool (b : bool)
 | VNone
+| VStr (s : list nat)  (** a [str]: its code points *)
 | VRef (l : nat).  (** an object: its place in the heap *)
 
 (** A function's frame: each local's value, or [None] while it is unassigned. *)
@@ -143,6 +144,70 @@ Definition eval_compare (op : cmpop) (a b : Z) : bool :=
   | LtE => Z.leb a b
   | Gt => Z.ltb b a
   | GtE => Z.leb b a
+  end.
+
+(** ** Strings *)
+
+(** [n]'s decimal digits before [acc], [n >= 0]; [fuel] bounds their count. *)
+Fixpoint dec_digits (fuel : nat) (n : Z) (acc : list nat) : list nat :=
+  match fuel with
+  | O => acc
+  | S f =>
+    let d := (48 + Z.to_nat (Z.modulo n 10))%nat in
+    if Z.eqb (Z.div n 10) 0 then d :: acc else dec_digits f (Z.div n 10) (d :: acc)
+  end.
+
+(** [str(n)]: a base-2 digit count bounds the decimal one. *)
+Definition show_int (n : Z) : list nat :=
+  let ds := dec_digits (S (Z.to_nat (Z.log2 (Z.abs n)))) (Z.abs n) [] in
+  if Z.ltb n 0 then 45 :: ds else ds.
+
+(** [str(v)] of the values an f-string and [print] take here (an object's default text holds
+    its address: not modelled). *)
+Definition text (v : value) : option (list nat) :=
+  match v with
+  | VInt n => Some (show_int n)
+  | VBool true => Some [84; 114; 117; 101]  (** True *)
+  | VBool false => Some [70; 97; 108; 115; 101]  (** False *)
+  | VNone => Some [78; 111; 110; 101]  (** None *)
+  | VStr s => Some s
+  | VRef _ => None
+  end.
+
+Fixpoint texts (vs : list value) : option (list (list nat)) :=
+  match vs with
+  | [] => Some []
+  | v :: vs' =>
+    match text v, texts vs' with
+    | Some s, Some ss => Some (s :: ss)
+    | _, _ => None
+    end
+  end.
+
+Fixpoint str_eqb (a b : list nat) : bool :=
+  match a, b with
+  | [], [] => true
+  | x :: a', y :: b' => Nat.eqb x y && str_eqb a' b'
+  | _, _ => false
+  end.
+
+(** CPython's order of [str]s: by code point, a prefix first. *)
+Fixpoint str_ltb (a b : list nat) : bool :=
+  match a, b with
+  | [], [] => false
+  | [], _ :: _ => true
+  | _ :: _, [] => false
+  | x :: a', y :: b' => if Nat.ltb x y then true else if Nat.ltb y x then false else str_ltb a' b'
+  end.
+
+Definition eval_str_compare (op : cmpop) (a b : list nat) : bool :=
+  match op with
+  | Eq => str_eqb a b
+  | NotEq => negb (str_eqb a b)
+  | Lt => str_ltb a b
+  | LtE => negb (str_ltb b a)
+  | Gt => str_ltb b a
+  | GtE => negb (str_ltb a b)
   end.
 
 (** A new frame: the arguments bound to the parameters [0 .. n-1]. *)
@@ -271,6 +336,33 @@ Fixpoint eval_expr (fuel : nat) (st : store) (h : heap) (e : expr) {struct fuel}
       | VNone => Exn TypeError h1
       | VRef _ => Ok (va, h1)
       | _ => Stuck
+      end
+    | Str s => Ok (VStr s, h)
+    | Concat a b =>
+      let* (va, h1) := eval_expr fuel' st h a in
+      let* (vb, h2) := eval_expr fuel' st h1 b in
+      match va, vb with
+      | VStr x, VStr y => Ok (VStr (x ++ y), h2)
+      | _, _ => Stuck
+      end
+    | StrCompare op a b =>
+      let* (va, h1) := eval_expr fuel' st h a in
+      let* (vb, h2) := eval_expr fuel' st h1 b in
+      match va, vb with
+      | VStr x, VStr y => Ok (VBool (eval_str_compare op x y), h2)
+      | _, _ => Stuck
+      end
+    | Len a =>
+      let* (va, h1) := eval_expr fuel' st h a in
+      match va with
+      | VStr x => Ok (VInt (Z.of_nat (length x)), h1)
+      | _ => Stuck
+      end
+    | Format parts =>
+      let* (vs, h1) := eval_args fuel' st h parts in
+      match texts vs with
+      | Some ss => Ok (VStr (concat ss), h1)
+      | None => Stuck
       end
     end
   end

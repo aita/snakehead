@@ -11,7 +11,10 @@
     and caught by [try] (its handlers, [else] and [finally], as the HIR's [Try]). A handler does
     not bind the exception ([except E as e]) and there is no bare re-raise yet.
 
-    Not yet modelled: floats, strings, fixed-width types, inheritance and methods, unions,
+    Strings are values (Python's [str] is immutable): literals, [+], comparisons, [len()] and
+    f-strings of the values above.
+
+    Not yet modelled: floats, methods of [str], fixed-width types, inheritance and methods, unions,
     user-defined exception classes, generators, closures. *)
 
 From Stdlib Require Import ZArith List.
@@ -19,12 +22,13 @@ Import ListNotations.
 
 #[local] Set Warnings "-register-all".
 
-(** Types: [TInt] is Python's [int] (unbounded), [TBool], [TNone], an instance of a class,
+(** Types: [TInt] is Python's [int] (unbounded), [TBool], [TNone], [TStr], an instance of a class,
     and [C | None] ([TOptional]: as in the HIR, only of a class). *)
 Inductive ty : Type :=
 | TInt
 | TBool
 | TNone
+| TStr  (** [str]: a sequence of code points *)
 | TClass (c : nat)
 | TOptional (c : nat).
 
@@ -91,7 +95,14 @@ Inductive expr : Type :=
 | Call (f : callee) (args : list expr)  (** arguments in parameter order *)
 | Field (o : expr) (c : nat) (i : nat)  (** field [i] of an object of class [c] *)
 | IsNone (a : expr) (is_ : bool)  (** [a is None] ([true]) / [a is not None] ([false]) *)
-| NotNone (a : expr).  (** a [C | None] read as a [C]: None raises (TypeError) *)
+| NotNone (a : expr)  (** a [C | None] read as a [C]: None raises (TypeError) *)
+| Str (s : list nat)  (** a [str] literal: its code points *)
+| Concat (a b : expr)  (** [str + str] *)
+| StrCompare (op : cmpop) (a b : expr)  (** two [str]s, by code point *)
+| Len (a : expr)  (** [len()] of a [str] *)
+| Format (parts : list expr).
+    (** an f-string (and [str(x)]): the parts' texts joined, each an [int], a [bool], [None]
+        or a [str] (a literal part is a [Str]) *)
 
 Inductive stmt : Type :=
 | Assign (x : nat) (e : expr)
@@ -101,7 +112,7 @@ Inductive stmt : Type :=
 | While (c : expr) (body : list stmt)
 | ForRange (x : nat) (a b : expr) (step : Z) (body : list stmt)
     (** [for x in range(a, b, step)]: [a] and [b] evaluated once, [x] assigned each value *)
-| Print (args : list expr)  (** [print(args)] of [int], [bool] and [None] values *)
+| Print (args : list expr)  (** [print(args)] of [int], [bool], [None] and [str] values *)
 | Return (e : option expr)
 | Raise (x : exc)  (** a new exception of a built-in class *)
 | Try (body : list stmt) (handlers : list (list exc * list stmt)) (orelse fin : list stmt)

@@ -44,10 +44,10 @@ let index_of eq x l =
   go 0 l
 
 (* The classes inside the slice: plain dataclasses (no base, no methods, not generic, not a
-   host's) whose fields are all initialised by the generated __init__, in order. *)
+   host's, not a NamedTuple or a TypedDict) whose fields are all initialised by the generated __init__, in order. *)
 let class_fits (c : cls) =
   (* (physical comparisons only: a class's records are cyclic) *)
-  c.dataclass && Option.is_none c.base && c.methods = [] && c.tparams = [] && c.targs = []
+  c.dataclass && c.ckind = CKPlain && Option.is_none c.base && c.methods = [] && c.tparams = [] && c.targs = []
   && Option.is_none c.chost
   && (not c.cbuiltin)
   && List.length c.fields = List.length c.dfields && List.for_all2 ( == ) c.fields c.dfields
@@ -63,10 +63,10 @@ let ty env (t : ty) : F.ty =
   | TInt -> F.TInt
   | TBool -> F.TBool
   | TNone -> F.TNone
+  | TStr -> F.TStr
   | TClass c -> F.TClass (cls_index env c)
   | TOptional (TClass c) -> F.TOptional (cls_index env c)
   | TFloat -> outside "the type float"
-  | TStr -> outside "the type str"
   | TList _ -> outside "a list type"
   | TDict _ -> outside "a dict type"
   | TTuple _ | TTupleOf _ -> outside "a tuple type"
@@ -122,6 +122,24 @@ let cmpop (op : Syntax.Ast.cmpop) : F.cmpop =
   | GtE -> F.GtE
   | _ -> outside "a comparison outside the slice"
 
+(* A str's code points (the HIR keeps its UTF-8). *)
+let code_points (s : string) : int list =
+  let rec go i acc =
+    if i >= String.length s then List.rev acc
+    else
+      let d = String.get_utf_8_uchar s i in
+      go (i + Uchar.utf_decode_length d) (Uchar.to_int (Uchar.utf_decode_uchar d) :: acc)
+  in
+  go 0 []
+
+let utf_8 (cps : int list) : string =
+  let b = Buffer.create 16 in
+  List.iter (fun c -> Buffer.add_utf_8_uchar b (Uchar.of_int c)) cps;
+  Buffer.contents b
+
+(* What print and an f-string take here: their text is str()'s. *)
+let printable (t : ty) = match t with TInt | TBool | TNone | TStr -> true | _ -> false
+
 (* The arguments of a call: the slice evaluates them in parameter order. *)
 let in_order order = order = List.init (List.length order) Fun.id
 
@@ -144,6 +162,17 @@ let rec expr env ls (x : expr) : F.expr =
   | Neg a when x.ty = TInt -> F.Neg (expr env ls a)
   | Not a -> F.Not (expr env ls a)
   | Compare (op, a, b) when a.ty = TInt && b.ty = TInt -> F.Compare (cmpop op, expr env ls a, expr env ls b)
+  | Compare (op, a, b) when a.ty = TStr && b.ty = TStr -> F.StrCompare (cmpop op, expr env ls a, expr env ls b)
+  | Str s -> F.Str (code_points s)
+  | Arith (Add, a, b) when x.ty = TStr && a.ty = TStr && b.ty = TStr -> F.Concat (expr env ls a, expr env ls b)
+  | Call (Builtin { bk = Len; _ }, [ a ], _) when a.ty = TStr -> F.Len (expr env ls a)
+  | Call (Builtin { bk = StrOf; _ }, [ a ], _) when printable a.ty -> F.Format [ expr env ls a ]
+  | Format parts ->
+    F.Format (List.map (function
+        | FLit s -> F.Str (code_points s)
+        | FValue a when printable a.ty -> expr env ls a
+        | FValue _ -> outside "an f-string of a value other than an int, a bool, None or a str"
+        | FFixed _ -> outside "an f-string with a format spec") parts)
   | And l when x.ty = TBool -> chain env ls (fun a b -> F.And (a, b)) l
   | Or l when x.ty = TBool -> chain env ls (fun a b -> F.Or (a, b)) l
   | IfExp (c, a, b) -> F.IfExp (expr env ls c, expr env ls a, expr env ls b)
@@ -152,10 +181,10 @@ let rec expr env ls (x : expr) : F.expr =
   (* a condition that is not a bool: an int is true unless 0; an object (a plain dataclass,
      without __bool__ or __len__) is true unless None *)
   | Truth a when a.ty = TInt -> F.Compare (F.NotEq, expr env ls a, F.Int Big_int_Z.zero_big_int)
+  | Truth a when a.ty = TStr -> F.StrCompare (F.NotEq, expr env ls a, F.Str [])
   | Truth ({ ty = TClass _ | TOptional (TClass _); _ } as a) -> F.IsNone (expr env ls a, false)
   | Call (Builtin b, _, _) -> outside "a built-in call (%s)" (builtin_name b.bk)
   | Call ((Method _ | GenericMethod _ | Super _), _, _) -> outside "a method call"
-  | Str _ | Format _ -> outside "a string"
   | Float _ | ToFloat _ -> outside "a float"
   | ListLit _ | Index _ -> outside "a list"
   | TupleLit _ -> outside "a tuple"
@@ -186,9 +215,8 @@ let rec stmt env ls (s : stmt) : F.stmt =
     F.SetField (o', ci, fi, F.Arith (binop op, F.Field (o', ci, fi), expr env ls x))
   | ExprStmt { e = Call (Builtin { bk = Print (false, false); _ }, args, order); _ } ->
     if not (in_order order) then outside "arguments evaluated out of parameter order";
-    List.iter (fun (a : expr) -> match a.ty with
-        | TInt | TBool | TNone -> ()
-        | _ -> outside "a print of a value other than an int, a bool or None") args;
+    List.iter (fun (a : expr) ->
+        if not (printable a.ty) then outside "a print of a value other than an int, a bool, None or a str") args;
     F.Print (List.map (expr env ls) args)
   | ExprStmt x -> F.ExprStmt (expr env ls x)
   | If (c, a, b) -> F.If (expr env ls c, block env ls a, block env ls b)
@@ -202,6 +230,10 @@ let rec stmt env ls (s : stmt) : F.stmt =
   | Pass -> F.Pass
   (* `raise ValueError` / `raise ValueError()`: the runtime makes a built-in exception *)
   | Raise (Some { e = Call (Builtin { bk = Runtime; info = { bcall = CFunc fn; _ } }, [], _); ty = TClass c; _ }, None)
+    when fn = "snakehead::exception_with<snakehead::" ^ c.cname ^ ">" -> F.Raise (exc_of c)
+  (* `raise ValueError("...")`: a literal message, which only a handler binding the exception
+     (outside the slice) or the traceback (stderr) reads *)
+  | Raise (Some { e = Call (Builtin { bk = Runtime; info = { bcall = CFunc fn; _ } }, [ { e = Str _; _ } ], _); ty = TClass c; _ }, None)
     when fn = "snakehead::exception_with<snakehead::" ^ c.cname ^ ">" -> F.Raise (exc_of c)
   | Raise (Some { e = Call (Builtin { bk = Runtime; _ }, _ :: _, _); _ }, None) -> outside "an exception with arguments"
   | Raise (None, _) -> outside "a re-raise"
@@ -251,9 +283,11 @@ let rec sites_e acc (e : F.expr) =
   | F.Call (F.Ctor (_, s), args) -> List.fold_left sites_e (s :: acc) args
   | F.Call (F.Func _, args) -> List.fold_left sites_e acc args
   | F.Arith (_, a, b) | F.Compare (_, a, b) | F.And (a, b) | F.Or (a, b) -> sites_e (sites_e acc a) b
-  | F.Neg a | F.Not a | F.Field (a, _, _) | F.IsNone (a, _) | F.NotNone a -> sites_e acc a
+  | F.Concat (a, b) | F.StrCompare (_, a, b) -> sites_e (sites_e acc a) b
+  | F.Neg a | F.Not a | F.Field (a, _, _) | F.IsNone (a, _) | F.NotNone a | F.Len a -> sites_e acc a
   | F.IfExp (c, a, b) -> sites_e (sites_e (sites_e acc c) a) b
-  | F.Int _ | F.Bool _ | F.None_ | F.Local _ -> acc
+  | F.Format parts -> List.fold_left sites_e acc parts
+  | F.Int _ | F.Bool _ | F.None_ | F.Local _ | F.Str _ -> acc
 
 let rec sites_s acc (s : F.stmt) =
   let block = List.fold_left sites_s in
@@ -344,13 +378,8 @@ let report (p : program) : string list * bool =
 
 (* -- the interpreter ----------------------------------------------------------------- *)
 
-let show (v : F.value) =
-  match v with
-  | F.VInt n -> Big_int_Z.string_of_big_int n
-  | F.VBool true -> "True"
-  | F.VBool false -> "False"
-  | F.VNone -> "None"
-  | F.VRef _ -> "<object>"
+(* A printed value's text: str()'s, as the verified interpreter defines it (Semantics.text). *)
+let show (v : F.value) = match F.text v with Some cps -> utf_8 cps | None -> "<object>"
 
 
 (* What the program printed, newest last. *)

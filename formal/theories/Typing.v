@@ -37,6 +37,7 @@ Inductive has_type (tg : list nat) : value -> ty -> Prop :=
 | HT_Int n : has_type tg (VInt n) TInt
 | HT_Bool b : has_type tg (VBool b) TBool
 | HT_None : has_type tg VNone TNone
+| HT_Str s : has_type tg (VStr s) TStr
 | HT_Ref l c : nth_error tg l = Some c -> has_type tg (VRef l) (TClass c)
 | HT_OptNone c : has_type tg VNone (TOptional c)
 | HT_OptRef l c : nth_error tg l = Some c -> has_type tg (VRef l) (TOptional c).
@@ -76,8 +77,8 @@ Definition is_class (t : ty) : bool :=
 Definition assign_narrow (x : nat) (t : ty) (n : list nat) : list nat :=
   (if is_class t then [x] else []) ++ remove Nat.eq_dec x n.
 
-(** What [print] takes here: [int], [bool] and [None] values. *)
-Definition printable (t : ty) : Prop := t = TInt \/ t = TBool \/ t = TNone.
+(** What [print] and an f-string take here: [int], [bool], [None] and [str] values. *)
+Definition printable (t : ty) : Prop := t = TInt \/ t = TBool \/ t = TNone \/ t = TStr.
 
 Section Rules.
 
@@ -138,7 +139,21 @@ Inductive wt_expr (n : list nat) : expr -> ty -> Prop :=
     wt_expr n (IsNone a is_) TBool
 | WT_NotNone a c :
     wt_expr n a (TOptional c) ->
-    wt_expr n (NotNone a) (TClass c).
+    wt_expr n (NotNone a) (TClass c)
+| WT_Str s : wt_expr n (Str s) TStr
+| WT_Concat a b :
+    wt_expr n a TStr -> wt_expr n b TStr ->
+    wt_expr n (Concat a b) TStr
+| WT_StrCompare op a b :
+    wt_expr n a TStr -> wt_expr n b TStr ->
+    wt_expr n (StrCompare op a b) TBool
+| WT_Len a :
+    wt_expr n a TStr ->
+    wt_expr n (Len a) TInt
+| WT_Format parts ts :
+    Forall2 (wt_expr n) parts ts ->
+    Forall printable ts ->
+    wt_expr n (Format parts) TStr.
 
 (** The enclosing loop, if any: what a [continue] and a [break] must leave narrowed. *)
 Definition loop_ctx : Type := option (list nat * list nat).

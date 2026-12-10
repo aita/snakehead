@@ -13,4 +13,4 @@ From Snakehead.Formal Require Import Syntax Semantics Typing Checker Raises Esca
 Extraction Language OCaml.
 Set Warnings "-extraction-default-directory".
 
-Extraction "formal_hir.ml" check_program check_func call empty_heap func_raises_ok rss handles func_esc_ok.
+Extraction "formal_hir.ml" check_program check_func call empty_heap func_raises_ok rss handles func_esc_ok text.

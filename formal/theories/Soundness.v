@@ -215,7 +215,7 @@ Lemma read_field_ok R h vo c i t :
   field_ty cl c i = Some t ->
   sound R (fun v => has_type (tags h) v t) (read_field h vo i).
 Proof.
-  intros Hh Hvo Hf. inversion Hvo as [| | | l c' Hl | |]. subst. simpl.
+  intros Hh Hvo Hf. inversion Hvo as [| | | | l c' Hl | |]. subst. simpl.
   destruct (tags_lookup h l c Hl) as (vs & Hobj). rewrite Hobj.
   destruct (Hh l c vs Hobj) as (k & Hk & Hvs).
   unfold field_ty in Hf. rewrite Hk in Hf.
@@ -229,7 +229,7 @@ Lemma write_field_ok R h vo c i t v :
   has_type (tags h) v t ->
   sound R (fun h' => heap_ok cl h' /\ tags h' = tags h) (write_field h vo i v).
 Proof.
-  intros Hh Hvo Hf Hv. inversion Hvo as [| | | l c' Hl | |]. subst. simpl.
+  intros Hh Hvo Hf Hv. inversion Hvo as [| | | | l c' Hl | |]. subst. simpl.
   destruct (tags_lookup h l c Hl) as (vs & Hobj). rewrite Hobj.
   destruct (Hh l c vs Hobj) as (k & Hk & Hvs).
   unfold field_ty in Hf. rewrite Hk in Hf.
@@ -253,6 +253,17 @@ End Objects.
 Lemma sound_arith (R : heap -> Prop) h op a b :
   R h -> sound R (fun v => has_type [] v TInt) (eval_arith h op a b).
 Proof. intro Hr. destruct op; simpl; try destruct (Z.eqb b 0); simpl; auto; constructor. Qed.
+
+(** A value of a type [print] and an f-string take has a text. *)
+Lemma texts_ok tg vs ts :
+  Forall2 (has_type tg) vs ts -> Forall printable ts -> exists ss, texts vs = Some ss.
+Proof.
+  induction 1 as [| v t vs ts Hv _ IH]; intro Hp; simpl.
+  - eauto.
+  - inversion Hp as [| ? ? Ht Hps]. subst. destruct (IH Hps) as (ss & E). rewrite E.
+    destruct Ht as [-> | [-> | [-> | ->]]]; inversion Hv; subst; simpl;
+      try destruct b; eauto.
+Qed.
 
 Lemma sigs_nth p f ps r :
   nth_error (sigs p) f = Some (ps, r) ->
@@ -306,12 +317,12 @@ Proof.
     apply bind_ok in E as ([va h1] & Ea & E). destruct va; try discriminate.
     inversion E. subst. simpl. rewrite negb_involutive. eapply IH; eauto.
   - (* And *)
-    apply bind_ok in E as ([va h1] & Ea & E). destruct va as [| [] | |]; try discriminate.
+    apply bind_ok in E as ([va h1] & Ea & E). destruct va as [| [] | | |]; try discriminate.
     + simpl. destruct b; [| apply narrow_ok_nil].
       apply narrow_ok_app; eapply IH; eauto.
     + inversion E. subst. apply narrow_ok_nil.
   - (* Or *)
-    apply bind_ok in E as ([va h1] & Ea & E). destruct va as [| [] | |]; try discriminate.
+    apply bind_ok in E as ([va h1] & Ea & E). destruct va as [| [] | | |]; try discriminate.
     + inversion E. subst. apply narrow_ok_nil.
     + simpl. destruct b; [apply narrow_ok_nil |].
       apply narrow_ok_app; eapply IH; eauto.
@@ -515,21 +526,21 @@ Proof.
         inversion Ha; inversion Hb; subst end.
       simpl. split; [auto | split; [eauto with ext | constructor]].
     + simpl. step IHe.
-      match goal with Ha : has_type _ _ TBool |- _ => inversion Ha as [| b' | | | |]; subst end.
+      match goal with Ha : has_type _ _ TBool |- _ => inversion Ha as [| b' | | | | |]; subst end.
       destruct b'.
       * eapply sound_mono.
         { eapply IHe; eauto with ext. apply narrow_ok_app; [eapply cond_facts; eauto | auto]. }
         fin. eauto with ext.
       * simpl. split; [auto | split; [auto | constructor]].
     + simpl. step IHe.
-      match goal with Ha : has_type _ _ TBool |- _ => inversion Ha as [| b' | | | |]; subst end.
+      match goal with Ha : has_type _ _ TBool |- _ => inversion Ha as [| b' | | | | |]; subst end.
       destruct b'.
       * simpl. split; [auto | split; [auto | constructor]].
       * eapply sound_mono.
         { eapply IHe; eauto with ext. apply narrow_ok_app; [eapply cond_facts; eauto | auto]. }
         fin. eauto with ext.
     + simpl. step IHe.
-      match goal with Hc : has_type _ _ TBool |- _ => inversion Hc as [| b' | | | |]; subst end.
+      match goal with Hc : has_type _ _ TBool |- _ => inversion Hc as [| b' | | | | |]; subst end.
       destruct b'; (eapply sound_mono;
         [eapply IHe; eauto with ext; apply narrow_ok_app; [eapply cond_facts; eauto | auto] |]);
         fin; eauto with ext.
@@ -551,6 +562,21 @@ Proof.
       match goal with Ha : has_type _ _ (TOptional _) |- _ => inversion Ha; subst end;
         simpl; [raise_here |].
       split; auto; split; auto; constructor; auto.
+    + simpl. split; [auto | split; [auto with ext | constructor]].
+    + simpl. step IHe. step IHe. eauto with ext.
+      match goal with Ha : has_type _ ?va TStr, Hb : has_type _ ?vb TStr |- _ =>
+        inversion Ha; inversion Hb; subst end.
+      simpl. split; [auto | split; [eauto with ext | constructor]].
+    + simpl. step IHe. step IHe. eauto with ext.
+      match goal with Ha : has_type _ ?va TStr, Hb : has_type _ ?vb TStr |- _ =>
+        inversion Ha; inversion Hb; subst end.
+      simpl. split; [auto | split; [eauto with ext | constructor]].
+    + simpl. step IHe. match goal with Ha : has_type _ _ TStr |- _ => inversion Ha; subst end.
+      simpl. split; [auto | split; [auto | constructor]].
+    + simpl. step IHa.
+      match goal with Hvs : Forall2 (has_type _) ?vs ts, Hp : Forall printable ts |- _ =>
+        destruct (texts_ok _ _ _ Hvs Hp) as (ss & Ess); rewrite Ess end.
+      simpl. split; [auto | split; [eauto with ext | constructor]].
   - (* argument lists *)
     intros locals n st h0 h es ts H0 Hts Hh Hst Hn. destruct Hts as [| e t es ts He Hes]; simpl.
     + eauto with ext.
@@ -567,7 +593,7 @@ Proof.
       split; auto. split; [eauto with ext | split; [eauto with ext | auto]].
     + step_s IHe h. simpl. split; auto. split; auto. split; eauto with ext.
     + step_s IHe h.
-      match goal with Hc : has_type _ _ TBool |- _ => inversion Hc as [| b' | | | |]; subst end.
+      match goal with Hc : has_type _ _ TBool |- _ => inversion Hc as [| b' | | | | |]; subst end.
       destruct b'.
       * eapply sound_mono.
         { eapply IHss; eauto with ext. apply narrow_ok_app; [eapply cond_facts; eauto | auto]. }
@@ -577,7 +603,7 @@ Proof.
         intros r Hr. eapply if_else_ok; eauto.
     + assert (Hinv : narrow_ok inv st) by (eapply narrow_ok_incl; eauto).
       step_s IHe h.
-      match goal with Hc : has_type _ _ TBool |- _ => inversion Hc as [| b' | | | |]; subst end.
+      match goal with Hc : has_type _ _ TBool |- _ => inversion Hc as [| b' | | | | |]; subst end.
       destruct b'.
       * eapply sound_bind.
         { eapply IHss; eauto with ext. apply narrow_ok_app; [eapply cond_facts; eauto | auto]. }

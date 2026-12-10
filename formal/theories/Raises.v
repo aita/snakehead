@@ -204,6 +204,10 @@ Fixpoint er (A : list nat) (e : expr) : list exc :=
   | Field o _ _ => er A o
   | IsNone a _ => er A a
   | NotNone a => er A a ++ [TypeError]
+  | Str _ => []
+  | Concat a b | StrCompare _ a b => er A a ++ er A b
+  | Len a => er A a
+  | Format parts => flat_map (er A) parts
   end.
 
 (** The locals assigned on every path out normally, of two alternatives. *)
@@ -505,11 +509,11 @@ Proof.
       eapply ok_bind; [eapply Hsub; eauto; incl_tac |]. intros [vb h2] _ _.
       destruct va, vb; exact I.
     + eapply ok_bind; [eapply Hsub; eauto; incl_tac |]. intros [va h1] _ _.
-      destruct va as [| [] | |]; try exact I. eapply Hsub; eauto; incl_tac.
+      destruct va as [| [] | | |]; try exact I. eapply Hsub; eauto; incl_tac.
     + eapply ok_bind; [eapply Hsub; eauto; incl_tac |]. intros [va h1] _ _.
-      destruct va as [| [] | |]; try exact I. eapply Hsub; eauto; incl_tac.
+      destruct va as [| [] | | |]; try exact I. eapply Hsub; eauto; incl_tac.
     + eapply ok_bind; [eapply Hsub; eauto; incl_tac |]. intros [va h1] _ _.
-      destruct va as [| [] | |]; try exact I; eapply Hsub; eauto; incl_tac.
+      destruct va as [| [] | | |]; try exact I; eapply Hsub; eauto; incl_tac.
     + destruct f as [f | c].
       * eapply ok_bind; [eapply Hsubs; eauto; incl_tac |]. intros [vs h1] _ _.
         eapply ok_mono; [apply IHc | | auto]. intros x. apply covers_app_r.
@@ -525,6 +529,17 @@ Proof.
       destruct va; exact I.
     + eapply ok_bind; [eapply Hsub; eauto; incl_tac |]. intros [va h1] _ _.
       destruct va; simpl; auto. apply covers_app_r, covers_one.
+    + exact I.
+    + eapply ok_bind; [eapply Hsub; eauto; incl_tac |]. intros [va h1] _ _.
+      eapply ok_bind; [eapply Hsub; eauto; incl_tac |]. intros [vb h2] _ _.
+      destruct va, vb; exact I.
+    + eapply ok_bind; [eapply Hsub; eauto; incl_tac |]. intros [va h1] _ _.
+      eapply ok_bind; [eapply Hsub; eauto; incl_tac |]. intros [vb h2] _ _.
+      destruct va, vb; exact I.
+    + eapply ok_bind; [eapply Hsub; eauto; incl_tac |]. intros [va h1] _ _.
+      destruct va; exact I.
+    + eapply ok_bind; [eapply Hsubs; eauto; incl_tac |]. intros [vs h1] _ _.
+      destruct (texts vs); exact I.
   - (* argument lists *)
     intros A st h es HA. destruct es as [| e es]; simpl; auto.
     eapply ok_bind; [eapply Hsub; eauto; incl_tac |]. intros [v h1] _ _.
@@ -543,7 +558,7 @@ Proof.
     + eapply ok_bind_s; [apply IHe; exact HA | raise_s |]. intros [v h1] _ _. fin_normal A.
     + destruct (rss A s1) as [o1 r1] eqn:E1. destruct (rss A s2) as [o2 r2] eqn:E2. simpl.
       eapply ok_bind_s; [apply IHe; exact HA | raise_s |]. intros [vc h1] _ _.
-      destruct vc as [| [] | |]; try exact I.
+      destruct vc as [| [] | | |]; try exact I.
       * pose proof (IHss A st h1 s1 HA) as H. rewrite E1 in H. simpl in H.
         eapply ok_mono; [exact H | auto |]. intros r [Hr Hrr]. split.
         -- eapply res_ok_mono; [| exact Hr]. intros; eapply join_l; eauto.
@@ -553,7 +568,7 @@ Proof.
         -- eapply res_ok_mono; [| exact Hr]. intros; eapply join_r; eauto.
         -- eapply rraise_incl; [| exact Hrr]. incl_tac.
     + eapply ok_bind_s; [apply IHe; exact HA | raise_s |]. intros [vc h1] _ _.
-      destruct vc as [| [] | |]; try exact I; [| fin_normal A].
+      destruct vc as [| [] | | |]; try exact I; [| fin_normal A].
       eapply ok_bind; [exact (IHss A st h1 body HA) |].
       intros r _ [Hr Hrr]. destruct Hr as [Hg _].
       destruct r as [st' h' | st' h' | st' h' | v st' h' | x st' h']; simpl in Hg, Hrr |- *.

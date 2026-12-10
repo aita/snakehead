@@ -6,10 +6,11 @@ HIR; the C++ lowering is out of scope. Not part of the compiler's build.
 
 ## What is here
 
-A slice of the HIR (`compiler/lib/hir/hir.ml`): `int`, `bool` and `None`, locals,
+A slice of the HIR (`compiler/lib/hir/hir.ml`): `int`, `bool`, `None` and `str`, locals,
 arithmetic and comparisons, `and` / `or`, conditional expressions, calls of module functions,
 `if`, `while`, `for` over a `range`, `break`, `continue` and `return`, `print` of `int`,
-`bool` and `None` values; classes as records of fields (a dataclass's
+`bool`, `None` and `str` values; `str` literals, `+`, comparisons, `len()`, `str()` and
+f-strings (without format specs) of those values; classes as records of fields (a dataclass's
 constructor), field reads and writes, `C | None` with `is None` / `is not None` and the HIR's
 checked read of a narrowed value (`NotNone`), and the subtyping `C`, `None` <: `C | None`.
 Objects live in a heap that only grows; soundness keeps it well typed. The heap also keeps what
@@ -56,7 +57,7 @@ $ snakehead check t.py --formal
 total: accepted, raise set verified
 safe_div: accepted, raise set verified
 g: REJECTED by the verified checker
-greet: outside the slice (the type str)
+half: outside the slice (the type float)
 formal: 2 accepted (2 raise sets, 2 frame placements verified), 1 rejected, 1 outside the slice
 ```
 
