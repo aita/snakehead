@@ -41,6 +41,8 @@ type key =
   | KDefault of string  (* object's __eq__ or __ne__, for a class without its own *)
   | KGenF of func  (* a generator function's resume function: (generator, sent) -> (yielded?, value) *)
   | KGenM of meth  (* a generator method's *)
+  | KEnumStr of enum_  (* str() of an Enum's member: Color.RED *)
+  | KEnumRepr of enum_  (* repr(): <Color.RED: 1> *)
   | KDataRepr of cls  (* a dataclass's __repr__ where a field may not be set *)
   | KDataEq of cls  (* its __eq__ *)
 
@@ -56,6 +58,7 @@ let same_key a b =
   | KDefault a, KDefault b -> a = b
   | KGenF f, KGenF g -> f == g
   | KGenM m, KGenM n -> m == n
+  | KEnumStr a, KEnumStr b | KEnumRepr a, KEnumRepr b -> a == b
   | KDataRepr c, KDataRepr d | KDataEq c, KDataEq d -> c == d
   | _ -> false
 
@@ -68,14 +71,27 @@ type env = {
   mutable next : int;
   globals : (string * string, int) Hashtbl.t;
   mnames : (string, int) Hashtbl.t;  (* method names: __str__ 0, __repr__ 1 *)
+  mutable enums : (enum_ * int) list;  (* the Enums used, each a class after the user classes; its members in a global *)
 }
 
 let index_of eq x l =
   let rec go i = function [] -> None | y :: r -> if eq x y then Some i else go (i + 1) r in
   go 0 l
 
+(* An Enum (a plain one: its members are objects, fields name and value, compared by identity):
+   its class's index, after the user classes, and the global holding its members' list. *)
+let enum_index env (e : enum_) =
+  (match e.ekind with EPlain -> () | _ -> outside "an IntEnum, StrEnum or Flag");
+  match index_of (fun a (b, _) -> a == b) e env.enums with
+  | Some i -> List.length env.classes + i
+  | None ->
+    let i = List.length env.enums in
+    env.enums <- env.enums @ [ (e, 0) ];
+    List.length env.classes + i
+
 let cls_index env (c : cls) =
   let c = canon c in
+  if is_typeddict c then outside "a TypedDict";
   match index_of ( == ) c env.classes with Some i -> i | None -> outside "the class %s" c.cname
 
 let rec user_mro (c : cls) = match c.base with Some b when not b.cbuiltin && b.chost = None -> c :: user_mro (canon b) | _ -> [ c ]
@@ -156,7 +172,7 @@ and data_eq_custom ?(seen = []) (k : cls) =
   | None -> false
   | Some d ->
     hierarchy_unset k
-    || List.exists (fun (f : field) -> f.fopts.fcompare && user_eq ~seen f.fty) d.dfields
+    || List.exists (fun (f : field) -> not f.fopts.fcompare || user_eq ~seen f.fty) d.dfields
 
 (* The type arguments of a function's constrained parameters (its instances' keys): a parameter
    with constraints (T: (int, float)), not a bound. *)
@@ -269,6 +285,7 @@ let rec type_test env (t : ty) (v : F.expr) : F.expr =
   | TTuple _ | TTupleOf _ -> xp (F.PTypeIs 8) [ v ]
   | TFunc _ -> xp (F.PTypeIs 9) [ v ]
   | TClass c -> class_test env c v
+  | TEnum e -> xp (F.PIsInst [ enum_index env e ]) [ v ]
   | TOptional t -> if pure v then F.Or (xp (F.PTypeIs 4) [ v ], type_test env t v) else outside "a test of an optional type"
   | _ -> outside "a test of the type %s" (ty_name t)
 
@@ -321,6 +338,9 @@ let checked_field env ctx (pre : pre) (o : F.expr) (c : cls) (f : field) =
   push pre (F.If (xp (F.PCmp F.Eq0) [ F.Local t; unset_mark ],
                   [ raise_ (new_exc "AttributeError" [ F.Format [ str "'"; xp F.PTypeName [ o ]; str (Printf.sprintf "' object has no attribute '%s'" f.fname) ] ]) ], []));
   F.Local t
+
+let enum_global env i =
+  global env { (Semantic.Check.new_var (Printf.sprintf "$enum%d" i) (TList TNone)) with vglobal = Some "$" }
 
 let rec expr env ctx (pre : pre) (x : expr) : F.expr =
   match x.e with
@@ -485,7 +505,9 @@ let rec expr env ctx (pre : pre) (x : expr) : F.expr =
   | Comp (ss, v) ->
     List.iter (push pre) (block env ctx ss);
     read_var env ctx v
-  | EnumMember _ -> outside "an enum"
+  | EnumMember (e, k) ->
+    let i = enum_index env e in
+    xp F.PGetItem [ F.Global (enum_global env i); int k ]
   | Bytes _ -> outside "bytes"
 
 and read_var env ctx (v : var) =
@@ -597,6 +619,8 @@ and builtin env ctx pre (x : expr) (b : builtin) args order =
   | Print (to_err, sepend), _ ->
     let xs = vs () in
     let sep, end_, xs = if sepend then (List.nth xs 0, List.nth xs 1, List.filteri (fun i _ -> i >= 2) xs) else (str " ", str "\n", xs) in
+    (* every argument evaluated before any is shown: print(d, d.pop(k), d) shows d after the pop twice *)
+    let xs = List.map (spill ctx pre) xs in
     let shown = List.map (fun v -> F.X (F.XShow false, [ v ])) xs in
     let rec inter = function [] -> [] | [ a ] -> [ a ] | a :: r -> a :: sep :: inter r in
     let text = F.Format (inter shown @ [ end_ ]) in
@@ -681,6 +705,23 @@ and builtin env ctx pre (x : expr) (b : builtin) args order =
       push pre (F.If (xp F.PGetItem [ F.Local r; int 0 ], [], [ raise_ (stop v) ]));
       v
     | _ -> outside "the generator operation %s" op)
+  | EnumName, [ { ty = TEnum e; _ } ] -> F.Field (List.hd (vs ()), enum_index env e, 0)
+  | EnumValue, [ { ty = TEnum e; _ } ] -> F.Field (List.hd (vs ()), enum_index env e, 1)
+  | EnumAll e, _ -> xp F.PListOf [ F.Global (enum_global env (enum_index env e)) ]
+  | (EnumOf e | EnumNamed e), [ _ ] ->
+    let ci = enum_index env e in
+    let by_name = match b.bk with EnumNamed _ -> true | _ -> false in
+    let v = spill ctx pre (List.hd (vs ())) in
+    let r = fresh ctx and it = fresh ctx and k = fresh ctx and l = fresh ctx in
+    push pre (F.Assign (r, F.None_));
+    push pre (F.Assign (l, F.Global (enum_global env ci)));
+    push pre (F.Assign (k, int 0));
+    let key = F.Field (F.Local it, ci, if by_name then 0 else 1) in
+    push pre (F.ListLoop (it, l, k, [ F.If (xp (F.PCmp F.Eq0) [ key; v ], [ F.Assign (r, F.Local it); F.Break ], []) ]));
+    let err = if by_name then new_exc "KeyError" [ v ]
+      else new_exc "ValueError" [ F.Format [ F.X (F.XShow true, [ v ]); str (" is not a valid " ^ e.ename) ] ] in
+    push pre (F.If (xp F.PIs [ F.Local r; F.None_ ], [ raise_ err ], []));
+    F.Local r
   | Runtime, _ -> runtime env ctx pre x b args order vs
   | k, _ -> outside "the built-in %s" (bk_name { b with bk = k })
 
@@ -1047,6 +1088,19 @@ and stmt env ctx (s : stmt) : F.stmt list =
     let b = spill ctx pre (expr env ctx pre b) in
     let i, copy = loop_var env ctx v in
     fin [ F.ForRange (i, a, b, Z.of_int64 step, copy @ block env ctx body) ]
+  | ForList (v, x, body) when sized_source x <> None ->
+    let d, view, msg = Option.get (sized_source x) in
+    let d = spill ctx pre (expr env ctx pre d) in
+    let n0 = fresh ctx and tmp = fresh ctx and k = fresh ctx in
+    push pre (F.Assign (n0, xp F.PLen [ d ]));
+    push pre (F.Assign (tmp, view d));
+    push pre (F.Assign (k, int 0));
+    fin [ F.While (F.Bool true,
+                   [ F.If (xp (F.PCmp F.NotEq) [ xp F.PLen [ d ]; F.Local n0 ], [ raise_ (new_exc "RuntimeError" [ str msg ]) ], []);
+                     F.If (xp (F.PCmp F.Lt0) [ F.Local k; xp F.PLen [ F.Local tmp ] ], [], [ F.Break ]);
+                     assign env ctx v (xp F.PGetItem [ F.Local tmp; F.Local k ]);
+                     F.Assign (k, xp (F.PBin F.Add) [ F.Local k; int 1 ]) ]
+                   @ block env ctx body) ]
   | ForList (v, x, body) ->
     let e = expr env ctx pre x in
     let lst = match (x.ty, x.e) with
@@ -1127,6 +1181,18 @@ and stmt env ctx (s : stmt) : F.stmt list =
     fin [ F.ExprStmt call ]
 
 and block env ctx (ss : stmt list) : F.stmt list = List.concat_map (stmt env ctx) ss
+
+(* A loop over a dict, a set or a dict's view: the container (CPython's RuntimeError where its
+   size changes during the loop), the items from it, the error's message. *)
+and sized_source (x : expr) =
+  let dmsg = "dictionary changed size during iteration" in
+  match (x.ty, x.e) with
+  | _, Call (Builtin { bk = DictView w; _ }, [ d ], _) ->
+    let p = match w with "keys" -> F.PKeys | "values" -> F.PValues | _ -> F.PItems in
+    Some (d, (fun d -> xp F.PListOf [ xp p [ d ] ]), dmsg)
+  | TDict _, _ -> Some (x, (fun d -> xp F.PListOf [ d ]), dmsg)
+  | TSet _, _ -> Some (x, (fun d -> xp F.PListOf [ d ]), "Set changed size during iteration")
+  | _ -> None
 
 (* A generator's whole list from a value of one (drained): list(g), sorted(g), ... *)
 and drain ctx pre (g : F.expr) =
@@ -1259,13 +1325,24 @@ and gen_body env ctx ~np ~(wrap : F.stmt list) (body : stmt list) : F.stmt list 
         emit (F.Assign (c, xp (F.PBin F.Add) [ F.Local c; F.Int (Z.of_int64 step) ]) :: jump lh);
         start lx
       | ForList (v, x, body) ->
-        let e = expr env ctx pre x in
-        let tmp = fresh ctx and k = fresh ctx in
-        let lst = match x.ty with TList _ -> e | _ -> xp F.PListOf [ e ] in
-        emit (stmts_of pre @ [ F.Assign (tmp, lst); F.Assign (k, int 0) ]);
+        let sized = sized_source x in
+        let tmp = fresh ctx and k = fresh ctx and n0 = fresh ctx in
+        let check = match sized with
+          | Some (d, view, msg) ->
+            let dv = fresh ctx in
+            let d = expr env ctx pre d in
+            emit (stmts_of pre @ [ F.Assign (dv, d); F.Assign (n0, xp F.PLen [ F.Local dv ]); F.Assign (tmp, view (F.Local dv)) ]);
+            [ F.If (xp (F.PCmp F.NotEq) [ xp F.PLen [ F.Local dv ]; F.Local n0 ], [ raise_ (new_exc "RuntimeError" [ str msg ]) ], []) ]
+          | None ->
+            let e = expr env ctx pre x in
+            let lst = match x.ty with TList _ -> e | _ -> xp F.PListOf [ e ] in
+            emit (stmts_of pre @ [ F.Assign (tmp, lst) ]);
+            [] in
+        emit [ F.Assign (k, int 0) ];
         let lh = label () and lx = label () in
         emit (jump lh);
         start lh;
+        emit check;
         emit [ F.If (xp (F.PCmp F.Lt0) [ F.Local k; xp F.PLen [ F.Local tmp ] ], [], jump lx);
                assign env ctx v (xp F.PGetItem [ F.Local tmp; F.Local k ]);
                F.Assign (k, xp (F.PBin F.Add) [ F.Local k; int 1 ]) ];
@@ -1580,6 +1657,15 @@ and translate_plain env (k : key) : F.func =
     let n = List.length m.msig.params + 1 in
     { F.fparams = List.init n (fun _ -> F.TNone); fextra = []; fret = F.TNone;
       fbody = [ F.Return (Some (F.X (F.XInvoke (mname env m.mname), List.init n (fun i -> F.Local i)))) ] }
+  | KEnumStr e ->
+    let ci = enum_index env e in
+    { F.fparams = [ F.TNone ]; fextra = []; fret = F.TNone;
+      fbody = [ F.Return (Some (F.Format [ str (e.ename ^ "."); F.Field (F.Local 0, ci, 0) ])) ] }
+  | KEnumRepr e ->
+    let ci = enum_index env e in
+    { F.fparams = [ F.TNone ]; fextra = []; fret = F.TNone;
+      fbody = [ F.Return (Some (F.Format [ str ("<" ^ e.ename ^ "."); F.Field (F.Local 0, ci, 0); str ": ";
+                                           F.X (F.XShow true, [ F.Field (F.Local 0, ci, 1) ]); str ">" ])) ] }
   | KDataRepr c ->
     let ctx = new_ctx (Some 0) in
     ignore (fresh ctx);
@@ -1774,7 +1860,7 @@ let run (p : program) : string * outcome =
       | None -> Not_run "the program has nothing to run"
       | Some main ->
         let classes = List.filter (fun (c : cls) -> not c.cbuiltin && c.chost = None && c.origin = None) (program_classes p) in
-        let env = { classes; guards = []; keys = []; funcs = []; todo = []; next = 0; globals = Hashtbl.create 16; mnames = Hashtbl.create 16 } in
+        let env = { classes; guards = []; keys = []; funcs = []; todo = []; next = 0; globals = Hashtbl.create 16; mnames = Hashtbl.create 16; enums = [] } in
         ignore (mname env "__str__");
         ignore (mname env "__repr__");
         let start = fidx env (KFunc main) in
@@ -1787,15 +1873,31 @@ let run (p : program) : string * outcome =
             env.funcs <- (i, translate env k) :: env.funcs;
             drain () in
         drain ();
+        (* the Enums used: their classes' metas (str, repr, the default == and != by identity) *)
+        let enum_metas = List.mapi (fun i (e, _) ->
+            let ci = List.length classes + i in
+            let vt = [ (0, (match e.estr with Some f -> fidx env (KFunc f) | None -> fidx env (KEnumStr e)));
+                       (1, (match e.erepr with Some f -> fidx env (KFunc f) | None -> fidx env (KEnumRepr e)));
+                       (mname env "__eq__", fidx env (KDefault "__eq__")); (mname env "__ne__", fidx env (KDefault "__ne__")) ] in
+            { F.m_name = cps e.ename; m_fields = [ cps "name"; cps "value" ]; m_data = false; m_mro = [ ci ]; m_xbase = None; m_vt = vt })
+            env.enums in
+        drain ();
+        let enum_inits = List.mapi (fun i (e, _) ->
+            let ci = List.length classes + i in
+            F.SetGlobal (enum_global env ci,
+                         F.ListLit (F.TNone, List.map (fun (n, v) ->
+                             F.Call (F.Ctor (ci, 0), [ str n; (match v with EInt k -> F.Int (Z.of_int64 k) | EStr t -> str t) ])) e.members)))
+            env.enums in
         (* the entry: the depth and the initialisations' flags set, then the start *)
         let d = depth_global env in
         let entry = env.next in
         env.next <- entry + 1;
         env.funcs <- (entry, { F.fparams = []; fextra = []; fret = F.TNone;
                                fbody = F.SetGlobal (d, int 0) :: List.map (fun (_, g) -> F.SetGlobal (g, F.Bool false)) env.guards
-                                       @ [ F.ExprStmt (F.Call (F.Func start, [])) ] }) :: env.funcs;
-        let fp = { F.classes = List.map (fun (c : cls) -> List.init (List.length (layout c) + field_offset c) (fun _ -> F.TNone)) classes;
-                   funcs = List.init env.next (fun i -> List.assoc i env.funcs); meta = metas; rt = Runtime.runtime } in
+                                       @ enum_inits @ [ F.ExprStmt (F.Call (F.Func start, [])) ] }) :: env.funcs;
+        let fp = { F.classes = List.map (fun (c : cls) -> List.init (List.length (layout c) + field_offset c) (fun _ -> F.TNone)) classes
+                               @ List.map (fun _ -> [ F.TNone; F.TNone ]) env.enums;
+                   funcs = List.init env.next (fun i -> List.assoc i env.funcs); meta = metas @ enum_metas; rt = Runtime.runtime } in
         if Sys.getenv_opt "SNAKEHEAD_INTERP_DUMP" <> None then
           List.iteri (fun i (f : F.func) ->
               prerr_string (Printf.sprintf "f%d(%d params, %d locals):
