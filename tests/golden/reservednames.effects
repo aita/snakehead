@@ -1,0 +1,14 @@
+[a__b.py]
+twice: noraise; noalloc
+[_Up.py]
+thrice: noraise; noalloc
+[default.py]
+pick: noraise; noalloc
+[template.py]
+number: noraise; noalloc
+[delete/__init__.py]
+[delete/errno.py]
+code: noraise; noalloc
+[reservednames.py]
+$init: noraise; noalloc
+$start: noraise; noalloc

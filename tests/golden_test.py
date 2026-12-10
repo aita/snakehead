@@ -33,7 +33,7 @@ PROGRAMS = ([f"tests/cases/{p.name}" for p in sorted((ROOT / "tests" / "cases").
                "tests/modules/zoo/zoo.py", "tests/modules/arcade/arcade", "tests/modules/kinds/kinds.py",
                "tests/modules/shelf/shelf.py", "tests/modules/skipped/skipped.py",
                "tests/modules/cycles/cycles.py", "tests/modules/tables/tables.py", "tests/modules/initorder/initorder.py",
-               "tests/modules/toplevel/toplevel.py", "tests/modules/globals/globals.py",
+               "tests/modules/reservednames/reservednames.py", "tests/modules/errnomod/errnomod.py", "tests/modules/toplevel/toplevel.py", "tests/modules/globals/globals.py",
                "tests/modules/typechecking/tcheck_main.py", "tests/modules/constrained/constrained.py",
                "tests/modules/mainpkg/launch", "tests/cycles/plain/plain.py", "tests/cycles/cyclepkg/cyclepkg",
                # the checks of reads of a module still initialising, and a variable copied by

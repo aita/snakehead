@@ -1,0 +1,6 @@
+snakehead-interface 1
+module errnomod (errnomod.py)
+imports errno_
+def $init() -> None: may raise RecursionError; noalloc
+def $start() -> None: may raise RecursionError; noalloc
+cpp-interface 8870618a81d96542c5da6e127b599601

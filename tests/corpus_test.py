@@ -146,6 +146,9 @@ PROGRAMS += [
     ("std_statistics", "tests/modules/std_statistics/std_statistics.py", "tests/modules/std_statistics/std_statistics.py", []),
     # modules named like the C library's dup2, getpid and stdout (namespaces under snk::, not at global scope)
     ("libcnames", "tests/modules/libcnames/libcnames.py", "tests/modules/libcnames/libcnames.py", []),
+    # modules named like C++ keywords (default, template, a package delete) and names
+    # C++ reserves (a__b, _Up)
+    ("reservednames", "tests/modules/reservednames/reservednames.py", "tests/modules/reservednames/reservednames.py", []),
     # class hierarchies across modules: downcasts, type(x), hasattr/getattr/setattr
     ("kinds", "tests/modules/kinds/kinds.py", "tests/modules/kinds/kinds.py", []),
     # super().__init__ of another module's base class skipped (item 6)

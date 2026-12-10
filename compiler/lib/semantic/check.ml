@@ -4158,6 +4158,12 @@ and infer_generic fs ?home ?(method_ = false) loc name (tps : A.type_param list)
            argument is converted as a standard module's argument is (std_float) *)
         let x = match (rename (List.nth params i).pty, pt) with
           | TVar m, (TInt | TFloat) when tower_param m && Option.fold ~none:false ~some:Stdmods.is_std_module home -> std_float pt x
+          (* a user function's: the bool is converted too (an int is, for a float, by expect_ty),
+             with the warning of an int where a float is expected (SPEC.md 8.1 item 14): CPython keeps the bool *)
+          | TVar m, (TInt | TFloat) when tower_param m && x.ty = TBool ->
+            Syntax.Diag.warn Syntax.Diag.Diff x.loc ~hint:"write int(x) where the bool becomes a number"
+              "a bool given to a constrained type parameter that also takes a number is converted to one, which prints as 1 or 0 (CPython keeps the bool)";
+            std_float pt x
           | _ -> x in
         slots.(i) <- Some (expect_ty a.loc ~target:pt x)
       | `Item -> pack := (expect_ty a.loc ~target:(item_ty pt) x, false) :: !pack

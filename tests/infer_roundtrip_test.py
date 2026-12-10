@@ -96,6 +96,7 @@ CONTEXTMANAGER = "a @contextmanager function: its result annotation (Iterator[T]
 SHORTER_CALLABLE = "a function with default values passed where a Callable of fewer parameters is written: without its hints it is a function value of a different arity (labelled not supported yet); a nested def's parameters are not inferred from its default, and an empty list it is appended to takes the def's whole type, as mypy's would"
 NE_OBJECT = "__ne__'s other: inference writes object (object.__ne__'s), which only __eq__ takes (narrowed to its class); a __ne__ needs its hint"
 OVERRIDE_DEFAULTS_UNHINTED = "an override family whose default values differ: its methods' trampolines copy their signatures, so Snakehead needs the hints (rejected without them, labelled not supported yet)"
+BOOL_INT_JOIN = "a bool and an int meeting in a function without its hints (a parameter inferred from call sites that give a bool and an int): inference does not join them as a constrained type parameter does, so the comparison or the operation is rejected"
 
 # key (see the docstring) -> why inference cannot recover it yet
 KNOWN_GAPS: dict[str, str] = {
@@ -571,6 +572,8 @@ KNOWN_GAPS: dict[str, str] = {
     "tests/cases/generic_protocol_bound.py::closing.__enter__": PROTOCOL_CONFORMANCE,
     "tests/cases/generic_protocol_bound.py::closing.__exit__": PROTOCOL_CONFORMANCE,
     "tests/cases/generic_protocol_bound.py::closing.__init__": PROTOCOL_CONFORMANCE,
+    "tests/cases/generic_constrained_bool_int.py::same": BOOL_INT_JOIN,
+    "tests/cases/generic_constrained_bool_int.py::both": BOOL_INT_JOIN,
     "tests/cases/generic_protocol_bound.py::keep": PROTOCOL_CONFORMANCE,
     "tests/cases/assert_narrowing.py::f": NARROWED_UNIONS,
     "tests/cases/assert_narrowing.py::g": NARROWED_UNIONS,

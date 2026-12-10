@@ -1,0 +1,4 @@
+same: noraise; noalloc
+both: noraise; noalloc
+$init: noraise; noalloc
+$start: noraise; noalloc

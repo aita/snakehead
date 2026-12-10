@@ -1,0 +1,5 @@
+snakehead-interface 1
+module template_ (template.py)
+imports 
+def number() -> int: may raise RecursionError; noalloc
+cpp-interface 616a795923d26e6e7f5b51f800fdf437

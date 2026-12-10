@@ -1,0 +1,5 @@
+snakehead-interface 1
+module Up_ (_Up.py)
+imports 
+def thrice(x: int) -> int: may raise RecursionError; noalloc
+cpp-interface e0acf24ac105db231064132a35106951

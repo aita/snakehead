@@ -1,0 +1,6 @@
+[errno.py]
+code: noraise; noalloc
+Err.__init__: noraise; noalloc
+[errnomod.py]
+$init: noraise; noalloc
+$start: noraise; noalloc

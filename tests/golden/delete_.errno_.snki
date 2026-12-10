@@ -1,0 +1,5 @@
+snakehead-interface 1
+module delete_.errno_ (delete/errno.py)
+imports 
+def code() -> int: may raise RecursionError; noalloc
+cpp-interface 7020b71806f94a587caa041273a528e8

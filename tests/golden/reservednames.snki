@@ -1,0 +1,6 @@
+snakehead-interface 1
+module reservednames (reservednames.py)
+imports snk_u_a_Zub Up_ default_ template_ delete_ delete_.errno_
+def $init() -> None: may raise RecursionError; noalloc
+def $start() -> None: may raise RecursionError; noalloc
+cpp-interface 637ea6e3bab3b8fdfbde066ce0f12937

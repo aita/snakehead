@@ -76,14 +76,16 @@ def ast_compare_paths(snakehead: Path) -> int:
 def invalid_utf8_source(snakehead: Path) -> int:
     """A source that is not valid UTF-8 is an error as in CPython, in a string and in a
     comment, whatever the command; a byte order mark and valid non-ASCII text are not. A surrogate
-    (ED A0 80) in a string is CPython's error too; in a comment CPython accepts it, and Snakehead is
-    stricter (a labelled difference: any byte sequence that is not UTF-8 is an error)."""
+    (ED A0 80) is CPython's error in a string and in a comment alike (CPython 3.14 rejects every
+    invalid byte in a comment, when it compiles a file, imports one or runs it as `python file.py`;
+    the one exception is a script whose only content is a single comment line, which `python
+    file.py` runs and an import rejects: Snakehead rejects it too)."""
     bad = [
         ("string", b'def main() -> None:\n    print("bad \xff")\n', 2, "\\xff"),
         ("comment", b"# \xc3\xa9\n# fine\n# bad \xe3\x81\n", 3, "\\xe3"),
         ("overlong", b"x: int = 1  # \xc0\xaf\n", 1, "\\xc0"),
         ("surrogate", b'x = "\xed\xa0\x80"\n', 1, "\\xed"),
-        ("surrogate_comment", b"# \xed\xa0\x80\n", 1, "\\xed"),   # stricter than CPython, see above
+        ("surrogate_comment", b"# \xed\xa0\x80\nx = 1\n", 1, "\\xed"),   # CPython rejects it too
     ]
     failed = 0
     with tempfile.TemporaryDirectory() as tmp:
