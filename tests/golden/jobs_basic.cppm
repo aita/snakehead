@@ -4,10 +4,11 @@
 // line and signature; a statement carries its Python line only where the C++
 // does not read like the Python.
 //
-// Jobs (the engine's docs/design/jobs-0.2.md): functions submitted with jobs.submit run on another
-// thread, each on a heap of its own; their arguments are sendable values (copied into that heap) and
+// Jobs (SPEC.md 5.3): functions submitted to an InterpreterPoolExecutor run on another thread,
+// each on a heap of its own; their arguments are sendable values (copied into that heap) and
 // result() hands what the job built to the caller. An exception that leaves a job is raised again by
-// result(), each time it is called.
+// result(), each time it is called. Leaving the `with` block shuts the executor down, waiting for
+// its jobs; a submit after that is CPython's RuntimeError.
 module;
 
 #include <cstdint>
@@ -22,8 +23,8 @@ export namespace snk::jobs_basic {
 
 constexpr std::int64_t LIMIT = 200;
 
-// L13: @dataclass
-// L14: class Tally:
+// L14: @dataclass
+// L15: class Tally:
 struct Tally : snakehead::Object {
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
@@ -37,38 +38,38 @@ struct Tally : snakehead::Object {
     void trace_fields(snakehead::Tracer& t) const;
 };
 
-// L20: class Overflow(Exception):
+// L21: class Overflow(Exception):
 struct Overflow : snakehead::Exception {
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
     snakehead::Int limit{};
 
-    // L21: def __init__(self, limit: int) -> None:
+    // L22: def __init__(self, limit: int) -> None:
     void init_(snakehead::Int limit);
 
     void trace_fields(snakehead::Tracer& t) const;
 };
 
-// L26: def squares(n: int) -> list[int]:
+// L27: def squares(n: int) -> list[int]:
 snakehead::list<snakehead::Int> squares(snakehead::Int n);
 
-// L30: def tally(name: str, n: int, step: int) -> Tally:
+// L31: def tally(name: str, n: int, step: int) -> Tally:
 Tally* tally(snakehead::str name, snakehead::Int n, snakehead::Int step);
 
-// L35: def collatz(start: int, limit: int) -> int:
+// L36: def collatz(start: int, limit: int) -> int:
 snakehead::Int collatz(snakehead::Int start, snakehead::Int limit);
 
-// L46: def label(pair: tuple[str, int], scale: float) -> str:
+// L47: def label(pair: tuple[str, int], scale: float) -> str:
 snakehead::str label(std::pair<snakehead::str, snakehead::Int> pair, double scale);
 
-// L50: def weigh(xs: tuple[float, ...], words: tuple[tuple[str, int], ...]) -> str:
+// L51: def weigh(xs: tuple[float, ...], words: tuple[tuple[str, int], ...]) -> str:
 snakehead::str weigh(snakehead::tuple_of<double> xs, snakehead::tuple_of<std::pair<snakehead::str,
                      snakehead::Int>> words);
 
-// L55: def nothing(n: int) -> None:
+// L56: def nothing(n: int) -> None:
 void nothing(snakehead::Int n);
 
-// L60: def main() -> None:
+// L61: def main() -> None:
 void main();
 
 }  // namespace snk::jobs_basic

@@ -1,7 +1,9 @@
-# error: 8:5: grow, which runs as a job (jobs.submit at line 13), reads sys.argv
+# error: 10:5: grow, which runs as a job (submit() at line 15), reads sys.argv
 import sys
 
-from snakehead import jobs
+from concurrent.futures import InterpreterPoolExecutor
+
+pool = InterpreterPoolExecutor()
 
 
 def grow(n: int) -> int:
@@ -10,5 +12,5 @@ def grow(n: int) -> int:
 
 
 def main() -> None:
-    j = jobs.submit(grow, 5)
+    j = pool.submit(grow, 5)
     print(j.result())

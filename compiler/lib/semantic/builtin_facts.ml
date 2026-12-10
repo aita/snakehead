@@ -104,7 +104,9 @@ let info_of (bk : bkind) (ret : ty) : info =
   (* a job copies its arguments (they escape no further) and runs its function on another thread;
      result() waits, adopts the job's heap, and raises what left the job *)
   | JobSubmit -> fact ~fails:true ~allocates:"submits a job, which allocates" ~level:Heap ~escape:ArgsPrinted CForm
-  | JobOp "done" -> fact ~level:Heap ~escape:ArgsPrinted CForm
+  | JobOp ("done" | "shutdown") -> fact ~level:Heap ~escape:ArgsPrinted CForm
+  (* max_workers <= 0 is CPython's ValueError *)
+  | ExecutorNew -> fact ~fails:true ~allocates:"makes an executor, which allocates" ~level:Heap ~escape:ArgsPrinted CForm
   | JobOp _ -> fact ~fails:true ~allocates:"waits for a job and takes in its heap" ~level:Heap ~escape:ArgsPrinted CForm
   | Runtime -> invalid_arg "Builtin_facts.info_of: a runtime call's facts come from its maker"
 

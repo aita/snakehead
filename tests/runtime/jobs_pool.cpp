@@ -1,8 +1,8 @@
-// The jobs' pool (runtime/src/jobs.cpp; the engine's docs/design/jobs-0.2.md, slice 2): 600 jobs on
+// The jobs' pool (runtime/src/jobs.cpp; COMPILER.md, Jobs): 600 jobs on
 // a pool of 3 workers. At most 3 jobs run at once, on at most 3 threads besides the main one; every
 // job runs exactly once and its result is right. The results are taken last job first, so most of
 // the jobs still queued then are run by result() on the main thread. A third of the jobs are
-// dropped untaken while still queued (their states let go of by the Job's finalizer and then by
+// dropped untaken while still queued (their states let go of by the Future's finalizer and then by
 // the pool). Then a burst of 6 slow jobs with room for 6 workers runs (nearly) all at once.
 // Built and run by tests/runtime_test.py (also under ASan/UBSan and TSan).
 #include "snakehead/snakehead.hpp"
@@ -69,13 +69,13 @@ Int slow(Int k)
     return k;
 }
 
-std::vector<Job<Int>*> slow_jobs;
-std::vector<Job<list<str>>*> jobs;
+std::vector<Future<Int>*> slow_jobs;
+std::vector<Future<list<str>>*> jobs;
 void trace_roots(snakehead::gc::Tracer& t, void*) noexcept
 {
-    for (Job<list<str>>* j : jobs)
+    for (Future<list<str>>* j : jobs)
         t.mark(j);
-    for (Job<Int>* j : slow_jobs)
+    for (Future<Int>* j : slow_jobs)
         t.mark(j);
 }
 
@@ -86,9 +86,9 @@ int failures = 0;
 int main()
 {
     main_id = std::this_thread::get_id();
-    set_job_threads(pool_size);
-    if (job_threads() != pool_size) {
-        std::printf("FAIL job_threads() is %d, not %d\n", job_threads(), pool_size);
+    set_default_max_workers(pool_size);
+    if (default_max_workers() != pool_size) {
+        std::printf("FAIL default_max_workers() is %d, not %d\n", default_max_workers(), pool_size);
         return 1;
     }
     if (snakehead::gc::add_root_tracer(&trace_roots, nullptr) != Status::ok)
@@ -139,7 +139,7 @@ int main()
     }
     // a burst while the 3 workers wait, with room for 6: 3 notified, 3 more started (a waiting
     // worker already notified is not counted as free for the next job)
-    set_job_threads(6);
+    set_default_max_workers(6);
     for (std::int64_t k = 0; k < 6; ++k)
         slow_jobs.push_back(submit_job(&slow, Int(k)));
     while (slow_done.load() < 6)   // (not result(): it would run a queued job here)

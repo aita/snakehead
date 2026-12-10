@@ -1,6 +1,8 @@
-# error: 7:9: total can only be called here
-from snakehead import jobs
+# error: 9:9: total can only be called here
+from concurrent.futures import InterpreterPoolExecutor
 from tables import total
+
+pool = InterpreterPoolExecutor()
 
 
 def count(key: str) -> int:
@@ -9,5 +11,5 @@ def count(key: str) -> int:
 
 
 def main() -> None:
-    j = jobs.submit(count, "a")
+    j = pool.submit(count, "a")
     print(j.result())

@@ -23,7 +23,8 @@ type ty =
   | TIter of ty  (** Iterator[T]: a generator *)
   | TGen of ty * ty * ty  (** Generator[Y, S, R]: a generator yielding Y, sent S, returning R *)
   | TCoro of ty  (** Coroutine[None, None, T]: what calling an async def gives (awaited for a T) *)
-  | TJob of ty  (** snakehead.jobs.Job[T]: a job's handle (jobs.submit), its result a T; a snakehead::Job<T>* *)
+  | TJob of ty  (** concurrent.futures.Future[T]: a job's handle (InterpreterPoolExecutor.submit), its result a T; a snakehead::Future<T>* *)
+  | TExecutor  (** concurrent.futures.InterpreterPoolExecutor: a pool of workers for jobs; a snakehead::Executor* *)
   | TDict of ty * ty  (** dict[K, V]: insertion-ordered *)
   | TDictView of dview * ty * ty
       (** dict_keys[K, V], dict_values[K, V], dict_items[K, V] (typeshed's names): what d.keys(),
@@ -459,9 +460,12 @@ and bkind =
       (** snakehead.narrow(T, x): x (an Any, an object or a union) as T, its member or subclass, or
           TypeError("expected T, got U") *)
   | JobSubmit
-      (** snakehead.jobs.submit(f, *args) (jobs.hpp): the function (a FuncRef of a module
+      (** executor.submit(f, *args) (jobs.hpp): the executor, the function (a FuncRef of a module
           function), then its arguments, sendable values each *)
-  | JobOp of string  (** a job's method, the job first: "result", "done" *)
+  | JobOp of string
+      (** a Future's method, the Future first: "result", "done"; or the executor's "shutdown", the
+          executor and the wait flag *)
+  | ExecutorNew  (** InterpreterPoolExecutor() or InterpreterPoolExecutor(max_workers), an int *)
   | Reflect of string * ty option
       (** a reflective operation (step 1; COMPILER.md, Reflection): the runtime's
           snakehead::reflect::NAME, with a type as its template argument and that type's
@@ -767,7 +771,8 @@ let rec ty_name = function
   | TIter t -> "Iterator[" ^ ty_name t ^ "]"
   | TGen (y, s, r) -> "Generator[" ^ ty_name y ^ ", " ^ ty_name s ^ ", " ^ ty_name r ^ "]"
   | TCoro t -> "Coroutine[None, None, " ^ ty_name t ^ "]"
-  | TJob t -> "Job[" ^ ty_name t ^ "]"
+  | TJob t -> "Future[" ^ ty_name t ^ "]"
+  | TExecutor -> "InterpreterPoolExecutor"
   | TDict (k, v) -> "dict[" ^ ty_name k ^ ", " ^ ty_name v ^ "]"
   | TDictView (w, k, v) -> dview_name w ^ "[" ^ ty_name k ^ ", " ^ ty_name v ^ "]"
   | TSet t -> "set[" ^ ty_name t ^ "]"

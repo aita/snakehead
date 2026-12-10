@@ -1,5 +1,5 @@
-// Exit with jobs still queued (runtime/src/jobs.cpp; the engine's docs/design/jobs-0.2.md, slice 2):
-// 80 jobs on a pool of one worker, none of their results taken, half of the Jobs dropped (and
+// Exit with jobs still queued (runtime/src/jobs.cpp; COMPILER.md, Jobs):
+// 80 jobs on a pool of one worker, none of their results taken, half of the Futures dropped (and
 // collected) while their jobs are still queued. main returns at once; the program must still run
 // every job before it exits, as CPython waits for its threads. An exit handler registered before
 // the first submit runs after the pool's own one (they run last registered first) and checks that
@@ -31,11 +31,11 @@ Int slow(Int k)
     return Int(l.size().value());
 }
 
-std::vector<Job<Int>*> jobs;
+std::vector<Future<Int>*> jobs;
 
 void check_at_exit()
 {
-    // (the Jobs kept let go of now, so that their states are freed: no leak for LeakSanitizer)
+    // (the Futures kept let go of now, so that their states are freed: no leak for LeakSanitizer)
     jobs.clear();
     (void)snakehead::gc::collect();
     const int n = ran.load();
@@ -47,7 +47,7 @@ void check_at_exit()
 
 void trace_roots(snakehead::gc::Tracer& t, void*) noexcept
 {
-    for (Job<Int>* j : jobs)
+    for (Future<Int>* j : jobs)
         t.mark(j);
 }
 
@@ -56,7 +56,7 @@ void trace_roots(snakehead::gc::Tracer& t, void*) noexcept
 int main()
 {
     std::atexit(&check_at_exit);
-    set_job_threads(1);
+    set_default_max_workers(1);
     if (snakehead::gc::add_root_tracer(&trace_roots, nullptr) != Status::ok)
         return 2;
     for (int k = 0; k < count; ++k)
@@ -65,11 +65,11 @@ int main()
         std::printf("FAIL every job ended before main returned: nothing was left queued\n");
         return 1;
     }
-    // half the Jobs dropped while queued: the pool still holds their states
+    // half the Futures dropped while queued: the pool still holds their states
     for (int k = 0; k < count; k += 2)
         jobs[static_cast<std::size_t>(k)] = nullptr;
-    std::vector<Job<Int>*> kept;
-    for (Job<Int>* j : jobs)
+    std::vector<Future<Int>*> kept;
+    for (Future<Int>* j : jobs)
         if (j != nullptr)
             kept.push_back(j);
     jobs = kept;

@@ -1,8 +1,9 @@
-// Jobs (execution model v5, docs/design/jobs-0.2.md): snakehead.jobs.submit(f, *args) runs
-// f(*args) on another thread, on a heap of its own, and gives a snakehead::Job<R>; job.result()
-// waits for it and delivers what f returned to the caller's heap, which adopts the job's heap
-// (snakehead::gc::adopt_heap: the objects stay where they are, nothing is copied), or, for a small
-// sendable result, takes a copy (send()) so that the job's heap is freed whole.
+// Jobs (SPEC.md 5.3, J1 and J2), as CPython's concurrent.futures names them:
+// InterpreterPoolExecutor(max_workers).submit(f, *args) runs f(*args) on another thread, on a heap
+// of its own, and gives a snakehead::Future<R>; future.result() waits for it and delivers what f
+// returned to the caller's heap, which adopts the job's heap (snakehead::gc::adopt_heap: the
+// objects stay where they are, nothing is copied), or, for a small sendable result, takes a copy
+// (send()) so that the job's heap is freed whole.
 //
 // - The arguments are sendable values (the compiler checks it: numbers, bools, strs, None,
 //   tuples (tuple[T, ...] too) and unions of them). They are copied into the job's heap when it is submitted
@@ -15,20 +16,19 @@
 //   adopted with the rest of the heap), or a fault (the same kind and message).
 // - The job's heap is freed directly, with no collection to wait for, once the job has
 //   ended and either its result was taken (the heap adopted, so what is freed is the emptied heap's
-//   bookkeeping and its id; or a small sendable result copied, and the heap freed whole) or the Job
+//   bookkeeping and its id; or a small sendable result copied, and the heap freed whole) or the Future
 //   was let go of (collected, or a submit whose value is not used: drop_job), whichever comes
-//   last. A Job dropped before its result is taken lets the job run to its end; its heap is then
+//   last. A Future dropped before its result is taken lets the job run to its end; its heap is then
 //   destroyed with what it holds, on the thread that lets go last. A program waits for its jobs before it exits, as CPython waits for its threads.
-// - Jobs run on a pool of worker threads (jobs.cpp), started on the first submit and grown up to
-//   job_threads() workers, which take queued jobs oldest first. result() of a job no worker has
-//   taken yet runs it on the caller's thread instead of waiting.
-// - With job_threads() == 0 (set_job_threads(0), SNAKEHEAD_JOB_THREADS=0, and always on
-//   WebAssembly) submit() runs the job at once, on the caller's thread, still on its own heap: jobs
-//   run one after another in the order they were submitted, so a run's output is the same each time.
-// - A host with a frame loop (a game engine) may hold the jobs' delivery (hold_job_delivery): a job
-//   submitted while it is held is done() only once the host has delivered it at a point of its own
-//   (deliver_jobs), or once its result() was taken. So a program sees its jobs end at the host's
-//   fixed points, whatever the number of threads.
+// - Each executor has a pool of worker threads (jobs.cpp), started on its first submit and grown up
+//   to its max_workers, which take queued jobs oldest first. result() of a job no worker has
+//   taken yet runs it on the caller's thread instead of waiting. shutdown(wait) refuses later
+//   submits (CPython's RuntimeError) and, with wait, waits for the executor's jobs and joins its
+//   workers.
+// - An executor of 0 workers (max_workers=None while default_max_workers() is 0: set by the host,
+//   SNAKEHEAD_MAX_WORKERS=0, and always on WebAssembly) runs each job at its submit, on the
+//   caller's thread, still on its own heap: jobs run one after another in the order they were
+//   submitted, so a run's output is the same each time.
 #pragma once
 
 #ifndef SNAKEHEAD_IN_MODULE   // as the module snakehead, these are in its global module fragment
@@ -124,47 +124,36 @@ template <class T>
 struct is_sendable<tuple_of<T>> : is_sendable<T> {};
 }  // namespace detail
 
-// -- the pool's size --------------------------------------------------------------------------
+// -- the pools' size ---------------------------------------------------------------------------
 
-// The number of worker threads jobs may run on. 0 is the deterministic mode: each job runs at its
-// submit, on the caller's thread. Unless set_job_threads chose it: SNAKEHEAD_JOB_THREADS (a number
-// >= 0) where the environment has it, or else the machine's cores minus one (at least 1). Always 0
-// on WebAssembly.
-std::int32_t job_threads();
-// The host chooses the number (n < 0: back to the default above). It applies to the jobs submitted
-// after it: with 0 they run at their submit, and jobs already queued still run on the pool; with
-// more threads the pool grows on later submits; workers already started stay until exit.
-void set_job_threads(std::int32_t n);
-// Whether the calling thread is one of the pool's workers (an exit from one does not wait for the
-// pool: that worker's own job cannot end).
+// The number of worker threads an executor made with max_workers=None runs its jobs on. 0 is the
+// deterministic mode: each job runs at its submit, on the caller's thread. Unless the host chose it
+// (set_default_max_workers): SNAKEHEAD_MAX_WORKERS (a number >= 0) where the environment has it,
+// or else the machine's cores minus one (at least 1). Always 0 on WebAssembly. A program cannot
+// ask for 0 itself (max_workers=0 is CPython's ValueError): only the host and the environment can.
+std::int32_t default_max_workers();
+// The host chooses the number (n < 0: back to the default above). It applies to the executors made
+// after it, and to the jobs submitted after it through submit_job without an executor.
+void set_default_max_workers(std::int32_t n);
+// Whether the calling thread is one of a pool's workers (an exit from one does not wait for the
+// pools: that worker's own job cannot end).
 bool on_job_worker();
-
-// -- delivery held by the host ---------------------------------------------------------------
-
-// While held, a job submitted is done() only once deliver_jobs() has delivered it, or once its
-// result() was taken, even if it ended before. Holding applies to the jobs submitted after it;
-// letting go (false) leaves the jobs held so far waiting for a deliver_jobs().
-void hold_job_delivery(bool held);
-// The host's delivery point, on the thread that submits: the held jobs, oldest first. With wait,
-// each is waited for (a job no worker has taken yet runs here, on the caller's thread) and
-// delivered, so every job held so far is done() after it. Without wait, the jobs that have ended are
-// delivered up to the first that has not, so jobs are delivered in the order they were submitted.
-void deliver_jobs(bool wait);
 
 namespace detail {
 
-// What a job's thread and its Job object share (made with new; the last of the two to let go of
+// An executor's pool of worker threads and its queue (jobs.cpp).
+struct Pool;
+
+// What a job's thread and its Future object share (made with new; the last of the two to let go of
 // it deletes it): the job's heap, how it ended, and the call.
 struct JobState {
     snakehead::gc::Heap heap;
     std::atomic<std::uint32_t> finished{0};
-    std::atomic<std::uint32_t> refs{2};   // the Job object and the job's thread (and the held list's)
+    std::atomic<std::uint32_t> refs{2};   // the Future object and the job's thread
+    Pool* pool = nullptr;                 // the pool it was queued on (jobs.cpp; null: run at once)
     JobState* prev = nullptr;             // the pool's queue (jobs.cpp), under its lock
     JobState* next = nullptr;
     bool queued = false;
-    bool held = false;                    // submitted while delivery was held (set before it starts)
-    std::atomic<std::uint32_t> delivered{0};   // a held job delivered by deliver_jobs()
-    JobState* held_next = nullptr;        // the held list (jobs.cpp), under its lock
     BaseException* raised = nullptr;      // in the job's heap: the user exception that left the job
     bool faulted = false;                 // a fault left the job: its kind, message and object
     FaultKind fault_kind = FaultKind::RuntimeError;
@@ -202,8 +191,8 @@ struct JobCall final : JobOutcome<R> {
     }
 };
 
-// The job queued for the pool (with no threads: the job run at once).
-void start_job(JobState* s);
+// The job queued on the pool (null, or a pool of no workers: the job run at once).
+void start_job(Pool* p, JobState* s);
 // Waits until the job ended (a job still queued is run here, on the caller's thread).
 void wait_job(JobState* s);
 // The job's heap adopted into the current heap (the job ended).
@@ -217,22 +206,23 @@ bool copy_out(JobState* s);
 }  // namespace detail
 
 // How many jobs' states (each with its heap) are alive: submitted and not yet let go of by both the
-// job's thread and its Job (tests: a program's jobs do not pile up).
+// job's thread and its Future (tests: a program's jobs do not pile up).
 std::int64_t live_job_states();
 
-// What snakehead.jobs.submit() gives: a heap object of the caller's heap. job.result() waits and
-// gives what the job returned (or raises what left it); job.done() tells whether it has ended.
+// What InterpreterPoolExecutor.submit() gives (concurrent.futures.Future): a heap object of the
+// caller's heap. future.result() waits and gives what the job returned (or raises what left it);
+// future.done() tells whether it has ended.
 //
-// The first result() takes everything it needs out of the state into the Job (the value and the
+// The first result() takes everything it needs out of the state into the Future (the value and the
 // exceptions, now objects of the caller's heap, which adopted the job's; a fault's kind and message)
 // and lets go of the state at once: the job's thread has ended with it too, so the state and
 // its emptied heap are deleted there and then, or by the job's thread if it has not let go yet.
-// After that `state` is null and the Job answers from its own fields.
+// After that `state` is null and the Future answers from its own fields.
 template <class R>
-struct Job final : Object {
+struct Future final : Object {
     static const GcType gc_type;
     static const Descriptor descriptor;
-    detail::JobOutcome<R>* state = nullptr;   // null once the result was taken, or the Job dropped
+    detail::JobOutcome<R>* state = nullptr;   // null once the result was taken, or the Future dropped
     std::optional<R> value;
     BaseException* error = nullptr;
     BaseException* fault_error = nullptr;   // the job's fault's object, adopted
@@ -252,20 +242,15 @@ struct Job final : Object {
     }
     static void finalize(Object* o) noexcept
     {
-        auto* job = static_cast<Job*>(o);
+        auto* job = static_cast<Future*>(o);
         if (job->state != nullptr)
             detail::release_job(job->state);
         job->state = nullptr;
     }
 
-    // (a held job is done once delivered, or once its result was taken)
     bool done() const
     {
-        if (taken)
-            return true;
-        if (state->finished.load(std::memory_order_acquire) == 0)
-            return false;
-        return !state->held || state->delivered.load(std::memory_order_acquire) != 0;
+        return taken || state->finished.load(std::memory_order_acquire) != 0;
     }
 
     R result()
@@ -314,11 +299,11 @@ struct Job final : Object {
     }
 };
 
-// A submit whose Job is not used (an expression statement): the Job lets go of the job's state at
-// once, as its collection would, so the job's heap is freed when the job ends, with no collection
-// (a stand-alone program never collects).
+// A submit whose Future is not used (an expression statement): the Future lets go of the job's
+// state at once, as its collection would, so the job's heap is freed when the job ends, with no
+// collection (a stand-alone program never collects).
 template <class R>
-void drop_job(Job<R>* job)
+void drop_job(Future<R>* job)
 {
     if (job->state != nullptr)
         detail::release_job(job->state);
@@ -326,25 +311,76 @@ void drop_job(Job<R>* job)
 }
 
 template <class R>
-const GcType Job<R>::gc_type = heap_type<Job<R>, &Job<R>::finalize>();
+const GcType Future<R>::gc_type = heap_type<Future<R>, &Future<R>::finalize>();
 template <class R>
-const Descriptor Job<R>::descriptor = detail::runtime_descriptor<Job<R>>("Job");
+const Descriptor Future<R>::descriptor = detail::runtime_descriptor<Future<R>>("Future");
 
-// snakehead.jobs.submit(f, *args): f(*args) on another thread, on a heap of its own (the
-// compiler passes f as a function of the arguments' C++ types, and R as None's NoneType when f
-// returns None). The arguments are copied into the job's heap here.
-template <class R, class... A, class... V>
-Job<R>* submit_job(R (*fn)(A...), V&&... values)
+// concurrent.futures.InterpreterPoolExecutor: a heap object of the caller's heap that owns a pool
+// of worker threads (jobs.cpp). The pool is not freed with it: an executor collected before its
+// shutdown() lets its workers stop once its queue is empty, and they are joined at exit.
+struct Executor final : Object {
+    static const GcType gc_type;
+    static const Descriptor descriptor;
+    detail::Pool* pool = nullptr;   // null: 0 workers, each job run at its submit
+    bool shut = false;              // shutdown() was called: no more submits
+
+    inline void trace_fields(Tracer&) const {}
+    static void finalize(Object* o) noexcept;
+    // shutdown(wait=True): later submits raise RuntimeError; with wait, the executor's jobs (the
+    // queued ones too) are waited for and its workers joined.
+    void shutdown(bool wait = true);
+};
+
+namespace detail {
+// An executor of `workers` workers (0: each job run at its submit; at most 256 threads)
+Executor* executor_of(std::int64_t workers);
+// The process-wide pool of submit_job without an executor (its size: default_max_workers(), read
+// at each submit).
+Pool* default_pool();
+}  // namespace detail
+
+// InterpreterPoolExecutor() (max_workers=None: default_max_workers() workers)
+inline Executor* make_executor() { return detail::executor_of(default_max_workers()); }
+// InterpreterPoolExecutor(n): CPython's ValueError for n <= 0 (inline: the fault at the caller's
+// line)
+SNAKEHEAD_INLINE Executor* make_executor(Int max_workers)
 {
-    Job<R>* job = make<Job<R>>();
+    if (max_workers.value() <= 0) [[unlikely]]
+        fault(FaultKind::ValueError, "max_workers must be greater than 0");
+    return detail::executor_of(max_workers.value());
+}
+
+// f(*args) on another thread, on a heap of its own, through the pool (the compiler passes f as a
+// function of the arguments' C++ types, and R as None's NoneType when f returns None). The
+// arguments are copied into the job's heap here.
+template <class R, class... A, class... V>
+Future<R>* submit_on(detail::Pool* pool, R (*fn)(A...), V&&... values)
+{
+    Future<R>* job = make<Future<R>>();
     auto* state = new detail::JobCall<R, A...>(fn);
     job->state = state;
     {
         snakehead::gc::Heap::Scope in_job(state->heap);
         state->args = std::tuple<A...>{send(A(std::forward<V>(values)))...};
     }
-    detail::start_job(state);
+    detail::start_job(pool, state);
     return job;
+}
+
+// executor.submit(f, *args) (what the compiler emits)
+template <class R, class... A, class... V>
+Future<R>* submit_job(Executor* executor, R (*fn)(A...), V&&... values)
+{
+    if (executor->shut) [[unlikely]]
+        fault(FaultKind::RuntimeError, "cannot schedule new futures after shutdown");
+    return submit_on(executor->pool, fn, std::forward<V>(values)...);
+}
+
+// A job on the process-wide pool, with no executor (the runtime's tests and C++ hosts).
+template <class R, class... A, class... V>
+Future<R>* submit_job(R (*fn)(A...), V&&... values)
+{
+    return submit_on(detail::default_pool(), fn, std::forward<V>(values)...);
 }
 
 }  // namespace snakehead

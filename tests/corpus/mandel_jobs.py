@@ -1,8 +1,8 @@
-"""A Mandelbrot set in ASCII, its rows computed by jobs (the engine's docs/design/jobs-0.2.md).
+"""A Mandelbrot set in ASCII, its rows computed by jobs (SPEC.md 5.3).
 
     python mandel_jobs.py [WIDTH HEIGHT BANDS]
 
-The picture is cut into BANDS bands of rows; each band is a job (snakehead.jobs.submit), which
+The picture is cut into BANDS bands of rows; each band is a job (InterpreterPoolExecutor.submit), which
 Snakehead runs on a thread and a heap of its own. A job takes sendable values (ints and floats
 here), reaches nothing of the caller's, and gives back the rows it drew: result() hands them to
 the main thread as they are, without a copy. Under CPython the jobs are threads.
@@ -10,7 +10,7 @@ the main thread as they are, without a copy. Under CPython the jobs are threads.
 import sys
 from typing import Final
 
-from snakehead import jobs
+from concurrent.futures import InterpreterPoolExecutor
 
 # a constant: a job may read it (a module variable it may not)
 CHARS: Final = " .:-=+*#%@"
@@ -46,13 +46,14 @@ def main() -> None:
     height = int(sys.argv[2]) if len(sys.argv) > 2 else 28
     bands = int(sys.argv[3]) if len(sys.argv) > 3 else 4
     step = (height + bands - 1) // bands
-    started = [jobs.submit(band, b * step, min((b + 1) * step, height), width, height, 200)
-               for b in range(bands) if b * step < height]
     total = 0
-    for job in started:
-        for row in job.result():
-            print(row)
-            total += sum(CHARS.index(c) for c in row)
+    with InterpreterPoolExecutor() as ex:
+        started = [ex.submit(band, b * step, min((b + 1) * step, height), width, height, 200)
+                   for b in range(bands) if b * step < height]
+        for job in started:
+            for row in job.result():
+                print(row)
+                total += sum(CHARS.index(c) for c in row)
     print("bands", len(started), "checksum", total)
 
 

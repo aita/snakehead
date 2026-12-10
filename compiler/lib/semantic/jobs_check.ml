@@ -1,12 +1,12 @@
-(* What a job may reach (docs/design/jobs-0.2.md; execution model v5, V5-5): a function submitted
-   with snakehead.jobs.submit() runs on another thread, on a heap of its own, so it and every
+(* What a job may reach (SPEC.md 5.3 J1, J2; COMPILER.md, Jobs): a function submitted
+   with InterpreterPoolExecutor.submit() runs on another thread, on a heap of its own, so it and every
    function and method it may call must not touch what the caller's thread owns:
 
    - module variables (read or assigned): they live in the main heap, and the main thread may
      change them meanwhile. Constants (Finals and ClassVars) of an immutable type (a number, a
      str, an Enum, a tuple or frozenset of them) are fine; one of a list, a dict, an object, and
      the runtime's and host's values (sys.argv, a host module variable) are not;
-   - the host API (the engine's), in any form: a host function called or named as a value, a
+   - the host API, in any form: a host function called or named as a value, a
      host class made, its methods and operators, a host object used as a context manager, and
      any value of a host class: not thread-safe yet;
    - the random module's functions: one stream for the process;
@@ -42,7 +42,7 @@ let check_job (site : loc) (root : func) =
     let chain = match List.rev path with
       | [] | [ _ ] -> ""
       | _ :: rest -> Printf.sprintf " (through %s)" (String.concat ", " rest) in
-    Syntax.Diag.error loc "%s, which runs as a job (jobs.submit at line %d), %s%s: a job runs on another thread and reaches nothing of the caller's"
+    Syntax.Diag.error loc "%s, which runs as a job (submit() at line %d), %s%s: a job runs on another thread and reaches nothing of the caller's"
       root.name site.line what chain
   in
   let rec func path (f : func) =
@@ -97,6 +97,7 @@ let check_job (site : loc) (root : func) =
     match t with
     | TInt | TFloat | TBool | TStr | TBytes | TByteArray | TNone | TFixed _ | TExcType | TTraceback | TVar _ | TAny -> ()
     | TList t | TTupleOf t | TOptional t | TIter t | TCoro t | TJob t | TSet t | TFrozenSet t | TType t -> ty path loc t
+    | TExecutor -> fail path loc "uses an InterpreterPoolExecutor (a job inside a job is not supported yet)"
     | TTuple ts | TUnion ts -> List.iter (ty path loc) ts
     | TGen (a, b, c) -> List.iter (ty path loc) [ a; b; c ]
     | TDict (k, v) | TDictView (_, k, v) -> ty path loc k; ty path loc v
@@ -153,7 +154,7 @@ let check_job (site : loc) (root : func) =
 let program (p : program) =
   let check (x : expr) =
     match x.e with
-    | Call (Builtin { bk = JobSubmit; _ }, { e = FuncRef f; _ } :: _, _) -> check_job x.loc f
+    | Call (Builtin { bk = JobSubmit; _ }, _ :: { e = FuncRef f; _ } :: _, _) -> check_job x.loc f
     | _ -> () in
   let body b = List.iter (iter_stmt (fun s -> List.iter (iter_expr check) (stmt_exprs s))) b in
   List.iter (fun (m : module_) ->

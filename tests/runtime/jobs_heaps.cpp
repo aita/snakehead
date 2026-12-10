@@ -1,5 +1,5 @@
 // A job's heap freed without a collection: once the job has ended and its result was taken,
-// or once its Job was let go of (drop_job, as a submit whose value is not used; or its collection),
+// or once its Future was let go of (drop_job, as a submit whose value is not used; or its collection),
 // whichever comes last, the job's state and heap are deleted at once. The main heap is never
 // collected here until the end, as in a stand-alone program, and yet:
 // - jobs whose results (lists of lists of strs) are taken leave no state behind;
@@ -9,7 +9,7 @@
 // - a job that raises, or faults, raises the same object (and the fault its message) on every
 //   result(), after its state is gone;
 // - a job dropped while it runs keeps its state until it ends; a job that has not ended is never
-//   freed; a Job collected after its result was taken lets go of nothing twice.
+//   freed; a Future collected after its result was taken lets go of nothing twice.
 // Built and run by tests/runtime_test.py (also under ASan/UBSan and TSan).
 #include "snakehead/snakehead.hpp"
 
@@ -179,14 +179,14 @@ int main()
 {
     if (snakehead::gc::add_root_tracer(&trace_roots, nullptr) != Status::ok)
         return 2;
-    set_job_threads(3);
+    set_default_max_workers(3);
     const std::int64_t base = live_job_states();
     expect(base == 0, "no job state before the first submit");
 
     // 1. results taken: each batch's states are gone once its results are taken and the job
     //    threads let go; the results (adopted) stay right after their heaps are freed
     {
-        std::vector<Job<list<list<str>>>*> js;
+        std::vector<Future<list<list<str>>>*> js;
         std::vector<list<list<str>>> firsts;   // a result of each batch, checked again at the end
         std::int64_t most = 0;
         bool right = true;
@@ -205,14 +205,14 @@ int main()
             most = live > most ? live : most;
             expect(settle_to(base), "1: a batch's states let go of once its results are taken");
         }
-        expect(right, "1: every result right, its Job done and its state let go of");
+        expect(right, "1: every result right, its Future done and its state let go of");
         expect(most <= batch, "1: at most a batch of states alive");
         bool again = true;
         for (std::size_t k = 0; k < firsts.size(); ++k)
             again = again && nested_right(firsts[k], static_cast<std::int64_t>(k) * batch);
         expect(again, "1: the results kept stay right after their jobs' heaps are freed");
         // a result taken twice: the same object
-        Job<list<list<str>>>* j = submit_job(&nested, Int(5));
+        Future<list<list<str>>>* j = submit_job(&nested, Int(5));
         kept.push_back(j);
         expect(j->result().object() == j->result().object(), "1: result() gives the same object again");
     }
@@ -220,7 +220,7 @@ int main()
     // 1b. sendable results (a str and an int) taken: copied out, each job's heap freed whole, so
     //     100k of them (heap ids reused many times over) keep memory bounded
     {
-        std::vector<Job<std::tuple<str, Int>>*> js;
+        std::vector<Future<std::tuple<str, Int>>*> js;
         std::uint64_t rss_early = 0;
         bool right = true;
         for (std::int64_t s = 0; s < count; s += batch) {
@@ -252,13 +252,13 @@ int main()
             if (s == batch * 20)
                 rss_early = resident();
         }
-        // (each Job object stays in the main heap, about a hundred bytes, as nothing collects it)
+        // (each Future object stays in the main heap, about a hundred bytes, as nothing collects it)
         bounded(rss_early, "2: 100k jobs dropped at their submit");
     }
 
     // 3. a job that raises, one that faults: the same object on every result(), after the state is gone
     {
-        Job<Int>* j = submit_job(&raises, Int(1));
+        Future<Int>* j = submit_job(&raises, Int(1));
         kept.push_back(j);
         BaseException* first = nullptr;
         BaseException* second = nullptr;
@@ -268,7 +268,7 @@ int main()
                 first = take_raised();
         });
         expect(j->state == nullptr && settle_to(base), "3: a raising job's state let go of");
-        (void)snakehead::gc::collect();   // (the exception is the Job's, of the main heap now)
+        (void)snakehead::gc::collect();   // (the exception is the Future's, of the main heap now)
         (void)enter([&] {
             (void)j->result();
             if (raised())
@@ -277,7 +277,7 @@ int main()
         expect(first != nullptr && descriptor_of(first) == &ValueError::descriptor, "3: result() raised the ValueError");
         expect(first == second, "3: the same ValueError the second time");
 
-        Job<Int>* f = submit_job(&key_fault, Int(1));
+        Future<Int>* f = submit_job(&key_fault, Int(1));
         kept.push_back(f);
         Outcome o1 = enter([&] { (void)f->result(); });
         expect(f->state == nullptr && settle_to(base), "3: a faulting job's state let go of");
@@ -294,9 +294,9 @@ int main()
     // 4. a job that has not ended is not freed, dropped or not; dropped, it goes when it ends
     {
         release_slow.store(false);
-        Job<Int>* kept_one = submit_job(&slow, Int(7));
+        Future<Int>* kept_one = submit_job(&slow, Int(7));
         kept.push_back(kept_one);
-        Job<Int>* dropped = submit_job(&slow, Int(8));
+        Future<Int>* dropped = submit_job(&slow, Int(8));
         drop_job(dropped);
         std::this_thread::sleep_for(std::chrono::milliseconds(30));
         expect(live_job_states() == base + 2, "4: running jobs keep their states, dropped or not");
@@ -307,23 +307,23 @@ int main()
         expect(kept_one->result().value() == 7 && settle_to(base), "4: its result, then its state let go of");
     }
 
-    // 5. Jobs collected after their results were taken, or untaken: nothing let go of twice
+    // 5. Futures collected after their results were taken, or untaken: nothing let go of twice
     kept.clear();
     for (int k = 0; k < 3; ++k)
         (void)snakehead::gc::collect();
     {
-        Job<list<list<str>>>* untaken = submit_job(&nested, Int(3));
+        Future<list<list<str>>>* untaken = submit_job(&nested, Int(3));
         (void)untaken;
-        expect(settle_to(base + 1), "5: an untaken job's state kept by its Job");
+        expect(settle_to(base + 1), "5: an untaken job's state kept by its Future");
         for (int k = 0; k < 3; ++k)
             (void)snakehead::gc::collect();
-        expect(settle_to(base), "5: an untaken Job collected lets go of its state");
+        expect(settle_to(base), "5: an untaken Future collected lets go of its state");
     }
 
     // 6. no threads (each job runs at its submit): the same
-    set_job_threads(0);
+    set_default_max_workers(0);
     for (std::int64_t i = 0; i < 20000; ++i) {
-        Job<list<list<str>>>* j = submit_job(&nested, Int(i));
+        Future<list<list<str>>>* j = submit_job(&nested, Int(i));
         if (i % 2 == 0)
             drop_job(j);
         else if (!nested_right(j->result(), i))

@@ -803,6 +803,7 @@ and check_name fs loc n =
       | Some (GClass _) | Some (GFunc _) -> error loc "%s can only be called here" n
       | Some (GModule _) -> error loc "module %s can only be used as module.name" n
       | Some (GTyping "TYPE_CHECKING") -> mk (Bool false) TBool loc   (* typing.TYPE_CHECKING is False at run time *)
+      | Some (GTyping ("InterpreterPoolExecutor" | "Future")) -> error loc "concurrent.futures.%s is not supported as a value (call InterpreterPoolExecutor; Future is a type)" n
       | Some (GTyping _) -> error loc "%s is a typing name" n
       | Some (GAlias _) -> error loc "%s is a type alias: it can only be used in annotations" n
       | Some (GEnum _) ->
@@ -923,7 +924,6 @@ and check_attribute fs loc (base : A.expr) attr =
       in
       mk (EnumMember (en, find 0 en.members)) (TEnum en) loc)
     | Some (GTyping "reflect") when lookup_local fs m = None -> error loc "snakehead.reflect.%s is not supported as a value" attr
-    | Some (GTyping "jobs") when lookup_local fs m = None -> error loc "snakehead.jobs.%s is not supported as a value: call it" attr
     | _ -> field_access fs loc (check_expr fs base) attr)
   | A.Attribute ({ desc = A.Name r; _ }, "Kind") when is_reflect_module fs.menv r && lookup_local fs r = None -> (
     (* reflect.Kind.FLOAT: a member of the runtime's Enum *)
@@ -1798,6 +1798,9 @@ and check_call fs ?expected loc (f : A.expr) args kws : expr =
       | _ -> false) -> dataclass_fn fs loc n args kws
   | A.Name n when global_of fs n = Some (GTyping "assert_never") -> assert_never fs loc args kws
   | A.Name n when global_of fs n = Some (GTyping "cast") -> typing_cast fs loc args kws
+  | A.Name n when global_of fs n = Some (GTyping "InterpreterPoolExecutor") -> executor_new fs loc args kws
+  | A.Name n when global_of fs n = Some (GTyping "Future") ->
+    error loc "Future() is not supported: a Future comes from InterpreterPoolExecutor.submit()"
   | A.Name n when global_of fs n = Some (GTyping "narrow") -> snakehead_narrow fs loc args kws
   | A.Name n when global_of fs n = Some (GTyping "third_party_notices") ->
     (* the text of THIRD-PARTY-NOTICES.txt, with what the hosts added (runtime/src/notices.cpp) *)
@@ -2978,40 +2981,81 @@ and setattr_stmt fs loc (o : A.expr) attr (v : A.expr) =
         (List.length ds) c.cname
   end
 
-(* -- jobs (docs/design/jobs-0.2.md; runtime/include/snakehead/jobs.hpp) -------------------- *)
+(* -- jobs: concurrent.futures's InterpreterPoolExecutor (SPEC.md 5.3; runtime/include/snakehead/jobs.hpp) -- *)
 
-(* A call of snakehead.jobs's function [f]: submit(fn, *args) runs a module function on another
-   thread, on a heap of its own; its arguments are sendable values, copied into that heap. *)
-and jobs_fn fs loc f (args : A.expr list) (kws : A.keyword list) =
-  if kws <> [] then error loc "jobs.%s() takes no keyword arguments" f;
-  match (f, args) with
-  | "submit", ({ desc = A.Lambda _; _ } as fa) :: _ ->
+(* InterpreterPoolExecutor(max_workers=None): max_workers an int (CPython's ValueError for one
+   <= 0) or None, the default (the runtime's default_max_workers()). CPython's other parameters
+   (thread_name_prefix, initializer, initargs) are not supported. *)
+and executor_new fs loc (args : A.expr list) (kws : A.keyword list) =
+  let workers =
+    match (args, kws) with
+    | [], [] -> None
+    | [ a ], [] -> Some a
+    | [], [ { arg = Some "max_workers"; value; _ } ] -> Some value
+    | _, ks when List.exists (fun (k : A.keyword) -> k.arg <> Some "max_workers") ks ->
+      let k = List.find (fun (k : A.keyword) -> k.arg <> Some "max_workers") ks in
+      error loc "InterpreterPoolExecutor(%s=...) is not supported (only max_workers)" (Option.value k.arg ~default:"**")
+    | _ -> error loc "InterpreterPoolExecutor() takes max_workers alone (thread_name_prefix, initializer and initargs are not supported)" in
+  match workers with
+  | None | Some { desc = A.Constant A.None_; _ } -> call_builtin ExecutorNew TExecutor loc []
+  | Some a ->
+    let x = check_expr fs ~expected:TInt a in
+    (match x.ty with
+     | TInt | TBool -> ()
+     | t -> error a.loc "max_workers is an int or None here, not a %s" (ty_name t));
+    call_builtin ExecutorNew TExecutor loc [ x ]
+
+(* executor.submit(fn, *args) and executor.shutdown(wait=True). *)
+and executor_method fs loc (ex : expr) attr (args : A.expr list) (kws : A.keyword list) =
+  match attr with
+  | "submit" -> executor_submit fs loc ex args kws
+  | "shutdown" -> (
+    let wait =
+      match (args, kws) with
+      | [], [] -> None
+      | [ w ], [] | [], [ { arg = Some "wait"; value = w; _ } ] -> Some w
+      | _, ks when List.exists (fun (k : A.keyword) -> k.arg = Some "cancel_futures") ks ->
+        error loc "shutdown(cancel_futures=...) is not supported: a queued job always runs"
+      | _ -> error loc "InterpreterPoolExecutor.shutdown() takes wait alone" in
+    let w = match wait with
+      | None -> mk (Bool true) TBool loc
+      | Some w -> expect_ty w.loc ~target:TBool (check_expr fs ~expected:TBool w) in
+    call_builtin (JobOp "shutdown") TNone loc [ ex; w ])
+  | "map" -> error loc "InterpreterPoolExecutor.map() is not supported yet: submit each call and take the results in order"
+  | _ -> error loc "\"InterpreterPoolExecutor\" has no attribute \"%s\" (it has submit() and shutdown())" attr
+
+(* executor.submit(fn, *args): runs a module function on another thread, on a heap of its own;
+   its arguments are sendable values, copied into that heap. *)
+and executor_submit fs loc (ex : expr) (args : A.expr list) (kws : A.keyword list) =
+  if kws <> [] then error loc "submit() takes no keyword arguments here (keyword arguments of the function are not supported yet)";
+  match args with
+  | ({ desc = A.Lambda _; _ } as fa) :: _ ->
     error fa.loc
-      "jobs.submit() takes a module-level function by its name: a job reaches nothing of its caller's, so not a lambda"
-  | "submit", fa :: rest ->
+      "submit() takes a module-level function by its name: a job reaches nothing of its caller's, so not a lambda"
+  | fa :: rest ->
     let fx = check_expr fs fa in
     let fn = match fx.e with
       | FuncRef fn when fn.extern = None -> fn
-      | FuncRef _ -> error fa.loc "jobs.submit() takes a function of the program, not a host function"
-      | GenericRef _ -> error fa.loc "jobs.submit() of a generic function is not supported yet: write a function of the types it takes"
+      | FuncRef _ -> error fa.loc "submit() takes a function of the program, not a host function"
+      | GenericRef _ -> error fa.loc "submit() of a generic function is not supported yet: write a function of the types it takes"
       | _ ->
         error fa.loc
-          "jobs.submit() takes a module-level function by its name: a job reaches nothing of its caller's, so not a lambda, a nested function, a method or a function value"
+          "submit() takes a module-level function by its name: a job reaches nothing of its caller's, so not a lambda, a nested function, a method or a function value"
     in
     if fn.generator <> None || fn.fast.is_async then
-      error fa.loc "jobs.submit() takes an ordinary function, not a generator or an async def";
+      error fa.loc "submit() takes an ordinary function, not a generator or an async def";
     let ps = fn.fsig.params in
     List.iter (fun (p : param) ->
         if p.pkind = VarArgs || p.pkind = KwOnly then
-          error fa.loc "jobs.submit() of %s: its parameter %s is not positional (not supported yet)" fn.name p.pname) ps;
+          error fa.loc "submit() of %s: its parameter %s is not positional (not supported yet)" fn.name p.pname) ps;
     if List.length rest <> List.length ps then
-      error loc "jobs.submit(%s, ...) passes %d argument(s); %s takes %d (each is passed, defaults are not used yet)" fn.name
+      error loc "submit(%s, ...) passes %d argument(s); %s takes %d (each is passed, defaults are not used yet)" fn.name
         (List.length rest) fn.name (List.length ps);
     let sendable (a : A.expr) (p : param) t =
       match sendable_why t with
       | None -> ()
       | Some why ->
-        error a.loc "jobs.submit(): parameter %s of %s is a %s, which is not sendable (%s): a job takes ints, floats, bools, strs, None, fixed-width numbers, Enums, and tuples and unions of them, copied into its heap; pass a copy of the data in one of these (a tuple of a list's items)"
+        error a.loc "submit(): parameter %s of %s is a %s, which is not sendable (%s): a job takes ints, floats, bools, strs, None, fixed-width numbers, Enums, and tuples and unions of them, copied into its heap; pass a copy of the data in one of these (a tuple of a list's items)"
           p.pname fn.name (ty_name t) why in
     if implicit_func fn then begin
       (* an inference run: the function's instance for the arguments' types, as a call's *)
@@ -3020,14 +3064,13 @@ and jobs_fn fs loc f (args : A.expr list) (kws : A.keyword list) =
       List.iteri (fun i t -> sendable (List.nth rest i) (List.nth ps i) t) tys;
       let r = template_instance loc ~fkey ~name:fn.name ~menv:(module_menv fs fn.fmod) ~mod_name:fn.fmod ~self_cls:None
           ~in_init:false ~body:fn.fast.body ~params:ps ~is_gen:false tys in
-      call_builtin JobSubmit (TJob r) loc [ fx ]
+      call_builtin JobSubmit (TJob r) loc [ ex; fx ]
     end else
       let xs = List.map2 (fun (a : A.expr) (p : param) ->
           sendable a p p.pty;
           expect_ty a.loc ~target:p.pty (check_expr fs ~expected:p.pty a)) rest ps in
-      call_builtin JobSubmit (TJob fn.fsig.ret) loc (fx :: xs)
-  | "submit", [] -> error loc "jobs.submit() takes a function and its arguments"
-  | _ -> error loc "snakehead.jobs has no function %s (it has submit())" f
+      call_builtin JobSubmit (TJob fn.fsig.ret) loc (ex :: fx :: xs)
+  | [] -> error loc "submit() takes a function and its arguments"
 
 (* Why a value of type [t] cannot be sent to a job (None: it can). Sendable values are
    immutable and copied into the job's heap (snakehead::send): their copy is the value. *)
@@ -3444,7 +3487,6 @@ and call_attribute fs loc (f : A.expr) (base : A.expr) attr args kws =
   | A.Name (("bytes" | "bytearray") as n) when attr = "fromhex" && builtin_name fs n ->
     Bytes_check.fromhex (fun ?expected a -> check_expr fs ?expected a) loc (if n = "bytes" then TBytes else TByteArray) args kws
   | A.Name m when is_reflect_module fs.menv m && lookup_local fs m = None -> reflect_fn fs loc attr args kws
-  | A.Name m when is_jobs_module fs.menv m && lookup_local fs m = None -> jobs_fn fs loc attr args kws
   | _ -> method_call fs loc f (check_expr fs base) attr args kws
 
 (* str.maketrans(x, y[, z]) and str.maketrans(d): a dict[int, ...] for str.translate *)
@@ -3617,12 +3659,15 @@ and method_call fs loc (f : A.expr) (b : expr) attr args kws =
   | TTupleOf _ -> error loc "a tuple has no method %s (it cannot be changed)" attr
   | (TIter y | TGen (y, _, _)) as t -> generator_method_call fs loc b y t attr args kws
   | TJob t -> (
-    if kws <> [] then error loc "Job.%s() takes no keyword arguments" attr;
-    match (attr, args) with
-    | "result", [] -> call_builtin (JobOp "result") t loc [ b ]
-    | "done", [] -> call_builtin (JobOp "done") TBool loc [ b ]
-    | ("result" | "done"), _ -> error loc "Job.%s() takes no arguments (a timeout is not supported yet)" attr
-    | _ -> error loc "a Job has no method %s (it has result() and done())" attr)
+    match (attr, args, kws) with
+    | "result", [], [] -> call_builtin (JobOp "result") t loc [ b ]
+    | "done", [], [] -> call_builtin (JobOp "done") TBool loc [ b ]
+    | "result", _, _ -> error loc "Future.result() takes no arguments (a timeout is not supported yet)"
+    | "done", _, _ -> error loc "Future.done() takes no arguments"
+    | ("cancel" | "cancelled" | "running" | "exception" | "add_done_callback"), _, _ ->
+      error loc "Future.%s() is not supported by Snakehead yet (a Future has result() and done())" attr
+    | _ -> error loc "\"Future[%s]\" has no attribute \"%s\"" (ty_name t) attr)
+  | TExecutor -> executor_method fs loc b attr args kws
   | TDictView ((VKeys | VItems), _, _) when attr = "isdisjoint" ->
     error loc "%s.isdisjoint() is not supported by Snakehead yet (write not (view & other))" (ty_name b.ty)
   | TDictView (w, _, _) when attr = "mapping" -> error loc "%s.mapping is not supported by Snakehead yet" (dview_name w)
@@ -6227,6 +6272,23 @@ and check_with fs loc (items : A.withitem list) (body : A.stmt list) =
           bump ();
           [ mk_stmt (With (m, var, enter, exit, inner)) loc ]
         | _ -> error it.context_expr.loc "%s is not a context manager (__enter__ and __exit__)" c.cname)
+      | TExecutor ->
+        (* `with InterpreterPoolExecutor(...) as ex: body` is `try: ex = <it>; body finally:
+           <it>.shutdown(wait=True)`, <it> held in a hidden local (__enter__ gives the executor
+           itself, and __exit__ shuts it down, as CPython's Executor) *)
+        let at = it.context_expr.loc in
+        let hname = Hidden.executor at in
+        let v, value = assign_var fs at hname m in
+        let name = A.mk (A.Name hname) at in
+        let st d = { A.s = d; sloc = loc } in
+        let bind = match it.optional_vars with
+          | None -> []
+          | Some ({ desc = A.Name _; _ } as target) -> [ st (A.Assign ([ target ], name)) ]
+          | Some { loc; _ } -> error loc "only a name is supported after `as`" in
+        let inner = if rest = [] then body else [ st (A.With (rest, body)) ] in
+        let shutdown = st (A.Expr (A.mk (A.Call (A.mk (A.Attribute (name, "shutdown")) at, [], [])) at)) in
+        let held = mk_stmt (Assign (v, value)) loc in   (* (made first: statements are numbered in order) *)
+        held :: check_stmt fs (st (A.Try (bind @ inner, [], [], [ shutdown ])))
       | t -> error it.context_expr.loc "a %s is not a context manager" (ty_name t))
   in
   nest items
@@ -7819,6 +7881,8 @@ let import_module menv ~stub_for (names : A.alias list) =
       let r = match a.aname with
         | "random" -> MRandom | "sys" -> MSys
         | "dataclasses" -> error a.alias_loc "import dataclasses: write `from dataclasses import dataclass, field, ...`"
+        | "concurrent" | "concurrent.futures" ->
+          error a.alias_loc "import %s: write `from concurrent.futures import InterpreterPoolExecutor, Future`" a.aname
         | n when List.hd (String.split_on_char '.' n) = "snakehead" ->
           (* the support package is used by its names, not as a module value (this said
              "reserved", as if a module of the program had taken the name) *)
@@ -7871,7 +7935,12 @@ let import_names menv modname (names : A.alias list) =
         | "dataclasses", ("dataclass" | "field" | "InitVar" | "KW_ONLY" | "replace" | "astuple" | "asdict" | "fields" | "FrozenInstanceError")
         | "typing", ("Final" | "ClassVar" | "Any" | "Annotated" | "Optional" | "Union" | "TypeAlias" | "TYPE_CHECKING") | ("collections.abc" | "typing"), ("Iterator" | "Generator" | "Coroutine")
         | "types", "TracebackType" -> true
-        | _, ("noalloc" | "noraise" | "reflect" | "jobs" | "narrow") when lang -> true
+        | _, ("noalloc" | "noraise" | "reflect" | "narrow") when lang -> true
+        | "concurrent.futures", ("InterpreterPoolExecutor" | "Future") -> true
+        | "concurrent.futures", n ->
+          error a.alias_loc "from concurrent.futures import %s is not supported (only InterpreterPoolExecutor and Future: jobs on heaps of their own)" n
+        | "snakehead", "jobs" ->
+          error a.alias_loc "from snakehead import jobs: snakehead.jobs is gone; write `from concurrent.futures import InterpreterPoolExecutor` and submit to an executor"
         | "typing", ("final" | "override") -> true
         | "typing", "cast" -> true
         | _, "cpp" when lang && Stdmods.in_std_module () -> true   (* a function of the runtime's (Stdmods.externs) *)
@@ -7888,7 +7957,7 @@ let import_names menv modname (names : A.alias list) =
       if modname = "enum" && not ok then
         error a.alias_loc "from enum import %s is not supported yet (only Enum, IntEnum, StrEnum, Flag, IntFlag and auto)" a.aname;
       if not ok || a.asname <> None then begin
-        let builtin = List.mem (List.hd (String.split_on_char '.' modname)) [ "random"; "sys"; "typing"; "dataclasses"; "collections"; "enum"; "types"; "snakehead" ] in
+        let builtin = List.mem (List.hd (String.split_on_char '.' modname)) [ "random"; "sys"; "typing"; "dataclasses"; "collections"; "enum"; "types"; "concurrent"; "snakehead" ] in
         if modname = "snakehead" then
           if a.aname = "cpp" then
             error a.alias_loc "from snakehead import cpp: cpp is for a standard module's own code only (a program's host functions come from snakehead.build)"

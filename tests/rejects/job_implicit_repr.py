@@ -1,5 +1,7 @@
-# error: 13:19: show, which runs as a job (jobs.submit at line 25), reads the module variable prefix (through make, Item.__repr__ (implicitly))
-from snakehead import jobs
+# error: 15:19: show, which runs as a job (submit() at line 27), reads the module variable prefix (through make, Item.__repr__ (implicitly))
+from concurrent.futures import InterpreterPoolExecutor
+
+pool = InterpreterPoolExecutor()
 
 prefix = "item"
 prefix = prefix + ":"
@@ -22,5 +24,5 @@ def show(n: int) -> str:
 
 
 def main() -> None:
-    j = jobs.submit(show, 3)
+    j = pool.submit(show, 3)
     print(j.result())

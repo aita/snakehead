@@ -1,5 +1,7 @@
-# error: 13:16: find, which runs as a job (jobs.submit at line 21), reads the module variable calls (through Key.__eq__ (implicitly))
-from snakehead import jobs
+# error: 15:16: find, which runs as a job (submit() at line 23), reads the module variable calls (through Key.__eq__ (implicitly))
+from concurrent.futures import InterpreterPoolExecutor
+
+pool = InterpreterPoolExecutor()
 
 calls = 0
 calls = calls + 1
@@ -18,5 +20,5 @@ def find(n: int) -> bool:
 
 
 def main() -> None:
-    j = jobs.submit(find, 2)
+    j = pool.submit(find, 2)
     print(j.result())

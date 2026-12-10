@@ -1,8 +1,8 @@
 """Many jobs: a job's heap is freed once the job has ended and its result was taken, or once
-its Job is not kept (a submit whose value is not used), with no collection to wait for. So a
+its Future is not kept (a submit whose value is not used), with no collection to wait for. So a
 stand-alone program, which never collects, runs more jobs than there are heaps at once (16k),
 and results that are containers and exceptions that leave a job still come back whole."""
-from snakehead import jobs
+from concurrent.futures import InterpreterPoolExecutor
 
 
 class Odd(Exception):
@@ -36,26 +36,27 @@ def tick(i: int) -> None:
 
 
 def main() -> None:
+    ex = InterpreterPoolExecutor()   # never shut down: the program waits for its jobs at exit
     total = 0
     for i in range(17000):
-        total += len(jobs.submit(label, i).result())
+        total += len(ex.submit(label, i).result())
     print("labels", total)
 
     for i in range(17000):
-        jobs.submit(tick, i)   # not kept: its heap goes when it ends
+        ex.submit(tick, i)   # not kept: its heap goes when it ends
     print("ticks submitted")
 
-    waiting = [jobs.submit(pair, i, "p") for i in range(500)]
+    waiting = [ex.submit(pair, i, "p") for i in range(500)]
     print("pairs", sum(j.result()[1] for j in waiting), waiting[499].result()[0], waiting[499].done())
 
-    grids = [jobs.submit(grid, n) for n in range(1, 60)]
+    grids = [ex.submit(grid, n) for n in range(1, 60)]
     kept = [j.result() for j in grids]
     print("grids", sum(len(g) for g in kept), kept[-1][-1], grids[0].result() == kept[0])
 
     odd = 0
     seen = 0
     for i in range(300):
-        j = jobs.submit(even, i)
+        j = ex.submit(even, i)
         try:
             seen += j.result()
         except Odd as e:

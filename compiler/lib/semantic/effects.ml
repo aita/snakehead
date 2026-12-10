@@ -363,7 +363,9 @@ let rec builtin_raises (b : builtin) =
     | EnumOf _ -> [ value_error ]
     | EnumNamed _ -> [ key_error ]
     | StoreFixed _ -> [ overflow ]
-    | GenOp _ | JobOp _ | JobSubmit -> []
+    | GenOp _ | JobOp _ -> []
+    | JobSubmit -> [ runtime_error ]   (* a submit after shutdown() *)
+    | ExecutorNew -> [ value_error ]   (* max_workers <= 0 *)
     | ParseInt | ParseIntBase | ParseFloat | Chr | PowMod -> [ value_error ]
     | FloatToInt | Round -> [ value_error; overflow ]
     | RoundDigits TFloat -> [ overflow ]
@@ -779,9 +781,9 @@ let rec expr_unsafe (e : expr) : unsafe option =
   let here why = Option.map (site e.loc) why in
   let subs xs = first_of expr_unsafe xs in
   match e.e with
-  (* jobs.submit(f, ...): f is named, not made into a function value; the job is the allocation *)
-  | Call ((Builtin { bk = JobSubmit; _ } as c), ({ e = FuncRef _; _ } :: xs), order) ->
-    expr_unsafe { e with e = Call (c, xs, order) }
+  (* executor.submit(f, ...): f is named, not made into a function value; the job is the allocation *)
+  | Call ((Builtin { bk = JobSubmit; _ } as c), ex :: { e = FuncRef _; _ } :: xs, order) ->
+    expr_unsafe { e with e = Call (c, ex :: xs, order) }
   | Call (c, xs, _) ->
     first (subs xs) (lazy (
       match c with
@@ -1168,7 +1170,7 @@ let raises_and_fails (p : program) =
   let rec sites_e (x : expr) =
     (match x.e with
      | Call (Builtin { bk = IterOp ("map" | "filter"); _ }, f :: _, _) -> iterator_fns := f.ty :: !iterator_fns
-     | Call (Builtin { bk = JobSubmit; _ }, { e = FuncRef f; _ } :: _, _) -> if not (List.memq f !job_fns) then job_fns := f :: !job_fns
+     | Call (Builtin { bk = JobSubmit; _ }, _ :: { e = FuncRef f; _ } :: _, _) -> if not (List.memq f !job_fns) then job_fns := f :: !job_fns
      | Call ((Func { extern = Some _; _ } | Generic ({ extern = Some _; _ }, _) | Method { mhost = Some _; _ }), xs, _) ->
        List.iter (fun (a : expr) -> match a.ty with TFunc _ -> host_fns := a.ty :: !host_fns | _ -> ()) xs
      | _ -> ());

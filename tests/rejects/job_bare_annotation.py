@@ -1,6 +1,6 @@
-# error: 5:13: write jobs.Job[T], T the type of the job's result
-from snakehead import jobs
+# error: 5:13: write Future[T], T the type of the job's result
+from concurrent.futures import Future, InterpreterPoolExecutor
 
 
-def wait(j: jobs.Job) -> None:
+def wait(j: Future) -> None:
     j.result()

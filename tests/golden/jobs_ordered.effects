@@ -1,4 +1,4 @@
 Odd.__init__: noraise; noalloc
 count: noraise; may allocate: line 17 allocates a list
 check: may raise Odd; noalloc
-main: may raise Odd, ValueError, RuntimeError; may allocate: line 33 submits a job, which allocates
+main: may raise ValueError, RuntimeError, Odd; may allocate: line 32 makes an executor, which allocates

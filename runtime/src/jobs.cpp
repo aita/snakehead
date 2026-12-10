@@ -1,20 +1,23 @@
-// Jobs (jobs.hpp): the pool of worker threads, its queue, the deterministic mode (no threads), and
-// the wait for jobs at exit. The design is in docs/design/jobs-0.2.md (slice 2).
+// Jobs (jobs.hpp): the executors' pools of worker threads, their queues, the deterministic mode
+// (no threads), and the wait for jobs at exit. SPEC.md 5.3 J1 and J2; COMPILER.md, Jobs.
 //
-// - The pool starts with the first job submitted and grows by one worker each time a job is queued
-//   while no worker waits, up to job_threads(). A program that submits one job starts one thread.
+// - A pool starts with the first job submitted to it and grows by one worker each time a job is
+//   queued while no worker waits, up to its limit (an executor's max_workers, or, for the
+//   process-wide pool of submit_job without an executor, default_max_workers() at each submit).
+//   A program that submits one job starts one thread.
 // - The queue is a list threaded through the jobs' own states (JobState::prev/next): a submit
 //   allocates nothing beyond the job's state. Workers take the oldest job first (FIFO). The lock
-//   guards the queue alone and is held for a few instructions: never while a job runs, and never
+//   guards the pool alone and is held for a few instructions: never while a job runs, and never
 //   by the collector, so it is not a global lock on the program's code.
 // - result() of a job still queued takes it out of the queue and runs it on the caller's thread,
 //   rather than waiting behind the jobs before it.
+// - shutdown(wait=True) waits until every job of the executor has ended, then stops and joins its
+//   workers; shutdown(wait=False) lets the workers stop once the queue is empty.
 // - At exit the program waits until every job submitted has ended, the queued ones included (as
-//   CPython waits for its threads and concurrent.futures for its pending work); then the workers
-//   are told to stop and are joined.
-// - Delivery held by the host (hold_job_delivery): a job submitted then joins the held list, oldest
-//   first, which keeps a hold on its state until deliver_jobs() marks it delivered. Its own lock
-//   guards the list alone (never held while a job runs or is waited for).
+//   CPython waits for its threads and concurrent.futures for its pending work); then every pool's
+//   workers are told to stop and are joined. Pools are never freed (a worker may still wait on
+//   one while statics are destroyed): an executor's pool stays, without threads, once it is shut
+//   down.
 #ifndef SNAKEHEAD_IN_MODULE
 #include <atomic>
 #include <cstdlib>
@@ -144,23 +147,23 @@ void finish_here(const RunEnd& end)
 // -- the pool's size ------------------------------------------------------------------------
 
 constexpr std::int32_t max_threads = 256;
-// -1 until chosen (set_job_threads, or the default read at the first job_threads())
+// -1 until chosen (set_default_max_workers, or the default read at the first default_max_workers())
 std::atomic<std::int32_t> thread_limit{-1};
 
 #if !defined(__EMSCRIPTEN__)
 std::int32_t default_threads()
 {
-    // SNAKEHEAD_JOB_THREADS, where it is a number >= 0 (anything else is not looked at)
+    // SNAKEHEAD_MAX_WORKERS, where it is a number >= 0 (anything else is not looked at)
 #if defined(_MSC_VER)
     char* env = nullptr;
     std::size_t len = 0;
     std::string text;
-    if (_dupenv_s(&env, &len, "SNAKEHEAD_JOB_THREADS") == 0 && env != nullptr) {
+    if (_dupenv_s(&env, &len, "SNAKEHEAD_MAX_WORKERS") == 0 && env != nullptr) {
         text = env;
         std::free(env);
     }
 #else
-    const char* env = std::getenv("SNAKEHEAD_JOB_THREADS");
+    const char* env = std::getenv("SNAKEHEAD_MAX_WORKERS");
     const std::string text = env != nullptr ? env : "";
 #endif
     if (!text.empty() && text.size() <= 4 && text.find_first_not_of("0123456789") == std::string::npos) {
@@ -172,56 +175,12 @@ std::int32_t default_threads()
 }
 #endif
 
-// -- delivery held by the host ------------------------------------------------------------------
+// -- the pools --------------------------------------------------------------------------------
 
-std::atomic<bool> delivery_held{false};
+}  // namespace
 
-struct HeldList {
-    std::mutex lock;
-    JobState* head = nullptr;   // oldest first
-    JobState* tail = nullptr;
-};
-
-// (made once and never destroyed, as the pool)
-HeldList& held_list()
-{
-    static HeldList* list = new HeldList;
-    return *list;
-}
-
-// A job submitted while delivery is held joins the held list (before it can start: done() reads
-// `held` without the lock).
-void hold_if_held(JobState* s)
-{
-    if (!delivery_held.load(std::memory_order_acquire))
-        return;
-    s->held = true;
-    s->refs.fetch_add(1, std::memory_order_relaxed);
-    HeldList& h = held_list();
-    std::lock_guard<std::mutex> hold(h.lock);
-    (h.tail != nullptr ? h.tail->held_next : h.head) = s;
-    h.tail = s;
-}
-
-// The oldest held job, taken off the list (null: none, or, unless wait, it has not ended).
-JobState* take_held(bool wait)
-{
-    HeldList& h = held_list();
-    std::lock_guard<std::mutex> hold(h.lock);
-    JobState* s = h.head;
-    if (s == nullptr || (!wait && s->finished.load(std::memory_order_acquire) == 0))
-        return nullptr;
-    h.head = s->held_next;
-    if (h.head == nullptr)
-        h.tail = nullptr;
-    s->held_next = nullptr;
-    return s;
-}
-
-// -- the pool ----------------------------------------------------------------------------------
-
-#if !defined(__EMSCRIPTEN__)
 struct Pool {
+#if !defined(__EMSCRIPTEN__)
     std::mutex lock;
     std::condition_variable work;      // a job was queued, or the pool stops
     std::condition_variable drained;   // the last unfinished job ended
@@ -231,15 +190,28 @@ struct Pool {
     std::uint32_t idle = 0;            // workers waiting for a job
     std::uint32_t wakeups = 0;         // of those, the ones notified that have not woken yet
     std::uint32_t unfinished = 0;      // jobs given to the pool that have not ended
-    bool stopping = false;             // the program exits: no more jobs to the pool
+    bool stopping = false;             // no more jobs to the pool: its workers end once it is empty
+#endif
+    std::int32_t limit = -1;           // its workers at most (-1: default_max_workers() at each submit)
 };
 
-// (made once and never destroyed: a worker may still wait on it while statics are destroyed)
-Pool& the_pool()
+namespace {
+
+#if !defined(__EMSCRIPTEN__)
+// Every pool made (never freed), for the wait at exit.
+struct Pools {
+    std::mutex lock;
+    std::vector<Pool*> all;
+    bool exit_registered = false;
+};
+
+Pools& pools()
 {
-    static Pool* pool = new Pool;
-    return *pool;
+    static Pools* p = new Pools;
+    return *p;
 }
+
+std::int32_t limit_of(const Pool& p) { return p.limit >= 0 ? p.limit : default_max_workers(); }
 
 void unlink(Pool& p, JobState* s)
 {
@@ -284,14 +256,9 @@ void worker(Pool* p)
     }
 }
 
-// At exit: every job given to the pool ended, then the workers stopped and joined. Unless the
-// program exits from a worker (std::exit in a job's thread): that worker's own job cannot end and
-// it cannot join itself, so the exit goes on at once.
-void stop_pool()
+// Every job given to the pool ended, then its workers stopped and joined.
+void stop_and_join(Pool& p)
 {
-    if (job_worker)
-        return;
-    Pool& p = the_pool();
     std::vector<std::thread> workers;
     {
         std::unique_lock<std::mutex> hold(p.lock);
@@ -303,28 +270,68 @@ void stop_pool()
     for (std::thread& t : workers)
         t.join();
 }
+
+// At exit: every pool stopped and joined. Unless the program exits from a worker (std::exit in a
+// job's thread): that worker's own job cannot end and it cannot join itself, so the exit goes on
+// at once.
+void stop_pools()
+{
+    if (job_worker)
+        return;
+    Pools& ps = pools();
+    std::vector<Pool*> all;
+    {
+        std::lock_guard<std::mutex> hold(ps.lock);
+        all = ps.all;
+    }
+    for (Pool* p : all)
+        stop_and_join(*p);
+}
+
+Pool* new_pool(std::int32_t limit)
+{
+    auto* p = new Pool;
+    p->limit = limit;
+    Pools& ps = pools();
+    std::lock_guard<std::mutex> hold(ps.lock);
+    ps.all.push_back(p);
+    return p;
+}
+#else
+Pool* new_pool(std::int32_t limit)
+{
+    static Pool none;
+    (void)limit;
+    return &none;
+}
 #endif
 
-}  // namespace
-
-void start_job(JobState* s)
+// A job run at once on the caller's thread.
+void run_now(JobState* s)
 {
-    hold_if_held(s);
-#if defined(__EMSCRIPTEN__)
     const RunEnd end = run_job(s);
     release_job(s);
     finish_here(end);
+}
+
+}  // namespace
+
+void start_job(Pool* pool, JobState* s)
+{
+#if defined(__EMSCRIPTEN__)
+    (void)pool;
+    run_now(s);
 #else
-    if (job_threads() == 0) {
-        const RunEnd end = run_job(s);
-        release_job(s);
-        finish_here(end);
+    if (pool == nullptr) {
+        run_now(s);
         return;
     }
-    Pool& p = the_pool();
+    Pool& p = *pool;
     {
         std::lock_guard<std::mutex> hold(p.lock);
-        if (!p.stopping) {
+        const std::int32_t limit = limit_of(p);
+        if (!p.stopping && limit > 0) {
+            s->pool = pool;
             s->queued = true;
             s->prev = p.tail;
             (p.tail != nullptr ? p.tail->next : p.head) = s;
@@ -335,18 +342,23 @@ void start_job(JobState* s)
             if (p.idle > p.wakeups) {
                 ++p.wakeups;
                 p.work.notify_one();
-            } else if (p.workers.size() < static_cast<std::size_t>(job_threads())) {
-                if (p.workers.empty())
-                    std::atexit(&stop_pool);
+            } else if (p.workers.size() < static_cast<std::size_t>(limit)) {
+                {
+                    Pools& ps = pools();
+                    std::lock_guard<std::mutex> hold_all(ps.lock);
+                    if (!ps.exit_registered) {
+                        ps.exit_registered = true;
+                        std::atexit(&stop_pools);
+                    }
+                }
                 p.workers.emplace_back(&worker, &p);
             }
             return;
         }
     }
-    // (submitted after the program began to exit, from an exit handler: run here)
-    const RunEnd end = run_job(s);
-    release_job(s);
-    finish_here(end);
+    // (no threads (the default pool at 0), or submitted after the program began to exit, from an
+    // exit handler: run here)
+    run_now(s);
 #endif
 }
 
@@ -355,20 +367,22 @@ void wait_job(JobState* s)
     if (s->finished.load(std::memory_order_acquire) != 0)
         return;
 #if !defined(__EMSCRIPTEN__)
-    Pool& p = the_pool();
-    bool mine = false;
-    {
-        std::lock_guard<std::mutex> hold(p.lock);
-        if (s->queued) {
-            unlink(p, s);
-            mine = true;
+    if (s->pool != nullptr) {
+        Pool& p = *s->pool;
+        bool mine = false;
+        {
+            std::lock_guard<std::mutex> hold(p.lock);
+            if (s->queued) {
+                unlink(p, s);
+                mine = true;
+            }
         }
-    }
-    if (mine) {   // no worker took it yet: it runs here
-        const RunEnd end = run_job(s);
-        job_ended(p, s);
-        finish_here(end);
-        return;
+        if (mine) {   // no worker took it yet: it runs here
+            const RunEnd end = run_job(s);
+            job_ended(p, s);
+            finish_here(end);
+            return;
+        }
     }
 #endif
     while (s->finished.load(std::memory_order_acquire) == 0)
@@ -402,25 +416,31 @@ bool copy_out(JobState* s)
 JobState::JobState() { live_states.fetch_add(1, std::memory_order_relaxed); }
 JobState::~JobState() { live_states.fetch_sub(1, std::memory_order_relaxed); }
 
+Pool* default_pool()
+{
+    static Pool* p = new_pool(-1);
+    return p;
+}
+
+Executor* executor_of(std::int64_t workers)
+{
+    Executor* e = make<Executor>();
+#if !defined(__EMSCRIPTEN__)
+    if (workers > 0)
+        e->pool = new_pool(static_cast<std::int32_t>(workers < max_threads ? workers : max_threads));
+#else
+    (void)workers;
+#endif
+    return e;
+}
+
 }  // namespace detail
 
 std::int64_t live_job_states() { return detail::live_states.load(std::memory_order_relaxed); }
 
 bool on_job_worker() { return detail::job_worker; }
 
-void hold_job_delivery(bool held) { detail::delivery_held.store(held, std::memory_order_release); }
-
-void deliver_jobs(bool wait)
-{
-    while (detail::JobState* s = detail::take_held(wait)) {
-        if (wait)
-            detail::wait_job(s);
-        s->delivered.store(1, std::memory_order_release);
-        detail::release_job(s);
-    }
-}
-
-std::int32_t job_threads()
+std::int32_t default_max_workers()
 {
 #if defined(__EMSCRIPTEN__)
     return 0;
@@ -429,17 +449,58 @@ std::int32_t job_threads()
     if (n >= 0)
         return n;
     std::int32_t chosen = detail::default_threads();
-    // (set_job_threads may have chosen meanwhile: its choice stays)
+    // (set_default_max_workers may have chosen meanwhile: its choice stays)
     if (!detail::thread_limit.compare_exchange_strong(n, chosen, std::memory_order_acq_rel))
         chosen = n;
     return chosen;
 #endif
 }
 
-void set_job_threads(std::int32_t n)
+void set_default_max_workers(std::int32_t n)
 {
     detail::thread_limit.store(n < 0 ? -1 : (n < detail::max_threads ? n : detail::max_threads),
                                std::memory_order_release);
+}
+
+// -- executors ---------------------------------------------------------------------------------
+
+const GcType Executor::gc_type = heap_type<Executor, &Executor::finalize>();
+const Descriptor Executor::descriptor = detail::runtime_descriptor<Executor>("InterpreterPoolExecutor");
+
+void Executor::finalize(Object* o) noexcept
+{
+#if !defined(__EMSCRIPTEN__)
+    auto* e = static_cast<Executor*>(o);
+    if (e->pool != nullptr) {
+        {
+            std::lock_guard<std::mutex> hold(e->pool->lock);
+            e->pool->stopping = true;
+        }
+        e->pool->work.notify_all();
+    }
+#else
+    (void)o;
+#endif
+}
+
+void Executor::shutdown(bool wait)
+{
+    shut = true;
+#if !defined(__EMSCRIPTEN__)
+    if (pool == nullptr || on_job_worker())
+        return;
+    if (wait) {
+        detail::stop_and_join(*pool);
+        return;
+    }
+    {
+        std::lock_guard<std::mutex> hold(pool->lock);
+        pool->stopping = true;
+    }
+    pool->work.notify_all();
+#else
+    (void)wait;
+#endif
 }
 
 }  // namespace snakehead

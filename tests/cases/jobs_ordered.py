@@ -1,9 +1,9 @@
-# env: SNAKEHEAD_JOB_THREADS=0
-"""Jobs in the deterministic mode (the engine's docs/design/jobs-0.2.md, slice 2): with
-SNAKEHEAD_JOB_THREADS=0 each job runs at its submit, on the caller's thread, so what the jobs print
+# env: SNAKEHEAD_MAX_WORKERS=0
+"""Jobs in the deterministic mode (SPEC.md 5.3): with SNAKEHEAD_MAX_WORKERS=0 an executor made
+with max_workers=None runs each job at its submit, on the caller's thread, so what the jobs print
 comes in the order they were submitted, between the caller's own lines, the same each run and the
 same as CPython's with the same setting. A line the caller began goes on with what the job prints."""
-from snakehead import jobs
+from concurrent.futures import InterpreterPoolExecutor
 
 
 class Odd(Exception):
@@ -29,11 +29,12 @@ def check(n: int) -> int:
 
 
 def main() -> None:
+    ex = InterpreterPoolExecutor()
     print("main", end=": ")
-    a = jobs.submit(count, "a", 3)
+    a = ex.submit(count, "a", 3)
     print("submitted a", a.done())
-    bs = [jobs.submit(count, f"b{k}", k + 1) for k in range(3)]
-    cs = [jobs.submit(check, n) for n in [4, 7, 10]]
+    bs = [ex.submit(count, f"b{k}", k + 1) for k in range(3)]
+    cs = [ex.submit(check, n) for n in [4, 7, 10]]
     print("all submitted")
     for c in reversed(cs):
         try:

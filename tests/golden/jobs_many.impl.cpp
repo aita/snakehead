@@ -5,7 +5,7 @@
 // does not read like the Python.
 //
 // Many jobs: a job's heap is freed once the job has ended and its result was taken, or once
-// its Job is not kept (a submit whose value is not used), with no collection to wait for. So a
+// its Future is not kept (a submit whose value is not used), with no collection to wait for. So a
 // stand-alone program, which never collects, runs more jobs than there are heaps at once (16k),
 // and results that are containers and exceptions that leave a job still come back whole.
 module;
@@ -117,90 +117,108 @@ void main()
     static constexpr snakehead::Function fn_{"main", "jobs_many.py", 38};
     SNK_FRAME(void);
     SNK_ENTER();
+    snakehead::Executor* ex = snakehead::make_executor();
+    SNK_CHECK(39);
     snakehead::Int total = 0;
     std::int64_t i;
     for (std::int64_t i = 0; i < 17000; ) {
-        SNK_SAFEPOINT(40);
+        SNK_SAFEPOINT(41);
         const std::int64_t i_end_1 = snakehead::range_block_end(i, 17000, 1);
         for (; i < i_end_1; i++) {
-            // L41: total += len(jobs.submit(label, i).result())
-            snakehead::str tmp_1 = snakehead::submit_job(+[](snakehead::Int a0) -> snakehead::str { return ::snk::jobs_many::label(a0); },
-                                                         i)->result();
-            SNK_CHECK(41);
-            total += snakehead::len(tmp_1);
+            // L42: total += len(ex.submit(label, i).result())
+            snakehead::Future<snakehead::str>* tmp_1 = snakehead::submit_job(ex,
+                                                                             +[](snakehead::Int a0) -> snakehead::str { return ::snk::jobs_many::label(a0); },
+                                                                             i);
+            SNK_CHECK(42);
+            snakehead::str tmp_2 = tmp_1->result();
+            SNK_CHECK(42);
+            total += snakehead::len(tmp_2);
         }
     }
     snakehead::print("labels", total);
     for (std::int64_t i = 0; i < 17000; ) {
-        SNK_SAFEPOINT(44);
+        SNK_SAFEPOINT(45);
         const std::int64_t i_end_2 = snakehead::range_block_end(i, 17000, 1);
         for (; i < i_end_2; i++) {
-            snakehead::drop_job(snakehead::submit_job(+[](snakehead::Int a0) -> snakehead::NoneType { ::snk::jobs_many::tick(a0); return {}; },
+            snakehead::drop_job(snakehead::submit_job(ex,
+                                                      +[](snakehead::Int a0) -> snakehead::NoneType { ::snk::jobs_many::tick(a0); return {}; },
                                                       i));
+            SNK_CHECK(46);
         }
     }
     snakehead::print("ticks submitted");
-    snakehead::list<snakehead::Job<std::pair<snakehead::str, snakehead::Int>>*> snk_h_comp_48_14;
-    for (std::int64_t snk_h_v_i_48_14 = 0; snk_h_v_i_48_14 < 500; snk_h_v_i_48_14++) {
-        snk_h_comp_48_14.append(snakehead::submit_job(+[](snakehead::Int a0, snakehead::str a1) -> std::pair<snakehead::str,
-                                                      snakehead::Int> { return ::snk::jobs_many::pair(a0, a1); },
-                                                      snk_h_v_i_48_14, "p"));
-    }
-    snakehead::list<snakehead::Job<std::pair<snakehead::str, snakehead::Int>>*> waiting = snk_h_comp_48_14;
-    // L49: print("pairs", sum(j.result()[1] for j in waiting), waiting[499].result()[0], waiting[499].done())
-    snakehead::list<snakehead::Int> snk_h_comp_49_22;
-    for (snakehead::Job<std::pair<snakehead::str, snakehead::Int>>* snk_h_v_j_49_22 : waiting) {
-        SNK_SAFEPOINT(49);
-        // L49: (j.result()[1] for j in waiting), waiting[499].result()[0], waiting[499].done())
-        std::pair<snakehead::str, snakehead::Int> tmp_2 = snk_h_v_j_49_22->result();
+    snakehead::list<snakehead::Future<std::pair<snakehead::str, snakehead::Int>>*> snk_h_comp_49_14;
+    for (std::int64_t snk_h_v_i_49_14 = 0; snk_h_v_i_49_14 < 500; snk_h_v_i_49_14++) {
+        // L49: [ex.submit(pair, i, "p") for i in range(500)]
+        snakehead::Future<std::pair<snakehead::str, snakehead::Int>>* tmp_3 = snakehead::submit_job(ex,
+                                                                                                    +[](snakehead::Int a0, snakehead::str a1) -> std::pair<snakehead::str,
+                                                                                                    snakehead::Int> { return ::snk::jobs_many::pair(a0, a1); },
+                                                                                                    snk_h_v_i_49_14,
+                                                                                                    "p");
         SNK_CHECK(49);
-        snk_h_comp_49_22.append(std::get<1>(tmp_2));
+        snk_h_comp_49_14.append(tmp_3);
     }
-    snakehead::Int snk_u = snakehead::list_sum(snk_h_comp_49_22);
-    std::pair<snakehead::str, snakehead::Int> tmp_3 = waiting[499]->result();
-    SNK_CHECK(49);
-    snakehead::str snk_u_1 = std::get<0>(tmp_3);
+    snakehead::list<snakehead::Future<std::pair<snakehead::str, snakehead::Int>>*> waiting = snk_h_comp_49_14;
+    // L50: print("pairs", sum(j.result()[1] for j in waiting), waiting[499].result()[0], waiting[499].done())
+    snakehead::list<snakehead::Int> snk_h_comp_50_22;
+    for (snakehead::Future<std::pair<snakehead::str, snakehead::Int>>* snk_h_v_j_50_22 : waiting) {
+        SNK_SAFEPOINT(50);
+        // L50: (j.result()[1] for j in waiting), waiting[499].result()[0], waiting[499].done())
+        std::pair<snakehead::str, snakehead::Int> tmp_4 = snk_h_v_j_50_22->result();
+        SNK_CHECK(50);
+        snk_h_comp_50_22.append(std::get<1>(tmp_4));
+    }
+    snakehead::Int snk_u = snakehead::list_sum(snk_h_comp_50_22);
+    std::pair<snakehead::str, snakehead::Int> tmp_5 = waiting[499]->result();
+    SNK_CHECK(50);
+    snakehead::str snk_u_1 = std::get<0>(tmp_5);
     bool snk_u_2 = waiting[499]->done();
     snakehead::print("pairs", snk_u, snk_u_1, snk_u_2);
-    snakehead::list<snakehead::Job<snakehead::list<snakehead::list<snakehead::str>>>*> snk_h_comp_51_12;
-    for (std::int64_t snk_h_v_n_51_12 = 1; snk_h_v_n_51_12 < 60; snk_h_v_n_51_12++) {
-        snk_h_comp_51_12.append(snakehead::submit_job(+[](snakehead::Int a0) -> snakehead::list<snakehead::list<snakehead::str>> { return ::snk::jobs_many::grid(a0); },
-                                                      snk_h_v_n_51_12));
-    }
-    snakehead::list<snakehead::Job<snakehead::list<snakehead::list<snakehead::str>>>*> grids = snk_h_comp_51_12;
-    snakehead::list<snakehead::list<snakehead::list<snakehead::str>>> snk_h_comp_52_11;
-    for (snakehead::Job<snakehead::list<snakehead::list<snakehead::str>>>* snk_h_v_j_52_11 : grids) {
-        SNK_SAFEPOINT(52);
-        // L52: [j.result() for j in grids]
-        snakehead::list<snakehead::list<snakehead::str>> tmp_4 = snk_h_v_j_52_11->result();
+    snakehead::list<snakehead::Future<snakehead::list<snakehead::list<snakehead::str>>>*> snk_h_comp_52_12;
+    for (std::int64_t snk_h_v_n_52_12 = 1; snk_h_v_n_52_12 < 60; snk_h_v_n_52_12++) {
+        // L52: [ex.submit(grid, n) for n in range(1, 60)]
+        snakehead::Future<snakehead::list<snakehead::list<snakehead::str>>>* tmp_6 = snakehead::submit_job(ex,
+                                                                                                           +[](snakehead::Int a0) -> snakehead::list<snakehead::list<snakehead::str>> { return ::snk::jobs_many::grid(a0); },
+                                                                                                           snk_h_v_n_52_12);
         SNK_CHECK(52);
-        snk_h_comp_52_11.append(tmp_4);
+        snk_h_comp_52_12.append(tmp_6);
     }
-    snakehead::list<snakehead::list<snakehead::list<snakehead::str>>> kept = snk_h_comp_52_11;
-    // L53: print("grids", sum(len(g) for g in kept), kept[-1][-1], grids[0].result() == kept[0])
-    snakehead::list<snakehead::Int> snk_h_comp_53_22;
-    for (snakehead::list<snakehead::list<snakehead::str>> snk_h_v_g_53_22 : kept) {
+    snakehead::list<snakehead::Future<snakehead::list<snakehead::list<snakehead::str>>>*> grids = snk_h_comp_52_12;
+    snakehead::list<snakehead::list<snakehead::list<snakehead::str>>> snk_h_comp_53_11;
+    for (snakehead::Future<snakehead::list<snakehead::list<snakehead::str>>>* snk_h_v_j_53_11 : grids) {
         SNK_SAFEPOINT(53);
-        snk_h_comp_53_22.append(snakehead::len(snk_h_v_g_53_22));
+        // L53: [j.result() for j in grids]
+        snakehead::list<snakehead::list<snakehead::str>> tmp_7 = snk_h_v_j_53_11->result();
+        SNK_CHECK(53);
+        snk_h_comp_53_11.append(tmp_7);
     }
-    snakehead::Int snk_u_3 = snakehead::list_sum(snk_h_comp_53_22);
+    snakehead::list<snakehead::list<snakehead::list<snakehead::str>>> kept = snk_h_comp_53_11;
+    // L54: print("grids", sum(len(g) for g in kept), kept[-1][-1], grids[0].result() == kept[0])
+    snakehead::list<snakehead::Int> snk_h_comp_54_22;
+    for (snakehead::list<snakehead::list<snakehead::str>> snk_h_v_g_54_22 : kept) {
+        SNK_SAFEPOINT(54);
+        snk_h_comp_54_22.append(snakehead::len(snk_h_v_g_54_22));
+    }
+    snakehead::Int snk_u_3 = snakehead::list_sum(snk_h_comp_54_22);
     snakehead::list<snakehead::str> snk_u_4 = kept[-1][-1];
-    snakehead::list<snakehead::list<snakehead::str>> tmp_5 = grids[0]->result();
-    SNK_CHECK(53);
-    bool snk_u_5 = snakehead::py_eq(tmp_5, kept[0]);
+    snakehead::list<snakehead::list<snakehead::str>> tmp_8 = grids[0]->result();
+    SNK_CHECK(54);
+    bool snk_u_5 = snakehead::py_eq(tmp_8, kept[0]);
     snakehead::print("grids", snk_u_3, snk_u_4, snk_u_5);
     snakehead::Int odd = 0;
     snakehead::Int seen = 0;
     for (std::int64_t i = 0; i < 300; i++) {
-        snakehead::Job<snakehead::Int>* j = snakehead::submit_job(+[](snakehead::Int a0) -> snakehead::Int { return ::snk::jobs_many::even(a0); },
-                                                                  i);
+        snakehead::Future<snakehead::Int>* j = snakehead::submit_job(ex,
+                                                                     +[](snakehead::Int a0) -> snakehead::Int { return ::snk::jobs_many::even(a0); },
+                                                                     i);
+        SNK_CHECK(59);
         snakehead::try_(
             [&] {
                 SNK_FRAME(void);
-                // L60: seen += j.result()
-                snakehead::Int tmp_6 = j->result();
-                SNK_CHECK(60);
-                seen += tmp_6;
+                // L61: seen += j.result()
+                snakehead::Int tmp_9 = j->result();
+                SNK_CHECK(61);
+                seen += tmp_9;
             },
             snakehead::except<Odd>([&](Odd* e) {
                 SNK_FRAME(void);
@@ -209,14 +227,14 @@ void main()
                     [&] {
                         SNK_FRAME(void);
                         j->result();
-                        SNK_CHECK(64);
+                        SNK_CHECK(65);
                     },
                     snakehead::except<Odd>([&](Odd* again) {
-                        // L66: if again.n == e.n == i:
+                        // L67: if again.n == e.n == i:
                         //          seen += 1
-                        snakehead::Int tmp_7 = again->n;
-                        snakehead::Int tmp_8 = e->n;
-                        if (tmp_7 == tmp_8 && tmp_8 == i) {
+                        snakehead::Int tmp_10 = again->n;
+                        snakehead::Int tmp_11 = e->n;
+                        if (tmp_10 == tmp_11 && tmp_11 == i) {
                             seen += 1;
                         }
                     }));

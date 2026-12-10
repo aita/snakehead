@@ -1,10 +1,10 @@
-# error: 3:8: import of concurrent.futures: Snakehead does not support the module concurrent (use snakehead.jobs, or async def and await of a host API's awaitables)
-"""import concurrent.futures: no threads or processes."""
-import concurrent.futures
+# error: 3:8: import of concurrent.interpreters: Snakehead does not support the module concurrent.interpreters (use concurrent.futures.InterpreterPoolExecutor, or async def and await of a host API's awaitables)
+"""import concurrent.interpreters: only concurrent.futures's InterpreterPoolExecutor and Future."""
+import concurrent.interpreters
 
 
 def main() -> None:
-    print(concurrent.futures.ThreadPoolExecutor)
+    print(concurrent.interpreters.create)
 
 
 if __name__ == "__main__":

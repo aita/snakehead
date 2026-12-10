@@ -309,7 +309,7 @@ let rec mark_compared (t : ty) =
    without a function value, which is a C++ object of the runtime's fn<>). *)
 let rec pointer_reference = function
   | TClass c -> not c.value
-  | TExcType | TTraceback | TIter _ | TGen _ | TCoro _ | TJob _ -> true
+  | TExcType | TTraceback | TIter _ | TGen _ | TCoro _ | TJob _ | TExecutor -> true
   | TOptional t -> pointer_reference t
   | _ -> false
 

@@ -1,6 +1,8 @@
-# error: 7:21: set_sum can only be called here
-from snakehead import jobs
+# error: 9:21: set_sum can only be called here
+from concurrent.futures import InterpreterPoolExecutor
 from tables import set_sum
+
+pool = InterpreterPoolExecutor()
 
 
 def sizes(n: int) -> list[int]:
@@ -8,5 +10,5 @@ def sizes(n: int) -> list[int]:
 
 
 def main() -> None:
-    j = jobs.submit(sizes, 2)
+    j = pool.submit(sizes, 2)
     print(j.result())

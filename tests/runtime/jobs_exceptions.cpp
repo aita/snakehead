@@ -91,7 +91,7 @@ int main()
 {
     if (snakehead::gc::add_root_tracer(&trace_roots, nullptr) != Status::ok)
         return 2;
-    set_job_threads(0);
+    set_default_max_workers(0);
 
     // 1. a job run in a cleanup while the caller's IndexError unwinds: the caller's fault object,
     //    handled exception and depth come back, and the job saw none of them
@@ -104,7 +104,7 @@ int main()
             try_finally(caller_fault, [&] {
                 in_cleanup = handling();
                 depth_in_cleanup = ctx().depth;
-                Job<Int>* j = submit_job(&caught_inside, Int(5));
+                Future<Int>* j = submit_job(&caught_inside, Int(5));
                 kept.push_back(j);
                 got = j->result();
                 after_job = handling();
@@ -130,7 +130,7 @@ int main()
         BaseException* job_fault = nullptr;
         Outcome o = enter([&] {
             try_([] { raise_text<KeyError>("outer"); }, except<KeyError>([&](KeyError*) {
-                     Job<Int>* j = submit_job(&raises, Int(1));
+                     Future<Int>* j = submit_job(&raises, Int(1));
                      kept.push_back(j);
                      expect(job_handling == nullptr, "2: the job began handling nothing");
                      (void)j->result();
@@ -145,7 +145,7 @@ int main()
                "2: the ValueError's context is none, or the handled KeyError (result()'s raise)");
 
         o = enter([&] {
-            Job<Int>* j = submit_job(&key_fault, Int(1));
+            Future<Int>* j = submit_job(&key_fault, Int(1));
             kept.push_back(j);
             (void)j->result();
         });

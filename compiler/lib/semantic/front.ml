@@ -101,7 +101,7 @@ type unit_ = {
 }
 
 (* Modules Snakehead knows itself, and the first parts of their names. *)
-let builtin_modules = [ "random"; "sys"; "typing"; "dataclasses"; "collections"; "enum"; "types"; "snakehead" ]
+let builtin_modules = [ "random"; "sys"; "typing"; "dataclasses"; "collections"; "enum"; "types"; "concurrent"; "snakehead" ]
 
 type state = { root_dir : string; root_py : string  (** the first module's Python name *); dirs : string list;
                stubs : Project.stubspec list; units : (string, unit_) Hashtbl.t;

@@ -1,6 +1,8 @@
-# error: 7:12: hits, which runs as a job (jobs.submit at line 11), reads the host value counter
+# error: 9:12: hits, which runs as a job (submit() at line 13), reads the host value counter
 from shapes import counter
-from snakehead import jobs
+from concurrent.futures import InterpreterPoolExecutor
+
+pool = InterpreterPoolExecutor()
 
 
 def hits(n: int) -> int:
@@ -8,5 +10,5 @@ def hits(n: int) -> int:
 
 
 def main() -> None:
-    j = jobs.submit(hits, 2)
+    j = pool.submit(hits, 2)
     print(j.result())

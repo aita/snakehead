@@ -21,7 +21,7 @@ CPython 3.14 is the oracle (oracle.py): the test stops, saying so, under any oth
 A program whose first line is `# python: >= 3.14` uses a newer CPython's API (heapq's max-heap
 functions); the oracle has it.
 A program whose first line is `# env: NAME=VALUE ...` is run, by CPython and built, with those
-environment variables (`# env: SNAKEHEAD_JOB_THREADS=0`: jobs run at their submit, so what they
+environment variables (`# env: SNAKEHEAD_MAX_WORKERS=0`: jobs run at their submit, so what they
 print comes in the same order each run).
 
 By default every program is built in the header form (a header and a source per module); with
@@ -67,7 +67,7 @@ PROGRAMS = [
     ("aobench", "tests/corpus/aobench.py", "tests/corpus/aobench.py", ["16", "1"]),
     ("paths", "tests/corpus/paths.py", "tests/corpus/paths.py", []),
     ("pixels", "tests/corpus/pixels.py", "tests/corpus/pixels.py", ["64", "48"]),
-    # rows computed by jobs, each on a thread and a heap of its own (snakehead.jobs)
+    # rows computed by jobs, each on a thread and a heap of its own (InterpreterPoolExecutor)
     ("mandel_jobs", "tests/corpus/mandel_jobs.py", "tests/corpus/mandel_jobs.py", ["60", "24", "5"]),
     # a host API from a header (tests/hosts/counter)
     ("tally", "tests/hosts/counter/tally.py", "tests/hosts/counter/tally.py", []),

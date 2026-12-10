@@ -1,4 +1,4 @@
-// Jobs and the process's output and fault reporting (the engine's docs/design/jobs-0.2.md): print
+// Jobs and the process's output and fault reporting (COMPILER.md, Jobs): print
 // from any thread goes to the one line sink the host set (set_line_sink), each line whole, even
 // a line one thread writes in pieces (print(end=...)) while others print theirs, and the start
 // of a line a job never ended, given as a line when the job ends; and faults on
@@ -69,12 +69,12 @@ Int unset_read(Int job)
     return job;
 }
 
-std::vector<Job<Int>*> printing, faulting;
+std::vector<Future<Int>*> printing, faulting;
 void trace_roots(snakehead::gc::Tracer& t, void*) noexcept
 {
-    for (Job<Int>* j : printing)
+    for (Future<Int>* j : printing)
         t.mark(j);
-    for (Job<Int>* j : faulting)
+    for (Future<Int>* j : faulting)
         t.mark(j);
 }
 
@@ -101,9 +101,9 @@ int main()
         if (!faulted)
             ++failures;
     }
-    for (Job<Int>* j : printing)
+    for (Future<Int>* j : printing)
         (void)j->result();
-    for (Job<Int>* j : faulting) {
+    for (Future<Int>* j : faulting) {
         detail::wait_job(j->state);
         if (!j->state->faulted || j->state->fault_kind != FaultKind::AttributeError ||
             j->state->fault_message.find("'field'") == std::string::npos) {

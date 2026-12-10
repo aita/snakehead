@@ -4,4 +4,4 @@ pair: noraise; may allocate: line 20 allocates a str
 grid: noraise; may allocate: line 24 allocates a list
 even: may raise Odd; noalloc
 tick: noraise; may allocate: line 34 allocates a list
-main: may raise Odd, RuntimeError, IndexError; may allocate: line 41 submits a job, which allocates
+main: may raise ValueError, RuntimeError, Odd, IndexError; may allocate: line 39 makes an executor, which allocates

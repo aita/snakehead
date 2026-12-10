@@ -1,5 +1,7 @@
-# error: 9:16: total, which runs as a job (jobs.submit at line 17), reads the module variable scale (through grow)
-from snakehead import jobs
+# error: 11:16: total, which runs as a job (submit() at line 19), reads the module variable scale (through grow)
+from concurrent.futures import InterpreterPoolExecutor
+
+pool = InterpreterPoolExecutor()
 
 scale = 3
 scale = scale + 1
@@ -14,5 +16,5 @@ def total(n: int) -> int:
 
 
 def main() -> None:
-    j = jobs.submit(total, 5)
+    j = pool.submit(total, 5)
     print(j.result())

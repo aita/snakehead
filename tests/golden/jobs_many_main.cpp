@@ -9,5 +9,5 @@ static constexpr snakehead::Function snk_module_{"<module>", "jobs_many.py", 1};
 
 int main(int argc, char** argv)
 {
-    return snakehead::run_main(snk::jobs_many::main, argc, argv, &snk_module_, 72);
+    return snakehead::run_main(snk::jobs_many::main, argc, argv, &snk_module_, 73);
 }

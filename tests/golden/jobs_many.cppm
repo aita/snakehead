@@ -5,7 +5,7 @@
 // does not read like the Python.
 //
 // Many jobs: a job's heap is freed once the job has ended and its result was taken, or once
-// its Job is not kept (a submit whose value is not used), with no collection to wait for. So a
+// its Future is not kept (a submit whose value is not used), with no collection to wait for. So a
 // stand-alone program, which never collects, runs more jobs than there are heaps at once (16k),
 // and results that are containers and exceptions that leave a job still come back whole.
 module;

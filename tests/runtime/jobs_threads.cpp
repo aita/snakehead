@@ -1,8 +1,8 @@
-// Jobs (runtime/include/snakehead/jobs.hpp; the engine's docs/design/jobs-0.2.md) under load: 48
+// Jobs (runtime/include/snakehead/jobs.hpp; COMPILER.md, Jobs) under load: 48
 // jobs, each on a thread and a heap of its own, build lists of strs (with garbage) from copied
 // arguments, while the main thread allocates and runs collection slices, so that results are
 // adopted while the main heap is idle, marking or sweeping. Every result taken must hold what the
-// job built; a third of the jobs are dropped untaken (their heaps freed by the Job's finalizer, or
+// job built; a third of the jobs are dropped untaken (their heaps freed by the Future's finalizer, or
 // adopted and collected); at the end the main heap holds exactly what is still reachable. Built
 // and run by tests/runtime_test.py (with --sanitize under AddressSanitizer and UBSan).
 #include "snakehead/snakehead.hpp"
@@ -22,11 +22,11 @@ std::int64_t tick_clock(void*) noexcept { return ticks++; }
 
 using Strs = list<str>;
 
-std::vector<Job<Strs>*> jobs;
+std::vector<Future<Strs>*> jobs;
 std::vector<Strs> kept;
 void trace_roots(snakehead::gc::Tracer& t, void*) noexcept
 {
-    for (Job<Strs>* j : jobs)
+    for (Future<Strs>* j : jobs)
         t.mark(j);
     for (const Strs& l : kept)
         t.mark(l.object());
@@ -106,7 +106,7 @@ int main()
         const std::int64_t s = (k * 7) % count + 1;
         if (s % 3 == 0)
             continue;
-        Job<Strs>* j = jobs[static_cast<std::size_t>(s - 1)];
+        Future<Strs>* j = jobs[static_cast<std::size_t>(s - 1)];
         Strs l = j->result();
         check(l, s, 200 + s * 10, tag);
         kept.push_back(l);

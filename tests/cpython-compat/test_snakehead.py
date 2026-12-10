@@ -2,13 +2,20 @@
 
     python -m unittest discover -s tests/cpython-compat
 """
+import concurrent.futures
+import os
+import subprocess
 import sys
+import threading
 import unittest
 from pathlib import Path
+from unittest import mock
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "cpython-compat"))
+COMPAT = Path(__file__).resolve().parents[2] / "cpython-compat"
+sys.path.insert(0, str(COMPAT))
 
 import snakehead  # noqa: E402
+from snakehead import futures  # noqa: E402
 
 
 class FixedWidth(unittest.TestCase):
@@ -91,6 +98,80 @@ class Decorators(unittest.TestCase):
             pass
 
         self.assertEqual(C.__name__, "C")
+
+
+class Local:
+    """A class of the test's module: an instance is a job's result as Snakehead hands it over."""
+
+    def __init__(self, n: int) -> None:
+        self.n = n
+
+
+def make_local(n: int) -> Local:
+    return Local(n)
+
+
+def where(n: int) -> tuple[int, int]:
+    return (n, threading.get_ident())
+
+
+def raises(n: int) -> int:
+    raise KeyError(n)
+
+
+class Futures(unittest.TestCase):
+    def test_install_puts_the_class_in_concurrent_futures(self) -> None:
+        futures.install()
+        self.assertIs(concurrent.futures.InterpreterPoolExecutor, futures.InterpreterPoolExecutor)
+
+    def test_sitecustomize_installs_it_at_the_first_import_and_loads_nothing_before(self) -> None:
+        # nothing of the support package's is loaded at startup (a module beside the program may
+        # shadow a standard one, tests/modules/shadow); importing concurrent.futures installs it
+        code = ("import sys; before = 'typing' in sys.modules or 'snakehead' in sys.modules; "
+                "from concurrent.futures import InterpreterPoolExecutor as I; "
+                "import snakehead.futures as s; print(before, I is s.InterpreterPoolExecutor)")
+        env = dict(os.environ, PYTHONPATH=str(COMPAT))
+        out = subprocess.run([sys.executable, "-c", code], capture_output=True, text=True, env=env, check=True)
+        self.assertEqual(out.stdout.split(), ["False", "True"])
+
+    def test_results_of_any_type_and_exceptions(self) -> None:
+        with futures.InterpreterPoolExecutor(max_workers=2) as ex:
+            local = ex.submit(make_local, 5)
+            failing = ex.submit(raises, 3)
+            self.assertEqual(local.result().n, 5)
+            self.assertIs(local.result(), local.result())
+            with self.assertRaises(KeyError):
+                failing.result()
+            self.assertTrue(local.done())
+
+    def test_max_workers_and_shutdown_errors(self) -> None:
+        with self.assertRaisesRegex(ValueError, "max_workers must be greater than 0"):
+            futures.InterpreterPoolExecutor(max_workers=0)
+        ex = futures.InterpreterPoolExecutor(1)
+        ex.shutdown()
+        with self.assertRaisesRegex(RuntimeError, "cannot schedule new futures after shutdown"):
+            ex.submit(make_local, 1)
+
+    def test_zero_workers_from_the_environment_runs_at_submit(self) -> None:
+        with mock.patch.dict(os.environ, {"SNAKEHEAD_MAX_WORKERS": "0"}):
+            self.assertEqual(futures.default_max_workers(), 0)
+            with futures.InterpreterPoolExecutor() as ex:
+                f = ex.submit(where, 4)
+                self.assertTrue(f.done())
+                self.assertEqual(f.result(), (4, threading.get_ident()))
+        with mock.patch.dict(os.environ, {"SNAKEHEAD_MAX_WORKERS": "3"}):
+            self.assertEqual(futures.default_max_workers(), 3)
+        with mock.patch.dict(os.environ, {"SNAKEHEAD_MAX_WORKERS": "lots"}):
+            self.assertGreaterEqual(futures.default_max_workers(), 1)
+
+    def test_result_of_a_queued_job_runs_it_here(self) -> None:
+        gate = threading.Event()
+        with futures.InterpreterPoolExecutor(max_workers=1) as ex:
+            blocker = ex.submit(gate.wait)
+            queued = ex.submit(where, 9)
+            self.assertEqual(queued.result(), (9, threading.get_ident()))
+            gate.set()
+            self.assertTrue(blocker.result())
 
 
 if __name__ == "__main__":

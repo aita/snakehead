@@ -1,4 +1,4 @@
-// The deterministic mode of jobs (set_job_threads(0); the engine's docs/design/jobs-0.2.md, slice 2,
+// The deterministic mode of jobs (set_default_max_workers(0); COMPILER.md, Jobs,
 // V5-7): each job runs at its submit, on the caller's thread, on a heap of its own. The same
 // program twice gives the same output, line for line: the jobs' prints (some in pieces, beside the
 // main thread's own unended line), their results, and a job that faults, whose fault result()
@@ -51,10 +51,10 @@ list<Int> faulty(Int job, Int n)
     return list<Int>();
 }
 
-std::vector<Job<list<Int>>*> jobs;
+std::vector<Future<list<Int>>*> jobs;
 void trace_roots(snakehead::gc::Tracer& t, void*) noexcept
 {
-    for (Job<list<Int>>* j : jobs)
+    for (Future<list<Int>>* j : jobs)
         t.mark(j);
 }
 
@@ -64,7 +64,7 @@ std::vector<std::string> scenario()
     jobs.clear();
     print_with(str(" "), str(""), str("main begins a line;"));   // the first job's first piece joins it
     for (std::int64_t k = 1; k <= 12; ++k) {
-        Job<list<Int>>* j = k % 5 == 0 ? submit_job(&faulty, Int(k), Int(k)) : submit_job(&chatter, Int(k), Int(k % 4 + 1));
+        Future<list<Int>>* j = k % 5 == 0 ? submit_job(&faulty, Int(k), Int(k)) : submit_job(&chatter, Int(k), Int(k % 4 + 1));
         if (!j->done()) {
             std::printf("FAIL job %lld not done after its submit\n", static_cast<long long>(k));
             ++failures;
@@ -74,7 +74,7 @@ std::vector<std::string> scenario()
     }
     // results, in an order unlike the submissions'
     for (std::int64_t k = 12; k >= 1; --k) {
-        Job<list<Int>>* j = jobs[static_cast<std::size_t>(k - 1)];
+        Future<list<Int>>* j = jobs[static_cast<std::size_t>(k - 1)];
         list<Int> l;
         const bool faulted = guarded_call([&] { l = j->result(); });
         if (faulted) {
@@ -96,7 +96,7 @@ std::vector<std::string> scenario()
 int main()
 {
     main_id = std::this_thread::get_id();
-    set_job_threads(0);
+    set_default_max_workers(0);
     set_line_sink(&sink, nullptr);
     if (snakehead::gc::add_root_tracer(&trace_roots, nullptr) != Status::ok)
         return 2;

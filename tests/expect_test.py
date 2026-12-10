@@ -15,7 +15,7 @@ snakehead.build), it must exit unsuccessfully with TEXT in its stderr. Further h
   RecursionError: Snakehead and CPython count different frames, SPEC.md 8.1 item 3, so the limit
   may be passed at another call of the cycle);
 - `# expect-env: NAME=VALUE`: the program runs with that environment variable set
-  (SNAKEHEAD_JOB_THREADS=0, to run its jobs on the caller's thread);
+  (SNAKEHEAD_MAX_WORKERS=0, to run its jobs on the caller's thread);
 - `# python: >= 3.14`: the program uses a newer CPython's API (heapq's max-heap functions); the
   oracle, 3.14, has it;
 - `# expect-file: NAME`: the stop is reported in the program's module NAME (a .py beside it),

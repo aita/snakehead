@@ -141,7 +141,7 @@ let trivial_abstract_body (body : A.stmt list) =
    or network modules; no asyncio or threading): what Snakehead offers, or a host API (a stub
    named in snakehead.build), naming no host. *)
 let files = "files and storage come from a host API, a stub named in snakehead.build"
-let jobs = "use snakehead.jobs, or async def and await of a host API's awaitables"
+let jobs = "use concurrent.futures.InterpreterPoolExecutor, or async def and await of a host API's awaitables"
 
 let unsupported = [
   ("os", files); ("io", files); ("pathlib", files); ("shutil", files); ("tempfile", files);
@@ -155,7 +155,11 @@ let unsupported = [
 let top n = List.hd (String.split_on_char '.' n)
 
 let unsupported_message n =
-  Option.map (fun why -> Printf.sprintf "import of %s: Snakehead does not support the module %s (%s)" n (top n) why)
+  (* concurrent.futures is supported: its InterpreterPoolExecutor and Future (jobs, SPEC.md 5.3) *)
+  if n = "concurrent.futures" then None else
+  (* concurrent's other modules by their own names (concurrent.interpreters) *)
+  let m = if top n = "concurrent" && n <> "concurrent" then n else top n in
+  Option.map (fun why -> Printf.sprintf "import of %s: Snakehead does not support the module %s (%s)" n m why)
     (List.assoc_opt (top n) unsupported)
 
 (* The imports of unsupported modules in [body], nested ones too: each statement's place and

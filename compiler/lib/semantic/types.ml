@@ -85,7 +85,7 @@ let rec member_ty (c : cls) (t : ty) =
    is a null pointer. *)
 let is_reference = function
   | TClass c -> not c.value
-  | TExcType | TTraceback | TIter _ | TGen _ | TCoro _ | TJob _ | TFunc _ -> true
+  | TExcType | TTraceback | TIter _ | TGen _ | TCoro _ | TJob _ | TExecutor | TFunc _ -> true
   | _ -> false
 
 (* A written union: `T | None` of an object type is a TOptional (a null pointer); any other
@@ -261,9 +261,6 @@ let annotated_parts menv (e : A.expr) =
 (* Whether [n] names snakehead.reflect (`from snakehead import reflect`). *)
 let is_reflect_module menv n = Hashtbl.find_opt menv.globals n = Some (GTyping "reflect")
 
-(* Whether [n] names snakehead.jobs (`from snakehead import jobs`). *)
-let is_jobs_module menv n = Hashtbl.find_opt menv.globals n = Some (GTyping "jobs")
-
 (* The type an annotation names. *)
 let rec ann_ty menv (e : A.expr) : ty =
   match e.desc with
@@ -277,6 +274,11 @@ let rec ann_ty menv (e : A.expr) : ty =
   | A.Constant A.None_ -> TNone
   | A.Constant (A.Str s) -> ann_ty menv (W.parse_string_annotation e.loc s)
   | A.Name n when List.mem n fctx.type_vars -> TVar n
+  (* concurrent.futures's (jobs, SPEC.md 5.3) *)
+  | A.Subscript ({ desc = A.Name n; _ }, t) when Hashtbl.find_opt menv.globals n = Some (GTyping "Future") -> TJob (ann_ty menv t)
+  | A.Name n when Hashtbl.find_opt menv.globals n = Some (GTyping "Future") ->
+    error e.loc "write Future[T], T the type of the job's result (a bare Future has an implicit Any argument, which mypy --strict rejects)"
+  | A.Name n when Hashtbl.find_opt menv.globals n = Some (GTyping "InterpreterPoolExecutor") -> TExecutor
   | A.Name n when (match Hashtbl.find_opt menv.globals n with Some (GTyping _) -> fixed_of_name n <> None | _ -> false) ->
     TFixed (Option.get (fixed_of_name n))
   | A.Attribute ({ desc = A.Name m; _ }, n) when m = "snakehead" && fixed_of_name n <> None -> TFixed (Option.get (fixed_of_name n))
@@ -369,10 +371,6 @@ let rec ann_ty menv (e : A.expr) : ty =
   | A.Attribute ({ desc = A.Name r; _ }, "Kind") when is_reflect_module menv r -> TEnum Reflect_types.kind_enum
   | A.Attribute ({ desc = A.Name r; _ }, "FieldInfo") when is_reflect_module menv r -> TClass Reflect_types.field_info
   | A.Attribute ({ desc = A.Name r; _ }, n) when is_reflect_module menv r -> error e.loc "snakehead.reflect has no type %s" n
-  | A.Subscript ({ desc = A.Attribute ({ desc = A.Name r; _ }, "Job"); _ }, t) when is_jobs_module menv r ->
-    TJob (ann_ty menv t)
-  | A.Attribute ({ desc = A.Name r; _ }, "Job") when is_jobs_module menv r -> error e.loc "write jobs.Job[T], T the type of the job's result"
-  | A.Attribute ({ desc = A.Name r; _ }, n) when is_jobs_module menv r -> error e.loc "snakehead.jobs has no type %s" n
   | A.Attribute _ when W.dotted_name e <> None ->
     (* module.Class (in a string annotation: the module loader rewrote the others) *)
     ann_ty menv { e with desc = A.Name (Option.get (W.dotted_name e)) }

@@ -755,8 +755,9 @@ supported module is Snakehead source shipped with the compiler in `stdlib/` (`St
   - `textwrap`: `dedent` and `indent`, CPython 3.14's code.
 - **Unsupported modules** : importing `os`, `io`, `pathlib`, `subprocess`, `socket`,
   `shutil`, `tempfile`, `signal`, `asyncio`, `threading`, `multiprocessing` or `concurrent`
-  (at the top or inside a function), or calling `open()`, is an error that says what to use
-  instead: what Snakehead offers (`snakehead.jobs`, `async def` and `await` of a host API's
+  but `concurrent.futures` (at the top or inside a function), or calling `open()`, is an error
+  that says what to use instead: what Snakehead offers (`concurrent.futures.InterpreterPoolExecutor`
+  (Jobs), `async def` and `await` of a host API's
   awaitables), or a host API, a stub named in snakehead.build, for files, storage and the
   network. It names no host: Snakehead depends on none. The loader and the checker know nothing of these modules; the driver replaces their
   error at such an import with that one (`Stdmods.explain`). A module of the program named like
@@ -3160,7 +3161,7 @@ handle). A `bytearray` is a growable buffer held by reference (`snakehead::ByteA
   `from_buffer`, step 2, so that a bytearray's storage can be lent without a copy);
 - error handlers other than `"strict"`, codecs other than the three (above);
 - `bytes` or `bytearray` in a union, a tuple key, `sorted`/`min`/`max` of bytes values,
-  `isinstance` of them, a job's argument (`jobs.submit`: not sendable yet; a bytes constant may be
+  `isinstance` of them, a job's argument (`submit()`: not sendable yet; a bytes constant may be
   read by a job, as a str one);
 - `startswith`/`endswith` of a tuple, `hex(sep)`, `int(b)` of a bytes, `%` formatting of bytes,
   and the other methods (`rfind`, `rindex`, `partition`, `rsplit`, `splitlines`, `center`,
@@ -4400,22 +4401,41 @@ scheduler before the core's own exists (`tests/hosts/tasks`).
 
 ## Jobs
 
-`from snakehead import jobs` (execution model v5; the plan and its slices are in
-docs/design/jobs-0.2.md). Slice 1 is implemented: a job on a thread and a heap of its own.
+`from concurrent.futures import InterpreterPoolExecutor, Future` (SPEC.md 5.3 J1 and J2): a job on
+a thread and a heap of its own, under CPython's own names, a subset of `concurrent.futures`.
 
-- **`jobs.submit(f, *args)`** gives a `jobs.Job[R]`, `R` being what `f` returns. `f` is a
+- **`InterpreterPoolExecutor(max_workers=None)`** (`TExecutor`, builtin `ExecutorNew`; a
+  `snakehead::Executor*`): `max_workers` an int (CPython's `ValueError` for one <= 0, at most 256
+  threads started) or None, the runtime's `default_max_workers()`: what the host set
+  (`snakehead::set_default_max_workers`), else `SNAKEHEAD_MAX_WORKERS` (a number >= 0), else the
+  machine's cores less one (at least 1); always 0 on WebAssembly. With 0 workers, which only the
+  host and the environment can ask for, each job runs at its submit, on the caller's thread, still
+  on its own heap: jobs run one after another in the order they were submitted, so a run's output
+  is the same each time (`tests/cases/jobs_ordered.py`). CPython's other parameters
+  (`thread_name_prefix`, `initializer`, `initargs`) are rejected, and so are `map()`,
+  `shutdown(cancel_futures=...)`, CPython's other executors and `concurrent.interpreters`.
+  `import concurrent.futures` is rejected too: the names are imported from it.
+- **`executor.shutdown(wait=True)`** (`JobOp "shutdown"`): later submits raise CPython's
+  `RuntimeError("cannot schedule new futures after shutdown")`; with `wait`, the executor's jobs,
+  queued ones too, are waited for and its workers joined. **`with InterpreterPoolExecutor(...) as
+  ex:`** is checked as `try: ex = <it>; body finally: <it>.shutdown()`, `<it>` in a hidden local
+  (`Check.check_with`), as CPython's `Executor.__exit__` shuts it down. An executor collected
+  before its shutdown lets its workers end once its queue is empty.
+- **`executor.submit(f, *args)`** gives a `Future[R]` (`TJob`, builtin `JobSubmit` with the
+  executor first; a `snakehead::Future<R>*`), `R` being what `f` returns. `f` is a
   module-level function of the program, named directly: not a lambda, nested function, method,
   function value, generic, generator or `async def`. It takes positional parameters only, and
   every argument is given. Each parameter is **sendable**: int, float, bool, str, None, a
   fixed-width number, an Enum, a Literal, or a tuple (`tuple[T, ...]` too) or union of those. Anything else is rejected,
-  and the error says why (a list can be changed, a class instance is shared, and so on).
+  and the error says why (a list can be changed, a class instance is shared, and so on). Since `f`
+  must be named at the submit, no wrapper can forward a function to it.
 - **What a job reaches** (`compiler/lib/semantic/jobs_check.ml`): the function, and everything it may call
   (constructors, methods with their overrides, closures and function values it makes), reads and
   assigns no module variable, reads no constant of a mutable type and none of the runtime's or
   the host's values (`sys.argv`, a host module variable; Finals and ClassVars of a number, a str,
   an Enum, or a tuple or frozenset of them are fine), touches no host API (a host function called
   or named as a value, a host class made, its methods, operators or context manager, any value of
-  a host class), uses no `random`, and submits no job. The runtime calls some methods itself,
+  a host class), uses no `random`, and makes no executor and submits no job. The runtime calls some methods itself,
   with no call in the HIR (`__eq__` and `__hash__` for `in`, dicts and sets; `__repr__`,
   `__str__` and `__format__` for printing, through containers too), so every dunder method of
   every class whose values the job may hold (the types of its parameters, locals, results and
@@ -4427,41 +4447,52 @@ docs/design/jobs-0.2.md). Slice 1 is implemented: a job on a thread and a heap o
   lines never mix within a line. The sink is called outside the runtime's lock, so it must be
   thread-safe. A line a job began with `print(..., end="")` and never ended is given to the sink
   when the job ends.
-- **Lowering**: `snakehead::submit_job(+[](P0 a0, ...) -> R { return f(a0, ...); }, args...)`.
+- **Lowering**: `snakehead::submit_job(ex, +[](P0 a0, ...) -> R { return f(a0, ...); }, args...)`.
   The arguments are copied into the job's heap (`send()`: a str is copied, and tuples and
-  variants are copied element by element). A thread runs the call in a guarded call with the
+  variants are copied element by element). A worker of the executor's pool (`runtime/src/jobs.cpp`:
+  started on demand up to `max_workers`, oldest job first) runs the call in a guarded call with the
   job's heap current, then seals that heap (`gc::seal_heap`: one full collection, and the free
-  lists made ready to splice).
-- **`job.result()`** waits for the job. The first time, the caller's heap adopts the job's heap
+  lists made ready to splice). `result()` of a job no worker has taken yet runs it on the caller's
+  thread instead of waiting.
+- **`future.result()`** waits for the job. The first time, the caller's heap adopts the job's heap
   (`gc::adopt_heap`: O(pages), allowed while marking or sweeping), so what the job built is
   handed over as it is, without a copy; a sendable result (`detail::is_sendable`) with no
   exception, from a heap with at most 1 MiB live, is copied with `send()` instead, so that the
   job's heap is freed whole. It then gives the value (the same object every time),
   raises the exception that left the job (the same object every time, as `concurrent.futures`
   does), or faults again with the job's fault (its kind and message). Its effects: it may
-  raise whatever any job function may raise. **`job.done()`** says whether the job has ended,
-  without waiting.
+  raise whatever any job function may raise. **`future.done()`** says whether the job has ended,
+  without waiting. `cancel()`, `exception()`, `add_done_callback()` and a `timeout` are not supported yet.
 - **Lifetime** : the job's state, with its heap, is deleted by whichever lets go of it last:
-  the job's thread when the job ends, or the Job, which lets go at its first `result()` (after
+  the job's thread when the job ends, or the Future, which lets go at its first `result()` (after
   taking the value, the exception and a fault's kind and message into fields of its own), when it
   is collected untaken, or at once when the submit is an expression statement (lowered as
   `snakehead::drop_job(snakehead::submit_job(...))`). So no collection is needed to free a job's
   heap: a stand-alone program, which never collects, runs any number of jobs.
   `seal_heap` gives back the heap's empty pages and spares first, so an adopted heap brings only
-  pages that hold objects (SPEC.md 5.3 J2: what those cost is open). A program waits for its running jobs
-  before it exits, as CPython waits for non-daemon threads. Under WebAssembly a job runs at
-  `submit`, on the caller's thread (still on its own heap).
-- **Under CPython** (`cpython-compat/snakehead/jobs.py`) a job is a `threading.Thread`.
+  pages that hold objects (SPEC.md 5.3 J2: what those cost is open). A program waits for its jobs,
+  queued ones too, before it exits, as CPython waits for its threads and `concurrent.futures` for
+  its pending work.
+- **Under CPython** (`cpython-compat/snakehead/futures.py`): CPython 3.14's own class runs a job in
+  a sub-interpreter, which returns only what it can share or pickle, and CPython before 3.14 has
+  none. So `cpython-compat/sitecustomize.py` (run at startup when the support package is on
+  `PYTHONPATH`) puts a `ThreadPoolExecutor` subclass in `concurrent.futures` in its place, on
+  every version: the same constructor, `max_workers=None` and `SNAKEHEAD_MAX_WORKERS` as compiled
+  (0: each job at its submit), and `result()` of a queued job run on the caller's thread
+  (SPEC.md 8.1 item 29).
 - **The model** (SPEC.md 5.3): a job behaves like a sub-interpreter (J1);
   sendable values are copied in and the result adopted (J2), as built. **Not built:** J3, module
   globals of sendable types copied when the job starts (writes never reaching the caller, module
   top levels not run again). Until then the check above stands: a job reads no module variable
   but a constant, and assigns none. Whether a job may assign a global once J3 is built is open
   (J4).
-- **Tests**: `tests/cases/jobs_basic.py` and `tests/cases/jobs_many.py` (corpus and golden), `tests/rejects/job_*.py`,
-  `tests/corpus/mandel_jobs.py`, `tests/runtime/jobs_threads.cpp` (48 jobs while the main thread
-  collects), `tests/runtime/jobs_output.cpp` (print and faults on many threads; also run with
-  `runtime_test.py --tsan`), `tests/runtime/jobs_heaps.cpp` (100k jobs with no collection, states and memory bounded) and `runtime/tests/gc/test_gc_adopt.cpp`.
+- **Tests**: `tests/cases/jobs_basic.py`, `jobs_many.py` and `jobs_ordered.py` (corpus and golden), `tests/rejects/job_*.py`,
+  `executor_*.py` and `future_cancel.py`, `tests/corpus/mandel_jobs.py`, `tests/runtime/jobs_executor.cpp` (an executor's
+  limit, shutdown, its errors and the 0-worker mode), `jobs_threads.cpp` (48 jobs while the main thread
+  collects), `jobs_output.cpp` (print and faults on many threads; also run with
+  `runtime_test.py --tsan`), `jobs_heaps.cpp` (100k jobs with no collection, states and memory
+  bounded), `jobs_pool.cpp`, `jobs_deterministic.cpp`, `jobs_shutdown.cpp` and
+  `runtime/tests/gc/test_gc_adopt.cpp`, and `tests/cpython-compat` (the support package's executor).
 
 ## The formatter
 

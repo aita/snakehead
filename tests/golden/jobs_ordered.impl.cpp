@@ -4,8 +4,8 @@
 // line and signature; a statement carries its Python line only where the C++
 // does not read like the Python.
 //
-// Jobs in the deterministic mode (the engine's docs/design/jobs-0.2.md, slice 2): with
-// SNAKEHEAD_JOB_THREADS=0 each job runs at its submit, on the caller's thread, so what the jobs print
+// Jobs in the deterministic mode (SPEC.md 5.3): with SNAKEHEAD_MAX_WORKERS=0 an executor made
+// with max_workers=None runs each job at its submit, on the caller's thread, so what the jobs print
 // comes in the order they were submitted, between the caller's own lines, the same each run and the
 // same as CPython's with the same setting. A line the caller began goes on with what the job prints.
 module;
@@ -84,59 +84,71 @@ void main()
     static constexpr snakehead::Function fn_{"main", "jobs_ordered.py", 31};
     SNK_FRAME(void);
     SNK_ENTER();
+    snakehead::Executor* ex = snakehead::make_executor();
+    SNK_CHECK(32);
     snakehead::print_with(" ", ": ", "main");
-    snakehead::Job<snakehead::list<snakehead::Int>>* a = snakehead::submit_job(+[](snakehead::str a0, snakehead::Int a1) -> snakehead::list<snakehead::Int> { return ::snk::jobs_ordered::count(a0, a1); },
-                                                                               "a", 3);
+    snakehead::Future<snakehead::list<snakehead::Int>>* a = snakehead::submit_job(ex,
+                                                                                  +[](snakehead::str a0, snakehead::Int a1) -> snakehead::list<snakehead::Int> { return ::snk::jobs_ordered::count(a0, a1); },
+                                                                                  "a", 3);
+    SNK_CHECK(34);
     snakehead::print("submitted a", a->done());
-    snakehead::list<snakehead::Job<snakehead::list<snakehead::Int>>*> snk_h_comp_35_9;
-    for (std::int64_t snk_h_v_k_35_9 = 0; snk_h_v_k_35_9 < 3; snk_h_v_k_35_9++) {
-        snk_h_comp_35_9.append(snakehead::submit_job(+[](snakehead::str a0, snakehead::Int a1) -> snakehead::list<snakehead::Int> { return ::snk::jobs_ordered::count(a0, a1); },
-                                                     snakehead::format("b", snk_h_v_k_35_9),
-                                                     snakehead::Int(snk_h_v_k_35_9) + 1));
+    snakehead::list<snakehead::Future<snakehead::list<snakehead::Int>>*> snk_h_comp_36_9;
+    for (std::int64_t snk_h_v_k_36_9 = 0; snk_h_v_k_36_9 < 3; snk_h_v_k_36_9++) {
+        // L36: [ex.submit(count, f"b{k}", k + 1) for k in range(3)]
+        snakehead::Future<snakehead::list<snakehead::Int>>* tmp_1 = snakehead::submit_job(ex,
+                                                                                          +[](snakehead::str a0, snakehead::Int a1) -> snakehead::list<snakehead::Int> { return ::snk::jobs_ordered::count(a0, a1); },
+                                                                                          snakehead::format("b", snk_h_v_k_36_9),
+                                                                                          snakehead::Int(snk_h_v_k_36_9) + 1);
+        SNK_CHECK(36);
+        snk_h_comp_36_9.append(tmp_1);
     }
-    snakehead::list<snakehead::Job<snakehead::list<snakehead::Int>>*> bs = snk_h_comp_35_9;
-    snakehead::list<snakehead::Job<snakehead::Int>*> snk_h_comp_36_9;
-    for (snakehead::Int snk_h_v_n_36_9 : snakehead::list<snakehead::Int>{4, 7, 10}) {
-        SNK_SAFEPOINT(36);
-        snk_h_comp_36_9.append(snakehead::submit_job(+[](snakehead::Int a0) -> snakehead::Int { return ::snk::jobs_ordered::check(a0); },
-                                                     snk_h_v_n_36_9));
+    snakehead::list<snakehead::Future<snakehead::list<snakehead::Int>>*> bs = snk_h_comp_36_9;
+    snakehead::list<snakehead::Future<snakehead::Int>*> snk_h_comp_37_9;
+    for (snakehead::Int snk_h_v_n_37_9 : snakehead::list<snakehead::Int>{4, 7, 10}) {
+        SNK_SAFEPOINT(37);
+        // L37: [ex.submit(check, n) for n in [4, 7, 10]]
+        snakehead::Future<snakehead::Int>* tmp_2 = snakehead::submit_job(ex,
+                                                                         +[](snakehead::Int a0) -> snakehead::Int { return ::snk::jobs_ordered::check(a0); },
+                                                                         snk_h_v_n_37_9);
+        SNK_CHECK(37);
+        snk_h_comp_37_9.append(tmp_2);
     }
-    snakehead::list<snakehead::Job<snakehead::Int>*> cs = snk_h_comp_36_9;
+    snakehead::list<snakehead::Future<snakehead::Int>*> cs = snk_h_comp_37_9;
     snakehead::print("all submitted");
-    snakehead::Job<snakehead::Int>* c;
-    // L38: for c in reversed(cs):
+    snakehead::Future<snakehead::Int>* c;
+    // L39: for c in reversed(cs):
     //          try:
     //              print("half", c.result())
     //          except Odd as err:
     //              print("odd", err.n)
-    snakehead::Iterator<snakehead::Job<snakehead::Int>*>* generator_1 = snakehead::reversed_list(cs);
+    snakehead::Iterator<snakehead::Future<snakehead::Int>*>* generator_1 = snakehead::reversed_list(cs);
     while (generator_1->next(c)) {
-        SNK_SAFEPOINT(38);
+        SNK_SAFEPOINT(39);
         snakehead::try_(
             [&] {
                 SNK_FRAME(void);
-                // L40: print("half", c.result())
-                snakehead::Int tmp_1 = c->result();
-                SNK_CHECK(40);
-                snakehead::print("half", tmp_1);
+                // L41: print("half", c.result())
+                snakehead::Int tmp_3 = c->result();
+                SNK_CHECK(41);
+                snakehead::print("half", tmp_3);
             },
             snakehead::except<Odd>([&](Odd* err) {
                 snakehead::print("odd", err->n);
             }));
         SNK_PASS
     }
-    SNK_CHECK(38);
-    for (snakehead::Job<snakehead::list<snakehead::Int>>* b : bs) {
-        SNK_SAFEPOINT(43);
-        // L44: print(sum(b.result()))
-        snakehead::list<snakehead::Int> tmp_2 = b->result();
-        SNK_CHECK(44);
-        snakehead::print(snakehead::list_sum(tmp_2));
+    SNK_CHECK(39);
+    for (snakehead::Future<snakehead::list<snakehead::Int>>* b : bs) {
+        SNK_SAFEPOINT(44);
+        // L45: print(sum(b.result()))
+        snakehead::list<snakehead::Int> tmp_4 = b->result();
+        SNK_CHECK(45);
+        snakehead::print(snakehead::list_sum(tmp_4));
     }
-    // L45: print(a.result())
-    snakehead::list<snakehead::Int> tmp_3 = a->result();
-    SNK_CHECK(45);
-    snakehead::print(tmp_3);
+    // L46: print(a.result())
+    snakehead::list<snakehead::Int> tmp_5 = a->result();
+    SNK_CHECK(46);
+    snakehead::print(tmp_5);
 }
 
 }  // namespace snk::jobs_ordered

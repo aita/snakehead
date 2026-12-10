@@ -52,10 +52,10 @@ Int blocker(Int n)
     return n;
 }
 
-std::vector<Job<Int>*> jobs;
+std::vector<Future<Int>*> jobs;
 void trace_roots(snakehead::gc::Tracer& t, void*) noexcept
 {
-    for (Job<Int>* j : jobs)
+    for (Future<Int>* j : jobs)
         t.mark(j);
 }
 
@@ -82,11 +82,11 @@ int main()
         return 2;
 
     // threads=0: the job runs at its submit, inside the cleanup
-    set_job_threads(0);
+    set_default_max_workers(0);
     Int got = Int(0);
     bool faulted = guarded_call([&] {
         try_finally(caller_fault, [&] {
-            Job<Int>* j = submit_job(&caught_inside, Int(5));
+            Future<Int>* j = submit_job(&caught_inside, Int(5));
             jobs.push_back(j);
             got = j->result();
         });
@@ -97,7 +97,7 @@ int main()
 
     // threads=0: result() in the cleanup raises the job's fault, whose context is the caller's
     faulted = guarded_call([&] {
-        Job<Int>* j = nullptr;
+        Future<Int>* j = nullptr;
         try_finally(caller_fault, [&] {
             j = submit_job(&faults, Int(1));
             jobs.push_back(j);
@@ -109,10 +109,10 @@ int main()
            "threads=0: the job's fault has the caller's as its context");
 
     // a pool of one, kept busy: result() in the cleanup runs the queued job here
-    set_job_threads(1);
+    set_default_max_workers(1);
     jobs.push_back(submit_job(&blocker, Int(1)));
     std::this_thread::sleep_for(std::chrono::milliseconds(5));   // (the worker took the blocker)
-    Job<Int>* queued = submit_job(&caught_inside, Int(9));
+    Future<Int>* queued = submit_job(&caught_inside, Int(9));
     jobs.push_back(queued);
     got = Int(0);
     faulted = guarded_call([&] { try_finally(caller_fault, [&] { got = queued->result(); }); });
