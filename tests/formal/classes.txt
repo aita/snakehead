@@ -1,0 +1,9 @@
+main: accepted, raise set verified (a frame object an __init__ makes: its placement not checked)
+$init: accepted, raise set verified
+$start: accepted, raise set verified
+Counter.__init__: accepted, raise set verified
+Counter.bump: accepted, raise set verified
+Counter.label: accepted, raise set verified
+P.norm1: accepted, raise set verified
+P.scaled: accepted, raise set verified
+formal: 8 accepted (8 raise sets, 7 frame placements verified), 0 rejected, 0 outside the slice

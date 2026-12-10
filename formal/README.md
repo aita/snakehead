@@ -99,6 +99,16 @@ exits 2. `tests/formal_test.py --corpus` runs every test program the interpreter
 both and compares their output. The interpreter is the reference semantics, not a fast one: its
 frames and heap are lists.
 
+Classes: a plain class (no base or subclass, not generic) is inside the slice when it is a
+dataclass whose generated `__init__` sets its fields, or has its own `__init__` that first sets
+every field, in field order (the compiler's Unset finds no field read before it is set). A method
+is a function taking the object first; a call of one that no subclass overrides is a call of
+that function. `C(args)` of a class with its own `__init__` calls a function made from it: the
+object built with the values the `__init__` first stores (the compiler allocates it whole, too),
+then the rest of the `__init__` run on it, returning the object. So the frame placement of such
+an object is the `__init__` function's, not its caller's: a function that places one in its
+frame is reported (`its placement not checked`) and not counted as verified.
+
 The bridge also maps a condition that is not a `bool` (the HIR's `Truth`): an `int` is
 `x != 0`, an object of a plain dataclass `x is not None`.
 

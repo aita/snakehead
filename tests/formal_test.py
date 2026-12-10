@@ -67,7 +67,7 @@ def main() -> int:
             r = check(args.snakehead, f)
             accepted += r.stdout.count(": accepted")
             verified += r.stdout.count("raise set verified")
-            frames += r.stdout.count(": accepted") - r.stdout.count("FRAME OBJECT MAY ESCAPE")
+            frames += r.stdout.count(": accepted") - r.stdout.count("FRAME OBJECT MAY ESCAPE") - r.stdout.count("placement not checked")
             if "Fatal error" in r.stderr or any(w in r.stdout for w in ("REJECTED", "RAISES", "FRAME")):
                 print(f"FAIL {f.relative_to(ROOT)}\n{r.stderr}{r.stdout}")
                 failed += 1
