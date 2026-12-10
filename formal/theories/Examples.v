@@ -1,7 +1,7 @@
 (** * Examples: the interpreter against CPython, and the checker at work *)
 
 From Stdlib Require Import ZArith List Bool.
-From Snakehead.Formal Require Import Syntax Semantics Typing Soundness Checker.
+From Snakehead.Formal Require Import Syntax Semantics Typing Soundness Checker Raises.
 Import ListNotations.
 Open Scope Z_scope.
 
@@ -449,4 +449,73 @@ Example rejects_print_object :
                    funcs := [{| fparams := [TClass 0]; fextra := []; fret := TNone;
                                 fbody := [Print [Local 0]] |}] |}
   = false.
+Proof. vm_compute. reflexivity. Qed.
+
+(** ** What a function may raise, and definite assignment ([Raises.v])
+
+    Claims for [prog3], one raise set per function, as the compiler's effects analysis gives
+    them: [uncaught] lets a [ZeroDivisionError] through (a [TypeError] handler does not catch
+    it); [swallows] raises a [ValueError] its [finally] then overrides, which the analysis, like
+    the compiler's, does not follow. Every other function catches what it raises. *)
+Example raises3 : raises_ok prog3 [[]; []; [ZeroDivisionError]; []; [ValueError]; []; []] = true.
+Proof. vm_compute. reflexivity. Qed.
+
+(** A superclass covers it. *)
+Example raises3_base : raises_ok prog3 [[]; []; [ArithmeticError]; []; [Exception]; []; []] = true.
+Proof. vm_compute. reflexivity. Qed.
+
+(** A claim that leaves the [ZeroDivisionError] out is refused. *)
+Example raises3_short : raises_ok prog3 [[]; []; []; []; [ValueError]; []; []] = false.
+Proof. vm_compute. reflexivity. Qed.
+
+(** <<
+    def maybe(c: bool) -> int:
+        if c:
+            x = 1
+        return x               # UnboundLocalError when c is False
+
+    def both(c: bool) -> int:
+        if c:
+            x = 1
+        else:
+            x = 2
+        return x
+
+    def calls() -> int:
+        return both(True) + maybe(True)
+    >>
+    The compiler's definite-assignment pass rejects [maybe]; the analysis gives it
+    [UnboundLocalError], and a caller inherits it. *)
+Definition prog5 : program := {|
+  classes := [];
+  funcs := [
+    {| fparams := [TBool]; fextra := [TInt]; fret := TInt;
+       fbody := [If (Local 0) [Assign 1 (Int 1)] []; Return (Some (Local 1))] |};
+    {| fparams := [TBool]; fextra := [TInt]; fret := TInt;
+       fbody := [If (Local 0) [Assign 1 (Int 1)] [Assign 1 (Int 2)]; Return (Some (Local 1))] |};
+    {| fparams := []; fextra := []; fret := TInt;
+       fbody := [Return (Some (Arith Add (Call (Func 1) [Bool true]) (Call (Func 0) [Bool true])))] |}
+  ];
+|}.
+
+Example checked5 : check_program prog5 = true.
+Proof. vm_compute. reflexivity. Qed.
+
+Example run_maybe : call prog5 100 0 [VBool false] empty_heap = Exn UnboundLocalError empty_heap.
+Proof. vm_compute. reflexivity. Qed.
+
+Example raises5 : raises_ok prog5 [[UnboundLocalError]; []; [UnboundLocalError]] = true.
+Proof. vm_compute. reflexivity. Qed.
+
+Example raises5_maybe : raises_ok prog5 [[]; []; [UnboundLocalError]] = false.
+Proof. vm_compute. reflexivity. Qed.
+
+Example raises5_caller : raises_ok prog5 [[UnboundLocalError]; []; []] = false.
+Proof. vm_compute. reflexivity. Qed.
+
+(** [for] may run no time: its variable is not assigned after it ([prog4]'s [last]). *)
+Example raises4_last : raises_ok prog4 [[]; []; []; [ValueError]] = false.
+Proof. vm_compute. reflexivity. Qed.
+
+Example raises4 : raises_ok prog4 [[]; [UnboundLocalError]; []; [ValueError]] = true.
 Proof. vm_compute. reflexivity. Qed.
