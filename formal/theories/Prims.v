@@ -461,16 +461,18 @@ Fixpoint words (fuel : nat) (s : list nat) (maxs : Z) : list (list nat) :=
     end
   end.
 
-Fixpoint lines (fuel : nat) (s : list nat) (cur_ : list nat) : list (list nat) :=
+Fixpoint lines (fuel : nat) (keep : bool) (s : list nat) (cur_ : list nat) : list (list nat) :=
   match fuel with
   | O => []
   | S f =>
     match s with
     | [] => match cur_ with [] => [] | _ => [rev cur_] end
     | c :: r =>
-      if Nat.eqb c 13 && match r with d :: _ => Nat.eqb d 10 | [] => false end then rev cur_ :: lines f (tl r) []
-      else if existsb (Nat.eqb c) [10; 13; 11; 12; 28; 29; 30; 133; 8232; 8233] then rev cur_ :: lines f r []
-                else lines f r (c :: cur_)
+      if Nat.eqb c 13 && match r with d :: _ => Nat.eqb d 10 | [] => false end then
+        rev (if keep then 10 :: 13 :: cur_ else cur_) :: lines f keep (tl r) []
+      else if existsb (Nat.eqb c) [10; 13; 11; 12; 28; 29; 30; 133; 8232; 8233] then
+        rev (if keep then c :: cur_ else cur_) :: lines f keep r []
+      else lines f keep r (c :: cur_)
     end
   end.
 
@@ -1304,7 +1306,8 @@ Definition eval_prim (p : program) (op : prim) (vs : list value) (h : heap) : ou
     | VStr t => newv h (OList TStr, rev (map (fun w => VStr (rev w)) (split_on (S (length s)) (rev t) (rev s) (opt_int m (-1)))))
     | _ => Stuck
     end
-  | PSplitLines, [VStr s] => newv h (OList TStr, map VStr (lines (S (length s)) s []))
+  | PSplitLines, [VStr s] => newv h (OList TStr, map VStr (lines (S (length s)) false s []))
+  | PSplitLines, [VStr s; VBool k] => newv h (OList TStr, map VStr (lines (S (length s)) k s []))
   | PStrip, [VStr s; chars; side] =>
     let f := match chars with VStr cs => fun c => existsb (Nat.eqb c) cs | _ => is_space end in
     let k := opt_int side 0 in

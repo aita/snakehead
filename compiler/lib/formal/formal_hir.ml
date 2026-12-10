@@ -5071,9 +5071,9 @@ let rec words fuel s maxs =
                                                              (Z.pred maxs))))
     fuel
 
-(** val lines : int -> int list -> int list -> int list list **)
+(** val lines : int -> bool -> int list -> int list -> int list list **)
 
-let rec lines fuel s cur_ =
+let rec lines fuel keep s cur_ =
   (fun fO fS n -> if n=0 then fO () else fS (n-1))
     (fun _ -> [])
     (fun f ->
@@ -5095,7 +5095,18 @@ let rec lines fuel s cur_ =
                 (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
                 (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
                 (Stdlib.Int.succ 0)))))))))))
-      then (rev cur_) :: (lines f (tl r) [])
+      then (rev
+             (if keep
+              then (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+                     (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+                     (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+                     (Stdlib.Int.succ 0)))))))))) :: ((Stdlib.Int.succ
+                     (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+                     (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+                     (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+                     (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+                     0))))))))))))) :: cur_)
+              else cur_)) :: (lines f keep (tl r) [])
       else if existsb ((=) c) ((Stdlib.Int.succ (Stdlib.Int.succ
                 (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
                 (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
@@ -5193,8 +5204,9 @@ let rec lines fuel s cur_ =
                 0))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))) :: (
                 (of_num_uint (UIntDecimal (D8 (D2 (D3 (D2 Nil)))))) :: (
                 (of_num_uint (UIntDecimal (D8 (D2 (D3 (D3 Nil)))))) :: []))))))))))
-           then (rev cur_) :: (lines f r [])
-           else lines f r (c :: cur_))
+           then (rev (if keep then c :: cur_ else cur_)) :: (lines f keep r
+                                                              [])
+           else lines f keep r (c :: cur_))
     fuel
 
 (** val strs_of : value list -> int list list option **)
@@ -19009,8 +19021,17 @@ let eval_prim p op vs h =
            | [] ->
              newv h ((OList TStr),
                (map (fun x -> VStr x)
-                 (lines (Stdlib.Int.succ (length s)) s [])))
-           | _ :: _ -> Stuck)
+                 (lines (Stdlib.Int.succ (length s)) false s [])))
+           | v0 :: l0 ->
+             (match v0 with
+              | VBool k ->
+                (match l0 with
+                 | [] ->
+                   newv h ((OList TStr),
+                     (map (fun x -> VStr x)
+                       (lines (Stdlib.Int.succ (length s)) k s [])))
+                 | _ :: _ -> Stuck)
+              | _ -> Stuck))
         | _ -> Stuck))
   | PStrOp n0 ->
     (match strs_of vs with

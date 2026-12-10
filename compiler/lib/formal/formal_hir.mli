@@ -789,7 +789,7 @@ val drop_while : (int -> bool) -> int list -> int list
 
 val words : int -> int list -> Big_int_Z.big_int -> int list list
 
-val lines : int -> int list -> int list -> int list list
+val lines : int -> bool -> int list -> int list -> int list list
 
 val strs_of : value list -> int list list option
 

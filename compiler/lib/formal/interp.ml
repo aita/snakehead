@@ -330,7 +330,7 @@ let spill ctx pre e = if pure e then e else (let t = fresh ctx in push pre (F.As
    no body of its own. *)
 let generated (m : meth) = m.mast.body = [] && m.mhost = None
 
-let unset_mark = xp F.PTuple [ str " unset" ]
+let unset_mark = xp F.PTuple [ str "\000unset" ]
 
 (* A read of a field that may not be set: CPython's AttributeError where it is not. *)
 let checked_field env ctx (pre : pre) (o : F.expr) (c : cls) (f : field) =
@@ -357,6 +357,13 @@ let protocol_field env ctx (pre : pre) (o : F.expr) (f : field) =
   let stuck = F.ExprStmt (F.Neg (F.Bool true)) in
   push pre (List.fold_right (fun (c, body) rest -> F.If (c, body, [ rest ])) cases stuck);
   F.Local t
+
+(* A range loop's step: reversed(range(..., -2**63)) counts up by 2**63, which the HIR's int64
+   holds as -2**63 again (its start the range's last value) *)
+let range_step (start : expr) step =
+  match start.e with
+  | Call (Builtin { bk = RangeLast; _ }, _, _) when step = Int64.min_int -> Z.neg (Z.of_int64 step)
+  | _ -> Z.of_int64 step
 
 let enum_global env i =
   global env { (Semantic.Check.new_var (Printf.sprintf "$enum%d" i) (TList TNone)) with vglobal = Some "$" }
@@ -800,6 +807,14 @@ and builtin env ctx pre (x : expr) (b : builtin) args order =
     push pre (F.Assign (r, F.None_));
     push pre (List.fold_right (fun (t, body) rest -> F.If (t, body, [ rest ])) (List.map case ks) stuck);
     F.Local r
+  | RangeLast, _ -> (
+    (* start + (stop - start - sign) // step * step: the last value range(start, stop, step) gives *)
+    match List.map (spill ctx pre) (vs ()) with
+    | [ a; z; st ] ->
+      let bin o x y = xp (F.PBin o) [ x; y ] in
+      let sgn = F.IfExp (xp (F.PCmp F.Gt0) [ st; int 0 ], int 1, int (-1)) in
+      bin F.Add a (bin F.Mult (bin F.FloorDiv (bin F.Sub (bin F.Sub z a) sgn) st) st)
+    | _ -> outside "RangeLast")
   | Runtime, _ -> runtime env ctx pre x b args order vs
   | k, _ -> outside "the built-in %s" (bk_name { b with bk = k })
 
@@ -996,7 +1011,7 @@ and runtime env ctx pre (x : expr) (b : builtin) args order vs =
     | "count", _, [ c; v ] -> xp F.PCount [ c; v ]
     | "clear", _, _ -> xp F.PClear xs
     | "add", _, _ -> xp F.PAdd xs
-    | "splitlines", _, [ _ ] -> xp F.PSplitLines xs
+    | "splitlines", _, ([ _ ] | [ _; _ ]) -> xp F.PSplitLines xs
     | ("split" | "split_whitespace"), _, [ s ] -> xp F.PSplit [ s; F.None_; int (-1) ]
     | "split", _, [ s; t ] -> xp F.PSplit [ s; t; int (-1) ]
     | "split", _, [ s; t; n ] -> xp F.PSplit [ s; t; n ]
@@ -1160,12 +1175,12 @@ and stmt env ctx (s : stmt) : F.stmt list =
     let c' = cond env ctx sub c in
     if !sub = [] then [ F.While (c', block env ctx b) ]
     else [ F.While (F.Bool true, stmts_of sub @ [ F.If (c', [], [ F.Break ]) ] @ block env ctx b) ]
-  | ForRange (v, a, b, step, body) ->
-    let a = expr env ctx pre a in
+  | ForRange (v, a0, b, step, body) ->
+    let a = expr env ctx pre a0 in
     let a = spill ctx pre a in
     let b = spill ctx pre (expr env ctx pre b) in
     let i, copy = loop_var env ctx v in
-    fin [ F.ForRange (i, a, b, Z.of_int64 step, copy @ block env ctx body) ]
+    fin [ F.ForRange (i, a, b, range_step a0 step, copy @ block env ctx body) ]
   | ForList (v, x, body) when sized_source x <> None ->
     let d, view, msg = Option.get (sized_source x) in
     let d = spill ctx pre (expr env ctx pre d) in
@@ -1384,8 +1399,9 @@ and gen_body env ctx ~np ~(wrap : F.stmt list) (body : stmt list) : F.stmt list 
         loop lx lh b;
         emit (jump lh);
         start lx
-      | ForRange (v, a, b, step, body) ->
-        let a = expr env ctx pre a in
+      | ForRange (v, a0, b, step, body) ->
+        let zstep = range_step a0 step in
+        let a = expr env ctx pre a0 in
         let c = fresh ctx and e = fresh ctx in
         emit (stmts_of pre);
         emit [ F.Assign (c, a) ];
@@ -1395,12 +1411,12 @@ and gen_body env ctx ~np ~(wrap : F.stmt list) (body : stmt list) : F.stmt list 
         let lh = label () and li = label () and lx = label () in
         emit (jump lh);
         start lh;
-        let test = if Int64.compare step 0L > 0 then xp (F.PCmp F.Lt0) [ F.Local c; F.Local e ] else xp (F.PCmp F.Gt0) [ F.Local c; F.Local e ] in
+        let test = if Z.sign zstep > 0 then xp (F.PCmp F.Lt0) [ F.Local c; F.Local e ] else xp (F.PCmp F.Gt0) [ F.Local c; F.Local e ] in
         emit [ F.If (test, [], jump lx); assign env ctx v (F.Local c) ];
         loop lx li body;
         emit (jump li);
         start li;
-        emit (F.Assign (c, xp (F.PBin F.Add) [ F.Local c; F.Int (Z.of_int64 step) ]) :: jump lh);
+        emit (F.Assign (c, xp (F.PBin F.Add) [ F.Local c; F.Int zstep ]) :: jump lh);
         start lx
       | ForList (v, x, body) ->
         let sized = sized_source x in
