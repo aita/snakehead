@@ -35,20 +35,25 @@ Definition empty_store : store := fun _ => None.
 Definition update (st : store) (x : nat) (v : value) : store :=
   fun y => if Nat.eqb y x then Some v else st y.
 
-(** An object: its class and its fields' values. *)
-Definition obj : Type := (nat * list value)%type.
+(** What an object is: an instance of a class, or a list of [t]s. *)
+Inductive otag : Type :=
+| OClass (c : nat)
+| OList (t : ty).
+
+(** An object: what it is, and its fields' values or its elements. *)
+Definition obj : Type := (otag * list value)%type.
 
 (** The objects, what [print] wrote (each call's values, the newest first), and the site each
-    object was made at (the escape analysis's key: [Escape.v]). *)
+    object was made at, if it has one (the escape analysis's key: [Escape.v]; a list has none). *)
 Record heap : Type := mkheap {
   objs : list obj;
   out : list (list value);
-  sites : list nat;
+  sites : list (option nat);
 }.
 
 Definition empty_heap : heap := mkheap [] [] [].
 
-Definition alloc (h : heap) (o : obj) (s : nat) : heap := mkheap (objs h ++ [o]) (out h) (sites h ++ [s]).
+Definition alloc (h : heap) (o : obj) (s : option nat) : heap := mkheap (objs h ++ [o]) (out h) (sites h ++ [s]).
 
 Definition emit (h : heap) (vs : list value) : heap := mkheap (objs h) (vs :: out h) (sites h).
 
@@ -243,6 +248,74 @@ Definition write_field (h : heap) (o : value) (i : nat) (v : value) : outcome he
   | _ => Stuck
   end.
 
+(** ** Lists *)
+
+(** The position [n] names in a list of [len] elements: a negative one counts from the end. *)
+Definition norm_index (n : Z) (len : nat) : option nat :=
+  let i := if Z.ltb n 0 then (n + Z.of_nat len)%Z else n in
+  if Z.leb 0 i && Z.ltb i (Z.of_nat len) then Some (Z.to_nat i) else None.
+
+Definition list_get (h : heap) (o : value) (n : Z) : outcome value :=
+  match o with
+  | VRef l =>
+    match nth_error (objs h) l with
+    | Some (OList _, vs) =>
+      match norm_index n (length vs) with
+      | Some i => match nth_error vs i with Some v => Ok v | None => Stuck end
+      | None => Exn IndexError h
+      end
+    | _ => Stuck
+    end
+  | _ => Stuck
+  end.
+
+Definition list_set (h : heap) (o : value) (n : Z) (v : value) : outcome heap :=
+  match o with
+  | VRef l =>
+    match nth_error (objs h) l with
+    | Some (OList t, vs) =>
+      match norm_index n (length vs) with
+      | Some i => Ok (mkheap (set_nth (objs h) l (OList t, set_nth vs i v)) (out h) (sites h))
+      | None => Exn IndexError h
+      end
+    | _ => Stuck
+    end
+  | _ => Stuck
+  end.
+
+Definition list_append (h : heap) (o : value) (v : value) : outcome heap :=
+  match o with
+  | VRef l =>
+    match nth_error (objs h) l with
+    | Some (OList t, vs) => Ok (mkheap (set_nth (objs h) l (OList t, vs ++ [v])) (out h) (sites h))
+    | _ => Stuck
+    end
+  | _ => Stuck
+  end.
+
+(** [len()] of a [str] or a list. *)
+Definition len_of (h : heap) (v : value) : outcome Z :=
+  match v with
+  | VStr x => Ok (Z.of_nat (length x))
+  | VRef l =>
+    match nth_error (objs h) l with
+    | Some (OList _, vs) => Ok (Z.of_nat (length vs))
+    | _ => Stuck
+    end
+  | _ => Stuck
+  end.
+
+(** The next element of the list [o] at position [n], if [n] is one now. *)
+Definition list_next (h : heap) (o : value) (n : Z) : option value :=
+  match o with
+  | VRef l =>
+    match nth_error (objs h) l with
+    | Some (OList _, vs) => if Z.leb 0 n then nth_error vs (Z.to_nat n) else None
+    | _ => None
+    end
+  | _ => None
+  end.
+
 Section Interp.
 
 Variable p : program.
@@ -315,7 +388,7 @@ Fixpoint eval_expr (fuel : nat) (st : store) (h : heap) (e : expr) {struct fuel}
       let* (vs, h1) := eval_args fuel' st h args in
       match nth_error (classes p) c with
       | Some k =>
-        if Nat.eqb (length vs) (length (cfields k)) then Ok (VRef (length (objs h1)), alloc h1 (c, vs) s)
+        if Nat.eqb (length vs) (length (cfields k)) then Ok (VRef (length (objs h1)), alloc h1 (OClass c, vs) (Some s))
         else Stuck
       | None => Stuck
       end
@@ -354,16 +427,29 @@ Fixpoint eval_expr (fuel : nat) (st : store) (h : heap) (e : expr) {struct fuel}
       end
     | Len a =>
       let* (va, h1) := eval_expr fuel' st h a in
-      match va with
-      | VStr x => Ok (VInt (Z.of_nat (length x)), h1)
-      | _ => Stuck
-      end
+      let* n := len_of h1 va in
+      Ok (VInt n, h1)
     | Format parts =>
       let* (vs, h1) := eval_args fuel' st h parts in
       match texts vs with
       | Some ss => Ok (VStr (concat ss), h1)
       | None => Stuck
       end
+    | ListLit t es =>
+      let* (vs, h1) := eval_args fuel' st h es in
+      Ok (VRef (length (objs h1)), alloc h1 (OList t, vs) None)
+    | Index a b =>
+      let* (va, h1) := eval_expr fuel' st h a in
+      let* (vb, h2) := eval_expr fuel' st h1 b in
+      match vb with
+      | VInt n => let* v := list_get h2 va n in Ok (v, h2)
+      | _ => Stuck
+      end
+    | Append a b =>
+      let* (va, h1) := eval_expr fuel' st h a in
+      let* (vb, h2) := eval_expr fuel' st h1 b in
+      let* h3 := list_append h2 va vb in
+      Ok (VNone, h3)
     end
   end
 
@@ -437,6 +523,31 @@ with exec_stmt (fuel : nat) (st : store) (h : heap) (s : stmt) {struct fuel} : o
         else Ok (RNormal st h2)
       | _, _ => Stuck
       end))
+    | SetIndex a b e =>
+      bind_s st (eval_expr fuel' st h e) (fun '(v, h1) =>
+      bind_s st (eval_expr fuel' st h1 a) (fun '(va, h2) =>
+      bind_s st (eval_expr fuel' st h2 b) (fun '(vb, h3) =>
+      match vb with
+      | VInt n => bind_s st (list_set h3 va n v) (fun h4 => Ok (RNormal st h4))
+      | _ => Stuck
+      end)))
+    | ListLoop x tmp k body =>
+      match st tmp, st k with
+      | Some vl, Some (VInt n) =>
+        match list_next h vl n with
+        | Some v =>
+          let* r := exec_stmts fuel' (update (update st k (VInt (n + 1))) x v) h body in
+          match r with
+          | RNormal st' h' | RContinue st' h' => exec_stmt fuel' st' h' (ListLoop x tmp k body)
+          | RBreak st' h' => Ok (RNormal st' h')
+          | RReturn v st' h' => Ok (RReturn v st' h')
+          | RRaise x' st' h' => Ok (RRaise x' st' h')
+          end
+        | None => Ok (RNormal st h)
+        end
+      | None, _ | _, None => Ok (RRaise UnboundLocalError st h)
+      | _, _ => Stuck
+      end
     | Print args =>
       bind_s st (eval_args fuel' st h args) (fun '(vs, h1) =>
       Ok (RNormal st (emit h1 vs)))

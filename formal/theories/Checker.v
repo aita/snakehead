@@ -8,16 +8,19 @@ From Stdlib Require Import ZArith List Bool PeanoNat.
 From Snakehead.Formal Require Import Syntax Semantics Typing.
 Import ListNotations.
 
-Definition ty_eqb (a b : ty) : bool :=
+Fixpoint ty_eqb (a b : ty) : bool :=
   match a, b with
   | TInt, TInt | TBool, TBool | TNone, TNone | TStr, TStr => true
   | TClass c, TClass d | TOptional c, TOptional d => Nat.eqb c d
+  | TList a', TList b' => ty_eqb a' b'
   | _, _ => false
   end.
 
 Lemma ty_eqb_eq a b : ty_eqb a b = true -> a = b.
 Proof.
-  destruct a, b; simpl; try congruence; intro H; apply Nat.eqb_eq in H; subst; reflexivity.
+  revert b. induction a; destruct b; simpl; try congruence; intro H;
+    try (apply Nat.eqb_eq in H; subst; reflexivity).
+  f_equal. auto.
 Qed.
 
 (** [subb t t']: [t] is a subtype of [t']. *)
@@ -79,6 +82,9 @@ Section ExprInd.
   Hypothesis HStrCompare : forall op a b, P a -> P b -> P (StrCompare op a b).
   Hypothesis HLen : forall a, P a -> P (Len a).
   Hypothesis HFormat : forall parts, Forall P parts -> P (Format parts).
+  Hypothesis HListLit : forall et es, Forall P es -> P (ListLit et es).
+  Hypothesis HIndex : forall a b, P a -> P b -> P (Index a b).
+  Hypothesis HAppend : forall a b, P a -> P b -> P (Append a b).
 
   Fixpoint expr_ind' (e : expr) : P e :=
     match e with
@@ -114,6 +120,15 @@ Section ExprInd.
             | [] => Forall_nil P
             | x :: l' => Forall_cons x (expr_ind' x) (go l')
             end) parts)
+    | ListLit t es =>
+      HListLit t es
+        ((fix go (l : list expr) : Forall P l :=
+            match l with
+            | [] => Forall_nil P
+            | x :: l' => Forall_cons x (expr_ind' x) (go l')
+            end) es)
+    | Index a b => HIndex a b (expr_ind' a) (expr_ind' b)
+    | Append a b => HAppend a b (expr_ind' a) (expr_ind' b)
     end.
 End ExprInd.
 
@@ -125,6 +140,8 @@ Section StmtInd.
   Hypothesis HIf : forall c s1 s2, Forall P s1 -> Forall P s2 -> P (If c s1 s2).
   Hypothesis HWhile : forall c body, Forall P body -> P (While c body).
   Hypothesis HForRange : forall x lo hi step body, Forall P body -> P (ForRange x lo hi step body).
+  Hypothesis HSetIndex : forall sl si se, P (SetIndex sl si se).
+  Hypothesis HListLoop : forall lx ltmp lk body, Forall P body -> P (ListLoop lx ltmp lk body).
   Hypothesis HPrint : forall args, P (Print args).
   Hypothesis HReturn : forall e, P (Return e).
   Hypothesis HRaise : forall x, P (Raise x).
@@ -153,6 +170,8 @@ Section StmtInd.
     | If c s1 s2 => HIf c s1 s2 (go s1) (go s2)
     | While c body => HWhile c body (go body)
     | ForRange x a b step body => HForRange x a b step body (go body)
+    | SetIndex a b e => HSetIndex a b e
+    | ListLoop x tmp k body => HListLoop x tmp k body (go body)
     | Print args => HPrint args
     | Return e => HReturn e
     | Raise x => HRaise x
@@ -200,6 +219,7 @@ Fixpoint assigned_stmt (s : stmt) : list nat :=
   | If _ s1 s2 => go s1 ++ go s2
   | While _ body => go body
   | ForRange x _ _ _ body => x :: go body
+  | ListLoop x _ k body => x :: k :: go body
   | Try body hs orelse fin =>
     go body ++ concat (map (fun hd => go (snd hd)) hs) ++ go orelse ++ go fin
   | _ => []
@@ -233,6 +253,21 @@ Proof.
   intro Hx. unfold range_inv in Hx. apply filter_In in Hx as [_ Hx].
   rewrite Nat.eqb_refl in Hx. discriminate.
 Qed.
+
+(** A list loop's: also less its position local. *)
+Definition list_inv (n : list nat) (x k : nat) (body : list stmt) : list nat :=
+  range_inv (range_inv n x body) k body.
+
+Lemma list_inv_incl n x k body : incl (list_inv n x k body) n.
+Proof.
+  intros y Hy. unfold list_inv in Hy. apply range_inv_incl in Hy. apply range_inv_incl in Hy. exact Hy.
+Qed.
+
+Lemma list_inv_notin_x n x k body : ~ In x (list_inv n x k body).
+Proof. intro Hx. unfold list_inv in Hx. apply range_inv_incl in Hx. exact (range_inv_notin _ _ _ Hx). Qed.
+
+Lemma list_inv_notin_k n x k body : ~ In k (list_inv n x k body).
+Proof. unfold list_inv. apply range_inv_notin. Qed.
 
 Definition printable_b (t : ty) : bool :=
   match t with TInt | TBool | TNone | TStr => true | _ => false end.
@@ -344,8 +379,19 @@ Fixpoint check_expr (n : list nat) (e : expr) : option ty :=
     | _, _ => None
     end
   | Len a =>
-    match check_expr n a with Some TStr => Some TInt | _ => None end
+    match check_expr n a with Some TStr | Some (TList _) => Some TInt | _ => None end
   | Format parts => if parts_ok parts then Some TStr else None
+  | ListLit t es => if args_ok es (repeat t (length es)) then Some (TList t) else None
+  | Index a b =>
+    match check_expr n a, check_expr n b with
+    | Some (TList t), Some TInt => Some t
+    | _, _ => None
+    end
+  | Append a b =>
+    match check_expr n a, check_expr n b with
+    | Some (TList t), Some t' => if subb t' t then Some TNone else None
+    | _, _ => None
+    end
   end.
 
 Definition check_parts (n : list nat) : list expr -> bool :=
@@ -374,6 +420,10 @@ Definition check_args (n : list nat) : list expr -> list ty -> bool :=
       end
     | _, _ => false
     end.
+
+Lemma check_expr_listlit n t es :
+  check_expr n (ListLit t es) = if check_args n es (repeat t (length es)) then Some (TList t) else None.
+Proof. reflexivity. Qed.
 
 Lemma check_expr_call n f args :
   check_expr n (Call f args) =
@@ -486,11 +536,25 @@ Proof.
     destruct (check_expr n e1) as [[] |] eqn:H1; try discriminate;
     destruct (check_expr n e2) as [[] |] eqn:H2; try discriminate.
     inversion Hc. constructor; auto.
-  - simpl in Hc. destruct (check_expr n e) as [[] |] eqn:H1; try discriminate.
-    inversion Hc. constructor; auto.
+  - simpl in Hc. destruct (check_expr n e) as [[] |] eqn:H1; try discriminate;
+      inversion Hc; subst; [apply WT_Len; auto | eapply WT_LenList; apply IHe; exact H1].
   - rewrite check_expr_format in Hc. destruct (check_parts n parts) eqn:Hp; try discriminate.
     inversion Hc. subst. destruct (parts_sound_of n parts H Hp) as (ts & Hts & Hps).
     exact (WT_Format _ _ _ _ _ _ Hts Hps).
+  - rewrite check_expr_listlit in Hc. destruct (check_args n es (repeat et (length es))) eqn:Ha; try discriminate.
+    inversion Hc. subst. constructor.
+    pose proof (args_sound_of n es H _ Ha) as Hf. clear -Hf.
+    remember (repeat et (length es)) as ts eqn:Ets. revert Ets.
+    induction Hf as [| e t' es ts' He Hes IH]; intros Ets; constructor.
+    + simpl in Ets. inversion Ets. subst. exact He.
+    + apply IH. simpl in Ets. inversion Ets. reflexivity.
+  - simpl in Hc. destruct (check_expr n e1) as [[] |] eqn:H1; try discriminate;
+    destruct (check_expr n e2) as [[] |] eqn:H2; try discriminate.
+    inversion Hc. subst. eapply WT_Index; eauto.
+  - simpl in Hc. destruct (check_expr n e1) as [[ | | | | ? | ? | et] |] eqn:H1; try discriminate;
+    destruct (check_expr n e2) as [t' |] eqn:H2; try discriminate.
+    destruct (subb t' et) eqn:Hs; try discriminate. inversion Hc. subst.
+    eapply WT_Append; [eauto | eapply WT_Sub; [eauto | apply subb_sound; exact Hs]].
 Qed.
 
 Lemma check_against_sound n e t : check_against n e t = true -> wt_expr cl sg locals n e t.
@@ -631,6 +695,27 @@ Fixpoint check_stmt (lp : loop_ctx) (n : list nat) (s : stmt) : option (list nat
       else None
     | _ => None
     end
+  | SetIndex a b e =>
+    match check_expr n a with
+    | Some (TList t) => if check_against n b TInt && check_against n e t then Some (n, false) else None
+    | _ => None
+    end
+  | ListLoop x tmp k body =>
+    let inv := list_inv n x k body in
+    match nth_error locals tmp, nth_error locals k with
+    | Some (TList t), Some TInt =>
+      match nth_error locals x with
+      | Some tx =>
+        if ty_eqb tx t then
+          match go (Some (inv, inv)) inv body with
+          | Some (nb, ab) => if ab || incl_b inv nb then Some (inv, false) else None
+          | None => None
+          end
+        else None
+      | None => None
+      end
+    | _, _ => None
+    end
   | Print args => if print_ok n args then Some (n, false) else None
   | Return None => if subb TNone ret then Some (n, true) else None
   | Return (Some e) => if check_against n e ret then Some (n, true) else None
@@ -732,6 +817,27 @@ Lemma check_stmt_unfold lp n s :
         end
       else None
     | _ => None
+    end
+  | SetIndex a b e =>
+    match check_expr n a with
+    | Some (TList t) => if check_against n b TInt && check_against n e t then Some (n, false) else None
+    | _ => None
+    end
+  | ListLoop x tmp k body =>
+    let inv := list_inv n x k body in
+    match nth_error locals tmp, nth_error locals k with
+    | Some (TList t), Some TInt =>
+      match nth_error locals x with
+      | Some tx =>
+        if ty_eqb tx t then
+          match check_stmts (Some (inv, inv)) inv body with
+          | Some (nb, ab) => if ab || incl_b inv nb then Some (inv, false) else None
+          | None => None
+          end
+        else None
+      | None => None
+      end
+    | _, _ => None
     end
   | Print args => if print_ok n args then Some (n, false) else None
   | Return None => if subb TNone ret then Some (n, true) else None
@@ -835,6 +941,21 @@ Proof.
     destruct (ab || incl_b (range_inv n x body) nb) eqn:Hd; try discriminate.
     inversion Hc. subst. econstructor; eauto using range_inv_incl, range_inv_notin,
       check_against_sound, check_stmts_sound_of.
+    apply orb_true_iff in Hd as [Hd | Hd]; [left; exact Hd | right; apply incl_b_sound; exact Hd].
+  - destruct (check_expr n sl) as [[ | | | | ? | ? | et] |] eqn:Hl; try discriminate.
+    destruct (check_against n si TInt && check_against n se et) eqn:Hie; try discriminate.
+    apply andb_true_iff in Hie as [Hi He].
+    inversion Hc. subst. eapply WT_SetIndex; eauto using check_expr_sound, check_against_sound.
+  - simpl in Hc.
+    destruct (nth_error locals ltmp) as [[ | | | | ? | ? | et] |] eqn:Ht; try discriminate;
+    destruct (nth_error locals lk) as [[] |] eqn:Hk; try discriminate.
+    destruct (nth_error locals lx) as [tx |] eqn:Hx; try discriminate.
+    destruct (ty_eqb tx et) eqn:Hte; try discriminate. apply ty_eqb_eq in Hte. subst.
+    destruct (check_stmts (Some (list_inv n lx lk body, list_inv n lx lk body)) (list_inv n lx lk body) body)
+      as [[nb ab] |] eqn:H1; try discriminate.
+    destruct (ab || incl_b (list_inv n lx lk body) nb) eqn:Hd; try discriminate.
+    inversion Hc. subst. econstructor; eauto using list_inv_incl, list_inv_notin_x, list_inv_notin_k,
+      check_stmts_sound_of.
     apply orb_true_iff in Hd as [Hd | Hd]; [left; exact Hd | right; apply incl_b_sound; exact Hd].
   - destruct (print_ok n args) eqn:Hp; try discriminate.
     destruct (print_ok_sound n args Hp) as (ts & Hts & Hpr).

@@ -631,6 +631,14 @@ let rec seq start len =
     (fun len0 -> start :: (seq (Stdlib.Int.succ start) len0))
     len
 
+(** val repeat : 'a1 -> int -> 'a1 list **)
+
+let rec repeat x n =
+  (fun fO fS n -> if n=0 then fO () else fS (n-1))
+    (fun _ -> [])
+    (fun k -> x :: (repeat x k))
+    n
+
 (** val nth : int -> 'a1 list -> 'a1 -> 'a1 **)
 
 let rec nth n l default =
@@ -706,6 +714,7 @@ type ty =
 | TStr
 | TClass of int
 | TOptional of int
+| TList of ty
 
 type exc =
 | BaseException
@@ -716,6 +725,8 @@ type exc =
 | UnboundLocalError
 | TypeError
 | ValueError
+| LookupError
+| IndexError
 
 (** val exc_beq : exc -> exc -> bool **)
 
@@ -745,6 +756,12 @@ let exc_beq x y =
   | ValueError -> (match y with
                    | ValueError -> true
                    | _ -> false)
+  | LookupError -> (match y with
+                    | LookupError -> true
+                    | _ -> false)
+  | IndexError -> (match y with
+                   | IndexError -> true
+                   | _ -> false)
 
 (** val exc_mro : exc -> exc list **)
 
@@ -755,6 +772,8 @@ let exc_mro = function
   ZeroDivisionError :: (ArithmeticError :: (Exception :: (BaseException :: [])))
 | UnboundLocalError ->
   UnboundLocalError :: (NameError :: (Exception :: (BaseException :: [])))
+| IndexError ->
+  IndexError :: (LookupError :: (Exception :: (BaseException :: [])))
 | x0 -> x0 :: (Exception :: (BaseException :: []))
 
 type callee =
@@ -797,6 +816,9 @@ type expr =
 | StrCompare of cmpop * expr * expr
 | Len of expr
 | Format of expr list
+| ListLit of ty * expr list
+| Index of expr * expr
+| Append of expr * expr
 
 type stmt =
 | Assign of int * expr
@@ -805,6 +827,8 @@ type stmt =
 | If of expr * stmt list * stmt list
 | While of expr * stmt list
 | ForRange of int * expr * expr * Big_int_Z.big_int * stmt list
+| SetIndex of expr * expr * expr
+| ListLoop of int * int * int * stmt list
 | Print of expr list
 | Return of expr option
 | Raise of exc
@@ -845,16 +869,20 @@ let empty_store _ =
 let update st x v y =
   if (=) y x then Some v else st y
 
-type obj = int * value list
+type otag =
+| OClass of int
+| OList of ty
 
-type heap = { objs : obj list; out : value list list; sites : int list }
+type obj = otag * value list
+
+type heap = { objs : obj list; out : value list list; sites : int option list }
 
 (** val empty_heap : heap **)
 
 let empty_heap =
   { objs = []; out = []; sites = [] }
 
-(** val alloc : heap -> obj -> int -> heap **)
+(** val alloc : heap -> obj -> int option -> heap **)
 
 let alloc h o s =
   { objs = (app h.objs (o :: [])); out = h.out; sites =
@@ -1468,6 +1496,102 @@ let write_field h o i v =
      | None -> Stuck)
   | _ -> Stuck
 
+(** val norm_index : Big_int_Z.big_int -> int -> int option **)
+
+let norm_index n len =
+  let i = if Z.ltb n Big_int_Z.zero_big_int then Z.add n (Z.of_nat len) else n
+  in
+  if (&&) (Z.leb Big_int_Z.zero_big_int i) (Z.ltb i (Z.of_nat len))
+  then Some (Z.to_nat i)
+  else None
+
+(** val list_get : heap -> value -> Big_int_Z.big_int -> value outcome **)
+
+let list_get h o n =
+  match o with
+  | VRef l ->
+    (match nth_error h.objs l with
+     | Some o0 ->
+       let (o1, vs) = o0 in
+       (match o1 with
+        | OClass _ -> Stuck
+        | OList _ ->
+          (match norm_index n (length vs) with
+           | Some i ->
+             (match nth_error vs i with
+              | Some v -> Ok v
+              | None -> Stuck)
+           | None -> Exn (IndexError, h)))
+     | None -> Stuck)
+  | _ -> Stuck
+
+(** val list_set :
+    heap -> value -> Big_int_Z.big_int -> value -> heap outcome **)
+
+let list_set h o n v =
+  match o with
+  | VRef l ->
+    (match nth_error h.objs l with
+     | Some o0 ->
+       let (o1, vs) = o0 in
+       (match o1 with
+        | OClass _ -> Stuck
+        | OList t ->
+          (match norm_index n (length vs) with
+           | Some i ->
+             Ok { objs = (set_nth h.objs l ((OList t), (set_nth vs i v)));
+               out = h.out; sites = h.sites }
+           | None -> Exn (IndexError, h)))
+     | None -> Stuck)
+  | _ -> Stuck
+
+(** val list_append : heap -> value -> value -> heap outcome **)
+
+let list_append h o v =
+  match o with
+  | VRef l ->
+    (match nth_error h.objs l with
+     | Some o0 ->
+       let (o1, vs) = o0 in
+       (match o1 with
+        | OClass _ -> Stuck
+        | OList t ->
+          Ok { objs = (set_nth h.objs l ((OList t), (app vs (v :: []))));
+            out = h.out; sites = h.sites })
+     | None -> Stuck)
+  | _ -> Stuck
+
+(** val len_of : heap -> value -> Big_int_Z.big_int outcome **)
+
+let len_of h = function
+| VStr x -> Ok (Z.of_nat (length x))
+| VRef l ->
+  (match nth_error h.objs l with
+   | Some o ->
+     let (o0, vs) = o in
+     (match o0 with
+      | OClass _ -> Stuck
+      | OList _ -> Ok (Z.of_nat (length vs)))
+   | None -> Stuck)
+| _ -> Stuck
+
+(** val list_next : heap -> value -> Big_int_Z.big_int -> value option **)
+
+let list_next h o n =
+  match o with
+  | VRef l ->
+    (match nth_error h.objs l with
+     | Some o0 ->
+       let (o1, vs) = o0 in
+       (match o1 with
+        | OClass _ -> None
+        | OList _ ->
+          if Z.leb Big_int_Z.zero_big_int n
+          then nth_error vs (Z.to_nat n)
+          else None)
+     | None -> None)
+  | _ -> None
+
 (** val call :
     program -> int -> int -> value list -> heap -> (value * heap) outcome **)
 
@@ -1551,7 +1675,8 @@ let call p =
              (match nth_error p.classes c with
               | Some k ->
                 if (=) (length vs) (length k)
-                then Ok ((VRef (length h1.objs)), (alloc h1 (c, vs) s))
+                then Ok ((VRef (length h1.objs)),
+                       (alloc h1 ((OClass c), vs) (Some s)))
                 else Stuck
               | None -> Stuck)))
       | Field (o, _, i) ->
@@ -1598,15 +1723,31 @@ let call p =
       | Len a ->
         bind (eval_expr fuel' st h a) (fun pat ->
           let (va, h1) = pat in
-          (match va with
-           | VStr x -> Ok ((VInt (Z.of_nat (length x))), h1)
-           | _ -> Stuck))
+          bind (len_of h1 va) (fun n -> Ok ((VInt n), h1)))
       | Format parts ->
         bind (eval_args fuel' st h parts) (fun pat ->
           let (vs, h1) = pat in
           (match texts vs with
            | Some ss -> Ok ((VStr (concat ss)), h1)
-           | None -> Stuck)))
+           | None -> Stuck))
+      | ListLit (t, es) ->
+        bind (eval_args fuel' st h es) (fun pat ->
+          let (vs, h1) = pat in
+          Ok ((VRef (length h1.objs)), (alloc h1 ((OList t), vs) None)))
+      | Index (a, b) ->
+        bind (eval_expr fuel' st h a) (fun pat ->
+          let (va, h1) = pat in
+          bind (eval_expr fuel' st h1 b) (fun pat0 ->
+            let (vb, h2) = pat0 in
+            (match vb with
+             | VInt n -> bind (list_get h2 va n) (fun v -> Ok (v, h2))
+             | _ -> Stuck)))
+      | Append (a, b) ->
+        bind (eval_expr fuel' st h a) (fun pat ->
+          let (va, h1) = pat in
+          bind (eval_expr fuel' st h1 b) (fun pat0 ->
+            let (vb, h2) = pat0 in
+            bind (list_append h2 va vb) (fun h3 -> Ok (VNone, h3)))))
       fuel
   and eval_args fuel st h es =
     (fun fO fS n -> if n=0 then fO () else fS (n-1))
@@ -1692,6 +1833,46 @@ let call p =
                        else Ok (RNormal (st, h2))
                 | _ -> Stuck)
              | _ -> Stuck)))
+      | SetIndex (a, b, e) ->
+        bind_s st (eval_expr fuel' st h e) (fun pat ->
+          let (v, h1) = pat in
+          bind_s st (eval_expr fuel' st h1 a) (fun pat0 ->
+            let (va, h2) = pat0 in
+            bind_s st (eval_expr fuel' st h2 b) (fun pat1 ->
+              let (vb, h3) = pat1 in
+              (match vb with
+               | VInt n ->
+                 bind_s st (list_set h3 va n v) (fun h4 -> Ok (RNormal (st,
+                   h4)))
+               | _ -> Stuck))))
+      | ListLoop (x, tmp, k, body) ->
+        (match st tmp with
+         | Some vl ->
+           (match st k with
+            | Some v ->
+              (match v with
+               | VInt n ->
+                 (match list_next h vl n with
+                  | Some v0 ->
+                    bind
+                      (exec_stmts fuel'
+                        (update
+                          (update st k (VInt
+                            (Z.add n Big_int_Z.unit_big_int)))
+                          x v0)
+                        h body)
+                      (fun r ->
+                      match r with
+                      | RNormal (st', h') ->
+                        exec_stmt fuel' st' h' (ListLoop (x, tmp, k, body))
+                      | RBreak (st', h') -> Ok (RNormal (st', h'))
+                      | RContinue (st', h') ->
+                        exec_stmt fuel' st' h' (ListLoop (x, tmp, k, body))
+                      | x0 -> Ok x0)
+                  | None -> Ok (RNormal (st, h)))
+               | _ -> Stuck)
+            | None -> Ok (RRaise (UnboundLocalError, st, h)))
+         | None -> Ok (RRaise (UnboundLocalError, st, h)))
       | Print args ->
         bind_s st (eval_args fuel' st h args) (fun pat ->
           let (vs, h1) = pat in Ok (RNormal (st, (emit h1 vs))))
@@ -1799,7 +1980,7 @@ type loop_ctx = (int list * int list) option
 
 (** val ty_eqb : ty -> ty -> bool **)
 
-let ty_eqb a b =
+let rec ty_eqb a b =
   match a with
   | TInt -> (match b with
              | TInt -> true
@@ -1819,6 +2000,9 @@ let ty_eqb a b =
   | TOptional c -> (match b with
                     | TOptional d -> (=) c d
                     | _ -> false)
+  | TList a' -> (match b with
+                 | TList b' -> ty_eqb a' b'
+                 | _ -> false)
 
 (** val subb : ty -> ty -> bool **)
 
@@ -1880,6 +2064,7 @@ let rec assigned_stmt s =
    | If (_, s1, s2) -> app (go s1) (go s2)
    | While (_, body) -> go body
    | ForRange (x, _, _, _, body) -> x :: (go body)
+   | ListLoop (x, _, k, body) -> x :: (k :: (go body))
    | Try (body, hs, orelse, fin) ->
      app (go body)
        (app (concat (map (fun hd -> go (snd hd)) hs))
@@ -1902,11 +2087,17 @@ let loop_inv n body =
 let range_inv n x body =
   filter (fun y -> negb ((=) y x)) (loop_inv n body)
 
+(** val list_inv : int list -> int -> int -> stmt list -> int list **)
+
+let list_inv n x k body =
+  range_inv (range_inv n x body) k body
+
 (** val printable_b : ty -> bool **)
 
 let printable_b = function
 | TClass _ -> false
 | TOptional _ -> false
+| TList _ -> false
 | _ -> true
 
 (** val check_expr :
@@ -2044,10 +2235,10 @@ let rec check_expr cl sg locals n e =
      (match check_expr cl sg locals n a with
       | Some t ->
         (match t with
-         | TInt -> None
-         | TBool -> None
-         | TStr -> None
-         | _ -> Some TBool)
+         | TNone -> Some TBool
+         | TClass _ -> Some TBool
+         | TOptional _ -> Some TBool
+         | _ -> None)
       | None -> None)
    | NotNone a ->
      (match check_expr cl sg locals n a with
@@ -2084,11 +2275,37 @@ let rec check_expr cl sg locals n e =
       | None -> None)
    | Len a ->
      (match check_expr cl sg locals n a with
-      | Some t -> (match t with
-                   | TStr -> Some TInt
-                   | _ -> None)
+      | Some t ->
+        (match t with
+         | TStr -> Some TInt
+         | TList _ -> Some TInt
+         | _ -> None)
       | None -> None)
-   | Format parts -> if parts_ok parts then Some TStr else None)
+   | Format parts -> if parts_ok parts then Some TStr else None
+   | ListLit (t, es) ->
+     if args_ok es (repeat t (length es)) then Some (TList t) else None
+   | Index (a, b) ->
+     (match check_expr cl sg locals n a with
+      | Some t0 ->
+        (match t0 with
+         | TList t ->
+           (match check_expr cl sg locals n b with
+            | Some t1 -> (match t1 with
+                          | TInt -> Some t
+                          | _ -> None)
+            | None -> None)
+         | _ -> None)
+      | None -> None)
+   | Append (a, b) ->
+     (match check_expr cl sg locals n a with
+      | Some t0 ->
+        (match t0 with
+         | TList t ->
+           (match check_expr cl sg locals n b with
+            | Some t' -> if subb t' t then Some TNone else None
+            | None -> None)
+         | _ -> None)
+      | None -> None))
 
 (** val check_against :
     cls list -> sig0 list -> ty list -> int list -> expr -> ty -> bool **)
@@ -2254,6 +2471,43 @@ let rec check_stmt cl sg locals ret lp n s =
            else None
          | _ -> None)
       | None -> None)
+   | SetIndex (a, b, e) ->
+     (match check_expr cl sg locals n a with
+      | Some t0 ->
+        (match t0 with
+         | TList t ->
+           if (&&) (check_against cl sg locals n b TInt)
+                (check_against cl sg locals n e t)
+           then Some (n, false)
+           else None
+         | _ -> None)
+      | None -> None)
+   | ListLoop (x, tmp, k, body) ->
+     let inv = list_inv n x k body in
+     (match nth_error locals tmp with
+      | Some t0 ->
+        (match t0 with
+         | TList t ->
+           (match nth_error locals k with
+            | Some t1 ->
+              (match t1 with
+               | TInt ->
+                 (match nth_error locals x with
+                  | Some tx ->
+                    if ty_eqb tx t
+                    then (match go (Some (inv, inv)) inv body with
+                          | Some p ->
+                            let (nb, ab) = p in
+                            if (||) ab (incl_b inv nb)
+                            then Some (inv, false)
+                            else None
+                          | None -> None)
+                    else None
+                  | None -> None)
+               | _ -> None)
+            | None -> None)
+         | _ -> None)
+      | None -> None)
    | Print args ->
      if print_ok cl sg locals n args then Some (n, false) else None
    | Return e0 ->
@@ -2373,7 +2627,15 @@ let rec er t a = function
 | StrCompare (_, a0, b) -> app (er t a a0) (er t a b)
 | Len a0 -> er t a a0
 | Format parts -> flat_map (er t a) parts
+| ListLit (_, es) -> flat_map (er t a) es
+| Index (a0, b) -> app (er t a a0) (app (er t a b) (IndexError :: []))
+| Append (a0, b) -> app (er t a a0) (er t a b)
 | _ -> []
+
+(** val loop_locals : int list -> int -> int -> exc list **)
+
+let loop_locals a tmp k =
+  if (&&) (mem tmp a) (mem k a) then [] else UnboundLocalError :: []
 
 (** val join0 : int list option -> int list option -> int list option **)
 
@@ -2429,6 +2691,11 @@ let rec rs t a s =
               then ValueError :: []
               else [])
              (snd (go (x :: a) body))))))
+   | SetIndex (a0, b, e) ->
+     ((Some a),
+       (app (er t a e) (app (er t a a0) (app (er t a b) (IndexError :: [])))))
+   | ListLoop (x, tmp, k, body) ->
+     ((Some a), (app (loop_locals a tmp k) (snd (go (x :: (k :: a)) body))))
    | Print args -> ((Some a), (flat_map (er t a) args))
    | Return e0 ->
      (match e0 with
@@ -2522,6 +2789,11 @@ let rec eok fS b k = function
 | StrCompare (_, a, b0) -> (&&) (eok fS b k a) (eok fS b k b0)
 | Len a -> eok fS b k a
 | Format parts -> forallb (eok fS b k) parts
+| ListLit (_, es) ->
+  (&&) (forallb (fun a -> negb (sens fS k a)) es) (forallb (eok fS b k) es)
+| Index (a, b0) -> (&&) (eok fS b k a) (eok fS b k b0)
+| Append (a, b0) ->
+  (&&) ((&&) (eok fS b k a) (eok fS b k b0)) (negb (sens fS k b0))
 | _ -> true
 
 (** val sok : int list -> bool list list -> int list -> stmt -> bool **)
@@ -2537,6 +2809,10 @@ let rec sok fS b k = function
 | While (c, body) -> (&&) (eok fS b k c) (forallb (sok fS b k) body)
 | ForRange (_, a, b0, _, body) ->
   (&&) ((&&) (eok fS b k a) (eok fS b k b0)) (forallb (sok fS b k) body)
+| SetIndex (a, b0, e) ->
+  (&&) ((&&) ((&&) (eok fS b k e) (eok fS b k a)) (eok fS b k b0))
+    (negb (sens fS k e))
+| ListLoop (_, _, _, body) -> forallb (sok fS b k) body
 | Print args -> forallb (eok fS b k) args
 | Return e0 ->
   (match e0 with
@@ -2558,6 +2834,7 @@ let rec assigns = function
 | If (_, s1, s2) -> app (flat_map assigns s1) (flat_map assigns s2)
 | While (_, body) -> flat_map assigns body
 | ForRange (_, _, _, _, body) -> flat_map assigns body
+| ListLoop (_, _, _, body) -> flat_map assigns body
 | Try (body, hs, orelse, fin) ->
   app (flat_map assigns body)
     (app (flat_map (fun hd -> flat_map assigns (snd hd)) hs)

@@ -12,7 +12,11 @@ arithmetic and comparisons, `and` / `or`, conditional expressions, calls of modu
 `bool`, `None` and `str` values; `str` literals, `+`, comparisons, `len()`, `str()` and
 f-strings (without format specs) of those values; classes as records of fields (a dataclass's
 constructor), field reads and writes, `C | None` with `is None` / `is not None` and the HIR's
-checked read of a narrowed value (`NotNone`), and the subtyping `C`, `None` <: `C | None`.
+checked read of a narrowed value (`NotNone`), and the subtyping `C`, `None` <: `C | None`;
+lists (`list[T]`) as objects of the heap: literals, reading and storing an element (a negative
+index counts from the end, one out of range raises `IndexError`), `append`, `len()` and
+`for x in xs`, which reads the list's length afresh at each step as CPython's list iterator
+does (the bridge keeps the list and the next position in two hidden locals).
 Objects live in a heap that only grows; soundness keeps it well typed. The heap also keeps what
 `print` wrote, so a run's result shows the program's output.
 
@@ -81,8 +85,8 @@ The compiler's frame placement is checked as well, by the analysis of `theories/
 allocation sites its escape analysis puts in their function's frame (`snakehead::stack<T>`), and
 each function's parameters summarised as borrowed or kept. A local is kept when it may hold an
 object that must not escape (a borrowed parameter, or a local assigned a frame object); no such
-value may be returned, stored in a field or in a new object, or passed to a parameter the callee
-keeps. Theorem `frame_objects_unreferenced`: no field ever refers to a frame object and a call
+value may be returned, stored in a field, in a new object or in a list (an element, a literal's
+or an appended one), or passed to a parameter the callee keeps. Theorem `frame_objects_unreferenced`: no field ever refers to a frame object and a call
 never returns one, so nothing refers to it once the function that made it returns. A function
 where the placement fails that is reported (`FRAME OBJECT MAY ESCAPE`). Not modelled: in a loop
 the compiler reuses a frame object's storage at the next iteration, and its frame budget; both

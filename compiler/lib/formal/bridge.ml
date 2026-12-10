@@ -26,7 +26,9 @@ let excs =
     ("NameError", F.NameError, [ "Exception"; "BaseException" ]);
     ("UnboundLocalError", F.UnboundLocalError, [ "NameError"; "Exception"; "BaseException" ]);
     ("TypeError", F.TypeError, [ "Exception"; "BaseException" ]);
-    ("ValueError", F.ValueError, [ "Exception"; "BaseException" ]) ]
+    ("ValueError", F.ValueError, [ "Exception"; "BaseException" ]);
+    ("LookupError", F.LookupError, [ "Exception"; "BaseException" ]);
+    ("IndexError", F.IndexError, [ "LookupError"; "Exception"; "BaseException" ]) ]
 
 let rec bases (c : cls) = match c.base with Some b -> b.cname :: bases b | None -> []
 
@@ -84,7 +86,7 @@ let unit_index env u = index_of same_unit u env.funcs
 let cls_index env (c : cls) =
   match index_of ( == ) c env.classes with Some i -> i | None -> outside "the class %s" c.cname
 
-let ty env (t : ty) : F.ty =
+let rec ty env (t : ty) : F.ty =
   match t with
   | TInt -> F.TInt
   | TBool -> F.TBool
@@ -93,7 +95,7 @@ let ty env (t : ty) : F.ty =
   | TClass c -> F.TClass (cls_index env c)
   | TOptional (TClass c) -> F.TOptional (cls_index env c)
   | TFloat -> outside "the type float"
-  | TList _ -> outside "a list type"
+  | TList t -> F.TList (ty env t)
   | TDict _ -> outside "a dict type"
   | TTuple _ | TTupleOf _ -> outside "a tuple type"
   | TClass c -> outside "the class %s" c.cname
@@ -204,6 +206,15 @@ let rec expr env ls (x : expr) : F.expr =
   | Str s -> F.Str (code_points s)
   | Arith (Add, a, b) when x.ty = TStr && a.ty = TStr && b.ty = TStr -> F.Concat (expr env ls a, expr env ls b)
   | Call (Builtin { bk = Len; _ }, [ a ], _) when a.ty = TStr -> F.Len (expr env ls a)
+  | Call (Builtin { bk = Len; _ }, [ ({ ty = TList _; _ } as a) ], _) -> F.Len (expr env ls a)
+  | ListLit es -> (
+    match x.ty with
+    | TList t -> F.ListLit (ty env t, List.map (expr env ls) es)
+    | _ -> outside "a list literal of no list type")
+  | Index (({ ty = TList _; _ } as l), i) when i.ty = TInt -> F.Index (expr env ls l, expr env ls i)
+  | Call (Builtin { bk = Append; _ }, [ l; a ], order) ->
+    if not (in_order order) then outside "arguments evaluated out of parameter order";
+    F.Append (expr env ls l, expr env ls a)
   | Call (Builtin { bk = StrOf; _ }, [ a ], _) when printable a.ty -> F.Format [ expr env ls a ]
   | Format parts ->
     F.Format (List.map (function
@@ -224,7 +235,7 @@ let rec expr env ls (x : expr) : F.expr =
   | Call (Builtin b, _, _) -> outside "a built-in call (%s)" (builtin_name b.bk)
   | Call ((Method _ | GenericMethod _ | Super _), _, _) -> outside "a method call that may be overridden"
   | Float _ | ToFloat _ -> outside "a float"
-  | ListLit _ | Index _ -> outside "a list"
+  | ListLit _ | Index _ -> outside "an index of something other than a list"
   | TupleLit _ -> outside "a tuple"
   | Closure _ | FuncRef _ | CallValue _ -> outside "a function value"
   | Comp _ -> outside "a comprehension"
@@ -291,14 +302,30 @@ let rec stmt env ls (s : stmt) : F.stmt =
       (List.map exc_of h.hclasses, block env ls h.hbody)
     in
     F.Try (block env ls b, List.map handler hs, block env ls o, block env ls f)
-  | ForList _ -> outside "a for over a list"
   | ForIter _ -> outside "a for over a generator"
-  | SetIndex _ | AugIndex _ -> outside "an index store"
+  | SetIndex (({ ty = TList _; _ } as l), i, x) when i.ty = TInt ->
+    F.SetIndex (expr env ls l, expr env ls i, expr env ls x)
+  | SetIndex _ -> outside "an index store into something other than a list"
+  | AugIndex _ -> outside "an augmented index store"
   | Unpack _ -> outside "an unpacking assignment"
   | With _ -> outside "a with statement"
   | _ -> outside "a statement outside the slice"
 
-and block env ls l = List.map (stmt env ls) l
+(* `for v in xs`: the list and the next position in two hidden locals, then the loop. *)
+and stmts env ls (s : stmt) : F.stmt list =
+  match s.s with
+  | ForList (v, xs, body) -> (
+    match xs.ty with
+    | TList t ->
+      let x = local env ls v in
+      let l = expr env ls xs in
+      let tmp = fresh_local ls (TList t) and k = fresh_local ls TInt in
+      if not (equal_ty v.vty t) then outside "a for whose variable is not of the element type";
+      [ F.Assign (tmp, l); F.Assign (k, F.Int Big_int_Z.zero_big_int); F.ListLoop (x, tmp, k, block env ls body) ]
+    | _ -> outside "a for over something other than a list")
+  | _ -> [ stmt env ls s ]
+
+and block env ls l = List.concat_map (stmts env ls) l
 
 let params env ls (sg : signature) =
   List.map (fun (p : param) ->
@@ -375,7 +402,8 @@ let rec sites_e acc (e : F.expr) =
   | F.Concat (a, b) | F.StrCompare (_, a, b) -> sites_e (sites_e acc a) b
   | F.Neg a | F.Not a | F.Field (a, _, _) | F.IsNone (a, _) | F.NotNone a | F.Len a -> sites_e acc a
   | F.IfExp (c, a, b) -> sites_e (sites_e (sites_e acc c) a) b
-  | F.Format parts -> List.fold_left sites_e acc parts
+  | F.Format parts | F.ListLit (_, parts) -> List.fold_left sites_e acc parts
+  | F.Index (a, b) | F.Append (a, b) -> sites_e (sites_e acc a) b
   | F.Int _ | F.Bool _ | F.None_ | F.Local _ | F.Str _ -> acc
 
 let rec sites_s acc (s : F.stmt) =
@@ -386,6 +414,8 @@ let rec sites_s acc (s : F.stmt) =
   | F.If (c, a, b) -> block (block (sites_e acc c) a) b
   | F.While (c, b) -> block (sites_e acc c) b
   | F.ForRange (_, a, b, _, body) -> block (sites_e (sites_e acc a) b) body
+  | F.SetIndex (a, b, e) -> sites_e (sites_e (sites_e acc a) b) e
+  | F.ListLoop (_, _, _, body) -> block acc body
   | F.Print args -> List.fold_left sites_e acc args
   | F.Try (b, hs, o, f) -> block (block (List.fold_left (fun acc (_, h) -> block acc h) (block acc b) hs) o) f
   | F.Return None | F.Raise _ | F.Break | F.Continue | F.Pass -> acc

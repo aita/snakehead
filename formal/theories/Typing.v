@@ -29,18 +29,19 @@ Inductive sub : ty -> ty -> Prop :=
 | Sub_ClassOpt c : sub (TClass c) (TOptional c)
 | Sub_NoneOpt c : sub TNone (TOptional c).
 
-(** The class of each object in the heap. Classes never change, so this only grows. *)
-Definition tags (h : heap) : list nat := map fst (objs h).
+(** What each object in the heap is. That never changes, so this only grows. *)
+Definition tags (h : heap) : list otag := map fst (objs h).
 
 (** [has_type tg v t]: [v] is a value of [t] in a heap whose objects have the classes [tg]. *)
-Inductive has_type (tg : list nat) : value -> ty -> Prop :=
+Inductive has_type (tg : list otag) : value -> ty -> Prop :=
 | HT_Int n : has_type tg (VInt n) TInt
 | HT_Bool b : has_type tg (VBool b) TBool
 | HT_None : has_type tg VNone TNone
 | HT_Str s : has_type tg (VStr s) TStr
-| HT_Ref l c : nth_error tg l = Some c -> has_type tg (VRef l) (TClass c)
+| HT_Ref l c : nth_error tg l = Some (OClass c) -> has_type tg (VRef l) (TClass c)
 | HT_OptNone c : has_type tg VNone (TOptional c)
-| HT_OptRef l c : nth_error tg l = Some c -> has_type tg (VRef l) (TOptional c).
+| HT_OptRef l c : nth_error tg l = Some (OClass c) -> has_type tg (VRef l) (TOptional c)
+| HT_List l t : nth_error tg l = Some (OList t) -> has_type tg (VRef l) (TList t).
 
 (** A function's signature: its parameter types and its return type. *)
 Definition sig : Type := (list ty * ty)%type.
@@ -150,10 +151,22 @@ Inductive wt_expr (n : list nat) : expr -> ty -> Prop :=
 | WT_Len a :
     wt_expr n a TStr ->
     wt_expr n (Len a) TInt
+| WT_LenList a t :
+    wt_expr n a (TList t) ->
+    wt_expr n (Len a) TInt
 | WT_Format parts ts :
     Forall2 (wt_expr n) parts ts ->
     Forall printable ts ->
-    wt_expr n (Format parts) TStr.
+    wt_expr n (Format parts) TStr
+| WT_ListLit t es :
+    Forall (fun e => wt_expr n e t) es ->
+    wt_expr n (ListLit t es) (TList t)
+| WT_Index a b t :
+    wt_expr n a (TList t) -> wt_expr n b TInt ->
+    wt_expr n (Index a b) t
+| WT_Append a b t :
+    wt_expr n a (TList t) -> wt_expr n b t ->
+    wt_expr n (Append a b) TNone.
 
 (** The enclosing loop, if any: what a [continue] and a [break] must leave narrowed. *)
 Definition loop_ctx : Type := option (list nat * list nat).
@@ -195,6 +208,17 @@ Inductive wt_stmt (ret : ty) : loop_ctx -> list nat -> stmt -> list nat -> bool 
     wt_stmts ret (Some (inv, inv)) inv body nb ab ->
     (ab = true \/ incl inv nb) ->
     wt_stmt ret lp n (ForRange x a b step body) inv false
+| WT_SetIndex lp n a b e t :
+    wt_expr n a (TList t) -> wt_expr n b TInt -> wt_expr n e t ->
+    wt_stmt ret lp n (SetIndex a b e) n false
+| WT_ListLoop lp n inv x tmp k t body nb ab :
+    nth_error locals x = Some t ->
+    nth_error locals tmp = Some (TList t) ->
+    nth_error locals k = Some TInt ->
+    incl inv n -> ~ In x inv -> ~ In k inv ->
+    wt_stmts ret (Some (inv, inv)) inv body nb ab ->
+    (ab = true \/ incl inv nb) ->
+    wt_stmt ret lp n (ListLoop x tmp k body) inv false
 | WT_Print lp n args ts :
     Forall2 (wt_expr n) args ts ->
     Forall printable ts ->
@@ -268,17 +292,21 @@ Definition wt_program (p : program) : Prop :=
   Forall (wt_func (classes p) (sigs p)) (funcs p).
 
 (** A frame agrees with the locals' types. *)
-Definition store_ok (tg : list nat) (locals : list ty) (st : store) : Prop :=
+Definition store_ok (tg : list otag) (locals : list ty) (st : store) : Prop :=
   forall x v, st x = Some v -> exists t, nth_error locals x = Some t /\ has_type tg v t.
 
-(** Every object holds values of its class's field types. *)
+(** Every object holds values of its class's field types, and every list values of its
+    element type. *)
 Definition heap_ok (cl : list cls) (h : heap) : Prop :=
-  forall l c vs, nth_error (objs h) l = Some (c, vs) ->
-    exists k, nth_error cl c = Some k /\ Forall2 (has_type (tags h)) vs (cfields k).
+  forall l o vs, nth_error (objs h) l = Some (o, vs) ->
+    match o with
+    | OClass c => exists k, nth_error cl c = Some k /\ Forall2 (has_type (tags h)) vs (cfields k)
+    | OList t => Forall (fun v => has_type (tags h) v t) vs
+    end.
 
 (** The locals in [n] hold objects (are not None). *)
 Definition narrow_ok (n : list nat) (st : store) : Prop :=
   forall x, In x n -> exists l, st x = Some (VRef l).
 
 (** The heap only grows: objects are added at the end. *)
-Definition extends (tg tg' : list nat) : Prop := exists rest, tg' = tg ++ rest.
+Definition extends (tg tg' : list otag) : Prop := exists rest, tg' = tg ++ rest.

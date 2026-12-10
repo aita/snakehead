@@ -208,7 +208,14 @@ Fixpoint er (A : list nat) (e : expr) : list exc :=
   | Concat a b | StrCompare _ a b => er A a ++ er A b
   | Len a => er A a
   | Format parts => flat_map (er A) parts
+  | ListLit _ es => flat_map (er A) es
+  | Index a b => er A a ++ er A b ++ [IndexError]
+  | Append a b => er A a ++ er A b
   end.
+
+(** A list loop's hidden locals: [UnboundLocalError] unless both are known assigned. *)
+Definition loop_locals (A : list nat) (tmp k : nat) : list exc :=
+  if mem tmp A && mem k A then [] else [UnboundLocalError].
 
 (** The locals assigned on every path out normally, of two alternatives. *)
 Definition join (a b : option (list nat)) : option (list nat) :=
@@ -252,6 +259,8 @@ Fixpoint rs (A : list nat) (s : stmt) : option (list nat) * list exc :=
   | While c body => (Some A, er A c ++ snd (go A body))
   | ForRange x a b step body =>
     (Some A, er A a ++ er A b ++ (if Z.eqb step 0 then [ValueError] else []) ++ snd (go (x :: A) body))
+  | SetIndex a b e => (Some A, er A e ++ er A a ++ er A b ++ [IndexError])
+  | ListLoop x tmp k body => (Some A, loop_locals A tmp k ++ snd (go (x :: k :: A) body))
   | Print args => (Some A, flat_map (er A) args)
   | Return None => (None, [])
   | Return (Some e) => (None, er A e)
@@ -301,6 +310,8 @@ Lemma rs_unfold A s :
   | While c body => (Some A, er A c ++ snd (rss A body))
   | ForRange x a b step body =>
     (Some A, er A a ++ er A b ++ (if Z.eqb step 0 then [ValueError] else []) ++ snd (rss (x :: A) body))
+  | SetIndex a b e => (Some A, er A e ++ er A a ++ er A b ++ [IndexError])
+  | ListLoop x tmp k body => (Some A, loop_locals A tmp k ++ snd (rss (x :: k :: A) body))
   | Print args => (Some A, flat_map (er A) args)
   | Return None => (None, [])
   | Return (Some e) => (None, er A e)
@@ -537,17 +548,33 @@ Proof.
       eapply ok_bind; [eapply Hsub; eauto; incl_tac |]. intros [vb h2] _ _.
       destruct va, vb; exact I.
     + eapply ok_bind; [eapply Hsub; eauto; incl_tac |]. intros [va h1] _ _.
-      destruct va; exact I.
+      apply (ok_bind _ (fun _ : Z => True)); [| intros; exact I].
+      unfold len_of. destruct va; simpl; auto.
+      destruct (nth_error (objs h1) l) as [[[c | t] vs] |]; simpl; exact I.
     + eapply ok_bind; [eapply Hsubs; eauto; incl_tac |]. intros [vs h1] _ _.
       destruct (texts vs); exact I.
+    + eapply ok_bind; [eapply Hsubs; eauto; incl_tac |]. intros [vs h1] _ _. exact I.
+    + eapply ok_bind; [eapply Hsub; eauto; incl_tac |]. intros [va h1] _ _.
+      eapply ok_bind; [eapply Hsub; eauto; incl_tac |]. intros [vb h2] _ _.
+      destruct vb; try exact I.
+      apply (ok_bind _ (fun _ : value => True)); [| intros; exact I].
+      unfold list_get. destruct va; simpl; auto.
+      destruct (nth_error (objs h2) l) as [[[c | t] vs] |]; simpl; auto.
+      destruct (norm_index _ _); simpl; [destruct (nth_error _ _); exact I |].
+      apply covers_app_r, covers_app_r, covers_one.
+    + eapply ok_bind; [eapply Hsub; eauto; incl_tac |]. intros [va h1] _ _.
+      eapply ok_bind; [eapply Hsub; eauto; incl_tac |]. intros [vb h2] _ _.
+      apply (ok_bind _ (fun _ : heap => True)); [| intros; exact I].
+      unfold list_append. destruct va; simpl; auto.
+      destruct (nth_error (objs h2) l) as [[[c | t] vs] |]; simpl; exact I.
   - (* argument lists *)
     intros A st h es HA. destruct es as [| e es]; simpl; auto.
     eapply ok_bind; [eapply Hsub; eauto; incl_tac |]. intros [v h1] _ _.
     eapply ok_bind; [eapply Hsubs; eauto; incl_tac |]. intros [vs h2] _ _. exact I.
   - (* statements *)
     intros A st h s HA. unfold stmt_ok. rewrite rs_unfold.
-    destruct s as [x e | o c i e | e | c s1 s2 | c body | x a b step body | args | [e |] | x
-                  | body hs orelse fin | | | ]; simpl.
+    destruct s as [x e | o c i e | e | c s1 s2 | c body | x a b step body | a b e | x tmp k body
+                  | args | [e |] | x | body hs orelse fin | | | ]; simpl.
     + eapply ok_bind_s; [apply IHe; exact HA | raise_s |]. intros [v h1] _ _. fin_normal (x :: A).
     + eapply ok_bind_s; [apply IHe; exact HA | raise_s |]. intros [vo h1] _ _.
       eapply ok_bind_s; [apply IHe; exact HA | raise_s |]. intros [v h2] _ _.
@@ -608,6 +635,50 @@ Proof.
            eapply ok_mono; [exact H | auto |]. intros r [Hr' Hrr']. split.
            ++ eapply res_ok_grows; [| exact Hr']. eauto.
            ++ eapply rraise_incl; [| exact Hrr']. incl_tac.
+    + (* an element store *)
+      eapply ok_bind_s; [apply IHe; exact HA | raise_s |]. intros [v h1] _ _.
+      eapply ok_bind_s; [apply IHe; exact HA | raise_s |]. intros [va h2] _ _.
+      eapply ok_bind_s; [apply IHe; exact HA | raise_s |]. intros [vb h3] _ _.
+      destruct vb; try exact I.
+      apply (ok_bind_s (covers [IndexError]) _ (fun _ : heap => True)).
+      { unfold list_set. destruct va; simpl; auto.
+        destruct (nth_error (objs h3) l) as [[[c | t] vs] |]; simpl; auto.
+        destruct (norm_index _ _); simpl; auto. apply covers_one. }
+      { intros x h4 Hx. unfold res_ok; simpl. split; [split; [apply grows_refl | exact I] |].
+        eapply covers_incl; [| exact Hx]. incl_tac. }
+      intros h4 _ _. fin_normal A.
+    + (* a list loop *)
+      assert (Hun : st tmp = None \/ st k = None ->
+                    covers (loop_locals A tmp k ++ snd (rss (x :: k :: A) body)) UnboundLocalError).
+      { intros Hn. apply covers_app_l. unfold loop_locals.
+        destruct (mem tmp A) eqn:E1, (mem k A) eqn:E2; simpl; try apply covers_one.
+        exfalso. apply mem_In in E1. apply mem_In in E2.
+        destruct Hn as [Hn | Hn]; [exact (HA _ E1 Hn) | exact (HA _ E2 Hn)]. }
+      destruct (st tmp) as [vl |] eqn:Et.
+      2: { unfold res_ok; simpl. split; [split; [apply grows_refl | exact I] | apply Hun; auto]. }
+      destruct (st k) as [vk |] eqn:Ek.
+      2: { unfold res_ok; simpl. split; [split; [apply grows_refl | exact I] | apply Hun; auto]. }
+      destruct vk as [n | | | |]; try exact I.
+      destruct (list_next h vl n) as [ve |] eqn:En; [| fin_normal A].
+      eapply ok_bind; [exact (IHss (x :: k :: A) (update (update st k (VInt (n + 1))) x ve) h body
+                                (assigned_update _ _ _ _ (assigned_update _ _ _ _ HA))) |].
+      intros r _ [Hr Hrr]. destruct Hr as [Hg _].
+      assert (Hg0 : forall st', grows (update (update st k (VInt (n + 1))) x ve) st' -> grows st st')
+        by eauto with fr.
+      destruct r as [st' h' | st' h' | st' h' | v st' h' | x' st' h']; simpl in Hg, Hrr |- *;
+        try (unfold res_ok; simpl; split; [split; [eauto | exact I] |
+                                           first [exact I | eapply covers_incl; [| exact Hrr]; incl_tac]]).
+      * pose proof (IHs A st' h' (ListLoop x tmp k body) (assigned_grows _ _ _ HA (Hg0 _ Hg))) as H.
+        rewrite rs_unfold in H. simpl in H.
+        eapply ok_mono; [exact H | auto |]. intros r [Hr' Hrr']. split.
+        -- eapply res_ok_grows; [| exact Hr']. eauto.
+        -- eapply rraise_incl; [| exact Hrr']. incl_tac.
+      * unfold res_ok; simpl. split; [split; [eauto | exists A; split; [reflexivity | eauto with fr]] | exact I].
+      * pose proof (IHs A st' h' (ListLoop x tmp k body) (assigned_grows _ _ _ HA (Hg0 _ Hg))) as H.
+        rewrite rs_unfold in H. simpl in H.
+        eapply ok_mono; [exact H | auto |]. intros r [Hr' Hrr']. split.
+        -- eapply res_ok_grows; [| exact Hr']. eauto.
+        -- eapply rraise_incl; [| exact Hrr']. incl_tac.
     + eapply ok_bind_s; [apply IHa; exact HA | raise_s |]. intros [vs h1] _ _. fin_normal A.
     + eapply ok_bind_s; [apply IHe; exact HA | raise_s |]. intros [v h1] _ _.
       unfold res_ok; simpl. split; [split; [apply grows_refl | exact I] | exact I].

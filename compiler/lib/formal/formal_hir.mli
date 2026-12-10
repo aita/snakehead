@@ -107,6 +107,8 @@ val map : ('a1 -> 'a2) -> 'a1 list -> 'a2 list
 
 val seq : int -> int -> int list
 
+val repeat : 'a1 -> int -> 'a1 list
+
 val nth : int -> 'a1 list -> 'a1 -> 'a1
 
 val nth_error : 'a1 list -> int -> 'a1 option
@@ -132,6 +134,7 @@ type ty =
 | TStr
 | TClass of int
 | TOptional of int
+| TList of ty
 
 type exc =
 | BaseException
@@ -142,6 +145,8 @@ type exc =
 | UnboundLocalError
 | TypeError
 | ValueError
+| LookupError
+| IndexError
 
 val exc_beq : exc -> exc -> bool
 
@@ -187,6 +192,9 @@ type expr =
 | StrCompare of cmpop * expr * expr
 | Len of expr
 | Format of expr list
+| ListLit of ty * expr list
+| Index of expr * expr
+| Append of expr * expr
 
 type stmt =
 | Assign of int * expr
@@ -195,6 +203,8 @@ type stmt =
 | If of expr * stmt list * stmt list
 | While of expr * stmt list
 | ForRange of int * expr * expr * Big_int_Z.big_int * stmt list
+| SetIndex of expr * expr * expr
+| ListLoop of int * int * int * stmt list
 | Print of expr list
 | Return of expr option
 | Raise of exc
@@ -226,13 +236,17 @@ val empty_store : store
 
 val update : store -> int -> value -> store
 
-type obj = int * value list
+type otag =
+| OClass of int
+| OList of ty
 
-type heap = { objs : obj list; out : value list list; sites : int list }
+type obj = otag * value list
+
+type heap = { objs : obj list; out : value list list; sites : int option list }
 
 val empty_heap : heap
 
-val alloc : heap -> obj -> int -> heap
+val alloc : heap -> obj -> int option -> heap
 
 val emit : heap -> value list -> heap
 
@@ -288,6 +302,18 @@ val read_field : heap -> value -> int -> value outcome
 
 val write_field : heap -> value -> int -> value -> heap outcome
 
+val norm_index : Big_int_Z.big_int -> int -> int option
+
+val list_get : heap -> value -> Big_int_Z.big_int -> value outcome
+
+val list_set : heap -> value -> Big_int_Z.big_int -> value -> heap outcome
+
+val list_append : heap -> value -> value -> heap outcome
+
+val len_of : heap -> value -> Big_int_Z.big_int outcome
+
+val list_next : heap -> value -> Big_int_Z.big_int -> value option
+
 val call :
   program -> int -> int -> value list -> heap -> (value * heap) outcome
 
@@ -326,6 +352,8 @@ val assigned : stmt list -> int list
 val loop_inv : int list -> stmt list -> int list
 
 val range_inv : int list -> int -> stmt list -> int list
+
+val list_inv : int list -> int -> int -> stmt list -> int list
 
 val printable_b : ty -> bool
 
@@ -373,6 +401,8 @@ val nonzero : expr -> bool
 val div_raises : binop -> expr -> exc list
 
 val er : exc list list -> int list -> expr -> exc list
+
+val loop_locals : int list -> int -> int -> exc list
 
 val join0 : int list option -> int list option -> int list option
 

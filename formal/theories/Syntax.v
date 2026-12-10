@@ -12,7 +12,8 @@
     not bind the exception ([except E as e]) and there is no bare re-raise yet.
 
     Strings are values (Python's [str] is immutable): literals, [+], comparisons, [len()] and
-    f-strings of the values above.
+    f-strings of the values above. Lists are objects of the heap: literals, reading and storing
+    an element, [append], [len()] and [for] over one.
 
     Not yet modelled: floats, methods of [str], fixed-width types, inheritance and methods, unions,
     user-defined exception classes, generators, closures. *)
@@ -30,7 +31,8 @@ Inductive ty : Type :=
 | TNone
 | TStr  (** [str]: a sequence of code points *)
 | TClass (c : nat)
-| TOptional (c : nat).
+| TOptional (c : nat)
+| TList (t : ty).  (** [list[t]]: a mutable object of the heap *)
 
 (** The built-in exception classes this slice raises and catches. *)
 Inductive exc : Type :=
@@ -41,7 +43,9 @@ Inductive exc : Type :=
 | NameError
 | UnboundLocalError
 | TypeError
-| ValueError.
+| ValueError
+| LookupError
+| IndexError.
 
 Scheme Equality for exc.
 
@@ -56,6 +60,8 @@ Definition exc_mro (x : exc) : list exc :=
   | UnboundLocalError => [UnboundLocalError; NameError; Exception; BaseException]
   | TypeError => [TypeError; Exception; BaseException]
   | ValueError => [ValueError; Exception; BaseException]
+  | LookupError => [LookupError; Exception; BaseException]
+  | IndexError => [IndexError; LookupError; Exception; BaseException]
   end.
 
 (** What a call calls: a module function, or a class's constructor. *)
@@ -99,10 +105,13 @@ Inductive expr : Type :=
 | Str (s : list nat)  (** a [str] literal: its code points *)
 | Concat (a b : expr)  (** [str + str] *)
 | StrCompare (op : cmpop) (a b : expr)  (** two [str]s, by code point *)
-| Len (a : expr)  (** [len()] of a [str] *)
-| Format (parts : list expr).
+| Len (a : expr)  (** [len()] of a [str] or a list *)
+| Format (parts : list expr)
     (** an f-string (and [str(x)]): the parts' texts joined, each an [int], a [bool], [None]
         or a [str] (a literal part is a [Str]) *)
+| ListLit (t : ty) (es : list expr)  (** a new [list[t]] of the values *)
+| Index (l i : expr)  (** [l[i]] of a list: a negative [i] counts from the end *)
+| Append (l x : expr).  (** [l.append(x)]: [None] *)
 
 Inductive stmt : Type :=
 | Assign (x : nat) (e : expr)
@@ -112,6 +121,12 @@ Inductive stmt : Type :=
 | While (c : expr) (body : list stmt)
 | ForRange (x : nat) (a b : expr) (step : Z) (body : list stmt)
     (** [for x in range(a, b, step)]: [a] and [b] evaluated once, [x] assigned each value *)
+| SetIndex (l i e : expr)  (** [l[i] = e]: [e] evaluated first, as CPython does *)
+| ListLoop (x tmp k : nat) (body : list stmt)
+    (** the loop of [for x in l]: the list in the local [tmp], the next position in the local
+        [k] (the bridge assigns both first). Each iteration, while [k] is a position of the list
+        as it is now, [x] is assigned its element and [k] the next position: CPython's list
+        iterator *)
 | Print (args : list expr)  (** [print(args)] of [int], [bool], [None] and [str] values *)
 | Return (e : option expr)
 | Raise (x : exc)  (** a new exception of a built-in class *)

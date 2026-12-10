@@ -1,0 +1,8 @@
+biggest: accepted, raise set verified
+total: accepted, raise set verified
+last: accepted, raise set verified
+grow: accepted, raise set verified
+names: accepted, raise set verified
+main: accepted, raise set verified
+Box.__init__: accepted, raise set verified
+formal: 7 accepted (7 raise sets, 7 frame placements verified), 0 rejected, 0 outside the slice

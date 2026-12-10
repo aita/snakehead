@@ -586,3 +586,43 @@ Proof. vm_compute. reflexivity. Qed.
 
 Example show_int_zero : show_int 0%Z = [48].
 Proof. reflexivity. Qed.
+
+(** ** Lists *)
+
+(** [xs = [1, 2]; xs.append(3); xs[-1] = 30; s = 0; for x in xs: s += x;
+    print(s, len(xs), xs[-3])], the loop as the bridge makes it: the list and the next position
+    in the hidden locals 2 and 3. *)
+Definition prog8 : program := {|
+  classes := [];
+  funcs := [{| fparams := []; fextra := [TList TInt; TInt; TList TInt; TInt; TInt]; fret := TNone;
+               fbody := [
+                 Assign 0 (ListLit TInt [Int 1; Int 2]);
+                 ExprStmt (Append (Local 0) (Int 3));
+                 SetIndex (Local 0) (Int (-1)) (Int 30);
+                 Assign 4 (Int 0);
+                 Assign 2 (Local 0); Assign 3 (Int 0);
+                 ListLoop 1 2 3 [Assign 4 (Arith Add (Local 4) (Local 1))];
+                 Print [Local 4; Len (Local 0); Index (Local 0) (Int (-3))]] |}]
+|}.
+
+Example checked8 : check_program prog8 = true.
+Proof. vm_compute. reflexivity. Qed.
+
+(** It prints [33 3 1]. *)
+Example run_main8 :
+  match call prog8 100 0 [] empty_heap with
+  | Ok (_, h) => out h
+  | _ => []
+  end = [[VInt 33; VInt 3; VInt 1]].
+Proof. vm_compute. reflexivity. Qed.
+
+(** An index out of range raises [IndexError]. *)
+Definition prog9 : program := {|
+  classes := [];
+  funcs := [{| fparams := []; fextra := []; fret := TNone;
+               fbody := [Print [Index (ListLit TInt [Int 1]) (Int 1)]] |}]
+|}.
+
+Example run_main9 :
+  match call prog9 100 0 [] empty_heap with Exn IndexError _ => True | _ => False end.
+Proof. vm_compute. exact I. Qed.

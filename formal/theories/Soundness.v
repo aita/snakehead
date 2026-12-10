@@ -176,35 +176,70 @@ Proof. reflexivity. Qed.
 Lemma heap_ok_emit h vs : heap_ok cl h -> heap_ok cl (emit h vs).
 Proof. intros H. exact H. Qed.
 
+(** A new object, with values its class or list type takes. *)
+Lemma alloc_obj_ok h o vs s :
+  heap_ok cl h ->
+  match o with
+  | OClass c => exists k, nth_error cl c = Some k /\ Forall2 (has_type (tags h)) vs (cfields k)
+  | OList t => Forall (fun v => has_type (tags h) v t) vs
+  end ->
+  heap_ok cl (alloc h (o, vs) s) /\
+  extends (tags h) (tags (alloc h (o, vs) s)) /\
+  nth_error (tags (alloc h (o, vs) s)) (length (objs h)) = Some o.
+Proof.
+  intros Hh Ho.
+  assert (He : extends (tags h) (tags (alloc h (o, vs) s))).
+  { rewrite tags_alloc. eexists. reflexivity. }
+  assert (Hobj : forall o' vs', match o' with
+      | OClass c => exists k, nth_error cl c = Some k /\ Forall2 (has_type (tags h)) vs' (cfields k)
+      | OList t => Forall (fun v => has_type (tags h) v t) vs'
+      end -> match o' with
+      | OClass c => exists k, nth_error cl c = Some k /\ Forall2 (has_type (tags (alloc h (o, vs) s))) vs' (cfields k)
+      | OList t => Forall (fun v => has_type (tags (alloc h (o, vs) s)) v t) vs'
+      end).
+  { intros [c | t] vs' H.
+    - destruct H as (k & Hk & Hf). eauto with ext.
+    - eapply Forall_impl; [| exact H]. intros. eauto with ext. }
+  split; [| split; [exact He |]].
+  - intros l o' vs' Hl. unfold alloc in Hl. simpl in Hl.
+    destruct (Nat.lt_ge_cases l (length (objs h))) as [Hlt | Hge].
+    + rewrite nth_error_app1 in Hl by exact Hlt. apply Hobj. exact (Hh l o' vs' Hl).
+    + rewrite nth_error_app2 in Hl by exact Hge.
+      destruct (l - length (objs h)) as [| n]; simpl in Hl.
+      * inversion Hl. subst. apply Hobj. exact Ho.
+      * destruct n; discriminate.
+  - rewrite tags_alloc. rewrite nth_error_app2; unfold tags; rewrite length_map; auto.
+    rewrite Nat.sub_diag. reflexivity.
+Qed.
+
 Lemma alloc_ok h c k vs s :
   heap_ok cl h ->
   nth_error cl c = Some k ->
   Forall2 (has_type (tags h)) vs (cfields k) ->
-  heap_ok cl (alloc h (c, vs) s) /\
-  extends (tags h) (tags (alloc h (c, vs) s)) /\
-  has_type (tags (alloc h (c, vs) s)) (VRef (length (objs h))) (TClass c).
+  heap_ok cl (alloc h (OClass c, vs) s) /\
+  extends (tags h) (tags (alloc h (OClass c, vs) s)) /\
+  has_type (tags (alloc h (OClass c, vs) s)) (VRef (length (objs h))) (TClass c).
 Proof.
-  intros Hh Hc Hvs.
-  assert (He : extends (tags h) (tags (alloc h (c, vs) s))).
-  { rewrite tags_alloc. eexists. reflexivity. }
-  split; [| split; [exact He |]].
-  - intros l c' vs' Hl. unfold alloc in Hl. simpl in Hl.
-    destruct (Nat.lt_ge_cases l (length (objs h))) as [Hlt | Hge].
-    + rewrite nth_error_app1 in Hl by exact Hlt.
-      destruct (Hh l c' vs' Hl) as (k' & Hk' & Hf). eauto with ext.
-    + rewrite nth_error_app2 in Hl by exact Hge.
-      destruct (l - length (objs h)) as [| n]; simpl in Hl.
-      * inversion Hl. subst. eauto with ext.
-      * destruct n; discriminate.
-  - constructor. rewrite tags_alloc. rewrite nth_error_app2; unfold tags; rewrite length_map; auto.
-    rewrite Nat.sub_diag. reflexivity.
+  intros Hh Hc Hvs. destruct (alloc_obj_ok h (OClass c) vs s Hh (ex_intro _ k (conj Hc Hvs))) as (H1 & H2 & H3).
+  split; [exact H1 | split; [exact H2 | constructor; exact H3]].
 Qed.
 
-Lemma tags_lookup h l c :
-  nth_error (tags h) l = Some c -> exists vs, nth_error (objs h) l = Some (c, vs).
+Lemma alloc_list_ok h t vs :
+  heap_ok cl h ->
+  Forall (fun v => has_type (tags h) v t) vs ->
+  heap_ok cl (alloc h (OList t, vs) None) /\
+  extends (tags h) (tags (alloc h (OList t, vs) None)) /\
+  has_type (tags (alloc h (OList t, vs) None)) (VRef (length (objs h))) (TList t).
+Proof.
+  intros Hh Hvs. destruct (alloc_obj_ok h (OList t) vs None Hh Hvs) as (H1 & H2 & H3).
+  split; [exact H1 | split; [exact H2 | constructor; exact H3]].
+Qed.
+
+Lemma tags_lookup h l o :
+  nth_error (tags h) l = Some o -> exists vs, nth_error (objs h) l = Some (o, vs).
 Proof.
   unfold tags. destruct h as [os out]. simpl. revert l.
-  induction os as [| [c' vs] os IH]; intros [| l] H; simpl in *; try discriminate.
+  induction os as [| [o' vs] os IH]; intros [| l] H; simpl in *; try discriminate.
   - inversion H. subst. eauto.
   - auto.
 Qed.
@@ -215,11 +250,34 @@ Lemma read_field_ok R h vo c i t :
   field_ty cl c i = Some t ->
   sound R (fun v => has_type (tags h) v t) (read_field h vo i).
 Proof.
-  intros Hh Hvo Hf. inversion Hvo as [| | | | l c' Hl | |]. subst. simpl.
-  destruct (tags_lookup h l c Hl) as (vs & Hobj). rewrite Hobj.
-  destruct (Hh l c vs Hobj) as (k & Hk & Hvs).
+  intros Hh Hvo Hf. inversion Hvo as [| | | | l c' Hl | | |]. subst. simpl.
+  destruct (tags_lookup h l (OClass c) Hl) as (vs & Hobj). rewrite Hobj.
+  destruct (Hh l (OClass c) vs Hobj) as (k & Hk & Hvs).
   unfold field_ty in Hf. rewrite Hk in Hf.
   destruct (Forall2_nth_error_r _ _ _ _ _ Hvs Hf) as (v & Hv & Ht). rewrite Hv. exact Ht.
+Qed.
+
+(** Replacing object [l]'s values by others its type takes keeps the heap well typed. *)
+Lemma heap_ok_set h l o vs vs' :
+  heap_ok cl h -> nth_error (objs h) l = Some (o, vs) ->
+  match o with
+  | OClass c => exists k, nth_error cl c = Some k /\ Forall2 (has_type (tags h)) vs' (cfields k)
+  | OList t => Forall (fun v => has_type (tags h) v t) vs'
+  end ->
+  heap_ok cl (mkheap (set_nth (objs h) l (o, vs')) (out h) (sites h)) /\
+  tags (mkheap (set_nth (objs h) l (o, vs')) (out h) (sites h)) = tags h.
+Proof.
+  intros Hh Hl Ho.
+  assert (Hlen : l < length (objs h)). { apply nth_error_Some. congruence. }
+  assert (Htags : tags (mkheap (set_nth (objs h) l (o, vs')) (out h) (sites h)) = tags h).
+  { unfold tags. simpl. rewrite map_set_nth. simpl. apply set_nth_same.
+    change o with (fst (o, vs)). apply map_nth_error. exact Hl. }
+  split; [| exact Htags].
+  intros l' o' vs'' Hl'. rewrite Htags. simpl in Hl'.
+  rewrite nth_error_set_nth in Hl' by exact Hlen.
+  destruct (Nat.eqb l' l) eqn:E.
+  - inversion Hl'. subst. exact Ho.
+  - exact (Hh l' o' vs'' Hl').
 Qed.
 
 Lemma write_field_ok R h vo c i t v :
@@ -229,23 +287,91 @@ Lemma write_field_ok R h vo c i t v :
   has_type (tags h) v t ->
   sound R (fun h' => heap_ok cl h' /\ tags h' = tags h) (write_field h vo i v).
 Proof.
-  intros Hh Hvo Hf Hv. inversion Hvo as [| | | | l c' Hl | |]. subst. simpl.
-  destruct (tags_lookup h l c Hl) as (vs & Hobj). rewrite Hobj.
-  destruct (Hh l c vs Hobj) as (k & Hk & Hvs).
+  intros Hh Hvo Hf Hv. inversion Hvo as [| | | | l c' Hl | | |]. subst. simpl.
+  destruct (tags_lookup h l (OClass c) Hl) as (vs & Hobj). rewrite Hobj.
+  destruct (Hh l (OClass c) vs Hobj) as (k & Hk & Hvs).
   unfold field_ty in Hf. rewrite Hk in Hf.
   destruct (Forall2_nth_error_r _ _ _ _ _ Hvs Hf) as (v0 & Hv0 & _).
   assert (Hi : Nat.ltb i (length vs) = true).
   { apply Nat.ltb_lt. apply nth_error_Some. congruence. }
   rewrite Hi. simpl.
-  assert (Hlen : l < length (objs h)). { apply nth_error_Some. congruence. }
-  assert (Htags : tags (mkheap (set_nth (objs h) l (c, set_nth vs i v)) (out h) (sites h)) = tags h).
-  { unfold tags. simpl. rewrite map_set_nth. simpl. apply set_nth_same. exact Hl. }
-  split; [| exact Htags].
-  intros l' c' vs' Hl'. rewrite Htags. simpl in Hl'.
-  rewrite nth_error_set_nth in Hl' by exact Hlen.
-  destruct (Nat.eqb l' l) eqn:E.
-  - inversion Hl'. subst. exists k. split; auto. eapply Forall2_set_nth; eauto.
-  - eauto.
+  apply (heap_ok_set h l (OClass c) vs (set_nth vs i v) Hh Hobj).
+  exists k. split; auto. eapply Forall2_set_nth; eauto.
+Qed.
+
+(** A list's object: its elements, of its type. *)
+Lemma list_lookup h l t :
+  heap_ok cl h -> nth_error (tags h) l = Some (OList t) ->
+  exists vs, nth_error (objs h) l = Some (OList t, vs) /\ Forall (fun v => has_type (tags h) v t) vs.
+Proof.
+  intros Hh Hl. destruct (tags_lookup h l (OList t) Hl) as (vs & Hobj).
+  exists vs. split; [exact Hobj | exact (Hh l (OList t) vs Hobj)].
+Qed.
+
+Lemma Forall_Forall2_repeat {A B : Type} (R : A -> B -> Prop) l b :
+  Forall (fun a => R a b) l -> Forall2 R l (repeat b (length l)).
+Proof. induction 1; simpl; constructor; auto. Qed.
+
+Lemma Forall2_repeat_Forall {A B : Type} (R : A -> B -> Prop) l b n :
+  Forall2 R l (repeat b n) -> Forall (fun a => R a b) l.
+Proof.
+  revert n. induction l as [| a l IH]; intros [| n] H; inversion H; subst; constructor; eauto.
+Qed.
+
+Lemma Forall_nth_error {A : Type} (P : A -> Prop) l i a :
+  Forall P l -> nth_error l i = Some a -> P a.
+Proof. intros H Hi. rewrite Forall_forall in H. apply H. eapply nth_error_In. exact Hi. Qed.
+
+Lemma Forall_set_nth {A : Type} (P : A -> Prop) l i a :
+  Forall P l -> P a -> Forall P (set_nth l i a).
+Proof. intros H Ha. revert i. induction H as [| x l Hx Hl IH]; intros [| i]; simpl; constructor; auto. Qed.
+
+Lemma norm_index_lt n len i : norm_index n len = Some i -> i < len.
+Proof.
+  unfold norm_index. destruct (Z.leb 0 _ && Z.ltb _ _) eqn:E; try discriminate.
+  intro H. inversion H. subst. apply andb_true_iff in E as [E1 E2].
+  apply Z.leb_le in E1. apply Z.ltb_lt in E2. lia.
+Qed.
+
+Lemma list_get_ok (R : heap -> Prop) h vo n t :
+  R h -> heap_ok cl h -> has_type (tags h) vo (TList t) ->
+  sound R (fun v => has_type (tags h) v t) (list_get h vo n).
+Proof.
+  intros Hr Hh Hvo. inversion Hvo as [| | | | | | | l t' Hl]. subst. simpl.
+  destruct (list_lookup h l t Hh Hl) as (vs & Hobj & Hvs). rewrite Hobj.
+  destruct (norm_index n (length vs)) as [i |] eqn:Hi; simpl; auto.
+  destruct (nth_error vs i) eqn:Hv; simpl.
+  - exact (Forall_nth_error _ _ _ _ Hvs Hv).
+  - apply nth_error_None in Hv. apply norm_index_lt in Hi. lia.
+Qed.
+
+Lemma list_set_ok (R : heap -> Prop) h vo n t v :
+  R h -> heap_ok cl h -> has_type (tags h) vo (TList t) -> has_type (tags h) v t ->
+  sound R (fun h' => heap_ok cl h' /\ tags h' = tags h) (list_set h vo n v).
+Proof.
+  intros Hr Hh Hvo Hv. inversion Hvo as [| | | | | | | l t' Hl]. subst. simpl.
+  destruct (list_lookup h l t Hh Hl) as (vs & Hobj & Hvs). rewrite Hobj.
+  destruct (norm_index n (length vs)) as [i |] eqn:Hi; simpl; auto.
+  apply (heap_ok_set h l (OList t) vs (set_nth vs i v) Hh Hobj).
+  apply Forall_set_nth; auto.
+Qed.
+
+Lemma list_append_ok (R : heap -> Prop) h vo t v :
+  heap_ok cl h -> has_type (tags h) vo (TList t) -> has_type (tags h) v t ->
+  sound R (fun h' => heap_ok cl h' /\ tags h' = tags h) (list_append h vo v).
+Proof.
+  intros Hh Hvo Hv. inversion Hvo as [| | | | | | | l t' Hl]. subst. simpl.
+  destruct (list_lookup h l t Hh Hl) as (vs & Hobj & Hvs). rewrite Hobj. simpl.
+  apply (heap_ok_set h l (OList t) vs (vs ++ [v]) Hh Hobj).
+  apply Forall_app. split; auto.
+Qed.
+
+Lemma list_next_ok h vo n t v :
+  heap_ok cl h -> has_type (tags h) vo (TList t) -> list_next h vo n = Some v -> has_type (tags h) v t.
+Proof.
+  intros Hh Hvo E. inversion Hvo as [| | | | | | | l t' Hl]. subst. simpl in E.
+  destruct (list_lookup h l t Hh Hl) as (vs & Hobj & Hvs). rewrite Hobj in E.
+  destruct (Z.leb 0 n); try discriminate. exact (Forall_nth_error _ _ _ _ Hvs E).
 Qed.
 
 End Objects.
@@ -389,7 +515,7 @@ Definition vals_ok (h : heap) (ts : list ty) (r : list value * heap) : Prop :=
 Definition raise_ok (h0 h : heap) : Prop := heap_ok cl h /\ extends (tags h0) (tags h).
 
 (** How a statement may end, given its judgement. *)
-Definition result_ok (tg : list nat) (locals : list ty) (ret : ty) (lp : loop_ctx)
+Definition result_ok (tg : list otag) (locals : list ty) (ret : ty) (lp : loop_ctx)
   (n' : list nat) (abrupt : bool) (r : result) : Prop :=
   match r with
   | RNormal st h =>
@@ -526,21 +652,21 @@ Proof.
         inversion Ha; inversion Hb; subst end.
       simpl. split; [auto | split; [eauto with ext | constructor]].
     + simpl. step IHe.
-      match goal with Ha : has_type _ _ TBool |- _ => inversion Ha as [| b' | | | | |]; subst end.
+      match goal with Ha : has_type _ _ TBool |- _ => inversion Ha as [| b' | | | | | |]; subst end.
       destruct b'.
       * eapply sound_mono.
         { eapply IHe; eauto with ext. apply narrow_ok_app; [eapply cond_facts; eauto | auto]. }
         fin. eauto with ext.
       * simpl. split; [auto | split; [auto | constructor]].
     + simpl. step IHe.
-      match goal with Ha : has_type _ _ TBool |- _ => inversion Ha as [| b' | | | | |]; subst end.
+      match goal with Ha : has_type _ _ TBool |- _ => inversion Ha as [| b' | | | | | |]; subst end.
       destruct b'.
       * simpl. split; [auto | split; [auto | constructor]].
       * eapply sound_mono.
         { eapply IHe; eauto with ext. apply narrow_ok_app; [eapply cond_facts; eauto | auto]. }
         fin. eauto with ext.
     + simpl. step IHe.
-      match goal with Hc : has_type _ _ TBool |- _ => inversion Hc as [| b' | | | | |]; subst end.
+      match goal with Hc : has_type _ _ TBool |- _ => inversion Hc as [| b' | | | | | |]; subst end.
       destruct b'; (eapply sound_mono;
         [eapply IHe; eauto with ext; apply narrow_ok_app; [eapply cond_facts; eauto | auto] |]);
         fin; eauto with ext.
@@ -551,7 +677,7 @@ Proof.
       match goal with Hvs : Forall2 (has_type _) _ (cfields k) |- _ =>
         rewrite (proj2 (Nat.eqb_eq _ _) (Forall2_length Hvs)) end.
       simpl. match goal with Hh1 : heap_ok _ ?h1, Hvs : Forall2 (has_type _) ?vs _ |- _ =>
-        destruct (alloc_ok cl h1 c k vs s Hh1 H Hvs) as (? & ? & ?) end.
+        destruct (alloc_ok cl h1 c k vs (Some s) Hh1 H Hvs) as (? & ? & ?) end.
       eauto with ext.
     + simpl. step IHe.
       eapply sound_bind; [eapply read_field_ok; eauto |]. intros vf Hvf. simpl. eauto with ext.
@@ -573,10 +699,31 @@ Proof.
       simpl. split; [auto | split; [eauto with ext | constructor]].
     + simpl. step IHe. match goal with Ha : has_type _ _ TStr |- _ => inversion Ha; subst end.
       simpl. split; [auto | split; [auto | constructor]].
+    + simpl. step IHe.
+      match goal with Ha : has_type _ _ (TList _) |- _ => inversion Ha; subst end.
+      match goal with Hh1 : heap_ok _ ?h1, Hl : nth_error (tags ?h1) ?l = Some (OList _) |- _ =>
+        destruct (list_lookup cl h1 l _ Hh1 Hl) as (vs & Hobj & _); simpl; rewrite Hobj end.
+      simpl. split; [auto | split; [auto | constructor]].
     + simpl. step IHa.
       match goal with Hvs : Forall2 (has_type _) ?vs ts, Hp : Forall printable ts |- _ =>
         destruct (texts_ok _ _ _ Hvs Hp) as (ss & Ess); rewrite Ess end.
       simpl. split; [auto | split; [eauto with ext | constructor]].
+    + (* a list literal *)
+      simpl. eapply sound_bind_eq;
+        [eapply IHa; try (apply Forall_Forall2_repeat; eassumption); eauto with ext | post].
+      match goal with Hh1 : heap_ok _ ?h1, Hvs : Forall2 (has_type _) ?vs (repeat _ _) |- _ =>
+        destruct (alloc_list_ok cl h1 t vs Hh1 (Forall2_repeat_Forall _ _ _ _ Hvs)) as (? & ? & ?) end.
+      simpl. eauto with ext.
+    + (* an element *)
+      simpl. step IHe. step IHe. eauto with ext.
+      match goal with Hb : has_type _ ?vb TInt |- _ => inversion Hb; subst end.
+      eapply sound_bind; [eapply list_get_ok; [| eassumption | eauto with ext] |].
+      { split; [assumption | eauto with ext]. }
+      intros ve Hve. simpl. split; [auto | split; [eauto with ext | exact Hve]].
+    + (* append *)
+      simpl. step IHe. step IHe. eauto with ext.
+      eapply sound_bind; [eapply list_append_ok; [eassumption | eauto with ext | eassumption] |].
+      intros h3 [Hh3 Ht3]. simpl. split; [exact Hh3 | split; [rewrite Ht3; eauto with ext | constructor]].
   - (* argument lists *)
     intros locals n st h0 h es ts H0 Hts Hh Hst Hn. destruct Hts as [| e t es ts He Hes]; simpl.
     + eauto with ext.
@@ -593,7 +740,7 @@ Proof.
       split; auto. split; [eauto with ext | split; [eauto with ext | auto]].
     + step_s IHe h. simpl. split; auto. split; auto. split; eauto with ext.
     + step_s IHe h.
-      match goal with Hc : has_type _ _ TBool |- _ => inversion Hc as [| b' | | | | |]; subst end.
+      match goal with Hc : has_type _ _ TBool |- _ => inversion Hc as [| b' | | | | | |]; subst end.
       destruct b'.
       * eapply sound_mono.
         { eapply IHss; eauto with ext. apply narrow_ok_app; [eapply cond_facts; eauto | auto]. }
@@ -603,7 +750,7 @@ Proof.
         intros r Hr. eapply if_else_ok; eauto.
     + assert (Hinv : narrow_ok inv st) by (eapply narrow_ok_incl; eauto).
       step_s IHe h.
-      match goal with Hc : has_type _ _ TBool |- _ => inversion Hc as [| b' | | | | |]; subst end.
+      match goal with Hc : has_type _ _ TBool |- _ => inversion Hc as [| b' | | | | | |]; subst end.
       destruct b'.
       * eapply sound_bind.
         { eapply IHss; eauto with ext. apply narrow_ok_app; [eapply cond_facts; eauto | auto]. }
@@ -657,6 +804,51 @@ Proof.
         eapply sound_mono.
         { apply (IHs locals ret lp inv st' h0 h' (ForRange x (Int (n0 + step)) (Int n1) step body) inv false);
             [eauto with ext | eapply WT_ForRange; eauto using incl_refl; constructor | auto | auto | auto]. }
+        intros r Hr. eapply result_ok_ext; [| exact Hr]. eauto with ext.
+      * intuition eauto with ext.
+      * intuition eauto with ext.
+    + (* an element store *)
+      step_s IHe h. step_s IHe h. step_s IHe h.
+      match goal with Hb : has_type _ ?vb TInt |- _ => inversion Hb; subst end.
+      eapply (sound_bind_s (raise_ok h));
+        [eapply list_set_ok; [| eassumption | eauto with ext | eauto with ext] | raise_case |].
+      { split; [assumption | eauto with ext]. }
+      intros h4 _ (Hh4 & Htg). simpl. rewrite Htg.
+      split; auto. split; [eauto with ext | split; [eauto with ext | auto]].
+    + (* a list loop *)
+      match goal with
+      | Hx : nth_error locals x = Some ?t, Ht : nth_error locals tmp = Some (TList ?t),
+        Hk : nth_error locals k = Some TInt, Hxi : ~ In x inv, Hki : ~ In k inv,
+        Hbody : wt_stmts _ _ _ _ _ inv body nb ab, Hd : ab = true \/ _ |- _ =>
+          rename Hx into Hxt, Ht into Htt, Hk into Hkt, Hxi into Hxn, Hki into Hkn,
+            Hbody into Hbd, Hd into Hdi
+      end.
+      assert (Hinv : narrow_ok inv st) by (eapply narrow_ok_incl; eauto).
+      destruct (st tmp) as [vl |] eqn:Evl; [| simpl; intuition eauto with ext].
+      destruct (st k) as [vk |] eqn:Evk; [| simpl; intuition eauto with ext].
+      destruct (Hst tmp vl Evl) as (tl & Etl & Hvl). rewrite Htt in Etl. injection Etl as <-.
+      destruct (Hst k vk Evk) as (tk & Etk & Hvk). rewrite Hkt in Etk. injection Etk as <-.
+      inversion Hvk as [n0 | | | | | | |]; subst.
+      destruct (list_next h vl n0) as [ve |] eqn:En; [| simpl; intuition eauto with ext].
+      eapply sound_bind.
+      { eapply IHss; eauto with ext.
+        - eapply store_ok_update; [eapply store_ok_update; [eassumption | exact Hkt | constructor] | exact Hxt |].
+          eapply list_next_ok; eauto.
+        - apply narrow_ok_update_notin; auto. apply narrow_ok_update_notin; auto. }
+      intros [st' h' | st' h' | st' h' | v' st' h' | x' st' h'] Hr; simpl in Hr |- *.
+      * destruct Hr as (? & ? & ? & Hnb & Hab). subst ab.
+        destruct Hdi as [Hdi | Hdi]; [discriminate |].
+        eapply sound_mono.
+        { apply (IHs locals ret lp inv st' h0 h' (ListLoop x tmp k body) inv false);
+            [eauto with ext | eapply WT_ListLoop; eauto using incl_refl | auto | auto
+            | eapply narrow_ok_incl; eauto]. }
+        intros r Hr. eapply result_ok_ext; [| exact Hr]. eauto with ext.
+      * destruct Hr as (? & ? & ? & lc & lb & Hl & Hlb). injection Hl as <- <-.
+        intuition eauto with ext.
+      * destruct Hr as (? & ? & ? & lc & lb & Hl & Hlc). injection Hl as <- <-.
+        eapply sound_mono.
+        { apply (IHs locals ret lp inv st' h0 h' (ListLoop x tmp k body) inv false);
+            [eauto with ext | eapply WT_ListLoop; eauto using incl_refl | auto | auto | auto]. }
         intros r Hr. eapply result_ok_ext; [| exact Hr]. eauto with ext.
       * intuition eauto with ext.
       * intuition eauto with ext.
