@@ -2,12 +2,12 @@ snakehead-sourcemap 1
 file super_init_skipped_wide.cppm super_init_skipped_wide.py
 0 283 main()
 94 16 class Wide:
-552 150 class Lazy(Wide):
-610 157 class Base:
-641 166 class Late(Base):
-900 244 def f100_of(x: HasF100) -> int:
-905 245 return x.f100
-f 901 906 244 f100_of
+551 150 class Lazy(Wide):
+609 157 class Base:
+640 166 class Late(Base):
+899 244 def f100_of(x: HasF100) -> int:
+904 245 return x.f100
+f 900 905 244 f100_of
 file super_init_skipped_wide.impl.cpp super_init_skipped_wide.py
 0 283 main()
 33 17 def __init__(self, k: int) -> None:

@@ -251,8 +251,8 @@ void snk_h_top()
         ::snk::hunt_accepts::late.append(lambda_closure_0{});
     }
     ::snk::hunt_accepts::shapes = snakehead::shaded(snakehead::list<Shape*>{snakehead::make<Square>(),
-                                                                                snakehead::make<Circle>(),
-                                                                                snakehead::make<Square>()});
+                                                                            snakehead::make<Circle>(),
+                                                                            snakehead::make<Square>()});
     // L73: print([s.area() for s in shapes])
     snakehead::list<double> snk_h_comp_73_6;
     for (Shape* snk_h_v_s_73_6 : ::snk::hunt_accepts::shapes) {
@@ -264,12 +264,12 @@ void snk_h_top()
     }
     snakehead::print(snk_h_comp_73_6);
     ::snk::hunt_accepts::maybe = snakehead::shaded(snakehead::list<Shape*>{snakehead::make<Square>(),
-                                                                               nullptr,
-                                                                               snakehead::make<Circle>()});
+                                                                           nullptr,
+                                                                           snakehead::make<Circle>()});
     snakehead::print(snakehead::len(::snk::hunt_accepts::maybe),
                      ::snk::hunt_accepts::maybe[1] == nullptr);
     ::snk::hunt_accepts::none_first = snakehead::shaded(snakehead::list<Square*>{nullptr,
-                                                                                     snakehead::make<Square>()});
+                                                                                 snakehead::make<Square>()});
     snakehead::print(snakehead::len(::snk::hunt_accepts::none_first),
                      ::snk::hunt_accepts::none_first[0] == nullptr);
     ::snk::hunt_accepts::mixed = snakehead::shaded(snakehead::list<double>{1.0, 2.5, 3.0});
@@ -319,13 +319,13 @@ void snk_h_top()
     snakehead::print(::snk::hunt_accepts::x + 0.5, ::snk::hunt_accepts::y + 0.5);
     // L89: bump(None)
     std::variant<snakehead::Int, std::monostate> bump_1 = ::snk::hunt_accepts::bump(std::variant<snakehead::Int,
-                                                                                        std::monostate>{std::in_place_index<1>});
+                                                                                    std::monostate>{std::in_place_index<1>});
     SNK_CHECK(89);
     snakehead::overload_member<1>(bump_1, "bump", "NoneType", "int|NoneType");
     SNK_CHECK(89);
     // L90: print(bump(3))
     std::variant<snakehead::Int, std::monostate> bump_2 = ::snk::hunt_accepts::bump(std::variant<snakehead::Int,
-                                                                                        std::monostate>{std::in_place_index<0>, 3});
+                                                                                    std::monostate>{std::in_place_index<0>, 3});
     SNK_CHECK(90);
     snakehead::Int tmp_1 = snakehead::overload_member<0>(bump_2, "bump", "int", "int|NoneType");
     SNK_CHECK(90);

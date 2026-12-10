@@ -94,8 +94,7 @@ struct Root : snakehead::Object {
     std::uint64_t fields_set_{};   // a bit for each field that may be read before it is set
     snakehead::SetBit tag_set_bit_() { return {&fields_set_, this,
                                                static_cast<std::int32_t>(reinterpret_cast<const char*>(this->fields_order_.words) - reinterpret_cast<const char*>(static_cast<const snakehead::Object*>(this))),
-                                               0, 0,
-                                               0}; }   // read through a Protocol (item 6)
+                                               0, 0, 0}; }   // read through a Protocol (item 6)
     snakehead::FieldOrder<3> fields_order_;   // the order of first assignments, for vars()
 
     // L16: def __init__(self) -> None:

@@ -5,7 +5,6 @@
 // does not read like the Python.
 //
 // An assert message is a str, which may hold a NUL: AssertionError's text keeps every character.
-//
 module;
 
 #include <string_view>
