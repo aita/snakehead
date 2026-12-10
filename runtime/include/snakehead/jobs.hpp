@@ -47,6 +47,13 @@
 
 SNAKEHEAD_EXPORT namespace snakehead {
 
+// Int is copied bit for bit by send() and counted sendable below, which is right only while an
+// Int never lives on a heap. The arbitrary-precision int must set this to true, and the
+// static_assert below then fails: send(Int) must copy the digits into the current heap and
+// is_sendable<Int> must account for them.
+inline constexpr bool int_lives_on_heap = false;
+static_assert(!int_lives_on_heap, "send(Int) and is_sendable<Int> assume an Int is never on a heap");
+
 // -- send(x): a sendable value copied into the current heap ------------------------------------
 
 template <class T>
