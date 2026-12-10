@@ -1,0 +1,9 @@
+yes: noraise; noalloc
+no: noraise; noalloc
+ident: noraise; noalloc
+Cell.__init__: noraise; may allocate: line 21 makes a function value, which allocates
+Cell.flip: noraise; may allocate: line 24 calls a function value, which may do anything
+Counter.__init__: noraise; noalloc
+Counter.bump: noraise; noalloc
+$init: may raise RuntimeError, IndexError; may allocate: line 42 allocates a Cell object (it escapes: stored in a module variable at line 42)
+$start: may raise RuntimeError, IndexError; may allocate: line 42 calls $init, which allocates a Cell object (it escapes: stored in a module variable at line 42) (line 42)

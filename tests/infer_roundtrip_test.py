@@ -638,6 +638,7 @@ KNOWN_GAPS: dict[str, str] = {
     "tests/cases/with_target_after.py::Res.__exit__": WITH_UNHINTED,
     "tests/cases/with_target_after.py::N.__enter__": WITH_UNHINTED,
     "tests/cases/with_target_after.py::N.__exit__": WITH_UNHINTED,
+    "tests/cases/callable_module_function.py::Counter.bump": PLACEHOLDER_USE,   # a module function stored as a value before its result is inferred
     "tests/cases/except_name_closure.py::lam:fs": NESTED_FUNCTIONS,
     "tests/cases/generic_constrained_default.py::dflt": GENERIC_CLASSES,
     "tests/cases/generic_constrained_default.py::second": GENERIC_CLASSES,

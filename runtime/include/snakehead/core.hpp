@@ -411,6 +411,11 @@ template <class R, class... A>
 void trace(Tracer&, R (*const&)(A...))
 {
 }
+// a function named where a callable is stored (`c.f = yes`: shaded(yes) deduces the function type)
+template <class R, class... A>
+void trace(Tracer&, R (&)(A...))
+{
+}
 inline void trace(Tracer&, std::nullptr_t) {}
 inline void trace(Tracer&, const char*) {}   // a C string (a literal on its way into a str)
 template <std::size_t N>
