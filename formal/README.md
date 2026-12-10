@@ -6,9 +6,12 @@ HIR; the C++ lowering is out of scope. Not part of the compiler's build.
 
 ## What is here
 
-A first slice of the HIR (`compiler/lib/hir/hir.ml`): `int`, `bool` and `None`, locals,
+A slice of the HIR (`compiler/lib/hir/hir.ml`): `int`, `bool` and `None`, locals,
 arithmetic and comparisons, `and` / `or`, conditional expressions, calls of module functions,
-`if`, `while`, `break`, `continue` and `return`.
+`if`, `while`, `break`, `continue` and `return`; classes as records of fields (a dataclass's
+constructor), field reads and writes, `C | None` with `is None` / `is not None` and the HIR's
+checked read of a narrowed value (`NotNone`), and the subtyping `C`, `None` <: `C | None`.
+Objects live in a heap that only grows; soundness keeps it well typed.
 
 | File | |
 |---|---|
