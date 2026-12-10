@@ -448,6 +448,15 @@ and aug fx sx ?read (s : stmt) (target : C.expr) (target_h : expr) op (x : expr)
     if fixed <> None && (op = Syntax.Ast.LShift || op = RShift) then
       C.Call (C.Dot (C.Call (C.Id "snakehead::Int", [ cx ]), "value"), [])
     else cx in
+  (* a set, list or dict changes in place (an alias sees it: its operator op=); a frozenset has no
+     such operator: a new frozenset is made and stored back, as CPython does *)
+  let in_place =
+    match (target_h.ty, op) with
+    | (TSet _, (Syntax.Ast.BitOr | BitAnd | BitXor | Sub)) -> true
+    | TList _, (Add | Mult) -> true
+    | TDict _, BitOr -> true
+    | _ -> false in
+  let frozen = (match target_h.ty with TFrozenSet _ -> true | _ -> false) in
   let combine a b =
     match op with
     | _ when fixed <> None -> fixed_arith (Option.get fixed) op a b   (* wraps modulo the width *)
@@ -462,9 +471,19 @@ and aug fx sx ?read (s : stmt) (target : C.expr) (target_h : expr) op (x : expr)
     | BitAnd | BitOr | BitXor when (match target_h.ty with TEnum _ -> true | _ -> false) ->
       C.Bin (binop_text op, a, b)   (* Flag values: the enum's own operators *)
     | BitAnd | BitOr | BitXor when target_h.ty = TBool -> C.Call (C.Id "bool", [ C.Bin (binop_text op, a, b) ])   (* b &= c of bools *)
-    | BitAnd | BitOr | BitXor -> C.Bin (binop_text op, a, C.Call (C.Id "snakehead::Int", [ b ]))
+    | BitAnd | BitOr | BitXor when target_h.ty = TInt -> C.Bin (binop_text op, a, C.Call (C.Id "snakehead::Int", [ b ]))
     | _ -> C.Bin (binop_text op, a, b)
   in
+  if in_place then begin
+    let update a = C.s (C.ExprS (C.Bin (binop_text op ^ "=", a, cx))) in
+    if reorder then begin
+      (* CPython: old = t; v; old.__ior__(v); t = old: the target, read first, updated, and stored back
+         (the value's evaluation may have rebound it) *)
+      let old = fresh fx "old" in
+      split (pre_target @ [ C.s (C.Decl (cty target_h.ty, old, C.Eq source)) ] @ pre_v)
+        [ update (C.Id old); C.s (C.ExprS (C.Bin ("=", target, C.Id old))) ]
+    end else split (pre_target @ pre_v) [ update source ]
+  end else
   if reorder then begin
     let old = fresh fx "old" in
     split (pre_target @ [ C.s (C.Decl (cty target_h.ty, old, C.Eq source)) ] @ pre_v)
@@ -475,7 +494,7 @@ and aug fx sx ?read (s : stmt) (target : C.expr) (target_h : expr) op (x : expr)
     | _ when read <> None -> split (pre_target @ pre_v) [ C.s (C.ExprS (C.Bin ("=", target, combine source cx))) ]
     | Syntax.Ast.Div when not (Semantic.Effects.nonzero x) ->
       split (pre_target @ pre_v) [ C.s (C.ExprS (C.Bin ("=", target, C.Call (C.Id "snakehead::div", [ target; cx ])))) ]
-    | Syntax.Ast.Add | Sub | Mult | Div when not (op = Div && target_h.ty = TInt) ->
+    | Syntax.Ast.Add | Sub | Mult | Div when not (op = Div && target_h.ty = TInt) && not frozen ->
       split (pre_target @ pre_v) [ C.s (C.ExprS (C.Bin (binop_text op ^ "=", target, cx))) ]
     | _ -> split (pre_target @ pre_v) [ C.s (C.ExprS (C.Bin ("=", target, combine source cx))) ]
   end

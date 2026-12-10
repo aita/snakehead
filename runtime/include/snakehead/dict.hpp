@@ -253,6 +253,20 @@ public:
             set(key, std::move(value));
     }
 
+    // a | b: a copy of a with b's entries updated in; a |= b: a itself updated (an alias sees it)
+    friend dict operator|(const dict& a, const dict& b)
+    {
+        dict out = a.copy();
+        out.update(b);
+        return out;
+    }
+    friend const dict& operator|=(const dict& a, const dict& b)
+    {
+        if (a.o_ != b.o_)
+            a.update(b);
+        return a;
+    }
+
     // d.pop(key): a KeyError fault when absent
     SNAKEHEAD_INLINE V pop(const K& key) const
     {
@@ -787,9 +801,66 @@ public:
         return all;
     }
 
+    // s |= b, s &= b, s ^= b, s -= b: the set itself changes (an alias sees it); b may be s
+    // (CPython's update, intersection_update, symmetric_difference_update, difference_update)
+    const set& operator|=(const set& b) const
+    {
+        if (b.o_ != o_)
+            b.each([&](const T& item) { add(item); });
+        return *this;
+    }
+    // CPython builds the intersection, then replaces the contents with it: the set is unchanged
+    // where a comparison raises while it is built
+    const set& operator&=(const set& b) const
+    {
+        if (b.o_ == o_)
+            return *this;
+        set out;
+        each([&](const T& item) {
+            if (b.contains(item))
+                out.add(item);
+        });
+        clear();
+        out.each([&](const T& item) { add(item); });
+        return *this;
+    }
+    const set& operator^=(const set& b) const
+    {
+        if (b.o_ == o_) {
+            clear();
+            return *this;
+        }
+        b.each([&](const T& item) {
+            const std::int64_t at = o_->table.find(item);
+            if (at >= 0)
+                o_->table.remove_at(at);
+            else
+                o_->table.insert(item, {});
+        });
+        return *this;
+    }
+    const set& operator-=(const set& b) const
+    {
+        if (b.o_ == o_) {
+            clear();
+            return *this;
+        }
+        b.each([&](const T& item) {
+            const std::int64_t at = o_->table.find(item);
+            if (at >= 0)
+                o_->table.remove_at(at);
+        });
+        return *this;
+    }
+
     void trace_fields(Tracer& t) const { t.mark(o_); }
 
+    // Its heap object, and a set of one (a global before its initialisation is null)
+    SetObject<T>* object() const { return o_; }
+    static set of_object(SetObject<T>* o) { return set(o, detail::Adopt{}); }
+
 private:
+    set(SetObject<T>* o, detail::Adopt) : o_(o) {}
     SetObject<T>* o_;
 };
 

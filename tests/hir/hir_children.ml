@@ -7,7 +7,7 @@ open Hir
 
 let loc = Syntax.Ast.no_loc
 let leaf n = mk (Int (Int64.of_int n)) TInt loc
-let var n = { vname = "v" ^ string_of_int n; vty = TInt; vid = n; raw = false; boxed = false; cname_ = ""; vglobal = None; vmaybe = false }
+let var n = { vname = "v" ^ string_of_int n; vty = TInt; vid = n; raw = false; boxed = false; cname_ = ""; vglobal = None; vmaybe = false; vforward = None }
 
 let funcdef : Syntax.Ast.funcdef =
   { fname = "f"; body = []; decorators = []; returns = None; type_params = []; is_async = false;

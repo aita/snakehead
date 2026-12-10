@@ -424,7 +424,11 @@ public:
     friend const list& operator+=(const list& a, const list& b)
     {
         shaded_items(b);   // its elements come into this list
-        a.o_->items.insert(a.o_->items.end(), b.o_->items.begin(), b.o_->items.end());
+        // by index: with b the same list, insert's own range would move under it
+        const std::size_t n = b.o_->items.size();
+        a.o_->items.reserve(a.o_->items.size() + n);
+        for (std::size_t i = 0; i < n; ++i)
+            a.o_->items.push_back(b.o_->items[i]);
         return a;
     }
     friend SNAKEHEAD_INLINE const list& operator*=(const list& a, Int n)

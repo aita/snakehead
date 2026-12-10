@@ -71,7 +71,7 @@ let rec expr (set : S.t) (e : expr) =
       Syntax.Diag.error e.loc "%s may be used before it is assigned" v.vname
   | Closure f ->
     (* read when it is made; a nested function calling itself reads its own cell later *)
-    List.iter (fun (v : var) -> if not (v.boxed && v.vname = f.name) then expr set (mk (Local v) v.vty e.loc)) f.captures
+    List.iter (fun (v : var) -> if not (v.boxed && (v.vname = f.name || v.vforward <> None)) then expr set (mk (Local v) v.vty e.loc)) f.captures
   | Comp (b, _) -> ignore (block [ (set, []) ] b)
   | _ -> List.iter (expr set) (children e)
 

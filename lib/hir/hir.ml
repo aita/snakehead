@@ -253,6 +253,9 @@ and var = {
       (** a module variable the module's top may leave unassigned when a function reads it (on
           some paths only, Check.check_init_order): a flag the top sets with it is tested where
           a function reads it, CPython's NameError where it is not set *)
+  mutable vforward : string option;
+      (** a local of a function that a closure reads before the function assigns it (Check.forward_ref):
+          the hidden name of its flag, set after the assignment and tested by each such read *)
 }
 
 (* -- functions -------------------------------------------------------------------- *)

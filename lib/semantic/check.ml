@@ -750,7 +750,17 @@ and check_name fs loc n =
   match lookup_local fs n with
   | Some v ->
     Option.iter (plain_params loc n) (local_func fs v);
-    local_expr fs v loc
+    let x = local_expr fs v loc in
+    (* a local assigned only after the closure was made (forward_ref): a closure's read of it is
+       CPython's NameError where the assignment has not run yet *)
+    (match v.vforward with
+     | Some flag_name when flag_name <> "" && (match Hashtbl.find_opt fs.vars v.vname with Some w -> w != v | None -> true) -> (
+       match lookup_local fs flag_name with
+       | Some flag ->
+         call_rt (runtime ~fails:true (CFunc "snakehead::free_var")) x.ty loc
+           [ x; mk (Local flag) TBool loc; mk (Str v.vname) TStr loc ]
+       | None -> x)
+     | _ -> x)
   | None ->
     if Hashtbl.mem fs.local_names n && Hashtbl.mem pending_vars n && List.mem n (W.rebound_globals !W.module_body) then
       (* a function may have assigned it through `global` before this line: CPython reads that *)
@@ -816,8 +826,71 @@ and check_name fs loc n =
           (* SPEC.md 4.2: the `as` name is unbound at the end of its clause, as in CPython, where a
              use after it is a NameError (UnboundLocalError in a function) when it runs *)
           error loc "%s is unbound here: an except clause's `as` name is deleted at the end of the clause (CPython raises NameError); assign it to another variable inside the clause" n
+        | _ when forward_ref fs loc n -> check_name fs loc n
         | _ -> cycle_not_ready loc n; error loc "unknown name %s" n)
     end
+
+(* A closure reads [n], a local of an enclosing function that the function assigns only after
+   the closure is made (`def g(): return x` then `x = 5`): CPython reads it when the closure
+   runs. [n] is declared at the read, in a cell, with the type of the first assignment of it
+   after the closure's statement (a literal, `x: T = ...`, or a def). A flag, in a cell too and
+   set after that assignment, tells whether it ran: every read of [n] in a closure tests it
+   (check_name) and is CPython's NameError ("cannot access free variable ...") where it is not
+   set, which no analysis of the calls could replace. Without such an assignment, or one whose
+   type is not known here, the read is rejected, saying why. *)
+and forward_ref fs loc n =
+  let rec up s =
+    match s.outer with
+    | None -> None
+    | Some o ->
+      if s.comp_state <> None then None
+      else if Hashtbl.mem o.local_names n && o.comp_state = None then Some o
+      else up o in
+  match up fs with
+  | None -> false
+  | Some p ->
+    let nope why =
+      error loc "%s is read here by a closure before the enclosing function assigns it, as CPython allows (it reads %s when the closure runs); %s: not supported (assign %s before the closure is made)" n n why n in
+    if p.gen_elt <> None then nope "the function is a generator or async";
+    let body = Array.of_list p.body_ast in
+    let i = ref (-1) in
+    Array.iteri (fun k (s : A.stmt) -> if s.sloc.line <= loc.line then i := k) body;
+    if !i < 0 then nope "the read is outside the function's statements";
+    let i = !i in
+    let assigns (s : A.stmt) = Hashtbl.mem (W.assigned_names [ s ]) n in
+    if assigns body.(i) then nope "the same statement assigns it";
+    let j = ref (-1) in
+    Array.iteri (fun k s -> if !j < 0 && k > i && assigns s then j := k) body;
+    if !j < 0 then nope "no later top-level statement assigns it";
+    let sj = body.(!j) in
+    let ty =
+      let rec lit (e : A.expr) = match e.desc with
+        | A.Constant (A.Int _ | A.Float _ | A.Str _ | A.Bool _) -> true
+        | A.UnaryOp ((A.USub | A.UAdd), x) -> lit x
+        | A.BinOp (a, _, b) -> lit a && lit b
+        | _ -> false in
+      match sj.s with
+      | A.Assign ([ { desc = A.Name m; _ } ], v) when m = n && lit v -> (check_expr p v).ty
+      | A.Assign ([ { desc = A.Name m; _ } ], _) when m = n ->
+        nope "its type is not known here; annotate the assignment (x: T = ...) or assign a literal"
+      | A.AnnAssign ({ desc = A.Name m; _ }, a, Some _, _) when m = n -> ann_ty p.menv a
+      | A.FunctionDef f when f.fname = n ->
+        let a = f.fargs in
+        if f.is_async || W.contains_yield f.body || f.decorators <> [] || a.posonlyargs <> [] || a.vararg <> None || a.kwonlyargs <> []
+           || a.kwarg <> None || a.defaults <> [] || f.type_params <> [] then
+          nope "the function it names is a generator, async, generic, decorated or takes defaults, *args or keyword-only parameters";
+        let pt (x : A.arg) = match x.annotation with Some t -> ann_ty p.menv t | None -> nope "the function it names has unannotated parameters" in
+        let ret = match f.returns with Some r -> ann_ty p.menv r | None -> nope "the function it names has no return annotation" in
+        TFunc (List.map pt a.args, ret)
+      | _ -> nope "its first assignment is not a plain `name = value`, `name: T = value` or def" in
+    let v = declare_var p loc n ty in
+    box p loc v;
+    let fname = Names.hidden ("bound_" ^ n) in
+    let flag = declare_var p loc fname TBool in
+    box p loc flag;
+    v.vforward <- Some fname;
+    flag.vforward <- Some "";
+    true
 
 and check_attribute fs loc (base : A.expr) attr =
   match base.desc with
@@ -1166,6 +1239,7 @@ and check_binop fs loc op (a : expr) (b : expr) =
   | TList x, TList y when op = A.Add && equal_ty x y -> mk (Arith (A.Add, a, b)) a.ty loc
   | TTuple xs, TTuple ys when op = A.Add -> mk (Arith (A.Add, a, b)) (TTuple (xs @ ys)) loc
   | TList _, TInt when op = A.Mult -> mk (Arith (A.Mult, a, b)) a.ty loc
+  | TDict (k, v), TDict (k', v') when op = A.BitOr && equal_ty k k' && equal_ty v v' -> mk (Arith (op, a, b)) a.ty loc
   | TInt, TList _ when op = A.Mult -> mk (Arith (A.Mult, a, b)) b.ty loc
   | TStr, TInt | TInt, TStr when op = A.Mult -> mk (Arith (A.Mult, a, b)) TStr loc
   | TSet x, TSet y when equal_ty x y && (op = A.BitOr || op = A.BitAnd || op = A.Sub || op = A.BitXor) -> mk (Arith (op, a, b)) a.ty loc
@@ -1728,6 +1802,9 @@ and check_call fs ?expected loc (f : A.expr) args kws : expr =
   | A.Name n when global_of fs n = Some (GTyping "third_party_notices") ->
     (* the text of THIRD-PARTY-NOTICES.txt, with what the hosts added (runtime/src/notices.cpp) *)
     call_builtin ThirdPartyNotices TStr loc (simple_args fs loc n args kws 0)
+  | A.Name n when lookup_local fs n = None && not (Hashtbl.mem fs.local_names n) && forward_ref fs loc n ->
+    (* a local function of an enclosing function, defined after this closure (Check.forward_ref) *)
+    check_call fs ?expected loc f args kws
   | A.Name n when builtin_name fs n -> call_builtin_fn fs loc n args kws
   | A.Name n when lookup_local fs n = None && not (Hashtbl.mem fs.local_names n)
                  && (match global_of fs n with Some (GVar { vty = TFunc _; _ }) -> true | _ -> false) ->
@@ -4904,7 +4981,25 @@ and declare_var fs (loc : A.loc) name ty =
     if Hashtbl.mem fs.cells name then box fs loc v;
     v
 
-and check_block fs (body : A.stmt list) = List.concat_map (check_stmt fs) body
+and check_block fs (body : A.stmt list) = List.concat_map (check_stmt_flagged fs) body
+
+(* A statement, then the set of the flag of the local it assigns that a closure reads before
+   it is assigned (forward_ref) *)
+and check_stmt_flagged fs (s : A.stmt) =
+  let out = check_stmt fs s in
+  let bound = match s.s with
+    | A.Assign ([ { desc = A.Name n; _ } ], _) | A.AnnAssign ({ desc = A.Name n; _ }, _, Some _, _) -> Some n
+    | A.FunctionDef f -> Some f.fname
+    | _ -> None in
+  match bound with
+  | None -> out
+  | Some n -> (
+    match Hashtbl.find_opt fs.vars n with
+    | Some { vforward = Some fname; _ } when fname <> "" -> (
+      match Hashtbl.find_opt fs.vars fname with
+      | Some flag -> out @ [ mk_stmt (Assign (flag, mk (Bool true) TBool s.sloc)) s.sloc ]
+      | None -> out)
+    | _ -> out)
 
 and is_self fs (e : A.expr) = match e.desc with A.Name "self" -> fs.self_cls <> None | _ -> false
 
@@ -6732,6 +6827,10 @@ and nested_def fs loc (f : A.funcdef) =
   List.iter (fun n ->
       if List.mem n inner.param_names then error loc "%s is a parameter and nonlocal" n;
       Hashtbl.remove inner.local_names n;
+      (match lookup_local fs n with
+       | Some { vforward = Some _; _ } ->
+         error loc "nonlocal %s: a closure reads %s before the enclosing function assigns it (CPython allows this), and writing it from a closure too is not supported (assign %s before the closures are made)" n n n
+       | _ -> ());
       if lookup_local fs n = None then
         error loc "nonlocal %s: no variable %s assigned before this function in an enclosing function" n n) nonlocals;
   inner.nonlocals <- nonlocals;

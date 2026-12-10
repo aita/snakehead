@@ -37,6 +37,7 @@ let rec narrow_key (x : expr) =
   | Field ({ e = Self; _ }, _, f) -> Some (path_id 0 f.fname)
   | Field (b, _, f) -> Option.map (fun k -> path_id k f.fname) (base_key b)
   | NarrowedAs (y, _, None, _) | NotNone (y, _) -> narrow_key y   (* a narrowed field, tested again *)
+  | Call (Builtin { info = { bcall = CFunc "snakehead::free_var"; _ }; _ }, y :: _, _) -> narrow_key y   (* a closure's read of a local assigned later, tested (Check.forward_ref) *)
   | _ -> None
 
 (* the key of an object a path goes through: also a union narrowed to one member (`x.f` of an

@@ -327,7 +327,7 @@ let cycle_not_ready (loc : Syntax.Ast.loc) n =
 
 let new_var name ty =
   pctx.var_count <- pctx.var_count + 1;
-  { vname = name; vty = ty; vid = pctx.var_count; raw = false; boxed = false; cname_ = Names.cpp name; vglobal = None; vmaybe = false }
+  { vname = name; vty = ty; vid = pctx.var_count; raw = false; boxed = false; cname_ = Names.cpp name; vglobal = None; vmaybe = false; vforward = None }
 
 (* A local, or in a closure an outer local, which the closure then captures. *)
 let rec lookup_local fs name =

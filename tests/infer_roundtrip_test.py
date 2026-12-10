@@ -72,6 +72,7 @@ PROTOCOL_CONFORMANCE = "a class checked against a Protocol before its methods' t
 FUNCTION_VALUES = "a function passed as a value to a builtin (map, filter, sorted's key) before its parameters are known"
 FUNCTION_VALUE_ONLY = "a function only passed as a value to a standard module's function (itertools.accumulate), never called: it is not inferred"
 NEVER_CALLED = "a function the program never calls (its parameters name classes only imported for type checking, which it cannot make): it is not inferred (D7)"
+FORWARD_DEF = "a closure reading a def (or the list of closures) of its enclosing function that comes after it: the def's type must be written, as the later assignment gives the variable its type, so without its hints the read is labelled not supported"
 NESTED_FUNCTIONS ="a nested function (a default from the enclosing scope, or a function value) inference does not fill"
 MATCH_PATTERNS = "match class patterns on a parameter whose type is not yet known"
 NARROWED_UNIONS = "a union, Optional or object hint the body narrows (isinstance, `is None`, match): inference writes the type the calls give, not the union"
@@ -120,6 +121,10 @@ KNOWN_GAPS: dict[str, str] = {
     "tests/cases/any_values.py::total": NARROWED_UNIONS,
     "tests/cases/any_values.py::bump": NARROWED_UNIONS,
     "tests/cases/class_features.py::Item.__post_init__": POST_INIT,
+    "tests/cases/closure_forward_reference.py::Node.__init__": PLACEHOLDER_USE,
+    "tests/cases/closure_forward_reference.py::outer4.b": FORWARD_DEF,
+    "tests/cases/closure_forward_reference.py::mutual.is_odd": FORWARD_DEF,
+    "tests/cases/closure_forward_reference.py::outer5:fs": FORWARD_DEF,
     "tests/cases/closure_cells.py::make_counter.bump": PLACEHOLDER_USE,
     "tests/cases/closure_cells.py::make_counter.peek": PLACEHOLDER_USE,
     "tests/cases/closure_cells.py::fib_memo.fib": PLACEHOLDER_USE,
