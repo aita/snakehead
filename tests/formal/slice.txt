@@ -1,0 +1,9 @@
+total: accepted
+safe_div: accepted
+first: accepted
+greet: outside the slice (a type outside the slice)
+uses_greet: outside the slice (a call of greet, outside the slice)
+main: outside the slice (an expression outside the slice)
+$init: outside the slice (a call of main, outside the slice)
+$start: outside the slice (a call of $init, outside the slice)
+formal: 3 accepted, 0 rejected, 5 outside the slice

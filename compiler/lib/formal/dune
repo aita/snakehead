@@ -1,0 +1,8 @@
+; The typed-HIR checker proved sound in Rocq (formal/), extracted to OCaml, and the bridge from
+; the compiler's HIR to the HIR the proofs are about. formal_checker.ml(i) are generated: see
+; formal/README.md ("The checker on the compiler's HIR").
+(library
+ (name formal)
+ (libraries syntax hir)
+ (flags
+  (:standard -w -a)))

@@ -54,6 +54,8 @@ options:
                      which every call of the program's functions may raise), "noalloc" or where
                      it may allocate
   --escapes          check: print each object made, and whether it lives in its function's frame
+  --formal           check: run the checker proved sound in Rocq (formal/) on each function inside
+                     its HIR slice; exit 1 if it rejects one the compiler accepted
   --checks           check: print each list index that keeps its bounds check, and why (the others
                      are proven in range and compile unchecked)
   --show-inferred    check: print each signature and annotation type inference filled in, with its line
@@ -87,6 +89,7 @@ type opts = {
   mutable ast_compare : bool;
   mutable effects : bool;
   mutable escapes : bool;
+  mutable formal : bool;
   mutable checks : bool;
   mutable args : string list;
   mutable project : string option;
@@ -104,7 +107,7 @@ let jobs_count n =
   | _ -> prerr_endline ("-j takes a number of jobs, not " ^ n); exit 2
 
 let parse_opts args =
-  let o = { file = None; out = None; cc = "clang"; runtime = None; debug = true; release = None; shipping = false; ast_compare = true; effects = false; escapes = false; checks = false; args = []; project = None; explain = false;
+  let o = { file = None; out = None; cc = "clang"; runtime = None; debug = true; release = None; shipping = false; ast_compare = true; effects = false; escapes = false; formal = false; checks = false; args = []; project = None; explain = false;
             modules = None; show_inferred = false; emit_annotated = false; write_record = None; jobs = None } in
   let rec go = function
     | [] -> ()
@@ -120,6 +123,7 @@ let parse_opts args =
     | "--no-ast-compare" :: rest -> o.ast_compare <- false; go rest
     | "--effects" :: rest -> o.effects <- true; go rest
     | "--escapes" :: rest -> o.escapes <- true; go rest
+    | "--formal" :: rest -> o.formal <- true; go rest
     | "--checks" :: rest -> o.checks <- true; go rest
     | "--explain" :: rest -> o.explain <- true; go rest
     | "--timings" :: rest -> Syntax.Timing.enabled := true; go rest
@@ -309,6 +313,11 @@ let () =
       if o.escapes then
         print_string (String.concat "" (List.map (fun l -> l ^ "\n")
           (Semantic.Escape.report (List.map (fun (m : Hir.module_) -> (m.mod_name, if m == p.root then Filename.basename file else m.file)) p.modules))));
+      if o.formal then begin
+        let lines, ok = Formal.Bridge.report p in
+        List.iter print_endline lines;
+        if not ok then exit 1
+      end;
       (* every module's file *)
       (if o.ast_compare then
          let root = Filename.dirname (Driver.Build.find_runtime ?runtime:o.runtime ()) in

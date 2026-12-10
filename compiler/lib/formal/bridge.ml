@@ -1,0 +1,232 @@
+(* The compiler's HIR in the terms of the HIR the Rocq proofs are about (formal/theories), and the
+   verified checker run on it: `snakehead check --formal`.
+
+   The Rocq HIR is a slice of the compiler's: int, bool, None, dataclasses of those fields with
+   `C | None`, module functions, if / while / try and the built-in exceptions it models. A
+   function wholly inside the slice is translated, its locals numbered as the proofs number them
+   (its parameters, then the other locals in the order they appear); one that uses anything
+   else, or calls a function outside the slice, is left out with the reason. The translated
+   functions are checked together: a function the verified checker rejects is one the
+   compiler accepted that the proofs do not cover (the checker is stricter in places, e.g. a
+   handler starts with no narrowing). *)
+
+module F = Formal_checker
+open Hir
+
+exception Outside of string
+
+let outside fmt = Printf.ksprintf (fun s -> raise (Outside s)) fmt
+
+(* The built-in exceptions the slice models, with their bases as the proofs give them. *)
+let excs =
+  [ ("BaseException", F.BaseException, []);
+    ("Exception", F.Exception, [ "BaseException" ]);
+    ("ArithmeticError", F.ArithmeticError, [ "Exception"; "BaseException" ]);
+    ("ZeroDivisionError", F.ZeroDivisionError, [ "ArithmeticError"; "Exception"; "BaseException" ]);
+    ("NameError", F.NameError, [ "Exception"; "BaseException" ]);
+    ("UnboundLocalError", F.UnboundLocalError, [ "NameError"; "Exception"; "BaseException" ]);
+    ("TypeError", F.TypeError, [ "Exception"; "BaseException" ]);
+    ("ValueError", F.ValueError, [ "Exception"; "BaseException" ]) ]
+
+let rec bases (c : cls) = match c.base with Some b -> b.cname :: bases b | None -> []
+
+let exc_of (c : cls) =
+  match List.find_opt (fun (n, _, _) -> n = c.cname) excs with
+  | Some (_, x, bs) when c.cbuiltin && bases c = bs -> x
+  | _ -> outside "the exception class %s" c.cname
+
+let index_of eq x l =
+  let rec go i = function [] -> None | y :: r -> if eq x y then Some i else go (i + 1) r in
+  go 0 l
+
+(* The classes inside the slice: plain dataclasses (no base, no methods, not generic, not a
+   host's) whose fields are all initialised by the generated __init__, in order. *)
+let class_fits (c : cls) =
+  (* (physical comparisons only: a class's records are cyclic) *)
+  c.dataclass && Option.is_none c.base && c.methods = [] && c.tparams = [] && c.targs = []
+  && Option.is_none c.chost
+  && (not c.cbuiltin)
+  && List.length c.fields = List.length c.dfields && List.for_all2 ( == ) c.fields c.dfields
+  && List.for_all (fun (f : field) -> f.fopts.finit && f.fdefault = None) c.fields
+
+type env = { classes : cls list; funcs : func list }
+
+let cls_index env (c : cls) =
+  match index_of ( == ) c env.classes with Some i -> i | None -> outside "the class %s" c.cname
+
+let ty env (t : ty) : F.ty =
+  match t with
+  | TInt -> F.TInt
+  | TBool -> F.TBool
+  | TNone -> F.TNone
+  | TClass c -> F.TClass (cls_index env c)
+  | TOptional (TClass c) -> F.TOptional (cls_index env c)
+  | _ -> outside "a type outside the slice"
+
+let field_index env (c : cls) (f : field) =
+  ignore (cls_index env c);
+  match index_of ( == ) f c.fields with Some i -> i | None -> outside "the field %s" f.fname
+
+(* One function's locals: vid -> number. *)
+type locals = { tbl : (int, int) Hashtbl.t; mutable tys : ty list (* reversed *) }
+
+let local env (ls : locals) (v : var) =
+  if v.vglobal <> None then outside "the module variable %s" v.vname;
+  if v.boxed then outside "the local %s shared with a closure" v.vname;
+  match Hashtbl.find_opt ls.tbl v.vid with
+  | Some i -> i
+  | None ->
+    ignore (ty env v.vty);
+    let i = Hashtbl.length ls.tbl in
+    Hashtbl.add ls.tbl v.vid i;
+    ls.tys <- v.vty :: ls.tys;
+    i
+
+let binop (op : Syntax.Ast.binop) : F.binop =
+  match op with
+  | Add -> F.Add
+  | Sub -> F.Sub
+  | Mult -> F.Mult
+  | FloorDiv -> F.FloorDiv
+  | Mod -> F.Mod
+  | _ -> outside "an operator outside the slice"
+
+let cmpop (op : Syntax.Ast.cmpop) : F.cmpop =
+  match op with
+  | Eq -> F.Eq
+  | NotEq -> F.NotEq
+  | Lt -> F.Lt
+  | LtE -> F.LtE
+  | Gt -> F.Gt
+  | GtE -> F.GtE
+  | _ -> outside "a comparison outside the slice"
+
+(* The arguments of a call: the slice evaluates them in parameter order. *)
+let in_order order = order = List.init (List.length order) Fun.id
+
+let rec expr env ls (x : expr) : F.expr =
+  match x.e with
+  | Int n ->
+    if Int64.compare n (Int64.of_int max_int) > 0 || Int64.compare n (Int64.of_int min_int) < 0 then
+      outside "an integer beyond OCaml's int";
+    F.Int (Int64.to_int n)
+  | Bool b -> F.Bool b
+  | None_ -> F.None_
+  | Local v -> F.Local (local env ls v)
+  | Field (o, c, f) -> F.Field (expr env ls o, cls_index env c, field_index env c f)
+  | Call (Func f, args, order) ->
+    if not (in_order order) then outside "arguments evaluated out of parameter order";
+    (match index_of ( == ) f env.funcs with
+     | Some i -> F.Call (F.Func i, List.map (expr env ls) args)
+     | None -> outside "a call of %s, outside the slice" f.name)
+  | Call (Ctor (c, _), args, order) ->
+    if not (in_order order) then outside "arguments evaluated out of parameter order";
+    F.Call (F.Ctor (cls_index env c), List.map (expr env ls) args)
+  | Arith (op, a, b) when x.ty = TInt -> F.Arith (binop op, expr env ls a, expr env ls b)
+  | Neg a when x.ty = TInt -> F.Neg (expr env ls a)
+  | Not a -> F.Not (expr env ls a)
+  | Compare (op, a, b) when a.ty = TInt && b.ty = TInt -> F.Compare (cmpop op, expr env ls a, expr env ls b)
+  | And l when x.ty = TBool -> chain env ls (fun a b -> F.And (a, b)) l
+  | Or l when x.ty = TBool -> chain env ls (fun a b -> F.Or (a, b)) l
+  | IfExp (c, a, b) -> F.IfExp (expr env ls c, expr env ls a, expr env ls b)
+  | IsNone (a, is_) -> F.IsNone (expr env ls a, is_)
+  | NotNone (a, _) -> F.NotNone (expr env ls a)
+  | _ -> outside "an expression outside the slice"
+
+and chain env ls mk = function
+  | [] -> outside "an empty and/or"
+  | [ a ] -> expr env ls a
+  | a :: r -> mk (expr env ls a) (chain env ls mk r)
+
+(* The slice evaluates `o.f = e` object first, CPython value first: only an object that is a
+   local (so the order cannot show) is taken. *)
+let target env ls (o : expr) =
+  match o.e with Local _ -> expr env ls o | _ -> outside "a field store on an object that is not a local"
+
+let rec stmt env ls (s : stmt) : F.stmt =
+  match s.s with
+  | Assign (v, x) -> F.Assign (local env ls v, expr env ls x)
+  | AugLocal (v, op, x) when v.vty = TInt ->
+    let i = local env ls v in
+    F.Assign (i, F.Arith (binop op, F.Local i, expr env ls x))
+  | SetField (o, c, f, x) -> F.SetField (target env ls o, cls_index env c, field_index env c f, expr env ls x)
+  | AugField (o, c, f, op, x) when f.fty = TInt ->
+    let o' = target env ls o and ci = cls_index env c and fi = field_index env c f in
+    F.SetField (o', ci, fi, F.Arith (binop op, F.Field (o', ci, fi), expr env ls x))
+  | ExprStmt x -> F.ExprStmt (expr env ls x)
+  | If (c, a, b) -> F.If (expr env ls c, block env ls a, block env ls b)
+  | While (c, b) -> F.While (expr env ls c, block env ls b)
+  | Return x -> F.Return (Option.map (expr env ls) x)
+  | Break -> F.Break
+  | Continue -> F.Continue
+  | Pass -> F.Pass
+  | Raise (Some { e = Call (Ctor (c, _), [], _); _ }, None) -> F.Raise (exc_of c)
+  | Raise _ -> outside "a raise outside the slice"
+  | Try (b, hs, o, f) ->
+    let handler (h : handler) =
+      if h.hvar <> None then outside "a handler binding the exception";
+      (List.map exc_of h.hclasses, block env ls h.hbody)
+    in
+    F.Try (block env ls b, List.map handler hs, block env ls o, block env ls f)
+  | _ -> outside "a statement outside the slice"
+
+and block env ls l = List.map (stmt env ls) l
+
+let func env (f : func) : F.func =
+  if f.generator <> None then outside "a generator";
+  if f.extern <> None then outside "a host function";
+  if f.captures <> [] || f.captures_self <> None then outside "a closure";
+  if f.mono <> [] then outside "a generic function";
+  let ls = { tbl = Hashtbl.create 8; tys = [] } in
+  let params =
+    List.map (fun (p : param) ->
+        if p.pkind = VarArgs then outside "a *args parameter";
+        ignore (local env ls p.pvar);
+        ty env p.pty) f.fsig.params
+  in
+  let ret = ty env f.fsig.ret in
+  let body = block env ls f.body in
+  let extra = List.filteri (fun i _ -> i >= List.length params) (List.rev ls.tys) in
+  { F.fparams = params; fextra = List.map (ty env) extra; fret = ret; fbody = body }
+
+type verdict = Accepted | Rejected | Left_out of string
+
+(* Each function of the program with its verdict, in the program's order. *)
+let check (p : program) : (func * verdict) list =
+  let all = program_funcs p in
+  (* the classes whose fields' types are inside the slice, given the classes kept *)
+  let rec settle_classes cs =
+    let env = { classes = cs; funcs = [] } in
+    let ok (c : cls) = List.for_all (fun (f : field) -> match ty env f.fty with _ -> true | exception Outside _ -> false) c.fields in
+    let cs' = List.filter ok cs in
+    if List.length cs' = List.length cs then cs else settle_classes cs'
+  in
+  let classes = settle_classes (List.filter class_fits (program_classes p)) in
+  (* drop the functions outside the slice until the rest only call each other *)
+  let rec settle funcs =
+    let env = { classes; funcs } in
+    let bad = List.filter_map (fun f -> match func env f with _ -> None | exception Outside why -> Some (f, why)) funcs in
+    if bad = [] then (env, funcs) else settle (List.filter (fun f -> not (List.mem_assq f bad)) funcs)
+  in
+  let env, inside = settle all in
+  let translated = List.map (func env) inside in
+  let fp = { F.classes = List.map (fun (c : cls) -> List.map (fun (f : field) -> ty env f.fty) c.fields) classes;
+             funcs = translated } in
+  let sg = F.sigs fp in
+  List.map (fun f ->
+      match index_of ( == ) f inside with
+      | Some i -> (f, if F.check_func fp.classes sg (List.nth translated i) then Accepted else Rejected)
+      | None ->
+        let why = match func env f with _ -> "?" | exception Outside why -> why in
+        (f, Left_out why)) all
+
+let report (p : program) : string list * bool =
+  let vs = check p in
+  let line ((f : func), v) = match v with
+    | Accepted -> f.name ^ ": accepted"
+    | Rejected -> f.name ^ ": REJECTED by the verified checker"
+    | Left_out why -> f.name ^ ": outside the slice (" ^ why ^ ")" in
+  let n k = List.length (List.filter (fun (_, v) -> k v) vs) in
+  let summary = Printf.sprintf "formal: %d accepted, %d rejected, %d outside the slice"
+      (n (( = ) Accepted)) (n (( = ) Rejected)) (n (function Left_out _ -> true | _ -> false)) in
+  (List.map line vs @ [ summary ], n (( = ) Rejected) = 0)
