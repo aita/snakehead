@@ -39,6 +39,8 @@ type key =
   | KInvoke of meth  (* a bound method: self first, then the call's arguments, dispatched *)
   | KPerm of int * int list  (* a function called with its arguments in another order *)
   | KDefault of string  (* object's __eq__ or __ne__, for a class without its own *)
+  | KGenF of func  (* a generator function's resume function: (generator, sent) -> (yielded?, value) *)
+  | KGenM of meth  (* a generator method's *)
   | KDataRepr of cls  (* a dataclass's __repr__ where a field may not be set *)
   | KDataEq of cls  (* its __eq__ *)
 
@@ -52,6 +54,8 @@ let same_key a b =
   | KDcInit c, KDcInit d -> c == d
   | KPerm (f, p), KPerm (g, q) -> f = g && p = q
   | KDefault a, KDefault b -> a = b
+  | KGenF f, KGenF g -> f == g
+  | KGenM m, KGenM n -> m == n
   | KDataRepr c, KDataRepr d | KDataEq c, KDataEq d -> c == d
   | _ -> false
 
@@ -281,6 +285,25 @@ type pre = F.stmt list ref
 
 let push (pre : pre) s = pre := s :: !pre
 let stmts_of (pre : pre) = List.rev !pre
+
+(* Generators. A generator object is a list: its resume function, its state (0 not started,
+   -1 finished, k suspended at the k-th resumption point), then the resume function's locals
+   from 2 on (local i at index i). The resume function takes the generator and the value sent,
+   and gives (True, the value yielded) or (False, the value returned). *)
+let is_gen (t : ty) = match t with TIter _ | TGen _ -> true | _ -> false
+
+let resume_mode (g : F.expr) (mode : F.expr) (v : F.expr) = F.X (F.XCallV, [ F.X (F.XPrim F.PGetItem, [ g; F.Int Z.zero ]); g; mode; v ])
+let resume g sent = resume_mode g (F.Int Z.zero) sent
+let gen_try_states : int list ref = ref []
+
+(* resume functions -> their states inside a try: a generator left there is closed by CPython
+   when it is collected (its handlers and finally run), which this run does not do *)
+let gen_try_table : (int, int list) Hashtbl.t = Hashtbl.create 8
+
+let has_yield (s : stmt) = exists_stmt (fun (s : stmt) -> match s.s with Yield _ | YieldFrom _ -> true | _ -> false) s
+let body_yields (b : stmt list) = List.exists has_yield b
+
+let gen_store_mark = F.ExprStmt (F.X (F.XPrim F.PTuple, [ F.Str (List.map Char.code [ '\000'; 'g'; 's' ]) ]))
 
 let spill ctx pre e = if pure e then e else (let t = fresh ctx in push pre (F.Assign (t, e)); F.Local t)
 
@@ -563,6 +586,11 @@ and call env ctx pre (x : expr) callee args order =
   | Builtin b -> builtin env ctx pre x b args order
 
 and builtin env ctx pre (x : expr) (b : builtin) args order =
+  (* a generator object is a list underneath: a built-in other than these would take it as one *)
+  (match b.bk with
+   | GenOp _ | IterOp "iter" -> ()
+   | _ when List.exists (fun (a : expr) -> is_gen a.ty) args -> outside "a built-in of a generator value (%s)" (bk_name b)
+   | _ -> ());
   let vs () = ordered env ctx pre (fun xs -> xp F.PTuple xs) args order None |> (function F.X (_, xs) -> xs | _ -> assert false) in
   let p op = xp op (vs ()) in
   match (b.bk, args) with
@@ -623,14 +651,48 @@ and builtin env ctx pre (x : expr) (b : builtin) args order =
   | IterOp "enumerate", _ -> p F.PEnumerate
   | IterOp "zip", _ -> p F.PZip
   | IterOp "iter", [ a ] -> expr env ctx pre a
+  | GenOp op, _ -> (
+    let xs = vs () in
+    let g = spill ctx pre (List.hd xs) in
+    let state = xp F.PGetItem [ g; int 1 ] in
+    let stop r = new_exc "StopIteration" [] |> fun _ ->
+      F.IfExp (xp F.PIs [ r; F.None_ ], new_exc "StopIteration" [], new_exc "StopIteration" [ r ]) in
+    let step sent ~dflt =
+      let r = fresh ctx in
+      push pre (F.Assign (r, resume g sent));
+      let v = xp F.PGetItem [ F.Local r; int 1 ] in
+      (match dflt with
+       | None -> push pre (F.If (xp F.PGetItem [ F.Local r; int 0 ], [], [ raise_ (stop v) ])); v
+       | Some d -> F.IfExp (xp F.PGetItem [ F.Local r; int 0 ], v, d)) in
+    match (op, xs) with
+    | "next", [ _ ] -> step F.None_ ~dflt:None
+    | "next_or", [ _; d ] -> let d = spill ctx pre d in step F.None_ ~dflt:(Some d)
+    | "send", [ _; v ] ->
+      let v = spill ctx pre v in
+      push pre (F.If (F.And (xp (F.PCmp F.Eq0) [ state; int 0 ], xp F.PNot [ xp F.PIs [ v; F.None_ ] ]),
+                      [ raise_ (new_exc "TypeError" [ str "can't send non-None value to a just-started generator" ]) ], []));
+      step v ~dflt:None
+    | "close", [ _ ] -> List.iter (push pre) (gen_close ctx g); F.None_
+    | "throw", [ _; e ] ->
+      let e = spill ctx pre e in
+      let r = fresh ctx in
+      push pre (F.Assign (r, resume_mode g (int 1) e));
+      let v = xp F.PGetItem [ F.Local r; int 1 ] in
+      push pre (F.If (xp F.PGetItem [ F.Local r; int 0 ], [], [ raise_ (stop v) ]));
+      v
+    | _ -> outside "the generator operation %s" op)
   | Runtime, _ -> runtime env ctx pre x b args order vs
-  | k, _ -> outside "the built-in %s" (match k with
+  | k, _ -> outside "the built-in %s" (bk_name { b with bk = k })
+
+and bk_name (b : builtin) =
+  match b.bk with
+      | Runtime -> (match b.info.bcall with CFunc f -> f | CMethod m -> "method " ^ m | CForm -> "form")
       | GenOp s -> "generator " ^ s | IterOp s -> "iterator " ^ s | Reflect (s, _) -> "reflect " ^ s
       | RangeLast -> "RangeLast" | FrozenSetOf -> "frozenset" | PowMod -> "pow(a, b, m)" | Hash _ -> "hash"
       | JobSubmit | JobOp _ | ExecutorNew -> "a job" | EnumName | EnumValue | EnumOf _ | EnumNamed _ | EnumAll _ -> "an enum's"
       | StoreFixed _ | WrapFixed _ -> "a fixed-width type's" | RandomRandom | RandomSeed -> "random"
       | ThirdPartyNotices -> "notices" | DictView v -> "dict view " ^ v | Sorted -> "sorted" | AnyIs _ -> "AnyIs"
-      | Narrow _ -> "narrow" | _ -> "(other)")
+      | Narrow _ -> "narrow" | _ -> "(other)"
 
 (* Whether a function may add to a list (directly or through the functions it calls): a key that
    does so during list.sort is outside the translation, as CPython tells such a change from the
@@ -703,6 +765,14 @@ and str_find ctx pre ~rev ~must s t range =
   push pre (F.If (lt (F.Local r) (int 0), (if must then [ raise_ (new_exc "ValueError" [ str "substring not found" ]) ] else []),
                   [ F.Assign (r, add (F.Local r) st) ]));
   F.Local r
+
+(* g.close(): GeneratorExit thrown in, the generator may not yield again *)
+and gen_close ctx (g : F.expr) =
+  let r = fresh ctx in
+  [ F.Try ([ F.Assign (r, resume_mode g (int 1) (new_exc "GeneratorExit" []));
+             F.If (xp F.PGetItem [ F.Local r; int 0 ],
+                   [ raise_ (new_exc "RuntimeError" [ str "generator ignored GeneratorExit" ]) ], []) ],
+           [ ([ xb "GeneratorExit"; xb "StopIteration" ], []) ], [], []) ]
 
 and keyed env ctx pre key xs =
   (* the keys of a sort, max or min: key(x) of each x, in a new list *)
@@ -990,7 +1060,23 @@ and stmt env ctx (s : stmt) : F.stmt list =
     let tmp = fresh ctx and k = fresh ctx in
     let i, copy = loop_var env ctx v in
     fin [ F.Assign (tmp, lst); F.Assign (k, int 0); F.ListLoop (i, tmp, k, copy @ block env ctx body) ]
-  | ForIter _ -> outside "a for over a generator"
+  | ForIter (v, x, body) ->
+    let t = spill ctx pre (expr env ctx pre x) in
+    let t = match t with F.Local _ -> t | _ -> let i = fresh ctx in push pre (F.Assign (i, t)); F.Local i in
+    let r = fresh ctx in
+    let lp = F.While (F.Bool true,
+                      [ F.Assign (r, resume t F.None_);
+                        F.If (xp F.PGetItem [ F.Local r; int 0 ], [], [ F.Break ]);
+                        assign env ctx v (xp F.PGetItem [ F.Local r; int 1 ]) ]
+                      @ block env ctx body) in
+    (* a generator made for the loop alone: CPython closes it as the loop is left (break,
+       return, an exception), when nothing holds it any more *)
+    let fresh_gen = match x.e with
+      | Call ((Func f | Generic (f, _)), _, _) -> f.generator <> None || body_yields f.body
+      | Call ((Method m | GenericMethod (m, _) | Super m), _, _) -> body_yields m.mbody
+      | _ -> false in
+    (* what that close raises is reported as ignored (stderr) and dropped *)
+    if fresh_gen then fin [ F.Try ([ lp ], [], [], [ F.Try (gen_close ctx t, [ ([ xb "BaseException" ], []) ], [], []) ]) ] else fin [ lp ]
   | Return x -> (
     match x with
     | None -> [ F.Return None ]
@@ -1042,6 +1128,311 @@ and stmt env ctx (s : stmt) : F.stmt list =
 
 and block env ctx (ss : stmt list) : F.stmt list = List.concat_map (stmt env ctx) ss
 
+(* A generator's whole list from a value of one (drained): list(g), sorted(g), ... *)
+and drain ctx pre (g : F.expr) =
+  let g = spill ctx pre g in
+  let l = fresh ctx and r = fresh ctx in
+  push pre (F.Assign (l, F.ListLit (F.TNone, [])));
+  push pre (F.While (F.Bool true,
+                     [ F.Assign (r, resume g F.None_);
+                       F.If (xp F.PGetItem [ F.Local r; int 0 ], [], [ F.Break ]);
+                       F.ExprStmt (xp F.PAppend [ F.Local l; xp F.PGetItem [ F.Local r; int 1 ] ]) ]));
+  F.Local l
+
+(* The body of a generator's resume function: the generator in local 0, the value sent in
+   local 1, the generator function's own locals from 2 on ([ctx] has them up to [np]: self,
+   captures, parameters); [wrap] makes the boxed locals' cells, on the first resumption. The
+   body is cut into blocks at each yield and each loop or if around one; a dispatch loop runs
+   the block the state names. A yield inside a try or a with is outside the translation (close()
+   and throw() at such a yield would run handlers). *)
+and gen_body env ctx ~np ~(wrap : F.stmt list) (body : stmt list) : F.stmt list =
+  let g = F.Local 0 and mode = F.Local 1 and value = F.Local 2 in
+  let pc = fresh ctx and susp = fresh ctx in
+  (* blocks, each in a region: the trys (by number) around it, innermost first *)
+  let blocks : (int, F.stmt list * int list) Hashtbl.t = Hashtbl.create 8 in
+  let trys : (int, int list * ((F.exc list * F.stmt list) list) * F.stmt list) Hashtbl.t = Hashtbl.create 4 in
+  let region = ref [] and ntry = ref 0 in
+  let cur = ref (List.rev wrap) and cur_id = ref 0 and cur_region = ref [] and next = ref 0 in
+  let loops = ref [] in
+  let emit ss = cur := List.rev_append ss !cur in
+  let label () = incr next; !next in
+  let jump l = [ F.Assign (pc, int l); F.Continue ] in
+  let start l =
+    Hashtbl.replace blocks !cur_id (List.rev !cur, !cur_region);
+    cur_id := l; cur := []; cur_region := !region in
+  let finish e = [ F.ExprStmt (xp F.PSetItem [ g; int 1; int (-1) ]);
+                   F.Return (Some (xp F.PTuple [ F.Bool false; (match e with Some e -> e | None -> F.None_) ])) ] in
+  let rec remap depth (st : F.stmt) : F.stmt list =
+    let m d = List.concat_map (remap d) in
+    match st with
+    | F.Break when depth = 0 -> (match !loops with (x, _) :: _ -> jump x | [] -> [ st ])
+    | F.Continue when depth = 0 -> (match !loops with (_, c) :: _ -> jump c | [] -> [ st ])
+    | F.Return e -> finish e
+    | F.If (c, a, b) -> [ F.If (c, m depth a, m depth b) ]
+    | F.While (c, b) -> [ F.While (c, m (depth + 1) b) ]
+    | F.ForRange (i, a, b, st', body) -> [ F.ForRange (i, a, b, st', m (depth + 1) body) ]
+    | F.ListLoop (x, t, k, body) -> [ F.ListLoop (x, t, k, m (depth + 1) body) ]
+    | F.Try (b, hs, o, f) -> [ F.Try (m depth b, List.map (fun (c, h) -> (c, m depth h)) hs, m depth o, m depth f) ]
+    | _ -> [ st ] in
+  (* suspending: the locals saved, the state the resumption point's; resumed by throw(), the
+     exception raised there *)
+  let suspend (v : F.expr) =
+    let l = label () in
+    let v = if pure v then v else (let t = fresh ctx in emit [ F.Assign (t, v) ]; F.Local t) in
+    emit [ gen_store_mark; F.ExprStmt (xp F.PSetItem [ g; int 1; int l ]); F.Assign (susp, F.Bool true);
+           F.Return (Some (xp F.PTuple [ F.Bool true; v ])) ];
+    start l;
+    l in
+  let raise_thrown () = emit [ F.If (xp (F.PCmp F.Eq0) [ mode; int 1 ], [ raise_ value ], []) ] in
+  let rec comp (st : stmt) =
+    if not (has_yield st) then emit (List.concat_map (remap 0) (stmt env ctx st))
+    else
+      let pre = ref [] in
+      match st.s with
+      | Yield (e, var) ->
+        let v = expr env ctx pre e in
+        emit (stmts_of pre);
+        ignore (suspend v);
+        raise_thrown ();
+        (match var with Some x -> emit [ assign env ctx x value ] | None -> ())
+      | YieldFrom (e, var) when is_gen e.ty ->
+        (* what is sent or thrown goes on to the generator delegated to *)
+        let t = fresh ctx and sm = fresh ctx and sv = fresh ctx and r = fresh ctx in
+        let v = expr env ctx pre e in
+        emit (stmts_of pre @ [ F.Assign (t, v); F.Assign (sm, int 0); F.Assign (sv, F.None_) ]);
+        let lh = label () and lx = label () in
+        emit (jump lh);
+        start lh;
+        emit [ F.Assign (r, resume_mode (F.Local t) (F.Local sm) (F.Local sv));
+               F.If (xp F.PGetItem [ F.Local r; int 0 ], [],
+                     (match var with Some x -> [ assign env ctx x (xp F.PGetItem [ F.Local r; int 1 ]) ] | None -> []) @ jump lx) ];
+        ignore (suspend (xp F.PGetItem [ F.Local r; int 1 ]));
+        emit (F.Assign (sm, mode) :: F.Assign (sv, value) :: jump lh);
+        start lx
+      | YieldFrom (e, var) ->
+        let t = fresh ctx and k = fresh ctx in
+        let v = expr env ctx pre e in
+        emit (stmts_of pre @ [ F.Assign (t, xp F.PListOf [ v ]); F.Assign (k, int 0) ]);
+        let lh = label () and lx = label () in
+        emit (jump lh);
+        start lh;
+        emit [ F.If (xp (F.PCmp F.Lt0) [ F.Local k; xp F.PLen [ F.Local t ] ], [], jump lx) ];
+        let it = fresh ctx in
+        emit [ F.Assign (it, xp F.PGetItem [ F.Local t; F.Local k ]); F.Assign (k, xp (F.PBin F.Add) [ F.Local k; int 1 ]) ];
+        ignore (suspend (F.Local it));
+        raise_thrown ();
+        emit (jump lh);
+        start lx;
+        (match var with Some x -> emit [ assign env ctx x F.None_ ] | None -> ())
+      | If (c, a, b) ->
+        let c = cond env ctx pre c in
+        let la = label () and lb = label () and lj = label () in
+        emit (stmts_of pre @ [ F.If (c, jump la, jump lb) ]);
+        start la; List.iter comp a; emit (jump lj);
+        start lb; List.iter comp b; emit (jump lj);
+        start lj
+      | While (c, b) ->
+        let lh = label () and lx = label () in
+        emit (jump lh);
+        start lh;
+        let c = cond env ctx pre c in
+        emit (stmts_of pre @ [ F.If (c, [], jump lx) ]);
+        loop lx lh b;
+        emit (jump lh);
+        start lx
+      | ForRange (v, a, b, step, body) ->
+        let a = expr env ctx pre a in
+        let c = fresh ctx and e = fresh ctx in
+        emit (stmts_of pre);
+        emit [ F.Assign (c, a) ];
+        let pre2 = ref [] in
+        let bv = expr env ctx pre2 b in
+        emit (stmts_of pre2 @ [ F.Assign (e, bv) ]);
+        let lh = label () and li = label () and lx = label () in
+        emit (jump lh);
+        start lh;
+        let test = if Int64.compare step 0L > 0 then xp (F.PCmp F.Lt0) [ F.Local c; F.Local e ] else xp (F.PCmp F.Gt0) [ F.Local c; F.Local e ] in
+        emit [ F.If (test, [], jump lx); assign env ctx v (F.Local c) ];
+        loop lx li body;
+        emit (jump li);
+        start li;
+        emit (F.Assign (c, xp (F.PBin F.Add) [ F.Local c; F.Int (Z.of_int64 step) ]) :: jump lh);
+        start lx
+      | ForList (v, x, body) ->
+        let e = expr env ctx pre x in
+        let tmp = fresh ctx and k = fresh ctx in
+        let lst = match x.ty with TList _ -> e | _ -> xp F.PListOf [ e ] in
+        emit (stmts_of pre @ [ F.Assign (tmp, lst); F.Assign (k, int 0) ]);
+        let lh = label () and lx = label () in
+        emit (jump lh);
+        start lh;
+        emit [ F.If (xp (F.PCmp F.Lt0) [ F.Local k; xp F.PLen [ F.Local tmp ] ], [], jump lx);
+               assign env ctx v (xp F.PGetItem [ F.Local tmp; F.Local k ]);
+               F.Assign (k, xp (F.PBin F.Add) [ F.Local k; int 1 ]) ];
+        loop lx lh body;
+        emit (jump lh);
+        start lx
+      | ForIter (v, x, body) ->
+        let t = fresh ctx and r = fresh ctx in
+        let e = expr env ctx pre x in
+        emit (stmts_of pre @ [ F.Assign (t, e) ]);
+        let lh = label () and lx = label () in
+        emit (jump lh);
+        start lh;
+        emit [ F.Assign (r, resume (F.Local t) F.None_);
+               F.If (xp F.PGetItem [ F.Local r; int 0 ], [], jump lx);
+               assign env ctx v (xp F.PGetItem [ F.Local r; int 1 ]) ];
+        loop lx lh body;
+        emit (jump lh);
+        start lx
+      | Try (b, hs, o, f) when f <> [] && (hs <> [] || o <> []) ->
+        (* try/except/else/finally: the finally around a try/except/else *)
+        comp { st with s = Try ([ { st with s = Try (b, hs, o, []) } ], [], [], f) }
+      | Try (b, [], [], f) when body_yields f ->
+        (* a finally that yields: run as a block after the body, which a catch-all enters with
+           the exception held, to raise it again at the finally's end *)
+        let rec escapes depth (s : stmt) =
+          match s.s with
+          | Return _ -> true
+          | Break | Continue -> depth = 0
+          | While (_, b) | ForRange (_, _, _, _, b) | ForList (_, _, b) | ForIter (_, _, b) -> List.exists (escapes (depth + 1)) b
+          | _ -> List.exists (List.exists (escapes depth)) (stmt_blocks s) in
+        if List.exists (escapes 0) b then outside "a yield in a finally whose try is left by break, continue or return";
+        let fe = fresh ctx and act = fresh ctx in
+        let lfin = label () in
+        try_region (fun () -> List.iter comp b; emit (F.Assign (act, int 0) :: jump lfin))
+          (fun _ -> [ ([ xb "BaseException" ], [ F.Assign (fe, F.X (F.XCurExc, [])); F.Assign (act, int 1) ] @ jump lfin) ])
+          (fun () -> []) (fun () -> [])
+          ~extra:(fun lafter ->
+              start lfin;
+              List.iter comp f;
+              emit [ F.If (xp (F.PCmp F.Eq0) [ F.Local act; int 1 ], [ raise_ (F.Local fe) ], []) ];
+              emit (jump lafter))
+      | Try (b, hs, o, f) ->
+        if body_yields o then outside "a yield in a try's else";
+        let later = ref [] in
+        let handler lafter (h : handler) =
+          let hid = fresh ctx in
+          let bind = match h.hvar with Some v -> [ assign env ctx v (F.Local hid) ] | None -> [] in
+          if body_yields h.hbody then begin
+            (* a handler that yields: its body a block after the try, entered with the exception held *)
+            let lh = label () in
+            later := (lh, hid, h) :: !later;
+            (List.map (exc_of_cls env) h.hclasses, (F.Assign (hid, F.X (F.XCurExc, [])) :: bind) @ jump lh)
+          end else begin
+            let saved = ctx.handlers in
+            ctx.handlers <- hid :: saved;
+            let hb = List.concat_map (remap 0) (block env ctx h.hbody) in
+            ctx.handlers <- saved;
+            (List.map (exc_of_cls env) h.hclasses, (F.Assign (hid, F.X (F.XCurExc, [])) :: bind) @ hb @ jump lafter)
+          end in
+        try_region (fun () -> List.iter comp b) (fun lafter -> List.map (handler lafter) hs)
+          (fun () -> List.concat_map (remap 0) (block env ctx f))
+          (fun () -> List.concat_map (remap 0) (block env ctx o))
+          ~extra:(fun lafter ->
+              List.iter (fun (lh, hid, (h : handler)) ->
+                  start lh;
+                  let saved = ctx.handlers in
+                  ctx.handlers <- hid :: saved;
+                  List.iter comp h.hbody;
+                  ctx.handlers <- saved;
+                  emit (jump lafter)) (List.rev !later))
+      | With (m, var, _, exit, body) ->
+        if not (exit_args_only_tested exit) then outside "an __exit__ that reads its exception type or traceback";
+        let mgr = spill ctx pre (expr env ctx pre m) in
+        let mgr = match mgr with F.Local _ -> mgr | _ -> let i = fresh ctx in push pre (F.Assign (i, mgr)); F.Local i in
+        let value = F.X (F.XInvoke (mname env "__enter__"), [ mgr ]) in
+        let hit = fresh ctx and e = fresh ctx and r = fresh ctx in
+        emit (stmts_of pre);
+        emit ((match var with Some v -> [ assign env ctx v value ] | None -> [ F.ExprStmt value ]) @ [ F.Assign (hit, F.Bool false) ]);
+        let call_exit args = F.X (F.XInvoke (mname env "__exit__"), mgr :: args) in
+        try_region (fun () -> List.iter comp body)
+          (fun lafter -> [ ([ xb "BaseException" ],
+                            [ F.Assign (hit, F.Bool true); F.Assign (e, F.X (F.XCurExc, []));
+                              F.Assign (r, call_exit [ F.Local e; F.Local e; str "<traceback>" ]);
+                              F.If (xp F.PTruth [ F.Local r ], [], [ raise_ (F.Local e) ]) ] @ jump lafter) ])
+          (fun () -> [ F.If (F.Local hit, [], [ F.ExprStmt (call_exit [ F.None_; F.None_; F.None_ ]) ]) ])
+          (fun () -> [])
+      | _ -> outside "a yield inside this statement"
+  (* a try's body as a region of blocks, run inside an F.Try that the dispatch enters for any of
+     them; leaving it (a jump out) runs the finally, suspending does not *)
+  and try_region ?(extra = fun _ -> ()) body handlers fin orelse =
+    let t = !ntry in
+    incr ntry;
+    let lbody = label () and lafter = label () in
+    let o = orelse () in
+    let lend = if o <> [] then label () else lafter in
+    emit (jump lbody);
+    region := t :: !region;
+    start lbody;
+    body ();
+    emit (jump lend);
+    region := List.tl !region;
+    let hs' = handlers lafter in
+    let fin = fin () in
+    Hashtbl.replace trys t (!region, hs', fin);
+    extra lafter;
+    if o <> [] then begin
+      start lend;
+      emit o;
+      emit (jump lafter)
+    end;
+    start lafter
+  and loop lx lc b =
+    loops := (lx, lc) :: !loops;
+    List.iter comp b;
+    loops := List.tl !loops in
+  List.iter comp body;
+  emit (finish None);
+  start (-1);
+  let n = ctx.n in
+  let rec fill (st : F.stmt) : F.stmt list =
+    let m = List.concat_map fill in
+    if st = gen_store_mark then List.init (n - 3) (fun i -> F.ExprStmt (xp F.PSetItem [ g; int (i + 3); F.Local (i + 3) ]))
+    else match st with
+      | F.If (c, a, b) -> [ F.If (c, m a, m b) ]
+      | F.While (c, b) -> [ F.While (c, m b) ]
+      | F.ForRange (i, a, b, s', body) -> [ F.ForRange (i, a, b, s', m body) ]
+      | F.ListLoop (x, t, k, body) -> [ F.ListLoop (x, t, k, m body) ]
+      | F.Try (b, hs, o, f) -> [ F.Try (m b, List.map (fun (c, h) -> (c, m h)) hs, m o, m f) ]
+      | _ -> [ st ] in
+  let ids = List.sort Int.compare (Hashtbl.fold (fun k _ acc -> if k >= 0 then k :: acc else acc) blocks []) in
+  (* the dispatch of a region (rg: its trys, innermost first): its own blocks, then for each
+     try directly inside it the F.Try that runs that try's blocks *)
+  let rec dispatch rg ~outer =
+    let own = List.filter (fun k -> snd (Hashtbl.find blocks k) = rg) ids in
+    let inner = Hashtbl.fold (fun t (r, _, _) acc -> if r = rg then t :: acc else acc) trys [] |> List.sort Int.compare in
+    let within t = List.filter (fun k -> let r = snd (Hashtbl.find blocks k) in List.mem t r) ids in
+    let rest = if outer then [ F.Return (Some (xp F.PTuple [ F.Bool false; F.None_ ])) ] else [ F.Break ] in
+    let tries = List.fold_right (fun t rest ->
+        let _, hs, fin = Hashtbl.find trys t in
+        let ks = within t in
+        [ F.If (xp F.PContains [ F.Local pc; xp F.PTuple (List.map int ks) ],
+                [ F.Try ([ F.While (F.Bool true, dispatch (t :: rg) ~outer:false) ], hs, [],
+                         if fin = [] then [] else [ F.If (F.Local susp, [], fin) ]);
+                  F.Continue ],
+                rest) ]) inner rest in
+    List.fold_right (fun k rest ->
+        [ F.If (xp (F.PCmp F.Eq0) [ F.Local pc; int k ], List.concat_map fill (fst (Hashtbl.find blocks k)), rest) ])
+      own tries in
+  let in_try = List.filter (fun k -> snd (Hashtbl.find blocks k) <> []) ids in
+  gen_try_states := in_try;
+  let state = xp F.PGetItem [ g; int 1 ] in
+  (* -2 while it runs *)
+  [ F.If (xp (F.PCmp F.Eq0) [ state; int (-2) ], [ raise_ (new_exc "ValueError" [ str "generator already executing" ]) ], []);
+    F.If (xp (F.PCmp F.Eq0) [ state; int 0 ],
+          [ F.ExprStmt (xp F.PExtend [ g; F.ListLit (F.TNone, List.init (max 0 (n - 3 - np)) (fun _ -> F.None_)) ]) ], []);
+    (* thrown into a generator not started or finished: it ends, the exception raised *)
+    F.If (F.And (xp (F.PCmp F.Eq0) [ mode; int 1 ], F.Or (xp (F.PCmp F.Eq0) [ state; int 0 ], xp (F.PCmp F.Eq0) [ state; int (-1) ])),
+          [ F.ExprStmt (xp F.PSetItem [ g; int 1; int (-1) ]); raise_ value ], []) ]
+  @ List.init (n - 3) (fun i -> F.Assign (i + 3, xp F.PGetItem [ g; int (i + 3) ]))
+  @ [ F.If (xp (F.PCmp F.Eq0) [ state; int (-1) ], [ F.Return (Some (xp F.PTuple [ F.Bool false; F.None_ ])) ], []);
+      F.Assign (pc, state);
+      F.Assign (susp, F.Bool false);
+      F.ExprStmt (xp F.PSetItem [ g; int 1; int (-2) ]);
+      F.Try ([ F.While (F.Bool true, dispatch [] ~outer:true) ],
+             [ ([ xb "BaseException" ], [ F.ExprStmt (xp F.PSetItem [ g; int 1; int (-1) ]); raise_ (F.X (F.XCurExc, [])) ]) ], [], []) ]
+
 (* The function running a class's __init__ on an object (the object first). *)
 and init_fn ?(targs = []) env (c : cls) =
   match List.find_opt (fun (m : meth) -> m.mname = "__init__") c.methods with
@@ -1083,6 +1474,19 @@ let func_body env ctx ~(caps : var list) (params : var list) (body : stmt list) 
   let wrap = List.map (fun (v : var) -> let i = local ctx v in F.Assign (i, F.ListLit (F.TNone, [ F.Local i ]))) own_boxed
              @ List.map (fun (v : var) -> F.Assign (local ctx v, F.ListLit (F.TNone, [ F.None_ ]))) others in
   { F.fparams = List.init nparams (fun _ -> F.TNone); fextra = List.init (ctx.n - nparams) (fun _ -> F.TNone); fret = F.TNone; fbody = wrap @ body }
+
+(* A generator's resume function (gen_body), its locals set out as func_body's. *)
+let gen_func env ctx ~(caps : var list) (params : var list) (body : stmt list) =
+  List.iter (fun v -> ignore (local ctx v)) caps;
+  List.iter (fun v -> ignore (local ctx v)) params;
+  let np = ctx.n - 3 in
+  let own_boxed = List.filter (fun (v : var) -> v.boxed) params in
+  let others = boxed_locals (caps @ params) body in
+  List.iter (fun v -> ignore (local ctx v)) others;
+  let wrap = List.map (fun (v : var) -> let i = local ctx v in F.Assign (i, F.ListLit (F.TNone, [ F.Local i ]))) own_boxed
+             @ List.map (fun (v : var) -> F.Assign (local ctx v, F.ListLit (F.TNone, [ F.None_ ]))) others in
+  let fbody = gen_body env ctx ~np ~wrap body in
+  { F.fparams = [ F.TNone; F.TNone; F.TNone ]; fextra = List.init (ctx.n - 3) (fun _ -> F.TNone); fret = F.TNone; fbody }
 
 let generated_body env (m : meth) : F.func =
   let c = canon m.mcls in
@@ -1130,13 +1534,36 @@ let guarded env (fn : func) (f : F.func) : F.func =
 let rec translate env (k : key) : F.func =
   match k with
   | KFunc f -> counted env (guarded env f (translate_plain env k))
-  | KMeth _ | KDcInit _ -> counted env (translate_plain env k)
+  | KMeth _ | KDcInit _ | KGenF _ | KGenM _ -> counted env (translate_plain env k)
   | _ -> translate_plain env k
 
 and translate_plain env (k : key) : F.func =
   match k with
+  | KFunc f when f.generator <> None || body_yields f.body ->
+    (* making the generator: its resume function, state 0, the arguments *)
+    let np = (if f.captures_self <> None then 1 else 0) + List.length f.captures + List.length f.fsig.params in
+    { F.fparams = List.init np (fun _ -> F.TNone); fextra = []; fret = F.TNone;
+      fbody = [ F.Return (Some (F.ListLit (F.TNone, F.X (F.XFn (fidx env (KGenF f)), []) :: int 0 :: F.None_ :: List.init np (fun i -> F.Local i)))) ] }
+  | KGenF f ->
+    let ctx = new_ctx (if f.captures_self <> None then Some 3 else None) in
+    ignore (fresh ctx); ignore (fresh ctx); ignore (fresh ctx);
+    if f.captures_self <> None then ignore (fresh ctx);
+    ctx.varargs <- varargs_of f.fsig;
+    let r = gen_func env ctx ~caps:f.captures (param_vars f.fsig) f.body in
+    Hashtbl.replace gen_try_table (fidx env k) !gen_try_states;
+    r
+  | KMeth m when m.mhost = None && not (generated m) && body_yields m.mbody ->
+    let np = 1 + List.length m.msig.params in
+    { F.fparams = List.init np (fun _ -> F.TNone); fextra = []; fret = F.TNone;
+      fbody = [ F.Return (Some (F.ListLit (F.TNone, F.X (F.XFn (fidx env (KGenM m)), []) :: int 0 :: F.None_ :: List.init np (fun i -> F.Local i)))) ] }
+  | KGenM m ->
+    let ctx = new_ctx (Some 3) in
+    ignore (fresh ctx); ignore (fresh ctx); ignore (fresh ctx); ignore (fresh ctx);
+    ctx.varargs <- varargs_of m.msig;
+    let r = gen_func env ctx ~caps:[] (param_vars m.msig) m.mbody in
+    Hashtbl.replace gen_try_table (fidx env k) !gen_try_states;
+    r
   | KFunc f ->
-    if f.generator <> None then outside "a generator";
     if f.extern <> None then outside "a host function";
     let ctx = new_ctx (if f.captures_self <> None then Some 0 else None) in
     if f.captures_self <> None then ignore (fresh ctx);
@@ -1376,7 +1803,15 @@ let run (p : program) : string * outcome =
                               (String.concat "" (List.map (dump_s "  ") f.fbody)))) fp.funcs;
         let printed (h : F.heap) =
           List.iter (fun vs -> List.iter (fun v -> match F.text v with Some s -> Buffer.add_string buf (Runtime.utf_8 s) | None -> ()) vs) (List.rev h.out) in
+        let left_in_try (h : F.heap) =
+          List.exists (fun (o : F.obj) -> match o with
+              | F.OList _, F.VFun (f, _) :: F.VInt k :: _ ->
+                (match Hashtbl.find_opt gen_try_table f with Some ks -> List.mem (Z.to_int k) ks | None -> false)
+              | _ -> false) h.F.objs in
+        let closed_late = Not_run "a generator left suspended inside a try (CPython runs its handlers or finally when it is collected)" in
         (match F.call fp max_int entry [] F.empty_heap with
+         | F.Ok (_, h) when left_in_try h -> closed_late
+         | F.Exn (_, h) when left_in_try h -> closed_late
          | F.Ok (_, h) -> printed h; Finished
          | F.Exn (x, h) ->
            printed h;
