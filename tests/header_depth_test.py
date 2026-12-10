@@ -123,7 +123,8 @@ def layout(snakehead: Path, cc: str, work: Path) -> list[str]:
             continue
         hpp = next(out.rglob("mod_1.hpp")).read_text(encoding="utf-8")
         cpp = next(out.rglob("mod_1.cpp")).read_text(encoding="utf-8")
-        body_in_header = re.search(r"depth\(\)[^;{]*\{\s*return 1;", hpp) is not None
+        # (the body opens with its frame: a Function and the SNK_ macros, before the return)
+        body_in_header = re.search(r"depth\(\)[^;{]*\{(?:[^{}]|\{[^{}]*\})*?return 1;", hpp) is not None
         defined_in_source = re.search(r"Link1::depth\(\)", cpp) is not None
         what = (f"{profile} --cc {cc}: Link1::depth is " + ("in the header" if body_in_header else "not in the header")
                 + (" and defined in the source" if defined_in_source else " and not defined in the source"))
