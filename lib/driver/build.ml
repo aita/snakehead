@@ -529,8 +529,6 @@ let runtime_pch ?runtime_time (t : Toolchain.t) ~runtime ~defines ~dir =
        #include \"snakehead/snakehead.hpp\"\n\
        #include \"snakehead/check.hpp\"\n\
        #include \"snakehead/class/class.hpp\"\n" in
-    let src = Filename.concat dir "snakehead-pch.hpp" in
-    write_if_changed src preamble;
     let pch = Filename.concat dir "snakehead-pch.pch" in
     let key = Summary.digest (String.concat "\n"
         [ "pch 1"; Toolchain.flags_key t; "runtime " ^ norm_path runtime;
@@ -541,6 +539,13 @@ let runtime_pch ?runtime_time (t : Toolchain.t) ~runtime ~defines ~dir =
     let cache = match cache_root () with
       | Some r -> Some (Filename.concat (Filename.concat r "pch") (String.sub key 0 24))
       | None -> None in
+    (* the header the PCH is compiled from stays where the PCH is cached: a PCH records the path of its
+       source and clang refuses it once that file is gone, which a build directory (or a temporary one)
+       does not survive *)
+    let src = match cache with
+      | Some c -> Toolchain.mkdir_p c; Filename.concat c "snakehead-pch.hpp"
+      | None -> Filename.concat dir "snakehead-pch.hpp" in
+    write_if_changed src preamble;
     let publish () =
       match cache with Some c -> copy_file_atomic pch (Filename.concat c "snakehead-pch.pch") | None -> () in
     if not (usable ()) then begin
