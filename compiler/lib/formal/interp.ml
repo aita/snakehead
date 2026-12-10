@@ -18,6 +18,9 @@ let zint n = Z.of_int n
 
 (* -- the program's tables -------------------------------------------------------------- *)
 
+(* The program's path as the command line gave it: sys.argv[0]. *)
+let program_path = ref ""
+
 let canon (c : cls) = match c.origin with Some o -> o | None -> c
 
 let exc_index name =
@@ -31,7 +34,7 @@ let xb name = F.XB (exc_no name)
 type key =
   | KFunc of func
   | KMeth of meth
-  | KCtor of cls * int  (* the class's constructor, by its arity *)
+  | KCtor of cls * int * int option * ty list  (* the class's constructor, by its arity; an exception's leading args; the instance's type arguments *)
   | KDcInit of cls  (* a dataclass's generated __init__ *)
   | KInvoke of meth  (* a bound method: self first, then the call's arguments, dispatched *)
   | KPerm of int * int list  (* a function called with its arguments in another order *)
@@ -39,11 +42,13 @@ type key =
   | KDataRepr of cls  (* a dataclass's __repr__ where a field may not be set *)
   | KDataEq of cls  (* its __eq__ *)
 
+let same_tys a b = List.length a = List.length b && List.for_all2 equal_ty a b
+
 let same_key a b =
   match (a, b) with
   | KFunc f, KFunc g -> f == g
   | KMeth m, KMeth n | KInvoke m, KInvoke n -> m == n
-  | KCtor (c, n), KCtor (d, k) -> c == d && n = k
+  | KCtor (c, n, a, ts), KCtor (d, k, b, us) -> c == d && n = k && a = b && same_tys ts us
   | KDcInit c, KDcInit d -> c == d
   | KPerm (f, p), KPerm (g, q) -> f = g && p = q
   | KDefault a, KDefault b -> a = b
@@ -124,13 +129,15 @@ let global env (v : var) =
 let rec subtree (c : cls) = c :: List.concat_map (fun k -> subtree (canon k)) c.subclasses
 
 (* A class (or one deriving from it, or a base) with its own __eq__: CPython's == calls it. *)
-let rec user_eq (t : ty) =
+let rec user_eq ?(seen = []) (t : ty) =
+  let user_eq = user_eq ~seen in
   match t with
   | TClass c ->
     let c = canon c in
-    List.exists (fun (k : cls) -> List.exists (fun (m : meth) -> List.mem m.mname [ "__eq__"; "__ne__" ] && m.mast.body <> []) k.methods
-                                  || (hierarchy_unset k && List.exists (fun (d : cls) -> d.dataclass && d.deq) (user_mro k)))
-      (user_mro c @ subtree c)
+    (not (List.memq c seen))
+    && List.exists (fun (k : cls) -> List.exists (fun (m : meth) -> List.mem m.mname [ "__eq__"; "__ne__" ] && m.mast.body <> []) k.methods
+                                     || data_eq_custom ~seen:(c :: seen) k)
+         (user_mro c @ subtree c)
   | TOptional t -> user_eq t
   | TList t | TSet t | TFrozenSet t | TTupleOf t -> user_eq t
   | TDict (k, v) -> user_eq k || user_eq v
@@ -138,12 +145,43 @@ let rec user_eq (t : ty) =
   | TAny -> true
   | _ -> false
 
-let same_tys a b = List.length a = List.length b && List.for_all2 equal_ty a b
-let mono (f : func) tys = match List.find_opt (fun (ts, _) -> same_tys ts tys) f.mono with Some (_, g) -> g | None -> f
+(* A dataclass's generated __eq__ that the interpreter writes out (KDataEq): where a field may
+   not be set, or a compared field's own == is a user's. *)
+and data_eq_custom ?(seen = []) (k : cls) =
+  match List.find_opt (fun (d : cls) -> d.dataclass && d.deq) (user_mro k) with
+  | None -> false
+  | Some d ->
+    hierarchy_unset k
+    || List.exists (fun (f : field) -> f.fopts.fcompare && user_eq ~seen f.fty) d.dfields
+
+(* The type arguments of a function's constrained parameters (its instances' keys): a parameter
+   with constraints (T: (int, float)), not a bound. *)
+let constrained_args (tps : Syntax.Ast.type_param list) tys =
+  if List.length tps <> List.length tys then tys
+  else List.concat (List.map2 (fun (t : Syntax.Ast.type_param) ty ->
+      match t.tbound with Some { desc = Syntax.Ast.Tuple _; _ } -> [ ty ] | _ -> []) tps tys)
+
+let mono (f : func) tys =
+  if f.mono = [] then f
+  else
+    let pick ts = List.find_opt (fun (ks, _) -> same_tys ks ts) f.mono in
+    match pick tys with
+    | Some (_, g) -> g
+    | None -> (
+      match pick (constrained_args f.fast.type_params tys) with
+      | Some (_, g) -> g
+      | None -> outside "a constrained function's instance")
 let mono_m (m : meth) tys =
-  match List.find_opt (fun (ts, _) -> same_tys ts tys) m.mmono with
-  | Some (_, n) -> n
-  | None -> if m.mmono = [] then m else outside "a constrained method's instance"
+  let pick ts = List.find_opt (fun (ks, _) -> same_tys ks ts) m.mmono in
+  let ctps = (canon m.mcls).tparams and mtps = m.mast.type_params in
+  let nc = List.length ctps in
+  let cls_tys = List.filteri (fun i _ -> i < nc) tys and own = List.filteri (fun i _ -> i >= nc) tys in
+  let tries = [ tys; cls_tys @ constrained_args mtps own; constrained_args ctps cls_tys @ constrained_args mtps own;
+                constrained_args mtps own ] in
+  if m.mmono = [] then m
+  else match List.find_map pick tries with
+    | Some (_, n) -> n
+    | None -> outside "a constrained method's instance"
 
 let rec find_method (c : cls) name =
   match List.find_opt (fun (m : meth) -> m.mname = name) c.methods with
@@ -271,6 +309,9 @@ let rec expr env ctx (pre : pre) (x : expr) : F.expr =
   | Local v -> read_var env ctx v
   | Const k -> (
     match k.kruntime with
+    | Some SysArgv ->
+      (* the program's path as the command named it, as CPython's sys.argv (no arguments) *)
+      F.ListLit (F.TNone, [ str !program_path ])
     | Some _ -> outside "the runtime's constant %s" k.kname
     | None -> expr env ctx pre k.kvalue)
   | Self -> (match ctx.self with Some i -> F.Local i | None -> outside "self outside a method")
@@ -516,7 +557,9 @@ and call env ctx pre (x : expr) callee args order =
       ordered env ctx pre (fun xs -> F.X (F.XInvoke (mname env m.mname), xs)) args order None
     else direct (KMeth m)
   | Super m -> direct (KMeth m)
-  | Ctor (c, _) -> direct (KCtor (canon c, List.length args))
+  | Ctor (c, site) ->
+    let lead = match Hashtbl.find_opt exception_sites site with Some (Leading k) -> Some k | _ -> None in
+    direct (KCtor (canon c, List.length args, lead, c.targs))
   | Builtin b -> builtin env ctx pre x b args order
 
 and builtin env ctx pre (x : expr) (b : builtin) args order =
@@ -540,7 +583,10 @@ and builtin env ctx pre (x : expr) (b : builtin) args order =
   | DictView "keys", _ -> p F.PKeys
   | DictView "values", _ -> p F.PValues
   | DictView "items", _ -> p F.PItems
-  | Contains _, [ c; _ ] when user_eq c.ty -> outside "in of values with a user __eq__"
+  | Contains neg, [ c; v ] when user_eq c.ty -> (
+    match exprs env ctx pre [ v; c ] with
+    | [ v; cv ] -> let t = user_search env ctx pre `Contains c.ty cv v in if neg then xp F.PNot [ t ] else t
+    | _ -> assert false)
   | Contains neg, _ ->
     (* container, x; x evaluated first *)
     let c, v = match args with [ c; v ] -> (c, v) | _ -> outside "in" in
@@ -586,6 +632,78 @@ and builtin env ctx pre (x : expr) (b : builtin) args order =
       | ThirdPartyNotices -> "notices" | DictView v -> "dict view " ^ v | Sorted -> "sorted" | AnyIs _ -> "AnyIs"
       | Narrow _ -> "narrow" | _ -> "(other)")
 
+(* Whether a function may add to a list (directly or through the functions it calls): a key that
+   does so during list.sort is outside the translation, as CPython tells such a change from the
+   list's allocation, even where the list is empty again after it. *)
+and may_grow_lists ?(depth = 3) (f : func) =
+  depth > 0
+  && List.exists (fun (x : expr) ->
+         exists_expr (fun (y : expr) ->
+             match y.e with
+             | Call (Builtin { info = { bcall = CMethod ("append" | "insert" | "extend" | "push_back"); _ }; _ }, _, _) -> true
+             | Call ((Func g | Generic (g, _)), _, _) -> g != f && may_grow_lists ~depth:(depth - 1) g
+             | Call (Method _, _, _) | Call (Super _, _, _) -> true
+             | Closure g -> g != f && may_grow_lists ~depth:(depth - 1) g
+             | _ -> false) x) (block_exprs f.body)
+
+(* x in a list, list.index(x), list.count(x) where == is a user's: CPython's item == x for each
+   item (identity first), the item on the left. *)
+and user_search env ctx pre kind (cty : ty) (c : F.expr) (x : F.expr) =
+  (match cty with
+   | TList (TClass _ | TOptional (TClass _)) -> ()
+   | _ -> outside "a search of values with a user __eq__ in a %s" (match cty with TList _ -> "list of those" | _ -> "container"));
+  let c = spill ctx pre c and x = spill ctx pre x in
+  let r = fresh ctx and it = fresh ctx and k = fresh ctx and n = fresh ctx in
+  push pre (F.Assign (r, match kind with `Contains -> F.Bool false | `Index -> int (-1) | `Count -> int 0));
+  push pre (F.Assign (n, int 0));
+  push pre (F.Assign (k, int 0));
+  let hit = F.Or (xp F.PIs [ F.Local it; x ],
+                  F.IfExp (xp F.PIs [ F.Local it; F.None_ ], F.Bool false,
+                           xp F.PTruth [ F.X (F.XInvoke (mname env "__eq__"), [ F.Local it; x ]) ])) in
+  let on_hit = match kind with
+    | `Contains -> [ F.Assign (r, F.Bool true); F.Break ]
+    | `Index -> [ F.Assign (r, F.Local n); F.Break ]
+    | `Count -> [ F.Assign (r, xp (F.PBin F.Add) [ F.Local r; int 1 ]) ] in
+  let cl = fresh ctx in
+  push pre (F.Assign (cl, c));
+  push pre (F.ListLoop (it, cl, k, [ F.If (hit, on_hit, []); F.Assign (n, xp (F.PBin F.Add) [ F.Local n; int 1 ]) ]));
+  (match kind with
+   | `Index -> push pre (F.If (xp (F.PCmp F.Eq0) [ F.Local r; int (-1) ],
+                               [ raise_ (new_exc "ValueError" [ str "list.index(x): x not in list" ]) ], []))
+   | _ -> ());
+  F.Local r
+
+(* s.find(t, start, end) and its kin: t in s[start:end], at its index in s; -1 (or index's
+   ValueError) where it is not, or where start is past end or past the str. *)
+and str_find ctx pre ~rev ~must s t range =
+  let s = spill ctx pre s and t = spill ctx pre t in
+  let n = spill ctx pre (xp F.PLen [ s ]) in
+  let lt a b = xp (F.PCmp F.Lt0) [ a; b ] and add a b = xp (F.PBin F.Add) [ a; b ] in
+  let norm v ~dflt =
+    match v with
+    | None -> dflt
+    | Some v ->
+      let v = spill ctx pre v in
+      spill ctx pre (F.IfExp (xp F.PIs [ v; F.None_ ], dflt,
+                              F.IfExp (lt v (int 0), F.IfExp (lt (add n v) (int 0), int 0, add n v),
+                                       F.IfExp (lt n v, n, v)))) in
+  let start_raw = match range with a :: _ -> Some a | [] -> None in
+  let st = match start_raw with
+    | None -> int 0
+    | Some a ->
+      let a = spill ctx pre a in
+      (* past the end stays past it: start > len gives -1 *)
+      spill ctx pre (F.IfExp (xp F.PIs [ a; F.None_ ], int 0,
+                              F.IfExp (lt a (int 0), F.IfExp (lt (add n a) (int 0), int 0, add n a), a))) in
+  let en = norm (match range with [ _; b ] -> Some b | _ -> None) ~dflt:n in
+  let sub = xp F.PSlice [ s; st; en; F.None_ ] in
+  let r = fresh ctx in
+  push pre (F.Assign (r, F.IfExp (F.Or (lt n st, lt en st), int (-1),
+                                  xp F.PFind [ sub; t; F.Bool rev ])));
+  push pre (F.If (lt (F.Local r) (int 0), (if must then [ raise_ (new_exc "ValueError" [ str "substring not found" ]) ] else []),
+                  [ F.Assign (r, add (F.Local r) st) ]));
+  F.Local r
+
 and keyed env ctx pre key xs =
   (* the keys of a sort, max or min: key(x) of each x, in a new list *)
   let xs = spill ctx pre xs and key = spill ctx pre key in
@@ -605,7 +723,11 @@ and runtime env ctx pre (x : expr) (b : builtin) args order vs =
     if String.starts_with ~prefix:excw fn then
       let name = String.sub fn (String.length excw) (String.length fn - String.length excw - 1) in
       F.X (F.XExc (xb name), vs ())
-    else if user_eq recv_ty && List.mem fn [ "snakehead::py_contains"; "snakehead::py_index"; "snakehead::py_count"; "snakehead::py_remove" ] then
+    else if user_eq recv_ty && List.mem fn [ "snakehead::py_contains"; "snakehead::py_index"; "snakehead::py_count" ] then
+      match vs () with
+      | [ c; v ] -> user_search env ctx pre (match fn with "snakehead::py_contains" -> `Contains | "snakehead::py_index" -> `Index | _ -> `Count) recv_ty c v
+      | _ -> outside "%s of values with a user __eq__" fn
+    else if user_eq recv_ty && fn = "snakehead::py_remove" then
       outside "%s of values with a user __eq__" fn
     else if fn = "snakehead::type_attr_name" then
       match args with
@@ -679,6 +801,9 @@ and runtime env ctx pre (x : expr) (b : builtin) args order vs =
     | "index", _, [ c; v ] -> xp F.PIndexOf [ c; v ]
     | "find", TStr, [ s; t ] -> xp F.PFind [ s; t; F.Bool false ]
     | "rfind", TStr, [ s; t ] -> xp F.PFind [ s; t; F.Bool true ]
+    | ("find" | "rfind" | "index" | "rindex"), TStr, s :: t :: range ->
+      str_find ctx pre ~rev:(m = "rfind" || m = "rindex") ~must:(m = "index" || m = "rindex") s t range
+    | "chars", TStr, [ s ] -> xp F.PListOf [ s ]
     | "count", _, [ c; v ] -> xp F.PCount [ c; v ]
     | "clear", _, _ -> xp F.PClear xs
     | "add", _, _ -> xp F.PAdd xs
@@ -693,8 +818,28 @@ and runtime env ctx pre (x : expr) (b : builtin) args order vs =
     | "sort", _, [ l ] -> xp F.PSort [ l; F.Bool false ]
     | "sort", _, [ l; r ] -> xp F.PSort [ l; r ]
     | "sort_by", _, l :: key :: r ->
-      let ks, l = keyed env ctx pre key l in
-      xp F.PSort [ l; ks; (match r with [ r ] -> r | _ -> F.Bool false) ]
+      (match args with
+       | _ :: { e = Closure f | FuncRef f; _ } :: _ when may_grow_lists f -> outside "a sort key that may add to a list"
+       | _ :: { e = Closure _ | FuncRef _; _ } :: _ -> ()
+       | _ -> outside "a sort key of another kind");
+      (* CPython empties the list while the keys are computed: a key reading it sees it empty;
+         what a key leaves in it means the list was changed (ValueError, the list sorted) *)
+      let l = spill ctx pre l in
+      let items = fresh ctx in
+      push pre (F.Assign (items, xp F.PListOf [ l ]));
+      push pre (F.ExprStmt (xp F.PClear [ l ]));
+      let ks = fresh ctx in
+      let restore = [ F.ExprStmt (xp F.PClear [ l ]); F.ExprStmt (xp F.PExtend [ l; F.Local items ]) ] in
+      let sub = ref [] in
+      let kl, _ = keyed env ctx sub key (F.Local items) in
+      push pre (F.Try (stmts_of sub @ [ F.Assign (ks, kl) ],
+                       [ ([ xb "BaseException" ], restore @ [ raise_ (F.X (F.XCurExc, [])) ]) ], [], []));
+      let changed = fresh ctx in
+      push pre (F.Assign (changed, xp (F.PCmp F.NotEq) [ xp F.PLen [ l ]; int 0 ]));
+      push pre (F.ExprStmt (xp F.PSort [ F.Local items; F.Local ks; (match r with [ r ] -> r | _ -> F.Bool false) ]));
+      List.iter (push pre) restore;
+      push pre (F.If (F.Local changed, [ raise_ (new_exc "ValueError" [ str "list modified during sort" ]) ], []));
+      F.None_
     | "get", _, [ d; k; v ] -> xp F.PDGet [ d; k; v ]
     | "get_or_none", _, [ d; k ] -> xp F.PDGet [ d; k; F.None_ ]
     | ("strip" | "lstrip" | "rstrip"), _, s :: r ->
@@ -734,6 +879,21 @@ and runtime env ctx pre (x : expr) (b : builtin) args order vs =
   | CForm -> outside "a built-in the lowering writes"
 
 (* -- statements ----------------------------------------------------------------------- *)
+
+(* Whether an __exit__ uses its exception type and traceback parameters only in `is None` tests. *)
+and exit_args_only_tested (m : meth) =
+  match m.msig.params with
+  | [ t; _; tb ] ->
+    let watched (v : var) = v.vid = t.pvar.vid || v.vid = tb.pvar.vid in
+    let all = ref 0 and tested = ref 0 in
+    List.iter (iter_expr (fun (x : expr) ->
+        match x.e with
+        | Local v when watched v -> incr all
+        | IsNone ({ e = Local v; _ }, _) when watched v -> incr tested
+        | Compare ((Is | IsNot), { e = Local v; _ }, { e = None_; _ }) when watched v -> incr tested
+        | _ -> ())) (block_exprs m.mbody);
+    !all = !tested
+  | _ -> false
 
 and assign env ctx (v : var) (e : F.expr) : F.stmt =
   if v.vglobal <> None then F.SetGlobal (global env v, e)
@@ -821,7 +981,11 @@ and stmt env ctx (s : stmt) : F.stmt list =
     let e = expr env ctx pre x in
     let lst = match (x.ty, x.e) with
       | TList _, Local v when not (List.mem v.vid ctx.varargs) -> e
-      | TList _, (Field _ | Call _ | ListLit _ | Self | Comp _ | Index _) -> e
+      | TList _, (ListLit _ | Comp _) -> e
+      | TList _, _ ->
+        (* a list as it is (changes during the loop are seen); a tuple the type calls a list (args) *)
+        let v = spill ctx pre e in
+        F.IfExp (xp (F.PTypeIs 5) [ v ], v, xp F.PListOf [ v ])
       | _ -> xp F.PListOf [ e ] in
     let tmp = fresh ctx and k = fresh ctx in
     let i, copy = loop_var env ctx v in
@@ -850,7 +1014,23 @@ and stmt env ctx (s : stmt) : F.stmt list =
       ctx.handlers <- saved;
       (List.map (exc_of_cls env) h.hclasses, (F.Assign (hid, F.X (F.XCurExc, [])) :: bind) @ body) in
     [ F.Try (block env ctx b, List.map handler hs, block env ctx o, block env ctx f) ]
-  | With _ -> outside "a with statement"
+  | With (m, var, enter, exit, body) ->
+    (* PEP 343: __exit__ gets the exception as its type too, and a stand-in traceback: an
+       __exit__ that does more with them than test for None is outside the translation *)
+    if not (exit_args_only_tested exit) then outside "an __exit__ that reads its exception type or traceback";
+    let mgr = spill ctx pre (expr env ctx pre m) in
+    ignore enter;
+    let value = F.X (F.XInvoke (mname env "__enter__"), [ mgr ]) in
+    let hit = fresh ctx and e = fresh ctx and r = fresh ctx in
+    let bind = match var with Some v -> [ assign env ctx v value ] | None -> [ F.ExprStmt value ] in
+    let call_exit args = F.X (F.XInvoke (mname env "__exit__"), mgr :: args) in
+    fin (bind @ [ F.Assign (hit, F.Bool false);
+                  F.Try (block env ctx body,
+                         [ ([ xb "BaseException" ],
+                            [ F.Assign (hit, F.Bool true); F.Assign (e, F.X (F.XCurExc, []));
+                              F.Assign (r, call_exit [ F.Local e; F.Local e; str "<traceback>" ]);
+                              F.If (xp F.PTruth [ F.Local r ], [], [ raise_ (F.Local e) ]) ]) ],
+                         [], [ F.If (F.Local hit, [], [ F.ExprStmt (call_exit [ F.None_; F.None_; F.None_ ]) ]) ]) ])
   | Yield _ | YieldFrom _ -> outside "a generator"
   | Await _ -> outside "await"
   | SuperInit -> []
@@ -863,9 +1043,9 @@ and stmt env ctx (s : stmt) : F.stmt list =
 and block env ctx (ss : stmt list) : F.stmt list = List.concat_map (stmt env ctx) ss
 
 (* The function running a class's __init__ on an object (the object first). *)
-and init_fn env (c : cls) =
+and init_fn ?(targs = []) env (c : cls) =
   match List.find_opt (fun (m : meth) -> m.mname = "__init__") c.methods with
-  | Some m -> fidx env (KMeth m)
+  | Some m -> fidx env (KMeth (if m.mmono <> [] then mono_m m targs else m))
   | None when c.dataclass && not c.dnoinit -> fidx env (KDcInit c)
   | None -> (
     match c.base with
@@ -992,11 +1172,23 @@ and translate_plain env (k : key) : F.func =
     let data = List.find (fun (k : cls) -> k.dataclass && k.deq) (user_mro c) in
     let compared = List.filter (fun (f : field) -> List.exists (fun (g : field) -> g.fname = f.fname && g.fopts.fcompare) data.dfields) (layout c) in
     let read o (f : field) = if may_be_unset c f then checked_field env ctx pre o c f else F.Field (o, cls_index env c, field_index c f) in
-    let a = List.map (read (F.Local 0)) compared in
-    let b = List.map (read (F.Local 1)) compared in
+    (* CPython 3.13 on: self.x == other.x and self.y == other.y ... *)
+    let checks = List.concat_map (fun (f : field) ->
+        let x = fresh ctx and y = fresh ctx in
+        let sub = ref [] in
+        let ax = read (F.Local 0) f in
+        push sub (F.Assign (x, ax));
+        let by = read (F.Local 1) f in
+        push sub (F.Assign (y, by));
+        let eq =
+          if user_eq f.fty then
+            F.IfExp (xp F.PIs [ F.Local x; F.None_ ], xp F.PIs [ F.Local x; F.Local y ],
+                     xp F.PTruth [ F.X (F.XInvoke (mname env "__eq__"), [ F.Local x; F.Local y ]) ])
+          else xp (F.PCmp F.Eq0) [ F.Local x; F.Local y ] in
+        stmts_of sub @ [ F.If (eq, [], [ F.Return (Some (F.Bool false)) ]) ]) compared in
     let same = xp (F.PCmp F.Eq0) [ xp F.PTypeName [ F.Local 0 ]; xp F.PTypeName [ F.Local 1 ] ] in
     { F.fparams = [ F.TNone; F.TNone ]; fextra = List.init (ctx.n - 2) (fun _ -> F.TNone); fret = F.TNone;
-      fbody = [ F.If (same, stmts_of pre @ [ F.Return (Some (xp (F.PCmp F.Eq0) [ xp F.PTuple a; xp F.PTuple b ])) ],
+      fbody = [ F.If (same, stmts_of pre @ checks @ [ F.Return (Some (F.Bool true)) ],
                       [ F.Return (Some (xp F.PIs [ F.Local 0; F.Local 1 ])) ]) ] }
   | KDefault n ->
     let e = if n = "__eq__" then xp (F.PCmp F.Eq0) [ F.Local 0; F.Local 1 ]
@@ -1007,7 +1199,7 @@ and translate_plain env (k : key) : F.func =
     let n = List.length perm in
     let args = List.init n (fun i -> F.Local (Option.get (index_of ( = ) i perm))) in
     { F.fparams = List.init n (fun _ -> F.TNone); fextra = []; fret = F.TNone; fbody = [ F.Return (Some (F.Call (F.Func f, args))) ] }
-  | KCtor (c, n) ->
+  | KCtor (c, n, lead, targs) ->
     let ci = cls_index env c in
     let nf = List.length (layout c) + field_offset c in
     let off = field_offset c in
@@ -1018,8 +1210,12 @@ and translate_plain env (k : key) : F.func =
     let self = n in
     let args = List.init n (fun i -> F.Local i) in
     let init =
-      match (try Some (init_fn env c) with Outside _ -> None) with
-      | Some f -> [ F.ExprStmt (F.Call (F.Func f, F.Local self :: args)) ]
+      match (try Some (init_fn ~targs env c) with Outside _ -> None) with
+      | Some f ->
+        (match lead with
+         | Some k -> [ F.ExprStmt (xp F.PSetArgs [ F.Local self; xp F.PTuple (List.filteri (fun i _ -> i < k) args) ]) ]
+         | None -> [])
+        @ [ F.ExprStmt (F.Call (F.Func f, F.Local self :: args)) ]
       | None when is_exc_class c -> [ F.ExprStmt (xp F.PSetArgs [ F.Local self; xp F.PTuple args ]) ]
       | None -> if n = 0 then [] else outside "a class without __init__ called with arguments (%s)" c.cname in
     { F.fparams = List.init n (fun _ -> F.TNone); fextra = [ F.TNone ]; fret = F.TNone;
@@ -1063,9 +1259,9 @@ let meta env (c : cls) : F.cmeta =
       if k.dataclass && k.drepr && not (List.exists (fun (m : meth) -> m.mname = "__repr__") k.methods) then Hashtbl.remove vt 1) (List.rev mro);
   if hierarchy_unset c then begin
     if not (Hashtbl.mem vt 1) && List.exists (fun (k : cls) -> k.dataclass && k.drepr) mro then Hashtbl.replace vt 1 (fidx env (KDataRepr c));
-    let eqn = mname env "__eq__" in
-    if not (Hashtbl.mem vt eqn) && List.exists (fun (k : cls) -> k.dataclass && k.deq) mro then Hashtbl.replace vt eqn (fidx env (KDataEq c))
   end;
+  (let eqn = mname env "__eq__" in
+   if not (Hashtbl.mem vt eqn) && data_eq_custom c then Hashtbl.replace vt eqn (fidx env (KDataEq c)));
   List.iter (fun n -> let k = mname env n in if not (Hashtbl.mem vt k) then Hashtbl.replace vt k (fidx env (KDefault n))) [ "__eq__"; "__ne__" ];
   let xbase = match builtin_base c with Some b -> Some (xb b.cname) | None -> None in
   (* the nearest dataclass making the repr: the fields it shows *)
@@ -1126,6 +1322,11 @@ let rec dump_s ind (s : F.stmt) : string =
   | F.Break -> line "break" | F.Continue -> line "continue" | F.Pass -> line "pass"
   | F.Raise _ -> line "raise const"
   | F.SetIndex _ -> line "setindex"
+
+let contains s sub =
+  let n = String.length s and m = String.length sub in
+  let rec go i = i + m <= n && (String.sub s i m = sub || go (i + 1)) in
+  go 0
 
 type outcome = Finished | Raised of string * int  (* the exception's text (stderr) and the exit status *) | Not_run of string
 
@@ -1194,6 +1395,10 @@ let run (p : program) : string * outcome =
               | [ F.VInt n ] -> Raised ("", Z.to_int n)
               | [ F.VBool b ] -> Raised ("", if b then 1 else 0)
               | _ -> Raised (text, 1))
+           else if name = "ImportError" && contains text "consider renaming" then
+             (* CPython 3.14 looks for the shadowing module while it prints this traceback, which
+                imports it again: its top-level output twice *)
+             Not_run "the traceback of an import cycle's ImportError (CPython imports the module again to print it)"
            else Raised ("Traceback (most recent call last):\n" ^ name ^ (if text = "" then "" else ": " ^ text), 1)
          | F.Timeout -> Not_run "out of fuel"
          | F.Stuck -> Not_run "stuck: the interpreter met a value it cannot use here")

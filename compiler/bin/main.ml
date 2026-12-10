@@ -296,6 +296,7 @@ let () =
           Unix.sleepf 60.0;
           prerr_endline "snakehead interp: out of time (60 s)";
           Unix._exit 2));
+      Formal.Interp.program_path := file;
       let out, r = Formal.Interp.run p in
       set_binary_mode_out stdout true;
       print_string out;

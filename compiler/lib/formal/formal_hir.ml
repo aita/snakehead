@@ -20139,10 +20139,19 @@ let call p =
             (match o0 with
              | OClass c ->
                let own = method_of p c (if r then m_repr else m_str) in
+               let is_exc =
+                 match meta_of p c with
+                 | Some k ->
+                   (match k.m_xbase with
+                    | Some _ -> true
+                    | None -> false)
+                 | None -> false
+               in
                let m =
                  match own with
                  | Some f -> Some f
-                 | None -> if r then None else method_of p c m_repr
+                 | None ->
+                   if (||) r is_exc then None else method_of p c m_repr
                in
                (match m with
                 | Some f ->
@@ -21132,10 +21141,19 @@ let show p =
             (match o0 with
              | OClass c ->
                let own = method_of p c (if r then m_repr else m_str) in
+               let is_exc =
+                 match meta_of p c with
+                 | Some k ->
+                   (match k.m_xbase with
+                    | Some _ -> true
+                    | None -> false)
+                 | None -> false
+               in
                let m =
                  match own with
                  | Some f -> Some f
-                 | None -> if r then None else method_of p c m_repr
+                 | None ->
+                   if (||) r is_exc then None else method_of p c m_repr
                in
                (match m with
                 | Some f ->

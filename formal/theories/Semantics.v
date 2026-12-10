@@ -414,7 +414,9 @@ with show (fuel : nat) (r : bool) (v : value) (h : heap) {struct fuel} : outcome
                  (match ws with VTuple a :: _ => a | _ => [] end)
       | Some (OClass c, ws) =>
         let own := method_of p c (if r then m_repr else m_str) in
-        let m := match own with Some f => Some f | None => if r then None else method_of p c m_repr end in
+        (** [str()] falls back to [__repr__], except for an exception: [BaseException.__str__] *)
+        let is_exc := match meta_of p c with Some k => match m_xbase k with Some _ => true | None => false end | None => false end in
+        let m := match own with Some f => Some f | None => if r || is_exc then None else method_of p c m_repr end in
         match m with
         | Some f =>
           let* (s, h1) := call fuel' f [v] h in
