@@ -45,6 +45,24 @@ struct ListSlot<bool> {
 // two nan objects. CPython takes the same float object as equal to itself first, which compiled
 // code cannot tell (8.1 item 13). A float alone: CPython's sort and min_max use only <, and
 // listsort.hpp makes the same comparisons.
+//
+// list.sort compares a pair (a dict's items) through sort_less, which stops at the first items
+// that are not equal as <=> does: MSVC's module form does not find the items' own < from
+// std::pair's <=> when the pairs come from a dict view.
+template <class A, class B>
+bool sort_less(const std::pair<A, B>& a, const std::pair<A, B>& b);
+template <class T>
+bool sort_less(const T& a, const T& b)
+{
+    return a < b;
+}
+template <class A, class B>
+bool sort_less(const std::pair<A, B>& a, const std::pair<A, B>& b)
+{
+    if (!(a.first == b.first))
+        return sort_less(a.first, b.first);
+    return sort_less(a.second, b.second);
+}
 }  // namespace detail
 
 namespace detail {
@@ -218,7 +236,7 @@ public:
             return;
         if (descending)
             std::reverse(v.begin(), v.end());
-        detail::listsort(&*v.begin(), n, [](const auto& a, const auto& b) { return Slot::get(a) < Slot::get(b); });
+        detail::listsort(&*v.begin(), n, [](const auto& a, const auto& b) { return detail::sort_less(Slot::get(a), Slot::get(b)); });
         if (descending)
             std::reverse(v.begin(), v.end());
     }
