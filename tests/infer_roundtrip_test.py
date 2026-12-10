@@ -583,7 +583,6 @@ KNOWN_GAPS: dict[str, str] = {
     "tests/cases/override_defaults.py::A.h": OVERRIDE_DEFAULTS_UNHINTED,
     "tests/cases/override_defaults.py::A.show": OVERRIDE_DEFAULTS_UNHINTED,
     "tests/cases/override_default_dropped.py::A.g": OVERRIDE_DEFAULTS_UNHINTED,
-    "tests/cases/range_proofs.py::Bag.__init__": FIELD_READ_BY_ROOT,
     "tests/cases/functools_reduce_initial.py::add": FUNCTION_VALUES,
     "tests/cases/functools_reduce_initial.py::main:ys": PARTIAL_INTO_BOUND,
     "tests/cases/std_counted_args.py::add": FUNCTION_VALUES,
