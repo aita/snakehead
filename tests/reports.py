@@ -8,7 +8,7 @@ normalize() turns a program's stderr into the text the corpus compares (SPEC.md 
   Snakehead as the program was built; 8.1 item 4);
 - in CPython's text, the frames outside the program's own files are dropped with their source
   lines (8.1 item 3, 4.8): the standard library's (contextlib.py), a dataclass's generated
-  `__init__` (`<string>`), the support package (python/snakehead) and a host's CPython twin (a .py
+  `__init__` (`<string>`), the support package (cpython-compat/snakehead) and a host's CPython twin (a .py
   beside a .pyi), which Snakehead reports at the call into the host; in Snakehead's, only a frame
   in its own library (stdlib/, python/), which it should not show either, so that any other
   frame it shows is compared;
@@ -30,7 +30,7 @@ CARET = re.compile(r"^ +[~^]+ *$")
 REPEATED = re.compile(r"^  \[Previous line repeated \d+ more times?\]$")
 ADDRESS = re.compile(r" at 0x[0-9a-fA-F]+>")
 # Snakehead's own library: a frame there in its report is dropped (it shows none, 4.8)
-LIBRARY = [Path(__file__).resolve().parent.parent / d for d in ("stdlib", "python")]
+LIBRARY = [Path(__file__).resolve().parent.parent / d for d in ("stdlib", "cpython-compat")]
 
 
 def own_file(path: str, root: Path) -> str | None:

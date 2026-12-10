@@ -1,12 +1,12 @@
-"""Unit tests of the support package (python/snakehead).
+"""Unit tests of the support package (cpython-compat/snakehead).
 
-    python -m unittest discover -s tests/python
+    python -m unittest discover -s tests/cpython-compat
 """
 import sys
 import unittest
 from pathlib import Path
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "python"))
+sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "cpython-compat"))
 
 import snakehead  # noqa: E402
 

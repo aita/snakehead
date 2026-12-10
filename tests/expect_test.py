@@ -102,7 +102,7 @@ def main() -> int:
     helpers = 0
     files = sorted((ROOT / "tests" / "expect").glob("*/*.py"))
     env = dict(os.environ)
-    env["PYTHONPATH"] = os.pathsep.join([str(ROOT / "python"), env.get("PYTHONPATH", "")])
+    env["PYTHONPATH"] = os.pathsep.join([str(ROOT / "cpython-compat"), env.get("PYTHONPATH", "")])
     for f in files:
         lines = f.read_text(encoding="utf-8").splitlines()
         if lines and lines[0] == "# expect-helper":

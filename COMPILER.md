@@ -1691,8 +1691,7 @@ and `runtime/src/gc/gc.cpp` (with `space.inc` and `shared.inc`; namespace `snake
 C++20 on the standard library, including nothing else of the runtime; the driver compiles `gc.cpp`
 beside the runtime, and a host that does not take the runtime builds it alone). Its contract (no
 stack scanning, idle points, roots) is the comment at the top of `gc.hpp`; its own tests are
-`runtime/tests/gc` (`python runtime/tests/gc/build.py`), its benchmarks `runtime/bench/gc` and its
-promotion model `runtime/models/gc`. It follows the engine core's rules (no exceptions, every function `noexcept`): what
+`runtime/tests/gc` (`python runtime/tests/gc/build.py`), its benchmarks `runtime/bench/gc`. It follows the engine core's rules (no exceptions, every function `noexcept`): what
 fails returns a `snakehead::gc::Status`, which the runtime turns into its own error. The runtime's parts:
 
 - `snakehead::Object` derives from `snakehead::gc::Object` (the header: the type; a class of Snakehead's, so that
@@ -3927,7 +3926,7 @@ takes T, not U` (a bool is not an int, an int not a float), a float an `f32` fie
 `TypeError: field 'n' of 'C' takes f32, not float: storing would round it`, and a finite float
 beyond float32's range `OverflowError: 1e+300 does not fit in f32` (row 21).
 
-**`snakehead.reflect`** (`python/snakehead/reflect.py` under CPython, `Reflect_types` and the runtime
+**`snakehead.reflect`** (`cpython-compat/snakehead/reflect.py` under CPython, `Reflect_types` and the runtime
 compiled): `fields(x)` of a class or an object lists `reflect.FieldInfo`s (`name`, `kind`, a
 `reflect.Kind`, `optional`, `metadata`; `cls` is a type value, step 2); `get(o, name, T)`,
 `get_optional(o, name, T)` read an annotated field as `T` (int, float, bool, str, a class, an
@@ -3999,7 +3998,7 @@ classifies annotations the same way.
 ## Fixed-width types
 
 `from snakehead import i8, i16, i32, i64, u8, u16, u32, u64, f32, f64` (SPEC.md 3.3). In CPython
-they derive from `int` and `float` (`python/snakehead`), so the program runs unchanged and mypy
+they derive from `int` and `float` (`cpython-compat/snakehead`), so the program runs unchanged and mypy
 checks it. A value of one is stored in its width:
 
 - fields (of classes and dataclasses, frozen value ones too), list elements, locals,
@@ -4452,7 +4451,7 @@ docs/design/jobs-0.2.md). Slice 1 is implemented: a job on a thread and a heap o
   pages that hold objects (SPEC.md 5.3 J2: what those cost is open). A program waits for its running jobs
   before it exits, as CPython waits for non-daemon threads. Under WebAssembly a job runs at
   `submit`, on the caller's thread (still on its own heap).
-- **Under CPython** (`python/snakehead/jobs.py`) a job is a `threading.Thread`.
+- **Under CPython** (`cpython-compat/snakehead/jobs.py`) a job is a `threading.Thread`.
 - **The model** (SPEC.md 5.3): a job behaves like a sub-interpreter (J1);
   sendable values are copied in and the result adopted (J2), as built. **Not built:** J3, module
   globals of sendable types copied when the job starts (writes never reaching the caller, module
@@ -4556,7 +4555,7 @@ parameters), checks that formatting the output again changes nothing, and checks
 | `runtime/` | the runtime: headers (`include/snakehead/`), sources (`src/`, with the generated Unicode tables), the C++ module (`modules/`) |
 | `tools/unicode_tables.py` | writes the Unicode tables of str's case and class methods from CPython 3.14 |
 | `tools/buildbench.py` | build speed: generates the chain and wide programs and their Rust twin, times clean builds and edits ("Build speed") |
-| `python/snakehead/` | the support package user code and stubs import: `cpp`, `reenters`, `virtual`, `noalloc`, `noraise`, the fixed-width types, `wrap_*`, `Ordered` |
+| `cpython-compat/snakehead/` | the support package user code and stubs import: `cpp`, `reenters`, `virtual`, `noalloc`, `noraise`, the fixed-width types, `wrap_*`, `Ordered` |
 | `stdlib/` | the standard modules Snakehead ships, in Snakehead (Standard modules) |
 | `tests/` | the HIR walkers' unit test (`tests/hir`), parser differential test, corpus and feature cases (`tests/cases`) against CPython, rejects, golden C++ of the cases, host API tests, mypy, the support package |
 
@@ -4649,7 +4648,7 @@ python tests/cli_test.py                            # errors of no place (a miss
 python tests/notices_test.py [--cc clang] [--cc wasm]  # THIRD-PARTY-NOTICES.txt beside a built program: the runtime's, then notices(...) files
 python tests/cache_test.py [--cc msvc] [--no-modules]  # the build cache recompiles exactly what each edit concerns
 python tests/mypy_test.py                           # mypy --strict: support package, stdlib/, corpus, cases, modules, expect, host tests
-python -m unittest discover -s tests/python         # the support package
+python -m unittest discover -s tests/cpython-compat         # the support package
 python tools/unicode_tables.py --check              # the Unicode tables are what CPython 3.14 gives
 ```
 

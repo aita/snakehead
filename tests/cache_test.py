@@ -183,7 +183,7 @@ def main() -> int:
     # build compiles the runtime and every later build directory reuses it (as a user's does)
     env = {k: v for k, v in os.environ.items() if k not in ("SNAKEHEADPATH",)}
     env["SNAKEHEAD_CACHE_DIR"] = str(work / "cache")
-    py_env = {**env, "PYTHONPATH": str(ROOT / "python")}
+    py_env = {**env, "PYTHONPATH": str(ROOT / "cpython-compat")}
     failed = 0
     rows = ["| step | compiled again | link | time (s) |", "|---|---|---|---|"]
 
@@ -241,8 +241,8 @@ def main() -> int:
     sp_env = {**env, "SNAKEHEADPATH": str(lib)}
     step("util.py moved to a SNAKEHEADPATH directory",
          named({"util.cppm", "util.impl.cpp"}), sp_env,
-         {**py_env, "PYTHONPATH": os.pathsep.join([str(ROOT / "python"), str(lib)])})
-    sp_py_env = {**py_env, "PYTHONPATH": os.pathsep.join([str(ROOT / "python"), str(lib)])}
+         {**py_env, "PYTHONPATH": os.pathsep.join([str(ROOT / "cpython-compat"), str(lib)])})
+    sp_py_env = {**py_env, "PYTHONPATH": os.pathsep.join([str(ROOT / "cpython-compat"), str(lib)])}
     step("no change (SNAKEHEADPATH)", set(), sp_env, sp_py_env)
     py_out = subprocess.run([sys.executable, "-B", str(src)], capture_output=True, text=True, env=sp_py_env).stdout
     # two builds at once into one directory, with and without debug information (which share

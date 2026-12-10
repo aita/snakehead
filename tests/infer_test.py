@@ -64,7 +64,7 @@ def code_lines(d: Path) -> list[str]:
 
 def mypy(file: Path) -> tuple[bool, str]:
     env = dict(os.environ)
-    env["MYPYPATH"] = str(ROOT / "python")
+    env["MYPYPATH"] = str(ROOT / "cpython-compat")
     r = subprocess.run([sys.executable, "-m", "mypy", "--config-file", str(ROOT / "mypy.ini"), "--strict", "--no-incremental", file.name],
                        cwd=file.parent, env=env, capture_output=True, text=True)
     return r.returncode == 0, r.stdout.strip()

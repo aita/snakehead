@@ -23,7 +23,7 @@ ROOT = Path(__file__).resolve().parent.parent
 
 def mypy(files: list[Path], cwd: Path, extra_path: list[Path]) -> tuple[bool, str]:
     env = dict(os.environ)
-    env["MYPYPATH"] = os.pathsep.join(str(p) for p in [ROOT / "python", *extra_path])
+    env["MYPYPATH"] = os.pathsep.join(str(p) for p in [ROOT / "cpython-compat", *extra_path])
     r = subprocess.run([sys.executable, "-m", "mypy", "--config-file", str(ROOT / "mypy.ini"), "--strict", "--no-incremental",
                         *[str(f.relative_to(cwd)) for f in files]],
                        cwd=cwd, env=env, capture_output=True, text=True)
@@ -32,7 +32,7 @@ def mypy(files: list[Path], cwd: Path, extra_path: list[Path]) -> tuple[bool, st
 
 def main() -> int:
     groups: list[tuple[str, list[Path], Path, list[Path]]] = [
-        ("python/snakehead", [ROOT / "python" / "snakehead" / "__init__.py", ROOT / "python" / "snakehead" / "reflect.py"], ROOT, []),
+        ("cpython-compat/snakehead", [ROOT / "cpython-compat" / "snakehead" / "__init__.py", ROOT / "cpython-compat" / "snakehead" / "reflect.py"], ROOT, []),
         ("corpus", sorted((ROOT / "tests" / "corpus").glob("*.py")), ROOT, []),
         ("tests/cases", sorted((ROOT / "tests" / "cases").glob("*.py")), ROOT, []),
     ]

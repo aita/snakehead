@@ -286,7 +286,7 @@ def program_env(py_file: str) -> dict[str, str]:
 # CPython finds the support package (`from snakehead import noalloc`) in python/
 # PYTHONHASHSEED=0: CPython's str hash with the key Snakehead's hash() uses (a fixed one; CPython's
 # default is random per process)
-PY_ENV = {**os.environ, "PYTHONPATH": str(ROOT / "python"), "PYTHONHASHSEED": "0"}
+PY_ENV = {**os.environ, "PYTHONPATH": str(ROOT / "cpython-compat"), "PYTHONHASHSEED": "0"}
 
 
 def run(cmd: list[str], env: dict[str, str] | None = None, cwd: Path | None = None) -> subprocess.CompletedProcess[str]:

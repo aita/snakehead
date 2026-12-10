@@ -87,7 +87,7 @@
  * space.inc and shared.inc. Its tests are in tests/gc/ (`python
  * runtime/tests/gc/build.py` from snakehead/; --sanitize for ASan and UBSan,
  * --tsan for ThreadSanitizer); benchmarks and the promotion model are built by
- * hand (bench/gc/, models/gc/; see each file). A host that does not compile the
+ * hand (bench/gc/; see each file). A host that does not compile the
  * runtime builds the collector alone: src/gc/gc.cpp with the include directory
  * runtime/include, -fno-exceptions -fno-rtti, and Threads. The collector
  * includes nothing else of the runtime (a test keeps it so). Snakehead's
