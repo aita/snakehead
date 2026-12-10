@@ -13,6 +13,11 @@ constructor), field reads and writes, `C | None` with `is None` / `is not None` 
 checked read of a narrowed value (`NotNone`), and the subtyping `C`, `None` <: `C | None`.
 Objects live in a heap that only grows; soundness keeps it well typed.
 
+Locals of type `C | None` are narrowed as the checker narrows them: by `is None` /
+`is not None` tests in `if`, `while`, `and`, `or`, `not` and conditional expressions, after a
+branch that returns or breaks, and until the local is assigned. A loop keeps the narrowing of
+the locals its body does not assign.
+
 | File | |
 |---|---|
 | `theories/Syntax.v` | the core HIR |

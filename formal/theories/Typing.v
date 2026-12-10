@@ -5,11 +5,14 @@
     type is not [None] must not fall off its end, as the checker requires. The analysis here is
     deliberately simple: a [while] loop is taken to complete normally.
 
+    A [while] loop keeps an invariant narrowing ([inv], at most what held before it): every
+    iteration starts with it, and the loop ends with it, by its test or a [break].
+
     [C] is a subtype of [C | None], and so is [None] ([sub]); an expression of a type may be used
     where a supertype is expected ([WT_Sub]). The C++ holds both as a pointer, so the HIR has no
     conversion node for it. *)
 
-From Stdlib Require Import ZArith List Bool.
+From Stdlib Require Import ZArith List Bool PeanoNat.
 From Snakehead.Formal Require Import Syntax Semantics.
 Import ListNotations.
 
@@ -45,112 +48,150 @@ Definition field_ty (cl : list cls) (c i : nat) : option ty :=
   | None => None
   end.
 
+(** ** Narrowing
+
+    The checker narrows a local of type [C | None] to [C] where a test has shown it is not None,
+    as mypy does: inside [if x is not None:], after [x is not None and], after
+    [if x is None: return], and so on. A narrowing set lists the locals known not to be None;
+    [narrow b e] is what the condition [e] having the value [b] shows. *)
+Fixpoint narrow (b : bool) (e : expr) : list nat :=
+  match e with
+  | IsNone (Local x) is_ => if Bool.eqb b is_ then [] else [x]
+  | Not a => narrow (negb b) a
+  | And a c => if b then narrow true a ++ narrow true c else []
+  | Or a c => if b then [] else narrow false a ++ narrow false c
+  | _ => []
+  end.
+
+Definition is_class (t : ty) : bool :=
+  match t with TClass _ => true | _ => false end.
+
+(** The narrowing after [x = e], [e] of type [t]: [x] is not None when [t] is a class. *)
+Definition assign_narrow (x : nat) (t : ty) (n : list nat) : list nat :=
+  (if is_class t then [x] else []) ++ remove Nat.eq_dec x n.
+
 Section Rules.
 
 Variable cl : list cls.
 Variable sg : list sig.
 Variable locals : list ty.
 
-Inductive wt_expr : expr -> ty -> Prop :=
+(** [wt_expr n e t]: [e] has type [t] where the locals in [n] are known not to be None. *)
+Inductive wt_expr (n : list nat) : expr -> ty -> Prop :=
 | WT_Sub e t t' :
-    wt_expr e t -> sub t t' ->
-    wt_expr e t'
-| WT_Int n : wt_expr (Int n) TInt
-| WT_Bool b : wt_expr (Bool b) TBool
-| WT_None : wt_expr None_ TNone
+    wt_expr n e t -> sub t t' ->
+    wt_expr n e t'
+| WT_Int z : wt_expr n (Int z) TInt
+| WT_Bool b : wt_expr n (Bool b) TBool
+| WT_None : wt_expr n None_ TNone
 | WT_Local x t :
     nth_error locals x = Some t ->
-    wt_expr (Local x) t
+    wt_expr n (Local x) t
+| WT_LocalNarrowed x c :
+    nth_error locals x = Some (TOptional c) ->
+    In x n ->
+    wt_expr n (Local x) (TClass c)
 | WT_Arith op a b :
-    wt_expr a TInt -> wt_expr b TInt ->
-    wt_expr (Arith op a b) TInt
+    wt_expr n a TInt -> wt_expr n b TInt ->
+    wt_expr n (Arith op a b) TInt
 | WT_Neg a :
-    wt_expr a TInt ->
-    wt_expr (Neg a) TInt
+    wt_expr n a TInt ->
+    wt_expr n (Neg a) TInt
 | WT_Not a :
-    wt_expr a TBool ->
-    wt_expr (Not a) TBool
+    wt_expr n a TBool ->
+    wt_expr n (Not a) TBool
 | WT_Compare op a b :
-    wt_expr a TInt -> wt_expr b TInt ->
-    wt_expr (Compare op a b) TBool
+    wt_expr n a TInt -> wt_expr n b TInt ->
+    wt_expr n (Compare op a b) TBool
 | WT_And a b :
-    wt_expr a TBool -> wt_expr b TBool ->
-    wt_expr (And a b) TBool
+    wt_expr n a TBool -> wt_expr (narrow true a ++ n) b TBool ->
+    wt_expr n (And a b) TBool
 | WT_Or a b :
-    wt_expr a TBool -> wt_expr b TBool ->
-    wt_expr (Or a b) TBool
+    wt_expr n a TBool -> wt_expr (narrow false a ++ n) b TBool ->
+    wt_expr n (Or a b) TBool
 | WT_IfExp c a b t :
-    wt_expr c TBool -> wt_expr a t -> wt_expr b t ->
-    wt_expr (IfExp c a b) t
+    wt_expr n c TBool -> wt_expr (narrow true c ++ n) a t -> wt_expr (narrow false c ++ n) b t ->
+    wt_expr n (IfExp c a b) t
 | WT_Call f args ps r :
     nth_error sg f = Some (ps, r) ->
-    Forall2 wt_expr args ps ->
-    wt_expr (Call (Func f) args) r
+    Forall2 (wt_expr n) args ps ->
+    wt_expr n (Call (Func f) args) r
 | WT_Ctor c k args :
     nth_error cl c = Some k ->
-    Forall2 wt_expr args (cfields k) ->
-    wt_expr (Call (Ctor c) args) (TClass c)
+    Forall2 (wt_expr n) args (cfields k) ->
+    wt_expr n (Call (Ctor c) args) (TClass c)
 | WT_Field o c i t :
-    wt_expr o (TClass c) ->
+    wt_expr n o (TClass c) ->
     field_ty cl c i = Some t ->
-    wt_expr (Field o c i) t
+    wt_expr n (Field o c i) t
 | WT_IsNone a c is_ :
-    wt_expr a (TOptional c) ->
-    wt_expr (IsNone a is_) TBool
+    wt_expr n a (TOptional c) ->
+    wt_expr n (IsNone a is_) TBool
 | WT_NotNone a c :
-    wt_expr a (TOptional c) ->
-    wt_expr (NotNone a) (TClass c).
+    wt_expr n a (TOptional c) ->
+    wt_expr n (NotNone a) (TClass c).
 
-(** [wt_stmt ret loop s abrupt]: [s] is well typed in a function returning [ret], inside a loop
-    when [loop]; [abrupt] means it never completes normally. *)
-Inductive wt_stmt (ret : ty) : bool -> stmt -> bool -> Prop :=
-| WT_Assign loop x e t :
-    nth_error locals x = Some t ->
-    wt_expr e t ->
-    wt_stmt ret loop (Assign x e) false
-| WT_SetField loop o c i e t :
-    wt_expr o (TClass c) ->
+(** The enclosing loop, if any: what a [continue] and a [break] must leave narrowed. *)
+Definition loop_ctx : Type := option (list nat * list nat).
+
+(** [wt_stmt ret lp n s n' abrupt]: [s] is well typed in a function returning [ret], in the
+    loop [lp], starting with the narrowing [n]; it completes normally with the narrowing [n'],
+    unless [abrupt]: then it never completes normally. *)
+Inductive wt_stmt (ret : ty) : loop_ctx -> list nat -> stmt -> list nat -> bool -> Prop :=
+| WT_Assign lp n x e t tx :
+    nth_error locals x = Some tx ->
+    wt_expr n e t ->
+    sub t tx ->
+    wt_stmt ret lp n (Assign x e) (assign_narrow x t n) false
+| WT_SetField lp n o c i e t :
+    wt_expr n o (TClass c) ->
     field_ty cl c i = Some t ->
-    wt_expr e t ->
-    wt_stmt ret loop (SetField o c i e) false
-| WT_ExprStmt loop e t :
-    wt_expr e t ->
-    wt_stmt ret loop (ExprStmt e) false
-| WT_If loop c s1 s2 a1 a2 :
-    wt_expr c TBool ->
-    wt_stmts ret loop s1 a1 ->
-    wt_stmts ret loop s2 a2 ->
-    wt_stmt ret loop (If c s1 s2) (a1 && a2)
-| WT_While loop c body a :
-    wt_expr c TBool ->
-    wt_stmts ret true body a ->
-    wt_stmt ret loop (While c body) false
-| WT_ReturnNone loop :
+    wt_expr n e t ->
+    wt_stmt ret lp n (SetField o c i e) n false
+| WT_ExprStmt lp n e t :
+    wt_expr n e t ->
+    wt_stmt ret lp n (ExprStmt e) n false
+| WT_If lp n c s1 s2 n1 n2 n' a1 a2 :
+    wt_expr n c TBool ->
+    wt_stmts ret lp (narrow true c ++ n) s1 n1 a1 ->
+    wt_stmts ret lp (narrow false c ++ n) s2 n2 a2 ->
+    (a1 = true \/ incl n' n1) ->
+    (a2 = true \/ incl n' n2) ->
+    wt_stmt ret lp n (If c s1 s2) n' (a1 && a2)
+| WT_While lp n inv c body nb ab :
+    incl inv n ->
+    wt_expr inv c TBool ->
+    wt_stmts ret (Some (inv, inv)) (narrow true c ++ inv) body nb ab ->
+    (ab = true \/ incl inv nb) ->
+    wt_stmt ret lp n (While c body) inv false
+| WT_ReturnNone lp n n' :
     sub TNone ret ->
-    wt_stmt ret loop (Return None) true
-| WT_Return loop e :
-    wt_expr e ret ->
-    wt_stmt ret loop (Return (Some e)) true
-| WT_Break :
-    wt_stmt ret true Break true
-| WT_Continue :
-    wt_stmt ret true Continue true
-| WT_Pass loop :
-    wt_stmt ret loop Pass false
+    wt_stmt ret lp n (Return None) n' true
+| WT_Return lp n n' e :
+    wt_expr n e ret ->
+    wt_stmt ret lp n (Return (Some e)) n' true
+| WT_Break n n' lc lb :
+    incl lb n ->
+    wt_stmt ret (Some (lc, lb)) n Break n' true
+| WT_Continue n n' lc lb :
+    incl lc n ->
+    wt_stmt ret (Some (lc, lb)) n Continue n' true
+| WT_Pass lp n :
+    wt_stmt ret lp n Pass n false
 
-with wt_stmts (ret : ty) : bool -> list stmt -> bool -> Prop :=
-| WT_Nil loop :
-    wt_stmts ret loop [] false
-| WT_Cons loop s ss a1 a2 :
-    wt_stmt ret loop s a1 ->
-    wt_stmts ret loop ss a2 ->
-    wt_stmts ret loop (s :: ss) (a1 || a2).
+with wt_stmts (ret : ty) : loop_ctx -> list nat -> list stmt -> list nat -> bool -> Prop :=
+| WT_Nil lp n :
+    wt_stmts ret lp n [] n false
+| WT_Cons lp n s ss n1 n2 a1 a2 :
+    wt_stmt ret lp n s n1 a1 ->
+    wt_stmts ret lp n1 ss n2 a2 ->
+    wt_stmts ret lp n (s :: ss) n2 (a1 || a2).
 
 End Rules.
 
 Definition wt_func (cl : list cls) (sg : list sig) (f : func) : Prop :=
-  exists a,
-    wt_stmts cl sg (flocals f) (fret f) false (fbody f) a /\
+  exists n a,
+    wt_stmts cl sg (flocals f) (fret f) None [] (fbody f) n a /\
     (a = true \/ sub TNone (fret f)).
 
 Definition wt_program (p : program) : Prop :=
@@ -164,6 +205,10 @@ Definition store_ok (tg : list nat) (locals : list ty) (st : store) : Prop :=
 Definition heap_ok (cl : list cls) (h : heap) : Prop :=
   forall l c vs, nth_error h l = Some (c, vs) ->
     exists k, nth_error cl c = Some k /\ Forall2 (has_type (tags h)) vs (cfields k).
+
+(** The locals in [n] hold objects (are not None). *)
+Definition narrow_ok (n : list nat) (st : store) : Prop :=
+  forall x, In x n -> exists l, st x = Some (VRef l).
 
 (** The heap only grows: objects are added at the end. *)
 Definition extends (tg tg' : list nat) : Prop := exists rest, tg' = tg ++ rest.

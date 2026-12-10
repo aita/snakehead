@@ -7,8 +7,7 @@
     Classes here are plain records of fields, built by a constructor that takes the fields in
     order (a dataclass's generated [__init__]); no inheritance or methods yet.
 
-    Not yet modelled: floats, strings, fixed-width types, inheritance and methods, narrowing of
-    locals, unions, exceptions raised and caught by the program, generators, closures. *)
+    Not yet modelled: floats, strings, fixed-width types, inheritance and methods, unions, exceptions raised and caught by the program, generators, closures. *)
 
 From Stdlib Require Import ZArith List.
 Import ListNotations.

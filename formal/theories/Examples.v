@@ -78,8 +78,7 @@ Example rejects_falling_off :
   = false.
 Proof. vm_compute. reflexivity. Qed.
 
-(** Objects and [C | None]. Locals are not narrowed in this slice, so a [Node | None] local is
-    read as a [Node] through [NotNone], as the HIR reads a narrowed field.
+(** Objects, [C | None] and narrowing: inside the loop [n] is a [Node].
     <<
     @dataclass
     class Node:
@@ -107,8 +106,8 @@ Definition total : func := {|
   fbody := [
     Assign 1 (Int 0);
     While (IsNone (Local 0) false) [
-      Assign 1 (Arith Add (Local 1) (Field (NotNone (Local 0)) 0 0));
-      Assign 0 (Field (NotNone (Local 0)) 0 1)
+      Assign 1 (Arith Add (Local 1) (Field (Local 0) 0 0));
+      Assign 0 (Field (Local 0) 0 1)
     ];
     Return (Some (Local 1))
   ];
@@ -146,4 +145,48 @@ Proof. vm_compute. reflexivity. Qed.
 (** A narrowed value found to be None raises TypeError. *)
 Example not_none_raises :
   eval_expr prog2 10 empty_store [] (NotNone None_) = Raise TypeError.
+Proof. vm_compute. reflexivity. Qed.
+
+(** Narrowing after a branch that returns, and inside [and]:
+    <<
+    def first(n: Node | None) -> int:
+        if n is None:
+            return 0
+        return n.value
+
+    def positive(n: Node | None) -> bool:
+        return n is not None and n.value > 0
+    >> *)
+Example narrows_after_return :
+  check_program {| classes := [node];
+                   funcs := [{| fparams := [TOptional 0]; fextra := []; fret := TInt;
+                                fbody := [If (IsNone (Local 0) true) [Return (Some (Int 0))] [];
+                                          Return (Some (Field (Local 0) 0 0))] |}] |}
+  = true.
+Proof. vm_compute. reflexivity. Qed.
+
+Example narrows_in_and :
+  check_program {| classes := [node];
+                   funcs := [{| fparams := [TOptional 0]; fextra := []; fret := TBool;
+                                fbody := [Return (Some (And (IsNone (Local 0) false)
+                                            (Compare Gt (Field (Local 0) 0 0) (Int 0))))] |}] |}
+  = true.
+Proof. vm_compute. reflexivity. Qed.
+
+(** An assignment ends the narrowing:
+    <<
+    def broken(n: Node | None) -> int:
+        if n is not None:
+            n = n.next
+            return n.value     # mypy: Item "None" of "Node | None" has no attribute "value"
+        return 0
+    >> *)
+Example assignment_ends_narrowing :
+  check_program {| classes := [node];
+                   funcs := [{| fparams := [TOptional 0]; fextra := []; fret := TInt;
+                                fbody := [If (IsNone (Local 0) false)
+                                            [Assign 0 (Field (Local 0) 0 1);
+                                             Return (Some (Field (Local 0) 0 0))] [];
+                                          Return (Some (Int 0))] |}] |}
+  = false.
 Proof. vm_compute. reflexivity. Qed.
