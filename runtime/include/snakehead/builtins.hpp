@@ -911,10 +911,24 @@ Iterator<detail::source_t<S>>* filter_iter(F f, S source)
 {
     return make<FilterIter<F, S>>(f, source);
 }
-template <class S>
-Iterator<detail::source_t<S>>* filter_true(S source)
+namespace detail {
+// A generator call's own class pointer (filter(None, gen(3))) as the Iterator<T>* it derives from.
+template <class T>
+Iterator<T>* as_source(Iterator<T>* it)
 {
-    return make<FilterIter<std::nullptr_t, S>>(nullptr, source);
+    return it;
+}
+template <class T>
+Borrowed<T> as_source(const Borrowed<T>& b)
+{
+    return b;
+}
+}  // namespace detail
+template <class S>
+Iterator<detail::source_t<decltype(detail::as_source(std::declval<S>()))>>* filter_true(S source)
+{
+    using N = decltype(detail::as_source(source));
+    return make<FilterIter<std::nullptr_t, N>>(nullptr, detail::as_source(source));
 }
 
 // reversed(range(start, stop, step)) in a for loop: the loop's first value, the last one

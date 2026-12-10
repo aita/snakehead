@@ -85,6 +85,8 @@ std::string to_text(double v)
 
 std::string fixed(double v, int digits)
 {
+    if (std::isnan(v))   // CPython never writes a sign for a nan, whatever its sign bit
+        return "nan";
     char buf[512];
     auto r = std::to_chars(buf, buf + sizeof buf, v, std::chars_format::fixed, digits);
     return std::string(buf, r.ptr);

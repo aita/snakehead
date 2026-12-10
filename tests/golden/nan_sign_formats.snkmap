@@ -1,0 +1,23 @@
+snakehead-sourcemap 1
+file math.cppm ../../stdlib/math.py
+file math.impl.cpp ../../stdlib/math.py
+42 357 def copysign(x: float, y: float, /) -> float:
+48 44 inf: Final = float("inf")
+57 45 nan: Final = float("nan")
+64 44 inf: Final = float("inf")
+file nan_sign_formats.cppm nan_sign_formats.py
+file nan_sign_formats.impl.cpp nan_sign_formats.py
+22 4 import math
+30 6 inf = float("inf")
+34 7 neg = inf - inf   # x86 gives this nan the sign bit
+36 8 pos = float("nan")
+40 9 neg2 = math.copysign(pos, -1.0)
+41 11 for x in (neg, pos, neg2, -inf):
+48 12 print(f"{x:.2f}", f"{x:.0f}", f"{x:.30f}", f"{x:f}", f"{x:.3F}")
+53 13 print(f"{x:.2e}", f"{x:e}", f"{x:.2g}", f"{x:g}", f"{x:%}", f"{x:.1%}", f"{x}", f"{x!r}")
+61 14 print(f"{x:10.2f}|{x:<10.2f}|{x:^10.2f}|{x:+.2f}|{x: .2f}|{x:z.2f}|{x:+z.2f}|{x:010.2f}")
+76 15 print(f"{x:+f}|{x: f}|{x:+e}|{x:+g}|{x:+10.1%}|{x:z}|{x:+}")
+89 16 print("%.2f" % x, "%f" % x, "%.0f" % x, "%e" % x, "%g" % x, "%10.2f" % x, "%+.2f" % x, "% .2f" % x)
+98 17 print(format(x, ".3f"), format(x, ""), str(x), repr(x), round(x, 2), str(x) + "!")
+f 23 107 1 <module>
+110 4 import math
