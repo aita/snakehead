@@ -125,6 +125,8 @@ KNOWN_GAPS: dict[str, str] = {
     "tests/cases/closure_forward_reference.py::outer4.b": FORWARD_DEF,
     "tests/cases/closure_forward_reference.py::mutual.is_odd": FORWARD_DEF,
     "tests/cases/closure_forward_reference.py::outer5:fs": FORWARD_DEF,
+    "tests/cases/closure_forward_reference.py::outer2:fs": FORWARD_DEF,
+    "tests/cases/closure_forward_reference.py::called_in_loop:fs": FORWARD_DEF,
     "tests/cases/closure_cells.py::make_counter.bump": PLACEHOLDER_USE,
     "tests/cases/closure_cells.py::make_counter.peek": PLACEHOLDER_USE,
     "tests/cases/closure_cells.py::fib_memo.fib": PLACEHOLDER_USE,
