@@ -249,6 +249,22 @@ let binop (op : Syntax.Ast.binop) : F.binop =
 
 let arith op a b = match (op : Syntax.Ast.binop) with Div -> xp F.PTrueDiv [ a; b ] | _ -> xp (F.PBin (binop op)) [ a; b ]
 
+(* A fixed-width integer value kept in its type: the int wrapped modulo the width (two's
+   complement for a signed one); f64 is a float, f32 (its rounding) is not modelled. *)
+let wrap_fixed (k : fixed) (v : F.expr) =
+  let w = match k with I8 | U8 -> 8 | I16 | U16 -> 16 | I32 | U32 -> 32 | I64 | U64 -> 64 | F32 | F64 -> 0 in
+  match k with
+  | F32 -> outside "the type f32"
+  | F64 -> xp F.PToFloat [ v ]
+  | I8 | I16 | I32 | I64 ->
+    let h = F.Int (Z.shift_left Z.one (w - 1)) and m = F.Int (Z.shift_left Z.one w) in
+    xp (F.PBin F.Sub) [ xp (F.PBin F.Mod) [ xp (F.PBin F.Add) [ v; h ]; m ]; h ]
+  | U8 | U16 | U32 | U64 -> xp (F.PBin F.Mod) [ v; F.Int (Z.shift_left Z.one w) ]
+
+(* An operation's result of type [t]: wrapped when [t] is a fixed-width integer. *)
+let keep_fixed (t : ty) (v : F.expr) =
+  match t with TFixed (F64 | F32) -> v | TFixed k -> wrap_fixed k v | _ -> v
+
 let cmpop (op : Syntax.Ast.cmpop) : F.cmpop option =
   match op with
   | Eq -> Some F.Eq0 | NotEq -> Some F.NotEq | Lt -> Some F.Lt0 | LtE -> Some F.LtE | Gt -> Some F.Gt0 | GtE -> Some F.GtE
@@ -440,10 +456,11 @@ let rec expr env ctx (pre : pre) (x : expr) : F.expr =
   | Call (callee, args, order) -> call env ctx pre x callee args order
   | Arith (op, a, b) -> (
     match ((op : Syntax.Ast.binop), a.ty, b.ty) with
-    | _, TFixed _, _ | _, _, TFixed _ -> outside "a fixed-width type"
+    | _, TFixed F32, _ | _, _, TFixed F32 -> outside "the type f32"
+    | _, TFixed _, _ | _, _, TFixed _ -> keep_fixed x.ty (two env ctx pre (arith op) a b)
     | Mult, TStr, TInt | Mult, TInt, TStr -> two env ctx pre (fun a b -> xp F.PStrMul [ a; b ]) a b
     | _ -> two env ctx pre (arith op) a b)
-  | Neg a -> xp F.PNeg (exprs env ctx pre [ a ])
+  | Neg a -> keep_fixed x.ty (xp F.PNeg (exprs env ctx pre [ a ]))
   | Not a -> xp F.PNot (exprs env ctx pre [ a ])
   | Compare ((In | NotIn) as op, a, b) ->
     (match exprs env ctx pre [ a; b ] with [ a; b ] -> compare op a b | _ -> assert false)
@@ -526,7 +543,8 @@ let rec expr env ctx (pre : pre) (x : expr) : F.expr =
           vs := List.tl !vs;
           xp F.PFormat [ v; str (Printf.sprintf ".%df" k) ]) parts)
   | ToFloat a -> xp F.PToFloat (exprs env ctx pre [ a ])
-  | Widen _ -> outside "a fixed-width type"
+  | Widen { ty = TFixed F32; _ } -> outside "the type f32"
+  | Widen y -> expr env ctx pre y
   | ToUnion (_, a) | WidenUnion a | UnionCast a | UnionGet (a, _) -> expr env ctx pre a
   | IsInstance (a, k) -> (
     match a.ty with
@@ -888,6 +906,8 @@ and builtin env ctx pre (x : expr) (b : builtin) args order =
       let sgn = F.IfExp (xp (F.PCmp F.Gt0) [ st; int 0 ], int 1, int (-1)) in
       bin F.Add a (bin F.Mult (bin F.FloorDiv (bin F.Sub (bin F.Sub z a) sgn) st) st)
     | _ -> outside "RangeLast")
+  | WrapFixed k, [ _ ] -> wrap_fixed k (List.hd (vs ()))
+  | StoreFixed F64, [ _ ] -> xp F.PToFloat [ List.hd (vs ()) ]
   | Runtime, _ -> runtime env ctx pre x b args order vs
   | k, _ -> outside "the built-in %s" (bk_name { b with bk = k })
 
@@ -1016,6 +1036,14 @@ and runtime env ctx pre (x : expr) (b : builtin) args order vs =
       | ("snakehead::exception_str" | "snakehead::exception_str_or_none"), [ e ] -> F.X (F.XShow false, [ e ])
       | ("snakehead::exception_repr" | "snakehead::exception_repr_or_none"), [ e ] -> F.X (F.XShow true, [ e ])
       | "snakehead::exception_args", [ e ] -> xp F.PExcArgs [ e ]
+      | "snakehead::exception_code", [ e ] ->
+        (* SystemExit.code: None for no args, the one arg, or the args *)
+        let a = spill ctx pre (xp F.PExcArgs [ e ]) in
+        let n = xp F.PLen [ a ] in
+        F.IfExp (xp (F.PCmp F.Eq0) [ n; int 0 ], F.None_, F.IfExp (xp (F.PCmp F.Eq0) [ n; int 1 ], xp F.PGetItem [ a; int 0 ], a))
+      | "snakehead::unreachable", _ ->
+        (* a branch the checker proved unreachable: reached, the run is not modelled *)
+        push pre (F.ExprStmt (F.Neg (F.Bool true))); F.None_
       | "snakehead::set_exception_args", e :: a -> xp F.PSetArgs [ e; xp F.PTuple a ]
       | "snakehead::type_attr_name", _ -> (
         match args with
@@ -1044,7 +1072,10 @@ and runtime env ctx pre (x : expr) (b : builtin) args order vs =
       | "snakehead::to_tuple", [ a ] -> xp F.PTupleOf [ a ]
       | "snakehead::set_of", [ a ] -> xp F.PSetOf [ a ]
       | ("snakehead::format_int" | "snakehead::format_float" | "snakehead::format_str"), [ v; s ] -> xp F.PFormat [ v; s ]
-      | "snakehead::system_exit", [ a ] -> F.X (F.XExc (xb "SystemExit"), [ a ])
+      | "snakehead::system_exit", [ a ] ->
+        (* sys.exit(None) (and sys.exit()): SystemExit(), no args, as CPython's *)
+        let a = spill ctx pre a in
+        F.IfExp (xp F.PIs [ a; F.None_ ], F.X (F.XExc (xb "SystemExit"), []), F.X (F.XExc (xb "SystemExit"), [ a ]))
       | "snakehead::bytes", [] -> xp F.PBytes [ F.Str [] ]
       | "snakehead::bytearray", [] -> xp F.PByteArrayOf [ int 0 ]
       | ("snakehead::bytes::of_count" | "snakehead::bytes::of_view" | "snakehead::bytes::of_ints"), [ a ] -> xp F.PBytesOf [ a ]
@@ -1234,7 +1265,8 @@ and stmt env ctx (s : stmt) : F.stmt list =
     let cur = read_var env ctx v in
     let e = expr env ctx pre x in
     (match v.vty with
-     | TFixed _ -> outside "a fixed-width type"
+     | TFixed F32 -> outside "the type f32"
+     | TFixed _ -> fin [ assign env ctx v (keep_fixed v.vty (arith op cur e)) ]
      | _ ->
        let cur = if pure cur then cur else spill ctx pre cur in
        match in_place ctx v.vty op cur e with
@@ -1255,7 +1287,7 @@ and stmt env ctx (s : stmt) : F.stmt list =
      | Some st -> fin st
      | None ->
        let t = fresh ctx in
-       fin (F.Assign (t, arith op cur e) :: set_field c ci o fi f.fname (F.Local t)))
+       fin (F.Assign (t, keep_fixed f.fty (arith op cur e)) :: set_field c ci o fi f.fname (F.Local t)))
   | SetIndex (l, i, x) -> (
     match exprs env ctx pre [ x; l; i ] with
     | [ v; l; i ] ->

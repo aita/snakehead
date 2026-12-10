@@ -111,6 +111,13 @@ field a dataclass's `repr()` does not show), whether it is a dataclass, its user
 nearest built-in exception base and its method table. An Enum is a class after the user classes,
 its members objects with the fields `name` and `value`, made when the program starts.
 
+`bytes` is a value (`VBytes`) and `bytearray` an object (`OBytes`) whose elements are ints 0 to
+255; `str.encode`, `bytes.decode` and `fromhex` call the runtime's codec (utf-8, ascii and latin-1
+with the strict, ignore, replace and backslashreplace handlers). A program that calls `vars()`
+makes every object record the names of its fields in the order they were first assigned, as
+CPython's `__dict__` holds them. Fixed-width integers (`i8` ... `u64`) are ints wrapped modulo
+their width after each operation.
+
 Floats are Rocq's primitive floats (IEEE 754 binary64, as CPython's `float`); their text
 (`repr`, `str`, format specs) is computed exactly from the binary value in
 `compiler/lib/formal/runtime.ml` (shortest round-trip digits, round-half-even), not by C's
@@ -124,8 +131,10 @@ the program ends is not run (CPython runs its `finally` when it is collected, wh
 reference counting).
 
 `tests/formal_test.py --corpus` runs every test program under both and compares their output and
-exit code. On 2026-12-11 the corpus (527 programs) gave: 262 identical to CPython, 247 not run,
-18 rejected by the compiler's checker (programs the compiler refuses, exit 1), none different.
+exit code. The corpus (527 programs) gives: 308 identical to CPython, 201 not run, 18 rejected
+by the compiler's checker (programs the compiler refuses, exit 1), none different. Most of the
+programs not run import `snakehead` (its fixed-width types and other names, which CPython
+does not have).
 The interpreter is the reference semantics, not a fast one: its frames and heap are lists, so a
 program building a million-element list is not run (out of time).
 
