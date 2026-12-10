@@ -75,7 +75,13 @@ Inductive binop : Type :=
 | Sub
 | Mult
 | FloorDiv
-| Mod.
+| Mod
+| Pow  (** a negative exponent: [ValueError] ([ZeroDivisionError] for 0), as the runtime does *)
+| LShift
+| RShift  (** a negative count: [ValueError] *)
+| BitAnd
+| BitOr
+| BitXor.
 
 (** [Syntax.Ast.cmpop] on two [int]s. *)
 Inductive cmpop : Type :=
@@ -111,7 +117,8 @@ Inductive expr : Type :=
         or a [str] (a literal part is a [Str]) *)
 | ListLit (t : ty) (es : list expr)  (** a new [list[t]] of the values *)
 | Index (l i : expr)  (** [l[i]] of a list: a negative [i] counts from the end *)
-| Append (l x : expr).  (** [l.append(x)]: [None] *)
+| Append (l x : expr)  (** [l.append(x)]: [None] *)
+| Global (g : nat).  (** a module variable: [NameError] before it is assigned *)
 
 Inductive stmt : Type :=
 | Assign (x : nat) (e : expr)
@@ -127,6 +134,7 @@ Inductive stmt : Type :=
         [k] (the bridge assigns both first). Each iteration, while [k] is a position of the list
         as it is now, [x] is assigned its element and [k] the next position: CPython's list
         iterator *)
+| SetGlobal (g : nat) (e : expr)  (** a module variable assigned *)
 | Print (args : list expr)  (** [print(args)] of [int], [bool], [None] and [str] values *)
 | Return (e : option expr)
 | Raise (x : exc)  (** a new exception of a built-in class *)

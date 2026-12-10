@@ -264,12 +264,12 @@ Lemma heap_ok_set h l o vs vs' :
   | OClass c => exists k, nth_error cl c = Some k /\ Forall2 (has_type (tags h)) vs' (cfields k)
   | OList t => Forall (fun v => has_type (tags h) v t) vs'
   end ->
-  heap_ok cl (mkheap (set_nth (objs h) l (o, vs')) (out h) (sites h)) /\
-  tags (mkheap (set_nth (objs h) l (o, vs')) (out h) (sites h)) = tags h.
+  heap_ok cl (mkheap (set_nth (objs h) l (o, vs')) (out h) (sites h) (gs h)) /\
+  tags (mkheap (set_nth (objs h) l (o, vs')) (out h) (sites h) (gs h)) = tags h.
 Proof.
   intros Hh Hl Ho.
   assert (Hlen : l < length (objs h)). { apply nth_error_Some. congruence. }
-  assert (Htags : tags (mkheap (set_nth (objs h) l (o, vs')) (out h) (sites h)) = tags h).
+  assert (Htags : tags (mkheap (set_nth (objs h) l (o, vs')) (out h) (sites h) (gs h)) = tags h).
   { unfold tags. simpl. rewrite map_set_nth. simpl. apply set_nth_same.
     change o with (fst (o, vs)). apply map_nth_error. exact Hl. }
   split; [| exact Htags].
@@ -378,7 +378,10 @@ End Objects.
 
 Lemma sound_arith (R : heap -> Prop) h op a b :
   R h -> sound R (fun v => has_type [] v TInt) (eval_arith h op a b).
-Proof. intro Hr. destruct op; simpl; try destruct (Z.eqb b 0); simpl; auto; constructor. Qed.
+Proof.
+  intro Hr. destruct op; simpl;
+    repeat match goal with |- context [if ?c then _ else _] => destruct c end; simpl; auto; constructor.
+Qed.
 
 (** A value of a type [print] and an f-string take has a text. *)
 Lemma texts_ok tg vs ts :

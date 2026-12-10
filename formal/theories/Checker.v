@@ -85,6 +85,7 @@ Section ExprInd.
   Hypothesis HListLit : forall et es, Forall P es -> P (ListLit et es).
   Hypothesis HIndex : forall a b, P a -> P b -> P (Index a b).
   Hypothesis HAppend : forall a b, P a -> P b -> P (Append a b).
+  Hypothesis HGlobal : forall g, P (Global g).
 
   Fixpoint expr_ind' (e : expr) : P e :=
     match e with
@@ -129,6 +130,7 @@ Section ExprInd.
             end) es)
     | Index a b => HIndex a b (expr_ind' a) (expr_ind' b)
     | Append a b => HAppend a b (expr_ind' a) (expr_ind' b)
+    | Global g => HGlobal g
     end.
 End ExprInd.
 
@@ -142,6 +144,7 @@ Section StmtInd.
   Hypothesis HForRange : forall x lo hi step body, Forall P body -> P (ForRange x lo hi step body).
   Hypothesis HSetIndex : forall sl si se, P (SetIndex sl si se).
   Hypothesis HListLoop : forall lx ltmp lk body, Forall P body -> P (ListLoop lx ltmp lk body).
+  Hypothesis HSetGlobal : forall sg se, P (SetGlobal sg se).
   Hypothesis HPrint : forall args, P (Print args).
   Hypothesis HReturn : forall e, P (Return e).
   Hypothesis HRaise : forall x, P (Raise x).
@@ -171,6 +174,7 @@ Section StmtInd.
     | While c body => HWhile c body (go body)
     | ForRange x a b step body => HForRange x a b step body (go body)
     | SetIndex a b e => HSetIndex a b e
+    | SetGlobal g e => HSetGlobal g e
     | ListLoop x tmp k body => HListLoop x tmp k body (go body)
     | Print args => HPrint args
     | Return e => HReturn e
@@ -392,6 +396,7 @@ Fixpoint check_expr (n : list nat) (e : expr) : option ty :=
     | Some (TList t), Some t' => if subb t' t then Some TNone else None
     | _, _ => None
     end
+  | Global _ => None  (* the interpreter's only, not yet typed *)
   end.
 
 Definition check_parts (n : list nat) : list expr -> bool :=
@@ -555,6 +560,7 @@ Proof.
     destruct (check_expr n e2) as [t' |] eqn:H2; try discriminate.
     destruct (subb t' et) eqn:Hs; try discriminate. inversion Hc. subst.
     eapply WT_Append; [eauto | eapply WT_Sub; [eauto | apply subb_sound; exact Hs]].
+  - discriminate.
 Qed.
 
 Lemma check_against_sound n e t : check_against n e t = true -> wt_expr cl sg locals n e t.
@@ -716,6 +722,7 @@ Fixpoint check_stmt (lp : loop_ctx) (n : list nat) (s : stmt) : option (list nat
       end
     | _, _ => None
     end
+  | SetGlobal _ _ => None
   | Print args => if print_ok n args then Some (n, false) else None
   | Return None => if subb TNone ret then Some (n, true) else None
   | Return (Some e) => if check_against n e ret then Some (n, true) else None
@@ -839,6 +846,7 @@ Lemma check_stmt_unfold lp n s :
       end
     | _, _ => None
     end
+  | SetGlobal _ _ => None
   | Print args => if print_ok n args then Some (n, false) else None
   | Return None => if subb TNone ret then Some (n, true) else None
   | Return (Some e) => if check_against n e ret then Some (n, true) else None
@@ -957,6 +965,7 @@ Proof.
     inversion Hc. subst. econstructor; eauto using list_inv_incl, list_inv_notin_x, list_inv_notin_k,
       check_stmts_sound_of.
     apply orb_true_iff in Hd as [Hd | Hd]; [left; exact Hd | right; apply incl_b_sound; exact Hd].
+  - discriminate.
   - destruct (print_ok n args) eqn:Hp; try discriminate.
     destruct (print_ok_sound n args Hp) as (ts & Hts & Hpr).
     inversion Hc. subst. econstructor; eauto.

@@ -57,6 +57,9 @@ Proof. apply covers_incl. intros y Hy. apply in_or_app. auto. Qed.
 Lemma covers_app_r a b x : covers b x -> covers (a ++ b) x.
 Proof. apply covers_incl. intros y Hy. apply in_or_app. auto. Qed.
 
+Lemma covers_in cs x : In x cs -> covers cs x.
+Proof. intro H. exists x. split; [exact H |]. destruct x; simpl; auto. Qed.
+
 Lemma covers_one x : covers [x] x.
 Proof. exists x. split; [left; reflexivity |]. destruct x; simpl; auto. Qed.
 
@@ -184,10 +187,24 @@ Proof.
     pose proof (IHe _ _ _ Hn Ea). lia.
 Qed.
 
-(** [a // b], [a % b]: [ZeroDivisionError], unless [b] is known not to be 0. *)
+(** An exponent or a shift count known not to be negative: a literal. *)
+Definition nonneg (e : expr) : bool :=
+  match e with Int n => Z.leb 0 n | _ => false end.
+
+Lemma nonneg_sound fuel st h e v h' :
+  nonneg e = true -> eval_expr p fuel st h e = Ok (VInt v, h') -> (0 <= v)%Z.
+Proof.
+  destruct e; intros Hn E; simpl in Hn; try discriminate. destruct fuel; simpl in E; try discriminate.
+  inversion E. subst. apply Z.leb_le. exact Hn.
+Qed.
+
+(** [a // b], [a % b]: [ZeroDivisionError], unless [b] is known not to be 0; [a ** b]: also
+    [ValueError], and [a << b], [a >> b] that alone, unless [b] is known not negative. *)
 Definition div_raises (op : binop) (b : expr) : list exc :=
   match op with
   | FloorDiv | Mod => if nonzero b then [] else [ZeroDivisionError]
+  | Pow => if nonneg b then [] else [ZeroDivisionError; ValueError]
+  | LShift | RShift => if nonneg b then [] else [ValueError]
   | _ => []
   end.
 
@@ -211,6 +228,7 @@ Fixpoint er (A : list nat) (e : expr) : list exc :=
   | ListLit _ es => flat_map (er A) es
   | Index a b => er A a ++ er A b ++ [IndexError]
   | Append a b => er A a ++ er A b
+  | Global _ => [NameError]
   end.
 
 (** A list loop's hidden locals: [UnboundLocalError] unless both are known assigned. *)
@@ -261,6 +279,7 @@ Fixpoint rs (A : list nat) (s : stmt) : option (list nat) * list exc :=
     (Some A, er A a ++ er A b ++ (if Z.eqb step 0 then [ValueError] else []) ++ snd (go (x :: A) body))
   | SetIndex a b e => (Some A, er A e ++ er A a ++ er A b ++ [IndexError])
   | ListLoop x tmp k body => (Some A, loop_locals A tmp k ++ snd (go (x :: k :: A) body))
+  | SetGlobal _ e => (Some A, er A e)
   | Print args => (Some A, flat_map (er A) args)
   | Return None => (None, [])
   | Return (Some e) => (None, er A e)
@@ -312,6 +331,7 @@ Lemma rs_unfold A s :
     (Some A, er A a ++ er A b ++ (if Z.eqb step 0 then [ValueError] else []) ++ snd (rss (x :: A) body))
   | SetIndex a b e => (Some A, er A e ++ er A a ++ er A b ++ [IndexError])
   | ListLoop x tmp k body => (Some A, loop_locals A tmp k ++ snd (rss (x :: k :: A) body))
+  | SetGlobal _ e => (Some A, er A e)
   | Print args => (Some A, flat_map (er A) args)
   | Return None => (None, [])
   | Return (Some e) => (None, er A e)
@@ -508,10 +528,27 @@ Proof.
       destruct va; try exact I. destruct vb; try exact I.
       apply (ok_bind _ (fun _ : value => True)); [| intros; exact I].
       (* a divisor 0: a literal one evaluates to itself *)
-      unfold eval_arith. destruct op; simpl; auto; destruct (Z.eqb n0 0) eqn:Ez; simpl; auto;
-        apply Z.eqb_eq in Ez; subst; apply covers_app_r, covers_app_r;
-        destruct (nonzero e2) eqn:Enz; try apply covers_one;
+      unfold eval_arith. destruct op; simpl; auto.
+      * destruct (Z.eqb n0 0) eqn:Ez; simpl; auto.
+        apply Z.eqb_eq in Ez; subst; apply covers_app_r, covers_app_r.
+        destruct (nonzero e2) eqn:Enz; try apply covers_one.
         exfalso; exact (nonzero_sound _ _ _ _ _ _ Enz Eb eq_refl).
+      * destruct (Z.eqb n0 0) eqn:Ez; simpl; auto.
+        apply Z.eqb_eq in Ez; subst; apply covers_app_r, covers_app_r.
+        destruct (nonzero e2) eqn:Enz; try apply covers_one.
+        exfalso; exact (nonzero_sound _ _ _ _ _ _ Enz Eb eq_refl).
+      * destruct (Z.ltb n0 0) eqn:El; simpl; auto.
+        destruct (nonneg e2) eqn:Enn.
+        { pose proof (nonneg_sound _ _ _ _ _ _ Enn Eb). apply Z.ltb_lt in El. lia. }
+        destruct (Z.eqb n 0); simpl; apply covers_app_r, covers_app_r, covers_in; simpl; auto.
+      * destruct (Z.ltb n0 0) eqn:El; simpl; auto.
+        destruct (nonneg e2) eqn:Enn.
+        { pose proof (nonneg_sound _ _ _ _ _ _ Enn Eb). apply Z.ltb_lt in El. lia. }
+        simpl. apply covers_app_r, covers_app_r, covers_one.
+      * destruct (Z.ltb n0 0) eqn:El; simpl; auto.
+        destruct (nonneg e2) eqn:Enn.
+        { pose proof (nonneg_sound _ _ _ _ _ _ Enn Eb). apply Z.ltb_lt in El. lia. }
+        simpl. apply covers_app_r, covers_app_r, covers_one.
     + eapply ok_bind; [eapply Hsub; eauto; incl_tac |]. intros [va h1] _ _.
       destruct va; exact I.
     + eapply ok_bind; [eapply Hsub; eauto; incl_tac |]. intros [va h1] _ _.
@@ -567,6 +604,7 @@ Proof.
       apply (ok_bind _ (fun _ : heap => True)); [| intros; exact I].
       unfold list_append. destruct va; simpl; auto.
       destruct (nth_error (objs h2) l) as [[[c | t] vs] |]; simpl; exact I.
+    + destruct (gs h g); simpl; auto. apply covers_one.
   - (* argument lists *)
     intros A st h es HA. destruct es as [| e es]; simpl; auto.
     eapply ok_bind; [eapply Hsub; eauto; incl_tac |]. intros [v h1] _ _.
@@ -574,7 +612,7 @@ Proof.
   - (* statements *)
     intros A st h s HA. unfold stmt_ok. rewrite rs_unfold.
     destruct s as [x e | o c i e | e | c s1 s2 | c body | x a b step body | a b e | x tmp k body
-                  | args | [e |] | x | body hs orelse fin | | | ]; simpl.
+                  | g e | args | [e |] | x | body hs orelse fin | | | ]; simpl.
     + eapply ok_bind_s; [apply IHe; exact HA | raise_s |]. intros [v h1] _ _. fin_normal (x :: A).
     + eapply ok_bind_s; [apply IHe; exact HA | raise_s |]. intros [vo h1] _ _.
       eapply ok_bind_s; [apply IHe; exact HA | raise_s |]. intros [v h2] _ _.
@@ -679,6 +717,7 @@ Proof.
         eapply ok_mono; [exact H | auto |]. intros r [Hr' Hrr']. split.
         -- eapply res_ok_grows; [| exact Hr']. eauto.
         -- eapply rraise_incl; [| exact Hrr']. incl_tac.
+    + eapply ok_bind_s; [apply IHe; exact HA | raise_s |]. intros [v h1] _ _. fin_normal A.
     + eapply ok_bind_s; [apply IHa; exact HA | raise_s |]. intros [vs h1] _ _. fin_normal A.
     + eapply ok_bind_s; [apply IHe; exact HA | raise_s |]. intros [v h1] _ _.
       unfold res_ok; simpl. split; [split; [apply grows_refl | exact I] | exact I].

@@ -49,13 +49,18 @@ Record heap : Type := mkheap {
   objs : list obj;
   out : list (list value);
   sites : list (option nat);
+  gs : store;  (** the module variables *)
 }.
 
-Definition empty_heap : heap := mkheap [] [] [].
+Definition empty_heap : heap := mkheap [] [] [] empty_store.
 
-Definition alloc (h : heap) (o : obj) (s : option nat) : heap := mkheap (objs h ++ [o]) (out h) (sites h ++ [s]).
+Definition alloc (h : heap) (o : obj) (s : option nat) : heap :=
+  mkheap (objs h ++ [o]) (out h) (sites h ++ [s]) (gs h).
 
-Definition emit (h : heap) (vs : list value) : heap := mkheap (objs h) (vs :: out h) (sites h).
+Definition emit (h : heap) (vs : list value) : heap := mkheap (objs h) (vs :: out h) (sites h) (gs h).
+
+Definition set_global (h : heap) (g : nat) (v : value) : heap :=
+  mkheap (objs h) (out h) (sites h) (update (gs h) g v).
 
 (** How an evaluation ends: a result, an exception (with the heap it left), fuel run out, or
     stuck. *)
@@ -139,6 +144,14 @@ Definition eval_arith (h : heap) (op : binop) (a b : Z) : outcome value :=
   | Mult => Ok (VInt (a * b))
   | FloorDiv => if Z.eqb b 0 then Exn ZeroDivisionError h else Ok (VInt (Z.div a b))
   | Mod => if Z.eqb b 0 then Exn ZeroDivisionError h else Ok (VInt (Z.modulo a b))
+  | Pow =>
+    if Z.ltb b 0 then (if Z.eqb a 0 then Exn ZeroDivisionError h else Exn ValueError h)
+    else Ok (VInt (Z.pow a b))
+  | LShift => if Z.ltb b 0 then Exn ValueError h else Ok (VInt (Z.shiftl a b))
+  | RShift => if Z.ltb b 0 then Exn ValueError h else Ok (VInt (Z.shiftr a b))
+  | BitAnd => Ok (VInt (Z.land a b))
+  | BitOr => Ok (VInt (Z.lor a b))
+  | BitXor => Ok (VInt (Z.lxor a b))
   end.
 
 Definition eval_compare (op : cmpop) (a b : Z) : bool :=
@@ -241,7 +254,7 @@ Definition write_field (h : heap) (o : value) (i : nat) (v : value) : outcome he
   | VRef l =>
     match nth_error (objs h) l with
     | Some (c, vs) =>
-      if Nat.ltb i (length vs) then Ok (mkheap (set_nth (objs h) l (c, set_nth vs i v)) (out h) (sites h))
+      if Nat.ltb i (length vs) then Ok (mkheap (set_nth (objs h) l (c, set_nth vs i v)) (out h) (sites h) (gs h))
       else Stuck
     | None => Stuck
     end
@@ -275,7 +288,7 @@ Definition list_set (h : heap) (o : value) (n : Z) (v : value) : outcome heap :=
     match nth_error (objs h) l with
     | Some (OList t, vs) =>
       match norm_index n (length vs) with
-      | Some i => Ok (mkheap (set_nth (objs h) l (OList t, set_nth vs i v)) (out h) (sites h))
+      | Some i => Ok (mkheap (set_nth (objs h) l (OList t, set_nth vs i v)) (out h) (sites h) (gs h))
       | None => Exn IndexError h
       end
     | _ => Stuck
@@ -287,7 +300,7 @@ Definition list_append (h : heap) (o : value) (v : value) : outcome heap :=
   match o with
   | VRef l =>
     match nth_error (objs h) l with
-    | Some (OList t, vs) => Ok (mkheap (set_nth (objs h) l (OList t, vs ++ [v])) (out h) (sites h))
+    | Some (OList t, vs) => Ok (mkheap (set_nth (objs h) l (OList t, vs ++ [v])) (out h) (sites h) (gs h))
     | _ => Stuck
     end
   | _ => Stuck
@@ -450,6 +463,11 @@ Fixpoint eval_expr (fuel : nat) (st : store) (h : heap) (e : expr) {struct fuel}
       let* (vb, h2) := eval_expr fuel' st h1 b in
       let* h3 := list_append h2 va vb in
       Ok (VNone, h3)
+    | Global g =>
+      match gs h g with
+      | Some v => Ok (v, h)
+      | None => Exn NameError h
+      end
     end
   end
 
@@ -531,6 +549,8 @@ with exec_stmt (fuel : nat) (st : store) (h : heap) (s : stmt) {struct fuel} : o
       | VInt n => bind_s st (list_set h3 va n v) (fun h4 => Ok (RNormal st h4))
       | _ => Stuck
       end)))
+    | SetGlobal g e =>
+      bind_s st (eval_expr fuel' st h e) (fun '(v, h1) => Ok (RNormal st (set_global h1 g v)))
     | ListLoop x tmp k body =>
       match st tmp, st k with
       | Some vl, Some (VInt n) =>

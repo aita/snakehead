@@ -79,7 +79,22 @@ let same_unit a b =
   | UMeth m, UMeth n | UInit m, UInit n -> m == n
   | _ -> false
 
-type env = { classes : cls list; funcs : unit_ list }
+(* run: translating for the interpreter, which also takes what the proofs do not cover yet;
+   globals: each module variable's number, by its module and name. *)
+type env = { classes : cls list; funcs : unit_ list; run : bool; globals : (string * string, int) Hashtbl.t }
+
+(* What only the interpreter takes: outside the slice the proofs cover. *)
+let only_run env what = if not env.run then outside "%s (the interpreter's only, not yet in the proofs)" what
+
+let global env (v : var) =
+  only_run env "a module variable";
+  let key = (Option.get v.vglobal, v.vname) in
+  match Hashtbl.find_opt env.globals key with
+  | Some g -> g
+  | None ->
+    let g = Hashtbl.length env.globals in
+    Hashtbl.add env.globals key g;
+    g
 
 let unit_index env u = index_of same_unit u env.funcs
 
@@ -149,6 +164,12 @@ let binop (op : Syntax.Ast.binop) : F.binop =
   | Mult -> F.Mult
   | FloorDiv -> F.FloorDiv
   | Mod -> F.Mod
+  | Pow -> F.Pow
+  | LShift -> F.LShift
+  | RShift -> F.RShift
+  | BitAnd -> F.BitAnd
+  | BitOr -> F.BitOr
+  | BitXor -> F.BitXor
   | _ -> outside "an operator outside the slice"
 
 let cmpop (op : Syntax.Ast.cmpop) : F.cmpop =
@@ -187,6 +208,7 @@ let rec expr env ls (x : expr) : F.expr =
   | Int n -> F.Int (Big_int_Z.big_int_of_int64 n)
   | Bool b -> F.Bool b
   | None_ -> F.None_
+  | Local v when v.vglobal <> None -> F.Global (global env v)
   | Local v -> F.Local (local env ls v)
   | Field (o, c, f) -> F.Field (expr env ls o, cls_index env c, field_index env c f)
   | Call (Func f, args, order) -> call env ls (UFunc f) args order
@@ -259,7 +281,11 @@ let target env ls (o : expr) =
 
 let rec stmt env ls (s : stmt) : F.stmt =
   match s.s with
+  | Assign (v, x) when v.vglobal <> None -> F.SetGlobal (global env v, expr env ls x)
   | Assign (v, x) -> F.Assign (local env ls v, expr env ls x)
+  | AugLocal (v, op, x) when v.vty = TInt && v.vglobal <> None ->
+    let g = global env v in
+    F.SetGlobal (g, F.Arith (binop op, F.Global g, expr env ls x))
   | AugLocal (v, op, x) when v.vty = TInt ->
     let i = local env ls v in
     F.Assign (i, F.Arith (binop op, F.Local i, expr env ls x))
@@ -437,11 +463,11 @@ let program_units (p : program) =
   @ List.concat_map (fun (c : cls) ->
       List.map (fun (m : meth) -> if m.mname = "__init__" then UInit m else UMeth m) c.methods) classes
 
-let slice (p : program) : sliced =
+let slice ?(run = false) (p : program) : sliced =
   let all = program_units p in
   (* the classes whose fields' types are inside the slice, given the classes kept *)
   let rec settle_classes cs =
-    let env = { classes = cs; funcs = [] } in
+    let env = { classes = cs; funcs = []; run; globals = Hashtbl.create 8 } in
     let ok (c : cls) = List.for_all (fun (f : field) -> match ty env f.fty with _ -> true | exception Outside _ -> false) c.fields in
     let cs' = List.filter ok cs in
     if List.length cs' = List.length cs then cs else settle_classes cs'
@@ -449,7 +475,7 @@ let slice (p : program) : sliced =
   let classes = settle_classes (List.filter class_fits (program_classes p)) in
   (* drop the functions outside the slice until the rest only call each other *)
   let rec settle funcs =
-    let env = { classes; funcs } in
+    let env = { classes; funcs; run; globals = Hashtbl.create 8 } in
     let bad = List.filter (fun u -> match unit_fn env u with _ -> false | exception Outside _ -> true) funcs in
     if bad = [] then (env, funcs) else settle (List.filter (fun u -> not (List.memq u bad)) funcs)
   in
@@ -549,16 +575,24 @@ let run (p : program) : run =
   match entry with
   | None -> Not_run "the program has nothing to run"
   | Some f ->
-    let sl = slice p in
+    let sl = slice ~run:true p in
     (match unit_index { sl.env with funcs = sl.inside } (UFunc f) with
      | None ->
-       let why = match unit_fn sl.env (UFunc f) with _ -> "?" | exception Outside why -> why in
-       Not_run (Printf.sprintf "%s is outside the slice (%s)" f.name why)
+       (* the reasons at the bottom: the functions outside for themselves, not for a call *)
+       let env = { sl.env with funcs = sl.inside } in
+       let whys = List.filter_map (fun u ->
+           if List.memq u sl.inside then None
+           else match unit_fn env u with
+             | _ -> None
+             | exception Outside why ->
+               if String.starts_with ~prefix:"a call of" why then None else Some (unit_name u ^ ": " ^ why)) sl.all in
+       let why = match unit_fn env (UFunc f) with _ -> "?" | exception Outside why -> why in
+       Not_run (Printf.sprintf "%s is outside the slice (%s)%s" f.name why
+                  (String.concat "" (List.map (fun w -> "
+  " ^ w) whys)))
      | Some i ->
-       if not (F.check_program sl.fp) then Not_run "the verified checker rejects a function"
-       else
-         match F.call sl.fp max_int i [] F.empty_heap with
+       match F.call sl.fp max_int i [] F.empty_heap with
          | F.Ok (_, h) -> Finished (printed h)
          | F.Exn (x, h) -> Raised (printed h, exc_name x)
          | F.Timeout -> Not_run "out of fuel"
-         | F.Stuck -> Not_run "stuck (a bug: the checker accepted the program)")
+         | F.Stuck -> Not_run "stuck: the interpreter met a value it cannot use here")

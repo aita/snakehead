@@ -33,7 +33,15 @@ module Pos :
 
   val pred_double : Big_int_Z.big_int -> Big_int_Z.big_int
 
+  val pred_N : Big_int_Z.big_int -> Big_int_Z.big_int
+
   val mul : Big_int_Z.big_int -> Big_int_Z.big_int -> Big_int_Z.big_int
+
+  val iter : ('a1 -> 'a1) -> 'a1 -> Big_int_Z.big_int -> 'a1
+
+  val div2 : Big_int_Z.big_int -> Big_int_Z.big_int
+
+  val div2_up : Big_int_Z.big_int -> Big_int_Z.big_int
 
   val compare_cont :
     comparison -> Big_int_Z.big_int -> Big_int_Z.big_int -> comparison
@@ -41,6 +49,18 @@ module Pos :
   val compare : Big_int_Z.big_int -> Big_int_Z.big_int -> comparison
 
   val eqb : Big_int_Z.big_int -> Big_int_Z.big_int -> bool
+
+  val coq_Nsucc_double : Big_int_Z.big_int -> Big_int_Z.big_int
+
+  val coq_Ndouble : Big_int_Z.big_int -> Big_int_Z.big_int
+
+  val coq_lor : Big_int_Z.big_int -> Big_int_Z.big_int -> Big_int_Z.big_int
+
+  val coq_land : Big_int_Z.big_int -> Big_int_Z.big_int -> Big_int_Z.big_int
+
+  val ldiff : Big_int_Z.big_int -> Big_int_Z.big_int -> Big_int_Z.big_int
+
+  val coq_lxor : Big_int_Z.big_int -> Big_int_Z.big_int -> Big_int_Z.big_int
 
   val iter_op : ('a1 -> 'a1 -> 'a1) -> Big_int_Z.big_int -> 'a1 -> 'a1
 
@@ -54,6 +74,19 @@ module Coq_Pos :
   val succ : Big_int_Z.big_int -> Big_int_Z.big_int
 
   val size : Big_int_Z.big_int -> Big_int_Z.big_int
+ end
+
+module N :
+ sig
+  val succ_pos : Big_int_Z.big_int -> Big_int_Z.big_int
+
+  val coq_lor : Big_int_Z.big_int -> Big_int_Z.big_int -> Big_int_Z.big_int
+
+  val coq_land : Big_int_Z.big_int -> Big_int_Z.big_int -> Big_int_Z.big_int
+
+  val ldiff : Big_int_Z.big_int -> Big_int_Z.big_int -> Big_int_Z.big_int
+
+  val coq_lxor : Big_int_Z.big_int -> Big_int_Z.big_int -> Big_int_Z.big_int
  end
 
 module Z :
@@ -74,6 +107,10 @@ module Z :
 
   val mul : Big_int_Z.big_int -> Big_int_Z.big_int -> Big_int_Z.big_int
 
+  val pow_pos : Big_int_Z.big_int -> Big_int_Z.big_int -> Big_int_Z.big_int
+
+  val pow : Big_int_Z.big_int -> Big_int_Z.big_int -> Big_int_Z.big_int
+
   val compare : Big_int_Z.big_int -> Big_int_Z.big_int -> comparison
 
   val leb : Big_int_Z.big_int -> Big_int_Z.big_int -> bool
@@ -86,6 +123,8 @@ module Z :
 
   val of_nat : int -> Big_int_Z.big_int
 
+  val of_N : Big_int_Z.big_int -> Big_int_Z.big_int
+
   val pos_div_eucl :
     Big_int_Z.big_int -> Big_int_Z.big_int ->
     Big_int_Z.big_int * Big_int_Z.big_int
@@ -97,6 +136,18 @@ module Z :
   val div : Big_int_Z.big_int -> Big_int_Z.big_int -> Big_int_Z.big_int
 
   val modulo : Big_int_Z.big_int -> Big_int_Z.big_int -> Big_int_Z.big_int
+
+  val div2 : Big_int_Z.big_int -> Big_int_Z.big_int
+
+  val shiftl : Big_int_Z.big_int -> Big_int_Z.big_int -> Big_int_Z.big_int
+
+  val shiftr : Big_int_Z.big_int -> Big_int_Z.big_int -> Big_int_Z.big_int
+
+  val coq_lor : Big_int_Z.big_int -> Big_int_Z.big_int -> Big_int_Z.big_int
+
+  val coq_land : Big_int_Z.big_int -> Big_int_Z.big_int -> Big_int_Z.big_int
+
+  val coq_lxor : Big_int_Z.big_int -> Big_int_Z.big_int -> Big_int_Z.big_int
 
   val abs : Big_int_Z.big_int -> Big_int_Z.big_int
 
@@ -162,6 +213,12 @@ type binop =
 | Mult
 | FloorDiv
 | Mod
+| Pow
+| LShift
+| RShift
+| BitAnd
+| BitOr
+| BitXor
 
 type cmpop =
 | Eq0
@@ -195,6 +252,7 @@ type expr =
 | ListLit of ty * expr list
 | Index of expr * expr
 | Append of expr * expr
+| Global of int
 
 type stmt =
 | Assign of int * expr
@@ -205,6 +263,7 @@ type stmt =
 | ForRange of int * expr * expr * Big_int_Z.big_int * stmt list
 | SetIndex of expr * expr * expr
 | ListLoop of int * int * int * stmt list
+| SetGlobal of int * expr
 | Print of expr list
 | Return of expr option
 | Raise of exc
@@ -242,13 +301,16 @@ type otag =
 
 type obj = otag * value list
 
-type heap = { objs : obj list; out : value list list; sites : int option list }
+type heap = { objs : obj list; out : value list list; sites : int option list;
+              gs : store }
 
 val empty_heap : heap
 
 val alloc : heap -> obj -> int option -> heap
 
 val emit : heap -> value list -> heap
+
+val set_global : heap -> int -> value -> heap
 
 type 'a outcome =
 | Ok of 'a
@@ -397,6 +459,8 @@ val check_program : program -> bool
 val claims : exc list list -> int -> exc list
 
 val nonzero : expr -> bool
+
+val nonneg : expr -> bool
 
 val div_raises : binop -> expr -> exc list
 

@@ -72,6 +72,7 @@ Fixpoint eok (K : list nat) (e : expr) : bool :=
   | ListLit _ es => forallb (fun a => negb (sens K a)) es && forallb (eok K) es
   | Index a b => eok K a && eok K b
   | Append a b => eok K a && eok K b && negb (sens K b)
+  | Global _ => false  (* not yet checked *)
   end.
 
 Fixpoint sok (K : list nat) (s : stmt) : bool :=
@@ -84,6 +85,7 @@ Fixpoint sok (K : list nat) (s : stmt) : bool :=
   | ForRange _ a b _ body => eok K a && eok K b && forallb (sok K) body
   | SetIndex a b e => eok K e && eok K a && eok K b && negb (sens K e)
   | ListLoop _ _ _ body => forallb (sok K) body
+  | SetGlobal _ _ => false
   | Print args => forallb (eok K) args
   | Return (Some e) => eok K e && negb (sens K e)
   | Return None | Raise _ | Break | Continue | Pass => true
@@ -222,7 +224,7 @@ Proof.
   destruct (nth_error (objs h) l) as [[c ws] |] eqn:El; try discriminate.
   destruct (Nat.ltb i (length ws)) eqn:Ei; try discriminate. inversion E. subst. clear E.
   assert (Hl' : l < length (objs h)) by (apply nth_error_Some; congruence).
-  assert (Hg : hgrow h (mkheap (set_nth (objs h) l (c, set_nth ws i v)) (out h) (sites h))).
+  assert (Hg : hgrow h (mkheap (set_nth (objs h) l (c, set_nth ws i v)) (out h) (sites h) (gs h))).
   { exists []. simpl. rewrite app_nil_r. reflexivity. }
   split; [split |]; auto.
   - simpl. rewrite length_set_nth. exact Hl.
@@ -246,11 +248,11 @@ Qed.
 (** Replacing an object's values by others that are no frame objects. *)
 Lemma set_obj_esc h l o ws ws' :
   G h -> nth_error (objs h) l = Some (o, ws) -> Forall (notframe h) ws' ->
-  hok h (mkheap (set_nth (objs h) l (o, ws')) (out h) (sites h)).
+  hok h (mkheap (set_nth (objs h) l (o, ws')) (out h) (sites h) (gs h)).
 Proof.
   intros [Hl Ho] El Hws.
   assert (Hl' : l < length (objs h)) by (apply nth_error_Some; congruence).
-  assert (Hg : hgrow h (mkheap (set_nth (objs h) l (o, ws')) (out h) (sites h))).
+  assert (Hg : hgrow h (mkheap (set_nth (objs h) l (o, ws')) (out h) (sites h) (gs h))).
   { exists []. simpl. rewrite app_nil_r. reflexivity. }
   split; [split |]; auto.
   - simpl. rewrite length_set_nth. exact Hl.
@@ -440,7 +442,8 @@ Proof.
       destruct H2 as [Hk2 _].
       destruct va, vb; simpl; auto.
       assert (Hk : hok h h2) by eauto using hok_trans.
-      destruct op; simpl; try destruct (Z.eqb n0 0); simpl; try exact Hk;
+      destruct op; simpl;
+        repeat match goal with |- context [if ?c then _ else _] => destruct c end; simpl; try exact Hk;
         (split; [exact Hk | intros; exact I]).
     + destruct (eval_expr p fuel st h e) as [[va h1] | x h1 | |] eqn:E1; simpl; auto;
         sub IHe K st h e E1 He; [| exact Hsub].
@@ -598,6 +601,7 @@ Proof.
         split; [eauto using hok_trans | intros; exact I].
       * exfalso. unfold list_append in Ea. destruct va; try discriminate.
         destruct (nth_error (objs h2) l) as [[[c | t] vs] |]; discriminate.
+    + discriminate.
   - (* argument lists *)
     intros K st h es HG Hst Hes. destruct es as [| e es]; simpl in Hes |- *.
     + split; [apply hok_refl; exact HG | constructor].
@@ -614,7 +618,7 @@ Proof.
   - (* statements *)
     intros K st h s HG Hst Hs.
     destruct s as [x e | o c i e | e | c s1 s2 | c body | x a b step body | a b e | x tmp k body
-                  | args | [e |] | x | body hs orelse fin | | | ]; simpl in Hs |- *.
+                  | g e | args | [e |] | x | body hs orelse fin | | | ]; simpl in Hs |- *.
     + (* assignment *)
       apply andb_true_iff in Hs as [He Hx].
       pose proof (IHe K st h e HG Hst He) as H1.
@@ -742,6 +746,7 @@ Proof.
         apply IHs; [apply Hk3 | exact Hst3 | simpl; exact Hs].
       * split; [exact Hk3 | split; [exact Hst3 | exact Hv]].
       * split; [exact Hk3 | split; [exact Hst3 | exact I]].
+    + discriminate.
     + (* print *)
       pose proof (IHa K st h args HG Hst Hs) as H1.
       destruct (eval_args p fuel st h args) as [[vs h1] | x1 h1 | |]; simpl in H1 |- *; auto; [| fin_st H1].
