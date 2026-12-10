@@ -2,26 +2,40 @@
 
     A well-typed program never gets [Stuck], however much fuel it is given, and every value it
     computes has the type the rules gave it. Raising an exception and running out of fuel are
-    allowed outcomes. The heap stays well typed throughout and only grows. *)
+    allowed outcomes; an exception leaves a well-typed heap, so a handler can go on from it. The
+    heap stays well typed throughout and only grows. *)
 
 From Stdlib Require Import ZArith List Bool Lia PeanoNat.
 From Snakehead.Formal Require Import Syntax Semantics Typing.
 Import ListNotations.
 
-(** [o] is not [Stuck], and a value it gives satisfies [P]. *)
-Definition sound {A : Type} (P : A -> Prop) (o : outcome A) : Prop :=
+(** [o] is not [Stuck], a value it gives satisfies [P], and the heap an exception leaves
+    satisfies [R]. *)
+Definition sound {A : Type} (R : heap -> Prop) (P : A -> Prop) (o : outcome A) : Prop :=
   match o with
   | Ok a => P a
+  | Exn _ h => R h
+  | Timeout => True
   | Stuck => False
-  | Raise _ | Timeout => True
   end.
 
-Lemma sound_bind {A B : Type} (P : A -> Prop) (Q : B -> Prop) o k :
-  sound P o -> (forall a, P a -> sound Q (k a)) -> sound Q (bind o k).
+Lemma sound_bind {A B : Type} R (P : A -> Prop) (Q : B -> Prop) o k :
+  sound R P o -> (forall a, P a -> sound R Q (k a)) -> sound R Q (bind o k).
 Proof. destruct o; simpl; auto. Qed.
 
-Lemma sound_mono {A : Type} (P Q : A -> Prop) o :
-  sound P o -> (forall a, P a -> Q a) -> sound Q o.
+(** The same, keeping the equation (for [cond_facts]). *)
+Lemma sound_bind_eq {A B : Type} R (P : A -> Prop) (Q : B -> Prop) o k :
+  sound R P o -> (forall a, o = Ok a -> P a -> sound R Q (k a)) -> sound R Q (bind o k).
+Proof. destruct o; simpl; auto. Qed.
+
+(** In a statement: an expression's exception becomes the statement's [RRaise]. *)
+Lemma sound_bind_s {A : Type} (RS : heap -> Prop) R (P : A -> Prop) (Q : result -> Prop) st o k :
+  sound RS P o -> (forall x h, RS h -> Q (RRaise x st h)) ->
+  (forall a, o = Ok a -> P a -> sound R Q (k a)) -> sound R Q (bind_s st o k).
+Proof. destruct o; simpl; auto. Qed.
+
+Lemma sound_mono {A : Type} R (P Q : A -> Prop) o :
+  sound R P o -> (forall a, P a -> Q a) -> sound R Q o.
 Proof. destruct o; simpl; auto. Qed.
 
 (** ** Lists *)
@@ -189,11 +203,11 @@ Proof.
   - auto.
 Qed.
 
-Lemma read_field_ok h vo c i t :
+Lemma read_field_ok R h vo c i t :
   heap_ok cl h ->
   has_type (tags h) vo (TClass c) ->
   field_ty cl c i = Some t ->
-  sound (fun v => has_type (tags h) v t) (read_field h vo i).
+  sound R (fun v => has_type (tags h) v t) (read_field h vo i).
 Proof.
   intros Hh Hvo Hf. inversion Hvo as [| | | l c' Hl | |]. subst. simpl.
   destruct (tags_lookup h l c Hl) as (vs & Hobj). rewrite Hobj.
@@ -202,12 +216,12 @@ Proof.
   destruct (Forall2_nth_error_r _ _ _ _ _ Hvs Hf) as (v & Hv & Ht). rewrite Hv. exact Ht.
 Qed.
 
-Lemma write_field_ok h vo c i t v :
+Lemma write_field_ok R h vo c i t v :
   heap_ok cl h ->
   has_type (tags h) vo (TClass c) ->
   field_ty cl c i = Some t ->
   has_type (tags h) v t ->
-  sound (fun h' => heap_ok cl h' /\ tags h' = tags h) (write_field h vo i v).
+  sound R (fun h' => heap_ok cl h' /\ tags h' = tags h) (write_field h vo i v).
 Proof.
   intros Hh Hvo Hf Hv. inversion Hvo as [| | | l c' Hl | |]. subst. simpl.
   destruct (tags_lookup h l c Hl) as (vs & Hobj). rewrite Hobj.
@@ -231,8 +245,9 @@ Qed.
 
 End Objects.
 
-Lemma sound_arith op a b : sound (fun v => has_type [] v TInt) (eval_arith op a b).
-Proof. destruct op; simpl; try destruct (Z.eqb b 0); simpl; constructor. Qed.
+Lemma sound_arith (R : heap -> Prop) h op a b :
+  R h -> sound R (fun v => has_type [] v TInt) (eval_arith h op a b).
+Proof. intro Hr. destruct op; simpl; try destruct (Z.eqb b 0); simpl; auto; constructor. Qed.
 
 Lemma sigs_nth p f ps r :
   nth_error (sigs p) f = Some (ps, r) ->
@@ -296,6 +311,38 @@ Proof.
       try apply narrow_ok_nil; intros y [<- | []]; eauto.
 Qed.
 
+
+(** ** Handlers and [finally] *)
+
+Lemma handler_typed cl sg locals ret lp x hs nj ah hb :
+  wt_handlers cl sg locals ret lp hs nj ah ->
+  find_handler x hs = Some hb ->
+  exists nh ah', wt_stmts cl sg locals ret lp [] hb nh ah' /\ (ah' = true \/ incl nj nh) /\
+    (ah' = false -> ah = false).
+Proof.
+  induction 1 as [lp nj | lp cs b hs nj nh ah' a Hb Hd Hs IH]; simpl; [discriminate |].
+  destruct (handles cs x).
+  - intro E. inversion E. subst. exists nh, ah'. split; [auto | split; [auto |]].
+    intros ->. reflexivity.
+  - intro E. destruct (IH E) as (nh' & ah'' & ? & ? & Ha).
+    exists nh', ah''. split; [auto | split; [auto |]].
+    intro Hf. rewrite (Ha Hf). apply andb_false_r.
+Qed.
+
+Lemma fin_any cl sg locals ret lp fin :
+  wt_fin cl sg locals ret lp fin -> exists n a, wt_stmts cl sg locals ret lp [] fin n a.
+Proof. destruct 1; eauto. Qed.
+
+Lemma fin_break cl sg locals ret lc lb fin :
+  wt_fin cl sg locals ret (Some (lc, lb)) fin ->
+  exists n a, wt_stmts cl sg locals ret (Some (lc, lb)) lb fin n a /\ (a = true \/ incl lb n).
+Proof. intro H. inversion H. subst. eauto. Qed.
+
+Lemma fin_continue cl sg locals ret lc lb fin :
+  wt_fin cl sg locals ret (Some (lc, lb)) fin ->
+  exists n a, wt_stmts cl sg locals ret (Some (lc, lb)) lc fin n a /\ (a = true \/ incl lc n).
+Proof. intro H. inversion H. subst. eauto. Qed.
+
 (** ** The theorem *)
 
 Section Soundness.
@@ -314,6 +361,9 @@ Definition vals_ok (h : heap) (ts : list ty) (r : list value * heap) : Prop :=
   let '(vs, h') := r in
   heap_ok cl h' /\ extends (tags h) (tags h') /\ Forall2 (has_type (tags h')) vs ts.
 
+(** What an exception raised after heap [h0] leaves: a grown, well-typed heap. *)
+Definition raise_ok (h0 h : heap) : Prop := heap_ok cl h /\ extends (tags h0) (tags h).
+
 (** How a statement may end, given its judgement. *)
 Definition result_ok (tg : list nat) (locals : list ty) (ret : ty) (lp : loop_ctx)
   (n' : list nat) (abrupt : bool) (r : result) : Prop :=
@@ -327,12 +377,21 @@ Definition result_ok (tg : list nat) (locals : list ty) (ret : ty) (lp : loop_ct
   | RContinue st h =>
     heap_ok cl h /\ extends tg (tags h) /\ store_ok (tags h) locals st /\
     exists lc lb, lp = Some (lc, lb) /\ narrow_ok lc st
-  | RReturn v h => heap_ok cl h /\ extends tg (tags h) /\ has_type (tags h) v ret
+  | RReturn v st h =>
+    heap_ok cl h /\ extends tg (tags h) /\ store_ok (tags h) locals st /\ has_type (tags h) v ret
+  | RRaise _ st h =>
+    heap_ok cl h /\ extends tg (tags h) /\ store_ok (tags h) locals st
   end.
 
 Lemma result_ok_ext tg tg' locals ret lp n' a r :
   extends tg tg' -> result_ok tg' locals ret lp n' a r -> result_ok tg locals ret lp n' a r.
 Proof. destruct r; simpl; intuition eauto with ext. Qed.
+
+(** An ending other than a normal one does not depend on the narrowing or the flag. *)
+Lemma result_ok_abrupt tg locals ret lp n a n' a' r :
+  (forall st h, r <> RNormal st h) ->
+  result_ok tg locals ret lp n a r -> result_ok tg locals ret lp n' a' r.
+Proof. intro H. destruct r; simpl; auto. exfalso. eapply H. reflexivity. Qed.
 
 Lemma if_then_ok tg tg0 locals ret lp n1 n' a1 a2 r :
   extends tg tg0 -> (a1 = true \/ incl n' n1) ->
@@ -341,6 +400,7 @@ Proof.
   intros He Hd. destruct r; simpl.
   - intros (? & ? & ? & ? & Ha). subst a1. destruct Hd as [Hd | Hd]; [discriminate |].
     split; auto. split; [eauto with ext | split; [auto | split; [eapply narrow_ok_incl; eauto | auto]]].
+  - intros (? & ? & ? & ?). eauto with ext.
   - intros (? & ? & ? & ?). eauto with ext.
   - intros (? & ? & ? & ?). eauto with ext.
   - intros (? & ? & ?). eauto with ext.
@@ -355,49 +415,57 @@ Proof.
     split; auto. split; [eauto with ext | split; [auto | split; [eapply narrow_ok_incl; eauto | apply andb_false_r]]].
   - intros (? & ? & ? & ?). eauto with ext.
   - intros (? & ? & ? & ?). eauto with ext.
+  - intros (? & ? & ? & ?). eauto with ext.
   - intros (? & ? & ?). eauto with ext.
 Qed.
 
-Definition expr_sound fuel := forall locals n st h e t,
+Definition expr_sound fuel := forall locals n st h0 h e t,
+  extends (tags h0) (tags h) ->
   wt_expr cl sg locals n e t -> heap_ok cl h -> store_ok (tags h) locals st -> narrow_ok n st ->
-  sound (val_ok h t) (eval_expr p fuel st h e).
+  sound (raise_ok h0) (val_ok h t) (eval_expr p fuel st h e).
 
-Definition args_sound fuel := forall locals n st h es ts,
+Definition args_sound fuel := forall locals n st h0 h es ts,
+  extends (tags h0) (tags h) ->
   Forall2 (wt_expr cl sg locals n) es ts -> heap_ok cl h -> store_ok (tags h) locals st ->
   narrow_ok n st ->
-  sound (vals_ok h ts) (eval_args p fuel st h es).
+  sound (raise_ok h0) (vals_ok h ts) (eval_args p fuel st h es).
 
-Definition stmt_sound fuel := forall locals ret lp n st h s n' a,
+Definition stmt_sound fuel := forall locals ret lp n st h0 h s n' a,
+  extends (tags h0) (tags h) ->
   wt_stmt cl sg locals ret lp n s n' a -> heap_ok cl h -> store_ok (tags h) locals st ->
   narrow_ok n st ->
-  sound (result_ok (tags h) locals ret lp n' a) (exec_stmt p fuel st h s).
+  sound (raise_ok h0) (result_ok (tags h) locals ret lp n' a) (exec_stmt p fuel st h s).
 
-Definition stmts_sound fuel := forall locals ret lp n st h ss n' a,
+Definition stmts_sound fuel := forall locals ret lp n st h0 h ss n' a,
+  extends (tags h0) (tags h) ->
   wt_stmts cl sg locals ret lp n ss n' a -> heap_ok cl h -> store_ok (tags h) locals st ->
   narrow_ok n st ->
-  sound (result_ok (tags h) locals ret lp n' a) (exec_stmts p fuel st h ss).
+  sound (raise_ok h0) (result_ok (tags h) locals ret lp n' a) (exec_stmts p fuel st h ss).
 
-Definition call_sound fuel := forall f ps r vs h,
+Definition call_sound fuel := forall f ps r vs h0 h,
+  extends (tags h0) (tags h) ->
   nth_error sg f = Some (ps, r) -> heap_ok cl h -> Forall2 (has_type (tags h)) vs ps ->
-  sound (val_ok h r) (call p fuel f vs h).
+  sound (raise_ok h0) (val_ok h r) (call p fuel f vs h).
 
 Ltac fin :=
   let r := fresh "r" in let Hr := fresh "Hr" in
   intros r Hr; destruct r; simpl in Hr |- *; destruct Hr as (? & ? & ?).
 
-Ltac step IH :=
-  eapply sound_bind; [eapply IH; eauto with ext |];
-  let r := fresh "r" in let Hr := fresh "Hr" in
-  intros r Hr; destruct r; simpl in Hr; destruct Hr as (? & ? & ?).
+Ltac post :=
+  let r := fresh "r" in let E := fresh "E" in let Hr := fresh "Hr" in
+  intros r E Hr; destruct r; simpl in Hr; destruct Hr as (? & ? & ?).
 
-(** Evaluate a condition, keeping the equation for [cond_facts]. *)
-Ltac cond IH c E :=
-  match goal with |- context [eval_expr p ?f ?st ?h c] =>
-    let Hs := fresh "Hs" in
-    assert (Hs : sound (val_ok h TBool) (eval_expr p f st h c)) by (eapply IH; eauto with ext);
-    destruct (eval_expr p f st h c) as [[? ?] | | |] eqn:E; simpl in Hs |- *; auto;
-    destruct Hs as (? & ? & ?)
-  end.
+Ltac step IH := eapply sound_bind_eq; [eapply IH; eauto with ext | post].
+
+Ltac raise_case :=
+  let x := fresh "x" in let h' := fresh "h'" in
+  intros x h' [? ?]; simpl; split; [assumption | split; eauto with ext].
+
+(** An expression of a statement that starts from heap [h]. *)
+Ltac step_s IH h :=
+  eapply (sound_bind_s (raise_ok h)); [eapply IH; eauto with ext | raise_case | post].
+
+Ltac raise_here := split; [assumption | eauto with ext].
 
 Theorem soundness : forall fuel,
   expr_sound fuel /\ args_sound fuel /\ stmt_sound fuel /\ stmts_sound fuel /\ call_sound fuel.
@@ -408,22 +476,22 @@ Proof.
   destruct IH as (IHe & IHa & IHs & IHss & IHc).
   repeat split.
   - (* expressions: induction on the derivation, for [WT_Sub] *)
-    intros locals n st h e t Ht Hh Hst Hn. induction Ht.
+    intros locals n st h0 h e t H0 Ht Hh Hst Hn. induction Ht.
     + eapply sound_mono; [apply IHHt; auto |].
       fin. eauto using has_type_sub.
     + simpl. eauto with ext.
     + simpl. split; [auto | split; [auto with ext | constructor]].
     + simpl. split; [auto | split; [auto with ext | constructor]].
-    + simpl. destruct (st x) as [v |] eqn:E; simpl; auto.
+    + simpl. destruct (st x) as [v |] eqn:E; simpl; [| raise_here].
       destruct (Hst x v E) as (t' & Ht' & Hv). rewrite H in Ht'. inversion Ht'. subst.
       eauto with ext.
-    + simpl. destruct (Hn x H0) as (l & E). rewrite E. simpl.
+    + simpl. destruct (Hn x H1) as (l & E). rewrite E. simpl.
       destruct (Hst x _ E) as (t' & Ht' & Hv). rewrite H in Ht'. inversion Ht'. subst.
       inversion Hv. subst. eauto with ext.
     + simpl. step IHe. step IHe. eauto with ext.
       match goal with Ha : has_type _ ?va TInt, Hb : has_type _ ?vb TInt |- _ =>
         inversion Ha; inversion Hb; subst end.
-      eapply sound_bind; [apply (sound_arith op) |]. intros v Hv. simpl.
+      eapply sound_bind; [apply sound_arith; split; eauto with ext |]. intros v Hv. simpl.
       inversion Hv. subst. eauto 6 with ext.
     + simpl. step IHe. match goal with Ha : has_type _ _ TInt |- _ => inversion Ha; subst end.
       simpl. eauto with ext.
@@ -433,27 +501,27 @@ Proof.
       match goal with Ha : has_type _ ?va TInt, Hb : has_type _ ?vb TInt |- _ =>
         inversion Ha; inversion Hb; subst end.
       simpl. split; [auto | split; [eauto with ext | constructor]].
-    + simpl. cond IHe a Ea.
+    + simpl. step IHe.
       match goal with Ha : has_type _ _ TBool |- _ => inversion Ha as [| b' | | | |]; subst end.
       destruct b'.
       * eapply sound_mono.
         { eapply IHe; eauto with ext. apply narrow_ok_app; [eapply cond_facts; eauto | auto]. }
         fin. eauto with ext.
       * simpl. split; [auto | split; [auto | constructor]].
-    + simpl. cond IHe a Ea.
+    + simpl. step IHe.
       match goal with Ha : has_type _ _ TBool |- _ => inversion Ha as [| b' | | | |]; subst end.
       destruct b'.
       * simpl. split; [auto | split; [auto | constructor]].
       * eapply sound_mono.
         { eapply IHe; eauto with ext. apply narrow_ok_app; [eapply cond_facts; eauto | auto]. }
         fin. eauto with ext.
-    + simpl. cond IHe c Ec.
+    + simpl. step IHe.
       match goal with Hc : has_type _ _ TBool |- _ => inversion Hc as [| b' | | | |]; subst end.
       destruct b'; (eapply sound_mono;
         [eapply IHe; eauto with ext; apply narrow_ok_app; [eapply cond_facts; eauto | auto] |]);
         fin; eauto with ext.
     + simpl. step IHa.
-      eapply sound_mono; [eapply IHc; eauto |].
+      eapply sound_mono; [eapply IHc; eauto with ext |].
       fin. eauto with ext.
     + simpl. step IHa. rewrite H.
       match goal with Hvs : Forall2 (has_type _) _ (cfields k) |- _ =>
@@ -468,24 +536,24 @@ Proof.
         simpl; split; auto; split; auto; constructor.
     + simpl. step IHe.
       match goal with Ha : has_type _ _ (TOptional _) |- _ => inversion Ha; subst end;
-        simpl; auto.
+        simpl; [raise_here |].
       split; auto; split; auto; constructor; auto.
   - (* argument lists *)
-    intros locals n st h es ts Hts Hh Hst Hn. destruct Hts as [| e t es ts He Hes]; simpl.
+    intros locals n st h0 h es ts H0 Hts Hh Hst Hn. destruct Hts as [| e t es ts He Hes]; simpl.
     + eauto with ext.
     + step IHe. step IHa. eauto with ext.
       simpl. split; auto. split; eauto with ext.
   - (* statements *)
-    intros locals ret lp n st h s n' a Hs Hh Hst Hn. destruct Hs; simpl.
-    + step IHe. simpl. split; auto. split; auto. split; [| split; [| auto]].
+    intros locals ret lp n st h0 h s n' a H0 Hs Hh Hst Hn. destruct Hs; simpl.
+    + step_s IHe h. simpl. split; auto. split; auto. split; [| split; [| auto]].
       * eapply store_ok_update; eauto using has_type_sub with ext.
       * eapply narrow_ok_assign; eauto.
-    + step IHe. step IHe. eauto with ext.
+    + step_s IHe h. step_s IHe h.
       eapply sound_bind; [eapply write_field_ok; eauto with ext |].
       intros h3 (Hh3 & Htg). simpl. rewrite Htg.
       split; auto. split; [eauto with ext | split; [eauto with ext | auto]].
-    + step IHe. simpl. split; auto. split; auto. split; eauto with ext.
-    + cond IHe c Ec.
+    + step_s IHe h. simpl. split; auto. split; auto. split; eauto with ext.
+    + step_s IHe h.
       match goal with Hc : has_type _ _ TBool |- _ => inversion Hc as [| b' | | | |]; subst end.
       destruct b'.
       * eapply sound_mono.
@@ -495,46 +563,126 @@ Proof.
         { eapply IHss; eauto with ext. apply narrow_ok_app; [eapply cond_facts; eauto | auto]. }
         intros r Hr. eapply if_else_ok; eauto.
     + assert (Hinv : narrow_ok inv st) by (eapply narrow_ok_incl; eauto).
-      cond IHe c Ec.
+      step_s IHe h.
       match goal with Hc : has_type _ _ TBool |- _ => inversion Hc as [| b' | | | |]; subst end.
       destruct b'.
       * eapply sound_bind.
         { eapply IHss; eauto with ext. apply narrow_ok_app; [eapply cond_facts; eauto | auto]. }
-        intros [st' h' | st' h' | st' h' | v h'] Hr; simpl in Hr |- *.
+        intros [st' h' | st' h' | st' h' | v st' h' | x st' h'] Hr; simpl in Hr |- *.
         -- destruct Hr as (? & ? & ? & Hnb & Hab). subst ab.
-           destruct H2 as [H2 | H2]; [discriminate |].
+           match goal with Hd : false = true \/ _ |- _ =>
+             destruct Hd as [Hd | Hd]; [discriminate |] end.
            eapply sound_mono.
-           { apply (IHs locals ret lp inv st' h' (While c body) inv false);
-               [eapply WT_While; eauto using incl_refl | auto | auto | eapply narrow_ok_incl; eauto]. }
+           { apply (IHs locals ret lp inv st' h0 h' (While c body) inv false);
+               [eauto with ext | eapply WT_While; eauto using incl_refl | auto | auto
+               | eapply narrow_ok_incl; eauto]. }
            intros r Hr. eapply result_ok_ext; [| exact Hr]. eauto with ext.
         -- destruct Hr as (? & ? & ? & lc & lb & Hl & Hlb). injection Hl as <- <-.
            intuition eauto with ext.
         -- destruct Hr as (? & ? & ? & lc & lb & Hl & Hlc). injection Hl as <- <-.
            eapply sound_mono.
-           { apply (IHs locals ret lp inv st' h' (While c body) inv false);
-               [eapply WT_While; eauto using incl_refl | auto | auto | auto]. }
+           { apply (IHs locals ret lp inv st' h0 h' (While c body) inv false);
+               [eauto with ext | eapply WT_While; eauto using incl_refl | auto | auto | auto]. }
            intros r Hr. eapply result_ok_ext; [| exact Hr]. eauto with ext.
         -- intuition eauto with ext.
+        -- intuition eauto with ext.
       * simpl. intuition eauto with ext.
-    + simpl. split; auto. split; auto with ext. eapply has_type_sub; [constructor | auto].
-    + step IHe. simpl. eauto with ext.
+    + simpl. split; auto. split; auto with ext. split; auto.
+      eapply has_type_sub; [constructor | auto].
+    + step_s IHe h. simpl. eauto with ext.
+    + (* raise *) split; auto. split; auto with ext.
+    + (* try *)
+      match goal with
+      | Hb : wt_stmts _ _ _ _ _ n body nb ab, Hh' : wt_handlers _ _ _ _ _ hs nj ah,
+        Ho : wt_stmts _ _ _ _ _ nb orelse no ao, Hj' : ao = true \/ _,
+        Hf : wt_stmts _ _ _ _ _ nj fin nf af, Hfs : wt_fin _ _ _ _ _ fin |- _ =>
+          rename Hb into Hbody, Hh' into Hhs, Ho into Hor, Hj' into Hj, Hf into Hfin,
+            Hfs into Hfins
+      end.
+      eapply sound_bind with
+        (P := result_ok (tags h) locals ret lp nj ((ab || ao) && ah)).
+      { eapply sound_bind; [eapply IHss; eauto |].
+        intros [st1 h1 | st1 h1 | st1 h1 | v st1 h1 | x st1 h1] Hr; simpl in Hr |- *.
+        - destruct Hr as (? & ? & ? & ? & ->).
+          eapply sound_mono; [eapply IHss; eauto with ext |].
+          intros [st2 h2 | st2 h2 | st2 h2 | v st2 h2 | x st2 h2] Hr2; simpl in Hr2 |- *;
+            try (intuition eauto with ext; fail).
+          destruct Hr2 as (? & ? & ? & ? & ->). destruct Hj as [Hj | Hj]; [discriminate |].
+          intuition eauto using narrow_ok_incl with ext.
+        - intuition eauto with ext.
+        - intuition eauto with ext.
+        - intuition eauto with ext.
+        - destruct (find_handler x hs) as [hb |] eqn:Fh; simpl; [| intuition eauto with ext].
+          destruct (handler_typed _ _ _ _ _ _ _ _ _ _ Hhs Fh) as (nh & ah' & Hhb & Hd & Ha).
+          destruct Hr as (? & ? & ?).
+          eapply sound_mono; [eapply IHss; eauto using narrow_ok_nil with ext |].
+          intros [st2 h2 | st2 h2 | st2 h2 | v st2 h2 | x' st2 h2] Hr2; simpl in Hr2 |- *;
+            try (intuition eauto with ext; fail).
+          destruct Hr2 as (? & ? & ? & ? & ->). destruct Hd as [Hd | Hd]; [discriminate |].
+          rewrite (Ha eq_refl), andb_false_r.
+          intuition eauto using narrow_ok_incl with ext. }
+      intros r Hr.
+      (* the [finally], from the way the body and handlers ended *)
+      assert (Abr : forall tg1 n1 a1 rf, extends (tags h) tg1 ->
+                      (forall st h, rf <> RNormal st h) ->
+                      result_ok tg1 locals ret lp n1 a1 rf ->
+                      sound (raise_ok h0)
+                        (result_ok (tags h) locals ret lp nf (af || ((ab || ao) && ah)))
+                        (Ok rf)).
+      { intros tg1 n1 a1 rf He Hnn Hrf. simpl. eapply result_ok_abrupt; [exact Hnn |].
+        eapply result_ok_ext; eauto. }
+      destruct r as [st1 h1 | st1 h1 | st1 h1 | v st1 h1 | x st1 h1]; simpl in Hr |- *.
+      * destruct Hr as (? & ? & ? & ? & Hm).
+        eapply sound_bind; [eapply IHss; eauto with ext |].
+        intros [st2 h2 | st2 h2 | st2 h2 | v st2 h2 | x st2 h2] Hrf;
+          try (eapply Abr; [| | exact Hrf]; [eauto with ext | intros ? ? ?; discriminate]).
+        simpl in Hrf |- *. destruct Hrf as (? & ? & ? & ? & ->). rewrite Hm.
+        intuition eauto with ext.
+      * destruct Hr as (? & ? & ? & lc & lb & -> & Hlb).
+        destruct (fin_break _ _ _ _ _ _ _ Hfins) as (nfb & afb & Hfb & Hdb).
+        eapply sound_bind; [eapply IHss; eauto with ext |].
+        intros [st2 h2 | st2 h2 | st2 h2 | v st2 h2 | x st2 h2] Hrf;
+          try (eapply Abr; [| | exact Hrf]; [eauto with ext | intros ? ? ?; discriminate]).
+        simpl in Hrf |- *. destruct Hrf as (? & ? & ? & ? & ->).
+        destruct Hdb as [Hdb | Hdb]; [discriminate |].
+        intuition eauto 7 using narrow_ok_incl with ext.
+      * destruct Hr as (? & ? & ? & lc & lb & -> & Hlc).
+        destruct (fin_continue _ _ _ _ _ _ _ Hfins) as (nfc & afc & Hfc & Hdc).
+        eapply sound_bind; [eapply IHss; eauto with ext |].
+        intros [st2 h2 | st2 h2 | st2 h2 | v st2 h2 | x st2 h2] Hrf;
+          try (eapply Abr; [| | exact Hrf]; [eauto with ext | intros ? ? ?; discriminate]).
+        simpl in Hrf |- *. destruct Hrf as (? & ? & ? & ? & ->).
+        destruct Hdc as [Hdc | Hdc]; [discriminate |].
+        intuition eauto 7 using narrow_ok_incl with ext.
+      * destruct Hr as (? & ? & ? & ?).
+        destruct (fin_any _ _ _ _ _ _ Hfins) as (nr & ar & Hfr).
+        eapply sound_bind; [eapply IHss; eauto using narrow_ok_nil with ext |].
+        intros [st2 h2 | st2 h2 | st2 h2 | v' st2 h2 | x st2 h2] Hrf;
+          try (eapply Abr; [| | exact Hrf]; [eauto with ext | intros ? ? ?; discriminate]).
+        simpl in Hrf |- *. destruct Hrf as (? & ? & ? & ? & _).
+        intuition eauto with ext.
+      * destruct Hr as (? & ? & ?).
+        destruct (fin_any _ _ _ _ _ _ Hfins) as (nr & ar & Hfr).
+        eapply sound_bind; [eapply IHss; eauto using narrow_ok_nil with ext |].
+        intros [st2 h2 | st2 h2 | st2 h2 | v' st2 h2 | x' st2 h2] Hrf;
+          try (eapply Abr; [| | exact Hrf]; [eauto with ext | intros ? ? ?; discriminate]).
+        simpl in Hrf |- *. destruct Hrf as (? & ? & ? & ? & _).
+        intuition eauto with ext.
     + simpl. intuition auto with ext. exists lc, lb. split; auto. eapply narrow_ok_incl; eauto.
     + simpl. intuition auto with ext. exists lc, lb. split; auto. eapply narrow_ok_incl; eauto.
     + simpl. intuition auto with ext.
   - (* statement lists *)
-    intros locals ret lp n st h ss n' a Hss Hh Hst Hn.
+    intros locals ret lp n st h0 h ss n' a H0 Hss Hh Hst Hn.
     destruct Hss as [| lp' n0 s ss n1 n2 a1 a2 Hs Hss']; simpl.
     + intuition auto with ext.
     + eapply sound_bind. { eapply IHs; eauto. }
-      intros [st' h' | st' h' | st' h' | v h'] Hr; simpl in Hr |- *.
-      * destruct Hr as (? & ? & ? & ? & Ha1). subst. simpl.
-        eapply sound_mono; [eapply IHss; eauto |].
-        intros r Hr. eapply result_ok_ext; [| exact Hr]. auto.
-      * exact Hr.
-      * exact Hr.
-      * exact Hr.
+      intros [st' h' | st' h' | st' h' | v st' h' | x st' h'] Hr; simpl in Hr |- *;
+        try exact Hr.
+      destruct Hr as (? & ? & ? & ? & Ha1). subst. simpl.
+      eapply sound_mono; [eapply IHss; eauto with ext |].
+      intros r Hr. eapply result_ok_ext; [| exact Hr]. auto.
   - (* calls *)
-    intros f ps r vs h Hf Hh Hvs. simpl.
+    intros f ps r vs h0 h H0 Hf Hh Hvs. simpl.
     destruct (sigs_nth p f ps r Hf) as (fn & Hfn & Hps & Hr). rewrite Hfn.
     assert (Hlen : Nat.eqb (length vs) (length (fparams fn)) = true).
     { apply Nat.eqb_eq. rewrite Hps. eapply Forall2_length; eauto. }
@@ -543,26 +691,28 @@ Proof.
     { eapply Forall_forall; [exact Hp | eapply nth_error_In; eauto]. }
     destruct Hwt as (n & a & Hbody & Hend).
     eapply sound_bind.
-    { eapply IHss; [exact Hbody | exact Hh | apply store_ok_frame; congruence | apply narrow_ok_nil]. }
-    intros [st' h' | st' h' | st' h' | v h'] Hres; simpl in Hres |- *.
+    { eapply IHss; [exact H0 | exact Hbody | exact Hh | apply store_ok_frame; congruence
+                   | apply narrow_ok_nil]. }
+    intros [st' h' | st' h' | st' h' | v st' h' | x st' h'] Hres; simpl in Hres |- *.
     + destruct Hres as (? & ? & _ & _ & Ha). subst a. destruct Hend as [Hend | Hend]; [discriminate |].
       split; auto. split; auto. rewrite <- Hr. eapply has_type_sub; [constructor | exact Hend].
     + destruct Hres as (_ & _ & _ & lc & lb & Hl & _). discriminate.
     + destruct Hres as (_ & _ & _ & lc & lb & Hl & _). discriminate.
-    + rewrite <- Hr. exact Hres.
+    + rewrite <- Hr. destruct Hres as (? & ? & _ & ?). auto.
+    + destruct Hres as (? & ? & _). split; eauto with ext.
 Qed.
 
 (** The headline result: running a function of a well-typed program, from a well-typed heap,
-    on arguments of its parameter types never gets stuck, and what it returns has its return
-    type. *)
+    on arguments of its parameter types never gets stuck, what it returns has its return
+    type, and an exception it raises leaves a well-typed heap. *)
 Corollary call_never_stuck fuel f fn vs h :
   nth_error (funcs p) f = Some fn ->
   heap_ok cl h ->
   Forall2 (has_type (tags h)) vs (fparams fn) ->
-  sound (val_ok h (fret fn)) (call p fuel f vs h).
+  sound (raise_ok h) (val_ok h (fret fn)) (call p fuel f vs h).
 Proof.
   intros Hf Hh Hvs. destruct (soundness fuel) as (_ & _ & _ & _ & Hc).
-  eapply Hc; eauto. unfold sigs. rewrite nth_error_map, Hf. reflexivity.
+  eapply Hc; eauto with ext. unfold sigs. rewrite nth_error_map, Hf. reflexivity.
 Qed.
 
 End Soundness.

@@ -7,7 +7,12 @@
     Classes here are plain records of fields, built by a constructor that takes the fields in
     order (a dataclass's generated [__init__]); no inheritance or methods yet.
 
-    Not yet modelled: floats, strings, fixed-width types, inheritance and methods, unions, exceptions raised and caught by the program, generators, closures. *)
+    Exceptions are the built-in classes below, raised by [raise] and by the operations that fail,
+    and caught by [try] (its handlers, [else] and [finally], as the HIR's [Try]). A handler does
+    not bind the exception ([except E as e]) and there is no bare re-raise yet.
+
+    Not yet modelled: floats, strings, fixed-width types, inheritance and methods, unions,
+    user-defined exception classes, generators, closures. *)
 
 From Stdlib Require Import ZArith List.
 Import ListNotations.
@@ -22,6 +27,32 @@ Inductive ty : Type :=
 | TNone
 | TClass (c : nat)
 | TOptional (c : nat).
+
+(** The built-in exception classes this slice raises and catches. *)
+Inductive exc : Type :=
+| BaseException
+| Exception
+| ArithmeticError
+| ZeroDivisionError
+| NameError
+| UnboundLocalError
+| TypeError
+| ValueError.
+
+Scheme Equality for exc.
+
+(** A class and its bases, as CPython's [__mro__]. *)
+Definition exc_mro (x : exc) : list exc :=
+  match x with
+  | BaseException => [BaseException]
+  | Exception => [Exception; BaseException]
+  | ArithmeticError => [ArithmeticError; Exception; BaseException]
+  | ZeroDivisionError => [ZeroDivisionError; ArithmeticError; Exception; BaseException]
+  | NameError => [NameError; Exception; BaseException]
+  | UnboundLocalError => [UnboundLocalError; NameError; Exception; BaseException]
+  | TypeError => [TypeError; Exception; BaseException]
+  | ValueError => [ValueError; Exception; BaseException]
+  end.
 
 (** What a call calls: a module function, or a class's constructor. *)
 Inductive callee : Type :=
@@ -69,6 +100,9 @@ Inductive stmt : Type :=
 | If (c : expr) (s1 s2 : list stmt)
 | While (c : expr) (body : list stmt)
 | Return (e : option expr)
+| Raise (x : exc)  (** a new exception of a built-in class *)
+| Try (body : list stmt) (handlers : list (list exc * list stmt)) (orelse fin : list stmt)
+    (** a handler: the classes it catches (a bare [except] catches [BaseException]), its body *)
 | Break
 | Continue
 | Pass.

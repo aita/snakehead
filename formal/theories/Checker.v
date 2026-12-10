@@ -109,6 +109,10 @@ Section StmtInd.
   Hypothesis HIf : forall c s1 s2, Forall P s1 -> Forall P s2 -> P (If c s1 s2).
   Hypothesis HWhile : forall c body, Forall P body -> P (While c body).
   Hypothesis HReturn : forall e, P (Return e).
+  Hypothesis HRaise : forall x, P (Raise x).
+  Hypothesis HTry : forall body hs orelse fin,
+    Forall P body -> Forall (fun hd => Forall P (snd hd)) hs -> Forall P orelse -> Forall P fin ->
+    P (Try body hs orelse fin).
   Hypothesis HBreak : P Break.
   Hypothesis HContinue : P Continue.
   Hypothesis HPass : P Pass.
@@ -119,6 +123,11 @@ Section StmtInd.
         | [] => Forall_nil P
         | x :: l' => Forall_cons x (stmt_ind' x) (go l')
         end in
+    let fix goh (l : list (list exc * list stmt)) : Forall (fun hd => Forall P (snd hd)) l :=
+        match l with
+        | [] => Forall_nil _
+        | (cs, b) :: l' => Forall_cons (cs, b) (go b) (goh l')
+        end in
     match s with
     | Assign x e => HAssign x e
     | SetField o c i e => HSetField o c i e
@@ -126,6 +135,8 @@ Section StmtInd.
     | If c s1 s2 => HIf c s1 s2 (go s1) (go s2)
     | While c body => HWhile c body (go body)
     | Return e => HReturn e
+    | Raise x => HRaise x
+    | Try body hs orelse fin => HTry body hs orelse fin (go body) (goh hs) (go orelse) (go fin)
     | Break => HBreak
     | Continue => HContinue
     | Pass => HPass
@@ -168,6 +179,8 @@ Fixpoint assigned_stmt (s : stmt) : list nat :=
   | Assign x _ => [x]
   | If _ s1 s2 => go s1 ++ go s2
   | While _ body => go body
+  | Try body hs orelse fin =>
+    go body ++ concat (map (fun hd => go (snd hd)) hs) ++ go orelse ++ go fin
   | _ => []
   end.
 
@@ -404,6 +417,29 @@ Proof.
   destruct a2; [left; reflexivity | right; apply inter_incl_r].
 Qed.
 
+(** The narrowing after a [try] body and its handlers: what holds at every normal end. The
+    checker checks the inclusions it needs again, so this needs no proof. *)
+Definition join_all (rs : list (list nat * bool)) : list nat :=
+  match filter (fun r => negb (snd r)) rs with
+  | [] => []
+  | (n1, _) :: rest => fold_left (fun acc r => inter acc (fst r)) rest n1
+  end.
+
+(** The [finally] entered by a [break] or a [continue] keeps what the loop requires. *)
+Definition fin_loop_ok (lp : loop_ctx) (rb rc : option (list nat * bool)) : bool :=
+  match lp, rb, rc with
+  | None, _, _ => true
+  | Some (lc, lb), Some (nfb, afb), Some (nfc, afc) =>
+    (afb || incl_b lb nfb) && (afc || incl_b lc nfc)
+  | Some _, _, _ => false
+  end.
+
+Definition loop_lb (lp : loop_ctx) : list nat := match lp with Some (_, lb) => lb | None => [] end.
+Definition loop_lc (lp : loop_ctx) : list nat := match lp with Some (lc, _) => lc | None => [] end.
+
+Definition handlers_ok (nj : list nat) (rs : list (list nat * bool)) : bool :=
+  forallb (fun r => snd r || incl_b nj (fst r)) rs.
+
 Section Stmt.
 
 Variable ret : ty.
@@ -421,6 +457,16 @@ Fixpoint check_stmt (lp : loop_ctx) (n : list nat) (s : stmt) : option (list nat
           | None => None
           end
         | None => None
+        end
+      end in
+  let fix goh (lp : loop_ctx) (l : list (list exc * list stmt))
+      : option (list (list nat * bool)) :=
+      match l with
+      | [] => Some []
+      | (_, b) :: l' =>
+        match go lp [] b, goh lp l' with
+        | Some r, Some rs => Some (r :: rs)
+        | _, _ => None
         end
       end in
   match s with
@@ -453,6 +499,25 @@ Fixpoint check_stmt (lp : loop_ctx) (n : list nat) (s : stmt) : option (list nat
     else None
   | Return None => if subb TNone ret then Some (n, true) else None
   | Return (Some e) => if check_against n e ret then Some (n, true) else None
+  | Raise _ => Some (n, true)
+  | Try body hs orelse fin =>
+    match go lp n body with
+    | Some (nb, ab) =>
+      match goh lp hs, go lp nb orelse with
+      | Some rs, Some (no, ao) =>
+        let nj := join_all ((no, ao) :: rs) in
+        if (ao || incl_b nj no) && handlers_ok nj rs then
+          match go lp nj fin, go lp [] fin with
+          | Some (nf, af), Some _ =>
+            if fin_loop_ok lp (go lp (loop_lb lp) fin) (go lp (loop_lc lp) fin)
+            then Some (nf, af || ((ab || ao) && forallb snd rs)) else None
+          | _, _ => None
+          end
+        else None
+      | _, _ => None
+      end
+    | None => None
+    end
   | Break =>
     match lp with
     | Some (_, lb) => if incl_b lb n then Some (n, true) else None
@@ -477,6 +542,17 @@ Fixpoint check_stmts (lp : loop_ctx) (n : list nat) (l : list stmt) : option (li
       | None => None
       end
     | None => None
+    end
+  end.
+
+Fixpoint check_handlers (lp : loop_ctx) (l : list (list exc * list stmt))
+  : option (list (list nat * bool)) :=
+  match l with
+  | [] => Some []
+  | (_, b) :: l' =>
+    match check_stmts lp [] b, check_handlers lp l' with
+    | Some r, Some rs => Some (r :: rs)
+    | _, _ => None
     end
   end.
 
@@ -512,6 +588,25 @@ Lemma check_stmt_unfold lp n s :
     else None
   | Return None => if subb TNone ret then Some (n, true) else None
   | Return (Some e) => if check_against n e ret then Some (n, true) else None
+  | Raise _ => Some (n, true)
+  | Try body hs orelse fin =>
+    match check_stmts lp n body with
+    | Some (nb, ab) =>
+      match check_handlers lp hs, check_stmts lp nb orelse with
+      | Some rs, Some (no, ao) =>
+        let nj := join_all ((no, ao) :: rs) in
+        if (ao || incl_b nj no) && handlers_ok nj rs then
+          match check_stmts lp nj fin, check_stmts lp [] fin with
+          | Some (nf, af), Some _ =>
+            if fin_loop_ok lp (check_stmts lp (loop_lb lp) fin) (check_stmts lp (loop_lc lp) fin)
+            then Some (nf, af || ((ab || ao) && forallb snd rs)) else None
+          | _, _ => None
+          end
+        else None
+      | _, _ => None
+      end
+    | None => None
+    end
   | Break =>
     match lp with
     | Some (_, lb) => if incl_b lb n then Some (n, true) else None
@@ -538,6 +633,23 @@ Proof.
   - destruct (check_stmt lp n s) as [[n1 a1] |] eqn:H1; try discriminate.
     destruct (check_stmts lp n1 l) as [[n2 a2] |] eqn:H2; try discriminate.
     inversion H. subst. econstructor; eauto.
+Qed.
+
+Lemma check_handlers_sound_of hs :
+  Forall (fun hd => Forall (fun s => forall lp n n' a, check_stmt lp n s = Some (n', a) ->
+                              wt_stmt cl sg locals ret lp n s n' a) (snd hd)) hs ->
+  forall lp rs nj, check_handlers lp hs = Some rs -> handlers_ok nj rs = true ->
+  wt_handlers cl sg locals ret lp hs nj (forallb snd rs).
+Proof.
+  induction 1 as [| [cs b] hs Hb _ IH]; intros lp rs nj Hc Hok; simpl in Hc.
+  - inversion Hc. subst. constructor.
+  - destruct (check_stmts lp [] b) as [[nh ah] |] eqn:H1; try discriminate.
+    destruct (check_handlers lp hs) as [rs' |] eqn:H2; try discriminate.
+    inversion Hc. subst. simpl in Hok |- *. apply andb_true_iff in Hok as [Hok1 Hok2].
+    eapply WTH_Cons with (nh := nh).
+    + eapply check_stmts_sound_of; eauto.
+    + apply orb_true_iff in Hok1 as [? | ?]; [left; auto | right; apply incl_b_sound; auto].
+    + apply IH; auto.
 Qed.
 
 Theorem check_stmt_sound s :
@@ -572,6 +684,35 @@ Proof.
       inversion Hc. subst. constructor. apply check_against_sound. exact He.
     + destruct (subb TNone ret) eqn:E; try discriminate.
       inversion Hc. subst. constructor. apply subb_sound. exact E.
+  - inversion Hc. constructor.
+  - match goal with
+    | Hb : Forall _ body, Hh : Forall _ hs, Ho : Forall _ orelse, Hf : Forall _ fin |- _ =>
+        rename Hb into IHb, Hh into IHh, Ho into IHo, Hf into IHf
+    end.
+    destruct (check_stmts lp n body) as [[nb ab] |] eqn:Hb; try discriminate.
+    destruct (check_handlers lp hs) as [rs |] eqn:Hh; try discriminate.
+    destruct (check_stmts lp nb orelse) as [[no ao] |] eqn:Ho; try discriminate.
+    cbv zeta in Hc. set (nj := join_all ((no, ao) :: rs)) in Hc.
+    destruct ((ao || incl_b nj no) && handlers_ok nj rs) eqn:Hk; try discriminate.
+    destruct (check_stmts lp nj fin) as [[nf af] |] eqn:Hf; try discriminate.
+    destruct (check_stmts lp [] fin) as [[nr ar] |] eqn:Hr; try discriminate.
+    destruct (fin_loop_ok lp (check_stmts lp (loop_lb lp) fin) (check_stmts lp (loop_lc lp) fin))
+      eqn:Hl; try discriminate.
+    inversion Hc. subst. apply andb_true_iff in Hk as [Hk1 Hk2].
+    eapply WT_Try with (nj := nj) (no := no).
+    + eapply check_stmts_sound_of; eauto.
+    + eapply check_handlers_sound_of; eauto.
+    + eapply check_stmts_sound_of; eauto.
+    + apply orb_true_iff in Hk1 as [? | ?]; [left; auto | right; apply incl_b_sound; auto].
+    + eapply check_stmts_sound_of; eauto.
+    + destruct lp as [[lc lb] |]; simpl in Hl.
+      * destruct (check_stmts (Some (lc, lb)) lb fin) as [[nfb afb] |] eqn:Hfb; try discriminate.
+        destruct (check_stmts (Some (lc, lb)) lc fin) as [[nfc afc] |] eqn:Hfc; try discriminate.
+        apply andb_true_iff in Hl as [Hl1 Hl2].
+        eapply WTF_Loop; try (eapply check_stmts_sound_of; eauto; fail).
+        -- apply orb_true_iff in Hl1 as [? | ?]; [left; auto | right; apply incl_b_sound; auto].
+        -- apply orb_true_iff in Hl2 as [? | ?]; [left; auto | right; apply incl_b_sound; auto].
+      * eapply WTF_NoLoop. eapply check_stmts_sound_of; eauto.
   - destruct lp as [[lc lb] |]; try discriminate.
     destruct (incl_b lb n) eqn:Hi; try discriminate.
     inversion Hc. subst. constructor. apply incl_b_sound. exact Hi.

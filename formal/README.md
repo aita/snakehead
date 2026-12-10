@@ -18,6 +18,15 @@ Locals of type `C | None` are narrowed as the checker narrows them: by `is None`
 branch that returns or breaks, and until the local is assigned. A loop keeps the narrowing of
 the locals its body does not assign.
 
+Exceptions are a few built-in classes with CPython's hierarchy (`ZeroDivisionError` is an
+`ArithmeticError`, and so on), raised by `raise` and by the operations that fail, and caught by
+`try` with handlers, `else` and `finally`, as the HIR's `Try`. An exception keeps what ran
+before it (the frame and the heap); a `finally` runs on every way out of the `try`, and one that
+returns, breaks or raises overrides how the `try` ended. A handler starts knowing no narrowing,
+which rejects some programs mypy accepts; a `finally` is checked once for each way into it, so
+it keeps the narrowing a `break` or `continue` needs unless it assigns the local. Handlers do not
+bind the exception (`except E as e`) and there is no bare `raise` yet.
+
 | File | |
 |---|---|
 | `theories/Syntax.v` | the core HIR |
@@ -33,7 +42,8 @@ a program the checker accepts is sound.
 ## Plan
 
 1. HIR semantics and type soundness, grown from this core: classes and fields, `T | None`
-   and narrowing, exceptions and `finally`, fixed-width wrapping, evaluation order.
+   and narrowing, exceptions and `finally` (done), then binding the exception and re-raising,
+   fixed-width wrapping, evaluation order.
 2. The typed-HIR checker, extracted to OCaml and run on the compiler's HIR.
 3. Escape-analysis safety, with a checker for the placements `--escapes` reports.
 4. The other HIR passes: definite assignment and unset fields, effects, realtime / `@noalloc`.

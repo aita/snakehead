@@ -10,7 +10,11 @@
     divisor's sign, which is what [Z.div] and [Z.modulo] do.
 
     Objects live in a heap that only grows (the collector is not modelled: an unreachable
-    object simply stays). *)
+    object simply stays).
+
+    An exception carries the heap as it was raised: what ran before it stays done. A statement
+    that raises ends with [RRaise], keeping the frame too, which is what a handler and a
+    [finally] start from. *)
 
 From Stdlib Require Import ZArith List Bool.
 From Snakehead.Formal Require Import Syntax.
@@ -21,23 +25,6 @@ Inductive value : Type :=
 | VBool (b : bool)
 | VNone
 | VRef (l : nat).  (** an object: its place in the heap *)
-
-(** The exceptions this slice can raise. *)
-Inductive exc : Type :=
-| ZeroDivisionError
-| UnboundLocalError
-| TypeError.  (** a narrowed value found to be None (the HIR's [NotNone]) *)
-
-Inductive outcome (A : Type) : Type :=
-| Ok (a : A)
-| Raise (e : exc)
-| Timeout
-| Stuck.
-
-Arguments Ok {A}.
-Arguments Raise {A}.
-Arguments Timeout {A}.
-Arguments Stuck {A}.
 
 (** A function's frame: each local's value, or [None] while it is unassigned. *)
 Definition store : Type := nat -> option value.
@@ -52,6 +39,19 @@ Definition obj : Type := (nat * list value)%type.
 
 Definition heap : Type := list obj.
 
+(** How an evaluation ends: a result, an exception (with the heap it left), fuel run out, or
+    stuck. *)
+Inductive outcome (A : Type) : Type :=
+| Ok (a : A)
+| Exn (x : exc) (h : heap)
+| Timeout
+| Stuck.
+
+Arguments Ok {A}.
+Arguments Exn {A}.
+Arguments Timeout {A}.
+Arguments Stuck {A}.
+
 Fixpoint set_nth {A : Type} (l : list A) (i : nat) (a : A) : list A :=
   match l, i with
   | [], _ => []
@@ -64,12 +64,49 @@ Inductive result : Type :=
 | RNormal (st : store) (h : heap)
 | RBreak (st : store) (h : heap)
 | RContinue (st : store) (h : heap)
-| RReturn (v : value) (h : heap).
+| RReturn (v : value) (st : store) (h : heap)
+| RRaise (x : exc) (st : store) (h : heap).
+
+(** The frame and heap a statement ended with, and the same ending with others: a [finally]
+    runs from the first and, if it completes normally, ends as [with_state]. *)
+Definition res_state (r : result) : store * heap :=
+  match r with
+  | RNormal st h | RBreak st h | RContinue st h | RReturn _ st h | RRaise _ st h => (st, h)
+  end.
+
+Definition with_state (r : result) (st : store) (h : heap) : result :=
+  match r with
+  | RNormal _ _ => RNormal st h
+  | RBreak _ _ => RBreak st h
+  | RContinue _ _ => RContinue st h
+  | RReturn v _ _ => RReturn v st h
+  | RRaise x _ _ => RRaise x st h
+  end.
+
+(** The handler that catches [x]: the first whose classes include one of [x]'s. *)
+Definition handles (cs : list exc) (x : exc) : bool :=
+  existsb (fun c => existsb (exc_beq c) (exc_mro x)) cs.
+
+Fixpoint find_handler (x : exc) (hs : list (list exc * list stmt)) : option (list stmt) :=
+  match hs with
+  | [] => None
+  | (cs, b) :: hs' => if handles cs x then Some b else find_handler x hs'
+  end.
 
 Definition bind {A B : Type} (o : outcome A) (k : A -> outcome B) : outcome B :=
   match o with
   | Ok a => k a
-  | Raise e => Raise e
+  | Exn x h => Exn x h
+  | Timeout => Timeout
+  | Stuck => Stuck
+  end.
+
+(** In a statement: an expression's exception ends the statement with [RRaise], in frame [st]. *)
+Definition bind_s {A : Type} (st : store) (o : outcome A) (k : A -> outcome result)
+  : outcome result :=
+  match o with
+  | Ok a => k a
+  | Exn x h => Ok (RRaise x st h)
   | Timeout => Timeout
   | Stuck => Stuck
   end.
@@ -77,13 +114,13 @@ Definition bind {A B : Type} (o : outcome A) (k : A -> outcome B) : outcome B :=
 Notation "'let*' x := o 'in' k" := (bind o (fun x => k))
   (at level 10, x pattern, o at level 100, k at level 200).
 
-Definition eval_arith (op : binop) (a b : Z) : outcome value :=
+Definition eval_arith (h : heap) (op : binop) (a b : Z) : outcome value :=
   match op with
   | Add => Ok (VInt (a + b))
   | Sub => Ok (VInt (a - b))
   | Mult => Ok (VInt (a * b))
-  | FloorDiv => if Z.eqb b 0 then Raise ZeroDivisionError else Ok (VInt (Z.div a b))
-  | Mod => if Z.eqb b 0 then Raise ZeroDivisionError else Ok (VInt (Z.modulo a b))
+  | FloorDiv => if Z.eqb b 0 then Exn ZeroDivisionError h else Ok (VInt (Z.div a b))
+  | Mod => if Z.eqb b 0 then Exn ZeroDivisionError h else Ok (VInt (Z.modulo a b))
   end.
 
 Definition eval_compare (op : cmpop) (a b : Z) : bool :=
@@ -144,13 +181,13 @@ Fixpoint eval_expr (fuel : nat) (st : store) (h : heap) (e : expr) {struct fuel}
     | Local x =>
       match st x with
       | Some v => Ok (v, h)
-      | None => Raise UnboundLocalError
+      | None => Exn UnboundLocalError h
       end
     | Arith op a b =>
       let* (va, h1) := eval_expr fuel' st h a in
       let* (vb, h2) := eval_expr fuel' st h1 b in
       match va, vb with
-      | VInt na, VInt nb => let* v := eval_arith op na nb in Ok (v, h2)
+      | VInt na, VInt nb => let* v := eval_arith h2 op na nb in Ok (v, h2)
       | _, _ => Stuck
       end
     | Neg a =>
@@ -218,7 +255,7 @@ Fixpoint eval_expr (fuel : nat) (st : store) (h : heap) (e : expr) {struct fuel}
     | NotNone a =>
       let* (va, h1) := eval_expr fuel' st h a in
       match va with
-      | VNone => Raise TypeError
+      | VNone => Exn TypeError h1
       | VRef _ => Ok (va, h1)
       | _ => Stuck
       end
@@ -245,25 +282,25 @@ with exec_stmt (fuel : nat) (st : store) (h : heap) (s : stmt) {struct fuel} : o
   | S fuel' =>
     match s with
     | Assign x e =>
-      let* (v, h1) := eval_expr fuel' st h e in
-      Ok (RNormal (update st x v) h1)
+      bind_s st (eval_expr fuel' st h e) (fun '(v, h1) =>
+      Ok (RNormal (update st x v) h1))
     | SetField o _ i e =>
-      let* (vo, h1) := eval_expr fuel' st h o in
-      let* (v, h2) := eval_expr fuel' st h1 e in
+      bind_s st (eval_expr fuel' st h o) (fun '(vo, h1) =>
+      bind_s st (eval_expr fuel' st h1 e) (fun '(v, h2) =>
       let* h3 := write_field h2 vo i v in
-      Ok (RNormal st h3)
+      Ok (RNormal st h3)))
     | ExprStmt e =>
-      let* (_, h1) := eval_expr fuel' st h e in
-      Ok (RNormal st h1)
+      bind_s st (eval_expr fuel' st h e) (fun '(_, h1) =>
+      Ok (RNormal st h1))
     | If c s1 s2 =>
-      let* (vc, h1) := eval_expr fuel' st h c in
+      bind_s st (eval_expr fuel' st h c) (fun '(vc, h1) =>
       match vc with
       | VBool true => exec_stmts fuel' st h1 s1
       | VBool false => exec_stmts fuel' st h1 s2
       | _ => Stuck
-      end
+      end)
     | While c body =>
-      let* (vc, h1) := eval_expr fuel' st h c in
+      bind_s st (eval_expr fuel' st h c) (fun '(vc, h1) =>
       match vc with
       | VBool false => Ok (RNormal st h1)
       | VBool true =>
@@ -271,14 +308,34 @@ with exec_stmt (fuel : nat) (st : store) (h : heap) (s : stmt) {struct fuel} : o
         match r with
         | RNormal st' h' | RContinue st' h' => exec_stmt fuel' st' h' (While c body)
         | RBreak st' h' => Ok (RNormal st' h')
-        | RReturn v h' => Ok (RReturn v h')
+        | RReturn v st' h' => Ok (RReturn v st' h')
+        | RRaise x st' h' => Ok (RRaise x st' h')
         end
       | _ => Stuck
-      end
-    | Return None => Ok (RReturn VNone h)
+      end)
+    | Return None => Ok (RReturn VNone st h)
     | Return (Some e) =>
-      let* (v, h1) := eval_expr fuel' st h e in
-      Ok (RReturn v h1)
+      bind_s st (eval_expr fuel' st h e) (fun '(v, h1) =>
+      Ok (RReturn v st h1))
+    | Raise x => Ok (RRaise x st h)
+    | Try body hs orelse fin =>
+      let* r :=
+        (let* r0 := exec_stmts fuel' st h body in
+         match r0 with
+         | RNormal st1 h1 => exec_stmts fuel' st1 h1 orelse
+         | RRaise x st1 h1 =>
+           match find_handler x hs with
+           | Some hb => exec_stmts fuel' st1 h1 hb
+           | None => Ok r0
+           end
+         | _ => Ok r0
+         end) in
+      let '(st1, h1) := res_state r in
+      let* rf := exec_stmts fuel' st1 h1 fin in
+      match rf with
+      | RNormal st2 h2 => Ok (with_state r st2 h2)  (** the [try]'s own ending goes on *)
+      | _ => Ok rf  (** a [finally] that returns, breaks or raises overrides it *)
+      end
     | Break => Ok (RBreak st h)
     | Continue => Ok (RContinue st h)
     | Pass => Ok (RNormal st h)
@@ -312,8 +369,9 @@ with call (fuel : nat) (f : nat) (vs : list value) (h : heap) {struct fuel}
       if Nat.eqb (length vs) (length (fparams fn)) then
         let* r := exec_stmts fuel' (bind_args 0 vs empty_store) h (fbody fn) in
         match r with
-        | RReturn v h' => Ok (v, h')
+        | RReturn v _ h' => Ok (v, h')
         | RNormal _ h' => Ok (VNone, h')  (** falling off the end returns None *)
+        | RRaise x _ h' => Exn x h'
         | RBreak _ _ | RContinue _ _ => Stuck
         end
       else Stuck

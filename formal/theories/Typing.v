@@ -10,7 +10,13 @@
 
     [C] is a subtype of [C | None], and so is [None] ([sub]); an expression of a type may be used
     where a supertype is expected ([WT_Sub]). The C++ holds both as a pointer, so the HIR has no
-    conversion node for it. *)
+    conversion node for it.
+
+    An exception may leave a [try] body anywhere, so a handler starts knowing no narrowing (a
+    simplification: mypy keeps what the body does not assign). A [finally] is checked once for
+    each way into it: from the end of the body or a handler (with what holds there), from a
+    [break] or a [continue] (with what the loop requires there, which it must keep), and from a
+    [return] or an exception (knowing nothing). *)
 
 From Stdlib Require Import ZArith List Bool PeanoNat.
 From Snakehead.Formal Require Import Syntax Semantics.
@@ -170,6 +176,16 @@ Inductive wt_stmt (ret : ty) : loop_ctx -> list nat -> stmt -> list nat -> bool 
 | WT_Return lp n n' e :
     wt_expr n e ret ->
     wt_stmt ret lp n (Return (Some e)) n' true
+| WT_Raise lp n n' x :
+    wt_stmt ret lp n (Raise x) n' true
+| WT_Try lp n body hs orelse fin nb ab nj ah no ao nf af :
+    wt_stmts ret lp n body nb ab ->
+    wt_handlers ret lp hs nj ah ->
+    wt_stmts ret lp nb orelse no ao ->
+    (ao = true \/ incl nj no) ->
+    wt_stmts ret lp nj fin nf af ->
+    wt_fin ret lp fin ->
+    wt_stmt ret lp n (Try body hs orelse fin) nf (af || ((ab || ao) && ah))
 | WT_Break n n' lc lb :
     incl lb n ->
     wt_stmt ret (Some (lc, lb)) n Break n' true
@@ -185,7 +201,32 @@ with wt_stmts (ret : ty) : loop_ctx -> list nat -> list stmt -> list nat -> bool
 | WT_Cons lp n s ss n1 n2 a1 a2 :
     wt_stmt ret lp n s n1 a1 ->
     wt_stmts ret lp n1 ss n2 a2 ->
-    wt_stmts ret lp n (s :: ss) n2 (a1 || a2).
+    wt_stmts ret lp n (s :: ss) n2 (a1 || a2)
+
+(** [wt_handlers ret lp hs nj a]: each handler is well typed, starting with no narrowing, and
+    leaves at least [nj] if it completes normally; [a]: none completes normally. *)
+with wt_handlers (ret : ty) : loop_ctx -> list (list exc * list stmt) -> list nat -> bool -> Prop :=
+| WTH_Nil lp nj :
+    wt_handlers ret lp [] nj true
+| WTH_Cons lp cs b hs nj nh ah a :
+    wt_stmts ret lp [] b nh ah ->
+    (ah = true \/ incl nj nh) ->
+    wt_handlers ret lp hs nj a ->
+    wt_handlers ret lp ((cs, b) :: hs) nj (ah && a)
+
+(** [wt_fin ret lp fin]: [fin] is well typed when entered by a [return] or an exception, and
+    by a [break] or a [continue], keeping what the loop requires. *)
+with wt_fin (ret : ty) : loop_ctx -> list stmt -> Prop :=
+| WTF_NoLoop fin nr ar :
+    wt_stmts ret None [] fin nr ar ->
+    wt_fin ret None fin
+| WTF_Loop lc lb fin nr ar nfb afb nfc afc :
+    wt_stmts ret (Some (lc, lb)) [] fin nr ar ->
+    wt_stmts ret (Some (lc, lb)) lb fin nfb afb ->
+    (afb = true \/ incl lb nfb) ->
+    wt_stmts ret (Some (lc, lb)) lc fin nfc afc ->
+    (afc = true \/ incl lc nfc) ->
+    wt_fin ret (Some (lc, lb)) fin.
 
 End Rules.
 
