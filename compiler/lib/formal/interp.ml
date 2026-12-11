@@ -46,6 +46,7 @@ type key =
   | KEnumRepr of enum_  (* repr(): <Color.RED: 1> *)
   | KTdRepr of cls  (* a TypedDict's repr: a dict's, in the order of its keys *)
   | KTdEq of cls  (* its ==: a dict's *)
+  | KF32  (* f32(x): x rounded to the nearest float32, an OverflowError beyond its range *)
   | KFlagOf of enum_  (* a Flag's value of an int: its member, or the combination's (made once) *)
   | KDataRepr of cls  (* a dataclass's __repr__ where a field may not be set *)
   | KDataEq of cls  (* its __eq__ *)
@@ -64,6 +65,7 @@ let same_key a b =
   | KGenM m, KGenM n -> m == n
   | KEnumStr a, KEnumStr b | KEnumRepr a, KEnumRepr b | KFlagOf a, KFlagOf b -> a == b
   | KTdRepr c, KTdRepr d | KTdEq c, KTdEq d -> c == d
+  | KF32, KF32 -> true
   | KDataRepr c, KDataRepr d | KDataEq c, KDataEq d -> c == d
   | _ -> false
 
@@ -514,7 +516,8 @@ let rec expr env ctx (pre : pre) (x : expr) : F.expr =
     two env ctx pre (fun a b -> F.Call (F.Func (fidx env (KFlagOf e)), [ xp (F.PBin (binop op)) [ F.Field (a, ci, 1); F.Field (b, ci, 1) ] ])) a b
   | Arith (op, a, b) -> (
     match ((op : Syntax.Ast.binop), a.ty, b.ty) with
-    | _, TFixed F32, _ | _, _, TFixed F32 -> outside "the type f32"
+    | _, TFixed F32, _ | _, _, TFixed F32 when x.ty = TFixed F32 -> outside "f32 arithmetic kept in f32"
+    | _, TFixed F32, _ | _, _, TFixed F32 -> two env ctx pre (arith op) a b   (* an f32 is a float: arithmetic gives a float *)
     | _, TFixed _, _ | _, _, TFixed _ -> keep_fixed x.ty (two env ctx pre (arith op) a b)
     | Mult, TStr, TInt | Mult, TInt, TStr -> two env ctx pre (fun a b -> xp F.PStrMul [ a; b ]) a b
     | _ -> two env ctx pre (arith op) a b)
@@ -633,7 +636,7 @@ let rec expr env ctx (pre : pre) (x : expr) : F.expr =
           vs := List.tl !vs;
           xp F.PFormat [ v; str (Printf.sprintf ".%df" k) ]) parts)
   | ToFloat a -> xp F.PToFloat (exprs env ctx pre [ a ])
-  | Widen { ty = TFixed F32; _ } -> outside "the type f32"
+  | Widen ({ ty = TFixed F32; _ } as y) -> expr env ctx pre y   (* an f32 is a float *)
   | Widen { e = Widen ({ ty = TFixed U64; _ } as y); _ } ->
     (* int(x) of a u64 (Builtins.int_of): one above 2**63 - 1 does not fit (compiled code's int) *)
     let v = spill ctx pre (expr env ctx pre y) in
@@ -1016,7 +1019,7 @@ and builtin env ctx pre (x : expr) (b : builtin) args order =
                values carrying their types (a fixed-width field's is not modelled) *)
             if k.frozen then [ stuck ]
             else (match f.fty with
-                | TFixed _ -> (match type_test env f.fty value with
+                | TFixed fk when fk <> F32 && fk <> F64 -> (match type_test env f.fty value with
                     | t -> [ F.If (t, set_field k ci v fi f.fname value @ [ F.Assign (r, F.None_) ], [ stuck ]) ]
                     | exception Outside _ -> [ stuck ])
                 | _ -> set_field k ci v fi f.fname value @ [ F.Assign (r, F.None_) ]) in
@@ -1079,6 +1082,7 @@ and builtin env ctx pre (x : expr) (b : builtin) args order =
       bin F.Mod (F.Local r) m
     | _ -> assert false)
   | StoreFixed F64, [ _ ] -> xp F.PToFloat [ List.hd (vs ()) ]
+  | StoreFixed F32, [ _ ] -> F.Call (F.Func (fidx env KF32), [ List.hd (vs ()) ])
   | Runtime, _ -> runtime env ctx pre x b args order vs
   | k, _ -> outside "the built-in %s" (bk_name { b with bk = k })
 
@@ -2284,6 +2288,15 @@ and translate_plain env (k : key) : F.func =
                 F.If (xp F.PIs [ F.Local r; F.None_ ],
                       name @ [ F.Assign (r, F.Call (F.Ctor (ci, 0), [ made; F.Local 0 ]));
                                F.ExprStmt (xp F.PSetItem [ d; F.Local 0; F.Local r ]) ], []);
+                F.Return (Some (F.Local r)) ] }
+  | KF32 ->
+    let t = 1 and r = 2 in
+    let inf v = xp F.PContains [ v; F.ListLit (F.TNone, [ F.X (F.XFloat infinity, []); F.X (F.XFloat neg_infinity, []) ]) ] in
+    { F.fparams = [ F.TNone ]; fextra = [ F.TNone; F.TNone ]; fret = F.TNone;
+      fbody = [ F.Assign (t, xp F.PToFloat [ F.Local 0 ]);
+                F.Assign (r, xp (F.PFloatOp 27) [ F.Local t ]);
+                F.If (F.And (inf (F.Local r), xp F.PNot [ inf (F.Local t) ]),
+                      [ raise_ (new_exc "OverflowError" [ F.Format [ F.X (F.XShow false, [ F.Local t ]); str " does not fit in f32" ] ]) ], []);
                 F.Return (Some (F.Local r)) ] }
   | KTdRepr c ->
     let ci = cls_index env c in

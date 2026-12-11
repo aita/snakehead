@@ -205,6 +205,7 @@ let float_op (n : int) (xs : float list) : float option =
   | 24, [ x; y ] -> Some (Float.copy_sign x y)
   | 25, [ x; y ] -> finite_or_none [ x; y ] (Float.pow x y)  (* math.pow *)
   | 26, [ x; k ] -> finite_or_none [ x ] (Float.ldexp x (int_of_float k))
+  | 27, [ x ] -> Some (Int32.float_of_bits (Int32.bits_of_float x))  (* f32(x): to the nearest float32 *)
   | _ -> None
 
 let float_ops =
