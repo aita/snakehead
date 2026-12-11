@@ -379,11 +379,6 @@ module Nat =
         m)
       n0
 
-  (** val ltb : int -> int -> bool **)
-
-  let ltb n0 m =
-    (<=) (Stdlib.Int.succ n0) m
-
   (** val compare : int -> int -> comparison **)
 
   let rec compare = fun n m -> if n=m then Eq else if n<m then Lt else Gt
@@ -1098,11 +1093,7 @@ module Coq_Pos =
 
   (** val of_succ_nat : int -> Big_int_Z.big_int **)
 
-  let rec of_succ_nat n0 =
-    (fun fO fS n -> if n=0 then fO () else fS (n-1))
-      (fun _ -> Big_int_Z.unit_big_int)
-      (fun x -> succ (of_succ_nat x))
-      n0
+  let rec of_succ_nat = (fun n -> Big_int_Z.big_int_of_int (n + 1))
 
   (** val size : Big_int_Z.big_int -> Big_int_Z.big_int **)
 
@@ -1361,22 +1352,11 @@ module Z =
 
   (** val to_nat : Big_int_Z.big_int -> int **)
 
-  let to_nat z0 =
-    (fun fO fp fn z -> let s = Big_int_Z.sign_big_int z in
-  if s = 0 then fO () else if s > 0 then fp z
-  else fn (Big_int_Z.minus_big_int z))
-      (fun _ -> 0)
-      (fun p -> Pos.to_nat p)
-      (fun _ -> 0)
-      z0
+  let to_nat = (fun z -> if Big_int_Z.sign_big_int z <= 0 then 0 else if Big_int_Z.is_int_big_int z then Big_int_Z.int_of_big_int z else Stdlib.max_int)
 
   (** val of_nat : int -> Big_int_Z.big_int **)
 
-  let of_nat n0 =
-    (fun fO fS n -> if n=0 then fO () else fS (n-1))
-      (fun _ -> Big_int_Z.zero_big_int)
-      (fun n1 -> (Pos.of_succ_nat n1))
-      n0
+  let of_nat = Big_int_Z.big_int_of_int
 
   (** val of_N : Big_int_Z.big_int -> Big_int_Z.big_int **)
 
@@ -1922,7 +1902,7 @@ type 'a vec = { vlen : int; vmap : 'a PositiveMap.t }
 (** val vget : 'a1 vec -> int -> 'a1 option **)
 
 let vget v i =
-  if Nat.ltb i v.vlen then PositiveMap.find (key0 i) v.vmap else None
+  if (<) i v.vlen then PositiveMap.find (key0 i) v.vmap else None
 
 (** val vempty : 'a1 vec **)
 
@@ -1948,7 +1928,7 @@ let vpop v =
 (** val vset : 'a1 vec -> int -> 'a1 -> 'a1 vec **)
 
 let vset v i a =
-  if Nat.ltb i v.vlen then vset_in v i a else v
+  if (<) i v.vlen then vset_in v i a else v
 
 (** val take_acc : 'a1 PositiveMap.t -> int -> 'a1 list -> 'a1 list **)
 
@@ -3530,9 +3510,7 @@ let rec str_ltb a b =
     (match b with
      | [] -> false
      | y :: b' ->
-       if Nat.ltb x y
-       then true
-       else if Nat.ltb y x then false else str_ltb a' b')
+       if (<) x y then true else if (<) y x then false else str_ltb a' b')
 
 (** val eval_str_compare : cmpop -> int list -> int list -> bool **)
 
@@ -3574,7 +3552,7 @@ let write_field h o i v =
     (match oget h l with
      | Some o0 ->
        let (c, vs) = o0 in
-       if Nat.ltb i (length vs)
+       if (<) i (length vs)
        then Ok { ostore = (oset h l (c, (set_nth vs i v))); out = h.out;
               sites = h.sites; gs = h.gs; cur = h.cur }
        else Stuck
@@ -3729,7 +3707,7 @@ let rec doubling fuel go maxofs lastofs ofs =
   (fun fO fS n -> if n=0 then fO () else fS (n-1))
     (fun _ -> None)
     (fun f ->
-    if Nat.ltb ofs maxofs
+    if (<) ofs maxofs
     then bind0 (go ofs) (fun c ->
            if c
            then doubling f go maxofs ofs
@@ -3745,7 +3723,7 @@ let rec bsearch fuel right lo hi =
   (fun fO fS n -> if n=0 then fO () else fS (n-1))
     (fun _ -> None)
     (fun f ->
-    if Nat.ltb lo hi
+    if (<) lo hi
     then let m = add lo (Nat.div2 (sub hi lo)) in
          bind0 (right m) (fun c ->
            if c
@@ -3821,7 +3799,7 @@ let rec binarysort_loop lt f fuel a n0 ok =
   (fun fO fS n -> if n=0 then fO () else fS (n-1))
     (fun _ -> None)
     (fun f0 ->
-    if Nat.ltb ok n0
+    if (<) ok n0
     then bind0 (nth_error a ok) (fun pivot ->
            bind0
              (bsearch f (fun m ->
@@ -3850,7 +3828,7 @@ let rec ascending lt fuel lo n0 nremaining =
   (fun fO fS n -> if n=0 then fO () else fS (n-1))
     (fun _ -> None)
     (fun f ->
-    if Nat.ltb n0 nremaining
+    if (<) n0 nremaining
     then bind0 (lt_at lt lo n0 (sub n0 (Stdlib.Int.succ 0))) (fun c ->
            if c
            then Some n0
@@ -3873,7 +3851,7 @@ let rec descending lt fuel lo n0 neq nremaining =
   (fun fO fS n -> if n=0 then fO () else fS (n-1))
     (fun _ -> None)
     (fun f ->
-    if Nat.ltb n0 nremaining
+    if (<) n0 nremaining
     then bind0 (lt_at lt lo n0 (sub n0 (Stdlib.Int.succ 0))) (fun smaller ->
            if smaller
            then descending lt f (reverse_last_neq lo n0 neq) (Stdlib.Int.succ
@@ -3896,7 +3874,7 @@ let count_run lt f lo nremaining =
     if (=) n0 nremaining
     then Some (n0, lo)
     else bind0
-           (if Nat.ltb (Stdlib.Int.succ 0) n0
+           (if (<) (Stdlib.Int.succ 0) n0
             then bind0 (lt_at lt lo 0 (sub n0 (Stdlib.Int.succ 0))) (fun c ->
                    if c then Some None else Some (Some (rev_range lo 0 n0)))
             else Some (Some lo))
@@ -3963,18 +3941,16 @@ let rec lo_gallop lt f fuel mg out0 a na b nb =
     (fun _ -> None)
     (fun f0 ->
     let mg0 =
-      if Nat.ltb (Stdlib.Int.succ 0) mg
-      then sub mg (Stdlib.Int.succ 0)
-      else mg
+      if (<) (Stdlib.Int.succ 0) mg then sub mg (Stdlib.Int.succ 0) else mg
     in
     bind0 (hd_opt b) (fun b0 ->
       bind0 (gallop_right lt f b0 (nth_error a) na 0) (fun k ->
         let out1 = rev_append (firstn k a) out0 in
         let a0 = skipn k a in
         let na0 = sub na k in
-        if (&&) (Nat.ltb 0 k) ((=) na0 (Stdlib.Int.succ 0))
+        if (&&) ((<) 0 k) ((=) na0 (Stdlib.Int.succ 0))
         then Some ((Fin (lo_copyb out1 a0 b)), mg0)
-        else if (&&) (Nat.ltb 0 k) ((=) na0 0)
+        else if (&&) ((<) 0 k) ((=) na0 0)
              then Some ((Fin (lo_succeed out1 a0 b)), mg0)
              else let out2 = b0 :: out1 in
                   let b1 = tl b in
@@ -3987,7 +3963,7 @@ let rec lo_gallop lt f fuel mg out0 a na b nb =
                            let out3 = rev_append (firstn k2 b1) out2 in
                            let b2 = skipn k2 b1 in
                            let nb1 = sub nb0 k2 in
-                           if (&&) (Nat.ltb 0 k2) ((=) nb1 0)
+                           if (&&) ((<) 0 k2) ((=) nb1 0)
                            then Some ((Fin (lo_succeed out3 a0 b2)), mg0)
                            else let out4 = a1 :: out3 in
                                 let a2 = tl a0 in
@@ -4103,9 +4079,7 @@ let rec hi_gallop lt f fuel mg ar na br nb out0 =
     (fun _ -> None)
     (fun f0 ->
     let mg0 =
-      if Nat.ltb (Stdlib.Int.succ 0) mg
-      then sub mg (Stdlib.Int.succ 0)
-      else mg
+      if (<) (Stdlib.Int.succ 0) mg then sub mg (Stdlib.Int.succ 0) else mg
     in
     bind0 (hd_opt br) (fun bl ->
       bind0
@@ -4115,7 +4089,7 @@ let rec hi_gallop lt f fuel mg ar na br nb out0 =
         let out1 = rev_append (firstn k0 ar) out0 in
         let ar0 = skipn k0 ar in
         let na0 = sub na k0 in
-        if (&&) (Nat.ltb 0 k0) ((=) na0 0)
+        if (&&) ((<) 0 k0) ((=) na0 0)
         then Some ((Fin (hi_succeed ar0 br out1)), mg0)
         else let out2 = bl :: out1 in
              let br0 = tl br in
@@ -4131,9 +4105,9 @@ let rec hi_gallop lt f fuel mg ar na br nb out0 =
                       let out3 = rev_append (firstn k3 br0) out2 in
                       let br1 = skipn k3 br0 in
                       let nb1 = sub nb0 k3 in
-                      if (&&) (Nat.ltb 0 k3) ((=) nb1 (Stdlib.Int.succ 0))
+                      if (&&) ((<) 0 k3) ((=) nb1 (Stdlib.Int.succ 0))
                       then Some ((Fin (hi_copya ar0 br1 out3)), mg0)
-                      else if (&&) (Nat.ltb 0 k3) ((=) nb1 0)
+                      else if (&&) ((<) 0 k3) ((=) nb1 0)
                            then Some ((Fin (hi_succeed ar0 br1 out3)), mg0)
                            else let out4 = al :: out3 in
                                 let ar1 = tl ar0 in
@@ -4279,11 +4253,11 @@ let rec merge_greater lt f fuel arr p mg power =
     (fun _ -> None)
     (fun f0 ->
     let n0 = length p in
-    if Nat.ltb (Stdlib.Int.succ 0) n0
+    if (<) (Stdlib.Int.succ 0) n0
     then bind0 (nth_error p (sub n0 (Stdlib.Int.succ (Stdlib.Int.succ 0))))
            (fun x ->
            let (_, pw) = x in
-           if Nat.ltb power pw
+           if (<) power pw
            then bind0
                   (merge_at lt f arr p mg
                     (sub n0 (Stdlib.Int.succ (Stdlib.Int.succ 0))))
@@ -4326,10 +4300,10 @@ let rec merge_force_collapse lt f fuel arr p mg =
     (fun _ -> None)
     (fun f0 ->
     let len = length p in
-    if Nat.ltb (Stdlib.Int.succ 0) len
+    if (<) (Stdlib.Int.succ 0) len
     then let n0 = sub len (Stdlib.Int.succ (Stdlib.Int.succ 0)) in
          bind0
-           (if Nat.ltb 0 n0
+           (if (<) 0 n0
             then bind0 (nth_error p (sub n0 (Stdlib.Int.succ 0))) (fun x ->
                    let (p0, _) = x in
                    let (_, l0) = p0 in
@@ -4337,7 +4311,7 @@ let rec merge_force_collapse lt f fuel arr p mg =
                      let (p1, _) = x0 in
                      let (_, l2) = p1 in
                      Some
-                     (if Nat.ltb l0 l2 then sub n0 (Stdlib.Int.succ 0) else n0)))
+                     (if (<) l0 l2 then sub n0 (Stdlib.Int.succ 0) else n0)))
             else Some n0)
            (fun n1 ->
            bind0 (merge_at lt f arr p mg n1) (fun x ->
@@ -4391,7 +4365,7 @@ let rec run_loop lt f fuel arr p mg minrun listlen lo nremaining =
     bind0 (count_run lt f (skipn lo arr) nremaining) (fun x ->
       let (n0, rest) = x in
       bind0
-        (if Nat.ltb n0 minrun
+        (if (<) n0 minrun
          then let force =
                 if (<=) nremaining minrun then nremaining else minrun
               in
@@ -4417,7 +4391,7 @@ let rec run_loop lt f fuel arr p mg minrun listlen lo nremaining =
 
 let listsort lt xs =
   let n0 = length xs in
-  if Nat.ltb n0 (Stdlib.Int.succ (Stdlib.Int.succ 0))
+  if (<) n0 (Stdlib.Int.succ (Stdlib.Int.succ 0))
   then Some xs
   else let f =
          add (mul (Stdlib.Int.succ (Stdlib.Int.succ 0)) n0) (Stdlib.Int.succ
@@ -4583,9 +4557,9 @@ let byte_ints s =
 (** val hex_digit : int -> int **)
 
 let hex_digit d =
-  if Nat.ltb d (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+  if (<) d (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
        (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
-       (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ 0))))))))))
+       (Stdlib.Int.succ (Stdlib.Int.succ 0))))))))))
   then add (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
          (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
          (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
@@ -5036,7 +5010,7 @@ let bytes_repr s =
                               (Stdlib.Int.succ
                               0)))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))) :: [])
                        else if (||)
-                                 (Nat.ltb c (Stdlib.Int.succ (Stdlib.Int.succ
+                                 ((<) c (Stdlib.Int.succ (Stdlib.Int.succ
                                    (Stdlib.Int.succ (Stdlib.Int.succ
                                    (Stdlib.Int.succ (Stdlib.Int.succ
                                    (Stdlib.Int.succ (Stdlib.Int.succ
@@ -15109,7 +15083,7 @@ let rec to_base fuel b n0 acc =
     (fun f ->
     let d = Z.to_nat (Z.modulo n0 b) in
     let c =
-      if Nat.ltb d (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+      if (<) d (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
            (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
            (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ 0))))))))))
       then add (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
@@ -20893,7 +20867,7 @@ let unicode_spaces =
 (** val ascii_digit : int -> int **)
 
 let ascii_digit c =
-  if Nat.ltb c (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+  if (<) c (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
        (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
        (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
        (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
@@ -20925,7 +20899,6 @@ let ascii_digit c =
        (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
        (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
        (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
-       (Stdlib.Int.succ
        0))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))
   then c
   else let z0 = Z.of_nat c in
@@ -25672,7 +25645,7 @@ let eval_prim p op vs h =
                  | OList t0 ->
                    (match vget w (Nat.pred w.vlen) with
                     | Some x ->
-                      if Nat.ltb 0 w.vlen
+                      if (<) 0 w.vlen
                       then Ok (x, { ostore =
                              (vset h.ostore l ((OList t0), (vpop w))); out =
                              h.out; sites = h.sites; gs = h.gs; cur =

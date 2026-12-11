@@ -9,7 +9,7 @@
     primitive floats are: its operations map to OCaml's (a trusted part, as the runtime's
     operations the bridge supplies are). *)
 
-From Stdlib Require Import Extraction ExtrOcamlBasic ExtrOcamlNatInt ExtrOcamlZBigInt.
+From Stdlib Require Import ZArith Extraction ExtrOcamlBasic ExtrOcamlNatInt ExtrOcamlZBigInt.
 From Snakehead.Formal Require Import Vec Syntax Semantics Typing Checker Raises Escape Prims.
 
 Extraction Language OCaml.
@@ -32,6 +32,17 @@ Extract Constant fzero => "0.0".
 (* An array position's key, [Pos.of_succ_nat i]: [i + 1] (positives are big ints here); the
    definition counts up from 1, which takes time linear in [i]. *)
 Extract Constant Vec.key => "(fun i -> Big_int_Z.big_int_of_int (i + 1))".
+(* The conversions between [nat] (OCaml's [int]) and the binary numbers (big ints): their
+   definitions count one at a time (time linear in the number); these are the same functions.
+   A number past OCaml's [int] gives [max_int] (the definitions' [nat] would not fit either). *)
+Extract Constant Pos.of_succ_nat => "(fun n -> Big_int_Z.big_int_of_int (n + 1))".
+Extract Constant BinPosDef.Pos.of_succ_nat => "(fun n -> Big_int_Z.big_int_of_int (n + 1))".
+Extract Constant Pos.to_nat => "(fun p -> if Big_int_Z.is_int_big_int p then Big_int_Z.int_of_big_int p else Stdlib.max_int)".
+Extract Constant BinPosDef.Pos.to_nat => "(fun p -> if Big_int_Z.is_int_big_int p then Big_int_Z.int_of_big_int p else Stdlib.max_int)".
+Extract Constant Z.of_nat => "Big_int_Z.big_int_of_int".
+Extract Constant BinIntDef.Z.of_nat => "Big_int_Z.big_int_of_int".
+Extract Constant Z.to_nat => "(fun z -> if Big_int_Z.sign_big_int z <= 0 then 0 else if Big_int_Z.is_int_big_int z then Big_int_Z.int_of_big_int z else Stdlib.max_int)".
+Extract Constant BinIntDef.Z.to_nat => "(fun z -> if Big_int_Z.sign_big_int z <= 0 then 0 else if Big_int_Z.is_int_big_int z then Big_int_Z.int_of_big_int z else Stdlib.max_int)".
 Set Warnings "-extraction-default-directory".
 
 Extraction "formal_hir.ml" check_program check_func call empty_heap func_raises_ok rss handles func_esc_ok text show exc_value exc_args type_name vlist.

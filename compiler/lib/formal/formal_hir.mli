@@ -90,8 +90,6 @@ module Nat :
 
   val sub : int -> int -> int
 
-  val ltb : int -> int -> bool
-
   val compare : int -> int -> comparison
 
   val max : int -> int -> int
