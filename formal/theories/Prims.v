@@ -1017,9 +1017,24 @@ Definition contains (p : program) (h : heap) (x c : value) : outcome bool :=
   end
   end.
 
-(** A text that failed to parse: when it has a non-ASCII character (other scripts' digits and
-    spaces, which CPython accepts) the parse is not modelled. *)
+(** A text that failed to parse: when it has a non-ASCII character the parse is not modelled. *)
 Definition non_ascii (s : list nat) : bool := existsb (fun c => Nat.leb 128 c) s.
+
+(** CPython reads int() and float() text with each Unicode decimal digit as its ASCII digit and
+    each Unicode space as a space (_PyUnicode_TransformDecimalAndSpaceToASCII). The digits' zeros
+    (each starts ten digits) and the spaces past ASCII, as Unicode 16.0 has them. *)
+Definition decimal_zeros : list Z := [48; 1632; 1776; 1984; 2406; 2534; 2662; 2790; 2918; 3046; 3174; 3302; 3430; 3558; 3664; 3792; 3872; 4160; 4240; 6112; 6160; 6470; 6608; 6784; 6800; 6992; 7088; 7232; 7248; 42528; 43216; 43264; 43472; 43504; 43600; 44016; 65296; 66720; 68912; 68928; 69734; 69872; 69942; 70096; 70384; 70736; 70864; 71248; 71360; 71376; 71386; 71472; 71904; 72016; 72688; 72784; 73040; 73120; 73552; 90416; 92768; 92864; 93008; 93552; 118000; 120782; 120792; 120802; 120812; 120822; 123200; 123632; 124144; 124401; 125264; 130032]%Z.
+Definition unicode_spaces : list Z := [133; 160; 5760; 8192; 8193; 8194; 8195; 8196; 8197; 8198; 8199; 8200; 8201; 8202; 8232; 8233; 8239; 8287; 12288]%Z.
+Definition ascii_digit (c : nat) : nat :=
+  if Nat.ltb c 128 then c
+  else
+    let z := Z.of_nat c in
+    if existsb (Z.eqb z) unicode_spaces then 32
+    else match find (fun d => (Z.leb d z && Z.ltb z (d + 10))%Z) decimal_zeros with
+         | Some d => Z.to_nat (48 + z - d)%Z
+         | None => c
+         end.
+Definition ascii_digits (s : list nat) : list nat := map ascii_digit s.
 
 Definition int_error {A : Type} (p : program) (s : list nat) (base : Z) (h : heap) : outcome A :=
   if non_ascii s then Stuck else
@@ -1344,19 +1359,19 @@ Definition eval_prim (p : program) (op : prim) (vs : list value) (h : heap) : ou
                   | None => if PrimFloat.eqb f f then err OverflowError "cannot convert float infinity to integer" h
                             else err ValueError "cannot convert float NaN to integer" h
                   end
-    | VStr s => match parse_int s 10 with Some n => Ok (VInt n, h) | None => int_error p s 10 h end
+    | VStr s => match parse_int (ascii_digits s) 10 with Some n => Ok (VInt n, h) | None => int_error p s 10 h end
     | _ => match as_int a with Some n => Ok (VInt n, h) | None => Stuck end
     end
   | PIntOf, [VStr s; b] =>
     match as_int b with
     | Some base =>
       if negb (Z.eqb base 0) && (Z.ltb base 2 || Z.ltb 36 base) then err ValueError "int() base must be >= 2 and <= 36, or 0" h else
-      match parse_int s base with Some n => Ok (VInt n, h) | None => int_error p s base h end
+      match parse_int (ascii_digits s) base with Some n => Ok (VInt n, h) | None => int_error p s base h end
     | None => Stuck
     end
   | PFloatOf, [a] =>
     match a with
-    | VStr s => match float_parse (rt p) s with
+    | VStr s => match float_parse (rt p) (ascii_digits s) with
                 | Some f => Ok (VFloat f, h)
                 | None => if non_ascii s then Stuck else errm ValueError (msg "could not convert string to float: " ++ str_repr p s) h
                 end

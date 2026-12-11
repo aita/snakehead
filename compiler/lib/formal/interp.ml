@@ -1380,6 +1380,53 @@ and runtime env ctx pre (x : expr) (b : builtin) args order vs =
         push pre (F.Assign (k, int 0));
         push pre (F.ListLoop (it, src, k, [ F.ExprStmt (xp F.PAppend [ F.Local out; xp F.PToFloat [ F.Local it ] ]) ]));
         F.Local out
+      | "snakehead::percent_spec", [ fl; c; t; w; hp; pr ] ->
+        xp (F.PStrOp 25) [ fl; c; t; F.X (F.XShow false, [ w ]); F.X (F.XShow false, [ hp ]); F.X (F.XShow false, [ pr ]) ]
+      | "snakehead::str_maketrans", xs ->
+        (* the table as a dict of code points *)
+        let d = fresh ctx in
+        push pre (F.Assign (d, xp F.PDict []));
+        let loop src body =
+          let l = fresh ctx and it = fresh ctx and k = fresh ctx in
+          push pre (F.Assign (l, src)); push pre (F.Assign (k, int 0));
+          push pre (F.ListLoop (it, l, k, body (F.Local it) (F.Local k))) in
+        let set k v = F.ExprStmt (xp F.PSetItem [ F.Local d; k; v ]) in
+        (match args, xs with
+         | { ty = TStr; _ } :: _, x :: y :: z ->
+           let x = spill ctx pre x and y = spill ctx pre y in
+           push pre (F.If (xp (F.PCmp F.NotEq) [ xp F.PLen [ x ]; xp F.PLen [ y ] ],
+                           [ raise_ (new_exc "ValueError" [ str "the first two maketrans arguments must have equal length" ]) ], []));
+           loop (xp F.PListOf [ x ]) (fun c i -> [ set (xp F.POrd [ c ]) (xp F.POrd [ xp F.PGetItem [ y; xp (F.PBin F.Sub) [ i; int 1 ] ] ]) ]);
+           (match z with [ z ] -> loop (xp F.PListOf [ z ]) (fun c _ -> [ set (xp F.POrd [ c ]) F.None_ ]) | _ -> ())
+         | [ { ty = TDict (TStr, _); _ } ], [ m ] ->
+           let m = spill ctx pre m in
+           loop (xp F.PListOf [ m ]) (fun key _ ->
+               [ F.If (xp (F.PCmp F.NotEq) [ xp F.PLen [ key ]; int 1 ],
+                       [ raise_ (new_exc "ValueError" [ str "string keys in translatetable must be of length 1" ]) ], []);
+                 set (xp F.POrd [ key ]) (xp F.PGetItem [ m; key ]) ])
+         | [ { ty = TDict (TInt, _); _ } ], [ m ] ->
+           let m = spill ctx pre m in
+           loop (xp F.PListOf [ m ]) (fun key _ -> [ set key (xp F.PGetItem [ m; key ]) ])
+         | _ -> outside "str.maketrans of these");
+        F.Local d
+      | "snakehead::str_translate", [ s0; tbl ] ->
+        let s0 = spill ctx pre s0 and tbl = spill ctx pre tbl in
+        let out = fresh ctx and l = fresh ctx and it = fresh ctx and k = fresh ctx and v = fresh ctx and c = fresh ctx in
+        push pre (F.Assign (out, str ""));
+        push pre (F.Assign (l, xp F.PListOf [ s0 ])); push pre (F.Assign (k, int 0));
+        let add e = F.Assign (out, xp (F.PBin F.Add) [ F.Local out; e ]) in
+        push pre (F.ListLoop (it, l, k,
+          [ F.Assign (c, xp F.POrd [ F.Local it ]);
+            F.If (xp F.PContains [ F.Local c; tbl ],
+                  [ F.Assign (v, xp F.PGetItem [ tbl; F.Local c ]);
+                    F.If (xp F.PIs [ F.Local v; F.None_ ], [],
+                          [ F.If (F.Or (type_test env TInt (F.Local v), type_test env TBool (F.Local v)),
+                                  [ F.If (F.Or (xp (F.PCmp F.Lt0) [ F.Local v; int 0 ], xp (F.PCmp F.GtE) [ F.Local v; int 0x110000 ]),
+                                          [ raise_ (new_exc "ValueError" [ str "character mapping must be in range(0x110000)" ]) ], []);
+                                    add (xp F.PChr [ F.Local v ]) ],
+                                  [ add (F.Local v) ]) ]) ],
+                  [ add (F.Local it) ]) ]));
+        F.Local out
       | "snakehead::view_eq", [ a; b ] ->
         (* keys and items views as sets of their elements; values views (by identity) not modelled *)
         let fresh_view (e : expr) = match e.e with

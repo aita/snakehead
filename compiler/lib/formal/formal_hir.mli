@@ -1078,6 +1078,14 @@ val contains : program -> heap -> value -> value -> bool outcome
 
 val non_ascii : int list -> bool
 
+val decimal_zeros : Big_int_Z.big_int list
+
+val unicode_spaces : Big_int_Z.big_int list
+
+val ascii_digit : int -> int
+
+val ascii_digits : int list -> int list
+
 val int_error :
   program -> int list -> Big_int_Z.big_int -> heap -> 'a1 outcome
 
