@@ -364,6 +364,8 @@ val sub0 : float -> float -> float
 
 val div0 : float -> float -> float
 
+val infinity : float
+
 type ty =
 | TInt
 | TBool
@@ -595,6 +597,7 @@ type runtime = { float_repr : (float -> int list);
                  fmt_float : (int list -> float -> int list option);
                  fmt_str : (int list -> int list -> int list option);
                  codec : (int -> int list list -> int * int list);
+                 float_err : (int -> float list -> int * int list);
                  fmt_check : (int list -> int -> int * int list) }
 
 type cmeta = { m_name : int list; m_fields : int list list; m_data : 
@@ -1059,6 +1062,8 @@ val to_base :
 val show_base : string -> Big_int_Z.big_int -> Big_int_Z.big_int -> int list
 
 val unsupported : program -> heap -> value -> value -> 'a1 outcome
+
+val float_error : program -> int -> float list -> heap -> 'a1 outcome
 
 val num_arith :
   program -> heap -> binop -> value -> value -> (value * heap) outcome

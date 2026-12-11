@@ -165,15 +165,166 @@ let finite_or_none inputs r =
 
 let domain f x = if Float.is_nan (f x) && not (Float.is_nan x) then None else Some (f x)
 
+(* CPython's math_1: a nan from a number is a domain error, an infinity from a finite number a
+   range error (where the function can overflow) or a domain error *)
+let math_1 ~overflow f x =
+  let r = f x in
+  if Float.is_nan r && not (Float.is_nan x) then None
+  else if Float.is_infinite r && Float.is_finite x then None
+  else Some r
+
 (* The float operations by number (Prims.v's [float_op]): 0 //, 1 %, 2 **, 3 round(), 4
    round(x, n), then math's functions. *)
+(* math.nextafter with steps (CPython's math_nextafter_impl): the steps as a distance in the
+   floats' bit patterns, unsigned *)
+let nextafter_steps x y (steps : int64) =
+  if steps = 0L then x
+  else if Float.is_nan x then x
+  else if Float.is_nan y then y
+  else
+    let ux = Int64.bits_of_float x and uy = Int64.bits_of_float y in
+    if ux = uy then x
+    else
+      let sign = Int64.min_int in
+      let ax = Int64.logand ux Int64.max_int and ay = Int64.logand uy Int64.max_int in
+      let ule a b = Int64.unsigned_compare a b <= 0 and ult a b = Int64.unsigned_compare a b < 0 in
+      if Int64.logand (Int64.logxor ux uy) sign <> 0L then
+        if ule (Int64.add ax ay) steps then y
+        else if ult ax steps then Int64.float_of_bits (Int64.logor (Int64.logand uy sign) (Int64.sub steps ax))
+        else Int64.float_of_bits (Int64.sub ux steps)
+      else if Int64.unsigned_compare ax ay > 0 then
+        if ule steps (Int64.sub ax ay) then Int64.float_of_bits (Int64.sub ux steps) else y
+      else if ule steps (Int64.sub ay ax) then Int64.float_of_bits (Int64.add ux steps) else y
+
+(* math's vector_norm (CPython's, with its DoubleLength, dl_mul and dl_fast_sum): the maximum
+   and whether a nan was met given by the caller (math.py's hypot and dist) *)
+let rec vector_norm (vec : float array) mx found_nan =
+  let n = Array.length vec in
+  if Float.abs mx = Float.infinity then mx
+  else if found_nan then Float.nan
+  else if mx = 0.0 || n <= 1 then mx
+  else
+    let _, max_e = Float.frexp mx in
+    if max_e < -1023 then begin
+      let dbl_min = 2.2250738585072014e-308 in
+      dbl_min *. vector_norm (Array.map (fun x -> x /. dbl_min) vec) (mx /. dbl_min) found_nan
+    end else begin
+      let scale = Float.ldexp 1.0 (- max_e) in
+      let dl_mul x y = let z = x *. y in (z, Float.fma x y (-. z)) in
+      let dl_fast_sum a b = let x = a +. b in let z = x -. a in (x, b -. z) in
+      let csum = ref 1.0 and frac1 = ref 0.0 and frac2 = ref 0.0 in
+      Array.iter (fun x ->
+          let x = x *. scale in
+          let hi, lo = dl_mul x x in
+          let shi, slo = dl_fast_sum !csum hi in
+          csum := shi; frac1 := !frac1 +. lo; frac2 := !frac2 +. slo) vec;
+      let h = Float.sqrt (!csum -. 1.0 +. (!frac1 +. !frac2)) in
+      let hi, lo = dl_mul (-. h) h in
+      let shi, slo = dl_fast_sum !csum hi in
+      csum := shi; frac1 := !frac1 +. lo; frac2 := !frac2 +. slo;
+      let x = !csum -. 1.0 +. (!frac1 +. !frac2) in
+      let h = h +. x /. (2.0 *. h) in
+      h /. scale
+    end
+
+let m_remainder x y =
+  if Float.is_nan x then Some x
+  else if Float.is_nan y then Some y
+  else if Float.is_infinite x then None
+  else if Float.is_infinite y then Some x
+  else if y = 0.0 then None
+  else
+    let absx = Float.abs x and absy = Float.abs y in
+    let m = Float.rem absx absy in
+    let c = absy -. m in
+    let r = if m < c then m else if m > c then -. c else m -. 2.0 *. Float.rem (0.5 *. (absx -. m)) absy in
+    Some (Float.copy_sign 1.0 x *. r)
+
+(* math.lgamma: CPython's m_lgamma (Lanczos' approximation, the reflection formula for a
+   negative x); None at a pole (a nonpositive integer) and where the result overflows *)
+let lanczos_g = 6.024680040776729583740234375
+let lanczos_num = [| 23531376880.410759688572007674451636754734846804940; 42919803642.649098768957899047001988850926355848959;
+                     35711959237.355668049440185451547166705960488635843; 17921034426.037209699919755754458931112671403265390;
+                     6039542586.3520280050642916443072979210699388420708; 1439720407.3117216736632230727949123939715485786772;
+                     248874557.86205415651146038641322942321632125127801; 31426415.585400194380614231628318205362874684987640;
+                     2876370.6289353724412254090516208496135991145378768; 186056.26539522349504029498971604569928220784236328;
+                     8071.6720023658162106380029022722506138218516325024; 210.82427775157934587250973392071336271166969580291;
+                     2.5066282746310002701649081771338373386264310793408 |]
+let lanczos_den = [| 0.0; 39916800.0; 120543840.0; 150917976.0; 105258076.0; 45995730.0; 13339535.0; 2637558.0; 357423.0;
+                     32670.0; 1925.0; 66.0; 1.0 |]
+let lanczos_sum x =
+  let num = ref 0.0 and den = ref 0.0 in
+  if x < 5.0 then
+    for i = 12 downto 0 do num := !num *. x +. lanczos_num.(i); den := !den *. x +. lanczos_den.(i) done
+  else
+    for i = 0 to 12 do num := !num /. x +. lanczos_num.(i); den := !den /. x +. lanczos_den.(i) done;
+  !num /. !den
+let m_pi = 3.141592653589793238462643383279502884197
+let m_sinpi x =
+  let y = Float.rem (Float.abs x) 2.0 in
+  let n = int_of_float (Float.round (2.0 *. y)) in
+  let r = match n with
+    | 0 -> Float.sin (m_pi *. y)
+    | 1 -> Float.cos (m_pi *. (y -. 0.5))
+    | 2 -> Float.sin (m_pi *. (1.0 -. y))
+    | 3 -> -. Float.cos (m_pi *. (y -. 1.5))
+    | _ -> Float.sin (m_pi *. (y -. 2.0)) in
+  Float.copy_sign 1.0 x *. r
+(* math.gamma: CPython's m_tgamma; None at a pole, -inf, and where the result overflows *)
+let gamma_integral = [| 1.0; 1.0; 2.0; 6.0; 24.0; 120.0; 720.0; 5040.0; 40320.0; 362880.0; 3628800.0; 39916800.0;
+                        479001600.0; 6227020800.0; 87178291200.0; 1307674368000.0; 20922789888000.0; 355687428096000.0;
+                        6402373705728000.0; 121645100408832000.0; 2432902008176640000.0; 51090942171709440000.0;
+                        1124000727777607680000.0 |]
+let lanczos_g_minus_half = 5.524680040776729583740234375
+let m_tgamma x =
+  if not (Float.is_finite x) then (if Float.is_nan x || x > 0.0 then Some x else None)
+  else if x = 0.0 then None
+  else if x = Float.floor x && x < 0.0 then None
+  else if x = Float.floor x && x <= 23.0 then Some gamma_integral.(int_of_float x - 1)
+  else
+    let absx = Float.abs x in
+    if absx < 1e-20 then (let r = 1.0 /. x in if Float.is_infinite r then None else Some r)
+    else if absx > 200.0 then (if x < 0.0 then Some (0.0 /. m_sinpi x) else None)
+    else begin
+      let y = absx +. lanczos_g_minus_half in
+      let z = if absx > lanczos_g_minus_half then (y -. absx) -. lanczos_g_minus_half else (y -. lanczos_g_minus_half) -. absx in
+      let z = z *. lanczos_g /. y in
+      let r =
+        if x < 0.0 then begin
+          let r = -. m_pi /. m_sinpi absx /. absx *. Float.exp y /. lanczos_sum absx in
+          let r = r -. z *. r in
+          if absx < 140.0 then r /. Float.pow y (absx -. 0.5)
+          else let sp = Float.pow y (absx /. 2.0 -. 0.25) in r /. sp /. sp
+        end else begin
+          let r = lanczos_sum absx /. Float.exp y in
+          let r = r +. z *. r in
+          if absx < 140.0 then r *. Float.pow y (absx -. 0.5)
+          else let sp = Float.pow y (absx /. 2.0 -. 0.25) in r *. sp *. sp
+        end in
+      if Float.is_infinite r then None else Some r
+    end
+
+let m_lgamma x =
+  if not (Float.is_finite x) then (if Float.is_nan x then Some x else Some Float.infinity)
+  else if x = Float.floor x && x <= 2.0 then (if x <= 0.0 then None else Some 0.0)
+  else
+    let absx = Float.abs x in
+    if absx < 1e-20 then Some (-. Float.log absx)
+    else begin
+      let r = Float.log (lanczos_sum absx) -. lanczos_g in
+      let r = r +. (absx -. 0.5) *. (Float.log (absx +. lanczos_g -. 0.5) -. 1.0) in
+      let r = if x < 0.0 then 1.144729885849400174143427351353058711647 -. Float.log (Float.abs (m_sinpi absx)) -. Float.log absx -. r else r in
+      if Float.is_infinite r then None else Some r
+    end
+
 let float_op (n : int) (xs : float list) : float option =
   match (n, xs) with
   | 0, [ x; y ] -> Some (fst (float_divmod x y))
   | 1, [ x; y ] -> Some (snd (float_divmod x y))
   | 2, [ x; y ] ->
     let r = Float.pow x y in
-    if Float.is_nan r && x < 0.0 then None else finite_or_none [ x; y ] r
+    (* a negative base to a finite non-integer power: CPython's complex result *)
+    if Float.is_nan r && x < 0.0 && not (Float.is_nan y) then None else finite_or_none [ x; y ] r
   | 3, [ x ] -> Some (round_even x)
   | 4, [ x; nd ] ->
     let nd = int_of_float nd in
@@ -202,18 +353,77 @@ let float_op (n : int) (xs : float list) : float option =
   | 20, [ x ] -> if x < -1.0 || x > 1.0 then None else Some (Float.asin x)
   | 21, [ x ] -> if x < -1.0 || x > 1.0 then None else Some (Float.acos x)
   | 22, [ x ] -> Some (Float.trunc x)
-  | 23, [ x; y ] -> if y = 0.0 then None else Some (Float.rem x y)  (* math.fmod *)
+  | 23, [ x; y ] ->   (* math.fmod (CPython's math_fmod) *)
+    let r = if Float.is_infinite y && Float.is_finite x then x else Float.rem x y in
+    if Float.is_nan r && not (Float.is_nan x) && not (Float.is_nan y) then None else Some r
   | 24, [ x; y ] -> Some (Float.copy_sign x y)
   | 25, [ x; y ] -> finite_or_none [ x; y ] (Float.pow x y)  (* math.pow *)
   | 26, [ x; k ] -> finite_or_none [ x ] (Float.ldexp x (int_of_float k))
   | 27, [ x ] -> Some (Int32.float_of_bits (Int32.bits_of_float x))  (* f32(x): to the nearest float32 *)
   | 28, [ x; y; z ] -> Some (Float.fma x y z)  (* math.fma, its errors the caller's *)
+  | 29, [ x; y; st ] -> Some (nextafter_steps x y (Int64.of_float st))   (* math.nextafter, steps < 2**53 *)
+  | 32, [ x ] -> math_1 ~overflow:false Float.acosh x
+  | 33, [ x ] -> math_1 ~overflow:false Float.asinh x
+  | 34, [ x ] -> math_1 ~overflow:false Float.atanh x
+  | 35, [ x ] -> math_1 ~overflow:false Float.cbrt x
+  | 36, [ x ] -> math_1 ~overflow:true Float.cosh x
+  | 37, [ x ] -> math_1 ~overflow:true Float.sinh x
+  | 38, [ x ] -> math_1 ~overflow:false Float.tanh x
+  | 39, [ x ] -> Some (Float.erf x)
+  | 40, [ x ] -> Some (Float.erfc x)
+  | 41, [ x ] -> math_1 ~overflow:true Float.exp2 x
+  | 42, [ x ] -> math_1 ~overflow:true Float.expm1 x
+  | 43, [ x ] -> math_1 ~overflow:false (fun x -> if x <= -1.0 then Float.nan else Float.log1p x) x
+  | 44, [ x; y ] -> m_remainder x y
+  | 45, [ x ] -> Some (if Float.is_finite x && x <> 0.0 then fst (Float.frexp x) else x)   (* frexp's mantissa *)
+  | 46, [ x ] -> Some (if Float.is_finite x && x <> 0.0 then float_of_int (snd (Float.frexp x)) else 0.0)
+  | 47, [ x ] -> Some (if Float.is_infinite x then Float.copy_sign 0.0 x else Float.copy_sign (fst (Float.modf x)) x)   (* modf's fraction *)
+  | 48, [ x ] -> Some (if Float.is_infinite x then x else snd (Float.modf x))
+  | 49, [ x ] -> m_lgamma x
+  | 50, [ x ] -> m_tgamma x
+  | 31, mx :: nan :: vec -> Some (vector_norm (Array.of_list vec) mx (nan <> 0.0))   (* hypot, dist *)
+  | 30, [ x ] ->   (* math.ulp (CPython's math_ulp) *)
+    if Float.is_nan x then Some x
+    else
+      let x = Float.abs x in
+      if x = Float.infinity then Some x
+      else
+        let x2 = Float.succ x in
+        if x2 = Float.infinity then Some (x -. Float.pred x) else Some (x2 -. x)
   | _ -> None
+
+(* The error a float operation's None stands for (Prims.v's [float_err]): 1 ValueError, 2
+   OverflowError, 4 ZeroDivisionError with the message; 3 where it is not modelled (a complex
+   result, CPython's OverflowError with an errno) *)
+let float_err (n : int) (xs : float list) : int * int list =
+  let got m x = (1, cps (m ^ ", got " ^ float_repr_s x)) in
+  let domain_err = (1, cps "math domain error") and range_err = (2, cps "math range error") in
+  let math1 x r_ok = if Float.is_infinite r_ok && Float.is_finite x then range_err else domain_err in
+  match (n, xs) with
+  | 5, [ x ] -> got "expected a nonnegative input" x
+  | (7 | 18 | 19), [ x ] -> got "expected a positive input" x
+  | 13, [ x; b ] -> if x <= 0.0 || Float.is_nan x && false then got "expected a positive input" x
+    else if b <= 0.0 then got "expected a positive input" b else if b = 1.0 then (4, cps "division by zero") else (3, [])
+  | (8 | 9 | 10), [ x ] -> got "expected a finite input" x
+  | (20 | 21), [ x ] -> got "expected a number in range from -1 up to 1" x
+  | 32, [ x ] -> got "expected argument value not less than 1" x
+  | 34, [ x ] -> got "expected a number between -1 and 1" x
+  | 43, [ x ] -> got "expected argument value > -1" x
+  | 49, [ x ] -> if x <= 0.0 && x = Float.floor x then got "expected a noninteger or positive integer" x else range_err
+  | 50, [ x ] -> if (x <= 0.0 && x = Float.floor x) || x = Float.neg_infinity then got "expected a noninteger or positive integer" x else range_err
+  | (36 | 37 | 41 | 42), [ x ] -> math1 x (match n with 36 -> Float.cosh x | 37 -> Float.sinh x | 41 -> Float.exp2 x | _ -> Float.expm1 x)
+  | 6, [ x ] -> math1 x (Float.exp x)
+  | (23 | 44), _ -> domain_err
+  | 25, [ x; y ] -> if Float.is_nan (Float.pow x y) || x = 0.0 then domain_err else range_err
+  | 26, _ -> range_err
+  | _ -> (3, [])
 
 let float_ops =
   [ ("sqrt", 5); ("exp", 6); ("log", 7); ("sin", 8); ("cos", 9); ("tan", 10); ("atan", 11); ("atan2", 12);
     ("fabs", 14); ("hypot", 17); ("log10", 18); ("log2", 19); ("asin", 20); ("acos", 21); ("fmod", 23);
-    ("copysign", 24); ("pow", 25) ]
+    ("copysign", 24); ("pow", 25); ("acosh", 32); ("asinh", 33); ("atanh", 34); ("cbrt", 35); ("cosh", 36);
+    ("sinh", 37); ("tanh", 38); ("erf", 39); ("erfc", 40); ("exp2", 41); ("expm1", 42); ("log1p", 43);
+    ("remainder", 44); ("lgamma", 49); ("gamma", 50); ("frexp_mantissa", 45); ("modf_fraction", 47); ("modf_integer", 48) ]
 
 (* -- strs ----------------------------------------------------------------------------- *)
 
@@ -963,6 +1173,7 @@ let runtime : F.runtime =
     float_parse;
     float_trunc;
     float_op;
+    float_err;
     str_op;
     bname;
     fmt_int = fmt_with fmt_int_s;

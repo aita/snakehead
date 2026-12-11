@@ -29,6 +29,7 @@ Extract Constant PrimFloat.eqb => "( fun (a : float) b -> a = b )".
 Extract Constant PrimFloat.ltb => "( fun (a : float) b -> a < b )".
 Extract Constant PrimFloat.leb => "( fun (a : float) b -> a <= b )".
 Extract Constant fzero => "0.0".
+Extract Constant PrimFloat.infinity => "Stdlib.Float.infinity".
 (* The trie's insertion and [nth_error], transcribed: the extracted [match] on a [nat]
    allocates two closures a step (OCaml without flambda does not inline them), and these run at
    every store of a local, global or element. *)

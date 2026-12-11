@@ -749,6 +749,16 @@ Definition unsupported {A : Type} (p : program) (h : heap) (a b : value) : outco
   errm TypeError (msg "unsupported operand type(s): '" ++ type_name p h a ++ msg "' and '" ++
                   type_name p h b ++ msg "'") h.
 
+(** The error of a float operation that has no result *)
+Definition float_error {A : Type} (p : program) (n : nat) (xs : list float) (h : heap) : outcome A :=
+  let '(code, m) := float_err (rt p) n xs in
+  match code with
+  | 1 => errm ValueError m h
+  | 2 => errm OverflowError m h
+  | 4 => errm ZeroDivisionError m h
+  | _ => Stuck
+  end.
+
 Definition num_arith (p : program) (h : heap) (op : binop) (a b : value) : outcome (value * heap) :=
   match as_int a, as_int b, is_float a || is_float b with
   | Some x, Some y, false =>
@@ -772,7 +782,7 @@ Definition num_arith (p : program) (h : heap) (op : binop) (a b : value) : outco
     | Some x, Some y =>
       let f (n : nat) := match float_op (rt p) n [x; y] with
                          | Some r => Ok (VFloat r, h)
-                         | None => err OverflowError "math range error" h
+                         | None => float_error p n [x; y] h
                          end in
       match op with
       | Add => Ok (VFloat (PrimFloat.add x y), h)
@@ -780,7 +790,8 @@ Definition num_arith (p : program) (h : heap) (op : binop) (a b : value) : outco
       | Mult => Ok (VFloat (PrimFloat.mul x y), h)
       | FloorDiv => if PrimFloat.eqb y fzero then err ZeroDivisionError "division by zero" h else f 0
       | Mod => if PrimFloat.eqb y fzero then err ZeroDivisionError "division by zero" h else f 1
-      | Pow => if andb (PrimFloat.eqb x fzero) (PrimFloat.ltb y fzero)
+      (** 0.0 ** -inf is inf (CPython's float_pow takes an infinite exponent first) *)
+      | Pow => if andb (PrimFloat.eqb x fzero) (andb (PrimFloat.ltb y fzero) (negb (PrimFloat.eqb y (PrimFloat.opp PrimFloat.infinity))))
                then err ZeroDivisionError "zero to a negative power" h else f 2
       | _ => unsupported p h a b
       end
@@ -1267,7 +1278,7 @@ Definition int_truediv (p : program) (x y : Z) : option float :=
 Definition fl (p : program) (n : nat) (xs : list float) (h : heap) : outcome (value * heap) :=
   match float_op (rt p) n xs with
   | Some r => Ok (VFloat r, h)
-  | None => err ValueError "math domain error" h
+  | None => float_error p n xs h
   end.
 
 Definition with_h {A : Type} (o : outcome A) (h : heap) (k : A -> value) : outcome (value * heap) :=
@@ -1850,7 +1861,12 @@ Definition eval_prim (p : program) (op : prim) (vs : list value) (h : heap) : ou
   | PIsInst cs, [v] => Ok (VBool (existsb (fun c => existsb (Nat.eqb c) (class_ids p h v)) cs), h)
   | PIsExc bs, [v] => Ok (VBool (existsb (fun b => existsb (exc_beq b) (exc_mro_of p h v)) bs), h)
   | PTypeIs k, [v] => Ok (VBool (Nat.eqb (kind_of h v) k), h)
-  | PFloatOp n, _ => match floats_of p vs with Some fs => fl p n fs h | None => Stuck end
+  | PFloatOp n, _ =>
+    (* a list among the arguments gives its elements (math's vector_norm) *)
+    let flat := flat_map (fun v => match v with
+                                   | VRef l => match oget h l with Some (OList _, xs) => xs | _ => [v] end
+                                   | _ => [v] end) vs in
+    match floats_of p flat with Some fs => fl p n fs h | None => Stuck end
   | PBytes, [VStr s] => Ok (VBytes s, h)
   | PBytesOf, [v] =>
     match as_int v, bytes_of h v, items_of h v with

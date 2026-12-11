@@ -2102,13 +2102,20 @@ and runtime env ctx pre (x : expr) (b : builtin) args order vs =
           push pre (F.If (F.And (nan r, xp F.PNot [ any nan ]), [ raise_ (new_exc "ValueError" [ str "invalid operation in fma" ]) ], []));
           push pre (F.If (F.And (inf r, xp F.PNot [ F.Or (any nan, any inf) ]), [ raise_ (new_exc "OverflowError" [ str "overflow in fma" ]) ], []));
           r
-        | "gamma", [ a ] ->
-          (* only its poles: 0 and the negative integers, CPython 3.14's ValueError *)
-          let v = spill ctx pre (xp F.PToFloat [ a ]) in
-          let pole = F.And (xp (F.PCmp F.LtE) [ v; F.X (F.XFloat 0.0, []) ], xp (F.PCmp F.Eq0) [ xp (F.PFloatOp 15) [ v ]; v ]) in
-          push pre (F.If (pole, [ raise_ (new_exc "ValueError" [ F.Format [ str "expected a noninteger or positive integer, got "; F.X (F.XShow true, [ v ]) ] ]) ],
-                          [ F.ExprStmt (F.Neg (F.Bool true)) ]));
-          F.None_
+        | "nextafter", [ a; b ] -> xp (F.PFloatOp 29) [ xp F.PToFloat [ a ]; xp F.PToFloat [ b ]; F.X (F.XFloat 1.0, []) ]
+        | "nextafter_steps", [ a; b; st ] ->
+          let st = spill ctx pre (xp F.PIntOf [ st ]) in
+          push pre (F.If (xp (F.PCmp F.Lt0) [ st; int 0 ], [ raise_ (new_exc "ValueError" [ str "steps must be a non-negative integer" ]) ], []));
+          (* steps past 2**53: not exact as the float the runtime takes *)
+          push pre (F.If (xp (F.PCmp F.Gt0) [ st; F.Int (Z.shift_left Z.one 53) ], [ F.ExprStmt (F.Neg (F.Bool true)) ], []));
+          xp (F.PFloatOp 29) [ xp F.PToFloat [ a ]; xp F.PToFloat [ b ]; xp F.PToFloat [ st ] ]
+        | "ulp", [ a ] -> xp (F.PFloatOp 30) [ xp F.PToFloat [ a ] ]
+        | "frexp_exponent", [ a ] -> xp F.PIntOf [ xp (F.PFloatOp 46) [ xp F.PToFloat [ a ] ] ]
+        | "ldexp", [ a; i ] ->
+          (* an exponent past 100000 gives what 100000 gives (0, or an infinity: the range error) *)
+          let i = xp F.PMax [ xp F.PTuple [ int (-100000); xp F.PMin [ xp F.PTuple [ int 100000; i ] ] ] ] in
+          xp (F.PFloatOp 26) [ xp F.PToFloat [ a ]; xp F.PToFloat [ i ] ]
+        | "vector_norm", [ vec; mx; nan ] -> xp (F.PFloatOp 31) [ mx; xp F.PToFloat [ nan ]; vec ]
         | ("isnan" | "isinf" | "isfinite"), [ a ] ->
           let t = spill ctx pre (xp F.PToFloat [ a ]) in
           let nan = xp (F.PCmp F.NotEq) [ t; t ] in

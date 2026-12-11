@@ -1902,6 +1902,10 @@ let sub0 = ( -. )
 
 let div0 = ( /. )
 
+(** val infinity : float **)
+
+let infinity = Stdlib.Float.infinity
+
 type ty =
 | TInt
 | TBool
@@ -2690,6 +2694,7 @@ type runtime = { float_repr : (float -> int list);
                  fmt_float : (int list -> float -> int list option);
                  fmt_str : (int list -> int list -> int list option);
                  codec : (int -> int list list -> int * int list);
+                 float_err : (int -> float list -> int * int list);
                  fmt_check : (int list -> int -> int * int list) }
 
 type cmeta = { m_name : int list; m_fields : int list list; m_data : 
@@ -15157,6 +15162,52 @@ let unsupported p h a b =
               false)), EmptyString)))))))
     h
 
+(** val float_error : program -> int -> float list -> heap -> 'a1 outcome **)
+
+let float_error p n0 xs h =
+  let (code, m) = p.rt.float_err n0 xs in
+  ((fun fO fS n -> if n=0 then fO () else fS (n-1))
+     (fun _ -> Stuck)
+     (fun n1 ->
+     (fun fO fS n -> if n=0 then fO () else fS (n-1))
+       (fun _ ->
+       errm (XB (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+         (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+         (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+         (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+         (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+         (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+         (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+         (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+         (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+         (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+         (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+         (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+         (Stdlib.Int.succ (Stdlib.Int.succ
+         0)))))))))))))))))))))))))))))))))))))))))))))))))) m h)
+       (fun n2 ->
+       (fun fO fS n -> if n=0 then fO () else fS (n-1))
+         (fun _ ->
+         errm (XB (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+           (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+           (Stdlib.Int.succ 0))))))))) m h)
+         (fun n3 ->
+         (fun fO fS n -> if n=0 then fO () else fS (n-1))
+           (fun _ -> Stuck)
+           (fun n4 ->
+           (fun fO fS n -> if n=0 then fO () else fS (n-1))
+             (fun _ ->
+             errm (XB (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+               (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+               (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ 0))))))))))
+               m h)
+             (fun _ -> Stuck)
+             n4)
+           n3)
+         n2)
+       n1)
+     code)
+
 (** val num_arith :
     program -> heap -> binop -> value -> value -> (value * heap) outcome **)
 
@@ -15173,34 +15224,7 @@ let num_arith p h op a b =
                   let f = fun n0 ->
                     match p.rt.float_op n0 (x0 :: (y0 :: [])) with
                     | Some r -> Ok ((VFloat r), h)
-                    | None ->
-                      err (XB (Stdlib.Int.succ (Stdlib.Int.succ
-                        (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
-                        (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
-                        0))))))))) (String ((Ascii (true, false, true, true,
-                        false, true, true, false)), (String ((Ascii (true,
-                        false, false, false, false, true, true, false)),
-                        (String ((Ascii (false, false, true, false, true,
-                        true, true, false)), (String ((Ascii (false, false,
-                        false, true, false, true, true, false)), (String
-                        ((Ascii (false, false, false, false, false, true,
-                        false, false)), (String ((Ascii (false, true, false,
-                        false, true, true, true, false)), (String ((Ascii
-                        (true, false, false, false, false, true, true,
-                        false)), (String ((Ascii (false, true, true, true,
-                        false, true, true, false)), (String ((Ascii (true,
-                        true, true, false, false, true, true, false)), (String
-                        ((Ascii (true, false, true, false, false, true, true,
-                        false)), (String ((Ascii (false, false, false, false,
-                        false, true, false, false)), (String ((Ascii (true,
-                        false, true, false, false, true, true, false)),
-                        (String ((Ascii (false, true, false, false, true,
-                        true, true, false)), (String ((Ascii (false, true,
-                        false, false, true, true, true, false)), (String
-                        ((Ascii (true, true, true, true, false, true, true,
-                        false)), (String ((Ascii (false, true, false, false,
-                        true, true, true, false)),
-                        EmptyString)))))))))))))))))))))))))))))))) h
+                    | None -> float_error p n0 (x0 :: (y0 :: [])) h
                   in
                   (match op with
                    | Add -> Ok ((VFloat (add0 x0 y0)), h)
@@ -15271,7 +15295,9 @@ let num_arith p h op a b =
                             EmptyString)))))))))))))))))))))))))))))))) h
                      else f (Stdlib.Int.succ 0)
                    | Pow ->
-                     if (&&) (eqb0 x0 fzero) (ltb0 y0 fzero)
+                     if (&&) (eqb0 x0 fzero)
+                          ((&&) (ltb0 y0 fzero)
+                            (negb (eqb0 y0 (opp0 infinity))))
                      then err (XB (Stdlib.Int.succ (Stdlib.Int.succ
                             (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
                             (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
@@ -15549,31 +15575,7 @@ let num_arith p h op a b =
              let f = fun n0 ->
                match p.rt.float_op n0 (x0 :: (y :: [])) with
                | Some r -> Ok ((VFloat r), h)
-               | None ->
-                 err (XB (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
-                   (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
-                   (Stdlib.Int.succ (Stdlib.Int.succ 0))))))))) (String
-                   ((Ascii (true, false, true, true, false, true, true,
-                   false)), (String ((Ascii (true, false, false, false, false,
-                   true, true, false)), (String ((Ascii (false, false, true,
-                   false, true, true, true, false)), (String ((Ascii (false,
-                   false, false, true, false, true, true, false)), (String
-                   ((Ascii (false, false, false, false, false, true, false,
-                   false)), (String ((Ascii (false, true, false, false, true,
-                   true, true, false)), (String ((Ascii (true, false, false,
-                   false, false, true, true, false)), (String ((Ascii (false,
-                   true, true, true, false, true, true, false)), (String
-                   ((Ascii (true, true, true, false, false, true, true,
-                   false)), (String ((Ascii (true, false, true, false, false,
-                   true, true, false)), (String ((Ascii (false, false, false,
-                   false, false, true, false, false)), (String ((Ascii (true,
-                   false, true, false, false, true, true, false)), (String
-                   ((Ascii (false, true, false, false, true, true, true,
-                   false)), (String ((Ascii (false, true, false, false, true,
-                   true, true, false)), (String ((Ascii (true, true, true,
-                   true, false, true, true, false)), (String ((Ascii (false,
-                   true, false, false, true, true, true, false)),
-                   EmptyString)))))))))))))))))))))))))))))))) h
+               | None -> float_error p n0 (x0 :: (y :: [])) h
              in
              (match op with
               | Add -> Ok ((VFloat (add0 x0 y)), h)
@@ -15638,7 +15640,8 @@ let num_arith p h op a b =
                        EmptyString)))))))))))))))))))))))))))))))) h
                 else f (Stdlib.Int.succ 0)
               | Pow ->
-                if (&&) (eqb0 x0 fzero) (ltb0 y fzero)
+                if (&&) (eqb0 x0 fzero)
+                     ((&&) (ltb0 y fzero) (negb (eqb0 y (opp0 infinity))))
                 then err (XB (Stdlib.Int.succ (Stdlib.Int.succ
                        (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
                        (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
@@ -15689,30 +15692,7 @@ let num_arith p h op a b =
           let f = fun n0 ->
             match p.rt.float_op n0 (x :: (y :: [])) with
             | Some r -> Ok ((VFloat r), h)
-            | None ->
-              err (XB (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
-                (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
-                (Stdlib.Int.succ (Stdlib.Int.succ 0))))))))) (String ((Ascii
-                (true, false, true, true, false, true, true, false)), (String
-                ((Ascii (true, false, false, false, false, true, true,
-                false)), (String ((Ascii (false, false, true, false, true,
-                true, true, false)), (String ((Ascii (false, false, false,
-                true, false, true, true, false)), (String ((Ascii (false,
-                false, false, false, false, true, false, false)), (String
-                ((Ascii (false, true, false, false, true, true, true, false)),
-                (String ((Ascii (true, false, false, false, false, true, true,
-                false)), (String ((Ascii (false, true, true, true, false,
-                true, true, false)), (String ((Ascii (true, true, true, false,
-                false, true, true, false)), (String ((Ascii (true, false,
-                true, false, false, true, true, false)), (String ((Ascii
-                (false, false, false, false, false, true, false, false)),
-                (String ((Ascii (true, false, true, false, false, true, true,
-                false)), (String ((Ascii (false, true, false, false, true,
-                true, true, false)), (String ((Ascii (false, true, false,
-                false, true, true, true, false)), (String ((Ascii (true, true,
-                true, true, false, true, true, false)), (String ((Ascii
-                (false, true, false, false, true, true, true, false)),
-                EmptyString)))))))))))))))))))))))))))))))) h
+            | None -> float_error p n0 (x :: (y :: [])) h
           in
           (match op with
            | Add -> Ok ((VFloat (add0 x y)), h)
@@ -15775,7 +15755,8 @@ let num_arith p h op a b =
                     EmptyString)))))))))))))))))))))))))))))))) h
              else f (Stdlib.Int.succ 0)
            | Pow ->
-             if (&&) (eqb0 x fzero) (ltb0 y fzero)
+             if (&&) (eqb0 x fzero)
+                  ((&&) (ltb0 y fzero) (negb (eqb0 y (opp0 infinity))))
              then err (XB (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
                     (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
                     (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
@@ -25094,39 +25075,7 @@ let int_truediv p x y =
 let fl p n0 xs h =
   match p.rt.float_op n0 xs with
   | Some r -> Ok ((VFloat r), h)
-  | None ->
-    err (XB (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
-      (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
-      (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
-      (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
-      (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
-      (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
-      (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
-      (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
-      (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
-      (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
-      (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
-      (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
-      (Stdlib.Int.succ (Stdlib.Int.succ
-      0)))))))))))))))))))))))))))))))))))))))))))))))))) (String ((Ascii
-      (true, false, true, true, false, true, true, false)), (String ((Ascii
-      (true, false, false, false, false, true, true, false)), (String ((Ascii
-      (false, false, true, false, true, true, true, false)), (String ((Ascii
-      (false, false, false, true, false, true, true, false)), (String ((Ascii
-      (false, false, false, false, false, true, false, false)), (String
-      ((Ascii (false, false, true, false, false, true, true, false)), (String
-      ((Ascii (true, true, true, true, false, true, true, false)), (String
-      ((Ascii (true, false, true, true, false, true, true, false)), (String
-      ((Ascii (true, false, false, false, false, true, true, false)), (String
-      ((Ascii (true, false, false, true, false, true, true, false)), (String
-      ((Ascii (false, true, true, true, false, true, true, false)), (String
-      ((Ascii (false, false, false, false, false, true, false, false)),
-      (String ((Ascii (true, false, true, false, false, true, true, false)),
-      (String ((Ascii (false, true, false, false, true, true, true, false)),
-      (String ((Ascii (false, true, false, false, true, true, true, false)),
-      (String ((Ascii (true, true, true, true, false, true, true, false)),
-      (String ((Ascii (false, true, false, false, true, true, true, false)),
-      EmptyString)))))))))))))))))))))))))))))))))) h
+  | None -> float_error p n0 xs h
 
 (** val with_h :
     'a1 outcome -> heap -> ('a1 -> value) -> (value * heap) outcome **)
@@ -31728,7 +31677,20 @@ let eval_prim p op vs h =
               | _ -> Stuck)
            | _ :: _ -> Stuck)))
   | PFloatOp n0 ->
-    (match floats_of p vs with
+    let flat =
+      flat_map (fun v ->
+        match v with
+        | VInt _ -> v :: []
+        | VRef l ->
+          (match oget h l with
+           | Some o ->
+             let (o0, xs) = o in (match o0 with
+                                  | OList _ -> xs
+                                  | _ -> v :: [])
+           | None -> v :: [])
+        | _ -> v :: []) vs
+    in
+    (match floats_of p flat with
      | Some fs -> fl p n0 fs h
      | None -> Stuck)
   | PHash ->
