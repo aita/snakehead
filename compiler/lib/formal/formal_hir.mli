@@ -783,6 +783,10 @@ val insert_by :
 val sort_into :
   ('a1 -> 'a1 -> bool option) -> 'a1 list -> 'a1 list -> 'a1 list option
 
+val has_nan : int -> heap -> value -> bool
+
+val sort_failed : heap -> ('a1 -> value) -> 'a1 list -> 'a2 outcome
+
 val sort_vals :
   program -> heap -> ('a1 -> value) -> bool -> 'a1 list -> 'a1 list option
 

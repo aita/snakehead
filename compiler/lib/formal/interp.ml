@@ -427,6 +427,42 @@ let range_step (start : expr) step =
   | Call (Builtin { bk = RangeLast; _ }, _, _) when step = Int64.min_int -> Z.neg (Z.of_int64 step)
   | _ -> Z.of_int64 step
 
+(* The causes `raise X from Y` gave: a dict from the exception (by identity) to its cause, a
+   hidden global the start sets. *)
+let causes_global env =
+  global env { (Semantic.Check.new_var "$causes" (TDict (TNone, TNone))) with vglobal = Some "$" }
+
+(* CPython's __context__: the exceptions being handled (a stack, innermost last) and the context
+   each exception got, by identity; kept only by a program that reads __context__. *)
+let track_context = ref false
+let handling_global env =
+  global env { (Semantic.Check.new_var "$handling" (TList TNone)) with vglobal = Some "$" }
+let contexts_global env =
+  global env { (Semantic.Check.new_var "$contexts" (TDict (TNone, TNone))) with vglobal = Some "$" }
+
+(* [x] gets the innermost exception being handled as its context: always ([over], a raise
+   statement, as CPython sets it at each raise), or only when it has none (an exception the
+   runtime raised, seen as it leaves a handler or is caught). Never itself. *)
+let note_context env ctx ~over (x : F.expr) : F.stmt list =
+  let st = F.Global (handling_global env) and cs = F.Global (contexts_global env) in
+  let top = fresh ctx in
+  let n = xp F.PLen [ st ] in
+  let fresh_one = if over then F.Bool true else xp F.PNot [ xp F.PContains [ x; cs ] ] in
+  [ F.If (F.And (xp (F.PCmp F.Gt0) [ n; F.Int Z.zero ], fresh_one),
+          [ F.Assign (top, xp F.PGetItem [ st; F.Int Z.minus_one ]);
+            F.If (xp F.PIs [ F.Local top; x ], [], [ F.ExprStmt (xp F.PSetItem [ cs; x; F.Local top ]) ]) ], []) ]
+
+(* A handler's body (or a finally run for an exception [x]) with [x] being handled: pushed,
+   popped however the body ends; an exception leaving it gets [x] as its context. *)
+let handling env ctx (x : F.expr) (body : F.stmt list) : F.stmt list =
+  let st = F.Global (handling_global env) in
+  let y = fresh ctx in
+  [ F.ExprStmt (xp F.PAppend [ st; x ]);
+    F.Try ([ F.Try (body, [ ([ xb "BaseException" ],
+                             F.Assign (y, F.X (F.XCurExc, [])) :: note_context env ctx ~over:false (F.Local y)
+                             @ [ raise_ (F.Local y) ]) ], [], []) ],
+           [], [], [ F.ExprStmt (xp F.PPop [ st ]) ]) ]
+
 let enum_global env i =
   global env { (Semantic.Check.new_var (Printf.sprintf "$enum%d" i) (TList TNone)) with vglobal = Some "$" }
 
@@ -490,17 +526,19 @@ let rec expr env ctx (pre : pre) (x : expr) : F.expr =
       F.Local t
     | _ -> outside "== of values with a user __eq__ inside")
   | Compare (op, a, b) ->
-    let unf (e : expr) = match e.e with ToFloat i -> i | _ -> e in
+    (* an int the checker promoted (the ToFloat at the int's own place) compares exactly; an
+       explicit float(n) (at the call's place) is the rounded float *)
+    let unf (e : expr) = match e.e with ToFloat i when i.loc = e.loc -> i | _ -> e in
     (match exprs env ctx pre [ unf a; unf b ] with [ a; b ] -> compare op a b | _ -> assert false)
   | Chain (es, ops) ->
     (* a < b < c: each operand evaluated once, the comparisons stopping at the first false *)
     let t = fresh ctx in
-    let first = let e = List.hd es in expr env ctx pre (match e.e with ToFloat i -> i | _ -> e) in
+    let first = let e = List.hd es in expr env ctx pre (match e.e with ToFloat i when i.loc = e.loc -> i | _ -> e) in
     let rec go prev es ops =
       match (es, ops) with
       | e :: es', op :: ops' ->
         let sub = ref [] in
-        let e = match e.e with ToFloat i -> i | _ -> e in
+        let e = match e.e with ToFloat i when i.loc = e.loc -> i | _ -> e in
         let v = spill ctx sub (expr env ctx sub e) in
         let rest = if es' = [] then [] else [ F.If (F.Local t, go v es' ops', []) ] in
         stmts_of sub @ [ F.Assign (t, compare op prev v) ] @ rest
@@ -544,6 +582,12 @@ let rec expr env ctx (pre : pre) (x : expr) : F.expr =
           xp F.PFormat [ v; str (Printf.sprintf ".%df" k) ]) parts)
   | ToFloat a -> xp F.PToFloat (exprs env ctx pre [ a ])
   | Widen { ty = TFixed F32; _ } -> outside "the type f32"
+  | Widen { e = Widen ({ ty = TFixed U64; _ } as y); _ } ->
+    (* int(x) of a u64 (Builtins.int_of): one above 2**63 - 1 does not fit (compiled code's int) *)
+    let v = spill ctx pre (expr env ctx pre y) in
+    push pre (F.If (xp (F.PCmp F.GtE) [ v; F.Int (Z.shift_left Z.one 63) ],
+                    [ raise_ (new_exc "OverflowError" [ str "a u64 value above 2**63 - 1 does not fit in an int" ]) ], []));
+    v
   | Widen y -> expr env ctx pre y
   | ToUnion (_, a) | WidenUnion a | UnionCast a | UnionGet (a, _) -> expr env ctx pre a
   | IsInstance (a, k) -> (
@@ -1036,6 +1080,15 @@ and runtime env ctx pre (x : expr) (b : builtin) args order vs =
       | ("snakehead::exception_str" | "snakehead::exception_str_or_none"), [ e ] -> F.X (F.XShow false, [ e ])
       | ("snakehead::exception_repr" | "snakehead::exception_repr_or_none"), [ e ] -> F.X (F.XShow true, [ e ])
       | "snakehead::exception_args", [ e ] -> xp F.PExcArgs [ e ]
+      | "snakehead::with_cause", [ e; c ] ->
+        let e = spill ctx pre e in
+        push pre (F.ExprStmt (xp F.PSetItem [ F.Global (causes_global env); e; c ]));
+        e
+      | "snakehead::exception_cause", [ e ] -> xp F.PDGet [ F.Global (causes_global env); e; F.None_ ]
+      | "snakehead::exception_suppress_context", [ e ] ->
+        (* set by raise ... from (a cause given, None too) *)
+        xp F.PContains [ e; F.Global (causes_global env) ]
+      | "snakehead::exception_context", [ e ] when !track_context -> xp F.PDGet [ F.Global (contexts_global env); e; F.None_ ]
       | "snakehead::exception_code", [ e ] ->
         (* SystemExit.code: None for no args, the one arg, or the args *)
         let a = spill ctx pre (xp F.PExcArgs [ e ]) in
@@ -1055,6 +1108,15 @@ and runtime env ctx pre (x : expr) (b : builtin) args order vs =
       | "snakehead::list_fsum", [ a; s ] -> xp F.PSum [ a; s ]
       | "snakehead::list_fsum", [ a ] -> xp F.PSum [ a; F.X (F.XFloat 0.0, []) ]
       | ("snakehead::list_max" | "snakehead::list_max_or"), [ a ] -> xp F.PMax [ a ]
+      | ("snakehead::list_max_or" | "snakehead::list_min_or"), [ a; d ] ->
+        (* max(xs, default=d): d for an empty xs; d evaluated before (both are arguments) *)
+        let a = spill ctx pre a and d = spill ctx pre d in
+        let p = if fn = "snakehead::list_max_or" then F.PMax else F.PMin in
+        F.IfExp (xp (F.PCmp F.Eq0) [ xp F.PLen [ a ]; int 0 ], d, xp p [ a ])
+      | "snakehead::exception_value", [ e ] ->
+        (* StopIteration.value: its first arg, or None *)
+        let a = spill ctx pre (xp F.PExcArgs [ e ]) in
+        F.IfExp (xp (F.PCmp F.Eq0) [ xp F.PLen [ a ]; int 0 ], F.None_, xp F.PGetItem [ a; int 0 ])
       | ("snakehead::list_min" | "snakehead::list_min_or"), [ a ] -> xp F.PMin [ a ]
       | "snakehead::sorted", [ a ] -> xp F.PSorted [ a; F.Bool false ]
       | "snakehead::sorted", [ a; r ] -> xp F.PSorted [ a; r ]
@@ -1065,7 +1127,17 @@ and runtime env ctx pre (x : expr) (b : builtin) args order vs =
       | "snakehead::list_min_by", [ a; key ] -> let ks, a = keyed env ctx pre key a in xp F.PMinBy [ ks; a ]
       | "snakehead::same_object", [ a; b ] -> xp F.PIs [ a; b ]
       | "snakehead::py_contains", [ c; v ] -> xp F.PContains [ v; c ]
-      | "snakehead::abs_int", [ a ] -> xp F.PAbs [ a ]
+      | "snakehead::abs_int", [ a ] -> (
+        match args with
+        | [ { e = Widen { ty = TFixed k; _ }; _ } ] ->
+          (* abs of a fixed-width value: an int (a u64 above 2**63 - 1 does not fit), wrapped as
+             compiled int arithmetic wraps; a plain int's abs is CPython's *)
+          let v = spill ctx pre a in
+          if k = U64 then
+            push pre (F.If (xp (F.PCmp F.GtE) [ v; F.Int (Z.shift_left Z.one 63) ],
+                            [ raise_ (new_exc "OverflowError" [ str "a u64 value above 2**63 - 1 does not fit in an int" ]) ], []));
+          wrap_fixed I64 (xp F.PAbs [ v ])
+        | _ -> xp F.PAbs [ a ])
       | "snakehead::py_index", [ c; v ] -> xp F.PIndexOf [ c; v ]
       | "snakehead::py_count", [ c; v ] -> xp F.PCount [ c; v ]
       | "snakehead::py_remove", [ c; v ] -> xp F.PRemove [ c; v ]
@@ -1260,6 +1332,10 @@ and stmt env ctx (s : stmt) : F.stmt list =
   let pre = ref [] in
   let fin st = stmts_of pre @ st in
   match s.s with
+  | Assign (v, ({ e = Widen ({ ty = TFixed U64; _ } as y); _ } as x)) when x.ty = TInt ->
+    (* a u64 stored as an int (int(x), widen_u64): one above 2**63 - 1 does not fit *)
+    let e = expr env ctx pre { x with e = Widen { x with e = Widen y } } in
+    fin [ assign env ctx v e ]
   | Assign (v, x) -> let e = expr env ctx pre x in fin [ assign env ctx v e ]
   | AugLocal (v, op, x) ->
     let cur = read_var env ctx v in
@@ -1381,7 +1457,12 @@ and stmt env ctx (s : stmt) : F.stmt list =
   | Break -> [ F.Break ]
   | Continue -> [ F.Continue ]
   | Pass -> []
-  | Raise (Some x, _) -> let e = expr env ctx pre x in fin [ raise_ e ]
+  | Raise (Some x, _) ->
+    let e = expr env ctx pre x in
+    if !track_context then
+      let e = spill ctx pre e in
+      fin (note_context env ctx ~over:true e @ [ raise_ e ])
+    else fin [ raise_ e ]
   | Raise (None, Some v) -> [ raise_ (read_var env ctx v) ]
   | Raise (None, None) -> (
     match ctx.handlers with
@@ -1395,8 +1476,24 @@ and stmt env ctx (s : stmt) : F.stmt list =
       let bind = match h.hvar with Some v -> [ assign env ctx v (F.Local hid) ] | None -> [] in
       let body = block env ctx h.hbody in
       ctx.handlers <- saved;
-      (List.map (exc_of_cls env) h.hclasses, (F.Assign (hid, F.X (F.XCurExc, [])) :: bind) @ body) in
-    [ F.Try (block env ctx b, List.map handler hs, block env ctx o, block env ctx f) ]
+      let body = if !track_context then note_context env ctx ~over:false (F.Local hid) @ handling env ctx (F.Local hid) (bind @ body) else bind @ body in
+      (List.map (exc_of_cls env) h.hclasses, F.Assign (hid, F.X (F.XCurExc, [])) :: body) in
+    if !track_context && f <> [] then
+      (* a finally run for an exception: that exception is being handled meanwhile *)
+      let hit = fresh ctx and x = fresh ctx in
+      let fb = block env ctx f in
+      (* run for an exception, a bare raise in the finally raises that one *)
+      let saved = ctx.handlers in
+      ctx.handlers <- x :: saved;
+      let fx = block env ctx f in
+      ctx.handlers <- saved;
+      [ F.Assign (hit, F.Bool false);
+        F.Try ([ F.Try (block env ctx b, List.map handler hs, block env ctx o, []) ],
+               [ ([ xb "BaseException" ],
+                  [ F.Assign (hit, F.Bool true); F.Assign (x, F.X (F.XCurExc, [])) ]
+                  @ handling env ctx (F.Local x) fx @ [ raise_ (F.Local x) ]) ],
+               [], [ F.If (F.Local hit, [], fb) ]) ]
+    else [ F.Try (block env ctx b, List.map handler hs, block env ctx o, block env ctx f) ]
   | With (m, var, enter, exit, body) ->
     (* PEP 343: __exit__ gets the exception as its type too, and a stand-in traceback: an
        __exit__ that does more with them than test for None is outside the translation *)
@@ -1410,9 +1507,11 @@ and stmt env ctx (s : stmt) : F.stmt list =
     fin (bind @ [ F.Assign (hit, F.Bool false);
                   F.Try (block env ctx body,
                          [ ([ xb "BaseException" ],
-                            [ F.Assign (hit, F.Bool true); F.Assign (e, F.X (F.XCurExc, []));
-                              F.Assign (r, call_exit [ F.Local e; F.Local e; str "<traceback>" ]);
-                              F.If (xp F.PTruth [ F.Local r ], [], [ raise_ (F.Local e) ]) ]) ],
+                            [ F.Assign (hit, F.Bool true); F.Assign (e, F.X (F.XCurExc, [])) ]
+                            @ (let ex = [ F.Assign (r, call_exit [ F.Local e; F.Local e; str "<traceback>" ]);
+                                          F.If (xp F.PTruth [ F.Local r ], [], [ raise_ (F.Local e) ]) ] in
+                               (* __exit__ runs with the body's exception being handled *)
+                               if !track_context then handling env ctx (F.Local e) ex else ex)) ],
                          [], [ F.If (F.Local hit, [], [ F.ExprStmt (call_exit [ F.None_; F.None_; F.None_ ]) ]) ]) ])
   | Yield _ | YieldFrom _ -> outside "a generator"
   | Await _ -> outside "await"
@@ -1798,6 +1897,9 @@ let func_body env ctx ~(caps : var list) (params : var list) (body : stmt list) 
 
 (* A generator's resume function (gen_body), its locals set out as func_body's. *)
 let gen_func env ctx ~(caps : var list) (params : var list) (body : stmt list) =
+  (* a generator's frame keeps its own exceptions being handled (and throw() sets the
+     context from it): not modelled *)
+  if !track_context then outside "__context__ in a program with generators";
   List.iter (fun v -> ignore (local ctx v)) caps;
   List.iter (fun v -> ignore (local ctx v)) params;
   let np = ctx.n - 3 in
@@ -2095,18 +2197,17 @@ type outcome = Finished | Raised of string * int  (* the exception's text (stder
 let run (p : program) : string * outcome =
   let buf = Buffer.create 256 in
   track_order := !Hir.program_reflects;
+  (* __context__ is read only by name: a program without it needs no record *)
+  track_context := List.exists (fun (m : module_) ->
+      let n = String.length m.source in
+      let rec has i = i + 11 <= n && (String.sub m.source i 11 = "__context__" || has (i + 1)) in
+      has 0) p.modules;
   let result =
     try
       let entry = match List.find_opt (fun (f : func) -> f.name = "$start") (program_funcs p) with
         | Some f -> Some f
         | None -> p.root.main in
-      let imports_snakehead (m : module_) =
-        List.exists (fun l -> let l = String.trim l in
-                      String.starts_with ~prefix:"from snakehead" l || String.starts_with ~prefix:"import snakehead" l)
-          (String.split_on_char '
-' m.source) in
       match entry with
-      | _ when List.exists imports_snakehead p.modules -> Not_run "the program imports snakehead, which CPython does not have"
       | None -> Not_run "the program has nothing to run"
       | Some main ->
         let classes = List.filter (fun (c : cls) -> not c.cbuiltin && c.chost = None && c.origin = None) (program_classes p) in
@@ -2144,7 +2245,10 @@ let run (p : program) : string * outcome =
         env.next <- entry + 1;
         env.funcs <- (entry, { F.fparams = []; fextra = []; fret = F.TNone;
                                fbody = F.SetGlobal (d, int 0) :: List.map (fun (_, g) -> F.SetGlobal (g, F.Bool false)) env.guards
-                                       @ enum_inits @ [ F.ExprStmt (F.Call (F.Func start, [])) ] }) :: env.funcs;
+                                       @ enum_inits @ [ F.SetGlobal (causes_global env, xp F.PDict []) ]
+                                       @ (if !track_context then [ F.SetGlobal (handling_global env, xp F.PList []);
+                                                                  F.SetGlobal (contexts_global env, xp F.PDict []) ] else [])
+                                       @ [ F.ExprStmt (F.Call (F.Func start, [])) ] }) :: env.funcs;
         let fp = { F.classes = List.map (fun (c : cls) -> List.init (List.length (layout c) + field_offset c) (fun _ -> F.TNone)) classes
                                @ List.map (fun _ -> [ F.TNone; F.TNone ]) env.enums;
                    funcs = List.init env.next (fun i -> List.assoc i env.funcs); meta = metas @ enum_metas; rt = Runtime.runtime } in

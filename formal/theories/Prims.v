@@ -413,6 +413,30 @@ Fixpoint sort_into {A : Type} (lt : A -> A -> option bool) (acc xs : list A) : o
   | x :: r => match insert_by lt x acc with Some acc' => sort_into lt acc' r | None => None end
   end.
 
+(** A nan somewhere in a value (inside tuples and lists too): CPython's sort and [min]/[max]
+    then follow its own algorithms' comparisons (every one with a nan false), which the
+    interpreter does not model for sorting. *)
+Fixpoint has_nan (d : nat) (h : heap) (v : value) {struct d} : bool :=
+  match d with
+  | O => false
+  | S d' =>
+    match v with
+    | VFloat f => negb (PrimFloat.eqb f f)
+    | VTuple vs => existsb (has_nan d' h) vs
+    | VRef l => match nth_error (objs h) l with
+                | Some (OList _, xs) => existsb (has_nan d' h) xs
+                | _ => false
+                end
+    | _ => false
+    end
+  end.
+
+(** A sort that met items it cannot order: CPython's TypeError, or (a nan among them) not
+    modelled. *)
+Definition sort_failed {A B : Type} (h : heap) (key : A -> value) (xs : list A) : outcome B :=
+  if existsb (fun x => has_nan depth h (key x)) xs then Stuck
+  else err TypeError "'<' not supported between instances" h.
+
 (** CPython's [sorted]: stable, [reverse] too (equal items keep their order). *)
 Definition sort_vals {A : Type} (p : program) (h : heap) (key : A -> value) (rev_ : bool) (xs : list A)
   : option (list A) :=
@@ -964,14 +988,24 @@ Definition extreme {A : Type} (p : program) (h : heap) (want : comparison) (key 
   match xs with
   | [] => err ValueError (String.append name "() iterable argument is empty") h
   | x :: r =>
+    (* CPython's linear scan: [y] replaces the best when [key y < key best] ([>] for max); a
+       comparison with a nan float is false *)
+    let nanf v := match v with VFloat f => negb (PrimFloat.eqb f f) | _ => false end in
+    let num v := match v with VFloat _ | VInt _ | VBool _ => true | _ => false end in
     let pick := fold_left (fun acc y => match acc with
                                         | Some best => match vcmp p depth h (key y) (key best) with
                                                        | Some c => Some (if better want c then y else best)
-                                                       | None => None
+                                                       | None => if (num (key y) && num (key best)
+                                                                     && (nanf (key y) || nanf (key best)))%bool
+                                                                 then Some best else None
                                                        end
                                         | None => None
                                         end) r (Some x) in
-    match pick with Some v => Ok v | None => err TypeError "'<' not supported between instances" h end
+    match pick with
+    | Some v => Ok v
+    | None => if existsb (fun y => has_nan depth h (key y)) xs then Stuck
+              else err TypeError "'<' not supported between instances" h
+    end
   end.
 
 (** [x / y] of ints, rounded once as CPython does: the quotient taken to 55 bits and more,
@@ -1149,17 +1183,19 @@ Definition eval_prim (p : program) (op : prim) (vs : list value) (h : heap) : ou
   | PSetOf, [a] => match items_of h a with Some xs => newv h (OSet, dedup p h [] xs) | None => not_iterable p h a end
   | PSorted, [a; r] =>
     match items_of h a with
-    | Some xs => match sort_vals p h id (truth h r) xs with
+    | Some xs => if existsb (has_nan depth h) xs then Stuck else
+                 match sort_vals p h id (truth h r) xs with
                  | Some ys => newv h (OList TNone, ys)
-                 | None => err TypeError "'<' not supported between instances" h
+                 | None => sort_failed h id xs
                  end
     | None => not_iterable p h a
     end
   | PSortBy, [ks; a; r] =>
     match items_of h ks, items_of h a with
-    | Some ks', Some xs => match sort_vals p h fst (truth h r) (combine ks' xs) with
+    | Some ks', Some xs => if existsb (has_nan depth h) ks' then Stuck else
+                           match sort_vals p h fst (truth h r) (combine ks' xs) with
                            | Some ys => newv h (OList TNone, map snd ys)
-                           | None => err TypeError "'<' not supported between instances" h
+                           | None => sort_failed h id ks'
                            end
     | _, _ => not_iterable p h a
     end
@@ -1329,17 +1365,19 @@ Definition eval_prim (p : program) (op : prim) (vs : list value) (h : heap) : ou
   | PReverse, [c] => match seq_obj h c with Some (l, t, xs) => Ok (VNone, put h l (t, rev xs)) | None => Stuck end
   | PSort, [c; r] =>
     match list_obj h c with
-    | Some (l, t, xs) => match sort_vals p h id (truth h r) xs with
+    | Some (l, t, xs) => if existsb (has_nan depth h) xs then Stuck else
+                         match sort_vals p h id (truth h r) xs with
                          | Some ys => Ok (VNone, put h l (OList t, ys))
-                         | None => err TypeError "'<' not supported between instances" h
+                         | None => sort_failed h id xs
                          end
     | None => Stuck
     end
   | PSort, [c; ks; r] =>
     match list_obj h c, items_of h ks with
-    | Some (l, t, xs), Some ks' => match sort_vals p h fst (truth h r) (combine ks' xs) with
+    | Some (l, t, xs), Some ks' => if existsb (has_nan depth h) ks' then Stuck else
+                                   match sort_vals p h fst (truth h r) (combine ks' xs) with
                                    | Some ys => Ok (VNone, put h l (OList t, map snd ys))
-                                   | None => err TypeError "'<' not supported between instances" h
+                                   | None => sort_failed h id ks'
                                    end
     | _, _ => Stuck
     end

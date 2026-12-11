@@ -10,6 +10,7 @@ program the verified interpreter runs must print what CPython prints.
     python tests/formal_test.py [--update] [--corpus] [--snakehead PATH] [--python PATH]
 """
 import argparse
+import os
 import subprocess
 import sys
 from pathlib import Path
@@ -29,7 +30,9 @@ def differs(r: subprocess.CompletedProcess, python: str, f: Path) -> str | None:
     """None when the verified interpreter (its run r) agrees with CPython on f; else how they differ."""
     if "Fatal error" in r.stderr:
         return r.stderr
-    c = subprocess.run([python, str(f)], capture_output=True, text=True, timeout=120, cwd=f.parent)
+    # CPython runs the program with the snakehead shim, as tests/corpus_test.py does
+    env = {**os.environ, "PYTHONPATH": str(ROOT / "cpython-compat"), "PYTHONHASHSEED": "0"}
+    c = subprocess.run([python, str(f)], capture_output=True, text=True, timeout=120, cwd=f.parent, env=env)
     if (r.stdout, r.returncode) != (c.stdout, c.returncode):
         return (f"interp (exit {r.returncode}):\n{r.stdout}{r.stderr}"
                 f"CPython (exit {c.returncode}):\n{c.stdout}{c.stderr}")

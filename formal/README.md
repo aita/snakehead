@@ -116,7 +116,10 @@ its members objects with the fields `name` and `value`, made when the program st
 with the strict, ignore, replace and backslashreplace handlers). A program that calls `vars()`
 makes every object record the names of its fields in the order they were first assigned, as
 CPython's `__dict__` holds them. Fixed-width integers (`i8` ... `u64`) are ints wrapped modulo
-their width after each operation.
+their width after each operation. `__context__` is kept by a program that reads it: the
+exceptions being handled form a stack, and each exception records the one it was raised
+under (generators keep their own and are not modelled with it). A sort that meets a nan is not
+modelled (CPython's order then follows its timsort's comparisons).
 
 Floats are Rocq's primitive floats (IEEE 754 binary64, as CPython's `float`); their text
 (`repr`, `str`, format specs) is computed exactly from the binary value in
@@ -131,10 +134,10 @@ the program ends is not run (CPython runs its `finally` when it is collected, wh
 reference counting).
 
 `tests/formal_test.py --corpus` runs every test program under both and compares their output and
-exit code. The corpus (527 programs) gives: 308 identical to CPython, 201 not run, 18 rejected
-by the compiler's checker (programs the compiler refuses, exit 1), none different. Most of the
-programs not run import `snakehead` (its fixed-width types and other names, which CPython
-does not have).
+exit code. CPython runs each program with `cpython-compat/` on its path (the `snakehead`
+module as plain Python), as `tests/corpus_test.py` does. The corpus (527 programs) gives: 348
+identical to CPython, 161 not run, 18 rejected by the compiler's checker (programs the compiler
+refuses, exit 1), none different.
 The interpreter is the reference semantics, not a fast one: its frames and heap are lists, so a
 program building a million-element list is not run (out of time).
 
