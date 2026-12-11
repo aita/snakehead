@@ -1410,6 +1410,10 @@ Definition eval_prim_raw (p : program) (op : prim) (vs : list value) (h : heap) 
         | Some ps =>
           if Nat.eqb (length ps) (length ys) then
             Ok (VNone, put h l (t, fold_left (fun acc pv => Vec.set_nth acc (fst pv) (snd pv)) (combine ps ys) xs))
+          (** a bytearray's extended slice given no bytes is deleted (CPython's bytearray_ass_subscript) *)
+          else if andb (match t with OBytes => true | _ => false end) (Nat.eqb (length ys) 0) then
+            Ok (VNone, put h l (t, flat_map (fun ix => if existsb (Nat.eqb (fst ix)) ps then [] else [snd ix])
+                                            (combine (seq 0 (length xs)) xs)))
           else
             errm ValueError ((match t with OBytes => msg "attempt to assign bytes of size "
                                          | _ => msg "attempt to assign sequence of size " end) ++
