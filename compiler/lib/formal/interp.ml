@@ -174,10 +174,13 @@ let rec subtree (c : cls) = c :: List.concat_map (fun k -> subtree (canon k)) c.
 let rec user_eq ?(seen = []) (t : ty) =
   let user_eq = user_eq ~seen in
   match t with
+  | TClass c when List.memq (canon c) seen ->
+    (* a dataclass whose fields nest its own kind: its generated __eq__ written out, one call a
+       level (CPython's RecursionError counts them) *)
+    List.exists (fun (k : cls) -> k.dataclass && k.deq) (user_mro (canon c) @ subtree (canon c))
   | TClass c ->
     let c = canon c in
-    (not (List.memq c seen))
-    && (is_typeddict c || List.exists (fun (k : cls) -> List.exists (fun (m : meth) -> List.mem m.mname [ "__eq__"; "__ne__" ] && m.mast.body <> []) k.methods
+    (is_typeddict c || List.exists (fun (k : cls) -> List.exists (fun (m : meth) -> List.mem m.mname [ "__eq__"; "__ne__" ] && m.mast.body <> []) k.methods
                                      || data_eq_custom ~seen:(c :: seen) k)
          (user_mro c @ subtree c))
   | TOptional t -> user_eq t
@@ -186,6 +189,20 @@ let rec user_eq ?(seen = []) (t : ty) =
   | TTuple ts | TUnion ts -> List.exists user_eq ts
   | TAny -> true
   | _ -> false
+
+(* Whether a class's fields hold (through other classes' fields, lists, dicts ...) a value of
+   its own kind: of the class or one deriving from it *)
+and nests_itself (c : cls) =
+  let rec mentions seen (t : ty) =
+    match t with
+    | TClass k ->
+      let k = canon k in
+      List.memq c (subtree k) || ((not (List.memq k seen)) && List.exists (fun (f : field) -> mentions (k :: seen) f.fty) (layout k))
+    | TOptional t | TList t | TSet t | TFrozenSet t | TTupleOf t -> mentions seen t
+    | TDict (a, b) -> mentions seen a || mentions seen b
+    | TTuple ts | TUnion ts -> List.exists (mentions seen) ts
+    | _ -> false in
+  List.exists (fun (f : field) -> mentions [ c ] f.fty) (layout c)
 
 (* A dataclass's generated __eq__ that the interpreter writes out (KDataEq): where a field may
    not be set, or a compared field's own == is a user's. *)
@@ -3023,8 +3040,11 @@ let guarded env (fn : func) (f : F.func) : F.func =
 
 let rec translate env (k : key) : F.func =
   match k with
+  | KFunc f when f.name = "$start" -> guarded env f (translate_plain env k)   (* not a frame of CPython's: it runs the modules *)
   | KFunc f -> counted env (guarded env f (translate_plain env k))
-  | KMeth _ | KDcInit _ | KGenF _ | KGenM _ -> counted env (translate_plain env k)
+  | KMeth _ | KDcInit _ | KGenF _ | KGenM _ | KDataEq _ -> counted env (translate_plain env k)
+  (* a dataclass's generated __repr__ is two frames in CPython (reprlib's recursive_repr wrapper) *)
+  | KDataRepr _ -> counted env (counted env (translate_plain env k))
   | _ -> translate_plain env k
 
 and translate_plain env (k : key) : F.func =
@@ -3371,7 +3391,7 @@ let meta env (c : cls) : F.cmeta =
           if m.mhost = None && m.mname <> "__init__" && not (generated m) && m.mmono = [] then Hashtbl.replace vt (mname env m.mname) (fidx env (KMeth m))) k.methods;
       (* a dataclass's generated __repr__ replaces an inherited one *)
       if k.dataclass && k.drepr && not (List.exists (fun (m : meth) -> m.mname = "__repr__") k.methods) then Hashtbl.remove vt 1) (List.rev mro);
-  if hierarchy_unset c then begin
+  if hierarchy_unset c || nests_itself c then begin
     if not (Hashtbl.mem vt 1) && List.exists (fun (k : cls) -> k.dataclass && k.drepr) mro then Hashtbl.replace vt 1 (fidx env (KDataRepr c));
   end;
   if is_typeddict c then begin
