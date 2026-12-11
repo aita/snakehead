@@ -649,18 +649,10 @@ let rec expr env ctx (pre : pre) (x : expr) : F.expr =
   | Compare (((Eq | NotEq) as op), a, b) when user_eq a.ty || user_eq b.ty -> (
     let direct t = match t with TClass _ | TOptional (TClass _) -> true | _ -> false in
     match exprs env ctx pre [ a; b ] with
-    | [ va; vb ] when direct a.ty || direct b.ty ->
-      let va, vb = if direct a.ty then (va, vb) else (vb, va) in
-      let va = spill ctx pre va in
-      let vb = spill ctx pre vb in
-      let t = fresh ctx in
-      let eq = F.X (F.XInvoke (mname env "__eq__"), [ va; vb ]) in
-      let ne = F.X (F.XInvoke (mname env "__ne__"), [ va; vb ]) in
-      (* None on the left (or right) of an object: CPython's identity *)
-      push pre (F.If (xp F.PIs [ va; F.None_ ], [ F.Assign (t, compare op va vb) ],
-                      [ F.Assign (t, if op = Eq then eq else ne) ]));
-      F.Local t
-    | _ -> outside "== of values with a user __eq__ inside")
+    | [ va; vb ] when direct a.ty || direct b.ty -> rich_eq env ctx pre ~ne:(op = NotEq) a.ty b.ty va vb
+    | [ va; vb ] ->
+      let r = deep_eq env ctx pre a.ty va vb in
+      if op = Eq then r else xp F.PNot [ r ])
   | Compare (((Lt | LtE | Gt | GtE) as op), ({ ty = TSet _ | TFrozenSet _; _ } as a), ({ ty = TSet _ | TFrozenSet _; _ } as b)) -> (
     (* subset and superset: by the differences' sizes *)
     match exprs env ctx pre [ a; b ] with
@@ -1393,16 +1385,18 @@ and user_search env ctx pre kind (cty : ty) (c : F.expr) (x : F.expr) =
   push pre (F.Assign (r, match kind with `Contains -> F.Bool false | `Index | `Remove -> int (-1) | `Count -> int 0));
   push pre (F.Assign (n, int 0));
   push pre (F.Assign (k, int 0));
-  let hit = F.Or (xp F.PIs [ F.Local it; x ],
-                  F.IfExp (xp F.PIs [ F.Local it; F.None_ ], F.Bool false,
-                           xp F.PTruth [ F.X (F.XInvoke (mname env "__eq__"), [ F.Local it; x ]) ])) in
+  (* the item == x: None's == answers NotImplemented, so x's own is called (reflected) *)
+  let elt = match cty with TList t -> t | _ -> TNone in
+  let hit_pre = ref [] in
+  let hit_e = rich_eq env ctx hit_pre ~ne:false elt elt (F.Local it) x in
   let on_hit = match kind with
     | `Contains -> [ F.Assign (r, F.Bool true); F.Break ]
     | `Index | `Remove -> [ F.Assign (r, F.Local n); F.Break ]
     | `Count -> [ F.Assign (r, xp (F.PBin F.Add) [ F.Local r; int 1 ]) ] in
   let cl = fresh ctx in
   push pre (F.Assign (cl, c));
-  push pre (F.ListLoop (it, cl, k, [ F.If (hit, on_hit, []); F.Assign (n, xp (F.PBin F.Add) [ F.Local n; int 1 ]) ]));
+  push pre (F.ListLoop (it, cl, k, [ F.If (xp F.PIs [ F.Local it; x ], on_hit, stmts_of hit_pre @ [ F.If (hit_e, on_hit, []) ]);
+                                     F.Assign (n, xp (F.PBin F.Add) [ F.Local n; int 1 ]) ]));
   (match kind with
    | `Index -> push pre (F.If (xp (F.PCmp F.Eq0) [ F.Local r; int (-1) ],
                                [ raise_ (new_exc "ValueError" [ str "list.index(x): x not in list" ]) ], []))
@@ -1410,6 +1404,95 @@ and user_search env ctx pre kind (cty : ty) (c : F.expr) (x : F.expr) =
                                 [ raise_ (new_exc "ValueError" [ str "list.remove(x): x not in list" ]) ], []))
    | _ -> ());
   F.Local r
+
+(* == of two values of type t that may hold objects with a user __eq__, as CPython's
+   containers compare their items (PyObject_RichCompareBool: the same object is equal, else
+   ==): lists by length first, tuples item by item, dicts by each key's value *)
+and deep_eq env ctx pre (t : ty) (a : F.expr) (b : F.expr) : F.expr =
+  let a = spill ctx pre a and b = spill ctx pre b in
+  let r = fresh ctx in
+  let eqs t x y = let sub = ref [] in let e = deep_eq env ctx sub t x y in (List.rev !sub, e) in
+  (match t with
+   | _ when not (user_eq t) -> push pre (F.Assign (r, xp (F.PCmp F.Eq0) [ a; b ]))
+   | TClass _ | TOptional (TClass _) ->
+     (* the same object; None against an object: the object's __eq__ with None *)
+     let sub = ref [] in
+     let e = rich_eq env ctx sub ~ne:false t t a b in
+     push pre (F.If (xp F.PIs [ a; b ], [ F.Assign (r, F.Bool true) ], stmts_of sub @ [ F.Assign (r, e) ]))
+   | TOptional t' ->
+     let st, e = eqs t' a b in
+     push pre (F.If (xp F.PIs [ a; b ], [ F.Assign (r, F.Bool true) ],
+                     [ F.If (F.Or (xp F.PIs [ a; F.None_ ], xp F.PIs [ b; F.None_ ]), [ F.Assign (r, F.Bool false) ], st @ [ F.Assign (r, e) ]) ]))
+   | TList t' | TTupleOf t' ->
+     let is_list = match t with TList _ -> true | _ -> false in
+     let i = fresh ctx in
+     let st, e = eqs t' (xp F.PGetItem [ a; F.Local i ]) (xp F.PGetItem [ b; F.Local i ]) in
+     let n = xp F.PLen [ a ] and m = xp F.PLen [ b ] in
+     let lt x y = xp (F.PCmp F.Lt0) [ x; y ] in
+     (* the first unequal item (within both, as they are now); then the lengths *)
+     let loop = [ F.Assign (r, F.Bool true); F.Assign (i, int 0);
+                  F.While (F.And (lt (F.Local i) n, lt (F.Local i) m),
+                           st @ [ F.If (e, [ F.Assign (i, xp (F.PBin F.Add) [ F.Local i; int 1 ]) ], [ F.Assign (r, F.Bool false); F.Break ]) ]);
+                  F.If (F.Local r, [ F.Assign (r, xp (F.PCmp F.Eq0) [ n; m ]) ], []) ] in
+     if is_list then push pre (F.If (xp (F.PCmp F.NotEq) [ n; m ], [ F.Assign (r, F.Bool false) ], loop))
+     else List.iter (push pre) loop
+   | TTuple ts ->
+     push pre (F.Assign (r, F.Bool true));
+     let rec go i = function
+       | [] -> []
+       | t' :: rest ->
+         let st, e = eqs t' (xp F.PGetItem [ a; int i ]) (xp F.PGetItem [ b; int i ]) in
+         st @ [ F.If (e, go (i + 1) rest, [ F.Assign (r, F.Bool false) ]) ] in
+     List.iter (push pre) (go 0 ts)
+   | TDict (k, v) when not (user_eq k) ->
+     let l = fresh ctx and it = fresh ctx and kk = fresh ctx in
+     let st, e = eqs v (xp F.PGetItem [ a; F.Local it ]) (xp F.PGetItem [ b; F.Local it ]) in
+     push pre (F.Assign (r, xp (F.PCmp F.Eq0) [ xp F.PLen [ a ]; xp F.PLen [ b ] ]));
+     push pre (F.If (F.Local r,
+                     [ F.Assign (l, xp F.PListOf [ xp F.PKeys [ a ] ]); F.Assign (kk, int 0);
+                       F.ListLoop (it, l, kk,
+                                   [ F.If (xp F.PContains [ F.Local it; b ], st @ [ F.If (e, [], [ F.Assign (r, F.Bool false); F.Break ]) ],
+                                           [ F.Assign (r, F.Bool false); F.Break ]) ]) ], []))
+   | _ ->
+     (* not modelled: stuck where it runs (a generated __eq__ is written out whether it runs or not) *)
+     push pre (F.ExprStmt (F.Neg (F.Bool true))); push pre (F.Assign (r, F.Bool false)));
+  F.Local r
+
+(* v == w (v != w with ne) of two values that may be objects with a user __eq__, as CPython's
+   do_richcompare: where w's class is a strict subclass of v's, w's method first (reflected);
+   else v's, and where v's is object's (it answers NotImplemented but for the same object, as
+   None's does) w's. A dataclass's generated __eq__ answers NotImplemented for another class:
+   not modelled where that class may have an __eq__ of its own. *)
+and rich_eq env ctx pre ~ne (ta : ty) (tb : ty) (v : F.expr) (w : F.expr) : F.expr =
+  let name = if ne then "__ne__" else "__eq__" in
+  let classes t = match t with TClass c | TOptional (TClass c) -> subtree (canon c) | _ -> [] in
+  let ca = classes ta and cb = classes tb in
+  let mro_has k n = List.exists (fun (m : cls) -> own_meth m n) (user_mro k) in
+  let data_eq k = List.exists (fun (m : cls) -> (m.dataclass && m.deq) || is_typeddict m) (user_mro k) in
+  let has_eq k = mro_has k "__eq__" || data_eq k in
+  let default k = not (has_eq k || (ne && mro_has k "__ne__")) in
+  let strict_subs k = List.filter (fun s -> s != k && List.memq k (user_mro s)) in
+  (* a generated __eq__ (NotImplemented for another class) meeting a class with an __eq__ of
+     its own that is not a strict subclass (where the reflected one runs first): not modelled,
+     stuck where it runs *)
+  if List.exists (fun k ->
+      data_eq k && not (mro_has k "__eq__")
+      && List.exists (fun j -> j != k && mro_has j "__eq__" && not (List.memq k (user_mro j))) (ca @ cb)) (ca @ cb)
+  then push pre (F.ExprStmt (F.Neg (F.Bool true)));
+  let v = spill ctx pre v and w = spill ctx pre w in
+  let isinst ks x = match ks with [] -> F.Bool false | _ -> xp (F.PIsInst (List.map (cls_index env) ks)) [ x ] in
+  let exactly k x = match strict_subs k (subtree k) with [] -> isinst [ k ] x | subs -> F.And (isinst [ k ] x, xp F.PNot [ isinst subs x ]) in
+  let swap = List.fold_left (fun acc k -> match strict_subs k cb with
+      | [] -> acc
+      | subs -> F.Or (acc, F.And (exactly k v, isinst subs w))) (F.Bool false) ca in
+  let call x y = xp F.PTruth [ F.X (F.XInvoke (mname env name), [ x; y ]) ] in
+  let same = xp F.PIs [ v; w ] in
+  let dflt = if ca = [] then F.Bool true else F.Or (xp F.PIs [ v; F.None_ ], isinst (List.filter default ca) v) in
+  let w_obj = match cb with [] -> F.Bool false | _ -> xp F.PNot [ xp F.PIs [ w; F.None_ ] ] in
+  let identity = if ne then xp F.PNot [ same ] else same in
+  spill ctx pre
+    (F.IfExp (swap, call w v,
+              F.IfExp (dflt, F.IfExp (same, F.Bool (not ne), F.IfExp (w_obj, call w v, identity)), call v w)))
 
 (* The key type of a dict or set whose keys have a user __eq__ *)
 and ukey (t : ty) = match t with TDict (k, _) | TSet k | TFrozenSet k when user_eq k -> Some k | _ -> None
@@ -1479,7 +1562,7 @@ and user_tab env ctx pre (c : F.expr) : F.expr =
    met in the order they went in (with no key taken out, the order CPython's probes meet the
    keys of one hash in), each with the same hash compared: the same object, else the stored
    key's == (stored == x). Gives (found, the stored key). *)
-and user_lookup env ctx pre ~is_set (c : F.expr) (tab : F.expr) (hx : F.expr) (x : F.expr) =
+and user_lookup env ctx pre ~is_set (kt : ty) (c : F.expr) (tab : F.expr) (hx : F.expr) (x : F.expr) =
   let stuck = F.ExprStmt (F.Neg (F.Bool true)) in
   let found = fresh ctx and fk = fresh ctx and l = fresh ctx and it = fresh ctx and k = fresh ctx and cnt = fresh ctx and n0 = fresh ctx in
   push pre (F.Assign (found, F.Bool false));
@@ -1489,6 +1572,7 @@ and user_lookup env ctx pre ~is_set (c : F.expr) (tab : F.expr) (hx : F.expr) (x
   push pre (F.Assign (k, int 0));
   let ith = F.Local it in
   let hit = [ F.Assign (found, F.Bool true); F.Assign (fk, ith); F.Break ] in
+  let eq_pre, eq_e = let sub = ref [] in let e = rich_eq env ctx sub ~ne:false kt kt ith x in (stmts_of sub, e) in
   push pre (F.ListLoop (it, l, k,
     [ F.If (xp F.PContains [ ith; tab ], [], [ stuck ]);
       F.If (xp F.PIs [ ith; x ], (F.If (xp (F.PCmp F.NotEq) [ xp F.PGetItem [ tab; ith ]; hx ], [ stuck ], []) :: hit), []);
@@ -1496,8 +1580,9 @@ and user_lookup env ctx pre ~is_set (c : F.expr) (tab : F.expr) (hx : F.expr) (x
             [ F.Assign (cnt, xp (F.PBin F.Add) [ F.Local cnt; int 1 ]);
               (* a set's probes run linearly for nine slots, then jump: past that its order is the table's *)
               F.If (F.And (F.Bool is_set, xp (F.PCmp F.Gt0) [ F.Local cnt; int 8 ]), [ stuck ], []);
-              F.Assign (n0, xp F.PLen [ c ]);
-              F.If (xp F.PTruth [ F.X (F.XInvoke (mname env "__eq__"), [ ith; x ]) ],
+              F.Assign (n0, xp F.PLen [ c ]) ]
+            @ eq_pre @ [
+              F.If (eq_e,
                     [ F.If (xp (F.PCmp F.NotEq) [ xp F.PLen [ c ]; F.Local n0 ], [ stuck ], []) ] @ hit,
                     (* an __eq__ that changed the container: CPython starts the lookup again *)
                     [ F.If (xp (F.PCmp F.NotEq) [ xp F.PLen [ c ]; F.Local n0 ], [ stuck ], []) ]) ], []) ]));
@@ -1512,7 +1597,7 @@ and user_keyed env ctx pre (kt : ty) ~is_set (op : string) (c : F.expr) (rest : 
     let x = spill ctx pre x in
     let hx = user_hash env ctx pre kt x in
     let tab = user_tab env ctx pre c in
-    let found, fk = user_lookup env ctx pre ~is_set c tab hx x in
+    let found, fk = user_lookup env ctx pre ~is_set kt c tab hx x in
     (x, hx, tab, found, fk) in
   (* a key that the stored ones do not equal but the interpreter's own == would: not modelled *)
   let fresh_key x = F.If (xp F.PContains [ x; c ], [ stuck ], []) in
@@ -2099,7 +2184,8 @@ and runtime env ctx pre (x : expr) (b : builtin) args order vs =
     match ukeyed with
     | Some r -> r
     | None ->
-    if user_eq (match recv_ty with TDict (k, _) -> k | t -> t) && List.mem m [ "index"; "count"; "remove"; "contains"; "pop"; "get"; "setdefault"; "discard"; "add" ] then
+    if user_eq (match recv_ty with TDict (k, _) -> k | t -> t) && List.mem m [ "index"; "count"; "remove"; "contains"; "pop"; "get"; "setdefault"; "discard"; "add" ]
+       && not (m = "pop" && (match recv_ty with TList _ -> true | _ -> false)) then
       outside "%s of values with a user __eq__" m;
     (match recv_ty with
      | TBytes | TByteArray ->
@@ -3124,6 +3210,29 @@ and translate_plain env (k : key) : F.func =
       fbody = [ F.Assign (parts, F.ListLit (F.TNone, [])); F.Assign (l, F.Field (F.Local 0, ci, keys_slot c)); F.Assign (k, int 0);
                 F.ListLoop (it, l, k, List.map case (layout c));
                 F.Return (Some (F.Format [ str "{"; xp F.PJoin [ str ", "; F.Local parts ]; str "}" ])) ] }
+  | KTdEq c when List.exists (fun (f : field) ->
+      user_eq f.fty && (match f.fty with TClass k | TList (TClass k) -> not (is_typeddict (canon k)) | _ -> true)) (layout c) ->
+    (* a value whose == may be a user's: CPython's dict_equal, the keys of the first in their
+       order, each value compared as PyObject_RichCompareBool (the same object, else ==) *)
+    let ci = cls_index env c in
+    let ctx = new_ctx (Some 0) in
+    ignore (fresh ctx);
+    ignore (fresh ctx);
+    let ka = F.Field (F.Local 0, ci, keys_slot c) and kb = F.Field (F.Local 1, ci, keys_slot c) in
+    let no = [ F.Return (Some (F.Bool false)) ] in
+    let l = fresh ctx and it = fresh ctx and k = fresh ctx in
+    let check (f : field) =
+      let fi = field_index c f in
+      let sub = ref [] in
+      let e = deep_eq env ctx sub f.fty (F.Field (F.Local 0, ci, fi)) (F.Field (F.Local 1, ci, fi)) in
+      F.If (xp (F.PCmp F.Eq0) [ F.Local it; str f.fname ],
+            [ F.If (xp F.PContains [ str f.fname; kb ], stmts_of sub @ [ F.If (e, [], no) ], no) ], []) in
+    let body = [ F.If (xp F.PIs [ F.Local 0; F.Local 1 ], [ F.Return (Some (F.Bool true)) ], []);
+                 F.If (xp (F.PCmp F.NotEq) [ xp F.PLen [ ka ]; xp F.PLen [ kb ] ], no, []);
+                 F.Assign (l, xp F.PListOf [ ka ]); F.Assign (k, int 0);
+                 F.ListLoop (it, l, k, List.map check (layout c));
+                 F.Return (Some (F.Bool true)) ] in
+    { F.fparams = [ F.TNone; F.TNone ]; fextra = List.init (ctx.n - 2) (fun _ -> F.TNone); fret = F.TNone; fbody = body }
   | KTdEq c ->
     (* the same keys, each with an equal value *)
     let ci = cls_index env c in
@@ -3182,11 +3291,10 @@ and translate_plain env (k : key) : F.func =
         push sub (F.Assign (x, ax));
         let by = read sub (F.Local 1) f in
         push sub (F.Assign (y, by));
-        let eq =
-          if user_eq f.fty then
-            F.IfExp (xp F.PIs [ F.Local x; F.None_ ], xp F.PIs [ F.Local x; F.Local y ],
-                     xp F.PTruth [ F.X (F.XInvoke (mname env "__eq__"), [ F.Local x; F.Local y ]) ])
-          else xp (F.PCmp F.Eq0) [ F.Local x; F.Local y ] in
+        let eq = match f.fty with
+          | TClass _ | TOptional (TClass _) when user_eq f.fty -> rich_eq env ctx sub ~ne:false f.fty f.fty (F.Local x) (F.Local y)
+          | t when user_eq t -> deep_eq env ctx sub t (F.Local x) (F.Local y)
+          | _ -> xp (F.PCmp F.Eq0) [ F.Local x; F.Local y ] in
         stmts_of sub @ [ F.If (eq, [], [ F.Return (Some (F.Bool false)) ]) ]) compared in
     let same = xp (F.PCmp F.Eq0) [ xp F.PTypeName [ F.Local 0 ]; xp F.PTypeName [ F.Local 1 ] ] in
     { F.fparams = [ F.TNone; F.TNone ]; fextra = List.init (ctx.n - 2) (fun _ -> F.TNone); fret = F.TNone;
