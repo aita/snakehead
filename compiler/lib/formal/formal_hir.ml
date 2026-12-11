@@ -7007,6 +7007,1357 @@ let dict_put p h kvs k v =
   | Some i -> set_nth kvs (Stdlib.Int.succ i) v
   | None -> app kvs (k :: (v :: []))
 
+(** val m64 : Big_int_Z.big_int **)
+
+let m64 =
+  Z.pow ((fun p -> Big_int_Z.shift_left_big_int p 1) Big_int_Z.unit_big_int)
+    ((fun p -> Big_int_Z.shift_left_big_int p 1)
+    ((fun p -> Big_int_Z.shift_left_big_int p 1)
+    ((fun p -> Big_int_Z.shift_left_big_int p 1)
+    ((fun p -> Big_int_Z.shift_left_big_int p 1)
+    ((fun p -> Big_int_Z.shift_left_big_int p 1)
+    ((fun p -> Big_int_Z.shift_left_big_int p 1) Big_int_Z.unit_big_int))))))
+
+(** val u64 : Big_int_Z.big_int -> Big_int_Z.big_int **)
+
+let u64 x =
+  Z.modulo x m64
+
+(** val rotl64 :
+    Big_int_Z.big_int -> Big_int_Z.big_int -> Big_int_Z.big_int **)
+
+let rotl64 x n0 =
+  u64
+    (Z.coq_lor (Z.shiftl x n0)
+      (Z.shiftr x
+        (Z.sub ((fun p -> Big_int_Z.shift_left_big_int p 1)
+          ((fun p -> Big_int_Z.shift_left_big_int p 1)
+          ((fun p -> Big_int_Z.shift_left_big_int p 1)
+          ((fun p -> Big_int_Z.shift_left_big_int p 1)
+          ((fun p -> Big_int_Z.shift_left_big_int p 1)
+          ((fun p -> Big_int_Z.shift_left_big_int p 1)
+          Big_int_Z.unit_big_int)))))) n0)))
+
+(** val signed64 : Big_int_Z.big_int -> Big_int_Z.big_int **)
+
+let signed64 x =
+  if Z.leb
+       (Z.pow ((fun p -> Big_int_Z.shift_left_big_int p 1)
+         Big_int_Z.unit_big_int)
+         ((fun p -> Big_int_Z.succ_big_int (Big_int_Z.shift_left_big_int p 1))
+         ((fun p -> Big_int_Z.succ_big_int (Big_int_Z.shift_left_big_int p 1))
+         ((fun p -> Big_int_Z.succ_big_int (Big_int_Z.shift_left_big_int p 1))
+         ((fun p -> Big_int_Z.succ_big_int (Big_int_Z.shift_left_big_int p 1))
+         ((fun p -> Big_int_Z.succ_big_int (Big_int_Z.shift_left_big_int p 1))
+         Big_int_Z.unit_big_int))))))
+       x
+  then Z.sub x m64
+  else x
+
+(** val hash_fix : Big_int_Z.big_int -> Big_int_Z.big_int **)
+
+let hash_fix r =
+  if Z.eqb r (Big_int_Z.minus_big_int Big_int_Z.unit_big_int)
+  then Big_int_Z.minus_big_int ((fun p -> Big_int_Z.shift_left_big_int p 1)
+         Big_int_Z.unit_big_int)
+  else r
+
+(** val hash_mod : Big_int_Z.big_int **)
+
+let hash_mod =
+  Z.sub
+    (Z.pow ((fun p -> Big_int_Z.shift_left_big_int p 1)
+      Big_int_Z.unit_big_int)
+      ((fun p -> Big_int_Z.succ_big_int (Big_int_Z.shift_left_big_int p 1))
+      ((fun p -> Big_int_Z.shift_left_big_int p 1)
+      ((fun p -> Big_int_Z.succ_big_int (Big_int_Z.shift_left_big_int p 1))
+      ((fun p -> Big_int_Z.succ_big_int (Big_int_Z.shift_left_big_int p 1))
+      ((fun p -> Big_int_Z.succ_big_int (Big_int_Z.shift_left_big_int p 1))
+      Big_int_Z.unit_big_int))))))
+    Big_int_Z.unit_big_int
+
+(** val hash_z : Big_int_Z.big_int -> Big_int_Z.big_int **)
+
+let hash_z n0 =
+  let r = Z.modulo (Z.abs n0) hash_mod in
+  hash_fix (if Z.ltb n0 Big_int_Z.zero_big_int then Z.opp r else r)
+
+(** val float_frac :
+    program -> int -> float -> Big_int_Z.big_int ->
+    (Big_int_Z.big_int * Big_int_Z.big_int) option **)
+
+let rec float_frac p fuel f k =
+  (fun fO fS n -> if n=0 then fO () else fS (n-1))
+    (fun _ -> None)
+    (fun fuel' ->
+    match p.rt.float_trunc f with
+    | Some z0 ->
+      if eqb0 (p.rt.float_of_z z0) f
+      then Some (z0, k)
+      else float_frac p fuel'
+             (mul0 f
+               (p.rt.float_of_z ((fun p -> Big_int_Z.shift_left_big_int p 1)
+                 Big_int_Z.unit_big_int)))
+             (Z.add k Big_int_Z.unit_big_int)
+    | None -> None)
+    fuel
+
+(** val hash_float : program -> float -> Big_int_Z.big_int option **)
+
+let hash_float p f =
+  if negb (eqb0 f f)
+  then None
+  else if eqb0 f (div0 (p.rt.float_of_z Big_int_Z.unit_big_int) fzero)
+       then Some
+              ((fun p -> Big_int_Z.succ_big_int (Big_int_Z.shift_left_big_int p 1))
+              ((fun p -> Big_int_Z.succ_big_int (Big_int_Z.shift_left_big_int p 1))
+              ((fun p -> Big_int_Z.succ_big_int (Big_int_Z.shift_left_big_int p 1))
+              ((fun p -> Big_int_Z.succ_big_int (Big_int_Z.shift_left_big_int p 1))
+              ((fun p -> Big_int_Z.shift_left_big_int p 1)
+              ((fun p -> Big_int_Z.succ_big_int (Big_int_Z.shift_left_big_int p 1))
+              ((fun p -> Big_int_Z.shift_left_big_int p 1)
+              ((fun p -> Big_int_Z.shift_left_big_int p 1)
+              ((fun p -> Big_int_Z.succ_big_int (Big_int_Z.shift_left_big_int p 1))
+              ((fun p -> Big_int_Z.succ_big_int (Big_int_Z.shift_left_big_int p 1))
+              ((fun p -> Big_int_Z.shift_left_big_int p 1)
+              ((fun p -> Big_int_Z.succ_big_int (Big_int_Z.shift_left_big_int p 1))
+              ((fun p -> Big_int_Z.shift_left_big_int p 1)
+              ((fun p -> Big_int_Z.shift_left_big_int p 1)
+              ((fun p -> Big_int_Z.succ_big_int (Big_int_Z.shift_left_big_int p 1))
+              ((fun p -> Big_int_Z.succ_big_int (Big_int_Z.shift_left_big_int p 1))
+              ((fun p -> Big_int_Z.shift_left_big_int p 1)
+              ((fun p -> Big_int_Z.shift_left_big_int p 1)
+              Big_int_Z.unit_big_int))))))))))))))))))
+       else if eqb0 f
+                 (div0
+                   (p.rt.float_of_z (Big_int_Z.minus_big_int
+                     Big_int_Z.unit_big_int))
+                   fzero)
+            then Some (Big_int_Z.minus_big_int
+                   ((fun p -> Big_int_Z.succ_big_int (Big_int_Z.shift_left_big_int p 1))
+                   ((fun p -> Big_int_Z.succ_big_int (Big_int_Z.shift_left_big_int p 1))
+                   ((fun p -> Big_int_Z.succ_big_int (Big_int_Z.shift_left_big_int p 1))
+                   ((fun p -> Big_int_Z.succ_big_int (Big_int_Z.shift_left_big_int p 1))
+                   ((fun p -> Big_int_Z.shift_left_big_int p 1)
+                   ((fun p -> Big_int_Z.succ_big_int (Big_int_Z.shift_left_big_int p 1))
+                   ((fun p -> Big_int_Z.shift_left_big_int p 1)
+                   ((fun p -> Big_int_Z.shift_left_big_int p 1)
+                   ((fun p -> Big_int_Z.succ_big_int (Big_int_Z.shift_left_big_int p 1))
+                   ((fun p -> Big_int_Z.succ_big_int (Big_int_Z.shift_left_big_int p 1))
+                   ((fun p -> Big_int_Z.shift_left_big_int p 1)
+                   ((fun p -> Big_int_Z.succ_big_int (Big_int_Z.shift_left_big_int p 1))
+                   ((fun p -> Big_int_Z.shift_left_big_int p 1)
+                   ((fun p -> Big_int_Z.shift_left_big_int p 1)
+                   ((fun p -> Big_int_Z.succ_big_int (Big_int_Z.shift_left_big_int p 1))
+                   ((fun p -> Big_int_Z.succ_big_int (Big_int_Z.shift_left_big_int p 1))
+                   ((fun p -> Big_int_Z.shift_left_big_int p 1)
+                   ((fun p -> Big_int_Z.shift_left_big_int p 1)
+                   Big_int_Z.unit_big_int)))))))))))))))))))
+            else (match float_frac p (Stdlib.Int.succ (Stdlib.Int.succ
+                          (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+                          (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+                          (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+                          (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+                          (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+                          (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+                          (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+                          (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+                          (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+                          (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+                          (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+                          (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+                          (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+                          (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+                          (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+                          (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+                          (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+                          (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+                          (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+                          (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+                          (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+                          (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+                          (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+                          (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+                          (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+                          (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+                          (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+                          (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+                          (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+                          (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+                          (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+                          (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+                          (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+                          (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+                          (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+                          (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+                          (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+                          (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+                          (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+                          (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+                          (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+                          (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+                          (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+                          (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+                          (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+                          (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+                          (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+                          (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+                          (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+                          (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+                          (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+                          (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+                          (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+                          (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+                          (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+                          (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+                          (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+                          (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+                          (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+                          (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+                          (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+                          (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+                          (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+                          (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+                          (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+                          (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+                          (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+                          (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+                          (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+                          (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+                          (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+                          (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+                          (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+                          (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+                          (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+                          (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+                          (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+                          (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+                          (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+                          (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+                          (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+                          (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+                          (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+                          (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+                          (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+                          (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+                          (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+                          (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+                          (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+                          (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+                          (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+                          (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+                          (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+                          (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+                          (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+                          (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+                          (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+                          (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+                          (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+                          (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+                          (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+                          (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+                          (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+                          (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+                          (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+                          (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+                          (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+                          (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+                          (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+                          (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+                          (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+                          (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+                          (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+                          (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+                          (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+                          (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+                          (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+                          (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+                          (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+                          (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+                          (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+                          (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+                          (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+                          (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+                          (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+                          (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+                          (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+                          (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+                          (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+                          (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+                          (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+                          (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+                          (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+                          (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+                          (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+                          (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+                          (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+                          (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+                          (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+                          (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+                          (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+                          (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+                          (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+                          (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+                          (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+                          (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+                          (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+                          (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+                          (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+                          (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+                          (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+                          (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+                          (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+                          (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+                          (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+                          (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+                          (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+                          (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+                          (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+                          (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+                          (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+                          (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+                          (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+                          (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+                          (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+                          (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+                          (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+                          (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+                          (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+                          (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+                          (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+                          (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+                          (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+                          (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+                          (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+                          (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+                          (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+                          (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+                          (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+                          (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+                          (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+                          (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+                          (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+                          (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+                          (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+                          (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+                          (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+                          (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+                          (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+                          (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+                          (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+                          (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+                          (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+                          (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+                          (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+                          (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+                          (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+                          (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+                          (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+                          (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+                          (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+                          (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+                          (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+                          (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+                          (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+                          (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+                          (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+                          (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+                          (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+                          (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+                          (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+                          (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+                          (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+                          (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+                          (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+                          (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+                          (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+                          (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+                          (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+                          (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+                          (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+                          (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+                          (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+                          (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+                          (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+                          (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+                          (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+                          (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+                          (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+                          (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+                          (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+                          (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+                          (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+                          (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+                          (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+                          (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+                          (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+                          (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+                          (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+                          (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+                          (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+                          (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+                          (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+                          (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+                          (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+                          (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+                          (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+                          (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+                          (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+                          (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+                          (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+                          (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+                          (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+                          (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+                          (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+                          (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+                          (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+                          (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+                          (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+                          (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+                          (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+                          (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+                          (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+                          (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+                          (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+                          (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+                          (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+                          (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+                          (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+                          (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+                          (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+                          (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+                          (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+                          (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+                          (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+                          (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+                          (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+                          (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+                          (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+                          (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+                          (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+                          (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+                          (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+                          (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+                          (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+                          (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+                          (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+                          (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+                          (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+                          (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+                          (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+                          (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+                          (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+                          (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+                          (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+                          (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+                          (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+                          (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+                          (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+                          (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+                          (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+                          (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+                          (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+                          (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+                          (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+                          (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+                          (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+                          (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+                          (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+                          (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+                          (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+                          (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+                          (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+                          (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+                          (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+                          (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+                          (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+                          (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+                          (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+                          (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+                          (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+                          (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+                          (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+                          (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+                          (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+                          (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+                          (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+                          (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+                          (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+                          (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+                          (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+                          (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+                          (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+                          (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+                          (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+                          (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+                          (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+                          (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+                          (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+                          (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+                          (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+                          (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+                          (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+                          (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+                          (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+                          (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+                          (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+                          (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+                          (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+                          (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+                          (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+                          (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+                          (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+                          (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+                          (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+                          (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+                          (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+                          (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+                          (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+                          (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+                          (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+                          (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+                          (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+                          (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+                          (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+                          (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+                          (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+                          (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+                          (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+                          (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+                          (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+                          (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+                          (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+                          (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+                          (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+                          (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+                          (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+                          (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+                          (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+                          (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+                          (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+                          (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+                          (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+                          (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+                          (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+                          (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+                          (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+                          (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+                          (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+                          (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+                          (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+                          (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+                          (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+                          (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+                          (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+                          (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+                          (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+                          (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+                          (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+                          (Stdlib.Int.succ
+                          0))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))
+                          f Big_int_Z.zero_big_int with
+                  | Some p0 ->
+                    let (z0, k) = p0 in
+                    let e =
+                      Z.modulo
+                        (Z.sub
+                          ((fun p -> Big_int_Z.succ_big_int (Big_int_Z.shift_left_big_int p 1))
+                          ((fun p -> Big_int_Z.shift_left_big_int p 1)
+                          ((fun p -> Big_int_Z.succ_big_int (Big_int_Z.shift_left_big_int p 1))
+                          ((fun p -> Big_int_Z.succ_big_int (Big_int_Z.shift_left_big_int p 1))
+                          ((fun p -> Big_int_Z.succ_big_int (Big_int_Z.shift_left_big_int p 1))
+                          Big_int_Z.unit_big_int)))))
+                          (Z.modulo k
+                            ((fun p -> Big_int_Z.succ_big_int (Big_int_Z.shift_left_big_int p 1))
+                            ((fun p -> Big_int_Z.shift_left_big_int p 1)
+                            ((fun p -> Big_int_Z.succ_big_int (Big_int_Z.shift_left_big_int p 1))
+                            ((fun p -> Big_int_Z.succ_big_int (Big_int_Z.shift_left_big_int p 1))
+                            ((fun p -> Big_int_Z.succ_big_int (Big_int_Z.shift_left_big_int p 1))
+                            Big_int_Z.unit_big_int)))))))
+                        ((fun p -> Big_int_Z.succ_big_int (Big_int_Z.shift_left_big_int p 1))
+                        ((fun p -> Big_int_Z.shift_left_big_int p 1)
+                        ((fun p -> Big_int_Z.succ_big_int (Big_int_Z.shift_left_big_int p 1))
+                        ((fun p -> Big_int_Z.succ_big_int (Big_int_Z.shift_left_big_int p 1))
+                        ((fun p -> Big_int_Z.succ_big_int (Big_int_Z.shift_left_big_int p 1))
+                        Big_int_Z.unit_big_int)))))
+                    in
+                    let r =
+                      Z.modulo
+                        (Z.mul (Z.modulo (Z.abs z0) hash_mod)
+                          (Z.pow ((fun p -> Big_int_Z.shift_left_big_int p 1)
+                            Big_int_Z.unit_big_int) e))
+                        hash_mod
+                    in
+                    Some
+                    (hash_fix
+                      (if Z.ltb z0 Big_int_Z.zero_big_int then Z.opp r else r))
+                  | None -> None)
+
+(** val sip_round :
+    (((Big_int_Z.big_int * Big_int_Z.big_int) * Big_int_Z.big_int) * Big_int_Z.big_int)
+    ->
+    ((Big_int_Z.big_int * Big_int_Z.big_int) * Big_int_Z.big_int) * Big_int_Z.big_int **)
+
+let sip_round = function
+| (p, v3) ->
+  let (p0, v2) = p in
+  let (v0, v1) = p0 in
+  let v4 = u64 (Z.add v0 v1) in
+  let v5 =
+    rotl64 v1
+      ((fun p -> Big_int_Z.succ_big_int (Big_int_Z.shift_left_big_int p 1))
+      ((fun p -> Big_int_Z.shift_left_big_int p 1)
+      ((fun p -> Big_int_Z.succ_big_int (Big_int_Z.shift_left_big_int p 1))
+      Big_int_Z.unit_big_int)))
+  in
+  let v6 = Z.coq_lxor v5 v4 in
+  let v7 =
+    rotl64 v4 ((fun p -> Big_int_Z.shift_left_big_int p 1)
+      ((fun p -> Big_int_Z.shift_left_big_int p 1)
+      ((fun p -> Big_int_Z.shift_left_big_int p 1)
+      ((fun p -> Big_int_Z.shift_left_big_int p 1)
+      ((fun p -> Big_int_Z.shift_left_big_int p 1) Big_int_Z.unit_big_int)))))
+  in
+  let v8 = u64 (Z.add v2 v3) in
+  let v9 =
+    rotl64 v3 ((fun p -> Big_int_Z.shift_left_big_int p 1)
+      ((fun p -> Big_int_Z.shift_left_big_int p 1)
+      ((fun p -> Big_int_Z.shift_left_big_int p 1)
+      ((fun p -> Big_int_Z.shift_left_big_int p 1) Big_int_Z.unit_big_int))))
+  in
+  let v10 = Z.coq_lxor v9 v8 in
+  let v11 = u64 (Z.add v7 v10) in
+  let v12 =
+    rotl64 v10
+      ((fun p -> Big_int_Z.succ_big_int (Big_int_Z.shift_left_big_int p 1))
+      ((fun p -> Big_int_Z.shift_left_big_int p 1)
+      ((fun p -> Big_int_Z.succ_big_int (Big_int_Z.shift_left_big_int p 1))
+      ((fun p -> Big_int_Z.shift_left_big_int p 1) Big_int_Z.unit_big_int))))
+  in
+  let v13 = Z.coq_lxor v12 v11 in
+  let v14 = u64 (Z.add v8 v6) in
+  let v15 =
+    rotl64 v6
+      ((fun p -> Big_int_Z.succ_big_int (Big_int_Z.shift_left_big_int p 1))
+      ((fun p -> Big_int_Z.shift_left_big_int p 1)
+      ((fun p -> Big_int_Z.shift_left_big_int p 1)
+      ((fun p -> Big_int_Z.shift_left_big_int p 1) Big_int_Z.unit_big_int))))
+  in
+  let v16 = Z.coq_lxor v15 v14 in
+  let v17 =
+    rotl64 v14 ((fun p -> Big_int_Z.shift_left_big_int p 1)
+      ((fun p -> Big_int_Z.shift_left_big_int p 1)
+      ((fun p -> Big_int_Z.shift_left_big_int p 1)
+      ((fun p -> Big_int_Z.shift_left_big_int p 1)
+      ((fun p -> Big_int_Z.shift_left_big_int p 1) Big_int_Z.unit_big_int)))))
+  in
+  (((v11, v16), v17), v13)
+
+(** val le_word : int list -> Big_int_Z.big_int **)
+
+let rec le_word = function
+| [] -> Big_int_Z.zero_big_int
+| b :: r ->
+  Z.coq_lor (Z.of_nat b)
+    (Z.shiftl (le_word r) ((fun p -> Big_int_Z.shift_left_big_int p 1)
+      ((fun p -> Big_int_Z.shift_left_big_int p 1)
+      ((fun p -> Big_int_Z.shift_left_big_int p 1) Big_int_Z.unit_big_int))))
+
+(** val sip_blocks :
+    int ->
+    (((Big_int_Z.big_int * Big_int_Z.big_int) * Big_int_Z.big_int) * Big_int_Z.big_int)
+    -> int list -> Big_int_Z.big_int -> Big_int_Z.big_int **)
+
+let rec sip_blocks fuel v bs len =
+  (fun fO fS n -> if n=0 then fO () else fS (n-1))
+    (fun _ -> Big_int_Z.zero_big_int)
+    (fun fuel' ->
+    if (<=) (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+         (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+         (Stdlib.Int.succ 0)))))))) (length bs)
+    then let m =
+           le_word
+             (firstn (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+               (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+               (Stdlib.Int.succ (Stdlib.Int.succ 0)))))))) bs)
+         in
+         let (p, v3) = v in
+         let (p0, v4) = sip_round (p, (Z.coq_lxor v3 m)) in
+         let (p1, v2) = p0 in
+         let (v0, v1) = p1 in
+         sip_blocks fuel' ((((Z.coq_lxor v0 m), v1), v2), v4)
+           (skipn (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+             (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+             (Stdlib.Int.succ (Stdlib.Int.succ 0)))))))) bs)
+           len
+    else let b =
+           Z.coq_lor
+             (Z.shiftl
+               (Z.modulo len ((fun p -> Big_int_Z.shift_left_big_int p 1)
+                 ((fun p -> Big_int_Z.shift_left_big_int p 1)
+                 ((fun p -> Big_int_Z.shift_left_big_int p 1)
+                 ((fun p -> Big_int_Z.shift_left_big_int p 1)
+                 ((fun p -> Big_int_Z.shift_left_big_int p 1)
+                 ((fun p -> Big_int_Z.shift_left_big_int p 1)
+                 ((fun p -> Big_int_Z.shift_left_big_int p 1)
+                 ((fun p -> Big_int_Z.shift_left_big_int p 1)
+                 Big_int_Z.unit_big_int)))))))))
+               ((fun p -> Big_int_Z.shift_left_big_int p 1)
+               ((fun p -> Big_int_Z.shift_left_big_int p 1)
+               ((fun p -> Big_int_Z.shift_left_big_int p 1)
+               ((fun p -> Big_int_Z.succ_big_int (Big_int_Z.shift_left_big_int p 1))
+               ((fun p -> Big_int_Z.succ_big_int (Big_int_Z.shift_left_big_int p 1))
+               Big_int_Z.unit_big_int))))))
+             (le_word bs)
+         in
+         let (p, v3) = v in
+         let (p0, v4) = sip_round (p, (Z.coq_lxor v3 b)) in
+         let (p1, v2) = p0 in
+         let (v0, v1) = p1 in
+         let v5 = ((((Z.coq_lxor v0 b), v1),
+           (Z.coq_lxor v2
+             ((fun p -> Big_int_Z.succ_big_int (Big_int_Z.shift_left_big_int p 1))
+             ((fun p -> Big_int_Z.succ_big_int (Big_int_Z.shift_left_big_int p 1))
+             ((fun p -> Big_int_Z.succ_big_int (Big_int_Z.shift_left_big_int p 1))
+             ((fun p -> Big_int_Z.succ_big_int (Big_int_Z.shift_left_big_int p 1))
+             ((fun p -> Big_int_Z.succ_big_int (Big_int_Z.shift_left_big_int p 1))
+             ((fun p -> Big_int_Z.succ_big_int (Big_int_Z.shift_left_big_int p 1))
+             ((fun p -> Big_int_Z.succ_big_int (Big_int_Z.shift_left_big_int p 1))
+             Big_int_Z.unit_big_int))))))))),
+           v4)
+         in
+         let (p2, v6) = sip_round (sip_round (sip_round v5)) in
+         let (p3, v7) = p2 in
+         let (v8, v9) = p3 in Z.coq_lxor (Z.coq_lxor v8 v9) (Z.coq_lxor v7 v6))
+    fuel
+
+(** val hash_bytes : int list -> Big_int_Z.big_int **)
+
+let hash_bytes bs = match bs with
+| [] -> Big_int_Z.zero_big_int
+| _ :: _ ->
+  hash_fix
+    (signed64
+      (sip_blocks (Stdlib.Int.succ (length bs))
+        (((((fun p -> Big_int_Z.succ_big_int (Big_int_Z.shift_left_big_int p 1))
+        ((fun p -> Big_int_Z.shift_left_big_int p 1)
+        ((fun p -> Big_int_Z.succ_big_int (Big_int_Z.shift_left_big_int p 1))
+        ((fun p -> Big_int_Z.shift_left_big_int p 1)
+        ((fun p -> Big_int_Z.succ_big_int (Big_int_Z.shift_left_big_int p 1))
+        ((fun p -> Big_int_Z.succ_big_int (Big_int_Z.shift_left_big_int p 1))
+        ((fun p -> Big_int_Z.succ_big_int (Big_int_Z.shift_left_big_int p 1))
+        ((fun p -> Big_int_Z.shift_left_big_int p 1)
+        ((fun p -> Big_int_Z.succ_big_int (Big_int_Z.shift_left_big_int p 1))
+        ((fun p -> Big_int_Z.shift_left_big_int p 1)
+        ((fun p -> Big_int_Z.succ_big_int (Big_int_Z.shift_left_big_int p 1))
+        ((fun p -> Big_int_Z.shift_left_big_int p 1)
+        ((fun p -> Big_int_Z.shift_left_big_int p 1)
+        ((fun p -> Big_int_Z.succ_big_int (Big_int_Z.shift_left_big_int p 1))
+        ((fun p -> Big_int_Z.succ_big_int (Big_int_Z.shift_left_big_int p 1))
+        ((fun p -> Big_int_Z.shift_left_big_int p 1)
+        ((fun p -> Big_int_Z.succ_big_int (Big_int_Z.shift_left_big_int p 1))
+        ((fun p -> Big_int_Z.succ_big_int (Big_int_Z.shift_left_big_int p 1))
+        ((fun p -> Big_int_Z.shift_left_big_int p 1)
+        ((fun p -> Big_int_Z.shift_left_big_int p 1)
+        ((fun p -> Big_int_Z.succ_big_int (Big_int_Z.shift_left_big_int p 1))
+        ((fun p -> Big_int_Z.succ_big_int (Big_int_Z.shift_left_big_int p 1))
+        ((fun p -> Big_int_Z.succ_big_int (Big_int_Z.shift_left_big_int p 1))
+        ((fun p -> Big_int_Z.shift_left_big_int p 1)
+        ((fun p -> Big_int_Z.shift_left_big_int p 1)
+        ((fun p -> Big_int_Z.shift_left_big_int p 1)
+        ((fun p -> Big_int_Z.shift_left_big_int p 1)
+        ((fun p -> Big_int_Z.shift_left_big_int p 1)
+        ((fun p -> Big_int_Z.succ_big_int (Big_int_Z.shift_left_big_int p 1))
+        ((fun p -> Big_int_Z.succ_big_int (Big_int_Z.shift_left_big_int p 1))
+        ((fun p -> Big_int_Z.succ_big_int (Big_int_Z.shift_left_big_int p 1))
+        ((fun p -> Big_int_Z.shift_left_big_int p 1)
+        ((fun p -> Big_int_Z.succ_big_int (Big_int_Z.shift_left_big_int p 1))
+        ((fun p -> Big_int_Z.shift_left_big_int p 1)
+        ((fun p -> Big_int_Z.succ_big_int (Big_int_Z.shift_left_big_int p 1))
+        ((fun p -> Big_int_Z.shift_left_big_int p 1)
+        ((fun p -> Big_int_Z.shift_left_big_int p 1)
+        ((fun p -> Big_int_Z.succ_big_int (Big_int_Z.shift_left_big_int p 1))
+        ((fun p -> Big_int_Z.succ_big_int (Big_int_Z.shift_left_big_int p 1))
+        ((fun p -> Big_int_Z.shift_left_big_int p 1)
+        ((fun p -> Big_int_Z.succ_big_int (Big_int_Z.shift_left_big_int p 1))
+        ((fun p -> Big_int_Z.shift_left_big_int p 1)
+        ((fun p -> Big_int_Z.succ_big_int (Big_int_Z.shift_left_big_int p 1))
+        ((fun p -> Big_int_Z.succ_big_int (Big_int_Z.shift_left_big_int p 1))
+        ((fun p -> Big_int_Z.shift_left_big_int p 1)
+        ((fun p -> Big_int_Z.succ_big_int (Big_int_Z.shift_left_big_int p 1))
+        ((fun p -> Big_int_Z.succ_big_int (Big_int_Z.shift_left_big_int p 1))
+        ((fun p -> Big_int_Z.shift_left_big_int p 1)
+        ((fun p -> Big_int_Z.succ_big_int (Big_int_Z.shift_left_big_int p 1))
+        ((fun p -> Big_int_Z.succ_big_int (Big_int_Z.shift_left_big_int p 1))
+        ((fun p -> Big_int_Z.succ_big_int (Big_int_Z.shift_left_big_int p 1))
+        ((fun p -> Big_int_Z.succ_big_int (Big_int_Z.shift_left_big_int p 1))
+        ((fun p -> Big_int_Z.shift_left_big_int p 1)
+        ((fun p -> Big_int_Z.succ_big_int (Big_int_Z.shift_left_big_int p 1))
+        ((fun p -> Big_int_Z.succ_big_int (Big_int_Z.shift_left_big_int p 1))
+        ((fun p -> Big_int_Z.shift_left_big_int p 1)
+        ((fun p -> Big_int_Z.succ_big_int (Big_int_Z.shift_left_big_int p 1))
+        ((fun p -> Big_int_Z.succ_big_int (Big_int_Z.shift_left_big_int p 1))
+        ((fun p -> Big_int_Z.shift_left_big_int p 1)
+        ((fun p -> Big_int_Z.shift_left_big_int p 1)
+        ((fun p -> Big_int_Z.succ_big_int (Big_int_Z.shift_left_big_int p 1))
+        ((fun p -> Big_int_Z.succ_big_int (Big_int_Z.shift_left_big_int p 1))
+        Big_int_Z.unit_big_int)))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))),
+        ((fun p -> Big_int_Z.succ_big_int (Big_int_Z.shift_left_big_int p 1))
+        ((fun p -> Big_int_Z.shift_left_big_int p 1)
+        ((fun p -> Big_int_Z.succ_big_int (Big_int_Z.shift_left_big_int p 1))
+        ((fun p -> Big_int_Z.succ_big_int (Big_int_Z.shift_left_big_int p 1))
+        ((fun p -> Big_int_Z.shift_left_big_int p 1)
+        ((fun p -> Big_int_Z.succ_big_int (Big_int_Z.shift_left_big_int p 1))
+        ((fun p -> Big_int_Z.succ_big_int (Big_int_Z.shift_left_big_int p 1))
+        ((fun p -> Big_int_Z.shift_left_big_int p 1)
+        ((fun p -> Big_int_Z.succ_big_int (Big_int_Z.shift_left_big_int p 1))
+        ((fun p -> Big_int_Z.succ_big_int (Big_int_Z.shift_left_big_int p 1))
+        ((fun p -> Big_int_Z.succ_big_int (Big_int_Z.shift_left_big_int p 1))
+        ((fun p -> Big_int_Z.succ_big_int (Big_int_Z.shift_left_big_int p 1))
+        ((fun p -> Big_int_Z.shift_left_big_int p 1)
+        ((fun p -> Big_int_Z.succ_big_int (Big_int_Z.shift_left_big_int p 1))
+        ((fun p -> Big_int_Z.succ_big_int (Big_int_Z.shift_left_big_int p 1))
+        ((fun p -> Big_int_Z.shift_left_big_int p 1)
+        ((fun p -> Big_int_Z.shift_left_big_int p 1)
+        ((fun p -> Big_int_Z.shift_left_big_int p 1)
+        ((fun p -> Big_int_Z.succ_big_int (Big_int_Z.shift_left_big_int p 1))
+        ((fun p -> Big_int_Z.shift_left_big_int p 1)
+        ((fun p -> Big_int_Z.shift_left_big_int p 1)
+        ((fun p -> Big_int_Z.succ_big_int (Big_int_Z.shift_left_big_int p 1))
+        ((fun p -> Big_int_Z.succ_big_int (Big_int_Z.shift_left_big_int p 1))
+        ((fun p -> Big_int_Z.shift_left_big_int p 1)
+        ((fun p -> Big_int_Z.shift_left_big_int p 1)
+        ((fun p -> Big_int_Z.succ_big_int (Big_int_Z.shift_left_big_int p 1))
+        ((fun p -> Big_int_Z.succ_big_int (Big_int_Z.shift_left_big_int p 1))
+        ((fun p -> Big_int_Z.succ_big_int (Big_int_Z.shift_left_big_int p 1))
+        ((fun p -> Big_int_Z.shift_left_big_int p 1)
+        ((fun p -> Big_int_Z.succ_big_int (Big_int_Z.shift_left_big_int p 1))
+        ((fun p -> Big_int_Z.succ_big_int (Big_int_Z.shift_left_big_int p 1))
+        ((fun p -> Big_int_Z.shift_left_big_int p 1)
+        ((fun p -> Big_int_Z.succ_big_int (Big_int_Z.shift_left_big_int p 1))
+        ((fun p -> Big_int_Z.shift_left_big_int p 1)
+        ((fun p -> Big_int_Z.shift_left_big_int p 1)
+        ((fun p -> Big_int_Z.shift_left_big_int p 1)
+        ((fun p -> Big_int_Z.shift_left_big_int p 1)
+        ((fun p -> Big_int_Z.succ_big_int (Big_int_Z.shift_left_big_int p 1))
+        ((fun p -> Big_int_Z.succ_big_int (Big_int_Z.shift_left_big_int p 1))
+        ((fun p -> Big_int_Z.shift_left_big_int p 1)
+        ((fun p -> Big_int_Z.shift_left_big_int p 1)
+        ((fun p -> Big_int_Z.succ_big_int (Big_int_Z.shift_left_big_int p 1))
+        ((fun p -> Big_int_Z.shift_left_big_int p 1)
+        ((fun p -> Big_int_Z.shift_left_big_int p 1)
+        ((fun p -> Big_int_Z.succ_big_int (Big_int_Z.shift_left_big_int p 1))
+        ((fun p -> Big_int_Z.succ_big_int (Big_int_Z.shift_left_big_int p 1))
+        ((fun p -> Big_int_Z.succ_big_int (Big_int_Z.shift_left_big_int p 1))
+        ((fun p -> Big_int_Z.shift_left_big_int p 1)
+        ((fun p -> Big_int_Z.succ_big_int (Big_int_Z.shift_left_big_int p 1))
+        ((fun p -> Big_int_Z.succ_big_int (Big_int_Z.shift_left_big_int p 1))
+        ((fun p -> Big_int_Z.succ_big_int (Big_int_Z.shift_left_big_int p 1))
+        ((fun p -> Big_int_Z.succ_big_int (Big_int_Z.shift_left_big_int p 1))
+        ((fun p -> Big_int_Z.shift_left_big_int p 1)
+        ((fun p -> Big_int_Z.succ_big_int (Big_int_Z.shift_left_big_int p 1))
+        ((fun p -> Big_int_Z.succ_big_int (Big_int_Z.shift_left_big_int p 1))
+        ((fun p -> Big_int_Z.shift_left_big_int p 1)
+        ((fun p -> Big_int_Z.shift_left_big_int p 1)
+        ((fun p -> Big_int_Z.shift_left_big_int p 1)
+        ((fun p -> Big_int_Z.succ_big_int (Big_int_Z.shift_left_big_int p 1))
+        ((fun p -> Big_int_Z.shift_left_big_int p 1)
+        ((fun p -> Big_int_Z.shift_left_big_int p 1)
+        ((fun p -> Big_int_Z.succ_big_int (Big_int_Z.shift_left_big_int p 1))
+        Big_int_Z.unit_big_int))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))),
+        ((fun p -> Big_int_Z.succ_big_int (Big_int_Z.shift_left_big_int p 1))
+        ((fun p -> Big_int_Z.shift_left_big_int p 1)
+        ((fun p -> Big_int_Z.shift_left_big_int p 1)
+        ((fun p -> Big_int_Z.shift_left_big_int p 1)
+        ((fun p -> Big_int_Z.shift_left_big_int p 1)
+        ((fun p -> Big_int_Z.succ_big_int (Big_int_Z.shift_left_big_int p 1))
+        ((fun p -> Big_int_Z.succ_big_int (Big_int_Z.shift_left_big_int p 1))
+        ((fun p -> Big_int_Z.shift_left_big_int p 1)
+        ((fun p -> Big_int_Z.shift_left_big_int p 1)
+        ((fun p -> Big_int_Z.succ_big_int (Big_int_Z.shift_left_big_int p 1))
+        ((fun p -> Big_int_Z.shift_left_big_int p 1)
+        ((fun p -> Big_int_Z.shift_left_big_int p 1)
+        ((fun p -> Big_int_Z.succ_big_int (Big_int_Z.shift_left_big_int p 1))
+        ((fun p -> Big_int_Z.succ_big_int (Big_int_Z.shift_left_big_int p 1))
+        ((fun p -> Big_int_Z.succ_big_int (Big_int_Z.shift_left_big_int p 1))
+        ((fun p -> Big_int_Z.shift_left_big_int p 1)
+        ((fun p -> Big_int_Z.succ_big_int (Big_int_Z.shift_left_big_int p 1))
+        ((fun p -> Big_int_Z.shift_left_big_int p 1)
+        ((fun p -> Big_int_Z.succ_big_int (Big_int_Z.shift_left_big_int p 1))
+        ((fun p -> Big_int_Z.shift_left_big_int p 1)
+        ((fun p -> Big_int_Z.shift_left_big_int p 1)
+        ((fun p -> Big_int_Z.succ_big_int (Big_int_Z.shift_left_big_int p 1))
+        ((fun p -> Big_int_Z.succ_big_int (Big_int_Z.shift_left_big_int p 1))
+        ((fun p -> Big_int_Z.shift_left_big_int p 1)
+        ((fun p -> Big_int_Z.shift_left_big_int p 1)
+        ((fun p -> Big_int_Z.succ_big_int (Big_int_Z.shift_left_big_int p 1))
+        ((fun p -> Big_int_Z.succ_big_int (Big_int_Z.shift_left_big_int p 1))
+        ((fun p -> Big_int_Z.succ_big_int (Big_int_Z.shift_left_big_int p 1))
+        ((fun p -> Big_int_Z.shift_left_big_int p 1)
+        ((fun p -> Big_int_Z.succ_big_int (Big_int_Z.shift_left_big_int p 1))
+        ((fun p -> Big_int_Z.succ_big_int (Big_int_Z.shift_left_big_int p 1))
+        ((fun p -> Big_int_Z.shift_left_big_int p 1)
+        ((fun p -> Big_int_Z.succ_big_int (Big_int_Z.shift_left_big_int p 1))
+        ((fun p -> Big_int_Z.shift_left_big_int p 1)
+        ((fun p -> Big_int_Z.succ_big_int (Big_int_Z.shift_left_big_int p 1))
+        ((fun p -> Big_int_Z.shift_left_big_int p 1)
+        ((fun p -> Big_int_Z.shift_left_big_int p 1)
+        ((fun p -> Big_int_Z.succ_big_int (Big_int_Z.shift_left_big_int p 1))
+        ((fun p -> Big_int_Z.succ_big_int (Big_int_Z.shift_left_big_int p 1))
+        ((fun p -> Big_int_Z.shift_left_big_int p 1)
+        ((fun p -> Big_int_Z.succ_big_int (Big_int_Z.shift_left_big_int p 1))
+        ((fun p -> Big_int_Z.succ_big_int (Big_int_Z.shift_left_big_int p 1))
+        ((fun p -> Big_int_Z.succ_big_int (Big_int_Z.shift_left_big_int p 1))
+        ((fun p -> Big_int_Z.shift_left_big_int p 1)
+        ((fun p -> Big_int_Z.shift_left_big_int p 1)
+        ((fun p -> Big_int_Z.succ_big_int (Big_int_Z.shift_left_big_int p 1))
+        ((fun p -> Big_int_Z.succ_big_int (Big_int_Z.shift_left_big_int p 1))
+        ((fun p -> Big_int_Z.shift_left_big_int p 1)
+        ((fun p -> Big_int_Z.succ_big_int (Big_int_Z.shift_left_big_int p 1))
+        ((fun p -> Big_int_Z.shift_left_big_int p 1)
+        ((fun p -> Big_int_Z.shift_left_big_int p 1)
+        ((fun p -> Big_int_Z.succ_big_int (Big_int_Z.shift_left_big_int p 1))
+        ((fun p -> Big_int_Z.succ_big_int (Big_int_Z.shift_left_big_int p 1))
+        ((fun p -> Big_int_Z.succ_big_int (Big_int_Z.shift_left_big_int p 1))
+        ((fun p -> Big_int_Z.succ_big_int (Big_int_Z.shift_left_big_int p 1))
+        ((fun p -> Big_int_Z.shift_left_big_int p 1)
+        ((fun p -> Big_int_Z.shift_left_big_int p 1)
+        ((fun p -> Big_int_Z.shift_left_big_int p 1)
+        ((fun p -> Big_int_Z.succ_big_int (Big_int_Z.shift_left_big_int p 1))
+        ((fun p -> Big_int_Z.succ_big_int (Big_int_Z.shift_left_big_int p 1))
+        ((fun p -> Big_int_Z.shift_left_big_int p 1)
+        ((fun p -> Big_int_Z.succ_big_int (Big_int_Z.shift_left_big_int p 1))
+        Big_int_Z.unit_big_int))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))),
+        ((fun p -> Big_int_Z.succ_big_int (Big_int_Z.shift_left_big_int p 1))
+        ((fun p -> Big_int_Z.succ_big_int (Big_int_Z.shift_left_big_int p 1))
+        ((fun p -> Big_int_Z.shift_left_big_int p 1)
+        ((fun p -> Big_int_Z.shift_left_big_int p 1)
+        ((fun p -> Big_int_Z.succ_big_int (Big_int_Z.shift_left_big_int p 1))
+        ((fun p -> Big_int_Z.succ_big_int (Big_int_Z.shift_left_big_int p 1))
+        ((fun p -> Big_int_Z.succ_big_int (Big_int_Z.shift_left_big_int p 1))
+        ((fun p -> Big_int_Z.shift_left_big_int p 1)
+        ((fun p -> Big_int_Z.succ_big_int (Big_int_Z.shift_left_big_int p 1))
+        ((fun p -> Big_int_Z.shift_left_big_int p 1)
+        ((fun p -> Big_int_Z.succ_big_int (Big_int_Z.shift_left_big_int p 1))
+        ((fun p -> Big_int_Z.shift_left_big_int p 1)
+        ((fun p -> Big_int_Z.shift_left_big_int p 1)
+        ((fun p -> Big_int_Z.succ_big_int (Big_int_Z.shift_left_big_int p 1))
+        ((fun p -> Big_int_Z.succ_big_int (Big_int_Z.shift_left_big_int p 1))
+        ((fun p -> Big_int_Z.shift_left_big_int p 1)
+        ((fun p -> Big_int_Z.shift_left_big_int p 1)
+        ((fun p -> Big_int_Z.shift_left_big_int p 1)
+        ((fun p -> Big_int_Z.succ_big_int (Big_int_Z.shift_left_big_int p 1))
+        ((fun p -> Big_int_Z.shift_left_big_int p 1)
+        ((fun p -> Big_int_Z.succ_big_int (Big_int_Z.shift_left_big_int p 1))
+        ((fun p -> Big_int_Z.succ_big_int (Big_int_Z.shift_left_big_int p 1))
+        ((fun p -> Big_int_Z.succ_big_int (Big_int_Z.shift_left_big_int p 1))
+        ((fun p -> Big_int_Z.shift_left_big_int p 1)
+        ((fun p -> Big_int_Z.succ_big_int (Big_int_Z.shift_left_big_int p 1))
+        ((fun p -> Big_int_Z.shift_left_big_int p 1)
+        ((fun p -> Big_int_Z.shift_left_big_int p 1)
+        ((fun p -> Big_int_Z.succ_big_int (Big_int_Z.shift_left_big_int p 1))
+        ((fun p -> Big_int_Z.succ_big_int (Big_int_Z.shift_left_big_int p 1))
+        ((fun p -> Big_int_Z.succ_big_int (Big_int_Z.shift_left_big_int p 1))
+        ((fun p -> Big_int_Z.succ_big_int (Big_int_Z.shift_left_big_int p 1))
+        ((fun p -> Big_int_Z.shift_left_big_int p 1)
+        ((fun p -> Big_int_Z.shift_left_big_int p 1)
+        ((fun p -> Big_int_Z.succ_big_int (Big_int_Z.shift_left_big_int p 1))
+        ((fun p -> Big_int_Z.shift_left_big_int p 1)
+        ((fun p -> Big_int_Z.shift_left_big_int p 1)
+        ((fun p -> Big_int_Z.shift_left_big_int p 1)
+        ((fun p -> Big_int_Z.succ_big_int (Big_int_Z.shift_left_big_int p 1))
+        ((fun p -> Big_int_Z.succ_big_int (Big_int_Z.shift_left_big_int p 1))
+        ((fun p -> Big_int_Z.shift_left_big_int p 1)
+        ((fun p -> Big_int_Z.shift_left_big_int p 1)
+        ((fun p -> Big_int_Z.shift_left_big_int p 1)
+        ((fun p -> Big_int_Z.succ_big_int (Big_int_Z.shift_left_big_int p 1))
+        ((fun p -> Big_int_Z.shift_left_big_int p 1)
+        ((fun p -> Big_int_Z.shift_left_big_int p 1)
+        ((fun p -> Big_int_Z.succ_big_int (Big_int_Z.shift_left_big_int p 1))
+        ((fun p -> Big_int_Z.succ_big_int (Big_int_Z.shift_left_big_int p 1))
+        ((fun p -> Big_int_Z.shift_left_big_int p 1)
+        ((fun p -> Big_int_Z.succ_big_int (Big_int_Z.shift_left_big_int p 1))
+        ((fun p -> Big_int_Z.shift_left_big_int p 1)
+        ((fun p -> Big_int_Z.succ_big_int (Big_int_Z.shift_left_big_int p 1))
+        ((fun p -> Big_int_Z.shift_left_big_int p 1)
+        ((fun p -> Big_int_Z.shift_left_big_int p 1)
+        ((fun p -> Big_int_Z.succ_big_int (Big_int_Z.shift_left_big_int p 1))
+        ((fun p -> Big_int_Z.succ_big_int (Big_int_Z.shift_left_big_int p 1))
+        ((fun p -> Big_int_Z.shift_left_big_int p 1)
+        ((fun p -> Big_int_Z.shift_left_big_int p 1)
+        ((fun p -> Big_int_Z.shift_left_big_int p 1)
+        ((fun p -> Big_int_Z.succ_big_int (Big_int_Z.shift_left_big_int p 1))
+        ((fun p -> Big_int_Z.shift_left_big_int p 1)
+        ((fun p -> Big_int_Z.succ_big_int (Big_int_Z.shift_left_big_int p 1))
+        ((fun p -> Big_int_Z.succ_big_int (Big_int_Z.shift_left_big_int p 1))
+        Big_int_Z.unit_big_int)))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))
+        bs (Z.of_nat (length bs))))
+
+(** val hash_str : int list -> Big_int_Z.big_int **)
+
+let hash_str s =
+  let w = Z.of_nat (fold_left Nat.max s 0) in
+  let byte = fun c k ->
+    Z.to_nat
+      (Z.modulo
+        (Z.shiftr c
+          (Z.mul ((fun p -> Big_int_Z.shift_left_big_int p 1)
+            ((fun p -> Big_int_Z.shift_left_big_int p 1)
+            ((fun p -> Big_int_Z.shift_left_big_int p 1)
+            Big_int_Z.unit_big_int))) k))
+        ((fun p -> Big_int_Z.shift_left_big_int p 1)
+        ((fun p -> Big_int_Z.shift_left_big_int p 1)
+        ((fun p -> Big_int_Z.shift_left_big_int p 1)
+        ((fun p -> Big_int_Z.shift_left_big_int p 1)
+        ((fun p -> Big_int_Z.shift_left_big_int p 1)
+        ((fun p -> Big_int_Z.shift_left_big_int p 1)
+        ((fun p -> Big_int_Z.shift_left_big_int p 1)
+        ((fun p -> Big_int_Z.shift_left_big_int p 1)
+        Big_int_Z.unit_big_int)))))))))
+  in
+  let unit0 = fun c ->
+    let c0 = Z.of_nat c in
+    if Z.ltb w ((fun p -> Big_int_Z.shift_left_big_int p 1)
+         ((fun p -> Big_int_Z.shift_left_big_int p 1)
+         ((fun p -> Big_int_Z.shift_left_big_int p 1)
+         ((fun p -> Big_int_Z.shift_left_big_int p 1)
+         ((fun p -> Big_int_Z.shift_left_big_int p 1)
+         ((fun p -> Big_int_Z.shift_left_big_int p 1)
+         ((fun p -> Big_int_Z.shift_left_big_int p 1)
+         ((fun p -> Big_int_Z.shift_left_big_int p 1)
+         Big_int_Z.unit_big_int))))))))
+    then (byte c0 Big_int_Z.zero_big_int) :: []
+    else if Z.ltb w ((fun p -> Big_int_Z.shift_left_big_int p 1)
+              ((fun p -> Big_int_Z.shift_left_big_int p 1)
+              ((fun p -> Big_int_Z.shift_left_big_int p 1)
+              ((fun p -> Big_int_Z.shift_left_big_int p 1)
+              ((fun p -> Big_int_Z.shift_left_big_int p 1)
+              ((fun p -> Big_int_Z.shift_left_big_int p 1)
+              ((fun p -> Big_int_Z.shift_left_big_int p 1)
+              ((fun p -> Big_int_Z.shift_left_big_int p 1)
+              ((fun p -> Big_int_Z.shift_left_big_int p 1)
+              ((fun p -> Big_int_Z.shift_left_big_int p 1)
+              ((fun p -> Big_int_Z.shift_left_big_int p 1)
+              ((fun p -> Big_int_Z.shift_left_big_int p 1)
+              ((fun p -> Big_int_Z.shift_left_big_int p 1)
+              ((fun p -> Big_int_Z.shift_left_big_int p 1)
+              ((fun p -> Big_int_Z.shift_left_big_int p 1)
+              ((fun p -> Big_int_Z.shift_left_big_int p 1)
+              Big_int_Z.unit_big_int))))))))))))))))
+         then (byte c0 Big_int_Z.zero_big_int) :: ((byte c0
+                                                     Big_int_Z.unit_big_int) :: [])
+         else (byte c0 Big_int_Z.zero_big_int) :: ((byte c0
+                                                     Big_int_Z.unit_big_int) :: (
+                (byte c0 ((fun p -> Big_int_Z.shift_left_big_int p 1)
+                  Big_int_Z.unit_big_int)) :: ((byte c0
+                                                 ((fun p -> Big_int_Z.succ_big_int (Big_int_Z.shift_left_big_int p 1))
+                                                 Big_int_Z.unit_big_int)) :: [])))
+  in
+  hash_bytes (flat_map unit0 s)
+
+(** val hash_tuple : Big_int_Z.big_int list -> Big_int_Z.big_int **)
+
+let hash_tuple hs =
+  let p1 =
+    ((fun p -> Big_int_Z.succ_big_int (Big_int_Z.shift_left_big_int p 1))
+    ((fun p -> Big_int_Z.succ_big_int (Big_int_Z.shift_left_big_int p 1))
+    ((fun p -> Big_int_Z.succ_big_int (Big_int_Z.shift_left_big_int p 1))
+    ((fun p -> Big_int_Z.shift_left_big_int p 1)
+    ((fun p -> Big_int_Z.shift_left_big_int p 1)
+    ((fun p -> Big_int_Z.shift_left_big_int p 1)
+    ((fun p -> Big_int_Z.shift_left_big_int p 1)
+    ((fun p -> Big_int_Z.succ_big_int (Big_int_Z.shift_left_big_int p 1))
+    ((fun p -> Big_int_Z.shift_left_big_int p 1)
+    ((fun p -> Big_int_Z.succ_big_int (Big_int_Z.shift_left_big_int p 1))
+    ((fun p -> Big_int_Z.shift_left_big_int p 1)
+    ((fun p -> Big_int_Z.succ_big_int (Big_int_Z.shift_left_big_int p 1))
+    ((fun p -> Big_int_Z.shift_left_big_int p 1)
+    ((fun p -> Big_int_Z.shift_left_big_int p 1)
+    ((fun p -> Big_int_Z.succ_big_int (Big_int_Z.shift_left_big_int p 1))
+    ((fun p -> Big_int_Z.succ_big_int (Big_int_Z.shift_left_big_int p 1))
+    ((fun p -> Big_int_Z.succ_big_int (Big_int_Z.shift_left_big_int p 1))
+    ((fun p -> Big_int_Z.succ_big_int (Big_int_Z.shift_left_big_int p 1))
+    ((fun p -> Big_int_Z.shift_left_big_int p 1)
+    ((fun p -> Big_int_Z.succ_big_int (Big_int_Z.shift_left_big_int p 1))
+    ((fun p -> Big_int_Z.shift_left_big_int p 1)
+    ((fun p -> Big_int_Z.succ_big_int (Big_int_Z.shift_left_big_int p 1))
+    ((fun p -> Big_int_Z.succ_big_int (Big_int_Z.shift_left_big_int p 1))
+    ((fun p -> Big_int_Z.succ_big_int (Big_int_Z.shift_left_big_int p 1))
+    ((fun p -> Big_int_Z.succ_big_int (Big_int_Z.shift_left_big_int p 1))
+    ((fun p -> Big_int_Z.shift_left_big_int p 1)
+    ((fun p -> Big_int_Z.succ_big_int (Big_int_Z.shift_left_big_int p 1))
+    ((fun p -> Big_int_Z.shift_left_big_int p 1)
+    ((fun p -> Big_int_Z.shift_left_big_int p 1)
+    ((fun p -> Big_int_Z.shift_left_big_int p 1)
+    ((fun p -> Big_int_Z.shift_left_big_int p 1)
+    ((fun p -> Big_int_Z.succ_big_int (Big_int_Z.shift_left_big_int p 1))
+    ((fun p -> Big_int_Z.succ_big_int (Big_int_Z.shift_left_big_int p 1))
+    ((fun p -> Big_int_Z.shift_left_big_int p 1)
+    ((fun p -> Big_int_Z.shift_left_big_int p 1)
+    ((fun p -> Big_int_Z.shift_left_big_int p 1)
+    ((fun p -> Big_int_Z.succ_big_int (Big_int_Z.shift_left_big_int p 1))
+    ((fun p -> Big_int_Z.succ_big_int (Big_int_Z.shift_left_big_int p 1))
+    ((fun p -> Big_int_Z.shift_left_big_int p 1)
+    ((fun p -> Big_int_Z.succ_big_int (Big_int_Z.shift_left_big_int p 1))
+    ((fun p -> Big_int_Z.succ_big_int (Big_int_Z.shift_left_big_int p 1))
+    ((fun p -> Big_int_Z.shift_left_big_int p 1)
+    ((fun p -> Big_int_Z.shift_left_big_int p 1)
+    ((fun p -> Big_int_Z.succ_big_int (Big_int_Z.shift_left_big_int p 1))
+    ((fun p -> Big_int_Z.succ_big_int (Big_int_Z.shift_left_big_int p 1))
+    ((fun p -> Big_int_Z.succ_big_int (Big_int_Z.shift_left_big_int p 1))
+    ((fun p -> Big_int_Z.succ_big_int (Big_int_Z.shift_left_big_int p 1))
+    ((fun p -> Big_int_Z.shift_left_big_int p 1)
+    ((fun p -> Big_int_Z.succ_big_int (Big_int_Z.shift_left_big_int p 1))
+    ((fun p -> Big_int_Z.succ_big_int (Big_int_Z.shift_left_big_int p 1))
+    ((fun p -> Big_int_Z.succ_big_int (Big_int_Z.shift_left_big_int p 1))
+    ((fun p -> Big_int_Z.shift_left_big_int p 1)
+    ((fun p -> Big_int_Z.succ_big_int (Big_int_Z.shift_left_big_int p 1))
+    ((fun p -> Big_int_Z.succ_big_int (Big_int_Z.shift_left_big_int p 1))
+    ((fun p -> Big_int_Z.shift_left_big_int p 1)
+    ((fun p -> Big_int_Z.shift_left_big_int p 1)
+    ((fun p -> Big_int_Z.shift_left_big_int p 1)
+    ((fun p -> Big_int_Z.succ_big_int (Big_int_Z.shift_left_big_int p 1))
+    ((fun p -> Big_int_Z.succ_big_int (Big_int_Z.shift_left_big_int p 1))
+    ((fun p -> Big_int_Z.succ_big_int (Big_int_Z.shift_left_big_int p 1))
+    ((fun p -> Big_int_Z.succ_big_int (Big_int_Z.shift_left_big_int p 1))
+    ((fun p -> Big_int_Z.shift_left_big_int p 1)
+    ((fun p -> Big_int_Z.shift_left_big_int p 1)
+    Big_int_Z.unit_big_int)))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))
+  in
+  let p2 =
+    ((fun p -> Big_int_Z.succ_big_int (Big_int_Z.shift_left_big_int p 1))
+    ((fun p -> Big_int_Z.succ_big_int (Big_int_Z.shift_left_big_int p 1))
+    ((fun p -> Big_int_Z.succ_big_int (Big_int_Z.shift_left_big_int p 1))
+    ((fun p -> Big_int_Z.succ_big_int (Big_int_Z.shift_left_big_int p 1))
+    ((fun p -> Big_int_Z.shift_left_big_int p 1)
+    ((fun p -> Big_int_Z.shift_left_big_int p 1)
+    ((fun p -> Big_int_Z.succ_big_int (Big_int_Z.shift_left_big_int p 1))
+    ((fun p -> Big_int_Z.shift_left_big_int p 1)
+    ((fun p -> Big_int_Z.succ_big_int (Big_int_Z.shift_left_big_int p 1))
+    ((fun p -> Big_int_Z.succ_big_int (Big_int_Z.shift_left_big_int p 1))
+    ((fun p -> Big_int_Z.shift_left_big_int p 1)
+    ((fun p -> Big_int_Z.succ_big_int (Big_int_Z.shift_left_big_int p 1))
+    ((fun p -> Big_int_Z.shift_left_big_int p 1)
+    ((fun p -> Big_int_Z.succ_big_int (Big_int_Z.shift_left_big_int p 1))
+    ((fun p -> Big_int_Z.succ_big_int (Big_int_Z.shift_left_big_int p 1))
+    ((fun p -> Big_int_Z.succ_big_int (Big_int_Z.shift_left_big_int p 1))
+    ((fun p -> Big_int_Z.shift_left_big_int p 1)
+    ((fun p -> Big_int_Z.shift_left_big_int p 1)
+    ((fun p -> Big_int_Z.succ_big_int (Big_int_Z.shift_left_big_int p 1))
+    ((fun p -> Big_int_Z.shift_left_big_int p 1)
+    ((fun p -> Big_int_Z.succ_big_int (Big_int_Z.shift_left_big_int p 1))
+    ((fun p -> Big_int_Z.shift_left_big_int p 1)
+    ((fun p -> Big_int_Z.succ_big_int (Big_int_Z.shift_left_big_int p 1))
+    ((fun p -> Big_int_Z.succ_big_int (Big_int_Z.shift_left_big_int p 1))
+    ((fun p -> Big_int_Z.succ_big_int (Big_int_Z.shift_left_big_int p 1))
+    ((fun p -> Big_int_Z.succ_big_int (Big_int_Z.shift_left_big_int p 1))
+    ((fun p -> Big_int_Z.succ_big_int (Big_int_Z.shift_left_big_int p 1))
+    ((fun p -> Big_int_Z.shift_left_big_int p 1)
+    ((fun p -> Big_int_Z.shift_left_big_int p 1)
+    ((fun p -> Big_int_Z.succ_big_int (Big_int_Z.shift_left_big_int p 1))
+    ((fun p -> Big_int_Z.shift_left_big_int p 1)
+    ((fun p -> Big_int_Z.shift_left_big_int p 1)
+    ((fun p -> Big_int_Z.succ_big_int (Big_int_Z.shift_left_big_int p 1))
+    ((fun p -> Big_int_Z.shift_left_big_int p 1)
+    ((fun p -> Big_int_Z.succ_big_int (Big_int_Z.shift_left_big_int p 1))
+    ((fun p -> Big_int_Z.succ_big_int (Big_int_Z.shift_left_big_int p 1))
+    ((fun p -> Big_int_Z.succ_big_int (Big_int_Z.shift_left_big_int p 1))
+    ((fun p -> Big_int_Z.succ_big_int (Big_int_Z.shift_left_big_int p 1))
+    ((fun p -> Big_int_Z.shift_left_big_int p 1)
+    ((fun p -> Big_int_Z.shift_left_big_int p 1)
+    ((fun p -> Big_int_Z.shift_left_big_int p 1)
+    ((fun p -> Big_int_Z.succ_big_int (Big_int_Z.shift_left_big_int p 1))
+    ((fun p -> Big_int_Z.succ_big_int (Big_int_Z.shift_left_big_int p 1))
+    ((fun p -> Big_int_Z.succ_big_int (Big_int_Z.shift_left_big_int p 1))
+    ((fun p -> Big_int_Z.shift_left_big_int p 1)
+    ((fun p -> Big_int_Z.succ_big_int (Big_int_Z.shift_left_big_int p 1))
+    ((fun p -> Big_int_Z.shift_left_big_int p 1)
+    ((fun p -> Big_int_Z.succ_big_int (Big_int_Z.shift_left_big_int p 1))
+    ((fun p -> Big_int_Z.shift_left_big_int p 1)
+    ((fun p -> Big_int_Z.succ_big_int (Big_int_Z.shift_left_big_int p 1))
+    ((fun p -> Big_int_Z.shift_left_big_int p 1)
+    ((fun p -> Big_int_Z.shift_left_big_int p 1)
+    ((fun p -> Big_int_Z.succ_big_int (Big_int_Z.shift_left_big_int p 1))
+    ((fun p -> Big_int_Z.succ_big_int (Big_int_Z.shift_left_big_int p 1))
+    ((fun p -> Big_int_Z.shift_left_big_int p 1)
+    ((fun p -> Big_int_Z.succ_big_int (Big_int_Z.shift_left_big_int p 1))
+    ((fun p -> Big_int_Z.shift_left_big_int p 1)
+    ((fun p -> Big_int_Z.succ_big_int (Big_int_Z.shift_left_big_int p 1))
+    ((fun p -> Big_int_Z.shift_left_big_int p 1)
+    ((fun p -> Big_int_Z.shift_left_big_int p 1)
+    ((fun p -> Big_int_Z.shift_left_big_int p 1)
+    ((fun p -> Big_int_Z.shift_left_big_int p 1)
+    ((fun p -> Big_int_Z.succ_big_int (Big_int_Z.shift_left_big_int p 1))
+    Big_int_Z.unit_big_int)))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))
+  in
+  let p5 =
+    ((fun p -> Big_int_Z.succ_big_int (Big_int_Z.shift_left_big_int p 1))
+    ((fun p -> Big_int_Z.shift_left_big_int p 1)
+    ((fun p -> Big_int_Z.succ_big_int (Big_int_Z.shift_left_big_int p 1))
+    ((fun p -> Big_int_Z.shift_left_big_int p 1)
+    ((fun p -> Big_int_Z.shift_left_big_int p 1)
+    ((fun p -> Big_int_Z.shift_left_big_int p 1)
+    ((fun p -> Big_int_Z.succ_big_int (Big_int_Z.shift_left_big_int p 1))
+    ((fun p -> Big_int_Z.succ_big_int (Big_int_Z.shift_left_big_int p 1))
+    ((fun p -> Big_int_Z.succ_big_int (Big_int_Z.shift_left_big_int p 1))
+    ((fun p -> Big_int_Z.succ_big_int (Big_int_Z.shift_left_big_int p 1))
+    ((fun p -> Big_int_Z.succ_big_int (Big_int_Z.shift_left_big_int p 1))
+    ((fun p -> Big_int_Z.shift_left_big_int p 1)
+    ((fun p -> Big_int_Z.shift_left_big_int p 1)
+    ((fun p -> Big_int_Z.succ_big_int (Big_int_Z.shift_left_big_int p 1))
+    ((fun p -> Big_int_Z.succ_big_int (Big_int_Z.shift_left_big_int p 1))
+    ((fun p -> Big_int_Z.shift_left_big_int p 1)
+    ((fun p -> Big_int_Z.shift_left_big_int p 1)
+    ((fun p -> Big_int_Z.succ_big_int (Big_int_Z.shift_left_big_int p 1))
+    ((fun p -> Big_int_Z.succ_big_int (Big_int_Z.shift_left_big_int p 1))
+    ((fun p -> Big_int_Z.shift_left_big_int p 1)
+    ((fun p -> Big_int_Z.succ_big_int (Big_int_Z.shift_left_big_int p 1))
+    ((fun p -> Big_int_Z.shift_left_big_int p 1)
+    ((fun p -> Big_int_Z.succ_big_int (Big_int_Z.shift_left_big_int p 1))
+    ((fun p -> Big_int_Z.shift_left_big_int p 1)
+    ((fun p -> Big_int_Z.shift_left_big_int p 1)
+    ((fun p -> Big_int_Z.succ_big_int (Big_int_Z.shift_left_big_int p 1))
+    ((fun p -> Big_int_Z.succ_big_int (Big_int_Z.shift_left_big_int p 1))
+    ((fun p -> Big_int_Z.shift_left_big_int p 1)
+    ((fun p -> Big_int_Z.succ_big_int (Big_int_Z.shift_left_big_int p 1))
+    ((fun p -> Big_int_Z.shift_left_big_int p 1)
+    ((fun p -> Big_int_Z.shift_left_big_int p 1)
+    ((fun p -> Big_int_Z.shift_left_big_int p 1)
+    ((fun p -> Big_int_Z.succ_big_int (Big_int_Z.shift_left_big_int p 1))
+    ((fun p -> Big_int_Z.succ_big_int (Big_int_Z.shift_left_big_int p 1))
+    ((fun p -> Big_int_Z.succ_big_int (Big_int_Z.shift_left_big_int p 1))
+    ((fun p -> Big_int_Z.succ_big_int (Big_int_Z.shift_left_big_int p 1))
+    ((fun p -> Big_int_Z.shift_left_big_int p 1)
+    ((fun p -> Big_int_Z.succ_big_int (Big_int_Z.shift_left_big_int p 1))
+    ((fun p -> Big_int_Z.shift_left_big_int p 1)
+    ((fun p -> Big_int_Z.shift_left_big_int p 1)
+    ((fun p -> Big_int_Z.succ_big_int (Big_int_Z.shift_left_big_int p 1))
+    ((fun p -> Big_int_Z.succ_big_int (Big_int_Z.shift_left_big_int p 1))
+    ((fun p -> Big_int_Z.shift_left_big_int p 1)
+    ((fun p -> Big_int_Z.succ_big_int (Big_int_Z.shift_left_big_int p 1))
+    ((fun p -> Big_int_Z.shift_left_big_int p 1)
+    ((fun p -> Big_int_Z.succ_big_int (Big_int_Z.shift_left_big_int p 1))
+    ((fun p -> Big_int_Z.succ_big_int (Big_int_Z.shift_left_big_int p 1))
+    ((fun p -> Big_int_Z.succ_big_int (Big_int_Z.shift_left_big_int p 1))
+    ((fun p -> Big_int_Z.shift_left_big_int p 1)
+    ((fun p -> Big_int_Z.shift_left_big_int p 1)
+    ((fun p -> Big_int_Z.succ_big_int (Big_int_Z.shift_left_big_int p 1))
+    ((fun p -> Big_int_Z.shift_left_big_int p 1)
+    ((fun p -> Big_int_Z.succ_big_int (Big_int_Z.shift_left_big_int p 1))
+    ((fun p -> Big_int_Z.shift_left_big_int p 1)
+    ((fun p -> Big_int_Z.succ_big_int (Big_int_Z.shift_left_big_int p 1))
+    ((fun p -> Big_int_Z.succ_big_int (Big_int_Z.shift_left_big_int p 1))
+    ((fun p -> Big_int_Z.succ_big_int (Big_int_Z.shift_left_big_int p 1))
+    ((fun p -> Big_int_Z.succ_big_int (Big_int_Z.shift_left_big_int p 1))
+    ((fun p -> Big_int_Z.succ_big_int (Big_int_Z.shift_left_big_int p 1))
+    ((fun p -> Big_int_Z.shift_left_big_int p 1)
+    ((fun p -> Big_int_Z.shift_left_big_int p 1)
+    Big_int_Z.unit_big_int)))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))
+  in
+  let acc =
+    fold_left (fun acc lane ->
+      u64
+        (Z.mul
+          (rotl64 (u64 (Z.add acc (Z.mul (u64 lane) p2)))
+            ((fun p -> Big_int_Z.succ_big_int (Big_int_Z.shift_left_big_int p 1))
+            ((fun p -> Big_int_Z.succ_big_int (Big_int_Z.shift_left_big_int p 1))
+            ((fun p -> Big_int_Z.succ_big_int (Big_int_Z.shift_left_big_int p 1))
+            ((fun p -> Big_int_Z.succ_big_int (Big_int_Z.shift_left_big_int p 1))
+            Big_int_Z.unit_big_int)))))
+          p1))
+      hs p5
+  in
+  let acc0 =
+    u64
+      (Z.add acc
+        (Z.coq_lxor (Z.of_nat (length hs))
+          (Z.coq_lxor p5
+            ((fun p -> Big_int_Z.succ_big_int (Big_int_Z.shift_left_big_int p 1))
+            ((fun p -> Big_int_Z.succ_big_int (Big_int_Z.shift_left_big_int p 1))
+            ((fun p -> Big_int_Z.shift_left_big_int p 1)
+            ((fun p -> Big_int_Z.shift_left_big_int p 1)
+            ((fun p -> Big_int_Z.succ_big_int (Big_int_Z.shift_left_big_int p 1))
+            ((fun p -> Big_int_Z.succ_big_int (Big_int_Z.shift_left_big_int p 1))
+            ((fun p -> Big_int_Z.succ_big_int (Big_int_Z.shift_left_big_int p 1))
+            ((fun p -> Big_int_Z.shift_left_big_int p 1)
+            ((fun p -> Big_int_Z.succ_big_int (Big_int_Z.shift_left_big_int p 1))
+            ((fun p -> Big_int_Z.succ_big_int (Big_int_Z.shift_left_big_int p 1))
+            ((fun p -> Big_int_Z.shift_left_big_int p 1)
+            ((fun p -> Big_int_Z.shift_left_big_int p 1)
+            ((fun p -> Big_int_Z.succ_big_int (Big_int_Z.shift_left_big_int p 1))
+            ((fun p -> Big_int_Z.shift_left_big_int p 1)
+            ((fun p -> Big_int_Z.succ_big_int (Big_int_Z.shift_left_big_int p 1))
+            ((fun p -> Big_int_Z.succ_big_int (Big_int_Z.shift_left_big_int p 1))
+            ((fun p -> Big_int_Z.succ_big_int (Big_int_Z.shift_left_big_int p 1))
+            ((fun p -> Big_int_Z.shift_left_big_int p 1)
+            ((fun p -> Big_int_Z.succ_big_int (Big_int_Z.shift_left_big_int p 1))
+            ((fun p -> Big_int_Z.shift_left_big_int p 1)
+            ((fun p -> Big_int_Z.succ_big_int (Big_int_Z.shift_left_big_int p 1))
+            Big_int_Z.unit_big_int))))))))))))))))))))))))
+  in
+  if Z.eqb acc0 (Z.sub m64 Big_int_Z.unit_big_int)
+  then ((fun p -> Big_int_Z.shift_left_big_int p 1)
+         ((fun p -> Big_int_Z.shift_left_big_int p 1)
+         ((fun p -> Big_int_Z.succ_big_int (Big_int_Z.shift_left_big_int p 1))
+         ((fun p -> Big_int_Z.shift_left_big_int p 1)
+         ((fun p -> Big_int_Z.succ_big_int (Big_int_Z.shift_left_big_int p 1))
+         ((fun p -> Big_int_Z.shift_left_big_int p 1)
+         ((fun p -> Big_int_Z.succ_big_int (Big_int_Z.shift_left_big_int p 1))
+         ((fun p -> Big_int_Z.succ_big_int (Big_int_Z.shift_left_big_int p 1))
+         ((fun p -> Big_int_Z.succ_big_int (Big_int_Z.shift_left_big_int p 1))
+         ((fun p -> Big_int_Z.succ_big_int (Big_int_Z.shift_left_big_int p 1))
+         ((fun p -> Big_int_Z.shift_left_big_int p 1)
+         ((fun p -> Big_int_Z.succ_big_int (Big_int_Z.shift_left_big_int p 1))
+         ((fun p -> Big_int_Z.shift_left_big_int p 1)
+         ((fun p -> Big_int_Z.shift_left_big_int p 1)
+         ((fun p -> Big_int_Z.succ_big_int (Big_int_Z.shift_left_big_int p 1))
+         ((fun p -> Big_int_Z.shift_left_big_int p 1)
+         ((fun p -> Big_int_Z.shift_left_big_int p 1)
+         ((fun p -> Big_int_Z.succ_big_int (Big_int_Z.shift_left_big_int p 1))
+         ((fun p -> Big_int_Z.shift_left_big_int p 1)
+         ((fun p -> Big_int_Z.succ_big_int (Big_int_Z.shift_left_big_int p 1))
+         ((fun p -> Big_int_Z.shift_left_big_int p 1)
+         ((fun p -> Big_int_Z.succ_big_int (Big_int_Z.shift_left_big_int p 1))
+         ((fun p -> Big_int_Z.shift_left_big_int p 1)
+         ((fun p -> Big_int_Z.shift_left_big_int p 1)
+         ((fun p -> Big_int_Z.shift_left_big_int p 1)
+         ((fun p -> Big_int_Z.shift_left_big_int p 1)
+         ((fun p -> Big_int_Z.succ_big_int (Big_int_Z.shift_left_big_int p 1))
+         ((fun p -> Big_int_Z.succ_big_int (Big_int_Z.shift_left_big_int p 1))
+         ((fun p -> Big_int_Z.succ_big_int (Big_int_Z.shift_left_big_int p 1))
+         ((fun p -> Big_int_Z.shift_left_big_int p 1)
+         Big_int_Z.unit_big_int))))))))))))))))))))))))))))))
+  else signed64 acc0
+
+(** val hash_val :
+    program -> int -> heap -> value -> Big_int_Z.big_int option **)
+
+let rec hash_val p d h v =
+  (fun fO fS n -> if n=0 then fO () else fS (n-1))
+    (fun _ -> None)
+    (fun d' ->
+    match v with
+    | VInt n0 -> Some (hash_z n0)
+    | VBool b ->
+      Some (if b then Big_int_Z.unit_big_int else Big_int_Z.zero_big_int)
+    | VStr s -> Some (hash_str s)
+    | VFloat f -> hash_float p f
+    | VTuple vs ->
+      let hs = map (hash_val p d' h) vs in
+      if forallb (fun o -> match o with
+                           | Some _ -> true
+                           | None -> false) hs
+      then Some
+             (hash_tuple
+               (flat_map (fun o ->
+                 match o with
+                 | Some z0 -> z0 :: []
+                 | None -> []) hs))
+      else None
+    | VBytes bs -> Some (hash_bytes bs)
+    | _ -> None)
+    d
+
 (** val sort_failed : heap -> ('a1 -> value) -> 'a1 list -> 'a2 outcome **)
 
 let sort_failed h _ _ =
@@ -24015,9 +25366,9 @@ let eval_prim p op vs h =
      | v :: l ->
        (match l with
         | [] ->
-          (match as_int v with
+          (match hash_val p depth h v with
            | Some n0 -> Ok ((VInt n0), h)
-           | None -> Ok ((VInt Big_int_Z.zero_big_int), h))
+           | None -> Stuck)
         | _ :: _ -> Stuck))
   | PId ->
     (match vs with

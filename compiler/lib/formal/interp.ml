@@ -908,7 +908,11 @@ and builtin env ctx pre (x : expr) (b : builtin) args order =
   | Round, _ -> p F.PRound
   | RoundDigits _, _ -> p F.PRound
   | DivMod _, _ -> p F.PDivmod
-  | Hash TInt, _ -> p F.PHash
+  | Hash t, _ when (let rec plain (t : ty) = match t with
+                     | TInt | TBool | TFloat | TStr | TBytes -> true
+                     | TTuple ts -> List.for_all plain ts
+                     | TTupleOf t -> plain t
+                     | _ -> false in plain t) -> p F.PHash   (* CPython's (Prims.hash_val) *)
   | AnyBox, [ a ] -> expr env ctx pre a
   | AnyIs TInt, [ a ] -> let v = spill ctx pre (expr env ctx pre a) in F.Or (type_test env TInt v, type_test env TBool v)
   | AnyIs t, [ a ] -> let v = spill ctx pre (expr env ctx pre a) in type_test env t v
@@ -1132,16 +1136,28 @@ and builtin env ctx pre (x : expr) (b : builtin) args order =
   | PowMod, [ _; _; _ ] -> (
     match vs () with
     | [ a; b; m ] ->
-      (* pow(a, b, m), b >= 0: square and multiply; a negative b (a modular inverse) is not
-         modelled *)
+      (* pow(a, b, m): square and multiply; a negative b with the inverse of a modulo |m| (the
+         extended Euclid), CPython's ValueError when there is none *)
       let a = spill ctx pre a and b = spill ctx pre b and m = spill ctx pre m in
       let r = fresh ctx and base = fresh ctx and e = fresh ctx in
       let bin op x y = xp (F.PBin op) [ x; y ] in
       push pre (F.If (xp (F.PCmp F.Eq0) [ m; int 0 ], [ raise_ (new_exc "ValueError" [ str "pow() 3rd argument cannot be 0" ]) ], []));
-      push pre (F.If (xp (F.PCmp F.Lt0) [ b; int 0 ], [ F.ExprStmt (F.Neg (F.Bool true)) ], []));
       push pre (F.Assign (r, int 1));
       push pre (F.Assign (base, bin F.Mod a m));
       push pre (F.Assign (e, b));
+      let mm = fresh ctx and or_ = fresh ctx and rr = fresh ctx and os = fresh ctx and ss = fresh ctx and q = fresh ctx and t = fresh ctx in
+      let l x = F.Local x in
+      push pre (F.If (xp (F.PCmp F.Lt0) [ b; int 0 ],
+                      [ F.Assign (mm, xp F.PAbs [ m ]);
+                        F.Assign (or_, bin F.Mod a (l mm)); F.Assign (rr, l mm); F.Assign (os, int 1); F.Assign (ss, int 0);
+                        F.While (xp (F.PCmp F.NotEq) [ l rr; int 0 ],
+                                 [ F.Assign (q, bin F.FloorDiv (l or_) (l rr));
+                                   F.Assign (t, l rr); F.Assign (rr, bin F.Sub (l or_) (bin F.Mult (l q) (l rr))); F.Assign (or_, l t);
+                                   F.Assign (t, l ss); F.Assign (ss, bin F.Sub (l os) (bin F.Mult (l q) (l ss))); F.Assign (os, l t) ]);
+                        F.If (xp (F.PCmp F.NotEq) [ l or_; int 1 ],
+                              [ raise_ (new_exc "ValueError" [ str "base is not invertible for the given modulus" ]) ], []);
+                        F.Assign (base, bin F.Mod (bin F.Mod (l os) (l mm)) m);
+                        F.Assign (e, xp F.PNeg [ b ]) ], []));
       push pre (F.While (xp (F.PCmp F.Gt0) [ F.Local e; int 0 ],
                          [ F.If (xp (F.PCmp F.Eq0) [ bin F.BitAnd (F.Local e) (int 1); int 1 ],
                                  [ F.Assign (r, bin F.Mod (bin F.Mult (F.Local r) (F.Local base)) m) ], []);
@@ -1578,7 +1594,7 @@ and runtime env ctx pre (x : expr) (b : builtin) args order vs =
     (match recv_ty with
      | TBytes | TByteArray ->
        if not (List.mem m [ "index"; "append"; "extend"; "pop"; "insert"; "remove"; "clear"; "reverse"; "copy"; "slice"; "set_slice"; "erase_slice";
-                            "decode_utf8"; "decode_ascii"; "decode_latin1"; "decode_named"; "contains"; "hex" ]) then outside "the bytes method %s" m
+                            "decode_utf8"; "decode_ascii"; "decode_latin1"; "decode_named"; "contains"; "hex"; "to_list" ]) then outside "the bytes method %s" m
      | _ -> ());
     match (m, recv_ty, xs) with
     | "contains", (TBytes | TByteArray), [ b; x ] -> xp F.PContains [ x; b ]
@@ -1603,6 +1619,7 @@ and runtime env ctx pre (x : expr) (b : builtin) args order vs =
     | ("find" | "rfind" | "index" | "rindex"), TStr, s :: t :: range ->
       str_find ctx pre ~rev:(m = "rfind" || m = "rindex") ~must:(m = "index" || m = "rindex") s t range
     | "chars", TStr, [ s ] -> xp F.PListOf [ s ]
+    | "to_list", (TBytes | TByteArray), [ b ] -> xp F.PListOf [ b ]   (* its byte values *)
     | "count", _, [ c; v ] -> xp F.PCount [ c; v ]
     | "count", TStr, s :: t :: (([ _ ] | [ _; _ ]) as range) ->
       (* s[start:end].count(t), but 0 where start is past the end (CPython's, even of "") *)

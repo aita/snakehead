@@ -436,6 +436,117 @@ Definition dict_put (p : program) (h : heap) (kvs : list value) (k v : value) : 
   | None => kvs ++ [k; v]
   end.
 
+(** ** CPython's [hash] (64-bit, PYTHONHASHSEED=0) *)
+
+Local Open Scope Z_scope.
+
+Definition m64 : Z := 2 ^ 64.
+Definition u64 (x : Z) : Z := Z.modulo x m64.
+Definition rotl64 (x : Z) (n : Z) : Z := u64 (Z.lor (Z.shiftl x n) (Z.shiftr x (64 - n))).
+Definition signed64 (x : Z) : Z := if Z.leb (2 ^ 63) x then x - m64 else x.
+Definition hash_fix (r : Z) : Z := if Z.eqb r (-1) then -2 else r.
+
+(** an int's: its value modulo the prime 2^61 - 1, with its sign *)
+Definition hash_mod : Z := 2 ^ 61 - 1.
+Definition hash_z (n : Z) : Z :=
+  let r := Z.modulo (Z.abs n) hash_mod in hash_fix (if Z.ltb n 0 then - r else r).
+
+(** a finite float's: the rational m / 2^k it is, m times 2^-k modulo the prime (2^61 is 1
+    there); infinities 314159 and its negation; a nan's is its object's, not modelled *)
+Fixpoint float_frac (p : program) (fuel : nat) (f : float) (k : Z) : option (Z * Z) :=
+  match fuel with
+  | O => None
+  | S fuel' =>
+    match float_trunc (rt p) f with
+    | Some z => if PrimFloat.eqb (float_of_z (rt p) z) f then Some (z, k)
+                else float_frac p fuel' (PrimFloat.mul f (float_of_z (rt p) 2)) (k + 1)
+    | None => None
+    end
+  end.
+Definition hash_float (p : program) (f : float) : option Z :=
+  if negb (PrimFloat.eqb f f) then None
+  else if PrimFloat.eqb f (PrimFloat.div (float_of_z (rt p) 1) fzero) then Some 314159
+  else if PrimFloat.eqb f (PrimFloat.div (float_of_z (rt p) (-1)) fzero) then Some (-314159)
+  else match float_frac p 1200%nat f 0 with
+       | Some (z, k) =>
+         let e := Z.modulo (61 - Z.modulo k 61) 61 in
+         let r := Z.modulo (Z.modulo (Z.abs z) hash_mod * 2 ^ e) hash_mod in
+         Some (hash_fix (if Z.ltb z 0 then - r else r))
+       | None => None
+       end.
+
+(** SipHash-1-3 with a zero key over bytes, as CPython hashes a str's code units and a bytes *)
+Definition sip_round (v : Z * Z * Z * Z) : Z * Z * Z * Z :=
+  let '(v0, v1, v2, v3) := v in
+  let v0 := u64 (v0 + v1) in let v1 := rotl64 v1 13 in let v1 := Z.lxor v1 v0 in let v0 := rotl64 v0 32 in
+  let v2 := u64 (v2 + v3) in let v3 := rotl64 v3 16 in let v3 := Z.lxor v3 v2 in
+  let v0 := u64 (v0 + v3) in let v3 := rotl64 v3 21 in let v3 := Z.lxor v3 v0 in
+  let v2 := u64 (v2 + v1) in let v1 := rotl64 v1 17 in let v1 := Z.lxor v1 v2 in let v2 := rotl64 v2 32 in
+  (v0, v1, v2, v3).
+Fixpoint le_word (bs : list nat) : Z :=
+  match bs with [] => 0 | b :: r => Z.lor (Z.of_nat b) (Z.shiftl (le_word r) 8) end.
+Fixpoint sip_blocks (fuel : nat) (v : Z * Z * Z * Z) (bs : list nat) (len : Z) : Z :=
+  match fuel with
+  | O => 0
+  | S fuel' =>
+    if Nat.leb 8%nat (length bs) then
+      let m := le_word (firstn 8%nat bs) in
+      let '(v0, v1, v2, v3) := v in
+      let '(v0, v1, v2, v3) := sip_round (v0, v1, v2, Z.lxor v3 m) in
+      sip_blocks fuel' (Z.lxor v0 m, v1, v2, v3) (skipn 8%nat bs) len
+    else
+      let b := Z.lor (Z.shiftl (Z.modulo len 256) 56) (le_word bs) in
+      let '(v0, v1, v2, v3) := v in
+      let '(v0, v1, v2, v3) := sip_round (v0, v1, v2, Z.lxor v3 b) in
+      let v := (Z.lxor v0 b, v1, Z.lxor v2 255, v3) in
+      let '(v0, v1, v2, v3) := sip_round (sip_round (sip_round v)) in
+      Z.lxor (Z.lxor v0 v1) (Z.lxor v2 v3)
+  end.
+Definition hash_bytes (bs : list nat) : Z :=
+  match bs with
+  | [] => 0
+  | _ => hash_fix (signed64 (sip_blocks (S (length bs)) (8317987319222330741, 7237128888997146477,
+                                                         7816392313619706465, 8387220255154660723)
+                                       bs (Z.of_nat (length bs))))
+  end.
+(** a str's code units, each in its widest one's size (1, 2 or 4 bytes, little-endian) *)
+Definition hash_str (s : list nat) : Z :=
+  let w := Z.of_nat (fold_left Nat.max s 0%nat) in
+  let byte (c : Z) (k : Z) := Z.to_nat (Z.modulo (Z.shiftr c (8 * k)) 256) in
+  let unit (c : nat) := let c := Z.of_nat c in
+                        if Z.ltb w 256 then [byte c 0]
+                        else if Z.ltb w 65536 then [byte c 0; byte c 1]
+                        else [byte c 0; byte c 1; byte c 2; byte c 3] in
+  hash_bytes (flat_map unit s).
+
+(** a tuple's: CPython's xxHash-like combination of its items' *)
+Definition hash_tuple (hs : list Z) : Z :=
+  let p1 := 11400714785074694791 in let p2 := 14029467366897019727 in let p5 := 2870177450012600261 in
+  let acc := fold_left (fun acc lane => u64 (rotl64 (u64 (acc + u64 lane * p2)) 31 * p1)) hs p5 in
+  let acc := u64 (acc + Z.lxor (Z.of_nat (length hs)) (Z.lxor p5 3527539)) in
+  if Z.eqb acc (m64 - 1) then 1546275796 else signed64 acc.
+
+Fixpoint hash_val (p : program) (d : nat) (h : heap) (v : value) {struct d} : option Z :=
+  match d with
+  | O => None
+  | S d' =>
+    match v with
+    | VBool b => Some (if b then 1 else 0)
+    | VInt n => Some (hash_z n)
+    | VFloat f => hash_float p f
+    | VStr s => Some (hash_str s)
+    | VBytes bs => Some (hash_bytes bs)
+    | VTuple vs =>
+      let hs := map (hash_val p d' h) vs in
+      if forallb (fun o => match o with Some _ => true | None => false end) hs
+      then Some (hash_tuple (flat_map (fun o => match o with Some z => [z] | None => [] end) hs))
+      else None
+    | _ => None
+    end
+  end.
+
+Local Close Scope Z_scope.
+
 (** A sort that met items it cannot order: CPython's TypeError. *)
 Definition sort_failed {A B : Type} (h : heap) (key : A -> value) (xs : list A) : outcome B :=
   err TypeError "'<' not supported between instances" h.
@@ -1675,7 +1786,7 @@ Definition eval_prim (p : program) (op : prim) (vs : list value) (h : heap) : ou
       end
     | None => Stuck
     end
-  | PHash, [v] => match as_int v with Some n => Ok (VInt n, h) | None => Ok (VInt 0, h) end
+  | PHash, [v] => match hash_val p depth h v with Some n => Ok (VInt n, h) | None => Stuck end
   | PId, [v] => match v with VRef l => Ok (VInt (Z.of_nat l), h) | _ => Ok (VInt 0, h) end
   | PFormat, [v; VStr spec] =>
     let r := match v with

@@ -957,6 +957,46 @@ val dedup : program -> heap -> value list -> value list -> value list
 
 val dict_put : program -> heap -> value list -> value -> value -> value list
 
+val m64 : Big_int_Z.big_int
+
+val u64 : Big_int_Z.big_int -> Big_int_Z.big_int
+
+val rotl64 : Big_int_Z.big_int -> Big_int_Z.big_int -> Big_int_Z.big_int
+
+val signed64 : Big_int_Z.big_int -> Big_int_Z.big_int
+
+val hash_fix : Big_int_Z.big_int -> Big_int_Z.big_int
+
+val hash_mod : Big_int_Z.big_int
+
+val hash_z : Big_int_Z.big_int -> Big_int_Z.big_int
+
+val float_frac :
+  program -> int -> float -> Big_int_Z.big_int ->
+  (Big_int_Z.big_int * Big_int_Z.big_int) option
+
+val hash_float : program -> float -> Big_int_Z.big_int option
+
+val sip_round :
+  (((Big_int_Z.big_int * Big_int_Z.big_int) * Big_int_Z.big_int) * Big_int_Z.big_int)
+  ->
+  ((Big_int_Z.big_int * Big_int_Z.big_int) * Big_int_Z.big_int) * Big_int_Z.big_int
+
+val le_word : int list -> Big_int_Z.big_int
+
+val sip_blocks :
+  int ->
+  (((Big_int_Z.big_int * Big_int_Z.big_int) * Big_int_Z.big_int) * Big_int_Z.big_int)
+  -> int list -> Big_int_Z.big_int -> Big_int_Z.big_int
+
+val hash_bytes : int list -> Big_int_Z.big_int
+
+val hash_str : int list -> Big_int_Z.big_int
+
+val hash_tuple : Big_int_Z.big_int list -> Big_int_Z.big_int
+
+val hash_val : program -> int -> heap -> value -> Big_int_Z.big_int option
+
 val sort_failed : heap -> ('a1 -> value) -> 'a1 list -> 'a2 outcome
 
 val sort_vals :
