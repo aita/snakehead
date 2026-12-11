@@ -445,6 +445,10 @@ let range_step (start : expr) step =
 let causes_global env =
   global env { (Semantic.Check.new_var "$causes" (TDict (TNone, TNone))) with vglobal = Some "$" }
 
+(* each exception's __notes__ (add_note), by identity *)
+let notes_global env =
+  global env { (Semantic.Check.new_var "$notes" (TDict (TNone, TNone))) with vglobal = Some "$" }
+
 (* CPython's __context__: the exceptions being handled (a stack, innermost last) and the context
    each exception got, by identity; kept only by a program that reads __context__. *)
 let track_context = ref false
@@ -1310,6 +1314,35 @@ and runtime env ctx pre (x : expr) (b : builtin) args order vs =
         let e = spill ctx pre e in
         push pre (F.ExprStmt (xp F.PSetItem [ F.Global (causes_global env); e; c ]));
         e
+      | "snakehead::handling", [] when !track_context ->
+        let st = F.Global (handling_global env) in
+        F.IfExp (xp (F.PCmp F.Gt0) [ xp F.PLen [ st ]; int 0 ], xp F.PGetItem [ st; int (-1) ], F.None_)
+      | "snakehead::exception_add_note", [ e; n ] ->
+        let e = spill ctx pre e and n = spill ctx pre n in
+        let notes = F.Global (notes_global env) in
+        push pre (F.If (xp F.PContains [ e; notes ], [], [ F.ExprStmt (xp F.PSetItem [ notes; e; F.ListLit (F.TNone, []) ]) ]));
+        push pre (F.ExprStmt (xp F.PAppend [ xp F.PGetItem [ notes; e ]; n ]));
+        F.None_
+      | "snakehead::exception_notes", [ e ] ->
+        let e = spill ctx pre e in
+        let notes = F.Global (notes_global env) in
+        push pre (F.If (xp F.PContains [ e; notes ], [],
+                        [ raise_ (new_exc "AttributeError" [ F.Format [ str "'"; xp F.PTypeName [ e ]; str "' object has no attribute '__notes__'" ] ]) ]));
+        xp F.PGetItem [ notes; e ]
+      | "snakehead::with_traceback", [ e; tb ] ->
+        (* with None: e itself; a traceback object is not modelled *)
+        let e = spill ctx pre e in
+        push pre (F.If (xp F.PIs [ tb; F.None_ ], [], [ F.ExprStmt (F.Neg (F.Bool true)) ]));
+        e
+      | "snakehead::list_as_floats", [ l ] ->
+        let src = fresh ctx and out = fresh ctx and it = fresh ctx and k = fresh ctx in
+        push pre (F.Assign (src, xp F.PListOf [ l ]));
+        push pre (F.Assign (out, F.ListLit (F.TNone, [])));
+        push pre (F.Assign (k, int 0));
+        push pre (F.ListLoop (it, src, k, [ F.ExprStmt (xp F.PAppend [ F.Local out; xp F.PToFloat [ F.Local it ] ]) ]));
+        F.Local out
+      | "snakehead::frozenset_isdisjoint", [ a; b ] ->
+        xp (F.PCmp F.Eq0) [ xp F.PLen [ xp (F.PBin F.BitAnd) [ a; b ] ]; int 0 ]
       | "snakehead::exception_cause", [ e ] -> xp F.PDGet [ F.Global (causes_global env); e; F.None_ ]
       | "snakehead::exception_suppress_context", [ e ] ->
         (* set by raise ... from (a cause given, None too) *)
@@ -1511,6 +1544,24 @@ and runtime env ctx pre (x : expr) (b : builtin) args order vs =
         | ("floor" | "ceil" | "trunc"), [ a ] ->
           let k = match n with "floor" -> 15 | "ceil" -> 16 | _ -> 22 in
           if x.ty = TInt then xp F.PIntOf [ xp (F.PFloatOp k) [ xp F.PToFloat [ a ] ] ] else xp (F.PFloatOp k) [ a ]
+        | "fma", [ a; b; c ] ->
+          (* x * y + z rounded once; CPython's ValueError for a nan from numbers, OverflowError
+             for an infinity from finite ones *)
+          let fs = List.map (fun v -> spill ctx pre (xp F.PToFloat [ v ])) [ a; b; c ] in
+          let r = spill ctx pre (xp (F.PFloatOp 28) fs) in
+          let nan v = xp (F.PCmp F.NotEq) [ v; v ] in
+          let inf v = xp (F.PCmp F.Eq0) [ xp F.PAbs [ v ]; F.X (F.XFloat Float.infinity, []) ] in
+          let any f = List.fold_left (fun acc v -> F.Or (acc, f v)) (F.Bool false) fs in
+          push pre (F.If (F.And (nan r, xp F.PNot [ any nan ]), [ raise_ (new_exc "ValueError" [ str "invalid operation in fma" ]) ], []));
+          push pre (F.If (F.And (inf r, xp F.PNot [ F.Or (any nan, any inf) ]), [ raise_ (new_exc "OverflowError" [ str "overflow in fma" ]) ], []));
+          r
+        | "gamma", [ a ] ->
+          (* only its poles: 0 and the negative integers, CPython 3.14's ValueError *)
+          let v = spill ctx pre (xp F.PToFloat [ a ]) in
+          let pole = F.And (xp (F.PCmp F.LtE) [ v; F.X (F.XFloat 0.0, []) ], xp (F.PCmp F.Eq0) [ xp (F.PFloatOp 15) [ v ]; v ]) in
+          push pre (F.If (pole, [ raise_ (new_exc "ValueError" [ F.Format [ str "expected a noninteger or positive integer, got "; F.X (F.XShow true, [ v ]) ] ]) ],
+                          [ F.ExprStmt (F.Neg (F.Bool true)) ]));
+          F.None_
         | ("isnan" | "isinf" | "isfinite"), [ a ] ->
           let t = spill ctx pre (xp F.PToFloat [ a ]) in
           let nan = xp (F.PCmp F.NotEq) [ t; t ] in
@@ -1910,6 +1961,11 @@ and stmt env ctx (s : stmt) : F.stmt list =
   | Raise (None, None) -> (
     match ctx.handlers with
     | h :: _ -> [ raise_ (F.Local h) ]
+    | [] when !track_context ->
+      (* the innermost exception being handled, from a function a handler called *)
+      let st = F.Global (handling_global env) in
+      [ F.If (xp (F.PCmp F.Gt0) [ xp F.PLen [ st ]; int 0 ], [ raise_ (xp F.PGetItem [ st; int (-1) ]) ],
+              [ raise_ (new_exc "RuntimeError" [ str "No active exception to reraise" ]) ]) ]
     | [] -> [ raise_ (F.X (F.XCurExc, [])) ])
   | Try (b, hs, o, f) ->
     let handler (h : handler) =
@@ -2821,11 +2877,20 @@ type outcome = Finished | Raised of string * int  (* the exception's text (stder
 let run (p : program) : string * outcome =
   let buf = Buffer.create 256 in
   track_order := !Hir.program_reflects;
-  (* __context__ is read only by name: a program without it needs no record *)
+  (* __context__ (and sys.exception(), the exception being handled) is read only by name: a
+     program without them needs no record *)
   track_context := List.exists (fun (m : module_) ->
       let n = String.length m.source in
-      let rec has i = i + 11 <= n && (String.sub m.source i 11 = "__context__" || has (i + 1)) in
-      has 0) p.modules;
+      let rec has w i = let k = String.length w in i + k <= n && (String.sub m.source i k = w || has w (i + 1)) in
+      has "__context__" 0 || has "exception()" 0 || has "exc_info()" 0) p.modules
+    || (* a bare raise outside an except clause: it raises the exception being handled then *)
+    (let rec bare (b : stmt list) = List.exists (fun (s : stmt) ->
+         match s.s with
+         | Raise (None, None) -> true
+         | Try (b, _, o, f) -> bare b || bare o || bare f
+         | _ -> List.exists bare (sub_blocks s)) b in
+     List.exists (fun (f : func) -> bare f.body) (program_funcs p)
+     || List.exists (fun (c : cls) -> List.exists (fun (m : meth) -> bare m.mbody) c.methods) (program_classes p));
   let result =
     try
       let entry = match List.find_opt (fun (f : func) -> f.name = "$start") (program_funcs p) with
@@ -2876,7 +2941,7 @@ let run (p : program) : string * outcome =
         env.next <- entry + 1;
         env.funcs <- (entry, { F.fparams = []; fextra = []; fret = F.TNone;
                                fbody = F.SetGlobal (d, int 0) :: List.map (fun (_, g) -> F.SetGlobal (g, F.Bool false)) env.guards
-                                       @ enum_inits @ [ F.SetGlobal (causes_global env, xp F.PDict []) ]
+                                       @ enum_inits @ [ F.SetGlobal (causes_global env, xp F.PDict []); F.SetGlobal (notes_global env, xp F.PDict []) ]
                                        @ (if !track_context then [ F.SetGlobal (handling_global env, xp F.PList []);
                                                                   F.SetGlobal (contexts_global env, xp F.PDict []) ] else [])
                                        @ [ F.ExprStmt (F.Call (F.Func start, [])) ] }) :: env.funcs;
