@@ -260,7 +260,7 @@ Inductive prim : Type :=
 | PAppend | PPop | PInsert | PExtend | PRemove | PIndexOf | PCount | PClear | PCopy
 | PReverse | PSort
 (* dict and set methods *)
-| PKeys | PValues | PItems | PDGet | PDPop | PSetDefault | PUpdate | PPopItem
+| PKeys | PValues | PItems | PDGet | PDPop | PSetDefault | PUpdate | PPopItem | PDictMeta | PDictEntry
 | PAdd | PDiscard | PSRemove | PUnion | PInter | PDiff | PSymDiff | PSubset | PDisjoint
 (* str methods: those that need Unicode's tables go to the runtime ([PStrOp]) *)
 | PJoin | PSplit | PRSplit | PStrip | PReplace | PFind | PStartsWith | PEndsWith | PSplitLines

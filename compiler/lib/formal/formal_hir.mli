@@ -104,6 +104,8 @@ module Nat :
 
   val modulo : int -> int -> int
 
+  val iter : int -> ('a1 -> 'a1) -> 'a1 -> 'a1
+
   val div2 : int -> int
  end
 
@@ -484,6 +486,8 @@ type prim =
 | PSetDefault
 | PUpdate
 | PPopItem
+| PDictMeta
+| PDictEntry
 | PAdd
 | PDiscard
 | PSRemove
@@ -654,10 +658,13 @@ val empty_store : store
 
 val update : store -> int -> value -> store
 
+type dmeta = { dents : bool list; dsize : int; dcsize : int; dodd : bool;
+               dver : int }
+
 type otag =
 | OClass of int
 | OList of ty
-| ODict
+| ODict of dmeta
 | OSet
 | OExc of exc
 | OBytes
@@ -974,7 +981,39 @@ val not_iterable : program -> heap -> value -> 'a1 outcome
 
 val dedup : program -> heap -> value list -> value list -> value list
 
-val dict_put : program -> heap -> value list -> value -> value -> value list
+val grow_size : int -> int -> int -> int
+
+val dm_empty : dmeta
+
+val dm_used : dmeta -> int
+
+val dm_append : dmeta -> dmeta
+
+val kill_live : bool list -> int -> bool list
+
+val dm_kill : dmeta -> int -> dmeta
+
+val dm_clear : dmeta -> dmeta
+
+val drop_last_live : bool list -> bool list
+
+val dm_popitem : dmeta -> dmeta
+
+val dm_fresh : int -> dmeta
+
+val dm_copy : dmeta -> int -> dmeta
+
+val dict_put_m :
+  program -> heap -> dmeta -> value list -> value -> value -> dmeta * value
+  list
+
+val dict_puts :
+  program -> heap -> dmeta -> value list -> (value * value) list ->
+  dmeta * value list
+
+val live_positions : bool list -> int -> int -> (int * int) list
+
+val near_live : bool list -> Big_int_Z.big_int -> bool -> (int * int) option
 
 val m64 : Big_int_Z.big_int
 
@@ -1147,6 +1186,8 @@ val put_seq :
 val seq_name : otag -> string
 
 val dict_obj : heap -> value -> (int * value list) option
+
+val dict_meta : heap -> value -> dmeta
 
 val set_obj : heap -> value -> (int * value list) option
 

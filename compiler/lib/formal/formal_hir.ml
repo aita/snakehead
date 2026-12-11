@@ -440,6 +440,14 @@ module Nat =
       (fun y' -> sub y' (snd (divmod x y' 0 y')))
       y
 
+  (** val iter : int -> ('a1 -> 'a1) -> 'a1 -> 'a1 **)
+
+  let rec iter n0 f x =
+    (fun fO fS n -> if n=0 then fO () else fS (n-1))
+      (fun _ -> x)
+      (fun n1 -> f (iter n1 f x))
+      n0
+
   (** val div2 : int -> int **)
 
   let rec div2 = fun n -> n/2
@@ -2582,6 +2590,8 @@ type prim =
 | PSetDefault
 | PUpdate
 | PPopItem
+| PDictMeta
+| PDictEntry
 | PAdd
 | PDiscard
 | PSRemove
@@ -2822,10 +2832,13 @@ let empty_store =
 let update st x v =
   Trie.add (key x) v st
 
+type dmeta = { dents : bool list; dsize : int; dcsize : int; dodd : bool;
+               dver : int }
+
 type otag =
 | OClass of int
 | OList of ty
-| ODict
+| ODict of dmeta
 | OSet
 | OExc of exc
 | OBytes
@@ -5472,12 +5485,12 @@ let rec veq p d h a b =
                             | OList _ -> eqs xs ys
                             | _ -> false)
                          | None -> false)
-                      | ODict ->
+                      | ODict _ ->
                         (match oget h m with
                          | Some o1 ->
                            let (o2, ys) = o1 in
                            (match o2 with
-                            | ODict ->
+                            | ODict _ ->
                               (&&) ((=) (length xs) (length ys))
                                 (forallb (fun kv ->
                                   existsb (fun kv' ->
@@ -5749,12 +5762,12 @@ let rec veq p d h a b =
                          | OList _ -> eqs xs ys
                          | _ -> false)
                       | None -> false)
-                   | ODict ->
+                   | ODict _ ->
                      (match oget h m with
                       | Some o1 ->
                         let (o2, ys) = o1 in
                         (match o2 with
-                         | ODict ->
+                         | ODict _ ->
                            (&&) ((=) (length xs) (length ys))
                              (forallb (fun kv ->
                                existsb (fun kv' ->
@@ -6359,7 +6372,7 @@ let type_name p h = function
           true, false)), (String ((Ascii (true, true, false, false, true,
           true, true, false)), (String ((Ascii (false, false, true, false,
           true, true, true, false)), EmptyString))))))))
-      | ODict ->
+      | ODict _ ->
         msg (String ((Ascii (false, false, true, false, false, true, true,
           false)), (String ((Ascii (true, false, false, true, false, true,
           true, false)), (String ((Ascii (true, true, false, false, false,
@@ -6927,7 +6940,7 @@ let items_of h = function
      let (o0, xs) = o in
      (match o0 with
       | OClass _ -> None
-      | ODict -> Some (map fst (pairs xs))
+      | ODict _ -> Some (map fst (pairs xs))
       | OExc _ -> None
       | _ -> Some xs)
    | None -> None)
@@ -6992,13 +7005,183 @@ let rec dedup p h acc = function
 | x :: r ->
   if existsb (veqd p h x) acc then dedup p h acc r else dedup p h (x :: acc) r
 
-(** val dict_put :
-    program -> heap -> value list -> value -> value -> value list **)
+(** val grow_size : int -> int -> int -> int **)
 
-let dict_put p h kvs k v =
+let rec grow_size fuel s need =
+  (fun fO fS n -> if n=0 then fO () else fS (n-1))
+    (fun _ -> s)
+    (fun f ->
+    if (<) s
+         (mul need (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ 0))))
+    then grow_size f (mul s (Stdlib.Int.succ (Stdlib.Int.succ 0))) need
+    else s)
+    fuel
+
+(** val dm_empty : dmeta **)
+
+let dm_empty =
+  { dents = []; dsize = 0; dcsize = 0; dodd = false; dver = 0 }
+
+(** val dm_used : dmeta -> int **)
+
+let dm_used m =
+  length (filter (fun b -> b) m.dents)
+
+(** val dm_append : dmeta -> dmeta **)
+
+let dm_append m =
+  if (<) (mul m.dsize (Stdlib.Int.succ (Stdlib.Int.succ 0)))
+       (mul (add (length m.dents) (Stdlib.Int.succ 0)) (Stdlib.Int.succ
+         (Stdlib.Int.succ (Stdlib.Int.succ 0))))
+  then let s =
+         grow_size (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+           (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+           (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+           (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+           (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+           (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+           (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+           (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+           (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+           (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+           (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+           (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+           (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+           (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+           (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+           (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+           (Stdlib.Int.succ
+           0))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))
+           (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+           (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+           0)))))))) (add (dm_used m) (Stdlib.Int.succ 0))
+       in
+       let c =
+         grow_size (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+           (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+           (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+           (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+           (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+           (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+           (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+           (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+           (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+           (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+           (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+           (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+           (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+           (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+           (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+           (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+           (Stdlib.Int.succ
+           0))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))
+           (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+           (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+           0)))))))) (dm_used m)
+       in
+       { dents = (app (repeat true (dm_used m)) (true :: [])); dsize = s;
+       dcsize = c; dodd = ((||) m.dodd (negb ((=) s c))); dver =
+       (Stdlib.Int.succ m.dver) }
+  else { dents = (app m.dents (true :: [])); dsize = m.dsize; dcsize =
+         m.dcsize; dodd = m.dodd; dver = (Stdlib.Int.succ m.dver) }
+
+(** val kill_live : bool list -> int -> bool list **)
+
+let rec kill_live bs j =
+  match bs with
+  | [] -> []
+  | b :: r ->
+    if b
+    then ((fun fO fS n -> if n=0 then fO () else fS (n-1))
+            (fun _ -> false :: r)
+            (fun j' -> true :: (kill_live r j'))
+            j)
+    else false :: (kill_live r j)
+
+(** val dm_kill : dmeta -> int -> dmeta **)
+
+let dm_kill m j =
+  { dents = (kill_live m.dents j); dsize = m.dsize; dcsize = m.dcsize; dodd =
+    m.dodd; dver = (Stdlib.Int.succ m.dver) }
+
+(** val dm_clear : dmeta -> dmeta **)
+
+let dm_clear m =
+  { dents = []; dsize = 0; dcsize = 0; dodd = false; dver = (Stdlib.Int.succ
+    m.dver) }
+
+(** val drop_last_live : bool list -> bool list **)
+
+let rec drop_last_live = function
+| [] -> []
+| b :: r -> if b then r else drop_last_live r
+
+(** val dm_popitem : dmeta -> dmeta **)
+
+let dm_popitem m =
+  { dents = (rev (drop_last_live (rev m.dents))); dsize = m.dsize; dcsize =
+    m.dcsize; dodd = true; dver = (Stdlib.Int.succ m.dver) }
+
+(** val dm_fresh : int -> dmeta **)
+
+let dm_fresh n0 =
+  Nat.iter n0 dm_append dm_empty
+
+(** val dm_copy : dmeta -> int -> dmeta **)
+
+let dm_copy m n0 =
+  let f = dm_fresh n0 in
+  { dents = f.dents; dsize = f.dsize; dcsize = f.dsize; dodd =
+  ((||) m.dodd
+    ((||)
+      ((<) (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+        (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+        0)))))))) m.dcsize)
+      ((||)
+        ((<) (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+          (Stdlib.Int.succ (Stdlib.Int.succ 0))))) n0)
+        f.dodd)));
+  dver = 0 }
+
+(** val dict_put_m :
+    program -> heap -> dmeta -> value list -> value -> value -> dmeta * value
+    list **)
+
+let dict_put_m p h m kvs k v =
   match dfind p h k kvs 0 with
-  | Some i -> set_nth kvs (Stdlib.Int.succ i) v
-  | None -> app kvs (k :: (v :: []))
+  | Some i -> (m, (set_nth kvs (Stdlib.Int.succ i) v))
+  | None -> ((dm_append m), (app kvs (k :: (v :: []))))
+
+(** val dict_puts :
+    program -> heap -> dmeta -> value list -> (value * value) list ->
+    dmeta * value list **)
+
+let dict_puts p h m kvs ps =
+  fold_left (fun acc kv ->
+    dict_put_m p h (fst acc) (snd acc) (fst kv) (snd kv)) ps (m, kvs)
+
+(** val live_positions : bool list -> int -> int -> (int * int) list **)
+
+let rec live_positions bs pos live =
+  match bs with
+  | [] -> []
+  | b :: r ->
+    if b
+    then (pos,
+           live) :: (live_positions r (Stdlib.Int.succ pos) (Stdlib.Int.succ
+                      live))
+    else live_positions r (Stdlib.Int.succ pos) live
+
+(** val near_live :
+    bool list -> Big_int_Z.big_int -> bool -> (int * int) option **)
+
+let near_live bs i back =
+  let lp = live_positions bs 0 0 in
+  if back
+  then if Z.ltb i Big_int_Z.zero_big_int
+       then None
+       else find (fun pl -> (<=) (fst pl) (Z.to_nat i)) (rev lp)
+  else find (fun pl -> (<=) (Z.to_nat i) (fst pl)) lp
 
 (** val m64 : Big_int_Z.big_int **)
 
@@ -17021,18 +17204,20 @@ let bin_op p h op a b =
                     | Some o ->
                       let (o0, xs) = o in
                       (match o0 with
-                       | ODict ->
+                       | ODict ma ->
                          (match oget h m with
                           | Some o1 ->
                             let (o2, ys) = o1 in
                             (match o2 with
-                             | ODict ->
+                             | ODict _ ->
                                (match op with
                                 | BitOr ->
-                                  newv h (ODict,
-                                    (fold_left (fun acc kv ->
-                                      dict_put p h acc (fst kv) (snd kv))
-                                      (pairs ys) xs))
+                                  let (m0, r) =
+                                    dict_puts p h
+                                      (dm_copy ma (length (pairs xs))) xs
+                                      (pairs ys)
+                                  in
+                                  newv h ((ODict m0), r)
                                 | _ -> unsupported p h op a b)
                              | _ -> unsupported p h op a b)
                           | None -> unsupported p h op a b)
@@ -17092,18 +17277,20 @@ let bin_op p h op a b =
                     | Some o ->
                       let (o0, xs) = o in
                       (match o0 with
-                       | ODict ->
+                       | ODict ma ->
                          (match oget h m with
                           | Some o1 ->
                             let (o2, ys) = o1 in
                             (match o2 with
-                             | ODict ->
+                             | ODict _ ->
                                (match op with
                                 | BitOr ->
-                                  newv h (ODict,
-                                    (fold_left (fun acc kv ->
-                                      dict_put p h acc (fst kv) (snd kv))
-                                      (pairs ys) xs))
+                                  let (m0, r) =
+                                    dict_puts p h
+                                      (dm_copy ma (length (pairs xs))) xs
+                                      (pairs ys)
+                                  in
+                                  newv h ((ODict m0), r)
                                 | _ -> unsupported p h op a b)
                              | _ -> unsupported p h op a b)
                           | None -> unsupported p h op a b)
@@ -17149,18 +17336,20 @@ let bin_op p h op a b =
                     | Some o ->
                       let (o0, xs) = o in
                       (match o0 with
-                       | ODict ->
+                       | ODict ma ->
                          (match oget h m with
                           | Some o1 ->
                             let (o2, ys) = o1 in
                             (match o2 with
-                             | ODict ->
+                             | ODict _ ->
                                (match op with
                                 | BitOr ->
-                                  newv h (ODict,
-                                    (fold_left (fun acc kv ->
-                                      dict_put p h acc (fst kv) (snd kv))
-                                      (pairs ys) xs))
+                                  let (m0, r) =
+                                    dict_puts p h
+                                      (dm_copy ma (length (pairs xs))) xs
+                                      (pairs ys)
+                                  in
+                                  newv h ((ODict m0), r)
                                 | _ -> unsupported p h op a b)
                              | _ -> unsupported p h op a b)
                           | None -> unsupported p h op a b)
@@ -17206,18 +17395,20 @@ let bin_op p h op a b =
                     | Some o ->
                       let (o0, xs) = o in
                       (match o0 with
-                       | ODict ->
+                       | ODict ma ->
                          (match oget h m with
                           | Some o1 ->
                             let (o2, ys) = o1 in
                             (match o2 with
-                             | ODict ->
+                             | ODict _ ->
                                (match op with
                                 | BitOr ->
-                                  newv h (ODict,
-                                    (fold_left (fun acc kv ->
-                                      dict_put p h acc (fst kv) (snd kv))
-                                      (pairs ys) xs))
+                                  let (m0, r) =
+                                    dict_puts p h
+                                      (dm_copy ma (length (pairs xs))) xs
+                                      (pairs ys)
+                                  in
+                                  newv h ((ODict m0), r)
                                 | _ -> unsupported p h op a b)
                              | _ -> unsupported p h op a b)
                           | None -> unsupported p h op a b)
@@ -17259,18 +17450,20 @@ let bin_op p h op a b =
                     | Some o ->
                       let (o0, xs) = o in
                       (match o0 with
-                       | ODict ->
+                       | ODict ma ->
                          (match oget h m with
                           | Some o1 ->
                             let (o2, ys) = o1 in
                             (match o2 with
-                             | ODict ->
+                             | ODict _ ->
                                (match op with
                                 | BitOr ->
-                                  newv h (ODict,
-                                    (fold_left (fun acc kv ->
-                                      dict_put p h acc (fst kv) (snd kv))
-                                      (pairs ys) xs))
+                                  let (m0, r) =
+                                    dict_puts p h
+                                      (dm_copy ma (length (pairs xs))) xs
+                                      (pairs ys)
+                                  in
+                                  newv h ((ODict m0), r)
                                 | _ -> unsupported p h op a b)
                              | _ -> unsupported p h op a b)
                           | None -> unsupported p h op a b)
@@ -17395,18 +17588,20 @@ let bin_op p h op a b =
                  | Some o ->
                    let (o0, xs) = o in
                    (match o0 with
-                    | ODict ->
+                    | ODict ma ->
                       (match oget h m with
                        | Some o1 ->
                          let (o2, ys) = o1 in
                          (match o2 with
-                          | ODict ->
+                          | ODict _ ->
                             (match op with
                              | BitOr ->
-                               newv h (ODict,
-                                 (fold_left (fun acc kv ->
-                                   dict_put p h acc (fst kv) (snd kv))
-                                   (pairs ys) xs))
+                               let (m0, r) =
+                                 dict_puts p h
+                                   (dm_copy ma (length (pairs xs))) xs
+                                   (pairs ys)
+                               in
+                               newv h ((ODict m0), r)
                              | _ -> unsupported p h op a b)
                           | _ -> unsupported p h op a b)
                        | None -> unsupported p h op a b)
@@ -17463,18 +17658,20 @@ let bin_op p h op a b =
                  | Some o ->
                    let (o0, xs) = o in
                    (match o0 with
-                    | ODict ->
+                    | ODict ma ->
                       (match oget h m with
                        | Some o1 ->
                          let (o2, ys) = o1 in
                          (match o2 with
-                          | ODict ->
+                          | ODict _ ->
                             (match op with
                              | BitOr ->
-                               newv h (ODict,
-                                 (fold_left (fun acc kv ->
-                                   dict_put p h acc (fst kv) (snd kv))
-                                   (pairs ys) xs))
+                               let (m0, r) =
+                                 dict_puts p h
+                                   (dm_copy ma (length (pairs xs))) xs
+                                   (pairs ys)
+                               in
+                               newv h ((ODict m0), r)
                              | _ -> unsupported p h op a b)
                           | _ -> unsupported p h op a b)
                        | None -> unsupported p h op a b)
@@ -17517,18 +17714,20 @@ let bin_op p h op a b =
                  | Some o ->
                    let (o0, xs) = o in
                    (match o0 with
-                    | ODict ->
+                    | ODict ma ->
                       (match oget h m with
                        | Some o1 ->
                          let (o2, ys) = o1 in
                          (match o2 with
-                          | ODict ->
+                          | ODict _ ->
                             (match op with
                              | BitOr ->
-                               newv h (ODict,
-                                 (fold_left (fun acc kv ->
-                                   dict_put p h acc (fst kv) (snd kv))
-                                   (pairs ys) xs))
+                               let (m0, r) =
+                                 dict_puts p h
+                                   (dm_copy ma (length (pairs xs))) xs
+                                   (pairs ys)
+                               in
+                               newv h ((ODict m0), r)
                              | _ -> unsupported p h op a b)
                           | _ -> unsupported p h op a b)
                        | None -> unsupported p h op a b)
@@ -17571,18 +17770,20 @@ let bin_op p h op a b =
                  | Some o ->
                    let (o0, xs) = o in
                    (match o0 with
-                    | ODict ->
+                    | ODict ma ->
                       (match oget h m with
                        | Some o1 ->
                          let (o2, ys) = o1 in
                          (match o2 with
-                          | ODict ->
+                          | ODict _ ->
                             (match op with
                              | BitOr ->
-                               newv h (ODict,
-                                 (fold_left (fun acc kv ->
-                                   dict_put p h acc (fst kv) (snd kv))
-                                   (pairs ys) xs))
+                               let (m0, r) =
+                                 dict_puts p h
+                                   (dm_copy ma (length (pairs xs))) xs
+                                   (pairs ys)
+                               in
+                               newv h ((ODict m0), r)
                              | _ -> unsupported p h op a b)
                           | _ -> unsupported p h op a b)
                        | None -> unsupported p h op a b)
@@ -17621,18 +17822,20 @@ let bin_op p h op a b =
                  | Some o ->
                    let (o0, xs) = o in
                    (match o0 with
-                    | ODict ->
+                    | ODict ma ->
                       (match oget h m with
                        | Some o1 ->
                          let (o2, ys) = o1 in
                          (match o2 with
-                          | ODict ->
+                          | ODict _ ->
                             (match op with
                              | BitOr ->
-                               newv h (ODict,
-                                 (fold_left (fun acc kv ->
-                                   dict_put p h acc (fst kv) (snd kv))
-                                   (pairs ys) xs))
+                               let (m0, r) =
+                                 dict_puts p h
+                                   (dm_copy ma (length (pairs xs))) xs
+                                   (pairs ys)
+                               in
+                               newv h ((ODict m0), r)
                              | _ -> unsupported p h op a b)
                           | _ -> unsupported p h op a b)
                        | None -> unsupported p h op a b)
@@ -17754,18 +17957,19 @@ let bin_op p h op a b =
               | Some o ->
                 let (o0, xs) = o in
                 (match o0 with
-                 | ODict ->
+                 | ODict ma ->
                    (match oget h m with
                     | Some o1 ->
                       let (o2, ys) = o1 in
                       (match o2 with
-                       | ODict ->
+                       | ODict _ ->
                          (match op with
                           | BitOr ->
-                            newv h (ODict,
-                              (fold_left (fun acc kv ->
-                                dict_put p h acc (fst kv) (snd kv)) (pairs ys)
-                                xs))
+                            let (m0, r) =
+                              dict_puts p h (dm_copy ma (length (pairs xs)))
+                                xs (pairs ys)
+                            in
+                            newv h ((ODict m0), r)
                           | _ -> unsupported p h op a b)
                        | _ -> unsupported p h op a b)
                     | None -> unsupported p h op a b)
@@ -17821,18 +18025,19 @@ let bin_op p h op a b =
               | Some o ->
                 let (o0, xs) = o in
                 (match o0 with
-                 | ODict ->
+                 | ODict ma ->
                    (match oget h m with
                     | Some o1 ->
                       let (o2, ys) = o1 in
                       (match o2 with
-                       | ODict ->
+                       | ODict _ ->
                          (match op with
                           | BitOr ->
-                            newv h (ODict,
-                              (fold_left (fun acc kv ->
-                                dict_put p h acc (fst kv) (snd kv)) (pairs ys)
-                                xs))
+                            let (m0, r) =
+                              dict_puts p h (dm_copy ma (length (pairs xs)))
+                                xs (pairs ys)
+                            in
+                            newv h ((ODict m0), r)
                           | _ -> unsupported p h op a b)
                        | _ -> unsupported p h op a b)
                     | None -> unsupported p h op a b)
@@ -17874,18 +18079,19 @@ let bin_op p h op a b =
               | Some o ->
                 let (o0, xs) = o in
                 (match o0 with
-                 | ODict ->
+                 | ODict ma ->
                    (match oget h m with
                     | Some o1 ->
                       let (o2, ys) = o1 in
                       (match o2 with
-                       | ODict ->
+                       | ODict _ ->
                          (match op with
                           | BitOr ->
-                            newv h (ODict,
-                              (fold_left (fun acc kv ->
-                                dict_put p h acc (fst kv) (snd kv)) (pairs ys)
-                                xs))
+                            let (m0, r) =
+                              dict_puts p h (dm_copy ma (length (pairs xs)))
+                                xs (pairs ys)
+                            in
+                            newv h ((ODict m0), r)
                           | _ -> unsupported p h op a b)
                        | _ -> unsupported p h op a b)
                     | None -> unsupported p h op a b)
@@ -17927,18 +18133,19 @@ let bin_op p h op a b =
               | Some o ->
                 let (o0, xs) = o in
                 (match o0 with
-                 | ODict ->
+                 | ODict ma ->
                    (match oget h m with
                     | Some o1 ->
                       let (o2, ys) = o1 in
                       (match o2 with
-                       | ODict ->
+                       | ODict _ ->
                          (match op with
                           | BitOr ->
-                            newv h (ODict,
-                              (fold_left (fun acc kv ->
-                                dict_put p h acc (fst kv) (snd kv)) (pairs ys)
-                                xs))
+                            let (m0, r) =
+                              dict_puts p h (dm_copy ma (length (pairs xs)))
+                                xs (pairs ys)
+                            in
+                            newv h ((ODict m0), r)
                           | _ -> unsupported p h op a b)
                        | _ -> unsupported p h op a b)
                     | None -> unsupported p h op a b)
@@ -17976,18 +18183,19 @@ let bin_op p h op a b =
               | Some o ->
                 let (o0, xs) = o in
                 (match o0 with
-                 | ODict ->
+                 | ODict ma ->
                    (match oget h m with
                     | Some o1 ->
                       let (o2, ys) = o1 in
                       (match o2 with
-                       | ODict ->
+                       | ODict _ ->
                          (match op with
                           | BitOr ->
-                            newv h (ODict,
-                              (fold_left (fun acc kv ->
-                                dict_put p h acc (fst kv) (snd kv)) (pairs ys)
-                                xs))
+                            let (m0, r) =
+                              dict_puts p h (dm_copy ma (length (pairs xs)))
+                                xs (pairs ys)
+                            in
+                            newv h ((ODict m0), r)
                           | _ -> unsupported p h op a b)
                        | _ -> unsupported p h op a b)
                     | None -> unsupported p h op a b)
@@ -18108,18 +18316,19 @@ let bin_op p h op a b =
               | Some o ->
                 let (o0, xs) = o in
                 (match o0 with
-                 | ODict ->
+                 | ODict ma ->
                    (match oget h m with
                     | Some o1 ->
                       let (o2, ys) = o1 in
                       (match o2 with
-                       | ODict ->
+                       | ODict _ ->
                          (match op with
                           | BitOr ->
-                            newv h (ODict,
-                              (fold_left (fun acc kv ->
-                                dict_put p h acc (fst kv) (snd kv)) (pairs ys)
-                                xs))
+                            let (m0, r) =
+                              dict_puts p h (dm_copy ma (length (pairs xs)))
+                                xs (pairs ys)
+                            in
+                            newv h ((ODict m0), r)
                           | _ -> unsupported p h op a b)
                        | _ -> unsupported p h op a b)
                     | None -> unsupported p h op a b)
@@ -18175,18 +18384,19 @@ let bin_op p h op a b =
               | Some o ->
                 let (o0, xs) = o in
                 (match o0 with
-                 | ODict ->
+                 | ODict ma ->
                    (match oget h m with
                     | Some o1 ->
                       let (o2, ys) = o1 in
                       (match o2 with
-                       | ODict ->
+                       | ODict _ ->
                          (match op with
                           | BitOr ->
-                            newv h (ODict,
-                              (fold_left (fun acc kv ->
-                                dict_put p h acc (fst kv) (snd kv)) (pairs ys)
-                                xs))
+                            let (m0, r) =
+                              dict_puts p h (dm_copy ma (length (pairs xs)))
+                                xs (pairs ys)
+                            in
+                            newv h ((ODict m0), r)
                           | _ -> unsupported p h op a b)
                        | _ -> unsupported p h op a b)
                     | None -> unsupported p h op a b)
@@ -18228,18 +18438,19 @@ let bin_op p h op a b =
               | Some o ->
                 let (o0, xs) = o in
                 (match o0 with
-                 | ODict ->
+                 | ODict ma ->
                    (match oget h m with
                     | Some o1 ->
                       let (o2, ys) = o1 in
                       (match o2 with
-                       | ODict ->
+                       | ODict _ ->
                          (match op with
                           | BitOr ->
-                            newv h (ODict,
-                              (fold_left (fun acc kv ->
-                                dict_put p h acc (fst kv) (snd kv)) (pairs ys)
-                                xs))
+                            let (m0, r) =
+                              dict_puts p h (dm_copy ma (length (pairs xs)))
+                                xs (pairs ys)
+                            in
+                            newv h ((ODict m0), r)
                           | _ -> unsupported p h op a b)
                        | _ -> unsupported p h op a b)
                     | None -> unsupported p h op a b)
@@ -18281,18 +18492,19 @@ let bin_op p h op a b =
               | Some o ->
                 let (o0, xs) = o in
                 (match o0 with
-                 | ODict ->
+                 | ODict ma ->
                    (match oget h m with
                     | Some o1 ->
                       let (o2, ys) = o1 in
                       (match o2 with
-                       | ODict ->
+                       | ODict _ ->
                          (match op with
                           | BitOr ->
-                            newv h (ODict,
-                              (fold_left (fun acc kv ->
-                                dict_put p h acc (fst kv) (snd kv)) (pairs ys)
-                                xs))
+                            let (m0, r) =
+                              dict_puts p h (dm_copy ma (length (pairs xs)))
+                                xs (pairs ys)
+                            in
+                            newv h ((ODict m0), r)
                           | _ -> unsupported p h op a b)
                        | _ -> unsupported p h op a b)
                     | None -> unsupported p h op a b)
@@ -18330,18 +18542,19 @@ let bin_op p h op a b =
               | Some o ->
                 let (o0, xs) = o in
                 (match o0 with
-                 | ODict ->
+                 | ODict ma ->
                    (match oget h m with
                     | Some o1 ->
                       let (o2, ys) = o1 in
                       (match o2 with
-                       | ODict ->
+                       | ODict _ ->
                          (match op with
                           | BitOr ->
-                            newv h (ODict,
-                              (fold_left (fun acc kv ->
-                                dict_put p h acc (fst kv) (snd kv)) (pairs ys)
-                                xs))
+                            let (m0, r) =
+                              dict_puts p h (dm_copy ma (length (pairs xs)))
+                                xs (pairs ys)
+                            in
+                            newv h ((ODict m0), r)
                           | _ -> unsupported p h op a b)
                        | _ -> unsupported p h op a b)
                     | None -> unsupported p h op a b)
@@ -18462,18 +18675,19 @@ let bin_op p h op a b =
               | Some o ->
                 let (o0, xs) = o in
                 (match o0 with
-                 | ODict ->
+                 | ODict ma ->
                    (match oget h m with
                     | Some o1 ->
                       let (o2, ys) = o1 in
                       (match o2 with
-                       | ODict ->
+                       | ODict _ ->
                          (match op with
                           | BitOr ->
-                            newv h (ODict,
-                              (fold_left (fun acc kv ->
-                                dict_put p h acc (fst kv) (snd kv)) (pairs ys)
-                                xs))
+                            let (m0, r) =
+                              dict_puts p h (dm_copy ma (length (pairs xs)))
+                                xs (pairs ys)
+                            in
+                            newv h ((ODict m0), r)
                           | _ -> unsupported p h op a b)
                        | _ -> unsupported p h op a b)
                     | None -> unsupported p h op a b)
@@ -18529,18 +18743,19 @@ let bin_op p h op a b =
               | Some o ->
                 let (o0, xs) = o in
                 (match o0 with
-                 | ODict ->
+                 | ODict ma ->
                    (match oget h m with
                     | Some o1 ->
                       let (o2, ys) = o1 in
                       (match o2 with
-                       | ODict ->
+                       | ODict _ ->
                          (match op with
                           | BitOr ->
-                            newv h (ODict,
-                              (fold_left (fun acc kv ->
-                                dict_put p h acc (fst kv) (snd kv)) (pairs ys)
-                                xs))
+                            let (m0, r) =
+                              dict_puts p h (dm_copy ma (length (pairs xs)))
+                                xs (pairs ys)
+                            in
+                            newv h ((ODict m0), r)
                           | _ -> unsupported p h op a b)
                        | _ -> unsupported p h op a b)
                     | None -> unsupported p h op a b)
@@ -18582,18 +18797,19 @@ let bin_op p h op a b =
               | Some o ->
                 let (o0, xs) = o in
                 (match o0 with
-                 | ODict ->
+                 | ODict ma ->
                    (match oget h m with
                     | Some o1 ->
                       let (o2, ys) = o1 in
                       (match o2 with
-                       | ODict ->
+                       | ODict _ ->
                          (match op with
                           | BitOr ->
-                            newv h (ODict,
-                              (fold_left (fun acc kv ->
-                                dict_put p h acc (fst kv) (snd kv)) (pairs ys)
-                                xs))
+                            let (m0, r) =
+                              dict_puts p h (dm_copy ma (length (pairs xs)))
+                                xs (pairs ys)
+                            in
+                            newv h ((ODict m0), r)
                           | _ -> unsupported p h op a b)
                        | _ -> unsupported p h op a b)
                     | None -> unsupported p h op a b)
@@ -18635,18 +18851,19 @@ let bin_op p h op a b =
               | Some o ->
                 let (o0, xs) = o in
                 (match o0 with
-                 | ODict ->
+                 | ODict ma ->
                    (match oget h m with
                     | Some o1 ->
                       let (o2, ys) = o1 in
                       (match o2 with
-                       | ODict ->
+                       | ODict _ ->
                          (match op with
                           | BitOr ->
-                            newv h (ODict,
-                              (fold_left (fun acc kv ->
-                                dict_put p h acc (fst kv) (snd kv)) (pairs ys)
-                                xs))
+                            let (m0, r) =
+                              dict_puts p h (dm_copy ma (length (pairs xs)))
+                                xs (pairs ys)
+                            in
+                            newv h ((ODict m0), r)
                           | _ -> unsupported p h op a b)
                        | _ -> unsupported p h op a b)
                     | None -> unsupported p h op a b)
@@ -18684,18 +18901,19 @@ let bin_op p h op a b =
               | Some o ->
                 let (o0, xs) = o in
                 (match o0 with
-                 | ODict ->
+                 | ODict ma ->
                    (match oget h m with
                     | Some o1 ->
                       let (o2, ys) = o1 in
                       (match o2 with
-                       | ODict ->
+                       | ODict _ ->
                          (match op with
                           | BitOr ->
-                            newv h (ODict,
-                              (fold_left (fun acc kv ->
-                                dict_put p h acc (fst kv) (snd kv)) (pairs ys)
-                                xs))
+                            let (m0, r) =
+                              dict_puts p h (dm_copy ma (length (pairs xs)))
+                                xs (pairs ys)
+                            in
+                            newv h ((ODict m0), r)
                           | _ -> unsupported p h op a b)
                        | _ -> unsupported p h op a b)
                     | None -> unsupported p h op a b)
@@ -18816,18 +19034,19 @@ let bin_op p h op a b =
               | Some o ->
                 let (o0, xs) = o in
                 (match o0 with
-                 | ODict ->
+                 | ODict ma ->
                    (match oget h m with
                     | Some o1 ->
                       let (o2, ys) = o1 in
                       (match o2 with
-                       | ODict ->
+                       | ODict _ ->
                          (match op with
                           | BitOr ->
-                            newv h (ODict,
-                              (fold_left (fun acc kv ->
-                                dict_put p h acc (fst kv) (snd kv)) (pairs ys)
-                                xs))
+                            let (m0, r) =
+                              dict_puts p h (dm_copy ma (length (pairs xs)))
+                                xs (pairs ys)
+                            in
+                            newv h ((ODict m0), r)
                           | _ -> unsupported p h op a b)
                        | _ -> unsupported p h op a b)
                     | None -> unsupported p h op a b)
@@ -18883,18 +19102,19 @@ let bin_op p h op a b =
               | Some o ->
                 let (o0, xs) = o in
                 (match o0 with
-                 | ODict ->
+                 | ODict ma ->
                    (match oget h m with
                     | Some o1 ->
                       let (o2, ys) = o1 in
                       (match o2 with
-                       | ODict ->
+                       | ODict _ ->
                          (match op with
                           | BitOr ->
-                            newv h (ODict,
-                              (fold_left (fun acc kv ->
-                                dict_put p h acc (fst kv) (snd kv)) (pairs ys)
-                                xs))
+                            let (m0, r) =
+                              dict_puts p h (dm_copy ma (length (pairs xs)))
+                                xs (pairs ys)
+                            in
+                            newv h ((ODict m0), r)
                           | _ -> unsupported p h op a b)
                        | _ -> unsupported p h op a b)
                     | None -> unsupported p h op a b)
@@ -18936,18 +19156,19 @@ let bin_op p h op a b =
               | Some o ->
                 let (o0, xs) = o in
                 (match o0 with
-                 | ODict ->
+                 | ODict ma ->
                    (match oget h m with
                     | Some o1 ->
                       let (o2, ys) = o1 in
                       (match o2 with
-                       | ODict ->
+                       | ODict _ ->
                          (match op with
                           | BitOr ->
-                            newv h (ODict,
-                              (fold_left (fun acc kv ->
-                                dict_put p h acc (fst kv) (snd kv)) (pairs ys)
-                                xs))
+                            let (m0, r) =
+                              dict_puts p h (dm_copy ma (length (pairs xs)))
+                                xs (pairs ys)
+                            in
+                            newv h ((ODict m0), r)
                           | _ -> unsupported p h op a b)
                        | _ -> unsupported p h op a b)
                     | None -> unsupported p h op a b)
@@ -18989,18 +19210,19 @@ let bin_op p h op a b =
               | Some o ->
                 let (o0, xs) = o in
                 (match o0 with
-                 | ODict ->
+                 | ODict ma ->
                    (match oget h m with
                     | Some o1 ->
                       let (o2, ys) = o1 in
                       (match o2 with
-                       | ODict ->
+                       | ODict _ ->
                          (match op with
                           | BitOr ->
-                            newv h (ODict,
-                              (fold_left (fun acc kv ->
-                                dict_put p h acc (fst kv) (snd kv)) (pairs ys)
-                                xs))
+                            let (m0, r) =
+                              dict_puts p h (dm_copy ma (length (pairs xs)))
+                                xs (pairs ys)
+                            in
+                            newv h ((ODict m0), r)
                           | _ -> unsupported p h op a b)
                        | _ -> unsupported p h op a b)
                     | None -> unsupported p h op a b)
@@ -19038,18 +19260,19 @@ let bin_op p h op a b =
               | Some o ->
                 let (o0, xs) = o in
                 (match o0 with
-                 | ODict ->
+                 | ODict ma ->
                    (match oget h m with
                     | Some o1 ->
                       let (o2, ys) = o1 in
                       (match o2 with
-                       | ODict ->
+                       | ODict _ ->
                          (match op with
                           | BitOr ->
-                            newv h (ODict,
-                              (fold_left (fun acc kv ->
-                                dict_put p h acc (fst kv) (snd kv)) (pairs ys)
-                                xs))
+                            let (m0, r) =
+                              dict_puts p h (dm_copy ma (length (pairs xs)))
+                                xs (pairs ys)
+                            in
+                            newv h ((ODict m0), r)
                           | _ -> unsupported p h op a b)
                        | _ -> unsupported p h op a b)
                     | None -> unsupported p h op a b)
@@ -19170,18 +19393,19 @@ let bin_op p h op a b =
               | Some o ->
                 let (o0, xs) = o in
                 (match o0 with
-                 | ODict ->
+                 | ODict ma ->
                    (match oget h m with
                     | Some o1 ->
                       let (o2, ys) = o1 in
                       (match o2 with
-                       | ODict ->
+                       | ODict _ ->
                          (match op with
                           | BitOr ->
-                            newv h (ODict,
-                              (fold_left (fun acc kv ->
-                                dict_put p h acc (fst kv) (snd kv)) (pairs ys)
-                                xs))
+                            let (m0, r) =
+                              dict_puts p h (dm_copy ma (length (pairs xs)))
+                                xs (pairs ys)
+                            in
+                            newv h ((ODict m0), r)
                           | _ -> unsupported p h op a b)
                        | _ -> unsupported p h op a b)
                     | None -> unsupported p h op a b)
@@ -19237,18 +19461,19 @@ let bin_op p h op a b =
               | Some o ->
                 let (o0, xs) = o in
                 (match o0 with
-                 | ODict ->
+                 | ODict ma ->
                    (match oget h m with
                     | Some o1 ->
                       let (o2, ys) = o1 in
                       (match o2 with
-                       | ODict ->
+                       | ODict _ ->
                          (match op with
                           | BitOr ->
-                            newv h (ODict,
-                              (fold_left (fun acc kv ->
-                                dict_put p h acc (fst kv) (snd kv)) (pairs ys)
-                                xs))
+                            let (m0, r) =
+                              dict_puts p h (dm_copy ma (length (pairs xs)))
+                                xs (pairs ys)
+                            in
+                            newv h ((ODict m0), r)
                           | _ -> unsupported p h op a b)
                        | _ -> unsupported p h op a b)
                     | None -> unsupported p h op a b)
@@ -19290,18 +19515,19 @@ let bin_op p h op a b =
               | Some o ->
                 let (o0, xs) = o in
                 (match o0 with
-                 | ODict ->
+                 | ODict ma ->
                    (match oget h m with
                     | Some o1 ->
                       let (o2, ys) = o1 in
                       (match o2 with
-                       | ODict ->
+                       | ODict _ ->
                          (match op with
                           | BitOr ->
-                            newv h (ODict,
-                              (fold_left (fun acc kv ->
-                                dict_put p h acc (fst kv) (snd kv)) (pairs ys)
-                                xs))
+                            let (m0, r) =
+                              dict_puts p h (dm_copy ma (length (pairs xs)))
+                                xs (pairs ys)
+                            in
+                            newv h ((ODict m0), r)
                           | _ -> unsupported p h op a b)
                        | _ -> unsupported p h op a b)
                     | None -> unsupported p h op a b)
@@ -19343,18 +19569,19 @@ let bin_op p h op a b =
               | Some o ->
                 let (o0, xs) = o in
                 (match o0 with
-                 | ODict ->
+                 | ODict ma ->
                    (match oget h m with
                     | Some o1 ->
                       let (o2, ys) = o1 in
                       (match o2 with
-                       | ODict ->
+                       | ODict _ ->
                          (match op with
                           | BitOr ->
-                            newv h (ODict,
-                              (fold_left (fun acc kv ->
-                                dict_put p h acc (fst kv) (snd kv)) (pairs ys)
-                                xs))
+                            let (m0, r) =
+                              dict_puts p h (dm_copy ma (length (pairs xs)))
+                                xs (pairs ys)
+                            in
+                            newv h ((ODict m0), r)
                           | _ -> unsupported p h op a b)
                        | _ -> unsupported p h op a b)
                     | None -> unsupported p h op a b)
@@ -19392,18 +19619,19 @@ let bin_op p h op a b =
               | Some o ->
                 let (o0, xs) = o in
                 (match o0 with
-                 | ODict ->
+                 | ODict ma ->
                    (match oget h m with
                     | Some o1 ->
                       let (o2, ys) = o1 in
                       (match o2 with
-                       | ODict ->
+                       | ODict _ ->
                          (match op with
                           | BitOr ->
-                            newv h (ODict,
-                              (fold_left (fun acc kv ->
-                                dict_put p h acc (fst kv) (snd kv)) (pairs ys)
-                                xs))
+                            let (m0, r) =
+                              dict_puts p h (dm_copy ma (length (pairs xs)))
+                                xs (pairs ys)
+                            in
+                            newv h ((ODict m0), r)
                           | _ -> unsupported p h op a b)
                        | _ -> unsupported p h op a b)
                     | None -> unsupported p h op a b)
@@ -19524,18 +19752,19 @@ let bin_op p h op a b =
               | Some o ->
                 let (o0, xs) = o in
                 (match o0 with
-                 | ODict ->
+                 | ODict ma ->
                    (match oget h m with
                     | Some o1 ->
                       let (o2, ys) = o1 in
                       (match o2 with
-                       | ODict ->
+                       | ODict _ ->
                          (match op with
                           | BitOr ->
-                            newv h (ODict,
-                              (fold_left (fun acc kv ->
-                                dict_put p h acc (fst kv) (snd kv)) (pairs ys)
-                                xs))
+                            let (m0, r) =
+                              dict_puts p h (dm_copy ma (length (pairs xs)))
+                                xs (pairs ys)
+                            in
+                            newv h ((ODict m0), r)
                           | _ -> unsupported p h op a b)
                        | _ -> unsupported p h op a b)
                     | None -> unsupported p h op a b)
@@ -19591,18 +19820,19 @@ let bin_op p h op a b =
               | Some o ->
                 let (o0, xs) = o in
                 (match o0 with
-                 | ODict ->
+                 | ODict ma ->
                    (match oget h m with
                     | Some o1 ->
                       let (o2, ys) = o1 in
                       (match o2 with
-                       | ODict ->
+                       | ODict _ ->
                          (match op with
                           | BitOr ->
-                            newv h (ODict,
-                              (fold_left (fun acc kv ->
-                                dict_put p h acc (fst kv) (snd kv)) (pairs ys)
-                                xs))
+                            let (m0, r) =
+                              dict_puts p h (dm_copy ma (length (pairs xs)))
+                                xs (pairs ys)
+                            in
+                            newv h ((ODict m0), r)
                           | _ -> unsupported p h op a b)
                        | _ -> unsupported p h op a b)
                     | None -> unsupported p h op a b)
@@ -19644,18 +19874,19 @@ let bin_op p h op a b =
               | Some o ->
                 let (o0, xs) = o in
                 (match o0 with
-                 | ODict ->
+                 | ODict ma ->
                    (match oget h m with
                     | Some o1 ->
                       let (o2, ys) = o1 in
                       (match o2 with
-                       | ODict ->
+                       | ODict _ ->
                          (match op with
                           | BitOr ->
-                            newv h (ODict,
-                              (fold_left (fun acc kv ->
-                                dict_put p h acc (fst kv) (snd kv)) (pairs ys)
-                                xs))
+                            let (m0, r) =
+                              dict_puts p h (dm_copy ma (length (pairs xs)))
+                                xs (pairs ys)
+                            in
+                            newv h ((ODict m0), r)
                           | _ -> unsupported p h op a b)
                        | _ -> unsupported p h op a b)
                     | None -> unsupported p h op a b)
@@ -19697,18 +19928,19 @@ let bin_op p h op a b =
               | Some o ->
                 let (o0, xs) = o in
                 (match o0 with
-                 | ODict ->
+                 | ODict ma ->
                    (match oget h m with
                     | Some o1 ->
                       let (o2, ys) = o1 in
                       (match o2 with
-                       | ODict ->
+                       | ODict _ ->
                          (match op with
                           | BitOr ->
-                            newv h (ODict,
-                              (fold_left (fun acc kv ->
-                                dict_put p h acc (fst kv) (snd kv)) (pairs ys)
-                                xs))
+                            let (m0, r) =
+                              dict_puts p h (dm_copy ma (length (pairs xs)))
+                                xs (pairs ys)
+                            in
+                            newv h ((ODict m0), r)
                           | _ -> unsupported p h op a b)
                        | _ -> unsupported p h op a b)
                     | None -> unsupported p h op a b)
@@ -19746,18 +19978,19 @@ let bin_op p h op a b =
               | Some o ->
                 let (o0, xs) = o in
                 (match o0 with
-                 | ODict ->
+                 | ODict ma ->
                    (match oget h m with
                     | Some o1 ->
                       let (o2, ys) = o1 in
                       (match o2 with
-                       | ODict ->
+                       | ODict _ ->
                          (match op with
                           | BitOr ->
-                            newv h (ODict,
-                              (fold_left (fun acc kv ->
-                                dict_put p h acc (fst kv) (snd kv)) (pairs ys)
-                                xs))
+                            let (m0, r) =
+                              dict_puts p h (dm_copy ma (length (pairs xs)))
+                                xs (pairs ys)
+                            in
+                            newv h ((ODict m0), r)
                           | _ -> unsupported p h op a b)
                        | _ -> unsupported p h op a b)
                     | None -> unsupported p h op a b)
@@ -19878,18 +20111,19 @@ let bin_op p h op a b =
               | Some o ->
                 let (o0, xs) = o in
                 (match o0 with
-                 | ODict ->
+                 | ODict ma ->
                    (match oget h m with
                     | Some o1 ->
                       let (o2, ys) = o1 in
                       (match o2 with
-                       | ODict ->
+                       | ODict _ ->
                          (match op with
                           | BitOr ->
-                            newv h (ODict,
-                              (fold_left (fun acc kv ->
-                                dict_put p h acc (fst kv) (snd kv)) (pairs ys)
-                                xs))
+                            let (m0, r) =
+                              dict_puts p h (dm_copy ma (length (pairs xs)))
+                                xs (pairs ys)
+                            in
+                            newv h ((ODict m0), r)
                           | _ -> unsupported p h op a b)
                        | _ -> unsupported p h op a b)
                     | None -> unsupported p h op a b)
@@ -19945,18 +20179,19 @@ let bin_op p h op a b =
               | Some o ->
                 let (o0, xs) = o in
                 (match o0 with
-                 | ODict ->
+                 | ODict ma ->
                    (match oget h m with
                     | Some o1 ->
                       let (o2, ys) = o1 in
                       (match o2 with
-                       | ODict ->
+                       | ODict _ ->
                          (match op with
                           | BitOr ->
-                            newv h (ODict,
-                              (fold_left (fun acc kv ->
-                                dict_put p h acc (fst kv) (snd kv)) (pairs ys)
-                                xs))
+                            let (m0, r) =
+                              dict_puts p h (dm_copy ma (length (pairs xs)))
+                                xs (pairs ys)
+                            in
+                            newv h ((ODict m0), r)
                           | _ -> unsupported p h op a b)
                        | _ -> unsupported p h op a b)
                     | None -> unsupported p h op a b)
@@ -19998,18 +20233,19 @@ let bin_op p h op a b =
               | Some o ->
                 let (o0, xs) = o in
                 (match o0 with
-                 | ODict ->
+                 | ODict ma ->
                    (match oget h m with
                     | Some o1 ->
                       let (o2, ys) = o1 in
                       (match o2 with
-                       | ODict ->
+                       | ODict _ ->
                          (match op with
                           | BitOr ->
-                            newv h (ODict,
-                              (fold_left (fun acc kv ->
-                                dict_put p h acc (fst kv) (snd kv)) (pairs ys)
-                                xs))
+                            let (m0, r) =
+                              dict_puts p h (dm_copy ma (length (pairs xs)))
+                                xs (pairs ys)
+                            in
+                            newv h ((ODict m0), r)
                           | _ -> unsupported p h op a b)
                        | _ -> unsupported p h op a b)
                     | None -> unsupported p h op a b)
@@ -20051,18 +20287,19 @@ let bin_op p h op a b =
               | Some o ->
                 let (o0, xs) = o in
                 (match o0 with
-                 | ODict ->
+                 | ODict ma ->
                    (match oget h m with
                     | Some o1 ->
                       let (o2, ys) = o1 in
                       (match o2 with
-                       | ODict ->
+                       | ODict _ ->
                          (match op with
                           | BitOr ->
-                            newv h (ODict,
-                              (fold_left (fun acc kv ->
-                                dict_put p h acc (fst kv) (snd kv)) (pairs ys)
-                                xs))
+                            let (m0, r) =
+                              dict_puts p h (dm_copy ma (length (pairs xs)))
+                                xs (pairs ys)
+                            in
+                            newv h ((ODict m0), r)
                           | _ -> unsupported p h op a b)
                        | _ -> unsupported p h op a b)
                     | None -> unsupported p h op a b)
@@ -20100,18 +20337,19 @@ let bin_op p h op a b =
               | Some o ->
                 let (o0, xs) = o in
                 (match o0 with
-                 | ODict ->
+                 | ODict ma ->
                    (match oget h m with
                     | Some o1 ->
                       let (o2, ys) = o1 in
                       (match o2 with
-                       | ODict ->
+                       | ODict _ ->
                          (match op with
                           | BitOr ->
-                            newv h (ODict,
-                              (fold_left (fun acc kv ->
-                                dict_put p h acc (fst kv) (snd kv)) (pairs ys)
-                                xs))
+                            let (m0, r) =
+                              dict_puts p h (dm_copy ma (length (pairs xs)))
+                                xs (pairs ys)
+                            in
+                            newv h ((ODict m0), r)
                           | _ -> unsupported p h op a b)
                        | _ -> unsupported p h op a b)
                     | None -> unsupported p h op a b)
@@ -20232,18 +20470,19 @@ let bin_op p h op a b =
               | Some o ->
                 let (o0, xs) = o in
                 (match o0 with
-                 | ODict ->
+                 | ODict ma ->
                    (match oget h m with
                     | Some o1 ->
                       let (o2, ys) = o1 in
                       (match o2 with
-                       | ODict ->
+                       | ODict _ ->
                          (match op with
                           | BitOr ->
-                            newv h (ODict,
-                              (fold_left (fun acc kv ->
-                                dict_put p h acc (fst kv) (snd kv)) (pairs ys)
-                                xs))
+                            let (m0, r) =
+                              dict_puts p h (dm_copy ma (length (pairs xs)))
+                                xs (pairs ys)
+                            in
+                            newv h ((ODict m0), r)
                           | _ -> unsupported p h op a b)
                        | _ -> unsupported p h op a b)
                     | None -> unsupported p h op a b)
@@ -20299,18 +20538,19 @@ let bin_op p h op a b =
               | Some o ->
                 let (o0, xs) = o in
                 (match o0 with
-                 | ODict ->
+                 | ODict ma ->
                    (match oget h m with
                     | Some o1 ->
                       let (o2, ys) = o1 in
                       (match o2 with
-                       | ODict ->
+                       | ODict _ ->
                          (match op with
                           | BitOr ->
-                            newv h (ODict,
-                              (fold_left (fun acc kv ->
-                                dict_put p h acc (fst kv) (snd kv)) (pairs ys)
-                                xs))
+                            let (m0, r) =
+                              dict_puts p h (dm_copy ma (length (pairs xs)))
+                                xs (pairs ys)
+                            in
+                            newv h ((ODict m0), r)
                           | _ -> unsupported p h op a b)
                        | _ -> unsupported p h op a b)
                     | None -> unsupported p h op a b)
@@ -20352,18 +20592,19 @@ let bin_op p h op a b =
               | Some o ->
                 let (o0, xs) = o in
                 (match o0 with
-                 | ODict ->
+                 | ODict ma ->
                    (match oget h m with
                     | Some o1 ->
                       let (o2, ys) = o1 in
                       (match o2 with
-                       | ODict ->
+                       | ODict _ ->
                          (match op with
                           | BitOr ->
-                            newv h (ODict,
-                              (fold_left (fun acc kv ->
-                                dict_put p h acc (fst kv) (snd kv)) (pairs ys)
-                                xs))
+                            let (m0, r) =
+                              dict_puts p h (dm_copy ma (length (pairs xs)))
+                                xs (pairs ys)
+                            in
+                            newv h ((ODict m0), r)
                           | _ -> unsupported p h op a b)
                        | _ -> unsupported p h op a b)
                     | None -> unsupported p h op a b)
@@ -20405,18 +20646,19 @@ let bin_op p h op a b =
               | Some o ->
                 let (o0, xs) = o in
                 (match o0 with
-                 | ODict ->
+                 | ODict ma ->
                    (match oget h m with
                     | Some o1 ->
                       let (o2, ys) = o1 in
                       (match o2 with
-                       | ODict ->
+                       | ODict _ ->
                          (match op with
                           | BitOr ->
-                            newv h (ODict,
-                              (fold_left (fun acc kv ->
-                                dict_put p h acc (fst kv) (snd kv)) (pairs ys)
-                                xs))
+                            let (m0, r) =
+                              dict_puts p h (dm_copy ma (length (pairs xs)))
+                                xs (pairs ys)
+                            in
+                            newv h ((ODict m0), r)
                           | _ -> unsupported p h op a b)
                        | _ -> unsupported p h op a b)
                     | None -> unsupported p h op a b)
@@ -20454,18 +20696,19 @@ let bin_op p h op a b =
               | Some o ->
                 let (o0, xs) = o in
                 (match o0 with
-                 | ODict ->
+                 | ODict ma ->
                    (match oget h m with
                     | Some o1 ->
                       let (o2, ys) = o1 in
                       (match o2 with
-                       | ODict ->
+                       | ODict _ ->
                          (match op with
                           | BitOr ->
-                            newv h (ODict,
-                              (fold_left (fun acc kv ->
-                                dict_put p h acc (fst kv) (snd kv)) (pairs ys)
-                                xs))
+                            let (m0, r) =
+                              dict_puts p h (dm_copy ma (length (pairs xs)))
+                                xs (pairs ys)
+                            in
+                            newv h ((ODict m0), r)
                           | _ -> unsupported p h op a b)
                        | _ -> unsupported p h op a b)
                     | None -> unsupported p h op a b)
@@ -20586,18 +20829,19 @@ let bin_op p h op a b =
               | Some o ->
                 let (o0, xs) = o in
                 (match o0 with
-                 | ODict ->
+                 | ODict ma ->
                    (match oget h m with
                     | Some o1 ->
                       let (o2, ys) = o1 in
                       (match o2 with
-                       | ODict ->
+                       | ODict _ ->
                          (match op with
                           | BitOr ->
-                            newv h (ODict,
-                              (fold_left (fun acc kv ->
-                                dict_put p h acc (fst kv) (snd kv)) (pairs ys)
-                                xs))
+                            let (m0, r) =
+                              dict_puts p h (dm_copy ma (length (pairs xs)))
+                                xs (pairs ys)
+                            in
+                            newv h ((ODict m0), r)
                           | _ -> unsupported p h op a b)
                        | _ -> unsupported p h op a b)
                     | None -> unsupported p h op a b)
@@ -20653,18 +20897,19 @@ let bin_op p h op a b =
               | Some o ->
                 let (o0, xs) = o in
                 (match o0 with
-                 | ODict ->
+                 | ODict ma ->
                    (match oget h m with
                     | Some o1 ->
                       let (o2, ys) = o1 in
                       (match o2 with
-                       | ODict ->
+                       | ODict _ ->
                          (match op with
                           | BitOr ->
-                            newv h (ODict,
-                              (fold_left (fun acc kv ->
-                                dict_put p h acc (fst kv) (snd kv)) (pairs ys)
-                                xs))
+                            let (m0, r) =
+                              dict_puts p h (dm_copy ma (length (pairs xs)))
+                                xs (pairs ys)
+                            in
+                            newv h ((ODict m0), r)
                           | _ -> unsupported p h op a b)
                        | _ -> unsupported p h op a b)
                     | None -> unsupported p h op a b)
@@ -20706,18 +20951,19 @@ let bin_op p h op a b =
               | Some o ->
                 let (o0, xs) = o in
                 (match o0 with
-                 | ODict ->
+                 | ODict ma ->
                    (match oget h m with
                     | Some o1 ->
                       let (o2, ys) = o1 in
                       (match o2 with
-                       | ODict ->
+                       | ODict _ ->
                          (match op with
                           | BitOr ->
-                            newv h (ODict,
-                              (fold_left (fun acc kv ->
-                                dict_put p h acc (fst kv) (snd kv)) (pairs ys)
-                                xs))
+                            let (m0, r) =
+                              dict_puts p h (dm_copy ma (length (pairs xs)))
+                                xs (pairs ys)
+                            in
+                            newv h ((ODict m0), r)
                           | _ -> unsupported p h op a b)
                        | _ -> unsupported p h op a b)
                     | None -> unsupported p h op a b)
@@ -20759,18 +21005,19 @@ let bin_op p h op a b =
               | Some o ->
                 let (o0, xs) = o in
                 (match o0 with
-                 | ODict ->
+                 | ODict ma ->
                    (match oget h m with
                     | Some o1 ->
                       let (o2, ys) = o1 in
                       (match o2 with
-                       | ODict ->
+                       | ODict _ ->
                          (match op with
                           | BitOr ->
-                            newv h (ODict,
-                              (fold_left (fun acc kv ->
-                                dict_put p h acc (fst kv) (snd kv)) (pairs ys)
-                                xs))
+                            let (m0, r) =
+                              dict_puts p h (dm_copy ma (length (pairs xs)))
+                                xs (pairs ys)
+                            in
+                            newv h ((ODict m0), r)
                           | _ -> unsupported p h op a b)
                        | _ -> unsupported p h op a b)
                     | None -> unsupported p h op a b)
@@ -20808,18 +21055,19 @@ let bin_op p h op a b =
               | Some o ->
                 let (o0, xs) = o in
                 (match o0 with
-                 | ODict ->
+                 | ODict ma ->
                    (match oget h m with
                     | Some o1 ->
                       let (o2, ys) = o1 in
                       (match o2 with
-                       | ODict ->
+                       | ODict _ ->
                          (match op with
                           | BitOr ->
-                            newv h (ODict,
-                              (fold_left (fun acc kv ->
-                                dict_put p h acc (fst kv) (snd kv)) (pairs ys)
-                                xs))
+                            let (m0, r) =
+                              dict_puts p h (dm_copy ma (length (pairs xs)))
+                                xs (pairs ys)
+                            in
+                            newv h ((ODict m0), r)
                           | _ -> unsupported p h op a b)
                        | _ -> unsupported p h op a b)
                     | None -> unsupported p h op a b)
@@ -20940,18 +21188,19 @@ let bin_op p h op a b =
               | Some o ->
                 let (o0, xs) = o in
                 (match o0 with
-                 | ODict ->
+                 | ODict ma ->
                    (match oget h m with
                     | Some o1 ->
                       let (o2, ys) = o1 in
                       (match o2 with
-                       | ODict ->
+                       | ODict _ ->
                          (match op with
                           | BitOr ->
-                            newv h (ODict,
-                              (fold_left (fun acc kv ->
-                                dict_put p h acc (fst kv) (snd kv)) (pairs ys)
-                                xs))
+                            let (m0, r) =
+                              dict_puts p h (dm_copy ma (length (pairs xs)))
+                                xs (pairs ys)
+                            in
+                            newv h ((ODict m0), r)
                           | _ -> unsupported p h op a b)
                        | _ -> unsupported p h op a b)
                     | None -> unsupported p h op a b)
@@ -21007,18 +21256,19 @@ let bin_op p h op a b =
               | Some o ->
                 let (o0, xs) = o in
                 (match o0 with
-                 | ODict ->
+                 | ODict ma ->
                    (match oget h m with
                     | Some o1 ->
                       let (o2, ys) = o1 in
                       (match o2 with
-                       | ODict ->
+                       | ODict _ ->
                          (match op with
                           | BitOr ->
-                            newv h (ODict,
-                              (fold_left (fun acc kv ->
-                                dict_put p h acc (fst kv) (snd kv)) (pairs ys)
-                                xs))
+                            let (m0, r) =
+                              dict_puts p h (dm_copy ma (length (pairs xs)))
+                                xs (pairs ys)
+                            in
+                            newv h ((ODict m0), r)
                           | _ -> unsupported p h op a b)
                        | _ -> unsupported p h op a b)
                     | None -> unsupported p h op a b)
@@ -21060,18 +21310,19 @@ let bin_op p h op a b =
               | Some o ->
                 let (o0, xs) = o in
                 (match o0 with
-                 | ODict ->
+                 | ODict ma ->
                    (match oget h m with
                     | Some o1 ->
                       let (o2, ys) = o1 in
                       (match o2 with
-                       | ODict ->
+                       | ODict _ ->
                          (match op with
                           | BitOr ->
-                            newv h (ODict,
-                              (fold_left (fun acc kv ->
-                                dict_put p h acc (fst kv) (snd kv)) (pairs ys)
-                                xs))
+                            let (m0, r) =
+                              dict_puts p h (dm_copy ma (length (pairs xs)))
+                                xs (pairs ys)
+                            in
+                            newv h ((ODict m0), r)
                           | _ -> unsupported p h op a b)
                        | _ -> unsupported p h op a b)
                     | None -> unsupported p h op a b)
@@ -21113,18 +21364,19 @@ let bin_op p h op a b =
               | Some o ->
                 let (o0, xs) = o in
                 (match o0 with
-                 | ODict ->
+                 | ODict ma ->
                    (match oget h m with
                     | Some o1 ->
                       let (o2, ys) = o1 in
                       (match o2 with
-                       | ODict ->
+                       | ODict _ ->
                          (match op with
                           | BitOr ->
-                            newv h (ODict,
-                              (fold_left (fun acc kv ->
-                                dict_put p h acc (fst kv) (snd kv)) (pairs ys)
-                                xs))
+                            let (m0, r) =
+                              dict_puts p h (dm_copy ma (length (pairs xs)))
+                                xs (pairs ys)
+                            in
+                            newv h ((ODict m0), r)
                           | _ -> unsupported p h op a b)
                        | _ -> unsupported p h op a b)
                     | None -> unsupported p h op a b)
@@ -21162,18 +21414,19 @@ let bin_op p h op a b =
               | Some o ->
                 let (o0, xs) = o in
                 (match o0 with
-                 | ODict ->
+                 | ODict ma ->
                    (match oget h m with
                     | Some o1 ->
                       let (o2, ys) = o1 in
                       (match o2 with
-                       | ODict ->
+                       | ODict _ ->
                          (match op with
                           | BitOr ->
-                            newv h (ODict,
-                              (fold_left (fun acc kv ->
-                                dict_put p h acc (fst kv) (snd kv)) (pairs ys)
-                                xs))
+                            let (m0, r) =
+                              dict_puts p h (dm_copy ma (length (pairs xs)))
+                                xs (pairs ys)
+                            in
+                            newv h ((ODict m0), r)
                           | _ -> unsupported p h op a b)
                        | _ -> unsupported p h op a b)
                     | None -> unsupported p h op a b)
@@ -21242,7 +21495,7 @@ let len_val h = function
      let (o, w) = s in
      (match o with
       | OClass _ -> None
-      | ODict -> Some (length (pairs (vlist w)))
+      | ODict _ -> Some (length (pairs (vlist w)))
       | OExc _ -> None
       | _ -> Some w.vlen)
    | None -> None)
@@ -21653,7 +21906,7 @@ let get_item p h c k =
                      true, true, true, false)),
                      EmptyString))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))
                      h)
-              | ODict ->
+              | ODict _ ->
                 (match dfind p h k kvs 0 with
                  | Some i ->
                    (match nth_error kvs (Stdlib.Int.succ i) with
@@ -21927,7 +22180,7 @@ let get_item p h c k =
                   false, true, true, true, false)),
                   EmptyString))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))
                   h)
-           | ODict ->
+           | ODict _ ->
              (match dfind p h k kvs 0 with
               | Some i ->
                 (match nth_error kvs (Stdlib.Int.succ i) with
@@ -22626,7 +22879,9 @@ let set_item p h c k v =
                      true, true, true, false)),
                      EmptyString))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))
                      h)
-              | ODict -> Ok (VNone, (put h l (ODict, (dict_put p h kvs k v))))
+              | ODict m ->
+                let (m', r) = dict_put_m p h m kvs k v in
+                Ok (VNone, (put h l ((ODict m'), r)))
               | OBytes ->
                 (match as_int k with
                  | Some n0 ->
@@ -22970,7 +23225,9 @@ let set_item p h c k v =
                   false, true, true, true, false)),
                   EmptyString))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))
                   h)
-           | ODict -> Ok (VNone, (put h l (ODict, (dict_put p h kvs k v))))
+           | ODict m ->
+             let (m', r) = dict_put_m p h m kvs k v in
+             Ok (VNone, (put h l ((ODict m'), r)))
            | OBytes ->
              (match as_int k with
               | Some n0 ->
@@ -23310,10 +23567,12 @@ let del_item p h c k =
                ((Ascii (true, true, false, false, true, true, true, false)),
                EmptyString))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))
                h)
-        | ODict ->
+        | ODict m ->
           (match dfind p h k kvs 0 with
            | Some i ->
-             Ok (VNone, (put h l (ODict, (remove_at (remove_at kvs i) i))))
+             Ok (VNone,
+               (put h l ((ODict (dm_kill m (Nat.div2 i))),
+                 (remove_at (remove_at kvs i) i))))
            | None -> key_error p k h)
         | OBytes ->
           (match as_int k with
@@ -23749,7 +24008,7 @@ let contains p h x c =
          | Some o ->
            let (o0, kvs) = o in
            (match o0 with
-            | ODict ->
+            | ODict _ ->
               Ok (match dfind p h x kvs 0 with
                   | Some _ -> true
                   | None -> false)
@@ -25367,10 +25626,21 @@ let dict_obj h = function
   (match oget h l with
    | Some o ->
      let (o0, xs) = o in (match o0 with
-                          | ODict -> Some (l, xs)
+                          | ODict _ -> Some (l, xs)
                           | _ -> None)
    | None -> None)
 | _ -> None
+
+(** val dict_meta : heap -> value -> dmeta **)
+
+let dict_meta h = function
+| VRef l ->
+  (match oget h l with
+   | Some o -> let (o0, _) = o in (match o0 with
+                                   | ODict m -> m
+                                   | _ -> dm_empty)
+   | None -> dm_empty)
+| _ -> dm_empty
 
 (** val set_obj : heap -> value -> (int * value list) option **)
 
@@ -25432,7 +25702,7 @@ let kind_of h = function
       | OList _ ->
         Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
           (Stdlib.Int.succ 0))))
-      | ODict ->
+      | ODict _ ->
         Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
           (Stdlib.Int.succ (Stdlib.Int.succ 0)))))
       | OSet ->
@@ -25787,9 +26057,14 @@ let eval_prim_raw p op vs h =
   | PTuple -> Ok ((VTuple vs), h)
   | PList -> newv h ((OList TNone), vs)
   | PDict ->
-    newv h (ODict,
-      (fold_left (fun acc kv -> dict_put p h acc (fst kv) (snd kv)) (pairs vs)
-        []))
+    let (m, r) = dict_puts p h dm_empty [] (pairs vs) in
+    newv h ((ODict
+      (if (<) (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+            (Stdlib.Int.succ (Stdlib.Int.succ 0))))) (length (pairs vs))
+       then { dents = m.dents; dsize = m.dsize; dcsize = m.dcsize; dodd =
+              true; dver = m.dver }
+       else m)),
+      r)
   | PSet -> newv h (OSet, (dedup p h [] vs))
   | PGetItem ->
     (match vs with
@@ -31565,7 +31840,14 @@ let eval_prim_raw p op vs h =
           (match c with
            | VRef l0 ->
              (match obj_at h (VRef l0) with
-              | Some o0 -> let (o, _) = o0 in Ok (VNone, (put h l0 (o, [])))
+              | Some o0 ->
+                let (o, _) = o0 in
+                Ok (VNone,
+                (put h l0
+                  ((match o with
+                    | ODict m -> ODict (dm_clear m)
+                    | _ -> o),
+                  [])))
               | None -> Stuck)
            | _ -> Stuck)
         | _ :: _ -> Stuck))
@@ -31574,9 +31856,15 @@ let eval_prim_raw p op vs h =
      | [] -> Stuck
      | c :: l ->
        (match l with
-        | [] -> (match obj_at h c with
-                 | Some o -> newv h o
-                 | None -> Stuck)
+        | [] ->
+          (match obj_at h c with
+           | Some o ->
+             let (o0, xs) = o in
+             (match o0 with
+              | ODict m ->
+                newv h ((ODict (dm_copy m (length (pairs xs)))), xs)
+              | _ -> newv h o)
+           | None -> Stuck)
         | _ :: _ -> Stuck))
   | PReverse ->
     (match vs with
@@ -31699,7 +31987,9 @@ let eval_prim_raw p op vs h =
                 (match nth_error kvs (Stdlib.Int.succ i) with
                  | Some v ->
                    Ok (v,
-                     (put h l0 (ODict, (remove_at (remove_at kvs i) i))))
+                     (put h l0 ((ODict
+                       (dm_kill (dict_meta h d) (Nat.div2 i))),
+                       (remove_at (remove_at kvs i) i))))
                  | None -> Stuck)
               | None ->
                 (match rest with
@@ -31731,7 +32021,8 @@ let eval_prim_raw p op vs h =
                        | None -> Stuck)
                     | None ->
                       Ok (dflt,
-                        (put h l2 (ODict, (app kvs (k :: (dflt :: [])))))))
+                        (put h l2 ((ODict (dm_append (dict_meta h d))),
+                          (app kvs (k :: (dflt :: [])))))))
                  | None -> Stuck)
               | _ :: _ -> Stuck))))
   | PUpdate ->
@@ -31749,10 +32040,10 @@ let eval_prim_raw p op vs h =
                 (match dict_obj h e with
                  | Some p1 ->
                    let (_, kvs') = p1 in
-                   Ok (VNone,
-                   (put h l1 (ODict,
-                     (fold_left (fun acc kv ->
-                       dict_put p h acc (fst kv) (snd kv)) (pairs kvs') kvs))))
+                   let (m, r) =
+                     dict_puts p h (dict_meta h d) kvs (pairs kvs')
+                   in
+                   Ok (VNone, (put h l1 ((ODict m), r)))
                  | None ->
                    (match set_obj h d with
                     | Some p1 ->
@@ -31837,9 +32128,57 @@ let eval_prim_raw p op vs h =
               | p1 :: r ->
                 let (k, v) = p1 in
                 Ok ((VTuple (k :: (v :: []))),
-                (put h l0 (ODict, (unpairs (rev r))))))
+                (put h l0 ((ODict (dm_popitem (dict_meta h d))),
+                  (unpairs (rev r))))))
            | None -> Stuck)
         | _ :: _ -> Stuck))
+  | PDictMeta ->
+    (match vs with
+     | [] -> Stuck
+     | d :: l ->
+       (match l with
+        | [] ->
+          (match dict_obj h d with
+           | Some _ ->
+             let m = dict_meta h d in
+             Ok ((VTuple ((VInt (Z.of_nat (length m.dents))) :: ((VInt
+             (Z.of_nat m.dver)) :: ((VBool m.dodd) :: [])))), h)
+           | None -> Stuck)
+        | _ :: _ -> Stuck))
+  | PDictEntry ->
+    (match vs with
+     | [] -> Stuck
+     | d :: l ->
+       (match l with
+        | [] -> Stuck
+        | v :: l0 ->
+          (match v with
+           | VInt i ->
+             (match l0 with
+              | [] -> Stuck
+              | v0 :: l1 ->
+                (match v0 with
+                 | VBool back ->
+                   (match l1 with
+                    | [] ->
+                      (match dict_obj h d with
+                       | Some p0 ->
+                         let (_, kvs) = p0 in
+                         (match near_live (dict_meta h d).dents i back with
+                          | Some p1 ->
+                            let (pos, j) = p1 in
+                            (match nth_error kvs
+                                     (mul (Stdlib.Int.succ (Stdlib.Int.succ
+                                       0)) j) with
+                             | Some k ->
+                               Ok ((VTuple ((VInt
+                                 (Z.of_nat pos)) :: (k :: []))), h)
+                             | None -> Stuck)
+                          | None -> Ok (VNone, h))
+                       | None -> Stuck)
+                    | _ :: _ -> Stuck)
+                 | _ -> Stuck))
+           | _ -> Stuck)))
   | PAdd ->
     (match vs with
      | [] -> Stuck
@@ -33274,7 +33613,7 @@ let dict_keys_of h v = match v with
    | Some o ->
      let (o0, xs) = o in
      (match o0 with
-      | ODict -> map fst (pairs xs)
+      | ODict _ -> map fst (pairs xs)
       | _ -> (match items_of h v with
               | Some xs0 -> xs0
               | None -> []))
@@ -33334,7 +33673,7 @@ let is_keyed h = function
    | Some o ->
      let (o0, _) = o in
      (match o0 with
-      | ODict -> true
+      | ODict _ -> true
       | OSet -> true
       | _ -> false)
    | None -> false)
@@ -34601,7 +34940,7 @@ let call p opq =
                       (msg (String ((Ascii (true, false, true, true, true,
                         false, true, false)), EmptyString))))),
                  h1))
-             | ODict ->
+             | ODict _ ->
                bind (shows ws h) (fun pat ->
                  let (ss, h1) = pat in
                  Ok
@@ -35631,7 +35970,7 @@ let show p opq =
                       (msg (String ((Ascii (true, false, true, true, true,
                         false, true, false)), EmptyString))))),
                  h1))
-             | ODict ->
+             | ODict _ ->
                bind (shows ws h) (fun pat ->
                  let (ss, h1) = pat in
                  Ok

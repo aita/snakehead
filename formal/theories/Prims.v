@@ -158,7 +158,7 @@ Fixpoint veq (p : program) (d : nat) (h : heap) (a b : value) {struct d} : bool 
       | Some (OList _, xs), Some (OList _, ys) => eqs xs ys
       | Some (OSet, xs), Some (OSet, ys) =>
         Nat.eqb (length xs) (length ys) && forallb (fun x => existsb (veq p d' h x) ys) xs
-      | Some (ODict, xs), Some (ODict, ys) =>
+      | Some (ODict _, xs), Some (ODict _, ys) =>
         Nat.eqb (length xs) (length ys) &&
         forallb (fun kv => existsb (fun kv' => veq p d' h (fst kv) (fst kv') && veq p d' h (snd kv) (snd kv'))
                                    (pairs ys)) (pairs xs)
@@ -243,7 +243,7 @@ Definition type_name (p : program) (h : heap) (v : value) : list nat :=
     | Some (OBytes, _) => msg "bytearray"
     | Some (OClass c, _) => match meta_of p c with Some m => m_name m | None => msg "object" end
     | Some (OList _, _) => msg "list"
-    | Some (ODict, _) => msg "dict"
+    | Some (ODict _, _) => msg "dict"
     | Some (OSet, _) => msg "set"
     | Some (OExc (XB b), _) => bname (rt p) b
     | _ => msg "object"
@@ -261,7 +261,7 @@ Fixpoint too_deep (p : program) (d : nat) (h : heap) (v : value) {struct d} : bo
     match v with
     | VTuple vs | VFun _ vs => Some vs
     | VRef l => match oget h l with
-                | Some (OList _, xs) | Some (OSet, xs) | Some (ODict, xs) => Some xs
+                | Some (OList _, xs) | Some (OSet, xs) | Some (ODict _, xs) => Some xs
                 | Some (OClass c, xs) => if is_data p c then Some xs else None
                 | _ => None
                 end
@@ -420,7 +420,7 @@ Definition items_of (h : heap) (v : value) : option (list value) :=
   | VRef l =>
     match oget h l with
     | Some (OList _, xs) | Some (OSet, xs) | Some (OBytes, xs) => Some xs
-    | Some (ODict, xs) => Some (map fst (pairs xs))
+    | Some (ODict _, xs) => Some (map fst (pairs xs))
     | _ => None
     end
   | _ => None
@@ -440,6 +440,85 @@ Definition dict_put (p : program) (h : heap) (kvs : list value) (k v : value) : 
   | Some i => set_nth kvs (S i) v
   | None => kvs ++ [k; v]
   end.
+
+(** *** A dict's table ([dmeta]) *)
+
+Fixpoint grow_size (fuel s need : nat) : nat :=
+  match fuel with
+  | O => s
+  | S f => if Nat.ltb s (need * 3) then grow_size f (s * 2) need else s
+  end.
+
+Definition dm_empty : dmeta := mkdmeta [] 0 0 false 0.
+
+Definition dm_used (m : dmeta) : nat := length (filter (fun b : bool => b) (dents m)).
+
+(** A new key's entry appended; first, where the index would be more than two thirds full (as
+    CPython's usable count runs out), the table rebuilt: the dead entries dropped, the index
+    sized for one more key at most a third full (8 slots at least). CPython sizes its own for
+    three times the keys it has (GROWTH_RATE): where the two differ, so may the later
+    rebuilds. *)
+Definition dm_append (m : dmeta) : dmeta :=
+  if Nat.ltb (dsize m * 2) ((length (dents m) + 1) * 3) then
+    let s := grow_size 64 8 (dm_used m + 1) in
+    let c := grow_size 64 8 (dm_used m) in
+    mkdmeta (repeat true (dm_used m) ++ [true]) s c (orb (dodd m) (negb (Nat.eqb s c))) (S (dver m))
+  else mkdmeta (dents m ++ [true]) (dsize m) (dcsize m) (dodd m) (S (dver m)).
+
+(** The [j]th live entry dead. *)
+Fixpoint kill_live (bs : list bool) (j : nat) : list bool :=
+  match bs with
+  | [] => []
+  | true :: r => match j with O => false :: r | S j' => true :: kill_live r j' end
+  | false :: r => false :: kill_live r j
+  end.
+
+Definition dm_kill (m : dmeta) (j : nat) : dmeta := mkdmeta (kill_live (dents m) j) (dsize m) (dcsize m) (dodd m) (S (dver m)).
+
+(** Emptied: a new table, on both sides. *)
+Definition dm_clear (m : dmeta) : dmeta := mkdmeta [] 0 0 false (S (dver m)).
+
+(** popitem: the last live entry gone, and the dead ones after it (CPython's [dk_nentries]
+    lowered, its usable count not: its table then differs). *)
+Fixpoint drop_last_live (rbs : list bool) : list bool :=
+  match rbs with
+  | [] => []
+  | false :: r => drop_last_live r
+  | true :: r => r
+  end.
+
+Definition dm_popitem (m : dmeta) : dmeta := mkdmeta (rev (drop_last_live (rev (dents m)))) (dsize m) (dcsize m) true (S (dver m)).
+
+(** A dict of [n] keys made by inserting them. A copy is made so too; CPython clones the
+    original's table, or presizes one past 5 keys: the table may differ where the original's
+    may, is past 8 slots, or the copy has more than 5 keys. *)
+Definition dm_fresh (n : nat) : dmeta := Nat.iter n dm_append dm_empty.
+Definition dm_copy (m : dmeta) (n : nat) : dmeta :=
+  let f := dm_fresh n in
+  mkdmeta (dents f) (dsize f) (dsize f) (orb (dodd m) (orb (Nat.ltb 8 (dcsize m)) (orb (Nat.ltb 5 n) (dodd f)))) 0.
+
+Definition dict_put_m (p : program) (h : heap) (m : dmeta) (kvs : list value) (k v : value) : dmeta * list value :=
+  match dfind p h k kvs 0 with
+  | Some i => (m, set_nth kvs (S i) v)
+  | None => (dm_append m, kvs ++ [k; v])
+  end.
+
+Definition dict_puts (p : program) (h : heap) (m : dmeta) (kvs : list value) (ps : list (value * value)) : dmeta * list value :=
+  fold_left (fun acc kv => dict_put_m p h (fst acc) (snd acc) (fst kv) (snd kv)) ps (m, kvs).
+
+(** The live entries: each one's position and its index among the live ones. *)
+Fixpoint live_positions (bs : list bool) (pos live : nat) : list (nat * nat) :=
+  match bs with
+  | [] => []
+  | true :: r => (pos, live) :: live_positions r (S pos) (S live)
+  | false :: r => live_positions r (S pos) live
+  end.
+
+(** The live entry at or after position [i] (at or before it, [back]). *)
+Definition near_live (bs : list bool) (i : Z) (back : bool) : option (nat * nat) :=
+  let lp := live_positions bs 0 0 in
+  if back then (if Z.ltb i 0 then None else find (fun pl => Nat.leb (fst pl) (Z.to_nat i)) (rev lp))
+  else find (fun pl => Nat.leb (Z.to_nat i) (fst pl)) lp.
 
 (** ** CPython's [hash] (64-bit, PYTHONHASHSEED=0) *)
 
@@ -924,9 +1003,9 @@ Definition bin_op (p : program) (h : heap) (op : binop) (a b : value) : outcome 
       | BitXor => newv h (OSet, filter (fun x => negb (inn x ys)) xs ++ filter (fun y => negb (inn y xs)) ys)
       | _ => unsupported p h op a b
       end
-    | Some (ODict, xs), Some (ODict, ys) =>
+    | Some (ODict ma, xs), Some (ODict _, ys) =>
       match op with
-      | BitOr => newv h (ODict, fold_left (fun acc kv => dict_put p h acc (fst kv) (snd kv)) (pairs ys) xs)
+      | BitOr => let '(m, r) := dict_puts p h (dm_copy ma (length (pairs xs))) xs (pairs ys) in newv h (ODict m, r)
       | _ => unsupported p h op a b
       end
     | _, _ => unsupported p h op a b
@@ -947,7 +1026,7 @@ Definition truth (h : heap) (v : value) : bool :=
   | VBytes s => match s with [] => false | _ => true end
   | VRef l =>
     match oget h l with
-    | Some (OList _, xs) | Some (ODict, xs) | Some (OSet, xs) | Some (OBytes, xs) => match xs with [] => false | _ => true end
+    | Some (OList _, xs) | Some (ODict _, xs) | Some (OSet, xs) | Some (OBytes, xs) => match xs with [] => false | _ => true end
     | _ => true
     end
   end.
@@ -960,7 +1039,7 @@ Definition len_val (h : heap) (v : value) : option nat :=
   | VRef l =>
     match vget (ostore h) l with
     | Some (OList _, w) | Some (OSet, w) | Some (OBytes, w) => Some (vlen w)
-    | Some (ODict, w) => Some (length (pairs (vlist w)))
+    | Some (ODict _, w) => Some (length (pairs (vlist w)))
     | _ => None
     end
   | _ => None
@@ -1024,7 +1103,7 @@ Definition get_item (p : program) (h : heap) (c k : value) : outcome (value * he
                   end
       | None => err TypeError "list indices must be integers or slices" h
       end
-    | Some (ODict, kvs) =>
+    | Some (ODict _, kvs) =>
       match dfind p h k kvs 0 with
       | Some i => match nth_error kvs (S i) with Some v => Ok (v, h) | None => Stuck end
       | None => key_error p k h
@@ -1070,7 +1149,7 @@ Definition set_item (p : program) (h : heap) (c k v : value) : outcome (value * 
       | Some _, None => err ValueError "byte must be in range(0, 256)" h
       | None, _ => err TypeError "bytearray indices must be integers or slices, not str" h
       end
-    | Some (ODict, kvs) => Ok (VNone, put h l (ODict, dict_put p h kvs k v))
+    | Some (ODict m, kvs) => let '(m', r) := dict_put_m p h m kvs k v in Ok (VNone, put h l (ODict m', r))
     | _ => no_assign p h c
     end
     end
@@ -1097,9 +1176,9 @@ Definition del_item (p : program) (h : heap) (c k : value) : outcome (value * he
                   end
       | None => err TypeError "bytearray indices must be integers or slices, not str" h
       end
-    | Some (ODict, kvs) =>
+    | Some (ODict m, kvs) =>
       match dfind p h k kvs 0 with
-      | Some i => Ok (VNone, put h l (ODict, remove_at (remove_at kvs i) i))
+      | Some i => Ok (VNone, put h l (ODict (dm_kill m (Nat.div2 i)), remove_at (remove_at kvs i) i))
       | None => key_error p k h
       end
     | _ => no_assign p h c
@@ -1129,7 +1208,7 @@ Definition contains (p : program) (h : heap) (x c : value) : outcome bool :=
               end
   | VRef l =>
     match oget h l with
-    | Some (ODict, kvs) => Ok (match dfind p h x kvs 0 with Some _ => true | None => false end)
+    | Some (ODict _, kvs) => Ok (match dfind p h x kvs 0 with Some _ => true | None => false end)
     | _ => generic
     end
   | _ => generic
@@ -1187,8 +1266,14 @@ Definition seq_name (tg : otag) : string := match tg with OBytes => "bytearray" 
 
 Definition dict_obj (h : heap) (v : value) : option (nat * list value) :=
   match v with
-  | VRef l => match oget h l with Some (ODict, xs) => Some (l, xs) | _ => None end
+  | VRef l => match oget h l with Some (ODict _, xs) => Some (l, xs) | _ => None end
   | _ => None
+  end.
+
+Definition dict_meta (h : heap) (v : value) : dmeta :=
+  match v with
+  | VRef l => match oget h l with Some (ODict m, _) => m | _ => dm_empty end
+  | _ => dm_empty
   end.
 
 Definition set_obj (h : heap) (v : value) : option (nat * list value) :=
@@ -1224,7 +1309,7 @@ Definition kind_of (h : heap) (v : value) : nat :=
   | VInt _ => 0 | VBool _ => 1 | VFloat _ => 2 | VStr _ => 3 | VNone => 4 | VTuple _ => 8
   | VFun _ _ => 9 | VBytes _ => 11
   | VRef l => match oget h l with
-              | Some (OList _, _) => 5 | Some (ODict, _) => 6 | Some (OSet, _) => 7 | Some (OBytes, _) => 12 | _ => 10
+              | Some (OList _, _) => 5 | Some (ODict _, _) => 6 | Some (OSet, _) => 7 | Some (OBytes, _) => 12 | _ => 10
               end
   end.
 
@@ -1340,7 +1425,9 @@ Definition eval_prim_raw (p : program) (op : prim) (vs : list value) (h : heap) 
   match op, vs with
   | PTuple, _ => Ok (VTuple vs, h)
   | PList, _ => newv h (OList TNone, vs)
-  | PDict, _ => newv h (ODict, fold_left (fun acc kv => dict_put p h acc (fst kv) (snd kv)) (pairs vs) [])
+  (* a display, dict(), a comprehension...: CPython presizes some past 5 keys *)
+  | PDict, _ => let '(m, r) := dict_puts p h dm_empty [] (pairs vs) in
+                newv h (ODict (if Nat.ltb 5 (length (pairs vs)) then mkdmeta (dents m) (dsize m) (dcsize m) true (dver m) else m), r)
   | PSet, _ => newv h (OSet, dedup p h [] vs)
   | PGetItem, [c; k] => get_item p h c k
   | PSetItem, [c; k; v] => set_item p h c k v
@@ -1726,10 +1813,33 @@ Definition eval_prim_raw (p : program) (op : prim) (vs : list value) (h : heap) 
     end
   | PClear, [c] =>
     match c, obj_at h c with
-    | VRef l, Some (o, _) => Ok (VNone, put h l (o, []))
+    | VRef l, Some (o, _) => Ok (VNone, put h l (match o with ODict m => ODict (dm_clear m) | _ => o end, []))
     | _, _ => Stuck
     end
-  | PCopy, [c] => match obj_at h c with Some o => newv h o | None => Stuck end
+  | PCopy, [c] => match obj_at h c with
+                  | Some (ODict m, xs) => newv h (ODict (dm_copy m (length (pairs xs))), xs)
+                  | Some o => newv h o
+                  | None => Stuck
+                  end
+  (* a dict's table: its entries' count, the count of changes to its keys, whether it may
+     differ from CPython's *)
+  | PDictMeta, [d] => match dict_obj h d with
+                      | Some _ => let m := dict_meta h d in
+                                  Ok (VTuple [VInt (Z.of_nat (length (dents m))); VInt (Z.of_nat (dver m)); VBool (dodd m)], h)
+                      | None => Stuck
+                      end
+  (* the live entry at or after position i (at or before it, back): its position and key, or None *)
+  | PDictEntry, [d; VInt i; VBool back] =>
+    match dict_obj h d with
+    | Some (_, kvs) => match near_live (dents (dict_meta h d)) i back with
+                       | Some (pos, j) => match nth_error kvs (2 * j) with
+                                          | Some k => Ok (VTuple [VInt (Z.of_nat pos); k], h)
+                                          | None => Stuck
+                                          end
+                       | None => Ok (VNone, h)
+                       end
+    | None => Stuck
+    end
   | PReverse, [c] => match seq_obj h c with Some (l, t, xs) => Ok (VNone, put h l (t, rev xs)) | None => Stuck end
   | PSort, [c; r] =>
     match list_obj h c with
@@ -1765,7 +1875,7 @@ Definition eval_prim_raw (p : program) (op : prim) (vs : list value) (h : heap) 
     match dict_obj h d with
     | Some (l, kvs) => match dfind p h k kvs 0 with
                        | Some i => match nth_error kvs (S i) with
-                                   | Some v => Ok (v, put h l (ODict, remove_at (remove_at kvs i) i))
+                                   | Some v => Ok (v, put h l (ODict (dm_kill (dict_meta h d) (Nat.div2 i)), remove_at (remove_at kvs i) i))
                                    | None => Stuck
                                    end
                        | None => match rest with [dflt] => Ok (dflt, h) | _ => key_error p k h end
@@ -1775,7 +1885,7 @@ Definition eval_prim_raw (p : program) (op : prim) (vs : list value) (h : heap) 
   | PPopItem, [d] =>
     match dict_obj h d with
     | Some (l, kvs) => match rev (pairs kvs) with
-                       | (k, v) :: r => Ok (VTuple [k; v], put h l (ODict, unpairs (rev r)))
+                       | (k, v) :: r => Ok (VTuple [k; v], put h l (ODict (dm_popitem (dict_meta h d)), unpairs (rev r)))
                        | [] => err KeyError "'popitem(): dictionary is empty'" h
                        end
     | None => Stuck
@@ -1784,14 +1894,14 @@ Definition eval_prim_raw (p : program) (op : prim) (vs : list value) (h : heap) 
     match dict_obj h d with
     | Some (l, kvs) => match dfind p h k kvs 0 with
                        | Some i => match nth_error kvs (S i) with Some v => Ok (v, h) | None => Stuck end
-                       | None => Ok (dflt, put h l (ODict, kvs ++ [k; dflt]))
+                       | None => Ok (dflt, put h l (ODict (dm_append (dict_meta h d)), kvs ++ [k; dflt]))
                        end
     | None => Stuck
     end
   | PUpdate, [d; e] =>
     match dict_obj h d, dict_obj h e with
     | Some (l, kvs), Some (_, kvs') =>
-      Ok (VNone, put h l (ODict, fold_left (fun acc kv => dict_put p h acc (fst kv) (snd kv)) (pairs kvs') kvs))
+      let '(m, r) := dict_puts p h (dict_meta h d) kvs (pairs kvs') in Ok (VNone, put h l (ODict m, r))
     | _, _ =>
       match set_obj h d, items_of h e with
       | Some (l, xs), Some ys => Ok (VNone, put h l (OSet, dedup p h [] (xs ++ ys)))
@@ -2001,7 +2111,7 @@ Fixpoint nan_in (d : nat) (h : heap) (v : value) {struct d} : bool :=
     | VTuple xs => existsb (nan_in d' h) xs
     | VRef l =>
       match oget h l with
-      | Some (OList _, xs) | Some (OSet, xs) | Some (ODict, xs) | Some (OClass _, xs) => existsb (nan_in d' h) xs
+      | Some (OList _, xs) | Some (OSet, xs) | Some (ODict _, xs) | Some (OClass _, xs) => existsb (nan_in d' h) xs
       | _ => false
       end
     | _ => false
@@ -2012,7 +2122,7 @@ Definition nan_box (h : heap) (v : value) : bool :=
   match v with
   | VTuple _ => nan_in depth h v
   | VRef l => match oget h l with
-              | Some (OList _, _) | Some (OSet, _) | Some (ODict, _) | Some (OClass _, _) => nan_in depth h v
+              | Some (OList _, _) | Some (OSet, _) | Some (ODict _, _) | Some (OClass _, _) => nan_in depth h v
               | _ => false
               end
   | _ => false
@@ -2027,7 +2137,7 @@ Definition nan_boxes (h : heap) (c : value) : bool :=
 
 Definition dict_keys_of (h : heap) (v : value) : list value :=
   match v with
-  | VRef l => match oget h l with Some (ODict, xs) => map fst (pairs xs) | _ => match items_of h v with Some xs => xs | None => [] end end
+  | VRef l => match oget h l with Some (ODict _, xs) => map fst (pairs xs) | _ => match items_of h v with Some xs => xs | None => [] end end
   | _ => match items_of h v with Some xs => xs | None => [] end
   end.
 
@@ -2053,7 +2163,7 @@ Fixpoint eq_risk (p : program) (d : nat) (h : heap) (a b : value) {struct d} : b
 Definition nan_count (h : heap) (xs : list value) : nat := length (filter (nan_in depth h) xs).
 
 Definition is_keyed (h : heap) (v : value) : bool :=
-  match v with VRef l => match oget h l with Some (ODict, _) | Some (OSet, _) => true | _ => false end | _ => false end.
+  match v with VRef l => match oget h l with Some (ODict _, _) | Some (OSet, _) => true | _ => false end | _ => false end.
 
 Definition nan_blocked (p : program) (h : heap) (op : prim) (vs : list value) : bool :=
   match op, vs with

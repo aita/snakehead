@@ -419,7 +419,7 @@ with show (fuel : nat) (r : bool) (v : value) (h : heap) {struct fuel} : outcome
         | [] => Ok (msg "set()", h)
         | _ => let* (ss, h1) := shows ws h in Ok (msg "{" ++ join_with (msg ", ") ss ++ msg "}", h1)
         end
-      | Some (ODict, ws) => let* (ss, h1) := shows ws h in Ok (msg "{" ++ join_with (msg ", ") (kv_texts ss) ++ msg "}", h1)
+      | Some (ODict _, ws) => let* (ss, h1) := shows ws h in Ok (msg "{" ++ join_with (msg ", ") (kv_texts ss) ++ msg "}", h1)
       | Some (OExc b, ws) =>
         exc_text (existsb (exc_beq KeyError) (exc_mro b)) (match b with XB n => bname (rt p) n | _ => [] end)
                  (match ws with VTuple a :: _ => a | _ => [] end)

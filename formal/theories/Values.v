@@ -42,11 +42,19 @@ Qed.
 Lemma sget_empty y : empty_store y = None.
 Proof. unfold sget, empty_store; simpl. reflexivity. Qed.
 
+(** A dict's table as the runtime's (detail::Table) and CPython's keep it: its entries in
+    insertion order, each live or dead (the live ones are the dict's pairs, in order: a deleted
+    key's entry stays, dead, until an insertion rebuilds the table); its index's size, and the
+    size CPython's index has (it grows otherwise); whether the table may differ from CPython's
+    (the sizes differed once: the entries then compacted at other times); a count of the
+    changes to its keys. A dict's iterator walks the entries. *)
+Record dmeta : Type := mkdmeta { dents : list bool; dsize : nat; dcsize : nat; dodd : bool; dver : nat }.
+
 (** What an object is: an instance of a class, or a list of [t]s. *)
 Inductive otag : Type :=
 | OClass (c : nat)
 | OList (t : ty)
-| ODict  (** a [dict]: its keys and values, alternating, in insertion order *)
+| ODict (m : dmeta)  (** a [dict]: its keys and values, alternating, in insertion order *)
 | OSet  (** a [set]: its elements, in insertion order *)
 | OExc (b : exc)
 | OBytes.  (** a [bytearray]: its bytes, each an int 0 to 255 *)  (** an object of the built-in exception class [b]: its fields, [args] *)

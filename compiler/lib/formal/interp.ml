@@ -1665,9 +1665,26 @@ and builtin env ctx pre (x : expr) (b : builtin) args order =
     let shown = if List.length xs = List.length shown_args then List.map2 view_text shown_args xs
                 else List.map (fun v -> F.X (F.XShow false, [ v ])) xs in
     let rec inter = function [] -> [] | [ a ] -> [ a ] | a :: r -> a :: sep :: inter r in
-    let text = F.Format (inter shown @ [ end_ ]) in
-    push pre (if to_err then F.ExprStmt text else F.Print [ text ]);
-    F.None_
+    if to_err then (push pre (F.ExprStmt (F.Format (inter shown @ [ end_ ]))); F.None_)
+    else begin
+      (* stdout's errors are strict: a piece holding a lone surrogate is CPython's
+         UnicodeEncodeError as that piece is written, the pieces before it written *)
+      let pieces = List.map (fun e -> let t = fresh ctx in push pre (F.Assign (t, F.Format [ e ])); F.Local t) (inter shown @ [ end_ ]) in
+      let text = F.Format pieces in
+      let check e = F.ExprStmt (xp (F.PCodec 0) [ e; str "utf-8"; str "strict" ]) in
+      let uee = [ xb "UnicodeEncodeError" ] in
+      let ex = fresh ctx in
+      let rec each before = function
+        | [] -> []
+        | e :: rest ->
+          F.Try ([ check e ], [ (uee, F.Assign (ex, F.X (F.XCurExc, []))
+                                      :: (if before = [] then [] else [ F.Print [ F.Format (List.rev before) ] ])
+                                      @ [ raise_ (F.Local ex) ]) ], [], [])
+          :: each (e :: before) rest in
+      push pre (F.Try ([ check text ], [ (uee, each [] pieces) ], [], []));
+      push pre (F.Print [ text ]);
+      F.None_
+    end
   | Len, _ -> p F.PLen
   | ParseInt, _ | FloatToInt, _ -> p F.PIntOf
   | ParseIntBase, _ -> p F.PIntOf
@@ -3089,10 +3106,13 @@ and runtime env ctx pre (x : expr) (b : builtin) args order vs =
         | Some (d, kind, msg) ->
           (* the dict's iterator (or its reverse one), as a loop over it steps (sized_step) *)
           let rev = fn = "snakehead::reversed_view" in
+          ignore msg;
           let dv = spill ctx pre (expr env ctx pre d) in
-          let keys = if rev then xp F.PReversed [ sized_keys dv ] else sized_keys dv in
-          F.ListLit (F.TNone, [ F.X (F.XFn (fidx env (KIterGen ("view", 1))), []); int 0; F.None_; int 0;
-                                keys; dv; xp F.PLen [ dv ]; str msg; int kind; F.Bool rev ])
+          let pos = fresh ctx and left = fresh ctx and used0 = fresh ctx and ver0 = fresh ctx in
+          List.iter (push pre) (dict_iter_init dv ~back:rev ~pos ~left ~used0 ~ver0);
+          (* its state: pos, left, the dict, used0, ver0, the kind, back *)
+          F.ListLit (F.TNone, [ F.X (F.XFn (fidx env (KIterGen ("view", 1))), []); int 0; F.None_;
+                                F.Local pos; F.Local left; dv; F.Local used0; F.Local ver0; int kind; F.Bool rev ])
         | None -> outside "iter() of a dict view held elsewhere (%s)" (match[@warning "-4"] a.e with Call (Builtin { info = { bcall = CFunc m; _ }; _ }, _, _) -> m | Call (Builtin b, _, _) -> bk_name b | Call _ -> "call" | Local _ -> "local" | (Int _ | Float _ | Bool _ | Str _ | None_ | Const _ | Self | Field _ | Arith _ | Neg _ | Not _ | Compare _ | Chain _ | And _ | Or _ | IfExp _ | Index _ | ListLit _ | TupleLit _ | Pack _ | Format _ | ToFloat _ | Widen _ | ToUnion _ | WidenUnion _ | UnionCast _ | UnionGet _ | IsInstance _ | InstanceOf _ | NarrowedAs _ | TypeOf _ | TypeRef _ | Closure _ | FuncRef _ | GenericRef _ | BoundMethod _ | NotNone _ | HasField _ | CallValue _ | Truth _ | IsNone _ | Operator _ | EnumMember _ | Comp _ | Bytes _) -> "other"))
       | _ -> outside "iter_view"
     else if fn = "snakehead::type_repr" && (match[@warning "-4"] args with [ { ty = TType _; _ } ] -> true | _ -> false) then
@@ -4125,6 +4145,15 @@ and stmt env ctx (s : stmt) : F.stmt list =
     let b = spill ctx pre (expr env ctx pre b) in
     let i, copy = loop_var env ctx v in
     fin [ F.ForRange (i, a, b, range_step a0 step, copy @ block env ctx body) ]
+  | ForList (v, x, body) when sized_source x <> None && is_dict_source x ->
+    let d, kind, _ = Option.get (sized_source x) in
+    let d = spill ctx pre (expr env ctx pre d) in
+    let pos = fresh ctx and left = fresh ctx and used0 = fresh ctx and ver0 = fresh ctx and key = fresh ctx in
+    List.iter (push pre) (dict_iter_init d ~back:false ~pos ~left ~used0 ~ver0);
+    fin [ F.While (F.Bool true,
+                   dict_iter_step ctx d ~back:false ~pos ~left ~used0 ~ver0 ~key ~stop:[ F.Break ]
+                   @ [ assign env ctx v (sized_elem kind d (F.Local key)) ]
+                   @ block env ctx body) ]
   | ForList (v, x, body) when sized_source x <> None ->
     let d, kind, msg = Option.get (sized_source x) in
     let d = spill ctx pre (expr env ctx pre d) in
@@ -4309,7 +4338,10 @@ and block env ctx (ss : stmt list) : F.stmt list = List.concat_map (stmt env ctx
 and sized_source (x : expr) =
   let dmsg = "dictionary changed size during iteration" in
   let kind w = match w with "keys" | "keys_view" -> 0 | "values" | "values_view" -> 1 | _ -> 2 in
-  ignore kind;
+  (* d.keys(), d.values(), d.items() typed as a list: the compiled loop walks the dict live *)
+  match[@warning "-4"] x.e with
+  | Call (Builtin { bk = DictView w; _ }, [ ({ ty = TDict _; _ } as d) ], _) -> Some (d, kind w, dmsg)
+  | _ ->
   match (x.ty, x.e) with
   | TDictView (w, _, _), _ -> Some (x, (match w with VKeys -> 0 | VValues -> 1 | VItems -> 2), dmsg)   (* its value is its dict *)
   | TDict _, _ -> Some (x, 0, dmsg)
@@ -4323,6 +4355,41 @@ and sized_keys (d : F.expr) = xp F.PListOf [ d ]
 and sized_step (d : F.expr) (keys0 : F.expr) (n0 : F.expr) (msg : F.expr) =
   [ F.If (xp (F.PCmp F.NotEq) [ xp F.PLen [ d ]; n0 ], [ raise_ (new_exc "RuntimeError" [ msg ]) ], []);
     F.If (xp (F.PCmp F.NotEq) [ sized_keys d; keys0 ], [ F.ExprStmt (F.Neg (F.Bool true)) ], []) ]
+(* A dict's iterator, as the runtime's and CPython's walk its entries (forward, or [back] from
+   the last): [left] counts the keys still to come (-1: ended by "keys changed"; -2: ended by
+   the reverse one's size check, after which CPython raises again where the runtime stops: not
+   modelled), [pos] the entry next looked at. A step leaves the key in [key], or runs [stop].
+   Where the table may differ from CPython's (dodd) and the keys changed meanwhile, CPython may
+   have compacted the entries elsewhere: not modelled. *)
+and dict_iter_init (d : F.expr) ~back ~pos ~left ~used0 ~ver0 =
+  [ F.Assign (used0, xp F.PLen [ d ]); F.Assign (left, F.Local used0);
+    F.Assign (pos, if back then xp (F.PBin F.Sub) [ xp F.PGetItem [ xp F.PDictMeta [ d ]; int 0 ]; int 1 ] else int 0);
+    F.Assign (ver0, xp F.PGetItem [ xp F.PDictMeta [ d ]; int 1 ]) ]
+and dict_iter_step ctx (d : F.expr) ~back ~pos ~left ~used0 ~ver0 ~key ~(stop : F.stmt list) =
+  let meta = fresh ctx and ent = fresh ctx in
+  let stuck = F.ExprStmt (F.Neg (F.Bool true)) in
+  [ F.If (xp (F.PCmp F.Eq0) [ F.Local left; int (-2) ], [ stuck ], []);
+    F.If (xp (F.PCmp F.Lt0) [ F.Local left; int 0 ], stop, []);
+    F.If (xp (F.PCmp F.NotEq) [ xp F.PLen [ d ]; F.Local used0 ],
+          (if back then [ F.Assign (left, int (-2)) ] else [])
+          @ [ raise_ (new_exc "RuntimeError" [ str "dictionary changed size during iteration" ]) ], []);
+    F.Assign (meta, xp F.PDictMeta [ d ]);
+    F.If (F.And (xp F.PGetItem [ F.Local meta; int 2 ], xp (F.PCmp F.NotEq) [ xp F.PGetItem [ F.Local meta; int 1 ]; F.Local ver0 ]),
+          [ stuck ], []);
+    F.Assign (ent, xp F.PDictEntry [ d; F.Local pos; F.Bool back ]);
+    F.If (xp F.PIs [ F.Local ent; F.None_ ], stop, []) ]
+  @ (if back then [] else
+       [ F.If (xp (F.PCmp F.Eq0) [ F.Local left; int 0 ],
+               [ F.Assign (left, int (-1));
+                 raise_ (new_exc "RuntimeError" [ str "dictionary keys changed during iteration" ]) ], []) ])
+  @ [ F.Assign (pos, xp (F.PBin (if back then F.Sub else F.Add)) [ xp F.PGetItem [ F.Local ent; int 0 ]; int 1 ]);
+      F.Assign (left, xp (F.PBin F.Sub) [ F.Local left; int 1 ]);
+      F.Assign (key, xp F.PGetItem [ F.Local ent; int 1 ]) ]
+and is_dict_source (x : expr) =
+  match[@warning "-4"] x.ty, x.e with
+  | (TDict _ | TDictView _), _ -> true
+  | TList _, Call (Builtin { bk = DictView _; _ }, [ { ty = TDict _; _ } ], _) -> true
+  | _ -> false
 and sized_elem (kind : int) (d : F.expr) (key : F.expr) =
   match kind with
   | 0 -> key
@@ -4503,6 +4570,21 @@ and gen_body env ctx ~np ~(wrap : F.stmt list) (body : stmt list) : F.stmt list 
         fields_ok := x :: !fields_ok;
         rf_ok := x :: !rf_ok;
         let sized = sized_source x in
+        if sized <> None && is_dict_source x then begin
+          let d, kind, _ = Option.get sized in
+          let dv = fresh ctx in
+          let de = expr env ctx pre d in
+          let pos = fresh ctx and left = fresh ctx and used0 = fresh ctx and ver0 = fresh ctx and key = fresh ctx in
+          emit (stmts_of pre @ (F.Assign (dv, de) :: dict_iter_init (F.Local dv) ~back:false ~pos ~left ~used0 ~ver0));
+          let lh = label () and lx = label () in
+          emit (jump lh);
+          start lh;
+          emit (dict_iter_step ctx (F.Local dv) ~back:false ~pos ~left ~used0 ~ver0 ~key ~stop:(jump lx));
+          emit [ assign env ctx v (sized_elem kind (F.Local dv) (F.Local key)) ];
+          loop lx lh body;
+          emit (jump lh);
+          start lx
+        end else
         let tmp = fresh ctx and k = fresh ctx and n0 = fresh ctx in
         let check, elem = match sized with
           | Some (d, kind, msg) ->
@@ -5017,27 +5099,31 @@ and translate_plain env (k : key) : F.func =
                 F.ExprStmt (xp F.PSetItem [ g; int 3; xp (F.PBin F.Add) [ F.Local k; int 1 ] ]);
                 F.Return (Some (xp F.PTuple [ F.Bool true; xp F.PGetItem [ F.Local l; F.Local k ] ])) ] }
   | KIterGen ("view", _) ->
-    let g = F.Local 0 and k = 3 and l = 4 in
-    let stop = [ F.ExprStmt (xp F.PSetItem [ g; int 1; int (-1) ]) ] in
+    let ctx = new_ctx None in
+    for _ = 0 to 2 do ignore (fresh ctx) done;
+    let g = F.Local 0 in
+    let pos = fresh ctx and left = fresh ctx and used0 = fresh ctx and ver0 = fresh ctx and key = fresh ctx and d = fresh ctx in
     let none = F.Return (Some (xp F.PTuple [ F.Bool false; F.None_ ])) in
-    { F.fparams = [ F.TNone; F.TNone; F.TNone ]; fextra = [ F.TNone; F.TNone ]; fret = F.TNone;
-      fbody = [ F.If (xp (F.PCmp F.Eq0) [ F.Local 1; int 1 ], stop @ [ raise_ (F.Local 2) ], []);
-                F.If (xp (F.PCmp F.Eq0) [ xp F.PGetItem [ g; int 1 ]; int (-1) ], [ none ], []);
-                F.If (xp (F.PCmp F.NotEq) [ xp F.PLen [ xp F.PGetItem [ g; int 5 ] ]; xp F.PGetItem [ g; int 6 ] ],
-                      stop @ [ raise_ (new_exc "RuntimeError" [ xp F.PGetItem [ g; int 7 ] ]) ], []);
-                F.If (xp (F.PCmp F.NotEq) [ F.IfExp (xp F.PGetItem [ g; int 9 ], xp F.PReversed [ sized_keys (xp F.PGetItem [ g; int 5 ]) ],
-                                                      sized_keys (xp F.PGetItem [ g; int 5 ])); xp F.PGetItem [ g; int 4 ] ],
-                      [ F.ExprStmt (F.Neg (F.Bool true)) ], []);
-                F.Assign (k, xp F.PGetItem [ g; int 3 ]);
-                F.Assign (l, xp F.PGetItem [ g; int 4 ]);
-                F.If (xp (F.PCmp F.Lt0) [ F.Local k; xp F.PLen [ F.Local l ] ], [], stop @ [ none ]);
-                F.ExprStmt (xp F.PSetItem [ g; int 3; xp (F.PBin F.Add) [ F.Local k; int 1 ] ]);
-                F.Assign (k, xp F.PGetItem [ F.Local l; F.Local k ]);
-                F.If (xp (F.PCmp F.Eq0) [ xp F.PGetItem [ g; int 8 ]; int 0 ],
-                      [ F.Return (Some (xp F.PTuple [ F.Bool true; F.Local k ])) ], []);
-                F.If (xp (F.PCmp F.Eq0) [ xp F.PGetItem [ g; int 8 ]; int 1 ],
-                      [ F.Return (Some (xp F.PTuple [ F.Bool true; sized_elem 1 (xp F.PGetItem [ g; int 5 ]) (F.Local k) ])) ], []);
-                F.Return (Some (xp F.PTuple [ F.Bool true; sized_elem 2 (xp F.PGetItem [ g; int 5 ]) (F.Local k) ])) ] }
+    let stop = [ F.ExprStmt (xp F.PSetItem [ g; int 1; int (-1) ]); none ] in
+    let save = [ F.ExprStmt (xp F.PSetItem [ g; int 3; F.Local pos ]); F.ExprStmt (xp F.PSetItem [ g; int 4; F.Local left ]) ] in
+    let step back = dict_iter_step ctx (F.Local d) ~back ~pos ~left ~used0 ~ver0 ~key ~stop in
+    (* what a step changes kept, raising too *)
+    let guarded back = let ex = fresh ctx in
+      [ F.Try (step back, [ ([ xb "BaseException" ], (F.Assign (ex, F.X (F.XCurExc, [])) :: save) @ [ raise_ (F.Local ex) ]) ], [], []) ] in
+    let body =
+      [ F.If (xp (F.PCmp F.Eq0) [ F.Local 1; int 1 ], [ F.ExprStmt (xp F.PSetItem [ g; int 1; int (-1) ]); raise_ (F.Local 2) ], []);
+        F.If (xp (F.PCmp F.Eq0) [ xp F.PGetItem [ g; int 1 ]; int (-1) ], [ none ], []);
+        F.Assign (pos, xp F.PGetItem [ g; int 3 ]); F.Assign (left, xp F.PGetItem [ g; int 4 ]);
+        F.Assign (d, xp F.PGetItem [ g; int 5 ]); F.Assign (used0, xp F.PGetItem [ g; int 6 ]);
+        F.Assign (ver0, xp F.PGetItem [ g; int 7 ]);
+        F.If (xp F.PGetItem [ g; int 9 ], guarded true, guarded false) ]
+      @ save
+      @ [ F.If (xp (F.PCmp F.Eq0) [ xp F.PGetItem [ g; int 8 ]; int 0 ],
+                [ F.Return (Some (xp F.PTuple [ F.Bool true; F.Local key ])) ], []);
+          F.If (xp (F.PCmp F.Eq0) [ xp F.PGetItem [ g; int 8 ]; int 1 ],
+                [ F.Return (Some (xp F.PTuple [ F.Bool true; sized_elem 1 (F.Local d) (F.Local key) ])) ], []);
+          F.Return (Some (xp F.PTuple [ F.Bool true; sized_elem 2 (F.Local d) (F.Local key) ])) ] in
+    { F.fparams = [ F.TNone; F.TNone; F.TNone ]; fextra = List.init (ctx.n - 3) (fun _ -> F.TNone); fret = F.TNone; fbody = body }
   | KIterGen ("rlist", _) ->
     let g = F.Local 0 and k = 3 and l = 4 in
     let done_ = [ F.ExprStmt (xp F.PSetItem [ g; int 1; int (-1) ]); F.Return (Some (xp F.PTuple [ F.Bool false; F.None_ ])) ] in
