@@ -273,17 +273,130 @@ let constrained_args (tps : Syntax.Ast.type_param list) tys =
   else List.concat (List.map2 (fun (t : Syntax.Ast.type_param) ty ->
       match[@warning "-4"] t.tbound with Some { desc = Syntax.Ast.Tuple _; _ } -> [ ty ] | _ -> []) tps tys)
 
+(* The type arguments a constrained method's instance stands for, by its type parameters'
+   names; those of the instance whose body is being translated. *)
+let inst_binds : (meth * (string * ty) list) list ref = ref []
+let cur_binds : (string * ty) list ref = ref []
+let func_binds : (func * (string * ty) list) list ref = ref []
+
+(* the names of the type parameters [ks], a constrained instance's keys, stand for *)
+let key_names (tps : Syntax.Ast.type_param list) ks =
+  let names tps = List.map (fun (p : Syntax.Ast.type_param) -> p.tname) tps in
+  let constrained = List.filter (fun (p : Syntax.Ast.type_param) ->
+      match[@warning "-4"] p.tbound with Some { desc = Syntax.Ast.Tuple _; _ } -> true | _ -> false) tps in
+  List.find_opt (fun ns -> List.length ns = List.length ks) [ names tps; names constrained ]
+
+let rec subst_binds (t : ty) =
+  match[@warning "-4"] t with
+  | TVar n -> (match List.assoc_opt n !cur_binds with Some b -> b | None -> t)
+  | TClass _ -> t
+  | t -> Semantic.Types.map_ty subst_binds t
+
+(* Type arguments still naming a type variable (a generic function called from a constrained
+   method's body, which C++ resolves when it instantiates the template): bound by the
+   arguments' types against the parameters'. *)
+let resolve_targs (f : func) tys (args : expr list) =
+  let rec has_var (t : ty) =
+    match[@warning "-4"] t with
+    | TVar _ -> true
+    | TClass _ -> false   (* a generic class's instance: not looked into *)
+    | t -> let found = ref false in ignore (Semantic.Types.map_ty (fun u -> if has_var u then found := true; u) t); !found in
+  let tys = List.map subst_binds tys in
+  if not (List.exists has_var tys) || List.length args <> List.length f.fsig.params then tys
+  else
+    let binds = ref [] in
+    let tps = List.map (fun (p : Syntax.Ast.type_param) -> p.tname) f.fast.type_params in
+    List.iter2 (fun (p : param) (a : expr) ->
+        Semantic.Types.unify ~unknown:(fun n -> List.mem n tps)
+          ~bind:(fun n t -> if not (List.mem_assoc n !binds) then binds := (n, t) :: !binds) ~leaf:(fun _ _ -> ()) p.pty a.ty)
+      f.fsig.params args;
+    match List.map (fun n -> List.assoc_opt n !binds) tps with
+    | ts when List.for_all Option.is_some ts && List.length ts = List.length tys -> List.map Option.get ts
+    | _ -> tys
+
+(* A constrained method with one generic body (C++ instantiates its template per call): a copy
+   per type arguments, translated with them bound. *)
+let method_copies : ((meth * ty list) * meth) list ref = ref []
+
+(* A method with a constrained type parameter: C++ instantiates it per call (a template, never
+   virtual), so its generic body is not translated on its own, only its copies. *)
+let constrained_method (m : meth) =
+  List.exists (fun (p : Syntax.Ast.type_param) ->
+      match[@warning "-4"] p.tbound with Some { desc = Syntax.Ast.Tuple _; _ } -> true | _ -> false) m.mast.type_params
+
+let method_instance (m : meth) tys =
+  let tps = m.mast.type_params in
+  let constrained = constrained_method m in
+  let rec has_var (t : ty) =
+    match[@warning "-4"] t with
+    | TVar _ -> true
+    | TClass _ -> false
+    | t -> let found = ref false in ignore (Semantic.Types.map_ty (fun u -> if has_var u then found := true; u) t); !found in
+  if not constrained || List.length tps <> List.length tys || List.exists has_var tys then m
+  else
+    match List.find_opt (fun ((k, ts), _) -> k == m && same_tys ts tys) !method_copies with
+    | Some (_, n) -> n
+    | None ->
+      let n = { m with mname = m.mname } in
+      method_copies := ((m, tys), n) :: !method_copies;
+      inst_binds := (n, List.combine (List.map (fun (p : Syntax.Ast.type_param) -> p.tname) tps) tys) :: !inst_binds;
+      n
+
+(* a constrained method called without its type arguments: by the arguments' types *)
+let method_by_args (m : meth) (args : expr list) =
+  if m.mast.type_params = [] || List.mem_assq m !inst_binds || List.length args < List.length m.msig.params then m
+  else
+    let tps = List.map (fun (p : Syntax.Ast.type_param) -> p.tname) m.mast.type_params in
+    let own = List.filteri (fun i _ -> i >= List.length args - List.length m.msig.params) args in
+    let binds = ref [] in
+    List.iter2 (fun (p : param) (a : expr) ->
+        Semantic.Types.unify ~unknown:(fun n -> List.mem n tps)
+          ~bind:(fun n t -> if not (List.mem_assoc n !binds) then binds := (n, subst_binds t) :: !binds) ~leaf:(fun _ _ -> ()) p.pty a.ty)
+      m.msig.params own;
+    method_instance m (List.map (fun n -> Option.value (List.assoc_opt n !binds) ~default:(TVar n)) tps)
+
+(* A constrained function with one generic body (a generator a constrained method's body makes):
+   a copy per type arguments, as C++ instantiates its template. *)
+let func_copies : ((func * ty list) * func) list ref = ref []
+
+let func_instance (f : func) tys =
+  let tps = f.fast.type_params in
+  let constrained = List.exists (fun (p : Syntax.Ast.type_param) ->
+      match[@warning "-4"] p.tbound with Some { desc = Syntax.Ast.Tuple _; _ } -> true | _ -> false) tps in
+  let rec has_var (t : ty) =
+    match[@warning "-4"] t with
+    | TVar _ -> true
+    | TClass _ -> false
+    | t -> let found = ref false in ignore (Semantic.Types.map_ty (fun u -> if has_var u then found := true; u) t); !found in
+  if not constrained || List.mem_assq f !func_binds then f
+  else if List.length tps <> List.length tys || List.exists has_var tys then outside "a constrained function's type arguments"
+  else
+    match List.find_opt (fun ((k, ts), _) -> k == f && same_tys ts tys) !func_copies with
+    | Some (_, g) -> g
+    | None ->
+      let g = { f with name = f.name } in
+      func_copies := ((f, tys), g) :: !func_copies;
+      func_binds := (g, List.combine (List.map (fun (p : Syntax.Ast.type_param) -> p.tname) tps) tys) :: !func_binds;
+      g
+
 let mono (f : func) tys =
-  if f.mono = [] then f
+  let tys = List.map subst_binds tys in
+  if f.mono = [] then func_instance f tys
   else
     let pick ts = List.find_opt (fun (ks, _) -> same_tys ks ts) f.mono in
+    let found (ks, g) =
+      (match key_names f.fast.type_params ks with
+       | Some ns when not (List.mem_assq g !func_binds) -> func_binds := (g, List.combine ns ks) :: !func_binds
+       | Some _ | None -> ());
+      g in
     match pick tys with
-    | Some (_, g) -> g
+    | Some r -> found r
     | None -> (
       match pick (constrained_args f.fast.type_params tys) with
-      | Some (_, g) -> g
+      | Some r -> found r
       | None -> outside "a constrained function's instance")
 let mono_m (m : meth) tys =
+  let tys = List.map subst_binds tys in
   let pick ts = List.find_opt (fun (ks, _) -> same_tys ks ts) m.mmono in
   let ctps = (canon m.mcls).tparams and mtps = m.mast.type_params in
   let nc = List.length ctps in
@@ -292,7 +405,16 @@ let mono_m (m : meth) tys =
                 constrained_args mtps own ] in
   if m.mmono = [] then m
   else match List.find_map pick tries with
-    | Some (_, n) -> n
+    | Some (ks, n) ->
+      let names (tps : Syntax.Ast.type_param list) = List.map (fun (p : Syntax.Ast.type_param) -> p.tname) tps in
+      let constrained (tps : Syntax.Ast.type_param list) =
+        names (List.filter (fun (p : Syntax.Ast.type_param) -> match[@warning "-4"] p.tbound with Some { desc = Syntax.Ast.Tuple _; _ } -> true | _ -> false) tps) in
+      let ns = List.find_opt (fun ns -> List.length ns = List.length ks)
+          [ names ctps @ names mtps; constrained ctps @ constrained mtps; constrained mtps ] in
+      (match ns with
+       | Some ns when not (List.mem_assq n !inst_binds) -> inst_binds := (n, List.combine ns ks) :: !inst_binds
+       | Some _ | None -> ());
+      n
     | None -> outside "a constrained method's instance"
 
 let rec find_method (c : cls) name =
@@ -1311,10 +1433,20 @@ and recv_targs (args : expr list) =
 and call env ctx pre (x : expr) callee args order =
   let direct k = let f = fidx env k in ordered env ctx pre (fun xs -> F.Call (F.Func f, xs)) args order (Some f) in
   match callee with
-  | Generic (f, tys) -> call env ctx pre x (Func (mono f tys)) args order
+  | Generic (f, tys) -> call env ctx pre x (Func (mono f (resolve_targs f tys args))) args order
   | GenericMethod (m, tys) when m.mmono <> [] -> call env ctx pre x (Method (mono_m m (recv_targs args @ tys))) args order
   | Method m when m.mmono <> [] -> call env ctx pre x (Method (mono_m m (recv_targs args))) args order
+  | GenericMethod (m, tys) when not (List.mem_assq m !inst_binds) ->
+    call env ctx pre x (Method (method_instance m (List.map subst_binds tys))) args order
+  | GenericMethod (m, _) when List.mem_assq m !inst_binds -> call env ctx pre x (Method m) args order
+  | GenericMethod (m, _) when constrained_method m && m.mmono = [] -> outside "a constrained method's type arguments"
   | GenericMethod (m, _) -> call env ctx pre x (Method m) args order
+  | Method m when method_by_args m args != m -> call env ctx pre x (Method (method_by_args m args)) args order
+  | Method m when List.mem_assq m !inst_binds ->
+    (* a constrained method's copy: called directly (C++'s template is never virtual) *)
+    if m.moverrides <> [] then outside "an overridden constrained method";
+    direct (KMeth m)
+  | Method m when constrained_method m && m.mmono = [] -> outside "a constrained method's type arguments"
   | Func f ->
     if f.extern <> None then outside "a host function (%s)" f.name;
     direct (KFunc f)
@@ -4478,6 +4610,9 @@ and translate_plain env (k : key) : F.func =
     let np = (if f.captures_self <> None then 1 else 0) + List.length f.captures + List.length f.fsig.params in
     { F.fparams = List.init np (fun _ -> F.TNone); fextra = []; fret = F.TNone;
       fbody = [ F.Return (Some (F.ListLit (F.TNone, F.X (F.XFn (fidx env (KGenF f)), []) :: int 0 :: F.None_ :: List.init np (fun i -> F.Local i)))) ] }
+  | KGenF f when List.mem_assq f !func_binds && !cur_binds == [] ->
+    cur_binds := List.assq f !func_binds;
+    Fun.protect ~finally:(fun () -> cur_binds := []) (fun () -> translate_plain env k)
   | KGenF f ->
     let ctx = new_ctx (if f.captures_self <> None then Some 3 else None) in
     ignore (fresh ctx); ignore (fresh ctx); ignore (fresh ctx);
@@ -4490,6 +4625,9 @@ and translate_plain env (k : key) : F.func =
     let np = 1 + List.length m.msig.params in
     { F.fparams = List.init np (fun _ -> F.TNone); fextra = []; fret = F.TNone;
       fbody = [ F.Return (Some (F.ListLit (F.TNone, F.X (F.XFn (fidx env (KGenM m)), []) :: int 0 :: F.None_ :: List.init np (fun i -> F.Local i)))) ] }
+  | KGenM m when List.mem_assq m !inst_binds && !cur_binds == [] ->
+    cur_binds := List.assq m !inst_binds;
+    Fun.protect ~finally:(fun () -> cur_binds := []) (fun () -> translate_plain env k)
   | KGenM m ->
     let ctx = new_ctx (Some 3) in
     ignore (fresh ctx); ignore (fresh ctx); ignore (fresh ctx); ignore (fresh ctx);
@@ -4497,6 +4635,9 @@ and translate_plain env (k : key) : F.func =
     let r = gen_func env ctx ~caps:[] (param_vars m.msig) m.mbody in
     Hashtbl.replace gen_try_table (fidx env k) !gen_try_states;
     r
+  | KFunc f when List.mem_assq f !func_binds && !cur_binds == [] ->
+    cur_binds := List.assq f !func_binds;
+    Fun.protect ~finally:(fun () -> cur_binds := []) (fun () -> translate_plain env k)
   | KFunc f ->
     if f.extern <> None then outside "a host function";
     let ctx = new_ctx (if f.captures_self <> None then Some 0 else None) in
@@ -4504,6 +4645,9 @@ and translate_plain env (k : key) : F.func =
     ctx.varargs <- varargs_of f.fsig;
     func_body env ctx ~caps:f.captures (param_vars f.fsig) f.body
   | KMeth m when generated m -> generated_body env m
+  | KMeth m when List.mem_assq m !inst_binds && !cur_binds == [] ->
+    cur_binds := List.assq m !inst_binds;
+    Fun.protect ~finally:(fun () -> cur_binds := []) (fun () -> translate_plain env k)
   | KMeth m ->
     if m.mhost <> None then outside "a host method";
     let ctx = new_ctx (Some 0) in
@@ -4872,7 +5016,7 @@ let meta env (c : cls) : F.cmeta =
   let vt = Hashtbl.create 8 in
   List.iter (fun (k : cls) ->
       List.iter (fun (m : meth) ->
-          if m.mhost = None && m.mname <> "__init__" && not (generated m) && m.mmono = [] then Hashtbl.replace vt (mname env m.mname) (fidx env (KMeth m))) k.methods;
+          if m.mhost = None && m.mname <> "__init__" && not (generated m) && m.mmono = [] && not (constrained_method m) then Hashtbl.replace vt (mname env m.mname) (fidx env (KMeth m))) k.methods;
       (* a dataclass's generated __repr__ replaces an inherited one *)
       if k.dataclass && k.drepr && not (List.exists (fun (m : meth) -> m.mname = "__repr__") k.methods) then Hashtbl.remove vt 1) (List.rev mro);
   if hierarchy_unset c || nests_itself c then begin
